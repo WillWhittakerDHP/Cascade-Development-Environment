@@ -36,7 +36,10 @@ invariance kernel (∀ evolutions), which is `AInv`.  The replay treats inputs a
   - `viab_fixed`: it is a fixed point of `pre`; `viab_greatest_fixed`: the greatest one.
   - `viab_sub_formedN`, `formedN_antitone`: it lies under the whole descending chain.
   - `viab_eq_of_stable`: once the chain stabilizes it equals the kernel (Saint-Pierre's stopping rule).
-  - `viab_eq_iInter`: with finitely many conditions the kernel is the intersection of the chain.
+  - with finitely many conditions — more generally, finitely many admitted successors of each condition
+    of the intersection — the kernel is the intersection of the chain: this is
+    `RR18.ViabilityFiniteSuccessors.viab_eq_iInter_of_finiteSucc`
+    (`Research/Organized/ViabilityFiniteSuccessors.lean`, which imports this file).
   - `adm_viable_iff`: admission is closed under some continuation iff it equals its kernel.
 * `Inv T`: the **discriminating kernel** — conditions that can respond admissibly to every input,
   forever.  `inv_sub_viab` (with an input available) and `Example.inv_strict`.
@@ -44,7 +47,7 @@ invariance kernel (∀ evolutions), which is `AInv`.  The replay treats inputs a
   (existence of a response not required).  `ainv_domain`.
 * `Example.passive_viable`: a passive condition modelled by a stay-put (stutter) response is viable;
   passivity is *not* deadlock.  (The first draft's gloss conflated them — critic finding 8.)
-* Without finiteness `viab_eq_iInter` fails: the critic's `CriticProbe.Kernels.root_formed_not_viab`
+* Without finiteness that equality fails: the critic's `CriticProbe.Kernels.root_formed_not_viab`
   gives a condition formed to every finite depth and not viable.
 * **The choice changes answers** (`Example.field_changes`): with one deadlocked admitted condition,
   the field of "which condition" over admitted conditions has two values, over formed presents one.
@@ -161,18 +164,6 @@ theorem viab_eq_of_stable {n : ℕ} (h : formedN T (n + 1) = formedN T n) : Viab
   intro s hs
   have : s ∈ formedN T (n + 1) := h ▸ hs
   exact this
-
-/-- **With finitely many conditions, the kernel is the intersection of the chain.** -/
-theorem viab_eq_iInter [Finite S] : Viab T = ⋂ n, formedN T n := by
-  obtain ⟨n, hn⟩ := WellFoundedLT.antitone_chain_condition (formedN_antitone T)
-  rw [viab_eq_of_stable T (hn (n + 1) (Nat.le_succ n)).symm]
-  apply Set.Subset.antisymm
-  · intro s hs
-    refine Set.mem_iInter.2 fun m => ?_
-    rcases le_total m n with h | h
-    · exact formedN_antitone T h hs
-    · exact hn m h ▸ hs
-  · exact Set.iInter_subset _ n
 
 /-- **Admission is closed under some continuation exactly when it is its own viability kernel**
 (PA-B04 (d): a same-instant admissibility need not be invariant under a step; this measures how far). -/

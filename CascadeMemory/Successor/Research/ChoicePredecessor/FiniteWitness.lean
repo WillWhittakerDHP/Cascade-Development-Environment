@@ -20,15 +20,16 @@ Main results.
   greatest post-fixed point `V` of `P` equals `L`.
 * `fw_of_finiteBasis`: a finite basis of enabled choices implies `FW`.
 * `ViabInstance`: Viab's predecessor is the singleton instance; there `FW s ↔ succSet s` finite,
-  recovering `viab_eq_iInter_of_finiteSucc` with a hypothesis localized to `⋂ formedN`.
+  recovering `RR18.ViabilityFiniteSuccessors.viab_eq_iInter_of_finiteSucc` (hypothesis localized to
+  `⋂ formedN`) by a second proof.
 * `RViabInstance`: RViab is `V` of the full-response-set instance; finite basis ⇒ `RViab = ⋂ₙ Dₙ`.
 * Examples: `ExampleCofinite` (FW without finite basis); `ExampleCountable` (FW fails yet `P`
   commutes with every ℕ-indexed intersection at the state); `fw_of_chain` (countable state type:
   ℕ-chain co-continuity at `s` implies `FW s`).
 
-`Sys`, `pre`, `formedN`, `ViabDomain`, `Viab`, `succSet` and their basic lemmas are copied from
-`RR18.ViabilityFiniteSuccessors` (exp:3b4f40628651b0b8d5038f1ba2b40792215af987); `RViabDomain`,
-`RViab` are copied from `B3A11.Critic` (exp:d35708a54e2d68453a311f4512c5138531eaf393).
+`Sys`, `pre`, `formedN`, `ViabDomain`, `Viab` and their basic lemmas are those of `B3A08.Formation`,
+`succSet` is that of `RR18.ViabilityFiniteSuccessors`, and `RViabDomain`, `RViab` are those of
+`B3A11.Critic`; this file imports them.
 -/
 
 set_option autoImplicit false
@@ -274,59 +275,12 @@ end General
 
 namespace ViabInstance
 
+open B3A08.Formation (Sys Viab formedN pre pre_sub_adm viab_domain viab_fixed viab_greatest_fixed)
+open RR18.ViabilityFiniteSuccessors (succSet)
+
 variable {S X : Type}
 
-structure Sys (S X : Type) where
-  adm : Set S
-  step : S → X → S → Prop
-
 variable (T : Sys S X)
-
-def pre (K : Set S) : Set S := {s | s ∈ T.adm ∧ ∃ x s', T.step s x s' ∧ s' ∈ K}
-
-def formedN : ℕ → Set S
-  | 0 => T.adm
-  | n + 1 => pre T (formedN n)
-
-def ViabDomain (D : Set S) : Prop := D ⊆ T.adm ∧ ∀ s ∈ D, ∃ x s', T.step s x s' ∧ s' ∈ D
-
-def Viab : Set S := ⋃₀ {D | ViabDomain T D}
-
-theorem pre_mono {K K' : Set S} (h : K ⊆ K') : pre T K ⊆ pre T K' :=
-  fun _ ⟨hs, x, s', hst, hk⟩ => ⟨hs, x, s', hst, h hk⟩
-
-theorem pre_sub_adm (K : Set S) : pre T K ⊆ T.adm := fun _ h => h.1
-
-theorem viab_domain : ViabDomain T (Viab T) := by
-  constructor
-  · rintro s ⟨D, hD, hs⟩; exact hD.1 hs
-  · rintro s ⟨D, hD, hs⟩
-    obtain ⟨x, s', h, h'⟩ := hD.2 s hs
-    exact ⟨x, s', h, D, hD, h'⟩
-
-theorem viab_largest {D : Set S} (hD : ViabDomain T D) : D ⊆ Viab T :=
-  fun _ hs => ⟨D, hD, hs⟩
-
-theorem viab_fixed : pre T (Viab T) = Viab T := by
-  apply Set.Subset.antisymm
-  · intro s hs
-    have hD : ViabDomain T (insert s (Viab T)) := by
-      refine ⟨Set.insert_subset hs.1 (viab_domain T).1, ?_⟩
-      intro t ht
-      rcases ht with rfl | ht
-      · obtain ⟨x, s', h, h'⟩ := hs.2
-        exact ⟨x, s', h, Set.mem_insert_of_mem _ h'⟩
-      · obtain ⟨x, s', h, h'⟩ := (viab_domain T).2 t ht
-        exact ⟨x, s', h, Set.mem_insert_of_mem _ h'⟩
-    exact viab_largest T hD (Set.mem_insert _ _)
-  · intro s hs
-    exact ⟨(viab_domain T).1 hs, (viab_domain T).2 s hs⟩
-
-theorem viab_greatest_fixed {K : Set S} (hK : K ⊆ pre T K) : K ⊆ Viab T :=
-  viab_largest T ⟨fun _ hs => (hK hs).1, fun _ hs => (hK hs).2⟩
-
-/-- Admitted successor states of `s`, over all inputs. -/
-def succSet (s : S) : Set S := {t | t ∈ T.adm ∧ ∃ x, T.step s x t}
 
 /-- Viab's predecessor as a choice system: a choice is an input together with an admitted
 successor; its response set is that singleton. -/
@@ -389,18 +343,15 @@ theorem fw_viabChoice_iff (s : S) : FW (viabChoice T) s ↔ (succSet T s).Finite
     · rw [Set.Finite.coe_toFinset]; exact (defeats_viabChoice_iff T).1 hU
     · rw [defeats_viabChoice_iff, Set.Finite.coe_toFinset]
 
-/-- **Localized finite-successor theorem.** Finitely many admitted successors at each state of
-`⋂ formedN` (not every admitted state) suffice for `Viab = ⋂ formedN`. -/
-theorem viab_eq_iInter_of_finiteSucc_local
-    (h : ∀ s ∈ ⋂ n, formedN T n, (succSet T s).Finite) : Viab T = ⋂ n, formedN T n := by
+/-- **Localized finite-successor theorem**, recovered from the finite-witness condition.  Finitely
+many admitted successors at each state of `⋂ formedN` (not every admitted state) suffice for
+`Viab = ⋂ formedN`: this is the statement of
+`RR18.ViabilityFiniteSuccessors.viab_eq_iInter_of_finiteSucc`, proved here a second way, through
+`V_eq_L_of_fw` for Viab's choice system. -/
+example (h : ∀ s ∈ ⋂ n, formedN T n, (succSet T s).Finite) : Viab T = ⋂ n, formedN T n := by
   rw [← V_viabChoice, ← L_viabChoice]
   exact V_eq_L_of_fw _ fun s hs =>
     (fw_viabChoice_iff T s).2 (h s (by rwa [L_viabChoice] at hs))
-
-/-- `RR18.ViabilityFiniteSuccessors.viab_eq_iInter_of_finiteSucc`, recovered as a corollary. -/
-theorem viab_eq_iInter_of_finiteSucc (hfin : ∀ s ∈ T.adm, (succSet T s).Finite) :
-    Viab T = ⋂ n, formedN T n :=
-  viab_eq_iInter_of_finiteSucc_local T fun s hs => hfin s (Set.mem_iInter.1 hs 0)
 
 end ViabInstance
 
@@ -408,16 +359,10 @@ end ViabInstance
 
 namespace RViabInstance
 
-open ViabInstance (Sys)
+open B3A08.Formation (Sys)
+open B3A11.Critic (RViab RViabDomain)
 
 variable {S X : Type} (T : Sys S X)
-
-/-- Copied from `B3A11.Critic.RViabDomain`. -/
-def RViabDomain (D : Set S) : Prop :=
-  D ⊆ T.adm ∧ ∀ s ∈ D, ∃ x, (∃ s', T.step s x s') ∧ ∀ s', T.step s x s' → s' ∈ D
-
-/-- Copied from `B3A11.Critic.RViab`. -/
-def RViab : Set S := ⋃₀ {D | RViabDomain T D}
 
 /-- RViab's predecessor as a choice system: a choice is an enabled input; its response set is
 the full set of responses (inadmissible ones included). -/

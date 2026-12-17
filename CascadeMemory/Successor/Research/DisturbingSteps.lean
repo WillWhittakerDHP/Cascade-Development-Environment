@@ -2,6 +2,10 @@ import Mathlib
 import COMMISSIONS.«B3-A09».inquiry.Experiments
 import Research.ClearingRead
 
+open ClearingRead (GroundStep.step)
+open ClearingRead.GroundStep (step)
+
+
 open B3A09.Experiments (flow)
 
 
@@ -28,10 +32,6 @@ of exp:75654b7b (`Research/DestructiveSettlingCritique.lean`), with `F = X`
 
 namespace DisturbingSteps
 
-/-- Verbatim copy of `GroundStep.step` (exp:75654b7b, DestructiveSettlingCritique.lean §4). -/
-def GroundStep.step {F X Y : Type*} (r : X → Y) (T : X → X) (y : Y) (H : Set (F × X)) :
-    Set (F × X) :=
-  {p | ∃ q ∈ H, r q.2 = y ∧ p = (q.1, T q.2)}
 
 section Frame
 

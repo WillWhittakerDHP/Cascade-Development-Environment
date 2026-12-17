@@ -590,6 +590,865 @@
    },
    "why": "same statement and proof over the merged cool.",
    "commit": "a8ad7466c92cc8e0f6616e703ac9082d021f23a6"
+  },
+  {
+   "family": "D-8282e98896a8eb23",
+   "class": "definitional_copy",
+   "decision": "merged",
+   "scope": "unconditional",
+   "survivor": {
+    "name": "B3A08.Formation.Sys",
+    "file": "CascadeMemory/Successor/COMMISSIONS/B3-A08/organized/Formation.lean"
+   },
+   "deleted": [
+    {
+     "name": "B3A08.Critic.Kernels.Sys",
+     "file": "CascadeMemory/Successor/COMMISSIONS/B3-A08/organized/CriticProbe.lean",
+     "kind": "structure"
+    },
+    {
+     "name": "B040.AnswerHorizons.Sys",
+     "file": "CascadeMemory/Successor/Research/AnswerHorizons.lean",
+     "kind": "structure"
+    },
+    {
+     "name": "B040.ChoicePredecessor.ViabInstance.Sys",
+     "file": "CascadeMemory/Successor/Research/ChoicePredecessor/FiniteWitness.lean",
+     "kind": "structure"
+    },
+    {
+     "name": "RR18.ViabilityFiniteSuccessors.Sys",
+     "file": "CascadeMemory/Successor/Research/Organized/ViabilityFiniteSuccessors.lean",
+     "kind": "structure"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {
+    "CascadeMemory/Successor/Research/Organized/ViabilityCountdown.lean": 1
+   },
+   "why": "four verbatim copies of the system structure of B3A08.Formation (each file said so); Formation is the original, made upstream by an import, and the copies are deleted (engine run m2-engine-1 for three files, by hand for FiniteWitness, whose `open ViabInstance (Sys)` the engine could not repair).",
+   "commit": "PENDING"
+  },
+  {
+   "family": "D-26182933e017d89b",
+   "class": "definitional_copy",
+   "decision": "merged",
+   "scope": "unconditional",
+   "survivor": {
+    "name": "B3A08.Formation.pre",
+    "file": "CascadeMemory/Successor/COMMISSIONS/B3-A08/organized/Formation.lean"
+   },
+   "deleted": [
+    {
+     "name": "B3A08.Critic.Kernels.pre",
+     "file": "CascadeMemory/Successor/COMMISSIONS/B3-A08/organized/CriticProbe.lean",
+     "kind": "definition"
+    },
+    {
+     "name": "B040.AnswerHorizons.pre",
+     "file": "CascadeMemory/Successor/Research/AnswerHorizons.lean",
+     "kind": "definition"
+    },
+    {
+     "name": "B040.ChoicePredecessor.ViabInstance.pre",
+     "file": "CascadeMemory/Successor/Research/ChoicePredecessor/FiniteWitness.lean",
+     "kind": "definition"
+    },
+    {
+     "name": "RR18.ViabilityFiniteSuccessors.pre",
+     "file": "CascadeMemory/Successor/Research/Organized/ViabilityFiniteSuccessors.lean",
+     "kind": "definition"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {},
+   "why": "copies of Formation.pre; the finder proposed the RR18 copy, the original survives.",
+   "commit": "PENDING"
+  },
+  {
+   "family": "D-f61f089f62e74fdb",
+   "class": "definitional_copy",
+   "decision": "merged",
+   "scope": "unconditional",
+   "survivor": {
+    "name": "B3A08.Formation.formedN",
+    "file": "CascadeMemory/Successor/COMMISSIONS/B3-A08/organized/Formation.lean"
+   },
+   "deleted": [
+    {
+     "name": "B3A08.Critic.Kernels.formedN",
+     "file": "CascadeMemory/Successor/COMMISSIONS/B3-A08/organized/CriticProbe.lean",
+     "kind": "definition"
+    },
+    {
+     "name": "B040.AnswerHorizons.formedN",
+     "file": "CascadeMemory/Successor/Research/AnswerHorizons.lean",
+     "kind": "definition"
+    },
+    {
+     "name": "B040.ChoicePredecessor.ViabInstance.formedN",
+     "file": "CascadeMemory/Successor/Research/ChoicePredecessor/FiniteWitness.lean",
+     "kind": "definition"
+    },
+    {
+     "name": "RR18.ViabilityFiniteSuccessors.formedN",
+     "file": "CascadeMemory/Successor/Research/Organized/ViabilityFiniteSuccessors.lean",
+     "kind": "definition"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {},
+   "why": "copies of Formation.formedN; the original survives.",
+   "commit": "PENDING"
+  },
+  {
+   "family": "D-cf3a4c0d15898be8",
+   "class": "definitional_copy",
+   "decision": "merged",
+   "scope": "unconditional",
+   "survivor": {
+    "name": "B3A08.Formation.ViabDomain",
+    "file": "CascadeMemory/Successor/COMMISSIONS/B3-A08/organized/Formation.lean"
+   },
+   "deleted": [
+    {
+     "name": "B3A08.Critic.Kernels.ViabDomain",
+     "file": "CascadeMemory/Successor/COMMISSIONS/B3-A08/organized/CriticProbe.lean",
+     "kind": "definition"
+    },
+    {
+     "name": "B040.AnswerHorizons.ViabDomain",
+     "file": "CascadeMemory/Successor/Research/AnswerHorizons.lean",
+     "kind": "definition"
+    },
+    {
+     "name": "B040.ChoicePredecessor.ViabInstance.ViabDomain",
+     "file": "CascadeMemory/Successor/Research/ChoicePredecessor/FiniteWitness.lean",
+     "kind": "definition"
+    },
+    {
+     "name": "RR18.ViabilityFiniteSuccessors.ViabDomain",
+     "file": "CascadeMemory/Successor/Research/Organized/ViabilityFiniteSuccessors.lean",
+     "kind": "definition"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {},
+   "why": "copies of Formation.ViabDomain.",
+   "commit": "PENDING"
+  },
+  {
+   "family": "D-c932b31dd602c696",
+   "class": "definitional_copy",
+   "decision": "merged",
+   "scope": "unconditional",
+   "survivor": {
+    "name": "B3A08.Formation.Viab",
+    "file": "CascadeMemory/Successor/COMMISSIONS/B3-A08/organized/Formation.lean"
+   },
+   "deleted": [
+    {
+     "name": "B3A08.Critic.Kernels.Viab",
+     "file": "CascadeMemory/Successor/COMMISSIONS/B3-A08/organized/CriticProbe.lean",
+     "kind": "definition"
+    },
+    {
+     "name": "B040.AnswerHorizons.Viab",
+     "file": "CascadeMemory/Successor/Research/AnswerHorizons.lean",
+     "kind": "definition"
+    },
+    {
+     "name": "B040.ChoicePredecessor.ViabInstance.Viab",
+     "file": "CascadeMemory/Successor/Research/ChoicePredecessor/FiniteWitness.lean",
+     "kind": "definition"
+    },
+    {
+     "name": "RR18.ViabilityFiniteSuccessors.Viab",
+     "file": "CascadeMemory/Successor/Research/Organized/ViabilityFiniteSuccessors.lean",
+     "kind": "definition"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {},
+   "why": "copies of Formation.Viab.",
+   "commit": "PENDING"
+  },
+  {
+   "family": "D-012336a039811f0f",
+   "class": "definitional_copy",
+   "decision": "merged",
+   "scope": "unconditional",
+   "survivor": {
+    "name": "RR18.ViabilityFiniteSuccessors.succSet",
+    "file": "CascadeMemory/Successor/Research/Organized/ViabilityFiniteSuccessors.lean"
+   },
+   "deleted": [
+    {
+     "name": "B040.AnswerHorizons.succSet",
+     "file": "CascadeMemory/Successor/Research/AnswerHorizons.lean",
+     "kind": "definition"
+    },
+    {
+     "name": "B040.ChoicePredecessor.ViabInstance.succSet",
+     "file": "CascadeMemory/Successor/Research/ChoicePredecessor/FiniteWitness.lean",
+     "kind": "definition"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {},
+   "why": "succSet was introduced in RR18.ViabilityFiniteSuccessors and copied twice; the original survives (the finder proposed the FiniteWitness copy).",
+   "commit": "PENDING"
+  },
+  {
+   "family": "D-327c58f92efca3dc",
+   "class": "definitional_copy",
+   "decision": "merged",
+   "scope": "unconditional",
+   "survivor": {
+    "name": "B3A08.Formation.AInvDomain",
+    "file": "CascadeMemory/Successor/COMMISSIONS/B3-A08/organized/Formation.lean"
+   },
+   "deleted": [
+    {
+     "name": "B3A08.Critic.Kernels.AubinInvDomain",
+     "file": "CascadeMemory/Successor/COMMISSIONS/B3-A08/organized/CriticProbe.lean",
+     "kind": "definition"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {
+    "CascadeMemory/Successor/COMMISSIONS/B3-A08/organized/CriticProbe.lean": 1
+   },
+   "why": "the critic restated the investigator definition under a longer name; one use, rewritten.",
+   "commit": "PENDING"
+  },
+  {
+   "family": "D-335bcba093dfc92e",
+   "class": "definitional_copy",
+   "decision": "merged",
+   "scope": "unconditional",
+   "survivor": {
+    "name": "B3A08.Formation.InvDomain",
+    "file": "CascadeMemory/Successor/COMMISSIONS/B3-A08/organized/Formation.lean"
+   },
+   "deleted": [
+    {
+     "name": "B3A08.Critic.Kernels.InvDomain",
+     "file": "CascadeMemory/Successor/COMMISSIONS/B3-A08/organized/CriticProbe.lean",
+     "kind": "definition"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {},
+   "why": "critic copy of the investigator definition.",
+   "commit": "PENDING"
+  },
+  {
+   "family": "D-433c148ed0814e8b",
+   "class": "definitional_copy",
+   "decision": "merged",
+   "scope": "unconditional",
+   "survivor": {
+    "name": "B3A11.Critic.RViabDomain",
+    "file": "CascadeMemory/Successor/COMMISSIONS/B3-A11/synthesis/critic/Critic.lean"
+   },
+   "deleted": [
+    {
+     "name": "B040.ChoicePredecessor.RViabInstance.RViabDomain",
+     "file": "CascadeMemory/Successor/Research/ChoicePredecessor/FiniteWitness.lean",
+     "kind": "definition"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {},
+   "why": "FiniteWitness said \"Copied from B3A11.Critic.RViabDomain\"; it now imports the original.",
+   "commit": "PENDING"
+  },
+  {
+   "family": "D-6567ee0a8e6519c6",
+   "class": "definitional_copy",
+   "decision": "merged",
+   "scope": "unconditional",
+   "survivor": {
+    "name": "B3A11.Critic.RViab",
+    "file": "CascadeMemory/Successor/COMMISSIONS/B3-A11/synthesis/critic/Critic.lean"
+   },
+   "deleted": [
+    {
+     "name": "B040.ChoicePredecessor.RViabInstance.RViab",
+     "file": "CascadeMemory/Successor/Research/ChoicePredecessor/FiniteWitness.lean",
+     "kind": "definition"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {},
+   "why": "copy of B3A11.Critic.RViab, as the file said.",
+   "commit": "PENDING"
+  },
+  {
+   "family": "S-13bcb505e5fb20bd",
+   "class": "duplicate_statement",
+   "decision": "merged",
+   "scope": "unconditional",
+   "survivor": {
+    "name": "B3A08.Formation.viab_domain",
+    "file": "CascadeMemory/Successor/COMMISSIONS/B3-A08/organized/Formation.lean"
+   },
+   "deleted": [
+    {
+     "name": "B040.AnswerHorizons.viab_domain",
+     "file": "CascadeMemory/Successor/Research/AnswerHorizons.lean",
+     "kind": "theorem"
+    },
+    {
+     "name": "B040.ChoicePredecessor.ViabInstance.viab_domain",
+     "file": "CascadeMemory/Successor/Research/ChoicePredecessor/FiniteWitness.lean",
+     "kind": "theorem"
+    },
+    {
+     "name": "RR18.ViabilityFiniteSuccessors.viab_domain",
+     "file": "CascadeMemory/Successor/Research/Organized/ViabilityFiniteSuccessors.lean",
+     "kind": "theorem"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {},
+   "why": "copies of the Formation lemma over the merged definitions.",
+   "commit": "PENDING"
+  },
+  {
+   "family": "S-3d19404b98bcc56b",
+   "class": "duplicate_statement",
+   "decision": "merged",
+   "scope": "unconditional",
+   "survivor": {
+    "name": "B3A08.Formation.viab_largest",
+    "file": "CascadeMemory/Successor/COMMISSIONS/B3-A08/organized/Formation.lean"
+   },
+   "deleted": [
+    {
+     "name": "B040.AnswerHorizons.viab_largest",
+     "file": "CascadeMemory/Successor/Research/AnswerHorizons.lean",
+     "kind": "theorem"
+    },
+    {
+     "name": "B040.ChoicePredecessor.ViabInstance.viab_largest",
+     "file": "CascadeMemory/Successor/Research/ChoicePredecessor/FiniteWitness.lean",
+     "kind": "theorem"
+    },
+    {
+     "name": "RR18.ViabilityFiniteSuccessors.viab_largest",
+     "file": "CascadeMemory/Successor/Research/Organized/ViabilityFiniteSuccessors.lean",
+     "kind": "theorem"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {},
+   "why": "copies of the Formation lemma.",
+   "commit": "PENDING"
+  },
+  {
+   "family": "S-4b26a04822fecebf",
+   "class": "duplicate_statement",
+   "decision": "merged",
+   "scope": "unconditional",
+   "survivor": {
+    "name": "B3A08.Formation.viab_greatest_fixed",
+    "file": "CascadeMemory/Successor/COMMISSIONS/B3-A08/organized/Formation.lean"
+   },
+   "deleted": [
+    {
+     "name": "B040.AnswerHorizons.viab_greatest_fixed",
+     "file": "CascadeMemory/Successor/Research/AnswerHorizons.lean",
+     "kind": "theorem"
+    },
+    {
+     "name": "B040.ChoicePredecessor.ViabInstance.viab_greatest_fixed",
+     "file": "CascadeMemory/Successor/Research/ChoicePredecessor/FiniteWitness.lean",
+     "kind": "theorem"
+    },
+    {
+     "name": "RR18.ViabilityFiniteSuccessors.viab_greatest_fixed",
+     "file": "CascadeMemory/Successor/Research/Organized/ViabilityFiniteSuccessors.lean",
+     "kind": "theorem"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {},
+   "why": "copies of the Formation lemma.",
+   "commit": "PENDING"
+  },
+  {
+   "family": "S-8210a239a3406c3f",
+   "class": "duplicate_statement",
+   "decision": "merged",
+   "scope": "unconditional",
+   "survivor": {
+    "name": "B3A08.Formation.formedN_succ_sub",
+    "file": "CascadeMemory/Successor/COMMISSIONS/B3-A08/organized/Formation.lean"
+   },
+   "deleted": [
+    {
+     "name": "B040.AnswerHorizons.formedN_succ_sub",
+     "file": "CascadeMemory/Successor/Research/AnswerHorizons.lean",
+     "kind": "theorem"
+    },
+    {
+     "name": "RR18.ViabilityFiniteSuccessors.formedN_succ_sub",
+     "file": "CascadeMemory/Successor/Research/Organized/ViabilityFiniteSuccessors.lean",
+     "kind": "theorem"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {},
+   "why": "copies of the Formation lemma.",
+   "commit": "PENDING"
+  },
+  {
+   "family": "S-b57a84b6d681eaa7",
+   "class": "duplicate_statement",
+   "decision": "merged",
+   "scope": "unconditional",
+   "survivor": {
+    "name": "B3A08.Formation.viab_fixed",
+    "file": "CascadeMemory/Successor/COMMISSIONS/B3-A08/organized/Formation.lean"
+   },
+   "deleted": [
+    {
+     "name": "B040.AnswerHorizons.viab_fixed",
+     "file": "CascadeMemory/Successor/Research/AnswerHorizons.lean",
+     "kind": "theorem"
+    },
+    {
+     "name": "B040.ChoicePredecessor.ViabInstance.viab_fixed",
+     "file": "CascadeMemory/Successor/Research/ChoicePredecessor/FiniteWitness.lean",
+     "kind": "theorem"
+    },
+    {
+     "name": "RR18.ViabilityFiniteSuccessors.viab_fixed",
+     "file": "CascadeMemory/Successor/Research/Organized/ViabilityFiniteSuccessors.lean",
+     "kind": "theorem"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {},
+   "why": "copies of the Formation lemma.",
+   "commit": "PENDING"
+  },
+  {
+   "family": "S-c5be11d4a87aa637",
+   "class": "duplicate_statement",
+   "decision": "merged",
+   "scope": "unconditional",
+   "survivor": {
+    "name": "B3A08.Formation.pre_mono",
+    "file": "CascadeMemory/Successor/COMMISSIONS/B3-A08/organized/Formation.lean"
+   },
+   "deleted": [
+    {
+     "name": "B040.AnswerHorizons.pre_mono",
+     "file": "CascadeMemory/Successor/Research/AnswerHorizons.lean",
+     "kind": "theorem"
+    },
+    {
+     "name": "B040.ChoicePredecessor.ViabInstance.pre_mono",
+     "file": "CascadeMemory/Successor/Research/ChoicePredecessor/FiniteWitness.lean",
+     "kind": "theorem"
+    },
+    {
+     "name": "RR18.ViabilityFiniteSuccessors.pre_mono",
+     "file": "CascadeMemory/Successor/Research/Organized/ViabilityFiniteSuccessors.lean",
+     "kind": "theorem"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {},
+   "why": "copies of the Formation lemma.",
+   "commit": "PENDING"
+  },
+  {
+   "family": "S-d1ce527964758b15",
+   "class": "duplicate_statement",
+   "decision": "merged",
+   "scope": "unconditional",
+   "survivor": {
+    "name": "B3A08.Formation.formedN_antitone",
+    "file": "CascadeMemory/Successor/COMMISSIONS/B3-A08/organized/Formation.lean"
+   },
+   "deleted": [
+    {
+     "name": "B040.AnswerHorizons.formedN_antitone",
+     "file": "CascadeMemory/Successor/Research/AnswerHorizons.lean",
+     "kind": "theorem"
+    },
+    {
+     "name": "RR18.ViabilityFiniteSuccessors.formedN_antitone",
+     "file": "CascadeMemory/Successor/Research/Organized/ViabilityFiniteSuccessors.lean",
+     "kind": "theorem"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {
+    "CascadeMemory/Successor/Research/AnswerHorizons.lean": 3,
+    "CascadeMemory/Successor/Research/Organized/ViabilityFiniteSuccessors.lean": 3
+   },
+   "why": "both were copies of B3A08.Formation.formedN_antitone, which the finder had not grouped with them; the original survives.",
+   "commit": "PENDING"
+  },
+  {
+   "family": "S-f24483af84b1b26e",
+   "class": "duplicate_statement",
+   "decision": "merged",
+   "scope": "unconditional",
+   "survivor": {
+    "name": "B3A08.Formation.pre_sub_adm",
+    "file": "CascadeMemory/Successor/COMMISSIONS/B3-A08/organized/Formation.lean"
+   },
+   "deleted": [
+    {
+     "name": "B040.AnswerHorizons.pre_sub_adm",
+     "file": "CascadeMemory/Successor/Research/AnswerHorizons.lean",
+     "kind": "theorem"
+    },
+    {
+     "name": "B040.ChoicePredecessor.ViabInstance.pre_sub_adm",
+     "file": "CascadeMemory/Successor/Research/ChoicePredecessor/FiniteWitness.lean",
+     "kind": "theorem"
+    },
+    {
+     "name": "RR18.ViabilityFiniteSuccessors.pre_sub_adm",
+     "file": "CascadeMemory/Successor/Research/Organized/ViabilityFiniteSuccessors.lean",
+     "kind": "theorem"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {},
+   "why": "copies of the Formation lemma.",
+   "commit": "PENDING"
+  },
+  {
+   "family": "S-fe3cab1bd568010b",
+   "class": "duplicate_statement",
+   "decision": "merged",
+   "scope": "unconditional",
+   "survivor": {
+    "name": "B3A08.Formation.viab_sub_formedN",
+    "file": "CascadeMemory/Successor/COMMISSIONS/B3-A08/organized/Formation.lean"
+   },
+   "deleted": [
+    {
+     "name": "B040.AnswerHorizons.viab_sub_formedN",
+     "file": "CascadeMemory/Successor/Research/AnswerHorizons.lean",
+     "kind": "theorem"
+    },
+    {
+     "name": "RR18.ViabilityFiniteSuccessors.viab_sub_formedN",
+     "file": "CascadeMemory/Successor/Research/Organized/ViabilityFiniteSuccessors.lean",
+     "kind": "theorem"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {},
+   "why": "copies of the Formation lemma; the original survives (the finder proposed the RR18 copy).",
+   "commit": "PENDING"
+  },
+  {
+   "family": "S-f6576dea4585d9d1",
+   "class": "duplicate_statement",
+   "decision": "merged",
+   "scope": "unconditional",
+   "survivor": {
+    "name": "RR18.ViabilityFiniteSuccessors.viab_eq_iInter_of_finiteSucc",
+    "file": "CascadeMemory/Successor/Research/Organized/ViabilityFiniteSuccessors.lean"
+   },
+   "deleted": [
+    {
+     "name": "B040.AnswerHorizons.viab_eq_iInter_of_finiteSucc",
+     "file": "CascadeMemory/Successor/Research/AnswerHorizons.lean",
+     "kind": "theorem"
+    },
+    {
+     "name": "B040.ChoicePredecessor.ViabInstance.viab_eq_iInter_of_finiteSucc",
+     "file": "CascadeMemory/Successor/Research/ChoicePredecessor/FiniteWitness.lean",
+     "kind": "theorem"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {
+    "CascadeMemory/Successor/Research/AnswerHorizons.lean": 1
+   },
+   "why": "one statement, in the file that first proved it; see G-e93839c50ebbab5f for its hypothesis.",
+   "commit": "PENDING"
+  },
+  {
+   "family": "G-e93839c50ebbab5f",
+   "class": "special_case",
+   "decision": "merged",
+   "scope": "the most general hypothesis: finitely many admitted successors at each state of ⋂ formedN",
+   "survivor": {
+    "name": "RR18.ViabilityFiniteSuccessors.viab_eq_iInter_of_finiteSucc",
+    "file": "CascadeMemory/Successor/Research/Organized/ViabilityFiniteSuccessors.lean"
+   },
+   "deleted": [
+    {
+     "name": "B3A08.Formation.viab_eq_iInter",
+     "file": "CascadeMemory/Successor/COMMISSIONS/B3-A08/organized/Formation.lean",
+     "kind": "theorem"
+    },
+    {
+     "name": "B040.AnswerHorizons.viab_eq_iInter_of_finiteSucc",
+     "file": "CascadeMemory/Successor/Research/AnswerHorizons.lean",
+     "kind": "theorem"
+    },
+    {
+     "name": "B040.ChoicePredecessor.ViabInstance.viab_eq_iInter_of_finiteSucc_local",
+     "file": "CascadeMemory/Successor/Research/ChoicePredecessor/FiniteWitness.lean",
+     "kind": "theorem"
+    },
+    {
+     "name": "B040.ChoicePredecessor.ViabInstance.viab_eq_iInter_of_finiteSucc",
+     "file": "CascadeMemory/Successor/Research/ChoicePredecessor/FiniteWitness.lean",
+     "kind": "theorem"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [
+    {
+     "name": "example in Research/ChoicePredecessor/FiniteWitness.lean (namespace ViabInstance)",
+     "why": "the second proof of the survivor statement, through V_eq_L_of_fw for the choice system of Viab, kept as an unnamed example"
+    }
+   ],
+   "callers_rewritten": {
+    "CascadeMemory/Successor/Research/AnswerHorizons.lean": 1
+   },
+   "why": "five theorems with the conclusion Viab T = ⋂ n, formedN T n. The elementary proof in RR18.ViabilityFiniteSuccessors only ever used its hypothesis at states of ⋂ formedN, so its statement now carries the localized hypothesis under the one name viab_eq_iInter_of_finiteSucc; the all-admitted-states form and the finite-state form (Formation.viab_eq_iInter, unused) are instances, and callers with the admitted-state hypothesis pass fun s hs => hfin s (Set.mem_iInter.1 hs 0). Formation prose now points to the survivor.",
+   "commit": "PENDING"
+  },
+  {
+   "family": "E-93bdf289b4bfa0ae",
+   "class": "equivalence_proof",
+   "decision": "justified-difference",
+   "scope": "conditional: finitely many admitted successors at each state of ⋂ formedN (the finder read the [Finite S] instance of Formation.viab_eq_iInter as unconditional)",
+   "survivor": {
+    "name": "B3A08.Formation.Viab",
+    "file": "CascadeMemory/Successor/COMMISSIONS/B3-A08/organized/Formation.lean"
+   },
+   "deleted": [],
+   "bridges_deleted": [],
+   "retained": [
+    {
+     "name": "B040.AnswerHorizons.L",
+     "why": "the finite-horizon limit ⋂ n, formedN T n is strictly larger than Viab in general"
+    }
+   ],
+   "callers_rewritten": {},
+   "why": "separated in the tree: B3A08.Critic.Kernels.root_formed_not_viab (a root in ⋂ formedN and not in Viab) and B040.AnswerHorizons.Fan. The five copies of Viab in this family are merged (D-c932b31dd602c696).",
+   "commit": "PENDING"
+  },
+  {
+   "family": "E-a790c14af95a2cb1",
+   "class": "equivalence_proof",
+   "decision": "justified-difference",
+   "scope": "conditional: formedN T (n+1) = formedN T n (the chain has stabilized at n)",
+   "survivor": {
+    "name": "B3A08.Formation.Viab",
+    "file": "CascadeMemory/Successor/COMMISSIONS/B3-A08/organized/Formation.lean"
+   },
+   "deleted": [],
+   "bridges_deleted": [],
+   "retained": [
+    {
+     "name": "B3A08.Formation.formedN",
+     "why": "the n-step horizon; equals the kernel only once the chain is stationary (viab_eq_of_stable)"
+    }
+   ],
+   "callers_rewritten": {},
+   "why": "Viab and formedN n differ before stabilization (Formation.Example, Kernels.root_formed_not_viab); the copies of both in this family are merged (D-c932b31dd602c696, D-f61f089f62e74fdb).",
+   "commit": "PENDING"
+  },
+  {
+   "family": "D-ea3354ba8764540e",
+   "class": "definitional_copy",
+   "decision": "merged",
+   "scope": "unconditional",
+   "survivor": {
+    "name": "ClearingRead.GroundStep.step",
+    "file": "CascadeMemory/Successor/Research/ClearingRead.lean"
+   },
+   "deleted": [
+    {
+     "name": "DisturbingSteps.GroundStep.step",
+     "file": "CascadeMemory/Successor/Research/DisturbingSteps.lean",
+     "kind": "definition"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [
+    {
+     "name": "DisturbingSteps.step_eq_groundStep",
+     "why": "states that the indexed step of DisturbingSteps is GroundStep.step at (r e), (T e), F = X; now against the one GroundStep.step"
+    }
+   ],
+   "callers_rewritten": {
+    "CascadeMemory/Successor/Research/DisturbingSteps.lean": 1
+   },
+   "why": "DisturbingSteps carried a verbatim local copy of GroundStep.step (engine run m2-engine-1).",
+   "commit": "PENDING"
+  },
+  {
+   "family": "D-f2ac60a7c51b9449",
+   "class": "definitional_copy",
+   "decision": "merged",
+   "scope": "unconditional",
+   "survivor": {
+    "name": "B3A08.Grouping.Correlated.Γ",
+    "file": "CascadeMemory/Successor/COMMISSIONS/B3-A08/organized/Grouping.lean"
+   },
+   "deleted": [
+    {
+     "name": "B3A08.Critic.Correlated.Γ",
+     "file": "CascadeMemory/Successor/COMMISSIONS/B3-A08/organized/CriticProbe.lean",
+     "kind": "definition"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {
+    "CascadeMemory/Successor/COMMISSIONS/B3-A08/organized/CriticProbe.lean": 4
+   },
+   "why": "the critic restated the investigator example (family Γ, with Cfg, g₁, g₂) verbatim; CriticProbe now imports Grouping and opens B3A08.Grouping.Correlated (Γ g₁ g₂). The finder proposed the critic copy; the original survives.",
+   "commit": "PENDING"
+  },
+  {
+   "family": "D-c1c96c23c0a17e47",
+   "class": "definitional_copy",
+   "decision": "justified-difference",
+   "scope": "closed example values",
+   "survivor": {
+    "name": "B005.Compression.qV",
+    "file": "CascadeMemory/Successor/Research/B005/Compression.lean"
+   },
+   "deleted": [
+    {
+     "name": "B3A08.Critic.Correlated.g₁",
+     "file": "CascadeMemory/Successor/COMMISSIONS/B3-A08/organized/CriticProbe.lean",
+     "kind": "definition"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [
+    {
+     "name": "B3A08.Grouping.Correlated.g₁",
+     "why": "the grouping {0,2}|{1} of the correlated example; restored"
+    },
+    {
+     "name": "B005.Compression.qV",
+     "why": "the question [w = 1] of an unrelated B005 example"
+    }
+   ],
+   "callers_rewritten": {},
+   "why": "g₁ and qV are two example values fun i => decide (i = 1) on Fin 3 in unrelated subjects. Round 2 had replaced Grouping.Correlated.g₁ by B005.Compression.qV; that is taken back (g₁ restored in Grouping.lean with its comment, the import of Research.B005.Compression dropped). The critic copy of g₁ is merged into the restored Grouping.Correlated.g₁.",
+   "commit": "PENDING"
+  },
+  {
+   "family": "D-334c8cfdb01272e7",
+   "class": "definitional_copy",
+   "decision": "justified-difference",
+   "scope": "closed example values",
+   "survivor": {
+    "name": "B042.Calibration.P2",
+    "file": "CascadeMemory/Successor/Research/B042/Calibration.lean"
+   },
+   "deleted": [
+    {
+     "name": "B3A08.Critic.Correlated.g₂",
+     "file": "CascadeMemory/Successor/COMMISSIONS/B3-A08/organized/CriticProbe.lean",
+     "kind": "definition"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [
+    {
+     "name": "B3A08.Grouping.Correlated.g₂",
+     "why": "the grouping {1,2}|{0} of the correlated example; restored"
+    },
+    {
+     "name": "B042.Calibration.P2",
+     "why": "the partition {0}|{1,2} of the B042 calibration example"
+    }
+   ],
+   "callers_rewritten": {},
+   "why": "same as D-c1c96c23c0a17e47: round 2 had replaced Grouping.Correlated.g₂ by B042.Calibration.P2; taken back, and the critic copy merged into the restored g₂. In the same repair, Grouping.Route.route and B042.Calibration.P1 (both replaced by Cascade.Support.Alternatives.q in round 2) are restored.",
+   "commit": "PENDING"
+  },
+  {
+   "family": "B-00460c33f3609b92",
+   "class": "duplicate_statement_loose",
+   "decision": "merged",
+   "scope": "unconditional",
+   "survivor": {
+    "name": "B3A08.Grouping.relSplits_meet",
+    "file": "CascadeMemory/Successor/COMMISSIONS/B3-A08/organized/Grouping.lean"
+   },
+   "deleted": [
+    {
+     "name": "B3A08.Critic.relSplits_meet_of_splits",
+     "file": "CascadeMemory/Successor/COMMISSIONS/B3-A08/organized/CriticProbe.lean",
+     "kind": "theorem"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {},
+   "why": "the same statement with implicit groupings, unused; the investigator theorem survives.",
+   "commit": "PENDING"
+  },
+  {
+   "family": "O-230eb776f856a417",
+   "class": "duplicate_statement_reordered",
+   "decision": "merged",
+   "scope": "unconditional",
+   "survivor": {
+    "name": "RR18.SplittingClosure.relSplits_iff_of_splits",
+    "file": "CascadeMemory/Successor/Research/Organized/SplittingClosure.lean"
+   },
+   "deleted": [
+    {
+     "name": "B3A08.Critic.relSplits_iff_splits_inter",
+     "file": "CascadeMemory/Successor/COMMISSIONS/B3-A08/organized/CriticProbe.lean",
+     "kind": "theorem"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [
+    {
+     "name": "example in COMMISSIONS/B3-A08/organized/CriticProbe.lean (section Hull)",
+     "why": "the critic proof through the product hull, kept as an unnamed proof of the survivor statement"
+    }
+   ],
+   "callers_rewritten": {},
+   "why": "one statement up to argument order; its only caller was relSplits_meet_of_splits, deleted with B-00460c33f3609b92.",
+   "commit": "PENDING"
   }
  ]
 }
