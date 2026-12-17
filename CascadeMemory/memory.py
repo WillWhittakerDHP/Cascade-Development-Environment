@@ -1268,20 +1268,66 @@ def cmd_impact(S, names):
     print(f"\n{len(r['stands'])} stated results stand without them:\n  " + ", ".join(S.display(n) for n in r["stands"]))
 
 
+def merged_table(facts_by_subject):
+    """One table over every subject, as `Memory` makes it: the owning subject's record is the authoritative one."""
+    table = {}
+    for sid in sorted(facts_by_subject):
+        for d in (facts_by_subject[sid] or {}).get("decls", []):
+            if d.get("origin") == "subject" or d["name"] not in table:
+                table[d["name"]] = d
+    return table
+
+
+def earlier_facts(S, against):
+    """(the subject's earlier facts, {subject: facts} of the other subjects beside it, where those were read).
+
+    A statement's meaning is followed through the declarations it is stated with, and those may belong to another
+    subject: this subject's file holds only a copy of them, without what they in turn refer to.  So the earlier table
+    needs the other subjects as well (#453).  They are taken from the same place as the earlier file when `against`
+    names a place that has them: a Git revision, or a facts.json inside a tree of subjects (a revision's base).  A
+    facts.json on its own has nothing beside it: the other subjects are then read as they are now, with the earlier
+    file's copy of a declaration deciding its statement and definition."""
+    if os.path.isfile(against):
+        oldf = load_json(against)
+        here = os.path.dirname(os.path.abspath(against))
+        if os.path.exists(os.path.join(here, "subject.json")):
+            up = os.path.dirname(here)
+            others = {x: load_json(os.path.join(up, x, "facts.json")) for x in sorted(os.listdir(up))
+                      if x != os.path.basename(here) and os.path.exists(os.path.join(up, x, "subject.json"))
+                      and os.path.exists(os.path.join(up, x, "facts.json"))}
+            return oldf, others, "tree"
+        mine = {d["name"]: d for d in oldf.get("decls", []) if d.get("origin") != "subject"}
+        others = {}
+        for T in S.memory.subjects.values():
+            if T is not S:
+                others[T.id] = {"decls": [
+                    dict(d, kind=mine[d["name"]].get("kind"), signature=mine[d["name"]].get("signature"),
+                         body=mine[d["name"]].get("body")) if d["name"] in mine and d.get("origin") == "subject" else d
+                    for d in T.facts["decls"]]}
+        return oldf, others, "present"
+
+    def at(sid):
+        rel = os.path.relpath(os.path.join(HERE, "subjects", sid, "facts.json"), ROOT)
+        p = subprocess.run(["git", "-C", ROOT, "show", f"{against}:{rel}"], capture_output=True, text=True)
+        return None if p.returncode else json.loads(p.stdout)
+    oldf = at(S.id)
+    if oldf is None:
+        sys.exit(f"no facts.json at {against}")
+    rel = os.path.relpath(os.path.join(HERE, "subjects"), ROOT)
+    p = subprocess.run(["git", "-C", ROOT, "ls-tree", "-d", "--name-only", f"{against}:{rel}"], capture_output=True, text=True)
+    others = {x: at(x) for x in p.stdout.split() if x != S.id}
+    return oldf, {x: f for x, f in others.items() if f}, "revision"
+
+
 def cmd_changes(S, against):
     """What changed since an earlier facts.json (a Git revision, or a file): statements, definitions, and statements
     that read the same and now mean something else because a definition under them changed."""
-    if os.path.isfile(against):
-        oldf = load_json(against)
-    else:
-        rel = os.path.relpath(os.path.join(S.dir, "facts.json"), ROOT)
-        p = subprocess.run(["git", "-C", ROOT, "show", f"{against}:{rel}"], capture_output=True, text=True)
-        if p.returncode:
-            sys.exit(f"no facts.json at {against}")
-        oldf = json.loads(p.stdout)
+    oldf, others, where = earlier_facts(S, against)
     old = {d["name"]: d for d in oldf["decls"]}
     comparable = oldf.get("format") == S.facts.get("format")
-    oldM = digests(old)[0] if comparable else {}
+    # the earlier meanings over every subject, as the present ones are: the file alone holds only copies of the
+    # declarations another subject owns, and a copy digests differently from the owner's record
+    oldM = digests(merged_table({**others, S.id: oldf}))[0] if comparable else {}
     changed, n = [], 0
     for name, d in sorted(S.decls.items()):
         o = old.get(name)
@@ -1298,6 +1344,10 @@ def cmd_changes(S, against):
             print("removed    ", name); n += 1
     if not comparable:
         print("(the earlier facts.json has another format: meaning changes under unchanged statements are not compared)")
+    elif where == "present" and others:
+        print("(the earlier file stands alone, so the other subjects are read as they are now: a change inside another "
+              "subject, below\n the declarations this file copies, is not compared.  Name a Git revision, or a facts.json "
+              "inside a tree of subjects, to compare those too)")
     stale = [r for r in S.review_state() if r["state"] != "current"]
     if stale:
         print("\nReviews that examined an earlier version:")

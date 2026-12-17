@@ -133,6 +133,72 @@ def cross_subject():
     out = run(tmp, "check", "all", expect=1)
     check("a second home in another subject is refused", "has two homes" in out, out)
     shutil.rmtree(tmp)
+    shared_meaning(user, owner)
+
+
+def shared_meaning(user, owner):
+    """`changes` follows what a statement means into the subject that owns what it is stated with (#453): nothing is
+    reported when nothing changed, and a definition changed in the owning subject is reported for the user's statements.
+    The earlier facts are named three ways: a file inside a tree of subjects, a file on its own, a Git revision."""
+    tmp = fresh()
+    sub = lambda *p: os.path.join(tmp, "CascadeMemory", "subjects", *p)
+    facts = {s: json.load(open(sub(s, "facts.json"), encoding="utf-8")) for s in (user, owner)}
+    table = {d["name"]: d for d in facts[user]["decls"]}
+    table.update({d["name"]: d for d in facts[owner]["decls"] if d.get("origin") == "subject"})
+
+    def stated_with(n):
+        seen, todo = set(), [n]
+        while todo:
+            d = table.get(todo.pop()) or {}
+            for r in (d.get("srefs", d.get("refs", [])) if d.get("kind") == "theorem" else d.get("refs", [])):
+                if r in table and r not in seen:
+                    seen.add(r); todo.append(r)
+        return seen
+    mine = {d["name"]: stated_with(d["name"]) for d in facts[user]["decls"]
+            if d.get("origin") == "subject" and d.get("kind") == "theorem"}
+    copies = [d["name"] for d in facts[user]["decls"] if d.get("origin") != "subject" and d.get("kind") != "theorem"
+              and table[d["name"]].get("origin") == "subject"]
+    if not copies:
+        print(f"skip  {user} states nothing with a definition of {owner}: shared meaning not exercised")
+        shutil.rmtree(tmp)
+        return
+    target = max(sorted(copies), key=lambda c: sum(c in w for w in mine.values()))
+    reached = sorted(n for n, w in mine.items() if target in w)
+    spared = sorted(n for n, w in mine.items() if target not in w)
+
+    earlier = os.path.join(tmp, "earlier", "subjects")                 # a tree of subjects, as a revision's base is
+    for s in (user, owner):
+        os.makedirs(os.path.join(earlier, s))
+        for f in ("subject.json", "facts.json"):
+            shutil.copyfile(sub(s, f), os.path.join(earlier, s, f))
+    alone = os.path.join(tmp, "earlier-facts.json")                    # the same file with nothing beside it
+    shutil.copyfile(sub(user, "facts.json"), alone)
+    git = lambda *a: subprocess.check_output(["git", "-C", tmp, "-c", "user.name=Test", "-c", "user.email=test@example.org", *a],
+                                             stderr=subprocess.STDOUT)
+    git("init", "-q")
+    git("add", "-f", sub(user, "facts.json"), sub(owner, "facts.json"))
+    git("commit", "-qm", "facts")
+    ways = {"its file in a tree": os.path.join(earlier, user, "facts.json"), "its file alone": alone, "a Git revision": "HEAD",
+            "its own committed file": sub(user, "facts.json")}
+    lines = lambda out: [l for l in out.split("\n") if l.startswith(("meaning ", "definition ", "statement "))]
+    outs = {w: run(tmp, "changes", user, "--against", a) for w, a in ways.items()}
+    check(f"a subject stated with another's declarations ({user}) reports no change of meaning against its own facts",
+          not any(lines(o) for o in outs.values()), "\n".join(f"{w}: {lines(o)[:3]}" for w, o in outs.items()))
+
+    for s in (user, owner):                                            # as if the owner's definition had been changed
+        for d in facts[s]["decls"]:                                    # and both subjects' facts regenerated
+            if d["name"] == target:
+                d["body"] = "selftest"
+        json.dump(facts[s], open(sub(s, "facts.json"), "w", encoding="utf-8"))
+    del ways["its own committed file"]
+    outs = {w: run(tmp, "changes", user, "--against", a) for w, a in ways.items()}
+    good = lambda o: (f"definition  {target} " in o and all(f"meaning     {n} " in o for n in reached)
+                      and not any(f"meaning     {n} " in o for n in spared))
+    check(f"a definition changed in the subject that owns it ({target.split('.')[-1]}) is reported for the "
+          f"{len(reached)} statements of the other subject stated with it, and for no other",
+          reached and spared and all(good(o) for o in outs.values()),
+          "\n".join(f"{w}: {lines(o)[:8]}" for w, o in outs.items() if not good(o)))
+    shutil.rmtree(tmp)
 
 
 def seeding():

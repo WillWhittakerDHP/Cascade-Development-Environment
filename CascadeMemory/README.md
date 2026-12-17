@@ -77,7 +77,7 @@ memory.py revision status --commitments       only the question: would the repla
 memory.py revision status --json              the same, for a program
 ```
 
-`--commitments` goes through everything the base committed to: each statement with a home, limit with its witness, open question, argued item, interpretive premise, note, inherited statement proved again, inherited card's disposition, and statement another subject shows. Each is **kept**, **reworded** (what it says itself changed), **moved** (it sits in another passage), **meaning changed** (it reads the same; a definition under it, its witness, or the passage that carries a card changed) or **gone**; then what is **new**. A statement is compared through `facts.json`, so regenerate the facts after changing Lean; the status says when they are stale. For the declarations alone, `memory.py changes matching --against CascadeMemory/revisions/<name>/base/subjects/matching/facts.json` works where there is no Git.
+`--commitments` goes through everything the base committed to: each statement with a home, limit with its witness, open question, argued item, interpretive premise, note, inherited statement proved again, inherited card's disposition, and statement another subject shows. Each is **kept**, **reworded** (what it says itself changed), **moved** (it sits in another passage), **meaning changed** (it reads the same; a definition under it, its witness, or the passage that carries a card changed) or **gone**; then what is **new**. A statement is compared through `facts.json`, so regenerate the facts after changing Lean; the status says when they are stale. For the declarations alone, `memory.py changes matching --against CascadeMemory/revisions/<name>/base/subjects/matching/facts.json` works where there is no Git. It reads the other subjects from the same base, so a definition changed in the subject that owns it is reported for the statements of the subject that uses it, and nothing is reported when nothing changed (#453).
 
 ```
 memory.py revision begin lifts-middle --subjects matching --commission C001 --who lead \
@@ -132,6 +132,8 @@ memory.py verify all              the whole verification: elaborate every subjec
 memory.py verify all --changed origin/main     the same, for the subjects whose Lean differs from that revision
 memory.py changes withdrawal --against REV     what changed since a commit: statements, definitions, and statements
                                                that read the same and now mean something else; then what that reaches
+                                               (REV is a Git revision, or an earlier facts.json; the other subjects
+                                               are read at the same revision, or from the tree the file sits in)
 python3 CascadeMemory/tools/selftest.py      the behaviours above, on a throwaway copy (no Lean needed)
 ```
 
