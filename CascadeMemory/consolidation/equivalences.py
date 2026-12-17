@@ -26,6 +26,7 @@ from families import h, what_kind
 
 EQUIV_HEAD = re.compile(r"(Equiv|Iso|Homeomorph|Equivalence|≃\w*)$")
 MIN_BODY = 5          # an unfolded body smaller than this matches by accident
+MIN_CONCLUSION = 3    # special cases are sought among conclusions of at least this many distinct applications
 
 
 def last(name):
@@ -297,7 +298,7 @@ class Finder:
         # one conclusion under nested hypothesis sets
         by_concl = {}
         for d in D:
-            if d["kind"] == "theorem" and an.top(d) and d.get("concl", {}).get("self", {}).get("n", 0) >= 8:
+            if d["kind"] == "theorem" and an.top(d) and d.get("concl", {}).get("self", {}).get("n", 0) >= MIN_CONCLUSION:
                 by_concl.setdefault(an.B.expr(d["concl"]["self"], d["unit"]), []).append(d["i"])
         for cdig, idxs in by_concl.items():
             stm = {}
