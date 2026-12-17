@@ -1,0 +1,112 @@
+{
+ "schema": "CASCADE-CONSOLIDATION-LEDGER-HAND-1",
+ "engineer": "engineer-9",
+ "entries": [
+  {
+   "family": "E-060285fceaf14e9d",
+   "decision": "merged",
+   "survivor": {
+    "name": "B3A11.Whole.Isolates",
+    "file": "CascadeMemory/Successor/COMMISSIONS/B3-A11/synthesis/Whole.lean"
+   },
+   "deleted": [
+    {
+     "name": "B3A11.Whole.Crit",
+     "file": "CascadeMemory/Successor/COMMISSIONS/B3-A11/synthesis/Whole.lean",
+     "kind": "definition"
+    },
+    {
+     "name": "B3A11.Whole.instDecidableCrit",
+     "file": "CascadeMemory/Successor/COMMISSIONS/B3-A11/synthesis/Whole.lean",
+     "kind": "instance"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [
+    {
+     "name": "B3A11.Whole.isolates_iff",
+     "why": "restated as the characterization of the survivor: Isolates c ↔ (wet ∨ closes) ∧ seated ∧ outdoor; it is the file main theorem"
+    }
+   ],
+   "callers_rewritten": {
+    "CascadeMemory/Successor/COMMISSIONS/B3-A11/synthesis/Whole.lean": 5,
+    "CascadeMemory/Successor/COMMISSIONS/B3-A11/synthesis/Synthesis.lean": 1
+   },
+   "why": "Isolates (no route sewer→room) is the independently stated whole condition; Crit only named the derived criterion, which is now the right-hand side of isolates_iff",
+   "class": "equivalence_proof",
+   "scope": "unconditional",
+   "commit": "PENDING"
+  },
+  {
+   "family": "E-08f245b262f9d2f3",
+   "decision": "merged",
+   "survivor": {
+    "name": "Cascade.Assembly.Amalg",
+    "file": "Cascade:NATIVE/LEAN/Cascade/Assembly.lean"
+   },
+   "deleted": [
+    {
+     "name": "B3A12.Hiding.BC",
+     "file": "CascadeMemory/Successor/COMMISSIONS/B3-A12/attachment/Hiding.lean",
+     "kind": "definition"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [
+    {
+     "name": "B3A12.Hiding.bc_iff_amalg",
+     "why": "restated: the relative Beck–Chevalley equation (the body of BC) ↔ Amalg S, a characterization of the adopted Amalg"
+    },
+    {
+     "name": "B3A12.Hiding.bc_iff_fieldEq",
+     "why": "restated with the equation explicit"
+    },
+    {
+     "name": "B3A12.Hiding.bc_point_iff_rect",
+     "why": "now Amalg (pointSquare Γ) ↔ Rect Γ"
+    },
+    {
+     "name": "B3A12.Hiding.Trap.trap_bc_fails",
+     "why": "now ¬ Amalg (pointSquare law)"
+    }
+   ],
+   "callers_rewritten": {
+    "CascadeMemory/Successor/COMMISSIONS/B3-A12/attachment/Hiding.lean": 4,
+    "CascadeMemory/Successor/Research/Ladder.lean": 2
+   },
+   "why": "adopted foundation definition wins; BC was a second name for Amalg. Research/Ladder.lean bc_iff_trunk (not m5) now states the equation explicitly; it is then close to B1B91.beckChevalley_iff_amalg (PointDetermination) — lead for its owner",
+   "class": "equivalence_proof",
+   "scope": "unconditional",
+   "commit": "PENDING"
+  },
+  {
+   "family": "E-12b664a3e5ae2260",
+   "decision": "merged",
+   "scope": "conditional: the square commutes",
+   "survivor": {
+    "name": "B3A12.Hiding.BeckChevalley",
+    "file": "CascadeMemory/Successor/COMMISSIONS/B3-A12/attachment/Hiding.lean"
+   },
+   "deleted": [
+    {
+     "name": "B3A12.Hiding.WeakPullback",
+     "file": "CascadeMemory/Successor/COMMISSIONS/B3-A12/attachment/Hiding.lean",
+     "kind": "definition"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [
+    {
+     "name": "B3A12.Hiding.bc_iff_weakPullback",
+     "why": "now unconditional with the case explicit: BeckChevalley ↔ (square commutes) ∧ (matching pairs realised); the commutation hypothesis moved into the statement because BeckChevalley forces it (new half proved) and realisation alone does not"
+    }
+   ],
+   "callers_rewritten": {
+    "CascadeMemory/Successor/COMMISSIONS/B3-A12/attachment/Hiding.lean": 1
+   },
+   "why": "the condition was a technical case: WeakPullback had no use but the bridge, so its body is the right-hand side of the one theorem",
+   "class": "equivalence_proof",
+   "commit": "PENDING"
+  }
+ ]
+}

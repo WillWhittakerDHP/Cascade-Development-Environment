@@ -7,7 +7,6 @@ import COMMISSIONS.«B3-A12».attachment.Hiding
 import Research.PumpDuties
 
 open B1A03C1 (replaceable_univ_iff_resolves_sat)
-open B3A12.Hiding (BC)
 
 
 /-!
@@ -367,10 +366,11 @@ theorem bc_rhs_eq_ext (S : PreSurgery Γ X Y I) (O : Set Y) :
   · rintro ⟨y, hy, ⟨m', hm', rfl⟩, ⟨m, hm, rfl⟩, he⟩
     exact ⟨⟨m, hm, rfl⟩, S.out m', ⟨⟨m', hm', rfl⟩, hy⟩, he.symm⟩
 
-/-- **Evidence by evidence, A12's `BC` is the trunk's Beck–Chevalley equation.** -/
+/-- **Evidence by evidence, A12's relative Beck–Chevalley equation is the trunk's Beck–Chevalley equation.** -/
 theorem bc_iff_trunk (S : PreSurgery Γ X Y I) :
-    BC S ↔ ∀ O : Set Y, S.ins '' {m | m ∈ Γ ∧ S.out m ∈ O} = ext (predicted S) O := by
-  unfold BC
+    (∀ O : Set Y, S.ins '' (Γ ∩ S.out ⁻¹' O) =
+      (S.ins '' Γ) ∩ S.ι ⁻¹' (S.κ '' (S.out '' Γ ∩ O))) ↔
+      ∀ O : Set Y, S.ins '' {m | m ∈ Γ ∧ S.out m ∈ O} = ext (predicted S) O := by
   simp only [bc_rhs_eq_ext]
   rfl
 

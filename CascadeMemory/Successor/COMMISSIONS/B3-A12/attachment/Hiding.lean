@@ -30,7 +30,7 @@ form we need.
 
 **The Book II connection.**  N-r2's `PreSurgery` is exactly such a square, restricted to an
 admitted family `Γ`: inside readout `ins`, outside readout `out`, interface values `ι, κ`.  The
-Beck–Chevalley condition relative to `Γ` (`BC`) is equivalent to N-r2's **amalgamation** (`bc_iff_amalg`)
+Beck–Chevalley condition relative to `Γ` is equivalent to N-r2's **amalgamation** (`bc_iff_amalg`)
 and hence to its field locality for every inside and outside evidence (`bc_iff_fieldEq`, through
 N-r2's own `fieldEq_iff_amalg`).  With a one-point interface the condition is plain
 rectangularity (`bc_point_iff_rect`).
@@ -58,25 +58,31 @@ variable {A X Y I : Type} (f : A → X) (g : A → Y) (h : X → I) (k : Y → I
 /-- Hiding along `f` after reindexing along `g` equals reindexing along `h` after hiding along `k`. -/
 def BeckChevalley : Prop := ∀ O : Set Y, f '' (g ⁻¹' O) = h ⁻¹' (k '' O)
 
-/-- Every matching pair is realised by some element of the apex. -/
-def WeakPullback : Prop := ∀ x y, h x = k y → ∃ a, f a = x ∧ g a = y
-
 /-- One inclusion holds for every commuting square. -/
 theorem image_preimage_sub (comm : ∀ a, h (f a) = k (g a)) (O : Set Y) :
     f '' (g ⁻¹' O) ⊆ h ⁻¹' (k '' O) := by
   rintro _ ⟨a, ha, rfl⟩
   exact ⟨g a, ha, (comm a).symm⟩
 
-/-- **Beck–Chevalley for possibility sets holds exactly for weak pullbacks.** -/
-theorem bc_iff_weakPullback (comm : ∀ a, h (f a) = k (g a)) :
-    BeckChevalley f g h k ↔ WeakPullback f g h k := by
+/-- **Beck–Chevalley for possibility sets holds exactly for weak pullbacks**: the square commutes
+and every matching pair `(x, y)` with `h x = k y` is realised by some element of the apex.  The
+commutation is part of the condition, not a hypothesis: the Beck–Chevalley equation at the
+singletons `{g a}` already forces it, while realisation of matching pairs alone does not. -/
+theorem bc_iff_weakPullback :
+    BeckChevalley f g h k ↔
+      (∀ a, h (f a) = k (g a)) ∧ ∀ x y, h x = k y → ∃ a, f a = x ∧ g a = y := by
   constructor
-  · intro hbc x y hxy
-    have hx : x ∈ h ⁻¹' (k '' {y}) := ⟨y, rfl, hxy.symm⟩
-    rw [← hbc {y}] at hx
-    obtain ⟨a, ha, rfl⟩ := hx
-    exact ⟨a, rfl, ha⟩
-  · intro hwp O
+  · intro hbc
+    refine ⟨fun a => ?_, fun x y hxy => ?_⟩
+    · have ha : f a ∈ f '' (g ⁻¹' {g a}) := ⟨a, rfl, rfl⟩
+      rw [hbc {g a}] at ha
+      obtain ⟨_, rfl, hy⟩ := ha
+      exact hy.symm
+    · have hx : x ∈ h ⁻¹' (k '' {y}) := ⟨y, rfl, hxy.symm⟩
+      rw [← hbc {y}] at hx
+      obtain ⟨a, ha, rfl⟩ := hx
+      exact ⟨a, rfl, ha⟩
+  · rintro ⟨comm, hwp⟩ O
     apply Set.Subset.antisymm (image_preimage_sub f g h k comm O)
     rintro x ⟨y, hy, hxy⟩
     obtain ⟨a, rfl, rfl⟩ := hwp x y hxy.symm
@@ -89,15 +95,14 @@ end Square
 section Relative
 variable {M X Y I : Type} {Γ : Set M}
 
-/-- Beck–Chevalley relative to the admitted family `Γ`: inside parts of admitted situations
-satisfying outside evidence `O` are exactly the admitted inside parts whose interface value is the
-interface value of some admitted outside part satisfying `O`. -/
-def BC (S : PreSurgery Γ X Y I) : Prop :=
-  ∀ O : Set Y, S.ins '' (Γ ∩ S.out ⁻¹' O) =
-    (S.ins '' Γ) ∩ S.ι ⁻¹' (S.κ '' (S.out '' Γ ∩ O))
-
-/-- **Relative Beck–Chevalley is N-r2's amalgamation.** -/
-theorem bc_iff_amalg (S : PreSurgery Γ X Y I) : BC S ↔ Amalg S := by
+/-- **Relative Beck–Chevalley is N-r2's amalgamation.**  Beck–Chevalley relative to the admitted
+family `Γ` is the equation on the left: inside parts of admitted situations satisfying outside
+evidence `O` are exactly the admitted inside parts whose interface value is the interface value of
+some admitted outside part satisfying `O`.  It is not a second condition beside `Amalg`: it is a
+characterization of it. -/
+theorem bc_iff_amalg (S : PreSurgery Γ X Y I) :
+    (∀ O : Set Y, S.ins '' (Γ ∩ S.out ⁻¹' O) =
+      (S.ins '' Γ) ∩ S.ι ⁻¹' (S.κ '' (S.out '' Γ ∩ O))) ↔ Amalg S := by
   constructor
   · intro hbc m hm m' hm' he
     have hx : S.ins m ∈ (S.ins '' Γ) ∩ S.ι ⁻¹' (S.κ '' (S.out '' Γ ∩ {S.out m'})) :=
@@ -116,7 +121,9 @@ theorem bc_iff_amalg (S : PreSurgery Γ X Y I) : BC S ↔ Amalg S := by
 
 /-- **Relative Beck–Chevalley is Book II's field locality for every inside and outside evidence.**
 The equivalence passes through N-r2's own `fieldEq_iff_amalg`; nothing in Book II is reproved. -/
-theorem bc_iff_fieldEq (S : PreSurgery Γ X Y I) : BC S ↔ ∀ i o, FieldEq S i o :=
+theorem bc_iff_fieldEq (S : PreSurgery Γ X Y I) :
+    (∀ O : Set Y, S.ins '' (Γ ∩ S.out ⁻¹' O) =
+      (S.ins '' Γ) ∩ S.ι ⁻¹' (S.κ '' (S.out '' Γ ∩ O))) ↔ ∀ i o, FieldEq S i o :=
   (bc_iff_amalg S).trans (fieldEq_iff_amalg S).symm
 
 /-- The square of a pair family over a one-point interface. -/
@@ -129,8 +136,7 @@ def pointSquare (Γ : Set (X × Y)) : PreSurgery Γ X Y Unit where
 
 /-- **With nothing shared at the interface, Beck–Chevalley is rectangularity** — hiding one part
 commutes with conditioning on the other exactly when the parts are independent. -/
-theorem bc_point_iff_rect (Γ : Set (X × Y)) : BC (pointSquare Γ) ↔ Rect Γ := by
-  rw [bc_iff_amalg]
+theorem bc_point_iff_rect (Γ : Set (X × Y)) : Amalg (pointSquare Γ) ↔ Rect Γ := by
   constructor
   · intro h p hp p' hp'
     obtain ⟨q, hq, h1, h2⟩ := h p hp p' hp' rfl
@@ -155,7 +161,7 @@ def law : Set (Bool × Bool) := {p | p.2 = !p.1}
 /-- Hiding the seal and then conditioning on "no smell" leaves both seal values among the
 admitted inside parts' interface-compatible candidates; conditioning first leaves only `full`.
 So Beck–Chevalley fails — and that failure is the inference "no smell ⇒ seal intact". -/
-theorem trap_bc_fails : ¬ BC (pointSquare law) := by
+theorem trap_bc_fails : ¬ Amalg (pointSquare law) := by
   rw [bc_point_iff_rect]
   intro h
   have := h (true, false) rfl (false, true) rfl

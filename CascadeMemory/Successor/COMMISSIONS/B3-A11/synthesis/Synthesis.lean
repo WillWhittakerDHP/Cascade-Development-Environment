@@ -36,7 +36,8 @@ open Cascade.Answer Cascade.Observation
 5. Separate sufficiency for two operation classes is not joint sufficiency (`Retention.Mixed`).
 6. A08's and A10's formation differ exactly by the admitted-successor premise (`Formation`). -/
 theorem synthesis_junction :
-    (∀ c, Whole.Isolates c ↔ Whole.Crit c) ∧
+    (∀ c, Whole.Isolates c ↔
+      (Whole.wet c = true ∨ Whole.closes c = true) ∧ Whole.seated c = true ∧ Whole.outdoor c = true) ∧
     Field {c | Whole.Isolates c} Whole.wet = {true, false} ∧
     Field.Determined {c | Whole.Isolates c ∧ Whole.closes c = false} Whole.wet true ∧
     (Field Whole.Correlated (fun c => decide (Whole.Isolates c)) = {true} ∧
