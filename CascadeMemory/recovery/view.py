@@ -195,6 +195,17 @@ def _cut(s, n):
     return s if len(s) <= n else s[:n].rstrip() + " …"
 
 
+def _slim(d):
+    """A decision as the page carries it: what the findings and records in the page already say is not repeated."""
+    d = dict(d)
+    d["members"] = [[m["type"], m["key"], m.get("pin", ""), m.get("label", ""),
+                     {k: m[k] for k in ("unread", "now", "other_pins") if k in m} or None] for m in d["members"]]
+    d["cases"] = [{k: c[k] for k in ("id", "retained", "settled_by") if k in c} for c in d["cases"]]
+    d["readings"] = [{**r, "evidence": [[e["finding"], e["n"]] for e in r["evidence"]]} for r in d["readings"]]
+    d.pop("evidence_unassigned", None)
+    return d
+
+
 def collect(mapdir, snapdir, subjects, with_text=False, table_rows=TABLE_ROWS, excerpt=EXCERPT):
     mapdir, snapdir = pathlib.Path(mapdir), pathlib.Path(snapdir)
     dev = decide.Deviations()
@@ -271,6 +282,7 @@ def collect(mapdir, snapdir, subjects, with_text=False, table_rows=TABLE_ROWS, e
                 dev.add("decisions.json", "names a finding that the findings files no longer hold: rerun decide.py",
                         c["id"])
 
+    dec["decisions"] = [_slim(d) for d in dec.get("decisions", [])]
     return {"snapshot": mapdir.name, "pins": _pins(pins), "with_text": bool(with_text),
             "expected": list(EXPECTED), "absent": [s for s in EXPECTED if s not in known],
             "stages": stages, "records": {"cols": list(RECORD_COLS), "rows": rows}, "cites": cites,

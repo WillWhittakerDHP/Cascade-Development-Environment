@@ -321,13 +321,29 @@ function overview() {
 }
 
 /* ---------- a decision, laid out in full ---------- */
-function evidenceList(refs) {
-  return h("ul", { class: "ev" }, refs.map(r => {
-    const f = D.findings[r.finding], e = f && r.n >= 0 ? f.evidence[r.n] : null;
-    const excerpt = r.n < 0 ? f && f.example : e && e[2];
-    return h("li", null, r.what || (e && e[0]) || "evidence", r.unexamined ? [" ", chip("unexamined", "unexamined")] : null,
-      h("span", { class: "src" }, r.source), excerpt ? h("blockquote", null, excerpt) : null);
+function evidenceList(refs) {     // refs: [finding id, index of its evidence, or -1 for its distinguishing example]
+  return h("ul", { class: "ev" }, refs.map(([id, n]) => {
+    const f = D.findings[id];
+    if (!f) return h("li", { class: "muted" }, "finding " + id + " is not in the findings files");
+    const e = n >= 0 ? f.evidence[n] : ["distinguishing example", "finding " + id + " (" + f.stage + ")", f.example];
+    return h("li", null, e[0] || "evidence", f.work === "unexamined" ? [" ", chip("unexamined", "unexamined")] : null,
+      h("span", { class: "src" }, e[1] || "no source given"), e[2] ? h("blockquote", null, e[2]) : null);
   }));
+}
+function unassigned(d) {          // evidence of the cases that no reading claims
+  const used = new Set();
+  for (const r of d.readings) for (const [id, n] of r.evidence) used.add(id + "/" + n);
+  const out = [];
+  for (const c of d.cases) { const f = D.findings[c.id]; if (f) f.evidence.forEach((e, n) => { if (!used.has(c.id + "/" + n)) out.push([c.id, n]); }); }
+  return out;
+}
+function membersOf(d) {           // what the page's records say about each member, beside what the decision carries
+  return d.members.map(([type, key, pin, label, x]) => {
+    const m = Object.assign({ type, key, pin, label }, x || {});
+    const r = type === "card" ? REC.get(m.now || key) : null;
+    if (r) Object.assign(m, { title: r[RC.title], kind: r[RC.kind], state: r[RC.state], current: r[RC.current] == null ? null : !!r[RC.current], revision: r[RC.revision], file: r[RC.file] });
+    return m;
+  });
 }
 function caseNode(c) {
   const f = D.findings[c.id];
@@ -337,11 +353,11 @@ function caseNode(c) {
     (c.retained || []).map(r => h("div", { class: "small muted" }, r.home === "legacy" ? ["Subject ", h("strong", null, r.subject), " treats ", cardLink(r.member), " as ", h("strong", null, r.choice), r.sections && r.sections.length ? " (" + r.sections.join(", ") + ")" : "", "; source " + r.source]
       : ["Sweep mark ", h("strong", null, r.choice), " on ", h("span", { class: "mono" }, r.member), r.note ? ": “" + r.note + "”" : "", r.by ? " (" + r.by + ")" : ""])),
     f.evidence.length ? h("details", null, h("summary", { class: "small muted" }, plural(f.evidence.length, "piece") + " of evidence · " + f.stage + " · " + f.kind + " · " + c.id),
-      evidenceList(f.evidence.map((e, n) => ({ finding: c.id, n, what: e[0], source: e[1] || "no source given" })))) : h("div", { class: "small muted" }, f.stage + " · " + f.kind + " · " + c.id + " · no evidence attached"));
+      evidenceList(f.evidence.map((e, n) => [c.id, n]))) : h("div", { class: "small muted" }, f.stage + " · " + f.kind + " · " + c.id + " · no evidence attached"));
 }
 function memberTable(d) {
   return h("div", { class: "scroll" }, h("table", null, h("thead", null, h("tr", null, ["What", "Name", "State", "Where, exactly"].map(c => h("th", null, c)))),
-    h("tbody", null, d.members.map(m => h("tr", null, h("td", null, TYPE[m.type] || m.type),
+    h("tbody", null, membersOf(d).map(m => h("tr", null, h("td", null, TYPE[m.type] || m.type),
       h("td", null, memberNode(m.type, m.key, m.label, false), m.title ? [" ", m.title] : m.label && m.label !== m.key && (m.type === "card" || m.type === "decl") ? [" ", m.label] : null,
         m.now ? h("span", { class: "muted small" }, " (now " + m.now + ")") : null),
       m.unread ? h("td", { class: "unknown" }, "not read: " + m.unread) : h("td", null, m.type === "card" ? [m.kind, m.state, m.current === false ? "historical" : m.current === true ? "current" : null].filter(Boolean).join(", ") : ""),
@@ -361,16 +377,17 @@ function decisionView(d, n) {
   if (d.status === "decided" || d.status === "reopened") out.append(retained(d));
 
   out.append(h("h3", null, "The readings, with the evidence for each and what would exist afterwards"));
+  const sided = d.readings.some(r => r.evidence.length);
   out.append(h("div", { class: "cols" }, d.readings.map(r => h("div", { class: "reading" + (rec.option === r.key ? " rec" : "") },
     h("h4", null, h("span", { class: "key mono small" }, r.key), r.label, rec.option === r.key ? [" ", chip("recommended", "decided")] : null),
     h("p", { class: "after small" }, h("span", { class: "muted" }, "After: "), r.after),
     r.evidence.length ? [evidenceList(r.evidence.slice(0, 6)), r.evidence.length > 6 ? h("p", { class: "muted small" }, "and " + fmt(r.evidence.length - 6) + " more pieces, with their cases below") : null]
-      : h("p", { class: "muted small" }, "No evidence in the findings speaks for this reading.")))));
-  if (d.evidence_unassigned.length && d.cases.length <= 3) {
-    const many = d.evidence_unassigned.length > 6;
-    const body = [h("p", { class: "muted small" }, "The findings do not say which reading these favor."), evidenceList(d.evidence_unassigned.slice(0, 200)),
-      d.evidence_unassigned.length > 200 ? h("p", { class: "muted small" }, "The first 200 are shown; the rest are with their cases below.") : null];
-    out.append(many ? h("details", null, h("summary", null, "Evidence bearing on the question (" + fmt(d.evidence_unassigned.length) + " pieces)"), body) : h("div", null, h("h3", null, "Evidence bearing on the question"), body));
+      : sided ? h("p", { class: "muted small" }, "No evidence in the findings speaks for this reading.") : null))));
+  if (!sided) out.append(h("p", { class: "muted small" }, "The findings do not say which of these their evidence favors. It is shown below, with its sources."));
+  const loose = d.cases.length <= 3 ? unassigned(d) : [];
+  if (loose.length) {
+    const body = [sided ? h("p", { class: "muted small" }, "The findings do not say which reading these favor.") : null, evidenceList(loose)];
+    out.append(loose.length > 6 ? h("details", null, h("summary", null, "Evidence bearing on the question (" + fmt(loose.length) + " pieces)"), body) : h("div", null, h("h3", null, "Evidence bearing on the question"), body));
   }
   out.append(h("div", { class: "two" },
     h("div", null, h("h3", null, "Smallest distinguishing example"),
@@ -407,7 +424,7 @@ function decisionView(d, n) {
   if (d.cases.length <= 3) { fill(3); out.append(h("h3", null, d.cases.length === 1 ? "The finding behind this" : "The findings behind this"), cases); }
   else {
     const tally = new Map();
-    for (const c of d.cases) { const f = D.findings[c.id]; const k = (f ? f.stage + " · " + f.kind : "?") + " · " + c.work; tally.set(k, (tally.get(k) || 0) + 1); }
+    for (const c of d.cases) { const f = D.findings[c.id]; const k = f ? f.stage + " · " + f.kind + " · " + f.work : "?"; tally.set(k, (tally.get(k) || 0) + 1); }
     const head = h("ul", null, d.cases.slice(0, 3).map(c => { const n = caseNode(c), det = n.querySelector("details"); if (det) det.open = true; return n; }));
     shown = 3;
     out.append(h("h3", null, plural(d.cases.length, "case") + " under this decision"),
@@ -463,8 +480,11 @@ function queue() {
   const row = (d, extra) => h("tr", null, h("td", { class: "num muted" }, d.position || ""), h("td", null, link("decision=" + d.id, d.title), FIRST.has(d.id) ? [" ", chip("first group")] : null, extra || null),
     h("td", null, d.class), h("td", { class: "num" }, fmt(d.cases.length)), h("td", { class: "small" }, Object.keys(d.affected.reach).map(k => k + " " + fmt(d.affected.reach[k])).join(", ")),
     h("td", null, d.status !== "open" ? chip(d.status, d.status) : null, d.urgent ? chip(d.lost.length ? "at risk" : "missing evidence", "risk") : null, d.waits_for.length ? chip("after " + d.waits_for.length) : null, d.in_cycle ? chip("cycle", "risk") : null, d.unblocks ? chip("unblocks " + d.unblocks) : null));
-  const table = (ids, extra) => h("div", { class: "scroll" }, h("table", null, h("thead", null, h("tr", null, h("th", { class: "num" }, "Order"), h("th", null, "Decision"), h("th", null, "Class"), h("th", { class: "num" }, "Cases"), h("th", null, "Reach"), h("th", null, ""))),
-    h("tbody", null, ids.map(i => row(DECISION.get(i), extra && extra(DECISION.get(i)))))));
+  const table = (ids, extra) => {
+    const body = h("tbody", null, ids.slice(0, 200).map(i => row(DECISION.get(i), extra && extra(DECISION.get(i)))));
+    const rest = ids.length > 200 ? h("p", { class: "more" }, "The first 200 of " + fmt(ids.length) + ". ", h("button", { onclick: e => { body.append(...ids.slice(200).map(i => row(DECISION.get(i), extra && extra(DECISION.get(i))))); e.target.parentNode.remove(); } }, "Show all")) : null;
+    return h("div", null, h("div", { class: "scroll" }, h("table", null, h("thead", null, h("tr", null, h("th", { class: "num" }, "Order"), h("th", null, "Decision"), h("th", null, "Class"), h("th", { class: "num" }, "Cases"), h("th", null, "Reach"), h("th", null, ""))), body)), rest);
+  };
   function draw() {
     const keep = i => { const d = DECISION.get(i); return (!cls || d.class === cls) && (!status || d.status === status) && (!needle || (d.title + " " + d.question + " " + d.id).toLowerCase().includes(needle)); };
     const parts = [];
@@ -556,7 +576,7 @@ function findingsAbout(type, key) {
   for (const [did, fs] of byDec) {
     const d = DECISION.get(did);
     out.push(h("div", { class: "box" }, d ? h("div", null, h("strong", null, link("decision=" + did, d.title)), " ", statusChips(d)) : null,
-      h("ul", null, fs.slice(0, 50).map(f => caseNode({ id: f, work: D.findings[f].work }))), fs.length > 50 ? h("p", { class: "muted small" }, "and " + fmt(fs.length - 50) + " more in the decision") : null));
+      h("ul", null, fs.slice(0, 50).map(f => caseNode((d && d.cases.find(c => c.id === f)) || { id: f }))), fs.length > 50 ? h("p", { class: "muted small" }, "and " + fmt(fs.length - 50) + " more in the decision") : null));
   }
   return out;
 }
