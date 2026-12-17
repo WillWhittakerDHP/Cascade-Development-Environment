@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
-# The one provisioning operation: make this session ready for the selected foundation.
+# Explicit portable setup: restore the selected foundation for local verification or reproduction.
 #   scripts/provision-session.sh [--foundation ID] [--full] [--no-directory] [--by LABEL]
 # Selected foundation: the source of VERSIONS.json `cascade.active_release` unless --foundation names another registered one (e.g. N for
 # historical reproduction).  Steps: fetch and verify that foundation's pinned runtime artifacts (reusing any already
 # verified download) → `cascadelab up --bundle` (extract + verify the exact source, restore Lean, pinned packages and
 # the foundation's own compiled build: no compilation) → build the source-bound directory index → session check.
-# --full restores the full pinned Mathlib cache (imports beyond the native closure).  Used by cloud-setup.sh,
-# research-lean.py's guidance and by hand.  A missing or mismatching resource stops with a diagnosis; nothing is
+# --full restores the full pinned Mathlib cache (imports beyond the native closure). A missing or mismatching
+# resource stops with a diagnosis; nothing is
 # substituted (exit 3 unavailable, 1 mismatch/refusal, 2 other failure).
 set -euo pipefail
 repo="$(cd "$(dirname "$0")/.." && pwd)"; . "$repo/scripts/env.sh"
@@ -32,7 +32,7 @@ fetch=ok
 echo "[provision] $fid: restoring source, toolchain and compiled foundation (no compilation expected)"
 python3 -I -B "$repo/CascadeLab/bin/cascadelab" "${sel[@]}" up --bundle "$b" $([ "$mode" = --minimal ] && echo --minimal) || exit $?
 up=ok
-rm -rf "$b"            # verified and installed; keep the session (and a cloud snapshot) small
+rm -rf "$b"            # verified and installed; keep the local installation small
 if [ "$dirb" = 1 ]; then
   echo "[provision] $fid: building the source-bound directory index"
   if python3 -I -B "$repo/CascadeLab/bin/cascadelab" "${sel[@]}" dir build > /dev/null; then dir=ok; else dir=failed; fi

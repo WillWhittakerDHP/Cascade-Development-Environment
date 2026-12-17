@@ -6,7 +6,7 @@ CascadeLab supplies research instruments; CascadeRuntime supplies pinned Lean, M
 
 ## Ordinary research: the research server
 
-Ordinary work runs on the persistent [research server](../CascadeServer/README.md). There, Lean, the full Mathlib library, the compiled adopted release, Lean Beam, CascadeLab and the case bank are already in place. Open a workspace and work over MCP or the `cascade-lab` client; nothing is provisioned per session. The portable setup below remains for independent verification, historical reproduction and disaster recovery.
+Ordinary work runs on the persistent [research server](../CascadeServer/README.md). There, Lean, the full Mathlib library, the compiled adopted release, Lean Beam, CascadeLab and the case bank are already in place. Open a workspace and work over MCP or the `cascade-lab` client. The client can orchestrate Git and edit software. Mathematical work, including engineering on the corpus, uses a persistent server workspace.
 
 **Which mathematics.** Adopted mathematics is versioned as Cascade releases in [WillWhittakerDHP/Cascade](https://github.com/WillWhittakerDHP/Cascade). `VERSIONS.json` → `cascade.active_release` is the one pointer to it, resolved by [`scripts/cascade_versions.py`](../scripts/cascade_versions.py). **Cascade 1.0.0 is exactly N-r2.** **The active release is <!-- pointer:active_release -->1.0.1<!-- /pointer -->**, ordinary build `<!-- pointer:ordinary_build -->1.0.1+lean4.36.0<!-- /pointer -->` (1.0.1, adopted by the Owner on 4 December 2026, is 1.0.0 carried to Lean 4.36.0 / Mathlib v4.36.0 with every statement unchanged). A release can have several computational builds (`1.0.0+lean4.35.0` verified; `1.0.0+lean4.36.0` [incompatible](../CascadeServer/MIGRATION_4.36.md)), and ordinary work uses the one the release names as its `ordinary_build`, which must be verified. A build's status records how its build went and never selects it, so marking a build verified adopts nothing; changing `ordinary_build` is an adoption, the Owner's. Historical identities (N, N-r1, N-r2) keep their names and exact pins. Experimental mathematics is compiled and compared on branches and is never adopted by being built.
 
@@ -16,11 +16,13 @@ Everything else — CascadeLab, CascadeRuntime, the session scripts, the researc
 
 **Usage is recorded.** The gateway records every tool call: tool, connection, workspace, commission and participant (when the call gives them), the Lab instrument, outcome and duration, never text or bank arguments. `lab_usage` reports it. Inside a commission, leads and specialists pass `commission` and `participant_id` on reads too, so the record shows which instruments served which investigation.
 
-## Is the session ready?
+## Portable verification and reproduction
+
+Use the local setup for deliberate independent verification, historical reproduction or disaster recovery.
 
 ```sh
-scripts/session-check.sh            # runs automatically at session start; prints READY or the one repair command
-scripts/provision-session.sh        # only when the check asks for it: verified restore, no compilation (≈2 min)
+scripts/session-check.sh            # check an existing portable installation
+scripts/provision-session.sh        # restore the verified portable artifacts
 ```
 
 The check names the selected foundation and confirms that its archive, scratch source, Lean toolchain, package pins, compiled build key, directory index and the Lab's own sources all agree. Add `--strict` for a nonzero exit when something is not ready. State lives in `$CASCADE_HOME` (default `~/.cascade`), outside the checkout. `scripts/provision-session.sh --full` adds the full pinned Mathlib cache for imports beyond the foundation's own import closure; the research runner does this itself when asked for `--full`.
@@ -41,9 +43,9 @@ Each foundation keeps its own scratch source (`$CASCADE_HOME/lab-work/foundation
 
 **Adopting a future foundation.** Register it first: add the exact archive under `sources/`, add its runtime lock under `CascadeRuntime/locks/` (same toolchain and pins unless they change), publish its compiled `n-build` and native `closure` as release assets with a `BUNDLE.json` whose artifacts name their releases (the [N-r2 cache release](https://github.com/WillWhittakerDHP/Cascade-Development-Environment/releases/tag/cascade-nr2-foundation-1) is the model), and add a `foundations` entry with those digests. `scripts/foundation.py check --all` recomputes the build key from the lock and confirms the bindings. Adoption is then a new Cascade release naming it as its `source` and its `ordinary_build`, and the one-line change of `cascade.active_release`. Adopting another build of the same release is the one-line change of that release's `ordinary_build`. Sessions, the Lab, the runtime, the research runner and CI follow it; every source-bound cache and CI cache key changes with it.
 
-## Check Book III research proofs
+## Reproduce Book III research checks
 
-From the repository root, replace `BASE_COMMIT` with the starting commit for the work:
+For a deliberate local reproduction, replace `BASE_COMMIT` with the starting commit from the original check and run from the repository root:
 
 ```sh
 python3 -I -B scripts/research-lean.py plan --base BASE_COMMIT
@@ -56,20 +58,7 @@ An empty selection reports a skip. A successful research check establishes fresh
 
 ## Claude Code cloud setup
 
-The working setup recorded for the `cascade` cloud environment uses trusted network access and the repository's setup script:
-
-```bash
-#!/bin/bash
-cascade_setup=$(ls -d /home/*/*/scripts/cloud-setup.sh /root/*/scripts/cloud-setup.sh /workspace/*/scripts/cloud-setup.sh 2>/dev/null | head -1)
-if [ -n "$cascade_setup" ]; then
-  bash "$cascade_setup"
-else
-  echo "cascade: setup script not found (session-check will report)"
-fi
-exit 0
-```
-
-The setup script runs `scripts/provision-session.sh` for the adopted foundation, so a new session starts ready for Book III research. It downloads only this repository's public release assets; no secret is needed. If setup was unavailable, the [SessionStart hook](../.claude/settings.json) reports the repair command, and in-session provisioning (authenticated retrieval through the session's GitHub access) does the same work.
+Repository startup runs the commission and compaction hooks. The legacy `scripts/cloud-setup.sh` exits successfully without preparing a local runtime. Existing environment settings that invoke it can clear that setup command in the cloud environment itself. Service connections and any other external environment settings are managed by the client or its operator.
 
 ## What verification checks
 
