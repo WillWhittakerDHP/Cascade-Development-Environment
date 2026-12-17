@@ -96,6 +96,14 @@ A classification pass reads every group's residue: the text of current records n
 | 2 · New formulation | Content stated from prose | Every item, by blind back-translation |
 | 3 · Changed meaning | Deliberate corrections | Every item, back-translation plus the Critic |
 
+### Matching workers to the stages
+
+Run mechanically decidable stages on the Lab without model calls. Prepare a persistent JSON manifest for each mathematical family or batch, with pinned inputs, output paths and a validator. Save outputs in the commission workspace. Reuse completed work only when its inputs still match and its outputs validate. Where the runtime supports project workflows, save the orchestration for review and reuse. Recovery must work across client sessions.
+
+Use economical workers to classify residue by family. Check the output schema and declaration references against the index. These checks cannot detect overlooked mathematics. At the start of each family, have an independent reader with strong mathematical judgment sample the original material, including parts proposed for elimination. Look especially for constructions, qualifications and counterexamples hidden in informal arguments or apparently redundant prose. If the reader finds missed content, revisit affected classifications and widen the review as needed before discarding anything.
+
+Use strong mathematical judgment for extraction, formalization and independent fidelity review. Keep the formalizer’s reasoning hidden from the examiner. Use the first representative families to assess whether economical classification is reliable enough to continue and to measure costs by stage, including checks and rework.
+
 ### Estimate, to be replaced by measurement
 
 How much substantive, stateable content survives elimination is the unknown that dominates cost. If grouping and elimination leave on the order of 100–250 statements to formulate, each needing tens of thousands of tokens with `lean_check` iterations, plus independent examination for tiers 2 and 3, the total is roughly **10–40 million tokens**. That's well below the earlier 50–100 million, because compression and elimination come first and there is no general proving.
@@ -106,6 +114,7 @@ The estimate is weak in two places: how much of the 469 no-Lean records is state
 - how much disappeared through consolidation;
 - how much needed new formalization;
 - how much substantive reasoning was recovered from informal arguments;
+- what the independent samples found among proposed eliminations, including missed mathematics and the scope of any recheck;
 - how often independent readers disagreed about fidelity;
 - actual expenditure per surviving contribution.
 

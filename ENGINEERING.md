@@ -13,7 +13,11 @@ For work on Cascade infrastructure, tools and releases. Research starts at [CLAU
 
 **Clients are disposable.** Use the [server workspace](GUIDANCE/ENVIRONMENT.md) for mathematical computation, including corpus engineering. A clean client needs no local Lean setup. Use Git for source acquisition, software editing and integration. Keep private material in durable private storage. Preserve the pinned inputs or a tested way to reproduce them. A fresh pull can change the population.
 
-**The lead owns integration.** Delegate substantial independent work early with separate ownership, bounded context and shared acceptance criteria. Keep tightly coupled work together. Verify the combined result. If delegation is unavailable, say so and keep working. Reuse checks and keep testing and expense proportionate.
+**The lead owns integration.** Delegate substantial independent work early. Give workers bounded assignments, fresh contexts, separate ownership and shared acceptance criteria. Ask for durable outputs and concise returns pointing to them. Keep tightly coupled work together. Verify the combined result. If delegation is unavailable, say so and continue.
+
+**Optimize the total cost of a reliable result.** Include execution, verification, retries and coordination. Use deterministic computation for mechanically decidable work. Where the environment permits, choose each worker’s model and reasoning effort by the consequences of an undetected error and how reliably and cheaply it can be caught. Use economical workers where checks catch the errors that matter. Reserve greater capability and effort for consequential judgment, difficult engineering, mathematical fidelity and exceptions. Escalate doubtful results when appropriate. Batch related work to spread startup costs and reuse common inputs.
+
+The lead chooses the approach, scale, models and reasoning effort. No worker quotas, model reports or per-worker cost accounting are required. Note material environmental limitations and continue. Reuse checks and keep testing and expense proportionate.
 
 **Checkpoint each checkout.** Commit scoped software changes early and at natural boundaries. Verify the exact branch and full SHA on the remote before relying on them. Each specialist does this for its own checkout and returns the reference and unfinished work. Keep provisional mathematics in its workspace, including any broken uses. A restart must be possible without a transcript. Follow the stop rule at compaction (§7).
 
