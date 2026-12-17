@@ -89,6 +89,337 @@
    },
    "why": "The two conditions differed by one hypothesis (a second inside point in the fibre). Isolates now takes that clause as an argument `need : X → Prop`, defaulting to the corrected clause, so every existing use reads as before; the condition as first posed is `Isolates ι κ q 𝓘 (fun _ => True)`. The three theorems that related the two definitions are theorems about the one definition at its two settings.",
    "commit": "5c33a3c8607b097bd9952127179d4b5f358ee286"
+  },
+  {
+   "family": "E-02b1dc6245391a84",
+   "class": "equivalence_proof",
+   "decision": "merged",
+   "scope": "conditional: the supplier family is closed under unplacing b (rule_conservative)",
+   "survivor": {
+    "name": "PlacedExists.PossibleAnsWhere",
+    "file": "CascadeMemory/Successor/COMMISSIONS/CE-02/preserved/formal-placed-exists/Research/PlacedExists.lean"
+   },
+   "deleted": [
+    {
+     "name": "PlacedExists.PossibleAnsRule",
+     "file": "CascadeMemory/Successor/COMMISSIONS/CE-02/preserved/formal-placed-exists/Research/PlacedExists.lean",
+     "kind": "definition"
+    },
+    {
+     "name": "PlacedExists.possRule",
+     "file": "CascadeMemory/Successor/COMMISSIONS/CE-02/preserved/formal-placed-exists/Research/PlacedExists.lean",
+     "kind": "definition"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [
+    {
+     "name": "Cascade.Reference.PossibleAnsOver",
+     "why": "the release's definition: the setting with no clause; it stays the release's"
+    },
+    {
+     "name": "PlacedExists.Rule",
+     "why": "the added rule for one bearer, now a clause passed to PossibleAnsWhere"
+    },
+    {
+     "name": "PlacedExists.rule_conservative",
+     "why": "the finding: when the rule changes nothing"
+    },
+    {
+     "name": "PlacedExists.rule_changes_Fsome / naive_converse_false",
+     "why": "the separating examples, stated at the clause Rule 0"
+    },
+    {
+     "name": "PlacedExists.possibleAnsWhere_sub",
+     "why": "the critic's possPE_sub, for any clause"
+    }
+   ],
+   "callers_rewritten": {
+    "CascadeMemory/Successor/COMMISSIONS/CE-02/preserved/formal-placed-exists/Research/PlacedExists.lean": 14
+   },
+   "why": "PossibleAnsRule (formal file) and PossPE (critic's file) were each the release's PossibleAnsOver with one more clause on the situation (A, W), with different clauses. One definition PossibleAnsWhere R with the clause an argument replaces both (possRule becomes possWhere R). The release's PossibleAnsOver is its setting with no clause and is not restated: that would be a foundation change with no release use (needs-foundation only if the release ever wants an admissibility clause). The clause cannot be absorbed into the supplier family, since it constrains the world W as well as the supplier.",
+   "commit": "e68fc71d31f18cf34395cf0c1bbc3a47cfe75ac2"
+  },
+  {
+   "family": "E-3653896b50103398",
+   "class": "equivalence_proof",
+   "decision": "merged",
+   "scope": "conditional: the family of suppliers is closed under effA (possPE_iff_of_closed)",
+   "survivor": {
+    "name": "PlacedExists.PossibleAnsWhere",
+    "file": "CascadeMemory/Successor/COMMISSIONS/CE-02/preserved/formal-placed-exists/Research/PlacedExists.lean"
+   },
+   "deleted": [
+    {
+     "name": "CriticPlacement.PossPE",
+     "file": "CascadeMemory/Successor/COMMISSIONS/CE-02/preserved/critic-placement/Critic/Placement.lean",
+     "kind": "definition"
+    },
+    {
+     "name": "CriticPlacement.possPE_sub",
+     "file": "CascadeMemory/Successor/COMMISSIONS/CE-02/preserved/critic-placement/Critic/Placement.lean",
+     "kind": "theorem"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [
+    {
+     "name": "CriticPlacement.PlacedExists",
+     "why": "the critic's clause (every member placement forces existence)"
+    },
+    {
+     "name": "CriticPlacement.possPE_iff_of_closed, pe_not_no, pe_no_with_none, pe_none_I1, I2_iff",
+     "why": "the critic's findings and witnesses, stated over PossibleAnsWhere PlacedExists"
+    }
+   ],
+   "callers_rewritten": {
+    "CascadeMemory/Successor/COMMISSIONS/CE-02/preserved/critic-placement/Critic/Placement.lean": 8
+   },
+   "why": "PossPE 𝒜 I q a is PossibleAnsWhere CriticPlacement.PlacedExists 𝒜 I q a (same conjuncts, clause and admissibility exchanged). The critic's file already imported the formal file. See E-02b1dc6245391a84.",
+   "commit": "e68fc71d31f18cf34395cf0c1bbc3a47cfe75ac2"
+  },
+  {
+   "family": "E-569c4ab7df877b6c",
+   "class": "equivalence_proof",
+   "decision": "merged",
+   "scope": "conditional: the supplier family is closed under unplacing b (semanticAnswerWhere_rule_eq)",
+   "survivor": {
+    "name": "PlacedExists.semanticAnswerWhere",
+    "file": "CascadeMemory/Successor/COMMISSIONS/CE-02/preserved/formal-placed-exists/Research/PlacedExists.lean"
+   },
+   "deleted": [
+    {
+     "name": "PlacedExists.semanticAnswerRule",
+     "file": "CascadeMemory/Successor/COMMISSIONS/CE-02/preserved/formal-placed-exists/Research/PlacedExists.lean",
+     "kind": "definition"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [
+    {
+     "name": "Cascade.Reference.semanticAnswerOver",
+     "why": "the release's verdict: the setting with no clause"
+    },
+    {
+     "name": "PlacedExists.semanticAnswerWhere_rule_eq",
+     "why": "was semanticAnswerRule_eq: the conservativity finding at verdict level"
+    },
+    {
+     "name": "PlacedExists.rule_Fsome, rule_F1, rule_Fopen",
+     "why": "the verdicts under the rule, at the clause Rule 0"
+    }
+   ],
+   "callers_rewritten": {
+    "CascadeMemory/Successor/COMMISSIONS/CE-02/preserved/formal-placed-exists/Research/PlacedExists.lean": 9
+   },
+   "why": "The verdict under the added rule is the verdict under an admissibility clause at Rule b; one definition semanticAnswerWhere R. See E-02b1dc6245391a84.",
+   "commit": "e68fc71d31f18cf34395cf0c1bbc3a47cfe75ac2"
+  },
+  {
+   "family": "E-7801782fcf6ff661",
+   "class": "equivalence_proof",
+   "decision": "merged",
+   "scope": "unconditional: shared A B was defined as proj (fun a => A a ∧ B a)",
+   "survivor": {
+    "name": "CascadeResearch.Histories.proj",
+    "file": "CascadeMemory/Successor/COMMISSIONS/B3-A10/histories/Joint.lean"
+   },
+   "deleted": [
+    {
+     "name": "Research.B048.OrderedCuts.shared",
+     "file": "CascadeMemory/Successor/Research/B048/OrderedCuts.lean",
+     "kind": "definition"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [
+    {
+     "name": "Research.B048.OrderedCuts.shared_eq_proj_right",
+     "why": "a theorem about proj: on a word over A the projection to A ∩ B is the projection to B; used by BlockReturnsDLTS and OneSharedPartialRuns"
+    },
+    {
+     "name": "Research.B048.OrderedCuts.shared_eq_proj_left",
+     "why": "same, exchanged"
+    },
+    {
+     "name": "Research.B048.OrderedCuts.proj_proj_eq_shared",
+     "why": "projecting to A then to B is projecting to A ∩ B"
+    }
+   ],
+   "callers_rewritten": {
+    "CascadeMemory/Successor/Research/B048/OrderedCuts.lean": 28,
+    "CascadeMemory/Successor/Research/B048/BlockReturns.lean": 16,
+    "CascadeMemory/Successor/Research/B048/UnavoidableCuts.lean": 9,
+    "CascadeMemory/Successor/Research/B048/OneSharedPartialRuns.lean": 8,
+    "CascadeMemory/Successor/Research/B048/BlockReturnsDLTS.lean": 4,
+    "CascadeMemory/Successor/Research/B048/ReturnGradesExamples.lean": 3
+   },
+   "why": "The Owner's first example exactly: shared was defined directly as proj at the intersection alphabet, and its conditional agreement with proj B (on words over A) does not make it a second definition. Its 72 uses are written proj (fun a => A a ∧ B a); two files gained `open CascadeResearch.Histories (proj)`. Seen and not touched (not in this list): Research.A010.Designation.proj (Bool-valued alphabet, w.filter A) is Histories.proj at (fun l => A l = true), related by BlockReturnsDLTS.proj_eq.",
+   "commit": "00521843574fbfdb4961b8cd65411ae43c181dbe"
+  },
+  {
+   "family": "E-d91ccc446daf3806",
+   "class": "equivalence_proof",
+   "decision": "already-done",
+   "scope": "n/a",
+   "survivor": {
+    "name": "CascadeResearch.Histories.proj",
+    "file": "CascadeMemory/Successor/COMMISSIONS/B3-A10/histories/Joint.lean"
+   },
+   "deleted": [],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {},
+   "why": "Research.B048.OrderedCuts.proj no longer exists: OrderedCuts imports B3-A10's proj (an earlier merge). The lead was a value lemma of proj (empty when no letter is in the alphabet), not a second definition.",
+   "commit": null
+  },
+  {
+   "family": "E-64d7b8bac0848221",
+   "class": "equivalence_proof",
+   "decision": "merged",
+   "scope": "conditional: the two readings agree when no replacement happened between the stages",
+   "survivor": {
+    "name": "CascadeResearch.Transfer.State.leaksAt",
+    "file": "CascadeMemory/Successor/COMMISSIONS/B3-A10/histories/Transfer.lean"
+   },
+   "deleted": [
+    {
+     "name": "CascadeResearch.Transfer.State.atReportTime",
+     "file": "CascadeMemory/Successor/COMMISSIONS/B3-A10/histories/Transfer.lean",
+     "kind": "definition"
+    },
+    {
+     "name": "CascadeResearch.Transfer.State.atEvalTime",
+     "file": "CascadeMemory/Successor/COMMISSIONS/B3-A10/histories/Transfer.lean",
+     "kind": "definition"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [
+    {
+     "name": "CascadeResearch.Transfer.State.readings_agree_of_no_replacement",
+     "why": "leaksAt h 0 = leaksAt h 1 without replacement"
+    },
+    {
+     "name": "CascadeResearch.Transfer.State.readings_differ_under_replacement",
+     "why": "the separating example, the one reading at its two stages"
+    }
+   ],
+   "callers_rewritten": {
+    "CascadeMemory/Successor/COMMISSIONS/B3-A10/histories/Transfer.lean": 4
+   },
+   "why": "atReportTime h = h.leaks (h.occupant 0) and atEvalTime h = h.leaks (h.occupant 1): one reading with the stage as argument, leaksAt h s. The header's byte-for-byte statement now names this one departure. The preparation's own copy (COMMISSIONS/B3-A01/preparation/Stages.lean, which did not compile at the start and is not in the finder's population) still has the two names and was left.",
+   "commit": "eb449a6a8546eb82beebd268a620be833d8ad036"
+  },
+  {
+   "family": "E-7e567f5af6ee0916",
+   "class": "equivalence_proof",
+   "decision": "merged",
+   "scope": "unconditional: descB w s = connects s w by rfl",
+   "survivor": {
+    "name": "CascadeResearch.Transfer.State.Accounts.connects",
+    "file": "CascadeMemory/Successor/COMMISSIONS/B3-A10/histories/TransferAccounts.lean"
+   },
+   "deleted": [
+    {
+     "name": "CascadeResearch.Transfer.State.Accounts.descB",
+     "file": "CascadeMemory/Successor/COMMISSIONS/B3-A10/histories/TransferAccounts.lean",
+     "kind": "definition"
+    }
+   ],
+   "bridges_deleted": [
+    "CascadeResearch.Transfer.State.Accounts.B_answers_connects"
+   ],
+   "retained": [
+    {
+     "name": "CascadeResearch.Transfer.State.Accounts.B_of_A",
+     "why": "(B) is a projection of (A), about flip connects"
+    },
+    {
+     "name": "closed_absent_collapse_B, B_determines_A_of_noClosed, different_changes_same_later",
+     "why": "stated over flip connects"
+    }
+   ],
+   "callers_rewritten": {
+    "CascadeMemory/Successor/COMMISSIONS/B3-A10/histories/TransferAccounts.lean": 7
+   },
+   "why": "The same table curried in the two orders: account (B) as a description is the question connects with its arguments exchanged, written flip connects. The earlier reason (question against description roles) names two uses of one function, not two functions. The header's byte-for-byte statement names the departure; the preparation's own copy in B3-A01/preparation/Accounts.lean (did not compile at the start) was left.",
+   "commit": "eb449a6a8546eb82beebd268a620be833d8ad036"
+  },
+  {
+   "family": "E-cc688d6abc1ea243",
+   "class": "equivalence_proof",
+   "decision": "merged",
+   "scope": "conditional: Established equals establishment given v faulty when the grounds of v are jointly inconsistent (5a)",
+   "survivor": {
+    "name": "CascadeResearch.Additivity.Established",
+    "file": "CascadeMemory/Successor/Research/B046/Additivity.lean"
+   },
+   "deleted": [
+    {
+     "name": "CascadeResearch.Additivity.EstablishedGiven",
+     "file": "CascadeMemory/Successor/Research/B046/Additivity.lean",
+     "kind": "definition"
+    },
+    {
+     "name": "CascadeResearch.Additivity.EstablishedSound",
+     "file": "CascadeMemory/Successor/Research/B046/Additivity.lean",
+     "kind": "definition"
+    },
+    {
+     "name": "CascadeResearch.Additivity.FaultUnitScope.EstablishedGivenLiar",
+     "file": "CascadeMemory/Successor/Research/B046/FaultUnitScope.lean",
+     "kind": "definition"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [
+    {
+     "name": "establishedGiven_of_established, establishedGiven_zero, establishedGiven_succ_iff, establishedGiven_iff, established_iff_given_of_unitInconsistent, established_iff_both_given, establishedSound_iff, establishedSound_iff_erase, established_iff_sound_and_given",
+     "why": "the results relating the cases, now about Established at two conditions"
+    },
+    {
+     "name": "CascadeResearch.Additivity.FaultUnitScope.Liar",
+     "why": "the liar reading as a condition on the state (new, replaces the definition EstablishedGivenLiar)"
+    },
+    {
+     "name": "copies_fault_keeps, withdrawal_vs_fault, one_report_sound, absent_unit_fault_rescues, liar_reading_differs",
+     "why": "the separating examples"
+    }
+   ],
+   "callers_rewritten": {
+    "CascadeMemory/Successor/Research/B046/Additivity.lean": 29,
+    "CascadeMemory/Successor/Research/B046/FaultUnitScope.lean": 5
+   },
+   "why": "Three definitions differed only by a condition on the admitted state (none; v ∈ F; v ∉ F), and the critic's fourth by v ∈ F with v's grounds false. Established now takes the condition as a last argument `cond : M → Finset U → Prop`, no condition by default, so every `Established c u C k T` reads as before; the others are Established at (fun _ F => v ∈ F), (fun _ F => v ∉ F) and (Liar c u v T). Proofs that open a plain Established pass or discard one `trivial`.",
+   "commit": "eb449a6a8546eb82beebd268a620be833d8ad036"
+  },
+  {
+   "family": "S-d7938aa6e4869829",
+   "class": "duplicate_statement",
+   "decision": "merged",
+   "scope": "unconditional",
+   "survivor": {
+    "name": "Organization.Redescription.Joint.WithoutSection.jointConservative",
+    "file": "Cascade:NATIVE/LEAN/Organization/Redescription/Joint.lean"
+   },
+   "deleted": [
+    {
+     "name": "Research.A003.RelaxedSection.WithoutSection.jointConservative'",
+     "file": "CascadeMemory/Successor/Research/A003/RelaxedSection.lean",
+     "kind": "theorem"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [
+    {
+     "name": "(example in Research/A003/RelaxedSection.lean)",
+     "why": "the alternative proof through the relaxed section, kept as an unnamed example of the release's statement, as the file already does for Section.jointConservative"
+    }
+   ],
+   "callers_rewritten": {},
+   "why": "The research theorem restated the adopted theorem (same K, same statement) with another proof; nothing used its name.",
+   "commit": "eb449a6a8546eb82beebd268a620be833d8ad036"
   }
  ]
 }

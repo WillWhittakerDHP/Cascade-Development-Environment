@@ -1,26 +1,24 @@
 import Organization.Redescription.Joint
 import Research.A003.Bipartite
 
-open Research.A003.Bipartite (Gtri Pf Pf_holder)
+open Research.A003.Bipartite (Gtri Gtri_completes K Pf Pf_holder)
 
 
 /-!
 # critic-3 (A003): probes of E2 and E3
 
-Independent re-declarations of the bipartite split (same data as `Research.A003.Bipartite`).
+The probes are of the bipartite split of `Research.A003.Bipartite`: its fine presentation `Pf`, its
+coarsening `K`, its triangle `Gtri` (an earlier version re-declared the same data independently),
+over the release's one-holder presentation `OneHolder.P` as the coarse side.
 -/
 
 namespace Research.A003Critic
 open Form Form.Pres Organization.Redescription.Gen Organization.Redescription.Joint Cascade.Agreement
 
-def Pc : Pres := ⟨[2], [], [2], [], [], [], [], []⟩
-def cm (o : Nat) : Nat := if o = 5 ∨ o = 6 then 2 else o
-def K : Coarsening Pf Pc := Coarsening.ofCheck cm (by decide)
-
 /-- Wording check: `2` is not declared closed (`closedB = []`); it is a non-open whole. -/
 theorem two_not_closed : Pf.closedB = [] ∧ Pf.isHolder 2 = false ∧ Pf.isPoint 2 = false := by decide
 
-theorem structs : Pc.struct = true ∧ Pf.struct = true := by decide
+theorem structs : OneHolder.P.struct = true ∧ Pf.struct = true := by decide
 
 
 /-- In every fine completion, a leaf whose coarsened owner is `2` is owned by `5` or `6`. -/
@@ -58,8 +56,6 @@ theorem no_triangle {H : Comp} (hH : Pf.Completes H) {a b c : Nat}
     | exact absurd l31 (by decide)
 
 
-theorem Gtri_completes : Pc.Completes Gtri := (Pc.completesB_iff Gtri).1 (by decide)
-
 /-- A two-leaf, one-connection fine completion: not a cover of the triangle. -/
 def H1 : Comp := ⟨[0, 1], fun a => if a = 0 then some 5 else if a = 1 then some 6 else none, [(0, 1)]⟩
 
@@ -67,13 +63,14 @@ theorem H1_completes : Pf.Completes H1 := (Pf.completesB_iff H1).1 (by decide)
 
 /-- **The needed lift need not be a cover**: `H1` (one connection, two leaves) already has the
 triangle's old-grain distance profile, hence agrees with it on every route question. -/
-theorem H1_profile : ∀ x ∈ Pc.refs, ∀ y ∈ Pc.refs, Pf.dist H1 x y = Pc.dist Gtri x y := by
+theorem H1_profile : ∀ x ∈ OneHolder.P.refs, ∀ y ∈ OneHolder.P.refs,
+    Pf.dist H1 x y = OneHolder.P.dist Gtri x y := by
   intro x hx y hy
-  simp only [Pc, List.mem_cons, List.not_mem_nil, or_false] at hx hy
+  simp only [OneHolder.P, List.mem_cons, List.not_mem_nil, or_false] at hx hy
   subst hx; subst hy
   rw [← distB_eq H1_completes, ← distB_eq Gtri_completes]; decide
 
-theorem H1_agrees : Agree (routeObs Pc) (K.coarsen H1) Gtri := by
+theorem H1_agrees : Agree (routeObs OneHolder.P) (K.coarsen H1) Gtri := by
   refine (agree_route_iff_dist_refs structs.1 (K.coarsen_completes H1_completes) Gtri_completes).2 ?_
   intro x hx y hy
   rw [dist_coarsen K H1_completes hx hy]; exact H1_profile x hx y hy
