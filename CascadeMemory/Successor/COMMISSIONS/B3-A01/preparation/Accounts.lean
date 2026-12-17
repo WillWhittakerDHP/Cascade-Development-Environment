@@ -1,4 +1,4 @@
-import BookIII.State.Stages
+import COMMISSIONS.«B3-A01».preparation.Stages
 import Mathlib.Tactic.FinCases
 
 /-!

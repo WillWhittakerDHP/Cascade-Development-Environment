@@ -1,4 +1,4 @@
-import Identity
+import COMMISSIONS.«B3-A03».identity.Identity
 
 namespace CascadeRecovery.A03
 open CascadeResearch.Identity

@@ -1,0 +1,169 @@
+{
+ "schema": "CASCADE-CONSOLIDATION-PIN-1",
+ "name": "BookIIIPreparation",
+ "what": "Ten modules of the Book III pre-Phase-A preparation (sources/BookIII-preparation/lean: six BookIII modules and four historical ASI modules), held here because COMMISSIONS/B3-A01/preparation/{Present,Stages,Accounts}.lean import BookIII.Furnace.Orders and BookIII.Source.Coordinates and these are their import closure. They import Mathlib only.",
+ "standing": "pinned history: not a target of consolidation. Nothing is moved onto these files and they are not edited; a family whose only other members are here is not live duplication.",
+ "repository": "WillWhittakerDHP/Cascade-Development-Environment",
+ "commit": "7d4d2af93c7b7e73e46e28219b0c8b17469e1df9",
+ "modification": "Each file is the pinned blob byte for byte except the import lines listed under import_lines_changed, which name the same modules by their path in the tree (the tree builds a module under the name of its path). No other byte differs.",
+ "verify": "for each file: `git show <commit>:<original_path> | sha256sum` equals sha256_original; replacing the listed lines of the tree file by their `original` text gives that same digest; the tree file as it stands has sha256_in_tree.",
+ "files": [
+  {
+   "file": "ASIDyn/Dynamics16/Math/Duration.lean",
+   "module": "Pinned.BookIIIPreparation.ASIDyn.Dynamics16.Math.Duration",
+   "original_module": "ASIDyn.Dynamics16.Math.Duration",
+   "original_path": "sources/BookIII-preparation/lean/historical/ASIDyn/Dynamics16/Math/Duration.lean",
+   "git_blob": "c6ae74ddd1069136057561976d414ab32d5fdd10",
+   "sha256_original": "9f895a2be5fd76df6b5d3f7a742abbfe291aa37a83c13cc2f8bfc5a381123478",
+   "sha256_in_tree": "9f895a2be5fd76df6b5d3f7a742abbfe291aa37a83c13cc2f8bfc5a381123478",
+   "import_lines_changed": []
+  },
+  {
+   "file": "ASIMath/Context.lean",
+   "module": "Pinned.BookIIIPreparation.ASIMath.Context",
+   "original_module": "ASIMath.Context",
+   "original_path": "sources/BookIII-preparation/lean/historical/ASIMath/Context.lean",
+   "git_blob": "1a5da416d0e09bd85e11969b0c4622a39dde0bbd",
+   "sha256_original": "81882e856c33515e95d49c328fde1201c36d4ac7fa90a18e9a38452217ba8813",
+   "sha256_in_tree": "abb0ddb473c63ed10c24c268b0c619069f02fb3203dbf6c89b4c14de221f88a3",
+   "import_lines_changed": [
+    {
+     "line": 1,
+     "original": "import ASIMath.Interval",
+     "in_tree": "import Pinned.BookIIIPreparation.ASIMath.Interval"
+    }
+   ]
+  },
+  {
+   "file": "ASIMath/Interval.lean",
+   "module": "Pinned.BookIIIPreparation.ASIMath.Interval",
+   "original_module": "ASIMath.Interval",
+   "original_path": "sources/BookIII-preparation/lean/historical/ASIMath/Interval.lean",
+   "git_blob": "33014aeea8432df2c3b744ee9bf847f4a48a7236",
+   "sha256_original": "e07a950ee468110bfb02a484554c7b4d67565af7b6bf495b937ff5647fe2957c",
+   "sha256_in_tree": "e07a950ee468110bfb02a484554c7b4d67565af7b6bf495b937ff5647fe2957c",
+   "import_lines_changed": []
+  },
+  {
+   "file": "ASIMath/Run.lean",
+   "module": "Pinned.BookIIIPreparation.ASIMath.Run",
+   "original_module": "ASIMath.Run",
+   "original_path": "sources/BookIII-preparation/lean/historical/ASIMath/Run.lean",
+   "git_blob": "01c70b85effdfc7e825abf8bfead18c7ef60518c",
+   "sha256_original": "190082db8d0f3232d4067f7086a778de3c2d5c3fa9e4faad35f1f902447c14e1",
+   "sha256_in_tree": "20f9205b70b40dcf492e064bb9e46dff2f5d1d82a9c72e90edb7777bfe77ee6b",
+   "import_lines_changed": [
+    {
+     "line": 1,
+     "original": "import ASIMath.Interval",
+     "in_tree": "import Pinned.BookIIIPreparation.ASIMath.Interval"
+    }
+   ]
+  },
+  {
+   "file": "BookIII/Furnace/Orders.lean",
+   "module": "Pinned.BookIIIPreparation.BookIII.Furnace.Orders",
+   "original_module": "BookIII.Furnace.Orders",
+   "original_path": "sources/BookIII-preparation/lean/BookIII/Furnace/Orders.lean",
+   "git_blob": "df646b622a4019b1e119148ea67004a5efcb6c30",
+   "sha256_original": "d2ce215ca6fc9d9fc5640beefe58025c14d6d6518c823cda6654bc80d5b7c3b3",
+   "sha256_in_tree": "c8323680a74e7c6cb5ab312e2473e1daccdc0197247902980abb1921408a31a6",
+   "import_lines_changed": [
+    {
+     "line": 1,
+     "original": "import BookIII.History.Log",
+     "in_tree": "import Pinned.BookIIIPreparation.BookIII.History.Log"
+    },
+    {
+     "line": 2,
+     "original": "import BookIII.Source.Furnace",
+     "in_tree": "import Pinned.BookIIIPreparation.BookIII.Source.Furnace"
+    }
+   ]
+  },
+  {
+   "file": "BookIII/History/Log.lean",
+   "module": "Pinned.BookIIIPreparation.BookIII.History.Log",
+   "original_module": "BookIII.History.Log",
+   "original_path": "sources/BookIII-preparation/lean/BookIII/History/Log.lean",
+   "git_blob": "50bd95cffdbdf9c69c4b14b75c749f64b9588da0",
+   "sha256_original": "64f6d4a7ceb9ca020c753deec873b38266b5eda6d59efeae1a00559581c4e763",
+   "sha256_in_tree": "69aca3e453d0b04d6b10078bb021849764e1bf4769c9e7e8f02ccd0b1d6991c0",
+   "import_lines_changed": [
+    {
+     "line": 1,
+     "original": "import BookIII.Source.HistDuration",
+     "in_tree": "import Pinned.BookIIIPreparation.BookIII.Source.HistDuration"
+    }
+   ]
+  },
+  {
+   "file": "BookIII/Source/Coordinates.lean",
+   "module": "Pinned.BookIIIPreparation.BookIII.Source.Coordinates",
+   "original_module": "BookIII.Source.Coordinates",
+   "original_path": "sources/BookIII-preparation/lean/BookIII/Source/Coordinates.lean",
+   "git_blob": "9ca08ef1d8841f25ac3a0d29919b9b61d5fd6deb",
+   "sha256_original": "6d6bb1f0cbdac6b08f28b1c7571ac9f3717fec1038a1b04815cce7936bffb819",
+   "sha256_in_tree": "6d6bb1f0cbdac6b08f28b1c7571ac9f3717fec1038a1b04815cce7936bffb819",
+   "import_lines_changed": []
+  },
+  {
+   "file": "BookIII/Source/Furnace.lean",
+   "module": "Pinned.BookIIIPreparation.BookIII.Source.Furnace",
+   "original_module": "BookIII.Source.Furnace",
+   "original_path": "sources/BookIII-preparation/lean/BookIII/Source/Furnace.lean",
+   "git_blob": "d665f5e02954d38c78798b6d1477c3123bd11164",
+   "sha256_original": "fd1ed5a1cdc8d1dadfcbfc280b08930dfae148ca769643f7d399e1dd1571194d",
+   "sha256_in_tree": "0ba52f1452db904eef5e152458f15b7f1a7b300cdddf60f270a77746e57e6d2a",
+   "import_lines_changed": [
+    {
+     "line": 1,
+     "original": "import BookIII.Source.HistDuration",
+     "in_tree": "import Pinned.BookIIIPreparation.BookIII.Source.HistDuration"
+    },
+    {
+     "line": 2,
+     "original": "import ASIMath.Context",
+     "in_tree": "import Pinned.BookIIIPreparation.ASIMath.Context"
+    }
+   ]
+  },
+  {
+   "file": "BookIII/Source/HistDuration.lean",
+   "module": "Pinned.BookIIIPreparation.BookIII.Source.HistDuration",
+   "original_module": "BookIII.Source.HistDuration",
+   "original_path": "sources/BookIII-preparation/lean/BookIII/Source/HistDuration.lean",
+   "git_blob": "c283abba9a8fbc51a32fe5f6c7240b4cda9b95dc",
+   "sha256_original": "548ddea3721fb353a7809d133673f1c7dddaa29a87945d85ad6f78c8eb1c6ce0",
+   "sha256_in_tree": "d6fdd321424d96dd7741bb46f8234d39f6a3b691ca26681cb5d0c3b400deed5a",
+   "import_lines_changed": [
+    {
+     "line": 1,
+     "original": "import BookIII.Source.History",
+     "in_tree": "import Pinned.BookIIIPreparation.BookIII.Source.History"
+    },
+    {
+     "line": 2,
+     "original": "import ASIDyn.Dynamics16.Math.Duration",
+     "in_tree": "import Pinned.BookIIIPreparation.ASIDyn.Dynamics16.Math.Duration"
+    }
+   ]
+  },
+  {
+   "file": "BookIII/Source/History.lean",
+   "module": "Pinned.BookIIIPreparation.BookIII.Source.History",
+   "original_module": "BookIII.Source.History",
+   "original_path": "sources/BookIII-preparation/lean/BookIII/Source/History.lean",
+   "git_blob": "b941e8580bfa8b4667598d6ced2011036f9376b6",
+   "sha256_original": "05dd89d5f709b646621d0171cc047a49f280e3817739134c346e8ad3f5558c58",
+   "sha256_in_tree": "652c32ef1d2025c0cc4ddf3f2f0a91bac9ca73f6f16c7f9f417d6ad0375d8f74",
+   "import_lines_changed": [
+    {
+     "line": 1,
+     "original": "import ASIMath.Run",
+     "in_tree": "import Pinned.BookIIIPreparation.ASIMath.Run"
+    }
+   ]
+  }
+ ]
+}

@@ -1,5 +1,5 @@
-import BookIII.State.Present
-import BookIII.Source.Coordinates
+import COMMISSIONS.«B3-A01».preparation.Present
+import Pinned.BookIIIPreparation.BookIII.Source.Coordinates
 
 /-!
 # BookIII.State.Stages — organizations at stages: splices, persistence, sockets and bodies, replacement

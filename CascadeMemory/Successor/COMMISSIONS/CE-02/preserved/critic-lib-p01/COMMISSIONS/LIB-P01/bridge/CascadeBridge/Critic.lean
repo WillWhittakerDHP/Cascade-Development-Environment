@@ -1,8 +1,8 @@
 import Cascade.Agreement
 import Cascade.Relational
-import CascadeCompanion.Refinement
-import CascadeBridge.AgreementStability
-import CascadeBridge.FiniteDepthObstruction
+import COMMISSIONS.«LIB-P01».CascadeCompanion.Refinement
+import COMMISSIONS.«LIB-P01».bridge.CascadeBridge.AgreementStability
+import COMMISSIONS.«LIB-P01».bridge.CascadeBridge.FiniteDepthObstruction
 
 /-!
 # Critic checks for LIB-P01 (critic-1)
