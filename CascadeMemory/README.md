@@ -4,7 +4,7 @@ This directory is the successor to the card deck for the subjects it covers. It 
 
 Subjects so far: [support, exclusion and withdrawal](subjects/withdrawal/views/mathematics.md) and [lifts of a relation to selections, and matching](subjects/matching/views/mathematics.md). [Index](subjects/README.md). The tree was at `Research/Memory/` until CE-30; it moved because `Research/` and `RESEARCH/` are one directory on a Mac.
 
-**Coming from a card?** [subjects/cards.md](subjects/cards.md) lists every inherited card a subject has taken up: which subject, which passages, and what stays with the card. `memory.py find all CARD-ID` gives the same answer. A card that is not listed has not been taken up and remains the record.
+**Coming from a card?** [subjects/cards.md](subjects/cards.md) lists every inherited card a subject has taken up: which subject, which passages, and what stays with the card. `memory.py find all CARD-ID` gives the same answer, and [subjects/cards.json](subjects/cards.json) holds it for programs: the research server reads that file at the deployed commit and adds a `maintained` field to what `research_get` and `research_on` return for a listed card. A card that is not listed has not been taken up and remains the record.
 
 ## Reading
 
@@ -45,7 +45,10 @@ memory.py answer withdrawal BLOCK --by DECL --residue "What is still open"    a 
 memory.py answer withdrawal BLOCK --by DECL                                   a full answer: it leaves the live lists
 memory.py dispose withdrawal CARD --as partly --sections criterion,infinite \
                  --note "what stays with the card"                            what became of an inherited card
+memory.py examine withdrawal criterion                                        the passage at its version, with its statements,
+                                                                              grounds, uses, inherited cards and reviews
 memory.py review withdrawal criterion --by NAME --note "what was examined"    tied to the passage as it reads now
+                 [--at VERSION] [--verdict accept|object|…] [--return ID]     refused if the passage is not at VERSION
 memory.py build withdrawal                                                    check, then regenerate the views
 ```
 
@@ -61,6 +64,61 @@ The account is Markdown with three additions:
 When two subjects need the same mathematics, it is stated in one of them and used from the other: the Lean of the second imports the Lean of the first, and its account shows the statement with `{{use …}}`. A change to that statement then marks the reviews of both subjects' passages as outrun, `impact` lists the passages of both, and `verify` re-elaborates both. If the statement the second subject needs does not exist yet in the form it needs, add it to the first subject's Lean and give it a home there.
 
 New Lean goes under `Corpus/<Subject>/`. A theorem that proves an inherited statement again says so in its docstring (`recovers: Full.Name @ pin`) and carries, beside it, `example : SameStatement (@new) (@Inherited.name) := trivial`. Lean then checks that the two statements are the same type; the views list it as recovered only on that evidence.
+
+## Revising a subject with others
+
+Work that is not yet settled is kept in a **revision**: the ordinary files of the subject, edited in place, beside a directory `revisions/<name>/` that holds the base the work started from, why it was opened, who did what, what the lead has settled and notes of unfinished work. Nothing in it depends on Git or on anyone's transcript. In a Lab workspace every command below runs through `python_script`; `workspace_publish` puts the tree, revision included, on the branch `lab/<workspace>`, and that is where a successor finds it. One revision is open in a tree at a time.
+
+**If you are taking over, run this first.** It says whether a revision is open, what it was asked, what has changed, what is settled, what is contested and what the last lead left unfinished:
+
+```
+memory.py revision status                     the whole picture
+memory.py revision status --commitments       only the question: would the replacement still answer what we answered before?
+memory.py revision status --json              the same, for a program
+```
+
+`--commitments` goes through everything the base committed to: each statement with a home, limit with its witness, open question, argued item, interpretive premise, note, inherited statement proved again, inherited card's disposition, and statement another subject shows. Each is **kept**, **reworded** (what it says itself changed), **moved** (it sits in another passage), **meaning changed** (it reads the same; a definition under it, its witness, or the passage that carries a card changed) or **gone**; then what is **new**. A statement is compared through `facts.json`, so regenerate the facts after changing Lean; the status says when they are stale. For the declarations alone, `memory.py changes matching --against CascadeMemory/revisions/<name>/base/subjects/matching/facts.json` works where there is no Git.
+
+```
+memory.py revision begin lifts-middle --subjects matching --commission C001 --who lead \
+                 --question "What can we infer about the two steps separately?" [--base COMMIT]
+memory.py amend matching BLOCK "Better wording" --who critic-1          add, amend, answer and dispose take --who;
+                                                                        the revision's log records who changed which passage
+memory.py revision claim lifts-middle matching hall-assignment --who teacher-1 [--file PATH]
+                                                                        sign an edit made by hand (to a passage, or a Lean file)
+memory.py revision note lifts-middle "The middle lemma is half proved" --section matching:composition --who lead
+memory.py revision note lifts-middle --done 1
+memory.py examine matching hall-assignment                              the reviewer's packet, with what changed against the base
+memory.py review matching hall-assignment --by critic-2 --at VERSION --verdict object \
+                 --note "what is wrong" --return RETURN_ID
+memory.py review matching hall-assignment --answer REVIEW --by lead --note "how it was answered"
+memory.py revision settle lifts-middle matching hall-assignment --by lead [--at VERSION]
+memory.py revision settle lifts-middle matching --card t28hjgfy --by lead        also: --all, --withdraw
+memory.py revision enact lifts-middle --by archivist [--dry-run] [--accept matching:laws]
+memory.py revision reopen lifts-middle --by lead
+memory.py revision close lifts-middle
+```
+
+**Begin** copies every subject and every Lean file as they stand into `revisions/<name>/base/`. `--subjects` names what the revision was opened for; a change to any other subject is shown as outside it. Pass `--base COMMIT` in a workspace, where there is no Git to ask.
+
+**Contribute** where the mathematics is: edit `account.md`, the Lean and the dispositions as always. An edit made by hand is allowed and shows in the status as changed with no recorded contributor until someone claims it.
+
+**Examine and review.** `examine` prints a passage with its version. A review given `--at` that version is refused if the passage has changed since, so a reviewer judges what they read. `--return` ties the review to a filed return. `--verdict object` records an objection: it stays in the status, the lists and the check until someone answers it with `--answer`, and stays on the record with its answer after that. A review by someone the log shows contributed to that passage in this revision is recorded as **not independent** and shown so everywhere. The same holds when they signed a Lean file that states, or is cited in, the passage. It is recorded, not refused: the log decides and nobody has to remember a flag. The log knows only commands and claims, and compares names as written (`--who critic-1` and `--by critic-1`), so an unclaimed edit by hand is not detected.
+
+**Settle** is the lead's record that a passage is settled as it reads now (a section with its subsections), that a passage's removal is settled, or that a card's disposition is. Settling is by passage and by card; a single item inside a passage is not settled on its own.
+
+**Enact** makes the tree *the base plus exactly what was settled*. A settled passage reads and sits as in the revision. Every other passage returns to its base text, a passage new in the revision is left out, and a removed one is restored; the same holds for card dispositions. The Lean, `facts.json`, `subject.json`, `seed.json` and the record of inherited declarations are carried whole. Reviews go with the passage they examined. Four things stop an enactment, and then nothing is applied:
+
+- a settled passage or disposition changed after it was settled (settle the version you mean again);
+- a passage that returns to its base text contains a statement that no longer means what it meant at the base, because the Lean under it changed. This is returned for judgment: settle the passage as revised, restore the Lean from `revisions/<name>/base/lean/`, or accept the base text under the new meaning with `--accept SUBJECT:SECTION`;
+- an item or a statement's home moved between a settled passage and one that is not, so that the result would hold it in neither (settle the other passage too, or `--accept`); the result holding it twice fails the check;
+- the resulting tree fails `check`. The command prints each error.
+
+An unanswered objection on a settled passage is printed first and does not stop the enactment: the decision is the lead's, and the objection goes with the passage. `--dry-run` shows all of this and writes the result to `revisions/<name>/staged/` without touching the tree. After an enactment the text that was not enacted is in `revisions/<name>/provisional/`; `reopen` brings it back.
+
+An enactment first keeps the whole text from before it in `provisional/`, then writes the tree. If it stops part-way (a job killed, a write refused), the revision is still open with `provisional/` beside it, and the tree is a mixture. `revision status` then opens with **ENACTMENT INTERRUPTED** and what follows describes the mixture: a passage that was not settled may already read as at the base and is no longer listed. A second `enact` is refused, dry run included. `revision reopen <name> --by WHO` brings the kept text back and refuses if the account or the dispositions were edited since the stop. Then read the status and enact again.
+
+**Close** removes the revision directory from an enacted tree, and refuses an open one. Publish the workspace before closing, so the record and the provisional text stay in the branch's history. A tree that still carries a revision is refused on a pull request to `main` (`memory.py revision status --require-none`, run by `memory.yml`); a `lab/*` branch may carry one for as long as the work takes. Views and `subjects/cards.json` are generated from the subject files only and never read a revision, and the research server reads `cards.json` only at the deployed commit, so provisional work reaches no reader of the settled memory.
 
 ## Maintaining
 
@@ -92,6 +150,8 @@ memory.py new viability --title "Viability" --module CascadeMemory.Corpus.Viabil
 memory.py seed viability --card ID --card ID --commission CE-nn      pull the inherited cards and their cited Lean
 ```
 
+`seed` records, for each card, the store it was actually read from (production research memory, or the commission's working edition) and the day; `evidence.md` says so. A card that cannot be read keeps what an earlier read gave, marked unread, and its cited Lean is kept too; a new card that cannot be read is not added. Either way the command says `NOT READ`, exits 1, and `check` warns until a later read succeeds.
+
 Then write the Lean, run `facts`, write the account, record each seed card in `legacy.json` (`incorporated`, `partly` with the residue named, `referenced` or `outside`, with the sections that took it up), and `build`. The check fails until every seed card has a disposition.
 
 ## Layout
@@ -112,9 +172,12 @@ subjects/<id>/seed.json        the inherited cards as pulled from research memor
 subjects/<id>/reviews.json     reviews, each with the version it examined (memory.py review)
 subjects/<id>/facts.json       generated by memory.py facts
 subjects/<id>/views/           generated by memory.py build
-subjects/README.md, cards.md, index.html     generated by memory.py build all
+subjects/README.md, cards.md, cards.json, index.html     generated by memory.py build all; cards.json is the card
+                               index for programs (the research server reads it at the deployed commit)
+revisions/<name>/              a revision in progress: revision.json (why, base, settled, notes), base/ (subjects and
+                               Lean at begin), log.jsonl (who did what), provisional/ (after enact). Never on main
 ```
 
 ## What this is not
 
-Nothing here is adopted mathematics: moving a result into the corpus confers no adoption. Nothing here replaces or edits a card, and no card points here: the way from a card to its maintained treatment is `subjects/cards.md`. The research server is unchanged; a Lab workspace on this branch runs the whole tool through `python_script`.
+Nothing here is adopted mathematics: moving a result into the corpus confers no adoption. Nothing here replaces or edits a card. The way from a card to its maintained treatment is `subjects/cards.md`, and since #444 the research server shows the same thing where cards are read: `research_get` and `research_on` return a generated `maintained` field for a card that a subject has taken up, read from `subjects/cards.json` at the deployed commit. The field is computed on each read; no card is edited and nothing is stored. A Lab workspace runs the whole tool through `python_script`.

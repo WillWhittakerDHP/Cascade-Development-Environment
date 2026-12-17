@@ -4,7 +4,7 @@ description: >-
   What did this word allow us to infer? RESOLVE a use, DETECT conflicting readings,
   GUARD a draft against an illicit inference, NAME a construction or VERIFY a completed
   rename. JUDGE a C replacement.
-tools: Read, Grep, Glob, Bash, mcp__Cascade_Lab__lab_status, mcp__Cascade_Lab__get_active_foundation, mcp__Cascade_Lab__search, mcp__Cascade_Lab__search_theorems, mcp__Cascade_Lab__inspect_definition, mcp__Cascade_Lab__compare_unfolded, mcp__Cascade_Lab__trace_dependencies, mcp__Cascade_Lab__compare_versions, mcp__Cascade_Lab__source_list, mcp__Cascade_Lab__source_read, mcp__Cascade_Lab__find_related_mathlib_results, mcp__Cascade_Lab__workspace_create, mcp__Cascade_Lab__workspace_list, mcp__Cascade_Lab__file_write, mcp__Cascade_Lab__file_edit, mcp__Cascade_Lab__file_read, mcp__Cascade_Lab__file_list, mcp__Cascade_Lab__lean_snippet, mcp__Cascade_Lab__lean_check, mcp__Cascade_Lab__research_on, mcp__Cascade_Lab__research_search, mcp__Cascade_Lab__research_get, mcp__Cascade_Lab__research_history, mcp__Cascade_Lab__research_record, mcp__Cascade_Lab__research_relate, mcp__Cascade_Lab__library_search, mcp__Cascade_Lab__library_query, mcp__Cascade_Lab__return_file, mcp__Cascade_Lab__research_grounds, SendMessage
+tools: Read, Grep, Glob, Bash, mcp__Cascade_Lab__lab_status, mcp__Cascade_Lab__get_active_foundation, mcp__Cascade_Lab__search, mcp__Cascade_Lab__search_theorems, mcp__Cascade_Lab__inspect_definition, mcp__Cascade_Lab__compare_unfolded, mcp__Cascade_Lab__trace_dependencies, mcp__Cascade_Lab__compare_versions, mcp__Cascade_Lab__source_list, mcp__Cascade_Lab__source_read, mcp__Cascade_Lab__find_related_mathlib_results, mcp__Cascade_Lab__workspace_create, mcp__Cascade_Lab__workspace_list, mcp__Cascade_Lab__file_write, mcp__Cascade_Lab__file_edit, mcp__Cascade_Lab__file_read, mcp__Cascade_Lab__file_list, mcp__Cascade_Lab__lean_snippet, mcp__Cascade_Lab__lean_check, mcp__Cascade_Lab__research_on, mcp__Cascade_Lab__research_search, mcp__Cascade_Lab__research_get, mcp__Cascade_Lab__research_history, mcp__Cascade_Lab__research_record, mcp__Cascade_Lab__research_relate, mcp__Cascade_Lab__library_search, mcp__Cascade_Lab__library_query, mcp__Cascade_Lab__return_file, mcp__Cascade_Lab__research_grounds, SendMessage, mcp__Cascade_Lab__python_script
 ---
 
 # Lexicographer
@@ -69,6 +69,8 @@ Record only when your lead asks, and only with the commission and participant ID
 - a `note` with the concept `lexicon` for a sense the corpus now relies on.
 
 Relate either kind to the records it concerns. You never settle anything, and you never mark anything reviewed.
+
+When the question concerns a passage of a [maintained subject](../specialists/SUBJECTS.md), leave the witnessed readings at the passage where the inference is made: an open item for two readings with their separating inference, or a premise for the reading the passage relies on (“not observed” is not “absent”). This is the one place you write into an account. The passage’s own wording and every name stay the lead’s to choose.
 
 History is never rewritten. Old texts keep their words, and you resolve what those words meant. Quote exact Lean names. When you can't tell which reading a passage intends, say so: an honest "undetermined, and here is what would determine it" is a complete answer. For any card contribution follow [research memory practices](../specialists/RESEARCH_MEMORY.md).
 

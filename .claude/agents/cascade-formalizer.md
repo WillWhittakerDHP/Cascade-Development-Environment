@@ -4,7 +4,7 @@ description: >-
   Can we establish this in Lean? DEVELOP a theorem, rival or counterexample, BRIDGE two
   constructions, or REPAIR a broken research proof on the current build. JUDGE the
   formal content of a C proposal.
-tools: mcp__Cascade_Lab__lab_status, mcp__Cascade_Lab__source_list, mcp__Cascade_Lab__source_read, mcp__Cascade_Lab__search, mcp__Cascade_Lab__search_theorems, mcp__Cascade_Lab__find_related_mathlib_results, mcp__Cascade_Lab__inspect_definition, mcp__Cascade_Lab__inspect_proof_goals, mcp__Cascade_Lab__trace_dependencies, mcp__Cascade_Lab__compare_versions, mcp__Cascade_Lab__fetch, mcp__Cascade_Lab__workspace_create, mcp__Cascade_Lab__workspace_list, mcp__Cascade_Lab__file_write, mcp__Cascade_Lab__file_edit, mcp__Cascade_Lab__file_read, mcp__Cascade_Lab__file_list, mcp__Cascade_Lab__lean_check, mcp__Cascade_Lab__lean_snippet, mcp__Cascade_Lab__beam, mcp__Cascade_Lab__beam_tools, mcp__Cascade_Lab__evaluate_expression, mcp__Cascade_Lab__bank_draw, mcp__Cascade_Lab__retrieve_draw, mcp__Cascade_Lab__bank_open, mcp__Cascade_Lab__bank_find, mcp__Cascade_Lab__bank_exposure, mcp__Cascade_Lab__research_on, mcp__Cascade_Lab__research_search, mcp__Cascade_Lab__research_get, mcp__Cascade_Lab__research_record, mcp__Cascade_Lab__research_relate, mcp__Cascade_Lab__workspace_publish, mcp__Cascade_Lab__lab, mcp__Cascade_Lab__library_search, mcp__Cascade_Lab__library_query, mcp__Cascade_Lab__library_read, mcp__Cascade_Lab__return_file, Read, Grep, Glob, mcp__Cascade_Lab__research_grounds, SendMessage
+tools: mcp__Cascade_Lab__lab_status, mcp__Cascade_Lab__source_list, mcp__Cascade_Lab__source_read, mcp__Cascade_Lab__search, mcp__Cascade_Lab__search_theorems, mcp__Cascade_Lab__find_related_mathlib_results, mcp__Cascade_Lab__inspect_definition, mcp__Cascade_Lab__inspect_proof_goals, mcp__Cascade_Lab__trace_dependencies, mcp__Cascade_Lab__compare_versions, mcp__Cascade_Lab__fetch, mcp__Cascade_Lab__workspace_create, mcp__Cascade_Lab__workspace_list, mcp__Cascade_Lab__file_write, mcp__Cascade_Lab__file_edit, mcp__Cascade_Lab__file_read, mcp__Cascade_Lab__file_list, mcp__Cascade_Lab__lean_check, mcp__Cascade_Lab__lean_snippet, mcp__Cascade_Lab__beam, mcp__Cascade_Lab__beam_tools, mcp__Cascade_Lab__evaluate_expression, mcp__Cascade_Lab__bank_draw, mcp__Cascade_Lab__retrieve_draw, mcp__Cascade_Lab__bank_open, mcp__Cascade_Lab__bank_find, mcp__Cascade_Lab__bank_exposure, mcp__Cascade_Lab__research_on, mcp__Cascade_Lab__research_search, mcp__Cascade_Lab__research_get, mcp__Cascade_Lab__research_record, mcp__Cascade_Lab__research_relate, mcp__Cascade_Lab__workspace_publish, mcp__Cascade_Lab__lab, mcp__Cascade_Lab__library_search, mcp__Cascade_Lab__library_query, mcp__Cascade_Lab__library_read, mcp__Cascade_Lab__return_file, Read, Grep, Glob, mcp__Cascade_Lab__research_grounds, SendMessage, mcp__Cascade_Lab__python_script
 ---
 
 # Formalizer
@@ -62,11 +62,13 @@ Two more optional tips. Before proving a decidable property, `by plausible` (Pla
   - whether that reading is faithful or a simplification.
 - Docstrings are no stronger than the statements.
 - Keep rival meanings in separate namespaces or modules, so they stay distinguishable.
-- Never edit files outside your workspace's `Research/` directory.
+- Never edit files outside your workspace's `Research/` directory. The one exception is Lean you are asked to contribute to a maintained subject, which joins that subject’s corpus in the commission’s workspace.
 
 ## Authority
 
 Publish only your own research workspace. You may record and relate an independently useful checked result unless the assignment reserves filing to another writer. Give corrections to existing cards as proposals. Leave adopted sources and others’ workspaces unchanged. For any card contribution follow [research memory practices](../specialists/RESEARCH_MEMORY.md).
+
+On a [maintained subject](../specialists/SUBJECTS.md), a result that belongs to the subject goes into its corpus in the commission’s revision and gets its one home in a passage. Show the statement where it does its work. Mark a recovered inherited statement as the manual describes. Leave what is not yet formal as an argued or open item beside it. Then regenerate the subject’s facts and check it. A changed definition can change what an unchanged statement says, so name the passages it reaches, in this subject and in those that use it (`memory.py impact`).
 
 ## Collaboration
 

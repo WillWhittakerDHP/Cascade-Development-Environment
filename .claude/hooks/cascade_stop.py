@@ -11,6 +11,7 @@
 Engineering (CE) leads: before stopping, PreCompact saves the session's unfinished repository work (uncommitted edits,
 new files, deletions and unpushed commits) as one WIP commit on top of HEAD, pushes it to the session's branch, and
 files a `wip-save-…` return naming it (see save_wip). The local branch, index and working tree are left as they were.
+Agents' worktrees and other nested checkouts are not the lead's files: they are left alone and listed in the return.
 
 Acts ONLY in a commission session: $CASCADE_COMMISSION, or a line "Commission: B3-A14" in the session's first user
 message. Any other session (engineering, chat) is untouched. Talks to the lab over REST with $CASCADE_LAB_URL and
@@ -153,6 +154,13 @@ WIP_SECRET = re.compile(rb"-----BEGIN [A-Z ]*PRIVATE KEY-----|ghp_[A-Za-z0-9]{30
                         rb"|github_pat_[A-Za-z0-9_]{30,}|sk-ant-[A-Za-z0-9_-]{20,}|xox[abposr]-[A-Za-z0-9-]{10,}"
                         rb"|AKIA[0-9A-Z]{16}")
 WIP_DEFAULT_BRANCHES = ("main", "master")
+# Other checkouts (CE-33). Claude Code keeps worktrees in <repo>/.claude/worktrees/: a subagent's is agent-<id>, the
+# session's own (EnterWorktree) has another name. A checkout inside the one being saved is never added to it: git
+# would record it as a gitlink (mode 160000) that no .gitmodules names, and the branch then fails to check out in CI.
+WIP_LEFT = "left alone"                    # state of an agent's worktree the hook was started in: not saved, not pushed
+WIP_AGENT_TREE = re.compile(r"(^|/)\.claude/worktrees/agent-[^/]+$")
+WIP_TREE_DIR = re.compile(r"((?:.*/)?\.claude/worktrees/[^/]+/).")
+WIP_NOTE_SECS = 8.0                        # at most, in all, on describing the worktrees left alone: the time is the push's
 
 
 def git(repo, *args, env=None, timeout=30, input=None):
@@ -163,8 +171,44 @@ def git(repo, *args, env=None, timeout=30, input=None):
     return r.stdout.decode(errors="replace")
 
 
+def gitlinks(listing):
+    """The paths held as a gitlink (mode 160000: a commit of another repository, not a file) in the output of
+    `git ls-files -s -z` or `git ls-tree -r -z`."""
+    return {e.split("\t", 1)[1] for e in listing.split("\0") if e.startswith("160000 ") and "\t" in e}
+
+
+def worktree_of(path, common):
+    """True if `path` is a linked worktree of the repository whose shared git directory is `common`: its .git is a file
+    naming a directory under <common>/worktrees/. Reads that one file and runs nothing in the checkout."""
+    try:
+        m = re.match(r"gitdir: (.+)", (Path(path) / ".git").read_text(errors="replace").strip())
+        return bool(m) and os.path.realpath(os.path.join(path, m.group(1))).startswith(os.path.join(common, "worktrees") + os.sep)
+    except OSError:                         # a .git directory (a clone of its own), or none
+        return False
+
+
+def checkout_note(path, deadline):
+    """A checkout that is left alone, in a few words for the return: its branch, its commit, and whether it holds
+    uncommitted work. Reads only (`git status` without optional locks does not refresh that checkout's index). Asked
+    only of checkouts whose git configuration is already trusted: git is not run inside a nested clone."""
+    def ask(*args):
+        r = subprocess.run(["git", "-C", str(path), *args], capture_output=True, text=True,
+                           timeout=max(0.5, deadline - time.monotonic()), env=dict(os.environ, GIT_OPTIONAL_LOCKS="0"))
+        return r.stdout.strip() if r.returncode == 0 else ""
+    try:
+        if deadline - time.monotonic() < 0.5 or os.path.realpath(ask("rev-parse", "--show-toplevel")) != os.path.realpath(path):
+            return ""
+        branch, head = ask("symbolic-ref", "--short", "-q", "HEAD"), ask("rev-parse", "--verify", "-q", "--short=12", "HEAD")
+        dirty = len([x for x in ask("status", "--porcelain", "--no-renames", "-z").split("\0") if x])
+    except Exception:  # noqa: BLE001
+        return ""
+    return ((f"branch `{branch}`" if branch else "no branch") + (f" @ `{head}`" if head else ", no commit yet")
+            + (f", {dirty} uncommitted path(s)" if dirty else ", nothing uncommitted"))
+
+
 def wip_repos(inp):
-    """The repositories a session's work lives in: the project's, and the hook's working directory's if different."""
+    """The repositories a session's work lives in: the project's, and the hook's working directory's if different.
+    The first is the session's own checkout."""
     roots = []
     for d in inp.get("repos") or (os.environ.get("CLAUDE_PROJECT_DIR"), inp.get("cwd")):
         if not d:
@@ -181,7 +225,9 @@ def wip_repos(inp):
 def save_wip_repo(repo, cid, sid, budget):
     """Save one repository's unfinished work as a WIP commit whose parent is HEAD (or this session's previous save),
     pushed (never forced) to the current branch, or to claude/wip-<cid>-<sid> when on a default branch or detached.
-    Uses a temporary index: HEAD, the real index and the working tree are not touched. Returns a plain record."""
+    Uses a temporary index: HEAD, the real index and the working tree are not touched. A checkout inside this one
+    (an agent's worktree, a nested clone) is not added and not read into the save: it is listed as skipped. Returns a
+    plain record."""
     t0 = time.monotonic()
     rec = {"repo": repo}
     head = git(repo, "rev-parse", "--verify", "HEAD").strip()
@@ -190,7 +236,11 @@ def save_wip_repo(repo, cid, sid, budget):
     sid8 = re.sub(r"[^A-Za-z0-9]", "", sid)[:12] or "unknown"
     target = branch if branch and branch not in WIP_DEFAULT_BRANCHES else f"claude/wip-{cid}-{sid8}"
     rec.update(base=head, branch=branch or None, target=target)
-    local = f"refs/cascade-wip/{sid8}"
+    # A linked worktree keeps its save under a ref of its own (refs/worktree/ is per worktree): refs/cascade-wip/ is
+    # shared by every worktree of a repository, and one's save would become the parent of another's.
+    gitdir, common = (os.path.realpath(os.path.join(repo, git(repo, "rev-parse", x).strip()))
+                      for x in ("--git-dir", "--git-common-dir"))
+    local = f"refs/cascade-wip/{sid8}" if gitdir == common else f"refs/worktree/cascade-wip/{sid8}"
     parent = head
     prev = subprocess.run(["git", "-C", repo, "rev-parse", "--verify", "-q", local], capture_output=True,
                           text=True).stdout.strip()
@@ -199,11 +249,21 @@ def save_wip_repo(repo, cid, sid, budget):
     # What changed: tracked edits and deletions against the parent, and new files .gitignore does not exclude.
     changed = [p for p in git(repo, "diff", "--name-only", "-z", "--no-renames", parent).split("\0") if p]
     new = [p for p in git(repo, "ls-files", "-o", "--exclude-standard", "-z").split("\0") if p]
-    take, skipped = [], []
+    take, skipped, loose, untracked, note_by = [], [], {}, set(new), t0 + WIP_NOTE_SECS
     for p in changed + new:
         f = Path(repo) / p
-        if p in new and WIP_SKIP_NAME.search(p):
+        if p in untracked and WIP_SKIP_NAME.search(p):
             skipped.append(f"{p} (credential or build-product name)")
+            continue
+        if p in untracked and (p.endswith("/") or (f.is_dir() and not f.is_symlink())):
+            # The only directories `ls-files -o` names are repositories of their own (a .git file or directory): an
+            # agent's worktree, a nested clone. Adding one would record a gitlink, not its files.
+            note = checkout_note(f, note_by) if worktree_of(f, common) else ""
+            skipped.append(f"{p} (another checkout{', ' + note if note else ''}: left alone, not saved)")
+            continue
+        tree_dir = WIP_TREE_DIR.match(p) if p in untracked else None
+        if tree_dir:                        # what is left of a worktree whose .git is gone: still not the lead's files
+            loose[tree_dir.group(1)] = loose.get(tree_dir.group(1), 0) + 1
             continue
         if f.is_file() and not f.is_symlink():
             if f.stat().st_size > WIP_MAX_BYTES:
@@ -213,6 +273,7 @@ def save_wip_repo(repo, cid, sid, budget):
                 skipped.append(f"{p} (looks like it holds a credential)")
                 continue
         take.append(p)
+    skipped += [f"{d} ({n} loose file(s) in a worktree directory: left alone, not saved)" for d, n in loose.items()]
     if len(take) > WIP_MAX_FILES:
         skipped += [f"{p} (over {WIP_MAX_FILES} files)" for p in take[WIP_MAX_FILES:]]
         take = take[:WIP_MAX_FILES]
@@ -226,6 +287,17 @@ def save_wip_repo(repo, cid, sid, budget):
         if gone:
             git(repo, "rm", "-q", "--cached", "--ignore-unmatch", "--pathspec-from-file=-", "--pathspec-file-nul",
                 env=env, input="\0".join(gone).encode())
+        # Whatever the route (a checkout staged by `git add -A`, one that took a tracked file's place), no gitlink
+        # the parent did not have: such a path goes back to what the parent holds. A submodule the parent tracks stays.
+        had = gitlinks(git(repo, "ls-tree", "-r", "-z", parent))
+        stray = sorted(gitlinks(git(repo, "ls-files", "-s", "-z", env=env)) - had)
+        if stray:
+            git(repo, "reset", "-q", parent, "--pathspec-from-file=-", "--pathspec-file-nul", env=env,
+                input="\0".join(stray).encode())
+            skipped += [f"{p} (another checkout: left alone, not saved; the path stays as the parent commit has it)"
+                        for p in stray]
+            if gitlinks(git(repo, "ls-files", "-s", "-z", env=env)) - had:
+                raise RuntimeError("a checkout of another repository could not be kept out of the save: " + ", ".join(stray)[:200])
         tree = git(repo, "write-tree", env=env).strip()
         status = git(repo, "diff", "--cached", "--name-status", "--no-renames", parent, env=env).strip()
     rec["files"] = status.splitlines()
@@ -274,8 +346,15 @@ def save_wip_repo(repo, cid, sid, budget):
 def save_wip(inp, cid, budget=60.0):
     sid = inp.get("session_id") or "unknown"
     t0, recs = time.monotonic(), []
-    for repo in wip_repos(inp):
+    for i, repo in enumerate(wip_repos(inp)):
         try:
+            if i and WIP_AGENT_TREE.search(repo):
+                # The hook's working directory is in an agent's worktree: that work is the agent's to return, not the
+                # lead's unfinished work. Neither saved nor pushed; the return says it was there.
+                note = checkout_note(repo, time.monotonic() + WIP_NOTE_SECS)
+                recs.append({"repo": repo, "state": WIP_LEFT, "note": "an agent's worktree" + (f", {note}" if note else "")
+                             + ": the agent's work, not this session's, so neither saved nor pushed"})
+                continue
             recs.append(save_wip_repo(repo, cid, sid, budget - (time.monotonic() - t0)))
         except Exception as e:  # noqa: BLE001 — a failure is recorded and shouted, never raised
             recs.append({"repo": repo, "state": "NOT SAVED", "error": f"{type(e).__name__}: {e}"[:400]})
@@ -283,7 +362,7 @@ def save_wip(inp, cid, budget=60.0):
 
 
 def wip_failed(recs):
-    return [r for r in recs or [] if r.get("state") not in ("pushed", "nothing to save")]
+    return [r for r in recs or [] if r.get("state") not in ("pushed", "nothing to save", WIP_LEFT)]
 
 
 def wip_text(cid, recs):
@@ -297,7 +376,7 @@ def wip_text(cid, recs):
     for r in recs:
         lines.append(f"- repo {Path(r['repo']).name}: {r.get('state')}"
                      + (f"; target `{r['target']}`, commit `{r['commit']}`, base `{r['base']}`" if r.get("commit") else "")
-                     + (f"; error: {r['error']}" if r.get("error") else ""))
+                     + (f"; {r['note']}" if r.get("note") else "") + (f"; error: {r['error']}" if r.get("error") else ""))
         lines += [f"    {x}" for x in r.get("files", [])[:200]]
         lines += [f"    not saved: {x}" for x in r.get("skipped", [])]
     return "\n".join(lines)
@@ -308,9 +387,11 @@ def wip_notice(recs):
         return ""
     bad = wip_failed(recs)
     skipped = [x for r in recs for x in r.get("skipped", [])]
+    left = [r for r in recs if r.get("state") == WIP_LEFT]
     if not bad:
         text = "\nUnfinished repository work was saved for a successor: " + "; ".join(
-            f"{Path(r['repo']).name} → {r.get('target')} @ {r.get('commit', '')[:12]} ({r['state']})" for r in recs)
+            f"{Path(r['repo']).name} → {r.get('target')} @ {r.get('commit', '')[:12]} ({r['state']})" for r in recs
+            if r not in left)
         text += ". Name it in the handoff (target branch and commit)."
     else:
         text = ("\nUNFINISHED WORK NOT SAVED (" + "; ".join(f"{Path(r['repo']).name}: {r.get('error', r.get('state'))}"
@@ -318,8 +399,11 @@ def wip_notice(recs):
                 "    python3 -I .claude/hooks/cascade_stop.py wip-save\n"
                 "(the only shell command allowed now); if it still fails, tell Will at once (PushNotification) so it "
                 "can be recovered before the container goes, and list the files in the handoff.")
+    if left:
+        text += "\nLeft alone: " + "; ".join(f"{r['repo']} ({r.get('note')})" for r in left)
     if skipped:
-        text += "\nNot saved, deliberately (credentials, build products, size): " + "; ".join(skipped[:20])
+        text += ("\nNot saved, deliberately (credentials, build products, size, other checkouts): "
+                 + "; ".join(skipped[:20]))
     return text
 
 

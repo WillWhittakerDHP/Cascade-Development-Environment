@@ -5,7 +5,9 @@ Checks the behaviour the tool promises: the committed views are current; one hom
 unproved statement is refused; a contributed item appears at its passage and a repeat is refused; a partial answer
 leaves its residue and a full answer leaves the live list; withdrawing a declaration reaches its dependents and
 spares independent results; a changed definition is reported for statements that still read the same; a review is
-marked as outrun when its passage changes.
+marked as outrun when its passage changes; a revision carries its own base, says what became of every earlier
+commitment, records who contributed, ties a review to the version examined, keeps an objection visible, and enacts
+exactly what was settled.
 
     python3 CascadeMemory/tools/selftest.py [SUBJECT]        (default: withdrawal)
 """
@@ -27,6 +29,36 @@ def run(tmp, *args, expect=0):
     return out
 
 
+# What a Lab workspace does to the tool: the tree's files belong to another user, so their mode cannot be changed
+# ("nochmod"); and a write can stop part-way ("stop:<end of a tree path>").
+HINDER = r"""
+import os, runpy, shutil, sys
+mode, script = sys.argv[1], sys.argv[2]
+sys.argv = sys.argv[2:]
+def refuse(*a, **k):
+    raise PermissionError(1, "Operation not permitted")
+if mode == "nochmod":
+    os.chmod = refuse
+else:
+    real, tail = shutil.copyfile, mode[5:]
+    def copyfile(src, dst, **k):
+        if str(dst).endswith(tail) and "revisions" not in str(dst):
+            refuse()
+        return real(src, dst, **k)
+    shutil.copyfile = copyfile
+runpy.run_path(script, run_name="__main__")
+"""
+
+
+def hindered(tmp, mode, *args, expect=0):
+    p = subprocess.run([sys.executable, "-I", "-c", HINDER, mode, os.path.join(tmp, "CascadeMemory", "memory.py"), *args],
+                       capture_output=True, text=True)
+    out = p.stdout + p.stderr
+    if (p.returncode != 0) != (expect != 0):
+        failures.append(f"`{' '.join(args)}` ({mode}) exited {p.returncode}, expected {'failure' if expect else 'success'}:\n{out[-600:]}")
+    return out
+
+
 def check(name, cond, detail=""):
     print(("ok    " if cond else "FAIL  ") + name)
     if not cond:
@@ -35,7 +67,8 @@ def check(name, cond, detail=""):
 
 def fresh():
     tmp = tempfile.mkdtemp(prefix="memory-selftest-")
-    shutil.copytree(MEM, os.path.join(tmp, "CascadeMemory"), ignore=shutil.ignore_patterns("build", "__pycache__"))
+    # a lab branch may carry an open revision; the behaviours are tested on the tree as it stands, without it
+    shutil.copytree(MEM, os.path.join(tmp, "CascadeMemory"), ignore=shutil.ignore_patterns("build", "__pycache__", "revisions"))
     shutil.copy(os.path.join(ROOT, "VERSIONS.json"), tmp)
     return tmp
 
@@ -75,6 +108,13 @@ def cross_subject():
     cards = open(os.path.join(fresh_tmp, "CascadeMemory", "subjects", "cards.md"), encoding="utf-8").read()
     one = next(iter(json.load(open(os.path.join(fresh_tmp, "CascadeMemory", "subjects", user, "legacy.json")))["cards"]))
     check("the card index says where an inherited card is now treated", f"`{one}`" in cards, cards[:300])
+    legacy = json.load(open(os.path.join(fresh_tmp, "CascadeMemory", "subjects", user, "legacy.json")))["cards"]
+    run(fresh_tmp, "build", "all")
+    index = json.load(open(os.path.join(fresh_tmp, "CascadeMemory", "subjects", "cards.json"), encoding="utf-8"))["cards"]
+    mine = [t for t in index.get(one, {}).get("treated", []) if t["subject"] == user]
+    check("the same dispositions are generated for programs, with the disposition as recorded",
+          len(mine) == 1 and mine[0]["disposition"] == legacy[one]["disposition"]
+          and [x["id"] for x in mine[0]["sections"]] == legacy[one].get("sections", []), json.dumps(index.get(one))[:400])
     shutil.rmtree(fresh_tmp)
 
     tmp = fresh()                                     # the home is removed: the other subject's use has nothing to point at
@@ -95,13 +135,289 @@ def cross_subject():
     shutil.rmtree(tmp)
 
 
+def seeding():
+    """Seeding against a stand-in for the Lab: the store actually read is recorded, and a failed read keeps what an
+    earlier read gave and says so."""
+    import http.server, threading
+    state = {"store": None, "fail": set(), "fail_sources": set()}
+
+    class Lab(http.server.BaseHTTPRequestHandler):
+        def log_message(self, *a):
+            pass
+
+        def do_POST(self):
+            body = json.loads(self.rfile.read(int(self.headers.get("content-length") or 0)) or b"{}")
+            tool = self.path.rsplit("/", 1)[-1]
+            cid = body.get("id")
+            if tool == "research_status":
+                out = {"ok": True, "result": {"head": "abcdef0123456789abcdef0123456789abcdef01"}}
+            elif cid in state["fail"] or (body.get("section") == "sources" and cid in state["fail_sources"]):
+                out = {"ok": False, "error": "research memory refused (503): not answering"}
+            elif body.get("section") == "sources":
+                out = {"ok": True, "result": {"origin_commissions": ["A001"], "lean": [
+                    {"decl": "Selftest.Decl." + cid, "source": "exp:" + "1" * 40, "path": "Research/S.lean"}]}}
+            else:
+                out = {"ok": True, "result": {"record": {"title": "Card " + cid, "kind": "finding", "grade": "formal",
+                                                         "revision": "rev-" + cid, "version": "1.0.1", "inbound": []}}}
+            if out["ok"] and state["store"]:
+                out["result"]["store"] = state["store"]
+            raw = json.dumps(out).encode()
+            self.send_response(200); self.send_header("content-type", "application/json")
+            self.send_header("content-length", str(len(raw))); self.end_headers(); self.wfile.write(raw)
+
+    srv = http.server.ThreadingHTTPServer(("127.0.0.1", 0), Lab)
+    threading.Thread(target=srv.serve_forever, daemon=True).start()
+    env = {k: v for k, v in os.environ.items() if k.lower() not in ("http_proxy", "https_proxy", "all_proxy")}
+    env.update(CASCADE_LAB_URL=f"http://127.0.0.1:{srv.server_address[1]}", CASCADE_LAB_TOKEN="selftest",
+               NO_PROXY="127.0.0.1", no_proxy="127.0.0.1")
+
+    def seed(tmp, *args):
+        p = subprocess.run([sys.executable, "-I", os.path.join(tmp, "CascadeMemory", "memory.py"), "seed", "trial", *args],
+                           capture_output=True, text=True, env=env)
+        return p.returncode, p.stdout + p.stderr
+    tmp = fresh()
+    run(tmp, "new", "trial", "--title", "Trial")
+    sp = os.path.join(tmp, "CascadeMemory", "subjects", "trial", "seed.json")
+    load = lambda: json.load(open(sp, encoding="utf-8"))
+    code, out = seed(tmp, "--card", "aaaaaaaa", "--card", "bbbbbbbb")
+    s = load()
+    check("a seed records the store it read and the production head",
+          code == 0 and s["cards"]["aaaaaaaa"]["read"]["store"] == "production" and s["read"]["production_head"].startswith("abcdef")
+          and s["memory"].startswith("production research memory at abcdef012345"), out + json.dumps(s)[:400])
+    state["fail"] = {"aaaaaaaa"}
+    state["fail_sources"] = {"bbbbbbbb"}
+    code, out = seed(tmp)
+    s = load()
+    a, b = s["cards"].get("aaaaaaaa", {}), s["cards"].get("bbbbbbbb", {})
+    check("a card that cannot be read again keeps its earlier entry and cited Lean, marked unread, and the seed fails loudly",
+          code == 1 and a.get("title") == "Card aaaaaaaa" and len(a.get("lean", [])) == 1 and "unread" in a
+          and "NOT READ" in out, out + json.dumps(a))
+    check("a card whose sources cannot be read keeps the cited Lean of the earlier read",
+          len(b.get("lean", [])) == 1 and "unread_sources" in b and "unread" not in b, json.dumps(b))
+    out = run(tmp, "check", "trial", expect=1)
+    errors = [l for l in out.split("\n") if l.startswith("ERROR:")]
+    check("the check reports seed entries that come from an earlier read, as warnings",
+          sum("could not be read on" in l for l in out.split("\n") if l.startswith("warning:")) == 2, out)
+    # the subject was made a moment ago: it fails the check for having no facts and no dispositions, and for nothing else
+    check("and fails only for what a new subject lacks: its facts and a disposition for each seed card",
+          len(errors) == 3 and sum("has no disposition" in l for l in errors) == 2
+          and sum("facts.json is missing" in l for l in errors) == 1, out)
+    state["fail"], state["fail_sources"], state["store"] = set(), set(), "edition:lifts"
+    code, out = seed(tmp, "--commission", "C001", "--card", "cccccccc")
+    s = load()
+    check("a read routed to a working edition is recorded as that edition, never as production",
+          code == 0 and s["cards"]["cccccccc"]["read"]["store"] == "edition:lifts" and "production" not in s["memory"]
+          and "working edition lifts" in s["memory"] and "unread" not in s["cards"]["aaaaaaaa"], out + s.get("memory", ""))
+    state["fail"] = {"dddddddd"}
+    code, out = seed(tmp, "--commission", "C001", "--card", "dddddddd")
+    check("a new card that cannot be read is not added, and says so", code == 1 and "dddddddd" not in load()["cards"]
+          and "not added" in out, out)
+    srv.shutdown()
+    shutil.rmtree(tmp)
+
+
+def revising():
+    """A revision: its own base in the tree, every earlier commitment accounted for, contributions attributed,
+    reviews at a known version, dissent kept, and an enactment of exactly what was settled."""
+    rev = lambda tmp, *a, **k: run(tmp, "revision", *a, **k)
+    status = lambda tmp: json.loads(rev(tmp, "status", "--json"))
+    acct = lambda tmp: read(tmp, "account.md")
+    row = lambda rep, key: next((r for r in rep["commitments"] if r["key"] == key), {"status": ["absent"]})
+    passage = lambda rep, sec: next((x for x in rep["subjects"][SUBJECT]["passages"] if x["section"] == sec), {})
+    views = lambda tmp: {os.path.relpath(os.path.join(d, f), tmp): open(os.path.join(d, f), "rb").read()
+                         for d, _, fs in os.walk(os.path.join(tmp, "CascadeMemory", "subjects")) for f in fs
+                         if "views" in d or d.endswith("subjects")}
+
+    tmp = fresh()
+    check("a tree without a revision says so", "no revision in this tree" in rev(tmp, "status"))
+    before = views(tmp)
+    out = rev(tmp, "begin", "trial-rev", "--subjects", SUBJECT, "--commission", "C001", "--who", "lead", "--base", "0" * 40,
+              "--question", "Would the replacement still answer our earlier questions?")
+    base = os.path.join(tmp, "CascadeMemory", "revisions", "trial-rev", "base")
+    check("begin keeps the base of every subject and of the Lean in the tree",
+          filecmp.cmp(os.path.join(base, "subjects", SUBJECT, "account.md"), path(tmp, "account.md"), shallow=False)
+          and os.path.exists(os.path.join(base, "lean", "CascadeMemory", "Corpus", "Withdrawal", "Core.lean")), out)
+    rep = status(tmp)
+    n = rep["summary"]
+    check("on an untouched tree every earlier commitment is kept and nothing has changed",
+          n["kept"] > 100 and not any(n[k] for k in n if k != "kept") and not rep["lean"]
+          and not any(s["passages"] or s["cards"] for s in rep["subjects"].values()), json.dumps(n))
+    check("a second revision in the same tree is refused", "one at a time" in rev(tmp, "begin", "other", "--subjects", SUBJECT,
+                                                                                "--question", "q", "--who", "lead", expect=1))
+    run(tmp, "build", "all")
+    check("an open revision leaves the generated views and the card index exactly as they were", views(tmp) == before)
+    check("an open revision cannot be closed as if it were settled", "provisional" in rev(tmp, "close", "trial-rev", expect=1))
+
+    # contributions: by a command with --who, and by hand
+    run(tmp, "amend", SUBJECT, "instance-ties-unbuilt", "Selftest: the question, reworded by a critic.", "--who", "critic-1")
+    text = acct(tmp).replace("{#criterion}", "{#criterion}\n\nA provisional sentence written by hand.", 1).split("\n")
+    i = text.index("> [!open] recognizing-completeness")
+    j = next(k for k in range(i, len(text)) if not text[k].startswith(">"))
+    open(path(tmp, "account.md"), "w").write("\n".join(text[:i] + text[j:]))
+    rep = status(tmp)
+    p, q = passage(rep, "exclusion"), passage(rep, "criterion")
+    check("a contribution made with a command is attributed in the revision's log",
+          p.get("change") == "changed" and p.get("contributors") == ["critic-1"] and not p.get("unrecorded"), json.dumps(p))
+    check("a direct edit shows as changed, with no recorded contributor",
+          q.get("change") == "changed" and q.get("contributors") == [] and q.get("unrecorded"), json.dumps(q))
+    check("an item reworded is reported as reworded", row(rep, f"item {SUBJECT}/instance-ties-unbuilt")["status"] == ["reworded"])
+    out = rev(tmp, "status", "--commitments")
+    gone = row(rep, f"item {SUBJECT}/recognizing-completeness")
+    check("an open question that was removed is reported as gone",
+          gone["status"] == ["gone"] and any(l.strip().startswith("gone") and "recognizing-completeness" in l for l in out.split("\n")), out[:800])
+    rev(tmp, "note", "trial-rev", "Selftest: the weighted case is half done.", "--section", "criterion", "--who", "lead")
+    out = rev(tmp, "status")
+    check("a note of unfinished work is shown to whoever comes next", "the weighted case is half done" in out and "§criterion" in out, out[-600:])
+
+    # examine and review at a known version; dissent; independence
+    out = run(tmp, "examine", SUBJECT, "exclusion")
+    at = next(l.split()[1] for l in out.split("\n") if l.startswith("version "))
+    check("examine gives the passage at its version with what changed against the base",
+          "reworded by a critic" in out and "critic-1 amend" in out and "Reviews of this passage" in out and "+> Selftest" in out, out[-900:])
+    out = run(tmp, "review", SUBJECT, "exclusion", "--by", "critic-2", "--at", "0123456789abcdef", "--verdict", "accept", "--note", "n", expect=1)
+    check("a review at a version the passage no longer has is refused", "does not read as it did" in out
+          and "critic-2" not in read(tmp, "reviews.json"), out)
+    out = run(tmp, "review", SUBJECT, "exclusion", "--by", "critic-2", "--at", at, "--verdict", "object", "--return", "RET-7",
+              "--note", "Selftest objection: the rewording drops a hypothesis.")
+    oid = out.split("--answer ")[1].split()[0]
+    mine = [r for r in json.load(open(path(tmp, "reviews.json")))["reviews"] if r["by"] == "critic-2"]
+    check("a review at the current version is recorded with its return", len(mine) == 1 and mine[0]["return"] == "RET-7"
+          and mine[0]["digest"] == at and "independent" not in mine[0], json.dumps(mine))
+    out = run(tmp, "review", SUBJECT, "exclusion", "--by", "critic-1", "--at", at, "--verdict", "accept", "--note", "my own repair")
+    own = [r for r in json.load(open(path(tmp, "reviews.json")))["reviews"] if r["by"] == "critic-1"]
+    check("a review by someone who contributed to the passage is recorded as not independent",
+          "NOT independent" in out and own[0].get("independent") is False, out)
+    run(tmp, "build", SUBJECT)
+    out = run(tmp, "check", SUBJECT)
+    check("an objection stays visible in the check, the lists and the status",
+          "is unanswered" in out and "unanswered objection" in read(tmp, "views", "lists.md") and "UNANSWERED OBJECTION" in rev(tmp, "status"), out[-500:])
+
+    # settle, then enact exactly that
+    rev(tmp, "settle", "trial-rev", SUBJECT, "exclusion", "--by", "lead", "--at", at)
+    provisional = acct(tmp).replace("reworded by a critic.", "reworded by a critic, then edited again.")
+    open(path(tmp, "account.md"), "w").write(provisional)
+    out = rev(tmp, "enact", "trial-rev", "--by", "archivist", expect=1)
+    check("a passage edited after it was settled is refused as a conflict, and nothing is applied",
+          "changed after it was settled" in out and acct(tmp) == provisional, out[-700:])
+    rev(tmp, "settle", "trial-rev", SUBJECT, "exclusion", "--by", "lead")
+    out = rev(tmp, "enact", "trial-rev", "--by", "archivist")
+    now, was = acct(tmp), open(os.path.join(base, "subjects", SUBJECT, "account.md"), encoding="utf-8").read()
+    check("enacting applies the settled passage and returns the others to their base text",
+          "then edited again" in now and "provisional sentence" not in now and "> [!open] recognizing-completeness" in now
+          and now.replace("Selftest: the question, reworded by a critic, then edited again.", "") != now
+          and len(now.split("\n")) < len(was.split("\n")) + 2, out[-600:])
+    kept = open(os.path.join(tmp, "CascadeMemory", "revisions", "trial-rev", "provisional", "subjects", SUBJECT, "account.md")).read()
+    check("the text that was not enacted stays recoverable, and the open objection is reported and kept",
+          kept == provisional and "UNANSWERED OBJECTIONS ON SETTLED PASSAGES" in out
+          and any(r["by"] == "critic-2" for r in json.load(open(path(tmp, "reviews.json")))["reviews"]), out[:900])
+    out = run(tmp, "check", "all")
+    check("the enacted tree passes the check and still shows the objection", "FAILED" not in out and "is unanswered" in out, out[-500:])
+    run(tmp, "review", SUBJECT, "exclusion", "--by", "lead", "--answer", oid, "--note", "Selftest: the hypothesis is restored.")
+    answered = [r for r in json.load(open(path(tmp, "reviews.json")))["reviews"] if r["by"] == "critic-2"]
+    check("an answered objection leaves the warnings and stays on the record",
+          "is unanswered" not in run(tmp, "check", SUBJECT) and [r.get("answered", {}).get("by") for r in answered] == ["lead"],
+          json.dumps(answered))
+    check("a tree that carries a revision is refused for main", "before it" in rev(tmp, "status", "--require-none", expect=1))
+    rev(tmp, "reopen", "trial-rev", "--by", "lead")
+    back = [r.get("answered", {}).get("by") for r in json.load(open(path(tmp, "reviews.json")))["reviews"] if r["by"] == "critic-2"]
+    check("reopening brings the provisional text back and keeps what was recorded since", acct(tmp) == provisional and back == ["lead"])
+
+    # in a Lab workspace: no file's mode can be changed, and an enactment that stops part-way is found and undone
+    rdir = os.path.join(tmp, "CascadeMemory", "revisions", "trial-rev")
+    kept_copy = lambda: open(os.path.join(rdir, "provisional", "subjects", SUBJECT, "account.md"), encoding="utf-8").read()
+    out = hindered(tmp, "nochmod", "revision", "enact", "trial-rev", "--by", "archivist")
+    check("an enactment succeeds where the tree's files cannot have their mode changed", "Enacted." in out and acct(tmp) == now, out[-600:])
+    hindered(tmp, "nochmod", "revision", "reopen", "trial-rev", "--by", "lead")
+    check("and so does reopening it", acct(tmp) == provisional and not os.path.exists(os.path.join(rdir, "provisional")))
+    out = hindered(tmp, "stop:" + os.path.join("subjects", SUBJECT, "legacy.json"), "revision", "enact", "trial-rev", "--by", "archivist", expect=1)
+    rep = status(tmp)
+    check("an enactment that stops part-way leaves the text from before it whole, and the status says what happened",
+          acct(tmp) == now and kept_copy() == provisional and rep["revision"]["state"] == "open"
+          and rep["revision"]["interrupted_enactment"] is True and "ENACTMENT INTERRUPTED" in rev(tmp, "status"), out[-600:])
+    out = rev(tmp, "enact", "trial-rev", "--by", "archivist", expect=1) + rev(tmp, "enact", "trial-rev", "--by", "archivist", "--dry-run", expect=1)
+    check("a second enactment over it is refused, dry run included, and the kept text is not overwritten",
+          out.count("stopped part-way") == 2 and kept_copy() == provisional and acct(tmp) == now, out[-600:])
+    open(path(tmp, "account.md"), "a").write("\nEdited after the stop.\n")
+    out = rev(tmp, "reopen", "trial-rev", "--by", "lead", expect=1)
+    check("an account edited after the stop is not overwritten by bringing the text back", "edited after" in out and kept_copy() == provisional, out[-400:])
+    open(path(tmp, "account.md"), "w").write(now)
+    out = rev(tmp, "reopen", "trial-rev", "--by", "lead")
+    rep = status(tmp)
+    check("reopening undoes it: the tree reads as before the enactment and the revision is whole again",
+          acct(tmp) == provisional and not os.path.exists(os.path.join(rdir, "provisional")) and not os.path.exists(os.path.join(rdir, "staged"))
+          and rep["revision"]["interrupted_enactment"] is False and "ENACTMENT INTERRUPTED" not in rev(tmp, "status"), out[-400:])
+    rev(tmp, "enact", "trial-rev", "--by", "archivist")
+    check("and the enactment then gives what an undisturbed one gave", acct(tmp) == now)
+    rev(tmp, "close", "trial-rev")
+    check("close removes the revision directory, and the tree may go to main",
+          not os.path.exists(os.path.join(tmp, "CascadeMemory", "revisions")) and "no revision" in rev(tmp, "status", "--require-none"))
+    shutil.rmtree(tmp)
+
+    # Lean is carried whole: stale facts stop an enactment; a changed meaning under an unsettled passage is a conflict
+    tmp = fresh()
+    rev(tmp, "begin", "lean-rev", "--subjects", SUBJECT, "--commission", "C001", "--who", "lead", "--question", "q")
+    core = os.path.join("CascadeMemory", "Corpus", "Withdrawal", "Core.lean")
+    open(os.path.join(tmp, core), "a").write("\n-- selftest\n")
+    rev(tmp, "claim", "lean-rev", "--file", core, "--who", "formalizer-1", "--note", "a comment")
+    rep = status(tmp)
+    check("a changed Lean file, who signed it and the facts it makes stale are reported",
+          [(f["path"], f["contributors"]) for f in rep["lean"]] == [(core, ["formalizer-1"])]
+          and rep["subjects"][SUBJECT]["stale_facts"], json.dumps(rep["lean"]))
+    out = run(tmp, "review", SUBJECT, "criterion", "--by", "formalizer-1", "--note", "after my own Lean")
+    check("a review by whoever signed the Lean a passage states is recorded as not independent", "NOT independent" in out, out)
+    out = rev(tmp, "enact", "lean-rev", "--by", "archivist", expect=1)
+    check("an enactment whose result fails the check says what fails and applies nothing", "CHECK FAILS" in out and "facts" in out, out[-500:])
+    shutil.copy(os.path.join(tmp, "CascadeMemory", "revisions", "lean-rev", "base", "lean", core), os.path.join(tmp, core))
+    facts = json.load(open(path(tmp, "facts.json")))
+    for d in facts["decls"]:
+        if d["name"].endswith(".MinComplete"):
+            d["body"] = "selftest"                      # as if the definition had been changed and the facts regenerated
+    json.dump(facts, open(path(tmp, "facts.json"), "w"))
+    rep = status(tmp)
+    check("a definition changed under statements that read the same is reported as a change of meaning, here and in the "
+          "subject that shows it", "meaning changed" in row(rep, "statement Corpus.Withdrawal.survives_iff")["status"]
+          and row(rep, "statement Corpus.Withdrawal.MinComplete")["status"] == ["reworded"]
+          and row(rep, "statement Corpus.Withdrawal.grounds_sdiff")["status"] == ["kept"]
+          and any(x["subject"] != SUBJECT for x in rep["reach"]), json.dumps(rep["summary"]) + json.dumps(rep["reach"])[:300])
+    was = acct(tmp)
+    out = rev(tmp, "enact", "lean-rev", "--by", "archivist", expect=1)
+    check("a statement whose meaning changed under a passage that was not settled is returned for judgment",
+          "CONFLICT FOR JUDGMENT" in out and "§objects-family" in out and "--accept" in out, out[-700:])
+    out = rev(tmp, "enact", "lean-rev", "--by", "archivist", "--accept", "all")
+    check("once accepted, an enactment with nothing settled leaves the account byte for byte as it was", acct(tmp) == was, out[-400:])
+    shutil.rmtree(tmp)
+
+    # everything settled: the enacted account is the revision's, byte for byte; a settled removal and a card
+    tmp = fresh()
+    rev(tmp, "begin", "all-rev", "--subjects", SUBJECT, "--commission", "C001", "--who", "lead", "--question", "q")
+    run(tmp, "add", SUBJECT, "--kind", "open", "--section", "criterion", "--id", "selftest-new", "Selftest: a new question.", "--who", "teacher-1")
+    card = next(iter(json.load(open(path(tmp, "seed.json")))["cards"]))
+    run(tmp, "dispose", SUBJECT, card, "--as", "partly", "--sections", "criterion", "--note", "Selftest residue.", "--who", "archivist")
+    open(path(tmp, "account.md"), "a").write("\n## Selftest passage {#selftest-passage}\n\nNew in the revision.\n")
+    provisional = acct(tmp)
+    out = rev(tmp, "enact", "all-rev", "--by", "archivist", "--dry-run")
+    check("a dry run shows what would return to the base and changes nothing",
+          "§selftest-passage (new, left out)" in out and f"card {card}" in out and acct(tmp) == provisional, out[:600])
+    run(tmp, "amend", SUBJECT, "instance-ties-unbuilt", "--section", "criterion", "--who", "teacher-1")
+    provisional = acct(tmp)
+    rev(tmp, "settle", "all-rev", SUBJECT, "exclusion", "--by", "lead")
+    out = rev(tmp, "enact", "all-rev", "--by", "archivist", expect=1)
+    check("an item moved out of a settled passage into one that is not settled is not lost silently",
+          "would be lost by this enactment" in out and "instance-ties-unbuilt" in out and acct(tmp) == provisional, out[-600:])
+    rev(tmp, "settle", "all-rev", SUBJECT, "--all", "--by", "lead")
+    rev(tmp, "enact", "all-rev", "--by", "archivist")
+    check("with everything settled the enacted account and dispositions are the revision's own",
+          acct(tmp) == provisional and json.load(open(path(tmp, "legacy.json")))["cards"][card]["note"] == "Selftest residue.")
+    shutil.rmtree(tmp)
+
+
 def main():
     # 1. the committed views are what the sources generate
     tmp = fresh()
     out = run(tmp, "build", "all")
     sub_dir = os.path.join(tmp, "CascadeMemory", "subjects")
     made = [os.path.join(s, "views", f) for s in sorted(os.listdir(sub_dir)) if os.path.isdir(os.path.join(sub_dir, s, "views"))
-            for f in os.listdir(os.path.join(sub_dir, s, "views"))] + ["README.md", "cards.md", "index.html"]
+            for f in os.listdir(os.path.join(sub_dir, s, "views"))] + ["README.md", "cards.md", "cards.json", "index.html"]
     stale = [f for f in made if not os.path.exists(os.path.join(MEM, "subjects", f))
              or not filecmp.cmp(os.path.join(MEM, "subjects", f), os.path.join(sub_dir, f), shallow=False)]
     check("build succeeds and the committed views of every subject are current", "FAILED" not in out and not stale,
@@ -217,6 +533,8 @@ def main():
     shutil.rmtree(tmp)
 
     cross_subject()
+    seeding()
+    revising()
 
     print(f"\n{'FAILED' if failures else 'passed'}: {len(failures)} failure(s)")
     for f in failures:

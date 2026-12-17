@@ -30,7 +30,7 @@ Use the other clauses for choices Will has made. Use the wording given here:
 - *Constraint:* only a real practical limit, stated plainly ("No token ceiling" is the default and needn't be said; "Token ceiling: 1.2M" when Will sets one).
 - *Comparison foundation:* only when it isn't the active release.
 
-Everything else (draws through the case bank, specialists, independent review, compaction, recording and deletion) is already standing, so a commission doesn't repeat it. Don't ask the lead for a handoff, a report or a summary of what it did: in Phase A and B the mathematics goes into the cards, and the lead's return is at most a list of the cards it touched ([where the work lives](README.md#where-a-phase-a-or-b-commissions-work-lives)).
+Everything else (draws through the case bank, specialists, independent review, compaction, recording and deletion) is already standing, so a commission doesn't repeat it. Don't ask the lead for a handoff, a report or a summary of what it did: in Phase A and B the mathematics goes into the cards, and the lead's return is at most a list of the cards it touched ([where the work lives](README.md#where-a-phase-a-b-or-c-commissions-work-lives)).
 
 **Commission identity.** A commission number is the phase letter and a three-digit index: `A001`, `A002`, … for Phase A and `B001`, `B002`, … for Phase B. `commission_status("list")` lists every registered commission and gives the next free number in each phase (`next_A`, `next_B`); registration refuses a number already used. Historical numbers (`B3-A14`, `RR-13`, `CE-01`) keep their identity and are never reused or renamed. Revisions and resumptions keep their number. A separately issued continuation receives a new number and names its predecessor.
 

@@ -20,13 +20,40 @@ Commands (SUBJECT is a subject id):
   find SUBJECT QUERY...                           search prose, declarations, statements, open items, inherited cards
   impact SUBJECT DECL...                          what depends on these declarations: results, passages, open items
   changes SUBJECT [--against REV]                 statements and definitions that changed since REV (default HEAD)
+  verify SUBJECT|all [--changed REV] [--plan]     elaborate afresh, regenerate the facts, compare with facts.json, check
   seed SUBJECT [--card ID]... [--decl NAME]...    pull inherited cards from research memory (needs CASCADE_LAB_TOKEN)
   bridge SUBJECT NAME                             check a bridge file against its pinned inherited tree (needs git and Lean)
+  new SUBJECT --title T --module M                start a subject
+
+  add SUBJECT --kind K --section S TEXT           leave an open question, argument, limit, premise or note at a passage
+  amend SUBJECT BLOCK [TEXT] [--kind K] ...       improve an item where it is
+  answer SUBJECT BLOCK --by DECL [--residue T]    record a full or partial answer to an open item
+  dispose SUBJECT CARD --as HOW [--sections S]    what became of an inherited card
+  examine SUBJECT SECTION                         the reviewer's packet: the passage at its version, with its statements,
+                                                  grounds, uses, inherited cards, reviews, and what changed in a revision
+  review SUBJECT SECTION --by WHO [--at VERSION] [--verdict accept|object|...] [--return ID] --note T
+                                                  a review of the passage as it reads (refused if not at VERSION)
+  review SUBJECT SECTION --answer REVIEW --by WHO --note T      answer an objection; it stays on the record
+
+A REVISION is provisional work on subjects, kept apart from the settled text and recoverable without Git or a
+transcript: `CascadeMemory/revisions/<NAME>/` holds why it was opened, the base it started from, who did what, what
+is settled and notes of unfinished work.  While one is open, add/amend/answer/dispose take `--who NAME`.
+
+  revision status [NAME] [--commitments] [--json] what a successor runs first: would the replacement still answer the
+                                                  earlier questions, what changed, what is settled, what is unfinished
+  revision begin NAME --subjects S[,S] --commission C --question T --who WHO [--base COMMIT]
+  revision note NAME TEXT [--section SUBJECT:S] [--who WHO]  |  revision note NAME --done N
+  revision claim NAME SUBJECT SECTION... --who WHO [--file PATH] [--note T]     sign a direct edit
+  revision settle NAME SUBJECT SECTION... --by WHO [--at VERSION]  |  --card ID[,ID]  |  --all  |  --withdraw
+  revision enact NAME --by WHO [--dry-run] [--accept SUBJECT:SECTION|all]       base + exactly the settled portions
+  revision reopen NAME --by WHO                   bring the provisional text back after an enactment
+  revision close NAME                             remove the revision directory from an enacted tree
 
 Standard library only.  Everything a view shows is computed from account.md, legacy.json, seed.json and
 facts.json; edit those, never the views.
 """
-import argparse, glob, hashlib, html, json, os, re, shutil, subprocess, sys, tempfile, urllib.error, urllib.request
+import argparse, contextlib, difflib, glob, hashlib, html, io, json, os, re, shutil, subprocess, sys, tempfile, time
+import urllib.error, urllib.request
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.abspath(os.path.join(HERE, ".."))
@@ -49,6 +76,13 @@ def load_json(path, default=None):
         return default
     with open(path, encoding="utf-8") as f:
         return json.load(f)
+
+
+def copy_text(src, dst):
+    """Copy a file's content and nothing else.  In a Lab workspace the files of the tree belong to another user:
+    their content can be rewritten and their mode cannot, so a copy that also copies the mode (shutil.copy) fails after
+    it has written, and leaves the work half done."""
+    shutil.copyfile(src, dst)
 
 
 def sha256_file(path):
@@ -104,8 +138,10 @@ class Memory:
     one home in the whole memory; what a statement means, and what rests on it, are followed across subjects."""
     _cache = None
 
-    def __init__(self):
-        self.subjects = {sid: Subject(sid, self) for sid in subject_ids()}
+    def __init__(self, dirs=None):
+        """`dirs` ({subject id: directory}) reads the subjects from elsewhere: a revision's base, or a staged result."""
+        dirs = dirs or {sid: sdir(sid) for sid in subject_ids()}
+        self.subjects = {sid: Subject(sid, self, dirs[sid]) for sid in sorted(dirs)}
         self.module_owner = {m: S.id for S in self.subjects.values() for m in S.modules}
         table = {}
         for S in self.subjects.values():                      # the owner's record is the authoritative one
@@ -163,8 +199,8 @@ def load(sid):
 
 
 class Subject:
-    def __init__(self, sid, memory):
-        self.id, self.dir, self.memory = sid, sdir(sid), memory
+    def __init__(self, sid, memory, d=None):
+        self.id, self.dir, self.memory = sid, d or sdir(sid), memory
         self.meta = load_json(os.path.join(self.dir, "subject.json")) or sys.exit("subject.json missing")
         self.modules = self.meta["modules"]                      # {module: role}
         self.namespaces = self.meta.get("namespaces", [])
@@ -378,15 +414,40 @@ class Subject:
         parts += sorted(n + ":" + self.meaning.get(n, "absent") for n, secs in self.mentions.items() if s["id"] in secs)
         return _h(parts)[:16]
 
+    def subtree(self, s):
+        """A section with its subsections.  The opening text (`top`) stands alone."""
+        out = [s]
+        for x in self.sections[self.sections.index(s) + 1:] if s["id"] != "top" else []:
+            if x["level"] <= s["level"]:
+                break
+            out.append(x)
+        return out
+
+    def version(self, s):
+        """The digest a review or a settlement names: the passage with its subsections, as it reads now."""
+        return self.section_digest(s, own=s["id"] == "top")
+
     def review_state(self, sid=None):
-        """Each recorded review with whether the passage still reads as it did when examined."""
+        """Each recorded review with whether the passage still reads as it did when examined, and whether it is an
+        objection nobody has answered."""
         out = []
         for r in self.reviews:
             s = self.section(r.get("section"))
             if sid and r.get("section") != sid:
                 continue
-            state = "passage gone" if not s else "current" if self.section_digest(s) == r.get("digest") else "outrun"
-            out.append(dict(r, state=state))
+            state = "passage gone" if not s else "current" if self.version(s) == r.get("digest") else "outrun"
+            out.append(dict(r, state=state, id=review_id(r), objection=is_objection(r) and not r.get("answered")))
+        return out
+
+    def stale(self):
+        """[(Lean file, what happened to it)] for sources that are gone or changed since facts.json was generated."""
+        out = []
+        for path, digest in self.facts.get("sources", {}).items():
+            p = os.path.join(ROOT, path)
+            if not os.path.exists(p):
+                out.append((path, "gone"))
+            elif sha256_file(p) != digest:
+                out.append((path, "changed"))
         return out
 
     # -- checks
@@ -395,12 +456,9 @@ class Subject:
         E, W = self.errors, self.warnings
         if not self.facts["decls"]:
             E.append("facts.json is missing or empty: run `memory.py facts`")
-        for path, digest in self.facts.get("sources", {}).items():
-            p = os.path.join(ROOT, path)
-            if not os.path.exists(p):
-                E.append(f"facts.json names {path}, which is gone: run `memory.py facts`")
-            elif sha256_file(p) != digest:
-                E.append(f"{path} changed after facts.json was generated: run `memory.py facts`")
+        for path, what in self.stale():
+            E.append(f"facts.json names {path}, which is gone: run `memory.py facts`" if what == "gone" else
+                     f"{path} changed after facts.json was generated: run `memory.py facts`")
         for m in self.modules:
             if module_path(m) not in self.facts.get("sources", {}):
                 E.append(f"module {m} is not in facts.json: run `memory.py facts`")
@@ -434,6 +492,11 @@ class Subject:
             for s in v.get("sections", []):
                 if not self.section(s):
                     E.append(f"legacy.json: card {c} points to section '{s}', which the account does not have")
+        for c, v in sorted(self.seed.get("cards", {}).items()):
+            for key, what in (("unread", "the card"), ("unread_sources", "its cited Lean")):
+                if v.get(key):
+                    W.append(f"seed: {c} could not be read on {v[key].get('on')} ({v[key].get('error')}); {what} here is "
+                             f"from an earlier read")
         for b in self.blocks.values():
             for c in b["from"]:
                 if seed_cards and c not in seed_cards and c not in self.legacy.get("cards", {}):
@@ -441,6 +504,9 @@ class Subject:
         for r in self.review_state():
             if r["state"] != "current":
                 W.append(f"review of §{r.get('section')} by {r.get('by')} ({r.get('on')}) examined an earlier version: {r['state']}")
+            if r["objection"]:
+                W.append(f"objection to §{r.get('section')} by {r.get('by')} ({r.get('on')}, review {r['id']}) is unanswered: "
+                         + " ".join((r.get("note") or "").split())[:160])
         return not E
 
     # -- derived lists
@@ -585,11 +651,35 @@ def section_md(S, s, view):
     return "\n\n".join(out)
 
 
+def review_id(r):
+    """A short name for a recorded review, stable while the record is kept."""
+    return r.get("id") or _h([r.get("section"), r.get("by"), r.get("on"), r.get("digest"), r.get("note")])[:8]
+
+
+def is_objection(r):
+    return str(r.get("verdict") or "").lower().startswith("object")
+
+
+def review_extra(r):
+    """What a review carries beyond who, when and what: shown only when recorded, so older records read as before."""
+    out = ""
+    if r.get("independent") is False:
+        out += " · not independent: the reviewer contributed to this passage or its Lean"
+    if r.get("return"):
+        out += f" · return `{r['return']}`"
+    if r.get("answered"):
+        x = r["answered"]
+        out += f" · answered by {x.get('by')} on {x.get('on')}: {x.get('note', '')}"
+    elif is_objection(r):
+        out += f" · **unanswered objection** (`{review_id(r)}`)"
+    return out
+
+
 def review_line(r):
     how = {"current": "examined this version", "outrun": "examined an earlier version: the passage, or the meaning of a "
            "statement in it, has changed since", "passage gone": "the passage it examined no longer exists"}[r["state"]]
     return (f"<sub>Review · {r.get('by')} · {r.get('on')} · {r.get('verdict', 'read')} · {how}"
-            + (f" · {r['note']}" if r.get("note") else "") + "</sub>")
+            + (f" · {r['note']}" if r.get("note") else "") + review_extra(r) + "</sub>")
 
 
 def header_md(S, view):
@@ -635,10 +725,35 @@ def recovery_md(S):
                 "Where and when the Lean of this subject was last elaborated as a whole. The statuses above are computed "
                 "from `facts.json`, whose build is named at the top of this page.", ""]
         out += [f"- {c}" for c in S.meta["checks"]]
-    miss = S.meta.get("missing_material", [])
+    miss = list(S.meta.get("missing_material", []))
+    for c, v in sorted(S.seed.get("cards", {}).items()):
+        for key, what in (("unread", "the card"), ("unread_sources", "its cited Lean")):
+            if v.get(key):
+                miss.append(f"Inherited card `{c}`: {what} could not be read on {v[key].get('on')} "
+                            f"({v[key].get('error')}); what is shown comes from an earlier read.")
+    if S.seed.get("cards"):
+        out += ["", "## Where the inherited cards were read", "", inherited_source(S)]
     out += ["", "## Material this treatment could not reach", ""]
     out += [f"- {m}" for m in miss] if miss else ["None recorded."]
     return "\n".join(out)
+
+
+def inherited_source(S):
+    """Where and when the seed cards were read, from what each card records (an older seed records one label)."""
+    by = {}
+    for c, v in S.seed.get("cards", {}).items():
+        r = v.get("read")
+        key = (r["store"], r["on"]) if r else None
+        by.setdefault(key, []).append(c)
+    parts = []
+    for key, cs in sorted(by.items(), key=lambda kv: (kv[0] is None, kv[0] or ())):
+        if key is None:
+            parts.append(f"{len(cs)} card(s): {S.seed.get('memory') or 'the read is not recorded'}.")
+        else:
+            store = "production research memory" if key[0] == "production" else "working " + key[0].replace(":", " ")
+            head = (S.seed.get("read") or {}).get("production_head") if key[0] == "production" else None
+            parts.append(f"{len(cs)} card(s): {store}{' at `' + head[:12] + '`' if head else ''}, read {key[1]}.")
+    return " ".join(parts) + " Each card's own revision at that read is in `seed.json`."
 
 
 def lists_md(S):
@@ -663,7 +778,7 @@ def lists_md(S):
     rs = S.review_state()
     out += [f"- §{r.get('section')} · {r.get('by')} · {r.get('on')} · {r.get('verdict', 'read')} · "
             + {"current": "current", "outrun": "**outrun by a later change**", "passage gone": "**its passage is gone**"}[r["state"]]
-            + (f" · {r['note']}" if r.get("note") else "") for r in rs] or ["None recorded."]
+            + (f" · {r['note']}" if r.get("note") else "") + review_extra(r) for r in rs] or ["None recorded."]
     un = S.unplaced()
     out += ["", "## Corpus declarations without a home", "",
             "A corpus declaration belongs to the passage that embeds it with `{{lean …}}`. These have none yet "
@@ -1421,7 +1536,7 @@ def cmd_bridge(S, name, args):
             src = os.path.join(ROOT, module_path(m))
             dst = os.path.join(tmp, module_path(m))
             os.makedirs(os.path.dirname(dst), exist_ok=True)
-            shutil.copy(src, dst)
+            copy_text(src, dst)
         mods = [b["file"][:-5].replace("/", ".")]
         compile_modules(lean, lean_path, mods, root=tmp, build=os.path.join(tmp, ".olean"))
         print(f"bridge {name}: ok against {b['base']}")
@@ -1447,28 +1562,57 @@ def lab_call(tool, **kw):
             return {"ok": False, "error": f"HTTP {e.code}"}
 
 
+def today():
+    return subprocess.run(["date", "-u", "+%Y-%m-%d"], capture_output=True, text=True).stdout.strip()
+
+
+def seed_source(stores, head, day):
+    """One true sentence about where a seed was read from."""
+    names = {"production": "production research memory" + (f" at {head[:12]}" if head else "")}
+    said = [names.get(s) or ("working " + s.replace(":", " ") if s.startswith("edition:") else s) for s in sorted(stores)]
+    return (" and ".join(said) or "nothing could be read") + f", read {day}"
+
+
 def cmd_seed(sid, args):
-    """Cards named with --card, cards citing a --decl, and (with --neighbours) cards one relation away from a --card."""
+    """Cards named with --card, cards citing a --decl, and (with --neighbours) cards one relation away from a --card.
+    Each card records the store it was actually read from and when.  A card that cannot be read keeps what an earlier
+    read gave, marked `unread`; so does its cited Lean when only the sources cannot be read.  Either case exits 1."""
     d = sdir(sid)
     path = os.path.join(d, "seed.json")
     seed = load_json(path, {"cards": {}})
-    bind = {"commission": args.commission, "participant_id": args.participant if args.commission else None}
-    ids = set(args.card or []) | set(seed["cards"])
+    prior = seed.get("cards", {})
+    bind = {"commission": args.commission, "participant_id": (args.participant or "lead") if args.commission else None}
+    ids = set(args.card or []) | set(prior)
+    day = today()
+    problems = []
     for decl in args.decl or []:
         j = lab_call("research_search", decl=decl, limit=60, **bind)
+        if not j.get("ok"):
+            problems.append(f"search for cards citing {decl} failed: {str(j.get('error') or j)[:160]}")
         for r in (j.get("result") or {}).get("results", []):
             if r.get("match", "exact") == "exact":
                 ids.add(r["id"])
-    todo, done = sorted(ids), {}
+    todo, done, stores = sorted(ids), {}, set()
     while todo:
         cid = todo.pop()
         if cid in done:
             continue
         j = lab_call("research_get", id=cid, **bind)
         if not j.get("ok"):
-            print("could not read", cid, str(j)[:120]); continue
-        r = j["result"]["record"]
-        src = (lab_call("research_get", id=cid, section="sources", **bind).get("result") or {})
+            why = str(j.get("error") or j)[:200]
+            if cid in prior:                       # an earlier commitment and its cited Lean are never dropped
+                done[cid] = dict(prior[cid], unread={"on": day, "error": why})
+                problems.append(f"{cid} could not be read ({why}): its earlier entry is kept, marked unread")
+            else:
+                done[cid] = None
+                problems.append(f"{cid} could not be read ({why}): not added")
+            continue
+        res = j["result"]
+        r = res["record"]
+        store = res.get("store") or "production"
+        stores.add(store)
+        j2 = lab_call("research_get", id=cid, section="sources", **bind)
+        src = j2.get("result") or {}
         lean = []
         for key in ("lean", "indexed_lean"):
             for L in src.get(key) or []:
@@ -1479,14 +1623,33 @@ def cmd_seed(sid, args):
             rel += [v for k, v in x.items() if isinstance(v, str) and re.fullmatch(r"[a-z0-9]{8}", v)]
         done[cid] = {"title": r["title"], "kind": r["kind"], "grade": r.get("grade") or r.get("state"),
                      "revision": r.get("revision"), "version": r.get("version"),
-                     "origin": src.get("origin_commissions") or [], "lean": lean, "related": sorted(set(rel))}
+                     "origin": src.get("origin_commissions") or [], "lean": lean, "related": sorted(set(rel)),
+                     "read": {"store": store, "on": day}}
+        if not j2.get("ok"):
+            why = str(j2.get("error") or j2)[:200]
+            old = prior.get(cid, {})
+            done[cid].update(lean=old.get("lean", []), origin=old.get("origin", []),
+                             unread_sources={"on": day, "error": why})
+            problems.append(f"{cid}: its sources could not be read ({why}): "
+                            + ("the cited Lean of the earlier read is kept" if old else "no cited Lean is recorded"))
         if args.neighbours and cid in (args.card or []):
             todo += [x for x in rel if x not in done]
-    seed["cards"] = {k: done[k] for k in sorted(done)}
-    seed["memory"] = "production research memory, read " + subprocess.run(["date", "-u", "+%Y-%m-%d"], capture_output=True, text=True).stdout.strip()
+    seed["cards"] = {k: done[k] for k in sorted(done) if done[k]}
+    head = None
+    if "production" in stores:
+        head = ((lab_call("research_status").get("result") or {}).get("head"))
+    if stores:                                    # a refresh in which nothing could be read keeps the earlier label
+        seed["memory"] = seed_source(stores, head, day)
+        seed["read"] = {"stores": sorted(stores), "on": day, **({"production_head": head} if head else {})}
     with open(path, "w", encoding="utf-8") as f:
         json.dump(seed, f, ensure_ascii=False, indent=1, sort_keys=True); f.write("\n")
-    print(f"seed.json: {len(done)} cards, {sum(len(c['lean']) for c in done.values())} cited declarations")
+    cards = seed["cards"]
+    print(f"seed.json: {len(cards)} cards, {sum(len(c['lean']) for c in cards.values())} cited declarations; "
+          + (seed_source(stores, head, day) if stores else "nothing could be read: the earlier seed is kept"))
+    for p_ in problems:
+        print("NOT READ:", p_)
+    if problems:
+        sys.exit(1)
 
 
 # ---------------------------------------------------------------- contributing and revising
@@ -1716,23 +1879,1038 @@ def cmd_answer(S, args):
             del lines[i]
         write_account(S, lines)
         print(f"[{b['kind']} {bid}] answered by {', '.join(S.display(n) + ' (§' + str(S.homes.get(n, 'adopted')) + ')' for n in full)}; it leaves the live lists.")
+        if b["from"]:                                      # the item's `from:` line goes with it; the cards' own record stays
+            print(f"The item came from {', '.join(b['from'])}, and that line leaves with it. If what became of "
+                  f"{'that card' if len(b['from']) == 1 else 'those cards'} should name the statement, say so in the note: "
+                  f"`memory.py dispose {S.id} CARD --as HOW --sections … --note \"…\"`.")
     print(f"Run `memory.py build {S.id}` to regenerate the views.")
 
 
 def cmd_review(S, args):
     """Record that someone examined a passage as it reads now.  A later change to its words, or to the meaning of
-    a statement in it, marks the review as outrun; nothing is deleted."""
+    a statement in it, marks the review as outrun; nothing is deleted.  With --at the review is refused unless the
+    passage still reads as it did at that version.  An objection (--verdict object) stays in the lists and the check
+    until someone answers it (--answer REVIEW), and stays on the record after that."""
     sid = args.rest[0] if args.rest else sys.exit("review: name the section id")
     sec = S.section(sid) or sys.exit(f"no section '{sid}'")
     who = ", ".join(x.strip() for x in args.by) if args.by else sys.exit("review: say who examined it with --by")
-    r = {"section": sid, "by": who, "on": subprocess.run(["date", "-u", "+%Y-%m-%d"], capture_output=True, text=True).stdout.strip(),
-         "verdict": args.verdict or "read", "note": args.note or "", "digest": S.section_digest(sec)}
     path = os.path.join(S.dir, "reviews.json")
     data = load_json(path, {"reviews": []})
+
+    def write():
+        with open(path, "w", encoding="utf-8") as f:
+            json.dump(data, f, ensure_ascii=False, indent=1); f.write("\n")
+    if args.answer:
+        r = next((x for x in data["reviews"] if review_id(x) == args.answer and x.get("section") == sid), None) or sys.exit(
+            f"no review '{args.answer}' of §{sid}; objections: "
+            + (", ".join(f"{x['id']} (§{x.get('section')})" for x in S.review_state() if is_objection(x)) or "none"))
+        if not is_objection(r):
+            sys.exit(f"review {args.answer} is not an objection (its verdict is '{r.get('verdict')}')")
+        if r.get("answered"):
+            sys.exit(f"review {args.answer} was answered by {r['answered'].get('by')} on {r['answered'].get('on')}")
+        r["answered"] = {"by": who, "on": today(), "note": args.note or sys.exit("say how it was answered with --note"),
+                         "digest": S.version(sec)}
+        write()
+        print(f"objection {args.answer} to §{sid} answered by {who}; it stays on the record with its answer")
+        return
+    at = S.version(sec)
+    if args.at and args.at != at:
+        sys.exit(f"§{sid} does not read as it did at version {args.at}: it is now at {at}. Nothing recorded. Examine it "
+                 f"again (`memory.py examine {S.id} {sid}`) and review the version you judged.")
+    r = {"section": sid, "by": who, "on": today(), "verdict": args.verdict or "read", "note": args.note or "", "digest": at}
+    if is_objection(r) and not r["note"]:
+        sys.exit("an objection says what is wrong: add --note")
+    if args.ret:
+        r["return"] = args.ret
+    R = current_revision()
+    tree = S.subtree(sec)
+    cited = {n for x in tree for k, v in x["items"] for n in (v if k in ("lean", "use") else v["grounds"] + v["partial"] if k == "block" else [])}
+    lean = {module_path(S.record(n)["module"]) for n in cited if S.record(n).get("module")}
+    mine = R.contributions(S.id, [x["id"] for x in tree], who, lean) if R else []
+    if mine:                                              # recorded, not refused: the log decides, nobody has to remember
+        r["independent"] = False
+        r["contributed"] = sorted({f"{e['command']} {e['on']}" for e in mine})
     data["reviews"].append(r)
-    with open(path, "w", encoding="utf-8") as f:
-        json.dump(data, f, ensure_ascii=False, indent=1); f.write("\n")
-    print(f"review of §{sid} by {who} recorded at version {r['digest']}")
+    write()
+    print(f"review of §{sid} by {who} recorded at version {at}" + (f" · {r['verdict']}" if args.verdict else "")
+          + (f" · return {args.ret}" if args.ret else ""))
+    if mine:
+        print(f"recorded as NOT independent: {who} contributed to this passage, or to Lean it states, in revision '{R.name}' "
+              f"({', '.join(r['contributed'])})")
+    if is_objection(r):
+        print(f"the objection stays in the lists and the check until it is answered: "
+              f"memory.py review {S.id} {sid} --answer {review_id(r)} --by WHO --note \"…\"")
+
+
+# ---------------------------------------------------------------- revisions: provisional work, kept apart and recoverable
+
+REVISIONS = os.path.join(HERE, "revisions")
+SNAPSHOT = ("subject.json", "account.md", "legacy.json", "reviews.json", "facts.json", "seed.json")
+MERGED = ("account.md", "legacy.json", "reviews.json")       # enacted part by part; the other files travel with the Lean
+CONTRIBUTIONS = ("add", "amend", "answer", "claim")
+
+
+def now():
+    return time.strftime("%Y-%m-%dT%H:%MZ", time.gmtime())
+
+
+def revision_names():
+    if not os.path.isdir(REVISIONS):
+        return []
+    return sorted(x for x in os.listdir(REVISIONS) if os.path.exists(os.path.join(REVISIONS, x, "revision.json")))
+
+
+def lean_files():
+    """{path from the repository root: sha256} of every Lean file of the memory."""
+    out = {}
+    for dp, dn, fn in os.walk(HERE):
+        dn[:] = sorted(d for d in dn if not (dp == HERE and d in ("build", "revisions", "subjects", "tools")))
+        for f in sorted(fn):
+            if f.endswith(".lean"):
+                out[os.path.relpath(os.path.join(dp, f), ROOT)] = sha256_file(os.path.join(dp, f))
+    return out
+
+
+class Revision:
+    """`revisions/<name>/`: revision.json (why, base, settled, notes), base/ (every subject and the Lean as they were
+    at `begin`), log.jsonl (who did what), and after an enactment provisional/ (the text that was not enacted)."""
+
+    def __init__(self, name):
+        self.name, self.dir = name, os.path.join(REVISIONS, name)
+        self.man = load_json(os.path.join(self.dir, "revision.json")) or sys.exit(
+            f"no revision '{name}' in this tree" + (f" (there is: {', '.join(revision_names())})" if revision_names() else ""))
+        self._base = None
+
+    def save(self):
+        with open(os.path.join(self.dir, "revision.json"), "w", encoding="utf-8") as f:
+            json.dump(self.man, f, ensure_ascii=False, indent=1); f.write("\n")
+
+    def base(self):
+        """The memory as it was when the revision began."""
+        if self._base is None:
+            d = os.path.join(self.dir, "base", "subjects")
+            self._base = Memory({sid: os.path.join(d, sid) for sid in os.listdir(d)})
+        return self._base
+
+    def entries(self):
+        p = os.path.join(self.dir, "log.jsonl")
+        return [json.loads(l) for l in open(p, encoding="utf-8") if l.strip()] if os.path.exists(p) else []
+
+    def log(self, **entry):
+        with open(os.path.join(self.dir, "log.jsonl"), "a", encoding="utf-8") as f:
+            f.write(json.dumps(dict({"on": now()}, **entry), ensure_ascii=False) + "\n")
+
+    def contributions(self, subject, unit_ids, who=None, files=()):
+        """Logged contributions to these passages of a subject (or to these Lean files), by anyone or by the people
+        named in `who`."""
+        names = {x.strip().lower() for x in who.split(",")} if who else None
+        return [e for e in self.entries() if e.get("command") in CONTRIBUTIONS and (names is None or str(e.get("by") or "").lower() in names)
+                and ((e.get("subject") == subject and set(e.get("passages", {})) & set(unit_ids)) or set(e.get("files", [])) & set(files))]
+
+
+def current_revision():
+    """The revision open in this tree, or None."""
+    for n in revision_names():
+        R = Revision(n)
+        if R.man.get("state") == "open":
+            return R
+    return None
+
+
+def actor(args):
+    """Who is acting: --who NAME, or --by where the command takes a person there."""
+    return args.participant or ", ".join(x.strip() for x in args.by) or None
+
+
+def tracked(S, a, fn):
+    """Run an editing command.  While a revision is open, append to its log who did what to which passages."""
+    R = current_revision()
+    if not R:
+        return fn(S, a)
+    before, blocks, cards = {s["id"]: S.section_digest(s, own=True) for s in S.sections}, dict(S.blocks), dict(S.legacy.get("cards", {}))
+    fn(S, a)
+    Memory._cache = None
+    T = load(S.id)
+    after = {s["id"]: T.section_digest(s, own=True) for s in T.sections}
+    e = {"by": (", ".join(x.strip() for x in a.by) if a.command == "review" else a.participant) or None,
+         "command": a.command, "subject": S.id, "args": " ".join(sys.argv[3:])[:300]}
+    moved = {i: [before.get(i), after.get(i)] for i in list(after) + [i for i in before if i not in after] if before.get(i) != after.get(i)}
+    if a.command == "review":
+        if a.answer:
+            e["answers"] = a.answer
+        e["section"], e["version"] = a.rest[0], T.version(T.section(a.rest[0]))
+    elif a.command == "dispose":
+        if cards.get(a.rest[0]) == T.legacy.get("cards", {}).get(a.rest[0]):
+            return
+        e["card"] = a.rest[0]
+    elif not moved:
+        return                                            # nothing was written (a dry run)
+    else:
+        e["passages"] = moved
+        e["blocks"] = sorted(b for b in set(blocks) | set(T.blocks) if blocks.get(b) != T.blocks.get(b))
+    R.log(**e)
+    if not e["by"]:
+        print(f"note: no --who given: recorded in revision '{R.name}' without a contributor")
+
+
+def units(text):
+    """account.md as passages of own text: [(section id, lines)].  `top` is the title and what precedes the first section."""
+    lines, spans = section_spans(text)
+    return [("top", lines[:spans[0][1] if spans else len(lines)])] + [(sid, lines[a:b]) for sid, a, b in spans]
+
+
+def passage_table(S):
+    """section id -> what that passage is now: its own digest (words, and the meaning of statements in it), heading,
+    the version a review names, and a hash of its text as written."""
+    chunks = dict(units(S.text))
+    return {s["id"]: {"own": S.section_digest(s, own=True), "head": [s["level"], S.title if s["id"] == "top" else s["title"]],
+                      "version": S.version(s), "text": _h(["\n".join(chunks.get(s["id"], [])).strip()])} for s in S.sections}
+
+
+def covered_text(S, ids):
+    chunks = dict(units(S.text))
+    return _h([i + "\n" + "\n".join(chunks.get(i, [])).strip() for i in ids])[:16]
+
+
+def card_digest(entry):
+    return None if entry is None else _h([json.dumps(entry, sort_keys=True, ensure_ascii=False)])[:16]
+
+
+def own_record(d):
+    return None if d is None or d.get("missing") else (d.get("kind"), d.get("signature"), d.get("body"))
+
+
+def stated_with(table, n):
+    """The declarations whose change alters what `n` says, as `digests` follows them."""
+    seen, todo = set(), [n]
+    while todo:
+        d = table.get(todo.pop()) or {}
+        for r in (d.get("srefs", d.get("refs", [])) if d.get("kind") == "theorem" else d.get("refs", [])):
+            if r in table and r not in seen:
+                seen.add(r); todo.append(r)
+    return seen
+
+
+def commitments(M):
+    """Everything the memory M commits to, under a key that survives rewording.  `parts` is what the commitment itself
+    says; `under` is what it is stated with or rests on, by name -> digest."""
+    out = {}
+    for S in M.subjects.values():
+        for n, sec in S.homes.items():
+            d = S.record(n)
+            out["statement " + n] = {"kind": "statement", "subject": S.id, "where": [sec], "id": S.display(n), "name": n,
+                                     "text": " ".join(S.display(d.get("signature") or n).split()),
+                                     "parts": {"statement": d.get("signature"), "definition": d.get("body")},
+                                     "under": {n: M.meaning.get(n, "absent")}}
+        for b in S.blocks.values():
+            out[f"item {S.id}/{b['id']}"] = {
+                "kind": b["kind"], "subject": S.id, "where": [b["section"]], "id": b["id"], "text": " ".join(b["text"].split()),
+                "parts": {"kind": b["kind"], "wording": " ".join(b["text"].split()), "cards cited": " ".join(sorted(b["from"])),
+                          "grounds": " ".join(sorted(b["grounds"])), "partial answers": " ".join(sorted(b["partial"]))},
+                "under": {g: M.meaning.get(g, "absent") for g in b["grounds"] + b["partial"]}}
+        for name, (inh, pin) in sorted(S.recovers.items()):
+            r = out.setdefault("recovered " + inh, {"kind": "recovered", "subject": S.id, "where": [], "id": inh, "text": "",
+                                                    "parts": {"pin": pin, "proved as": ""}, "under": {}})
+            r["parts"]["proved as"] = (r["parts"]["proved as"] + " " + name).strip()
+            r["text"] = "proved again as " + S.display(r["parts"]["proved as"])
+            r["under"][name] = M.meaning.get(name, "absent")
+            r["where"] += [S.homes[name]] if name in S.homes else []
+        for c, v in S.legacy.get("cards", {}).items():
+            carries = v.get("disposition") in ("incorporated", "partly")
+            title = S.seed.get("cards", {}).get(c, {}).get("title") or ""
+            out[f"card {S.id}/{c}"] = {
+                "kind": "card", "subject": S.id, "where": list(v.get("sections", [])), "id": c,
+                "text": f"{v.get('disposition')}: {title}",
+                "parts": {"disposition": v.get("disposition"), "note": " ".join((v.get("note") or "").split())},
+                "under": {"§" + x: S.version(S.section(x)) for x in v.get("sections", []) if carries and S.section(x)}}
+        for n, secs in S.uses.items():
+            h = M.homes.get(n)
+            out[f"use {S.id}/{n}"] = {"kind": "use", "subject": S.id, "where": sorted(secs), "id": S.display(n), "name": n,
+                                      "text": "shown from " + (f"{h[0]} §{h[1]}" if h else "nowhere"), "parts": {},
+                                      "under": {n: M.meaning.get(n, "absent")}}
+    return out
+
+
+def compare_commitments(B, C, log=()):
+    """Would the replacement still answer our earlier questions?  Every commitment of the base B against the memory C:
+    kept, reworded (what it says itself changed), moved (it sits in another passage), meaning changed (it reads the
+    same; something it is stated with or rests on changed), or gone.  Then what is new."""
+    b, c = commitments(B), commitments(C)
+    changed = {n for n in set(B.table) | set(C.table) if own_record(B.table.get(n)) != own_record(C.table.get(n))}
+    rows, taken = [], set()
+    for key, x in b.items():
+        y, status, why = c.get(key), [], []
+        if y is None and x["kind"] in BLOCK_KINDS:           # the same words under another name are the same item
+            alias = next((k for k, z in c.items() if k not in b and k not in taken and z["kind"] in BLOCK_KINDS
+                          and z["subject"] == x["subject"] and norm(z["text"]) == norm(x["text"])), None)
+            if alias:
+                y = c[alias]; taken.add(alias); why.append(f"now named `{y['id']}`")
+        if y is None:
+            status = ["gone"]
+            if x["kind"] == "statement":
+                why.append("its declaration is no longer in the Lean" if own_record(C.table.get(x["name"])) is None
+                           else "its declaration stands; no passage states it")
+            for e in log:
+                if x["kind"] in BLOCK_KINDS and e.get("subject") == x["subject"] and x["id"] in e.get("blocks", []):
+                    why.append(f"`{e['command']} {e.get('args', '')}` by {e.get('by') or 'an unnamed contributor'} on {e['on']}")
+        else:
+            diff = [k for k in x["parts"] if x["parts"][k] != y["parts"].get(k)]
+            if diff:
+                status.append("reworded")
+                why.append("; ".join(f"{k}: {x['parts'][k]} → {y['parts'][k]}" if k in ("kind", "disposition") else f"{k} changed"
+                                     for k in diff))
+            if (x["subject"], x["where"]) != (y["subject"], y["where"]):
+                status.append("moved")
+                why.append(f"{x['subject']} {', '.join('§' + s for s in x['where']) or '-'} → "
+                           f"{y['subject']} {', '.join('§' + s for s in y['where']) or '-'}")
+            under = sorted(k for k in x["under"] if k in y["under"] and x["under"][k] != y["under"][k])
+            if under and not diff:
+                status.append("meaning changed")
+                secs = [k for k in under if k.startswith("§")]
+                if secs:
+                    why.append("the passage that carries it reads differently now: " + ", ".join(secs))
+                for k in [k for k in under if not k.startswith("§")]:
+                    defs = sorted(B.subjects[x["subject"]].display(n) for n in stated_with(C.table, k) & changed)
+                    why.append((f"`{B.subjects[x['subject']].display(k)}` reads" if x["kind"] != "statement" else "it reads")
+                               + " the same and means something else" + (": changed under it: " + ", ".join(defs) if defs else ""))
+        rows.append({"key": key, "kind": x["kind"], "subject": x["subject"], "where": (y or x)["where"], "id": x["id"],
+                     "text": (y or x)["text"], "status": status or ["kept"], "why": why})
+    rows += [{"key": k, "kind": y["kind"], "subject": y["subject"], "where": y["where"], "id": y["id"], "text": y["text"],
+              "status": ["new"], "why": []} for k, y in c.items() if k not in b and k not in taken]
+    return rows, changed
+
+
+def settlement(r, S):
+    """None while a settled record still describes the tree; otherwise what happened after it was settled."""
+    if "card" in r:
+        cur = S.legacy.get("cards", {}).get(r["card"]) if S else None
+        return None if card_digest(cur) == r["entry"] else f"the disposition of card {r['card']} changed after it was settled"
+    if r.get("removed"):
+        back = [i for i in r["covers"] if S and S.section(i)]
+        return f"§{', §'.join(back)} was settled as removed and is in the account again" if back else None
+    s = S.section(r["section"]) if S else None
+    if not s:
+        return f"§{r['section']} was settled at version {r['version']} and is no longer in the account"
+    if S.version(s) != r["version"]:
+        return (f"§{r['section']} was settled at version {r['version']} and is now at {S.version(s)}: its words, or the "
+                f"meaning of a statement in it, changed after it was settled")
+    if covered_text(S, r["covers"]) != r["text"]:
+        return f"§{r['section']} was edited after it was settled (the same words to the check: a heading, spacing or layout)"
+    return None
+
+
+def revision_report(R):
+    """Everything `revision status` shows, as data."""
+    B, C, log, man = R.base(), Memory.get(), R.entries(), R.man
+    rows, changed = compare_commitments(B, C, log)
+    count = {k: 0 for k in ("kept", "reworded", "moved", "meaning changed", "gone", "new")}
+    for r in rows:
+        count[next(k for k in ("gone", "meaning changed", "reworded", "moved", "kept", "new") if k in r["status"])] += 1
+    subjects, objections = {}, []
+    for sid, S in C.subjects.items():
+        T = B.subjects.get(sid)
+        new, old = passage_table(S), passage_table(T) if T else {}
+        recs = [r for r in man["settled"] if r["subject"] == sid]
+
+        def settled(match):
+            r = next((r for r in recs if match(r)), None)
+            return r and {"by": r["by"], "on": r["on"], "as": r.get("section") or r.get("card"), "version": r.get("version"),
+                          "conflict": settlement(r, S)}
+        passages = []
+        for i in list(new) + [i for i in old if i not in new]:
+            change = "added" if i not in old else "removed" if i not in new else \
+                "changed" if (new[i]["own"], new[i]["head"]) != (old[i]["own"], old[i]["head"]) else None
+            st = settled(lambda r: "section" in r and i in r["covers"] and bool(r.get("removed")) == (change == "removed"))
+            if not change and not st:
+                continue
+            es = [e for e in log if e.get("subject") == sid and i in e.get("passages", {}) and e.get("command") in CONTRIBUTIONS]
+            last = es[-1]["passages"][i][1] if es else (old.get(i) or {}).get("own")
+            passages.append({"section": i, "title": (new.get(i) or old.get(i))["head"][1], "change": change or "unchanged",
+                             "base": (old.get(i) or {}).get("version"), "now": (new.get(i) or {}).get("version"),
+                             "contributors": sorted({str(e.get("by") or "unnamed") for e in es}),
+                             "unrecorded": bool(change) and (new.get(i) or {}).get("own") != last, "settled": st,
+                             "same_text": (new.get(i) or {}).get("text") == (old.get(i) or {}).get("text")})
+        bl, cl = (T.legacy.get("cards", {}) if T else {}), S.legacy.get("cards", {})
+        cards = [{"card": c, "change": "added" if c not in bl else "removed" if c not in cl else "changed",
+                  "base": (bl.get(c) or {}).get("disposition"), "now": (cl.get(c) or {}).get("disposition"),
+                  "contributors": sorted({str(e.get("by") or "unnamed") for e in log if e.get("subject") == sid and e.get("card") == c}),
+                  "settled": settled(lambda r: r.get("card") == c)}
+                 for c in sorted(set(bl) | set(cl)) if bl.get(c) != cl.get(c)]
+        ok = S.check()
+        states = S.review_state()
+        was = {r["id"]: r["state"] for r in T.review_state()} if T else {}
+        objections += [dict(r, subject=sid) for r in states if r["objection"]]
+        common = [i for i in old if i in new]
+        differs = lambda f: T is not None and (open(os.path.join(S.dir, f), "rb").read() if os.path.exists(os.path.join(S.dir, f)) else None) != \
+            (open(os.path.join(T.dir, f), "rb").read() if os.path.exists(os.path.join(T.dir, f)) else None)
+        subjects[sid] = {
+            "in_remit": sid in man["subjects"], "new_subject": T is None, "passages": passages, "cards": cards,
+            "carried": [f for f in ("subject.json", "seed.json", "facts.json") if differs(f)]
+                       + (["legacy.json (inherited declarations)"] if T and S.legacy.get("declarations") != T.legacy.get("declarations") else []),
+            "reordered": [i for i in new if i in old] != common,
+            "stale_facts": [f"{p} ({what})" for p, what in S.stale()], "errors": list(S.errors), "warnings": len(S.warnings), "ok": ok,
+            "reviews": {"current": sum(r["state"] == "current" for r in states),
+                        "outrun": sum(r["state"] != "current" for r in states),
+                        "outrun_here": [{"section": r["section"], "by": r["by"], "id": r["id"]} for r in states
+                                        if was.get(r["id"]) == "current" and r["state"] != "current"],
+                        "recorded_here": [{k: r.get(k) for k in ("id", "section", "by", "on", "verdict", "state", "independent",
+                                                                  "return", "objection", "note")}
+                                          for r in states if r["id"] not in was]}}
+    base_lean, cur_lean = man.get("lean", {}), lean_files()
+    signed = {}
+    for e in log:
+        for f in e.get("files", []):
+            signed.setdefault(f, set()).add(str(e.get("by") or "unnamed"))
+    known = {module_path(m) for S in C.subjects.values() for m in S.modules} | {p for S in C.subjects.values() for p in S.facts.get("sources", {})}
+    lean = [{"path": p, "change": "new" if p not in base_lean else "removed" if p not in cur_lean else "changed",
+             "contributors": sorted(signed.get(p, ())), "in_a_subject": p in known}
+            for p in sorted(set(base_lean) | set(cur_lean)) if base_lean.get(p) != cur_lean.get(p)]
+    reach = []                                             # passages of one subject reached by another subject's changed Lean
+    for T in C.subjects.values():
+        owner = lambda n: (C.owner(C.table[n]) if n in C.table else None) or (B.owner(B.table[n]) if n in B.table else None)
+        foreign = {n for n in changed if getattr(owner(n), "id", T.id) != T.id}
+        x = impact_in(T, foreign | C.dependents(foreign)) if foreign else {"sections": {}, "blocks": []}
+        reach += [{"subject": T.id, "section": sec, "what": passage_line(T, sec, v)} for sec, v in x["sections"].items()]
+        reach += [{"subject": T.id, "section": b["section"], "what": f"§{b['section']} [{b['kind']} {b['id']}] cites them"} for b in x["blocks"]]
+    return {"revision": dict({k: man.get(k) for k in ("name", "state", "commission", "question", "opened", "base", "subjects", "enacted")},
+                             interrupted_enactment=man.get("state") == "open" and os.path.isdir(os.path.join(REVISIONS, man["name"], "provisional"))),
+            "summary": count, "commitments": rows, "subjects": subjects, "lean": lean, "changed_declarations": sorted(changed),
+            "reach": reach, "objections": [{k: r.get(k) for k in ("subject", "section", "id", "by", "on", "state", "note")} for r in objections],
+            "settled": [dict(r, conflict=settlement(r, C.subjects.get(r["subject"]))) for r in man["settled"]],
+            "notes": man.get("notes", []), "log_entries": len(log)}
+
+
+def row_text(r, full=True):
+    """One commitment: where it is and what it is; under it what it says (with `full`, or when nothing else explains
+    the row) and why it has this status."""
+    kind = {"statement": "statement", "recovered": "inherited statement", "card": "card", "use": "shown here"}.get(r["kind"], r["kind"])
+    where = f"{r['subject']} " + (", ".join("§" + s for s in r["where"]) or "(no passage)")
+    text = r["text"] if len(r["text"]) <= 110 else r["text"][:109] + "…"
+    return (f"  {', '.join(r['status']):<16} {where} · {kind} `{r['id']}`"
+            + "".join(f"\n{'':19}{w}" for w in ([text] if full or not r["why"] else []) + r["why"]))
+
+
+def print_rows(rows, full=False):
+    """Commitments that are not simply kept, the gravest first.  Unless `full`, the cards whose only change is that a
+    passage carrying them reads differently are named on one line per subject."""
+    grave = lambda r: next(k for k in ("gone", "meaning changed", "reworded", "moved", "kept", "new") if k in r["status"])
+    carried = lambda r: r["kind"] == "card" and r["status"] == ["meaning changed"] and not full
+    for status in ("gone", "meaning changed", "reworded", "moved", "new"):
+        for r in rows:
+            if grave(r) == status and not carried(r):
+                print(row_text(r, full))
+    for sid in sorted({r["subject"] for r in rows if carried(r)}):
+        ids = [r["id"] for r in rows if carried(r) and r["subject"] == sid]
+        print(f"  meaning changed  {sid} · {len(ids)} card(s) incorporated in a passage that reads differently now: {', '.join(ids)}")
+
+
+def print_report(rep, only_commitments=False):
+    v, n = rep["revision"], rep["summary"]
+    opened, base = v.get("opened") or {}, v.get("base") or {}
+    print(f"Revision '{v['name']}' · {str(v['state']).upper()} · commission {v.get('commission') or '-'} · opened {opened.get('on')} by "
+          f"{opened.get('by')} · base {str(base.get('commit'))[:12] if base.get('commit') else 'commit not recorded'}"
+          + (" (with uncommitted changes)" if base.get("dirty") else ""))
+    print(f"Question: {v.get('question')}")
+    others = [s for s in rep["subjects"] if s not in v["subjects"]]
+    print(f"Subjects under revision: {', '.join(v['subjects'])}" + (f"   (the base also holds: {', '.join(others)})" if others else ""))
+    if v["state"] == "enacted":
+        e = v.get("enacted") or {}
+        print(f"\nENACTED {e.get('on')} by {e.get('by')}: the tree is the base with the settled portions. What was not enacted "
+              f"is in revisions/{v['name']}/provisional/.\nNext: `revision close {v['name']}` before this tree goes to main, or "
+              f"`revision reopen {v['name']} --by WHO` to bring the provisional text back.")
+    if v.get("interrupted_enactment"):
+        print(f"\nENACTMENT INTERRUPTED: an enactment of this revision stopped part-way. The tree holds part of the enacted "
+              f"state, and everything below describes that mixture, not the revision: a passage that was not settled may "
+              f"already read as at the base and is then not listed. The text from before the enactment is in "
+              f"revisions/{v['name']}/provisional/.\nNext: `memory.py revision reopen {v['name']} --by WHO` brings it back; "
+              f"then read this status again and enact.")
+    print(f"\nEARLIER COMMITMENTS, base → now:  {n['kept']} kept · {n['reworded']} reworded · {n['moved']} moved · "
+          f"{n['meaning changed']} meaning changed · {n['gone']} gone   |   {n['new']} new")
+    print_rows(rep["commitments"], only_commitments)
+    if only_commitments:
+        kept = {}
+        for r in rep["commitments"]:
+            if r["status"] == ["kept"]:
+                kept.setdefault(r["subject"], {}).setdefault(r["kind"], []).append(r["id"])
+        print("\nKept as they were:" + ("" if kept else " none"))
+        for s, kinds in sorted(kept.items()):
+            print(f"  {s}: " + ", ".join(f"{len(v)} {k}" for k, v in sorted(kinds.items())))
+        print("(reworded: what it says itself changed · moved: it sits in another passage · meaning changed: it reads the "
+              "same and something it is stated with or rests on changed · every row with its key: --json)")
+        return
+    print("\nPASSAGES")
+    quiet = True
+    for sid, s in rep["subjects"].items():
+        if not (s["passages"] or s["cards"] or s["reordered"] or s["new_subject"]):
+            continue
+        quiet = False
+        print(f"  {sid}" + ("" if s["in_remit"] else "   ** outside the subjects this revision was opened for **")
+              + ("   (new in this revision)" if s["new_subject"] else ""))
+        for p in s["passages"]:
+            who = ", ".join(p["contributors"]) + (" + a change outside the log" if p["unrecorded"] and p["contributors"] else "") \
+                if p["contributors"] else "no recorded contributor" if p["unrecorded"] else "-"
+            st = p["settled"]
+            mark = "not settled" if not st else f"CONFLICT ({st['conflict']})" if st["conflict"] else f"settled by {st['by']} {st['on']}"
+            ver = f"{p['base'] or '-'} → {p['now'] or '-'}"
+            if v["state"] == "enacted":
+                mark = (f"enacted as settled by {st['by']}" if st and not st["conflict"] else "CHANGED AFTER THE ENACTMENT" if st or not p["same_text"]
+                        else "its base text; a statement in it means something else now")
+                print(f"    {p['change']:<9} §{p['section']}  [{ver}]  {mark}")
+                continue
+            print(f"    {p['change']:<9} §{p['section']}  [{ver}]  who: {who}  ·  {mark}")
+        for c in s["cards"]:
+            st = c["settled"]
+            mark = "not settled" if not st else f"CONFLICT ({st['conflict']})" if st["conflict"] else f"settled by {st['by']} {st['on']}"
+            print(f"    card      {c['card']}  [{c['base'] or '-'} → {c['now'] or '-'}]  who: {', '.join(c['contributors']) or 'no recorded contributor'}  ·  {mark}")
+        if s["reordered"]:
+            print("    the order of its sections changed (a settled passage is enacted where the revision has it)")
+    if quiet:
+        print("  nothing changed")
+    print("\nLEAN AND FACTS")
+    for f in rep["lean"]:
+        print(f"  {f['change']:<8} {f['path']}  who: {', '.join(f['contributors']) or 'no recorded contributor'}"
+              + ("" if f["in_a_subject"] or f["change"] == "removed" else "  (not a module of any subject, nor imported by one, in facts.json)"))
+    if not rep["lean"]:
+        print("  no Lean file changed")
+    for sid, s in rep["subjects"].items():
+        if s["carried"]:
+            print(f"  {sid}: {', '.join(s['carried'])} differ(s) from the base (carried whole by an enactment, with the Lean)")
+        for x in s["stale_facts"]:
+            print(f"  STALE facts for {sid}: {x} since facts.json was generated; run `memory.py facts {sid}` before trusting the "
+                  f"statement comparisons above")
+    print("\nCHECK")
+    for sid, s in rep["subjects"].items():
+        print(f"  {sid}: {'ok' if s['ok'] else 'FAILED'}, {len(s['errors'])} errors, {s['warnings']} warnings")
+        for e in s["errors"]:
+            print(f"    ERROR: {e}")
+    print("\nREVIEWS")
+    for sid, s in rep["subjects"].items():
+        r = s["reviews"]
+        print(f"  {sid}: {r['current']} current, {r['outrun']} examined an earlier version"
+              + (" (current at the base and outrun in this revision: §" + ", §".join(x["section"] for x in r["outrun_here"]) + ")"
+                 if r["outrun_here"] else ""))
+        for x in r["recorded_here"]:
+            print(f"    §{x['section']} · {x['by']} · {x['on']} · {x['verdict']} · {x['state']}"
+                  + (" · NOT independent" if x["independent"] is False else "") + (f" · return {x['return']}" if x["return"] else ""))
+    for o in rep["objections"]:
+        print(f"  UNANSWERED OBJECTION {o['id']} · {o['subject']} §{o['section']} · {o['by']} · {o['on']} · its passage is {o['state']}\n"
+              f"    {' '.join((o['note'] or '').split())[:300]}")
+    if rep["reach"]:
+        print("\nREACH INTO OTHER SUBJECTS (passages that state, show or mention what another subject's changed Lean touches)")
+        for x in rep["reach"]:
+            print(f"  {x['subject']} {x['what']}")
+    bad = [r for r in rep["settled"] if r["conflict"]]
+    left = [f"{sid} §{p['section']}" for sid, s in rep["subjects"].items() for p in s["passages"] if p["change"] != "unchanged" and not p["settled"]]
+    left += [f"{sid} card {c['card']}" for sid, s in rep["subjects"].items() for c in s["cards"] if not c["settled"]]
+    print(f"\nSETTLED: {len(rep['settled'])} record(s)" + (f", {len(bad)} in conflict" if bad else ""))
+    for r in rep["settled"]:
+        what = f"card {r['card']}" if "card" in r else f"§{r['section']}" + (" (removed)" if r.get("removed") else f" at {r['version']}")
+        print(f"  {r['subject']} {what} · {r['by']} · {r['on']}" + (f"\n    CONFLICT: {r['conflict']}" if r["conflict"] else ""))
+    if left and v["state"] == "open":
+        print(f"NOT SETTLED (an enactment would return these to the base): {', '.join(left)}")
+    live = [(k, x) for k, x in enumerate(rep["notes"], 1) if not x.get("done")]
+    print(f"\nNOTES OF UNFINISHED WORK: {len(live)}" + (f" ({len(rep['notes']) - len(live)} done)" if len(live) != len(rep["notes"]) else ""))
+    for k, x in live:
+        where = f" · {x['subject']} §{x['section']}" if x.get("section") else ""
+        print(f"  {k}. {x['text']}   [{x.get('by') or 'unnamed'} · {x['on']}{where}]")
+    print(f"\n{rep['log_entries']} logged action(s) in revisions/{v['name']}/log.jsonl.  A passage in full, at its version: "
+          f"`memory.py examine SUBJECT SECTION`.")
+
+
+def revision_begin(name, a):
+    re.fullmatch(r"[a-z0-9][a-z0-9._-]{0,60}", name or "") or sys.exit("begin: a revision name is lowercase letters, digits, '.', '_' and '-'")
+    if revision_names():
+        sys.exit(f"this tree already carries the revision '{revision_names()[0]}': one at a time (`memory.py revision status`)")
+    ids = subject_ids()
+    remit = flat(a.subjects) or sys.exit("begin: name the subjects under revision with --subjects a,b")
+    for s in remit:
+        s in ids or sys.exit(f"no subject '{s}' (there are: {', '.join(ids)})")
+    a.question or sys.exit("begin: say what is being asked with --question")
+    who = actor(a) or sys.exit("begin: say who opens it with --who")
+    commit, dirty = a.base, None
+    if not commit:                                         # a Lab workspace has no Git: pass --base there
+        try:
+            p = subprocess.run(["git", "-C", ROOT, "rev-parse", "HEAD"], capture_output=True, text=True)
+            if p.returncode == 0:
+                commit = p.stdout.strip()
+                dirty = bool(subprocess.run(["git", "-C", ROOT, "status", "--porcelain", "--", HERE], capture_output=True, text=True).stdout.strip())
+        except OSError:
+            pass
+    d = os.path.join(REVISIONS, name)
+    for sid in ids:
+        os.makedirs(os.path.join(d, "base", "subjects", sid))
+        for f in SNAPSHOT:
+            if os.path.exists(os.path.join(sdir(sid), f)):
+                copy_text(os.path.join(sdir(sid), f), os.path.join(d, "base", "subjects", sid, f))
+    lean = lean_files()
+    for p in lean:
+        os.makedirs(os.path.dirname(os.path.join(d, "base", "lean", p)), exist_ok=True)
+        copy_text(os.path.join(ROOT, p), os.path.join(d, "base", "lean", p))
+    release = (load_json(os.path.join(ROOT, "VERSIONS.json"), {}).get("cascade") or {}).get("active_release")
+    man = {"format": "MEMORY-REVISION-1", "name": name, "state": "open", "commission": a.commission, "question": a.question,
+           "opened": {"by": who, "on": now()}, "base": {"commit": commit, "dirty": dirty, "release": release},
+           "subjects": remit, "lean": lean, "settled": [], "notes": []}
+    with open(os.path.join(d, "revision.json"), "w", encoding="utf-8") as f:
+        json.dump(man, f, ensure_ascii=False, indent=1); f.write("\n")
+    Revision(name).log(by=who, command="begin")
+    print(f"revision '{name}' opened on {', '.join(remit)}: the base ({len(ids)} subjects, {len(lean)} Lean files"
+          + (f", commit {commit[:12]}" if commit else ", commit not recorded: pass --base COMMIT if you know it")
+          + f") is kept in {os.path.relpath(d, ROOT)}/base/." + ("\nwarning: the base includes uncommitted changes under CascadeMemory." if dirty else ""))
+    print(f"Edit the account, the Lean and the dispositions as usual. `memory.py revision status {name}` says where the work stands.")
+
+
+def revision_note(R, a):
+    notes = R.man.setdefault("notes", [])
+    if a.done:
+        0 < a.done <= len(notes) or sys.exit(f"there are {len(notes)} notes")
+        notes[a.done - 1]["done"] = {"by": actor(a), "on": now()}
+        R.save()
+        return print(f"note {a.done} marked done; it stays in the record")
+    text = " ".join(a.rest[1:]).strip() or sys.exit("note: give the text")
+    x = {"text": text, "by": actor(a), "on": now()}
+    if a.section:
+        sub, _, sec = a.section.rpartition(":")
+        cands = [s for s in ([sub] if sub else R.man["subjects"]) if s in subject_ids() and load(s).section(sec)]
+        len(cands) == 1 or sys.exit(f"--section {a.section}: " + ("no such section in the revision's subjects" if not cands else
+                                                               "say which subject, as SUBJECT:SECTION (" + ", ".join(cands) + ")"))
+        x["subject"], x["section"] = cands[0], sec
+    notes.append(x)
+    R.save()
+    print(f"note {len(notes)} recorded; `revision status` shows it until `revision note {R.name} --done {len(notes)}`")
+
+
+def revision_claim(R, a):
+    """Sign a direct edit: say who changed these passages (or Lean files) by hand, so the log knows."""
+    who = actor(a) or sys.exit("claim: say who made the edit with --who")
+    files = flat(a.file)
+    for f in files:
+        os.path.exists(os.path.join(ROOT, f)) or f in R.man.get("lean", {}) or sys.exit(f"--file {f}: no such file (give the path from the repository root)")
+    e = {"by": who, "command": "claim", "note": a.note or ""}
+    if len(a.rest) > 1:
+        S, T = load(a.rest[1]), R.base().subjects.get(a.rest[1])
+        new, old, e["subject"], e["passages"] = passage_table(S), passage_table(T) if T else {}, S.id, {}
+        for sec in a.rest[2:] or sys.exit("claim: name the sections"):
+            sec in new or sec in old or sys.exit(f"no section '{sec}' in {S.id}, now or at the base")
+            for i in ([x["id"] for x in S.subtree(S.section(sec))] if sec in new else [sec]):
+                prev = [x["passages"][i][1] for x in R.contributions(S.id, [i])]
+                was, cur = prev[-1] if prev else (old.get(i) or {}).get("own"), (new.get(i) or {}).get("own")
+                if was != cur:
+                    e["passages"][i] = [was, cur]
+        if not e["passages"] and not files:
+            sys.exit("nothing in those passages differs from what the log already accounts for")
+    elif not files:
+        sys.exit("claim: name SUBJECT SECTION..., or --file PATH")
+    if files:
+        e["files"] = files
+    R.log(**e)
+    print(f"recorded: {who} edited " + ", ".join(["§" + i for i in e.get("passages", {})] + files))
+
+
+def revision_settle(R, a):
+    """Record which passages (at which version), removals and card dispositions the lead holds settled."""
+    R.man["state"] == "open" or sys.exit(f"revision '{R.name}' is {R.man['state']}")
+    who = actor(a) or sys.exit("settle: say who settles it with --by")
+    S = load(a.rest[1] if len(a.rest) > 1 else sys.exit("settle: name the subject"))
+    T = R.base().subjects.get(S.id)
+    secs, cards, recs = list(a.rest[2:]), flat(a.card), R.man["settled"]
+    if a.all:                                              # everything that differs from the base, as it stands
+        rep = revision_report(R)["subjects"][S.id]
+        secs += [p["section"] for p in rep["passages"] if p["change"] != "unchanged"]
+        cards += [c["card"] for c in rep["cards"]]
+        S = load(S.id)
+    secs or cards or sys.exit("settle: name sections, --card IDs, or --all")
+    if a.at and len(secs) != 1:
+        sys.exit("--at names the version of one section")
+    for sec in secs:
+        recs[:] = [r for r in recs if not (r["subject"] == S.id and r.get("section") == sec)]
+        s, t = S.section(sec), T and T.section(sec)
+        if a.withdraw:
+            print(f"§{sec}: no longer settled"); continue
+        if s:
+            if a.at and a.at != S.version(s):
+                sys.exit(f"§{sec} is at version {S.version(s)}, not {a.at}: settle the version that was judged")
+            covers = [x["id"] for x in S.subtree(s)]
+            recs.append({"subject": S.id, "section": sec, "version": S.version(s), "covers": covers, "text": covered_text(S, covers),
+                         "by": who, "on": now()})
+            print(f"§{sec} settled at version {S.version(s)}" + (f" with §{', §'.join(covers[1:])}" if covers[1:] else ""))
+        elif t:
+            covers = [x["id"] for x in T.subtree(t) if not S.section(x["id"])]
+            recs.append({"subject": S.id, "section": sec, "removed": True, "covers": covers, "by": who, "on": now()})
+            print(f"the removal of §{', §'.join(covers)} is settled")
+        else:
+            sys.exit(f"no section '{sec}' in {S.id}, now or at the base")
+    for c in cards:
+        recs[:] = [r for r in recs if not (r["subject"] == S.id and r.get("card") == c)]
+        cur, was = S.legacy.get("cards", {}).get(c), (T.legacy.get("cards", {}) if T else {}).get(c)
+        if a.withdraw:
+            print(f"card {c}: no longer settled"); continue
+        cur or was or sys.exit(f"no card '{c}' in {S.id}'s legacy.json, now or at the base")
+        recs.append({"subject": S.id, "card": c, "entry": card_digest(cur), "by": who, "on": now()})
+        print(f"card {c} settled as " + (f"{cur.get('disposition')} → §{', §'.join(cur.get('sections', [])) or '-'}" if cur else "removed"))
+    R.save()
+    R.log(by=who, command="settle", subject=S.id, args=" ".join(sys.argv[3:])[:300])
+
+
+def merge_account(base, cur, settled, removed):
+    """Base + exactly the settled passages.  A settled passage reads and sits as in the revision; every other passage
+    reads and sits as in the base; a passage new in the revision and not settled is left out."""
+    bu, cu = units(base), units(cur)
+    b, c = dict(bu), dict(cu)
+    same = lambda i: "\n".join(b[i]).strip() == "\n".join(c[i]).strip()
+    keep, info = {}, {"applied": [], "returned": [], "dropped": [], "restored": [], "base_text": []}
+    for i, lines in cu:
+        if i in settled:
+            keep[i] = lines
+            if i not in b or not same(i):
+                info["applied"].append(i)
+        elif i in b:
+            keep[i] = b[i]
+            info["base_text"].append(i)
+            if not same(i):
+                info["returned"].append(i)
+        else:
+            info["dropped"].append(i)
+    for i, lines in bu:
+        if i not in c and i in removed:
+            info["applied"].append(i + " (removed)")
+        elif i not in c:
+            keep[i] = lines
+            info["restored"].append(i); info["base_text"].append(i)
+    order = [i for i, _ in bu if i in keep and i not in settled]
+    here = [i for i, _ in cu if i in keep]
+    for k, i in enumerate(here):
+        if i in settled:
+            order.insert(order.index(here[k - 1]) + 1 if k else 0, i)
+    if order == [i for i, _ in cu] and all(keep[i] is c[i] for i in order):
+        return cur, info
+    if order == [i for i, _ in bu] and all(keep[i] is b[i] for i in order):
+        return base, info
+    out = []
+    for i in order:
+        chunk = list(keep[i])
+        while chunk and not chunk[-1].strip():
+            chunk.pop()
+        out += chunk + [""]
+    return "\n".join(out), info
+
+
+def stage(R, accept):
+    """Write the state base + exactly the settled portions under the revision directory, and say what stands in the
+    way of making it the tree: a settled part that changed since, a statement whose meaning changed under a passage
+    that was not settled, or a failing check."""
+    live, B = Memory.get(), R.base()
+    sd = os.path.join(R.dir, "staged")
+    shutil.rmtree(sd, ignore_errors=True)
+    plan = {"conflicts": [], "meaning": [], "applied": [], "returned": [], "left": [], "errors": [], "objections": [], "notes": []}
+    dirs, base_text, settled_units = {}, {}, {}
+    for sid, S in live.subjects.items():
+        d = dirs[sid] = os.path.join(sd, "subjects", sid)
+        os.makedirs(d)
+        for f in SNAPSHOT:
+            if os.path.exists(os.path.join(S.dir, f)):
+                copy_text(os.path.join(S.dir, f), os.path.join(d, f))
+        T = B.subjects.get(sid)
+        if T is None:
+            plan["notes"].append(f"{sid} is new in this revision and has no base to return to: carried whole")
+            continue
+        recs = [r for r in R.man["settled"] if r["subject"] == sid]
+        plan["conflicts"] += [f"{sid}: {x}" for x in (settlement(r, S) for r in recs) if x]
+        settled = {i for r in recs if "section" in r and not r.get("removed") for i in r["covers"]}
+        removed = {i for r in recs if r.get("removed") for i in r["covers"]}
+        text, info = merge_account(T.text, S.text, settled, removed)
+        with open(os.path.join(d, "account.md"), "w", encoding="utf-8") as f:
+            f.write(text)
+        base_text[sid], settled_units[sid] = info["base_text"], settled
+        plan["applied"] += [f"{sid} §{i}" for i in info["applied"]]
+        plan["returned"] += [f"{sid} §{i}" for i in info["returned"]] + [f"{sid} §{i} (new, left out)" for i in info["dropped"]] \
+            + [f"{sid} §{i} (removed in the revision, restored)" for i in info["restored"]]
+        bl, cl = T.legacy.get("cards", {}), S.legacy.get("cards", {})
+        cards = dict(bl)
+        for r in recs:
+            if "card" in r:
+                if r["card"] in cl:
+                    cards[r["card"]] = cl[r["card"]]
+                else:
+                    cards.pop(r["card"], None)
+                if bl.get(r["card"]) != cl.get(r["card"]):
+                    plan["applied"].append(f"{sid} card {r['card']}")
+        plan["returned"] += [f"{sid} card {c}" for c in sorted(set(bl) | set(cl)) if bl.get(c) != cl.get(c) and cards.get(c) != cl.get(c)]
+        out = dict(S.legacy, cards=cards)                  # the record of inherited declarations travels with the Lean
+        if out == T.legacy:
+            copy_text(os.path.join(T.dir, "legacy.json"), os.path.join(d, "legacy.json"))
+        elif out != S.legacy:
+            with open(os.path.join(d, "legacy.json"), "w", encoding="utf-8") as f:
+                json.dump(out, f, ensure_ascii=False, indent=1); f.write("\n")
+    M = Memory(dirs)
+    for sid, S in M.subjects.items():
+        T = B.subjects.get(sid)
+        if T is None:
+            continue
+        # a review recorded in the revision goes with the passage it examined: kept when that passage is enacted, or
+        # when the enacted passage reads exactly as the review saw it
+        had = {review_id(r) for r in T.reviews}
+        keep = [r for r in S.reviews if review_id(r) in had or r.get("section") in settled_units[sid]
+                or (S.section(r.get("section")) and S.version(S.section(r["section"])) == r.get("digest"))]
+        plan["left"] += [f"{sid} §{r.get('section')} by {r.get('by')}" + (" (an objection)" if is_objection(r) else "")
+                         for r in S.reviews if r not in keep]
+        if keep == T.reviews and os.path.exists(os.path.join(T.dir, "reviews.json")):
+            copy_text(os.path.join(T.dir, "reviews.json"), os.path.join(S.dir, "reviews.json"))
+        elif keep != S.reviews:
+            with open(os.path.join(S.dir, "reviews.json"), "w", encoding="utf-8") as f:
+                json.dump({"reviews": keep}, f, ensure_ascii=False, indent=1); f.write("\n")
+        S.reviews = keep
+        for i in base_text[sid]:                           # base words over the revision's Lean: do they still say the same?
+            s, t = S.section(i), T.section(i)
+            if s and t and S.section_digest(s, own=True) != T.section_digest(t, own=True):
+                names = {n for k, v in s["items"] if k in ("lean", "use") for n in v}
+                names |= {g for k, v in s["items"] if k == "block" for g in v["grounds"] + v["partial"]}
+                names |= {n for n, secs in S.mentions.items() if i in secs}
+                moved = sorted(S.display(n) for n in names if M.meaning.get(n, "absent") != B.meaning.get(n, "absent"))
+                plan["meaning"].append({
+                    "subject": sid, "section": i,
+                    "what": f"{sid} §{i} was not settled and returns to its base text, but " + (", ".join(moved) or "a name in it")
+                            + " no longer means what it meant at the base (the Lean is carried whole)",
+                    "advice": "Settle the passage as revised, restore the Lean, or accept the base text under the new meaning"})
+        S.check()
+        plan["errors"] += [f"{sid}: {e}" for e in S.errors]
+        plan["objections"] += [f"{sid} §{r['section']} · {r['by']} · {r['on']} · review {r['id']}: {' '.join((r.get('note') or '').split())[:200]}"
+                               for r in S.review_state() if r["objection"] and r["section"] in settled_units[sid]]
+    plan["commitments"] = [r for r in compare_commitments(B, M)[0] if r["status"] != ["kept"]]
+    here = {r["key"]: r["status"] for r in compare_commitments(B, live)[0]}
+    for r in plan["commitments"]:                          # in the revision, and in neither place once only part is enacted
+        if r["status"] == ["gone"] and here.get(r["key"]) != ["gone"]:
+            plan["meaning"].append({
+                "subject": r["subject"], "section": (r["where"] or ["-"])[0],
+                "what": f"{r['subject']} `{r['id']}` ({r['kind']}) is in the revision and would be lost by this enactment: it left "
+                        f"§{(r['where'] or ['-'])[0]}, which is settled, for a passage that is not",
+                "advice": "Settle the passage it moved to as well, or accept losing it"})
+    for x in plan["meaning"]:
+        x["accepted"] = "all" in accept or f"{x['subject']}:{x['section']}" in accept
+    plan["blocked"] = bool(plan["conflicts"] or plan["errors"] or any(not x["accepted"] for x in plan["meaning"]))
+    return plan
+
+
+def interrupted(R):
+    """An enactment that stopped part-way: the revision is still open and the text from before it is in provisional/."""
+    return R.man.get("state") == "open" and os.path.isdir(os.path.join(R.dir, "provisional"))
+
+
+def revision_enact(R, a):
+    R.man["state"] == "open" or sys.exit(f"revision '{R.name}' is {R.man['state']}")
+    who = actor(a) or sys.exit("enact: say who enacts it with --by")
+    if interrupted(R):                                     # enacting again would take the half-enacted tree for the revision
+        sys.exit(f"an earlier enactment of '{R.name}' stopped part-way: the tree holds part of the enacted state, and the text "
+                 f"from before it is in {os.path.relpath(R.dir, ROOT)}/provisional/. Nothing was changed now. Bring that text "
+                 f"back with `memory.py revision reopen {R.name} --by WHO`, then enact.")
+    plan = stage(R, set(flat(a.accept)))
+    print(f"Enacting revision '{R.name}': the base with exactly the settled portions" + (" (dry run)" if a.dry_run else ""))
+    if plan["objections"]:
+        print("\nUNANSWERED OBJECTIONS ON SETTLED PASSAGES (they stay on the record; enacting over them is the lead's decision):")
+        for o in plan["objections"]:
+            print("  " + o)
+    for title, key in (("Applied", "applied"), ("Returned to the base (the provisional text stays in the revision)", "returned"),
+                       ("Reviews of text that is not enacted, left with the provisional copy", "left")):
+        print(f"\n{title}: " + (", ".join(plan[key]) or "nothing"))
+    for x in plan["notes"]:
+        print("note:", x)
+    print("\nWhat the enacted state does to the earlier commitments:" + ("" if plan["commitments"] else " every one is kept, nothing is new"))
+    print_rows(plan["commitments"])
+    for x in plan["conflicts"]:
+        print("\nCONFLICT (changed after it was settled; settle the version you mean again):", x)
+    for x in plan["meaning"]:
+        print("\n" + ("accepted: " if x["accepted"] else "CONFLICT FOR JUDGMENT: ") + x["what"]
+              + ("" if x["accepted"] else f".\n  {x['advice']} with --accept {x['subject']}:{x['section']}"))
+    for e in plan["errors"]:
+        print("\nCHECK FAILS on the enacted state:", e)
+    staged = os.path.relpath(os.path.join(R.dir, "staged"), ROOT)
+    unfinished = sum(1 for x in R.man.get("notes", []) if not x.get("done"))
+    if unfinished:
+        print(f"\n{unfinished} note(s) of unfinished work remain in the revision (`memory.py revision status {R.name}`).")
+    if plan["blocked"]:
+        print(f"\nNot enacted: the tree is unchanged. The state that was tried is in {staged}/.")
+        sys.exit(1)
+    if a.dry_run:
+        return print(f"\nDry run: nothing stands in the way. The enacted state is in {staged}/; the tree is unchanged.")
+    # The text from before the enactment is kept whole before the tree is touched, and appears under its name only
+    # when it is complete. If writing the tree then stops part-way, the revision is still open with provisional/
+    # beside it: status says so, a second enactment is refused, and `reopen` brings the text back.
+    subjects = Memory.get().subjects
+    tmp = os.path.join(R.dir, "provisional.tmp")
+    shutil.rmtree(tmp, ignore_errors=True)
+    for sid, S in subjects.items():
+        os.makedirs(os.path.join(tmp, "subjects", sid))
+        for f in MERGED:
+            if os.path.exists(os.path.join(S.dir, f)):
+                copy_text(os.path.join(S.dir, f), os.path.join(tmp, "subjects", sid, f))
+    os.rename(tmp, os.path.join(R.dir, "provisional"))
+    for sid, S in subjects.items():
+        for f in MERGED:
+            if os.path.exists(os.path.join(R.dir, "staged", "subjects", sid, f)):
+                copy_text(os.path.join(R.dir, "staged", "subjects", sid, f), os.path.join(S.dir, f))
+    shutil.rmtree(os.path.join(R.dir, "staged"))
+    R.man["state"] = "enacted"
+    R.man["enacted"] = {"by": who, "on": now(), "applied": plan["applied"], "returned": plan["returned"], "reviews_left": plan["left"],
+                        "accepted": [x["what"] for x in plan["meaning"]], "objections": plan["objections"],
+                        "files": {f"{S.id}/{f}": sha256_file(os.path.join(S.dir, f)) for S in Memory.get().subjects.values()
+                                  for f in MERGED[:2] if os.path.exists(os.path.join(S.dir, f))}}
+    R.save()
+    R.log(by=who, command="enact")
+    Memory._cache = None
+    subjects = list(Memory.get().subjects.values())
+    with contextlib.redirect_stdout(io.StringIO()):
+        ok = all([cmd_build(S) for S in subjects])
+        if ok:
+            write_shared(subjects)
+    print(f"\nEnacted. check: {'ok' if ok else 'FAILED (run `memory.py check all`)'}; the views are rebuilt. What was not enacted is in "
+          f"{os.path.relpath(R.dir, ROOT)}/provisional/.\nNext: where Lean changed, `memory.py verify all`; publish the workspace so the "
+          f"provisional text stays in its history; then `memory.py revision close {R.name}` before this tree goes to main.")
+    sys.exit(0 if ok else 1)
+
+
+def revision_reopen(R, a):
+    """Bring the provisional text back: after an enactment, or after one that stopped part-way."""
+    broken = interrupted(R)
+    broken or R.man["state"] == "enacted" or sys.exit(f"revision '{R.name}' is {R.man['state']}: there is nothing to bring back")
+    who = actor(a) or sys.exit("reopen: say who reopens it with --by")
+    prov = os.path.join(R.dir, "provisional", "subjects")
+    if broken:
+        # No record says what the stopped enactment wrote. A file it reached reads as the staged state; one it did
+        # not reach reads as the provisional copy. Anything else was edited since, and would be overwritten.
+        def same(x, y):
+            return os.path.exists(x) and os.path.exists(y) and sha256_file(x) == sha256_file(y)
+        staged = os.path.join(R.dir, "staged", "subjects")
+        late = [f"{sid}/{f}" for sid in sorted(os.listdir(prov)) for f in MERGED[:2]
+                if os.path.exists(os.path.join(prov, sid, f)) and os.path.isdir(staged)
+                and not same(os.path.join(sdir(sid), f), os.path.join(prov, sid, f))
+                and not same(os.path.join(sdir(sid), f), os.path.join(staged, sid, f))]
+    else:
+        late = [k for k, h in R.man["enacted"].get("files", {}).items() if sha256_file(os.path.join(HERE, "subjects", k)) != h]
+    if late:                                               # the provisional copy would overwrite it
+        sys.exit(f"edited after the enactment: {', '.join(late)}. Reopening would replace it with the provisional text; "
+                 f"move the edit aside (or into {os.path.relpath(prov, ROOT)}/) first.")
+    for sid in sorted(os.listdir(prov)):
+        for f in MERGED[:2]:
+            if os.path.exists(os.path.join(prov, sid, f)):
+                copy_text(os.path.join(prov, sid, f), os.path.join(sdir(sid), f))
+        # reviews are a record: what was recorded or answered after the enactment is kept
+        live = load_json(os.path.join(sdir(sid), "reviews.json"), {"reviews": []})["reviews"]
+        back = load_json(os.path.join(prov, sid, "reviews.json"), {"reviews": []})["reviews"]
+        by_id = {review_id(r): r for r in live}
+        merged = [by_id.get(review_id(r), r) for r in back] + [r for r in live if review_id(r) not in {review_id(x) for x in back}]
+        if merged:
+            with open(os.path.join(sdir(sid), "reviews.json"), "w", encoding="utf-8") as f:
+                json.dump({"reviews": merged}, f, ensure_ascii=False, indent=1); f.write("\n")
+    shutil.rmtree(os.path.join(R.dir, "provisional"))
+    if broken:
+        shutil.rmtree(os.path.join(R.dir, "staged"), ignore_errors=True)
+        R.man.setdefault("enactments", []).append({"interrupted": True, "reopened_by": who, "on": now()})
+        R.save()
+        R.log(by=who, command="reopen", interrupted_enactment=True)
+        Memory._cache = None
+        return print(f"revision '{R.name}': the enactment that stopped part-way is undone and the text from before it is back in "
+                     f"the tree. Run `memory.py build all` for the views, read `memory.py revision status {R.name}`, then enact.")
+    R.man.setdefault("enactments", []).append(R.man.pop("enacted"))
+    R.man["state"] = "open"
+    R.save()
+    R.log(by=who, command="reopen")
+    print(f"revision '{R.name}' is open again: the provisional text is back in the tree. Run `memory.py build all` for the views.")
+
+
+def revision_close(R, a):
+    if R.man["state"] != "enacted":
+        sys.exit(f"revision '{R.name}' is open: closing it now would pass provisional text off as settled. Settle what is "
+                 f"settled and run `memory.py revision enact {R.name} --by WHO` first (with nothing settled, the tree returns to its base).")
+    e = R.man.get("enacted") or {}
+    print(f"closing revision '{R.name}' (commission {R.man.get('commission') or '-'}), enacted {e.get('on')} by {e.get('by')}:")
+    print("  applied: " + (", ".join(e.get("applied", [])) or "nothing"))
+    print("  not enacted: " + (", ".join(e.get("returned", [])) or "nothing"))
+    shutil.rmtree(R.dir)
+    if os.path.isdir(REVISIONS) and not os.listdir(REVISIONS):
+        os.rmdir(REVISIONS)
+    print("the revision directory is removed. Its record and the provisional text remain only where the tree was published "
+          "before this (in a Lab workspace: the history of `lab/<workspace>`).")
+
+
+def cmd_revision(a):
+    verb, name = a.subject, a.rest[0] if a.rest else None
+    if verb == "status":
+        names = revision_names()
+        if a.require_none:
+            if os.path.isdir(REVISIONS) and os.listdir(REVISIONS):
+                sys.exit(f"this tree carries a revision in progress (CascadeMemory/revisions/{sorted(os.listdir(REVISIONS))[0]}): enact and "
+                         f"close it before it goes to main. A lab/* branch may carry one freely.")
+            return print("no revision in this tree")
+        if not names:
+            return print("no revision in this tree")
+        rep = revision_report(Revision(name or names[0]))
+        return print(json.dumps(rep, ensure_ascii=False, indent=1)) if a.json else print_report(rep, a.commitments)
+    if verb == "begin":
+        return revision_begin(name, a)
+    fn = {"note": revision_note, "claim": revision_claim, "settle": revision_settle, "enact": revision_enact,
+          "reopen": revision_reopen, "close": revision_close}.get(verb) or sys.exit(
+        f"revision {verb}: not a thing; there are begin, status, note, claim, settle, enact, reopen, close")
+    return fn(Revision(name or sys.exit(f"revision {verb}: name the revision")), a)
+
+
+def cmd_examine(S, a):
+    """The reviewer's packet: one passage at a known version, with what a judgment of it needs."""
+    sid = a.rest[0] if a.rest else sys.exit("examine: name the section id; sections: " + ", ".join(x["id"] for x in S.sections if x["title"]))
+    s = S.section(sid) or sys.exit(f"no section '{sid}'; sections: " + ", ".join(x["id"] for x in S.sections if x["title"]))
+    tree, at, R = S.subtree(s), S.version(s), current_revision()
+    ids = [x["id"] for x in tree]
+    T = R.base().subjects.get(S.id) if R else None
+    t = T.section(sid) if T else None
+    print(f"§{sid}  {s['title']}  ·  {S.title} (`{S.id}`)\nversion {at}")
+    if R:
+        rec = next((r for r in R.man["settled"] if r["subject"] == S.id and r.get("section") and sid in r["covers"] and not r.get("removed")), None)
+        print(f"revision '{R.name}' (commission {R.man.get('commission') or '-'}) is open: this passage is "
+              + ("new in it" if not t else "unchanged since the base" if T.version(t) == at else f"changed since the base (base version {T.version(t)})")
+              + (f"; settled by {rec['by']} at {rec['version']}" + (" — and CHANGED SINCE" if settlement(rec, S) else "") if rec else "; not settled"))
+    print(f"to record a judgment of exactly this version:\n  memory.py review {S.id} {sid} --by WHO --at {at} --verdict accept|object "
+          f"--note \"…\" [--return RETURN_ID]")
+    plain = lambda x: re.sub(r"</?sub>|<a id=\"[^\"]*\"></a>\n*", "", x)
+    print("\n== The passage as it reads: statements with status and grounds, open items, inherited cards, reviews\n")
+    print(plain("\n\n".join(section_md(S, x, "evidence") for x in tree)))
+    homes = {n for x in tree for k, v in x["items"] if k == "lean" for n in v}
+    print("\n== What uses the statements stated here")
+    n = 0
+    for U in [S] + [U for U in S.memory.subjects.values() if U is not S]:
+        x = impact_in(U, homes)
+        for sec, w in x["sections"].items():
+            if not (U is S and sec in ids):
+                print(f"  {U.id} " + passage_line(U, sec, dict(w, home=[]))); n += 1
+        for b in x["blocks"]:
+            if not (U is S and b["section"] in ids):
+                print(f"  {U.id} §{b['section']} [{b['kind']} {b['id']}] cites them"); n += 1
+    dep = S.memory.dependents(homes) - homes
+    print(("" if n else "  no other passage shows, mentions or cites them\n")
+          + f"  {len(dep)} declaration(s) rest on them (`memory.py impact {S.id} NAME` says what falls with one)")
+    print("\n== Reviews of this passage")
+    rs = [r for r in S.review_state() if r.get("section") in ids]
+    for r in rs:
+        print(f"  {r['id']} · §{r['section']} · {r.get('by')} · {r.get('on')} · {r.get('verdict', 'read')} · "
+              + {"current": "current", "outrun": "examined an earlier version", "passage gone": "its passage is gone"}[r["state"]]
+              + plain(review_extra(r)).replace("**", ""))
+    if not rs:
+        print("  none recorded")
+    if not R:
+        return
+    print(f"\n== Changed against the base of revision '{R.name}'")
+    rows = [r for r in compare_commitments(R.base(), S.memory, R.entries())[0]
+            if r["status"] != ["kept"] and r["subject"] == S.id and set(r["where"]) & set(ids)]
+    for r in rows:
+        print(row_text(r))
+    es = R.contributions(S.id, ids)
+    if es:
+        print("  contributions: " + "; ".join(f"{e.get('by') or 'unnamed'} {e['command']} §{', §'.join(i for i in e['passages'] if i in ids)} {e['on']}" for e in es))
+    for k, x in enumerate(R.man.get("notes", []), 1):
+        if x.get("subject") == S.id and x.get("section") in ids and not x.get("done"):
+            print(f"  unfinished (note {k}, {x.get('by') or 'unnamed'}): {x['text']}")
+    old, new = dict(units(T.text)) if T else {}, dict(units(S.text))
+    was = [l for x in (T.subtree(t) if t else []) for l in old.get(x["id"], [])]
+    diff = list(difflib.unified_diff(was, [l for i in ids for l in new.get(i, [])], "base", "now", lineterm="", n=1))
+    print("\n".join("  " + l for l in diff) if diff else "  the text of this passage is as it was at the base"
+          + ("" if not rows else " (what changed lies under it)"))
 
 
 def cmd_new(sid, args):
@@ -1832,9 +3010,24 @@ def index_md(subjects):
     return "\n".join(out) + "\n"
 
 
+def cards_json(subjects):
+    """The card index for programs (the research server reads it at the deployed commit): the same dispositions as
+    cards.md, keyed by card."""
+    by = {S.id: S for S in subjects}
+    cards = {}
+    for r in cards_index(subjects):
+        seen = next((by[t["subject"]].seed.get("cards", {}).get(r["id"], {}) for t in r["treated"]
+                     if r["id"] in by[t["subject"]].seed.get("cards", {})), {})
+        cards[r["id"]] = {"title": r["title"], "card_revision": seen.get("revision"),
+                          "treated": [dict(t, title=by[t["subject"]].title) for t in r["treated"]]}
+    return json.dumps({"format": "MEMORY-CARDS-1", "subjects": {S.id: S.title for S in subjects}, "cards": cards},
+                      ensure_ascii=False, indent=0, sort_keys=True) + "\n"
+
+
 def write_shared(subjects):
     d = os.path.join(HERE, "subjects")
-    for name, text in (("README.md", index_md(subjects)), ("cards.md", cards_md(subjects)), ("index.html", shell_html(subjects))):
+    for name, text in (("README.md", index_md(subjects)), ("cards.md", cards_md(subjects)), ("cards.json", cards_json(subjects)),
+                       ("index.html", shell_html(subjects))):
         with open(os.path.join(d, name), "w", encoding="utf-8") as f:
             f.write(text)
 
@@ -1842,7 +3035,7 @@ def write_shared(subjects):
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("command", choices=["facts", "build", "check", "verify", "show", "find", "impact", "changes", "seed",
-                                        "bridge", "add", "amend", "answer", "review", "dispose", "new"])
+                                        "bridge", "add", "amend", "answer", "review", "dispose", "new", "examine", "revision"])
     ap.add_argument("subject")
     ap.add_argument("rest", nargs="*")
     ap.add_argument("--view", default="mathematics", choices=VIEWS)
@@ -1851,7 +3044,7 @@ def main():
     ap.add_argument("--lean"); ap.add_argument("--foundation"); ap.add_argument("--build")
     ap.add_argument("--card", action="append"); ap.add_argument("--decl", action="append")
     ap.add_argument("--neighbours", action="store_true")
-    ap.add_argument("--commission"); ap.add_argument("--participant", default="lead")
+    ap.add_argument("--commission"); ap.add_argument("--who", "--participant", dest="participant")   # who is acting
     ap.add_argument("--kind", choices=sorted(BLOCK_KINDS)); ap.add_argument("--id")
     ap.add_argument("--from", dest="origin", action="append"); ap.add_argument("--grounds", action="append")
     ap.add_argument("--partial", action="append"); ap.add_argument("--by", action="append")   # each may be a,b,c
@@ -1862,10 +3055,24 @@ def main():
     ap.add_argument("--title"); ap.add_argument("--module", action="append")
     ap.add_argument("--dry-run", action="store_true")
     ap.add_argument("--changed", metavar="REF"); ap.add_argument("--plan", action="store_true")
+    ap.add_argument("--at", metavar="VERSION"); ap.add_argument("--return", dest="ret", metavar="RETURN_ID")
+    ap.add_argument("--answer", metavar="REVIEW")
+    ap.add_argument("--subjects", action="append"); ap.add_argument("--question"); ap.add_argument("--base", metavar="COMMIT")
+    ap.add_argument("--commitments", action="store_true"); ap.add_argument("--json", action="store_true")
+    ap.add_argument("--require-none", dest="require_none", action="store_true")
+    ap.add_argument("--file", action="append"); ap.add_argument("--done", type=int, metavar="N")
+    ap.add_argument("--all", action="store_true"); ap.add_argument("--withdraw", action="store_true")
+    ap.add_argument("--accept", action="append", metavar="SUBJECT:SECTION")
     a = ap.parse_intermixed_args()        # options may come before the text of an item (Python 3.12 needs this)
     a.origin, a.grounds, a.partial, a.by = flat(a.origin), flat(a.grounds), flat(a.partial), flat(a.by)
     if a.command == "new":
         return cmd_new(a.subject, a)
+    if a.command == "revision":
+        return cmd_revision(a)
+    if a.command in ("check", "build") and revision_names():
+        R = Revision(revision_names()[0])
+        print(f"note: revision '{R.name}' is {R.man.get('state')} in this tree" + (": what follows describes provisional work"
+              if R.man.get("state") == "open" else "") + f" (`memory.py revision status {R.name}`)")
     if a.command == "verify":
         sys.exit(cmd_verify(subject_ids() if a.subject == "all" else [a.subject], a))
     if a.subject == "all":
@@ -1904,16 +3111,11 @@ def main():
         return cmd_changes(S, a.against)
     if a.command == "bridge":
         return cmd_bridge(S, a.rest[0], a)
-    if a.command == "add":
-        return cmd_add(S, a)
-    if a.command == "amend":
-        return cmd_amend(S, a)
-    if a.command == "dispose":
-        return cmd_dispose(S, a)
-    if a.command == "answer":
-        return cmd_answer(S, a)
-    if a.command == "review":
-        return cmd_review(S, a)
+    if a.command == "examine":
+        return cmd_examine(S, a)
+    edit = {"add": cmd_add, "amend": cmd_amend, "dispose": cmd_dispose, "answer": cmd_answer, "review": cmd_review}
+    if a.command in edit:
+        return tracked(S, a, edit[a.command])
 
 
 if __name__ == "__main__":

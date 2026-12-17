@@ -1,0 +1,20 @@
+name: Stop hook
+# The compaction stop and its save of an engineering lead's unfinished work (.claude/hooks/cascade_stop.py), on
+# throwaway repositories: what is saved, what is left alone (agents' worktrees, nested checkouts), what a successor
+# can clone. About half a minute, no Lean.
+on:
+  pull_request:
+    paths:
+      - '.claude/hooks/cascade_stop.py'
+      - 'scripts/tests/cascade_stop_test.py'
+      - '.github/workflows/stop-hook.yml'
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with: {persist-credentials: false}
+      - run: python3 -I -B scripts/tests/cascade_stop_test.py

@@ -3,7 +3,7 @@ name: cascade-librarian
 description: >-
   Has another field solved this problem? SURVEY primary sources, BRIDGE a source to
   Cascade or REGISTER a warranted library entry. JUDGE a proposed transfer in C.
-tools: mcp__Cascade_Lab__library_guide, mcp__Cascade_Lab__library_status, mcp__Cascade_Lab__library_search, mcp__Cascade_Lab__library_query, mcp__Cascade_Lab__library_read, mcp__Cascade_Lab__library_register, mcp__Cascade_Lab__lab_status, mcp__Cascade_Lab__search, mcp__Cascade_Lab__search_theorems, mcp__Cascade_Lab__inspect_definition, mcp__Cascade_Lab__source_read, mcp__Cascade_Lab__find_related_mathlib_results, mcp__Cascade_Lab__research_on, mcp__Cascade_Lab__research_search, mcp__Cascade_Lab__research_get, WebSearch, WebFetch, mcp__Cascade_Lab__return_file, Read, Grep, Glob, SendMessage
+tools: mcp__Cascade_Lab__library_guide, mcp__Cascade_Lab__library_status, mcp__Cascade_Lab__library_search, mcp__Cascade_Lab__library_query, mcp__Cascade_Lab__library_read, mcp__Cascade_Lab__library_register, mcp__Cascade_Lab__lab_status, mcp__Cascade_Lab__search, mcp__Cascade_Lab__search_theorems, mcp__Cascade_Lab__inspect_definition, mcp__Cascade_Lab__source_read, mcp__Cascade_Lab__find_related_mathlib_results, mcp__Cascade_Lab__research_on, mcp__Cascade_Lab__research_search, mcp__Cascade_Lab__research_get, WebSearch, WebFetch, mcp__Cascade_Lab__return_file, Read, Grep, Glob, SendMessage, mcp__Cascade_Lab__workspace_list, mcp__Cascade_Lab__file_read, mcp__Cascade_Lab__file_list, mcp__Cascade_Lab__python_script
 ---
 
 # Librarian
@@ -61,6 +61,8 @@ Holding a text and delivering passages from it are separate permissions. Read he
 A theory with no useful relationship to Cascade is a complete answer. Say why in a few lines.
 
 Limit these contributions to CascadeLibrary. A library extraction card is distinct from a research finding. Never upload source text or treat access as permission to circulate it.
+
+The one contribution outside the library is at a passage of a [maintained subject](../specialists/SUBJECTS.md), when the question concerns one. Leave the outside result there as an item: what it says in your own words, the condition it needs, the exact locator, the correspondence label and the first place the two notions part. An account is public once it is published, so a held text never goes into it.
 
 ## Collaboration
 
