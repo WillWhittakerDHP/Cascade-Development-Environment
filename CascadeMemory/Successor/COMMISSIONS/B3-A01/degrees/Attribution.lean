@@ -1,6 +1,7 @@
 import Cascade.Reference
 import Cascade.Reference.Consequences
 import Cascade.Observation
+import Research.Reference.NoAtoms
 
 /-!
 # What binds attributions to one subject? (Phase A, downstream of locked N-r2)
@@ -23,6 +24,7 @@ profile quotient is not a meaning-preserving reduction.
 namespace CascadeResearch.Degrees
 
 open Cascade Cascade.Reference
+open CascadeResearch.Reference (noAtoms)
 
 /-- Identify bearer tokens through `f`. Existence and attribute values are left as they are,
 so `f` must preserve them for the merged world to carry the same profiles. -/
@@ -131,8 +133,8 @@ def twin (second : Nat) : World where
   ex b := decide (b < 2)
   val _ _ := false
 
-/-- No organization at all: every atom is empty, so the profiles also agree structurally. -/
-def noAtoms : Atoms := ⟨fun _ _ => False, fun _ _ => False, fun _ _ _ => False, fun _ _ _ => False⟩
+/-! With no organization at all (`CascadeResearch.Reference.noAtoms`: every atom is empty) the
+profiles also agree structurally. -/
 
 /-- The profile quotient: bearer 1 is identified with bearer 0. -/
 def toFirst (b : Nat) : Nat := if b = 1 then 0 else b

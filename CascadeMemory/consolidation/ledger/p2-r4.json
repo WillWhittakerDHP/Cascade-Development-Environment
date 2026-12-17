@@ -1,0 +1,1052 @@
+{
+ "schema": "CASCADE-CONSOLIDATION-LEDGER-HAND-1",
+ "engineer": "engineer-21",
+ "entries": [
+  {
+   "family": "E-d89ed15cd2519c5e",
+   "class": "equivalence_proof",
+   "decision": "merged",
+   "scope": "unconditional: Completes Γ s q o was by definition Resolves Γ (fun m => (s m, o m)) q",
+   "survivor": {
+    "name": "Cascade.Observation.Resolves",
+    "file": "Cascade:NATIVE/LEAN/Cascade/Observation.lean"
+   },
+   "deleted": [
+    {
+     "name": "SchemaBridge.Residual.Completes",
+     "file": "CascadeMemory/Successor/Research/A005/SchemaResidual.lean",
+     "kind": "definition"
+    },
+    {
+     "name": "SchemaBridge.Residual.completes_iff",
+     "file": "CascadeMemory/Successor/Research/A005/SchemaResidual.lean",
+     "kind": "theorem"
+    }
+   ],
+   "bridges_deleted": [
+    "SchemaBridge.Residual.completes_iff (it was B003.Refinement.resolves_pair_iff_kernel with Completes folded; callers use that theorem)"
+   ],
+   "retained": [
+    {
+     "name": "SchemaBridge.Residual.resolves_pair_iff_of_const",
+     "why": "was completes_iff_resolves_of_const: with s constant, the pair (s, o) resolves q iff o does; now a theorem about Resolves at two observations"
+    },
+    {
+     "name": "SchemaBridge.Residual.allResolve_iff_resolves_pair",
+     "why": "was allResolve_iff_completes"
+    },
+    {
+     "name": "SchemaBridge.Residual.resolves_pair_iff_cells",
+     "why": "was completes_iff_cells: paired resolution is resolution by o on every s-cell"
+    },
+    {
+     "name": "SchemaBridge.Residual.resolves_pair_iff_allResolve_cells",
+     "why": "was completes_iff_allResolve_cells"
+    },
+    {
+     "name": "SchemaBridge.Residual.Needed",
+     "why": "a different notion (s does not resolve, the pair does); now stated with Resolves on both sides"
+    }
+   ],
+   "callers_rewritten": {
+    "CascadeMemory/Successor/Research/A005/SchemaResidual.lean": 9,
+    "CascadeMemory/Successor/Research/B022/Correction.lean": 11,
+    "CascadeMemory/Successor/Research/B022Critic2/PoolingForms.lean": 10
+   },
+   "why": "paired resolution is the adopted Resolves at the observation m ↦ (s m, o m); it needs no definition of its own. B022/Correction imports Research.B003.Refinement (which already states completion over Resolves at the pair) in place of the A005 follow-up file.",
+   "commit": "7a6d30c2"
+  },
+  {
+   "family": "E-435483ec33f85468",
+   "class": "equivalence_proof",
+   "decision": "merged",
+   "scope": "unconditional: ConstOn Γ s ↔ Resolves Γ (fun _ => ()) s (the hypothesis () = () is discharged by rfl)",
+   "survivor": {
+    "name": "Cascade.Observation.Resolves",
+    "file": "Cascade:NATIVE/LEAN/Cascade/Observation.lean"
+   },
+   "deleted": [
+    {
+     "name": "SchemaBridge.Residual.ConstOn",
+     "file": "CascadeMemory/Successor/Research/A005/SchemaResidual.lean",
+     "kind": "definition"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [
+    {
+     "name": "Gen9Recovery.Discrimination.resolves_of_constant_iff",
+     "why": "restated over Resolves alone: if nothing resolves obs, then obs resolves q iff nothing resolves q"
+    },
+    {
+     "name": "Gen9Recovery.Discrimination.constant_iff_all_or_none, discriminates_iff",
+     "why": "the all-or-none characterization, now of Resolves Γ (fun _ => ()) obs"
+    }
+   ],
+   "callers_rewritten": {
+    "CascadeMemory/Successor/Research/A005/SchemaResidual.lean": 9,
+    "CascadeMemory/Successor/RECOVERIES/gen9-recovery/lean/Gen9Recovery/Discrimination.lean": 6
+   },
+   "why": "constancy on the family is Resolves at the observation that sees nothing; the earlier 'conditional' reading took the theorem's hypothesis for a difference between the notions. Gen9Recovery.Discrimination no longer imports the A005 follow-up file for one predicate.",
+   "commit": "7a6d30c2"
+  },
+  {
+   "family": "E-5a1d6b49173cfedd",
+   "class": "equivalence_proof",
+   "decision": "merged",
+   "scope": "unconditional: both are formedTo T K x, at K = T.adm and K = Set.univ",
+   "survivor": {
+    "name": "B3A08.Formation.formedTo",
+    "file": "CascadeMemory/Successor/COMMISSIONS/B3-A08/organized/Formation.lean"
+   },
+   "deleted": [
+    {
+     "name": "B3A08.Formation.formedAt",
+     "file": "CascadeMemory/Successor/COMMISSIONS/B3-A08/organized/Formation.lean",
+     "kind": "definition"
+    },
+    {
+     "name": "B3A11.Formation.a10Proj",
+     "file": "CascadeMemory/Successor/COMMISSIONS/B3-A11/synthesis/Formation.lean",
+     "kind": "definition"
+    },
+    {
+     "name": "B3A11.Formation.formedTo",
+     "file": "CascadeMemory/Successor/COMMISSIONS/B3-A11/synthesis/Formation.lean",
+     "kind": "definition (moved upstream to B3A08.Formation.formedTo, same body)"
+    }
+   ],
+   "bridges_deleted": [
+    "B3A11.Formation.a08_formedAt_eq (formedAt T x = formedTo T T.adm x, by rfl)"
+   ],
+   "retained": [
+    {
+     "name": "B3A11.Formation.a10_formed_proj_eq",
+     "why": "A10's formed presents at x, projected to configurations, are formedTo T Set.univ x; now states the set directly"
+    },
+    {
+     "name": "B3A11.Formation.a08_eq_a10_iff, a08_eq_a10_of_closed",
+     "why": "when the two settings of K agree; stated over formedTo at T.adm and Set.univ"
+    },
+    {
+     "name": "B3A11.Formation.Example.a08_ne_a10",
+     "why": "the separating example, over formedTo at the two arguments"
+    }
+   ],
+   "callers_rewritten": {
+    "CascadeMemory/Successor/COMMISSIONS/B3-A08/organized/Formation.lean": 7,
+    "CascadeMemory/Successor/COMMISSIONS/B3-A11/synthesis/Formation.lean": 8,
+    "CascadeMemory/Successor/COMMISSIONS/B3-A11/synthesis/Synthesis.lean": 2
+   },
+   "why": "the synthesis had already exhibited the common operator (admitted, with a response at x into K) and proved each side is it at one K; two definitions and a rfl bridge were kept beside it. One operator in the upstream file, the two notions as its arguments. No new import.",
+   "commit": "506c19a7"
+  },
+  {
+   "family": "E-a790c14af95a2cb1",
+   "class": "equivalence_proof",
+   "decision": "justified-difference",
+   "scope": "conditional: formedN T (n+1) = formedN T n",
+   "survivor": null,
+   "deleted": [],
+   "bridges_deleted": [],
+   "retained": [
+    {
+     "name": "B3A08.Formation.formedN",
+     "why": "the n-th iterate of pre T from T.adm, defined by recursion on n"
+    },
+    {
+     "name": "B3A08.Formation.Viab",
+     "why": "the greatest post-fixed point of pre T"
+    },
+    {
+     "name": "B3A08.Formation.viab_eq_of_stable",
+     "why": "the stopping rule: the theorem connecting them"
+    }
+   ],
+   "callers_rewritten": {},
+   "why": "distinct mathematics, already over one construction: both are built from the single operator pre T (finite iterate; greatest fixed point). Viab is not formedN at any n (Formation.Example, Critic.Kernels.root_formed_not_viab: a state in every formedN and not in Viab). A single definition would need an ordinal-indexed iteration that nothing in the tree uses; with it formedN would stop reducing by its two equations (formedN_succ_sub, formedN_one and the examples unfold it) and viab_fixed/viab_greatest_fixed would need a closure-ordinal argument they do not need now.",
+   "commit": null
+  },
+  {
+   "family": "E-93bdf289b4bfa0ae",
+   "class": "equivalence_proof",
+   "decision": "justified-difference",
+   "scope": "conditional: finitely many admitted successors at each state of ⋂ formedN",
+   "survivor": null,
+   "deleted": [],
+   "bridges_deleted": [],
+   "retained": [
+    {
+     "name": "B040.AnswerHorizons.L",
+     "why": "⋂ n, formedN T n: the ω-limit of the same chain, defined from formedN"
+    },
+    {
+     "name": "B3A08.Formation.Viab",
+     "why": "the greatest fixed point"
+    },
+    {
+     "name": "RR18.ViabilityFiniteSuccessors.viab_eq_iInter_of_finiteSucc",
+     "why": "the condition under which the limit is the kernel"
+    }
+   ],
+   "callers_rewritten": {},
+   "why": "distinct mathematics: L is already written through formedN (no second definition of the chain), and L = Viab is false in general (B040.AnswerHorizons.Fan; Critic.Kernels.root_formed_not_viab). Replacing either by the other would make the horizon theorems of AnswerHorizons (stated for L) false without the finite-successor hypothesis, or make viab_fixed false for L.",
+   "commit": null
+  },
+  {
+   "family": "E-376ef03649080bab",
+   "class": "equivalence_proof",
+   "decision": "merged",
+   "scope": "unconditional for SufficientD (it is Sufficient I tJ {J} Γ); the equivalence with HitsD stays conditional on MeetAt",
+   "survivor": {
+    "name": "Choice.Transversal.Sufficient",
+    "file": "CascadeMemory/Successor/Research/Choice/Transversal.lean"
+   },
+   "deleted": [
+    {
+     "name": "Choice.Beyond.SufficientD",
+     "file": "CascadeMemory/Successor/Research/Choice/Beyond.lean",
+     "kind": "definition"
+    },
+    {
+     "name": "Choice.Beyond.cellD",
+     "file": "CascadeMemory/Successor/Research/Choice/Beyond.lean",
+     "kind": "definition"
+    }
+   ],
+   "bridges_deleted": [
+    "Choice.Redescription.cellD_eq_jointCell_compound",
+    "Choice.Redescription.sufficientD_iff_sufficient_compound"
+   ],
+   "retained": [
+    {
+     "name": "Choice.Beyond.HitsD",
+     "why": "the hitting condition on the single tests tJ {i}: a different statement from sufficiency of the compound test, equal to it for every downward-closed issue exactly under MeetAt"
+    },
+    {
+     "name": "Choice.Beyond.meetAt_iff_forall_iff, sufficient_compound_iff_hits, sufficient_compound_iff_single, jointCell_compound_eq_single, sufficient_ofTests_iff",
+     "why": "the theorems, restated over Sufficient and jointCell at the menu {J} (were sufficientD_iff_hits, sufficientD_iff_sufficient, cellD_eq_jointCell, sufficientD_ofTests_iff)"
+    },
+    {
+     "name": "Choice.Redescription.sufficient_compound_iff_compound_hits",
+     "why": "was sufficientD_iff_compound_hits"
+    },
+    {
+     "name": "Choice.Beyond.tEx_*, disturbing_not_monotone; Choice.Redescription.jam_not_monotone, compoundMenu_not_original",
+     "why": "the non-monotone examples, over Sufficient at {{false}} and {{false, true}}"
+    }
+   ],
+   "callers_rewritten": {
+    "CascadeMemory/Successor/Research/Choice/Beyond.lean": 20,
+    "CascadeMemory/Successor/Research/Choice/Redescription.lean": 8,
+    "CascadeMemory/Successor/Research/Choice/HistoryRealizability.lean": 4
+   },
+   "why": "a joint observation tJ : Set ι → X → P is a test family indexed by choices, and sufficiency of J for it is Sufficient at the one compound test J; Redescription proved this with no hypothesis and kept the second definition. HitsD is not SufficientD at an argument: the separating example tEx (sufficient at {false}, HitsD-monotone, not sufficient at {false, true}) is kept.",
+   "commit": "f0b69f8e"
+  },
+  {
+   "family": "E-ac5e3a178f2a2fbc",
+   "class": "equivalence_proof",
+   "decision": "justified-difference",
+   "scope": "conditional: PairwiseWitnessed I (and DownClosed I, ∅ ∈ I)",
+   "survivor": null,
+   "deleted": [],
+   "bridges_deleted": [],
+   "retained": [
+    {
+     "name": "Choice.Beyond.PairCriterion",
+     "why": "J separates every non-resolving pair of Γ: a condition on pairs of points"
+    },
+    {
+     "name": "Choice.Transversal.Sufficient",
+     "why": "every joint cell resolves"
+    },
+    {
+     "name": "Choice.Beyond.pairCriterion_sufficient_iff",
+     "why": "the exact converse: the criterion implies sufficiency for all test families iff I is pairwise witnessed"
+    }
+   ],
+   "callers_rewritten": {},
+   "why": "distinct mathematics: PairCriterion is not Sufficient at any argument (for an issue that is not pairwise witnessed, for mentionSome Tri of B004 the criterion holds for the empty choice and sufficiency fails: Choice.Transversal.Tri_empty_not_sufficient), and it is not KCriterion 2 either: they differ at issues without ∅ (TransversalCritique's Sufficient ∅ t J Γ ↔ PairCriterion ∅ t J Γ is true, while kCriterion_needs_empty_mem shows KCriterion k ∅ t J ∅ false with Sufficient true), so writing one as the other would make one of those two boundary theorems false. Replacing the criterion by Sufficient would turn pairCriterion_sufficient_iff into a tautology and lose the characterization of pairwise-witnessed issues.",
+   "commit": null
+  },
+  {
+   "family": "E-ca08150c261060f2",
+   "class": "equivalence_proof",
+   "decision": "justified-difference",
+   "scope": "conditional: KWitnessed k I (and DownClosed I, ∅ ∈ I)",
+   "survivor": null,
+   "deleted": [],
+   "bridges_deleted": [],
+   "retained": [
+    {
+     "name": "Choice.Beyond.KCriterion",
+     "why": "J breaks every non-resolving subset of Γ with at most k elements"
+    },
+    {
+     "name": "Choice.Beyond.sufficient_iff_kCriterion, kCriterion_sufficient_iff, kCriterion_needs_empty_mem",
+     "why": "the equivalence under k-witnessing, its exact converse and the boundary case"
+    }
+   ],
+   "callers_rewritten": {},
+   "why": "distinct mathematics: a family of finite-subset criteria indexed by k against cell sufficiency; equal exactly for k-witnessed issues (kCriterion_sufficient_iff is an iff in the issue), and different at the empty issue (kCriterion_needs_empty_mem). Unifying with Sufficient would make the exact-converse theorem vacuous; unifying with PairCriterion at k = 2 fails at issues without ∅ (see E-ac5e3a178f2a2fbc).",
+   "commit": null
+  },
+  {
+   "family": "E-7b21ec1e4d32e30d,E-ad0ed83a3700a920,E-f17fb56d217d2d93",
+   "class": "equivalence_proof",
+   "decision": "justified-difference",
+   "scope": "conditional: Pres1 R I J",
+   "survivor": null,
+   "deleted": [],
+   "bridges_deleted": [],
+   "retained": [
+    {
+     "name": "CascadeResearch.B041.StableDescent.FieldStable",
+     "why": "under every restriction the answer field at a reading equals the field of its interface value (second-order, mentions J)"
+    },
+    {
+     "name": "CascadeResearch.B041.StableDescent.VerdictStable",
+     "why": "the same asked only where a reading settles q uniformly"
+    },
+    {
+     "name": "CascadeResearch.B041.StableDescent.Absorbing",
+     "why": "the first-order condition on R, I, q"
+    },
+    {
+     "name": "fieldStable_iff, verdictStable_iff, fieldStable_iff_verdictStable",
+     "why": "Theorem 4 and its verdict-only form"
+    }
+   ],
+   "callers_rewritten": {},
+   "why": "distinct mathematics (a property and its characterization): FieldStable and VerdictStable quantify over all restrictions and depend on the outside interface J; Absorbing does not mention J. With an incompatible J (Pres1 fails) Absorbing can hold while FieldStable fails, so none is another at an argument. Replacing the stability predicates by Absorbing would delete the statement of Theorem 4 (what is stable under evidence) and leave only its answer; merging VerdictStable into FieldStable would lose the result that settled verdicts alone already force the absorbing condition. E2_field_gap / E2_not_fieldStable use FieldStable itself.",
+   "commit": null
+  },
+  {
+   "family": "G-1c99cfb979f7d1cc",
+   "class": "special_case",
+   "decision": "justified-difference",
+   "scope": "unconditional",
+   "survivor": null,
+   "deleted": [],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {},
+   "why": "distinct mathematics: Comp.symm, Comp.trans and Comp.mono are symmetry, transitivity and monotonicity in R of the component relation; three statements with one conclusion shape, none an instance of another (mono changes the relation, the other two do not). Dropping any would remove a lemma the file uses (comp_of_common_reading uses trans and symm; Comp.of_restrict uses mono).",
+   "commit": null
+  },
+  {
+   "family": "G-bfb5dcb140992b7e",
+   "class": "special_case",
+   "decision": "justified-difference",
+   "scope": "unconditional",
+   "survivor": null,
+   "deleted": [],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {},
+   "why": "distinct mathematics: comp_of_common_reading needs one shared reading (R x y, R x' y) and no Ferrers hypothesis; Ferrers.comp needs Ferrers R and two arbitrary realized pairs, and is proved from the first through Ferrers.common_reading. Neither hypothesis set contains the other, so neither statement is the other at an argument.",
+   "commit": null
+  },
+  {
+   "family": "E-bb4d72df6eaf4b57",
+   "class": "equivalence_proof",
+   "decision": "justified-difference",
+   "scope": "conditional: (A − LC)^n = 0 and n ≤ k",
+   "survivor": null,
+   "deleted": [],
+   "bridges_deleted": [],
+   "retained": [
+    {
+     "name": "B3A09.Observers.traj",
+     "why": "the plant's trajectory"
+    },
+    {
+     "name": "B3A09.Observers.est",
+     "why": "the observer's estimate, whose recursion is driven by the readings C (traj …)"
+    },
+    {
+     "name": "B3A09.Observers.deadbeat_exact, observer_error",
+     "why": "the theorems relating them"
+    }
+   ],
+   "callers_rewritten": {},
+   "why": "distinct mathematics: the estimate and the thing estimated. est is defined from traj (its recursion reads C (traj n)), so traj cannot be an instance of est; est with L = 0 and xh₀ = x₀ reproduces traj only after supplying an output space and a C the plant does not have. A common 'forced linear recursion' would be a new abstraction no theorem here is stated over, and observer_error (traj − est = (A − LC)^n (x₀ − xh₀)) would become a statement about one object at two unrelated argument lists.",
+   "commit": null
+  },
+  {
+   "family": "E-6fd81682db56c306",
+   "class": "equivalence_proof",
+   "decision": "merged",
+   "scope": "unconditional: Pne M was by definition P at the subsystem of choices with a nonempty response",
+   "survivor": {
+    "name": "B040.ChoicePredecessor.P",
+    "file": "CascadeMemory/Successor/Research/B040/ChoicePredecessor.lean"
+   },
+   "deleted": [
+    {
+     "name": "HorizonSimulation.Pne",
+     "file": "CascadeMemory/Successor/Research/HorizonSimulation/Simulation.lean",
+     "kind": "definition"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [
+    {
+     "name": "HorizonSimulation.neChoices",
+     "why": "new three-field definition: the subsystem at which P is taken (the argument that replaces the second operator)"
+    },
+    {
+     "name": "HorizonSimulation.P_neChoices_sub",
+     "why": "was Pne_sub_P: P (neChoices M) D ⊆ P M D"
+    },
+    {
+     "name": "HorizonSimulation.P_neChoices_eq",
+     "why": "was Pne_eq_P: equality when every enabled choice has a response"
+    },
+    {
+     "name": "HorizonSimulation.P_neChoices_L_eq_empty, none_mem_P_neChoices_L_star",
+     "why": "the examples that separate the two systems (were Pne_L_eq_empty, none_mem_Pne_L_star)"
+    }
+   ],
+   "callers_rewritten": {
+    "CascadeMemory/Successor/Research/HorizonSimulation/Simulation.lean": 21,
+    "CascadeMemory/Successor/Research/HorizonSimulation/Examples.lean": 3,
+    "CascadeMemory/Successor/Research/HorizonSimulation/SelfLoop.lean": 4
+   },
+   "why": "the nonempty-response predecessor was the one predecessor operator P at another system: Pne M D = P (neChoices M) D by unfolding, where neChoices M keeps the choices whose response set is nonempty. Pne is deleted and its uses are written P (neChoices M) D; the comparison theorems now compare P at two systems.",
+   "commit": "46531b6a",
+   "callers_rewritten_unit": "lines changed in the file by the commit (git numstat insertions; a commit covering several items counts the file once per item)"
+  },
+  {
+   "family": "E-c5e4c36f829dd282",
+   "class": "equivalence_proof",
+   "decision": "merged",
+   "scope": "conditional: equal under each of the five hypotheses of G-949c46861be53e07; separated by Example.Antichain",
+   "survivor": {
+    "name": "MenuPreservation.Preserves",
+    "file": "CascadeMemory/Successor/Research/MenuPreservation.lean"
+   },
+   "deleted": [
+    {
+     "name": "MenuPreservation.PreservesFinite",
+     "file": "CascadeMemory/Successor/Research/MenuPreservation.lean",
+     "kind": "definition"
+    }
+   ],
+   "bridges_deleted": [
+    "MenuPreservation.Preserves.preservesFinite (now the general monotonicity Preserves.mono in the class of menus)"
+   ],
+   "retained": [
+    {
+     "name": "MenuPreservation.Preserves.mono",
+     "why": "a smaller class of menus is preserved when a larger one is"
+    },
+    {
+     "name": "MenuPreservation.preserves_univ_iff, preserves_finite_iff",
+     "why": "the two characterisations (were preserves_iff, preservesFinite_iff)"
+    },
+    {
+     "name": "MenuPreservation.preserves_univ_iff_finite_of_*",
+     "why": "the five sufficient conditions for the two classes to agree"
+    },
+    {
+     "name": "MenuPreservation.Example.Antichain.preserves_finite, not_preserves_univ",
+     "why": "the separating example"
+    }
+   ],
+   "callers_rewritten": {
+    "CascadeMemory/Successor/Research/MenuPreservation.lean": 52,
+    "CascadeMemory/Successor/Research/FaultLog.lean": 5
+   },
+   "why": "Preserves (all menus) and PreservesFinite (finite menus) differed by the class of menus quantified over. One definition Preserves 𝓜 SC SD := ∀ M ∈ 𝓜, Offers SC M → Offers SD M has both as instances (𝓜 = Set.univ, 𝓜 = {M | M.Finite}); the separating example (Example.Antichain) and the five sufficient conditions are kept as theorems about Preserves at two classes.",
+   "commit": "4b9b877a",
+   "callers_rewritten_unit": "lines changed in the file by the commit (git numstat insertions; a commit covering several items counts the file once per item)"
+  },
+  {
+   "family": "G-949c46861be53e07",
+   "class": "special_case",
+   "decision": "justified-difference",
+   "scope": "unconditional",
+   "survivor": null,
+   "deleted": [],
+   "bridges_deleted": [],
+   "retained": [
+    {
+     "name": "MenuPreservation.preserves_univ_iff_finite_of_*",
+     "why": "five sufficient conditions, now over the one Preserves"
+    }
+   ],
+   "callers_rewritten": {},
+   "why": "distinct mathematics: five theorems with one conclusion (Preserves Set.univ ↔ Preserves {M | M.Finite}) under five different hypotheses on the specification (finite carrier, a top, directedness, well-foundedness, closure of offers under directed unions). None implies the others except _of_directed, which already is the one-line corollary of _of_top. One statement would need a disjunction of the five hypotheses, which nothing uses; each caller (FaultLog) supplies exactly one.",
+   "commit": null
+  },
+  {
+   "family": "O-fec39897ece53db1",
+   "class": "duplicate_statement_reordered",
+   "decision": "merged",
+   "scope": "unconditional",
+   "survivor": {
+    "name": "A005.CountConnect.ivt_up",
+    "file": "CascadeMemory/Successor/Research/A005/CountConnect/Abstract.lean"
+   },
+   "deleted": [],
+   "bridges_deleted": [],
+   "retained": [
+    {
+     "name": "A005.CountConnect.ivt_down",
+     "why": "the downward statement, now three lines from ivt_up, rtg_symm and stepLE1_symm"
+    }
+   ],
+   "callers_rewritten": {
+    "CascadeMemory/Successor/Research/A005/CountConnect/Abstract.lean": 7
+   },
+   "why": "ivt_down is ivt_up read along the reversed path (the step relation is symmetric). The mirror statement is kept as a corollary because it is the form the file's docstring cites; its separate induction is deleted.",
+   "commit": "6efca1e5",
+   "note": "no declaration deleted; a duplicate proof (9 lines) replaced by the derivation",
+   "callers_rewritten_unit": "lines changed in the file by the commit (git numstat insertions; a commit covering several items counts the file once per item)"
+  },
+  {
+   "family": "D-d46006aa5288d422",
+   "class": "definitional_copy",
+   "decision": "merged",
+   "scope": "unconditional",
+   "survivor": {
+    "name": "B3A08.Formation.Example.T₂",
+    "file": "CascadeMemory/Successor/COMMISSIONS/B3-A08/organized/Formation.lean"
+   },
+   "deleted": [
+    {
+     "name": "B3A11.Critic.Square.W",
+     "file": "CascadeMemory/Successor/COMMISSIONS/B3-A11/synthesis/critic/Critic.lean",
+     "kind": "definition"
+    },
+    {
+     "name": "B3A11.Critic.Square.W_not_inv",
+     "file": "CascadeMemory/Successor/COMMISSIONS/B3-A11/synthesis/critic/Critic.lean",
+     "kind": "theorem"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [
+    {
+     "name": "B3A11.Critic.Square.T₂_rviab",
+     "why": "was W_rviab; the critic's own fact about T₂"
+    },
+    {
+     "name": "B3A11.Critic.Square.quantifier_square",
+     "why": "restated over T₂"
+    }
+   ],
+   "callers_rewritten": {
+    "CascadeMemory/Successor/COMMISSIONS/B3-A11/synthesis/critic/Critic.lean": 7,
+    "CascadeMemory/Successor/COMMISSIONS/B3-A11/synthesis/Synthesis.lean": 2
+   },
+   "why": "the A11 critic's Square.W was A08's Formation.Example.T₂ (same Sys Bool Bool term) in the same line of work, and W_not_inv was A08's Example.inv_strict.2; the critic file already imports A08 Formation.",
+   "commit": "567751d4",
+   "callers_rewritten_unit": "lines changed in the file by the commit (git numstat insertions; a commit covering several items counts the file once per item)"
+  },
+  {
+   "family": "D-ef3daf83d5a4c27f",
+   "class": "definitional_copy",
+   "decision": "merged",
+   "scope": "unconditional",
+   "survivor": {
+    "name": "B3A08.Contribution.Over.C",
+    "file": "CascadeMemory/Successor/COMMISSIONS/B3-A08/organized/Contribution.lean"
+   },
+   "deleted": [
+    {
+     "name": "B3A08.Critic.Atoms.Cfg",
+     "file": "CascadeMemory/Successor/COMMISSIONS/B3-A08/organized/CriticProbe.lean",
+     "kind": "definition"
+    },
+    {
+     "name": "B3A08.Critic.Atoms.route",
+     "file": "CascadeMemory/Successor/COMMISSIONS/B3-A08/organized/CriticProbe.lean",
+     "kind": "definition"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [
+    {
+     "name": "B3A08.Critic.Atoms.route_atom, route_compl_splits",
+     "why": "the critic's two findings, stated over Over.C"
+    }
+   ],
+   "callers_rewritten": {
+    "CascadeMemory/Successor/COMMISSIONS/B3-A08/organized/CriticProbe.lean": 9
+   },
+   "why": "the A08 critic's Atoms.Cfg and Atoms.route were the investigator's Contribution.Over.Cfg and Over.C (the interrupted series route) in the same commission; the critic file already imports Contribution.",
+   "commit": "567751d4",
+   "callers_rewritten_unit": "lines changed in the file by the commit (git numstat insertions; a commit covering several items counts the file once per item)"
+  },
+  {
+   "family": "D-3b7ee518ee7c0e09",
+   "class": "definitional_copy",
+   "decision": "merged",
+   "scope": "unconditional",
+   "survivor": {
+    "name": "B3A09.Experiments.VExp",
+    "file": "CascadeMemory/Successor/COMMISSIONS/B3-A09/inquiry/Experiments.lean"
+   },
+   "deleted": [
+    {
+     "name": "DisturbingSteps.Valves.VExp",
+     "file": "CascadeMemory/Successor/Research/DisturbingSteps.lean",
+     "kind": "inductive"
+    },
+    {
+     "name": "DisturbingSteps.Valves.vObs",
+     "file": "CascadeMemory/Successor/Research/DisturbingSteps.lean",
+     "kind": "definition"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {
+    "CascadeMemory/Successor/Research/DisturbingSteps.lean": 5
+   },
+   "why": "DisturbingSteps.Valves re-declared the A09 valve experiments (VExp) and their observation (vObs) although the file already imports and opens B3A09.Experiments for flow. The local copies are deleted; upstream VExp gained `deriving DecidableEq`, which the local copy had and the sequential model uses.",
+   "commit": "b5f14260",
+   "callers_rewritten_unit": "lines changed in the file by the commit (git numstat insertions; a commit covering several items counts the file once per item)"
+  },
+  {
+   "family": "D-2232478791958860",
+   "class": "definitional_copy",
+   "decision": "merged",
+   "scope": "unconditional",
+   "survivor": {
+    "name": "CascadeResearch.Reference.noAtoms",
+    "file": "CascadeMemory/Successor/Research/Reference/NoAtoms.lean"
+   },
+   "deleted": [
+    {
+     "name": "CascadeResearch.Degrees.noAtoms",
+     "file": "CascadeMemory/Successor/COMMISSIONS/B3-A01/degrees/Attribution.lean",
+     "kind": "definition"
+    },
+    {
+     "name": "CriticPlacement.Anone",
+     "file": "CascadeMemory/Successor/COMMISSIONS/CE-02/preserved/critic-placement/Critic/Placement.lean",
+     "kind": "definition"
+    },
+    {
+     "name": "LexTrial.Aout",
+     "file": "CascadeMemory/Successor/COMMISSIONS/CE-02/preserved/lex-trial-bearer/LexTrial/VaryingPlacement.lean",
+     "kind": "definition"
+    },
+    {
+     "name": "A005.Transfer.Witness.A2",
+     "file": "CascadeMemory/Successor/Research/A005/Transfer.lean",
+     "kind": "definition"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [
+    {
+     "name": "A005.Transfer.Witness.body_noAtoms, answer_noAtoms",
+     "why": "were body_A2, answer_A2"
+    }
+   ],
+   "callers_rewritten": {
+    "CascadeMemory/Successor/COMMISSIONS/B3-A01/degrees/Attribution.lean": 4,
+    "CascadeMemory/Successor/COMMISSIONS/B3-A01/degrees/CriticProbe.lean": 2,
+    "CascadeMemory/Successor/COMMISSIONS/B3-A02/attribution/Designation.lean": 1,
+    "CascadeMemory/Successor/COMMISSIONS/CE-02/preserved/critic-placement/Critic/Placement.lean": 5,
+    "CascadeMemory/Successor/COMMISSIONS/CE-02/preserved/lex-trial-bearer/LexTrial/VaryingPlacement.lean": 5,
+    "CascadeMemory/Successor/Research/A005/Transfer.lean": 14
+   },
+   "why": "the atom supplier with no atoms (all four fields constantly False) was declared four times in files of the reference line of work (Degrees.noAtoms, CriticPlacement.Anone, LexTrial.Aout, A005.Transfer.Witness.A2). It is one named notion about the adopted structure Cascade.Reference.Atoms, so it is declared once in a neutral research module that imports only Cascade.Reference; the right home is the foundation (see the needs-foundation entry).",
+   "commit": "523ce676",
+   "files_added": [
+    "CascadeMemory/Successor/Research/Reference/NoAtoms.lean"
+   ],
+   "new_imports": "six research files import Research.Reference.NoAtoms, a new 18-line module whose only import is Cascade.Reference (which each of them already imports)",
+   "callers_rewritten_unit": "lines changed in the file by the commit (git numstat insertions; a commit covering several items counts the file once per item)"
+  },
+  {
+   "family": "needs-foundation:Cascade.Reference.Atoms.empty (from D-2232478791958860)",
+   "class": "definitional_copy",
+   "decision": "needs-foundation",
+   "scope": "unconditional",
+   "survivor": {
+    "name": "Cascade.Reference.Atoms.empty (absent)",
+    "file": "Cascade:NATIVE/LEAN/Cascade/Reference.lean"
+   },
+   "deleted": [],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {},
+   "why": "the survivor of D-2232478791958860 belongs beside `structure Atoms` in Cascade/Reference.lean. Exact declaration to add to the foundation: `def Cascade.Reference.Atoms.empty : Cascade.Reference.Atoms := ⟨fun _ _ => False, fun _ _ => False, fun _ _ _ => False, fun _ _ _ => False⟩`. When it exists, CascadeResearch.Reference.noAtoms and Research/Reference/NoAtoms.lean are deleted and their six importers use Atoms.empty.",
+   "commit": null
+  },
+  {
+   "family": "engine-94ad04c678ac1eeb",
+   "class": "engine_judgment",
+   "decision": "merged",
+   "scope": "unconditional",
+   "survivor": {
+    "name": "B003.Refinement.XorAxis.q",
+    "file": "CascadeMemory/Successor/Research/B003/Refinement.lean"
+   },
+   "deleted": [
+    {
+     "name": "B003.Refinement.XorAxis.o₂",
+     "file": "CascadeMemory/Successor/Research/B003/Refinement.lean",
+     "kind": "definition"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [
+    {
+     "name": "B003.Refinement.XorAxis.q_not_through_o₁, o₁_not_through_q",
+     "why": "were o₂_not_through_o₁, o₁_not_through_o₂: the two completing axes do not factor through one another"
+    },
+    {
+     "name": "B003.Refinement.XorAxis.not_unique",
+     "why": "the finding (two completions, neither a function of the other), restated with q"
+    }
+   ],
+   "callers_rewritten": {
+    "CascadeMemory/Successor/Research/B003/Refinement.lean": 17
+   },
+   "why": "in the one example XorAxis, the second completing observation o₂ had the body of the question q: the second axis is the question itself. o₂ is deleted and q written in its place; completes₂ is now the general resolves_self_pair at this example, and the half of joint_kernels_equal that had become an identity is dropped.",
+   "commit": "ad0202af",
+   "callers_rewritten_unit": "lines changed in the file by the commit (git numstat insertions; a commit covering several items counts the file once per item)"
+  },
+  {
+   "family": "D-b26acf2d4eb7db22",
+   "class": "definitional_copy",
+   "decision": "merged",
+   "scope": "unconditional",
+   "survivor": {
+    "name": "B029.TargetTrace.Witness.σ'",
+    "file": "CascadeMemory/Successor/Research/ReplacementTargetTrace.lean"
+   },
+   "deleted": [
+    {
+     "name": "B029.TargetTrace.Witness.τ'",
+     "file": "CascadeMemory/Successor/Research/ReplacementTargetTrace.lean",
+     "kind": "definition"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {
+    "CascadeMemory/Successor/Research/ReplacementTargetTrace.lean": 6,
+    "CascadeMemory/Successor/Research/TargetTraceHypotheses.lean": 2
+   },
+   "why": "in one Witness namespace of one file, τ' was σ' (the swapped occupancy) declared a second time for the second witness. τ' is deleted; the Target C witness and TargetTraceHypotheses.occ_snapshot_finer compare τ with σ'.",
+   "commit": "4a8d7e01",
+   "callers_rewritten_unit": "lines changed in the file by the commit (git numstat insertions; a commit covering several items counts the file once per item)"
+  },
+  {
+   "family": "B015 Transfer.Fut vs EntryLedger.Fut",
+   "class": "definitional_copy_loose",
+   "decision": "merged",
+   "scope": "unconditional (up to funext)",
+   "survivor": {
+    "name": "EntryLedger.Fut",
+    "file": "CascadeMemory/Successor/Research/EntryLedger.lean"
+   },
+   "deleted": [
+    {
+     "name": "CascadeResearch.B015.Transfer.Fut",
+     "file": "CascadeMemory/Successor/Research/GapCodes/PresentationTransfer.lean",
+     "kind": "definition"
+    },
+    {
+     "name": "CascadeResearch.B015.Transfer.fut_runOps",
+     "file": "CascadeMemory/Successor/Research/GapCodes/PresentationTransfer.lean",
+     "kind": "theorem"
+    },
+    {
+     "name": "CascadeResearch.B015.Transfer.fut_trans",
+     "file": "CascadeMemory/Successor/Research/GapCodes/PresentationTransfer.lean",
+     "kind": "theorem"
+    },
+    {
+     "name": "B049.ExchangePermutation.futEq_equivalence",
+     "file": "CascadeMemory/Successor/Research/B049/ExchangePermutation.lean",
+     "kind": "theorem"
+    },
+    {
+     "name": "B049.ExchangePermutation.futEq_step",
+     "file": "CascadeMemory/Successor/Research/B049/ExchangePermutation.lean",
+     "kind": "theorem"
+    },
+    {
+     "name": "B049.ExchangePermutation.futEq_after",
+     "file": "CascadeMemory/Successor/Research/B049/ExchangePermutation.lean",
+     "kind": "theorem"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [
+    {
+     "name": "EntryLedger.fut_univ_equivalence, fut_univ_step, fut_univ_runOps",
+     "why": "B049's three general lemmas, moved to the home of Fut (statements unchanged; fut_univ_runOps is also Transfer's fut_runOps and fut_univ_equivalence.trans its fut_trans)"
+    },
+    {
+     "name": "CascadeResearch.B015.Transfer.FutR",
+     "why": "the restricted equivalence; see why"
+    },
+    {
+     "name": "CascadeResearch.B015.Transfer.fut_iff_futR, futFull_transfer, HWeakFull",
+     "why": "restated over Fut … Set.univ"
+    }
+   ],
+   "callers_rewritten": {
+    "CascadeMemory/Successor/Research/GapCodes/PresentationTransfer.lean": 17,
+    "CascadeMemory/Successor/Research/GapCodes/Critic2Exactness.lean": 3,
+    "CascadeMemory/Successor/Research/B049/ExchangePermutation.lean": 6
+   },
+   "why": "B015 Transfer's full future equivalence (every word, every question) is EntryLedger.Fut at the whole repertoire Set.univ with the observation obs : S → (Q → A) valued in answer functions; the two differ only by function extensionality and a trivially true membership hypothesis. Transfer.Fut is deleted and written Fut act obs Set.univ, as B049 already writes it. Its two general lemmas (congruence for runs, transitivity) then coincided with B049's futEq_after and futEq_equivalence, so the three general facts about Fut … Set.univ now stand once, in EntryLedger beside Fut. FutR (restriction to translated words and σ-questions) is kept: it is Fut of a derived presentation only through a lemma runOps act₂ t (w.flatMap ω) = runOps (fun t o => runOps act₂ t (ω o)) t w that the file does not have, and obs_transfer, hweak and Ex.vis_true are stated about `w.flatMap ω` literally.",
+   "commit": "4a8d7e01",
+   "callers_rewritten_unit": "lines changed in the file by the commit (git numstat insertions; a commit covering several items counts the file once per item)"
+  },
+  {
+   "family": "RR-14 Critic2 prod_amalg_no_fd",
+   "class": "duplicate_statement_loose",
+   "decision": "merged",
+   "scope": "unconditional",
+   "survivor": {
+    "name": "B1A03.amalg_without_fd",
+    "file": "CascadeMemory/Successor/RECOVERIES/B1-A03/Lead.lean"
+   },
+   "deleted": [],
+   "bridges_deleted": [],
+   "retained": [
+    {
+     "name": "RR14C2.prod_amalg_no_fd",
+     "why": "three-conjunct statement, proved from B1A03.amalg_without_fd and B1B91Lex.prod_no_fdins"
+    },
+    {
+     "name": "RR14C2.amalg_of_fdins",
+     "why": "the inside-readout counterpart, which B1A03 does not have"
+    }
+   ],
+   "callers_rewritten": {
+    "CascadeMemory/Successor/RECOVERIES/RR-14/Critic2.lean": 4
+   },
+   "why": "prod_amalg_no_fd is the conjunction of B1A03.amalg_without_fd (two conjuncts) and B1B91Lex.prod_no_fdins (the third); the file imports both. The statement is kept as the critic's record (2b) 'amalgamation with neither FD'; its eight-line proof, which repeated both proofs, is replaced by the two theorems.",
+   "commit": "4a8d7e01",
+   "note": "no declaration deleted; a duplicate proof replaced",
+   "callers_rewritten_unit": "lines changed in the file by the commit (git numstat insertions; a commit covering several items counts the file once per item)"
+  },
+  {
+   "family": "Ch10 amalg copies (CriticRR13/Ch10.lean)",
+   "class": "duplicate_statement",
+   "decision": "already-done",
+   "scope": "unconditional",
+   "survivor": {
+    "name": "B1A03.amalg_of_fd / B1A03.amalg_without_fd",
+    "file": "CascadeMemory/Successor/RECOVERIES/B1-A03/Lead.lean"
+   },
+   "deleted": [],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {},
+   "why": "the obstacle (file ownership) is gone and a later pass did the merge: CriticRR13/Ch10.lean no longer holds amalg_of_fdout or prod_amalg_no_fd; its closing note cites B1A03.amalg_of_fd and B1A03.amalg_without_fd in RECOVERIES/B1-A03/Lead.lean (checked by grep over the tree at my start commit).",
+   "commit": null
+  },
+  {
+   "family": "M-94d833b01a37f0ed",
+   "class": "definitional_copy",
+   "decision": "already-done",
+   "scope": "unconditional",
+   "survivor": {
+    "name": "lowerClosure",
+    "file": "Mathlib"
+   },
+   "deleted": [],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {},
+   "why": "both members (B010.Comparisons.Down and ConsequenceExchange.Require.cl) are gone; their files use Mathlib's lowerClosure.",
+   "commit": null
+  },
+  {
+   "family": "B-20368daadf0cbb95,S-09b31d028904aaa4",
+   "class": "duplicate_statement",
+   "decision": "already-done",
+   "scope": "unconditional",
+   "survivor": {
+    "name": "Corpus.Withdrawal.isSupport_sdiff_iff",
+    "file": "CascadeMemory/Corpus/Withdrawal/Core.lean"
+   },
+   "deleted": [],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {},
+   "why": "the research file uses Corpus.Withdrawal.isSupport_sdiff_iff; the only other member is the pinned copy CascadeMemory/Inherited/B005/WithdrawalSurvival.lean, which is history and is not edited.",
+   "commit": null
+  },
+  {
+   "family": "LIB-P01 Refinement Stable/IsBisim",
+   "class": "equivalence_proof",
+   "decision": "untouched",
+   "scope": "unconditional",
+   "survivor": null,
+   "deleted": [],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {},
+   "why": "not examined by me: the lead assigned the LIB-P01 Refinement.Stable copies to the cleanup engineer.",
+   "commit": null
+  },
+  {
+   "family": "O-8a02d989de67c2a7",
+   "class": "duplicate_statement_reordered",
+   "decision": "justified-difference",
+   "scope": "unconditional",
+   "survivor": null,
+   "deleted": [],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {},
+   "why": "pinned history: no research member is left in CascadeMemory/Successor. A001.RegionRoute.zoom_exact_of_regions survives only in CascadeMemory/Inherited (not edited: changing it would falsify the record of what was inherited); the other two members are adopted foundation theorems, which the foundation ledger (E-84f3a01ac39c1716) keeps as a theorem and its alternative proof through the exchange law.",
+   "commit": null
+  },
+  {
+   "family": "E-38742869ea823559",
+   "class": "equivalence_proof",
+   "decision": "justified-difference",
+   "scope": "conditional: under the finite-witness hypotheses of the file",
+   "survivor": null,
+   "deleted": [],
+   "bridges_deleted": [],
+   "retained": [
+    {
+     "name": "B040.ChoicePredecessor.L",
+     "why": "ω-limit of the iterates of P"
+    },
+    {
+     "name": "B040.ChoicePredecessor.V",
+     "why": "greatest post-fixed point of P"
+    }
+   ],
+   "callers_rewritten": {},
+   "why": "distinct mathematics over one operator: L is the intersection of the finite iterates of P (iter), V the greatest post-fixed point of P. V ⊆ L always; equality needs a finite-witness hypothesis, and ExampleCofinite / ExampleCountable / ExampleDeadlock are the file's study of the gap. Taking either as the other at an argument is false (V_fixed fails for L in the examples); one definition would need an ordinal-indexed iterate that nothing uses and would lose the two-equation unfolding of iter that the examples compute with.",
+   "commit": null
+  },
+  {
+   "family": "E-b1d332ed23b527f1",
+   "class": "equivalence_proof",
+   "decision": "justified-difference",
+   "scope": "conditional: k ≥ 1",
+   "survivor": null,
+   "deleted": [],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {},
+   "why": "distinct mathematics: FixSettle quantifies over lists of tests fixed in advance, LateSettle k over dependent strategies LateStrat k that may choose after k disclosures. They are different types of plan, not one predicate at two arguments; LateSettle 0 is the adaptive settling, separated from FixSettle by the witness w, and the equality for k ≥ 1 (lateSettle_iff_fixSettle) is the finding. Folding FixSettle into LateSettle at some k would turn the finding into a definition and lose the separating case k = 0.",
+   "commit": null
+  },
+  {
+   "family": "E-f323889749a28325",
+   "class": "equivalence_proof",
+   "decision": "justified-difference",
+   "scope": "unconditional",
+   "survivor": null,
+   "deleted": [],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {},
+   "why": "distinct mathematics (a false lead): κb is the constantly-zero function Bool → ℕ∞ of one example, gap is an infimum over a family; the finder linked them only through gap_eq_zero_of_refl, whose right-hand side is 0. Neither is the other at any argument.",
+   "commit": null
+  },
+  {
+   "family": "B-fbd7d1e64f9758e9",
+   "class": "duplicate_statement",
+   "decision": "justified-difference",
+   "scope": "unconditional",
+   "survivor": null,
+   "deleted": [],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {},
+   "why": "distinct mathematics: the two statements place the strategy type in different universes (Type u_{O'} and Type u_M) with different witnesses. A universe-polymorphic statement over `max` does not specialise to either (Lean universe levels `max u v` do not unify with u), so one statement cannot have both as instances; deleting one loses a usable form.",
+   "commit": null
+  },
+  {
+   "family": "M-50cb52c111f55433",
+   "class": "definitional_copy",
+   "decision": "justified-difference",
+   "scope": "unconditional",
+   "survivor": null,
+   "deleted": [],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {},
+   "why": "coinciding example values: AdaptiveChoice.Pairs and RouteDiscussion.Graph are transparent abbreviations of X → X → Prop in two unrelated subjects, each with its own vocabulary (pairs of a choice; edges of a graph). AdaptiveChoice imports only Std; a shared name would make it import the Mathlib-based file (or the reverse) for a one-line abbreviation, or would replace two readable names by the bare function type.",
+   "commit": null
+  },
+  {
+   "family": "G-51c127ca4d864930",
+   "class": "special_case",
+   "decision": "justified-difference",
+   "scope": "unconditional",
+   "survivor": null,
+   "deleted": [],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {},
+   "why": "distinct mathematics (a false lead; the finder no longer reports the family at my start commit): UpGrows.mem concludes Γ' ∈ mentionSome R, UpGrows.mem_of_not_acq concludes Γ ∈ mentionSome R (the other state) under the extra hypothesis ¬ Acq, and is proved from mem in two lines. Different conclusions; neither is a special case of the other. The earlier obstacle (file ownership) no longer applies; nothing to merge.",
+   "commit": null
+  },
+  {
+   "family": "G-b4dd1c4e558b9ea4",
+   "class": "special_case",
+   "decision": "justified-difference",
+   "scope": "unconditional",
+   "survivor": null,
+   "deleted": [],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {},
+   "why": "distinct mathematics (a false lead): symmetry and transitivity of Field.Equiv and the critique's order-connectedness of an Equiv class (a ≤ b ≤ c, Equiv a c ⊢ Equiv a b) are three different statements grouped by shape; none is an instance of another.",
+   "commit": null
+  },
+  {
+   "family": "D-3e39/D-d9ed (B004.Progress.Rftt vs HullAccount.Rfork)",
+   "class": "definitional_copy",
+   "decision": "justified-difference",
+   "scope": "unconditional",
+   "survivor": null,
+   "deleted": [],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {},
+   "why": "coinciding example values: the two-situation relation (ρ 0 = {0,1}, ρ 1 = {0,2}) is a throwaway witness for two unrelated claims (the P3 acquisition pattern (¬a,b,c) in B004/Progress; 'decided, not exact' in B005/HullAccount). Neither file imports the other; a merge would make one subject's example file import the other's for a one-line relation and its Decidable instance. Ownership no longer blocks; the decision stands on the mathematics.",
+   "commit": null
+  },
+  {
+   "family": "Critic/Tests NonVacuous",
+   "class": "relabelled_type",
+   "decision": "justified-difference",
+   "scope": "unconditional",
+   "survivor": null,
+   "deleted": [],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {},
+   "why": "coinciding example values: Critic.NonVacuous.Fine/Coarse are the critic's own small types for a non-vacuity witness; they coincide in shape with three- and two-constructor types of other examples (U-3741db148110bdd1) and are not the subject's example. Sharing would rename the constructors the critic's proofs case on.",
+   "commit": null
+  },
+  {
+   "family": "D-06dce451c076c393,D-258f1fdf257628f0,D-334c8cfdb01272e7,D-c1c96c23c0a17e47,D-c29c9645e2d3e07e,D-fd746a0071c55999,engine-fd746a0071c55999,D-5dc1ea92bc9eef27,D-a20b7bca865a5b0e,D-c9f72704d6a2af0b,D-ce9d4d9fa9f4e7f2,D-e41c6021efeb1f9a,D-f6c7b955e361a0da,engine-f6c7b955e361a0da,D-027c25e31b09e18e,D-057331d20774da35,D-9308b0578dd2f195,D-365871432b818c6b,D-f65d94bdabacf4fc,D-ba2d4363a10092bc,D-0687e06cbdc3b00d,D-6d0ce53faad82dcb,D-3a400e48a3e879b5,D-59c0af70f1d6ba20,D-d88a3a7b456c39f4,E-7bd25181103ee457,D-e8caa608ceb4a3b4,closed-example:RR18.CommonInformation.ThreeCorner.ins,closed-example:RR18.CommonInformation.ThreeCorner.outs,closed-example:B042.Mirror.unit,D-54b32671dfa17a9b,engine-54b32671dfa17a9b,D-d4e0f7b30abf97b9,D-0ba7a48579764486,D-362b02081af55d7f,D-7970223f97ce79d7,D-965e6e6cd1366220,engine-54f674c15c8463f0,engine-ac99d4363f63280f,engine-e60792e3b59bbb42,engine-04a9c67b00cb2d1b,U-3741db148110bdd1,U-c658d11a6e3e0f8c",
+   "class": "definitional_copy / relabelled_type / closed_example_value",
+   "decision": "justified-difference",
+   "scope": "unconditional",
+   "survivor": null,
+   "deleted": [],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {},
+   "why": "coinciding example values (one recurring group, 43 families): in each family the members are small closed values or small inductive types (a Boolean question on Fin 3, a coordinate projection, a two- or three-constructor type, a short list, a product abbreviation, a two-point relation) that happen to have the same term in examples of unrelated subjects, or in a critic probe and a foundation example. They are not one named notion declared several times in one line of work: the files do not import one another, the names carry each example's own reading (e.g. D-057331d20774da35 vsH/vsR are two examples' variable lists; D-0687e06cbdc3b00d and D-6d0ce53faad82dcb are coordinate projections of the A06 example with dynamics (x₂,0,x₃) and the A09 example with the shift (x₂,x₃,0); D-0ba7a48579764486's two Pump types sit in files importing B027 and DutyDivision respectively; D-a20b7bca865a5b0e's question literals coincide with the foundation's Cascade.Examples.Inference.qCo, whose module imports the inquiry countermodels). The concrete loss of merging: unrelated example files and critic probes would import one another, or a foundation examples module, for a one- to three-line literal, and each example's constructor and field names, which its proofs case on, would be replaced by another example's. Members I read in source: all D-, E- and U- families and the three closed-example items; the eight engine-* judgments other than engine-94ad04c678ac1eeb (merged separately) were re-checked against their recorded member names and notes, not re-derived. Within this group I looked for the opposite case (same notion in one line of work) and merged those separately: D-d46006aa5288d422, D-ef3daf83d5a4c27f, D-3b7ee518ee7c0e09, D-2232478791958860, D-b26acf2d4eb7db22, engine-94ad04c678ac1eeb.",
+   "commit": null
+  }
+ ]
+}

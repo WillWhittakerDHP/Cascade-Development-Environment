@@ -189,19 +189,20 @@ end Infinite
 
 namespace Atoms
 
-abbrev Cfg := Fin 2 → Bool
+open B3A08.Contribution.Over (Cfg C)
 
-/-- A series route of two interrupters is interrupted (`false` = interrupts). -/
-def route : Set Cfg := {x | x 0 = false ∨ x 1 = false}
+/-! The series route of two interrupters (`false` = interrupts) is the investigator's
+`Contribution.Over.C` ("the route is interrupted"), over the same `Over.Cfg`; it is used here under
+that name. -/
 
 /-- A balance-like parity coupling. -/
 def parity : Set Cfg := {x | x 0 ≠ x 1}
 
-theorem route_atom : ¬ Splits (id : Fin 2 → Fin 2) route := by
+theorem route_atom : ¬ Splits (id : Fin 2 → Fin 2) C := by
   intro h
   have := h (fun k => if k = 0 then ![true, false] else ![false, true]) (by
-    intro k; fin_cases k <;> simp [route])
-  simp [route, glue] at this
+    intro k; fin_cases k <;> simp [C])
+  simp [C, glue] at this
 
 theorem parity_atom : ¬ Splits (id : Fin 2 → Fin 2) parity := by
   intro h
@@ -210,11 +211,11 @@ theorem parity_atom : ¬ Splits (id : Fin 2 → Fin 2) parity := by
   simp [parity, glue] at this
 
 /-- **The route's complement is a product**: the route is a disjunction of unary conditions. -/
-theorem route_compl_splits : Splits (id : Fin 2 → Fin 2) routeᶜ := by
+theorem route_compl_splits : Splits (id : Fin 2 → Fin 2) Cᶜ := by
   intro y hy
   have h0 := hy 0
   have h1 := hy 1
-  simp only [route, Set.mem_compl_iff, Set.mem_ofPred_eq, not_or, Bool.not_eq_false] at h0 h1 ⊢
+  simp only [C, Set.mem_compl_iff, Set.mem_ofPred_eq, not_or, Bool.not_eq_false] at h0 h1 ⊢
   exact ⟨h0.1, h1.2⟩
 
 /-- **Parity is neither a conjunction nor a disjunction of unary conditions.** -/

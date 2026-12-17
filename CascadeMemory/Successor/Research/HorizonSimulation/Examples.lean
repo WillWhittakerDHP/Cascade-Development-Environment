@@ -145,9 +145,9 @@ theorem V_ne_L : V N ≠ L N := by
   rw [V_eq, L_eq]
   exact fun h => MachineB.V_ne_L (lift_injective h)
 
-theorem Pne_L_eq_empty : Pne N (L N) = ∅ := by
+theorem P_neChoices_L_eq_empty : P (neChoices N) (L N) = ∅ := by
   apply Set.eq_empty_of_subset_empty
-  rintro z ⟨-, c', hc', hne, hr⟩
+  rintro z ⟨-, c', ⟨hc', hne⟩, hr⟩
   rw [L_eq] at hr
   cases z with
   | none =>
@@ -163,7 +163,7 @@ theorem Pne_L_eq_empty : Pne N (L N) = ∅ := by
       rw [MachineB.P_L_eq_empty] at h
       exact h
 
-theorem hle_isSim : IsSim N (hle N) := (hle_isSim_iff_dichotomy N).2 (Or.inl Pne_L_eq_empty)
+theorem hle_isSim : IsSim N (hle N) := (hle_isSim_iff_dichotomy N).2 (Or.inl P_neChoices_L_eq_empty)
 
 /-- **5(ii).** With an empty response set, `hle` is a simulation while `P L ≠ ∅` and `V ≠ L`:
 the direction `IsSim → P L = ∅ ∨ V = L` of the dichotomy needs `NoEmptyResp`. -/

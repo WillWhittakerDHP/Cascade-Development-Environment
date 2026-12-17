@@ -28,9 +28,10 @@ invariance kernel (∀ evolutions), which is `AInv`.  The replay treats inputs a
 
 * `Sys`: admitted conditions `adm` and a step relation indexed by inputs (supplied laws; no claim of
   physical totality).
-* `formedAt T x`: the replay's notion, generically — admitted with an admitted response on `x`.
+* `formedTo T K x`: admitted, with a response on `x` into `K`.  At `K = T.adm` it is the replay's notion,
+  generically — admitted with an admitted response on `x`; at `K = Set.univ` it asks only for an enabled response.
 * `pre T K`: admitted with *some* input leading to `K`; `formedN T n`: admitted and able to respond
-  admissibly `n` times in succession (`formedN 0 = adm`, `formedN 1 = ⋃ₓ formedAt x`).
+  admissibly `n` times in succession (`formedN 0 = adm`, `formedN 1 = ⋃ₓ formedTo adm x`).
 * `Viab T`: the **viability kernel**, the union of all viability domains in `adm`.
   - `viab_domain`, `viab_largest`: it is itself a viability domain, and the largest.
   - `viab_fixed`: it is a fixed point of `pre`; `viab_greatest_fixed`: the greatest one.
@@ -76,8 +77,9 @@ structure Sys (S X : Type) where
 
 variable (T : Sys S X)
 
-/-- Admitted, with an admitted response at input `x` (the replay's formed present, generically). -/
-def formedAt (x : X) : Set S := {s | s ∈ T.adm ∧ ∃ s', T.step s x s' ∧ s' ∈ T.adm}
+/-- Admitted, with a response at input `x` into `K`.  `formedTo T T.adm x` asks for an admitted response
+(the replay's formed present, generically); `formedTo T Set.univ x` asks only for an enabled one. -/
+def formedTo (K : Set S) (x : X) : Set S := {s | s ∈ T.adm ∧ ∃ s', T.step s x s' ∧ s' ∈ K}
 
 /-- Admitted, with some input leading into `K`. -/
 def pre (K : Set S) : Set S := {s | s ∈ T.adm ∧ ∃ x s', T.step s x s' ∧ s' ∈ K}
@@ -102,9 +104,9 @@ def InvDomain (D : Set S) : Prop := D ⊆ T.adm ∧ ∀ s ∈ D, ∀ x, ∃ s', 
 /-- The invariance (discriminating) kernel. -/
 def Inv : Set S := ⋃₀ {D | InvDomain T D}
 
-theorem formedN_one : formedN T 1 = ⋃ x, formedAt T x := by
+theorem formedN_one : formedN T 1 = ⋃ x, formedTo T T.adm x := by
   ext s
-  simp only [formedN, pre, formedAt, Set.mem_iUnion, Set.mem_setOf_eq]
+  simp only [formedN, pre, formedTo, Set.mem_iUnion, Set.mem_setOf_eq]
   constructor
   · rintro ⟨hs, x, s', h, h'⟩; exact ⟨x, hs, s', h, h'⟩
   · rintro ⟨x, hs, s', h, h'⟩; exact ⟨hs, x, s', h, h'⟩
@@ -210,8 +212,8 @@ namespace Example
 condition — *not* a passive one, see `passive_viable`).  One input. -/
 def T₁ : Sys Bool Unit := ⟨Set.univ, fun s _ s' => s = true ∧ s' = true⟩
 
-theorem formed_eq : formedAt T₁ () = {true} := by
-  ext s; cases s <;> simp [formedAt, T₁]
+theorem formed_eq : formedTo T₁ T₁.adm () = {true} := by
+  ext s; cases s <;> simp [formedTo, T₁]
 
 theorem viab_eq : Viab T₁ = {true} := by
   apply Set.Subset.antisymm
@@ -226,7 +228,7 @@ theorem viab_eq : Viab T₁ = {true} := by
 /-- **The carrier changes the warranted answer.**  "Which condition?" has two possible answers over
 admitted conditions and one over formed presents. -/
 theorem field_changes :
-    Field T₁.adm id = {true, false} ∧ Field (formedAt T₁ ()) id = {true} := by
+    Field T₁.adm id = {true, false} ∧ Field (formedTo T₁ T₁.adm ()) id = {true} := by
   constructor
   · ext b; cases b <;> simp [Field, T₁]
   · rw [formed_eq]; simp [Field]
@@ -246,7 +248,7 @@ def T₃ : Sys Bool Unit := ⟨Set.univ, fun s _ _ => s = true⟩
 
 /-- **A realized response is not a function of the formed condition.** -/
 theorem response_not_function :
-    true ∈ formedAt T₃ () ∧ T₃.step true () true ∧ T₃.step true () false := by
+    true ∈ formedTo T₃ T₃.adm () ∧ T₃.step true () true ∧ T₃.step true () false := by
   refine ⟨⟨trivial, true, rfl, trivial⟩, rfl, rfl⟩
 
 /-- A passive condition: nothing switches; each condition persists by a stay-put response. -/

@@ -36,15 +36,16 @@ theorem jam_both (s : Bool) : jam {false, true} s = false := by
 
 /-- Non-monotone: `{a}` suffices, `{a, b}` does not. -/
 theorem jam_not_monotone :
-    SufficientD (partIssue (id : Bool → Bool)) jam {false} Set.univ ∧
-    ¬ SufficientD (partIssue (id : Bool → Bool)) jam {false, true} Set.univ := by
+    Sufficient (partIssue (id : Bool → Bool)) jam {{false}} Set.univ ∧
+    ¬ Sufficient (partIssue (id : Bool → Bool)) jam {{false, true}} Set.univ := by
   refine ⟨fun x _ => ⟨x, fun w hw => ?_⟩, fun h => ?_⟩
-  · have := hw.2
+  · have := hw.2 _ rfl
     simp only [jam_single] at this
     exact this
   · obtain ⟨a, ha⟩ := h false trivial
-    have h1 : id true = a := ha true ⟨trivial, by simp [jam_both]⟩
-    have h2 : id false = a := ha false ⟨trivial, rfl⟩
+    have h1 : id true = a := ha true
+      ⟨trivial, fun K hK => by rw [Set.mem_singleton_iff.1 hK]; simp [jam_both]⟩
+    have h2 : id false = a := ha false ⟨trivial, fun _ _ => rfl⟩
     exact absurd (h1.trans h2.symm) (by decide)
 
 /-- **No reading order realizes `jam`.** -/

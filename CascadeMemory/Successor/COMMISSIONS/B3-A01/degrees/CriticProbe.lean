@@ -6,7 +6,7 @@ import Cascade.Assembly
 import COMMISSIONS.«B3-A01».degrees.Attribution
 import COMMISSIONS.«B3-A01».degrees.StateOperations
 
-open CascadeResearch.Degrees (noAtoms)
+open CascadeResearch.Reference (noAtoms)
 open CascadeResearch.StateOps (mirrors post)
 
 
@@ -20,7 +20,7 @@ namespace CriticProbe
 
 -- (P2) Organization varies within ONE admissible family of situations (Varying semantics),
 -- and is constrained jointly with attributes by a constraint mentioning an atom.
--- (The supplier with no atoms is `CascadeResearch.Degrees.noAtoms`.)
+-- (The supplier with no atoms is `CascadeResearch.Reference.noAtoms`.)
 def A1 : Atoms := ⟨fun _ _ => False, fun _ _ => False, fun _ _ _ => False, fun b Y ℓ => b = 0 ∧ Y = 7 ∧ ℓ = 1⟩
 -- constraint: d0 reaches whole 7 within 1 step  iff  attribute 3 of d0 is true
 def I : InputA := ⟨1, [[some 0]], [], [], [.or (.and (.reaches (.d 0) 7 1) (.attrIs 3 (.d 0) true))

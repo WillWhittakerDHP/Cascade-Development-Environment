@@ -6,7 +6,7 @@ open ClearingRead (GroundStep.step)
 open ClearingRead.GroundStep (step)
 
 
-open B3A09.Experiments (flow)
+open B3A09.Experiments (flow VExp vObs)
 
 
 /-!
@@ -307,7 +307,8 @@ end Panel
 /-! ## 2. The valve model made sequential
 
 Carrier `Bool × (Bool × Bool)`: organization (`true` = series) and two valve positions, as in
-`B3A09.Experiments` (exp:669544bb, `COMMISSIONS/B3-A09/inquiry/Experiments.lean` §4), restated.
+`B3A09.Experiments` (`COMMISSIONS/B3-A09/inquiry/Experiments.lean` §4), whose `flow`, `VExp` and `vObs`
+are imported.
 New: effects. Forcing `(a, b)` sets the positions to `(a, b)` and keeps the organization; passive
 has no effect. -/
 
@@ -315,16 +316,8 @@ namespace Valves
 
 abbrev VX := Bool × (Bool × Bool)
 
-inductive VExp where
-  | passive : VExp
-  | force : Bool → Bool → VExp
-  deriving DecidableEq
-
-
-/-- Readings (verbatim from `B3A09.Experiments.vObs`). -/
-def vObs : VExp → VX → Bool
-  | .passive, (org, st) => flow org st.1 st.2
-  | .force a b, (org, _) => flow org a b
+/-! The experiments `VExp` (passive reading, or forcing both valves) and their readings `vObs` are
+`B3A09.Experiments.VExp` and `B3A09.Experiments.vObs`, used under those names. -/
 
 /-- New: effects. -/
 def vEff : VExp → VX → VX

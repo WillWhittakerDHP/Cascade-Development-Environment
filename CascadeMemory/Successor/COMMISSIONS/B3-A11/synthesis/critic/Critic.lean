@@ -371,10 +371,12 @@ theorem rviab_sub_viab {S X : Type} (T : Sys S X) : RViab T ⊆ Viab T := by
 
 namespace Square
 
+open B3A08.Formation.Example (T₂ inv_strict)
+
 /-- Nature may answer the only input with an inadmissible response. -/
 def U : Sys Bool Unit := ⟨{true}, fun s _ _ => s = true⟩
-/-- One input is a dead end, the other is safe. -/
-def W : Sys Bool Bool := ⟨Set.univ, fun s x s' => s = true ∧ x = false ∧ s' = true⟩
+/-! The second system — one input is a dead end, the other is safe — is A08's
+`Formation.Example.T₂`, and `true ∉ Inv T₂` is A08's `Formation.Example.inv_strict`. -/
 
 theorem U_viab : true ∈ Viab U :=
   viab_largest U (D := {true}) ⟨le_refl _, fun _ hs => ⟨(), true, hs, rfl⟩⟩ rfl
@@ -388,20 +390,15 @@ theorem U_not_rviab : true ∉ RViab U := by
   have := hD1 (hall false rfl)
   exact absurd this (by simp [U])
 
-theorem W_rviab : true ∈ RViab W :=
+theorem T₂_rviab : true ∈ RViab T₂ :=
   ⟨{true}, ⟨Set.subset_univ _, fun _ hs => ⟨false, ⟨true, hs, rfl, rfl⟩,
     fun _ h => h.2.2⟩⟩, rfl⟩
-
-theorem W_not_inv : true ∉ Inv W := by
-  rintro ⟨D, ⟨-, hD⟩, hm⟩
-  obtain ⟨s', h, -⟩ := hD true hm true
-  exact absurd h.2.1 (by decide)
 
 /-- **The four quantifier patterns do not form a chain**: `∃x∀s'` is strictly inside `∃x∃s'` and
 incomparable with A08's `∀x∃s'`. -/
 theorem quantifier_square :
-    (true ∈ Viab U ∧ true ∈ Inv U ∧ true ∉ RViab U) ∧ (true ∈ RViab W ∧ true ∉ Inv W) :=
-  ⟨⟨U_viab, U_inv, U_not_rviab⟩, W_rviab, W_not_inv⟩
+    (true ∈ Viab U ∧ true ∈ Inv U ∧ true ∉ RViab U) ∧ (true ∈ RViab T₂ ∧ true ∉ Inv T₂) :=
+  ⟨⟨U_viab, U_inv, U_not_rviab⟩, T₂_rviab, inv_strict.2⟩
 
 end Square
 

@@ -50,8 +50,8 @@ theorem synthesis_junction :
     (EntryLedger.Fut Retention.Mixed.act Retention.Mixed.obs {true} 0 1 ∧
       EntryLedger.Fut Retention.Mixed.act Retention.Mixed.obs {false} 0 1 ∧
       ¬ EntryLedger.Fut Retention.Mixed.act Retention.Mixed.obs ({true} ∪ {false}) 0 1) ∧
-    (false ∉ B3A08.Formation.formedAt Formation.Example.T' () ∧
-      false ∈ Formation.a10Proj Formation.Example.T' ()) :=
+    (false ∉ B3A08.Formation.formedTo Formation.Example.T' Formation.Example.T'.adm () ∧
+      false ∈ B3A08.Formation.formedTo Formation.Example.T' Set.univ ()) :=
   ⟨Whole.isolates_iff, Whole.isolation_leaves_trap_open, Whole.stuck_valve_settles_trap,
     Whole.correlated_vs_marginals, Interfaces.Trap.same_exterior_now_different_future,
     Retention.Mixed.separate_not_joint, Formation.Example.a08_ne_a10⟩
@@ -83,7 +83,8 @@ theorem criticism_junction :
       ↔ d = d') ∧
     ((true ∈ B3A08.Formation.Viab Critic.Square.U ∧ true ∈ B3A08.Formation.Inv Critic.Square.U ∧
         true ∉ Critic.RViab Critic.Square.U) ∧
-      (true ∈ Critic.RViab Critic.Square.W ∧ true ∉ B3A08.Formation.Inv Critic.Square.W)) :=
+      (true ∈ Critic.RViab B3A08.Formation.Example.T₂ ∧
+        true ∉ B3A08.Formation.Inv B3A08.Formation.Example.T₂)) :=
   ⟨Critic.Bypass.bypass_conceals_passage, Critic.Drain.drain_accessible_conceals_trap,
     Critic.Drain.isolates_iff_cutset, Critic.TrapTime.trap_fut_iff, Critic.Square.quantifier_square⟩
 

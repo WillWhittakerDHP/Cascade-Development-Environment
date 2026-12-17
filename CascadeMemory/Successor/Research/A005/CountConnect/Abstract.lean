@@ -57,18 +57,16 @@ theorem ivt_up {β : Type*} (f : β → ℕ) (S : Set β) {a b : β} (ha : a ∈
     · exact ih k h1 hk
     · exact ⟨c, hc, by omega⟩
 
-/-- Going down along a path of small steps, every intermediate value is attained in `S`. -/
+/-- Going down along a path of small steps, every intermediate value is attained in `S`: this is
+`ivt_up` along the reversed path (small steps are symmetric). -/
 theorem ivt_down {β : Type*} (f : β → ℕ) (S : Set β) {a b : β} (ha : a ∈ S)
     (h : ReflTransGen (StepLE1 f S) a b) :
     ∀ k, f b ≤ k → k ≤ f a → ∃ c ∈ S, f c = k := by
-  induction h with
-  | refl => intro k h1 h2; exact ⟨a, ha, le_antisymm h1 h2⟩
-  | @tail b c _ hbc ih =>
-    intro k h1 h2
-    obtain ⟨_, hc, _, h4⟩ := hbc
-    by_cases hk : f b ≤ k
-    · exact ih k hk h2
-    · exact ⟨c, hc, by omega⟩
+  have hb : b ∈ S := by
+    rcases ReflTransGen.cases_tail h with rfl | ⟨_, _, hcb⟩
+    · exact ha
+    · exact hcb.2.1
+  exact ivt_up f S hb (rtg_symm (stepLE1_symm f S) h)
 
 /-- **Exact criterion (essentially a restatement).** The image `f '' S` is gap-free iff any two
 points of `S` are joined inside `S` by moves that change `f` by at most one. -/

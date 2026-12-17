@@ -1,4 +1,5 @@
 import Cascade.Reference.Varying
+import Research.Reference.NoAtoms
 import COMMISSIONS.«CE-02».preserved.«formal-placed-exists».Research.PlacedExists
 
 open PlacedExists (Wnone PossibleAnsWhere possibleAnsWhere_sub)
@@ -20,6 +21,7 @@ placement is a family of suppliers (`Cascade.Reference.PossibleAnsOver`).  Exist
 
 namespace CriticPlacement
 open Cascade Cascade.Reference
+open CascadeResearch.Reference (noAtoms)
 
 /-- Effective supplier: every structural relation restricted to bearers existing in `W`. -/
 def effA (A : Atoms) (W : World) : Atoms where
@@ -96,12 +98,7 @@ def A0 : Atoms where
   inComponent _ _ _ := False
   reaches _ _ _ := False
 
-/-- Bearer 7 at no place. -/
-def Anone : Atoms where
-  constituent _ _ := False
-  member _ _ := False
-  inComponent _ _ _ := False
-  reaches _ _ _ := False
+/-! Bearer 7 at no place: the supplier with no atoms, `CascadeResearch.Reference.noAtoms`. -/
 
 /-- No descriptions, nothing else. -/
 def I0 : InputA := ⟨0, [], [], [], [], []⟩
@@ -125,8 +122,8 @@ theorem pe_not_no : ¬ PossibleAnsWhere PlacedExists {A0} I0 qEx .no := by
   simp [answerOfA, qEx, fsemA, h7] at he
 
 /-- (2) With "no place" in the family, placement ⇒ existence again allows no. -/
-theorem pe_no_with_none : PossibleAnsWhere PlacedExists {A0, Anone} I0 qEx .no :=
-  ⟨Anone, by simp, Wnone false, adm_Wnone _ _, fun X b h => h.elim,
+theorem pe_no_with_none : PossibleAnsWhere PlacedExists {A0, noAtoms} I0 qEx .no :=
+  ⟨noAtoms, by simp, Wnone false, adm_Wnone _ _, fun X b h => h.elim,
     by simp [answerOfA, qEx, fsemA, Wnone]⟩
 
 /-- (3) "Nothing asks `exists_`" read as the question alone is not enough: a constraint can read

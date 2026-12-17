@@ -1,5 +1,6 @@
 import Research.A005.SepSupport
 import Cascade.Reference.Supplier
+import Research.Reference.NoAtoms
 
 /-!
 # A005 — gluing versus congruence: two locality statements and the lemma they share
@@ -280,10 +281,8 @@ def A1 : Atoms :=
   { constituent := fun X b => X = 0 ∧ b = 1, member := fun _ _ => False,
     inComponent := fun _ _ _ => False, reaches := fun _ _ _ => False }
 
-/-- Nothing holds. -/
-def A2 : Atoms :=
-  { constituent := fun _ _ => False, member := fun _ _ => False,
-    inComponent := fun _ _ _ => False, reaches := fun _ _ _ => False }
+/-! The second supplier, in which nothing holds, is `CascadeResearch.Reference.noAtoms`. -/
+open CascadeResearch.Reference (noAtoms)
 
 def W0 : World := ⟨fun d => if d = 0 then some 0 else if d = 1 then some 1 else none,
   fun _ => true, fun _ _ => false⟩
@@ -306,7 +305,7 @@ theorem body_A1 {W : World} (hW : AdmissibleA A1 I0 W) : fsemA A1 I0.nDesc W I0.
   simp only [q0, fsemA]
   exact ⟨1, by decide, trivial, 1, by simpa [Tm.eval] using ref1 hW, rfl, rfl⟩
 
-theorem body_A2 (W : World) : ¬ fsemA A2 I0.nDesc W I0.laws [] q0.body := by
+theorem body_noAtoms (W : World) : ¬ fsemA noAtoms I0.nDesc W I0.laws [] q0.body := by
   simp only [q0, fsemA]
   rintro ⟨_, _, _, _, _, h⟩
   exact h
@@ -315,23 +314,23 @@ theorem answer_A1 {W : World} (hW : AdmissibleA A1 I0 W) : answerOfA A1 I0 q0 W 
   unfold answerOfA
   rw [if_pos (by simp only [q0, fsemA]), if_pos (body_A1 hW)]
 
-theorem answer_A2 (W : World) : answerOfA A2 I0 q0 W = .no := by
+theorem answer_noAtoms (W : World) : answerOfA noAtoms I0 q0 W = .no := by
   unfold answerOfA
-  rw [if_pos (by simp only [q0, fsemA]), if_neg (body_A2 W)]
+  rw [if_pos (by simp only [q0, fsemA]), if_neg (body_noAtoms W)]
 
 /-- The two suppliers agree at every relevant key on the candidates of description 0. -/
 theorem agree_on_d0 :
-    ∀ k ∈ relevantKeys I0 q0, ∀ b ∈ (I0.candOf 0).filterMap id, (A1.holds k b ↔ A2.holds k b) := by
+    ∀ k ∈ relevantKeys I0 q0, ∀ b ∈ (I0.candOf 0).filterMap id, (A1.holds k b ↔ noAtoms.holds k b) := by
   intro k _ b hb
   simp [I0, InputA.candOf] at hb
   subst hb
-  cases k <;> simp [Atoms.holds, A1, A2]
+  cases k <;> simp [Atoms.holds, A1, noAtoms]
 
 /-- **Bearer agreement cannot be restricted to the descriptions named by constants.** The question
 names none, the suppliers agree on description 0's candidates, and yet the verdicts differ: a
 quantifier reaches description 1's referent. -/
 theorem verdicts_differ :
-    semanticAnswerA A1 I0 q0 = .determined .yes ∧ semanticAnswerA A2 I0 q0 = .determined .no := by
+    semanticAnswerA A1 I0 q0 = .determined .yes ∧ semanticAnswerA noAtoms I0 q0 = .determined .no := by
   constructor
   · have hy : PossibleAnsA A1 I0 q0 .yes := ⟨W0, adm_W0 A1, answer_A1 (adm_W0 A1)⟩
     have hn : ¬ PossibleAnsA A1 I0 q0 .no := by
@@ -340,11 +339,11 @@ theorem verdicts_differ :
       rintro ⟨W, hW, he⟩; rw [answer_A1 hW] at he; cases he
     unfold semanticAnswerA possSemA
     simp [hy, hn, hi, Verdict.ofPoss]
-  · have hy : ¬ PossibleAnsA A2 I0 q0 .yes := by
-      rintro ⟨W, -, he⟩; rw [answer_A2 W] at he; cases he
-    have hn : PossibleAnsA A2 I0 q0 .no := ⟨W0, adm_W0 A2, answer_A2 W0⟩
-    have hi : ¬ PossibleAnsA A2 I0 q0 .inapplicable := by
-      rintro ⟨W, -, he⟩; rw [answer_A2 W] at he; cases he
+  · have hy : ¬ PossibleAnsA noAtoms I0 q0 .yes := by
+      rintro ⟨W, -, he⟩; rw [answer_noAtoms W] at he; cases he
+    have hn : PossibleAnsA noAtoms I0 q0 .no := ⟨W0, adm_W0 noAtoms, answer_noAtoms W0⟩
+    have hi : ¬ PossibleAnsA noAtoms I0 q0 .inapplicable := by
+      rintro ⟨W, -, he⟩; rw [answer_noAtoms W] at he; cases he
     unfold semanticAnswerA possSemA
     simp [hy, hn, hi, Verdict.ofPoss]
 
