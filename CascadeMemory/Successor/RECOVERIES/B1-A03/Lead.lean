@@ -10,7 +10,6 @@ import Research.PointDetermination
 import Research.PumpDuties
 
 open B1B91Lex (prodS)
-open CascadeResearch.B055 (field_eq_singleton)
 
 
 /-!
@@ -80,7 +79,7 @@ theorem replaceable_univ_iff_fibre {Γ Rest : Set M} {v : M → V} {q : M → A}
     (hΓ : Γ ⊆ Rest) (hd : Field.Determined Γ q a) :
     Cascade.Substitution.Replaceable Set.univ Γ Rest v q ↔
       ∀ Γ' ⊆ Rest, v '' Γ' = v '' Γ → Field Γ' q = Field Γ q := by
-  rw [Cascade.Substitution.replaceable_univ_iff hΓ hd, field_eq_singleton hd]
+  rw [Cascade.Substitution.replaceable_univ_iff hΓ hd, Cascade.Answer.Field.determined_iff.1 hd]
   constructor
   · intro h Γ' hΓ' e
     ext b

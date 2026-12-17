@@ -65,8 +65,9 @@ theorem shadow_join_shadow (R : A → B → C → Prop) : shadow (join (shadow R
   · exact ⟨fun ⟨_, h⟩ => h.2.1, fun ⟨c, h⟩ => ⟨c, le_join_shadow R h⟩⟩
   · exact ⟨fun ⟨_, h⟩ => h.2.2, fun ⟨c, h⟩ => ⟨c, le_join_shadow R h⟩⟩
 
-/-- `join (shadow R)` is the largest relation with the same shadow as `R`. -/
-theorem le_join_of_shadow_eq {R R' : A → B → C → Prop} (h : shadow R' = shadow R) {a b c}
+/- `join (shadow R)` is the largest relation with the same shadow as `R`: `le_join_shadow` at a
+relation with that shadow. -/
+example {R R' : A → B → C → Prop} (h : shadow R' = shadow R) {a b c}
     (hr : R' a b c) : join (shadow R) a b c := by
   rw [← h]; exact le_join_shadow R' hr
 

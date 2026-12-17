@@ -121,18 +121,10 @@ noncomputable def suppliedFamCat : FamCat Setting.supplied suppliedCatalogue whe
 
 /-! ## The converse, stated for the two settings -/
 
-/-- **Relational questions**: the scope label of an answered, fully analysed report is the location of
-the supports (no "listed" hypothesis). -/
-theorem relational_label_iff {a : RelationalAsk} {tags : List Status} {v : Verdict} {r : RelationalRoute}
-    (h : Setting.relational.askWith Setting.relational.default a = .answered v r)
-    (hna : ∀ w, (askRelationalScoped a tags).scope ≠ .notAnalysed w) :
-    (((askRelationalScoped a tags).scope = .onlyWarranted ∨ (askRelationalScoped a tags).scope = .warranted) ↔
-        relationalFamCat.SuppIn a (warrantedSet tags)) ∧
-    ((∃ b, (askRelationalScoped a tags).scope = .restsOnAdded b) ↔
-        ¬ relationalFamCat.SuppIn a (unaddedSet tags)) ∧
-    ((∃ b, (askRelationalScoped a tags).scope = .dependsOnUnclassified b) ↔
-        (¬ relationalFamCat.SuppIn a (warrantedSet tags) ∧ relationalFamCat.SuppIn a (unaddedSet tags))) :=
-  label_iff relationalFamCat h hna
+/- **Relational questions**: the scope label of an answered report is the location of the supports.
+For relational questions the "not `notAnalysed`" hypothesis always holds, so the statement is the one
+theorem `B1A06F1.Copy.relational_label_iff` (Research/B1A06F1/RelationalConverse.lean), which carries
+no such hypothesis. -/
 
 /-- **Reference questions over declared suppliers**: the same, with constraints and reports as premises. -/
 theorem supplied_label_iff {a : SuppliedAsk} {tags : List Status} {v : Verdict} {r : SuppliedRoute}

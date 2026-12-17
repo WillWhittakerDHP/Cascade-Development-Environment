@@ -10,17 +10,18 @@ open B1A06.ScopeConverse (ofPoss_possOf_inj possOf possOf_has relationalFamCat)
 /-!
 # B1-A06 (formalizer-1) — the relational scope converse, unconditionally
 
-`B1A06.ScopeConverse.relational_label_iff` (Research/B1A06/ScopeInstances.lean, lab/b1a06 @ 00b8867f)
-assumes the report is not `notAnalysed`.  `B1A06F1.relational_scope_ne_notAnalysed` discharges that
-hypothesis for every relational question.
+The relational converse was first stated in Research/B1A06/ScopeInstances.lean (lab/b1a06 @ 00b8867f)
+under the hypothesis that the report is not `notAnalysed`.  `B1A06F1.relational_scope_ne_notAnalysed`
+discharges that hypothesis for every relational question, so the conditional statement is not kept:
+`relational_label_iff` below is the one statement.
 
 The lab's checker builds only one level of local imports, so `ScopeInstances` (which itself imports
 `ScopeConverse`) cannot be imported here.  The relational half of `ScopeInstances` (`possOf`,
 `possOf_has`, `ofPoss_possOf_inj`, `relationalFamCat`) is therefore copied verbatim below, in the
 namespace `B1A06F1.Copy`, on top of the imported `B1A06.ScopeConverse` (`FamCat`, `label_iff`), with the
-same foundation imports as `ScopeInstances`.  The intended one-line combination against the original is
+same foundation imports as `ScopeInstances`.  The proof is the one-line combination
 
-  `B1A06.ScopeConverse.relational_label_iff h (fun w => relational_scope_ne_notAnalysed _ a tags w)`.
+  `label_iff relationalFamCat h (fun w => relational_scope_ne_notAnalysed _ a tags w)`.
 -/
 
 set_option linter.unusedSectionVars false
@@ -33,7 +34,7 @@ open Cascade Cascade.Answer Cascade.Support B1A06.ScopeConverse
 for every answered relational question (default policy), the scope is `onlyWarranted`/`warranted` iff
 the warranted premises contain a support, `restsOnAdded` iff the unadded premises contain none, and
 `dependsOnUnclassified` iff only the unadded ones do. -/
-theorem relational_label_iff_unconditional {a : RelationalAsk} {tags : List Status} {v : Verdict}
+theorem relational_label_iff {a : RelationalAsk} {tags : List Status} {v : Verdict}
     {r : RelationalRoute} (h : Setting.relational.askWith Setting.relational.default a = .answered v r) :
     (((askRelationalScoped a tags).scope = .onlyWarranted ∨ (askRelationalScoped a tags).scope = .warranted) ↔
         relationalFamCat.SuppIn a (warrantedSet tags)) ∧

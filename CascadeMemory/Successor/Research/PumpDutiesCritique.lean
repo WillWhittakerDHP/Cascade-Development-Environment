@@ -70,7 +70,7 @@ theorem requirementInstalled_open_tol :
 /-- And the claim read on the measurement is determined false, like the requirement. -/
 theorem claimMeasured_field (Γ : Set Hist) (hne : (evidence Γ).Nonempty) :
     Field (evidence Γ) (fun h => decide (κ ≤ meas h)) = {false} :=
-  field_eq_singleton ⟨hne, fun h ⟨_, hm⟩ => by simp [hm, κ]⟩
+  Field.determined_iff.1 ⟨hne, fun h ⟨_, hm⟩ => by simp [hm, κ]⟩
 
 /-! ## 4b. Acceptance: the amendment/admission contrast varies two things at once -/
 

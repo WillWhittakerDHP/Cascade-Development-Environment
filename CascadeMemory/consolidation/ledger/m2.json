@@ -1759,6 +1759,301 @@
    "callers_rewritten": {},
    "why": "fw_of_chain was used only as the reverse half of fw_iff_chain; its proof is now the proof of that direction of the iff, and the header cites fw_iff_chain.",
    "commit": "c2b78dc4f28af2575a79e74c708b95a8a3dd4162"
+  },
+  {
+   "family": "H-a73d067f464bcdf5",
+   "class": "half_of_iff",
+   "decision": "merged",
+   "scope": "unconditional",
+   "survivor": {
+    "name": "Cascade.Standin.family_empty_iff",
+    "file": "Cascade:NATIVE/LEAN/Cascade/Standin.lean"
+   },
+   "deleted": [
+    {
+     "name": "HiddenRoute.Exact.Critique.Γ_empty_of_not_loOK",
+     "file": "CascadeMemory/Successor/Research/HiddenRouteCapCritique.lean",
+     "kind": "theorem"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {
+    "CascadeMemory/Successor/Research/HiddenRouteCapCritique.lean": 1
+   },
+   "why": "The research theorem was the backward half of the adopted iff Cascade.Standin.family_empty_iff; its one use now takes (family_empty_iff p).2 and the half is deleted. Header prose points to the adopted name.",
+   "commit": "PENDING"
+  },
+  {
+   "family": "H-80da8706ba13631f",
+   "class": "half_of_iff",
+   "decision": "merged",
+   "scope": "unconditional",
+   "survivor": {
+    "name": "Cascade.Answer.Field.determined_iff",
+    "file": "Cascade:NATIVE/LEAN/Cascade/Answer/Field.lean"
+   },
+   "deleted": [
+    {
+     "name": "CascadeResearch.B055.field_eq_singleton",
+     "file": "CascadeMemory/Successor/Research/PumpDuties.lean",
+     "kind": "theorem"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {
+    "CascadeMemory/Successor/Research/PumpDuties.lean": 3,
+    "CascadeMemory/Successor/Research/PumpDutiesCritique.lean": 1,
+    "CascadeMemory/Successor/Research/Ladder.lean": 1,
+    "CascadeMemory/Successor/RECOVERIES/B1-A03/Lead.lean": 2
+   },
+   "why": "field_eq_singleton was the forward half of the adopted iff Field.determined_iff; all seven uses (three files not owned by m2: reference rewrites only, plus one open line removed) now take Field.determined_iff.1 and the half is deleted.",
+   "commit": "PENDING"
+  },
+  {
+   "family": "H-458a3b1ada362bb2",
+   "class": "half_of_iff",
+   "decision": "merged",
+   "scope": "unconditional",
+   "survivor": {
+    "name": "Form.Pres.agree_route_iff",
+    "file": "Cascade:NATIVE/LEAN/Form/Identity.lean"
+   },
+   "deleted": [
+    {
+     "name": "LexTrial.senseB_substitute",
+     "file": "CascadeMemory/Successor/COMMISSIONS/CE-02/preserved/lex-trial-route/LexTrial/RouteAgreement.lean",
+     "kind": "theorem"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [
+    {
+     "name": "unnamed example in LexTrial/RouteAgreement.lean",
+     "why": "the trial's prose point \"what sense B licenses\" stays as an example whose proof is the forward half of the adopted iff"
+    }
+   ],
+   "callers_rewritten": {},
+   "why": "senseB_substitute was the forward half of the adopted iff Form.Pres.agree_route_iff with no code user; the name is gone, the statement stays as an unnamed example with its prose, and the later docstring cites the adopted iff.",
+   "commit": "PENDING"
+  },
+  {
+   "family": "G-4ec05edc30bf1ac4",
+   "class": "special_case",
+   "decision": "merged",
+   "scope": "unconditional",
+   "survivor": {
+    "name": "Research.B023.PairwiseShadow.le_join_shadow",
+    "file": "CascadeMemory/Successor/Research/B023/PairwiseShadow.lean"
+   },
+   "deleted": [
+    {
+     "name": "Research.B023.PairwiseShadow.le_join_of_shadow_eq",
+     "file": "CascadeMemory/Successor/Research/B023/PairwiseShadow.lean",
+     "kind": "theorem"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [
+    {
+     "name": "unnamed example in PairwiseShadow.lean",
+     "why": "the remark that join (shadow R) is the largest relation with the shadow of R stays as an example proved by le_join_shadow"
+    }
+   ],
+   "callers_rewritten": {},
+   "why": "le_join_of_shadow_eq was le_join_shadow at a relation with the same shadow (one rewrite), with no user; the name is deleted and the remark kept as an example of the survivor.",
+   "commit": "PENDING"
+  },
+  {
+   "family": "G-ecd43f2bd8365a6b",
+   "class": "special_case",
+   "decision": "merged",
+   "scope": "unconditional",
+   "survivor": {
+    "name": "B1A06F1.Copy.relational_label_iff",
+    "file": "CascadeMemory/Successor/Research/B1A06F1/RelationalConverse.lean"
+   },
+   "deleted": [
+    {
+     "name": "B1A06.ScopeConverse.relational_label_iff",
+     "file": "CascadeMemory/Successor/Research/B1A06/ScopeInstances.lean",
+     "kind": "theorem"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {},
+   "why": "The two theorems had the same conclusion; the ScopeInstances one assumed the report is not notAnalysed, which relational_scope_ne_notAnalysed proves always holds. The conditional theorem (no users) is deleted and the unconditional one takes the one name relational_label_iff (was relational_label_iff_unconditional); prose in both files updated. supplied_label_iff keeps its hypothesis (no such discharge is proved for supplied questions).",
+   "commit": "PENDING"
+  },
+  {
+   "family": "D-44468a046ee9795b",
+   "class": "definitional_copy",
+   "decision": "justified-difference",
+   "scope": "unconditional",
+   "deleted": [],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {},
+   "why": "B3A11.Interfaces.Trap.In is a closed example value of the trap example; the adopted Cascade.Excursion.Unsealed.Face is another example's value that happens to have the same body. A coincidence of closed example values, not one concept; substituting one for the other would make an example depend on an unrelated example (the error of the earlier automatic rounds that this work undid in Grouping and Calibration).",
+   "commit": "PENDING"
+  },
+  {
+   "family": "M-bef796f5bbd01436",
+   "class": "definitional_copy_loose",
+   "decision": "justified-difference",
+   "scope": "unconditional",
+   "deleted": [],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {},
+   "why": "B007.Referent.Qrel (a follow-up question read as a response relation, fun m a => Q a m) and B042.Calibration.canonical (the calibration reporting a winning strategy, fun m π => wins π m) are both the argument swap of a binary relation and nothing more: a two-token body shared by two vocabularies (question/reply against calibration/strategy), each with its own theorems. No common named notion exists to move both to; recorded as a relabelled construction with its own vocabulary.",
+   "commit": "PENDING"
+  },
+  {
+   "family": "B-a1c44db7fa3d32bb",
+   "class": "duplicate_statement_loose",
+   "decision": "untouched",
+   "scope": "unconditional",
+   "deleted": [],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {},
+   "why": "Three statements that a map respecting a relation is constant on its EqvGen classes. The adopted Form.Pres.eqvGen_invariant is the least general (both types in Type) and cannot replace CoherentIdentification.eq_of_eqvGen, which is used at Sort v and with Quot; generalising the adopted one is a foundation change (blocked: foundation is read-only here). The two research copies (B052.eq_of_eqvGen in a recovery file that imports only Mathlib, and CoherentIdentification.eq_of_eqvGen) could be made one by an import; examined, not attempted in the time available.",
+   "commit": "PENDING"
+  },
+  {
+   "family": "B-fbd7d1e64f9758e9",
+   "class": "duplicate_statement_loose",
+   "decision": "justified-difference",
+   "scope": "unconditional",
+   "deleted": [],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {},
+   "why": "The statements differ exactly in what the finder erased: the universe of the strategy type. refines_iff_forall_sufficient quantifies over strategy types in the universe of the outcomes O'; refines_iff_forall_sufficient_modeUniv over strategy types in the universe of the modes M, with a different proof (sections of R' as strategies). Neither is an instance of the other for independent universes, and CalibrationBoundaries states the second precisely as the boundary remark on the first.",
+   "commit": "PENDING"
+  },
+  {
+   "family": "O-990d9d3763f6e4be",
+   "class": "duplicate_statement_reordered",
+   "decision": "justified-difference",
+   "scope": "unconditional",
+   "deleted": [],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {},
+   "why": "Not one statement up to argument order: excluded_mono_L is monotonicity of Excluded in the list L, excluded_mono_Adm monotonicity in the admissible family Adm. They are two different facts about two different arguments.",
+   "commit": "PENDING"
+  },
+  {
+   "family": "E-36b43aa5ebcec2cb",
+   "class": "equivalence_proof",
+   "decision": "justified-difference",
+   "scope": "conditional",
+   "deleted": [],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {},
+   "why": "consistentPlacements_eq_univ holds only under the hypothesis that the empty placement is admissible (h0 : ∅ ∈ Adm); it describes one definition at that condition and there is no second definition to delete. The family has a single member.",
+   "commit": "PENDING"
+  },
+  {
+   "family": "E-38742869ea823559",
+   "class": "equivalence_proof",
+   "decision": "justified-difference",
+   "scope": "conditional",
+   "deleted": [],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {},
+   "why": "V_eq_L_of_finiteBasis equates the viable set V and the limit L only under HasFiniteBasis (finite-witness condition); FiniteWitness.lean is about exactly when they differ, and both definitions are used at about fifty places each. A conditional equivalence between two notions whose gap is the subject of the file.",
+   "commit": "PENDING"
+  },
+  {
+   "family": "E-5a1d6b49173cfedd",
+   "class": "equivalence_proof",
+   "decision": "justified-difference",
+   "scope": "conditional",
+   "deleted": [],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {},
+   "why": "a08_eq_a10_of_closed equates B3A08.Formation.formedAt with B3A11.Formation.a10Proj only under a closure (membership) hypothesis; it is the reconciliation of two commissions' notions at the condition where they agree. Relied on the hypothesis recorded by the finder and the theorem statement; no separating example was looked for.",
+   "commit": "PENDING"
+  },
+  {
+   "family": "E-64d7b8bac0848221",
+   "class": "equivalence_proof",
+   "decision": "justified-difference",
+   "scope": "conditional",
+   "deleted": [],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {},
+   "why": "readings_agree_of_no_replacement equates State.atReportTime and State.atEvalTime only when no replacement happened between the two times; the difference between the two readings under replacement is the point of Transfer.lean.",
+   "commit": "PENDING"
+  },
+  {
+   "family": "E-6fd81682db56c306",
+   "class": "equivalence_proof",
+   "decision": "justified-difference",
+   "scope": "conditional",
+   "deleted": [],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {},
+   "why": "Pne_eq_P equates HorizonSimulation.Pne with ChoicePredecessor.P only under NoEmptyResp; Pne is the predecessor restricted to non-empty responses, a different operator when empty responses exist.",
+   "commit": "PENDING"
+  },
+  {
+   "family": "E-9308d36f076f7155",
+   "class": "equivalence_proof",
+   "decision": "justified-difference",
+   "scope": "conditional",
+   "deleted": [],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {},
+   "why": "TwoReport.gap and Witness.free are closed example systems of two different files; the finder linked them through an unfolded body in a theorem with three hypotheses. Coinciding example values, not a duplicated definition. Not examined beyond the finder evidence and the two definitions.",
+   "commit": "PENDING"
+  },
+  {
+   "family": "E-e87a0a75595e0ca5",
+   "class": "equivalence_proof",
+   "decision": "justified-difference",
+   "scope": "conditional",
+   "deleted": [],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {},
+   "why": "FinitePenalty.cZero and RankedRuns.TwoReport.gap are example values of two unrelated subjects linked only by an unfolded body inside a theorem; a coincidence of closed example values. Not examined beyond the finder evidence.",
+   "commit": "PENDING"
+  },
+  {
+   "family": "E-f323889749a28325",
+   "class": "equivalence_proof",
+   "decision": "justified-difference",
+   "scope": "conditional",
+   "deleted": [],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {},
+   "why": "Discrimination.Critique.κb and RankedRuns.TwoReport.gap are example values of two unrelated subjects linked only by an unfolded body inside a theorem; a coincidence of closed example values. Not examined beyond the finder evidence.",
+   "commit": "PENDING"
+  },
+  {
+   "family": "E-bb4d72df6eaf4b57",
+   "class": "equivalence_proof",
+   "decision": "justified-difference",
+   "scope": "conditional",
+   "deleted": [],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {},
+   "why": "deadbeat_exact says the observer's estimate est equals the true trajectory traj from the deadbeat time on and under an initial-condition hypothesis; the estimate and the thing estimated are different objects that agree only then, which is the theorem's content.",
+   "commit": "PENDING"
   }
  ]
 }

@@ -77,9 +77,9 @@ theorem senseB_trans {P : Form.Pres} {G H K : Form.Comp}
     Cascade.Agreement.Agree (Form.Pres.routeObs P) G K :=
   (Cascade.Agreement.agree_equivalence _).trans h₁ h₂
 
-/-- What sense B licenses: substituting one completion for the other in any bounded route
-question. -/
-theorem senseB_substitute {P : Form.Pres} {G H : Form.Comp}
+/- What sense B licenses: substituting one completion for the other in any bounded route
+question.  This is the forward half of the adopted `Form.Pres.agree_route_iff`. -/
+example {P : Form.Pres} {G H : Form.Comp}
     (h : Cascade.Agreement.Agree (Form.Pres.routeObs P) G H) (S T : List Nat) (ℓ : Nat) :
     P.Ans G S T ℓ ↔ P.Ans H S T ℓ :=
   Form.Pres.agree_route_iff.1 h S T ℓ
@@ -118,7 +118,7 @@ def routeAgreeRoute (P : Form.Pres) : Route Unit (Form.Comp × Form.Comp) Bool (
     · cases h
 
 /-- The correspondence preserves what passages use from sense B: an answer `true` of this route
-is route agreement of the two completions, so `senseB_substitute` applies to it. -/
+is route agreement of the two completions, so the forward half of `Form.Pres.agree_route_iff` applies to it. -/
 theorem routeAgreeRoute_true {P : Form.Pres} {G H : Form.Comp}
     (h : (routeAgreeRoute P).exec (G, H) = .answer true) :
     Cascade.Agreement.Agree (Form.Pres.routeObs P) G H :=

@@ -4,8 +4,8 @@ import Research.HiddenRouteCapExamples
 
 Edge cases and the prose-only claims of the card:
 * `forced_exact` — with consistent facts, a slot is in every completion iff it is in `forced p`
-  ("no other slot is forced"), and `Γ_empty_of_not_loOK` — without them every slot is vacuously
-  forced;
+  ("no other slot is forced"), and the adopted `Cascade.Standin.family_empty_iff` — without them
+  every slot is vacuously forced;
 * `LoOKNeeded.witness` — the `p.loOK` conjunct of `capped_yes_iff` cannot be dropped;
 * `no_served_jointly` — one completion `(forced p, p.known)` serves every question whose no is
   possible under the cap;
@@ -16,14 +16,6 @@ Edge cases and the prose-only claims of the card:
 namespace HiddenRoute.Exact.Critique
 open Cascade Cascade.Standin Prep Reduce HiddenRoute HiddenRoute.Exact
 variable {n : Nat}
-
-theorem Γ_empty_of_not_loOK (p : Standin n) (h : p.loOK = false) : p.Γ = ∅ := by
-  ext c
-  simp only [Set.mem_empty_iff_false, iff_false]
-  intro hc
-  have := ((edges_family p c.2).mp ⟨c.1, hc⟩).1
-  rw [h] at this
-  exact Bool.false_ne_true this
 
 /-- "No other slot is forced", as a theorem: with consistent facts, `forced p` is exactly the set
 of slots present in every completion. -/
@@ -81,7 +73,7 @@ theorem witness :
       ¬ ∃ c ∈ capped p ∅ 0, ULinkQ 2 1 [0] [1] c.2 := by
   refine ⟨⟨_, route, by decide⟩, ?_⟩
   rintro ⟨c, ⟨hc, -⟩, -⟩
-  have := Γ_empty_of_not_loOK p (by decide)
+  have := (family_empty_iff p).2 (by decide)
   rw [this] at hc
   exact hc
 

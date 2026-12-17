@@ -78,16 +78,6 @@ def LocalOn {ι : Type} {X : ι → Type} {V : Type} (Γ : Set (∀ i, X i)) (W 
     (D : (∀ i, X i) → V) : Prop :=
   ∀ x ∈ Γ, ∀ y ∈ Γ, (∀ i ∈ W, x i = y i) → D x = D y
 
-theorem field_eq_singleton {M A : Type} {Γ : Set M} {q : M → A} {a : A}
-    (h : Field.Determined Γ q a) : Field Γ q = {a} := by
-  unfold Field
-  ext b
-  constructor
-  · rintro ⟨m, hm, rfl⟩; exact h.2 m hm
-  · rintro rfl
-    obtain ⟨m, hm⟩ := h.1
-    exact ⟨m, hm, h.2 m hm⟩
-
 /-! ## 1. The obstructed pump: who bears "deliver"? -/
 
 namespace Obstructed
@@ -446,17 +436,17 @@ theorem actual_readings :
 
 theorem requirement_field (Γ : Set Hist) (hne : (evidence Γ).Nonempty) :
     Field (evidence Γ) asRequirement = {some .breached} :=
-  field_eq_singleton ⟨hne, fun h ⟨_, hm⟩ => by simp [asRequirement, hm, κ]⟩
+  Field.determined_iff.1 ⟨hne, fun h ⟨_, hm⟩ => by simp [asRequirement, hm, κ]⟩
 
 /-- Under exact measurement the claim's field on the evidence is `{false}`. -/
 theorem claim_field_exact : Field (evidence exactLaw) asClaim = {false} :=
-  field_eq_singleton ⟨⟨actual, actual_exact⟩, fun h ⟨hl, hm⟩ => by
+  Field.determined_iff.1 ⟨⟨actual, actual_exact⟩, fun h ⟨hl, hm⟩ => by
     have hl' : h.1 = h.2 := hl
     have hm' : h.2.val = 1 := hm
     simp [asClaim, cap, κ, hl', hm']⟩
 
 theorem recommendation_field (Γ : Set Hist) (hne : Γ.Nonempty) : Field Γ asRecommendation = {none} :=
-  field_eq_singleton ⟨hne, fun _ _ => rfl⟩
+  Field.determined_iff.1 ⟨hne, fun _ _ => rfl⟩
 
 /-- Boundary: with a tolerance, the requirement stays breached on the evidence but the claim is open. -/
 theorem claim_open_tol : Field.Underdetermined (evidence tolLaw) asClaim :=
