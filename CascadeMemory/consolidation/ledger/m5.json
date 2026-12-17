@@ -1524,7 +1524,7 @@
     "CascadeMemory/Successor/COMMISSIONS/B3-A03/identity/CriticProbe.lean": 2
    },
    "why": "the critic probe carried verbatim copies because Identity.lean and Hybrid.lean were not importable; in the tree they are, so the probe imports them and is stated over their definitions",
-   "commit": "PENDING",
+   "commit": "10d51047a3183d25c8eb79c4487f5a47d09fa5f2",
    "class": "definitional_copy",
    "scope": "unconditional"
   },
@@ -1548,7 +1548,7 @@
     "CascadeMemory/Successor/COMMISSIONS/B3-A03/identity/CriticProbe.lean": 2
    },
    "why": "the critic probe carried verbatim copies because Identity.lean and Hybrid.lean were not importable; in the tree they are, so the probe imports them and is stated over their definitions",
-   "commit": "PENDING",
+   "commit": "10d51047a3183d25c8eb79c4487f5a47d09fa5f2",
    "class": "definitional_copy",
    "scope": "unconditional"
   },
@@ -1572,7 +1572,7 @@
     "CascadeMemory/Successor/COMMISSIONS/B3-A03/identity/CriticProbe.lean": 2
    },
    "why": "the critic probe carried verbatim copies because Identity.lean and Hybrid.lean were not importable; in the tree they are, so the probe imports them and is stated over their definitions",
-   "commit": "PENDING",
+   "commit": "10d51047a3183d25c8eb79c4487f5a47d09fa5f2",
    "class": "definitional_copy",
    "scope": "unconditional"
   },
@@ -1596,7 +1596,7 @@
     "CascadeMemory/Successor/COMMISSIONS/B3-A03/identity/CriticProbe.lean": 2
    },
    "why": "the critic probe carried verbatim copies because Identity.lean and Hybrid.lean were not importable; in the tree they are, so the probe imports them and is stated over their definitions",
-   "commit": "PENDING",
+   "commit": "10d51047a3183d25c8eb79c4487f5a47d09fa5f2",
    "class": "definitional_copy",
    "scope": "unconditional"
   },
@@ -1620,7 +1620,7 @@
     "CascadeMemory/Successor/COMMISSIONS/B3-A03/identity/CriticProbe.lean": 2
    },
    "why": "the critic probe carried verbatim copies because Identity.lean and Hybrid.lean were not importable; in the tree they are, so the probe imports them and is stated over their definitions",
-   "commit": "PENDING",
+   "commit": "10d51047a3183d25c8eb79c4487f5a47d09fa5f2",
    "class": "definitional_copy",
    "scope": "unconditional"
   },
@@ -1649,7 +1649,7 @@
     "CascadeMemory/Successor/COMMISSIONS/B3-A03/identity/CriticProbe.lean": 3
    },
    "why": "the critic probe carried verbatim copies because Identity.lean and Hybrid.lean were not importable; in the tree they are, so the probe imports them and is stated over their definitions",
-   "commit": "PENDING",
+   "commit": "10d51047a3183d25c8eb79c4487f5a47d09fa5f2",
    "class": "definitional_copy",
    "scope": "unconditional"
   },
@@ -1673,7 +1673,7 @@
     "CascadeMemory/Successor/COMMISSIONS/B3-A03/identity/CriticProbe.lean": 2
    },
    "why": "the critic probe carried verbatim copies because Identity.lean and Hybrid.lean were not importable; in the tree they are, so the probe imports them and is stated over their definitions",
-   "commit": "PENDING",
+   "commit": "10d51047a3183d25c8eb79c4487f5a47d09fa5f2",
    "class": "definitional_copy",
    "scope": "unconditional"
   },
@@ -1697,7 +1697,7 @@
     "CascadeMemory/Successor/COMMISSIONS/B3-A03/identity/CriticProbe.lean": 2
    },
    "why": "the critic probe carried verbatim copies because Identity.lean and Hybrid.lean were not importable; in the tree they are, so the probe imports them and is stated over their definitions",
-   "commit": "PENDING",
+   "commit": "10d51047a3183d25c8eb79c4487f5a47d09fa5f2",
    "class": "definitional_copy",
    "scope": "unconditional"
   },
@@ -1721,7 +1721,7 @@
     "CascadeMemory/Successor/COMMISSIONS/B3-A03/identity/CriticProbe.lean": 2
    },
    "why": "the critic probe carried verbatim copies because Identity.lean and Hybrid.lean were not importable; in the tree they are, so the probe imports them and is stated over their definitions",
-   "commit": "PENDING",
+   "commit": "10d51047a3183d25c8eb79c4487f5a47d09fa5f2",
    "class": "definitional_copy",
    "scope": "unconditional"
   },
@@ -1770,8 +1770,67 @@
      "kind": "definition"
     }
    ],
-   "commit": "PENDING",
+   "commit": "10d51047a3183d25c8eb79c4487f5a47d09fa5f2",
    "class": "engine_judgment"
+  },
+  {
+   "family": "D-20a3586481edd2d2",
+   "decision": "merged",
+   "survivor": {
+    "name": "B3A06.Filter.post",
+    "file": "CascadeMemory/Successor/COMMISSIONS/B3-A06/observability/Filter.lean"
+   },
+   "deleted": [
+    {
+     "name": "B3A13.Change.post",
+     "file": "CascadeMemory/Successor/COMMISSIONS/B3-A13/state/Change.lean",
+     "kind": "definition"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {
+    "CascadeMemory/Successor/COMMISSIONS/B3-A13/state/Change.lean": 9,
+    "CascadeMemory/Successor/COMMISSIONS/B3-A06/observability/CriticProbe.lean": 1
+   },
+   "why": "the successor family of a set under a step relation, defined once in B3-A06; B3-A13 Change imports it (its update is post τ A ∩ φ over the same post)",
+   "commit": "PENDING",
+   "class": "definitional_copy",
+   "scope": "unconditional"
+  },
+  {
+   "family": "D-1f85510610905075",
+   "decision": "merged",
+   "survivor": {
+    "name": "B3A13.Change.Table.bookOn",
+    "file": "CascadeMemory/Successor/COMMISSIONS/B3-A13/state/Change.lean"
+   },
+   "deleted": [
+    {
+     "name": "A011.RankedRuns.BookMagazine.bookOn",
+     "file": "CascadeMemory/Successor/Research/RankedRuns/BookMagazine.lean",
+     "kind": "abbrev"
+    },
+    {
+     "name": "A011.RankedRuns.BookMagazine.C",
+     "file": "CascadeMemory/Successor/Research/RankedRuns/BookMagazine.lean",
+     "kind": "abbrev"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [
+    {
+     "name": "name",
+     "why": "why"
+    }
+   ],
+   "callers_rewritten": {
+    "CascadeMemory/Successor/Research/RankedRuns/BookMagazine.lean": 22
+   },
+   "why": "A011 BookMagazine is the ranked-run reading of B3-A13's book-and-magazine example (its header says so) and had its own copies of the state type C and of bookOn; it now imports Change and uses them. The two differed only technically (abbrev versus def): the survivor is made an abbrev, which BookMagazine's DecidablePred instances need and Change's proofs do not mind. onlyBook stays two things: a Prop law in Change, an ℕ∞ cost law in BookMagazine",
+   "commit": "PENDING",
+   "class": "definitional_copy",
+   "scope": "unconditional"
   }
  ]
 }

@@ -2,6 +2,7 @@ import Mathlib.Data.Set.Image
 import Mathlib.Data.Set.Prod
 import Mathlib.Tactic
 import Research.B027.HistoryRecords
+import COMMISSIONS.«B3-A06».observability.Filter
 
 open B027.HistoryRecords.B3A13Copy (before lawful present)
 
@@ -66,8 +67,9 @@ namespace B3A13.Change
 
 variable {W : Type}
 
-/-- Conditions reachable from a possible condition in `A` under the supplied change law `τ`. -/
-def post (τ : W → W → Prop) (A : Set W) : Set W := {w' | ∃ w ∈ A, τ w w'}
+/- `post τ A` — the conditions reachable from a possible condition in `A` under the supplied change
+law `τ` — is B3-A06's successor family `B3A06.Filter.post`. -/
+open B3A06.Filter (post)
 
 /-- Revision: the grounds now also include `φ`; the subject is unchanged. -/
 def revise (A φ : Set W) : Set W := A ∩ φ
@@ -170,8 +172,9 @@ abbrev C := Bool × Bool
 /-- Exactly one of them is on the table. -/
 def A : Set C := {w | w.1 ≠ w.2}
 
-/-- The book is on the table. -/
-def bookOn : Set C := {w | w.1 = true}
+/-- The book is on the table.  (Reducible: A011's ranked-run reading of this example decides
+membership in it by instance.) -/
+abbrev bookOn : Set C := {w | w.1 = true}
 
 /-- Only the book may have moved. -/
 def onlyBook (w w' : C) : Prop := w'.2 = w.2
