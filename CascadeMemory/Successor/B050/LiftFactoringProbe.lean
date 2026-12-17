@@ -6,7 +6,8 @@ import B050.Disturb
 
 1. A new case dimension that arrives with a *factoring* new test can help relative to the original
    problem's test set: the help is the test's, not the dimension's (§5 wording).
-2. In `maxSettleableDisjoint_of_coarsest` the singleton hypothesis is implied by sufficiency of `L`.
+2. In `maxSettleableDisjoint_of_coarsest` the singleton hypothesis is implied by sufficiency of `L`
+   (the theorem is now stated without it).
 3. In the destruction model, one-way destruction makes order matter inside a strategy.
 -/
 
@@ -48,19 +49,10 @@ theorem unlifted_test_settles :
   (settleable_lift_iff π (fun x => ⟨(x, false), rfl⟩) R0 (fun _ x => x) Set.univ 1 Set.univ).mp
     lifted_with_factoring_test_settles
 
-/-! ## 2. Singletons are settleable whenever any report suffices -/
+/-! ## 2. Singletons are settleable whenever any report suffices
 
-theorem singleton_of_reportSuffices {X Y ι O β : Type} {R : X → Y → Prop} {t : ι → X → O}
-    {A : Set ι} {n : ℕ} {Γ : Set X} {L : X → β} (h : ReportSuffices R t A n Γ L) :
-    ∀ x ∈ Γ, Settleable R t A n {x} := by
-  intro x hx
-  refine settleable_subset ?_ (h (L x))
-  intro z hz; rw [hz]; exact ⟨hx, rfl⟩
-
-theorem maxSettleableDisjoint_of_coarsest' {X Y ι O β : Type} {R : X → Y → Prop}
-    {t : ι → X → O} {A : Set ι} {n : ℕ} {Γ : Set X} {L : X → β}
-    (hL : CoarsestSufficient R t A n Γ L) : MaxSettleableDisjoint R t A n Γ :=
-  maxSettleableDisjoint_of_coarsest (singleton_of_reportSuffices hL.1) hL
+`B050.Remedy.singleton_of_reportSuffices`; `maxSettleableDisjoint_of_coarsest` is accordingly stated
+without the singleton hypothesis (`B050/LeastReport.lean`). -/
 
 /-! ## 3. One-way destruction: order matters inside a strategy -/
 

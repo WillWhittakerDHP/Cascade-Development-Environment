@@ -172,6 +172,11 @@ theorem nonrectangular_counterexample :
 
 end NonRect
 
+/-! ## A4: two released families are instances -/
+
+/-- The licence of both released instances below: every landing but `3`. -/
+abbrev LicX (x : ℕ) : Prop := x ≠ 3
+
 /-! ## A4 (i): `Organization.Integrated.Γ` is an instance -/
 
 namespace Integrated
@@ -185,8 +190,6 @@ def A (x : ℕ) : Set (Bool × AClass) :=
 /-- The record at the landing (`CompatS` + `OutEv`): the landing is in `S`. -/
 def R : Bool × AClass → Prop := fun a => a.1 = true
 
-abbrev LicX (x : ℕ) : Prop := x ≠ 3
-
 theorem A_nonempty (x : ℕ) : (A x).Nonempty :=
   ⟨(false, .liner), by simp [A, Cross]⟩
 
@@ -198,7 +201,8 @@ def enc (s : Sit) : ℕ × (ℕ → Bool × AClass) := (s.land, fun x => (s.inS 
 def dec (p : ℕ × (ℕ → Bool × AClass)) : Sit :=
   ⟨p.1, p.1, true, fun x => (p.2 x).1, fun x => (p.2 x).2, fun _ => false⟩
 
-/-- **The landing field of `Γ` is the field of the element family.** -/
+/-- **The landing field of `Γ` is the field of the element family**: the cross-check with the
+released computation through the interface. -/
 theorem landField_eq_elementField :
     Field Γ Sit.land = Field (elementFamily A LicX R) Prod.fst := by
   refine field_eq_of_codes Γ Sit.land A LicX R enc dec ?_ ?_
@@ -227,12 +231,6 @@ theorem reach_eq : {x | LicX x ∧ x ∈ reachSet A R} = {1} := by
   · rintro rfl
     exact ⟨by decide, (true, .body), ⟨trivial, fun h => absurd (Or.inr (Or.inl rfl)) h,
       fun h => absurd h (by decide)⟩, rfl⟩
-
-
-/-- Cross-check with the released computation through the interface. -/
-theorem agrees_with_release :
-    Field (elementFamily A LicX R) Prod.fst = Field Γ Sit.land := by
-  rw [landField_eq_elementField]
 
 /-! ### A2 on this instance: the assembly perspective is the eliminable coordinate -/
 
@@ -303,8 +301,6 @@ def A₁ (x : ℕ) : Set Bool := {b | (x = 2 → b = false) ∧ (¬ Named x → 
 /-- Perspective B (body bit): `PerspB` at `p₁ = 0`. -/
 def A₂ (x : ℕ) : Set Bool := {b | x = 0 → b = false}
 
-abbrev LicX (x : ℕ) : Prop := x ≠ 3
-
 def R₁ : Bool → Prop := (· = true)
 def R₂ : Bool → Prop := (· = true)
 
@@ -363,7 +359,9 @@ theorem landField_by_formula : Field Γ Sit.land = {1} := by
     · exact absurd h h3
   · rintro rfl; decide
 
-theorem agrees_with_release : Field.Determined Γ Sit.land 1 :=
+/-- The formula agrees with the release: `Organization.Indispensable.landing_determined`, proved
+again from `landField_by_formula`. -/
+example : Field.Determined Γ Sit.land 1 :=
   Field.determined_iff.2 landField_by_formula
 
 end Indispensable
