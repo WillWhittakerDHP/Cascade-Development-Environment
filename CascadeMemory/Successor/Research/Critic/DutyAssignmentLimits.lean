@@ -47,7 +47,7 @@ theorem separates_all_iff_injective {H V : Type*} (p : H → V) :
     have := (exact_rule_exists_iff _ _ _).1 (h {z | z = x}) x trivial y trivial hxy rfl
     exact this.symm
   · intro hp G
-    exact separates_of_injective Set.univ G hp
+    exact LawTransport.descends_of_injective Set.univ hp G
 
 /-- A single target can be decided by a non-injective record. -/
 theorem separates_not_injective :

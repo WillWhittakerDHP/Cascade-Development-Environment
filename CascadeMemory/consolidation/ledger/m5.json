@@ -2460,7 +2460,7 @@
    "retained": [],
    "callers_rewritten": {},
    "why": "The critic's statement is the instance of down_order_iff_resolves at an inhabited M (then O₂ is inhabited). It had no users; it stays in the critic's file as an unnamed example with the critic's prose.",
-   "commit": "PENDING",
+   "commit": "b65f94030bb8baaef2b10c6517d94d8e7f5f86e2",
    "class": "duplicate_statement_reordered",
    "scope": "unconditional"
   },
@@ -2487,7 +2487,7 @@
    ],
    "callers_rewritten": {},
    "why": "Same pair as in G-2bf8c6ebde98980c: the finite-value copy was a special case of realized_W_of_finite and is deleted; the countable-index theorem realized_canon_univ_countable is an independent sufficient condition and stays (see that entry).",
-   "commit": "PENDING",
+   "commit": "b65f94030bb8baaef2b10c6517d94d8e7f5f86e2",
    "class": "duplicate_statement_reordered",
    "scope": "unconditional"
   },
@@ -2511,7 +2511,7 @@
     "CascadeMemory/Successor/Research/B065/WindowRealization.lean": 1
    },
    "why": "exact_of_finite_closed was the one-line instance of exact_of_compact_closed at finite discrete value types; its only use (the consistency-check example) calls the general theorem.",
-   "commit": "PENDING",
+   "commit": "b65f94030bb8baaef2b10c6517d94d8e7f5f86e2",
    "class": "duplicate_statement_reordered",
    "scope": "unconditional"
   },
@@ -2535,7 +2535,7 @@
     "CascadeMemory/Successor/Research/B006/Grounds.lean": 3
    },
    "why": "Same statement about Organization.Incidence.exImg; Grounds imports B004.OverlapResolution, so its copy is deleted and its uses resolve to B004's (the upstream one; done together with O-51caf009a0f9edea).",
-   "commit": "PENDING",
+   "commit": "b65f94030bb8baaef2b10c6517d94d8e7f5f86e2",
    "class": "duplicate_statement_reordered",
    "scope": "unconditional"
   },
@@ -2557,7 +2557,7 @@
    "retained": [],
    "callers_rewritten": {},
    "why": "Same statement as the adopted theorem, with no users; the re-derivation from the general theory is kept as an unnamed example (second proof of the survivor).",
-   "commit": "PENDING",
+   "commit": "b65f94030bb8baaef2b10c6517d94d8e7f5f86e2",
    "class": "duplicate_statement_loose",
    "scope": "unconditional"
   },
@@ -2579,9 +2579,60 @@
    "retained": [],
    "callers_rewritten": {},
    "why": "Same statement as the adopted theorem, with no users; the re-derivation via graft_least is kept as an unnamed example (second proof of the survivor).",
-   "commit": "PENDING",
+   "commit": "b65f94030bb8baaef2b10c6517d94d8e7f5f86e2",
    "class": "duplicate_statement_loose",
    "scope": "unconditional"
+  },
+  {
+   "family": "O-d6a46cc2ef948d68",
+   "decision": "merged",
+   "survivor": {
+    "name": "LawTransport.descends_of_injective",
+    "file": "CascadeMemory/Successor/Research/LawTransport/PipesOutlets.lean"
+   },
+   "deleted": [
+    {
+     "name": "Duty.separates_of_injective",
+     "file": "CascadeMemory/Successor/Research/DutyAssignment/WeakestRule.lean",
+     "kind": "theorem"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {
+    "CascadeMemory/Successor/Research/DutyAssignment/WeakestRule.lean": 1,
+    "CascadeMemory/Successor/Research/Critic/DutyAssignmentLimits.lean": 1
+   },
+   "why": "Found by the rescan after Duty.Separates was merged into LawTransport.Descends: the two became the same statement (argument order differs). WeakestRule imports LawTransport.PipesOutlets and the two callers use descends_of_injective. Not one of the 110 assigned families.",
+   "commit": "PENDING",
+   "class": "duplicate_statement_reordered",
+   "scope": "unconditional",
+   "from": "rescan"
+  },
+  {
+   "family": "S-56a0fb581bd1da18",
+   "decision": "merged",
+   "survivor": {
+    "name": "B3A08.Step.Compose.Q_total",
+    "file": "CascadeMemory/Successor/COMMISSIONS/B3-A08/organized/Step.lean"
+   },
+   "deleted": [
+    {
+     "name": "B031.FeedbackWarrants.Multiplicity.Q_total",
+     "file": "CascadeMemory/Successor/Research/Organized/FeedbackWarrants.lean",
+     "kind": "theorem"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {
+    "CascadeMemory/Successor/Research/Organized/FeedbackWarrants.lean": 1
+   },
+   "why": "Found by the rescan: FeedbackWarrants re-proved totality of the very same Q (it opens B3A08.Step.Compose (E2 Q par)); the copy is deleted and whole_two cites Compose.Q_total. Not one of the 110 assigned families.",
+   "commit": "PENDING",
+   "class": "duplicate_statement",
+   "scope": "unconditional",
+   "from": "rescan"
   }
  ]
 }

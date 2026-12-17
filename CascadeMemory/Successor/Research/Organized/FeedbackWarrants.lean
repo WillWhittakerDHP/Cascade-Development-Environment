@@ -266,17 +266,7 @@ theorem P_total (E : Set E2) : ∃! G, Consistent P E G := by
       by_cases h : false ∈ E ∪ G <;> simp [P, h] at this
     rw [hG]; simp [P, ha, hg]
 
-theorem Q_total (E : Set E2) : ∃! G, Consistent Q E G := by
-  classical
-  by_cases hb : true ∈ E
-  · refine ⟨{false}, by simp [Consistent, Q, hb], fun G hG => ?_⟩
-    rw [hG]; simp [Q, hb]
-  · refine ⟨∅, by simp [Consistent, Q, hb], fun G hG => ?_⟩
-    have hg : true ∉ G := by
-      intro hg
-      have : true ∈ Q (E ∪ G) := hG ▸ hg
-      by_cases h : true ∈ E ∪ G <;> simp [Q, h] at this
-    rw [hG]; simp [Q, hb, hg]
+/-! `Q` is B3-A08's `Compose.Q`, so its totality is `B3A08.Step.Compose.Q_total`. -/
 
 /-- **The composite's consistent steps at the empty stimulus are exactly `∅` and `{a, b}`.** -/
 theorem whole_consistent_iff (G : Set E2) :
@@ -306,7 +296,7 @@ theorem whole_consistent_iff (G : Set E2) :
 theorem whole_two :
     (∀ E, ∃! G, Consistent P E G) ∧ (∀ E, ∃! G, Consistent Q E G) ∧
       {G | Consistent (par P Q) ∅ G} = {∅, Set.univ} ∧ (∅ : Set E2) ≠ Set.univ := by
-  refine ⟨P_total, Q_total, ?_, ?_⟩
+  refine ⟨P_total, B3A08.Step.Compose.Q_total, ?_, ?_⟩
   · ext G; simp [whole_consistent_iff]
   · intro h
     have : true ∈ (Set.univ : Set E2) := trivial

@@ -2,6 +2,7 @@ import Mathlib.Data.Set.Prod
 import Mathlib.Data.Set.Image
 import Mathlib.Tactic.Common
 import Research.LawTransport.Basic
+import Research.LawTransport.PipesOutlets
 
 /-!
 # Duty assignment I: the weakest sufficient rule judged on recorded facts (B056, item 1)
@@ -95,17 +96,10 @@ theorem passes_eq_iff_separates (L G : Set H) (p : H → V) :
   · intro hacc
     exact Set.Subset.antisymm (passes_subset L G p) fun h hh => ⟨hh.1, hacc h hh⟩
 
-/-- An injective record separates. -/
-theorem separates_of_injective (L G : Set H) {p : H → V} (hp : Function.Injective p) :
-    Descends L p G := by
-  rw [exact_rule_exists_iff]
-  intro h _ h' _ hpp hG
-  exact hp hpp ▸ hG
-
 /-- (1e) Renaming the whole: judged on the whole history, the weakest sufficient rule passes
 exactly `L ∩ G`. -/
 theorem passes_id (L G : Set H) : passes L G id = L ∩ G :=
-  (passes_eq_iff_separates L G id).2 (separates_of_injective L G Function.injective_id)
+  (passes_eq_iff_separates L G id).2 (LawTransport.descends_of_injective L Function.injective_id G)
 
 /-- (1e) Renaming the whole, indicator form: judged on the single fact "the service succeeds",
 the weakest sufficient rule passes exactly `L ∩ G`. -/
