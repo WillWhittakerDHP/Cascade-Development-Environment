@@ -1415,6 +1415,9 @@ class LabSource(unittest.TestCase):
                         self.skipTest(INAPPLICABLE + "the index gives no runnable example for this entry")
                     if c.get("pin") and c["pin"] != FID:
                         self.skipTest(INAPPLICABLE + f"pinned to foundation {c['pin']}; {FID} is selected")
+                    absent = [f for f in c.get("repository", []) if not (ROOT.parent / f).is_file()]
+                    if absent:                               # 1.19.0: an instrument whose substance is the repository's
+                        self.skipTest(INAPPLICABLE + f"this Lab is not in a repository checkout that holds {absent[0]}")
                     if c["needs"] == "lean" and not lean_ready():
                         self.skipTest("Lean/N build unavailable or --lean not given: UNPERFORMED, not passed")
                     p = subprocess.run(c["example"], shell=True, cwd=cwd, capture_output=True, text=True, env=e)
@@ -1723,6 +1726,97 @@ class DirCompare(unittest.TestCase):
                 if e["obligations"]:
                     self.assertIn("not established", r["obligations"]["interchangeable"])
                 self.assertIn("Mode B", cmp.markdown(r))
+
+
+class ExistingMathematics(unittest.TestCase):
+    """CascadeLab 1.19.0 (CE-36): `cascadelab existing` is CascadeMemory/consolidation/existing.py of the same checkout,
+    unchanged.  The Lab adds no lookup of its own, so the full-answer check is identity with the script: the same
+    bytes on both streams and the same exit status, whatever the committed index holds when it is refreshed.  The
+    script's own behaviour is tested beside it (CascadeMemory/consolidation/tests/existing_test.py)."""
+    CONS = ROOT.parent / "CascadeMemory" / "consolidation"
+    KNOWN = "Cascade.Observation.Resolves"           # a definition of the adopted foundation; the index example
+    IN_REPOSITORY = unittest.skipUnless((CONS / "existing.py").is_file(), INAPPLICABLE + "this Lab is not in a "
+                                        "repository checkout that holds CascadeMemory/consolidation/existing.py")
+
+    @staticmethod
+    def run_py(target, *args, cwd=None):
+        p = subprocess.run([sys.executable, "-I", "-B", str(target), *args], capture_output=True, text=True, cwd=cwd)
+        return p.returncode, p.stdout, p.stderr
+
+    def lab(self, *args, lab=ROOT, cwd=None):
+        return self.run_py(lab / "bin" / "cascadelab", *args, cwd=cwd)
+
+    def stand_in(self, td, with_script):
+        """A checkout holding this Lab's code and, if asked, the consolidation scripts, but never their index."""
+        root = Path(td) / "checkout"
+        shutil.copytree(ROOT / "cascadelab", root / "CascadeLab" / "cascadelab", ignore=shutil.ignore_patterns("__pycache__"))
+        shutil.copytree(ROOT / "bin", root / "CascadeLab" / "bin")
+        if with_script:
+            (root / "CascadeMemory" / "consolidation").mkdir(parents=True)
+            for f in self.CONS.iterdir():
+                if f.suffix == ".py" or f.name == "settings.json":
+                    shutil.copy(f, root / "CascadeMemory" / "consolidation" / f.name)
+        return root
+
+    @IN_REPOSITORY
+    def test_every_answer_is_the_scripts_own(self):
+        code, out, err = self.lab("existing", "name", self.KNOWN)
+        self.assertEqual((code, err), (0, ""))
+        d = json.loads(out)
+        self.assertEqual((d["asked"], d["matched"]), (self.KNOWN, "exact"))
+        self.assertTrue({"tree", "revision", "foundation", "generated_at"} <= set(d["index"]))   # every answer says which index
+        self.assertEqual(d["declarations"][0]["name"], self.KNOWN)
+        self.assertTrue({"copies", "families", "digest", "file"} <= set(d["declarations"][0]))
+        fams = [f["id"] for x in d["declarations"] for f in x["families"]]
+        asks = [["name", self.KNOWN], ["name", self.KNOWN, "--callers"], ["name", "Resolves", "--limit", "2"],
+                ["coverage"], ["residuals", "--limit", "1"], ["family", "no-family-has-this-id"], ["no-such-subcommand"],
+                ["-h"], []] + [["family", i] for i in fams[:1]]
+        with tempfile.TemporaryDirectory() as td:            # from another directory: the checkout is the Lab's own
+            for a in asks:
+                with self.subTest(args=a):
+                    self.assertEqual(self.lab("existing", *a, cwd=td), self.run_py(self.CONS / "existing.py", *a, cwd=td))
+            a = ["--index", td, "name", self.KNOWN]          # a leading option is the script's, not the Lab's …
+            want = self.run_py(self.CONS / "existing.py", *a)
+            self.assertEqual(self.lab("existing", *a), want)
+            self.assertEqual(self.lab("--foundation", FID, "existing", *a), want)        # … after a Lab option too
+        self.assertEqual(self.lab("existing", "family", "no-family-has-this-id")[0], 4)  # the script's status, not 0
+
+    @IN_REPOSITORY
+    def test_adverse_unknown_name_is_none_and_says_what_that_means(self):
+        code, out, err = self.lab("existing", "name", "CascadeLab.Adverse.NoSuchDeclaration")
+        d = json.loads(out)
+        self.assertEqual((code, d["matched"], d["declarations"]), (0, "none", []))    # the script answers; exit 0 is its
+        self.assertNotIn("deleted", d)
+        self.assertIn("not in the index", d["note"])          # an absence in the index, stated as that and no more
+        self.assertTrue(d["index"]["revision"] and d["index"]["generated_at"])
+
+    @IN_REPOSITORY
+    def test_adverse_checkout_without_the_index_refuses(self):
+        """No index is a refusal on standard error with a nonzero status, never `"matched": "none"`."""
+        with tempfile.TemporaryDirectory() as td:
+            root = self.stand_in(td, with_script=True)
+            for a in (["name", self.KNOWN], ["coverage"]):
+                with self.subTest(args=a):
+                    code, out, err = self.lab("existing", *a, lab=root / "CascadeLab", cwd=td)
+                    self.assertNotEqual(code, 0)
+                    self.assertEqual(out, "")
+                    self.assertIn("no index at", err)
+                    self.assertIn(str(root / "CascadeMemory" / "consolidation" / "index"), err)   # its own checkout's
+                    self.assertEqual((code, out, err),
+                                     self.run_py(root / "CascadeMemory" / "consolidation" / "existing.py", *a, cwd=td))
+            code, out, err = self.lab("existing", "--index", td, "name", self.KNOWN)   # an empty directory named as one
+            self.assertTrue(code != 0 and out == "" and "no index at" in err, (code, out, err))
+
+    def test_adverse_lab_without_the_script_is_unavailable(self):
+        """A Lab copy outside a repository checkout cannot ask: it says so (exit 2) and gives no answer."""
+        with tempfile.TemporaryDirectory() as td:
+            root = self.stand_in(td, with_script=False)
+            for a in (["name", self.KNOWN], ["coverage"], []):
+                code, out, err = self.lab("existing", *a, lab=root / "CascadeLab", cwd=td)
+                d = json.loads(out)
+                self.assertEqual((code, d["error"]), (2, "unavailable"), a)
+                self.assertNotIn("matched", d)
+                self.assertIn("CascadeMemory/consolidation/existing.py", d["why"])
 
 
 class SQLExperiments(unittest.TestCase):
