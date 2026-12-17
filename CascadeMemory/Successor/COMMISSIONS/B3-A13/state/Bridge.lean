@@ -4,7 +4,7 @@ import COMMISSIONS.«B3-A13».state.Replacement
 import Mathlib.Data.Set.Card
 import Research.ReplacementTargetTrace
 
-open B027.HistoryRecords.B3A13Copy (before lawful present)
+open B3A13.Change (before lawful present)
 open B029.TargetTrace (repairRole)
 
 

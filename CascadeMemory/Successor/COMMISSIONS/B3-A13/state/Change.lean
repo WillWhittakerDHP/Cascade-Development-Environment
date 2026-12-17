@@ -1,11 +1,7 @@
 import Mathlib.Data.Set.Image
 import Mathlib.Data.Set.Prod
 import Mathlib.Tactic
-import Research.B027.HistoryRecords
 import COMMISSIONS.«B3-A06».observability.Filter
-
-open B027.HistoryRecords.B3A13Copy (before lawful present)
-
 
 /-!
 # B3-A13 · Change of the subject versus revision of the grounds
@@ -136,10 +132,38 @@ A two-time history is a pair `(before, after)`.  The law becomes a set of histor
 one time is a set of histories constraining that coordinate; the present attribution is the
 projection to `after`, which hides the past. -/
 
+/-- Histories admitted by the law. -/
+def lawful (τ : W → W → Prop) : Set (W × W) := {h | τ h.1 h.2}
+
+/-- A ground dated at the earlier time. -/
+def before (A : Set W) : Set (W × W) := {h | h.1 ∈ A}
 
 /-- A ground dated at the later time. -/
 def after (φ : Set W) : Set (W × W) := {h | h.2 ∈ φ}
 
+/-- The present attribution of a history attribution: the past is hidden. -/
+def present (H : Set (W × W)) : Set W := Prod.snd '' H
+
+/-- The possible predecessors of `w'` under the law `τ`.  (Introduced by RR-15's `Openings.lean`;
+kept here beside `lawful`, `before` and `present` so that B027's `HistoryRecords.lean`, which
+specializes its reading theorems to this vocabulary, needs only this module.) -/
+def pred (τ : W → W → Prop) (w' : W) : Set W := {w | τ w w'}
+
+/-- A ground is constant on a set (wholly contains it or misses it) iff membership agrees
+across the set. -/
+theorem constant_on_iff (S ψ : Set W) :
+    (S ⊆ ψ ∨ S ∩ ψ = ∅) ↔ ∀ w ∈ S, ∀ v ∈ S, (w ∈ ψ ↔ v ∈ ψ) := by
+  constructor
+  · rintro (h | h) w hw v hv
+    · exact ⟨fun _ => h hv, fun _ => h hw⟩
+    · have hn := Set.eq_empty_iff_forall_notMem.mp h
+      exact ⟨fun hwψ => absurd ⟨hw, hwψ⟩ (hn w), fun hvψ => absurd ⟨hv, hvψ⟩ (hn v)⟩
+  · intro h
+    by_cases hex : ∃ w ∈ S, w ∈ ψ
+    · obtain ⟨w, hw, hwψ⟩ := hex
+      exact Or.inl fun v hv => (h w hw v hv).mp hwψ
+    · simp only [not_exists, not_and] at hex
+      exact Or.inr (Set.eq_empty_iff_forall_notMem.mpr fun v hv => hex v hv.1 hv.2)
 
 /-- **Update is conditioning on dated grounds, then hiding the past.** -/
 theorem update_eq_present (τ : W → W → Prop) (A φ : Set W) :

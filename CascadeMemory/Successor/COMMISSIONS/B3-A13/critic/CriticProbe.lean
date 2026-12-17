@@ -6,10 +6,9 @@ import COMMISSIONS.«B3-A13».state.Change
 import COMMISSIONS.«B3-A13».state.ChangeReplacementBoundaries
 import COMMISSIONS.«B3-A13».state.Replacement
 import COMMISSIONS.«B3-A13».state.Views
-import Research.B027.HistoryRecords
 import Research.ReplacementTargetTrace
 
-open B027.HistoryRecords.B3A13Copy (before present)
+open B3A13.Change (before present)
 open B029.TargetTrace (repairRole)
 open B3A13.Change (present_sufficient_iff revise reviseFB update)
 open B3A13.Replacement (Config install repair)

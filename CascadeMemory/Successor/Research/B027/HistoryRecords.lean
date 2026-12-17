@@ -1,4 +1,5 @@
 import Mathlib
+import COMMISSIONS.«B3-A13».state.Change
 
 /-!
 # B027 · History records (formalizer-1)
@@ -6,9 +7,9 @@ import Mathlib
 Nothing here is adopted.  Plain set theory.
 
 * Setup A (two times with a reading `v`): exactness of the retained reading under admission of a
-  past ground (items 1–3), with a textual bridge to `B3A13.Change.present_sufficient_on_grounds_iff`
-  (item 2; the B3-A13 definitions `lawful`, `before`, `present`, `pred` are reproduced verbatim in
-  `B3A13Copy`, since the experimental module is not importable here).
+  past ground (items 1–3), with a bridge to `B3A13.Change.present_sufficient_on_grounds_iff`
+  (item 2: at `Y = Z`, `v = id` the reading theorems speak of B3-A13's own `lawful`, `before`,
+  `present` and `pred`, imported from `COMMISSIONS/B3-A13/state/Change.lean`).
 * Setup B (histories as an abstract type): the joint-satisfiability record `D` (items 4–10).
 -/
 
@@ -169,51 +170,36 @@ theorem R_adm_all_iff_K (v : Z → Y) (H H' : Set (X × Z)) :
 
 end SetupA
 
-/-! ### Item 2: the specialization `Y = Z`, `v = id` and B3-A13 -/
+/-! ### Item 2: the specialization `Y = Z`, `v = id` and B3-A13
 
-/- Verbatim copies of the B3-A13 definitions (`COMMISSIONS/B3-A13/state/Change.lean`,
-`Openings.lean` at exp:a4324b86), which are not importable here. -/
-namespace B3A13Copy
+At `Y = Z` and `v = id` the setup is B3-A13's two-time vocabulary (`COMMISSIONS/B3-A13/state/
+Change.lean`): admissibility is `H ⊆ lawful τ ∩ before A₀`, admission of `ψ` is `· ∩ before ψ`,
+the reading is `present`, and the predecessors are `A₀ ∩ pred τ y`. -/
+
+section Item2
+
+open B3A13.Change (before constant_on_iff lawful pred present)
 
 variable {W : Type}
 
-def lawful (τ : W → W → Prop) : Set (W × W) := {h | τ h.1 h.2}
-def before (A : Set W) : Set (W × W) := {h | h.1 ∈ A}
-def present (H : Set (W × W)) : Set W := Prod.snd '' H
-def pred (τ : W → W → Prop) (w' : W) : Set W := {w | τ w w'}
-
-theorem constant_on_iff (S ψ : Set W) :
-    (S ⊆ ψ ∨ S ∩ ψ = ∅) ↔ ∀ w ∈ S, ∀ v ∈ S, (w ∈ ψ ↔ v ∈ ψ) := by
-  constructor
-  · rintro (h | h) w hw v hv
-    · exact ⟨fun _ => h hv, fun _ => h hw⟩
-    · have hn := Set.eq_empty_iff_forall_notMem.mp h
-      exact ⟨fun hwψ => absurd ⟨hw, hwψ⟩ (hn w), fun hvψ => absurd ⟨hv, hvψ⟩ (hn v)⟩
-  · intro h
-    by_cases hex : ∃ w ∈ S, w ∈ ψ
-    · obtain ⟨w, hw, hwψ⟩ := hex
-      exact Or.inl fun v hv => (h w hw v hv).mp hwψ
-    · simp only [not_exists, not_and] at hex
-      exact Or.inr (Set.eq_empty_iff_forall_notMem.mpr fun v hv => hex v hv.1 hv.2)
-
-theorem admissible_iff (τ : W → W → Prop) (A₀ : Set W) (H : Set (W × W)) :
+theorem admissible_iff_lawful_before (τ : W → W → Prop) (A₀ : Set W) (H : Set (W × W)) :
     Admissible τ A₀ H ↔ H ⊆ lawful τ ∩ before A₀ := by
   constructor
   · intro h p hp; exact ⟨(h hp).2, (h hp).1⟩
   · intro h p hp; exact ⟨(h hp).2, (h hp).1⟩
 
-theorem adm_eq (ψ : Set W) (H : Set (W × W)) : adm ψ H = H ∩ before ψ := rfl
+theorem adm_eq_inter_before (ψ : Set W) (H : Set (W × W)) : adm ψ H = H ∩ before ψ := rfl
 
-theorem R_id_eq (H : Set (W × W)) : R (id : W → W) H = present H := rfl
+theorem R_id_eq_present (H : Set (W × W)) : R (id : W → W) H = present H := rfl
 
-theorem P_id_eq (τ : W → W → Prop) (A₀ : Set W) (y : W) :
+theorem P_id_eq_inter_pred (τ : W → W → Prop) (A₀ : Set W) (y : W) :
     P τ A₀ (id : W → W) y = A₀ ∩ pred τ y := by
   ext x
   simp only [P, pred, id, Set.mem_setOf_eq, Set.mem_inter_iff, exists_eq_right]
 
-/-- **Item 2.**  The statement of `B3A13.Change.present_sufficient_on_grounds_iff`, on verbatim
-copies of its definitions, derived from item 1's congruence form at `v = id`. -/
-theorem present_sufficient_on_grounds_iff (τ : W → W → Prop) (A₀ : Set W) (Ψ : Set (Set W)) :
+/-- **Item 2.**  B3-A13's `B3A13.Change.present_sufficient_on_grounds_iff` (proved there from its
+pointwise form), derived here from item 1's congruence form at `v = id`. -/
+example (τ : W → W → Prop) (A₀ : Set W) (Ψ : Set (Set W)) :
     (∀ H H' : Set (W × W), H ⊆ lawful τ ∩ before A₀ → H' ⊆ lawful τ ∩ before A₀ →
         present H = present H' →
         ∀ ψ ∈ Ψ, present (H ∩ before ψ) = present (H' ∩ before ψ)) ↔
@@ -224,7 +210,8 @@ theorem present_sufficient_on_grounds_iff (τ : W → W → Prop) (A₀ : Set W)
       (∀ w', A₀ ∩ pred τ w' ⊆ ψ ∨ A₀ ∩ pred τ w' ∩ ψ = ∅) := by
     intro ψ
     have e := reading_congr_iff τ A₀ (id : W → W) ψ
-    simp only [admissible_iff, adm_eq, R_id_eq, P_id_eq] at e
+    simp only [admissible_iff_lawful_before, adm_eq_inter_before, R_id_eq_present,
+      P_id_eq_inter_pred] at e
     rw [e]
     exact forall_congr' fun w' => (constant_on_iff _ ψ).symm
   constructor
@@ -239,11 +226,12 @@ theorem present_exact_iff (τ : W → W → Prop) (A₀ : Set W) (ψ : Set W) :
         present (H ∩ before ψ) = f (present H)) ↔
       ∀ w', A₀ ∩ pred τ w' ⊆ ψ ∨ A₀ ∩ pred τ w' ∩ ψ = ∅ := by
   have e := reading_exact_iff τ A₀ (id : W → W) ψ
-  simp only [admissible_iff, adm_eq, R_id_eq, P_id_eq] at e
+  simp only [admissible_iff_lawful_before, adm_eq_inter_before, R_id_eq_present,
+    P_id_eq_inter_pred] at e
   rw [e]
   exact forall_congr' fun w' => (constant_on_iff _ ψ).symm
 
-end B3A13Copy
+end Item2
 
 /-! ## Setup B: histories as an abstract type -/
 
