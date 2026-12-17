@@ -1,11 +1,12 @@
 import Research.B064.PoolingCertificates
 import Research.B064.Additions
+import Research.PoolingChoices
 
 /-!
 # Critic probes for zysrx2x6 (B064)
 
-1. `OrigModel`: a verbatim copy of `PoolingChoices.Plan/run/Wins` (workspace
-   pooling-choices-8fb31b) with a translation into `PoolingCertificates.Plan I Bool k`
+1. `OrigModel`: `PoolingChoices.Plan/run/Wins` (workspace pooling-choices-8fb31b; the probe
+   first copied them verbatim, it now imports them) with a translation into `PoolingCertificates.Plan I Bool k`
    that commutes with `run` and `Wins`; hence the original `wins_iff` follows from
    `PoolingCertificates.wins_iff` (claim 4's "case B = all cases").
 2. In the four-bay exactly-one background, order-1 agreement already forces equality of
@@ -18,51 +19,33 @@ namespace PoolingCertificates.Critic
 
 open PoolingCertificates
 
-/-! ## 1. Fidelity of the copies -/
+/-! ## 1. The original model through the generalization -/
 
 namespace OrigModel
 
 variable {I : Type}
 
-inductive Plan (I : Type) : ℕ → Type
-  | name {k : ℕ} (i : I) : Plan I k
-  | read {k : ℕ} (i : I) (next : Bool → Plan I k) : Plan I (k + 1)
-
-def run {k : ℕ} (p : Plan I k) (x : I → Bool) : I :=
-  match p with
-  | .name i => i
-  | .read i next => run (next (x i)) x
-
-def Covers (d : ℕ) (F G : (I → Bool) → Prop) : Prop :=
-  ∀ x, F x → ∀ s : Finset I, s.card ≤ d →
-    ∃ y, G y ∧ ∀ i ∈ s, x i = y i
-
-def Same (d : ℕ) (F G : (I → Bool) → Prop) : Prop :=
-  Covers d F G ∧ Covers d G F
-
-def Wins {k : ℕ} (p : Plan I k) (F : (I → Bool) → Prop) : Prop :=
-  ∀ x, F x → x (run p x) = true
-
-def tr {k : ℕ} : Plan I k → PoolingCertificates.Plan I Bool k
+def tr {k : ℕ} : PoolingChoices.Plan I k → PoolingCertificates.Plan I Bool k
   | .name i => .name i
   | .read i next => .read i fun b => tr (next b)
 
-theorem run_tr {k : ℕ} (p : Plan I k) (x : I → Bool) :
-    PoolingCertificates.run (tr p) x = run p x := by
+theorem run_tr {k : ℕ} (p : PoolingChoices.Plan I k) (x : I → Bool) :
+    PoolingCertificates.run (tr p) x = PoolingChoices.run p x := by
   induction p with
   | name i => rfl
-  | read i next ih => simp only [tr, PoolingCertificates.run, run, ih]
+  | read i next ih => simp only [tr, PoolingCertificates.run, PoolingChoices.run, ih]
 
-theorem wins_tr {k : ℕ} (p : Plan I k) (F : (I → Bool) → Prop) :
-    PoolingCertificates.Wins (tr p) F ↔ Wins p F := by
-  simp only [PoolingCertificates.Wins, Certain, Succeeds, Wins, run_tr]
+theorem wins_tr {k : ℕ} (p : PoolingChoices.Plan I k) (F : (I → Bool) → Prop) :
+    PoolingCertificates.Wins (tr p) F ↔ PoolingChoices.Wins p F := by
+  simp only [PoolingCertificates.Wins, Certain, Succeeds, PoolingChoices.Wins, run_tr]
 
 theorem same_iff {d : ℕ} {F G : (I → Bool) → Prop} :
-    Same d F G ↔ PoolingCertificates.Same d F G := Iff.rfl
+    PoolingChoices.Same d F G ↔ PoolingCertificates.Same d F G := Iff.rfl
 
-/-- The original `PoolingChoices.wins_iff`, recovered from the generalization. -/
-theorem wins_iff_orig {k : ℕ} {F G : (I → Bool) → Prop} (h : Same (k + 1) F G)
-    (p : Plan I k) : Wins p F ↔ Wins p G := by
+/-- The original `PoolingChoices.wins_iff`, recovered from the generalization (an `example`; this
+file first named it `wins_iff_orig`). -/
+example {k : ℕ} {F G : (I → Bool) → Prop} (h : PoolingChoices.Same (k + 1) F G)
+    (p : PoolingChoices.Plan I k) : PoolingChoices.Wins p F ↔ PoolingChoices.Wins p G := by
   rw [← wins_tr, ← wins_tr]
   exact PoolingCertificates.wins_iff h (tr p)
 
