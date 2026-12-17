@@ -30,6 +30,11 @@ import names_scan as S                          # noqa: E402
 import names_table as T                         # noqa: E402
 
 STAGE = "names"
+GAP_REACH = {"revision-across-release": ("subjects", "corpus_files"),
+             "passages-evidence-reviews": ("subjects", "reviews", "adopted_decls"),
+             "recoveries-inherited-pins": ("recoveries", "recoveries_adopted_pin", "inherited_files", "bridges"),
+             "cards-json-deployed-commit": ("subjects", "cards"),
+             "workspaces-pinned-build": ("subjects", "corpus_files")}
 
 
 class _Blank(dict):
@@ -198,12 +203,13 @@ def build(tree, atlas=None, design_text=None, design_pin=None, foundation=None, 
         rid = ref["id"]
         nids = sorted(by_ref[rid])
         used = [n for n in nids if summ[n]["files"] or summ[n]["paths"]]
-        counted = [n for n in used if not set(spec[n][4]) & set("sp")]
+        counted = [n for n in used if not set(spec[n][4]) & set("spi")]
+        words = [spec[n][2] for n in used if "i" in spec[n][4]]
         live = sum(summ[n]["live"] for n in counted)
         hard = sum(summ[n]["hard"] for n in counted)
         gen = sum(summ[n]["generated"] for n in counted)
         imm = sum(summ[n]["immutable"] for n in counted)
-        paths = sum(summ[n]["paths"] for n in counted if "i" not in spec[n][4])
+        paths = sum(summ[n]["paths"] for n in counted)
         files_live = len(live_files(counted))
         proposed_taken = [spec[n][2] for n in used if "p" in spec[n][4]]
         ref_rows.append([rid, ref["working"], len(counted), hard, live - hard, gen, imm, paths, files_live, ref["group"]])
@@ -231,10 +237,11 @@ def build(tree, atlas=None, design_text=None, design_pin=None, foundation=None, 
             reach["cards"] = cards
         f = common.finding(
             STAGE, "env-name", "naming", [common.member("name", "referent:" + rid, pin, ref["title"])], grounds,
-            f"{ref['title']} goes by {len(counted)} spellings in the tree ({said}): a coordinated rename would edit "
-            f"{files_live} live files and move {paths} tracked paths, and {imm} occurrences in receipts, history and "
-            f"pinned sources would keep the present spelling."
-            + (f" Proposed spelling already present: {', '.join(proposed_taken)}." if proposed_taken else ""),
+            f"{ref['title']}: {len(counted)} spellings in use ({said}); renaming all of them together would edit "
+            f"{files_live} live files and move {paths} tracked paths; {imm} occurrences in receipts, history and "
+            f"pinned sources would keep the present spelling"
+            + (f"; not counted, because the scan cannot tell their sense: {', '.join(words)}" if words else "")
+            + (f"; proposed spelling already present: {', '.join(proposed_taken)}" if proposed_taken else "") + ".",
             evidence, work="owner", group=ref["group"], reach=reach,
             at_risk=(f"{imm} occurrences in receipts, history and pinned sources cannot be rewritten and must still "
                      f"resolve after a rename; {hard} live occurrences are identifiers, imports, paths, services, CI, "
@@ -254,11 +261,12 @@ def build(tree, atlas=None, design_text=None, design_pin=None, foundation=None, 
         senses = []
         for i, (label, _rx, _where, cite) in enumerate(c["senses"]):
             cell = scan["senses"][(c["word"], i)]
-            n = cell["live"].n + cell["other"].n
-            locs = (cell["live"].locs + cell["other"].locs)[:2]
-            senses.append({"label": label, "n": n, "live": cell["live"].n, "files": len(cell["live"].files | cell["other"].files),
-                           "locs": locs, "cite": cite})
-            col_rows.append([c["word"], label, n, cell["live"].n, senses[-1]["files"],
+            n = cell["hard"].n + cell["live"].n + cell["other"].n
+            n_live = cell["hard"].n + cell["live"].n
+            locs = (cell["hard"].locs + cell["live"].locs + cell["other"].locs)[:2]
+            senses.append({"label": label, "n": n, "live": n_live,
+                           "files": len(cell["hard"].files | cell["live"].files | cell["other"].files), "locs": locs, "cite": cite})
+            col_rows.append([c["word"], label, n, n_live, senses[-1]["files"],
                              _link(locs[0], pin, atlas_pin) if locs else (cite or "")])
         found = [s for s in senses if s["n"]]
         proposed = [s for s in senses if s["cite"]]
@@ -288,9 +296,11 @@ def build(tree, atlas=None, design_text=None, design_pin=None, foundation=None, 
             {"word": c["word"], "senses": {s["label"]: {"found": bool(s["n"]), "live": bool(s["live"]), "proposed": s["cite"] or None}
                                            for s in senses}},
             f"{c['word']} names {len(found) + sum(1 for s in proposed if not s['n'])} different things: "
-            + "; ".join(f"{s['label']} ({s['n']})" if s["n"] else f"{s['label']} (proposed)" for s in senses if s["n"] or s["cite"]) + ".",
+            + "; ".join(f"{s['label']} ({s['live']} live uses)" if s["n"] else f"{s['label']} (proposed, not in the tree)"
+                        for s in senses if s["n"] or s["cite"]) + ".",
             evidence, work="owner", group=c["group"],
-            reach={"senses": len(found), "occurrences": sum(s["n"] for s in senses), "files": sum(s["files"] for s in senses)},
+            reach={"senses": len(found), "occurrences_live": sum(s["live"] for s in senses),
+                   "occurrences": sum(s["n"] for s in senses), "files": sum(s["files"] for s in senses)},
             at_risk="A rename that settles one sense and keeps the word leaves the others under it; an instruction that "
                     "says the word without a qualifier then points at the wrong thing.",
             example=(f"{two[0]['label']}: “{two[0]['locs'][0][2]}” ({_src(two[0]['locs'][0], pin, atlas_pin)}) — "
@@ -329,6 +339,7 @@ def build(tree, atlas=None, design_text=None, design_pin=None, foundation=None, 
     unknowns += [dict(u, count=1) for u in surface["unknown"]]
     gaps = R.gaps(files)
     extras = R.gap_extras(files, surface)
+    extras["adopted_decls"] = sum(len(v) for v in surface["decls"].values())
     routines = R.routines(files)
     pres = R.presentation(files)
 
@@ -389,7 +400,8 @@ def build(tree, atlas=None, design_text=None, design_pin=None, foundation=None, 
                 STAGE, "hand-kept-pins", "release", [common.member("name", "release:hand-kept-pins", pin)],
                 {"files": sorted(hand), "release": reg["active_release"], "build": reg["ordinary_build"]},
                 f"{len(hand)} live files state Cascade {reg['active_release']}, its build or its tags by hand, outside the registry "
-                f"and the synced docs ({', '.join(f'{k} {v}' for k, v in sorted(bycat.items()))}): a release move has to find each.",
+                f"and the synced docs ({', '.join(f'{k} {v}' for k, v in sorted(bycat.items()))}); a release move has to find "
+                "each, and the count is an upper bound because the literal string is what is counted.",
                 [{"what": ", ".join(v), "source": f"{p} @ {pin}"} for p, v in list(hand.items())[:12]]
                 + R.premise_evidence([known], pin),
                 work="mechanical", group="release:migration-support",
@@ -499,9 +511,7 @@ def build(tree, atlas=None, design_text=None, design_pin=None, foundation=None, 
              else f"{g['title']}: a file this assessment rests on could not be read at this pin; nothing is concluded."),
             R.premise_evidence(g["premises"], pin), work="owner" if g["status"] == "stands" else "unexamined",
             group="release:migration-support",
-            reach={"subjects": extras["subjects"], "reviews": extras["reviews"], "recoveries": extras["recoveries"],
-                   "recoveries_pinned_to_a_release": extras["recoveries_adopted_pin"], "bridges": extras["bridges"],
-                   "inherited_files": extras["inherited_files"]},
+            reach={k: extras[k] for k in GAP_REACH[g["id"]]},
             at_risk=g["consequence"] if g["status"] == "stands" else None)
         f["status"] = g["status"]
         f["proposal"] = g["smallest"]

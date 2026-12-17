@@ -546,6 +546,8 @@ def gap_extras(files, surface):
             n["inherited_files"] += 1
         elif p.startswith("CascadeMemory/Corpus/") and p.endswith(".lean"):
             n["corpus_files"] += 1
+    cards = files.json(CARDS)
+    n["cards"] = len(cards.get("cards", {})) if isinstance(cards, dict) else 0
     n["recoveries"] = sum(surface["recovers"].values())
     n["recoveries_adopted_pin"] = sum(v for k, v in surface["recovers"].items() if k.startswith("adopted:"))
     return n

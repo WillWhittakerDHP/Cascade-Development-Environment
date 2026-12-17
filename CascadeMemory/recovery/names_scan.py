@@ -354,7 +354,8 @@ class Cell:
 def scan(tree, names, atlas=None, collisions=T.COLLISIONS, discover=T.DISCOVER, prefilter=True):
     """Count every name by consumer category and standing over `tree` (and the atlas branch's tree, if given).
 
-    Returns {"names": {id: {(category, standing): Cell}}, "senses": {(word, i): {"live": Cell, "other": Cell}},
+    Returns {"names": {id: {(category, standing): Cell}}, "senses": {(word, i): {"hard": Cell, "live": Cell, "other":
+    Cell}} (live code and configuration, live prose, everything else),
     "tokens": {token: [count, files, live count, kind]}, "titles": [(where, title)], "files": {...}}."""
     hint = hints if prefilter else (lambda rx: None)
     rxs = [(nid, re.compile(rx), hint(rx)) for nid, _ref, _label, rx, _flags in names]
@@ -365,7 +366,7 @@ def scan(tree, names, atlas=None, collisions=T.COLLISIONS, discover=T.DISCOVER, 
     disc = [(kind, re.compile(rx), hint(rx)) for kind, rx in discover]
     title_rx = re.compile(r"<title>([^<{]{1,120})</title>")
     out = {"names": {nid: {} for nid, _, _ in rxs},
-           "senses": {key: {"live": Cell(), "other": Cell()} for key, _, _, _ in senses},
+           "senses": {key: {"hard": Cell(), "live": Cell(), "other": Cell()} for key, _, _, _ in senses},
            "tokens": {}, "titles": [],
            "files": {"scanned": 0, "excluded": 0, "unread": {}, "by_standing": {"live": 0, "generated": 0, "immutable": 0}}}
 
@@ -377,7 +378,7 @@ def scan(tree, names, atlas=None, collisions=T.COLLISIONS, discover=T.DISCOVER, 
                 out["names"][nid].setdefault(("path", standing), Cell()).add(shown, 0, shown)
         for key, rx, where, _h in senses:
             if where == "@atlas-paths" and is_atlas and rx.search(path):
-                out["senses"][key]["live"].add(shown, 0, shown)
+                out["senses"][key]["hard"].add(shown, 0, shown)
         text, why = text_of(tr.read(path))
         if text is None:
             out["files"]["unread"][why] = out["files"]["unread"].get(why, 0) + 1
@@ -409,7 +410,7 @@ def scan(tree, names, atlas=None, collisions=T.COLLISIONS, discover=T.DISCOVER, 
                 continue
             if h and not any(x in low for x in h):
                 continue
-            cell = out["senses"][key]["live" if standing == "live" else "other"]
+            cell = out["senses"][key]["other" if standing != "live" else "live" if cat in T.SOFT else "hard"]
             for m in rx.finditer(text):
                 if len(cell.locs) < LOCS:
                     if starts is None:
@@ -448,14 +449,15 @@ def scan(tree, names, atlas=None, collisions=T.COLLISIONS, discover=T.DISCOVER, 
 # ------------------------------------------------------------------------------------------------- summaries
 
 def name_summary(cells):
-    """Totals of one name: live hard, live soft, generated, immutable occurrences; live files; categories."""
-    s = {"hard": 0, "soft": 0, "generated": 0, "immutable": 0, "paths": 0, "imports": 0}
+    """Totals of one name: live hard, live soft, generated, immutable occurrences; live files; categories.
+    `paths` are tracked paths a rename would move; paths under history never move and are `paths_immutable`."""
+    s = {"hard": 0, "soft": 0, "generated": 0, "immutable": 0, "paths": 0, "paths_immutable": 0, "imports": 0}
     live_files, all_files, cats = set(), set(), {}
     for (cat, standing), cell in cells.items():
         all_files |= cell.files
         cats[f"{cat}|{standing}"] = cell.n
         if cat == "path":
-            s["paths"] += cell.n
+            s["paths_immutable" if standing == "immutable" else "paths"] += cell.n
         if standing == "immutable":
             s["immutable"] += cell.n
         elif standing == "generated":
