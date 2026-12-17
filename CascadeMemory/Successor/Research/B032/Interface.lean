@@ -1,4 +1,5 @@
 import Research.B032.TestCalculus
+import Research.Fibres
 
 /-!
 # Parts coupled through a read-only interface
@@ -73,15 +74,12 @@ inductive PreInterClosure (R₂ : O₂ → X₂ → X₂ → Prop) (G : Set (Set
   | inter {B C : Set X₂} :
       PreInterClosure R₂ G B → PreInterClosure R₂ G C → PreInterClosure R₂ G (B ∩ C)
 
-/-- The interface cells: fibres of `ι`. -/
-def Fibres (ι : X₂ → I) : Set (Set X₂) := {F | ∃ i, F = ι ⁻¹' {i}}
-
 def P₁ (R₁ : O₁ → I → X₁ → X₁ → Prop) (Q₁ : Set (Set X₁)) : Set (Set X₁) :=
   {A | ReadClosure R₁ Q₁ A}
 
-/-- Part-2 tests refined by interface cells. -/
+/-- Part-2 tests refined by the interface cells, the `fibres` of `ι`. -/
 def P₂ (ι : X₂ → I) (R₂ : O₂ → X₂ → X₂ → Prop) (Q₂ : Set (Set X₂)) : Set (Set X₂) :=
-  {B | PreInterClosure R₂ (Q₂ ∪ Fibres ι) B}
+  {B | PreInterClosure R₂ (Q₂ ∪ fibres ι) B}
 
 /-- The same closure without the interface cells. -/
 def P₂bare (R₂ : O₂ → X₂ → X₂ → Prop) (Q₂ : Set (Set X₂)) : Set (Set X₂) :=

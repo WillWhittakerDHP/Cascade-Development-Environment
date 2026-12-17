@@ -136,6 +136,41 @@
    "callers_rewritten": {},
    "why": "already in hand with the foundation engineer: generalise the adopted statement to  theorem eqvGen_invariant {α : Type u} {β : Sort v} {r : α → α → Prop} (f : α → β) (h : ∀ a b, r a b → f a = f b) {a b : α} (hab : Relation.EqvGen r a b) : f a = f b  (same proof). At adoption: delete Research/EqvGenInvariant.lean and write its 11 uses (CoherentIdentification 5, CoherentIdentificationProbe 4, B052/CommonQuestion 2) as Form.Pres.eqvGen_invariant _ h hab.",
    "commit": "e2f9027a50fd26521086eb7035e5b905e4606026"
+  },
+  {
+   "family": "D-a2b49f17314e1508",
+   "class": "definitional_copy",
+   "decision": "merged",
+   "scope": "unconditional",
+   "survivor": {
+    "name": "Corpus.SameStatement",
+    "file": "CascadeMemory/Corpus/SameStatement.lean"
+   },
+   "deleted": [
+    {
+     "name": "Corpus.Matching.Recovers.SameStatement",
+     "file": "CascadeMemory/Corpus/Matching/Recovers.lean",
+     "kind": "definition"
+    },
+    {
+     "name": "Corpus.Withdrawal.Recovers.SameStatement",
+     "file": "CascadeMemory/Corpus/Withdrawal/Recovers.lean",
+     "kind": "definition"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [
+    {
+     "name": "Corpus.Withdrawal.Bridge.SameStatement",
+     "why": "pinned history: CascadeMemory/bridges/B007Bridge.lean is checked in a tree of inherited files at one pin and is not edited"
+    }
+   ],
+   "callers_rewritten": {
+    "CascadeMemory/Corpus/Matching/Recovers.lean": 0,
+    "CascadeMemory/Corpus/Withdrawal/Recovers.lean": 0
+   },
+   "why": "memory.py's existing rules allow it without change: a module listed in no subject.json is elaborated as a local import of each subject (compile_modules follows imports), recorded in both subjects' facts sources (so a change to it makes both stale), and its declaration, referred to only from examples, is in neither subject's facts. New file CascadeMemory/Corpus/SameStatement.lean (namespace Corpus; no imports). facts.json and views of both subjects regenerated (61→60 and 186→185 subject declarations); memory.py verify all --portable before and after: check all: ok, 19 outrun warnings both times; tools/selftest.py passed.",
+   "commit": "1b5f54bbbd59c163136afe9d483ebc09fa052dcb"
   }
  ]
 }
