@@ -16,6 +16,8 @@ Some subjects are maintained under [`CascadeMemory/`](../CascadeMemory/README.md
 
 Specialists contribute at the passage under their own ids, and a reviewer names the version read ([maintained subjects](../.claude/specialists/SUBJECTS.md)). You settle passages. The Archivist enacts exactly those. Corpus Lean stays on the adopted release, and a probe is for a change that reaches the foundation.
 
+Phase A and B may contribute to the same subject through revisions of their own ([where the work lives](README.md#where-a-phase-a-b-or-c-commissions-work-lives)). C answers for the subject’s coherence, economy and coverage, and says whether the result warrants a release. How that recommendation is presented is not yet settled, and adoption stays Will’s. A disposition records what the subject carries. It never authorizes removing the card: a card the subject has taken up stays until everything it holds is accounted for ([DIGEST](../.claude/agents/cascade-archivist.md#digest)).
+
 ## Leads from the structural sweep are not findings
 
 `sweep_candidates`, Loogle, related-statement search and unfolded comparisons propose where to look. A duplicate lead may be a genuine duplicate, two results that only print alike, or one result that is a special case of another. Read `sweep_candidates` with `state="all"` or another explicit state when you only want to see leads: the default `state="new"` marks what it returns as presented. Reconcile a lead with the current declarations before acting: an examined lead does not mean a fix landed, and a fix that landed is regression evidence, not work to repeat.

@@ -12,7 +12,9 @@ Commissions are registered on the research server (`commission_status`), and wor
 | --- | --- |
 | Expansive investigation, competing interpretations and mathematical discovery | [Phase A advice](GUIDANCE/PHASE_A.md) |
 | Refinement, reconciliation and composition into coherent theory | [Phase B advice](GUIDANCE/PHASE_B.md) |
+| Bounded consolidation of a subject | [Phase C advice](GUIDANCE/PHASE_C.md) |
 | Continuing questions, ideas, objections, discoveries and useful failures | Research memory: `research_on`, `research_search`, `research_view` on the [research server](CascadeServer/README.md) · [record format](https://github.com/WillWhittakerDHP/Cascade-Development-Environment/blob/main/CascadeServer/research/FORMAT.md) |
+| Maintained subjects, and what became of a card a subject has taken up (`maintained` in `research_get` and `research_on`) | [CascadeMemory](CascadeMemory/README.md) · [card index](CascadeMemory/subjects/cards.md) · [where the work lives](GUIDANCE/README.md#where-a-phase-a-b-or-c-commissions-work-lives) |
 | Earlier register (kept unchanged as history) | [Book I](https://github.com/WillWhittakerDHP/Cascade-Development-Environment/blob/research/book-iii/RESEARCH/BOOK_I.md) · [Book II](https://github.com/WillWhittakerDHP/Cascade-Development-Environment/blob/research/book-iii/RESEARCH/BOOK_II.md) · [Book III](https://github.com/WillWhittakerDHP/Cascade-Development-Environment/blob/research/book-iii/RESEARCH/BOOK_III.md) |
 | Earlier research sources: Lean, explanations and critics (history) | [Research sources](https://github.com/WillWhittakerDHP/Cascade-Development-Environment/blob/research/book-iii/RESEARCH/SOURCES.md) |
 | Adopted releases and their exact source identities | [Sources and evidence](GUIDANCE/SOURCE_AND_EVIDENCE.md) · [VERSIONS.json](VERSIONS.json) |
