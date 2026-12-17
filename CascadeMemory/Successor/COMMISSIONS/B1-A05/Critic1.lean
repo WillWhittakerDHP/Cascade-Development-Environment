@@ -3,7 +3,8 @@ import COMMISSIONS.«B1-A05».Relevance
 /-!
 # B1-A05 critic-1: boundary witnesses for F1–F3 and O1 (research Lean, not adopted)
 
-1. `infinite_relevant_fails`: the finiteness hypothesis of `B1A05.relevant_least` does real work.
+1. `infinite_relevant_fails`: the finiteness hypothesis of `B1B90.Relevance.flip_least_of_finite`
+   does real work.
 2. `Or2.gate0_sound`, `Or2.gate0_accepts_departure`, `Or2.no_relK`, `Or2.empty_gate_unsound`: for the box
    of `B1A05.Or2`, a per-coordinate gate *can* soundly remove one conservative refusal (gate `{0}`
    accepts `(true,false)`, which the relevant gate refuses); the contract-relative per-instance gate is
@@ -15,15 +16,15 @@ import COMMISSIONS.«B1-A05».Relevance
 
 namespace B1A05.Critic1
 open B1A05
-open B1B90.Relevance (Within GateSound)
+open B1B90.Relevance (Within GateSound Flip Determines)
 
 /-! ## 1. The finite determining set is needed -/
 
 /-- Eventually true: no single flip changes it, yet it is not constant. -/
 def ev : (ℕ → Bool) → Prop := fun σ => ∃ n, ∀ m, n ≤ m → σ m = true
 
-theorem ev_not_relevant (i : ℕ) : ¬ Relevant ev i := by
-  rintro ⟨σ, σ', hag, hne⟩
+theorem ev_not_relevant (i : ℕ) : ¬ Flip Set.univ ev i := by
+  rintro ⟨σ, -, σ', -, hag, hne⟩
   apply hne
   have key : ∀ τ τ' : ℕ → Bool, (∀ j, j ≠ i → τ j = τ' j) → ev τ → ev τ' := by
     rintro τ τ' h ⟨n, hn⟩
@@ -32,9 +33,11 @@ theorem ev_not_relevant (i : ℕ) : ¬ Relevant ev i := by
     exact hn m (by omega)
   exact propext ⟨key σ σ' hag, key σ' σ (fun j hj => (hag j hj).symm)⟩
 
-theorem infinite_relevant_fails : (∀ i, ¬ Relevant ev i) ∧ ¬ Determines ev {i | Relevant ev i} := by
+theorem infinite_relevant_fails :
+    (∀ i, ¬ Flip Set.univ ev i) ∧ ¬ Determines Set.univ ev {i | Flip Set.univ ev i} := by
   refine ⟨ev_not_relevant, fun h => ?_⟩
-  have e := h (fun _ => true) (fun _ => false) (fun j hj => absurd hj (ev_not_relevant j))
+  have e := h (fun _ => true) trivial (fun _ => false) trivial
+    (fun j hj => absurd hj (ev_not_relevant j))
   have h1 : ev (fun _ => true) := ⟨0, fun _ _ => rfl⟩
   rw [e] at h1
   obtain ⟨n, hn⟩ := h1
@@ -53,9 +56,9 @@ theorem gate0_sound : GateSound B1B90.Relevance.Or2.ff {0} K := by
 
 /-- It accepts `(true, false)`, which the relevant gate refuses. -/
 theorem gate0_accepts_departure : (∀ i ∈ ({0} : Set (Fin 2)), K i (![true, false] i)) ∧
-    ¬ (∀ i ∈ {i | Relevant B1B90.Relevance.Or2.ff i}, K i (![true, false] i)) := by
+    ¬ (∀ i ∈ {i | Flip Set.univ B1B90.Relevance.Or2.ff i}, K i (![true, false] i)) := by
   refine ⟨fun i hi => by simp at hi; subst hi; rfl, fun h => ?_⟩
-  have := h 1 (relevant_both 1)
+  have := h 1 (B1B90.Relevance.Or2.flip_both 1)
   simp [K] at this
 
 /-- Contract-relative single-flip relevance: the other coordinates range within the box. -/

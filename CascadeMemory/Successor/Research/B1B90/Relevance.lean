@@ -42,11 +42,10 @@ open Cascade.Support
 section General
 variable {ι β γ : Type} (D : Set (ι → β)) (f : (ι → β) → γ)
 
-/-- Situations of the pair catalogue: pairs of members of `D` with different answers.
-(Restates `B1A05.Pair.base`.) -/
+/-- Situations of the pair catalogue: pairs of members of `D` with different answers. -/
 def pairBase : Set ((ι → β) × (ι → β)) := {xy | xy.1 ∈ D ∧ xy.2 ∈ D ∧ f xy.1 ≠ f xy.2}
 
-/-- Premise `i` of the pair catalogue: the pair agrees at `i`.  (Restates `B1A05.Pair.prem`.) -/
+/-- Premise `i` of the pair catalogue: the pair agrees at `i`. -/
 def pairPrem (i : ι) (xy : (ι → β) × (ι → β)) : Prop := xy.1 i = xy.2 i
 
 /-- `J` determines `f` on `D` (functional dependence `J → f`, dependence atom `=(J, f)`). -/
@@ -333,7 +332,7 @@ section Product
 variable {ι β γ : Type} {f : (ι → β) → γ}
 
 /-- Record *single-flip-relevant-coordinates-are-the-least-determining*, abstract part
-(`B1A05.relevant_least` restated, derived here from support theory): with a finite determining set,
+(derived here from support theory; `COMMISSIONS/B1-A05/Relevance.lean` gives the direct proof): with a finite determining set,
 the single-flip coordinates on the product are the least determining set. -/
 theorem flip_least_of_finite [DecidableEq ι] (R : Finset ι) (hR : Determines Set.univ f ↑R) :
     Determines Set.univ f {i | Flip Set.univ f i} ∧
