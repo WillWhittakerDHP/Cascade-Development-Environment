@@ -17,8 +17,10 @@ It renders three external notions on a labelled transition system `T` over state
   `IsBisim T R` — the back-and-forth condition for an arbitrary relation `R`; `IsBisimWrt T p R`
   adds `R ⊆ p`; `Bisimilar T p` is the union of all such relations.
 * **Paige–Tarjan stability** (standard statement of the relational coarsest partition problem; the
-  1987 paper was **not consulted**): a partition `r` is `Stable` when, for every label `a` and every
-  block `C` of `r`, related states either both or neither have an `a`-successor in `C`.
+  1987 paper was **not consulted**): a partition `r` is stable when, for every label `a` and every
+  block `C` of `r`, related states either both or neither have an `a`-successor in `C`.  For a
+  partition this is the back-and-forth condition (`isBisim_iff_blocks`), so there is one definition:
+  a stable partition is a setoid `r` with `IsBisim T r`.
   `coarsestStableRefinement T p` is the supremum of the stable partitions below `p`.
 * **The splitting iteration** `approx T p n`: `p`, then repeatedly keep only those pairs whose
   `a`-successors meet the same blocks of the current partition (`split`, `split_iff_blocks`).
@@ -26,9 +28,9 @@ It renders three external notions on a labelled transition system `T` over state
 
 ## Results
 
-1. `stable_iff_isBisim` — for an equivalence relation, block-form stability is the back-and-forth
-   condition.
-2. `isBisim_eqvGen`, `stable_sSup` — the equivalence closure of a bisimulation is one; the supremum
+1. `isBisim_iff_blocks` — for an equivalence relation, the back-and-forth condition is block-form
+   stability.
+2. `isBisim_eqvGen`, `isBisim_sSup` — the equivalence closure of a bisimulation is one; the supremum
    of stable partitions is stable.
 3. `bisimilar_iff_csr` — **for every LTS, with no finiteness hypothesis**, bisimilarity relative to
    `p` is the coarsest stable refinement of `p`.
@@ -108,46 +110,45 @@ theorem isBisim_eqvGen {R : S → S → Prop} (h : IsBisim T R) : IsBisim T (Rel
 
 /-! ## Paige–Tarjan stability -/
 
-/-- **Stability** in block form: for every label `a` and every block `C` of `r`, if one of two
-`r`-related states has an `a`-successor in `C`, so does the other. -/
-def Stable (r : Setoid S) : Prop :=
-  ∀ a, ∀ C ∈ r.classes, ∀ x y, r x y →
-    (∃ x' ∈ C, T.step a x x') → ∃ y' ∈ C, T.step a y y'
-
-/-- **For an equivalence relation, block-form stability is the back-and-forth condition.** -/
-theorem stable_iff_isBisim (r : Setoid S) : Stable T r ↔ IsBisim T r := by
+/-- **For an equivalence relation, the back-and-forth condition is stability in block form**: for
+every label `a` and every block `C` of `r`, if one of two `r`-related states has an `a`-successor in
+`C`, so does the other. -/
+theorem isBisim_iff_blocks (r : Setoid S) :
+    IsBisim T r ↔ ∀ a, ∀ C ∈ r.classes, ∀ x y, r x y →
+      (∃ x' ∈ C, T.step a x x') → ∃ y' ∈ C, T.step a y y' := by
   constructor
+  · rintro h a C ⟨c, rfl⟩ x y hxy ⟨x', hx'C, hx⟩
+    obtain ⟨y', hy, hr⟩ := (h x y hxy a).1 x' hx
+    exact ⟨y', r.trans' (r.symm' hr) hx'C, hy⟩
   · intro h x y hxy a
     refine ⟨fun x' hx => ?_, fun y' hy => ?_⟩
     · obtain ⟨y', hy', hy⟩ := h a {z | r z x'} ⟨x', rfl⟩ x y hxy ⟨x', r.refl' x', hx⟩
       exact ⟨y', hy, r.symm' hy'⟩
     · obtain ⟨x', hx', hx⟩ := h a {z | r z y'} ⟨y', rfl⟩ y x (r.symm' hxy) ⟨y', r.refl' y', hy⟩
       exact ⟨x', hx, hx'⟩
-  · rintro h a C ⟨c, rfl⟩ x y hxy ⟨x', hx'C, hx⟩
-    obtain ⟨y', hy, hr⟩ := (h x y hxy a).1 x' hx
-    exact ⟨y', r.trans' (r.symm' hr) hx'C, hy⟩
 
 /-- **The coarsest stable refinement** of `p`: the supremum of the stable partitions below `p`. -/
 def coarsestStableRefinement (p : Setoid S) : Setoid S :=
-  sSup {r | r ≤ p ∧ Stable T r}
+  sSup {r | r ≤ p ∧ IsBisim T r}
 
 /-- The supremum of any set of stable partitions is stable. -/
-theorem stable_sSup (X : Set (Setoid S)) (hX : ∀ r ∈ X, Stable T r) : Stable T (sSup X) := by
-  rw [stable_iff_isBisim, Setoid.sSup_eq_eqvGen]
+theorem isBisim_sSup (X : Set (Setoid S)) (hX : ∀ r ∈ X, IsBisim T r) :
+    IsBisim T (sSup X : Setoid S) := by
+  rw [Setoid.sSup_eq_eqvGen]
   apply isBisim_eqvGen
   rintro x y ⟨r, hr, hxy⟩ a
-  obtain ⟨h1, h2⟩ := ((stable_iff_isBisim T r).1 (hX r hr)) x y hxy a
+  obtain ⟨h1, h2⟩ := hX r hr x y hxy a
   exact ⟨fun x' hx => (h1 x' hx).imp fun y' ⟨hy, hr'⟩ => ⟨hy, r, hr, hr'⟩,
     fun y' hy => (h2 y' hy).imp fun x' ⟨hx, hr'⟩ => ⟨hx, r, hr, hr'⟩⟩
 
 theorem csr_le (p : Setoid S) : coarsestStableRefinement T p ≤ p :=
   sSup_le fun _ hr => hr.1
 
-theorem csr_stable (p : Setoid S) : Stable T (coarsestStableRefinement T p) :=
-  stable_sSup T _ fun _ hr => hr.2
+theorem csr_isBisim (p : Setoid S) : IsBisim T (coarsestStableRefinement T p) :=
+  isBisim_sSup T _ fun _ hr => hr.2
 
 /-- **Coarsest**: every stable partition below `p` refines it. -/
-theorem le_csr {p r : Setoid S} (hle : r ≤ p) (hs : Stable T r) :
+theorem le_csr {p r : Setoid S} (hle : r ≤ p) (hs : IsBisim T r) :
     r ≤ coarsestStableRefinement T p :=
   le_sSup ⟨hle, hs⟩
 
@@ -164,12 +165,11 @@ theorem bisimilar_iff_csr (p : Setoid S) (x y : S) :
       | refl a => exact p.refl' a
       | symm a b _ ih => exact p.symm' ih
       | trans a b c _ _ ih1 ih2 => exact p.trans' ih1 ih2
-    have hs : Stable T (Relation.EqvGen.setoid R) :=
-      (stable_iff_isBisim T _).2 (isBisim_eqvGen T hb)
+    have hs : IsBisim T (Relation.EqvGen.setoid R) := isBisim_eqvGen T hb
     exact le_csr T hle hs (Relation.EqvGen.rel _ _ hxy)
   · intro h
     exact ⟨coarsestStableRefinement T p,
-      ⟨(stable_iff_isBisim T _).1 (csr_stable T p), fun a b hab => csr_le T p hab⟩, h⟩
+      ⟨csr_isBisim T p, fun a b hab => csr_le T p hab⟩, h⟩
 
 /-! ## The splitting iteration -/
 
@@ -230,8 +230,7 @@ theorem split_iff_blocks (r : Setoid S) (x y : S) :
 theorem split_le (r : Setoid S) : split T r ≤ r := fun _ _ h => ((split_apply T r _ _).1 h).1
 
 /-- `split r = r` exactly when `r` is stable. -/
-theorem split_eq_iff_stable (r : Setoid S) : split T r = r ↔ Stable T r := by
-  rw [stable_iff_isBisim]
+theorem split_eq_iff_isBisim (r : Setoid S) : split T r = r ↔ IsBisim T r := by
   constructor
   · intro h x y hxy
     have hs : split T r x y := by rw [h]; exact hxy
@@ -269,21 +268,21 @@ theorem approx_antitone (p : Setoid S) : Antitone (approx T p) :=
   antitone_nat_of_succ_le (approx_succ_le T p)
 
 /-- A stable partition below `r` is below `split r`. -/
-theorem stable_le_split {r s : Setoid S} (hs : Stable T s) (h : s ≤ r) : s ≤ split T r := by
-  rw [← (split_eq_iff_stable T s).2 hs]
+theorem isBisim_le_split {r s : Setoid S} (hs : IsBisim T s) (h : s ≤ r) : s ≤ split T r := by
+  rw [← (split_eq_iff_isBisim T s).2 hs]
   exact split_mono T h
 
 /-- **The iteration never drops below the coarsest stable refinement.** -/
 theorem csr_le_approx (p : Setoid S) (n : ℕ) : coarsestStableRefinement T p ≤ approx T p n := by
   induction n with
   | zero => exact csr_le T p
-  | succ n ih => exact stable_le_split T (csr_stable T p) ih
+  | succ n ih => exact isBisim_le_split T (csr_isBisim T p) ih
 
 /-- **If the iteration stops changing, it has reached the coarsest stable refinement.** -/
 theorem approx_fixed_eq_csr (p : Setoid S) (n : ℕ) (h : approx T p (n + 1) = approx T p n) :
     approx T p n = coarsestStableRefinement T p := by
   apply le_antisymm _ (csr_le_approx T p n)
-  exact le_csr T (approx_antitone T p (Nat.zero_le n)) ((split_eq_iff_stable T _).1 h)
+  exact le_csr T (approx_antitone T p (Nat.zero_le n)) ((split_eq_iff_isBisim T _).1 h)
 
 /-- **Finite state spaces**: the iteration reaches the coarsest stable refinement after finitely
 many rounds. -/
@@ -340,8 +339,7 @@ theorem omegaApprox_eq_csr (hT : ImageFinite T) (p : Setoid S) :
   apply le_antisymm _ (csr_le_omegaApprox T p)
   apply le_csr T
   · intro x y h; exact (omegaApprox_iff T p x y).1 h 0
-  · rw [stable_iff_isBisim]
-    intro x y hxy a
+  · intro x y hxy a
     rw [omegaApprox_iff] at hxy
     refine ⟨fun x' hx => ?_, fun y' hy => ?_⟩
     · obtain ⟨y', hy, h'⟩ := omega_forth T hT p hxy a hx
@@ -497,8 +495,7 @@ theorem csr_iff_beh (x y : S) :
     coarsestStableRefinement D.toLTS (Setoid.ker D.out) x y ↔ D.beh x = D.beh y := by
   constructor
   · intro h
-    have hb := (D.isBisim_iff _).1
-      ((stable_iff_isBisim D.toLTS _).1 (csr_stable D.toLTS (Setoid.ker D.out)))
+    have hb := (D.isBisim_iff _).1 (csr_isBisim D.toLTS (Setoid.ker D.out))
     funext w
     induction w generalizing x y with
     | nil => exact csr_le D.toLTS (Setoid.ker D.out) h

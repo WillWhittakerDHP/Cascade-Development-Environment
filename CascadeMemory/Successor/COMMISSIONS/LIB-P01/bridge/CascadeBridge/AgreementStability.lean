@@ -12,7 +12,7 @@ Book I §6.2) and the companion `CascadeCompanion.Refinement`, which never impor
 **Kind: correspondence.**  Situations `M` carry a family of operations `next : L → M → M` and an
 output `out : M → O`.
 
-1. `stable_iff_respects` — for any Cascade question language `obs`, the partition of agreement on
+1. `isBisim_iff_respects` — for any Cascade question language `obs`, the partition of agreement on
    `obs` is Paige–Tarjan stable for the operations exactly when every operation **respects**
    agreement in Book I's sense (`Cascade.Agreement.Respects`).
 2. `csr_iff_agree_generated` — the coarsest stable refinement of the output partition (equivalently
@@ -22,7 +22,7 @@ output `out : M → O`.
 3. `generated_coarsest` — the generated language answers `out`, is respected by every operation,
    and every question language with both properties refines it: it is the coarsest such language.
 
-4. `stable_iff_back` — for **relational** (non-deterministic, labelled) change, Paige–Tarjan
+4. `isBisim_iff_back` — for **relational** (non-deterministic, labelled) change, Paige–Tarjan
    stability of agreement is Book I's **back condition** `Cascade.Relational.Back` (Book I §10.1,
    bounded morphisms) along the joint view, label by label; for a functional step the back condition
    is `Respects` (`back_graph_iff_respects`).  *These two theorems are due to the independent critic
@@ -54,9 +54,9 @@ def agreeSetoid (obs : ι → M → α) : Setoid M := ⟨Agree obs, agree_equiva
 def ops (next : L → M → M) : Det M L Unit := ⟨fun _ => (), next⟩
 
 /-- **Book I's "respects agreement" is Paige–Tarjan stability for deterministic operations.** -/
-theorem stable_iff_respects (obs : ι → M → α) (next : L → M → M) :
-    Stable (ops next).toLTS (agreeSetoid obs) ↔ ∀ a, Respects obs (next a) := by
-  rw [stable_iff_isBisim, Det.isBisim_iff]
+theorem isBisim_iff_respects (obs : ι → M → α) (next : L → M → M) :
+    IsBisim (ops next).toLTS (agreeSetoid obs) ↔ ∀ a, Respects obs (next a) := by
+  rw [Det.isBisim_iff]
   exact ⟨fun h a m m' hm => h m m' hm a, fun h m m' hm a => h a m m' hm⟩
 
 variable (D : Det M L O)
@@ -91,8 +91,8 @@ theorem generated_coarsest :
       ∀ m m', Agree Q m m' → Agree (generated D) m m') := by
   refine ⟨fun m m' h => h [], fun a m m' h w => h (a :: w), ?_⟩
   intro ι α Q hout hresp m m' hQ
-  have hst : Stable D.toLTS (agreeSetoid Q) := by
-    rw [toLTS_eq_ops, stable_iff_respects]; exact hresp
+  have hst : IsBisim D.toLTS (agreeSetoid Q) := by
+    rw [toLTS_eq_ops, isBisim_iff_respects]; exact hresp
   have hle : agreeSetoid Q ≤ Setoid.ker D.out := fun x y h => hout x y h
   exact (csr_iff_agree_generated D m m').1 (le_csr D.toLTS hle hst hQ)
 
@@ -110,9 +110,8 @@ variable {M ι α L : Type}
 
 /-- **Stability of agreement for a labelled LTS is Book I's back condition along the joint view,
 for every label.** -/
-theorem stable_iff_back (T : LTS M L) (obs : ι → M → α) :
-    Stable T (agreeSetoid obs) ↔ ∀ a, Cascade.Relational.Back (view obs) (T.step a) := by
-  rw [stable_iff_isBisim]
+theorem isBisim_iff_back (T : LTS M L) (obs : ι → M → α) :
+    IsBisim T (agreeSetoid obs) ↔ ∀ a, Cascade.Relational.Back (view obs) (T.step a) := by
   constructor
   · intro h a b b' c hbb hr
     have hag : Agree obs b' b := agree_iff_view.2 hbb.symm
@@ -138,9 +137,8 @@ theorem back_graph_iff_respects (obs : ι → M → α) (f : M → M) :
     exact ⟨f b, agree_iff_view.1 (h b b' (agree_iff_view.2 hbb)), rfl⟩
 
 /-- The kernel of any view is stable iff the view satisfies the back condition for every label. -/
-theorem stable_ker_iff_back {β : Type} (T : LTS M L) (f : M → β) :
-    Stable T (Setoid.ker f) ↔ ∀ a, Cascade.Relational.Back f (T.step a) := by
-  rw [stable_iff_isBisim]
+theorem isBisim_ker_iff_back {β : Type} (T : LTS M L) (f : M → β) :
+    IsBisim T (Setoid.ker f) ↔ ∀ a, Cascade.Relational.Back f (T.step a) := by
   constructor
   · intro h a b b' c hbb hr
     obtain ⟨c', hc', hk⟩ := (h b' b hbb.symm a).1 c hr
@@ -167,11 +165,11 @@ theorem csr_iff_back_view (T : LTS M L) (p : Setoid M) (x y : M) :
           coarsestStableRefinement T p := by
         ext m m'
         exact ⟨fun hm => Quotient.exact hm, fun hm => Quotient.sound hm⟩
-      rw [← stable_ker_iff_back, hk]
-      exact csr_stable T p
+      rw [← isBisim_ker_iff_back, hk]
+      exact csr_isBisim T p
   · rintro ⟨β, f, hp, hb, hxy⟩
     exact le_csr T (r := Setoid.ker f) (fun m m' hm => hp m m' hm)
-      ((stable_ker_iff_back T f).2 hb) hxy
+      ((isBisim_ker_iff_back T f).2 hb) hxy
 
 end Relational
 

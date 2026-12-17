@@ -28,10 +28,10 @@ variable {M ι α : Type}
 /-- One-label LTS from a step relation. -/
 def rel (R : M → M → Prop) : LTS M Unit := ⟨fun _ => R⟩
 
-/-- **Book I's back condition along the joint view is relational stability of agreement.** -/
-theorem stable_iff_back (obs : ι → M → α) (R : M → M → Prop) :
-    Stable (rel R) (agreeSetoid obs) ↔ Cascade.Relational.Back (view obs) R := by
-  rw [stable_iff_isBisim]
+/-- **Book I's back condition along the joint view is relational stability of agreement**:
+agreement is a bisimulation for a step relation `R` iff `Back (view obs) R`. -/
+theorem isBisim_iff_back (obs : ι → M → α) (R : M → M → Prop) :
+    IsBisim (rel R) (Agree obs) ↔ Cascade.Relational.Back (view obs) R := by
   constructor
   · intro h b b' c hbb hr
     have hag : Agree obs b' b := agree_iff_view.2 hbb.symm
@@ -55,11 +55,6 @@ theorem back_graph_iff_respects (obs : ι → M → α) (f : M → M) :
   · intro h b b' c hbb hr
     subst hr
     exact ⟨f b, agree_iff_view.1 (h b b' (agree_iff_view.2 hbb)), rfl⟩
-
-/-- Agreement is a bisimulation for a step relation `R` iff `Back (view obs) R`. -/
-theorem isBisim_iff_back (obs : ι → M → α) (R : M → M → Prop) :
-    IsBisim (rel R) (Agree obs) ↔ Cascade.Relational.Back (view obs) R := by
-  rw [← stable_iff_back]; exact (stable_iff_isBisim (rel R) (agreeSetoid obs)).symm
 
 /-- **C3 rival**: the obstruction holds for every language whose agreement contains the
 ω-intersection of the iterates. -/

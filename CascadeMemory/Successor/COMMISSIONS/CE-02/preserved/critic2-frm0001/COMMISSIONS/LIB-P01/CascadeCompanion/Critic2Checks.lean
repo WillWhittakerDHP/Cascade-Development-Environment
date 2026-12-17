@@ -6,7 +6,8 @@ namespace CascadeCompanion.Refinement.Critic2
 
 open CascadeCompanion.Refinement
 
-/-! ### CARD-0015: PT's two-block stability for ONE unlabelled relation E agrees with `Stable`. -/
+/-! ### CARD-0015: PT's two-block stability for ONE unlabelled relation E agrees with stability
+(`IsBisim` of a setoid, in its block form `isBisim_iff_blocks`). -/
 
 /-- PT stability as on the card: for all blocks B, C, B ⊆ E⁻¹C or B ∩ E⁻¹C = ∅. -/
 def PTStable {S : Type*} (E : S → S → Prop) (r : Setoid S) : Prop :=
@@ -14,7 +15,8 @@ def PTStable {S : Type*} (E : S → S → Prop) (r : Setoid S) : Prop :=
     B ⊆ {x | ∃ y ∈ C, E x y} ∨ B ∩ {x | ∃ y ∈ C, E x y} = ∅
 
 theorem ptStable_iff {S : Type*} (E : S → S → Prop) (r : Setoid S) :
-    PTStable E r ↔ Stable (⟨fun (_ : Unit) => E⟩ : LTS S Unit) r := by
+    PTStable E r ↔ IsBisim (⟨fun (_ : Unit) => E⟩ : LTS S Unit) r := by
+  rw [isBisim_iff_blocks]
   constructor
   · intro h a C hC x y hxy hx
     rcases h {z | r z y} ⟨y, rfl⟩ C hC with h1 | h1
@@ -37,7 +39,7 @@ theorem ptStable_iff {S : Type*} (E : S → S → Prop) (r : Setoid S) :
 /-! ### CARD-0004: `Bisimilar T ⊤` is the greatest bisimulation (union of all) and is one. -/
 
 theorem bisimilar_top_isBisim {S L : Type*} (T : LTS S L) : IsBisim T (Bisimilar T ⊤) := by
-  have := (stable_iff_isBisim T _).1 (csr_stable T (⊤ : Setoid S))
+  have := csr_isBisim T (⊤ : Setoid S)
   intro x y hxy a
   rw [bisimilar_iff_csr] at hxy
   obtain ⟨h1, h2⟩ := this x y hxy a

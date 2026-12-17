@@ -239,6 +239,57 @@
    },
    "why": "the maintained definition was at Type and A008 is universe-polymorphic. Corpus.Withdrawal.Generated and isUpperSet_generated now take a type in any universe (the rest of the subject stays at Type); everything that uses them still builds (Corpus/Matching/Edges, tree Research/B005/WithdrawalSurvival) and memory.py verify all --portable ends check all: ok with the same 19 outrun warnings; facts and views of both subjects regenerated. Research/A008/Compose.lean now imports CascadeMemory.Corpus.Withdrawal.Generated (a research file importing the maintained subject, as the rule prescribes; it brings Cascade.Support into a file that imported only Mathlib).",
    "commit": "8a6588b407c9d66f2af1320d873aaf84704b68ba"
+  },
+  {
+   "family": "X-excludes-supports",
+   "class": "special_case",
+   "decision": "merged",
+   "scope": "unconditional",
+   "survivor": {
+    "name": "Cascade.Support.Excludes / Cascade.Support.IsSupport",
+    "file": "Cascade:NATIVE/LEAN/Cascade/Support.lean"
+   },
+   "deleted": [
+    {
+     "name": "Research.A008.Obstruct.Excludes",
+     "file": "Research/A008/Obstruct.lean",
+     "kind": "definition"
+    },
+    {
+     "name": "Research.A008.Obstruct.Supports",
+     "file": "Research/A008/Obstruct.lean",
+     "kind": "definition"
+    },
+    {
+     "name": "Research.A008.Obstruct.excludes_mono",
+     "file": "Research/A008/Obstruct.lean",
+     "kind": "theorem"
+    },
+    {
+     "name": "Research.A008.Obstruct.excludes_of_inconsistent",
+     "file": "Research/A008/Obstruct.lean",
+     "kind": "theorem"
+    }
+   ],
+   "bridges_deleted": [
+    "Research.A008.Obstruct.excludes_iff_release",
+    "Research.A008.Obstruct.mem_supports_iff_isSupport"
+   ],
+   "retained": [
+    {
+     "name": "Research.A008.Obstruct.excludes_singleton_iff",
+     "why": "characterization kept as a theorem about the adopted definition: Excludes Γ prem ρ {r} S ↔ r ∉ ρ '' fam Γ prem S (the deleted definition's body)"
+    },
+    {
+     "name": "Research.A008.Obstruct.isSupport_univ_iff_minimal, setOf_isSupport_univ",
+     "why": "characterization kept: within the whole catalogue IsSupport is Mathlib's Minimal excluder (the deleted Supports' body); the file's proofs go through it"
+    }
+   ],
+   "callers_rewritten": {
+    "Research/A008/Obstruct.lean": 62
+   },
+   "why": "A008's Excludes Γ prem ρ r was the adopted Excludes at the one-answer set {r} and Supports Γ prem ρ r was {S | IsSupport Γ prem ρ {r} Set.univ S}; every statement of the file now uses the adopted definitions at those arguments. excludes_mono was Cascade.Support.Excludes.mono and excludes_of_inconsistent was conflict_excludes_everything, so they go too. The earlier entry's 'five dependents incl. LIB-P01 bridges' does not hold: no file of the tree imports Research/A008/Obstruct.lean (import graph checked), so all 62 uses were in the one file.",
+   "commit": "b4935ca34a1f9abc27d6fc17415f88deb30be901"
   }
  ]
 }
