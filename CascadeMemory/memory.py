@@ -1879,6 +1879,10 @@ def cmd_answer(S, args):
             del lines[i]
         write_account(S, lines)
         print(f"[{b['kind']} {bid}] answered by {', '.join(S.display(n) + ' (§' + str(S.homes.get(n, 'adopted')) + ')' for n in full)}; it leaves the live lists.")
+        if b["from"]:                                      # the item's `from:` line goes with it; the cards' own record stays
+            print(f"The item came from {', '.join(b['from'])}, and that line leaves with it. If what became of "
+                  f"{'that card' if len(b['from']) == 1 else 'those cards'} should name the statement, say so in the note: "
+                  f"`memory.py dispose {S.id} CARD --as HOW --sections … --note \"…\"`.")
     print(f"Run `memory.py build {S.id}` to regenerate the views.")
 
 
