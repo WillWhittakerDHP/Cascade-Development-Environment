@@ -87,8 +87,8 @@ that one of them predicts an outcome the other does not. -/
 def RContributes (Γ : Set M) (s : M → B) (q : M → A) (P : M → C → Prop) : Prop :=
   ∃ x y, Confused Γ s q x y ∧ ∃ c, P x c ∧ ¬ P y c
 
-/-- The functional observation as a schema. -/
-abbrev graph (o : M → C) : M → C → Prop := fun w c => o w = c
+/-- The graph of a map as a relation: the functional observation as a schema. -/
+abbrev graph {M C : Type*} (o : M → C) : M → C → Prop := fun w c => o w = c
 
 theorem rcontributes_graph_iff {Γ : Set M} {s : M → B} {q : M → A} {o : M → C} :
     RContributes Γ s q (graph o) ↔ Contributes Γ s q o := by

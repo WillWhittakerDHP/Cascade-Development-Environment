@@ -18,8 +18,8 @@ open Set Research.A008.Partner
 
 variable {U T : Type*}
 
-/-- A left side is total when every reading relates to some interface value. -/
-def IsTotal (L : U → T → Prop) : Prop := ∀ u, ∃ t, L u t
+/-! A left side `L` is total when every reading relates to some interface value:
+`Relator.LeftTotal L`, that is `∀ u, ∃ t, L u t`. -/
 
 /-- Union-closure of `insert univ 𝒮` is union-closure of `𝒮` plus `univ`. -/
 theorem mem_unionClosure_insert_univ_iff {𝒮 : Set (Set T)} {S : Set T} :
@@ -41,7 +41,7 @@ theorem mem_unionClosure_insert_univ_iff {𝒮 : Set (Set T)} {S : Set T} :
 /-- **Necessity for total sides.** If equal profiles on `𝒮` force equal hits on `S` for every
 pair of total left sides on a nonempty `U`, then `S` is a union of members of `𝒮` or `univ`. -/
 theorem mem_unionClosure_or_univ_of_forall_total [Nonempty U] {𝒮 : Set (Set T)} {S : Set T}
-    (h : ∀ L L' : U → T → Prop, IsTotal L → IsTotal L' → ProfileEq 𝒮 L L' →
+    (h : ∀ L L' : U → T → Prop, Relator.LeftTotal L → Relator.LeftTotal L' → ProfileEq 𝒮 L L' →
       ∀ u, (Hits L u S ↔ Hits L' u S)) :
     S ∈ UnionClosure 𝒮 ∨ S = univ := by
   by_cases hS : S = univ
@@ -78,7 +78,8 @@ theorem mem_unionClosure_or_univ_of_forall_total [Nonempty U] {𝒮 : Set (Set T
 agreement on `𝒮` forces agreement on `𝒮'` for every pair of total left sides iff every member
 of `𝒮'` lies in `UnionClosure 𝒮` or is `univ`. -/
 theorem profileEq_imp_iff_total [Nonempty U] (𝒮 𝒮' : Set (Set T)) :
-    (∀ L L' : U → T → Prop, IsTotal L → IsTotal L' → ProfileEq 𝒮 L L' → ProfileEq 𝒮' L L') ↔
+    (∀ L L' : U → T → Prop, Relator.LeftTotal L → Relator.LeftTotal L' → ProfileEq 𝒮 L L' →
+        ProfileEq 𝒮' L L') ↔
       ∀ S' ∈ 𝒮', S' ∈ UnionClosure 𝒮 ∨ S' = univ := by
   constructor
   · intro h S' hS'
@@ -92,7 +93,8 @@ theorem profileEq_imp_iff_total [Nonempty U] (𝒮 𝒮' : Set (Set T)) :
 
 /-- The same criterion, as inclusion in the union-closure of `insert univ 𝒮`. -/
 theorem profileEq_imp_iff_total_subset [Nonempty U] (𝒮 𝒮' : Set (Set T)) :
-    (∀ L L' : U → T → Prop, IsTotal L → IsTotal L' → ProfileEq 𝒮 L L' → ProfileEq 𝒮' L L') ↔
+    (∀ L L' : U → T → Prop, Relator.LeftTotal L → Relator.LeftTotal L' → ProfileEq 𝒮 L L' →
+        ProfileEq 𝒮' L L') ↔
       𝒮' ⊆ UnionClosure (insert univ 𝒮) := by
   rw [profileEq_imp_iff_total]
   exact ⟨fun h S hS => mem_unionClosure_insert_univ_iff.2 (h S hS),
@@ -102,11 +104,11 @@ theorem profileEq_imp_iff_total_subset [Nonempty U] (𝒮 𝒮' : Set (Set T)) :
 agree on `univ`, though `univ ∉ UnionClosure ∅`; for arbitrary relations they do not
 (fibres `univ` and `∅`); and totality does not buy a proper set (`{true}` still fails). -/
 theorem total_needs_less :
-    (∀ L L' : Unit → Bool → Prop, IsTotal L → IsTotal L' → ProfileEq ∅ L L' →
+    (∀ L L' : Unit → Bool → Prop, Relator.LeftTotal L → Relator.LeftTotal L' → ProfileEq ∅ L L' →
         ProfileEq {univ} L L') ∧
       (univ : Set Bool) ∉ UnionClosure (∅ : Set (Set Bool)) ∧
       ¬ (∀ L L' : Unit → Bool → Prop, ProfileEq ∅ L L' → ProfileEq {univ} L L') ∧
-      ¬ (∀ L L' : Unit → Bool → Prop, IsTotal L → IsTotal L' → ProfileEq ∅ L L' →
+      ¬ (∀ L L' : Unit → Bool → Prop, Relator.LeftTotal L → Relator.LeftTotal L' → ProfileEq ∅ L L' →
         ProfileEq {{true}} L L') := by
   have hnot : (univ : Set Bool) ∉ UnionClosure (∅ : Set (Set Bool)) := by
     rintro ⟨F, hF, hU⟩

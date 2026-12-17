@@ -1,4 +1,5 @@
 import Research.A008.Partner
+import Research.A005.SchemaResidual
 
 /-!
 # A008 critic-1: functional and total left sides in `ft486vyz`
@@ -12,11 +13,12 @@ For total left sides the criterion is union-closure plus `univ`.
 namespace Research.A008.Partner.Critic
 
 open Set Research.A008.Partner
+open SchemaBridge.Residual (graph)
 
 variable {U T V : Type*}
 
-/-- The graph of a map, as a left side. -/
-def graph (f : U → T) : U → T → Prop := fun u t => f u = t
+/-! The graph of a map `f`, as a left side, is `SchemaBridge.Residual.graph f`:
+`fun u t => f u = t`. -/
 
 theorem hits_graph (f : U → T) (u : U) (S : Set T) : Hits (graph f) u S ↔ f u ∈ S :=
   ⟨fun ⟨t, ht, h⟩ => h ▸ ht, fun h => ⟨f u, h, rfl⟩⟩
