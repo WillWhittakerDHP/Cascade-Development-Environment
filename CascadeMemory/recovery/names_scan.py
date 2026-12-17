@@ -105,6 +105,7 @@ class GitTree:
     def close(self):
         if self._cat is not None:
             self._cat.stdin.close()
+            self._cat.stdout.close()
             self._cat.wait()
             self._cat = None
 
@@ -429,7 +430,7 @@ def scan(tree, names, atlas=None, collisions=T.COLLISIONS, discover=T.DISCOVER, 
                 row[0] += 1
                 row[1].add(shown)
                 row[2] += standing != "immutable"
-        if standing == "live" and path.endswith((".html", ".py", ".tmpl")):
+        if standing == "live" and cat != "tests" and path.endswith((".html", ".py", ".tmpl")):     # a test's fixture is no page
             for m in title_rx.finditer(text):
                 out["titles"].append((shown, " ".join(m.group(1).split())))
 
