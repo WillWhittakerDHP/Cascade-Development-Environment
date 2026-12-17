@@ -26,7 +26,7 @@ private theorem replace_part {In Face : V → Prop} {C₀ C P P' : WRel V}
 /-- Exact contextual equivalence above a fixed background is equality of its
 weighted port walks, including the empty walk. No positivity assumption. -/
 theorem background_exact_iff {In Face : V → Prop} {C₀ P P' : WRel V}
-    (separate : Disjoint In Face) (base : CtxOf C₀ In)
+    (separate : B3A11.Interfaces.Disjoint In Face) (base : CtxOf C₀ In)
     (part : PartOf P In Face) (part' : PartOf P' In Face) :
     (∀ C : WRel V, CtxOf C In → (∀ j x y, C₀ j x y → C j x y) →
       ∀ a b, ¬ In a → ¬ In b → ∀ k,
@@ -54,7 +54,7 @@ theorem future_absorption_iff {S Op O : Type} (act : S → Op → S) (obs : S �
     exact (h _ _).1 (fut_act ((h _ _).2 hst) (Set.mem_union_right _ ho))
   · intro stable s t
     refine ⟨fut_mono Set.subset_union_left, ?_⟩
-    exact le_fut (Fut act obs A) (fun _ _ h => fut_obs h)
+    exact le_fut (act := act) (obs := obs) (Ω := A ∪ B) (Fut act obs A) (fun _ _ h => fut_obs h)
       (fun x y o ho h => ho.elim (fun ha => fut_act h ha) (fun hb => stable o hb x y h))
 
 open B3A11.Interfaces.Trap B3A11.Critic.TrapTime

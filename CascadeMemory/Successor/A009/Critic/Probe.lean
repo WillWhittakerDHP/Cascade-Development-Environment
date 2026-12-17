@@ -66,7 +66,7 @@ theorem settleable_of_classes (R : X → Y → Prop) (t : ι → X → O) (A : S
       (∀ x ∈ Γ, {x' | x' ∈ Γ ∧ ∀ i ∈ l, t i x' = t i x} ∈ mentionSome R) →
       Settleable R t A l.length Γ
   | [], Γ, _, h => by
-      rw [settleable_zero_iff]
+      rw [List.length_nil, settleable_zero_iff]
       by_cases hΓ : Γ.Nonempty
       · obtain ⟨x, hx⟩ := hΓ
         obtain ⟨y, hy⟩ := h x hx

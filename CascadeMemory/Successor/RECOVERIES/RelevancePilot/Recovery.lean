@@ -24,9 +24,10 @@ def probe {ι κ : Type} (ev : ι → κ → Bool) (F : List ι) (K : List κ) :
   | _, none => True
   | k, some i => i ∈ F ∧ ev i k.val = true
 
-def mask {ι : Type} (F : List ι) (e : Bool) (b : ι → Bool) : Set (Option ι)
-  | none => e = true
-  | some i => i ∈ F ∧ b i = true
+def mask {ι : Type} (F : List ι) (e : Bool) (b : ι → Bool) : Set (Option ι) :=
+  Set.ofPred fun
+    | none => e = true
+    | some i => i ∈ F ∧ b i = true
 
 theorem compatible_iff {ι κ : Type} (ev : ι → κ → Bool) (F : List ι) (K : List κ)
     (b : ι → Bool) (e : Bool) (k : {k // k ∈ K}) :

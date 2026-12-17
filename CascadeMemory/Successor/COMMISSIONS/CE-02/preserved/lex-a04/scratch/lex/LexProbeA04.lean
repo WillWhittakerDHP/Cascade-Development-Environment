@@ -60,6 +60,6 @@ theorem occ_unique_placement {x y : Fin 8} (hxy : x ≠ y) (hx : Y19.sub x = [])
 distinct atomic blobs (`B` = 3 and `E` = 5).  "The bearer is at several atoms" is true if
 placement means "has an occurrence located at", false if it means "is a μ-element". -/
 theorem one_situation_two_atoms :
-    code (0, false) ∈ OrgOcc.μ 3 ∧ code (0, true) ∈ OrgOcc.μ 5 ∧ (3 : Fin 8) ≠ 5 := by decide
+    code (0, false) ∈ OrgOcc.μ (3 : Fin 8) ∧ code (0, true) ∈ OrgOcc.μ (5 : Fin 8) ∧ (3 : Fin 8) ≠ 5 := by decide
 
 end LexA04
