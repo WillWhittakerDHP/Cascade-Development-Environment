@@ -10,10 +10,12 @@ open B069.Records (P)
 Finite and elementary throughout.  A *law* (weight) on a finite type is a function into `ℚ`;
 the probability of an event `E` is the sum of the weight over `E`.
 
-1. `recordDetermined_iff_split`: a Boolean question `Q x s y` on `X × S × Y` has its mass fixed
-   by the `XS`-marginal and the `SY`-marginal (over all nonnegative laws) iff for every `s`
-   the slice `Q (·) s (·)` ignores `x` or ignores `y`.  The same holds for signed laws
-   (`signedRecordDetermined_iff_split`).
+1. `split_iff_records_determine_mass`: a Boolean question `Q x s y` on `X × S × Y` is
+   *record-determined* (its mass is fixed by the `XS`-marginal and the `SY`-marginal, over all
+   nonnegative laws) iff for every `s` the slice `Q (·) s (·)` ignores `x` or ignores `y`
+   (`SplitCondition`, the one predicate kept for this notion).  The same holds for signed
+   weights: `mass_eq_of_split` needs no nonnegativity, and the converse needs agreement on
+   nonnegative laws only.
 2. `critical_decomposition`: for monotone `Q` on configurations `ι → Bool`,
    `P(Q) = P(Q ∘ set i false) + P(ω i ∧ critical i ω)`; corollary `P(A∨B) − P(A) = P(B ∧ ¬A)`.
 3. The four-part parity example `n k`, its marginals and counts, and the instantiation of 1.
@@ -39,17 +41,12 @@ def syMarg (μ : X → S → Y → ℚ) (s : S) (y : Y) : ℚ := ∑ x, μ x s y
 def mass (Q : X → S → Y → Bool) (μ : X → S → Y → ℚ) : ℚ :=
   ∑ x, ∑ s, ∑ y, if Q x s y then μ x s y else 0
 
-/-- `Q` is record-determined: any two **nonnegative** laws with the same `XS`- and
-`SY`-marginals give `Q` the same weight. -/
-def RecordDetermined (Q : X → S → Y → Bool) : Prop :=
-  ∀ μ ν : X → S → Y → ℚ, (∀ x s y, 0 ≤ μ x s y) → (∀ x s y, 0 ≤ ν x s y) →
-    xsMarg μ = xsMarg ν → syMarg μ = syMarg ν → mass Q μ = mass Q ν
+/-- For every `s`, the slice of `Q` at `s` does not depend on `x`, or does not depend on `y`.
 
-/-- The signed variant: no nonnegativity is required of the two weights. -/
-def SignedRecordDetermined (Q : X → S → Y → Bool) : Prop :=
-  ∀ μ ν : X → S → Y → ℚ, xsMarg μ = xsMarg ν → syMarg μ = syMarg ν → mass Q μ = mass Q ν
-
-/-- For every `s`, the slice of `Q` at `s` does not depend on `x`, or does not depend on `y`. -/
+This is the one predicate for a *record-determined* question, one whose weight is fixed by the
+`XS`- and `SY`-records.  What it says about laws is stated as theorems: under it any two weights,
+signed or not, with the same two records give `Q` the same weight (`mass_eq_of_split`), and it
+holds as soon as that is so for **nonnegative** laws (`split_iff_records_determine_mass`). -/
 def SplitCondition (Q : X → S → Y → Bool) : Prop :=
   ∀ s, (∀ x x' y, Q x s y = Q x' s y) ∨ (∀ x y y', Q x s y = Q x s y')
 
@@ -86,18 +83,15 @@ lemma slice_of_indepX (Q : X → S → Y → Bool) (μ : X → S → Y → ℚ) 
   · push_neg at hy
     simp [hy]
 
-/-- (⇐), in the stronger signed form. -/
-theorem signedRecordDetermined_of_split (Q : X → S → Y → Bool) (h : SplitCondition Q) :
-    SignedRecordDetermined Q := by
-  intro μ ν hxs hsy
+/-- Under the split condition the two records determine the weight of `Q`, in the stronger signed
+form: no nonnegativity is required of the two weights. -/
+theorem mass_eq_of_split (Q : X → S → Y → Bool) (h : SplitCondition Q) (μ ν : X → S → Y → ℚ)
+    (hxs : xsMarg μ = xsMarg ν) (hsy : syMarg μ = syMarg ν) : mass Q μ = mass Q ν := by
   rw [mass_eq_sum_slices, mass_eq_sum_slices]
   refine Finset.sum_congr rfl fun s _ => ?_
   rcases h s with h | h
   · rw [slice_of_indepX Q μ s h, slice_of_indepX Q ν s h, hsy]
   · rw [slice_of_indepY Q μ s h, slice_of_indepY Q ν s h, hxs]
-
-theorem recordDetermined_of_signed (Q : X → S → Y → Bool) (h : SignedRecordDetermined Q) :
-    RecordDetermined Q := fun μ ν _ _ hxs hsy => h μ ν hxs hsy
 
 /-- The Boolean core: if rows `x, x'` differ at column `y` and row `x0` differs between columns
 `y1, y2`, then the three additivity equations below cannot all hold. -/
@@ -182,9 +176,18 @@ lemma swap_same_records (a b : X) (s : S) (c d : Y) :
 lemma delta_nonneg (a : X) (t : S) (c : Y) (x : X) (s : S) (y : Y) : 0 ≤ delta a t c x s y := by
   unfold delta; split_ifs <;> norm_num
 
-/-- (⇒): a record-determined question satisfies the split condition. -/
-theorem split_of_recordDetermined (Q : X → S → Y → Bool) (h : RecordDetermined Q) :
-    SplitCondition Q := by
+/-- **Overlap coupling criterion.**  `Q` satisfies the split condition iff it is record-determined:
+any two **nonnegative** laws with the same `XS`- and `SY`-marginals give `Q` the same weight.
+
+Each direction is stated in its stronger form.  (⇒) is `mass_eq_of_split`, which holds for signed
+weights too.  (⇐) asks for agreement over nonnegative laws only: a slice depending on both `x` and
+`y` has a `2 × 2` swap of unit masses that keeps both records and changes the weight.  So the
+criterion for signed weights is the same condition. -/
+theorem split_iff_records_determine_mass (Q : X → S → Y → Bool) :
+    SplitCondition Q ↔
+      ∀ μ ν : X → S → Y → ℚ, (∀ x s y, 0 ≤ μ x s y) → (∀ x s y, 0 ≤ ν x s y) →
+        xsMarg μ = xsMarg ν → syMarg μ = syMarg ν → mass Q μ = mass Q ν := by
+  refine ⟨fun h μ ν _ _ => mass_eq_of_split Q h μ ν, fun h => ?_⟩
   by_contra hns
   simp only [SplitCondition, not_forall, not_or] at hns
   obtain ⟨s, ⟨x, x', y, hx⟩, ⟨x0, y1, y2, hy⟩⟩ := hns
@@ -196,18 +199,6 @@ theorem split_of_recordDetermined (Q : X → S → Y → Bool) (h : RecordDeterm
   apply hne
   revert heq
   cases Q a s c <;> cases Q b s d <;> cases Q a s d <;> cases Q b s c <;> norm_num
-
-/-- **Overlap coupling criterion** (nonnegative laws). -/
-theorem recordDetermined_iff_split (Q : X → S → Y → Bool) :
-    RecordDetermined Q ↔ SplitCondition Q :=
-  ⟨split_of_recordDetermined Q,
-    fun h => recordDetermined_of_signed Q (signedRecordDetermined_of_split Q h)⟩
-
-/-- **Overlap coupling criterion** (signed weights): the same condition. -/
-theorem signedRecordDetermined_iff_split (Q : X → S → Y → Bool) :
-    SignedRecordDetermined Q ↔ SplitCondition Q :=
-  ⟨fun h => split_of_recordDetermined Q (recordDetermined_of_signed Q h),
-    signedRecordDetermined_of_split Q⟩
 
 end Criterion
 
@@ -325,21 +316,19 @@ def Q1 (a : Bool) (s : Bool × Bool) (d : Bool) : Bool := a && s.1 || s.2 && d |
 /-- `Q0 = AB ∨ CD`, with `s = (B, C)`. -/
 def Q0 (a : Bool) (s : Bool × Bool) (d : Bool) : Bool := a && s.1 || s.2 && d
 
+/-- `Q1` is record-determined: by `mass_eq_of_split`, the `ABC`- and `BCD`-records fix its
+weight. -/
 theorem split_Q1 : SplitCondition Q1 := by
   rintro ⟨b, c⟩
   cases b <;> cases c <;> decide
 
+/-- `Q0` is not record-determined; `Q0_separated` exhibits two laws with the same records and
+different weights. -/
 theorem not_split_Q0 : ¬ SplitCondition Q0 := by
   intro h
   rcases h (true, true) with h | h
   · exact absurd (h false true false) (by decide)
   · exact absurd (h false false true) (by decide)
-
-theorem Q1_recordDetermined : RecordDetermined Q1 :=
-  (recordDetermined_iff_split Q1).2 split_Q1
-
-theorem Q0_not_recordDetermined : ¬ RecordDetermined Q0 :=
-  fun h => not_split_Q0 ((recordDetermined_iff_split Q0).1 h)
 
 /-- The parity example as a law on `X × S × Y`. -/
 def nLaw (k : ℕ) (a : Bool) (s : Bool × Bool) (d : Bool) : ℚ := (n k a s.1 s.2 d : ℚ)
