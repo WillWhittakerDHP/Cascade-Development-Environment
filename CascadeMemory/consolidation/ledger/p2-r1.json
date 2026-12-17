@@ -48,6 +48,57 @@
    },
    "why": "place anchoring is occupant anchoring at the frozen history: one admitted family at two arguments; the separation is kept as theorems about that family at a history and at its freezing",
    "commit": ""
+  },
+  {
+   "family": "E-632cb6d2da096777",
+   "class": "equivalence_proof",
+   "decision": "merged",
+   "scope": "unconditional once read at the right argument: Hits C S ↔ Excludes (S ∩ C) for every S (the earlier 'conditional on S ⊆ C' compared Hits C S with Excludes S)",
+   "survivor": {
+    "name": "Cascade.Support.Excludes",
+    "file": "Cascade:NATIVE/LEAN/Cascade/Support.lean"
+   },
+   "deleted": [
+    {
+     "name": "B1B90.Hits",
+     "file": "CascadeMemory/Successor/Research/B1B90/Transversal.lean",
+     "kind": "definition"
+    }
+   ],
+   "bridges_deleted": [
+    "B1B90.excludes_iff_hits (restated as the characterization excludes_iff_meets_viol)"
+   ],
+   "retained": [
+    {
+     "name": "B1B90.excludes_inter_iff_meets_viol",
+     "why": "new statement of the same proof: Excludes at S ∩ C is the transversal condition, no hypothesis on S"
+    },
+    {
+     "name": "B1B90.excludes_iff_meets_viol",
+     "why": "was excludes_iff_hits: for S ⊆ C, Excludes S iff S meets every violation set; a characterization of the adopted predicate"
+    },
+    {
+     "name": "B1B90.isSupport_iff_minimal_transversal",
+     "why": "was isSupport_iff_minimal_hits; the transversal condition is written out"
+    },
+    {
+     "name": "B1B90.explain_determined_minimal_transversal / explain_noAdmissible_minimal_transversal / explain_underdetermined_minimal_transversal",
+     "why": "were explain_*_minimal_hits, same statements with the condition written out"
+    },
+    {
+     "name": "B006.ObstructionCatalogue.obsExcludes_iff_meets_viol",
+     "why": "was obsExcludes_iff_B1B90_hits (name only)"
+    }
+   ],
+   "callers_rewritten": {
+    "CascadeMemory/Successor/Research/B1B90/Transversal.lean": 5,
+    "CascadeMemory/Successor/Research/B1B90/TransversalEdges.lean": 3,
+    "CascadeMemory/Successor/Research/B1B90/ExplainTransversal.lean": 9,
+    "CascadeMemory/Successor/Research/B1B90/CriticProbe.lean": 2,
+    "CascadeMemory/Successor/Research/B006/ObstructionCatalogue.lean": 5
+   },
+   "why": "'S hits within C' is the adopted Excludes at S ∩ C; the hitting-set form is kept as a characterization theorem of Excludes and downstream statements carry the transversal condition explicitly (ObstructionCatalogue already stated it that way)",
+   "commit": ""
   }
  ]
 }
