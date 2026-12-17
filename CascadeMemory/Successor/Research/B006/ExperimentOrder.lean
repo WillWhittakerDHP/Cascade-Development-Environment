@@ -2,6 +2,7 @@ import Cascade.Observation
 import Inquiry.Resolution
 import Mathlib.Tactic
 import COMMISSIONS.«B3-A09».inquiry.Experiments
+import Research.OutcomeCell
 
 open B3A09.Experiments (more_informative_iff)
 
@@ -34,9 +35,6 @@ namespace B006.ExperimentOrder
 open Cascade.Observation Inquiry.Resolution
 
 variable {M O₁ O₂ : Type}
-
-/-- The cell of `u` at outcome `o` on `Γ` (possibly empty, when `o` is unrealized on `Γ`). -/
-def cell (Γ : Set M) (u : M → O₁) (o : O₁) : Set M := {m | m ∈ Γ ∧ u m = o}
 
 /-- `u` resolves the issue `I` on `Γ`: every outcome cell, realized or not, is in `I`. -/
 def ResolvesIssue (Γ : Set M) (u : M → O₁) (I : Issue M) : Prop := ∀ o, cell Γ u o ∈ I

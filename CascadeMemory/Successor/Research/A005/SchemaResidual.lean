@@ -1,6 +1,6 @@
 import Research.A005.SchemaResolves
 import Research.B003.Refinement
-import Research.B006.ExperimentOrder
+import Research.OutcomeCell
 
 open B003.Refinement (Confused)
 open B006.ExperimentOrder (cell)
