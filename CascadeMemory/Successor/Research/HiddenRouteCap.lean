@@ -13,7 +13,8 @@ Over the released slot stand-in `Cascade.Standin` (1.0.1) and the hidden-member 
 * `shared_capped_iff` — one capped completion answers yes to every question of a finite family iff
   there are walks in `hiN` whose slots together with `forced p` have hidden count `≤ cap`;
 * `capped_yes_iff` (one question, a corollary), `capped_yes_iff_leastCap` (exact threshold),
-  `capped_yes_of_baseline` (the earlier `r + (ℓ - 1)` budget as a corollary),
+  the earlier `r + (ℓ - 1)` budget (`HiddenRoute.capped_possible_yes_iff`) again as a corollary
+  (an `example`),
   `capped_no_iff` (possible no);
 * examples: `Chain3` (least cap exactly `ℓ - 1 = 2` above `hiddenCount (forced p) = 0`),
   `KnownForced` (a known edge forces a hidden slot, raising the least cap to 3),
@@ -71,12 +72,6 @@ theorem VWalk.slots_on {es : List GEdge} {P : List (Fin n)}
     · exact hvm ▸ hv
     · exact ih.1 x hx
 
-theorem edge_on' {P : List (Fin n)} {e : GEdge} {a b : Fin n}
-    (ha : a ∈ P) (hb : b ∈ P) (hs : e.src = a.val) (hd : e.dst = b.val) :
-    onSlots P e = true := by
-  simp only [onSlots, Bool.and_eq_true, List.any_eq_true, beq_iff_eq]
-  exact ⟨⟨a, ha, hs.symm⟩, ⟨b, hb, hd.symm⟩⟩
-
 /-- A walk whose slots all lie in `P` survives restricting the edges to those on `P`. -/
 theorem VWalk.filter_on {es : List GEdge} {P : List (Fin n)} {a z : Fin n}
     {vs : List (Fin n)} (w : VWalk n es a vs z) :
@@ -86,7 +81,7 @@ theorem VWalk.filter_on {es : List GEdge} {P : List (Fin n)} {a z : Fin n}
   | @cons a m z vs e he hs hd _ ih =>
     intro ha hvs
     have hm : m ∈ P := hvs m (by simp)
-    exact VWalk.cons e (List.mem_filter.mpr ⟨he, edge_on' ha hm hs hd⟩) hs hd
+    exact VWalk.cons e (List.mem_filter.mpr ⟨he, edge_on ha hm hs hd⟩) hs hd
       (ih hm fun u hu => hvs u (by simp [hu]))
 
 /-- Every entered slot but the last is in `dropLast`; the last is the endpoint. -/
@@ -189,7 +184,7 @@ theorem known_on_forced (p : Standin n) (hok : p.loOK = true) :
   have hup := ((edgeOK_iff p e).mp (List.all_eq_true.mp hok e he)).1
   simp only [onSlots, Bool.and_eq_true, List.any_eq_true, beq_iff_eq] at hup
   obtain ⟨⟨u, hu, hus⟩, ⟨v, hv, hvd⟩⟩ := hup
-  refine edge_on' (a := u) (b := v) (List.mem_append_right _ ?_) (List.mem_append_right _ ?_)
+  refine edge_on (a := u) (b := v) (List.mem_append_right _ ?_) (List.mem_append_right _ ?_)
     hus.symm hvd.symm
   · simp only [knownEnds, List.mem_filter, List.any_eq_true, Bool.or_eq_true, beq_iff_eq]
     exact ⟨hu, e, he, Or.inl hus.symm⟩
@@ -213,17 +208,6 @@ theorem hiddenCount_mono (hidden : Finset (Fin n)) {A B : List (Fin n)}
   intro u hu
   obtain ⟨hu, hh⟩ := Finset.mem_inter.mp hu
   exact Finset.mem_inter.mpr ⟨List.mem_toFinset.mpr (h u (List.mem_toFinset.mp hu)), hh⟩
-
-theorem hiddenCount_append_le (hidden : Finset (Fin n)) (B xs : List (Fin n)) :
-    hiddenCount hidden (B ++ xs) ≤ hiddenCount hidden B + xs.length := by
-  have hsub : (B ++ xs).toFinset ∩ hidden ⊆ (B.toFinset ∩ hidden) ∪ xs.toFinset := by
-    intro u hu
-    obtain ⟨hu, hh⟩ := Finset.mem_inter.mp hu
-    rcases List.mem_append.mp (List.mem_toFinset.mp hu) with hb | hx
-    · exact Finset.mem_union_left _ (Finset.mem_inter.mpr ⟨List.mem_toFinset.mpr hb, hh⟩)
-    · exact Finset.mem_union_right _ (List.mem_toFinset.mpr hx)
-  exact (Finset.card_le_card hsub).trans ((Finset.card_union_le _ _).trans
-    (Nat.add_le_add_left (List.toFinset_card_le xs) _))
 
 /-! ## The slot completion and the two bounds (target 2) -/
 
@@ -368,8 +352,10 @@ theorem capped_yes_iff_leastCap (p : Standin n) (hidden : Finset (Fin n)) (hok :
     exact ⟨hok, V, hV, hc.trans hk⟩
 
 /-- **The earlier baseline budget as a corollary.** With any admissible baseline completion
-containing `S` and `T`, the budget `hiddenCount hidden B + (ℓ - 1)` suffices. -/
-theorem capped_yes_of_baseline (p : Standin n) (hidden : Finset (Fin n))
+containing `S` and `T`, the budget `hiddenCount hidden B + (ℓ - 1)` suffices.  This is the
+substantive direction of `HiddenRoute.capped_possible_yes_iff`, proved here a second time from the
+exact cap `capped_yes_iff`. -/
+example (p : Standin n) (hidden : Finset (Fin n))
     {B : List (Fin n)} {baseEdges : List GEdge} (hB : (B, baseEdges) ∈ p.Γ)
     {S T : List (Fin n)} {ℓ cap : Nat}
     (hS : ∀ u ∈ S, u ∈ B) (hT : ∀ u ∈ T, u ∈ B)

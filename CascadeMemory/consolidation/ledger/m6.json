@@ -1705,7 +1705,7 @@
    "why": "ReplacementOccupancyMonoid reproduced OpeningsBoundaries' definitions byte-identically under the same names because the commission modules could not then be imported; in the tree they can, so it imports them (through ChangeReplacementBoundaries). The engine proposed the copy as survivor; the original is.",
    "class": "definitional_copy",
    "scope": "n/a",
-   "commit": "PENDING"
+   "commit": "8bcb8b731a08019fdea65c12cf0bc1ed949e5cb1"
   },
   {
    "family": "D-d361c66a66716a4a",
@@ -1729,7 +1729,7 @@
    "why": "as D-b286020ffcd7b632",
    "class": "definitional_copy",
    "scope": "n/a",
-   "commit": "PENDING"
+   "commit": "8bcb8b731a08019fdea65c12cf0bc1ed949e5cb1"
   },
   {
    "family": "D-9986ae18c7c7f0b0",
@@ -1753,7 +1753,7 @@
    "why": "as D-b286020ffcd7b632",
    "class": "definitional_copy",
    "scope": "n/a",
-   "commit": "PENDING"
+   "commit": "8bcb8b731a08019fdea65c12cf0bc1ed949e5cb1"
   },
   {
    "family": "D-fe2ee1f632416e42",
@@ -1777,7 +1777,7 @@
    "why": "as D-b286020ffcd7b632",
    "class": "definitional_copy",
    "scope": "n/a",
-   "commit": "PENDING"
+   "commit": "8bcb8b731a08019fdea65c12cf0bc1ed949e5cb1"
   },
   {
    "family": "O-d2e87f98970d6889",
@@ -1816,7 +1816,7 @@
    "why": "Three files proved the Nerode state under installation alone, two with an explicit role r₀ and one with [Nonempty R]. One statement, in the first file that proved it, with the hypothesis as [Nonempty R] (which both forms supply); the other two files import it and their docstrings stay as prose pointing to it.",
    "class": "duplicate_statement_reordered",
    "scope": "n/a",
-   "commit": "PENDING"
+   "commit": "8bcb8b731a08019fdea65c12cf0bc1ed949e5cb1"
   },
   {
    "family": "S-0158da625fc185dd",
@@ -1840,7 +1840,7 @@
    "why": "see O-d2e87f98970d6889",
    "class": "duplicate_statement",
    "scope": "n/a",
-   "commit": "PENDING"
+   "commit": "8bcb8b731a08019fdea65c12cf0bc1ed949e5cb1"
   },
   {
    "family": "D-4b228ef440a3136b",
@@ -1880,7 +1880,7 @@
    "why": "The same witness in the same model: one role, pump 0 installed, both pumps failed, the pair installation alone cannot separate. RoleWitness now opens InstallOnly's pair. The three local copies of the configuration type `Config Unit (Fin 2) Bool` are Replacement.lean's Pump.Cfg.",
    "class": "definitional_copy",
    "scope": "n/a",
-   "commit": "PENDING"
+   "commit": "8bcb8b731a08019fdea65c12cf0bc1ed949e5cb1"
   },
   {
    "family": "D-013b1ec217472a76",
@@ -1903,6 +1903,179 @@
    },
    "why": "see D-4b228ef440a3136b",
    "class": "definitional_copy",
+   "scope": "n/a",
+   "commit": "8bcb8b731a08019fdea65c12cf0bc1ed949e5cb1"
+  },
+  {
+   "family": "D-d9de390b35aef0c0",
+   "decision": "merged",
+   "survivor": {
+    "name": "CascadeResearch.B015.GapCode.Ans",
+    "file": "CascadeMemory/Successor/Research/GapCodes/PairCode.lean"
+   },
+   "deleted": [
+    {
+     "name": "B020.Ans",
+     "file": "CascadeMemory/Successor/Research/B020/BoundaryEdits.lean",
+     "kind": "inductive"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {
+    "CascadeMemory/Successor/Research/B020/BoundaryEdits.lean": 15
+   },
+   "why": "The three answers yes | no | inap with gap-fixing negation were declared again in B020; BoundaryEdits imports B015's PairCode and uses its Ans. B020's own lemmas (neg_eq_iff, mem_neg_image, the test families) stay, stated on the survivor.",
+   "class": "definitional_copy",
+   "scope": "n/a",
+   "commit": "PENDING"
+  },
+  {
+   "family": "D-ea0cefd0a0ef5293",
+   "decision": "merged",
+   "survivor": {
+    "name": "CascadeResearch.B015.GapCode.neg",
+    "file": "CascadeMemory/Successor/Research/GapCodes/PairCode.lean"
+   },
+   "deleted": [
+    {
+     "name": "B020.Ans.neg",
+     "file": "CascadeMemory/Successor/Research/B020/BoundaryEdits.lean",
+     "kind": "definition"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {
+    "CascadeMemory/Successor/Research/B020/BoundaryEdits.lean": 9
+   },
+   "why": "same negation on the same answers; dot-notation uses rewritten to `neg a`",
+   "class": "definitional_copy",
+   "scope": "n/a",
+   "commit": "PENDING"
+  },
+  {
+   "family": "S-0c29a14bcbe242bb",
+   "decision": "merged",
+   "survivor": {
+    "name": "CascadeResearch.B015.GapCode.neg_neg",
+    "file": "CascadeMemory/Successor/Research/GapCodes/PairCode.lean"
+   },
+   "deleted": [
+    {
+     "name": "B020.Ans.neg_neg",
+     "file": "CascadeMemory/Successor/Research/B020/BoundaryEdits.lean",
+     "kind": "theorem"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {
+    "CascadeMemory/Successor/Research/B020/BoundaryEdits.lean": 2
+   },
+   "why": "same statement once the type and negation are one (finder proposed the B020 copy; the B015 statement on the surviving definition is the one kept)",
+   "class": "duplicate_statement",
+   "scope": "n/a",
+   "commit": "PENDING"
+  },
+  {
+   "family": "S-d78f0d1e90ab166f",
+   "decision": "merged",
+   "survivor": {
+    "name": "HiddenRoute.edge_on",
+    "file": "CascadeMemory/Successor/Research/RepresentativesAfterRestriction.lean"
+   },
+   "deleted": [
+    {
+     "name": "HiddenRoute.Exact.edge_on'",
+     "file": "CascadeMemory/Successor/Research/HiddenRouteCap.lean",
+     "kind": "theorem"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {
+    "CascadeMemory/Successor/Research/HiddenRouteCap.lean": 2,
+    "CascadeMemory/Successor/Research/HiddenRouteCapExamples.lean": 1
+   },
+   "why": "HiddenRouteCap re-proved the imported file's private lemma under a primed name; the original is made public and the primed copy deleted.",
+   "class": "duplicate_statement",
+   "scope": "n/a",
+   "commit": "PENDING"
+  },
+  {
+   "family": "S-a8e0de4823869f04",
+   "decision": "merged",
+   "survivor": {
+    "name": "HiddenRoute.hiddenCount_append_le",
+    "file": "CascadeMemory/Successor/Research/RepresentativesAfterRestriction.lean"
+   },
+   "deleted": [
+    {
+     "name": "HiddenRoute.Exact.hiddenCount_append_le",
+     "file": "CascadeMemory/Successor/Research/HiddenRouteCap.lean",
+     "kind": "theorem"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {
+    "CascadeMemory/Successor/Research/HiddenRouteCap.lean": 1,
+    "CascadeMemory/Successor/Research/RepresentativesAfterRestriction.lean": 1
+   },
+   "why": "The imported file's private count_additions was re-proved in HiddenRouteCap as hiddenCount_append_le. The original (earlier file) survives, made public under the descriptive name; the later copy is deleted.",
+   "class": "duplicate_statement",
+   "scope": "n/a",
+   "commit": "PENDING"
+  },
+  {
+   "family": "H-e00ec87345ac75f3",
+   "decision": "merged",
+   "survivor": {
+    "name": "HiddenRoute.capped_possible_yes_iff",
+    "file": "CascadeMemory/Successor/Research/RepresentativesAfterRestriction.lean"
+   },
+   "deleted": [
+    {
+     "name": "HiddenRoute.Exact.capped_yes_of_baseline",
+     "file": "CascadeMemory/Successor/Research/HiddenRouteCap.lean",
+     "kind": "theorem"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [
+    {
+     "name": "(example in Research/HiddenRouteCap.lean)",
+     "why": "the second proof of the iff's substantive direction, from the exact cap capped_yes_iff: an alternative proof kept as an unnamed proof of the survivor's statement"
+    }
+   ],
+   "callers_rewritten": {},
+   "why": "capped_yes_of_baseline had no callers and stated one direction of capped_possible_yes_iff; the name is gone, the derivation from the exact cap stays as an example.",
+   "class": "half_of_iff",
+   "scope": "n/a",
+   "commit": "PENDING"
+  },
+  {
+   "family": "M-0401cf2811668efc",
+   "decision": "merged",
+   "survivor": {
+    "name": "Cascade.Research.Representatives.Poss",
+    "file": "CascadeMemory/Successor/Research/Representatives/Core.lean"
+   },
+   "deleted": [
+    {
+     "name": "RestrictionDiscussion.Poss",
+     "file": "CascadeMemory/Successor/Research/RepresentativesAfterRestriction.lean",
+     "kind": "definition"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {
+    "CascadeMemory/Successor/Research/RepresentativesAfterRestriction.lean": 4
+   },
+   "why": "The same possibility predicate, the copy fixed at universe 0; the file imports Representatives/Core and opens its Poss (universe-polymorphic, so it covers the copy's uses).",
+   "class": "definitional_copy_loose",
    "scope": "n/a",
    "commit": "PENDING"
   }

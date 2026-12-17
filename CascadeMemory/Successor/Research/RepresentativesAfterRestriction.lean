@@ -1,5 +1,6 @@
 import Mathlib.Data.Finset.Card
 import Cascade.Standin
+import Research.Representatives.Core
 
 /-! # Representatives after restriction and hidden-member caps
 
@@ -14,8 +15,9 @@ on the number of distinct hidden members needed for a positive bounded-route ans
 
 namespace RestrictionDiscussion
 
-/-- A yes answer is possible when some admitted member witnesses it. -/
-def Poss {M Q : Type} (sat : M → Q → Prop) (A : Set M) (q : Q) := ∃ x ∈ A, sat x q
+/-! A yes answer is possible when some admitted member witnesses it: `Poss` of
+`Research/Representatives/Core.lean`. -/
+open Cascade.Research.Representatives (Poss)
 variable {M Q : Type} (sat : M → Q → Prop) (Qs : Set Q) (e : Q)
 
 /-- The two families give the same existence answers on the question class. -/
@@ -52,7 +54,7 @@ namespace HiddenRoute
 open Cascade Cascade.Standin Prep Reduce
 variable {n : Nat}
 
-private theorem edge_on {P : List (Fin n)} {e : GEdge} {a b : Fin n}
+theorem edge_on {P : List (Fin n)} {e : GEdge} {a b : Fin n}
     (ha : a ∈ P) (hb : b ∈ P) (hs : e.src = a.val) (hd : e.dst = b.val) :
     onSlots P e = true := by
   simp only [onSlots, Bool.and_eq_true, List.any_eq_true, beq_iff_eq]
@@ -129,7 +131,7 @@ def capped (p : Standin n) (hidden : Finset (Fin n)) (cap : Nat) :
     Set (List (Fin n) × List GEdge) :=
   {c | c ∈ p.Γ ∧ hiddenCount hidden c.1 ≤ cap}
 
-private theorem count_additions (hidden : Finset (Fin n)) (B xs : List (Fin n)) :
+theorem hiddenCount_append_le (hidden : Finset (Fin n)) (B xs : List (Fin n)) :
     hiddenCount hidden (B ++ xs) ≤ hiddenCount hidden B + xs.length := by
   have hsub : (B ++ xs).toFinset ∩ hidden ⊆ (B.toFinset ∩ hidden) ∪ xs.toFinset := by
     intro u hu
@@ -154,7 +156,7 @@ theorem capped_possible_yes_iff (p : Standin n) (hidden : Finset (Fin n))
   · intro hy
     obtain ⟨xs, hlen, es, hc, hq⟩ :=
       member_bound p hB hS hT ((possYes_iff p S T ℓ).mp hy).2
-    exact ⟨(B ++ xs, es), ⟨hc, (count_additions hidden B xs).trans
+    exact ⟨(B ++ xs, es), ⟨hc, (hiddenCount_append_le hidden B xs).trans
       ((Nat.add_le_add_left hlen _).trans budget)⟩, hq⟩
 
 /-- For a possible negative answer the baseline slots alone suffice. -/
