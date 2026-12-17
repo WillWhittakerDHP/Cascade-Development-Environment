@@ -31,22 +31,16 @@ variable {α : Type*} [Fintype α] [DecidableEq α]
 def boundary (U : Set (Finset α)) : Set (Finset α) :=
   {K | Minimal (· ∈ U) K} ∪ {K | Maximal (· ∉ U) K}
 
-/-- Every member of a family of finite subsets of a finite type contains a minimal member. -/
-theorem exists_minimal_subset (U : Set (Finset α)) {s : Finset α} (hs : s ∈ U) :
-    ∃ m, m ⊆ s ∧ Minimal (· ∈ U) m :=
-  (Set.toFinite U).exists_le_minimal hs
-
-/-- Every non-member lies below a maximal non-member. -/
-theorem exists_maximal_supset (U : Set (Finset α)) {s : Finset α} (hs : s ∉ U) :
-    ∃ M, s ⊆ M ∧ Maximal (· ∉ U) M :=
-  (Set.toFinite Uᶜ).exists_le_maximal (show s ∈ Uᶜ from hs)
+/- Every member contains a minimal member and every non-member lies below a maximal non-member:
+these are Mathlib's `exists_minimal_le_of_wellFoundedLT` and `exists_maximal_ge_of_wellFoundedGT`
+(finsets are well-founded under `⊂`; over a finite type also under `⊃`). -/
 
 /-- Witness bound: if every minimal member has at most `k` elements, every member contains a
 member of size at most `k`. -/
 theorem witness_bound (U : Set (Finset α)) (k : ℕ)
     (hk : ∀ m, Minimal (· ∈ U) m → m.card ≤ k) {s : Finset α} (hs : s ∈ U) :
     ∃ t, t ⊆ s ∧ t ∈ U ∧ t.card ≤ k := by
-  obtain ⟨m, hms, hm⟩ := exists_minimal_subset U hs
+  obtain ⟨m, hms, hm⟩ := exists_minimal_le_of_wellFoundedLT (· ∈ U) _ hs
   exact ⟨m, hms, hm.prop, hk m hm⟩
 
 /-- Determining set: an upper set agreeing with `U` on `U`'s minimal members and maximal
@@ -57,11 +51,11 @@ theorem eq_of_agree_on_boundary {U V : Set (Finset α)} (hV : IsUpperSet V)
   ext s
   constructor
   · intro hs
-    obtain ⟨m, hms, hm⟩ := exists_minimal_subset U hs
+    obtain ⟨m, hms, hm⟩ := exists_minimal_le_of_wellFoundedLT (· ∈ U) _ hs
     exact hV hms (hmin m hm)
   · intro hs
     by_contra hns
-    obtain ⟨M, hsM, hM⟩ := exists_maximal_supset U hns
+    obtain ⟨M, hsM, hM⟩ := exists_maximal_ge_of_wellFoundedGT (· ∉ U) _ hns
     exact hmax M hM (hV hsM hs)
 
 /-- Removing a minimal member from an upper set leaves an upper set. -/

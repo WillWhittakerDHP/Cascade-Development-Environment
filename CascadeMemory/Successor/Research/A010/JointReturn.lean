@@ -279,15 +279,10 @@ theorem lpow_comm_lpow {x y : List L} (h : x ++ y = y ++ x) (k l : ℕ) :
     lpow x k ++ lpow y l = lpow y l ++ lpow x k :=
   (lpow_append_comm (lpow_append_comm h k).symm l).symm
 
-theorem eq_of_append_comm_of_length_eq {P Q : List L} (h : P ++ Q = Q ++ P)
-    (hl : P.length = Q.length) : P = Q := by
-  have := congrArg (List.take P.length) h
-  rwa [List.take_left' rfl, List.take_left' hl.symm] at this
-
 /-- Commuting words have equal powers: `x^|y| = y^|x|`. -/
 theorem lpow_eq_of_comm {x y : List L} (h : x ++ y = y ++ x) :
     lpow x y.length = lpow y x.length :=
-  eq_of_append_comm_of_length_eq (lpow_comm_lpow h _ _)
+  List.append_inj_left' (lpow_comm_lpow h _ _)
     (by rw [length_lpow, length_lpow, Nat.mul_comm])
 
 /-- **Equal positive powers force commutation.**  With `z = x^m = y^n` and `Z = z z`, both `xy` and

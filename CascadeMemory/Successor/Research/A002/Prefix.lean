@@ -208,33 +208,18 @@ theorem cell_cpListed : cpListed Conv.S Conv.Ic Conv.qCell = true := by
 theorem cell_cpStable : CPStable Conv.S Conv.Ic Conv.qCell ∧ ¬ ListingStable Conv.S Conv.Ic Conv.qCell :=
   ⟨cpListed_sound cell_cpListed, Conv.cell_unstable⟩
 
-/-! ## Dedup bookkeeping (Mathlib's `dedup` keeps last occurrences) -/
+/-! ## Dedup bookkeeping (Mathlib's `dedup` keeps last occurrences)
 
-theorem union_eq_dedup_append {α : Type} [DecidableEq α] :
-    ∀ (l m : List α), (∀ x ∈ l, x ∉ m) → l ∪ m = l.dedup ++ m
-  | [], m, _ => by simp
-  | a :: l, m, h => by
-    rw [List.cons_union, union_eq_dedup_append l m (fun x hx => h x (List.mem_cons_of_mem _ hx))]
-    by_cases ha : a ∈ l
-    · rw [List.insert_of_mem (List.mem_append_left _ (List.mem_dedup.2 ha)), List.dedup_cons_of_mem ha]
-    · rw [List.insert_of_not_mem (by simp [List.mem_dedup, ha, h a List.mem_cons_self]),
-        List.dedup_cons_of_notMem ha]
-      rfl
-
-theorem union_eq_right_of_sub {α : Type} [DecidableEq α] :
-    ∀ (l m : List α), (∀ x ∈ l, x ∈ m) → l ∪ m = m
-  | [], m, _ => by simp
-  | a :: l, m, h => by
-    rw [List.cons_union, union_eq_right_of_sub l m (fun x hx => h x (List.mem_cons_of_mem _ hx)),
-      List.insert_of_mem (h a List.mem_cons_self)]
+The two facts about `∪` used here are Mathlib's `List.Disjoint.union_eq` and
+`List.Subset.union_eq_right`. -/
 
 /-- Bearers listed before `S`'s with old signatures, then `S`'s, then fresh signatures:
 `S`'s realized signatures come first, in order. -/
 theorem dedup_three {α : Type} [DecidableEq α] (l₁ l₂ l₃ : List α) (h₁ : ∀ x ∈ l₁, x ∈ l₂)
     (h₃ : ∀ x ∈ l₃, x ∉ l₂) : (l₁ ++ l₂ ++ l₃).dedup = l₂.dedup ++ l₃.dedup := by
   rw [List.append_assoc, List.dedup_append, List.dedup_append,
-    union_eq_dedup_append l₂ l₃.dedup (fun x hx hx3 => h₃ x (List.mem_dedup.1 hx3) hx),
-    union_eq_right_of_sub _ _ (fun x hx => List.mem_append_left _ (List.mem_dedup.2 (h₁ x hx)))]
+    List.Disjoint.union_eq (xs := l₂) (ys := l₃.dedup) (fun x hx hx3 => h₃ x (List.mem_dedup.1 hx3) hx),
+    List.Subset.union_eq_right (xs := l₁) (fun x hx => List.mem_append_left _ (List.mem_dedup.2 (h₁ x hx)))]
 
 theorem sigOf_of_ext {S S' : Spec} (h : Spec.ListingExtension S S') {b : Nat} (hb : b ∈ S.bs) :
     S'.sigOf b = S.sigOf b :=
@@ -248,7 +233,7 @@ theorem prefix_fresh_cellPreserving {S S' : Spec} (h : Spec.ListingExtension S S
     unfold Spec.sigs
     rw [hbs, List.map_append,
       List.map_congr_left (fun b hb => sigOf_of_ext h hb), List.dedup_append,
-      union_eq_dedup_append]
+      List.Disjoint.union_eq]
     intro x hx hx'
     obtain ⟨b, hb, rfl⟩ := List.mem_map.1 (List.mem_dedup.1 hx')
     exact hfresh b hb (List.mem_dedup.2 hx)

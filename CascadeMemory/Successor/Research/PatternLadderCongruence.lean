@@ -215,8 +215,7 @@ theorem supp_not_congr_del :
 
 /-! ## 3. Clipped multiplicity -/
 
-/-- `min (a + b) r` is determined by `min a r` and `min b r`. -/
-lemma min_add_clip (a b r : ℕ) : min (a + b) r = min (min a r + min b r) r := by omega
+/- `min (a + b) r` is determined by `min a r` and `min b r`: Mathlib's `min_add_distrib'`. -/
 
 theorem clip_congr_add (r : ℕ) (T : Finset F) : Congr (clip r) (add T) := by
   intro M N h

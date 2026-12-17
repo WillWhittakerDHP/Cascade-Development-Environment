@@ -443,9 +443,6 @@ open Set
 /-- Reading `w` of `exp x` with additive error at most `1/2`. -/
 def PExp (x w : ℝ) : Prop := |w - Real.exp x| ≤ 1/2
 
-theorem exp_le_one_iff' {x : ℝ} : Real.exp x ≤ 1 ↔ x ≤ 0 := by
-  rw [← Real.exp_zero, Real.exp_le_exp]
-
 /-- (a) At `w = 1/2` the compatible set is exactly `x ≤ 0`. -/
 theorem compat_exp_half : compat univ PExp (1/2) = Iic 0 := by
   ext x
@@ -453,9 +450,9 @@ theorem compat_exp_half : compat univ PExp (1/2) = Iic 0 := by
   have hpos := Real.exp_pos x
   constructor
   · rintro ⟨_, h2⟩
-    exact exp_le_one_iff'.1 (by linarith)
+    exact Real.exp_le_one_iff.1 (by linarith)
   · intro hx
-    have := exp_le_one_iff'.2 hx
+    have := Real.exp_le_one_iff.2 hx
     constructor <;> linarith
 
 theorem values_exp_half : values univ PExp id (1/2) = Iic 0 := by
@@ -478,7 +475,7 @@ theorem accept_exp_below {w : ℝ} (hw : -1/2 < w) (hw' : w ≤ 1/2) :
   · rintro _ ⟨x, ⟨_, hx⟩, rfl⟩
     simp only [PExp, abs_le] at hx
     show x ≤ 0
-    exact exp_le_one_iff'.1 (by linarith)
+    exact Real.exp_le_one_iff.1 (by linarith)
 
 /-- (c) **Instability above `1/2`**: for `0 < δ ≤ 1`, `x ≤ 0` is open at `1/2 + δ`. -/
 theorem open_exp_above {δ : ℝ} (hδ : 0 < δ) (hδ1 : δ ≤ 1) :
@@ -497,7 +494,7 @@ theorem reject_exp_far {δ : ℝ} (hδ : 1 < δ) :
   · rw [Set.disjoint_left]
     rintro _ ⟨x, ⟨_, hx⟩, rfl⟩ hxC
     simp only [PExp, abs_le] at hx
-    have := exp_le_one_iff'.2 (show x ≤ 0 from hxC)
+    have := Real.exp_le_one_iff.2 (show x ≤ 0 from hxC)
     linarith
 
 /-- (c) Instability: arbitrarily close above `1/2` there are open readings. -/

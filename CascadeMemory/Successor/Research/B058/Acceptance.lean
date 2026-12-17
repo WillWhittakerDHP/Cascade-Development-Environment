@@ -34,8 +34,6 @@ theorem inter_nonempty_iff_not_subset_empty :
     (J ∩ D).Nonempty ↔ ¬ (J ∩ D ⊆ ∅) := by
   rw [Set.subset_empty_iff, Set.nonempty_iff_ne_empty]
 
-theorem subset_iff_forall : J ⊆ D ↔ ∀ c ∈ J, c ∈ D := Iff.rfl
-
 /-- Correction owed in case `c` under grant `K`. -/
 def owed (D K : Set α) (c : α) : Prop := c ∈ D ∧ c ∉ K
 

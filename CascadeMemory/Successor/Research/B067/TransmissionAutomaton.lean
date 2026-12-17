@@ -106,11 +106,6 @@ lemma getLast?_of_runs {xs : List Report} {R : List (List Report)} {L : List Rep
     simpa using this.symm
   rw [this, List.getLast?_append_of_ne_nil _ hL]
 
-lemma snoc_inj {α : Type*} {R R' : List α} {L L' : α} (h : R ++ [L] = R' ++ [L']) :
-    R = R' ∧ L = L' := by
-  obtain ⟨h1, h2⟩ := List.append_inj' h rfl
-  exact ⟨h1, by simpa using h2⟩
-
 lemma penRuns_snoc (R : List (List Report)) (L : List Report) (h : H) :
     penRuns (R ++ [L]) h = penRuns R h + (if L.any (·.viol h) then runCost L else 0) := by
   simp only [penRuns, List.filter_append, List.map_append, List.sum_append, List.filter_cons,
@@ -176,7 +171,7 @@ lemma inv_step {xs : List Report} {st : St} (hi : Inv xs st) (r : Report) :
     rw [hgl, List.getLast?_eq_some_getLast hLne, Option.map_some] at hopn
     rw [hopn, cont_some] at hc
     rw [runs_snoc_cont hd hLne hc] at hRL
-    obtain ⟨rfl, rfl⟩ := snoc_inj hRL
+    obtain ⟨rfl, rfl⟩ := List.append_singleton_inj.mp hRL
     obtain ⟨e0, e1⟩ := h1 R L hd h
     have hst : step st r = ⟨some r.src, fun h => if r.viol h then ⊤ else st.u0 h, st.u1⟩ := by
       unfold step; rw [hopn, cont_some, ite_eq_left hc]
@@ -196,7 +191,7 @@ lemma inv_step {xs : List Report} {st : St} (hi : Inv xs st) (r : Report) :
       rw [hopn, cont_some] at hc
       simpa using hc
     rw [runs_snoc_new hc'] at hRL
-    obtain ⟨rfl, rfl⟩ := snoc_inj hRL
+    obtain ⟨rfl, rfl⟩ := List.append_singleton_inj.mp hRL
     have hst : step st r = ⟨some r.src, fun h => if r.viol h then ⊤ else min (st.u0 h) (st.u1 h),
         fun h => min (st.u0 h) (st.u1 h) + (r.src.cost : WithTop ℕ)⟩ := by
       unfold step; rw [ite_eq_right hc]

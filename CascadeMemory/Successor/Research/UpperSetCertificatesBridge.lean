@@ -52,7 +52,7 @@ variable {α : Type*} [Fintype α] [DecidableEq α]
 theorem eq_of_minimal_iff {U V : Set (Finset α)} (hU : IsUpperSet U) (hV : IsUpperSet V)
     (h : ∀ S, Minimal (· ∈ U) S ↔ Minimal (· ∈ V) S) : U = V := by
   refine eq_of_agree_on_boundary hV (fun m hm => ((h m).1 hm).prop) (fun M hM hMV => ?_)
-  obtain ⟨m, hmM, hm⟩ := exists_minimal_subset V hMV
+  obtain ⟨m, hmM, hm⟩ := exists_minimal_le_of_wellFoundedLT (· ∈ V) _ hMV
   exact hM.prop (hU hmM ((h m).2 hm).prop)
 
 /-- Two upper sets of finsets with the same maximal non-members are equal; a corollary of
@@ -61,7 +61,7 @@ theorem eq_of_maximal_iff {U V : Set (Finset α)} (hU : IsUpperSet U) (hV : IsUp
     (h : ∀ M, Maximal (· ∉ U) M ↔ Maximal (· ∉ V) M) : U = V := by
   refine eq_of_agree_on_boundary hV (fun m hm => ?_) (fun M hM => ((h M).1 hM).prop)
   by_contra hmV
-  obtain ⟨M, hmM, hM⟩ := exists_maximal_supset V hmV
+  obtain ⟨M, hmM, hM⟩ := exists_maximal_ge_of_wellFoundedGT (· ∉ V) _ hmV
   exact ((h M).2 hM).prop (hU hmM hm.prop)
 
 /-- B005's G5 duality on `Finset α`, in Mathlib's `Minimal`/`Maximal`. -/
@@ -204,10 +204,10 @@ theorem boundary_subset_iff_up_down {U : Set (Finset α)} (hU : IsUpperSet U)
   constructor
   · intro h K₀
     by_cases hK : K₀ ∈ U
-    · obtain ⟨m, hmK, hm⟩ := exists_minimal_subset U hK
+    · obtain ⟨m, hmK, hm⟩ := exists_minimal_le_of_wellFoundedLT (· ∈ U) _ hK
       have hmB : m ∈ boundary U := Or.inl hm
       exact Or.inl ⟨m, ⟨h hmB, hm.prop⟩, hmK⟩
-    · obtain ⟨M, hKM, hM⟩ := exists_maximal_supset U hK
+    · obtain ⟨M, hKM, hM⟩ := exists_maximal_ge_of_wellFoundedGT (· ∉ U) _ hK
       have hMB : M ∈ boundary U := Or.inr hM
       exact Or.inr ⟨M, ⟨h hMB, hM.prop⟩, hKM⟩
   · intro h K hK

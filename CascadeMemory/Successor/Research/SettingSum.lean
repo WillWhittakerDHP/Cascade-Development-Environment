@@ -237,18 +237,11 @@ theorem tryRoutes_lift (i : ι) (q : (S i).Q) :
     · simp only [hc, Bool.false_eq_true, ↓reduceIte] at h ⊢
       exact tryRoutes_lift i q rs ys _ _ h
 
-theorem split_index {l : List ι} (hc : ∀ i, i ∈ l) (hn : l.Nodup) (i : ι) :
-    ∃ l1 l2, l = l1 ++ i :: l2 ∧ i ∉ l1 := by
-  obtain ⟨l1, l2, e⟩ := List.append_of_mem (hc i)
-  refine ⟨l1, l2, e, fun hm => ?_⟩
-  rw [e] at hn
-  exact (List.nodup_cons.1 (List.nodup_middle.1 hn)).1 (List.mem_append_left _ hm)
-
 theorem tryRoutes_sumRegistry {l : List ι} (hc : ∀ i, i ∈ l) (hn : l.Nodup) (P : ∀ i, (S i).Policy)
     {i : ι} {q : (S i).Q} {a : (S i).A} {r : (S i).Id}
     (h : tryRoutes q ((S i).registry (P i)) [] = .answered a r) :
     tryRoutes (⟨i, q⟩ : Σ j, (S j).Q) (sumRegistry S l P) [] = .answered ⟨i, a⟩ ⟨i, r⟩ := by
-  obtain ⟨l1, l2, e, hni⟩ := split_index hc hn i
+  obtain ⟨l1, l2, e, hni⟩ := List.eq_append_cons_of_mem (hc i)
   subst e
   rw [sumRegistry, List.flatMap_append, List.flatMap_cons, tryRoutes_skip]
   · exact tryRoutes_lift i q _ _ _ _ h
