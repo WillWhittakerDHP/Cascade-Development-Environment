@@ -449,7 +449,7 @@ def problems(index, index_only=False, data=None):
     if changed:
         bad.append(f"the digest tools changed since the index was built ({', '.join(changed)}): digests are not "
                    "comparable; rebuild the dump, the families and the index")
-    build_id = os.environ.get("CASCADE_BUILD_ID")
+    build_id = tree.selected_build()        # a candidate's own ID when `candidate.py run` started this
     if build_id and build_id != meta["source"]["foundation"]:
         bad.append(f"this workspace is on foundation build {build_id}; the index was built on "
                    f"{meta['source']['foundation']}")

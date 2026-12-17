@@ -161,6 +161,68 @@ and a complete current build and dump. When the sandbox has no Git metadata, con
 the Lab before passing `--dirty`. Review the ledger and resulting branch as candidate evidence. Use
 `migrate.py verify DUMP_BEFORE DUMP_AFTER` to compare two saved dumps.
 
+## Building against a candidate foundation
+
+A research workspace is created on one of the server's registered builds. A foundation commit that is not adopted
+(an integration branch of Cascade, a release candidate before its build is registered) is not one of them, so
+`candidate.py` compiles it inside the workspace: Cascade's `NATIVE/LEAN` at that commit goes into the workspace's
+git-ignored scratch area and is compiled there, module by module, against the workspace build's own toolchain and
+packages. Nothing on the server changes, nothing is published, and no permission beyond an ordinary research
+workspace is used. The candidate must pin the same `lean-toolchain` and `lake-manifest.json` as the workspace's
+build (so Mathlib is exactly the one it names); otherwise it is refused, and needs a registered build.
+
+The sequence, for candidate commit `SHA` of Cascade and workspace `WS` (a research workspace created from the exact
+revision of the tree to build). Step 1 runs where a checkout of Cascade is; the rest are `python_script` calls in
+`WS`, script `CascadeMemory/consolidation/candidate.py`.
+
+| Step | Where | Command or arguments |
+|---|---|---|
+| 1. Send the sources | a machine with Cascade checked out | `python3 CascadeMemory/consolidation/candidate.py upload --workspace WS --cascade <Cascade checkout> --commit SHA --commission C --participant-id P` prints the source digest and the arguments of step 2 |
+| 2. Stage them | `WS` | `["stage", "--commit", "SHA", "--tree-sha256", "<digest>"]` |
+| 3. Compile the candidate | `WS` | `["build", "--commit", "SHA", "-j", "6"]` prints `build_id` when complete |
+| 4. Read its build ID again | `WS` | `["id", "--commit", "SHA"]` |
+| 5. Run any stage against it | `WS` | `["run", "--commit", "SHA", "--", "tree.py", "build", "-j", "8", "--quiet", "--expect-build", "<candidate build id>"]`, and likewise `finder.py dump`, `tree.py status`, `finder.py families`, and the rest of the table above |
+
+- **The digest in step 2 is the content pin.** It is `release_check`'s `lean_tree_sha256` (every `.lean` file of the
+  project by content and path). `upload` computes it from the commit; when a probe workspace of the same commit has
+  a `RELEASE_CHECK.json`, compare the two, because that receipt is where the candidate's own rules (imports, books,
+  `sorry`, axioms, the Audit) are checked. Staging is refused unless the uploaded sources have the stated digest.
+- **Step 3 is the tree builder on the candidate's own files.** It compiles the libraries among the lakefile's default
+  targets (their globs, with what they import) and writes `CANDIDATE.json` only when every one compiled. It is
+  incremental; a request cut off by the gateway leaves the job running, so ask again (a second job answers
+  `the build directory is in use` while the first runs) or read the state with step 4. Executables are not linked.
+- **The build ID** is `candidate-<12 of SHA>-<16 hex>`: a digest over the declared commit, the source digest, the pins,
+  every compiled artifact, the workspace build whose packages were used and the compiler. `tree.lean_env` recomputes
+  all of it on every use and reports the kind `server-candidate`; any difference is a refusal.
+- **A candidate is never the default.** A tool sees it only when started through `run` (which sets
+  `CASCADE_CONSOLIDATION_CANDIDATE` for that one command) and given `--expect-build` with the candidate's ID. The
+  same tools started directly in the same workspace use the workspace's adopted build as before. With a candidate
+  selected the adopted Cascade is not on Lean's path at all: a module the candidate lacks is an error, not a fallback.
+- **Results stay with the candidate.** Under `run` the scratch directory is `.work/candidate/<12 of SHA>/data` and the
+  index directory `.work/candidate/<12 of SHA>/index`; `lean_env` refuses a candidate whose results would go to
+  `.work/consolidation`, `.work/ce36` or the committed `index/`. Receipts, dump and families carry the candidate's
+  build ID and kind, and `families.py` treats only `server-ordinary` as the adopted foundation.
+- **A later commit of the candidate** repeats steps 1 to 5 with the new `SHA`: it gets its own directory and build
+  ID, and the earlier candidate and its results are untouched.
+
+What this establishes: the research tree and the maintained subjects elaborate, or fail to, against the candidate's
+compiled libraries on the server. What it does not: it is not a Lake build, a native check or an adoption, and the
+committed index and the ordinary directories still describe the adopted build.
+
+Other routes, and where they stop today:
+
+- `workspace_create(build=…)` takes only a build registered in `VERSIONS.json` and installed by a deploy
+  (`build … is not present on this server`). A registered candidate build is the Owner's step; with one, a
+  workspace created on it is the existing `server-alternate` kind and needs none of this.
+- A probe workspace (`release_workspace_create(probe=true)`, `release_check`) builds the candidate with Lake and
+  checks its rules, and `python_script` runs there, but its checkout is Cascade's: the tree and tools would have to
+  be written into it file by file, would enter the source patch every later receipt keeps, and its build ID
+  (`release-<Mathlib shelf>`) names no foundation. Use the probe for the receipt, and this route for the tree.
+- `release_check` with default targets links Cascade's executable, which needs native objects of every Mathlib
+  module it imports; the shelf holds those of the adopted release only. A candidate that imports a further Mathlib
+  module passes with library targets (`["Books", "Cascade", "Organization", "Audit"]`) and fails on the executable
+  until a build for it is registered.
+
 ## Acquire inputs or replay saved ones
 
 Git-only operations require a full clone holding the history they read. For a fresh population, fetch all branch

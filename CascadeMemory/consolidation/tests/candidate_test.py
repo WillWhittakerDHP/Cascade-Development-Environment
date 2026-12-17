@@ -171,8 +171,12 @@ class CandidateTest(unittest.TestCase):
         self.assertRegex(build_id, rf"^candidate-{self.commit[:12]}-[0-9a-f]{{16}}$")
         self.assertEqual((said["kind"], said["not_built"], said["base_build"]),
                          ("server-candidate", ["cascade"], self.base_build))
-        self.assertEqual(self.build()[2], [])                                  # nothing to recompile
+        again = self.build()                                                   # checked and reported, not recompiled
+        self.assertEqual((again[1]["already"], again[1]["build_id"], again[2]), (True, build_id, []))
         self.assertEqual(self.run_tool("id")[1][-1]["build_id"], build_id)
+        self.assertEqual(tree.selected_build(), self.base_build)
+        with patch.dict(os.environ, {tree.CANDIDATE_ENV: str(self.cand)}):
+            self.assertEqual(tree.selected_build(), build_id)
 
         # never by default: the workspace's ordinary build is what an unnamed call gets
         self.assertEqual(tree.lean_env()[2]["kind"], "server-ordinary")

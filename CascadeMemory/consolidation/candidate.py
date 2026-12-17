@@ -20,6 +20,7 @@ and compiled there, module by module, against those packages.  Nothing outside t
     candidate.py build --commit SHA [-j N]
                                    compile the libraries the candidate's lakefile builds by default; incremental,
                                    and safe to ask again while it runs; prints the candidate's build ID when done
+                                   (a completed candidate is checked and reported, not compiled again)
     candidate.py id --commit SHA   the build ID, after checking that everything is still what the receipt records
     candidate.py run --commit SHA -- TOOL.py ARGS...
                                    run a consolidation tool against the candidate: the tool sees the candidate
@@ -230,7 +231,13 @@ def cmd_build(a):
     project, lib = cand / "project", tree.candidate_lib(cand)
     if tree.lean_tree_digest(project)[0] != receipt["lean_tree_sha256"]:
         raise SystemExit(f"the sources in {project} are not the ones staged; stage the candidate again")
-    setup, base, _ = base_setup(cand, a.expect_base)
+    setup, base, base_project = base_setup(cand, a.expect_base)
+    if receipt.get("state") == "complete" and not a.force:
+        # A completed candidate is not recompiled (a new compilation is a new build ID); it is checked and reported.
+        build_id, described = tree.verified_candidate(cand, base_project, base["build_id"], base["lean"])
+        print(json.dumps({"state": "complete", "already": True, "build_id": build_id, "kind": "server-candidate",
+                          **described}))
+        return 0
     libraries, skipped, prefixes = library_prefixes(project, a.without)
     staged = {k: receipt[k] for k in ("schema", "commit", "lean_tree_sha256", "lean_files")}
     tree.write_json(cand / "CANDIDATE.json", {**staged, "state": "building"})
@@ -286,6 +293,7 @@ def main(argv=None):
     p = add("stage"); p.add_argument("--tree-sha256", required=True)
     p = add("build"); p.add_argument("-j", type=int, default=4); p.add_argument("--timeout", type=int, default=3000)
     p.add_argument("--without", nargs="*", default=[], help="default-target libraries to leave out")
+    p.add_argument("--force", action="store_true", help="compile again a candidate that is already complete")
     p.add_argument("--expect-base", help="the workspace's own build ID, when it is not the ordinary build")
     p = add("id"); p.add_argument("--expect-base")
     p = add("run"); p.add_argument("command", nargs=argparse.REMAINDER)
