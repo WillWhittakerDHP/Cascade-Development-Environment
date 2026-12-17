@@ -11,7 +11,7 @@ What it cannot see is said in the result, never guessed: a file it could not dec
 import hashlib
 import re
 
-READER = "lean-read-3"        # enters every cache key and the stage's inputs: change it when the reading changes
+READER = "lean-read-4"        # enters every cache key and the stage's inputs: change it when the reading changes
 
 KW = r"(?:theorem|lemma|def|abbrev|structure|inductive|class(?:\s+inductive)?|instance|opaque|axiom|example)"
 MOD = r"(?:(?:private|protected|noncomputable|partial|unsafe|nonrec|scoped|local|public|meta)\s+)*"
@@ -122,8 +122,15 @@ def binder_names(group):
 BINDER_HEAD = re.compile(r"(?:∀|∃!|∃|fun|λ|Σ|Π|∑|∏|⋃|⋂|⨆|⨅)\s*([^,:=()\[\]{}⟨⟩]*?)\s*(?:,|:|=>|↦|∈|⊆|<|≤|\()")
 
 
-def bound_names(text):
-    """Identifiers a statement binds itself (binder groups and quantifier heads); they are never resolved."""
+SET_BUILDER = re.compile(rf"\{{\s*([{ID_START}][\w'₀-₉]*)\s*(?:\||:|∈|⊆)")
+PATTERN = re.compile(r"(?:fun|λ|∀|∃|obtain|rcases|let|have)\s*⟨([^⟩]*)⟩")
+FIELD = re.compile(rf"^\s*\|?\s*([{ID_START}][\w'₀-₉]*(?:\s+[{ID_START}][\w'₀-₉]*)*)\s*(?::|\(|\{{|\[|$)", re.M)
+
+
+def bound_names(text, fields=False):
+    """Identifiers a piece of Lean binds itself: binder groups, quantifier heads, set-builder variables and
+    anonymous-constructor patterns; with `fields`, the field and constructor names of a structure or inductive
+    body. They are never resolved to declarations."""
     names = set()
     stack = []
     for i, c in enumerate(text):
@@ -135,6 +142,12 @@ def bound_names(text):
                 names.update(binder_names(text[j:i + 1]))
     for m in BINDER_HEAD.finditer(text):
         names.update(w for w in m.group(1).split() if re.fullmatch(rf"[{ID_START}][\w'₀-₉]*", w))
+    names.update(SET_BUILDER.findall(text))
+    for m in PATTERN.finditer(text):
+        names.update(re.findall(rf"[{ID_START}][\w'₀-₉]*", m.group(1)))
+    if fields:
+        for m in FIELD.finditer(text):
+            names.update(m.group(1).split())
     return names
 
 
@@ -311,6 +324,8 @@ def _finish(d):
     d["has_body"] = bool(body)
     d["sorry"] = bool(re.search(r"(?<![\w'.])(?:sorry|admit)(?![\w'.])", body))
     d["bound"] = sorted(bound_names(ctx + " " + stmt))
+    d["body_bound"] = sorted(bound_names(body, fields=d["kind"] in ("structure", "inductive", "class"))) \
+        if d["kind"] != "theorem" else []
     d["stmt_toks"] = sorted(set(tokens(ctx + " " + stmt)) - KEYWORDS)
     d["body_toks"] = sorted(set(tokens(body)) - set(d["stmt_toks"]) - KEYWORDS)
     d["stmt_raw"], d["body_raw"] = (ctx + " " + stmt).strip() if ctx else stmt, body

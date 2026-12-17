@@ -1,7 +1,7 @@
 """Resolution of the Lean a card cites against the Lean population (CE-35), after CE-25 Stage I's `inventory.py`.
 
 A citation is what the record says: a declaration name and, when the card gives them, a source (`exp:<commit>`,
-`ws:<workspace>`, `archive:<digest>`), a build, a path and a workspace. Each (card, citation) gets exactly one
+`ws:<workspace>`, `lab/<workspace branch>`, `archive:<digest>`), a build, a path and a workspace. Each (card, citation) gets exactly one
 status. The statuses are Stage I's, plus three it did not need:
 
   resolved      adopted                      the name is in the adopted release and the citation pins no commit
@@ -14,6 +14,7 @@ status. The statuses are Stage I's, plus three it did not need:
                 exp_unresolved_path          the commit is here; no file at it holds the declaration
                 exp_decl_not_found_in_file   the cited file is there; the declaration is not in it
                 pinless_not_in_history       a research path is cited without a commit and nothing in history holds it
+                other_release_unread         cited against a release this session does not hold; not in the held one
                 not_found_anywhere           no pin, and neither the release nor history holds the name
   elsewhere     workspace_only               cited from a workspace whose branch was never published
                 archive                      cited from an archived original (`archive:<digest>`)
@@ -25,10 +26,11 @@ import re
 RESOLVED = ("adopted", "exp_ok", "exp_ok_suffix", "workspace_published")
 CANDIDATES = ("pinless_candidates_1", "pinless_candidates_2", "pinless_candidates_3+", "vendored_only")
 MISSING = ("exp_commit_missing", "exp_unresolved_path", "exp_decl_not_found_in_file", "pinless_not_in_history",
-           "not_found_anywhere")
+           "other_release_unread", "not_found_anywhere")
 ELSEWHERE = ("workspace_only", "archive")
 STATUSES = RESOLVED + CANDIDATES + MISSING + ELSEWHERE
-HEX = re.compile(r"(?:exp:)?([0-9a-f]{7,40})")
+HEX = re.compile(r"(?:exp:)?([0-9a-f]{7,40})(?![0-9A-Za-z.+_-])")
+RELEASE = re.compile(r"(\d+\.\d+\.\d+)")
 
 
 def citation_fields(c):
@@ -36,7 +38,10 @@ def citation_fields(c):
     decl = c.get("decl") or c.get("name") or ""
     source = c.get("source") or ""
     build = c.get("build") or c.get("expected_build") or ""
-    workspace = c.get("workspace") or (source[3:] if source.startswith("ws:") else "")
+    if not source and build.startswith("archive:"):
+        source = build
+    workspace = c.get("workspace") or (source[3:] if source.startswith("ws:") else
+                                       source[4:] if source.startswith("lab/") else "")
     return decl.strip(), source.strip(), build.strip(), (c.get("path") or "").strip(), workspace.strip()
 
 
@@ -88,8 +93,8 @@ def _resolve(pop, card, c, lab_refs):
     commit = None
     if source.startswith("exp:"):
         commit = source[4:]
-    elif not source and not workspace and HEX.fullmatch(build):
-        commit = HEX.fullmatch(build).group(1)
+    elif not source and not workspace and HEX.match(build):
+        commit = HEX.match(build).group(1)
         row["pin_from"] = "build"
     if commit is not None:
         full = pop.git.commit(commit)
@@ -128,7 +133,13 @@ def _resolve(pop, card, c, lab_refs):
     elif path and "LEAN/" not in path:
         row["status"] = "pinless_not_in_history"
     else:
-        row["status"] = "not_found_anywhere"
+        cited = RELEASE.match(build)
+        held = RELEASE.match(pop.foundation_tag or "")
+        if cited and (not held or cited.group(1) != held.group(1)):
+            row["status"] = "other_release_unread"
+            row["why"] = f"cited against {cited.group(1)}; this session holds {held.group(1) if held else 'no release'}"
+        else:
+            row["status"] = "not_found_anywhere"
     return row
 
 

@@ -93,21 +93,8 @@ class Stage:
         for n, x in enumerate(self.inst):
             x["h"] = pop.hashes(x["d"], x["blob"])
             x["srefs"], x["brefs"], x["loose"] = pop.refs(x["d"], x["blob"])
-            if x["d"]["kind"] != "theorem":
-                x["loose"] = sorted(set(x["loose"]) | self._body_loose(x))
             self.at[(x["blob"], x["i"] if x["blob"] else x["d"]["name"])] = n
         self.log(f"instances {len(self.inst)}")
-
-    def _body_loose(self, x):
-        d, pop = x["d"], self.pop
-        bound = set(d["bound"]) | LR.bound_names(d["body_raw"])
-        out = set()
-        for t in d["body_toks"]:
-            if t.split(".")[0] in bound or t not in pop.def_suffixes or not (len(t) > 3 or t[:1].isupper()):
-                continue
-            if not pop.resolve(t, d, x["blob"], body=True):
-                out.add(t)
-        return out
 
     def research(self, x):
         return x["tier"] not in LI.OUTSIDE and x["tier"] != "adopted"
@@ -584,10 +571,21 @@ class Stage:
                      f"`{short}` is {len(hs)} different definitions under different namespaces; {len(live_hs)} of "
                      f"them are cited or used in cited statements ({', '.join(sorted({k[0] for k in keys})[:4])}). "
                      f"Cards that say `{short}` may mean different objects.",
-                     ev, work="specialist", group="same-name-different-definition:short-name",
+                     ev, work="specialist",
+                     group="same-name-different-definition:short-name:" +
+                           ("notions" if any(self._takes_arguments(k) for k in keys) else "constants"),
                      reach=self.reach(keys, {"definitions": len(hs)}),
                      at_risk="A canonical definition has to be chosen, or bridges proved, before statements about "
                              "one are read as statements about another.")
+
+    def _takes_arguments(self, k):
+        """A structure, an inductive type, or a definition with parameters: a notion, as against a named constant
+        (the data of one example). Read off the signature's text."""
+        d = self.rep(k)["d"]
+        if d["kind"] in ("structure", "inductive", "class"):
+            return True
+        parts = LR.split_conclusion(d["stmt_raw"])
+        return bool(parts and (parts[0] or "→" in parts[1])) or (parts is None and "(" in d["stmt_raw"])
 
     def _coexisting(self, cand):
         """{name: (ref name, {content: path})} where two different definitions of one name sit in one tree, looking
@@ -769,27 +767,41 @@ class Stage:
                     walk(v)
         walk(self.expindex)
         self.index_refused = 0
-        cited = {}
+        self.index_failures_listed = len(refused)
+        cited, by_path = {}, {}
         for r in self.rows:
             if r.get("path"):
                 cited.setdefault(r["path"], []).append(r)
         for (source, path), why in sorted(refused.items()):
-            rs = [r for r in cited.get(path, []) if not source or not r.get("commit") or
-                  r["commit"].startswith(source.replace("exp:", "")[:12]) or
-                  source.replace("exp:", "").startswith(r["commit"][:12])]
-            if not rs:
-                continue
+            commit = source.replace("exp:", "")
+            rs = [r for r in cited.get(path, []) if not commit or not r.get("commit") or
+                  r["commit"].startswith(commit[:12]) or commit.startswith(r["commit"][:12])]
+            if rs:
+                e = by_path.setdefault(path, {"sources": {}, "rows": {}})
+                e["sources"][source] = why
+                for r in rs:
+                    e["rows"][(r["card"], r["decl"])] = r
+        for path in sorted(by_path):
+            e = by_path[path]
             self.index_refused += 1
-            cards = sorted({r["card"] for r in rs})
+            cards = sorted({c for c, _ in e["rows"]})
+            decls = sorted({d for _, d in e["rows"]})
+            why = sorted(e["sources"].items())[0][1]
+            policy = "research Lean and Python" in why or "not a research path" in why
             self.add("index-refused", "evidence",
-                     [common.member("file", path, pin=source or None)] + [common.member("card", c) for c in cards],
-                     {"path": path, "source": source, "error": why[:300],
-                      "declarations": sorted({r["decl"] for r in rs})},
-                     f"The server's experimental index does not hold {path} ({excerpt(why, 80)}); {len(cards)} "
-                     f"card(s) cite it, so the structural tools and the sweep do not see their Lean.",
-                     [{"what": "index error", "source": f"{source}:{path}", "excerpt": excerpt(why)}],
-                     work="mechanical", group="index-refused:" + re.sub(r"[^a-z ]", "", why.lower())[:40].strip(),
-                     reach={"cards": len(cards), "decls": len({r["decl"] for r in rs})})
+                     [common.member("file", path, pin=sorted(e["sources"])[0] or None)] +
+                     [common.member("card", c) for c in cards],
+                     {"path": path, "sources": {k: v[:300] for k, v in sorted(e["sources"].items())},
+                      "declarations": decls},
+                     f"The server's experimental index does not hold {path} "
+                     f"({'its path is outside the admitted research paths' if policy else 'it did not compile there'}"
+                     f"); {len(cards)} card(s) cite {len(decls)} declaration(s) in it, so the structural tools and "
+                     f"the sweep do not see their Lean.",
+                     [{"what": "index error", "source": f"{k}:{path}", "excerpt": excerpt(v)}
+                      for k, v in sorted(e["sources"].items())[:3]],
+                     work="mechanical" if policy else "specialist",
+                     group="index-refused:" + ("path not admitted" if policy else "did not compile"),
+                     reach={"cards": len(cards), "decls": len(decls)})
 
     # ---- the server's sweep -------------------------------------------------------------------------------
     SWEEP = {  # sweep kind → (finding kind, class, work)
@@ -830,6 +842,7 @@ class Stage:
                 continue
             basis = "the server sweep's statement key (elaborated; equal up to binder names and instances)"
             all_defs = bool(detail.get("same_body_constants"))
+            differs = self._printed_difference([m.get("type") for m in c.get("members") or []])
             if kind == "experimental_in_adopted" and not detail.get("exact"):
                 fkind, cls, work = "special-case", "conditional", "specialist"
                 basis = "the server sweep: the experimental statement is an instance of the adopted one"
@@ -837,6 +850,9 @@ class Stage:
                 fkind, cls, work = "copied-definition", "similarity", "specialist"
                 basis = ("the server sweep: equal signatures and bodies that cite the same constants; the bodies "
                          "themselves are not compared")
+            elif kind in ("duplicate", "experimental_in_adopted") and differs:
+                cls, work = "conditional", "specialist"      # the key erases what the printed types show to differ
+                basis += "; classed down, the printed types differ in " + " and ".join(differs)
             elif kind == "equivalent":
                 basis = "the server sweep: each statement is an instance of the other"
             elif kind == "generalization":
@@ -858,6 +874,20 @@ class Stage:
                     f["class"], f["work"] = "identity", "mechanical"
                     f["grounds"]["basis"] = basis + "; " + f["grounds"]["basis"]
                     f["summary"] += " The server's sweep finds the elaborated statements equal."
+                elif f["class"] == "identity" and cls == "identity":
+                    f["grounds"]["basis"] += "; and " + basis
+                    f["summary"] += " The server's sweep finds the elaborated statements equal."
+                f["grounds_digest"] = common.grounds_digest(f["grounds"])
+                self.sweep_merged += 1
+                continue
+            hyp = common.finding_id("differing-hypotheses", mlist)
+            if fkind in ("generalization", "equivalent-statement", "special-case") and hyp in self.findings:
+                f = self.findings[hyp]               # the same pair the text reader reports: one question, asked once
+                f["grounds"]["sweep"] = grounds["sweep"]
+                f["class"] = "conditional"
+                f["summary"] += " The server's sweep, on the elaborated statements, finds " + (
+                    "each an instance of the other." if kind == "equivalent" else
+                    f"{detail.get('specific')} an instance of {detail.get('general')}.")
                 f["grounds_digest"] = common.grounds_digest(f["grounds"])
                 self.sweep_merged += 1
                 continue
@@ -870,7 +900,8 @@ class Stage:
                 "special-case": f"{detail.get('specific')} is an instance of the adopted {detail.get('general')}",
                 "equivalent-statement": "Each of these statements follows from the other by instantiation",
                 "generalization": f"{detail.get('specific')} is an instance of {detail.get('general')}"
-                                  + (f"; it also assumes {extra}" if extra else ""),
+                                  + (f"; the specific one has {len(extra)} binder(s) the general one does "
+                                     f"without (positions {extra})" if extra else ""),
                 "unused-assumption": f"The proof never uses {detail.get('binders')}",
                 "shared-proof": f"{len(uniq)} theorems in different modules are proved from the same results",
                 "repeated-construction": f"{len(uniq)} definitions in different modules are built from the same "
@@ -885,6 +916,23 @@ class Stage:
             self.add(fkind, cls, mlist, grounds, summary, ev, work=work,
                      group=f"sweep:{kind}:{state}" if cls == "similarity" else self._group(fkind, uniq),
                      reach=self.reach(keys))
+
+    @staticmethod
+    def _printed_difference(types):
+        """What the printed elaborated types of a sweep `duplicate` show to differ that its key erases: universe
+        levels and instance arguments. [] when the text shows neither; ["…not in the snapshot"] when a type is
+        missing, since then nothing can be said."""
+        if not types or any(not t for t in types):
+            return ["ways that cannot be checked (a printed type is not in the snapshot)"]
+        sorts = {tuple(sorted(re.findall(r"\b(?:Type|Sort)(?: (?:u_\d+|\d+|\*|\(max [^)]*\)))?", t))) for t in types}
+        insts = {tuple(sorted(re.sub(r"^inst[\w.@✝]* : ", "", x) for x in re.findall(r"\[([^\[\]]+)\]", t)))
+                 for t in types}
+        out = []
+        if len(sorts) > 1:
+            out.append("universe levels")
+        if len(insts) > 1:
+            out.append("instance arguments")
+        return out
 
     # ---- provisional homes --------------------------------------------------------------------------------
     def objects_of(self, k):
@@ -1046,7 +1094,11 @@ class Stage:
         if self.index_refused is None:
             m("cited_files_refused_by_index", None, "files", "expindex.json is not in the snapshot", "unknown")
         else:
-            m("cited_files_refused_by_index", self.index_refused, "files")
+            total = (self.expindex or {}).get("units_not_compiled") if isinstance(self.expindex, dict) else None
+            m("cited_files_refused_by_index", self.index_refused, "files",
+              f"of {self.index_failures_listed} failures the snapshot lists"
+              + (f"; the server counts {total} and lists a capped number" if total else ""),
+              "measured" if not total or total <= self.index_failures_listed else "estimate")
         # unknowns
         U = self.unknowns
         for s, u in sorted(pop.unread.items()):
@@ -1062,8 +1114,10 @@ class Stage:
                   "why": "their declarations are not resolved; statements using them keep the bare token",
                   "count": len(missing)})
         U.append({"what": "research declarations with a reference the reader could not close",
-                  "why": "a token that some research definition answers to was not reachable through imports; any "
-                         "identity resting on such a statement is classed down to similarity",
+                  "why": "a token that a definition in the file's own imports answers to under a namespace the "
+                         "declaration does not open, or any research definition when an import was not found; an "
+                         "identity resting on such a declaration is classed down to similarity. Other unresolved "
+                         "tokens (Mathlib, core, fields, local variables) are compared as written",
                   "count": sum(1 for x in research if x["loose"])})
         U.append({"what": "cited declarations with no resolved definition in the statement",
                   "why": "text-level reader: stated over Mathlib alone, or over names it could not resolve",
@@ -1178,7 +1232,7 @@ class Stage:
             out.append({"id": self.vid(k), "name": k[0], "tier": v["tier"], "statements_using": len(users),
                         "namespaces": dict(sorted(by_ns.items())), "cited_by": sorted(v["cards"]),
                         "cards_citing_results_about_it": about, "callers": len(callers - users),
-                        "users": sorted(self.vid(u) for u in users)[:40],
+                        "users": sorted(self.vid(u) for u in users)[:12],
                         "copy_of": self.copied_names.get(k[0]) and k[1]})
         return out
 
@@ -1228,14 +1282,18 @@ def run(snapshot, out=None, repo=None, foundation=None, seed=42, log=print):
     snap = common.snapshot_dir(snapshot)
     records = common.read_jsonl(snap / "records.jsonl")
     sweep = common.read_jsonl(snap / "sweep.jsonl") if (snap / "sweep.jsonl").exists() else None
-    expindex = json.loads((snap / "expindex.json").read_text(encoding="utf-8")) \
-        if (snap / "expindex.json").exists() else None
+    expindex = None
+    if (snap / "expindex.json").exists():
+        expindex = json.loads((snap / "expindex.json").read_text(encoding="utf-8"))
+    elif (snap / "lab_status.json").exists():        # the server's own status carries the index's failures
+        status = json.loads((snap / "lab_status.json").read_text(encoding="utf-8"))
+        expindex = (status.get("structural_index") or {}).get("experimental")
     root, tag = (pathlib.Path(foundation), pathlib.Path(foundation).name) if foundation else LI.find_foundation()
     pins = set()
     for rec in records:
         for c in rec.get("citations") or []:
             _, source, build, _, _ = LC.citation_fields(c)
-            m = LC.HEX.fullmatch(source if source.startswith("exp:") else build if not source else "")
+            m = LC.HEX.match(source if source.startswith("exp:") else build if not source else "")
             if m:
                 pins.add(m.group(1))
     pop = LI.Population(LI.Git(repo), root, tag, pins=pins, log=log)

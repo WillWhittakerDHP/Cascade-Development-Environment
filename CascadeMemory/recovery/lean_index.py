@@ -217,7 +217,7 @@ class Population:
             if any(self.blobs[s]["decls"][i]["kind"] in LR.OBJ_KINDS for s, i in where):
                 parts = name.split(".")
                 self.def_suffixes.update(".".join(parts[j:]) for j in range(len(parts)))
-        self._env, self._res, self._hash, self._busy, self._tips = {}, {}, {}, set(), None
+        self._env, self._res, self._hash, self._busy, self._tips, self._suffix = {}, {}, {}, set(), None, {}
 
     def tips(self):
         """[(ref name, commit)]: HEAD first, then the indexed refs."""
@@ -302,27 +302,49 @@ class Population:
         self._res[key] = out
         return out
 
+    def loose(self, tok, d, blob, body=False):
+        """Is an unresolved token one the reader may have failed to connect? Yes when a definition reachable from
+        this file answers to it under a namespace the declaration does not open, or when an import of this file
+        was not found and some research definition answers to it. Everything else unresolved (Mathlib and core
+        names, field names, local variables) is compared as written."""
+        if blob is None:
+            return False
+        if body and not (len(tok) > 3 or tok[:1].isupper()):
+            return False
+        if blob not in self._suffix:
+            names, missing = self.env(blob)
+            suffixes = set()
+            for name, (b, x) in names.items():
+                if x["kind"] in LR.OBJ_KINDS:
+                    parts = name.split(".")
+                    suffixes.update(".".join(parts[j:]) for j in range(1, len(parts)))
+            self._suffix[blob] = (suffixes, bool(missing))
+        suffixes, missing = self._suffix[blob]
+        return tok in suffixes or (missing and tok in self.def_suffixes)
+
     def refs(self, d, blob):
-        """(statement references, body-only references, loose statement tokens). References are resolved
-        declarations other than the declaration itself; a loose token is an unresolved one that some research
-        definition elsewhere answers to (so the reading of the statement is not closed)."""
+        """(statement references, body-only references, loose tokens). References are resolved declarations other
+        than the declaration itself; for `loose` see above (for a definition the body's tokens count too)."""
         bound = set(d["bound"])
-        srefs, loose = {}, []
+        srefs, loose = {}, set()
         for t in d["stmt_toks"]:
             if t.split(".")[0] in bound:
                 continue
             r = self.resolve(t, d, blob)
             if r and r[1] != d["name"]:
                 srefs[r[1]] = r
-            elif not r and t in self.def_suffixes and (len(t) > 3 or t[:1].isupper()):
-                loose.append(t)
+            elif not r and self.loose(t, d, blob):
+                loose.add(t)
         brefs = {}
+        bound |= set(d["body_bound"])
         for t in d["body_toks"]:
             if t.split(".")[0] in bound:
                 continue
             r = self.resolve(t, d, blob, body=True)
             if r and r[1] != d["name"] and r[1] not in srefs:
                 brefs[r[1]] = r
+            elif not r and d["kind"] != "theorem" and self.loose(t, d, blob, body=True):
+                loose.add(t)
         return srefs, brefs, sorted(loose)
 
     # ---- hashes -------------------------------------------------------------------------------------------
@@ -336,7 +358,7 @@ class Population:
             return None                                      # a cycle: the caller writes the reference by name
         self._busy.add(key)
         is_def = d["kind"] != "theorem"
-        bound = set(d["bound"]) | (LR.bound_names(d["body_raw"]) if is_def else set())
+        bound = set(d["bound"]) | set(d["body_bound"])
         memo = {}
 
         def sub(lexeme, body):
@@ -382,10 +404,16 @@ class Population:
                 cs, cc = both(LR.norm(concl))
                 h.update(concl_same=sha(cs), concl_closed=sha(cc), concl_len=len(LR.norm(concl)),
                          concl_refs=sum(1 for x in cc.split(" ") if x[:2] in ("D:", "T:")),
-                         hyps=sorted([both(LR.norm(x))[1], " ".join(x.split())] for x in hyps))
+                         hyps=sorted([both(LR.norm(_unbracket(x)))[1], " ".join(x.split())] for x in hyps))
         self._busy.discard(key)
         self._hash[key] = h
         return h
+
+
+def _unbracket(hyp):
+    """A hypothesis without its binder brackets: `{C : List P}` and `(C : List P)` are one assumption."""
+    h = hyp.strip()
+    return h[1:-1] if h[:1] in "({⦃" and h[-1:] in ")}⦄" else h
 
 
 def _prefixes(ns):
