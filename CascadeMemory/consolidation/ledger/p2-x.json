@@ -404,6 +404,74 @@
    },
    "why": "direction reversed: round m4 kept B005's finSets and made B004/PartitionDecomposition import B005/RestrictionFutures, an earlier commission importing a later one. The survivor is now B004's original, finIssue with isIssue_finIssue, under its original name, in Research/B004/OverlapResolution.lean: B004's base file, where the notions it is an example of are used and which both PartitionDecomposition and RestrictionFutures already import. The import PartitionDecomposition → RestrictionFutures is removed and no import is added.",
    "commit": "0c9d97c6da4512ed5683c6c67de72a56b481913b"
+  },
+  {
+   "family": "S-1d50a87b6676fae3",
+   "class": "same_statement",
+   "decision": "merged",
+   "scope": "unconditional",
+   "survivor": {
+    "name": "Cascade.Support.recorded_iff_support",
+    "file": "(adopted foundation) Cascade/Support.lean"
+   },
+   "deleted": [
+    {
+     "name": "Corpus.Withdrawal.Recovers.recorded_iff_support",
+     "file": "CascadeMemory/Corpus/Withdrawal/Recovers.lean",
+     "kind": "theorem"
+    }
+   ],
+   "bridges_deleted": [
+    {
+     "name": "example : SameStatement (@recorded_iff_support) (@Cascade.Support.recorded_iff_support)",
+     "file": "CascadeMemory/Corpus/Withdrawal/Recovers.lean",
+     "kind": "example"
+    }
+   ],
+   "retained": [
+    {
+     "name": "example : type_of% @Cascade.Support.recorded_iff_support",
+     "why": "the alternative proof (excludes_sub_iff at minComplete_of_finite) kept unnamed, stated at the adopted theorem's own type, so Lean still checks that the general development yields exactly the adopted statement"
+    }
+   ],
+   "callers_rewritten": {
+    "CascadeMemory/subjects/withdrawal/account.md": 1
+   },
+   "why": "The Corpus theorem was a second name for the adopted statement with no Lean caller. Converted to an unnamed example; module header and the account sentence at §exclusion rewritten; facts and views regenerated. The memory tool now files the two seed citations under 'adopted' (32 -> 34) instead of 'recovered, statement checked' (9 -> 7) and reports 8 recovered statements instead of 10; verify all: check all: ok, 19 warnings as before, selftest passed.",
+   "commit": "29a643ccf14547242a7506f3842225ffd7f998eb"
+  },
+  {
+   "family": "S-1d7000d03efd643d",
+   "class": "same_statement",
+   "decision": "merged",
+   "scope": "unconditional",
+   "survivor": {
+    "name": "Cascade.Support.essential_iff_forall_support",
+    "file": "(adopted foundation) Cascade/Support.lean"
+   },
+   "deleted": [
+    {
+     "name": "Corpus.Withdrawal.Recovers.essential_iff_forall_support",
+     "file": "CascadeMemory/Corpus/Withdrawal/Recovers.lean",
+     "kind": "theorem"
+    }
+   ],
+   "bridges_deleted": [
+    {
+     "name": "example : SameStatement (@essential_iff_forall_support) (@Cascade.Support.essential_iff_forall_support)",
+     "file": "CascadeMemory/Corpus/Withdrawal/Recovers.lean",
+     "kind": "example"
+    }
+   ],
+   "retained": [
+    {
+     "name": "example : type_of% @Cascade.Support.essential_iff_forall_support",
+     "why": "the alternative proof (essential_iff_forall_support' at minComplete_of_finite) kept unnamed, stated at the adopted theorem's own type"
+    }
+   ],
+   "callers_rewritten": {},
+   "why": "Same as S-1d50a87b6676fae3: a second name for an adopted statement, no Lean caller; proof kept as an unnamed example at the adopted type. Same commit, same verify result.",
+   "commit": "29a643ccf14547242a7506f3842225ffd7f998eb"
   }
  ]
 }
