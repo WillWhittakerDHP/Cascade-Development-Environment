@@ -20,6 +20,24 @@
    "retained": [],
    "callers_rewritten": [],
    "why": "CriticSmall.lean held only this theorem, cut out of CriticProbes.lean while that file did not compile; nothing imports it"
+  },
+  {
+   "family": "X-amalg-of-fd",
+   "class": "duplicate_statement",
+   "decision": "merged",
+   "scope": "unconditional: the same statements once `Resolves` is unfolded",
+   "survivor": "B1A03.amalg_of_fd, B1A03.amalg_without_fd (RECOVERIES/B1-A03/Lead.lean, the original)",
+   "deleted": [
+    "CriticRR13.amalg_of_fdout",
+    "CriticRR13.prod_amalg_no_fd"
+   ],
+   "files_deleted": [],
+   "bridges_deleted": [],
+   "retained": [
+    "RR14C2.prod_amalg_no_fd (RECOVERIES/RR-14/Critic2.lean): a different statement, with a third conjunct (no dependency on the inside either); RR14C2.amalg_of_fdout was already deleted by its group"
+   ],
+   "callers_rewritten": [],
+   "why": "the critic's two checks restated the lead's theorems with the dependency written out; nothing used them. The file's prose keeps the claim and names the survivors. Supersedes m3's and c3's blocked entries for this family"
   }
  ]
 }

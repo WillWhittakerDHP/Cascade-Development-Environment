@@ -59,20 +59,9 @@ theorem id_pointOut_diag_fails :
   rw [hm2, ho] at hm'
   exact Bool.noConfusion hm'
 
-/-- (FD) The FD interface → outside on Γ gives amalgamation. -/
-theorem amalg_of_fdout (S : PreSurgery Γ X Y I)
-    (hf : ∀ m ∈ Γ, ∀ m' ∈ Γ, val S m = val S m' → S.out m = S.out m') : Amalg S := by
-  intro m hm m' hm' he
-  have hv : val S m = val S m' := by
-    unfold val; rw [he, S.compat m' hm']
-  exact ⟨m, hm, rfl, hf m hm m' hm' hv⟩
-
-
-theorem prod_amalg_no_fd :
-    Amalg prodS ∧ ¬ (∀ m ∈ (Set.univ : Set (Bool × Bool)), ∀ m' ∈ (Set.univ : Set (Bool × Bool)),
-      val prodS m = val prodS m' → prodS.out m = prodS.out m') := by
-  refine ⟨fun m _ m' _ _ => ⟨(m.1, m'.2), trivial, rfl, rfl⟩, fun h => ?_⟩
-  have := h (true, true) trivial (true, false) trivial rfl
-  simp [prodS] at this
+/-! (FD) Both checks are the B1-A03 lead's theorems, stated there with `Resolves`, which unfolds to the
+dependency written here before: `B1A03.amalg_of_fd` (the FD interface → outside on Γ gives amalgamation) and
+`B1A03.amalg_without_fd` (the full product over a one-point interface amalgamates with no such dependency),
+in `RECOVERIES/B1-A03/Lead.lean`. The copies this file held were deleted (CE-36). -/
 
 end CriticRR13
