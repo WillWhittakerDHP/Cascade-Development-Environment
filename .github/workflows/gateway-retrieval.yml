@@ -1,0 +1,44 @@
+name: Maintained treatments in retrieval (gateway reader and the committed card index)
+# research_get and research_on add a generated `maintained` field from CascadeMemory/subjects/cards.json (#444).
+# The generator (CascadeMemory/memory.py) and the reader (the gateway) live apart, so this runs when either side or
+# the committed index changes: the gateway must read every committed card, every pointer it gives must resolve, and
+# the field must be added to the research service's real answers without changing anything else in them.
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'CascadeMemory/subjects/cards.json'
+      - 'CascadeMemory/subjects/*/views/mathematics.md'
+      - 'CascadeServer/gateway/cascade_gateway/maintained.py'
+      - 'CascadeServer/gateway/cascade_gateway/app.py'
+      - 'CascadeServer/gateway/cascade_gateway/research.py'
+      - 'CascadeServer/gateway/requirements.txt'
+      - 'CascadeServer/research/cascade_research_service.py'
+      - 'CascadeServer/tests/maintained_test.py'
+      - '.github/workflows/gateway-retrieval.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: gateway-retrieval-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  maintained:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      # As on the server: the gateway's pinned requirements in a venv (deploy step 60), and the research service's
+      # PyYAML from the system package (steps 20 and 65), which the venv is allowed to see.
+      - name: Gateway requirements
+        run: |
+          python3 -I -c "import yaml" 2>/dev/null || sudo apt-get -y -qq install python3-yaml
+          python3 -m venv --system-site-packages "$RUNNER_TEMP/gw"
+          "$RUNNER_TEMP/gw/bin/pip" install -q --disable-pip-version-check -r CascadeServer/gateway/requirements.txt
+      - name: research_get and research_on carry the maintained field, and nothing else changes
+        run: '"$RUNNER_TEMP/gw/bin/python" CascadeServer/tests/maintained_test.py'

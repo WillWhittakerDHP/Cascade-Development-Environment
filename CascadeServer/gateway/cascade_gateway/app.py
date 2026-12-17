@@ -1304,8 +1304,9 @@ async def research_on(concept: str, depth: str = "orient", limit: int | None = N
     records' own claims (excerpted at paragraph boundaries, cuts marked), Lean, relations and settlement grounds.
     depth="full": every match's summary. research_get(id, section=…) expands one record. Start here before an
     investigation. store="edition:<name>" reads a working edition instead of production (a call naming a Phase C commission reads its edition without it).
-    `maintained`, when present, names the shown cards that a maintained subject (CascadeMemory) has a disposition for:
-    generated from the deployed card index, one line each."""
+    `maintained`, when present, names the shown cards that a maintained subject (CascadeMemory) has a disposition for,
+    one line each ("subject: disposition (its passages)"; only incorporated and partly mean the subject carries the
+    card's mathematics): generated from the server's checked-out card index, at any depth and in any store."""
     res = MT.annotate_on(await R.call(me(), "/on", {"concept": concept, "depth": depth, "limit": limit, "offset": offset,
                                                     "budget": budget, "store": store}))
     if I.SHAPE_LEADS and depth == "dossier" and not store and isinstance(res, dict):
@@ -1425,8 +1426,8 @@ async def research_get(id: str, section: str | None = None, store: str | None = 
     revision. section="sources" returns cited source links, origin and Lean declarations
     without expanding the full body. store="edition:<name>" reads a working edition instead of production (a call naming a Phase C commission reads its edition without it).
     `maintained`, when present, says which maintained subject (CascadeMemory) treats this card, as what (incorporated,
-    partly, referenced, outside), in which passages, and what stays with the card: generated from the deployed card
-    index, never written into the card."""
+    partly, referenced, outside), in which passages, and what stays with the card: generated from the server's
+    checked-out card index, never written into the card. A section read carries one line per subject instead."""
     return MT.annotate_get(await R.call(me(), "/get", {"id": id, "section": section, "store": store}), id)
 
 
