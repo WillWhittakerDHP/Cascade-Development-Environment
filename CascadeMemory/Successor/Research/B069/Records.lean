@@ -154,18 +154,11 @@ def RecordsDetermine (R : κ → Finset ι) (Q : (ι → Bool) → Bool) : Prop 
   ∀ μ ν : (ι → Bool) → ℚ, (∀ ω, 0 ≤ μ ω) → (∀ ω, 0 ≤ ν ω) → SameRecords R μ ν →
     P μ Q = P ν Q
 
-/-- The records on the `R j` determine `P(Q)` over signed weights. -/
-def SignedRecordsDetermine (R : κ → Finset ι) (Q : (ι → Bool) → Bool) : Prop :=
-  ∀ μ ν : (ι → Bool) → ℚ, SameRecords R μ ν → P μ Q = P ν Q
-
-/-- The coefficient condition: every `T` with nonzero coefficient lies inside some record. -/
-def CoeffCovered (R : κ → Finset ι) (Q : (ι → Bool) → Bool) : Prop :=
-  ∀ T, coeff Q T ≠ 0 → ∃ j, T ⊆ R j
-
-/-- (⇐), signed form. -/
-theorem signedRecordsDetermine_of_covered (R : κ → Finset ι) (Q : (ι → Bool) → Bool)
-    (h : CoeffCovered R Q) : SignedRecordsDetermine R Q := by
-  intro μ ν hr
+/-- (⇐), signed form: if every `T` with nonzero coefficient lies inside some record (the
+coefficient condition), the records on the `R j` determine `P(Q)` over all signed weights. -/
+theorem P_eq_of_sameRecords_of_covered (R : κ → Finset ι) (Q : (ι → Bool) → Bool)
+    (h : ∀ T, coeff Q T ≠ 0 → ∃ j, T ⊆ R j) (μ ν : (ι → Bool) → ℚ) (hr : SameRecords R μ ν) :
+    P μ Q = P ν Q := by
   rw [P_expansion, P_expansion]
   refine sum_congr rfl fun T _ => ?_
   by_cases hc : coeff Q T = 0
@@ -228,9 +221,13 @@ lemma P_sub (μ ν : (ι → Bool) → ℚ) (Q : (ι → Bool) → Bool) :
   unfold P; rw [← sum_sub_distrib]
   refine sum_congr rfl fun ω _ => ?_; split_ifs <;> simp
 
-/-- (⇒): nonnegative laws already detect every uncovered nonzero coefficient. -/
-theorem covered_of_recordsDetermine (R : κ → Finset ι) (Q : (ι → Bool) → Bool)
-    (h : RecordsDetermine R Q) : CoeffCovered R Q := by
+/-- **Target 2: general record-determination theorem.** The records on the `R j` determine
+`P(Q)` over nonnegative laws iff the coefficient condition holds: every `T` with nonzero
+coefficient lies inside some record. (⇒): nonnegative laws already detect every uncovered
+nonzero coefficient. -/
+theorem recordsDetermine_iff (R : κ → Finset ι) (Q : (ι → Bool) → Bool) :
+    RecordsDetermine R Q ↔ ∀ T, coeff Q T ≠ 0 → ∃ j, T ⊆ R j := by
+  refine ⟨fun h => ?_, fun h μ ν _ _ hr => P_eq_of_sameRecords_of_covered R Q h μ ν hr⟩
   intro T hc
   by_contra hn
   simp only [not_exists] at hn
@@ -252,17 +249,12 @@ theorem covered_of_recordsDetermine (R : κ → Finset ι) (Q : (ι → Bool) �
   apply hc
   rw [← P_parity, hd, P_sub, heq, sub_self]
 
-/-- **Target 2: general record-determination theorem.** -/
-theorem recordsDetermine_iff (R : κ → Finset ι) (Q : (ι → Bool) → Bool) :
-    RecordsDetermine R Q ↔ CoeffCovered R Q :=
-  ⟨covered_of_recordsDetermine R Q, fun h μ ν _ _ hr =>
-    signedRecordsDetermine_of_covered R Q h μ ν hr⟩
-
-/-- The signed version has the same criterion. -/
-theorem signedRecordsDetermine_iff (R : κ → Finset ι) (Q : (ι → Bool) → Bool) :
-    SignedRecordsDetermine R Q ↔ CoeffCovered R Q :=
-  ⟨fun h => covered_of_recordsDetermine R Q (fun μ ν _ _ hr => h μ ν hr),
-    signedRecordsDetermine_of_covered R Q⟩
+/-- The signed version has the same criterion: the records determine `P(Q)` over nonnegative
+laws iff they determine it over all signed weights. -/
+theorem recordsDetermine_iff_signed (R : κ → Finset ι) (Q : (ι → Bool) → Bool) :
+    RecordsDetermine R Q ↔ ∀ μ ν : (ι → Bool) → ℚ, SameRecords R μ ν → P μ Q = P ν Q :=
+  ⟨fun h => P_eq_of_sameRecords_of_covered R Q ((recordsDetermine_iff R Q).1 h),
+    fun h μ ν _ _ hr => h μ ν hr⟩
 
 /-! ## Uniqueness of the coefficients -/
 
@@ -325,7 +317,7 @@ theorem coeff_of_repr (Q : (ι → Bool) → Bool) (L : Finset (Finset ι)) (a :
 /-- Covering read off a listed representation. -/
 theorem covered_of_repr (Q : (ι → Bool) → Bool) (L : Finset (Finset ι)) (a : Finset ι → ℚ)
     (h : ∀ ω, qv Q ω = ∑ T ∈ L, a T * qv (allWork T) ω) {κ : Type*} (R : κ → Finset ι)
-    (hL : ∀ T ∈ L, ∃ j, T ⊆ R j) : CoeffCovered R Q := by
+    (hL : ∀ T ∈ L, ∃ j, T ⊆ R j) : ∀ T, coeff Q T ≠ 0 → ∃ j, T ⊆ R j := by
   intro T hc
   rw [coeff_of_repr Q L a h T] at hc
   by_cases hT : T ∈ L

@@ -106,25 +106,9 @@ theorem facet_disjoint {j j' : Fin n} {d d' : Bool}
   subst hdd
   exact Set.disjoint_iff.1 h ⟨const_mem_facet j d', const_mem_facet j d'⟩
 
-/-- A signed coordinate permutation (hypercube automorphism). -/
-def SignedPerm (e : (Fin n → Bool) ≃ (Fin n → Bool)) : Prop :=
-  ∃ σ : Equiv.Perm (Fin n), ∃ b : Fin n → Bool, ∀ x i, e x i = xor (x (σ⁻¹ i)) (b i)
-
 /-- `e` sends every unary-conjunctive criterion to a unary-conjunctive criterion. -/
 def Preserves (e : (Fin n → Bool) ≃ (Fin n → Bool)) : Prop :=
   ∀ C : Set (Fin n → Bool), SplitsId C → SplitsId (e '' C)
-
-/-- Signed coordinate permutations preserve unary-conjunctive criteria. -/
-theorem preserves_of_signedPerm {e : (Fin n → Bool) ≃ (Fin n → Bool)} (h : SignedPerm e) :
-    Preserves e := by
-  obtain ⟨σ, b, hf⟩ := h
-  intro C hC
-  rw [splitsId_iff] at hC ⊢
-  intro y hy
-  choose c hc hce using hy
-  refine ⟨fun i => c (σ i) i, hC (fun k => c (σ k)) (fun k => hc _), ?_⟩
-  funext j
-  rw [hf, show σ (σ⁻¹ j) = j from σ.apply_symm_apply j, ← hf, hce]
 
 /-- A preserving bijection of the finite cube has a preserving inverse. -/
 theorem preserves_symm {e : (Fin n → Bool) ≃ (Fin n → Bool)} (h : Preserves e) :
@@ -161,9 +145,23 @@ theorem image_facet {e : (Fin n → Bool) ≃ (Fin n → Bool)} (h : Preserves e
   intro y hy
   exact ⟨e.symm y, hic ⟨y, hy, rfl⟩, e.apply_symm_apply y⟩
 
-/-- **Preserving bijections are signed coordinate permutations.** -/
-theorem signedPerm_of_preserves {e : (Fin n → Bool) ≃ (Fin n → Bool)} (h : Preserves e) :
-    SignedPerm e := by
+/-- **s7r528xy.** A bijection of `Fin n → Bool` preserves every unary-conjunctive criterion iff it is a
+signed coordinate permutation (a hypercube automorphism), `e x i = xor (x (σ⁻¹ i)) (b i)`.
+(⇐): signed coordinate permutations preserve unary-conjunctive criteria.
+(⇒): **preserving bijections are signed coordinate permutations.** -/
+theorem preserves_iff_signedPerm (e : (Fin n → Bool) ≃ (Fin n → Bool)) :
+    Preserves e ↔
+      ∃ σ : Equiv.Perm (Fin n), ∃ b : Fin n → Bool, ∀ x i, e x i = xor (x (σ⁻¹ i)) (b i) := by
+  refine ⟨fun h => ?_, fun h => ?_⟩
+  swap
+  · obtain ⟨σ, b, hf⟩ := h
+    intro C hC
+    rw [splitsId_iff] at hC ⊢
+    intro y hy
+    choose c hc hce using hy
+    refine ⟨fun i => c (σ i) i, hC (fun k => c (σ k)) (fun k => hc _), ?_⟩
+    funext j
+    rw [hf, show σ (σ⁻¹ j) = j from σ.apply_symm_apply j, ← hf, hce]
   classical
   choose J D hJD using image_facet h
   have hdis : ∀ i, J i true = J i false ∧ D i false = !(D i true) := by
@@ -210,13 +208,6 @@ theorem signedPerm_of_preserves {e : (Fin n → Bool) ≃ (Fin n → Bool)} (h :
   rw [show J (σ⁻¹ j) false = j from hs] at this
   exact this
 
-/-- **s7r528xy.** A bijection of `Fin n → Bool` preserves every unary-conjunctive criterion iff it is a
-signed coordinate permutation. -/
-theorem preserves_iff_signedPerm (e : (Fin n → Bool) ≃ (Fin n → Bool)) :
-    (∀ C : Set (Fin n → Bool), SplitsId C → SplitsId (e '' C)) ↔
-      ∃ σ : Equiv.Perm (Fin n), ∃ b : Fin n → Bool, ∀ x i, e x i = xor (x (σ⁻¹ i)) (b i) :=
-  ⟨signedPerm_of_preserves, preserves_of_signedPerm⟩
-
 /-! ## The XOR witness (j6fbh7z7 / tfp5nj8b, in cube form) -/
 
 namespace Xor
@@ -255,7 +246,9 @@ theorem not_preserves : ¬ Preserves e := by
   exact Bool.noConfusion h0
 
 /-- The XOR recoding is not a signed coordinate permutation: an instance of `preserves_iff_signedPerm`. -/
-theorem not_signedPerm : ¬ SignedPerm e := fun h => not_preserves (preserves_of_signedPerm h)
+theorem not_signedPerm :
+    ¬ ∃ σ : Equiv.Perm (Fin 2), ∃ b : Fin 2 → Bool, ∀ x i, e x i = xor (x (σ⁻¹ i)) (b i) :=
+  fun h => not_preserves ((preserves_iff_signedPerm e).2 h)
 
 end Xor
 
