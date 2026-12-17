@@ -12,7 +12,6 @@ deleted name is still mentioned, and the build.  Rerun it at any commit to see t
 import argparse
 import collections
 import json
-import os
 import pathlib
 import re
 import subprocess
@@ -22,7 +21,7 @@ HERE = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import tree  # noqa: E402
 
-DATA = pathlib.Path(os.environ.get("CASCADE_CONSOLIDATION_DATA", pathlib.Path.home() / ".cascade" / "consolidation"))
+DATA = tree.DATA
 PREFIX = "CascadeMemory/Successor/"
 IDENT = re.compile(r"(?<![\w.'»])[^\W\d][\w'!?]*(?:\.[^\W\d][\w'!?]*)*")
 PRIVATE = re.compile(r"^_private\..*?\.0\.")
@@ -47,6 +46,7 @@ def snapshot(dump):
             files[pop.file[d["unit"]][len(PREFIX):]].append([PRIVATE.sub("", d["name"]), d["kind"], dig])
     research_digs = {row[2] for rows in files.values() for row in rows}
     return {"schema": "CASCADE-CONSOLIDATION-DECLARATIONS-1",
+            "input": {key: pop.index.get(key) for key in ("foundation", "foundation_kind", "build", "maintained_sources")},
             "units": {t: sum(1 for u in pop.unit_ids if pop.units[u]["tier"] == t) for t in ("foundation", "maintained", "research")},
             "files": {k: sorted(v) for k, v in sorted(files.items())},
             "shared_digests": sorted(d for d, n in groups.items() if n > 1 and d in research_digs)}
@@ -90,8 +90,11 @@ def kinds(snap):
     return collections.Counter(row[1] for rows in snap["files"].values() for row in rows)
 
 
-def report(before, base, out_dir):
+def report(before, base, out_dir, base_stats=None):
     now = snapshot(DATA / "dump")
+    build, status = tree.checked_build(out=tree.OUT)
+    if now["input"].get("build") != build:
+        raise SystemExit("the current dump and workspace build differ; run finder.py dump")
     b_names = collections.defaultdict(set)
     for f, rows in before["files"].items():
         for name, kind, dig in rows:
@@ -104,7 +107,6 @@ def report(before, base, out_dir):
     n_count = sum(len(v) for v in now["files"].values())
     newly = sorted(f for f in now["files"] if f not in before["files"])        # did not compile then, compile now
     newly_count = sum(len(now["files"][f]) for f in newly)
-    status = json.loads((tree.OUT / "STATUS.json").read_text()) if (tree.OUT / "STATUS.json").is_file() else {}
     lost = sorted(f for f in before["files"] if (tree.ROOT / f).is_file() and not status.get(f, {}).get("ok"))
     same_b = sum(len(v) for f, v in before["files"].items() if f not in lost)
     same_n = n_count - newly_count
@@ -122,7 +124,7 @@ def report(before, base, out_dir):
     lingering = {n: sorted(words[n]) for n in gone_names if "." in n and n in words}
     lingering_compiling = {n: [f for f in fs if f not in not_read] for n, fs in lingering.items()}
     lingering_compiling = {n: fs for n, fs in lingering_compiling.items() if fs}
-    bf, bl = tree_stats(base)
+    bf, bl = (base_stats["files"], base_stats["lines"]) if base_stats else tree_stats(base)
     later = before.get("added_later", [])
     bf += sum(len(e["files"]) for e in later)
     bl += sum(e.get("lines", 0) for e in later)
@@ -144,6 +146,7 @@ def report(before, base, out_dir):
     doc = {
         "schema": "CASCADE-CONSOLIDATION-ACCOUNT-1",
         "base": base,
+        "inputs": {"before": before.get("input"), "after": now.get("input")},
         "files": {"before": bf, "after": nf, "removed_that_held_declarations": removed_files},
         "lines": {"before": bl, "after": nl},
         "declarations": {"before": b_count, "after": n_count,
@@ -244,7 +247,8 @@ PINNED = ("CascadeMemory/Inherited/", "CascadeMemory/bridges/")
 def residuals(families_path, judgment_path, out_dir):
     """Every family the finder still reports, with where it stands: decided in a ledger (and why), left by the
     engine (and why), a pinned historical copy, inside the foundation, or not examined."""
-    fams = json.loads(pathlib.Path(families_path).read_text())["families"]
+    fam_doc = json.loads(pathlib.Path(families_path).read_text())
+    fams = fam_doc["families"]
     mapping, decisions = load_ledgers()
     judgment = collections.defaultdict(list)
     if pathlib.Path(judgment_path).is_file():
@@ -263,7 +267,9 @@ def residuals(families_path, judgment_path, out_dir):
         elif len(live) < 2 and len(ms) >= 2:
             status, why = "pinned history", "the other members are pinned copies of research sources (Inherited/, bridges/), kept as history"
         elif tiers == {"foundation"}:
-            status, why = "foundation", "inside the adopted foundation: see the foundation ledger and the candidate branch in Cascade"
+            evidence = fam_doc.get("input", {})
+            kind = evidence.get("foundation_kind") or "unrecorded provenance"
+            status, why = "foundation", f"inside the foundation used by this dump ({kind})"
         elif f.get("digest") in judgment:
             status, why = "left by the engine", "; ".join(sorted(set(judgment[f["digest"]])))
         else:
@@ -294,12 +300,24 @@ def main(argv=None):
     sub = ap.add_subparsers(dest="cmd", required=True)
     sp = sub.add_parser("snapshot"); sp.add_argument("--dump"); sp.add_argument("--out", required=True)
     rp = sub.add_parser("report"); rp.add_argument("--before", required=True); rp.add_argument("--base")
+    rp.add_argument("--base-stats", type=pathlib.Path, help="saved Git-only baseline stats for a workspace job")
+    bp = sub.add_parser("base-stats")
+    bp.add_argument("--base", required=True)
+    bp.add_argument("--out", required=True, type=pathlib.Path)
     ep = sub.add_parser("extend"); ep.add_argument("--before", required=True); ep.add_argument("--files", required=True)
     ep.add_argument("--note", required=True)
     xp = sub.add_parser("residuals"); xp.add_argument("--families"); xp.add_argument("--judgment")
     a = ap.parse_args(argv)
+    if a.cmd == "base-stats":
+        base = subprocess.check_output(["git", "rev-parse", "--verify", f"{a.base}^{{commit}}"],
+                                       cwd=tree.REPO, text=True).strip()
+        files, lines = tree_stats(base)
+        tree.write_json(a.out, {"base": base, "files": files, "lines": lines})
+        return 0
+    out = DATA / "account"
     if a.cmd == "residuals":
-        residuals(a.families or DATA / "families" / "families.json", a.judgment or DATA / "migrate" / "judgment.json", HERE)
+        out.mkdir(parents=True, exist_ok=True)
+        residuals(a.families or DATA / "families" / "families.json", a.judgment or DATA / "migrate" / "judgment.json", out)
         return 0
     if a.cmd == "extend":
         before = json.loads(pathlib.Path(a.before).read_text())
@@ -316,8 +334,14 @@ def main(argv=None):
                           "shared_digests": len(doc["shared_digests"])}))
         return 0
     before = json.loads(pathlib.Path(a.before).read_text())
-    base = a.base or "0c710500"
-    report(before, base, HERE)
+    stats = tree.read_json(a.base_stats) if a.base_stats else None
+    if a.base_stats and not stats:
+        raise SystemExit(f"baseline stats are missing: {a.base_stats}")
+    base = a.base or (stats["base"] if stats else "0c710500")
+    if stats and base != stats["base"]:
+        raise SystemExit("saved baseline stats do not match --base")
+    out.mkdir(parents=True, exist_ok=True)
+    report(before, base, out, stats)
     return 0
 
 

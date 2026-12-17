@@ -81,7 +81,7 @@ def lab_tests():
                        "sources/old/Y.lean": "def y := 1\n", "notes/review.md": "private"},
              "rel-1": {"Cascade/Basic.lean": "def f := 1\n"}}
     fake = FakeLab(files, meta)
-    lab = S.Lab(transport=fake, pause=lambda s: None)
+    lab = S.Lab(transport=fake, pause=lambda s: None, commission="CE-36", participant_id="actual-reader")
     for tool, body in (("file_write", {"workspace": "w-one", "path": "a", "content": "b"}), ("ws_retire", {"workspace": "w-one"}),
                        ("publish", {}), ("sync", {}), ("python", {}), ("sweep_mark", {}), ("ws_create", {}),
                        ("sweep_candidates", {}), ("sweep_candidates", {"state": "new"}), ("return_file", {"text": "t"})):
@@ -92,7 +92,7 @@ def lab_tests():
             check(True, f"refuses {tool} {body.get('state', '')}")
     check(not fake.log, "a refused call never reaches the transport", fake.log)
     check(lab.call("return_file", {"text": "t"}, write=True) == {"filed": True}, "the return is the one write")
-    check(fake.log[-1][1]["commission"] == "CE-36" and fake.log[-1][1]["participant_id"] == "engineer-3",
+    check(fake.log[-1][1]["commission"] == "CE-36" and fake.log[-1][1]["participant_id"] == "actual-reader",
           "calls carry the commission's attribution")
     listing = S.list_workspaces(lab, page=2)
     check(listing["total"] == 3 and listing["live"] == 2 and [w["ws"] for w in listing["workspaces"]] ==

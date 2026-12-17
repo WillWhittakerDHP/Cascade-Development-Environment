@@ -5,7 +5,7 @@ declarations.
     finder.py dump [-j N] [--force]     read every compiled unit (the successor tree's `ok` modules, the adopted
                                         foundation, the maintained subjects) with Dump.lean; one JSON line per
                                         constant, under $CASCADE_CONSOLIDATION_DATA/dump (default
-                                        ~/.cascade/consolidation); incremental by olean digest
+                                        .work/ce36); incremental by compiled inputs
     finder.py families                  canonical digests, the families of every class, clusters;
                                         writes families/families.json and families/SUMMARY.md
     finder.py coverage [--sweep FILE]   units by source and state, declarations read, and the reconciliation
@@ -17,11 +17,9 @@ Merkle digests over it (families.py).  No model is called.  A rerun on unchanged
 """
 import argparse
 import concurrent.futures
-import hashlib
 import json
 import os
 import pathlib
-import re
 import resource
 import subprocess
 import sys
@@ -32,7 +30,7 @@ sys.path.insert(0, str(HERE))
 import tree  # noqa: E402
 
 REPO = tree.REPO
-DATA = pathlib.Path(os.environ.get("CASCADE_CONSOLIDATION_DATA", pathlib.Path.home() / ".cascade" / "consolidation"))
+DATA = tree.DATA
 DUMP = DATA / "dump"
 TOOL = DATA / "tool"
 MAINTAINED_BUILD = DATA / "maintained-build"
@@ -41,40 +39,36 @@ MAINTAINED_DIRS = ["CascadeMemory/Corpus", "CascadeMemory/Inherited", "CascadeMe
 SCHEMA = "CASCADE-CONSOLIDATION-DUMP-1"
 
 
-def sha_file(path):
-    h = hashlib.sha256()
-    with open(path, "rb") as f:
-        for chunk in iter(lambda: f.read(1 << 20), b""):
-            h.update(chunk)
-    return h.hexdigest()
+sha_file = tree.file_sha
 
 
-def lean_setup(extra_paths=()):
-    env, paths, lean, project = tree.lean_env()
+def lean_setup(extra_paths=(), expect_build=None):
+    env, paths, foundation, project = tree.lean_env(expect_build)
     env["LEAN_PATH"] = os.pathsep.join([*map(str, extra_paths), *paths])
-    return env, paths, lean, project
+    return env, paths, foundation, project
 
 
 # -- the reader, compiled once
 
-def build_tool(env):
+def build_tool(env, foundation):
     """Dump.lean → a native binary (the interpreter is an order of magnitude slower on proof terms)."""
-    TOOL.mkdir(parents=True, exist_ok=True)
     src = HERE / "Dump.lean"
-    key = sha_file(src)
-    stamp = TOOL / "KEY"
-    exe = TOOL / "dump"
-    if exe.is_file() and stamp.is_file() and stamp.read_text() == key:
+    key = tree.digest_obj([sha_file(src), foundation])
+    out = TOOL / key
+    out.mkdir(parents=True, exist_ok=True)
+    exe = out / "dump"
+    if exe.is_file():
         return exe, key
-    p = subprocess.run(["lean", f"--root={HERE}", "-o", str(TOOL / "Dump.olean"), "-c", str(TOOL / "Dump.c"), str(src)],
-                       env=env, capture_output=True, text=True, cwd=TOOL)
+    p = subprocess.run(["lean", f"--root={HERE}", "-o", str(out / "Dump.olean"), "-c", str(out / "Dump.c"), str(src)],
+                       env=env, capture_output=True, text=True, cwd=out)
     if p.returncode or "error" in p.stdout:
         raise SystemExit("Dump.lean does not elaborate:\n" + p.stdout[-3000:] + p.stderr[-1000:])
-    p = subprocess.run(["leanc", "-O2", "-rdynamic", "-o", str(exe), str(TOOL / "Dump.c")],
-                       env=env, capture_output=True, text=True, cwd=TOOL)
+    staged = exe.with_suffix(".pending")
+    p = subprocess.run(["leanc", "-O2", "-rdynamic", "-o", str(staged), str(out / "Dump.c")],
+                       env=env, capture_output=True, text=True, cwd=out)
     if p.returncode:
         raise SystemExit("leanc failed:\n" + p.stdout[-2000:] + p.stderr[-2000:])
-    stamp.write_text(key)
+    staged.replace(exe)
     return exe, key
 
 
@@ -98,7 +92,7 @@ def maintained_files():
     return out
 
 
-def build_maintained(env_base, paths, jobs=2):
+def build_maintained(env_base, paths, foundation, build_rows, jobs=2):
     """Compile the maintained subjects' files as memory.py does (root = the repository, module = path), into a
     scratch directory; the bridge reads the successor tree's build.  Returns rel -> row."""
     files = maintained_files()
@@ -106,7 +100,7 @@ def build_maintained(env_base, paths, jobs=2):
     env = dict(env_base)
     env["LEAN_PATH"] = os.pathsep.join([str(MAINTAINED_BUILD), str(tree.OUT), *paths])
     stamp_path = MAINTAINED_BUILD / "STATUS.json"
-    old = json.loads(stamp_path.read_text()) if stamp_path.is_file() else {}
+    old = tree.read_json(stamp_path)
     texts = {rel: (REPO / rel).read_text(encoding="utf-8") for rel in files}
     by_module = {rel[:-5].replace("/", "."): rel for rel in files}
     deps, external = {}, {}
@@ -115,13 +109,21 @@ def build_maintained(env_base, paths, jobs=2):
         deps[rel] = sorted({by_module[n] for n in names if n in by_module})
         external[rel] = sorted(n for n in names if n not in by_module)
     rows, keys = {}, {}
+    code = sha_file(__file__)
+    expected = {MAINTAINED_BUILD / (rel[:-5] + ".olean") for rel in files}
+    for artifact in MAINTAINED_BUILD.rglob("*.olean"):
+        if artifact not in expected:
+            artifact.unlink()
 
     def key_of(rel):
         ext = []
         for n in external[rel]:      # a successor-tree module the file imports (the bridge): its olean is an input
-            o = tree.OUT / (n.replace(".", "/") + ".olean")
-            ext.append(sha_file(o) if o.is_file() else None)
-        return hashlib.sha256(json.dumps([tree.digest(texts[rel]), [keys.get(d) for d in deps[rel]], ext]).encode()).hexdigest()
+            path = pathlib.PurePosixPath(*tree.name_parts(n)).as_posix()
+            row = build_rows.get(path + ".lean", {})
+            o = tree.OUT / (path + ".olean")
+            ext.append(row.get("key") if row.get("ok") and o.is_file() else None)
+        return tree.digest_obj([foundation, code, rel, tree.digest(texts[rel]),
+                                [keys.get(d) for d in deps[rel]], ext])
 
     def compile_one(rel):
         olean = MAINTAINED_BUILD / (rel[:-5] + ".olean")
@@ -165,12 +167,13 @@ def build_maintained(env_base, paths, jobs=2):
                     continue
                 bad = [d for d in deps[rel] if not rows[d]["ok"]]
                 if bad:
+                    (MAINTAINED_BUILD / (rel[:-5] + ".olean")).unlink(missing_ok=True)
                     rows[rel] = {"ok": False, "state": "blocked", "blocked_by": bad, "errors": [], "error_count": 0}
                     keys[rel] = None; finished.add(rel)
                     continue
                 k = key_of(rel)
                 prev = old.get(rel)
-                if prev and prev.get("key") == k and (not prev["ok"] or (MAINTAINED_BUILD / (rel[:-5] + ".olean")).exists()):
+                if prev and prev.get("key") == k and prev["ok"] and (MAINTAINED_BUILD / (rel[:-5] + ".olean")).exists():
                     rows[rel] = prev; keys[rel] = k if prev["ok"] else None; finished.add(rel)
                     continue
                 if len(running) < jobs:
@@ -185,11 +188,18 @@ def build_maintained(env_base, paths, jobs=2):
                         keys[rel] = None
                     rows[rel] = row; finished.add(rel)
                     print(f"maintained {'ok  ' if row['ok'] else 'FAIL'} {rel} ({row['secs']}s)", flush=True)
-    stamp_path.write_text(json.dumps(rows, indent=0, sort_keys=True))
+            elif len(finished) < len(order):
+                # A local import cycle was never compilable. Do not spin until the workspace job expires.
+                for rel in set(order) - finished:
+                    (MAINTAINED_BUILD / (rel[:-5] + ".olean")).unlink(missing_ok=True)
+                    rows[rel] = {"ok": False, "state": "blocked", "blocked_by": deps[rel],
+                                 "errors": [], "error_count": 0}
+                break
+    tree.write_json(stamp_path, rows)
     return rows
 
 
-def units(paths, project, maintained_rows):
+def units(project, maintained_rows, status):
     """Every unit of the search: id, tier, module path, olean, source file, state."""
     out = []
     lib = project / ".lake" / "build" / "lib" / "lean"
@@ -198,7 +208,6 @@ def units(paths, project, maintained_rows):
         out.append({"id": "foundation:" + rel, "tier": "foundation", "modpath": rel, "olean": str(o),
                     "module": ".".join(rel.split("/")), "file": "Cascade:NATIVE/LEAN/" + rel + ".lean",
                     "source": str(project / (rel + ".lean")), "state": "ok"})
-    status = json.loads((tree.OUT / "STATUS.json").read_text()) if (tree.OUT / "STATUS.json").is_file() else {}
     for rel in tree.files():
         row = status.get(rel)
         mod = rel[:-5]
@@ -230,7 +239,7 @@ def units(paths, project, maintained_rows):
 
 
 def dump_path(u, dump=None):
-    return (dump or DUMP) / u["tier"] / (u["modpath"] + ".jsonl")
+    return (dump or DUMP) / u["tier"] / u["key"] / (u["modpath"] + ".jsonl")
 
 
 def pack(todo, names, closure):
@@ -272,9 +281,6 @@ def read_units(us, env, exe, tool_key, meta, dump=None, jobs=3, force=False, say
     ok = [u for u in us if u["state"] == "ok"]
     for u in ok:
         u["olean_sha"] = sha_file(u["olean"])
-        u["key"] = hashlib.sha256((tool_key + u["olean_sha"]).encode()).hexdigest()
-    todo = [u for u in ok if not (old.get(u["id"], {}).get("key") == u["key"] and dump_path(u, dump).is_file())]
-    say(f"{len(us)} units; {len(ok)} compiled; {len(todo)} to read")
     # constant names and imports of every compiled unit, without importing anything
     by_olean = {u["olean"]: u for u in ok}
     names, imports = {}, {}
@@ -307,17 +313,31 @@ def read_units(us, env, exe, tool_key, meta, dump=None, jobs=3, force=False, say
     sys.setrecursionlimit(20000)
     for u in ok:
         close(u["id"])
+    by_id = {u["id"]: u for u in ok}
+    for u in ok:
+        u["key"] = tree.digest_obj([tool_key, u["id"], [(uid, by_id[uid]["olean_sha"])
+                                                        for uid in sorted(closure[u["id"]])]])
+    todo = [u for u in ok if not (old.get(u["id"], {}).get("state") == "ok"
+                                 and old[u["id"]].get("key") == u["key"] and dump_path(u, dump).is_file())]
+    say(f"{len(us)} units; {len(ok)} compiled; {len(todo)} to read")
     if todo:
         groups = pack(todo, names, closure)
         say(f"{len(groups)} import groups")
         lists = dump / ".lists"
         lists.mkdir(exist_ok=True)
+        big_stack()
 
         def run_group(tag, group):
             lf = lists / f"{tag}.txt"
-            lf.write_text("".join(f"{u['modpath']}\t{dump_path(u, dump)}\n" for u in group))
-            p = subprocess.run([str(exe), "run", str(lf)], env=env, capture_output=True, text=True, preexec_fn=big_stack)
+            stage = lists / tag
+            staged = [dump_path(u, stage) for u in group]
+            lf.write_text("".join(f"{u['modpath']}\t{path}\n" for u, path in zip(group, staged)))
+            p = subprocess.run([str(exe), "run", str(lf)], env=env, capture_output=True, text=True)
             if p.returncode == 0:
+                for u, path in zip(group, staged):
+                    dest = dump_path(u, dump)
+                    dest.parent.mkdir(parents=True, exist_ok=True)
+                    path.replace(dest)
                 return [(u, None) for u in group]
             if len(group) == 1:
                 return [(group[0], (p.stderr or p.stdout)[-600:] or f"exit {p.returncode}")]
@@ -350,18 +370,29 @@ def read_units(us, env, exe, tool_key, meta, dump=None, jobs=3, force=False, say
             row["declarations"] = n; total += n
             row["dump"] = dump_path(u, dump).relative_to(dump).as_posix()
         doc[u["id"]] = row
-    index_path.write_text(json.dumps({"schema": SCHEMA, "tool": tool_key, **meta, "units": doc}, indent=1, sort_keys=True) + "\n")
+    tree.write_json(index_path, {"schema": SCHEMA, "tool": tool_key, **meta, "units": doc})
     return doc, total
 
 
 def cmd_dump(a):
-    env, paths, lean, project = lean_setup()
-    exe, tool_key = build_tool(env)
-    maintained_rows = build_maintained(env, paths, jobs=min(a.j, 2))
-    us = units(paths, project, maintained_rows)
-    env["LEAN_PATH"] = os.pathsep.join([str(MAINTAINED_BUILD), str(tree.OUT), *paths])
-    doc, total = read_units(us, env, exe, tool_key, {"lean": lean, "foundation": project.parent.parent.name},
-                            jobs=a.j, force=a.force, say=lambda m: print(m, flush=True))
+    if a.out:
+        tree.OUT = pathlib.Path(a.out).resolve()
+    env, paths, foundation, project = lean_setup(expect_build=a.expect_build)
+    # Separate `--out` values may still point at the same dump and native-reader data directory.
+    with tree.build_lock(DATA / "dump"), tree.build_lock(tree.OUT):
+        build, status = tree.checked_build(foundation=foundation, out=tree.OUT)
+        exe, tool_key = build_tool(env, foundation)
+        maintained = tree.digest_obj(tree.source_hashes(REPO, maintained_files()))
+        maintained_rows = build_maintained(env, paths, foundation, status, jobs=min(a.j, 2))
+        us = units(project, maintained_rows, status)
+        env["LEAN_PATH"] = os.pathsep.join([str(MAINTAINED_BUILD), str(tree.OUT), *paths])
+        if (tree.checked_build(foundation=foundation, out=tree.OUT)[0] != build
+                or maintained != tree.digest_obj(tree.source_hashes(REPO, maintained_files()))):
+            raise SystemExit("source inputs changed during the dump; refresh the build and retry")
+        doc, total = read_units(us, env, exe, tool_key,
+                                {"lean": foundation["lean"], "foundation": foundation["build_id"],
+                                 "foundation_kind": foundation["kind"], "build": build, "maintained_sources": maintained},
+                                jobs=a.j, force=a.force, say=lambda m: print(m, flush=True))
     states = {}
     for u in doc.values():
         states[(u["tier"], u["state"])] = states.get((u["tier"], u["state"]), 0) + 1
@@ -372,6 +403,8 @@ def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = ap.add_subparsers(dest="cmd", required=True)
     dp = sub.add_parser("dump"); dp.add_argument("-j", type=int, default=3); dp.add_argument("--force", action="store_true")
+    dp.add_argument("--out", help="directory used for tree.py build")
+    dp.add_argument("--expect-build", help="assert the workspace's exact build ID")
     sub.add_parser("families")
     cp = sub.add_parser("coverage"); cp.add_argument("--sweep")
     sp = sub.add_parser("show"); sp.add_argument("family")

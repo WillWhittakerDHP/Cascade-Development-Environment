@@ -40,6 +40,7 @@ class Population:
         self.dump = pathlib.Path(dump or finder.DUMP)
         index = json.loads((self.dump / "INDEX.json").read_text())
         self.index = index
+        self.adopted_foundation = index.get("foundation_kind") == "server-ordinary"
         self.units = index["units"]
         self.unit_ids = sorted(u for u, r in self.units.items() if r["state"] == "ok")
         self.unit_no = {u: i for i, u in enumerate(self.unit_ids)}
@@ -399,7 +400,8 @@ class Analysis:
         """The proposal: an adopted member, else a maintained-subject member, else the most used, else the
         earliest file by path."""
         best = min(members, key=lambda m: (TIER_RANK[m["tier"]], -m["users"], m["file"], m["lines"] or [0, 0], m["name"]))
-        rule = ("adopted foundation member" if best["tier"] == "foundation" else
+        foundation_rule = "adopted foundation member" if self.pop.adopted_foundation else "selected foundation member"
+        rule = (foundation_rule if best["tier"] == "foundation" else
                 "maintained-subject member" if best["tier"] == "maintained" else
                 "most users" if any(m["users"] != best["users"] for m in members) else "earliest file by path")
         return {"name": best["name"], "unit": best["unit"], "file": best["file"], "rule": rule, "status": "proposal"}
@@ -416,7 +418,7 @@ class Analysis:
         delete = sorted({m["file"] for m in members if (m["name"], m["unit"]) != (surv["name"], surv["unit"])})
         tiers = sorted({m["tier"] for m in members}, key=TIER_RANK.get)
         fam = {"id": f"{cls[0]}-{digest[:16]}", "class": cls[1], "digest": digest, "tiers": "+".join(tiers),
-               "experimental_copy_of_adopted": "foundation" in tiers and len(tiers) > 1,
+               "experimental_copy_of_adopted": self.pop.adopted_foundation and "foundation" in tiers and len(tiers) > 1,
                "members": members, "member_count": len(members),
                "users": sum(m["users"] for m in members),
                "names": sorted({m["name"] for m in members}),
@@ -609,7 +611,8 @@ def summary(an, fams, cl):
     lines = ["# Equivalence families across Cascade's Lean (CE-36 finder)", ""]
     lines.append(f"Read: {len(pop.unit_ids)} compiled units, {len(pop.decls)} declarations "
                  f"({sum(1 for d in pop.decls if an.top(d))} written by someone, the rest generated). "
-                 f"Lean: {pop.index['lean']}. Foundation: {pop.index['foundation']}.")
+                 f"Lean: {pop.index['lean']}. Foundation: {pop.index['foundation']} "
+                 f"({pop.index.get('foundation_kind', 'unrecorded provenance')}).")
     lines += ["", "## Families by class and tiers", "", "| class | tiers | families | members | users |", "|---|---|---:|---:|---:|"]
     agg = {}
     for f in fams:
@@ -660,6 +663,8 @@ def cmd_families(a):
     finder.FAMILIES.mkdir(parents=True, exist_ok=True)
     doc = {"schema": "CASCADE-CONSOLIDATION-FAMILIES-1",
            "input": {"lean": an.pop.index["lean"], "foundation": an.pop.index["foundation"], "tool": an.pop.index["tool"],
+                     "foundation_kind": an.pop.index.get("foundation_kind"), "build": an.pop.index.get("build"),
+                     "maintained_sources": an.pop.index.get("maintained_sources"),
                      "units": len(an.pop.unit_ids), "declarations": len(an.pop.decls),
                      "dump_digest": h(*[an.pop.units[u]["key"] for u in an.pop.unit_ids])},
            "counts": {"by_class": count_by(fams, lambda f: f["class"]),
