@@ -303,9 +303,9 @@ def load_legacy(subjects, dev):
 
 
 def subjects_dir(snapdir):
-    """The subjects as the pull pinned them (snapshot/<commit>/repo/…), else this checkout's."""
+    """The captured subjects, including an absent directory when no subjects were captured."""
     pinned = pathlib.Path(snapdir) / "repo" / "CascadeMemory" / "subjects"
-    return pinned if pinned.is_dir() else C.REPO / "CascadeMemory" / "subjects"
+    return pinned
 
 
 # ---------------------------------------------------------------- one decision

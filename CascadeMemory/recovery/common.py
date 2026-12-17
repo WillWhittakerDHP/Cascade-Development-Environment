@@ -5,6 +5,8 @@ import hashlib
 import json
 import os
 import pathlib
+import re
+import stat
 
 REPO = pathlib.Path(__file__).resolve().parents[2]
 CLASSES = ("identity", "conditional", "similarity", "residue", "evidence", "placement", "naming", "release",
@@ -13,16 +15,38 @@ WORK = ("mechanical", "specialist", "owner", "unexamined")
 MEMBER_TYPES = ("card", "decl", "file", "name", "subject", "workspace", "commission")
 
 
+def private_root(path):
+    """Owner-only storage outside any Git working tree."""
+    root = pathlib.Path(path).expanduser().resolve()
+    if any((p / ".git").exists() or ((p / "HEAD").is_file() and (p / "objects").is_dir()
+                                      and (p / "refs").is_dir()) for p in (root, *root.parents)):
+        raise ValueError("recovery data must live outside Git working trees")
+    root.mkdir(parents=True, mode=0o700, exist_ok=True)
+    st = root.stat()
+    if not stat.S_ISDIR(st.st_mode) or st.st_uid != os.getuid() or st.st_mode & 0o077:
+        raise ValueError("recovery data directory must be owned by you and private (mode 0700)")
+    return root
+
+
 def data_root():
-    return pathlib.Path(os.environ.get("CASCADE_RECOVERY_DATA") or pathlib.Path.home() / ".cascade" / "recovery")
+    path = os.environ.get("CASCADE_RECOVERY_DATA")
+    if not path:
+        raise ValueError("set CASCADE_RECOVERY_DATA to an explicit private recovery directory")
+    return private_root(path)
+
+
+def snapshot_id(value):
+    if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._-]*", value or ""):
+        raise ValueError("invalid recovery snapshot identifier")
+    return value
 
 
 def snapshot_dir(commit):
-    return data_root() / "snapshot" / commit
+    return data_root() / "snapshot" / snapshot_id(commit)
 
 
 def map_dir(commit):
-    return data_root() / "map" / commit
+    return data_root() / "map" / snapshot_id(commit)
 
 
 def latest_snapshot():
@@ -30,7 +54,10 @@ def latest_snapshot():
     best = None
     root = data_root() / "snapshot"
     for p in sorted(root.glob("*/pins.json")) if root.is_dir() else []:
-        when = json.loads(p.read_text(encoding="utf-8")).get("pulled_at", "")
+        pins = json.loads(p.read_text(encoding="utf-8"))
+        if pins.get("schema") == "cascade.recovery.snapshot/2" and not (p.parent / "READY").is_file():
+            continue
+        when = pins.get("pulled_at", "")
         if best is None or when > best[0]:
             best = (when, p.parent.name)
     return best and best[1]

@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""Recovery map, first stage (CE-35): a read-only snapshot of every input at one pinned memory commit.
+"""Recovery map, read-only acquisition of recovery inputs and pinned repository history.
 
-    python3 CascadeMemory/recovery/pull.py [--data DIR] [--workers 4] [--repo DIR] [--foundations DIR]
+    python3 CascadeMemory/recovery/pull.py --commission ID --participant-id ID --data PRIVATE_DIR --repo DIR
 
-Writes $CASCADE_RECOVERY_DATA/snapshot/<memory-commit>/ (CONTRACT.md): records.jsonl (every record of the research
+Writes $CASCADE_RECOVERY_DATA/snapshot/<snapshot-id>/ (CONTRACT.md): records.jsonl (every record of the research
 memory, current and retired), revisions.jsonl (the earlier texts of revised records), the other server inputs as
 pulled, a copy of the repository inputs, pins.json (every pin and digest; the only file with wall-clock times) and,
 last, an empty READY once records.jsonl is complete and reconciles with the server's own count.
@@ -11,7 +11,8 @@ last, an empty READY once records.jsonl is complete and reconciles with the serv
 Reads only. The calls used are research_status, research_view(register), research_get (the record, its sources, its
 revisions), research_search(open), research_schema, status, ws_list, sweep_candidates(state="all": listing "all"
 marks nothing; the default "new" would mark what it returns as presented and is never used), commission_status and
-the atlas' list of built editions. Credentials are the session proxy's business: this file never reads one.
+the atlas' list of built editions. Direct REST requests use the session's Cascade Lab bearer token.
+An explicitly selected proxy handles its own authentication.
 
 How the population is enumerated. No route lists every record: research_search caps at 200 and folds retired
 records into their heads, and the register view lists current records only. A retired record is, by the service's
@@ -28,31 +29,59 @@ revisions re-read. A later run reuses the cache: at the same head nothing is re-
 import argparse
 import concurrent.futures
 import datetime
+import fcntl
 import hashlib
 import json
 import os
 import pathlib
 import re
-import shutil
-import subprocess
 import sys
+import tempfile
 import threading
 import time
 import urllib.error
 import urllib.request
+import urllib.parse
+import uuid
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import common  # noqa: E402
+import replay_inputs as inputs_store  # noqa: E402
+from names_release import Files, registry  # noqa: E402
+from names_scan import GitTree  # noqa: E402
 
-API = os.environ.get("CASCADE_LAB_API", "https://api.cascadelab.dev/api/v1")
+API = "https://api.cascadelab.dev/api/v1"
 ATLAS = os.environ.get("CASCADE_ATLAS_URL", "https://cascadelab.dev/atlas")
-ATTRIBUTION = {"commission": "CE-35", "participant_id": "engineer-1"}
-SCHEMA = "cascade.recovery.snapshot/1"
 REL_META = ("note", "part", "into", "preserves", "bridge", "bridge_check", "complete", "because")   # as the service
-REPO_INPUTS = ("CascadeMemory/subjects", "CascadeMemory/Corpus", "CascadeMemory/Inherited", "CascadeMemory/bridges",
-               "VERSIONS.json")
 MAX_PASSES = 5
 SAFE_ID = re.compile(r"[A-Za-z0-9][A-Za-z0-9._-]{0,80}")
+
+
+def api_endpoint(explicit=None):
+    """Resolve the REST base without allowing credentials or redirect-like URL parts."""
+    raw = explicit or os.environ.get("CASCADE_LAB_API")
+    if not raw:
+        host = os.environ.get("CASCADE_LAB_URL")
+        raw = host.rstrip("/") + "/api/v1" if host else API
+    if any(c.isspace() or ord(c) < 32 for c in raw):
+        raise ValueError("invalid Cascade Lab REST URL")
+    try:
+        url = urllib.parse.urlsplit(raw.rstrip("/"))
+        port = url.port
+    except ValueError:
+        raise ValueError("invalid Cascade Lab REST URL") from None
+    if (url.scheme not in ("http", "https") or not url.hostname or url.username is not None
+            or "?" in raw or "#" in raw or "\\" in raw):
+        raise ValueError("Cascade Lab REST URL must be HTTP(S), without user info, query or fragment")
+    direct = url.scheme == "https" and url.hostname == "api.cascadelab.dev" and port in (None, 443)
+    if direct and url.path == "/api/v1":
+        return API
+    return url.geturl()
+
+
+class NoRedirect(urllib.request.HTTPRedirectHandler):
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        return None
 
 
 class LabError(Exception):
@@ -68,24 +97,44 @@ class Lab:
     READS = {"research_status", "research_view", "research_get", "research_search", "research_schema", "status",
              "ws_list", "sweep_candidates", "commission_status"}
 
-    def __init__(self, api=API, transport=None, tries=5, pause=time.sleep, timeout=180):
-        self.api, self.tries, self.pause, self.timeout = api.rstrip("/"), tries, pause, timeout
+    def __init__(self, api=None, transport=None, tries=5, pause=time.sleep, timeout=180, *, commission, participant_id):
+        if not all(SAFE_ID.fullmatch(v or "") for v in (commission, participant_id)):
+            raise ValueError("give a commission and participant ID for this acquisition")
+        self.attribution = {"commission": commission, "participant_id": participant_id}
+        self.api, self.tries, self.pause, self.timeout = api_endpoint(api), tries, pause, timeout
+        self._token = None
+        if transport is None and self.api == API:
+            self._token = os.environ.get("CASCADE_LAB_TOKEN")
+            if self._token and not re.fullmatch(r"[A-Za-z0-9._~+/\-]+=*", self._token):
+                raise ValueError("CASCADE_LAB_TOKEN is not a valid bearer token")
+        if transport is None:
+            self._opener = urllib.request.build_opener(NoRedirect())
         self.transport = transport or self._http
         self.calls = {}
         self._lock = threading.Lock()
 
     def _http(self, tool, body):
         req = urllib.request.Request(f"{self.api}/{tool}", json.dumps(body).encode("utf-8"),
-                                     {"content-type": "application/json"})
+                                     {"content-type": "application/json"}, method="POST")
+        if self._token:
+            req.add_unredirected_header("Authorization", f"Bearer {self._token}")
         try:
-            with urllib.request.urlopen(req, timeout=self.timeout) as r:
+            with self._opener.open(req, timeout=self.timeout) as r:
                 return r.status, json.loads(r.read().decode("utf-8"))
         except urllib.error.HTTPError as e:
-            raw = e.read().decode("utf-8", "replace")
-            try:
-                return e.code, json.loads(raw)
-            except ValueError:
-                return e.code, {"ok": False, "error": raw[:300]}
+            with e:
+                if 300 <= e.code < 400:
+                    return e.code, {"ok": False, "error": "REST redirect refused"}
+                if e.code == 401:
+                    return e.code, {"ok": False, "error": "Cascade Lab authentication refused. Use the session token or an authenticated proxy."}
+                try:
+                    return e.code, json.loads(e.read().decode("utf-8", "replace"))
+                except ValueError:
+                    return e.code, {"ok": False, "error": f"REST HTTP {e.code}"}
+
+    def error_text(self, message):
+        message = str(message)
+        return (message.replace(self._token, "[redacted]") if self._token else message)[:300]
 
     def call(self, tool, body=None, attributed=True):
         if tool not in self.READS:
@@ -94,7 +143,7 @@ class Lab:
         if tool == "sweep_candidates" and body.get("state") != "all":
             raise LabError("sweep_candidates is only read with state='all' (any other listing may mark the ledger)")
         if attributed:
-            body.update(ATTRIBUTION)
+            body.update(self.attribution)
         with self._lock:
             self.calls[tool] = self.calls.get(tool, 0) + 1
         err = None
@@ -102,13 +151,13 @@ class Lab:
             try:
                 status, payload = self.transport(tool, body)
             except (OSError, ValueError) as e:              # network, proxy, truncated or non-JSON reply
-                err = LabError(f"{type(e).__name__}: {e}")
+                err = LabError(self.error_text(f"{type(e).__name__}: {e}"))
             else:
                 if isinstance(payload, dict) and payload.get("ok"):
                     return payload.get("result")
-                msg = str((payload or {}).get("error") if isinstance(payload, dict) else payload)[:300]
-                err = LabError(msg, status)
-                if status and 400 <= status < 500 and status not in (408, 429):
+                message = payload.get("error") if isinstance(payload, dict) else payload
+                err = LabError(self.error_text(message), status)
+                if status and 300 <= status < 500 and status not in (408, 429):
                     raise err                               # a refusal is an answer: do not repeat it
             if attempt + 1 < self.tries:
                 self.pause(min(30, 2 ** attempt))
@@ -119,18 +168,6 @@ class Lab:
 
 def now_utc():
     return datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
-
-
-def sha256_bytes(data):
-    return hashlib.sha256(data).hexdigest()
-
-
-def sha256_file(path):
-    h = hashlib.sha256()
-    with open(path, "rb") as fh:
-        for chunk in iter(lambda: fh.read(1 << 20), b""):
-            h.update(chunk)
-    return h.hexdigest()
 
 
 def cache_path(cache, rid):
@@ -320,7 +357,7 @@ def assemble(entry, current_ids, carried):
                 row["text"] = "not found in the memory's history"
             elif not r.get("current"):
                 body = t.get("body") or ""
-                row["text"] = {"commit": t.get("commit"), "sha256": sha256_bytes(body.encode("utf-8")),
+                row["text"] = {"commit": t.get("commit"), "sha256": hashlib.sha256(body.encode("utf-8")).hexdigest(),
                                "chars": len(body), "title": t.get("title"), "grade": t.get("grade"),
                                "lean": len(t.get("lean") or [])}
                 texts.append({"revision": r.get("revision"), **t})
@@ -436,34 +473,6 @@ def atlas_editions():
         return None, f"{type(e).__name__}: {e}"
 
 
-def repo_inputs(repo, dest):
-    """Copy the repository inputs into the snapshot and return {path: sha256} with the repository's commit."""
-    files = {}
-    for rel in REPO_INPUTS:
-        src = repo / rel
-        paths = [src] if src.is_file() else sorted(p for p in src.rglob("*") if p.is_file()) if src.is_dir() else []
-        for p in paths:
-            r = p.relative_to(repo).as_posix()
-            target = dest / r
-            target.parent.mkdir(parents=True, exist_ok=True)
-            shutil.copyfile(p, target)
-            files[r] = sha256_file(target)
-
-    def git(*args):
-        r = subprocess.run(["git", "-C", str(repo), *args], capture_output=True, text=True, check=False)
-        return r.stdout.strip() if r.returncode == 0 else None
-    dirty = git("status", "--porcelain", "--", *REPO_INPUTS)
-    return {"commit": git("rev-parse", "HEAD"), "inputs_modified_in_working_tree": bool(dirty), "files": files}
-
-
-def foundation_pin(root):
-    out = []
-    for d in sorted(root.iterdir()) if root.is_dir() else []:
-        m = d / "NATIVE_MANIFEST.sha256"
-        out.append({"id": d.name, **({"native_manifest_sha256": sha256_file(m)} if m.is_file() else {})})
-    return out
-
-
 # ----------------------------------------------------------------------------------------------- the pull
 
 def field_counts(rows):
@@ -474,17 +483,46 @@ def field_counts(rows):
     return dict(sorted(counts.items()))
 
 
-def pull(lab, data=None, repo=None, foundations=None, workers=4, log=print, atlas=atlas_editions, clock=now_utc):
-    data = pathlib.Path(data) if data else common.data_root()
-    cache = data / "pull-cache"
+def pull(lab, data=None, repo=None, workers=4, log=print, atlas=atlas_editions, clock=now_utc, *,
+         rev="HEAD", atlas_ref="origin/atlas", design_ref=inputs_store.DEFAULT_DESIGN, foundation=None,
+         foundation_id=None, foundation_identity=None, reuse_record_cache=False):
+    data = common.private_root(data) if data else common.data_root()
+    repo = pathlib.Path(repo or common.REPO)
+    rev = inputs_store.commit(repo, rev)
+    if foundation:
+        inputs_store.foundation_source(foundation)
+        inputs_store.foundation_id(foundation_id)
+    elif foundation_id or foundation_identity:
+        raise ValueError("foundation metadata requires --foundation")
+    snapshots = data / "snapshot"
+    snapshots.mkdir(mode=0o700, exist_ok=True)
+    if snapshots.is_symlink():
+        raise ValueError("snapshot directory must be inside the private data directory")
+    with tempfile.TemporaryDirectory(dir=data, prefix=".pull-") as tmp:
+        tmp = pathlib.Path(tmp)
+        if reuse_record_cache:
+            key = common.digest([lab.api, lab.attribution], 32)
+            cache = common.private_root(data / ("pull-cache-" + key))
+            if not cache.is_relative_to(data):
+                raise ValueError("record cache must be inside the private data directory")
+            with (cache / ".lock").open("a") as lock:
+                fcntl.flock(lock, fcntl.LOCK_EX)
+                return acquire(lab, snapshots, tmp, cache, repo, workers, log, atlas, clock, rev, atlas_ref,
+                               design_ref, foundation, foundation_id, foundation_identity)
+        return acquire(lab, snapshots, tmp, tmp / "cache", repo, workers, log, atlas, clock, rev, atlas_ref,
+                       design_ref, foundation, foundation_id, foundation_identity)
+
+
+def acquire(lab, snapshots, tmp, cache, repo, workers, log, atlas, clock, rev, atlas_ref, design_ref,
+            foundation, foundation_id, foundation_identity):
     started = clock()
     got = pull_records(lab, cache, workers, log)
     head = got["head"]
-    out = data / "snapshot" / head
-    out.mkdir(parents=True, exist_ok=True)
-    ready = out / "READY"
-    if ready.exists():
-        ready.unlink()                                      # never READY while the files are being rewritten
+    if not re.fullmatch(r"[0-9a-f]{40}", head):
+        raise ValueError("research status did not return a full memory commit")
+    snapshot_id = f"{head}-{uuid.uuid4().hex[:12]}"
+    out = tmp / snapshot_id
+    out.mkdir(mode=0o700)
 
     current_ids = set(got["current"])
     carried = carried_index(got["entries"])
@@ -513,7 +551,7 @@ def pull(lab, data=None, repo=None, foundations=None, workers=4, log=print, atla
         else:
             common.write_json(path, obj)
             n = len(obj) if isinstance(obj, list) else None
-        inputs[name] = {"sha256": sha256_file(path), **({"rows": n} if n is not None else {}),
+        inputs[name] = {"sha256": inputs_store.sha256_file(path), **({"rows": n} if n is not None else {}),
                         **({"note": note} if note else {})}
 
     keep("records.jsonl", records, "id")
@@ -572,9 +610,26 @@ def pull(lab, data=None, repo=None, foundations=None, workers=4, log=print, atla
                          "why": "ws_list names workspaces; reading their files is a per-workspace Lean operation and "
                                 "is left to the stage that resolves citations"})
 
-    repo = pathlib.Path(repo) if repo else common.REPO
-    repo_pin = attempt("repository inputs", lambda: repo_inputs(repo, out / "repo"))
-    foundations = pathlib.Path(foundations) if foundations else pathlib.Path.home() / ".cascade/lab-work/foundations"
+    repo_pin = inputs_store.capture_repository(repo, out, records, rev, atlas_ref, design_ref)
+    for name in ("atlas", "design"):
+        if repo_pin[name] is None:
+            not_obtained.append({"what": f"{name} Git input", "why": f"{repo_pin[name + '_ref']} was not captured"})
+    tree = GitTree(out / "history.git", repo_pin["commit"])
+    try:
+        reg = registry(Files(tree)) or {}
+    finally:
+        tree.close()
+    selected = inputs_store.capture_foundation(foundation, foundation_id, out, reg.get("native_manifest_sha256"),
+                                               foundation_identity)
+    if selected is None:
+        not_obtained.append({"what": "foundation source", "why": "no explicit foundation was supplied"})
+    elif "native_manifest_sha256" not in selected:
+        not_obtained.append({"what": "foundation release verification",
+                             "why": "selected Lean source has no native manifest; release label was supplied"})
+    elif not reg.get("native_manifest_sha256"):
+        not_obtained.append({"what": "foundation release verification",
+                             "why": "the repository registry did not specify the adopted native manifest"})
+    runtime = inputs_store.runtime(out)
 
     complete = not diffs and not unread
     by_route = {}
@@ -584,8 +639,9 @@ def pull(lab, data=None, repo=None, foundations=None, workers=4, log=print, atla
     for r in records:
         kinds[r.get("kind") or "?"] = kinds.get(r.get("kind") or "?", 0) + 1
     pins = {
-        "schema": SCHEMA, "memory_commit": head, "pulled_at": clock(), "started_at": started, "api": lab.api,
-        "attribution": ATTRIBUTION,
+        "schema": inputs_store.SCHEMA, "snapshot_id": snapshot_id, "memory_commit": head,
+        "pulled_at": clock(), "started_at": started, "api": lab.api, "attribution": lab.attribution,
+        "instrument": inputs_store.instrument(), "runtime": runtime,
         "head": {"at_start": got["passes"][0]["head_before"], "pinned": head,
                  "at_end": got["status_after"]["head"], "passes": got["passes"],
                  "note": "the records are those of the pinned commit: the pass that read or compared every record "
@@ -614,30 +670,49 @@ def pull(lab, data=None, repo=None, foundations=None, workers=4, log=print, atla
                              "reviews carry no text (the service omits it)",
                              "now[].text (the head's section) is dropped: it is the head's own body"]},
         "inputs": dict(sorted(inputs.items())),
-        "repository": repo_pin, "foundations": foundation_pin(foundations),
+        "repository": repo_pin, "foundations": [selected] if selected else [],
         "not_obtained": not_obtained, "calls": dict(sorted(lab.calls.items())),
     }
     common.write_json(out / "pins.json", pins)
     if complete:
-        ready.write_text("", encoding="utf-8")
+        (out / "READY").write_text("", encoding="utf-8")
+    inputs_store.seal(out)
+    final = snapshots / snapshot_id
+    out.rename(final)
     log(f"snapshot {head}: {len(records)} records ({pins['records']['current']} current, "
         f"{pins['records']['retired']} retired), server counts {got['status'].get('records')}")
     for d in diffs:
         log("DIFFERENCE " + d)
     for u in unread:
         log(f"UNREAD {u['id']}: {u['why']}")
-    return pins, out
+    return pins, final
 
 
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
-    ap.add_argument("--data", help="data directory (default $CASCADE_RECOVERY_DATA or ~/.cascade/recovery)")
-    ap.add_argument("--repo", help="repository checkout to take the subject files from (default: this one)")
-    ap.add_argument("--foundations", help="directory of built foundations (default ~/.cascade/lab-work/foundations)")
+    ap.add_argument("--data", help="owner-private, durable directory (or $CASCADE_RECOVERY_DATA)")
+    ap.add_argument("--api", help="explicit REST base for an existing authentication proxy (or $CASCADE_LAB_API)")
+    ap.add_argument("--commission", required=True)
+    ap.add_argument("--participant-id", required=True)
+    ap.add_argument("--repo", required=True, help="repository checkout with full history")
+    ap.add_argument("--rev", default="HEAD", help="repository revision to capture (default HEAD)")
+    ap.add_argument("--atlas", default="origin/atlas", help="atlas ref to capture, or none")
+    ap.add_argument("--design", default=inputs_store.DEFAULT_DESIGN, help="design ref to capture, or none")
+    ap.add_argument("--foundation", help="explicit native bundle or Lean project directory")
+    ap.add_argument("--foundation-id", help="release or bundle identifier of the selected foundation")
+    ap.add_argument("--foundation-identity", help="server build identity.json to verify against the selected Lean project")
+    ap.add_argument("--reuse-record-cache", action="store_true", help="reuse record reads for this API and attribution")
     ap.add_argument("--workers", type=int, default=4, help="concurrent requests, at most 4")
     a = ap.parse_args(argv)
-    pins, out = pull(Lab(), a.data, a.repo, a.foundations, max(1, min(4, a.workers)))
+    try:
+        pins, out = pull(Lab(api=a.api, commission=a.commission, participant_id=a.participant_id), a.data, a.repo,
+                         workers=max(1, min(4, a.workers)), rev=a.rev, atlas_ref=a.atlas, design_ref=a.design,
+                         foundation=a.foundation, foundation_id=a.foundation_id,
+                         foundation_identity=a.foundation_identity, reuse_record_cache=a.reuse_record_cache)
+    except (LabError, OSError, ValueError, KeyError, TypeError) as e:
+        ap.exit(1, f"pull: {e}\n")
     print(f"snapshot {out}")
+    print(f"manifest sha256 {inputs_store.sha256_file(out / inputs_store.MANIFEST)}")
     print(f"records {pins['records']['pulled']}")
     print(f"current {pins['records']['current']}")
     print(f"retired {pins['records']['retired']}")

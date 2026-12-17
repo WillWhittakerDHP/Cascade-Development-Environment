@@ -31,6 +31,7 @@ def ok(cond, what, extra=""):
 def fixture(name):
     root = T / name
     shutil.copytree(FIX / "data", root)
+    root.chmod(0o700)
     return root, root / "map" / COMMIT
 
 

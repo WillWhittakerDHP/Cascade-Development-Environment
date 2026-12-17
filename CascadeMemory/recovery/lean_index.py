@@ -60,8 +60,9 @@ def tier_of_path(path):
 class Git:
     """Read-only access to one repository's objects."""
 
-    def __init__(self, repo):
+    def __init__(self, repo, pinned_commits=None):
         self.repo = str(repo)
+        self.pinned_commits = pinned_commits or {}
         self._trees, self._commits = {}, {}
 
     def run(self, *args, check=True):
@@ -118,6 +119,8 @@ class Git:
 
     def commit(self, rev):
         """The full commit id for a full or abbreviated one, or None when the repository does not hold it."""
+        if rev in self.pinned_commits:
+            return self.pinned_commits[rev]
         if rev not in self._commits:
             ok = re.fullmatch(r"[0-9a-f]{7,40}", rev or "")
             out = self.run("rev-parse", "-q", "--verify", rev + "^{commit}", check=False).strip() if ok else ""
@@ -159,19 +162,6 @@ def read_foundation(root):
                 raw = p.read_bytes()
                 files[rel] = dict(LR.extract(raw.decode("utf-8", "replace")), sha256=hashlib.sha256(raw).hexdigest())
     return files
-
-
-def find_foundation():
-    """(root, tag) of the foundation this session holds: $CASCADE_FOUNDATION, else the lab-work copy."""
-    env = os.environ.get("CASCADE_FOUNDATION")
-    if env:
-        p = pathlib.Path(env)
-        return (p, p.name) if (p / "NATIVE" / "LEAN").is_dir() else (None, None)
-    base = pathlib.Path.home() / ".cascade" / "lab-work" / "foundations"
-    for p in sorted(base.glob("*")) if base.is_dir() else []:
-        if (p / "NATIVE" / "LEAN").is_dir():
-            return p, p.name
-    return None, None
 
 
 class Population:

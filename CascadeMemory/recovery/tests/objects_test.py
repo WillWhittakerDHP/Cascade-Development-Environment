@@ -137,6 +137,7 @@ class Fixture:
         self.root = pathlib.Path(tempfile.mkdtemp(prefix="ce35-objects-"))
         self.repo, self.found, self.data = self.root / "repo", self.root / "1.0.1-test", self.root / "data"
         self.repo.mkdir()
+        self.data.mkdir(mode=0o700)
         git(self.repo, "init", "-q", "-b", "main")
         (self.found / "NATIVE" / "LEAN" / "Cascade").mkdir(parents=True)
         (self.found / "NATIVE" / "LEAN" / "Cascade" / "Support.lean").write_text(ADOPTED, encoding="utf-8")

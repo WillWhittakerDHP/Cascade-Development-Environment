@@ -1,14 +1,14 @@
 #!/usr/bin/env python3
 """Commits the records cite that this repository does not hold (CE-35), and the one way to get them.
 
-    python3 CascadeMemory/recovery/lean_pins.py [--snapshot COMMIT] [--repo PATH]            list them
-    python3 CascadeMemory/recovery/lean_pins.py --fetch                                      fetch them from origin
+    python3 CascadeMemory/recovery/lean_pins.py [--snapshot COMMIT] [--repo PATH]            list missing ones
+    python3 CascadeMemory/recovery/lean_pins.py --snapshot ID --repo SOURCE --fetch        fetch into a source checkout
 
 `objects.py` never uses the network: a cited commit that is not in the repository is reported there as
 `exp_commit_missing`, missing evidence. A commission's commit can be absent only because no branch that was fetched
 reaches it (a deleted branch, a pull request head). `--fetch` asks `origin` for each such commit by its id and keeps
 it under `refs/recovery/pins/<commit>`, a local ref that is never pushed, so that later runs read the same history.
-It belongs to the pull, before the stages run; it changes nothing on the remote and nothing in the working tree.
+Use a separate source checkout, then make a fresh pull to capture the newly available objects. It changes no remote or working-tree files.
 """
 import argparse
 import pathlib
@@ -47,8 +47,19 @@ def main(argv=None):
     if not snapshot:
         print("lean_pins: no snapshot", file=sys.stderr)
         return 2
-    git = LI.Git(a.repo or common.REPO)
-    absent = missing(git, common.records(snapshot))
+    snap = common.snapshot_dir(snapshot)
+    if a.fetch and not a.repo:
+        ap.error("--fetch requires a separate explicit source checkout")
+    if a.repo and pathlib.Path(a.repo).resolve().is_relative_to(common.data_root()):
+        ap.error("use a source checkout outside the private recovery data directory")
+    if a.repo:
+        git = LI.Git(a.repo)
+    elif (snap / "history.git").is_dir():
+        git = LI.Git(snap / "history.git", common.pins(snapshot)["repository"]["cited_commits"])
+    else:
+        ap.error("older snapshots require --repo")
+    records = common.records(snapshot)
+    absent = missing(git, records)
     for c, n in absent.items():
         print(f"missing: {c} cited {n} time(s)")
     if a.fetch:
@@ -61,8 +72,8 @@ def main(argv=None):
             print(f"{'fetched' if r.returncode == 0 else 'not fetched'}: {c}"
                   + ("" if r.returncode == 0 else " (" + r.stderr.strip().splitlines()[-1][:120] + ")"))
     if a.fetch:
-        absent = missing(LI.Git(a.repo or common.REPO), common.records(snapshot))
-    print(f"cited commits: {len(cited_commits(common.records(snapshot)))}; not in the repository: {len(absent)}")
+        absent = missing(LI.Git(a.repo), records)
+    print(f"cited commits: {len(cited_commits(records))}; not in the repository: {len(absent)}")
     return 0
 
 

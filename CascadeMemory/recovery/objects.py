@@ -1278,8 +1278,16 @@ def load_facts(repo):
 
 
 def run(snapshot, out=None, repo=None, foundation=None, seed=42, log=print):
-    repo = pathlib.Path(repo or common.REPO)
+    from replay_inputs import SCHEMA, foundation_dir
+
     snap = common.snapshot_dir(snapshot)
+    pin_doc = common.pins(snapshot) if (snap / "pins.json").is_file() else {}
+    retained = pin_doc.get("schema") == SCHEMA
+    if not retained and repo is None:
+        raise ValueError("older snapshots require an explicit --repo for an exploratory objects run")
+    facts_root = pathlib.Path(repo) if repo else snap / "repo"
+    pinned = pin_doc["repository"]["cited_commits"] if retained and repo is None else None
+    repo = pathlib.Path(repo) if repo else snap / "history.git"
     records = common.read_jsonl(snap / "records.jsonl")
     sweep = common.read_jsonl(snap / "sweep.jsonl") if (snap / "sweep.jsonl").exists() else None
     expindex = None
@@ -1288,7 +1296,9 @@ def run(snapshot, out=None, repo=None, foundation=None, seed=42, log=print):
     elif (snap / "lab_status.json").exists():        # the server's own status carries the index's failures
         status = json.loads((snap / "lab_status.json").read_text(encoding="utf-8"))
         expindex = (status.get("structural_index") or {}).get("experimental")
-    root, tag = (pathlib.Path(foundation), pathlib.Path(foundation).name) if foundation else LI.find_foundation()
+    root = (None if foundation == "none" else pathlib.Path(foundation)) if foundation else (
+        foundation_dir(snap, pin_doc) if retained else None)
+    tag = root.name if root else None
     pins = set()
     for rec in records:
         for c in rec.get("citations") or []:
@@ -1296,8 +1306,8 @@ def run(snapshot, out=None, repo=None, foundation=None, seed=42, log=print):
             m = LC.HEX.match(source if source.startswith("exp:") else build if not source else "")
             if m:
                 pins.add(m.group(1))
-    pop = LI.Population(LI.Git(repo), root, tag, pins=pins, log=log)
-    facts = load_facts(repo)
+    pop = LI.Population(LI.Git(repo, pinned), root, tag, pins=pins, log=log)
+    facts = load_facts(facts_root)
     st = Stage(pop, records, sweep, expindex, facts, seed, log)
     out = pathlib.Path(out) if out else common.map_dir(snapshot)
     decls = st.declarations()
