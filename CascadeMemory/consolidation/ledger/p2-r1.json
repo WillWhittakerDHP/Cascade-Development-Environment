@@ -1,0 +1,53 @@
+{
+ "schema": "CASCADE-CONSOLIDATION-LEDGER-HAND-1",
+ "engineer": "engineer-18",
+ "entries": [
+  {
+   "family": "E-84c8464ad558490b",
+   "class": "equivalence_proof",
+   "decision": "merged",
+   "scope": "unconditional: AdmittedPlace occ t rs c was AdmittedOcc (fun _ => occ t) rs c by Iff.rfl; the earlier 'conditional' reading compared the two at the same history, which is not what the equivalence says",
+   "survivor": {
+    "name": "B022.OccupancyAttribution.AdmittedOcc",
+    "file": "CascadeMemory/Successor/Research/OccupancyAttribution.lean"
+   },
+   "deleted": [
+    {
+     "name": "B022.OccupancyAttribution.AdmittedPlace",
+     "file": "CascadeMemory/Successor/Research/OccupancyAttribution.lean",
+     "kind": "definition"
+    }
+   ],
+   "bridges_deleted": [
+    "B022.OccupancyAttribution.placeAdmitted_iff_occAdmitted_const"
+   ],
+   "retained": [
+    {
+     "name": "B022.OccupancyAttribution.admittedOcc_frozen_iff",
+     "why": "the unfolded form of the place reading, as a theorem about AdmittedOcc at the frozen history"
+    },
+    {
+     "name": "B022.OccupancyAttribution.admittedOcc_iff_frozen_of_same_occupant",
+     "why": "was occ_place_agree_of_same_occupant; now AdmittedOcc at a history and at its freezing"
+    },
+    {
+     "name": "B022.OccupancyAttribution.frozen_not_stable",
+     "why": "was admittedPlace_not_stable; the separating example, about AdmittedOcc at two frozen histories"
+    },
+    {
+     "name": "B022.OccupancyAttribution.settledFrozen_iff",
+     "why": "was settledPlace_iff"
+    },
+    {
+     "name": "B022.OccupancyAttribution.replacement_contrast",
+     "why": "the distinguishing theorem, restated: AdmittedOcc (repl a b d) is open, AdmittedOcc (fun _ => repl a b d t) settles"
+    }
+   ],
+   "callers_rewritten": {
+    "CascadeMemory/Successor/Research/OccupancyAttribution.lean": 9
+   },
+   "why": "place anchoring is occupant anchoring at the frozen history: one admitted family at two arguments; the separation is kept as theorems about that family at a history and at its freezing",
+   "commit": ""
+  }
+ ]
+}
