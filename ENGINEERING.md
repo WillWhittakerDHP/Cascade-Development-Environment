@@ -143,6 +143,10 @@ There is no handoff file, and none should be created. A hand-kept status documen
 
 ## 9. Starting a session (for the Owner to paste)
 
+For a registered CE task use the [commission launch template](GUIDANCE/CHATGPT.md#commissioning-engineering). Keep `Commission: CE-nn` first in the first user message. For long work include the `/autocompact 1M` reminder in the launch prompt and verify the effective window early. Will runs the slash command separately in a supported client if needed. Text in a brief or pasted paragraph cannot set it. Keep the save and stop protections and checkpoint subagent work independently of the lead checkout.
+
+For an unregistered engineering task use the following prompt.
+
 ```
 You're doing engineering on Cascade's infrastructure this session.
 Read ENGINEERING.md in Cascade-Development-Environment and follow §1.
