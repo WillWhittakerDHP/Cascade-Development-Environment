@@ -1472,7 +1472,7 @@
    "retained": [],
    "callers_rewritten": {},
    "why": "the named bridge stated exactly the adopted lemma (the file checked it by rfl on the types); its derivation from Form.Pres.possNo_iff remains as the example in Research/CE17Lex/Bridges.lean, and the module docstring of Named.lean records where it went.",
-   "commit": "PENDING"
+   "commit": "c2b78dc4f28af2575a79e74c708b95a8a3dd4162"
   },
   {
    "family": "S-59d9dfc34bc74bdf",
@@ -1496,7 +1496,7 @@
    "retained": [],
    "callers_rewritten": {},
    "why": "as S-2171a866ebc286cd: the adopted statement under a research name; derivation kept as the example in Bridges.lean.",
-   "commit": "PENDING"
+   "commit": "c2b78dc4f28af2575a79e74c708b95a8a3dd4162"
   },
   {
    "family": "S-5b42955477802a37",
@@ -1520,7 +1520,7 @@
    "retained": [],
    "callers_rewritten": {},
    "why": "as S-2171a866ebc286cd.",
-   "commit": "PENDING"
+   "commit": "c2b78dc4f28af2575a79e74c708b95a8a3dd4162"
   },
   {
    "family": "S-e8caf1694d70f511",
@@ -1544,7 +1544,7 @@
    "retained": [],
    "callers_rewritten": {},
    "why": "as S-2171a866ebc286cd; the remark that the hypothesis htop is not needed is kept in the module docstring and in the example of Bridges.lean.",
-   "commit": "PENDING"
+   "commit": "c2b78dc4f28af2575a79e74c708b95a8a3dd4162"
   },
   {
    "family": "B-c95a06749e993b13",
@@ -1566,7 +1566,7 @@
    "retained": [],
    "callers_rewritten": {},
    "why": "the primed identity connected the adopted ans_of_ans_bot to the deleted research copy; the unprimed one (two adopted statements are one) stays.",
-   "commit": "PENDING"
+   "commit": "c2b78dc4f28af2575a79e74c708b95a8a3dd4162"
   },
   {
    "family": "B-699a692ce97e4091",
@@ -1593,7 +1593,7 @@
    ],
    "callers_rewritten": {},
    "why": "blocked: foundation. The research member is deleted (S-5b42955477802a37); the remaining duplicate pair Cascade.Language.Completions.ans_of_ans_bot / Form.Pres.bot_ans is two adopted declarations in Cascade:NATIVE/LEAN, which no engineer of this commission owns.",
-   "commit": "PENDING"
+   "commit": "c2b78dc4f28af2575a79e74c708b95a8a3dd4162"
   },
   {
    "family": "G-3e7351dc06a027c9",
@@ -1615,7 +1615,7 @@
    "retained": [],
    "callers_rewritten": {},
    "why": "blocked: foundation. The research member is deleted (S-5b42955477802a37); ans_of_ans_bot, ans_of_ans_bot_struct and Form.Pres.bot_ans are adopted declarations (Cascade/Language/Sandwich.lean, Form/Pres.lean).",
-   "commit": "PENDING"
+   "commit": "c2b78dc4f28af2575a79e74c708b95a8a3dd4162"
   },
   {
    "family": "G-bdc56f365ba43f62",
@@ -1637,7 +1637,7 @@
    "retained": [],
    "callers_rewritten": {},
    "why": "blocked: foundation. The research member is deleted (S-e8caf1694d70f511); ans_top_of_hom is Form.Pres.ans_top with an unused hypothesis, both adopted (Cascade/Language/Routes.lean, Form/Pres.lean).",
-   "commit": "PENDING"
+   "commit": "c2b78dc4f28af2575a79e74c708b95a8a3dd4162"
   },
   {
    "family": "S-f7184bd9c5165a97",
@@ -1661,7 +1661,7 @@
     "CascadeMemory/Successor/COMMISSIONS/B3-A01/degrees/CriticProbe.lean": 10
    },
    "why": "the critic probe (P3) restated the Attribution example: admT, J (= twinInput), qc (= corefQ) and coref_open are deleted from CriticProbe.lean and A0 is replaced by CascadeResearch.Degrees.noAtoms; a comment in the probe points to Attribution.lean.",
-   "commit": "PENDING"
+   "commit": "c2b78dc4f28af2575a79e74c708b95a8a3dd4162"
   },
   {
    "family": "M-f6d0dc1f3fb7ed2d",
@@ -1685,7 +1685,7 @@
     "CascadeMemory/Successor/COMMISSIONS/B3-A01/degrees/CriticProbe.lean": 1
    },
    "why": "the critic copy of post (over an auto-bound universe; only used at Type) is deleted, and with it the critic copy of law_is_evidence_under_restricted_step, which StateOperations.lean already carries (\"contributed by the critic\") with lawNext for post step Γ ∩ L.",
-   "commit": "PENDING"
+   "commit": "c2b78dc4f28af2575a79e74c708b95a8a3dd4162"
   },
   {
    "family": "H-25e9bd9276c0e1f9",
@@ -1709,7 +1709,7 @@
     "CascadeMemory/Successor/COMMISSIONS/B3-A13/state/Openings.lean": 1
    },
    "why": "the half is folded into the iff (proved directly from roleRepairs_sufficient); Pump.roleRepairs_never_distinguish uses (one_role_roleRepairs_iff _ _).2. The Item 2b docstring is on the iff.",
-   "commit": "PENDING"
+   "commit": "c2b78dc4f28af2575a79e74c708b95a8a3dd4162"
   },
   {
    "family": "G-c98bb518630d6b22",
@@ -1736,7 +1736,7 @@
    ],
    "callers_rewritten": {},
    "why": "the one-role implication was the Subsingleton case of roleRepairs_sufficient; see H-25e9bd9276c0e1f9.",
-   "commit": "PENDING"
+   "commit": "c2b78dc4f28af2575a79e74c708b95a8a3dd4162"
   },
   {
    "family": "H-57d7dc3a100fcd9e",
@@ -1758,7 +1758,7 @@
    "retained": [],
    "callers_rewritten": {},
    "why": "fw_of_chain was used only as the reverse half of fw_iff_chain; its proof is now the proof of that direction of the iff, and the header cites fw_iff_chain.",
-   "commit": "PENDING"
+   "commit": "c2b78dc4f28af2575a79e74c708b95a8a3dd4162"
   }
  ]
 }
