@@ -81,6 +81,11 @@
    "text": "Unexamined report from return 007-investigator-1-ce33-investigator-1-enact-verify-publish: 'memory.py changes matching --against CascadeMemory/revisions/composition-steps/base/subjects/matching/facts.json' prints, besides the added assignment_cov_not_assignment, ten lines 'meaning ... a definition it is stated with changed' (Corpus.Matching.minComplete_carrying, necessary_iff_in_every_allowed_ground, possible_iff_mem_ground and seven Corpus.Withdrawal declarations), although only Composition.lean changed and this status reports no statement with meaning changed. Reproduced by archivist-2 (job eng-ce33-lifts-535a5a878920). Likely cause, read from memory.py and not tested: cmd_changes takes the earlier digests from the one subject's facts.json and the present ones from the table of all subjects, so every statement stated with another subject's definitions differs. Until an engineer confirms, do not read those ten lines as changes of meaning, and do not rely on 'changes --against FILE' for a subject that shows another subject's statements.",
    "by": "archivist-2",
    "on": "2026-12-17T03:41Z"
+  },
+  {
+   "text": "Addition to note 5, one test run by archivist-2 (job eng-ce33-lifts-69a6bf42eb6b): 'memory.py changes withdrawal --against CascadeMemory/revisions/composition-steps/base/subjects/withdrawal/facts.json' prints 'no statement or definition changed' and no 'meaning' line. So Corpus.Withdrawal.Grounds, MinComplete and the other five have the same digest in the table of all subjects as in the withdrawal subject's own base facts; they differ only when the earlier side is computed from the matching facts file alone. This supports the reading that 'changes --against FILE' compares differently for statements shown from another subject, and counts against a difference between digests generated in the Lab and those committed. It is not conclusive: withdrawal's facts were not regenerated in this revision, and the check in a tree with no edit, proposed in the handoff, has not been run.",
+   "by": "archivist-2",
+   "on": "2026-12-17T03:43Z"
   }
  ],
  "enactments": [
