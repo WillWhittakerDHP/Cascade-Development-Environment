@@ -310,6 +310,7 @@ position and reads flow. -/
 inductive VExp where
   | passive : VExp
   | force : Bool → Bool → VExp
+  deriving DecidableEq
 
 /-- Flow through the arrangement. -/
 def flow (org : Bool) (a b : Bool) : Bool := if org then a && b else a || b
