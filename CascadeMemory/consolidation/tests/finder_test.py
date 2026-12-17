@@ -36,6 +36,8 @@ structure Pt where
 theorem double_even (n : Nat) : IsEven (double n) := ⟨n, rfl⟩
 inductive Color where
   | red | green
+theorem unproved (n : Nat) : double n = n := sorry
+theorem rests_on_it (n : Nat) : double n = n := unproved n
 end A
 """,
     # the same file under another namespace: copies
@@ -49,6 +51,8 @@ structure Pt where
 theorem double_even (n : Nat) : IsEven (double n) := ⟨n, rfl⟩
 inductive Side where
   | left | right
+theorem unproved (n : Nat) : double n = n := sorry
+theorem rests_on_it (n : Nat) : double n = n := unproved n
 end B
 """,
     # built on the copies: copies of copies
@@ -137,7 +141,7 @@ class FinderTest(unittest.TestCase):
             olean.parent.mkdir(parents=True, exist_ok=True)
             p = subprocess.run(["lean", f"--root={src}", "-o", str(olean), str(src / rel)], env=env,
                                capture_output=True, text=True)
-            if p.returncode or "error" in p.stdout:
+            if p.returncode or ": error" in p.stdout:
                 raise AssertionError(f"{rel} does not elaborate:\n{p.stdout}{p.stderr}")
             tier = "foundation" if rel.startswith("F/") else "research"
             units.append({"id": f"{tier}:{rel[:-5]}", "tier": tier, "modpath": rel[:-5], "module": rel[:-5].replace("/", "."),
@@ -192,6 +196,13 @@ class FinderTest(unittest.TestCase):
         self.assertEqual(f["evidence"]["proofs"], "coincide")
         f = self.one("duplicate_statement", "A2.quad_even", "B2.quad_even")
         self.assertEqual(f["evidence"]["proofs"], "coincide")
+
+    def test_sorry_is_carried_to_what_rests_on_it(self):
+        f = self.one("duplicate_statement", "A.unproved", "B.unproved")
+        self.assertEqual({m["name"]: m["sorry"] for m in f["members"]},
+                         {"A.unproved": True, "B.unproved": True, "A.rests_on_it": True, "B.rests_on_it": True})
+        f = self.one("duplicate_statement", "A.double_even", "B.double_even")
+        self.assertFalse(any(m["sorry"] for m in f["members"]))
 
     def test_relabelled_type_is_a_lead_not_a_copy(self):
         self.assertEqual(self.named("definitional_copy", "A.Color", "B.Side"), [])
