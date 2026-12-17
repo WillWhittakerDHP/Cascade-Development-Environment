@@ -169,6 +169,12 @@ individual reads, whose source workspaces may have changed during collection. Re
 workspace receipts and blob directory together in protected storage. Replay `include` and `alternates` as
 Git-only assembly steps against those inputs. Keep the raw inputs and unreviewed assembled workspace contents private.
 
+The server has no store made for such inputs, so they are kept as untracked files of a Lab workspace that is
+never published: the sealed backup carries the untracked files of live workspaces, and nothing git-ignored
+(`.work/` included). The inputs of the population indexed here are in workspace `eng-do-not-publish-ce36-inputs`
+under `private-inputs/ce36-sweep/`; its `DO-NOT-PUBLISH.md` says what they are and `private-inputs/verify.py`
+checks their digest. Reassemble them into a git-ignored directory of the workspace where the tools run.
+
 For reconciliation use a saved CE-35 recovery snapshot. `sources.py citations` takes that snapshot's
 `objects.json` and saved Lab status, and `finder.py coverage --sweep FILE` reads the exact saved `sweep.jsonl`.
 Retain these inputs with the receipts for the run. Coverage that cannot resolve an experimental commit's blob has
