@@ -333,7 +333,7 @@
     "CascadeMemory/Successor/Research/A004/Join.lean": 2
    },
    "why": "sigMap c was fun b => sigC c b; its theorems are renamed sigC_ofSigs, ofSigs_sigC, sigC_image_eq_pi.",
-   "commit": "PENDING"
+   "commit": "df7cbd1a09459cf6bdeaae6cfb901320bef58c1c"
   },
   {
    "family": "A-716da4b04c669b7f",
@@ -366,7 +366,7 @@
     "CascadeMemory/Successor/COMMISSIONS/B3-A11/synthesis/Synthesis.lean": 2
    },
    "why": "both were the adopted joint observation view under another name (Retention said so itself); Retention's theorems are renamed resolves_view_iff, view_resolves, view_coarsest, resolves_view_comap, futMap_eq_view; the prose about the canonical record and the joint record is kept.",
-   "commit": "PENDING"
+   "commit": "df7cbd1a09459cf6bdeaae6cfb901320bef58c1c"
   },
   {
    "family": "A-c95e816ae4ef30ae",
@@ -390,7 +390,7 @@
     "CascadeMemory/Successor/Research/B007/Referent.lean": 9
    },
    "why": "R was works with its two arguments swapped; R (the response relation the general theory and ReferentCritic use) now carries the case definition and works a m is written R m a.",
-   "commit": "PENDING"
+   "commit": "df7cbd1a09459cf6bdeaae6cfb901320bef58c1c"
   },
   {
    "family": "A-b7f78e3adb378bca",
@@ -414,7 +414,7 @@
     "CascadeMemory/Successor/Research/B007/Referent.lean": 1
    },
    "why": "Qsame a was works a, used once; reply_grounds_do_not_fix_followup now names the continuation fun m => R m .left, and its docstring keeps the reading (\"does the same one work?\", referent map id).",
-   "commit": "PENDING"
+   "commit": "df7cbd1a09459cf6bdeaae6cfb901320bef58c1c"
   }
  ]
 }
