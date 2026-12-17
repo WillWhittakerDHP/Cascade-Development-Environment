@@ -16,7 +16,7 @@ file; a stage that needs it changed asks the lead. It is replaced by `README.md`
 - Card text and generated evidence stay out of this public repository. Code, tests with synthetic fixtures and
   aggregate counts may be committed. Real card ids may appear in code and tests only where the design or an issue
   already names them.
-- Lab calls carry `commission: "CE-35"` and the stage's `participant_id`.
+- Acquisition calls that accept attribution carry the explicitly supplied commission and participant. Calls that read the status of a selected commission keep that commission argument. See [acquisition and replay](README.md).
 
 ## Layout
 
@@ -32,12 +32,15 @@ CascadeMemory/recovery/            code (this repository)
   run.py                           lead: runs the stages in order, rerun and changed-input checks
   tests/                           each stage's own test file, synthetic fixtures only
 
-$CASCADE_RECOVERY_DATA  (default ~/.cascade/recovery)      private, never committed
-  snapshot/<memory-commit>/        written by pull.py only
+$CASCADE_RECOVERY_DATA             explicit private durable storage, never committed
+  snapshot/<snapshot-id>/          unique sealed acquisition, written by pull.py only
+    manifest.json                  SHA-256 inventory of captured inputs and pins
+    history.git/                   standalone Git history for the captured refs and cited commits
+    repo/, foundation/             captured repository and selected foundation inputs
     pins.json                      every pin and input digest; the only file with wall-clock times
     records.jsonl                  one record per line, every record in the memory at the pin (see below)
     sweep.jsonl, expindex.json, workspaces.json, lab_status.json, ...   other server inputs, as pulled
-  map/<memory-commit>/
+  map/<snapshot-id>/
     <stage>.json                   the stage's tables and measures
     findings/<stage>.jsonl         the stage's findings (format below)
     decisions.json, index.html, SUMMARY.md       decide.py / view.py
@@ -68,8 +71,8 @@ tables    [{id, title, columns[], rows[][], note}]     rows sorted; cells are st
 unknowns  [{what, why, count}]                         what the stage could not read, resolve or classify
 ```
 
-Every stage's command line: `python3 CascadeMemory/recovery/<stage>.py [--snapshot COMMIT] [--out DIR]`, default the
-latest snapshot and `map/<commit>/`; exit 0 with its counts on one line each.
+Every stage's command line: `python3 CascadeMemory/recovery/<stage>.py [--snapshot ID] [--out DIR]`. Use `run.py replay --snapshot ID` for a verified full map
+from a sealed acquisition. Individual stages exit 0 with their counts.
 
 ## Findings
 

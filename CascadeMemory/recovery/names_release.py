@@ -347,7 +347,7 @@ def public_surface(files, tree, found, reg, map_dir=None):
     # 5. population-wide dependents, from the objects stage when it has run
     out["objects"] = None
     if map_dir is not None and (pathlib.Path(map_dir) / "objects.json").is_file():
-        out["objects"] = str(pathlib.Path(map_dir) / "objects.json")
+        out["objects"] = "objects.json"
     return out
 
 

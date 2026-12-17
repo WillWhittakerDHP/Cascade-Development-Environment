@@ -31,6 +31,7 @@ def fixture(name):
     """A private copy of the fixture data directory."""
     root = T / name
     shutil.copytree(FIX / "data", root)
+    root.chmod(0o700)
     return root, root / "map" / COMMIT, root / "snapshot" / COMMIT
 
 

@@ -7,6 +7,7 @@ import copy
 import hashlib
 import json
 import pathlib
+import subprocess
 import sys
 import tempfile
 
@@ -136,10 +137,21 @@ def memory():
     return m
 
 
+def repo_fixture(path):
+    path.mkdir()
+    git = lambda *args: subprocess.run(["git", "-C", str(path), *args], check=True, capture_output=True)
+    git("init")
+    (path / "S.lean").write_text("def synthetic := 1\n", encoding="utf-8")
+    git("add", "S.lean")
+    git("-c", "user.name=Synthetic", "-c", "user.email=synthetic@example.test", "commit", "-m", "initial")
+    return path
+
+
 def run(m, data, **kw):
-    lab = pull.Lab(api="https://lab.test/api/v1", transport=m, pause=lambda s: None)
+    lab = pull.Lab(api="https://lab.test/api/v1", transport=m, pause=lambda s: None,
+                   commission="CE-36", participant_id="engineer-2")
     lines = []
-    pins, out = pull.pull(lab, data, repo=data / "norepo", foundations=data / "nofoundations", workers=2,
+    pins, out = pull.pull(lab, data, repo=repo, workers=2, reuse_record_cache=True,
                           log=lines.append, atlas=lambda: ({"editions": []}, None), **kw)
     return pins, out, lab
 
@@ -151,12 +163,14 @@ def gets(m, since=0):
 
 
 with tempfile.TemporaryDirectory(prefix="recovery-pull-test-") as tmp:
-    data = pathlib.Path(tmp)
+    private = pathlib.Path(tmp)
+    repo = repo_fixture(private / "source")
+    data = private / "data"
     m = memory()
     pins, out, lab = run(m, data)
     rows = [json.loads(x) for x in (out / "records.jsonl").read_text(encoding="utf-8").splitlines()]
     by = {r["id"]: r for r in rows}
-    check(out.name == m.head and pins["memory_commit"] == m.head, "the snapshot is named by the pinned commit")
+    check(out.name.startswith(m.head + "-") and pins["memory_commit"] == m.head, "the snapshot name distinguishes repeated captures at the pinned commit")
     check([r["id"] for r in rows] == sorted(m.recs), "every record is pulled, sorted by id", [r["id"] for r in rows])
     check(pins["records"]["found_by"] == {"register": 3, "relation-target": 2},
           "retired records are found through relations, also behind another retired record", pins["records"])
@@ -186,7 +200,7 @@ with tempfile.TemporaryDirectory(prefix="recovery-pull-test-") as tmp:
     check({"records.jsonl", "sweep.jsonl", "workspaces.json", "lab_status.json", "commissions.jsonl",
            "research_status.json"} <= set(pins["inputs"])
           and all(len(v["sha256"]) == 64 for v in pins["inputs"].values()), "every input has a digest in pins.json")
-    check(all(b.get("commission") == "CE-35" and b.get("participant_id") == "engineer-1"
+    check(all(b.get("commission") == "CE-36" and b.get("participant_id") == "engineer-2"
               for t, b in m.log if t.startswith("research_") and t not in ("research_status", "research_schema")),
           "research reads carry the commission and participant")
     first = (out / "records.jsonl").read_bytes()
@@ -196,7 +210,7 @@ with tempfile.TemporaryDirectory(prefix="recovery-pull-test-") as tmp:
     pins2, out2, _ = run(m, data)
     full, sect = gets(m, n)
     check(not full and not sect, "a rerun at the same head reads no record again", (full, sect))
-    check((out2 / "records.jsonl").read_bytes() == first and out2 == out, "and writes identical records.jsonl")
+    check((out2 / "records.jsonl").read_bytes() == first and out2 != out and (out / "READY").exists(), "and captures the records into a distinct immutable snapshot")
 
     # the head moves and one record changed: every record is compared, only the changed one is read in full
     m.head = "b" * 40
@@ -210,7 +224,7 @@ with tempfile.TemporaryDirectory(prefix="recovery-pull-test-") as tmp:
           "retired records, which only the revisions give)", sect)
     a = {json.loads(x)["id"]: x for x in first.decode().splitlines()}
     b = {json.loads(x)["id"]: x for x in (out3 / "records.jsonl").read_text(encoding="utf-8").splitlines()}
-    check(out3.name == "b" * 40 and [k for k in a if a[k] != b[k]] == ["aaaa0004"],
+    check(out3.name.startswith("b" * 40 + "-") and [k for k in a if a[k] != b[k]] == ["aaaa0004"],
           "the new snapshot differs only in the changed record")
     check((out / "records.jsonl").read_bytes() == first, "the earlier snapshot is left as it was")
 
@@ -241,7 +255,7 @@ with tempfile.TemporaryDirectory(prefix="recovery-pull-test-") as tmp:
     # the transport: retries on failure, no retry of a refusal, and only reads
     m5 = memory()
     m5.fail_next = 2
-    lab = pull.Lab(transport=m5, pause=lambda s: None)
+    lab = pull.Lab(transport=m5, pause=lambda s: None, commission="CT-01", participant_id="lead")
     check(lab.call("research_status", attributed=False)["records"] == 5 and len(m5.log) == 3,
           "a failed request is retried")
     n = len(m5.log)

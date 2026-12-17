@@ -618,35 +618,43 @@ def _git_tree(repo, rev):
         return None
 
 
-def find_foundation(reg):
-    """The adopted foundation's tree as a provisioned session keeps it: <source>-<native manifest digest head>."""
-    if not reg or not reg.get("source") or not reg.get("native_manifest_sha256"):
-        return None
-    root = pathlib.Path.home() / ".cascade" / "lab-work" / "foundations"
-    d = root / f"{reg['source']}-{reg['native_manifest_sha256'][:16]}"
-    return str(d) if (d / "NATIVE" / "LEAN").is_dir() else None
-
-
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     ap.add_argument("--snapshot", help="memory commit of the snapshot whose map directory receives the output")
     ap.add_argument("--out", help="write names.json and findings/names.jsonl under this directory instead")
-    ap.add_argument("--repo", default=str(common.REPO))
-    ap.add_argument("--rev", default="HEAD", help="repository commit to read (default HEAD)")
-    ap.add_argument("--atlas", default="origin/atlas", help="ref of the atlas branch, or none")
-    ap.add_argument("--design", default="origin/" + T.DESIGN_REF, help="ref holding the design, or none")
+    ap.add_argument("--repo", help="explicit checkout for a live or exploratory names scan")
+    ap.add_argument("--rev", help="repository commit to read")
+    ap.add_argument("--atlas", help="ref of the atlas branch, or none")
+    ap.add_argument("--design", help="ref holding the design, or none")
     ap.add_argument("--foundation", help="directory holding the adopted foundation's NATIVE/LEAN, or none")
     a = ap.parse_args(argv)
+    from replay_inputs import SCHEMA, foundation_dir
+
+    snapshot = a.snapshot or common.latest_snapshot()
+    snap = common.snapshot_dir(snapshot) if snapshot else None
+    pins = common.pins(snapshot) if snap and (snap / "pins.json").is_file() else {}
+    if a.repo:
+        source, rev = a.repo, a.rev or "HEAD"
+        atlas_ref, design_ref = a.atlas or "origin/atlas", a.design or "origin/" + T.DESIGN_REF
+        foundation = a.foundation
+    elif pins.get("schema") == SCHEMA:
+        if any((a.rev, a.atlas, a.design, a.foundation)):
+            ap.error("explicit source overrides require --repo")
+        source = snap / "history.git"
+        local = pins["repository"]
+        rev, atlas_ref, design_ref = local["commit"], local["atlas"], local["design"]
+        foundation = foundation_dir(snap, pins)
+    else:
+        ap.error("an exploratory scan without sealed inputs requires --repo")
     try:
-        tree = S.GitTree(a.repo, a.rev)
+        tree = S.GitTree(source, rev)
     except LookupError as e:
         sys.exit(f"names: {e}")
-    atlas = None if a.atlas == "none" else _git_tree(a.repo, a.atlas)
-    design = None if a.design == "none" else _git_tree(a.repo, a.design)
+    atlas = _git_tree(source, atlas_ref) if atlas_ref and atlas_ref != "none" else None
+    design = _git_tree(source, design_ref) if design_ref and design_ref != "none" else None
     design_text = S.text_of(design.read(T.DESIGN_PATH))[0] if design else None
-    reg = R.registry(R.Files(tree))
-    foundation = None if a.foundation == "none" else (a.foundation or find_foundation(reg))
-    snapshot = a.snapshot or common.latest_snapshot()
+    if foundation == "none":
+        foundation = None
     records = None
     if snapshot and (common.snapshot_dir(snapshot) / "records.jsonl").is_file():
         records = common.records(snapshot)
