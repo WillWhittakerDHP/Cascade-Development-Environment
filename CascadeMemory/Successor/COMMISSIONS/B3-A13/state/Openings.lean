@@ -6,7 +6,6 @@ import COMMISSIONS.«B3-A13».state.PriorRestrictedSufficiency
 import Mathlib.Algebra.Module.Submodule.Ker
 
 
-
 /-!
 # B3-A13 · Openings (RR-15 formalizer-4)
 

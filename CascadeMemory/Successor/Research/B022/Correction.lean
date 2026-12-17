@@ -33,10 +33,6 @@ variable {S T D Y : Type}
 `B003.Refinement.resolves_pair_iff_kernel` as
 `∀ σ ∈ Γ, ∀ σ' ∈ Γ, ι σ = ι σ' → r σ = r σ' → L σ = L σ'`. -/
 
-/-- The later-answer profile always suffices. -/
-theorem profile_completes (Γ : Set S) (ι : S → T) (L : S → Y) :
-    Resolves Γ (fun σ => (ι σ, L σ)) L :=
-  resolves_pair_iff_kernel.2 fun _ _ _ _ _ hr => hr
 
 /-- With no identification to lean on (`ι` constant), a supporting description must refine the
 profile: the profile is the coarsest. -/

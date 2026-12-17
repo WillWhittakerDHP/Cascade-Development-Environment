@@ -5,7 +5,6 @@ import Cascade.Assembly
 import Cascade.Answer.Readings
 
 
-
 /-!
 # B1-B91 formalizer-1 — the fixed-image ladder, point evidences, hitting families
 

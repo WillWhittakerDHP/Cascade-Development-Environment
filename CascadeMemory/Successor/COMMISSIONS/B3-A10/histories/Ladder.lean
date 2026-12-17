@@ -3,7 +3,6 @@ import COMMISSIONS.«B3-A08».organized.Formation
 import Cascade.Relational
 
 
-
 /-!
 # B3-A10 · A ladder of "the same present": keys, continuations, contexts and formation
 

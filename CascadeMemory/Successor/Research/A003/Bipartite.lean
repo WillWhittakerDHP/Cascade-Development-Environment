@@ -1,4 +1,5 @@
 import Research.A003.RelaxedSection
+import Organization.Redescription.WithoutSection
 
 /-!
 # A003 — joint conservativity without a relaxed section: the bipartite split
@@ -40,11 +41,6 @@ theorem wd : OneHolder.P.wellDeclared = true ∧ Pf.wellDeclared = true := by de
 /-- A certified coarsening. -/
 def K : Coarsening Pf OneHolder.P := Coarsening.ofCheck cmap (by decide)
 
-/-- The one holder of the coarse presentation (the release proves the same of its own copy of
-the one-holder presentation, in `Organization.Redescription.WithoutSection`). -/
-theorem coarse_holder {o : Nat} (h : OneHolder.P.isHolder o = true) : o = 2 := by
-  have hm := OneHolder.P.mem_refs_of_isHolder h
-  simpa [OneHolder.P] using hm
 
 theorem Pf_holder {o : Nat} (h : Pf.isHolder o = true) : o = 5 ∨ o = 6 := by
   have hm := Pf.mem_refs_of_isHolder h
@@ -188,7 +184,7 @@ theorem coarsen_up_owner {G : Comp} (hG : OneHolder.P.Completes G) {b : Nat}
   cases ho : G.owner (b / 2) with
   | none => rfl
   | some o =>
-    have := coarse_holder (hG.own _ (mem_cover_leaves.1 hb) o ho).1
+    have := Organization.Redescription.WithoutSection.Pc_holder (hG.own _ (mem_cover_leaves.1 hb) o ho).1
     subst this
     simp only [Option.map_some, Option.some.injEq]
     split_ifs <;> rfl

@@ -5,7 +5,6 @@ import COMMISSIONS.«B3-A09».inquiry.InformationStates
 import Research.Choice.Redescription
 
 
-
 /-!
 # B3-A09 independent critic's probe (on locked N-r2; nothing here is adopted)
 
