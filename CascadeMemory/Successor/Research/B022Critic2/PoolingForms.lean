@@ -3,7 +3,8 @@ import Cascade.Observation
 import Research.B022.Readings
 import Research.B022.Correction
 
-open CascadeResearch.Wholes (pool SupportsCorrection supportsCorrection_iff)
+open CascadeResearch.Wholes (pool)
+open SchemaBridge.Residual (Completes completes_iff)
 open Cascade.Observation (Resolves)
 
 
@@ -11,8 +12,8 @@ open Cascade.Observation (Resolves)
 # Quantifier forms under pooling, and when a coarsest retained description exists
 
 Review witnesses for yhe47h94 / dck7fe3z / p627qttr (B022, critic-2).  Definitions `pool` and
-`SupportsCorrection` are those of Research/B022/{Readings,Correction}.lean; stability of a readout is
-the release's `Cascade.Observation.Resolves`.
+supporting a correction (`Completes`) are those of Research/B022/{Readings,Correction}.lean;
+stability of a readout is the release's `Cascade.Observation.Resolves`.
 
 1. *Pooled versus robust.*  For a conclusion `Φ` about evidence, "robust" is `∀ r ∈ A, Φ (J r)` and
    "pooled" is `Φ (pool A J)`.  Per-case (∀) forms: equal.  Existential forms: pooled is weaker.
@@ -99,8 +100,8 @@ variable {Ω T Y : Type}
 /-- `r` is a coarsest supporting description: it supports, and every supporting description
 (valued in any type in `Type`) refines it on `Γ`. -/
 def Coarsest {D : Type} (Γ : Set Ω) (ι : Ω → T) (r : Ω → D) (L : Ω → Y) : Prop :=
-  SupportsCorrection Γ ι r L ∧
-    ∀ (D' : Type) (r' : Ω → D'), SupportsCorrection Γ ι r' L →
+  Completes Γ ι L r ∧
+    ∀ (D' : Type) (r' : Ω → D'), Completes Γ ι L r' →
       ∀ σ ∈ Γ, ∀ σ' ∈ Γ, r' σ = r' σ' → r σ = r σ'
 
 /-- **Exact criterion.**  A coarsest supporting description exists iff the identification already
@@ -131,9 +132,9 @@ theorem exists_coarsest_iff (Γ : Set Ω) (ι : Ω → T) (L : Ω → Y) :
     -- two supporting descriptions: `τ` joins the class of `σ₀`, or of `σ₁`
     let mk : Ω → Ω → Option T × Y := fun σc σ =>
       if σ = τ then (none, L σc) else if ι σ = ι σ₀ then (none, L σ) else (some (ι σ), L σ)
-    have supp : ∀ σc, SupportsCorrection Γ ι (mk σc) L := by
+    have supp : ∀ σc, Completes Γ ι L (mk σc) := by
       intro σc
-      refine (supportsCorrection_iff _ _ _ _).2 fun σ hσ σ' hσ' hι hr => ?_
+      refine (completes_iff _ _ _ _).2 fun σ hσ σ' hσ' hι hr => ?_
       simp only [mk] at hr
       by_cases e : σ = τ <;> by_cases e' : σ' = τ
       · subst e; subst e'; rfl
@@ -157,13 +158,13 @@ theorem exists_coarsest_iff (Γ : Set Ω) (ι : Ω → T) (L : Ω → Y) :
       simp [mk, Ne.symm hτ0])
     have e1 : r τ = r σ₁ := hco _ (mk σ₁) (supp σ₁) τ hτ σ₁ h₁ (by
       simp [mk, Ne.symm hτ1, he.symm])
-    exact hne ((supportsCorrection_iff _ _ _ _).1 hsup σ₀ h₀ σ₁ h₁ he (e0.symm.trans e1))
+    exact hne ((completes_iff _ _ _ _).1 hsup σ₀ h₀ σ₁ h₁ he (e0.symm.trans e1))
   · rintro (hres | hconst)
-    · refine ⟨Unit, fun _ => (), (supportsCorrection_iff _ _ _ _).2 fun σ hσ σ' hσ' hι _ =>
+    · refine ⟨Unit, fun _ => (), (completes_iff _ _ _ _).2 fun σ hσ σ' hσ' hι _ =>
         hres σ hσ σ' hσ' hι, fun _ _ _ _ _ _ _ _ => rfl⟩
-    · refine ⟨Y, L, (supportsCorrection_iff _ _ _ _).2 fun _ _ _ _ _ hr => hr, ?_⟩
+    · refine ⟨Y, L, (completes_iff _ _ _ _).2 fun _ _ _ _ _ hr => hr, ?_⟩
       intro D' r' hs σ hσ σ' hσ' hr'
-      exact (supportsCorrection_iff _ _ _ _).1 hs σ hσ σ' hσ' (hconst σ hσ σ' hσ') hr'
+      exact (completes_iff _ _ _ _).1 hs σ hσ σ' hσ' (hconst σ hσ σ' hσ') hr'
 
 /-- A three-state instance: one merged pair separated by `L`, one further state.  No coarsest
 supporting description, although only one fibre needs separating (no crossed fibres needed). -/

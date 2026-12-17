@@ -78,6 +78,13 @@ def Contributes (Γ : Set M) (s : M → B) (q : M → A) (o : M → C) : Prop :=
 def Completes (Γ : Set M) (s : M → B) (q : M → A) (o : M → C) : Prop :=
   Resolves Γ (fun m => (s m, o m)) q
 
+/-- Completing, written out: members agreeing on `s` and on `o` agree on `q`. -/
+theorem completes_iff (Γ : Set M) (s : M → B) (q : M → A) (o : M → C) :
+    Completes Γ s q o ↔ ∀ x ∈ Γ, ∀ y ∈ Γ, s x = s y → o x = o y → q x = q y := by
+  constructor
+  · intro h x hx y hy hs ho; exact h x hx y hy (Prod.ext hs ho)
+  · intro h x hx y hy he; exact h x hx y hy (congrArg Prod.fst he) (congrArg Prod.snd he)
+
 /-- needed (in context `s`): `s` does not resolve, `(s, o)` does. -/
 def Needed (Γ : Set M) (s : M → B) (q : M → A) (o : M → C) : Prop :=
   ¬ Resolves Γ s q ∧ Completes Γ s q o
