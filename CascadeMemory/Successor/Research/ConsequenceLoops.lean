@@ -4,7 +4,7 @@ import Research.ConsequenceExchange
 # Critic notes on `ConsequenceExchange` (B034, critic-1)
 
 1. Loop artifact: with ordered pairs, identification puts every loop in `cl ∅`, while
-   `Reach.cl` (TransGen) and `Require.cl` put nothing there.  Hence *no* map satisfying the
+   `Reach.cl` (TransGen) and the lower closure `lowerClosure` (requirement) put nothing there.  Hence *no* map satisfying the
    elementwise iff exists from identification on any nonempty handle type into either:
    the three-handle / triangle / anti-exchange hypotheses are not needed for the stated
    non-embedding theorems.
@@ -47,7 +47,7 @@ theorem no_map_ident_reach_one {V W : Type*} (a : V) (φ : V × V → W × W)
 
 /-- Likewise into any requirement system (any preorder, not only partial orders). -/
 theorem no_map_ident_require_one {V W : Type*} [Preorder W] (a : V) (φ : V × V → W)
-    (hφ : ∀ (S : Set (V × V)) (e : V × V), e ∈ Ident.cl S ↔ φ e ∈ Require.cl (φ '' S)) :
+    (hφ : ∀ (S : Set (V × V)) (e : V × V), e ∈ Ident.cl S ↔ φ e ∈ (lowerClosure (φ '' S) : Set W)) :
     False := by
   obtain ⟨s, hs, -⟩ := (hφ ∅ (a, a)).1 (Ident.loop_mem_cl_empty a)
   simp at hs
@@ -231,7 +231,7 @@ theorem sq_not_exchange : ¬ Exchange sq := by
 /-! ## 5. Requirement is triangle-free; reachability has singleton principal closures -/
 
 theorem Require.no_triangle {P : Type*} [Preorder P] (e f g : P) :
-    ¬ Triangle (Require.cl (E := P)) e f g := by
+    ¬ Triangle (fun S => (lowerClosure S : Set (P))) e f g := by
   rintro ⟨⟨s, hs, hes⟩, h2, h3, -⟩
   rcases hs with rfl | hs
   · exact h2 ⟨s, rfl, hes⟩
@@ -254,7 +254,7 @@ fact it requires alone; so a requirement with `b < a` never embeds elementwise i
 reachability, triangle-free though it is. -/
 theorem no_embedding_require_reach {P : Type*} [Preorder P] {a b : P} (hba : b ≤ a)
     (hne : b ≠ a) (W : Type*) :
-    IsEmpty (ElemEmbedding (Require.cl (E := P)) (Reach.cl (V := W))) := by
+    IsEmpty (ElemEmbedding (fun S => (lowerClosure S : Set (P))) (Reach.cl (V := W))) := by
   refine ⟨fun φ => hne (φ.inj ?_)⟩
   have := (φ.iff {a} b).1 ⟨a, rfl, hba⟩
   rwa [image_singleton, Reach.cl_singleton, mem_singleton_iff] at this
@@ -299,7 +299,7 @@ theorem contr_triangle : Triangle contr (0, 2) (0, 1) (1, 2) := by
 /-- The one-way requirement `0 ≤ 1` on `Fin 2` (fails exchange) is word-represented in the
 free system with words of length at most two. -/
 theorem wordRep_require_free_short :
-    WordRep (Require.cl (E := Fin 2)) (free (Fin 2)) (fun e => if e = 0 then {0} else univ) := by
+    WordRep (fun S => (lowerClosure S : Set (Fin 2))) (free (Fin 2)) (fun e => if e = 0 then {0} else univ) := by
   intro S e
   show (∃ s ∈ S, e ≤ s) ↔ _
   simp only [free]
@@ -330,7 +330,7 @@ theorem wordRep_require_free_short :
         · simp at h0
         · exact le_rfl
 
-theorem not_exchange_require_fin2 : ¬ Exchange (Require.cl (E := Fin 2)) :=
+theorem not_exchange_require_fin2 : ¬ Exchange (fun S => (lowerClosure S : Set (Fin 2))) :=
   Require.not_exchange (a := 1) (b := 0) (by decide) (by decide)
 
 end ConsequenceLoops
