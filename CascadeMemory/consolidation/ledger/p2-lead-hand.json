@@ -1,0 +1,56 @@
+{
+ "schema": "CASCADE-CONSOLIDATION-LEDGER-HAND-1",
+ "engineer": "lead",
+ "entries": [
+  {
+   "family": "D-69f0400c746f8348",
+   "class": "definitional_copy",
+   "decision": "merged",
+   "survivor": {
+    "name": "CascadeResearch.Histories.Toggle.F₂",
+    "file": "CascadeMemory/Successor/COMMISSIONS/B3-A10/histories/Ladder.lean"
+   },
+   "deleted": [
+    {
+     "name": "B3A11.Formation.Example.T",
+     "file": "CascadeMemory/Successor/COMMISSIONS/B3-A11/synthesis/Formation.lean",
+     "kind": "definition"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [
+    "B3A11.Formation.Example.true_ainv",
+    "B3A11.Formation.Example.true_not_viab",
+    "B3A11.Formation.Example.deadlock_safe_not_viable"
+   ],
+   "callers_rewritten": {
+    "CascadeMemory/Successor/COMMISSIONS/B3-A11/synthesis/Formation.lean": 6
+   },
+   "why": "The two became one value when B3-A10's Formation was merged into B3A08.Formation.Sys (p2-x): the system on Bool in which false steps to true and true is deadlocked. B3-A11's synthesis already imports B3-A10's Ladder and is about that commission's systems, so it now opens Toggle (F₂) and states its three theorems about F₂. No import added."
+  },
+  {
+   "family": "E-160cc1426ca92d3b",
+   "class": "equivalence_proof",
+   "decision": "justified-difference",
+   "why": "distinct mathematics. V is the greatest post-fixed point of the choice predecessor P inside adm; iter n is the n-th finite iterate from adm. The theorem relating them (V_eq_iter_of_stable) holds only when the chain has stabilised at n; in general V ⊆ L = ⋂ iter and the inclusion is strict, which is what the finite-successor theorems and the counterexamples of the ChoicePredecessor files measure. Writing either as the other loses the gap between every finite horizon and the infinite one. Lead, not done: V is Mathlib's OrderHom.gfp of P (P D ⊆ adm, so the side condition is redundant), and iter its iterates from adm; restating V through OrderHom.gfp would replace le_V and V_sub_iter by Mathlib's lemmas in about six files."
+  },
+  {
+   "family": "E-e609d0f3bbcc0470,E-e937bdcfff774509",
+   "class": "equivalence_proof",
+   "decision": "justified-difference",
+   "why": "distinct mathematics. coarsestStableRefinement p is the supremum of the bisimulations below p; approx p n is the n-th splitting step and omegaApprox their infimum. approx p n equals the coarsest stable refinement only once the iteration is fixed (approx_fixed_eq_csr), omegaApprox only under image-finiteness; csr_le_omegaApprox is strict without it. These are the specification and the partition-refinement computation of LIB-P01 with their connecting theorems, the relation the addendum asks to keep. Same Mathlib lead as E-160cc1426ca92d3b (a greatest fixed point and its iterates); not done."
+  },
+  {
+   "family": "G-54230683f718daf4",
+   "class": "special_case",
+   "decision": "justified-difference",
+   "why": "distinct mathematics: five sufficient conditions for one conclusion (menu preservation equals finite-menu preservation): finitely many procedures, finite menus, offers closed under directed unions, a greatest procedure, a directed family with upper bounds. No definition is repeated. The last is already proved from the greatest-procedure case and says so; the others are independent hypotheses (finiteness of R against finiteness of each SC p against a closure property of SD), so none can be deleted without losing a stated criterion."
+  },
+  {
+   "family": "D-1254a3bcc1b46fb3,D-70b4f597d3bfec05,D-930d802d8afe1f60,D-fdeb7c085e828e34",
+   "class": "definitional_copy",
+   "decision": "justified-difference",
+   "why": "coinciding example values, read one by one. lacksQ / bAbsent: `fun U => 1 ∉ U` on Finset (Fin 2), a negative condition in a pattern-ladder example and a non-upward-closed evidence in a representatives example. mem4 / tgt: a four-element membership list in the B030 census and the target of the six-state replacement (p2-r2 restored these after an earlier pass had joined them). chHex / uI: `![0, 1, 0]`, a chosen point per window and a producing unit per variable. Alternatives.prem (adopted example) / Gen9Coverage prem₁: a two-premise example. In each pair the files belong to unrelated lines of work and share nothing else; one name for the value would make one example import the other for a one-line term, the dependency the addendum asks us not to introduce."
+  }
+ ]
+}

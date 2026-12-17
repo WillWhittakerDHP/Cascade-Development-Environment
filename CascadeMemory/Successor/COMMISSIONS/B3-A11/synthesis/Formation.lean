@@ -125,24 +125,25 @@ theorem ainv_live_sub_viab (T : Sys S X) {D : Set S} (hD : AInvDomain T D)
 
 namespace Example
 
-/-- `false` steps to `true`; `true` is deadlocked; both admitted. -/
-def T : Sys Bool Unit := ⟨Set.univ, fun s _ s' => s = false ∧ s' = true⟩
+/-! The system in which `false` steps to `true`, `true` is deadlocked and both are admitted is A10's
+`Toggle.F₂` (`COMMISSIONS/B3-A10/histories/Ladder.lean`). -/
+open CascadeResearch.Histories.Toggle (F₂)
 
-theorem true_ainv : true ∈ AInv T :=
+theorem true_ainv : true ∈ AInv F₂ :=
   ⟨{true}, ⟨Set.subset_univ _, fun s hs x s' h => by
     rw [Set.mem_singleton_iff] at hs; subst hs; exact absurd h.1 (by decide)⟩, rfl⟩
 
-theorem true_not_viab : true ∉ V (viabChoice T) := by
+theorem true_not_viab : true ∉ V (viabChoice F₂) := by
   intro hm
-  obtain ⟨x, s', h, -⟩ := exists_step_of_mem_V T hm
+  obtain ⟨x, s', h, -⟩ := exists_step_of_mem_V F₂ hm
   exact absurd h.1 (by decide)
 
 /-- **A deadlocked admitted condition is vacuously safe and not viable.** -/
 theorem deadlock_safe_not_viable :
-    Deadlocked T true ∧ true ∈ AInv T ∧ true ∉ V (viabChoice T) :=
+    Deadlocked F₂ true ∧ true ∈ AInv F₂ ∧ true ∉ V (viabChoice F₂) :=
   ⟨⟨trivial, fun _ _ h => absurd h.1 (by decide)⟩, true_ainv, true_not_viab⟩
 
-/-- In `T`, the two returns' formation differ at `false`: A10 forms it (the edge to `true` is
+/-- In `F₂`, the two returns' formation differ at `false`: A10 forms it (the edge to `true` is
 enabled), and so does A08, because `true` is admitted; restrict admission to `{false}` and A08 no
 longer forms it. -/
 def T' : Sys Bool Unit := ⟨{false}, fun s _ s' => s = false ∧ s' = true⟩
