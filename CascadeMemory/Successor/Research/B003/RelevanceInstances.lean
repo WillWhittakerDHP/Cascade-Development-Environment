@@ -32,15 +32,13 @@ theorem determines_anti {ι β γ : Type} {M D : Set (ι → β)} {f : (ι → �
     (h : Determines M f J) (hD : D ⊆ M) : Determines D f J :=
   fun x hx y hy hJ => h x (hD hx) y (hD hy) hJ
 
-/-- **Flip inside `D` ⇒ in every set determining `f` on any `M ⊇ D`** (in particular every read set,
-i.e. every set determining `f` on the full product). -/
-theorem flip_mem_of_determines_super {ι β γ : Type} {M D : Set (ι → β)} {f : (ι → β) → γ}
-    {E : Set ι} (h : Determines M f E) (hD : D ⊆ M) {i : ι} (hi : Flip D f i) : i ∈ E :=
-  flip_mem_of_determines (determines_anti h hD) hi
+/-! **Flip inside `D` ⇒ in every set determining `f` on any `M ⊇ D`**:
+`flip_mem_of_determines (determines_anti h hD) hi`.  In particular every read set, i.e. every set
+determining `f` on the full product: -/
 
 theorem flip_mem_read_set {ι β γ : Type} {D : Set (ι → β)} {f : (ι → β) → γ}
     {E : Set ι} (h : Determines Set.univ f E) {i : ι} (hi : Flip D f i) : i ∈ E :=
-  flip_mem_of_determines_super h (Set.subset_univ D) hi
+  flip_mem_of_determines (determines_anti h (Set.subset_univ D)) hi
 
 /-! ## Example 2: XOR on Bool² -/
 

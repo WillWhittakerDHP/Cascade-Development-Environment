@@ -85,42 +85,11 @@ theorem decider_meet_closed {Q : Set (M → Prop)}
   fun q hq q' hq' h1 h2 =>
     (h _ (hQ q hq q' hq')).2 ⟨(h q hq).1 h1, (h q' hq').1 h2⟩
 
-/-- **For a finite nonempty family, meet-closed possibility suffices, with a member as decider.**
-`Q` contains `True` and is closed under conjunction; if any two questions each possible over the
-listed family are jointly possible, some member satisfies every possible question of `Q`, hence
-decides possibility for all of `Q`. -/
-theorem member_decider_of_meet_closed {Q : Set (M → Prop)} (hT : (fun _ => True) ∈ Q)
-    (hQ : ∀ q ∈ Q, ∀ q' ∈ Q, (fun x => q x ∧ q' x) ∈ Q) (Γ : List M) (hne : Γ ≠ [])
-    (hP : ∀ q ∈ Q, ∀ q' ∈ Q, (∃ m ∈ Γ, q m) → (∃ m ∈ Γ, q' m) → ∃ m ∈ Γ, q m ∧ q' m) :
-    ∃ t ∈ Γ, ∀ q ∈ Q, (∃ m ∈ Γ, q m) ↔ q t := by
-  classical
-  by_contra hno
-  have hbad : ∀ m ∈ Γ, ∃ q ∈ Q, (∃ m' ∈ Γ, q m') ∧ ¬ q m := by
-    intro m hm
-    by_contra hc
-    apply hno
-    refine ⟨m, hm, fun q hq => ⟨fun hp => ?_, fun hqm => ⟨m, hm, hqm⟩⟩⟩
-    by_contra hqm
-    exact hc ⟨q, hq, hp, hqm⟩
-  have key : ∀ l : List M, (∀ m ∈ l, m ∈ Γ) →
-      ∃ q ∈ Q, (∃ m' ∈ Γ, q m') ∧ ∀ m ∈ l, ¬ q m := by
-    intro l
-    induction l with
-    | nil =>
-      intro _
-      obtain ⟨m0, hm0⟩ := List.exists_mem_of_ne_nil Γ hne
-      exact ⟨_, hT, ⟨m0, hm0, trivial⟩, fun m hm => absurd hm List.not_mem_nil⟩
-    | cons a l ih =>
-      intro hl
-      obtain ⟨q, hq, hpq, hnl⟩ := ih fun m hm => hl m (List.mem_cons_of_mem _ hm)
-      obtain ⟨q', hq', hpq', hna⟩ := hbad a (hl a List.mem_cons_self)
-      refine ⟨_, hQ q hq q' hq', hP q hq q' hq' hpq hpq', ?_⟩
-      intro m hm hc
-      rcases List.mem_cons.1 hm with rfl | hm
-      · exact hna hc.2
-      · exact hnl m hm hc.1
-  obtain ⟨q, -, ⟨m, hm, hqm⟩, hall⟩ := key Γ fun m hm => hm
-  exact hall m hm hqm
+/-! **For a finite nonempty family, meet-closed possibility suffices, with a member as decider.**
+If `Q` is closed under conjunction and any two questions each possible over the listed family are
+jointly possible, some member satisfies every possible question of `Q`, hence decides possibility
+for all of `Q`: `B1A04C1.member_decider_of_meet_closed` (`RECOVERIES/B1-A04/Critic1.lean`), which
+does not use `True ∈ Q`. -/
 
 end Abstract
 
@@ -142,7 +111,7 @@ theorem principal_mem {T : Table σ} (S : T.Support) (hT : T.toInterp.Visible) :
 /-- **The forward half of `Cascade.Language.tops_iff_posEx`, rederived from the class-relative
 converse `tops_of_exact_principal`.**  The canonical query is exactly the principal up-set that the
 abstract converse asks the class to contain. -/
-theorem tops_posEx_via_class {Γ : Set (Interp σ ℕ)}
+example {Γ : Set (Interp σ ℕ)}
     (hΓ : ∀ I ∈ Γ, ∃ U : Table σ, U.Supported ∧ U.toInterp.Visible ∧ I = U.toInterp)
     {T : Table σ} (S : T.Support) (hT : T.toInterp.Visible)
     (h : ∀ φ : Formula σ, φ.PosEx →
