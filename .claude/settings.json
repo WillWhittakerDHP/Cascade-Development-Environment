@@ -2,15 +2,6 @@
   "hooks": {
     "SessionStart": [
       {
-        "hooks": [
-          {
-            "type": "command",
-            "command": "bash \"$CLAUDE_PROJECT_DIR/scripts/session-check.sh\"",
-            "timeout": 60
-          }
-        ]
-      },
-      {
         "matcher": "startup",
         "hooks": [
           {

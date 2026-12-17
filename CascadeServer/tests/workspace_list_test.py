@@ -6,6 +6,7 @@ server). The default is now a page of compact entries, most recently used first;
 """
 import asyncio, json, os, shutil, sys, tempfile
 from pathlib import Path
+from unittest.mock import patch
 
 REPO = Path(__file__).resolve().parents[2]
 T = Path(tempfile.mkdtemp(prefix="wslist-test-"))
@@ -112,5 +113,15 @@ r = fn(name_prefix="formal-")
 check(r["workspaces"][0]["ws"] == "formal-readings-factors", "REST workspace_list takes the same arguments", r)
 fn, _ = A.REST["ws_list"]
 check(len(fn()) == 123, "REST ws_list (CLI) still lists everything in full")
+
+published_tools = {t.name: t for t in asyncio.run(A.mcp.list_tools())}
+status_tool = published_tools["workspace_status"]
+check(status_tool.input_schema.get("required") == ["workspace"] and status_tool.annotations.read_only_hint,
+      "MCP workspace_status requires one workspace and is marked read-only")
+fn, writes = A.REST["workspace_status"]
+with patch.object(C, "workspace_status", return_value={"head": "fixture"}) as status:
+    check(call("workspace_status", workspace="old-pin") == fn(workspace="old-pin") == {"head": "fixture"}
+          and not writes and status.call_count == 2,
+          "MCP and read-only REST share the same workspace status operation")
 
 print(f"== {P} passed, {F} failed"); shutil.rmtree(T, ignore_errors=True); sys.exit(1 if F else 0)
