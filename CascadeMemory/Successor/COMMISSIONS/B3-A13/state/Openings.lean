@@ -435,12 +435,12 @@ theorem coordGlue_iff (S : Set (Fin 2 → Bool)) :
         · rintro b rfl; exact ⟨y, hy, rfl⟩)
       ⟨fun _ => ⟨y 1, rfl⟩, fun _ => ⟨x 0, rfl⟩⟩
     rw [realizable_iff_canon] at hr
-    have hm : x 0 ∈ profile coord (canon S coord ![{x 0}, {y 1}]) 0 := by
+    have hm : x 0 ∈ profile coord (Research.B026.Recon.R S coord ![{x 0}, {y 1}]) 0 := by
       rw [hr.2]; rfl
     obtain ⟨z, ⟨hzS, hz⟩, hz0⟩ := hm
     exact ⟨z, hzS, hz0, hz 1⟩
   · intro h e he hne
-    refine ⟨canon S coord e, fun w hw => hw.1, ?_⟩
+    refine ⟨Research.B026.Recon.R S coord e, fun w hw => hw.1, ?_⟩
     funext i
     apply Set.Subset.antisymm
     · rintro _ ⟨w, hw, rfl⟩; exact hw.2 i
@@ -520,7 +520,7 @@ theorem e_attainable : ∀ i, e i ⊆ coord i '' S := by
 theorem no_glue : ¬ ∃ G, Realized S coord e G := by
   rw [realizable_iff_canon]
   rintro ⟨-, hp⟩
-  have hm : true ∈ profile coord (canon S coord e) 0 := by
+  have hm : true ∈ profile coord (Research.B026.Recon.R S coord e) 0 := by
     rw [hp]; exact Set.mem_singleton _
   obtain ⟨g, ⟨hgS, hge⟩, -⟩ := hm
   exact hgS ⟨hge 0, hge 1⟩

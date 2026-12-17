@@ -139,7 +139,7 @@
    "why": "KeySim is the one-step primitive and the more used; Transport was its closure under runs",
    "class": "equivalence_proof",
    "scope": "unconditional",
-   "commit": "PENDING"
+   "commit": "c6d812b7e33de8cf1fd83080df0264a36bbace49"
   },
   {
    "family": "E-2320b7a8c6c52abf",
@@ -170,7 +170,172 @@
    "why": "filt is the recursive definition every later result computes with; consistent was its trajectory description, now the left-hand side of the theorem",
    "class": "equivalence_proof",
    "scope": "unconditional",
-   "commit": "PENDING"
+   "commit": "c6d812b7e33de8cf1fd83080df0264a36bbace49"
+  },
+  {
+   "family": "E-ed7041a38feacb4a",
+   "decision": "merged",
+   "survivor": {
+    "name": "Research.B026.Recon.E",
+    "file": "CascadeMemory/Successor/Research/B026/Recon.lean"
+   },
+   "deleted": [
+    {
+     "name": "Research.B026.AnswerPreservation.E",
+     "file": "CascadeMemory/Successor/Research/B026/AnswerPreservation.lean",
+     "kind": "definition"
+    }
+   ],
+   "bridges_deleted": [
+    "Research.B026.Critic.answerPreservation_E_eq"
+   ],
+   "retained": [],
+   "callers_rewritten": {
+    "CascadeMemory/Successor/Research/B026/AnswerPreservation.lean": 1,
+    "CascadeMemory/Successor/Research/Critic/ReconBridges.lean": 1
+   },
+   "why": "AnswerPreservation was a verbatim copy elaborated on its own E; it now imports Recon and is stated over Recon.E",
+   "commit": "PENDING",
+   "class": "equivalence_proof",
+   "scope": "unconditional"
+  },
+  {
+   "family": "D-79fb72328cb2dc8c",
+   "decision": "merged",
+   "survivor": {
+    "name": "Research.B026.Recon.E",
+    "file": "CascadeMemory/Successor/Research/B026/Recon.lean"
+   },
+   "deleted": [
+    {
+     "name": "Research.B026.AnswerPreservation.E",
+     "file": "CascadeMemory/Successor/Research/B026/AnswerPreservation.lean",
+     "kind": "definition"
+    }
+   ],
+   "bridges_deleted": [
+    "Research.B026.Critic.answerPreservation_E_eq"
+   ],
+   "retained": [],
+   "callers_rewritten": {
+    "CascadeMemory/Successor/Research/B026/AnswerPreservation.lean": 1
+   },
+   "why": "same merge as E-ed7041a38feacb4a",
+   "commit": "PENDING",
+   "class": "definitional_copy",
+   "scope": "unconditional"
+  },
+  {
+   "family": "E-576836f5f7ab02e4",
+   "decision": "merged",
+   "survivor": {
+    "name": "Research.B026.Recon.R",
+    "file": "CascadeMemory/Successor/Research/B026/Recon.lean"
+   },
+   "deleted": [
+    {
+     "name": "Research.B026.AnswerPreservation.R",
+     "file": "CascadeMemory/Successor/Research/B026/AnswerPreservation.lean",
+     "kind": "definition"
+    },
+    {
+     "name": "B3A13.Views.canon",
+     "file": "CascadeMemory/Successor/COMMISSIONS/B3-A13/state/Views.lean",
+     "kind": "definition"
+    }
+   ],
+   "bridges_deleted": [
+    "Research.B026.Critic.answerPreservation_R_eq"
+   ],
+   "retained": [
+    {
+     "name": "B3A13.Views.realized_sub_canon",
+     "why": "now about Recon.R"
+    },
+    {
+     "name": "B3A13.Views.realizable_iff_canon",
+     "why": "now about Recon.R"
+    }
+   ],
+   "callers_rewritten": {
+    "CascadeMemory/Successor/Research/B026/AnswerPreservation.lean": 1,
+    "CascadeMemory/Successor/COMMISSIONS/B3-A13/state/Views.lean": 3,
+    "CascadeMemory/Successor/COMMISSIONS/B3-A13/state/Openings.lean": 3,
+    "CascadeMemory/Successor/RECOVERIES/RR-10/JointBounds.lean": 3,
+    "CascadeMemory/Successor/Research/Critic/ReconBridges.lean": 1
+   },
+   "why": "one reconstruction: the greatest admitted family whose local families lie inside the given ones. Views.canon and AnswerPreservation.R were the same set under other names",
+   "commit": "PENDING",
+   "class": "equivalence_proof",
+   "scope": "unconditional"
+  },
+  {
+   "family": "D-867c8d3c3f447ce1",
+   "decision": "merged",
+   "survivor": {
+    "name": "Research.B026.Recon.R",
+    "file": "CascadeMemory/Successor/Research/B026/Recon.lean"
+   },
+   "deleted": [
+    {
+     "name": "Research.B026.AnswerPreservation.R",
+     "file": "CascadeMemory/Successor/Research/B026/AnswerPreservation.lean",
+     "kind": "definition"
+    },
+    {
+     "name": "B3A13.Views.canon",
+     "file": "CascadeMemory/Successor/COMMISSIONS/B3-A13/state/Views.lean",
+     "kind": "definition"
+    }
+   ],
+   "bridges_deleted": [
+    "Research.B026.Critic.answerPreservation_R_eq"
+   ],
+   "retained": [
+    {
+     "name": "B3A13.Views.realized_sub_canon",
+     "why": "now about Recon.R"
+    },
+    {
+     "name": "B3A13.Views.realizable_iff_canon",
+     "why": "now about Recon.R"
+    }
+   ],
+   "callers_rewritten": {
+    "CascadeMemory/Successor/Research/B026/AnswerPreservation.lean": 1,
+    "CascadeMemory/Successor/COMMISSIONS/B3-A13/state/Views.lean": 3,
+    "CascadeMemory/Successor/COMMISSIONS/B3-A13/state/Openings.lean": 3,
+    "CascadeMemory/Successor/RECOVERIES/RR-10/JointBounds.lean": 3,
+    "CascadeMemory/Successor/Research/Critic/ReconBridges.lean": 1
+   },
+   "why": "one reconstruction: the greatest admitted family whose local families lie inside the given ones. Views.canon and AnswerPreservation.R were the same set under other names",
+   "commit": "PENDING",
+   "class": "definitional_copy",
+   "scope": "unconditional"
+  },
+  {
+   "family": "B-f513c8f1457f74e6",
+   "decision": "merged",
+   "survivor": {
+    "name": "Research.B026.Recon.le_R_E",
+    "file": "CascadeMemory/Successor/Research/B026/Recon.lean"
+   },
+   "deleted": [
+    {
+     "name": "Research.B026.AnswerPreservation.subset_R_E",
+     "file": "CascadeMemory/Successor/Research/B026/AnswerPreservation.lean",
+     "kind": "theorem"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {
+    "CascadeMemory/Successor/Research/B026/AnswerPreservation.lean": 1
+   },
+   "why": "same statement once E and R are one (explicit S r versus implicit)",
+   "commit": "PENDING",
+   "class": "duplicate_statement_loose",
+   "scope": "unconditional"
   }
  ]
 }

@@ -11,11 +11,11 @@ open Cascade.Answer Cascade.Approximation
 variable {M I : Type} {A : I → Type}
 
 
-/-- Fixed prescribed fields: keep all B3A13.Views.canon rows and check each positive answer on one row. -/
+/-- Fixed prescribed fields: keep all Research.B026.Recon.R rows and check each positive answer on one row. -/
 theorem simultaneous_iff {L U : Set M} (hLU : L ⊆ U)
     (q : (i : I) → M → A i) (F : (i : I) → Set (A i)) :
     (∃ G, Bounds L G U ∧ ∀ i, Field G (q i) = F i) ↔
-      (∀ i, Field L (q i) ⊆ F i) ∧ ∀ i, F i ⊆ Field (B3A13.Views.canon U q F) (q i) := by
+      (∀ i, Field L (q i) ⊆ F i) ∧ ∀ i, F i ⊆ Field (Research.B026.Recon.R U q F) (q i) := by
   constructor
   · rintro ⟨G, ⟨hLG, hGU⟩, hF⟩
     constructor
@@ -30,7 +30,7 @@ theorem simultaneous_iff {L U : Set M} (hLU : L ⊆ U)
       rw [← hF j]
       exact ⟨m, hm, rfl⟩
   · rintro ⟨hl, hw⟩
-    refine ⟨B3A13.Views.canon U q F, ⟨fun m hm => ⟨hLU hm, fun i => hl i ⟨m, hm, rfl⟩⟩,
+    refine ⟨Research.B026.Recon.R U q F, ⟨fun m hm => ⟨hLU hm, fun i => hl i ⟨m, hm, rfl⟩⟩,
       fun _ hm => hm.1⟩, fun i => Set.Subset.antisymm ?_ (hw i)⟩
     rintro _ ⟨m, hm, rfl⟩
     exact hm.2 i

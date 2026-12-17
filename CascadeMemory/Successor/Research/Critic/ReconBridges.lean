@@ -15,7 +15,7 @@ import Research.B047.DirectedFiniteLocal
   is proved by `Research.B026.Recon.Assembly.image_eq_join_iff'`.
 * `RR18.LocalHull.inter_hull_eq_R`: `Γ ∩ H u D = R Γ proj (E proj D)` (any carrier, any windows);
   `relLocal_iff_recovery`: window-local presentability of `C` on `Γ` is recovery of `C ∩ Γ`.
-* `AnswerPreservation.E/R` are definitionally `Recon.E/R`.
+* `AnswerPreservation` is stated over `Recon.E/R` themselves (its own copies were merged into them).
 * `Compact.extend_finite`, `realized_canon_univ_finite`, `glue_iff_jd_finite`: with finite value
   types, on all finite windows of an ARBITRARY type `Q` (no countability), every pairwise
   compatible family is realized in the full product by its canonical candidate, so gluing is
@@ -62,12 +62,6 @@ theorem relLocal_iff_recovery (u : J → Set ι) (Γ C : Set (∀ i, X i)) :
 end RR18.LocalHull
 
 namespace Research.B026.Critic
-
-theorem answerPreservation_E_eq {X ι : Type} {L : ι → Type} :
-    @Research.B026.AnswerPreservation.E X ι L = @Research.B026.Recon.E X ι L := rfl
-
-theorem answerPreservation_R_eq {X ι : Type} {L : ι → Type} :
-    @Research.B026.AnswerPreservation.R X ι L = @Research.B026.Recon.R X ι L := rfl
 
 namespace Compact
 
