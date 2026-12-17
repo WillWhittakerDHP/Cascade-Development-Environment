@@ -96,5 +96,6 @@ theorem joint_overadmits :
   simp only at h1 h2
   subst h1 h2
   cases b <;> simp [viol, vL, vR, subset_def] at h3
+  exact (h3 Req.e12).2 rfl
 
 end Research.A008.Compose.Critic

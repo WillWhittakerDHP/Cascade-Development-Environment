@@ -1,4 +1,6 @@
-import Research.A010.Courses__ws_a010_rec2
+import Research.A010.Courses
+
+open CascadeResearch.Histories (LTS Run Run.cons Run.nil)
 
 /-!
 # A010 · Which return re-permits a witnessed passage
@@ -54,6 +56,9 @@ def edges : List (Fin 8 × Fin 4 × Fin 8) :=
 
 def S : LTS (Fin 8) (Fin 4) := ⟨fun x l y => (x, l, y) ∈ edges⟩
 def C : Fin 8 → Prop := fun x => x ≠ 5
+
+instance (x : Fin 8) (l : Fin 4) (y : Fin 8) : Decidable (S.step x l y) :=
+  inferInstanceAs (Decidable ((x, l, y) ∈ edges))
 
 theorem succ_1_a : ∀ z : Fin 8, (1, (0 : Fin 4), z) ∈ edges → z = 2 ∨ z = 3 := by decide
 theorem no_c_from_2 : ∀ y : Fin 8, ((2 : Fin 8), (2 : Fin 4), y) ∉ edges := by decide

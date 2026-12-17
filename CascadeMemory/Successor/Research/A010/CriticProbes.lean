@@ -1,6 +1,8 @@
 import Research.A010.Recurrence
 import Research.A010.Courses
 
+open CascadeResearch.Histories (LTS Run Run.cons Run.nil)
+
 /-!
 # A010 critic-1 probes (not adopted)
 
@@ -69,7 +71,10 @@ theorem repeat_without_law_match :
     simp at this
 
 /-! ## kwf2dx49: a non-degenerate witness that elapsed time warrants persistence.
-A valve that needs at least three ticks for any excursion (`0` closed, `1`, `2` open). -/
+A valve that needs at least three ticks for any excursion (`0` closed, `1`, `2` open): closed (0)
+may stay closed or begin to open (1); 1 goes to 2; 2 closes (0).  Unlike
+`Courses.Valve.one_tick_persists`, which holds for any law because one tick has no interior
+occasion, here the law does the work. -/
 
 namespace SlowValve
 
@@ -93,8 +98,8 @@ theorem two_ticks_persists :
 
 /-- Three ticks apart an excursion is lawful, so the untimed test leaves persistence open. -/
 theorem three_ticks_excursion :
-    ∃ s : ℕ → Fin 3, s 0 = 0 ∧ s 3 = 0 ∧ Courses.PathIn R 3 s ∧ s 1 ≠ 0 := by
-  refine ⟨fun n => if n = 1 then 1 else if n = 2 then 2 else 0, rfl, rfl, fun k hk => ?_, by decide⟩
+    ∃ s : ℕ → Fin 3, s 0 = 0 ∧ s 3 = 0 ∧ Courses.PathIn R 3 s ∧ s 1 = 1 := by
+  refine ⟨fun n => if n = 1 then 1 else if n = 2 then 2 else 0, rfl, rfl, fun k hk => ?_, rfl⟩
   interval_cases k <;> simp [R]
 
 end SlowValve
