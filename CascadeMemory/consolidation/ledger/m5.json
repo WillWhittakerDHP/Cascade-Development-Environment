@@ -2604,7 +2604,7 @@
     "CascadeMemory/Successor/Research/Critic/DutyAssignmentLimits.lean": 1
    },
    "why": "Found by the rescan after Duty.Separates was merged into LawTransport.Descends: the two became the same statement (argument order differs). WeakestRule imports LawTransport.PipesOutlets and the two callers use descends_of_injective. Not one of the 110 assigned families.",
-   "commit": "PENDING",
+   "commit": "92797980d930415a620b8a507b8ad9ad190c8e3a",
    "class": "duplicate_statement_reordered",
    "scope": "unconditional",
    "from": "rescan"
@@ -2629,7 +2629,7 @@
     "CascadeMemory/Successor/Research/Organized/FeedbackWarrants.lean": 1
    },
    "why": "Found by the rescan: FeedbackWarrants re-proved totality of the very same Q (it opens B3A08.Step.Compose (E2 Q par)); the copy is deleted and whole_two cites Compose.Q_total. Not one of the 110 assigned families.",
-   "commit": "PENDING",
+   "commit": "92797980d930415a620b8a507b8ad9ad190c8e3a",
    "class": "duplicate_statement",
    "scope": "unconditional",
    "from": "rescan"
