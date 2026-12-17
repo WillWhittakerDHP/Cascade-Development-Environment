@@ -83,7 +83,8 @@ theorem criticism_junction :
       ↔ d = d') ∧
     ((true ∈ B3A08.Formation.Viab Critic.Square.U ∧ true ∈ B3A08.Formation.Inv Critic.Square.U ∧
         true ∉ Critic.RViab Critic.Square.U) ∧
-      (true ∈ Critic.RViab Critic.Square.W ∧ true ∉ B3A08.Formation.Inv Critic.Square.W)) :=
+      (true ∈ Critic.RViab B3A08.Formation.Example.T₂ ∧
+        true ∉ B3A08.Formation.Inv B3A08.Formation.Example.T₂)) :=
   ⟨Critic.Bypass.bypass_conceals_passage, Critic.Drain.drain_accessible_conceals_trap,
     Critic.Drain.isolates_iff_cutset, Critic.TrapTime.trap_fut_iff, Critic.Square.quantifier_square⟩
 
