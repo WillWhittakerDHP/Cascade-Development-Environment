@@ -81,9 +81,10 @@ theorem criticism_junction :
     (∀ c, Whole.Isolates c ↔ Critic.Drain.cutIsolates c = true) ∧
     (∀ d d', EntryLedger.Fut Interfaces.Trap.evaporate Interfaces.Trap.passes Set.univ d d'
       ↔ d = d') ∧
-    ((true ∈ B3A08.Formation.Viab Critic.Square.U ∧ true ∈ B3A08.Formation.Inv Critic.Square.U ∧
-        true ∉ Critic.RViab Critic.Square.U) ∧
-      (true ∈ Critic.RViab B3A08.Formation.Example.T₂ ∧
+    ((true ∈ B040.ChoicePredecessor.V (B3A08.Formation.viabChoice Critic.Square.U) ∧
+        true ∈ B3A08.Formation.Inv Critic.Square.U ∧
+        true ∉ B040.ChoicePredecessor.V (Critic.rviabChoice Critic.Square.U)) ∧
+      (true ∈ B040.ChoicePredecessor.V (Critic.rviabChoice B3A08.Formation.Example.T₂) ∧
         true ∉ B3A08.Formation.Inv B3A08.Formation.Example.T₂)) :=
   ⟨Critic.Bypass.bypass_conceals_passage, Critic.Drain.drain_accessible_conceals_trap,
     Critic.Drain.isolates_iff_cutset, Critic.TrapTime.trap_fut_iff, Critic.Square.quantifier_square⟩

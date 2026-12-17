@@ -165,7 +165,8 @@
    ],
    "callers_rewritten": {},
    "why": "distinct mathematics, already over one construction: both are built from the single operator pre T (finite iterate; greatest fixed point). Viab is not formedN at any n (Formation.Example, Critic.Kernels.root_formed_not_viab: a state in every formedN and not in Viab). A single definition would need an ordinal-indexed iteration that nothing in the tree uses; with it formedN would stop reducing by its two equations (formedN_succ_sub, formedN_one and the examples unfold it) and viab_fixed/viab_greatest_fixed would need a closure-ordinal argument they do not need now.",
-   "commit": null
+   "commit": null,
+   "note_after_follow_up": "after commit 3ff21734 A08's formedN and Viab are iter (viabChoice T) and V (viabChoice T) of the one construction in Research/ChoicePredecessor/Basic.lean; the distinction recorded here is the distinction between iter/L and V of that construction (B040.ChoicePredecessor.V_eq_iter_of_stable is the stopping rule)."
   },
   {
    "family": "E-93bdf289b4bfa0ae",
@@ -929,7 +930,8 @@
    ],
    "callers_rewritten": {},
    "why": "distinct mathematics over one operator: L is the intersection of the finite iterates of P (iter), V the greatest post-fixed point of P. V ⊆ L always; equality needs a finite-witness hypothesis, and ExampleCofinite / ExampleCountable / ExampleDeadlock are the file's study of the gap. Taking either as the other at an argument is false (V_fixed fails for L in the examples); one definition would need an ordinal-indexed iterate that nothing uses and would lose the two-equation unfolding of iter that the examples compute with.",
-   "commit": null
+   "commit": null,
+   "note_after_follow_up": "after commit 3ff21734 A08's formedN and Viab are iter (viabChoice T) and V (viabChoice T) of the one construction in Research/ChoicePredecessor/Basic.lean; the distinction recorded here is the distinction between iter/L and V of that construction (B040.ChoicePredecessor.V_eq_iter_of_stable is the stopping rule)."
   },
   {
    "family": "E-b1d332ed23b527f1",
@@ -1047,6 +1049,213 @@
    "callers_rewritten": {},
    "why": "coinciding example values (one recurring group, 43 families): in each family the members are small closed values or small inductive types (a Boolean question on Fin 3, a coordinate projection, a two- or three-constructor type, a short list, a product abbreviation, a two-point relation) that happen to have the same term in examples of unrelated subjects, or in a critic probe and a foundation example. They are not one named notion declared several times in one line of work: the files do not import one another, the names carry each example's own reading (e.g. D-057331d20774da35 vsH/vsR are two examples' variable lists; D-0687e06cbdc3b00d and D-6d0ce53faad82dcb are coordinate projections of the A06 example with dynamics (x₂,0,x₃) and the A09 example with the shift (x₂,x₃,0); D-0ba7a48579764486's two Pump types sit in files importing B027 and DutyDivision respectively; D-a20b7bca865a5b0e's question literals coincide with the foundation's Cascade.Examples.Inference.qCo, whose module imports the inquiry countermodels). The concrete loss of merging: unrelated example files and critic probes would import one another, or a foundation examples module, for a one- to three-line literal, and each example's constructor and field names, which its proofs case on, would be replaced by another example's. Members I read in source: all D-, E- and U- families and the three closed-example items; the eight engine-* judgments other than engine-94ad04c678ac1eeb (merged separately) were re-checked against their recorded member names and notes, not re-derived. Within this group I looked for the opposite case (same notion in one line of work) and merged those separately: D-d46006aa5288d422, D-ef3daf83d5a4c27f, D-3b7ee518ee7c0e09, D-2232478791958860, D-b26acf2d4eb7db22, engine-94ad04c678ac1eeb.",
    "commit": null
+  },
+  {
+   "family": "lead follow-up: B040.ChoicePredecessor generalises A08 pre/formedN/Viab and A11 RViab",
+   "class": "existing generalisation",
+   "decision": "merged",
+   "scope": "unconditional: V (viabChoice T) = Viab T, iter (viabChoice T) n = formedN T n and V (rviabChoice T) = RViab T were theorems (V_viabChoice, iter_viabChoice, V_rviabChoice); P (viabChoice T) K = pre T K for K ⊆ T.adm (P_viabChoice_of_sub)",
+   "survivor": {
+    "name": "B040.ChoicePredecessor.P / iter / L / V",
+    "file": "CascadeMemory/Successor/Research/ChoicePredecessor/Basic.lean"
+   },
+   "deleted": [
+    {
+     "name": "B3A08.Formation.pre",
+     "file": "CascadeMemory/Successor/COMMISSIONS/B3-A08/organized/Formation.lean",
+     "kind": "definition"
+    },
+    {
+     "name": "B3A08.Formation.formedN",
+     "file": "CascadeMemory/Successor/COMMISSIONS/B3-A08/organized/Formation.lean",
+     "kind": "definition"
+    },
+    {
+     "name": "B3A08.Formation.ViabDomain",
+     "file": "CascadeMemory/Successor/COMMISSIONS/B3-A08/organized/Formation.lean",
+     "kind": "definition"
+    },
+    {
+     "name": "B3A08.Formation.Viab",
+     "file": "CascadeMemory/Successor/COMMISSIONS/B3-A08/organized/Formation.lean",
+     "kind": "definition"
+    },
+    {
+     "name": "B3A08.Formation.pre_mono",
+     "file": "CascadeMemory/Successor/COMMISSIONS/B3-A08/organized/Formation.lean",
+     "kind": "theorem"
+    },
+    {
+     "name": "B3A08.Formation.pre_sub_adm",
+     "file": "CascadeMemory/Successor/COMMISSIONS/B3-A08/organized/Formation.lean",
+     "kind": "theorem"
+    },
+    {
+     "name": "B3A08.Formation.formedN_succ_sub",
+     "file": "CascadeMemory/Successor/COMMISSIONS/B3-A08/organized/Formation.lean",
+     "kind": "theorem"
+    },
+    {
+     "name": "B3A08.Formation.formedN_antitone",
+     "file": "CascadeMemory/Successor/COMMISSIONS/B3-A08/organized/Formation.lean",
+     "kind": "theorem"
+    },
+    {
+     "name": "B3A08.Formation.viab_domain",
+     "file": "CascadeMemory/Successor/COMMISSIONS/B3-A08/organized/Formation.lean",
+     "kind": "theorem"
+    },
+    {
+     "name": "B3A08.Formation.viab_largest",
+     "file": "CascadeMemory/Successor/COMMISSIONS/B3-A08/organized/Formation.lean",
+     "kind": "theorem"
+    },
+    {
+     "name": "B3A08.Formation.viab_fixed",
+     "file": "CascadeMemory/Successor/COMMISSIONS/B3-A08/organized/Formation.lean",
+     "kind": "theorem"
+    },
+    {
+     "name": "B3A08.Formation.viab_greatest_fixed",
+     "file": "CascadeMemory/Successor/COMMISSIONS/B3-A08/organized/Formation.lean",
+     "kind": "theorem"
+    },
+    {
+     "name": "B3A08.Formation.viab_sub_formedN",
+     "file": "CascadeMemory/Successor/COMMISSIONS/B3-A08/organized/Formation.lean",
+     "kind": "theorem"
+    },
+    {
+     "name": "B3A11.Critic.RViabDomain",
+     "file": "CascadeMemory/Successor/COMMISSIONS/B3-A11/synthesis/critic/Critic.lean",
+     "kind": "definition"
+    },
+    {
+     "name": "B3A11.Critic.RViab",
+     "file": "CascadeMemory/Successor/COMMISSIONS/B3-A11/synthesis/critic/Critic.lean",
+     "kind": "definition"
+    },
+    {
+     "name": "B040.AnswerHorizons.L",
+     "file": "CascadeMemory/Successor/Research/AnswerHorizons.lean",
+     "kind": "definition"
+    },
+    {
+     "name": "B040.AnswerHorizons.viab_sub_L",
+     "file": "CascadeMemory/Successor/Research/AnswerHorizons.lean",
+     "kind": "theorem"
+    },
+    {
+     "name": "B040.ChoicePredecessor.ViabInstance.P_viabChoice",
+     "file": "CascadeMemory/Successor/Research/ChoicePredecessor/FiniteWitness.lean",
+     "kind": "theorem"
+    },
+    {
+     "name": "B040.ChoicePredecessor.ViabInstance.P_viabChoice_of_sub",
+     "file": "CascadeMemory/Successor/Research/ChoicePredecessor/FiniteWitness.lean",
+     "kind": "theorem"
+    },
+    {
+     "name": "B040.ChoicePredecessor.ViabInstance.formedN_sub_adm",
+     "file": "CascadeMemory/Successor/Research/ChoicePredecessor/FiniteWitness.lean",
+     "kind": "theorem"
+    },
+    {
+     "name": "B040.ChoicePredecessor.ViabInstance.iter_viabChoice",
+     "file": "CascadeMemory/Successor/Research/ChoicePredecessor/FiniteWitness.lean",
+     "kind": "theorem"
+    },
+    {
+     "name": "B040.ChoicePredecessor.ViabInstance.L_viabChoice",
+     "file": "CascadeMemory/Successor/Research/ChoicePredecessor/FiniteWitness.lean",
+     "kind": "theorem"
+    },
+    {
+     "name": "B040.ChoicePredecessor.ViabInstance.V_viabChoice",
+     "file": "CascadeMemory/Successor/Research/ChoicePredecessor/FiniteWitness.lean",
+     "kind": "theorem"
+    },
+    {
+     "name": "B040.ChoicePredecessor.RViabInstance.rviabDomain_iff",
+     "file": "CascadeMemory/Successor/Research/ChoicePredecessor/FiniteWitness.lean",
+     "kind": "theorem"
+    },
+    {
+     "name": "B040.ChoicePredecessor.RViabInstance.V_rviabChoice",
+     "file": "CascadeMemory/Successor/Research/ChoicePredecessor/FiniteWitness.lean",
+     "kind": "theorem"
+    }
+   ],
+   "bridges_deleted": [
+    "ViabInstance.P_viabChoice, P_viabChoice_of_sub, formedN_sub_adm, iter_viabChoice, L_viabChoice, V_viabChoice",
+    "RViabInstance.rviabDomain_iff, V_rviabChoice"
+   ],
+   "retained": [
+    {
+     "name": "B040.ChoicePredecessor.ChoiceSys, P, iter, L, V, P_mono, P_sub_adm, iter_succ_sub, iter_antitone, V_sub_adm, le_V, V_post, V_fixed, V_sub_iter, V_sub_L",
+     "why": "the general construction and its order facts, moved unchanged from FiniteWitness.lean to the neutral module Research/ChoicePredecessor/Basic.lean (imports only Mathlib.Order.OrderIsoNat and Mathlib.Data.Set.Lattice; namespace kept, so its seven existing users are untouched)"
+    },
+    {
+     "name": "B040.ChoicePredecessor.V_eq_iter_of_stable",
+     "why": "A08's viab_eq_of_stable (Saint-Pierre's stopping rule), stated for every choice system"
+    },
+    {
+     "name": "B040.ChoicePredecessor.adm_sub_P_iff",
+     "why": "A08's adm_viable_iff, stated for every choice system"
+    },
+    {
+     "name": "B3A08.Formation.viabChoice",
+     "why": "the argument at which A08's notions are taken (moved from FiniteWitness.ViabInstance to A08 Formation, which defines Sys)"
+    },
+    {
+     "name": "B3A08.Formation.mem_P_viabChoice_iff, mem_iter_viabChoice_succ_iff, subset_P_viabChoice_iff, exists_step_of_mem_V",
+     "why": "characterisations in the system's own terms: the equations of the deleted pre, formedN and ViabDomain, now theorems about P, iter and V at viabChoice T; proofs downstream use them where they used to unfold the definitions"
+    },
+    {
+     "name": "B3A08.Formation.iter_viabChoice_one",
+     "why": "was formedN_one: the first stage is the union over inputs of the formed presents"
+    },
+    {
+     "name": "B3A08.Formation.inv_sub_viab, Example.viab_eq, Example.inv_strict, Example.passive_viable",
+     "why": "A08's findings, restated over V (viabChoice T)"
+    },
+    {
+     "name": "B3A11.Critic.rviabChoice",
+     "why": "the argument at which the ∃x∀s' kernel is taken (moved from FiniteWitness.RViabInstance to the A11 critic file)"
+    },
+    {
+     "name": "B3A11.Critic.rviab_sub_viab, Square.U_viab, U_not_rviab, T₂_rviab, quantifier_square",
+     "why": "the distinguishing theorems: V at rviabChoice is inside V at viabChoice, strictly, and incomparable with Inv; now comparisons of one construction at two systems"
+    },
+    {
+     "name": "RR18.ViabilityFiniteSuccessors.viab_eq_iInter_of_finiteSucc; RR18.ViabilityCountdown.*; B3A08.Critic.Kernels.root_formed_not_viab; B040.AnswerHorizons Part A",
+     "why": "restated: V (viabChoice T) = L (viabChoice T) under finite successors, and the examples where the stages never stabilise or the limit exceeds the kernel"
+    },
+    {
+     "name": "B040.ChoicePredecessor.ViabInstance.fw_viabChoice_iff, RViabInstance.rviab_eq_iInter_of_finiteBasis",
+     "why": "the finite-witness results at the two instances"
+    }
+   ],
+   "callers_rewritten": {
+    "CascadeMemory/Successor/COMMISSIONS/B3-A08/organized/CriticProbe.lean": 19,
+    "CascadeMemory/Successor/COMMISSIONS/B3-A08/organized/Formation.lean": 79,
+    "CascadeMemory/Successor/COMMISSIONS/B3-A11/synthesis/Formation.lean": 13,
+    "CascadeMemory/Successor/COMMISSIONS/B3-A11/synthesis/Synthesis.lean": 4,
+    "CascadeMemory/Successor/COMMISSIONS/B3-A11/synthesis/critic/Critic.lean": 34,
+    "CascadeMemory/Successor/Research/AnswerHorizons.lean": 63,
+    "CascadeMemory/Successor/Research/ChoicePredecessor/Basic.lean": 101,
+    "CascadeMemory/Successor/Research/ChoicePredecessor/FiniteWitness.lean": 29,
+    "CascadeMemory/Successor/Research/HorizonSimulation/Simulation.lean": 5,
+    "CascadeMemory/Successor/Research/Organized/ViabilityCountdown.lean": 32,
+    "CascadeMemory/Successor/Research/Organized/ViabilityFiniteSuccessors.lean": 24
+   },
+   "why": "the lead's follow-up to my decision item 1. A08's predecessor, graded family and viability kernel, and the A11 critic's ∃x∀s' kernel, were the choice-system construction at viabChoice T and rviabChoice T (the connecting theorems existed in FiniteWitness.lean). The construction now stands once in a module named for the notion that both commissions import; A08 and A11 define only their choice systems and state their results at them. One difference recorded: the deleted pre T K allowed K outside admission; P (viabChoice T) K is the old pre T (K ∩ T.adm). Every use in the tree is at K ⊆ T.adm (the stages and post-fixed sets), so nothing is lost. Lemma names that carried the deleted identifier were renamed (ctr_mem_formedN_iff → ctr_mem_iter_iff, root_mem_formedN → root_mem_iter, formedN_eq → iter_eq, formedN_some → iter_some). Not done, outside the request: A08's Inv (∀x∃s') and AInv are also kernels of choice systems, but no such system or connecting theorem exists in the tree, so writing them that way would be a new abstraction; RR18.ViabilityFiniteSuccessors.viab_eq_iInter_of_finiteSucc keeps its direct proof although FiniteWitness proves the same statement through V_eq_L_of_fw (as an anonymous example), because FiniteWitness imports that file for succSet.",
+   "commit": "3ff21734",
+   "files_added": [
+    "CascadeMemory/Successor/Research/ChoicePredecessor/Basic.lean"
+   ],
+   "new_imports": "A08 Formation and FiniteWitness import Research.ChoicePredecessor.Basic (Mathlib-only). No file of A08 or A11 imports a B040 file.",
+   "callers_rewritten_unit": "lines changed in the file by the commit (git numstat insertions)"
   }
  ]
 }

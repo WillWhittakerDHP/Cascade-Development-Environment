@@ -544,6 +544,8 @@ theorem final_cond_not_lastWrite :
     have := congrFun h 0
     simp [lastWrite, lastWriteAux] at this
 
+/-! In `TwoRoles.shared` both roles are held by `0`; it is compared with `σ'` (role `true` by `0`,
+role `false` by `1`), which agrees with it on role `true` only. -/
 
 /-- A word role-repairing `true` only: `S = {true}`, `U = {false, true}`. -/
 def w₁ : List (Letter Bool (Fin 2) Bool) := [role true true]
@@ -552,9 +554,8 @@ theorem S_w₁ : S w₁ = {true} := by simp [S, w₁]
 theorem U_w₁ : U w₁ = Set.univ := by
   ext r; simp [U, w₁]
 
-/-- **Target C witness.** In `TwoRoles.shared` both roles are held by `0`; `σ'` agrees with it on
-role `true` only.  `w₁`'s own targets agree from `shared` and `σ'`, but a future role repair of
-`false` (a role in `U w₁ \ S w₁`) separates them. -/
+/-- **Target C witness.** `w₁`'s own targets agree from `shared` and `σ'`, but a future
+role repair of `false` (a role in `U w₁ \ S w₁`) separates them. -/
 theorem future_needs_more :
     targetTrace w₁ shared = targetTrace w₁ σ' ∧
       targetTrace (w₁ ++ [role false true]) shared ≠ targetTrace (w₁ ++ [role false true]) σ' := by

@@ -1,14 +1,14 @@
 import Mathlib
+import Research.ChoicePredecessor.Basic
 import Research.Organized.ViabilityFiniteSuccessors
 import COMMISSIONS.«B3-A11».synthesis.critic.Critic
 
 /-!
 # Choice-family predecessors and the finite-witness condition (B040)
 
-A *choice system* has an admitted set `adm`, an enabling relation `en s c` saying that choice `c`
-is available at state `s`, and a response set `resp s c`.  Its one-step predecessor is
-
-  `P D = {s ∈ adm | ∃ c, en s c ∧ resp s c ⊆ D}`.
+The choice systems, their predecessor `P D = {s ∈ adm | ∃ c, en s c ∧ resp s c ⊆ D}`, the iterates
+`iter`, the limit `L` and the greatest post-fixed point `V` are those of
+`Research/ChoicePredecessor/Basic.lean`, which this file imports.
 
 `U` *defeats* `s` when every enabled choice at `s` has a response in `U`.  The *finite-witness
 condition* at `s` (`FW`) says that every set defeating `s` contains a finite subset defeating `s`.
@@ -19,17 +19,17 @@ Main results.
 * `V_eq_L_of_fw`: if `FW` holds at every point of `L = ⋂ₙ Fₙ` (`F₀ = adm`, `Fₙ₊₁ = P Fₙ`), then the
   greatest post-fixed point `V` of `P` equals `L`.
 * `fw_of_finiteBasis`: a finite basis of enabled choices implies `FW`.
-* `ViabInstance`: Viab's predecessor is the singleton instance; there `FW s ↔ succSet s` finite,
-  recovering `RR18.ViabilityFiniteSuccessors.viab_eq_iInter_of_finiteSucc` (hypothesis localized to
-  `⋂ formedN`) by a second proof.
-* `RViabInstance`: RViab is `V` of the full-response-set instance; finite basis ⇒ `RViab = ⋂ₙ Dₙ`.
+* `ViabInstance`: at A08's `viabChoice T` (the singleton instance, whose `V` is the viability kernel)
+  `FW s ↔ succSet s` finite, recovering `RR18.ViabilityFiniteSuccessors.viab_eq_iInter_of_finiteSucc`
+  (hypothesis localized to `L`) by a second proof.
+* `RViabInstance`: at the A11 critic's `rviabChoice T` (the full-response-set instance, whose `V` is
+  controller-input, nature-response viability) a finite basis gives `V = L`.
 * Examples: `ExampleCofinite` (FW without finite basis); `ExampleCountable` (FW fails yet `P`
   commutes with every ℕ-indexed intersection at the state); `fw_iff_chain` (countable state type:
   ℕ-chain co-continuity at `s` implies `FW s`).
 
-`Sys`, `pre`, `formedN`, `ViabDomain`, `Viab` and their basic lemmas are those of `B3A08.Formation`,
-`succSet` is that of `RR18.ViabilityFiniteSuccessors`, and `RViabDomain`, `RViab` are those of
-`B3A11.Critic`; this file imports them.
+`Sys` and `viabChoice` are those of `B3A08.Formation`, `succSet` is that of
+`RR18.ViabilityFiniteSuccessors`, and `rviabChoice` is that of `B3A11.Critic`; this file imports them.
 -/
 
 set_option autoImplicit false
@@ -37,18 +37,9 @@ set_option linter.style.longLine false
 
 namespace B040.ChoicePredecessor
 
-/-- A choice-family system: admitted states, enabled choices, response set of each choice. -/
-structure ChoiceSys (S C : Type) where
-  adm : Set S
-  en : S → C → Prop
-  resp : S → C → Set S
-
 section General
 
 variable {S C : Type} (M : ChoiceSys S C)
-
-/-- The choice-family predecessor `P D = {s ∈ adm | ∃ c enabled, resp s c ⊆ D}`. -/
-def P (D : Set S) : Set S := {s | s ∈ M.adm ∧ ∃ c, M.en s c ∧ M.resp s c ⊆ D}
 
 /-- `U` defeats `s`: every enabled choice at `s` has some response in `U`. -/
 def Defeats (U : Set S) (s : S) : Prop := ∀ c, M.en s c → (M.resp s c ∩ U).Nonempty
@@ -57,26 +48,10 @@ def Defeats (U : Set S) (s : S) : Prop := ∀ c, M.en s c → (M.resp s c ∩ U)
 def FW (s : S) : Prop :=
   ∀ U : Set S, Defeats M U s → ∃ F : Finset S, (↑F : Set S) ⊆ U ∧ Defeats M (↑F) s
 
-/-- Iterates `F₀ = adm`, `Fₙ₊₁ = P Fₙ`. -/
-def iter : ℕ → Set S
-  | 0 => M.adm
-  | n + 1 => P M (iter n)
-
-/-- The finite-horizon limit `L = ⋂ₙ Fₙ`. -/
-def L : Set S := ⋂ n, iter M n
-
-/-- The greatest post-fixed point of `P` inside `adm`: union of `D ⊆ adm` with `D ⊆ P D`. -/
-def V : Set S := ⋃₀ {D | D ⊆ M.adm ∧ D ⊆ P M D}
-
 /-- A finite basis of enabled choices at `s`: finitely many enabled choices such that every
 enabled choice's response set contains the response set of one of them. -/
 def HasFiniteBasis (s : S) : Prop :=
   ∃ B : Finset C, (∀ b ∈ B, M.en s b) ∧ ∀ c, M.en s c → ∃ b ∈ B, M.resp s b ⊆ M.resp s c
-
-theorem P_mono {D D' : Set S} (h : D ⊆ D') : P M D ⊆ P M D' :=
-  fun _ ⟨hs, c, hc, hr⟩ => ⟨hs, c, hc, hr.trans h⟩
-
-theorem P_sub_adm (D : Set S) : P M D ⊆ M.adm := fun _ h => h.1
 
 theorem defeats_mono {U U' : Set S} {s : S} (h : U ⊆ U') (hU : Defeats M U s) :
     Defeats M U' s :=
@@ -182,32 +157,6 @@ theorem mem_P_iInter_of_fw {s : S} (hfw : FW M s) (D : ℕ → Set S) (hD : Anti
   have h' := mem_P_sInter_of_fw M hfw (Set.range_nonempty D) hdir (by rintro _ ⟨n, rfl⟩; exact h n)
   rwa [Set.sInter_range] at h'
 
-theorem iter_succ_sub : ∀ n, iter M (n + 1) ⊆ iter M n
-  | 0 => P_sub_adm M _
-  | n + 1 => P_mono M (iter_succ_sub n)
-
-theorem iter_antitone : Antitone (iter M) := antitone_nat_of_succ_le (iter_succ_sub M)
-
-theorem V_sub_adm : V M ⊆ M.adm := by
-  rintro _ ⟨D, ⟨hDa, -⟩, hs⟩
-  exact hDa hs
-
-theorem le_V {D : Set S} (hD : D ⊆ P M D) : D ⊆ V M :=
-  fun _ hs => ⟨D, ⟨fun _ ht => (hD ht).1, hD⟩, hs⟩
-
-theorem V_post : V M ⊆ P M (V M) := by
-  rintro _ ⟨D, ⟨-, hDP⟩, hs⟩
-  exact P_mono M (le_V M hDP) (hDP hs)
-
-theorem V_fixed : P M (V M) = V M :=
-  Set.Subset.antisymm (le_V M (P_mono M (V_post M))) (V_post M)
-
-theorem V_sub_iter : ∀ n, V M ⊆ iter M n
-  | 0 => V_sub_adm M
-  | n + 1 => (V_post M).trans (P_mono M (V_sub_iter n))
-
-theorem V_sub_L : V M ⊆ L M := Set.subset_iInter (V_sub_iter M)
-
 /-- Localized: a point of `L` satisfying the finite-witness condition lies in `P L`. -/
 theorem mem_P_L_of_fw {s : S} (hsL : s ∈ L M) (hfw : FW M s) : s ∈ P M (L M) :=
   mem_P_iInter_of_fw M hfw (iter M) (iter_antitone M) fun n => Set.mem_iInter.1 hsL (n + 1)
@@ -266,55 +215,16 @@ theorem fw_iff_chain [Countable S] {s : S} (hs : s ∈ M.adm) :
 
 end General
 
-/-! ## Specialization (a): Viab, choices = admitted successors -/
+/-! ## Specialization (a): the viability kernel (A08's `viabChoice`), choices = admitted successors -/
 
 namespace ViabInstance
 
-open B3A08.Formation (Sys Viab formedN pre pre_sub_adm viab_domain viab_fixed viab_greatest_fixed)
+open B3A08.Formation (Sys viabChoice)
 open RR18.ViabilityFiniteSuccessors (succSet)
 
 variable {S X : Type}
 
 variable (T : Sys S X)
-
-/-- Viab's predecessor as a choice system: a choice is an input together with an admitted
-successor; its response set is that singleton. -/
-def viabChoice : ChoiceSys S (X × S) where
-  adm := T.adm
-  en s c := T.step s c.1 c.2 ∧ c.2 ∈ T.adm
-  resp _ c := {c.2}
-
-theorem P_viabChoice (D : Set S) : P (viabChoice T) D = pre T (D ∩ T.adm) := by
-  ext s
-  constructor
-  · rintro ⟨hs, ⟨x, t⟩, ⟨hst, ht⟩, hr⟩
-    exact ⟨hs, x, t, hst, hr rfl, ht⟩
-  · rintro ⟨hs, x, t, hst, htD, ht⟩
-    exact ⟨hs, (x, t), ⟨hst, ht⟩, Set.singleton_subset_iff.2 htD⟩
-
-theorem P_viabChoice_of_sub {D : Set S} (hD : D ⊆ T.adm) : P (viabChoice T) D = pre T D := by
-  rw [P_viabChoice, Set.inter_eq_left.2 hD]
-
-theorem formedN_sub_adm : ∀ n, formedN T n ⊆ T.adm
-  | 0 => le_rfl
-  | _ + 1 => pre_sub_adm T _
-
-theorem iter_viabChoice : ∀ n, iter (viabChoice T) n = formedN T n
-  | 0 => rfl
-  | n + 1 => by
-    rw [iter, iter_viabChoice n, P_viabChoice_of_sub T (formedN_sub_adm T n)]
-    rfl
-
-theorem L_viabChoice : L (viabChoice T) = ⋂ n, formedN T n := by
-  simp only [L, iter_viabChoice]
-
-theorem V_viabChoice : V (viabChoice T) = Viab T := by
-  apply Set.Subset.antisymm
-  · rintro s ⟨D, ⟨hDa, hDP⟩, hs⟩
-    rw [P_viabChoice_of_sub T hDa] at hDP
-    exact viab_greatest_fixed T hDP hs
-  · apply le_V
-    rw [P_viabChoice_of_sub T (viab_domain T).1, viab_fixed]
 
 theorem defeats_viabChoice_iff {U : Set S} {s : S} :
     Defeats (viabChoice T) U s ↔ succSet T s ⊆ U := by
@@ -326,8 +236,8 @@ theorem defeats_viabChoice_iff {U : Set S} {s : S} :
   · rintro h ⟨x, t⟩ ⟨hst, ht⟩
     exact ⟨t, rfl, h ⟨ht, x, hst⟩⟩
 
-/-- **3(a).** For Viab's predecessor, the finite-witness condition at `s` is exactly finiteness
-of the admitted successor set of `s`. -/
+/-- **3(a).** For the viability predecessor (A08's `viabChoice`), the finite-witness condition at `s`
+is exactly finiteness of the admitted successor set of `s`. -/
 theorem fw_viabChoice_iff (s : S) : FW (viabChoice T) s ↔ (succSet T s).Finite := by
   constructor
   · intro h
@@ -339,61 +249,38 @@ theorem fw_viabChoice_iff (s : S) : FW (viabChoice T) s ↔ (succSet T s).Finite
     · rw [defeats_viabChoice_iff, Set.Finite.coe_toFinset]
 
 /-- **Localized finite-successor theorem**, recovered from the finite-witness condition.  Finitely
-many admitted successors at each state of `⋂ formedN` (not every admitted state) suffice for
-`Viab = ⋂ formedN`: this is the statement of
+many admitted successors at each state of the limit `L` (not every admitted state) suffice for the
+viability kernel to be the limit: this is the statement of
 `RR18.ViabilityFiniteSuccessors.viab_eq_iInter_of_finiteSucc`, proved here a second way, through
-`V_eq_L_of_fw` for Viab's choice system. -/
-example (h : ∀ s ∈ ⋂ n, formedN T n, (succSet T s).Finite) : Viab T = ⋂ n, formedN T n := by
-  rw [← V_viabChoice, ← L_viabChoice]
-  exact V_eq_L_of_fw _ fun s hs =>
-    (fw_viabChoice_iff T s).2 (h s (by rwa [L_viabChoice] at hs))
+`V_eq_L_of_fw` for the viability choice system. -/
+example (h : ∀ s ∈ L (viabChoice T), (succSet T s).Finite) : V (viabChoice T) = L (viabChoice T) :=
+  V_eq_L_of_fw _ fun s hs => (fw_viabChoice_iff T s).2 (h s hs)
 
 end ViabInstance
 
-/-! ## Specialization (b): RViab, choices = enabled inputs, response = full response set -/
+/-! ## Specialization (b): controller-input, nature-response viability (choices = enabled inputs,
+response = full response set) -/
 
 namespace RViabInstance
 
 open B3A08.Formation (Sys)
-open B3A11.Critic (RViab RViabDomain)
+open B3A11.Critic (rviabChoice)
 
 variable {S X : Type} (T : Sys S X)
-
-/-- RViab's predecessor as a choice system: a choice is an enabled input; its response set is
-the full set of responses (inadmissible ones included). -/
-def rviabChoice : ChoiceSys S X where
-  adm := T.adm
-  en s x := ∃ s', T.step s x s'
-  resp s x := {s' | T.step s x s'}
 
 theorem mem_P_rviabChoice_iff (D : Set S) (s : S) :
     s ∈ P (rviabChoice T) D ↔
       s ∈ T.adm ∧ ∃ x, (∃ s', T.step s x s') ∧ ∀ s', T.step s x s' → s' ∈ D :=
   Iff.rfl
 
-theorem rviabDomain_iff {D : Set S} :
-    RViabDomain T D ↔ D ⊆ T.adm ∧ D ⊆ P (rviabChoice T) D := by
-  constructor
-  · rintro ⟨hDa, hD⟩
-    exact ⟨hDa, fun s hs => ⟨hDa hs, hD s hs⟩⟩
-  · rintro ⟨hDa, hD⟩
-    exact ⟨hDa, fun s hs => (hD hs).2⟩
-
-theorem V_rviabChoice : V (rviabChoice T) = RViab T := by
-  ext s
-  constructor
-  · rintro ⟨D, hD, hs⟩; exact ⟨D, (rviabDomain_iff T).2 hD, hs⟩
-  · rintro ⟨D, hD, hs⟩; exact ⟨D, (rviabDomain_iff T).1 hD, hs⟩
-
-/-- **3(b).** If at every state of `⋂ₙ Dₙ` finitely many enabled inputs `x₁ … x_k` are such that
-every enabled input `x` has some `xⱼ` whose responses are all responses of `x`, then
-`RViab = ⋂ₙ Dₙ` (`D₀ = adm`, `Dₙ₊₁ = P Dₙ`). -/
+/-- **3(b).** If at every state of the limit `L` finitely many enabled inputs `x₁ … x_k` are such
+that every enabled input `x` has some `xⱼ` whose responses are all responses of `x`, then the
+`∃ x ∀ s'` kernel is the limit (`D₀ = adm`, `Dₙ₊₁ = P Dₙ`). -/
 theorem rviab_eq_iInter_of_finiteBasis
-    (h : ∀ s ∈ ⋂ n, iter (rviabChoice T) n, ∃ B : Finset X, (∀ y ∈ B, ∃ s', T.step s y s') ∧
+    (h : ∀ s ∈ L (rviabChoice T), ∃ B : Finset X, (∀ y ∈ B, ∃ s', T.step s y s') ∧
       ∀ x, (∃ s', T.step s x s') → ∃ y ∈ B, ∀ s', T.step s y s' → T.step s x s') :
-    RViab T = ⋂ n, iter (rviabChoice T) n := by
-  rw [← V_rviabChoice]
-  exact V_eq_L_of_finiteBasis _ h
+    V (rviabChoice T) = L (rviabChoice T) :=
+  V_eq_L_of_finiteBasis _ h
 
 end RViabInstance
 

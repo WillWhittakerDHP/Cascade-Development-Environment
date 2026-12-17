@@ -3,10 +3,12 @@ import Research.ChoicePredecessor.FiniteWitness
 /-!
 # The horizon preorder and simulations of choice systems (B068)
 
-Built on `B040.ChoicePredecessor` (`Research/ChoicePredecessor/FiniteWitness.lean`, copied
-verbatim from WillWhittakerDHP/Cascade-Development-Environment at commit
+Built on `B040.ChoicePredecessor`: the construction (`ChoiceSys`, `P`, `iter`, `L`, `V`) is in
+`Research/ChoicePredecessor/Basic.lean` and the finite-witness results are in
+`Research/ChoicePredecessor/FiniteWitness.lean`.  (This commission first read them as one file,
+`FiniteWitness.lean` of WillWhittakerDHP/Cascade-Development-Environment at commit
 c357979846dc3fd459562162ad2a0451ac5ca0ae, the copy also read in workspace
-`horizons-and-infinite-runs`).
+`horizons-and-infinite-runs`.)
 
 * `hle M x y`: every finite horizon `iter M n` survived by `x` is survived by `y`.
 * `IsSim M R`: the simulation clause, tested only at choices of `x` whose response sets are
