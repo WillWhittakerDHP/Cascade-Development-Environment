@@ -265,6 +265,35 @@ class Finder:
             out.append(an.family(("F", "duplicate_statement_swapped"), h("FLIP", a, b), sorted(ms), ev,
                                  {i: {"orientation": 0 if an.B.dig[i] == a else 1} for i in ms},
                                  what="statement", rank="lead"))
+        # the same statement up to binder info and universe levels (the loose digest), or up to binder order
+        stm0, reord = {}, {}
+        for d in D:
+            if d["kind"] == "theorem" and an.top(d):
+                stm0.setdefault(an.B.statement0(d["type"], d["unit"]), []).append(d["i"])
+                c = d.get("concl", {}).get("self")
+                if c:
+                    key = h("RO", an.B.expr(c, d["unit"]), str(len(d.get("binders", "")) - len(d.get("hyps", []))),
+                            *sorted(an.B.expr(x, d["unit"]) for x in d.get("hyps", [])))
+                    reord.setdefault(key, []).append(d["i"])
+        loose_sets = set()
+        for dig, idxs in stm0.items():
+            exact = sorted({an.B.dig[i] for i in idxs})
+            if len(exact) < 2:
+                continue
+            loose_sets.add(tuple(exact))
+            ev = {"kind": "the same statement once binder info (implicit against explicit) and universe levels are erased",
+                  "exact_statements": len(exact)}
+            out.append(an.family(("B", "duplicate_statement_loose"), dig, idxs, ev,
+                                 {i: {"statement": exact.index(an.B.dig[i])} for i in idxs}, what="statement", rank="lead"))
+        for key, idxs in reord.items():
+            exact = sorted({an.B.dig[i] for i in idxs})
+            if len(exact) < 2 or tuple(exact) in loose_sets:
+                continue
+            ev = {"kind": "same conclusion, same hypotheses as a multiset, same number of variables: the same statement "
+                          "up to binder order if the variables correspond (to be read)",
+                  "exact_statements": len(exact)}
+            out.append(an.family(("O", "duplicate_statement_reordered"), key, idxs, ev,
+                                 {i: {"statement": exact.index(an.B.dig[i])} for i in idxs}, what="statement", rank="lead"))
         # one conclusion under nested hypothesis sets
         by_concl = {}
         for d in D:

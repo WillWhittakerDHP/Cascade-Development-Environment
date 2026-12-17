@@ -12,8 +12,9 @@ Nothing is elaborated and no name or text is interpreted: every structural field
 A *skeleton* of an expression is the expression with every constant replaced by its index in first-occurrence
 order (the ordered constant list is kept beside the digest), binder names and `mdata` erased, universe levels
 normalized with parameters by position, bound variables by de Bruijn index, and variables bound outside the
-expression (the binders a side was peeled from) by first-occurrence index.  `d` keeps binder info, `d0` erases
-it.  Digests are 128 bits (two independent 64-bit mixes).
+expression (the binders a side was peeled from) by first-occurrence index.  `d` is exact; `d0` is loose: binder
+info and universe levels erased (only `Prop` against any other sort is kept).  Digests are 128 bits (two
+independent 64-bit mixes).
 -/
 import Lean
 open Lean
@@ -41,6 +42,11 @@ structure H4 where
   let a := mixHash (tag * 0x100000001B3 + 1) x
   let b := mixB (tag * 0x9E3779B1 + 7) y
   ⟨a, b, a, b⟩
+
+/-- A leaf whose loose half (`c`, `d`) is hashed from other data than its exact half. -/
+@[inline] def H4.leaf2 (tag x y x0 y0 : UInt64) : H4 :=
+  ⟨mixHash (tag * 0x100000001B3 + 1) x, mixB (tag * 0x9E3779B1 + 7) y,
+   mixHash (tag * 0x100000001B3 + 1) x0, mixB (tag * 0x9E3779B1 + 7) y0⟩
 
 @[inline] def H4.mix (h g : H4) : H4 :=
   ⟨mixHash h.a g.a, mixB h.b g.b, mixHash h.c g.c, mixB h.d g.d⟩
@@ -148,7 +154,8 @@ partial def go (lps : Array Name) (e : Expr) (depth : Nat) : SkM H4 := do
       return H4.leaf 3 j j
   | .sort l =>
     let (a, b) := lvlHash lps l.normalize
-    return H4.leaf 5 a b
+    let z := if l.normalize.isZero then 0 else 1          -- the loose half keeps only Prop against Sort
+    return H4.leaf2 5 a b z z
   | .const n ls =>
     let i ← constIdx n
     let mut a : UInt64 := i
@@ -157,7 +164,7 @@ partial def go (lps : Array Name) (e : Expr) (depth : Nat) : SkM H4 := do
       let (x, y) := lvlHash lps l.normalize
       a := mixHash a x
       b := mixB b y
-    return H4.leaf 7 a b
+    return H4.leaf2 7 a b i i
   | .lit (.natVal n) => let (a, b) := natHash n; return H4.leaf 11 a b
   | .lit (.strVal s) => let (a, b) := strHash s; return H4.leaf 13 a b
   | .fvar id => let h := hash id.name; return H4.leaf 17 h h
