@@ -46,6 +46,8 @@ NOTE_MAX = 1500          # no note in the index is this long today (the longest 
 LIST_MAX = 40            # lines in a research_on result
 CARRIES = ("Only `incorporated` and `partly` mean the subject carries the card's mathematics; `referenced` and "
            "`outside` leave the card as the account.")
+# A line says what the subject recorded when it read the card; only a full research_get compares revisions.
+AS_READ = "Recorded at the card revision the subject read; a full research_get(id) says if the card moved since."
 _CACHE: dict = {"key": None, "cards": {}}
 
 
@@ -141,6 +143,16 @@ def detail(card_id, revision=None) -> dict | None:
     return res
 
 
+def _sendable(field) -> bool:
+    """Whether the field can be sent as JSON. An index edited by hand can hold text that parses and cannot be encoded
+    (a lone surrogate); adding it would turn the card read into an error, so it is left out instead."""
+    try:
+        json.dumps(field, ensure_ascii=False).encode("utf-8")
+        return True
+    except Exception:  # noqa: BLE001
+        return False
+
+
 def summary(card_id) -> dict | None:
     """What a section read (toc, one heading, sources, revisions) adds: the lines only."""
     entry = index().get(card_id) if isinstance(card_id, str) else None
@@ -149,8 +161,8 @@ def summary(card_id) -> dict | None:
         return None
     return {"summary": ls,
             "note": "What a maintained subject (CascadeMemory) records about this card, as 'subject: disposition "
-                    "(its passages)'. " + CARRIES + " research_get(id) without section gives the passages and what "
-                    "stays with the card."}
+                    "(its passages)'. " + CARRIES + " " + AS_READ + " research_get(id) without section gives the passages and "
+                    "what stays with the card."}
 
 
 def _ids(res) -> list:
@@ -179,7 +191,7 @@ def annotate_get(res, requested: str | None = None):
                                 was.get("id") if isinstance(was, dict) else None, requested)
                     if isinstance(c, str) and c), None)
         d = detail(cid, rec.get("revision")) if full else summary(cid)
-        if d:
+        if d and _sendable(d):
             res["maintained"] = d
     except Exception:  # noqa: BLE001 — discovery is a convenience; retrieval must not depend on it
         pass
@@ -208,11 +220,12 @@ def annotate_on(res):
         if cards:
             out = {"cards": cards, "subjects": subjects,
                    "note": "What a maintained subject (CascadeMemory) records about cards shown here, as 'subject: "
-                           "disposition (its passages)'. " + CARRIES + " research_get(id) gives the passages and what "
-                           "stays with the card."}
+                           "disposition (its passages)'. " + CARRIES + " " + AS_READ + " research_get(id) gives the passages and "
+                           "what stays with the card."}
             if more:
                 out["more"] = f"{more} more of the cards shown are listed; research_get(id) says so for each"
-            res["maintained"] = out
+            if _sendable(out):
+                res["maintained"] = out
     except Exception:  # noqa: BLE001
         pass
     return res

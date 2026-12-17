@@ -100,7 +100,7 @@ ok(all("card remains the account" in t["means"] for c in not_carried for t in de
    "research_get spells out that a referenced or set-aside card remains the account")
 ok("sh79jsfg" in cards and details["sh79jsfg"]["treated"][0]["subject"] == "matching",
    "the card the e2e reads (sh79jsfg) is in the committed index")
-ok("zzzzzzzz" not in cards, "the card the e2e expects unlisted (zzzzzzzz) is not a possible key and not in the index")
+ok("zzzzzzzz" not in cards, "an id this test uses as unlisted (zzzzzzzz) is not in the index")
 
 # ------------------------------------------------------------------ 2. the reader on its own
 C.REPO_SNAPSHOT = SNAP
@@ -164,6 +164,9 @@ ok(d and d["treated"] == [{"subject": "matching", "title": "Lifts and matching",
    and d["card_revision_read"] == "r0" and "card_revision_differs" not in d and "index_commit" not in d,
    "a listed card: subject, disposition, what it means, passages, what stays with the card, where to read", d)
 ok(MT.detail("zzzz9999") is None and "maintained" not in MT.annotate_get(plain("zzzz9999")), "an unlisted card gets no field")
+ok("revision the subject read" in MT.annotate_get(toc("aaaa2222"))["maintained"]["note"]
+   and "revision the subject read" in MT.annotate_on({"records": {"finding": ["aaaa2222 · x"]}})["maintained"]["note"],
+   "a section read and an orientation say their lines are as of the revision the subject read")
 ok(MT.detail("eeee6666") is None and MT.detail("ffff7777") is None, "a malformed entry gives no field")
 g = MT.detail("gggg8888")
 ok(g and [(t["subject"], t["title"], t["disposition"], t["passages"], t["stays_with_the_card"]) for t in g["treated"]]
@@ -272,6 +275,22 @@ ok(MT.detail("aaaa2222")["index_commit"] == "ab" * 20, "the checkout's commit is
 (SNAP / ".git/HEAD").write_text("ref: refs/heads/main\n")
 ok("index_commit" not in MT.detail("aaaa2222"), "and left out when the checkout is on a branch")
 
+# An index edited by hand can parse and still hold text no JSON response can carry (a lone surrogate). The field is
+# then left out; the card read itself is what must survive.
+put(None, raw=json.dumps(index_of({"aaaa2222": entry("incorporated", ["one"], note="x SURROGATE"),
+                                   "bbbb3333": entry("outside")})).replace("SURROGATE", "\\ud800"))
+ok(MT.index().get("aaaa2222", {}).get("treated", [{}])[0].get("note") == "x \ud800", "the fixture holds a lone surrogate")
+for name, res in (("research_get", plain("aaaa2222")), ("a section read", toc("aaaa2222")),
+                  ("research_on", {"records": {"finding": ["aaaa2222 · x", "bbbb3333 · y"]}})):
+    out = MT.annotate_on(res) if name == "research_on" else MT.annotate_get(res)
+    try:
+        json.dumps(out, ensure_ascii=False).encode("utf-8")
+        fine = True
+    except Exception:  # noqa: BLE001
+        fine = False
+    ok(fine, f"an index holding text that cannot be encoded: the {name} answer can still be sent")
+ok("maintained" in MT.annotate_get(plain("bbbb3333")), "and a card whose own entry is sound keeps its field")
+
 # ------------------------------------------------------------------ 3. the gateway's tools over the real service
 spec = importlib.util.spec_from_file_location("svc", REPO / "CascadeServer/research/cascade_research_service.py")
 svc = importlib.util.module_from_spec(spec)
@@ -328,7 +347,7 @@ for label, kw in (("plain", {}), ("toc", {"section": "toc"}), ("one heading", {"
     kw = {"section": "claim"} if label == "one heading" else kw
     want = raw("/get", {"id": made["unlisted"], **kw})
     ok(tool(A.research_get, id=made["unlisted"], **kw) == want, f"research_get ({label}) of an unlisted card: the service's answer")
-ok(len(json.dumps(tool(A.research_get, id=made["carried"], section="toc")["maintained"])) < 500,
+ok(len(json.dumps(tool(A.research_get, id=made["carried"], section="toc")["maintained"])) < 600,
    "the field on a table of contents is a few hundred characters")
 got = tool(A.research_get, id=made["aside"])
 ok(got["maintained"]["treated"][0]["disposition"] == "outside" and "set aside" in got["maintained"]["treated"][0]["means"]

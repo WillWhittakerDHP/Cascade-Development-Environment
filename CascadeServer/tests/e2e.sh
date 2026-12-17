@@ -280,7 +280,9 @@ research)
     m research_get '{"id":"'"$mc"'"}' | jqok 'd["ok"] and d["result"]["record"]["id"] == "'"$mc"'" and d["result"]["maintained"]["treated"][0]["disposition"] in ("incorporated", "partly", "referenced", "outside") and d["result"]["maintained"]["index_commit"] == "'"$hc"'"'; ok $? "a card the deployed index lists ($mc) carries its maintained treatment, read at the deployed commit"
     m research_on '{"concept":"matching"}' | jqok 'd["ok"] and (lambda idx, shown, got: set(got) <= shown & set(idx) and len(got) == min(len(shown & set(idx)), 40) and all(isinstance(v, str) and v for v in got.values()))(json.load(open("'$cj'"))["cards"], {l.split(" ", 1)[0] for g in d["result"]["records"].values() for l in g}, d["result"].get("maintained", {}).get("cards", {}))'; ok $? "memory orientation names exactly the shown cards the index lists"
     uc=$(m research_on '{"concept":"bearer"}' | python3 -I -c 'import json,sys; idx=json.load(open(sys.argv[1]))["cards"]; d=json.load(sys.stdin)["result"]["records"]; print(next((l.split(" ", 1)[0] for g in d.values() for l in g if l.split(" ", 1)[0] not in idx), ""))' $cj)
-    m research_get '{"id":"'"$uc"'"}' | jqok 'd["ok"] and d["result"]["record"]["id"] == "'"$uc"'" and "maintained" not in d["result"]'; ok $? "a card the index does not list ($uc) has no maintained field"
+    if [ -z "$uc" ]; then echo "SKIP unlisted card: the index lists every card shown for \"bearer\""
+    else m research_get '{"id":"'"$uc"'"}' | jqok 'd["ok"] and d["result"]["record"]["id"] == "'"$uc"'" and "maintained" not in d["result"]'; ok $? "a card the index does not list ($uc) has no maintained field"
+    fi
   fi
   m research_view '{"name":"cross-version"}' | jqok 'd["ok"] and d["result"]["markdown"].startswith("<!--")'; ok $? "memory view"
   # Working editions (CE-23, step 71): each listed edition answers as itself, on its own branch, and a read routed
