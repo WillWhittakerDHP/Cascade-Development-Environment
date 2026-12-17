@@ -11,7 +11,9 @@ someone with authority over those sources.
 ## Ask what already exists (read-only)
 
 Run `existing.py` with the Lab's `python_script` in any research workspace: `script` is
-`CascadeMemory/consolidation/existing.py` and `args` the words below.
+`CascadeMemory/consolidation/existing.py` and `args` the words below. The Lab lists the same reader in its
+capability index as `existing`: `lab(args=["existing", ...])`, or `CascadeLab/bin/cascadelab existing ...` in a
+checkout, passes the same words to this script and returns its answer unchanged.
 
 | Question | `args` | Cost |
 |---|---|---|
