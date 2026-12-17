@@ -360,15 +360,15 @@ end Branch
 
 open B3A08.Formation
 open B040
-open B040.ChoicePredecessor (ChoiceSys le_V V_post V_sub_adm)
+open B040.ChoicePredecessor (ChoiceSys P V_sub_adm)
 
 /-- Controller-input, nature-response viability is the kernel `V (rviabChoice T)` of the choice
 system `rviabChoice` (`Research/Organized/RobustViability.lean`); it lies inside A08's viability. -/
 theorem rviab_sub_viab {S X : Type} (T : Sys S X) :
     ChoicePredecessor.V (rviabChoice T) ⊆ ChoicePredecessor.V (viabChoice T) := by
-  apply le_V
+  apply OrderHom.le_gfp
   refine (subset_P_viabChoice_iff T).2 ⟨V_sub_adm _, fun s hs => ?_⟩
-  obtain ⟨-, x, ⟨s', hst⟩, hall⟩ := V_post (rviabChoice T) hs
+  obtain ⟨-, x, ⟨s', hst⟩, hall⟩ := (P (rviabChoice T)).map_gfp.ge hs
   exact ⟨x, s', hst, hall hst⟩
 
 namespace Square
@@ -381,7 +381,7 @@ def U : Sys Bool Unit := ⟨{true}, fun s _ _ => s = true⟩
 `Formation.Example.T₂`, and `true ∉ Inv T₂` is A08's `Formation.Example.inv_strict`. -/
 
 theorem U_viab : true ∈ ChoicePredecessor.V (viabChoice U) :=
-  le_V _ ((subset_P_viabChoice_iff U (D := {true})).2
+  OrderHom.le_gfp _ ((subset_P_viabChoice_iff U (D := {true})).2
     ⟨le_refl _, fun _ hs => ⟨(), true, hs, rfl⟩⟩) rfl
 
 theorem U_inv : true ∈ Inv U :=
@@ -389,12 +389,12 @@ theorem U_inv : true ∈ Inv U :=
 
 theorem U_not_rviab : true ∉ ChoicePredecessor.V (rviabChoice U) := by
   intro hm
-  obtain ⟨-, x, -, hall⟩ := V_post (rviabChoice U) hm
+  obtain ⟨-, x, -, hall⟩ := (P (rviabChoice U)).map_gfp.ge hm
   have : false ∈ U.adm := V_sub_adm (rviabChoice U) (hall (show U.step true x false from rfl))
   exact absurd this (by simp [U])
 
 theorem T₂_rviab : true ∈ ChoicePredecessor.V (rviabChoice T₂) :=
-  le_V (rviabChoice T₂) (D := {true}) (fun _ hs => ⟨trivial, false, ⟨true, hs, rfl, rfl⟩,
+  (P (rviabChoice T₂)).le_gfp (a := {true}) (fun _ hs => ⟨trivial, false, ⟨true, hs, rfl, rfl⟩,
     fun _ h => h.2.2⟩) rfl
 
 /-- **The four quantifier patterns do not form a chain**: `∃x∀s'` is strictly inside `∃x∃s'` and

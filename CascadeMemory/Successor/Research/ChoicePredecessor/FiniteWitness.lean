@@ -121,7 +121,7 @@ theorem fw_iff_codirected {s : S} (hs : s ∈ M.adm) :
   classical
   constructor
   · intro hfw 𝒟 hne hdir
-    exact ⟨fun h D hD => P_mono M (Set.sInter_subset_of_mem hD) h,
+    exact ⟨fun h D hD => (P M).mono (Set.sInter_subset_of_mem hD) h,
       mem_P_sInter_of_fw M hfw hne hdir⟩
   · intro hcc U hU
     by_contra hno
@@ -144,7 +144,7 @@ theorem fw_iff_codirected {s : S} (hs : s ∈ M.adm) :
       intro t ht htU
       have h1 := ht _ ⟨{t}, by simpa using htU, rfl⟩
       simp at h1
-    have h2 := P_mono M hsub ((hcc 𝒟 hne hdir).2 hall)
+    have h2 := (P M).mono hsub ((hcc 𝒟 hne hdir).2 hall)
     rw [mem_P_iff_not_defeats M hs, compl_compl] at h2
     exact h2 hU
 
@@ -164,7 +164,7 @@ theorem mem_P_L_of_fw {s : S} (hsL : s ∈ L M) (hfw : FW M s) : s ∈ P M (L M)
 
 /-- **Corollary.** If the finite-witness condition holds at every point of `L`, then `V = L`. -/
 theorem V_eq_L_of_fw (h : ∀ s ∈ L M, FW M s) : V M = L M :=
-  (V_sub_L M).antisymm (le_V M fun s hs => mem_P_L_of_fw M hs (h s hs))
+  (V_sub_L M).antisymm ((P M).le_gfp fun s hs => mem_P_L_of_fw M hs (h s hs))
 
 /-- A finite basis of enabled choices implies the finite-witness condition. -/
 theorem fw_of_finiteBasis {s : S} (h : HasFiniteBasis M s) : FW M s := by
@@ -210,7 +210,7 @@ theorem fw_iff_chain [Countable S] {s : S} (hs : s ∈ M.adm) :
   have hsub : (⋂ n, (G n)ᶜ) ⊆ Uᶜ := by
     intro t ht htU
     exact Set.mem_iInter.1 ht (f t + 1) ⟨htU, Nat.lt_succ_self _⟩
-  have h2 := P_mono M hsub h
+  have h2 := (P M).mono hsub h
   rw [mem_P_iff_not_defeats M hs, compl_compl] at h2
   exact h2 hU
 

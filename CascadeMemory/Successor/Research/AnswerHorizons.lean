@@ -3,7 +3,7 @@ import Research.Organized.ViabilityFiniteSuccessors
 import COMMISSIONS.«B3-A08».organized.Formation
 
 open B3A08.Formation (Sys viabChoice mem_iter_viabChoice_succ_iff subset_P_viabChoice_iff exists_step_of_mem_V)
-open B040.ChoicePredecessor (iter L V le_V V_sub_L iter_antitone)
+open B040.ChoicePredecessor (iter L V V_sub_L iter_antitone)
 open RR18.ViabilityFiniteSuccessors (succSet viab_eq_iInter_of_finiteSucc)
 
 
@@ -153,7 +153,7 @@ theorem root_mem_iter : ∀ k, St.root ∈ iter (viabChoice sys) k
       ⟨trivial, (), .ctr k, Step.fan k, (ctr_mem_iter_iff k k).2 le_rfl⟩
 
 theorem hold_mem_viab : St.hold ∈ V (viabChoice sys) :=
-  le_V _ ((subset_P_viabChoice_iff sys (D := {St.hold})).2
+  OrderHom.le_gfp _ ((subset_P_viabChoice_iff sys (D := {St.hold})).2
     ⟨fun _ _ => trivial, fun s hs => by
       rw [Set.mem_singleton_iff] at hs; subst hs
       exact ⟨(), .hold, Step.loop, rfl⟩⟩) rfl

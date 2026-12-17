@@ -38,7 +38,7 @@ namespace B3A11.Formation
 
 open Cascade.Answer
 open B3A08.Formation (Sys formedTo viabChoice subset_P_viabChoice_iff exists_step_of_mem_V AInv AInvDomain)
-open B040.ChoicePredecessor (V le_V)
+open B040.ChoicePredecessor (V)
 open CascadeResearch.Histories (formed Deadlocked formed_at_iff formed_conservative_iff)
 
 variable {S X : Type}
@@ -119,7 +119,7 @@ end Coverage
 viability domain. -/
 theorem ainv_live_sub_viab (T : Sys S X) {D : Set S} (hD : AInvDomain T D)
     (hlive : ∀ s ∈ D, ∃ x s', T.step s x s') : D ⊆ V (viabChoice T) :=
-  le_V _ ((subset_P_viabChoice_iff T).2 ⟨hD.1, fun s hs => by
+  OrderHom.le_gfp _ ((subset_P_viabChoice_iff T).2 ⟨hD.1, fun s hs => by
     obtain ⟨x, s', hst⟩ := hlive s hs
     exact ⟨x, s', hst, hD.2 s hs x s' hst⟩⟩)
 

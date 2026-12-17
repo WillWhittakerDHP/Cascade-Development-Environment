@@ -139,7 +139,7 @@ def M : ChoiceSys Unit Unit where
 theorem V_eq_L : V M = L M := by
   apply (V_sub_L M).antisymm
   have hU : (Set.univ : Set Unit) ⊆ V M :=
-    le_V M (fun _ _ => ⟨trivial, (), trivial, Set.empty_subset _⟩)
+    (P M).le_gfp (fun _ _ => ⟨trivial, (), trivial, Set.empty_subset _⟩)
   exact fun x _ => hU (Set.mem_univ x)
 
 /-- `V = L`, so the restricted `IsSim` holds for `hle (star M)`, but the unrestricted one fails:

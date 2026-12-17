@@ -21,9 +21,9 @@ theorem V_eq_L_iff : V M = L M ↔ L M ⊆ P M (L M) := by
   constructor
   · intro h s hs
     rw [← h] at hs ⊢
-    exact V_post M hs
+    exact (P M).map_gfp.ge hs
   · intro h
-    exact (V_sub_L M).antisymm (le_V M h)
+    exact (V_sub_L M).antisymm ((P M).le_gfp h)
 
 /-- FW at an admitted state depends only on the predecessor `P`, not on the encoding by choices. -/
 theorem fw_congr_P {C' : Type} (M' : ChoiceSys S C') (hP : ∀ D, P M D = P M' D) {s : S}
@@ -36,7 +36,7 @@ end
 namespace ExampleCountable
 
 theorem V_eq_univ : V M = Set.univ :=
-  Set.eq_univ_of_univ_subset (le_V M fun s _ => (mem_P_iff _ s).2 (by simp))
+  Set.eq_univ_of_univ_subset ((P M).le_gfp fun s _ => (mem_P_iff _ s).2 (by simp))
 
 theorem V_eq_L : V M = L M :=
   (V_sub_L M).antisymm (by rw [V_eq_univ]; exact Set.subset_univ _)

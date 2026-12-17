@@ -42,8 +42,8 @@ invariance kernel (∀ evolutions), which is `AInv`.  The replay treats inputs a
   - `V (viabChoice T)`: the **viability kernel**, the union of all viability domains in `adm`
     (`subset_P_viabChoice_iff`: `D ⊆ P D` says `D ⊆ adm` and every member has an admissible continuation
     inside `D`; `exists_step_of_mem_V`).
-  - `V_post`, `le_V`: it is itself a viability domain, and the largest.
-  - `V_fixed`: it is a fixed point of `P`, and by `le_V` the greatest one.
+  - it is Mathlib's greatest fixed point `OrderHom.gfp (P (viabChoice T))`: itself a viability domain
+    (`OrderHom.map_gfp`, read as `V ⊆ P V`), the largest (`OrderHom.le_gfp`), and a fixed point of `P`.
   - `V_sub_iter`, `iter_antitone`: it lies under the whole descending chain.
   - `V_eq_iter_of_stable`: once the chain stabilizes it equals the kernel (Saint-Pierre's stopping rule).
   - with finitely many conditions — more generally, finitely many admitted successors of each condition
@@ -143,7 +143,7 @@ theorem subset_P_viabChoice_iff {D : Set S} :
 /-- Every viable condition has a continuation to a viable condition. -/
 theorem exists_step_of_mem_V {s : S} (hs : s ∈ V (viabChoice T)) :
     ∃ x s', T.step s x s' ∧ s' ∈ V (viabChoice T) :=
-  ((subset_P_viabChoice_iff T).1 (V_post _)).2 s hs
+  ((subset_P_viabChoice_iff T).1 (OrderHom.map_gfp _).ge).2 s hs
 
 theorem iter_viabChoice_one : iter (viabChoice T) 1 = ⋃ x, formedTo T T.adm x := by
   ext s
@@ -164,7 +164,7 @@ theorem inv_domain : InvDomain T (Inv T) := by
 
 /-- With some input available, invariance implies viability. -/
 theorem inv_sub_viab [Nonempty X] : Inv T ⊆ V (viabChoice T) := by
-  apply le_V
+  apply OrderHom.le_gfp
   refine (subset_P_viabChoice_iff T).2 ⟨(inv_domain T).1, fun s hs => ?_⟩
   obtain ⟨s', h, h'⟩ := (inv_domain T).2 s hs (Classical.arbitrary X)
   exact ⟨_, s', h, h'⟩
@@ -198,7 +198,7 @@ theorem viab_eq : V (viabChoice T₁) = {true} := by
     simpa using h.1
   · intro s hs
     rw [Set.mem_singleton_iff.1 hs]
-    exact le_V _ ((subset_P_viabChoice_iff T₁ (D := {true})).2
+    exact OrderHom.le_gfp _ ((subset_P_viabChoice_iff T₁ (D := {true})).2
       ⟨by simp [T₁], fun s hs => ⟨(), true, ⟨hs, rfl⟩, rfl⟩⟩) rfl
 
 /-- **The carrier changes the warranted answer.**  "Which condition?" has two possible answers over
@@ -214,7 +214,7 @@ def T₂ : Sys Bool Bool := ⟨Set.univ, fun s x s' => s = true ∧ x = false �
 
 theorem inv_strict : true ∈ V (viabChoice T₂) ∧ true ∉ Inv T₂ := by
   constructor
-  · exact le_V _ ((subset_P_viabChoice_iff T₂ (D := {true})).2
+  · exact OrderHom.le_gfp _ ((subset_P_viabChoice_iff T₂ (D := {true})).2
       ⟨by simp [T₂], fun s hs => ⟨false, true, ⟨hs, rfl, rfl⟩, rfl⟩⟩) rfl
   · intro h
     obtain ⟨s', hs', -⟩ := (inv_domain T₂).2 true h true
@@ -233,7 +233,7 @@ def T₄ : Sys Bool Unit := ⟨Set.univ, fun s _ s' => s' = s⟩
 
 /-- **Passivity is not deadlock**: every condition of a stutter system is viable. -/
 theorem passive_viable : V (viabChoice T₄) = Set.univ :=
-  Set.eq_univ_of_forall fun s => le_V _ ((subset_P_viabChoice_iff T₄ (D := Set.univ)).2
+  Set.eq_univ_of_forall fun s => OrderHom.le_gfp _ ((subset_P_viabChoice_iff T₄ (D := Set.univ)).2
     ⟨fun _ _ => trivial, fun s _ => ⟨(), s, rfl, trivial⟩⟩) trivial
 
 end Example
