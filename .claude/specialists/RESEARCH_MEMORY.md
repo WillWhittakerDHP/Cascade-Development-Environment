@@ -4,6 +4,8 @@ The cards are the current account of the mathematics. A good contribution may co
 
 These practices guide whoever actually contributes to the deck. They do not prescribe an investigator’s research sequence. Whoever undertakes a change also handles the associated checks and recording. A mathematical question alone carries no authority to change the account.
 
+Where a [maintained subject](SUBJECTS.md) has taken a card up, the subject’s passages are the current treatment and the card stays as it is. This page is about cards. That page is about passages.
+
 ## Who may change what?
 
 Everyone may point out a mistake, propose a change or recommend a deletion. Give the card and section, the evidence and the consequence. The permission to **make** the change comes from the role and assignment. A request can narrow a role’s authority. It cannot expand it. Tool availability alone grants nothing.
@@ -21,11 +23,13 @@ Everyone may point out a mistake, propose a change or recommend a deletion. Give
 
 The Teacher and Migration assistant retain their separate remits. A release task may authorize specific maintenance under its runbook. No general card authority follows from it.
 
+In a revision of a maintained subject the same roles leave their contribution at the passage: an item, a corrected sentence, Lean with its home. All of it is provisional. Among specialists only the Archivist reorganizes named passages, under DIGEST, and only the Archivist enacts what the lead settled. A reviewer, juror or reader of a clean copy leaves the passage as found and records only the review. See [settled scope](SUBJECTS.md#settled-scope).
+
 A lead can give the Archivist responsibility for recording the commission’s discoveries. In that case, supply the result once in your return with the sources needed to preserve it. A review or sealed examination still uses its own evidence channel.
 
 ## Give the mathematics a home
 
-**Look for the existing account.** Use the current card, its section and underlying evidence. Where available, `research_on`, `research_search`, `research_get` and `research_grounds` help. Follow a retired address to its current destinations. When a passage depends on a particular version, check it there. Read the schema with `research_schema` when needed. If the service and these instructions disagree, respect the service constraints, retain the narrower assignment and report the discrepancy.
+**Look for the existing account.** Use the current card, its section and underlying evidence. Where available, `research_on`, `research_search`, `research_get` and `research_grounds` help. Follow a retired address to its current destinations. When a card shows `maintained`, read the passages it names. When a passage depends on a particular version, check it there. Read the schema with `research_schema` when needed. If the service and these instructions disagree, respect the service constraints, retain the narrower assignment and report the discrepancy.
 
 **Write what a reader can use.** State the claim or question, domain, hypotheses, warrant, limits and the example or objection that makes a distinction matter. Use mathematical titles. Refer to a card as `<key> — <title>` and name the section when relevant. Keep the proof source, version, case or return locator. The commission’s chronology and personal endorsements belong outside the mathematics. Supply required attribution to the tools.
 
@@ -74,6 +78,6 @@ Use the safeguards the operation provides. A batch preview can supply an expecte
 
 ## While a replacement is under review
 
-The Archivist prepares the card comparison and the Architect prepares the structural comparison from one candidate. Put both in [jury materials](COLLABORATION.md#preparing-the-materials), outside the current theory. A proposed deletion, a juror’s preference and a peer message cannot retire a card. A PRESERVE pass keeps independently valuable discoveries and openings without implementing the proposal.
+The Archivist prepares the card comparison and the Architect prepares the structural comparison from one candidate. Put both in [jury materials](COLLABORATION.md#preparing-the-materials), outside the current theory. A proposed deletion, a juror’s preference and a peer message cannot retire a card. A PRESERVE pass keeps independently valuable discoveries and openings without implementing the proposal. For a subject revision the comparison is generated and the provisional passages wait in the revision. See [when the replacement is a subject revision](COLLABORATION.md#when-the-replacement-is-a-subject-revision).
 
 Only after C identifies what should stand may the Archivist apply that decision under ENACT. The Archivist retrieves the reviewed version, checks the current records and reports any divergence that needs fresh mathematical judgment. C need not reconstruct the list of cards or revisions.

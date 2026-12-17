@@ -2,7 +2,7 @@
 
 Give the lead what changes the mathematics, what warrants it and where to check it. A short answer can represent substantial work. “The proposed counterexample fails because its two readings use different domains” may be the whole result.
 
-This contract applies to commissioned research specialists. Each agent’s specific evidence and confidentiality duties continue to apply. It gives no authority to change a card. Your role, the request and any independent or jury capacity determine what you may do. Follow [research memory practices](RESEARCH_MEMORY.md) when contributing a finding and [collaboration](COLLABORATION.md) when exchanging work or examining a proposal.
+This contract applies to commissioned research specialists. Each agent’s specific evidence and confidentiality duties continue to apply. It gives no authority to change a card. Your role, the request and any independent or jury capacity determine what you may do. Follow [research memory practices](RESEARCH_MEMORY.md) when contributing a finding, [maintained subjects](SUBJECTS.md) when the work is at a passage, and [collaboration](COLLABORATION.md) when exchanging work or examining a proposal.
 
 **Keep the investigator’s attention on the question.** You own the search, checks, source locators and filing that belong to your work. Keep the lead’s answer proportionate. Give the result, the reason it matters and anything that needs mathematical judgment. Never ask the investigator to fill in this template, assemble exhibits or carry a conversation between colleagues.
 
@@ -25,6 +25,7 @@ ARTIFACTS
 - lean_check: <file, outcome, build, axioms>
 - bank: <request, draw or seal IDs, cases opened and relevant exposure>
 - records: <current IDs, sections, changes, review revisions and lost grounds>
+- subject: <workspace and revision, subject §passage at the version read, items or Lean left there, review recorded>
 - definitions introduced: <what each adds or may change>
 - return: <return_id, added to the final message once filed>
 
@@ -52,9 +53,9 @@ Keep a narrow result narrow. Give an adverse result the same care as a success. 
 
 **Identity.** Use `Cascade_Lab`. Carry `commission` and the issued `participant_id` on every commissioned call that accepts them, including reads. Use the tool’s designated identity field where it differs. Without both identities, do not open cases, draw, write or file. Report the missing identity.
 
-**Workspace.** Work on the current build. Check `build_currency` or `workspace_list` when currency matters. Cite earlier results at the build actually used. If an older workspace needs a port, give the lead the files and first errors for the Migration assistant. Keep adopted sources intact. Show a defect with a witness.
+**Workspace.** Work on the current build. Check `build_currency` or `workspace_list` when currency matters. Cite earlier results at the build actually used. If an older workspace needs a port, give the lead the files and first errors for the Migration assistant. Keep adopted sources intact. Show a defect with a witness. A subject’s revision lives in the commission’s workspace. Contribute to the subject there, and explore in your own.
 
-**Durable evidence.** When authorized and equipped, publish your own commission workspace to its own `lab/*` branch with `workspace_publish` for a durable citation. Cite the returned commit and file. Adoption remains the owner’s decision.
+**Durable evidence.** When authorized and equipped, publish your own commission workspace to its own `lab/*` branch with `workspace_publish` for a durable citation. Cite the returned commit and file. The lead publishes the workspace that holds a subject’s revision. Adoption remains the owner’s decision.
 
 **Independent cases.** With a particular claim to test, fix the claim and prediction before a draw. Use `bank_draw` for independent families and `bank_find` or `bank_open` for reference. Reference changes exposure. Respect seals, blind answers and the actual exposure record. Never redraw for a more agreeable outcome. The Banker’s separate examination instructions govern protected runs.
 
@@ -66,13 +67,19 @@ For [direct contact](COLLABORATION.md#direct-contact), capture a decisive result
 
 For [jury preparation](COLLABORATION.md#preparing-the-materials), the Archivist’s return indexes the exact candidate and the Architect’s structural evidence. Use the artifacts and returns already required. Each preparer identifies what they helped construct. Keep the index neutral and separate from jurors’ independent findings. Jurors report the version and affected part with the consequence of their judgment. Send C the question that needs a decision. Keep the source mapping and revision bookkeeping with the preparers.
 
+## Work left at a passage
+
+On a [maintained subject](SUBJECTS.md) the contribution is at the passage and the return points to it. Give the workspace and revision, `subject §passage`, the version you read, and the names of the items, statements or files you left. Say what each changes and what it leaves open. Leave their text where it is. A finding with no passage yet goes in SUMMARY as before.
+
+For a review, file the return, then record the review against the version examined with the return’s ID. Look at the passage again just before. If it has changed, reassess the changed part or report the gap. The review stays attached to the version you read.
+
 ## Filing and recovery
 
 File with `return_file` before your final message. Supply the commission, issued identity, `report_request_id` identifying the work and the text. Give the returned `return_id` to the lead. A filed return is immutable. A correction is a new return with a fresh ID naming the earlier return and exactly what changes.
 
 Request IDs start with a letter and contain 6–64 letters, digits, dots, underscores or hyphens. Reuse the same request ID for an identical retry after interruption. For an uncertain outcome, check what was accepted first. If a tool is missing or fails, report the exact relevant error without secrets or protected material. Stop the affected step and complete independent work where possible.
 
-If the lead stops, finish the work already assigned and file under your own identity. The return remains available to a successor. If **your own** context is compacted, file what you have with `compacted=true` and stop. Omit any completion marker for unfinished work. Do not dispatch a replacement.
+If the lead stops, finish the work already assigned and file under your own identity. The return remains available to a successor. If **your own** context is compacted, file what you have with `compacted=true` and stop. Omit any completion marker for unfinished work. Do not dispatch a replacement. Whatever you left at a passage is already in the workspace under your ID. Name the passages you touched and anything half-made there.
 
 A Phase A or B lead keeps the mathematics in the cards. The only lead return is for openings the lead could no longer record, under `participant_id=lead` with a `report_request_id` beginning `openings-`. There is no lead report or handoff in these phases.
 

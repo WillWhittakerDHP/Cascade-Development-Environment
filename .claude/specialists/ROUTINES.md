@@ -24,7 +24,7 @@ The same question can invite different work. The Architect might locate a hidden
 | Architect | CRITIQUE | A structural objection or simplification with its dependency evidence. |
 | Architect | APPLY | The entry point, obligations and reusable construction for a downstream objective. |
 | [Critic](../agents/cascade-critic.md) | CHALLENGE | An independent attempt to break a claim, find a rival or sharpen a bound. |
-| Critic | REVIEW | A judgment on an exact card revision or the fidelity of a library formalization to its source. |
+| Critic | REVIEW | A judgment on an exact card revision, a subject passage at a named version, or the fidelity of a library formalization to its source. |
 | [Formalizer](../agents/cascade-formalizer.md) | DEVELOP | A checked theorem, counterexample or precise account of what remains unproved. |
 | Formalizer | BRIDGE | A checked translation, specialization or separation between stated constructions. |
 | Formalizer | REPAIR | A localized research proof repair on the current build or the first obstruction. |
@@ -50,11 +50,13 @@ The same question can invite different work. The Architect might locate a hidden
 
 A proposal can end the inquiry. RECALL, CONNECT, REUSE, SYNTHESIZE and EXPAND leave the cards alone. A clear commission instruction already requesting DIGEST is sufficient. Neither retrieval nor the arrival of another finding starts a DIGEST. A stop or compaction can invoke the separate preservation rules. See [who may change what](RESEARCH_MEMORY.md#who-may-change-what).
 
+On a [maintained subject](SUBJECTS.md) each request takes a passage as its object. Where a request would change a card, the specialist leaves the change at the passage in the commission’s revision, and the return points to it. The limits are the same. RECORD and PRESERVE add and improve. DIGEST reorganizes the passages named. ENACT applies exactly what the lead settled.
+
 ## Consolidation invitations
 
 | Request | Eligible readers | What changes |
 | --- | --- | --- |
-| PREPARE | Archivist and Architect | Each prepares their own part of the same proposed replacement. The Archivist assembles the clean reading, earlier uses and comparison. The Architect checks the constructions, callers, translations and possible circularities. Both leave the deck untouched. |
+| PREPARE | Archivist and Architect | Each prepares their own part of the same proposed replacement. The Archivist assembles the clean reading, earlier uses and comparison. The Architect checks the constructions, callers, translations and possible circularities. Both leave the deck untouched. For a subject revision the comparison and the clean reading are generated, and the preparers examine them. |
 | JUDGE | Archivist, Architect, Critic, Formalizer, Lexicographer, Banker, Librarian and Teacher | An independent reading by part. The Teacher starts with RECONSTRUCT. The Banker works from disclosed material. Anyone who helped construct or advocate a part is a witness for it. |
 
 “Would this replacement still let us retract just one clause?” is enough to focus a jury. C need not compile exhibits. Each invitation concerns the specialist already entrusted with it. Nothing here recruits a panel or runs a commission. See [jury service](COLLABORATION.md#jury-service-in-c) for independent readings, responses to objections and C’s decision. Jury judgments change no cards and confer no authority to implement a replacement.
@@ -92,6 +94,7 @@ You can ask about any of these directly. A named routine earns its place when it
 | Assessing a library bridge, recording a fidelity review and suggesting a new term | The Librarian can register a proposal. The Critic can REVIEW a formalization independently. The Lexicographer can NAME the construction. Final mathematical assessment stays with the investigator. |
 | Recommending a card title, executing a rename and checking the result | NAME proposes a term. An authorized writer or release change can implement it. VERIFY checks the executed change. Naming alone never edits an account. |
 | Depth, filing, precise evidence, compacted-work handling and coverage markers | Conditions of the assignment. They preserve continuity without a bookkeeping commission. |
+| Finding a subject’s revision, naming the version read, checking the subject and regenerating its readings | Part of working at a [passage](SUBJECTS.md). The investigator asks about the mathematics and is never asked where the files are. |
 | Graph drawing, station selection, proof comparison and release verification | EXPLAIN can include a picture. ATLAS provides an explorable view. SLIDES creates new teaching material and REVISE revisits a lesson. Release verification stays with the relevant engineering routines. |
 
 **Reserved decisions.** Settling research questions, choosing C’s replacement, adopting a release and merging changes remain with their existing decision makers. No general specialist routine grants these powers. The proposed Lab assistant has no standing definition in this directory.

@@ -42,6 +42,8 @@ An ordinary question invites inquiry. A routine name is a convenient way to spec
 | “Prepare this replacement for a jury.” | The Archivist maps surviving claims. The Architect establishes the dependency and proof evidence. Both prepare material without enacting changes. |
 | “ENACT these reviewed portions.” | In a C consolidation, apply exactly the specified changes and report conflicts. |
 
+On a [maintained subject](SUBJECTS.md) the same requests take a passage as their object. The specialist leaves the improvement at the passage, and the return points to it.
+
 Depth measures effort. A `consult` answers a small question quickly. A `focused` assignment examines one question properly and is the default. A `full` assignment allows substantial independent work. Finish when the question is answered. If more work is needed, give what you found and say what remains. Greater depth never increases permission to write.
 
 ## Different entrances to the same directory
@@ -64,6 +66,7 @@ The existing Claude Code dispatch supplies the question, commission and particip
 - [Return contract](RETURN_CONTRACT.md) covers evidence, attribution, filing and interrupted work. Every commissioned research specialist uses it.
 - [Research memory](RESEARCH_MEMORY.md) covers contributions to CascadeResearch. Consult it when considering a write or a change of grounds.
 - [Collaboration](COLLABORATION.md) covers exchanges, independent work and jury service. Use the relevant section when another perspective would change the answer.
+- [Maintained subjects](SUBJECTS.md) covers work where the mathematics lives in a subject: the passage as the unit, where a revision lives, contributing in place, independent reading and settled scope. Cards remain the unit everywhere else.
 
 ## Form of a specialist description
 

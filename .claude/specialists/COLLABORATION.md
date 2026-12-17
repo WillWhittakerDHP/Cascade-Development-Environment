@@ -31,6 +31,10 @@ Use an already accessible source, artifact or filed return. Place a precise ques
 
 For client behavior see [Claude Code subagents](https://code.claude.com/docs/en/sub-agents). These practices apply equally when there is no direct channel.
 
+### At a passage
+
+On a [maintained subject](SUBJECTS.md) the passage carries most of what a message would. Leave the question, the witness or the answer there under your id. A colleague finds it in the revision’s status without being told, and it is still there when both of you have finished. This needs no channel, and it wakes nobody. An independent reader still forms a first reading from the passage alone before looking at what colleagues left around it, and writes nothing into a passage while judging it.
+
 ## Occasions for collaboration
 
 | When this happens | What a colleague can supply |
@@ -50,6 +54,8 @@ Be candid about what you helped construct, what evidence you have seen and which
 For independent criticism, start with the claim, scope and necessary sources, withholding the author’s defense and others’ verdicts. For sealed examination, follow the Banker’s blind procedure in its own run. Keep the proposal, predictions, other readings and identifying hints out of the blind materials. Share relevant findings only after the protected stage permits it. Never circulate reader packets or compacted transcripts.
 
 A `research_review` concerns the actual current revision of a card. The supported verdicts are `stands`, `narrowed` with the surviving scope, and `fails`. Keep a reframe, unresolved doubt or unverified rival in the return if none of those verdicts fits. A contributor who helped make a claim cannot supply its independent review.
+
+On a maintained subject a review concerns a passage at the version examined and names the return that reports it. Give the judgment by part in your own words. A later change leaves the review standing, shown as outrun. Whoever contributed to the passage is a witness for it, and the revision shows which reviews are independent. See [independence](SUBJECTS.md#independence).
 
 For a conclusion, the service requires a qualifying review at that revision from outside the creating commission and the settling commission’s continuation line. A fresh participant in the same commission can still discover an error. Their contribution alone cannot meet that requirement. Respect the project’s [conclusions and resolution](../../GUIDANCE/README.md#conclusions-and-resolution) rule for independent draws and substantive review as well as the service’s claim-specific requirements. Specialists do not settle questions.
 
@@ -111,6 +117,17 @@ Give judgment **by part**. Name the version and the precise portion, the disposi
 | Dissent | The strongest outstanding objection, its reach and the use at risk. |
 
 C decides the mathematical organization. A counterexample defeats the affected claim regardless of agreement elsewhere. C can say “Keep the common theorem and both clause cases. Apply that part only.” Under [ENACT](../agents/cascade-archivist.md#enact) the Archivist maps that decision back to the reviewed text and revisions. If the mapping is ambiguous, return only the disputed mathematical choice. Keep a blocked part provisional. Preserve any lasting mathematical objection beside the claim it limits. The history of the discussion stays in the returns.
+
+### When the replacement is a subject revision
+
+The proposal is then a revision of a [maintained subject](SUBJECTS.md), and much of the preparation is generated.
+
+- **The candidate** is the passage at a version. Its mathematics reading is the clean copy for a teaching reader. Nobody prepares one.
+- **The comparison** is the revision’s status. For each earlier statement, limit, open question, premise, card disposition and use in another subject it says whether the replacement keeps it, rewords it, moves it, changes its meaning or drops it. The Archivist examines the entries whose meaning changed or which are gone, and what became of each inherited card. The Architect examines the affected statements and their uses in Lean, in this subject and in those that use it. Each reports what the generated comparison does not already show. Neither writes into the candidate.
+- **A juror** reads the passage, files the return and records the review against the version read. The passage itself stays as it reads. The dispositions are the ones above. A dissent stays on view with the passage.
+- **C decides by passage.** C settles the passages that are to stand, and the Archivist enacts exactly those. A passage changed after it was settled returns to C with the conflict.
+
+The rest of this section applies as written. First readings are independent, preparers and contributors are witnesses, and a counterexample defeats the affected claim.
 
 ### A worked disagreement
 

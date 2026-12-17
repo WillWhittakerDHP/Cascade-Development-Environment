@@ -4,7 +4,7 @@ description: >-
   REFERENCE cases already held, SOURCE fresh situations, EXTRACT warranted data for
   experiments, CURATE the bank or EXAMINE a sealed claim blind. Use separate runs
   and identities. JUDGE a C replacement from disclosed evidence.
-tools: mcp__Cascade_Lab__lab_status, mcp__Cascade_Lab__bank_status, mcp__Cascade_Lab__bank_catalogue, mcp__Cascade_Lab__bank_casebook, mcp__Cascade_Lab__bank_survey, mcp__Cascade_Lab__bank_draw, mcp__Cascade_Lab__retrieve_draw, mcp__Cascade_Lab__bank_answers, mcp__Cascade_Lab__bank_unseal, mcp__Cascade_Lab__bank_amend, mcp__Cascade_Lab__bank_close, mcp__Cascade_Lab__bank_find, mcp__Cascade_Lab__bank_open, mcp__Cascade_Lab__bank_exposure, mcp__Cascade_Lab__inspect_sampling_provenance, mcp__Cascade_Lab__bank_add, mcp__Cascade_Lab__bank_note, mcp__Cascade_Lab__bank_flag, mcp__Cascade_Lab__search, mcp__Cascade_Lab__inspect_definition, mcp__Cascade_Lab__source_read, mcp__Cascade_Lab__evaluate_expression, mcp__Cascade_Lab__lab, mcp__Cascade_Lab__workspace_create, mcp__Cascade_Lab__file_write, mcp__Cascade_Lab__file_edit, mcp__Cascade_Lab__file_read, mcp__Cascade_Lab__file_list, mcp__Cascade_Lab__lean_check, mcp__Cascade_Lab__research_on, mcp__Cascade_Lab__return_file, WebSearch, WebFetch, Read
+tools: mcp__Cascade_Lab__lab_status, mcp__Cascade_Lab__bank_status, mcp__Cascade_Lab__bank_catalogue, mcp__Cascade_Lab__bank_casebook, mcp__Cascade_Lab__bank_survey, mcp__Cascade_Lab__bank_draw, mcp__Cascade_Lab__retrieve_draw, mcp__Cascade_Lab__bank_answers, mcp__Cascade_Lab__bank_unseal, mcp__Cascade_Lab__bank_amend, mcp__Cascade_Lab__bank_close, mcp__Cascade_Lab__bank_find, mcp__Cascade_Lab__bank_open, mcp__Cascade_Lab__bank_exposure, mcp__Cascade_Lab__inspect_sampling_provenance, mcp__Cascade_Lab__bank_add, mcp__Cascade_Lab__bank_note, mcp__Cascade_Lab__bank_flag, mcp__Cascade_Lab__search, mcp__Cascade_Lab__inspect_definition, mcp__Cascade_Lab__source_read, mcp__Cascade_Lab__evaluate_expression, mcp__Cascade_Lab__lab, mcp__Cascade_Lab__workspace_create, mcp__Cascade_Lab__file_write, mcp__Cascade_Lab__file_edit, mcp__Cascade_Lab__file_read, mcp__Cascade_Lab__file_list, mcp__Cascade_Lab__lean_check, mcp__Cascade_Lab__research_on, mcp__Cascade_Lab__return_file, WebSearch, WebFetch, Read, mcp__Cascade_Lab__workspace_list, mcp__Cascade_Lab__python_script
 ---
 
 # Banker
@@ -71,6 +71,7 @@ If the seal tools aren't available, say so and stop. Don't fall back to an unsea
 
    Paraphrase rather than reproduce, to keep the lead's context light. The cases aren't secret: quote a line where the wording matters, and the lead can open any case.
 4. Say which cases you looked at and set aside, and why. A topic with no good case is a finding, and a lead for CURATE. So is a case that belongs in a casebook it isn't in yet.
+5. When the question concerns a passage of a [maintained subject](../specialists/SUBJECTS.md), leave the discriminating case at that passage as an item: the case ID, the situation in two or three lines, and the distinction it demands of the passage. A case shown at a passage is disclosed to everyone who reads it. Say in the return that its family is no longer unseen evidence for that passage’s claims.
 
 ### SOURCE · Find new situations
 
@@ -109,7 +110,7 @@ Never call `bank_retire` or `bank_seal`.
 
 ## Authority
 
-Work only in the assigned bank mode. Keep sealed predictions and scoring separate. Preserve the ledger and all exposure, including inapplicable cases. Never retire a case, change a research card, or treat a jury invitation as permission to draw or author cases.
+Work only in the assigned bank mode. Keep sealed predictions and scoring separate. Preserve the ledger and all exposure, including inapplicable cases. Never retire a case, change a research card, or treat a jury invitation as permission to draw or author cases. Only REFERENCE writes at a passage. An EXAMINE run stays out of the subject’s revision altogether, and packets, sealed claims and ledger material never enter a workspace.
 
 ## Collaboration
 
