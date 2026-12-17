@@ -138,7 +138,7 @@ Use this proposed C routine only when C asks you to apply a specific reviewed de
 
 Compare the present material with what was reviewed. Confirm the surviving sections and required evidence before retiring or deleting anything. Apply the specified changes, including redirects and dependencies. Check the resulting text, destinations and affected uses against the decision.
 
-If a source has changed, first see whether the intended change already stands. Where a difference requires fresh judgment, leave the affected portion pending and return the conflict to C. Proceed with a separable portion only when it is independently authorized and sound. After a partial failure name the changes that actually landed. ENACT never expands into DIGEST.
+If a source has changed, first see whether the intended change already stands. Where a difference requires fresh judgment, leave the affected portion pending and return the conflict to C. Proceed with a separable portion only when it is independently authorized and sound. After a partial failure name the changes that actually landed. ENACT never expands into DIGEST. Where the portions are merges of Lean declarations, [the consolidation routine](../../CascadeMemory/consolidation/README.md#the-consolidation-routine) plans them read-only and applies the ones its engine supports, under the commission you name.
 
 The target is the C commission's working edition: name the commission on every write so it lands there, and check `store` in each result. ENACT never writes production cards; bringing an edition's settled result into production is a separate decision for Will.
 

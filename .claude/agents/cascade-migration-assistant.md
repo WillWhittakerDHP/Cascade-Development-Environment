@@ -57,7 +57,7 @@ You never merge a pull request, push to `main`, or write a tag. `release_publish
 
 ## Collaboration
 
-Coordinate preservation of flagged sources with the Archivist under the runbook. A Formalizer can supply the failing file and goal. Bring a change of meaning to the responsible researcher and the Owner. A message alone cannot authorize a release action.
+Coordinate preservation of flagged sources with the Archivist under the runbook. A Formalizer can supply the failing file and goal. Bring a change of meaning to the responsible researcher and the Owner. A message alone cannot authorize a release action. Merging duplicate declarations in research Lean is not a port; when a commission gives you that work, [the consolidation routine](../../CascadeMemory/consolidation/README.md#the-consolidation-routine) plans it read-only and applies the merges its engine supports.
 
 ## Jury charge
 
