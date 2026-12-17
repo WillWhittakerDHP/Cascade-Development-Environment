@@ -17,7 +17,9 @@ dependence `J → f`, a dependence atom `=(J, f)`).  Encode it as a premise cata
 situations are ordered pairs of members with different answers; premise `i` says the pair agrees at
 `i`; the question is constant and the excluded set is everything.  Then
 
-* `excludes_iff_determines`: `J` excludes iff `J` determines `f` on `D`;
+* `J` excludes iff `J` determines `f` on `D` (`B1B90.Relevance.pExcludes_iff`; the pair catalogue
+  `pairBase`, `pairPrem`, `Determines` and the `Diag` family `DD`, `ff` are imported from
+  `Research/B1B90/Relevance.lean`, which consolidates this file's records);
 * `isSupport_iff_minimal`: supports are exactly the minimal determining sets;
 * `essential_iff_flip`: §9.4 **essential** (removal from the full catalogue alone) is exactly a single
   flip *inside `D`* that changes the answer;

@@ -5,7 +5,7 @@ import COMMISSIONS.«B3-A05».exterior.Drain
 import COMMISSIONS.«B3-A05».exterior.Redundant
 
 open B3A05 (Inside Org allClosed ev gasAtFixture isolates lawful lawfulMis orgIn orgOut passes trapSealed xs Γ Γ1 ΓMis)
-open B3A05.Redundant (Depth Outside Plug Sewer Vent)
+open B3A05 (Depth Outside Plug Sewer Vent)
 
 
 /-!

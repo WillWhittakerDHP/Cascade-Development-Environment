@@ -10,8 +10,10 @@ Research Lean (not adopted).  Consolidates the "question relevance" cluster (B1-
 question `f : (ι → β) → γ`.  `J` *determines* `f` on `D` when members of `D` agreeing on `J` agree on
 `f`.  The **pair catalogue** of `(D, f)` is the Book I §9.4 premise catalogue whose situations are
 the pairs `(x, y) ∈ D²` with `f x ≠ f y`, whose premise `i` says "`x i = y i`", with constant
-question and excluded set everything.  (These definitions restate `B1A05.Pair.base`, `B1A05.Pair.prem`,
-`B1A05.Pair.Determines` of exp:94e7b866 under new names; nothing here imports or uses them.)
+question and excluded set everything.  (These definitions were first stated as `B1A05.Pair.base`, `B1A05.Pair.prem`,
+`B1A05.Pair.Determines` (exp:94e7b866); they are now stated only here, and
+`COMMISSIONS/B1-A05/PairEncoding.lean` imports them, with `determines_univ`, `pExcludes_iff` and
+the `Diag` example.)
 
 **General theorem** (`general`, finite `ι`, any `D`): the adopted §9.4 notions of the pair catalogue
 are the elementary ones — exclusion is `Determines` (`pExcludes_iff`), a support is a minimal

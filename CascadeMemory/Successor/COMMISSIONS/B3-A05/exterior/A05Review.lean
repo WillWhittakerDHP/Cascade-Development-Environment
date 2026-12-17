@@ -12,6 +12,7 @@ whole criterion, successful-charge law, and inquiry definitions are imported fro
 namespace B3A05Review
 
 open Cascade.Answer Cascade.Family B3A05.Redundant
+open B3A05 (Depth Outside Plug Sewer Vent)
 
 def fixtureRouteGas (x : Inside) : Bool :=
   (x.sewer == .charged) && passes .trap x && passes .check x

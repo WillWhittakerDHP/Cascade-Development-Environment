@@ -58,27 +58,27 @@ theorem correlated_routes :
     have h := e ({true} : Set Bool)
     simp [leaks] at h
 
-def routeSets (org : Org) : Set (Set Part) :=
+def routeSets (org : Redundant.Org) : Set (Set Redundant.Part) :=
   {s | ∃ r ∈ org, s = {p | p ∈ r}}
 
-def passing (x : Inside) : Set Part := {p | passes p x = true}
+def passing (x : Redundant.Inside) : Set Redundant.Part := {p | Redundant.passes p x = true}
 
-theorem route_reading (org : Org) (x : Inside) :
-    isolates org x = false ↔ leaks (routeSets org) (passing x) := by
+theorem route_reading (org : Redundant.Org) (x : Redundant.Inside) :
+    Redundant.isolates org x = false ↔ leaks (routeSets org) (passing x) := by
   classical
-  simp [isolates, leaks, routeSets, passing, Set.subset_def]
+  simp [Redundant.isolates, leaks, routeSets, passing, Set.subset_def]
 
 /-- Abstract passing-set independence is realized by the returned four static member laws. -/
-theorem charged_realizes (w : Set Part) : ∃ x : Inside, x.sewer = .charged ∧ passing x = w := by
+theorem charged_realizes (w : Set Redundant.Part) : ∃ x : Redundant.Inside, x.sewer = .charged ∧ passing x = w := by
   classical
-  refine ⟨xs (if Part.trap ∈ w then 0 else 1) (if Part.check ∈ w then .stuck else .closes)
-    (if Part.cleanout ∈ w then .loose else .seated) (if Part.vent ∈ w then .clear else .blocked)
+  refine ⟨Redundant.xs (if Redundant.Part.trap ∈ w then 0 else 1) (if Redundant.Part.check ∈ w then .stuck else .closes)
+    (if Redundant.Part.cleanout ∈ w then .loose else .seated) (if Redundant.Part.vent ∈ w then .clear else .blocked)
     .charged, rfl, ?_⟩
   ext p
-  cases p <;> simp [passing, passes, xs]
+  cases p <;> simp [passing, Redundant.passes, Redundant.xs]
 
-theorem charged_coverage_iff (full seen : Org) :
-    (∀ x : Inside, x.sewer = .charged → isolates full x = false → isolates seen x = false) ↔
+theorem charged_coverage_iff (full seen : Redundant.Org) :
+    (∀ x : Redundant.Inside, x.sewer = .charged → Redundant.isolates full x = false → Redundant.isolates seen x = false) ↔
       ∀ r ∈ routeSets full, ∃ s ∈ routeSets seen, s ⊆ r := by
   rw [← route_implication_iff]
   constructor
@@ -91,15 +91,15 @@ theorem charged_coverage_iff (full seen : Org) :
 
 /-- With the act outside, a charged isolating state creates the three admitted corners
 of the forbidden rectangle. A quiet context is available independently. -/
-theorem silent_charge_obstructs (org : Org) (x : Inside) (hc : x.sewer = .charged)
-    (hi : isolates org x = true) {I : Type} (S : PreSurgery (Γ org) Inside Outside I)
+theorem silent_charge_obstructs (org : Redundant.Org) (x : Redundant.Inside) (hc : x.sewer = .charged)
+    (hi : Redundant.isolates org x = true) {I : Type} (S : PreSurgery (Redundant.Γ org) Redundant.Inside Outside I)
     (hs : S.ins = Prod.fst) (ho : S.out = Prod.snd) : ¬ Amalg S := by
-  let z := xs 0 .stuck .loose .clear .quiet
+  let z := Redundant.xs 0 .stuck .loose .clear .quiet
   let u : Outside := ⟨false,false⟩
   let t : Outside := ⟨true,false⟩
-  have a : (z,u) ∈ Γ org := by simp [Γ, lawful, gasAtFixture, z, xs, u]
-  have b : (x,u) ∈ Γ org := by simp [Γ, lawful, gasAtFixture, u, hc, hi]
-  have c : (x,t) ∈ Γ org := by simp [Γ, lawful, gasAtFixture, t, hc, hi]
+  have a : (z,u) ∈ Redundant.Γ org := by simp [Redundant.Γ, Redundant.lawful, Redundant.gasAtFixture, z, Redundant.xs, u]
+  have b : (x,u) ∈ Redundant.Γ org := by simp [Redundant.Γ, Redundant.lawful, Redundant.gasAtFixture, u, hc, hi]
+  have c : (x,t) ∈ Redundant.Γ org := by simp [Redundant.Γ, Redundant.lawful, Redundant.gasAtFixture, t, hc, hi]
   have e1 := S.compat _ a
   have e2 := S.compat _ b
   have e3 := S.compat _ c
@@ -110,56 +110,56 @@ theorem silent_charge_obstructs (org : Org) (x : Inside) (hc : x.sewer = .charge
   rw [ho] at hm2
   have eqm : m = (z,t) := Prod.ext hm1 hm2
   rw [eqm] at hm
-  simp [Γ, lawful, z, xs, t] at hm
+  simp [Redundant.Γ, Redundant.lawful, z, Redundant.xs, t] at hm
 
 /-- If every charged inside leaks, the global gas value is the charged bit.
 The ordinary exterior cut can then use that single bit as its interface. -/
-def exteriorCut (org : Org) : PreSurgery (Γ org) Inside Outside Bool where
+def exteriorCut (org : Redundant.Org) : PreSurgery (Redundant.Γ org) Redundant.Inside Outside Bool where
   ins := Prod.fst
   out := Prod.snd
-  ι := gasAtFixture org
+  ι := Redundant.gasAtFixture org
   κ := Outside.odor
   compat m hm := by
-    change lawful org m = true at hm
-    simp only [lawful, Bool.and_eq_true, beq_iff_eq] at hm
+    change Redundant.lawful org m = true at hm
+    simp only [Redundant.lawful, Bool.and_eq_true, beq_iff_eq] at hm
     exact hm.1.symm
 
-theorem exterior_amalg_iff (org : Org) :
-    Amalg (exteriorCut org) ↔ ∀ x : Inside, x.sewer = .charged → isolates org x = false := by
+theorem exterior_amalg_iff (org : Redundant.Org) :
+    Amalg (exteriorCut org) ↔ ∀ x : Redundant.Inside, x.sewer = .charged → Redundant.isolates org x = false := by
   constructor
   · intro h x hc
-    cases hx : isolates org x with
+    cases hx : Redundant.isolates org x with
     | false => rfl
     | true => exact False.elim ((silent_charge_obstructs org x hc hx (exteriorCut org) rfl rfl) h)
   · intro h
-    have gas (x : Inside) : gasAtFixture org x = (x.sewer == .charged) := by
+    have gas (x : Redundant.Inside) : Redundant.gasAtFixture org x = (x.sewer == .charged) := by
       cases hc : x.sewer with
-      | quiet => simp [gasAtFixture, hc]
-      | charged => simp [gasAtFixture, hc, h x hc]
+      | quiet => simp [Redundant.gasAtFixture, hc]
+      | charged => simp [Redundant.gasAtFixture, hc, h x hc]
     rintro ⟨x,u⟩ hu ⟨y,t⟩ ht eqv
-    change gasAtFixture org x = t.odor at eqv
+    change Redundant.gasAtFixture org x = t.odor at eqv
     refine ⟨(x,t), ?_, rfl, rfl⟩
-    change lawful org (y,t) = true at ht
-    change lawful org (x,t) = true
-    simp only [lawful, Bool.and_eq_true, beq_iff_eq] at ht ⊢
+    change Redundant.lawful org (y,t) = true at ht
+    change Redundant.lawful org (x,t) = true
+    simp only [Redundant.lawful, Bool.and_eq_true, beq_iff_eq] at ht ⊢
     rw [← gas x, eqv, ht.1, gas y]
     exact ⟨rfl, ht.2⟩
 
-theorem some_exterior_interface_iff (org : Org) :
-    (∃ (I : Type) (S : PreSurgery (Γ org) Inside Outside I),
+theorem some_exterior_interface_iff (org : Redundant.Org) :
+    (∃ (I : Type) (S : PreSurgery (Redundant.Γ org) Redundant.Inside Outside I),
       S.ins = Prod.fst ∧ S.out = Prod.snd ∧ Amalg S) ↔
-      ∀ x : Inside, x.sewer = .charged → isolates org x = false := by
+      ∀ x : Redundant.Inside, x.sewer = .charged → Redundant.isolates org x = false := by
   constructor
   · rintro ⟨I,S,hs,ho,ha⟩ x hc
-    cases hx : isolates org x with
+    cases hx : Redundant.isolates org x with
     | false => rfl
     | true => exact False.elim ((silent_charge_obstructs org x hc hx S hs ho) ha)
   · exact fun h => ⟨Bool, exteriorCut org, rfl, rfl, (exterior_amalg_iff org).mpr h⟩
 
 /-- Every member can be closed simultaneously. The exceptional route families
 are precisely those with an empty, hence unconditionally traversable, route. -/
-theorem outside_interface_iff_empty_route (org : Org) :
-    (∃ (I : Type) (S : PreSurgery (Γ org) Inside Outside I),
+theorem outside_interface_iff_empty_route (org : Redundant.Org) :
+    (∃ (I : Type) (S : PreSurgery (Redundant.Γ org) Redundant.Inside Outside I),
       S.ins = Prod.fst ∧ S.out = Prod.snd ∧ Amalg S) ↔ [] ∈ org := by
   rw [some_exterior_interface_iff]
   constructor
@@ -178,12 +178,12 @@ theorem outside_interface_iff_empty_route (org : Org) :
 disjunction nor a purely unary conjunction. The trap/valve block itself is an OR. -/
 theorem whole_not_unary_or :
     ¬ ∃ (a : Depth → Bool) (b : Check → Bool) (c : Plug → Bool) (d : Vent → Bool)
-        (e : Sewer → Bool), ∀ x : Inside,
-        isolates orgOut x = (a x.depth || b x.check || c x.plug || d x.vent || e x.sewer) := by
+        (e : Sewer → Bool), ∀ x : Redundant.Inside,
+        Redundant.isolates Redundant.orgOut x = (a x.depth || b x.check || c x.plug || d x.vent || e x.sewer) := by
   rintro ⟨a,b,c,d,e,h⟩
-  have off₁ := h (xs 0 .stuck .seated .clear .quiet)
-  have off₂ := h (xs 2 .stuck .loose .clear .quiet)
-  have on₃ := h (xs 2 .stuck .seated .clear .quiet)
+  have off₁ := h (Redundant.xs 0 .stuck .seated .clear .quiet)
+  have off₂ := h (Redundant.xs 2 .stuck .loose .clear .quiet)
+  have on₃ := h (Redundant.xs 2 .stuck .seated .clear .quiet)
   change false = (a 0 || b .stuck || c .seated || d .clear || e .quiet) at off₁
   change false = (a 2 || b .stuck || c .loose || d .clear || e .quiet) at off₂
   change true = (a 2 || b .stuck || c .seated || d .clear || e .quiet) at on₃
@@ -200,9 +200,9 @@ theorem whole_not_unary_or :
 /-- Complete one-step possibility field for a specified current assembly under the
 returned one-unit loss law. Possible success is current success; possible failure
 tests the worst permitted loss. Outside evidence has already been fixed or discharged. -/
-theorem later_answer_iff (x : Inside) (b : Bool) :
+theorem later_answer_iff (x : Redundant.Inside) (b : Bool) :
     (∃ d : Depth, d.val ≤ x.depth.val ∧ x.depth.val ≤ d.val + 1 ∧
-        isolates orgOut {x with depth := d} = b) ↔
+        Redundant.isolates Redundant.orgOut {x with depth := d} = b) ↔
     (if b then (x.plug = .seated ∧ (x.check = .closes ∨ 1 ≤ x.depth.val))
           else (x.plug = .loose ∨ (x.check = .stuck ∧ x.depth.val ≤ 1))) := by
   revert x b
