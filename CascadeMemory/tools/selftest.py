@@ -348,7 +348,32 @@ def revising():
           and rep["revision"]["interrupted_enactment"] is False and "ENACTMENT INTERRUPTED" not in rev(tmp, "status"), out[-400:])
     rev(tmp, "enact", "trial-rev", "--by", "archivist")
     check("and the enactment then gives what an undisturbed one gave", acct(tmp) == now)
-    rev(tmp, "close", "trial-rev")
+    blocked = lambda: rev(tmp, "close", "trial-rev", expect=1)
+    check("close keeps partial work without Git", "Revision retained" in blocked() and kept_copy() == provisional)
+    def git(*args):
+        return subprocess.check_output(["git", "-C", tmp, *args], stderr=subprocess.STDOUT)
+    git("init", "-q")
+    git("add", "-f", "CascadeMemory/revisions")
+    git("-c", "user.name=Test", "-c", "user.email=test@example.org", "commit", "-qm", "preserve")
+    check("a local commit alone is insufficient", "fetched remote" in blocked() and kept_copy() == provisional)
+    with tempfile.TemporaryDirectory() as remote:
+        git("init", "--bare", "-q", remote)
+        git("remote", "add", "origin", remote)
+        git("push", "origin", "HEAD:refs/heads/lab/trial")
+        spare = os.path.join(rdir, "late-note")
+        with open(spare, "w") as f:
+            f.write("objection")
+        check("an untracked note prevents close", "late-note" in blocked() and os.path.isfile(spare))
+        os.unlink(spare)
+        copy = os.path.join(rdir, "provisional", "subjects", SUBJECT, "account.md")
+        with open(copy, "a") as f:
+            f.write("late edit")
+        check("late provisional edit survives close", "unpublished edit" in blocked() and kept_copy().endswith("late edit"))
+        with open(copy, "w", encoding="utf-8") as f:
+            f.write(provisional)
+        out = rev(tmp, "close", "trial-rev")
+        check("saved text recoverable from reported commit", git("rev-parse", "HEAD").decode().strip() in out
+              and git("show", "origin/lab/trial:" + os.path.relpath(copy, tmp)).decode() == provisional)
     check("close removes the revision directory, and the tree may go to main",
           not os.path.exists(os.path.join(tmp, "CascadeMemory", "revisions")) and "no revision" in rev(tmp, "status", "--require-none"))
     shutil.rmtree(tmp)

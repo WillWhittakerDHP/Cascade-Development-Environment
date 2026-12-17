@@ -47,7 +47,7 @@ is settled and notes of unfinished work.  While one is open, add/amend/answer/di
   revision settle NAME SUBJECT SECTION... --by WHO [--at VERSION]  |  --card ID[,ID]  |  --all  |  --withdraw
   revision enact NAME --by WHO [--dry-run] [--accept SUBJECT:SECTION|all]       base + exactly the settled portions
   revision reopen NAME --by WHO                   bring the provisional text back after an enactment
-  revision close NAME                             remove the revision directory from an enacted tree
+  revision close NAME                             remove only a published revision in a Git checkout
 
 Standard library only.  Everything a view shows is computed from account.md, legacy.json, seed.json and
 facts.json; edit those, never the views.
@@ -2316,7 +2316,7 @@ def print_report(rep, only_commitments=False):
     if v["state"] == "enacted":
         e = v.get("enacted") or {}
         print(f"\nENACTED {e.get('on')} by {e.get('by')}: the tree is the base with the settled portions. What was not enacted "
-              f"is in revisions/{v['name']}/provisional/.\nNext: `revision close {v['name']}` before this tree goes to main, or "
+              f"is in revisions/{v['name']}/provisional/.\nNext: publish the complete tree, then run `revision close {v['name']}` in a Git checkout of that commit, or "
               f"`revision reopen {v['name']} --by WHO` to bring the provisional text back.")
     if v.get("interrupted_enactment"):
         print(f"\nENACTMENT INTERRUPTED: an enactment of this revision stopped part-way. The tree holds part of the enacted "
@@ -2763,7 +2763,7 @@ def revision_enact(R, a):
             write_shared(subjects)
     print(f"\nEnacted. check: {'ok' if ok else 'FAILED (run `memory.py check all`)'}; the views are rebuilt. What was not enacted is in "
           f"{os.path.relpath(R.dir, ROOT)}/provisional/.\nNext: where Lean changed, `memory.py verify all`; publish the workspace so the "
-          f"provisional text stays in its history; then `memory.py revision close {R.name}` before this tree goes to main.")
+          f"provisional text stays in its history; then in a Git checkout of the published commit run `memory.py revision close {R.name}` before this tree goes to main.")
     sys.exit(0 if ok else 1)
 
 
@@ -2816,19 +2816,72 @@ def revision_reopen(R, a):
     print(f"revision '{R.name}' is open again: the provisional text is back in the tree. Run `memory.py build all` for the views.")
 
 
+def published_revision(R):
+    """Require a recoverable copy of every file, including ignored and untracked material."""
+    def refuse(reason):
+        sys.exit(f"Cannot close {R.name}: {reason}. Revision retained. Publish the complete workspace, "
+                 "then fetch and check out that published commit in Git and run close there.")
+
+    def git(*args):
+        result = subprocess.run(["git", "-C", ROOT, *args], capture_output=True)
+        if result.returncode:
+            refuse("cannot verify the published Git snapshot")
+        return result.stdout
+
+    try:
+        if not os.path.exists(os.path.join(ROOT, ".git")):
+            refuse("this workspace has no Git metadata")
+        commit = git("rev-parse", "--verify", "HEAD").strip().decode("ascii")
+        refs = git("for-each-ref", "--contains", commit, "--format=%(refname)", "refs/remotes/")
+        if not refs.strip():
+            refuse("HEAD is absent from the fetched remote branches")
+        rel = os.path.relpath(R.dir, ROOT)
+        snapshot = {}
+        for row in git("ls-tree", "-r", "-z", commit, "--", rel).split(b"\0"):
+            if row:
+                meta, path = row.split(b"\t", 1)
+                mode, kind, oid = meta.split()
+                if kind != b"blob" or mode not in (b"100644", b"100755"):
+                    refuse("unsupported entry in revision")
+                snapshot[os.fsdecode(path)] = oid.decode("ascii")
+        if not snapshot:
+            refuse("HEAD has no revision snapshot")
+        def fail_read(err):
+            raise err
+        if os.path.islink(R.dir) or os.path.islink(REVISIONS):
+            refuse("revision path is a symlink")
+        for parent, dirs, files in os.walk(R.dir, onerror=fail_read):
+            if any(os.path.islink(os.path.join(parent, d)) for d in dirs):
+                refuse("revision contains a linked directory")
+            for name in files:
+                path = os.path.join(parent, name)
+                key = os.path.relpath(path, ROOT)
+                oid = snapshot.pop(key, None)
+                if not oid or os.path.islink(path) or not os.path.isfile(path):
+                    refuse(f"unpublished or unsupported file {key}")
+                with open(path, "rb") as f:
+                    if f.read() != git("cat-file", "blob", oid):
+                        refuse(f"unpublished edit in {key}")
+        if snapshot:
+            refuse("revision files differ from HEAD")
+        return commit
+    except OSError as err:
+        refuse(str(err))
+
+
 def revision_close(R, a):
     if R.man["state"] != "enacted":
         sys.exit(f"revision '{R.name}' is open: closing it now would pass provisional text off as settled. Settle what is "
                  f"settled and run `memory.py revision enact {R.name} --by WHO` first (with nothing settled, the tree returns to its base).")
     e = R.man.get("enacted") or {}
+    saved = published_revision(R)
     print(f"closing revision '{R.name}' (commission {R.man.get('commission') or '-'}), enacted {e.get('on')} by {e.get('by')}:")
     print("  applied: " + (", ".join(e.get("applied", [])) or "nothing"))
     print("  not enacted: " + (", ".join(e.get("returned", [])) or "nothing"))
     shutil.rmtree(R.dir)
     if os.path.isdir(REVISIONS) and not os.listdir(REVISIONS):
         os.rmdir(REVISIONS)
-    print("the revision directory is removed. Its record and the provisional text remain only where the tree was published "
-          "before this (in a Lab workspace: the history of `lab/<workspace>`).")
+    print(f"Revision removed. Recover the record and provisional text from Git commit {saved}.")
 
 
 def cmd_revision(a):
