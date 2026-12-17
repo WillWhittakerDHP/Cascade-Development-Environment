@@ -16,10 +16,11 @@ import Research.B047.DirectedFiniteLocal
 * `RR18.LocalHull.inter_hull_eq_R`: `Γ ∩ H u D = R Γ proj (E proj D)` (any carrier, any windows);
   `relLocal_iff_recovery`: window-local presentability of `C` on `Γ` is recovery of `C ∩ Γ`.
 * `AnswerPreservation` is stated over `Recon.E/R` themselves (its own copies were merged into them).
-* `Compact.extend_finite`, `realized_canon_univ_finite`, `glue_iff_jd_finite`: with finite value
+* `Compact.extend_finite`, `glue_iff_jd_finite`: with finite value
   types, on all finite windows of an ARBITRARY type `Q` (no countability), every pairwise
-  compatible family is realized in the full product by its canonical candidate, so gluing is
-  the join dependency (Tychonoff).
+  compatible family is realized in the full product by its canonical candidate
+  (`Research.B047.DirectedFiniteLocal.realized_W_of_finite`, which needs only finite local sets;
+  `extend_finite` is the Tychonoff proof of the extension step), so gluing is the join dependency.
 -/
 
 set_option autoImplicit false
@@ -107,14 +108,6 @@ theorem extend_finite [∀ p, Finite (V p)] {e : ∀ F : Finset Q, Set (∀ p : 
         show res (W F) g ∈ e F
         rw [this]; exact hw)
   exact ⟨g, fun F => Set.mem_iInter.1 hg F, hgK⟩
-
-theorem realized_canon_univ_finite [∀ p, Finite (V p)] (e : ∀ F : Finset Q, Set (∀ p : W F, V p))
-    (hc : PairwiseCompatible W e) : Realized Set.univ W e (canon Set.univ W e) := by
-  refine ⟨Set.subset_univ _, fun K => Set.Subset.antisymm ?_ ?_⟩
-  · rintro _ ⟨s, hs, rfl⟩; exact hs.2 K
-  · intro z hz
-    obtain ⟨g, hg, hgz⟩ := extend_finite hc K z hz
-    exact ⟨g, ⟨trivial, hg⟩, hgz⟩
 
 
 /-- **Finite value types: gluing is the join dependency on all finite windows of any type.** -/

@@ -2037,7 +2037,7 @@
     "CascadeMemory/Successor/Research/B004/Progress.lean": 1
    },
    "why": "Same conclusion under [Nonempty A] and under the exact hypothesis Nonempty A ∨ Nonempty O: only the hypotheses differed, so the cases went into one theorem under the unprimed name (by_cases on Nonempty A); the in-file caller passes Or.inl inferInstance.",
-   "commit": "PENDING",
+   "commit": "5cd5cb4fe7594c2e973671c0a507a6f915ee7f08",
    "class": "special_case",
    "scope": "unconditional"
   },
@@ -2061,7 +2061,7 @@
     "CascadeMemory/Successor/Research/B012/WitnessBound.lean": 1
    },
    "why": "Same conclusion under [Nonempty Y] and under the exact hypothesis Nonempty Y ∨ 1 ≤ k: one theorem with the cases in it, under the unprimed name; exists_small_certificate passes Or.inl inferInstance.",
-   "commit": "PENDING",
+   "commit": "5cd5cb4fe7594c2e973671c0a507a6f915ee7f08",
    "class": "special_case",
    "scope": "unconditional"
   },
@@ -2076,6 +2076,204 @@
    "family": "G-b096dc2dee200ad2",
    "decision": "justified-difference",
    "why": "PoolingCertificates.wins_iff is the deliberately named one-line corollary (B := fun _ => True) of the general statement and is used as such by Critic/PoolingCertificatesReview.wins_iff_orig; kept as a one-line consequence.",
+   "class": "special_case",
+   "scope": "unconditional"
+  },
+  {
+   "family": "G-2bf8c6ebde98980c",
+   "decision": "merged",
+   "survivor": {
+    "name": "Research.B047.DirectedFiniteLocal.realized_W_of_finite",
+    "file": "CascadeMemory/Successor/Research/B047/DirectedFiniteLocal.lean"
+   },
+   "deleted": [
+    {
+     "name": "Research.B026.Critic.Compact.realized_canon_univ_finite",
+     "file": "CascadeMemory/Successor/Research/Critic/ReconBridges.lean",
+     "kind": "theorem"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [
+    {
+     "name": "Research.B026.Factor.CountableChain.realized_canon_univ_countable",
+     "why": "Justified difference: countable index type versus finite local sets are independent sufficient conditions with different proofs (chain extension vs. directed finite choice); neither implies the other, and the countable one is used by CountableChain.free upstream of B047."
+    }
+   ],
+   "callers_rewritten": {},
+   "why": "Finite value types make every local set on a finite window finite, so realized_canon_univ_finite was the special case of realized_W_of_finite (finite local sets, any values); it had no users and is deleted. extend_finite stays as the Tychonoff proof of the extension step.",
+   "commit": "PENDING",
+   "class": "special_case",
+   "scope": "unconditional"
+  },
+  {
+   "family": "G-2e9c54d82406808c",
+   "decision": "merged",
+   "survivor": {
+    "name": "Research.WindowGluing.Triangle.third",
+    "file": "CascadeMemory/Successor/Research/WindowGluing.lean"
+   },
+   "deleted": [
+    {
+     "name": "RelativeSplit.Bool3.fin3_third",
+     "file": "CascadeMemory/Successor/Research/RelativeSplitThreeCoords.lean",
+     "kind": "theorem"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {
+    "CascadeMemory/Successor/Research/RelativeSplitThreeCoords.lean": 1
+   },
+   "why": "fin3_third (with i ≠ j) is the special case of Triangle.third (no hypothesis). RelativeSplitThreeCoords now imports Research.WindowGluing and uses the general lemma.",
+   "commit": "PENDING",
+   "class": "special_case",
+   "scope": "unconditional"
+  },
+  {
+   "family": "G-54e0bef3815e8302",
+   "decision": "merged",
+   "survivor": {
+    "name": "B004.Progress.Acq.upGrows",
+    "file": "CascadeMemory/Successor/Research/B004/Progress.lean"
+   },
+   "deleted": [
+    {
+     "name": "B004.CriticProgress.acq_upGrows_any",
+     "file": "CascadeMemory/Successor/Research/B004/CriticProgress.lean",
+     "kind": "theorem"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {
+    "CascadeMemory/Successor/Research/B004/Progress.lean": 1
+   },
+   "why": "The critic's version without Γ' ⊆ Γ is the general theorem; Acq.upGrows now is that statement (hypothesis dropped, critic's proof), the critic copy is deleted and the one caller drops the argument.",
+   "commit": "PENDING",
+   "class": "special_case",
+   "scope": "unconditional"
+  },
+  {
+   "family": "G-8463395ad800fcac",
+   "decision": "merged",
+   "survivor": {
+    "name": "Research.WindowGluing.glue_of_jd",
+    "file": "CascadeMemory/Successor/Research/WindowGluing.lean"
+   },
+   "deleted": [
+    {
+     "name": "Research.B026.Factor.glue_of_jd_cover",
+     "file": "CascadeMemory/Successor/Research/B026/Factor.lean",
+     "kind": "theorem"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {},
+   "why": "glue_of_jd_cover was glue_of_jd under two extra hypotheses (cover, NeZero n), with no users; its proof via the factorization is kept as an unnamed example (a second proof of the survivor for covers).",
+   "commit": "PENDING",
+   "class": "special_case",
+   "scope": "unconditional"
+  },
+  {
+   "family": "G-ac7c8e9992330370",
+   "decision": "merged",
+   "survivor": {
+    "name": "B004.OverlapResolution.pairwiseWitnessed_iff",
+    "file": "CascadeMemory/Successor/Research/B004/OverlapResolution.lean"
+   },
+   "deleted": [
+    {
+     "name": "B005.CriticB004.pairwiseWitnessed_iff_noDown",
+     "file": "CascadeMemory/Successor/Research/B005/CriticB004Progress.lean",
+     "kind": "theorem"
+    },
+    {
+     "name": "B004.OverlapResolution.Tri_not_pairwiseWitnessed'",
+     "file": "CascadeMemory/Successor/Research/B004/OverlapResolution.lean",
+     "kind": "theorem"
+    },
+    {
+     "name": "B004.OverlapResolution.partIssue_pairwiseWitnessed'",
+     "file": "CascadeMemory/Successor/Research/B004/OverlapResolution.lean",
+     "kind": "theorem"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {
+    "CascadeMemory/Successor/Research/B004/OverlapResolution.lean": 2,
+    "CascadeMemory/Successor/Research/Choice/Transversal.lean": 1
+   },
+   "why": "The critic's statement without downward closure is the general one. pairwiseWitnessed_iff now carries no downward-closure hypothesis (direct proof: an obstruction of size ≤ 2 inside Γ is itself a pair of Γ); the critic's proof through the k-witnessed hierarchy is kept as an unnamed example. The two primed re-proofs in the same file (same statements as Tri_not_pairwiseWitnessed and the finite case of partIssue_pairwiseWitnessed) became unnamed examples.",
+   "commit": "PENDING",
+   "class": "special_case",
+   "scope": "unconditional"
+  },
+  {
+   "family": "G-f503c792b755d4d7",
+   "decision": "merged",
+   "survivor": {
+    "name": "B004.OverlapResolution.not_mem_iff_exists_obstruction",
+    "file": "CascadeMemory/Successor/Research/B004/OverlapResolution.lean"
+   },
+   "deleted": [
+    {
+     "name": "B004.CriticProbes.not_mem_iff_exists_obstruction_of_finite",
+     "file": "CascadeMemory/Successor/Research/B004/CriticProbes.lean",
+     "kind": "theorem"
+    },
+    {
+     "name": "B004.Progress.exists_obstruction_of_not_mem",
+     "file": "CascadeMemory/Successor/Research/B004/Progress.lean",
+     "kind": "theorem"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [
+    {
+     "name": "B004.OverlapResolution.exists_obstruction_of_not_mem",
+     "why": "forward half, which needs no downward closure (so it is not a half of the iff under the same hypotheses)"
+    }
+   ],
+   "callers_rewritten": {
+    "CascadeMemory/Successor/Research/B004/OverlapResolution.lean": 2,
+    "CascadeMemory/Successor/Research/B004/Progress.lean": 1,
+    "CascadeMemory/Successor/Research/B013/ObstructionDuality.lean": 1,
+    "CascadeMemory/Successor/Research/Choice/Transversal.lean": 1
+   },
+   "why": "The critic's version (finiteness on the state Γ, any situation type) is the general theorem; not_mem_iff_exists_obstruction now is that statement, split into exists_obstruction_of_not_mem (finite Γ, no downward closure; the critic's induction) and the iff. Progress's [Finite W] copy of the forward half is deleted in favour of it; callers pass Set.toFinite.",
+   "commit": "PENDING",
+   "class": "special_case",
+   "scope": "unconditional"
+  },
+  {
+   "family": "G-9e163564c9faf1b6",
+   "decision": "merged",
+   "survivor": {
+    "name": "Research.B065.WindowRealization.exact_of_countable_infinite",
+    "file": "CascadeMemory/Successor/Research/B065/WindowRealization.lean"
+   },
+   "deleted": [
+    {
+     "name": "Research.B065.WindowRealization.exact_of_finite_windows_values",
+     "file": "CascadeMemory/Successor/Research/B065/WindowRealization.lean",
+     "kind": "theorem"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {},
+   "why": "Finite value types are the case 'no infinite value type' of exact_of_countable_infinite; the named special case had no users. Its proof (via closed local sets) is kept as an unnamed example, the consistency check against B047 it was written as.",
+   "commit": "PENDING",
+   "class": "special_case",
+   "scope": "unconditional"
+  },
+  {
+   "family": "G-a639b3a4fff6f40c",
+   "decision": "justified-difference",
+   "why": "Lead does not hold. free_of_finite_windows_values (finite windows, finite value types, ANY index type) is not an instance of WindowCofinality.free_of_cofinal (countably cofinal cover): the finite windows of an uncountable type are not countably cofinal, which is exactly the case B047 adds. Independent sufficient conditions; both kept.",
    "class": "special_case",
    "scope": "unconditional"
   }

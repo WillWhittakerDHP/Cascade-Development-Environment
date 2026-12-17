@@ -54,7 +54,7 @@ theorem obstruction_certificates [Finite W] {I : Issue W} (hI : IsLowerSet (I : 
         {S | IsObstruction I S} ∪ {S | Maximal (· ∈ I) S} ⊆ D) := by
   refine ⟨isObstruction_iff_mem_minimals_compl I, fun Γ => ⟨fun hΓ => ?_, ?_⟩,
     determines_lowerIssue_iff hI⟩
-  · obtain ⟨S, hSΓ, hS⟩ := exists_obstruction_of_not_mem hΓ
+  · obtain ⟨S, hSΓ, hS⟩ := exists_obstruction_of_not_mem (Set.toFinite Γ) hΓ
     exact ⟨S, hSΓ, hS, (kWitnessed_iff k I).1 hk S hS⟩
   · rintro ⟨S, hSΓ, hS, -⟩ hΓ
     exact hS.1 (hI hSΓ hΓ)

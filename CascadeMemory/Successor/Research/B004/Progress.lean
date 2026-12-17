@@ -129,15 +129,6 @@ section P2
 variable {W : Type}
 
 
-/-- Over finite `W`, any non-member contains an obstruction (no downward closure needed). -/
-theorem exists_obstruction_of_not_mem [Finite W] {I : Issue W} {Γ : Set W} (hΓ : Γ ∉ I) :
-    ∃ S ⊆ Γ, IsObstruction I S := by
-  obtain ⟨S, ⟨hSΓ, hSI⟩, hmin⟩ :=
-    (wellFounded_lt (α := Set W)).has_min {S | S ⊆ Γ ∧ S ∉ I} ⟨Γ, subset_rfl, hΓ⟩
-  refine ⟨S, hSΓ, hSI, fun T hT => ?_⟩
-  by_contra hTI
-  exact hmin T ⟨hT.subset.trans hSΓ, hTI⟩ hT
-
 /-- **P2.** Over finite `W`, `I` is k-witnessed iff every obstruction has at most `k` elements.
 No downward closure and no condition on `∅` are needed. -/
 theorem kWitnessed_iff [Finite W] (k : ℕ) (I : Issue W) :
@@ -154,7 +145,7 @@ theorem kWitnessed_iff [Finite W] (k : ℕ) (I : Issue W) :
     omega
   · intro h Γ hT
     by_contra hΓ
-    obtain ⟨S, hSΓ, hS⟩ := exists_obstruction_of_not_mem hΓ
+    obtain ⟨S, hSΓ, hS⟩ := exists_obstruction_of_not_mem (Set.toFinite Γ) hΓ
     apply hS.1
     apply hT S hSΓ
     rw [← (Set.toFinite S).cast_ncard_eq]
@@ -340,12 +331,15 @@ theorem exShrinks_iff (R : M → A → Prop) {Γ Γ' : Set M} (h : Γ' ⊆ Γ) :
   rw [Set.ssubset_iff_of_subset (exImg_mono R h)]
   rfl
 
-/-- **P3, (a) ⇒ (b).** Acquisition strictly enlarges `up` (from `∅` to nonempty). -/
-theorem Acq.upGrows {R : M → A → Prop} {Γ Γ' : Set M} (h : Γ' ⊆ Γ) (ha : Acq R Γ Γ') :
+/-- **P3, (a) ⇒ (b).** Acquisition strictly enlarges `up` (from `∅` to nonempty).  No `Γ' ⊆ Γ`
+is needed. -/
+theorem Acq.upGrows {R : M → A → Prop} {Γ Γ' : Set M} (ha : Acq R Γ Γ') :
     UpGrows R Γ Γ' := by
-  rw [upGrows_iff R h]
   obtain ⟨a, ha'⟩ := ha.2
-  exact ⟨a, ha', fun h' => ha.1 ⟨a, h'⟩⟩
+  have hup : up R Γ = ∅ := Set.eq_empty_iff_forall_notMem.2 fun b hb =>
+    ha.1 ⟨b, fun m hm => hb hm⟩
+  rw [UpGrows, hup]
+  exact Set.empty_ssubset.2 ⟨a, fun m hm => ha' m hm⟩
 
 /-- **P3, (b) ⇒ `Γ'` resolves.**  Growth of `up` needs a response at the end. -/
 theorem UpGrows.mem {R : M → A → Prop} {Γ Γ' : Set M} (hb : UpGrows R Γ Γ') :
@@ -362,7 +356,7 @@ theorem UpGrows.mem_of_not_acq {R : M → A → Prop} {Γ Γ' : Set M} (hb : UpG
 /-- **P3, the impossible patterns** `(a, ¬b, c)` and `(a, ¬b, ¬c)`. -/
 theorem not_acq_and_not_upGrows {R : M → A → Prop} {Γ Γ' : Set M} (h : Γ' ⊆ Γ) :
     ¬ (Acq R Γ Γ' ∧ ¬ UpGrows R Γ Γ') :=
-  fun ⟨ha, hb⟩ => hb (ha.upGrows h)
+  fun ⟨ha, hb⟩ => hb ha.upGrows
 
 /-- A two-situation relation: `R 0 = {0,1}`, `R 1 = {0,2}`. -/
 def Rftt (m : Fin 2) (a : Fin 3) : Prop := a = 0 ∨ a.val = m.val + 1

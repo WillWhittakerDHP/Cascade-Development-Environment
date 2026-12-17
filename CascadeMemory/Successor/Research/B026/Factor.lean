@@ -16,7 +16,7 @@ extraction/reconstruction connection `Research/B026/Recon.lean`.
    locally attainable from `S` and `hullX S U ⊆ S`, realization in `univ` gives realization of `e` in
    `S` by `canon S U e`.  Factorization (`glue_iff_jd_and_free`): for a cover with `Nonempty ι`,
    `Glue S U ↔ JD S U ∧ FreeRealization S U`.  No running intersection.  Corollaries: running
-   intersection (`glue_of_jd_cover`), the triangle (`Triangle.univ_jd_not_free`,
+   intersection (a second proof of `glue_of_jd` for covers), the triangle (`Triangle.univ_jd_not_free`,
    `Triangle.diag_jd_and_free`).
 3. `Uncountable`: on an uncountable `Q` with windows all finite subsets and values `ℕ`, the family
    "injective on the window" is locally attainable and pairwise compatible but has no realization in
@@ -128,8 +128,9 @@ theorem free_of_running {n : ℕ} {S : Set (∀ p, V p)} {U : Fin n → Set P}
     (hRI : RunningIntersection U) : FreeRealization S U :=
   fun e hA hc => ⟨_, realized_canon_univ hRI e (locallyAttainable_univ hA) hc⟩
 
-/-- **Corollary**: `glue_of_jd` for covers, via the factorization and the free-product case. -/
-theorem glue_of_jd_cover {n : ℕ} [NeZero n] {S : Set (∀ p, V p)} {U : Fin n → Set P}
+/-- **Second proof of `Research.WindowGluing.glue_of_jd` for covers**, via the factorization and the
+free-product case (the theorem itself needs neither the cover nor `NeZero n`). -/
+example {n : ℕ} [NeZero n] {S : Set (∀ p, V p)} {U : Fin n → Set P}
     (hcov : ∀ p, ∃ i, p ∈ U i) (hRI : RunningIntersection U) (hJ : JD S U) : Glue S U :=
   (glue_iff_jd_and_free hcov).mpr ⟨hJ, free_of_running hRI⟩
 

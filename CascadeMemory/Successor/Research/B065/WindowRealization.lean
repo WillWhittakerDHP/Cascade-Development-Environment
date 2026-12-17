@@ -161,8 +161,9 @@ theorem exact_of_finite_closed [∀ p, TopologicalSpace (V p)] [∀ p, DiscreteT
   exact_of_compact_closed hd hv hcl hc
 
 /-- Consistency check against B047: with finite windows and finite discrete value types every
-local set is closed, so every compatible family is exactly realized. -/
-theorem exact_of_finite_windows_values [∀ p, Finite (V p)] (hd : Directed (· ⊆ ·) U)
+local set is closed, so every compatible family is exactly realized.  (This is the case "no
+infinite value type" of `exact_of_countable_infinite` below; kept unnamed as the second proof.) -/
+example [∀ p, Finite (V p)] (hd : Directed (· ⊆ ·) U)
     (hv : ∀ p, ∃ i, p ∈ U i) (hfin : ∀ i, (U i).Finite)
     {e : ∀ i, Set (∀ p : U i, V p)} (hc : PairwiseCompatible U e) : ExactlyRealized U e := by
   letI : ∀ p, TopologicalSpace (V p) := fun _ => ⊥

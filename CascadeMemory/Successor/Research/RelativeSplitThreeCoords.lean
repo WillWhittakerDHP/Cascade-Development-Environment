@@ -1,4 +1,5 @@
 import Mathlib
+import Research.WindowGluing
 
 /-!
 # Relative AND / OR splits of a partial criterion on a threefold product
@@ -297,8 +298,6 @@ theorem setc_eq_of_crd (a b c : Fin 3) (hab : a ≠ b) (hac : a ≠ c) (hbc : b 
 
 theorem fin3_cover : ∀ i j k m : Fin 3, i ≠ j → i ≠ k → j ≠ k → m = i ∨ m = j ∨ m = k := by
   decide
-
-theorem fin3_third : ∀ i j : Fin 3, i ≠ j → ∃ k, k ≠ i ∧ k ≠ j := by decide
 
 theorem fin3_other : ∀ i : Fin 3, ∃ m, m ≠ i := by decide
 
@@ -671,7 +670,7 @@ theorem classification (Γ : Set B3) (Q : B3 → Bool) :
       exfalso
       obtain ⟨m, hm⟩ := fin3_other i
       exact excl_at hA hO (hF i) (hF m) hm
-    · obtain ⟨k, hki, hkj⟩ := fin3_third i j hij
+    · obtain ⟨k, hki, hkj⟩ := Research.WindowGluing.Triangle.third i j
       exact ⟨i, j, k, hij, Ne.symm hki, Ne.symm hkj,
         roleForm_of_splits hij (Ne.symm hki) (Ne.symm hkj) hA hO (hF i) (hF j) (hF k)⟩
   · rintro ⟨i, j, k, hij, hik, hjk, pl, ph, pz, hR⟩
