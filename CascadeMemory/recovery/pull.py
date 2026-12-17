@@ -242,14 +242,16 @@ def pass_over(lab, cache, seeds, head, workers, log):
     return route, missing, aliases, reread
 
 
-def fill_sections(lab, cache, ids, workers, log, refresh_reviews_of=()):
-    """Sources and revisions for every record that lacks them (or whose reviews can only be read there and the head
-    moved). Returns how many section reads were made."""
+def fill_sections(lab, cache, ids, head, workers, log):
+    """Sources and revisions for every record that lacks them. A retired record's reviews are given only with its
+    revisions, so those are read again when the head has moved since they were read. Returns the reads made."""
     todo = []
     for rid in ids:
         e = load_entry(cache, rid)
         for part in ("sources", "revisions"):
-            if part not in e or (part == "revisions" and rid in refresh_reviews_of):
+            stale = (part == "revisions" and "reviews" not in (e["get"].get("record") or {})
+                     and e.get("revisions_head") != head)
+            if part not in e or "error" in (e[part] or {}) or stale:
                 todo.append((rid, part))
 
     def one(job):
@@ -267,6 +269,8 @@ def fill_sections(lab, cache, ids, workers, log, refresh_reviews_of=()):
     for rid, parts in by_id.items():
         e = load_entry(cache, rid)
         e.update(parts)
+        if "revisions" in parts:
+            e["revisions_head"] = head
         save_entry(cache, e)
     return len(todo)
 
@@ -365,10 +369,7 @@ def pull_records(lab, cache, workers, log):
         log(f"  the head moved to {after['head'][:12]} during the pass: reading again to compare")
     else:
         raise LabError(f"the memory's head moved during each of {MAX_PASSES} passes; no pass is pinned to one commit")
-    moved = len(passes) > 1 or any(p["records_read_again"] for p in passes)
-    no_reviews = [rid for rid in route if "reviews" not in ((load_entry(cache, rid)["get"].get("record")) or {})]
-    section_reads = fill_sections(lab, cache, sorted(route), workers, log,
-                                  refresh_reviews_of=set(no_reviews) if moved else ())
+    section_reads = fill_sections(lab, cache, sorted(route), head, workers, log)
     final = lab.call("research_status", attributed=False)
     entries = [load_entry(cache, rid) for rid in sorted(route)]
     return {"head": head, "status": status, "status_after": final, "register": register, "current": current,
