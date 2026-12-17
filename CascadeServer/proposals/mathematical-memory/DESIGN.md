@@ -4,11 +4,11 @@ This is the working design for a research system that can use and revise what Ca
 
 Build the maintained mathematics alongside the existing deck. Reuse the server, Lean tooling, structural instruments, case bank, Laboratory, Library, workspaces and recovery facilities. Adapt retrieval, editing, the Atlas and investigator guidance to the maintained mathematics. The immediate priority is [population-wide consolidation](#12-population-wide-consolidation). Consolidate formal mathematics first, preserve the inherited prose for later reconciliation, and hold subject investigations during that pass. This design confers no operating authority. Will decides production cutover and foundation adoption separately.
 
-## 1. The decision in brief
+## 1. What the environment must support
 
 Maintain coherent developments that someone can use to answer a question. Give each construction one maintained definition where the mathematics permits it, each substantive declaration one principal explanatory home, and each claim grounds that can be checked at the point of use. Preserve unanswered questions, alternative arguments, counterexamples and interpretive limits alongside the results they qualify. Generate readings, coverage and work lists from the maintained sources.
 
-Judge the design by what a reader can reason through, what can be withdrawn without losing independent grounds, and what can safely disappear from current use. Keep recovery verified and use bounded checks. Storage, packaging, APIs, indexes and algorithms are engineering choices within those requirements.
+Judge the design by what a reader can reason through, what can be withdrawn without losing independent grounds, and what can safely disappear from current use. Keep recovery verified and use bounded checks. Storage, packaging, APIs, indexes and algorithms are engineering choices within those requirements. The agent’s container is disposable. Computation on the mathematical corpus belongs on the server. A fresh agent must be able to find the exact inputs, resume a pending edit and check what another agent actually verified.
 
 ## 2. A worked inquiry
 
@@ -42,7 +42,7 @@ Vary one factor at a time where it can change the reasoning.
 
 ### Three distinct failures
 
-Check inference in Lean under the actual assumptions. Check interpretation by examining how visibility, duration, detection, loading and the possible sources connect the model to the house. Seek field judgment on consequential premises and keep applications conditional while those premises are open. Check implementation in the Laboratory against a small case with a known result. A checked inference and a faithful interpretation still leave room for an implementation error.
+Check inference in Lean under the actual assumptions. Check interpretation by examining how visibility, duration, detection, loading and the possible sources connect the model to the house. Seek field judgment on consequential premises and keep applications conditional while those premises are open. Check implementation in the Laboratory against a small case with a known result. A checked inference and a faithful interpretation still leave room for an implementation error. Use reusable investigative instruments to examine the mathematics and separate implementation trials to compare ways to perform a computation. Both belong in the Laboratory.
 
 ## 3. The maintained mathematics
 
@@ -96,7 +96,7 @@ Will chooses the phenomenon, intended use, resource limits and consequential tra
 | C · Consolidating | Reconstruct a bounded treatment with access to its inherited mathematics. Answer for coherence, economy, coverage and release recommendations. |
 | D · Deploying | Apply checked results under explicit premises, exercise relevant changes and withdrawals, and return mathematical consequences to their home. |
 
-Contribution, independent judgment and enactment are distinct responsibilities. An author cannot independently review their own repair. The lead settles routine editorial choices. Keep mathematical disagreements explicit and refer decisions about purpose, cost, acceptable loss and adoption to Will. Preserve RECORD, PRESERVE, DIGEST and ENACT as distinct operations. Check at compaction for missing discoveries, dissent and unfinished work.
+Apply the [standing resolution rule](https://github.com/WillWhittakerDHP/Cascade-Development-Environment/blob/main/GUIDANCE/README.md#conclusions-and-resolution) at the scope claimed. A review of one passage alone cannot establish a broader conclusion. Contribution, independent judgment and enactment are distinct responsibilities. An author cannot independently review their own repair. The lead settles routine editorial choices. Keep mathematical disagreements explicit and refer decisions about purpose, cost, acceptable loss and adoption to Will. Preserve RECORD, PRESERVE, DIGEST and ENACT as distinct operations. Check at compaction for missing discoveries, dissent and unfinished work.
 
 <a name="11-phase-c-takes-up-a-subject"></a>
 
@@ -114,7 +114,7 @@ Before risking production data, use [the Owner's copy and key drill](../../RECOV
 
 ## 8. Cost and testing limits
 
-Prefer deterministic operations, incremental builds, existing instruments and focused exception lists. Run cheap invariants over the affected population. Exercise changed behavior with a representative edit, partial answer, dependency withdrawal or concurrent change as relevant. For a practical application, use discriminating variations from the worked inquiry. Expand testing for a specific failure, a material uncovered risk or an explicit requirement. Agree a spending boundary with Will and flag a material overrun before incurring it.
+Prefer deterministic operations, incremental builds, existing instruments and focused exception lists. Run cheap invariants over the affected population. Exercise changed behavior with a representative edit, partial answer, dependency withdrawal or concurrent change as relevant. For a practical application, use discriminating variations from the worked inquiry. Expand testing for a specific failure, a material uncovered risk or an explicit requirement. Respect agreed spending limits and flag a material overrun before incurring it.
 
 ## 12. Population-wide consolidation
 
