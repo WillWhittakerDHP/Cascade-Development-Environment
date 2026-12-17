@@ -391,6 +391,83 @@
    },
    "why": "accept/withdraw of a named report (B020) and admit/withdraw of a ground (B027) are one notion; it now lives in the new neutral module Research/AdmitWithdraw.lean (Mathlib only), imported by both, so neither line of work imports the other",
    "commit": ""
+  },
+  {
+   "family": "E-cb200340930b44f9",
+   "class": "equivalence_proof",
+   "decision": "merged",
+   "scope": "one construction at two arguments: StepMonotone is StepDet over the finite families (stepDet_finite_iff_monotone); the old conditional equivalence (every Ψ-type finite) is now the statement that the two classes of families agree under that condition",
+   "survivor": {
+    "name": "B027.HistoryRecords.StepDet",
+    "file": "CascadeMemory/Successor/Research/B027/HistoryRecords2.lean"
+   },
+   "deleted": [
+    {
+     "name": "B027.HistoryRecords.StepMonotone",
+     "file": "CascadeMemory/Successor/Research/B027/HistoryRecords2.lean",
+     "kind": "definition"
+    },
+    {
+     "name": "B027.JointRecordStep.MonoLump",
+     "file": "CascadeMemory/Successor/Research/B027/JointRecordStepExactness.lean",
+     "kind": "definition (the critic's copy of StepMonotone, same statement up to binder order; the finder had not paired it)"
+    },
+    {
+     "name": "B027.JointRecordStep.determines_iff_mono",
+     "file": "CascadeMemory/Successor/Research/B027/JointRecordStepExactness.lean",
+     "kind": "theorem (finite Ψ: special case of stepDet_univ_iff_finite, which needs only finite types)"
+    },
+    {
+     "name": "B027.JointRecordStep.mono_of_determines",
+     "file": "CascadeMemory/Successor/Research/B027/JointRecordStepExactness.lean",
+     "kind": "theorem (now StepDet.mono; its proof through the families {h,h'} and {h'} is the necessity half of stepDet_finite_iff_monotone)"
+    }
+   ],
+   "bridges_deleted": [
+    "B027.HistoryRecords.stepMonotone_of_stepDet (now StepDet.mono at {H | H.Finite} ⊆ univ)",
+    "B027.HistoryRecords.det_iff_monotone_of_finite (restated as stepDet_univ_iff_finite)"
+   ],
+   "retained": [
+    {
+     "name": "B027.HistoryRecords.StepDet",
+     "why": "now takes the class of families: ∀ H ∈ 𝒞, ∀ H' ∈ 𝒞, D H = D H' → D' H = D' H'; Set.univ is the old StepDet"
+    },
+    {
+     "name": "B027.HistoryRecords.stepDet_finite_iff_monotone",
+     "why": "new characterization that the restatement needs: over the finite families StepDet is the pointwise monotonicity of successor readings in the Ψ-type (the old body of StepMonotone)"
+    },
+    {
+     "name": "B027.HistoryRecords.StepDet.mono",
+     "why": "smaller class of families, weaker condition"
+    },
+    {
+     "name": "B027.HistoryRecords.stepDet_univ_iff_finite",
+     "why": "every Ψ-type finite: all families iff finite families"
+    },
+    {
+     "name": "B027.HistoryRecords.ExChain.monotone_not_enough",
+     "why": "the separating example, now StepDet {H | H.Finite} ∧ ¬ StepDet Set.univ"
+    },
+    {
+     "name": "B027.JointRecordStep.InfEx.mono_not_sufficient",
+     "why": "the critic's second separating example, restated the same way"
+    },
+    {
+     "name": "B027.JointRecordStep.mono_of_lumpable",
+     "why": "reading-level lumpability gives StepDet over the finite families"
+    },
+    {
+     "name": "B027.HistoryRecords.det_iff_stepCover / stepDet_iff_exists_function / exists_typeT_of_stepDet, HistoricalTests.stepDet_iff_finiteCertificate / stepDet_iff_covered",
+     "why": "unchanged statements at Set.univ"
+    }
+   ],
+   "callers_rewritten": {
+    "CascadeMemory/Successor/Research/B027/HistoryRecords2.lean": 12,
+    "CascadeMemory/Successor/Research/B027/JointRecordStepExactness.lean": 6,
+    "CascadeMemory/Successor/Research/B032/FutureTests.lean": 2
+   },
+   "why": "the weaker notion is the same Nerode determinism quantified over fewer families; one definition with the class of families as its parameter keeps both behaviours, the implication (mono), the conditional equivalence and both separating examples. One theorem was added, the sufficiency half of stepDet_finite_iff_monotone (monotone ⇒ determinism over finite families), which the restatement of the separating examples needs. JointRecordStepExactness.lean now imports HistoryRecords2.lean (same line of work, the file whose claim it examines)",
+   "commit": ""
   }
  ]
 }

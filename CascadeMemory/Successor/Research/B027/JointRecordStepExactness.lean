@@ -1,21 +1,26 @@
 import Mathlib
-import Research.B027.HistoryRecords
+import Research.B027.HistoryRecords2
 
-open B027.HistoryRecords (D D' P R adm typeOf)
+open B027.HistoryRecords (D D' P R adm typeOf StepDet stepDet_finite_iff_monotone)
 
 
 /-!
 # B027 · critic-1: when the joint-satisfiability record survives a physical step
 
-Definitions `D`, `D'`, `typeOf` are copied verbatim from `Research/B027/HistoryRecords.lean`
-(workspace `b027-history-records`, namespace `B027.HistoryRecords`).
+Definitions `D`, `D'`, `typeOf` are those of `Research/B027/HistoryRecords.lean` (namespace
+`B027.HistoryRecords`); the step condition is `B027.HistoryRecords.StepDet` of
+`Research/B027/HistoryRecords2.lean`, which this file first stated on its own.
 
-* `determines_iff_mono` (finite `Ψ`): equal old records give equal new records **iff** the set of
-  next readings is monotone in the `Ψ`-type among histories of equal reading.  The candidate's
-  reading-level lumpability (`∃ T, Next z ↔ T (w z)`) is the special case in which the type is
-  ignored; its "richness" hypothesis is what forces that.
-* `mono_of_determines`: the necessity half holds for every `Ψ`.
-* `InfEx.mono_not_sufficient`: for infinite `Ψ` monotonicity is not sufficient (compactness).
+* The critic's exact step condition (finite `Ψ`): equal old records give equal new records **iff**
+  the set of next readings is monotone in the `Ψ`-type among histories of equal reading.  It is now
+  `B027.HistoryRecords.stepDet_univ_iff_finite` (which needs only finite types, so in particular
+  finite `Ψ`) with `stepDet_finite_iff_monotone`: type-monotone lumpability is `StepDet` over the
+  finite families, and the necessity half (any `Ψ`) is `StepDet.mono`; the critic's proof of
+  necessity through the families `{h, h'}` and `{h'}` is the proof of `stepDet_finite_iff_monotone`.
+* `mono_of_lumpable`: the candidate's reading-level lumpability (`∃ T, Next z ↔ T (w z)`) is the
+  special case in which the type is ignored; its "richness" hypothesis is what forces that.
+* `InfEx.mono_not_sufficient`: for infinite `Ψ` monotonicity is not sufficient (compactness); a
+  second witness beside `B027.HistoryRecords.ExChain.monotone_not_enough`, with two next readings.
 * `MarkovEx`: setup-A exactness depends on the attribution domain: on the family of "full"
   attributions `lawful ∩ before A` the reading is exact for a ground that is *not* constant on a
   predecessor set.
@@ -27,95 +32,17 @@ namespace B027.JointRecordStep
 
 open Set
 
-section Copied
-
-variable {Hist Y : Type*}
-
-
-variable {Z Z' Y' : Type*}
-
-
-end Copied
-
 section Exact
 
 variable {Hist Y Z Z' Y' : Type*}
-
-/-- Type-monotone lumpability: among histories of equal reading, a larger `Ψ`-type has at least
-the next readings of a smaller one. -/
-def MonoLump (fin : Hist → Z) (σ : Z → Z' → Prop) (v' : Z' → Y') (w : Z → Y)
-    (Ψ : Set (Set Hist)) : Prop :=
-  ∀ h h' : Hist, w (fin h) = w (fin h') → typeOf Ψ h ⊆ typeOf Ψ h' →
-    ∀ y', (∃ z', σ (fin h) z' ∧ v' z' = y') → ∃ z', σ (fin h') z' ∧ v' z' = y'
-
-/-- Necessity, any `Ψ`. -/
-theorem mono_of_determines (fin : Hist → Z) (σ : Z → Z' → Prop) (v' : Z' → Y') (w : Z → Y)
-    (Ψ : Set (Set Hist))
-    (hdet : ∀ H H' : Set Hist, D (w ∘ fin) Ψ H = D (w ∘ fin) Ψ H' →
-      D' fin σ v' Ψ H = D' fin σ v' Ψ H') :
-    MonoLump fin σ v' w Ψ := by
-  intro h h' hw hsub y' hy
-  have transfer : ∀ F : Finset (Set Hist), ↑F ⊆ Ψ → (∀ ψ ∈ F, h ∈ ψ) → ∀ ψ ∈ F, h' ∈ ψ := by
-    intro F hF hs ψ hψ
-    exact (hsub ⟨hF (Finset.mem_coe.mpr hψ), hs ψ hψ⟩).2
-  have hD : D (w ∘ fin) Ψ {h, h'} = D (w ∘ fin) Ψ {h'} := by
-    funext y
-    ext F
-    constructor
-    · rintro ⟨hF, k, hk, hv, hs⟩
-      rcases hk with rfl | hk
-      · exact ⟨hF, h', rfl, hw.symm.trans hv, transfer F hF hs⟩
-      · rw [Set.mem_singleton_iff] at hk; subst hk
-        exact ⟨hF, k, rfl, hv, hs⟩
-    · rintro ⟨hF, k, hk, hv, hs⟩
-      exact ⟨hF, k, Or.inr hk, hv, hs⟩
-  obtain ⟨z', hσ, hv'⟩ := hy
-  have hmem : (∅ : Finset (Set Hist)) ∈ D' fin σ v' Ψ {h, h'} y' :=
-    ⟨by simp, h, Or.inl rfl, z', hσ, hv', by simp⟩
-  rw [hdet _ _ hD] at hmem
-  obtain ⟨-, k, hk, z'', hσ', hv'', -⟩ := hmem
-  rw [Set.mem_singleton_iff] at hk; subst hk
-  exact ⟨z'', hσ', hv''⟩
-
-/-- **Exact step condition (finite `Ψ`).**  Necessity is `mono_of_determines` (no finiteness);
-sufficiency uses the finiteness of `Ψ`. -/
-theorem determines_iff_mono (fin : Hist → Z) (σ : Z → Z' → Prop) (v' : Z' → Y') (w : Z → Y)
-    (Ψ : Set (Set Hist)) (hΨ : Ψ.Finite) :
-    (∀ H H' : Set Hist, D (w ∘ fin) Ψ H = D (w ∘ fin) Ψ H' →
-      D' fin σ v' Ψ H = D' fin σ v' Ψ H') ↔ MonoLump fin σ v' w Ψ := by
-  refine ⟨mono_of_determines fin σ v' w Ψ, fun hm => ?_⟩
-  have half : ∀ H H' : Set Hist, D (w ∘ fin) Ψ H = D (w ∘ fin) Ψ H' →
-      ∀ y', D' fin σ v' Ψ H y' ⊆ D' fin σ v' Ψ H' y' := by
-    intro H H' hD y' F hFD
-    obtain ⟨hF, h, hh, z', hσ, hv', hs⟩ := hFD
-    have hfin : (typeOf Ψ h).Finite := hΨ.subset (Set.sep_subset _ _)
-    set G := hfin.toFinset with hG
-    have hGD : G ∈ D (w ∘ fin) Ψ H (w (fin h)) := by
-      refine ⟨?_, h, hh, rfl, ?_⟩
-      · intro ψ hψ
-        rw [Finset.mem_coe, hG, Set.Finite.mem_toFinset] at hψ
-        exact hψ.1
-      · intro ψ hψ
-        rw [hG, Set.Finite.mem_toFinset] at hψ
-        exact hψ.2
-    rw [hD] at hGD
-    obtain ⟨-, k, hk, hkv, hks⟩ := hGD
-    have hsub : typeOf Ψ h ⊆ typeOf Ψ k := by
-      intro ψ hψ
-      exact ⟨hψ.1, hks ψ (by rw [hG, Set.Finite.mem_toFinset]; exact hψ)⟩
-    obtain ⟨z'', hσ', hv''⟩ := hm h k hkv.symm hsub y' ⟨z', hσ, hv'⟩
-    exact ⟨hF, k, hk, z'', hσ', hv'', fun ψ hψ =>
-      (hsub ⟨hF (Finset.mem_coe.mpr hψ), hs ψ hψ⟩).2⟩
-  intro H H' hD
-  funext y'
-  exact Set.Subset.antisymm (half H H' hD y') (half H' H hD.symm y')
 
 /-- The candidate's reading-level lumpability is the type-blind special case. -/
 theorem mono_of_lumpable (fin : Hist → Z) (σ : Z → Z' → Prop) (v' : Z' → Y') (w : Z → Y)
     (Ψ : Set (Set Hist)) (T : Y → Y' → Prop)
     (hT : ∀ z y', (∃ z', σ z z' ∧ v' z' = y') ↔ T (w z) y') :
-    MonoLump fin σ v' w Ψ := by
-  intro h h' hw _ y' hy
+    StepDet {H | H.Finite} fin σ v' w Ψ := by
+  rw [stepDet_finite_iff_monotone]
+  intro h h' y' hw _ hy
   exact (hT _ y').mpr (hw ▸ (hT _ y').mp hy)
 
 end Exact
@@ -137,8 +64,9 @@ theorem some_mem_ψ (n m : ℕ) : some m ∈ ψ n ↔ n ≤ m := by
 theorem none_mem_ψ (n : ℕ) : none ∈ ψ n := by
   intro m hm; cases hm
 
-theorem mono : MonoLump id σ id w Ψ := by
-  intro h h' _ hsub y' hy
+theorem mono : StepDet {H | H.Finite} id σ id w Ψ := by
+  rw [stepDet_finite_iff_monotone]
+  intro h h' y' _ hsub hy
   cases h' with
   | none => exact ⟨y', Or.inl rfl, rfl⟩
   | some m' =>
@@ -185,12 +113,11 @@ theorem D'_ne : D' id σ id Ψ (Set.range some) ≠ D' id σ id Ψ Set.univ := b
   · cases h
   · cases h
 
-/-- **Finiteness of `Ψ` cannot be dropped from the sufficiency half of `determines_iff_mono`.** -/
+/-- **Finiteness of the types cannot be dropped from the sufficiency half of
+`B027.HistoryRecords.stepDet_univ_iff_finite`.** -/
 theorem mono_not_sufficient :
-    MonoLump id σ id w Ψ ∧
-      ¬ (∀ H H' : Set (Option ℕ), D (w ∘ id) Ψ H = D (w ∘ id) Ψ H' →
-        D' id σ id Ψ H = D' id σ id Ψ H') :=
-  ⟨mono, fun hdet => D'_ne (hdet _ _ D_eq)⟩
+    StepDet {H | H.Finite} id σ id w Ψ ∧ ¬ StepDet Set.univ id σ id w Ψ :=
+  ⟨mono, fun hdet => D'_ne (hdet _ trivial _ trivial D_eq)⟩
 
 end InfEx
 
