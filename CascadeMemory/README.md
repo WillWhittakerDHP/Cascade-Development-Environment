@@ -137,6 +137,9 @@ memory.py changes withdrawal --against REV     what changed since a commit: stat
                                                (REV is a Git revision, or an earlier facts.json; the other subjects
                                                are read at the same revision, or from the tree the file sits in)
 python3 CascadeMemory/tools/selftest.py      the behaviours above, on a throwaway copy (no Lean needed)
+python3 CascadeMemory/tools/selftest.py matching      what does not depend on one subject's text, on that subject;
+                                               the editing and revision scenarios are written against `withdrawal`
+                                               and are reported as skipped
 ```
 
 `facts.json` is extracted from the compiled declarations: signature, kind, axioms, a hash of each definition, what each statement refers to and what each proof refers to. Statuses in the views are computed from it at build time; no grade is written by hand. A statement is shown as *adopted* (it is in the Cascade release), *research corpus* (elaborated here against the release, not adopted), *recovery*, or *inherited* (an unchanged copy from its pin).

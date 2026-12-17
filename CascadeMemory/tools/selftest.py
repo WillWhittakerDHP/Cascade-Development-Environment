@@ -10,14 +10,28 @@ commitment, records who contributed, ties a review to the version examined, keep
 exactly what was settled.
 
     python3 CascadeMemory/tools/selftest.py [SUBJECT]        (default: withdrawal)
+
+The tool's behaviours are the same for every subject, and the scenarios that edit an account (contributing, answering,
+impact, changed definitions, reviews, revisions) are written against the passages, items and statements of
+`withdrawal`.  Naming another subject runs what does not depend on them, on that subject: its views are current,
+a second home and an unproved statement are refused in it, and the cross-subject and seeding behaviours hold.  The
+rest is reported as skipped, not as passed.
 """
 import filecmp, json, os, shutil, subprocess, sys, tempfile
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 MEM = os.path.dirname(HERE)
 ROOT = os.path.abspath(os.path.join(MEM, ".."))
-SUBJECT = sys.argv[1] if len(sys.argv) > 1 else "withdrawal"
-failures = []
+WRITTEN_FOR = "withdrawal"                # the subject whose passages, items and statements the editing scenarios name
+SUBJECT = sys.argv[1] if len(sys.argv) > 1 else WRITTEN_FOR
+if not os.path.exists(os.path.join(MEM, "subjects", SUBJECT, "subject.json")):
+    sys.exit(f"no subject '{SUBJECT}' under CascadeMemory/subjects/")
+failures, skipped = [], []
+
+
+def skip(what):
+    skipped.append(what)
+    print(f"skip  {what}: written against the passages, items and statements of `{WRITTEN_FOR}`; run without a subject")
 
 
 def run(tmp, *args, expect=0):
@@ -572,6 +586,26 @@ def main():
     check("a statement resting on sorry is refused", "depends on sorry" in out, out)
     shutil.rmtree(tmp)
 
+    if SUBJECT == WRITTEN_FOR:
+        contributing()
+    else:
+        skip("contributing and answering items, dispositions, impact, changed definitions, reviews")
+    cross_subject()
+    seeding()
+    if SUBJECT == WRITTEN_FOR:
+        revising()
+    else:
+        skip("revisions")
+
+    print(f"\n{'FAILED' if failures else 'passed'}: {len(failures)} failure(s)"
+          + (f"; {len(skipped)} group(s) of behaviours not exercised on `{SUBJECT}`" if skipped else ""))
+    for f in failures:
+        print(" -", f)
+    sys.exit(1 if failures else 0)
+
+
+def contributing():
+    """Contribute, answer, dispose; impact; a changed definition; a review outrun by an edit."""
     # 4. contribute, repeat, answer in part, answer in full
     tmp = fresh()
     text = "Selftest question: does the criterion have a form for weighted premises?"
@@ -660,15 +694,6 @@ def main():
     check("a review of a section is outrun by a change in one of its subsections, and keeps its reviewer's full name",
           states[parent]["by"] == "selftest, second reader" and "current" not in line.split("·")[4] and line != "", line or out[-400:])
     shutil.rmtree(tmp)
-
-    cross_subject()
-    seeding()
-    revising()
-
-    print(f"\n{'FAILED' if failures else 'passed'}: {len(failures)} failure(s)")
-    for f in failures:
-        print(" -", f)
-    sys.exit(1 if failures else 0)
 
 
 if __name__ == "__main__":
