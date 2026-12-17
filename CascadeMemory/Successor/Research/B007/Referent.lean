@@ -16,7 +16,7 @@ A follow-up is `Q : A → M → Prop`: `Q a` is the yes/no question asked after 
 Its verdict on a family `Γ` is the pair `verdict (Q a) Γ = (∀ m ∈ Γ, Q a m, ∀ m ∈ Γ, ¬ Q a m)`
 (a pair, not the release's `Field`, so that the empty family — both components true — is
 visible).  Its per-answer ground families are B006's `Dset` for the response relations
-`Qrel Q m a := Q a m` and `Qneg Q m a := ¬ Q a m`.
+`flip Q` (`flip Q m a = Q a m`) and `Qneg Q m a := ¬ Q a m`.
 
 * §1 Valve: `Valve.valve_separation`, `Valve.followup_not_function_of_warrant`,
   `Valve.reply_survival_indep_followup`, `Valve.survival_not_implies`.
@@ -43,18 +43,17 @@ def verdict {M : Type} (φ : M → Prop) (Γ : Set M) : Prop × Prop :=
 section General
 variable {M A P : Type} (base : Set M) (prem : P → M → Prop) (C : Set P) (Q : A → M → Prop)
 
-/-- The follow-up read as a response relation: reply `a` is "accepted" at `m` iff `Q a m`. -/
-def Qrel : M → A → Prop := fun m a => Q a m
-/-- Its negation as a response relation. -/
+/-- The follow-up read as a response relation is `flip Q`: reply `a` is "accepted" at `m` iff
+`Q a m`.  This is its negation as a response relation. -/
 def Qneg : M → A → Prop := fun m a => ¬ Q a m
 
-/-- Per-answer ground family of the follow-up's Yes after reply `a` (B006 `Dset` of `Qrel Q`). -/
-def YesG (a : A) : Set (Set P) := Dset (Qrel Q) base prem C a
+/-- Per-answer ground family of the follow-up's Yes after reply `a` (B006 `Dset` of `flip Q`). -/
+def YesG (a : A) : Set (Set P) := Dset (flip Q) base prem C a
 /-- Per-answer ground family of the follow-up's No after reply `a`. -/
 def NoG (a : A) : Set (Set P) := Dset (Qneg Q) base prem C a
 
 theorem verdict_fst_iff (a : A) (S : Set P) :
-    (verdict (Q a) (fam base prem S)).1 ↔ a ∈ up (Qrel Q) (fam base prem S) := Iff.rfl
+    (verdict (Q a) (fam base prem S)).1 ↔ a ∈ up (flip Q) (fam base prem S) := Iff.rfl
 theorem verdict_snd_iff (a : A) (S : Set P) :
     (verdict (Q a) (fam base prem S)).2 ↔ a ∈ up (Qneg Q) (fam base prem S) := Iff.rfl
 
@@ -73,7 +72,7 @@ theorem no_after_withdraw_iff (a : A) (Y : Set P) :
 /-- The follow-up's Yes on `Γ_S` is the release's exclusion of `False` for the question `Q a`. -/
 theorem yes_iff_excludes (a : A) (S : Set P) :
     (verdict (Q a) (fam base prem S)).1 ↔ Excludes base prem (Q a) {False} S :=
-  mem_up_fam_iff_excludes (Qrel Q) base prem S a
+  mem_up_fam_iff_excludes (flip Q) base prem S a
 
 theorem no_iff_excludes (a : A) (S : Set P) :
     (verdict (Q a) (fam base prem S)).2 ↔ Excludes base prem (fun m => ¬ Q a m) {False} S :=

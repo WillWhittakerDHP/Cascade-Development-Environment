@@ -9,8 +9,9 @@ It is *sufficient* when some strategy chosen from the outcome wins whatever mode
 `Refines R R'`: `R` is at least as informative as `R'` (deterministic post-processing of its outcome
 yields a possible `R'` outcome).
 
-Result: the relation "the outcome names a strategy that wins here" is the weakest sufficient
-calibration: a calibration is sufficient iff it refines it. Among *deterministic* calibrations
+Result: the relation "the outcome names a strategy that wins here" (the *canonical* calibration,
+which is `flip wins`) is the weakest sufficient calibration: a calibration is sufficient iff it
+refines it. Among *deterministic* calibrations
 (partitions of the modes) there need be no weakest one (three-mode example below).
 -/
 
@@ -25,19 +26,18 @@ def Sufficient {O : Type*} (R : M → O → Prop) : Prop :=
 def Refines {O O' : Type*} (R : M → O → Prop) (R' : M → O' → Prop) : Prop :=
   ∃ g : O → O', ∀ m o, R m o → R' m (g o)
 
-/-- The canonical calibration: it reports some strategy that wins in the actual mode. -/
-def canonical : M → S → Prop := fun m π => wins π m
-
-theorem canonical_sufficient : Sufficient wins (canonical wins) :=
+/-- The canonical calibration `flip wins` (it reports some strategy that wins in the actual mode)
+is sufficient. -/
+theorem canonical_sufficient : Sufficient wins (flip wins) :=
   ⟨id, fun _ _ h => h⟩
 
 /-- The canonical calibration can always produce an outcome exactly when `∀ m, ∃ π, wins π m`. -/
-theorem canonical_total_iff : (∀ m, ∃ π, canonical wins m π) ↔ ∀ m, ∃ π, wins π m :=
+theorem canonical_total_iff : (∀ m, ∃ π, flip wins m π) ↔ ∀ m, ∃ π, wins π m :=
   Iff.rfl
 
 /-- Sufficiency is exactly refining the canonical calibration: it is the weakest sufficient one. -/
 theorem sufficient_iff_refines_canonical {O : Type*} (R : M → O → Prop) :
-    Sufficient wins R ↔ Refines R (canonical wins) :=
+    Sufficient wins R ↔ Refines R (flip wins) :=
   Iff.rfl
 
 theorem sufficient_of_refines {O O' : Type*} {R : M → O → Prop} {R' : M → O' → Prop}
@@ -160,9 +160,9 @@ theorem P1_P2_incomparable :
 
 /-- Both partitions refine the canonical (nondeterministic) calibration, which in mode 1
 may answer either "read A" or "read B". -/
-theorem P1_refines_canonical : Refines (graph P1) (canonical wins3) :=
+theorem P1_refines_canonical : Refines (graph P1) (flip wins3) :=
   (sufficient_iff_refines_canonical wins3 _).1 P1_sufficient
-theorem P2_refines_canonical : Refines (graph P2) (canonical wins3) :=
+theorem P2_refines_canonical : Refines (graph P2) (flip wins3) :=
   (sufficient_iff_refines_canonical wins3 _).1 P2_sufficient
 
 end ThreeModes

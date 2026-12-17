@@ -99,6 +99,237 @@
    },
    "why": "'S hits within C' is the adopted Excludes at S ∩ C; the hitting-set form is kept as a characterization theorem of Excludes and downstream statements carry the transversal condition explicitly (ObstructionCatalogue already stated it that way)",
    "commit": ""
+  },
+  {
+   "family": "M-bef796f5bbd01436",
+   "class": "definitional_copy_loose",
+   "decision": "merged",
+   "scope": "unconditional",
+   "survivor": {
+    "name": "flip",
+    "file": "Lean core (Function.flip)"
+   },
+   "deleted": [
+    {
+     "name": "B007.Referent.Qrel",
+     "file": "CascadeMemory/Successor/Research/B007/Referent.lean",
+     "kind": "definition"
+    },
+    {
+     "name": "B042.Calibration.canonical",
+     "file": "CascadeMemory/Successor/Research/B042/Calibration.lean",
+     "kind": "definition"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [
+    {
+     "name": "B042.Calibration.canonical_sufficient / canonical_total_iff / sufficient_iff_refines_canonical / P1_refines_canonical / P2_refines_canonical",
+     "why": "the theorems about the canonical calibration, now stated about flip wins; the prose still calls it the canonical calibration"
+    },
+    {
+     "name": "B007.Referent.Qneg",
+     "why": "the negated response relation is not an argument swap"
+    }
+   ],
+   "callers_rewritten": {
+    "CascadeMemory/Successor/Research/B007/Referent.lean": 4,
+    "CascadeMemory/Successor/Research/B042/Calibration.lean": 6,
+    "CascadeMemory/Successor/Research/B042/CalibrationBoundaries.lean": 2
+   },
+   "why": "both were the argument swap of a binary relation and nothing more; the common named notion the earlier entry said did not exist is flip, and each use is flip at its relation",
+   "commit": ""
+  },
+  {
+   "family": "O-4bb7fd95e46d4850",
+   "class": "duplicate_statement_reordered",
+   "decision": "merged",
+   "scope": "the finite-value side only: Compact.extend_finite was Research.B047.DirectedFiniteLocal.extend_of_finite at the windows W with every local set finite",
+   "survivor": {
+    "name": "Research.B047.DirectedFiniteLocal.extend_of_finite",
+    "file": "CascadeMemory/Successor/Research/B047/DirectedFiniteLocal.lean"
+   },
+   "deleted": [
+    {
+     "name": "Research.B026.Critic.Compact.extend_finite",
+     "file": "CascadeMemory/Successor/Research/Critic/ReconBridges.lean",
+     "kind": "theorem"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [
+    {
+     "name": "Research.B026.Factor.CountableChain.extend",
+     "why": "distinct mathematics: countable index type and arbitrary (possibly infinite) local sets, by a chain construction; extend_of_finite needs finite local sets and no countability. Neither hypothesis implies the other (ℕ-valued families on ℕ; Bool-valued families on ℝ), and a statement covering both would be a disjunction of the two hypotheses that every caller would have to pick a side of"
+    }
+   ],
+   "callers_rewritten": {},
+   "why": "the critic's Tychonoff proof for finite value types (no users) is the special case U := W, hfin := Set.toFinite of B047's extend_of_finite; the countable theorem is a different sufficient condition and stays",
+   "commit": ""
+  },
+  {
+   "family": "O-1c82d16b93ce0af7,O-9860b10bc3171f2a,G-82e1d94e3a24cc52",
+   "class": "duplicate_statement_reordered",
+   "decision": "justified-difference",
+   "scope": "unconditional",
+   "survivor": null,
+   "deleted": [],
+   "bridges_deleted": [],
+   "retained": [
+    {
+     "name": "Research.B026.Factor.CountableChain.free / glue_iff_jd / realized_canon_univ_countable",
+     "why": "countable index type, any local sets"
+    },
+    {
+     "name": "Research.B047.DirectedFiniteLocal.free_finite_W / realized_W_of_finite, Research.B026.Critic.Compact.glue_iff_jd_finite",
+     "why": "finite value types or finite local sets, any index type"
+    }
+   ],
+   "callers_rewritten": {},
+   "why": "distinct mathematics: two independent sufficient conditions for the same conclusion (countable index with a chain construction; finite local sets with compactness), neither implying the other (Uncountable.univ_jd_not_glue shows the conclusion fails with neither). What they share is already one statement (glue_iff_jd_and_free W_cover, canon, Realized). Loss on unification: the only statement covering both in the tree is a disjunctive hypothesis `Countable Q ∨ ∀ p, Finite (V p)`, which replaces instance inference by a case choice at every use and proves nothing new; a real common generalization (a compactness condition on the local sets) is not in the tree and would be new mathematics",
+   "commit": ""
+  },
+  {
+   "family": "G-d3afd49f4f05fe49",
+   "class": "special_case",
+   "decision": "merged",
+   "scope": "unconditional: the three-handle statement follows from the two-handle one",
+   "survivor": {
+    "name": "ConsequenceExchange.Ident.not_antiExchange",
+    "file": "CascadeMemory/Successor/Research/ConsequenceExchange.lean"
+   },
+   "deleted": [
+    {
+     "name": "ConsequenceExchange.Ident.not_antiExchange_two",
+     "file": "CascadeMemory/Successor/Research/ConsequenceExchange.lean",
+     "kind": "theorem (its statement and proof survive under the name not_antiExchange)"
+    },
+    {
+     "name": "ConsequenceExchange.Ident.not_antiExchange (three distinct handles)",
+     "file": "CascadeMemory/Successor/Research/ConsequenceExchange.lean",
+     "kind": "theorem (special case; its proof is kept as an example)"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [
+    {
+     "name": "example (three distinct handles)",
+     "why": "the non-degenerate witness S={ab}, e=bc, f=ac, kept as a second proof next to the theorem"
+    }
+   ],
+   "callers_rewritten": {
+    "CascadeMemory/Successor/Research/ConsequenceExchange.lean": 1
+   },
+   "why": "one conclusion under nested hypotheses: a ≠ b suffices, so the statement with three distinct handles was a special case; the earlier entry kept both for their different witnesses, which the statements do not expose",
+   "commit": ""
+  },
+  {
+   "family": "O-990d9d3763f6e4be",
+   "class": "duplicate_statement_reordered",
+   "decision": "merged",
+   "scope": "unconditional",
+   "survivor": {
+    "name": "Inspection.Reach.excluded_mono",
+    "file": "CascadeMemory/Successor/Research/Inspection/Reach.lean"
+   },
+   "deleted": [
+    {
+     "name": "Inspection.Reach.excluded_mono_L",
+     "file": "CascadeMemory/Successor/Research/Inspection/Reach.lean",
+     "kind": "theorem"
+    },
+    {
+     "name": "Inspection.Reach.excluded_mono_Adm",
+     "file": "CascadeMemory/Successor/Research/Inspection/Reach.lean",
+     "kind": "theorem"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {
+    "CascadeMemory/Successor/Research/Inspection/Reach.lean": 2
+   },
+   "why": "monotonicity of Excluded in the placements and in the admitted class are the two one-argument cases of one statement (antitone in both); each caller passes subset_rfl for the argument it does not move",
+   "commit": ""
+  },
+  {
+   "family": "H-8f585b6b95a66974",
+   "class": "half_of_iff",
+   "decision": "merged",
+   "scope": "unconditional",
+   "survivor": {
+    "name": "Cascade.Answer.SettingSum.sum_askWith_answered_iff",
+    "file": "CascadeMemory/Successor/Research/SettingSum.lean"
+   },
+   "deleted": [
+    {
+     "name": "Cascade.Answer.SettingSum.sum_askWith_answered",
+     "file": "CascadeMemory/Successor/Research/SettingSum.lean",
+     "kind": "theorem"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {
+    "CascadeMemory/Successor/Research/SettingSum.lean": 1,
+    "CascadeMemory/Successor/Research/SettingSumScope.lean": 2
+   },
+   "why": "the circularity the earlier entry named is removed by moving the half's proof into the one place that needed it before the iff (the answered case of sum_askWith); the two outside callers use the iff's reverse direction",
+   "commit": ""
+  },
+  {
+   "family": "S-604cb8f2a386c8b4",
+   "class": "duplicate_statement",
+   "decision": "merged",
+   "scope": "unconditional",
+   "survivor": {
+    "name": "EditCausation.Separating.updatedCause_X",
+    "file": "CascadeMemory/Successor/Research/EditCausation.lean"
+   },
+   "deleted": [
+    {
+     "name": "EditCausation.Separating.updatedCause_X'",
+     "file": "CascadeMemory/Successor/Research/EditCausation.lean",
+     "kind": "theorem"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [
+    {
+     "name": "example : UpdatedCause f act .X",
+     "why": "the second proof (through theorem 1 and the minimal defeating edit) kept as an unnamed proof of the survivor's statement"
+    }
+   ],
+   "callers_rewritten": {},
+   "why": "same statement twice in one file; the alternative proof is worth having and stays as an example",
+   "commit": ""
+  },
+  {
+   "family": "S-a2faee0545e8b489",
+   "class": "duplicate_statement",
+   "decision": "merged",
+   "scope": "unconditional",
+   "survivor": {
+    "name": "Organization.Indispensable.OverlappingZones.not_difunctional",
+    "file": "Cascade:NATIVE/LEAN/Organization/Indispensable.lean"
+   },
+   "deleted": [
+    {
+     "name": "A003Critic.Zones.K_not_difunctional_via_shareW",
+     "file": "CascadeMemory/Successor/Research/A003Critic/Probes.lean",
+     "kind": "theorem"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [
+    {
+     "name": "example : ¬ Difunctional K",
+     "why": "the critic's derivation of the adopted statement from non-transitive co-participation (shareW_K_eq), kept as an unnamed second proof"
+    }
+   ],
+   "callers_rewritten": {},
+   "why": "a research theorem with the adopted theorem's statement and no users; what it contributes is the proof, which stays without a second name for the statement",
+   "commit": ""
   }
  ]
 }

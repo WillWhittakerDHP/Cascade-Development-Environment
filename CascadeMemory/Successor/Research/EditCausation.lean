@@ -598,7 +598,7 @@ theorem not_modifiedCause_X : ¬ ModifiedCause f act .X := by
 
 /-- `X` is changed by a minimal defeating edit; by theorem 1 this is another proof of
 `updatedCause_X`. -/
-theorem updatedCause_X' : UpdatedCause f act .X :=
+example : UpdatedCause f act .X :=
   (updatedCause_iff_mem_minimalDefeatingEdit f act .X).2
     ⟨_, minimalDefeatingEdit_false_one.1, minimalDefeatingEdit_false_one.2⟩
 

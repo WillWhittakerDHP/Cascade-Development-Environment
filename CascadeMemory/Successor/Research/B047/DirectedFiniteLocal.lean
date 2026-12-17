@@ -18,7 +18,9 @@ directed family (`Directed (· ⊆ ·) U`) that covers `Q`.  Windows may be infi
 * `realized_canon_univ_of_finite`: such `e` is realized in the full product by `canon univ U e`.
 * `free_of_finite_windows_values`: finite windows and finite value types make every local set
   finite, so `FreeRealization S U` holds for every directed cover by finite windows; and
-  `free_finite_W` recovers `Research.B026.Critic.Compact.free_finite` as a corollary.
+  `free_finite_W` is the corollary for finite values on all finite windows (first stated by the
+  B026 critic as `Compact.free_finite`, with its own Tychonoff extension step `extend_finite`;
+  both are instances of the theorems here and are stated only here).
 * Contrast (cited, not reproved): `Research.B026.Factor.Uncountable.univ_jd_not_glue` — with
   infinite local sets (injective `ℕ`-labellings on finite windows of an uncountable type) the
   conclusion fails.
@@ -125,7 +127,7 @@ lemma W_directed : Directed (· ⊆ ·) (W (Q := Q)) := by
   exact ⟨F ∪ G, fun p hp => by simp [W] at hp ⊢; exact Or.inl hp,
     fun p hp => by simp [W] at hp ⊢; exact Or.inr hp⟩
 
-/-- Corollary: `Research.B026.Critic.Compact.free_finite` (finite values, all finite windows). -/
+/-- Corollary: finite values, all finite windows. -/
 theorem free_finite_W [∀ p, Finite (V p)] (S : Set (∀ p, V p)) :
     FreeRealization S (W (Q := Q)) := by
   classical
