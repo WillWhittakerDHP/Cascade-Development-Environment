@@ -684,7 +684,7 @@
     "CascadeMemory/Successor/Research/Critic/ReconBridges.lean": 4
    },
    "why": "restriction to a window, defined once as WindowGluing.res; Research/Critic/LocalHull.lean was a partial copy of Research/Organized/LocalHull.lean in the same namespace (made for the B026 bridge); every declaration in it was a copy, so the file is deleted and its one importer (Critic/ReconBridges) imports the original",
-   "commit": "PENDING",
+   "commit": "73f838dd2664a40e4e4e3a130863629d7e6de454",
    "class": "definitional_copy",
    "scope": "unconditional"
   },
@@ -708,7 +708,7 @@
     "CascadeMemory/Successor/Research/Critic/ReconBridges.lean": 1
    },
    "why": "Research/Critic/LocalHull.lean was a partial copy of Research/Organized/LocalHull.lean in the same namespace (made for the B026 bridge); every declaration in it was a copy, so the file is deleted and its one importer (Critic/ReconBridges) imports the original",
-   "commit": "PENDING",
+   "commit": "73f838dd2664a40e4e4e3a130863629d7e6de454",
    "class": "definitional_copy",
    "scope": "unconditional"
   },
@@ -732,7 +732,7 @@
     "CascadeMemory/Successor/Research/Critic/ReconBridges.lean": 1
    },
    "why": "Research/Critic/LocalHull.lean was a partial copy of Research/Organized/LocalHull.lean in the same namespace (made for the B026 bridge); every declaration in it was a copy, so the file is deleted and its one importer (Critic/ReconBridges) imports the original",
-   "commit": "PENDING",
+   "commit": "73f838dd2664a40e4e4e3a130863629d7e6de454",
    "class": "definitional_copy",
    "scope": "unconditional"
   },
@@ -756,7 +756,7 @@
     "CascadeMemory/Successor/Research/Critic/ReconBridges.lean": 1
    },
    "why": "Research/Critic/LocalHull.lean was a partial copy of Research/Organized/LocalHull.lean in the same namespace (made for the B026 bridge); every declaration in it was a copy, so the file is deleted and its one importer (Critic/ReconBridges) imports the original",
-   "commit": "PENDING",
+   "commit": "73f838dd2664a40e4e4e3a130863629d7e6de454",
    "class": "definitional_copy",
    "scope": "unconditional"
   },
@@ -780,7 +780,7 @@
     "CascadeMemory/Successor/Research/Critic/ReconBridges.lean": 1
    },
    "why": "Research/Critic/LocalHull.lean was a partial copy of Research/Organized/LocalHull.lean in the same namespace (made for the B026 bridge); every declaration in it was a copy, so the file is deleted and its one importer (Critic/ReconBridges) imports the original",
-   "commit": "PENDING",
+   "commit": "73f838dd2664a40e4e4e3a130863629d7e6de454",
    "class": "definitional_copy",
    "scope": "unconditional"
   },
@@ -804,7 +804,7 @@
     "CascadeMemory/Successor/Research/Critic/ReconBridges.lean": 1
    },
    "why": "Research/Critic/LocalHull.lean was a partial copy of Research/Organized/LocalHull.lean in the same namespace (made for the B026 bridge); every declaration in it was a copy, so the file is deleted and its one importer (Critic/ReconBridges) imports the original",
-   "commit": "PENDING",
+   "commit": "73f838dd2664a40e4e4e3a130863629d7e6de454",
    "class": "duplicate_statement",
    "scope": "unconditional"
   },
@@ -828,7 +828,7 @@
     "CascadeMemory/Successor/Research/Critic/ReconBridges.lean": 1
    },
    "why": "Research/Critic/LocalHull.lean was a partial copy of Research/Organized/LocalHull.lean in the same namespace (made for the B026 bridge); every declaration in it was a copy, so the file is deleted and its one importer (Critic/ReconBridges) imports the original",
-   "commit": "PENDING",
+   "commit": "73f838dd2664a40e4e4e3a130863629d7e6de454",
    "class": "duplicate_statement",
    "scope": "unconditional"
   },
@@ -852,7 +852,7 @@
     "CascadeMemory/Successor/Research/Critic/ReconBridges.lean": 1
    },
    "why": "Research/Critic/LocalHull.lean was a partial copy of Research/Organized/LocalHull.lean in the same namespace (made for the B026 bridge); every declaration in it was a copy, so the file is deleted and its one importer (Critic/ReconBridges) imports the original",
-   "commit": "PENDING",
+   "commit": "73f838dd2664a40e4e4e3a130863629d7e6de454",
    "class": "duplicate_statement",
    "scope": "unconditional"
   },
@@ -882,8 +882,626 @@
     "CascadeMemory/Successor/Research/Critic/ReconBridges.lean": 2
    },
    "why": "one statement about WindowGluing.res; Research/Critic/LocalHull.lean was a partial copy of Research/Organized/LocalHull.lean in the same namespace (made for the B026 bridge); every declaration in it was a copy, so the file is deleted and its one importer (Critic/ReconBridges) imports the original",
+   "commit": "73f838dd2664a40e4e4e3a130863629d7e6de454",
+   "class": "duplicate_statement",
+   "scope": "unconditional"
+  },
+  {
+   "family": "D-27b62d9ce4c16bb4",
+   "decision": "merged",
+   "survivor": {
+    "name": "Research.CT03.OwnW.P",
+    "file": "CascadeMemory/Successor/Research/CT03/TopNeeds.lean"
+   },
+   "deleted": [
+    {
+     "name": "Research.CT03Judge.OwnW.P",
+     "file": "CascadeMemory/Successor/Research/CT03Judge/TopTransfer.lean",
+     "kind": "definition"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {
+    "CascadeMemory/Successor/Research/CT03Judge/TopTransfer.lean": 1
+   },
+   "why": "CT03Judge/TopTransfer re-checked the CT-03 witnesses on its own copies of the definitions and re-proved the same statements; it now imports Research/CT03/TopNeeds (the original) and keeps only what the judge added",
+   "commit": "PENDING",
+   "class": "definitional_copy",
+   "scope": "unconditional"
+  },
+  {
+   "family": "D-30e8e570bb8946f9",
+   "decision": "merged",
+   "survivor": {
+    "name": "Research.CT03.OwnW.G",
+    "file": "CascadeMemory/Successor/Research/CT03/TopNeeds.lean"
+   },
+   "deleted": [
+    {
+     "name": "Research.CT03Judge.OwnW.G",
+     "file": "CascadeMemory/Successor/Research/CT03Judge/TopTransfer.lean",
+     "kind": "definition"
+    },
+    {
+     "name": "Research.CT03Judge.HomNotToTop.G",
+     "file": "CascadeMemory/Successor/Research/CT03Judge/TopTransfer.lean",
+     "kind": "definition"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {
+    "CascadeMemory/Successor/Research/CT03Judge/TopTransfer.lean": 1
+   },
+   "why": "CT03Judge/TopTransfer re-checked the CT-03 witnesses on its own copies of the definitions and re-proved the same statements; it now imports Research/CT03/TopNeeds (the original) and keeps only what the judge added; HomNotToTop.G was the same structure (loop on the leaf owned by the closed whole) and now is OwnW.G",
+   "commit": "PENDING",
+   "class": "definitional_copy",
+   "scope": "unconditional"
+  },
+  {
+   "family": "D-5418cd6e9ca8c7de",
+   "decision": "merged",
+   "survivor": {
+    "name": "Research.CT03.EdgesW.G",
+    "file": "CascadeMemory/Successor/Research/CT03/TopNeeds.lean"
+   },
+   "deleted": [
+    {
+     "name": "Research.CT03Judge.EdgesW.G",
+     "file": "CascadeMemory/Successor/Research/CT03Judge/TopTransfer.lean",
+     "kind": "definition"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {
+    "CascadeMemory/Successor/Research/CT03Judge/TopTransfer.lean": 1
+   },
+   "why": "CT03Judge/TopTransfer re-checked the CT-03 witnesses on its own copies of the definitions and re-proved the same statements; it now imports Research/CT03/TopNeeds (the original) and keeps only what the judge added",
+   "commit": "PENDING",
+   "class": "definitional_copy",
+   "scope": "unconditional"
+  },
+  {
+   "family": "D-904daeb05018e998",
+   "decision": "merged",
+   "survivor": {
+    "name": "Research.CT03.LicW.G",
+    "file": "CascadeMemory/Successor/Research/CT03/TopNeeds.lean"
+   },
+   "deleted": [
+    {
+     "name": "Research.CT03Judge.LicW.G",
+     "file": "CascadeMemory/Successor/Research/CT03Judge/TopTransfer.lean",
+     "kind": "definition"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {
+    "CascadeMemory/Successor/Research/CT03Judge/TopTransfer.lean": 1
+   },
+   "why": "CT03Judge/TopTransfer re-checked the CT-03 witnesses on its own copies of the definitions and re-proved the same statements; it now imports Research/CT03/TopNeeds (the original) and keeps only what the judge added",
+   "commit": "PENDING",
+   "class": "definitional_copy",
+   "scope": "unconditional"
+  },
+  {
+   "family": "S-05f304d7f8cd9c48",
+   "decision": "merged",
+   "survivor": {
+    "name": "Research.CT03.EdgesW.own",
+    "file": "CascadeMemory/Successor/Research/CT03/TopNeeds.lean"
+   },
+   "deleted": [
+    {
+     "name": "Research.CT03Judge.EdgesW.own",
+     "file": "CascadeMemory/Successor/Research/CT03Judge/TopTransfer.lean",
+     "kind": "theorem"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {
+    "CascadeMemory/Successor/Research/CT03Judge/TopTransfer.lean": 1
+   },
+   "why": "CT03Judge/TopTransfer re-checked the CT-03 witnesses on its own copies of the definitions and re-proved the same statements; it now imports Research/CT03/TopNeeds (the original) and keeps only what the judge added",
    "commit": "PENDING",
    "class": "duplicate_statement",
+   "scope": "unconditional"
+  },
+  {
+   "family": "S-2d94d2f87678059a",
+   "decision": "merged",
+   "survivor": {
+    "name": "Research.CT03.LicW.edges",
+    "file": "CascadeMemory/Successor/Research/CT03/TopNeeds.lean"
+   },
+   "deleted": [
+    {
+     "name": "Research.CT03Judge.LicW.edges",
+     "file": "CascadeMemory/Successor/Research/CT03Judge/TopTransfer.lean",
+     "kind": "theorem"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {
+    "CascadeMemory/Successor/Research/CT03Judge/TopTransfer.lean": 1
+   },
+   "why": "CT03Judge/TopTransfer re-checked the CT-03 witnesses on its own copies of the definitions and re-proved the same statements; it now imports Research/CT03/TopNeeds (the original) and keeps only what the judge added",
+   "commit": "PENDING",
+   "class": "duplicate_statement",
+   "scope": "unconditional"
+  },
+  {
+   "family": "S-31cb0437036f1dc9",
+   "decision": "merged",
+   "survivor": {
+    "name": "Research.CT03.EdgesW.pres",
+    "file": "CascadeMemory/Successor/Research/CT03/TopNeeds.lean"
+   },
+   "deleted": [
+    {
+     "name": "Research.CT03Judge.EdgesW.pres",
+     "file": "CascadeMemory/Successor/Research/CT03Judge/TopTransfer.lean",
+     "kind": "theorem"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {
+    "CascadeMemory/Successor/Research/CT03Judge/TopTransfer.lean": 1
+   },
+   "why": "CT03Judge/TopTransfer re-checked the CT-03 witnesses on its own copies of the definitions and re-proved the same statements; it now imports Research/CT03/TopNeeds (the original) and keeps only what the judge added",
+   "commit": "PENDING",
+   "class": "duplicate_statement",
+   "scope": "unconditional"
+  },
+  {
+   "family": "S-341b771d6bd1daf2",
+   "decision": "merged",
+   "survivor": {
+    "name": "Research.CT03.EdgesW.ans",
+    "file": "CascadeMemory/Successor/Research/CT03/TopNeeds.lean"
+   },
+   "deleted": [
+    {
+     "name": "Research.CT03Judge.EdgesW.ans",
+     "file": "CascadeMemory/Successor/Research/CT03Judge/TopTransfer.lean",
+     "kind": "theorem"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {
+    "CascadeMemory/Successor/Research/CT03Judge/TopTransfer.lean": 1
+   },
+   "why": "CT03Judge/TopTransfer re-checked the CT-03 witnesses on its own copies of the definitions and re-proved the same statements; it now imports Research/CT03/TopNeeds (the original) and keeps only what the judge added",
+   "commit": "PENDING",
+   "class": "duplicate_statement",
+   "scope": "unconditional"
+  },
+  {
+   "family": "S-3a88af3f63d730d7",
+   "decision": "merged",
+   "survivor": {
+    "name": "Research.CT03.EdgesW.lic",
+    "file": "CascadeMemory/Successor/Research/CT03/TopNeeds.lean"
+   },
+   "deleted": [
+    {
+     "name": "Research.CT03Judge.EdgesW.lic",
+     "file": "CascadeMemory/Successor/Research/CT03Judge/TopTransfer.lean",
+     "kind": "theorem"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {
+    "CascadeMemory/Successor/Research/CT03Judge/TopTransfer.lean": 1
+   },
+   "why": "CT03Judge/TopTransfer re-checked the CT-03 witnesses on its own copies of the definitions and re-proved the same statements; it now imports Research/CT03/TopNeeds (the original) and keeps only what the judge added",
+   "commit": "PENDING",
+   "class": "duplicate_statement",
+   "scope": "unconditional"
+  },
+  {
+   "family": "S-45b0944d3ebc753b",
+   "decision": "merged",
+   "survivor": {
+    "name": "Research.CT03.LicW.ans",
+    "file": "CascadeMemory/Successor/Research/CT03/TopNeeds.lean"
+   },
+   "deleted": [
+    {
+     "name": "Research.CT03Judge.LicW.ans",
+     "file": "CascadeMemory/Successor/Research/CT03Judge/TopTransfer.lean",
+     "kind": "theorem"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {
+    "CascadeMemory/Successor/Research/CT03Judge/TopTransfer.lean": 1
+   },
+   "why": "CT03Judge/TopTransfer re-checked the CT-03 witnesses on its own copies of the definitions and re-proved the same statements; it now imports Research/CT03/TopNeeds (the original) and keeps only what the judge added",
+   "commit": "PENDING",
+   "class": "duplicate_statement",
+   "scope": "unconditional"
+  },
+  {
+   "family": "S-54cb59bdf7bcd52c",
+   "decision": "merged",
+   "survivor": {
+    "name": "Research.CT03.OwnW.lic",
+    "file": "CascadeMemory/Successor/Research/CT03/TopNeeds.lean"
+   },
+   "deleted": [
+    {
+     "name": "Research.CT03Judge.OwnW.lic",
+     "file": "CascadeMemory/Successor/Research/CT03Judge/TopTransfer.lean",
+     "kind": "theorem"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {
+    "CascadeMemory/Successor/Research/CT03Judge/TopTransfer.lean": 1
+   },
+   "why": "CT03Judge/TopTransfer re-checked the CT-03 witnesses on its own copies of the definitions and re-proved the same statements; it now imports Research/CT03/TopNeeds (the original) and keeps only what the judge added",
+   "commit": "PENDING",
+   "class": "duplicate_statement",
+   "scope": "unconditional"
+  },
+  {
+   "family": "S-59370acee1886ba4",
+   "decision": "merged",
+   "survivor": {
+    "name": "Research.CT03.OwnW.edges",
+    "file": "CascadeMemory/Successor/Research/CT03/TopNeeds.lean"
+   },
+   "deleted": [
+    {
+     "name": "Research.CT03Judge.OwnW.edges",
+     "file": "CascadeMemory/Successor/Research/CT03Judge/TopTransfer.lean",
+     "kind": "theorem"
+    },
+    {
+     "name": "Research.CT03Judge.HomNotToTop.edges",
+     "file": "CascadeMemory/Successor/Research/CT03Judge/TopTransfer.lean",
+     "kind": "theorem"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {
+    "CascadeMemory/Successor/Research/CT03Judge/TopTransfer.lean": 1
+   },
+   "why": "CT03Judge/TopTransfer re-checked the CT-03 witnesses on its own copies of the definitions and re-proved the same statements; it now imports Research/CT03/TopNeeds (the original) and keeps only what the judge added; HomNotToTop.edges was the same statement about the same G",
+   "commit": "PENDING",
+   "class": "duplicate_statement",
+   "scope": "unconditional"
+  },
+  {
+   "family": "S-6050e48cd435480e",
+   "decision": "merged",
+   "survivor": {
+    "name": "Research.CT03.OwnW.not_ans_top",
+    "file": "CascadeMemory/Successor/Research/CT03/TopNeeds.lean"
+   },
+   "deleted": [
+    {
+     "name": "Research.CT03.EdgesW.not_ans_top",
+     "file": "CascadeMemory/Successor/Research/CT03/TopNeeds.lean",
+     "kind": "theorem"
+    },
+    {
+     "name": "Research.CT03Judge.OwnW.not_ans_top",
+     "file": "CascadeMemory/Successor/Research/CT03Judge/TopTransfer.lean",
+     "kind": "theorem"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {
+    "CascadeMemory/Successor/Research/CT03Judge/TopTransfer.lean": 1
+   },
+   "why": "CT03Judge/TopTransfer re-checked the CT-03 witnesses on its own copies of the definitions and re-proved the same statements; it now imports Research/CT03/TopNeeds (the original) and keeps only what the judge added; CT03.EdgesW.not_ans_top restated OwnW.not_ans_top (same presentation P, same question) and is replaced by a prose pointer",
+   "commit": "PENDING",
+   "class": "duplicate_statement",
+   "scope": "unconditional"
+  },
+  {
+   "family": "S-6f5cdb6291381276",
+   "decision": "merged",
+   "survivor": {
+    "name": "Research.CT03.OwnW.pres",
+    "file": "CascadeMemory/Successor/Research/CT03/TopNeeds.lean"
+   },
+   "deleted": [
+    {
+     "name": "Research.CT03Judge.OwnW.pres",
+     "file": "CascadeMemory/Successor/Research/CT03Judge/TopTransfer.lean",
+     "kind": "theorem"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {
+    "CascadeMemory/Successor/Research/CT03Judge/TopTransfer.lean": 1
+   },
+   "why": "CT03Judge/TopTransfer re-checked the CT-03 witnesses on its own copies of the definitions and re-proved the same statements; it now imports Research/CT03/TopNeeds (the original) and keeps only what the judge added",
+   "commit": "PENDING",
+   "class": "duplicate_statement",
+   "scope": "unconditional"
+  },
+  {
+   "family": "S-6fbd8e3b2fb94dbc",
+   "decision": "merged",
+   "survivor": {
+    "name": "Research.CT03.OwnW.ans",
+    "file": "CascadeMemory/Successor/Research/CT03/TopNeeds.lean"
+   },
+   "deleted": [
+    {
+     "name": "Research.CT03Judge.OwnW.ans",
+     "file": "CascadeMemory/Successor/Research/CT03Judge/TopTransfer.lean",
+     "kind": "theorem"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {
+    "CascadeMemory/Successor/Research/CT03Judge/TopTransfer.lean": 1
+   },
+   "why": "CT03Judge/TopTransfer re-checked the CT-03 witnesses on its own copies of the definitions and re-proved the same statements; it now imports Research/CT03/TopNeeds (the original) and keeps only what the judge added",
+   "commit": "PENDING",
+   "class": "duplicate_statement",
+   "scope": "unconditional"
+  },
+  {
+   "family": "S-82902b855589d58b",
+   "decision": "merged",
+   "survivor": {
+    "name": "Research.CT03.LicW.own",
+    "file": "CascadeMemory/Successor/Research/CT03/TopNeeds.lean"
+   },
+   "deleted": [
+    {
+     "name": "Research.CT03Judge.LicW.own",
+     "file": "CascadeMemory/Successor/Research/CT03Judge/TopTransfer.lean",
+     "kind": "theorem"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {
+    "CascadeMemory/Successor/Research/CT03Judge/TopTransfer.lean": 1
+   },
+   "why": "CT03Judge/TopTransfer re-checked the CT-03 witnesses on its own copies of the definitions and re-proved the same statements; it now imports Research/CT03/TopNeeds (the original) and keeps only what the judge added",
+   "commit": "PENDING",
+   "class": "duplicate_statement",
+   "scope": "unconditional"
+  },
+  {
+   "family": "S-a036455d79a566cc",
+   "decision": "merged",
+   "survivor": {
+    "name": "Research.CT03.LicW.kn",
+    "file": "CascadeMemory/Successor/Research/CT03/TopNeeds.lean"
+   },
+   "deleted": [
+    {
+     "name": "Research.CT03Judge.LicW.kn",
+     "file": "CascadeMemory/Successor/Research/CT03Judge/TopTransfer.lean",
+     "kind": "theorem"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {
+    "CascadeMemory/Successor/Research/CT03Judge/TopTransfer.lean": 1
+   },
+   "why": "CT03Judge/TopTransfer re-checked the CT-03 witnesses on its own copies of the definitions and re-proved the same statements; it now imports Research/CT03/TopNeeds (the original) and keeps only what the judge added",
+   "commit": "PENDING",
+   "class": "duplicate_statement",
+   "scope": "unconditional"
+  },
+  {
+   "family": "S-ad611feb2dff6ba5",
+   "decision": "merged",
+   "survivor": {
+    "name": "Research.CT03.OwnW.kn",
+    "file": "CascadeMemory/Successor/Research/CT03/TopNeeds.lean"
+   },
+   "deleted": [
+    {
+     "name": "Research.CT03Judge.OwnW.kn",
+     "file": "CascadeMemory/Successor/Research/CT03Judge/TopTransfer.lean",
+     "kind": "theorem"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {
+    "CascadeMemory/Successor/Research/CT03Judge/TopTransfer.lean": 1
+   },
+   "why": "CT03Judge/TopTransfer re-checked the CT-03 witnesses on its own copies of the definitions and re-proved the same statements; it now imports Research/CT03/TopNeeds (the original) and keeps only what the judge added",
+   "commit": "PENDING",
+   "class": "duplicate_statement",
+   "scope": "unconditional"
+  },
+  {
+   "family": "S-bb6c0e58f1b90a2b",
+   "decision": "merged",
+   "survivor": {
+    "name": "Research.CT03.EdgesW.not_edges",
+    "file": "CascadeMemory/Successor/Research/CT03/TopNeeds.lean"
+   },
+   "deleted": [
+    {
+     "name": "Research.CT03Judge.EdgesW.not_edges",
+     "file": "CascadeMemory/Successor/Research/CT03Judge/TopTransfer.lean",
+     "kind": "theorem"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {
+    "CascadeMemory/Successor/Research/CT03Judge/TopTransfer.lean": 1
+   },
+   "why": "CT03Judge/TopTransfer re-checked the CT-03 witnesses on its own copies of the definitions and re-proved the same statements; it now imports Research/CT03/TopNeeds (the original) and keeps only what the judge added",
+   "commit": "PENDING",
+   "class": "duplicate_statement",
+   "scope": "unconditional"
+  },
+  {
+   "family": "S-bff55b5a43cbd2de",
+   "decision": "merged",
+   "survivor": {
+    "name": "Research.CT03.LicW.not_ans_top",
+    "file": "CascadeMemory/Successor/Research/CT03/TopNeeds.lean"
+   },
+   "deleted": [
+    {
+     "name": "Research.CT03Judge.LicW.not_ans_top",
+     "file": "CascadeMemory/Successor/Research/CT03Judge/TopTransfer.lean",
+     "kind": "theorem"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {
+    "CascadeMemory/Successor/Research/CT03Judge/TopTransfer.lean": 1
+   },
+   "why": "CT03Judge/TopTransfer re-checked the CT-03 witnesses on its own copies of the definitions and re-proved the same statements; it now imports Research/CT03/TopNeeds (the original) and keeps only what the judge added",
+   "commit": "PENDING",
+   "class": "duplicate_statement",
+   "scope": "unconditional"
+  },
+  {
+   "family": "S-d3582c4b855f4bdc",
+   "decision": "merged",
+   "survivor": {
+    "name": "Research.CT03.LicW.pres",
+    "file": "CascadeMemory/Successor/Research/CT03/TopNeeds.lean"
+   },
+   "deleted": [
+    {
+     "name": "Research.CT03Judge.LicW.pres",
+     "file": "CascadeMemory/Successor/Research/CT03Judge/TopTransfer.lean",
+     "kind": "theorem"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {
+    "CascadeMemory/Successor/Research/CT03Judge/TopTransfer.lean": 1
+   },
+   "why": "CT03Judge/TopTransfer re-checked the CT-03 witnesses on its own copies of the definitions and re-proved the same statements; it now imports Research/CT03/TopNeeds (the original) and keeps only what the judge added",
+   "commit": "PENDING",
+   "class": "duplicate_statement",
+   "scope": "unconditional"
+  },
+  {
+   "family": "S-da3cf7e6a8055d89",
+   "decision": "merged",
+   "survivor": {
+    "name": "Research.CT03.EdgesW.kn",
+    "file": "CascadeMemory/Successor/Research/CT03/TopNeeds.lean"
+   },
+   "deleted": [
+    {
+     "name": "Research.CT03Judge.EdgesW.kn",
+     "file": "CascadeMemory/Successor/Research/CT03Judge/TopTransfer.lean",
+     "kind": "theorem"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {
+    "CascadeMemory/Successor/Research/CT03Judge/TopTransfer.lean": 1
+   },
+   "why": "CT03Judge/TopTransfer re-checked the CT-03 witnesses on its own copies of the definitions and re-proved the same statements; it now imports Research/CT03/TopNeeds (the original) and keeps only what the judge added",
+   "commit": "PENDING",
+   "class": "duplicate_statement",
+   "scope": "unconditional"
+  },
+  {
+   "family": "S-eab341e308b9f94b",
+   "decision": "merged",
+   "survivor": {
+    "name": "Research.CT03.LicW.not_lic",
+    "file": "CascadeMemory/Successor/Research/CT03/TopNeeds.lean"
+   },
+   "deleted": [
+    {
+     "name": "Research.CT03Judge.LicW.not_lic",
+     "file": "CascadeMemory/Successor/Research/CT03Judge/TopTransfer.lean",
+     "kind": "theorem"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {
+    "CascadeMemory/Successor/Research/CT03Judge/TopTransfer.lean": 1
+   },
+   "why": "CT03Judge/TopTransfer re-checked the CT-03 witnesses on its own copies of the definitions and re-proved the same statements; it now imports Research/CT03/TopNeeds (the original) and keeps only what the judge added",
+   "commit": "PENDING",
+   "class": "duplicate_statement",
+   "scope": "unconditional"
+  },
+  {
+   "family": "S-37334f24c651c629",
+   "decision": "merged",
+   "survivor": {
+    "name": "Research.CT03.ans_top_of_edgeOK",
+    "file": "CascadeMemory/Successor/Research/CT03/TopNeeds.lean"
+   },
+   "deleted": [
+    {
+     "name": "Research.CT03Judge.ans_top_of_edgeOK'",
+     "file": "CascadeMemory/Successor/Research/CT03Judge/TopTransfer.lean",
+     "kind": "theorem"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [
+    {
+     "name": "example in CT03Judge/TopTransfer.lean after edgeOK_iff",
+     "why": "alternative proof of the survivor statement"
+    }
+   ],
+   "callers_rewritten": {},
+   "why": "one statement; the judge's proof (the toTop instance of ans_of_edgeHom through edgeOK_iff) is kept as an unnamed `example` proving the same statement, so the alternative proof is not lost and no second name exists",
+   "commit": "PENDING",
+   "class": "duplicate_statement",
+   "scope": "unconditional"
+  },
+  {
+   "family": "D-08eafc01d464c112",
+   "decision": "merged",
+   "survivor": {
+    "name": "Research.CT03Critic.NonHolderW.P",
+    "file": "CascadeMemory/Successor/Research/CT03Critic/TopTransferNotNecessary.lean"
+   },
+   "deleted": [
+    {
+     "name": "Research.CT03Judge.HomNotToTop.P",
+     "file": "CascadeMemory/Successor/Research/CT03Judge/TopTransfer.lean",
+     "kind": "definition"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {
+    "CascadeMemory/Successor/Research/CT03Judge/TopTransfer.lean": 6
+   },
+   "why": "the same presentation (closed whole 1 with point parts 2, 3, nothing closed or excluded) written by the critic and again by the judge for the same claim of the same trial; the judge file now imports the critic file and uses its P. Survivor is the earlier, imported file",
+   "commit": "PENDING",
+   "class": "definitional_copy",
    "scope": "unconditional"
   }
  ]

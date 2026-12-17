@@ -150,7 +150,7 @@ theorem not_edges : ¬ ∀ e ∈ G.E, e.1 ∈ G.leaves ∧ e.2 ∈ G.leaves := b
 theorem ans : P.Ans G [1] [1] 1 :=
   ⟨1, 1, 1, ⟨1, by simp, 1, rfl, P.self_mem_ups 1⟩, ⟨1, by simp, 1, rfl, P.self_mem_ups 1⟩,
     le_rfl, le_rfl, .cons (by simp [G]) (.nil 1)⟩
-theorem not_ans_top : ¬ P.Ans P.top [1] [1] 1 := OwnW.not_ans_top
+/- The top has no such route: `OwnW.not_ans_top` (same presentation, same question). -/
 end EdgesW
 
 end Research.CT03
