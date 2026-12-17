@@ -46,7 +46,13 @@ Everything else (draws through the case bank, specialists, independent review, c
 
 **Issuing.** Once Will authorizes it, register the commission with `commission_open(commission, title, text)`, where the text is the whole commission. The registration is the one authoritative copy: `commission_status` returns the brief with the specialists' returns, so an investigator in a fresh session recovers what was asked; follow the actual mathematical destinations for the results. If the research server is unavailable, don't issue a numbered commission.
 
-**Launch prompt.** Give Will this, with the number filled in and nothing else added:
+**Launch prompt.** Use the exact header as the first line of the first user message. For Phase C and other long commissions, including substantial CE work, include this sentence immediately after the header in the same copyable prompt, outside the registered brief and GitHub issue:
+
+> Before substantial work, verify the effective compaction window. If it is below 1M and I need to run `/autocompact 1M` in the client, tell me immediately.
+
+A command quoted in prose does not change a client setting. Alongside the prompt, tell Will to run `/autocompact 1M` as a separate client command if needed and verify with `/autocompact`. Prefer setting it in an existing supported session for that model before opening the new commission if the preference persists. Otherwise send the commission prompt first so the hook can identify it. If unavailable, keep the save and stop rules, delegate early and checkpoint. A larger window is never a spending target.
+
+For ordinary short research sessions use the following template unchanged. For long ones insert the launch sentence above.
 
 > Commission: [number]
 >
@@ -58,10 +64,12 @@ Will opens it in a new Claude session with this repository (`main`) and Cascade 
 
 Use [ENGINEERING.md](../ENGINEERING.md) for CE work. After Will authorizes issuance, check the number against the register and GitHub. Create a canonical GitHub issue labelled `engineering` titled `CE-nn — <title>`. Register the same brief in Cascade with its canonical issue number and URL at the top. Use `continues` for a genuine continuation. Verify both copies before launch. If one fails, reconcile the existing record before retrying.
 
-Specify the outcome, evidence, relevant decisions and limits. Give Claude latitude over implementation and keep testing and expense proportionate. For substantial separable work explicitly ask Claude to dispatch subagents early with distinct responsibilities, preserve their contributions and integrate and verify the result. Leave the split to Claude. Keep the launch prompt short, in one copyable block, with the exact header first.
+Specify the outcome, evidence, relevant decisions and limits. Give Claude latitude over implementation and keep testing and expense proportionate. For substantial separable work explicitly ask Claude to dispatch subagents early with distinct responsibilities, preserve their contributions and integrate and verify the result. Leave the split to Claude. Omit the window reminder for short tasks. Keep the launch prompt short, in one copyable block, with the exact header first.
 
 ```text
 Commission: CE-nn
+
+Before substantial work, verify the effective compaction window. If it is below 1M and I need to run /autocompact 1M in the client, tell me immediately.
 
 Claude, please begin at ENGINEERING.md in Cascade-Development-Environment, follow §1, and take up the commission recorded in commission_status("CE-nn", include_text=true) and canonical engineering issue #NNN. Exercise your own judgment. Delegate substantial independent work early and keep testing and expenses reasonable.
 ```
