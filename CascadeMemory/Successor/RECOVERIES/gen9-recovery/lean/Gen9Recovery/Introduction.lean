@@ -1,4 +1,5 @@
 import Cascade.Family
+import Cascade.Supply
 import RECOVERIES.«gen9-recovery».lean.Gen9Recovery.Statuses
 
 /-!
@@ -16,16 +17,18 @@ leaves every settled verdict of an unrelated question settled the same way.  Gen
 Over Version N both are consequences of two laws of the answer field — the trace law `Field.comp` and
 `Field.eq_iff_forall` — and hold for questions with **any** answer type:
 
-* `field_sub_of_extends`, `determined_of_extends` — the regularity law.
+* `Cascade.Supply.restricting_iff`, `determined_of_restricting` — the regularity law.  Gen 9's `Extends π Γ Γ'`
+  ("every new situation projects to an old one") is Version N's `Cascade.Supply.Restricting Γ Γ' π`, which is
+  the definition used below.
 * `fields_eq_iff_image` — the no-information law: every question read through `π` keeps its field iff
-  `π '' Γ' = Γ`, i.e. iff `Extends ∧ CoversOld` (`image_eq_iff_extends_covers`).
+  `π '' Γ' = Γ`, i.e. iff `Restricting ∧ CoversOld` (`image_eq_iff_restricting_covers`).
 * `polar_fields_eq_iff_image` — yes/no questions already suffice, and `Extends` need **not** be assumed:
   it follows.  (Gen 9's iff assumed it.)
 * `statuses_iff_image` — the Gen 9 statement itself, four statuses, without the `Extends` hypothesis.
 * `img`, `fields_eq_iff_img`, `img_comp` — the **relational** form Gen 9 left open (CP03: "the status laws were
   never lifted to relations"): for a relation between new and old situations the same law holds with the
   relational image, and images compose.
-* `expand_extends`, `expand_fields_iff` — introducing a distinction with constraint `I` is N's
+* `expand_restricting`, `expand_fields_iff` — introducing a distinction with constraint `I` is N's
   `Cascade.Family.expand`; the no-information law there is N's `Cascade.Family.expand_all_questions_iff`.
 * `witnessed_fields_iff` — witnessing the answer `r` of the introduced distinction keeps every field iff
   every old situation admits `r` (Gen 9 `witnessed_statuses_iff`).
@@ -36,30 +39,27 @@ The Gen 9 countermodels are already Version N's: necessity needs the full questi
 
 namespace Gen9Recovery.Introduction
 open Cascade.Answer Cascade.Family Gen9Recovery.Statuses
+open Cascade.Supply (Restricting)
 
 variable {M M' A : Type} {π : M' → M} {Γ : Set M} {Γ' : Set M'}
-
-/-- Every new situation projects to an old one (Gen 9 `Extends`). -/
-def Extends (π : M' → M) (Γ : Set M) (Γ' : Set M') : Prop := ∀ t, t ∈ Γ' → π t ∈ Γ
 
 /-- Every old situation has a new one above it (Gen 9 `CoversOld`). -/
 def CoversOld (π : M' → M) (Γ : Set M) (Γ' : Set M') : Prop := ∀ s, s ∈ Γ → ∃ t, t ∈ Γ' ∧ π t = s
 
-theorem extends_iff : Extends π Γ Γ' ↔ π '' Γ' ⊆ Γ := Set.image_subset_iff.symm
-
 theorem coversOld_iff : CoversOld π Γ Γ' ↔ Γ ⊆ π '' Γ' := Iff.rfl
 
-theorem image_eq_iff_extends_covers : π '' Γ' = Γ ↔ Extends π Γ Γ' ∧ CoversOld π Γ Γ' := by
-  rw [extends_iff, coversOld_iff]; exact Set.Subset.antisymm_iff
+theorem image_eq_iff_restricting_covers :
+    π '' Γ' = Γ ↔ Restricting Γ Γ' π ∧ CoversOld π Γ Γ' := by
+  rw [coversOld_iff]; exact Set.Subset.antisymm_iff
 
-/-- **Regularity.**  Introducing a distinction never adds a possible answer to an old question. -/
-theorem field_sub_of_extends (h : Extends π Γ Γ') (q : M → A) : Field Γ' (q ∘ π) ⊆ Field Γ q := by
-  rw [Field.comp]; exact Field.mono (extends_iff.1 h) q
+/-! **Regularity.**  Introducing a distinction never adds a possible answer to an old question:
+`Restricting Γ Γ' π → Field Γ' (q ∘ π) ⊆ Field Γ q` is the forward half of Version N's
+`Cascade.Supply.restricting_iff`. -/
 
 /-- **A settled answer stays settled the same way**, as long as some situation remains. -/
-theorem determined_of_extends (h : Extends π Γ Γ') (hne : Γ'.Nonempty) {q : M → A} {a : A}
+theorem determined_of_restricting (h : Restricting Γ Γ' π) (hne : Γ'.Nonempty) {q : M → A} {a : A}
     (hd : Field.Determined Γ q a) : Field.Determined Γ' (q ∘ π) a :=
-  ⟨hne, fun t ht => hd.2 (π t) (h t ht)⟩
+  ⟨hne, fun t ht => hd.2 (π t) (h (Set.mem_image_of_mem π ht))⟩
 
 /-- **The no-information law, for every answer type.** -/
 theorem fields_eq_iff_image :
@@ -140,7 +140,8 @@ theorem img_comp {M'' : Type} (ρ : M' → M → Prop) (ρ' : M'' → M' → Pro
 
 variable {R : Type}
 
-theorem expand_extends (Γ : Set M) (I : M → Set R) : Extends Prod.fst Γ (expand Γ I) := fun _ h => h.1
+theorem expand_restricting (Γ : Set M) (I : M → Set R) : Restricting Γ (expand Γ I) Prod.fst := by
+  rintro _ ⟨t, h, rfl⟩; exact h.1
 
 /-- Gen 9 `extend_statuses_iff`, as Version N has it: every old question keeps its field iff every old
 situation admits some answer of the introduced distinction. -/
