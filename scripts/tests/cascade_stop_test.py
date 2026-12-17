@@ -11,7 +11,8 @@ from pathlib import Path
 
 HOOK = Path(__file__).resolve().parents[2] / ".claude/hooks/cascade_stop.py"
 T = Path(tempfile.mkdtemp(prefix="cascade-stop-test-"))
-ENV = {k: v for k, v in os.environ.items() if k not in ("CASCADE_LAB_URL", "CASCADE_LAB_TOKEN", "CASCADE_COMMISSION")}
+ENV = {k: v for k, v in os.environ.items() if k not in ("CASCADE_LAB_URL", "CASCADE_LAB_TOKEN", "CASCADE_COMMISSION",
+                                                                "CLAUDE_PROJECT_DIR")}  # never save this checkout
 ENV["CASCADE_HOME"] = str(T / "home")
 passed = failed = 0
 
@@ -338,5 +339,84 @@ took = _t.monotonic() - t0
 ok(decision(o) == "deny" and took < 9 and not (chains / "CT-15.json").exists(),
    f"slow lab: walk gives up in {took:.1f}s (< 9), refuses, caches nothing", o)
 slow.shutdown()
+
+# 9. An engineering lead's unfinished work is saved at the stop (CE-29) and recovered from a fresh clone.
+GENV = dict(ENV, GIT_AUTHOR_NAME="t", GIT_AUTHOR_EMAIL="t@x", GIT_COMMITTER_NAME="t", GIT_COMMITTER_EMAIL="t@x",
+            GIT_CONFIG_GLOBAL=str(T / "gitconfig"), GIT_CONFIG_NOSYSTEM="1")
+(T / "gitconfig").write_text("[init]\n\tdefaultBranch = main\n")
+
+
+def sh(*a, cwd=None):
+    return subprocess.run(a, cwd=cwd, env=GENV, capture_output=True, text=True, check=True).stdout
+
+
+remote, work = T / "remote.git", T / "work"
+sh("git", "init", "-q", "--bare", str(remote))
+sh("git", "clone", "-q", str(remote), str(work))
+(work / ".gitignore").write_text("*.log\n")
+(work / "keep.py").write_text("x = 1\n")
+(work / "gone.py").write_text("y = 2\n")
+sh("git", "add", "-A", cwd=work); sh("git", "commit", "-qm", "base", cwd=work); sh("git", "push", "-q", "origin", "main", cwd=work)
+sh("git", "checkout", "-qb", "claude/eng-x", cwd=work)
+(work / "done.py").write_text("committed, never pushed\n")
+sh("git", "add", "done.py", cwd=work); sh("git", "commit", "-qm", "unpushed", cwd=work)
+(work / "keep.py").write_text("x = 3\n")                      # an edit
+(work / "gone.py").unlink()                                   # a deletion
+(work / "sub").mkdir(); (work / "sub/new.py").write_text("z = 4\n")   # a new file
+(work / "staged.py").write_text("s\n"); sh("git", "add", "staged.py", cwd=work)
+(work / ".env").write_text("A=1\n")                           # credential name: not saved
+(work / "leak.txt").write_text("k = " + "gh" + "p_" + "a" * 36 + "\n")   # credential content: not saved
+(work / "__pycache__").mkdir(); (work / "__pycache__/m.pyc").write_text("b")  # build product: not saved
+(work / "run.log").write_text("ignored\n")                     # .gitignore: not saved
+before = sh("git", "status", "--porcelain", cwd=work), sh("git", "rev-parse", "HEAD", cwd=work)
+WENV = dict(GENV, CLAUDE_PROJECT_DIR=str(work))
+e_t = transcript("e.jsonl", "Commission: CE-99\n\nFix the thing.")
+rc, o, _ = hook({"hook_event_name": "PreCompact", "session_id": "elead1", "transcript_path": e_t, "trigger": "auto",
+                 "cwd": str(work)}, env=WENV)
+st = json.loads((T / "home/stopped/elead1.json").read_text())
+w = (st.get("wip") or [{}])[0]
+ok(w.get("state") == "pushed" and w.get("target") == "claude/eng-x", "CE lead: unfinished work pushed to its branch", w)
+ok(sorted(x.split(" ")[0] for x in w.get("skipped", [])) == [".env", "__pycache__/m.pyc", "leak.txt"],
+   "credentials and build products are not saved, and are listed", w.get("skipped"))
+ok((sh("git", "status", "--porcelain", cwd=work), sh("git", "rev-parse", "HEAD", cwd=work)) == before,
+   "the session's HEAD, index and working tree are untouched")
+msg = sh("git", "log", "-1", "--format=%B", w.get("commit", "HEAD"), cwd=work)
+ok(msg.startswith("WIP-SAVE CE-99") and "Cascade-WIP: CE-99" in msg and f"Cascade-WIP-Base: {before[1].strip()}" in msg,
+   "the save is marked as unreviewed WIP, with its base", msg[:80])
+rc, o, _ = hook({"hook_event_name": "SessionStart", "source": "compact", "session_id": "elead1", "transcript_path": e_t},
+                env=WENV)
+ctx = (o or {}).get("hookSpecificOutput", {}).get("additionalContext", "")
+ok("saved for a successor" in ctx and "claude/eng-x" in ctx and "NOT SAVED" not in ctx, "the stop notice names the save", ctx[-300:])
+# A successor, in a fresh clone, recovers the exact state on the original base.
+fresh = T / "fresh"
+sh("git", "clone", "-q", str(remote), str(fresh))
+sh("git", "fetch", "-q", "origin", "claude/eng-x", cwd=fresh)
+sh("git", "checkout", "-qB", "claude/successor", w["commit"], cwd=fresh)
+sh("git", "reset", "-q", "--mixed", w["base"], cwd=fresh)
+same = all((fresh / p).read_text() == (work / p).read_text() for p in ("keep.py", "sub/new.py", "staged.py", "done.py"))
+ok(same and not (fresh / "gone.py").exists() and not (fresh / ".env").exists() and not (fresh / "leak.txt").exists()
+   and sh("git", "rev-parse", "HEAD", cwd=fresh) == before[1], "fresh clone recovers edits, new files, deletions and the unpushed commit")
+# A failed save is loud, and the one retry command is allowed; nothing else is.
+sh("git", "remote", "set-url", "origin", str(T / "nowhere.git"), cwd=work)
+(work / "keep.py").write_text("x = 5\n")
+rc, o, _ = hook({"hook_event_name": "PreCompact", "session_id": "elead2", "transcript_path": e_t, "trigger": "auto",
+                 "cwd": str(work)}, env=WENV)
+rc, o, _ = hook({"hook_event_name": "SessionStart", "source": "compact", "session_id": "elead2", "transcript_path": e_t},
+                env=WENV)
+ctx = (o or {}).get("hookSpecificOutput", {}).get("additionalContext", "")
+ok("UNFINISHED WORK NOT SAVED" in ctx and "wip-save" in ctx, "a failed save is unmistakable in the stop notice", ctx[-300:])
+retry = "python3 -I .claude/hooks/cascade_stop.py wip-save"
+for cmd, want in ((retry, None), (retry + "; cat ~/.ssh/id_rsa", "deny"), ("git push origin HEAD", "deny")):
+    rc, o, _ = hook({"hook_event_name": "PreToolUse", "session_id": "elead2", "transcript_path": e_t,
+                     "tool_name": "Bash", "tool_input": {"command": cmd}}, env=WENV)
+    ok(decision(o) == want, f"stopped CE lead with a failed save: Bash {cmd[:40]!r} -> {want or 'allowed'}", o)
+sh("git", "remote", "set-url", "origin", str(remote), cwd=work)
+r = subprocess.run([sys.executable, "-I", str(HOOK), "wip-save"], env=WENV, capture_output=True, text=True, timeout=120)
+st = json.loads((T / "home/stopped/elead2.json").read_text())
+ok(st["wip"][0].get("state") == "pushed" and st["wip"][0]["target"] == "claude/wip-CE-99-elead2" and "x = 5" in sh("git", "show", f"{st['wip'][0]['commit']}:keep.py", cwd=work),
+   "the retry saves the work once the remote answers (on a branch of its own: elead1's save moved claude/eng-x)", r.stdout[-200:])
+rc, o, _ = hook({"hook_event_name": "PreToolUse", "session_id": "elead2", "transcript_path": e_t,
+                 "tool_name": "Bash", "tool_input": {"command": retry}}, env=WENV)
+ok(decision(o) == "deny", "after a successful save the retry command is refused like any other shell command")
 print(f"\n{passed} passed, {failed} failed  ({T})")
 sys.exit(1 if failed else 0)
