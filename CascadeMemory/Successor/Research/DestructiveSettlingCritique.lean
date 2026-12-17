@@ -2,8 +2,6 @@ import Research.DestructiveTestSettling
 import Research.ClearingRead
 import Research.B027.HistoryRecords
 
-open ClearingRead.GroundStep (step)
-
 
 /-!
 # Critique checks for B039 (critic-1)
@@ -200,6 +198,9 @@ namespace GroundStep
 
 variable {F X Y : Type*} (r : X → Y) (T : X → X)
 
+/-! Item 1 (admitting a ground about the original commutes with a physical step) is
+`ClearingRead.GroundStep.filt_step`, stated with the step `ClearingRead.GroundStep.step`;
+admitting a ground is `B027.HistoryRecords.adm`. -/
 
 theorem filt_comm (G G' : Set F) (H : Set (F × X)) : B027.HistoryRecords.adm G (B027.HistoryRecords.adm G' H) = B027.HistoryRecords.adm G' (B027.HistoryRecords.adm G H) := by
   ext p; simp only [B027.HistoryRecords.adm, Set.mem_ofPred_eq]; tauto
