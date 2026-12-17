@@ -2,6 +2,7 @@ import Cascade.Answer.Field
 import Cascade.Family
 import Cascade.Sufficiency
 import Cascade.Observation
+import Research.JointIdentification.OneTrialTwoTrial
 import Mathlib.Data.Set.Prod
 import Mathlib.Data.Fintype.Basic
 import Mathlib.Data.Fintype.Pi
@@ -98,20 +99,18 @@ end Derivability
 section Combination
 variable {M K L : Type}
 
-/-- The jointly admitted pairs of values. -/
-def Joint (Γ : Set M) (k : M → K) (l : M → L) : Set (K × L) := (fun m => (k m, l m)) '' Γ
+open JointIdentification.Trials (jointImage jointImage_subset_prod)
 
-/-- Every joint value is a pair of marginal values. -/
-theorem joint_subset_prod (Γ : Set M) (k : M → K) (l : M → L) : Joint Γ k l ⊆ Field Γ k ×ˢ Field Γ l := by
-  rintro _ ⟨m, hm, rfl⟩
-  exact ⟨⟨m, hm, rfl⟩, ⟨m, hm, rfl⟩⟩
+/-! The jointly admitted pairs of values are the joint image `jointImage Γ k l`
+(`JointIdentification.Trials.jointImage`).  Every joint value is a pair of marginal values:
+`jointImage_subset_prod Γ k l : jointImage Γ k l ⊆ Field Γ k ×ˢ Field Γ l`. -/
 
 /-- **Freely combinable**: every pair of separately possible values is jointly admitted. -/
-def FreelyCombinable (Γ : Set M) (k : M → K) (l : M → L) : Prop := Field Γ k ×ˢ Field Γ l ⊆ Joint Γ k l
+def FreelyCombinable (Γ : Set M) (k : M → K) (l : M → L) : Prop := Field Γ k ×ˢ Field Γ l ⊆ jointImage Γ k l
 
 theorem freelyCombinable_iff (Γ : Set M) (k : M → K) (l : M → L) :
-    FreelyCombinable Γ k l ↔ Joint Γ k l = Field Γ k ×ˢ Field Γ l :=
-  ⟨fun h => Set.Subset.antisymm (joint_subset_prod Γ k l) h, fun h => by unfold FreelyCombinable; rw [h]⟩
+    FreelyCombinable Γ k l ↔ jointImage Γ k l = Field Γ k ×ˢ Field Γ l :=
+  ⟨fun h => Set.Subset.antisymm (jointImage_subset_prod Γ k l) h, fun h => by unfold FreelyCombinable; rw [h]⟩
 
 /-- **Free combination gives freedom.**  If `k` is underdetermined and the pairs combine freely, `k` is free
 of `l`. -/
@@ -138,7 +137,7 @@ theorem mutually_free_of_combinable {Γ : Set M} {k : M → K} {l : M → L} (h 
 jointly admitted pairs are exactly the lawful pairs: a law connecting kinds is substantive structure, not a
 failure of their types to differ. -/
 theorem joint_eq_law (law : K → L → Prop) :
-    Joint {p : K × L | law p.1 p.2} Prod.fst Prod.snd = {p | law p.1 p.2} := by
+    jointImage {p : K × L | law p.1 p.2} Prod.fst Prod.snd = {p | law p.1 p.2} := by
   ext ⟨a, b⟩
   constructor
   · rintro ⟨⟨a', b'⟩, hm, e⟩
@@ -149,7 +148,7 @@ theorem joint_eq_law (law : K → L → Prop) :
 /-- **Encoding is cheap.**  Any two attributions are represented faithfully, on every question that reads only
 them, by two coordinates of a product restricted by their joint law. -/
 theorem joint_represents (Γ : Set M) (k : M → K) (l : M → L) {A : Type} (q : K × L → A) :
-    Field Γ (fun m => q (k m, l m)) = Field (Joint Γ k l) q :=
+    Field Γ (fun m => q (k m, l m)) = Field (jointImage Γ k l) q :=
   Field.comp Γ (fun m => (k m, l m)) q
 
 end Combination
