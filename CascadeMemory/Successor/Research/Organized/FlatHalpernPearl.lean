@@ -1,9 +1,4 @@
 import Mathlib
-import Research.FlatHPEditBridge
-import Research.RelativeSplitThreeCoords
-
-open FlatHPEditBridge (ModHP OrigHP UpdHP cfg)
-
 
 /-!
 # Original, updated and modified Halpern–Pearl causation in a flat root-copy model
@@ -35,6 +30,23 @@ namespace RR18.FlatHalpernPearl
 
 variable {ι : Type} [Fintype ι] [DecidableEq ι]
 
+/-- Configuration after setting `X_i := v` and `W := w`; all other roots keep their actual values. -/
+def cfg (a : ι → Bool) (i : ι) (v : Bool) (W : Finset ι) (w : ι → Bool) : ι → Bool :=
+  fun j => if j = i then v else if j ∈ W then w j else a j
+
+/-- Original HP (AC1, AC2(a), AC2(b)) for the singleton `X_i = a i`. -/
+def OrigHP (C : (ι → Bool) → Bool) (a : ι → Bool) (i : ι) : Prop :=
+  C a = true ∧ ∃ W : Finset ι, i ∉ W ∧ ∃ w : ι → Bool, ∃ v : Bool,
+    C (cfg a i v W w) = false ∧ C (cfg a i (a i) W w) = true
+
+/-- Updated HP (AC1, AC2(a), AC2(bᵘ)): every sub-contingency `W' ⊆ W` keeps `C` at the actual `X_i`. -/
+def UpdHP (C : (ι → Bool) → Bool) (a : ι → Bool) (i : ι) : Prop :=
+  C a = true ∧ ∃ W : Finset ι, i ∉ W ∧ ∃ w : ι → Bool, ∃ v : Bool,
+    C (cfg a i v W w) = false ∧ ∀ W' ⊆ W, C (cfg a i (a i) W' w) = true
+
+/-- Modified HP (AC1, AC2(aᵐ)): the contingency fixes `W` at its actual values. -/
+def ModHP (C : (ι → Bool) → Bool) (a : ι → Bool) (i : ι) : Prop :=
+  C a = true ∧ ∃ W : Finset ι, i ∉ W ∧ ∃ v : Bool, C (cfg a i v W a) = false
 
 /-! Verbatim copies from `B3A08.Contribution` (with `X := fun _ => Bool`). -/
 
@@ -100,43 +112,44 @@ namespace Idle
 /-- `C = x₁ ∨ (x₀ ∧ x₂)`. -/
 def C (x : Fin 3 → Bool) : Bool := x 1 || (x 0 && x 2)
 
+def act : Fin 3 → Bool := ![true, true, false]
 
 /-- **Original HP accepts `x₀ = 1`.** -/
-theorem orig : OrigHP C RelativeSplit.Ternary.L3 0 := by
+theorem orig : OrigHP C act 0 := by
   refine ⟨rfl, {1, 2}, by decide, ![false, false, true], false, by decide, by decide⟩
 
 /-- **Updated HP rejects it.** -/
-theorem not_upd : ¬ UpdHP C RelativeSplit.Ternary.L3 0 := by
+theorem not_upd : ¬ UpdHP C act 0 := by
   rintro ⟨-, W, hiW, w, v, hfail, hall⟩
   have hhold := hall W (subset_refl _)
   -- the failing and holding configurations force 1 ∈ W, w 1 = false, 2 ∈ W, w 2 = true
   have h1 : 1 ∈ W ∧ w 1 = false := by
     by_contra hn
-    have : cfg RelativeSplit.Ternary.L3 0 v W w 1 = true := by
+    have : cfg act 0 v W w 1 = true := by
       by_cases h : (1 : Fin 3) ∈ W
       · have : w 1 = true := by
           by_contra hw; exact hn ⟨h, by simpa using hw⟩
         simp [cfg, h, this]
-      · simp [cfg, h, RelativeSplit.Ternary.L3]
+      · simp [cfg, h, act]
     simp [C, this] at hfail
   have h2 : 2 ∈ W ∧ w 2 = true := by
     by_contra hn
-    have : cfg RelativeSplit.Ternary.L3 0 (RelativeSplit.Ternary.L3 0) W w 2 = false := by
+    have : cfg act 0 (act 0) W w 2 = false := by
       by_cases h : (2 : Fin 3) ∈ W
       · have : w 2 = false := by
           by_contra hw; exact hn ⟨h, by simpa using hw⟩
         simp [cfg, h, this]
-      · simp [cfg, h, RelativeSplit.Ternary.L3]
-    have h1' : cfg RelativeSplit.Ternary.L3 0 (RelativeSplit.Ternary.L3 0) W w 1 = false := by simp [cfg, h1.1, h1.2]
+      · simp [cfg, h, act]
+    have h1' : cfg act 0 (act 0) W w 1 = false := by simp [cfg, h1.1, h1.2]
     simp [C, this, h1'] at hhold
   have hsub : ({1} : Finset (Fin 3)) ⊆ W := by simpa using h1.1
   have := hall {1} hsub
-  have e1 : cfg RelativeSplit.Ternary.L3 0 (RelativeSplit.Ternary.L3 0) {1} w 1 = false := by simp [cfg, h1.2]
-  have e2 : cfg RelativeSplit.Ternary.L3 0 (RelativeSplit.Ternary.L3 0) {1} w 2 = false := by simp [cfg, RelativeSplit.Ternary.L3]
+  have e1 : cfg act 0 (act 0) {1} w 1 = false := by simp [cfg, h1.2]
+  have e2 : cfg act 0 (act 0) {1} w 2 = false := by simp [cfg, act]
   simp [C, e1, e2] at this
 
 /-- **Modified HP rejects it**: `x₀` is not actually but-for. -/
-theorem not_mod : ¬ ModHP C RelativeSplit.Ternary.L3 0 := by
+theorem not_mod : ¬ ModHP C act 0 := by
   rw [modHP_iff_pivotal]
   rintro ⟨-, -, x', -, hx', hx'C⟩
   apply hx'C

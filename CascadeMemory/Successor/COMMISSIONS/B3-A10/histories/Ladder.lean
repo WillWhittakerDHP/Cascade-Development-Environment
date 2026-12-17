@@ -1,7 +1,6 @@
 import COMMISSIONS.«B3-A10».histories.Joint
 import Cascade.Relational
 
-open Research.B048.OrderedCuts (proj proj_of_all)
 
 
 /-!

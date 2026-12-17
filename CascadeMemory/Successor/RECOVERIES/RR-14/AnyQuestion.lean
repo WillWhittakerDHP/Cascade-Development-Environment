@@ -15,6 +15,10 @@ for `q ∘ ins` under every inside and outside evidence already forces amalgamat
 (`fieldEq_q_iff_amalg`), because point evidences pin the inside part and the answer `q (ins m)`
 is then witnessed on the right-hand side.  The identity readout plays no role.  (Non-necessity
 holds only for a fixed pair of evidences: `diag_fixed_evidence`.)  Experimental; not adopted.
+
+`FieldEqQ` and `fieldEq_q_iff_amalg` were first stated here; they are now declared once in
+`Research/B001/LocalAmalg.lean` (as `B001.Local.FieldEqQ` and `B001.Local.fieldEqQ_iff_amalg`, a
+corollary of B001's T4), which this file imports.
 -/
 
 namespace RR14

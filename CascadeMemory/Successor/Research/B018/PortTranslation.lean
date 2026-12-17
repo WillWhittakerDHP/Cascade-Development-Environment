@@ -7,21 +7,12 @@ open PortMeasurements (Law passive passive_parallel_hold)
 /-!
 # B018: ports, latent families, and what an allocation projection can translate
 
-Mathlib-only. The block `Copied` reproduces, verbatim, declarations of
-`Research/PortMeasurements.lean` in workspace `port-measurement-fibres`
-(namespace `PortMeasurements`), placed here under `B018.Ports.Copied`.
+Mathlib-only, with `Research/PortMeasurements.lean` (namespace `PortMeasurements`, from workspace
+`port-measurement-fibres`) imported for `Law`, `passive` and `passive_parallel_hold`, which an
+earlier version of this file reproduced verbatim.
 -/
 
 namespace B018.Ports
-
-/-! ## Copied verbatim from workspace `port-measurement-fibres`,
-`Research/PortMeasurements.lean` (namespace `PortMeasurements`). -/
-namespace Copied
-
-
-end Copied
-
-open Copied
 
 /-! ## Setting: a three-segment series path (line, filter, valve) -/
 

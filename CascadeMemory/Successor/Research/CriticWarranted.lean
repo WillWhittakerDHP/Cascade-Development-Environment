@@ -13,8 +13,9 @@ open CascadeResearch.WarrantedComparison (PathState PathState.filter PathState.i
 /-!
 # Critic probes for `CascadeResearch.WarrantedComparison` (B008, critic-1)
 
-Self-contained (definitions restated verbatim where needed) so it checks without the
-investigator's workspace.
+It imports the definitions it probes: the path states and outlet sets from
+`Research/WarrantedComparison.lean`, and coordinatewise location (`CoordLocatedTo`, this critic's
+notion, whose one definition lives in `Research/DutyDivision.lean`).
 -/
 
 namespace CascadeResearch.CriticWarranted
@@ -73,6 +74,8 @@ variable {ι : Type} {X : ι → Type}
 /-- Requirement restricted to the components in `K`. -/
 def ReqOn (P : ∀ i, Set (X i)) (K : Set ι) : Set (∀ i, X i) := {v | ∀ i ∈ K, v i ∈ P i}
 
+/-! Located to the set `K` (every surviving case breaks some component of `K`) is
+`B055.DutyDivision.CoordLocatedTo`. -/
 
 /-- Location to `K` is exactly violation of the requirement restricted to `K`. -/
 theorem locatedTo_iff (J : Set (∀ i, X i)) (P : ∀ i, Set (X i)) (K : Set ι) :

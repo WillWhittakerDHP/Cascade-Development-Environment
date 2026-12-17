@@ -131,11 +131,13 @@ namespace Bypass
 
 open Interfaces.Example
 
+/- The fixed surrounding organization, a one-step bypass `0 → 1` around the part, is the relation
+`Interfaces.Example.short` (there a part, here a context that every admissible context extends). -/
 
-theorem bypass_ctx : CtxOf B3A11.Interfaces.Example.short In := by
+theorem bypass_ctx : CtxOf short In := by
   rintro j x y ⟨-, rfl, rfl⟩; simp [In]
 
-theorem bypass_pos : Pos B3A11.Interfaces.Example.short := fun _ _ _ h => h.1.ge
+theorem bypass_pos : Pos short := fun _ _ _ h => h.1.ge
 
 theorem disjoint : Interfaces.Disjoint In Face := by
   intro x; unfold Face In; revert x; decide
@@ -163,30 +165,30 @@ theorem face_walk {F : WRel (Fin 4)} (hsrc : ∀ j a b, F j a b → a = 0 ∨ a 
     · exact B y hy (h2 ▸ h3)
     · exact B y hy h2
 
-theorem relMin_any {P P' : WRel (Fin 4)} (hsrc : ∀ j a b, union B3A11.Interfaces.Example.short P j a b → a = 0 ∨ a = 2)
-    (htgt : ∀ j a b, union B3A11.Interfaces.Example.short P j a b → b = 1 ∨ b = 2) : RelMinLe B3A11.Interfaces.Example.short P P' Face := by
+theorem relMin_any {P P' : WRel (Fin 4)} (hsrc : ∀ j a b, union short P j a b → a = 0 ∨ a = 2)
+    (htgt : ∀ j a b, union short P j a b → b = 1 ∨ b = 2) : RelMinLe short P P' Face := by
   intro x y hx hy j hj w
   obtain ⟨rfl, rfl⟩ := face_walk hsrc htgt hx hy hj w
   exact ⟨1, hj, le_refl _, single (Or.inl ⟨rfl, rfl, rfl⟩)⟩
 
-theorem src_long : ∀ j a b, union B3A11.Interfaces.Example.short long j a b → a = 0 ∨ a = 2 := by
+theorem src_long : ∀ j a b, union short long j a b → a = 0 ∨ a = 2 := by
   rintro j a b (⟨-, rfl, -⟩ | ⟨-, ⟨rfl, -⟩ | ⟨rfl, -⟩⟩) <;> simp
 
-theorem tgt_long : ∀ j a b, union B3A11.Interfaces.Example.short long j a b → b = 1 ∨ b = 2 := by
+theorem tgt_long : ∀ j a b, union short long j a b → b = 1 ∨ b = 2 := by
   rintro j a b (⟨-, -, rfl⟩ | ⟨-, ⟨-, rfl⟩ | ⟨-, rfl⟩⟩) <;> simp
 
-theorem src_none : ∀ j a b, union B3A11.Interfaces.Example.short (none : WRel (Fin 4)) j a b → a = 0 ∨ a = 2 := by
+theorem src_none : ∀ j a b, union short (none : WRel (Fin 4)) j a b → a = 0 ∨ a = 2 := by
   rintro j a b (⟨-, rfl, -⟩ | h) <;> first | simp | exact h.elim
 
-theorem tgt_none : ∀ j a b, union B3A11.Interfaces.Example.short (none : WRel (Fin 4)) j a b → b = 1 ∨ b = 2 := by
+theorem tgt_none : ∀ j a b, union short (none : WRel (Fin 4)) j a b → b = 1 ∨ b = 2 := by
   rintro j a b (⟨-, -, rfl⟩ | h) <;> first | simp | exact h.elim
 
-/-- **A B3A11.Interfaces.Example.short conceals whether the part passes at all.**  In every context that keeps a one-step
-B3A11.Interfaces.Example.short, the part `long` (a passage `0 → 2 → 1` through the interior) and the empty part answer every
+/-- **A bypass conceals whether the part passes at all.**  In every context that keeps a one-step
+bypass, the part `long` (a passage `0 → 2 → 1` through the interior) and the empty part answer every
 bounded exterior route question alike; yet their Boolean port relations differ, so
 `Interfaces.bounded_full_abstraction`'s summary over-retains for this experimenter. -/
 theorem bypass_conceals_passage :
-    (∀ C : Context In, Extends B3A11.Interfaces.Example.short C → ∀ S T : Fin 4 → Prop, (∀ a, S a → ¬ In a) →
+    (∀ C : Context In, Extends short C → ∀ S T : Fin 4 → Prop, (∀ a, S a → ¬ In a) →
         (∀ c, T c → ¬ In c) → ∀ ℓ, RouteW (union C.rel long) S T ℓ ↔ RouteW (union C.rel none) S T ℓ) ∧
       ¬ BoolEq (Trav long Face) (Trav (none : WRel (Fin 4)) Face) := by
   constructor

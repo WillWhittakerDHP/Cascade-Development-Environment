@@ -1,10 +1,6 @@
 import Cascade.Answer.Field
 import Cascade.Family
 import COMMISSIONS.«B3-A07».attribution.Kinds
-import Research.PumpDuties
-
-open CascadeResearch.B055.Readings (criterion_as_admission)
-
 
 /-!
 # Intended, installed, observable and warranted readings of one bearer
@@ -73,6 +69,28 @@ end Frame
 section Criterion
 variable {M : Type}
 
+/-- **Admission manufactures conformance.**  Asked as a question over all cases, evidence `E` that excludes
+conformance determines *no*; imposed as admission, conformance is vacuously determined on what remains and the
+same evidence empties the family. -/
+theorem criterion_as_admission (Γ : Set M) (κ : M → Bool) (E : M → Prop)
+    (hE : ∀ m ∈ Γ, E m → κ m = false) (hne : (restrict Γ E).Nonempty) :
+    Field (restrict Γ E) κ = {false} ∧ Field (restrict Γ fun m => κ m = true) κ ⊆ {true} ∧
+      restrict (restrict Γ fun m => κ m = true) E = ∅ := by
+  refine ⟨?_, ?_, ?_⟩
+  · ext b
+    constructor
+    · rintro ⟨m, ⟨hm, he⟩, rfl⟩; exact hE m hm he
+    · intro hb
+      rw [Set.mem_singleton_iff] at hb; subst hb
+      obtain ⟨m, hm, he⟩ := hne
+      exact ⟨m, ⟨hm, he⟩, hE m hm he⟩
+  · rintro _ ⟨m, ⟨-, hk⟩, rfl⟩; exact hk
+  · ext m
+    constructor
+    · rintro ⟨⟨hm, hk⟩, he⟩
+      rw [hE m hm he] at hk
+      exact absurd hk (by decide)
+    · intro h; exact h.elim
 
 end Criterion
 

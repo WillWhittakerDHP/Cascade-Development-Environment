@@ -35,7 +35,7 @@ open CascadeResearch.B055
 #print axioms Standby.deliver_determined_everywhere
 #print axioms Standby.deliver_disposition_iff_ready
 #print axioms Standby.drill_settles
-#print axioms Readings.criterion_as_admission
+#print axioms CascadeResearch.A07.criterion_as_admission
 #print axioms Readings.actual_readings
 #print axioms Readings.requirement_field
 #print axioms Readings.claim_field_exact

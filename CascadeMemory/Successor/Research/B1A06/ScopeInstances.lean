@@ -123,7 +123,7 @@ noncomputable def suppliedFamCat : FamCat Setting.supplied suppliedCatalogue whe
 
 /- **Relational questions**: the scope label of an answered report is the location of the supports.
 For relational questions the "not `notAnalysed`" hypothesis always holds, so the statement is the one
-theorem `B1A06F1.Copy.relational_label_iff` (Research/B1A06F1/RelationalConverse.lean), which carries
+theorem `B1A06F1.relational_label_iff` (Research/B1A06F1/RelationalConverse.lean), which carries
 no such hypothesis. -/
 
 /-- **Reference questions over declared suppliers**: the same, with constraints and reports as premises. -/

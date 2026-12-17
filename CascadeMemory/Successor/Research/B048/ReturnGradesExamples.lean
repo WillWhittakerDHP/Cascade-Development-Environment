@@ -19,6 +19,7 @@ set_option synthInstance.maxHeartbeats 400000
 namespace Research.B048.UnavoidableCuts.Examples
 
 open Research.B048.OrderedCuts Research.B048.UnavoidableCuts
+open CascadeResearch.Histories (proj)
 
 /-! The letters, the two alphabets and the lead example's admitted words are those of
 `Research/B048/TwoPartReturn.lean` (`Ev`, `inA`, `inB`, `admittedWords`). -/

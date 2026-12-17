@@ -11,7 +11,8 @@ A roster names a pump; the rule is: read the flag of the pump the roster names.
 1. `read B` settles `b` at every state, yet the value of `read B` is not a function of the
    record `(act, reading, post-state)` left by the actual `read A`.
 2. Under the ground `a = b` on the *initial* state it is; that ground commutes with the step
-   (an instance of `GroundStep.filt_step`, copied here from exp:75654b7b). The same sentence
+   (an instance of `GroundStep.filt_step`, first proved by B039's critic at exp:75654b7b and
+   defined only here now). The same sentence
    admitted about the *post*-state is vacuous after a clearing read, and gives the opposite
    value after a setting read.
 3. Order of learning with one triggered reading.
@@ -108,9 +109,12 @@ theorem ground_restores_value_determined :
     DeterminedOn (· ∈ Gab) (record .A) valB :=
   ⟨fun r => r.2.1, ground_restores_value⟩
 
-/-! #### Relations, steps and grounds: copied verbatim from `GroundStep`
-(Research/DestructiveSettlingCritique.lean at exp:75654b7bc873f9501690e41116e6914528b55d4f),
-renamed into this namespace so that this file is self-contained. -/
+/-! #### Relations, steps and grounds
+
+The step and its commutation with admitting a ground (`filt_step`) were first stated in
+`GroundStep` of `Research/DestructiveSettlingCritique.lean` (exp:75654b7bc873f9501690e41116e6914528b55d4f,
+tcfe7q6n item 1).  Their one definition is here; the critique imports this file.  Admitting a
+ground is B027's `adm`. -/
 
 namespace GroundStep
 

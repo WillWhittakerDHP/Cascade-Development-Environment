@@ -6,18 +6,17 @@ import Mathlib.Topology.Order.Basic
 import Mathlib.Analysis.SpecialFunctions.Pow.Real
 import COMMISSIONS.«B3-A06».observability.Filter
 import COMMISSIONS.«B3-A13».state.Change
-import Research.B041.StableDescent
-import COMMISSIONS.«B3-A09».inquiry.InformationStates
 
 open B3A06.Filter (post post_image_update_iff)
-open CascadeResearch.B041.StableDescent.Bridge (Link Zigzag)
 
 
 /-!
 # Critic probe for B3-A06 (independent; on locked N-r2; nothing adopted)
 
-Imports only N-r2 and Mathlib.  Investigator definitions that are reused are copied under this
-namespace (`post`), not imported.
+On N-r2 and Mathlib.  The investigator's successor family `post` and its lumpability criterion
+`post_image_update_iff` (which this probe first copied and re-proved) are imported from
+`Filter.lean`.  `Link` and `Zigzag` (§3) are this probe's; B041's `StableDescent.lean` imports
+them for its bridge.
 
 1. **The composed view filter has an exact criterion, and neither of `view_filter_of`'s two
    hypotheses is necessary.**  `view_filter_iff`: an exact one-step filter of a view exists iff the
@@ -114,10 +113,11 @@ theorem exA_not_recognized (D' : Set (Fin 4)) (hD : post RA DAB ⊆ D') :
 States `0,1` share a view; `0 ↦ 2`, `1 ↦ 2 or 3`; `2` and `3` have different views; the reading
 always excludes `3`. -/
 
+def αB : Fin 4 → Fin 3 := ![0, 0, 1, 2]
 def RB (m m' : Fin 4) : Prop := (m = 0 ∧ m' = 2) ∨ (m = 1 ∧ (m' = 2 ∨ m' = 3))
 
 theorem exB_cond (m : Fin 4) (hm : m ∈ DAB) (y : Unit) :
-    B3A09.InformationStates.sα '' restrict (post RB {m}) (fun m => ObsAB m y) = {1} := by
+    αB '' restrict (post RB {m}) (fun m => ObsAB m y) = {1} := by
   simp only [DAB, Set.mem_insert_iff, Set.mem_singleton_iff] at hm
   ext v
   simp only [Set.mem_image, restrict, post, Set.mem_ofPred_eq, Set.mem_singleton_iff,
@@ -127,15 +127,15 @@ theorem exB_cond (m : Fin 4) (hm : m ∈ DAB) (y : Unit) :
 
 theorem exB_filter_exists :
     ∃ Ψ : Set (Fin 3) → Unit → Set (Fin 3), ∀ Γ ⊆ DAB, ∀ y,
-      Ψ (B3A09.InformationStates.sα '' Γ) y = B3A09.InformationStates.sα '' restrict (post RB Γ) (fun m => ObsAB m y) :=
-  (view_filter_iff DAB RB ObsAB B3A09.InformationStates.sα).2 fun y m hm m' hm' _ => by
+      Ψ (αB '' Γ) y = αB '' restrict (post RB Γ) (fun m => ObsAB m y) :=
+  (view_filter_iff DAB RB ObsAB αB).2 fun y m hm m' hm' _ => by
     rw [exB_cond m hm y, exB_cond m' hm' y]
 
-theorem exB_not_lumpable : ¬ ∀ m ∈ DAB, ∀ m' ∈ DAB, B3A09.InformationStates.sα m = B3A09.InformationStates.sα m' →
-    B3A09.InformationStates.sα '' post RB {m} = B3A09.InformationStates.sα '' post RB {m'} := by
+theorem exB_not_lumpable : ¬ ∀ m ∈ DAB, ∀ m' ∈ DAB, αB m = αB m' →
+    αB '' post RB {m} = αB '' post RB {m'} := by
   intro h
   have := h 0 (by simp [DAB]) 1 (by simp [DAB]) rfl
-  have h2 : (2 : Fin 3) ∈ B3A09.InformationStates.sα '' post RB {1} := ⟨3, ⟨1, rfl, Or.inr ⟨rfl, Or.inr rfl⟩⟩, rfl⟩
+  have h2 : (2 : Fin 3) ∈ αB '' post RB {1} := ⟨3, ⟨1, rfl, Or.inr ⟨rfl, Or.inr rfl⟩⟩, rfl⟩
   rw [← this] at h2
   obtain ⟨x, ⟨m, hm, hr⟩, hx⟩ := h2
   rw [Set.mem_singleton_iff] at hm; subst hm
@@ -143,7 +143,7 @@ theorem exB_not_lumpable : ¬ ∀ m ∈ DAB, ∀ m' ∈ DAB, B3A09.InformationSt
   · exact absurd hx (by decide)
   · exact absurd h (by decide)
 
-theorem exB_recognized : ∀ y, Recognizes {2, 3} B3A09.InformationStates.sα (fun m => ObsAB m y) := by
+theorem exB_recognized : ∀ y, Recognizes {2, 3} αB (fun m => ObsAB m y) := by
   intro y m hm m' hm' hα
   simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hm hm'
   rcases hm with rfl | rfl <;> rcases hm' with rfl | rfl <;>
@@ -191,6 +191,13 @@ section Zigzag
 
 variable {M X Y I : Type} {Γ : Set M}
 
+/-- Two members of the family share their inside or their outside readout. -/
+def Link (S : PreSurgery Γ X Y I) (m m' : M) : Prop :=
+  m ∈ Γ ∧ m' ∈ Γ ∧ (S.ins m = S.ins m' ∨ S.out m = S.out m')
+
+/-- Matching interface values are joined by a zigzag of links. -/
+def Zigzag (S : PreSurgery Γ X Y I) : Prop :=
+  ∀ m ∈ Γ, ∀ m' ∈ Γ, S.ι (S.ins m) = S.ι (S.ins m') → Relation.EqvGen (Link S) m m'
 
 def IfaceFactor (S : PreSurgery Γ X Y I) {A : Type} (q : X → A) : Prop :=
   ∀ m ∈ Γ, ∀ m' ∈ Γ, S.ι (S.ins m) = S.ι (S.ins m') → q (S.ins m) = q (S.ins m')

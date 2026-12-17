@@ -1,0 +1,1128 @@
+{
+ "schema": "CASCADE-CONSOLIDATION-LEDGER-HAND-1",
+ "engineer": "engineer-13",
+ "entries": [
+  {
+   "family": "c2:B027.HistoryRecords.B3A13Copy (pairs 13, 15)",
+   "class": "research_copy",
+   "decision": "merged",
+   "survivor": [
+    {
+     "name": "B3A13.Change.lawful",
+     "file": "CascadeMemory/Successor/COMMISSIONS/B3-A13/state/Change.lean"
+    },
+    {
+     "name": "B3A13.Change.before",
+     "file": "CascadeMemory/Successor/COMMISSIONS/B3-A13/state/Change.lean"
+    },
+    {
+     "name": "B3A13.Change.present",
+     "file": "CascadeMemory/Successor/COMMISSIONS/B3-A13/state/Change.lean"
+    },
+    {
+     "name": "B3A13.Change.pred",
+     "file": "CascadeMemory/Successor/COMMISSIONS/B3-A13/state/Change.lean"
+    },
+    {
+     "name": "B3A13.Change.constant_on_iff",
+     "file": "CascadeMemory/Successor/COMMISSIONS/B3-A13/state/Change.lean"
+    },
+    {
+     "name": "B3A13.Change.present_sufficient_on_grounds_iff",
+     "file": "CascadeMemory/Successor/COMMISSIONS/B3-A13/state/Openings.lean"
+    }
+   ],
+   "deleted": [
+    {
+     "name": "B027.HistoryRecords.B3A13Copy.lawful",
+     "file": "CascadeMemory/Successor/Research/B027/HistoryRecords.lean",
+     "kind": "def"
+    },
+    {
+     "name": "B027.HistoryRecords.B3A13Copy.before",
+     "file": "CascadeMemory/Successor/Research/B027/HistoryRecords.lean",
+     "kind": "def"
+    },
+    {
+     "name": "B027.HistoryRecords.B3A13Copy.present",
+     "file": "CascadeMemory/Successor/Research/B027/HistoryRecords.lean",
+     "kind": "def"
+    },
+    {
+     "name": "B027.HistoryRecords.B3A13Copy.pred",
+     "file": "CascadeMemory/Successor/Research/B027/HistoryRecords.lean",
+     "kind": "def"
+    },
+    {
+     "name": "B027.HistoryRecords.B3A13Copy.constant_on_iff",
+     "file": "CascadeMemory/Successor/Research/B027/HistoryRecords.lean",
+     "kind": "theorem"
+    },
+    {
+     "name": "B027.HistoryRecords.B3A13Copy.present_sufficient_on_grounds_iff",
+     "file": "CascadeMemory/Successor/Research/B027/HistoryRecords.lean",
+     "kind": "theorem"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [
+    "B027 item-2 restatement kept as an example"
+   ],
+   "callers_rewritten": {
+    "CascadeMemory/Successor/Research/B027/Bridge.lean": "open B3A13.Change (...)",
+    "CascadeMemory/Successor/Research/B027/OpeningsBoundaries.lean": "open",
+    "CascadeMemory/Successor/Research/B027/PriorRestrictedSufficiency.lean": "open",
+    "CascadeMemory/Successor/Research/B027/PresentSufficiencyProbeRR17.lean": "open, #print axioms",
+    "CascadeMemory/Successor/COMMISSIONS/B3-A13/critic/CriticProbe.lean": "open (forced; not in c2-files)",
+    "CascadeMemory/Successor/COMMISSIONS/B3-A13/state/Openings.lean": "import removed, #print axioms"
+   },
+   "why": "A namespace named Copy holding B3-A13 definitions taken from Change/Openings, which then imported B027 to get them back (rule 2). Definitions restored under their own names in Change.lean; pred and constant_on_iff moved from Openings to Change (stated reason in a docstring) so B027 needs only Change. B027 imports Change and opens the names; its lemmas about them renamed without Copy; the item-2 restatement is an example. Openings no longer imports B027.",
+   "commit": "494d32f790ec821c824fe268ab840c79de44eddb"
+  },
+  {
+   "family": "c2:B3-A13 ReviewProbeRR15Change fold",
+   "class": "second_version_of_file",
+   "decision": "merged",
+   "survivor": [
+    {
+     "name": "B3A13 ReviewProbeRR15 (present_injective_iff, Table.H₁_lawful, Table.H₂_lawful, present_forgets_past_fixed_law)",
+     "file": "CascadeMemory/Successor/COMMISSIONS/B3-A13/state/ReviewProbeRR15.lean"
+    }
+   ],
+   "deleted": [
+    {
+     "name": "(file)",
+     "file": "CascadeMemory/Successor/COMMISSIONS/B3-A13/state/ReviewProbeRR15Change.lean",
+     "kind": "file"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {},
+   "why": "Brief: fold ReviewProbeRR15Change into ReviewProbeRR15. Its four declarations moved into ReviewProbeRR15, header rewritten; the file had no importers and is deleted.",
+   "commit": "494d32f790ec821c824fe268ab840c79de44eddb"
+  },
+  {
+   "family": "c2:B1A06F1.Copy namespace",
+   "class": "research_copy",
+   "decision": "merged",
+   "survivor": [
+    {
+     "name": "B1A06F1.relational_label_iff",
+     "file": "CascadeMemory/Successor/Research/B1A06F1/RelationalConverse.lean"
+    }
+   ],
+   "deleted": [
+    {
+     "name": "B1A06F1.Copy (namespace)",
+     "file": "CascadeMemory/Successor/Research/B1A06F1/RelationalConverse.lean",
+     "kind": "namespace"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {
+    "CascadeMemory/Successor/Research/B1A06/ScopeInstances.lean": "comment names B1A06F1.relational_label_iff (forced)"
+   },
+   "why": "A name saying Copy for the only definition there is: the namespace is now B1A06F1; header rewritten.",
+   "commit": "3e6ec1d95dc6bea19716575104536096ff6a8d01"
+  },
+  {
+   "family": "c2:B018.Ports.Copied namespace",
+   "class": "research_copy",
+   "decision": "merged",
+   "survivor": [
+    {
+     "name": "(B018 PortTranslation declarations)",
+     "file": "CascadeMemory/Successor/Research/B018/PortTranslation.lean"
+    }
+   ],
+   "deleted": [
+    {
+     "name": "B018 Copied (empty namespace and its open)",
+     "file": "CascadeMemory/Successor/Research/B018/PortTranslation.lean",
+     "kind": "namespace"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {},
+   "why": "The engine had emptied the Copied namespace; the empty block and its open are removed, the header says what is imported.",
+   "commit": "3e6ec1d95dc6bea19716575104536096ff6a8d01"
+  },
+  {
+   "family": "c2 pair 0",
+   "class": "research_copy",
+   "decision": "merged",
+   "survivor": [
+    {
+     "name": "B1B90.Relevance.{Determines,determines_univ,pairBase,pExcludes_iff,pairPrem}",
+     "file": "CascadeMemory/Successor/Research/B1B90/Relevance.lean"
+    }
+   ],
+   "deleted": [],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {},
+   "why": "Rule 3: B1B90 consolidates B1-A05 under proper names (engine merge kept). Prose in both files says what is imported.",
+   "commit": "4e14beb5009563a8b3b817a0b32314f8d2911237"
+  },
+  {
+   "family": "c2 pair 1",
+   "class": "research_copy",
+   "decision": "untouched",
+   "survivor": [
+    {
+     "name": "CascadeResearch.StateOps.mirrors",
+     "file": "CascadeMemory/Successor/COMMISSIONS/B3-A01/degrees/StateOperations.lean"
+    }
+   ],
+   "deleted": [],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {},
+   "why": "False positive of the copy-evidence scan (the docstring word \"mirrors\"); the critic probe uses the subject file it reviews, direction correct, nothing to change.",
+   "commit": null
+  },
+  {
+   "family": "c2 pair 2",
+   "class": "research_copy",
+   "decision": "merged",
+   "survivor": [
+    {
+     "name": "B3A05.{Depth,Plug,Vent,Sewer,Outside,Outside.equiv,instances,charge_law_is_K}",
+     "file": "CascadeMemory/Successor/COMMISSIONS/B3-A05/exterior/Drain.lean"
+    }
+   ],
+   "deleted": [
+    {
+     "name": "B3A05.Redundant.Depth",
+     "file": "CascadeMemory/Successor/COMMISSIONS/B3-A05/exterior/Redundant.lean",
+     "kind": "def"
+    },
+    {
+     "name": "B3A05.Redundant.Plug",
+     "file": "CascadeMemory/Successor/COMMISSIONS/B3-A05/exterior/Redundant.lean",
+     "kind": "def"
+    },
+    {
+     "name": "B3A05.Redundant.Vent",
+     "file": "CascadeMemory/Successor/COMMISSIONS/B3-A05/exterior/Redundant.lean",
+     "kind": "def"
+    },
+    {
+     "name": "B3A05.Redundant.Sewer",
+     "file": "CascadeMemory/Successor/COMMISSIONS/B3-A05/exterior/Redundant.lean",
+     "kind": "def"
+    },
+    {
+     "name": "B3A05.Redundant.Outside",
+     "file": "CascadeMemory/Successor/COMMISSIONS/B3-A05/exterior/Redundant.lean",
+     "kind": "def"
+    },
+    {
+     "name": "B3A05.Redundant.Outside.equiv",
+     "file": "CascadeMemory/Successor/COMMISSIONS/B3-A05/exterior/Redundant.lean",
+     "kind": "def"
+    },
+    {
+     "name": "B3A05.Redundant.instFintype*",
+     "file": "CascadeMemory/Successor/COMMISSIONS/B3-A05/exterior/Redundant.lean",
+     "kind": "def"
+    },
+    {
+     "name": "B3A05.Redundant.charge_law_is_K",
+     "file": "CascadeMemory/Successor/COMMISSIONS/B3-A05/exterior/Redundant.lean",
+     "kind": "def"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {
+    "CascadeMemory/Successor/COMMISSIONS/B3-A05/exterior/CriticProbe.lean": "open B3A05 (...) (forced)",
+    "CascadeMemory/Successor/COMMISSIONS/B3-A05/exterior/A05Review.lean": "open added (forced)",
+    "CascadeMemory/Successor/COMMISSIONS/B3-A05/exterior/Recovery.lean": "~45 references qualified Redundant.X because the B3A05 prefix shadows the open (forced)"
+   },
+   "why": "Drain is the first construction; the engine had moved its vocabulary into Redundant. Drain restored from 0c710500; Redundant imports Drain and its copies are deleted (comments in their place).",
+   "commit": "4e14beb5009563a8b3b817a0b32314f8d2911237"
+  },
+  {
+   "family": "c2 pair 3",
+   "class": "research_copy",
+   "decision": "merged",
+   "survivor": [
+    {
+     "name": "B3A06.Critic.Link",
+     "file": "CascadeMemory/Successor/COMMISSIONS/B3-A06/observability/CriticProbe.lean"
+    },
+    {
+     "name": "B3A06.Critic.Zigzag",
+     "file": "CascadeMemory/Successor/COMMISSIONS/B3-A06/observability/CriticProbe.lean"
+    }
+   ],
+   "deleted": [
+    {
+     "name": "CascadeResearch.B041.StableDescent.Bridge.Link",
+     "file": "CascadeMemory/Successor/Research/B041/StableDescent.lean",
+     "kind": "def"
+    },
+    {
+     "name": "CascadeResearch.B041.StableDescent.Bridge.Zigzag",
+     "file": "CascadeMemory/Successor/Research/B041/StableDescent.lean",
+     "kind": "def"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {},
+   "why": "Restored in the critic probe where first defined; B041 imports the probe and opens them; prose fixed. Heavier import for B041 (lead may prefer a neutral home).",
+   "commit": "268fd787271c53b0f929bbef6d45eb95605a7556"
+  },
+  {
+   "family": "c2 pair 4",
+   "class": "research_copy",
+   "decision": "merged",
+   "survivor": [
+    {
+     "name": "CascadeResearch.A07.criterion_as_admission",
+     "file": "CascadeMemory/Successor/COMMISSIONS/B3-A07/attribution/Readings.lean"
+    }
+   ],
+   "deleted": [
+    {
+     "name": "CascadeResearch.B055.Readings.criterion_as_admission",
+     "file": "CascadeMemory/Successor/Research/PumpDuties.lean",
+     "kind": "theorem"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {
+    "CascadeMemory/Successor/Research/PumpDuties/Probe.lean": "#print axioms (forced)"
+   },
+   "why": "Restored in B3-A07 Readings; PumpDuties (B055) imports and opens it; header rewritten.",
+   "commit": "88de8ba72ba0aae3c1fe49265c2cd575a82d8adb"
+  },
+  {
+   "family": "c2 pair 5",
+   "class": "research_copy",
+   "decision": "merged",
+   "survivor": [
+    {
+     "name": "B3A08.Contribution.{OnlyAt,Pivotal,Equipped,CanMatterAt}",
+     "file": "CascadeMemory/Successor/COMMISSIONS/B3-A08/organized/Contribution.lean"
+    }
+   ],
+   "deleted": [
+    {
+     "name": "CascadeResearch.B055.Contribution.OnlyAt",
+     "file": "CascadeMemory/Successor/Research/PumpDuties.lean",
+     "kind": "def"
+    },
+    {
+     "name": "CascadeResearch.B055.Contribution.Pivotal",
+     "file": "CascadeMemory/Successor/Research/PumpDuties.lean",
+     "kind": "def"
+    },
+    {
+     "name": "CascadeResearch.B055.Contribution.Equipped",
+     "file": "CascadeMemory/Successor/Research/PumpDuties.lean",
+     "kind": "def"
+    },
+    {
+     "name": "CascadeResearch.B055.Contribution.CanMatterAt",
+     "file": "CascadeMemory/Successor/Research/PumpDuties.lean",
+     "kind": "def"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {
+    "CascadeMemory/Successor/COMMISSIONS/B3-A08/organized/CriticProbe.lean": "open/qualified (forced)",
+    "CascadeMemory/Successor/Research/PumpDutiesCritique.lean": "qualified Pivotal (forced)"
+   },
+   "why": "Restored in B3-A08 Contribution; PumpDuties imports and opens them.",
+   "commit": "88de8ba72ba0aae3c1fe49265c2cd575a82d8adb"
+  },
+  {
+   "family": "c2 pair 6",
+   "class": "research_copy",
+   "decision": "merged",
+   "survivor": [
+    {
+     "name": "B3A08.Critic.{hull,sub_hull,splits_hull,hull_min,splits_of_local,relSplits_iff_hull}",
+     "file": "CascadeMemory/Successor/COMMISSIONS/B3-A08/organized/CriticProbe.lean"
+    }
+   ],
+   "deleted": [
+    {
+     "name": "(file)",
+     "file": "CascadeMemory/Successor/Research/ProductHullTest.lean",
+     "kind": "file"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {
+    "CascadeMemory/Successor/Research/AndOrDecision.lean": "imports the B3-A08 probe (forced)"
+   },
+   "why": "ProductHullTest was a verbatim copy file of the probe section; section restored in the probe, copy file deleted.",
+   "commit": "c375fc96c43faf95c1827f489fb5d9eb52bc4378"
+  },
+  {
+   "family": "c2 pair 7",
+   "class": "research_copy",
+   "decision": "merged",
+   "survivor": [
+    {
+     "name": "RR18.SplittingClosure.{Splits,SplitsS,Agree,Local,RelSplits,Conj,glue,...}",
+     "file": "CascadeMemory/Successor/Research/Organized/SplittingClosure.lean"
+    }
+   ],
+   "deleted": [],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {},
+   "why": "Rule 3: organized later file under proper names stands. Its section named Copied renamed Splitting; Grouping header says it imports the vocabulary.",
+   "commit": "5fb5f680fa1719aa2df7c4deb82b273c45ccaac1"
+  },
+  {
+   "family": "c2 pair 8",
+   "class": "research_copy",
+   "decision": "merged",
+   "survivor": [
+    {
+     "name": "B3A09.Critic.fut",
+     "file": "CascadeMemory/Successor/COMMISSIONS/B3-A09/inquiry/critic/CriticProbe.lean"
+    }
+   ],
+   "deleted": [
+    {
+     "name": "B3A11.Retention.fut",
+     "file": "CascadeMemory/Successor/COMMISSIONS/B3-A11/synthesis/Retention.lean",
+     "kind": "def"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {},
+   "why": "Restored in the A09 critic probe (which had imported Retention to get it back, rule 2); Retention imports the probe; prose fixed.",
+   "commit": "5fb5f680fa1719aa2df7c4deb82b273c45ccaac1"
+  },
+  {
+   "family": "c2 pair 9",
+   "class": "research_copy",
+   "decision": "merged",
+   "survivor": [
+    {
+     "name": "CascadeResearch.Histories.{proj,proj_nil,proj_cons_pos,proj_cons_neg,proj_proj,proj_of_all,exists_merge_iff}",
+     "file": "CascadeMemory/Successor/COMMISSIONS/B3-A10/histories/Joint.lean"
+    }
+   ],
+   "deleted": [
+    {
+     "name": "Research.B048.OrderedCuts.proj",
+     "file": "CascadeMemory/Successor/Research/B048/OrderedCuts.lean",
+     "kind": "def"
+    },
+    {
+     "name": "Research.B048.OrderedCuts.proj_nil",
+     "file": "CascadeMemory/Successor/Research/B048/OrderedCuts.lean",
+     "kind": "def"
+    },
+    {
+     "name": "Research.B048.OrderedCuts.proj_cons_pos",
+     "file": "CascadeMemory/Successor/Research/B048/OrderedCuts.lean",
+     "kind": "def"
+    },
+    {
+     "name": "Research.B048.OrderedCuts.proj_cons_neg",
+     "file": "CascadeMemory/Successor/Research/B048/OrderedCuts.lean",
+     "kind": "def"
+    },
+    {
+     "name": "Research.B048.OrderedCuts.proj_proj",
+     "file": "CascadeMemory/Successor/Research/B048/OrderedCuts.lean",
+     "kind": "def"
+    },
+    {
+     "name": "Research.B048.OrderedCuts.proj_of_all",
+     "file": "CascadeMemory/Successor/Research/B048/OrderedCuts.lean",
+     "kind": "def"
+    },
+    {
+     "name": "Research.B048.OrderedCuts.exists_merge_iff",
+     "file": "CascadeMemory/Successor/Research/B048/OrderedCuts.lean",
+     "kind": "def"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {
+    "CascadeMemory/Successor/COMMISSIONS/B3-A10/histories/CriticProbe.lean": "open (forced)",
+    "CascadeMemory/Successor/Research/B048/BlockReturns.lean": "opens (forced)",
+    "CascadeMemory/Successor/Research/B048/UnavoidableCuts.lean": "opens (forced)",
+    "CascadeMemory/Successor/Research/B048/OneSharedPartialRuns.lean": "opens (forced)",
+    "CascadeMemory/Successor/Research/B048/ReturnGradesExamples.lean": "open (forced)",
+    "CascadeMemory/Successor/COMMISSIONS/B3-A10/histories/Ladder.lean": "open removed (forced)"
+   },
+   "why": "Restored in B3-A10 Joint (which had imported OrderedCuts, rule 2); OrderedCuts imports A010 JointReturn (which imports Joint) and opens them.",
+   "commit": "b18d10fcee78269d5580f16deb0fa32db5b55d2c"
+  },
+  {
+   "family": "c2 pair 10",
+   "class": "research_copy",
+   "decision": "merged",
+   "survivor": [
+    {
+     "name": "B3A11.Interfaces.Example.short",
+     "file": "CascadeMemory/Successor/COMMISSIONS/B3-A11/synthesis/Interfaces.lean"
+    }
+   ],
+   "deleted": [
+    {
+     "name": "B3A11.Critic.Bypass.bypass",
+     "file": "CascadeMemory/Successor/COMMISSIONS/B3-A11/synthesis/critic/Critic.lean",
+     "kind": "def"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {},
+   "why": "Rule 5 related: the critic probes that very file, merge kept. The engine had overwritten the prose word \"bypass\" with the qualified name; prose restored, uses shortened to `short` with a comment.",
+   "commit": "d2a1c470da769e211fa246ebcb6aa7183bcc50b8"
+  },
+  {
+   "family": "c2 pair 11",
+   "class": "research_copy",
+   "decision": "merged",
+   "survivor": [
+    {
+     "name": "B3A13.{Replacement,Change,Views}.* (seven declarations)",
+     "file": "CascadeMemory/Successor/COMMISSIONS/B3-A13/state/Bridge.lean"
+    }
+   ],
+   "deleted": [],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {},
+   "why": "Rule 3: Bridge is the organized home; the critic probe imports it. Probe header rewritten and opens merged.",
+   "commit": "78de134b239e41575402d9f62fb479df07f2b92b"
+  },
+  {
+   "family": "c2 pair 12",
+   "class": "research_copy",
+   "decision": "merged",
+   "survivor": [
+    {
+     "name": "B3A13.Replacement.repairRole",
+     "file": "CascadeMemory/Successor/COMMISSIONS/B3-A13/state/Bridge.lean"
+    }
+   ],
+   "deleted": [
+    {
+     "name": "B029.TargetTrace.repairRole",
+     "file": "CascadeMemory/Successor/Research/ReplacementTargetTrace.lean",
+     "kind": "def"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {
+    "CascadeMemory/Successor/COMMISSIONS/B3-A13/state/Openings.lean": "open removed",
+    "CascadeMemory/Successor/COMMISSIONS/B3-A13/critic/CriticProbe.lean": "import/open (forced)",
+    "CascadeMemory/Successor/Research/OperationClassComposition.lean": "open (forced)"
+   },
+   "why": "Restored in Bridge where first defined; ReplacementTargetTrace imports Bridge; header fixed.",
+   "commit": "78de134b239e41575402d9f62fb479df07f2b92b"
+  },
+  {
+   "family": "c2 pair 13",
+   "class": "research_copy",
+   "decision": "merged",
+   "survivor": [
+    {
+     "name": "B3A13.Change.{present,lawful,before}",
+     "file": "CascadeMemory/Successor/COMMISSIONS/B3-A13/state/Change.lean"
+    }
+   ],
+   "deleted": [],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {},
+   "why": "See entry c2:B027.HistoryRecords.B3A13Copy.",
+   "commit": "494d32f790ec821c824fe268ab840c79de44eddb"
+  },
+  {
+   "family": "c2 pair 14",
+   "class": "research_copy",
+   "decision": "merged",
+   "survivor": [
+    {
+     "name": "B3A13.Change.present_sufficient_iff",
+     "file": "CascadeMemory/Successor/COMMISSIONS/B3-A13/state/Bridge.lean"
+    }
+   ],
+   "deleted": [],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {},
+   "why": "Rule 3: the general iff in Bridge stands; Openings header says its _of_grounds corollary was merged.",
+   "commit": "494d32f790ec821c824fe268ab840c79de44eddb"
+  },
+  {
+   "family": "c2 pair 15",
+   "class": "research_copy",
+   "decision": "merged",
+   "survivor": [
+    {
+     "name": "B3A13.Change.{constant_on_iff,pred} (Change.lean), present_sufficient_on_grounds_iff (Openings.lean)",
+     "file": "CascadeMemory/Successor/COMMISSIONS/B3-A13/state/Change.lean"
+    }
+   ],
+   "deleted": [],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {},
+   "why": "See entry c2:B027.HistoryRecords.B3A13Copy.",
+   "commit": "494d32f790ec821c824fe268ab840c79de44eddb"
+  },
+  {
+   "family": "c2 pair 16",
+   "class": "research_copy",
+   "decision": "merged",
+   "survivor": [
+    {
+     "name": "B001.Local.FieldEqQ",
+     "file": "CascadeMemory/Successor/Research/B001/LocalAmalg.lean"
+    }
+   ],
+   "deleted": [],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {},
+   "why": "Rule 3: B001 LocalAmalg is the later research home under a proper name (engine merge kept); prose in LocalAmalg and the RR-14 AnyQuestion header made true (fieldEq_q_iff_amalg is B001.Local.fieldEqQ_iff_amalg).",
+   "commit": "afe4dd306f025f039bffa8c83bc5b15cfd73b256"
+  },
+  {
+   "family": "c2 pair 21",
+   "class": "research_copy",
+   "decision": "merged",
+   "survivor": [
+    {
+     "name": "B001.Local.FieldEqQ",
+     "file": "CascadeMemory/Successor/Research/B001/LocalAmalg.lean"
+    }
+   ],
+   "deleted": [],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {},
+   "why": "Rule 3: B001 LocalAmalg is the later research home under a proper name (engine merge kept); prose in LocalAmalg and the RR-14 AnyQuestion header made true (fieldEq_q_iff_amalg is B001.Local.fieldEqQ_iff_amalg).",
+   "commit": "afe4dd306f025f039bffa8c83bc5b15cfd73b256"
+  },
+  {
+   "family": "c2 pair 22",
+   "class": "research_copy",
+   "decision": "merged",
+   "survivor": [
+    {
+     "name": "B001.Local.FieldEqQ",
+     "file": "CascadeMemory/Successor/Research/B001/LocalAmalg.lean"
+    }
+   ],
+   "deleted": [],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {},
+   "why": "Rule 3: B001 LocalAmalg is the later research home under a proper name (engine merge kept); prose in LocalAmalg and the RR-14 AnyQuestion header made true (fieldEq_q_iff_amalg is B001.Local.fieldEqQ_iff_amalg).",
+   "commit": "afe4dd306f025f039bffa8c83bc5b15cfd73b256"
+  },
+  {
+   "family": "c2 pair 17",
+   "class": "research_copy",
+   "decision": "merged",
+   "survivor": [
+    {
+     "name": "B1A03C1.{family_fibre_const_not_pointwise,updated_fields_general,replaceable_univ_iff_resolves_sat,v4,q4,updated_fields_not_interval}",
+     "file": "CascadeMemory/Successor/RECOVERIES/B1-A03/Critic1.lean"
+    }
+   ],
+   "deleted": [
+    {
+     "name": "(file)",
+     "file": "CascadeMemory/Successor/Research/Critic1.lean",
+     "kind": "file"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {
+    "CascadeMemory/Successor/Research/Ladder.lean": "imports RECOVERIES.«B1-A03».Critic1 (forced)"
+   },
+   "why": "Research/Critic1.lean was a partial copy of the recovery critic; C1 and C3 restored in the recovery, copy file deleted.",
+   "commit": "afe4dd306f025f039bffa8c83bc5b15cfd73b256"
+  },
+  {
+   "family": "c2 pair 18",
+   "class": "research_copy",
+   "decision": "merged",
+   "survivor": [
+    {
+     "name": "B1A04C1.{isSupport_of_listed,explain_isSupport}",
+     "file": "CascadeMemory/Successor/RECOVERIES/B1-A04/Critic1.lean"
+    }
+   ],
+   "deleted": [
+    {
+     "name": "(file)",
+     "file": "CascadeMemory/Successor/Research/B1B90/ExplainCopy.lean",
+     "kind": "file"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {
+    "CascadeMemory/Successor/Research/B1B90/ExplainTransversal.lean": "imports the critic (forced)"
+   },
+   "why": "Section C8 restored in the critic; the verbatim copy file deleted.",
+   "commit": "ce1e0a7518c170b506ed088751ebda685ed23037"
+  },
+  {
+   "family": "c2 pair 19",
+   "class": "research_copy",
+   "decision": "merged",
+   "survivor": [
+    {
+     "name": "B1B91.ext",
+     "file": "CascadeMemory/Successor/Research/PointDetermination.lean"
+    }
+   ],
+   "deleted": [],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {},
+   "why": "Rule 3: B1B91 ext stands; docstring says it is RR-06 outputs.",
+   "commit": "788cf983a216142cf56b9a66ac20d65a0f0826b4"
+  },
+  {
+   "family": "c2 pair 20",
+   "class": "research_copy",
+   "decision": "merged",
+   "survivor": [
+    {
+     "name": "VersionNRecovery.ScopeCollision.{allAdded,arity,atom,mk,one,row,two,yesOn,same_scope_report}",
+     "file": "CascadeMemory/Successor/RECOVERIES/RR-11/ScopeCollision.lean"
+    }
+   ],
+   "deleted": [
+    {
+     "name": "B012.ScopeCollisionR8.allAdded",
+     "file": "CascadeMemory/Successor/Research/B012/ScopeCollisionR8.lean",
+     "kind": "def"
+    },
+    {
+     "name": "B012.ScopeCollisionR8.arity",
+     "file": "CascadeMemory/Successor/Research/B012/ScopeCollisionR8.lean",
+     "kind": "def"
+    },
+    {
+     "name": "B012.ScopeCollisionR8.atom",
+     "file": "CascadeMemory/Successor/Research/B012/ScopeCollisionR8.lean",
+     "kind": "def"
+    },
+    {
+     "name": "B012.ScopeCollisionR8.mk",
+     "file": "CascadeMemory/Successor/Research/B012/ScopeCollisionR8.lean",
+     "kind": "def"
+    },
+    {
+     "name": "B012.ScopeCollisionR8.one",
+     "file": "CascadeMemory/Successor/Research/B012/ScopeCollisionR8.lean",
+     "kind": "def"
+    },
+    {
+     "name": "B012.ScopeCollisionR8.row",
+     "file": "CascadeMemory/Successor/Research/B012/ScopeCollisionR8.lean",
+     "kind": "def"
+    },
+    {
+     "name": "B012.ScopeCollisionR8.two",
+     "file": "CascadeMemory/Successor/Research/B012/ScopeCollisionR8.lean",
+     "kind": "def"
+    },
+    {
+     "name": "B012.ScopeCollisionR8.yesOn",
+     "file": "CascadeMemory/Successor/Research/B012/ScopeCollisionR8.lean",
+     "kind": "def"
+    },
+    {
+     "name": "B012.ScopeCollisionR8.same_scope_report",
+     "file": "CascadeMemory/Successor/Research/B012/ScopeCollisionR8.lean",
+     "kind": "def"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [
+    "B012 same_scope_report re-derivation as example"
+   ],
+   "callers_rewritten": {},
+   "why": "RR-11 file restored from 0c710500; B012 imports it, its model section deleted, its re-derivation of same_scope_report kept as an example.",
+   "commit": "788cf983a216142cf56b9a66ac20d65a0f0826b4"
+  },
+  {
+   "family": "c2 pair 23",
+   "class": "research_copy",
+   "decision": "merged",
+   "survivor": [
+    {
+     "name": "Research.A010.Designation.*",
+     "file": "CascadeMemory/Successor/Research/A010/Designation.lean"
+    }
+   ],
+   "deleted": [
+    {
+     "name": "Research.B048.BlockReturns.DLTSBridge.A010.*",
+     "file": "CascadeMemory/Successor/Research/B048/BlockReturnsDLTS.lean",
+     "kind": "def"
+    },
+    {
+     "name": "Research.B048.BlockReturns.DLTSBridge.A010W.{AS,BShared,Lab,Sc,Tc,uS,vT}",
+     "file": "CascadeMemory/Successor/Research/B048/BlockReturnsDLTS.lean",
+     "kind": "def"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {},
+   "why": "Designation restored from 0c710500; BlockReturnsDLTS imports it, its A010 namespace deleted, A010W keeps only its theorem.",
+   "commit": "b18d10fcee78269d5580f16deb0fa32db5b55d2c"
+  },
+  {
+   "family": "c2 pair 24",
+   "class": "research_copy",
+   "decision": "merged",
+   "survivor": [
+    {
+     "name": "Research.A010.Joint.proj_append",
+     "file": "CascadeMemory/Successor/Research/A010/JointReturn.lean"
+    },
+    {
+     "name": "CascadeResearch.Histories.proj*",
+     "file": "CascadeMemory/Successor/COMMISSIONS/B3-A10/histories/Joint.lean"
+    }
+   ],
+   "deleted": [
+    {
+     "name": "Research.B048.OrderedCuts.proj_append",
+     "file": "CascadeMemory/Successor/Research/B048/OrderedCuts.lean",
+     "kind": "theorem"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {},
+   "why": "proj_append restored in JointReturn; the rest are B3-A10 Joint (pair 9).",
+   "commit": "b18d10fcee78269d5580f16deb0fa32db5b55d2c"
+  },
+  {
+   "family": "c2 pair 25",
+   "class": "research_copy",
+   "decision": "merged",
+   "survivor": [
+    {
+     "name": "B004.Progress.KWitnessed",
+     "file": "CascadeMemory/Successor/Research/B004/Progress.lean"
+    }
+   ],
+   "deleted": [
+    {
+     "name": "Choice.Beyond.KWitnessed",
+     "file": "CascadeMemory/Successor/Research/Choice/Beyond.lean",
+     "kind": "def"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {
+    "CascadeMemory/Successor/Research/B013/ObstructionDuality.lean": "open (forced)",
+    "CascadeMemory/Successor/Research/B012/WitnessBound.lean": "open (forced)",
+    "CascadeMemory/Successor/Research/B012/AccessWitnessExact.lean": "open (forced)",
+    "CascadeMemory/Successor/Research/B005/CriticB004Progress.lean": "open (forced)",
+    "CascadeMemory/Successor/Research/B004/CriticProgress.lean": "open (forced)"
+   },
+   "why": "Restored in B004 Progress; Choice.Beyond imports it.",
+   "commit": "13fae5de0f38116688f2d7071fa9835995e54a12"
+  },
+  {
+   "family": "c2 pair 26",
+   "class": "research_copy",
+   "decision": "merged",
+   "survivor": [
+    {
+     "name": "B069.Reliability.P",
+     "file": "CascadeMemory/Successor/Research/B069/Reliability.lean"
+    }
+   ],
+   "deleted": [
+    {
+     "name": "B069.Records.P",
+     "file": "CascadeMemory/Successor/Research/B069/Records.lean",
+     "kind": "def"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {
+    "CascadeMemory/Successor/Research/B069/Admissible.lean": "open added (forced)"
+   },
+   "why": "Restored in Reliability; Records imports it.",
+   "commit": "86670db9b4c41339abdb8c8f00db9f935a6c3693"
+  },
+  {
+   "family": "c2 pair 27",
+   "class": "research_copy",
+   "decision": "merged",
+   "survivor": [
+    {
+     "name": "Choice.Allowance.Example.t",
+     "file": "CascadeMemory/Successor/Research/Choice/Allowance.lean"
+    }
+   ],
+   "deleted": [
+    {
+     "name": "Choice.Describability.AllowanceExample.tAl",
+     "file": "CascadeMemory/Successor/Research/Choice/Describable.lean",
+     "kind": "def"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {},
+   "why": "Rule 5 related (Describable uses this very test function): merge kept, survivor moved to the original; Describable imports Allowance; its section-4 header made true.",
+   "commit": "b6ecfb3af6dfb96b907944eda1819b92b8a54a4b"
+  },
+  {
+   "family": "c2 pair 28",
+   "class": "research_copy",
+   "decision": "merged",
+   "survivor": [
+    {
+     "name": "Choice.Transversal.Tri_empty_not_sufficient",
+     "file": "CascadeMemory/Successor/Research/Choice/Transversal.lean"
+    }
+   ],
+   "deleted": [],
+   "bridges_deleted": [],
+   "retained": [
+    "alternative proof via sufficient_iff_hits, as example"
+   ],
+   "callers_rewritten": {},
+   "why": "Same-file duplicate statement (engine deleted the primed one); its proof through the general theorem kept as an example.",
+   "commit": "dd0290fd18eef2d2a3220580d7fa2270f1c1b8c0"
+  },
+  {
+   "family": "c2 pair 29",
+   "class": "research_copy",
+   "decision": "merged",
+   "survivor": [
+    {
+     "name": "B055.DutyDivision.CoordLocatedTo",
+     "file": "CascadeMemory/Successor/Research/DutyDivision.lean"
+    }
+   ],
+   "deleted": [],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {},
+   "why": "Rule 3: B055 DutyDivision is the later organized home (with locatedTo_coord to its general LocatedTo); the critic imports it. \"restated verbatim\" docstring and the critic header (\"self-contained\") made true.",
+   "commit": "5187fcbeaea5f5b7109336a9afb0bb8003623a1c"
+  },
+  {
+   "family": "c2 pair 30",
+   "class": "research_copy",
+   "decision": "merged",
+   "survivor": [
+    {
+     "name": "ClearingRead.GroundStep.{step,filt_step}",
+     "file": "CascadeMemory/Successor/Research/ClearingRead.lean"
+    }
+   ],
+   "deleted": [],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {},
+   "why": "Rule 3: B049 ClearingRead is the later research home; the B039 critique imports it. \"copied verbatim\" prose rewritten in ClearingRead; the critique says where item 1 lives; its unused open removed.",
+   "commit": "2dce424e3560545a55b9d0096c29075e1e7799f7"
+  },
+  {
+   "family": "c2 pair 31",
+   "class": "research_copy",
+   "decision": "merged",
+   "survivor": [
+    {
+     "name": "BoundedDisturbance.Tree.{run,UsesOnly,Answers,LocallyCertified}, BoundedDisturbance.Gentle.{V,U,admitted}",
+     "file": "CascadeMemory/Successor/Research/BoundedDisturbance.lean"
+    }
+   ],
+   "deleted": [],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {},
+   "why": "Rule 3 / natural direction: the B044 critic imports the file it reviews. \"verbatim copies\" prose rewritten; the empty Tree namespace left by the engine removed.",
+   "commit": "8964d99173541c3cd88deb326c95f57ae69982ab"
+  },
+  {
+   "family": "c2 pair 32",
+   "class": "research_copy",
+   "decision": "merged",
+   "survivor": [
+    {
+     "name": "RR18.FlatHalpernPearl.{cfg,OrigHP,UpdHP,ModHP}",
+     "file": "CascadeMemory/Successor/Research/Organized/FlatHalpernPearl.lean"
+    }
+   ],
+   "deleted": [
+    {
+     "name": "FlatHPEditBridge.cfg",
+     "file": "CascadeMemory/Successor/Research/FlatHPEditBridge.lean",
+     "kind": "def"
+    },
+    {
+     "name": "FlatHPEditBridge.OrigHP",
+     "file": "CascadeMemory/Successor/Research/FlatHPEditBridge.lean",
+     "kind": "def"
+    },
+    {
+     "name": "FlatHPEditBridge.UpdHP",
+     "file": "CascadeMemory/Successor/Research/FlatHPEditBridge.lean",
+     "kind": "def"
+    },
+    {
+     "name": "FlatHPEditBridge.ModHP",
+     "file": "CascadeMemory/Successor/Research/FlatHPEditBridge.lean",
+     "kind": "def"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {},
+   "why": "Rule 2: FlatHalpernPearl imported its critic bridge to get its own definitions back. File restored from 0c710500 (also restores Idle.act); the bridge imports it and its verbatim copies are deleted; header rewritten.",
+   "commit": "65348eef9f09407fdc5938dbdf6ebf69e627e684"
+  },
+  {
+   "family": "c2 pair 33",
+   "class": "research_copy",
+   "decision": "merged",
+   "survivor": [
+    {
+     "name": "B3A13.Replacement.repairRole",
+     "file": "CascadeMemory/Successor/COMMISSIONS/B3-A13/state/Bridge.lean"
+    }
+   ],
+   "deleted": [],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {},
+   "why": "See pair 12. ReplacementOccupancyMonoid imports Bridge; prose fixed.",
+   "commit": "78de134b239e41575402d9f62fb479df07f2b92b"
+  },
+  {
+   "family": "c2 example value Choice.Allowance.Example.t",
+   "class": "example_value",
+   "decision": "merged",
+   "survivor": [
+    {
+     "name": "Choice.Allowance.Example.t",
+     "file": "CascadeMemory/Successor/Research/Choice/Allowance.lean"
+    }
+   ],
+   "deleted": [],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {},
+   "why": "See pair 27 (related files: merge kept, survivor is the original).",
+   "commit": "b6ecfb3af6dfb96b907944eda1819b92b8a54a4b"
+  },
+  {
+   "family": "c2 example value RR18.FlatHalpernPearl.Idle.act",
+   "class": "example_value",
+   "decision": "justified-difference",
+   "survivor": [
+    {
+     "name": "RR18.FlatHalpernPearl.Idle.act",
+     "file": "CascadeMemory/Successor/Research/Organized/FlatHalpernPearl.lean"
+    },
+    {
+     "name": "RelativeSplit.Ternary.L3",
+     "file": "CascadeMemory/Successor/Research/RelativeSplitThreeCoords.lean"
+    }
+   ],
+   "deleted": [],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {},
+   "why": "coinciding example values in unrelated files (rule 5); restored",
+   "commit": "65348eef9f09407fdc5938dbdf6ebf69e627e684"
+  },
+  {
+   "family": "c2 example value CriticProbe.W",
+   "class": "example_value",
+   "decision": "justified-difference",
+   "survivor": [
+    {
+     "name": "CriticProbe.W",
+     "file": "CascadeMemory/Successor/COMMISSIONS/B3-A01/degrees/CriticProbe.lean"
+    },
+    {
+     "name": "Cascade.Examples.Inference.wV",
+     "file": "F:Cascade/Examples/Inference.lean"
+    }
+   ],
+   "deleted": [],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {},
+   "why": "coinciding example values in unrelated files (rule 5); restored",
+   "commit": "4e14beb5009563a8b3b817a0b32314f8d2911237"
+  },
+  {
+   "family": "c2 example value B3A11.Critic.Bypass.bypass",
+   "class": "example_value",
+   "decision": "merged",
+   "survivor": [
+    {
+     "name": "B3A11.Interfaces.Example.short",
+     "file": "CascadeMemory/Successor/COMMISSIONS/B3-A11/synthesis/Interfaces.lean"
+    }
+   ],
+   "deleted": [],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {},
+   "why": "See pair 10 (a critic probe of that very file: merge kept).",
+   "commit": "d2a1c470da769e211fa246ebcb6aa7183bcc50b8"
+  },
+  {
+   "family": "c2 example value B3A06.Critic.αB",
+   "class": "example_value",
+   "decision": "justified-difference",
+   "survivor": [
+    {
+     "name": "B3A06.Critic.αB",
+     "file": "CascadeMemory/Successor/COMMISSIONS/B3-A06/observability/CriticProbe.lean"
+    },
+    {
+     "name": "B3A09.InformationStates.sα",
+     "file": "CascadeMemory/Successor/COMMISSIONS/B3-A09/inquiry/InformationStates.lean"
+    }
+   ],
+   "deleted": [],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {},
+   "why": "coinciding example values in unrelated files (rule 5); restored",
+   "commit": "268fd787271c53b0f929bbef6d45eb95605a7556"
+  }
+ ]
+}

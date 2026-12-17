@@ -2,10 +2,8 @@ import COMMISSIONS.«B3-A09».inquiry.LinearRecovery
 import COMMISSIONS.«B3-A09».inquiry.Observers
 import COMMISSIONS.«B3-A09».inquiry.Experiments
 import COMMISSIONS.«B3-A09».inquiry.InformationStates
-import COMMISSIONS.«B3-A11».synthesis.Retention
 import Research.Choice.Redescription
 
-open B3A11.Retention (fut)
 
 
 /-!
@@ -229,6 +227,9 @@ section Nerode
 
 variable {I O S : Type}
 
+/-- The future-answer map: the answer to `q` after every possible future record (a record is run by
+`Choice.Redescription.run`). -/
+def fut (q : I → S) (U : O → I → I) (Γ : I) : List O → S := fun ys => q (Choice.Redescription.run U ys Γ)
 
 theorem fut_answers (𝓕 : Set I) (q : I → S) (U : O → I → I) : Resolves 𝓕 (fut q U) q :=
   fun _ _ _ _ h => congrFun h []

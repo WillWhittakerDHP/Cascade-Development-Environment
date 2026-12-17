@@ -2,6 +2,7 @@ import COMMISSIONS.«B3-A10».histories.Revision
 import Cascade.Observation
 import Cascade.Agreement
 import Research.Choice.Redescription
+import COMMISSIONS.«B3-A09».inquiry.critic.CriticProbe
 
 /-!
 # B3-A11 · Retention — what must be kept for a declared class of later questions
@@ -21,8 +22,8 @@ of the language on a family and is resolved by every summary that resolves them 
 **2. A09 and A10 at matching data are the same thing** (`a09_fut_eq_iff_a10_fut`).  A09's critic
 defined a *function* — the future-answer map `fut q U` — and A10 a *relation* — future equivalence
 `Fut act obs Ω`.  The managing review observed analytically that equality of A09 maps is A10's
-relation with every operation allowed.  Here that is a theorem, with A09's definitions ported
-verbatim (origin recorded below) and A10's imported unchanged; the scoped version for an operation
+relation with every operation allowed.  Here that is a theorem, with A09's and A10's definitions
+both imported unchanged; the scoped version for an operation
 class `Ω` is `futMap_eq_iff`.  Both are instances of §1 with `Q` the admissible operation words
 (`futMap_eq_view`).
 
@@ -110,19 +111,12 @@ end Class
 
 /-! ## 2. A09's future-answer map and A10's future equivalence -/
 
-/-! **Ported from A09** (`COMMISSIONS/B3-A09/inquiry/critic/CriticProbe.lean`, at
-`8546faa9be8b9f79b3d6de5fb8cf73017e8df4bd`): `runU` and `fut`, with identical bodies.  That module
-cannot be imported beside other returns: it imports A09's local modules by short names.  The port is
-recorded in `B3-A11/PORTS.md`. -/
+/-! A09's future-answer map `B3A09.Critic.fut` (`COMMISSIONS/B3-A09/inquiry/critic/CriticProbe.lean`)
+is imported; its record runner is `Choice.Redescription.run`.  (An earlier version of this file
+ported `runU` and `fut` verbatim, as recorded in `B3-A11/PORTS.md`, when that module could not be
+imported beside other returns.) -/
 
-section A09Port
-variable {I O S : Type}
-
-
-/-- The future-answer map (A09, verbatim). -/
-def fut (q : I → S) (U : O → I → I) (Γ : I) : List O → S := fun ys => q (Choice.Redescription.run U ys Γ)
-
-end A09Port
+open B3A09.Critic (fut)
 
 section Future
 variable {S Op O : Type} {act : S → Op → S} {obs : S → O}

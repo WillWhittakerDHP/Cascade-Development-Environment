@@ -1,5 +1,6 @@
 import Research.Choice.Transversal
 import Research.B010.Comparisons
+import Research.B004.Progress
 
 /-!
 # Choice.Beyond — exact converses, k-witness form, disturbing joint observations, comparison menus
@@ -13,9 +14,8 @@ Built on `Research/Choice/Transversal.lean` (namespace `Choice.Transversal`, com
 1. `PairCriterion`; `pairCriterion_sufficient_iff`: with `I` downward closed and `∅ ∈ I`, the pair
    criterion implies sufficiency for every test family iff `I` is pairwise witnessed (B004).
    `∅ ∈ I` is needed (`pairCriterion_needs_empty_mem`).
-2. `KWitnessed` (copied verbatim from `B004.Progress` at a97e99e01a9b8ceadc402bf916833cf765d57cfc,
-   encard form; that file is not imported because it pulls in B003/B004 files absent here),
-   `KCriterion`; `sufficient_iff_kCriterion`, `kCriterion_sufficient_iff`,
+2. `KWitnessed` (B004's `B004.Progress.KWitnessed`, encard form, imported; an earlier version of
+   this file copied it verbatim, when B004's files were absent here), `KCriterion`; `sufficient_iff_kCriterion`, `kCriterion_sufficient_iff`,
    `kCriterion_needs_empty_mem`.
 3. Disturbing joint observation `tJ : Set ι → X → P`: `cellD`, `SufficientD`, `MeetAt`, `HitsD`.
    (a) `tEx`: sufficient for `{false}`, not for `{false, true}`;
@@ -115,11 +115,7 @@ section KWitness
 
 variable {X ι O : Type}
 
-/-- Copied verbatim from `B004.Progress.KWitnessed` (exp:a97e99e01a9b8ceadc402bf916833cf765d57cfc):
-`I` is **k-witnessed**: a state resolves as soon as every sub-state with at most `k` elements
-resolves (encard bound). -/
-def KWitnessed (k : ℕ) (I : Issue X) : Prop :=
-  ∀ Γ : Set X, (∀ T ⊆ Γ, T.encard ≤ k → T ∈ I) → Γ ∈ I
+open B004.Progress (KWitnessed)
 
 /-- The choice `J` breaks every non-resolving subset of `Γ` with at most `k` elements. -/
 def KCriterion (k : ℕ) (I : Issue X) (t : ι → X → O) (J : Set ι) (Γ : Set X) : Prop :=

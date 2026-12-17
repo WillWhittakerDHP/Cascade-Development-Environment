@@ -1,4 +1,5 @@
 import Cascade.AskScoped
+import RECOVERIES.«RR-11».ScopeCollision
 
 /-!
 # B012 — every account of R₈ is realized under ScopeCollision's shared scope report
@@ -6,10 +7,10 @@ import Cascade.AskScoped
 Research Lean (not adopted), commission B012, participant formalizer-2.
 
 Setting: `VersionNRecovery.ScopeCollision` (RECOVERIES/RR-11/ScopeCollision.lean @ exp:9e32001a).
-Its definitions `arity`, `atom`, `row`, `mk`, `one`, `two`, `allAdded`, `yesOn` are restated
-verbatim below (same names, same namespace-relative bodies) so this file is self-contained; the
-statements `same_scope_report` and `different_support_profiles` of the original are re-derived
-here as the cases `s = 7` and `s = 0`.
+Its definitions `arity`, `atom`, `row`, `mk`, `one`, `two`, `allAdded`, `yesOn` are imported (an
+earlier version of this file restated them verbatim, so as to be self-contained); the original's
+`same_scope_report` is re-derived below (as an `example`) from the case `s = 0` of `witness_report`,
+and its `different_support_profiles` is `one_family` and `two_family`.
 
 Retained premise sets `K ⊆ {0,1,2}` are coded by bitmasks `m < 8` (premise `j` kept iff
 `m.testBit j`), exactly as in the original `yesOn`.  An R₈ account is coded by `s < 8`, the set of
@@ -26,29 +27,7 @@ set_option maxHeartbeats 6000000
 
 namespace B012.ScopeCollisionR8
 open Cascade Cascade.Answer Cascade.Language
-
-/-! ## The model, verbatim from ScopeCollision -/
-
-def arity : Nat → List Nat := fun _ => [0]
-
-def atom (i : Nat) : Formula (codedSig arity) := .rel i [.const 0]
-
-def row (i : Nat) : Table (codedSig arity) :=
-  ⟨fun _ => [0], fun c => if c = 0 then some 0 else none,
-    (fun (symbol : Nat) => if symbol = i then [[0]] else [])⟩
-
-def mk (cs : List (Formula (codedSig arity))) : RelationalAsk :=
-  ⟨arity, fun c => if c = 0 then some 0 else none,
-    .listed ⟨[row 0, row 1, row 2, row 3], cs⟩, ⟨.tt, atom 0⟩⟩
-
-def one : RelationalAsk := mk [atom 0, atom 0, atom 0]
-def two : RelationalAsk := mk [ .or (atom 0) (atom 1), .or (atom 0) (atom 2), .or (atom 0) (atom 3)]
-def allAdded : List Status := [.hypothetical, .hypothetical, .hypothetical]
-
-def yesOn (a : RelationalAsk) (mask : Nat) : Bool :=
-  match (askRelationalScoped (a.keepPremises (fun j => mask.testBit j)) []).reply with
-  | .answered (.determined .yes) _ => true
-  | _ => false
+open VersionNRecovery.ScopeCollision (allAdded arity atom mk one row two yesOn)
 
 /-! ## R₈, coded by singleton bits -/
 
@@ -104,8 +83,8 @@ theorem one_family : ∀ m < 8, yesOn one m = decide (m ≠ 0) := by decide
 theorem two_family : ∀ m < 8, yesOn two m =
     decide (2 ≤ (m.testBit 0).toNat + (m.testBit 1).toNat + (m.testBit 2).toNat) := by decide
 
-/-- The original collision, re-derived. -/
-theorem same_scope_report : askRelationalScoped one allAdded = askRelationalScoped two allAdded :=
+/-- The original collision (`VersionNRecovery.ScopeCollision.same_scope_report`), re-derived. -/
+example : askRelationalScoped one allAdded = askRelationalScoped two allAdded :=
   (witness_report 0 (by decide)).symm
 
 /-- **Main result.** Every one of the eight R₈ accounts is the yes-determining family of a listed

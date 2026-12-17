@@ -1,4 +1,5 @@
 import Research.Choice.Transversal
+import Research.Choice.Allowance
 
 /-!
 # Choice.Describability — which upper families of menus are hitting families of breaker sets
@@ -260,21 +261,16 @@ end Sufficient
 /-! ## 4. The one-reading witness of `Choice.Allowance.Example`
 
 `Research/Choice/Allowance.lean` (@ 88b2b567, namespace `Choice.Allowance.Example`) proves
-`settleable_one_iff : Settleable R t J 1 univ ↔ 2 ∈ J` for the test function copied verbatim
-below. That file imports `Research/A009/*`, which clashes with the `Research/A009Copy/Settle.lean`
-used by B011's depth witness, and is not on this workspace's base; so here the family is taken in
-the form `settleable_one_iff` gives it, `{J | 2 ∈ J}`. Combining the two is a rewrite, not checked
-here. -/
+`settleable_one_iff : Settleable R t J 1 univ ↔ 2 ∈ J` for its test function `t`, which this file
+now imports (it first carried a verbatim copy, when `Allowance.lean` could not be imported beside
+B011's depth witness).  The family is taken in the form `settleable_one_iff` gives it,
+`{J | 2 ∈ J}`; combining the two is a rewrite with that theorem, not stated here. -/
 
 namespace AllowanceExample
 
-/-- Verbatim copy (renamed) of `Choice.Allowance.Example.t`. -/
-def tAl (i : Fin 3) (x : Fin 4) : Fin 4 :=
-  if i = 0 then (if x.val < 2 then 1 else 0)
-  else if i = 1 then (if x.val % 2 = 1 then 1 else 0)
-  else x
+/- The tests are `Choice.Allowance.Example.t` (`Allowance.lean`). -/
 
-theorem sep01 : ∀ a b : Fin 4, tAl 0 a = tAl 0 b → tAl 1 a = tAl 1 b → a = b := by decide
+theorem sep01 : ∀ a b : Fin 4, Allowance.Example.t 0 a = Allowance.Example.t 0 b → Allowance.Example.t 1 a = Allowance.Example.t 1 b → a = b := by decide
 
 /-- `{0,1}` is the unique maximal menu without test `2`. -/
 theorem maximal01 : Maximal (· ∉ {J : Set (Fin 3) | 2 ∈ J}) {0, 1} := by
@@ -285,7 +281,7 @@ theorem maximal01 : Maximal (· ∉ {J : Set (Fin 3) | 2 ∈ J}) {0, 1} := by
   · simp
   · exact absurd rfl hi2
 
-theorem cells01 (x : Fin 4) : (jointCell tAl {0, 1} Set.univ x).Subsingleton := by
+theorem cells01 (x : Fin 4) : (jointCell Allowance.Example.t {0, 1} Set.univ x).Subsingleton := by
   intro y hy z hz
   exact sep01 y z ((hy.2 0 (by simp)).trans (hz.2 0 (by simp)).symm)
     ((hy.2 1 (by simp)).trans (hz.2 1 (by simp)).symm)
@@ -293,7 +289,7 @@ theorem cells01 (x : Fin 4) : (jointCell tAl {0, 1} Set.univ x).Subsingleton := 
 /-- **4 (second witness), via the describability theorem.** The one-reading family `{J | 2 ∈ J}`
 is not describable by breaker sets of parts of `univ`: its maximal non-member `{0,1}` has singleton
 joint cells. (With `settleable_one_iff`, this is `Choice.Allowance.Example.no_obstruction_family`.) -/
-theorem not_describable : ¬ Describable tAl Set.univ {J : Set (Fin 3) | 2 ∈ J} :=
+theorem not_describable : ¬ Describable Allowance.Example.t Set.univ {J : Set (Fin 3) | 2 ∈ J} :=
   not_describable_of_cells_subsingleton maximal01
     (fun h => by
       have : (2 : Fin 3) ∈ ({0, 1} : Set (Fin 3)) := by rw [h]; exact Set.mem_univ 2

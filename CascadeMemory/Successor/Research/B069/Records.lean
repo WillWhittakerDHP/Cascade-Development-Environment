@@ -1,10 +1,11 @@
 import Mathlib
+import Research.B069.Reliability
 
 /-!
 # B069: which records determine `P(Q)` — the inclusion–exclusion criterion
 
 Configurations `ω : ι → Bool` on a finite set of parts; a law is `w : (ι → Bool) → ℚ`;
-`P w E = ∑ ω, if E ω then w ω else 0` (as in `B069.Reliability.P`, re-declared here).
+`P w E = ∑ ω, if E ω then w ω else 0` (`B069.Reliability.P`, imported).
 The record of `w` on `R : Finset ι` is its marginal on the `R`-coordinates.
 
 1. `expansion`, `P_expansion`: `1_Q = ∑_T coeff Q T · [all of T work]` (Möbius inversion),
@@ -30,8 +31,7 @@ section General
 
 variable {ι : Type*} [Fintype ι] [DecidableEq ι]
 
-/-- Weight of an event (same definition as `B069.Reliability.P`). -/
-def P (w : (ι → Bool) → ℚ) (E : (ι → Bool) → Bool) : ℚ := ∑ ω, if E ω then w ω else 0
+open B069.Reliability (P)
 
 /-- A Boolean question as a `0/1` rational. -/
 def qv (Q : (ι → Bool) → Bool) (ω : ι → Bool) : ℚ := if Q ω then 1 else 0

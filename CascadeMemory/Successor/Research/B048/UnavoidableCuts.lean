@@ -24,6 +24,8 @@ set_option autoImplicit false
 namespace Research.B048.UnavoidableCuts
 
 open Research.B048.OrderedCuts
+open CascadeResearch.Histories (exists_merge_iff proj proj_cons_neg proj_cons_pos proj_nil proj_of_all proj_proj)
+open Research.A010.Joint (proj_append)
 
 variable {L : Type}
 

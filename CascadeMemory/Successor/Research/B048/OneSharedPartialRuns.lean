@@ -19,7 +19,8 @@ set_option autoImplicit false
 
 namespace Research.B048.BlockReturns.DLTSBridge
 
-open Research.B048.OrderedCuts Research.B048.BlockReturns A010
+open Research.B048.OrderedCuts Research.B048.BlockReturns
+open Research.A010.Designation (CompReturns DLTS DLTS.exec JointReturns JointWord jointPresent present)
 
 variable {L σ τ : Type}
 
@@ -37,8 +38,8 @@ theorem jointReturns_of_cuts (A B : L → Bool) (S : DLTS σ L) (T : DLTS τ L)
     realize_two_cuts (P A) (P B) hu hv hj h₁ h₂ h12
   have hw' := (realizes_iff A B u v w).1 hw
   have st : ∀ (k : ℕ) (c : ℕ × ℕ), IsCut u v c →
-      OrderedCuts.proj (P A) (w.take k) = u.take c.1 →
-      OrderedCuts.proj (P B) (w.take k) = v.take c.2 →
+      CascadeResearch.Histories.proj (P A) (w.take k) = u.take c.1 →
+      CascadeResearch.Histories.proj (P B) (w.take k) = v.take c.2 →
       jointPresent A B S T (w.take k) = optPair (present S u c.1, present T v c.2) := by
     intro k c hc ha hb
     rw [jointPresent_eq A B S T hw' k]
@@ -69,7 +70,7 @@ returns (`CompReturns`), then some joint word has a joint return (`JointReturns`
 hypothesis `(S.exec S.init u).isSome`, `(T.exec T.init v).isSome` is needed. -/
 theorem jointReturns_of_one_shared (A B : L → Bool) (S : DLTS σ L) (T : DLTS τ L)
     {u v : List L} (hu : ∀ l ∈ u, A l = true) (hv : ∀ l ∈ v, B l = true)
-    (hj : A010.proj B u = A010.proj A v) (h1 : (A010.proj B u).length = 1)
+    (hj : Research.A010.Designation.proj B u = Research.A010.Designation.proj A v) (h1 : (Research.A010.Designation.proj B u).length = 1)
     (hS : CompReturns S u) (hT : CompReturns T v) :
     ∃ w, JointWord A B u v w ∧ JointReturns A B S T w := by
   have hj' : shared (P A) (P B) u = shared (P A) (P B) v := by

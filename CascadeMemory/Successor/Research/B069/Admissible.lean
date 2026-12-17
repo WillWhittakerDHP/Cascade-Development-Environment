@@ -26,6 +26,7 @@ everything the criterion of `recordsDetermine_iff` is recovered as a global deco
 namespace B069.Records
 
 open Finset
+open B069.Reliability (P)
 
 section Admissible
 

@@ -1,8 +1,5 @@
 import COMMISSIONS.«B3-A10».histories.Runs
-import Research.B048.OrderedCuts
 import Cascade.Family
-
-open Research.B048.OrderedCuts (exists_merge_iff proj proj_cons_neg proj_cons_pos proj_of_all)
 
 
 /-!
@@ -51,6 +48,16 @@ def sync (S : LTS X L) (T : LTS Y L) (A B : L → Prop) : LTS (X × Y) L where
   step p a q := (A a → S.step p.1 a q.1) ∧ (¬ A a → q.1 = p.1) ∧
     (B a → T.step p.2 a q.2) ∧ (¬ B a → q.2 = p.2)
 
+/-- Projection of a word onto an alphabet. -/
+def proj (A : L → Prop) [DecidablePred A] (w : List L) : List L := w.filter (fun a => decide (A a))
+
+@[simp] theorem proj_nil (A : L → Prop) [DecidablePred A] : proj A ([] : List L) = [] := rfl
+
+theorem proj_cons_pos (A : L → Prop) [DecidablePred A] {a : L} (h : A a) (w : List L) :
+    proj A (a :: w) = a :: proj A w := by simp [proj, h]
+
+theorem proj_cons_neg (A : L → Prop) [DecidablePred A] {a : L} (h : ¬ A a) (w : List L) :
+    proj A (a :: w) = proj A w := by simp [proj, h]
 
 /-- **The trace theorem of synchronous composition.** -/
 theorem run_sync_iff (S : LTS X L) (T : LTS Y L) (A B : L → Prop) [DecidablePred A]
@@ -100,6 +107,56 @@ theorem run_sync_iff (S : LTS X L) (T : LTS Y L) (A B : L → Prop) [DecidablePr
         exact ⟨(x, y), ⟨fun h' => absurd h' hA, fun _ => rfl, fun h' => absurd h' hB, fun _ => rfl⟩,
           ih.2 h⟩
 
+/-- Projections of projections commute. -/
+theorem proj_proj (A B : L → Prop) [DecidablePred A] [DecidablePred B] (w : List L) :
+    proj B (proj A w) = proj A (proj B w) := by
+  induction w with
+  | nil => rfl
+  | cons a w ih =>
+    by_cases hA : A a <;> by_cases hB : B a <;>
+      simp [proj_cons_pos, proj_cons_neg, hA, hB, ih]
+
+theorem proj_of_all (A : L → Prop) [DecidablePred A] {w : List L} (h : ∀ a ∈ w, A a) : proj A w = w :=
+  List.filter_eq_self.2 fun a ha => by simpa using h a ha
+
+/-- **Two separately described histories interleave into one joint word exactly when they agree on
+the shared occurrences, in order.** -/
+theorem exists_merge_iff (A B : L → Prop) [DecidablePred A] [DecidablePred B] :
+    ∀ (u v : List L), (∀ a ∈ u, A a) → (∀ b ∈ v, B b) →
+      ((∃ w, proj A w = u ∧ proj B w = v) ↔ proj B u = proj A v)
+  | u, v, hu, hv => by
+    constructor
+    · rintro ⟨w, rfl, rfl⟩; exact proj_proj A B w
+    · intro h
+      match u, v with
+      | [], v =>
+        refine ⟨v, ?_, proj_of_all B hv⟩
+        have : proj A v = [] := by simpa using h.symm
+        exact this
+      | a :: u, [] =>
+        refine ⟨a :: u, proj_of_all A hu, ?_⟩
+        simpa using h
+      | a :: u, b :: v =>
+        by_cases hBa : B a
+        · by_cases hAb : A b
+          · rw [proj_cons_pos B hBa, proj_cons_pos A hAb] at h
+            obtain ⟨rfl, h'⟩ := List.cons.inj h
+            obtain ⟨w, hw1, hw2⟩ := (exists_merge_iff A B u v
+              (fun x hx => hu x (List.mem_cons_of_mem _ hx))
+              (fun x hx => hv x (List.mem_cons_of_mem _ hx))).2 h'
+            exact ⟨a :: w, by rw [proj_cons_pos A (hu a List.mem_cons_self), hw1],
+              by rw [proj_cons_pos B hBa, hw2]⟩
+          · rw [proj_cons_neg A hAb] at h
+            obtain ⟨w, hw1, hw2⟩ := (exists_merge_iff A B (a :: u) v hu
+              (fun x hx => hv x (List.mem_cons_of_mem _ hx))).2 h
+            exact ⟨b :: w, by rw [proj_cons_neg A hAb, hw1],
+              by rw [proj_cons_pos B (hv b List.mem_cons_self), hw2]⟩
+        · rw [proj_cons_neg B hBa] at h
+          obtain ⟨w, hw1, hw2⟩ := (exists_merge_iff A B u (b :: v)
+            (fun x hx => hu x (List.mem_cons_of_mem _ hx)) hv).2 h
+          exact ⟨a :: w, by rw [proj_cons_pos A (hu a List.mem_cons_self), hw1],
+            by rw [proj_cons_neg B hBa, hw2]⟩
+  termination_by u v => u.length + v.length
 
 theorem proj_eq_nil_iff (A : L → Prop) [DecidablePred A] {w : List L} :
     proj A w = [] ↔ ∀ a ∈ w, ¬ A a :=

@@ -45,7 +45,7 @@ open CascadeResearch.B055.UnderCapacity
 
 /-- The statement holds for the universal family: no law fixing the flood coordinate is involved. -/
 example (dryVal : Bool) (x : Fin 4 → Bool) (i : Fin 4) (hi : i ≠ 3) :
-    ¬ Contribution.Pivotal Set.univ {y | y 3 = dryVal} i x :=
+    ¬ B3A08.Contribution.Pivotal Set.univ {y | y 3 = dryVal} i x :=
   flood_coordinate_never_pivotal Set.univ dryVal x i hi
 
 end UnderCapacity

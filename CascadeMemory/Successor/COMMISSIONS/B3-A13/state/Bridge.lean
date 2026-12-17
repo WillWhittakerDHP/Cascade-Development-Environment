@@ -2,10 +2,8 @@ import COMMISSIONS.«B3-A13».state.Change
 import COMMISSIONS.«B3-A13».state.Views
 import COMMISSIONS.«B3-A13».state.Replacement
 import Mathlib.Data.Set.Card
-import Research.ReplacementTargetTrace
 
-open B027.HistoryRecords.B3A13Copy (before lawful present)
-open B029.TargetTrace (repairRole)
+open B3A13.Change (before lawful present)
 
 
 /-!
@@ -108,6 +106,9 @@ namespace B3A13.Replacement
 
 variable {R K V : Type}
 
+/-- Repair addressed to a role: repair whatever constituent fills `r`. -/
+def repairRole [DecidableEq K] (r : R) (v : V) (σ : Config R K V) : Config R K V :=
+  repair (σ.occ r) v σ
 
 /-- Role-addressed repair does not commute with installation. -/
 theorem repairRole_install_not_comm :

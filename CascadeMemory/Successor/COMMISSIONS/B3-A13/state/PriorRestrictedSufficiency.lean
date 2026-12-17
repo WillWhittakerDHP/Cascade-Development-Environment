@@ -1,7 +1,7 @@
 import COMMISSIONS.«B3-A13».state.Change
 import COMMISSIONS.«B3-A13».state.Bridge
 
-open B027.HistoryRecords.B3A13Copy (before lawful present)
+open B3A13.Change (before lawful present)
 
 
 /-!

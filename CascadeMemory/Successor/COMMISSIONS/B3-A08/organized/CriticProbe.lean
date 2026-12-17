@@ -8,16 +8,14 @@ import Mathlib.Topology.MetricSpace.Contracting
 import Mathlib.Analysis.Normed.Order.Lattice
 import COMMISSIONS.«B3-A08».organized.Feedback
 import Research.Organized.SplittingClosure
-import Research.ProductHullTest
 import Research.PumpDuties
 import COMMISSIONS.«B3-A08».organized.Formation
 import COMMISSIONS.«B3-A08».organized.Grouping
 
 open B3A08.Formation (InvDomain Sys Viab ViabDomain formedN)
-open B3A08.Critic (hull hull_min relSplits_iff_hull splits_hull sub_hull)
 open B3A08.Feedback (SlopeAgg)
-open CascadeResearch.B055.Contribution (Pivotal)
-open RR18.SplittingClosure (RelSplits Splits SplitsS glue)
+open B3A08.Contribution (Pivotal)
+open RR18.SplittingClosure (Agree Local RelSplits Splits SplitsS glue)
 
 
 /-!
@@ -65,6 +63,46 @@ namespace B3A08.Critic
 section Hull
 variable {ι : Type} {X : ι → Type} {κ : Type}
 
+/-- The product hull of `D` along `blk`: configurations whose every block agrees with some member. -/
+def hull (blk : ι → κ) (D : Set (∀ i, X i)) : Set (∀ i, X i) :=
+  {x | ∀ k, ∃ z ∈ D, Agree blk k x z}
+
+theorem sub_hull (blk : ι → κ) (D : Set (∀ i, X i)) : D ⊆ hull blk D :=
+  fun x hx _ => ⟨x, hx, fun _ _ => rfl⟩
+
+theorem splits_hull (blk : ι → κ) (D : Set (∀ i, X i)) : Splits blk (hull blk D) := by
+  intro y hy k
+  obtain ⟨z, hz, hyz⟩ := hy k k
+  exact ⟨z, hz, fun i hi => by simp only [glue, hi]; exact hyz i hi⟩
+
+/-- **The hull is the least splitting superset.** -/
+theorem hull_min (blk : ι → κ) {D E : Set (∀ i, X i)} (hE : Splits blk E) (hDE : D ⊆ E) :
+    hull blk D ⊆ E := by
+  intro x hx
+  choose z hz hxz using hx
+  have e : glue blk z = x := funext fun i => ((hxz (blk i)) i rfl).symm
+  exact e ▸ hE z fun k => hDE (hz k)
+
+theorem splits_of_local {blk : ι → κ} {P : κ → (∀ i, X i) → Prop} (hl : ∀ k, Local blk k (P k)) :
+    Splits blk {x | ∀ k, P k x} := by
+  intro y hy k
+  exact ((hl k) _ _ (fun i hi => by simp [glue, hi])).2 (hy k k)
+
+/-- **Canonical test.**  Relative splitting holds iff the product hull of `C ∩ Γ` adds no admitted
+configuration outside `C`. -/
+theorem relSplits_iff_hull (blk : ι → κ) (Γ C : Set (∀ i, X i)) :
+    RelSplits blk Γ C ↔ ∀ x ∈ Γ, x ∈ hull blk (C ∩ Γ) → x ∈ C := by
+  constructor
+  · rintro ⟨P, hl, h⟩ x hx hh
+    have hsub : C ∩ Γ ⊆ {x | ∀ k, P k x} := fun z ⟨hzC, hzΓ⟩ => (h z hzΓ).1 hzC
+    exact (h x hx).2 (hull_min blk (splits_of_local hl) hsub hh)
+  · intro h
+    refine ⟨fun k x => ∃ z ∈ C ∩ Γ, Agree blk k x z, ?_, fun x hx => ⟨?_, fun hk => h x hx hk⟩⟩
+    · intro k x y hxy
+      constructor
+      · rintro ⟨z, hz, hxz⟩; exact ⟨z, hz, fun i hi => (hxy i hi).symm.trans (hxz i hi)⟩
+      · rintro ⟨z, hz, hyz⟩; exact ⟨z, hz, fun i hi => (hxy i hi).trans (hyz i hi)⟩
+    · intro hxC k; exact ⟨x, ⟨hxC, hx⟩, fun _ _ => rfl⟩
 
 /-- **When the admitted family itself splits, relative splitting is splitting of `C ∩ Γ`**: the
 statement of `RR18.SplittingClosure.relSplits_iff_of_splits`, proved here through the product hull. -/
@@ -266,10 +304,10 @@ section Contribution
 variable {ι : Type} {X : ι → Type}
 
 
-/-- **`CascadeResearch.B055.Contribution.CanMatterAt` reads the actual configuration only through the value `x i`.** -/
+/-- **`B3A08.Contribution.CanMatterAt` reads the actual configuration only through the value `x i`.** -/
 theorem pivotalUnder_reads_only_value {Γ C : Set (∀ i, X i)} {i : ι} {x x' : ∀ i, X i}
     (hx : x ∈ Γ ∩ C) (hx' : x' ∈ Γ ∩ C) (e : x i = x' i) :
-    CascadeResearch.B055.Contribution.CanMatterAt Γ C i x ↔ CascadeResearch.B055.Contribution.CanMatterAt Γ C i x' := by
+    B3A08.Contribution.CanMatterAt Γ C i x ↔ B3A08.Contribution.CanMatterAt Γ C i x' := by
   constructor
   · rintro ⟨-, -, w, hw, hp⟩; exact ⟨hx'.1, hx'.2, w, hw.trans e, hp⟩
   · rintro ⟨-, -, w, hw, hp⟩; exact ⟨hx.1, hx.2, w, hw.trans e.symm, hp⟩
@@ -285,7 +323,7 @@ def C : Set Cfg := {x | x 1 = true ∨ (x 0 = true ∧ x 2 = true)}
 /-- Actual: `x₀ = 1, x₁ = 1, x₂ = 0` — `C` holds because of `x₁`; the `x₀ ∧ x₂` disjunct is idle. -/
 def act : Cfg := ![true, true, false]
 
-theorem under : CascadeResearch.B055.Contribution.CanMatterAt Γ C 0 act := by
+theorem under : B3A08.Contribution.CanMatterAt Γ C 0 act := by
   refine ⟨trivial, Or.inl rfl, ![true, false, true], rfl, trivial, Or.inr ⟨rfl, rfl⟩,
     ![false, false, true], trivial, ?_, ?_⟩
   · intro j hj; fin_cases j

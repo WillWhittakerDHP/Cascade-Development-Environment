@@ -15,18 +15,17 @@ under the hypothesis that the report is not `notAnalysed`.  `B1A06F1.relational_
 discharges that hypothesis for every relational question, so the conditional statement is not kept:
 `relational_label_iff` below is the one statement.
 
-The lab's checker builds only one level of local imports, so `ScopeInstances` (which itself imports
-`ScopeConverse`) cannot be imported here.  The relational half of `ScopeInstances` (`possOf`,
-`possOf_has`, `ofPoss_possOf_inj`, `relationalFamCat`) is therefore copied verbatim below, in the
-namespace `B1A06F1.Copy`, on top of the imported `B1A06.ScopeConverse` (`FamCat`, `label_iff`), with the
-same foundation imports as `ScopeInstances`.  The proof is the one-line combination
+The relational half of `ScopeInstances` (`possOf`, `possOf_has`, `ofPoss_possOf_inj`,
+`relationalFamCat`) is imported from `Research/B1A06/ScopeInstances.lean` (it was first copied here
+because the lab's checker built only one level of local imports), on top of
+`B1A06.ScopeConverse` (`FamCat`, `label_iff`).  The proof is the one-line combination
 
   `label_iff relationalFamCat h (fun w => relational_scope_ne_notAnalysed _ a tags w)`.
 -/
 
 set_option linter.unusedSectionVars false
 
-namespace B1A06F1.Copy
+namespace B1A06F1
 open Cascade Cascade.Answer Cascade.Support B1A06.ScopeConverse
 
 
@@ -45,4 +44,4 @@ theorem relational_label_iff {a : RelationalAsk} {tags : List Status} {v : Verdi
   label_iff relationalFamCat h
     (fun w => B1A06F1.relational_scope_ne_notAnalysed Setting.relational.default a tags w)
 
-end B1A06F1.Copy
+end B1A06F1

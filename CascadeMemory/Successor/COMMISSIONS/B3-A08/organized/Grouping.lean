@@ -17,6 +17,10 @@ open RR18.SplittingClosure (RelSplits Splits SplitsS splits_iff_conj glue relSpl
 # How far does a whole criterion distribute?  Groupings, splittings and their meets (B3-A08, on N-r2)
 
 Nothing here is adopted.  Books I–II are imported, not changed.
+The splitting vocabulary (`glue`, `Splits`, `SplitsS`, `Agree`, `Local`, `RelSplits`) and its first
+lemmas (`splits_iff_conj`, `splits_meet`, `splits_of_ker`, `splitsS_inf`, `splitsS_top`,
+`splits_trivial`, `relSplits_iff_of_splits`) were first stated here; they are now declared once, in
+`Research/Organized/SplittingClosure.lean` (namespace `RR18.SplittingClosure`), and imported.
 
 A **whole criterion** is a set `C` of joint configurations `x : ∀ i, X i` of heterogeneous coordinates.
 A **grouping** of the coordinates is a map `blk : ι → κ` (its fibres are the groups).  B3-A05 proved

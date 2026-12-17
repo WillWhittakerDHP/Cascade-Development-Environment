@@ -1,4 +1,5 @@
 import Mathlib.Tactic
+import Research.A010.JointReturn
 
 /-!
 # B048 · Realizing ordered consistent cuts by one joint word
@@ -14,10 +15,10 @@ Nothing here is adopted.  Two components with alphabets `A` and `B` (predicates 
   `(u.take c.1, v.take c.2)`.
 
 **Provenance.**  `proj`, `proj_cons_pos`, `proj_cons_neg`, `proj_proj`, `proj_of_all` and
-`exists_merge_iff` are copied (statement and proof) from
-`Research/A010/JointReturn.lean` at Dev-Env commit `ef7d540796e81b32cbfbb6d77912fda7bbbb328f`
-(itself copied from `COMMISSIONS/B3-A10/histories/Joint.lean` at `166b6d6f`), so that this file
-is self-contained and checked on the current build.  Everything else is new.
+`exists_merge_iff` are imported from `COMMISSIONS/B3-A10/histories/Joint.lean`, and `proj_append`
+from `Research/A010/JointReturn.lean` (an earlier version of this file copied them, statement and
+proof, from `JointReturn.lean` at Dev-Env commit `ef7d540796e81b32cbfbb6d77912fda7bbbb328f`, which
+had copied them from `Joint.lean` at `166b6d6f`).  Everything else is new.
 
 **Results.**
 1. `realize_two_cuts`: two componentwise-ordered consistent cuts of a joinable pair are passed
@@ -34,80 +35,22 @@ is self-contained and checked on the current build.  Everything else is new.
 
 set_option autoImplicit false
 
+open CascadeResearch.Histories (exists_merge_iff proj proj_cons_neg proj_cons_pos proj_nil proj_of_all
+  proj_proj)
+open Research.A010.Joint (proj_append)
+
 namespace Research.B048.OrderedCuts
 
 variable {L : Type}
 
-/-! ## Projections (copied from A010 / B3-A10) -/
+/-! ## Projections
 
-/-- Projection of a word onto an alphabet. -/
-def proj (A : L → Prop) [DecidablePred A] (w : List L) : List L := w.filter (fun a => decide (A a))
-
-@[simp] theorem proj_nil (A : L → Prop) [DecidablePred A] : proj A ([] : List L) = [] := rfl
-
-theorem proj_cons_pos (A : L → Prop) [DecidablePred A] {a : L} (h : A a) (w : List L) :
-    proj A (a :: w) = a :: proj A w := by simp [proj, h]
-
-theorem proj_cons_neg (A : L → Prop) [DecidablePred A] {a : L} (h : ¬ A a) (w : List L) :
-    proj A (a :: w) = proj A w := by simp [proj, h]
-
-theorem proj_append (A : L → Prop) [DecidablePred A] (u v : List L) :
-    proj A (u ++ v) = proj A u ++ proj A v := List.filter_append u v
+`proj`, `proj_nil`, `proj_cons_pos`, `proj_cons_neg`, `proj_proj`, `proj_of_all` and the merge
+theorem `exists_merge_iff` are B3-A10's (`CascadeResearch.Histories`, `Joint.lean`); `proj_append`
+is A010's (`Research.A010.Joint`, `JointReturn.lean`). -/
 
 theorem mem_proj (A : L → Prop) [DecidablePred A] {a : L} {w : List L} :
     a ∈ proj A w ↔ a ∈ w ∧ A a := by simp [proj]
-
-/-- Projections of projections commute. -/
-theorem proj_proj (A B : L → Prop) [DecidablePred A] [DecidablePred B] (w : List L) :
-    proj B (proj A w) = proj A (proj B w) := by
-  induction w with
-  | nil => rfl
-  | cons a w ih =>
-    by_cases hA : A a <;> by_cases hB : B a <;>
-      simp [proj_cons_pos, proj_cons_neg, hA, hB, ih]
-
-theorem proj_of_all (A : L → Prop) [DecidablePred A] {w : List L} (h : ∀ a ∈ w, A a) :
-    proj A w = w :=
-  List.filter_eq_self.2 fun a ha => by simpa using h a ha
-
-/-- **Merge theorem** (copied from A010 / B3-A10, reproved here on the current build).  Two words
-over `A` and over `B` are the projections of one word iff they agree on shared occurrences. -/
-theorem exists_merge_iff (A B : L → Prop) [DecidablePred A] [DecidablePred B] :
-    ∀ (u v : List L), (∀ a ∈ u, A a) → (∀ b ∈ v, B b) →
-      ((∃ w, proj A w = u ∧ proj B w = v) ↔ proj B u = proj A v)
-  | u, v, hu, hv => by
-    constructor
-    · rintro ⟨w, rfl, rfl⟩; exact proj_proj A B w
-    · intro h
-      match u, v with
-      | [], v =>
-        refine ⟨v, ?_, proj_of_all B hv⟩
-        have : proj A v = [] := by simpa using h.symm
-        exact this
-      | a :: u, [] =>
-        refine ⟨a :: u, proj_of_all A hu, ?_⟩
-        simpa using h
-      | a :: u, b :: v =>
-        by_cases hBa : B a
-        · by_cases hAb : A b
-          · rw [proj_cons_pos B hBa, proj_cons_pos A hAb] at h
-            obtain ⟨rfl, h'⟩ := List.cons.inj h
-            obtain ⟨w, hw1, hw2⟩ := (exists_merge_iff A B u v
-              (fun x hx => hu x (List.mem_cons_of_mem _ hx))
-              (fun x hx => hv x (List.mem_cons_of_mem _ hx))).2 h'
-            exact ⟨a :: w, by rw [proj_cons_pos A (hu a List.mem_cons_self), hw1],
-              by rw [proj_cons_pos B hBa, hw2]⟩
-          · rw [proj_cons_neg A hAb] at h
-            obtain ⟨w, hw1, hw2⟩ := (exists_merge_iff A B (a :: u) v hu
-              (fun x hx => hv x (List.mem_cons_of_mem _ hx))).2 h
-            exact ⟨b :: w, by rw [proj_cons_neg A hAb, hw1],
-              by rw [proj_cons_pos B (hv b List.mem_cons_self), hw2]⟩
-        · rw [proj_cons_neg B hBa] at h
-          obtain ⟨w, hw1, hw2⟩ := (exists_merge_iff A B u (b :: v)
-            (fun x hx => hu x (List.mem_cons_of_mem _ hx)) hv).2 h
-          exact ⟨a :: w, by rw [proj_cons_pos A (hu a List.mem_cons_self), hw1],
-            by rw [proj_cons_neg B hBa, hw2]⟩
-  termination_by u v => u.length + v.length
 
 /-! ## New: shared projections, realization, cuts -/
 

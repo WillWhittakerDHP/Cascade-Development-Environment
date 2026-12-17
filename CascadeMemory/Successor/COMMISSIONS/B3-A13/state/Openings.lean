@@ -4,10 +4,7 @@ import COMMISSIONS.«B3-A13».state.Replacement
 import COMMISSIONS.«B3-A13».state.Bridge
 import COMMISSIONS.«B3-A13».state.PriorRestrictedSufficiency
 import Mathlib.Algebra.Module.Submodule.Ker
-import Research.B027.HistoryRecords
 
-open B027.HistoryRecords.B3A13Copy (before constant_on_iff lawful pred present present_sufficient_on_grounds_iff)
-open B029.TargetTrace (repairRole)
 
 
 /-!
@@ -21,8 +18,9 @@ Nothing here is adopted.  Statements on the modules' own definitions (`B3A13.Cha
    lawful history attributions with past in `A₀` iff every `ψ ∈ Ψ` is constant on each
    `A₀ ∩ pred τ w'` (`present_sufficient_on_grounds_iff`).  w33xyqtz is the case `A₀ = univ`
    (`present_sufficient_grounds_iff`, as conjectured); b2r4p929's `present_sufficient_on_iff` and
-   w6bdvzf5's `present_sufficient_iff` are re-derived as corollaries with `Ψ = all grounds`
-   (`present_sufficient_on_iff_of_grounds`, `present_sufficient_iff_of_grounds`).  Linear instance
+   w6bdvzf5's `present_sufficient_iff` are the cases `Ψ = all grounds` (the corollaries that
+   re-derived them here, `present_sufficient_on_iff_of_grounds` and
+   `present_sufficient_iff_of_grounds`, repeated their statements and were merged into them).  Linear instance
    over any ring: `ker A ≤ ker g` (`present_sufficient_linear_iff`), and `ker A ⊓ P ≤ ker g` on a
    submodule prior `P` (`present_sufficient_linear_on_iff`).
 2. **Operation classes** (s42n33p2).  Under constituent repairs alone the Nerode state is
@@ -41,7 +39,6 @@ set_option autoImplicit false
 namespace B3A13.Change
 
 variable {W : Type}
-
 
 /-- **Joint relaxation (prior and grounds), pointwise form.**  Over history attributions whose
 past lies in the prior `A₀`, the present determines the effect of every ground in `Ψ` iff each
@@ -84,6 +81,20 @@ theorem present_sufficient_on_grounds_iff' (τ : W → W → Prop) (A₀ : Set W
     intro H H' hH hH' hp ψ hψ
     exact Set.Subset.antisymm (key H H' hH hH' hp ψ hψ) (key H' H hH' hH hp.symm ψ hψ)
 
+/-- **Joint relaxation (item 1b), in the card's form**: restricted to the prior `A₀` and the
+family `Ψ`, the present suffices iff every ground in `Ψ` is constant on each `A₀ ∩ pred τ w'`.
+(B027's `HistoryRecords.lean` derives the same statement from its reading theorem at `v = id`.) -/
+theorem present_sufficient_on_grounds_iff (τ : W → W → Prop) (A₀ : Set W) (Ψ : Set (Set W)) :
+    (∀ H H' : Set (W × W), H ⊆ lawful τ ∩ before A₀ → H' ⊆ lawful τ ∩ before A₀ →
+        present H = present H' →
+        ∀ ψ ∈ Ψ, present (H ∩ before ψ) = present (H' ∩ before ψ)) ↔
+      (∀ ψ ∈ Ψ, ∀ w', A₀ ∩ pred τ w' ⊆ ψ ∨ A₀ ∩ pred τ w' ∩ ψ = ∅) := by
+  rw [present_sufficient_on_grounds_iff']
+  refine forall₂_congr fun ψ _ => forall_congr' fun w' => ?_
+  rw [constant_on_iff]
+  constructor
+  · intro h w hw v hv; exact h w hw.1 v hv.1 hw.2 hv.2
+  · intro h w hw v hv htw htv; exact h w ⟨hw, htw⟩ v ⟨hv, htv⟩
 
 /-- **w33xyqtz, proved as stated** (the prior is everything): over all lawful history
 attributions, the present determines the effect of every ground in `Ψ` iff each ground in `Ψ` is
@@ -618,7 +629,7 @@ theorem coord_boundaries :
 
 end B3A13.Views
 
-#print axioms B027.HistoryRecords.B3A13Copy.present_sufficient_on_grounds_iff
+#print axioms B3A13.Change.present_sufficient_on_grounds_iff
 #print axioms B3A13.Change.present_sufficient_grounds_iff
 #print axioms B3A13.Change.present_sufficient_on_iff
 #print axioms B3A13.Change.present_sufficient_iff

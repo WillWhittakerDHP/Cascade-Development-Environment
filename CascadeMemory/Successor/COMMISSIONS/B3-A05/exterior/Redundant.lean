@@ -1,6 +1,7 @@
 import Cascade.Assembly
 import Cascade.Abstraction
 import Mathlib.Data.Fintype.Prod
+import COMMISSIONS.«B3-A05».exterior.Drain
 
 /-!
 # Revised model after critique: a seal and a check valve in series (B3-A05, on N-r2)
@@ -35,21 +36,13 @@ namespace B3A05.Redundant
 
 open Cascade.Answer Cascade.Family Cascade.Assembly
 
-abbrev Depth := Fin 4
+/- `Depth`, `Plug`, `Vent`, `Sewer`, the exterior side `Outside` and the decidability of
+membership in `restrict` are `Drain.lean`'s (`B3A05.*`), used here unchanged. -/
 
 inductive Check | closes | stuck
   deriving DecidableEq, Repr
-inductive Plug | seated | loose
-  deriving DecidableEq, Repr
-inductive Vent | clear | blocked
-  deriving DecidableEq, Repr
-inductive Sewer | charged | quiet
-  deriving DecidableEq, Repr
 
 instance : Fintype Check := ⟨{.closes, .stuck}, by intro x; cases x <;> simp⟩
-instance : Fintype Plug := ⟨{.seated, .loose}, by intro x; cases x <;> simp⟩
-instance : Fintype Vent := ⟨{.clear, .blocked}, by intro x; cases x <;> simp⟩
-instance : Fintype Sewer := ⟨{.charged, .quiet}, by intro x; cases x <;> simp⟩
 
 structure Inside where
   depth : Depth
@@ -66,19 +59,6 @@ def Inside.equiv : Inside ≃ Depth × Check × Plug × Vent × Sewer where
   right_inv _ := rfl
 
 instance : Fintype Inside := Fintype.ofEquiv _ Inside.equiv.symm
-
-structure Outside where
-  test : Bool
-  odor : Bool
-  deriving DecidableEq, Repr
-
-def Outside.equiv : Outside ≃ Bool × Bool where
-  toFun y := (y.test, y.odor)
-  invFun p := ⟨p.1, p.2⟩
-  left_inv _ := rfl
-  right_inv _ := rfl
-
-instance : Fintype Outside := Fintype.ofEquiv _ Outside.equiv.symm
 
 inductive Part | trap | check | cleanout | vent
   deriving DecidableEq, Repr
@@ -111,10 +91,6 @@ def Γ (org : Org) : Set (Inside × Outside) := {m | lawful org m = true}
 
 instance (org : Org) (m : Inside × Outside) : Decidable (m ∈ Γ org) :=
   inferInstanceAs (Decidable (lawful org m = true))
-
-instance {M : Type} (D : Set M) (e : M → Prop) [∀ m, Decidable (m ∈ D)] [DecidablePred e]
-    (m : M) : Decidable (m ∈ restrict D e) :=
-  inferInstanceAs (Decidable (m ∈ D ∧ e m))
 
 def ev (t o : Bool) (m : Inside × Outside) : Prop := m.2.test = t ∧ m.2.odor = o
 
@@ -310,10 +286,8 @@ theorem no_single_valued_interface_actOutside {I : Type}
   subst this
   exact absurd hm (by decide)
 
-/-- The charge law across that split is native `NonDifunctional.K`. -/
-theorem charge_law_is_K (t : Bool) (s : Sewer) :
-    (!t || s == .charged) = true ↔ NonDifunctional.K t (s == .charged) := by
-  cases t <;> cases s <;> simp [NonDifunctional.K]
+/- The charge law across that split is native `NonDifunctional.K`: `B3A05.charge_law_is_K`
+(`Drain.lean`). -/
 
 /-! ## 6. Evidence on one occasion, a question on a later one -/
 

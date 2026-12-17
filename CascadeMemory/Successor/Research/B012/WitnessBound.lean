@@ -2,7 +2,7 @@ import Research.A009.Obstruct
 import Research.B004.Progress
 import Research.B012.UpperBoundary
 
-open Choice.Beyond (KWitnessed)
+open B004.Progress (KWitnessed)
 
 
 /-!

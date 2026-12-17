@@ -27,7 +27,7 @@ set_option linter.style.longLine false
 
 namespace RR18.SplittingClosure
 
-section Copied
+section Splitting
 
 variable {ι : Type} {X : ι → Type}
 
@@ -133,7 +133,7 @@ theorem relSplits_iff_of_splits {κ : Type} (blk : ι → κ) {Γ : Set (∀ i, 
     obtain ⟨P, hl, h⟩ := (splits_iff_conj blk _).1 hs
     exact ⟨P, hl, fun x hx => ⟨fun hc => (h x).1 ⟨hc, hx⟩, fun hp => ((h x).2 hp).1⟩⟩
 
-end Copied
+end Splitting
 
 section Join
 

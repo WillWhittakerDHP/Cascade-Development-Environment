@@ -4,7 +4,7 @@ import COMMISSIONS.«B3-A13».state.PriorRestrictedSufficiency
 import COMMISSIONS.«B3-A13».state.Openings
 import COMMISSIONS.«B3-A13».state.OpeningsBoundaries
 
-open B027.HistoryRecords.B3A13Copy (before lawful pred present)
+open B3A13.Change (before lawful pred present)
 
 
 /-!
@@ -77,7 +77,7 @@ end B3A13.Change
 
 #print axioms B3A13.Change.ground_effects_determine
 #print axioms B3A13.Change.backward_not_forward
-#print axioms B027.HistoryRecords.B3A13Copy.present_sufficient_on_grounds_iff
+#print axioms B3A13.Change.present_sufficient_on_grounds_iff
 #print axioms B3A13.Change.present_sufficient_iff
 #print axioms B3A13.Change.present_sufficient_on_iff
 #print axioms B3A13.Change.present_ground_fixed

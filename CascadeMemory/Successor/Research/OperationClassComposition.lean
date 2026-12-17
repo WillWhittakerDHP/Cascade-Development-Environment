@@ -1,7 +1,6 @@
 import Research.ReplacementOccupancyMonoid
 
-open B029.TargetTrace (repairRole)
-open B3A13.Replacement (Config install repair roleState)
+open B3A13.Replacement (Config install repair repairRole roleState)
 
 
 /-!

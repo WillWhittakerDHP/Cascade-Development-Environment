@@ -11,9 +11,9 @@ open BoundedDisturbance.Tree (Answers LocallyCertified UsesOnly run)
 
 Review of card c5pnem75 §5, first bullet ("whether it can finish is whether the target is
 locally constant at the true law"). The definitions `Tree`, `run`, `UsesOnly`, `Answers`,
-`LocallyCertified` are verbatim copies of `BoundedDisturbance.Tree.*` at
-exp:7bc89c2027a84264785a51cd9a9e8f95c77282ba (Research/BoundedDisturbance.lean), and
-`V`, `U`, `admitted` of `BoundedDisturbance.Gentle`.
+`LocallyCertified` are `BoundedDisturbance.Tree.*`, and `V`, `U`, `admitted` are
+`BoundedDisturbance.Gentle`'s, imported from `Research/BoundedDisturbance.lean` (the review was
+written against exp:7bc89c2027a84264785a51cd9a9e8f95c77282ba, with verbatim copies).
 
 * `eq_locallyCertified` / `eq_no_tree`: with `Θ = D = ℕ` and the equality test, the identity
   is locally certified at every law (one reading suffices at each), yet no terminating inquiry
@@ -26,16 +26,6 @@ exp:7bc89c2027a84264785a51cd9a9e8f95c77282ba (Research/BoundedDisturbance.lean),
 namespace LocalCertificateNoTree
 
 universe u v w x
-
-
-namespace Tree
-
-variable {Θ : Type x} {D : Type u} {Ω : Type v} {Ans : Type w}
-
-
-end Tree
-
-open _root_.LocalCertificateNoTree.Tree
 
 /-- The equality test: reading `d` on law `θ` says whether `θ = d`. -/
 def eqTest (θ d : ℕ) : Bool := decide (θ = d)
