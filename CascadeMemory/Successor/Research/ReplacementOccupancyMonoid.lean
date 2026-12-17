@@ -1,6 +1,7 @@
 import Mathlib.Data.Fin.Basic
 import Mathlib.Tactic
 import COMMISSIONS.«B3-A13».state.Replacement
+import COMMISSIONS.«B3-A13».state.ChangeReplacementBoundaries
 import Research.ReplacementTargetTrace
 
 open B029.TargetTrace (repairRole)
@@ -12,18 +13,15 @@ open B3A13.Replacement (Config install repair roleState)
 
 Nothing here is adopted.  Provisional research on B3-A13's Replacement setting.
 
-**Provenance of the definitions.**  The first section reproduces, byte-identically (docstrings
-included), the definitions it needs from three published files, in their original namespace
-`B3A13.Replacement`, so that the statements below are about the same objects:
+**Provenance of the definitions.**  The statements below are about the objects of three
+published files, in their namespace `B3A13.Replacement`, which this module imports:
 
-* `Config`, `roleState`, `repair`, `install` — `COMMISSIONS/B3-A13/state/Replacement.lean` at
-  `lab/rr15-a13` d5ba09d95d0267c0b0d3ef8a6aabaf463e421362;
-* `repairRole` — `COMMISSIONS/B3-A13/state/Bridge.lean` at the same commit;
-* `runInstalls`, `RIOp`, `RIOp.act`, `runRI` — `COMMISSIONS/B3-A13/state/OpeningsBoundaries.lean`
-  at `lab/critic3-rr15-openings` 693a220ac6967da3ee86c0b15b59217bdd3e799e.
+* `Config`, `roleState`, `repair`, `install` — `COMMISSIONS/B3-A13/state/Replacement.lean`;
+* `repairRole` — `Research/ReplacementTargetTrace.lean` (from `COMMISSIONS/B3-A13/state/Bridge.lean`);
+* `runInstalls`, `RIOp`, `RIOp.act`, `runRI` — `COMMISSIONS/B3-A13/state/OpeningsBoundaries.lean`.
 
-(Copies rather than imports: those modules import each other by bare module names from a
-commission directory; this module must not be imported together with them.)
+(This module first reproduced them byte-identically, because the commission modules then imported
+each other by bare module names; in this tree they are imported.)
 
 **Future equivalence** for an alphabet: agreement of `roleState` after every word.
 
@@ -32,7 +30,8 @@ commission directory; this module must not be imported together with them.)
 
 ## Results
 
-1. Total occupancy, `{install}` alone: `installs_future_equiv_iff`.
+1. Total occupancy, `{install}` alone: `installs_future_equiv_iff`
+   (`COMMISSIONS/B3-A13/state/ChangeReplacementBoundaries.lean`), with its step `install_preserves`.
 2. Evicting partial occupancy (a proposal, `Evicting.ECfg`; not Book II's μ verbatim):
    (a) two roles: `Evicting.installs_future_equiv_iff` (equality);
    (b) one role: `Evicting.one_role_installs_future_equiv_iff`, witness
@@ -54,26 +53,6 @@ namespace B3A13.Replacement
 
 variable {R K V : Type}
 
-/-! ## Copied definitions (byte-identical) -/
-
-
-/-- The alphabet {repair, install}. -/
-inductive RIOp (R K V : Type) where
-  | rep (k : K) (v : V)
-  | ins (r : R) (k : K)
-
-def RIOp.act [DecidableEq R] [DecidableEq K] : RIOp R K V → Config R K V → Config R K V
-  | .rep k v, σ => repair k v σ
-  | .ins r k, σ => install r k σ
-
-def runRI [DecidableEq R] [DecidableEq K] (σ : Config R K V) (w : List (RIOp R K V)) :
-    Config R K V :=
-  w.foldl (fun s o => o.act s) σ
-
-/-- Run installations only. -/
-def runInstalls [DecidableEq R] (σ : Config R K V) (w : List (R × K)) : Config R K V :=
-  w.foldl (fun s rk => install rk.1 rk.2 s) σ
-
 /-! ## Helpers -/
 
 theorem Config.ext' {σ σ' : Config R K V} (ho : σ.occ = σ'.occ) (hc : σ.cond = σ'.cond) :
@@ -94,24 +73,11 @@ theorem install_preserves [DecidableEq R] (σ σ' : Config R K V) (hc : σ.cond 
   · rw [hc]
   · simpa [roleState] using congrFun hs r'
 
-/-- **Target 1.**  With total occupancy and at least one role, two configurations are
+/-! **Target 1.**  With total occupancy and at least one role, two configurations are
 future-equivalent under installation words iff they have the same constituent conditions and the
-same role state.  (Occupancy beyond what the role state shows is forgotten.) -/
-theorem installs_future_equiv_iff [DecidableEq R] [Nonempty R] (σ σ' : Config R K V) :
-    (∀ w : List (R × K), roleState (runInstalls σ w) = roleState (runInstalls σ' w)) ↔
-      σ.cond = σ'.cond ∧ roleState σ = roleState σ' := by
-  constructor
-  · intro h
-    obtain ⟨r₀⟩ := (inferInstance : Nonempty R)
-    refine ⟨funext fun k => ?_, h []⟩
-    have := congrFun (h [(r₀, k)]) r₀
-    simpa [runInstalls, roleState, install] using this
-  · rintro ⟨hc, hs⟩ w
-    induction w generalizing σ σ' with
-    | nil => exact hs
-    | cons rk w ih =>
-      obtain ⟨hc', hs'⟩ := install_preserves σ σ' hc hs rk.1 rk.2
-      exact ih (install rk.1 rk.2 σ) (install rk.1 rk.2 σ') hc' hs'
+same role state.  (Occupancy beyond what the role state shows is forgotten.)  This is
+`installs_future_equiv_iff` of `COMMISSIONS/B3-A13/state/ChangeReplacementBoundaries.lean`, proved
+there first; `install_preserves` above is its inductive step. -/
 
 /-! ## 3. Monoid identities under total occupancy
 

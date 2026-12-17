@@ -1363,7 +1363,7 @@
    "why": "JointReturn.lean carried a declared verbatim copy of the base of B3-A10's Runs.lean and Joint.lean under its own namespace; it now imports both and opens the names. Its own Run.lpow is declared on the surviving Run.",
    "class": "definitional_copy",
    "scope": "n/a",
-   "commit": "PENDING"
+   "commit": "37a2248803bce976b2d5a9f6506f78a55bcdc152"
   },
   {
    "family": "D-99721ebae64821f0",
@@ -1387,7 +1387,7 @@
    "why": "JointReturn.lean carried a declared verbatim copy of the base of B3-A10's Runs.lean and Joint.lean under its own namespace; it now imports both and opens the names. Its own Run.lpow is declared on the surviving Run.",
    "class": "definitional_copy",
    "scope": "n/a",
-   "commit": "PENDING"
+   "commit": "37a2248803bce976b2d5a9f6506f78a55bcdc152"
   },
   {
    "family": "S-0326b81f24a29f2a",
@@ -1411,7 +1411,7 @@
    "why": "JointReturn.lean carried a declared verbatim copy of the base of B3-A10's Runs.lean and Joint.lean under its own namespace; it now imports both and opens the names. Its own Run.lpow is declared on the surviving Run.",
    "class": "duplicate_statement",
    "scope": "n/a",
-   "commit": "PENDING"
+   "commit": "37a2248803bce976b2d5a9f6506f78a55bcdc152"
   },
   {
    "family": "S-13f7561321fde168",
@@ -1435,7 +1435,7 @@
    "why": "JointReturn.lean carried a declared verbatim copy of the base of B3-A10's Runs.lean and Joint.lean under its own namespace; it now imports both and opens the names. Its own Run.lpow is declared on the surviving Run.",
    "class": "duplicate_statement",
    "scope": "n/a",
-   "commit": "PENDING"
+   "commit": "37a2248803bce976b2d5a9f6506f78a55bcdc152"
   },
   {
    "family": "S-469662061af3be7c",
@@ -1459,7 +1459,7 @@
    "why": "JointReturn.lean carried a declared verbatim copy of the base of B3-A10's Runs.lean and Joint.lean under its own namespace; it now imports both and opens the names. Its own Run.lpow is declared on the surviving Run.",
    "class": "duplicate_statement",
    "scope": "n/a",
-   "commit": "PENDING"
+   "commit": "37a2248803bce976b2d5a9f6506f78a55bcdc152"
   },
   {
    "family": "S-6c85cbe40dd2bde5",
@@ -1483,7 +1483,7 @@
    "why": "JointReturn.lean carried a declared verbatim copy of the base of B3-A10's Runs.lean and Joint.lean under its own namespace; it now imports both and opens the names. Its own Run.lpow is declared on the surviving Run.",
    "class": "duplicate_statement",
    "scope": "n/a",
-   "commit": "PENDING"
+   "commit": "37a2248803bce976b2d5a9f6506f78a55bcdc152"
   },
   {
    "family": "S-863d108532810372",
@@ -1507,7 +1507,7 @@
    "why": "JointReturn.lean carried a declared verbatim copy of the base of B3-A10's Runs.lean and Joint.lean under its own namespace; it now imports both and opens the names. Its own Run.lpow is declared on the surviving Run.",
    "class": "duplicate_statement",
    "scope": "n/a",
-   "commit": "PENDING"
+   "commit": "37a2248803bce976b2d5a9f6506f78a55bcdc152"
   },
   {
    "family": "S-df1dd6ef9b22e6ff",
@@ -1531,7 +1531,7 @@
    "why": "JointReturn.lean carried a declared verbatim copy of the base of B3-A10's Runs.lean and Joint.lean under its own namespace; it now imports both and opens the names. Its own Run.lpow is declared on the surviving Run.",
    "class": "duplicate_statement",
    "scope": "n/a",
-   "commit": "PENDING"
+   "commit": "37a2248803bce976b2d5a9f6506f78a55bcdc152"
   },
   {
    "family": "S-f0315bed877cd348",
@@ -1555,7 +1555,7 @@
    "why": "JointReturn.lean carried a declared verbatim copy of the base of B3-A10's Runs.lean and Joint.lean under its own namespace; it now imports both and opens the names. Its own Run.lpow is declared on the surviving Run.",
    "class": "duplicate_statement",
    "scope": "n/a",
-   "commit": "PENDING"
+   "commit": "37a2248803bce976b2d5a9f6506f78a55bcdc152"
   },
   {
    "family": "D-ee3de82a51b3c2fd",
@@ -1568,7 +1568,7 @@
    "why": "Closed example values that coincide: `fun a : Fin 3 => a ≠ 2` is the alphabet of system S in JointReturn's Witness2 (labels 0 shared, 1 private to S, 2 private to T) and the alphabet A3 = {0,1} of OrderedCuts' hand-built cut example. Two unrelated witnesses; the engine's mechanical merge was not taken.",
    "class": "definitional_copy",
    "scope": "n/a",
-   "commit": "PENDING"
+   "commit": "37a2248803bce976b2d5a9f6506f78a55bcdc152"
   },
   {
    "family": "D-fe157af2a64f6bd7",
@@ -1581,7 +1581,7 @@
    "why": "Closed example values that coincide: `fun x : Fin 3 => x ≠ 1` is the class of closed states of the seizing valve in Courses.Wear and the alphabet of system T in JointReturn's Witness2. One is a set of states, the other a set of labels.",
    "class": "definitional_copy",
    "scope": "n/a",
-   "commit": "PENDING"
+   "commit": "37a2248803bce976b2d5a9f6506f78a55bcdc152"
   },
   {
    "family": "D-526a5996e123e4a6",
@@ -1594,7 +1594,7 @@
    "why": "The decidability instances of the two coinciding example predicates of D-ee3de82a51b3c2fd; they stay with their predicates.",
    "class": "definitional_copy",
    "scope": "n/a",
-   "commit": "PENDING"
+   "commit": "37a2248803bce976b2d5a9f6506f78a55bcdc152"
   },
   {
    "family": "D-1b151b61306143e5",
@@ -1618,7 +1618,7 @@
    "why": "ReadingVerdicts restated B3A06's reading in order to re-prove its theorem; it now imports the original. The engine proposed the opposite direction (delete the original); the original is the survivor.",
    "class": "definitional_copy",
    "scope": "n/a",
-   "commit": "PENDING"
+   "commit": "37a2248803bce976b2d5a9f6506f78a55bcdc152"
   },
   {
    "family": "S-a97bffb61e3d9b12",
@@ -1647,7 +1647,7 @@
    "why": "B038 re-proved B3A06's statement under a second name to show it is an instance of the verdict theory; one named theorem (the original), and the second proof stays as an example of that statement.",
    "class": "duplicate_statement",
    "scope": "n/a",
-   "commit": "PENDING"
+   "commit": "37a2248803bce976b2d5a9f6506f78a55bcdc152"
   },
   {
    "family": "B-1da709d49606e0b1",
@@ -1680,6 +1680,229 @@
    },
    "why": "The statements differed only in universe (B3A09 over Type, B038 over Type*). The originals guarded_decision and target_error_bound are now stated over Type* (exists_stability_iff keeps Type, which its proof needs), so one statement covers both; B038's second names are gone and its proofs remain as examples.",
    "class": "duplicate_statement_loose",
+   "scope": "n/a",
+   "commit": "37a2248803bce976b2d5a9f6506f78a55bcdc152"
+  },
+  {
+   "family": "D-b286020ffcd7b632",
+   "decision": "merged",
+   "survivor": {
+    "name": "B3A13.Replacement.RIOp",
+    "file": "CascadeMemory/Successor/COMMISSIONS/B3-A13/state/OpeningsBoundaries.lean"
+   },
+   "deleted": [
+    {
+     "name": "B3A13.Replacement.RIOp",
+     "file": "CascadeMemory/Successor/Research/ReplacementOccupancyMonoid.lean",
+     "kind": "inductive"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {
+    "CascadeMemory/Successor/Research/ReplacementOccupancyMonoid.lean": 1
+   },
+   "why": "ReplacementOccupancyMonoid reproduced OpeningsBoundaries' definitions byte-identically under the same names because the commission modules could not then be imported; in the tree they can, so it imports them (through ChangeReplacementBoundaries). The engine proposed the copy as survivor; the original is.",
+   "class": "definitional_copy",
+   "scope": "n/a",
+   "commit": "PENDING"
+  },
+  {
+   "family": "D-d361c66a66716a4a",
+   "decision": "merged",
+   "survivor": {
+    "name": "B3A13.Replacement.RIOp.act",
+    "file": "CascadeMemory/Successor/COMMISSIONS/B3-A13/state/OpeningsBoundaries.lean"
+   },
+   "deleted": [
+    {
+     "name": "B3A13.Replacement.RIOp.act",
+     "file": "CascadeMemory/Successor/Research/ReplacementOccupancyMonoid.lean",
+     "kind": "definition"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {
+    "CascadeMemory/Successor/Research/ReplacementOccupancyMonoid.lean": 1
+   },
+   "why": "as D-b286020ffcd7b632",
+   "class": "definitional_copy",
+   "scope": "n/a",
+   "commit": "PENDING"
+  },
+  {
+   "family": "D-9986ae18c7c7f0b0",
+   "decision": "merged",
+   "survivor": {
+    "name": "B3A13.Replacement.runRI",
+    "file": "CascadeMemory/Successor/COMMISSIONS/B3-A13/state/OpeningsBoundaries.lean"
+   },
+   "deleted": [
+    {
+     "name": "B3A13.Replacement.runRI",
+     "file": "CascadeMemory/Successor/Research/ReplacementOccupancyMonoid.lean",
+     "kind": "definition"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {
+    "CascadeMemory/Successor/Research/ReplacementOccupancyMonoid.lean": 1
+   },
+   "why": "as D-b286020ffcd7b632",
+   "class": "definitional_copy",
+   "scope": "n/a",
+   "commit": "PENDING"
+  },
+  {
+   "family": "D-fe2ee1f632416e42",
+   "decision": "merged",
+   "survivor": {
+    "name": "B3A13.Replacement.runInstalls",
+    "file": "CascadeMemory/Successor/COMMISSIONS/B3-A13/state/OpeningsBoundaries.lean"
+   },
+   "deleted": [
+    {
+     "name": "B3A13.Replacement.runInstalls",
+     "file": "CascadeMemory/Successor/Research/ReplacementOccupancyMonoid.lean",
+     "kind": "definition"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {
+    "CascadeMemory/Successor/Research/ReplacementOccupancyMonoid.lean": 1
+   },
+   "why": "as D-b286020ffcd7b632",
+   "class": "definitional_copy",
+   "scope": "n/a",
+   "commit": "PENDING"
+  },
+  {
+   "family": "O-d2e87f98970d6889",
+   "decision": "merged",
+   "survivor": {
+    "name": "B3A13.Replacement.installs_future_equiv_iff",
+    "file": "CascadeMemory/Successor/COMMISSIONS/B3-A13/state/ChangeReplacementBoundaries.lean"
+   },
+   "deleted": [
+    {
+     "name": "B3A13.Replacement.install_future_equiv_iff",
+     "file": "CascadeMemory/Successor/COMMISSIONS/B3-A13/state/InstallNerodeAndRectangles.lean",
+     "kind": "theorem"
+    },
+    {
+     "name": "B3A13.Replacement.installs_future_equiv_iff",
+     "file": "CascadeMemory/Successor/Research/ReplacementOccupancyMonoid.lean",
+     "kind": "theorem"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [
+    {
+     "name": "B3A13.Replacement.install_preserves",
+     "why": "the inductive step, used by OperationClassComposition"
+    },
+    {
+     "name": "B3A13.Replacement.roleState_install",
+     "why": "general rewriting lemma of the deleted proof"
+    }
+   ],
+   "callers_rewritten": {
+    "CascadeMemory/Successor/COMMISSIONS/B3-A13/state/InstallNerodeAndRectangles.lean": 2,
+    "CascadeMemory/Successor/Research/ReplacementOccupancyMonoid.lean": 3
+   },
+   "why": "Three files proved the Nerode state under installation alone, two with an explicit role r₀ and one with [Nonempty R]. One statement, in the first file that proved it, with the hypothesis as [Nonempty R] (which both forms supply); the other two files import it and their docstrings stay as prose pointing to it.",
+   "class": "duplicate_statement_reordered",
+   "scope": "n/a",
+   "commit": "PENDING"
+  },
+  {
+   "family": "S-0158da625fc185dd",
+   "decision": "merged",
+   "survivor": {
+    "name": "B3A13.Replacement.installs_future_equiv_iff",
+    "file": "CascadeMemory/Successor/COMMISSIONS/B3-A13/state/ChangeReplacementBoundaries.lean"
+   },
+   "deleted": [
+    {
+     "name": "B3A13.Replacement.install_future_equiv_iff",
+     "file": "CascadeMemory/Successor/COMMISSIONS/B3-A13/state/InstallNerodeAndRectangles.lean",
+     "kind": "theorem"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {
+    "CascadeMemory/Successor/COMMISSIONS/B3-A13/state/InstallNerodeAndRectangles.lean": 2
+   },
+   "why": "see O-d2e87f98970d6889",
+   "class": "duplicate_statement",
+   "scope": "n/a",
+   "commit": "PENDING"
+  },
+  {
+   "family": "D-4b228ef440a3136b",
+   "decision": "merged",
+   "survivor": {
+    "name": "B3A13.Replacement.InstallOnly.a",
+    "file": "CascadeMemory/Successor/COMMISSIONS/B3-A13/state/OpeningsBoundaries.lean"
+   },
+   "deleted": [
+    {
+     "name": "Research.OperationClassComposition.RoleWitness.a",
+     "file": "CascadeMemory/Successor/Research/OperationClassComposition.lean",
+     "kind": "definition"
+    },
+    {
+     "name": "Research.OperationClassComposition.RoleWitness.Cfg",
+     "file": "CascadeMemory/Successor/Research/OperationClassComposition.lean",
+     "kind": "abbrev"
+    },
+    {
+     "name": "Research.OperationClassComposition.SwapWitness.Cfg",
+     "file": "CascadeMemory/Successor/Research/OperationClassComposition.lean",
+     "kind": "abbrev"
+    },
+    {
+     "name": "B3A13.Replacement.InstallOnly.Cfg",
+     "file": "CascadeMemory/Successor/COMMISSIONS/B3-A13/state/OpeningsBoundaries.lean",
+     "kind": "abbrev"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {
+    "CascadeMemory/Successor/Research/OperationClassComposition.lean": 14,
+    "CascadeMemory/Successor/COMMISSIONS/B3-A13/state/OpeningsBoundaries.lean": 5
+   },
+   "why": "The same witness in the same model: one role, pump 0 installed, both pumps failed, the pair installation alone cannot separate. RoleWitness now opens InstallOnly's pair. The three local copies of the configuration type `Config Unit (Fin 2) Bool` are Replacement.lean's Pump.Cfg.",
+   "class": "definitional_copy",
+   "scope": "n/a",
+   "commit": "PENDING"
+  },
+  {
+   "family": "D-013b1ec217472a76",
+   "decision": "merged",
+   "survivor": {
+    "name": "B3A13.Replacement.InstallOnly.b",
+    "file": "CascadeMemory/Successor/COMMISSIONS/B3-A13/state/OpeningsBoundaries.lean"
+   },
+   "deleted": [
+    {
+     "name": "Research.OperationClassComposition.RoleWitness.b",
+     "file": "CascadeMemory/Successor/Research/OperationClassComposition.lean",
+     "kind": "definition"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {
+    "CascadeMemory/Successor/Research/OperationClassComposition.lean": 7
+   },
+   "why": "see D-4b228ef440a3136b",
+   "class": "definitional_copy",
    "scope": "n/a",
    "commit": "PENDING"
   }

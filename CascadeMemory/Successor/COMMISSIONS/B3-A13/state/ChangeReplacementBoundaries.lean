@@ -92,12 +92,17 @@ theorem roleState_runInstalls [DecidableEq R] (σ : Config R K V) (w : List (R �
 
 /-- **Nerode state under installation alone** (xf4hx5em item 10, argued there): with a role,
 two configurations are future-equivalent under {install} iff they have the same constituent
-conditions and the same role state. -/
-theorem installs_future_equiv_iff [DecidableEq R] (r₀ : R) (σ σ' : Config R K V) :
+conditions and the same role state.  (Occupancy beyond what the role state shows is forgotten.)
+No hypothesis on `V` or `K`; `Nonempty R` cannot be dropped
+(`install_no_role_trivial`, `installs_no_roles`).  This is also bz88ehfn's "argued, not in Lean"
+state (RR-17 critic-3) and Target 1 of `Research/ReplacementOccupancyMonoid.lean`, which proved
+the same statement again; this is the one statement. -/
+theorem installs_future_equiv_iff [DecidableEq R] [Nonempty R] (σ σ' : Config R K V) :
     (∀ w : List (R × K), roleState (runInstalls σ w) = roleState (runInstalls σ' w)) ↔
       σ.cond = σ'.cond ∧ roleState σ = roleState σ' := by
   constructor
   · intro h
+    obtain ⟨r₀⟩ := (inferInstance : Nonempty R)
     refine ⟨?_, h []⟩
     funext k
     have := congrFun (h [(r₀, k)]) r₀

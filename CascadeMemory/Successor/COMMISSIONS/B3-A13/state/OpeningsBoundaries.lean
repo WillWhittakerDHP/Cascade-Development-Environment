@@ -73,14 +73,14 @@ def runInstalls [DecidableEq R] (σ : Config R K V) (w : List (R × K)) : Config
 
 namespace InstallOnly
 
-abbrev Cfg := Config Unit (Fin 2) Bool
+/-! Configurations of the pump model: `Pump.Cfg` (one role, two pumps, working or not). -/
 
 /-- Pump 0 installed; both pumps failed. -/
-def a : Cfg := ⟨fun _ => 0, fun _ => false⟩
+def a : Pump.Cfg := ⟨fun _ => 0, fun _ => false⟩
 /-- Pump 1 installed; both pumps failed. -/
-def b : Cfg := ⟨fun _ => 1, fun _ => false⟩
+def b : Pump.Cfg := ⟨fun _ => 1, fun _ => false⟩
 
-theorem cond_runInstalls (σ : Cfg) (w : List (Unit × Fin 2)) :
+theorem cond_runInstalls (σ : Pump.Cfg) (w : List (Unit × Fin 2)) :
     (runInstalls σ w).cond = σ.cond := by
   induction w generalizing σ with
   | nil => rfl
@@ -91,7 +91,7 @@ installation sequence tells them apart at role level. -/
 theorem not_equal_but_equiv :
     a ≠ b ∧ ∀ w : List (Unit × Fin 2), roleState (runInstalls a w) = roleState (runInstalls b w) := by
   refine ⟨fun h => ?_, fun w => ?_⟩
-  · have := congrArg (fun σ : Cfg => σ.occ ()) h
+  · have := congrArg (fun σ : Pump.Cfg => σ.occ ()) h
     simp [a, b] at this
   · funext r
     simp only [roleState, Function.comp_apply, cond_runInstalls]
