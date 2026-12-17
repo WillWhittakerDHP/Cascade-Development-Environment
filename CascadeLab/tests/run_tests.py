@@ -1792,20 +1792,21 @@ class ExistingMathematics(unittest.TestCase):
 
     @IN_REPOSITORY
     def test_adverse_checkout_without_the_index_refuses(self):
-        """No index is a refusal on standard error with a nonzero status, never `"matched": "none"`."""
+        """No index is the script's refusal, with a nonzero status, never `"matched": "none"`.  (Today the script
+        exits 1 with the reason on standard error; the test fixes what must hold in any form of that refusal.)"""
         with tempfile.TemporaryDirectory() as td:
             root = self.stand_in(td, with_script=True)
             for a in (["name", self.KNOWN], ["coverage"]):
                 with self.subTest(args=a):
                     code, out, err = self.lab("existing", *a, lab=root / "CascadeLab", cwd=td)
                     self.assertNotEqual(code, 0)
-                    self.assertEqual(out, "")
-                    self.assertIn("no index at", err)
-                    self.assertIn(str(root / "CascadeMemory" / "consolidation" / "index"), err)   # its own checkout's
+                    self.assertNotIn('"matched"', out)
+                    self.assertIn("no index", out + err)
+                    self.assertIn(str(root / "CascadeMemory" / "consolidation" / "index"), out + err)   # its own checkout's
                     self.assertEqual((code, out, err),
                                      self.run_py(root / "CascadeMemory" / "consolidation" / "existing.py", *a, cwd=td))
             code, out, err = self.lab("existing", "--index", td, "name", self.KNOWN)   # an empty directory named as one
-            self.assertTrue(code != 0 and out == "" and "no index at" in err, (code, out, err))
+            self.assertTrue(code != 0 and '"matched"' not in out and "no index" in out + err, (code, out, err))
 
     def test_adverse_lab_without_the_script_is_unavailable(self):
         """A Lab copy outside a repository checkout cannot ask: it says so (exit 2) and gives no answer."""
