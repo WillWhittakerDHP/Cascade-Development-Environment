@@ -52,6 +52,26 @@ def snapshot(dump):
             "shared_digests": sorted(d for d, n in groups.items() if n > 1 and d in research_digs)}
 
 
+def extend(before, dump, added, note):
+    """Files that joined the population after the baseline (workspace-only sources, divergent versions) enter
+    the "before" side as they were when they were added."""
+    import families
+    an = families.Analysis(dump)
+    pop = an.pop
+    now = snapshot(dump)
+    foundation = {an.B.dig[d["i"]] for d in pop.decls if an.top(d) and pop.tier[d["unit"]] == "foundation"
+                  and d["kind"] in families.DEF_KINDS | {"theorem"}}
+    took = [f for f in added if f in now["files"] and f not in before["files"]]
+    for f in took:
+        before["files"][f] = now["files"][f]
+    count = collections.Counter(row[2] for rows in before["files"].values() for row in rows
+                                if row[1] in families.DEF_KINDS | {"theorem"})
+    shared = set(before["shared_digests"]) | {d for d, n in count.items() if n + (d in foundation) > 1}
+    before["shared_digests"] = sorted(shared)
+    before.setdefault("added_later", []).append({"note": note, "files": sorted(added), "with_declarations": sorted(took)})
+    return before
+
+
 def tree_stats(rev=None):
     """(files, lines) of the successor tree at a revision, or of the working tree."""
     if rev is None:
@@ -103,6 +123,9 @@ def report(before, base, out_dir):
     lingering_compiling = {n: [f for f in fs if f not in not_read] for n, fs in lingering.items()}
     lingering_compiling = {n: fs for n, fs in lingering_compiling.items() if fs}
     bf, bl = tree_stats(base)
+    later = before.get("added_later", [])
+    bf += sum(len(e["files"]) for e in later)
+    bl += sum(e.get("lines", 0) for e in later)
     nf, nl = tree_stats(None)
     b_status = json.loads((HERE / "baseline.build.json").read_text())
     b_ok = b_status.get("counts", {}).get("ok")
@@ -148,8 +171,9 @@ def report(before, base, out_dir):
     led = "\n".join(f"| `{k}` | {json.dumps(v)} |" for k, v in ledgers.items())
     md = f"""# Before and after (CE-36)
 
-Population: the successor tree as first assembled (commit `{base[:12]}`: {bf} research Lean files, pinned in
-`population.json`) against the tree now. Written declarations are those of files that compile; generated
+Population: the successor tree as first assembled (commit `{base[:12]}`, pinned in `population.json`) together
+with the files added to it since from sources outside Git ({"; ".join(e["note"] for e in later) or "none"}):
+{bf} research Lean files, against the tree now. Written declarations are those of files that compile; generated
 declarations are not counted. Regenerate with `finder.py dump && account.py report --before baseline.declarations.json`.
 
 | | before | now | change |
@@ -270,10 +294,20 @@ def main(argv=None):
     sub = ap.add_subparsers(dest="cmd", required=True)
     sp = sub.add_parser("snapshot"); sp.add_argument("--dump"); sp.add_argument("--out", required=True)
     rp = sub.add_parser("report"); rp.add_argument("--before", required=True); rp.add_argument("--base")
+    ep = sub.add_parser("extend"); ep.add_argument("--before", required=True); ep.add_argument("--files", required=True)
+    ep.add_argument("--note", required=True)
     xp = sub.add_parser("residuals"); xp.add_argument("--families"); xp.add_argument("--judgment")
     a = ap.parse_args(argv)
     if a.cmd == "residuals":
         residuals(a.families or DATA / "families" / "families.json", a.judgment or DATA / "migrate" / "judgment.json", HERE)
+        return 0
+    if a.cmd == "extend":
+        before = json.loads(pathlib.Path(a.before).read_text())
+        added = [l.strip() for l in pathlib.Path(a.files).read_text().split("\n") if l.strip()]
+        doc = extend(before, DATA / "dump", added, a.note)
+        pathlib.Path(a.before).write_text(json.dumps(doc, separators=(",", ":"), sort_keys=True) + "\n")
+        print(json.dumps({"files": len(doc["files"]), "declarations": sum(len(v) for v in doc["files"].values()),
+                          "shared_digests": len(doc["shared_digests"])}))
         return 0
     if a.cmd == "snapshot":
         doc = snapshot(pathlib.Path(a.dump) if a.dump else DATA / "dump")

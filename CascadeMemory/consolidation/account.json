@@ -1,40 +1,40 @@
 {
- "base": "0c71050092f5924db34fa2cdb31a9f539bc1e49f",
+ "base": "0c710500",
  "build": {
   "after": {
    "blocked": 42,
-   "failed": 22,
-   "ok": 695
+   "failed": 30,
+   "ok": 751
   },
-  "after_files": 759,
-  "before_files": 767,
+  "after_files": 823,
+  "before_files": 831,
   "before_ok": 698
  },
  "declarations": {
-  "after": 15269,
-  "before": 15694,
+  "after": 16526,
+  "before": 16958,
   "by_kind_after": {
-   "abbrev": 227,
-   "definition": 4661,
-   "inductive": 182,
-   "instance": 138,
-   "opaque": 4,
-   "structure": 89,
-   "theorem": 9968
+   "abbrev": 242,
+   "definition": 5057,
+   "inductive": 203,
+   "instance": 146,
+   "opaque": 6,
+   "structure": 101,
+   "theorem": 10771
   },
   "by_kind_before": {
-   "abbrev": 233,
-   "definition": 4962,
-   "inductive": 196,
-   "instance": 168,
-   "opaque": 4,
-   "structure": 106,
-   "theorem": 10025
+   "abbrev": 248,
+   "definition": 5360,
+   "inductive": 217,
+   "instance": 176,
+   "opaque": 6,
+   "structure": 118,
+   "theorem": 10833
   },
   "files_that_compiled_before_and_not_now": [],
   "in_files_compiling_both_times_or_removed": {
-   "after": 15026,
-   "before": 15694
+   "after": 16283,
+   "before": 16958
   },
   "in_files_that_compile_only_now": {
    "declarations": 243,
@@ -52,12 +52,12 @@
   "only_in_files_that_do_not_compile": 0
  },
  "digests_shared_by_several_declarations": {
-  "after": 431,
-  "before": 930
+  "after": 733,
+  "before": 1215
  },
  "files": {
-  "after": 759,
-  "before": 767,
+  "after": 823,
+  "before": 831,
   "removed_that_held_declarations": [
    "A009/Characterize.lean",
    "B1B91/Gate.lean",
@@ -70,6 +70,14 @@
   ]
  },
  "ledgers": {
+  "lexicographer-1": {
+   "merged": 3
+  },
+  "maintained": {
+   "justified-difference": 2,
+   "merged": 6,
+   "untouched": 1
+  },
   "research-copies-1": {
    "declarations_deleted": 466,
    "families_merged": 406,
@@ -87,13 +95,13 @@
   }
  },
  "lines": {
-  "after": 233454,
-  "before": 236442
+  "after": 247230,
+  "before": 250229
  },
  "names": {
-  "declared_before_and_nowhere_now": 512,
-  "declared_in_fewer_files_now": 149,
-  "new": 233
+  "declared_before_and_nowhere_now": 514,
+  "declared_in_fewer_files_now": 156,
+  "new": 235
  },
  "schema": "CASCADE-CONSOLIDATION-ACCOUNT-1"
 }
