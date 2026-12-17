@@ -3,7 +3,7 @@ import Research.A009.Characterize
 import Research.Choice.Beyond
 
 open Choice.Beyond (PairCriterion)
-open Choice.Beyond.B010Copy (Settles)
+open B010.Comparisons (Settles)
 
 
 /-!

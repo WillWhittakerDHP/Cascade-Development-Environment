@@ -3,7 +3,7 @@ import Research.B010.Comparisons
 import Research.Choice.Beyond
 
 open B010.Comparisons (Determined Down Fits Up agree_iff_fits)
-open Choice.Beyond.B010Copy (Agree Settles)
+open B010.Comparisons (Agree Settles)
 
 
 /-!

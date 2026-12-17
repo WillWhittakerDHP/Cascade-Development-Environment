@@ -43,6 +43,15 @@ def edgeFree : LF → Bool
   | or p q => edgeFree p && edgeFree q
   | _ => true
 
+/-- The holders a formula names. -/
+def names : LF → List Nat
+  | under y => [y]
+  | inFrom s => [s]
+  | not p => names p
+  | and p q => names p ++ names q
+  | or p q => names p ++ names q
+  | _ => []
+
 end LF
 
 /-- Quantified organizational claims. -/
@@ -88,6 +97,17 @@ def routeFree : QF → Bool
   | and p q => routeFree p && routeFree q
   | or p q => routeFree p && routeFree q
   | _ => true
+
+/-- The holders a claim names. -/
+def names : QF → List Nat
+  | route S T _ => S ++ T
+  | ex x => [x]
+  | exs x ψ => x :: ψ.names
+  | alls x ψ => x :: ψ.names
+  | not p => names p
+  | and p q => names p ++ names q
+  | or p q => names p ++ names q
+  | _ => []
 
 end QF
 end BookIIQ

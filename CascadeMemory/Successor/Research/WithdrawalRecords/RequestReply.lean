@@ -36,10 +36,12 @@ theorem card_le_of_correct {P : Protocol Q R c} (hP : P.Correct) :
   have := (Nat.pow_le_pow_iff_right (by norm_num : 1 < 2)).1 h
   rw [mul_comm]; exact this
 
-/-- B1, upper bound: if `card Q ≤ card R * c`, split `Q` into `card R` groups of at most
-`c` questions (an injection `Q ↪ R × Fin c`). -/
-theorem exists_correct_of_card_le (h : Fintype.card Q ≤ Fintype.card R * c) :
-    ∃ P : Protocol Q R c, P.Correct := by
+/-- B1: a correct one-round protocol exists iff `card Q ≤ card R * c`. This holds with no
+side conditions (empty `Q`, empty `R` and `c = 0` included). Upper bound: if `card Q ≤ card R * c`,
+split `Q` into `card R` groups of at most `c` questions (an injection `Q ↪ R × Fin c`). -/
+theorem exists_correct_iff :
+    (∃ P : Protocol Q R c, P.Correct) ↔ Fintype.card Q ≤ Fintype.card R * c := by
+  refine ⟨fun ⟨_, hP⟩ => card_le_of_correct hP, fun h => ?_⟩
   classical
   obtain ⟨e⟩ := Function.Embedding.nonempty_of_card_le (α := Q) (β := R × Fin c)
     (by simpa [Fintype.card_prod] using h)
@@ -55,12 +57,6 @@ theorem exists_correct_of_card_le (h : Fintype.card Q ≤ Fintype.card R * c) :
     subst this; simp [hq]
   · simp only [decide_eq_true_eq]
     exact ⟨q, rfl, hq⟩
-
-/-- B1: a correct one-round protocol exists iff `card Q ≤ card R * c`. This holds with no
-side conditions (empty `Q`, empty `R` and `c = 0` included). -/
-theorem exists_correct_iff :
-    (∃ P : Protocol Q R c, P.Correct) ↔ Fintype.card Q ≤ Fintype.card R * c :=
-  ⟨fun ⟨_, hP⟩ => card_le_of_correct hP, exists_correct_of_card_le⟩
 
 omit [Fintype R] in
 /-- B2: any answerer state `σ` from which replies are computed has `2 ^ card Q` states. -/

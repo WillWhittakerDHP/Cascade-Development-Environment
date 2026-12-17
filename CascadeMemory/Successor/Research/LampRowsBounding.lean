@@ -44,22 +44,21 @@ lemma not_visible_of_le {I : Inspection} {r c : ℕ} (hF : r ∉ I.F) (h : I.ℓ
   · exact absurd h1 (not_lt.2 h)
 
 /-- Allowedness depends only on the reading's values on the window. -/
-lemma allowed_of_agree {I : Inspection} {z z' : ℕ × ℕ → Bool}
-    (h : ∀ x ∈ window I, z x = z' x) (hz : Allowed I z) : Allowed I z' := by
-  obtain ⟨ha, hb, hc⟩ := hz
-  refine ⟨?_, ?_, ?_⟩
-  · refine ha.subset ?_
-    rintro x ⟨hv, hx⟩
-    exact ⟨hv, by rw [h x hv]; exact hx⟩
-  · intro r c c' hv hv' h1 h2
-    exact hb r c c' hv hv' (by rw [h _ hv]; exact h1) (by rw [h _ hv']; exact h2)
-  · intro r hr
-    obtain ⟨c, hc⟩ := hc r hr
-    exact ⟨c, by rw [← h _ (visible_of_mem_F hr)]; exact hc⟩
-
 theorem allowed_congr {I : Inspection} {z z' : ℕ × ℕ → Bool}
-    (h : ∀ x ∈ window I, z x = z' x) : Allowed I z ↔ Allowed I z' :=
-  ⟨allowed_of_agree h, allowed_of_agree (fun x hx => (h x hx).symm)⟩
+    (h : ∀ x ∈ window I, z x = z' x) : Allowed I z ↔ Allowed I z' := by
+  have key : ∀ {z z' : ℕ × ℕ → Bool}, (∀ x ∈ window I, z x = z' x) → Allowed I z → Allowed I z' := by
+    intro z z' h hz
+    obtain ⟨ha, hb, hc⟩ := hz
+    refine ⟨?_, ?_, ?_⟩
+    · refine ha.subset ?_
+      rintro x ⟨hv, hx⟩
+      exact ⟨hv, by rw [h x hv]; exact hx⟩
+    · intro r c c' hv hv' h1 h2
+      exact hb r c c' hv hv' (by rw [h _ hv]; exact h1) (by rw [h _ hv']; exact h2)
+    · intro r hr
+      obtain ⟨c, hc⟩ := hc r hr
+      exact ⟨c, by rw [← h _ (visible_of_mem_F hr)]; exact hc⟩
+  exact ⟨key h, key (fun x hx => (h x hx).symm)⟩
 
 /-- In a fully seen row an allowed reading has exactly one lit lamp. -/
 theorem allowed_full_row_exactly_one {I : Inspection} {z : ℕ × ℕ → Bool} (hz : Allowed I z)

@@ -1,4 +1,5 @@
 import Research.Choice.Transversal
+import Research.B010.Comparisons
 
 /-!
 # Choice.Beyond — exact converses, k-witness form, disturbing joint observations, comparison menus
@@ -22,10 +23,9 @@ Built on `Research/Choice/Transversal.lean` (namespace `Choice.Transversal`, com
    (c) `meetAt_iff_forall_iff`: `MeetAt tJ J Γ` holds iff the hitting characterization holds for
    every downward-closed issue (indeed two specific issues suffice).
    The original setting is the instance `ofTests` (`sufficientD_ofTests_iff`, `meetAt_ofTests`).
-4. B010 comparison menus: `Agree`, `Settles` copied verbatim from `B010.Comparisons`
-   (exp:fc9af9ec144f0a73d5aac1308ccb2f04391c2a52, Research/B010/Comparisons.lean, §1) into
-   `Choice.Beyond.B010Copy`; `settles_iff_separates'` (B010's statement verbatim) derived from
-   `Choice.Transversal.sufficient_partIssue_iff`.
+4. B010 comparison menus: for `B010.Comparisons.Agree`, `Settles` (Research/B010/Comparisons.lean,
+   §1), `Comparisons.settles_iff_sufficient`: settling is sufficiency; with
+   `Choice.Transversal.sufficient_partIssue_iff` it gives `B010.Comparisons.settles_iff_separates`.
 -/
 
 namespace Choice.Beyond
@@ -225,12 +225,13 @@ theorem sufficientD_iff_hits (hI : DownClosed I) (h : MeetAt tJ J Γ) :
   rw [sufficientD_iff_sufficient h]
   exact sufficient_iff_hits hI
 
-/-- **3(c).** Conversely, if the hitting characterization holds at `J` on `Γ` for every downward-closed
-issue, then the meet condition holds at `J` on `Γ`.  Two issues suffice: the `Inseparable` sets of
-the single tests (for `→`) and the partition issue of `tJ J` (for `←`). -/
-theorem meetAt_of_forall_iff
-    (h : ∀ I : Issue X, DownClosed I → (SufficientD I tJ J Γ ↔ HitsD I tJ J Γ)) :
-    MeetAt tJ J Γ := by
+/-- **3(b)+(c).** The meet condition at `J` on `Γ` is exactly what makes the single-test hitting
+characterization valid at `J` on `Γ` for every downward-closed issue.  For the converse (3(c)) two
+issues suffice: the `Inseparable` sets of the single tests (for `→`) and the partition issue of
+`tJ J` (for `←`). -/
+theorem meetAt_iff_forall_iff :
+    MeetAt tJ J Γ ↔ ∀ I : Issue X, DownClosed I → (SufficientD I tJ J Γ ↔ HitsD I tJ J Γ) := by
+  refine ⟨fun h _ hI => sufficientD_iff_hits hI h, fun h => ?_⟩
   intro x hx y hy
   constructor
   · intro hxy i hi
@@ -257,12 +258,6 @@ theorem meetAt_of_forall_iff
       · rfl
       · exact (hall i hi).symm
     exact hab ((key a ha).trans (key b hb).symm)
-
-/-- **3(b)+(c).** The meet condition at `J` on `Γ` is exactly what makes the single-test hitting
-characterization valid at `J` on `Γ` for every downward-closed issue. -/
-theorem meetAt_iff_forall_iff :
-    MeetAt tJ J Γ ↔ ∀ I : Issue X, DownClosed I → (SufficientD I tJ J Γ ↔ HitsD I tJ J Γ) :=
-  ⟨fun h _ hI => sufficientD_iff_hits hI h, meetAt_of_forall_iff⟩
 
 end Disturbing
 
@@ -351,26 +346,21 @@ end Example
 
 /-! ## 4. Comparison menus (B010) as an instance -/
 
-namespace B010Copy
+namespace Comparisons
+
+open B010.Comparisons (Agree Settles)
 
 section T1
 
 variable {X D : Type}
 
-/-- Verbatim from `B010.Comparisons.Agree` (exp:fc9af9ec144f0a73d5aac1308ccb2f04391c2a52):
-`U` and `V` give the same report on every comparison of the menu `M`. -/
-def Agree (M U V : Set X) : Prop := ∀ K ∈ M, (K ∈ U ↔ K ∈ V)
-
-/-- Verbatim from `B010.Comparisons.Settles`: the menu `M` settles the decision `d` on the rival
-class `R`. -/
-def Settles (R : Set (Set X)) (M : Set X) (d : Set X → D) : Prop :=
-  ∀ U ∈ R, ∀ V ∈ R, Agree M U V → d U = d V
-
 /-- The comparison `K` as a test on rivals: does `U` contain `K`? (Outcome type `Prop`.) -/
 def cmp (X : Type) : X → Set X → Prop := fun K U => K ∈ U
 
 /-- Settling is sufficiency: situations = rivals `R`, tests = comparisons, choice = the menu,
-issue = the partition issue of the decision. -/
+issue = the partition issue of the decision.  **4.** `B010.Comparisons.settles_iff_separates` is
+the corollary by `Choice.Transversal.sufficient_partIssue_iff`: rewrite with this theorem and that
+one, and read `cmp X K U ≠ cmp X K V` as `¬ (K ∈ U ↔ K ∈ V)`. -/
 theorem settles_iff_sufficient {R : Set (Set X)} {M : Set X} {d : Set X → D} :
     Settles R M d ↔ Sufficient (partIssue d) (cmp X) M R := by
   constructor
@@ -382,18 +372,8 @@ theorem settles_iff_sufficient {R : Set (Set X)} {M : Set X} {d : Set X → D} :
     have hv := ha V ⟨hV, fun K hK => propext (hA K hK).symm⟩
     exact hu.trans hv.symm
 
-/-- **4.** `B010.Comparisons.settles_iff_separates`, statement verbatim, as a corollary of
-`Choice.Transversal.sufficient_partIssue_iff`. -/
-theorem settles_iff_separates' {R : Set (Set X)} {M : Set X} {d : Set X → D} :
-    Settles R M d ↔ ∀ U ∈ R, ∀ V ∈ R, d U ≠ d V → ∃ K ∈ M, ¬ (K ∈ U ↔ K ∈ V) := by
-  haveI : Nonempty D := ⟨d ∅⟩
-  rw [settles_iff_sufficient, sufficient_partIssue_iff]
-  have e : ∀ (K : X) (U V : Set X), cmp X K U ≠ cmp X K V ↔ ¬ (K ∈ U ↔ K ∈ V) :=
-    fun K U V => not_congr (iff_iff_eq (a := K ∈ U) (b := K ∈ V)).symm
-  simp only [e]
-
 end T1
 
-end B010Copy
+end Comparisons
 
 end Choice.Beyond

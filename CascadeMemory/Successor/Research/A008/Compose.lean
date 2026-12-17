@@ -14,7 +14,7 @@ separator value `t` and reading `u` violates only withdrawn requirements (`AdmS`
 * Item 1: the general model (`AdmW`: whole witnesses `W` with restrictions to both sides, violation
   set the union of the halves') is sound for the composed admission (`admW_sound`); the converse holds
   exactly under `GlueCond` (`complete_iff_glueCond`), and, with finite violation sets, exactly under
-  the weaker `GlueCondMin` restricted to pointwise-minimal pairs (`glueCond_iff_glueCondMin`). The glued
+  its restriction to pointwise-minimal pairs (`glueCond_iff_on_minimal`). The glued
   model satisfies `GlueCond` (`compose_adm_shared`, `compose_adm` for disjoint catalogues).
   Boundary: `diagonal_overadmits`.
 * Item 2: up-closure / minimal-member lemmas and the minimal form (`minimal_form_shared`,

@@ -1,4 +1,5 @@
 import Cascade.Observation
+import Research.B003.Refinement
 import Mathlib.Tactic
 import Mathlib.Order.UpperLower.Closure
 import Mathlib.Data.Set.Card
@@ -19,16 +20,14 @@ Sections 1–3 are stated over an arbitrary type / preorder / partial order `X` 
 they apply verbatim at `X = Set C` (where `≤` is `⊆`) and at `X = Finset C` (used for the finite
 examples, where `decide` is available).
 
-Reuse: `Research/B003/Refinement.lean` and `Research/B005/*.lean` are not present on the base
-(`main`) of this workspace, so they are not importable.  B003's completion lemma is restated
-minimally below (`Confused`, `resolves_pair_iff`, same statement and proof as
-`B003.Refinement.resolves_pair_iff` at exp:93b31b5c), over the adopted
-`Cascade.Observation.Resolves`.
+Reuse: B003's completion lemma (`B003.Refinement.Confused`, `B003.Refinement.resolves_pair_iff`,
+`Research/B003/Refinement.lean`), over the adopted `Cascade.Observation.Resolves`.
 -/
 
 namespace B010.Comparisons
 
 open Cascade.Observation
+open B003.Refinement (Confused resolves_pair_iff)
 
 /-! ## 1. Decision-relative sufficiency (T1) -/
 
@@ -105,21 +104,6 @@ theorem settles_iff_resolves {R : Set (Set X)} {M : Set X} {d : Set X → D} :
     exact h U hU V hV (report_eq_iff.mp he)
   · intro h U hU V hV ha
     exact h U hU V hV (report_eq_iff.mpr ha)
-
-/-- Minimal restatement of `B003.Refinement.Confused` (not importable on this base). -/
-def Confused {α β γ : Type} (Γ : Set α) (s : α → β) (q : α → γ) (x y : α) : Prop :=
-  x ∈ Γ ∧ y ∈ Γ ∧ s x = s y ∧ q x ≠ q y
-
-/-- Minimal restatement of `B003.Refinement.resolves_pair_iff` (same statement and proof):
-adding `o` to `s` resolves `q` iff `o` separates every pair that `s` leaves confused. -/
-theorem resolves_pair_iff {α β γ ε : Type} {Γ : Set α} {s : α → β} {o : α → ε} {q : α → γ} :
-    Resolves Γ (fun m => (s m, o m)) q ↔ ∀ x y, Confused Γ s q x y → o x ≠ o y := by
-  constructor
-  · rintro h x y ⟨hx, hy, hs, hq⟩ ho
-    exact hq (h x hx y hy (Prod.ext hs ho))
-  · intro h x hx y hy he
-    by_contra hq
-    exact h x y ⟨hx, hy, congrArg Prod.fst he, hq⟩ (congrArg Prod.snd he)
 
 /-- A pair of rivals of `R` that the menu `M` leaves confused for `d`. -/
 def ConfusedPair (R : Set (Set X)) (M : Set X) (d : Set X → D) (U V : Set X) : Prop :=
