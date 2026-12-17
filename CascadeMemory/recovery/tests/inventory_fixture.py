@@ -107,6 +107,7 @@ def write(root, recs=None, card_revisions=None, status_records=None, served=True
         "failures": [{"source": "exp:" + EXP, "path": "S/A.lean", "state": "not_compiled", "error": "synthetic"}]}}})
     common.write_jsonl(root / "commissions.jsonl", [{"id": "CT-01", "read": "ok", "commission": {"phase": "T", "state": "open"}},
                                                     {"id": "CT-02", "read": "ok", "commission": {"phase": "T", "state": "closed"}}])
+    common.write_json(root / "open_search.json", {"count": 3, "shown": 0, "results": []})
     kinds = {}
     for r in recs:
         if r.get("kind"):

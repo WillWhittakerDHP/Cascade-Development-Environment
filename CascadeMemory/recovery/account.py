@@ -58,7 +58,7 @@ def load_snapshot(snap):
          "sweep": common.read_jsonl(snap / "sweep.jsonl") if (snap / "sweep.jsonl").is_file() else None,
          "workspaces": read_json(snap / "workspaces.json"), "lab_status": read_json(snap / "lab_status.json"),
          "commissions": common.read_jsonl(snap / "commissions.jsonl") if (snap / "commissions.jsonl").is_file() else None,
-         "cards": read_json(snap / SUBJECTS_DIR / "cards.json")}
+         "cards": read_json(snap / SUBJECTS_DIR / "cards.json"), "open_search": read_json(snap / "open_search.json")}
     s["legacy"] = {}
     for p in sorted((snap / SUBJECTS_DIR).glob("*/legacy.json")):
         s["legacy"][p.parent.name] = read_json(p, {})
@@ -474,6 +474,18 @@ def build(snapshot):
                         "the disposition does not settle them"]],
                    "note": "historical open records were retired while open: their question is in the record that "
                            "carries or supersedes them (records.jsonl `now`). Items inside a record are text.py's."})
+    # the server's own listing of what is open: current open records, plus the heads retired open records fold into
+    listed = (snapshot.get("open_search") or {}).get("count")
+    if listed is not None:
+        folded = {h.get("id") for rec in recs if not rec.get("current") and (by_id[rec["id"]].get("open"))
+                  for h in rec.get("now") or []}
+        here = len({r["id"] for r in read if r["current"] and r["open"]} | (folded & current_ids))
+        tables[-1]["rows"].append(["the server's listing of what is open", listed, "",
+                                   f"reproduced here as {here}: current open records and records with Open… sections, "
+                                   "plus the current heads that retired open records fold into"])
+        if here != listed:
+            unknowns.append({"what": "the difference between the server's open listing and this stage's reading",
+                             "count": abs(here - listed), "why": f"the server lists {listed}, this stage reads {here}"})
     measure("open_inquiry_records_current",
             sum(1 for k in opens for r in opens[k] if r["current"]) + sum(1 for r in opp if r["current"]),
             note="current open questions, obligations and hypotheses, and opportunities")

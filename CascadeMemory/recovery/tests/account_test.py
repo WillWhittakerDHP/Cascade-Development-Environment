@@ -93,6 +93,9 @@ with tempfile.TemporaryDirectory(prefix="recovery-account-test-") as tmp:
     check(un["open questions"] == [1, 0] and un["open obligations"] == [0, 1] and un["opportunities"] == [1, 0]
           and un["objections no current record answers or refutes"] == [1, 0]
           and un["other records with Open… sections"] == [1, 0], "unresolved work, current and historical", un)
+    check(un["the server's listing of what is open"][0] == 3
+          and not any("open listing" in u["what"] for u in acc["unknowns"]),
+          "the server's own open listing is reproduced")
 
     # ---- findings
     fnd = [json.loads(x) for x in first["findings/account.jsonl"].decode().splitlines()]
