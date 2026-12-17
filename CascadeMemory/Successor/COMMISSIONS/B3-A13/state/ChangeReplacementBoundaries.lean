@@ -5,8 +5,9 @@ import COMMISSIONS.«B3-A13».state.OpeningsBoundaries
 
 Nothing here is adopted.  Statements on the B3-A13 modules' own definitions.
 
-1. `change_explains_revision_iff_refl`: reflexivity of the law is not only sufficient but
-   necessary for "every admission-explicable narrowing is change-explicable" (jj4awee5 §3).
+1. Reflexivity of the law is not only sufficient but necessary for "every admission-explicable
+   narrowing is change-explicable" (jj4awee5 §3): `change_explains_revision_iff_refl`, stated once
+   in `Bridge.lean` with both directions.
 2. `change_explains_of_revision_fails_irrefl`: without reflexivity, change can be refuted in
    favour of admission (empty law).
 3. `reviseFB_conflict_order_general`: under the fallback revision, any two disjoint grounds that
@@ -22,18 +23,6 @@ set_option autoImplicit false
 namespace B3A13.Change
 
 variable {W : Type}
-
-theorem change_explains_revision_iff_refl (τ : W → W → Prop) :
-    (∀ A B : Set W, (∃ φ, revise A φ = B) → ∃ φ, update τ A φ = B) ↔ ∀ w, τ w w := by
-  constructor
-  · intro h w
-    obtain ⟨φ, hφ⟩ := h {w} {w} ⟨{w}, by simp [revise]⟩
-    have : w ∈ update τ {w} φ := by rw [hφ]; rfl
-    obtain ⟨⟨v, hv, ht⟩, -⟩ := this
-    rw [Set.mem_singleton_iff] at hv
-    subst hv; exact ht
-  · intro hr A B h
-    exact change_explains_of_revision τ hr A B h
 
 theorem change_explains_of_revision_fails_irrefl :
     (∃ φ, revise ({()} : Set Unit) φ = {()}) ∧

@@ -22,15 +22,25 @@ namespace B3A13.Change
 
 variable {W : Type}
 
-/-- Under a reflexive law, change explains every narrowing that revision explains. -/
-theorem change_explains_of_revision (τ : W → W → Prop) (hr : ∀ w, τ w w) (A B : Set W)
-    (h : ∃ φ, revise A φ = B) : ∃ φ, update τ A φ = B := by
-  obtain ⟨φ, rfl⟩ := h
-  refine ⟨A ∩ φ, ?_⟩
-  ext w
+/-- Change explains every narrowing that revision explains exactly when the law is reflexive.
+Sufficiency is the probe's theorem; necessity (RR-17 critic-1, jj4awee5 §3) is read at a
+singleton.  `change_explains_of_revision_fails_irrefl` (`ChangeReplacementBoundaries`) is the
+empty-law instance of the failure. -/
+theorem change_explains_revision_iff_refl (τ : W → W → Prop) :
+    (∀ A B : Set W, (∃ φ, revise A φ = B) → ∃ φ, update τ A φ = B) ↔ ∀ w, τ w w := by
   constructor
-  · intro hw; exact hw.2
-  · intro hw; exact ⟨⟨w, hw.1, hr w⟩, hw⟩
+  · intro h w
+    obtain ⟨φ, hφ⟩ := h {w} {w} ⟨{w}, by simp [revise]⟩
+    have : w ∈ update τ {w} φ := by rw [hφ]; rfl
+    obtain ⟨⟨v, hv, ht⟩, -⟩ := this
+    rw [Set.mem_singleton_iff] at hv
+    subst hv; exact ht
+  · rintro hr A B ⟨φ, rfl⟩
+    refine ⟨A ∩ φ, ?_⟩
+    ext w
+    constructor
+    · intro hw; exact hw.2
+    · intro hw; exact ⟨⟨w, hw.1, hr w⟩, hw⟩
 
 /-- `revise` (expansion) is pointwise as well as `update`. -/
 theorem revise_union (A B φ : Set W) : revise (A ∪ B) φ = revise A φ ∪ revise B φ :=
