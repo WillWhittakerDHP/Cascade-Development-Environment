@@ -50,33 +50,18 @@ ROLE = {"identity": ("Formalizer", "State both sides on the current build and sa
                                     "evidence."),
         "release": ("Migration Assistant", "List the consumers this change reaches and what each would need.")}
 
-# Questions: a template for one case, filled with the members' names. Kinds the contract names may have their own.
-QUESTION = {
+# Questions. The facts in a question are the finding's own summary; what is added is only the choice the design's
+# table puts to the reader for that class, with the members' names where the choice is between named things.
+ASK = {
     "identity": "Are {these} the same object?",
     "conditional": "Is there a bridge between {these} under the stated assumptions, or are they different objects?",
-    "similarity": "{These} read alike. Are they the same object, or alike in wording only?",
-    "naming": "Which name should endure among {these}, and what would changing the others require?",
-    "placement": "Where should {these} live: incorporated in an account, kept separate, rewritten, redirected, "
-                 "removed, or deferred?",
-    "residue": "Historical residue was found in {these}. Rewrite it into the mathematics it stands for, remove "
-               "it, or leave it?",
-    "evidence": "Evidence is missing for {these}. Decide on what is there, ask a specialist a bounded question, "
-                "or wait for the missing fact?",
-    "accounting": "{These} could not be accounted for cleanly. Decide now, ask a specialist a bounded question, "
-                  "or wait for a named missing fact?",
-    "release": "A release would affect {these}. Decide now, ask a specialist a bounded question, or wait for a "
-               "named missing fact?",
-}
-KIND_QUESTION = {
-    "name-collision": "One name is used for different things in {these}. Which use keeps the name, and what "
-                      "would changing the others require?",
-    "synonym-candidates": "{These} may name one concept. Which name should endure, and what would changing the "
-                          "others require?",
-    "env-name": "Which name should {these} carry from now on, and what would changing it require?",
-    "unplaced-inquiry": "{These} asks a question that has no home. Where should it live?",
-    "copied-definition": "Is the definition copied between {these} one object, to be stated once?",
-    "differing-hypotheses": "{These} differ in their hypotheses. Is one a special case of the other, are they "
-                            "equivalent under an assumption, or are they different results?",
+    "similarity": "Are {these} the same object, or only alike?",
+    "naming": "Which name should endure, and what would changing the others require?",
+    "placement": "Incorporate it in an account, keep it separate, rewrite it, redirect it, remove it, or defer?",
+    "residue": "Incorporate it in an account, keep it separate, rewrite it, redirect it, remove it, or defer?",
+    "evidence": "Decide on what is there, ask a specialist a bounded question, or wait for the missing fact?",
+    "accounting": "Decide now, ask a specialist a bounded question, or wait for a named missing fact?",
+    "release": "Decide now, ask a specialist a bounded question, or wait for a named missing fact?",
 }
 MANY = {"object": "In each case: same object, different object, conditional bridge, or unresolved?",
         "naming": "In each case: which name should endure, and what would changing it require?",
@@ -246,6 +231,8 @@ def load_records(snapdir, dev):
             continue
         recs[rid] = {k: r[k] for k in ("title", "kind", "grade", "state", "current", "revision", "file", "read")
                      if k in r}
+        if isinstance(r.get("maintained"), dict) and r["maintained"].get("card_revision_read"):
+            recs[rid]["subject_read"] = str(r["maintained"]["card_revision_read"])
         for old in r.get("former_ids") or []:
             former.setdefault(str(old), rid)
         body = r.get("body") if isinstance(r.get("body"), str) else ""
@@ -284,8 +271,8 @@ def load_sweep(snapdir, dev):
             continue
         led = r.get("ledger") if isinstance(r.get("ledger"), dict) else {}
         state = r.get("state") or led.get("state")
-        if not state:
-            continue
+        if state not in ("promising", "examined", "rejected"):
+            continue        # new and presented are not marks: nobody has said anything about the candidate
         ms = r.get("marks") or led.get("marks") or []
         last = ms[-1] if isinstance(ms, list) and ms and isinstance(ms[-1], dict) else {}
         marks[str(r["fingerprint"])] = {k: v for k, v in (("state", str(state)), ("note", last.get("note")),
@@ -338,6 +325,25 @@ def _these(names):
     if len(names) <= 3:
         return ", ".join(names[:-1]) + " and " + names[-1]
     return f"{names[0]}, {names[1]} and {len(names) - 2} others"
+
+
+def _pattern(summaries):
+    """What a set of one-sentence summaries has in common, word for word: the shared opening and close with … for
+    what differs. None when they share too little to say anything."""
+    rows = [s.split() for s in summaries if s]
+    if len(rows) < 2:
+        return " ".join(rows[0]) if rows else None
+    pre = 0
+    while all(len(r) > pre and r[pre] == rows[0][pre] for r in rows):
+        pre += 1
+    if any(len(r) == pre for r in rows):
+        return " ".join(rows[0]) if all(len(r) == pre for r in rows) else None
+    post = 0
+    while all(len(r) - pre > post and r[-1 - post] == rows[0][-1 - post] for r in rows):
+        post += 1
+    if pre + post < 4:
+        return None
+    return " ".join(rows[0][:pre] + ["…"] + (rows[0][-post:] if post else []))
 
 
 def _cap(s):
@@ -589,6 +595,9 @@ def build_decision(group, fs, recs, former, legacy, sweep):
                                                                                     " conflict"):
         work = "specialist"
         reason = "would be mechanical, but the findings conflict"
+    elif work == "mechanical" and not any(f.get("recommend") for f in examined):
+        reason = ("the findings mark this mechanical without saying what the machine would do; the stage that "
+                  "reports it has to state the treatment before it is approved")
     role = ROLE[cls]
 
     # uncertainty: everything that is not known, said outright
@@ -615,9 +624,9 @@ def build_decision(group, fs, recs, former, legacy, sweep):
 
     names = [_name(m, recs) for m in members]
     if single:
-        tmpl = next((KIND_QUESTION[k] for k in kinds_seen if k in KIND_QUESTION), QUESTION[cls])
-        question = tmpl.format(these=_these(names), These=_cap(_these(names))) if names else QUESTION[cls].format(
-            these="this", These="This")
+        ask = ASK[cls].format(these=_these(names) if len(names) >= 2 else "these")
+        said = " ".join(dict.fromkeys(f["summary"] for f in fs if f["summary"]))
+        question = f"{said} {ask}" if said else (f"{_cap(_these(names))}: {ask}" if names else ask)
         title = CLASS_TITLE[cls] + ": " + _these([m["key"] for m in members] or [group])
     else:
         # what every case shares says what the group is about
@@ -625,9 +634,12 @@ def build_decision(group, fs, recs, former, legacy, sweep):
         shared = set.intersection(*sets)
         common = [m for m in members if (m["type"], m["key"]) in shared]
         about = (", all about " + _these([f"{m['type']} {m['key']}" if m["type"] != "card" else _name(m, recs)
-                                           for m in common])) if common else ""
-        question = (f"{len(fs)} cases of {_these(kinds_seen)}{about} ask the same choice. " + MANY[family])
-        title = f"{CLASS_TITLE[cls]}: {group} ({len(fs)} cases)"
+                                           for m in common]) + ",") if common else ""
+        shape = _pattern(sorted({f["summary"] for f in fs}))
+        question = (f"{len(fs)} cases{about} ask the same choice" + (f": “{shape}” " if shape else
+                                                                      f" ({_these(kinds_seen)}). ") + MANY[family])
+        title = f"{CLASS_TITLE[cls]}: {group}"
+    title = re.sub(r"\b([0-9a-f]{12})[0-9a-f]{8,}\b", r"\1…", title)
 
     opts = readings_for(family, single, members, kinds, reach, role, missing)
     keys = [o[0] for o in opts]
@@ -665,10 +677,16 @@ def build_decision(group, fs, recs, former, legacy, sweep):
         held = []
         cards = [m["key"] for m in f["members"] if m["type"] == "card"]
         disp = {cid: legacy.get(cid) or legacy.get(former.get(cid, "")) or [] for cid in cards}
+        fresh = {}
         for cid in cards:
+            r = recs.get(cid) or recs.get(former.get(cid, "")) or {}
+            read_at = r.get("subject_read")
+            fresh[cid] = ("not recorded" if not read_at or not r.get("revision") else
+                          "unchanged" if read_at == r["revision"] else "revised since")
             for d in disp[cid]:
                 held.append({"home": "legacy", "member": cid, "choice": d["disposition"], "subject": d["subject"],
-                             "sections": d["sections"], "source": d["source"]})
+                             "sections": d["sections"], "source": d["source"], "card": fresh[cid],
+                             **({"read_at": read_at} if read_at else {})})
         g = f["grounds"]
         fps = g.get("sweep") or g.get("sweep_fingerprint") or []
         for fp in sorted({str(x) for x in (fps if isinstance(fps, list) else [fps])}):
@@ -678,7 +696,8 @@ def build_decision(group, fs, recs, former, legacy, sweep):
         if held:
             c["retained"] = held
         by_legacy = (f["class"] == "placement" and cards and all(
-            any(d["disposition"] in SETTLING["legacy"] for d in disp[cid]) for cid in cards))
+            fresh[cid] != "revised since" and any(d["disposition"] in SETTLING["legacy"] for d in disp[cid])
+            for cid in cards))
         by_sweep = any(h["home"] == "sweep" and h["choice"] in SETTLING["sweep"] for h in held)
         if by_legacy or by_sweep:
             c["settled_by"] = "legacy" if by_legacy else "sweep"
@@ -793,8 +812,9 @@ def apply_retained(decisions, lines, earlier, dev):
             d["status"] = "decided"
             d["retained"] = {"home": "+".join(homes), "choice": "see cases",
                              "note": "every case is already settled where it lives (a subject's legacy.json or a "
-                                     "sweep mark); those homes record no grounds digest, so a change is noticed "
-                                     "only when the case itself changes"}
+                                     "sweep mark). Those homes record no grounds digest: a legacy disposition "
+                                     "stops counting when the card is revised after the subject read it, and a "
+                                     "sweep mark when the candidate's statements change"}
     return orphans
 
 

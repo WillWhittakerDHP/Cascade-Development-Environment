@@ -103,6 +103,8 @@ def _stage(path, dev, table_rows):
         return None
     out = {"stage": s.get("stage") if isinstance(s.get("stage"), str) else path.stem, "file": where,
            "measures": [], "tables": [], "unknowns": []}
+    if isinstance(s.get("by_record"), dict):        # beside the contract: what a stage keeps per record, shown as it is
+        out["by_record"] = {str(k): v for k, v in sorted(s["by_record"].items()) if isinstance(v, dict)}
     if not isinstance(s.get("stage"), str):
         dev.add(where, "no `stage` (named after the file)")
     for key in ("measures", "tables", "unknowns"):
@@ -272,6 +274,9 @@ def collect(mapdir, snapdir, subjects, with_text=False, table_rows=TABLE_ROWS, e
         for k in ("example", "at_risk"):
             if f.get(k):
                 row[k] = _cut(f[k], 1200)
+        if f["grounds"]:
+            g = C.canon(f["grounds"])
+            row["grounds"] = f["grounds"] if len(g) <= 600 else _cut(g, 600)
         if f.get("reach"):
             row["reach"] = f["reach"]
         fmap[f["id"]] = row

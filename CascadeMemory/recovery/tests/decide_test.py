@@ -89,8 +89,8 @@ ok(len(D["historical-residue"]["cases"]) == 5, "findings with one group key are 
 ok(all(d["id"] == "d-" + C.digest(g, 12) for g, d in D.items()), "a decision's id comes from its group key")
 ok(D["historical-residue"]["grounds"] == C.digest(sorted(c["grounds_digest"] for c in D["historical-residue"]["cases"])),
    "a decision's grounds are the digest of its findings' sorted grounds digests")
-ok(D["historical-residue"]["question"].startswith("5 cases of historical-residue ask the same choice.")
-   and D["historical-residue"]["title"] == "Historical residue: historical-residue (5 cases)",
+ok(D["historical-residue"]["question"].startswith("5 cases ask the same choice: “A historical marker stands in the body.”")
+   and D["historical-residue"]["title"] == "Historical residue: historical-residue",
    "repeated cases get one question", D["historical-residue"]["question"])
 ok([r["key"] for r in D["same:Syn.glue"]["readings"]] == ["same", "different", "bridge", "unresolved"],
    "an identity question offers same, different, bridge, unresolved")
@@ -100,6 +100,9 @@ ok([r["key"] for r in D["place:syn00007"]["readings"]] == ["incorporate", "keep-
                                                            "remove", "defer"], "a placement question offers the six treatments")
 ok([r["key"] for r in D["evidence:syn00008"]["readings"]] == ["decide-now", "ask-specialist", "wait"],
    "an evidence question offers decide now, ask a specialist, wait")
+ok(D["same:Syn.glue"]["question"] == "The two statements have the same elaborated type. Are Syn.Alpha.glue and Syn.Beta.glue "
+   "the same object?" and D["place:syn00007"]["question"].startswith("The record asks a question no account takes up. Incorporate"),
+   "a question is the finding's own statement and the choice its class puts", D["same:Syn.glue"]["question"])
 ok(D["alike:Syn.cover"]["examples"] and D["alike:Syn.cover"]["recommendation"]["option"] == "different",
    "a distinguishing example is carried and is the basis of the recommendation")
 ok(not D["same:Syn.glue"]["examples"] and any("no distinguishing example" in u for u in D["same:Syn.glue"]["uncertainty"]),
@@ -116,7 +119,11 @@ ok(all("grounds=" + d["grounds"] in d["record_line"] and d["id"] in d["record_li
    "each decision shows the line a decision record would carry")
 
 # ---- who acts
-ok(D["same:Syn.glue"]["work"] == "mechanical", "all-mechanical findings with every member read are mechanical work")
+ok(D["same:Syn.glue"]["work"] == "mechanical" and "without saying what the machine would do" in D["same:Syn.glue"]["work_reason"],
+   "all-mechanical findings with every member read are mechanical work; a missing treatment is said")
+ok(decide._pattern(["The index did not compile A at x; 1 record cites it.", "The index did not compile B at y; 7 record cites it."])
+   == "The index did not compile … record cites it." and decide._pattern(["One thing.", "Another."]) is None,
+   "what the cases' summaries share, word for word, is their common statement")
 ok(D["same:Syn.copy"]["work"] == "specialist" and "could not be read" in D["same:Syn.copy"]["work_reason"]
    and any("syn00006 was not read" in u for u in D["same:Syn.copy"]["uncertainty"]),
    "an unread member blocks mechanical and is named as uncertainty", str(D["same:Syn.copy"].get("work_reason")))
@@ -200,7 +207,7 @@ shared = C.member("name", "family/one")
 mp2, snap2 = world("shared", [f("g", cls="residue", members=[C.member("card", c), shared]) for c in ("c1", "c2", "c3")],
                    [rec("c1"), rec("c2"), rec("c3")])
 _, W = run(mp2, snap2)
-ok("all about name family/one" in W["g"]["question"] and W["g"]["members_shared"] == [["name", "family/one"]],
+ok("all about name family/one," in W["g"]["question"] and W["g"]["members_shared"] == [["name", "family/one"]],
    "what every case of a decision shares is named in its question", W["g"]["question"])
 
 # ---- retained choices
@@ -258,6 +265,14 @@ ok(run(mp2, snap2)[1]["g"]["status"] == "reopened", "two records that disagree o
 mp2, snap2 = world("orphan", [g], [rec("r1", kind="decision", body="recovery-decision: d-000000000000 grounds=00 choice=x")])
 r, W = run(mp2, snap2)
 ok(r["orphan_choices"] and r["orphan_choices"][0]["record"] == "r1", "a recorded choice for a decision the map lacks is reported")
+
+mp2, snap2 = world("legacy", [f("p1", cls="placement", members=[C.member("card", "c1")]),
+                             f("p2", cls="placement", members=[C.member("card", "c2")])],
+                   [rec("c1", maintained={"card_revision_read": "r-c1"}), rec("c2", maintained={"card_revision_read": "older"})])
+C.write_json(T / "subj" / "s" / "legacy.json", {"cards": {"c1": {"disposition": "incorporated"}, "c2": {"disposition": "incorporated"}}})
+_, W = run(mp2, snap2, subjects=T / "subj")
+ok(W["p1"]["status"] == "decided" and W["p2"]["status"] == "open" and W["p2"]["cases"][0]["retained"][0]["card"] == "revised since",
+   "a legacy disposition stops counting once the card is revised after the subject read it")
 
 # ---- stage output that departs from the contract is read as far as it goes, and reported
 mp2, snap2 = world("deviant", [g])

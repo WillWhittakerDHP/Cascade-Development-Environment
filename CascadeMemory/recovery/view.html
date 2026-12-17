@@ -259,7 +259,7 @@ function measureValue(m) {
 function measures(list) {
   if (!list.length) return h("p", { class: "muted" }, "No measures reported.");
   return h("div", { class: "scroll" }, h("table", null, h("thead", null, h("tr", null, ["Measure", "Value", "Unit", "How it is known", "Note"].map((c, i) => h("th", { class: i === 1 ? "num" : null }, c)))),
-    h("tbody", null, list.map(m => h("tr", null, h("td", null, m.name), measureValue(m), h("td", null, m.unit),
+    h("tbody", null, list.map(m => h("tr", null, h("td", null, m.name.replace(/_/g, " ")), measureValue(m), h("td", null, m.unit),
       h("td", null, m.status === "measured" ? "measured" : chip(m.status === "unstated" ? "status not stated" : m.status, m.status === "estimate" ? "estimate" : "unknown")), h("td", { class: "muted small" }, m.note))))));
 }
 function deviations(rows) {
@@ -279,7 +279,7 @@ function overview() {
   const count = { all: DECISION.size, first: FIRST.size, decided: (DEC.decided || []).length, reopened: (DEC.reopened || []).length };
   out.push(h("h2", null, "Decisions"));
   out.push(h("p", null, plural(Object.keys(D.findings).length, "finding"), " from the stages ask ", plural(count.all, "decision"), ". ",
-    link("first", plural(count.first, "decision") + " are laid out to take first"), "; the ", link("queue", "queue"), " holds the rest: ",
+    link("first", plural(count.first, "decision") + " are laid out to take first"), "; the ", link("queue", "queue"), " lists them all. Still open: ",
     plural((DEC.order || []).filter(i => DECISION.get(i).work === "owner").length, "Owner decision"), ", ",
     plural((DEC.order || []).filter(i => DECISION.get(i).work === "specialist").length, "specialist question"), ", ",
     plural((DEC.order || []).filter(i => DECISION.get(i).work === "mechanical").length, "piece") + " of mechanical work, and ",
@@ -345,15 +345,22 @@ function membersOf(d) {           // what the page's records say about each memb
     return m;
   });
 }
+function groundsNode(g) {       // what a finding rests on, as the stage wrote it; record ids become links
+  const leaf = v => typeof v === "string" && REC.has(v) ? cardLink(v) : typeof v === "object" && v !== null ? JSON.stringify(v) : String(v);
+  if (typeof g === "string") return h("span", { class: "mono" }, g);
+  return h("span", null, Object.keys(g).map((k, i) => [i ? "; " : "", h("span", { class: "muted" }, k + ": "), Array.isArray(g[k]) ? g[k].map((v, j) => [j ? ", " : "", leaf(v)]) : leaf(g[k])]));
+}
 function caseNode(c) {
   const f = D.findings[c.id];
   if (!f) return h("li", null, h("span", { class: "mono" }, c.id), " ", h("span", { class: "muted" }, "(not in the findings files)"));
   return h("li", null, f.summary || h("span", { class: "muted" }, "(no summary)"), " ", chip(f.work, f.work), c.settled_by ? chip("settled: " + c.settled_by, "decided") : null,
     h("div", { class: "small" }, f.members.map((m, i) => [i ? " · " : "", memberNode(m[0], m[1], m[3], true)])),
-    (c.retained || []).map(r => h("div", { class: "small muted" }, r.home === "legacy" ? ["Subject ", h("strong", null, r.subject), " treats ", cardLink(r.member), " as ", h("strong", null, r.choice), r.sections && r.sections.length ? " (" + r.sections.join(", ") + ")" : "", "; source " + r.source]
+    (c.retained || []).map(r => h("div", { class: "small muted" }, r.home === "legacy" ? ["Subject ", h("strong", null, r.subject), " treats ", cardLink(r.member), " as ", h("strong", null, r.choice), r.sections && r.sections.length ? " (" + r.sections.join(", ") + ")" : "",
+        r.card === "revised since" ? h("span", { class: "chip reopened" }, "the record was revised after the subject read it") : r.card === "unchanged" ? "; the record is unchanged since the subject read it" : "", "; source " + r.source]
       : ["Sweep mark ", h("strong", null, r.choice), " on ", h("span", { class: "mono" }, r.member), r.note ? ": “" + r.note + "”" : "", r.by ? " (" + r.by + ")" : ""])),
-    f.evidence.length ? h("details", null, h("summary", { class: "small muted" }, plural(f.evidence.length, "piece") + " of evidence · " + f.stage + " · " + f.kind + " · " + c.id),
-      evidenceList(f.evidence.map((e, n) => [c.id, n]))) : h("div", { class: "small muted" }, f.stage + " · " + f.kind + " · " + c.id + " · no evidence attached"));
+    h("details", null, h("summary", { class: "small muted" }, (f.evidence.length ? plural(f.evidence.length, "piece") + " of evidence" : "no evidence attached; what it rests on") + " · " + f.stage + " · " + f.kind + " · " + c.id),
+      f.evidence.length ? evidenceList(f.evidence.map((e, n) => [c.id, n])) : null,
+      f.grounds ? h("div", { class: "small" }, h("span", { class: "muted" }, "Rests on — "), groundsNode(f.grounds)) : null));
 }
 function memberTable(d) {
   return h("div", { class: "scroll" }, h("table", null, h("thead", null, h("tr", null, ["What", "Name", "State", "Where, exactly"].map(c => h("th", null, c)))),
@@ -440,6 +447,7 @@ function whoActs(d) {
   else if (d.work === "mechanical") out.push(h("p", null, h("strong", null, "A machine can finish this once it is approved."), " Every case is marked mechanical and every member was read."));
   else out.push(h("p", null, h("strong", null, "Nobody has examined this yet."), " ", d.examine || ""));
   if (d.work_reason) out.push(h("p", { class: "box warn small" }, _cap(d.work_reason) + "."));
+  if (d.cases_settled && d.status !== "decided") out.push(h("p", { class: "small muted" }, fmt(d.cases_settled) + " of " + plural(d.cases.length, "case") + " are already settled where they live (a subject's legacy.json or a sweep mark); they are marked among the cases."));
   if (d.waits_for.length) out.push(h("p", { class: "small" }, "Take first: ", d.waits_for.map((i, k) => [k ? ", " : "", link("decision=" + i, DECISION.get(i).title)]), "."));
   if (d.needs_met && d.needs_met.length) out.push(h("p", { class: "small muted" }, "Prerequisites already decided: ", d.needs_met.map((i, k) => [k ? ", " : "", link("decision=" + i, DECISION.get(i).title)]), "."));
   if (d.unblocks) out.push(h("p", { class: "small" }, "Deciding this unblocks " + plural(d.unblocks, "other decision") + "."));
@@ -598,6 +606,11 @@ function cardPage(id) {
   out.push(h("h2", null, "Lean it cites"));
   out.push(cites.length ? h("ul", null, cites.map(n => h("li", null, declLink(n)))) : h("p", { class: "muted" }, r && r[RC.lean] ? "Its citations name no declaration." : "It cites no Lean."));
   const rows = rowsAbout("card", id);
+  for (const s of D.stages) {
+    const b = s.by_record && s.by_record[id];
+    if (b) rows.unshift(h("h3", null, s.stage + ": what it keeps for this record"), h("dl", { class: "kv small" }, Object.keys(b).filter(k => b[k] != null && !(Array.isArray(b[k]) && !b[k].length) && !(typeof b[k] === "object" && !Array.isArray(b[k]) && !Object.keys(b[k]).length))
+      .map(k => [h("dt", null, k.replace(/_/g, " ")), h("dd", null, Array.isArray(b[k]) ? b[k].map((v, i) => [i ? ", " : "", typeof v === "string" && REC.has(v) ? cardLink(v) : typeof v === "object" ? JSON.stringify(v) : String(v)]) : typeof b[k] === "object" ? JSON.stringify(b[k]) : typeof b[k] === "boolean" ? (b[k] ? "yes" : "no") : String(b[k]))])));
+  }
   out.push(h("h2", null, "What the stages list about it"), rows.length ? rows : h("p", { class: "muted" }, "It appears in no stage's table."));
   out.push(h("h2", null, "Text"));
   out.push(D.bodies[id] != null ? h("pre", null, D.bodies[id]) : h("p", { class: "muted" }, D.with_text ? "The snapshot holds no body for this record." : "This copy carries titles and the excerpts findings quote, not record bodies. The full text is in the snapshot, and in a private copy made with --with-text."));
