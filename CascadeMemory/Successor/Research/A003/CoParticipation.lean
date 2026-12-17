@@ -32,9 +32,6 @@ def Cov (C : A → B → Prop) (a : A) : Prop := ∃ b, C a b
 /-- Transitivity of a homogeneous relation (spelled out, to avoid any API ambiguity). -/
 def Trans' (R : A → A → Prop) : Prop := ∀ a b c, R a b → R b c → R a c
 
-theorem shareW_symm {C : A → B → Prop} {a a' : A} : ShareW C a a' → ShareW C a' a :=
-  fun ⟨b, h, h'⟩ => ⟨b, h', h⟩
-
 theorem shareW_refl {C : A → B → Prop} {a : A} (h : Cov C a) : ShareW C a a :=
   let ⟨b, hb⟩ := h; ⟨b, hb, hb⟩
 
@@ -59,7 +56,7 @@ theorem kernel_on_covered_iff_trans (C : A → B → Prop) :
   · intro ht
     refine ⟨Set A, fun a => {x | ShareW C a x}, fun a a' ha ha' => ⟨fun h => ?_, fun h => ?_⟩⟩
     · ext x
-      exact ⟨fun hx => ht _ _ _ (shareW_symm h) hx, fun hx => ht _ _ _ h hx⟩
+      exact ⟨fun hx => ht _ _ _ (shareW_symm C h) hx, fun hx => ht _ _ _ h hx⟩
     · have : a' ∈ {x | ShareW C a' x} := shareW_refl ha'
       have h' : {x | ShareW C a x} = {x | ShareW C a' x} := h
       rw [← h'] at this; exact this
