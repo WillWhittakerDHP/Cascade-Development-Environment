@@ -906,7 +906,7 @@
     "CascadeMemory/Successor/Research/CT03Judge/TopTransfer.lean": 1
    },
    "why": "CT03Judge/TopTransfer re-checked the CT-03 witnesses on its own copies of the definitions and re-proved the same statements; it now imports Research/CT03/TopNeeds (the original) and keeps only what the judge added",
-   "commit": "PENDING",
+   "commit": "44b95d1e9e49eac283cbcf9ee5dc97150186e881",
    "class": "definitional_copy",
    "scope": "unconditional"
   },
@@ -935,7 +935,7 @@
     "CascadeMemory/Successor/Research/CT03Judge/TopTransfer.lean": 1
    },
    "why": "CT03Judge/TopTransfer re-checked the CT-03 witnesses on its own copies of the definitions and re-proved the same statements; it now imports Research/CT03/TopNeeds (the original) and keeps only what the judge added; HomNotToTop.G was the same structure (loop on the leaf owned by the closed whole) and now is OwnW.G",
-   "commit": "PENDING",
+   "commit": "44b95d1e9e49eac283cbcf9ee5dc97150186e881",
    "class": "definitional_copy",
    "scope": "unconditional"
   },
@@ -959,7 +959,7 @@
     "CascadeMemory/Successor/Research/CT03Judge/TopTransfer.lean": 1
    },
    "why": "CT03Judge/TopTransfer re-checked the CT-03 witnesses on its own copies of the definitions and re-proved the same statements; it now imports Research/CT03/TopNeeds (the original) and keeps only what the judge added",
-   "commit": "PENDING",
+   "commit": "44b95d1e9e49eac283cbcf9ee5dc97150186e881",
    "class": "definitional_copy",
    "scope": "unconditional"
   },
@@ -983,7 +983,7 @@
     "CascadeMemory/Successor/Research/CT03Judge/TopTransfer.lean": 1
    },
    "why": "CT03Judge/TopTransfer re-checked the CT-03 witnesses on its own copies of the definitions and re-proved the same statements; it now imports Research/CT03/TopNeeds (the original) and keeps only what the judge added",
-   "commit": "PENDING",
+   "commit": "44b95d1e9e49eac283cbcf9ee5dc97150186e881",
    "class": "definitional_copy",
    "scope": "unconditional"
   },
@@ -1007,7 +1007,7 @@
     "CascadeMemory/Successor/Research/CT03Judge/TopTransfer.lean": 1
    },
    "why": "CT03Judge/TopTransfer re-checked the CT-03 witnesses on its own copies of the definitions and re-proved the same statements; it now imports Research/CT03/TopNeeds (the original) and keeps only what the judge added",
-   "commit": "PENDING",
+   "commit": "44b95d1e9e49eac283cbcf9ee5dc97150186e881",
    "class": "duplicate_statement",
    "scope": "unconditional"
   },
@@ -1031,7 +1031,7 @@
     "CascadeMemory/Successor/Research/CT03Judge/TopTransfer.lean": 1
    },
    "why": "CT03Judge/TopTransfer re-checked the CT-03 witnesses on its own copies of the definitions and re-proved the same statements; it now imports Research/CT03/TopNeeds (the original) and keeps only what the judge added",
-   "commit": "PENDING",
+   "commit": "44b95d1e9e49eac283cbcf9ee5dc97150186e881",
    "class": "duplicate_statement",
    "scope": "unconditional"
   },
@@ -1055,7 +1055,7 @@
     "CascadeMemory/Successor/Research/CT03Judge/TopTransfer.lean": 1
    },
    "why": "CT03Judge/TopTransfer re-checked the CT-03 witnesses on its own copies of the definitions and re-proved the same statements; it now imports Research/CT03/TopNeeds (the original) and keeps only what the judge added",
-   "commit": "PENDING",
+   "commit": "44b95d1e9e49eac283cbcf9ee5dc97150186e881",
    "class": "duplicate_statement",
    "scope": "unconditional"
   },
@@ -1079,7 +1079,7 @@
     "CascadeMemory/Successor/Research/CT03Judge/TopTransfer.lean": 1
    },
    "why": "CT03Judge/TopTransfer re-checked the CT-03 witnesses on its own copies of the definitions and re-proved the same statements; it now imports Research/CT03/TopNeeds (the original) and keeps only what the judge added",
-   "commit": "PENDING",
+   "commit": "44b95d1e9e49eac283cbcf9ee5dc97150186e881",
    "class": "duplicate_statement",
    "scope": "unconditional"
   },
@@ -1103,7 +1103,7 @@
     "CascadeMemory/Successor/Research/CT03Judge/TopTransfer.lean": 1
    },
    "why": "CT03Judge/TopTransfer re-checked the CT-03 witnesses on its own copies of the definitions and re-proved the same statements; it now imports Research/CT03/TopNeeds (the original) and keeps only what the judge added",
-   "commit": "PENDING",
+   "commit": "44b95d1e9e49eac283cbcf9ee5dc97150186e881",
    "class": "duplicate_statement",
    "scope": "unconditional"
   },
@@ -1127,7 +1127,7 @@
     "CascadeMemory/Successor/Research/CT03Judge/TopTransfer.lean": 1
    },
    "why": "CT03Judge/TopTransfer re-checked the CT-03 witnesses on its own copies of the definitions and re-proved the same statements; it now imports Research/CT03/TopNeeds (the original) and keeps only what the judge added",
-   "commit": "PENDING",
+   "commit": "44b95d1e9e49eac283cbcf9ee5dc97150186e881",
    "class": "duplicate_statement",
    "scope": "unconditional"
   },
@@ -1151,7 +1151,7 @@
     "CascadeMemory/Successor/Research/CT03Judge/TopTransfer.lean": 1
    },
    "why": "CT03Judge/TopTransfer re-checked the CT-03 witnesses on its own copies of the definitions and re-proved the same statements; it now imports Research/CT03/TopNeeds (the original) and keeps only what the judge added",
-   "commit": "PENDING",
+   "commit": "44b95d1e9e49eac283cbcf9ee5dc97150186e881",
    "class": "duplicate_statement",
    "scope": "unconditional"
   },
@@ -1180,7 +1180,7 @@
     "CascadeMemory/Successor/Research/CT03Judge/TopTransfer.lean": 1
    },
    "why": "CT03Judge/TopTransfer re-checked the CT-03 witnesses on its own copies of the definitions and re-proved the same statements; it now imports Research/CT03/TopNeeds (the original) and keeps only what the judge added; HomNotToTop.edges was the same statement about the same G",
-   "commit": "PENDING",
+   "commit": "44b95d1e9e49eac283cbcf9ee5dc97150186e881",
    "class": "duplicate_statement",
    "scope": "unconditional"
   },
@@ -1209,7 +1209,7 @@
     "CascadeMemory/Successor/Research/CT03Judge/TopTransfer.lean": 1
    },
    "why": "CT03Judge/TopTransfer re-checked the CT-03 witnesses on its own copies of the definitions and re-proved the same statements; it now imports Research/CT03/TopNeeds (the original) and keeps only what the judge added; CT03.EdgesW.not_ans_top restated OwnW.not_ans_top (same presentation P, same question) and is replaced by a prose pointer",
-   "commit": "PENDING",
+   "commit": "44b95d1e9e49eac283cbcf9ee5dc97150186e881",
    "class": "duplicate_statement",
    "scope": "unconditional"
   },
@@ -1233,7 +1233,7 @@
     "CascadeMemory/Successor/Research/CT03Judge/TopTransfer.lean": 1
    },
    "why": "CT03Judge/TopTransfer re-checked the CT-03 witnesses on its own copies of the definitions and re-proved the same statements; it now imports Research/CT03/TopNeeds (the original) and keeps only what the judge added",
-   "commit": "PENDING",
+   "commit": "44b95d1e9e49eac283cbcf9ee5dc97150186e881",
    "class": "duplicate_statement",
    "scope": "unconditional"
   },
@@ -1257,7 +1257,7 @@
     "CascadeMemory/Successor/Research/CT03Judge/TopTransfer.lean": 1
    },
    "why": "CT03Judge/TopTransfer re-checked the CT-03 witnesses on its own copies of the definitions and re-proved the same statements; it now imports Research/CT03/TopNeeds (the original) and keeps only what the judge added",
-   "commit": "PENDING",
+   "commit": "44b95d1e9e49eac283cbcf9ee5dc97150186e881",
    "class": "duplicate_statement",
    "scope": "unconditional"
   },
@@ -1281,7 +1281,7 @@
     "CascadeMemory/Successor/Research/CT03Judge/TopTransfer.lean": 1
    },
    "why": "CT03Judge/TopTransfer re-checked the CT-03 witnesses on its own copies of the definitions and re-proved the same statements; it now imports Research/CT03/TopNeeds (the original) and keeps only what the judge added",
-   "commit": "PENDING",
+   "commit": "44b95d1e9e49eac283cbcf9ee5dc97150186e881",
    "class": "duplicate_statement",
    "scope": "unconditional"
   },
@@ -1305,7 +1305,7 @@
     "CascadeMemory/Successor/Research/CT03Judge/TopTransfer.lean": 1
    },
    "why": "CT03Judge/TopTransfer re-checked the CT-03 witnesses on its own copies of the definitions and re-proved the same statements; it now imports Research/CT03/TopNeeds (the original) and keeps only what the judge added",
-   "commit": "PENDING",
+   "commit": "44b95d1e9e49eac283cbcf9ee5dc97150186e881",
    "class": "duplicate_statement",
    "scope": "unconditional"
   },
@@ -1329,7 +1329,7 @@
     "CascadeMemory/Successor/Research/CT03Judge/TopTransfer.lean": 1
    },
    "why": "CT03Judge/TopTransfer re-checked the CT-03 witnesses on its own copies of the definitions and re-proved the same statements; it now imports Research/CT03/TopNeeds (the original) and keeps only what the judge added",
-   "commit": "PENDING",
+   "commit": "44b95d1e9e49eac283cbcf9ee5dc97150186e881",
    "class": "duplicate_statement",
    "scope": "unconditional"
   },
@@ -1353,7 +1353,7 @@
     "CascadeMemory/Successor/Research/CT03Judge/TopTransfer.lean": 1
    },
    "why": "CT03Judge/TopTransfer re-checked the CT-03 witnesses on its own copies of the definitions and re-proved the same statements; it now imports Research/CT03/TopNeeds (the original) and keeps only what the judge added",
-   "commit": "PENDING",
+   "commit": "44b95d1e9e49eac283cbcf9ee5dc97150186e881",
    "class": "duplicate_statement",
    "scope": "unconditional"
   },
@@ -1377,7 +1377,7 @@
     "CascadeMemory/Successor/Research/CT03Judge/TopTransfer.lean": 1
    },
    "why": "CT03Judge/TopTransfer re-checked the CT-03 witnesses on its own copies of the definitions and re-proved the same statements; it now imports Research/CT03/TopNeeds (the original) and keeps only what the judge added",
-   "commit": "PENDING",
+   "commit": "44b95d1e9e49eac283cbcf9ee5dc97150186e881",
    "class": "duplicate_statement",
    "scope": "unconditional"
   },
@@ -1401,7 +1401,7 @@
     "CascadeMemory/Successor/Research/CT03Judge/TopTransfer.lean": 1
    },
    "why": "CT03Judge/TopTransfer re-checked the CT-03 witnesses on its own copies of the definitions and re-proved the same statements; it now imports Research/CT03/TopNeeds (the original) and keeps only what the judge added",
-   "commit": "PENDING",
+   "commit": "44b95d1e9e49eac283cbcf9ee5dc97150186e881",
    "class": "duplicate_statement",
    "scope": "unconditional"
   },
@@ -1425,7 +1425,7 @@
     "CascadeMemory/Successor/Research/CT03Judge/TopTransfer.lean": 1
    },
    "why": "CT03Judge/TopTransfer re-checked the CT-03 witnesses on its own copies of the definitions and re-proved the same statements; it now imports Research/CT03/TopNeeds (the original) and keeps only what the judge added",
-   "commit": "PENDING",
+   "commit": "44b95d1e9e49eac283cbcf9ee5dc97150186e881",
    "class": "duplicate_statement",
    "scope": "unconditional"
   },
@@ -1449,7 +1449,7 @@
     "CascadeMemory/Successor/Research/CT03Judge/TopTransfer.lean": 1
    },
    "why": "CT03Judge/TopTransfer re-checked the CT-03 witnesses on its own copies of the definitions and re-proved the same statements; it now imports Research/CT03/TopNeeds (the original) and keeps only what the judge added",
-   "commit": "PENDING",
+   "commit": "44b95d1e9e49eac283cbcf9ee5dc97150186e881",
    "class": "duplicate_statement",
    "scope": "unconditional"
   },
@@ -1476,7 +1476,7 @@
    ],
    "callers_rewritten": {},
    "why": "one statement; the judge's proof (the toTop instance of ans_of_edgeHom through edgeOK_iff) is kept as an unnamed `example` proving the same statement, so the alternative proof is not lost and no second name exists",
-   "commit": "PENDING",
+   "commit": "44b95d1e9e49eac283cbcf9ee5dc97150186e881",
    "class": "duplicate_statement",
    "scope": "unconditional"
   },
@@ -1500,9 +1500,278 @@
     "CascadeMemory/Successor/Research/CT03Judge/TopTransfer.lean": 6
    },
    "why": "the same presentation (closed whole 1 with point parts 2, 3, nothing closed or excluded) written by the critic and again by the judge for the same claim of the same trial; the judge file now imports the critic file and uses its P. Survivor is the earlier, imported file",
+   "commit": "44b95d1e9e49eac283cbcf9ee5dc97150186e881",
+   "class": "definitional_copy",
+   "scope": "unconditional"
+  },
+  {
+   "family": "D-0dc4d51622610d8b",
+   "decision": "merged",
+   "survivor": {
+    "name": "CascadeResearch.Identity.Flags",
+    "file": "CascadeMemory/Successor/COMMISSIONS/B3-A03/identity/Identity.lean"
+   },
+   "deleted": [
+    {
+     "name": "CascadeResearch.IdentityCritic.Flags",
+     "file": "CascadeMemory/Successor/COMMISSIONS/B3-A03/identity/CriticProbe.lean",
+     "kind": "structure"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {
+    "CascadeMemory/Successor/COMMISSIONS/B3-A03/identity/CriticProbe.lean": 2
+   },
+   "why": "the critic probe carried verbatim copies because Identity.lean and Hybrid.lean were not importable; in the tree they are, so the probe imports them and is stated over their definitions",
    "commit": "PENDING",
    "class": "definitional_copy",
    "scope": "unconditional"
+  },
+  {
+   "family": "D-1132fd9539d06ea0",
+   "decision": "merged",
+   "survivor": {
+    "name": "CascadeResearch.IdentityHybrid.hybIn",
+    "file": "CascadeMemory/Successor/COMMISSIONS/B3-A03/identity/Hybrid.lean"
+   },
+   "deleted": [
+    {
+     "name": "CascadeResearch.IdentityCritic.hybIn",
+     "file": "CascadeMemory/Successor/COMMISSIONS/B3-A03/identity/CriticProbe.lean",
+     "kind": "definition"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {
+    "CascadeMemory/Successor/COMMISSIONS/B3-A03/identity/CriticProbe.lean": 2
+   },
+   "why": "the critic probe carried verbatim copies because Identity.lean and Hybrid.lean were not importable; in the tree they are, so the probe imports them and is stated over their definitions",
+   "commit": "PENDING",
+   "class": "definitional_copy",
+   "scope": "unconditional"
+  },
+  {
+   "family": "D-5447607f84df103b",
+   "decision": "merged",
+   "survivor": {
+    "name": "CascadeResearch.Identity.satA",
+    "file": "CascadeMemory/Successor/COMMISSIONS/B3-A03/identity/Identity.lean"
+   },
+   "deleted": [
+    {
+     "name": "CascadeResearch.IdentityCritic.satA",
+     "file": "CascadeMemory/Successor/COMMISSIONS/B3-A03/identity/CriticProbe.lean",
+     "kind": "definition"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {
+    "CascadeMemory/Successor/COMMISSIONS/B3-A03/identity/CriticProbe.lean": 2
+   },
+   "why": "the critic probe carried verbatim copies because Identity.lean and Hybrid.lean were not importable; in the tree they are, so the probe imports them and is stated over their definitions",
+   "commit": "PENDING",
+   "class": "definitional_copy",
+   "scope": "unconditional"
+  },
+  {
+   "family": "D-7958b95f2f8ed6e0",
+   "decision": "merged",
+   "survivor": {
+    "name": "CascadeResearch.Identity.Claim",
+    "file": "CascadeMemory/Successor/COMMISSIONS/B3-A03/identity/Identity.lean"
+   },
+   "deleted": [
+    {
+     "name": "CascadeResearch.IdentityCritic.Claim",
+     "file": "CascadeMemory/Successor/COMMISSIONS/B3-A03/identity/CriticProbe.lean",
+     "kind": "inductive"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {
+    "CascadeMemory/Successor/COMMISSIONS/B3-A03/identity/CriticProbe.lean": 2
+   },
+   "why": "the critic probe carried verbatim copies because Identity.lean and Hybrid.lean were not importable; in the tree they are, so the probe imports them and is stated over their definitions",
+   "commit": "PENDING",
+   "class": "definitional_copy",
+   "scope": "unconditional"
+  },
+  {
+   "family": "D-88e494b0e94d2dbe",
+   "decision": "merged",
+   "survivor": {
+    "name": "CascadeResearch.IdentityHybrid.imp",
+    "file": "CascadeMemory/Successor/COMMISSIONS/B3-A03/identity/Hybrid.lean"
+   },
+   "deleted": [
+    {
+     "name": "CascadeResearch.IdentityCritic.imp",
+     "file": "CascadeMemory/Successor/COMMISSIONS/B3-A03/identity/CriticProbe.lean",
+     "kind": "definition"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {
+    "CascadeMemory/Successor/COMMISSIONS/B3-A03/identity/CriticProbe.lean": 2
+   },
+   "why": "the critic probe carried verbatim copies because Identity.lean and Hybrid.lean were not importable; in the tree they are, so the probe imports them and is stated over their definitions",
+   "commit": "PENDING",
+   "class": "definitional_copy",
+   "scope": "unconditional"
+  },
+  {
+   "family": "D-aa94d640ab40111e",
+   "decision": "merged",
+   "survivor": {
+    "name": "CascadeResearch.IdentityHybrid.eA",
+    "file": "CascadeMemory/Successor/COMMISSIONS/B3-A03/identity/Hybrid.lean"
+   },
+   "deleted": [
+    {
+     "name": "CascadeResearch.IdentityCritic.eA",
+     "file": "CascadeMemory/Successor/COMMISSIONS/B3-A03/identity/CriticProbe.lean",
+     "kind": "definition"
+    },
+    {
+     "name": "CascadeResearch.IdentityCritic.eAh",
+     "file": "CascadeMemory/Successor/COMMISSIONS/B3-A03/identity/CriticProbe.lean",
+     "kind": "definition"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {
+    "CascadeMemory/Successor/COMMISSIONS/B3-A03/identity/CriticProbe.lean": 3
+   },
+   "why": "the critic probe carried verbatim copies because Identity.lean and Hybrid.lean were not importable; in the tree they are, so the probe imports them and is stated over their definitions",
+   "commit": "PENDING",
+   "class": "definitional_copy",
+   "scope": "unconditional"
+  },
+  {
+   "family": "D-b8910a772ce0d7fa",
+   "decision": "merged",
+   "survivor": {
+    "name": "CascadeResearch.IdentityHybrid.iff",
+    "file": "CascadeMemory/Successor/COMMISSIONS/B3-A03/identity/Hybrid.lean"
+   },
+   "deleted": [
+    {
+     "name": "CascadeResearch.IdentityCritic.iff",
+     "file": "CascadeMemory/Successor/COMMISSIONS/B3-A03/identity/CriticProbe.lean",
+     "kind": "definition"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {
+    "CascadeMemory/Successor/COMMISSIONS/B3-A03/identity/CriticProbe.lean": 2
+   },
+   "why": "the critic probe carried verbatim copies because Identity.lean and Hybrid.lean were not importable; in the tree they are, so the probe imports them and is stated over their definitions",
+   "commit": "PENDING",
+   "class": "definitional_copy",
+   "scope": "unconditional"
+  },
+  {
+   "family": "D-c561b701c9998e3c",
+   "decision": "merged",
+   "survivor": {
+    "name": "CascadeResearch.IdentityHybrid.flag",
+    "file": "CascadeMemory/Successor/COMMISSIONS/B3-A03/identity/Hybrid.lean"
+   },
+   "deleted": [
+    {
+     "name": "CascadeResearch.IdentityCritic.flag",
+     "file": "CascadeMemory/Successor/COMMISSIONS/B3-A03/identity/CriticProbe.lean",
+     "kind": "definition"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {
+    "CascadeMemory/Successor/COMMISSIONS/B3-A03/identity/CriticProbe.lean": 2
+   },
+   "why": "the critic probe carried verbatim copies because Identity.lean and Hybrid.lean were not importable; in the tree they are, so the probe imports them and is stated over their definitions",
+   "commit": "PENDING",
+   "class": "definitional_copy",
+   "scope": "unconditional"
+  },
+  {
+   "family": "D-d711ce68682ef309",
+   "decision": "merged",
+   "survivor": {
+    "name": "CascadeResearch.Identity.Kind",
+    "file": "CascadeMemory/Successor/COMMISSIONS/B3-A03/identity/Identity.lean"
+   },
+   "deleted": [
+    {
+     "name": "CascadeResearch.IdentityCritic.Kind",
+     "file": "CascadeMemory/Successor/COMMISSIONS/B3-A03/identity/CriticProbe.lean",
+     "kind": "inductive"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {
+    "CascadeMemory/Successor/COMMISSIONS/B3-A03/identity/CriticProbe.lean": 2
+   },
+   "why": "the critic probe carried verbatim copies because Identity.lean and Hybrid.lean were not importable; in the tree they are, so the probe imports them and is stated over their definitions",
+   "commit": "PENDING",
+   "class": "definitional_copy",
+   "scope": "unconditional"
+  },
+  {
+   "family": "X-m5-identity-critic-diverged",
+   "decision": "merged",
+   "why": "beyond the listed families, in the same file (engine_judgment: diverged versions / other names): IdentityCritic.couplingsH, candsH, sAh, idFh deleted in favour of IdentityHybrid.couplings, cands, sA, idF; IdentityCritic.Case and satD (the draft's case without handle-level kinds) deleted in favour of Identity.Case and Identity.satD — designation_congruent now takes sub and the hypothesis sub k = true (the case made explicit), selective_anchor_separates is stated with satD deRe; IdentityCritic.SelCoupled deleted: it is Identity.Coupled planLevel; IdentityCritic.idF (a flag per pair of handles, a different thing from Hybrid.idF) renamed pairIdF.",
+   "survivor": {
+    "name": "CascadeResearch.Identity.{Case,satD,Coupled}; CascadeResearch.IdentityHybrid.{couplings,cands,sA,idF}",
+    "file": "CascadeMemory/Successor/COMMISSIONS/B3-A03/identity/Identity.lean"
+   },
+   "deleted": [
+    {
+     "name": "CascadeResearch.IdentityCritic.Case",
+     "file": "CascadeMemory/Successor/COMMISSIONS/B3-A03/identity/CriticProbe.lean",
+     "kind": "structure"
+    },
+    {
+     "name": "CascadeResearch.IdentityCritic.satD",
+     "file": "CascadeMemory/Successor/COMMISSIONS/B3-A03/identity/CriticProbe.lean",
+     "kind": "definition"
+    },
+    {
+     "name": "CascadeResearch.IdentityCritic.SelCoupled",
+     "file": "CascadeMemory/Successor/COMMISSIONS/B3-A03/identity/CriticProbe.lean",
+     "kind": "structure"
+    },
+    {
+     "name": "CascadeResearch.IdentityCritic.couplingsH",
+     "file": "CascadeMemory/Successor/COMMISSIONS/B3-A03/identity/CriticProbe.lean",
+     "kind": "definition"
+    },
+    {
+     "name": "CascadeResearch.IdentityCritic.candsH",
+     "file": "CascadeMemory/Successor/COMMISSIONS/B3-A03/identity/CriticProbe.lean",
+     "kind": "definition"
+    },
+    {
+     "name": "CascadeResearch.IdentityCritic.sAh",
+     "file": "CascadeMemory/Successor/COMMISSIONS/B3-A03/identity/CriticProbe.lean",
+     "kind": "definition"
+    },
+    {
+     "name": "CascadeResearch.IdentityCritic.idFh",
+     "file": "CascadeMemory/Successor/COMMISSIONS/B3-A03/identity/CriticProbe.lean",
+     "kind": "definition"
+    }
+   ],
+   "commit": "PENDING",
+   "class": "engine_judgment"
   }
  ]
 }
