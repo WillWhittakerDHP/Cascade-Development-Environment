@@ -1403,6 +1403,528 @@
    "callers_rewritten": {},
    "why": "conditional (hypothesis Compatible R I J) and a characterization, not a duplication: FieldStable and VerdictStable state stability of the answer field / of a settled verdict under every restriction and mention the outside interface J; Absorbing is the first-order condition on R, I, q alone. Theorem 4 (fieldStable_iff, verdictStable_iff) is the result that the question has this answer; without compatibility the J-dependent sides are different predicates.",
    "commit": ""
+  },
+  {
+   "family": "M-f996931392d14ecf",
+   "class": "definitional_copy_loose",
+   "decision": "merged",
+   "scope": "unconditional",
+   "survivor": "B1B90.Relevance.Within",
+   "deleted": [
+    "B1A05.Within",
+    "B1A05.GateSound"
+   ],
+   "bridges_deleted": [],
+   "retained": [
+    "B1B90.Relevance.GateSound"
+   ],
+   "callers_rewritten": {
+    "COMMISSIONS/B1-A05/Relevance.lean": "open",
+    "COMMISSIONS/B1-A05/Critic1.lean": "open"
+   },
+   "why": "B1B90.Relevance restated B1A05.Within (and GateSound, the same construction once Within is one name); B1A05 already imports B1B90.Relevance, so the upstream definitions survive, made universe polymorphic so no generality is lost",
+   "commit": "15b72667"
+  },
+  {
+   "family": "M-3bdce9ff2a692bd0",
+   "class": "definitional_copy_loose",
+   "decision": "merged",
+   "scope": "unconditional",
+   "survivor": "CascadeResearch.Wholes.Pres1",
+   "deleted": [
+    "CascadeResearch.B041.StableDescent.Compatible"
+   ],
+   "bridges_deleted": [],
+   "retained": [
+    "Pres1.restrict (was Compatible.restrict)",
+    "incidence_pres1",
+    "P4_pres1",
+    "P4_id_not_pres1"
+   ],
+   "callers_rewritten": {
+    "Research/B041/StableDescent.lean": 13,
+    "Research/B041/FerrersSplitWitness.lean": 3
+   },
+   "why": "same construction (a relation preserves a pair of labelings); B041 now imports B022.Wholes and its compatibility hypothesis is Pres1, generalized to every universe",
+   "commit": "6e46ab66"
+  },
+  {
+   "family": "M-095ecf0f33dafb25",
+   "class": "definitional_copy_loose",
+   "decision": "merged",
+   "scope": "unconditional",
+   "survivor": "B022.OccupancyAttribution.repl",
+   "deleted": [
+    "B029.DatedResolution.repl"
+   ],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {
+    "Research/DatedResolution.lean": "open",
+    "Research/DatedLogCorrection.lean": "open"
+   },
+   "why": "the single-replacement history was defined twice; DatedResolution now imports OccupancyAttribution and uses its repl (history-valued, universe polymorphic)",
+   "commit": "6e46ab66"
+  },
+  {
+   "family": "M-3cb980c9db980d03",
+   "class": "definitional_copy_loose",
+   "decision": "merged",
+   "scope": "unconditional",
+   "survivor": "Relator.LeftTotal (Mathlib)",
+   "deleted": [
+    "Research.A008.Partner.Total.IsTotal"
+   ],
+   "bridges_deleted": [],
+   "retained": [
+    "Organization.Grain.Covers (adopted, untouched)"
+   ],
+   "callers_rewritten": {
+    "Research/A008/PartnerTotal.lean": 8
+   },
+   "why": "left totality of a relation is Mathlib Relator.LeftTotal; the research name IsTotal is deleted in its favour. The adopted Organization.Grain.Covers (the other member, foundation, Type only) is the same predicate under the grain vocabulary and is not mine to change",
+   "commit": "a1623bfb"
+  },
+  {
+   "family": "M-28a2ec7bf8c35fcd",
+   "class": "definitional_copy_loose",
+   "decision": "merged",
+   "scope": "unconditional",
+   "survivor": "SchemaBridge.Residual.graph",
+   "deleted": [
+    "Research.A008.Partner.Critic.graph"
+   ],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {
+    "Research/A008/CriticPartner.lean": "open"
+   },
+   "why": "the graph of a map as a relation was defined in two unrelated files; the A008 critic now imports A005.SchemaResidual for the one definition (made universe polymorphic)",
+   "commit": "a1623bfb"
+  },
+  {
+   "family": "M-d756124fc37b3b93",
+   "class": "definitional_copy_loose",
+   "decision": "merged",
+   "scope": "unconditional",
+   "survivor": "JointIdentification.Trials.jointImage",
+   "deleted": [
+    "CascadeResearch.A07.Joint",
+    "CascadeResearch.A07.joint_subset_prod"
+   ],
+   "bridges_deleted": [],
+   "retained": [
+    "JointIdentification.Trials.jointImage_subset_prod"
+   ],
+   "callers_rewritten": {
+    "COMMISSIONS/B3-A07/attribution/Kinds.lean": 6
+   },
+   "why": "the joint image of two readings was defined twice; Kinds imports OneTrialTwoTrial (imports narrowed from all of Mathlib so downstream proofs keep their simp set) and uses jointImage; joint_subset_prod was jointImage_subset_prod with Field unfolded",
+   "commit": "c9be1645"
+  },
+  {
+   "family": "O-0b28409f8f4a95b6",
+   "class": "duplicate_statement_reordered",
+   "decision": "justified-difference",
+   "scope": "unconditional",
+   "survivor": null,
+   "deleted": [],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {},
+   "why": "read: not one statement up to binder order. joinSetoid_of_left and joinSetoid_of_right are the two injections of a join (hypothesis on the first coordinate map, resp. the second); neither is the other with binders permuted",
+   "commit": ""
+  },
+  {
+   "family": "O-fec39897ece53db1",
+   "class": "duplicate_statement_reordered",
+   "decision": "justified-difference",
+   "scope": "unconditional",
+   "survivor": null,
+   "deleted": [],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {},
+   "why": "read: mirror statements, not one statement up to binder order. ivt_up takes f a ≤ k ≤ f b, ivt_down takes f b ≤ k ≤ f a along the same path",
+   "commit": ""
+  },
+  {
+   "family": "H-40fb44460f9fdffa",
+   "class": "half_of_iff",
+   "decision": "merged",
+   "scope": "unconditional",
+   "survivor": "Cascade.Language.tops_iff_posEx",
+   "deleted": [
+    "B1A04.tops_posEx_via_class"
+   ],
+   "bridges_deleted": [],
+   "retained": [
+    "second proof as example"
+   ],
+   "callers_rewritten": {},
+   "why": "tops_posEx_via_class restated the forward half of the adopted Cascade.Language.tops_iff_posEx under a second name; its proof (through the class-relative converse) is kept as an unnamed example, a second proof of that half",
+   "commit": "49f9012d"
+  },
+  {
+   "family": "H-47da6f1d47b91066",
+   "class": "half_of_iff",
+   "decision": "merged",
+   "scope": "unconditional",
+   "survivor": "B027.JointRecordStep.determines_iff_mono",
+   "deleted": [
+    "B027.JointRecordStep.determines_of_mono"
+   ],
+   "bridges_deleted": [],
+   "retained": [
+    "mono_of_determines"
+   ],
+   "callers_rewritten": {},
+   "why": "determines_of_mono was the sufficiency half of determines_iff_mono under the same hypotheses; its proof is now the reverse branch of the iff. mono_of_determines stays: it holds without finiteness, which the iff does not say",
+   "commit": "49f9012d"
+  },
+  {
+   "family": "G-108f516787f10b28",
+   "class": "special_case",
+   "decision": "merged",
+   "scope": "unconditional",
+   "survivor": "B1B90.Relevance.flip_mem_of_determines",
+   "deleted": [
+    "B003.RelevanceInstances.flip_mem_of_determines_super"
+   ],
+   "bridges_deleted": [],
+   "retained": [
+    "determines_anti",
+    "flip_mem_read_set"
+   ],
+   "callers_rewritten": {
+    "Research/B003/RelevanceInstances.lean": 1
+   },
+   "why": "flip_mem_of_determines_super was flip_mem_of_determines composed with determines_anti; deleted and written out at its one caller",
+   "commit": "49f9012d"
+  },
+  {
+   "family": "G-1c99cfb979f7d1cc",
+   "class": "special_case",
+   "decision": "justified-difference",
+   "scope": "unconditional",
+   "survivor": null,
+   "deleted": [],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {},
+   "why": "false lead: symmetry, transitivity and monotonicity of Comp are three different statements; only their conclusion shape coincides",
+   "commit": ""
+  },
+  {
+   "family": "G-bfb5dcb140992b7e",
+   "class": "special_case",
+   "decision": "justified-difference",
+   "scope": "unconditional",
+   "survivor": null,
+   "deleted": [],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {},
+   "why": "false lead: comp_of_common_reading (two inside values sharing a reading) is a lemma; Ferrers.comp (Theorem 3a: any two realized inside values of a Ferrers relation) is proved from it. Different hypotheses, neither contains the other",
+   "commit": ""
+  },
+  {
+   "family": "G-a473c25be61c3117",
+   "class": "special_case",
+   "decision": "merged",
+   "scope": "unconditional",
+   "survivor": "Research.B048.BlockReturns.DLTSBridge.jointReturns_of_one_shared (in OneSharedPartialRuns.lean, formerly jointReturns_of_one_shared_partial)",
+   "deleted": [
+    "jointReturns_of_one_shared (full-run form, BlockReturnsDLTS.lean)"
+   ],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {},
+   "why": "the partial-run theorem has the same conclusion without the two full-run hypotheses, so the full-run statement was its special case; deleted, and the general theorem takes the plain name",
+   "commit": "49f9012d"
+  },
+  {
+   "family": "G-ace71ce649f50443",
+   "class": "special_case",
+   "decision": "merged",
+   "scope": "unconditional",
+   "survivor": "B1A04C1.member_decider_of_meet_closed (formerly member_decider_no_true)",
+   "deleted": [
+    "B1A04.member_decider_of_meet_closed (with True ∈ Q)"
+   ],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {},
+   "why": "the critic theorem has the same conclusion without the hypothesis True ∈ Q, so the lead statement was its special case; deleted, and the general theorem takes the plain name",
+   "commit": "49f9012d"
+  },
+  {
+   "family": "G-bcae04bf322c810d",
+   "class": "special_case",
+   "decision": "merged",
+   "scope": "unconditional",
+   "survivor": "B005.RestrictionFutures.rfut_iff_Obs_eq",
+   "deleted": [
+    "rfut_iff_Obs_eq_of_finite",
+    "rfut_iff_Obs_eq_finiteType",
+    "rfut_iff_Obs_eq_of_finitary"
+   ],
+   "bridges_deleted": [],
+   "retained": [
+    "obsComplete_of_finite",
+    "obsComplete_of_finitary"
+   ],
+   "callers_rewritten": {
+    "Research/B005/RestrictionFutures.lean": 2,
+    "Research/B005/Critic2Probes.lean": 1
+   },
+   "why": "the three corollaries were rfut_iff_Obs_eq with ObsComplete supplied by obsComplete_of_finite / obsComplete_of_finitary; deleted, callers apply the general theorem with those lemmas",
+   "commit": "49f9012d"
+  },
+  {
+   "family": "J-1703a7208a2c3093",
+   "class": "engine_judgment",
+   "decision": "justified-difference",
+   "scope": "unconditional",
+   "survivor": null,
+   "deleted": [],
+   "bridges_deleted": [],
+   "retained": [
+    "CascadeResearch.Transfer.State.Accounts.Triangle.Rc"
+   ],
+   "callers_rewritten": {},
+   "why": "small abbreviation (a type or a closed example value) that coincides with Organization.Indispensable.OverlappingZones.Por in an unrelated file; it carries its own vocabulary in its example",
+   "commit": ""
+  },
+  {
+   "family": "J-1cd283f63fba1bae",
+   "class": "engine_judgment",
+   "decision": "justified-difference",
+   "scope": "unconditional",
+   "survivor": null,
+   "deleted": [],
+   "bridges_deleted": [],
+   "retained": [
+    "Research.B048.BlockReturns.DLTSBridge.PartialWitness.Bb"
+   ],
+   "callers_rewritten": {},
+   "why": "closed example value that merely coincides with one in an unrelated example (Cascade.Chain.unitB); each belongs to its own worked example",
+   "commit": ""
+  },
+  {
+   "family": "J-3b34fd5f84e279dc",
+   "class": "engine_judgment",
+   "decision": "justified-difference",
+   "scope": "unconditional",
+   "survivor": null,
+   "deleted": [],
+   "bridges_deleted": [],
+   "retained": [
+    "B006.ObstructionCatalogue.Unbounded.R"
+   ],
+   "callers_rewritten": {},
+   "why": "closed example value that merely coincides with one in an unrelated example (Cascade.Support.Infinite.prem); each belongs to its own worked example",
+   "commit": ""
+  },
+  {
+   "family": "J-744ecc9bc04e0fc6",
+   "class": "engine_judgment",
+   "decision": "merged",
+   "scope": "unconditional",
+   "survivor": "Organization.Incidence.fib",
+   "deleted": [
+    "CascadeResearch.Wholes.C"
+   ],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {
+    "Research/B022/Wholes.lean": 3,
+    "Research/B022Critic/WholesReview.lean": 1
+   },
+   "why": "the contents of a whole is the adopted fibre of a whole; Wholes now imports Organization.Incidence",
+   "commit": "f46d0eb1"
+  },
+  {
+   "family": "J-795330e05f48f427",
+   "class": "engine_judgment",
+   "decision": "justified-difference",
+   "scope": "unconditional",
+   "survivor": null,
+   "deleted": [],
+   "bridges_deleted": [],
+   "retained": [
+    "A005.CountConnect.Inst.Xor.W1"
+   ],
+   "callers_rewritten": {},
+   "why": "closed example value that merely coincides with one in an unrelated example (Cascade.wR0); each belongs to its own worked example",
+   "commit": ""
+  },
+  {
+   "family": "J-9308b0578dd2f195",
+   "class": "engine_judgment",
+   "decision": "justified-difference",
+   "scope": "unconditional",
+   "survivor": null,
+   "deleted": [],
+   "bridges_deleted": [],
+   "retained": [
+    "SchemaBridge.ResidualExample.s"
+   ],
+   "callers_rewritten": {},
+   "why": "small abbreviation (a type or a closed example value) that coincides with B027.HistoryRecords.Ex5.v in an unrelated file; it carries its own vocabulary in its example",
+   "commit": ""
+  },
+  {
+   "family": "J-9c3551accf727354",
+   "class": "engine_judgment",
+   "decision": "justified-difference",
+   "scope": "unconditional",
+   "survivor": null,
+   "deleted": [],
+   "bridges_deleted": [],
+   "retained": [
+    "B005.RestrictionFutures.Γ₁"
+   ],
+   "callers_rewritten": {},
+   "why": "closed example value that merely coincides with one in an unrelated example (B027.HistoryRecords.Ex5.Hpar); each belongs to its own worked example",
+   "commit": ""
+  },
+  {
+   "family": "J-a08b7f9edd791717",
+   "class": "engine_judgment",
+   "decision": "justified-difference",
+   "scope": "unconditional",
+   "survivor": null,
+   "deleted": [],
+   "bridges_deleted": [],
+   "retained": [
+    "B027.JointRecordStep.MarkovEx.ψ"
+   ],
+   "callers_rewritten": {},
+   "why": "closed example value that merely coincides with one in an unrelated example (Cascade.Support.Synergy.X); each belongs to its own worked example",
+   "commit": ""
+  },
+  {
+   "family": "J-a7769add4fa2adea",
+   "class": "engine_judgment",
+   "decision": "merged",
+   "scope": "unconditional",
+   "survivor": "Research.A008.Partner.R0",
+   "deleted": [
+    "Research.A008.Partner.Critic.R0'"
+   ],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {
+    "Research/A008/CriticPartner.lean": 6
+   },
+   "why": "the critic file repeated Partner.R0 (which it imports) under a primed name",
+   "commit": "f46d0eb1"
+  },
+  {
+   "family": "J-ac99d4363f63280f",
+   "class": "engine_judgment",
+   "decision": "justified-difference",
+   "scope": "unconditional",
+   "survivor": null,
+   "deleted": [],
+   "bridges_deleted": [],
+   "retained": [
+    "CascadeResearch.A07.DE"
+   ],
+   "callers_rewritten": {},
+   "why": "small abbreviation (a type or a closed example value) that coincides with B050.Remedy.Parity.Case in an unrelated file; it carries its own vocabulary in its example",
+   "commit": ""
+  },
+  {
+   "family": "J-c2e41e17a4fc7b72",
+   "class": "engine_judgment",
+   "decision": "justified-difference",
+   "scope": "unconditional",
+   "survivor": null,
+   "deleted": [],
+   "bridges_deleted": [],
+   "retained": [
+    "Cascade.Research.Representatives.Nat.natSat"
+   ],
+   "callers_rewritten": {},
+   "why": "closed example value that merely coincides with one in an unrelated example (LexTrial.LeC); each belongs to its own worked example",
+   "commit": ""
+  },
+  {
+   "family": "J-ceaadfd125d3bdcf",
+   "class": "engine_judgment",
+   "decision": "justified-difference",
+   "scope": "unconditional",
+   "survivor": null,
+   "deleted": [],
+   "bridges_deleted": [],
+   "retained": [
+    "B036.ArrestSeparation.Settings"
+   ],
+   "callers_rewritten": {},
+   "why": "small abbreviation (a type or a closed example value) that coincides with B007.EditTargets.Valves.VM in an unrelated file; it carries its own vocabulary in its example",
+   "commit": ""
+  },
+  {
+   "family": "J-d5a988c50d63c733",
+   "class": "engine_judgment",
+   "decision": "justified-difference",
+   "scope": "unconditional",
+   "survivor": null,
+   "deleted": [],
+   "bridges_deleted": [],
+   "retained": [
+    "CascadeResearch.Transfer.State.Accounts.Body"
+   ],
+   "callers_rewritten": {},
+   "why": "small abbreviation (a type or a closed example value) that coincides with CascadeResearch.A07.Cand in an unrelated file; it carries its own vocabulary in its example",
+   "commit": ""
+  },
+  {
+   "family": "J-027c25e31b09e18e",
+   "class": "engine_judgment",
+   "decision": "justified-difference",
+   "scope": "unconditional",
+   "survivor": null,
+   "deleted": [],
+   "bridges_deleted": [],
+   "retained": [
+    "SchemaBridge.ResidualExample.o₁"
+   ],
+   "callers_rewritten": {},
+   "why": "small abbreviation (a type or a closed example value) that coincides with B003.Refinement.XorAxis.o₁ in an unrelated file; it carries its own vocabulary in its example",
+   "commit": ""
+  },
+  {
+   "family": "J-04a9c67b00cb2d1b",
+   "class": "engine_judgment",
+   "decision": "justified-difference",
+   "scope": "unconditional",
+   "survivor": null,
+   "deleted": [],
+   "bridges_deleted": [],
+   "retained": [
+    "SchemaBridge.ResidualExample.q"
+   ],
+   "callers_rewritten": {},
+   "why": "small abbreviation (a type or a closed example value) that coincides with Cascade.Observation.Example.q in an unrelated file; it carries its own vocabulary in its example",
+   "commit": ""
+  },
+  {
+   "family": "J-26635ba31d486809",
+   "class": "engine_judgment",
+   "decision": "justified-difference",
+   "scope": "unconditional",
+   "survivor": null,
+   "deleted": [],
+   "bridges_deleted": [],
+   "retained": [
+    "B027.JointRecordStep.InfEx.w"
+   ],
+   "callers_rewritten": {},
+   "why": "closed example value that merely coincides with one in an unrelated example (B027.HistoryRecords.ExChain.w); each belongs to its own worked example",
+   "commit": ""
   }
  ]
 }
