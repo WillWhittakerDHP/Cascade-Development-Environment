@@ -5,23 +5,23 @@
    "after": {
     "blocked": 41,
     "failed": 19,
-    "ok": 736
+    "ok": 747
    },
-   "after_files": 796,
+   "after_files": 807,
    "before_files": 831,
    "before_ok": 753
   },
   "declarations": {
-   "after": 15606,
+   "after": 15472,
    "before": 16958,
    "by_kind_after": {
-    "abbrev": 219,
-    "definition": 4707,
-    "inductive": 177,
-    "instance": 134,
+    "abbrev": 218,
+    "definition": 4623,
+    "inductive": 173,
+    "instance": 133,
     "opaque": 6,
-    "structure": 86,
-    "theorem": 10277
+    "structure": 85,
+    "theorem": 10234
    },
    "by_kind_before": {
     "abbrev": 248,
@@ -34,11 +34,11 @@
    },
    "files_that_compiled_before_and_not_now": [],
    "in_files_compiling_both_times_or_removed": {
-    "after": 15251,
+    "after": 15083,
     "before": 16958
    },
    "in_files_that_compile_only_now": {
-    "declarations": 355,
+    "declarations": 389,
     "files": [
      "Atlas/lean/1.0.1/BuildIndex.lean",
      "Research/A007/Triangle.lean",
@@ -46,20 +46,31 @@
      "Research/A008/CriticCompose.lean",
      "Research/A010/CoursesSim.lean",
      "Research/A010/CriticProbes.lean",
+     "Research/AdmitWithdraw.lean",
+     "Research/ChoicePredecessor/Basic.lean",
+     "Research/CoordinateLocation.lean",
      "Research/DeliveryBearerLocation.lean",
      "Research/DivisionSelection.lean",
      "Research/DivisionSelectionCritique.lean",
      "Research/DutyDivision.lean",
-     "Research/DutyDivisionCritique.lean"
+     "Research/DutyDivisionCritique.lean",
+     "Research/EqvGenInvariant.lean",
+     "Research/Fibres.lean",
+     "Research/InterfaceZigzag.lean",
+     "Research/Organized/ProductHull.lean",
+     "Research/Organized/RobustViability.lean",
+     "Research/OutcomeCell.lean",
+     "Research/ProductPreSurgery.lean",
+     "Research/Reference/NoAtoms.lean"
     ]
    }
   },
   "digests_shared_by_several_declarations": {
-   "after": 158,
+   "after": 118,
    "before": 1215
   },
   "files": {
-   "after": 796,
+   "after": 807,
    "before": 831,
    "removed_that_held_declarations": [
     "A009/Characterize.lean",
@@ -173,6 +184,52 @@
     "merged": 10,
     "untouched": 1
    },
+   "p2-foundation": {
+    "justified-difference": 65,
+    "merged": 33,
+    "untouched": 8
+   },
+   "p2-lead": {
+    "declarations_deleted": 2,
+    "families_merged": 2,
+    "files_removed": 0
+   },
+   "p2-lead-hand": {
+    "justified-difference": 4,
+    "merged": 1
+   },
+   "p2-r1": {
+    "already-done": 4,
+    "justified-difference": 27,
+    "merged": 19,
+    "needs-foundation": 2,
+    "untouched": 1
+   },
+   "p2-r2": {
+    "already-done": 2,
+    "justified-difference": 20,
+    "merged": 16,
+    "needs-foundation": 2
+   },
+   "p2-r3": {
+    "already-done": 3,
+    "justified-difference": 36,
+    "merged": 18,
+    "needs-foundation": 1,
+    "untouched": 3
+   },
+   "p2-r4": {
+    "already-done": 3,
+    "justified-difference": 20,
+    "merged": 16,
+    "needs-foundation": 1,
+    "untouched": 1
+   },
+   "p2-x": {
+    "merged": 22,
+    "needs-foundation": 1,
+    "untouched": 1
+   },
    "research-copies-1": {
     "declarations_deleted": 466,
     "families_merged": 406,
@@ -195,88 +252,87 @@
    }
   },
   "lines": {
-   "after": 240419,
+   "after": 240498,
    "before": 250229
   },
   "names": {
-   "declared_before_and_nowhere_now": 1244,
+   "declared_before_and_nowhere_now": 1478,
    "declared_in_fewer_files_now": 494,
-   "new": 445
+   "new": 545
   }
  },
  "counts": {
-  "declarations": 46915,
-  "deleted_names_with_survivor": 1727,
-  "families": 462,
+  "declarations": 46795,
+  "deleted_names_with_survivor": 1953,
+  "deleted_names_with_their_last_digest": 157,
+  "families": 386,
   "families_by_class_and_standing": {
    "alias_definition": {
-    "merged in part": 9
+    "merged in part": 1,
+    "merged on the foundation candidate": 8
    },
    "converse_implications": {
     "justified-difference": 2,
-    "merged in part": 2
+    "merged on the foundation candidate": 2
    },
    "definitional_copy": {
-    "justified-difference": 23,
-    "left by the engine": 114,
-    "merged in part": 47,
-    "pinned history": 11,
-    "untouched": 1
+    "justified-difference": 118,
+    "merged in part": 5,
+    "merged on the foundation candidate": 38,
+    "pinned history": 8
    },
    "definitional_copy_loose": {
-    "blocked": 2,
-    "justified-difference": 8
+    "justified-difference": 5,
+    "merged in part": 3
    },
    "duplicate_statement": {
-    "justified-difference": 9,
-    "left by the engine": 4,
-    "merged in part": 24,
-    "pinned history": 38
+    "justified-difference": 14,
+    "merged on the foundation candidate": 16,
+    "pinned history": 26
    },
    "duplicate_statement_loose": {
-    "blocked": 1,
-    "foundation": 3,
+    "already-done": 1,
     "justified-difference": 1,
     "merged in part": 1,
-    "untouched": 1
+    "merged on the foundation candidate": 4
    },
    "duplicate_statement_reordered": {
-    "foundation": 5,
-    "justified-difference": 11
+    "justified-difference": 11,
+    "merged in part": 1,
+    "merged on the foundation candidate": 2
    },
    "duplicate_statement_swapped": {
-    "merged in part": 1
+    "merged on the foundation candidate": 1
    },
    "equivalence_proof": {
-    "foundation": 1,
-    "justified-difference": 80,
-    "merged in part": 9
+    "justified-difference": 48,
+    "merged on the foundation candidate": 19,
+    "untouched": 3
    },
    "half_of_iff": {
-    "justified-difference": 11,
-    "merged in part": 5
+    "justified-difference": 2,
+    "merged on the foundation candidate": 12
    },
    "relabelled_type": {
-    "justified-difference": 16,
+    "justified-difference": 13,
+    "merged in part": 1,
     "untouched": 2
    },
    "special_case": {
-    "blocked": 3,
-    "foundation": 5,
-    "justified-difference": 11,
-    "merged in part": 1
+    "justified-difference": 14,
+    "merged on the foundation candidate": 4
    }
   },
   "units": {
    "foundation:ok": 283,
    "maintained:failed": 1,
-   "maintained:ok": 18,
+   "maintained:ok": 19,
    "research:blocked": 41,
    "research:failed": 19,
-   "research:ok": 736
+   "research:ok": 747
   },
-  "units_indexed": 991,
-  "written_declarations": 25235
+  "units_indexed": 1003,
+  "written_declarations": 25115
  },
  "coverage": {
   "declarations": {
@@ -297,83 +353,83 @@
    "maintained": {
     "by_kind": {
      "abbrev": 4,
-     "definition": 66,
+     "definition": 65,
      "inductive": 4,
      "structure": 3,
-     "theorem": 212
+     "theorem": 210
     },
-    "declarations": 552,
+    "declarations": 549,
     "generated": 263,
-    "written": 289
+    "written": 286
    },
    "research": {
     "by_kind": {
-     "abbrev": 219,
-     "definition": 4707,
-     "inductive": 177,
-     "instance": 134,
+     "abbrev": 218,
+     "definition": 4623,
+     "inductive": 173,
+     "instance": 133,
      "opaque": 6,
-     "structure": 86,
-     "theorem": 10277
+     "structure": 85,
+     "theorem": 10234
     },
-    "declarations": 30556,
-    "generated": 14950,
-    "written": 15606
+    "declarations": 30273,
+    "generated": 14801,
+    "written": 15472
    }
   },
   "units": {
    "foundation:ok": 283,
    "maintained:failed": 1,
-   "maintained:ok": 18,
+   "maintained:ok": 19,
    "research:blocked": 41,
    "research:failed": 19,
-   "research:ok": 736
+   "research:ok": 747
   }
  },
  "files": {
   "REPORT.md": {
-   "bytes": 3017,
-   "sha256": "71a0b7c19ccf84c08a57c2d0e7771f03833ac76e902e03ec7d8e8a9ab95576c4"
+   "bytes": 2971,
+   "sha256": "957ae063cc65679709dbf5a2e605d6f0ece55921cbd5e52eba0857ac368d9e6b"
   },
   "declarations.000.json": {
-   "bytes": 1499969,
-   "sha256": "0856be2f6c2341c23b8832ff75a7c533b8770327b6b76041e339ed4ec3586c0e"
+   "bytes": 1499992,
+   "sha256": "a62752d4fb95f4e4e192a9b5b57e61ff2db0394e3efd40ee15094e0d89d9a048"
   },
   "declarations.001.json": {
-   "bytes": 1499964,
-   "sha256": "3dffc3033cf2eb7370357d30f7984d7aa7808de9a4fec2fb588a4e29a7841605"
+   "bytes": 1499978,
+   "sha256": "17f31c2caa970714b8b0a0cc63fa2a2e1a7e0b26a8b64a934c293255e0a1bc77"
   },
   "declarations.002.json": {
-   "bytes": 1499962,
-   "sha256": "e4045132fb874230a3a028f70ee34a8d43b8b02068460fcbefd0cb3514afb33f"
+   "bytes": 1499973,
+   "sha256": "d4290892c46395f9619e45ce501c8e9c84939ed1e38861a377f698328c93925e"
   },
   "declarations.003.json": {
-   "bytes": 763691,
-   "sha256": "a9e874231a7a9030850edff6ab5ee65d22f79d383377dd2c8afe663c33422948"
+   "bytes": 749044,
+   "sha256": "645dd568d5c6417ca9274e9e06e7b32bd2d10a8fd8ae024f0b1bbdb053f5b166"
   },
   "families.000.json": {
-   "bytes": 1448516,
-   "sha256": "4fcdc60e7bf5fe96a35bbcdd35eafc8f2458190bfdac07bed4449480a4c5cb96"
+   "bytes": 1463552,
+   "sha256": "9876cf282c5da877ba20529a6b23978856db2cad3494287aa42b194a5bf76998"
   },
   "families.001.json": {
-   "bytes": 353908,
-   "sha256": "6048cbadc03e70b61c54761fad6d88cc3e68566703cfd19a9c80195e7d664e48"
+   "bytes": 206911,
+   "sha256": "a595ca61cf2d9e530822ba06ae722d9ab684667f3b546f0bcf78dfdd5c236c6f"
   },
   "survivors.json": {
-   "bytes": 474942,
-   "sha256": "e194b38adeec2c8fea92097ab9e250621658ccf6c2f11dc4eaf8ea6bd8770843"
+   "bytes": 868319,
+   "sha256": "29e042045574516ef3058352d67cbb0735bd7b4c05967c80864868e8718b2e5e"
   },
   "units.json": {
-   "bytes": 132448,
-   "sha256": "d9471726385fb8da679db4d1ca612025a752001a8eb9beaaed120355412beda5"
+   "bytes": 133968,
+   "sha256": "7d74dd7627a5023f8ab5ceb99857742aac90b5fa8b8e65f03dd60537f0cf3efc"
   }
  },
- "generated_at": "2026-12-17T19:38:19Z",
+ "generated_at": "2026-12-17T22:11:51Z",
  "left_out": {
   "applied": true,
-  "declarations": 1934,
-  "families_dropped": 63,
-  "families_reduced": 15,
+  "declarations": 1885,
+  "families_dropped": 49,
+  "families_reduced": 11,
   "listed_units_in_the_dump": 46,
   "lists": [
    {
@@ -388,11 +444,11 @@
    }
   ],
   "paths_listed": 57,
-  "survivor_records_dropped": 382,
+  "survivor_records_dropped": 397,
   "to_include": "index.py build --include-unpublished (same inputs)",
   "units": 46,
   "why": "files that reached the tree only from unpublished Lab workspaces; whether they are published is the Owner's decision, so nothing whose only source is one of them is written here",
-  "written_declarations": 913
+  "written_declarations": 896
  },
  "limits": [
   "Equal canonical digest means the same construction or statement up to the names of Cascade constants; it is established by structure, not by a proof search. Proved equivalences, converses and special cases are found only where a compiled theorem of the indexed population states them.",
@@ -401,18 +457,18 @@
  ],
  "schema": "CASCADE-CONSOLIDATION-INDEX-1",
  "source": {
-  "account_sha256": "e3935db920e8c97ed77363c6540e34304b9fb688d5cbf7462f575c42379a6847",
-  "dump_digest": "380ca80483c14de6529c44f2f856a9a9",
-  "families_sha256": "cf04270f9f78392ac8a74b5d2656128617e0cafa55896652ae35df13352e9da8",
+  "account_sha256": "66db3d60a75b64513e4778a1f190d34f505c7dda4f606e9f33072a0c6086ff1d",
+  "dump_digest": "224b0e6d43219a71eba9afdb5f2ed899",
+  "families_sha256": "ffea724eddcc0ffaa35c3f57a090b42826e2ec25259471bdf4eec2a9c372cb0c",
   "foundation": "1.0.1+lean4.36.0-1657eb89fad5eb75",
   "foundation_kind": "server-ordinary",
   "lean": "Lean (version 4.36.0, x86_64-unknown-linux-gnu, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)",
-  "maintained_sources": "bf0803e067ca5c3d2be6f9324f242d13e2f569bde2cc0acc3c432a4c7f8c60cd",
+  "maintained_sources": "1d0acd72dffea9bfda16322231e877a54645ef672a9ca28e34a49dae4573d06f",
   "reader": "253ccea9e9f0091fcbb48567a0b6463105f7fa5dbe0926cbb9de7af8a56c7f07",
-  "residuals_sha256": "4efb31b609b20803fb440cfbc2dff58c69bcfa94d85473b1b01b77c735c98c0d",
-  "revision": "1a3bf80e01fd74607b719a6f1054567b97888d22",
+  "residuals_sha256": "b12e232db6fc28f0d3789a856e5d72c5bfa43116243b8ac4d447e2ab65c6397d",
+  "revision": "2a2724944b3f9dde8f8146247ee6f3a591d55e05",
   "revision_note": "given by whoever built the index; the tree is identified by content below",
-  "survivors_sha256": "1899c76a46c2b97cead78d8edc03ef415a5ff7799dfdcc2085047438f6c48b64",
+  "survivors_sha256": "bdf57d18bca21b1b892267cc02e2318c72819cce5922cbdeebc0ba10e8682c99",
   "tree_build": {
    "checkout": null,
    "dependents": false,
@@ -427,7 +483,7 @@
     }
    },
    "only": [],
-   "rows": "19ae13acb734a2acb61940b84d98779c83f10a901548170b64e03977531ae84f",
+   "rows": "a0aab82becc7af63d44203e0c15bafc488084f9bb6d6c14ac251d045d1092236",
    "selected": [
     "../Corpus/Withdrawal/Core.lean",
     "../Corpus/Withdrawal/Exclusion.lean",
@@ -802,6 +858,7 @@
     "Research/A010/Recurrence.lean",
     "Research/AdaptiveChoice.lean",
     "Research/AdaptiveRounds.lean",
+    "Research/AdmitWithdraw.lean",
     "Research/AdvanceReads.lean",
     "Research/AffineBoundaries.lean",
     "Research/AffineCommonPlanProbes.lean",
@@ -1034,6 +1091,7 @@
     "Research/Choice/Transversal.lean",
     "Research/Choice/TransversalCritique.lean",
     "Research/Choice/TransversalCritiqueDepth.lean",
+    "Research/ChoicePredecessor/Basic.lean",
     "Research/ChoicePredecessor/FiniteWitness.lean",
     "Research/ChoicePredecessor/FiniteWitnessBoundary.lean",
     "Research/ClearingRead.lean",
@@ -1043,6 +1101,7 @@
     "Research/ConsequenceExchange.lean",
     "Research/ConsequenceLoops.lean",
     "Research/CoolingCounterfactual.lean",
+    "Research/CoordinateLocation.lean",
     "Research/Critic/DatedDesignationProbe.lean",
     "Research/Critic/DutyAssignmentLimits.lean",
     "Research/Critic/ReconBridges.lean",
@@ -1086,8 +1145,10 @@
     "Research/EntryLedger.lean",
     "Research/EntryLedgerDepth.lean",
     "Research/EntryLedgerHorizon.lean",
+    "Research/EqvGenInvariant.lean",
     "Research/FaultLog.lean",
     "Research/FaultLogCount.lean",
+    "Research/Fibres.lean",
     "Research/FlatHPEditBridge.lean",
     "Research/ForkBipartition.lean",
     "Research/ForkTwoParts.lean",
@@ -1108,6 +1169,7 @@
     "Research/Inquiry/ToleranceAndDecay.lean",
     "Research/Inspection/Reach.lean",
     "Research/Inspection/ReachCritique.lean",
+    "Research/InterfaceZigzag.lean",
     "Research/JointIdentification/ControlledDelay.lean",
     "Research/JointIdentification/OffsetDelayGauge.lean",
     "Research/JointIdentification/OneTrialTwoTrial.lean",
@@ -1145,12 +1207,15 @@
     "Research/Organized/FlatHalpernPearl.lean",
     "Research/Organized/HypercubeRecoding.lean",
     "Research/Organized/LocalHull.lean",
+    "Research/Organized/ProductHull.lean",
     "Research/Organized/ResponseWarrants.lean",
     "Research/Organized/ResponseWarrantsScalarInstance.lean",
+    "Research/Organized/RobustViability.lean",
     "Research/Organized/SplittingClosure.lean",
     "Research/Organized/ViabilityCountdown.lean",
     "Research/Organized/ViabilityFiniteSuccessors.lean",
     "Research/Organized/XorRecoding.lean",
+    "Research/OutcomeCell.lean",
     "Research/PartialClassification/Marginals.lean",
     "Research/PartialClassification/ReadProfile.lean",
     "Research/PartialClassification/WarrantCollapse.lean",
@@ -1167,6 +1232,7 @@
     "Research/PortContractionExactness.lean",
     "Research/PortMeasurements.lean",
     "Research/Probe.lean",
+    "Research/ProductPreSurgery.lean",
     "Research/PumpDuties.lean",
     "Research/PumpDuties/Probe.lean",
     "Research/PumpDutiesCritique.lean",
@@ -1186,6 +1252,7 @@
     "Research/RankedRuns/Threshold.lean",
     "Research/ReaderLoading.lean",
     "Research/ReaderPortState.lean",
+    "Research/Reference/NoAtoms.lean",
     "Research/RelativeSplitProbes.lean",
     "Research/RelativeSplitThreeCoords.lean",
     "Research/ReplacementOccupancyMonoid.lean",
@@ -1231,17 +1298,17 @@
     "Research/WitnessFamilyExtremes.lean",
     "W/scratch/Closeout265.lean"
    ],
-   "sources": "b0ad76279f3123aa6de3eddf314554fea82faac100b2f508750642890f6368e8",
+   "sources": "7cc9911fbf6f9ac102b4bda31e92ba0afb5a226127756dac202604c8e5c347ae",
    "state": "complete",
-   "tool": "8e5780140f727c23adfda96fc7ebedb31436535642ad5ae902f41e4b67c06dbb"
+   "tool": "a8d105fae8c269b1a7c13081ec6560562dd7752975ef8beb1fe9c262246f7fb4"
   },
-  "tree_build_receipt_sha256": "307c88e35cedc01dbb82dfe66a5a5c026712c21d03d8071748b0709d1c491594",
+  "tree_build_receipt_sha256": "18bb633dd4a70e46cc6a526def05a91a25ed6ca5b081a6f643d6ef1edbc1c51d",
   "tree_root": "CascadeMemory/Successor",
   "tree_sources": {
-   "files": 796,
-   "sha256": "fb467e813a639db28d9233ff00f20134b21f17ca719c8c9f49816875179e0015"
+   "files": 807,
+   "sha256": "70d1b57b4f87a3045ce9e620e36374c4e91f62f5795a96cf8fe49a0158cd0dec"
   },
-  "workspace": "eng-ce36-closing"
+  "workspace": "eng-ce36-addendum"
  },
  "tools": {
   "Dump.lean": "bbf1b3f2d9277a3f93367a9816bcc3b0f420029c99190195a66ba67b3081725c",

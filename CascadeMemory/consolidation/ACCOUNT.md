@@ -7,32 +7,32 @@ declarations are not counted. Regenerate with `finder.py dump && account.py repo
 
 | | before | now | change |
 |---|---:|---:|---:|
-| Lean files in the tree | 831 | 796 | -35 |
-| lines | 250229 | 240419 | -9810 |
-| written declarations, in the files that compiled before (kept or removed) | 16958 | 15251 | -1707 |
-| written declarations, in 11 files that compile only now | — | 355 | |
-| digests carried by several declarations (a duplicate still to settle or a recorded coincidence) | 1215 | 158 | -1057 |
-| files that compile | 753 of 831 | 736 of 796 | |
+| Lean files in the tree | 831 | 807 | -24 |
+| lines | 250229 | 240498 | -9731 |
+| written declarations, in the files that compiled before (kept or removed) | 16958 | 15083 | -1875 |
+| written declarations, in 22 files that compile only now | — | 389 | |
+| digests carried by several declarations (a duplicate still to settle or a recorded coincidence) | 1215 | 118 | -1097 |
+| files that compile | 753 of 831 | 747 of 807 | |
 
 Declarations by kind:
 
 | kind | before | now | change |
 |---|---:|---:|---:|
-| abbrev | 248 | 219 | -29 |
-| definition | 5360 | 4707 | -653 |
-| inductive | 217 | 177 | -40 |
-| instance | 176 | 134 | -42 |
+| abbrev | 248 | 218 | -30 |
+| definition | 5360 | 4623 | -737 |
+| inductive | 217 | 173 | -44 |
+| instance | 176 | 133 | -43 |
 | opaque | 6 | 6 | +0 |
-| structure | 118 | 86 | -32 |
-| theorem | 10833 | 10277 | -556 |
+| structure | 118 | 85 | -33 |
+| theorem | 10833 | 10234 | -599 |
 
 Files that compiled before and do not now: 0.
 Fewer files compile because fewer exist: 29 files that held declarations were removed once those
 declarations were merged into a survivor (`account.json`, `removed_that_held_declarations`).
 
-Names: 1244 names declared before are declared nowhere now; 494 more are declared in fewer
-files than before (copies under one name merged); 445 names are new (a characterization restated
-against a survivor, or a renamed declaration). A deleted name is still written in 11
+Names: 1478 names declared before are declared nowhere now; 494 more are declared in fewer
+files than before (copies under one name merged); 545 names are new (a characterization restated
+against a survivor, or a renamed declaration). A deleted name is still written in 10
 places in compiling files and 0 only in files that do not compile
 (`account.names.json`, `still_written`).
 
@@ -56,6 +56,14 @@ Runs and engineers (`ledger/`):
 | `m5` | {"merged": 88, "justified-difference": 15, "blocked": 10} |
 | `m6` | {"merged": 90, "justified-difference": 12, "blocked": 2} |
 | `maintained` | {"merged": 10, "untouched": 1, "justified-difference": 2} |
+| `p2-foundation` | {"justified-difference": 65, "merged": 33, "untouched": 8} |
+| `p2-lead-hand` | {"merged": 1, "justified-difference": 4} |
+| `p2-lead` | {"declarations_deleted": 2, "families_merged": 2, "files_removed": 0} |
+| `p2-r1` | {"merged": 19, "justified-difference": 27, "already-done": 4, "untouched": 1, "needs-foundation": 2} |
+| `p2-r2` | {"needs-foundation": 2, "merged": 16, "already-done": 2, "justified-difference": 20} |
+| `p2-r3` | {"merged": 18, "already-done": 3, "untouched": 3, "needs-foundation": 1, "justified-difference": 36} |
+| `p2-r4` | {"merged": 16, "justified-difference": 20, "needs-foundation": 1, "already-done": 3, "untouched": 1} |
+| `p2-x` | {"merged": 22, "needs-foundation": 1, "untouched": 1} |
 | `research-copies-1` | {"declarations_deleted": 466, "families_merged": 406, "files_removed": 6} |
 | `research-copies-2` | {"declarations_deleted": 139, "families_merged": 124, "files_removed": 2} |
 | `research-copies-3` | {"declarations_deleted": 64, "families_merged": 64, "files_removed": 0} |

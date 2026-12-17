@@ -4,23 +4,23 @@
   "after": {
    "blocked": 41,
    "failed": 19,
-   "ok": 736
+   "ok": 747
   },
-  "after_files": 796,
+  "after_files": 807,
   "before_files": 831,
   "before_ok": 753
  },
  "declarations": {
-  "after": 15606,
+  "after": 15472,
   "before": 16958,
   "by_kind_after": {
-   "abbrev": 219,
-   "definition": 4707,
-   "inductive": 177,
-   "instance": 134,
+   "abbrev": 218,
+   "definition": 4623,
+   "inductive": 173,
+   "instance": 133,
    "opaque": 6,
-   "structure": 86,
-   "theorem": 10277
+   "structure": 85,
+   "theorem": 10234
   },
   "by_kind_before": {
    "abbrev": 248,
@@ -33,11 +33,11 @@
   },
   "files_that_compiled_before_and_not_now": [],
   "in_files_compiling_both_times_or_removed": {
-   "after": 15251,
+   "after": 15083,
    "before": 16958
   },
   "in_files_that_compile_only_now": {
-   "declarations": 355,
+   "declarations": 389,
    "files": [
     "Atlas/lean/1.0.1/BuildIndex.lean",
     "Research/A007/Triangle.lean",
@@ -45,24 +45,35 @@
     "Research/A008/CriticCompose.lean",
     "Research/A010/CoursesSim.lean",
     "Research/A010/CriticProbes.lean",
+    "Research/AdmitWithdraw.lean",
+    "Research/ChoicePredecessor/Basic.lean",
+    "Research/CoordinateLocation.lean",
     "Research/DeliveryBearerLocation.lean",
     "Research/DivisionSelection.lean",
     "Research/DivisionSelectionCritique.lean",
     "Research/DutyDivision.lean",
-    "Research/DutyDivisionCritique.lean"
+    "Research/DutyDivisionCritique.lean",
+    "Research/EqvGenInvariant.lean",
+    "Research/Fibres.lean",
+    "Research/InterfaceZigzag.lean",
+    "Research/Organized/ProductHull.lean",
+    "Research/Organized/RobustViability.lean",
+    "Research/OutcomeCell.lean",
+    "Research/ProductPreSurgery.lean",
+    "Research/Reference/NoAtoms.lean"
    ]
   }
  },
  "deleted_names_still_written": {
-  "in_files_that_compile": 11,
+  "in_files_that_compile": 10,
   "only_in_files_that_do_not_compile": 0
  },
  "digests_shared_by_several_declarations": {
-  "after": 158,
+  "after": 118,
   "before": 1215
  },
  "files": {
-  "after": 796,
+  "after": 807,
   "before": 831,
   "removed_that_held_declarations": [
    "A009/Characterize.lean",
@@ -112,7 +123,7 @@
      }
     },
     "only": [],
-    "rows": "19ae13acb734a2acb61940b84d98779c83f10a901548170b64e03977531ae84f",
+    "rows": "a0aab82becc7af63d44203e0c15bafc488084f9bb6d6c14ac251d045d1092236",
     "selected": [
      "../Corpus/Withdrawal/Core.lean",
      "../Corpus/Withdrawal/Exclusion.lean",
@@ -487,6 +498,7 @@
      "Research/A010/Recurrence.lean",
      "Research/AdaptiveChoice.lean",
      "Research/AdaptiveRounds.lean",
+     "Research/AdmitWithdraw.lean",
      "Research/AdvanceReads.lean",
      "Research/AffineBoundaries.lean",
      "Research/AffineCommonPlanProbes.lean",
@@ -719,6 +731,7 @@
      "Research/Choice/Transversal.lean",
      "Research/Choice/TransversalCritique.lean",
      "Research/Choice/TransversalCritiqueDepth.lean",
+     "Research/ChoicePredecessor/Basic.lean",
      "Research/ChoicePredecessor/FiniteWitness.lean",
      "Research/ChoicePredecessor/FiniteWitnessBoundary.lean",
      "Research/ClearingRead.lean",
@@ -728,6 +741,7 @@
      "Research/ConsequenceExchange.lean",
      "Research/ConsequenceLoops.lean",
      "Research/CoolingCounterfactual.lean",
+     "Research/CoordinateLocation.lean",
      "Research/Critic/DatedDesignationProbe.lean",
      "Research/Critic/DutyAssignmentLimits.lean",
      "Research/Critic/ReconBridges.lean",
@@ -771,8 +785,10 @@
      "Research/EntryLedger.lean",
      "Research/EntryLedgerDepth.lean",
      "Research/EntryLedgerHorizon.lean",
+     "Research/EqvGenInvariant.lean",
      "Research/FaultLog.lean",
      "Research/FaultLogCount.lean",
+     "Research/Fibres.lean",
      "Research/FlatHPEditBridge.lean",
      "Research/ForkBipartition.lean",
      "Research/ForkTwoParts.lean",
@@ -793,6 +809,7 @@
      "Research/Inquiry/ToleranceAndDecay.lean",
      "Research/Inspection/Reach.lean",
      "Research/Inspection/ReachCritique.lean",
+     "Research/InterfaceZigzag.lean",
      "Research/JointIdentification/ControlledDelay.lean",
      "Research/JointIdentification/OffsetDelayGauge.lean",
      "Research/JointIdentification/OneTrialTwoTrial.lean",
@@ -830,12 +847,15 @@
      "Research/Organized/FlatHalpernPearl.lean",
      "Research/Organized/HypercubeRecoding.lean",
      "Research/Organized/LocalHull.lean",
+     "Research/Organized/ProductHull.lean",
      "Research/Organized/ResponseWarrants.lean",
      "Research/Organized/ResponseWarrantsScalarInstance.lean",
+     "Research/Organized/RobustViability.lean",
      "Research/Organized/SplittingClosure.lean",
      "Research/Organized/ViabilityCountdown.lean",
      "Research/Organized/ViabilityFiniteSuccessors.lean",
      "Research/Organized/XorRecoding.lean",
+     "Research/OutcomeCell.lean",
      "Research/PartialClassification/Marginals.lean",
      "Research/PartialClassification/ReadProfile.lean",
      "Research/PartialClassification/WarrantCollapse.lean",
@@ -852,6 +872,7 @@
      "Research/PortContractionExactness.lean",
      "Research/PortMeasurements.lean",
      "Research/Probe.lean",
+     "Research/ProductPreSurgery.lean",
      "Research/PumpDuties.lean",
      "Research/PumpDuties/Probe.lean",
      "Research/PumpDutiesCritique.lean",
@@ -871,6 +892,7 @@
      "Research/RankedRuns/Threshold.lean",
      "Research/ReaderLoading.lean",
      "Research/ReaderPortState.lean",
+     "Research/Reference/NoAtoms.lean",
      "Research/RelativeSplitProbes.lean",
      "Research/RelativeSplitThreeCoords.lean",
      "Research/ReplacementOccupancyMonoid.lean",
@@ -916,13 +938,13 @@
      "Research/WitnessFamilyExtremes.lean",
      "W/scratch/Closeout265.lean"
     ],
-    "sources": "b0ad76279f3123aa6de3eddf314554fea82faac100b2f508750642890f6368e8",
+    "sources": "7cc9911fbf6f9ac102b4bda31e92ba0afb5a226127756dac202604c8e5c347ae",
     "state": "complete",
-    "tool": "8e5780140f727c23adfda96fc7ebedb31436535642ad5ae902f41e4b67c06dbb"
+    "tool": "a8d105fae8c269b1a7c13081ec6560562dd7752975ef8beb1fe9c262246f7fb4"
    },
    "foundation": "1.0.1+lean4.36.0-1657eb89fad5eb75",
    "foundation_kind": "server-ordinary",
-   "maintained_sources": "bf0803e067ca5c3d2be6f9324f242d13e2f569bde2cc0acc3c432a4c7f8c60cd"
+   "maintained_sources": "1d0acd72dffea9bfda16322231e877a54645ef672a9ca28e34a49dae4573d06f"
   },
   "before": null
  },
@@ -1006,6 +1028,52 @@
    "merged": 10,
    "untouched": 1
   },
+  "p2-foundation": {
+   "justified-difference": 65,
+   "merged": 33,
+   "untouched": 8
+  },
+  "p2-lead": {
+   "declarations_deleted": 2,
+   "families_merged": 2,
+   "files_removed": 0
+  },
+  "p2-lead-hand": {
+   "justified-difference": 4,
+   "merged": 1
+  },
+  "p2-r1": {
+   "already-done": 4,
+   "justified-difference": 27,
+   "merged": 19,
+   "needs-foundation": 2,
+   "untouched": 1
+  },
+  "p2-r2": {
+   "already-done": 2,
+   "justified-difference": 20,
+   "merged": 16,
+   "needs-foundation": 2
+  },
+  "p2-r3": {
+   "already-done": 3,
+   "justified-difference": 36,
+   "merged": 18,
+   "needs-foundation": 1,
+   "untouched": 3
+  },
+  "p2-r4": {
+   "already-done": 3,
+   "justified-difference": 20,
+   "merged": 16,
+   "needs-foundation": 1,
+   "untouched": 1
+  },
+  "p2-x": {
+   "merged": 22,
+   "needs-foundation": 1,
+   "untouched": 1
+  },
   "research-copies-1": {
    "declarations_deleted": 466,
    "families_merged": 406,
@@ -1028,13 +1096,13 @@
   }
  },
  "lines": {
-  "after": 240419,
+  "after": 240498,
   "before": 250229
  },
  "names": {
-  "declared_before_and_nowhere_now": 1244,
+  "declared_before_and_nowhere_now": 1478,
   "declared_in_fewer_files_now": 494,
-  "new": 445
+  "new": 545
  },
  "schema": "CASCADE-CONSOLIDATION-ACCOUNT-1"
 }
