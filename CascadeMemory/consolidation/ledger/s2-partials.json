@@ -1,0 +1,610 @@
+{
+ "schema": "CASCADE-CONSOLIDATION-LEDGER-HAND-1",
+ "engineer": "engineer-28",
+ "entries": [
+  {
+   "family": "A-b9c9759ed8694d5c",
+   "class": "alias_definition",
+   "decision": "already-done",
+   "scope": "unconditional",
+   "survivor": {
+    "name": "Form.Pres.OneHolder.P",
+    "file": "Cascade:NATIVE/LEAN/Form/Identity.lean"
+   },
+   "deleted": [],
+   "bridges_deleted": [],
+   "retained": [
+    {
+     "name": "Form.Pres.TwoLoops.P, Organization.Redescription.WithoutSection.Pc",
+     "why": "adopted declarations of release 1.0.1; the foundation candidate deletes both in favour of OneHolder.P (ledger foundation)"
+    }
+   ],
+   "callers_rewritten": {},
+   "why": "End state: adopted declarations only. All three members the finder reports are declarations of the adopted release (Form.Pres.TwoLoops.P, Form.Pres.OneHolder.P, Organization.Redescription.WithoutSection.Pc); the research copies are gone (BookIIR.Pr by m1; Bipartite.Pc and A003Critic.Pc by p2-r2; RR-04/FixedGraph.lean no longer declares its own) and the research files write OneHolder.P. What is left is the foundation candidate's merge (ledger foundation, A-b9c9759ed8694d5c). For the follow-through at adoption: two research files depend on the adopted names the candidate deletes, both only through adopted declarations stated over them, never by writing the name: COMMISSIONS/CE-02/preserved/lex-trial-route/LexTrial/RouteAgreement.lean cites Form.Pres.TwoLoops.route_agree_not_generated, and Research/A003/RelaxedSection.lean opens Organization.Redescription.WithoutSection and uses its K. Neither needs an edit for the deletion itself; they need one only where the candidate renames a cited declaration.",
+   "commit": null,
+   "kind": "adopted declarations only"
+  },
+  {
+   "family": "D-9f66a9b75779190c",
+   "class": "definitional_copy",
+   "decision": "already-done",
+   "scope": "unconditional",
+   "survivor": {
+    "name": "Form.Pres.OneHolder.P",
+    "file": "Cascade:NATIVE/LEAN/Form/Identity.lean"
+   },
+   "deleted": [],
+   "bridges_deleted": [],
+   "retained": [
+    {
+     "name": "Organization.Redescription.WithoutSection.Pc",
+     "why": "adopted declaration; deleted on the foundation candidate (ledger foundation)"
+    }
+   ],
+   "callers_rewritten": {},
+   "why": "End state: adopted declarations only. The two members are the adopted OneHolder.P and the adopted WithoutSection.Pc; no research member remains (see A-b9c9759ed8694d5c). Research/A003/RelaxedSection.lean reaches WithoutSection.Pc only through the adopted declarations stated over it (it opens Organization.Redescription.WithoutSection and uses K) and does not write the name.",
+   "commit": null,
+   "kind": "adopted declarations only"
+  },
+  {
+   "family": "D-9922cad1048b873f",
+   "class": "definitional_copy",
+   "decision": "already-done",
+   "scope": "unconditional",
+   "survivor": {
+    "name": "Organization.Redescription.cmap",
+    "file": "Cascade:NATIVE/LEAN/Organization/Redescription.lean"
+   },
+   "deleted": [],
+   "bridges_deleted": [],
+   "retained": [
+    {
+     "name": "Organization.Redescription.Gen.Licensed.cmap2, Gen.PartScope.cmap3",
+     "why": "adopted copies in the same adopted file; merged into cmap on the foundation candidate (ledger foundation)"
+    }
+   ],
+   "callers_rewritten": {},
+   "why": "End state: adopted declarations only. The three members are cmap, cmap2 and cmap3 of the adopted Organization/Redescription.lean; the research copies (Bipartite.cm, A003Critic.cm) were deleted by p2-r2 and the only research user (Research/A003/Bipartite.lean) uses cmap, the survivor in both the release and the candidate. No research file uses cmap2 or cmap3.",
+   "commit": null,
+   "kind": "adopted declarations only"
+  },
+  {
+   "family": "D-795330e05f48f427/W0",
+   "class": "definitional_copy",
+   "decision": "merged",
+   "scope": "technical case: the world in which description 0 denotes bearer b, at b = 0",
+   "survivor": {
+    "name": "B1A01.Tokens.Wat",
+    "file": "CascadeMemory/Successor/B1A01/Tokens.lean"
+   },
+   "deleted": [
+    {
+     "name": "B1A01.Refusal.W0",
+     "file": "CascadeMemory/Successor/B1A01/Refusal.lean",
+     "kind": "definition"
+    },
+    {
+     "name": "B1A01.Refusal.adm_Ione",
+     "file": "CascadeMemory/Successor/B1A01/Refusal.lean",
+     "kind": "theorem (was adm_Wat A 0: Ione is Iat 0)"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {
+    "CascadeMemory/Successor/B1A01/Refusal.lean": 13,
+    "CascadeMemory/Successor/Critic/B1A01Critic.lean": 7
+   },
+   "why": "Refusal.W0 (description 0 denotes bearer 0, nothing else denotes) was the case b = 0 of Tokens.Wat b, declared in the sibling file of the same commission, and adm_Ione was adm_Wat at 0 because the adopted Ione is Iat 0. Refusal.lean now imports B1A01/Tokens.lean (same two foundation imports, nothing new in the closure) and writes Wat 0 and adm_Wat A 0; the critic file follows. callers_rewritten counts changed lines.",
+   "commit": "538101a1b44abb58d1f3b4f23bf44b12e9bc5bd8"
+  },
+  {
+   "family": "D-795330e05f48f427",
+   "class": "definitional_copy",
+   "decision": "justified-difference",
+   "scope": "unconditional",
+   "survivor": null,
+   "deleted": [],
+   "bridges_deleted": [],
+   "retained": [
+    {
+     "name": "A005.CountConnect.Inst.Xor.W1",
+     "why": "coinciding example values: the first of the two worlds W1, W2 of the Xor instance (description 0, resp. description 1, denotes the Gas bearer), used as the pair of admissible worlds with different satisfaction vectors (adm_W1, adm_W2, satVec_W1_ne_W2). It equals the adopted Cascade.wR0 / wSome (and Tokens.Wat 0). Concrete loss of merging: FollowUp.lean would import Cascade.Invariance (or B1A01/Tokens.lean) for one closed value, and the pair W1/W2 would be written as wR0 and W2, breaking the symmetric naming of the two witnesses; no theorem is shared with either file."
+    },
+    {
+     "name": "Cascade.wR0, Cascade.wSome",
+     "why": "adopted declarations; wSome is merged into wR0 on the foundation candidate (ledger foundation)"
+    }
+   ],
+   "callers_rewritten": {},
+   "why": "End state: one research member remains beside the two adopted ones. Refusal.W0 is merged (entry D-795330e05f48f427/W0: it was Tokens.Wat 0). Xor.W1 is kept as a coinciding example value, with the loss stated; wR0/wSome are the foundation candidate's.",
+   "commit": null,
+   "kind": "coinciding example values"
+  },
+  {
+   "family": "D-c9f5a83c01c91c6a",
+   "class": "definitional_copy",
+   "decision": "justified-difference",
+   "scope": "unconditional",
+   "survivor": null,
+   "deleted": [],
+   "bridges_deleted": [],
+   "retained": [
+    {
+     "name": "B1A01.Tokens.qC",
+     "why": "coinciding example values: the question literal ⟨.tt, .constituent 0 (.d 0)⟩ asked of the token-renaming inputs Iat b under the suppliers Aat c. The adopted qRoom and qHeater are the same literal asked of the room and the heater fixtures, and the foundation candidate itself keeps those two apart for this reason (ledger foundation, D-c9f5a83c01c91c6a, justified-difference). Concrete loss of writing qRoom in Tokens.lean: the token countermodel would read as a question about the adopted room fixture (Iroom, Troom), with which it shares no input, supplier or theorem."
+    }
+   ],
+   "callers_rewritten": {},
+   "why": "End state: the critic's copy is gone (p2-r1); one research member, Tokens.qC, remains beside the adopted qRoom and qHeater, and it is a coinciding example value: the meaning of the literal is fixed by the fixture it is asked of. Loss stated on the member.",
+   "commit": null,
+   "kind": "coinciding example values"
+  },
+  {
+   "family": "D-4c4f20ce82683a2e",
+   "class": "definitional_copy",
+   "decision": "justified-difference",
+   "scope": "unconditional",
+   "survivor": null,
+   "deleted": [],
+   "bridges_deleted": [],
+   "retained": [
+    {
+     "name": "Research.B026.AnswerPreservation.Rect.r, Rect.w",
+     "why": "coinciding example values: the descriptions and the questions of one separating example, both the coordinate projections on Fin 2 → Bool, passed as the two separate arguments (r : descriptions, w : questions) of each_preserves_all_iff and profile. Concrete loss of one name: each_field_preserved and joint_profile_lost would read `coord q '' R univ coord (E coord A)`, and the statement would no longer show which occurrence is the description and which the question. Concrete loss of using B3A13.Views.coord: B026 would import the B3-A13 commission state file Openings.lean (and its closure) for a coordinate projection."
+    },
+    {
+     "name": "B3A13.Views.coord",
+     "why": "the coordinate views of the B3-A13 opening examples, 14 users in four files of that commission"
+    }
+   ],
+   "callers_rewritten": {},
+   "why": "End state: three research members that are one value in three roles. ComponentTracing.cv, a true copy inside B3-A13, was merged by p2-r3. The common object of the rest is not a Cascade notion but Mathlib's Function.eval at Fin 2 → Bool; as with the names for Prod.fst (D-04a9c67b00cb2d1b) each name records the role the projection plays in its example. Kept, loss stated per member.",
+   "commit": null,
+   "kind": "coinciding example values"
+  },
+  {
+   "family": "M-6e19f432f0742964",
+   "class": "definitional_copy_loose",
+   "decision": "justified-difference",
+   "scope": "unconditional",
+   "survivor": {
+    "name": "fibres",
+    "file": "CascadeMemory/Successor/Research/Fibres.lean"
+   },
+   "deleted": [],
+   "bridges_deleted": [],
+   "retained": [
+    {
+     "name": "A001.RegionRoute.fibres (CascadeMemory/Inherited/A001/RegionRoute.lean)",
+     "why": "pinned history: the inherited copy is not edited and nothing is moved onto it"
+    }
+   ],
+   "callers_rewritten": {},
+   "why": "End state: pinned history only. The live tree has one definition, fibres (Research/Fibres.lean, p2-x), used by A001/RegionRoute.lean and Research/B032/Interface.lean; the only other member is the pinned copy under Inherited/. Not live duplication. Checked as a Mathlib lead: Mathlib has no declaration for the family {f ⁻¹' {m}} over all values m (Function.Fiber ranges over points of the domain; Setoid.classes (Setoid.ker f) omits the empty fibres), so the definition stays.",
+   "commit": null,
+   "kind": "pinned history"
+  },
+  {
+   "family": "M-e95b74f69c4e6fa7",
+   "class": "definitional_copy_loose",
+   "decision": "justified-difference",
+   "scope": "unconditional",
+   "survivor": {
+    "name": "Corpus.Withdrawal.Generated",
+    "file": "CascadeMemory/Corpus/Withdrawal/Generated.lean"
+   },
+   "deleted": [],
+   "bridges_deleted": [],
+   "retained": [
+    {
+     "name": "B005.WithdrawalSurvival.Realize.up (CascadeMemory/Inherited/B005/WithdrawalSurvival.lean)",
+     "why": "pinned history: the inherited copy is not edited; the tree's Research/B005/WithdrawalSurvival.lean and Research/A008/Compose.lean use Generated"
+    }
+   ],
+   "callers_rewritten": {},
+   "why": "End state: pinned history only. The members are the maintained survivor Corpus.Withdrawal.Generated and the pinned Inherited copy; every research copy is gone (c3, p2-x). Not live duplication.",
+   "commit": null,
+   "kind": "pinned history"
+  },
+  {
+   "family": "M-e60bd276ccdf69a8",
+   "class": "definitional_copy_loose",
+   "decision": "needs-foundation",
+   "scope": "unconditional",
+   "survivor": {
+    "name": "Organization.Incidence.wholesOf",
+    "file": "Cascade:NATIVE/LEAN/Organization/Incidence.lean"
+   },
+   "deleted": [],
+   "bridges_deleted": [],
+   "retained": [
+    {
+     "name": "B031.ResponseWarrants.B",
+     "why": "universe-polymorphic row of a relation; the adopted wholesOf is at Type in release 1.0.1"
+    }
+   ],
+   "callers_rewritten": {},
+   "why": "Candidate-dependent; files left alone as instructed. The remaining research member B031.ResponseWarrants.B is finished on the foundation candidate by another engineer of this pass (polymorphic Organization.Incidence, then B goes). Against release 1.0.1 the merge would lower 53 statements of ResponseWarrants.lean to Type.",
+   "commit": null,
+   "kind": "candidate-dependent"
+  },
+  {
+   "family": "B-a1c44db7fa3d32bb",
+   "class": "duplicate_statement_loose",
+   "decision": "needs-foundation",
+   "scope": "unconditional",
+   "survivor": {
+    "name": "Form.Pres.eqvGen_invariant",
+    "file": "Cascade:NATIVE/LEAN/Form/Generated.lean"
+   },
+   "deleted": [],
+   "bridges_deleted": [],
+   "retained": [
+    {
+     "name": "eq_of_eqvGen (Research/EqvGenInvariant.lean)",
+     "why": "the one research statement; goes with its module when the generalised adopted statement is available"
+    }
+   ],
+   "callers_rewritten": {},
+   "why": "Candidate-dependent; files left alone as instructed. The research side is one statement (p2-x); the rest is finished on the foundation candidate by another engineer of this pass (eqvGen_invariant generalised to Type u / Sort v, then Research/EqvGenInvariant.lean and its 11 uses go). Noted for the lead: the statement is also two Mathlib lemmas, congrArg (Quot.lift f h) (Quot.eqvGen_sound hab), so both the research module and the adopted theorem could be deleted in favour of Mathlib without any foundation change; not done here because the files are another engineer's.",
+   "commit": null,
+   "kind": "candidate-dependent"
+  },
+  {
+   "family": "O-fec39897ece53db1",
+   "class": "duplicate_statement_reordered",
+   "decision": "merged",
+   "scope": "unconditional",
+   "survivor": {
+    "name": "A005.CountConnect.ivt_up",
+    "file": "CascadeMemory/Successor/Research/A005/CountConnect/Abstract.lean"
+   },
+   "deleted": [
+    {
+     "name": "A005.CountConnect.ivt_down",
+     "file": "CascadeMemory/Successor/Research/A005/CountConnect/Abstract.lean",
+     "kind": "theorem"
+    },
+    {
+     "name": "A005.CountConnect.rtg_symm",
+     "file": "CascadeMemory/Successor/Research/A005/CountConnect/Abstract.lean",
+     "kind": "theorem (Mathlib: Relation.ReflTransGen.stdSymm)"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [
+    {
+     "name": "A005.CountConnect.stepLE1_symm",
+     "why": "same name, now the instance Std.Symm (StepLE1 f S), which is what Mathlib's symmetry of ReflTransGen consumes"
+    }
+   ],
+   "callers_rewritten": {
+    "CascadeMemory/Successor/Research/A005/CountConnect/Abstract.lean": 1,
+    "CascadeMemory/Successor/Research/A005/CountConnect/CriticProbe.lean": 1
+   },
+   "why": "Decided by the rule: ivt_down was one application of ivt_up to the reversed path (plus the remark that the endpoint lies in S) and had no caller; a forwarding corollary is not kept. It is deleted, and ivt_up's docstring and the file header say how the downward reading is obtained. Nothing mathematical is lost: the statement is ivt_up f S hb (Std.Symm.symm _ _ h). In the same step rtg_symm, a local restatement of Mathlib's symmetry of ReflTransGen for a symmetric relation, is deleted; its two remaining uses apply Std.Symm.symm.",
+   "commit": "538101a1b44abb58d1f3b4f23bf44b12e9bc5bd8"
+  },
+  {
+   "family": "U-83c8cf64a7983f0b",
+   "class": "relabelled_type",
+   "decision": "justified-difference",
+   "scope": "unconditional",
+   "survivor": null,
+   "deleted": [],
+   "bridges_deleted": [],
+   "retained": [
+    {
+     "name": "EntryLedger.PoolOp",
+     "why": "distinct mathematics: withdraw d / acceptDoc d act on a ledger state (State P D) through withdraw and acceptWhere, with the status transition stepPool under which acceptDoc leaves an absent clause absent; AdmitWithdraw.Op acts on a Finset by insert and erase. Only the two-constructor shape is shared."
+    }
+   ],
+   "callers_rewritten": {},
+   "why": "End state: the two members really differ. The B020 and B027 copies, which had the same action, are one type (AdmitWithdraw.Op, p2-r1). EntryLedger.PoolOp shares only the shape. Concrete loss of merging the tag types: acceptDoc would be renamed admit in 12 declarations of EntryLedger.lean and EntryLedgerHorizon.lean, erasing the contrast the file draws between acceptance per document (PoolOp.acceptDoc) and acceptance per clause and document (its own Op.accept p d); EntryLedger would import a module whose Op.apply and run (insert, erase) are false of the pooled ledger; and inside namespace EntryLedger, which already has its own Op P D, the shared type would have to be written qualified at every use. No theorem would be gained or shared.",
+   "commit": null,
+   "kind": "distinct mathematics"
+  },
+  {
+   "family": "mathlib: B040.ChoicePredecessor.V is OrderHom.gfp",
+   "class": "mathlib restatement",
+   "decision": "merged",
+   "scope": "unconditional",
+   "survivor": {
+    "name": "OrderHom.gfp, OrderHom.le_gfp, OrderHom.map_gfp, OrderHom.mono",
+    "file": "Mathlib/Order/FixedPoints.lean"
+   },
+   "deleted": [
+    {
+     "name": "B040.ChoicePredecessor.P_mono",
+     "file": "CascadeMemory/Successor/Research/ChoicePredecessor/Basic.lean",
+     "kind": "theorem (now (P M).mono)"
+    },
+    {
+     "name": "B040.ChoicePredecessor.le_V",
+     "file": "CascadeMemory/Successor/Research/ChoicePredecessor/Basic.lean",
+     "kind": "theorem (OrderHom.le_gfp)"
+    },
+    {
+     "name": "B040.ChoicePredecessor.V_post",
+     "file": "CascadeMemory/Successor/Research/ChoicePredecessor/Basic.lean",
+     "kind": "theorem (OrderHom.map_gfp, read as ≥)"
+    },
+    {
+     "name": "B040.ChoicePredecessor.V_fixed",
+     "file": "CascadeMemory/Successor/Research/ChoicePredecessor/Basic.lean",
+     "kind": "theorem (OrderHom.map_gfp)"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [
+    {
+     "name": "B040.ChoicePredecessor.P",
+     "why": "the choice predecessor, now a monotone map Set S →o Set S (same values; monotonicity is part of it)"
+    },
+    {
+     "name": "B040.ChoicePredecessor.V",
+     "why": "the kernel of a choice system, now defined as OrderHom.gfp (P M) instead of the hand-written union of post-fixed sets inside adm (the side condition D ⊆ adm was redundant because P D ⊆ adm)"
+    },
+    {
+     "name": "B040.ChoicePredecessor.iter, L, P_sub_adm, iter_succ_sub, iter_antitone, V_sub_adm, V_sub_iter, V_sub_L, V_eq_iter_of_stable, adm_sub_P_iff",
+     "why": "what Mathlib lacks: the finite iterates from adm, their limit, and the relation of the kernel to them; proved from Mathlib's lemmas"
+    }
+   ],
+   "callers_rewritten": {
+    "CascadeMemory/Successor/Research/ChoicePredecessor/Basic.lean": 20,
+    "CascadeMemory/Successor/Research/ChoicePredecessor/FiniteWitness.lean": 4,
+    "CascadeMemory/Successor/Research/ChoicePredecessor/FiniteWitnessBoundary.lean": 3,
+    "CascadeMemory/Successor/Research/AfterEveryFiniteHorizon.lean": 6,
+    "CascadeMemory/Successor/Research/AnswerHorizons.lean": 2,
+    "CascadeMemory/Successor/Research/Organized/ViabilityFiniteSuccessors.lean": 2,
+    "CascadeMemory/Successor/Research/HorizonSimulation/Certificates.lean": 2,
+    "CascadeMemory/Successor/Research/HorizonSimulation/CriticRestrictionsAndRanks.lean": 1,
+    "CascadeMemory/Successor/Research/HorizonSimulation/Examples.lean": 3,
+    "CascadeMemory/Successor/Research/HorizonSimulation/SelfLoop.lean": 7,
+    "CascadeMemory/Successor/Research/HorizonSimulation/Simulation.lean": 5,
+    "CascadeMemory/Successor/COMMISSIONS/B3-A08/organized/Formation.lean": 7,
+    "CascadeMemory/Successor/COMMISSIONS/B3-A08/organized/CriticProbe.lean": 2,
+    "CascadeMemory/Successor/COMMISSIONS/B3-A11/synthesis/Formation.lean": 2,
+    "CascadeMemory/Successor/COMMISSIONS/B3-A11/synthesis/critic/Critic.lean": 6
+   },
+   "why": "The lead recorded by p2-lead-hand under E-160cc1426ca92d3b: V was a hand-rolled greatest post-fixed point. It is now Mathlib's OrderHom.gfp of the predecessor, and the four order facts that restated Mathlib's lemmas are deleted; fourteen user files cite Mathlib. The distinction that entry keeps (V against the finite iterates) is untouched. Where a proof rewrites with the fixed-point equation the site states it (show P M (V M) = V M from (P M).map_gfp), because V is a definition and rw does not see through it. callers_rewritten counts changed lines.",
+   "commit": "59183f781f6c37fe2c30b5fef52df9cdf48a0e56"
+  },
+  {
+   "family": "E-04a6f98f9490c7bf",
+   "class": "equivalence_proof",
+   "decision": "justified-difference",
+   "scope": "unconditional",
+   "survivor": null,
+   "deleted": [],
+   "bridges_deleted": [],
+   "retained": [
+    {
+     "name": "B040.ChoicePredecessor.iter",
+     "why": "distinct mathematics: iter M n is the n-th finite iterate of the choice predecessor from adm; V M is its greatest fixed point (OrderHom.gfp (P M)). They agree only at a stage where the chain has stabilised (V_eq_iter_of_stable)."
+    }
+   ],
+   "callers_rewritten": {},
+   "why": "This is the family recorded as E-160cc1426ca92d3b (iter / V, justified difference, p2-lead-hand) under a new identifier: commit 59183f78 of this branch made V Mathlib's OrderHom.gfp of the bundled predecessor, which changes the definition the finder keys the family on. The decision is carried forward unchanged. Concrete loss of merging: in general V is contained in L, the intersection of all iter n, and the inclusion is strict (ExampleCofinite, ExampleCountable, ExampleDeadlock of the ChoicePredecessor files); writing either as the other loses the gap between every finite horizon and the infinite one, which is what those files measure. The lead noted in the earlier record (V is Mathlib's OrderHom.gfp) is now done.",
+   "commit": null,
+   "kind": "distinct mathematics"
+  },
+  {
+   "family": "E-241474ccb5b8d200",
+   "class": "equivalence_proof",
+   "decision": "justified-difference",
+   "scope": "unconditional",
+   "survivor": null,
+   "deleted": [],
+   "bridges_deleted": [],
+   "retained": [
+    {
+     "name": "B040.ChoicePredecessor.L",
+     "why": "distinct mathematics: L M is the intersection of the finite iterates of the predecessor; V M is its greatest fixed point. V_sub_L always holds; equality needs a finite-witness hypothesis."
+    }
+   ],
+   "callers_rewritten": {},
+   "why": "This is the family recorded as E-38742869ea823559 (L / V, justified difference, p2-r4) under a new identifier, for the same reason as E-04a6f98f9490c7bf: V is now OrderHom.gfp (P M) (commit 59183f78). The decision is carried forward unchanged. Concrete loss of merging: V is contained in L and the inclusion is strict in the file's examples, where L is not a fixed point of P (the fixed-point equation, now (P M).map_gfp, fails for L); one definition would need an ordinal-indexed iterate that nothing uses and would lose the two-equation unfolding of iter that the examples compute with.",
+   "commit": null,
+   "kind": "distinct mathematics"
+  },
+  {
+   "family": "mathlib: local restatements of library lemmas (library-search sweep)",
+   "class": "mathlib restatement",
+   "decision": "merged",
+   "scope": "unconditional",
+   "survivor": {
+    "name": "the library lemma named with each deleted declaration",
+    "file": "Mathlib / Lean core"
+   },
+   "deleted": [
+    {
+     "name": "A002.union_eq_dedup_append",
+     "file": "CascadeMemory/Successor/Research/A002/Prefix.lean",
+     "kind": "theorem; library: List.Disjoint.union_eq"
+    },
+    {
+     "name": "A002.union_eq_right_of_sub",
+     "file": "CascadeMemory/Successor/Research/A002/Prefix.lean",
+     "kind": "theorem; library: List.Subset.union_eq_right"
+    },
+    {
+     "name": "A009.Parity.inter_erase_eq",
+     "file": "CascadeMemory/Successor/A009/Parity.lean",
+     "kind": "theorem; library: Finset.inter_erase"
+    },
+    {
+     "name": "B038.ReadingVerdicts.exp_le_one_iff'",
+     "file": "CascadeMemory/Successor/Research/B038/ReadingVerdicts.lean",
+     "kind": "theorem; library: Real.exp_le_one_iff"
+    },
+    {
+     "name": "B067.TransmissionAutomaton.snoc_inj",
+     "file": "CascadeMemory/Successor/Research/B067/TransmissionAutomaton.lean",
+     "kind": "theorem; library: List.append_singleton_inj"
+    },
+    {
+     "name": "Cascade.Answer.SettingSum.split_index",
+     "file": "CascadeMemory/Successor/Research/SettingSum.lean",
+     "kind": "theorem; library: List.eq_append_cons_of_mem (the Nodup hypothesis was not needed)"
+    },
+    {
+     "name": "PoolingChoices.outside",
+     "file": "CascadeMemory/Successor/Research/PoolingChoices.lean",
+     "kind": "theorem; library: Finset.exists_mem_notMem_of_card_lt_card"
+    },
+    {
+     "name": "Research.A010.Designation.bn",
+     "file": "CascadeMemory/Successor/Research/A010/Designation.lean",
+     "kind": "theorem; library: Option.bind_fun_none (a simp lemma)"
+    },
+    {
+     "name": "Research.A010.Joint.eq_of_append_comm_of_length_eq",
+     "file": "CascadeMemory/Successor/Research/A010/JointReturn.lean",
+     "kind": "theorem; library: List.append_inj_left'"
+    },
+    {
+     "name": "UpperSetCertificates.exists_minimal_subset",
+     "file": "CascadeMemory/Successor/Research/UpperSetCertificates.lean",
+     "kind": "theorem; library: exists_minimal_le_of_wellFoundedLT"
+    },
+    {
+     "name": "UpperSetCertificates.exists_maximal_supset",
+     "file": "CascadeMemory/Successor/Research/UpperSetCertificates.lean",
+     "kind": "theorem; library: exists_maximal_ge_of_wellFoundedGT"
+    },
+    {
+     "name": "UpperSetCertificatesScope.exists_minimal_subset'",
+     "file": "CascadeMemory/Successor/Research/UpperSetCertificatesScope.lean",
+     "kind": "theorem; library: exists_minimal_le_of_wellFoundedLT (the two research statements were one, at Fintype and at any type)"
+    },
+    {
+     "name": "RelativeSplit.Bool3.fin3_other",
+     "file": "CascadeMemory/Successor/Research/RelativeSplitThreeCoords.lean",
+     "kind": "theorem; library: exists_ne"
+    },
+    {
+     "name": "RelativeSplit.Bool3.xor_cancel",
+     "file": "CascadeMemory/Successor/Research/RelativeSplitThreeCoords.lean",
+     "kind": "theorem; library: Bool.xor_right_inj"
+    },
+    {
+     "name": "B058.Acceptance.subset_iff_forall",
+     "file": "CascadeMemory/Successor/Research/B058/Acceptance.lean",
+     "kind": "theorem; library: Set.subset_def (no caller)"
+    },
+    {
+     "name": "Research.PatternLadder.Congruence.min_add_clip",
+     "file": "CascadeMemory/Successor/Research/PatternLadderCongruence.lean",
+     "kind": "theorem; library: min_add_distrib' (no caller)"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [
+    {
+     "name": "B1A02.TwoErrors.over_empty_any, B042.Critic.opposite_shift_preserves, known_accuracy_settles, B042.Mirror.flip_preserves_difference, B042.Calibration.canonical_total_iff, B059.guarantee_iff_compliantFailures_empty, compliantFailures_redivision, guarantee_redivision, Research.B023.CircleContact.leftEndpoint_strictMono, TranslatedObservation.translate_biUnion, translate_biInter_subset, Duty.Chain.subdivide_sound, thermostat, Gen9Coverage.Quantities.chain_of_value, Research.SpanMult.pos_zero, pos_add, pos_mul, B052.Critic1.invariant_links_closure_free, CascadeResearch.Degrees.collapse_forces_merge, CascadeResearch.Transfer.State.same_socket_always, B007.Referent.Factor.comp_edit_eq, B042.Shift.carryover_shift_closed, B058.Acceptance.Critic1.growth_is_growth",
+     "why": "found by the same sweep as closed by one library lemma, and kept: each is a result of its file stated in the file's own reading (an over-determined field, a calibration shift, a guarantee, a translation of observations, the support map as a homomorphism), not a helper; the library lemma is its proof, and deleting it would delete the finding"
+    },
+    {
+     "name": "FutureTests.filterMap_left_inr, filterMap_right_inl, B049.PenalizedField.FinitePenalty.cast_add_lt_top, UpperSetCertificatesScope.witness_bound'",
+     "why": "helpers that are a short consequence of a library lemma, not its restatement; witness_bound' generalises witness_bound of UpperSetCertificates.lean (any carrier), which is the critic file's point"
+    },
+    {
+     "name": "the remaining hits (decide/rfl facts of closed examples: coupled_no_glue, onlyBook_not_backward, three_no_glue, bool_no_three, strictly_below, full_fin3, pos_zero, inclusion_fails, common_shift_changes_reading, dummy_omit, receiptDemo, closeout265_check)",
+     "why": "closed facts of worked examples; the search closed them by evaluation, not by a library statement of the same content"
+    }
+   ],
+   "callers_rewritten": {
+    "CascadeMemory/Successor/Research/A002/Prefix.lean": 3,
+    "CascadeMemory/Successor/A009/Parity.lean": 3,
+    "CascadeMemory/Successor/Research/B038/ReadingVerdicts.lean": 4,
+    "CascadeMemory/Successor/Research/B067/TransmissionAutomaton.lean": 2,
+    "CascadeMemory/Successor/Research/SettingSum.lean": 1,
+    "CascadeMemory/Successor/Research/PoolingChoices.lean": 2,
+    "CascadeMemory/Successor/Research/A010/Designation.lean": 2,
+    "CascadeMemory/Successor/Research/A010/JointReturn.lean": 1,
+    "CascadeMemory/Successor/Research/UpperSetCertificates.lean": 3,
+    "CascadeMemory/Successor/Research/UpperSetCertificatesBridge.lean": 4,
+    "CascadeMemory/Successor/Research/UpperSetCertificatesScope.lean": 1,
+    "CascadeMemory/Successor/Research/RelativeSplitThreeCoords.lean": 7
+   },
+   "why": "Research theorems whose statement mentions only library constants (411 in the compiled tree, read from the dump, not from names) were given to Lean's library search in an environment holding only the pinned Mathlib; 409 were answered (53 closed, 349 not closed, 7 timed out) and 2 were not reached (one file was being rebuilt during the run, one name was not matched in its module). Of the 53, the sixteen that are general helper lemmas restating a library lemma are deleted and their callers cite the library; the rest are kept for the reasons listed. The sweep is a lower bound: it does not find a statement that needs rewriting to match (rtg_symm was found by reading, not by the sweep).",
+   "commit": "470f313b3c0852537456571883993a9542df3081"
+  },
+  {
+   "family": "mathlib: local reflexive / symmetric predicates and symmetric closure",
+   "class": "mathlib restatement",
+   "decision": "merged",
+   "scope": "unconditional",
+   "survivor": {
+    "name": "Std.Refl, Std.Symm (Lean core); Relation.SymmGen (Mathlib/Logic/Relation.lean)",
+    "file": "Lean core / Mathlib"
+   },
+   "deleted": [
+    {
+     "name": "Research.B023.ContactSymmetry.IsRefl",
+     "file": "CascadeMemory/Successor/Research/B023/ContactSymmetry.lean",
+     "kind": "definition; library: Std.Refl"
+    },
+    {
+     "name": "Research.B023.ContactSymmetry.IsSymm",
+     "file": "CascadeMemory/Successor/Research/B023/ContactSymmetry.lean",
+     "kind": "definition; library: Std.Symm"
+    },
+    {
+     "name": "A006.symmClosure",
+     "file": "CascadeMemory/Successor/Research/A006/Examples.lean",
+     "kind": "definition; library: Relation.SymmGen"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {
+    "CascadeMemory/Successor/Research/B023/ContactSymmetry.lean": 13,
+    "CascadeMemory/Successor/Research/A006/Examples.lean": 4
+   },
+   "why": "IsRefl Rc was ∀ x, Rc x x and IsSymm Rc was ∀ x y, Rc x y → Rc y x: the fields of core Lean's Std.Refl and Std.Symm (the pinned Mathlib deprecates its own Reflexive and Symmetric in their favour). The adjacency hypotheses and the family Configs are stated with them. symmClosure R a b was R a b ∨ R b a, Mathlib's Relation.SymmGen.",
+   "commit": "1bf34d372eb9f8e74ce25090bd0b7ba80231a4a2"
+  },
+  {
+   "family": "mathlib lead: LIB-P01 coarsestStableRefinement as a greatest fixed point (E-e609d0f3bbcc0470, E-e937bdcfff774509)",
+   "class": "mathlib lead",
+   "decision": "untouched",
+   "scope": "unconditional",
+   "survivor": null,
+   "deleted": [],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {},
+   "why": "Examined, no change: not a restatement. coarsestStableRefinement p is already Mathlib's sSup of the set {r | r ≤ p ∧ IsBisim T r}; there is no hand-written fixed-point operator in the file to replace. Writing it as OrderHom.gfp would need a new monotone operator on Setoid S whose post-fixed points are exactly the stable partitions below p (a splitting operator intersected with p) and the proof of that characterization: new mathematics in the LIB-P01 companion, not a deletion. The ledger keys of the two families are left as p2-lead-hand decided them.",
+   "commit": null
+  },
+  {
+   "family": "mathlib lead: A003.CoParticipation.Trans' is IsTrans",
+   "class": "mathlib lead",
+   "decision": "untouched",
+   "scope": "unconditional",
+   "survivor": null,
+   "deleted": [],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {},
+   "why": "Lead with evidence, not done for time. Trans' R is ∀ a b c, R a b → R b c → R a c, the field of Mathlib's class IsTrans A R (Mathlib's Transitive is deprecated in the pinned version). Eleven uses in Research/A003/CoParticipation.lean and one in Research/A003Critic/Probes.lean; six of them introduce or apply it as a function (rintro … a b c hab hbc; ht _ _ _ h01 h12), so each needs the anonymous constructor or .trans. Bounded, mechanical.",
+   "commit": null
+  },
+  {
+   "family": "mathlib lead: hand-rolled sublists",
+   "class": "mathlib lead",
+   "decision": "needs-foundation",
+   "scope": "unconditional",
+   "survivor": null,
+   "deleted": [],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {},
+   "why": "No instance in the research tree. The only definition with the recursion of List.sublists' is the adopted Cascade.Language.subsets (ledger p2-foundation, C-4320524484632d36): the foundation candidate's business. Research.B030.CriticCensus.subsets is a different function (the submasks of a 4-bit mask, by filtering List.range 16).",
+   "commit": null
+  }
+ ]
+}
