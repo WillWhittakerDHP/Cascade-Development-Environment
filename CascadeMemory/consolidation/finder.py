@@ -5,7 +5,7 @@ declarations.
     finder.py dump [-j N] [--force]     read every compiled unit (the successor tree's `ok` modules, the adopted
                                         foundation, the maintained subjects) with Dump.lean; one JSON line per
                                         constant, under $CASCADE_CONSOLIDATION_DATA/dump (default
-                                        .work/ce36); incremental by compiled inputs
+                                        .work/consolidation); incremental by compiled inputs
     finder.py families                  canonical digests, the families of every class, clusters;
                                         writes families/families.json and families/SUMMARY.md
     finder.py coverage [--sweep FILE]   units by source and state, declarations read, and the reconciliation
@@ -212,7 +212,7 @@ def units(project, maintained_rows, status):
         row = status.get(rel)
         mod = rel[:-5]
         u = {"id": "research:" + mod, "tier": "research", "modpath": mod, "module": tree.module_of(rel),
-             "olean": str(tree.OUT / (mod + ".olean")), "file": "CascadeMemory/Successor/" + rel,
+             "olean": str(tree.OUT / (mod + ".olean")), "file": tree.TREE_PREFIX + rel,
              "source": str(tree.ROOT / rel), "state": row["state"] if row else "not built"}
         if row and row["state"] == "failed":
             e = (row.get("errors") or [{}])[0]

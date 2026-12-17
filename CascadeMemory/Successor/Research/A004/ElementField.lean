@@ -182,15 +182,17 @@ abbrev LicX (x : ℕ) : Prop := x ≠ 3
 namespace Integrated
 open Organization.Integrated
 
-/-- The per-bearer admissible (supply bit, assembly class) pairs: `Persp` (at `0`), `Interior`
-(at unnamed bearers) and `CrossLaw` (everywhere). -/
-def A (x : ℕ) : Set (Bool × AClass) :=
-  {a | Cross a.2 a.1 ∧ (¬ Named x → a.2 = .liner) ∧ (x = 0 → a.1 = false)}
+/-- The per-bearer admissible (supply bit, assembly class) pairs: `CrossLaw` (everywhere),
+`Interior` (at unnamed bearers) and, when `persp` holds, `Persp` (at `0`).  `A True` is the
+instance for `Γ` (all three laws); `A False` is the same instance with `Persp` withdrawn, which
+enlarges the admissible set only at bearer `0` (`noPersp_agrees_off_zero`, `noPersp_field`). -/
+def A (persp : Prop) (x : ℕ) : Set (Bool × AClass) :=
+  {a | Cross a.2 a.1 ∧ (¬ Named x → a.2 = .liner) ∧ (persp → x = 0 → a.1 = false)}
 
 /-- The record at the landing (`CompatS` + `OutEv`): the landing is in `S`. -/
 def R : Bool × AClass → Prop := fun a => a.1 = true
 
-theorem A_nonempty (x : ℕ) : (A x).Nonempty :=
+theorem A_nonempty (persp : Prop) (x : ℕ) : (A persp x).Nonempty :=
   ⟨(false, .liner), by simp [A, Cross]⟩
 
 /-- Encoding a situation: its landing and its per-portion classification (readout, record and leak
@@ -204,18 +206,18 @@ def dec (p : ℕ × (ℕ → Bool × AClass)) : Sit :=
 /-- **The landing field of `Γ` is the field of the element family**: the cross-check with the
 released computation through the interface. -/
 theorem landField_eq_elementField :
-    Field Γ Sit.land = Field (elementFamily A LicX R) Prod.fst := by
-  refine field_eq_of_codes Γ Sit.land A LicX R enc dec ?_ ?_
+    Field Γ Sit.land = Field (elementFamily (A True) LicX R) Prod.fst := by
+  refine field_eq_of_codes Γ Sit.land (A True) LicX R enc dec ?_ ?_
   · rintro s ⟨hl, ⟨-, hc⟩, ho, hp, hi, hx⟩
     refine ⟨⟨hl, ?_, fun x => ⟨hx x, hi x, ?_⟩⟩, rfl⟩
     · show s.inS s.land = true; rw [← hc]; exact ho
-    · rintro rfl; exact hp
+    · rintro - rfl; exact hp
   · rintro ⟨l, v⟩ ⟨hl, hr, hv⟩
-    refine ⟨⟨hl, ⟨rfl, hr.symm⟩, rfl, (hv 0).2.2 rfl, fun n hn => (hv n).2.1 hn,
+    refine ⟨⟨hl, ⟨rfl, hr.symm⟩, rfl, (hv 0).2.2 trivial rfl, fun n hn => (hv n).2.1 hn,
       fun x => (hv x).1⟩, rfl⟩
 
 /-- The licensed reach set, evaluated. -/
-theorem reach_eq : {x | LicX x ∧ x ∈ reachSet A R} = {1} := by
+theorem reach_eq : {x | LicX x ∧ x ∈ reachSet (A True) R} = {1} := by
   ext x
   simp only [LicX, reachSet, A, R, Set.mem_setOf_eq, Set.mem_singleton_iff]
   constructor
@@ -224,28 +226,28 @@ theorem reach_eq : {x | LicX x ∧ x ∈ reachSet A R} = {1} := by
     subst hb
     by_cases hn : Named x
     · rcases hn with h | h | h
-      · exact absurd (hp h) (by decide)
+      · exact absurd (hp trivial h) (by decide)
       · exact h
       · exact absurd h h3
     · rw [hi hn] at hx; exact absurd hx (by simp [Cross])
   · rintro rfl
     exact ⟨by decide, (true, .body), ⟨trivial, fun h => absurd (Or.inr (Or.inl rfl)) h,
-      fun h => absurd h (by decide)⟩, rfl⟩
+      fun _ h => absurd h (by decide)⟩, rfl⟩
 
 /-! ### A2 on this instance: the assembly perspective is the eliminable coordinate -/
 
 /-- The projection of the admissible pairs onto the supply bit, which is all the record reads. -/
 def AS (x : ℕ) : Set Bool := {b | (x = 0 → b = false) ∧ (¬ Named x → b = false)}
 
-theorem proj_A_eq (x : ℕ) : Prod.fst '' A x = AS x := by
+theorem proj_A_eq (x : ℕ) : Prod.fst '' A True x = AS x := by
   ext b; constructor
   · rintro ⟨⟨b, c⟩, ⟨hx, hi, hp⟩, rfl⟩
-    refine ⟨hp, fun hn => ?_⟩
+    refine ⟨hp trivial, fun hn => ?_⟩
     simp only at hi hx ⊢; rw [hi hn] at hx; exact hx
   · rintro ⟨hp, hn⟩
     by_cases h : Named x
-    · exact ⟨(b, .body), ⟨trivial, fun h' => absurd h h', hp⟩, rfl⟩
-    · exact ⟨(b, .liner), ⟨hn h, fun _ => rfl, hp⟩, rfl⟩
+    · exact ⟨(b, .body), ⟨trivial, fun h' => absurd h h', fun _ => hp⟩, rfl⟩
+    · exact ⟨(b, .liner), ⟨hn h, fun _ => rfl, fun _ => hp⟩, rfl⟩
 
 /-- `Organization.Integrated.ΓS` (one perspective and one fact) is the element family over the
 projected sets `AS`. -/
@@ -264,29 +266,28 @@ theorem landField_ΓS_eq :
 `ΓS` agree, because `AS` is the projection of `A` onto what the record reads. -/
 theorem landField_Γ_eq_ΓS : Field Γ Sit.land = Field ΓS Sit.land := by
   rw [landField_eq_elementField, landField_ΓS_eq]
-  have h := field_fst_projection A LicX (· = true) A_nonempty
-  have e : (fun x => Prod.fst '' A x) = AS := funext proj_A_eq
+  have h := field_fst_projection (A True) LicX (· = true) (A_nonempty True)
+  have e : (fun x => Prod.fst '' A True x) = AS := funext proj_A_eq
   rw [e] at h
   exact h
 
-/-- Deleting `Persp` enlarges only `A 0`; by A5 the field changes only at `0`, where it reopens. -/
-def A_noPersp (x : ℕ) : Set (Bool × AClass) :=
-  {a | Cross a.2 a.1 ∧ (¬ Named x → a.2 = .liner)}
+/-- Withdrawing `Persp` (`A False` for `A True`) enlarges the admissible set only at bearer `0`. -/
+theorem noPersp_agrees_off_zero (x : ℕ) (hx : x ≠ 0) : A True x = A False x := by
+  ext a; simp [A, hx]
 
-theorem noPersp_agrees_off_zero (x : ℕ) (hx : x ≠ 0) : A x = A_noPersp x := by
-  ext a; simp [A, A_noPersp, hx]
-
+/-- With `Persp` withdrawn the field changes, by A5, only at `0`, where it reopens: `{0, 1}`
+against `reach_eq`'s `{1}`. -/
 theorem noPersp_field :
-    Field (elementFamily A_noPersp LicX R) Prod.fst = {0, 1} := by
-  have hne : ∀ x, (A_noPersp x).Nonempty := fun x => ⟨(false, .liner), by simp [A_noPersp, Cross]⟩
+    Field (elementFamily (A False) LicX R) Prod.fst = {0, 1} := by
   ext x
   by_cases hx : x = 0
   · subst hx
-    rw [field_elementFamily _ _ _ hne]
+    rw [field_elementFamily _ _ _ (A_nonempty False)]
     simp only [Set.mem_setOf_eq, Set.mem_insert_iff, true_or, iff_true]
-    exact ⟨by decide, (true, .body), ⟨trivial, fun h => absurd (Or.inl rfl) h⟩, rfl⟩
-  · rw [← field_local A A_noPersp LicX R A_nonempty hne 0 noPersp_agrees_off_zero x hx,
-      field_elementFamily A LicX R A_nonempty, reach_eq]
+    exact ⟨by decide, (true, .body), ⟨trivial, fun h => absurd (Or.inl rfl) h, False.elim⟩, rfl⟩
+  · rw [← field_local (A True) (A False) LicX R (A_nonempty True) (A_nonempty False) 0
+        noPersp_agrees_off_zero x hx,
+      field_elementFamily (A True) LicX R (A_nonempty True), reach_eq]
     simp [hx]
 
 end Integrated

@@ -22,7 +22,7 @@ sys.path.insert(0, str(HERE))
 import tree  # noqa: E402
 
 DATA = tree.DATA
-PREFIX = "CascadeMemory/Successor/"
+PREFIX = tree.TREE_PREFIX
 IDENT = re.compile(r"(?<![\w.'»])[^\W\d][\w'!?]*(?:\.[^\W\d][\w'!?]*)*")
 PRIVATE = re.compile(r"^_private\..*?\.0\.")
 

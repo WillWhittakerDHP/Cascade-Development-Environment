@@ -58,8 +58,9 @@ theorem chain_odd_odd : chain 2 (fun _ => odd) = {(z, z), (o, o), (s, s)} := by
     · exact ⟨s, by simp, s, by simp, rfl⟩
 
 /-- **Item 4.** The triangle's field on `e13` after withdrawing `e13`, derived by the path theorem:
-`{00, 11, ★★}`. -/
-theorem field_e13_by_path :
+`{00, 11, ★★}`.  This is the statement of `Triangle.field_e13_J_e13`, which is proved there by
+enumerating triples; the derivation is kept here as a second proof of that one statement. -/
+example :
     proj e13 '' J Set.univ proj win {e13} = {(z, z), (o, o), (s, s)} := by
   rw [triangle_e13_eq_path, path_field_all, chain_odd_odd]
 

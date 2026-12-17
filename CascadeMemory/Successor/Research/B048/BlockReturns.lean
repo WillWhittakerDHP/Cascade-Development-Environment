@@ -187,6 +187,7 @@ end
 namespace Witness2
 
 open Research.B048.OrderedCuts.Witness
+open Research.A010.Joint.Witness1 (all)
 
 /-- `A`'s states along `u = [true, true]`: `0, 1, 0` (its return `0 → 2` straddles both shared
 occurrences). -/
@@ -196,17 +197,17 @@ def sA : ℕ → ℕ := fun i => if i = 1 then 1 else 0
 first). -/
 def sB : ℕ → ℕ := fun i => if i = 2 then 1 else 0
 
-/-- **Two shared occurrences can block.**  All letters shared (`S`), `u = v = [true, true]`: the
+/-- **Two shared occurrences can block.**  All letters shared (`all`), `u = v = [true, true]`: the
 pair is joinable with two shared occurrences, each part returns along its word, and no realizing
 joint word has a joint return. -/
 theorem two_shared_no_joint_return :
-    shared S S [true, true] = shared S S [true, true] ∧
-    (shared S S [true, true]).length = 2 ∧
+    shared all all [true, true] = shared all all [true, true] ∧
+    (shared all all [true, true]).length = 2 ∧
     (∃ a₁ a₂, a₁ < a₂ ∧ a₂ ≤ [true, true].length ∧ sA a₁ = sA a₂) ∧
     (∃ b₁ b₂, b₁ < b₂ ∧ b₂ ≤ [true, true].length ∧ sB b₁ = sB b₂) ∧
-    ¬ PossibleJointReturn S S [true, true] [true, true] sA sB := by
+    ¬ PossibleJointReturn all all [true, true] [true, true] sA sB := by
   refine ⟨rfl, by decide, ⟨0, 2, by decide, le_rfl, rfl⟩, ⟨0, 1, by decide, by decide, rfl⟩, ?_⟩
-  rw [joint_return_iff_blocks S S (fun _ _ => trivial) (fun _ _ => trivial) rfl]
+  rw [joint_return_iff_blocks all all (fun _ _ => trivial) (fun _ _ => trivial) rfl]
   rintro (⟨a₁, a₂, h, h2, e, eb⟩ | ⟨a₁, a₂, h, h2, e, eb⟩ |
       ⟨a₁, a₂, b₁, b₂, ha, ha2, hb, hb2, eA, eB, e₁, e₂⟩)
   · simp only [List.length_cons, List.length_nil] at h2

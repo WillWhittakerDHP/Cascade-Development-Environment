@@ -21,7 +21,7 @@ from mcp.server.transport_security import TransportSecuritySettings
 from mcp.types import ToolAnnotations
 
 from . import atlas as AT, checks, core as C, inspect as I, lessons as LS, library as L, oauth as O, ops as OPS, release as RL, research as R
-from . import candidates as CA, expindex as EX, maintained as MT, usage as U
+from . import candidates as CA, consolidation as CO, expindex as EX, maintained as MT, usage as U
 
 RO = ToolAnnotations(read_only_hint=True, destructive_hint=False, open_world_hint=False)
 
@@ -157,7 +157,10 @@ def _structural_status():
     """The experimental index's worker and the latest sweep, in a few lines (never fails lab_status)."""
     try:
         run = CA.latest_run()
-        return {"experimental": EX.status(), "sweep": CA.summary(run) if run else None}
+        out = {"experimental": EX.status(), "sweep": CA.summary(run) if run else None}
+        if (cons := CO.status()) is not None:      # the consolidation index of the checkout, when it has one
+            out["consolidation"] = cons
+        return out
     except Exception as e:  # noqa: BLE001
         return {"error": f"{type(e).__name__}: {e}"[:300]}
 
@@ -589,7 +592,10 @@ mcp = RecordedMCP("cascade-lab", instructions=(
     "(search_theorems match=\"statement\" or \"docstring\" searches Cascade's statements and docstrings, "
     "match=\"shape\" finds statements of the same form; "
     "trace_dependencies used_by and transitive=true show where a result is used and what it rests on, proofs "
-    "included); "
+    "included); to learn whether a definition or statement already exists under another name, in adopted or "
+    "research Lean, and where its family of equivalents stands, run python_script with "
+    "CascadeMemory/consolidation/existing.py ([\"name\", DECL] or [\"file\", PATH.lean]; read-only, lab_status "
+    "says what its index covers); "
     "run CascadeLab with lab, and use the living case bank: bank_catalogue (its casebooks: collections on measurement, "
     "inquiry and more, alongside the whole bank), bank_find (search, or read a few cases at random from a casebook, "
     "to think with), bank_open, bank_draw (independent families, from the whole bank or one casebook), bank_add "
@@ -807,9 +813,14 @@ def search_theorems(query: str, build: str | None = None, limit: int = 20, match
     Pattern and related also search the experimental index: commission Lean (cited by research memory or published
     from a workspace) compiled in the sandbox against the active build; those rows carry corpus
     "experimental:<commit>:<path>", source, path and provenance, and are never part of the adopted build.
-    Results give each declaration's name, kind and module."""
+    Results give each declaration's name, kind and module. `consolidation`, when present, names the returned
+    declarations that belong to a family of equal or proved-equivalent declarations in the consolidation index
+    (research Lean included) and says how to read the family."""
     C.require(me(), "inspect")
-    return I.search_theorems(query, build, None, min(max(limit, 1), 200), match=match)
+    res = I.search_theorems(query, build, None, min(max(limit, 1), 200), match=match)
+    if not build:
+        CO.for_results(res)
+    return res
 
 
 @mcp.tool()
@@ -820,7 +831,11 @@ async def lab(workspace: str, args: list[str], timeout: int = 1800, commission: 
 
 @mcp.tool()
 async def python_script(workspace: str, script: str, args: list[str] | None = None, timeout: int = 1800, commission: str | None = None, participant_id: str | None = None) -> dict:
-    """Run a Python experiment script that lives in the workspace (sandboxed: no network, workspace-only)."""
+    """Run a Python experiment script that lives in the workspace (sandboxed: no network, workspace-only).
+    The checkout's own read-only instrument for existing mathematics is CascadeMemory/consolidation/existing.py:
+    args ["name", DECLARATION] (what is equal or proved equivalent to it, the family's standing, survivor and
+    callers), ["file", PATH.lean] (the same for a file you are writing: only that file is elaborated),
+    ["family", ID], ["residuals"], ["coverage"]."""
     return await op_python(workspace, script, args, timeout)
 
 
@@ -1093,13 +1108,17 @@ async def inspect_definition(name: str, build: str | None = None, release: str |
     """Lean's own reading of a declaration (Cascade or Mathlib): kind, pretty-printed statement/type, docstring,
     axioms it depends on, direct references, its module and the exact source lines. Default: active release.
     Use inspect_experimental for a declaration in a Git or archive source. With research access, `research` names
-    up to three records that cite this declaration exactly, with their developments (superseded, objected to…)."""
+    up to three records that cite this declaration exactly, with their developments (superseded, objected to…).
+    `consolidation`, when present, names the families of equal or proved-equivalent declarations it belongs to in
+    the consolidation index (class, standing, survivor), or the survivor of a name the consolidation deleted."""
     C.require(me(), "inspect")
     res = await I.inspect_definition(name, build, release)
     if isinstance(res, dict) and (rn := await R.note(me(), name)) is not None:
         res["research"] = rn
     if isinstance(res, dict) and not build and not release and (leads := CA.for_names([name])):
         res["structural_leads"] = leads
+    if isinstance(res, dict) and not build and not release and (cons := CO.for_name(name)) is not None:
+        res["consolidation"] = cons
     return res
 
 

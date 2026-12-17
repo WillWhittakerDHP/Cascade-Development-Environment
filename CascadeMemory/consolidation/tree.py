@@ -6,7 +6,7 @@
     tree.py graph [--json FILE]    modules, local imports, unresolved names, cycles
     tree.py build [-j N] [--only PREFIX ...] [--keep-going]
                                    compile every module (or those under the prefixes, with what they import) into
-                                   $CASCADE_CONSOLIDATION_BUILD (default .work/ce36/build); a module is
+                                   $CASCADE_CONSOLIDATION_BUILD (default .work/consolidation/build); a module is
                                    recompiled only when its text or anything it imports changed
     tree.py status [--json FILE]   the last build: ok, failed with its first error, blocked by a failed import
 
@@ -35,8 +35,38 @@ import time
 import uuid
 
 REPO = pathlib.Path(__file__).resolve().parents[2]
-ROOT = REPO / "CascadeMemory" / "Successor"
-DATA = pathlib.Path(os.environ.get("CASCADE_CONSOLIDATION_DATA", REPO / ".work" / "ce36")).resolve()
+
+
+def settings():
+    """Where the tools look, as repository-relative paths: `settings.json` beside this file, each entry overridden
+    by its environment variable.  A Lab job starts with an empty environment, so the file is what a workspace
+    changes; the defaults are the candidate tree and a git-ignored scratch directory."""
+    cfg = {"tree_root": "CascadeMemory/Successor", "data": ".work/consolidation",
+           "index": "CascadeMemory/consolidation/index"}
+    path = pathlib.Path(__file__).resolve().parent / "settings.json"
+    if path.is_file():
+        cfg.update({k: v for k, v in json.loads(path.read_text()).items() if k in cfg and isinstance(v, str)})
+    for key, var in (("tree_root", "CASCADE_CONSOLIDATION_TREE"), ("data", "CASCADE_CONSOLIDATION_DATA"),
+                     ("index", "CASCADE_CONSOLIDATION_INDEX")):
+        if os.environ.get(var):
+            cfg[key] = os.environ[var]
+    return cfg
+
+
+def _data_dir(cfg):
+    """The scratch directory.  A workspace that already holds the earlier default `.work/ce36` keeps using it."""
+    chosen = (REPO / cfg["data"]).resolve()
+    earlier = REPO / ".work" / "ce36"
+    if cfg["data"] == ".work/consolidation" and earlier.is_dir() and not chosen.is_dir():
+        return earlier.resolve()
+    return chosen
+
+
+SETTINGS = settings()
+ROOT = (REPO / SETTINGS["tree_root"]).resolve()
+TREE_PREFIX = ROOT.relative_to(REPO).as_posix() + "/"      # a tree file's path in the repository
+DATA = _data_dir(SETTINGS)
+INDEX = (REPO / SETTINGS["index"]).resolve()
 OUT = pathlib.Path(os.environ.get("CASCADE_CONSOLIDATION_BUILD", DATA / "build")).resolve()
 MOVES = [("RESEARCH/", "RECOVERIES/"), ("research/", "Research/")]   # one directory on a case-insensitive disk
 IDENT = re.compile(r"^[A-Za-z_][A-Za-z0-9_'!?]*$")
@@ -239,14 +269,14 @@ def lean_env(expect_build=None):
         cascade = json.loads((REPO / "VERSIONS.json").read_text())["cascade"]
         ordinary = cascade["releases"][cascade["active_release"]]["ordinary_build"]
         if not build_id or not re.fullmatch(r"[^/]+-[0-9a-f]{16}", build_id):
-            raise SystemExit("CE-36 requires a pinned foundation workspace; use a research workspace's python_script")
+            raise SystemExit("the consolidation tools need a pinned foundation workspace; use a research workspace's python_script")
         kind = "server-ordinary" if build_id.rsplit("-", 1)[0] == ordinary else "server-alternate"
         if kind == "server-alternate" and not expect_build:
             raise SystemExit(f"workspace build {build_id} differs from {ordinary}; pass --expect-build to use this pin")
     elif os.environ.get("CASCADE_CONSOLIDATION_PORTABLE") == "1" and root and pathlib.Path(root).is_absolute():
         kind = "portable"
     else:
-        raise SystemExit("Run CE-36 Lean stages through Lab python_script. Portable reproduction requires "
+        raise SystemExit("Run the Lean stages through Lab python_script. Portable reproduction requires "
                          "CASCADE_CONSOLIDATION_PORTABLE=1 and an explicit, prebuilt CASCADE_FOUNDATION.")
     project = pathlib.Path(root).resolve()
     if not server and (project / "NATIVE" / "LEAN" / "lean-toolchain").is_file():
@@ -322,7 +352,7 @@ def build_lock(out):
         try:
             fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
         except BlockingIOError:
-            raise SystemExit(f"CE-36 build directory is in use: {out}") from None
+            raise SystemExit(f"the build directory is in use: {out}") from None
         yield
 
 
@@ -541,7 +571,7 @@ def main(argv=None):
     bp.add_argument("--dependents", action="store_true", help="with --only: also every file that imports them")
     bp.add_argument("--timeout", type=int, default=3600)
     bp.add_argument("--quiet", action="store_true")
-    bp.add_argument("--out", help="build directory (default $CASCADE_CONSOLIDATION_BUILD or .work/ce36/build)")
+    bp.add_argument("--out", help="build directory (default $CASCADE_CONSOLIDATION_BUILD or build/ under the data directory)")
     bp.add_argument("--expect-build", help="assert the workspace's exact build ID")
     sp = sub.add_parser("status"); sp.add_argument("--json", help="also write the rows to this file"); sp.add_argument("--out")
     a = ap.parse_args(argv)

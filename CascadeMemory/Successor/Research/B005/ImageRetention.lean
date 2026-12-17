@@ -25,7 +25,8 @@ an evidence repertoire `𝓔 : Set (M → Prop)`, and an image description `α :
   fibre-uniform for `α` on `D` **and** `ρ` is constant on the `e`-part of each `α`-fibre.  Hence
   `fieldUpdates_recognizes`: recovering the updated field (for all `Γ ⊆ D`) forces an exact image
   update; the requested separating witness does not exist at family level.  The separation reappears
-  once empty survivor sets are excluded (`FieldUpdatesNE`, `fieldUpdatesNE_not_exact`).
+  once empty survivor sets are excluded: `FieldUpdates` takes the class of families as its first
+  argument, `𝒫 D` in I3 and the subfamilies with nonempty survivors in `fieldUpdatesNE_not_exact`.
 * I4: the brief's `Bool × Bool` example.
 * I5 `hull_lossy`: the hull forgets which sets are members.
 -/
@@ -130,14 +131,18 @@ theorem joint_serves (D : Set M) (ρ : M → V) (𝓔 : Set (M → Prop)) :
 
 /-! ## I3 Updating the answer field from the image -/
 
-/-- The updated answer field `ρ '' restrict Γ e` is a function of the retained image `α '' Γ`. -/
-def FieldUpdates (D : Set M) (α : M → W) (ρ : M → V) (e : M → Prop) : Prop :=
-  ∃ Φ : Set W → Set V, ∀ Γ ⊆ D, Φ (α '' Γ) = ρ '' restrict Γ e
+/-- The updated answer field `ρ '' restrict Γ e` is a function of the retained image `α '' Γ`, for
+the families `Γ` of the class `𝒢`.  Two classes are used: every subfamily of `D` (`𝒫 D`, I3), and
+the subfamilies of `D` whose survivors are nonempty, `{Γ | Γ ⊆ D ∧ (restrict Γ e).Nonempty}`, where
+the empty field is not asked for (`fieldUpdatesNE_not_exact`; this class is introduced here and is
+not in the release). -/
+def FieldUpdates (𝒢 : Set (Set M)) (α : M → W) (ρ : M → V) (e : M → Prop) : Prop :=
+  ∃ Φ : Set W → Set V, ∀ Γ ∈ 𝒢, Φ (α '' Γ) = ρ '' restrict Γ e
 
 /-- **I3.** Field update iff, on `D`, `α`-equal situations agree on `e`, and agree on `ρ` when
 they satisfy `e`. -/
 theorem fieldUpdates_iff (D : Set M) (α : M → W) (ρ : M → V) (e : M → Prop) :
-    FieldUpdates D α ρ e ↔
+    FieldUpdates (𝒫 D) α ρ e ↔
       ∀ m ∈ D, ∀ m' ∈ D, α m = α m' → (e m ↔ e m') ∧ (e m → ρ m = ρ m') := by
   constructor
   · rintro ⟨Φ, hΦ⟩
@@ -168,25 +173,20 @@ theorem fieldUpdates_iff (D : Set M) (α : M → W) (ρ : M → V) (e : M → Pr
 (`image_update_iff`) an exact image update: at family level (all `Γ ⊆ D`, empty survivor sets
 included) there is no `α` with a field update for `e` but no exact image update. -/
 theorem fieldUpdates_recognizes {D : Set M} {α : M → W} {ρ : M → V} {e : M → Prop}
-    (h : FieldUpdates D α ρ e) : Recognizes D α e :=
+    (h : FieldUpdates (𝒫 D) α ρ e) : Recognizes D α e :=
   fun m hm m' hm' hα => ((fieldUpdates_iff D α ρ e).1 h m hm m' hm' hα).1
 
 /-- When `α` answers `ρ` (in particular when `α` refines `ρ`), field update and exact image update
 coincide. -/
 theorem fieldUpdates_iff_recognizes_of_resolves {D : Set M} {α : M → W} {ρ : M → V}
-    {e : M → Prop} (ha : Resolves D α ρ) : FieldUpdates D α ρ e ↔ Recognizes D α e := by
+    {e : M → Prop} (ha : Resolves D α ρ) : FieldUpdates (𝒫 D) α ρ e ↔ Recognizes D α e := by
   refine ⟨fieldUpdates_recognizes, fun hr => ?_⟩
   exact (fieldUpdates_iff D α ρ e).2 fun m hm m' hm' hα =>
     ⟨hr m hm m' hm' hα, fun _ => ha m hm m' hm' hα⟩
 
 /-- For `α = ρ` the field update is, as a statement, the exact image update. -/
 theorem fieldUpdates_self (D : Set M) (ρ : M → V) (e : M → Prop) :
-    FieldUpdates D ρ ρ e ↔ Recognizes D ρ e := image_update_iff D ρ e
-
-/-- Field update restricted to families whose survivors are nonempty (the empty field is not
-asked for). Introduced here; not in the release. -/
-def FieldUpdatesNE (D : Set M) (α : M → W) (ρ : M → V) (e : M → Prop) : Prop :=
-  ∃ Φ : Set W → Set V, ∀ Γ ⊆ D, (restrict Γ e).Nonempty → Φ (α '' Γ) = ρ '' restrict Γ e
+    FieldUpdates (𝒫 D) ρ ρ e ↔ Recognizes D ρ e := image_update_iff D ρ e
 
 /-- **I3, separating witness for the nonempty-survivor variant** (the family-level analogue of
 A09's `fut_not_self_of_refines`, with a constant demand as there): `α` strictly refines `ρ`,
@@ -197,14 +197,14 @@ theorem fieldUpdatesNE_not_exact :
     let ρ : Fin 3 → Unit := fun _ => ()
     let e : Fin 3 → Prop := fun m => m ≠ 1
     (∀ m m', α m = α m' → ρ m = ρ m') ∧ (∃ m m', ρ m = ρ m' ∧ α m ≠ α m') ∧
-      FieldUpdatesNE Set.univ α ρ e ∧ ¬ Recognizes Set.univ α e ∧
-      ¬ FieldUpdates Set.univ α ρ e := by
+      FieldUpdates {Γ | Γ ⊆ Set.univ ∧ (restrict Γ e).Nonempty} α ρ e ∧
+      ¬ Recognizes Set.univ α e ∧ ¬ FieldUpdates (𝒫 Set.univ) α ρ e := by
   intro α ρ e
   have hnx : ¬ Recognizes Set.univ α e := by
     intro hx
     have := hx 0 trivial 1 trivial (by decide)
     simp [e] at this
-  refine ⟨fun _ _ _ => rfl, ⟨0, 2, rfl, by decide⟩, ⟨fun _ => {()}, fun Γ _ hne => ?_⟩, hnx,
+  refine ⟨fun _ _ _ => rfl, ⟨0, 2, rfl, by decide⟩, ⟨fun _ => {()}, fun Γ ⟨_, hne⟩ => ?_⟩, hnx,
     fun h => hnx (fieldUpdates_recognizes h)⟩
   exact (hne.image_const ()).symm
 

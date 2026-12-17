@@ -11,7 +11,8 @@ workspace `pooling-choices-8fb31b` from Boolean cases to `Case I V := I → V`.
   background case where the claim fails is refuted, against all background cases
   where it holds, by a pattern on at most `d` bays.
 * `invariant_possible_iff`: the dual for possibility.
-* `wins_iff`: plan-winning (adaptive reads) is preserved at order `k + 1`, as a corollary.
+* `wins_iff_of_le`: plan-winning (adaptive reads) is preserved at order `k + 1` among subfamilies
+  of a background, as a corollary; at the background of all cases it is `PoolingChoices.wins_iff`.
 * `sUnion_pooling_iff`, `iUnion_pooling_iff`: unrestricted pooling boundary for set predicates.
 * `menu_wins_iff`, `Mark.*`: observation menus with supports, and the four-bay mark example.
 -/
@@ -113,7 +114,7 @@ theorem invariant_possible_iff (d : ℕ) (B : Family I V) (C : Case I V → Prop
 
 end Records
 
-/-! ## Plans and the corollary `wins_iff` -/
+/-! ## Plans and the corollary `wins_iff_of_le` -/
 
 section Plans
 
@@ -167,16 +168,12 @@ theorem succeeds_locallyConfirmable {k : ℕ} (good : V → Prop) (p : Plan I V 
 def Wins {k : ℕ} (p : Plan I Bool k) (F : Family I Bool) : Prop :=
   Certain F (Succeeds (· = true) p)
 
-/-- `wins_iff`, restricted to subfamilies of an arbitrary background. -/
+/-- Plan-winning is preserved at order `k + 1` among the subfamilies of an arbitrary background
+`B`, from the certificate criterion.  At the background of all cases (`B := fun _ => True`, both
+inclusions trivial) this is `wins_iff` of `PoolingChoices`, re-derived. -/
 theorem wins_iff_of_le {k : ℕ} {B F G : Family I Bool} (hF : F ≤ B) (hG : G ≤ B)
     (h : Same (k + 1) F G) (p : Plan I Bool k) : Wins p F ↔ Wins p G :=
   (invariant_certain_iff (k + 1) B _).mpr (succeeds_locallyRefutable _ p B) F G hF hG h
-
-/-- `wins_iff` of `PoolingChoices`, re-derived from the certificate criterion
-(background: all cases). -/
-theorem wins_iff {k : ℕ} {F G : Family I Bool} (h : Same (k + 1) F G)
-    (p : Plan I Bool k) : Wins p F ↔ Wins p G :=
-  wins_iff_of_le (B := fun _ => True) (fun _ _ => trivial) (fun _ _ => trivial) h p
 
 end Plans
 
