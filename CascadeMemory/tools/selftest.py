@@ -342,6 +342,12 @@ def revising():
     out = rev(tmp, "enact", "all-rev", "--by", "archivist", "--dry-run")
     check("a dry run shows what would return to the base and changes nothing",
           "§selftest-passage (new, left out)" in out and f"card {card}" in out and acct(tmp) == provisional, out[:600])
+    run(tmp, "amend", SUBJECT, "instance-ties-unbuilt", "--section", "criterion", "--who", "teacher-1")
+    provisional = acct(tmp)
+    rev(tmp, "settle", "all-rev", SUBJECT, "exclusion", "--by", "lead")
+    out = rev(tmp, "enact", "all-rev", "--by", "archivist", expect=1)
+    check("an item moved out of a settled passage into one that is not settled is not lost silently",
+          "would be lost by this enactment" in out and "instance-ties-unbuilt" in out and acct(tmp) == provisional, out[-600:])
     rev(tmp, "settle", "all-rev", SUBJECT, "--all", "--by", "lead")
     rev(tmp, "enact", "all-rev", "--by", "archivist")
     check("with everything settled the enacted account and dispositions are the revision's own",

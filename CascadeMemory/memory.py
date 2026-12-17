@@ -2648,15 +2648,26 @@ def stage(R, accept):
                 names |= {g for k, v in s["items"] if k == "block" for g in v["grounds"] + v["partial"]}
                 names |= {n for n, secs in S.mentions.items() if i in secs}
                 moved = sorted(S.display(n) for n in names if M.meaning.get(n, "absent") != B.meaning.get(n, "absent"))
-                x = {"subject": sid, "section": i, "accepted": "all" in accept or f"{sid}:{i}" in accept,
-                     "what": f"{sid} §{i} was not settled and returns to its base text, but " + (", ".join(moved) or "a name in it")
-                             + " no longer means what it meant at the base (the Lean is carried whole)"}
-                plan["meaning"].append(x)
+                plan["meaning"].append({
+                    "subject": sid, "section": i,
+                    "what": f"{sid} §{i} was not settled and returns to its base text, but " + (", ".join(moved) or "a name in it")
+                            + " no longer means what it meant at the base (the Lean is carried whole)",
+                    "advice": "Settle the passage as revised, restore the Lean, or accept the base text under the new meaning"})
         S.check()
         plan["errors"] += [f"{sid}: {e}" for e in S.errors]
         plan["objections"] += [f"{sid} §{r['section']} · {r['by']} · {r['on']} · review {r['id']}: {' '.join((r.get('note') or '').split())[:200]}"
                                for r in S.review_state() if r["objection"] and r["section"] in settled_units[sid]]
     plan["commitments"] = [r for r in compare_commitments(B, M)[0] if r["status"] != ["kept"]]
+    here = {r["key"]: r["status"] for r in compare_commitments(B, live)[0]}
+    for r in plan["commitments"]:                          # in the revision, and in neither place once only part is enacted
+        if r["status"] == ["gone"] and here.get(r["key"]) != ["gone"]:
+            plan["meaning"].append({
+                "subject": r["subject"], "section": (r["where"] or ["-"])[0],
+                "what": f"{r['subject']} `{r['id']}` ({r['kind']}) is in the revision and would be lost by this enactment: it left "
+                        f"§{(r['where'] or ['-'])[0]}, which is settled, for a passage that is not",
+                "advice": "Settle the passage it moved to as well, or accept losing it"})
+    for x in plan["meaning"]:
+        x["accepted"] = "all" in accept or f"{x['subject']}:{x['section']}" in accept
     plan["blocked"] = bool(plan["conflicts"] or plan["errors"] or any(not x["accepted"] for x in plan["meaning"]))
     return plan
 
@@ -2681,11 +2692,13 @@ def revision_enact(R, a):
         print("\nCONFLICT (changed after it was settled; settle the version you mean again):", x)
     for x in plan["meaning"]:
         print("\n" + ("accepted: " if x["accepted"] else "CONFLICT FOR JUDGMENT: ") + x["what"]
-              + ("" if x["accepted"] else f".\n  Settle the passage as revised, restore the Lean, or accept the base text under "
-                 f"the new meaning with --accept {x['subject']}:{x['section']}"))
+              + ("" if x["accepted"] else f".\n  {x['advice']} with --accept {x['subject']}:{x['section']}"))
     for e in plan["errors"]:
         print("\nCHECK FAILS on the enacted state:", e)
     staged = os.path.relpath(os.path.join(R.dir, "staged"), ROOT)
+    unfinished = sum(1 for x in R.man.get("notes", []) if not x.get("done"))
+    if unfinished:
+        print(f"\n{unfinished} note(s) of unfinished work remain in the revision (`memory.py revision status {R.name}`).")
     if plan["blocked"]:
         print(f"\nNot enacted: the tree is unchanged. The state that was tried is in {staged}/.")
         sys.exit(1)

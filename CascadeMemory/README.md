@@ -107,10 +107,11 @@ memory.py revision close lifts-middle
 
 **Settle** is the lead's record that a passage is settled as it reads now (a section with its subsections), that a passage's removal is settled, or that a card's disposition is. Settling is by passage and by card; a single item inside a passage is not settled on its own.
 
-**Enact** makes the tree *the base plus exactly what was settled*. A settled passage reads and sits as in the revision. Every other passage returns to its base text, a passage new in the revision is left out, and a removed one is restored; the same holds for card dispositions. The Lean, `facts.json`, `subject.json`, `seed.json` and the record of inherited declarations are carried whole. Reviews go with the passage they examined. Three things stop an enactment, and then nothing is applied:
+**Enact** makes the tree *the base plus exactly what was settled*. A settled passage reads and sits as in the revision. Every other passage returns to its base text, a passage new in the revision is left out, and a removed one is restored; the same holds for card dispositions. The Lean, `facts.json`, `subject.json`, `seed.json` and the record of inherited declarations are carried whole. Reviews go with the passage they examined. Four things stop an enactment, and then nothing is applied:
 
 - a settled passage or disposition changed after it was settled (settle the version you mean again);
 - a passage that returns to its base text contains a statement that no longer means what it meant at the base, because the Lean under it changed. This is returned for judgment: settle the passage as revised, restore the Lean from `revisions/<name>/base/lean/`, or accept the base text under the new meaning with `--accept SUBJECT:SECTION`;
+- an item or a statement's home moved between a settled passage and one that is not, so that the result would hold it in neither (settle the other passage too, or `--accept`); the result holding it twice fails the check;
 - the resulting tree fails `check`. The command prints each error.
 
 An unanswered objection on a settled passage is printed first and does not stop the enactment: the decision is the lead's, and the objection goes with the passage. `--dry-run` shows all of this and writes the result to `revisions/<name>/staged/` without touching the tree. After an enactment the text that was not enacted is in `revisions/<name>/provisional/`; `reopen` brings it back.
