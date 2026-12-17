@@ -115,22 +115,23 @@ end Meaning
 namespace Meaning
 
 /-- Occupancy fixed; the description is read under interpretation `false` (designates `false`)
-or `true` (designates `true`).  Conditions are `Witness.cId` of the probed file (each constituent's
-condition is its own name). -/
+or `true` (designates `true`).  The fixed occupancy is `Witness.hOld` of the probed file (the
+single role holds constituent `false` at all times) and conditions are its `Witness.cId` (each
+constituent's condition is its own name). -/
 def den : Bool → (Unit → Bool) → Unit → Bool := fun i _ _ => i
-def occ0 : Unit → ℕ → Unit → Bool := fun _ _ _ => false
 def μOld : Unit → ℕ → Bool := fun _ _ => false
 def μNew : Unit → ℕ → Bool := fun _ t => decide (1 ≤ t)
 
 /-- Meaning changes at time 1: the frozen (as-made, dated 0) content is unchanged, the re-reading at
 1 under the meaning then in force flips.  Same shape as `Witness.later_replacement`. -/
 theorem frozen_vs_reread :
-    asMade (meaningHist μOld occ0 den) Witness.cId () 0 false =
-        asMade (meaningHist μNew occ0 den) Witness.cId () 0 false ∧
-      asMade (meaningHist μOld occ0 den) Witness.cId () 1 false () ∧
-      ¬ asMade (meaningHist μNew occ0 den) Witness.cId () 1 false () := by
+    asMade (meaningHist μOld Witness.hOld den) Witness.cId () 0 false =
+        asMade (meaningHist μNew Witness.hOld den) Witness.cId () 0 false ∧
+      asMade (meaningHist μOld Witness.hOld den) Witness.cId () 1 false () ∧
+      ¬ asMade (meaningHist μNew Witness.hOld den) Witness.cId () 1 false () := by
   refine ⟨?_, rfl, by simp [asMade, meaningHist, μNew, den, Witness.cId]⟩
-  refine meaning_later_change μOld μNew occ0 occ0 den Witness.cId Witness.cId 0 ?_ (fun _ _ _ => rfl)
+  refine meaning_later_change μOld μNew Witness.hOld Witness.hOld den Witness.cId Witness.cId 0 ?_
+    (fun _ _ _ => rfl)
     (fun _ _ _ => rfl) 0 le_rfl () false
   intro w t ht
   have : t = 0 := Nat.le_zero.mp ht
