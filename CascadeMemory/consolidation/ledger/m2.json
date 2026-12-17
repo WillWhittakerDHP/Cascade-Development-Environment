@@ -31,7 +31,7 @@
     "CascadeMemory/Successor/Research/A008/Obstruct.lean": 31
    },
    "why": "J was the adopted Cascade.Support.fam (J_eq_fam was rfl); J_anti was Cascade.Support.fam_anti. The file's variables X Y ι go from Type* to Type, the universe of the adopted definition; nothing in the tree used the file at a higher universe (no file imports it).",
-   "commit": "PENDING"
+   "commit": "221b2fac3ffe69bfb5c81b8168da7000cd78dc92"
   },
   {
    "family": "M-e21dff581be77d12",
@@ -55,7 +55,7 @@
    "retained": [],
    "callers_rewritten": {},
    "why": "same merge as E-2c86f830205a0c16 (the loose copy is the same pair).",
-   "commit": "PENDING"
+   "commit": "221b2fac3ffe69bfb5c81b8168da7000cd78dc92"
   },
   {
    "family": "O-e39c90d530f098ca",
@@ -79,7 +79,7 @@
     "CascadeMemory/Successor/Research/A008/Obstruct.lean": 1
    },
    "why": "the finite statement is the well-founded one with the instance found from Finite ι; its only callers were the _of_finite corollaries, deleted with it.",
-   "commit": "PENDING"
+   "commit": "221b2fac3ffe69bfb5c81b8168da7000cd78dc92"
   },
   {
    "family": "G-2e0c3a689b54a78e",
@@ -103,7 +103,7 @@
     "CascadeMemory/Successor/Research/A008/Obstruct.lean": 1
    },
    "why": "special case of supports_eq at labelCovers_of_wellFoundedLT; TwoReq.univ_mem_supports now uses the general theorem.",
-   "commit": "PENDING"
+   "commit": "221b2fac3ffe69bfb5c81b8168da7000cd78dc92"
   },
   {
    "family": "G-19316dcf0095f5a8",
@@ -125,7 +125,7 @@
    "retained": [],
    "callers_rewritten": {},
    "why": "unused special case of supports_eq_minimal at labelCovers_of_wellFoundedLT.",
-   "commit": "PENDING"
+   "commit": "221b2fac3ffe69bfb5c81b8168da7000cd78dc92"
   },
   {
    "family": "G-223f3787d62cfec3",
@@ -147,7 +147,7 @@
    "retained": [],
    "callers_rewritten": {},
    "why": "unused special case of frozen_supports_eq at supportCovers_of_wellFoundedLT.",
-   "commit": "PENDING"
+   "commit": "221b2fac3ffe69bfb5c81b8168da7000cd78dc92"
   },
   {
    "family": "G-854aa774da2dc6e3",
@@ -169,7 +169,7 @@
    "retained": [],
    "callers_rewritten": {},
    "why": "unused special case of excludes_iff_exists_label_or_nogood at supportCovers_of_wellFoundedLT.",
-   "commit": "PENDING"
+   "commit": "221b2fac3ffe69bfb5c81b8168da7000cd78dc92"
   },
   {
    "family": "E-448f8430dd223fb9",
@@ -202,7 +202,7 @@
     "CascadeMemory/Successor/Research/Organized/HypercubeRecoding.lean": 1
    },
    "why": "Conj and Splits were proved equivalent with no hypothesis; Splits is the more used and the one every later theorem is stated over.",
-   "commit": "PENDING"
+   "commit": "221b2fac3ffe69bfb5c81b8168da7000cd78dc92"
   },
   {
    "family": "E-9d893a63b757ab35",
@@ -233,7 +233,7 @@
     "CascadeMemory/Successor/COMMISSIONS/CE-02/preserved/critic-placement/Critic/Placement.lean": 2
    },
    "why": "PossEff was used only by its bridge to the adopted definition.",
-   "commit": "PENDING"
+   "commit": "221b2fac3ffe69bfb5c81b8168da7000cd78dc92"
   },
   {
    "family": "E-3653896b50103398",
@@ -254,7 +254,7 @@
    ],
    "callers_rewritten": {},
    "why": "separated in the tree: CriticPlacement.pot_no gives PossibleAnsOver {A0} I0 qEx .no and CriticPlacement.pe_not_no refutes PossPE {A0} I0 qEx .no; the closure hypothesis is the content of the file, not a technical case.",
-   "commit": "PENDING"
+   "commit": "221b2fac3ffe69bfb5c81b8168da7000cd78dc92"
   },
   {
    "family": "E-c5e4c36f829dd282",
@@ -275,7 +275,7 @@
    ],
    "callers_rewritten": {},
    "why": "separated in the tree: MenuPreservation.Example.preservesFinite with Example.not_preserves (and Antichain.*); the file is the study of when the two agree.",
-   "commit": "PENDING"
+   "commit": "221b2fac3ffe69bfb5c81b8168da7000cd78dc92"
   },
   {
    "family": "G-949c46861be53e07",
@@ -308,7 +308,7 @@
    ],
    "callers_rewritten": {},
    "why": "the members share a conclusion, not a hypothesis order: none is an instance of another by substitution except _of_directed, which is kept as the one-line consequence it already is.",
-   "commit": "PENDING"
+   "commit": "221b2fac3ffe69bfb5c81b8168da7000cd78dc92"
   }
  ]
 }
