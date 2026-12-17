@@ -22,7 +22,7 @@ What is executed here and what is not.  Executed: members whose last name compon
 (copies and versions), when the construction is not a coincidence of small shapes: size at least MIN_SIZE, or the
 two files share at least MIN_SHARED such families.  Left to judgment and listed in the plan: members under another
 name (a rename is a decision), duplicates inside one file, private-only families, small coincidences, and
-families with a maintained-subject member (handled with the corpus).
+members in a pinned historical copy (Inherited/, bridges/); a maintained subject's own file survives.
 
 Safety.  After the edits every file that compiled before must compile; a file that does not is given the aliases
 its errors ask for, and if it still fails the merges that touched it are taken back (to a fixpoint).  Then the
@@ -146,6 +146,9 @@ class Plan:
     def tier(self, i):
         return self.pop.tier[self.pop.decls[i]["unit"]]
 
+    def corpus(self, i):
+        return self.pop.file[self.pop.decls[i]["unit"]].startswith("CascadeMemory/Corpus/")
+
     def rel(self, i):
         return rel_of(self.pop.file[self.pop.decls[i]["unit"]])
 
@@ -155,10 +158,11 @@ class Plan:
 
     def survivor(self, idxs):
         D = self.pop.decls
-        cands = [i for i in idxs if not D[i]["private"] and self.tier(i) in ("foundation", "research")]
+        cands = [i for i in idxs if not D[i]["private"]]
         if not cands:
             return None
-        return min(cands, key=lambda i: (bool(self.an.sorry[i]), 0 if self.tier(i) == "foundation" else 1,
+        rank = {"foundation": 0, "maintained": 1, "research": 2}
+        return min(cands, key=lambda i: (bool(self.an.sorry[i]), rank[self.tier(i)],
                                          self.order.get(self.rel(i), -1) if self.tier(i) == "research" else -1,
                                          self.pop.file[D[i]["unit"]], D[i]["range"][0], D[i]["name"]))
 
@@ -188,9 +192,13 @@ class Plan:
                                   "survivor": {"name": shown(D[s]["name"]), "file": self.pop.file[D[s]["unit"]]}})
         for dig, idxs in sorted(self.groups.items()):
             if any(self.tier(i) == "maintained" for i in idxs):
-                if any(self.tier(i) == "research" for i in idxs):
-                    self.skipped["a maintained-subject member (with the corpus)"] += 1
-                idxs = [i for i in idxs if self.tier(i) != "maintained"]
+                # a maintained subject's own file (Corpus/) is where its mathematics lives, so it survives and
+                # research files import it; a pinned copy of a research source (Inherited/, bridges/) is a
+                # historical source, and no caller is moved onto it
+                pinned = [i for i in idxs if self.tier(i) == "maintained" and not self.corpus(i)]
+                if pinned and any(self.tier(i) == "research" for i in idxs):
+                    self.skipped["also in a pinned historical copy (kept as history)"] += 1
+                idxs = [i for i in idxs if i not in pinned]
                 if len(idxs) < 2:
                     continue
             if not any(self.tier(i) == "research" for i in idxs):

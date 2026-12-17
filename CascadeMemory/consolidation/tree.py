@@ -95,6 +95,34 @@ def files(root=ROOT):
     return sorted(p.relative_to(root).as_posix() for p in root.rglob("*.lean"))
 
 
+OUTSIDE = "CascadeMemory"     # a module named from the repository root: a maintained subject's file
+
+
+def outside(rel):
+    """A file outside the tree that a tree file imports (a maintained subject's): its path starts with `../`."""
+    return rel.startswith("../")
+
+
+def outside_rel(root, name):
+    """`CascadeMemory.Corpus.Withdrawal.Core` -> `../Corpus/Withdrawal/Core.lean` when the repository has it."""
+    parts = name_parts(name)
+    if len(parts) < 2 or parts[0] != OUTSIDE or parts[1] == root.name:
+        return None
+    path = root.parent.joinpath(*parts[1:-1], parts[-1] + ".lean")
+    return "../" + path.relative_to(root.parent).as_posix() if path.is_file() else None
+
+
+def module_root(root, rel):
+    """What Lean names a file by: tree files by their path under the tree, outside files by their path in the
+    repository."""
+    return root.parent.parent if outside(rel) else root
+
+
+def olean_of(root, out, rel):
+    rel = (OUTSIDE + "/" + rel[3:]) if outside(rel) else rel
+    return out / pathlib.PurePosixPath(rel).with_suffix(".olean")
+
+
 def resolve(rel, name, available):
     """The research runner's rule: the name as a path, tried in the importing file's directory, then each parent."""
     parts = name_parts(name)
@@ -153,19 +181,28 @@ def normalize(root=ROOT):
 
 
 def graph(root=ROOT):
+    """Imports between the tree's files.  A tree file may also import a maintained subject's file by its
+    repository name (`CascadeMemory.Corpus...`); those files join the graph under paths that start with `../`."""
     rels = files(root)
     by_module = {module_of(r): r for r in rels}
     g, external, unresolved_local = {}, {}, {}
-    for rel in rels:
+    todo = list(rels)
+    while todo:
+        rel = todo.pop()
+        if rel in g:
+            continue
         text = (root / rel).read_text(encoding="utf-8")
         deps, ext = [], []
         for _, _, name in import_spans(text):
             canon = ".".join(p if IDENT.match(p) else f"«{p}»" for p in name_parts(name))
-            if canon in by_module:
+            far = outside_rel(root, name)
+            if canon in by_module and not outside(rel):
                 deps.append(by_module[canon])
+            elif far:
+                deps.append(far); todo.append(far)
             else:
                 ext.append(name)
-                if resolve(rel, name, set(rels)):
+                if not outside(rel) and resolve(rel, name, set(rels)):
                     unresolved_local.setdefault(rel, []).append(name)   # resolvable by the runner, not canonical
         g[rel] = sorted(set(deps))
         external[rel] = sorted(set(ext))
@@ -280,10 +317,11 @@ def build(root=ROOT, out=OUT, jobs=4, only=(), timeout=3600, quiet=False, depend
 
     def compile_one(rel):
         t0 = time.time()
-        olean = out / pathlib.PurePosixPath(rel).with_suffix(".olean")
+        olean = olean_of(root, out, rel)
         olean.parent.mkdir(parents=True, exist_ok=True)
         try:
-            p = subprocess.run(["lean", "--json", f"--root={root}", "-o", str(olean), str(root / rel)],
+            p = subprocess.run(["lean", "--json", f"--root={module_root(root, rel)}", "-o", str(olean),
+                                str((root / rel).resolve())],
                                cwd=project, env=env, capture_output=True, text=True, timeout=timeout)
             code, text = p.returncode, p.stdout + p.stderr
         except subprocess.TimeoutExpired:
@@ -332,7 +370,7 @@ def build(root=ROOT, out=OUT, jobs=4, only=(), timeout=3600, quiet=False, depend
                     continue
                 k = key(rel)
                 prev = old.get(rel)
-                olean = out / pathlib.PurePosixPath(rel).with_suffix(".olean")
+                olean = olean_of(root, out, rel)
                 if prev and prev.get("key") == k and (prev.get("ok") is False or olean.exists()):
                     result[rel] = prev; stamp[rel] = k if prev["ok"] else None
                     done.add(rel); reused += 1; progressed = True
