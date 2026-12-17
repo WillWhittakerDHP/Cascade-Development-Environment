@@ -118,6 +118,10 @@ class Index:
             h["not_indexed"] = (f"{lo['units']} units ({lo['written_declarations']} written declarations) that reached "
                                 "the tree only from unpublished Lab workspaces are left out: a copy held only there "
                                 "is not reported")
+        if not (tree.REPO / s["tree_root"]).is_dir():
+            h["tree_not_in_this_checkout"] = ("the indexed tree is a candidate this checkout does not hold: read its "
+                                              "files in a workspace made from the revision above "
+                                              "(workspace_create with base set to that commit)")
         return h
 
     def stale(self):
