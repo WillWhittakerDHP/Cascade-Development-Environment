@@ -2095,7 +2095,7 @@
    "callers_rewritten": {},
    "why": "PossibleAnsRule is the release's PossibleAnsOver with the extra admissibility clause \"placed ⇒ exists\"; the file's subject is whether the clause changes verdicts. It does off the condition: rule_changes_Fsome (underdetermined in the release, determined yes under the rule) and naive_converse_false. Two different notions; the foundation definition is untouched.",
    "class": "equivalence_proof",
-   "commit": "PENDING"
+   "commit": "47450d71cdb3d9ef91326bdcd73692e47e0ae2ed"
   },
   {
    "family": "E-569c4ab7df877b6c",
@@ -2113,7 +2113,7 @@
    "callers_rewritten": {},
    "why": "The verdict under the added rule against the release's semanticAnswerOver; separated by rule_changes_Fsome and rule_F1 / release_F1. See E-02b1dc6245391a84.",
    "class": "equivalence_proof",
-   "commit": "PENDING"
+   "commit": "47450d71cdb3d9ef91326bdcd73692e47e0ae2ed"
   },
   {
    "family": "E-7801782fcf6ff661",
@@ -2135,7 +2135,7 @@
    "callers_rewritten": {},
    "why": "shared A B is the projection to the intersection alphabet A ∩ B; it equals proj B only on words over A (and proj A only on words over B). On a word with a letter of B outside A they differ ([b] projects to [b] under B and to [] under A ∩ B), and the cut theory uses shared on arbitrary joint words.",
    "class": "equivalence_proof",
-   "commit": "PENDING"
+   "commit": "47450d71cdb3d9ef91326bdcd73692e47e0ae2ed"
   },
   {
    "family": "E-e2a217c4a2d6b911",
@@ -2159,7 +2159,7 @@
    "callers_rewritten": {},
    "why": "T6 is one fixed table on the six admitted rows; readAt F reads an arbitrary verdict F at a row. They agree only for F fitting the six cases and only on those rows: a closed table against a general evaluation. (The second readAt, the copy in CrossedCutsCopy.lean, went with D-13254e654ffc4217.)",
    "class": "equivalence_proof",
-   "commit": "PENDING"
+   "commit": "47450d71cdb3d9ef91326bdcd73692e47e0ae2ed"
   },
   {
    "family": "G-0355ef13b954b626",
@@ -2181,7 +2181,7 @@
    "why": "through_iff_of_ex was through_iff with two unused premises and no callers; its remark (the premises are not needed) stays as prose.",
    "class": "special_case",
    "scope": "n/a",
-   "commit": "PENDING"
+   "commit": "47450d71cdb3d9ef91326bdcd73692e47e0ae2ed"
   },
   {
    "family": "O-2137fb8fa1ea81be",
@@ -2208,7 +2208,7 @@
    "why": "A research theorem with the adopted theorem's statement (arguments reordered) and no callers; the adopted one is the named statement and the B1 derivation remains as an example.",
    "class": "duplicate_statement_reordered",
    "scope": "n/a",
-   "commit": "PENDING"
+   "commit": "47450d71cdb3d9ef91326bdcd73692e47e0ae2ed"
   },
   {
    "family": "G-29ec2f9c6b27830f",
@@ -2224,7 +2224,7 @@
    "why": "blocked: owner foundation. The research theorem is the general one (minimality of the deletion filter for every monotone test, no hypothesis on the catalogue) and the adopted Cascade.Support.shrink_minimal is its special case under `test C = true`. The statement to delete or generalize is the adopted one in Cascade:NATIVE/LEAN/Cascade/Support.lean, which is outside the tree and outside this group; the research theorem's proof uses the adopted one for the true case, so it cannot be deleted either. For the foundation's next revision: drop the hypothesis from shrink_minimal using shrink_all_false.",
    "class": "special_case",
    "scope": "n/a",
-   "commit": "PENDING"
+   "commit": "47450d71cdb3d9ef91326bdcd73692e47e0ae2ed"
   },
   {
    "family": "G-ca0131b3e4914d09",
@@ -2248,7 +2248,7 @@
    "why": "The critic's _noR is the general theorem (the hypothesis R u v follows from coarse adjacency plus unique crossing). The named theorem now is the general statement, with the hypothesis derived inside its proof; the primed duplicate and the special case are one statement. The critic's observation stays as prose.",
    "class": "special_case",
    "scope": "n/a",
-   "commit": "PENDING"
+   "commit": "47450d71cdb3d9ef91326bdcd73692e47e0ae2ed"
   },
   {
    "family": "G-2ad01c01d1b5b6c0",
@@ -2272,7 +2272,7 @@
    "why": "The critic's _noAdj is the general theorem (adjacency not needed). The named theorem now is the general statement and carries both cases of the proof (adjacent: the original argument; non-adjacent: the critic's).",
    "class": "special_case",
    "scope": "n/a",
-   "commit": "PENDING"
+   "commit": "47450d71cdb3d9ef91326bdcd73692e47e0ae2ed"
   },
   {
    "family": "B-bc90f90b2cf44b68",
@@ -2309,6 +2309,92 @@
    },
    "why": "Both research lemmas are Mathlib's monotonicity of ReflTransGen (and A006.rtg_lift is Mathlib's ReflTransGen.lift); the library statement wins and the callers apply it. Transfer.lean (not in this group) had imported CorrectionReach only for this name: its import and open are removed and its three uses name the Mathlib lemma.",
    "class": "duplicate_statement_loose",
+   "scope": "n/a",
+   "commit": "47450d71cdb3d9ef91326bdcd73692e47e0ae2ed"
+  },
+  {
+   "family": "G-cb6c90735659ff40",
+   "decision": "merged",
+   "survivor": {
+    "name": "B067.TransmissionLedger.transmission_eq_pcost_labelled",
+    "file": "CascadeMemory/Successor/Research/B067/TransmissionLedger.lean"
+   },
+   "deleted": [
+    {
+     "name": "B067.WallLedger.transmission_eq_labelled",
+     "file": "CascadeMemory/Successor/Research/B067/WallLedger.lean",
+     "kind": "theorem"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {},
+   "why": "The check by decide on the four logs of the brief is the general theorem (all logs) at four instances and had no callers; the header keeps the record that it was first checked on those logs.",
+   "class": "special_case",
+   "scope": "n/a",
+   "commit": "PENDING"
+  },
+  {
+   "family": "H-8f585b6b95a66974",
+   "decision": "justified-difference",
+   "survivor": {
+    "name": "Cascade.Answer.SettingSum.sum_askWith_answered_iff",
+    "file": "CascadeMemory/Successor/Research/SettingSum.lean"
+   },
+   "deleted": [],
+   "bridges_deleted": [],
+   "retained": [
+    {
+     "name": "Cascade.Answer.SettingSum.sum_askWith_answered",
+     "why": "the lemma the iff is proved from"
+    }
+   ],
+   "callers_rewritten": {},
+   "why": "Not a redundant half: sum_askWith_answered is proved directly from the registry (tryRoutes_sumRegistry) and is used to prove sum_askWith, from which the iff is then derived. Deleting it in favour of the iff would be circular; it is the iff's lemma, and SettingSumScope uses it with named arguments.",
+   "class": "half_of_iff",
+   "scope": "n/a",
+   "commit": "PENDING"
+  },
+  {
+   "family": "H-a60451d2e50001b0",
+   "decision": "justified-difference",
+   "survivor": {
+    "name": "B3A13.Change.change_explains_revision_iff_refl",
+    "file": "CascadeMemory/Successor/COMMISSIONS/B3-A13/state/ChangeReplacementBoundaries.lean"
+   },
+   "deleted": [],
+   "bridges_deleted": [],
+   "retained": [
+    {
+     "name": "B3A13.Change.change_explains_of_revision",
+     "why": "the sufficiency lemma in the earlier file, from which the iff's converse direction is proved"
+    }
+   ],
+   "callers_rewritten": {},
+   "why": "The iff (reflexivity is necessary and sufficient, quantified over all A B) lives in a later file and proves its sufficiency direction by citing change_explains_of_revision, which is stated for one pair A B under the reflexivity hypothesis. The earlier lemma is the iff's ingredient and the pointwise form callers want.",
+   "class": "half_of_iff",
+   "scope": "n/a",
+   "commit": "PENDING"
+  },
+  {
+   "family": "H-fbcc0c05826cc031",
+   "decision": "merged",
+   "survivor": "B050.Closure.closedOn_iff_uniform_bound",
+   "deleted": [
+    "B050.Closure.exists_uniform_bound",
+    "B050.BranchClosure.closedOn_iff_uniform_bound (moved to B050.Closure)",
+    "B050.BranchClosure.closedOn_of_uniform_bound (moved to B050.Closure)",
+    "B050.Closure.DrawerInstance.search_not_closed_W_via_bridge (now an unnamed example: second proof of search_not_closed_W)"
+   ],
+   "bridges_deleted": [],
+   "retained": [
+    "B050.Closure.closedOn_of_uniform_bound (the converse needs no stopping hypothesis, so it is strictly more general than that half of the iff)"
+   ],
+   "callers_rewritten": [
+    "B050/Closure.lean: settleable_of_closed uses (closedOn_iff_uniform_bound _).1"
+   ],
+   "why": "The Koenig bridge was stated as one half in Closure.lean and as the iff in BranchClosure.lean; the iff now sits in Closure.lean carrying the Koenig proof, the half is gone.",
+   "class": "half_of_iff",
    "scope": "n/a",
    "commit": "PENDING"
   }
