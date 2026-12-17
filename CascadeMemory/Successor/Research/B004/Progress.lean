@@ -13,8 +13,8 @@ New notions (the release lacks them): `BreaksSome`, `BreaksSomeIn`, `KWitnessed`
 `Acq`, `UpGrows`, `ExShrinks`.
 
 **P1.** `breaksSomeIn_partIssue_iff`: for `partIssue q`, breaking an in-`s`-cell obstruction is
-B003's "`o` separates some confused pair".  Hypothesis `Nonempty A` (or `Nonempty O`:
-`breaksSomeIn_partIssue_iff'`); without both it fails (`breaksSomeIn_partIssue_empty_counterexample`).
+B003's "`o` separates some confused pair".  Hypothesis `Nonempty A ∨ Nonempty O` (exact);
+without both it fails (`breaksSomeIn_partIssue_empty_counterexample`).
 
 **P2.** `kWitnessed_iff` (finite `W`, no downward closure needed); strictness via `AllBut`
 (`allBut_strict`, `kWitnessed_hierarchy_strict`); level 2 = `PairwiseWitnessed` up to `∅ ∈ I`
@@ -78,25 +78,36 @@ theorem breaksSomeIn_iff_cells (I : Issue W) (Γ : Set W) (s : W → B) (o : W �
     exact ⟨S, fun w hw => (hS' hw).1, hS, ⟨b, fun w hw => (hS' hw).2⟩, ho⟩
 
 /-- **P1.** For the partition issue of `q`, breaking an in-cell obstruction is exactly B003's
-"`o` separates some still-confused pair" (given an answer exists). -/
-theorem breaksSomeIn_partIssue_iff [Nonempty A] (Γ : Set M) (s : M → B) (q : M → A)
-    (o : M → O) :
+"`o` separates some still-confused pair", as soon as an answer *or an outcome* exists: this is the
+exact hypothesis (without both it fails, `breaksSomeIn_partIssue_empty_counterexample`).  When `A`
+is empty so is `M`; then both sides fail iff `O` is nonempty. -/
+theorem breaksSomeIn_partIssue_iff (hAO : Nonempty A ∨ Nonempty O) (Γ : Set M) (s : M → B)
+    (q : M → A) (o : M → O) :
     BreaksSomeIn (partIssue q) Γ s o ↔ ∃ x y, Confused Γ s q x y ∧ o x ≠ o y := by
-  constructor
-  · rintro ⟨S, hSΓ, hS, hb, ho⟩
-    obtain ⟨x, y, hc, rfl⟩ := (obstruction_in_cell_iff_confused Γ s q S).1 ⟨hSΓ, hS, hb⟩
-    refine ⟨x, y, hc, fun hxy => ho ⟨o x, fun w hw => ?_⟩⟩
-    rcases hw with rfl | rfl
-    · rfl
-    · exact hxy.symm
-  · rintro ⟨x, y, hc, hxy⟩
-    obtain ⟨hSΓ, hS, hb⟩ := (obstruction_in_cell_iff_confused Γ s q {x, y}).2 ⟨x, y, hc, rfl⟩
-    exact ⟨{x, y}, hSΓ, hS, hb, fun ⟨c, hc'⟩ => hxy ((hc' x (by simp)).trans (hc' y (by simp)).symm)⟩
+  by_cases hA : Nonempty A
+  · constructor
+    · rintro ⟨S, hSΓ, hS, hb, ho⟩
+      obtain ⟨x, y, hc, rfl⟩ := (obstruction_in_cell_iff_confused Γ s q S).1 ⟨hSΓ, hS, hb⟩
+      refine ⟨x, y, hc, fun hxy => ho ⟨o x, fun w hw => ?_⟩⟩
+      rcases hw with rfl | rfl
+      · rfl
+      · exact hxy.symm
+    · rintro ⟨x, y, hc, hxy⟩
+      obtain ⟨hSΓ, hS, hb⟩ := (obstruction_in_cell_iff_confused Γ s q {x, y}).2 ⟨x, y, hc, rfl⟩
+      exact ⟨{x, y}, hSΓ, hS, hb,
+        fun ⟨c, hc'⟩ => hxy ((hc' x (by simp)).trans (hc' y (by simp)).symm)⟩
+  · have hO : Nonempty O := hAO.resolve_left hA
+    have hM : IsEmpty M := ⟨fun m => hA ⟨q m⟩⟩
+    constructor
+    · rintro ⟨S, -, -, -, ho⟩
+      exact absurd ⟨Classical.arbitrary O, fun w _ => (hM.false w).elim⟩ ho
+    · rintro ⟨x, -⟩
+      exact (hM.false x).elim
 
 /-- **P1, absolute form.** -/
 theorem breaksSome_partIssue_iff [Nonempty A] (Γ : Set M) (q : M → A) (o : M → O) :
     BreaksSome (partIssue q) Γ o ↔ ∃ x y, Confused Γ (fun _ => ()) q x y ∧ o x ≠ o y := by
-  rw [breaksSome_iff_in_const]; exact breaksSomeIn_partIssue_iff Γ _ q o
+  rw [breaksSome_iff_in_const]; exact breaksSomeIn_partIssue_iff (Or.inl inferInstance) Γ _ q o
 
 /-- **P1, the hypothesis is needed.** With no situations, no answers and no outcomes, `∅` is an
 obstruction of the partition issue lying in no fibre of `o`, so `o` "breaks" it, yet there is no
@@ -108,21 +119,6 @@ theorem breaksSomeIn_partIssue_empty_counterexample :
   ⟨⟨∅, Set.empty_subset _, partIssue_empty_obstruction, ⟨(), fun _ h => h.elim⟩,
       fun ⟨c, _⟩ => c.elim⟩,
    fun ⟨x, _⟩ => x.elim⟩
-
-/-- **P1, exact hypothesis.** The correspondence holds as soon as an answer *or an outcome* exists.
-(When `A` is empty so is `M`; then both sides fail iff `O` is nonempty.) -/
-theorem breaksSomeIn_partIssue_iff' (hAO : Nonempty A ∨ Nonempty O) (Γ : Set M) (s : M → B)
-    (q : M → A) (o : M → O) :
-    BreaksSomeIn (partIssue q) Γ s o ↔ ∃ x y, Confused Γ s q x y ∧ o x ≠ o y := by
-  by_cases hA : Nonempty A
-  · exact breaksSomeIn_partIssue_iff Γ s q o
-  · have hO : Nonempty O := hAO.resolve_left hA
-    have hM : IsEmpty M := ⟨fun m => hA ⟨q m⟩⟩
-    constructor
-    · rintro ⟨S, -, -, -, ho⟩
-      exact absurd ⟨Classical.arbitrary O, fun w _ => (hM.false w).elim⟩ ho
-    · rintro ⟨x, -⟩
-      exact (hM.false x).elim
 
 end P1
 

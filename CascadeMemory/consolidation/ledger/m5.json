@@ -1857,7 +1857,7 @@
     "CascadeMemory/Successor/COMMISSIONS/B3-A01/repair/probes/r7_two_records.lean": 3
    },
    "why": "r7 re-declared r6's signed per-class encoding (and its Record type) to run its guards; r7 now imports r6 and uses perClass and Record. splitOK (Bool, evaluated by #guard) and SplitOK (Prop, used in proofs) stay: different computational uses",
-   "commit": "PENDING",
+   "commit": "b3f22004e4e42d68bf4b26ac1a442a782183b2d2",
    "note": "the _INVERTED variants of these probes (not m5 files) carry their own copies and are untouched",
    "class": "definitional_copy",
    "scope": "unconditional"
@@ -2015,6 +2015,68 @@
     }
    ],
    "class": "definitional_copy_loose",
+   "scope": "unconditional"
+  },
+  {
+   "family": "G-4085e9f0bbc0fab3",
+   "decision": "merged",
+   "survivor": {
+    "name": "Research.B004.Progress.breaksSomeIn_partIssue_iff",
+    "file": "CascadeMemory/Successor/Research/B004/Progress.lean"
+   },
+   "deleted": [
+    {
+     "name": "Research.B004.Progress.breaksSomeIn_partIssue_iff'",
+     "file": "CascadeMemory/Successor/Research/B004/Progress.lean",
+     "kind": "theorem"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {
+    "CascadeMemory/Successor/Research/B004/Progress.lean": 1
+   },
+   "why": "Same conclusion under [Nonempty A] and under the exact hypothesis Nonempty A ∨ Nonempty O: only the hypotheses differed, so the cases went into one theorem under the unprimed name (by_cases on Nonempty A); the in-file caller passes Or.inl inferInstance.",
+   "commit": "PENDING",
+   "class": "special_case",
+   "scope": "unconditional"
+  },
+  {
+   "family": "G-7a38cd88887c690f",
+   "decision": "merged",
+   "survivor": {
+    "name": "Research.B012.WitnessBound.exists_small_aObstruction",
+    "file": "CascadeMemory/Successor/Research/B012/WitnessBound.lean"
+   },
+   "deleted": [
+    {
+     "name": "Research.B012.WitnessBound.exists_small_aObstruction'",
+     "file": "CascadeMemory/Successor/Research/B012/WitnessBound.lean",
+     "kind": "theorem"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {
+    "CascadeMemory/Successor/Research/B012/WitnessBound.lean": 1
+   },
+   "why": "Same conclusion under [Nonempty Y] and under the exact hypothesis Nonempty Y ∨ 1 ≤ k: one theorem with the cases in it, under the unprimed name; exists_small_certificate passes Or.inl inferInstance.",
+   "commit": "PENDING",
+   "class": "special_case",
+   "scope": "unconditional"
+  },
+  {
+   "family": "G-990df066bcf7978e",
+   "decision": "justified-difference",
+   "why": "Lead does not hold. UpGrows.mem concludes Γ' ∈ mentionSome R from a grown context; mem_of_not_acq needs ¬Acq and concludes membership of Γ itself. Neither is an instance of the other; both kept.",
+   "class": "special_case",
+   "scope": "unconditional"
+  },
+  {
+   "family": "G-b096dc2dee200ad2",
+   "decision": "justified-difference",
+   "why": "PoolingCertificates.wins_iff is the deliberately named one-line corollary (B := fun _ => True) of the general statement and is used as such by Critic/PoolingCertificatesReview.wins_iff_orig; kept as a one-line consequence.",
+   "class": "special_case",
    "scope": "unconditional"
   }
  ]
