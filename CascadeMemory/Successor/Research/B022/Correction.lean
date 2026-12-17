@@ -1,5 +1,5 @@
 import Research.B022.Wholes
-import Research.A005.SchemaResidual
+import Research.B003.Refinement
 
 /-!
 # What an identification must leave behind so that it can be corrected
@@ -21,27 +21,29 @@ old whole contains two distinct members of `S` (weaker than the existence of a r
 
 namespace CascadeResearch.Wholes
 
-open SchemaBridge.Residual (Completes completes_iff)
+open Cascade.Observation (Resolves)
+open B003.Refinement (resolves_pair_iff_kernel)
 
 section Correction
 
 variable {S T D Y : Type}
 
 /-! Keeping the identified state `ι` and a retained description `r` supports the corrected answers
-`L` when `(ι, r)` resolves `L`: `Completes Γ ι L r` (`SchemaBridge.Residual.Completes`), written out
-by `completes_iff` as `∀ σ ∈ Γ, ∀ σ' ∈ Γ, ι σ = ι σ' → r σ = r σ' → L σ = L σ'`. -/
+`L` when `(ι, r)` resolves `L`: `Resolves Γ (fun σ => (ι σ, r σ)) L`, written out by
+`B003.Refinement.resolves_pair_iff_kernel` as
+`∀ σ ∈ Γ, ∀ σ' ∈ Γ, ι σ = ι σ' → r σ = r σ' → L σ = L σ'`. -/
 
 /-- The later-answer profile always suffices. -/
 theorem profile_completes (Γ : Set S) (ι : S → T) (L : S → Y) :
-    Completes Γ ι L L :=
-  (completes_iff Γ ι L L).2 fun _ _ _ _ _ hr => hr
+    Resolves Γ (fun σ => (ι σ, L σ)) L :=
+  resolves_pair_iff_kernel.2 fun _ _ _ _ _ hr => hr
 
 /-- With no identification to lean on (`ι` constant), a supporting description must refine the
 profile: the profile is the coarsest. -/
 theorem refines_profile_of_const (Γ : Set S) (t : T) (r : S → D) (L : S → Y)
-    (h : Completes Γ (fun _ => t) L r) :
+    (h : Resolves Γ (fun σ => (t, r σ)) L) :
     ∀ σ ∈ Γ, ∀ σ' ∈ Γ, r σ = r σ' → L σ = L σ' :=
-  fun σ hσ σ' hσ' hr => (completes_iff Γ _ L r).1 h σ hσ σ' hσ' rfl hr
+  fun σ hσ σ' hσ' hr => resolves_pair_iff_kernel.1 h σ hσ σ' hσ' rfl hr
 
 /-- **No coarsest retained description.** Four states; the identification merges `{0,1}` and
 `{2,3}`; the corrected answer separates `0` from `1` and `2` from `3`.  Two retained descriptions,
@@ -52,17 +54,17 @@ theorem no_coarsest_retained :
     let L : Fin 4 → ℕ := fun i => i.val % 2
     let r₁ : Fin 4 → ℕ := fun i => i.val % 2
     let r₂ : Fin 4 → ℕ := fun i => (i.val / 2 + i.val % 2) % 2
-    Completes Set.univ ι L r₁ ∧ Completes Set.univ ι L r₂ ∧
+    Resolves Set.univ (fun i => (ι i, r₁ i)) L ∧ Resolves Set.univ (fun i => (ι i, r₂ i)) L ∧
       ∀ (D : Type) (r : Fin 4 → D), (∀ i j, r₁ i = r₁ j → r i = r j) →
-        (∀ i j, r₂ i = r₂ j → r i = r j) → ¬ Completes Set.univ ι L r := by
+        (∀ i j, r₂ i = r₂ j → r i = r j) → ¬ Resolves Set.univ (fun i => (ι i, r i)) L := by
   intro ι L r₁ r₂
   refine ⟨?_, ?_, fun D r h₁ h₂ hs => ?_⟩
-  · exact (completes_iff _ _ _ _).2 fun _ _ _ _ _ hr => hr
-  · refine (completes_iff _ _ _ _).2 fun i _ j _ hι hr => ?_
+  · exact resolves_pair_iff_kernel.2 fun _ _ _ _ _ hr => hr
+  · refine resolves_pair_iff_kernel.2 fun i _ j _ hι hr => ?_
     revert hι hr; revert i j; decide
   · have e31 : r 3 = r 1 := h₁ 3 1 (by decide)
     have e01 : r 0 = r 1 := (h₂ 0 3 (by decide)).trans e31
-    have := (completes_iff _ _ _ _).1 hs 0 trivial 1 trivial (by decide) e01
+    have := resolves_pair_iff_kernel.1 hs 0 trivial 1 trivial (by decide) e01
     exact absurd this (by decide)
 
 end Correction

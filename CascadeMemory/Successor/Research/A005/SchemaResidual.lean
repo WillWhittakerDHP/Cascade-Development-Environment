@@ -9,11 +9,13 @@ open B006.ExperimentOrder (cell)
 /-!
 # A005 follow-up — schema flags against the residual pair catalogue
 
-`Confused` is restated **verbatim** from `B003.Refinement.Confused`
-(lab/b003-refinement @ exp:93b31b5cb5d5a925035b866e713638918372d969, Research/B003/Refinement.lean),
-not imported: that module is not on this workspace's branch and imports `Mathlib.Tactic`.
-The three senses of the record 2026-12-08-consequential-refinement-residual-pair-catalogue are
-defined here from its prose (contributes / needed / completes).
+`Confused` is `B003.Refinement.Confused` (Research/B003/Refinement.lean), imported.
+Of the three senses of the record 2026-12-08-consequential-refinement-residual-pair-catalogue,
+*contributes* and *needed* are defined here from its prose.  *Completes* has no definition of its
+own: `(s, o)` completes `q` on `Γ` when the paired observation resolves it,
+`Resolves Γ (fun m => (s m, o m)) q` (the adopted `Cascade.Observation.Resolves`; written out by
+`B003.Refinement.resolves_pair_iff_kernel`).  Likewise "`s` is constant on `Γ`" ("nothing yet known")
+is `Resolves Γ (fun _ => ()) s`: the observation that sees nothing resolves `s`.
 -/
 
 namespace SchemaBridge
@@ -74,20 +76,9 @@ variable {M B C A : Type}
 def Contributes (Γ : Set M) (s : M → B) (q : M → A) (o : M → C) : Prop :=
   ∃ x y, Confused Γ s q x y ∧ o x ≠ o y
 
-/-- completes: `(s, o)` resolves `q` on `Γ`. -/
-def Completes (Γ : Set M) (s : M → B) (q : M → A) (o : M → C) : Prop :=
-  Resolves Γ (fun m => (s m, o m)) q
-
-/-- Completing, written out: members agreeing on `s` and on `o` agree on `q`. -/
-theorem completes_iff (Γ : Set M) (s : M → B) (q : M → A) (o : M → C) :
-    Completes Γ s q o ↔ ∀ x ∈ Γ, ∀ y ∈ Γ, s x = s y → o x = o y → q x = q y := by
-  constructor
-  · intro h x hx y hy hs ho; exact h x hx y hy (Prod.ext hs ho)
-  · intro h x hx y hy he; exact h x hx y hy (congrArg Prod.fst he) (congrArg Prod.snd he)
-
-/-- needed (in context `s`): `s` does not resolve, `(s, o)` does. -/
+/-- needed (in context `s`): `s` does not resolve `q`, the pair `(s, o)` does (`o` completes `s`). -/
 def Needed (Γ : Set M) (s : M → B) (q : M → A) (o : M → C) : Prop :=
-  ¬ Resolves Γ s q ∧ Completes Γ s q o
+  ¬ Resolves Γ s q ∧ Resolves Γ (fun m => (s m, o m)) q
 
 /-- Relational contribution (my definition): some confused pair is separated by the schema, in
 that one of them predicts an outcome the other does not. -/
@@ -105,39 +96,41 @@ theorem rcontributes_graph_iff {Γ : Set M} {s : M → B} {q : M → A} {o : M �
   · rintro ⟨x, y, hc, hne⟩
     exact ⟨x, y, hc, o x, rfl, fun e => hne e.symm⟩
 
-/-- `s` constant on `Γ` ("nothing yet known"). -/
-def ConstOn (Γ : Set M) (s : M → B) : Prop := ∀ x ∈ Γ, ∀ y ∈ Γ, s x = s y
+/-! Below, `s` constant on `Γ` ("nothing yet known") is the hypothesis `Resolves Γ (fun _ => ()) s`. -/
 
 /-! ### (b) split ⇒ contributes (relational, hence functional) -/
 
 theorem rcontributes_of_someSplit {Γ : Set M} {s : M → B} {q : M → A} {P : M → C → Prop}
-    (hs : ConstOn Γ s) (h : Rel.SomeSplit (· ∈ Γ) P q) : RContributes Γ s q P := by
+    (hs : Resolves Γ (fun _ => ()) s) (h : Rel.SomeSplit (· ∈ Γ) P q) : RContributes Γ s q P := by
   obtain ⟨c, ⟨x, hx, hpx⟩, a, ⟨y, hy, rfl⟩, hn⟩ := h
-  refine ⟨x, y, ⟨hx, hy, hs x hx y hy, fun e => hn ⟨x, hx, e, hpx⟩⟩, c, hpx,
+  refine ⟨x, y, ⟨hx, hy, hs x hx y hy rfl, fun e => hn ⟨x, hx, e, hpx⟩⟩, c, hpx,
     fun hpy => hn ⟨y, hy, rfl, hpy⟩⟩
 
 theorem contributes_of_someSplit {Γ : Set M} {s : M → B} {q : M → A} {o : M → C}
-    (hs : ConstOn Γ s) (h : Rel.SomeSplit (· ∈ Γ) (graph o) q) : Contributes Γ s q o :=
+    (hs : Resolves Γ (fun _ => ()) s) (h : Rel.SomeSplit (· ∈ Γ) (graph o) q) : Contributes Γ s q o :=
   rcontributes_graph_iff.mp (rcontributes_of_someSplit hs h)
 
 /-! ### (a) resolve ⇔ completes (functional, `s` constant) -/
 
-theorem completes_iff_resolves_of_const {Γ : Set M} {s : M → B} {q : M → A} {o : M → C}
-    (hs : ConstOn Γ s) : Completes Γ s q o ↔ Resolves Γ o q := by
+/-- With `s` constant on `Γ`, the pair `(s, o)` resolves `q` exactly when `o` alone does. -/
+theorem resolves_pair_iff_of_const {Γ : Set M} {s : M → B} {q : M → A} {o : M → C}
+    (hs : Resolves Γ (fun _ => ()) s) :
+    Resolves Γ (fun m => (s m, o m)) q ↔ Resolves Γ o q := by
   constructor
   · intro h x hx y hy he
-    exact h x hx y hy (Prod.ext (hs x hx y hy) he)
+    exact h x hx y hy (Prod.ext (hs x hx y hy rfl) he)
   · intro h x hx y hy he
     exact h x hx y hy (congrArg Prod.snd he)
 
-theorem allResolve_iff_completes {Γ : Set M} {s : M → B} {q : M → A} {o : M → C}
-    (hs : ConstOn Γ s) : Rel.AllResolve (· ∈ Γ) (graph o) q ↔ Completes Γ s q o := by
-  rw [completes_iff_resolves_of_const hs]
+theorem allResolve_iff_resolves_pair {Γ : Set M} {s : M → B} {q : M → A} {o : M → C}
+    (hs : Resolves Γ (fun _ => ()) s) :
+    Rel.AllResolve (· ∈ Γ) (graph o) q ↔ Resolves Γ (fun m => (s m, o m)) q := by
+  rw [resolves_pair_iff_of_const hs]
   exact Rel.allResolve_iff_resolves_of_exact _ _ q o (fun _ _ => rfl) (fun _ _ _ h => h.symm)
 
 /-! ### (d) needed = allResolve ∧ allReduce on a nonempty family (functional, `s` constant) -/
 
-theorem not_resolves_const_iff {Γ : Set M} {s : M → B} {q : M → A} (hs : ConstOn Γ s) :
+theorem not_resolves_const_iff {Γ : Set M} {s : M → B} {q : M → A} (hs : Resolves Γ (fun _ => ()) s) :
     ¬ Resolves Γ s q ↔ ∃ a a', Rel.PossibleAns (· ∈ Γ) q a ∧ Rel.PossibleAns (· ∈ Γ) q a' ∧ a ≠ a' := by
   constructor
   · intro h
@@ -146,13 +139,13 @@ theorem not_resolves_const_iff {Γ : Set M} {s : M → B} {q : M → A} (hs : Co
       by_contra hne
       exact hc ⟨q x, q y, ⟨x, hx, rfl⟩, ⟨y, hy, rfl⟩, hne⟩
   · rintro ⟨_, _, ⟨x, hx, rfl⟩, ⟨y, hy, rfl⟩, hne⟩ h
-    exact hne (h x hx y hy (hs x hx y hy))
+    exact hne (h x hx y hy (hs x hx y hy rfl))
 
-theorem needed_iff {Γ : Set M} {s : M → B} {q : M → A} {o : M → C} (hs : ConstOn Γ s) :
+theorem needed_iff {Γ : Set M} {s : M → B} {q : M → A} {o : M → C} (hs : Resolves Γ (fun _ => ()) s) :
     Needed Γ s q o ↔
       Rel.AllResolve (· ∈ Γ) (graph o) q ∧ Rel.AllReduce (· ∈ Γ) (graph o) q ∧ Γ.Nonempty := by
   unfold Needed
-  rw [← allResolve_iff_completes hs, not_resolves_const_iff hs]
+  rw [← allResolve_iff_resolves_pair hs, not_resolves_const_iff hs]
   constructor
   · rintro ⟨⟨a, a', ha, ha', hne⟩, hr⟩
     have ⟨x, hx, _⟩ := ha
@@ -162,7 +155,7 @@ theorem needed_iff {Γ : Set M} {s : M → B} {q : M → A} {o : M → C} (hs : 
 
 /-- With `s` constant, contribution is a property of the answer–outcome field: two field points
 differing in both coordinates. -/
-theorem contributes_iff_field {Γ : Set M} {s : M → B} {q : M → A} {o : M → C} (hs : ConstOn Γ s) :
+theorem contributes_iff_field {Γ : Set M} {s : M → B} {q : M → A} {o : M → C} (hs : Resolves Γ (fun _ => ()) s) :
     Contributes Γ s q o ↔
       ∃ a c a' c', Rel.Fld (· ∈ Γ) (graph o) q a c ∧ Rel.Fld (· ∈ Γ) (graph o) q a' c' ∧
         a ≠ a' ∧ c ≠ c' := by
@@ -170,13 +163,14 @@ theorem contributes_iff_field {Γ : Set M} {s : M → B} {q : M → A} {o : M �
   · rintro ⟨x, y, ⟨hx, hy, -, hq⟩, ho⟩
     exact ⟨q x, o x, q y, o y, ⟨x, hx, rfl, rfl⟩, ⟨y, hy, rfl, rfl⟩, hq, ho⟩
   · rintro ⟨_, _, _, _, ⟨x, hx, rfl, rfl⟩, ⟨y, hy, rfl, rfl⟩, hq, ho⟩
-    exact ⟨x, y, ⟨hx, hy, hs x hx y hy, hq⟩, ho⟩
+    exact ⟨x, y, ⟨hx, hy, hs x hx y hy rfl, hq⟩, ho⟩
 
 /-! ### (e) nonconstant `s`: cellwise -/
 
 
-theorem completes_iff_cells {Γ : Set M} {s : M → B} {q : M → A} {o : M → C} :
-    Completes Γ s q o ↔ ∀ b, Resolves (cell Γ s b) o q := by
+/-- The pair `(s, o)` resolves `q` on `Γ` exactly when `o` resolves it on every `s`-cell. -/
+theorem resolves_pair_iff_cells {Γ : Set M} {s : M → B} {q : M → A} {o : M → C} :
+    Resolves Γ (fun m => (s m, o m)) q ↔ ∀ b, Resolves (cell Γ s b) o q := by
   constructor
   · rintro h b x ⟨hx, rfl⟩ y ⟨hy, hys⟩ he
     exact h x hx y hy (Prod.ext hys.symm he)
@@ -184,9 +178,9 @@ theorem completes_iff_cells {Γ : Set M} {s : M → B} {q : M → A} {o : M → 
     exact h (s x) x ⟨hx, rfl⟩ y ⟨hy, (congrArg Prod.fst he).symm⟩ (congrArg Prod.snd he)
 
 /-- Completion relative to `s` = semantic `allResolve` of `o` on *every* accepted `s`-cell. -/
-theorem completes_iff_allResolve_cells {Γ : Set M} {s : M → B} {q : M → A} {o : M → C} :
-    Completes Γ s q o ↔ ∀ b, Rel.AllResolve (· ∈ cell Γ s b) (graph o) q := by
-  rw [completes_iff_cells]
+theorem resolves_pair_iff_allResolve_cells {Γ : Set M} {s : M → B} {q : M → A} {o : M → C} :
+    Resolves Γ (fun m => (s m, o m)) q ↔ ∀ b, Rel.AllResolve (· ∈ cell Γ s b) (graph o) q := by
+  rw [resolves_pair_iff_cells]
   refine forall_congr' fun b => ?_
   exact (Rel.allResolve_iff_resolves_of_exact _ _ q o (fun _ _ => rfl)
     (fun _ _ _ h => h.symm)).symm
@@ -203,7 +197,7 @@ theorem contributes_iff_cells {Γ : Set M} {s : M → B} {q : M → A} {o : M �
 /-- A split on one accepted cell contributes relative to `s`. -/
 theorem contributes_of_someSplit_cell {Γ : Set M} {s : M → B} {q : M → A} {o : M → C} (b : B)
     (h : Rel.SomeSplit (· ∈ cell Γ s b) (graph o) q) : Contributes Γ s q o :=
-  contributes_iff_cells.mpr ⟨b, contributes_of_someSplit (fun _ _ _ _ => rfl) h⟩
+  contributes_iff_cells.mpr ⟨b, contributes_of_someSplit (fun _ _ _ _ _ => rfl) h⟩
 
 /-- Neededness relative to `s` is *not* cellwise `allResolve ∧ allReduce`: `s` may already
 resolve on some cells. Needed iff completes and some cell has two answers. -/
@@ -211,7 +205,7 @@ theorem needed_iff_cells {Γ : Set M} {s : M → B} {q : M → A} {o : M → C} 
     Needed Γ s q o ↔ (∀ b, Rel.AllResolve (· ∈ cell Γ s b) (graph o) q) ∧
       ∃ b, ¬ Resolves (cell Γ s b) s q := by
   unfold Needed
-  rw [completes_iff_allResolve_cells, and_comm]
+  rw [resolves_pair_iff_allResolve_cells, and_comm]
   refine and_congr_right fun _ => ?_
   constructor
   · intro h

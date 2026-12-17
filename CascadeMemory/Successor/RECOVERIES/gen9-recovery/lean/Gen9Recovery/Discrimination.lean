@@ -1,6 +1,5 @@
 import Cascade.Family
 import Cascade.Observation
-import Research.A005.SchemaResidual
 
 /-!
 # Gen9Recovery.Discrimination — a record stated through an observation that does not vary keeps all or none
@@ -20,6 +19,9 @@ Over Version N's `Cascade.Family.restrict` it is an equivalence:
 * `resolves_of_constant_iff` — a constant observation resolves a question iff the question is already
   constant on the family (it restates nothing): the link to `Cascade.Observation.Resolves`.
 
+"The observation is constant on the family" is written with the adopted predicate, as
+`Resolves Γ (fun _ => ()) obs`: the observation that sees nothing already resolves it.
+
 The Gen 9 instance: with membership fixed across the family, a membership-only record removes all accounts or
 none (2March01).
 -/
@@ -34,13 +36,13 @@ variable {M O A : Type} {Γ : Set M} {obs : M → O}
 through it keep the whole family or empty it, and all-or-none for every record through the observation
 forces it to be constant. -/
 theorem constant_iff_all_or_none :
-    SchemaBridge.Residual.ConstOn Γ obs ↔ ∀ p : O → Prop, restrict Γ (p ∘ obs) = Γ ∨ restrict Γ (p ∘ obs) = ∅ := by
-  refine ⟨fun hc p => ?_, fun h m hm m' hm' => ?_⟩
+    Resolves Γ (fun _ => ()) obs ↔ ∀ p : O → Prop, restrict Γ (p ∘ obs) = Γ ∨ restrict Γ (p ∘ obs) = ∅ := by
+  refine ⟨fun hc p => ?_, fun h m hm m' hm' _ => ?_⟩
   · by_cases h : ∃ m ∈ Γ, p (obs m)
     · obtain ⟨m₀, hm₀, hp⟩ := h
       left
       ext m
-      exact ⟨fun hm => hm.1, fun hm => ⟨hm, by show p (obs m); rw [hc m hm m₀ hm₀]; exact hp⟩⟩
+      exact ⟨fun hm => hm.1, fun hm => ⟨hm, by show p (obs m); rw [hc m hm m₀ hm₀ rfl]; exact hp⟩⟩
     · right
       ext m
       simp only [restrict, Set.mem_ofPred_eq, Function.comp, Set.mem_empty_iff_false, iff_false]
@@ -55,7 +57,7 @@ theorem constant_iff_all_or_none :
 /-- An observation discriminates within the family exactly when some record stated through it removes some
 situations and keeps others. -/
 theorem discriminates_iff :
-    ¬ SchemaBridge.Residual.ConstOn Γ obs ↔ ∃ p : O → Prop, restrict Γ (p ∘ obs) ≠ Γ ∧ restrict Γ (p ∘ obs) ≠ ∅ := by
+    ¬ Resolves Γ (fun _ => ()) obs ↔ ∃ p : O → Prop, restrict Γ (p ∘ obs) ≠ Γ ∧ restrict Γ (p ∘ obs) ≠ ∅ := by
   rw [constant_iff_all_or_none]
   constructor
   · intro h
@@ -69,8 +71,8 @@ theorem discriminates_iff :
     · exact h2 h'
 
 /-- A constant observation resolves exactly the questions that are already constant on the family. -/
-theorem resolves_of_constant_iff (hc : SchemaBridge.Residual.ConstOn Γ obs) (q : M → A) :
-    Resolves Γ obs q ↔ SchemaBridge.Residual.ConstOn Γ q :=
-  ⟨fun h m hm m' hm' => h m hm m' hm' (hc m hm m' hm'), fun h m hm m' hm' _ => h m hm m' hm'⟩
+theorem resolves_of_constant_iff (hc : Resolves Γ (fun _ => ()) obs) (q : M → A) :
+    Resolves Γ obs q ↔ Resolves Γ (fun _ => ()) q :=
+  ⟨fun h m hm m' hm' _ => h m hm m' hm' (hc m hm m' hm' rfl), fun h m hm m' hm' _ => h m hm m' hm' rfl⟩
 
 end Gen9Recovery.Discrimination
