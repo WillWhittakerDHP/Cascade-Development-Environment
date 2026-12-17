@@ -1,0 +1,1 @@
+-- Unused (critic-1): Critic1Checks imports the original Research.B1A06.ScopeInstances.
