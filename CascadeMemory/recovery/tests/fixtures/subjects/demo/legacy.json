@@ -1,0 +1,19 @@
+{
+ "cards": {
+  "syn00001": {
+   "disposition": "partly",
+   "note": "Synthetic.",
+   "sections": [
+    "synthetic-section"
+   ]
+  },
+  "syn00009": {
+   "disposition": "incorporated",
+   "note": "Synthetic.",
+   "sections": [
+    "synthetic-section"
+   ]
+  }
+ },
+ "declarations": {}
+}
