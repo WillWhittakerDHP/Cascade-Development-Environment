@@ -290,6 +290,49 @@
    },
    "why": "A008's Excludes Γ prem ρ r was the adopted Excludes at the one-answer set {r} and Supports Γ prem ρ r was {S | IsSupport Γ prem ρ {r} Set.univ S}; every statement of the file now uses the adopted definitions at those arguments. excludes_mono was Cascade.Support.Excludes.mono and excludes_of_inconsistent was conflict_excludes_everything, so they go too. The earlier entry's 'five dependents incl. LIB-P01 bridges' does not hold: no file of the tree imports Research/A008/Obstruct.lean (import graph checked), so all 62 uses were in the one file.",
    "commit": "b4935ca34a1f9abc27d6fc17415f88deb30be901"
+  },
+  {
+   "family": "X-stable-isbisim",
+   "class": "equivalence_proof",
+   "decision": "merged",
+   "scope": "unconditional",
+   "survivor": {
+    "name": "CascadeCompanion.Refinement.IsBisim",
+    "file": "COMMISSIONS/LIB-P01/CascadeCompanion/Refinement.lean"
+   },
+   "deleted": [
+    {
+     "name": "CascadeCompanion.Refinement.Stable",
+     "file": "COMMISSIONS/LIB-P01/CascadeCompanion/Refinement.lean",
+     "kind": "definition"
+    },
+    {
+     "name": "CascadeBridge.Critic.stable_iff_back",
+     "file": "COMMISSIONS/CE-02/preserved/critic-lib-p01/COMMISSIONS/LIB-P01/bridge/CascadeBridge/Critic.lean",
+     "kind": "theorem"
+    }
+   ],
+   "bridges_deleted": [
+    "CascadeCompanion.Refinement.stable_iff_isBisim"
+   ],
+   "retained": [
+    {
+     "name": "CascadeCompanion.Refinement.isBisim_iff_blocks",
+     "why": "the characterization worth having: for a setoid, IsBisim is Paige–Tarjan stability in block form (the deleted definition's body), with stable_iff_isBisim's proof"
+    },
+    {
+     "name": "isBisim_sSup, csr_isBisim, split_eq_iff_isBisim, isBisim_le_split (Refinement); isBisim_iff_respects, isBisim_iff_back, isBisim_ker_iff_back (AgreementStability)",
+     "why": "renamed from stable_sSup, csr_stable, split_eq_iff_stable, stable_le_split, stable_iff_respects, stable_iff_back, stable_ker_iff_back: same theorems, stated with IsBisim"
+    }
+   ],
+   "callers_rewritten": {
+    "COMMISSIONS/LIB-P01/CascadeCompanion/Refinement.lean": 19,
+    "COMMISSIONS/LIB-P01/bridge/CascadeBridge/AgreementStability.lean": 10,
+    "COMMISSIONS/CE-02/preserved/critic-lib-p01/COMMISSIONS/LIB-P01/bridge/CascadeBridge/Critic.lean": 3,
+    "COMMISSIONS/CE-02/preserved/critic2-frm0001/COMMISSIONS/LIB-P01/CascadeCompanion/Critic2Checks.lean": 3
+   },
+   "why": "Stable T r was IsBisim T r for every setoid r (stable_iff_isBisim, unconditional), so stability is IsBisim at a setoid and the block form is a theorem about it. Four files use it, not eight. The two CE-02 preserved critic copies do not compile in the tree (their imports name modules by the LIB-P01 package paths); they got the rename, and in the critic-1 copy its stable_iff_back and isBisim_iff_back became one statement, so one is kept. Both copies were checked in a scratch copy with the imports corrected: they elaborate. Outside the tree: library records that cite Stable or stable_iff_isBisim by name (CARD-0015, FRM-0001 are named in the critic file) now need isBisim_iff_blocks; not changed here.",
+   "commit": "930f01f22f26a730550ecfcb2dad7d9a7ab3b4d3"
   }
  ]
 }
