@@ -2,6 +2,7 @@ import Cascade.Answer.Field
 import Cascade.Family
 import COMMISSIONS.«B3-A07».attribution.Kinds
 import Mathlib.Data.Fintype.Basic
+import Organization.Incidence
 
 /-!
 # The observational rival: report profiles, joint realizability and what identity needs
@@ -37,16 +38,19 @@ set_option autoImplicit false
 namespace CascadeResearch.A07
 
 open Cascade.Answer Cascade.Family
+open Organization.Incidence (wholesOf)
 
 section Profile
 variable {M R : Type}
 
-/-- The profile of a case: the records it satisfies. -/
-def profile (sat : M → R → Prop) (m : M) : Set R := {r | sat m r}
+/-! The **profile** of a case `m` is the set of records it satisfies, `{r | sat m r}`: the row of
+the satisfaction relation at `m`.  That row is the adopted `Organization.Incidence.wholesOf sat m`
+(the wholes a participant is incident to, read with cases for participants and records for
+wholes), so it is used here under that name and not defined again. -/
 
 /-- **Profiles are observational classes.** -/
 theorem profile_eq_iff (sat : M → R → Prop) (m m' : M) :
-    profile sat m = profile sat m' ↔ ∀ r, sat m r ↔ sat m' r := by
+    wholesOf sat m = wholesOf sat m' ↔ ∀ r, sat m r ↔ sat m' r := by
   constructor
   · intro h r; exact Set.ext_iff.1 h r
   · intro h; ext r; exact h r
@@ -57,7 +61,7 @@ def Separates (sat : M → R → Prop) (Γ : Set M) : Prop :=
 
 /-- **Profiles recover cases exactly when the records separate the family.** -/
 theorem profile_injOn_iff_separates (sat : M → R → Prop) (Γ : Set M) :
-    Set.InjOn (profile sat) Γ ↔ Separates sat Γ := by
+    Set.InjOn (wholesOf sat) Γ ↔ Separates sat Γ := by
   constructor
   · intro h m hm m' hm' hne
     by_contra hn
@@ -85,7 +89,7 @@ theorem triangle_pairwise_not_joint :
 
 /-- **Profile freedom is ordinary freedom.** -/
 theorem profile_free_iff {A : Type} (sat : M → R → Prop) (Γ : Set M) (q : M → A) :
-    FreeOf Γ q (profile sat) ↔ ∃ m ∈ Γ, ∃ m' ∈ Γ, (∀ r, sat m r ↔ sat m' r) ∧ q m ≠ q m' := by
+    FreeOf Γ q (wholesOf sat) ↔ ∃ m ∈ Γ, ∃ m' ∈ Γ, (∀ r, sat m r ↔ sat m' r) ∧ q m ≠ q m' := by
   constructor
   · rintro ⟨m, hm, m', hm', e, hne⟩; exact ⟨m, hm, m', hm', (profile_eq_iff sat m m').1 e, hne⟩
   · rintro ⟨m, hm, m', hm', e, hne⟩; exact ⟨m, hm, m', hm', (profile_eq_iff sat m m').2 e, hne⟩
@@ -115,8 +119,8 @@ def satAll (m : Fin 2) : TRec → Prop
   | .isBody b => m = b
 
 /-- **Twins collapse on attribute records.** -/
-theorem twins_collapse : profile satAttr 0 = profile satAttr 1 := by
-  ext r; cases r <;> simp [profile, satAttr, twinAttr]
+theorem twins_collapse : wholesOf satAttr 0 = wholesOf satAttr 1 := by
+  ext r; cases r <;> simp [wholesOf, satAttr, twinAttr]
 
 /-- **Identity records separate them**, and every separating record is an identity record. -/
 theorem identity_records_separate :

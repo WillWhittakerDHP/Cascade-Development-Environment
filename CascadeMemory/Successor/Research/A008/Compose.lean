@@ -1,6 +1,7 @@
 import Mathlib.Order.Preorder.Finite
 import Mathlib.Data.Set.Finite.Powerset
 import Mathlib.Logic.Equiv.Basic
+import Mathlib.Data.Stream.Defs
 
 /-!
 # A008: composing admission across a cut
@@ -568,11 +569,6 @@ theorem pviol_succ (viol : ℕ → X → Set C) (n : ℕ) (xs : ℕ → X) :
     · exact ⟨0, by omega, hc⟩
     · exact ⟨i + 1, by omega, hc⟩
 
-/-- Prepend a segment witness. -/
-def cons (x : X) (ys : ℕ → X) : ℕ → X
-  | 0 => x
-  | i + 1 => ys i
-
 /-- **Paths: the whole-path matrix is the `n`-fold product of the segment matrices.** Each step is
 the general-model `compose_adm` (`admW_iff_composed`) at the first cut, with left side the first
 segment and right side the rest of the path. -/
@@ -605,7 +601,7 @@ theorem pathMat_eq_chainMat (n : ℕ) :
     have hg : GlueCond (out 0) (inp 0) (viol 0) (fun ys : PW inp' out' n => inp' 0 (ys.1 0))
         (fun ys => out' n (ys.1 n)) (fun ys => pviol viol' n ys.1) rL rR := by
       intro x ys hxy
-      refine ⟨⟨cons x ys.1, ?_⟩, rfl, rfl, subset_rfl⟩
+      refine ⟨⟨Stream'.cons x ys.1, ?_⟩, rfl, rfl, subset_rfl⟩
       intro i hi
       rcases i with _ | i
       · exact hxy

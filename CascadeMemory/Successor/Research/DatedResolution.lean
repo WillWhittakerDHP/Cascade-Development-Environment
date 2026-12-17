@@ -1,7 +1,7 @@
 import Research.ReplacementTargetTrace
 import Research.OccupancyAttribution
 
-open B3A13.Replacement (Config repair)
+open B3A13.Replacement (Config repair TwoRoles.separate TwoRoles.Cfg)
 
 
 /-!
@@ -366,13 +366,14 @@ theorem execution_resolves (w : List (Letter R K V)) (σ : Config R K V) :
   fun i r _ _ => rigidOn_singleton σ (opHist w) r i
 
 /-- Operational instance of the record side: two admitted initial configurations differing at a
-role repaired before installation (`Witness.σ`, `Witness.σ'` of the target-trace file) leave
-the first role repair's designation non-rigid, so no constituent record resolves it. -/
+role repaired before installation (`TwoRoles.separate` of B3-A13 and `Witness.σ'` of the
+target-trace file) leave the first role repair's designation non-rigid, so no constituent record
+resolves it. -/
 theorem record_does_not_resolve :
-    ¬ RigidOn ({TargetTrace.Witness.σ, TargetTrace.Witness.σ'} : Set (TargetTrace.Witness.Cfg))
+    ¬ RigidOn ({TwoRoles.separate, TargetTrace.Witness.σ'} : Set TwoRoles.Cfg)
       (opHist TargetTrace.Witness.w) false 0 := by
   intro H
-  have := H TargetTrace.Witness.σ (by simp) TargetTrace.Witness.σ' (by simp)
+  have := H TwoRoles.separate (by simp) TargetTrace.Witness.σ' (by simp)
   revert this
   decide
 

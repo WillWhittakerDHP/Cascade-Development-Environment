@@ -285,13 +285,14 @@ theorem b_canonical : ∀ β ∈ assigns (unlistedCands Conv.S Conv.Ib) Conv.S.K
       semanticAnswer { Conv.Ib with org := Conv.S.org } Conv.qGas :=
   (stable_iff_finite _ _ _ b_fragment).1 Conv.b_witness.1
 
-/-- An unstable fragment question: "is description 0 (candidate `13`, unlisted) gas?". -/
-def Iu : Input := ⟨1, [[some 13]], Conv.S.org, [], [], [], []⟩
+/-! An unstable fragment question: "is description 0 (candidate `13`, unlisted) gas?", asked of
+the input `Conv.Ib2` (one description whose only candidate is the unlisted `13`), which (b′) asks
+the tautological question. -/
 
-theorem u_keysC : relevantKeysC Iu.toA Conv.qGas = [.constituent 2] := by
-  simp [relevantKeysC, ckeys, Conv.qGas, Iu, Input.toA]
+theorem u_keysC : relevantKeysC Conv.Ib2.toA Conv.qGas = [.constituent 2] := by
+  simp [relevantKeysC, ckeys, Conv.qGas, Conv.Ib2, Input.toA]
 
-theorem u_fragment : ∀ k ∈ relevantKeysC Iu.toA Conv.qGas, k.whole < Conv.S.classBlobBound := by
+theorem u_fragment : ∀ k ∈ relevantKeysC Conv.Ib2.toA Conv.qGas, k.whole < Conv.S.classBlobBound := by
   rw [u_keysC]; decide
 
 /-! ### Off the fragment: cell blobs break the criterion -/
@@ -321,4 +322,4 @@ end A002
 
 open A002 in
 #eval (stableCheck Conv.S Conv.Ib Conv.qGas, stableCheck Conv.S Conv.Ib2 Conv.qTaut,
-  stableCheck Conv.S Iu Conv.qGas, (assigns (unlistedCands Conv.S Iu) Conv.S.K).length)
+  stableCheck Conv.S Conv.Ib2 Conv.qGas, (assigns (unlistedCands Conv.S Conv.Ib2) Conv.S.K).length)

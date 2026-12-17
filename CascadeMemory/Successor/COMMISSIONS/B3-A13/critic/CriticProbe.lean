@@ -18,9 +18,9 @@ open B3A13.Views (Isolates isolating_injects profile)
 Independent probe of `COMMISSIONS/B3-A13/state/{Change,Views,Replacement}.lean`.  Nothing here is
 adopted.  The probe first restated the few definitions it needed; it now imports the reviewed
 modules, and the theorems it proved that `state/Bridge.lean` re-proved on the modules' own
-definitions (`revise_union`, `change_explains_of_revision`, `present_sufficient_iff`,
-`isolating_injects`, `runRepairs`, `one_step_separates`, `shelf_invisible_under_repairs`) are
-declared there once and cited here by name.
+definitions (`revise_union`, the sufficiency direction of `change_explains_revision_iff_refl`,
+`present_sufficient_iff`, `isolating_injects`, `runRepairs`, `one_step_separates`,
+`shelf_invisible_under_repairs`) are declared there once and cited here by name.
 
 * §1 Change: the module's `revise` is pointwise too; a revision with a fallback is not; change
   explains every narrowing under a reflexive law; dated but *conflicting* grounds remain

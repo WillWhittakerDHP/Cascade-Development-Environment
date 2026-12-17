@@ -11,8 +11,8 @@ import Research.A004.SeparableLaws
 * **J2** `famL_field_formula`: the released `Organization.IntegratedLaws.famL` under its three laws
   has landing field given by the formula with `A x = perspSet x ∩ interiorSet x ∩ crossSet`, the
   three laws' own per-bearer sets (`perspLaw_iff_sets`, `interiorLaw_iff_sets`,
-  `crossLaw_iff_sets`).  `A_iff_lawA` derives the hand-built `ElementField.Integrated.A` from these
-  sets; `famL_field_eq_lawFamily` shows that the situation shape is idle.
+  `crossLaw_iff_sets`).  `A_iff_lawA` derives the hand-built `ElementField.Integrated.A True` from
+  these sets; `famL_field_eq_lawFamily` shows that the situation shape is idle.
 * **J3** `amo_idle`: "at most one portion in `S`" added to `famL` leaves the landing field `{1}`
   (idle).  `impLaw_not_separable`, `imp_empties`: "if `p₂ ∈ S` then `p₁ ∈ S`" is not separable and
   empties the landing field of `famL` (formula of the separable laws: `{1}`);
@@ -119,10 +119,10 @@ theorem threeLaws_iff (c : Classif ℕ Bool ICl) :
 def sigOf (v : Bool × AClass) : Sig :=
   fun p => {k | (p = true ∧ k = Sum.inr () ∧ v.1 = true) ∨ (p = false ∧ k = Sum.inl v.2)}
 
-/-- **The hand-built instance set is derived from the laws**: `ElementField.Integrated.A x` is the
-preimage of `lawA x` under the situation-shaped signatures, and the record is `Rsig`. -/
+/-- **The hand-built instance set is derived from the laws**: `ElementField.Integrated.A True x` is
+the preimage of `lawA x` under the situation-shaped signatures, and the record is `Rsig`. -/
 theorem A_iff_lawA (x : ℕ) (v : Bool × AClass) :
-    v ∈ ElementField.Integrated.A x ↔ sigOf v ∈ lawA x := by
+    v ∈ ElementField.Integrated.A True x ↔ sigOf v ∈ lawA x := by
   obtain ⟨b, a⟩ := v
   simp only [ElementField.Integrated.A, lawA, perspSet, interiorSet, crossSet, sigOf,
     Set.mem_inter_iff, Set.mem_setOf_eq]
@@ -146,7 +146,7 @@ theorem lawReach_eq : {x | x ≠ 3 ∧ ∃ s ∈ lawA x, Rsig s} = {1} := by
     · exact absurd hr (hc.1 (hi hn))
   · rintro rfl
     refine ⟨by decide, sigOf (true, .body), (A_iff_lawA 1 _).1 ?_, by simp [Rsig, sigOf]⟩
-    exact ⟨trivial, fun h => absurd (Or.inr (Or.inl rfl)) h, fun h => absurd h (by decide)⟩
+    exact ⟨trivial, fun h => absurd (Or.inr (Or.inl rfl)) h, fun _ h => absurd h (by decide)⟩
 
 /-- **J2**: the landing field of the released law family is the field formula with the laws' own
 per-bearer sets. -/
@@ -270,9 +270,9 @@ theorem sepA_nonempty (b : ℕ) : (sepA b).Nonempty := by
   by_cases h : b = 3
   · subst h
     refine ⟨sigOf (true, .ext), (A_iff_lawA 3 _).1 ⟨rfl, fun h => absurd (Or.inr (Or.inr rfl)) h,
-      fun h => absurd h (by decide)⟩, fun _ => ?_⟩
+      fun _ h => absurd h (by decide)⟩, fun _ => ?_⟩
     simp [sigOf]
-  · refine ⟨sigOf (false, .liner), (A_iff_lawA b _).1 ⟨rfl, fun _ => rfl, fun _ => rfl⟩,
+  · refine ⟨sigOf (false, .liner), (A_iff_lawA b _).1 ⟨rfl, fun _ => rfl, fun _ _ => rfl⟩,
       fun h' => absurd h' h⟩
 
 /-- The coupled law: the separable laws with `q` exterior, and "at most one portion is in `S`". -/
@@ -292,7 +292,7 @@ theorem amo_with_ext_empties :
     · rintro x rfl
       refine ⟨by decide, sigOf (true, .body), ⟨(A_iff_lawA 1 _).1 ?_, fun h => absurd h (by decide)⟩,
         by simp [Rsig, sigOf]⟩
-      exact ⟨trivial, fun h => absurd (Or.inr (Or.inl rfl)) h, fun h => absurd h (by decide)⟩
+      exact ⟨trivial, fun h => absurd (Or.inr (Or.inl rfl)) h, fun _ h => absurd h (by decide)⟩
   refine ⟨hreach, ?_, ?_⟩
   · rw [field_lawFamily sepL sepA sepL_iff _ _
       ((exists_iff_nonempty sepL sepA sepL_iff).2 sepA_nonempty), hreach]

@@ -445,18 +445,17 @@ theorem incomparable :
     rcases comparable_of_passes A B c1.1 c2.1 p1 p2 with h | h
     exacts [n1 h, n2 h]
 
-/-- All letters shared. -/
-def S : Bool → Prop := fun _ => True
-instance : DecidablePred S := fun _ => isTrue trivial
-
+/-! All letters shared: the alphabet `all` of `Research.A010.Joint.Witness1` (with its
+decidability instance), used for both systems. -/
+open Research.A010.Joint.Witness1 (all) in
 /-- **Inconsistent cut.**  With every letter shared and `u = v = [true]`, the cut `(1,0)` is not
 consistent, and no word (realizing or not) passes through it. -/
 theorem inconsistent :
-    ¬ ConsistentCut S S [true] [true] (1, 0) ∧
-    ¬ ∃ w, PassesThrough S S w [true] [true] (1, 0) := by
-  have h : ¬ ConsistentCut S S [true] [true] (1, 0) := by
+    ¬ ConsistentCut all all [true] [true] (1, 0) ∧
+    ¬ ∃ w, PassesThrough all all w [true] [true] (1, 0) := by
+  have h : ¬ ConsistentCut all all [true] [true] (1, 0) := by
     rintro ⟨-, h⟩; revert h; decide
-  exact ⟨h, fun ⟨w, hp⟩ => h (consistent_of_passes S S ⟨by simp, by simp⟩ hp)⟩
+  exact ⟨h, fun ⟨w, hp⟩ => h (consistent_of_passes all all ⟨by simp, by simp⟩ hp)⟩
 
 /-! Hand-built example with a shared letter: alphabets `A = {0,1}`, `B = {1,2}` over `Fin 3`,
 shared `{1}`; `u = [0,1,0]`, `v = [2,1,2]`; ordered consistent cuts `(1,1) ≤ (3,2)`, passed by

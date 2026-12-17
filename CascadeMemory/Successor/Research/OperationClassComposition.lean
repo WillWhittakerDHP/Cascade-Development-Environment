@@ -203,30 +203,29 @@ theorem rep1_rep1 (σ : Pump.Cfg) : rep1 (rep1 σ) = rep1 σ := by
   refine Config.ext' rfl ?_
   simp [rep1, repair]
 
-/-- Occupant 0, conditions (false, true). -/
-def a : Pump.Cfg := ⟨fun _ => 0, ![false, true]⟩
-/-- Occupant 1, conditions (true, false). -/
+/-- Occupant 1, conditions (true, false).  The other configuration of the witness is the pump's
+`Pump.start`: occupant 0, conditions (false, true). -/
 def b : Pump.Cfg := ⟨fun _ => 1, ![true, false]⟩
 
-theorem fut_rep1 : Fut rep1Act a b := by
+theorem fut_rep1 : Fut rep1Act Pump.start b := by
   refine fut_of_invariant _
     (fun σ σ' => roleState σ = roleState σ' ∧ roleState (rep1 σ) = roleState (rep1 σ'))
-    (fun _ _ h => h.1) ?_ a b ⟨?_, ?_⟩
+    (fun _ _ h => h.1) ?_ Pump.start b ⟨?_, ?_⟩
   · rintro _ σ σ' ⟨_, h2⟩
     exact ⟨h2, by simp only [rep1Act, rep1_rep1]; exact h2⟩
   · funext u; rfl
   · funext u; cases u; decide
 
-theorem fut_swap : Fut swapAct a b := by
+theorem fut_swap : Fut swapAct Pump.start b := by
   refine fut_of_invariant _
     (fun σ σ' => roleState σ = roleState σ' ∧ roleState (swap σ) = roleState (swap σ'))
-    (fun _ _ h => h.1) ?_ a b ⟨?_, ?_⟩
+    (fun _ _ h => h.1) ?_ Pump.start b ⟨?_, ?_⟩
   · rintro _ σ σ' ⟨h1, h2⟩
     exact ⟨h2, by simp only [swapAct, swap_swap]; exact h1⟩
   · funext u; rfl
   · funext u; cases u; decide
 
-theorem not_fut_joint : ¬ Fut (Sum.elim rep1Act swapAct) a b := by
+theorem not_fut_joint : ¬ Fut (Sum.elim rep1Act swapAct) Pump.start b := by
   intro h
   have := congrFun (h [Sum.inr (), Sum.inl ()]) ()
   revert this
@@ -234,7 +233,8 @@ theorem not_fut_joint : ¬ Fut (Sum.elim rep1Act swapAct) a b := by
 
 /-- **Component-locality does not give composition**: each operation reads and writes a single
 component, yet the joint future equivalence is strictly finer than the intersection. -/
-theorem strict : (Fut rep1Act a b ∧ Fut swapAct a b) ∧ ¬ Fut (Sum.elim rep1Act swapAct) a b :=
+theorem strict : (Fut rep1Act Pump.start b ∧ Fut swapAct Pump.start b) ∧
+    ¬ Fut (Sum.elim rep1Act swapAct) Pump.start b :=
   ⟨⟨fut_rep1, fut_swap⟩, not_fut_joint⟩
 
 end SwapWitness
