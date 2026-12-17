@@ -181,7 +181,9 @@ namespace XorAxis
 def s : Bool × Bool → Bool := Prod.fst
 def q : Bool × Bool → Bool := fun m => xor m.1 m.2
 def o₁ : Bool × Bool → Bool := Prod.snd
-def o₂ : Bool × Bool → Bool := fun m => xor m.1 m.2
+
+/-! Two axes complete `s`: the second coordinate `o₁`, and the question `q` itself (the xor of the
+two coordinates), which always does (`resolves_self_pair`).  Neither is a function of the other. -/
 
 theorem completes₁ : Resolves Set.univ (fun m => (s m, o₁ m)) q := by
   rintro ⟨a, b⟩ - ⟨c, d⟩ - h
@@ -189,26 +191,24 @@ theorem completes₁ : Resolves Set.univ (fun m => (s m, o₁ m)) q := by
   obtain ⟨rfl, rfl⟩ := h
   rfl
 
-theorem completes₂ : Resolves Set.univ (fun m => (s m, o₂ m)) q := by
-  rintro ⟨a, b⟩ - ⟨c, d⟩ - h
-  simp only [s, o₂, Prod.mk.injEq] at h
-  exact h.2
+theorem completes₂ : Resolves Set.univ (fun m => (s m, q m)) q :=
+  resolves_self_pair Set.univ s q
 
-/-- `o₂` does not factor through `o₁`. -/
-theorem o₂_not_through_o₁ : ¬ ∃ f : Bool → Bool, ∀ m, o₂ m = f (o₁ m) := by
+/-- `q` does not factor through `o₁`. -/
+theorem q_not_through_o₁ : ¬ ∃ f : Bool → Bool, ∀ m, q m = f (o₁ m) := by
   rintro ⟨f, hf⟩
   have h1 := hf (false, false)
   have h2 := hf (true, false)
-  simp only [o₁, o₂] at h1 h2
+  simp only [o₁, q] at h1 h2
   rw [← h1] at h2
   exact absurd h2 (by decide)
 
-/-- `o₁` does not factor through `o₂`. -/
-theorem o₁_not_through_o₂ : ¬ ∃ f : Bool → Bool, ∀ m, o₁ m = f (o₂ m) := by
+/-- `o₁` does not factor through `q`. -/
+theorem o₁_not_through_q : ¬ ∃ f : Bool → Bool, ∀ m, o₁ m = f (q m) := by
   rintro ⟨f, hf⟩
   have h1 := hf (false, false)
   have h2 := hf (true, true)
-  simp only [o₁, o₂] at h1 h2
+  simp only [o₁, q] at h1 h2
   rw [show xor true true = xor false false from rfl, ← h1] at h2
   exact absurd h2 (by decide)
 
@@ -218,20 +218,20 @@ theorem not_constant {C : Type} (c : C) : ¬ Resolves Set.univ (fun m => (s m, c
   have := h (false, false) trivial (false, true) trivial rfl
   exact absurd this (by decide)
 
-/-- What is unique is the joint refinement: both completions have exactly the kernel of `(s, q)`. -/
+/-- What is unique is the joint refinement: both completions have exactly the kernel of `(s, q)`
+(for the completion by `q` itself this is the identity). -/
 theorem joint_kernels_equal (x y : Bool × Bool) :
-    ((s x, o₁ x) = (s y, o₁ y) ↔ (s x, q x) = (s y, q y)) ∧
-    ((s x, o₂ x) = (s y, o₂ y) ↔ (s x, q x) = (s y, q y)) := by
+    ((s x, o₁ x) = (s y, o₁ y) ↔ (s x, q x) = (s y, q y)) := by
   obtain ⟨a, b⟩ := x
   obtain ⟨c, d⟩ := y
   cases a <;> cases b <;> cases c <;> cases d <;> decide
 
 /-- Item 6 assembled. -/
 theorem not_unique :
-    Resolves Set.univ (fun m => (s m, o₁ m)) q ∧ Resolves Set.univ (fun m => (s m, o₂ m)) q ∧
-    (¬ ∃ f : Bool → Bool, ∀ m, o₂ m = f (o₁ m)) ∧ (¬ ∃ f : Bool → Bool, ∀ m, o₁ m = f (o₂ m)) ∧
+    Resolves Set.univ (fun m => (s m, o₁ m)) q ∧ Resolves Set.univ (fun m => (s m, q m)) q ∧
+    (¬ ∃ f : Bool → Bool, ∀ m, q m = f (o₁ m)) ∧ (¬ ∃ f : Bool → Bool, ∀ m, o₁ m = f (q m)) ∧
     (∀ (C : Type) (c : C), ¬ Resolves Set.univ (fun m => (s m, c)) q) :=
-  ⟨completes₁, completes₂, o₂_not_through_o₁, o₁_not_through_o₂, fun _ c => not_constant c⟩
+  ⟨completes₁, completes₂, q_not_through_o₁, o₁_not_through_q, fun _ c => not_constant c⟩
 
 end XorAxis
 
