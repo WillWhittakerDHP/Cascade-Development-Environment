@@ -315,7 +315,7 @@
    "why": "stale and snapshot were the same policy term, proved equal by rfl; one definition now carries both descriptions in its docstring and Target 4 says so; correction_needs_policy loses the conjunct that repeated the stale one.",
    "class": "equivalence_proof",
    "scope": "unconditional",
-   "commit": "PENDING"
+   "commit": "bf88b4891c7b9807460bf8076f1eae1dd7eacd17"
   },
   {
    "family": "S-a74583121eace37e",
@@ -339,7 +339,7 @@
    "why": "the same statement once snapshot is stale",
    "class": "duplicate_statement",
    "scope": "n/a",
-   "commit": "PENDING"
+   "commit": "bf88b4891c7b9807460bf8076f1eae1dd7eacd17"
   },
   {
    "family": "S-3dade55fa82ce2d0",
@@ -368,7 +368,7 @@
    "why": "hN (Target 3) was Target 2's history hL, declared again in the same namespace with the same family theorem; Target 3 now uses hL.",
    "class": "duplicate_statement",
    "scope": "n/a",
-   "commit": "PENDING"
+   "commit": "bf88b4891c7b9807460bf8076f1eae1dd7eacd17"
   },
   {
    "family": "E-30b34d0240d30389",
@@ -415,7 +415,7 @@
    "why": "CharAd was the slice condition given a name and then proved equivalent to adaptive settling; the operational notion is the definition and the slice condition is its theorem. The finder proposed CharAd as survivor (more users); the settling notion is the one the file is about and the one other notions (InW, LateSettle) are built from. charFix_imp_charAd became adSettle_of_fixSettle restated and went; card_charAd is the proof of card_adSettle.",
    "class": "equivalence_proof",
    "scope": "unconditional",
-   "commit": "PENDING"
+   "commit": "bf88b4891c7b9807460bf8076f1eae1dd7eacd17"
   },
   {
    "family": "E-856fe553b4714595",
@@ -468,7 +468,7 @@
    "why": "CharFix was the uniform slice condition given a name and proved equivalent to settling by a fixed plan; one definition (FixSettle), the condition as its theorem.",
    "class": "equivalence_proof",
    "scope": "unconditional",
-   "commit": "PENDING"
+   "commit": "bf88b4891c7b9807460bf8076f1eae1dd7eacd17"
   },
   {
    "family": "E-b1d332ed23b527f1",
@@ -486,7 +486,7 @@
    "callers_rewritten": {},
    "why": "LateSettle k is a family indexed by the delay; it equals FixSettle only for k ≥ 1. At k = 0 (`LateStrat.disclose`: the first coordinate is disclosed before any test) it is adaptive settling after disclosure, which the witness `w` (witness_adSettle, witness_not_fixSettle; settleable_before_B) separates from FixSettle. Different notions off the condition, and the collapse for k ≥ 1 is the theorem.",
    "class": "equivalence_proof",
-   "commit": "PENDING"
+   "commit": "bf88b4891c7b9807460bf8076f1eae1dd7eacd17"
   },
   {
    "family": "E-50315952e709f86e",
@@ -519,7 +519,7 @@
    "why": "Preserving the convention on bivalent inputs was proved equivalent, with no hypothesis, to preserving bivalence; bivalence preservation is the primitive, used notion and stays the definition.",
    "class": "equivalence_proof",
    "scope": "unconditional",
-   "commit": "PENDING"
+   "commit": "bf88b4891c7b9807460bf8076f1eae1dd7eacd17"
   },
   {
    "family": "E-862e68c9bc377ba6",
@@ -552,7 +552,7 @@
    "why": "condA was proved equal to G outright; G is the definition and the conditional-duty description is a theorem about it.",
    "class": "equivalence_proof",
    "scope": "unconditional",
-   "commit": "PENDING"
+   "commit": "bf88b4891c7b9807460bf8076f1eae1dd7eacd17"
   },
   {
    "family": "C-3a575d6c8dba00a6",
@@ -579,7 +579,7 @@
    "why": "two converse implications with no callers, stated once as the iff",
    "class": "converse_implications",
    "scope": "unconditional",
-   "commit": "PENDING"
+   "commit": "bf88b4891c7b9807460bf8076f1eae1dd7eacd17"
   },
   {
    "family": "E-d91ccc446daf3806",
@@ -595,6 +595,750 @@
    "callers_rewritten": {},
    "why": "Not two definitions: the lead is the lemma that a projection is empty when no letter is in the alphabet (now one side of proj_eq_nil_iff). A value of proj on a class of words, nothing to unify.",
    "class": "equivalence_proof",
+   "commit": "bf88b4891c7b9807460bf8076f1eae1dd7eacd17"
+  },
+  {
+   "family": "D-10e60976753d4f1f",
+   "decision": "merged",
+   "survivor": {
+    "name": "CrossedCuts.rowAnd",
+    "file": "CascadeMemory/Successor/Research/CrossedCuts.lean"
+   },
+   "deleted": [
+    {
+     "name": "CrossedCuts.rowAnd",
+     "file": "CascadeMemory/Successor/Research/CrossedCutsCopy.lean",
+     "kind": "definition"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {
+    "CascadeMemory/Successor/Research/CrossedCutsCopy.lean": 1
+   },
+   "why": "CrossedCutsCopy.lean was a verbatim copy of CrossedCuts.lean plus one critic theorem; it now imports CrossedCuts.lean and holds only three_cases_anti and the axiom audit.",
+   "class": "definitional_copy",
+   "scope": "n/a",
+   "commit": "PENDING"
+  },
+  {
+   "family": "D-13254e654ffc4217",
+   "decision": "merged",
+   "survivor": {
+    "name": "CrossedCuts.Sharp.readAt",
+    "file": "CascadeMemory/Successor/Research/CrossedCuts.lean"
+   },
+   "deleted": [
+    {
+     "name": "CrossedCuts.Sharp.readAt",
+     "file": "CascadeMemory/Successor/Research/CrossedCutsCopy.lean",
+     "kind": "definition"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {
+    "CascadeMemory/Successor/Research/CrossedCutsCopy.lean": 1
+   },
+   "why": "CrossedCutsCopy.lean was a verbatim copy of CrossedCuts.lean plus one critic theorem; it now imports CrossedCuts.lean and holds only three_cases_anti and the axiom audit.",
+   "class": "definitional_copy",
+   "scope": "n/a",
+   "commit": "PENDING"
+  },
+  {
+   "family": "D-1704f798abc2704c",
+   "decision": "merged",
+   "survivor": {
+    "name": "_private.Research.CrossedCuts.0.CrossedCuts.Sharp.s",
+    "file": "CascadeMemory/Successor/Research/CrossedCuts.lean"
+   },
+   "deleted": [
+    {
+     "name": "_private.Research.CrossedCutsCopy.0.CrossedCuts.Sharp.s",
+     "file": "CascadeMemory/Successor/Research/CrossedCutsCopy.lean",
+     "kind": "definition"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {
+    "CascadeMemory/Successor/Research/CrossedCutsCopy.lean": 1
+   },
+   "why": "CrossedCutsCopy.lean was a verbatim copy of CrossedCuts.lean plus one critic theorem; it now imports CrossedCuts.lean and holds only three_cases_anti and the axiom audit.",
+   "class": "definitional_copy",
+   "scope": "n/a",
+   "commit": "PENDING"
+  },
+  {
+   "family": "D-47e97b7e698bbcd7",
+   "decision": "merged",
+   "survivor": {
+    "name": "_private.Research.CrossedCuts.0.CrossedCuts.Sharp.f₁",
+    "file": "CascadeMemory/Successor/Research/CrossedCuts.lean"
+   },
+   "deleted": [
+    {
+     "name": "_private.Research.CrossedCutsCopy.0.CrossedCuts.Sharp.f₁",
+     "file": "CascadeMemory/Successor/Research/CrossedCutsCopy.lean",
+     "kind": "definition"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {
+    "CascadeMemory/Successor/Research/CrossedCutsCopy.lean": 1
+   },
+   "why": "CrossedCutsCopy.lean was a verbatim copy of CrossedCuts.lean plus one critic theorem; it now imports CrossedCuts.lean and holds only three_cases_anti and the axiom audit.",
+   "class": "definitional_copy",
+   "scope": "n/a",
+   "commit": "PENDING"
+  },
+  {
+   "family": "D-7572252a790574e5",
+   "decision": "merged",
+   "survivor": {
+    "name": "CrossedCuts.Diagonal",
+    "file": "CascadeMemory/Successor/Research/CrossedCuts.lean"
+   },
+   "deleted": [
+    {
+     "name": "CrossedCuts.Diagonal",
+     "file": "CascadeMemory/Successor/Research/CrossedCutsCopy.lean",
+     "kind": "definition"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {
+    "CascadeMemory/Successor/Research/CrossedCutsCopy.lean": 1
+   },
+   "why": "CrossedCutsCopy.lean was a verbatim copy of CrossedCuts.lean plus one critic theorem; it now imports CrossedCuts.lean and holds only three_cases_anti and the axiom audit.",
+   "class": "definitional_copy",
+   "scope": "n/a",
+   "commit": "PENDING"
+  },
+  {
+   "family": "D-757523e9ec3ebebb",
+   "decision": "merged",
+   "survivor": {
+    "name": "CrossedCuts.Sharp.Row",
+    "file": "CascadeMemory/Successor/Research/CrossedCuts.lean"
+   },
+   "deleted": [
+    {
+     "name": "CrossedCuts.Sharp.Row",
+     "file": "CascadeMemory/Successor/Research/CrossedCutsCopy.lean",
+     "kind": "abbrev"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {
+    "CascadeMemory/Successor/Research/CrossedCutsCopy.lean": 1
+   },
+   "why": "CrossedCutsCopy.lean was a verbatim copy of CrossedCuts.lean plus one critic theorem; it now imports CrossedCuts.lean and holds only three_cases_anti and the axiom audit.",
+   "class": "definitional_copy",
+   "scope": "n/a",
+   "commit": "PENDING"
+  },
+  {
+   "family": "D-7d77ffdcd0deca81",
+   "decision": "merged",
+   "survivor": {
+    "name": "_private.Research.CrossedCuts.0.CrossedCuts.Sharp.g₂",
+    "file": "CascadeMemory/Successor/Research/CrossedCuts.lean"
+   },
+   "deleted": [
+    {
+     "name": "_private.Research.CrossedCutsCopy.0.CrossedCuts.Sharp.g₂",
+     "file": "CascadeMemory/Successor/Research/CrossedCutsCopy.lean",
+     "kind": "definition"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {
+    "CascadeMemory/Successor/Research/CrossedCutsCopy.lean": 1
+   },
+   "why": "CrossedCutsCopy.lean was a verbatim copy of CrossedCuts.lean plus one critic theorem; it now imports CrossedCuts.lean and holds only three_cases_anti and the axiom audit.",
+   "class": "definitional_copy",
+   "scope": "n/a",
+   "commit": "PENDING"
+  },
+  {
+   "family": "D-88f7315acc1353f8",
+   "decision": "merged",
+   "survivor": {
+    "name": "CrossedCuts.Sharp.Verdict",
+    "file": "CascadeMemory/Successor/Research/CrossedCuts.lean"
+   },
+   "deleted": [
+    {
+     "name": "CrossedCuts.Sharp.Verdict",
+     "file": "CascadeMemory/Successor/Research/CrossedCutsCopy.lean",
+     "kind": "abbrev"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {
+    "CascadeMemory/Successor/Research/CrossedCutsCopy.lean": 1
+   },
+   "why": "CrossedCutsCopy.lean was a verbatim copy of CrossedCuts.lean plus one critic theorem; it now imports CrossedCuts.lean and holds only three_cases_anti and the axiom audit.",
+   "class": "definitional_copy",
+   "scope": "n/a",
+   "commit": "PENDING"
+  },
+  {
+   "family": "D-8c3d1f0afbdd9907",
+   "decision": "merged",
+   "survivor": {
+    "name": "_private.Research.CrossedCuts.0.CrossedCuts.Sharp.r",
+    "file": "CascadeMemory/Successor/Research/CrossedCuts.lean"
+   },
+   "deleted": [
+    {
+     "name": "_private.Research.CrossedCutsCopy.0.CrossedCuts.Sharp.r",
+     "file": "CascadeMemory/Successor/Research/CrossedCutsCopy.lean",
+     "kind": "definition"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {
+    "CascadeMemory/Successor/Research/CrossedCutsCopy.lean": 1
+   },
+   "why": "CrossedCutsCopy.lean was a verbatim copy of CrossedCuts.lean plus one critic theorem; it now imports CrossedCuts.lean and holds only three_cases_anti and the axiom audit.",
+   "class": "definitional_copy",
+   "scope": "n/a",
+   "commit": "PENDING"
+  },
+  {
+   "family": "D-96e1193463a318d4",
+   "decision": "merged",
+   "survivor": {
+    "name": "CrossedCuts.Sharp.second",
+    "file": "CascadeMemory/Successor/Research/CrossedCuts.lean"
+   },
+   "deleted": [
+    {
+     "name": "CrossedCuts.Sharp.second",
+     "file": "CascadeMemory/Successor/Research/CrossedCutsCopy.lean",
+     "kind": "definition"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {
+    "CascadeMemory/Successor/Research/CrossedCutsCopy.lean": 1
+   },
+   "why": "CrossedCutsCopy.lean was a verbatim copy of CrossedCuts.lean plus one critic theorem; it now imports CrossedCuts.lean and holds only three_cases_anti and the axiom audit.",
+   "class": "definitional_copy",
+   "scope": "n/a",
+   "commit": "PENDING"
+  },
+  {
+   "family": "D-a17b8b5acd30d8ac",
+   "decision": "merged",
+   "survivor": {
+    "name": "CrossedCuts.Triple",
+    "file": "CascadeMemory/Successor/Research/CrossedCuts.lean"
+   },
+   "deleted": [
+    {
+     "name": "CrossedCuts.Triple",
+     "file": "CascadeMemory/Successor/Research/CrossedCutsCopy.lean",
+     "kind": "definition"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {
+    "CascadeMemory/Successor/Research/CrossedCutsCopy.lean": 1
+   },
+   "why": "CrossedCutsCopy.lean was a verbatim copy of CrossedCuts.lean plus one critic theorem; it now imports CrossedCuts.lean and holds only three_cases_anti and the axiom audit.",
+   "class": "definitional_copy",
+   "scope": "n/a",
+   "commit": "PENDING"
+  },
+  {
+   "family": "D-ae2108e643ab15e3",
+   "decision": "merged",
+   "survivor": {
+    "name": "_private.Research.CrossedCuts.0.CrossedCuts.Sharp.f₂",
+    "file": "CascadeMemory/Successor/Research/CrossedCuts.lean"
+   },
+   "deleted": [
+    {
+     "name": "_private.Research.CrossedCutsCopy.0.CrossedCuts.Sharp.f₂",
+     "file": "CascadeMemory/Successor/Research/CrossedCutsCopy.lean",
+     "kind": "definition"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {
+    "CascadeMemory/Successor/Research/CrossedCutsCopy.lean": 1
+   },
+   "why": "CrossedCutsCopy.lean was a verbatim copy of CrossedCuts.lean plus one critic theorem; it now imports CrossedCuts.lean and holds only three_cases_anti and the axiom audit.",
+   "class": "definitional_copy",
+   "scope": "n/a",
+   "commit": "PENDING"
+  },
+  {
+   "family": "D-b3cbdcc26fb263c4",
+   "decision": "merged",
+   "survivor": {
+    "name": "CrossedCuts.Sharp.Fits",
+    "file": "CascadeMemory/Successor/Research/CrossedCuts.lean"
+   },
+   "deleted": [
+    {
+     "name": "CrossedCuts.Sharp.Fits",
+     "file": "CascadeMemory/Successor/Research/CrossedCutsCopy.lean",
+     "kind": "definition"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {
+    "CascadeMemory/Successor/Research/CrossedCutsCopy.lean": 1
+   },
+   "why": "CrossedCutsCopy.lean was a verbatim copy of CrossedCuts.lean plus one critic theorem; it now imports CrossedCuts.lean and holds only three_cases_anti and the axiom audit.",
+   "class": "definitional_copy",
+   "scope": "n/a",
+   "commit": "PENDING"
+  },
+  {
+   "family": "D-c089699fe567dad5",
+   "decision": "merged",
+   "survivor": {
+    "name": "_private.Research.CrossedCuts.0.CrossedCuts.Sharp.f₃",
+    "file": "CascadeMemory/Successor/Research/CrossedCuts.lean"
+   },
+   "deleted": [
+    {
+     "name": "_private.Research.CrossedCutsCopy.0.CrossedCuts.Sharp.f₃",
+     "file": "CascadeMemory/Successor/Research/CrossedCutsCopy.lean",
+     "kind": "definition"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {
+    "CascadeMemory/Successor/Research/CrossedCutsCopy.lean": 1
+   },
+   "why": "CrossedCutsCopy.lean was a verbatim copy of CrossedCuts.lean plus one critic theorem; it now imports CrossedCuts.lean and holds only three_cases_anti and the axiom audit.",
+   "class": "definitional_copy",
+   "scope": "n/a",
+   "commit": "PENDING"
+  },
+  {
+   "family": "D-c28379ee95fbf95c",
+   "decision": "merged",
+   "survivor": {
+    "name": "CrossedCuts.colOr",
+    "file": "CascadeMemory/Successor/Research/CrossedCuts.lean"
+   },
+   "deleted": [
+    {
+     "name": "CrossedCuts.colOr",
+     "file": "CascadeMemory/Successor/Research/CrossedCutsCopy.lean",
+     "kind": "definition"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {
+    "CascadeMemory/Successor/Research/CrossedCutsCopy.lean": 1
+   },
+   "why": "CrossedCutsCopy.lean was a verbatim copy of CrossedCuts.lean plus one critic theorem; it now imports CrossedCuts.lean and holds only three_cases_anti and the axiom audit.",
+   "class": "definitional_copy",
+   "scope": "n/a",
+   "commit": "PENDING"
+  },
+  {
+   "family": "D-c5955019eb2be4e3",
+   "decision": "merged",
+   "survivor": {
+    "name": "_private.Research.CrossedCuts.0.CrossedCuts.Sharp.v",
+    "file": "CascadeMemory/Successor/Research/CrossedCuts.lean"
+   },
+   "deleted": [
+    {
+     "name": "_private.Research.CrossedCutsCopy.0.CrossedCuts.Sharp.v",
+     "file": "CascadeMemory/Successor/Research/CrossedCutsCopy.lean",
+     "kind": "definition"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {
+    "CascadeMemory/Successor/Research/CrossedCutsCopy.lean": 1
+   },
+   "why": "CrossedCutsCopy.lean was a verbatim copy of CrossedCuts.lean plus one critic theorem; it now imports CrossedCuts.lean and holds only three_cases_anti and the axiom audit.",
+   "class": "definitional_copy",
+   "scope": "n/a",
+   "commit": "PENDING"
+  },
+  {
+   "family": "D-dbc9513ee4a5b81b",
+   "decision": "merged",
+   "survivor": {
+    "name": "_private.Research.CrossedCuts.0.CrossedCuts.Sharp.g₁",
+    "file": "CascadeMemory/Successor/Research/CrossedCuts.lean"
+   },
+   "deleted": [
+    {
+     "name": "_private.Research.CrossedCutsCopy.0.CrossedCuts.Sharp.g₁",
+     "file": "CascadeMemory/Successor/Research/CrossedCutsCopy.lean",
+     "kind": "definition"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {
+    "CascadeMemory/Successor/Research/CrossedCutsCopy.lean": 1
+   },
+   "why": "CrossedCutsCopy.lean was a verbatim copy of CrossedCuts.lean plus one critic theorem; it now imports CrossedCuts.lean and holds only three_cases_anti and the axiom audit.",
+   "class": "definitional_copy",
+   "scope": "n/a",
+   "commit": "PENDING"
+  },
+  {
+   "family": "D-df7e9cc31c8ce210",
+   "decision": "merged",
+   "survivor": {
+    "name": "_private.Research.CrossedCuts.0.CrossedCuts.Sharp.g₃",
+    "file": "CascadeMemory/Successor/Research/CrossedCuts.lean"
+   },
+   "deleted": [
+    {
+     "name": "_private.Research.CrossedCutsCopy.0.CrossedCuts.Sharp.g₃",
+     "file": "CascadeMemory/Successor/Research/CrossedCutsCopy.lean",
+     "kind": "definition"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {
+    "CascadeMemory/Successor/Research/CrossedCutsCopy.lean": 1
+   },
+   "why": "CrossedCutsCopy.lean was a verbatim copy of CrossedCuts.lean plus one critic theorem; it now imports CrossedCuts.lean and holds only three_cases_anti and the axiom audit.",
+   "class": "definitional_copy",
+   "scope": "n/a",
+   "commit": "PENDING"
+  },
+  {
+   "family": "D-e90a2d4366928e29",
+   "decision": "merged",
+   "survivor": {
+    "name": "_private.Research.CrossedCuts.0.CrossedCuts.Sharp.agree",
+    "file": "CascadeMemory/Successor/Research/CrossedCuts.lean"
+   },
+   "deleted": [
+    {
+     "name": "_private.Research.CrossedCutsCopy.0.CrossedCuts.Sharp.agree",
+     "file": "CascadeMemory/Successor/Research/CrossedCutsCopy.lean",
+     "kind": "definition"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {
+    "CascadeMemory/Successor/Research/CrossedCutsCopy.lean": 1
+   },
+   "why": "CrossedCutsCopy.lean was a verbatim copy of CrossedCuts.lean plus one critic theorem; it now imports CrossedCuts.lean and holds only three_cases_anti and the axiom audit.",
+   "class": "definitional_copy",
+   "scope": "n/a",
+   "commit": "PENDING"
+  },
+  {
+   "family": "D-ea0ddf8fccc7eb66",
+   "decision": "merged",
+   "survivor": {
+    "name": "CrossedCuts.Sharp.Test",
+    "file": "CascadeMemory/Successor/Research/CrossedCuts.lean"
+   },
+   "deleted": [
+    {
+     "name": "CrossedCuts.Sharp.Test",
+     "file": "CascadeMemory/Successor/Research/CrossedCutsCopy.lean",
+     "kind": "abbrev"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {
+    "CascadeMemory/Successor/Research/CrossedCutsCopy.lean": 1
+   },
+   "why": "CrossedCutsCopy.lean was a verbatim copy of CrossedCuts.lean plus one critic theorem; it now imports CrossedCuts.lean and holds only three_cases_anti and the axiom audit.",
+   "class": "definitional_copy",
+   "scope": "n/a",
+   "commit": "PENDING"
+  },
+  {
+   "family": "D-f53e2b3cae6366ee",
+   "decision": "merged",
+   "survivor": {
+    "name": "_private.Research.CrossedCuts.0.CrossedCuts.Sharp.u",
+    "file": "CascadeMemory/Successor/Research/CrossedCuts.lean"
+   },
+   "deleted": [
+    {
+     "name": "_private.Research.CrossedCutsCopy.0.CrossedCuts.Sharp.u",
+     "file": "CascadeMemory/Successor/Research/CrossedCutsCopy.lean",
+     "kind": "definition"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {
+    "CascadeMemory/Successor/Research/CrossedCutsCopy.lean": 1
+   },
+   "why": "CrossedCutsCopy.lean was a verbatim copy of CrossedCuts.lean plus one critic theorem; it now imports CrossedCuts.lean and holds only three_cases_anti and the axiom audit.",
+   "class": "definitional_copy",
+   "scope": "n/a",
+   "commit": "PENDING"
+  },
+  {
+   "family": "S-032b69686b2c33e2",
+   "decision": "merged",
+   "survivor": {
+    "name": "_private.Research.CrossedCuts.0.CrossedCuts.Sharp.row_second",
+    "file": "CascadeMemory/Successor/Research/CrossedCuts.lean"
+   },
+   "deleted": [
+    {
+     "name": "_private.Research.CrossedCutsCopy.0.CrossedCuts.Sharp.row_second",
+     "file": "CascadeMemory/Successor/Research/CrossedCutsCopy.lean",
+     "kind": "theorem"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {
+    "CascadeMemory/Successor/Research/CrossedCutsCopy.lean": 1
+   },
+   "why": "CrossedCutsCopy.lean was a verbatim copy of CrossedCuts.lean plus one critic theorem; it now imports CrossedCuts.lean and holds only three_cases_anti and the axiom audit.",
+   "class": "duplicate_statement",
+   "scope": "n/a",
+   "commit": "PENDING"
+  },
+  {
+   "family": "S-24a07c0a4ded66b4",
+   "decision": "merged",
+   "survivor": {
+    "name": "_private.Research.CrossedCuts.0.CrossedCuts.Sharp.common",
+    "file": "CascadeMemory/Successor/Research/CrossedCuts.lean"
+   },
+   "deleted": [
+    {
+     "name": "_private.Research.CrossedCutsCopy.0.CrossedCuts.Sharp.common",
+     "file": "CascadeMemory/Successor/Research/CrossedCutsCopy.lean",
+     "kind": "theorem"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {
+    "CascadeMemory/Successor/Research/CrossedCutsCopy.lean": 1
+   },
+   "why": "CrossedCutsCopy.lean was a verbatim copy of CrossedCuts.lean plus one critic theorem; it now imports CrossedCuts.lean and holds only three_cases_anti and the axiom audit.",
+   "class": "duplicate_statement",
+   "scope": "n/a",
+   "commit": "PENDING"
+  },
+  {
+   "family": "S-2550723bc5dd56dc",
+   "decision": "merged",
+   "survivor": {
+    "name": "CrossedCuts.Sharp.two_insufficient",
+    "file": "CascadeMemory/Successor/Research/CrossedCuts.lean"
+   },
+   "deleted": [
+    {
+     "name": "CrossedCuts.Sharp.two_insufficient",
+     "file": "CascadeMemory/Successor/Research/CrossedCutsCopy.lean",
+     "kind": "theorem"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {
+    "CascadeMemory/Successor/Research/CrossedCutsCopy.lean": 1
+   },
+   "why": "CrossedCutsCopy.lean was a verbatim copy of CrossedCuts.lean plus one critic theorem; it now imports CrossedCuts.lean and holds only three_cases_anti and the axiom audit.",
+   "class": "duplicate_statement",
+   "scope": "n/a",
+   "commit": "PENDING"
+  },
+  {
+   "family": "S-342372421a3d2d8c",
+   "decision": "merged",
+   "survivor": {
+    "name": "_private.Research.CrossedCuts.0.CrossedCuts.Sharp.col_second",
+    "file": "CascadeMemory/Successor/Research/CrossedCuts.lean"
+   },
+   "deleted": [
+    {
+     "name": "_private.Research.CrossedCutsCopy.0.CrossedCuts.Sharp.col_second",
+     "file": "CascadeMemory/Successor/Research/CrossedCutsCopy.lean",
+     "kind": "theorem"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {
+    "CascadeMemory/Successor/Research/CrossedCutsCopy.lean": 1
+   },
+   "why": "CrossedCutsCopy.lean was a verbatim copy of CrossedCuts.lean plus one critic theorem; it now imports CrossedCuts.lean and holds only three_cases_anti and the axiom audit.",
+   "class": "duplicate_statement",
+   "scope": "n/a",
+   "commit": "PENDING"
+  },
+  {
+   "family": "S-35cee02feccd3fb6",
+   "decision": "merged",
+   "survivor": {
+    "name": "_private.Research.CrossedCuts.0.CrossedCuts.and_rule",
+    "file": "CascadeMemory/Successor/Research/CrossedCuts.lean"
+   },
+   "deleted": [
+    {
+     "name": "_private.Research.CrossedCutsCopy.0.CrossedCuts.and_rule",
+     "file": "CascadeMemory/Successor/Research/CrossedCutsCopy.lean",
+     "kind": "theorem"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {
+    "CascadeMemory/Successor/Research/CrossedCutsCopy.lean": 1
+   },
+   "why": "CrossedCutsCopy.lean was a verbatim copy of CrossedCuts.lean plus one critic theorem; it now imports CrossedCuts.lean and holds only three_cases_anti and the axiom audit.",
+   "class": "duplicate_statement",
+   "scope": "n/a",
+   "commit": "PENDING"
+  },
+  {
+   "family": "S-54dee6b4b15cef65",
+   "decision": "merged",
+   "survivor": {
+    "name": "CrossedCuts.Sharp.adaptive_two",
+    "file": "CascadeMemory/Successor/Research/CrossedCuts.lean"
+   },
+   "deleted": [
+    {
+     "name": "CrossedCuts.Sharp.adaptive_two",
+     "file": "CascadeMemory/Successor/Research/CrossedCutsCopy.lean",
+     "kind": "theorem"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {
+    "CascadeMemory/Successor/Research/CrossedCutsCopy.lean": 1
+   },
+   "why": "CrossedCutsCopy.lean was a verbatim copy of CrossedCuts.lean plus one critic theorem; it now imports CrossedCuts.lean and holds only three_cases_anti and the axiom audit.",
+   "class": "duplicate_statement",
+   "scope": "n/a",
+   "commit": "PENDING"
+  },
+  {
+   "family": "S-75da02bac9148678",
+   "decision": "merged",
+   "survivor": {
+    "name": "CrossedCuts.Sharp.decisive",
+    "file": "CascadeMemory/Successor/Research/CrossedCuts.lean"
+   },
+   "deleted": [
+    {
+     "name": "CrossedCuts.Sharp.decisive",
+     "file": "CascadeMemory/Successor/Research/CrossedCutsCopy.lean",
+     "kind": "theorem"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {
+    "CascadeMemory/Successor/Research/CrossedCutsCopy.lean": 1
+   },
+   "why": "CrossedCutsCopy.lean was a verbatim copy of CrossedCuts.lean plus one critic theorem; it now imports CrossedCuts.lean and holds only three_cases_anti and the axiom audit.",
+   "class": "duplicate_statement",
+   "scope": "n/a",
+   "commit": "PENDING"
+  },
+  {
+   "family": "S-779a1781cebc2432",
+   "decision": "merged",
+   "survivor": {
+    "name": "_private.Research.CrossedCuts.0.CrossedCuts.or_rule",
+    "file": "CascadeMemory/Successor/Research/CrossedCuts.lean"
+   },
+   "deleted": [
+    {
+     "name": "_private.Research.CrossedCutsCopy.0.CrossedCuts.or_rule",
+     "file": "CascadeMemory/Successor/Research/CrossedCutsCopy.lean",
+     "kind": "theorem"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {
+    "CascadeMemory/Successor/Research/CrossedCutsCopy.lean": 1
+   },
+   "why": "CrossedCutsCopy.lean was a verbatim copy of CrossedCuts.lean plus one critic theorem; it now imports CrossedCuts.lean and holds only three_cases_anti and the axiom audit.",
+   "class": "duplicate_statement",
+   "scope": "n/a",
+   "commit": "PENDING"
+  },
+  {
+   "family": "S-a7be1cc06d317d1d",
+   "decision": "merged",
+   "survivor": {
+    "name": "_private.Research.CrossedCuts.0.CrossedCuts.Sharp.cover",
+    "file": "CascadeMemory/Successor/Research/CrossedCuts.lean"
+   },
+   "deleted": [
+    {
+     "name": "_private.Research.CrossedCutsCopy.0.CrossedCuts.Sharp.cover",
+     "file": "CascadeMemory/Successor/Research/CrossedCutsCopy.lean",
+     "kind": "theorem"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {
+    "CascadeMemory/Successor/Research/CrossedCutsCopy.lean": 1
+   },
+   "why": "CrossedCutsCopy.lean was a verbatim copy of CrossedCuts.lean plus one critic theorem; it now imports CrossedCuts.lean and holds only three_cases_anti and the axiom audit.",
+   "class": "duplicate_statement",
+   "scope": "n/a",
+   "commit": "PENDING"
+  },
+  {
+   "family": "S-ff1375f566a8365b",
+   "decision": "merged",
+   "survivor": {
+    "name": "CrossedCuts.three_cases",
+    "file": "CascadeMemory/Successor/Research/CrossedCuts.lean"
+   },
+   "deleted": [
+    {
+     "name": "CrossedCuts.three_cases",
+     "file": "CascadeMemory/Successor/Research/CrossedCutsCopy.lean",
+     "kind": "theorem"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {
+    "CascadeMemory/Successor/Research/CrossedCutsCopy.lean": 1
+   },
+   "why": "CrossedCutsCopy.lean was a verbatim copy of CrossedCuts.lean plus one critic theorem; it now imports CrossedCuts.lean and holds only three_cases_anti and the axiom audit.",
+   "class": "duplicate_statement",
+   "scope": "n/a",
    "commit": "PENDING"
   }
  ]
