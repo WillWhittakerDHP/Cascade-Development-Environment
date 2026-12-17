@@ -119,8 +119,9 @@ def closure_of(g):
 
 
 class Plan:
-    def __init__(self, dump):
+    def __init__(self, dump, only=None):
         import families
+        self.only = only
         self.an = an = families.Analysis(dump)
         self.pop = pop = an.pop
         D = pop.decls
@@ -265,10 +266,15 @@ class Plan:
                 note(dig, c, s, "the two files declare one name differently (diverged versions)")
             else:
                 note(dig, c, s, "stated over a copy that is not merged")
-        # units: one per file that loses declarations
-        self.units = collections.defaultdict(lambda: {"dels": [], "map": {}, "bare": {}, "users": set(),
-                                                      "imports": set(), "renames": {}})
+        # units: one per file that loses declarations; each deletion carries what its callers need
+        if self.only is not None:
+            for m in self.merges:
+                if not self.only(self.rel(m[1])):
+                    self.skipped["outside the files asked for"] += 1
+            self.merges = [m for m in self.merges if self.only(self.rel(m[1]))]
+        self.units = collections.defaultdict(lambda: {"dels": []})
         self.user_lines = collections.defaultdict(lambda: collections.defaultdict(list))   # file -> old last -> ranges
+        self.planned = {c for _, c, _, _, _ in self.merges}
         children = collections.defaultdict(list)
         for d in D:
             r = self.an.root[d["i"]]
@@ -276,29 +282,35 @@ class Plan:
                 children[r].append(d["i"])
         for dig, c, s, rename, same_file in self.merges:
             rel = self.rel(c)
-            u = self.units[rel]
             dc, ds = D[c], D[s]
             old, new = shown(dc["name"]), shown(ds["name"])
-            u["dels"].append({"digest": dig, "c": c, "s": s, "lines": [dc["range"][0], dc["range"][1]], "old": old,
-                              "new": new, "kind": dc["kind"], "size": self.size(dc), "rename": rename,
-                              "survivor_file": self.pop.file[ds["unit"]], "survivor_tier": self.tier(s)})
-            u["map"][old] = new
-            if rename:
-                u["renames"][old] = new
+            dl = {"digest": dig, "c": c, "s": s, "lines": [dc["range"][0], dc["range"][1]], "old": old,
+                  "new": new, "kind": dc["kind"], "size": self.size(dc), "rename": rename,
+                  "survivor_file": self.pop.file[ds["unit"]], "survivor_tier": self.tier(s),
+                  "bare": {}, "users": {rel}, "import": None}
             for j in children[c]:
                 co = shown(D[j]["name"])
                 if co.startswith(old + "."):
                     cn = new + co[len(old):]
                     if cn in self.pop.by_name:
-                        u["bare"][co] = cn
+                        dl["bare"][co] = cn
             if not same_file:
-                u["imports"].add(tree.module_of(self.rel(s)) if self.tier(s) == "research" else ds["module"])
+                dl["import"] = tree.module_of(self.rel(s)) if self.tier(s) == "research" else ds["module"]
             for j in self.an.users[c]:
                 if self.tier(j) == "research":
-                    u["users"].add(self.rel(j))
+                    dl["users"].add(self.rel(j))
                     if rename and D[j].get("range"):
                         self.user_lines[self.rel(j)][old.rsplit(".", 1)[-1]].append((D[j]["range"][0], D[j]["range"][1]))
-            u["users"].add(rel)
+            self.units[rel]["dels"].append(dl)
+
+    def close(self, off):
+        """Taking a merge back takes back every merge stated over that copy."""
+        while True:
+            more = {dl["c"] for u in self.units.values() for dl in u["dels"]
+                    if dl["c"] not in off and any(x in off for x in self.an.uses[dl["c"]] if x in self.planned)}
+            if not more:
+                return off
+            off |= more
 
     def summary(self):
         D = self.pop.decls
@@ -334,47 +346,49 @@ class Render:
         self.extra = collections.defaultdict(dict)       # file -> alias asked for by a compile error
         self.drop_ns = collections.defaultdict(set)      # file -> namespaces that no longer exist
 
-    def tables(self, rel, active):
+    def live(self, off):
+        for urel, u in self.plan.units.items():
+            for dl in u["dels"]:
+                if dl["c"] not in off:
+                    yield urel, dl
+
+    def tables(self, rel, off):
         """(suffix index, full-name map) for one file."""
-        plan = self.plan
         suffix, full = collections.defaultdict(set), {}
-        deps = plan.closure.get(rel, frozenset())
-        for urel in active:
-            u = plan.units[urel]
-            if rel in u["users"]:
-                for old, new in u["map"].items():
-                    for sfx in suffixes(old):
-                        suffix[sfx].add(new)
-                for old, new in u["bare"].items():
+        deps = self.plan.closure.get(rel, frozenset())
+        for urel, dl in self.live(off):
+            pairs = [(dl["old"], dl["new"])] + list(dl["bare"].items())
+            if rel in dl["users"]:
+                for sfx in suffixes(dl["old"]):
+                    suffix[sfx].add(dl["new"])
+                for old, new in dl["bare"].items():
                     for sfx in suffixes(old, least=2):
                         suffix[sfx].add(new)
             if urel == rel or urel in deps:
-                for old, new in list(u["map"].items()) + list(u["bare"].items()):
+                for old, new in pairs:
                     if old != new:
                         full[old] = new
         return suffix, full
 
-    def all_suffixes(self, rel, active):
-        plan = self.plan
+    def all_suffixes(self, rel, off):
         suffix = collections.defaultdict(set)
-        deps = plan.closure.get(rel, frozenset())
-        for urel in active:
+        deps = self.plan.closure.get(rel, frozenset())
+        for urel, dl in self.live(off):
             if urel == rel or urel in deps:
-                u = plan.units[urel]
-                for old, new in list(u["map"].items()) + list(u["bare"].items()):
+                for old, new in [(dl["old"], dl["new"])] + list(dl["bare"].items()):
                     for sfx in suffixes(old):
                         suffix[sfx].add(new)
         return suffix
 
-    def render(self, rel, active):
-        """The file's text under the active units, or None when nothing of it is left."""
+    def render(self, rel, off):
+        """The file's text under the merges not taken back, or None when nothing of it is left."""
         plan = self.plan
         text = self.orig[rel]
         lines = text.split("\n")
-        mine = plan.units.get(rel) if rel in active else None
+        mine = [dl for dl in plan.units[rel]["dels"] if dl["c"] not in off] if rel in plan.units else []
         if mine:
             kill = set()
-            for dl in mine["dels"]:
+            for dl in mine:
                 a, b = dl["lines"]
                 kill.update(range(a, b + 1))
                 k = a - 1                                   # `set_option … in` / `open … in` lines above belong to it
@@ -385,7 +399,7 @@ class Render:
             numbered = [(n, ln) for n, ln in enumerate(lines, 1) if n not in kill]
         else:
             numbered = list(enumerate(lines, 1))
-        suffix, full = self.tables(rel, active)
+        suffix, full = self.tables(rel, off)
         ranges = plan.user_lines.get(rel, {})
         here = [0]
         aliases = dict(self.extra.get(rel, {}))
@@ -433,7 +447,8 @@ class Render:
         head = []
         if mine:
             have = {n for _, _, n in tree.import_spans("\n".join(lines))}
-            head += [f"import {m}" for m in sorted(mine["imports"]) if m not in have and m != tree.module_of(rel)]
+            head += [f"import {m}" for m in sorted({dl["import"] for dl in mine if dl["import"]})
+                     if m not in have and m != tree.module_of(rel)]
         opens = collections.defaultdict(list)
         for p, new in sorted(aliases.items()):
             ns = new[:-len(p) - 1]
@@ -452,13 +467,13 @@ class Render:
         return out, aliases, ambiguous
 
 
-def write_tree(plan, rnd, active, rels=None):
-    """Write the tree under the active units.  Returns per-file aliases and the files removed."""
+def write_tree(plan, rnd, off, rels=None):
+    """Render the tree under the merges not taken back.  Returns per-file aliases and the files removed."""
     gone, aliases, amb = {}, {}, {}
     todo = rels if rels is not None else sorted(rnd.orig)
     texts = {}
     for rel in todo:
-        out, al, am = rnd.render(rel, active)
+        out, al, am = rnd.render(rel, off)
         texts[rel] = out
         if al:
             aliases[rel] = al
@@ -468,9 +483,9 @@ def write_tree(plan, rnd, active, rels=None):
     emptied = {rel for rel, out in texts.items() if out is None}
     if emptied:
         for rel in emptied:
-            mine = plan.units[rel]
             base = [n for _, _, n in tree.import_spans(rnd.orig[rel])]
-            gone[rel] = sorted(set(base) | set(mine["imports"]))
+            gone[rel] = sorted(set(base) | {dl["import"] for dl in plan.units[rel]["dels"]
+                                            if dl["c"] not in off and dl["import"]})
     return texts, aliases, amb, gone
 
 
@@ -506,8 +521,8 @@ def apply_gone(texts, gone, all_texts):
     return changed
 
 
-def flush(plan, rnd, active):
-    texts, aliases, amb, gone = write_tree(plan, rnd, active)
+def flush(plan, rnd, off):
+    texts, aliases, amb, gone = write_tree(plan, rnd, off)
     live = {rel: t for rel, t in texts.items()}
     if gone:
         live.update(apply_gone(texts, gone, live))
@@ -547,12 +562,27 @@ def run_dump(jobs):
     return p.stdout.strip().splitlines()[-1:] if p.stdout.strip() else []
 
 
+def only_filter(a):
+    if not a.only and not a.only_file:
+        return None
+    names = list(a.only or [])
+    if a.only_file:
+        names += [ln.strip() for ln in pathlib.Path(a.only_file).read_text().splitlines() if ln.strip()]
+    names = [n[len(TREE_PREFIX):] if n.startswith(TREE_PREFIX) else n for n in names]
+    exact = {n for n in names if n.endswith(".lean")}
+    prefixes = tuple(n for n in names if not n.endswith(".lean"))
+    return lambda rel: rel in exact or (bool(prefixes) and rel.startswith(prefixes))
+
+
 def cmd_plan(a):
-    plan = Plan(DATA / "dump")
+    plan = Plan(DATA / "dump", only_filter(a))
     print(json.dumps(plan.summary(), indent=1))
     out = DATA / "migrate"
     out.mkdir(parents=True, exist_ok=True)
     (out / "judgment.json").write_text(json.dumps(plan.judgment, indent=1, sort_keys=True))
+    (out / "plan.json").write_text(json.dumps(
+        {rel: [{k: (sorted(v) if isinstance(v, set) else v) for k, v in dl.items() if k not in ("c", "s")}
+               for dl in u["dels"]] for rel, u in sorted(plan.units.items())}, indent=1, sort_keys=True))
     return 0
 
 
@@ -565,38 +595,54 @@ def cmd_run(a):
     if dirty and not a.dirty:
         raise SystemExit("the successor tree has uncommitted changes; commit them first (or pass --dirty)")
     before = digests(DATA / "dump")
-    plan = Plan(DATA / "dump")
+    plan = Plan(DATA / "dump", only_filter(a))
     print("plan:", json.dumps(plan.summary()), flush=True)
     originals = {rel: (tree.ROOT / rel).read_text(encoding="utf-8") for rel in tree.files()}
     rnd = Render(plan, originals)
-    active = set(plan.units)
-    taken_back = {}
+    off = set()
+    why_off = {}
     log = []
+    D = plan.pop.decls
+    all_dels = [(urel, dl) for urel, u in plan.units.items() for dl in u["dels"]]
 
-    def editors(rel, aliases):
-        """The active units to take back for this file: its own deletions; else the units whose deleted names it
-        used; else every unit among its imports."""
-        if rel in active:
-            return {rel}
-        got = {urel for urel in active if rel in plan.units[urel]["users"]}
+    def touching(rel):
+        """Live merges with an edit in this file: its own deletions and the deleted names it used; failing those,
+        every live merge among its imports."""
+        got = [dl for urel, dl in all_dels if dl["c"] not in off and (urel == rel or rel in dl["users"])]
         if got:
             return got
         deps = plan.closure.get(rel, frozenset())
-        return {urel for urel in active if urel in deps}
+        return [dl for urel, dl in all_dels if dl["c"] not in off and urel in deps]
 
+    def take_back(rel, errors, why):
+        """Prefer the merges an error names; otherwise every merge touching the file."""
+        cands = touching(rel)
+        words = set()
+        for e in errors:
+            for tok in IDENT.findall(str(e.get("data", ""))):
+                words.add(tok)
+                words.add(tok.rsplit(".", 1)[-1])
+        named = [dl for dl in cands if dl["old"] in words or dl["new"] in words
+                 or dl["old"].rsplit(".", 1)[-1] in words or dl["new"].rsplit(".", 1)[-1] in words]
+        for dl in (named or cands):
+            off.add(dl["c"])
+            why_off.setdefault(dl["c"], why)
+        return len(named or cands)
+
+    stuck = collections.Counter()
     for it in range(a.rounds):
-        aliases, amb, gone = flush(plan, rnd, active)
+        plan.close(off)
+        aliases, amb, gone = flush(plan, rnd, off)
         status = build(a.j, out)
         bad = sorted(rel for rel in ok0 if rel in status and status[rel].get("state") == "failed")
-        missing = sorted(rel for rel in ok0 if rel not in status and rel not in gone)
-        print(f"round {it}: active {len(active)} units, removed files {len(gone)}, failing {len(bad)}", flush=True)
+        live_n = sum(1 for _, dl in all_dels if dl["c"] not in off)
+        print(f"round {it}: live merges {live_n}, removed files {len(gone)}, failing {len(bad)}", flush=True)
         if not bad:
             break
-        # first try the aliases the errors ask for
         fixed_any = False
         if it < a.repair:
             for rel in bad:
-                sfx = rnd.all_suffixes(rel, active)
+                sfx = rnd.all_suffixes(rel, off)
                 for e in status[rel].get("errors", []):
                     for name in UNKNOWN.findall(e.get("data", "")):
                         name = name.rstrip(".")
@@ -617,21 +663,22 @@ def cmd_run(a):
         if fixed_any:
             log.append({"round": it, "repair": True, "failing": len(bad)})
             continue
-        # take back the merges that touched a failing file
         for rel in bad:
-            eds = editors(rel, aliases)
-            err = (status[rel].get("errors") or [{}])[0]
+            errs = status[rel].get("errors") or [{}]
+            err = errs[0]
             why = {"file": rel, "line": (err.get("pos") or {}).get("line"), "error": str(err.get("data", ""))[:500]}
-            for urel in eds:
-                if urel in active:
-                    active.discard(urel)
-                    taken_back[urel] = why
-        log.append({"round": it, "repair": False, "failing": len(bad), "active": len(active)})
+            stuck[rel] += 1
+            if stuck[rel] > 3:                       # naming the culprit did not help: everything touching the file
+                for dl in touching(rel):
+                    off.add(dl["c"]); why_off.setdefault(dl["c"], why)
+            elif not take_back(rel, errs, why):
+                raise SystemExit(f"{rel} fails and no merge touches it: {why}")
+        log.append({"round": it, "repair": False, "failing": len(bad), "live": live_n})
     else:
         raise SystemExit("did not converge; the tree is left as last written")
 
     # every surviving declaration says what it said
-    for it in range(4):
+    for it in range(6):
         run_dump(a.j)
         after = digests(DATA / "dump")
         changed = sorted({k[0] for k in after if k in before and before[k] != after[k]})
@@ -641,50 +688,53 @@ def cmd_run(a):
         for file in changed:
             rel = rel_of(file)
             names = [k[1] for k in after if k[0] == file and k in before and before[k] != after[k]]
-            for urel in editors(rel, aliases):
-                if urel in active:
-                    active.discard(urel)
-                    taken_back[urel] = {"file": rel, "error": "a surviving declaration changed: " + ", ".join(names[:5])}
-        aliases, amb, gone = flush(plan, rnd, active)
+            why = {"file": rel, "error": "a surviving declaration changed: " + ", ".join(names[:5])}
+            for dl in touching(rel):
+                off.add(dl["c"]); why_off.setdefault(dl["c"], why)
+        plan.close(off)
+        aliases, amb, gone = flush(plan, rnd, off)
         status = build(a.j, out)
         bad = sorted(rel for rel in ok0 if rel in status and status[rel].get("state") == "failed")
-        if bad:
-            raise SystemExit(f"after taking back changed files, {len(bad)} files fail: {bad[:5]}")
+        for rel in bad:
+            errs = status[rel].get("errors") or [{}]
+            why = {"file": rel, "error": str(errs[0].get("data", ""))[:500]}
+            for dl in touching(rel):
+                off.add(dl["c"]); why_off.setdefault(dl["c"], why)
     else:
         raise SystemExit("digests did not settle; the tree is left as last written")
 
     # ledger
-    D = plan.pop.decls
     fams = collections.defaultdict(lambda: {"deleted": [], "taken_back": []})
-    for urel, u in sorted(plan.units.items()):
-        for dl in u["dels"]:
-            f = fams[dl["digest"]]
-            f["kind"] = dl["kind"]; f["size"] = dl["size"]
-            f["survivor"] = {"name": dl["new"], "file": dl["survivor_file"], "tier": dl["survivor_tier"]}
-            row = {"name": dl["old"], "file": TREE_PREFIX + urel, "lines": dl["lines"]}
-            if urel in active:
-                f["deleted"].append(row)
-            else:
-                f["taken_back"].append(dict(row, why=taken_back.get(urel)))
+    for urel, dl in sorted(all_dels, key=lambda x: (x[0], x[1]["lines"])):
+        f = fams[dl["digest"]]
+        f["kind"] = dl["kind"]; f["size"] = dl["size"]
+        f["survivor"] = {"name": dl["new"], "file": dl["survivor_file"], "tier": dl["survivor_tier"]}
+        row = {"name": dl["old"], "file": TREE_PREFIX + urel, "lines": dl["lines"]}
+        if dl["c"] in off:
+            f["taken_back"].append(dict(row, why=why_off.get(dl["c"], {"error": "stated over a merge that was taken back"})))
+        else:
+            f["deleted"].append(dict(row, users=sorted(dl["users"] - {urel})))
     deleted_names = sum(len(f["deleted"]) for f in fams.values())
-    still = {k for k in after}
-    lingering = []
-    for urel in sorted(active):
-        for dl in plan.units[urel]["dels"]:
-            key = (TREE_PREFIX + urel, D[dl["c"]]["name"])
-            if key in still:
-                lingering.append({"file": urel, "name": dl["old"]})
+    lingering = [{"file": urel, "name": dl["old"]} for urel, dl in all_dels
+                 if dl["c"] not in off and (TREE_PREFIX + urel, D[dl["c"]]["name"]) in after]
     ok1 = {rel for rel, row in status.items() if row.get("ok")}
+    callers = collections.Counter()
+    for urel, dl in all_dels:
+        if dl["c"] not in off:
+            for r in dl["users"]:
+                callers[r] += 1
     ledger = {
-        "schema": "CASCADE-CONSOLIDATION-LEDGER-1",
+        "schema": "CASCADE-CONSOLIDATION-LEDGER-2",
         "label": a.label,
-        "what": "copies and versions merged into one declaration; callers reach the survivor by `open … (name)` or a rewritten qualified name",
+        "what": "copies, versions and renamed copies merged into one declaration; callers reach the survivor by `open … (name)` or a rewritten name",
         "plan": plan.summary(),
         "result": {"declarations_deleted": deleted_names,
                    "families_merged": sum(1 for f in fams.values() if f["deleted"]),
                    "families_taken_back": sum(1 for f in fams.values() if f["taken_back"] and not f["deleted"]),
-                   "files_edited_by_deletion": len(active), "files_removed": sorted(gone),
-                   "units_taken_back": len(taken_back),
+                   "merges_taken_back": len(off),
+                   "files_losing_declarations": len({urel for urel, dl in all_dels if dl["c"] not in off}),
+                   "files_with_migrated_callers": len(callers),
+                   "files_removed": sorted(gone),
                    "deleted_names_still_declared": lingering,
                    "build_before": {"ok": len(ok0), "of": len(status0)},
                    "build_after": {"ok": len(ok1), "of": len(status), "removed": len(gone)},
@@ -693,7 +743,6 @@ def cmd_run(a):
                    "declarations_changed": 0},
         "aliases": {rel: al for rel, al in sorted(aliases.items())},
         "ambiguous_names": amb,
-        "taken_back": {urel: why for urel, why in sorted(taken_back.items())},
         "families": [dict(digest=dig, **f) for dig, f in sorted(fams.items())],
         "left_to_judgment": plan.judgment,
         "log": log,
@@ -716,8 +765,11 @@ def cmd_verify(a):
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = ap.add_subparsers(dest="cmd", required=True)
-    sub.add_parser("plan")
+    pp = sub.add_parser("plan")
     rp = sub.add_parser("run")
+    for q in (pp, rp):
+        q.add_argument("--only", nargs="*", help="only delete from these files or path prefixes of the tree")
+        q.add_argument("--only-file", help="a file listing them, one per line")
     rp.add_argument("-j", type=int, default=os.cpu_count() or 4)
     rp.add_argument("--label", required=True)
     rp.add_argument("--rounds", type=int, default=14)
