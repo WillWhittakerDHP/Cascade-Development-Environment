@@ -37,18 +37,35 @@ import uuid
 REPO = pathlib.Path(__file__).resolve().parents[2]
 
 
-def settings():
+CANDIDATE_ENV = "CASCADE_CONSOLIDATION_CANDIDATE"
+FROM_ENV = object()
+
+
+def candidate_dir():
+    """The candidate foundation this process was told to use (a directory `candidate.py` staged and built), or
+    None.  Only the environment names one, and a Lab job starts with an empty environment, so nothing selects a
+    candidate by default: `candidate.py run` sets the variable for the one command it starts."""
+    value = os.environ.get(CANDIDATE_ENV)
+    return (REPO / value).resolve() if value else None
+
+
+def settings(candidate=FROM_ENV, environment=True):
     """Where the tools look, as repository-relative paths: `settings.json` beside this file, each entry overridden
     by its environment variable.  A Lab job starts with an empty environment, so the file is what a workspace
-    changes; the defaults are the candidate tree and a git-ignored scratch directory."""
+    changes; the defaults are the candidate tree and a git-ignored scratch directory.  With a candidate foundation
+    selected, the scratch directory and the index are that candidate's own (`data/` and `index/` beside its
+    project), whatever `settings.json` says: results against a candidate never land in the ordinary directories."""
     cfg = {"tree_root": "CascadeMemory/Successor", "data": ".work/consolidation",
            "index": "CascadeMemory/consolidation/index"}
     path = pathlib.Path(__file__).resolve().parent / "settings.json"
     if path.is_file():
         cfg.update({k: v for k, v in json.loads(path.read_text()).items() if k in cfg and isinstance(v, str)})
+    cand = candidate_dir() if candidate is FROM_ENV else candidate
+    if cand is not None:
+        cfg.update(data=str(cand / "data"), index=str(cand / "index"))
     for key, var in (("tree_root", "CASCADE_CONSOLIDATION_TREE"), ("data", "CASCADE_CONSOLIDATION_DATA"),
                      ("index", "CASCADE_CONSOLIDATION_INDEX")):
-        if os.environ.get(var):
+        if environment and os.environ.get(var):
             cfg[key] = os.environ[var]
     return cfg
 
@@ -260,10 +277,84 @@ def cycles(g):
     return found
 
 
-def lean_env(expect_build=None):
-    """Select the actual workspace build, or an explicitly supplied portable build."""
+def lean_tree_digest(project):
+    """(digest, files) of a Lean project's sources, computed as the server's `release_check` computes
+    `lean_tree_sha256`: every `.lean` file outside dot-directories, by content and by path under the project."""
+    rows = []
+    for directory, dirs, names in os.walk(project):
+        dirs[:] = [d for d in dirs if not d.startswith(".")]
+        for name in names:
+            if name.endswith(".lean"):
+                path = os.path.join(directory, name)
+                rows.append(f"{file_sha(path)}  {os.path.relpath(path, project)}")
+    return hashlib.sha256("\n".join(sorted(rows)).encode()).hexdigest(), len(rows)
+
+
+CANDIDATE_SCHEMA = "CASCADE-CONSOLIDATION-CANDIDATE-1"
+PIN_FILES = ("lean-toolchain", "lake-manifest.json", "lakefile.lean", "lakefile.toml")
+SHARED_PINS = ("lean-toolchain", "lake-manifest.json")     # a candidate is compiled against the workspace's packages
+
+
+def candidate_lib(cand):
+    return cand / "project" / ".lake" / "build" / "lib" / "lean"
+
+
+def candidate_state(cand, base_build, lean):
+    """What a candidate directory holds now, read from its files: the sources, the pins, every compiled artifact,
+    and the server build and compiler it was compiled with."""
+    project, lib = cand / "project", candidate_lib(cand)
+    sources, count = lean_tree_digest(project)
+    artifacts = sorted((p.relative_to(lib).as_posix(), file_sha(p))
+                       for p in lib.rglob("*") if p.is_file() and ".olean" in p.name)
+    return {"lean_tree_sha256": sources, "lean_files": count,
+            "pins": {name: file_sha(project / name) for name in PIN_FILES if (project / name).is_file()},
+            "base_build": base_build, "lean": lean, "modules": len(artifacts), "artifacts": digest_obj(artifacts)}
+
+
+def candidate_build_id(commit, state):
+    return f"candidate-{commit[:12]}-{digest_obj([commit, state])[:16]}"
+
+
+def verified_candidate(cand, base_project, base_build, lean):
+    """The build ID of the candidate foundation in `cand` and what it is, or a refusal: the receipt must be of a
+    completed build, and the sources, pins, compiled artifacts, server build and compiler must all be the ones it
+    records.  The commit is what the caller declared when staging; the source digest is what ties it to content."""
+    receipt = read_json(cand / "CANDIDATE.json")
+    if receipt.get("schema") != CANDIDATE_SCHEMA or receipt.get("state") != "complete":
+        raise SystemExit(f"{cand} holds no completed candidate foundation build; run candidate.py stage and build")
+    state = candidate_state(cand, base_build, lean)
+    for name in SHARED_PINS:
+        if state["pins"].get(name) != file_sha(base_project / name):
+            raise SystemExit(f"the candidate's {name} is not this workspace's ({base_build}): the packages compiled "
+                             "here are not the ones the candidate pins")
+    differs = sorted(key for key in state if receipt.get(key) != state[key])
+    build_id = candidate_build_id(str(receipt.get("commit")), state)
+    if differs or build_id != receipt.get("build_id"):
+        raise SystemExit(f"the candidate foundation in {cand} is not the one its receipt records "
+                         f"({', '.join(differs) or 'build_id'} differ); stage and build it again")
+    return build_id, {"commit": receipt["commit"], "lean_tree_sha256": state["lean_tree_sha256"],
+                      "base_build": base_build, "artifacts": state["artifacts"]}
+
+
+def refuse_shared_results(*directories):
+    """Results against a candidate foundation go to directories of their own: never the ordinary build's scratch
+    directory, never the committed index."""
+    cfg = settings(candidate=None, environment=False)
+    ordinary = {(REPO / d).resolve() for d in (".work/consolidation", ".work/ce36", cfg["data"],
+                                              "CascadeMemory/consolidation/index", cfg["index"])}
+    for directory in directories:
+        path = pathlib.Path(directory).resolve()
+        if any(path == o or o in path.parents for o in ordinary):
+            raise SystemExit(f"{path} belongs to the ordinary build or the committed index; results against a "
+                             "candidate foundation need their own directory (candidate.py run sets one)")
+
+
+def lean_env(expect_build=None, candidate=FROM_ENV):
+    """Select the actual workspace build, an explicitly supplied portable build, or, when the caller named one and
+    pins it with `expect_build`, a candidate foundation compiled in this workspace (`candidate.py`)."""
     root = os.environ.get("CASCADE_FOUNDATION")
     build_id = os.environ.get("CASCADE_BUILD_ID")
+    cand = candidate_dir() if candidate is FROM_ENV else candidate
     server = os.environ.get("CASCADE_WORK") == "/work" and root == "/lab/foundation"
     if server:
         cascade = json.loads((REPO / "VERSIONS.json").read_text())["cascade"]
@@ -271,8 +362,14 @@ def lean_env(expect_build=None):
         if not build_id or not re.fullmatch(r"[^/]+-[0-9a-f]{16}", build_id):
             raise SystemExit("the consolidation tools need a pinned foundation workspace; use a research workspace's python_script")
         kind = "server-ordinary" if build_id.rsplit("-", 1)[0] == ordinary else "server-alternate"
+        if cand is not None and not expect_build:
+            raise SystemExit(f"a candidate foundation is selected ({cand}); pass --expect-build with its build ID "
+                             "(candidate.py id prints it)")
         if kind == "server-alternate" and not expect_build:
             raise SystemExit(f"workspace build {build_id} differs from {ordinary}; pass --expect-build to use this pin")
+    elif cand is not None:
+        raise SystemExit("a candidate foundation is compiled and used in a Lab research workspace (candidate.py); "
+                         "a local run uses the portable build of a candidate checkout")
     elif os.environ.get("CASCADE_CONSOLIDATION_PORTABLE") == "1" and root and pathlib.Path(root).is_absolute():
         kind = "portable"
     else:
@@ -283,6 +380,13 @@ def lean_env(expect_build=None):
         project = project / "NATIVE" / "LEAN"
     lib = project / ".lake" / "build" / "lib" / "lean"
     paths = [lib, *sorted(project.glob(".lake/packages/*/.lake/build/lib/lean"))]
+    if cand is not None:
+        # The candidate's own modules and the workspace build's packages; the adopted Cascade is never on the path.
+        base_project, base_build, kind = project, build_id, "server-candidate"
+        project, lib = cand / "project", candidate_lib(cand)
+        paths = [lib, *paths[1:]]
+        if read_json(cand / "CANDIDATE.json").get("state") != "complete" or not lib.is_dir():
+            raise SystemExit(f"{cand} holds no completed candidate foundation build; run candidate.py stage and build")
     lean_bin = shutil.which("lean")
     if not lean_bin or not lib.is_dir():
         raise SystemExit("Lean or the compiled foundation is missing from the selected environment")
@@ -308,9 +412,14 @@ def lean_env(expect_build=None):
         entries = [(str(p.relative_to(project)) if p.is_relative_to(project)
                     else "toolchain/" + str(p.relative_to(prefix)), file_sha(p)) for p in artifacts]
         build_id = "portable-" + digest_obj([pins, lean, sorted(entries)])
+    if kind == "server-candidate":
+        build_id, described = verified_candidate(cand, base_project, base_build, lean)
     if expect_build and build_id != expect_build:
         raise SystemExit(f"expected foundation build {expect_build}; workspace supplies {build_id}")
     identity = {"build_id": build_id, "kind": kind, "lean": lean, "pins": pins}
+    if kind == "server-candidate":
+        identity["candidate"] = described
+        refuse_shared_results(DATA, INDEX, OUT)
     return env, list(map(str, paths)), identity, project
 
 
@@ -403,15 +512,20 @@ def row_keys(g, external, sources, foundation, tool=None):
     return keys
 
 
-def build(root=ROOT, out=OUT, jobs=4, only=(), timeout=3600, quiet=False, dependents=False, expect_build=None):
+def build(root=ROOT, out=OUT, jobs=4, only=(), timeout=3600, quiet=False, dependents=False, expect_build=None,
+          setup=None):
+    """`setup` is a prepared `(env, paths, foundation, project)` in place of `lean_env`'s: `candidate.py` compiles
+    a candidate foundation's own sources with it."""
     out = pathlib.Path(out).resolve()
     with build_lock(out):
-        return _build(root, out, jobs, only, timeout, quiet, dependents, expect_build)
+        return _build(root, out, jobs, only, timeout, quiet, dependents, expect_build, setup)
 
 
-def _build(root, out, jobs, only, timeout, quiet, dependents, expect_build):
+def _build(root, out, jobs, only, timeout, quiet, dependents, expect_build, setup=None):
     g, external, _ = graph(root)
-    env, paths, foundation, project = lean_env(expect_build)
+    env, paths, foundation, project = setup or lean_env(expect_build)
+    if foundation.get("kind") == "server-candidate":
+        refuse_shared_results(out)
     env["LEAN_PATH"] = os.pathsep.join([str(out), *paths])
     sources = source_hashes(root, g)
     tool = file_sha(__file__)
