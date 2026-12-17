@@ -29,6 +29,7 @@ PER_CLASS = 3      # at most this many of one class in the first group
 FAMILY = {"identity": "object", "conditional": "object", "similarity": "object", "naming": "naming",
           "placement": "treatment", "residue": "treatment", "evidence": "evidence", "accounting": "evidence",
           "release": "evidence"}
+REACH_ORDER = ("cards", "decls", "callers", "subjects")   # the counts of things touched; words and the like do not order
 WORK_RANK = {"unexamined": 0, "mechanical": 1, "specialist": 2, "owner": 3}
 CLASS_TITLE = {"identity": "Same object", "conditional": "Conditional bridge", "similarity": "Alike in wording",
                "naming": "Name", "placement": "Placement", "residue": "Historical residue",
@@ -823,7 +824,8 @@ def apply_retained(decisions, lines, earlier, dev):
 def order(decisions, finding_group, dev):
     """Open decisions in the order to take them: prerequisites before consequences, and within that, material at
     risk or missing evidence first (a prerequisite of such a decision inherits its place), then what unblocks the
-    most, then reach. Cycles among prerequisites are reported, not hidden; inside a cycle the other keys decide."""
+    most, then reach: the records, declarations, callers and subjects a choice touches, with its members. Cycles
+    among prerequisites are reported, not hidden; inside a cycle the other keys decide."""
     live = {d["id"]: d for d in decisions if d["status"] != "decided"}
     all_ids = {d["id"]: d for d in decisions}
     by_group = {d["group"]: d["id"] for d in decisions}
@@ -917,7 +919,7 @@ def order(decisions, finding_group, dev):
         via = sorted(j for j in dep if live[j]["urgent"])
         if via and not d["urgent"]:
             d["urgent_via"] = via
-        size = sum(v for k, v in d["affected"]["reach"].items() if ":" not in k) + len(d["members"])
+        size = sum(d["affected"]["reach"].get(k, 0) for k in REACH_ORDER) + len(d["members"])
         keyed[i] = (0 if d["urgent"] or via else 1, -len(dep), -size, i)
     left = {i: len(pre[i]) for i in live}
     heap = [keyed[i] for i in live if left[i] == 0]

@@ -175,6 +175,8 @@ ok(pos["prerequisite"] < pos["big"] and W["prerequisite"].get("urgent_via") == [
    "the prerequisite of an at-risk decision takes its place in the order")
 ok(pos["hub"] < pos["big"] and W["hub"]["unblocks"] == 2, "what unblocks the most comes before larger reach", str(pos))
 ok(pos["big"] < pos["small"], "then larger reach first")
+mp3, snap3 = world("words", [f("wordy", reach={"cards": 1, "words": 90000}), f("wide", reach={"cards": 40})])
+ok(run(mp3, snap3)[1]["wide"]["position"] == 1, "reach orders by what is touched (records, declarations, callers, subjects), not by word counts")
 ok(W["consequence"]["waits_for"] == [W["prerequisite"]["id"]], "a decision names what to take first")
 ok(res["cycles"] == [sorted([D["cycle:a"]["id"], D["cycle:b"]["id"]])], "a prerequisite cycle is reported")
 ok(D["cycle:a"].get("in_cycle") and "position" in D["cycle:a"] and "position" in D["cycle:b"]
