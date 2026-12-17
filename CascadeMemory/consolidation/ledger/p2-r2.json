@@ -420,6 +420,1214 @@
    "callers_rewritten": {},
    "why": "The research theorem restated the adopted theorem (same K, same statement) with another proof; nothing used its name.",
    "commit": "eb449a6a8546eb82beebd268a620be833d8ad036"
+  },
+  {
+   "family": "A-b9c9759ed8694d5c,D-9f66a9b75779190c",
+   "class": "alias_definition",
+   "decision": "merged",
+   "scope": "unconditional",
+   "survivor": {
+    "name": "Form.Pres.OneHolder.P",
+    "file": "Cascade:NATIVE/LEAN/Form/Identity.lean"
+   },
+   "deleted": [
+    {
+     "name": "Research.A003.Bipartite.Pc",
+     "file": "CascadeMemory/Successor/Research/A003/Bipartite.lean",
+     "kind": "definition"
+    },
+    {
+     "name": "Research.A003Critic.Pc",
+     "file": "CascadeMemory/Successor/Research/A003Critic/Sharp.lean",
+     "kind": "definition"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [
+    {
+     "name": "Form.Pres.TwoLoops.P, Organization.Redescription.WithoutSection.Pc",
+     "why": "foundation declarations; the foundation candidate deletes both in favour of OneHolder.P (ledger foundation)"
+    }
+   ],
+   "callers_rewritten": {
+    "CascadeMemory/Successor/Research/A003/Bipartite.lean": 16,
+    "CascadeMemory/Successor/Research/A003Critic/Sharp.lean": 8
+   },
+   "why": "The coarse side of the bipartite split, one open settled holder 2, is the adopted one-holder presentation; both research copies are deleted and the two files write OneHolder.P, the name that exists in the adopted release and in the foundation candidate. No new import (Form.Identity is already in the closure).",
+   "commit": "7aef787988b77eaa2aac7c1f107f2f10954d68b4"
+  },
+  {
+   "family": "D-9922cad1048b873f",
+   "class": "definitional_copy",
+   "decision": "merged",
+   "scope": "unconditional",
+   "survivor": {
+    "name": "Organization.Redescription.cmap",
+    "file": "Cascade:NATIVE/LEAN/Organization/Redescription.lean"
+   },
+   "deleted": [
+    {
+     "name": "Research.A003.Bipartite.cm",
+     "file": "CascadeMemory/Successor/Research/A003/Bipartite.lean",
+     "kind": "definition"
+    },
+    {
+     "name": "Research.A003Critic.cm",
+     "file": "CascadeMemory/Successor/Research/A003Critic/Sharp.lean",
+     "kind": "definition"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [
+    {
+     "name": "Organization.Redescription.Gen.Licensed.cmap2, Gen.PartScope.cmap3",
+     "why": "foundation copies, merged into cmap in the candidate"
+    }
+   ],
+   "callers_rewritten": {
+    "CascadeMemory/Successor/Research/A003/Bipartite.lean": 3
+   },
+   "why": "The redescription on referents 5, 6 ↦ 2 of the split of holder 2 into parts 5 and 6 is the adopted Organization.Redescription.cmap (same split, same map); Bipartite opens it and the critic uses Bipartite's coarsening K.",
+   "commit": "7aef787988b77eaa2aac7c1f107f2f10954d68b4"
+  },
+  {
+   "family": "D-4f56e240720a6f70,S-4dcb04387f5a0096",
+   "class": "definitional_copy",
+   "decision": "merged",
+   "scope": "unconditional",
+   "survivor": {
+    "name": "Research.A003.Bipartite.K",
+    "file": "CascadeMemory/Successor/Research/A003/Bipartite.lean"
+   },
+   "deleted": [
+    {
+     "name": "Research.A003Critic.K",
+     "file": "CascadeMemory/Successor/Research/A003Critic/Sharp.lean",
+     "kind": "definition"
+    },
+    {
+     "name": "Research.A003Critic.Gtri_completes",
+     "file": "CascadeMemory/Successor/Research/A003Critic/Sharp.lean",
+     "kind": "theorem"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {
+    "CascadeMemory/Successor/Research/A003Critic/Sharp.lean": 6
+   },
+   "why": "The critic's file re-declared the bipartite split it probes (it said so) while importing it; the coarsening K and Gtri_completes are Bipartite's. Same line of work, the import was already there.",
+   "commit": "7aef787988b77eaa2aac7c1f107f2f10954d68b4"
+  },
+  {
+   "family": "S-0f108133db3f23c2",
+   "class": "duplicate_statement",
+   "decision": "blocked",
+   "scope": "unconditional",
+   "survivor": {
+    "name": "Organization.Redescription.WithoutSection.Pc_holder",
+    "file": "Cascade:NATIVE/LEAN/Organization/Redescription/WithoutSection.lean"
+   },
+   "deleted": [],
+   "bridges_deleted": [],
+   "retained": [
+    {
+     "name": "Research.A003.Bipartite.coarse_holder",
+     "why": "was Pc_holder; now stated over OneHolder.P and named as the candidate names the foundation's theorem"
+    }
+   ],
+   "callers_rewritten": {},
+   "why": "adoption-dependent. The adopted theorem is named Pc_holder and stated over WithoutSection.Pc in release 1.0.1, and coarse_holder over OneHolder.P in the foundation candidate (ledger foundation, A-b9c9759ed8694d5c): no reference builds against both. The research theorem is renamed and restated so that, once the candidate is adopted, the merge is its deletion plus `open Organization.Redescription.WithoutSection (coarse_holder)` in Bipartite.lean (one use).",
+   "commit": "7aef787988b77eaa2aac7c1f107f2f10954d68b4"
+  },
+  {
+   "family": "D-862fa867b9b3e59e",
+   "class": "definitional_copy",
+   "decision": "merged",
+   "scope": "unconditional",
+   "survivor": {
+    "name": "A003.CorrClosure.NoCover.Coarse",
+    "file": "CascadeMemory/Successor/Research/A003/CorrClosure.lean"
+   },
+   "deleted": [
+    {
+     "name": "Critic.NotCBack.Coarse",
+     "file": "CascadeMemory/Successor/Research/Critic/Tests.lean",
+     "kind": "inductive"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [
+    {
+     "name": "Critic.NotCBack.Fine",
+     "why": "this example's own four-point fine type (no m)"
+    }
+   ],
+   "callers_rewritten": {
+    "CascadeMemory/Successor/Research/Critic/Tests.lean": 5
+   },
+   "why": "The critic's second example re-declared the three-point coarse type x, y, z of the file it criticises, with the same constructor names, two namespaces below one that already opens the original. A different fine type does not make the coarse type a different type.",
+   "commit": "7aef787988b77eaa2aac7c1f107f2f10954d68b4"
+  },
+  {
+   "family": "D-ed528c51b41ee8f2",
+   "class": "definitional_copy",
+   "decision": "merged",
+   "scope": "unconditional",
+   "survivor": {
+    "name": "CascadeResearch.B055.Readings.asClaim",
+    "file": "CascadeMemory/Successor/Research/PumpDuties.lean"
+   },
+   "deleted": [
+    {
+     "name": "CascadeResearch.B055.Critique.Readings.dutyInstalled",
+     "file": "CascadeMemory/Successor/Research/PumpDutiesCritique.lean",
+     "kind": "definition"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {
+    "CascadeMemory/Successor/Research/PumpDutiesCritique.lean": 2
+   },
+   "why": "The critique's duty on installed capacity, decide (κ ≤ cap h), is the criticised file's reading (b), asClaim, over the same κ, cap and Hist; the critique already opens that namespace.",
+   "commit": "d6f75e3896447004778107f3e93ee074bd646e1c"
+  },
+  {
+   "family": "S-93afbeb460f8e249",
+   "class": "duplicate_statement",
+   "decision": "merged",
+   "scope": "unconditional",
+   "survivor": {
+    "name": "B3A11.Interfaces.Example.short_pos",
+    "file": "CascadeMemory/Successor/COMMISSIONS/B3-A11/synthesis/Interfaces.lean"
+   },
+   "deleted": [
+    {
+     "name": "B3A11.Critic.Bypass.bypass_pos",
+     "file": "CascadeMemory/Successor/COMMISSIONS/B3-A11/synthesis/critic/Critic.lean",
+     "kind": "theorem"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {
+    "CascadeMemory/Successor/COMMISSIONS/B3-A11/synthesis/critic/Critic.lean": 1
+   },
+   "why": "The same statement (Pos short) about the same relation, proved again in the critic's file under a namespace that opens the original's.",
+   "commit": "d6f75e3896447004778107f3e93ee074bd646e1c"
+  },
+  {
+   "family": "D-319841a62939726b,D-6389eb61af74d885,D-9608d65f81b616e2,D-ab677c42c959f065,D-c269b2febf69f75d,D-d6059b93b6dfaba1,D-e54ccb3c777de727,D-e6ec4503e609fd24,S-15f90a0f60d577e0",
+   "class": "definitional_copy",
+   "decision": "already-done",
+   "scope": "unconditional",
+   "survivor": {
+    "name": "Corpus.Withdrawal.{rPrem, rR, nonemptyOrInf, LabelLoss.R, LabelLoss.Resp, rBase, tails, LabelLoss.prem, isUpperSet_tails}",
+    "file": "CascadeMemory/Corpus/Withdrawal/Resolution.lean, Infinite.lean"
+   },
+   "deleted": [],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {},
+   "why": "The obstacle (maintained subjects not importable from the tree) no longer exists and the merges were made by later passes: Research/B006/Grounds.lean imports the subject and opens these names; its copies B006.Grounds.rPrem, rR, rBase, LabelLoss.R, LabelLoss.Resp, LabelLoss.prem (ledger research-copies-4) and Unon, Utail, Utail_upper (ledger c3) are in mapping.json as deleted. Checked in the tree: no research declaration of these remains.",
+   "commit": null
+  },
+  {
+   "family": "S-2b7d4b040d34bde3",
+   "class": "duplicate_statement",
+   "decision": "justified-difference",
+   "scope": "n/a",
+   "survivor": {
+    "name": "B007.CriticGroundsReview.withdraw_resolves_iff_of_minComplete",
+    "file": "CascadeMemory/Successor/Research/B007/CriticGroundsReview.lean"
+   },
+   "deleted": [],
+   "bridges_deleted": [],
+   "retained": [
+    {
+     "name": "Corpus.Withdrawal.Bridge.b007_withdraw_resolves_iff_of_minComplete",
+     "why": "pinned history"
+    }
+   ],
+   "callers_rewritten": {},
+   "why": "pinned history. The other copy is in CascadeMemory/bridges/B007Bridge.lean, a pinned historical source that imports the research file and checks SameStatement against the research theorem's name; bridges are not edited and nothing is moved onto them (README rule 1). Deleting the research theorem would break that check, and the research file cannot import the bridge (cycle). The research theorem is the one live statement in the tree.",
+   "commit": null
+  },
+  {
+   "family": "E-ca005495bf0dbfe5",
+   "class": "equivalence_proof",
+   "decision": "justified-difference",
+   "scope": "conditional: equal for a nonempty family with no denoting constant; separated by empty_counterexample and const_counterexample",
+   "survivor": null,
+   "deleted": [],
+   "bridges_deleted": [],
+   "retained": [
+    {
+     "name": "Cascade.Research.B1A04.Directed",
+     "file": "CascadeMemory/Successor/Research/B1A04/DisjointUnion.lean",
+     "why": "distinct mathematics"
+    },
+    {
+     "name": "Cascade.Research.B1A04.UnionDecides",
+     "file": "CascadeMemory/Successor/Research/B1A04/DisjointUnion.lean",
+     "why": "distinct mathematics"
+    }
+   ],
+   "callers_rewritten": {},
+   "why": "distinct mathematics. Directed is a closure property of the family alone (two positive existential sentences true somewhere are true together somewhere); UnionDecides is a statement about the disjoint-union interpretation `union Γ`. Neither is the other at an argument and they do not differ by a clause: one mentions the union construction and the other does not. Their relation is the file's main theorem (union_decides_iff: UnionDecides ↔ Nonempty ∧ Directed when no constant denotes), with empty_counterexample and const_counterexample showing each hypothesis is needed. Concrete loss of one definition: the main theorem would have nothing on one side, and the two boundary counterexamples (Directed holds, UnionDecides fails) could not be stated.",
+   "commit": null
+  },
+  {
+   "family": "E-8aee83ebf2cc21dd",
+   "class": "equivalence_proof",
+   "decision": "justified-difference",
+   "scope": "unconditional equivalence, kept as a characterization",
+   "survivor": null,
+   "deleted": [],
+   "bridges_deleted": [],
+   "retained": [
+    {
+     "name": "SignalGrounds.Grounded",
+     "file": "CascadeMemory/Successor/Research/SignalGrounds.lean",
+     "why": "distinct mathematics"
+    },
+    {
+     "name": "SignalGrounds.Derivable",
+     "file": "CascadeMemory/Successor/Research/SignalGrounds.lean",
+     "why": "distinct mathematics"
+    }
+   ],
+   "callers_rewritten": {},
+   "why": "distinct mathematics. Grounded is a test quantified over withheld groups (every group containing q lets one member be recovered); Derivable is an inductive proof-tree predicate. They are equal unconditionally (grounded_iff_derivable), and that equality is the theorem: a second-order test coincides with well-founded derivation. It is a characterization, not connecting machinery between two copies: the two sides have different forms and different uses (grounded_determined and grounded_iff_determined unfold the test; the induction in the converse uses the proof tree). Concrete loss of deleting Derivable: the characterization theorem disappears and with it the reading of Grounded as provability without a clock; deleting Grounded would force every later proof that instantiates the test at a chosen group U to go through an induction instead.",
+   "commit": null
+  },
+  {
+   "family": "G-a639b3a4fff6f40c",
+   "class": "special_case",
+   "decision": "justified-difference",
+   "scope": "n/a",
+   "survivor": null,
+   "deleted": [],
+   "bridges_deleted": [],
+   "retained": [
+    {
+     "name": "Research.B047.DirectedFiniteLocal.free_of_finite_windows_values",
+     "file": "CascadeMemory/Successor/Research/B047/DirectedFiniteLocal.lean",
+     "why": "distinct mathematics"
+    },
+    {
+     "name": "Research.WindowCofinality.free_of_cofinal",
+     "file": "CascadeMemory/Successor/Research/WindowCofinality.lean",
+     "why": "distinct mathematics"
+    }
+   ],
+   "callers_rewritten": {},
+   "why": "distinct mathematics. Two independent sufficient conditions for the same conclusion (FreeRealization S U): finite windows and finite value types over any directed index (free_of_finite_windows_values, by a compactness argument through free_of_finite_local), and a countably cofinal directed cover with no finiteness (free_of_cofinal, by a sequential construction). Neither hypothesis implies the other: the finite windows of an uncountable carrier are not countably cofinal, and a countably cofinal cover may have infinite windows and infinite value types. Concrete loss of merging: either theorem alone drops the cases only the other covers; a common statement would be the disjunction of the two hypotheses with the two proofs side by side, an abstraction nothing uses.",
+   "commit": null
+  },
+  {
+   "family": "G-ef41e5326b033945",
+   "class": "special_case",
+   "decision": "justified-difference",
+   "scope": "n/a",
+   "survivor": null,
+   "deleted": [],
+   "bridges_deleted": [],
+   "retained": [
+    {
+     "name": "B010.Comparisons.Agree.symm",
+     "file": "CascadeMemory/Successor/Research/B010/Comparisons.lean",
+     "why": "distinct mathematics"
+    },
+    {
+     "name": "B010.Comparisons.Agree.trans",
+     "file": "CascadeMemory/Successor/Research/B010/Comparisons.lean",
+     "why": "distinct mathematics"
+    },
+    {
+     "name": "B010.Comparisons.Agree.mono",
+     "file": "CascadeMemory/Successor/Research/B010/Comparisons.lean",
+     "why": "distinct mathematics"
+    }
+   ],
+   "callers_rewritten": {},
+   "why": "distinct mathematics. Agree.symm, Agree.trans and Agree.mono are symmetry, transitivity and monotonicity of one relation. None is an instance of another; they are the standard three lemmas of a single definition, and there is no second definition here. Concrete loss of deleting any: callers of that property have no lemma.",
+   "commit": null
+  },
+  {
+   "family": "H-e5b5d0dc7d1eb851",
+   "class": "half_of_iff",
+   "decision": "justified-difference",
+   "scope": "one is the forward half of the other; the iff cites it",
+   "survivor": null,
+   "deleted": [],
+   "bridges_deleted": [],
+   "retained": [
+    {
+     "name": "A011.RankedRuns.Diagnosis.changeOnly_iff_stepCost_eq",
+     "file": "CascadeMemory/Successor/Research/RankedRuns/ChangeOnlyConverse.lean",
+     "why": "distinct mathematics"
+    },
+    {
+     "name": "A011.RankedRuns.Diagnosis.stepCost_eq",
+     "file": "CascadeMemory/Successor/Research/RankedRuns/Diagnosis.lean",
+     "why": "distinct mathematics"
+    }
+   ],
+   "callers_rewritten": {},
+   "why": "distinct mathematics. Diagnosis.stepCost_eq (the cost formula under change-only weights) is the upstream lemma; ChangeOnlyConverse.changeOnly_iff_stepCost_eq is the downstream iff whose forward half it is, proved in the critic's file, which imports Diagnosis and builds jump runs for the converse. Diagnosis.rank_eq_weight uses stepCost_eq before the converse exists. Concrete loss of keeping only the iff: the critic's converse construction would have to move into Diagnosis ahead of rank_eq_weight, merging the critic's file into the file it examines; keeping only the lemma loses the converse. One statement, one proof each: the iff's forward direction is stepCost_eq itself, not a re-proof.",
+   "commit": null
+  },
+  {
+   "family": "O-245c34f7bf0e66ef,O-f6d0f9a29f63d3af,O-0b28409f8f4a95b6,O-90e4ea097e554ab3",
+   "class": "duplicate_statement_reordered",
+   "decision": "justified-difference",
+   "scope": "n/a",
+   "survivor": null,
+   "deleted": [],
+   "bridges_deleted": [],
+   "retained": [
+    {
+     "name": "A003.CoParticipation.cov_left",
+     "file": "CascadeMemory/Successor/Research/A003/CoParticipation.lean",
+     "why": "distinct mathematics"
+    },
+    {
+     "name": "A003.CoParticipation.cov_right",
+     "file": "CascadeMemory/Successor/Research/A003/CoParticipation.lean",
+     "why": "distinct mathematics"
+    },
+    {
+     "name": "A003.CorrClosure.src_mem",
+     "file": "CascadeMemory/Successor/Research/A003/CorrClosure.lean",
+     "why": "distinct mathematics"
+    },
+    {
+     "name": "A003.CorrClosure.tgt_mem",
+     "file": "CascadeMemory/Successor/Research/A003/CorrClosure.lean",
+     "why": "distinct mathematics"
+    },
+    {
+     "name": "Research.B030.JoinInterface.joinSetoid_of_left",
+     "file": "CascadeMemory/Successor/Research/B030/JoinInterface.lean",
+     "why": "distinct mathematics"
+    },
+    {
+     "name": "Research.B030.JoinInterface.joinSetoid_of_right",
+     "file": "CascadeMemory/Successor/Research/B030/JoinInterface.lean",
+     "why": "distinct mathematics"
+    },
+    {
+     "name": "B3A11.Passage.wsteps_union_left",
+     "file": "CascadeMemory/Successor/COMMISSIONS/B3-A11/synthesis/Passage.lean",
+     "why": "distinct mathematics"
+    },
+    {
+     "name": "B3A11.Passage.wsteps_union_right",
+     "file": "CascadeMemory/Successor/COMMISSIONS/B3-A11/synthesis/Passage.lean",
+     "why": "distinct mathematics"
+    }
+   ],
+   "callers_rewritten": {},
+   "why": "distinct mathematics. Left/right pairs: cov_left / cov_right (the two elements of a shared pair are each covered), src_mem / tgt_mem (source and target of a correspondence step lie in the carrier), joinSetoid_of_left / joinSetoid_of_right (the two coordinate maps into a join), wsteps_union_left / wsteps_union_right (the two inclusions into a union). In each pair the two statements are about different components of one structure; neither is the other with arguments permuted (the finder matched them only after reordering binders). A single statement would be the conjunction, and every caller uses one side. Concrete loss of merging: each caller would project from a conjunction, with no declaration removed from the mathematics; deleting one side loses the fact for that component.",
+   "commit": null
+  },
+  {
+   "family": "O-11567c0d592beab5",
+   "class": "duplicate_statement_reordered",
+   "decision": "justified-difference",
+   "scope": "n/a",
+   "survivor": null,
+   "deleted": [],
+   "bridges_deleted": [],
+   "retained": [
+    {
+     "name": "B012.WitnessBound.Inseparable.mono",
+     "file": "CascadeMemory/Successor/Research/B012/WitnessBound.lean",
+     "why": "distinct mathematics"
+    },
+    {
+     "name": "B012.WitnessBound.Inseparable.anti_access",
+     "file": "CascadeMemory/Successor/Research/B012/WitnessBound.lean",
+     "why": "distinct mathematics"
+    }
+   ],
+   "callers_rewritten": {},
+   "why": "distinct mathematics. Inseparable.mono is monotonicity in the set Δ; Inseparable.anti_access is antitonicity in the access A. Different arguments of the relation vary; the statements share only a shape. Concrete loss of deleting either: the variation in that argument has no lemma.",
+   "commit": null
+  },
+  {
+   "family": "O-cee7132283445d54",
+   "class": "duplicate_statement_reordered",
+   "decision": "justified-difference",
+   "scope": "n/a",
+   "survivor": null,
+   "deleted": [],
+   "bridges_deleted": [],
+   "retained": [
+    {
+     "name": "Organization.Redescription.Gen.PartScope.no_section",
+     "file": "Cascade:NATIVE/LEAN/Organization/Redescription.lean",
+     "why": "distinct mathematics"
+    },
+    {
+     "name": "Organization.Redescription.WithoutSection.no_section",
+     "file": "Cascade:NATIVE/LEAN/Organization/Redescription/WithoutSection.lean",
+     "why": "distinct mathematics"
+    },
+    {
+     "name": "Research.A003.Bipartite.no_relSection",
+     "file": "CascadeMemory/Successor/Research/A003/Bipartite.lean",
+     "why": "distinct mathematics"
+    },
+    {
+     "name": "Research.A003.Bipartite.no_section",
+     "file": "CascadeMemory/Successor/Research/A003/Bipartite.lean",
+     "why": "distinct mathematics"
+    },
+    {
+     "name": "Research.A003.RelaxedSection.Settle.no_section",
+     "file": "CascadeMemory/Successor/Research/A003/RelaxedSection.lean",
+     "why": "distinct mathematics"
+    },
+    {
+     "name": "Choice.TransversalCritique.strat_empty",
+     "file": "CascadeMemory/Successor/Research/Choice/TransversalCritique.lean",
+     "why": "distinct mathematics"
+    }
+   ],
+   "callers_rewritten": {},
+   "why": "distinct mathematics. The statements share only the shape `T → False`. The release's two no_section theorems and the research Bipartite.no_section, Bipartite.no_relSection and Settle.no_section each say that a different redescription has no section (or no relaxed section); strat_empty says there is no strategy with an empty answer type. Different structures and different types. The research statements are about research constructions (the bipartite split, the settled example) that the release does not hold, so no research member restates a release theorem. Concrete loss of deleting any: the non-existence result for that particular redescription.",
+   "commit": null
+  },
+  {
+   "family": "U-bc2266e94df0a834,U-974425583c7025f4,D-43b4858fa4fbd578",
+   "class": "relabelled_type",
+   "decision": "justified-difference",
+   "scope": "n/a",
+   "survivor": null,
+   "deleted": [],
+   "bridges_deleted": [],
+   "retained": [
+    {
+     "name": "Cascade.Answer.Status",
+     "file": "Cascade:NATIVE/LEAN/Cascade/Answer/Scope.lean",
+     "why": "distinct mathematics"
+    },
+    {
+     "name": "Form.Joint.JInput.MemStatus",
+     "file": "Cascade:NATIVE/LEAN/Form/Member.lean",
+     "why": "distinct mathematics"
+    },
+    {
+     "name": "A003.CorrClosure.NoCover.Fine",
+     "file": "CascadeMemory/Successor/Research/A003/CorrClosure.lean",
+     "why": "distinct mathematics"
+    },
+    {
+     "name": "Research.A010.Designation.Lab",
+     "file": "CascadeMemory/Successor/Research/A010/Designation.lean",
+     "why": "distinct mathematics"
+    },
+    {
+     "name": "B018.Least.Label",
+     "file": "CascadeMemory/Successor/Research/B018/LeastTranslation.lean",
+     "why": "distinct mathematics"
+    },
+    {
+     "name": "B019Critic.JointUnderLaw.N5",
+     "file": "CascadeMemory/Successor/Research/B019Critic/PairLawWitnesses.lean",
+     "why": "distinct mathematics"
+    },
+    {
+     "name": "B048.TwoPart.Ev",
+     "file": "CascadeMemory/Successor/Research/B048/TwoPartReturn.lean",
+     "why": "distinct mathematics"
+    },
+    {
+     "name": "Corpus.Withdrawal.Stain.Prem",
+     "file": "CascadeMemory/Corpus/Withdrawal/Stain.lean",
+     "why": "distinct mathematics"
+    },
+    {
+     "name": "B057.DivisionSelection.SharedChoice.Coord",
+     "file": "CascadeMemory/Successor/Research/DivisionSelection.lean",
+     "why": "distinct mathematics"
+    },
+    {
+     "name": "Corpus.Withdrawal.LabelLoss.Prem",
+     "file": "CascadeMemory/Corpus/Withdrawal/Resolution.lean",
+     "why": "distinct mathematics"
+    },
+    {
+     "name": "CascadeResearch.Additivity.Photo",
+     "file": "CascadeMemory/Successor/Research/B046/Additivity.lean",
+     "why": "distinct mathematics"
+    },
+    {
+     "name": "EntryLedger.Cl",
+     "file": "CascadeMemory/Successor/Research/EntryLedger.lean",
+     "why": "distinct mathematics"
+    }
+   ],
+   "callers_rewritten": {},
+   "why": "distinct mathematics. Inductive types with the same number and shape of constructors, each with its own constructor names in an unrelated subject (answer status, membership status, fine labels of a no-cover example, report labels, a five-point index, events of a two-part run; premises of the stain and label-loss examples, coordinates of a shared choice, photo and ledger classes). The finder matches them only after erasing names. They are vocabularies, not copies: no member is used where another is, and no equivalence between them is stated or used anywhere. Concrete loss of merging: every `match` and every example in those files would read in another subject's constructor names (a division-selection coordinate named as a withdrawal premise), and unrelated files would import each other or a neutral file created for no mathematical reason. The Corpus members are maintained subjects and are not edited from here.",
+   "commit": null
+  },
+  {
+   "family": "O-40c952ca6ca14a35",
+   "class": "duplicate_statement_reordered",
+   "decision": "needs-foundation",
+   "scope": "the release theorem is the special case at RelSection.ofSection",
+   "survivor": null,
+   "deleted": [],
+   "bridges_deleted": [],
+   "retained": [
+    {
+     "name": "Organization.Redescription.Joint.Section.jointConservative",
+     "file": "Cascade:NATIVE/LEAN/Organization/Redescription/Joint.lean",
+     "why": "general theorem (research) and its special case (release); unify in the release"
+    },
+    {
+     "name": "Research.A003.RelaxedSection.RelSection.jointConservative",
+     "file": "CascadeMemory/Successor/Research/A003/RelaxedSection.lean",
+     "why": "general theorem (research) and its special case (release); unify in the release"
+    }
+   ],
+   "callers_rewritten": {},
+   "why": "needs-foundation. Research.A003.RelaxedSection.RelSection.jointConservative is the general theorem (only a relaxed section is assumed); the release's Organization.Redescription.Joint.Section.jointConservative is its case at a section, since every Section gives a RelSection (`ofSection`). The research file already records this: its re-derivation is now an unnamed `example` (commit eb449a6a, family S-93af). One theorem needs the release to change, which is outside this tree: adopt `Research.A003.RelaxedSection.RelSection`, `RelSection.ofSection` and `RelSection.jointConservative` into NATIVE/LEAN/Organization/Redescription/Joint.lean and restate `theorem Section.jointConservative (Sc : Section K) : JointConservative K := (RelSection.ofSection Sc).jointConservative`. Until then both stay: the release theorem cannot be edited, and the research theorem is strictly stronger (WithoutSection has a relaxed section and no section), so deleting it loses the general result.",
+   "commit": null
+  },
+  {
+   "family": "E-9308d36f076f7155,E-e87a0a75595e0ca5",
+   "class": "equivalence_proof",
+   "decision": "justified-difference",
+   "scope": "n/a",
+   "survivor": null,
+   "deleted": [],
+   "bridges_deleted": [],
+   "retained": [
+    {
+     "name": "A011.RankedRuns.Witness.free",
+     "file": "CascadeMemory/Successor/Research/RankedRuns/Basic.lean",
+     "why": "coinciding example values"
+    },
+    {
+     "name": "A011.RankedRuns.TwoReport.gap",
+     "file": "CascadeMemory/Successor/Research/RankedRuns/Threshold.lean",
+     "why": "coinciding example values"
+    },
+    {
+     "name": "B049.PenalizedField.FinitePenalty.cZero",
+     "file": "CascadeMemory/Successor/Research/PenalizedField/FinitePenalty.lean",
+     "why": "coinciding example values"
+    }
+   ],
+   "callers_rewritten": {},
+   "why": "coinciding example values. Witness.free (the zero law of a ranked-runs witness), TwoReport.gap (a threshold example's value) and FinitePenalty.cZero (the zero cost of a penalized field) are closed example values in three files of two unrelated subjects. The finder linked them through bodies that unfold to the same small term inside theorems; there is no equivalence theorem between them to preserve and none is used. Concrete loss of merging: Research/PenalizedField/FinitePenalty.lean and Research/RankedRuns/Threshold.lean would import each other (or a neutral file holding a zero constant) and each example would name its value in the other's vocabulary.",
+   "commit": null
+  },
+  {
+   "family": "M-66b5c3ae0afe1c59,D-44468a046ee9795b",
+   "class": "definitional_copy_loose",
+   "decision": "justified-difference",
+   "scope": "n/a",
+   "survivor": null,
+   "deleted": [],
+   "bridges_deleted": [],
+   "retained": [
+    {
+     "name": "CascadeResearch.Histories.full",
+     "file": "CascadeMemory/Successor/COMMISSIONS/B3-A10/histories/Ladder.lean",
+     "why": "coinciding example values"
+    },
+    {
+     "name": "Research.A010.Designation.everyReport",
+     "file": "CascadeMemory/Successor/Research/A010/Designation.lean",
+     "why": "coinciding example values"
+    },
+    {
+     "name": "Cascade.Excursion.Unsealed.Face",
+     "file": "Cascade:NATIVE/LEAN/Cascade/Excursion.lean",
+     "why": "coinciding example values"
+    },
+    {
+     "name": "B3A11.Interfaces.Trap.In",
+     "file": "CascadeMemory/Successor/COMMISSIONS/B3-A11/synthesis/Interfaces.lean",
+     "why": "coinciding example values"
+    }
+   ],
+   "callers_rewritten": {},
+   "why": "coinciding example values. Histories.full (every label is synchronized) and A010.Designation.everyReport (every report is kept) are both `fun _ => True`, each the top element named in its own subject; B3A11.Interfaces.Trap.In and the release's Cascade.Excursion.Unsealed.Face are the same small body in two unrelated examples. In each case the common term is a Mathlib-level constant, not a Cascade notion, and neither name is used in the other's subject. Concrete loss of merging: the histories file and the designation file (resp. the trap example and the excursion example) would cite each other's vocabulary for a constant predicate, with a new import between unrelated files.",
+   "commit": null
+  },
+  {
+   "family": "closed-example:Research.B030.CriticCensus.mem4,closed-example:Research.B030.Windows.chHex,closed-example:Gen9Coverage.Withdrawal.SameFamily.prem₁,closed-example:Cascade.Research.Representatives.Subsets.bAbsent,closed-example:RR13.ShrinkComplete.Example.X,D-70b4f597d3bfec05,D-930d802d8afe1f60,D-fdeb7c085e828e34,D-1254a3bcc1b46fb3",
+   "class": "closed_example_value",
+   "decision": "justified-difference",
+   "scope": "n/a",
+   "survivor": null,
+   "deleted": [],
+   "bridges_deleted": [],
+   "retained": [
+    {
+     "name": "Research.B030.CriticCensus.mem4",
+     "file": "CascadeMemory/Successor/Research/B030/Critic/BooleanTriangleCensus.lean",
+     "why": "coinciding example values"
+    },
+    {
+     "name": "Research.B030.Windows.chHex",
+     "file": "CascadeMemory/Successor/Research/B030/WindowExamples.lean",
+     "why": "coinciding example values"
+    },
+    {
+     "name": "Gen9Coverage.Withdrawal.SameFamily.prem₁",
+     "file": "CascadeMemory/Successor/RECOVERIES/gen9-coverage/lean/Gen9Coverage/Withdrawal.lean",
+     "why": "coinciding example values"
+    },
+    {
+     "name": "Cascade.Research.Representatives.Subsets.bAbsent",
+     "file": "CascadeMemory/Successor/Research/Representatives/Examples.lean",
+     "why": "coinciding example values"
+    },
+    {
+     "name": "RR13.ShrinkComplete.Example.X",
+     "file": "CascadeMemory/Successor/Research/RR13/ShrinkComplete.lean",
+     "why": "coinciding example values"
+    },
+    {
+     "name": "SixStateReplacement.tgt",
+     "file": "CascadeMemory/Successor/Research/SixStateReplacement.lean",
+     "why": "coinciding example values"
+    },
+    {
+     "name": "CascadeResearch.Additivity.uI",
+     "file": "CascadeMemory/Successor/Research/B046/Additivity.lean",
+     "why": "coinciding example values"
+    },
+    {
+     "name": "Cascade.Support.Alternatives.prem",
+     "file": "Cascade:NATIVE/LEAN/Cascade/Support.lean",
+     "why": "coinciding example values"
+    },
+    {
+     "name": "Research.PatternLadder.Congruence.Ex.lacksQ",
+     "file": "CascadeMemory/Successor/Research/PatternLadderCongruence.lean",
+     "why": "coinciding example values"
+    }
+   ],
+   "callers_rewritten": {},
+   "why": "coinciding example values. Five example values that an earlier pass had replaced by an unrelated example's value and a later pass restored (mem4 / SixStateReplacement.tgt, chHex / Additivity.uI, prem₁ / Support.Alternatives.prem, bAbsent / PatternLadder lacksQ, ShrinkComplete.Example.X / Support.Alternatives.q), with the finder families that still report four of them. Examined again: each pair is two examples in unrelated files whose small closed terms happen to be equal. The restoration stands. Concrete loss of merging: the earlier attempt made example files import unrelated example files and read their data under another example's name; that is what was undone.",
+   "commit": null
+  },
+  {
+   "family": "D-00437334d15a9969,D-89a47a10d921191e,D-a08b7f9edd791717,D-c4c8b52c1c35b36f,D-c2e41e17a4fc7b72,D-d877a6dc46d4dd8a,D-e9a87935597bc19e,D-649345effdc68553,D-1703a7208a2c3093,D-1cd283f63fba1bae,D-fb7e278dc1275ed6,D-e49fd25457ffbdc4,D-740f350a9e5c61b8,D-b21853ac30ef5272,D-f55c17cd1c80a6f1,D-0695cdcd44d36517,D-7dd057a09a91d870,D-9f873e9d245bd755,D-ba0453c7ee4293b3",
+   "class": "definitional_copy",
+   "decision": "justified-difference",
+   "scope": "n/a",
+   "survivor": null,
+   "deleted": [],
+   "bridges_deleted": [],
+   "retained": [
+    {
+     "name": "A003.AssemblyOrder.BinCounter.K",
+     "file": "CascadeMemory/Successor/Research/A003/AssemblyOrder.lean",
+     "why": "coinciding example values"
+    },
+    {
+     "name": "A003Critic.D5.K",
+     "file": "CascadeMemory/Successor/Research/A003Critic/Probes.lean",
+     "why": "coinciding example values"
+    },
+    {
+     "name": "Research.A008.Partner.L1",
+     "file": "CascadeMemory/Successor/Research/A008/Partner.lean",
+     "why": "coinciding example values"
+    },
+    {
+     "name": "B035.PromiseCut.Γ",
+     "file": "CascadeMemory/Successor/Research/B035/PromiseCut.lean",
+     "why": "coinciding example values"
+    },
+    {
+     "name": "A003.AssemblyOrder.BinCounter.f",
+     "file": "CascadeMemory/Successor/Research/A003/AssemblyOrder.lean",
+     "why": "coinciding example values"
+    },
+    {
+     "name": "A003.AssemblyOrder.EmptyCounter.f",
+     "file": "CascadeMemory/Successor/Research/A003/AssemblyOrder.lean",
+     "why": "coinciding example values"
+    },
+    {
+     "name": "A003Critic.D5.f",
+     "file": "CascadeMemory/Successor/Research/A003Critic/Probes.lean",
+     "why": "coinciding example values"
+    },
+    {
+     "name": "Research.A008.Obstruct.TwoReq.ρ",
+     "file": "CascadeMemory/Successor/Research/A008/Obstruct.lean",
+     "why": "coinciding example values"
+    },
+    {
+     "name": "B003Critic.G1Witness.o",
+     "file": "CascadeMemory/Successor/Research/B003Critic/Probes.lean",
+     "why": "coinciding example values"
+    },
+    {
+     "name": "B003Critic.G2BareWitness.s",
+     "file": "CascadeMemory/Successor/Research/B003Critic/Probes.lean",
+     "why": "coinciding example values"
+    },
+    {
+     "name": "B027.HistoryRecords.Ex7.v",
+     "file": "CascadeMemory/Successor/Research/B027/HistoryRecords.lean",
+     "why": "coinciding example values"
+    },
+    {
+     "name": "B027.HistoryRecords.Ex9.w",
+     "file": "CascadeMemory/Successor/Research/B027/HistoryRecords.lean",
+     "why": "coinciding example values"
+    },
+    {
+     "name": "B027.HistoryRecords.ExA.w",
+     "file": "CascadeMemory/Successor/Research/B027/HistoryRecords2.lean",
+     "why": "coinciding example values"
+    },
+    {
+     "name": "TranslatedObservation.merge",
+     "file": "CascadeMemory/Successor/Research/TranslatedObservationSaturation.lean",
+     "why": "coinciding example values"
+    },
+    {
+     "name": "Cascade.Support.Synergy.X",
+     "file": "Cascade:NATIVE/LEAN/Cascade/Support.lean",
+     "why": "coinciding example values"
+    },
+    {
+     "name": "A003.AssemblyOrder.BinCounter.Γ₁",
+     "file": "CascadeMemory/Successor/Research/A003/AssemblyOrder.lean",
+     "why": "coinciding example values"
+    },
+    {
+     "name": "A003.AssemblyOrder.EmptyCounter.Γ₁",
+     "file": "CascadeMemory/Successor/Research/A003/AssemblyOrder.lean",
+     "why": "coinciding example values"
+    },
+    {
+     "name": "A003Critic.D5.Γ₁",
+     "file": "CascadeMemory/Successor/Research/A003Critic/Probes.lean",
+     "why": "coinciding example values"
+    },
+    {
+     "name": "A003Critic.D5.Γ₂",
+     "file": "CascadeMemory/Successor/Research/A003Critic/Probes.lean",
+     "why": "coinciding example values"
+    },
+    {
+     "name": "B027.JointRecordStep.MarkovEx.ψ",
+     "file": "CascadeMemory/Successor/Research/B027/JointRecordStepExactness.lean",
+     "why": "coinciding example values"
+    },
+    {
+     "name": "CascadeResearch.Additivity.FaultUnitScope.Cl",
+     "file": "CascadeMemory/Successor/Research/B046/FaultUnitScope.lean",
+     "why": "coinciding example values"
+    },
+    {
+     "name": "Cascade.Support.Alternatives.X",
+     "file": "Cascade:NATIVE/LEAN/Cascade/Support.lean",
+     "why": "coinciding example values"
+    },
+    {
+     "name": "A003.AssemblyOrder.BinCounter.Γ₂",
+     "file": "CascadeMemory/Successor/Research/A003/AssemblyOrder.lean",
+     "why": "coinciding example values"
+    },
+    {
+     "name": "B020.ReplaceExample.E",
+     "file": "CascadeMemory/Successor/Research/B020/BoundaryEdits.lean",
+     "why": "coinciding example values"
+    },
+    {
+     "name": "B027.HistoryRecords.Ex10.ψ",
+     "file": "CascadeMemory/Successor/Research/B027/HistoryRecords.lean",
+     "why": "coinciding example values"
+    },
+    {
+     "name": "B027.HistoryRecords.Ex10.H₁",
+     "file": "CascadeMemory/Successor/Research/B027/HistoryRecords.lean",
+     "why": "coinciding example values"
+    },
+    {
+     "name": "CascadeResearch.Additivity.Cc",
+     "file": "CascadeMemory/Successor/Research/B046/Additivity.lean",
+     "why": "coinciding example values"
+    },
+    {
+     "name": "LexTrial.LeC",
+     "file": "CascadeMemory/Successor/COMMISSIONS/CE-02/preserved/lex-trial-route/LexTrial/RouteAgreement.lean",
+     "why": "coinciding example values"
+    },
+    {
+     "name": "Cascade.Research.Representatives.Nat.natSat",
+     "file": "CascadeMemory/Successor/Research/Representatives/Examples.lean",
+     "why": "coinciding example values"
+    },
+    {
+     "name": "Research.Adjacency.W01",
+     "file": "CascadeMemory/Successor/COMMISSIONS/CE-02/preserved/formal-adjacency/Research/Adjacency/Separation.lean",
+     "why": "coinciding example values"
+    },
+    {
+     "name": "A005.Transfer.Witness.W0",
+     "file": "CascadeMemory/Successor/Research/A005/Transfer.lean",
+     "why": "coinciding example values"
+    },
+    {
+     "name": "Inquiry.guardQ",
+     "file": "Cascade:NATIVE/LEAN/Inquiry/Locality.lean",
+     "why": "coinciding example values"
+    },
+    {
+     "name": "CriticPlacement.qTT",
+     "file": "CascadeMemory/Successor/COMMISSIONS/CE-02/preserved/critic-placement/Critic/Placement.lean",
+     "why": "coinciding example values"
+    },
+    {
+     "name": "Ops.BM",
+     "file": "Cascade:NATIVE/LEAN/Ops/Bitmap.lean",
+     "why": "coinciding example values"
+    },
+    {
+     "name": "Research.B030.CriticCensus.Mat",
+     "file": "CascadeMemory/Successor/Research/B030/Critic/BooleanTriangleCensus.lean",
+     "why": "coinciding example values"
+    },
+    {
+     "name": "Organization.Indispensable.OverlappingZones.Por",
+     "file": "Cascade:NATIVE/LEAN/Organization/Indispensable.lean",
+     "why": "coinciding example values"
+    },
+    {
+     "name": "CascadeResearch.Clocks.E3",
+     "file": "CascadeMemory/Successor/COMMISSIONS/B3-A10/histories/Clocks.lean",
+     "why": "coinciding example values"
+    },
+    {
+     "name": "CascadeResearch.Transfer.State.Accounts.Triangle.Rc",
+     "file": "CascadeMemory/Successor/COMMISSIONS/B3-A10/histories/TransferAccounts.lean",
+     "why": "coinciding example values"
+    },
+    {
+     "name": "CrossedCuts.Sharp.Digit",
+     "file": "CascadeMemory/Successor/Research/CrossedCuts.lean",
+     "why": "coinciding example values"
+    },
+    {
+     "name": "Cascade.Chain.unitB",
+     "file": "Cascade:NATIVE/LEAN/Cascade/Chain.lean",
+     "why": "coinciding example values"
+    },
+    {
+     "name": "Research.B048.BlockReturns.DLTSBridge.PartialWitness.Bb",
+     "file": "CascadeMemory/Successor/Research/B048/OneSharedPartialRuns.lean",
+     "why": "coinciding example values"
+    },
+    {
+     "name": "Cascade.Substitution.Cofinite.isZero",
+     "file": "Cascade:NATIVE/LEAN/Cascade/Substitution.lean",
+     "why": "coinciding example values"
+    },
+    {
+     "name": "B3A11.Interfaces.Trap.passes",
+     "file": "CascadeMemory/Successor/COMMISSIONS/B3-A11/synthesis/Interfaces.lean",
+     "why": "coinciding example values"
+    },
+    {
+     "name": "Cascade.Listed.BWorld",
+     "file": "Cascade:NATIVE/LEAN/Cascade/Listed/Extension.lean",
+     "why": "coinciding example values"
+    },
+    {
+     "name": "Gen9Coverage.Concerns.Radiator.Sit",
+     "file": "CascadeMemory/Successor/RECOVERIES/gen9-coverage/lean/Gen9Coverage/Concerns.lean",
+     "why": "coinciding example values"
+    },
+    {
+     "name": "Organization.Lift.HarelEdge.R₃",
+     "file": "Cascade:NATIVE/LEAN/Organization/Lift.lean",
+     "why": "coinciding example values"
+    },
+    {
+     "name": "Cascade.Research.Representatives.Pooling.Through.Ein",
+     "file": "CascadeMemory/Successor/Research/Representatives/Pooling.lean",
+     "why": "coinciding example values"
+    },
+    {
+     "name": "Cascade.Support.Alternatives.C",
+     "file": "Cascade:NATIVE/LEAN/Cascade/Support.lean",
+     "why": "coinciding example values"
+    },
+    {
+     "name": "Cascade.Research.Representatives.Critic1.Pair.Γ",
+     "file": "CascadeMemory/Successor/Research/Representatives/Critic1.lean",
+     "why": "coinciding example values"
+    },
+    {
+     "name": "Cascade.Examples.Listed.Pat",
+     "file": "Cascade:NATIVE/LEAN/Cascade/Examples/Listed.lean",
+     "why": "coinciding example values"
+    },
+    {
+     "name": "CascadeResearch.B055.UnderCapacity.Cfg",
+     "file": "CascadeMemory/Successor/Research/PumpDuties.lean",
+     "why": "coinciding example values"
+    },
+    {
+     "name": "Research.A008.Obstruct.NatWitness.prem",
+     "file": "CascadeMemory/Successor/Research/A008/Obstruct.lean",
+     "why": "coinciding example values"
+    },
+    {
+     "name": "B007.CriticGroundsReview.premN",
+     "file": "CascadeMemory/Successor/Research/B007/CriticGroundsReview.lean",
+     "why": "coinciding example values"
+    },
+    {
+     "name": "Cascade.Examples.Supplied.Tqual",
+     "file": "Cascade:NATIVE/LEAN/Cascade/Examples/Supplied.lean",
+     "why": "coinciding example values"
+    },
+    {
+     "name": "B1A06F1.Supplied.T",
+     "file": "CascadeMemory/Successor/Research/B1A06F1/SuppliedNotAnalysed.lean",
+     "why": "coinciding example values"
+    },
+    {
+     "name": "B1A07.exOne",
+     "file": "CascadeMemory/Successor/RECOVERIES/B1-A07/ReadingFields.lean",
+     "why": "coinciding example values"
+    },
+    {
+     "name": "RR91.A1.exLower",
+     "file": "CascadeMemory/Successor/RR91/A1.lean",
+     "why": "coinciding example values"
+    },
+    {
+     "name": "B067.Wall.wed",
+     "file": "CascadeMemory/Successor/Research/B067/Wall.lean",
+     "why": "coinciding example values"
+    },
+    {
+     "name": "CascadeResearch.B055.Obstructed.deliver",
+     "file": "CascadeMemory/Successor/Research/PumpDuties.lean",
+     "why": "coinciding example values"
+    }
+   ],
+   "callers_rewritten": {},
+   "why": "coinciding example values. The engine-left group, read member by member. What recurs is a small closed term that many examples write down, not a notion defined twice. (a) Abbreviations for a small carrier: `Fin 3` (Indispensable.OverlappingZones.Por, Clocks.E3, Triangle.Rc, CrossedCuts.Sharp.Digit), `Fin 3 → Fin 3` (Examples.Listed.Pat, UnderCapacity.Cfg), `ℕ × Bool` (Listed.BWorld, Radiator.Sit), `Array Bool` (Ops.BM, CriticCensus.Mat). (b) Primitive data on Bool, Unit, ℕ or Fin n: the constant map `Bool → Unit` (ten members), equality on Bool as a relation (BinCounter.K, D5.K, Partner.L1, PromiseCut.Γ), the singletons `{false}` and `{true}` of `Set Bool` (Support.Synergy.X, Support.Alternatives.X and the Γ₁, Γ₂, ψ, E, H₁ of seven examples), `Set.univ` on `Fin 2` (Support.Alternatives.C, Critic1.Pair.Γ), the empty relation on `Fin 4` (Lift.HarelEdge.R₃, Pooling.Through.Ein), `a ≤ q` on ℕ (LexTrial.LeC, Representatives natSat), `decide (n = 0)` (Substitution.Cofinite.isZero, Trap.passes), membership `i ∈ A` (Obstruct.NatWitness.prem, B007 premN), a function on Bool (Chain.unitB, PartialWitness.Bb), the third coordinate of a tuple (Wall.wed, Obstructed.deliver). (c) One-line literals of an example's own data: the question `⟨.tt, .tt⟩` (Inquiry.guardQ, CriticPlacement.qTT), an atom table (Examples.Supplied.Tqual, B1A06F1.Supplied.T), a world (Adjacency.W01, A005.Transfer.Witness.W0), a `Space Unit Bool Bool` (B1A07.exOne, RR91.A1.exLower). In every family the members belong to different examples; where a release member appears it is another example's datum (a support example's family, the Harel edge's relation), not a concept the research file is about, so no research member is an adopted declaration under another name in its own subject. The closest case is inside one line of work: A003.AssemblyOrder.BinCounter, EmptyCounter and the critic's A003Critic.D5 are three counterexamples about exactness of assembly, each a tuple (f, g, Γ₁, Γ₂, K) in its own namespace, sharing the constant map, `{false}` and equality; D5 already imports AssemblyOrder. I kept them apart: they are three different counterexamples (they differ in Γ₂ and K, and that difference is the point of each), and a tuple that borrowed BinCounter.f and BinCounter.Γ₁ would no longer show its data where its theorem is read; this is a judgement the lead may reverse, at the price of five one-line definitions (EmptyCounter.f, EmptyCounter.Γ₁, D5.f, D5.Γ₁, D5.K). Concrete loss of merging the rest: an example would take its carrier or data from an unrelated example (a pump configuration named as a co-reference pattern; a critic's probe family named as a support example), files of different commissions and of the two recovery trees would import each other, and a reader could no longer see an example's data in its file. Nothing is saved in the mathematics: each is one line.",
+   "commit": null
+  },
+  {
+   "family": "D-58675281c90d64af,D-2d4ce10d060a28e0",
+   "class": "definitional_copy",
+   "decision": "justified-difference",
+   "scope": "n/a",
+   "survivor": null,
+   "deleted": [],
+   "bridges_deleted": [],
+   "retained": [
+    {
+     "name": "Research.B048.BlockReturns.Witness2.sA",
+     "file": "CascadeMemory/Successor/Research/B048/BlockReturns.lean",
+     "why": "coinciding example values"
+    },
+    {
+     "name": "Research.B048.BlockReturns.Witness2.sA3",
+     "file": "CascadeMemory/Successor/Research/B048/BlockReturns.lean",
+     "why": "coinciding example values"
+    },
+    {
+     "name": "Research.B048.BlockReturns.Witness2.sB3",
+     "file": "CascadeMemory/Successor/Research/B048/BlockReturns.lean",
+     "why": "coinciding example values"
+    },
+    {
+     "name": "RR13.ScopeBridge.Examples.tE",
+     "file": "CascadeMemory/Successor/Research/RR13/ScopeBridgeExamples.lean",
+     "why": "coinciding example values"
+    },
+    {
+     "name": "RR13.ScopeBridge.Examples.tW",
+     "file": "CascadeMemory/Successor/Research/RR13/ScopeBridgeExamples.lean",
+     "why": "coinciding example values"
+    }
+   ],
+   "callers_rewritten": {},
+   "why": "coinciding example values. Same-file cases, looked at separately because no import would be needed. BlockReturns.Witness2.sA, sA3 and sB3 are the state sequences of three different components in two different hand-built examples (A along u = [true,true]; A3 and B3 along u = [0,1,0], v = [2,1,2]); RR13.ScopeBridge.Examples.tE and tW are the status tables of two different questions (qE, qW). Each is a role in its example: the theorems take them as the run of a named component or the tags of a named question. Concrete loss of merging: one example's component would be stated to run along another component's sequence (sB3 := sA3 says B's run is A's), which reads as a claim about the example and would silently change if either example were edited.",
+   "commit": null
+  },
+  {
+   "family": "D-7b8ad4a5b35a8dd5",
+   "class": "definitional_copy",
+   "decision": "justified-difference",
+   "scope": "n/a",
+   "survivor": null,
+   "deleted": [],
+   "bridges_deleted": [],
+   "retained": [
+    {
+     "name": "Research.B048.OrderedCuts.Witness.instDecidablePredBoolA",
+     "file": "CascadeMemory/Successor/Research/B048/OrderedCuts.lean",
+     "why": "coinciding example values"
+    },
+    {
+     "name": "B028.Discrimination.ModalityWitness.instDecidablePredBoolChg",
+     "file": "CascadeMemory/Successor/Research/Discrimination/Modalities.lean",
+     "why": "coinciding example values"
+    }
+   ],
+   "callers_rewritten": {},
+   "why": "coinciding example values. Two compiler-named `DecidablePred` instances for two different predicates on Bool in unrelated example files (OrderedCuts.Witness alphabet A; Discrimination.ModalityWitness Chg). Instance boilerplate that Lean requires per predicate; the predicates are different declarations. Concrete loss of merging: none is possible without making one predicate the other, which they are not.",
+   "commit": null
+  },
+  {
+   "family": "D-536bcf75ec1bf433",
+   "class": "definitional_copy",
+   "decision": "justified-difference",
+   "scope": "n/a",
+   "survivor": null,
+   "deleted": [],
+   "bridges_deleted": [],
+   "retained": [
+    {
+     "name": "CascadeInspect.moduleOf?",
+     "file": "CascadeMemory/Successor/Atlas/lean/1.0.1/BuildIndex.lean",
+     "why": "coinciding example values"
+    },
+    {
+     "name": "CE17Lex.modOf",
+     "file": "CascadeMemory/Successor/Research/CE17Lex/Sweep.lean",
+     "why": "coinciding example values"
+    }
+   ],
+   "callers_rewritten": {},
+   "why": "coinciding example values. CascadeInspect.moduleOf? (Atlas/lean/1.0.1/BuildIndex.lean) and CE17Lex.modOf (Research/CE17Lex/Sweep.lean) are one-line environment helpers in two unrelated tool scripts, not mathematics. BuildIndex.lean does not compile in this tree at the starting commit and the family is not in the finder's families at this commit. Concrete loss of merging: a research sweep script would import the atlas index builder (pinned to release 1.0.1) for a one-line helper, or a new shared tools file would be created for one function.",
+   "commit": null
+  },
+  {
+   "family": "D-2e4f34ce3a30b859",
+   "class": "definitional_copy",
+   "decision": "justified-difference",
+   "scope": "n/a",
+   "survivor": null,
+   "deleted": [],
+   "bridges_deleted": [],
+   "retained": [
+    {
+     "name": "Cascade.Answer.Examples.qExists0",
+     "file": "Cascade:NATIVE/LEAN/Cascade/Answer/Examples.lean",
+     "why": "coinciding example values"
+    },
+    {
+     "name": "Cascade.Answer.Examples.qEx0",
+     "file": "Cascade:NATIVE/LEAN/Cascade/Answer/Examples.lean",
+     "why": "coinciding example values"
+    },
+    {
+     "name": "PlacedExists.q0",
+     "file": "CascadeMemory/Successor/COMMISSIONS/CE-02/preserved/formal-placed-exists/Research/PlacedExists.lean",
+     "why": "coinciding example values"
+    },
+    {
+     "name": "Critic.B1A01.qEx0",
+     "file": "CascadeMemory/Successor/Critic/B1A01Critic.lean",
+     "why": "coinciding example values"
+    }
+   ],
+   "callers_rewritten": {},
+   "why": "coinciding example values. The release half was merged by the foundation ledger (qExists0 / qEx0 in one file). The research members PlacedExists.q0 and Critic.B1A01.qEx0 are question literals `⟨.tt, .exists …⟩` written in two research files of different commissions, each read against that file's own inputs; neither file is about the release's Answer.Examples. Concrete loss of merging: the placed-exists formalization and the B1-A01 critic would import Cascade.Answer.Examples (or each other) to name a one-line question literal.",
+   "commit": null
+  },
+  {
+   "family": "D-cc7b01f508831a78",
+   "class": "definitional_copy",
+   "decision": "justified-difference",
+   "scope": "n/a",
+   "survivor": null,
+   "deleted": [],
+   "bridges_deleted": [],
+   "retained": [
+    {
+     "name": "Cascade.Agreement.Separating.diag",
+     "file": "Cascade:NATIVE/LEAN/Cascade/Agreement.lean",
+     "why": "coinciding example values"
+    },
+    {
+     "name": "Cascade.Assembly.diag",
+     "file": "Cascade:NATIVE/LEAN/Cascade/Assembly.lean",
+     "why": "coinciding example values"
+    },
+    {
+     "name": "Gen9Coverage.KindsOfChange.Correlated.Γ",
+     "file": "CascadeMemory/Successor/RECOVERIES/gen9-coverage/lean/Gen9Coverage/KindsOfChange.lean",
+     "why": "coinciding example values"
+    },
+    {
+     "name": "CascadeResearch.WarrantedComparison.sameOutlet",
+     "file": "CascadeMemory/Successor/Research/WarrantedComparison.lean",
+     "why": "coinciding example values"
+    }
+   ],
+   "callers_rewritten": {},
+   "why": "coinciding example values. The release half is merged in the foundation candidate (both `diag` become Mathlib's Set.diagonal Bool). The research members Gen9Coverage.KindsOfChange.Correlated.Γ and WarrantedComparison.sameOutlet are each the diagonal of Bool × Bool written as an example's family in its own words ({p | p.1 = p.2}: the correlated family; the two readings come from the same outlet). They could be written `Set.diagonal Bool`, and that is the only merge available: it removes two one-line definitions by replacing an example's named datum with a Mathlib term, and the example's name is what its theorems are read by (crossed_violation : WarrantedViolation crossed sameOutlet). Kept as example data; if the Owner wants closed example values written as Mathlib terms wherever one exists, these two are instances of that policy, not of duplicate mathematics. Concrete loss of merging: the two examples lose their named datum; no theorem is saved.",
+   "commit": null
+  },
+  {
+   "family": "D-30f2e1e230ebcbf5,D-48603da0960ef947",
+   "class": "definitional_copy",
+   "decision": "justified-difference",
+   "scope": "n/a",
+   "survivor": null,
+   "deleted": [],
+   "bridges_deleted": [],
+   "retained": [
+    {
+     "name": "Cascade.Language.Boundary.sig",
+     "file": "Cascade:NATIVE/LEAN/Cascade/Language/Horn.lean",
+     "why": "coinciding example values"
+    },
+    {
+     "name": "Cascade.Language.Examples.Implication.sig",
+     "file": "Cascade:NATIVE/LEAN/Cascade/Language/ImplicationExamples.lean",
+     "why": "coinciding example values"
+    },
+    {
+     "name": "Cascade.Research.B1A04.sig2",
+     "file": "CascadeMemory/Successor/Research/B1A04/DisjointUnion.lean",
+     "why": "coinciding example values"
+    },
+    {
+     "name": "Cascade.Language.Ghost.sig",
+     "file": "Cascade:NATIVE/LEAN/Cascade/Language/Canonical.lean",
+     "why": "coinciding example values"
+    },
+    {
+     "name": "Cascade.Language.MixedPolarity.sig",
+     "file": "Cascade:NATIVE/LEAN/Cascade/Language/Polarity.lean",
+     "why": "coinciding example values"
+    },
+    {
+     "name": "Cascade.Research.B1A04.sig1",
+     "file": "CascadeMemory/Successor/Research/B1A04/DisjointUnion.lean",
+     "why": "coinciding example values"
+    }
+   ],
+   "callers_rewritten": {},
+   "why": "coinciding example values. The release halves were merged by the foundation ledger (Implication.sig is Boundary.sig; Ghost opens MixedPolarity.sig). The research members Cascade.Research.B1A04.sig1 and sig2 are the signatures of that file's two boundary examples (one sort with one unary symbol; one sort with two unary symbols indexed by Bool). Research/B1A04/DisjointUnion.lean imports Cascade.Language.Canonical only; MixedPolarity.sig lives in Cascade/Language/Polarity.lean and Boundary.sig in Cascade/Language/Horn.lean, files about polarity and Horn boundaries that the disjoint-union file is not about. Concrete loss of merging: two new imports of unrelated release example files into the disjoint-union file to save two one-line signature literals, and the counterexamples would be stated over signatures named for other examples.",
+   "commit": null
   }
  ]
 }
