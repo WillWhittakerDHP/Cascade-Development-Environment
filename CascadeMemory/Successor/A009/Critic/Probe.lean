@@ -1,4 +1,4 @@
-import A009.Obstruct
+import Research.A009.Obstruct
 
 /-!
 # A009 critic-1 probes

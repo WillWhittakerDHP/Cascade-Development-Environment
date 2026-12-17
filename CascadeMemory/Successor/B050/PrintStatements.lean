@@ -2,6 +2,7 @@ import B050.LeastReport
 import B050.Disturb
 /-! Prints the main statements of `LeastReport` and `Disturb` (no new declarations). -/
 open B050.Remedy
+open A009.Settle
 #check @exists_coarsest_iff
 #check @maxSettleableDisjoint_of_coarsest
 #check @exists_coarsest_of_maxSettleableDisjoint

@@ -3,7 +3,6 @@ import Research.Choice.Transversal
 import Research.RelativeSplitThreeCoords
 import Research.Choice.Describable
 
-open B050.Remedy (cell)
 
 
 open Choice.Transversal (Breaks)

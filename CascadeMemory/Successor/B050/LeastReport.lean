@@ -10,6 +10,8 @@ when the maximal settleable subsets of `Γ` are pairwise equal or disjoint. The 
 
 namespace B050.Remedy
 
+open A009.Settle
+
 variable {X Y ι O : Type}
 
 /-- `S` is a maximal settleable subset of `Γ` (with access `A`, allowance `n`). -/
@@ -54,18 +56,18 @@ theorem maxSettleableDisjoint_of_coarsest {R : X → Y → Prop} {t : ι → X �
       intro c
       cases c with
       | none =>
-          refine settleable_subset ?_ hM.1.2
+          refine settleable_mono _ _ subset_rfl le_rfl ?_ hM.1.2
           rintro z ⟨-, hz⟩
           by_contra h; simp [g, h] at hz
       | some w =>
           by_cases hw : w ∈ Γ
-          · refine settleable_subset ?_ (hsing w hw)
+          · refine settleable_mono _ _ subset_rfl le_rfl ?_ (hsing w hw)
             rintro z ⟨-, hz⟩
             by_cases h : z ∈ M
             · simp [g, h] at hz
             · simp [g, h] at hz; exact hz
-          · refine settleable_subset (Γ := (∅ : Set X)) ?_
-              (settleable_subset (Set.empty_subset _) (hsing x (hM.1.1 hx)))
+          · refine settleable_mono (Γ := (∅ : Set X)) _ _ subset_rfl le_rfl ?_
+              (settleable_mono _ _ subset_rfl le_rfl (Set.empty_subset _) (hsing x (hM.1.1 hx)))
             rintro z ⟨hzΓ, hz⟩
             by_cases h : z ∈ M
             · simp [g, h] at hz
@@ -112,10 +114,10 @@ theorem exists_coarsest_of_maxSettleableDisjoint [Inhabited Y] {R : X → Y → 
   · intro b
     by_cases hb : ∃ x₀ ∈ Γ, L x₀ = b
     · obtain ⟨x₀, hx₀, rfl⟩ := hb
-      refine settleable_subset ?_ (hLspec x₀ hx₀).2.1.2
+      refine settleable_mono _ _ subset_rfl le_rfl ?_ (hLspec x₀ hx₀).2.1.2
       rintro z ⟨hz, hLz⟩
       rw [← hLz]; exact (hLspec z hz).1
-    · refine settleable_subset ?_ (settleable_empty R t A n)
+    · refine settleable_mono _ _ subset_rfl le_rfl ?_ (settleable_empty R t A n)
       rintro z ⟨hz, rfl⟩; exact hb ⟨z, hz, rfl⟩
   · intro γ g hg x hx x' hx' hgx
     have hG : fibre g Γ (g x) ⊆ Γ := fun z hz => hz.1

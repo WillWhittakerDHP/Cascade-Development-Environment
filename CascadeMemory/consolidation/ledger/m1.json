@@ -24,7 +24,7 @@
     "CascadeMemory/Successor/Research/B019/JoinTranslation.lean": 6
    },
    "why": "merge f I was push f I by definition; the gloss (merging wholes) moved to the docstring of pushed_le_recomputed",
-   "commit": "PENDING"
+   "commit": "fb04e831"
   },
   {
    "family": "A-6ec8ab3c4fcf704a",
@@ -58,7 +58,7 @@
     "CascadeMemory/Successor/Research/A008/Compose.lean": 6
    },
    "why": "matR σ q v was the eta-expansion of AdmS σ q v",
-   "commit": "PENDING"
+   "commit": "fb04e831"
   },
   {
    "family": "A-957a7e49a9759d1c",
@@ -92,7 +92,7 @@
     "CascadeMemory/Successor/Research/A008/Compose.lean": 3
    },
    "why": "matL σ q v was AdmS σ q v with its two index arguments flipped, i.e. AdmS q σ v up to admS_swap; compose_mat and compose_matDisj are now stated with AdmS qL σL vL and their proofs rewrite by admS_swap",
-   "commit": "PENDING"
+   "commit": "fb04e831"
   },
   {
    "family": "A-b9c9759ed8694d5c",
@@ -123,7 +123,7 @@
     "CascadeMemory/Successor/RECOVERIES/RelevancePilot/CompareRoutes.lean": 7
    },
    "why": "the research one-holder presentation is the adopted one-holder presentation, same value and same description; the adopted one wins (HistoricalCounting now imports Form.Identity). The other two members, Form.Pres.TwoLoops.P and Organization.Redescription.WithoutSection.Pc, are foundation declarations outside the tree and not ours to edit",
-   "commit": "PENDING"
+   "commit": "fb04e831"
   },
   {
    "family": "A-d70d5d72c5298183",
@@ -147,7 +147,7 @@
     "CascadeMemory/Successor/COMMISSIONS/B3-A01/meaning/SuppliedMeaning.lean": 3
    },
    "why": "drawn world was reachesLeft world; the docstring of built now says what the drawn answer is",
-   "commit": "PENDING"
+   "commit": "fb04e831"
   },
   {
    "family": "E-b5521281c5edd2c6",
@@ -181,7 +181,7 @@
    ],
    "callers_rewritten": {},
    "why": "admComp was used only by the bridge",
-   "commit": "PENDING"
+   "commit": "fb04e831"
   },
   {
    "family": "E-e761517bac2355b6",
@@ -210,7 +210,7 @@
     "CascadeMemory/Successor/RECOVERIES/RR-92/N/ReadingsRecovery.lean": 1
    },
    "why": "MultiInvariant was used only as the right side of the bridge; the adopted definition wins",
-   "commit": "PENDING"
+   "commit": "fb04e831"
   }
  ]
 }

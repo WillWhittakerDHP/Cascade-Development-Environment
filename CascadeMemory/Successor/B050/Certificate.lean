@@ -18,6 +18,8 @@ describability criterion); the adversary system is the strategy-independent form
 
 namespace B050.Remedy
 
+open A009.Settle
+
 variable {X Y ι O : Type}
 
 /-- An adversary system for `Γ` within `n` readings with access `A`. -/

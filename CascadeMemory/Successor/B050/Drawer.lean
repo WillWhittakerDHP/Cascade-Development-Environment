@@ -20,6 +20,7 @@ cases to `Set.range some`.
 namespace B050.Drawer
 
 open B050.Remedy
+open A009.Settle
 
 abbrev Case := Option ℕ
 

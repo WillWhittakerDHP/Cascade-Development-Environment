@@ -13,6 +13,7 @@ import B050.Disturb
 namespace B050.Remedy.CriticProbe
 
 open B050.Remedy
+open A009.Settle
 
 /-! ## 1. A factoring new test that comes with a lift -/
 
@@ -54,7 +55,7 @@ theorem singleton_of_reportSuffices {X Y ι O β : Type} {R : X → Y → Prop} 
     {A : Set ι} {n : ℕ} {Γ : Set X} {L : X → β} (h : ReportSuffices R t A n Γ L) :
     ∀ x ∈ Γ, Settleable R t A n {x} := by
   intro x hx
-  refine settleable_subset ?_ (h (L x))
+  refine settleable_mono _ _ subset_rfl le_rfl ?_ (h (L x))
   intro z hz; rw [hz]; exact ⟨hx, rfl⟩
 
 theorem maxSettleableDisjoint_of_coarsest' {X Y ι O β : Type} {R : X → Y → Prop}
