@@ -1794,7 +1794,7 @@
     "CascadeMemory/Successor/COMMISSIONS/B3-A06/observability/CriticProbe.lean": 1
    },
    "why": "the successor family of a set under a step relation, defined once in B3-A06; B3-A13 Change imports it (its update is post τ A ∩ φ over the same post)",
-   "commit": "PENDING",
+   "commit": "2e3c39e035f97e382d2171f24034a7ed6bb729e6",
    "class": "definitional_copy",
    "scope": "unconditional"
   },
@@ -1828,8 +1828,193 @@
     "CascadeMemory/Successor/Research/RankedRuns/BookMagazine.lean": 22
    },
    "why": "A011 BookMagazine is the ranked-run reading of B3-A13's book-and-magazine example (its header says so) and had its own copies of the state type C and of bookOn; it now imports Change and uses them. The two differed only technically (abbrev versus def): the survivor is made an abbrev, which BookMagazine's DecidablePred instances need and Change's proofs do not mind. onlyBook stays two things: a Prop law in Change, an ℕ∞ cost law in BookMagazine",
-   "commit": "PENDING",
+   "commit": "2e3c39e035f97e382d2171f24034a7ed6bb729e6",
    "class": "definitional_copy",
+   "scope": "unconditional"
+  },
+  {
+   "family": "D-c65f97d9f7e5a613",
+   "decision": "merged",
+   "survivor": {
+    "name": "R6SplitCondition.perClass",
+    "file": "CascadeMemory/Successor/COMMISSIONS/B3-A01/repair/probes/r6_split_condition.lean"
+   },
+   "deleted": [
+    {
+     "name": "R7TwoRecords.signed",
+     "file": "CascadeMemory/Successor/COMMISSIONS/B3-A01/repair/probes/r7_two_records.lean",
+     "kind": "definition"
+    },
+    {
+     "name": "R7TwoRecords.Record",
+     "file": "CascadeMemory/Successor/COMMISSIONS/B3-A01/repair/probes/r7_two_records.lean",
+     "kind": "abbrev"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {
+    "CascadeMemory/Successor/COMMISSIONS/B3-A01/repair/probes/r7_two_records.lean": 3
+   },
+   "why": "r7 re-declared r6's signed per-class encoding (and its Record type) to run its guards; r7 now imports r6 and uses perClass and Record. splitOK (Bool, evaluated by #guard) and SplitOK (Prop, used in proofs) stay: different computational uses",
+   "commit": "PENDING",
+   "note": "the _INVERTED variants of these probes (not m5 files) carry their own copies and are untouched",
+   "class": "definitional_copy",
+   "scope": "unconditional"
+  },
+  {
+   "family": "D-3e3973abd6663ce9",
+   "decision": "justified-difference",
+   "why": "B004.Progress.Rftt and B005.HullAccount.Rfork are the same two-situation relation (ρ 0 = {0,1}, ρ 1 = {0,2}) written as a throwaway witness for two unrelated claims (the P3 acquisition patterns in B004; \"decided, not exact\" in B005). A closed example value that coincides with another; B005/HullAccount does not import B004/Progress and nothing relates the two uses.",
+   "class": "definitional_copy",
+   "scope": "unconditional"
+  },
+  {
+   "family": "D-d9ed6938d43a24d9",
+   "decision": "justified-difference",
+   "why": "the DecidableRel instances of the two coinciding example relations Rftt and Rfork (see D-3e3973abd6663ce9); they go with their relations.",
+   "class": "definitional_copy",
+   "scope": "unconditional"
+  },
+  {
+   "family": "D-319841a62939726b",
+   "decision": "blocked",
+   "why": "blocked: owner maintained subject. The survivor lives in a maintained subject (CascadeMemory/Corpus or CascadeMemory/Inherited), whose modules are compiled with the repository as root (CascadeMemory.Corpus.…) and are not on the successor tree build path; no successor file imports one, and migrate.py leaves families with a maintained-subject member to be \"handled with the corpus\". The research copy in the m5 file cannot be pointed at the survivor from inside the tree.",
+   "survivor": {
+    "name": "Corpus.Withdrawal.rPrem",
+    "file": "CascadeMemory/Corpus/Withdrawal/Resolution.lean"
+   },
+   "class": "definitional_copy",
+   "scope": "unconditional"
+  },
+  {
+   "family": "D-6389eb61af74d885",
+   "decision": "blocked",
+   "why": "blocked: owner maintained subject. The survivor lives in a maintained subject (CascadeMemory/Corpus or CascadeMemory/Inherited), whose modules are compiled with the repository as root (CascadeMemory.Corpus.…) and are not on the successor tree build path; no successor file imports one, and migrate.py leaves families with a maintained-subject member to be \"handled with the corpus\". The research copy in the m5 file cannot be pointed at the survivor from inside the tree.",
+   "survivor": {
+    "name": "Corpus.Withdrawal.rR",
+    "file": "CascadeMemory/Corpus/Withdrawal/Resolution.lean"
+   },
+   "class": "definitional_copy",
+   "scope": "unconditional"
+  },
+  {
+   "family": "D-9608d65f81b616e2",
+   "decision": "blocked",
+   "why": "blocked: owner maintained subject. The survivor lives in a maintained subject (CascadeMemory/Corpus or CascadeMemory/Inherited), whose modules are compiled with the repository as root (CascadeMemory.Corpus.…) and are not on the successor tree build path; no successor file imports one, and migrate.py leaves families with a maintained-subject member to be \"handled with the corpus\". The research copy in the m5 file cannot be pointed at the survivor from inside the tree.",
+   "survivor": {
+    "name": "Corpus.Withdrawal.nonemptyOrInf",
+    "file": "CascadeMemory/Corpus/Withdrawal/Infinite.lean"
+   },
+   "class": "definitional_copy",
+   "scope": "unconditional"
+  },
+  {
+   "family": "D-ab677c42c959f065",
+   "decision": "blocked",
+   "why": "blocked: owner maintained subject. The survivor lives in a maintained subject (CascadeMemory/Corpus or CascadeMemory/Inherited), whose modules are compiled with the repository as root (CascadeMemory.Corpus.…) and are not on the successor tree build path; no successor file imports one, and migrate.py leaves families with a maintained-subject member to be \"handled with the corpus\". The research copy in the m5 file cannot be pointed at the survivor from inside the tree.",
+   "survivor": {
+    "name": "Corpus.Withdrawal.LabelLoss.R",
+    "file": "CascadeMemory/Corpus/Withdrawal/Resolution.lean"
+   },
+   "class": "definitional_copy",
+   "scope": "unconditional"
+  },
+  {
+   "family": "D-c269b2febf69f75d",
+   "decision": "blocked",
+   "why": "blocked: owner maintained subject. The survivor lives in a maintained subject (CascadeMemory/Corpus or CascadeMemory/Inherited), whose modules are compiled with the repository as root (CascadeMemory.Corpus.…) and are not on the successor tree build path; no successor file imports one, and migrate.py leaves families with a maintained-subject member to be \"handled with the corpus\". The research copy in the m5 file cannot be pointed at the survivor from inside the tree.",
+   "survivor": {
+    "name": "Corpus.Withdrawal.LabelLoss.Resp",
+    "file": "CascadeMemory/Corpus/Withdrawal/Resolution.lean"
+   },
+   "class": "definitional_copy",
+   "scope": "unconditional"
+  },
+  {
+   "family": "D-d6059b93b6dfaba1",
+   "decision": "blocked",
+   "why": "blocked: owner maintained subject. The survivor lives in a maintained subject (CascadeMemory/Corpus or CascadeMemory/Inherited), whose modules are compiled with the repository as root (CascadeMemory.Corpus.…) and are not on the successor tree build path; no successor file imports one, and migrate.py leaves families with a maintained-subject member to be \"handled with the corpus\". The research copy in the m5 file cannot be pointed at the survivor from inside the tree.",
+   "survivor": {
+    "name": "Corpus.Withdrawal.rBase",
+    "file": "CascadeMemory/Corpus/Withdrawal/Resolution.lean"
+   },
+   "class": "definitional_copy",
+   "scope": "unconditional"
+  },
+  {
+   "family": "D-e54ccb3c777de727",
+   "decision": "blocked",
+   "why": "blocked: owner maintained subject. The survivor lives in a maintained subject (CascadeMemory/Corpus or CascadeMemory/Inherited), whose modules are compiled with the repository as root (CascadeMemory.Corpus.…) and are not on the successor tree build path; no successor file imports one, and migrate.py leaves families with a maintained-subject member to be \"handled with the corpus\". The research copy in the m5 file cannot be pointed at the survivor from inside the tree.",
+   "survivor": {
+    "name": "Corpus.Withdrawal.tails",
+    "file": "CascadeMemory/Corpus/Withdrawal/Infinite.lean"
+   },
+   "class": "definitional_copy",
+   "scope": "unconditional"
+  },
+  {
+   "family": "D-e6ec4503e609fd24",
+   "decision": "blocked",
+   "why": "blocked: owner maintained subject. The survivor lives in a maintained subject (CascadeMemory/Corpus or CascadeMemory/Inherited), whose modules are compiled with the repository as root (CascadeMemory.Corpus.…) and are not on the successor tree build path; no successor file imports one, and migrate.py leaves families with a maintained-subject member to be \"handled with the corpus\". The research copy in the m5 file cannot be pointed at the survivor from inside the tree.",
+   "survivor": {
+    "name": "Corpus.Withdrawal.LabelLoss.prem",
+    "file": "CascadeMemory/Corpus/Withdrawal/Resolution.lean"
+   },
+   "class": "definitional_copy",
+   "scope": "unconditional"
+  },
+  {
+   "family": "S-15f90a0f60d577e0",
+   "decision": "blocked",
+   "why": "blocked: owner maintained subject. The survivor lives in a maintained subject (CascadeMemory/Corpus or CascadeMemory/Inherited), whose modules are compiled with the repository as root (CascadeMemory.Corpus.…) and are not on the successor tree build path; no successor file imports one, and migrate.py leaves families with a maintained-subject member to be \"handled with the corpus\". The research copy in the m5 file cannot be pointed at the survivor from inside the tree.",
+   "survivor": {
+    "name": "Corpus.Withdrawal.isUpperSet_tails",
+    "file": "CascadeMemory/Corpus/Withdrawal/Infinite.lean"
+   },
+   "class": "duplicate_statement",
+   "scope": "unconditional"
+  },
+  {
+   "family": "M-6e19f432f0742964",
+   "decision": "blocked",
+   "why": "blocked: owner maintained subject. The survivor lives in a maintained subject (CascadeMemory/Corpus or CascadeMemory/Inherited), whose modules are compiled with the repository as root (CascadeMemory.Corpus.…) and are not on the successor tree build path; no successor file imports one, and migrate.py leaves families with a maintained-subject member to be \"handled with the corpus\". The research copy in the m5 file cannot be pointed at the survivor from inside the tree.",
+   "survivor": {
+    "name": "A001.RegionRoute.fibres",
+    "file": "CascadeMemory/Inherited/A001/RegionRoute.lean"
+   },
+   "class": "definitional_copy_loose",
+   "scope": "unconditional"
+  },
+  {
+   "family": "M-66b5c3ae0afe1c59",
+   "decision": "justified-difference",
+   "why": "Histories.full (\"every label is synchronized\") and A010.Designation.everyReport (\"keep every report\") are both the constant-true predicate fun _ => True, each named in the vocabulary of its own subject (synchronization sets of an LTS product; kept reports of a joint family). A one-token shape shared by unrelated files, not a shared notion.",
+   "class": "definitional_copy_loose",
+   "scope": "unconditional"
+  },
+  {
+   "family": "M-bd8482c10220ac31",
+   "decision": "justified-difference",
+   "why": "A010.Designation.allBut r0 (keep every report but r0) and B004.Progress.AllBut m a (a response relation: every response except the situation's own label) are both \"≠\" with the arguments in a different order and role (a predicate on reports; a relation between situations and responses). A small coincidence between unrelated examples.",
+   "class": "definitional_copy_loose",
+   "scope": "unconditional"
+  },
+  {
+   "family": "M-e60bd276ccdf69a8",
+   "decision": "justified-difference",
+   "why": "Organization.Incidence.wholesOf I m, CascadeResearch.A07.profile sat m and B031.ResponseWarrants.B R u are all the row {x | R u x} of a relation, each with its own vocabulary: the wholes a participant is incident to; the records a case satisfies; the responses admitted at a drive. The adopted wholesOf is monomorphic (M W : Type) while ResponseWarrants.B is universe-polymorphic (Type*) and carries 53 statements at that generality; substituting the incidence name would misname the other two subjects and lower the generality of one. A relabelled one-line shape with its own vocabulary in three subjects, recorded rather than forced.",
+   "retained": [
+    {
+     "name": "B031.ResponseWarrants.B",
+     "why": "own vocabulary, Type*"
+    },
+    {
+     "name": "CascadeResearch.A07.profile",
+     "why": "own vocabulary"
+    }
+   ],
+   "class": "definitional_copy_loose",
    "scope": "unconditional"
   }
  ]
