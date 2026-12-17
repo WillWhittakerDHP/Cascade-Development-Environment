@@ -1,6 +1,7 @@
 import Mathlib.Data.Finset.Card
 import Cascade.Standin
 import Research.Representatives.Core
+import Research.WitnessFamilyExtremes
 
 /-! # Representatives after restriction and hidden-member caps
 
@@ -20,8 +21,9 @@ namespace RestrictionDiscussion
 open Cascade.Research.Representatives (Poss)
 variable {M Q : Type} (sat : M → Q → Prop) (Qs : Set Q) (e : Q)
 
-/-- The two families give the same existence answers on the question class. -/
-def Same (A B : Set M) := ∀ q ∈ Qs, Poss sat A q ↔ Poss sat B q
+/-! Two families give the same existence answers on the question class: `WitnessExtremes.Same`
+of `Research/WitnessFamilyExtremes.lean` (this file formerly carried its own copy). -/
+open WitnessExtremes (Same)
 
 /-- A witness family with the old profile can itself be filtered under readable evidence. -/
 theorem filter_witness_family (A W : Set M) (hw : Same sat Qs W A)

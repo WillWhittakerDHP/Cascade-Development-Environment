@@ -2531,6 +2531,23 @@
    "class": "duplicate_statement_reordered",
    "scope": "n/a",
    "commit": "bf8b93e83c25ff0595f74de6d0216ec77cd04226"
+  },
+  {
+   "family": "M-ed86e60707e66a92",
+   "class": "definitional_copy_loose",
+   "scope": "found on rescan, not in the assignment",
+   "decision": "merged",
+   "survivor": "WitnessExtremes.Same",
+   "deleted": [
+    "RestrictionDiscussion.Same"
+   ],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": [
+    "Research/RepresentativesAfterRestriction.lean (now imports Research.WitnessFamilyExtremes and opens WitnessExtremes (Same))"
+   ],
+   "why": "Same definition over the same Poss; the WitnessExtremes one is universe-polymorphic (Type*), the deleted copy was at Type.",
+   "commit": "PENDING"
   }
  ]
 }
