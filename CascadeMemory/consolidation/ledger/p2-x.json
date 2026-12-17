@@ -367,6 +367,43 @@
    },
    "why": "the three definitions were, by the file's own header, verbatim copies of B3A08.Contribution's at X := fun _ => Bool; the file's two theorems are statements about A08's notions (card s6kn8mzg is B3-A08's). It now imports COMMISSIONS/B3-A08/organized/Contribution.lean and opens the three names; its statements elaborate unchanged. The import is of the commission whose notions the file is about.",
    "commit": "0c9171d176743b994ed6b2e5f13d45c1db178312"
+  },
+  {
+   "family": "X-finIssue-direction",
+   "class": "definitional_copy",
+   "decision": "merged",
+   "scope": "unconditional",
+   "survivor": {
+    "name": "B004.OverlapResolution.finIssue",
+    "file": "Research/B004/OverlapResolution.lean"
+   },
+   "deleted": [
+    {
+     "name": "B005.RestrictionFutures.finSets",
+     "file": "Research/B005/RestrictionFutures.lean",
+     "kind": "definition"
+    },
+    {
+     "name": "B005.RestrictionFutures.isIssue_finSets",
+     "file": "Research/B005/RestrictionFutures.lean",
+     "kind": "theorem"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [
+    {
+     "name": "B004.PartitionDecomposition.finIssue_overlapUnionClosed, finIssue_not_pairwiseWitnessed; B005.RestrictionFutures.Obs_finIssue, finIssue_Obs_eq_not_rfut; B005.MeetFutures.finIssue_compl; B005.Critic2Probes.nonEx_infinite_eq_finIssue",
+     "why": "theorems about the one issue, named after it (B004's two get their original names back; B005's four are renamed from the finSets spelling)"
+    }
+   ],
+   "callers_rewritten": {
+    "Research/B004/PartitionDecomposition.lean": 14,
+    "Research/B005/RestrictionFutures.lean": 9,
+    "Research/B005/MeetFutures.lean": 3,
+    "Research/B005/Critic2Probes.lean": 9
+   },
+   "why": "direction reversed: round m4 kept B005's finSets and made B004/PartitionDecomposition import B005/RestrictionFutures, an earlier commission importing a later one. The survivor is now B004's original, finIssue with isIssue_finIssue, under its original name, in Research/B004/OverlapResolution.lean: B004's base file, where the notions it is an example of are used and which both PartitionDecomposition and RestrictionFutures already import. The import PartitionDecomposition → RestrictionFutures is removed and no import is added.",
+   "commit": "0c9d97c6da4512ed5683c6c67de72a56b481913b"
   }
  ]
 }
