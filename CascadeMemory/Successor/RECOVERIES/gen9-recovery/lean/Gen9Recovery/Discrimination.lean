@@ -12,10 +12,10 @@ the membership instance (`membership_record_all_or_none`) directly."*  The gener
 
 Over Version N's `Cascade.Family.restrict` it is an equivalence:
 
-* `restrict_all_or_none` — if the observation takes one value on the family, every record stated through it
-  keeps the whole family or empties it.
-* `constant_iff_all_or_none` — conversely, if every record stated through the observation is all-or-none on
-  the family, the observation is constant on it.  So "the observation discriminates within the family" is
+* `constant_iff_all_or_none`, forward — if the observation takes one value on the family, every record stated
+  through it keeps the whole family or empties it ("all or none").
+* `constant_iff_all_or_none`, backward — conversely, if every record stated through the observation is
+  all-or-none on the family, the observation is constant on it.  So "the observation discriminates within the family" is
   exactly "some record stated through it removes some situations and keeps others" (`discriminates_iff`).
 * `resolves_of_constant_iff` — a constant observation resolves a question iff the question is already
   constant on the family (it restates nothing): the link to `Cascade.Observation.Resolves`.
@@ -30,23 +30,21 @@ open Cascade.Family Cascade.Observation
 variable {M O A : Type} {Γ : Set M} {obs : M → O}
 
 
-/-- **All or none.** -/
-theorem restrict_all_or_none (hc : SchemaBridge.Residual.ConstOn Γ obs) (p : O → Prop) :
-    restrict Γ (p ∘ obs) = Γ ∨ restrict Γ (p ∘ obs) = ∅ := by
-  by_cases h : ∃ m ∈ Γ, p (obs m)
-  · obtain ⟨m₀, hm₀, hp⟩ := h
-    left
-    ext m
-    exact ⟨fun hm => hm.1, fun hm => ⟨hm, by show p (obs m); rw [hc m hm m₀ hm₀]; exact hp⟩⟩
-  · right
-    ext m
-    simp only [restrict, Set.mem_ofPred_eq, Function.comp, Set.mem_empty_iff_false, iff_false]
-    exact fun hm => h ⟨m, hm.1, hm.2⟩
-
-/-- **The converse**: all-or-none for every record through the observation forces it to be constant. -/
+/-- **All or none**, and **the converse**: an observation constant on the family makes every record stated
+through it keep the whole family or empty it, and all-or-none for every record through the observation
+forces it to be constant. -/
 theorem constant_iff_all_or_none :
     SchemaBridge.Residual.ConstOn Γ obs ↔ ∀ p : O → Prop, restrict Γ (p ∘ obs) = Γ ∨ restrict Γ (p ∘ obs) = ∅ := by
-  refine ⟨fun hc p => restrict_all_or_none hc p, fun h m hm m' hm' => ?_⟩
+  refine ⟨fun hc p => ?_, fun h m hm m' hm' => ?_⟩
+  · by_cases h : ∃ m ∈ Γ, p (obs m)
+    · obtain ⟨m₀, hm₀, hp⟩ := h
+      left
+      ext m
+      exact ⟨fun hm => hm.1, fun hm => ⟨hm, by show p (obs m); rw [hc m hm m₀ hm₀]; exact hp⟩⟩
+    · right
+      ext m
+      simp only [restrict, Set.mem_ofPred_eq, Function.comp, Set.mem_empty_iff_false, iff_false]
+      exact fun hm => h ⟨m, hm.1, hm.2⟩
   rcases h (fun o => o = obs m) with hall | hnone
   · have : m' ∈ restrict Γ ((fun o => o = obs m) ∘ obs) := by rw [hall]; exact hm'
     exact this.2.symm
