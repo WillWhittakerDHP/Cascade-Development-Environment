@@ -1,5 +1,6 @@
 import Research.A007.Joint
 import Cascade.Assembly.JoinTree
+import Mathlib.Data.Stream.Defs
 
 /-!
 # A007: the two-node cut theorem for joint fields
@@ -227,11 +228,6 @@ theorem J_union_eq_relax {X ι W : Type} (Γ : Set X) (π : ι → X → W) (E :
   · rintro ⟨hx, h⟩
     exact ⟨hx, fun i ⟨hD, hi⟩ => h i hi hD⟩
 
-/-- Prepend a value to a sequence. -/
-def cons0 (v : V) (y : ℕ → V) : ℕ → V
-  | 0 => v
-  | k + 1 => y k
-
 /-- Side function for the cut at coordinate `1`: `0` left, `1` separator, the rest right. -/
 def pside : ℕ → Side
   | 0 => Side.L
@@ -258,7 +254,7 @@ theorem rel_left_path (n : ℕ) (R : ℕ → Set (V × V)) :
     obtain ⟨rfl, rfl⟩ := he
     exact hx 0 (by simp)
   · intro h
-    refine ⟨cons0 u (fun _ => t), ⟨trivial, fun i hi => ?_⟩, rfl⟩
+    refine ⟨Stream'.cons u (fun _ => t), ⟨trivial, fun i hi => ?_⟩, rfl⟩
     have : i = 0 := by
       by_contra h0
       exact hi (Or.inr h0)
@@ -276,7 +272,7 @@ theorem rel_right_path (n : ℕ) (R : ℕ → Set (V × V)) :
     have := hx (i + 1) (by simp only [Set.mem_union, Set.mem_ofPred_eq] at hi ⊢; omega)
     exact this
   · rintro ⟨y, ⟨-, hy⟩, he⟩
-    refine ⟨cons0 (y 0) y, ⟨trivial, fun i hi => ?_⟩, he⟩
+    refine ⟨Stream'.cons (y 0) y, ⟨trivial, fun i hi => ?_⟩, he⟩
     rcases i with _ | i
     · exact absurd (Or.inr rfl) hi
     · exact hy i (by simp only [Set.mem_union, Set.mem_ofPred_eq] at hi ⊢; omega)
