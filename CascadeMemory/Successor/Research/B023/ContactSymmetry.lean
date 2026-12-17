@@ -85,31 +85,25 @@ theorem contact_empty_left {Rc : W → W → Prop} {V : Set W} : ¬ contact Rc �
 
 /-! ## C2 -/
 
-/-- The contact relation is invariant under every permutation of the cells. -/
-def ContactInvariant (Rc : W → W → Prop) : Prop :=
-  ∀ σ : Equiv.Perm W, ∀ U V : Set W, contact Rc U V ↔ contact Rc (σ '' U) (σ '' V)
-
-/-- The adjacency itself is invariant under every permutation. -/
+/-- The adjacency is invariant under every permutation of the cells.  Equivalently
+(`adjInvariant_iff_contact`) the contact relation it generates is. -/
 def AdjInvariant (Rc : W → W → Prop) : Prop :=
   ∀ σ : Equiv.Perm W, ∀ u v, Rc u v ↔ Rc (σ u) (σ v)
 
-theorem adjInvariant_of_contactInvariant {Rc : W → W → Prop} (h : ContactInvariant Rc) :
-    AdjInvariant Rc := by
-  intro σ u v
-  have := h σ {u} {v}
-  simpa [Set.image_singleton] using this
-
-theorem contactInvariant_of_adjInvariant {Rc : W → W → Prop} (h : AdjInvariant Rc) :
-    ContactInvariant Rc := by
-  intro σ U V
+/-- An adjacency is invariant under every permutation of the cells iff its contact relation is. -/
+theorem adjInvariant_iff_contact {Rc : W → W → Prop} :
+    AdjInvariant Rc ↔
+      ∀ σ : Equiv.Perm W, ∀ U V : Set W, contact Rc U V ↔ contact Rc (σ '' U) (σ '' V) := by
   constructor
-  · rintro ⟨u, hu, v, hv, r⟩
-    exact ⟨σ u, Set.mem_image_of_mem _ hu, σ v, Set.mem_image_of_mem _ hv, (h σ u v).1 r⟩
-  · rintro ⟨_, ⟨u, hu, rfl⟩, _, ⟨v, hv, rfl⟩, r⟩
-    exact ⟨u, hu, v, hv, (h σ u v).2 r⟩
-
-theorem contactInvariant_iff {Rc : W → W → Prop} : ContactInvariant Rc ↔ AdjInvariant Rc :=
-  ⟨adjInvariant_of_contactInvariant, contactInvariant_of_adjInvariant⟩
+  · intro h σ U V
+    constructor
+    · rintro ⟨u, hu, v, hv, r⟩
+      exact ⟨σ u, Set.mem_image_of_mem _ hu, σ v, Set.mem_image_of_mem _ hv, (h σ u v).1 r⟩
+    · rintro ⟨_, ⟨u, hu, rfl⟩, _, ⟨v, hv, rfl⟩, r⟩
+      exact ⟨u, hu, v, hv, (h σ u v).2 r⟩
+  · intro h σ u v
+    have := h σ {u} {v}
+    simpa [Set.image_singleton] using this
 
 /-- The symmetric group acts 2-transitively on ordered pairs of distinct cells. -/
 theorem exists_perm_pair [DecidableEq W] {a b x y : W} (hab : a ≠ b) (hxy : x ≠ y) :
@@ -176,9 +170,8 @@ theorem contact_top_eq_bothNonempty : contact (fun _ _ : W => True) = bothNonemp
 
 /-- **C2.** A reflexive adjacency whose contact relation is invariant under every
 permutation is equality or the full relation (symmetry is not needed). -/
-theorem adj_eq_or_top {Rc : W → W → Prop} (hr : IsRefl Rc) (h : ContactInvariant Rc) :
+theorem adj_eq_or_top {Rc : W → W → Prop} (hr : IsRefl Rc) (hi : AdjInvariant Rc) :
     Rc = Eq ∨ Rc = fun _ _ => True := by
-  have hi := adjInvariant_of_contactInvariant h
   by_cases hoff : ∃ a b, a ≠ b ∧ Rc a b
   · obtain ⟨a, b, hab, r⟩ := hoff
     right
@@ -198,17 +191,17 @@ theorem adj_eq_or_top {Rc : W → W → Prop} (hr : IsRefl Rc) (h : ContactInvar
 
 /-- **C2**, stated on contact relations: exactly overlap or both-nonempty. -/
 theorem contact_eq_overlap_or_bothNonempty {Rc : W → W → Prop} (hr : IsRefl Rc)
-    (h : ContactInvariant Rc) : contact Rc = overlap ∨ contact Rc = bothNonempty := by
+    (h : AdjInvariant Rc) : contact Rc = overlap ∨ contact Rc = bothNonempty := by
   rcases adj_eq_or_top hr h with rfl | rfl
   · exact Or.inl contact_eq_overlap
   · exact Or.inr contact_top_eq_bothNonempty
 
 /-- Both candidates are reflexive, symmetric and permutation-invariant. -/
-theorem eq_contactInvariant : ContactInvariant (@Eq W) :=
-  contactInvariant_of_adjInvariant fun σ u v => σ.injective.eq_iff.symm
+theorem eq_adjInvariant : AdjInvariant (@Eq W) :=
+  fun σ _ _ => σ.injective.eq_iff.symm
 
-theorem top_contactInvariant : ContactInvariant (fun _ _ : W => True) :=
-  contactInvariant_of_adjInvariant fun _ _ _ => Iff.rfl
+theorem top_adjInvariant : AdjInvariant (fun _ _ : W => True) :=
+  fun _ _ _ => Iff.rfl
 
 /-- The two candidates differ iff there are two distinct cells (`|W| ≥ 2`). -/
 theorem overlap_ne_bothNonempty_iff : (overlap : Set W → Set W → Prop) ≠ bothNonempty ↔

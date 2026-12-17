@@ -1,0 +1,295 @@
+{
+ "schema": "CASCADE-CONSOLIDATION-LEDGER-HAND-1",
+ "engineer": "engineer-10",
+ "entries": [
+  {
+   "family": "A-414d63e1ea2a02f2",
+   "decision": "merged",
+   "survivor": {
+    "name": "B007.EditTargets.Setup.Dep",
+    "file": "CascadeMemory/Successor/Research/B007/EditTargets.lean"
+   },
+   "deleted": [
+    {
+     "name": "B007.CorrectionReach.Ante",
+     "file": "CascadeMemory/Successor/Research/B007/CorrectionReach.lean",
+     "kind": "definition"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {
+    "CascadeMemory/Successor/Research/B007/CorrectionReach.lean": 12,
+    "CascadeMemory/Successor/Research/B007/Critic5.lean": 2
+   },
+   "why": "Ante S y x was S.Dep x y by definition (argument swap); uses now say `flip S.Dep` (the well-founded relation) or `S.Dep d u` directly; the sentence naming antecedents is kept as prose.",
+   "class": "alias_definition",
+   "scope": "unconditional",
+   "commit": "PENDING"
+  },
+  {
+   "family": "A-46d231473305d9dc",
+   "decision": "merged",
+   "survivor": {
+    "name": "Research.B060.Sharp.va",
+    "file": "CascadeMemory/Successor/Research/B060/Sharp.lean"
+   },
+   "deleted": [
+    {
+     "name": "Research.B060.Sharp.Pa",
+     "file": "CascadeMemory/Successor/Research/B060/Sharp.lean",
+     "kind": "definition"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [
+    {
+     "name": "Research.B060.Sharp.avl_va",
+     "why": "was avl_Pa; renamed with its subject"
+    }
+   ],
+   "callers_rewritten": {
+    "CascadeMemory/Successor/Research/B060/Sharp.lean": 13
+   },
+   "why": "Pa was `fun l => va l` typed as a Path; a Path is the dependent function type, so va is the path.",
+   "class": "alias_definition",
+   "scope": "unconditional",
+   "commit": "PENDING"
+  },
+  {
+   "family": "A-740a01bf4ffa253c",
+   "decision": "merged",
+   "survivor": {
+    "name": "Research.B060.Sharp.vb",
+    "file": "CascadeMemory/Successor/Research/B060/Sharp.lean"
+   },
+   "deleted": [
+    {
+     "name": "Research.B060.Sharp.Pb",
+     "file": "CascadeMemory/Successor/Research/B060/Sharp.lean",
+     "kind": "definition"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [
+    {
+     "name": "Research.B060.Sharp.avl_vb",
+     "why": "was avl_Pb; renamed with its subject"
+    }
+   ],
+   "callers_rewritten": {
+    "CascadeMemory/Successor/Research/B060/Sharp.lean": 13
+   },
+   "why": "Pb was `fun l => vb l` typed as a Path; vb is the path.",
+   "class": "alias_definition",
+   "scope": "unconditional",
+   "commit": "PENDING"
+  },
+  {
+   "family": "E-0f239973f5705549",
+   "decision": "merged",
+   "survivor": {
+    "name": "B048.TwoPart.admittedWords",
+    "file": "CascadeMemory/Successor/Research/B048/TwoPartReturn.lean"
+   },
+   "deleted": [
+    {
+     "name": "Research.B048.UnavoidableCuts.Examples.W1",
+     "file": "CascadeMemory/Successor/Research/B048/ReturnGradesExamples.lean",
+     "kind": "definition"
+    },
+    {
+     "name": "Research.B048.UnavoidableCuts.Examples.Ltr",
+     "file": "CascadeMemory/Successor/Research/B048/ReturnGradesExamples.lean",
+     "kind": "inductive"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [
+    {
+     "name": "B048.TwoPart.admittedWords_eq",
+     "why": "the literal list, as a theorem about the survivor; ex1_certainReturn rewrites with it"
+    }
+   ],
+   "callers_rewritten": {
+    "CascadeMemory/Successor/Research/B048/ReturnGradesExamples.lean": 30
+   },
+   "why": "The lead example of ReturnGradesExamples is the two-part example of TwoPartReturn: same five letters, same alphabets, same words. The examples file now imports TwoPartReturn, uses its Ev (was the copy Ltr), inA, inB, and admittedWords (was the literal W1).",
+   "class": "equivalence_proof",
+   "scope": "unconditional",
+   "commit": "PENDING"
+  },
+  {
+   "family": "D-653ca3298b6329e8",
+   "decision": "merged",
+   "survivor": {
+    "name": "B048.TwoPart.inB",
+    "file": "CascadeMemory/Successor/Research/B048/TwoPartReturn.lean"
+   },
+   "deleted": [
+    {
+     "name": "Research.B048.UnavoidableCuts.Examples.inB",
+     "file": "CascadeMemory/Successor/Research/B048/ReturnGradesExamples.lean",
+     "kind": "definition"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {
+    "CascadeMemory/Successor/Research/B048/ReturnGradesExamples.lean": 2
+   },
+   "why": "same alphabet predicate over the same letters once Ltr is Ev",
+   "class": "definitional_copy",
+   "scope": "n/a",
+   "commit": "PENDING"
+  },
+  {
+   "family": "D-b079dc3e7de0e8ce",
+   "decision": "merged",
+   "survivor": {
+    "name": "B048.TwoPart.inA",
+    "file": "CascadeMemory/Successor/Research/B048/TwoPartReturn.lean"
+   },
+   "deleted": [
+    {
+     "name": "Research.B048.UnavoidableCuts.Examples.inA",
+     "file": "CascadeMemory/Successor/Research/B048/ReturnGradesExamples.lean",
+     "kind": "definition"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {
+    "CascadeMemory/Successor/Research/B048/ReturnGradesExamples.lean": 2
+   },
+   "why": "same alphabet predicate over the same letters once Ltr is Ev",
+   "class": "definitional_copy",
+   "scope": "n/a",
+   "commit": "PENDING"
+  },
+  {
+   "family": "D-1499e4fbbbf11e54",
+   "decision": "merged",
+   "survivor": {
+    "name": "Research.B048.UnavoidableCuts.Examples.sB1",
+    "file": "CascadeMemory/Successor/Research/B048/ReturnGradesExamples.lean"
+   },
+   "deleted": [
+    {
+     "name": "Research.B048.UnavoidableCuts.Examples.sB3",
+     "file": "CascadeMemory/Successor/Research/B048/ReturnGradesExamples.lean",
+     "kind": "definition"
+    },
+    {
+     "name": "Research.B048.UnavoidableCuts.Examples.v3",
+     "file": "CascadeMemory/Successor/Research/B048/ReturnGradesExamples.lean",
+     "kind": "definition"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {
+    "CascadeMemory/Successor/Research/B048/ReturnGradesExamples.lean": 12,
+    "CascadeMemory/Successor/Research/B048/ReturnGradesCitationCheck.lean": 2
+   },
+   "why": "Example 3 is stated in the file as the lead example truncated; its B part (v3, sB3) was the lead's (v1, sB1) verbatim, and now is it by name.",
+   "class": "definitional_copy",
+   "scope": "n/a",
+   "commit": "PENDING"
+  },
+  {
+   "family": "E-142d241e75de77e5",
+   "decision": "merged",
+   "survivor": {
+    "name": "Research.B023.ContactSymmetry.AdjInvariant",
+    "file": "CascadeMemory/Successor/Research/B023/ContactSymmetry.lean"
+   },
+   "deleted": [
+    {
+     "name": "Research.B023.ContactSymmetry.ContactInvariant",
+     "file": "CascadeMemory/Successor/Research/B023/ContactSymmetry.lean",
+     "kind": "definition"
+    }
+   ],
+   "bridges_deleted": [
+    "Research.B023.ContactSymmetry.adjInvariant_of_contactInvariant",
+    "Research.B023.ContactSymmetry.contactInvariant_of_adjInvariant",
+    "Research.B023.ContactSymmetry.contactInvariant_iff"
+   ],
+   "retained": [
+    {
+     "name": "Research.B023.ContactSymmetry.adjInvariant_iff_contact",
+     "why": "the deleted definition's body as a characterization of the survivor (invariance of the generated contact relation); carries both former proofs"
+    },
+    {
+     "name": "Research.B023.ContactSymmetry.eq_adjInvariant",
+     "why": "was eq_contactInvariant, restated on the survivor"
+    },
+    {
+     "name": "Research.B023.ContactSymmetry.top_adjInvariant",
+     "why": "was top_contactInvariant, restated on the survivor"
+    }
+   ],
+   "callers_rewritten": {
+    "CascadeMemory/Successor/Research/B023/ContactSymmetry.lean": 6
+   },
+   "why": "Invariance of the contact relation and invariance of the adjacency were proved equivalent with no hypothesis; the adjacency form is the primitive one every proof used, so it is the definition and the contact form is its theorem.",
+   "class": "equivalence_proof",
+   "scope": "unconditional",
+   "commit": "PENDING"
+  },
+  {
+   "family": "H-34f30475d15b1335",
+   "decision": "merged",
+   "survivor": {
+    "name": "Research.B023.ContactSymmetry.adjInvariant_iff_contact",
+    "file": "CascadeMemory/Successor/Research/B023/ContactSymmetry.lean"
+   },
+   "deleted": [
+    {
+     "name": "Research.B023.ContactSymmetry.adjInvariant_of_contactInvariant",
+     "file": "CascadeMemory/Successor/Research/B023/ContactSymmetry.lean",
+     "kind": "theorem"
+    },
+    {
+     "name": "Research.B023.ContactSymmetry.contactInvariant_iff",
+     "file": "CascadeMemory/Successor/Research/B023/ContactSymmetry.lean",
+     "kind": "theorem"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {
+    "CascadeMemory/Successor/Research/B023/ContactSymmetry.lean": 1
+   },
+   "why": "half of the iff; one iff remains (see E-142d241e75de77e5)",
+   "class": "half_of_iff",
+   "scope": "n/a",
+   "commit": "PENDING"
+  },
+  {
+   "family": "H-596c1fcc04559fcb",
+   "decision": "merged",
+   "survivor": {
+    "name": "Research.B023.ContactSymmetry.adjInvariant_iff_contact",
+    "file": "CascadeMemory/Successor/Research/B023/ContactSymmetry.lean"
+   },
+   "deleted": [
+    {
+     "name": "Research.B023.ContactSymmetry.contactInvariant_of_adjInvariant",
+     "file": "CascadeMemory/Successor/Research/B023/ContactSymmetry.lean",
+     "kind": "theorem"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {
+    "CascadeMemory/Successor/Research/B023/ContactSymmetry.lean": 2
+   },
+   "why": "half of the iff; one iff remains (see E-142d241e75de77e5)",
+   "class": "half_of_iff",
+   "scope": "n/a",
+   "commit": "PENDING"
+  }
+ ]
+}
