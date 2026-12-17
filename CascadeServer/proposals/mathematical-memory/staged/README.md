@@ -2,7 +2,7 @@
 
 These are the investigator, specialist, commissioning-companion and entry-point instructions for the destination in [DESIGN.md](../DESIGN.md). They are reviewed drafts, approved in direction by Will on 17 December 2026 ([DECISIONS.md](../DECISIONS.md), decision 6). **Nothing reads them.** Current investigators and specialists keep using the live files until the switch.
 
-They describe mechanisms that don't exist yet. Each file names its missing mechanisms in one `needs:` comment. CE-39 revises them against what it actually builds, and they are activated at the switch (CE-40), together with the freeze.
+They describe mechanisms that don't exist yet. Each file names its missing mechanisms in one `needs:` comment. A line that points to `EXISTING_MATHEMATICS.md` relies on what that file's comment names. CE-39 revises them against what it actually builds, and they are activated at the switch (CE-40), together with the freeze.
 
 ## Why the names differ from the live paths
 
@@ -31,6 +31,7 @@ At the switch, copy each staged file to its live path (table below), reconcile i
 | `.claude/skills/phase-b-synthesizer/SKILL.md` | `dot-claude/skills/phase-b-synthesizer/SKILL.md` |
 | `.claude/skills/phase-c-consolidator/SKILL.md` | `dot-claude/skills/phase-c-consolidator/SKILL.md` |
 | `.claude/specialists/COLLABORATION.md` | `dot-claude/specialists/COLLABORATION.md` |
+| `.claude/specialists/EXISTING_MATHEMATICS.md` | `dot-claude/specialists/EXISTING_MATHEMATICS.md` |
 | `.claude/specialists/MIGRATION_RUNBOOK.md` | `dot-claude/specialists/MIGRATION_RUNBOOK.md` |
 | `.claude/specialists/README.md` | `dot-claude/specialists/README.md` |
 | `.claude/specialists/RESEARCH_MEMORY.md` | `dot-claude/specialists/RESEARCH_MEMORY.md` |
