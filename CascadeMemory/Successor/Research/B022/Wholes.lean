@@ -197,7 +197,8 @@ variable {M N A : Type}
 def pooled (R : Set (M → N → Prop)) : M → N → Prop := fun x y => ∃ ρ ∈ R, ρ x y
 
 /-- A correspondence preserves a unary answer. -/
-def Pres1 (ρ : M → N → Prop) (p : M → A) (q : N → A) : Prop := ∀ x y, ρ x y → p x = q y
+def Pres1 {M N A : Type*} (ρ : M → N → Prop) (p : M → A) (q : N → A) : Prop :=
+  ∀ x y, ρ x y → p x = q y
 
 /-- Two correspondences, used for the two arguments, preserve a binary answer. -/
 def Pres2 (ρ σ : M → N → Prop) (P : M → M → Prop) (Q : N → N → Prop) : Prop :=

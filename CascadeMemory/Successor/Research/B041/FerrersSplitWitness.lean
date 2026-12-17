@@ -16,6 +16,7 @@ import Research.B041.StableDescent
 namespace CascadeResearch.B041.StableDescent.Critic
 
 open CascadeResearch.B041.StableDescent
+open CascadeResearch.Wholes (Pres1)
 
 /-! ## 1. Splitting alone breaks stable descent -/
 
@@ -25,7 +26,7 @@ def P4 : Fin 2 → Fin 3 → Prop := fun x y =>
 
 instance : ∀ x y, Decidable (P4 x y) := fun _ _ => by unfold P4; infer_instance
 
-theorem P4_compatible : Compatible P4 (fun _ => ()) (fun _ => ()) := fun _ _ _ => rfl
+theorem P4_pres1 : Pres1 P4 (fun _ => ()) (fun _ => ()) := fun _ _ _ => rfl
 
 theorem P4_retains : RetainsComp P4 (fun _ => ()) := by
   intro x x' y y' _ _ _
@@ -44,7 +45,7 @@ theorem P4_not_noSplit : ¬ CompFerrers P4 := by
   revert this; decide
 
 theorem P4_not_all_targets : ¬ ∀ q : Fin 2 → Bool, DescentStable P4 (fun _ => ()) q := by
-  rw [descent_all_targets_iff_retains_and_compFerrers P4_compatible]
+  rw [descent_all_targets_iff_retains_and_compFerrers P4_pres1]
   exact fun h => P4_not_noSplit h.2
 
 /-- Unrestricted descent (U = W = univ) holds on P4 for every target: the failure is
@@ -70,7 +71,7 @@ theorem P4_id_stable_but_splits :
   refine ⟨(descent_all_targets_iff_fiberFerrers P4 id).2
     (fiberFerrers_of_injective P4 id Function.injective_id), P4_not_noSplit⟩
 
-theorem P4_id_not_compatible (J : Fin 3 → Fin 2) : ¬ Compatible P4 id J := by
+theorem P4_id_not_pres1 (J : Fin 3 → Fin 2) : ¬ Pres1 P4 id J := by
   intro h
   have h0 := h 0 1 (by decide)
   have h1 := h 1 1 (by decide)

@@ -1,4 +1,5 @@
 import Research.ReplacementTargetTrace
+import Research.OccupancyAttribution
 
 open B3A13.Replacement (Config repair)
 
@@ -34,6 +35,8 @@ set_option autoImplicit false
 set_option linter.unusedSectionVars false
 
 namespace B029.DatedResolution
+
+open B022.OccupancyAttribution (repl)
 
 section Abstract
 
@@ -176,8 +179,8 @@ section Replacement
 
 variable [LinearOrder T]
 
-/-- One role, one replacement of `a` by `b` at date `d` (as jhp85bqx's `repl`). -/
-def repl (a b : K) (d t : T) : K := if t < d then a else b
+/-! One role, one replacement of `a` by `b` at date `d`: the single-replacement history
+`B022.OccupancyAttribution.repl a b d`. -/
 
 /-- Worlds are replacement dates; the single role is `()`. -/
 def replHist (a b : K) : T → T → Unit → K := fun d t _ => repl a b d t
