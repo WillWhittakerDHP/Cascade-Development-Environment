@@ -1,4 +1,4 @@
-# CascadeLab 1.18.0 — start here
+# CascadeLab 1.19.0 — start here
 
 Research instruments over an **exact Cascade foundation**: in the repository, the adopted Books I–II source
 recorded in `../VERSIONS.json` (its `cascade.active_release`; `bin/cascadelab status` names it); `bin/cascadelab --foundation N ...` selects original N for
@@ -80,6 +80,7 @@ checked example, its bounds and its Lean boundary. The common ones:
 | compare rival implementations of one capability against a demand and a reference; replay, branch, retire | `bin/cascadelab trial list` · `trial show CAP` · `trial run CAP` (trials: `trials/`, your own `Research/Trials/`) |
 | check bytes | `bin/cascadelab verify-n` · `bin/cascadelab verify-lab` |
 | find earlier mathematics (source-bound) | `bin/cascadelab dir build` once, then `dir find TERM` · `dir show NAME` · `dir uses/used-by NAME` · `dir cites` · `dir same-type` · `dir passage` |
+| does this definition or statement already exist under another name, in adopted or research Lean, and where does its family of equivalents stand? (read-only; from the committed consolidation index, which names its revision and date) | `bin/cascadelab existing name DECLARATION` · `existing file PATH.lean` · `existing family ID` · `existing residuals` · `existing coverage` |
 | record how a later claim relates to earlier mathematics | `bin/cascadelab trace template` → `trace validate T.json [--run]` (identity, not truth) |
 | continue the case-bank ledger anywhere | `bank restore SNAPSHOT NEWWD --trust HEAD` · `bank export WD OUT --handoff` · `bank branch`/`reconcile` (companion at `$CASCADE_HOME/protected/`; see `../ledger/README.md`) |
 
