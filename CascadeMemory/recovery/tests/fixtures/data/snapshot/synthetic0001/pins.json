@@ -1,0 +1,10 @@
+{
+ "inputs": {
+  "records.jsonl": "synthetic"
+ },
+ "memory_commit": "synthetic0001",
+ "pulled_at": "2000-01-01T00:00:00Z",
+ "release": "v0.0.1-synthetic",
+ "repository_commit": "synthetic-repo-0001",
+ "subjects_revision": "synthetic-subjects-0001"
+}
