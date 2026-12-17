@@ -142,27 +142,6 @@ theorem triangle_map {cl : Set E → Set E} {cl' : Set E' → Set E'} (φ : E �
 /-- The relation presented by a set of pairs. -/
 def pairRel {V : Type*} (S : Set (V × V)) (x y : V) : Prop := (x, y) ∈ S
 
-theorem eqvGen_le {V : Type*} {r p : V → V → Prop} (hp : Equivalence p)
-    (h : ∀ x y, r x y → p x y) {x y : V} (hxy : EqvGen r x y) : p x y := by
-  induction hxy with
-  | rel x y h' => exact h x y h'
-  | refl x => exact hp.refl x
-  | symm x y _ ih => exact hp.symm ih
-  | trans x y z _ _ ih1 ih2 => exact hp.trans ih1 ih2
-
-theorem eqvGen_equivalence {V : Type*} (r : V → V → Prop) : Equivalence (EqvGen r) :=
-  ⟨fun x => .refl x, fun h => .symm _ _ h, fun h1 h2 => .trans _ _ _ h1 h2⟩
-
-theorem eqvGen_mono' {V : Type*} {r s : V → V → Prop} (h : ∀ x y, r x y → s x y) {x y : V}
-    (hxy : EqvGen r x y) : EqvGen s x y :=
-  eqvGen_le (eqvGen_equivalence s) (fun x y hr => .rel _ _ (h x y hr)) hxy
-
-theorem transGen_mono' {V : Type*} {r s : V → V → Prop} (h : ∀ x y, r x y → s x y)
-    {x y : V} (hxy : TransGen r x y) : TransGen s x y := by
-  induction hxy with
-  | single h' => exact .single (h _ _ h')
-  | tail _ h' ih => exact ih.tail (h _ _ h')
-
 /-! ## 3(a). Identification -/
 
 namespace Ident
@@ -175,12 +154,12 @@ def cl (S : Set (V × V)) : Set (V × V) := {p | EqvGen (pairRel S) p.1 p.2}
 
 theorem isConsequence : IsConsequence (cl (V := V)) where
   ext S p hp := .rel _ _ hp
-  mono h p hp := eqvGen_mono' (fun _ _ hxy => h hxy) hp
+  mono h p hp := EqvGen.mono (fun _ _ hxy => h hxy) _ _ hp
   idem S := by
     ext ⟨x, y⟩
     constructor
     · intro h
-      exact eqvGen_le (eqvGen_equivalence _) (fun a b hab => hab) h
+      exact (EqvGen.is_equivalence _).eqvGen_iff.1 h
     · intro h
       exact .rel _ _ h
 
@@ -209,7 +188,7 @@ theorem twoStep_equivalence {R : V → V → Prop} (hR : Equivalence R) (a b : V
 /-- Adding one pair `(a, b)` merges exactly the classes of `a` and `b`. -/
 theorem eqvGen_insert {S : Set (V × V)} {a b x y : V}
     (h : EqvGen (pairRel (insert (a, b) S)) x y) : twoStep (EqvGen (pairRel S)) a b x y := by
-  refine eqvGen_le (twoStep_equivalence (eqvGen_equivalence _) a b) ?_ h
+  refine (twoStep_equivalence (EqvGen.is_equivalence _) a b).eqvGen_iff.1 (EqvGen.mono ?_ _ _ h)
   intro x y hxy
   simp only [pairRel, mem_insert_iff, Prod.mk.injEq] at hxy
   rcases hxy with ⟨rfl, rfl⟩ | hxy
@@ -221,7 +200,7 @@ theorem exchange : Exchange (cl (V := V)) := by
   rintro S ⟨a, b⟩ ⟨u, v⟩ hf hfS
   have hD := eqvGen_insert hf
   have lift : ∀ {x y : V}, EqvGen (pairRel S) x y → EqvGen (pairRel (insert (u, v) S)) x y :=
-    fun h => eqvGen_mono' (fun _ _ hxy => mem_insert_of_mem _ hxy) h
+    fun h => EqvGen.mono (fun _ _ hxy => mem_insert_of_mem _ hxy) _ _ h
   have uv : EqvGen (pairRel (insert (u, v) S)) u v := .rel _ _ (mem_insert _ _)
   show EqvGen (pairRel (insert (u, v) S)) a b
   rcases hD with h | ⟨h1, h2⟩ | ⟨h1, h2⟩
@@ -232,8 +211,8 @@ theorem exchange : Exchange (cl (V := V)) := by
 /-- Consequences of a single pair stay inside its block. -/
 theorem block {u v x y : V} (h : EqvGen (pairRel {(u, v)}) x y) :
     x = y ∨ ((x = u ∨ x = v) ∧ (y = u ∨ y = v)) := by
-  refine eqvGen_le (p := fun x y => x = y ∨ ((x = u ∨ x = v) ∧ (y = u ∨ y = v)))
-    ⟨?_, ?_, ?_⟩ ?_ h
+  refine (show Equivalence fun x y => x = y ∨ ((x = u ∨ x = v) ∧ (y = u ∨ y = v)) from
+    ⟨?_, ?_, ?_⟩).eqvGen_iff.1 (EqvGen.mono ?_ _ _ h)
   · intro x; exact Or.inl rfl
   · rintro x y (h | ⟨hx, hy⟩)
     · exact Or.inl h.symm
@@ -275,8 +254,7 @@ theorem not_antiExchange {a b c : V} (hab : a ≠ b) (hbc : b ≠ c) (hac : a �
 theorem not_antiExchange_two {a b : V} (hab : a ≠ b) : ¬ AntiExchange (cl (V := V)) := by
   intro h
   have h0 : ∀ {x y : V}, EqvGen (pairRel (∅ : Set (V × V))) x y → x = y := fun hxy =>
-    eqvGen_le (p := Eq) ⟨fun _ => rfl, fun h => h.symm, fun h1 h2 => h1.trans h2⟩
-      (fun x y h => by simp [pairRel] at h) hxy
+    eq_equivalence.eqvGen_iff.1 (EqvGen.mono (fun x y h => by simp [pairRel] at h) _ _ hxy)
   refine h ∅ (a, b) (b, a) (fun he => hab (congrArg Prod.fst he))
     (fun he => hab (h0 he)) (fun he => hab (h0 he).symm) ?_ ?_
   · exact .symm _ _ (.rel _ _ (by simp [pairRel]))
@@ -308,7 +286,7 @@ def cl (S : Set (V × V)) : Set (V × V) := {p | TransGen (pairRel S) p.1 p.2}
 
 theorem isConsequence : IsConsequence (cl (V := V)) where
   ext S p hp := .single hp
-  mono h p hp := transGen_mono' (fun _ _ hxy => h hxy) hp
+  mono h p hp := TransGen.mono (fun _ _ hxy => h hxy) _ _ hp
   idem S := by
     ext ⟨x, y⟩
     constructor
@@ -505,8 +483,8 @@ lemma identWord_sound {x y : V} (h : TransGen (pairRel (⋃ s ∈ S, identWord s
 
 lemma identWord_complete {x y : V} (h : EqvGen (pairRel S) x y) :
     x = y ∨ TransGen (pairRel (⋃ s ∈ S, identWord s)) x y := by
-  refine eqvGen_le (p := fun x y => x = y ∨ TransGen (pairRel (⋃ s ∈ S, identWord s)) x y)
-    ⟨fun _ => Or.inl rfl, ?_, ?_⟩ ?_ h
+  refine (show Equivalence fun x y => x = y ∨ TransGen (pairRel (⋃ s ∈ S, identWord s)) x y from
+    ⟨fun _ => Or.inl rfl, ?_, ?_⟩).eqvGen_iff.1 (EqvGen.mono ?_ _ _ h)
   · rintro x y (h | h)
     · exact Or.inl h.symm
     · exact Or.inr (identWord_symm S h)
