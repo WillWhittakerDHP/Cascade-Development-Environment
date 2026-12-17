@@ -418,15 +418,15 @@ Compactness is sufficient and not necessary; the section on the infinite case gi
 A third source needs nothing finite. Often the sufficient sets are given by witnesses: a set suffices when it contains everything some witness needs. When no witness's needs properly contain another's, those needs are the grounds, every stock is complete, and the family survives a withdrawal exactly when some witness inside the stock is untouched by it.
 
 ```lean
-def Generated (𝒜 : Set (Set α)) : Set (Set α) := {T | ∃ S ∈ 𝒜, S ⊆ T}
+def Generated {α : Type*} (𝒜 : Set (Set α)) : Set (Set α) := {T | ∃ S ∈ 𝒜, S ⊆ T}
 ```
 
-<sub>`Corpus.Withdrawal.Generated` · research corpus · elaborated on `1.0.1+lean4.36.0` · no axioms · `CascadeMemory/Corpus/Withdrawal/Generated.lean:18`</sub>
+<sub>`Corpus.Withdrawal.Generated` · research corpus · elaborated on `1.0.1+lean4.36.0` · no axioms · `CascadeMemory/Corpus/Withdrawal/Generated.lean:16`</sub>
 
 <sub>used by: `Carrying`, `carrying_survives_iff`, `necessary_iff_in_every_allowed_ground`, `necessary_iff_single_withdrawal`, `generated_survives_iff`, `isGround_generated_iff`, `isGround_generated_of_minimal`, `isUpperSet_generated`, `minComplete_generated`, `minComplete_generated_of_finite`, `minComplete_generated_of_minimal`, `minComplete_generated_univ_iff`, `minComplete_univ_iff_generated`, `tails_eq_generated`</sub>
 
 ```lean
-theorem isUpperSet_generated {α : Type} (𝒜 : Set (Set α)) :
+theorem isUpperSet_generated.{u_1} {α : Type u_1} (𝒜 : Set (Set α)) :
   IsUpperSet (Generated 𝒜)
 ```
 
@@ -442,7 +442,7 @@ theorem isGround_generated_iff {α : Type} {𝒜 : Set (Set α)}
   IsGround (Generated 𝒜) S ↔ S ∈ 𝒜
 ```
 
-<sub>`Corpus.Withdrawal.isGround_generated_iff` · research corpus · elaborated on `1.0.1+lean4.36.0` · standard axioms · `CascadeMemory/Corpus/Withdrawal/Generated.lean:24`</sub>
+<sub>`Corpus.Withdrawal.isGround_generated_iff` · research corpus · elaborated on `1.0.1+lean4.36.0` · standard axioms · `CascadeMemory/Corpus/Withdrawal/Generated.lean:26`</sub>
 
 <sub>rests on: `Generated`, `IsGround`</sub>
 
@@ -454,7 +454,7 @@ theorem minComplete_generated {α : Type} {𝒜 : Set (Set α)}
   MinComplete (Generated 𝒜) C
 ```
 
-<sub>`Corpus.Withdrawal.minComplete_generated` · research corpus · elaborated on `1.0.1+lean4.36.0` · standard axioms · `CascadeMemory/Corpus/Withdrawal/Generated.lean:41`</sub>
+<sub>`Corpus.Withdrawal.minComplete_generated` · research corpus · elaborated on `1.0.1+lean4.36.0` · standard axioms · `CascadeMemory/Corpus/Withdrawal/Generated.lean:43`</sub>
 
 <sub>rests on: `Generated`, `IsGround`, `MinComplete`, `isGround_generated_iff`</sub>
 
@@ -466,7 +466,7 @@ theorem generated_survives_iff {α : Type} {𝒜 : Set (Set α)}
   C \ Y ∈ Generated 𝒜 ↔ ∃ S ∈ 𝒜, S ⊆ C ∧ Disjoint S Y
 ```
 
-<sub>`Corpus.Withdrawal.generated_survives_iff` · research corpus · elaborated on `1.0.1+lean4.36.0` · standard axioms · `CascadeMemory/Corpus/Withdrawal/Generated.lean:46`</sub>
+<sub>`Corpus.Withdrawal.generated_survives_iff` · research corpus · elaborated on `1.0.1+lean4.36.0` · standard axioms · `CascadeMemory/Corpus/Withdrawal/Generated.lean:48`</sub>
 
 <sub>rests on: `Generated`, `Grounds`, `IsGround`, `isGround_generated_iff`, `isUpperSet_generated`, `minComplete_generated`, `survives_iff`</sub>
 
@@ -479,7 +479,7 @@ theorem isAntichain_grounds {α : Type} (U : Set (Set α)) :
   IsAntichain (fun x1 x2 => x1 ⊆ x2) {S | IsGround U S}
 ```
 
-<sub>`Corpus.Withdrawal.isAntichain_grounds` · research corpus · elaborated on `1.0.1+lean4.36.0` · standard axioms · `CascadeMemory/Corpus/Withdrawal/Generated.lean:57`</sub>
+<sub>`Corpus.Withdrawal.isAntichain_grounds` · research corpus · elaborated on `1.0.1+lean4.36.0` · standard axioms · `CascadeMemory/Corpus/Withdrawal/Generated.lean:59`</sub>
 
 <sub>rests on: `IsGround`</sub>
 
@@ -489,7 +489,7 @@ theorem minComplete_univ_iff_generated {α : Type} {U : Set (Set α)} (hU : IsUp
     U = Generated {S | IsGround U S}
 ```
 
-<sub>`Corpus.Withdrawal.minComplete_univ_iff_generated` · research corpus · elaborated on `1.0.1+lean4.36.0` · standard axioms · `CascadeMemory/Corpus/Withdrawal/Generated.lean:61`</sub>
+<sub>`Corpus.Withdrawal.minComplete_univ_iff_generated` · research corpus · elaborated on `1.0.1+lean4.36.0` · standard axioms · `CascadeMemory/Corpus/Withdrawal/Generated.lean:63`</sub>
 
 <sub>rests on: `Generated`, `IsGround`, `MinComplete`</sub>
 
@@ -501,7 +501,7 @@ theorem isGround_generated_of_minimal {α : Type} {𝒜 : Set (Set α)} {S₀ : 
   IsGround (Generated 𝒜) S₀
 ```
 
-<sub>`Corpus.Withdrawal.isGround_generated_of_minimal` · research corpus · elaborated on `1.0.1+lean4.36.0` · standard axioms · `CascadeMemory/Corpus/Withdrawal/Generated.lean:81`</sub>
+<sub>`Corpus.Withdrawal.isGround_generated_of_minimal` · research corpus · elaborated on `1.0.1+lean4.36.0` · standard axioms · `CascadeMemory/Corpus/Withdrawal/Generated.lean:83`</sub>
 
 <sub>rests on: `Generated`, `IsGround`</sub>
 
@@ -513,7 +513,7 @@ theorem minComplete_generated_of_minimal {α : Type} {𝒜 : Set (Set α)}
   MinComplete (Generated 𝒜) C
 ```
 
-<sub>`Corpus.Withdrawal.minComplete_generated_of_minimal` · research corpus · elaborated on `1.0.1+lean4.36.0` · standard axioms · `CascadeMemory/Corpus/Withdrawal/Generated.lean:89`</sub>
+<sub>`Corpus.Withdrawal.minComplete_generated_of_minimal` · research corpus · elaborated on `1.0.1+lean4.36.0` · standard axioms · `CascadeMemory/Corpus/Withdrawal/Generated.lean:91`</sub>
 
 <sub>rests on: `Generated`, `IsGround`, `MinComplete`, `isGround_generated_of_minimal`</sub>
 
@@ -525,7 +525,7 @@ theorem minComplete_generated_univ_iff {α : Type} (𝒜 : Set (Set α)) :
     ∀ S ∈ 𝒜, ∃ S₀ ∈ 𝒜, S₀ ⊆ S ∧ ∀ T ∈ 𝒜, T ⊆ S₀ → T = S₀
 ```
 
-<sub>`Corpus.Withdrawal.minComplete_generated_univ_iff` · research corpus · elaborated on `1.0.1+lean4.36.0` · standard axioms · `CascadeMemory/Corpus/Withdrawal/Generated.lean:98`</sub>
+<sub>`Corpus.Withdrawal.minComplete_generated_univ_iff` · research corpus · elaborated on `1.0.1+lean4.36.0` · standard axioms · `CascadeMemory/Corpus/Withdrawal/Generated.lean:100`</sub>
 
 <sub>rests on: `Generated`, `IsGround`, `MinComplete`, `minComplete_generated_of_minimal`</sub>
 
@@ -535,7 +535,7 @@ theorem minComplete_generated_of_finite {α : Type} {𝒜 : Set (Set α)}
   MinComplete (Generated 𝒜) C
 ```
 
-<sub>`Corpus.Withdrawal.minComplete_generated_of_finite` · research corpus · elaborated on `1.0.1+lean4.36.0` · standard axioms · `CascadeMemory/Corpus/Withdrawal/Generated.lean:109`</sub>
+<sub>`Corpus.Withdrawal.minComplete_generated_of_finite` · research corpus · elaborated on `1.0.1+lean4.36.0` · standard axioms · `CascadeMemory/Corpus/Withdrawal/Generated.lean:111`</sub>
 
 <sub>rests on: `Generated`, `IsGround`, `MinComplete`, `exists_ground_of_finite`, `minComplete_generated_of_minimal`</sub>
 
@@ -546,7 +546,7 @@ theorem tails_eq_generated (n : ℕ) :
   tails n = Generated {Set.Ici n}
 ```
 
-<sub>`Corpus.Withdrawal.tails_eq_generated` · research corpus · elaborated on `1.0.1+lean4.36.0` · standard axioms · `CascadeMemory/Corpus/Withdrawal/Generated.lean:118`</sub>
+<sub>`Corpus.Withdrawal.tails_eq_generated` · research corpus · elaborated on `1.0.1+lean4.36.0` · standard axioms · `CascadeMemory/Corpus/Withdrawal/Generated.lean:120`</sub>
 
 <sub>rests on: `Generated`, `tails`</sub>
 

@@ -885,10 +885,10 @@ theorem matching_iff_edges_carrying {A B : Type} {R : A → B → Prop} {U : Set
 The upward closure of a family of sets none of which properly contains another is a construction of the withdrawal subject, and what is known about it is stated there once: its grounds are the generating sets, every member contains one, and what is left of a stock after a withdrawal is still a member exactly when some generating set inside the stock avoids what was withdrawn.
 
 ```lean
-def Generated (𝒜 : Set (Set α)) : Set (Set α) := {T | ∃ S ∈ 𝒜, S ⊆ T}
+def Generated {α : Type*} (𝒜 : Set (Set α)) : Set (Set α) := {T | ∃ S ∈ 𝒜, S ⊆ T}
 ```
 
-<sub>`Corpus.Withdrawal.Generated` · maintained in the subject *Support, exclusion and withdrawal* (`withdrawal`) · `CascadeMemory/Corpus/Withdrawal/Generated.lean:18` · used here; its home is [*Support, exclusion and withdrawal* §criterion-sources](../../withdrawal/views/evidence.md#criterion-sources) Where completeness comes from</sub>
+<sub>`Corpus.Withdrawal.Generated` · maintained in the subject *Support, exclusion and withdrawal* (`withdrawal`) · `CascadeMemory/Corpus/Withdrawal/Generated.lean:16` · used here; its home is [*Support, exclusion and withdrawal* §criterion-sources](../../withdrawal/views/evidence.md#criterion-sources) Where completeness comes from</sub>
 
 <sub>used by: `Carrying`, `carrying_survives_iff`, `necessary_iff_in_every_allowed_ground`, `necessary_iff_single_withdrawal`, `generated_survives_iff`, `isGround_generated_iff`, `isGround_generated_of_minimal`, `isUpperSet_generated`, `minComplete_generated`, `minComplete_generated_of_finite`, `minComplete_generated_of_minimal`, `minComplete_generated_univ_iff`, `minComplete_univ_iff_generated`, `tails_eq_generated`</sub>
 
@@ -898,7 +898,7 @@ theorem isGround_generated_iff {α : Type} {𝒜 : Set (Set α)}
   IsGround (Generated 𝒜) S ↔ S ∈ 𝒜
 ```
 
-<sub>`Corpus.Withdrawal.isGround_generated_iff` · maintained in the subject *Support, exclusion and withdrawal* (`withdrawal`) · `CascadeMemory/Corpus/Withdrawal/Generated.lean:24` · used here; its home is [*Support, exclusion and withdrawal* §criterion-sources](../../withdrawal/views/evidence.md#criterion-sources) Where completeness comes from</sub>
+<sub>`Corpus.Withdrawal.isGround_generated_iff` · maintained in the subject *Support, exclusion and withdrawal* (`withdrawal`) · `CascadeMemory/Corpus/Withdrawal/Generated.lean:26` · used here; its home is [*Support, exclusion and withdrawal* §criterion-sources](../../withdrawal/views/evidence.md#criterion-sources) Where completeness comes from</sub>
 
 <sub>used by: `isGround_carrying_iff`, `generated_survives_iff`, `minComplete_generated`</sub>
 
@@ -908,7 +908,7 @@ theorem minComplete_generated {α : Type} {𝒜 : Set (Set α)}
   MinComplete (Generated 𝒜) C
 ```
 
-<sub>`Corpus.Withdrawal.minComplete_generated` · maintained in the subject *Support, exclusion and withdrawal* (`withdrawal`) · `CascadeMemory/Corpus/Withdrawal/Generated.lean:41` · used here; its home is [*Support, exclusion and withdrawal* §criterion-sources](../../withdrawal/views/evidence.md#criterion-sources) Where completeness comes from</sub>
+<sub>`Corpus.Withdrawal.minComplete_generated` · maintained in the subject *Support, exclusion and withdrawal* (`withdrawal`) · `CascadeMemory/Corpus/Withdrawal/Generated.lean:43` · used here; its home is [*Support, exclusion and withdrawal* §criterion-sources](../../withdrawal/views/evidence.md#criterion-sources) Where completeness comes from</sub>
 
 <sub>used by: `minComplete_carrying`, `generated_survives_iff`</sub>
 
@@ -918,7 +918,7 @@ theorem generated_survives_iff {α : Type} {𝒜 : Set (Set α)}
   C \ Y ∈ Generated 𝒜 ↔ ∃ S ∈ 𝒜, S ⊆ C ∧ Disjoint S Y
 ```
 
-<sub>`Corpus.Withdrawal.generated_survives_iff` · maintained in the subject *Support, exclusion and withdrawal* (`withdrawal`) · `CascadeMemory/Corpus/Withdrawal/Generated.lean:46` · used here; its home is [*Support, exclusion and withdrawal* §criterion-sources](../../withdrawal/views/evidence.md#criterion-sources) Where completeness comes from</sub>
+<sub>`Corpus.Withdrawal.generated_survives_iff` · maintained in the subject *Support, exclusion and withdrawal* (`withdrawal`) · `CascadeMemory/Corpus/Withdrawal/Generated.lean:48` · used here; its home is [*Support, exclusion and withdrawal* §criterion-sources](../../withdrawal/views/evidence.md#criterion-sources) Where completeness comes from</sub>
 
 <sub>used by: `carrying_survives_iff`</sub>
 

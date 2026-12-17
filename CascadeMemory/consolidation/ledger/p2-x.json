@@ -171,6 +171,41 @@
    },
    "why": "memory.py's existing rules allow it without change: a module listed in no subject.json is elaborated as a local import of each subject (compile_modules follows imports), recorded in both subjects' facts sources (so a change to it makes both stale), and its declaration, referred to only from examples, is in neither subject's facts. New file CascadeMemory/Corpus/SameStatement.lean (namespace Corpus; no imports). facts.json and views of both subjects regenerated (61→60 and 186→185 subject declarations); memory.py verify all --portable before and after: check all: ok, 19 outrun warnings both times; tools/selftest.py passed.",
    "commit": "1b5f54bbbd59c163136afe9d483ebc09fa052dcb"
+  },
+  {
+   "family": "M-6e19f432f0742964",
+   "class": "definitional_copy_loose",
+   "decision": "merged",
+   "scope": "unconditional",
+   "survivor": {
+    "name": "fibres",
+    "file": "Research/Fibres.lean"
+   },
+   "deleted": [
+    {
+     "name": "A001.RegionRoute.fibres",
+     "file": "A001/RegionRoute.lean",
+     "kind": "definition"
+    },
+    {
+     "name": "FutureTests.Fibres",
+     "file": "Research/B032/Interface.lean",
+     "kind": "definition"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [
+    {
+     "name": "A001.RegionRoute.fibres (CascadeMemory/Inherited/A001/RegionRoute.lean)",
+     "why": "pinned history: the inherited copy is not edited and nothing is moved onto it"
+    }
+   ],
+   "callers_rewritten": {
+    "A001/RegionRoute.lean": 0,
+    "Research/B032/Interface.lean": 1
+   },
+   "why": "the recorded block (tree files could not import the survivor) no longer holds, and the survivor the earlier ledgers named was the pinned Inherited copy; the tree has its own A001/RegionRoute.lean. The fibre family of a map is neither A001's nor B032's notion, so it is one definition, fibres (root namespace, both types in any universe; A001's was at Type only), in a new neutral module Research/Fibres.lean (imports Mathlib.Data.Set.Image only), imported by A001/RegionRoute.lean and Research/B032/Interface.lean. Neither imports the other.",
+   "commit": "814061c4575e715b8dcef2ab64030abebabfb355"
   }
  ]
 }
