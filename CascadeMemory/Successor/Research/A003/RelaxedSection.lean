@@ -334,8 +334,10 @@ theorem RS_extras : RS.extras = [9] := rfl
 theorem relaxed_strict : Nonempty (RelSection K) ∧ (Section K → False) :=
   ⟨⟨RS⟩, no_section⟩
 
-/-- Joint conservativity of `WithoutSection`, now as a corollary of the relaxed section. -/
-theorem jointConservative' : JointConservative K := RS.jointConservative
+/-- Joint conservativity of `WithoutSection` (the release's
+`Organization.Redescription.Joint.WithoutSection.jointConservative`), here as a corollary of the
+relaxed section (kept as an `example`: the statement is the release's theorem). -/
+example : JointConservative K := RS.jointConservative
 
 end WithoutSection
 
