@@ -11,9 +11,10 @@ Nothing here is adopted.  Plain product setting, reusing
 Constituents `P`, value types `V p`, windows `U : ι → Set P`, local sets
 `e i : Set (∀ p : U i, V p)`.
 
-* `SubCompatible U e`: whenever `U i ⊆ U j`, restricting `e j` to `U i` gives exactly `e i`
-  (the commission's compatibility).  `pairwise_iff_subCompatible`: on a directed family this is
-  `PairwiseCompatible` (agreement of images on every pairwise overlap).
+* Compatibility is `Research.WindowGluing.PairwiseCompatible U e` (agreement of images on every
+  pairwise overlap).  `pairwise_iff_subCompatible`: on a directed family it is the commission's
+  compatibility along inclusions — whenever `U i ⊆ U j`, restricting `e j` to `U i` gives exactly
+  `e i`; every family here is directed, so there is one notion.
 * `ExactlyRealized U e`: every `z ∈ e i` is the restriction of a whole `g`
   (`∀ j, res (U j) g ∈ e j`).
 * `exact_iff_cofinal`: for a nonempty directed cover, exact realization of every nonempty
@@ -36,18 +37,15 @@ open Research.B047.DirectedFiniteLocal (exists_agree)
 
 variable {P ι : Type} {V : P → Type} {U : ι → Set P}
 
-/-- Compatibility along inclusions: when `U i ⊆ U j`, the restriction of `e j` to `U i` is
-exactly `e i` (image equality). -/
-def SubCompatible (U : ι → Set P) (e : ∀ i, Set (∀ p : U i, V p)) : Prop :=
-  ∀ i j (h : U i ⊆ U j), Field (e j) (resSub h) = e i
-
 /-- Exact realization: every admitted local reading is the restriction of a whole, i.e. of a
 full assignment all of whose window readings are admitted. -/
 def ExactlyRealized (U : ι → Set P) (e : ∀ i, Set (∀ p : U i, V p)) : Prop :=
   ∀ i, ∀ z ∈ e i, ∃ g : ∀ p, V p, (∀ j, res (U j) g ∈ e j) ∧ res (U i) g = z
 
+/-- A compatible family restricts exactly along inclusions: when `U i ⊆ U j`, the restriction of
+`e j` to `U i` is exactly `e i` (image equality).  No directedness is needed for this half. -/
 theorem subCompatible_of_pairwise {e : ∀ i, Set (∀ p : U i, V p)}
-    (hc : PairwiseCompatible U e) : SubCompatible U e := by
+    (hc : PairwiseCompatible U e) : ∀ i j (h : U i ⊆ U j), Field (e j) (resSub h) = e i := by
   intro i j h
   ext z
   constructor
@@ -60,23 +58,19 @@ theorem subCompatible_of_pairwise {e : ∀ i, Set (∀ p : U i, V p)}
     obtain ⟨w, hw, hwz⟩ := exists_agree hc j i hz
     exact ⟨w, hw, funext fun p => hwz p.1 (h p.2) p.2⟩
 
-theorem pairwise_of_subCompatible (hd : Directed (· ⊆ ·) U) {e : ∀ i, Set (∀ p : U i, V p)}
-    (hs : SubCompatible U e) : PairwiseCompatible U e := by
-  intro i j
+/-- On a directed family, compatibility (`PairwiseCompatible`: agreement of images on every
+pairwise overlap) is compatibility along inclusions, the commission's form: whenever `U i ⊆ U j`,
+restricting `e j` to `U i` gives exactly `e i`.  Off directed families the inclusion form is
+weaker (two incomparable windows are not constrained by it at all), so it is a criterion for
+`PairwiseCompatible` on directed families and not a second notion. -/
+theorem pairwise_iff_subCompatible (hd : Directed (· ⊆ ·) U)
+    (e : ∀ i, Set (∀ p : U i, V p)) :
+    PairwiseCompatible U e ↔ ∀ i j (h : U i ⊆ U j), Field (e j) (resSub h) = e i := by
+  refine ⟨subCompatible_of_pairwise, fun hs i j => ?_⟩
   obtain ⟨k, hik, hjk⟩ := hd i j
   rw [← hs i k hik, ← hs j k hjk]
   simp only [Cascade.Answer.Field, Set.image_image]
   rfl
-
-/-- On a directed family the two compatibility notions agree. -/
-theorem pairwise_iff_subCompatible (hd : Directed (· ⊆ ·) U)
-    (e : ∀ i, Set (∀ p : U i, V p)) : PairwiseCompatible U e ↔ SubCompatible U e :=
-  ⟨subCompatible_of_pairwise, pairwise_of_subCompatible hd⟩
-
-/-- The window-label family is compatible along inclusions. -/
-theorem labels_subCompatible (U : ι → Set P) :
-    SubCompatible (V := fun _ => ℕ × ι) U (fun i => labels U (U i)) :=
-  fun _ j hij => labels_image U j hij
 
 /-! ## 1. Universal exact realization is countable cofinality -/
 
@@ -84,16 +78,16 @@ theorem labels_subCompatible (U : ι → Set P) :
 types, is exactly realized iff some countable sequence of windows is cofinal.** -/
 theorem exact_iff_cofinal [Nonempty ι] (hd : Directed (· ⊆ ·) U) (hv : ∀ p, ∃ i, p ∈ U i) :
     (∀ (V : P → Type) (e : ∀ i, Set (∀ p : U i, V p)), (∀ i, (e i).Nonempty) →
-        SubCompatible U e → ExactlyRealized U e) ↔ CountablyCofinal U := by
+        PairwiseCompatible U e → ExactlyRealized U e) ↔ CountablyCofinal U := by
   constructor
   · intro h
     let i := Classical.arbitrary ι
     obtain ⟨z, hz⟩ := labels_nonempty U i
     obtain ⟨g, hg, -⟩ := h (fun _ => ℕ × ι) (fun i => labels U (U i))
-      (fun i => labels_nonempty U i) (labels_subCompatible U) i z hz
+      (fun i => labels_nonempty U i) (labels_compatible U) i z hz
     exact cofinal_of_labels hd hv hg
   · intro h V e _ hs i z hz
-    exact extend hd hv h (pairwise_of_subCompatible hd hs) i hz
+    exact extend hd hv h hs i hz
 
 /-- **The single window-label family decides.** For a nonempty directed cover, the labels
 family (each point a number and the name of a window containing it; boundedly many numbers per
@@ -102,10 +96,10 @@ the cover is countably cofinal. -/
 theorem labels_whole_iff_cofinal [Nonempty ι] (hd : Directed (· ⊆ ·) U)
     (hv : ∀ p, ∃ i, p ∈ U i) :
     (∀ i, (labels U (U i)).Nonempty) ∧
-      SubCompatible (V := fun _ => ℕ × ι) U (fun i => labels U (U i)) ∧
+      PairwiseCompatible (V := fun _ => ℕ × ι) U (fun i => labels U (U i)) ∧
       ((∃ g : P → ℕ × ι, ∀ i, res (V := fun _ => ℕ × ι) (U i) g ∈ labels U (U i)) ↔
         CountablyCofinal U) :=
-  ⟨labels_nonempty U, labels_subCompatible U, (cofinal_iff_one_test hd hv).symm⟩
+  ⟨labels_nonempty U, labels_compatible U, (cofinal_iff_one_test hd hv).symm⟩
 
 /-! ## 2. Compact value spaces and closed local sets -/
 
@@ -114,10 +108,10 @@ compact and T1 and every local set is closed in the product topology on its wind
 compatible family is exactly realized.  No cofinality, no size restriction on windows. -/
 theorem exact_of_compact_closed [∀ p, TopologicalSpace (V p)] [∀ p, CompactSpace (V p)]
     [∀ p, T1Space (V p)] (hd : Directed (· ⊆ ·) U) (hv : ∀ p, ∃ i, p ∈ U i)
-    {e : ∀ i, Set (∀ p : U i, V p)} (hcl : ∀ i, IsClosed (e i)) (hc : SubCompatible U e) :
+    {e : ∀ i, Set (∀ p : U i, V p)} (hcl : ∀ i, IsClosed (e i)) (hc' : PairwiseCompatible U e) :
     ExactlyRealized U e := by
   classical
-  have hc' := pairwise_of_subCompatible hd hc
+  have hc := subCompatible_of_pairwise hc'
   intro K z hz
   haveI : Nonempty ι := ⟨K⟩
   have hne : ∀ p, Nonempty (V p) := by
@@ -162,7 +156,7 @@ theorem exact_of_compact_closed [∀ p, TopologicalSpace (V p)] [∀ p, CompactS
 compatible family of closed local sets is exactly realized on any directed cover. -/
 theorem exact_of_finite_closed [∀ p, TopologicalSpace (V p)] [∀ p, DiscreteTopology (V p)]
     [∀ p, Finite (V p)] (hd : Directed (· ⊆ ·) U) (hv : ∀ p, ∃ i, p ∈ U i)
-    {e : ∀ i, Set (∀ p : U i, V p)} (hcl : ∀ i, IsClosed (e i)) (hc : SubCompatible U e) :
+    {e : ∀ i, Set (∀ p : U i, V p)} (hcl : ∀ i, IsClosed (e i)) (hc : PairwiseCompatible U e) :
     ExactlyRealized U e :=
   exact_of_compact_closed hd hv hcl hc
 
@@ -170,7 +164,7 @@ theorem exact_of_finite_closed [∀ p, TopologicalSpace (V p)] [∀ p, DiscreteT
 local set is closed, so every compatible family is exactly realized. -/
 theorem exact_of_finite_windows_values [∀ p, Finite (V p)] (hd : Directed (· ⊆ ·) U)
     (hv : ∀ p, ∃ i, p ∈ U i) (hfin : ∀ i, (U i).Finite)
-    {e : ∀ i, Set (∀ p : U i, V p)} (hc : SubCompatible U e) : ExactlyRealized U e := by
+    {e : ∀ i, Set (∀ p : U i, V p)} (hc : PairwiseCompatible U e) : ExactlyRealized U e := by
   letI : ∀ p, TopologicalSpace (V p) := fun _ => ⊥
   haveI : ∀ p, DiscreteTopology (V p) := fun _ => ⟨rfl⟩
   refine exact_of_finite_closed hd hv (fun i => ?_) hc
@@ -184,9 +178,9 @@ directed cover by finite windows, and at most countably many constituents whose 
 infinite, every compatible family is exactly realized. -/
 theorem exact_of_countable_infinite (hd : Directed (· ⊆ ·) U) (hv : ∀ p, ∃ i, p ∈ U i)
     (hfin : ∀ i, (U i).Finite) (hinf : {p | Infinite (V p)}.Countable)
-    {e : ∀ i, Set (∀ p : U i, V p)} (hc : SubCompatible U e) : ExactlyRealized U e := by
+    {e : ∀ i, Set (∀ p : U i, V p)} (hc' : PairwiseCompatible U e) : ExactlyRealized U e := by
   classical
-  have hc' := pairwise_of_subCompatible hd hc
+  have hc := subCompatible_of_pairwise hc'
   intro K z hz
   haveI : Nonempty ι := ⟨K⟩
   have hne : ∀ p, Nonempty (V p) := by
@@ -369,12 +363,13 @@ whole. -/
 theorem not_exact_of_uncountable_infinite [∀ p, Nonempty (V p)] (hd : Directed (· ⊆ ·) U)
     (hv : ∀ p, ∃ i, p ∈ U i) (hfin : ∀ i, (U i).Finite)
     (hinf : ¬ {p | Infinite (V p)}.Countable) :
-    ∃ e : ∀ i, Set (∀ p : U i, V p), (∀ i, (e i).Nonempty) ∧ SubCompatible U e ∧
+    ∃ e : ∀ i, Set (∀ p : U i, V p), (∀ i, (e i).Nonempty) ∧ PairwiseCompatible U e ∧
       ¬ ∃ g : ∀ p, V p, ∀ i, res (U i) g ∈ e i := by
   classical
   let emb : ∀ p, Infinite (V p) → ℕ ↪ V p := fun p hp => @Infinite.natEmbedding _ hp
   refine ⟨fun i => codes emb (U i), fun i => codes_nonempty emb (hfin i),
-    fun i j h => codes_image emb h (hfin j), ?_⟩
+    fun i j => (codes_image emb Set.inter_subset_left (hfin i)).trans
+      (codes_image emb Set.inter_subset_right (hfin j)).symm, ?_⟩
   rintro ⟨g, hg⟩
   apply hinf
   -- the number coded at each infinite-valued constituent
@@ -404,7 +399,7 @@ theorem not_exact_of_uncountable_infinite [∀ p, Nonempty (V p)] (hd : Directed
 iff at most countably many constituents have an infinite value type.** -/
 theorem exact_iff_countable_infinite [∀ p, Nonempty (V p)] (hd : Directed (· ⊆ ·) U)
     (hv : ∀ p, ∃ i, p ∈ U i) (hfin : ∀ i, (U i).Finite) :
-    (∀ e : ∀ i, Set (∀ p : U i, V p), SubCompatible U e → ExactlyRealized U e) ↔
+    (∀ e : ∀ i, Set (∀ p : U i, V p), PairwiseCompatible U e → ExactlyRealized U e) ↔
       {p | Infinite (V p)}.Countable := by
   constructor
   · intro h
@@ -425,7 +420,7 @@ open Research.B047.DirectedFiniteLocal (W_directed) in
 /-- Small case: on `ℕ` with all finite windows and `ℕ` values (every constituent
 infinite-valued, countably many), every compatible family is exactly realized. -/
 theorem nat_finite_windows_exact (e : ∀ F : Finset ℕ, Set (∀ p : W F, ℕ))
-    (hc : SubCompatible (V := fun _ => ℕ) W e) : ExactlyRealized (V := fun _ => ℕ) W e :=
+    (hc : PairwiseCompatible (V := fun _ => ℕ) W e) : ExactlyRealized (V := fun _ => ℕ) W e :=
   exact_of_countable_infinite W_directed W_cover (fun F => Finset.finite_toSet F)
     (Set.to_countable _) hc
 
@@ -442,7 +437,7 @@ values (discrete, not compact; every local set closed), some nonempty compatible
 whole. -/
 theorem real_nat_not_exact :
     ∃ e : ∀ F : Finset ℝ, Set (∀ p : W F, ℕ), (∀ F, (e F).Nonempty) ∧
-      SubCompatible (V := fun _ => ℕ) W e ∧
+      PairwiseCompatible (V := fun _ => ℕ) W e ∧
         ¬ ∃ g : ℝ → ℕ, ∀ F, res (V := fun _ => ℕ) (W F) g ∈ e F :=
   not_exact_of_uncountable_infinite W_directed W_cover (fun F => Finset.finite_toSet F)
     (by

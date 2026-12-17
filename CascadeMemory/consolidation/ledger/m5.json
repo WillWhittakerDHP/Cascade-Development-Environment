@@ -586,7 +586,7 @@
     "CascadeMemory/Successor/Research/Organized/FeedbackWarrants.lean": 9
    },
    "why": "loopFamilyEquiv was loopEquiv with its type re-read as an equivalence of admitted families (the same sets by unfolding); callers use loopEquiv directly. Survivor is the original, earlier in the import order, not the alias the finder proposed by user count",
-   "commit": "PENDING",
+   "commit": "e70e454310ade42c75a0367ea4ad11ca4ebfa7f7",
    "class": "alias_definition",
    "scope": "unconditional"
   },
@@ -610,9 +610,53 @@
     "CascadeMemory/Successor/Research/CertificatesCutsBundles.lean": 11
    },
    "why": "reachRel G was the eta-expansion of Reach G; Profile, accept, Possible, Necessary and the C2/C3 statements now use Reach G",
-   "commit": "PENDING",
+   "commit": "e70e454310ade42c75a0367ea4ad11ca4ebfa7f7",
    "class": "alias_definition",
    "scope": "unconditional"
+  },
+  {
+   "family": "E-dfb7f8cbe62b5753",
+   "decision": "merged",
+   "survivor": {
+    "name": "Research.WindowGluing.PairwiseCompatible",
+    "file": "CascadeMemory/Successor/Research/WindowGluing.lean"
+   },
+   "deleted": [
+    {
+     "name": "Research.B065.WindowRealization.SubCompatible",
+     "file": "CascadeMemory/Successor/Research/B065/WindowRealization.lean",
+     "kind": "definition"
+    },
+    {
+     "name": "Research.B065.WindowRealization.labels_subCompatible",
+     "file": "CascadeMemory/Successor/Research/B065/WindowRealization.lean",
+     "kind": "theorem"
+    },
+    {
+     "name": "Research.B065.WindowRealization.pairwise_of_subCompatible",
+     "file": "CascadeMemory/Successor/Research/B065/WindowRealization.lean",
+     "kind": "theorem"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [
+    {
+     "name": "Research.B065.WindowRealization.pairwise_iff_subCompatible",
+     "why": "the criterion on directed families, with the inclusion form explicit; carries the proof of pairwise_of_subCompatible"
+    },
+    {
+     "name": "Research.B065.WindowRealization.subCompatible_of_pairwise",
+     "why": "the unconditional half: a compatible family restricts exactly along inclusions"
+    }
+   ],
+   "callers_rewritten": {
+    "CascadeMemory/Successor/Research/B065/WindowRealization.lean": 16
+   },
+   "why": "the equivalence holds on directed families and every use of SubCompatible in the tree is at a directed family (hd in scope, or the directed W), so the conditional equivalence is used at its condition: all B065 statements now assume PairwiseCompatible. Off directed families the inclusion form is strictly weaker (incomparable windows are unconstrained); no result used it there",
+   "commit": "PENDING",
+   "scope": "conditional: Directed (· ⊆ ·) U",
+   "note": "labels_subCompatible replaced by the existing Research.WindowCofinality.labels_compatible; the codes family is shown pairwise compatible directly from codes_image",
+   "class": "equivalence_proof"
   }
  ]
 }
