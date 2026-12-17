@@ -6,7 +6,7 @@ import Cascade.Supply
 import Cascade.Assembly
 import COMMISSIONS.«B3-A01».degrees.Attribution
 
-open CascadeResearch.Degrees (noAtoms)
+open CascadeResearch.Reference (noAtoms)
 
 
 /-!
