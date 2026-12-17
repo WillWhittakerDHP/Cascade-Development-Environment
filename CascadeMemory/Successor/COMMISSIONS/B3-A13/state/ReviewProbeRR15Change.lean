@@ -1,22 +1,21 @@
-import COMMISSIONS.«B3-A13».state.Change
-import COMMISSIONS.«B3-A13».state.Views
-import COMMISSIONS.«B3-A13».state.Bridge
-import Mathlib.Data.Set.Card
+import COMMISSIONS.«B3-A13».state.ReviewProbeRR15
+
+open B027.HistoryRecords.B3A13Copy (before lawful present)
 
 /-!
-# RR-15 critic-1: review probe for the B3-A13 cards
+# RR-15 critic-1: review probe for the B3-A13 cards — the `Change` section
 
-Nothing here is adopted.  Statements on the modules' own definitions.
+Nothing here is adopted.  Statements on the modules' own definitions.  What only the
+`lab/critic-rr15-state-change` version of `ReviewProbeRR15.lean` held (and its excerpt at
+`lab/critic2-rr17-present-suff`, which was this section alone); the `Views` section is in
+`ReviewProbeRR15.lean`.
 
+* `present_injective_iff`: under a fixed law the present determines the past exactly when the law
+  is backward-deterministic.
 * `Table.H₁_lawful`, `Table.H₂_lawful`: both history attributions of `Table.present_forgets_past`
   lie inside `lawful onlyBook` (the identity law is contained in the reflexive `onlyBook`), so that
   example is already an instance of the fixed-law failure in `present_sufficient_iff`; it does not
   need a second law.
-* `Views.intended_not_injective`: the indicator view `decide (· = k)` is not injective on any type
-  with three distinct elements (the card's "≥ 3 conditions"; the module proves it for `Fin 3`).
-* `Views.bool_separates_card`: if `|S| ≥ 3` and every view is Boolean, separation needs at least
-  `|S|` views (each Boolean view isolates at most one point of `S`); this sharpens the
-  `|S| / 2` count implied by `separates_card`.
 -/
 
 set_option autoImplicit false
