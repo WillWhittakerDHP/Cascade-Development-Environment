@@ -173,7 +173,8 @@ def build(tree, atlas=None, design_text=None, design_pin=None, foundation=None, 
         maint_generated=summ["maint.lean-modules"]["generated"],
         deck_live=summ["deck.word"]["live"], memorydeck=summ["store.memorydeck"]["live"] + summ["store.memorydeck"]["immutable"],
         atlas_tools=len(families.get("atlas", [])), lessons_live=sum(summ[n]["live"] for n in ("site.lessons-dir", "site.service", "site.module")),
-        titles="; ".join(sorted({t for _, t in scan["titles"] if "Lab" not in t and "memory" not in t})) or "none found",
+        titles="; ".join(sorted({t for _, t in scan["titles"] if "Lab" not in t and "memory" not in t
+                                 and not re.fullmatch(r"__\w+__", t)})) or "none found",
         lab_soft=total("laboratory", "soft", "spi"), lab_hard=total("laboratory", "hard", "spi"),
         lab_files=len(live_files([n for n in by_ref["laboratory"] if not set(spec[n][4]) & set("spi")])),
         lab_paths=summ["lab.cascadelab"]["paths"], lab_immutable=total("laboratory", "immutable", "spi"),
@@ -353,7 +354,8 @@ def build(tree, atlas=None, design_text=None, design_pin=None, foundation=None, 
                              ", ".join(v)] for fam, v in sorted(families.items())],
                    "note": "From @….tool registrations under CascadeServer/gateway/."})
     tables.append({"id": "site-titles", "title": "Titles a reader of the site and its pages sees",
-                   "columns": ["title", "where"], "rows": [[t, w] for w, t in scan["titles"]], "note": ""})
+                   "columns": ["title", "where"], "rows": [[t, w] for w, t in scan["titles"]],
+                   "note": "Literal <title> elements of live pages and templates; test files are left out, and a __NAME__ title is a template filled in when the page is made."})
 
     # ============================================================================================ release
     surface = R.public_surface(files, tree, foundation, reg, map_dir)

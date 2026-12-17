@@ -445,6 +445,16 @@ class Consumers(Fixture):
         self.assertEqual(titles, {"Toy lessons", "Toy Atlas"})
         site = by_key(findings)[("env-name", "referent:site")]
         self.assertTrue(any(e["what"] == "page title a reader sees" for e in site["evidence"]))
+        # a title in a test's fixture is no page, and a template's placeholder is not a label readers meet
+        self.edit("CascadeServer/tests/atlas_test.py", 'PAGE = "<title>Fixture atlas</title>"\n')
+        self.edit("scripts/page.py", 'TEMPLATE = "<title>__TITLE__</title>"\n')
+        doc2, _ = self.build()
+        titles2 = {r[0] for r in next(t for t in doc2["tables"] if t["id"] == "site-titles")["rows"]}
+        self.assertEqual(titles2, titles | {"__TITLE__"})
+        cost = next(r[4] for r in next(t for t in doc2["tables"] if t["id"] == "decisions")["rows"] if r[3].startswith("Neither"))
+        self.assertIn("Toy lessons", cost)
+        self.assertNotIn("__TITLE__", cost)
+        self.assertNotIn("Fixture atlas", cost)
 
     def test_records_are_counted_when_a_snapshot_gives_them(self):
         doc, findings = self.build(records=RECORDS)
