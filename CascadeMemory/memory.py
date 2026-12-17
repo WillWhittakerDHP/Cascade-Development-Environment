@@ -657,7 +657,7 @@ def review_extra(r):
     """What a review carries beyond who, when and what: shown only when recorded, so older records read as before."""
     out = ""
     if r.get("independent") is False:
-        out += " · not independent: the reviewer contributed to this passage"
+        out += " · not independent: the reviewer contributed to this passage or its Lean"
     if r.get("return"):
         out += f" · return `{r['return']}`"
     if r.get("answered"):
@@ -1912,7 +1912,10 @@ def cmd_review(S, args):
     if args.ret:
         r["return"] = args.ret
     R = current_revision()
-    mine = R.contributions(S.id, [x["id"] for x in S.subtree(sec)], who) if R else []
+    tree = S.subtree(sec)
+    cited = {n for x in tree for k, v in x["items"] for n in (v if k in ("lean", "use") else v["grounds"] + v["partial"] if k == "block" else [])}
+    lean = {module_path(S.record(n)["module"]) for n in cited if S.record(n).get("module")}
+    mine = R.contributions(S.id, [x["id"] for x in tree], who, lean) if R else []
     if mine:                                              # recorded, not refused: the log decides, nobody has to remember
         r["independent"] = False
         r["contributed"] = sorted({f"{e['command']} {e['on']}" for e in mine})
@@ -1921,7 +1924,8 @@ def cmd_review(S, args):
     print(f"review of §{sid} by {who} recorded at version {at}" + (f" · {r['verdict']}" if args.verdict else "")
           + (f" · return {args.ret}" if args.ret else ""))
     if mine:
-        print(f"recorded as NOT independent: {who} contributed to this passage in revision '{R.name}' ({', '.join(r['contributed'])})")
+        print(f"recorded as NOT independent: {who} contributed to this passage, or to Lean it states, in revision '{R.name}' "
+              f"({', '.join(r['contributed'])})")
     if is_objection(r):
         print(f"the objection stays in the lists and the check until it is answered: "
               f"memory.py review {S.id} {sid} --answer {review_id(r)} --by WHO --note \"…\"")
@@ -1985,11 +1989,12 @@ class Revision:
         with open(os.path.join(self.dir, "log.jsonl"), "a", encoding="utf-8") as f:
             f.write(json.dumps(dict({"on": now()}, **entry), ensure_ascii=False) + "\n")
 
-    def contributions(self, subject, unit_ids, who=None):
-        """Logged contributions to these passages of a subject, by anyone or by the people named in `who`."""
+    def contributions(self, subject, unit_ids, who=None, files=()):
+        """Logged contributions to these passages of a subject (or to these Lean files), by anyone or by the people
+        named in `who`."""
         names = {x.strip().lower() for x in who.split(",")} if who else None
-        return [e for e in self.entries() if e.get("command") in CONTRIBUTIONS and e.get("subject") == subject
-                and set(e.get("passages", {})) & set(unit_ids) and (names is None or str(e.get("by") or "").lower() in names)]
+        return [e for e in self.entries() if e.get("command") in CONTRIBUTIONS and (names is None or str(e.get("by") or "").lower() in names)
+                and ((e.get("subject") == subject and set(e.get("passages", {})) & set(unit_ids)) or set(e.get("files", [])) & set(files))]
 
 
 def current_revision():
@@ -2225,8 +2230,12 @@ def revision_report(R):
         was = {r["id"]: r["state"] for r in T.review_state()} if T else {}
         objections += [dict(r, subject=sid) for r in states if r["objection"]]
         common = [i for i in old if i in new]
+        differs = lambda f: T is not None and (open(os.path.join(S.dir, f), "rb").read() if os.path.exists(os.path.join(S.dir, f)) else None) != \
+            (open(os.path.join(T.dir, f), "rb").read() if os.path.exists(os.path.join(T.dir, f)) else None)
         subjects[sid] = {
             "in_remit": sid in man["subjects"], "new_subject": T is None, "passages": passages, "cards": cards,
+            "carried": [f for f in ("subject.json", "seed.json", "facts.json") if differs(f)]
+                       + (["legacy.json (inherited declarations)"] if T and S.legacy.get("declarations") != T.legacy.get("declarations") else []),
             "reordered": [i for i in new if i in old] != common,
             "stale_facts": [f"{p} ({what})" for p, what in S.stale()], "errors": list(S.errors), "warnings": len(S.warnings), "ok": ok,
             "reviews": {"current": sum(r["state"] == "current" for r in states),
@@ -2241,8 +2250,9 @@ def revision_report(R):
     for e in log:
         for f in e.get("files", []):
             signed.setdefault(f, set()).add(str(e.get("by") or "unnamed"))
+    known = {module_path(m) for S in C.subjects.values() for m in S.modules} | {p for S in C.subjects.values() for p in S.facts.get("sources", {})}
     lean = [{"path": p, "change": "new" if p not in base_lean else "removed" if p not in cur_lean else "changed",
-             "contributors": sorted(signed.get(p, ()))}
+             "contributors": sorted(signed.get(p, ())), "in_a_subject": p in known}
             for p in sorted(set(base_lean) | set(cur_lean)) if base_lean.get(p) != cur_lean.get(p)]
     reach = []                                             # passages of one subject reached by another subject's changed Lean
     for T in C.subjects.values():
@@ -2286,7 +2296,7 @@ def print_report(rep, only_commitments=False):
     v, n = rep["revision"], rep["summary"]
     opened, base = v.get("opened") or {}, v.get("base") or {}
     print(f"Revision '{v['name']}' · {str(v['state']).upper()} · commission {v.get('commission') or '-'} · opened {opened.get('on')} by "
-          f"{opened.get('by')} · base {str(base.get('commit') or 'commit not recorded')[:12]}"
+          f"{opened.get('by')} · base {str(base.get('commit'))[:12] if base.get('commit') else 'commit not recorded'}"
           + (" (with uncommitted changes)" if base.get("dirty") else ""))
     print(f"Question: {v.get('question')}")
     others = [s for s in rep["subjects"] if s not in v["subjects"]]
@@ -2303,8 +2313,10 @@ def print_report(rep, only_commitments=False):
         kept = {}
         for r in rep["commitments"]:
             if r["status"] == ["kept"]:
-                kept[(r["subject"], r["kind"])] = kept.get((r["subject"], r["kind"]), 0) + 1
-        print("\nKept as they were: " + ("; ".join(f"{s}: {k} {c}" for (s, k), c in sorted(kept.items())) or "none"))
+                kept.setdefault(r["subject"], {}).setdefault(r["kind"], []).append(r["id"])
+        print("\nKept as they were:" + ("" if kept else " none"))
+        for s, kinds in sorted(kept.items()):
+            print(f"  {s}: " + ", ".join(f"{len(v)} {k}" for k, v in sorted(kinds.items())))
         print("(reworded: what it says itself changed · moved: it sits in another passage · meaning changed: it reads the "
               "same and something it is stated with or rests on changed · every row with its key: --json)")
         return
@@ -2338,10 +2350,13 @@ def print_report(rep, only_commitments=False):
         print("  nothing changed")
     print("\nLEAN AND FACTS")
     for f in rep["lean"]:
-        print(f"  {f['change']:<8} {f['path']}  who: {', '.join(f['contributors']) or 'no recorded contributor'}")
+        print(f"  {f['change']:<8} {f['path']}  who: {', '.join(f['contributors']) or 'no recorded contributor'}"
+              + ("" if f["in_a_subject"] or f["change"] == "removed" else "  (not a module of any subject, nor imported by one, in facts.json)"))
     if not rep["lean"]:
         print("  no Lean file changed")
     for sid, s in rep["subjects"].items():
+        if s["carried"]:
+            print(f"  {sid}: {', '.join(s['carried'])} differ(s) from the base (carried whole by an enactment, with the Lean)")
         for x in s["stale_facts"]:
             print(f"  STALE facts for {sid}: {x} since facts.json was generated; run `memory.py facts {sid}` before trusting the "
                   f"statement comparisons above")
@@ -2651,15 +2666,15 @@ def revision_enact(R, a):
     who = actor(a) or sys.exit("enact: say who enacts it with --by")
     plan = stage(R, set(flat(a.accept)))
     print(f"Enacting revision '{R.name}': the base with exactly the settled portions" + (" (dry run)" if a.dry_run else ""))
+    if plan["objections"]:
+        print("\nUNANSWERED OBJECTIONS ON SETTLED PASSAGES (they stay on the record; enacting over them is the lead's decision):")
+        for o in plan["objections"]:
+            print("  " + o)
     for title, key in (("Applied", "applied"), ("Returned to the base (the provisional text stays in the revision)", "returned"),
                        ("Reviews of text that is not enacted, left with the provisional copy", "left")):
         print(f"\n{title}: " + (", ".join(plan[key]) or "nothing"))
     for x in plan["notes"]:
         print("note:", x)
-    if plan["objections"]:
-        print("\nUNANSWERED OBJECTIONS ON SETTLED PASSAGES (they stay on the record; enacting over them is the lead's decision):")
-        for o in plan["objections"]:
-            print("  " + o)
     print("\nWhat the enacted state does to the earlier commitments:" + ("" if plan["commitments"] else " every one is kept, nothing is new"))
     print_rows(plan["commitments"])
     for x in plan["conflicts"]:
@@ -2752,9 +2767,9 @@ def cmd_revision(a):
     if verb == "status":
         names = revision_names()
         if a.require_none:
-            if names:
-                sys.exit(f"this tree carries the revision '{names[0]}' (CascadeMemory/revisions/): enact and close it before it "
-                         f"goes to main. A lab/* branch may carry one freely.")
+            if os.path.isdir(REVISIONS) and os.listdir(REVISIONS):
+                sys.exit(f"this tree carries a revision in progress (CascadeMemory/revisions/{sorted(os.listdir(REVISIONS))[0]}): enact and "
+                         f"close it before it goes to main. A lab/* branch may carry one freely.")
             return print("no revision in this tree")
         if not names:
             return print("no revision in this tree")

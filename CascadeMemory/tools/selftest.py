@@ -302,9 +302,13 @@ def revising():
     rev(tmp, "begin", "lean-rev", "--subjects", SUBJECT, "--commission", "C001", "--who", "lead", "--question", "q")
     core = os.path.join("CascadeMemory", "Corpus", "Withdrawal", "Core.lean")
     open(os.path.join(tmp, core), "a").write("\n-- selftest\n")
+    rev(tmp, "claim", "lean-rev", "--file", core, "--who", "formalizer-1", "--note", "a comment")
     rep = status(tmp)
-    check("a changed Lean file and the facts it makes stale are reported",
-          [f["path"] for f in rep["lean"]] == [core] and rep["subjects"][SUBJECT]["stale_facts"], json.dumps(rep["lean"]))
+    check("a changed Lean file, who signed it and the facts it makes stale are reported",
+          [(f["path"], f["contributors"]) for f in rep["lean"]] == [(core, ["formalizer-1"])]
+          and rep["subjects"][SUBJECT]["stale_facts"], json.dumps(rep["lean"]))
+    out = run(tmp, "review", SUBJECT, "criterion", "--by", "formalizer-1", "--note", "after my own Lean")
+    check("a review by whoever signed the Lean a passage states is recorded as not independent", "NOT independent" in out, out)
     out = rev(tmp, "enact", "lean-rev", "--by", "archivist", expect=1)
     check("an enactment whose result fails the check says what fails and applies nothing", "CHECK FAILS" in out and "facts" in out, out[-500:])
     shutil.copy(os.path.join(tmp, "CascadeMemory", "revisions", "lean-rev", "base", "lean", core), os.path.join(tmp, core))
