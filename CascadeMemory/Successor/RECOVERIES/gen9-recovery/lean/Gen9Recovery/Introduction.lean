@@ -20,7 +20,7 @@ Over Version N both are consequences of two laws of the answer field — the tra
 * `Cascade.Supply.restricting_iff`, `determined_of_restricting` — the regularity law.  Gen 9's `Extends π Γ Γ'`
   ("every new situation projects to an old one") is Version N's `Cascade.Supply.Restricting Γ Γ' π`, which is
   the definition used below.
-* `fields_eq_iff_image` — the no-information law: every question read through `π` keeps its field iff
+* `Cascade.Supply.conservative_iff` — the no-information law: every question read through `π` keeps its field iff
   `π '' Γ' = Γ`, i.e. iff `Restricting ∧ CoversOld` (`image_eq_iff_restricting_covers`).
 * `polar_fields_eq_iff_image` — yes/no questions already suffice, and `Extends` need **not** be assumed:
   it follows.  (Gen 9's iff assumed it.)
@@ -28,7 +28,7 @@ Over Version N both are consequences of two laws of the answer field — the tra
 * `img`, `fields_eq_iff_img`, `img_comp` — the **relational** form Gen 9 left open (CP03: "the status laws were
   never lifted to relations"): for a relation between new and old situations the same law holds with the
   relational image, and images compose.
-* `expand_restricting`, `expand_fields_iff` — introducing a distinction with constraint `I` is N's
+* `expand_restricting` — introducing a distinction with constraint `I` is N's
   `Cascade.Family.expand`; the no-information law there is N's `Cascade.Family.expand_all_questions_iff`.
 * `witnessed_fields_iff` — witnessing the answer `r` of the introduced distinction keeps every field iff
   every old situation admits `r` (Gen 9 `witnessed_statuses_iff`).
@@ -61,10 +61,9 @@ theorem determined_of_restricting (h : Restricting Γ Γ' π) (hne : Γ'.Nonempt
     (hd : Field.Determined Γ q a) : Field.Determined Γ' (q ∘ π) a :=
   ⟨hne, fun t ht => hd.2 (π t) (h (Set.mem_image_of_mem π ht))⟩
 
-/-- **The no-information law, for every answer type.** -/
-theorem fields_eq_iff_image :
-    (∀ (B : Type) (q : M → B), Field Γ' (q ∘ π) = Field Γ q) ↔ π '' Γ' = Γ := by
-  simp only [Field.comp]; exact Field.eq_iff_forall
+/-! **The no-information law, for every answer type**: every question read through `π` keeps its
+field iff `π '' Γ' = Γ`.  This is Version N's `Cascade.Supply.conservative_iff`
+(`Cascade.Supply.Conservative Γ Γ' π` is `π '' Γ' = Γ`). -/
 
 /-- **Yes/no questions suffice, and nothing need be assumed about the projection.** -/
 theorem polar_fields_eq_iff_image :
@@ -143,11 +142,9 @@ variable {R : Type}
 theorem expand_restricting (Γ : Set M) (I : M → Set R) : Restricting Γ (expand Γ I) Prod.fst := by
   rintro _ ⟨t, h, rfl⟩; exact h.1
 
-/-- Gen 9 `extend_statuses_iff`, as Version N has it: every old question keeps its field iff every old
-situation admits some answer of the introduced distinction. -/
-theorem expand_fields_iff {I : M → Set R} :
-    (∀ (B : Type) (q : M → B), Field (expand Γ I) (q ∘ Prod.fst) = Field Γ q) ↔ ∀ m ∈ Γ, (I m).Nonempty :=
-  expand_all_questions_iff.symm
+/-! Gen 9 `extend_statuses_iff`, as Version N has it: every old question keeps its field iff every
+old situation admits some answer of the introduced distinction.  This is
+`Cascade.Family.expand_all_questions_iff`. -/
 
 /-- The family after the introduced distinction is witnessed to answer `r`. -/
 def witnessed (Γ : Set M) (I : M → Set R) (r : R) : Set (M × R) := {p | p ∈ expand Γ I ∧ p.2 = r}
@@ -155,7 +152,7 @@ def witnessed (Γ : Set M) (I : M → Set R) (r : R) : Set (M × R) := {p | p �
 /-- **Witnessing an answer keeps every old field iff every old situation admits that answer.** -/
 theorem witnessed_fields_iff {I : M → Set R} {r : R} :
     (∀ (B : Type) (q : M → B), Field (witnessed Γ I r) (q ∘ Prod.fst) = Field Γ q) ↔ ∀ m ∈ Γ, r ∈ I m := by
-  rw [fields_eq_iff_image]
+  rw [← Cascade.Supply.conservative_iff, Cascade.Supply.Conservative]
   constructor
   · intro h m hm
     have : m ∈ Prod.fst '' witnessed Γ I r := by rw [h]; exact hm

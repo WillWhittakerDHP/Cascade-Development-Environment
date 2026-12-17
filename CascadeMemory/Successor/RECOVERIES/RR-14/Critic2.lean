@@ -4,7 +4,8 @@ import B1B91.Lex1Probes
 import Research.B001.LocalAmalg
 
 open B001.Local (FieldEqQ)
-open B1B91Lex (FDins FDout prodS)
+open B1B91Lex (prodS)
+open Cascade.Observation (Resolves)
 
 
 /-!
@@ -63,19 +64,20 @@ theorem diag_answer_evidence :
 
 
 /-- (2a) Classical "every FD is an MVD", with no closure clause. -/
-theorem amalg_of_fdout (S : PreSurgery Γ X Y I) (h : FDout S) : Amalg S := by
+theorem amalg_of_fdout (S : PreSurgery Γ X Y I) (h : Resolves Γ (val S) S.out) : Amalg S := by
   intro m hm m' hm' he
   have hv : val S m = val S m' := by unfold val; rw [he, S.compat m' hm']
   exact ⟨m, hm, rfl, h m hm m' hm' hv⟩
 
-theorem amalg_of_fdins (S : PreSurgery Γ X Y I) (h : FDins S) : Amalg S := by
+theorem amalg_of_fdins (S : PreSurgery Γ X Y I) (h : Resolves Γ (val S) S.ins) : Amalg S := by
   intro m hm m' hm' he
   have hv : val S m = val S m' := by unfold val; rw [he, S.compat m' hm']
   exact ⟨m', hm', (h m hm m' hm' hv).symm, rfl⟩
 
 
 /-- (2b) Strictness of FD ⇒ MVD: amalgamation with neither FD. -/
-theorem prod_amalg_no_fd : Amalg prodS ∧ ¬ FDout prodS ∧ ¬ FDins prodS := by
+theorem prod_amalg_no_fd : Amalg prodS ∧ ¬ Resolves Set.univ (val prodS) prodS.out ∧
+    ¬ Resolves Set.univ (val prodS) prodS.ins := by
   refine ⟨fun m _ m' _ _ => ⟨(m.1, m'.2), trivial, rfl, rfl⟩, fun h => ?_, fun h => ?_⟩
   · have := h (true, true) trivial (true, false) trivial rfl
     simp [prodS] at this
@@ -84,7 +86,9 @@ theorem prod_amalg_no_fd : Amalg prodS ∧ ¬ FDout prodS ∧ ¬ FDins prodS := 
 
 /-- (2c) The release's `Unsaturated.S` satisfies both FDs: its failure of saturation is the
 closure clause alone, so it does not witness "an MVD that is not an FD". -/
-theorem unsaturated_has_fds : FDout Unsaturated.S ∧ FDins Unsaturated.S :=
+theorem unsaturated_has_fds :
+    Resolves {true} (val Unsaturated.S) Unsaturated.S.out ∧
+      Resolves {true} (val Unsaturated.S) Unsaturated.S.ins :=
   ⟨fun _ _ _ _ _ => rfl, fun _ _ _ _ _ => rfl⟩
 
 end RR14C2
