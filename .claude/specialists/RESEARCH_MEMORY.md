@@ -17,7 +17,7 @@ Everyone may point out a mistake, propose a change or recommend a deletion. Give
 | Critic | Record and relate an independent result, objection or counterexample. File an appropriate review of the exact revision examined. Leave the subject of criticism intact. |
 | Formalizer | Record and relate a result worth using independently, with the checked statement and precise Lean evidence. Propose corrections to an existing account. |
 | Architect | When asked, record and relate a question, an opportunity or a note identifying a structural obstacle. Give the mathematical grounds for any proposed reorganization to the Archivist by a permitted exchange or in the return. |
-| Lexicographer | When asked, record a question about witnessed readings or a `lexicon` note about a relied-on sense, with its links. Offer wording and naming proposals. |
+| Lexicographer | When asked, record a question about witnessed readings or a `lexicon` note about a relied-on sense or a canonical name chosen, with its links. A vocabulary migration changes Lean and its current references and no card. List a card whose current text relies on a retired name for its permitted writer. |
 | Banker or Librarian | Work in the case bank or CascadeLibrary respectively. Send research discoveries in the return. A library extraction card belongs to CascadeLibrary. |
 | Jury preparer, juror, witness or reader of a provisional replacement | Examine and return evidence. Leave the candidate and current deck untouched in that capacity. A separate assignment is needed to implement a decision. |
 

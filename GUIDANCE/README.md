@@ -12,6 +12,10 @@ Conclusions reached without both draws and independent review will be rejected a
 
 If case-bank access or independent review is unavailable, conclusions remain unaccepted. Exploration can continue while those comparisons are outstanding. A checked proof establishes its formal statement under its hypotheses; acceptance of research conclusions and resolution claims still requires both forms of scrutiny.
 
+## Equivalences
+
+An equivalence anyone finds or proves is an instruction to consolidate, in every phase: one construction, one name, every consumer migrated, the duplicate definitions and the bridges between them deleted. The [Lexicographer](../.claude/agents/cascade-lexicographer.md) carries out the migration and the lead integrates it. [Composing mathematics](PHASE_A.md#composing-mathematics) says how to read an equivalence's scope. Deleting a replaced Lean declaration is separate from deleting a card: a card a subject has taken up still waits for its accounting.
+
 ## Where a Phase A, B or C commission's work lives
 
 The mathematics of a Phase A, B or C commission lives in the current cards in CascadeResearch, and only there (for C, the cards of its working edition). Findings, arguments, qualifications, objections and open questions worth keeping go into the relevant cards as the work develops; where the mathematics belongs together, improve or compress existing cards rather than add beside them. Lean proofs, workspaces, draws and other evidence stay at their own sources, and the cards cite them. A Phase C commission that reconstructs a [maintained subject](PHASE_C.md#a-maintained-subject) writes its mathematics in that subject’s passages, in its revision.

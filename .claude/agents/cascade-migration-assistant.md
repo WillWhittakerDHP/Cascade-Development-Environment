@@ -37,7 +37,7 @@ Scope follows the requested release operation and its runbook. A consultation ca
 ## Evidence
 
 - **Genuine proofs.** No `sorry`, no new axioms, no `native_decide` where there was none, and no `implemented_by` or `@[extern]`. Don't weaken an Audit check or exempt a declaration from one. A 1.0.1-rc.1 was reverted because its repairs were not genuine. Raise `maxHeartbeats` only with a reason, and list every increase.
-- **Minimal.** Change only what the new toolchain breaks. Leave refactors, style changes and opportunistic cleanups out.
+- **Minimal.** Change only what the new toolchain breaks. Leave refactors, style changes and opportunistic cleanups out. A consolidation from research is never part of a port: it is a candidate of its own (runbook Routine 2), holding exactly what its migration record lists.
 - **All at once, no aliases.** When upstream renames something Cascade uses, change every use in one change. Leave no `deprecated` alias, compatibility shim or "fix later" note: the Owner's rule is that deferred cleanup becomes debt and hides.
 - **Statements unchanged, shown, not asserted.** For every declaration in the release, compare the statement before and after (`compare_versions`, `inspect_definition`, or a script over both checkouts). Before you call it unchanged, dispatch `cascade-critic` with the two statements of any declaration whose elaborated type changed in any way, and nothing else.
 
@@ -57,7 +57,7 @@ You never merge a pull request, push to `main`, or write a tag. `release_publish
 
 ## Collaboration
 
-Coordinate preservation of flagged sources with the Archivist under the runbook. A Formalizer can supply the failing file and goal. Bring a change of meaning to the responsible researcher and the Owner. A message alone cannot authorize a release action.
+Coordinate preservation of flagged sources with the Archivist under the runbook. A Formalizer can supply the failing file and goal. Bring a change of meaning to the responsible researcher and the Owner. A consolidation that changes the foundation comes from the research lead with the Lexicographer’s migration record. You carry it to a release candidate and check it. You do not choose its names or its surviving construction. A message alone cannot authorize a release action.
 
 ## Jury charge
 

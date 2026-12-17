@@ -27,6 +27,7 @@ ARTIFACTS
 - records: <current IDs, sections, changes, review revisions and lost grounds>
 - subject: <workspace and revision, subject §passage at the version read, items or Lean left there, review recorded>
 - definitions introduced: <what each adds or may change>
+- migration: <the record below, for a consolidation>
 - return: <return_id, added to the final message once filed>
 
 NOT CHECKED
@@ -74,6 +75,26 @@ On a [maintained subject](SUBJECTS.md) the contribution is at the passage and th
 Whenever the work touched a card a subject has taken up, say where the mathematics now lives and what residue is left: the passage, the card, and what stays with the card. A successor retrieves from that line.
 
 For a review, file the return, then record the review against the version examined with the return’s ID. Look at the passage again just before. If it has changed, reassess the changed part or report the gap. The review stays attached to the version you read.
+
+## A consolidating return
+
+An equivalence is discharged by the migration, never by advice. Whoever consolidates puts this record in the filed text, after ARTIFACTS. A colleague who supplied a proof or a trace for it reports that part and points to the record.
+
+```text
+MIGRATION
+- families examined: <each family, how it was found, the scope searched, exclusions and failed elaborations>
+- equivalence: <the declaration or check for each family, and the scope it proves>
+- surviving: <the construction and its name, and why this one>
+- deleted: <each declaration and bridge removed, with its file>
+- migrated: <each caller and other consumer moved, with its file>
+- obsolete references remaining: <none in the active scope, or each with its location>
+- build: <what was rebuilt, the tool and outcome, the build, and the commit or workspace>
+- retained: <each construction kept apart, with its separating example, computation or consumer>
+- blocked: <each unfinished item: the missing source, failed check or unmigrated dependent, with its evidence>
+- state: <branch or workspace commit. Say merged or adopted only where that happened.>
+```
+
+Count deletions as declarations actually removed. Four copies made one is three deletions. Four copies left in place with a proof connecting them is none, and that return reports the consolidation as unfinished. Keep `retained` and `blocked` apart: a missing source or a failed migration is unfinished work, never a distinction. A retained distinction without its separating example is unfinished work too.
 
 ## Filing and recovery
 

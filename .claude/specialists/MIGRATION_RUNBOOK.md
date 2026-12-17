@@ -73,6 +73,8 @@ When unsure, `git diff --stat LIVE..NEW` against `/etc/cascade/DEPLOYED_COMMIT` 
 
 ## Routine 2: a Cascade candidate (port, repair or carry-forward)
 
+**A consolidation candidate.** A consolidation that changes the foundation (a duplicate definition removed, a name retired, results restated against the surviving construction) is a release candidate. It is never a build and never mixed into a toolchain port. The research lead supplies the change, made in a probe, with the Lexicographer’s [migration record](RETURN_CONTRACT.md#a-consolidating-return). Carry exactly that change onto the candidate branch. The record is its manifest: every declaration removed, renamed or restated appears there, no alias or forwarding wrapper remains, and a difference the record does not account for goes to `cascade-critic`. A removed or renamed name breaks callers outside the foundation, so list the research Lean that uses it and bring the version to the Owner. The candidate adopts nothing: each change to what Cascade says is listed for the Owner with the record’s evidence.
+
 1. **Branch.** `release_workspace_create(workspace="<short>", branch="candidate/<version>-rc.<n>", base=<tag or branch>)`. Use `port/<name>` for exploratory work that is not yet a candidate. Use the base the task names. A repair of an adopted release starts from its tag (`v1.0.0`), not from `main` if `main` has moved.
 2. **Toolchain edit.** Set `NATIVE/LEAN/lean-toolchain` and the lakefile's Mathlib `rev`. The manifest must pin exactly the server shelf's revisions; if the shelf lacks them, do Routine 1 step 2 first.
 3. **Build.** `release_check` (incremental after the first run). Take failures in import order, because a fix low down can clear failures above it.
@@ -99,7 +101,7 @@ Only with a ruling quoted from the Owner. Then:
 3. **Follow-through.** Prepare each item and report it. Don't adjudicate any of them:
    - **Research Lean sweep.** Do this first, so specialists rarely meet stale files. Research Lean lives where research memory cites it: on workspaces' `lab/*` branches, at `exp:<commit>` with a path. Collect the cited module sets from the records, and check each on the new ordinary build in a workspace created at its commit (`base="exp:<commit>"`, named `sweep-<version>-<n>`) with `lean_check` (`connected=true`); compare with the same modules on the old build (`inspect_experimental` or a workspace on that build). Then sort each module into one of four groups:
      - **compiles unchanged** — nothing to do;
-     - **mechanical port** — renamed or moved lemmas, elaboration or tactic changes, or `noncomputable` where the release itself made that change. Port these to the repair standards: genuine, minimal, all at once, no aliases, statements unchanged, shown by comparison;
+     - **mechanical port** — renamed or moved lemmas, names a consolidation retired (ported to the surviving name its migration record gives), elaboration or tactic changes, or `noncomputable` where the release itself made that change. Port these to the repair standards: genuine, minimal, all at once, no aliases, statements unchanged, shown by comparison;
      - **meaning question** — the new release changed a definition or statement the module uses, so the result may now mean something else. Don't port these. List each with the declarations involved, for the lead or the Owner to treat as research (a critic, a new record);
      - **failed before** — already failing on the old build. Don't fix these; list them.
 

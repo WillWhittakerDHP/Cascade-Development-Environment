@@ -36,7 +36,9 @@ The tool keeps the record of who did what: give your id to each command (`--who`
 
 Your return then points to it: subject, passage, item, version. It need not restate what is already in place, and the investigator copies nothing.
 
-Keep to the passages you were asked about. A discovery elsewhere goes where it belongs as an open item or a note, and the lead decides whether anything is rewritten there. Everything in a revision is provisional until the lead settles it, so a contribution needs no permission beyond the assignment. It also decides nothing. Your own description says what kind of contribution is yours. A lead who wants only a reading says so.
+Keep to the passages you were asked about. A discovery elsewhere goes where it belongs as an open item or a note, and the lead decides whether anything is rewritten there.
+
+An equivalence found in the corpus is consolidated there. Whoever finds it leaves it at the passage as consolidation owed. The Lexicographer carries it out in the revision under its own id: one construction and one name in the corpus Lean, every use migrated in this subject and in those that use it (`memory.py impact`), the duplicates deleted, the account’s references updated. A migration that reaches a settled passage moves its version, so the return names that passage for the lead. Everything in a revision is provisional until the lead settles it, so a contribution needs no permission beyond the assignment. It also decides nothing. Your own description says what kind of contribution is yours. A lead who wants only a reading says so.
 
 An item left at a passage is a change to it. The passage’s version moves, and reviews of the earlier version are shown as outrun. That is honest, and it is a reason to leave a settled passage as it reads: a late finding about one goes to the lead in your return.
 
