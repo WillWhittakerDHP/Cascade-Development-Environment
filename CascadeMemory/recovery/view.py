@@ -207,13 +207,23 @@ def _cut(s, n):
     return s if len(s) <= n else s[:n].rstrip() + " …"
 
 
-def _slim(d):
+def _member(type_, key, pin, label, recs):
+    """[type, key, pin, label] without what the page's record row already says (its title, its revision)."""
+    r = recs.get(key) if type_ == "card" else None
+    if r:
+        label = "" if label in (r[1], key) else label
+        pin = "" if pin == r[9] else pin
+    return [type_, key, pin or "", label or ""]
+
+
+def _slim(d, recs):
     """A decision as the page carries it: what the findings and records in the page already say is not repeated."""
     d = dict(d)
-    d["members"] = [[m["type"], m["key"], m.get("pin", ""), m.get("label", ""),
-                     {k: m[k] for k in ("unread", "now", "other_pins") if k in m} or None] for m in d["members"]]
+    d["members"] = [_member(m["type"], m["key"], m.get("pin"), m.get("label"), recs)
+                    + [{k: m[k] for k in ("unread", "now", "other_pins") if k in m} or None] for m in d["members"]]
     d["cases"] = [{k: c[k] for k in ("id", "retained", "settled_by") if k in c} for c in d["cases"]]
     d["readings"] = [{**r, "evidence": [[e["finding"], e["n"]] for e in r["evidence"]]} for r in d["readings"]]
+    d["lost"] = [x["findings"] for x in d["lost"]]      # the text is the first finding's at_risk
     d.pop("evidence_unassigned", None)
     return d
 
@@ -274,17 +284,23 @@ def collect(mapdir, snapdir, subjects, with_text=False, table_rows=TABLE_ROWS, e
         for t in s["tables"]:
             del t["_all"]
 
+    by_id = {r[0]: r for r in rows}
+    for s in stages:        # per-record facts a stage keeps: not what the record row says already, not the empty ones
+        if "by_record" in s:
+            s["by_record"] = {k: {a: b for a, b in v.items() if b not in (None, False, 0, "", [], {})
+                                  and not (a in RECORD_COLS and k in by_id)}
+                              for k, v in s["by_record"].items()}
     fmap = {}
     for f in findings:
         row = {"stage": f["stage"], "kind": f["kind"], "class": f["class"], "work": f["work"],
                "summary": _cut(f["summary"], 600),
-               "members": [[m["type"], m["key"], m.get("pin", ""), m.get("label", "")] for m in f["members"]],
+               "members": [_member(m["type"], m["key"], m.get("pin"), m.get("label"), by_id) for m in f["members"]],
                "evidence": [[_cut(e.get("what") or "", 200), _cut(e.get("source") or "", 300),
                              _cut(e.get("excerpt") or "", excerpt)] for e in f["evidence"]]}
         for k in ("example", "at_risk"):
             if f.get(k):
                 row[k] = _cut(f[k], 1200)
-        if f["grounds"]:
+        if f["grounds"] and not f["evidence"]:        # with no evidence attached, what it rests on is all there is
             g = C.canon(f["grounds"])
             row["grounds"] = f["grounds"] if len(g) <= 600 else _cut(g, 600)
         if f.get("reach"):
@@ -297,7 +313,7 @@ def collect(mapdir, snapdir, subjects, with_text=False, table_rows=TABLE_ROWS, e
                 dev.add("decisions.json", "names a finding that the findings files no longer hold: rerun decide.py",
                         c["id"])
 
-    dec["decisions"] = [_slim(d) for d in dec.get("decisions", [])]
+    dec["decisions"] = [_slim(d, by_id) for d in dec.get("decisions", [])]
     return {"snapshot": mapdir.name, "pins": _pins(pins), "with_text": bool(with_text),
             "expected": list(EXPECTED), "absent": [s for s in EXPECTED if s not in known],
             "stages": stages, "records": {"cols": list(RECORD_COLS), "rows": rows}, "cites": cites,

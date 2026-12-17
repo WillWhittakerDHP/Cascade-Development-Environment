@@ -344,6 +344,7 @@ function membersOf(d) {           // what the page's records say about each memb
   return d.members.map(([type, key, pin, label, x]) => {
     const m = Object.assign({ type, key, pin, label }, x || {});
     const r = type === "card" ? REC.get(m.now || key) : null;
+    if (r && !m.pin) m.pin = r[RC.revision];
     if (r) Object.assign(m, { title: r[RC.title], kind: r[RC.kind], state: r[RC.state], current: r[RC.current] == null ? null : !!r[RC.current], revision: r[RC.revision], file: r[RC.file] });
     return m;
   });
@@ -373,6 +374,7 @@ function memberTable(d) {
       m.unread ? h("td", { class: "unknown" }, "not read: " + m.unread) : h("td", null, m.type === "card" ? [m.kind, m.state, m.current === false ? "historical" : m.current === true ? "current" : null].filter(Boolean).join(", ") : ""),
       h("td", { class: "mono small" }, [m.pin, m.file].filter(Boolean).join(" · ") || h("span", { class: "muted" }, "no pin given"), m.other_pins ? h("span", { class: "muted" }, " (also pinned " + m.other_pins.join(", ") + ")") : null))))));
 }
+const lostText = ids => (D.findings[ids[0]] || {}).at_risk || "(the finding that says what is at risk is not in the findings files)";
 function statusChips(d) {
   return [chip(d.class), chip(WHO[d.work] || d.work, d.work), d.status !== "open" ? chip(d.status, d.status) : null, d.urgent ? chip(d.lost.length ? "material at risk" : "missing evidence", "risk") : null,
     d.cases.length > 1 ? chip(plural(d.cases.length, "case")) : null];
@@ -413,7 +415,9 @@ function decisionView(d, n) {
       h("p", null, "Named here: " + (Object.keys(aff.members).map(t => plural(aff.members[t], TYPE[t] || t)).join(", ") || "nothing") + "."),
       reach.length ? h("p", null, "A choice here reaches: " + reach.map(k => k + " " + fmt(aff.reach[k])).join(", ") + ". ", h("span", { class: "muted small" }, "(" + aff.reach_basis + ")")) : h("p", { class: "muted" }, "Reach: " + aff.reach_basis + ".")),
     h("div", null, h("h3", null, "What could be lost"),
-      d.lost.length ? d.lost.map(l => h("div", { class: "box risk" }, l.text, l.findings.length > 1 ? h("span", { class: "muted small" }, " (" + fmt(l.findings.length) + " cases)") : null)) : h("p", { class: "muted" }, "Nothing was reported as at risk. The stages may not have looked."))));
+      d.lost.length ? [d.lost.slice(0, 4).map(l => h("div", { class: "box risk" }, lostText(l), l.length > 1 ? h("span", { class: "muted small" }, " (" + fmt(l.length) + " cases)") : null)),
+        d.lost.length > 4 ? h("details", null, h("summary", { class: "small" }, "and " + fmt(d.lost.length - 4) + " more statements of what is at risk, each with its case"), d.lost.slice(4, 204).map(l => h("div", { class: "box risk small" }, lostText(l)))) : null]
+        : h("p", { class: "muted" }, "Nothing was reported as at risk. The stages may not have looked."))));
   out.append(h("div", { class: "two" },
     h("div", null, h("h3", null, "What is not known"),
       d.uncertainty.length ? h("ul", null, d.uncertainty.map(u => h("li", null, u))) : h("p", { class: "muted" }, "Nothing was reported as unread or unresolved.")),

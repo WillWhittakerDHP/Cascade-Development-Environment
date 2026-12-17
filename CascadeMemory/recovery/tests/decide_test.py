@@ -122,7 +122,10 @@ ok(all("grounds=" + d["grounds"] in d["record_line"] and d["id"] in d["record_li
 ok(D["same:Syn.glue"]["work"] == "mechanical" and "without saying what the machine would do" in D["same:Syn.glue"]["work_reason"],
    "all-mechanical findings with every member read are mechanical work; a missing treatment is said")
 ok(decide._pattern(["The index did not compile A at x; 1 record cites it.", "The index did not compile B at y; 7 record cites it."])
-   == "The index did not compile … record cites it." and decide._pattern(["One thing.", "Another."]) is None,
+   == "The index did not compile … at … … record cites it." and decide._pattern(["One thing.", "Another."]) is None
+   and decide._pattern(["Card a1 has 2 book references used as provenance: Book II.",
+                        "Card b2 has 13 book references used as provenance: Book I, Book IV."])
+   == "Card … has … book references used as provenance: Book …",
    "what the cases' summaries share, word for word, is their common statement")
 ok(D["same:Syn.copy"]["work"] == "specialist" and "could not be read" in D["same:Syn.copy"]["work_reason"]
    and any("syn00006 was not read" in u for u in D["same:Syn.copy"]["uncertainty"]),
@@ -209,7 +212,7 @@ shared = C.member("name", "family/one")
 mp2, snap2 = world("shared", [f("g", cls="residue", members=[C.member("card", c), shared]) for c in ("c1", "c2", "c3")],
                    [rec("c1"), rec("c2"), rec("c3")])
 _, W = run(mp2, snap2)
-ok("all about name family/one," in W["g"]["question"] and W["g"]["members_shared"] == [["name", "family/one"]],
+ok("all about family/one," in W["g"]["question"] and W["g"]["members_shared"] == [["name", "family/one"]],
    "what every case of a decision shares is named in its question", W["g"]["question"])
 
 # ---- retained choices

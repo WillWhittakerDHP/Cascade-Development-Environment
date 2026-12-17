@@ -328,23 +328,45 @@ def _these(names):
     return f"{names[0]}, {names[1]} and {len(names) - 2} others"
 
 
+def _lcs(a, b):
+    """The longest common subsequence of two word lists."""
+    n, m = len(a), len(b)
+    t = [[0] * (m + 1) for _ in range(n + 1)]
+    for i in range(n - 1, -1, -1):
+        for j in range(m - 1, -1, -1):
+            t[i][j] = t[i + 1][j + 1] + 1 if a[i] == b[j] else max(t[i + 1][j], t[i][j + 1])
+    out, i, j = [], 0, 0
+    while i < n and j < m:
+        if a[i] == b[j]:
+            out.append(a[i])
+            i, j = i + 1, j + 1
+        elif t[i + 1][j] >= t[i][j + 1]:
+            i += 1
+        else:
+            j += 1
+    return out
+
+
 def _pattern(summaries):
-    """What a set of one-sentence summaries has in common, word for word: the shared opening and close with … for
-    what differs. None when they share too little to say anything."""
+    """What a set of one-sentence summaries has in common, word for word and in order, with … for what differs.
+    None when they share too little to say anything. Nothing is added: every word is in every summary."""
     rows = [s.split() for s in summaries if s]
     if len(rows) < 2:
         return " ".join(rows[0]) if rows else None
-    pre = 0
-    while all(len(r) > pre and r[pre] == rows[0][pre] for r in rows):
-        pre += 1
-    if any(len(r) == pre for r in rows):
-        return " ".join(rows[0]) if all(len(r) == pre for r in rows) else None
-    post = 0
-    while all(len(r) - pre > post and r[-1 - post] == rows[0][-1 - post] for r in rows):
-        post += 1
-    if pre + post < 4:
-        return None
-    return " ".join(rows[0][:pre] + ["…"] + (rows[0][-post:] if post else []))
+    common = rows[0]
+    for r in rows[1:]:
+        common = _lcs(common, r)
+        if len(common) < 4:
+            return None
+    out, i, gap = [], 0, False
+    for tok in rows[0]:
+        if i < len(common) and tok == common[i]:
+            out.append(tok)
+            i, gap = i + 1, False
+        elif not gap:
+            out.append("…")
+            gap = True
+    return " ".join(out)
 
 
 def _cap(s):
@@ -634,8 +656,8 @@ def build_decision(group, fs, recs, former, legacy, sweep):
         sets = [{(m["type"], m["key"]) for m in f["members"]} for f in fs]
         shared = set.intersection(*sets)
         common = [m for m in members if (m["type"], m["key"]) in shared]
-        about = (", all about " + _these([f"{m['type']} {m['key']}" if m["type"] != "card" else _name(m, recs)
-                                           for m in common]) + ",") if common else ""
+        about = (", all about " + _these([_name(m, recs) if m["type"] in ("card", "name", "decl")
+                                           else f"{m['type']} {m['key']}" for m in common]) + ",") if common else ""
         shape = _pattern(sorted({f["summary"] for f in fs}))
         question = (f"{len(fs)} cases{about} ask the same choice" + (f": “{shape}” " if shape else
                                                                       f" ({_these(kinds_seen)}). ") + MANY[family])
