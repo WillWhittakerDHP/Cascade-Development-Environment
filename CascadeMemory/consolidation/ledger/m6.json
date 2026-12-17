@@ -2483,7 +2483,7 @@
    "why": "blocked: owner of CascadeMemory/bridges (not in m6). The maintained copy lives in CascadeMemory/bridges/B007Bridge.lean, which imports the research file and checks `SameStatement` against the research name; the research file cannot import the bridge (cycle), and deleting the research theorem would break the bridge's check. The merge needs the bridge file changed first (drop its SameStatement example and its import of the research file), after which B007/CriticGroundsReview.lean can import the bridge and its withdraw_resolves_iff_finite can call the maintained theorem.",
    "class": "duplicate_statement",
    "scope": "n/a",
-   "commit": "PENDING"
+   "commit": "bf8b93e83c25ff0595f74de6d0216ec77cd04226"
   },
   {
    "family": "O-a2433596e03b6c05",
@@ -2498,7 +2498,7 @@
    "why": "Same statement with arguments reordered; the dot-notation form in PipesOutlets.lean is the one in use (CountInterface). The copy in Algebra.lean had no callers; a prose pointer stays there.",
    "class": "duplicate_statement_reordered",
    "scope": "n/a",
-   "commit": "PENDING"
+   "commit": "bf8b93e83c25ff0595f74de6d0216ec77cd04226"
   },
   {
    "family": "O-c8860fced82a6d87",
@@ -2513,7 +2513,7 @@
    "why": "Same statement with binders reordered; the copy in Algebra.lean had no callers.",
    "class": "duplicate_statement_reordered",
    "scope": "n/a",
-   "commit": "PENDING"
+   "commit": "bf8b93e83c25ff0595f74de6d0216ec77cd04226"
   },
   {
    "family": "O-cee7132283445d54",
@@ -2530,7 +2530,7 @@
    "why": "Not duplicates: the statements only share the shape `T → False`. strat_empty says there is no strategy with an empty answer type (Strat Unit Unit Empty); the foundation's no_section theorems say a particular redescription has no section. Different types, different mathematics.",
    "class": "duplicate_statement_reordered",
    "scope": "n/a",
-   "commit": "PENDING"
+   "commit": "bf8b93e83c25ff0595f74de6d0216ec77cd04226"
   }
  ]
 }
