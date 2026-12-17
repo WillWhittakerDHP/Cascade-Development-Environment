@@ -1,6 +1,6 @@
 import Research.B004.Progress
 
-open Choice.Beyond (KWitnessed)
+open B004.Progress (KWitnessed)
 
 
 /-!
