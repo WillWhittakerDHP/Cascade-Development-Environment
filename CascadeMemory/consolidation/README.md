@@ -44,7 +44,8 @@ survivors, coverage and compression, and `META.json` with the provenance: tree r
 date, digests of the dump, families and account it was built from, and the hashes of the tools a digest
 depends on (`Dump.lean`, `families.py`, `equivalences.py`). Never edit it. `index.py check` refuses an index
 that was edited, was built by other versions of those tools, belongs to another foundation build, or no longer
-matches the workspace's dump, families or account.
+matches the tree's Lean files, or the workspace's dump, families or account; its `compared` line says which of
+these it could compare where it ran (a checkout without the tree compares the first three).
 
 Refresh it whenever the tree, the foundation build or those tools change. In a workspace on the revision to be
 indexed, after the stages of [Continue a run](#continue-a-run) have produced the build, dump, families, coverage,
@@ -58,7 +59,7 @@ account and residuals, run these through `python_script`:
 
 Then commit `CascadeMemory/consolidation/index/` from the workspace (`workspace_publish`, or read each file
 with `file_read`: every file is under the 2 MB limit and `META.json` lists their digests). A build takes about
-a minute on a population of 63,000 declarations; the stages before it are the expensive part and are not needed
+half a minute to a minute on a population of 63,000 declarations; the stages before it are the expensive part and are not needed
 for an ordinary question.
 
 **Unpublished sources.** Files that reached the tree only from an unpublished Lab workspace are listed by

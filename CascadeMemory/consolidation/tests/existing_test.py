@@ -89,6 +89,31 @@ class PartsTest(unittest.TestCase):
             code, text = run(existing, ["--index", tmp, "coverage"])
         self.assertIn("built by index.py build", str(code))
 
+    def test_a_tree_that_changed_since_the_index_is_refused(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root, ix = pathlib.Path(tmp) / "Tree", pathlib.Path(tmp) / "index"
+            (root / "A").mkdir(parents=True)
+            ix.mkdir()
+            (root / "A/X.lean").write_text("def x := 1\n")
+            self.assertIsNone(index.tree_sources(root / "absent"))
+            then = index.tree_sources(root)
+            self.assertEqual(then["files"], 1)
+            (ix / "META.json").write_text(json.dumps({
+                "schema": index.SCHEMA, "generated_at": "t", "files": {}, "tools": index.tool_hashes(),
+                "source": {"revision": "0" * 40, "foundation": "b", "tree_sources": then}}))
+            with unittest.mock.patch.object(tree, "ROOT", root), unittest.mock.patch.object(tree, "DATA", root / "none"), \
+                    unittest.mock.patch.dict(os.environ, {}, clear=False):
+                os.environ.pop("CASCADE_BUILD_ID", None)
+                code, brief = run(index, ["check", "--index", str(ix)])
+                self.assertEqual(code, 0, brief)
+                self.assertIn("the tree's 1 Lean files", brief["compared"])
+                (root / "A/X.lean").write_text("def x := 2\n")
+                code, brief = run(index, ["check", "--index", str(ix)])
+                self.assertEqual(code, 1)
+                self.assertIn("is not what the index was built from", " ".join(brief["problems"]))
+                code, brief = run(index, ["check", "--index", str(ix), "--index-only"])
+                self.assertEqual(code, 0, brief)
+
 
 class IndexAndInquiryTest(unittest.TestCase):
     @classmethod

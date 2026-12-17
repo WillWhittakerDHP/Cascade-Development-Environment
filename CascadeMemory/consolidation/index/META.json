@@ -333,7 +333,7 @@
  "files": {
   "REPORT.md": {
    "bytes": 3017,
-   "sha256": "f81cca3e1f9a0e162268034ae75d56c1342cfc1acde1413bb2377f02530bf068"
+   "sha256": "71a0b7c19ccf84c08a57c2d0e7771f03833ac76e902e03ec7d8e8a9ab95576c4"
   },
   "declarations.000.json": {
    "bytes": 1499969,
@@ -368,7 +368,7 @@
    "sha256": "d9471726385fb8da679db4d1ca612025a752001a8eb9beaaed120355412beda5"
   }
  },
- "generated_at": "2026-12-17T19:27:00Z",
+ "generated_at": "2026-12-17T19:38:19Z",
  "left_out": {
   "applied": true,
   "declarations": 1934,
@@ -1237,6 +1237,10 @@
   },
   "tree_build_receipt_sha256": "307c88e35cedc01dbb82dfe66a5a5c026712c21d03d8071748b0709d1c491594",
   "tree_root": "CascadeMemory/Successor",
+  "tree_sources": {
+   "files": 796,
+   "sha256": "fb467e813a639db28d9233ff00f20134b21f17ca719c8c9f49816875179e0015"
+  },
   "workspace": "eng-ce36-closing"
  },
  "tools": {
