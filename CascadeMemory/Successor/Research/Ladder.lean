@@ -3,6 +3,11 @@ import Research.Critic1
 import Cascade.Substitution
 import Cascade.Assembly
 import Cascade.Answer.Readings
+import COMMISSIONS.«B3-A12».attachment.Hiding
+
+open B1A03C1 (replaceable_univ_iff_resolves_sat)
+open B3A12.Hiding (BC)
+
 
 /-!
 # B1-B91 formalizer-1 — the fixed-image ladder, point evidences, hitting families
@@ -250,16 +255,6 @@ theorem replaceable_iff_uniqueAt {Γ Rest : Set M} {v : M → V} {q : M → A} {
     rw [this, field_eq_singleton_of_determined hd] at hq
     exact hq
 
-/-- **B1-A03 critic-1's `replaceable_univ_iff_resolves_sat`, derived on the ladder**:
-replaceability = uniqueness at `v '' Γ` = (determinedness makes the field a subsingleton)
-resolving on the saturated domain. -/
-theorem replaceable_univ_iff_resolves_sat {Γ Rest : Set M} {v : M → V} {q : M → A}
-    {a : A} (hΓ : Γ ⊆ Rest) (hd : Field.Determined Γ q a) :
-    Cascade.Substitution.Replaceable Set.univ Γ Rest v q ↔
-      Resolves (Rest ∩ v ⁻¹' (v '' Γ)) v q := by
-  rw [replaceable_iff_uniqueAt hΓ hd]
-  refine uniqueAt_iff_resolves_sat_of_subsingleton (Set.image_mono hΓ) hΓ rfl ?_
-  rw [field_eq_singleton_of_determined hd]; exact Set.subsingleton_singleton
 
 /-- Same statement as the critic's declaration (checked by proof irrelevance). -/
 example : @replaceable_univ_iff_resolves_sat = @B1A03C1.replaceable_univ_iff_resolves_sat := rfl
@@ -369,10 +364,6 @@ theorem fieldEq_q_points_iff_amalg (S : PreSurgery Γ X Y I) (q : X → A) :
 
 /-! ### A12's relative base change is the same statement as `beckChevalley_iff_amalg` -/
 
-/-- B3-A12's `Hiding.BC` (exp:63fcec7a…, `COMMISSIONS/B3-A12/attachment/Hiding.lean`), restated. -/
-def BC (S : PreSurgery Γ X Y I) : Prop :=
-  ∀ O : Set Y, S.ins '' (Γ ∩ S.out ⁻¹' O) =
-    (S.ins '' Γ) ∩ S.ι ⁻¹' (S.κ '' (S.out '' Γ ∩ O))
 
 theorem bc_rhs_eq_ext (S : PreSurgery Γ X Y I) (O : Set Y) :
     (S.ins '' Γ) ∩ S.ι ⁻¹' (S.κ '' (S.out '' Γ ∩ O)) = ext (predicted S) O := by
@@ -389,8 +380,6 @@ theorem bc_iff_trunk (S : PreSurgery Γ X Y I) :
   simp only [bc_rhs_eq_ext]
   rfl
 
-theorem bc_iff_amalg (S : PreSurgery Γ X Y I) : BC S ↔ Amalg S :=
-  (bc_iff_trunk S).trans (beckChevalley_iff_amalg S)
 
 end Points
 

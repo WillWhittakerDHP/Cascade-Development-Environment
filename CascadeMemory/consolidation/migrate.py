@@ -48,6 +48,8 @@ DATA = pathlib.Path(os.environ.get("CASCADE_CONSOLIDATION_DATA", pathlib.Path.ho
 TREE_PREFIX = "CascadeMemory/Successor/"
 MIN_SIZE = 10
 MIN_SHARED = 3
+MIN_RENAME_THEOREM = 12
+MIN_RENAME_DEF = 20
 COPY_MARKS = ("copy", "critic", "probe", "excerpt", "revision", "judge", "recover", "scratch", "test")
 IDENT = re.compile(r"(?<![\w.'»])[^\W\d][\w'!?]*(?:\.[^\W\d][\w'!?]*)*")
 PRIVATE = re.compile(r"^_private\..*?\.0\.")
@@ -159,10 +161,30 @@ class Plan:
                                          self.order.get(self.rel(i), -1) if self.tier(i) == "research" else -1,
                                          self.pop.file[D[i]["unit"]], D[i]["range"][0], D[i]["name"]))
 
+    def renamable(self, d):
+        """A member under another name is merged when it is plainly the same mathematics: a theorem, or a
+        function, predicate or type of some size.  Closed example values that happen to coincide are not."""
+        import families
+        what = families.what_kind(d)
+        if what == "proof":
+            return self.size(d) >= MIN_RENAME_THEOREM
+        if what == "instance":
+            return self.size(d) >= MIN_RENAME_THEOREM
+        if what in ("function", "predicate", "type", "structure"):
+            return self.size(d) >= MIN_RENAME_DEF
+        return False
+
     def _choose(self):
         D = self.pop.decls
         pairs = collections.Counter()
         cand = []
+        surv_of = {}
+
+        def note(dig, c, s, why):
+            self.skipped[why] += 1
+            self.judgment.append({"digest": dig, "why": why, "kind": D[c]["kind"], "size": self.size(D[c]),
+                                  "copy": {"name": shown(D[c]["name"]), "file": self.pop.file[D[c]["unit"]]},
+                                  "survivor": {"name": shown(D[s]["name"]), "file": self.pop.file[D[s]["unit"]]}})
         for dig, idxs in sorted(self.groups.items()):
             if any(self.tier(i) == "maintained" for i in idxs):
                 if any(self.tier(i) == "research" for i in idxs):
@@ -177,67 +199,93 @@ class Plan:
                 self.skipped["private in every file"] += 1
                 continue
             for c in idxs:
+                surv_of[c] = s
                 if c == s or self.tier(c) != "research":
                     continue
-                why = None
-                if D[c]["unit"] == D[s]["unit"]:
-                    why = "two names in one file"
-                elif last(D[c]["name"]) != last(D[s]["name"]):
-                    why = "another name"
-                elif self.tier(s) == "research" and self.order[self.rel(s)] >= self.order[self.rel(c)]:
-                    why = "survivor not earlier in the file order"
-                if why:
-                    self.skipped[why] += 1
-                    self.judgment.append({"digest": dig, "why": why, "kind": D[c]["kind"], "size": self.size(D[c]),
-                                          "copy": {"name": shown(D[c]["name"]), "file": self.pop.file[D[c]["unit"]]},
-                                          "survivor": {"name": shown(D[s]["name"]), "file": self.pop.file[D[s]["unit"]]}})
+                same_file = D[c]["unit"] == D[s]["unit"]
+                rename = last(D[c]["name"]) != last(D[s]["name"])
+                if same_file and (D[c]["private"] != D[s]["private"] or D[s]["range"][0] > D[c]["range"][0]):
+                    note(dig, c, s, "two names in one file, the kept one later or of other visibility")
                     continue
-                pairs[(D[c]["unit"], D[s]["unit"])] += 1
-                cand.append((dig, c, s))
-        self.merges = []
-        for dig, c, s in cand:
-            if self.size(D[c]) < MIN_SIZE and pairs[(D[c]["unit"], D[s]["unit"])] < MIN_SHARED:
-                self.skipped["small shape shared by unrelated files"] += 1
-                self.judgment.append({"digest": dig, "why": "small shape shared by unrelated files",
-                                      "kind": D[c]["kind"], "size": self.size(D[c]),
-                                      "copy": {"name": shown(D[c]["name"]), "file": self.pop.file[D[c]["unit"]]},
-                                      "survivor": {"name": shown(D[s]["name"]), "file": self.pop.file[D[s]["unit"]]}})
+                if not same_file and self.tier(s) == "research" and self.order[self.rel(s)] >= self.order[self.rel(c)]:
+                    note(dig, c, s, "survivor not earlier in the file order")
+                    continue
+                if (rename or same_file) and not self.renamable(D[c]):
+                    note(dig, c, s, "another name, small or a closed example value")
+                    continue
+                if not rename and not same_file:
+                    pairs[(D[c]["unit"], D[s]["unit"])] += 1
+                cand.append((dig, c, s, rename, same_file))
+        keep = []
+        for dig, c, s, rename, same_file in cand:
+            if not rename and not same_file and self.size(D[c]) < MIN_SIZE and pairs[(D[c]["unit"], D[s]["unit"])] < MIN_SHARED:
+                note(dig, c, s, "small shape shared by unrelated files")
                 continue
-            self.merges.append((dig, c, s))
+            keep.append((dig, c, s, rename, same_file))
+        # a merge needs every copy it is stated over to be merged too
+        merged = {c for _, c, _, _, _ in keep}
+        while True:
+            drop = set()
+            for dig, c, s, rename, same_file in keep:
+                if c not in merged:
+                    continue
+                for x in self.an.uses[c]:
+                    sx = surv_of.get(x)
+                    if sx is not None and sx != x and x not in merged:
+                        drop.add(c)
+                        break
+            if not drop:
+                break
+            merged -= drop
+        self.merges = []
+        for dig, c, s, rename, same_file in keep:
+            if c in merged:
+                self.merges.append((dig, c, s, rename, same_file))
+            else:
+                note(dig, c, s, "stated over a copy that is not merged")
         # units: one per file that loses declarations
-        self.units = collections.defaultdict(lambda: {"dels": [], "map": {}, "bare": {}, "users": set(), "imports": set()})
+        self.units = collections.defaultdict(lambda: {"dels": [], "map": {}, "bare": {}, "users": set(),
+                                                      "imports": set(), "renames": {}})
+        self.user_lines = collections.defaultdict(lambda: collections.defaultdict(list))   # file -> old last -> ranges
         children = collections.defaultdict(list)
         for d in D:
             r = self.an.root[d["i"]]
             if r != d["i"]:
                 children[r].append(d["i"])
-        for dig, c, s in self.merges:
+        for dig, c, s, rename, same_file in self.merges:
             rel = self.rel(c)
             u = self.units[rel]
             dc, ds = D[c], D[s]
             old, new = shown(dc["name"]), shown(ds["name"])
             u["dels"].append({"digest": dig, "c": c, "s": s, "lines": [dc["range"][0], dc["range"][1]], "old": old,
-                              "new": new, "kind": dc["kind"], "size": self.size(dc),
+                              "new": new, "kind": dc["kind"], "size": self.size(dc), "rename": rename,
                               "survivor_file": self.pop.file[ds["unit"]], "survivor_tier": self.tier(s)})
             u["map"][old] = new
+            if rename:
+                u["renames"][old] = new
             for j in children[c]:
                 co = shown(D[j]["name"])
                 if co.startswith(old + "."):
                     cn = new + co[len(old):]
                     if cn in self.pop.by_name:
                         u["bare"][co] = cn
-            u["imports"].add(tree.module_of(self.rel(s)) if self.tier(s) == "research" else ds["module"])
+            if not same_file:
+                u["imports"].add(tree.module_of(self.rel(s)) if self.tier(s) == "research" else ds["module"])
             for j in self.an.users[c]:
                 if self.tier(j) == "research":
                     u["users"].add(self.rel(j))
+                    if rename and D[j].get("range"):
+                        self.user_lines[self.rel(j)][old.rsplit(".", 1)[-1]].append((D[j]["range"][0], D[j]["range"][1]))
             u["users"].add(rel)
 
     def summary(self):
         D = self.pop.decls
-        by_kind = collections.Counter(D[c]["kind"] for _, c, _ in self.merges)
+        by_kind = collections.Counter(D[c]["kind"] for _, c, _, _, _ in self.merges)
         return {"groups_with_several_members": len(self.groups), "merges": len(self.merges),
                 "files_losing_declarations": len(self.units), "by_kind": dict(by_kind),
-                "survivor_tier": dict(collections.Counter(self.tier(s) for _, _, s in self.merges)),
+                "survivor_tier": dict(collections.Counter(self.tier(s) for _, _, s, _, _ in self.merges)),
+                "under_another_name": sum(1 for m in self.merges if m[3]),
+                "inside_one_file": sum(1 for m in self.merges if m[4]),
                 "left_to_judgment": dict(self.skipped)}
 
 
@@ -312,8 +360,12 @@ class Render:
                         and re.match(r"\s*(set_option|open|omit|include|variable)\b", lines[k - 1]):
                     kill.add(k)
                     k -= 1
-            lines = [ln for n, ln in enumerate(lines, 1) if n not in kill]
+            numbered = [(n, ln) for n, ln in enumerate(lines, 1) if n not in kill]
+        else:
+            numbered = list(enumerate(lines, 1))
         suffix, full = self.tables(rel, active)
+        ranges = plan.user_lines.get(rel, {})
+        here = [0]
         aliases = dict(self.extra.get(rel, {}))
         ambiguous = set()
 
@@ -335,12 +387,14 @@ class Render:
                     if new.endswith("." + p):
                         aliases[p] = new
                         return tok
-                    if k > 1:
+                    if k > 1 or any(a <= here[0] <= b for a, b in ranges.get(p, ())):
                         return new + tok[len(p):]
                     return tok
             return tok
-        if suffix or full:
-            lines = [ln if SKIP_LINE.match(ln) else IDENT.sub(swap, ln) for ln in lines]
+        lines = []
+        for n, ln in numbered:
+            here[0] = n
+            lines.append(ln if not (suffix or full) or SKIP_LINE.match(ln) else IDENT.sub(swap, ln))
         drop = self.drop_ns.get(rel)
         if drop:
             out = []

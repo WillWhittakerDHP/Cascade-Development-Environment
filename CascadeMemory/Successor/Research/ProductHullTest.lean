@@ -1,4 +1,8 @@
 import Mathlib.Data.Set.Basic
+import Research.Organized.SplittingClosure
+
+open RR18.SplittingClosure (Agree Local RelSplits Splits glue)
+
 
 /-!
 # The product hull test (verbatim copy of part of `B3A08.Critic`)
@@ -19,18 +23,6 @@ namespace B3A08.Critic
 section Defs
 variable {ι : Type} {X : ι → Type}
 
-def glue {κ : Type} (blk : ι → κ) (y : κ → ∀ i, X i) : ∀ i, X i := fun i => y (blk i) i
-
-def Splits {κ : Type} (blk : ι → κ) (C : Set (∀ i, X i)) : Prop :=
-  ∀ y : κ → ∀ i, X i, (∀ k, y k ∈ C) → glue blk y ∈ C
-
-def Agree {κ : Type} (blk : ι → κ) (k : κ) (x y : ∀ i, X i) : Prop := ∀ i, blk i = k → x i = y i
-
-def Local {κ : Type} (blk : ι → κ) (k : κ) (P : (∀ i, X i) → Prop) : Prop :=
-  ∀ x y, Agree blk k x y → (P x ↔ P y)
-
-def RelSplits {κ : Type} (blk : ι → κ) (Γ C : Set (∀ i, X i)) : Prop :=
-  ∃ P : κ → (∀ i, X i) → Prop, (∀ k, Local blk k (P k)) ∧ ∀ x ∈ Γ, x ∈ C ↔ ∀ k, P k x
 
 end Defs
 

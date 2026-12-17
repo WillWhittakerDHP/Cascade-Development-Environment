@@ -1,6 +1,10 @@
 import Cascade.Correspondence.Harel
 import Cascade.Sufficiency
 import Mathlib.Data.Fintype.Prod
+import COMMISSIONS.«B3-A04».harel.Config
+
+open Cascade.B3A04 (CSet Cfg Trans Trans.fire Y19 Y19_acyclic afterB cmem enc inB inState move obsC obsG opV stepβ viewA ΓA β ι)
+
 
 /-!
 # B3-A04 critic probes (independent; nothing adopted)
@@ -39,61 +43,6 @@ open Cascade Cascade.FinHigraph Cascade.Answer Cascade.Family Cascade.Sufficienc
 
 /-! ## Copied definitions (verbatim from `Config.lean`) -/
 
-def Y19 : FinHigraph 8 where
-  sub x := match x.val with
-    | 0 => [1, 2]
-    | 1 => [3, 4]
-    | 2 => [5, 6, 7]
-    | _ => []
-  comp x y := if x.val = 0 ∧ y.val = 2 then 1 else 0
-  edge := [(3, 4), (6, 7), (6, 5), (4, 3)]
-
-theorem Y19_acyclic : Y19.acyclicCheck = true := by decide
-
-inductive AMode | B | C
-  deriving DecidableEq, Repr
-inductive DMode | E | F | G
-  deriving DecidableEq, Repr
-instance : Fintype AMode := ⟨{.B, .C}, by intro x; cases x <;> simp⟩
-instance : Fintype DMode := ⟨{.E, .F, .G}, by intro x; cases x <;> simp⟩
-def AMode.blob : AMode → Fin 8 | .B => 3 | .C => 4
-def DMode.blob : DMode → Fin 8 | .E => 5 | .F => 6 | .G => 7
-abbrev Cfg := AMode × DMode
-
-abbrev CSet := Fin 256
-def cmem (x : Fin 8) (S : CSet) : Bool := S.val.testBit x.val
-def ι (c : Cfg) : CSet :=
-  ⟨1 + 2 + 4 + 2 ^ c.1.blob.val + 2 ^ c.2.blob.val, by
-    rcases c with ⟨a, d⟩; cases a <;> cases d <;> decide⟩
-def inState (x : Fin 8) (c : Cfg) : Bool := cmem x (ι c)
-def enc (c : Cfg) : Value (Fin 8) := .tup [.atom c.1.blob, .atom c.2.blob]
-
-structure Trans where
-  src : Fin 8
-  tgt : Fin 8
-  guard : Option (Fin 8)
-def Trans.enabled (t : Trans) (S : CSet) : Bool :=
-  cmem t.src S && (match t.guard with | none => true | some g => cmem g S)
-def move (S : CSet) (a b : Fin 8) : CSet :=
-  ⟨((S.val ^^^ 2 ^ a.val) ||| 2 ^ b.val) % 256, Nat.mod_lt _ (by decide)⟩
-def Trans.fire (t : Trans) (S : CSet) : CSet × Bool :=
-  if t.enabled S then (move S t.src t.tgt, true) else (S, false)
-def β : Trans := ⟨4, 3, some 7⟩
-def stepβ : Cfg → Cfg × Bool
-  | (.C, .G) => ((.B, .G), true)
-  | c => (c, false)
-def opV : Value (Fin 8) → Value (Fin 8) × Bool
-  | .tup [.atom a, .atom d] =>
-      if a = 4 ∧ d = 7 then (.tup [.atom 3, .atom d], true) else (.tup [.atom a, .atom d], false)
-  | v => (v, false)
-def viewA (c : Cfg) : AMode := c.1
-def inB (c : Cfg) : Bool := c.1 == .B
-def afterB (c : Cfg) : Bool := inB (stepβ c).1
-def obsC (c : Cfg) : Prop := c.1 = .C
-def obsG (c : Cfg) : Prop := c.2 = .G
-instance : DecidablePred obsC := fun c => by unfold obsC; infer_instance
-instance : DecidablePred obsG := fun c => by unfold obsG; infer_instance
-def ΓA : Set Cfg := restrict Set.univ obsC
 
 /-! ## P1. Occurrence model: the bearer's situations as tagged occurrences -/
 

@@ -1,5 +1,8 @@
 import Research.ReplacementTargetTrace
 
+open B3A13.Replacement (Config repair)
+
+
 /-!
 # B029 critic-1 · Which hypotheses on `V` do work in the target-trace results
 

@@ -1,5 +1,8 @@
 import Research.ReplacementTargetTrace
 
+open B3A13.Replacement (Config repair)
+
+
 /-!
 # B029 · Dated resolution across admitted histories
 

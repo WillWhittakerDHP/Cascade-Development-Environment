@@ -1,5 +1,9 @@
 import Cascade.Agreement
 import Cascade.Sufficiency
+import Research.Choice.Redescription
+
+open Choice.Redescription (run)
+
 
 /-!
 # Gen9Recovery.RepeatedChanges — the record needed to keep answering across repeated changes
@@ -35,10 +39,6 @@ open Cascade.Agreement
 section General
 variable {M C K A ι α : Type}
 
-/-- The effect of a finite sequence of commands, first command first. -/
-def run (δ : C → M → M) : List C → M → M
-  | [], m => m
-  | c :: w, m => run δ w (δ c m)
 
 @[simp] theorem run_nil (δ : C → M → M) (m : M) : run δ [] m = m := rfl
 @[simp] theorem run_cons (δ : C → M → M) (c : C) (w : List C) (m : M) :

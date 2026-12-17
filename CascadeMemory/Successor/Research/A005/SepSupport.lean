@@ -2,6 +2,9 @@ import Cascade.Support
 import Inquiry.Apparent
 import Inquiry.Closure
 
+open Inquiry (separated_of_sepCheck)
+
+
 /-!
 # A005 — the relevance closure's separation step in the language of support theory
 
@@ -83,14 +86,6 @@ def OutsideSat (vs : List GV) (dom : GV → List Nat) (cs : List G) (P : GV → 
 theorem mem_fam_cat {vs : List GV} {dom : GV → List Nat} {cs : List G} {w : GV → Nat} :
     w ∈ fam (base vs dom) prem (cat cs) ↔ Sol vs dom cs w := Iff.rfl
 
-/-- The executable check `Inquiry.sepCheck` gives `Separated` and the answer variable inside. -/
-theorem separated_of_sepCheck {cs : List G} {P : GV → Bool} (h : sepCheck cs P = true) :
-    Separated P cs ∧ P .ans = true := by
-  simp only [sepCheck, Bool.and_eq_true, List.all_eq_true, Bool.or_eq_true] at h
-  refine ⟨fun c hc => ?_, h.1⟩
-  rcases h.2 c hc with h' | h'
-  · exact Or.inl h'
-  · exact Or.inr fun u hu => by simpa using h' u hu
 
 theorem cat_inter_ins (cs : List G) (P : GV → Bool) :
     cat cs ∩ ins P = cat (cs.filter (inside P)) := by

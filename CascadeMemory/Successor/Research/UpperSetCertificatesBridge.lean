@@ -1,4 +1,10 @@
 import Research.UpperSetCertificates
+import Research.B010.Comparisons
+import Research.Choice.Beyond
+
+open B010.Comparisons (Determined Down Fits Up agree_iff_fits)
+open Choice.Beyond.B010Copy (Agree Settles)
+
 
 /-!
 # Bridges from `UpperSetCertificates` to B005 (duality) and B010 (comparisons)
@@ -155,35 +161,6 @@ section Copies
 
 variable {X D : Type}
 
-/-- Verbatim copy of `B010.Comparisons.Agree`. -/
-def Agree (M U V : Set X) : Prop := ∀ K ∈ M, (K ∈ U ↔ K ∈ V)
-
-/-- Verbatim copy of `B010.Comparisons.Settles`. -/
-def Settles (R : Set (Set X)) (M : Set X) (d : Set X → D) : Prop :=
-  ∀ U ∈ R, ∀ V ∈ R, Agree M U V → d U = d V
-
-/-- Verbatim copy of `B010.Comparisons.Fits`. -/
-def Fits (P N U : Set X) : Prop := P ⊆ U ∧ ∀ n ∈ N, n ∉ U
-
-/-- Verbatim copy of `B010.Comparisons.Up`. -/
-def Up [Preorder X] (P : Set X) : Set X := {T | ∃ p ∈ P, p ≤ T}
-
-/-- Verbatim copy of `B010.Comparisons.Down`. -/
-def Down [Preorder X] (N : Set X) : Set X := {T | ∃ n ∈ N, T ≤ n}
-
-/-- Verbatim copy of `B010.Comparisons.Determined`. -/
-def Determined [Preorder X] (P N : Set X) (K₀ : X) : Prop :=
-  ∀ U V, IsUpperSet U → IsUpperSet V → Fits P N U → Fits P N V → (K₀ ∈ U ↔ K₀ ∈ V)
-
-/-- Same statement and proof as `B010.Comparisons.agree_iff_fits`. -/
-theorem agree_iff_fits {M U V : Set X} : Agree M U V ↔ Fits (M ∩ U) (M \ U) V := by
-  constructor
-  · intro h
-    exact ⟨fun K ⟨hM, hU⟩ => (h K hM).1 hU, fun K ⟨hM, hU⟩ hV => hU ((h K hM).2 hV)⟩
-  · intro h K hK
-    refine ⟨fun hU => h.1 ⟨hK, hU⟩, fun hV => ?_⟩
-    by_contra hU
-    exact h.2 K ⟨hK, hU⟩ hV
 
 /-- Settling the identity of the family is settling every membership bit, on any rival class. -/
 theorem settles_id_iff_forall_settles_mem {R : Set (Set X)} {M : Set X} :

@@ -1,4 +1,8 @@
 import Mathlib
+import Research.B069.Reliability
+
+open B069.Reliability (n)
+
 
 /-!
 # Critic probes for y3d6vf68 (B069, critic-1)
@@ -34,9 +38,6 @@ theorem forced_eq_conditional_without_independence :
     P law (fun _ b c => b && c) ≠ P law (fun _ b _ => b) * P law (fun _ _ c => c) := by
   refine ⟨?_, ?_, ?_⟩ <;> simp [P, law, Q, Fintype.sum_bool] <;> norm_num
 
-/-- The 80-demand law of `B069.Reliability.n`, re-declared. -/
-def n (k : ℕ) (a b c d : Bool) : ℕ :=
-  if (a.toNat + b.toNat + c.toNat + d.toNat) % 2 = 0 then k else 10 - k
 
 theorem n_decomp (k : ℕ) (hk : k ≤ 10) (a b c d : Bool) :
     (n k a b c d : ℤ) =

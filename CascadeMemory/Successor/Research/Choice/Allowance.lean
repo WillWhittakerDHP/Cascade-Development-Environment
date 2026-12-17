@@ -1,4 +1,10 @@
 import Research.A009.Characterize
+import Research.Choice.Transversal
+import Research.RelativeSplitThreeCoords
+
+open Choice.Transversal (Breaks)
+open RelativeSplit.Bool3 (fin3_cases)
+
 
 /-!
 # B011 — choosing tests: sufficiency as hitting obstructions, and where that reading stops
@@ -26,9 +32,6 @@ open A009.Settle Inquiry.Resolution
 
 variable {X Y ι O : Type}
 
-/-- Test `i` breaks `S`: it is non-constant on `S`. -/
-def Breaks (t : ι → X → O) (i : ι) (S : Set X) : Prop :=
-  ∃ x ∈ S, ∃ x' ∈ S, t i x ≠ t i x'
 
 theorem inseparable_iff_not_breaks (t : ι → X → O) (A : Set ι) (Δ : Set X) :
     Inseparable t A Δ ↔ ∀ i ∈ A, ¬ Breaks t i Δ := by
@@ -101,7 +104,6 @@ def t (i : Fin 3) (x : Fin 4) : Fin 4 :=
 
 theorem t_two (x : Fin 4) : t 2 x = x := by fin_cases x <;> decide
 
-theorem fin3_cases : ∀ j : Fin 3, j = 0 ∨ j = 1 ∨ j = 2 := by decide
 
 /-- Tests `0` and `1` jointly separate all four cases. -/
 theorem sep01 : ∀ a b : Fin 4, a ≠ b → t 0 a ≠ t 0 b ∨ t 1 a ≠ t 1 b := by decide

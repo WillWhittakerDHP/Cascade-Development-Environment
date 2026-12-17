@@ -1,5 +1,9 @@
 import Form.Check
 import Form.Witness
+import Form.Identity
+
+open Form.Pres.OneHolder (P)
+
 
 /-! A fresh constrained-witness counterexample for the archived flag translation.
 The source grammar and the flag, point and existence-coupling definitions below
@@ -170,7 +174,6 @@ def frag0 (P : Pres) (φ : SF) : Bool :=
 end Rival0
 open Rival0
 
-def P : Pres := ⟨[2], [], [2], [], [], [], [], []⟩
 def G : Comp := ⟨[100], fun n => if n = 100 then some 2 else none, []⟩
 def source : SF := .and (.some 0 2) (.and (.some 1 2) (.not (.co 0 1 2)))
 def inventory : SF := .and source .tt

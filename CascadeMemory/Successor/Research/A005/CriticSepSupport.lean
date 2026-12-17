@@ -1,5 +1,8 @@
 import Research.A005.SepSupport
 
+open Inquiry (separated_of_sepCheck)
+
+
 /-!
 # critic-3 (A005): probes of `A005.SepSupport`
 

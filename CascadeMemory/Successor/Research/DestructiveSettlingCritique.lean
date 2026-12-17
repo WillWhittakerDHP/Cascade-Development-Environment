@@ -1,4 +1,8 @@
 import Research.DestructiveTestSettling
+import Research.ClearingRead
+
+open ClearingRead.GroundStep (step)
+
 
 /-!
 # Critique checks for B039 (critic-1)
@@ -195,21 +199,9 @@ namespace GroundStep
 
 variable {F X Y : Type*} (r : X → Y) (T : X → X)
 
-def step (y : Y) (H : Set (F × X)) : Set (F × X) :=
-  {p | ∃ q ∈ H, r q.2 = y ∧ p = (q.1, T q.2)}
 
 def filt (G : Set F) (H : Set (F × X)) : Set (F × X) := {p | p ∈ H ∧ p.1 ∈ G}
 
-/-- Item 1: admitting a ground about the original commutes with a physical step. -/
-theorem filt_step (G : Set F) (y : Y) (H : Set (F × X)) :
-    filt G (step r T y H) = step r T y (filt G H) := by
-  ext p
-  simp only [filt, step, Set.mem_ofPred_eq]
-  constructor
-  · rintro ⟨⟨q, hq, hy, rfl⟩, hG⟩
-    exact ⟨q, ⟨hq, hG⟩, hy, rfl⟩
-  · rintro ⟨q, ⟨hq, hG⟩, hy, rfl⟩
-    exact ⟨⟨q, hq, hy, rfl⟩, hG⟩
 
 theorem filt_comm (G G' : Set F) (H : Set (F × X)) : filt G (filt G' H) = filt G' (filt G H) := by
   ext p; simp only [filt, Set.mem_ofPred_eq]; tauto

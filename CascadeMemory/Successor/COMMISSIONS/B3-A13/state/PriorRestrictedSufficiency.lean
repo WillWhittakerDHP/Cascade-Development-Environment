@@ -1,6 +1,9 @@
 import COMMISSIONS.«B3-A13».state.Change
 import COMMISSIONS.«B3-A13».state.Bridge
 
+open B027.HistoryRecords.B3A13Copy (before lawful present)
+
+
 /-!
 # RR-15 critic-2: sufficiency of the present relative to a fixed prior
 

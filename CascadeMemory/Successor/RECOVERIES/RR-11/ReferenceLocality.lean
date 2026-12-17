@@ -60,7 +60,6 @@ decreasing_by
         Fml.not.sizeOf_spec, Fml.and.sizeOf_spec, Fml.or.sizeOf_spec]; omega)
 
 
-
 theorem original_locality_instance (I : Input) (W W' : World)
     (href : ∀ d, W'.ref d = W.ref d) (hex : W'.ex = W.ex)
     (hval : ∀ a d b, W.ref d = some b → W'.val a b = W.val a b)

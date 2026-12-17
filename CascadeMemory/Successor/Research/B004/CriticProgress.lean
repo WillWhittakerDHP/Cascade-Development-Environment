@@ -1,5 +1,8 @@
 import Research.B004.Progress
 
+open Choice.Beyond (KWitnessed)
+
+
 /-!
 # B004 critic-2: checks on Progress (claims 1-4)
 

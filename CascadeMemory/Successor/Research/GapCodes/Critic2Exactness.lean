@@ -2,6 +2,9 @@ import Research.GapCodes.PairCode
 import Research.GapCodes.PresentationTransfer
 import Cascade.Language.Polarity
 
+open EntryLedger (runOps)
+
+
 /-!
 # Critic-2 (B015): exact conditions and converses for the gap-code and transfer findings
 

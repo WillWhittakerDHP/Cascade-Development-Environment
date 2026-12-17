@@ -1,6 +1,10 @@
 import Research.B005.MeetFutures
 import Cascade.Support
 import Organization.Incidence
+import Research.B004.OverlapResolution
+
+open B004.OverlapResolution (up_subset_exImg)
+
 
 /-!
 # B006 — transition law, grounds families, label loss
@@ -44,8 +48,6 @@ theorem up_anti {Γ Γ' : Set M} (h : Γ' ⊆ Γ) : up R Γ ⊆ up R Γ' :=
 theorem exImg_mono {Γ Γ' : Set M} (h : Γ' ⊆ Γ) : exImg R Γ' ⊆ exImg R Γ :=
   fun _ ⟨m, hm, hr⟩ => ⟨m, h hm, hr⟩
 
-theorem up_subset_exImg {Γ : Set M} (h : Γ.Nonempty) : up R Γ ⊆ exImg R Γ :=
-  fun _ ha => let ⟨m, hm⟩ := h; ⟨m, hm, ha hm⟩
 
 /-- The undecided responses: possibly but not uniformly acceptable (`P Γ \ W Γ`). -/
 def T (Γ : Set M) : Set A := exImg R Γ \ up R Γ

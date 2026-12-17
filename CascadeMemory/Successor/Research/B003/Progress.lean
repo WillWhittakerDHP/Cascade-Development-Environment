@@ -1,5 +1,8 @@
 import Research.B003.Refinement
 
+open B003.Refinement.FourPoint (o s)
+
+
 /-!
 # B003 follow-up — positive-region progress, field progress, pair progress; closure obstruction
 
@@ -61,9 +64,7 @@ end ProgressGeneral
 
 namespace FourAnswers
 
-def s : Fin 4 → Unit := fun _ => ()
 def q : Fin 4 → Fin 4 := id
-def o : Fin 4 → Bool := fun m => decide (2 ≤ m.val)
 
 theorem mem_sub (c : Bool) (a : Fin 4) :
     a ∈ Cascade.Answer.Field (restrict (restrict Set.univ fun m => s m = ()) fun m => o m = c) q ↔

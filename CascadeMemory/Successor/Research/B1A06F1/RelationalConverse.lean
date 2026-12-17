@@ -2,6 +2,10 @@ import Research.B1A06.ScopeConverse
 import Research.B1A06F1.RelationalKeep
 import Cascade.Answer.RelationalScope
 import Cascade.Answer.SuppliedScope
+import Research.B1A06.ScopeInstances
+
+open B1A06.ScopeConverse (ofPoss_possOf_inj possOf possOf_has relationalFamCat)
+
 
 /-!
 # B1-A06 (formalizer-1) — the relational scope converse, unconditionally
@@ -24,50 +28,6 @@ set_option linter.unusedSectionVars false
 namespace B1A06F1.Copy
 open Cascade Cascade.Answer Cascade.Support B1A06.ScopeConverse
 
-open Classical in
-/-- The possible-answer set of a set of answers (copied from `B1A06.ScopeConverse.possOf`). -/
-noncomputable def possOf (X : Set Ans) : Poss :=
-  ⟨decide (.yes ∈ X), decide (.no ∈ X), decide (.inapplicable ∈ X)⟩
-
-theorem possOf_has (X : Set Ans) (b : Ans) : (possOf X).has b = true ↔ b ∈ X := by
-  cases b <;> simp [possOf, Poss.has]
-
-theorem ofPoss_possOf_inj (X Y : Set Ans) (h : Verdict.ofPoss (possOf X) = Verdict.ofPoss (possOf Y)) :
-    X = Y := by
-  have h' := congrArg Verdict.toPoss h
-  rw [Verdict.toPoss_ofPoss, Verdict.toPoss_ofPoss] at h'
-  ext b
-  rw [← possOf_has X b, ← possOf_has Y b, h']
-
-/-- The relational catalogue is a premise-family catalogue (copied from
-`B1A06.ScopeConverse.relationalFamCat`). -/
-noncomputable def relationalFamCat : FamCat Setting.relational relationalCatalogue where
-  M a := Language.Interp (codedSig a.arity) ℕ
-  B _ := Ans
-  base a := (a.family.keepConstraints (fun _ => false)).denote
-  prem a i J := ∀ h : i < a.family.constraints.length,
-    Language.sat J Language.Assign.empty a.family.constraints[i]
-  ask a := a.q.answer
-  enc _ X := Verdict.ofPoss (possOf X)
-  enc_inj _ X Y h := ofPoss_possOf_inj X Y h
-  correct a K v := by
-    show RelationalCorrect (a.keepPremises K) v ↔ _
-    rw [keepPremises_correct_iff]
-    have hden : (a.family.keepConstraints K).denote =
-        fam (a.family.keepConstraints (fun _ => false)).denote
-          (fun i J => ∀ h : i < a.family.constraints.length,
-            Language.sat J Language.Assign.empty a.family.constraints[i])
-          {i | i < a.family.constraints.length ∧ K i = true} := by
-      ext J
-      rw [mem_keepConstraints_denote]
-      simp only [fam, Set.mem_ofPred_eq]
-      constructor
-      · rintro ⟨hb, hk⟩
-        exact ⟨hb, fun i hi h => hk i h hi.2⟩
-      · rintro ⟨hb, hk⟩
-        exact ⟨hb, fun i h hK => hk i ⟨h, hK⟩ h⟩
-    rw [hden]
-    rfl
 
 /-- **The relational scope label is the location of the supports, with no `notAnalysed` hypothesis**:
 for every answered relational question (default policy), the scope is `onlyWarranted`/`warranted` iff

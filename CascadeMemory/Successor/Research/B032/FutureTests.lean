@@ -1,5 +1,10 @@
 import Mathlib.Data.Set.Basic
 import Mathlib.Data.Finset.Basic
+import Research.B027.HistoryRecords
+import Research.B027.HistoryRecords2
+
+open B027.HistoryRecords (StepCover typeOf)
+
 
 /-!
 # Family reports and future tests (B032 brief source, checked as supplied)
@@ -204,15 +209,6 @@ namespace HistoricalTests
 
 variable {Hist Z Z' Y Y' : Type*}
 
-def typeOf (Ψ : Set (Set Hist)) (h : Hist) : Set (Set Hist) := {ψ ∈ Ψ | h ∈ ψ}
-
-def StepCover (fin : Hist → Z) (σ : Z → Z' → Prop) (v' : Z' → Y') (w : Z → Y)
-    (Ψ : Set (Set Hist)) : Prop :=
-  ∀ h y', (∃ z', σ (fin h) z' ∧ v' z' = y') → ∀ S : Set Hist,
-    (∀ s ∈ S, w (fin s) = w (fin h)) →
-    (∀ F : Finset (Set Hist), ↑F ⊆ typeOf Ψ h → ∃ s ∈ S, ↑F ⊆ typeOf Ψ s) →
-    ∀ F : Finset (Set Hist), ↑F ⊆ typeOf Ψ h →
-      ∃ s ∈ S, (∃ z', σ (fin s) z' ∧ v' z' = y') ∧ ↑F ⊆ typeOf Ψ s
 
 variable (fin : Hist → Z) (σ : Z → Z' → Prop) (v' : Z' → Y') (w : Z → Y) (Ψ : Set (Set Hist))
 

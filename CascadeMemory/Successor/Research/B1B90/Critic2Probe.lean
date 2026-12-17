@@ -1,5 +1,8 @@
 import Research.B1B90.Relevance
 
+open B1B90.Relevance.Diag (ff)
+
+
 /-!
 # critic-2 probe (B1-B90): graft-closedness is not necessary, even for a non-constant question
 
@@ -11,7 +14,6 @@ namespace B1B90.Critic2
 open B1B90.Relevance
 
 def DD : Set (Fin 2 → Bool) := {x | x 0 = true → x 1 = true}
-def ff : (Fin 2 → Bool) → Bool := fun x => x 0
 
 theorem not_graftClosed : ¬ GraftClosed DD := by
   intro h

@@ -1,4 +1,10 @@
 import Mathlib
+import Research.B024.NegativeWarrant
+import Research.PartialClassification.Marginals
+
+open PartialClassification.Marginals (MarginalAdequate SameMarg marg)
+open PartialClassification.NegativeWarrant (DetNeg Warrant)
+
 
 /-!
 # What a warrant says at a fixed negative; granularity of marginal adequacy (B024, critic)
@@ -26,10 +32,6 @@ namespace PartialClassification.WarrantCollapse
 
 variable {τ X Y : Type*}
 
-def DetNeg (Γ : Set X) (q : X → Prop) : Prop := Γ.Nonempty ∧ ∀ x ∈ Γ, ¬ q x
-
-def Warrant (T : Set τ) (p : τ → Prop) (R : τ → X → Prop) (Γ : Set X) (q : X → Prop) : Prop :=
-  ∀ t ∈ T, p t → ∃ x ∈ Γ, R t x ∧ q x
 
 /-- At a family with no `q`-positive, a warrant (along any `R`) is exactly the exclusion. -/
 theorem warrant_iff_excludes {T : Set τ} {p : τ → Prop} (R : τ → X → Prop) {Γ : Set X}
@@ -84,11 +86,7 @@ theorem restrict_keeps_warrant_unsound :
 
 variable {ι α : Type*}
 
-def marg (Γ : Set (ι → α)) (i : ι) : Set α := (fun x => x i) '' Γ
-def SameMarg (Γ Γ' : Set (ι → α)) : Prop := ∀ i, marg Γ i = marg Γ' i
 def DetNegM (Γ : Set (ι → α)) (q : (ι → α) → Prop) : Prop := Γ.Nonempty ∧ ∀ x ∈ Γ, ¬ q x
-def MarginalAdequate (q : (ι → α) → Prop) : Prop :=
-  ∀ Γ Γ' : Set (ι → α), SameMarg Γ Γ' → (DetNegM Γ q ↔ DetNegM Γ' q)
 
 /-- With a single coordinate, every question is marginally adequate. -/
 theorem adequate_of_unique [Unique ι] (q : (ι → α) → Prop) : MarginalAdequate q := by

@@ -1,5 +1,11 @@
 import Mathlib.Data.Fin.Basic
 import Mathlib.Tactic
+import COMMISSIONS.«B3-A13».state.Replacement
+import Research.ReplacementTargetTrace
+
+open B029.TargetTrace (repairRole)
+open B3A13.Replacement (Config install repair roleState)
+
 
 /-!
 # Replacement: installation futures, evicting occupancy, and the operation monoids (A011)
@@ -50,25 +56,6 @@ variable {R K V : Type}
 
 /-! ## Copied definitions (byte-identical) -/
 
-/-- Occupancy (organization) and constituent conditions. -/
-structure Config (R K V : Type) where
-  occ : R → K
-  cond : K → V
-
-/-- Role-level state. -/
-def roleState (σ : Config R K V) : R → V := σ.cond ∘ σ.occ
-
-/-- Change the condition of constituent `k`. -/
-def repair [DecidableEq K] (k : K) (v : V) (σ : Config R K V) : Config R K V :=
-  ⟨σ.occ, Function.update σ.cond k v⟩
-
-/-- Put constituent `k` into role `r`. -/
-def install [DecidableEq R] (r : R) (k : K) (σ : Config R K V) : Config R K V :=
-  ⟨Function.update σ.occ r k, σ.cond⟩
-
-/-- Repair addressed to a role: repair whatever constituent fills `r`. -/
-def repairRole [DecidableEq K] (r : R) (v : V) (σ : Config R K V) : Config R K V :=
-  repair (σ.occ r) v σ
 
 /-- The alphabet {repair, install}. -/
 inductive RIOp (R K V : Type) where

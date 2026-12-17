@@ -1,6 +1,20 @@
 import Mathlib.Tactic
 import Mathlib.Data.Set.Card
 import Cascade.Answer.Field
+import COMMISSIONS.«B3-A13».state.Bridge
+import COMMISSIONS.«B3-A13».state.Change
+import COMMISSIONS.«B3-A13».state.ChangeReplacementBoundaries
+import COMMISSIONS.«B3-A13».state.Replacement
+import COMMISSIONS.«B3-A13».state.Views
+import Research.B027.HistoryRecords
+import Research.ReplacementTargetTrace
+
+open B027.HistoryRecords.B3A13Copy (before present)
+open B029.TargetTrace (repairRole)
+open B3A13.Change (present_sufficient_iff revise reviseFB update)
+open B3A13.Replacement (Config install repair)
+open B3A13.Views (Isolates isolating_injects profile)
+
 
 /-!
 # B3-A13 critic probe
@@ -29,22 +43,6 @@ namespace B3A13.CriticProbe
 section Change
 variable {W : Type}
 
-def post (τ : W → W → Prop) (A : Set W) : Set W := {w' | ∃ w ∈ A, τ w w'}
-def revise (A φ : Set W) : Set W := A ∩ φ
-def update (τ : W → W → Prop) (A φ : Set W) : Set W := post τ A ∩ φ
-def lawful (τ : W → W → Prop) : Set (W × W) := {h | τ h.1 h.2}
-def before (A : Set W) : Set (W × W) := {h | h.1 ∈ A}
-def present (H : Set (W × W)) : Set W := Prod.snd '' H
-
-/-- **The module's `revise` is also pointwise** (KM U8 holds for it), so "update is pointwise,
-revision is not" cannot be what separates them in this model; `revise` is AGM *expansion*. -/
-theorem revise_union (A B φ : Set W) : revise (A ∪ B) φ = revise A φ ∪ revise B φ :=
-  Set.union_inter_distrib_right A B φ
-
-open Classical in
-/-- A revision with a fallback when the new ground is inconsistent with the old attribution
-(full-meet revision on possibility sets). -/
-noncomputable def reviseFB (A φ : Set W) : Set W := if (A ∩ φ).Nonempty then A ∩ φ else φ
 
 /-- **A revision with a fallback is not pointwise.**  This is where KM revision and update differ. -/
 theorem reviseFB_not_pointwise :
@@ -58,16 +56,6 @@ theorem reviseFB_not_pointwise :
   have : (2 : Fin 3) ∈ ({1} : Set (Fin 3)) := by rw [h]; simp
   simp at this
 
-/-- **Under a reflexive law, change explains every narrowing that revision explains**: a present
-attribution can never refute "the subject changed" in favour of "only our grounds changed". -/
-theorem change_explains_of_revision (τ : W → W → Prop) (hr : ∀ w, τ w w) (A B : Set W)
-    (h : ∃ φ, revise A φ = B) : ∃ φ, update τ A φ = B := by
-  obtain ⟨φ, rfl⟩ := h
-  refine ⟨A ∩ φ, ?_⟩
-  ext w
-  constructor
-  · intro hw; exact hw.2
-  · intro hw; exact ⟨⟨w, hw.1, hr w⟩, hw⟩
 
 /-- **Dated grounds that conflict are still order-dependent** under a revision that must accept the
 latest ground.  Both grounds concern the *earlier* time, so dating does not remove the order
@@ -93,38 +81,6 @@ theorem dated_conflict_order_dependent :
     rw [← h]; rfl
   simp [before] at this
 
-/-- **Exact condition for the present to retain what later revisions of the past need.**
-Over history attributions admitted by a fixed law `τ`, the present projection determines the
-present effect of every ground about the earlier time iff `τ` is backward-deterministic (no two
-earlier conditions lead to one later condition). -/
-theorem present_sufficient_iff (τ : W → W → Prop) :
-    (∀ H H' : Set (W × W), H ⊆ lawful τ → H' ⊆ lawful τ → present H = present H' →
-        ∀ ψ : Set W, present (H ∩ before ψ) = present (H' ∩ before ψ)) ↔
-      (∀ w v w', τ w w' → τ v w' → w = v) := by
-  constructor
-  · intro h w v w' hw hv
-    have hp : present ({(w, w')} : Set (W × W)) = present {(v, w')} := by
-      simp [present, Set.image_singleton]
-    have := h {(w, w')} {(v, w')} (by simpa [lawful] using hw) (by simpa [lawful] using hv) hp {w}
-    have hm : w' ∈ present ({(w, w')} ∩ before {w}) := ⟨(w, w'), ⟨rfl, rfl⟩, rfl⟩
-    rw [this] at hm
-    obtain ⟨⟨a, b⟩, ⟨hab, ha⟩, -⟩ := hm
-    simp only [Set.mem_singleton_iff, Prod.mk.injEq] at hab
-    simp only [before, Set.mem_setOf_eq, Set.mem_singleton_iff] at ha
-    rw [hab.1] at ha; exact ha.symm
-  · intro hb
-    have key : ∀ H H' : Set (W × W), H ⊆ lawful τ → H' ⊆ lawful τ → present H = present H' →
-        ∀ ψ : Set W, present (H ∩ before ψ) ⊆ present (H' ∩ before ψ) := by
-      intro H H' hH hH' hp ψ x hx
-      obtain ⟨⟨w, w'⟩, ⟨hwH, hwψ⟩, rfl⟩ := hx
-      have : w' ∈ present H' := hp ▸ ⟨(w, w'), hwH, rfl⟩
-      obtain ⟨⟨v, w''⟩, hvH, hv⟩ := this
-      simp only at hv; subst hv
-      have e : w = v := hb w v _ (hH hwH) (hH' hvH)
-      subst e
-      exact ⟨(w, w''), ⟨hvH, hwψ⟩, rfl⟩
-    intro H H' hH hH' hp ψ
-    exact Set.Subset.antisymm (key H H' hH hH' hp ψ) (key H' H hH' hH hp.symm ψ)
 
 /-- The module's `onlyBook` law is not backward-deterministic, which is all that
 `Table.present_forgets_past` exhibits. -/
@@ -141,27 +97,6 @@ section Views
 open Cascade.Answer
 variable {W ι : Type} {L : ι → Type}
 
-def profile (v : ∀ i, W → L i) (G : Set W) : ∀ i, Set (L i) := fun i => Field G (v i)
-def Separates (S : Set W) (v : ∀ i, W → L i) : Prop :=
-  ∀ G G' : Set W, G ⊆ S → G' ⊆ S → profile v G = profile v G' → G = G'
-def Isolates (S : Set W) (v : ∀ i, W → L i) (w : W) : Prop :=
-  ∃ i, ∀ w' ∈ S, v i w' = v i w → w' = w
-
-/-- **Isolation forces an injection of the admissible conditions into the disjoint union of the
-local vocabularies.**  With the module's `separates_iff_isolating`, a separating family of views
-must have at least `|S|` local values in total: Boolean readings must number at least `|S| / 2`,
-i.e. at least `2^(n-1)` for `n` free Boolean constituents, against `n` coordinates for merely
-identifying the condition. -/
-theorem isolating_injects (S : Set W) (v : ∀ i, W → L i) (h : ∀ w ∈ S, Isolates S v w) :
-    ∃ f : S → Σ i, L i, Function.Injective f := by
-  choose c hc using h
-  refine ⟨fun w => ⟨c w.1 w.2, v (c w.1 w.2) w.1⟩, ?_⟩
-  rintro ⟨x, hx⟩ ⟨y, hy⟩ hxy
-  obtain ⟨hi, hv⟩ := Sigma.mk.inj_iff.mp hxy
-  simp only at hi hv
-  have e : v (c y hy) x = v (c y hy) y := by
-    have := hv; revert this; rw [hi]; intro e; exact eq_of_heq e
-  exact Subtype.ext (hc y hy x hx e)
 
 theorem isolating_card [Finite W] [Finite ι] [∀ i, Finite (L i)] (S : Set W)
     (v : ∀ i, W → L i) (h : ∀ w ∈ S, Isolates S v w) :
@@ -240,15 +175,6 @@ end Views
 section Replacement
 variable {R K V : Type}
 
-structure Config (R K V : Type) where
-  occ : R → K
-  cond : K → V
-
-def roleState (σ : Config R K V) : R → V := σ.cond ∘ σ.occ
-def repair [DecidableEq K] (k : K) (v : V) (σ : Config R K V) : Config R K V :=
-  ⟨σ.occ, Function.update σ.cond k v⟩
-def install [DecidableEq R] (r : R) (k : K) (σ : Config R K V) : Config R K V :=
-  ⟨Function.update σ.occ r k, σ.cond⟩
 
 /-- **`install` does not evict**: one pump can come to occupy two roles. -/
 theorem install_double_occupancy :
@@ -258,9 +184,6 @@ theorem install_double_occupancy :
   · cases a <;> cases b <;> simp_all
   · exact absurd (h (a₁ := true) (a₂ := false) (by simp [install])) (by decide)
 
-/-- Repair addressed to a **role** (what a work order usually records): repair whatever fills `r`. -/
-def repairRole [DecidableEq K] (r : R) (v : V) (σ : Config R K V) : Config R K V :=
-  repair (σ.occ r) v σ
 
 /-- **Role-addressed repair does not commute with installation**: commutation in the module is a
 property of constituent-addressed operations, not of "condition versus organization". -/
@@ -271,58 +194,16 @@ theorem repairRole_install_not_comm :
   have := congrArg (fun σ : Config Unit (Fin 2) Bool => σ.cond 0) h
   simp [repairRole, repair, install, start] at this
 
-/-- **Under {repair, install}, one step of role observation separates configurations**: the full
-configuration is the coarsest sufficient summary (A10's `Fut` collapses to equality). -/
-theorem one_step_separates [DecidableEq R] [DecidableEq K] [Nontrivial V] (r₀ : R)
-    (σ σ' : Config R K V) (h0 : roleState σ = roleState σ')
-    (hrep : ∀ k v, roleState (repair k v σ) = roleState (repair k v σ'))
-    (hins : ∀ r k, roleState (install r k σ) = roleState (install r k σ')) : σ = σ' := by
-  have hc : σ.cond = σ'.cond := by
-    funext k
-    have := congrFun (hins r₀ k) r₀
-    simpa [roleState, install] using this
-  have ho : σ.occ = σ'.occ := by
-    funext r
-    by_contra hne
-    obtain ⟨v, hv⟩ := exists_ne (σ.cond (σ.occ r))
-    have h1 := congrFun (hrep (σ.occ r) v) r
-    have h2 := congrFun h0 r
-    simp only [roleState, repair, Function.comp, Function.update_self] at h1 h2
-    rw [Function.update_of_ne (Ne.symm hne), ← hc] at h1
-    rw [← hc] at h2
-    exact hv (h2.trans h1.symm).symm
-  cases σ; cases σ'; simp_all
-
-/-- Run a sequence of constituent repairs. -/
-def runRepairs [DecidableEq K] (σ : Config R K V) (w : List (K × V)) : Config R K V :=
-  w.foldl (fun s kv => repair kv.1 kv.2 s) σ
-
-/-- **Under repairs alone, the condition of a constituent on the shelf is invisible**: two
-configurations with the same occupancy and the same conditions on occupied constituents agree at
-role level after every sequence of repairs.  What must be attributed depends on the operation
-class, not on the components. -/
-theorem shelf_invisible_under_repairs [DecidableEq K] (σ σ' : Config R K V)
-    (ho : σ.occ = σ'.occ) (hc : ∀ r, σ.cond (σ.occ r) = σ'.cond (σ.occ r))
-    (w : List (K × V)) : roleState (runRepairs σ w) = roleState (runRepairs σ' w) := by
-  induction w generalizing σ σ' with
-  | nil => funext r; have := hc r; simp only [runRepairs, roleState, List.foldl, Function.comp]; rw [← ho]; exact this
-  | cons kv w ih =>
-    apply ih (repair kv.1 kv.2 σ) (repair kv.1 kv.2 σ') (by simp [repair, ho])
-    intro r
-    simp only [repair]
-    by_cases h : σ.occ r = kv.1
-    · rw [h, Function.update_self, Function.update_self]
-    · rw [Function.update_of_ne h, Function.update_of_ne h]; exact hc r
 
 end Replacement
 
 end B3A13.CriticProbe
 
-#print axioms B3A13.CriticProbe.present_sufficient_iff
+#print axioms B3A13.Change.present_sufficient_iff
 #print axioms B3A13.CriticProbe.glue_two_iff
 #print axioms B3A13.CriticProbe.isolating_card
-#print axioms B3A13.CriticProbe.one_step_separates
-#print axioms B3A13.CriticProbe.shelf_invisible_under_repairs
+#print axioms B3A13.Replacement.one_step_separates
+#print axioms B3A13.Replacement.shelf_invisible_under_repairs
 #print axioms B3A13.CriticProbe.dated_conflict_order_dependent
 #print axioms B3A13.CriticProbe.repairRole_install_not_comm
 #print axioms B3A13.CriticProbe.coupled_no_glue

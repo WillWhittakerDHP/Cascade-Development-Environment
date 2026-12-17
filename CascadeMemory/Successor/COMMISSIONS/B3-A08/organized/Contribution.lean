@@ -2,6 +2,10 @@ import Cascade.Assembly
 import Mathlib.Data.Fintype.Basic
 import Mathlib.Data.Fin.VecNotation
 import Mathlib.Tactic.FinCases
+import Research.PumpDuties
+
+open CascadeResearch.B055.Contribution (CanMatterAt Equipped Pivotal)
+
 
 /-!
 # Duty, capacity, availability and contribution are different carriers (B3-A08, on N-r2)
@@ -47,19 +51,6 @@ namespace B3A08.Contribution
 
 variable {ι : Type} {X : ι → Type}
 
-/-- `x'` differs from `x` at most at `i`. -/
-def OnlyAt (i : ι) (x x' : ∀ i, X i) : Prop := ∀ j, j ≠ i → x j = x' j
-
-/-- But-for contribution. -/
-def Pivotal (Γ C : Set (∀ i, X i)) (i : ι) (x : ∀ i, X i) : Prop :=
-  x ∈ Γ ∧ x ∈ C ∧ ∃ x' ∈ Γ, OnlyAt i x x' ∧ x' ∉ C
-
-/-- Equipped to matter for `C`. -/
-def Equipped (Γ C : Set (∀ i, X i)) (i : ι) : Prop := ∃ x, Pivotal Γ C i x
-
-/-- Contribution under a contingency on the other coordinates. -/
-def CanMatterAt (Γ C : Set (∀ i, X i)) (i : ι) (x : ∀ i, X i) : Prop :=
-  x ∈ Γ ∧ x ∈ C ∧ ∃ w, w i = x i ∧ Pivotal Γ C i w
 
 theorem pivotal_imp_canMatter {Γ C : Set (∀ i, X i)} {i : ι} {x : ∀ i, X i} (h : Pivotal Γ C i x) :
     CanMatterAt Γ C i x := ⟨h.1, h.2.1, x, rfl, h⟩

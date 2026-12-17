@@ -1,5 +1,8 @@
 import Research.B012.WitnessBound
 
+open Choice.Beyond (KWitnessed)
+
+
 /-!
 # B013 — the impossibility / identity duality for a down-closed issue
 

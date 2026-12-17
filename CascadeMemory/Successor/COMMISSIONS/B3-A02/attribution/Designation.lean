@@ -4,6 +4,10 @@ import Cascade.Reference.Supplier
 import Cascade.Support
 import Cascade.Supply
 import Cascade.Assembly
+import COMMISSIONS.«B3-A01».degrees.Attribution
+
+open CascadeResearch.Degrees (noAtoms)
+
 
 /-!
 # What must an attribution preserve? (B3-A02, Phase A, downstream of locked N-r2)
@@ -754,7 +758,6 @@ def actualReach (c : OrgCase) (d Y ℓ : Nat) : Option (Option Prop) :=
   | some k => some (if c.base.ex k = true then some (c.actual.reaches k Y ℓ) else none)
   | none => none
 
-def noAtoms : Atoms := ⟨fun _ _ => False, fun _ _ => False, fun _ _ _ => False, fun _ _ _ => False⟩
 def reachAll : Atoms := ⟨fun _ _ => False, fun _ _ => False, fun _ _ _ => False, fun _ _ _ => True⟩
 
 /-- The planned valve was to reach the header; it is absent.  The intended organization is

@@ -5,6 +5,10 @@ import Mathlib.Order.Basic
 import Mathlib.Logic.Relation
 import Mathlib.Data.Fintype.Basic
 import Mathlib.Tactic
+import Research.B007.CorrectionReach
+
+open B007.CorrectionReach (rtg_mono)
+
 
 /-!
 # B3-A10 · Transfer test: the preparation's stage results on locked N-r2
@@ -46,11 +50,6 @@ def SplicedReach (R : C → X → X → Prop) (a b : X) : Prop := Relation.ReflT
 /-- Reachability at one stage. -/
 def StageReach (R : C → X → X → Prop) (a b : X) : Prop := ∃ c, Relation.ReflTransGen (R c) a b
 
-theorem rtg_mono {r p : X → X → Prop} (hp : ∀ a b, r a b → p a b) {a b : X}
-    (h : Relation.ReflTransGen r a b) : Relation.ReflTransGen p a b := by
-  induction h with
-  | refl => exact Relation.ReflTransGen.refl
-  | tail _ hs ih => exact ih.tail (hp _ _ hs)
 
 theorem spliced_of_stage {R : C → X → X → Prop} {a b : X} (h : StageReach R a b) : SplicedReach R a b := by
   obtain ⟨c, hc⟩ := h

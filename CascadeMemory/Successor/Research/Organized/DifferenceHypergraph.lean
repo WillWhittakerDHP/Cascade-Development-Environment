@@ -1,4 +1,8 @@
 import Mathlib
+import COMMISSIONS.«B3-A08».organized.Contribution
+
+open B3A08.Contribution (JointButFor OnlyOn)
+
 
 /-!
 # Joint defeating changes and positive certificates are edges and transversals of one hypergraph
@@ -22,10 +26,6 @@ namespace RR18.DifferenceHypergraph
 
 variable {ι : Type} {X : ι → Type}
 
-def OnlyOn (S : Set ι) (x x' : ∀ i, X i) : Prop := ∀ j, j ∉ S → x j = x' j
-
-def JointButFor (Γ C : Set (∀ i, X i)) (S : Set ι) (x : ∀ i, X i) : Prop :=
-  x ∈ Γ ∧ x ∈ C ∧ ∃ x' ∈ Γ, OnlyOn S x x' ∧ x' ∉ C
 
 def MinimalCause (Γ C : Set (∀ i, X i)) (S : Set ι) (x : ∀ i, X i) : Prop :=
   JointButFor Γ C S x ∧ ∀ S', S' ⊂ S → ¬ JointButFor Γ C S' x

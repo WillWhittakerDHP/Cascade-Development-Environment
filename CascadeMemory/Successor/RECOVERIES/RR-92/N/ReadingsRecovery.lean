@@ -1,4 +1,8 @@
 import Cascade.Answer.Readings
+import RECOVERIES.«B1-A07».ReadingFields
+
+open B1A07 (MultiRelative exOne multiField)
+
 
 /-!
 # RR-92 (N): new arguments about reading spaces (Cascade 1.0.1)
@@ -62,13 +66,6 @@ theorem fixedInvariant_not_uniformInvariant :
 
 /-! ## N5: multi-valued readings -/
 
-/-- A multi-reading chooses, at each stratum member, a nonempty set of meanings within the contract. -/
-def MultiRelative (S : Space X Sig A) (G : X → Set Sig) : Prop :=
-  ∀ x, S.base x → (G x).Nonempty ∧ ∀ σ ∈ G x, S.within x σ
-
-/-- Its field pools every chosen meaning. -/
-def multiField (S : Space X Sig A) (G : X → Set Sig) : Set A :=
-  {a | ∃ x, S.base x ∧ ∃ σ ∈ G x, S.cons x σ ∧ S.ans x σ = a}
 
 def MultiInvariant (S : Space X Sig A) : Prop :=
   ∀ G G', MultiRelative S G → MultiRelative S G' → multiField S G = multiField S G'
@@ -257,13 +254,6 @@ theorem fixedInvariant_not_uniformInvariant_fst :
 
 /-! ## N9: the forced answers need not be the field of any relative reading -/
 
-/-- One member, two readings, both within the contract and both admitting; the answer is the
-reading. -/
-def exOne : Space Unit Bool Bool where
-  base := fun _ => True
-  within := fun _ _ => True
-  cons := fun _ _ => True
-  ans := fun _ σ => σ
 
 /-- **No answer is forced, yet every relative reading has a nonempty field**: the set of forced
 answers (the lower end of the sandwich `Forced ⊆ field M ⊆ Possible`) is not itself attained. -/

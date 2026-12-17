@@ -2,6 +2,10 @@ import Cascade.Answer.Field
 import Cascade.Assembly
 import Mathlib.Data.Set.Finite.Basic
 import Mathlib.Order.Interval.Set.Infinite
+import COMMISSIONS.«B1-A02».TwoErrors
+
+open B1A02.TwoErrors (hull)
+
 
 /-!
 # B1-A02 critic-2 probes
@@ -97,7 +101,6 @@ theorem coupling_empty_to_several :
 
 /-! ## (B3) verdict-level optimality of the hull -/
 
-def hull {X Y : Type} (Γ : Set (X × Y)) : Set (X × Y) := (Prod.fst '' Γ) ×ˢ (Prod.snd '' Γ)
 
 theorem hull_determined_iff {X Y A : Type} (Γ : Set (X × Y)) (hΓ : Γ.Nonempty)
     (q : X × Y → A) (b : A) :

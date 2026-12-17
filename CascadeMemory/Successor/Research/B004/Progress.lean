@@ -1,4 +1,8 @@
 import Research.B004.ResidualCorrespondence
+import Research.Choice.Beyond
+
+open Choice.Beyond (KWitnessed)
+
 
 /-!
 # B004 — progress by breaking obstructions; the k-witnessed hierarchy; three progress measures
@@ -128,11 +132,6 @@ section P2
 
 variable {W : Type}
 
-/-- `I` is **k-witnessed**: a state resolves as soon as every sub-state with at most `k` elements
-resolves.  The size bound is `encard ≤ k` (so infinite `T` are never tested); with `ncard`, an
-infinite `T` would have `ncard = 0` and would be tested.  Over finite `W` the two coincide. -/
-def KWitnessed (k : ℕ) (I : Issue W) : Prop :=
-  ∀ Γ : Set W, (∀ T ⊆ Γ, T.encard ≤ k → T ∈ I) → Γ ∈ I
 
 /-- Over finite `W`, any non-member contains an obstruction (no downward closure needed). -/
 theorem exists_obstruction_of_not_mem [Finite W] {I : Issue W} {Γ : Set W} (hΓ : Γ ∉ I) :

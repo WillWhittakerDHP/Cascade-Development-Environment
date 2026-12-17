@@ -1,6 +1,12 @@
 import Cascade.Assembly
 import Cascade.Abstraction
 import Mathlib.Data.Fintype.Prod
+import COMMISSIONS.«B3-A05».exterior.Drain
+import COMMISSIONS.«B3-A05».exterior.Redundant
+
+open B3A05 (Inside Org allClosed ev gasAtFixture isolates lawful lawfulMis orgIn orgOut passes trapSealed xs Γ Γ1 ΓMis)
+open B3A05.Redundant (Depth Outside Plug Sewer Vent)
+
 
 /-!
 # B3-A05 critic probes (independent; nothing adopted)
@@ -29,93 +35,6 @@ open Cascade.Answer Cascade.Family Cascade.Assembly
 
 /-! ## Copied from `Drain.lean` -/
 
-abbrev Depth := Fin 4
-
-inductive Plug | seated | loose
-  deriving DecidableEq, Repr
-
-inductive Vent | clear | blocked
-  deriving DecidableEq, Repr
-
-inductive Sewer | charged | quiet
-  deriving DecidableEq, Repr
-
-instance : Fintype Plug := ⟨{.seated, .loose}, by intro x; cases x <;> simp⟩
-instance : Fintype Vent := ⟨{.clear, .blocked}, by intro x; cases x <;> simp⟩
-instance : Fintype Sewer := ⟨{.charged, .quiet}, by intro x; cases x <;> simp⟩
-
-structure Inside where
-  depth : Depth
-  plug : Plug
-  vent : Vent
-  sewer : Sewer
-  deriving DecidableEq, Repr
-
-def Inside.equiv : Inside ≃ Depth × Plug × Vent × Sewer where
-  toFun x := (x.depth, x.plug, x.vent, x.sewer)
-  invFun p := ⟨p.1, p.2.1, p.2.2.1, p.2.2.2⟩
-  left_inv _ := rfl
-  right_inv _ := rfl
-
-instance : Fintype Inside := Fintype.ofEquiv _ Inside.equiv.symm
-
-structure Outside where
-  test : Bool
-  odor : Bool
-  deriving DecidableEq, Repr
-
-def Outside.equiv : Outside ≃ Bool × Bool where
-  toFun y := (y.test, y.odor)
-  invFun p := ⟨p.1, p.2⟩
-  left_inv _ := rfl
-  right_inv _ := rfl
-
-instance : Fintype Outside := Fintype.ofEquiv _ Outside.equiv.symm
-
-inductive Part | trap | cleanout | vent
-  deriving DecidableEq, Repr
-
-def passes : Part → Inside → Bool
-  | .trap, x => x.depth == 0
-  | .cleanout, x => x.plug == .loose
-  | .vent, x => x.vent == .clear
-
-abbrev Org := List (List Part)
-def orgOut : Org := [[.trap], [.cleanout]]
-def orgIn : Org := [[.trap], [.cleanout], [.vent]]
-
-def isolates (org : Org) (x : Inside) : Bool := org.all (fun r => r.any (fun p => !passes p x))
-def gasAtFixture (org : Org) (x : Inside) : Bool := x.sewer == .charged && !isolates org x
-def trapSealed (x : Inside) : Bool := x.depth != 0
-def allClosed (x : Inside) : Bool := !passes .trap x && !passes .cleanout x && !passes .vent x
-
-def lawful (org : Org) (m : Inside × Outside) : Bool :=
-  (m.2.odor == gasAtFixture org m.1) && (!m.2.test || m.1.sewer == .charged)
-
-def Γ (org : Org) : Set (Inside × Outside) := {m | lawful org m = true}
-
-instance (org : Org) (m : Inside × Outside) : Decidable (m ∈ Γ org) :=
-  inferInstanceAs (Decidable (lawful org m = true))
-
-instance {M : Type} (D : Set M) (e : M → Prop) [∀ m, Decidable (m ∈ D)] [DecidablePred e]
-    (m : M) : Decidable (m ∈ restrict D e) :=
-  inferInstanceAs (Decidable (m ∈ D ∧ e m))
-
-def ev (t o : Bool) (m : Inside × Outside) : Prop := m.2.test = t ∧ m.2.odor = o
-
-instance (t o : Bool) : DecidablePred (ev t o) := fun _ => inferInstanceAs (Decidable (_ ∧ _))
-
-def xs (d : Depth) (p : Plug) (v : Vent) (s : Sewer) : Inside := ⟨d, p, v, s⟩
-
-def Γ1 (org : Org) : Set (Inside × Outside) := restrict (Γ org) (fun m => m.2.test = true)
-
-def lawfulMis (org : Org) (m : Inside × Sewer × Outside) : Bool :=
-  (m.2.2.odor == gasAtFixture org m.1) && (!m.2.2.test || m.2.1 == .charged)
-
-def ΓMis (org : Org) : Set (Inside × Sewer × Outside) := {m | lawfulMis org m = true}
-
-instance (org : Org) (m : Inside × Sewer × Outside) : Decidable (m ∈ ΓMis org) :=
-  inferInstanceAs (Decidable (lawfulMis org m = true))
 
 /-! ## P1. The obstruction is relative to the split
 
@@ -302,6 +221,6 @@ theorem later_seal_open :
 end B3A05.Critic
 
 -- Consequential definitions, printed.
-#print B3A05.Critic.isolates
+#print B3A05.isolates
 #print Cascade.Assembly.Amalg
 #check @Cascade.Assembly.field_of_amalg

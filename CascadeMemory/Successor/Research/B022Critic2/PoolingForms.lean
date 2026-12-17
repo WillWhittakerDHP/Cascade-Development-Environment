@@ -1,4 +1,8 @@
 import Cascade.Sufficiency
+import Research.B022.Readings
+
+open CascadeResearch.Wholes (pool)
+
 
 /-!
 # Quantifier forms under pooling, and when a coarsest retained description exists
@@ -22,8 +26,6 @@ namespace CascadeResearch.B022Critic2
 
 variable {R S V : Type}
 
-/-- Copied from `CascadeResearch.Wholes.pool`. -/
-def pool (A : Set R) (J : R → Set S) : Set S := {x | ∃ r ∈ A, x ∈ J r}
 
 /-! ## 1. Common-witness (location) forms -/
 

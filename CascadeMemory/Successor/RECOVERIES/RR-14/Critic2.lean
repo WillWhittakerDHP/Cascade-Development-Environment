@@ -1,5 +1,11 @@
 import Cascade.Assembly
 import Form.OpenGlue.Excursion
+import B1B91.Lex1Probes
+import Research.B001.LocalAmalg
+
+open B001.Local (FieldEqQ)
+open B1B91Lex (FDins FDout prodS)
+
 
 /-!
 # RR-14 critic-2: checks on three lead records
@@ -19,10 +25,6 @@ open Cascade.Assembly Cascade.Answer Cascade.Family
 
 variable {M X Y I A : Type} {Γ : Set M}
 
-def FieldEqQ (S : PreSurgery Γ X Y I) (q : X → A) (i : X → Prop) (o : Y → Prop) : Prop :=
-  Field (restrict Γ (fun m => i (S.ins m) ∧ o (S.out m))) (q ∘ S.ins) =
-    ⋃ v ∈ {v | ∃ m ∈ Γ, o (S.out m) ∧ S.κ (S.out m) = v},
-      Field (restrict Γ (fun m => i (S.ins m) ∧ S.ι (S.ins m) = v)) (q ∘ S.ins)
 
 /-- (1a) At the identity question `FieldEqQ` is literally `FieldEq`. -/
 theorem fieldEqQ_id (S : PreSurgery Γ X Y I) (i : X → Prop) (o : Y → Prop) :
@@ -59,12 +61,6 @@ theorem diag_answer_evidence :
   · rintro ⟨v, ⟨m', hm', ho, -⟩, m, ⟨hm, hp, -⟩, -⟩
     exact ⟨m', ⟨hm', hp, ho⟩, trivial⟩
 
-/-- Functional dependency of the outside part on the interface value, on the family. -/
-def FDout (S : PreSurgery Γ X Y I) : Prop :=
-  ∀ m ∈ Γ, ∀ m' ∈ Γ, val S m = val S m' → S.out m = S.out m'
-/-- Functional dependency of the inside part on the interface value, on the family. -/
-def FDins (S : PreSurgery Γ X Y I) : Prop :=
-  ∀ m ∈ Γ, ∀ m' ∈ Γ, val S m = val S m' → S.ins m = S.ins m'
 
 /-- (2a) Classical "every FD is an MVD", with no closure clause. -/
 theorem amalg_of_fdout (S : PreSurgery Γ X Y I) (h : FDout S) : Amalg S := by
@@ -77,9 +73,6 @@ theorem amalg_of_fdins (S : PreSurgery Γ X Y I) (h : FDins S) : Amalg S := by
   have hv : val S m = val S m' := by unfold val; rw [he, S.compat m' hm']
   exact ⟨m', hm', (h m hm m' hm' hv).symm, rfl⟩
 
-/-- The full product `Bool × Bool` over a one-point interface. -/
-def prodS : PreSurgery (Set.univ : Set (Bool × Bool)) Bool Bool Unit :=
-  ⟨Prod.fst, Prod.snd, fun _ => (), fun _ => (), fun _ _ => rfl⟩
 
 /-- (2b) Strictness of FD ⇒ MVD: amalgamation with neither FD. -/
 theorem prod_amalg_no_fd : Amalg prodS ∧ ¬ FDout prodS ∧ ¬ FDins prodS := by

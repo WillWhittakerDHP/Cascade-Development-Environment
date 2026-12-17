@@ -1,6 +1,12 @@
 import Cascade.Answer.Field
 import Cascade.Family
 import Mathlib.Tactic
+import Cascade.Assembly
+import Research.B007.Missing
+
+open B007.Missing.A2 (silentLossy)
+open Cascade.Assembly (Difunctional)
+
 
 /-!
 # B3-A10 · Records about histories: shared witnesses, alignments, silence and coverage
@@ -121,8 +127,6 @@ def SatAligned (ρ : N₁ → N₂ → Prop) (R₁ : List (Clause H N₁ O)) (R�
     Prop :=
   ∃ w₁ w₂, (∀ c ∈ R₁, c h w₁) ∧ (∀ c ∈ R₂, c h w₂) ∧ ∀ n m, ρ n m → w₁ n = w₂ m
 
-/-- An alignment is difunctional: if `n ~ m`, `n' ~ m` and `n' ~ m'`, then `n ~ m'`. -/
-def Difunctional (ρ : N₁ → N₂ → Prop) : Prop := ∀ n n' m m', ρ n m → ρ n' m → ρ n' m' → ρ n m'
 
 /-- **Global identifiers represent exactly the difunctional alignments.** -/
 theorem globalIds_iff_difunctional (ρ : N₁ → N₂ → Prop) :
@@ -265,8 +269,6 @@ theorem silence_settles_iff (Cov S : Set T) :
     have : t ∈ exactReport Cov h := ⟨hth, hS ht⟩
     rw [hh] at this; exact this
 
-/-- A detector that may miss what it covers: any subset of the covered occurrences may be reported. -/
-def silentLossy (Cov : Set T) : Set (Set T) := {h | ∃ r, r ⊆ h ∩ Cov ∧ r = ∅}
 
 /-- **With possible misses, silence excludes nothing.** -/
 theorem silence_with_misses (Cov : Set T) (h : Set T) : h ∈ silentLossy Cov :=

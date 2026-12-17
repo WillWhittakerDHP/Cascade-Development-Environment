@@ -1,5 +1,8 @@
 import Research.B059.Redundant
 
+open B3A05.Redundant (Inside Org Part allPartsOK isolates orgIn orgOut organization_decides passes trapOK xs Γ)
+
+
 /-!
 # The drain model of mf6y7y54: organization decides what part-compliance guarantees (B059)
 

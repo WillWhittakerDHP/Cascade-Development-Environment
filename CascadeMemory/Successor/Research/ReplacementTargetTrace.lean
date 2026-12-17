@@ -1,4 +1,8 @@
 import Mathlib.Tactic
+import COMMISSIONS.«B3-A13».state.Replacement
+
+open B3A13.Replacement (Config install repair)
+
 
 /-!
 # B029 · Target traces of mixed repair / install / role-repair words
@@ -26,18 +30,6 @@ namespace B029.TargetTrace
 
 variable {R K V : Type}
 
-/-- Occupancy and constituent conditions (as `B3A13.Replacement.Config`). -/
-structure Config (R K V : Type) where
-  occ : R → K
-  cond : K → V
-
-/-- Change the condition of constituent `k` (as `B3A13.Replacement.repair`). -/
-def repair [DecidableEq K] (k : K) (v : V) (σ : Config R K V) : Config R K V :=
-  ⟨σ.occ, Function.update σ.cond k v⟩
-
-/-- Put constituent `k` into role `r` (as `B3A13.Replacement.install`). -/
-def install [DecidableEq R] (r : R) (k : K) (σ : Config R K V) : Config R K V :=
-  ⟨Function.update σ.occ r k, σ.cond⟩
 
 /-- Repair whatever constituent fills `r` now (as `B3A13.Replacement.repairRole`). -/
 def repairRole [DecidableEq K] (r : R) (v : V) (σ : Config R K V) : Config R K V :=

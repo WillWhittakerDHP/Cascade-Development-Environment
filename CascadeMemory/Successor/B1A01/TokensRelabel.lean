@@ -1,4 +1,8 @@
 import Cascade.Reference.Evaluator
+import B1A01.Tokens
+
+open B1A01.Tokens (Wat relabel swap01)
+
 
 /-!
 # B1-A01 · Relabelling one interpretation changes a `refIs` answer inside the family
@@ -22,12 +26,6 @@ def Iopen : InputA := ⟨1, [[some 0, some 1]], [], [], [], []⟩
 /-- "Does the description denote bearer 0?" -/
 def qRef : Question := ⟨.tt, .refIs (.d 0) 0⟩
 
-def Wat (b : Nat) : World := ⟨fun d => if d = 0 then some b else none, fun _ => true, fun _ _ => false⟩
-
-def swap01 (n : Nat) : Nat := if n = 0 then 1 else if n = 1 then 0 else n
-
-def relabel (W : World) : World :=
-  ⟨fun d => (W.ref d).map swap01, fun b => W.ex (swap01 b), fun a b => W.val a (swap01 b)⟩
 
 theorem relabel_changes_refIs_answer (A : Atoms) :
     AdmissibleA A Iopen (Wat 1) ∧ AdmissibleA A Iopen (relabel (Wat 1)) ∧

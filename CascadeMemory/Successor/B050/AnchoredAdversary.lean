@@ -1,4 +1,8 @@
 import B050.Certificate
+import Research.A009.Settle
+
+open A009.Settle.Gap (t)
+
 
 /-!
 # Critic (B050, critic-2): anchored adversary systems
@@ -116,7 +120,6 @@ theorem not_settleable_of_blockCert' {R : X → Y → Prop} {t : ι → X → O}
 
 namespace Gap
 
-def t (i : Fin 3) (x : Fin 3) : Bool := decide (x = i)
 def R (x y : Fin 3) : Prop := x = y
 
 /-- No case anchors an adversary at one reading: test `x` isolates `x`. -/

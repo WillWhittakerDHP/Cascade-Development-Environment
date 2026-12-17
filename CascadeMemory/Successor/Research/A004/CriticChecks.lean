@@ -2,6 +2,9 @@ import Research.A004.ElementField
 import Research.A004.SeparableLaws
 import Organization.PerspectiveCells
 
+open Organization.SeparableLaws (exLaw_not_separable_general)
+
+
 /-!
 # Critic checks for A004 (critic-1)
 
@@ -39,23 +42,6 @@ theorem field_local_needs_new_nonempty :
 
 /-! ## 2. The existential law: two bearers are needed and suffice -/
 
-open Organization.Laws Organization.SeparableLaws Organization.Perspectives in
-theorem exLaw_not_separable_general {β P C : Type} {b₁ b₂ : β} (hne : b₁ ≠ b₂) (p : P) (x : C) :
-    ¬ Separable (ExLaw (β := β) p x) := by
-  classical
-  intro hS
-  let c₁ : Classif β P C := fun q b y => q = p ∧ b = b₁ ∧ y = x
-  let c₂ : Classif β P C := fun q b y => q = p ∧ b = b₂ ∧ y = x
-  let none' : Classif β P C := fun _ _ _ => False
-  have h := (separable_iff_mixing _).1 hS none' fun b => by
-    by_cases hb : b = b₁
-    · subst hb
-      refine ⟨c₂, ⟨b₂, rfl, rfl, rfl⟩, ?_⟩
-      funext q; ext y; simp [sigC, sig, c₂, none', hne]
-    · refine ⟨c₁, ⟨b₁, rfl, rfl, rfl⟩, ?_⟩
-      funext q; ext y; simp [sigC, sig, c₁, none', hb]
-  obtain ⟨b, hb⟩ := h
-  exact hb
 
 open Organization.Laws Organization.SeparableLaws in
 theorem exLaw_separable_unique {P C : Type} (p : P) (x : C) :

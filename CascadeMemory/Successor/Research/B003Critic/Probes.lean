@@ -2,6 +2,13 @@ import Cascade.Observation
 import Cascade.Answer.Field
 import Cascade.Family
 import Mathlib.Tactic
+import Research.B003.Refinement
+import Research.B1B90.Relevance
+
+open B003.Refinement (Confused)
+open B003.Refinement.FourPoint (s)
+open B1B90.Relevance (Determines Flip GraftClosed MinDet)
+
 
 /-!
 # B003 critic-1 probes on "Consequential refinement relative to available distinctions"
@@ -18,8 +25,6 @@ open Cascade.Observation Cascade.Family Classical
 section General
 variable {M B C A : Type}
 
-def Confused (Γ : Set M) (s : M → B) (q : M → A) (x y : M) : Prop :=
-  x ∈ Γ ∧ y ∈ Γ ∧ s x = s y ∧ q x ≠ q y
 
 /-! ## C1: "contributes at all" = separates a residual pair = needed alongside some o'. -/
 
@@ -168,7 +173,6 @@ end G2BareWitness
 
 /-! ### G2 does not imply G1 (even G1 as worded). -/
 namespace G2Witness
-def s : Fin 4 → Unit := fun _ => ()
 def q : Fin 4 → Fin 3 := ![0, 1, 1, 2]
 def o : Fin 4 → Bool := ![false, false, true, true]
 
@@ -224,14 +228,6 @@ end FinerJoint
 section Graft
 variable {ι β γ : Type}
 
-def Determines (D : Set (ι → β)) (f : (ι → β) → γ) (J : Set ι) : Prop :=
-  ∀ x ∈ D, ∀ y ∈ D, (∀ i ∈ J, x i = y i) → f x = f y
-def MinDet (D : Set (ι → β)) (f : (ι → β) → γ) (S : Set ι) : Prop :=
-  Determines D f S ∧ ∀ T, T ⊂ S → ¬ Determines D f T
-def Flip (D : Set (ι → β)) (f : (ι → β) → γ) (i : ι) : Prop :=
-  ∃ x ∈ D, ∃ y ∈ D, (∀ j, j ≠ i → x j = y j) ∧ f x ≠ f y
-def GraftClosed [DecidableEq ι] (D : Set (ι → β)) : Prop :=
-  ∀ x ∈ D, ∀ y ∈ D, ∀ i, Function.update x i (y i) ∈ D
 
 /-- On a graft-closed family, EVERY minimal determining set is the flip set (no finiteness). -/
 theorem graft_minDet_eq_flip [DecidableEq ι] {D : Set (ι → β)} {f : (ι → β) → γ}

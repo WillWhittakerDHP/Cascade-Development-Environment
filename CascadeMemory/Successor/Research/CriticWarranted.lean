@@ -4,6 +4,10 @@ import Mathlib.Algebra.Order.Field.Rat
 import Mathlib.Data.Set.Function
 import Cascade.Answer.Field
 import Cascade.Observation
+import Research.WarrantedComparison
+
+open CascadeResearch.WarrantedComparison (PathState PathState.filter PathState.inlet allFilter allValve endpoints reversedOutlet)
+
 
 /-!
 # Critic probes for `CascadeResearch.WarrantedComparison` (B008, critic-1)
@@ -62,7 +66,6 @@ end Correspondence
 /-! ## Claim 2: the crossed evidence *is* the reversed permission set -/
 
 def sameOutlet : Set (Bool × Bool) := {p | p.1 = p.2}
-def reversedOutlet : Set (Bool × Bool) := {p | p.1 = !p.2}
 def crossed : Set (Bool × Bool) := {p | p.1 ≠ p.2}
 
 theorem crossed_eq_reversed : crossed = reversedOutlet := by
@@ -136,18 +139,6 @@ theorem report01_no_singleton (i : Fin 3) :
 
 /-! ## Claim 5: the midpoint fixes the valve share but not the filter share; and occasion -/
 
-structure PathState where
-  s : ℚ
-  line : ℚ
-  filter : ℚ
-  valve : ℚ
-  line_nn : 0 ≤ line
-  filter_nn : 0 ≤ filter
-  valve_nn : 0 ≤ valve
-
-def PathState.inlet (x : PathState) : ℚ := x.s - x.line - x.filter - x.valve
-
-def endpoints : Set PathState := {x | x.s = 60 ∧ x.inlet = 8}
 
 def withMid (m : ℚ) : Set PathState := {x | x ∈ endpoints ∧ x.s - x.line - x.filter = m}
 
@@ -171,8 +162,6 @@ def twoOcc (m : ℚ) : Set (PathState × PathState) :=
   {p | p.1 ∈ endpoints ∧ p.2.s - p.2.line - p.2.filter = m}
 
 def y20 : PathState := ⟨60, 0, 40, 0, le_refl _, by norm_num, le_refl _⟩
-def allFilter : PathState := ⟨60, 0, 52, 0, le_refl _, by norm_num, le_refl _⟩
-def allValve : PathState := ⟨60, 0, 0, 52, le_refl _, le_refl _, by norm_num⟩
 
 theorem valve_open_across_occasions :
     Field.Underdetermined (twoOcc 20) (fun p => p.1.valve) :=
@@ -181,6 +170,5 @@ theorem valve_open_across_occasions :
    by norm_num [allFilter, allValve]⟩
 
 end CascadeResearch.CriticWarranted
-
 
 

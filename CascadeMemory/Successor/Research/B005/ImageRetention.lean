@@ -1,5 +1,9 @@
 import Cascade.Sufficiency
 import Cascade.Family.Hull
+import Research.B005.RestrictionFutures
+
+open B005.RestrictionFutures (Γ₁)
+
 
 /-!
 # B005 — what an image description retains
@@ -212,8 +216,6 @@ theorem fieldUpdatesNE_not_exact :
 /-- Evidence `e_c`: the second coordinate is `c`. -/
 def eC (c : Bool) : Bool × Bool → Prop := fun m => m.2 = c
 
-/-- The diagonal family. -/
-def Γ₁ : Set (Bool × Bool) := {(false, false), (true, true)}
 
 theorem i4_same_image : Prod.fst '' Γ₁ = Prod.fst '' (Set.univ : Set (Bool × Bool)) := by
   ext b; cases b <;> simp [Γ₁]

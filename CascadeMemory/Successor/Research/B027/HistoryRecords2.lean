@@ -1,5 +1,8 @@
 import Research.B027.HistoryRecords
 
+open B027.HistoryRecords.Ex7 (v Ψ)
+
+
 /-!
 # B027 · History records, follow-ups (formalizer-1)
 
@@ -156,7 +159,6 @@ end StepExact
 but `D'` is not a function of `D`: the type `∅` of `false` is hidden below the type of `true`. -/
 namespace ExA
 
-def Ψ : Set (Set Bool) := {{true}}
 def w : Bool → Unit := fun _ => ()
 def σ : Bool → Bool → Prop := fun z z' => z' = z
 
@@ -501,8 +503,6 @@ every two admitted sets are equivalent. -/
 
 namespace ExB
 
-def Ψ : Set (Set Bool) := {{true}}
-def v : Bool → Unit := fun _ => ()
 
 theorem surv_univ {X : Finset (Set Bool)} (hX : ↑X ⊆ Ψ) : surv v univ X = univ := by
   ext ⟨⟩

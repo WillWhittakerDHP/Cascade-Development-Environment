@@ -1,6 +1,10 @@
 import Cascade.Observation
 import Inquiry.Resolution
 import Mathlib.Tactic
+import COMMISSIONS.«B3-A09».inquiry.Experiments
+
+open B3A09.Experiments (more_informative_iff)
+
 
 /-!
 # Experiment order, issue version (B006, formalizer-3)
@@ -216,17 +220,6 @@ theorem resolves_iff_resolvesIssue (Γ : Set M) (u : M → O₁) {B : Type} (q :
     Resolves Γ u q ↔ ResolvesIssue Γ u (constIssue q) :=
   (resolvesIssue_constIssue_iff_resolves Γ u q).symm
 
-/-- **A09's `more_informative_iff`, re-derived from the issue version** (same statement as
-`B3A09.Experiments.more_informative_iff` at exp:8546faa9…, with `u, v` for `o₁, o₂`):
-questions are the issues `constIssue q`, so restricting item 1 to them gives the question order,
-and the issue order implies it. -/
-theorem more_informative_iff (Γ : Set M) (u : M → O₁) (v : M → O₂) :
-    (∀ (B : Type) (q : M → B), Resolves Γ v q → Resolves Γ u q) ↔ Resolves Γ u v := by
-  constructor
-  · intro h; exact h O₂ v (fun _ _ _ _ h => h)
-  · intro h B q hq
-    rw [resolves_iff_resolvesIssue] at hq ⊢
-    exact (issue_order_iff_resolves Γ u v).mpr h _ (constIssue_downIssue q) hq
 
 /-- The question order and the issue order coincide (both are `Resolves Γ u v`). -/
 theorem question_order_iff_issue_order (Γ : Set M) (u : M → O₁) (v : M → O₂) :

@@ -1,4 +1,8 @@
 import Mathlib
+import COMMISSIONS.«B3-A08».organized.Feedback
+
+open B3A08.Feedback (SlopeAgg)
+
 
 /-!
 # Scalar feedback balances: the `SlopeAgg` and `Fibre` sections (verbatim excerpt)
@@ -19,42 +23,11 @@ namespace RR18.FeedbackBalance
 
 noncomputable section
 
-/-- Verbatim copy of `B3A08.Feedback.SlopeAgg`: a pooled response with slope at least `m > 0`. -/
-structure SlopeAgg (F : ℝ → ℝ) (m : ℝ) : Prop where
-  pos : 0 < m
-  cont : Continuous F
-  slope : ∀ s t : ℝ, s ≤ t → m * (t - s) ≤ F t - F s
 
 namespace SlopeAgg
 
 variable {F : ℝ → ℝ} {m : ℝ}
 
-theorem strictMono (h : SlopeAgg F m) : StrictMono F := fun s t hst => by
-  have h1 := h.slope s t hst.le
-  have h2 : 0 < m * (t - s) := mul_pos h.pos (by linarith)
-  linarith
-
-theorem injective (h : SlopeAgg F m) : Function.Injective F := h.strictMono.injective
-
-theorem surjective (h : SlopeAgg F m) : Function.Surjective F := by
-  intro y
-  have hm := h.pos
-  set lo := -(|y - F 0| / m) - 1
-  set hi := |y - F 0| / m + 1
-  have hlo : lo ≤ 0 := by have := div_nonneg (abs_nonneg (y - F 0)) hm.le; linarith
-  have hhi : 0 ≤ hi := by have := div_nonneg (abs_nonneg (y - F 0)) hm.le; linarith
-  have e1 : m * (0 - lo) = |y - F 0| + m := by
-    simp only [lo]; field_simp; ring
-  have e2 : m * (hi - 0) = |y - F 0| + m := by
-    simp only [hi]; field_simp; ring
-  have a1 := h.slope lo 0 hlo
-  have a2 := h.slope 0 hi hhi
-  have b1 := neg_abs_le (y - F 0)
-  have b2 := le_abs_self (y - F 0)
-  have hFlo : F lo ≤ y := by linarith
-  have hFhi : y ≤ F hi := by linarith
-  obtain ⟨s, -, hs⟩ := intermediate_value_Icc (by linarith) h.cont.continuousOn ⟨hFlo, hFhi⟩
-  exact ⟨s, hs⟩
 
 theorem bijective (h : SlopeAgg F m) : Function.Bijective F := ⟨h.injective, h.surjective⟩
 

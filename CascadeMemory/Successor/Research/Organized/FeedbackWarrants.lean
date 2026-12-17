@@ -1,5 +1,12 @@
 import Research.Organized.ResponseWarrants
-import Research.Organized.A08Excerpts
+import Mathlib
+import COMMISSIONS.«B3-A08».organized.Feedback
+import COMMISSIONS.«B3-A08».organized.Step
+
+open B3A08.Feedback (DownSlope SlopeAgg loopG residual_slope unified_exists_unique)
+open B3A08.Step (Consistent)
+open B3A08.Step.Compose (E2 Q par)
+
 
 /-!
 # Feedback warrants: loop transfer, scalar bracketing, broadcast multiplicity, residual relaxation
@@ -249,9 +256,6 @@ open Classical in
 /-- Component `P`: `a / b` (emits `b` when `a` is present). -/
 noncomputable def P : Set E2 → Set E2 := fun S => if false ∈ S then {true} else ∅
 
-open Classical in
-/-- Component `Q`: `b / a` (emits `a` when `b` is present). -/
-noncomputable def Q : Set E2 → Set E2 := fun S => if true ∈ S then {false} else ∅
 
 theorem P_total (E : Set E2) : ∃! G, Consistent P E G := by
   classical

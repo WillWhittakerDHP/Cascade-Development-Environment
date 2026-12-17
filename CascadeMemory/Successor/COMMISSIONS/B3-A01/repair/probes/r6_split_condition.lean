@@ -24,6 +24,10 @@ It then replays the r5 counterexample (unequal, overlapping open sets) and check
 Run: lake env lean <absolute path to this file>   (in the built project)
 -/
 import Cascade.AskScoped
+import COMMISSIONS.«B3-A01».evidence.r5_move_open_classes
+
+open R5MoveOpen (Iw inBlob no vs)
+
 
 open Cascade Cascade.Answer Organization.CellGen
 
@@ -121,14 +125,7 @@ theorem SM_not_split : ¬ SplitOK SM rec := by
   · exact h 2 (by decide) (by decide) rfl
   · exact h 1 (by decide) (by decide) rfl
 
-def Iw (S : Spec) (b : ℕ) : Input := ⟨1, [[some b]], S.org, [], [], [], []⟩
-def inBlob (X : ℕ) : Question := ⟨.denotes (.d 0), .constituent X (.d 0)⟩
-def vs (o : Out PolarRoute Verdict × CellScope) : Option (Verdict × CellScope) :=
-  match o.1 with
-  | .answered v _ => some (v, o.2)
-  | .refused _ => none
 def yes : Verdict := .determined .yes
-def no : Verdict := .determined .no
 
 -- (4) the defect: SM encodes the record, violates the condition, and certifies 21's OPEN membership in C2 (blob 5)
 #guard vs (askCellScoped SM (Iw SM 21) (inBlob 5)) == some (no, .listed)

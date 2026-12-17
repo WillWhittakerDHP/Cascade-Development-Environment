@@ -1,6 +1,10 @@
 import Mathlib.Data.Set.Image
 import Mathlib.Data.Set.Prod
 import Mathlib.Tactic
+import Research.B027.HistoryRecords
+
+open B027.HistoryRecords.B3A13Copy (before lawful present)
+
 
 /-!
 # B3-A13 · Change of the subject versus revision of the grounds
@@ -130,17 +134,10 @@ A two-time history is a pair `(before, after)`.  The law becomes a set of histor
 one time is a set of histories constraining that coordinate; the present attribution is the
 projection to `after`, which hides the past. -/
 
-/-- Histories admitted by the law. -/
-def lawful (τ : W → W → Prop) : Set (W × W) := {h | τ h.1 h.2}
-
-/-- A ground dated at the earlier time. -/
-def before (A : Set W) : Set (W × W) := {h | h.1 ∈ A}
 
 /-- A ground dated at the later time. -/
 def after (φ : Set W) : Set (W × W) := {h | h.2 ∈ φ}
 
-/-- The present attribution of a history attribution: the past is hidden. -/
-def present (H : Set (W × W)) : Set W := Prod.snd '' H
 
 /-- **Update is conditioning on dated grounds, then hiding the past.** -/
 theorem update_eq_present (τ : W → W → Prop) (A φ : Set W) :

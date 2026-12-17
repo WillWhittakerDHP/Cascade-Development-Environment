@@ -1,4 +1,8 @@
 import Research.A009.Critic.Probe
+import Research.Choice.Transversal
+
+open Choice.Transversal (jointCell)
+
 
 /-!
 # Choice under infinite access: breaking every obstruction is not finite settleability
@@ -20,9 +24,6 @@ open Inquiry.Resolution A009.Settle
 
 variable {X Y ι O : Type}
 
-/-- The joint cell of `x` in `Γ` under all tests of `A`. -/
-def jointCell (t : ι → X → O) (A : Set ι) (Γ : Set X) (x : X) : Set X :=
-  {x' | x' ∈ Γ ∧ ∀ i ∈ A, t i x' = t i x}
 
 /-- General: every joint cell warranted ↔ no obstruction (no finiteness of `A` needed). -/
 theorem jointCellsWarranted_iff_no_obstruction (R : X → Y → Prop) (t : ι → X → O)

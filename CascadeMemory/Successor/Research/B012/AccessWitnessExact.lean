@@ -1,5 +1,8 @@
 import Research.B012.WitnessBound
 
+open Choice.Beyond (KWitnessed)
+
+
 /-!
 # B012 critic-1 — exact form of the access-relative witness bound; hypotheses of the
 # minimal-obstruction bridge; what the blocker "duality" adds

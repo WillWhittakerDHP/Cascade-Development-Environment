@@ -1,5 +1,9 @@
 import Research.ReplacementOccupancyMonoid
 
+open B029.TargetTrace (repairRole)
+open B3A13.Replacement (Config install repair roleState)
+
+
 /-!
 # Composition of future equivalences across operation classes (A011 critic-1)
 

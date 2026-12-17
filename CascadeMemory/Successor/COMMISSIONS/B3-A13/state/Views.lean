@@ -3,6 +3,10 @@ import Mathlib.Data.Set.Function
 import Mathlib.Logic.Function.Basic
 import Mathlib.Tactic
 import Cascade.Answer.Field
+import Research.WindowGluing
+
+open Research.WindowGluing (res)
+
 
 /-!
 # B3-A13 · Organizations as questions: what separation actually needs
@@ -152,8 +156,6 @@ namespace Flat
 
 variable {P : Type} {V : P → Type}
 
-/-- Restriction to a subset of constituents. -/
-def res (U : Set P) (g : ∀ p, V p) : ∀ p : U, V p := fun p => g p
 
 /-- **A restriction isolates a condition (among all conditions) iff it sees every constituent**,
 when every constituent can vary. -/

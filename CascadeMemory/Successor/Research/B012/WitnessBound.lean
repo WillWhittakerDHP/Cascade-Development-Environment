@@ -2,6 +2,9 @@ import Research.A009.Obstruct
 import Research.B004.Progress
 import Research.B012.UpperBoundary
 
+open Choice.Beyond (KWitnessed)
+
+
 /-!
 # B012 — the witness bound for access-relative obstructions, and the upper-set bridge
 

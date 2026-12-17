@@ -1,4 +1,8 @@
 import Cascade.Reference
+import COMMISSIONS.«B3-A03».identity.Hybrid
+
+open CascadeResearch.IdentityHybrid (eA flag sA)
+
 
 /-!
 # Critic probe for B3-A02: an anchor-bearer native rival
@@ -24,12 +28,9 @@ namespace CascadeResearch.AttributionCritic
 
 open Cascade Cascade.Reference
 
-def eA (k : Nat) : Nat := 100 + k
-def sA (k : Nat) : Nat := 200 + k
 def cA (k : Nat) : Nat := 300 + k
 def dAbs : Nat := 400
 
-def flag (a : Nat) : Fml := .attrIs a (.d 0) true
 def iff (p q : Fml) : Fml := .and (.or (.not p) q) (.or (.not q) p)
 
 /-- Standing per-candidate couplings (not per claim). -/

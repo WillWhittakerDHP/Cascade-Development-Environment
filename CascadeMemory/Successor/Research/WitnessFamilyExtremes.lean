@@ -1,4 +1,8 @@
 import Mathlib
+import Research.Representatives.Core
+
+open Cascade.Research.Representatives (Poss)
+
 
 /-! # Witness families: extremes, signed join-closure, reuse, withdrawal, negation
 
@@ -23,8 +27,6 @@ open Set
 section Vocabulary
 variable {M Q : Type*} (sat : M → Q → Prop) (Qs : Set Q)
 
-/-- A yes answer is possible when some admitted member witnesses it. -/
-def Poss (A : Set M) (q : Q) : Prop := ∃ x ∈ A, sat x q
 
 /-- The two families give the same existence answers on the question class. -/
 def Same (A B : Set M) : Prop := ∀ q ∈ Qs, Poss sat A q ↔ Poss sat B q

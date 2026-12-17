@@ -1,6 +1,9 @@
 import COMMISSIONS.«B3-A10».histories.Joint
 import Cascade.Relational
 
+open Research.B048.OrderedCuts (proj proj_of_all)
+
+
 /-!
 # B3-A10 · A ladder of "the same present": keys, continuations, contexts and formation
 

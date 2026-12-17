@@ -1,4 +1,8 @@
 import Cascade.Reference.Varying
+import COMMISSIONS.«CE-02».preserved.«formal-placed-exists».Research.PlacedExists
+
+open PlacedExists (Wnone)
+
 
 /-!
 # Critic.Placement — potential vs effective placement vs placement ⇒ existence
@@ -112,7 +116,6 @@ def I0 : InputA := ⟨0, [], [], [], [], []⟩
 
 def qEx : Question := ⟨.tt, .exists_ 7⟩
 
-def Wnone (e : Bool) : World := ⟨fun _ => none, fun _ => e, fun _ _ => false⟩
 
 theorem adm_Wnone (A : Atoms) (e : Bool) : AdmissibleA A I0 (Wnone e) :=
   ⟨fun d => by simp [InputA.candOf, I0, Wnone], fun d b hd => by simp [I0] at hd,

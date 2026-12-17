@@ -1,4 +1,8 @@
 import Cascade.Assembly
+import Research.B001.LocalAmalg
+
+open B001.Local (FieldEqQ)
+
 
 /-!
 # RR-14 lead: field locality for ANY single question, over all evidences, forces amalgamation
@@ -18,11 +22,6 @@ open Cascade.Assembly Cascade.Answer Cascade.Family
 
 variable {M X Y I A : Type} {Γ : Set M}
 
-/-- The field equation for the question `q ∘ ins` under evidences `i`, `o`. -/
-def FieldEqQ (S : PreSurgery Γ X Y I) (q : X → A) (i : X → Prop) (o : Y → Prop) : Prop :=
-  Field (restrict Γ (fun m => i (S.ins m) ∧ o (S.out m))) (q ∘ S.ins) =
-    ⋃ v ∈ {v | ∃ m ∈ Γ, o (S.out m) ∧ S.κ (S.out m) = v},
-      Field (restrict Γ (fun m => i (S.ins m) ∧ S.ι (S.ins m) = v)) (q ∘ S.ins)
 
 /-- **For every question, universal field locality is equivalent to amalgamation.** -/
 theorem fieldEq_q_iff_amalg (S : PreSurgery Γ X Y I) (q : X → A) :

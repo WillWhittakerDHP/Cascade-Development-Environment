@@ -1,5 +1,9 @@
 import Research.Choice.Describable
 import Research.A009Copy.Settle
+import Research.RelativeSplitThreeCoords
+
+open RelativeSplit.Bool3 (fin3_cases)
+
 
 /-!
 # Choice.Describability — describability by *obstructions* vs by arbitrary parts of Γ
@@ -109,7 +113,6 @@ def t (i : Fin 3) (x : Fin 4) : Fin 4 :=
 theorem not_mem_of_c {S : Set (Fin 4)} {a b : Fin 4} (ha : a ∈ S) (hb : b ∈ S) (h : c a ≠ c b) :
     S ∉ mentionSome R := fun ⟨_, hy⟩ => h ((hy a ha).trans (hy b hb).symm)
 
-theorem fin3_cases : ∀ j : Fin 3, j = 0 ∨ j = 1 ∨ j = 2 := by decide
 
 /-- One reading suffices exactly with the reporting test. -/
 theorem settleable_one_iff (J : Set (Fin 3)) : Settleable R t J 1 Set.univ ↔ 2 ∈ J := by

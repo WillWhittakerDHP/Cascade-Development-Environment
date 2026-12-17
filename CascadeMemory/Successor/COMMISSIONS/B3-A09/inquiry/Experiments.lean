@@ -1,6 +1,11 @@
 import Cascade.Observation
 import Cascade.Abstraction
 import Mathlib.Tactic
+import Research.B007.Missing
+
+open B007.Missing.B1 (coordObs)
+open B007.Missing.B2 (Strategy dObs dQ dStep transcript)
+
 
 /-!
 # Experiments, inputs, adaptivity and model alternatives (B3-A09, Phase A, on locked N-r2)
@@ -81,8 +86,6 @@ theorem more_informative_iff {O₁ O₂ : Type} (Γ : Set M) (o₁ : M → O₁)
     (∀ (B : Type) (q : M → B), Resolves Γ o₂ q → Resolves Γ o₁ q) ↔ Resolves Γ o₁ o₂ :=
   ⟨fun h => h O₂ o₂ (resolves_self o₂), fun h _ _ hq => h.trans hq⟩
 
-/-- Two experiments each read one coordinate. -/
-def coordObs (e : Bool) (m : Bool × Bool) : Bool := if e then m.1 else m.2
 
 /-- **A single experiment can be strictly weaker than the joint record.** -/
 theorem single_strictly_weaker :
@@ -100,15 +103,6 @@ theorem single_strictly_weaker :
     · have := he (false, true) trivial (false, false) trivial (by simp [coordObs])
       simp at this
 
-/-- An adaptive strategy: run an experiment and continue according to its outcome. -/
-inductive Strategy (E O : Type) where
-  | stop : Strategy E O
-  | run : E → (O → Strategy E O) → Strategy E O
-
-/-- The transcript of a strategy on a unit whose state may be changed by each experiment. -/
-def transcript (step : E → M → M) (obs : E → M → O) : Strategy E O → M → List O
-  | .stop, _ => []
-  | .run e k, m => obs e m :: transcript step obs (k (obs e m)) (step e m)
 
 /-- With repeatable experiments every adaptive transcript is a function of the joint record. -/
 theorem transcript_factors_joint (obs : E → M → O) (σ : Strategy E O) :
@@ -133,20 +127,6 @@ theorem adaptive_le_joint_of_repeatable {Γ : Set M} {obs : E → M → O} {q : 
 State `(a, b, c)`.  Test `0` reads `a` harmlessly.  Test `1` reads `b` and destroys `c`;
 test `2` reads `c` and destroys `b`.  The question: "if `a` then `b` else `c`". -/
 
-/-- The three tests' readings. -/
-def dObs : Fin 3 → Bool × Bool × Bool → Bool
-  | 0, m => m.1
-  | 1, m => m.2.1
-  | 2, m => m.2.2
-
-/-- The three tests' effects on the unit. -/
-def dStep : Fin 3 → Bool × Bool × Bool → Bool × Bool × Bool
-  | 0, m => m
-  | 1, m => (m.1, m.2.1, false)
-  | 2, m => (m.1, false, m.2.2)
-
-/-- The question. -/
-def dQ (m : Bool × Bool × Bool) : Bool := if m.1 then m.2.1 else m.2.2
 
 /-- The adaptive plan: read `a`, then read whichever of `b`, `c` matters. -/
 def dPlan : Strategy (Fin 3) Bool :=

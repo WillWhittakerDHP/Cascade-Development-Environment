@@ -1,5 +1,6 @@
 import Research.B005.RestrictionFutures
 import Cascade.Support
+import Research.B005.Compression
 
 /-!
 # B005 critic-2 probes on RestrictionFutures (and the bridge to WithdrawalSurvival)
@@ -24,31 +25,6 @@ theorem eq_fst_image_Delta {W B : Type} (q : W → B) {Γ : Set W} (h : (Delta q
     · exact ⟨(x, a), ⟨hx, ha, hxa⟩, rfl⟩
   · rintro ⟨p, hp, rfl⟩; exact hp.1
 
-/-- **P1.** Under arbitrary evidence restriction, two families have the same `q`-future iff they are
-equal or both already resolve `q`.  The pair catalogue `Δ_q` is thus equivalent to the invariant
-"`Γ` itself, unless `Γ` resolves". -/
-theorem rfut_partIssue_iff_eq_or_resolved {W B : Type} (q : W → B) (Γ Γ' : Set W) :
-    RFut (partIssue q) Γ Γ' ↔ Γ = Γ' ∨ (Γ ∈ partIssue q ∧ Γ' ∈ partIssue q) := by
-  by_cases hB : Nonempty B
-  swap
-  · have hW : ∀ s : Set W, s = ∅ := fun s =>
-      Set.eq_empty_iff_forall_notMem.2 fun w _ => hB ⟨q w⟩
-    rw [hW Γ, hW Γ']
-    exact ⟨fun _ => Or.inl rfl, fun _ => (rfut_equivalence _).refl _⟩
-  rw [rfut_partIssue_iff, mem_partIssue_iff_Delta, mem_partIssue_iff_Delta]
-  constructor
-  · intro h
-    rcases (Delta q Γ).eq_empty_or_nonempty with h0 | hne
-    · exact Or.inr ⟨h0, h ▸ h0⟩
-    · left
-      have e1 := eq_fst_image_Delta q hne
-      have hne' : (Delta q Γ').Nonempty := h ▸ hne
-      have e2 := eq_fst_image_Delta q hne'
-      rw [h] at e1
-      exact e1.trans e2.symm
-  · rintro (rfl | ⟨h1, h2⟩)
-    · rfl
-    · rw [h1, h2]
 
 /-! ## P2. Downward closure is necessary in `rfut_iff_Obs_eq` -/
 

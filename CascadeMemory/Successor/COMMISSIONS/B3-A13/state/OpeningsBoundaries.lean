@@ -1,5 +1,8 @@
 import COMMISSIONS.«B3-A13».state.Openings
 
+open B027.HistoryRecords.B3A13Copy (before lawful present)
+
+
 /-!
 # RR-15 critic-3: boundary checks on Openings.lean
 

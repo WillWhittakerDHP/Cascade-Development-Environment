@@ -1,4 +1,5 @@
 import Research.B012.UpperBoundary
+import Research.UpperSetCertificates
 
 /-!
 # B013 — `UpperSetCertificates` statements as corollaries of B012's `UpperBoundary`
@@ -25,34 +26,6 @@ variable {α : Type*} [Fintype α] [DecidableEq α]
 theorem boundary_eq (U : Set (Finset α)) :
     B012.UpperBoundary.boundary U = {K | Minimal (· ∈ U) K} ∪ {K | Maximal (· ∉ U) K} := rfl
 
-/-- `UpperSetCertificates.exists_minimal_subset`, from `exists_minimal_le_of_mem`. -/
-theorem exists_minimal_subset (U : Set (Finset α)) {s : Finset α} (hs : s ∈ U) :
-    ∃ m, m ⊆ s ∧ Minimal (· ∈ U) m := by
-  obtain ⟨m, hm, hms⟩ := B012.UpperBoundary.exists_minimal_le_of_mem hs
-  exact ⟨m, hms, hm⟩
-
-/-- `UpperSetCertificates.exists_maximal_supset`, from `exists_le_maximal_of_not_mem`. -/
-theorem exists_maximal_supset (U : Set (Finset α)) {s : Finset α} (hs : s ∉ U) :
-    ∃ M, s ⊆ M ∧ Maximal (· ∉ U) M := by
-  obtain ⟨M, hM, hsM⟩ := B012.UpperBoundary.exists_le_maximal_of_not_mem hs
-  exact ⟨M, hsM, hM⟩
-
-/-- `UpperSetCertificates.witness_bound`, from `exists_minimal_le_of_mem`. -/
-theorem witness_bound (U : Set (Finset α)) (k : ℕ)
-    (hk : ∀ m, Minimal (· ∈ U) m → m.card ≤ k) {s : Finset α} (hs : s ∈ U) :
-    ∃ t, t ⊆ s ∧ t ∈ U ∧ t.card ≤ k := by
-  obtain ⟨m, hm, hms⟩ := B012.UpperBoundary.exists_minimal_le_of_mem hs
-  exact ⟨m, hms, hm.prop, hk m hm⟩
-
-/-- `UpperSetCertificates.isUpperSet_diff_minimal`, the B012 lemma of the same name. -/
-theorem isUpperSet_diff_minimal {U : Set (Finset α)} (hU : IsUpperSet U) {m : Finset α}
-    (hm : Minimal (· ∈ U) m) : IsUpperSet (U \ {m}) :=
-  B012.UpperBoundary.isUpperSet_diff_minimal hU hm
-
-/-- `UpperSetCertificates.isUpperSet_insert_maximal`, the B012 lemma of the same name. -/
-theorem isUpperSet_insert_maximal {U : Set (Finset α)} (hU : IsUpperSet U) {M : Finset α}
-    (hM : Maximal (· ∉ U) M) : IsUpperSet (insert M U) :=
-  B012.UpperBoundary.isUpperSet_insert_maximal hU hM
 
 /-- Pointwise agreement on `T` is agreement of the traces on `T`. -/
 theorem agree_iff_inter_eq (U V T : Set (Finset α)) :

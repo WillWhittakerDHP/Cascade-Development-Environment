@@ -1,4 +1,8 @@
 import Mathlib
+import Research.ReaderLoading
+
+open ReaderLoading (Cons Rd St W rport wport)
+
 
 /-!
 # Value preservation versus port-state preservation for an affine writer (B044 critic-1)
@@ -18,13 +22,6 @@ namespace ReaderPortState
 
 variable {K : Type} [Field K]
 
-def W (E R : K) : Set (K × K) := {p | p.1 = E - R * p.2}
-def Rd (g : K) : Set (K × K) := {p | p.2 = g * p.1}
-abbrev St (K : Type) := K × K × K
-def wport (m : St K) : K × K := (m.1, m.2.1)
-def rport (m : St K) : K × K := (m.1, m.2.2)
-def Cons (E R g : K) : Set (St K) :=
-  {m | wport m ∈ W E R ∧ rport m ∈ Rd g ∧ m.2.1 = m.2.2}
 
 variable [LinearOrder K] [IsStrictOrderedRing K]
 

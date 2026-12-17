@@ -1,3 +1,6 @@
+import Research.CrossedCutsCensus
+open CrossedCutsCensus (popcount)
+
 /-!
 # Mixed-radix census for vtv682xs §5 (B061 critic-1)
 
@@ -9,13 +12,6 @@ and classified as type I (x ∈ H_P(Y) ∩ H_Q(N)) or otherwise.
 -/
 namespace CrossedCutsMixed
 
-def popcount (m : Nat) : Nat := Id.run do
-  let mut c := 0
-  let mut x := m
-  while x > 0 do
-    c := c + x % 2
-    x := x / 2
-  return c
 
 def digits (rad : List Nat) (x : Nat) : List Nat :=
   match rad with

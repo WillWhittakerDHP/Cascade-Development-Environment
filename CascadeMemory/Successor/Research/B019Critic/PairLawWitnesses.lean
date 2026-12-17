@@ -1,5 +1,10 @@
 import Mathlib
 import Cascade.Relational
+import Research.B019.ConstrainedContainment
+import Research.B019.UnionContainment
+
+open WholeContainment (Faithful PairLaw mem_unionF unionF)
+
 
 /-!
 # Critic witnesses for B019 (union containment, pair law, exchange)
@@ -22,16 +27,6 @@ universe u
 section Defs
 variable {G : Type u} [Preorder G]
 
-def Faithful {U : Type u} (F : G → Set U) : Prop := ∀ g h : G, g ≤ h ↔ F g ⊆ F h
-
-def unionF {U : Type u} (F : G → Set U) (L : Set G) : Set U := ⋃ g ∈ L, F g
-
-theorem mem_unionF {U : Type u} {F : G → Set U} {L : Set G} {x : U} :
-    x ∈ unionF F L ↔ ∃ g ∈ L, x ∈ F g := by
-  simp [unionF]
-
-def PairLaw {U : Type u} (F : G → Set U) : Prop :=
-  ∀ (g h : G) (a b : U), a ≠ b → a ∈ F g → b ∈ F g → a ∈ F h → b ∈ F h → g = h
 
 end Defs
 

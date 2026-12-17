@@ -1,5 +1,9 @@
 import Mathlib
 import Research.Organized.ResponseWarrants
+import Research.Organized.FeedbackBalance
+
+open RR18.FeedbackBalance.Fibre (Balance U k)
+
 
 /-!
 # The scalar feedback fibre theorem as an instance of the drive-separating parametrization
@@ -32,14 +36,6 @@ noncomputable section
 
 variable (p : ℝ ≃ ℝ) (t : ℝ → ℝ) (h : ℝ)
 
-/-- Copy of `RR18.FeedbackBalance.Fibre.k`. -/
-def k (e : ℝ) : ℝ := p.symm (t e)
-
-/-- Copy of `RR18.FeedbackBalance.Fibre.U`. -/
-def U (e : ℝ) : ℝ := e + h * k p t e
-
-/-- Copy of `RR18.FeedbackBalance.Fibre.Balance`. -/
-def Balance (u s : ℝ) : Prop := p s = t (u - h * s)
 
 /-! ## 1. Balance coordinates are not drive-separating -/
 

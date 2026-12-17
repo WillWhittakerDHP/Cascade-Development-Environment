@@ -1,4 +1,10 @@
 import Research.A005.SchemaResolves
+import Research.B003.Refinement
+import Research.B006.ExperimentOrder
+
+open B003.Refinement (Confused)
+open B006.ExperimentOrder (cell)
+
 
 /-!
 # A005 follow-up — schema flags against the residual pair catalogue
@@ -63,9 +69,6 @@ namespace Residual
 
 variable {M B C A : Type}
 
-/-- Verbatim restatement of `B003.Refinement.Confused`. -/
-def Confused (Γ : Set M) (s : M → B) (q : M → A) (x y : M) : Prop :=
-  x ∈ Γ ∧ y ∈ Γ ∧ s x = s y ∧ q x ≠ q y
 
 /-- contributes: `o` separates some confused pair. -/
 def Contributes (Γ : Set M) (s : M → B) (q : M → A) (o : M → C) : Prop :=
@@ -164,8 +167,6 @@ theorem contributes_iff_field {Γ : Set M} {s : M → B} {q : M → A} {o : M �
 
 /-! ### (e) nonconstant `s`: cellwise -/
 
-/-- The `s`-cell of outcome `b`. -/
-def cell (Γ : Set M) (s : M → B) (b : B) : Set M := {m | m ∈ Γ ∧ s m = b}
 
 theorem completes_iff_cells {Γ : Set M} {s : M → B} {q : M → A} {o : M → C} :
     Completes Γ s q o ↔ ∀ b, Resolves (cell Γ s b) o q := by

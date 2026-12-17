@@ -1,4 +1,8 @@
 import Research.B007.Missing
+import Cascade.Family
+
+open Cascade.Family (restrict_restrict)
+
 
 /-!
 # B007 · Exact conditions for when an edit reaches the family
@@ -130,11 +134,6 @@ theorem edit_trichotomy (Γ₀ : Set M) (cond cond' : M → Prop) :
   · rintro ⟨h, m, hm, hc, hc'⟩
     exact ⟨h, fun H => hc' ((H m hm).2 hc)⟩
 
-/-- Restricting twice is restricting once by the conjunction. -/
-theorem restrict_restrict (Γ : Set M) (p q : M → Prop) :
-    restrict (restrict Γ p) q = restrict Γ (fun m => p m ∧ q m) := by
-  ext m
-  exact ⟨fun ⟨⟨hm, hp⟩, hq⟩ => ⟨hm, hp, hq⟩, fun ⟨hm, hp, hq⟩ => ⟨⟨hm, hp⟩, hq⟩⟩
 
 theorem restrict_congr {Γ : Set M} {p q : M → Prop} (h : ∀ m ∈ Γ, p m ↔ q m) :
     restrict Γ p = restrict Γ q :=

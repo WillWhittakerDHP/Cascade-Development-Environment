@@ -1,5 +1,10 @@
 import Cascade.Support
 import Mathlib.Tactic
+import Research.B1B90.Relevance
+
+open B1B90.Relevance (Determines determines_univ)
+open B1B90.Relevance.Diag (DD det_single ff not_det_empty)
+
 
 /-!
 # B1-A05 — relevance on a correlated family is §9.4 support theory (the pair encoding)
@@ -34,9 +39,6 @@ def base : Set ((ι → β) × (ι → β)) := {xy | xy.1 ∈ D ∧ xy.2 ∈ D �
 /-- Premise `i`: the pair agrees at `i`. -/
 def prem (i : ι) (xy : (ι → β) × (ι → β)) : Prop := xy.1 i = xy.2 i
 
-/-- `J` determines `f` on `D`. -/
-def Determines (J : Set ι) : Prop :=
-  ∀ x ∈ D, ∀ y ∈ D, (∀ i ∈ J, x i = y i) → f x = f y
 
 variable {D f}
 
@@ -49,11 +51,6 @@ theorem excludes_iff_determines (J : Set ι) :
   · rintro h ⟨x, y⟩ ⟨⟨hx, hy, hne⟩, hJ⟩ -
     exact hne (h x hx y hy hJ)
 
-/-- The full coordinate set determines `f`. -/
-theorem determines_univ : Determines D f Set.univ := by
-  intro x _ y _ h
-  have : x = y := funext fun i => h i trivial
-  rw [this]
 
 /-- **Supports are the minimal determining sets.** -/
 theorem isSupport_iff_minimal (S : Set ι) :
@@ -88,23 +85,6 @@ end General
 
 namespace Diag
 
-def DD : Set (Fin 2 → Bool) := {x | x 0 = x 1}
-def ff : (Fin 2 → Bool) → Bool := fun x => x 0
-
-theorem det_single (i : Fin 2) : Determines DD ff {i} := by
-  intro x hx y hy h
-  have hxi := h i rfl
-  change x 0 = x 1 at hx
-  change y 0 = y 1 at hy
-  change x 0 = y 0
-  fin_cases i
-  · exact hxi
-  · rw [hx, hy]; exact hxi
-
-theorem not_det_empty : ¬ Determines DD ff ∅ := by
-  intro h
-  have := h (fun _ => true) rfl (fun _ => false) rfl (fun _ h => absurd h (Set.notMem_empty _))
-  simp [ff] at this
 
 /-- No coordinate is essential: no single flip stays inside `DD`. -/
 theorem none_essential (i : Fin 2) :

@@ -1,5 +1,9 @@
 import Mathlib
 import Research.Observability.ShiftPlateau
+import COMMISSIONS.«B3-A06».observability.Linear
+
+open B3A06.Linear (Unob hist)
+
 
 /-!
 # Bridge from `RR18.ShiftPlateau` to the B3-A06 linear observability vocabulary
@@ -32,13 +36,6 @@ section Copied
 
 variable {K V W : Type} [Field K] [AddCommGroup V] [Module K V] [AddCommGroup W] [Module K W]
 
-/-- Verbatim copy of `B3A06.Linear.hist`. -/
-def hist (A : Module.End K V) (C : V →ₗ[K] W) (N : ℕ) (x : V) : Fin N → W :=
-  fun k => C ((A ^ (k : ℕ)) x)
-
-/-- Verbatim copy of `B3A06.Linear.Unob`. -/
-def Unob (A : Module.End K V) (C : V →ₗ[K] W) (N : ℕ) (x : V) : Prop :=
-  ∀ k < N, C ((A ^ k) x) = 0
 
 end Copied
 

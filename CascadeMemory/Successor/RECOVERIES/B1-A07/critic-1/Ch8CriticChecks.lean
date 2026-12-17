@@ -1,4 +1,8 @@
 import Cascade.Answer.Readings
+import RECOVERIES.«B1-A07».ReadingFields
+
+open B1A07 (InertExtension)
+
 
 /-!
 # B1-A07 critic-1: checks on the Chapter 8 records
@@ -93,13 +97,6 @@ theorem iInter_relative_ne_forced_of_empty :
   obtain ⟨x, hb, -⟩ := h1
   exact hb
 
-/-- `T` extends `S` by inert members (verbatim from `B1A07.InertExtension`). -/
-structure InertExtension (S T : Space X Sig A) : Prop where
-  within : T.within = S.within
-  cons : T.cons = S.cons
-  ans : T.ans = S.ans
-  base_le : ∀ x, S.base x → T.base x
-  inert : ∀ x, T.base x → ¬ S.base x → (∃ σ, S.within x σ) ∧ ∀ σ, S.within x σ → ¬ S.cons x σ
 
 /-- Old stratum `{false}`; the new member `true` admits only the meaning `false` and fails the
 constraints under it, but satisfies them under the out-of-contract meaning `true`. -/

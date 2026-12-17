@@ -4,6 +4,11 @@ import COMMISSIONS.«B3-A13».state.Replacement
 import COMMISSIONS.«B3-A13».state.Bridge
 import COMMISSIONS.«B3-A13».state.PriorRestrictedSufficiency
 import Mathlib.Algebra.Module.Submodule.Ker
+import Research.B027.HistoryRecords
+
+open B027.HistoryRecords.B3A13Copy (before constant_on_iff lawful pred present present_sufficient_on_grounds_iff)
+open B029.TargetTrace (repairRole)
+
 
 /-!
 # B3-A13 · Openings (RR-15 formalizer-4)
@@ -37,24 +42,6 @@ namespace B3A13.Change
 
 variable {W : Type}
 
-/-- The possible predecessors of `w'` under the law `τ`. -/
-def pred (τ : W → W → Prop) (w' : W) : Set W := {w | τ w w'}
-
-/-- A ground is constant on a set (wholly contains it or misses it) iff membership agrees
-across the set. -/
-theorem constant_on_iff (S ψ : Set W) :
-    (S ⊆ ψ ∨ S ∩ ψ = ∅) ↔ ∀ w ∈ S, ∀ v ∈ S, (w ∈ ψ ↔ v ∈ ψ) := by
-  constructor
-  · rintro (h | h) w hw v hv
-    · exact ⟨fun _ => h hv, fun _ => h hw⟩
-    · have hn := Set.eq_empty_iff_forall_notMem.mp h
-      exact ⟨fun hwψ => absurd ⟨hw, hwψ⟩ (hn w), fun hvψ => absurd ⟨hv, hvψ⟩ (hn v)⟩
-  · intro h
-    by_cases hex : ∃ w ∈ S, w ∈ ψ
-    · obtain ⟨w, hw, hwψ⟩ := hex
-      exact Or.inl fun v hv => (h w hw v hv).mp hwψ
-    · simp only [not_exists, not_and] at hex
-      exact Or.inr (Set.eq_empty_iff_forall_notMem.mpr fun v hv => hex v hv.1 hv.2)
 
 /-- **Joint relaxation (prior and grounds), pointwise form.**  Over history attributions whose
 past lies in the prior `A₀`, the present determines the effect of every ground in `Ψ` iff each
@@ -97,19 +84,6 @@ theorem present_sufficient_on_grounds_iff' (τ : W → W → Prop) (A₀ : Set W
     intro H H' hH hH' hp ψ hψ
     exact Set.Subset.antisymm (key H H' hH hH' hp ψ hψ) (key H' H hH' hH hp.symm ψ hψ)
 
-/-- **Joint relaxation (item 1b), in the card's form**: restricted to the prior `A₀` and the
-family `Ψ`, the present suffices iff every ground in `Ψ` is constant on each `A₀ ∩ pred τ w'`. -/
-theorem present_sufficient_on_grounds_iff (τ : W → W → Prop) (A₀ : Set W) (Ψ : Set (Set W)) :
-    (∀ H H' : Set (W × W), H ⊆ lawful τ ∩ before A₀ → H' ⊆ lawful τ ∩ before A₀ →
-        present H = present H' →
-        ∀ ψ ∈ Ψ, present (H ∩ before ψ) = present (H' ∩ before ψ)) ↔
-      (∀ ψ ∈ Ψ, ∀ w', A₀ ∩ pred τ w' ⊆ ψ ∨ A₀ ∩ pred τ w' ∩ ψ = ∅) := by
-  rw [present_sufficient_on_grounds_iff']
-  refine forall₂_congr fun ψ _ => forall_congr' fun w' => ?_
-  rw [constant_on_iff]
-  constructor
-  · intro h w hw v hv; exact h w hw.1 v hv.1 hw.2 hv.2
-  · intro h w hw v hv htw htv; exact h w ⟨hw, htw⟩ v ⟨hv, htv⟩
 
 /-- **w33xyqtz, proved as stated** (the prior is everything): over all lawful history
 attributions, the present determines the effect of every ground in `Ψ` iff each ground in `Ψ` is
@@ -533,7 +507,7 @@ theorem not_separates : ¬ Separates S coord := by
 /-- **No family of proper windows separates `S`** (every proper restriction, at once). -/
 theorem proper_windows_not_separate :
     ¬ Separates S (fun (U : {U : Set (Fin 2) // U ≠ Set.univ}) (g : Fin 2 → Bool) =>
-      Flat.res (V := fun _ => Bool) U.1 g) := by
+      Research.WindowGluing.res (V := fun _ => Bool) U.1 g) := by
   rw [separates_iff_isolating]
   intro h
   obtain ⟨⟨U, hU⟩, hiso⟩ := h (fun _ => false) (by simp [S])
@@ -543,10 +517,10 @@ theorem proper_windows_not_separate :
     exact hU (Set.eq_univ_of_forall hc)
   have hS : Function.update (fun _ : Fin 2 => false) p true ∈ S := by
     fin_cases p <;> simp [S]
-  have hres : Flat.res (V := fun _ => Bool) U (Function.update (fun _ : Fin 2 => false) p true) =
-      Flat.res (V := fun _ => Bool) U (fun _ => false) := by
+  have hres : Research.WindowGluing.res (V := fun _ => Bool) U (Function.update (fun _ : Fin 2 => false) p true) =
+      Research.WindowGluing.res (V := fun _ => Bool) U (fun _ => false) := by
     funext q
-    simp only [Flat.res]
+    simp only [Research.WindowGluing.res]
     rw [Function.update_of_ne]
     rintro rfl; exact hp q.2
   have := congrFun (hiso _ hS hres) p
@@ -668,7 +642,7 @@ theorem coord_boundaries :
 
 end B3A13.Views
 
-#print axioms B3A13.Change.present_sufficient_on_grounds_iff
+#print axioms B027.HistoryRecords.B3A13Copy.present_sufficient_on_grounds_iff
 #print axioms B3A13.Change.present_sufficient_grounds_iff
 #print axioms B3A13.Change.present_sufficient_on_iff_of_grounds
 #print axioms B3A13.Change.present_sufficient_iff_of_grounds

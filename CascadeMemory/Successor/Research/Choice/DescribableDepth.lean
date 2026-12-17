@@ -1,6 +1,9 @@
 import Research.Choice.Describable
 import Research.Choice.TransversalCritiqueDepth
 
+open Choice.TransversalCritique (Ind)
+
+
 /-!
 # Choice.Describability at bounded allowance: the four-point witness, and critic-1's conjecture
 
@@ -154,8 +157,6 @@ def t (i : Fin 6) (x : Pt) : Bool × Bool :=
 /-- The family: menus settling within two readings. -/
 def F : Set (Set (Fin 6)) := {M | Settleable R t M 2 Set.univ}
 
-/-- The indicator menu. -/
-def Ind : Set (Fin 6) := {i | 2 ≤ i.val}
 
 theorem mem_R_of {S : Set Pt} (h : ∀ x ∈ S, ∀ y ∈ S, x.1 = y.1) : S ∈ mentionSome R := by
   rw [mem_mentionSome_iff]

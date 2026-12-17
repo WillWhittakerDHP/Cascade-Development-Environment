@@ -1,4 +1,8 @@
 import Mathlib
+import Research.FlatHPEditBridge
+
+open FlatHPEditBridge (ModHP OrigHP UpdHP cfg)
+
 
 /-!
 # Original, updated and modified Halpern–Pearl causation in a flat root-copy model
@@ -30,23 +34,6 @@ namespace RR18.FlatHalpernPearl
 
 variable {ι : Type} [Fintype ι] [DecidableEq ι]
 
-/-- Configuration after setting `X_i := v` and `W := w`; all other roots keep their actual values. -/
-def cfg (a : ι → Bool) (i : ι) (v : Bool) (W : Finset ι) (w : ι → Bool) : ι → Bool :=
-  fun j => if j = i then v else if j ∈ W then w j else a j
-
-/-- Original HP (AC1, AC2(a), AC2(b)) for the singleton `X_i = a i`. -/
-def OrigHP (C : (ι → Bool) → Bool) (a : ι → Bool) (i : ι) : Prop :=
-  C a = true ∧ ∃ W : Finset ι, i ∉ W ∧ ∃ w : ι → Bool, ∃ v : Bool,
-    C (cfg a i v W w) = false ∧ C (cfg a i (a i) W w) = true
-
-/-- Updated HP (AC1, AC2(a), AC2(bᵘ)): every sub-contingency `W' ⊆ W` keeps `C` at the actual `X_i`. -/
-def UpdHP (C : (ι → Bool) → Bool) (a : ι → Bool) (i : ι) : Prop :=
-  C a = true ∧ ∃ W : Finset ι, i ∉ W ∧ ∃ w : ι → Bool, ∃ v : Bool,
-    C (cfg a i v W w) = false ∧ ∀ W' ⊆ W, C (cfg a i (a i) W' w) = true
-
-/-- Modified HP (AC1, AC2(aᵐ)): the contingency fixes `W` at its actual values. -/
-def ModHP (C : (ι → Bool) → Bool) (a : ι → Bool) (i : ι) : Prop :=
-  C a = true ∧ ∃ W : Finset ι, i ∉ W ∧ ∃ v : Bool, C (cfg a i v W a) = false
 
 /-! Verbatim copies from `B3A08.Contribution` (with `X := fun _ => Bool`). -/
 

@@ -3,6 +3,9 @@ import Research.RelativeSplitThreeCoords
 import Research.CrossedCuts
 import Research.ProductHullTest
 
+open RR18.SplittingClosure (Agree RelSplits)
+
+
 /-!
 # Deciding between rival AND and OR roots (card vtv682xs)
 
@@ -499,7 +502,7 @@ theorem hull_iff (D : Set (∀ i, X i)) (x : ∀ i, X i) :
     · exact ⟨z, hz, e.symm⟩
 
 /-- An AND completion along the restrictions exists iff the passing set relatively splits
-along `blk` (`B3A08.Critic.RelSplits`). -/
+along `blk` (`RR18.SplittingClosure.RelSplits`). -/
 theorem andRoot_iff_relSplits (Γ : Set (∀ i, X i)) (T : (∀ i, X i) → Bool) :
     AndRoot (res blk true) (res blk false) Γ T ↔ RelSplits blk Γ {x | T x = true} := by
   rw [relSplits_iff_hull, andRoot_iff_hull]

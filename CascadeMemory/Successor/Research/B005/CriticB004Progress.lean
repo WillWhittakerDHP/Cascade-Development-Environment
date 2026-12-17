@@ -1,5 +1,8 @@
 import Research.B004.Progress
 
+open Choice.Beyond (KWitnessed)
+
+
 /-!
 # B005 critic-1: probes on B004's OverlapResolution / Progress
 

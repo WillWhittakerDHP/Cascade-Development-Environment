@@ -4,6 +4,9 @@ import Cascade.Verdict
 import Cascade.Relational
 import Mathlib.Tactic.FinCases
 
+open Cascade.Relational.Separations (f)
+
+
 /-!
 # G9R-C scratch — two recovery checks over Version N's own definitions
 
@@ -180,8 +183,6 @@ theorem entryExit_of_fibreReach {f : α → β} {R : α → α → Prop} (h : Fi
 namespace Chain
 /-- The directed chain `0 → 1 → 2 → 3`. -/
 def R : Fin 4 → Fin 4 → Prop := fun a b => a.val + 1 = b.val
-/-- Merge the two middle nodes. -/
-def f : Fin 4 → Fin 3 := fun a => if a = 0 then 0 else if a = 3 then 2 else 1
 
 theorem reach_mono {a b : Fin 4} (h : Relation.ReflTransGen R a b) : a.val ≤ b.val := by
   induction h with

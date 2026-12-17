@@ -93,7 +93,6 @@ theorem not_agree_delMenu_two : ¬ Agree (delMenu 2) U₁ U₂ := by
   have hm : ({0} : F3) ∈ (delMenu 2 : Set F3) := show ({0}ᶜ : F3).card ≤ 2 by decide
   exact differ_at_zero.2 ((h {0} hm).1 differ_at_zero.1)
 
-theorem retEx_A_is_pair_deletion : retEx {0} = ({1, 2} : F3)ᶜ := by decide
 
 /-! ## 4. `Destructive` does not presuppose warrant at the full set -/
 

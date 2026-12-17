@@ -1,4 +1,8 @@
 import Mathlib.Tactic
+import COMMISSIONS.«B3-A10».histories.Runs
+
+open CascadeResearch.Histories (LTS Run Run.cons Run.nil)
+
 
 /-!
 # A010 · Courses between observed endpoints: elapsed time, repeatability, and revised evidence
@@ -130,19 +134,6 @@ end Alternating
 section Repeat
 variable {X L : Type}
 
-/-- A labelled transition system and its runs. -/
-structure LTS (X L : Type) where
-  step : X → L → X → Prop
-
-inductive Run (S : LTS X L) : X → List L → X → Prop
-  | nil (x : X) : Run S x [] x
-  | cons {x y z : X} {a : L} {w : List L} : S.step x a y → Run S y w z → Run S x (a :: w) z
-
-theorem Run.append {S : LTS X L} {x y z : X} {u v : List L} (h₁ : Run S x u y)
-    (h₂ : Run S y v z) : Run S x (u ++ v) z := by
-  induction h₁ with
-  | nil => simpa using h₂
-  | cons hs _ ih => exact Run.cons hs (ih h₂)
 
 /-- The word **permits** a passage out of `C` and back. -/
 def Permits (S : LTS X L) (C : X → Prop) (x : X) (w : List L) : Prop :=

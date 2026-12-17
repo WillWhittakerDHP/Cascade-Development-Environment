@@ -1,4 +1,10 @@
 import Cascade.Assembly
+import B1B91.Lex1Probes
+import Research.B001.LocalAmalg
+
+open B001.Local (FieldEqQ)
+open B1B91Lex (prodS)
+
 
 /-!
 # RR-13 critic-2: independent checks of RR-14 Chapter 10 records
@@ -17,11 +23,6 @@ open Cascade.Assembly Cascade.Answer Cascade.Family
 
 variable {M X Y I A : Type} {Γ : Set M}
 
-/-- Same as RR-14's `FieldEqQ`. -/
-def FieldEqQ (S : PreSurgery Γ X Y I) (q : X → A) (i : X → Prop) (o : Y → Prop) : Prop :=
-  Field (restrict Γ (fun m => i (S.ins m) ∧ o (S.out m))) (q ∘ S.ins) =
-    ⋃ v ∈ {v | ∃ m ∈ Γ, o (S.out m) ∧ S.κ (S.out m) = v},
-      Field (restrict Γ (fun m => i (S.ins m) ∧ S.ι (S.ins m) = v)) (q ∘ S.ins)
 
 /-- (Q) A constant question, trivial inside evidence, EVERY outside evidence: the equation holds on
 the diagonal, which does not amalgamate. So non-necessity is not confined to a fixed pair. -/
@@ -66,9 +67,6 @@ theorem amalg_of_fdout (S : PreSurgery Γ X Y I)
     unfold val; rw [he, S.compat m' hm']
   exact ⟨m, hm, rfl, hf m hm m' hm' hv⟩
 
-/-- (FD) Full product over a one-point interface. -/
-def prodS : PreSurgery (Set.univ : Set (Bool × Bool)) Bool Bool Unit :=
-  ⟨Prod.fst, Prod.snd, fun _ => (), fun _ => (), fun _ _ => rfl⟩
 
 theorem prod_amalg_no_fd :
     Amalg prodS ∧ ¬ (∀ m ∈ (Set.univ : Set (Bool × Bool)), ∀ m' ∈ (Set.univ : Set (Bool × Bool)),

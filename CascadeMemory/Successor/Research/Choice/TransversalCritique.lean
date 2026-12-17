@@ -1,5 +1,10 @@
 import Research.Choice.Transversal
 import Research.A009Copy.Settle
+import Research.Choice.Beyond
+
+open Choice.Beyond (PairCriterion)
+open Choice.Beyond.B010Copy (Settles)
+
 
 /-!
 # Choice.TransversalCritique — instance bridges and boundary witnesses for a83cgxg4
@@ -29,12 +34,6 @@ section Comparisons
 
 variable {C D : Type}
 
-/-- Verbatim from `B010.Comparisons` (Research/B010/Comparisons.lean @ exp:fc9af9ec). -/
-def Agree (M U V : Set C) : Prop := ∀ K ∈ M, (K ∈ U ↔ K ∈ V)
-
-/-- Verbatim from `B010.Comparisons`. -/
-def Settles (R : Set (Set C)) (M : Set C) (d : Set C → D) : Prop :=
-  ∀ U ∈ R, ∀ V ∈ R, Agree M U V → d U = d V
 
 /-- B010's settling of a decision is `Sufficient` for the partition issue of `d`, with rivals as
 situations and the comparison `K` as the test `U ↦ (K ∈ U)`. No hypothesis. -/
@@ -102,9 +101,6 @@ section Pairs
 
 variable {X ι O : Type}
 
-/-- The pair criterion, for one `t`, `J`, `Γ`. -/
-def PairCriterion (I : Issue X) (t : ι → X → O) (J : Set ι) (Γ : Set X) : Prop :=
-  ∀ x ∈ Γ, ∀ y ∈ Γ, ({x, y} : Set X) ∉ I → ∃ i ∈ J, t i x ≠ t i y
 
 /-- For the empty issue the pair criterion is exact for all tests, choices and states, yet the issue
 is downward closed and not pairwise witnessed. So "valid for every Γ and J only if pairwise

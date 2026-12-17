@@ -3,6 +3,12 @@ import Cascade.Reference
 import Cascade.Reference.Varying
 import Cascade.Reference.Consequences
 import Cascade.Assembly
+import COMMISSIONS.«B3-A01».degrees.Attribution
+import COMMISSIONS.«B3-A01».degrees.StateOperations
+
+open CascadeResearch.Degrees (twin)
+open CascadeResearch.StateOps (mirrors)
+
 
 open Cascade Cascade.Reference
 
@@ -48,10 +54,6 @@ theorem coupled : ¬ AdmissibleA A1 I (W false) := by
   intro h; have := h.cons _ (List.mem_singleton_self _); simp only [fsemA] at this; simp [W, A1, Tm.eval, I] at this
 
 -- (P3) The coref separation at the verdict level for an actual input.
-def twin (second : Nat) : World where
-  ref d := if d = 0 then some 0 else if d = 1 then some second else none
-  ex b := decide (b < 2)
-  val _ _ := false
 def J : InputA := ⟨2, [[some 0], [some 0, some 1]], [], [], [], []⟩
 def qc : Question := ⟨.tt, .coref (.d 0) (.d 1)⟩
 theorem admT (s : Nat) (hs : s < 2) : AdmissibleA A0 J (twin s) := by
@@ -76,7 +78,6 @@ theorem coref_open : PossibleAnsA A0 J qc .yes ∧ PossibleAnsA A0 J qc .no := b
   · simp [answerOfA, qc, fsemA, twin, Tm.eval]
 
 -- (P4) the law reading is not vacuously "determined yes": nonempty.
-def mirrors : Set (Bool × Bool) := {p | p.2 = p.1}
 theorem law_nonempty : (true, true) ∈ post (fun (_ : Bool × Bool) => Set.univ) (Set.univ ∩ mirrors) ∩ mirrors :=
   ⟨⟨(true,true), ⟨trivial, rfl⟩, trivial⟩, rfl⟩
 

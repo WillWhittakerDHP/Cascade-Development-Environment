@@ -1,4 +1,8 @@
 import Mathlib
+import Research.B069.Records
+
+open B069.Records (P)
+
 
 /-!
 # B069: record-determined questions, critical decomposition, a separating example
@@ -213,8 +217,6 @@ section Critical
 
 variable {ι : Type*} [Fintype ι] [DecidableEq ι]
 
-/-- Weight of an event on configurations. -/
-def P (w : (ι → Bool) → ℚ) (E : (ι → Bool) → Bool) : ℚ := ∑ ω, if E ω then w ω else 0
 
 /-- Set part `i` to `b`. -/
 def setPart (i : ι) (b : Bool) (ω : ι → Bool) : ι → Bool := Function.update ω i b

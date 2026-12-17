@@ -1,5 +1,11 @@
 import Cascade.Reference.Evaluator
 import Cascade.Examples.Supplied
+import B1A01.Refusal
+import B1A01.Tokens
+
+open B1A01.Refusal (I1)
+open B1A01.Tokens (Iat)
+
 
 /-!
 # critic-1 · B1-A01 adverse witnesses
@@ -69,7 +75,6 @@ theorem C1b_bearer_token (A : Atoms) :
 /-! ## C3 -/
 
 def I0 : InputA := ⟨1, [[some 0]], [], [], [], []⟩
-def I1 : InputA := ⟨2, [[some 0], [none]], [], [], [], []⟩
 def D0 : Decider := ⟨0, fun _ _ => false⟩
 def W0 : World := ⟨fun d => if d = 0 then some 0 else none, fun _ => true, fun _ _ => false⟩
 
@@ -149,7 +154,6 @@ theorem run_literal_answered :
 
 /-! ## C4 -/
 
-def Iat (b : Nat) : InputA := ⟨1, [[some b]], [], [], [], []⟩
 def qC : Question := ⟨.tt, .constituent 0 (.d 0)⟩
 
 /-- Both renamed inputs are well formed and the question is in scope (one declared whole). -/

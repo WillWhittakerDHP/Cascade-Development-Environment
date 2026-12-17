@@ -1,4 +1,10 @@
 import Mathlib
+import Research.BoundedDisturbance
+
+open BoundedDisturbance (Tree)
+open BoundedDisturbance.Gentle (U V admitted)
+open BoundedDisturbance.Tree (Answers LocallyCertified UsesOnly run)
+
 
 /-!
 # Local certificates do not give a terminating inquiry (B044 critic-1)
@@ -21,27 +27,11 @@ namespace LocalCertificateNoTree
 
 universe u v w x
 
-inductive Tree (D : Type u) (Ω : Type v) (Ans : Type w) : Type (max u v w) where
-  | done : Ans → Tree D Ω Ans
-  | ask : D → (Ω → Tree D Ω Ans) → Tree D Ω Ans
 
 namespace Tree
 
 variable {Θ : Type x} {D : Type u} {Ω : Type v} {Ans : Type w}
 
-def run (r : Θ → D → Ω) : Tree D Ω Ans → Θ → Ans
-  | done a, _ => a
-  | ask d k, θ => run r (k (r θ d)) θ
-
-def UsesOnly (A : Set D) : Tree D Ω Ans → Prop
-  | done _ => True
-  | ask d k => d ∈ A ∧ ∀ o, UsesOnly A (k o)
-
-def Answers (r : Θ → D → Ω) (F : Set Θ) (q : Θ → Ans) (T : Tree D Ω Ans) : Prop :=
-  ∀ θ ∈ F, run r T θ = q θ
-
-def LocallyCertified (r : Θ → D → Ω) (F : Set Θ) (A : Set D) (q : Θ → Ans) : Prop :=
-  ∀ θ ∈ F, ∃ S : Finset D, ↑S ⊆ A ∧ ∃ a, ∀ θ' ∈ F, (∀ d ∈ S, r θ' d = r θ d) → q θ' = a
 
 end Tree
 
@@ -101,9 +91,6 @@ theorem locallyCertified_not_tree :
 
 /-! ## The gentle family: local constancy at a true law without a finishing inquiry -/
 
-noncomputable def V (θ i : ℝ) : ℝ := 6 - i + max (θ - i) 0 - θ * max (i - 1) 0
-noncomputable def U (θ : ℝ) : ℝ := V θ 0
-def admitted : Set ℝ := Set.Icc 0 1
 
 /-- At the true law `θ = 1/2`, the gentle reading at `i = 1/4` fixes `θ`, hence `U`: `U` is
 locally constant there for the transcript-cell topology (with `U_not_answerable` of

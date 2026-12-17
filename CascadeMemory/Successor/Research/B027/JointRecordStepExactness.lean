@@ -1,4 +1,8 @@
 import Mathlib
+import Research.B027.HistoryRecords
+
+open B027.HistoryRecords (D D' P R adm typeOf)
+
 
 /-!
 # B027 · critic-1: when the joint-satisfiability record survives a physical step
@@ -27,16 +31,9 @@ section Copied
 
 variable {Hist Y : Type*}
 
-def D (v : Hist → Y) (Ψ : Set (Set Hist)) (H : Set Hist) (y : Y) : Set (Finset (Set Hist)) :=
-  {F | ↑F ⊆ Ψ ∧ ∃ h ∈ H, v h = y ∧ ∀ ψ ∈ F, h ∈ ψ}
-
-def typeOf (Ψ : Set (Set Hist)) (h : Hist) : Set (Set Hist) := {ψ ∈ Ψ | h ∈ ψ}
 
 variable {Z Z' Y' : Type*}
 
-def D' (fin : Hist → Z) (σ : Z → Z' → Prop) (v' : Z' → Y') (Ψ : Set (Set Hist)) (H : Set Hist)
-    (y' : Y') : Set (Finset (Set Hist)) :=
-  {F | ↑F ⊆ Ψ ∧ ∃ h ∈ H, ∃ z', σ (fin h) z' ∧ v' z' = y' ∧ ∀ ψ ∈ F, h ∈ ψ}
 
 end Copied
 
@@ -206,11 +203,6 @@ end InfEx
 
 namespace MarkovEx
 
-/-- Copies of the candidate's setup-A notions. -/
-def adm {X Z : Type*} (ψ : Set X) (H : Set (X × Z)) : Set (X × Z) := {p ∈ H | p.1 ∈ ψ}
-def R {X Z Y : Type*} (v : Z → Y) (H : Set (X × Z)) : Set Y := (fun p => v p.2) '' H
-def P {X Z Y : Type*} (τ : X → Z → Prop) (A₀ : Set X) (v : Z → Y) (y : Y) : Set X :=
-  {x ∈ A₀ | ∃ z, τ x z ∧ v z = y}
 
 def code : Bool → Fin 3 := fun x => cond x 1 0
 def τ : Bool → Fin 3 → Prop := fun x z => z = 2 ∨ z = code x

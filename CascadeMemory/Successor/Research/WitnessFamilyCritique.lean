@@ -1,5 +1,8 @@
 import Research.WitnessFamilyExtremes
 
+open Cascade.Research.Representatives (Poss)
+
+
 /-! # Critique of yf3q6x7e (B017, critic-2)
 
 1. A fresh witness family of `G ∩ e` survives withdrawal of `e` exactly when `e` preserved

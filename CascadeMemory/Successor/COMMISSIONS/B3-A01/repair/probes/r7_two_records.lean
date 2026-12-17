@@ -17,6 +17,10 @@ Detached regression, not native.  It shows what the general split guarantees and
 Run: lake env lean <absolute path to this file>   (in the built project)
 -/
 import Cascade.AskScoped
+import COMMISSIONS.«B3-A01».evidence.r5_move_open_classes
+
+open R5MoveOpen (inBlob no vs)
+
 
 open Cascade Cascade.Answer Organization.CellGen
 
@@ -39,12 +43,6 @@ def signed (n : Nat) (bs : List Nat) (r : Record) : Spec :=
    fun k b => if k % 2 = 0 then r (k / 2) b == some true else r (k / 2) b == some false⟩
 
 def Iw (b : ℕ) (S : Spec) : Input := ⟨1, [[some b]], S.org, [], [], [], []⟩
-def inBlob (X : ℕ) : Question := ⟨.denotes (.d 0), .constituent X (.d 0)⟩
-def vs (o : Out PolarRoute Verdict × CellScope) : Option (Verdict × CellScope) :=
-  match o.1 with
-  | .answered v _ => some (v, o.2)
-  | .refused _ => none
-def no : Verdict := .determined .no
 
 /-! ## (1) the two records -/
 

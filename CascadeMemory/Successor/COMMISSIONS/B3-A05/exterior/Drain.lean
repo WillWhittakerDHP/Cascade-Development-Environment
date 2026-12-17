@@ -1,6 +1,10 @@
 import Cascade.Assembly
 import Cascade.Abstraction
 import Mathlib.Data.Fintype.Prod
+import COMMISSIONS.«B3-A05».exterior.Redundant
+
+open B3A05.Redundant (Depth Outside Outside.odor Plug Sewer Vent)
+
 
 /-!
 # Exterior evidence about a hidden passive condition and a whole condition (B3-A05, on N-r2)
@@ -61,20 +65,6 @@ open Cascade.Answer Cascade.Family Cascade.Assembly
 
 /-! ## Local meanings, organization, whole condition -/
 
-abbrev Depth := Fin 4
-
-inductive Plug | seated | loose
-  deriving DecidableEq, Repr
-
-inductive Vent | clear | blocked
-  deriving DecidableEq, Repr
-
-inductive Sewer | charged | quiet
-  deriving DecidableEq, Repr
-
-instance : Fintype Plug := ⟨{.seated, .loose}, by intro x; cases x <;> simp⟩
-instance : Fintype Vent := ⟨{.clear, .blocked}, by intro x; cases x <;> simp⟩
-instance : Fintype Sewer := ⟨{.charged, .quiet}, by intro x; cases x <;> simp⟩
 
 /-- The hidden side: the assembly's parts and the sewer-side context on this occasion. -/
 structure Inside where
@@ -92,19 +82,6 @@ def Inside.equiv : Inside ≃ Depth × Plug × Vent × Sewer where
 
 instance : Fintype Inside := Fintype.ofEquiv _ Inside.equiv.symm
 
-/-- The exterior side: the inspector's act and reading on this occasion. -/
-structure Outside where
-  test : Bool
-  odor : Bool
-  deriving DecidableEq, Repr
-
-def Outside.equiv : Outside ≃ Bool × Bool where
-  toFun y := (y.test, y.odor)
-  invFun p := ⟨p.1, p.2⟩
-  left_inv _ := rfl
-  right_inv _ := rfl
-
-instance : Fintype Outside := Fintype.ofEquiv _ Outside.equiv.symm
 
 inductive Part | trap | cleanout | vent
   deriving DecidableEq, Repr
@@ -150,9 +127,6 @@ def Γ (org : Org) : Set (Inside × Outside) := {m | lawful org m = true}
 instance (org : Org) (m : Inside × Outside) : Decidable (m ∈ Γ org) :=
   inferInstanceAs (Decidable (lawful org m = true))
 
-instance {M : Type} (D : Set M) (e : M → Prop) [∀ m, Decidable (m ∈ D)] [DecidablePred e]
-    (m : M) : Decidable (m ∈ restrict D e) :=
-  inferInstanceAs (Decidable (m ∈ D ∧ e m))
 
 theorem mem_Γ {org : Org} {m : Inside × Outside} : m ∈ Γ org ↔ lawful org m = true := Iff.rfl
 
@@ -395,11 +369,6 @@ theorem no_single_valued_interface {I : Type}
   subst this
   exact absurd hm (by decide)
 
-/-- The charge law, as a relation between the exterior act and the hidden context, is native
-`NonDifunctional.K`: no single interface value represents it (`NonDifunctional.not_eqRep`). -/
-theorem charge_law_is_K (t : Bool) (s : Sewer) :
-    (!t || s == .charged) = true ↔ NonDifunctional.K t (s == .charged) := by
-  cases t <;> cases s <;> simp [NonDifunctional.K]
 
 /-- Failure of amalgamation does not make the whole question unanswerable: on the whole family,
 "tested, no odor" settles it (`test_quiet_settles`), while the fixture-interface route over the

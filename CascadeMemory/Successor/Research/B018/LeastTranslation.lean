@@ -1,4 +1,8 @@
 import Mathlib
+import Research.B018.PortTranslation
+
+open B018.Ports (Latent Quantity Quantity.eval base pressure)
+
 
 /-!
 # B018: the least translation of labelled report states (future equivalence)
@@ -319,15 +323,6 @@ end General
 
 section Pressure
 
-/-- Copied verbatim from `B018.Ports.Latent` (workspace `formal-b018-ports`). -/
-abbrev Latent := ℝ × (Fin 3 → ℝ)
-
-/-- Copied verbatim from `B018.Ports.pressure`. -/
-def pressure (x : Latent) : Fin 4 → ℝ :=
-  ![x.1, x.1 - x.2 0, x.1 - x.2 0 - x.2 1, x.1 - x.2 0 - x.2 1 - x.2 2]
-
-/-- Copied verbatim from `B018.Ports.base`. -/
-def base : Set Latent := {x | ∀ i, 0 ≤ x.2 i}
 
 /-- Node-report contents `{pressure x k = r}`, together with `True`. -/
 def nodeReports : Set (Set Latent) :=
@@ -364,14 +359,6 @@ section Item5
 inductive Label | a | b | c | e | f
   deriving DecidableEq
 
-/-- What a labelled report speaks about (as in `B018.Ports.Quantity`). -/
-inductive Quantity
-  | node (k : Fin 4)
-  | valveDrop
-
-def Quantity.eval : Quantity → Latent → ℝ
-  | .node k, x => pressure x k
-  | .valveDrop, x => x.2 2
 
 /-- A positive labelled report `q = v`. -/
 def rep (l : Label) (q : Quantity) (v : ℝ) : Lit Label Latent :=

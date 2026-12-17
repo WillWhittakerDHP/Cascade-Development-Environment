@@ -4,6 +4,14 @@ import Cascade.Assembly
 import Mathlib.Tactic
 import Mathlib.Topology.Order.Basic
 import Mathlib.Analysis.SpecialFunctions.Pow.Real
+import COMMISSIONS.«B3-A06».observability.Filter
+import COMMISSIONS.«B3-A13».state.Change
+import Research.B041.StableDescent
+
+open B3A06.Filter (post_image_update_iff)
+open B3A13.Change (post)
+open CascadeResearch.B041.StableDescent.Bridge (Link Zigzag)
+
 
 /-!
 # Critic probe for B3-A06 (independent; on locked N-r2; nothing adopted)
@@ -39,28 +47,6 @@ section ViewFilter
 
 variable {M O V : Type}
 
-/-- Successor family (copied from the investigator's `Filter.post`). -/
-def post (R : M → M → Prop) (Γ : Set M) : Set M := {m' | ∃ m ∈ Γ, R m m'}
-
-/-- Lumpability ⇔ exact image prediction (re-proved here; same statement as the investigator's
-`post_image_update_iff`). -/
-theorem post_image_update_iff (D : Set M) (R : M → M → Prop) (α : M → V) :
-    (∃ Φ : Set V → Set V, ∀ Γ ⊆ D, Φ (α '' Γ) = α '' post R Γ) ↔
-      ∀ m ∈ D, ∀ m' ∈ D, α m = α m' → α '' post R {m} = α '' post R {m'} := by
-  constructor
-  · rintro ⟨Φ, hΦ⟩ m hm m' hm' hα
-    rw [← hΦ {m} (Set.singleton_subset_iff.2 hm), ← hΦ {m'} (Set.singleton_subset_iff.2 hm'),
-      Set.image_singleton, Set.image_singleton, hα]
-  · intro h
-    refine ⟨fun S => {v' | ∃ m ∈ D, α m ∈ S ∧ v' ∈ α '' post R {m}}, fun Γ hΓ => ?_⟩
-    ext v'; constructor
-    · rintro ⟨m, hm, ⟨m₀, hm₀, hα⟩, hv⟩
-      rw [h m hm m₀ (hΓ hm₀) hα.symm] at hv
-      obtain ⟨n, ⟨p, hp, hr⟩, rfl⟩ := hv
-      rw [Set.mem_singleton_iff] at hp; subst hp
-      exact ⟨n, ⟨p, hm₀, hr⟩, rfl⟩
-    · rintro ⟨n, ⟨m, hm, hr⟩, rfl⟩
-      exact ⟨m, hΓ hm, ⟨m, hm, rfl⟩, n, ⟨m, rfl, hr⟩, rfl⟩
 
 theorem restrict_post (R : M → M → Prop) (Obs : M → O → Prop) (Γ : Set M) (y : O) :
     restrict (post R Γ) (fun m => Obs m y) = post (fun m m' => R m m' ∧ Obs m' y) Γ := by
@@ -206,13 +192,6 @@ section Zigzag
 
 variable {M X Y I : Type} {Γ : Set M}
 
-/-- Two members of the family share their inside or their outside readout. -/
-def Link (S : PreSurgery Γ X Y I) (m m' : M) : Prop :=
-  m ∈ Γ ∧ m' ∈ Γ ∧ (S.ins m = S.ins m' ∨ S.out m = S.out m')
-
-/-- Matching interface values are joined by a zigzag of links. -/
-def Zigzag (S : PreSurgery Γ X Y I) : Prop :=
-  ∀ m ∈ Γ, ∀ m' ∈ Γ, S.ι (S.ins m) = S.ι (S.ins m') → Relation.EqvGen (Link S) m m'
 
 def IfaceFactor (S : PreSurgery Γ X Y I) {A : Type} (q : X → A) : Prop :=
   ∀ m ∈ Γ, ∀ m' ∈ Γ, S.ι (S.ins m) = S.ι (S.ins m') → q (S.ins m) = q (S.ins m')

@@ -7,6 +7,11 @@ import Mathlib.Basic.Finite.Prod
 import Mathlib.Data.Fin.VecNotation
 import Mathlib.Tactic.FinCases
 import Mathlib.Data.Fintype.Card
+import Research.Organized.LocalHull
+import Research.Organized.SplittingClosure
+
+open RR18.SplittingClosure (Conj RelSplits Splits SplitsS conj_iff_splits glue relSplits_iff_of_splits splitsS_inf splitsS_top splits_meet splits_of_ker splits_trivial)
+
 
 /-!
 # How far does a whole criterion distribute?  Groupings, splittings and their meets (B3-A08, on N-r2)
@@ -71,84 +76,11 @@ section General
 
 variable {ι : Type} {X : ι → Type}
 
-/-- Glue a family of configurations along a grouping: coordinate `i` is read from the member chosen
-for `i`'s group. -/
-def glue {κ : Type} (blk : ι → κ) (y : κ → ∀ i, X i) : ∀ i, X i := fun i => y (blk i) i
-
-/-- `C` **splits along** `blk`: gluing members of `C` group by group stays in `C`. -/
-def Splits {κ : Type} (blk : ι → κ) (C : Set (∀ i, X i)) : Prop :=
-  ∀ y : κ → ∀ i, X i, (∀ k, y k ∈ C) → glue blk y ∈ C
-
-/-- Two configurations agree on group `k`. -/
-def Agree {κ : Type} (blk : ι → κ) (k : κ) (x y : ∀ i, X i) : Prop := ∀ i, blk i = k → x i = y i
-
-/-- A condition reads only group `k`. -/
-def Local {κ : Type} (blk : ι → κ) (k : κ) (P : (∀ i, X i) → Prop) : Prop :=
-  ∀ x y, Agree blk k x y → (P x ↔ P y)
-
-/-- `C` is a **conjunction of group-local conditions**. -/
-def Conj {κ : Type} (blk : ι → κ) (C : Set (∀ i, X i)) : Prop :=
-  ∃ P : κ → (∀ i, X i) → Prop, (∀ k, Local blk k (P k)) ∧ ∀ x, x ∈ C ↔ ∀ k, P k x
-
-theorem glue_agree {κ : Type} (blk : ι → κ) (y : κ → ∀ i, X i) (k : κ) :
-    Agree blk k (glue blk y) (y k) := fun i hi => by simp [glue, hi]
-
-/-- **Conjunction of group-local conditions is exactly closure under gluing.** -/
-theorem conj_iff_splits {κ : Type} (blk : ι → κ) (C : Set (∀ i, X i)) :
-    Conj blk C ↔ Splits blk C := by
-  constructor
-  · rintro ⟨P, hloc, hC⟩ y hy
-    refine (hC _).2 fun k => ?_
-    exact ((hloc k) _ _ (glue_agree blk y k)).2 (((hC (y k)).1 (hy k)) k)
-  · intro h
-    refine ⟨fun k x => ∃ z ∈ C, Agree blk k x z, ?_, fun x => ⟨fun hx k => ⟨x, hx, fun _ _ => rfl⟩, ?_⟩⟩
-    · intro k x y hxy
-      constructor
-      · rintro ⟨z, hz, hxz⟩
-        exact ⟨z, hz, fun i hi => (hxy i hi).symm.trans (hxz i hi)⟩
-      · rintro ⟨z, hz, hyz⟩
-        exact ⟨z, hz, fun i hi => (hxy i hi).trans (hyz i hi)⟩
-    · intro hx
-      choose z hz hxz using hx
-      have e : glue blk z = x := funext fun i => ((hxz (blk i)) i rfl).symm
-      exact e ▸ h z hz
-
-/-- The one-group grouping always splits: every criterion is "a whole-level condition". -/
-theorem splits_trivial (C : Set (∀ i, X i)) : Splits (fun _ : ι => ()) C := fun y hy => hy ()
 
 /-- **Coarsening preserves splitting.** -/
 theorem splits_coarsen {κ κ' : Type} (blk : ι → κ) (f : κ → κ') {C : Set (∀ i, X i)}
     (h : Splits blk C) : Splits (f ∘ blk) C := fun y hy => h (fun k => y (f k)) (fun k => hy (f k))
 
-/-- **The meet theorem.**  Splitting along two groupings gives splitting along their common
-refinement. -/
-theorem splits_meet {κ₁ κ₂ : Type} (b₁ : ι → κ₁) (b₂ : ι → κ₂) {C : Set (∀ i, X i)}
-    (h₁ : Splits b₁ C) (h₂ : Splits b₂ C) : Splits (fun i => (b₁ i, b₂ i)) C := by
-  intro y hy
-  have hw : ∀ k₁, glue b₂ (fun k₂ => y (k₁, k₂)) ∈ C := fun k₁ => h₂ _ fun k₂ => hy (k₁, k₂)
-  exact h₁ _ hw
-
-/-- Splitting is invariant under any grouping with a finer kernel, for nonempty criteria. -/
-theorem splits_of_ker {κ κ' : Type} (b : ι → κ) (b' : ι → κ') {C : Set (∀ i, X i)} (hne : C.Nonempty)
-    (hker : ∀ i j, b i = b j → b' i = b' j) (h : Splits b C) : Splits b' C := by
-  classical
-  intro y hy
-  obtain ⟨c, hc⟩ := hne
-  let z : κ → ∀ i, X i := fun k => if hk : ∃ i, b i = k then y (b' hk.choose) else c
-  have hz : ∀ k, z k ∈ C := by
-    intro k
-    by_cases hk : ∃ i, b i = k
-    · simp only [z, dif_pos hk]; exact hy _
-    · simp only [z, dif_neg hk]; exact hc
-  have e : glue b z = glue b' y := by
-    funext i
-    have hk : ∃ j, b j = b i := ⟨i, rfl⟩
-    simp only [glue, z, dif_pos hk]
-    rw [hker _ _ hk.choose_spec]
-  exact e ▸ h z hz
-
-/-- Two configurations agree on a set of coordinates. -/
-def AgreeOn (s : Set ι) (x y : ∀ i, X i) : Prop := ∀ i ∈ s, x i = y i
 
 end General
 
@@ -158,19 +90,6 @@ section Finest
 
 variable {ι : Type} {X : ι → Type}
 
-/-- Splitting along a partition presented as a setoid. -/
-def SplitsS (r : Setoid ι) (C : Set (∀ i, X i)) : Prop := Splits (Quotient.mk r) C
-
-theorem splitsS_inf {r s : Setoid ι} {C : Set (∀ i, X i)} (hne : C.Nonempty)
-    (hr : SplitsS r C) (hs : SplitsS s C) : SplitsS (r ⊓ s) C := by
-  have hm := splits_meet (Quotient.mk r) (Quotient.mk s) hr hs
-  refine splits_of_ker _ _ hne ?_ hm
-  intro i j e
-  simp only [Prod.mk.injEq] at e
-  exact Quotient.sound ⟨Quotient.exact e.1, Quotient.exact e.2⟩
-
-theorem splitsS_top (C : Set (∀ i, X i)) (hne : C.Nonempty) : SplitsS (⊤ : Setoid ι) C :=
-  splits_of_ker (fun _ => ()) _ hne (fun i j _ => Quotient.sound trivial) (splits_trivial C)
 
 instance [Finite ι] : Finite (Setoid ι) :=
   Finite.of_injective (fun r : Setoid ι => (r : ι → ι → Prop))
@@ -306,9 +225,6 @@ section Relative
 
 variable {ι : Type} {X : ι → Type}
 
-/-- `C` agrees **on the admitted family** `Γ` with a conjunction of group-local conditions. -/
-def RelSplits {κ : Type} (blk : ι → κ) (Γ C : Set (∀ i, X i)) : Prop :=
-  ∃ P : κ → (∀ i, X i) → Prop, (∀ k, Local blk k (P k)) ∧ ∀ x ∈ Γ, x ∈ C ↔ ∀ k, P k x
 
 /-- On the free family, relative splitting is splitting. -/
 theorem relSplits_univ_iff {κ : Type} (blk : ι → κ) (C : Set (∀ i, X i)) :
@@ -316,18 +232,6 @@ theorem relSplits_univ_iff {κ : Type} (blk : ι → κ) (C : Set (∀ i, X i)) 
   rw [← conj_iff_splits]
   exact ⟨fun ⟨P, hl, h⟩ => ⟨P, hl, fun x => h x trivial⟩, fun ⟨P, hl, h⟩ => ⟨P, hl, fun x _ => h x⟩⟩
 
-/-- **When the admitted family itself splits along the grouping, relative splitting is splitting of
-the admitted part of the criterion.** -/
-theorem relSplits_iff_of_splits {κ : Type} (blk : ι → κ) {Γ : Set (∀ i, X i)} (hΓ : Splits blk Γ)
-    (C : Set (∀ i, X i)) : RelSplits blk Γ C ↔ Splits blk (C ∩ Γ) := by
-  constructor
-  · rintro ⟨P, hl, h⟩ y hy
-    have hg : glue blk y ∈ Γ := hΓ y fun k => (hy k).2
-    refine ⟨(h _ hg).2 fun k => ?_, hg⟩
-    exact ((hl k) _ _ (glue_agree blk y k)).2 ((h (y k) (hy k).2).1 (hy k).1 k)
-  · intro hs
-    obtain ⟨P, hl, h⟩ := (conj_iff_splits blk _).2 hs
-    exact ⟨P, hl, fun x hx => ⟨fun hc => (h x).1 ⟨hc, hx⟩, fun hp => ((h x).2 hp).1⟩⟩
 
 /-- **The meet theorem relative to a family that splits along both groupings.** -/
 theorem relSplits_meet {κ₁ κ₂ : Type} (b₁ : ι → κ₁) (b₂ : ι → κ₂) {Γ C : Set (∀ i, X i)}

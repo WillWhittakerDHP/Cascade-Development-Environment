@@ -1,4 +1,8 @@
 import Mathlib
+import Research.EntryLedger
+
+open EntryLedger (runOps)
+
 
 /-!
 # Preservation of answers across two presentations (B015, Part B)
@@ -22,9 +26,6 @@ namespace CascadeResearch.B015.Transfer
 
 universe u v w x y z
 
-/-- Run a word of operations, left to right. -/
-def runOps {S : Type u} {Op : Type v} (act : S → Op → S) (s : S) (w : List Op) : S :=
-  w.foldl act s
 
 @[simp] theorem runOps_nil {S Op} (act : S → Op → S) (s : S) : runOps act s [] = s := rfl
 
