@@ -155,19 +155,14 @@ def SliceC (f : X → Bool) (α : Bool) : Prop := ∀ c, f (α, false, c) = f (�
 instance (f : X → Bool) (α : Bool) : Decidable (SliceB f α) := by unfold SliceB; infer_instance
 instance (f : X → Bool) (α : Bool) : Decidable (SliceC f α) := by unfold SliceC; infer_instance
 
-/-- Adaptive characterization: each `a`-slice is unary in `b` or unary in `c` (6 functions per slice). -/
-def CharAd (f : X → Bool) : Prop := ∀ α, SliceB f α ∨ SliceC f α
-/-- Fixed-plan characterization: the same coordinate serves both slices
-(`f` depends only on `(a,b)` or only on `(a,c)`). -/
-def CharFix (f : X → Bool) : Prop := (∀ α, SliceB f α) ∨ (∀ α, SliceC f α)
+/-! The two slice conditions that characterize the settling notions below:
 
-instance (f : X → Bool) : Decidable (CharAd f) := by unfold CharAd; infer_instance
-instance (f : X → Bool) : Decidable (CharFix f) := by unfold CharFix; infer_instance
+* adaptive (`adSettle_iff_slices`): each `a`-slice is unary in `b` or unary in `c`
+  (6 functions per slice), `∀ α, SliceB f α ∨ SliceC f α`;
+* fixed plans (`fixSettle_iff_slices`): the same coordinate serves both slices (`f` depends only on
+  `(a,b)` or only on `(a,c)`), `(∀ α, SliceB f α) ∨ (∀ α, SliceC f α)`.
 
-theorem charFix_imp_charAd {f : X → Bool} (h : CharFix f) : CharAd f := by
-  rcases h with h | h
-  · exact fun α => Or.inl (h α)
-  · exact fun α => Or.inr (h α)
+They are stated as theorems about `AdSettle` and `FixSettle`, not as separate notions. -/
 
 theorem sliceB_and_sliceC_of_settles {f : X → Bool} {α : Bool} {H : Cell}
     (hH : ∀ b c, ((α, b, c), (α, b, c)) ∈ H) (h : settles H f = true) :
@@ -210,9 +205,6 @@ theorem slice_of_tree {f : X → Bool} (α : Bool) :
       · exact Tree.not_settles_of_twins hne t0 _ _ h1 h2 h.1
       · exact Tree.not_settles_of_twins hne t1 _ _ h1 h2 h.2
 
-theorem charAd_of_adSettle {f : X → Bool} (h : AdSettle f) : CharAd f := by
-  obtain ⟨t, ht⟩ := h
-  exact fun α => slice_of_tree α t H0 (fun b c => diag_mem_H0 _) ht
 
 /-! Encoding targets by their 8 values (used only to run finite checks over all 256 targets). -/
 
@@ -255,21 +247,22 @@ def adTree (f : X → Bool) : Tree :=
 theorem adTree_depth (f : X → Bool) : (adTree f).depth ≤ 2 := by
   unfold adTree; split <;> split <;> decide
 
-theorem adTree_ok_all : ∀ v : B8, CharAd (ofB8 v) → (adTree (ofB8 v)).ok H0 (ofB8 v) = true := by
+theorem adTree_ok_all : ∀ v : B8, (∀ α, SliceB (ofB8 v) α ∨ SliceC (ofB8 v) α) → (adTree (ofB8 v)).ok H0 (ofB8 v) = true := by
   decide +kernel
 
-theorem adTree_settles {f : X → Bool} (h : CharAd f) : (adTree f).Settles H0 f := by
+theorem adTree_settles {f : X → Bool} (h : ∀ α, SliceB f α ∨ SliceC f α) : (adTree f).Settles H0 f := by
   rw [Tree.settles_iff_ok]
-  exact forall_target (P := fun f => CharAd f → (adTree f).ok H0 f = true) adTree_ok_all f h
+  exact forall_target (P := fun f => (∀ α, SliceB f α ∨ SliceC f α) → (adTree f).ok H0 f = true) adTree_ok_all f h
 
 /-- **Characterization (adaptive).** -/
-theorem adSettle_iff_charAd (f : X → Bool) : AdSettle f ↔ CharAd f :=
-  ⟨charAd_of_adSettle, fun h => ⟨_, adTree_settles h⟩⟩
+theorem adSettle_iff_slices (f : X → Bool) : AdSettle f ↔ ∀ α, SliceB f α ∨ SliceC f α :=
+  ⟨fun ⟨t, ht⟩ α => slice_of_tree α t H0 (fun b c => diag_mem_H0 _) ht,
+   fun h => ⟨_, adTree_settles h⟩⟩
 
 /-- **Depth 2 suffices** (stronger than the requested depth-4 bound). -/
 theorem adSettle_iff_depth_le_two (f : X → Bool) :
     AdSettle f ↔ ∃ t : Tree, t.depth ≤ 2 ∧ t.Settles H0 f :=
-  ⟨fun h => ⟨_, adTree_depth f, adTree_settles ((adSettle_iff_charAd f).1 h)⟩,
+  ⟨fun h => ⟨_, adTree_depth f, adTree_settles ((adSettle_iff_slices f).1 h)⟩,
    fun ⟨t, _, ht⟩ => ⟨t, ht⟩⟩
 
 theorem settles_of_sub {f : X → Bool} {H K : Cell} (hsub : ∀ p ∈ K, ∃ q ∈ H, q.1 = p.1)
@@ -372,7 +365,8 @@ theorem slice_of_plan {f : X → Bool} (α : Bool) :
       exact Tree.not_settles_of_twins hne (planTree p) _ _ h1 h2
         ((planTree_settles_iff p _ f).2 hchild)
 
-theorem charFix_of_fixSettle {f : X → Bool} (h : FixSettle f) : CharFix f := by
+theorem slices_of_fixSettle {f : X → Bool} (h : FixSettle f) :
+    (∀ α, SliceB f α) ∨ (∀ α, SliceC f α) := by
   obtain ⟨p, hp⟩ := h
   have h0 := slice_of_plan false p H0 (fun b c => diag_mem_H0 _) hp
   have h1 := slice_of_plan true p H0 (fun b c => diag_mem_H0 _) hp
@@ -393,41 +387,38 @@ def fixPlan (f : X → Bool) : List Test := if (∀ α, SliceB f α) then [.B, .
 theorem fixPlan_length (f : X → Bool) : (fixPlan f).length ≤ 2 := by
   unfold fixPlan; split <;> decide
 
-theorem fixPlan_ok_all : ∀ v : B8, CharFix (ofB8 v) → planOK (fixPlan (ofB8 v)) H0 (ofB8 v) = true := by
+theorem fixPlan_ok_all :
+    ∀ v : B8, ((∀ α, SliceB (ofB8 v) α) ∨ (∀ α, SliceC (ofB8 v) α)) → planOK (fixPlan (ofB8 v)) H0 (ofB8 v) = true := by
   decide +kernel
 
-theorem fixPlan_settles {f : X → Bool} (h : CharFix f) : PlanSettles (fixPlan f) H0 f := by
+theorem fixPlan_settles {f : X → Bool} (h : (∀ α, SliceB f α) ∨ (∀ α, SliceC f α)) :
+    PlanSettles (fixPlan f) H0 f := by
   rw [planSettles_iff_ok]
-  exact forall_target (P := fun f => CharFix f → planOK (fixPlan f) H0 f = true) fixPlan_ok_all f h
+  exact forall_target (P := fun f => ((∀ α, SliceB f α) ∨ (∀ α, SliceC f α)) → planOK (fixPlan f) H0 f = true) fixPlan_ok_all f h
 
 /-- **Characterization (fixed plans).** -/
-theorem fixSettle_iff_charFix (f : X → Bool) : FixSettle f ↔ CharFix f :=
-  ⟨charFix_of_fixSettle, fun h => ⟨_, fixPlan_settles h⟩⟩
+theorem fixSettle_iff_slices (f : X → Bool) :
+    FixSettle f ↔ (∀ α, SliceB f α) ∨ (∀ α, SliceC f α) :=
+  ⟨slices_of_fixSettle, fun h => ⟨_, fixPlan_settles h⟩⟩
 
 /-- **Length 2 suffices** for fixed plans. -/
 theorem fixSettle_iff_length_le_two (f : X → Bool) :
     FixSettle f ↔ ∃ p : List Test, p.length ≤ 2 ∧ PlanSettles p H0 f :=
-  ⟨fun h => ⟨_, fixPlan_length f, fixPlan_settles ((fixSettle_iff_charFix f).1 h)⟩,
+  ⟨fun h => ⟨_, fixPlan_length f, fixPlan_settles ((fixSettle_iff_slices f).1 h)⟩,
    fun ⟨p, _, hp⟩ => ⟨p, hp⟩⟩
 
 /-! ## Counting -/
 
-instance : DecidablePred AdSettle := fun f => decidable_of_iff _ (adSettle_iff_charAd f).symm
-instance : DecidablePred FixSettle := fun f => decidable_of_iff _ (fixSettle_iff_charFix f).symm
+instance : DecidablePred AdSettle := fun f => decidable_of_iff _ (adSettle_iff_slices f).symm
+instance : DecidablePred FixSettle := fun f => decidable_of_iff _ (fixSettle_iff_slices f).symm
 
 theorem card_subtype_via_B8 (P : (X → Bool) → Prop) [DecidablePred P] :
     Fintype.card {f : X → Bool // P f} = Fintype.card {v : B8 // P (ofB8 v)} :=
   Fintype.card_congr (b8Equiv.subtypeEquiv fun f => by
     show P f ↔ P (ofB8 (toB8 f)); rw [ofB8_toB8])
 
-theorem card_charAd : Fintype.card {f : X → Bool // CharAd f} = 36 := by
-  rw [card_subtype_via_B8]; decide
-
-theorem card_charFix : Fintype.card {f : X → Bool // CharFix f} = 28 := by
-  rw [card_subtype_via_B8]; decide
-
 /-- The `16 + 16 - 4` decomposition of the fixed-plan set. -/
-theorem card_charFix_parts :
+theorem card_fixSettle_parts :
     Fintype.card {f : X → Bool // ∀ α, SliceB f α} = 16 ∧
     Fintype.card {f : X → Bool // ∀ α, SliceC f α} = 16 ∧
     Fintype.card {f : X → Bool // (∀ α, SliceB f α) ∧ (∀ α, SliceC f α)} = 4 := by
@@ -435,13 +426,15 @@ theorem card_charFix_parts :
 
 /-- **Item 1, counts:** exactly 36 of the 256 targets are adaptively settleable. -/
 theorem card_adSettle : (Finset.univ.filter AdSettle).card = 36 := by
-  rw [Finset.filter_congr (fun f _ => adSettle_iff_charAd f), ← Fintype.card_subtype]
-  exact card_charAd
+  rw [Finset.filter_congr (fun f _ => adSettle_iff_slices f), ← Fintype.card_subtype,
+    card_subtype_via_B8]
+  decide
 
 /-- **Item 1, counts:** exactly 28 of the 256 targets are settleable by a fixed plan. -/
 theorem card_fixSettle : (Finset.univ.filter FixSettle).card = 28 := by
-  rw [Finset.filter_congr (fun f _ => fixSettle_iff_charFix f), ← Fintype.card_subtype]
-  exact card_charFix
+  rw [Finset.filter_congr (fun f _ => fixSettle_iff_slices f), ← Fintype.card_subtype,
+    card_subtype_via_B8]
+  decide
 
 theorem card_targets : Fintype.card (X → Bool) = 256 := by
   rw [Fintype.card_congr b8Equiv]; decide +kernel
@@ -454,7 +447,7 @@ theorem witness_adSettle : AdSettle w :=
   ⟨.node .A (.node .C .leaf .leaf) (.node .B .leaf .leaf), by rw [Tree.settles_iff_ok]; decide⟩
 
 theorem witness_not_fixSettle : ¬ FixSettle w := by
-  rw [fixSettle_iff_charFix]; decide
+  rw [fixSettle_iff_slices]; decide
 
 /-! ## Item 3: late disclosure -/
 
@@ -500,7 +493,8 @@ theorem LateStrat.not_settles_of_twins {f : X → Bool} {x x' : X} (ha : x.1 = x
     · rw [hy] at h1 h2; exact ih0 _ _ h1 h2 h.1
     · rw [hy] at h1 h2; exact ih1 _ _ h1 h2 h.2
 
-theorem charFix_of_lateSettle {f : X → Bool} {k : Nat} (h : LateSettle (k + 1) f) : CharFix f := by
+theorem slices_of_lateSettle {f : X → Bool} {k : Nat} (h : LateSettle (k + 1) f) :
+    (∀ α, SliceB f α) ∨ (∀ α, SliceC f α) := by
   obtain ⟨s, hs⟩ := h
   cases s with
   | stop =>
@@ -572,7 +566,8 @@ theorem eStrat_settles_H0 {f : X → Bool} (e : Test) (he : e ≠ Test.A)
   exact ⟨eStrat_settles e he hidem hf k false _ (key false),
          eStrat_settles e he hidem hf k true _ (key true)⟩
 
-theorem lateSettle_of_charFix {f : X → Bool} (h : CharFix f) (k : Nat) : LateSettle (k + 1) f := by
+theorem lateSettle_of_slices {f : X → Bool} (h : (∀ α, SliceB f α) ∨ (∀ α, SliceC f α)) (k : Nat) :
+    LateSettle (k + 1) f := by
   rcases h with h | h
   · refine ⟨eStrat .B (by decide) (k + 1), eStrat_settles_H0 _ _ ?_ ?_ k⟩
     · rintro ⟨a, b, c⟩; rfl
@@ -594,8 +589,8 @@ iff `f` is settled by a fixed plan (same set). -/
 theorem lateSettle_iff_fixSettle {k : Nat} (hk : 1 ≤ k) (f : X → Bool) :
     LateSettle k f ↔ FixSettle f := by
   obtain ⟨j, rfl⟩ : ∃ j, k = j + 1 := ⟨k - 1, by omega⟩
-  rw [fixSettle_iff_charFix]
-  exact ⟨charFix_of_lateSettle, fun h => lateSettle_of_charFix h j⟩
+  rw [fixSettle_iff_slices]
+  exact ⟨slices_of_lateSettle, fun h => lateSettle_of_slices h j⟩
 
 /-- **Item 3 (W criterion):** with disclosure right after the first destructive test, a
 guaranteed settling strategy exists iff `W_false(f) ∩ W_true(f)` is nonempty. -/

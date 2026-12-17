@@ -101,13 +101,9 @@ theorem run_sync_iff (S : LTS X L) (T : LTS Y L) (A B : L → Prop) [DecidablePr
           ih.2 h⟩
 
 
-theorem proj_eq_nil (A : L → Prop) [DecidablePred A] {w : List L} (h : ∀ a ∈ w, ¬ A a) : proj A w = [] :=
-  List.filter_eq_nil_iff.2 fun a ha => by simpa using h a ha
-
-theorem all_of_proj_eq_nil (A : L → Prop) [DecidablePred A] {w : List L} (h : proj A w = []) :
-    ∀ a ∈ w, ¬ A a := fun a ha hA => by
-  have := List.filter_eq_nil_iff.1 h a ha
-  simp_all
+theorem proj_eq_nil_iff (A : L → Prop) [DecidablePred A] {w : List L} :
+    proj A w = [] ↔ ∀ a ∈ w, ¬ A a :=
+  List.filter_eq_nil_iff.trans ⟨fun h a ha => by simpa using h a ha, fun h a ha => by simpa using h a ha⟩
 
 
 /-- **Joinability of separately realized histories.**  Component runs along `u` and `v` are the two

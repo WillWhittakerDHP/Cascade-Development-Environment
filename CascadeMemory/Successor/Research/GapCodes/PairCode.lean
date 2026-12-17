@@ -347,15 +347,14 @@ theorem withdraw_breaks_convention :
 theorem withdrawR_not_preserves_bivalent : Bivalent (code yes) ∧ ¬ Bivalent (withdrawR (code yes)) := by
   decide
 
-/-- An edit preserves the convention `R ∨ S ↔ ¬(R̄ ∧ S̄)` on all bivalent inputs iff it maps
-bivalent pairs to bivalent pairs. -/
-def PreservesConvention (e : Bool × Bool → Bool × Bool) : Prop :=
-  ∀ p q, Bivalent p → Bivalent q → ((e p).1 || (e q).1) = !((e p).2 && (e q).2)
-
+/-- An edit maps bivalent pairs to bivalent pairs. -/
 def PreservesBivalent (e : Bool × Bool → Bool × Bool) : Prop := ∀ p, Bivalent p → Bivalent (e p)
 
+/-- An edit preserves the convention `R ∨ S ↔ ¬(R̄ ∧ S̄)` on all bivalent inputs iff it maps
+bivalent pairs to bivalent pairs. -/
 theorem edit_preserves_convention_iff (e : Bool × Bool → Bool × Bool) :
-    PreservesConvention e ↔ PreservesBivalent e := by
+    (∀ p q, Bivalent p → Bivalent q → ((e p).1 || (e q).1) = !((e p).2 && (e q).2)) ↔
+      PreservesBivalent e := by
   constructor
   · intro h p hp
     have := h p p hp hp
@@ -363,7 +362,10 @@ theorem edit_preserves_convention_iff (e : Bool × Bool → Bool × Bool) :
   · intro h p q hp hq
     exact or_iff_nogood_of_bivalent _ _ (h p hp) (h q hq)
 
-theorem withdrawR_not_preservesConvention : ¬ PreservesConvention withdrawR := by
+/-- Withdrawing `R`'s source does not preserve the convention. -/
+theorem withdrawR_not_preservesConvention :
+    ¬ ∀ p q, Bivalent p → Bivalent q →
+      ((withdrawR p).1 || (withdrawR q).1) = !((withdrawR p).2 && (withdrawR q).2) := by
   rw [edit_preserves_convention_iff]
   intro h; exact withdrawR_not_preserves_bivalent.2 (h _ withdrawR_not_preserves_bivalent.1)
 

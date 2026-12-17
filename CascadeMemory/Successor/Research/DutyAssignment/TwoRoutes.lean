@@ -175,16 +175,15 @@ theorem not_snd_rule : ¬ ∃ s : Set Bool, G = {h | h.2 ∈ s} := by
   have h2 : ((false, false) : Hist) ∈ G := by rw [hs]; exact h1
   simp [G] at h2
 
-/-- The conditional duty of A: deliver if B did not (judged on the pair). -/
-def condA : Set Hist := {h | h.2 = false → h.1 = true}
-
-/-- (3d) The conditional duty of A, with B unconstrained, recovers the service exactly. -/
-theorem G_eq_condA : G = condA := by
+/-- (3d) The conditional duty of A — deliver if B did not, judged on the pair
+(`h.2 = false → h.1 = true`) — with B unconstrained, recovers the service exactly. -/
+theorem G_eq_condA : G = {h : Hist | h.2 = false → h.1 = true} := by
   ext ⟨x, y⟩
-  cases x <;> cases y <;> simp [G, condA]
+  cases x <;> cases y <;> simp [G]
 
 /-- (3d) Hence A's conditional duty is not a predicate of A's own bit. -/
-theorem condA_not_fst_rule : ¬ ∃ s : Set Bool, condA = {h | h.1 ∈ s} := by
+theorem condA_not_fst_rule :
+    ¬ ∃ s : Set Bool, {h : Hist | h.2 = false → h.1 = true} = {h | h.1 ∈ s} := by
   rw [← G_eq_condA]; exact not_fst_rule
 
 /-- (3e) The pair duty: judged on the whole history, the weakest sufficient rule is the service. -/

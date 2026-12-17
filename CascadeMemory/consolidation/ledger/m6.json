@@ -25,7 +25,7 @@
    "why": "Ante S y x was S.Dep x y by definition (argument swap); uses now say `flip S.Dep` (the well-founded relation) or `S.Dep d u` directly; the sentence naming antecedents is kept as prose.",
    "class": "alias_definition",
    "scope": "unconditional",
-   "commit": "PENDING"
+   "commit": "c6a7c3f2c01c1605835ce655574f53162a04a4e5"
   },
   {
    "family": "A-46d231473305d9dc",
@@ -54,7 +54,7 @@
    "why": "Pa was `fun l => va l` typed as a Path; a Path is the dependent function type, so va is the path.",
    "class": "alias_definition",
    "scope": "unconditional",
-   "commit": "PENDING"
+   "commit": "c6a7c3f2c01c1605835ce655574f53162a04a4e5"
   },
   {
    "family": "A-740a01bf4ffa253c",
@@ -83,7 +83,7 @@
    "why": "Pb was `fun l => vb l` typed as a Path; vb is the path.",
    "class": "alias_definition",
    "scope": "unconditional",
-   "commit": "PENDING"
+   "commit": "c6a7c3f2c01c1605835ce655574f53162a04a4e5"
   },
   {
    "family": "E-0f239973f5705549",
@@ -117,7 +117,7 @@
    "why": "The lead example of ReturnGradesExamples is the two-part example of TwoPartReturn: same five letters, same alphabets, same words. The examples file now imports TwoPartReturn, uses its Ev (was the copy Ltr), inA, inB, and admittedWords (was the literal W1).",
    "class": "equivalence_proof",
    "scope": "unconditional",
-   "commit": "PENDING"
+   "commit": "c6a7c3f2c01c1605835ce655574f53162a04a4e5"
   },
   {
    "family": "D-653ca3298b6329e8",
@@ -141,7 +141,7 @@
    "why": "same alphabet predicate over the same letters once Ltr is Ev",
    "class": "definitional_copy",
    "scope": "n/a",
-   "commit": "PENDING"
+   "commit": "c6a7c3f2c01c1605835ce655574f53162a04a4e5"
   },
   {
    "family": "D-b079dc3e7de0e8ce",
@@ -165,7 +165,7 @@
    "why": "same alphabet predicate over the same letters once Ltr is Ev",
    "class": "definitional_copy",
    "scope": "n/a",
-   "commit": "PENDING"
+   "commit": "c6a7c3f2c01c1605835ce655574f53162a04a4e5"
   },
   {
    "family": "D-1499e4fbbbf11e54",
@@ -195,7 +195,7 @@
    "why": "Example 3 is stated in the file as the lead example truncated; its B part (v3, sB3) was the lead's (v1, sB1) verbatim, and now is it by name.",
    "class": "definitional_copy",
    "scope": "n/a",
-   "commit": "PENDING"
+   "commit": "c6a7c3f2c01c1605835ce655574f53162a04a4e5"
   },
   {
    "family": "E-142d241e75de77e5",
@@ -236,7 +236,7 @@
    "why": "Invariance of the contact relation and invariance of the adjacency were proved equivalent with no hypothesis; the adjacency form is the primitive one every proof used, so it is the definition and the contact form is its theorem.",
    "class": "equivalence_proof",
    "scope": "unconditional",
-   "commit": "PENDING"
+   "commit": "c6a7c3f2c01c1605835ce655574f53162a04a4e5"
   },
   {
    "family": "H-34f30475d15b1335",
@@ -265,7 +265,7 @@
    "why": "half of the iff; one iff remains (see E-142d241e75de77e5)",
    "class": "half_of_iff",
    "scope": "n/a",
-   "commit": "PENDING"
+   "commit": "c6a7c3f2c01c1605835ce655574f53162a04a4e5"
   },
   {
    "family": "H-596c1fcc04559fcb",
@@ -289,6 +289,312 @@
    "why": "half of the iff; one iff remains (see E-142d241e75de77e5)",
    "class": "half_of_iff",
    "scope": "n/a",
+   "commit": "c6a7c3f2c01c1605835ce655574f53162a04a4e5"
+  },
+  {
+   "family": "E-221e85c86c3df083",
+   "decision": "merged",
+   "survivor": {
+    "name": "B007.EditTargets.Correct.stale",
+    "file": "CascadeMemory/Successor/Research/B007/EditTargets.lean"
+   },
+   "deleted": [
+    {
+     "name": "B007.EditTargets.Correct.snapshot",
+     "file": "CascadeMemory/Successor/Research/B007/EditTargets.lean",
+     "kind": "definition"
+    }
+   ],
+   "bridges_deleted": [
+    "B007.EditTargets.Correct.stale_eq_snapshot"
+   ],
+   "retained": [],
+   "callers_rewritten": {
+    "CascadeMemory/Successor/Research/B007/EditTargets.lean": 3
+   },
+   "why": "stale and snapshot were the same policy term, proved equal by rfl; one definition now carries both descriptions in its docstring and Target 4 says so; correction_needs_policy loses the conjunct that repeated the stale one.",
+   "class": "equivalence_proof",
+   "scope": "unconditional",
+   "commit": "PENDING"
+  },
+  {
+   "family": "S-a74583121eace37e",
+   "decision": "merged",
+   "survivor": {
+    "name": "B007.EditTargets.Correct.fam_h_stale",
+    "file": "CascadeMemory/Successor/Research/B007/EditTargets.lean"
+   },
+   "deleted": [
+    {
+     "name": "B007.EditTargets.Correct.fam_h_snapshot",
+     "file": "CascadeMemory/Successor/Research/B007/EditTargets.lean",
+     "kind": "theorem"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {
+    "CascadeMemory/Successor/Research/B007/EditTargets.lean": 1
+   },
+   "why": "the same statement once snapshot is stale",
+   "class": "duplicate_statement",
+   "scope": "n/a",
+   "commit": "PENDING"
+  },
+  {
+   "family": "S-3dade55fa82ce2d0",
+   "decision": "merged",
+   "survivor": {
+    "name": "B007.EditTargets.Valves.fam_hL",
+    "file": "CascadeMemory/Successor/Research/B007/EditTargets.lean"
+   },
+   "deleted": [
+    {
+     "name": "B007.EditTargets.Valves.fam_hN",
+     "file": "CascadeMemory/Successor/Research/B007/EditTargets.lean",
+     "kind": "theorem"
+    },
+    {
+     "name": "B007.EditTargets.Valves.hN",
+     "file": "CascadeMemory/Successor/Research/B007/EditTargets.lean",
+     "kind": "definition"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {
+    "CascadeMemory/Successor/Research/B007/EditTargets.lean": 9
+   },
+   "why": "hN (Target 3) was Target 2's history hL, declared again in the same namespace with the same family theorem; Target 3 now uses hL.",
+   "class": "duplicate_statement",
+   "scope": "n/a",
+   "commit": "PENDING"
+  },
+  {
+   "family": "E-30b34d0240d30389",
+   "decision": "merged",
+   "survivor": {
+    "name": "DestructiveTestSettling.AdSettle",
+    "file": "CascadeMemory/Successor/Research/DestructiveTestSettling.lean"
+   },
+   "deleted": [
+    {
+     "name": "DestructiveTestSettling.CharAd",
+     "file": "CascadeMemory/Successor/Research/DestructiveTestSettling.lean",
+     "kind": "definition"
+    },
+    {
+     "name": "DestructiveTestSettling.charFix_imp_charAd",
+     "file": "CascadeMemory/Successor/Research/DestructiveTestSettling.lean",
+     "kind": "theorem"
+    },
+    {
+     "name": "DestructiveTestSettling.card_charAd",
+     "file": "CascadeMemory/Successor/Research/DestructiveTestSettling.lean",
+     "kind": "theorem"
+    },
+    {
+     "name": "DestructiveTestSettling.charAd_of_adSettle",
+     "file": "CascadeMemory/Successor/Research/DestructiveTestSettling.lean",
+     "kind": "theorem"
+    }
+   ],
+   "bridges_deleted": [
+    "DestructiveTestSettling.adSettle_iff_charAd"
+   ],
+   "retained": [
+    {
+     "name": "DestructiveTestSettling.adSettle_iff_slices",
+     "why": "the characterization, stated on the survivor with the slice condition written out (was the bridge)"
+    }
+   ],
+   "callers_rewritten": {
+    "CascadeMemory/Successor/Research/DestructiveTestSettling.lean": 10,
+    "CascadeMemory/Successor/Research/DestructiveSettlingCritique.lean": 1
+   },
+   "why": "CharAd was the slice condition given a name and then proved equivalent to adaptive settling; the operational notion is the definition and the slice condition is its theorem. The finder proposed CharAd as survivor (more users); the settling notion is the one the file is about and the one other notions (InW, LateSettle) are built from. charFix_imp_charAd became adSettle_of_fixSettle restated and went; card_charAd is the proof of card_adSettle.",
+   "class": "equivalence_proof",
+   "scope": "unconditional",
+   "commit": "PENDING"
+  },
+  {
+   "family": "E-856fe553b4714595",
+   "decision": "merged",
+   "survivor": {
+    "name": "DestructiveTestSettling.FixSettle",
+    "file": "CascadeMemory/Successor/Research/DestructiveTestSettling.lean"
+   },
+   "deleted": [
+    {
+     "name": "DestructiveTestSettling.CharFix",
+     "file": "CascadeMemory/Successor/Research/DestructiveTestSettling.lean",
+     "kind": "definition"
+    },
+    {
+     "name": "DestructiveTestSettling.card_charFix",
+     "file": "CascadeMemory/Successor/Research/DestructiveTestSettling.lean",
+     "kind": "theorem"
+    }
+   ],
+   "bridges_deleted": [
+    "DestructiveTestSettling.fixSettle_iff_charFix"
+   ],
+   "retained": [
+    {
+     "name": "DestructiveTestSettling.fixSettle_iff_slices",
+     "why": "the characterization on the survivor (was the bridge)"
+    },
+    {
+     "name": "DestructiveTestSettling.slices_of_fixSettle",
+     "why": "was charFix_of_fixSettle; the long direction of the characterization"
+    },
+    {
+     "name": "DestructiveTestSettling.slices_of_lateSettle",
+     "why": "was charFix_of_lateSettle"
+    },
+    {
+     "name": "DestructiveTestSettling.lateSettle_of_slices",
+     "why": "was lateSettle_of_charFix"
+    },
+    {
+     "name": "DestructiveTestSettling.card_fixSettle_parts",
+     "why": "was card_charFix_parts"
+    }
+   ],
+   "callers_rewritten": {
+    "CascadeMemory/Successor/Research/DestructiveTestSettling.lean": 14,
+    "CascadeMemory/Successor/Research/DestructiveSettlingCritique.lean": 1
+   },
+   "why": "CharFix was the uniform slice condition given a name and proved equivalent to settling by a fixed plan; one definition (FixSettle), the condition as its theorem.",
+   "class": "equivalence_proof",
+   "scope": "unconditional",
+   "commit": "PENDING"
+  },
+  {
+   "family": "E-b1d332ed23b527f1",
+   "decision": "justified-difference",
+   "scope": "conditional: 1 ≤ k",
+   "survivor": null,
+   "deleted": [],
+   "bridges_deleted": [],
+   "retained": [
+    {
+     "name": "DestructiveTestSettling.lateSettle_iff_fixSettle",
+     "why": "the finding: any delay k ≥ 1 collapses late disclosure to fixed plans"
+    }
+   ],
+   "callers_rewritten": {},
+   "why": "LateSettle k is a family indexed by the delay; it equals FixSettle only for k ≥ 1. At k = 0 (`LateStrat.disclose`: the first coordinate is disclosed before any test) it is adaptive settling after disclosure, which the witness `w` (witness_adSettle, witness_not_fixSettle; settleable_before_B) separates from FixSettle. Different notions off the condition, and the collapse for k ≥ 1 is the theorem.",
+   "class": "equivalence_proof",
+   "commit": "PENDING"
+  },
+  {
+   "family": "E-50315952e709f86e",
+   "decision": "merged",
+   "survivor": {
+    "name": "CascadeResearch.B015.GapCode.PreservesBivalent",
+    "file": "CascadeMemory/Successor/Research/GapCodes/PairCode.lean"
+   },
+   "deleted": [
+    {
+     "name": "CascadeResearch.B015.GapCode.PreservesConvention",
+     "file": "CascadeMemory/Successor/Research/GapCodes/PairCode.lean",
+     "kind": "definition"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [
+    {
+     "name": "CascadeResearch.B015.GapCode.edit_preserves_convention_iff",
+     "why": "the bridge, restated with the convention written out: the characterization of the survivor that the file's header cites"
+    },
+    {
+     "name": "CascadeResearch.B015.GapCode.withdrawR_not_preservesConvention",
+     "why": "the finding that withdrawal breaks the convention, stated with the convention written out"
+    }
+   ],
+   "callers_rewritten": {
+    "CascadeMemory/Successor/Research/GapCodes/PairCode.lean": 2
+   },
+   "why": "Preserving the convention on bivalent inputs was proved equivalent, with no hypothesis, to preserving bivalence; bivalence preservation is the primitive, used notion and stays the definition.",
+   "class": "equivalence_proof",
+   "scope": "unconditional",
+   "commit": "PENDING"
+  },
+  {
+   "family": "E-862e68c9bc377ba6",
+   "decision": "merged",
+   "survivor": {
+    "name": "Duty.TwoRoutes.G",
+    "file": "CascadeMemory/Successor/Research/DutyAssignment/TwoRoutes.lean"
+   },
+   "deleted": [
+    {
+     "name": "Duty.TwoRoutes.condA",
+     "file": "CascadeMemory/Successor/Research/DutyAssignment/TwoRoutes.lean",
+     "kind": "definition"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [
+    {
+     "name": "Duty.TwoRoutes.G_eq_condA",
+     "why": "finding (3d): the conditional duty, written out, is the service"
+    },
+    {
+     "name": "Duty.TwoRoutes.condA_not_fst_rule",
+     "why": "its consequence, stated on the written-out set"
+    }
+   ],
+   "callers_rewritten": {
+    "CascadeMemory/Successor/Research/DutyAssignment/TwoRoutes.lean": 3
+   },
+   "why": "condA was proved equal to G outright; G is the definition and the conditional-duty description is a theorem about it.",
+   "class": "equivalence_proof",
+   "scope": "unconditional",
+   "commit": "PENDING"
+  },
+  {
+   "family": "C-3a575d6c8dba00a6",
+   "decision": "merged",
+   "survivor": {
+    "name": "CascadeResearch.Histories.proj_eq_nil_iff",
+    "file": "CascadeMemory/Successor/COMMISSIONS/B3-A10/histories/Joint.lean"
+   },
+   "deleted": [
+    {
+     "name": "CascadeResearch.Histories.proj_eq_nil",
+     "file": "CascadeMemory/Successor/COMMISSIONS/B3-A10/histories/Joint.lean",
+     "kind": "theorem"
+    },
+    {
+     "name": "CascadeResearch.Histories.all_of_proj_eq_nil",
+     "file": "CascadeMemory/Successor/COMMISSIONS/B3-A10/histories/Joint.lean",
+     "kind": "theorem"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {},
+   "why": "two converse implications with no callers, stated once as the iff",
+   "class": "converse_implications",
+   "scope": "unconditional",
+   "commit": "PENDING"
+  },
+  {
+   "family": "E-d91ccc446daf3806",
+   "decision": "justified-difference",
+   "scope": "conditional: no letter of the word is in A",
+   "survivor": {
+    "name": "Research.B048.OrderedCuts.proj",
+    "file": "CascadeMemory/Successor/Research/B048/OrderedCuts.lean"
+   },
+   "deleted": [],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {},
+   "why": "Not two definitions: the lead is the lemma that a projection is empty when no letter is in the alphabet (now one side of proj_eq_nil_iff). A value of proj on a class of words, nothing to unify.",
+   "class": "equivalence_proof",
    "commit": "PENDING"
   }
  ]
