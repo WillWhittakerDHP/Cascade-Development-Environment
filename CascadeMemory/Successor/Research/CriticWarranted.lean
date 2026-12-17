@@ -7,7 +7,7 @@ import Cascade.Observation
 import Research.WarrantedComparison
 import Research.DutyDivision
 
-open CascadeResearch.WarrantedComparison (PathState PathState.filter PathState.inlet allFilter allValve endpoints reversedOutlet)
+open CascadeResearch.WarrantedComparison (PathState PathState.filter PathState.inlet allFilter allValve endpoints reversedOutlet sameOutlet crossed)
 
 
 /-!
@@ -26,17 +26,10 @@ open Cascade Cascade.Answer Cascade.Observation
 section Correspondence
 variable {M A B : Type}
 
-/-- Rival: only the direction `Resolves Γ q p` is used, and the release already has it as
-`resolves_iff_factor`. -/
-theorem correspondence_of_resolves [Nonempty A] (Γ : Set M) (p : M → A) (q : M → B)
-    (h : Resolves Γ q p) : ∃ σ : B → A, ∀ m ∈ Γ, p m = σ (q m) :=
-  resolves_iff_factor.mp h
-
-/-- And it is exact: a post-hoc correspondence exists iff `q` resolves `p` (one-directional),
-not iff the partitions agree. -/
-theorem correspondence_iff_resolves [Nonempty A] (Γ : Set M) (p : M → A) (q : M → B) :
-    (∃ σ : B → A, ∀ m ∈ Γ, p m = σ (q m)) ↔ Resolves Γ q p :=
-  resolves_iff_factor.symm
+/-! Rival: only the direction `Resolves Γ q p` is used, and the release already has it as
+`Cascade.Observation.resolves_iff_factor`: `Resolves Γ q p ↔ ∃ σ : B → A, ∀ m ∈ Γ, p m = σ (q m)`.
+And it is exact: a post-hoc correspondence exists iff `q` resolves `p` (one-directional), not iff
+the partitions agree. -/
 
 /-- Converse limit: a correspondence exists while the partitions differ (σ not a relabelling). -/
 theorem correspondence_without_restates :
@@ -65,9 +58,6 @@ theorem restates_iff_injective_correspondence [Nonempty A] (Γ : Set M) (p : M �
 end Correspondence
 
 /-! ## Claim 2: the crossed evidence *is* the reversed permission set -/
-
-def sameOutlet : Set (Bool × Bool) := {p | p.1 = p.2}
-def crossed : Set (Bool × Bool) := {p | p.1 ≠ p.2}
 
 theorem crossed_eq_reversed : crossed = reversedOutlet := by
   ext ⟨a, b⟩; cases a <;> cases b <;> simp [crossed, reversedOutlet]

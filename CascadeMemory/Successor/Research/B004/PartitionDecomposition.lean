@@ -1,4 +1,5 @@
 import Research.B004.OverlapResolution
+import Research.B005.RestrictionFutures
 
 /-!
 # B004 — partition issues decomposed; observation cells as inquisitive implication; Gilmore
@@ -19,12 +20,14 @@ Research Lean (not adopted), commission B004, participant formalizer-3, against 
   (no `Finite A`).  `Finite M` is needed for `←` (counterexample `ltRel` on `ℕ`).
 
 New notions introduced here: `PairRel`, `PairTransitive` (Mathlib's `Transitive` body; the name is
-not available in the pinned Mathlib), `inqImp`, `Gilmore`, and the examples `finIssue`, `ltRel`.
+not available in the pinned Mathlib), `inqImp`, `Gilmore`, and the example `ltRel` (the finite subsets of `ℕ` are
+`B005.RestrictionFutures.finSets`).
 -/
 
 namespace B004.PartitionDecomposition
 
 open Inquiry.Resolution Organization.Incidence B004.OverlapResolution
+open B005.RestrictionFutures (finSets isIssue_finSets)
 
 /-! ## T1. Partition = pairwise witnessed + transitive pair relation -/
 
@@ -156,16 +159,10 @@ theorem pairwise_transitive_overlapUnionClosed {I : Issue W} (hI : IsIssue I)
   obtain ⟨f, rfl⟩ := (partition_iff_pairwise_transitive I hI).2 h
   exact partIssue_overlapUnionClosed f
 
-/-- The finite subsets of `ℕ`. -/
-def finIssue : Issue ℕ := {s | s.Finite}
-
-theorem isIssue_finIssue : IsIssue finIssue :=
-  ⟨Set.finite_empty, fun _ _ h hs => Set.Finite.subset hs h, fun w => Set.finite_singleton w⟩
-
-theorem finIssue_overlapUnionClosed : OverlapUnionClosed finIssue :=
+theorem finSets_overlapUnionClosed : OverlapUnionClosed finSets :=
   fun _ _ hs ht _ => Set.Finite.union hs ht
 
-theorem finIssue_not_pairwiseWitnessed : ¬ PairwiseWitnessed finIssue :=
+theorem finSets_not_pairwiseWitnessed : ¬ PairwiseWitnessed finSets :=
   fun h => Set.infinite_univ (h Set.univ fun x _ y _ => Set.toFinite {x, y})
 
 /-- **Finiteness is needed in the adopted `partition_iff_overlapClosed`**, and overlap-union
@@ -173,13 +170,13 @@ closure does not give pairwise witnessing without it: the finite subsets of `ℕ
 overlap-union-closed issue (with transitive, indeed total, pair relation) that is neither pairwise
 witnessed nor a partition issue. -/
 theorem overlapUnionClosed_not_partition :
-    IsIssue finIssue ∧ OverlapUnionClosed finIssue ∧ PairTransitive finIssue ∧
-      ¬ PairwiseWitnessed finIssue ∧ ¬ ∃ f : ℕ → Set ℕ, finIssue = partIssue f :=
-  ⟨isIssue_finIssue, finIssue_overlapUnionClosed,
-   overlapUnionClosed_transitive isIssue_finIssue finIssue_overlapUnionClosed,
-   finIssue_not_pairwiseWitnessed,
-   fun h => finIssue_not_pairwiseWitnessed
-     ((partition_iff_pairwise_transitive _ isIssue_finIssue).1 h).1⟩
+    IsIssue finSets ∧ OverlapUnionClosed finSets ∧ PairTransitive finSets ∧
+      ¬ PairwiseWitnessed finSets ∧ ¬ ∃ f : ℕ → Set ℕ, finSets = partIssue f :=
+  ⟨isIssue_finSets, finSets_overlapUnionClosed,
+   overlapUnionClosed_transitive isIssue_finSets finSets_overlapUnionClosed,
+   finSets_not_pairwiseWitnessed,
+   fun h => finSets_not_pairwiseWitnessed
+     ((partition_iff_pairwise_transitive _ isIssue_finSets).1 h).1⟩
 
 end T1
 
@@ -249,10 +246,13 @@ theorem gilmore_of_pairwiseWitnessed (R : M → A → Prop)
     | exact ⟨b, by assumption, by assumption⟩
     | exact ⟨c, by assumption, by assumption⟩
 
-/-- **T3, `←`.**  Over finitely many situations, with some response, the Gilmore condition makes
-`mentionSome R` pairwise witnessed (induction on the size of the state). -/
-theorem pairwiseWitnessed_of_gilmore [Finite M] [Nonempty A] (R : M → A → Prop)
-    (hg : Gilmore R) : PairwiseWitnessed (mentionSome R) := by
+/-- **T3 (BRG-0024 `pairwiseWitnessed_mentionSome_iff_gilmore`)**, without `Finite A`.
+`→` is `gilmore_of_pairwiseWitnessed`.  **`←`:** over finitely many situations, with some response,
+the Gilmore condition makes `mentionSome R` pairwise witnessed (induction on the size of the
+state). -/
+theorem pairwiseWitnessed_mentionSome_iff_gilmore [Finite M] [Nonempty A] (R : M → A → Prop) :
+    PairwiseWitnessed (mentionSome R) ↔ Gilmore R := by
+  refine ⟨gilmore_of_pairwiseWitnessed R, fun hg => ?_⟩
   suffices key : ∀ n, ∀ Γ : Set M, Γ.ncard = n →
       (∀ x ∈ Γ, ∀ y ∈ Γ, ({x, y} : Set M) ∈ mentionSome R) → Γ ∈ mentionSome R from
     fun Γ => key _ Γ rfl
@@ -292,16 +292,11 @@ theorem pairwiseWitnessed_of_gilmore [Finite M] [Nonempty A] (R : M → A → Pr
             ⟨x, y, z, hx, hy, hz, hyx'.symm, hzx.symm, hzy.symm⟩)
         exact mentionSome_down R _ _ hcov (hp x hx y hy)
 
-/-- **T3 (BRG-0024 `pairwiseWitnessed_mentionSome_iff_gilmore`)**, without `Finite A`. -/
-theorem pairwiseWitnessed_mentionSome_iff_gilmore [Finite M] [Nonempty A] (R : M → A → Prop) :
-    PairwiseWitnessed (mentionSome R) ↔ Gilmore R :=
-  ⟨gilmore_of_pairwiseWitnessed R, pairwiseWitnessed_of_gilmore R⟩
-
 /-- Sanity: `Pms` passes Gilmore; `Tri` fails it. -/
 theorem Pms_gilmore : Gilmore Pms := gilmore_of_pairwiseWitnessed Pms Pms_pairwiseWitnessed
 
 theorem Tri_not_gilmore : ¬ Gilmore Tri :=
-  fun h => Tri_not_pairwiseWitnessed (pairwiseWitnessed_of_gilmore Tri h)
+  fun h => Tri_not_pairwiseWitnessed ((pairwiseWitnessed_mentionSome_iff_gilmore Tri).2 h)
 
 /-- `m` accepts every response larger than `m`. -/
 def ltRel (m a : ℕ) : Prop := m < a

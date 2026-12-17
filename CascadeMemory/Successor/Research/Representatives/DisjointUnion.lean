@@ -12,9 +12,9 @@ a sentence" (`posSat`).  Certificates come from `B1A04.split`.
 
 * `unionDecides_iff`: B1A04's `UnionDecides Γ` is `Decides` for this instance.
 * `union_certified`: the union's verdict is certified (by `split`).
-* `exists_of_union'`: B1A04's substantive direction, from `poss_of_cert` and
-  `joint_of_pairDirected`.
-* `union_decides_iff'`: B1A04's `union_decides_iff`, from (a), (c) and (d).
+* B1A04's substantive direction `B1A04.exists_of_union`, proved again from `poss_of_cert` and
+  `joint_of_pairDirected` (an `example`: the statement has one name, B1A04's).
+* B1A04's `union_decides_iff`, proved again from (a), (c) and (d) (an `example`, likewise).
 
 Witness transfer.  The certificate is a list of sentences each true in some member; the member
 produced by jointness satisfies `φ` as a sentence, with its own elements as witnesses.  Nothing
@@ -92,7 +92,7 @@ theorem joint_posSat (hne : Γ.Nonempty) (hD : Directed Γ) : Joint Γ posSat :=
 
 /-- **B1A04's substantive direction, recovered**: over a nonempty directed family, a positive
 existential sentence true in the union is true in some member.  (No hypothesis on constants.) -/
-theorem exists_of_union' (hne : Γ.Nonempty) (hD : Directed Γ) {φ : Formula σ} (hφ : φ.PosEx)
+example (hne : Γ.Nonempty) (hD : Directed Γ) {φ : Formula σ} (hφ : φ.PosEx)
     (hs : sat (union Γ) Assign.empty φ) : ∃ I ∈ Γ, sat I Assign.empty φ := by
   obtain ⟨L, hcert⟩ := union_certified φ hφ hs
   exact poss_of_cert hcert (joint_posSat hne hD L.length L le_rfl hcert.1)
@@ -102,7 +102,7 @@ theorem exists_of_union' (hne : Γ.Nonempty) (hD : Directed Γ) {φ : Formula σ
 `.and` and top question `.tt`.  The proof does not use `B1A04.union_decides_iff`,
 `exists_of_union`, `joint`, `directed_of_decides` or `nonempty_of_decides`; it uses `split`,
 `proj_empty` and `union_of_exists`. -/
-theorem union_decides_iff' (hc : ∀ I ∈ Γ, ∀ c, I.const c = none) :
+example (hc : ∀ I ∈ Γ, ∀ c, I.const c = none) :
     UnionDecides Γ ↔ Γ.Nonempty ∧ Directed Γ := by
   rw [unionDecides_iff]
   constructor

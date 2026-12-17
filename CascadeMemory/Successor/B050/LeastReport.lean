@@ -39,13 +39,22 @@ theorem exists_maxSettleable_superset {R : X → Y → Prop} {t : ι → X → O
   obtain ⟨M, hSM, hM⟩ := hfin.exists_le_maximal (a := S) ⟨hS, hset⟩
   exact ⟨M, hSM, hM⟩
 
+/-- Singletons are settleable whenever any report suffices. -/
+theorem singleton_of_reportSuffices {β : Type} {R : X → Y → Prop} {t : ι → X → O}
+    {A : Set ι} {n : ℕ} {Γ : Set X} {L : X → β} (h : ReportSuffices R t A n Γ L) :
+    ∀ x ∈ Γ, Settleable R t A n {x} := by
+  intro x hx
+  refine settleable_subset ?_ (h (L x))
+  intro z hz; rw [hz]; exact ⟨hx, rfl⟩
+
 /-- `→` (needs no finiteness): if a coarsest sufficient report exists, maximal settleable
-subsets are equal or disjoint. Only the settleability of singletons is used. -/
+subsets are equal or disjoint. Only the settleability of singletons is used, and that is implied
+by the sufficiency of `L` (`singleton_of_reportSuffices`), so it is no hypothesis. -/
 theorem maxSettleableDisjoint_of_coarsest {R : X → Y → Prop} {t : ι → X → O} {A : Set ι}
-    {n : ℕ} {Γ : Set X} (hsing : ∀ x ∈ Γ, Settleable R t A n {x})
-    {β : Type} {L : X → β} (hL : CoarsestSufficient R t A n Γ L) :
+    {n : ℕ} {Γ : Set X} {β : Type} {L : X → β} (hL : CoarsestSufficient R t A n Γ L) :
     MaxSettleableDisjoint R t A n Γ := by
   classical
+  have hsing : ∀ x ∈ Γ, Settleable R t A n {x} := singleton_of_reportSuffices hL.1
   -- `L` is constant on every maximal settleable set.
   have hconst : ∀ M, MaxSettleable R t A n Γ M → ∀ x ∈ M, ∀ x' ∈ M, L x = L x' := by
     intro M hM x hx x' hx'
@@ -85,12 +94,15 @@ theorem maxSettleableDisjoint_of_coarsest {R : X → Y → Prop} {t : ι → X �
     obtain ⟨x, hx, hx'⟩ := Set.not_disjoint_iff.mp h
     rw [← hfib M hM x hx, hfib M' hM' x hx']
 
-/-- `←`: over a finite `Γ` with settleable singletons, if maximal settleable subsets are equal or
-disjoint, the report "the maximal settleable set containing the case" is coarsest sufficient. -/
-theorem exists_coarsest_of_maxSettleableDisjoint [Inhabited Y] {R : X → Y → Prop}
-    {t : ι → X → O} {A : Set ι} {n : ℕ} {Γ : Set X} (hΓ : Γ.Finite)
-    (hsing : ∀ x ∈ Γ, Settleable R t A n {x}) (hdis : MaxSettleableDisjoint R t A n Γ) :
-    ∃ (β : Type) (L : X → β), CoarsestSufficient R t A n Γ L := by
+/-- **Least remedy among reports.** Over a finite `Γ` all of whose singletons are settleable, a
+coarsest sufficient report exists iff any two maximal settleable subsets of `Γ` are equal or
+disjoint. `→` is `maxSettleableDisjoint_of_coarsest`. `←`: if maximal settleable subsets are equal
+or disjoint, the report "the maximal settleable set containing the case" is coarsest sufficient. -/
+theorem exists_coarsest_iff [Inhabited Y] {R : X → Y → Prop} {t : ι → X → O} {A : Set ι}
+    {n : ℕ} {Γ : Set X} (hΓ : Γ.Finite) (hsing : ∀ x ∈ Γ, Settleable R t A n {x}) :
+    (∃ (β : Type) (L : X → β), CoarsestSufficient R t A n Γ L) ↔
+      MaxSettleableDisjoint R t A n Γ := by
+  refine ⟨fun ⟨_, _, hL⟩ => maxSettleableDisjoint_of_coarsest hL, fun hdis => ?_⟩
   classical
   have hex : ∀ x ∈ Γ, ∃ M, x ∈ M ∧ MaxSettleable R t A n Γ M := by
     intro x hx
@@ -122,16 +134,6 @@ theorem exists_coarsest_of_maxSettleableDisjoint [Inhabited Y] {R : X → Y → 
     obtain ⟨M, hGM, hM⟩ := exists_maxSettleable_superset hΓ hG (hg (g x))
     rw [← huniq x hx M (hGM ⟨hx, rfl⟩) hM, ← huniq x' hx' M (hGM ⟨hx', hgx.symm⟩) hM]
 
-/-- **Least remedy among reports.** Over a finite `Γ` all of whose singletons are settleable, a
-coarsest sufficient report exists iff any two maximal settleable subsets of `Γ` are equal or
-disjoint. -/
-theorem exists_coarsest_iff [Inhabited Y] {R : X → Y → Prop} {t : ι → X → O} {A : Set ι}
-    {n : ℕ} {Γ : Set X} (hΓ : Γ.Finite) (hsing : ∀ x ∈ Γ, Settleable R t A n {x}) :
-    (∃ (β : Type) (L : X → β), CoarsestSufficient R t A n Γ L) ↔
-      MaxSettleableDisjoint R t A n Γ :=
-  ⟨fun ⟨_, _, hL⟩ => maxSettleableDisjoint_of_coarsest hsing hL,
-   exists_coarsest_of_maxSettleableDisjoint hΓ hsing⟩
-
 /-- Singletons are settleable (with no reading) whenever each case has an acceptable response. -/
 theorem settleable_singleton_of_total {R : X → Y → Prop} {t : ι → X → O} {A : Set ι} {n : ℕ}
     {x : X} (h : ∃ y, R x y) : Settleable R t A n {x} := by
@@ -158,9 +160,7 @@ theorem answer_coarsestSufficient {R : X → Y → Prop} {t : ι → X → O} {A
 theorem answer_maxSettleableDisjoint {R : X → Y → Prop} {t : ι → X → O} {A : Set ι}
     {Γ : Set X} {f : X → Y} (hf : ∀ x ∈ Γ, R x (f x) ∧ ∀ y, R x y → y = f x) :
     MaxSettleableDisjoint R t A 0 Γ :=
-  maxSettleableDisjoint_of_coarsest
-    (fun x hx => settleable_singleton_of_total ⟨f x, (hf x hx).1⟩)
-    (answer_coarsestSufficient hf)
+  maxSettleableDisjoint_of_coarsest (answer_coarsestSufficient hf)
 
 /-- Parity (one reading, full access) fails the disjointness condition, as it must by
 `Parity.no_coarsest_sufficient_report`: `{x = 0}` and `{y = 0}` are distinct maximal settleable
@@ -168,8 +168,8 @@ sets meeting at `(0,0)`. Derived here from the general theorem. -/
 theorem Parity.not_maxSettleableDisjoint :
     ¬ MaxSettleableDisjoint Parity.R Parity.t Set.univ 1 (Set.univ : Set Parity.Case) := by
   intro h
-  obtain ⟨β, L, hL⟩ := exists_coarsest_of_maxSettleableDisjoint (Set.toFinite _)
-    (fun x _ => settleable_singleton_of_total ⟨xor x.1 x.2, rfl⟩) h
+  obtain ⟨β, L, hL⟩ := (exists_coarsest_iff (Set.toFinite _)
+    (fun x _ => settleable_singleton_of_total ⟨xor x.1 x.2, rfl⟩)).2 h
   exact Parity.no_coarsest_sufficient_report
     ⟨β, L, hL.1, fun γ g hg c c' hc => hL.2 γ g hg c trivial c' trivial hc⟩
 

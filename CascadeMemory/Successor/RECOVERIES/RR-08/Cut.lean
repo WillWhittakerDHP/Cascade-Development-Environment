@@ -7,13 +7,10 @@ and distinguish surjectivity onto pairs of parts from literal injectivity. -/
 namespace FirstDraftRecovery.Cut
 open Form Form.Pres.Open
 
-abbrev RouteProfile := List Nat → List Nat → Nat → Prop
-def routes (R : Pres) (G : Comp) : RouteProfile := R.Ans G
-
 /-- A single disciplined representative preserves a completion's entire route function. -/
 theorem normalized_profile_image {R : Pres} (C : Cut R) {N : Nat}
     (hN : ∀ x ∈ R.refs, x < N) :
-    (routes R) '' {G | R.Completes G} = (routes R) '' C.fam (C.stdName N) := by
+    R.Ans '' {G | R.Completes G} = R.Ans '' C.fam (C.stdName N) := by
   ext q
   constructor
   · rintro ⟨G,hG,rfl⟩

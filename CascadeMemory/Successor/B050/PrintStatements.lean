@@ -4,7 +4,6 @@ import B050.Disturb
 open B050.Remedy
 #check @exists_coarsest_iff
 #check @maxSettleableDisjoint_of_coarsest
-#check @exists_coarsest_of_maxSettleableDisjoint
 #check @exists_maxSettleable_superset
 #check @answer_coarsestSufficient
 #check @answer_maxSettleableDisjoint

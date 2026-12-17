@@ -8,8 +8,7 @@ agrees on the admissible set `G` with a sum `∑ j, f j` where each `f j` depend
 coordinates in `R j`, then the records on the `R j` determine `P(Q)` over nonnegative laws
 vanishing off `G`.
 
-Here we prove the converse (`decomp_of_recordsDetermineOn`) and the characterization
-`recordsDetermineOn_iff`. The argument is linear algebra over `ℚ`:
+Here we prove the converse, and with it the characterization `recordsDetermineOn_iff`. The argument is linear algebra over `ℚ`:
 
 * the functions decomposable on `G` form a subspace `decompSubmodule G R` of `(ι → Bool) → ℚ`;
 * if `qv Q` lies outside it, a linear functional `φ` kills the subspace but not `qv Q`
@@ -73,12 +72,16 @@ lemma fibre_dependsOn (R : Finset ι) (v : R → Bool) :
   have : res R ω = res R ω' := funext fun i => h i i.2
   simp only [this]
 
-/-- **Converse of `recordsDetermineOn_of_decomp`.** If the records on the `R j` determine
-`P(Q)` over nonnegative laws vanishing off `G`, then `1_Q` agrees on `G` with a sum of
-functions, the `j`-th depending only on the `R j` coordinates. -/
-theorem decomp_of_recordsDetermineOn [Fintype κ] (G : Set (ι → Bool)) (R : κ → Finset ι)
-    (Q : (ι → Bool) → Bool) (h : RecordsDetermineOn G R Q) :
-    ∃ f : κ → (ι → Bool) → ℚ, (∀ j, DependsOn (R j) (f j)) ∧ ∀ ω ∈ G, qv Q ω = ∑ j, f j ω := by
+/-- **Characterization on admissible configurations.** The new direction is the **converse of
+`recordsDetermineOn_of_decomp`**: if the records on the `R j` determine `P(Q)` over nonnegative
+laws vanishing off `G`, then `1_Q` agrees on `G` with a sum of functions, the `j`-th depending
+only on the `R j` coordinates. -/
+theorem recordsDetermineOn_iff [Fintype κ] (G : Set (ι → Bool)) (R : κ → Finset ι)
+    (Q : (ι → Bool) → Bool) :
+    RecordsDetermineOn G R Q ↔
+      ∃ f : κ → (ι → Bool) → ℚ, (∀ j, DependsOn (R j) (f j)) ∧
+        ∀ ω ∈ G, qv Q ω = ∑ j, f j ω := by
+  refine ⟨fun h => ?_, fun ⟨f, hf, hQ⟩ => recordsDetermineOn_of_decomp G R Q f hf hQ⟩
   classical
   by_contra hn
   have hnot : qv Q ∉ decompSubmodule G R := hn
@@ -133,28 +136,17 @@ theorem decomp_of_recordsDetermineOn [Fintype κ] (G : Set (ι → Bool)) (R : �
   apply hφQ
   rw [hφ, ← P_eq_sum_mul, hdμν, P_sub, heq, sub_self]
 
-/-- **Characterization on admissible configurations.** -/
-theorem recordsDetermineOn_iff [Fintype κ] (G : Set (ι → Bool)) (R : κ → Finset ι)
-    (Q : (ι → Bool) → Bool) :
-    RecordsDetermineOn G R Q ↔
-      ∃ f : κ → (ι → Bool) → ℚ, (∀ j, DependsOn (R j) (f j)) ∧
-        ∀ ω ∈ G, qv Q ω = ∑ j, f j ω :=
-  ⟨decomp_of_recordsDetermineOn G R Q, fun ⟨f, hf, hQ⟩ =>
-    recordsDetermineOn_of_decomp G R Q f hf hQ⟩
-
-/-- Records determine `P(Q)` over **signed** weights vanishing off `G`. -/
-def SignedRecordsDetermineOn (G : Set (ι → Bool)) (R : κ → Finset ι)
-    (Q : (ι → Bool) → Bool) : Prop :=
-  ∀ μ ν : (ι → Bool) → ℚ, (∀ ω, ω ∉ G → μ ω = 0) → (∀ ω, ω ∉ G → ν ω = 0) →
-    SameRecords R μ ν → P μ Q = P ν Q
-
-/-- Nonnegativity is irrelevant on admissible configurations too. -/
+/-- Nonnegativity is irrelevant on admissible configurations too: the records determine `P(Q)`
+over nonnegative laws vanishing off `G` iff they determine it over **signed** weights
+vanishing off `G`. -/
 theorem recordsDetermineOn_iff_signed [Fintype κ] (G : Set (ι → Bool)) (R : κ → Finset ι)
     (Q : (ι → Bool) → Bool) :
-    RecordsDetermineOn G R Q ↔ SignedRecordsDetermineOn G R Q := by
+    RecordsDetermineOn G R Q ↔
+      ∀ μ ν : (ι → Bool) → ℚ, (∀ ω, ω ∉ G → μ ω = 0) → (∀ ω, ω ∉ G → ν ω = 0) →
+        SameRecords R μ ν → P μ Q = P ν Q := by
   constructor
   · intro h μ ν hμ hν hr
-    obtain ⟨f, hf, hQ⟩ := decomp_of_recordsDetermineOn G R Q h
+    obtain ⟨f, hf, hQ⟩ := (recordsDetermineOn_iff G R Q).1 h
     -- `recordsDetermineOn_of_decomp` never uses nonnegativity; rerun it on signed weights.
     have key : ∀ w : (ι → Bool) → ℚ, (∀ ω, ω ∉ G → w ω = 0) →
         P w Q = ∑ j, ∑ v : R j → Bool, f j (ext (R j) v) * record w (R j) v := by
@@ -173,25 +165,18 @@ theorem recordsDetermineOn_iff_signed [Fintype κ] (G : Set (ι → Bool)) (R : 
   · intro h μ ν _ _ hμ hν hr
     exact h μ ν hμ hν hr
 
-/-- With every configuration admissible, `RecordsDetermineOn` is `RecordsDetermine`. -/
-theorem recordsDetermineOn_univ (R : κ → Finset ι) (Q : (ι → Bool) → Bool) :
-    RecordsDetermineOn Set.univ R Q ↔ RecordsDetermine R Q :=
-  ⟨fun h μ ν hμ hν hr => h μ ν hμ hν (fun _ h' => absurd (Set.mem_univ _) h')
-      (fun _ h' => absurd (Set.mem_univ _) h') hr,
-    fun h μ ν hμ hν _ _ hr => h μ ν hμ hν hr⟩
-
 /-- Global form: the records determine `P(Q)` iff `1_Q` is everywhere a sum of
 record-local functions; hence (by `recordsDetermine_iff`) iff the inclusion–exclusion
 coefficients are covered. -/
 theorem recordsDetermine_iff_decomp [Fintype κ] (R : κ → Finset ι) (Q : (ι → Bool) → Bool) :
-    RecordsDetermine R Q ↔
+    RecordsDetermineOn Set.univ R Q ↔
       ∃ f : κ → (ι → Bool) → ℚ, (∀ j, DependsOn (R j) (f j)) ∧ ∀ ω, qv Q ω = ∑ j, f j ω := by
-  rw [← recordsDetermineOn_univ, recordsDetermineOn_iff]
+  rw [recordsDetermineOn_iff]
   simp
 
 /-- Decomposability everywhere is equivalent to the coefficient criterion. -/
-theorem coeffCovered_iff_decomp [Fintype κ] (R : κ → Finset ι) (Q : (ι → Bool) → Bool) :
-    CoeffCovered R Q ↔
+theorem covered_iff_decomp [Fintype κ] (R : κ → Finset ι) (Q : (ι → Bool) → Bool) :
+    (∀ T, coeff Q T ≠ 0 → ∃ j, T ⊆ R j) ↔
       ∃ f : κ → (ι → Bool) → ℚ, (∀ j, DependsOn (R j) (f j)) ∧ ∀ ω, qv Q ω = ∑ j, f j ω := by
   rw [← recordsDetermine_iff, recordsDetermine_iff_decomp]
 
@@ -219,7 +204,7 @@ theorem Q0_not_decomposable_R2 :
 theorem Q0_decomposable_G4 :
     ∃ f : Fin 2 → (Fin 4 → Bool) → ℚ, (∀ j, DependsOn (R2 j) (f j)) ∧
       ∀ ω ∈ G4, qv Q0 ω = ∑ j, f j ω :=
-  decomp_of_recordsDetermineOn G4 R2 Q0 Q0_determinedOn_G4
+  (recordsDetermineOn_iff G4 R2 Q0).1 Q0_determinedOn_G4
 
 end Four
 

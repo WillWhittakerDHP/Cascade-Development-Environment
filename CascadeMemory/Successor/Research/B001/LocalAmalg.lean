@@ -78,28 +78,22 @@ theorem localAmalg_of_points (S : PreSurgery Γ X Y I) (q : X → A) (𝓘 : Set
     (fieldEqQ_iff S q i _).1 (h i hi m' hm') m hm m' hm' him rfl he
   exact ⟨m'', hm'', ho'', hi'', e⟩
 
-/-- Local amalgamation gives the field equation for every inside evidence of the class and every
-outside evidence. -/
-theorem fieldEqQ_of_localAmalg (S : PreSurgery Γ X Y I) (q : X → A) (𝓘 : Set (X → Prop))
-    (h : LocalAmalg S q 𝓘) : ∀ i ∈ 𝓘, ∀ o, FieldEqQ S q i o := by
-  intro i hi o
+/-- **T1 (density).** Local amalgamation gives the field equation for every inside evidence of
+the class and every outside evidence, and conversely. -/
+theorem fieldEqQ_class_iff_localAmalg (S : PreSurgery Γ X Y I) (q : X → A)
+    (𝓘 : Set (X → Prop)) :
+    (∀ i ∈ 𝓘, ∀ o, FieldEqQ S q i o) ↔ LocalAmalg S q 𝓘 := by
+  refine ⟨fun h => localAmalg_of_points S q 𝓘 (fun i hi _ _ => h i hi _), fun h i hi o => ?_⟩
   rw [fieldEqQ_iff]
   intro m hm m' hm' him ho he
   obtain ⟨m'', hm'', ho', hi'', e⟩ := h m hm m' hm' he i hi him
   exact ⟨m'', hm'', hi'', by rw [ho']; exact ho, e⟩
 
-/-- **T1 (density).** -/
-theorem fieldEqQ_class_iff_localAmalg (S : PreSurgery Γ X Y I) (q : X → A)
-    (𝓘 : Set (X → Prop)) :
-    (∀ i ∈ 𝓘, ∀ o, FieldEqQ S q i o) ↔ LocalAmalg S q 𝓘 :=
-  ⟨fun h => localAmalg_of_points S q 𝓘 (fun i hi _ _ => h i hi _),
-    fieldEqQ_of_localAmalg S q 𝓘⟩
-
 /-- **T2 (outside reduces to points).** -/
 theorem fieldEqQ_points_iff_all (S : PreSurgery Γ X Y I) (q : X → A) (𝓘 : Set (X → Prop)) :
     (∀ i ∈ 𝓘, ∀ m' ∈ Γ, FieldEqQ S q i (· = S.out m')) ↔
       (∀ i ∈ 𝓘, ∀ o, FieldEqQ S q i o) :=
-  ⟨fun h => fieldEqQ_of_localAmalg S q 𝓘 (localAmalg_of_points S q 𝓘 h),
+  ⟨fun h => (fieldEqQ_class_iff_localAmalg S q 𝓘).2 (localAmalg_of_points S q 𝓘 h),
     fun h i hi _ _ => h i hi _⟩
 
 /-- **T5.** Amalgamation gives local amalgamation for every question and inside class. -/
@@ -210,11 +204,13 @@ theorem amalg_of_isolates (S : PreSurgery Γ X Y I) (q : X → A) (𝓘 : Set (X
 def witnessΓ (ι : X → I) (x : X) (y y₂ : Y) : Set (X × Y) :=
   {p | ι p.1 = ι x ∧ ((p.1 ≠ x ∧ p.2 = y) ∨ p.2 = y₂)}
 
-/-- **T6, necessity** (families of pairs). -/
-theorem isolates_of_forces (ι : X → I) (κ : Y → I) (q : X → A) (𝓘 : Set (X → Prop))
-    (h : ∀ (Γ : Set (X × Y)) (hc : ∀ p ∈ Γ, ι p.1 = κ p.2),
-      LocalAmalg (pairS Γ ι κ hc) q 𝓘 → Amalg (pairS Γ ι κ hc)) :
-    Isolates ι κ q 𝓘 := by
+/-- **T6 (corrected forcing criterion).** Sufficiency is `amalg_of_isolates`; **necessity**
+(families of pairs) is by the witness family `witnessΓ`. -/
+theorem isolates_iff_forces (ι : X → I) (κ : Y → I) (q : X → A) (𝓘 : Set (X → Prop)) :
+    Isolates ι κ q 𝓘 ↔
+      ∀ (Γ : Set (X × Y)) (hc : ∀ p ∈ Γ, ι p.1 = κ p.2),
+        LocalAmalg (pairS Γ ι κ hc) q 𝓘 → Amalg (pairS Γ ι κ hc) := by
+  refine ⟨fun hI Γ hc => amalg_of_isolates (pairS Γ ι κ hc) q 𝓘 hI, fun h => ?_⟩
   rintro x ⟨y, y₂, hne, hy, hy₂⟩ ⟨x₀, hx₀, hx₀ι⟩
   by_contra hno
   push Not at hno
@@ -246,13 +242,6 @@ theorem isolates_of_forces (ι : X → I) (κ : Y → I) (q : X → A) (𝓘 : S
   · exact h1 e1'
   · exact hne (e2'.symm.trans h2)
 
-/-- **T6 (corrected forcing criterion).** -/
-theorem isolates_iff_forces (ι : X → I) (κ : Y → I) (q : X → A) (𝓘 : Set (X → Prop)) :
-    Isolates ι κ q 𝓘 ↔
-      ∀ (Γ : Set (X × Y)) (hc : ∀ p ∈ Γ, ι p.1 = κ p.2),
-        LocalAmalg (pairS Γ ι κ hc) q 𝓘 → Amalg (pairS Γ ι κ hc) :=
-  ⟨fun hI Γ hc => amalg_of_isolates (pairS Γ ι κ hc) q 𝓘 hI, isolates_of_forces ι κ q 𝓘⟩
-
 /-- **T6, the statement as first posed is false.** `X = Unit`, `Y = Bool`, one-point interface,
 `𝓘 = ∅`: local amalgamation forces amalgamation for every family (a one-point inside fibre
 always amalgamates), yet `IsolatesStated` fails. -/
@@ -281,7 +270,7 @@ theorem localAmalg_const (S : PreSurgery Γ X Y I) (c : A) :
 
 theorem fieldEqQ_const (S : PreSurgery Γ X Y I) (c : A) (o : Y → Prop) :
     FieldEqQ S (fun _ => c) (fun _ => True) o :=
-  fieldEqQ_of_localAmalg S _ _ (localAmalg_const S c) _ rfl o
+  (fieldEqQ_class_iff_localAmalg S _ _).2 (localAmalg_const S c) _ rfl o
 
 theorem diag_not_amalg : ¬ Amalg diagS :=
   fun h => diag_not_fieldEq ((fieldEq_iff_amalg diagS).2 h _ _)
@@ -367,7 +356,7 @@ theorem dual_isolates_iff_forces (ι : X → I) (κ : Y → I) (𝓞 : Set (Y �
       ∀ (Γ : Set (X × Y)) (hc : ∀ p ∈ Γ, ι p.1 = κ p.2),
         (∀ i, ∀ o ∈ 𝓞, FieldEqQ (pairS Γ ι κ hc) id i o) → Amalg (pairS Γ ι κ hc) := by
   refine ⟨fun hI Γ hc => amalg_of_dual_isolates (pairS Γ ι κ hc) 𝓞 hI, fun h => ?_⟩
-  apply isolates_of_forces
+  apply (isolates_iff_forces _ _ _ _).2
   intro Γ hc hL
   let Γ' : Set (X × Y) := {p | (p.2, p.1) ∈ Γ}
   have hc' : ∀ p ∈ Γ', ι p.1 = κ p.2 := fun p hp => (hc _ hp).symm
