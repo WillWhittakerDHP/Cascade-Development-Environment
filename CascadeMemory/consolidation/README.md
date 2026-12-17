@@ -17,31 +17,76 @@ ledger of what was done.
 | `baseline.build.json`, `baseline.declarations.json` | Build status and written declarations of the tree as first assembled. |
 | `account.py`, `ACCOUNT.md`, `RESIDUALS.md`, `mapping.json`, `residuals.json` | The before/after account; every family the finder still reports with where it stands; every deleted declaration with its survivor. |
 
-## Running it
+## Continue a run
 
-Everything runs in a session provisioned by `scripts/provision-session.sh --full` (Lean, the compiled
-foundation and Mathlib). Two environment variables choose where builds and data go; the defaults are
-`~/.cascade/consolidation/build` and `~/.cascade/consolidation`.
+Use the existing Lab workspace and its pinned build, or create a workspace from the exact published CE-36
+revision. Record the workspace name, current source revision and working-tree state, published branch and commit,
+and the full build ID reported by the Lab. In the examples, pass your own `commission` and `participant_id`.
+The ordinary workspace already supplies Lean, the foundation, and compiled Mathlib.
 
-```
-export CASCADE_CONSOLIDATION_BUILD=~/.cascade/consolidation/build-NAME
-export CASCADE_CONSOLIDATION_DATA=~/.cascade/consolidation/NAME
-python3 CascadeMemory/consolidation/tree.py build -j 4 --quiet        # whole tree, incremental (first time ≈ 11 min on 4 cores)
-python3 CascadeMemory/consolidation/tree.py build --only Research/B005 --dependents   # some files and all that import them
-python3 CascadeMemory/consolidation/tree.py status                    # failures with their first error
-python3 CascadeMemory/consolidation/finder.py dump                    # read the compiled declarations (≈ 30 s, incremental)
-python3 CascadeMemory/consolidation/finder.py families                # families/families.json, SUMMARY.md
-python3 CascadeMemory/consolidation/finder.py show E-655c46617fcef5d0 # one family in full
-python3 CascadeMemory/consolidation/migrate.py plan                   # what the engine would merge; what it leaves to judgment
-python3 CascadeMemory/consolidation/migrate.py run --label NAME       # do it (optionally --only FILES…, --only-file LIST)
-python3 CascadeMemory/consolidation/migrate.py verify DUMP_BEFORE DUMP_AFTER
-python3 CascadeMemory/consolidation/account.py report --before CascadeMemory/consolidation/baseline.declarations.json   # ACCOUNT.md
-python3 CascadeMemory/consolidation/account.py residuals             # RESIDUALS.md, residuals.json, mapping.json
-```
+Run these stages in order in the same workspace. The scripts and arguments below are the `script` and `args` fields
+of `python_script`. Keep the default directories for the whole sequence.
 
-In a Lab workspace the same build runs on the server's ordinary build:
-`python_script("CascadeMemory/consolidation/tree.py", ["build", "-j", "8", "--quiet", "--out", ".build"])`
-(a job outlives the 60-second call; read `.build/STATUS.json` for the result).
+| Purpose | Script under `CascadeMemory/consolidation/` | Arguments |
+|---|---|---|
+| Compile the successor tree | `tree.py` | `["build", "-j", "4", "--quiet", "--expect-build", "<build-id>"]` |
+| Compile a batch and every module that depends on it | `tree.py` | `["build", "--only", "Research/B005", "--dependents", "--expect-build", "<build-id>"]` |
+| Read the current build totals | `tree.py` | `["status"]` |
+| Read compiled declarations | `finder.py` | `["dump", "--expect-build", "<build-id>"]` |
+| Group families and read coverage | `finder.py` | `["families"]`, then `["coverage"]` |
+| Inspect a proposed family | `finder.py` | `["show", "<family-id>"]` |
+| Plan a migration | `migrate.py` | `["plan"]` |
+| Report residual families | `account.py` | `["residuals"]` |
+
+The default output is `.work/ce36`, which Git ignores. `build/BUILD.json` records the exact foundation ID,
+the Lean and Lake pins, the source and tool hashes, the selected modules (including dependency closure), and
+the digest of `build/STATUS.json`. Git metadata can be outside the job sandbox. In that case the checkout field
+is empty and the receipt identifies the source by content. Keep the Lab's workspace identity alongside it.
+`dump/INDEX.json` ties elaborated declarations back to that build and the maintained-source input hash.
+Families and coverage carry this provenance. `server-ordinary` identifies the foundation named by the checkout's
+adopted release. An explicitly selected alternate workspace pin produces `server-alternate` evidence. The
+successor tree and any proposed changes to it are candidate work in either workspace.
+
+Use the job result and the matching completed receipt to confirm a stage finished. A client timeout leaves the job's
+outcome open. Check for its completion before retrying. Server jobs have time and resource limits. A build retry
+reuses only matching compiled rows, and reruns failed compiles. Use `--only` batches and keep the same workspace
+and output directories between jobs. Keep separate evidence directories for separately reviewed revisions or
+foundations. Archive the completed build receipt and matching output before reusing its directory for other inputs.
+
+`migrate.py run --label NAME --expect-build BUILD_ID` changes the successor tree. Begin from a verified checkpoint
+and a complete current build and dump. When the sandbox has no Git metadata, confirm the working tree through
+the Lab before passing `--dirty`. Review the ledger and resulting branch as candidate evidence. Use
+`migrate.py verify DUMP_BEFORE DUMP_AFTER` to compare two saved dumps.
+
+## Acquire inputs or replay saved ones
+
+Git-only operations require a full clone holding the history they read. For a fresh population, fetch all branch
+heads and tags, then run `assemble.py pin --out FILE` in that clone. For replay, use the saved `population.json`
+and resolve its exact ref commits and admitted blob IDs. `assemble.py tree --population FILE --root DIR` writes
+the pinned files without fetching or running Lean. Use a clean assembly directory and normalize imports before
+compiling a freshly assembled tree. A continuation of the consolidated tree starts from its published Git revision.
+To prepare the before/after account for the sandbox, run `account.py base-stats --base FULL_SHA --out FILE` in
+the Git clone holding that baseline. Run `account.py report --before SAVED_DECLARATIONS --base-stats FILE` in
+the workspace holding the current build and dump. Account files are written under `.work/ce36/account`.
+
+Acquiring new workspace-only sources requires the authorized Lab read transport and the pinned Git history.
+`sources.py --sweep-dir DIR workspaces` saves the listing. `sources.py --sweep-dir DIR sweep --commission ID
+--participant-id ID` saves one receipt per workspace and private workspace-only blobs by SHA-256. Resume with
+the same saved listing and population. Choose a new directory for a new read. The receipts describe the
+individual reads, whose source workspaces may have changed during collection. Retain the listing, input receipt,
+workspace receipts and blob directory together in protected storage. Replay `include` and `alternates` as
+Git-only assembly steps against those inputs. Keep the raw inputs and unreviewed assembled workspace contents private.
+
+For reconciliation use a saved CE-35 recovery snapshot. `sources.py citations` takes that snapshot's
+`objects.json` and saved Lab status, and `finder.py coverage --sweep FILE` reads the exact saved `sweep.jsonl`.
+Retain these inputs with the receipts for the run. Coverage that cannot resolve an experimental commit's blob has
+only a name and path for comparison. A sweep foundation member can be matched only against the same adopted build.
+
+Independent CI or deliberate portable reproduction can opt in with `CASCADE_CONSOLIDATION_PORTABLE=1` and
+an absolute `CASCADE_FOUNDATION` path to a prebuilt project. Put its installed toolchain on PATH and keep
+its output distinct using `CASCADE_CONSOLIDATION_DATA` (default `.work/ce36`) or
+`CASCADE_CONSOLIDATION_BUILD` (default `build` under the data directory). Portable receipts identify the
+compiled inputs by content and are labeled `portable`.
 
 ## The rule
 

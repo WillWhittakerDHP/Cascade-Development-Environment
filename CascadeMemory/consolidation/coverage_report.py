@@ -1,9 +1,8 @@
 #!/usr/bin/env python3
 """Coverage of the finder (CE-36) and its reconciliation against the server's structural sweep.
 
-`finder.py coverage [--sweep FILE]` writes families/COVERAGE.md and families/coverage.json.  The sweep file is
-`sweep.jsonl` of a recovery snapshot (default: the newest `~/.cascade/recovery/snapshot/*/sweep.jsonl` whose
-directory holds `READY`).
+`finder.py coverage [--sweep FILE]` writes families/COVERAGE.md and families/coverage.json. Pass a saved
+`sweep.jsonl` explicitly to compare with that recovery snapshot.
 """
 import json
 import pathlib
@@ -48,13 +47,6 @@ auxiliaries are folded into the declaration they belong to on both sides of ever
 """
 
 
-def newest_sweep():
-    base = pathlib.Path.home() / ".cascade" / "recovery" / "snapshot"
-    cands = sorted((p for p in base.glob("*/sweep.jsonl") if (p.parent / "READY").exists()),
-                   key=lambda p: p.stat().st_mtime)
-    return cands[-1] if cands else None
-
-
 def blobs(specs):
     """`commit:path` -> blob id, for those the local repository can resolve."""
     out = {}
@@ -90,6 +82,8 @@ def reconcile(an, fams, sweep_path, population):
         """(decl index or None, unit state, version note)"""
         c = m["corpus"]
         if c.startswith("adopted:"):
+            if not pop.adopted_foundation or c != "adopted:" + pop.index["foundation"]:
+                return None, "foundation provenance differs", "absent"
             uid = "foundation:" + m["module"].replace(".", "/")
             return decl_at.get((uid, m["name"])), pop.units.get(uid, {}).get("state", "absent"), "adopted"
         _, commit, path = c.split(":", 2)
@@ -124,7 +118,7 @@ def reconcile(an, fams, sweep_path, population):
                                                 "not_contained": 0, "contained_by_class": {}, "why_not": {}})
         k["candidates"] += 1
         if best and len(best[1]) >= 2:
-            whole = len(best[1]) == len(idxs)
+            whole = len(best[1]) == len(idxs) and all(i is not None for i, _, _ in loc)
             k["contained" if whole else "partly_contained"] += 1
             c = best[0]["class"]
             k["contained_by_class"][c] = k["contained_by_class"].get(c, 0) + 1
@@ -150,6 +144,8 @@ def explain(an, r, loc, idxs):
     pop, D = an.pop, an.pop.decls
     states = [s for i, s, _ in loc if i is None]
     if len(idxs) < 2:
+        if "foundation provenance differs" in states:
+            return "the sweep and finder use different foundation builds"
         if any(s in ("failed", "blocked") for s in states):
             return "a member's unit does not compile in the tree"
         if any(s == "not in the tree" for s in states):
@@ -206,6 +202,7 @@ def main(a):
     failed = {uid: u for uid, u in units.items() if u["state"] not in ("ok",)}
     sorry_units = sorted({pop.unit_ids[d["unit"]] for d in pop.decls if d.get("sorry")})
     doc = {"schema": "CASCADE-CONSOLIDATION-COVERAGE-1",
+           "input": {key: pop.index.get(key) for key in ("foundation", "foundation_kind", "build", "maintained_sources")},
            "units": {f"{t}:{s}": n for (t, s), n in sorted(by.items())},
            "declarations": dict(sorted(decl_by.items())),
            "not_read": {uid: {k: v for k, v in u.items() if k in ("state", "file", "first_error", "blocked_by", "read_error")}
@@ -216,9 +213,12 @@ def main(a):
                           "paths_with_alternates": population["counts"]["with_alternates"],
                           "excluded_groups": {k: {"paths": v["paths"], "versions": v["versions"], "why": v["why"]}
                                               for k, v in sorted(population["excluded"].items())}}}
-    sweep = pathlib.Path(a.sweep) if a.sweep else newest_sweep()
-    if sweep and sweep.is_file():
+    sweep = pathlib.Path(a.sweep) if a.sweep else None
+    if sweep:
+        if not sweep.is_file():
+            raise SystemExit(f"saved sweep is missing: {sweep}")
         doc["reconciliation"] = reconcile(an, fams, sweep, population)
+        doc["input"]["sweep_sha256"] = finder.sha_file(sweep)
     else:
         doc["reconciliation"] = None
     finder.FAMILIES.mkdir(parents=True, exist_ok=True)
@@ -234,7 +234,10 @@ def main(a):
 
 
 def markdown(doc):
-    L = ["# Coverage of the finder (CE-36)", "", "## Units", "", "| source | state | units |", "|---|---|---:|"]
+    identity = doc.get("input", {})
+    L = ["# Coverage of the finder (CE-36)", "",
+         f"Foundation: {identity.get('foundation')} ({identity.get('foundation_kind')}).",
+         "", "## Units", "", "| source | state | units |", "|---|---|---:|"]
     for k, n in doc["units"].items():
         t, s = k.split(":", 1)
         L.append(f"| {t} | {s} | {n} |")

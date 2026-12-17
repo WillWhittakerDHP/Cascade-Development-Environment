@@ -34,7 +34,6 @@ import argparse
 import collections
 import heapq
 import json
-import os
 import pathlib
 import re
 import subprocess
@@ -44,7 +43,7 @@ HERE = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import tree  # noqa: E402
 
-DATA = pathlib.Path(os.environ.get("CASCADE_CONSOLIDATION_DATA", pathlib.Path.home() / ".cascade" / "consolidation"))
+DATA = tree.DATA
 TREE_PREFIX = "CascadeMemory/Successor/"
 MIN_SIZE = 10
 MIN_SHARED = 3
@@ -642,9 +641,8 @@ def flush(plan, rnd, off):
     return aliases, amb, gone
 
 
-def build(jobs, out):
-    tree.build(out=out, jobs=jobs, quiet=True)
-    return json.loads((out / "STATUS.json").read_text())
+def build(jobs, out, expect_build):
+    return tree.build(out=out, jobs=jobs, quiet=True, expect_build=expect_build)
 
 
 def digests(dump):
@@ -659,8 +657,9 @@ def digests(dump):
     return out
 
 
-def run_dump(jobs):
-    p = subprocess.run([sys.executable, str(HERE / "finder.py"), "dump", "-j", str(jobs)], capture_output=True, text=True)
+def run_dump(jobs, expect_build):
+    p = subprocess.run([sys.executable, str(HERE / "finder.py"), "dump", "-j", str(jobs), "--expect-build", expect_build],
+                       capture_output=True, text=True)
     if p.returncode:
         raise SystemExit("finder.py dump failed:\n" + p.stdout[-3000:] + p.stderr[-3000:])
     return p.stdout.strip().splitlines()[-1:] if p.stdout.strip() else []
@@ -692,14 +691,22 @@ def cmd_plan(a):
 
 def cmd_run(a):
     out = tree.OUT
-    status0 = json.loads((out / "STATUS.json").read_text())
+    _, _, foundation, _ = tree.lean_env(a.expect_build)
+    expect_build = foundation["build_id"]
+    build0, status0 = tree.checked_build(out=out, foundation=foundation)
+    dump_dir = DATA / "dump"
+    input_dump = tree.read_json(dump_dir / "INDEX.json")
+    if (input_dump.get("build") != build0 or
+            any(status0.get(rel, {}).get("state") is None for rel in tree.files())):
+        raise SystemExit("migration requires a current, complete tree build and matching finder dump")
     ok0 = {rel for rel, row in status0.items() if row.get("ok")}
-    dirty = subprocess.run(["git", "status", "--porcelain", "--", str(tree.ROOT)], capture_output=True, text=True,
-                           cwd=tree.REPO).stdout.strip()
-    if dirty and not a.dirty:
-        raise SystemExit("the successor tree has uncommitted changes; commit them first (or pass --dirty)")
-    before = digests(DATA / "dump")
-    plan = Plan(DATA / "dump", only_filter(a))
+    git_status = subprocess.run(["git", "status", "--porcelain", "--", str(tree.ROOT)], capture_output=True, text=True,
+                                cwd=tree.REPO)
+    if (git_status.returncode or git_status.stdout.strip()) and not a.dirty:
+        raise SystemExit("Git cannot confirm a clean successor tree; checkpoint and confirm its working state "
+                         "before passing --dirty (Git metadata may be outside the Lab job)")
+    before = digests(dump_dir)
+    plan = Plan(dump_dir, only_filter(a))
     print("plan:", json.dumps(plan.summary()), flush=True)
     originals = {rel: (tree.ROOT / rel).read_text(encoding="utf-8") for rel in tree.files()}
     rnd = Render(plan, originals)
@@ -737,7 +744,7 @@ def cmd_run(a):
     for it in range(a.rounds):
         plan.close(off)
         aliases, amb, gone = flush(plan, rnd, off)
-        status = build(a.j, out)
+        status = build(a.j, out, expect_build)
         bad = sorted(rel for rel in ok0 if rel in status and status[rel].get("state") == "failed")
         live_n = sum(1 for _, dl in all_dels if dl["c"] not in off)
         print(f"round {it}: live merges {live_n}, removed files {len(gone)}, failing {len(bad)}", flush=True)
@@ -783,7 +790,7 @@ def cmd_run(a):
 
     # every surviving declaration says what it said
     for it in range(6):
-        run_dump(a.j)
+        run_dump(a.j, expect_build)
         after = digests(DATA / "dump")
         changed = sorted({k[0] for k in after if k in before and before[k] != after[k]})
         print(f"verify {it}: declarations after {len(after)}, files with a changed declaration {len(changed)}", flush=True)
@@ -797,7 +804,7 @@ def cmd_run(a):
                 off.add(dl["c"]); why_off.setdefault(dl["c"], why)
         plan.close(off)
         aliases, amb, gone = flush(plan, rnd, off)
-        status = build(a.j, out)
+        status = build(a.j, out, expect_build)
         bad = sorted(rel for rel in ok0 if rel in status and status[rel].get("state") == "failed")
         for rel in bad:
             errs = status[rel].get("errors") or [{}]
@@ -830,6 +837,7 @@ def cmd_run(a):
     ledger = {
         "schema": "CASCADE-CONSOLIDATION-LEDGER-2",
         "label": a.label,
+        "evidence": {"build_before": build0, "build_after": tree.read_json(out / "BUILD.json")},
         "what": "copies, versions and renamed copies merged into one declaration; callers reach the survivor by `open … (name)` or a rewritten name",
         "plan": plan.summary(),
         "result": {"declarations_deleted": deleted_names,
@@ -874,7 +882,8 @@ def main(argv=None):
     for q in (pp, rp):
         q.add_argument("--only", nargs="*", help="only delete from these files or path prefixes of the tree")
         q.add_argument("--only-file", help="a file listing them, one per line")
-    rp.add_argument("-j", type=int, default=os.cpu_count() or 4)
+    rp.add_argument("-j", type=int, default=4)
+    rp.add_argument("--expect-build", help="assert the workspace's exact build ID")
     rp.add_argument("--label", required=True)
     rp.add_argument("--rounds", type=int, default=14)
     rp.add_argument("--repair", type=int, default=4, help="rounds in which compile errors may add aliases")
