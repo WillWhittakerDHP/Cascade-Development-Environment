@@ -11,7 +11,8 @@ last, an empty READY once records.jsonl is complete and reconciles with the serv
 Reads only. The calls used are research_status, research_view(register), research_get (the record, its sources, its
 revisions), research_search(open), research_schema, status, ws_list, sweep_candidates(state="all": listing "all"
 marks nothing; the default "new" would mark what it returns as presented and is never used), commission_status and
-the atlas' list of built editions. Credentials are the session proxy's business: this file never reads one.
+the atlas' list of built editions. Direct REST requests use the session's Cascade Lab bearer token.
+An explicitly selected proxy handles its own authentication.
 
 How the population is enumerated. No route lists every record: research_search caps at 200 and folds retired
 records into their heads, and the register view lists current records only. A retired record is, by the service's
@@ -40,6 +41,7 @@ import threading
 import time
 import urllib.error
 import urllib.request
+import urllib.parse
 import uuid
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
@@ -48,11 +50,38 @@ import replay_inputs as inputs_store  # noqa: E402
 from names_release import Files, registry  # noqa: E402
 from names_scan import GitTree  # noqa: E402
 
-API = os.environ.get("CASCADE_LAB_API", "https://api.cascadelab.dev/api/v1")
+API = "https://api.cascadelab.dev/api/v1"
 ATLAS = os.environ.get("CASCADE_ATLAS_URL", "https://cascadelab.dev/atlas")
 REL_META = ("note", "part", "into", "preserves", "bridge", "bridge_check", "complete", "because")   # as the service
 MAX_PASSES = 5
 SAFE_ID = re.compile(r"[A-Za-z0-9][A-Za-z0-9._-]{0,80}")
+
+
+def api_endpoint(explicit=None):
+    """Resolve the REST base without allowing credentials or redirect-like URL parts."""
+    raw = explicit or os.environ.get("CASCADE_LAB_API")
+    if not raw:
+        host = os.environ.get("CASCADE_LAB_URL")
+        raw = host.rstrip("/") + "/api/v1" if host else API
+    if any(c.isspace() or ord(c) < 32 for c in raw):
+        raise ValueError("invalid Cascade Lab REST URL")
+    try:
+        url = urllib.parse.urlsplit(raw.rstrip("/"))
+        port = url.port
+    except ValueError:
+        raise ValueError("invalid Cascade Lab REST URL") from None
+    if (url.scheme not in ("http", "https") or not url.hostname or url.username is not None
+            or "?" in raw or "#" in raw or "\\" in raw):
+        raise ValueError("Cascade Lab REST URL must be HTTP(S), without user info, query or fragment")
+    direct = url.scheme == "https" and url.hostname == "api.cascadelab.dev" and port in (None, 443)
+    if direct and url.path == "/api/v1":
+        return API
+    return url.geturl()
+
+
+class NoRedirect(urllib.request.HTTPRedirectHandler):
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        return None
 
 
 class LabError(Exception):
@@ -68,27 +97,46 @@ class Lab:
     READS = {"research_status", "research_view", "research_get", "research_search", "research_schema", "status",
              "ws_list", "sweep_candidates", "commission_status"}
 
-    def __init__(self, api=API, transport=None, tries=5, pause=time.sleep, timeout=180, *, commission, participant_id):
+    def __init__(self, api=None, transport=None, tries=5, pause=time.sleep, timeout=180, *, commission, participant_id):
         if not all(SAFE_ID.fullmatch(v or "") for v in (commission, participant_id)):
             raise ValueError("give a commission and participant ID for this acquisition")
         self.attribution = {"commission": commission, "participant_id": participant_id}
-        self.api, self.tries, self.pause, self.timeout = api.rstrip("/"), tries, pause, timeout
+        self.api, self.tries, self.pause, self.timeout = api_endpoint(api), tries, pause, timeout
+        self._token = None
+        if transport is None and self.api == API:
+            self._token = os.environ.get("CASCADE_LAB_TOKEN")
+            if not self._token:
+                raise ValueError("set CASCADE_LAB_TOKEN for direct Cascade Lab acquisition")
+            if not re.fullmatch(r"[A-Za-z0-9._~+/\-]+=*", self._token):
+                raise ValueError("CASCADE_LAB_TOKEN is not a valid bearer token")
+        if transport is None:
+            self._opener = urllib.request.build_opener(urllib.request.ProxyHandler({}), NoRedirect())
         self.transport = transport or self._http
         self.calls = {}
         self._lock = threading.Lock()
 
     def _http(self, tool, body):
         req = urllib.request.Request(f"{self.api}/{tool}", json.dumps(body).encode("utf-8"),
-                                     {"content-type": "application/json"})
+                                     {"content-type": "application/json"}, method="POST")
+        if self._token:
+            req.add_unredirected_header("Authorization", f"Bearer {self._token}")
         try:
-            with urllib.request.urlopen(req, timeout=self.timeout) as r:
+            with self._opener.open(req, timeout=self.timeout) as r:
                 return r.status, json.loads(r.read().decode("utf-8"))
         except urllib.error.HTTPError as e:
-            raw = e.read().decode("utf-8", "replace")
-            try:
-                return e.code, json.loads(raw)
-            except ValueError:
-                return e.code, {"ok": False, "error": raw[:300]}
+            with e:
+                if 300 <= e.code < 400:
+                    return e.code, {"ok": False, "error": "REST redirect refused"}
+                if e.code == 401:
+                    return e.code, {"ok": False, "error": "Cascade Lab authentication refused"}
+                try:
+                    return e.code, json.loads(e.read().decode("utf-8", "replace"))
+                except ValueError:
+                    return e.code, {"ok": False, "error": f"REST HTTP {e.code}"}
+
+    def error_text(self, message):
+        message = str(message)
+        return (message.replace(self._token, "[redacted]") if self._token else message)[:300]
 
     def call(self, tool, body=None, attributed=True):
         if tool not in self.READS:
@@ -105,13 +153,13 @@ class Lab:
             try:
                 status, payload = self.transport(tool, body)
             except (OSError, ValueError) as e:              # network, proxy, truncated or non-JSON reply
-                err = LabError(f"{type(e).__name__}: {e}")
+                err = LabError(self.error_text(f"{type(e).__name__}: {e}"))
             else:
                 if isinstance(payload, dict) and payload.get("ok"):
                     return payload.get("result")
-                msg = str((payload or {}).get("error") if isinstance(payload, dict) else payload)[:300]
-                err = LabError(msg, status)
-                if status and 400 <= status < 500 and status not in (408, 429):
+                message = payload.get("error") if isinstance(payload, dict) else payload
+                err = LabError(self.error_text(message), status)
+                if status and 300 <= status < 500 and status not in (408, 429):
                     raise err                               # a refusal is an answer: do not repeat it
             if attempt + 1 < self.tries:
                 self.pause(min(30, 2 ** attempt))
@@ -645,6 +693,7 @@ def acquire(lab, snapshots, tmp, cache, repo, workers, log, atlas, clock, rev, a
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     ap.add_argument("--data", help="owner-private, durable directory (or $CASCADE_RECOVERY_DATA)")
+    ap.add_argument("--api", help="explicit REST base for an existing authentication proxy (or $CASCADE_LAB_API)")
     ap.add_argument("--commission", required=True)
     ap.add_argument("--participant-id", required=True)
     ap.add_argument("--repo", required=True, help="repository checkout with full history")
@@ -658,7 +707,7 @@ def main(argv=None):
     ap.add_argument("--workers", type=int, default=4, help="concurrent requests, at most 4")
     a = ap.parse_args(argv)
     try:
-        pins, out = pull(Lab(commission=a.commission, participant_id=a.participant_id), a.data, a.repo,
+        pins, out = pull(Lab(api=a.api, commission=a.commission, participant_id=a.participant_id), a.data, a.repo,
                          workers=max(1, min(4, a.workers)), rev=a.rev, atlas_ref=a.atlas, design_ref=a.design,
                          foundation=a.foundation, foundation_id=a.foundation_id,
                          foundation_identity=a.foundation_identity, reuse_record_cache=a.reuse_record_cache)
