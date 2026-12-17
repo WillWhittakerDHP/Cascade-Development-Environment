@@ -3,24 +3,24 @@
  "build": {
   "after": {
    "blocked": 42,
-   "failed": 30,
-   "ok": 751
+   "failed": 22,
+   "ok": 741
   },
-  "after_files": 823,
+  "after_files": 805,
   "before_files": 831,
   "before_ok": 698
  },
  "declarations": {
-  "after": 16526,
+  "after": 15594,
   "before": 16958,
   "by_kind_after": {
-   "abbrev": 242,
-   "definition": 5057,
-   "inductive": 203,
-   "instance": 146,
+   "abbrev": 219,
+   "definition": 4690,
+   "inductive": 181,
+   "instance": 134,
    "opaque": 6,
-   "structure": 101,
-   "theorem": 10771
+   "structure": 86,
+   "theorem": 10278
   },
   "by_kind_before": {
    "abbrev": 248,
@@ -33,49 +33,129 @@
   },
   "files_that_compiled_before_and_not_now": [],
   "in_files_compiling_both_times_or_removed": {
-   "after": 16283,
+   "after": 15243,
    "before": 16958
   },
   "in_files_that_compile_only_now": {
-   "declarations": 243,
+   "declarations": 351,
    "files": [
+    "COMMISSIONS/B3-A13/state/ReviewProbeRR15Change.lean",
+    "Research/A007/JointWithdrawal.lean",
+    "Research/A008/CriticCompose.lean",
+    "Research/A010/CoursesSim.lean",
+    "Research/A010/CriticProbes.lean",
+    "Research/B1A04/DisjointUnionBoundary.lean",
     "Research/DeliveryBearerLocation.lean",
     "Research/DivisionSelection.lean",
     "Research/DivisionSelectionCritique.lean",
     "Research/DutyDivision.lean",
-    "Research/DutyDivisionCritique.lean"
+    "Research/DutyDivisionCritique.lean",
+    "Research/Organized/FeedbackBalanceDynamics.lean",
+    "Research/RR14/OneExcursionBoundary.lean"
    ]
   }
  },
  "deleted_names_still_written": {
-  "in_files_that_compile": 22,
-  "only_in_files_that_do_not_compile": 0
+  "in_files_that_compile": 23,
+  "only_in_files_that_do_not_compile": 1
  },
  "digests_shared_by_several_declarations": {
-  "after": 733,
+  "after": 156,
   "before": 1215
  },
  "files": {
-  "after": 823,
+  "after": 805,
   "before": 831,
   "removed_that_held_declarations": [
    "A009/Characterize.lean",
+   "A009/FreeAccess.lean",
+   "A009/FreeAccess__ws_formal_a009_parity.lean",
+   "A009/Obstruct.lean",
+   "A009/Settle.lean",
+   "A009/Settle__ws_critic_a009_settle.lean",
    "B1B91/Gate.lean",
    "B1B91/PointDetermination.lean",
+   "COMMISSIONS/B3-A03/recovery/Recovery.lean",
    "COMMISSIONS/CE-02/preserved/a02-recovery/RESEARCH/A02Recovery/WithdrawalDepth.lean",
    "RECOVERIES/RR-14/PointQuestion.lean",
    "RECOVERIES/RelevancePilot/Realize.lean",
+   "Research/A007/Joint__alt_lab_a007_joint.lean",
+   "Research/A009Copy/Settle.lean",
+   "Research/A010/Courses__ws_a010_rec2.lean",
+   "Research/A010/CriticSmall.lean",
+   "Research/B012/UpperSetCertificates.lean",
    "Research/B059/Redundant.lean",
-   "Research/Organized/A08Excerpts.lean"
+   "Research/B1A04/DisjointUnion__alt_lab_formal_b1a04_union.lean",
+   "Research/Critic/CorrClosure.lean",
+   "Research/Critic/LocalHull.lean",
+   "Research/Critic/RegionRoute.lean",
+   "Research/InvestigatorCopy.lean",
+   "Research/Organized/A08Excerpts.lean",
+   "Research/Organized/FeedbackBalance__alt_lab_formal_rr18_coverage.lean",
+   "Research/RR14/OneExcursion__alt_lab_formal_rr14_one_excursion.lean"
   ]
  },
  "ledgers": {
+  "alt": {
+   "blocked": 1,
+   "justified-difference": 2,
+   "merged": 16
+  },
+  "foundation": {
+   "justified-difference": 85,
+   "merged": 87
+  },
+  "lead": {
+   "merged": 1
+  },
   "lexicographer-1": {
    "merged": 3
   },
+  "m1": {
+   "blocked": 43,
+   "justified-difference": 21,
+   "merged": 78
+  },
+  "m2": {
+   "blocked": 3,
+   "justified-difference": 20,
+   "merged": 59,
+   "untouched": 1
+  },
+  "m2-engine-1": {
+   "declarations_deleted": 37,
+   "families_merged": 19,
+   "files_removed": 0
+  },
+  "m3": {
+   "blocked": 6,
+   "justified-difference": 30,
+   "merged": 57,
+   "untouched": 2
+  },
+  "m4": {
+   "blocked": 10,
+   "justified-difference": 15,
+   "merged": 99
+  },
+  "m4-engine-1": {
+   "declarations_deleted": 0,
+   "families_merged": 0,
+   "files_removed": 0
+  },
+  "m5": {
+   "blocked": 10,
+   "justified-difference": 15,
+   "merged": 88
+  },
+  "m6": {
+   "blocked": 2,
+   "justified-difference": 12,
+   "merged": 90
+  },
   "maintained": {
    "justified-difference": 2,
-   "merged": 6,
+   "merged": 10,
    "untouched": 1
   },
   "research-copies-1": {
@@ -92,16 +172,21 @@
    "declarations_deleted": 64,
    "families_merged": 64,
    "files_removed": 0
+  },
+  "research-copies-4": {
+   "declarations_deleted": 197,
+   "families_merged": 187,
+   "files_removed": 4
   }
  },
  "lines": {
-  "after": 247230,
+  "after": 240767,
   "before": 250229
  },
  "names": {
-  "declared_before_and_nowhere_now": 514,
-  "declared_in_fewer_files_now": 156,
-  "new": 235
+  "declared_before_and_nowhere_now": 1172,
+  "declared_in_fewer_files_now": 506,
+  "new": 361
  },
  "schema": "CASCADE-CONSOLIDATION-ACCOUNT-1"
 }
