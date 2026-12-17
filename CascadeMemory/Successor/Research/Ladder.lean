@@ -452,7 +452,7 @@ theorem gAmb_of_suff {q' : V → A} (hq : SuffOn D q α q') :
 
 /-- **B1-A03 `updated_fields_eq_Icc` as the special case**: a sufficient view makes every
 lower-bound fibre a singleton, so the forced answers hit, and the interval is
-`[q' '' lowerS, q' '' upperS]`.  (Statement identical to `B1A03.updated_fields_eq_Icc`.) -/
+`[q' '' lowerS, q' '' upperS]`. -/
 theorem updated_fields_eq_Icc {q' : V → A} (hq : SuffOn D q α q') (hS : S ⊆ α '' D) :
     {F | ∃ Γ ⊆ D, α '' Γ = S ∧ Field (restrict Γ e) q = F} =
       Set.Icc (q' '' lowerS D α e S) (q' '' upperS D α e S) := by

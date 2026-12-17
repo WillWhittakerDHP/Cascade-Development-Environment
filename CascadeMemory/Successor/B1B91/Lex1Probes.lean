@@ -88,17 +88,9 @@ theorem ext_eq_biUnion (R : M → Set X) (Γ : Set M) :
     B1B91.ext R Γ = ⋃ m ∈ Γ, R m := by
   ext x; simp [B1B91.ext]
 
-/-- RR-06's `outputs` (copied verbatim from `RECOVERIES/RR-06/Fields.lean` at
-exp:f089b4dd) is `B1B91.ext` by `rfl`, so `every_image_iff` and `ext_descent_iff` have the same
-statement up to unfolding. -/
-def rr06Outputs (R : M → Set X) (G : Set M) : Set X := {a | ∃ m ∈ G, a ∈ R m}
-
-theorem rr06Outputs_eq_ext : @rr06Outputs M X = @B1B91.ext M X := rfl
-
-theorem rr06_statement_iff {V : Type} (D : Set M) (view : M → V) (R : M → Set X) :
-    ((∀ G ⊆ D, ∀ H ⊆ D, view '' G = view '' H → rr06Outputs R G = rr06Outputs R H) ↔
-      ∀ m ∈ D, ∀ n ∈ D, view m = view n → R m = R n) :=
-  B1B91.ext_descent_iff
+/-! RR-06's `outputs` (`RECOVERIES/RR-06/Fields.lean` at exp:f089b4dd) was `B1B91.ext` by `rfl`, and
+its `every_image_iff` had the statement of `B1B91.ext_descent_iff` up to unfolding `Resolves`; both
+are now that one definition and that one theorem. -/
 
 end Additive
 

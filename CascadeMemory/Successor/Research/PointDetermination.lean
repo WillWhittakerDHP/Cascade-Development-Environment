@@ -58,8 +58,8 @@ theorem ext_mono_iff {D : Set M} {α : M → V} {R : M → Set X} :
     exact ⟨m', hm', (h m' (hΓ' hm') m (hΓ hm) hα) ▸ hx⟩
 
 /-- **The trunk (additive descent).**  Equal view images give equal additive outputs on all
-subfamilies of `D` iff the contributions are fibre-constant on `D`.  (= RR-06
-`SupplyRecovery.every_image_iff`.) -/
+subfamilies of `D` iff the contributions are fibre-constant on `D`.  (RR-06's
+`SupplyRecovery.every_image_iff` was this statement.) -/
 theorem ext_descent_iff {D : Set M} {α : M → V} {R : M → Set X} :
     (∀ Γ₁ ⊆ D, ∀ Γ₂ ⊆ D, α '' Γ₁ = α '' Γ₂ → ext R Γ₁ = ext R Γ₂) ↔ Resolves D α R := by
   constructor
