@@ -1,4 +1,5 @@
 import Mathlib
+import Research.EqvGenInvariant
 
 /-!
 # Coherent identification of unnamed constituents across descriptions
@@ -33,15 +34,6 @@ variable {V : Type u}
 constraints `D`. -/
 def IsIdent {I : Sort v} (E D : V → V → Prop) (f : V → I) : Prop :=
   (∀ a b, E a b → f a = f b) ∧ (∀ a b, D a b → f a ≠ f b)
-
-/-- Respecting `E` propagates along chains: `f` is constant on `EqvGen E`-classes. -/
-theorem eq_of_eqvGen {I : Sort v} {E : V → V → Prop} {f : V → I}
-    (h : ∀ a b, E a b → f a = f b) {a b : V} (hab : EqvGen E a b) : f a = f b := by
-  induction hab with
-  | rel x y h' => exact h x y h'
-  | refl => rfl
-  | symm _ _ _ ih => exact ih.symm
-  | trans _ _ _ _ _ ih1 ih2 => exact ih1.trans ih2
 
 theorem quotMk_eq_iff {E : V → V → Prop} {a b : V} :
     (Quot.mk (EqvGen E) a = Quot.mk (EqvGen E) b) ↔ EqvGen E a b :=

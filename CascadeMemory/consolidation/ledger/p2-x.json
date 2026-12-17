@@ -41,6 +41,44 @@
    },
    "why": "Strategy (stop | run) is Tree (stop | ask) up to constructor names; transcript step obs is AdaptiveChoice.Model.run at the model ⟨obs, step⟩; B3-A09's fixedTranscript es is that run at AdaptiveChoice.preset es. One type, one run, one vocabulary (ask). Research/B007/Missing.lean now imports Research.AdaptiveChoice (Std-only file of the same subject, adaptive testing).",
    "commit": "3a499f44e5333cae452188132c9d0bf85ddc94a0"
+  },
+  {
+   "family": "U-e43ca5b96f38dbff",
+   "class": "relabelled_type",
+   "decision": "merged",
+   "scope": "unconditional",
+   "survivor": {
+    "name": "B3A08.Formation.Sys",
+    "file": "COMMISSIONS/B3-A08/organized/Formation.lean"
+   },
+   "deleted": [
+    {
+     "name": "CascadeResearch.Histories.Formation",
+     "file": "COMMISSIONS/B3-A10/histories/Ladder.lean",
+     "kind": "structure"
+    },
+    {
+     "name": "B3A11.Formation.toA10",
+     "file": "COMMISSIONS/B3-A11/synthesis/Formation.lean",
+     "kind": "definition"
+    }
+   ],
+   "bridges_deleted": [
+    "B3A11.Formation.toA10"
+   ],
+   "retained": [
+    {
+     "name": "CascadeResearch.Histories.formed / Deadlocked / formedAdm / DeadlockedAt",
+     "why": "A10's constructions (enabled edge, target not required admitted), now stated over Sys; A11's a08_eq_a10_iff and the separating examples keep telling A08's formedAt from A10's formed on one system"
+    }
+   ],
+   "callers_rewritten": {
+    "COMMISSIONS/B3-A10/histories/Ladder.lean": 17,
+    "COMMISSIONS/B3-A10/histories/CriticProbe.lean": 1,
+    "COMMISSIONS/B3-A11/synthesis/Formation.lean": 9
+   },
+   "why": "the same structure up to one field name (edge/step); Sys is the earlier commission's and the more used (A08, A11, AnswerHorizons, Organized, ChoicePredecessor). B3-A10/histories/Ladder.lean now imports B3-A08/organized/Formation.lean: a later commission importing the earlier notion it restated.",
+   "commit": "7fa12af525ca2ff85ba775c10d00444fd7c1c024"
   }
  ]
 }
