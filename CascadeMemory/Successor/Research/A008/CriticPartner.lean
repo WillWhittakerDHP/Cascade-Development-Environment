@@ -80,16 +80,15 @@ theorem functional_needs_less :
 
 /-- **Embedding, functional sides: sufficiency survives where the card's criterion fails.**
 Partner class `{Rt}` (tests `{true}` and `∅`), middle relation the identity, downstream partner
-`{R0'}` (test `{false}`). Every functional pair equivalent for `{Rt}` stays equivalent after
+`{R0}` (test `{false}`). Every functional pair equivalent for `{Rt}` stays equivalent after
 embedding, yet `Pre id {false} = {false}` is not in the union-closure of the tests. -/
 def Rt : Bool → Bool → Prop := fun t v => t = true ∧ v = true
-def R0' : Bool → Bool → Prop := fun t v => t = false ∧ v = true
 
 theorem functional_embedding_survives :
     (∀ f f' : Unit → Bool, ProfileEq (Tests {Rt}) (graph f) (graph f') →
-        PEquiv {R0'} (comp (graph f) (fun t t' : Bool => t = t'))
+        PEquiv {R0} (comp (graph f) (fun t t' : Bool => t = t'))
           (comp (graph f') (fun t t' : Bool => t = t'))) ∧
-      ¬ (∀ S' ∈ Tests ({R0'} : Set (Bool → Bool → Prop)),
+      ¬ (∀ S' ∈ Tests ({R0} : Set (Bool → Bool → Prop)),
           Pre (fun t t' : Bool => t = t') S' ∈ UnionClosure (Tests {Rt})) := by
   constructor
   · intro f f' hp
@@ -101,13 +100,13 @@ theorem functional_embedding_survives :
     obtain ⟨_, ⟨R', hR', rfl⟩, v, rfl⟩ := hS
     rw [mem_singleton_iff] at hR'
     subst hR'
-    simp only [mem_setOf_eq, comp, R0']
+    simp only [mem_setOf_eq, comp, R0]
     cases hf : f u <;> cases hf' : f' u <;> simp_all
   · intro h
-    have hm := h {t | R0' t true} ⟨R0', rfl, true, rfl⟩
+    have hm := h {t | R0 t true} ⟨R0, rfl, true, rfl⟩
     rw [pre_eq] at hm
     obtain ⟨F, hF, hU⟩ := hm
-    have : false ∈ ⋃₀ F := hU ▸ (show R0' false true from ⟨rfl, rfl⟩)
+    have : false ∈ ⋃₀ F := hU ▸ (show R0 false true from ⟨rfl, rfl⟩)
     obtain ⟨A, hA, hfA⟩ := this
     obtain ⟨R, hR, v, rfl⟩ := hF hA
     rw [mem_singleton_iff] at hR

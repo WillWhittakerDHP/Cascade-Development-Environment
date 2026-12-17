@@ -1,6 +1,7 @@
 import Cascade.Sufficiency
 import Cascade.Answer.Field
 import Cascade.Observation
+import Organization.Incidence
 
 /-!
 # Identifying wholes: stability, recovery maps and families of correspondences
@@ -122,8 +123,10 @@ section Recovery
 
 variable {M W : Type}
 
-/-- The contents of a whole. -/
-def C (I : M → W → Prop) (w : W) : Set M := {m | I m w}
+open Organization.Incidence (fib)
+
+/-! The contents of a whole `w` under the incidence `I` are its fibre `fib I w = {m | I m w}`
+(`Organization.Incidence.fib`). -/
 
 /-- Adjoin one fresh whole (`none`) with contents `S`, keeping every old incidence. -/
 def adjoin (I : M → W → Prop) (S : Set M) : M → Option W → Prop
@@ -143,7 +146,7 @@ def ReflRetraction (I : M → W → Prop) (S : Set M) (r : Option W → W) : Pro
   (∀ w, r (some w) = w) ∧ ∀ m x, adjoin I S m x ↔ I m (r x)
 
 theorem presRetraction_iff (I : M → W → Prop) (S : Set M) :
-    (∃ r, PresRetraction I S r) ↔ ∃ w, S ⊆ C I w := by
+    (∃ r, PresRetraction I S r) ↔ ∃ w, S ⊆ fib I w := by
   constructor
   · rintro ⟨r, -, hr⟩
     exact ⟨r none, fun m hm => hr m none hm⟩
@@ -155,7 +158,7 @@ theorem presRetraction_iff (I : M → W → Prop) (S : Set M) :
 
 /-- Requiring the retraction also to reflect incidence turns containment into equality. -/
 theorem reflRetraction_iff (I : M → W → Prop) (S : Set M) :
-    (∃ r, ReflRetraction I S r) ↔ ∃ w, S = C I w := by
+    (∃ r, ReflRetraction I S r) ↔ ∃ w, S = fib I w := by
   constructor
   · rintro ⟨r, -, hr⟩
     exact ⟨r none, Set.ext fun m => hr m none⟩
@@ -176,7 +179,7 @@ pair law together with the new whole.  Only this direction holds: the pair law c
 adjoining while no retraction exists (an old whole may contain two members of `S` without
 containing `S`); see `adjoin_pairLaw_iff` in `Correction.lean` for the exact criterion. -/
 theorem adjoin_pairLaw_fails (I : M → W → Prop) (S : Set M) {a b : M} (hab : a ≠ b)
-    (ha : a ∈ S) (hb : b ∈ S) (w : W) (hw : S ⊆ C I w) : ¬ PairLaw (adjoin I S) := by
+    (ha : a ∈ S) (hb : b ∈ S) (w : W) (hw : S ⊆ fib I w) : ¬ PairLaw (adjoin I S) := by
   intro h
   exact absurd (h a b none (some w) hab ha hb (hw ha) (hw hb)) (by simp)
 

@@ -70,7 +70,7 @@ theorem pairLaw_fails_without_retraction :
       (show I3 0 () by simp [I3]) (show I3 1 () by simp [I3])
     exact absurd this (by simp)
   · obtain ⟨w, hw⟩ := (presRetraction_iff I3 Set.univ).1 h
-    exact absurd (hw (Set.mem_univ (2 : Fin 3))) (by simp [C, I3])
+    exact absurd (hw (Set.mem_univ (2 : Fin 3))) (by simp [Organization.Incidence.fib, I3])
 
 theorem fixing_map_not_injective {W : Type} (r : Option W → W) (hfix : ∀ w, r (some w) = w) :
     ¬ Function.Injective r := fun hi =>
