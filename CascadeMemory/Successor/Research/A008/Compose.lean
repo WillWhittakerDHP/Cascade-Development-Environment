@@ -2,6 +2,7 @@ import Mathlib.Order.Preorder.Finite
 import Mathlib.Data.Set.Finite.Powerset
 import Mathlib.Logic.Equiv.Basic
 import Mathlib.Data.Stream.Defs
+import CascadeMemory.Corpus.Withdrawal.Generated
 
 /-!
 # A008: composing admission across a cut
@@ -28,6 +29,7 @@ separator value `t` and reading `u` violates only withdrawn requirements (`AdmS`
 namespace Research.A008.Compose
 
 open Set
+open Corpus.Withdrawal (Generated)
 
 /-! ## Sides -/
 
@@ -75,27 +77,27 @@ section Families
 
 variable {α : Type*}
 
-/-- Up-closure of a family of sets. -/
-def up (F : Set (Set α)) : Set (Set α) := {D | ∃ A ∈ F, A ⊆ D}
+/-! The up-closure of a family of sets is `Corpus.Withdrawal.Generated`: the sets that contain a
+member of the family. -/
 
 /-- Inclusion-minimal members of a family (Mathlib's `Minimal`). -/
 def minSet (F : Set (Set α)) : Set (Set α) := {A | Minimal (· ∈ F) A}
 
 theorem minSet_subset (F : Set (Set α)) : minSet F ⊆ F := fun _ h => h.1
 
-theorem subset_up (F : Set (Set α)) : F ⊆ up F := fun A h => ⟨A, h, subset_rfl⟩
+theorem subset_generated (F : Set (Set α)) : F ⊆ Generated F := fun A h => ⟨A, h, subset_rfl⟩
 
 /-- **Minimal of the up-closure is Minimal** (no finiteness needed). -/
-theorem minSet_up (F : Set (Set α)) : minSet (up F) = minSet F := by
+theorem minSet_generated (F : Set (Set α)) : minSet (Generated F) = minSet F := by
   ext A
   constructor
   · rintro ⟨⟨B, hB, hBA⟩, hmin⟩
-    have hAB : A ⊆ B := hmin (subset_up F hB) hBA
+    have hAB : A ⊆ B := hmin (subset_generated F hB) hBA
     have : A = B := Set.Subset.antisymm hAB hBA
     subst this
-    exact ⟨hB, fun C hC hCA => hmin (subset_up F hC) hCA⟩
+    exact ⟨hB, fun C hC hCA => hmin (subset_generated F hC) hCA⟩
   · rintro ⟨hA, hmin⟩
-    refine ⟨subset_up F hA, ?_⟩
+    refine ⟨subset_generated F hA, ?_⟩
     rintro D ⟨B, hB, hBD⟩ hDA
     exact (hmin hB (hBD.trans hDA)).trans hBD
 
@@ -107,7 +109,8 @@ theorem exists_minSet_subset {F : Set (Set α)} {A : Set α} (hA : A ∈ F) (hfi
   exact ⟨B, ⟨hB.1.1, fun C hC hCB => hB.2 ⟨hC, hCB.trans hBA⟩ hCB⟩, hBA⟩
 
 /-- **Up-closure of Minimal is the up-closure**, when members are finite. -/
-theorem up_minSet {F : Set (Set α)} (hfin : ∀ A ∈ F, A.Finite) : up (minSet F) = up F := by
+theorem generated_minSet {F : Set (Set α)} (hfin : ∀ A ∈ F, A.Finite) :
+    Generated (minSet F) = Generated F := by
   ext D
   constructor
   · rintro ⟨B, hB, h⟩
@@ -118,12 +121,12 @@ theorem up_minSet {F : Set (Set α)} (hfin : ∀ A ∈ F, A.Finite) : up (minSet
 
 /-- Combining two indexed families by a monotone operation commutes with passing to minimal
 members, up to up-closure, when members are finite. -/
-theorem up_comb {β γ ι : Type*} (f : Set α → Set β → Set γ)
+theorem generated_comb {β γ ι : Type*} (f : Set α → Set β → Set γ)
     (hf : ∀ A A' B B', A ⊆ A' → B ⊆ B' → f A B ⊆ f A' B')
     (P : ι → Set (Set α)) (Q : ι → Set (Set β))
     (hP : ∀ t, ∀ A ∈ P t, A.Finite) (hQ : ∀ t, ∀ B ∈ Q t, B.Finite) :
-    up {D | ∃ t, ∃ A ∈ P t, ∃ B ∈ Q t, f A B = D} =
-      up {D | ∃ t, ∃ A ∈ minSet (P t), ∃ B ∈ minSet (Q t), f A B = D} := by
+    Generated {D | ∃ t, ∃ A ∈ P t, ∃ B ∈ Q t, f A B = D} =
+      Generated {D | ∃ t, ∃ A ∈ minSet (P t), ∃ B ∈ minSet (Q t), f A B = D} := by
   ext D
   constructor
   · rintro ⟨_, ⟨t, A, hA, B, hB, rfl⟩, hD⟩
@@ -136,7 +139,8 @@ theorem up_comb {β γ ι : Type*} (f : Set α → Set β → Set γ)
 /-- Boundary: the tails `[n, ∞)` have no minimal member, though the family is nonempty (so its
 up-closure, e.g. `univ`, is admitted). -/
 theorem tails_no_minimal :
-    minSet {A : Set ℕ | ∃ n, Ici n = A} = ∅ ∧ (univ : Set ℕ) ∈ up {A : Set ℕ | ∃ n, Ici n = A} := by
+    minSet {A : Set ℕ | ∃ n, Ici n = A} = ∅ ∧
+      (univ : Set ℕ) ∈ Generated {A : Set ℕ | ∃ n, Ici n = A} := by
   refine ⟨?_, ⟨Ici 0, ⟨0, rfl⟩, subset_univ _⟩⟩
   ext A
   simp only [mem_empty_iff_false, iff_false]
@@ -278,9 +282,9 @@ variable {XL XR W T U V C : Type*}
 variable (σL : XL → T) (qL : XL → U) (vL : XL → Set C)
 variable (σR : XR → T) (qR : XR → V) (vR : XR → Set C)
 
-theorem composed_eq_up (u : U) (v : V) :
+theorem composed_eq_generated (u : U) (v : V) :
     {D | Composed σL qL vL σR qR vR u v D} =
-      up {D | ∃ t, ∃ A ∈ VS σL qL vL t u, ∃ B ∈ VS σR qR vR t v, A ∪ B = D} := by
+      Generated {D | ∃ t, ∃ A ∈ VS σL qL vL t u, ∃ B ∈ VS σR qR vR t v, A ∪ B = D} := by
   ext D
   constructor
   · rintro ⟨t, ⟨x, hx1, hx2, hx3⟩, ⟨y, hy1, hy2, hy3⟩⟩
@@ -300,9 +304,9 @@ theorem minimal_form_shared (rL : W → XL) (rR : W → XR) (hσ : ∀ w, σL (r
   have h1 : {D | AdmW qL vL qR vR rL rR u v D} = {D | Composed σL qL vL σR qR vR u v D} := by
     ext D
     exact admW_iff_composed σL qL vL σR qR vR rL rR hσ hg u v D
-  rw [h1, composed_eq_up, up_comb (· ∪ ·) (fun _ _ _ _ hA hB => union_subset_union hA hB)
+  rw [h1, composed_eq_generated, generated_comb (· ∪ ·) (fun _ _ _ _ hA hB => union_subset_union hA hB)
     _ _ (by rintro t _ ⟨x, -, -, rfl⟩; exact hfL x) (by rintro t _ ⟨y, -, -, rfl⟩; exact hfR y),
-    minSet_up]
+    minSet_generated]
 
 end Minimal
 
@@ -317,7 +321,7 @@ theorem minimal_form {XL XR T U V CL CR : Type*}
         Sum.inl '' A ∪ Sum.inr '' B = D} := by
   have h1 : {D | AdmW qL (fun x => Sum.inl '' vL x) qR (fun y => Sum.inr '' vR y)
         (W := Matched σL σR) (fun p => p.1.1) (fun p => p.1.2) u v D} =
-      up {D | ∃ t, ∃ A ∈ VS σL qL vL t u, ∃ B ∈ VS σR qR vR t v,
+      Generated {D | ∃ t, ∃ A ∈ VS σL qL vL t u, ∃ B ∈ VS σR qR vR t v,
         Sum.inl '' A ∪ Sum.inr '' B = D} := by
     ext D
     rw [mem_ofPred_eq, compose_adm]
@@ -328,10 +332,10 @@ theorem minimal_form {XL XR T U V CL CR : Type*}
     · rintro ⟨_, ⟨t, _, ⟨x, hx1, hx2, rfl⟩, _, ⟨y, hy1, hy2, rfl⟩, rfl⟩, h⟩
       exact ⟨t, ⟨x, hx1, hx2, image_subset_iff.1 (subset_union_left.trans h)⟩,
         ⟨y, hy1, hy2, image_subset_iff.1 (subset_union_right.trans h)⟩⟩
-  rw [h1, up_comb (fun A B => Sum.inl '' A ∪ Sum.inr '' B)
+  rw [h1, generated_comb (fun A B => Sum.inl '' A ∪ Sum.inr '' B)
     (fun _ _ _ _ hA hB => union_subset_union (image_mono hA) (image_mono hB))
     _ _ (by rintro t _ ⟨x, -, -, rfl⟩; exact hfL x) (by rintro t _ ⟨y, -, -, rfl⟩; exact hfR y),
-    minSet_up]
+    minSet_generated]
 
 /-- **Boundary: the minimal form needs finite violation sets.** Shared catalogue `ℕ`, separator
 values `Bool`. Left witness `n` has separator value `n = 0` and violates the tail `[n, ∞)`; right

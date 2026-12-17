@@ -5,7 +5,8 @@ import Mathlib.Tactic
 import Research.B007.Missing
 
 open B007.Missing.B1 (coordObs)
-open B007.Missing.B2 (Strategy dObs dQ dStep transcript)
+open B007.Missing.B2 (dObs dQ dStep tests)
+open AdaptiveChoice (Tree preset)
 
 
 /-!
@@ -107,20 +108,20 @@ theorem single_strictly_weaker :
 
 
 /-- With repeatable experiments every adaptive transcript is a function of the joint record. -/
-theorem transcript_factors_joint (obs : E → M → O) (σ : Strategy E O) :
+theorem transcript_factors_joint (obs : E → M → O) (σ : Tree E O) :
     ∀ m m' : M, view obs m = view obs m' →
-      transcript (fun _ m => m) obs σ m = transcript (fun _ m => m) obs σ m' := by
+      (AdaptiveChoice.Model.mk obs fun _ m => m).run σ m = (AdaptiveChoice.Model.mk obs fun _ m => m).run σ m' := by
   induction σ with
   | stop => intro m m' _; rfl
-  | run e k ih =>
+  | ask e k ih =>
     intro m m' h
     have he : obs e m = obs e m' := congrFun h e
-    simp only [transcript, he]
+    simp only [AdaptiveChoice.Model.run, he]
     rw [ih (obs e m') m m' h]
 
 /-- **Adaptivity cannot exceed the joint record when experiments are repeatable.** -/
 theorem adaptive_le_joint_of_repeatable {Γ : Set M} {obs : E → M → O} {q : M → A}
-    (σ : Strategy E O) (h : Resolves Γ (transcript (fun _ m => m) obs σ) q) :
+    (σ : Tree E O) (h : Resolves Γ ((AdaptiveChoice.Model.mk obs fun _ m => m).run σ) q) :
     Resolves Γ (view obs) q :=
   fun m hm m' hm' hj => h m hm m' hm' (transcript_factors_joint obs σ m m' hj)
 
@@ -131,36 +132,34 @@ test `2` reads `c` and destroys `b`.  The question: "if `a` then `b` else `c`". 
 
 
 /-- The adaptive plan: read `a`, then read whichever of `b`, `c` matters. -/
-def dPlan : Strategy (Fin 3) Bool :=
-  .run 0 fun a => if a then .run 1 fun _ => .stop else .run 2 fun _ => .stop
+def dPlan : Tree (Fin 3) Bool :=
+  .ask 0 fun a => if a then .ask 1 fun _ => .stop else .ask 2 fun _ => .stop
 
-theorem destructive_adaptive_resolves : Resolves Set.univ (transcript dStep dObs dPlan) dQ := by
+theorem destructive_adaptive_resolves : Resolves Set.univ ((tests dStep).run dPlan) dQ := by
   rintro ⟨a, b, c⟩ - ⟨a', b', c'⟩ - h
-  cases a <;> cases a' <;> simp_all [transcript, dPlan, dObs, dStep, dQ]
+  cases a <;> cases a' <;> simp_all [AdaptiveChoice.Model.run, dPlan, dObs, dStep, dQ]
 
-/-- A fixed (non-adaptive) plan: a list of tests run in order. -/
-def fixedTranscript : List (Fin 3) → Bool × Bool × Bool → List Bool
-  | [], _ => []
-  | e :: es, m => dObs e m :: fixedTranscript es (dStep e m)
+/-- A fixed (non-adaptive) plan is a list of tests run in order: the strategy
+`AdaptiveChoice.preset es`, which ignores the readings.
 
-/-- Invariant: every fixed plan is blind either to `c` or to `b`. -/
+Invariant: every fixed plan is blind either to `c` or to `b`. -/
 theorem fixed_blind (es : List (Fin 3)) :
-    (∀ a b c c', fixedTranscript es (a, b, c) = fixedTranscript es (a, b, c')) ∨
-      (∀ a b b' c, fixedTranscript es (a, b, c) = fixedTranscript es (a, b', c)) := by
+    (∀ a b c c', (tests dStep).run (preset es) (a, b, c) = (tests dStep).run (preset es) (a, b, c')) ∨
+      (∀ a b b' c, (tests dStep).run (preset es) (a, b, c) = (tests dStep).run (preset es) (a, b', c)) := by
   induction es with
   | nil => exact Or.inl fun _ _ _ _ => rfl
   | cons e es ih =>
     match e with
     | 0 =>
       rcases ih with h | h
-      · exact Or.inl fun a b c c' => by simp [fixedTranscript, dObs, dStep, h a b c c']
-      · exact Or.inr fun a b b' c => by simp [fixedTranscript, dObs, dStep, h a b b' c]
-    | 1 => exact Or.inl fun a b c c' => by simp [fixedTranscript, dObs, dStep]
-    | 2 => exact Or.inr fun a b b' c => by simp [fixedTranscript, dObs, dStep]
+      · exact Or.inl fun a b c c' => by simp [AdaptiveChoice.Model.run, preset, dObs, dStep, h a b c c']
+      · exact Or.inr fun a b b' c => by simp [AdaptiveChoice.Model.run, preset, dObs, dStep, h a b b' c]
+    | 1 => exact Or.inl fun a b c c' => by simp [AdaptiveChoice.Model.run, preset, dObs, dStep]
+    | 2 => exact Or.inr fun a b b' c => by simp [AdaptiveChoice.Model.run, preset, dObs, dStep]
 
 /-- **No fixed sequence of tests, of any length, settles the question.** -/
 theorem destructive_no_fixed_plan (es : List (Fin 3)) :
-    ¬ Resolves Set.univ (fixedTranscript es) dQ := by
+    ¬ Resolves Set.univ ((tests dStep).run (preset es)) dQ := by
   intro h
   rcases fixed_blind es with hc | hb
   · have := h (false, false, true) trivial (false, false, false) trivial (hc false false true false)

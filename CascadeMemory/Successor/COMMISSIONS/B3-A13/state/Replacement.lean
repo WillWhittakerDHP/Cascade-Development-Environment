@@ -73,6 +73,10 @@ def roleState (σ : Config R K V) : R → V := σ.cond ∘ σ.occ
 def repair [DecidableEq K] (k : K) (v : V) (σ : Config R K V) : Config R K V :=
   ⟨σ.occ, Function.update σ.cond k v⟩
 
+/-- Repair addressed to a role: repair whatever constituent fills `r`. -/
+def repairRole [DecidableEq K] (r : R) (v : V) (σ : Config R K V) : Config R K V :=
+  repair (σ.occ r) v σ
+
 /-- Put constituent `k` into role `r`. -/
 def install [DecidableEq R] (r : R) (k : K) (σ : Config R K V) : Config R K V :=
   ⟨Function.update σ.occ r k, σ.cond⟩

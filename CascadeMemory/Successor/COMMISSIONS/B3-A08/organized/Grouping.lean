@@ -7,7 +7,6 @@ import Mathlib.Basic.Finite.Prod
 import Mathlib.Data.Fin.VecNotation
 import Mathlib.Tactic.FinCases
 import Mathlib.Data.Fintype.Card
-import Research.Organized.LocalHull
 import Research.Organized.SplittingClosure
 
 open RR18.SplittingClosure (RelSplits Splits SplitsS splits_iff_conj glue relSplits_iff_of_splits splitsS_inf splitsS_top splits_meet splits_of_ker splits_trivial)
@@ -63,7 +62,7 @@ of group-local conditions, and is there a canonical answer?*
 * **Canonical among groupings that respect `Γ`.**  `relSplits_iff_of_splits`: if `Γ` splits along
   `blk`, relative splitting of `C` is splitting of `C ∩ Γ`; `relSplits_meet`: the meet theorem returns
   for groupings along which `Γ` also splits, so a finest relative splitting exists in that class.  For
-  groupings that cut `Γ`'s correlation, the critic's hull test (`CriticProbe.relSplits_iff_hull`) still
+  groupings that cut `Γ`'s correlation, the critic's hull test (`B3A08.Critic.relSplits_iff_hull`) still
   *decides* relative splitting canonically, but minimal answers may be several.  A grouping that
   separates coordinates the admitted family couples is no longer a grouping of independent
   participants; restricting to an acceptable or correlated family before asking the distribution

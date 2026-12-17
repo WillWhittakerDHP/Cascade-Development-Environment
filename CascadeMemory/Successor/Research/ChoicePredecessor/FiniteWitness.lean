@@ -1,7 +1,7 @@
 import Mathlib
 import Research.ChoicePredecessor.Basic
 import Research.Organized.ViabilityFiniteSuccessors
-import COMMISSIONS.«B3-A11».synthesis.critic.Critic
+import Research.Organized.RobustViability
 
 /-!
 # Choice-family predecessors and the finite-witness condition (B040)
@@ -29,7 +29,8 @@ Main results.
   ℕ-chain co-continuity at `s` implies `FW s`).
 
 `Sys` and `viabChoice` are those of `B3A08.Formation`, `succSet` is that of
-`RR18.ViabilityFiniteSuccessors`, and `rviabChoice` is that of `B3A11.Critic`; this file imports them.
+`RR18.ViabilityFiniteSuccessors`, and `rviabChoice` is that of `B3A11.Critic`
+(`Research/Organized/RobustViability.lean`); this file imports them.
 -/
 
 set_option autoImplicit false

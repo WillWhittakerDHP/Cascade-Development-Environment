@@ -3,7 +3,7 @@
 
 [Mathematics](mathematics.md) · **Investigation** · [Evidence and recovery](evidence.md) · [Lists](lists.md) · [explorer](index.html)
 
-<sub>Build `1.0.1+lean4.36.0` · 61 declarations elaborated · source of this text: `subjects/matching/account.md`</sub>
+<sub>Build `1.0.1+lean4.36.0` · 60 declarations elaborated · source of this text: `subjects/matching/account.md`</sub>
 
 Some sources and some targets have been selected, and a relation says which source may be paired with which target. Every selected source can be given an allowed target of its own, no target used twice. Have the two selections been matched?
 
@@ -688,10 +688,10 @@ theorem matching_iff_edges_carrying {A B : Type} {R : A → B → Prop} {U : Set
 The upward closure of a family of sets none of which properly contains another is a construction of the withdrawal subject, and what is known about it is stated there once: its grounds are the generating sets, every member contains one, and what is left of a stock after a withdrawal is still a member exactly when some generating set inside the stock avoids what was withdrawn.
 
 ```lean
-def Generated (𝒜 : Set (Set α)) : Set (Set α) := {T | ∃ S ∈ 𝒜, S ⊆ T}
+def Generated {α : Type*} (𝒜 : Set (Set α)) : Set (Set α) := {T | ∃ S ∈ 𝒜, S ⊆ T}
 ```
 
-<sub>`Corpus.Withdrawal.Generated` · maintained in the subject *Support, exclusion and withdrawal* (`withdrawal`) · `CascadeMemory/Corpus/Withdrawal/Generated.lean:18` · used here; its home is [*Support, exclusion and withdrawal* §criterion-sources](../../withdrawal/views/investigation.md#criterion-sources) Where completeness comes from</sub>
+<sub>`Corpus.Withdrawal.Generated` · maintained in the subject *Support, exclusion and withdrawal* (`withdrawal`) · `CascadeMemory/Corpus/Withdrawal/Generated.lean:16` · used here; its home is [*Support, exclusion and withdrawal* §criterion-sources](../../withdrawal/views/investigation.md#criterion-sources) Where completeness comes from</sub>
 
 ```lean
 theorem isGround_generated_iff {α : Type} {𝒜 : Set (Set α)}
@@ -699,7 +699,7 @@ theorem isGround_generated_iff {α : Type} {𝒜 : Set (Set α)}
   IsGround (Generated 𝒜) S ↔ S ∈ 𝒜
 ```
 
-<sub>`Corpus.Withdrawal.isGround_generated_iff` · maintained in the subject *Support, exclusion and withdrawal* (`withdrawal`) · `CascadeMemory/Corpus/Withdrawal/Generated.lean:24` · used here; its home is [*Support, exclusion and withdrawal* §criterion-sources](../../withdrawal/views/investigation.md#criterion-sources) Where completeness comes from</sub>
+<sub>`Corpus.Withdrawal.isGround_generated_iff` · maintained in the subject *Support, exclusion and withdrawal* (`withdrawal`) · `CascadeMemory/Corpus/Withdrawal/Generated.lean:26` · used here; its home is [*Support, exclusion and withdrawal* §criterion-sources](../../withdrawal/views/investigation.md#criterion-sources) Where completeness comes from</sub>
 
 ```lean
 theorem minComplete_generated {α : Type} {𝒜 : Set (Set α)}
@@ -707,7 +707,7 @@ theorem minComplete_generated {α : Type} {𝒜 : Set (Set α)}
   MinComplete (Generated 𝒜) C
 ```
 
-<sub>`Corpus.Withdrawal.minComplete_generated` · maintained in the subject *Support, exclusion and withdrawal* (`withdrawal`) · `CascadeMemory/Corpus/Withdrawal/Generated.lean:41` · used here; its home is [*Support, exclusion and withdrawal* §criterion-sources](../../withdrawal/views/investigation.md#criterion-sources) Where completeness comes from</sub>
+<sub>`Corpus.Withdrawal.minComplete_generated` · maintained in the subject *Support, exclusion and withdrawal* (`withdrawal`) · `CascadeMemory/Corpus/Withdrawal/Generated.lean:43` · used here; its home is [*Support, exclusion and withdrawal* §criterion-sources](../../withdrawal/views/investigation.md#criterion-sources) Where completeness comes from</sub>
 
 ```lean
 theorem generated_survives_iff {α : Type} {𝒜 : Set (Set α)}
@@ -715,7 +715,7 @@ theorem generated_survives_iff {α : Type} {𝒜 : Set (Set α)}
   C \ Y ∈ Generated 𝒜 ↔ ∃ S ∈ 𝒜, S ⊆ C ∧ Disjoint S Y
 ```
 
-<sub>`Corpus.Withdrawal.generated_survives_iff` · maintained in the subject *Support, exclusion and withdrawal* (`withdrawal`) · `CascadeMemory/Corpus/Withdrawal/Generated.lean:46` · used here; its home is [*Support, exclusion and withdrawal* §criterion-sources](../../withdrawal/views/investigation.md#criterion-sources) Where completeness comes from</sub>
+<sub>`Corpus.Withdrawal.generated_survives_iff` · maintained in the subject *Support, exclusion and withdrawal* (`withdrawal`) · `CascadeMemory/Corpus/Withdrawal/Generated.lean:48` · used here; its home is [*Support, exclusion and withdrawal* §criterion-sources](../../withdrawal/views/investigation.md#criterion-sources) Where completeness comes from</sub>
 
 So the grounds of the carrying family are the graphs of the admitted matchings, and every stock of pairs is complete for it. No finiteness is used, and the family may be restricted by any law.
 

@@ -1,5 +1,4 @@
 import Research.Choice.Transversal
-import Research.A009.Characterize
 
 /-!
 # Choice.TransversalCritiqueDepth — bounded allowance and adaptive witnesses for a83cgxg4 §4

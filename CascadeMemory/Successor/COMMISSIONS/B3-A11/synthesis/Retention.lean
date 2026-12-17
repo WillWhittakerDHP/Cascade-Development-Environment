@@ -49,7 +49,7 @@ the kernel condition.  Its two operation classes act on one carrier, so it does 
 physical change against change of information (the critic's repair: a product carrier).
 
 **Scope: deterministic, total operations.**  `act : S → Op → S`.  For relational operations (A08's
-`Sys`, A10's `Formation`) the retained record depends on a further semantic choice — may, must,
+`Sys`, which A10's formation also uses) the retained record depends on a further semantic choice — may, must,
 failures, bisimulation; see the critic's `Branch.may_equiv` and `Branch.must_separates`.
 
 What this does not supply: a finite representation, an effective minimizer, a physical meaning for

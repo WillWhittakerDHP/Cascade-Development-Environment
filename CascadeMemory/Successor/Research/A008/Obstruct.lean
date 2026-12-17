@@ -5,9 +5,11 @@ import Cascade.Support
 # A008 Obstruct: supports, labels and nogoods; frozen laws; parity locality
 
 The carrier cut out by a set of requirements is the release's `Cascade.Support.fam` (the points of
-the carrier meeting every retained requirement); the section `ReleaseBridge` ties `Excludes` and
-`Supports` to the release's `Cascade.Support.Excludes` (with `X = {r}`) and
-`Cascade.Support.IsSupport` (with catalogue `Set.univ`).
+the carrier meeting every retained requirement).  Excluding a reading `r` is the release's
+`Cascade.Support.Excludes` at the one-answer set `{r}`, and the supports of `r` are the release's
+`Cascade.Support.IsSupport` at `{r}` within the whole catalogue `Set.univ`; both are used directly.
+`excludes_singleton_iff` and `isSupport_univ_iff_minimal` give the forms this file works with: `r` is
+not a reading of the cut-out carrier, and inclusion-minimal excluder.
 
 * Part 1. Supports (minimal excluders) = Label ∪ {nogoods above no label}, under the hypothesis
   `LabelCovers` (every consistent excluder contains a minimal consistent excluder), which holds
@@ -19,7 +21,7 @@ the carrier meeting every retained requirement); the section `ReleaseBridge` tie
 
 namespace Research.A008.Obstruct
 
-open Cascade.Support (fam fam_anti)
+open Cascade.Support (fam fam_anti Excludes IsSupport conflict_excludes_everything)
 
 /-! ## Part 1 -/
 
@@ -27,9 +29,31 @@ section Supports
 
 variable {X Y ι : Type}
 
-/-- `S` excludes the reading `r`. -/
-def Excludes (Γ : Set X) (prem : ι → X → Prop) (ρ : X → Y) (r : Y) (S : Set ι) : Prop :=
-  r ∉ ρ '' fam Γ prem S
+/-- `S` excludes the one reading `r` exactly when `r` is not a reading of the carrier `S` cuts
+out. -/
+theorem excludes_singleton_iff {Γ : Set X} {prem : ι → X → Prop} {ρ : X → Y} {r : Y} {S : Set ι} :
+    Excludes Γ prem ρ {r} S ↔ r ∉ ρ '' fam Γ prem S := by
+  constructor
+  · rintro h ⟨m, hm, hq⟩
+    exact h m hm hq
+  · intro h m hm hq
+    exact h ⟨m, hm, hq⟩
+
+/-- Within the whole catalogue, the supports are the inclusion-minimal excluders (Mathlib's
+`Minimal`). -/
+theorem isSupport_univ_iff_minimal {Γ : Set X} {prem : ι → X → Prop} {ρ : X → Y} {A : Set Y}
+    {S : Set ι} : IsSupport Γ prem ρ A Set.univ S ↔ Minimal (Excludes Γ prem ρ A) S := by
+  constructor
+  · rintro ⟨-, hx, hmin⟩
+    refine ⟨hx, fun T hT hTS => ?_⟩
+    by_contra hne
+    exact hmin T ⟨hTS, hne⟩ hT
+  · intro h
+    exact ⟨Set.subset_univ _, h.1, fun T hT hTx => hT.2 (h.2 hTx hT.1)⟩
+
+theorem setOf_isSupport_univ {Γ : Set X} {prem : ι → X → Prop} {ρ : X → Y} {A : Set Y} :
+    {S | IsSupport Γ prem ρ A Set.univ S} = {S | Minimal (Excludes Γ prem ρ A) S} :=
+  Set.ext fun _ => isSupport_univ_iff_minimal
 
 /-- `S` is inconsistent: nothing in the carrier meets it. -/
 def Inconsistent (Γ : Set X) (prem : ι → X → Prop) (S : Set ι) : Prop :=
@@ -37,54 +61,45 @@ def Inconsistent (Γ : Set X) (prem : ι → X → Prop) (S : Set ι) : Prop :=
 
 /-- Label of `r`: inclusion-minimal consistent excluders. -/
 def Label (Γ : Set X) (prem : ι → X → Prop) (ρ : X → Y) (r : Y) : Set (Set ι) :=
-  {S | Minimal (fun T => Excludes Γ prem ρ r T ∧ (fam Γ prem T).Nonempty) S}
+  {S | Minimal (fun T => Excludes Γ prem ρ {r} T ∧ (fam Γ prem T).Nonempty) S}
 
 /-- Nogoods: inclusion-minimal inconsistent sets. -/
 def Nogoods (Γ : Set X) (prem : ι → X → Prop) : Set (Set ι) :=
   {S | Minimal (Inconsistent Γ prem) S}
 
-/-- Supports of `r`: inclusion-minimal excluders. -/
-def Supports (Γ : Set X) (prem : ι → X → Prop) (ρ : X → Y) (r : Y) : Set (Set ι) :=
-  {S | Minimal (Excludes Γ prem ρ r) S}
-
 /-- The weaker-than-finiteness hypothesis: every consistent excluder of `r` contains a
 member of the label of `r`. -/
 def LabelCovers (Γ : Set X) (prem : ι → X → Prop) (ρ : X → Y) (r : Y) : Prop :=
-  ∀ T, Excludes Γ prem ρ r T → (fam Γ prem T).Nonempty → ∃ L ∈ Label Γ prem ρ r, L ⊆ T
+  ∀ T, Excludes Γ prem ρ {r} T → (fam Γ prem T).Nonempty → ∃ L ∈ Label Γ prem ρ r, L ⊆ T
 
 variable {Γ : Set X} {prem : ι → X → Prop} {ρ : X → Y}
 
-theorem excludes_mono {r : Y} {S T : Set ι} (h : S ⊆ T) (hS : Excludes Γ prem ρ r S) :
-    Excludes Γ prem ρ r T :=
-  fun hT => hS (Set.image_mono (fam_anti h) hT)
-
-theorem excludes_of_inconsistent {r : Y} {S : Set ι} (h : Inconsistent Γ prem S) :
-    Excludes Γ prem ρ r S := by
-  unfold Excludes
-  unfold Inconsistent at h
-  rw [h]; simp
-
 /-- Every label member is a support (no finiteness). -/
-theorem label_subset_supports (r : Y) : Label Γ prem ρ r ⊆ Supports Γ prem ρ r :=
-  fun _ hL => ⟨hL.1.1, fun _ hT hTL => hL.2 ⟨hT, hL.1.2.mono (fam_anti hTL)⟩ hTL⟩
+theorem label_subset_supports (r : Y) :
+    Label Γ prem ρ r ⊆ {S | IsSupport Γ prem ρ {r} Set.univ S} := by
+  rw [setOf_isSupport_univ]
+  exact fun _ hL => ⟨hL.1.1, fun _ hT hTL => hL.2 ⟨hT, hL.1.2.mono (fam_anti hTL)⟩ hTL⟩
 
 /-- Every support is a label member or a nogood above no label member (no finiteness). -/
 theorem supports_subset (r : Y) :
-    Supports Γ prem ρ r ⊆
+    {S | IsSupport Γ prem ρ {r} Set.univ S} ⊆
       Label Γ prem ρ r ∪ {N | N ∈ Nogoods Γ prem ∧ ¬ ∃ L ∈ Label Γ prem ρ r, L ⊆ N} := by
+  rw [setOf_isSupport_univ]
   intro S hS
   by_cases hne : (fam Γ prem S).Nonempty
   · exact Or.inl ⟨⟨hS.1, hne⟩, fun _ hT hTS => hS.2 hT.1 hTS⟩
   · have hinc : Inconsistent Γ prem S := Set.not_nonempty_iff_eq_empty.mp hne
-    refine Or.inr ⟨⟨hinc, fun _ hT hTS => hS.2 (excludes_of_inconsistent hT) hTS⟩, ?_⟩
+    refine Or.inr ⟨⟨hinc, fun _ hT hTS => hS.2 (conflict_excludes_everything hT {r}) hTS⟩, ?_⟩
     rintro ⟨L, hL, hLS⟩
     exact hne (hL.1.2.mono (fam_anti (hS.2 hL.1.1 hLS)))
 
 /-- Under `LabelCovers`, every nogood above no label member is a support. -/
 theorem nogood_subset_supports {r : Y} (hcov : LabelCovers Γ prem ρ r) :
-    {N | N ∈ Nogoods Γ prem ∧ ¬ ∃ L ∈ Label Γ prem ρ r, L ⊆ N} ⊆ Supports Γ prem ρ r := by
+    {N | N ∈ Nogoods Γ prem ∧ ¬ ∃ L ∈ Label Γ prem ρ r, L ⊆ N} ⊆
+      {S | IsSupport Γ prem ρ {r} Set.univ S} := by
+  rw [setOf_isSupport_univ]
   rintro N ⟨hN, hno⟩
-  refine ⟨excludes_of_inconsistent hN.1, fun T hT hTN => ?_⟩
+  refine ⟨conflict_excludes_everything hN.1 {r}, fun T hT hTN => ?_⟩
   by_cases hne : (fam Γ prem T).Nonempty
   · obtain ⟨L, hL, hLT⟩ := hcov T hT hne
     exact absurd ⟨L, hL, hLT.trans hTN⟩ hno
@@ -92,29 +107,30 @@ theorem nogood_subset_supports {r : Y} (hcov : LabelCovers Γ prem ρ r) :
 
 /-- Sharp form: Supports r = Label r ∪ {N ∈ Nogoods | no label member below N}. -/
 theorem supports_eq {r : Y} (hcov : LabelCovers Γ prem ρ r) :
-    Supports Γ prem ρ r =
+    {S | IsSupport Γ prem ρ {r} Set.univ S} =
       Label Γ prem ρ r ∪ {N | N ∈ Nogoods Γ prem ∧ ¬ ∃ L ∈ Label Γ prem ρ r, L ⊆ N} :=
   subset_antisymm (supports_subset r)
     (Set.union_subset (label_subset_supports r) (nogood_subset_supports hcov))
 
 theorem excludes_of_mem_union {r : Y} {T : Set ι}
-    (hT : T ∈ Label Γ prem ρ r ∨ T ∈ Nogoods Γ prem) : Excludes Γ prem ρ r T := by
+    (hT : T ∈ Label Γ prem ρ r ∨ T ∈ Nogoods Γ prem) : Excludes Γ prem ρ {r} T := by
   rcases hT with h | h
   · exact h.1.1
-  · exact excludes_of_inconsistent h.1
+  · exact conflict_excludes_everything h.1 {r}
 
 /-- Supports r = Minimal (Label r ∪ Nogoods). -/
 theorem supports_eq_minimal {r : Y} (hcov : LabelCovers Γ prem ρ r) :
-    Supports Γ prem ρ r =
+    {S | IsSupport Γ prem ρ {r} Set.univ S} =
       {S | Minimal (fun T => T ∈ Label Γ prem ρ r ∨ T ∈ Nogoods Γ prem) S} := by
   rw [supports_eq hcov]
   ext S
   constructor
   · rintro (hL | ⟨hN, hno⟩)
     · exact ⟨Or.inl hL, fun _ hT hTS =>
-        (label_subset_supports r hL).2 (excludes_of_mem_union hT) hTS⟩
+        (isSupport_univ_iff_minimal.1 (label_subset_supports r hL)).2 (excludes_of_mem_union hT) hTS⟩
     · exact ⟨Or.inr hN, fun _ hT hTS =>
-        (nogood_subset_supports hcov ⟨hN, hno⟩).2 (excludes_of_mem_union hT) hTS⟩
+        (isSupport_univ_iff_minimal.1 (nogood_subset_supports hcov ⟨hN, hno⟩)).2
+          (excludes_of_mem_union hT) hTS⟩
   · intro hS
     rcases hS.1 with hL | hN
     · exact Or.inl hL
@@ -130,7 +146,7 @@ theorem labelCovers_of_wellFoundedLT [WellFoundedLT (Set ι)] (r : Y) :
     LabelCovers Γ prem ρ r := by
   intro T hT hne
   obtain ⟨L, hLT, hL⟩ := exists_minimal_le_of_wellFoundedLT
-    (fun S => Excludes Γ prem ρ r S ∧ (fam Γ prem S).Nonempty) T ⟨hT, hne⟩
+    (fun S => Excludes Γ prem ρ {r} S ∧ (fam Γ prem S).Nonempty) T ⟨hT, hne⟩
   exact ⟨L, hL, hLT⟩
 
 end Supports
@@ -148,8 +164,8 @@ def Γ : Set (Set ℕ) := {A | A ≠ Set.univ}
 def prem : ℕ → Set ℕ → Prop := fun i A => i ∈ A
 def ρ : Set ℕ → Prop := fun A => A.Finite
 
-theorem excludes_iff (S : Set ℕ) : Excludes Γ prem ρ True S ↔ S.Infinite := by
-  unfold Excludes
+theorem excludes_iff (S : Set ℕ) : Excludes Γ prem ρ {True} S ↔ S.Infinite := by
+  rw [excludes_singleton_iff]
   constructor
   · intro h hfin
     apply h
@@ -179,20 +195,22 @@ theorem label_eq_empty : Label Γ prem ρ True = ∅ := by
   intro hL
   have hinf : L.Infinite := (excludes_iff L).1 hL.1.1
   obtain ⟨a, ha⟩ := hinf.nonempty
-  have hL' : Excludes Γ prem ρ True (L \ {a}) := (excludes_iff _).2 (hinf.diff (Set.finite_singleton a))
+  have hL' : Excludes Γ prem ρ {True} (L \ {a}) := (excludes_iff _).2 (hinf.diff (Set.finite_singleton a))
   have hsub : L ⊆ L \ {a} :=
     hL.2 ⟨hL', hL.1.2.mono (fam_anti Set.diff_subset)⟩ Set.diff_subset
   exact (hsub ha).2 rfl
 
-theorem univ_not_mem_supports : (Set.univ : Set ℕ) ∉ Supports Γ prem ρ True := by
+theorem univ_not_mem_supports : ¬ IsSupport Γ prem ρ {True} Set.univ (Set.univ : Set ℕ) := by
+  rw [isSupport_univ_iff_minimal]
   intro h
-  have hE : Excludes Γ prem ρ True (Set.univ \ {0}) :=
+  have hE : Excludes Γ prem ρ {True} (Set.univ \ {0}) :=
     (excludes_iff _).2 (Set.infinite_univ.diff (Set.finite_singleton 0))
   have := h.2 hE Set.diff_subset
   exact (this (Set.mem_univ 0)).2 rfl
 
 /-- No support at all: every excluder is infinite, and dropping a point keeps it excluding. -/
-theorem supports_eq_empty : Supports Γ prem ρ True = ∅ := by
+theorem supports_eq_empty : {S | IsSupport Γ prem ρ {True} Set.univ S} = ∅ := by
+  rw [setOf_isSupport_univ]
   ext S
   simp only [Set.mem_empty_iff_false, iff_false]
   intro hS
@@ -213,11 +231,12 @@ theorem not_labelCovers : ¬ LabelCovers Γ prem ρ True := by
 
 /-- The sharp equation fails on `ι = ℕ`. -/
 theorem supports_ne_sharp :
-    Supports Γ prem ρ True ≠
+    {S | IsSupport Γ prem ρ {True} Set.univ S} ≠
       Label Γ prem ρ True ∪
         {N | N ∈ Nogoods Γ prem ∧ ¬ ∃ L ∈ Label Γ prem ρ True, L ⊆ N} := by
   intro h
   apply univ_not_mem_supports
+  show Set.univ ∈ {S | IsSupport Γ prem ρ {True} Set.univ S}
   rw [h]
   refine Or.inr ⟨univ_mem_nogoods, ?_⟩
   rintro ⟨L, hL, -⟩
@@ -226,10 +245,11 @@ theorem supports_ne_sharp :
 
 /-- The `Minimal (Label ∪ Nogoods)` equation fails on `ι = ℕ`. -/
 theorem supports_ne_minimal :
-    Supports Γ prem ρ True ≠
+    {S | IsSupport Γ prem ρ {True} Set.univ S} ≠
       {S | Minimal (fun T => T ∈ Label Γ prem ρ True ∨ T ∈ Nogoods Γ prem) S} := by
   intro h
   apply univ_not_mem_supports
+  show Set.univ ∈ {S | IsSupport Γ prem ρ {True} Set.univ S}
   rw [h]
   refine ⟨Or.inr univ_mem_nogoods, fun T hT _ => ?_⟩
   rcases hT with hT | hT
@@ -248,7 +268,7 @@ theorem mem_nogoods_iff (N : Set ℕ) : N ∈ Nogoods Γ prem ↔ N = Set.univ :
 /-- The covering clause of the conjecture also fails on `ℕ`: `ℕ \ {0}` excludes, yet no label
 member and no nogood lies below it. -/
 theorem excludes_without_label_or_nogood_below :
-    Excludes Γ prem ρ True (Set.univ \ {0}) ∧
+    Excludes Γ prem ρ {True} (Set.univ \ {0}) ∧
       ¬ ∃ T, (T ∈ Label Γ prem ρ True ∨ T ∈ Nogoods Γ prem) ∧ T ⊆ Set.univ \ {0} := by
   refine ⟨(excludes_iff _).2 (Set.infinite_univ.diff (Set.finite_singleton 0)), ?_⟩
   rintro ⟨T, hT | hT, hTS⟩
@@ -274,7 +294,7 @@ theorem label_eq_empty : Label Set.univ prem ρ () = ∅ := by
   ext L
   simp only [Set.mem_empty_iff_false, iff_false]
   rintro ⟨⟨hex, x, hx⟩, -⟩
-  exact hex ⟨x, hx, rfl⟩
+  exact hex x hx rfl
 
 theorem univ_mem_nogoods : (Set.univ : Set (Fin 2)) ∈ Nogoods Set.univ prem := by
   refine ⟨?_, fun T hT _ => ?_⟩
@@ -309,7 +329,8 @@ theorem univ_mem_nogoods : (Set.univ : Set (Fin 2)) ∈ Nogoods Set.univ prem :=
     exact fun i _ => hall i
 
 /-- The nogood `{0,1}` is a support, via the general theorem. -/
-theorem univ_mem_supports : (Set.univ : Set (Fin 2)) ∈ Supports Set.univ prem ρ () := by
+theorem univ_mem_supports : IsSupport Set.univ prem ρ {()} Set.univ (Set.univ : Set (Fin 2)) := by
+  show Set.univ ∈ {S | IsSupport Set.univ prem ρ {()} Set.univ S}
   rw [supports_eq (labelCovers_of_wellFoundedLT _)]
   refine Or.inr ⟨univ_mem_nogoods, ?_⟩
   rintro ⟨L, hL, -⟩
@@ -345,26 +366,26 @@ theorem J_frozen (S : Set {i // i ∉ K}) :
 /-- `S ⊆ ι \ K` excludes `r` in the frozen presentation iff `S ∪ K` excludes `r` in the
 original one (no finiteness). -/
 theorem frozen_excludes_iff (r : Y) (S : Set {i // i ∉ K}) :
-    Excludes (fam Γ prem K) (frozenPrem prem K) ρ r S ↔
-      Excludes Γ prem ρ r (Subtype.val '' S ∪ K) := by
+    Excludes (fam Γ prem K) (frozenPrem prem K) ρ {r} S ↔
+      Excludes Γ prem ρ {r} (Subtype.val '' S ∪ K) := by
   unfold Excludes
   rw [J_frozen]
 
 /-- "Every excluder contains a support"; holds for finite `ι`. -/
 def SupportCovers (Γ : Set X) (prem : ι → X → Prop) (ρ : X → Y) (r : Y) : Prop :=
-  ∀ T, Excludes Γ prem ρ r T → ∃ S ∈ Supports Γ prem ρ r, S ⊆ T
+  ∀ T, Excludes Γ prem ρ {r} T → ∃ S, IsSupport Γ prem ρ {r} Set.univ S ∧ S ⊆ T
 
 theorem supportCovers_of_wellFoundedLT [WellFoundedLT (Set ι)] (r : Y) :
     SupportCovers Γ prem ρ r := by
   intro T hT
-  obtain ⟨S, hST, hS⟩ := exists_minimal_le_of_wellFoundedLT (Excludes Γ prem ρ r) T hT
-  exact ⟨S, hS, hST⟩
+  obtain ⟨S, hST, hS⟩ := exists_minimal_le_of_wellFoundedLT (Excludes Γ prem ρ {r}) T hT
+  exact ⟨S, isSupport_univ_iff_minimal.2 hS, hST⟩
 
 /-- The conjecture's first clause (record fa63nbjq): `S` excludes `r` iff some label member or
 some nogood lies below `S`. Needs only that every excluder contains a support. -/
 theorem excludes_iff_exists_label_or_nogood {r : Y} (hcov : SupportCovers Γ prem ρ r)
     (S : Set ι) :
-    Excludes Γ prem ρ r S ↔
+    Excludes Γ prem ρ {r} S ↔
       ∃ T, (T ∈ Label Γ prem ρ r ∨ T ∈ Nogoods Γ prem) ∧ T ⊆ S := by
   constructor
   · intro h
@@ -373,7 +394,7 @@ theorem excludes_iff_exists_label_or_nogood {r : Y} (hcov : SupportCovers Γ pre
     · exact ⟨T, Or.inl hL, hTS⟩
     · exact ⟨T, Or.inr hN, hTS⟩
   · rintro ⟨T, hT, hTS⟩
-    exact excludes_mono hTS (excludes_of_mem_union hT)
+    exact (excludes_of_mem_union hT).mono hTS
 
 theorem val_image_preimage_diff (S : Set ι) :
     Subtype.val '' (Subtype.val ⁻¹' (S \ K) : Set {i // i ∉ K}) = S \ K := by
@@ -383,34 +404,36 @@ theorem val_image_preimage_diff (S : Set ι) :
   · intro hi; exact ⟨⟨i, hi.2⟩, hi, rfl⟩
 
 theorem subset_val_image_diff {r : Y} {S' : Set {i // i ∉ K}}
-    (hmin : ∀ T' : Set {i // i ∉ K}, Excludes Γ prem ρ r (Subtype.val '' T' ∪ K) →
+    (hmin : ∀ T' : Set {i // i ∉ K}, Excludes Γ prem ρ {r} (Subtype.val '' T' ∪ K) →
       T' ⊆ S' → S' ⊆ T')
-    {S : Set ι} (hS : Excludes Γ prem ρ r S) (hSK : S \ K ⊆ Subtype.val '' S') :
+    {S : Set ι} (hS : Excludes Γ prem ρ {r} S) (hSK : S \ K ⊆ Subtype.val '' S') :
     Subtype.val '' S' ⊆ S \ K := by
   have hT' : (Subtype.val ⁻¹' (S \ K) : Set {i // i ∉ K}) ⊆ S' := by
     intro j hj
     obtain ⟨k, hk, hkj⟩ := hSK hj
     exact Subtype.val_injective hkj ▸ hk
-  have hex : Excludes Γ prem ρ r
+  have hex : Excludes Γ prem ρ {r}
       (Subtype.val '' (Subtype.val ⁻¹' (S \ K) : Set {i // i ∉ K}) ∪ K) := by
     rw [val_image_preimage_diff]
-    exact excludes_mono (fun i hi => by by_cases h : i ∈ K
-                                        · exact Or.inr h
-                                        · exact Or.inl ⟨hi, h⟩) hS
+    refine hS.mono fun i hi => ?_
+    by_cases h : i ∈ K
+    · exact Or.inr h
+    · exact Or.inl ⟨hi, h⟩
   have := hmin _ hex hT'
   rw [← val_image_preimage_diff (K := K) S]
   exact Set.image_mono this
 
 /-- Frozen supports, pointwise: `S'` is a frozen support iff its image in `ι` is minimal in
-`{S \ K | S ∈ Supports r}`. Hypothesis: every excluder contains a support (finite `ι`). -/
+`{S \ K | S a support of r}`. Hypothesis: every excluder contains a support (finite `ι`). -/
 theorem mem_frozen_supports_iff {r : Y} (hcov : SupportCovers Γ prem ρ r)
     (S' : Set {i // i ∉ K}) :
-    S' ∈ Supports (fam Γ prem K) (frozenPrem prem K) ρ r ↔
-      Minimal (fun A => ∃ S ∈ Supports Γ prem ρ r, A = S \ K) (Subtype.val '' S') := by
+    IsSupport (fam Γ prem K) (frozenPrem prem K) ρ {r} Set.univ S' ↔
+      Minimal (fun A => ∃ S, IsSupport Γ prem ρ {r} Set.univ S ∧ A = S \ K) (Subtype.val '' S') := by
+  rw [isSupport_univ_iff_minimal]
   constructor
   · intro hS'
-    have hex : Excludes Γ prem ρ r (Subtype.val '' S' ∪ K) := (frozen_excludes_iff r S').1 hS'.1
-    have hmin : ∀ T' : Set {i // i ∉ K}, Excludes Γ prem ρ r (Subtype.val '' T' ∪ K) →
+    have hex : Excludes Γ prem ρ {r} (Subtype.val '' S' ∪ K) := (frozen_excludes_iff r S').1 hS'.1
+    have hmin : ∀ T' : Set {i // i ∉ K}, Excludes Γ prem ρ {r} (Subtype.val '' T' ∪ K) →
         T' ⊆ S' → S' ⊆ T' := fun T' hT' hTS => hS'.2 ((frozen_excludes_iff r T').2 hT') hTS
     obtain ⟨S, hS, hSsub⟩ := hcov _ hex
     have hSK : S \ K ⊆ Subtype.val '' S' := by
@@ -418,15 +441,16 @@ theorem mem_frozen_supports_iff {r : Y} (hcov : SupportCovers Γ prem ρ r)
       rcases hSsub hi.1 with h | h
       · exact h
       · exact absurd h hi.2
-    refine ⟨⟨S, hS, subset_antisymm (subset_val_image_diff hmin hS.1 hSK) hSK⟩, ?_⟩
+    refine ⟨⟨S, hS, subset_antisymm (subset_val_image_diff hmin hS.2.1 hSK) hSK⟩, ?_⟩
     rintro A ⟨S₂, hS₂, rfl⟩ hA
-    exact subset_val_image_diff hmin hS₂.1 hA
+    exact subset_val_image_diff hmin hS₂.2.1 hA
   · rintro ⟨⟨S, hS, hA⟩, hmin⟩
-    have hex : Excludes Γ prem ρ r (Subtype.val '' S' ∪ K) := by
+    have hex : Excludes Γ prem ρ {r} (Subtype.val '' S' ∪ K) := by
       rw [hA]
-      exact excludes_mono (fun i hi => by by_cases h : i ∈ K
-                                          · exact Or.inr h
-                                          · exact Or.inl ⟨hi, h⟩) hS.1
+      refine hS.2.1.mono fun i hi => ?_
+      by_cases h : i ∈ K
+      · exact Or.inr h
+      · exact Or.inl ⟨hi, h⟩
     refine ⟨(frozen_excludes_iff r S').2 hex, fun T' hT' hTS => ?_⟩
     have hT'ex := (frozen_excludes_iff r T').1 hT'
     obtain ⟨S₂, hS₂, hS₂sub⟩ := hcov _ hT'ex
@@ -440,18 +464,18 @@ theorem mem_frozen_supports_iff {r : Y} (hcov : SupportCovers Γ prem ρ r)
     exact (Set.image_subset_image_iff Subtype.val_injective).1 (this.trans h₂)
 
 /-- Frozen supports, as sets: transported to `ι`, they are exactly the minimal members of
-`{S \ K | S ∈ Supports r}`. -/
+`{S \ K | S a support of r}`. -/
 theorem frozen_supports_eq {r : Y} (hcov : SupportCovers Γ prem ρ r) :
-    (Set.image Subtype.val) '' Supports (fam Γ prem K) (frozenPrem prem K) ρ r =
-      {A | Minimal (fun A => ∃ S ∈ Supports Γ prem ρ r, A = S \ K) A} := by
+    (Set.image Subtype.val) '' {S' | IsSupport (fam Γ prem K) (frozenPrem prem K) ρ {r} Set.univ S'} =
+      {A | Minimal (fun A => ∃ S, IsSupport Γ prem ρ {r} Set.univ S ∧ A = S \ K) A} := by
   ext A
   constructor
   · rintro ⟨S', hS', rfl⟩
     exact (mem_frozen_supports_iff hcov S').1 hS'
   · intro hA
     obtain ⟨S, -, hAS⟩ := hA.1
-    refine ⟨Subtype.val ⁻¹' A, ?_, ?_⟩
-    · rw [mem_frozen_supports_iff hcov, hAS, val_image_preimage_diff, ← hAS]; exact hA
+    refine ⟨Subtype.val ⁻¹' A, (mem_frozen_supports_iff hcov _).2 ?_, ?_⟩
+    · rw [hAS, val_image_preimage_diff, ← hAS]; exact hA
     · rw [hAS, val_image_preimage_diff]
 
 end Frozen
@@ -486,8 +510,8 @@ theorem prem_r (i : Option (Fin 3)) : prem i r ↔ i = some 2 := by
 /-- Unfrozen presentation: `swap 0 1` is admitted by `S` iff `S ⊆ {window 2}`; in particular
 by withdrawing parity and windows 0 and 1, and never while parity is retained. -/
 theorem admits_iff (S : Set (Option (Fin 3))) :
-    ¬ Excludes Set.univ prem id r S ↔ S ⊆ {some 2} := by
-  unfold Excludes
+    ¬ Excludes Set.univ prem id {r} S ↔ S ⊆ {some 2} := by
+  rw [excludes_singleton_iff]
   simp only [not_not, Set.image_id]
   constructor
   · rintro ⟨-, h⟩ i hi
@@ -495,11 +519,11 @@ theorem admits_iff (S : Set (Option (Fin 3))) :
   · intro h
     exact ⟨Set.mem_univ _, fun i hi => (prem_r i).2 (h hi)⟩
 
-theorem admitted_by_withdrawing_parity : ¬ Excludes Set.univ prem id r {some 2} :=
+theorem admitted_by_withdrawing_parity : ¬ Excludes Set.univ prem id {r} {some 2} :=
   (admits_iff _).2 le_rfl
 
 theorem parity_retained_excludes (S : Set (Option (Fin 3))) (h : none ∈ S) :
-    Excludes Set.univ prem id r S := by
+    Excludes Set.univ prem id {r} S := by
   by_contra hS
   have := (admits_iff S).1 hS h
   simp at this
@@ -507,11 +531,13 @@ theorem parity_retained_excludes (S : Set (Option (Fin 3))) (h : none ∈ S) :
 /-- Frozen presentation: no withdrawal of placement windows admits `swap 0 1`
 (a corollary of `frozen_excludes_iff`). -/
 theorem frozen_always_excludes (S' : Set {i // i ∉ K}) :
-    Excludes (fam Set.univ prem K) (frozenPrem prem K) id r S' :=
+    Excludes (fam Set.univ prem K) (frozenPrem prem K) id {r} S' :=
   (frozen_excludes_iff r S').2 (parity_retained_excludes _ (Or.inr rfl))
 
 /-- Hence the frozen supports of `swap 0 1` are just `{∅}`. -/
-theorem frozen_supports : Supports (fam Set.univ prem K) (frozenPrem prem K) id r = {∅} := by
+theorem frozen_supports :
+    {S' | IsSupport (fam Set.univ prem K) (frozenPrem prem K) id {r} Set.univ S'} = {∅} := by
+  rw [setOf_isSupport_univ]
   ext S'
   simp only [Set.mem_singleton_iff]
   constructor
@@ -694,36 +720,5 @@ theorem no_odd_perm_fin_one : ∀ τ : Perm (Fin 1), Perm.sign τ = 1 := by
   rw [Subsingleton.elim τ 1, map_one]
 
 end Parity
-
-/-! ## Bridge to the release (`Cascade.Support`) -/
-
-section ReleaseBridge
-
-variable {M A P : Type} {base : Set M} {prem : P → M → Prop} {q : M → A}
-
-theorem excludes_iff_release (r : A) (S : Set P) :
-    Excludes base prem q r S ↔ Cascade.Support.Excludes base prem q {r} S := by
-  unfold Excludes Cascade.Support.Excludes
-  constructor
-  · intro h m hm hq
-    exact h ⟨m, hm, hq⟩
-  · rintro h ⟨m, hm, hq⟩
-    exact h m hm hq
-
-/-- Our `Supports r` is the release's `IsSupport` for `X = {r}` within the whole catalogue. -/
-theorem mem_supports_iff_isSupport (r : A) (S : Set P) :
-    S ∈ Supports base prem q r ↔ Cascade.Support.IsSupport base prem q {r} Set.univ S := by
-  constructor
-  · intro h
-    refine ⟨Set.subset_univ _, (excludes_iff_release r S).1 h.1, fun T hT hTx => ?_⟩
-    obtain ⟨hTS, hne⟩ := Set.ssubset_iff_subset_ne.1 hT
-    exact hne (Set.Subset.antisymm hTS (h.2 ((excludes_iff_release r T).2 hTx) hTS))
-  · rintro ⟨-, hx, hmin⟩
-    refine ⟨(excludes_iff_release r S).2 hx, fun T hT hTS => ?_⟩
-    by_contra hne
-    exact hmin T (Set.ssubset_iff_subset_ne.2 ⟨hTS, fun e => hne (by subst e; exact Set.Subset.refl _)⟩)
-      ((excludes_iff_release r T).1 hT)
-
-end ReleaseBridge
 
 end Research.A008.Obstruct

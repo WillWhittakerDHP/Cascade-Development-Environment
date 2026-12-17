@@ -1,4 +1,5 @@
 import COMMISSIONS.«B3-A10».histories.Joint
+import COMMISSIONS.«B3-A08».organized.Formation
 import Cascade.Relational
 
 
@@ -340,28 +341,28 @@ end Branching
 
 /-! ## Formation, enabled operation and realized change -/
 
-/-- An organization's admissible configurations and its admissible edges at inputs. -/
-structure Formation (X I : Type) where
-  adm : Set X
-  edge : X → I → X → Prop
+/-! An organization's admissible configurations and its admissible edges at inputs are a relational
+system `B3A08.Formation.Sys`: `adm` and the input-indexed `step`. -/
+
+open B3A08.Formation (Sys)
 
 variable {I : Type}
 
 /-- Formed presents: an admissible configuration together with an admissible edge. -/
-def formed (F : Formation X I) : Set (X × I × X) := {e | e.1 ∈ F.adm ∧ F.edge e.1 e.2.1 e.2.2}
+def formed (F : Sys X I) : Set (X × I × X) := {e | e.1 ∈ F.adm ∧ F.step e.1 e.2.1 e.2.2}
 
 /-- An admissible configuration with no enabled edge. -/
-def Deadlocked (F : Formation X I) (x : X) : Prop := x ∈ F.adm ∧ ∀ i y, ¬ F.edge x i y
+def Deadlocked (F : Sys X I) (x : X) : Prop := x ∈ F.adm ∧ ∀ i y, ¬ F.step x i y
 
 /-- **A formed present exists at an input exactly when the configuration is admissible and an edge is
 enabled** (the abstract form of the replay's formation/successor equivalence). -/
-theorem formed_at_iff (F : Formation X I) (x : X) (i : I) :
-    (∃ y, (x, i, y) ∈ formed F) ↔ x ∈ F.adm ∧ ∃ y, F.edge x i y := by
+theorem formed_at_iff (F : Sys X I) (x : X) (i : I) :
+    (∃ y, (x, i, y) ∈ formed F) ↔ x ∈ F.adm ∧ ∃ y, F.step x i y := by
   simp [formed]
 
 /-- **Reading configuration questions on formed presents is conservative exactly when no admissible
 configuration is deadlocked.** -/
-theorem formed_conservative_iff (F : Formation X I) :
+theorem formed_conservative_iff (F : Sys X I) :
     Cascade.Supply.Conservative F.adm (formed F) (fun e => e.1) ↔ ∀ x ∈ F.adm, ¬ Deadlocked F x := by
   constructor
   · rintro h x hx ⟨-, hd⟩
@@ -377,7 +378,7 @@ theorem formed_conservative_iff (F : Formation X I) :
 
 open Classical in
 /-- **On formed presents deadlock is invisible.** -/
-theorem deadlock_invisible (F : Formation X I) :
+theorem deadlock_invisible (F : Sys X I) :
     Field (formed F) (fun e => decide (Deadlocked F e.1)) ⊆ {false} := by
   rintro b ⟨e, he, rfl⟩
   simp only [Set.mem_singleton_iff, decide_eq_false_iff_not]
@@ -387,14 +388,14 @@ namespace Toggle
 
 /-- Two configurations, one input.  In `F₁` both configurations can move; in `F₂` configuration `1`
 is deadlocked. -/
-def F₁ : Formation Bool Unit := ⟨Set.univ, fun x _ y => y = !x⟩
-def F₂ : Formation Bool Unit := ⟨Set.univ, fun x _ y => x = false ∧ y = true⟩
+def F₁ : Sys Bool Unit := ⟨Set.univ, fun x _ y => y = !x⟩
+def F₂ : Sys Bool Unit := ⟨Set.univ, fun x _ y => x = false ∧ y = true⟩
 
 open Classical in
 /-- **The configurations do not determine what is enabled**, and deadlock is answered on
 configurations but not on formed presents. -/
 theorem configurations_do_not_determine_enabling :
-    F₁.adm = F₂.adm ∧ (∃ y, F₁.edge true () y) ∧ ¬ (∃ y, F₂.edge true () y) ∧
+    F₁.adm = F₂.adm ∧ (∃ y, F₁.step true () y) ∧ ¬ (∃ y, F₂.step true () y) ∧
       Field F₂.adm (fun x => decide (Deadlocked F₂ x)) = {true, false} ∧
       Field (formed F₂) (fun e => decide (Deadlocked F₂ e.1)) = {false} := by
   have hd : Deadlocked F₂ true := ⟨trivial, fun _ _ h => by simp [F₂] at h⟩
@@ -490,17 +491,17 @@ theorem transportOn_of_keySimOn {K : Type} (S : LTS X L) (κ : X → K) {P : Set
     exact ⟨z', Run.cons hs' hr', hz⟩
 
 /-- Formed presents whose successor is admissible (the replay's form). -/
-def formedAdm (F : Formation X I) : Set (X × I × X) :=
-  {e | e.1 ∈ F.adm ∧ F.edge e.1 e.2.1 e.2.2 ∧ e.2.2 ∈ F.adm}
+def formedAdm (F : Sys X I) : Set (X × I × X) :=
+  {e | e.1 ∈ F.adm ∧ F.step e.1 e.2.1 e.2.2 ∧ e.2.2 ∈ F.adm}
 
 /-- Deadlock **at one input**: no admissible successor. -/
-def DeadlockedAt (F : Formation X I) (i : I) (x : X) : Prop := x ∈ F.adm ∧ ∀ y, F.edge x i y → y ∉ F.adm
+def DeadlockedAt (F : Sys X I) (i : I) (x : X) : Prop := x ∈ F.adm ∧ ∀ y, F.step x i y → y ∉ F.adm
 
 /-- **Per-input, admissible-successor version.**  Reading configuration questions on the presents formed
 at input `i` is conservative exactly when no admissible configuration is deadlocked at `i`.  This is the
 interface form of the replay's formation/successor equivalence; the replay derives formation from member
 laws at a shared assignment, which is not reproduced here. -/
-theorem formedAt_conservative_iff (F : Formation X I) (i : I) :
+theorem formedAt_conservative_iff (F : Sys X I) (i : I) :
     Cascade.Supply.Conservative F.adm {e | e ∈ formedAdm F ∧ e.2.1 = i} (fun e => e.1) ↔
       ∀ x ∈ F.adm, ¬ DeadlockedAt F i x := by
   constructor

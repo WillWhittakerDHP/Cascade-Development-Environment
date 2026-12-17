@@ -1,4 +1,5 @@
 import Research.Organized.LocalHull
+import Research.CoordinateLocation
 
 /-!
 # Dividing a service into window-local duties (B055)
@@ -156,16 +157,10 @@ theorem breach_without_loss {Γ W : Set (∀ i, X i)} {x : ∀ i, X i}
 /-! ### Location (zm8cn8yf), for duties given as sets of histories -/
 
 /-- Located to `K`: every case of the evidence `J` breaches some duty of a component in `K`.
-This generalizes the coordinatewise `CoordLocatedTo` below (B008's critic notion, whose duties
+This generalizes the coordinatewise `CoordLocatedTo` of `Research/CoordinateLocation.lean` (B008's critic notion, whose duties
 are `D i = {v | v i ∈ P i}`); see `locatedTo_coord`. -/
 def LocatedTo (E : Set (∀ i, X i)) (D : J → Set (∀ i, X i)) (K : Set J) : Prop :=
   ∀ v ∈ E, ∃ j ∈ K, v ∉ D j
-
-/-- Coordinatewise location (first stated by B008's critic, exp:59337f38…; its one definition now
-lives here, and `Research/CriticWarranted.lean` imports it): every case of `E` breaks the
-requirement `P i` of some component `i ∈ K`. -/
-def CoordLocatedTo (E : Set (∀ i, X i)) (P : ∀ i, Set (X i)) (K : Set ι) : Prop :=
-  ∀ v ∈ E, ∃ i ∈ K, v i ∉ P i
 
 /-- Bridge: the coordinatewise notion is the special case of coordinatewise duties. -/
 theorem locatedTo_coord (E : Set (∀ i, X i)) (P : ∀ i, Set (X i)) (K : Set ι) :

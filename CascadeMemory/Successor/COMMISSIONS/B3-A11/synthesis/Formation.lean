@@ -4,9 +4,11 @@ import COMMISSIONS.«B3-A10».histories.Ladder
 /-!
 # B3-A11 · Formation — admitted conditions, enabled responses and continuation, as one system
 
-Nothing here is adopted.  This module imports locked N-r2 and two returned modules **unchanged, by
-their qualified identities**: A08's `Formation.lean` (`Sys`, `formedTo`, `viabChoice`, `AInv`, …) and A10's
-`Ladder.lean` (`Formation`, `formed`, `Deadlocked`, `formed_at_iff`, `formed_conservative_iff`).
+Nothing here is adopted.  This module imports locked N-r2 and two returned modules by their
+qualified identities: A08's `Formation.lean` (`Sys`, `formedTo`, `viabChoice`, `AInv`, …) and A10's
+`Ladder.lean` (`formed`, `Deadlocked`, `formed_at_iff`, `formed_conservative_iff`).  A10's own
+structure of admitted configurations and edges was A08's `Sys` under other field names; the two are
+now one (`Sys`, with `step`), so both constructions below are read on the same system.
 
 The two returns used the same word for different constructions.  A08's formed present requires an
 **admitted successor**; A10's `formed` requires an **enabled edge** whose target need not be admitted.
@@ -37,20 +39,16 @@ namespace B3A11.Formation
 open Cascade.Answer
 open B3A08.Formation (Sys formedTo viabChoice subset_P_viabChoice_iff exists_step_of_mem_V AInv AInvDomain)
 open B040.ChoicePredecessor (V le_V)
-open CascadeResearch.Histories (Formation formed Deadlocked formed_at_iff formed_conservative_iff)
+open CascadeResearch.Histories (formed Deadlocked formed_at_iff formed_conservative_iff)
 
 variable {S X : Type}
-
-/-- The same data as an A10 formation. -/
-def toA10 (T : Sys S X) : Formation S X := ⟨T.adm, T.step⟩
 
 /-- A10's formed presents at an input, projected to their configuration, are the common operator
 `formedTo` at `K = Set.univ` (A08's notion is `formedTo T T.adm x`). -/
 theorem a10_formed_proj_eq (T : Sys S X) (x : X) :
-    {s | ∃ y, (s, x, y) ∈ formed (toA10 T)} = formedTo T Set.univ x := by
+    {s | ∃ y, (s, x, y) ∈ formed T} = formedTo T Set.univ x := by
   ext s
   simp only [formed_at_iff, formedTo, Set.mem_ofPred_eq, Set.mem_univ, and_true]
-  rfl
 
 /-- **A08's and A10's formation coincide exactly when every enabled input of an admitted condition has
 an admitted response.** -/
@@ -77,8 +75,8 @@ theorem a08_eq_a10_of_closed (T : Sys S X) (hc : ∀ s ∈ T.adm, ∀ x s', T.st
 section Coverage
 variable {I A : Type}
 
-theorem not_deadlocked_iff {F : Formation X I} {s : X} (hs : s ∈ F.adm) :
-    ¬ Deadlocked F s ↔ ∃ i y, F.edge s i y := by
+theorem not_deadlocked_iff {F : Sys X I} {s : X} (hs : s ∈ F.adm) :
+    ¬ Deadlocked F s ↔ ∃ i y, F.step s i y := by
   unfold Deadlocked
   constructor
   · intro h
@@ -90,7 +88,7 @@ theorem not_deadlocked_iff {F : Formation X I} {s : X} (hs : s ∈ F.adm) :
 
 /-- **One question's field survives restriction to formed presents iff every answer value is realized
 by a non-deadlocked admitted condition.** -/
-theorem formed_field_eq_iff (F : Formation X I) (q : X → A) :
+theorem formed_field_eq_iff (F : Sys X I) (q : X → A) :
     Field (formed F) (fun e => q e.1) = Field F.adm q ↔
       ∀ s ∈ F.adm, ∃ s' ∈ F.adm, ¬ Deadlocked F s' ∧ q s' = q s := by
   constructor
@@ -109,7 +107,7 @@ theorem formed_field_eq_iff (F : Formation X I) (q : X → A) :
 
 
 /-- The re-derivation agrees with A10's own statement. -/
-example (F : Formation X I) :
+example (F : Sys X I) :
     Cascade.Supply.Conservative F.adm (formed F) (fun e => e.1) ↔ ∀ x ∈ F.adm, ¬ Deadlocked F x :=
   formed_conservative_iff F
 
@@ -141,7 +139,7 @@ theorem true_not_viab : true ∉ V (viabChoice T) := by
 
 /-- **A deadlocked admitted condition is vacuously safe and not viable.** -/
 theorem deadlock_safe_not_viable :
-    Deadlocked (toA10 T) true ∧ true ∈ AInv T ∧ true ∉ V (viabChoice T) :=
+    Deadlocked T true ∧ true ∈ AInv T ∧ true ∉ V (viabChoice T) :=
   ⟨⟨trivial, fun _ _ h => absurd h.1 (by decide)⟩, true_ainv, true_not_viab⟩
 
 /-- In `T`, the two returns' formation differ at `false`: A10 forms it (the edge to `true` is

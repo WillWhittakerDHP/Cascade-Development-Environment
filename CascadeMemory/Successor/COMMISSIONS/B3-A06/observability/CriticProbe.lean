@@ -5,7 +5,7 @@ import Mathlib.Tactic
 import Mathlib.Topology.Order.Basic
 import Mathlib.Analysis.SpecialFunctions.Pow.Real
 import COMMISSIONS.«B3-A06».observability.Filter
-import COMMISSIONS.«B3-A13».state.Change
+import Research.InterfaceZigzag
 
 open B3A06.Filter (post post_image_update_iff)
 
@@ -15,8 +15,8 @@ open B3A06.Filter (post post_image_update_iff)
 
 On N-r2 and Mathlib.  The investigator's successor family `post` and its lumpability criterion
 `post_image_update_iff` (which this probe first copied and re-proved) are imported from
-`Filter.lean`.  `Link` and `Zigzag` (§3) are this probe's; B041's `StableDescent.lean` imports
-them for its bridge.
+`Filter.lean`.  `Link` and `Zigzag` (§3) are this probe's notions; their definitions are in
+`Research/InterfaceZigzag.lean`, which B041's `StableDescent.lean` also imports for its bridge.
 
 1. **The composed view filter has an exact criterion, and neither of `view_filter_of`'s two
    hypotheses is necessary.**  `view_filter_iff`: an exact one-step filter of a view exists iff the
@@ -190,14 +190,6 @@ theorem sublevel_determines {σ c d c' d' : ℝ} (hσ : 0 < σ) (hd : d ≤ 1) (
 section Zigzag
 
 variable {M X Y I : Type} {Γ : Set M}
-
-/-- Two members of the family share their inside or their outside readout. -/
-def Link (S : PreSurgery Γ X Y I) (m m' : M) : Prop :=
-  m ∈ Γ ∧ m' ∈ Γ ∧ (S.ins m = S.ins m' ∨ S.out m = S.out m')
-
-/-- Matching interface values are joined by a zigzag of links. -/
-def Zigzag (S : PreSurgery Γ X Y I) : Prop :=
-  ∀ m ∈ Γ, ∀ m' ∈ Γ, S.ι (S.ins m) = S.ι (S.ins m') → Relation.EqvGen (Link S) m m'
 
 def IfaceFactor (S : PreSurgery Γ X Y I) {A : Type} (q : X → A) : Prop :=
   ∀ m ∈ Γ, ∀ m' ∈ Γ, S.ι (S.ins m) = S.ι (S.ins m') → q (S.ins m) = q (S.ins m')

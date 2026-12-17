@@ -271,9 +271,9 @@ theorem finitary_iff (I : Issue W) : Finitary I ↔ Compact Iᶜ := by
   simp only [Finitary, Compact, Set.mem_compl_iff]
 
 
-/-- `finSets` is the complement of `infSets`. -/
-theorem finSets_compl : (finSets : Set (Set ℕ))ᶜ = infSets := by
-  ext s; simp [finSets, infSets]
+/-- `finIssue` is the complement of `infSets`. -/
+theorem finIssue_compl : (finIssue : Set (Set ℕ))ᶜ = infSets := by
+  ext s; simp [finIssue, infSets]
 
 
 end Restriction

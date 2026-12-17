@@ -1,5 +1,4 @@
 import Research.B004.OverlapResolution
-import Research.B005.RestrictionFutures
 
 /-!
 # B004 — partition issues decomposed; observation cells as inquisitive implication; Gilmore
@@ -20,14 +19,13 @@ Research Lean (not adopted), commission B004, participant formalizer-3, against 
   (no `Finite A`).  `Finite M` is needed for `←` (counterexample `ltRel` on `ℕ`).
 
 New notions introduced here: `PairRel`, `PairTransitive` (Mathlib's `Transitive` body; the name is
-not available in the pinned Mathlib), `inqImp`, `Gilmore`, and the example `ltRel` (the finite subsets of `ℕ` are
-`B005.RestrictionFutures.finSets`).
+not available in the pinned Mathlib), `inqImp`, `Gilmore`, and the example `ltRel` (the finite subsets
+of `ℕ`, `finIssue`, are in `B004.OverlapResolution`).
 -/
 
 namespace B004.PartitionDecomposition
 
 open Inquiry.Resolution Organization.Incidence B004.OverlapResolution
-open B005.RestrictionFutures (finSets isIssue_finSets)
 
 /-! ## T1. Partition = pairwise witnessed + transitive pair relation -/
 
@@ -159,10 +157,10 @@ theorem pairwise_transitive_overlapUnionClosed {I : Issue W} (hI : IsIssue I)
   obtain ⟨f, rfl⟩ := (partition_iff_pairwise_transitive I hI).2 h
   exact partIssue_overlapUnionClosed f
 
-theorem finSets_overlapUnionClosed : OverlapUnionClosed finSets :=
+theorem finIssue_overlapUnionClosed : OverlapUnionClosed finIssue :=
   fun _ _ hs ht _ => Set.Finite.union hs ht
 
-theorem finSets_not_pairwiseWitnessed : ¬ PairwiseWitnessed finSets :=
+theorem finIssue_not_pairwiseWitnessed : ¬ PairwiseWitnessed finIssue :=
   fun h => Set.infinite_univ (h Set.univ fun x _ y _ => Set.toFinite {x, y})
 
 /-- **Finiteness is needed in the adopted `partition_iff_overlapClosed`**, and overlap-union
@@ -170,13 +168,13 @@ closure does not give pairwise witnessing without it: the finite subsets of `ℕ
 overlap-union-closed issue (with transitive, indeed total, pair relation) that is neither pairwise
 witnessed nor a partition issue. -/
 theorem overlapUnionClosed_not_partition :
-    IsIssue finSets ∧ OverlapUnionClosed finSets ∧ PairTransitive finSets ∧
-      ¬ PairwiseWitnessed finSets ∧ ¬ ∃ f : ℕ → Set ℕ, finSets = partIssue f :=
-  ⟨isIssue_finSets, finSets_overlapUnionClosed,
-   overlapUnionClosed_transitive isIssue_finSets finSets_overlapUnionClosed,
-   finSets_not_pairwiseWitnessed,
-   fun h => finSets_not_pairwiseWitnessed
-     ((partition_iff_pairwise_transitive _ isIssue_finSets).1 h).1⟩
+    IsIssue finIssue ∧ OverlapUnionClosed finIssue ∧ PairTransitive finIssue ∧
+      ¬ PairwiseWitnessed finIssue ∧ ¬ ∃ f : ℕ → Set ℕ, finIssue = partIssue f :=
+  ⟨isIssue_finIssue, finIssue_overlapUnionClosed,
+   overlapUnionClosed_transitive isIssue_finIssue finIssue_overlapUnionClosed,
+   finIssue_not_pairwiseWitnessed,
+   fun h => finIssue_not_pairwiseWitnessed
+     ((partition_iff_pairwise_transitive _ isIssue_finIssue).1 h).1⟩
 
 end T1
 

@@ -534,4 +534,16 @@ theorem Idg_shrink_without_progress :
 
 end Witness
 
+/-! ## The finite subsets of `ℕ`
+
+The example issue used where a finiteness hypothesis is shown to be needed
+(`B004.PartitionDecomposition.overlapUnionClosed_not_partition`,
+`B005.RestrictionFutures.finIssue_Obs_eq_not_rfut`, `B005.MeetFutures.finIssue_compl`). -/
+
+/-- The finite subsets of `ℕ`. -/
+def finIssue : Issue ℕ := {s | s.Finite}
+
+theorem isIssue_finIssue : IsIssue finIssue :=
+  ⟨Set.finite_empty, fun _ _ h hs => Set.Finite.subset hs h, fun w => Set.finite_singleton w⟩
+
 end B004.OverlapResolution

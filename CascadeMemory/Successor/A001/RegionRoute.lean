@@ -1,5 +1,6 @@
 import Organization.Lift
 import Cascade.Abstraction
+import Research.Fibres
 
 /-!
 # A001 — Region routes and zoom: one theorem, partition as a special case
@@ -79,9 +80,6 @@ theorem ex_of_all {U W : Set X} (hU : U.Nonempty) (hW : W.Nonempty)
 
 section Zoom
 variable {N M : Type} (E : N → N → Prop) (f : N → M)
-
-/-- The fibres of `f`, as a region family. -/
-def fibres : Set (Set N) := {S | ∃ m, S = f ⁻¹' {m}}
 
 /-- Zoomed edges are exactly the region edges between fibres. -/
 theorem zoomRel_iff_onRegions {u v : M} :

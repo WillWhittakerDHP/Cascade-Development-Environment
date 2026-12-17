@@ -1,4 +1,5 @@
 import Mathlib
+import Research.EqvGenInvariant
 
 /-!
 # One question under several descriptions (B052)
@@ -29,15 +30,6 @@ variable {X A : Type*} (R : X → X → Prop) (P : X → Set A)
 def Compatible (f : X → A) : Prop :=
   (∀ x, f x ∈ P x) ∧ ∀ x y, R x y → f x = f y
 
-omit P in
-lemma eq_of_eqvGen {f : X → A} (h : ∀ x y, R x y → f x = f y) {x y : X}
-    (hxy : Relation.EqvGen R x y) : f x = f y := by
-  induction hxy with
-  | rel x y h' => exact h x y h'
-  | refl => rfl
-  | symm x y _ ih => exact ih.symm
-  | trans x y z _ _ ih1 ih2 => exact ih1.trans ih2
-
 /-- **Component test.** A compatible assignment exists exactly when every
 connected component of the links (the `EqvGen R`-class of each `x`) has a
 common allowed answer. -/
@@ -46,7 +38,7 @@ theorem exists_compatible_iff :
       ∀ x, ∃ a, ∀ y, Relation.EqvGen R x y → a ∈ P y := by
   constructor
   · rintro ⟨f, hP, hR⟩ x
-    exact ⟨f x, fun y hy => (eq_of_eqvGen R hR hy) ▸ hP y⟩
+    exact ⟨f x, fun y hy => (eq_of_eqvGen hR hy) ▸ hP y⟩
   · intro h
     classical
     let rep : X → X := fun x => (Quot.mk R x).out
@@ -66,7 +58,7 @@ theorem compatible_values (hfeas : ∀ x, ∃ a, ∀ y, Relation.EqvGen R x y �
     (∃ f, Compatible R P f ∧ f x = a) ↔ ∀ y, Relation.EqvGen R x y → a ∈ P y := by
   constructor
   · rintro ⟨f, ⟨hP, hR⟩, rfl⟩ y hy
-    exact (eq_of_eqvGen R hR hy) ▸ hP y
+    exact (eq_of_eqvGen hR hy) ▸ hP y
   · intro ha
     classical
     obtain ⟨g, hg⟩ := (exists_compatible_iff R P).2 hfeas

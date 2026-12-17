@@ -4,7 +4,6 @@ import Research.B026.Recon
 import Research.B026.Factor
 import Research.B026.AnswerPreservation
 import Research.Organized.LocalHull
-import Research.B002.CutAbstract
 import Research.B047.DirectedFiniteLocal
 
 /-!

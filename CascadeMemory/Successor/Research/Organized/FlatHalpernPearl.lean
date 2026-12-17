@@ -1,4 +1,5 @@
 import Mathlib
+import COMMISSIONS.«B3-A08».organized.Contribution
 
 /-!
 # Original, updated and modified Halpern–Pearl causation in a flat root-copy model
@@ -12,7 +13,7 @@ so the three AC2 clauses take the forms below (Halpern 2015, §2.3: AC2(a), AC2(
 These definitions are this file's reading of the source in this model; they are not a general
 structural-equation semantics.
 
-`Pivotal`, `OnlyAt`, `CanMatterAt` are copied verbatim from `B3A08.Contribution` (lab/rr15-a08 6507490).
+`Pivotal`, `OnlyAt`, `CanMatterAt` are those of `B3A08.Contribution`, imported.
 
 * `origHP_iff_canMatterAt`: original HP singleton causation ⇔ A08 `CanMatterAt` on the full cube.
 * `modHP_iff_pivotal`: modified HP singleton causation ⇔ actual but-for (`Pivotal` at the actual
@@ -48,15 +49,10 @@ def UpdHP (C : (ι → Bool) → Bool) (a : ι → Bool) (i : ι) : Prop :=
 def ModHP (C : (ι → Bool) → Bool) (a : ι → Bool) (i : ι) : Prop :=
   C a = true ∧ ∃ W : Finset ι, i ∉ W ∧ ∃ v : Bool, C (cfg a i v W a) = false
 
-/-! Verbatim copies from `B3A08.Contribution` (with `X := fun _ => Bool`). -/
+/-! `OnlyAt`, `Pivotal` and `CanMatterAt` are `B3A08.Contribution`'s, at Boolean roots
+(`X := fun _ => Bool`). -/
 
-def OnlyAt (i : ι) (x x' : ι → Bool) : Prop := ∀ j, j ≠ i → x j = x' j
-
-def Pivotal (Γ C : Set (ι → Bool)) (i : ι) (x : ι → Bool) : Prop :=
-  x ∈ Γ ∧ x ∈ C ∧ ∃ x' ∈ Γ, OnlyAt i x x' ∧ x' ∉ C
-
-def CanMatterAt (Γ C : Set (ι → Bool)) (i : ι) (x : ι → Bool) : Prop :=
-  x ∈ Γ ∧ x ∈ C ∧ ∃ w, w i = x i ∧ Pivotal Γ C i w
+open B3A08.Contribution (OnlyAt Pivotal CanMatterAt)
 
 /-- The formula as a set of configurations. -/
 def toSet (C : (ι → Bool) → Bool) : Set (ι → Bool) := {x | C x = true}

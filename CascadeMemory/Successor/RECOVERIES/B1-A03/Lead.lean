@@ -5,9 +5,8 @@ import Cascade.Assembly
 import Cascade.Relational
 import Cascade.Approximation
 import Cascade.Bracket
-import B1B91.Lex1Probes
+import Research.ProductPreSurgery
 import Research.PointDetermination
-import Research.PumpDuties
 
 open B1B91Lex (prodS)
 

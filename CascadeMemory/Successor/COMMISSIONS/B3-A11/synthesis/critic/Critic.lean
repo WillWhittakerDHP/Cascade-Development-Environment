@@ -1,6 +1,7 @@
 import COMMISSIONS.«B3-A11».synthesis.Interfaces
 import COMMISSIONS.«B3-A11».synthesis.Whole
 import COMMISSIONS.«B3-A11».synthesis.Formation
+import Research.Organized.RobustViability
 
 /-!
 # B3-A11 · Critic — rival constructions and counterexamples
@@ -361,15 +362,8 @@ open B3A08.Formation
 open B040
 open B040.ChoicePredecessor (ChoiceSys le_V V_post V_sub_adm)
 
-/-- `∃ x ∀ s'` as a choice system: a choice is an enabled input; its response set is the full set of
-responses (inadmissible ones included).  A set is post-fixed for its predecessor when some input is
-enabled at each member and every response to it stays inside; its kernel `V (rviabChoice T)` is
-controller-input, nature-response viability. -/
-def rviabChoice {S X : Type} (T : Sys S X) : ChoiceSys S X where
-  adm := T.adm
-  en s x := ∃ s', T.step s x s'
-  resp s x := {s' | T.step s x s'}
-
+/-- Controller-input, nature-response viability is the kernel `V (rviabChoice T)` of the choice
+system `rviabChoice` (`Research/Organized/RobustViability.lean`); it lies inside A08's viability. -/
 theorem rviab_sub_viab {S X : Type} (T : Sys S X) :
     ChoicePredecessor.V (rviabChoice T) ⊆ ChoicePredecessor.V (viabChoice T) := by
   apply le_V
