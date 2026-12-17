@@ -12,7 +12,9 @@ import Research.PumpDuties
 import COMMISSIONS.«B3-A08».organized.Formation
 import COMMISSIONS.«B3-A08».organized.Grouping
 
-open B3A08.Formation (InvDomain Sys Viab ViabDomain formedN)
+open B3A08.Formation (InvDomain Sys viabChoice mem_iter_viabChoice_succ_iff subset_P_viabChoice_iff
+  exists_step_of_mem_V)
+open B040.ChoicePredecessor (P iter L V V_post)
 open B3A08.Feedback (SlopeAgg)
 open B3A08.Contribution (Pivotal)
 open RR18.SplittingClosure (Agree Local RelSplits Splits SplitsS glue)
@@ -51,7 +53,7 @@ Nothing here is adopted.  The definitions needed are the investigator's own (`Gr
 * **F. Kernels.**  `Kernels.inv_not_aubin`: the investigator's `Inv` (∀ input ∃ response) is
   Cardaliaguet's discriminating-kernel pattern, not Aubin's invariance kernel (∀ responses).
   `Kernels.root_formed_not_viab`: without finiteness the viability kernel can be strictly smaller than
-  `⋂ n, formedN n` (a root formed to every finite depth, not viable).
+  the limit `L (viabChoice T)` of the formed sets (a root formed to every finite depth, not viable).
 -/
 
 set_option autoImplicit false
@@ -376,35 +378,38 @@ def stepI : Option ℕ → Unit → Option ℕ → Prop
 
 def T₁ : Sys (Option ℕ) Unit := ⟨Set.univ, stepI⟩
 
-theorem some_formed : ∀ k n, k ≤ n → some n ∈ formedN T₁ k
+theorem some_formed : ∀ k n, k ≤ n → some n ∈ iter (viabChoice T₁) k
   | 0, _, _ => trivial
   | k + 1, n, h => by
     obtain ⟨m, rfl⟩ : ∃ m, n = m + 1 := ⟨n - 1, by omega⟩
-    exact ⟨trivial, (), some m, rfl, some_formed k m (by omega)⟩
+    exact (mem_iter_viabChoice_succ_iff T₁).2
+      ⟨trivial, (), some m, rfl, some_formed k m (by omega)⟩
 
-theorem root_formed : ∀ k, (none : Option ℕ) ∈ formedN T₁ k
+theorem root_formed : ∀ k, (none : Option ℕ) ∈ iter (viabChoice T₁) k
   | 0 => trivial
-  | k + 1 => ⟨trivial, (), some k, trivial, some_formed k k le_rfl⟩
+  | k + 1 => (mem_iter_viabChoice_succ_iff T₁).2
+      ⟨trivial, (), some k, trivial, some_formed k k le_rfl⟩
 
-theorem not_viab_some {D : Set (Option ℕ)} (hD : ViabDomain T₁ D) : ∀ n, some n ∉ D
+theorem not_viab_some {D : Set (Option ℕ)} (hD : D ⊆ P (viabChoice T₁) D) : ∀ n, some n ∉ D
   | 0, h => by
-    obtain ⟨_, s', hs, -⟩ := hD.2 _ h
+    obtain ⟨_, s', hs, -⟩ := ((subset_P_viabChoice_iff T₁).1 hD).2 _ h
     cases s' <;> exact hs
   | n + 1, h => by
-    obtain ⟨_, s', hs, hs'⟩ := hD.2 _ h
+    obtain ⟨_, s', hs, hs'⟩ := ((subset_P_viabChoice_iff T₁).1 hD).2 _ h
     cases s' with
     | none => exact hs
     | some m => exact not_viab_some hD n (by rw [show n = m from hs.symm]; exact hs')
 
-/-- **Formed to every finite depth, yet not viable**: `Viab ⊊ ⋂ formedN` without finiteness. -/
+/-- **Formed to every finite depth, yet not viable**: the kernel `V` is strictly inside the limit
+`L` without finiteness. -/
 theorem root_formed_not_viab :
-    (none : Option ℕ) ∈ ⋂ n, formedN T₁ n ∧ (none : Option ℕ) ∉ Viab T₁ := by
+    (none : Option ℕ) ∈ L (viabChoice T₁) ∧ (none : Option ℕ) ∉ V (viabChoice T₁) := by
   refine ⟨Set.mem_iInter.2 root_formed, ?_⟩
-  rintro ⟨D, hD, hn⟩
-  obtain ⟨_, s', hs, hs'⟩ := hD.2 _ hn
+  intro hn
+  obtain ⟨_, s', hs, hs'⟩ := exists_step_of_mem_V T₁ hn
   cases s' with
   | none => exact hs
-  | some m => exact not_viab_some hD m hs'
+  | some m => exact not_viab_some (V_post _) m hs'
 
 end Kernels
 

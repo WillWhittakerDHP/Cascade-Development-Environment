@@ -5,7 +5,7 @@ import COMMISSIONS.«B3-A10».histories.Ladder
 # B3-A11 · Formation — admitted conditions, enabled responses and continuation, as one system
 
 Nothing here is adopted.  This module imports locked N-r2 and two returned modules **unchanged, by
-their qualified identities**: A08's `Formation.lean` (`Sys`, `formedTo`, `Viab`, `AInv`, …) and A10's
+their qualified identities**: A08's `Formation.lean` (`Sys`, `formedTo`, `viabChoice`, `AInv`, …) and A10's
 `Ladder.lean` (`Formation`, `formed`, `Deadlocked`, `formed_at_iff`, `formed_conservative_iff`).
 
 The two returns used the same word for different constructions.  A08's formed present requires an
@@ -23,10 +23,10 @@ condition.  A10's theorem is the identity-question instance (`a10_from_question`
 
 **Quantifier patterns are not one chain** (`ainv_live_sub_viab`, `Example.deadlock_safe_not_viable`).
 "Every response stays admitted" (`AInv`) holds vacuously at a deadlock, so it is not contained in
-viability; adding liveness repairs exactly that.  A08 also proves `Inv ⊆ Viab` for nonempty inputs;
-`Viab` and `AInv` are otherwise incomparable.  Passive persistence (a stutter) is viable (A08's
+viability; adding liveness repairs exactly that.  A08 also proves `Inv ⊆ V (viabChoice T)` (the
+viability kernel) for nonempty inputs; the kernel and `AInv` are otherwise incomparable.  Passive persistence (a stutter) is viable (A08's
 `passive_viable`): passivity is not excluded by formation.  The pattern "I choose the input, nature
-chooses the response" (`∃x ∀s'`) is developed by the independent critic (`Critic.RViab`,
+chooses the response" (`∃x ∀s'`) is developed by the independent critic (`Critic.rviabChoice`,
 `Critic.Square.quantifier_square`): strictly inside viability and incomparable with A08's `Inv`.
 -/
 
@@ -35,7 +35,8 @@ set_option autoImplicit false
 namespace B3A11.Formation
 
 open Cascade.Answer
-open B3A08.Formation (Sys formedTo Viab ViabDomain AInv AInvDomain viab_largest)
+open B3A08.Formation (Sys formedTo viabChoice subset_P_viabChoice_iff exists_step_of_mem_V AInv AInvDomain)
+open B040.ChoicePredecessor (V le_V)
 open CascadeResearch.Histories (Formation formed Deadlocked formed_at_iff formed_conservative_iff)
 
 variable {S X : Type}
@@ -119,10 +120,10 @@ end Coverage
 /-- **Safety plus liveness gives viability**: an `AInv` domain whose members are not deadlocked is a
 viability domain. -/
 theorem ainv_live_sub_viab (T : Sys S X) {D : Set S} (hD : AInvDomain T D)
-    (hlive : ∀ s ∈ D, ∃ x s', T.step s x s') : D ⊆ Viab T :=
-  viab_largest T ⟨hD.1, fun s hs => by
+    (hlive : ∀ s ∈ D, ∃ x s', T.step s x s') : D ⊆ V (viabChoice T) :=
+  le_V _ ((subset_P_viabChoice_iff T).2 ⟨hD.1, fun s hs => by
     obtain ⟨x, s', hst⟩ := hlive s hs
-    exact ⟨x, s', hst, hD.2 s hs x s' hst⟩⟩
+    exact ⟨x, s', hst, hD.2 s hs x s' hst⟩⟩)
 
 namespace Example
 
@@ -133,14 +134,14 @@ theorem true_ainv : true ∈ AInv T :=
   ⟨{true}, ⟨Set.subset_univ _, fun s hs x s' h => by
     rw [Set.mem_singleton_iff] at hs; subst hs; exact absurd h.1 (by decide)⟩, rfl⟩
 
-theorem true_not_viab : true ∉ Viab T := by
-  rintro ⟨D, ⟨-, hD⟩, hm⟩
-  obtain ⟨x, s', h, -⟩ := hD true hm
+theorem true_not_viab : true ∉ V (viabChoice T) := by
+  intro hm
+  obtain ⟨x, s', h, -⟩ := exists_step_of_mem_V T hm
   exact absurd h.1 (by decide)
 
 /-- **A deadlocked admitted condition is vacuously safe and not viable.** -/
 theorem deadlock_safe_not_viable :
-    Deadlocked (toA10 T) true ∧ true ∈ AInv T ∧ true ∉ Viab T :=
+    Deadlocked (toA10 T) true ∧ true ∈ AInv T ∧ true ∉ V (viabChoice T) :=
   ⟨⟨trivial, fun _ _ h => absurd h.1 (by decide)⟩, true_ainv, true_not_viab⟩
 
 /-- In `T`, the two returns' formation differ at `false`: A10 forms it (the edge to `true` is

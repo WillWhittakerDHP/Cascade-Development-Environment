@@ -27,8 +27,10 @@ Imports locked N-r2, the returned A08/A10 modules (through the investigator's mo
    a horizon-one artefact.
 5. **Nondeterminism is outside `Retention`** (`Branch.may_equiv`, `Branch.must_separates`): for
    relational operations the retained record depends on a chosen semantics (may/must/branching).
-6. **The missing quantifier pattern** (`RViab`, `rviab_sub_viab`, `Square.*`): controller-input /
-   nature-response viability `∃x ∀s'` is strictly inside `Viab` and incomparable with `Inv`.
+6. **The missing quantifier pattern** (`rviabChoice`, `rviab_sub_viab`, `Square.*`): controller-input /
+   nature-response viability `∃x ∀s'` — the kernel `V (rviabChoice T)` of the general choice-system
+   construction (`Research/ChoicePredecessor/Basic.lean`) — is strictly inside the viability kernel
+   `V (viabChoice T)` and incomparable with `Inv`.
 -/
 
 set_option autoImplicit false
@@ -358,18 +360,24 @@ end Branch
 /-! ## 6. Controller-input, nature-response viability -/
 
 open B3A08.Formation
+open B040
+open B040.ChoicePredecessor (ChoiceSys le_V V_post V_sub_adm)
 
-/-- `∃ x ∀ s'`: some input is enabled and every response to it stays inside. -/
-def RViabDomain {S X : Type} (T : Sys S X) (D : Set S) : Prop :=
-  D ⊆ T.adm ∧ ∀ s ∈ D, ∃ x, (∃ s', T.step s x s') ∧ ∀ s', T.step s x s' → s' ∈ D
+/-- `∃ x ∀ s'` as a choice system: a choice is an enabled input; its response set is the full set of
+responses (inadmissible ones included).  A set is post-fixed for its predecessor when some input is
+enabled at each member and every response to it stays inside; its kernel `V (rviabChoice T)` is
+controller-input, nature-response viability. -/
+def rviabChoice {S X : Type} (T : Sys S X) : ChoiceSys S X where
+  adm := T.adm
+  en s x := ∃ s', T.step s x s'
+  resp s x := {s' | T.step s x s'}
 
-def RViab {S X : Type} (T : Sys S X) : Set S := ⋃₀ {D | RViabDomain T D}
-
-theorem rviab_sub_viab {S X : Type} (T : Sys S X) : RViab T ⊆ Viab T := by
-  rintro s ⟨D, ⟨hD1, hD2⟩, hs⟩
-  refine viab_largest T (D := D) ⟨hD1, fun s hs => ?_⟩ hs
-  obtain ⟨x, ⟨s', hst⟩, hall⟩ := hD2 s hs
-  exact ⟨x, s', hst, hall s' hst⟩
+theorem rviab_sub_viab {S X : Type} (T : Sys S X) :
+    ChoicePredecessor.V (rviabChoice T) ⊆ ChoicePredecessor.V (viabChoice T) := by
+  apply le_V
+  refine (subset_P_viabChoice_iff T).2 ⟨V_sub_adm _, fun s hs => ?_⟩
+  obtain ⟨-, x, ⟨s', hst⟩, hall⟩ := V_post (rviabChoice T) hs
+  exact ⟨x, s', hst, hall hst⟩
 
 namespace Square
 
@@ -380,26 +388,28 @@ def U : Sys Bool Unit := ⟨{true}, fun s _ _ => s = true⟩
 /-! The second system — one input is a dead end, the other is safe — is A08's
 `Formation.Example.T₂`, and `true ∉ Inv T₂` is A08's `Formation.Example.inv_strict`. -/
 
-theorem U_viab : true ∈ Viab U :=
-  viab_largest U (D := {true}) ⟨le_refl _, fun _ hs => ⟨(), true, hs, rfl⟩⟩ rfl
+theorem U_viab : true ∈ ChoicePredecessor.V (viabChoice U) :=
+  le_V _ ((subset_P_viabChoice_iff U (D := {true})).2
+    ⟨le_refl _, fun _ hs => ⟨(), true, hs, rfl⟩⟩) rfl
 
 theorem U_inv : true ∈ Inv U :=
   ⟨{true}, ⟨le_refl _, fun _ hs _ => ⟨true, hs, rfl⟩⟩, rfl⟩
 
-theorem U_not_rviab : true ∉ RViab U := by
-  rintro ⟨D, ⟨hD1, hD2⟩, hm⟩
-  obtain ⟨_, _, hall⟩ := hD2 true hm
-  have := hD1 (hall false rfl)
+theorem U_not_rviab : true ∉ ChoicePredecessor.V (rviabChoice U) := by
+  intro hm
+  obtain ⟨-, x, -, hall⟩ := V_post (rviabChoice U) hm
+  have : false ∈ U.adm := V_sub_adm (rviabChoice U) (hall (show U.step true x false from rfl))
   exact absurd this (by simp [U])
 
-theorem T₂_rviab : true ∈ RViab T₂ :=
-  ⟨{true}, ⟨Set.subset_univ _, fun _ hs => ⟨false, ⟨true, hs, rfl, rfl⟩,
-    fun _ h => h.2.2⟩⟩, rfl⟩
+theorem T₂_rviab : true ∈ ChoicePredecessor.V (rviabChoice T₂) :=
+  le_V (rviabChoice T₂) (D := {true}) (fun _ hs => ⟨trivial, false, ⟨true, hs, rfl, rfl⟩,
+    fun _ h => h.2.2⟩) rfl
 
 /-- **The four quantifier patterns do not form a chain**: `∃x∀s'` is strictly inside `∃x∃s'` and
 incomparable with A08's `∀x∃s'`. -/
 theorem quantifier_square :
-    (true ∈ Viab U ∧ true ∈ Inv U ∧ true ∉ RViab U) ∧ (true ∈ RViab T₂ ∧ true ∉ Inv T₂) :=
+    (true ∈ ChoicePredecessor.V (viabChoice U) ∧ true ∈ Inv U ∧ true ∉ ChoicePredecessor.V (rviabChoice U)) ∧
+      (true ∈ ChoicePredecessor.V (rviabChoice T₂) ∧ true ∉ Inv T₂) :=
   ⟨⟨U_viab, U_inv, U_not_rviab⟩, T₂_rviab, inv_strict.2⟩
 
 end Square

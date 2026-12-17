@@ -2,28 +2,32 @@ import Mathlib
 import Research.Organized.ViabilityFiniteSuccessors
 import COMMISSIONS.«B3-A08».organized.Formation
 
-open B3A08.Formation (Sys Viab ViabDomain formedN formedN_antitone pre pre_mono viab_domain viab_largest viab_sub_formedN)
+open B3A08.Formation (Sys viabChoice mem_iter_viabChoice_succ_iff subset_P_viabChoice_iff exists_step_of_mem_V)
+open B040.ChoicePredecessor (iter L V le_V V_sub_L iter_antitone)
 open RR18.ViabilityFiniteSuccessors (succSet viab_eq_iInter_of_finiteSucc)
 
 
 /-!
 # Answer fields along formation horizons, and completion promises (B040)
 
-`Sys`, `pre`, `formedN`, `ViabDomain`, `Viab` and the lemmas `pre_mono` … `viab_sub_formedN` are those of
-`B3A08.Formation` (COMMISSIONS/B3-A08/organized/Formation.lean); `succSet` and
+`Sys` and its choice system `viabChoice` are those of `B3A08.Formation`
+(COMMISSIONS/B3-A08/organized/Formation.lean); the `n`-step formed sets `iter (viabChoice T) n`, their
+intersection `L (viabChoice T)` and the viability kernel `V (viabChoice T)` are the general
+construction of `Research/ChoicePredecessor/Basic.lean` at that system, written `iter n`, `L` and `V`
+(the system omitted) in the summaries below; `succSet` and
 `viab_eq_iInter_of_finiteSucc` are those of `RR18.ViabilityFiniteSuccessors`
 (Research/Organized/ViabilityFiniteSuccessors.lean).
 
 ## Part A: answer fields
-For `q : S → A` and `L = ⋂ n, formedN T n`:
-* `image_viab_sub_image_L`, `image_L_sub_iInter_image`: `q '' Viab ⊆ q '' L ⊆ ⋂ n, q '' formedN n`.
+For `q : S → A`:
+* `image_viab_sub_image_L`, `image_L_sub_iInter_image`: `q '' V ⊆ q '' L ⊆ ⋂ n, q '' iter n`.
 * `mem_image_L_of_finite_fiber`: a finite admitted fiber over `a` lets `a` pass from every horizon to `L`.
 * `image_L_eq_iInter_image_of_finite_fibers`: finite fibers everywhere give equality.
-* `finite_witness_of_loss`: finite fiber over `a` + `Viab = L` + `a ∉ q '' Viab` gives a finite `N` with
-  `a ∉ q '' formedN N`.
+* `finite_witness_of_loss`: finite fiber over `a` + `V = L` + `a ∉ q '' V` gives a finite `N` with
+  `a ∉ q '' iter N`.
 * `Fan`: a root fanning out to countdowns plus a holding loop; both inclusions strict.
 * `Chains`: a rootless variant (disjoint finite chains, at most one successor per state) where
-  `Viab = L` holds but `counting` is lost at no finite horizon.
+  `V = L` holds but `counting` is lost at no finite horizon.
 
 ## Part B: completion promises
 `preCtl W`: some input has a response, and every response lies in `W`.  `stage G n`: `W₀ = G`,
@@ -50,17 +54,12 @@ section PartA
 
 variable (T : Sys S X) {A : Type}
 
-/-- The conditions that meet every finite horizon. -/
-def L : Set S := ⋂ n, formedN T n
-
-theorem viab_sub_L : Viab T ⊆ L T := Set.subset_iInter (viab_sub_formedN T)
-
 /-- A1, first inclusion: an answer carried by a viable condition is carried by one meeting every horizon. -/
-theorem image_viab_sub_image_L (q : S → A) : q '' Viab T ⊆ q '' L T :=
-  Set.image_mono (viab_sub_L T)
+theorem image_viab_sub_image_L (q : S → A) : q '' V (viabChoice T) ⊆ q '' L (viabChoice T) :=
+  Set.image_mono (V_sub_L _)
 
 /-- A1, second inclusion: an answer carried at the limit is carried at every horizon. -/
-theorem image_L_sub_iInter_image (q : S → A) : q '' L T ⊆ ⋂ n, q '' formedN T n :=
+theorem image_L_sub_iInter_image (q : S → A) : q '' L (viabChoice T) ⊆ ⋂ n, q '' iter (viabChoice T) n :=
   Set.image_iInter_subset _ _
 
 /-- The admitted fiber of `q` over `a`. -/
@@ -69,47 +68,47 @@ def fiber (q : S → A) (a : A) : Set S := {s | s ∈ T.adm ∧ q s = a}
 /-- A2: if the admitted fiber over `a` is finite, an answer available at every horizon is available at
 the limit `L` (decreasing nonempty finite sets have nonempty intersection). -/
 theorem mem_image_L_of_finite_fiber (q : S → A) (a : A) (hfin : (fiber T q a).Finite)
-    (ha : a ∈ ⋂ n, q '' formedN T n) : a ∈ q '' L T := by
-  have han : ∀ n, a ∈ q '' formedN T n := Set.mem_iInter.1 ha
+    (ha : a ∈ ⋂ n, q '' iter (viabChoice T) n) : a ∈ q '' L (viabChoice T) := by
+  have han : ∀ n, a ∈ q '' iter (viabChoice T) n := Set.mem_iInter.1 ha
   have : Finite (fiber T q a) := hfin.to_subtype
-  let c : ℕ → Set (fiber T q a) := fun n => {t | t.1 ∈ formedN T n}
-  have hc : Antitone c := fun m n hmn t ht => formedN_antitone T hmn ht
+  let c : ℕ → Set (fiber T q a) := fun n => {t | t.1 ∈ iter (viabChoice T) n}
+  have hc : Antitone c := fun m n hmn t ht => iter_antitone _ hmn ht
   have hne : ∀ n, (c n).Nonempty := by
     intro n
     obtain ⟨s, hs, hqs⟩ := han n
-    have hsadm : s ∈ T.adm := formedN_antitone T (Nat.zero_le n) hs
+    have hsadm : s ∈ T.adm := iter_antitone _ (Nat.zero_le n) hs
     exact ⟨⟨s, hsadm, hqs⟩, hs⟩
   obtain ⟨n₀, hn₀⟩ := WellFoundedLT.antitone_chain_condition hc
   obtain ⟨t, ht⟩ := hne n₀
-  have hall : ∀ m, t.1 ∈ formedN T m := by
+  have hall : ∀ m, t.1 ∈ iter (viabChoice T) m := by
     intro m
     rcases le_total m n₀ with h | h
-    · exact formedN_antitone T h ht
+    · exact iter_antitone _ h ht
     · have : c n₀ = c m := hn₀ m h
       have ht' : t ∈ c m := this ▸ ht
       exact ht'
   exact ⟨t.1, Set.mem_iInter.2 hall, t.2.2⟩
 
-/-- A2 corollary: finite admitted fibers everywhere give `q '' L = ⋂ n, q '' formedN n`. -/
+/-- A2 corollary: finite admitted fibers everywhere give `q '' L = ⋂ n, q '' iter n`. -/
 theorem image_L_eq_iInter_image_of_finite_fibers (q : S → A)
-    (hfin : ∀ a, (fiber T q a).Finite) : q '' L T = ⋂ n, q '' formedN T n :=
+    (hfin : ∀ a, (fiber T q a).Finite) : q '' L (viabChoice T) = ⋂ n, q '' iter (viabChoice T) n :=
   Set.Subset.antisymm (image_L_sub_iInter_image T q)
     (fun a ha => mem_image_L_of_finite_fiber T q a (hfin a) ha)
 
-/-- A3: with a finite fiber over `a` and `Viab = L` (supplied), an answer that no viable condition
+/-- A3: with a finite fiber over `a` and `V = L` (supplied), an answer that no viable condition
 carries is already lost at some finite horizon. -/
 theorem finite_witness_of_loss (q : S → A) (a : A) (hfin : (fiber T q a).Finite)
-    (hVL : Viab T = L T) (ha : a ∉ q '' Viab T) : ∃ N, a ∉ q '' formedN T N := by
+    (hVL : V (viabChoice T) = L (viabChoice T)) (ha : a ∉ q '' V (viabChoice T)) : ∃ N, a ∉ q '' iter (viabChoice T) N := by
   by_contra h
   push Not at h
   have := mem_image_L_of_finite_fiber T q a hfin (Set.mem_iInter.2 h)
   rw [← hVL] at this
   exact ha this
 
-/-- A3, all answers at once: finite fibers everywhere + `Viab = L` give
-`q '' Viab = ⋂ n, q '' formedN n`. -/
+/-- A3, all answers at once: finite fibers everywhere + `V = L` give
+`q '' V = ⋂ n, q '' iter n`. -/
 theorem image_viab_eq_iInter_image (q : S → A) (hfin : ∀ a, (fiber T q a).Finite)
-    (hVL : Viab T = L T) : q '' Viab T = ⋂ n, q '' formedN T n := by
+    (hVL : V (viabChoice T) = L (viabChoice T)) : q '' V (viabChoice T) = ⋂ n, q '' iter (viabChoice T) n := by
   rw [hVL]; exact image_L_eq_iInter_image_of_finite_fibers T q hfin
 
 end PartA
@@ -136,43 +135,44 @@ def q : St → Ans
   | .ctr _ => .counting
   | .hold => .holding
 
-theorem ctr_mem_formedN_iff : ∀ k n, St.ctr n ∈ formedN sys k ↔ k ≤ n
-  | 0, n => by simp [formedN, sys]
+theorem ctr_mem_iter_iff : ∀ k n, St.ctr n ∈ iter (viabChoice sys) k ↔ k ≤ n
+  | 0, n => by simp [iter, viabChoice, sys]
   | k + 1, n => by
-    show St.ctr n ∈ pre sys (formedN sys k) ↔ k + 1 ≤ n
+    rw [mem_iter_viabChoice_succ_iff]
     constructor
     · rintro ⟨-, x, s', hst, hs'⟩
       cases hst with
-      | down m => exact Nat.succ_le_succ ((ctr_mem_formedN_iff k m).1 hs')
+      | down m => exact Nat.succ_le_succ ((ctr_mem_iter_iff k m).1 hs')
     · intro h
       obtain ⟨m, rfl⟩ : ∃ m, n = m + 1 := ⟨n - 1, by omega⟩
-      exact ⟨trivial, (), .ctr m, Step.down m, (ctr_mem_formedN_iff k m).2 (by omega)⟩
+      exact ⟨trivial, (), .ctr m, Step.down m, (ctr_mem_iter_iff k m).2 (by omega)⟩
 
-theorem root_mem_formedN : ∀ k, St.root ∈ formedN sys k
+theorem root_mem_iter : ∀ k, St.root ∈ iter (viabChoice sys) k
   | 0 => trivial
-  | k + 1 => ⟨trivial, (), .ctr k, Step.fan k, (ctr_mem_formedN_iff k k).2 le_rfl⟩
+  | k + 1 => (mem_iter_viabChoice_succ_iff sys).2
+      ⟨trivial, (), .ctr k, Step.fan k, (ctr_mem_iter_iff k k).2 le_rfl⟩
 
-theorem hold_mem_viab : St.hold ∈ Viab sys :=
-  viab_largest sys (D := {St.hold})
+theorem hold_mem_viab : St.hold ∈ V (viabChoice sys) :=
+  le_V _ ((subset_P_viabChoice_iff sys (D := {St.hold})).2
     ⟨fun _ _ => trivial, fun s hs => by
       rw [Set.mem_singleton_iff] at hs; subst hs
-      exact ⟨(), .hold, Step.loop, rfl⟩⟩ rfl
+      exact ⟨(), .hold, Step.loop, rfl⟩⟩) rfl
 
-theorem ctr_not_mem_L (n : ℕ) : St.ctr n ∉ L sys := fun h =>
-  absurd ((ctr_mem_formedN_iff (n + 1) n).1 (Set.mem_iInter.1 h (n + 1))) (by omega)
+theorem ctr_not_mem_L (n : ℕ) : St.ctr n ∉ L (viabChoice sys) := fun h =>
+  absurd ((ctr_mem_iter_iff (n + 1) n).1 (Set.mem_iInter.1 h (n + 1))) (by omega)
 
-theorem root_mem_L : St.root ∈ L sys := Set.mem_iInter.2 root_mem_formedN
+theorem root_mem_L : St.root ∈ L (viabChoice sys) := Set.mem_iInter.2 root_mem_iter
 
-theorem root_not_mem_viab : St.root ∉ Viab sys := by
+theorem root_not_mem_viab : St.root ∉ V (viabChoice sys) := by
   intro h
-  obtain ⟨x, s', hst, hs'⟩ := (viab_domain sys).2 _ h
+  obtain ⟨x, s', hst, hs'⟩ := exists_step_of_mem_V sys h
   cases hst with
-  | fan n => exact ctr_not_mem_L n (viab_sub_L sys hs')
+  | fan n => exact ctr_not_mem_L n (V_sub_L _ hs')
 
-theorem holding_mem : Ans.holding ∈ q '' Viab sys := ⟨_, hold_mem_viab, rfl⟩
+theorem holding_mem : Ans.holding ∈ q '' V (viabChoice sys) := ⟨_, hold_mem_viab, rfl⟩
 
 theorem waiting_mem_L_not_viab :
-    Ans.waiting ∈ q '' L sys ∧ Ans.waiting ∉ q '' Viab sys := by
+    Ans.waiting ∈ q '' L (viabChoice sys) ∧ Ans.waiting ∉ q '' V (viabChoice sys) := by
   refine ⟨⟨_, root_mem_L, rfl⟩, ?_⟩
   rintro ⟨s, hs, hq⟩
   cases s with
@@ -181,8 +181,8 @@ theorem waiting_mem_L_not_viab :
   | hold => cases hq
 
 theorem counting_mem_horizons_not_L :
-    Ans.counting ∈ (⋂ n, q '' formedN sys n) ∧ Ans.counting ∉ q '' L sys := by
-  refine ⟨Set.mem_iInter.2 fun n => ⟨.ctr n, (ctr_mem_formedN_iff n n).2 le_rfl, rfl⟩, ?_⟩
+    Ans.counting ∈ (⋂ n, q '' iter (viabChoice sys) n) ∧ Ans.counting ∉ q '' L (viabChoice sys) := by
+  refine ⟨Set.mem_iInter.2 fun n => ⟨.ctr n, (ctr_mem_iter_iff n n).2 le_rfl, rfl⟩, ?_⟩
   rintro ⟨s, hs, hq⟩
   cases s with
   | root => cases hq
@@ -191,7 +191,7 @@ theorem counting_mem_horizons_not_L :
 
 /-- A4: both inclusions of A1 are strict in `Fan`. -/
 theorem both_strict :
-    q '' Viab sys ⊂ q '' L sys ∧ q '' L sys ⊂ ⋂ n, q '' formedN sys n :=
+    q '' V (viabChoice sys) ⊂ q '' L (viabChoice sys) ∧ q '' L (viabChoice sys) ⊂ ⋂ n, q '' iter (viabChoice sys) n :=
   ⟨Set.ssubset_iff_subset_ne.2 ⟨image_viab_sub_image_L sys q, fun h =>
       waiting_mem_L_not_viab.2 (h ▸ waiting_mem_L_not_viab.1)⟩,
    Set.ssubset_iff_subset_ne.2 ⟨image_L_sub_iInter_image sys q, fun h =>
@@ -219,19 +219,19 @@ def q : St → Ans
   | .ctr _ _ => .counting
   | .hold => .holding
 
-theorem ctr_mem_formedN_iff : ∀ j c k, St.ctr c k ∈ formedN sys j ↔ k ≤ c ∧ j ≤ k
-  | 0, c, k => by simp [formedN, sys, ok]
+theorem ctr_mem_iter_iff : ∀ j c k, St.ctr c k ∈ iter (viabChoice sys) j ↔ k ≤ c ∧ j ≤ k
+  | 0, c, k => by simp [iter, viabChoice, sys, ok]
   | j + 1, c, k => by
-    show St.ctr c k ∈ pre sys (formedN sys j) ↔ k ≤ c ∧ j + 1 ≤ k
+    rw [mem_iter_viabChoice_succ_iff]
     constructor
     · rintro ⟨hadm, x, s', hst, hs'⟩
       cases hst with
       | down _ m =>
-        have := (ctr_mem_formedN_iff j c m).1 hs'
+        have := (ctr_mem_iter_iff j c m).1 hs'
         exact ⟨hadm, by omega⟩
     · rintro ⟨h1, h2⟩
       obtain ⟨m, rfl⟩ : ∃ m, k = m + 1 := ⟨k - 1, by omega⟩
-      exact ⟨h1, (), .ctr c m, Step.down c m, (ctr_mem_formedN_iff j c m).2 ⟨by omega, by omega⟩⟩
+      exact ⟨h1, (), .ctr c m, Step.down c m, (ctr_mem_iter_iff j c m).2 ⟨by omega, by omega⟩⟩
 
 /-- Every state has at most one successor, so admitted successor sets are finite. -/
 theorem finiteSucc : ∀ s ∈ sys.adm, (succSet sys s).Finite := by
@@ -248,24 +248,24 @@ theorem finiteSucc : ∀ s ∈ sys.adm, (succSet sys s).Finite := by
     cases hst with
     | loop => rfl
 
-theorem viab_eq_L : Viab sys = L sys :=
+theorem viab_eq_L : V (viabChoice sys) = L (viabChoice sys) :=
   viab_eq_iInter_of_finiteSucc sys fun s hs => finiteSucc s (Set.mem_iInter.1 hs 0)
 
-theorem ctr_not_mem_L (c k : ℕ) : St.ctr c k ∉ L sys := fun h =>
-  absurd ((ctr_mem_formedN_iff (k + 1) c k).1 (Set.mem_iInter.1 h (k + 1))).2 (by omega)
+theorem ctr_not_mem_L (c k : ℕ) : St.ctr c k ∉ L (viabChoice sys) := fun h =>
+  absurd ((ctr_mem_iter_iff (k + 1) c k).1 (Set.mem_iInter.1 h (k + 1))).2 (by omega)
 
 theorem counting_mem_horizons_not_L :
-    Ans.counting ∈ (⋂ n, q '' formedN sys n) ∧ Ans.counting ∉ q '' L sys := by
-  refine ⟨Set.mem_iInter.2 fun n => ⟨.ctr n n, (ctr_mem_formedN_iff n n n).2 ⟨le_rfl, le_rfl⟩, rfl⟩, ?_⟩
+    Ans.counting ∈ (⋂ n, q '' iter (viabChoice sys) n) ∧ Ans.counting ∉ q '' L (viabChoice sys) := by
+  refine ⟨Set.mem_iInter.2 fun n => ⟨.ctr n n, (ctr_mem_iter_iff n n n).2 ⟨le_rfl, le_rfl⟩, rfl⟩, ?_⟩
   rintro ⟨s, hs, hq⟩
   cases s with
   | ctr c k => exact ctr_not_mem_L c k hs
   | hold => cases hq
 
-/-- In `Chains`, `Viab = L` holds and `counting` is carried by no viable condition, yet it is lost at
+/-- In `Chains`, `V = L` holds and `counting` is carried by no viable condition, yet it is lost at
 no finite horizon: the finite-fiber hypothesis of `finite_witness_of_loss` cannot be dropped. -/
 theorem loss_without_finite_witness :
-    Viab sys = L sys ∧ Ans.counting ∉ q '' Viab sys ∧ ∀ N, Ans.counting ∈ q '' formedN sys N := by
+    V (viabChoice sys) = L (viabChoice sys) ∧ Ans.counting ∉ q '' V (viabChoice sys) ∧ ∀ N, Ans.counting ∈ q '' iter (viabChoice sys) N := by
   refine ⟨viab_eq_L, ?_, fun N => Set.mem_iInter.1 counting_mem_horizons_not_L.1 N⟩
   rw [viab_eq_L]; exact counting_mem_horizons_not_L.2
 

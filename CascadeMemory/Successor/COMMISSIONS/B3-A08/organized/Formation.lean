@@ -1,4 +1,5 @@
 import Cascade.Assembly
+import Research.ChoicePredecessor.Basic
 import Mathlib.Order.OrderIsoNat
 import Mathlib.Data.Set.Finite.Basic
 import Mathlib.Data.Fintype.Card
@@ -22,7 +23,7 @@ that the choice among these carriers changes warranted answers.
 
 **Who chooses?**  The independent critic (`CRITIC.md`, finding 6) pointed out that there are at least
 four kernels — ∃/∀ input × ∃/∀ response — and that which one fits depends on whether the environment,
-the system or nondeterminism chooses.  `Viab` treats inputs as controls (∃ input, ∃ response); `Inv`
+the system or nondeterminism chooses.  `V (viabChoice T)` treats inputs as controls (∃ input, ∃ response); `Inv`
 below is the *discriminating-kernel* pattern (∀ input, ∃ response; Cardaliaguet), **not** Aubin's
 invariance kernel (∀ evolutions), which is `AInv`.  The replay treats inputs as exogenous references.
 
@@ -30,18 +31,26 @@ invariance kernel (∀ evolutions), which is `AInv`.  The replay treats inputs a
   physical totality).
 * `formedTo T K x`: admitted, with a response on `x` into `K`.  At `K = T.adm` it is the replay's notion,
   generically — admitted with an admitted response on `x`; at `K = Set.univ` it asks only for an enabled response.
-* `pre T K`: admitted with *some* input leading to `K`; `formedN T n`: admitted and able to respond
-  admissibly `n` times in succession (`formedN 0 = adm`, `formedN 1 = ⋃ₓ formedTo adm x`).
-* `Viab T`: the **viability kernel**, the union of all viability domains in `adm`.
-  - `viab_domain`, `viab_largest`: it is itself a viability domain, and the largest.
-  - `viab_fixed`: it is a fixed point of `pre`; `viab_greatest_fixed`: the greatest one.
-  - `viab_sub_formedN`, `formedN_antitone`: it lies under the whole descending chain.
-  - `viab_eq_of_stable`: once the chain stabilizes it equals the kernel (Saint-Pierre's stopping rule).
+* `viabChoice T`: the system read as a choice system (`Research/ChoicePredecessor/Basic.lean`): a choice
+  is an input together with an admitted successor on it.  The predecessor, the graded family and the
+  kernel are that general construction at `viabChoice T`, and their order-theoretic facts are its
+  theorems (in namespace `B040.ChoicePredecessor`):
+  - `P (viabChoice T) K`: admitted with *some* input leading to an admitted condition of `K`
+    (`mem_P_viabChoice_iff`);
+  - `iter (viabChoice T) n`: admitted and able to respond admissibly `n` times in succession
+    (`iter 0 = adm`, `mem_iter_viabChoice_succ_iff`, `iter_viabChoice_one : iter 1 = ⋃ₓ formedTo adm x`);
+  - `V (viabChoice T)`: the **viability kernel**, the union of all viability domains in `adm`
+    (`subset_P_viabChoice_iff`: `D ⊆ P D` says `D ⊆ adm` and every member has an admissible continuation
+    inside `D`; `exists_step_of_mem_V`).
+  - `V_post`, `le_V`: it is itself a viability domain, and the largest.
+  - `V_fixed`: it is a fixed point of `P`, and by `le_V` the greatest one.
+  - `V_sub_iter`, `iter_antitone`: it lies under the whole descending chain.
+  - `V_eq_iter_of_stable`: once the chain stabilizes it equals the kernel (Saint-Pierre's stopping rule).
   - with finitely many conditions — more generally, finitely many admitted successors of each condition
     of the intersection — the kernel is the intersection of the chain: this is
     `RR18.ViabilityFiniteSuccessors.viab_eq_iInter_of_finiteSucc`
     (`Research/Organized/ViabilityFiniteSuccessors.lean`, which imports this file).
-  - `adm_viable_iff`: admission is closed under some continuation iff it equals its kernel.
+  - `adm_sub_P_iff`: admission is closed under some continuation iff it equals its kernel.
 * `Inv T`: the **discriminating kernel** — conditions that can respond admissibly to every input,
   forever.  `inv_sub_viab` (with an input available) and `Example.inv_strict`.
 * `AInv T`: Aubin's **invariance kernel** pattern — every response to every input stays admitted
@@ -67,6 +76,7 @@ set_option autoImplicit false
 namespace B3A08.Formation
 
 open Cascade.Answer
+open B040.ChoicePredecessor
 
 variable {S X : Type}
 
@@ -81,22 +91,18 @@ variable (T : Sys S X)
 (the replay's formed present, generically); `formedTo T Set.univ x` asks only for an enabled one. -/
 def formedTo (K : Set S) (x : X) : Set S := {s | s ∈ T.adm ∧ ∃ s', T.step s x s' ∧ s' ∈ K}
 
-/-- Admitted, with some input leading into `K`. -/
-def pre (K : Set S) : Set S := {s | s ∈ T.adm ∧ ∃ x s', T.step s x s' ∧ s' ∈ K}
+/-- The system as a choice system: a choice at `s` is an input together with an admitted successor on
+it; its response set is that successor alone.  `P (viabChoice T) K` is "admitted, with some input
+leading to an admitted condition of `K`"; `iter (viabChoice T) n` is `n`-step formation (`0` is
+admission, `n+1` requires a response into the `n`-step formed); `V (viabChoice T)` is the viability
+kernel. -/
+def viabChoice : ChoiceSys S (X × S) where
+  adm := T.adm
+  en s c := T.step s c.1 c.2 ∧ c.2 ∈ T.adm
+  resp _ c := {c.2}
 
 /-- Admitted, with every input admitting a response into `K`. -/
 def preAll (K : Set S) : Set S := {s | s ∈ T.adm ∧ ∀ x, ∃ s', T.step s x s' ∧ s' ∈ K}
-
-/-- `n`-step formation: `0` is admission, `n+1` requires a response into the `n`-step formed. -/
-def formedN : ℕ → Set S
-  | 0 => T.adm
-  | n + 1 => pre T (formedN n)
-
-/-- A viability domain: inside admission, every member has some admissible continuation inside. -/
-def ViabDomain (D : Set S) : Prop := D ⊆ T.adm ∧ ∀ s ∈ D, ∃ x s', T.step s x s' ∧ s' ∈ D
-
-/-- The viability kernel. -/
-def Viab : Set S := ⋃₀ {D | ViabDomain T D}
 
 /-- An invariance domain: every member responds inside to every input. -/
 def InvDomain (D : Set S) : Prop := D ⊆ T.adm ∧ ∀ s ∈ D, ∀ x, ∃ s', T.step s x s' ∧ s' ∈ D
@@ -104,78 +110,48 @@ def InvDomain (D : Set S) : Prop := D ⊆ T.adm ∧ ∀ s ∈ D, ∀ x, ∃ s', 
 /-- The invariance (discriminating) kernel. -/
 def Inv : Set S := ⋃₀ {D | InvDomain T D}
 
-theorem formedN_one : formedN T 1 = ⋃ x, formedTo T T.adm x := by
+theorem mem_P_viabChoice_iff {K : Set S} {s : S} :
+    s ∈ P (viabChoice T) K ↔ s ∈ T.adm ∧ ∃ x s', T.step s x s' ∧ s' ∈ T.adm ∧ s' ∈ K := by
+  constructor
+  · rintro ⟨hs, ⟨x, t⟩, ⟨hst, ht⟩, hr⟩
+    exact ⟨hs, x, t, hst, ht, hr rfl⟩
+  · rintro ⟨hs, x, t, hst, ht, htK⟩
+    exact ⟨hs, (x, t), ⟨hst, ht⟩, Set.singleton_subset_iff.2 htK⟩
+
+/-- `n+1`-step formation requires a response into the `n`-step formed. -/
+theorem mem_iter_viabChoice_succ_iff {n : ℕ} {s : S} :
+    s ∈ iter (viabChoice T) (n + 1) ↔
+      s ∈ T.adm ∧ ∃ x s', T.step s x s' ∧ s' ∈ iter (viabChoice T) n := by
+  show s ∈ P (viabChoice T) (iter (viabChoice T) n) ↔ _
+  rw [mem_P_viabChoice_iff]
+  exact ⟨fun ⟨hs, x, t, hst, _, ht⟩ => ⟨hs, x, t, hst, ht⟩,
+    fun ⟨hs, x, t, hst, ht⟩ => ⟨hs, x, t, hst, iter_antitone _ (Nat.zero_le n) ht, ht⟩⟩
+
+/-- **Viability domains**: a set is post-fixed for the predecessor exactly when it lies inside
+admission and every member has some admissible continuation inside it. -/
+theorem subset_P_viabChoice_iff {D : Set S} :
+    D ⊆ P (viabChoice T) D ↔ D ⊆ T.adm ∧ ∀ s ∈ D, ∃ x s', T.step s x s' ∧ s' ∈ D := by
+  constructor
+  · intro h
+    refine ⟨fun s hs => (h hs).1, fun s hs => ?_⟩
+    obtain ⟨-, x, t, hst, -, ht⟩ := (mem_P_viabChoice_iff T).1 (h hs)
+    exact ⟨x, t, hst, ht⟩
+  · rintro ⟨hD, h⟩ s hs
+    obtain ⟨x, t, hst, ht⟩ := h s hs
+    exact (mem_P_viabChoice_iff T).2 ⟨hD hs, x, t, hst, hD ht, ht⟩
+
+/-- Every viable condition has a continuation to a viable condition. -/
+theorem exists_step_of_mem_V {s : S} (hs : s ∈ V (viabChoice T)) :
+    ∃ x s', T.step s x s' ∧ s' ∈ V (viabChoice T) :=
+  ((subset_P_viabChoice_iff T).1 (V_post _)).2 s hs
+
+theorem iter_viabChoice_one : iter (viabChoice T) 1 = ⋃ x, formedTo T T.adm x := by
   ext s
-  simp only [formedN, pre, formedTo, Set.mem_iUnion, Set.mem_setOf_eq]
+  rw [mem_iter_viabChoice_succ_iff]
+  simp only [formedTo, Set.mem_iUnion, Set.mem_setOf_eq]
   constructor
   · rintro ⟨hs, x, s', h, h'⟩; exact ⟨x, hs, s', h, h'⟩
   · rintro ⟨x, hs, s', h, h'⟩; exact ⟨hs, x, s', h, h'⟩
-
-theorem pre_mono {K K' : Set S} (h : K ⊆ K') : pre T K ⊆ pre T K' :=
-  fun _ ⟨hs, x, s', hst, hk⟩ => ⟨hs, x, s', hst, h hk⟩
-
-theorem pre_sub_adm (K : Set S) : pre T K ⊆ T.adm := fun _ h => h.1
-
-theorem formedN_succ_sub : ∀ n, formedN T (n + 1) ⊆ formedN T n
-  | 0 => pre_sub_adm T _
-  | n + 1 => pre_mono T (formedN_succ_sub n)
-
-theorem formedN_antitone : Antitone (formedN T) :=
-  antitone_nat_of_succ_le (formedN_succ_sub T)
-
-theorem viab_domain : ViabDomain T (Viab T) := by
-  constructor
-  · rintro s ⟨D, hD, hs⟩; exact hD.1 hs
-  · rintro s ⟨D, hD, hs⟩
-    obtain ⟨x, s', h, h'⟩ := hD.2 s hs
-    exact ⟨x, s', h, D, hD, h'⟩
-
-theorem viab_largest {D : Set S} (hD : ViabDomain T D) : D ⊆ Viab T :=
-  fun _ hs => ⟨D, hD, hs⟩
-
-/-- **The viability kernel is a fixed point of `pre`.** -/
-theorem viab_fixed : pre T (Viab T) = Viab T := by
-  apply Set.Subset.antisymm
-  · intro s hs
-    have hD : ViabDomain T (insert s (Viab T)) := by
-      refine ⟨Set.insert_subset hs.1 (viab_domain T).1, ?_⟩
-      intro t ht
-      rcases ht with rfl | ht
-      · obtain ⟨x, s', h, h'⟩ := hs.2
-        exact ⟨x, s', h, Set.mem_insert_of_mem _ h'⟩
-      · obtain ⟨x, s', h, h'⟩ := (viab_domain T).2 t ht
-        exact ⟨x, s', h, Set.mem_insert_of_mem _ h'⟩
-    exact viab_largest T hD (Set.mem_insert _ _)
-  · intro s hs
-    exact ⟨(viab_domain T).1 hs, (viab_domain T).2 s hs⟩
-
-/-- **It is the greatest fixed point** (indeed the greatest post-fixed point). -/
-theorem viab_greatest_fixed {K : Set S} (hK : K ⊆ pre T K) : K ⊆ Viab T :=
-  viab_largest T ⟨fun _ hs => (hK hs).1, fun s hs => (hK hs).2⟩
-
-theorem viab_sub_formedN : ∀ n, Viab T ⊆ formedN T n
-  | 0 => (viab_domain T).1
-  | n + 1 => by
-    rw [← viab_fixed T]
-    exact pre_mono T (viab_sub_formedN n)
-
-/-- **Saint-Pierre's stopping rule**: once the chain is stationary, it is the kernel. -/
-theorem viab_eq_of_stable {n : ℕ} (h : formedN T (n + 1) = formedN T n) : Viab T = formedN T n := by
-  apply Set.Subset.antisymm (viab_sub_formedN T n)
-  apply viab_greatest_fixed
-  intro s hs
-  have : s ∈ formedN T (n + 1) := h ▸ hs
-  exact this
-
-/-- **Admission is closed under some continuation exactly when it is its own viability kernel**
-(PA-B04 (d): a same-instant admissibility need not be invariant under a step; this measures how far). -/
-theorem adm_viable_iff : ViabDomain T T.adm ↔ Viab T = T.adm := by
-  constructor
-  · intro h
-    exact Set.Subset.antisymm (viab_domain T).1 (viab_largest T h)
-  · intro h
-    rw [← h]
-    exact viab_domain T
 
 /-! ### Invariance -/
 
@@ -187,9 +163,9 @@ theorem inv_domain : InvDomain T (Inv T) := by
     exact ⟨s', h, D, hD, h'⟩
 
 /-- With some input available, invariance implies viability. -/
-theorem inv_sub_viab [Nonempty X] : Inv T ⊆ Viab T := by
-  apply viab_largest
-  refine ⟨(inv_domain T).1, fun s hs => ?_⟩
+theorem inv_sub_viab [Nonempty X] : Inv T ⊆ V (viabChoice T) := by
+  apply le_V
+  refine (subset_P_viabChoice_iff T).2 ⟨(inv_domain T).1, fun s hs => ?_⟩
   obtain ⟨s', h, h'⟩ := (inv_domain T).2 s hs (Classical.arbitrary X)
   exact ⟨_, s', h, h'⟩
 
@@ -215,15 +191,15 @@ def T₁ : Sys Bool Unit := ⟨Set.univ, fun s _ s' => s = true ∧ s' = true⟩
 theorem formed_eq : formedTo T₁ T₁.adm () = {true} := by
   ext s; cases s <;> simp [formedTo, T₁]
 
-theorem viab_eq : Viab T₁ = {true} := by
+theorem viab_eq : V (viabChoice T₁) = {true} := by
   apply Set.Subset.antisymm
   · intro s hs
-    have := (viab_domain T₁).2 s hs
-    obtain ⟨_, _, h, _⟩ := this
+    obtain ⟨_, _, h, _⟩ := exists_step_of_mem_V T₁ hs
     simpa using h.1
   · intro s hs
     rw [Set.mem_singleton_iff.1 hs]
-    exact viab_largest T₁ (D := {true}) ⟨by simp [T₁], fun s hs => ⟨(), true, ⟨hs, rfl⟩, rfl⟩⟩ rfl
+    exact le_V _ ((subset_P_viabChoice_iff T₁ (D := {true})).2
+      ⟨by simp [T₁], fun s hs => ⟨(), true, ⟨hs, rfl⟩, rfl⟩⟩) rfl
 
 /-- **The carrier changes the warranted answer.**  "Which condition?" has two possible answers over
 admitted conditions and one over formed presents. -/
@@ -236,9 +212,10 @@ theorem field_changes :
 /-- Two inputs; `true` survives only input `0`. -/
 def T₂ : Sys Bool Bool := ⟨Set.univ, fun s x s' => s = true ∧ x = false ∧ s' = true⟩
 
-theorem inv_strict : true ∈ Viab T₂ ∧ true ∉ Inv T₂ := by
+theorem inv_strict : true ∈ V (viabChoice T₂) ∧ true ∉ Inv T₂ := by
   constructor
-  · exact viab_largest T₂ (D := {true}) ⟨by simp [T₂], fun s hs => ⟨false, true, ⟨hs, rfl, rfl⟩, rfl⟩⟩ rfl
+  · exact le_V _ ((subset_P_viabChoice_iff T₂ (D := {true})).2
+      ⟨by simp [T₂], fun s hs => ⟨false, true, ⟨hs, rfl, rfl⟩, rfl⟩⟩) rfl
   · intro h
     obtain ⟨s', hs', -⟩ := (inv_domain T₂).2 true h true
     exact Bool.noConfusion hs'.2.1
@@ -255,9 +232,9 @@ theorem response_not_function :
 def T₄ : Sys Bool Unit := ⟨Set.univ, fun s _ s' => s' = s⟩
 
 /-- **Passivity is not deadlock**: every condition of a stutter system is viable. -/
-theorem passive_viable : Viab T₄ = Set.univ :=
-  Set.eq_univ_of_forall fun s => viab_largest T₄ (D := Set.univ)
-    ⟨fun _ _ => trivial, fun s _ => ⟨(), s, rfl, trivial⟩⟩ trivial
+theorem passive_viable : V (viabChoice T₄) = Set.univ :=
+  Set.eq_univ_of_forall fun s => le_V _ ((subset_P_viabChoice_iff T₄ (D := Set.univ)).2
+    ⟨fun _ _ => trivial, fun s _ => ⟨(), s, rfl, trivial⟩⟩) trivial
 
 end Example
 
