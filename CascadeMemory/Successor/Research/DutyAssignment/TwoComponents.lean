@@ -124,7 +124,8 @@ theorem conjAccepted_subset (L G : Set H) (a : H → X) (b : H → Y) :
 /-- The conjunction of the two weakest individually sufficient rules passes exactly `L ∩ G` iff
 each of `a` and `b` *alone* separates successes from failures in `L`. -/
 theorem conjAccepted_eq_iff (L G : Set H) (a : H → X) (b : H → Y) :
-    conjAccepted L G a b = L ∩ G ↔ Separates L G a ∧ Separates L G b := by
+    conjAccepted L G a b = L ∩ G ↔
+      LawTransport.Descends L a G ∧ LawTransport.Descends L b G := by
   rw [← acceptsAll_iff_separates, ← acceptsAll_iff_separates]
   constructor
   · intro he

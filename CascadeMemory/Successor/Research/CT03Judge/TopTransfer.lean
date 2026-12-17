@@ -50,11 +50,6 @@ def EdgeLic (P : Pres) (G : Comp) : Prop :=
 /-- The probe's hypothesis of `ans_top_of_edgeOK`. -/
 def EdgeOK (P : Pres) (G : Comp) : Prop := EdgeOwn P G ∧ EdgeLic P G
 
-/-- `toTop` is an edge-endpoint homomorphism into the top. -/
-def TopHomOnEdges (P : Pres) (G : Comp) : Prop :=
-  (∀ e ∈ G.E, (P.toTop G e.1, P.toTop G e.2) ∈ P.topE) ∧
-  (∀ e ∈ G.E, ∀ a ∈ [e.1, e.2], ∀ x, P.den G x a → P.den P.top x (P.toTop G a))
-
 theorem toTop_spec' (P : Pres) {G : Comp} {a : Nat}
     (h : ∀ o, G.owner a = some o → P.isHolder o = true) :
     P.toTop G a ∈ P.topLeaves ∧ P.topOwner (P.toTop G a) = G.owner a := by
@@ -75,7 +70,10 @@ theorem holder_of_den_top (P : Pres) {G : Comp} {a o : Nat} (ho : G.owner a = so
   exact (P.mem_holders).1 hd.1
 
 /-- **The probe's hypothesis is exactly: `toTop` is an edge-endpoint homomorphism into the top.** -/
-theorem edgeOK_iff (P : Pres) (G : Comp) : EdgeOK P G ↔ TopHomOnEdges P G := by
+theorem edgeOK_iff (P : Pres) (G : Comp) :
+    EdgeOK P G ↔
+      (∀ e ∈ G.E, (P.toTop G e.1, P.toTop G e.2) ∈ P.topE) ∧
+      (∀ e ∈ G.E, ∀ a ∈ [e.1, e.2], ∀ x, P.den G x a → P.den P.top x (P.toTop G a)) := by
   constructor
   · rintro ⟨hown, hlic⟩
     refine ⟨fun e he => ?_, fun e he a ha x hx => ?_⟩

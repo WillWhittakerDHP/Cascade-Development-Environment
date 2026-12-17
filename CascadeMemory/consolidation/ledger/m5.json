@@ -371,7 +371,7 @@
     "CascadeMemory/Successor/Research/B032/FutureTests.lean": 1
    },
    "why": "StepDet says what is wanted (D′ is a function of D over all families); StepCover was its exact covering criterion, now the right-hand side of det_iff_stepCover. Survivor chosen as the primitive notion although StepCover had more users",
-   "commit": "PENDING",
+   "commit": "e88e08c26835cc82616c1845c089b917329023f2",
    "class": "equivalence_proof",
    "scope": "unconditional"
   },
@@ -412,7 +412,7 @@
     "CascadeMemory/Successor/Research/B032/FutureTests.lean": 4
    },
    "why": "third name for the same condition; with StepCover merged into StepDet the finite-certificate form is a characterization of StepDet",
-   "commit": "PENDING",
+   "commit": "e88e08c26835cc82616c1845c089b917329023f2",
    "class": "equivalence_proof",
    "scope": "unconditional"
   },
@@ -428,6 +428,138 @@
     }
    ],
    "class": "equivalence_proof"
+  },
+  {
+   "family": "E-8f9e4e8ea977444c",
+   "decision": "merged",
+   "survivor": {
+    "name": "B033.lastSupplierField",
+    "file": "CascadeMemory/Successor/Research/B033/Withdrawal.lean"
+   },
+   "deleted": [
+    {
+     "name": "CriticB033.creativeField",
+     "file": "CascadeMemory/Successor/Research/CriticB033/CreativeSupplyField.lean",
+     "kind": "definition"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [
+    {
+     "name": "CriticB033.creativeField_eq",
+     "why": "restated: {encoding-(a) field of avail S} = lastSupplierField S"
+    },
+    {
+     "name": "CriticB033.creativeField_realized",
+     "why": "stated over the same explicit set; proved from lastSupplierField_anti"
+    }
+   ],
+   "callers_rewritten": {
+    "CascadeMemory/Successor/Research/CriticB033/CreativeSupplyField.lean": 2
+   },
+   "why": "the critic computed the encoding-(a) field of the creative supply and proved it is lastSupplierField; the computed set is now the left-hand side of that theorem, not a second named field",
+   "commit": "PENDING",
+   "class": "equivalence_proof",
+   "scope": "unconditional"
+  },
+  {
+   "family": "E-96c7d90c5705fc5b",
+   "decision": "merged",
+   "survivor": {
+    "name": "Research.CT03Judge.EdgeOK",
+    "file": "CascadeMemory/Successor/Research/CT03Judge/TopTransfer.lean"
+   },
+   "deleted": [
+    {
+     "name": "Research.CT03Judge.TopHomOnEdges",
+     "file": "CascadeMemory/Successor/Research/CT03Judge/TopTransfer.lean",
+     "kind": "definition"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [
+    {
+     "name": "Research.CT03Judge.edgeOK_iff",
+     "why": "restated: EdgeOK P G ↔ toTop is an edge-endpoint homomorphism into the top (explicit)"
+    }
+   ],
+   "callers_rewritten": {
+    "CascadeMemory/Successor/Research/CT03Judge/TopTransfer.lean": 1
+   },
+   "why": "TopHomOnEdges had no use but the bridge; its body is the right-hand side of edgeOK_iff",
+   "commit": "PENDING",
+   "class": "equivalence_proof",
+   "scope": "unconditional"
+  },
+  {
+   "family": "E-96f03352e2715b7b",
+   "decision": "merged",
+   "survivor": {
+    "name": "B059.OffDiagonalCover.AntichainOf",
+    "file": "CascadeMemory/Successor/Research/B059/OffDiagonalCover.lean"
+   },
+   "deleted": [
+    {
+     "name": "B059.OffDiagonalCover.HasCover",
+     "file": "CascadeMemory/Successor/Research/B059/OffDiagonalCover.lean",
+     "kind": "definition"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [
+    {
+     "name": "B059.OffDiagonalCover.hasCover_iff_antichain",
+     "why": "restated: Nonempty (Cover n k) ↔ AntichainOf n k"
+    },
+    {
+     "name": "B059.OffDiagonalCover.Cover",
+     "why": "structure (data), not a second proposition; coverNumber is still defined as the least k with a cover"
+    }
+   ],
+   "callers_rewritten": {
+    "CascadeMemory/Successor/Research/B059/OffDiagonalCover.lean": 2
+   },
+   "why": "HasCover was only a name for Nonempty (Cover n k). One proposition survives (AntichainOf, the form the kernel decides); the Cover structure stays as the data of the problem, and hasCover_iff_antichain says its existence is AntichainOf",
+   "commit": "PENDING",
+   "class": "equivalence_proof",
+   "scope": "unconditional"
+  },
+  {
+   "family": "E-a3c1b9af6625decc",
+   "decision": "merged",
+   "survivor": {
+    "name": "LawTransport.Descends",
+    "file": "CascadeMemory/Successor/Research/LawTransport/Basic.lean"
+   },
+   "deleted": [
+    {
+     "name": "Duty.Separates",
+     "file": "CascadeMemory/Successor/Research/DutyAssignment/WeakestRule.lean",
+     "kind": "definition"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [
+    {
+     "name": "Duty.exact_rule_exists_iff",
+     "why": "restated as the fibre characterization of the survivor: Descends L p G ↔ no success shares its p-value with a failure; accepted is the witness in the proof"
+    },
+    {
+     "name": "Duty.acceptsAll_iff_separates, passes_eq_iff_separates, separates_of_injective, exists_sound_clearing_iff_separates",
+     "why": "same names, now stated with Descends L p G"
+    }
+   ],
+   "callers_rewritten": {
+    "CascadeMemory/Successor/Research/DutyAssignment/WeakestRule.lean": 8,
+    "CascadeMemory/Successor/Research/DutyAssignment/TwoComponents.lean": 2,
+    "CascadeMemory/Successor/Research/DutyAssignment/DivisionBridge.lean": 1,
+    "CascadeMemory/Successor/Research/Critic/DutyAssignmentLimits.lean": 8
+   },
+   "why": "one notion — some p-rule decides G throughout L — defined once as LawTransport.Descends L p G (argument order background, map, law). Duty.Separates was its fibre form",
+   "commit": "PENDING",
+   "note": "theorems named separates_* in files m5 does not own (DutyAssignmentLimits.separates_all_iff_injective, separates_not_injective, DivisionBridge.separates_proj_iff_hull) keep their names; only their statements were moved to Descends",
+   "class": "equivalence_proof",
+   "scope": "unconditional"
   }
  ]
 }

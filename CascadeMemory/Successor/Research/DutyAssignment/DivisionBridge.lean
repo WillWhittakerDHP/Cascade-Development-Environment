@@ -88,7 +88,9 @@ variable {ι : Type} {X : ι → Type}
 
 /-- Separation by a window restriction is B055's one-window hull condition. -/
 theorem separates_proj_iff_hull (s : Set ι) (Γ W : Set (∀ i, X i)) :
-    Separates Γ W (Research.WindowGluing.res s) ↔ Γ ∩ H (fun _ : Unit => s) (Γ ∩ W) ⊆ W := by
+    LawTransport.Descends Γ (Research.WindowGluing.res s) W ↔
+      Γ ∩ H (fun _ : Unit => s) (Γ ∩ W) ⊆ W := by
+  rw [exact_rule_exists_iff]
   constructor
   · rintro hsep x ⟨hxΓ, hx⟩
     obtain ⟨d, ⟨hdΓ, hdW⟩, hxd⟩ := hx ()

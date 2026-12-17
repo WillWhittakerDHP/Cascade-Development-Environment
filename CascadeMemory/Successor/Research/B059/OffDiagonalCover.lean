@@ -28,12 +28,11 @@ structure Cover (n k : ℕ) where
   disj : ∀ t, Disjoint (R t) (C t)
   cov : ∀ r c : Fin n, r ≠ c → ∃ t, r ∈ R t ∧ c ∈ C t
 
-def HasCover (n k : ℕ) : Prop := Nonempty (Cover n k)
-
 /-- `n` pairwise ⊆-incomparable subsets of `Fin k` (indexed, so distinct indices). -/
 def AntichainOf (n k : ℕ) : Prop := ∃ f : Fin n → Finset (Fin k), ∀ r c, r ≠ c → ¬ f r ⊆ f c
 
-theorem hasCover_iff_antichain (n k : ℕ) : HasCover n k ↔ AntichainOf n k := by
+/-- A cover by `k` rectangles exists iff there are `n` pairwise ⊆-incomparable subsets of `Fin k`. -/
+theorem hasCover_iff_antichain (n k : ℕ) : Nonempty (Cover n k) ↔ AntichainOf n k := by
   constructor
   · rintro ⟨S⟩
     refine ⟨fun r => Finset.univ.filter (fun t => r ∈ S.R t), fun r c hrc hsub => ?_⟩
@@ -72,7 +71,7 @@ theorem antichain_self (n : ℕ) : AntichainOf n n :=
 open Classical in
 /-- The rectangle (biclique) cover number of the `n × n` off-diagonal table. -/
 noncomputable def coverNumber (n : ℕ) : ℕ :=
-  Nat.find (⟨n, (hasCover_iff_antichain n n).2 (antichain_self n)⟩ : ∃ k, HasCover n k)
+  Nat.find (⟨n, (hasCover_iff_antichain n n).2 (antichain_self n)⟩ : ∃ k, Nonempty (Cover n k))
 
 theorem coverNumber_eq {n k : ℕ} (h1 : AntichainOf n k) (h0 : ¬ AntichainOf n (k - 1))
     (hk : 0 < k) : coverNumber n = k := by
