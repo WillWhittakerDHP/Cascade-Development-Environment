@@ -3,6 +3,8 @@ import Cascade.Family
 import Mathlib.Data.Fintype.Basic
 import Mathlib.Data.Fin.VecNotation
 import Mathlib.Tactic.FinCases
+import COMMISSIONS.«B3-A08».organized.Contribution
+import COMMISSIONS.«B3-A07».attribution.Readings
 
 /-!
 # Three pumps in one storm: duties, bearers, capacity, readiness and readings (B055)
@@ -15,39 +17,28 @@ Nothing here is adopted.  Research module on release 1.0.1.  Small finite models
 * `Readings`: one figure read as requirement, claim or recommendation; acceptance as amendment vs as
   admission.
 
-The contribution notions (`OnlyAt`, `Pivotal`, `Equipped`, `CanMatterAt`) are restated verbatim from
-`B3A08.Contribution` (card ntj9an97, exp:65074903006883cc580ad3e9325fe4514288df19,
-COMMISSIONS/B3-A08/organized/Contribution.lean), which is not importable here (it lives at another commit
-and imports the N-r2 `Cascade.Assembly`).  `criterion_as_admission` is restated verbatim from
+The contribution notions (`OnlyAt`, `Pivotal`, `Equipped`, `CanMatterAt`) are `B3A08.Contribution`'s
+(card ntj9an97, exp:65074903006883cc580ad3e9325fe4514288df19,
+COMMISSIONS/B3-A08/organized/Contribution.lean), and `criterion_as_admission` is
 `CascadeResearch.A07.criterion_as_admission` (exp:15058c290f0bb94524939b78cb622dda0d61288c,
-COMMISSIONS/B3-A07/attribution/Readings.lean) for the same reason.
+COMMISSIONS/B3-A07/attribution/Readings.lean); both are imported (an earlier version of this file
+restated them verbatim, when those modules were not importable from it).
 -/
 
 set_option autoImplicit false
+
+open B3A08.Contribution (CanMatterAt Equipped OnlyAt Pivotal)
+open CascadeResearch.A07 (criterion_as_admission)
 
 namespace CascadeResearch.B055
 
 open Cascade.Answer Cascade.Family
 
-/-! ## Restated contribution notions (verbatim bodies from `B3A08.Contribution`) -/
+/-! ## Two facts about `B3A08.Contribution`'s but-for contribution -/
 
 namespace Contribution
 
 variable {ι : Type} {X : ι → Type}
-
-/-- `x'` differs from `x` at most at `i`. -/
-def OnlyAt (i : ι) (x x' : ∀ i, X i) : Prop := ∀ j, j ≠ i → x j = x' j
-
-/-- But-for contribution. -/
-def Pivotal (Γ C : Set (∀ i, X i)) (i : ι) (x : ∀ i, X i) : Prop :=
-  x ∈ Γ ∧ x ∈ C ∧ ∃ x' ∈ Γ, OnlyAt i x x' ∧ x' ∉ C
-
-/-- Equipped to matter for `C`. -/
-def Equipped (Γ C : Set (∀ i, X i)) (i : ι) : Prop := ∃ x, Pivotal Γ C i x
-
-/-- Contribution under a contingency on the other coordinates (value-level capacity). -/
-def CanMatterAt (Γ C : Set (∀ i, X i)) (i : ι) (x : ∀ i, X i) : Prop :=
-  x ∈ Γ ∧ x ∈ C ∧ ∃ w, w i = x i ∧ Pivotal Γ C i w
 
 /-- **But-for reads the family only at the one-coordinate variants of `x`.**  Two families that agree on
 the configurations differing from `x` at most at `i` give the same but-for verdict at `x`. -/
@@ -375,27 +366,6 @@ end Standby
 /-! ## 4. Same history, different terms -/
 
 namespace Readings
-
-/-- Restated verbatim from `CascadeResearch.A07.criterion_as_admission` (exp:15058c29…). -/
-theorem criterion_as_admission {M : Type} (Γ : Set M) (κ : M → Bool) (E : M → Prop)
-    (hE : ∀ m ∈ Γ, E m → κ m = false) (hne : (restrict Γ E).Nonempty) :
-    Field (restrict Γ E) κ = {false} ∧ Field (restrict Γ fun m => κ m = true) κ ⊆ {true} ∧
-      restrict (restrict Γ fun m => κ m = true) E = ∅ := by
-  refine ⟨?_, ?_, ?_⟩
-  · ext b
-    constructor
-    · rintro ⟨m, ⟨hm, he⟩, rfl⟩; exact hE m hm he
-    · intro hb
-      rw [Set.mem_singleton_iff] at hb; subst hb
-      obtain ⟨m, hm, he⟩ := hne
-      exact ⟨m, ⟨hm, he⟩, hE m hm he⟩
-  · rintro _ ⟨m, ⟨-, hk⟩, rfl⟩; exact hk
-  · ext m
-    constructor
-    · rintro ⟨⟨hm, hk⟩, he⟩
-      rw [hE m hm he] at hk
-      exact absurd hk (by decide)
-    · intro h; exact h.elim
 
 /-- A history: (installed capacity, measured capacity), in units. -/
 abbrev Hist := Fin 3 × Fin 3

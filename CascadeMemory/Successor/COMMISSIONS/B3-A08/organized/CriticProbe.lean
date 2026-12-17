@@ -16,7 +16,7 @@ import COMMISSIONS.«B3-A08».organized.Grouping
 open B3A08.Formation (InvDomain Sys Viab ViabDomain formedN)
 open B3A08.Critic (hull hull_min relSplits_iff_hull splits_hull sub_hull)
 open B3A08.Feedback (SlopeAgg)
-open CascadeResearch.B055.Contribution (Pivotal)
+open B3A08.Contribution (Pivotal)
 open RR18.SplittingClosure (RelSplits Splits SplitsS glue)
 
 
@@ -266,10 +266,10 @@ section Contribution
 variable {ι : Type} {X : ι → Type}
 
 
-/-- **`CascadeResearch.B055.Contribution.CanMatterAt` reads the actual configuration only through the value `x i`.** -/
+/-- **`B3A08.Contribution.CanMatterAt` reads the actual configuration only through the value `x i`.** -/
 theorem pivotalUnder_reads_only_value {Γ C : Set (∀ i, X i)} {i : ι} {x x' : ∀ i, X i}
     (hx : x ∈ Γ ∩ C) (hx' : x' ∈ Γ ∩ C) (e : x i = x' i) :
-    CascadeResearch.B055.Contribution.CanMatterAt Γ C i x ↔ CascadeResearch.B055.Contribution.CanMatterAt Γ C i x' := by
+    B3A08.Contribution.CanMatterAt Γ C i x ↔ B3A08.Contribution.CanMatterAt Γ C i x' := by
   constructor
   · rintro ⟨-, -, w, hw, hp⟩; exact ⟨hx'.1, hx'.2, w, hw.trans e, hp⟩
   · rintro ⟨-, -, w, hw, hp⟩; exact ⟨hx.1, hx.2, w, hw.trans e.symm, hp⟩
@@ -285,7 +285,7 @@ def C : Set Cfg := {x | x 1 = true ∨ (x 0 = true ∧ x 2 = true)}
 /-- Actual: `x₀ = 1, x₁ = 1, x₂ = 0` — `C` holds because of `x₁`; the `x₀ ∧ x₂` disjunct is idle. -/
 def act : Cfg := ![true, true, false]
 
-theorem under : CascadeResearch.B055.Contribution.CanMatterAt Γ C 0 act := by
+theorem under : B3A08.Contribution.CanMatterAt Γ C 0 act := by
   refine ⟨trivial, Or.inl rfl, ![true, false, true], rfl, trivial, Or.inr ⟨rfl, rfl⟩,
     ![false, false, true], trivial, ?_, ?_⟩
   · intro j hj; fin_cases j
