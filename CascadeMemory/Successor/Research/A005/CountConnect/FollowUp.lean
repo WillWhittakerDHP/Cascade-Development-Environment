@@ -5,14 +5,14 @@ import Research.A005.CountConnect.Instance
 
 Commission A005, formalizer-1.
 
-(1) `GraftClosed` restates, verbatim in content, `B1B90.Relevance.GraftClosed` of
-`exp:c995f8e594f17a6e1adb2eebaec6523fa00cf988`, `Research/B1B90/Relevance.lean` (that file is not
-in this workspace's branch, so it is not imported):
+(1) Graft-closure in the sense of `B1B90.Relevance.GraftClosed`
+(`exp:c995f8e594f17a6e1adb2eebaec6523fa00cf988`, `Research/B1B90/Relevance.lean`),
 
-    def GraftClosed : Prop := ∀ x ∈ D, ∀ y ∈ D, ∀ i, Function.update x i (y i) ∈ D
+    ∀ x ∈ D, ∀ y ∈ D, ∀ i, Function.update x i (y i) ∈ D
 
-specialised here to `β = Bool`.  `graftClosed_iff_mixClosed`: it coincides with `MixClosed`
-(no finiteness of the index type needed, since `MixClosed` mixes along finsets).
+at `β = Bool` coincides with `MixClosed` (`mixClosed_iff_graft`; no finiteness of the index type
+needed, since `MixClosed` mixes along finsets).  `MixClosed` is the one definition here; "graft-closed"
+below is `MixClosed` read through that characterization.
 
 (2) `Xor.Ixor`: two descriptions with candidates `[some 0, none]` each (as `Icoupled`) and the
 constraint "exactly one denotes".  For `inGas` the possible counts are exactly `{1}` (gap-free) and
@@ -22,10 +22,6 @@ the realizable satisfaction set is not flip-connected.
 namespace A005.CountConnect
 
 variable {α : Type*} [DecidableEq α]
-
-/-- Restatement of `B1B90.Relevance.GraftClosed` at `β = Bool`. -/
-def GraftClosed (D : Set (α → Bool)) : Prop :=
-  ∀ x ∈ D, ∀ y ∈ D, ∀ i, Function.update x i (y i) ∈ D
 
 theorem mix_singleton (v w : α → Bool) (i : α) : mix v w {i} = Function.update v i (w i) := by
   funext j
@@ -40,9 +36,13 @@ theorem mix_insert (v w : α → Bool) (a : α) (s : Finset α) :
   · subst h; simp [mix]
   · simp [mix, h]
 
-/-- **(1) Graft-closed ⟺ mix-closed.** -/
-theorem graftClosed_iff_mixClosed (D : Set (α → Bool)) : GraftClosed D ↔ MixClosed D := by
+/-- **(1) Mix-closed ⟺ graft-closed**: closed under mixing along finsets iff closed under copying
+one coordinate of a member into another. -/
+theorem mixClosed_iff_graft (D : Set (α → Bool)) :
+    MixClosed D ↔ ∀ x ∈ D, ∀ y ∈ D, ∀ i, Function.update x i (y i) ∈ D := by
   constructor
+  · intro hD x hx y hy i
+    rw [← mix_singleton]; exact hD x hx y hy {i}
   · intro hD v hv w hw s
     induction s using Finset.induction_on with
     | empty =>
@@ -50,8 +50,6 @@ theorem graftClosed_iff_mixClosed (D : Set (α → Bool)) : GraftClosed D ↔ Mi
       rw [this]; exact hv
     | @insert a s _ ih =>
       rw [mix_insert]; exact hD _ ih w hw a
-  · intro hD x hx y hy i
-    rw [← mix_singleton]; exact hD x hx y hy {i}
 
 variable [Fintype α]
 
@@ -200,13 +198,12 @@ theorem xor_converse_fails :
     ⟨W1, adm_W1, rfl⟩ _ ⟨W2, adm_W2, rfl⟩)
 
 /-- The coupled realizable set `{00, 11}` is not graft-closed (the separating family is shared). -/
-theorem coupled_not_graftClosed : ¬ GraftClosed (realizable Icoupled inGas) := fun h =>
-  Coupled.coupled_not_flipConnected
-    (flipConnected_of_mixClosed _ ((graftClosed_iff_mixClosed _).mp h))
+theorem coupled_not_graftClosed : ¬ MixClosed (realizable Icoupled inGas) := fun h =>
+  Coupled.coupled_not_flipConnected (flipConnected_of_mixClosed _ h)
 
 /-- Nor is the `Ixor` realizable set `{01, 10}`. -/
-theorem xor_not_graftClosed : ¬ GraftClosed (realizable Ixor inGas) := fun h =>
-  xor_converse_fails.1 (flipConnected_of_mixClosed _ ((graftClosed_iff_mixClosed _).mp h))
+theorem xor_not_graftClosed : ¬ MixClosed (realizable Ixor inGas) := fun h =>
+  xor_converse_fails.1 (flipConnected_of_mixClosed _ h)
 
 /-- Also: `Ixor` is not a free family (its constraint couples the descriptions). -/
 theorem xor_not_free : freeFamily Ixor = false := by decide

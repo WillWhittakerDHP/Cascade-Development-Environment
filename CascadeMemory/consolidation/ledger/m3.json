@@ -1,0 +1,208 @@
+{
+ "schema": "CASCADE-CONSOLIDATION-LEDGER-HAND-1",
+ "engineer": "engineer-7",
+ "entries": [
+  {
+   "family": "A-55ee48798b741538",
+   "class": "alias_definition",
+   "decision": "merged",
+   "scope": "unconditional",
+   "survivor": {
+    "name": "B036.ArrestSeparation.stops",
+    "file": "CascadeMemory/Successor/B036/ArrestSeparation.lean"
+   },
+   "deleted": [
+    {
+     "name": "B036.ArrestSeparation.profile",
+     "file": "CascadeMemory/Successor/B036/ArrestSeparation.lean",
+     "kind": "definition"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [
+    {
+     "name": "B036.ArrestSeparation.stops_eq",
+     "why": "profile_eq restated about stops (the two accounts have the same stop profile)"
+    }
+   ],
+   "callers_rewritten": {
+    "CascadeMemory/Successor/B036/ArrestSeparation.lean": 3
+   },
+   "why": "profile o := stops o was a second name for stops",
+   "commit": "3356a550"
+  },
+  {
+   "family": "E-1632dd94d55b24fa",
+   "class": "equivalence_proof",
+   "decision": "merged",
+   "scope": "unconditional",
+   "survivor": {
+    "name": "B1B90.Relevance.Flip",
+    "file": "CascadeMemory/Successor/Research/B1B90/Relevance.lean"
+   },
+   "deleted": [
+    {
+     "name": "B1B90.Relevance.PEssential",
+     "file": "CascadeMemory/Successor/Research/B1B90/Relevance.lean",
+     "kind": "abbrev"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [
+    {
+     "name": "B1B90.Relevance.pEssential_iff_flip",
+     "why": "the characterization: adopted Cascade.Support.Essential of the pair catalogue ↔ Flip, now stated against the adopted definition directly"
+    },
+    {
+     "name": "B1B90.Relevance.flip_iff_forall_minDet",
+     "why": "was pEssential_iff_forall_minDet"
+    },
+    {
+     "name": "B1B90.Relevance.graft_relevant_iff_flip",
+     "why": "was graft_essential_iff_relevant, whose two conjuncts became one statement"
+    },
+    {
+     "name": "B1B90.Relevance.pRelevant_of_flip / flip_of_pRelevant",
+     "why": "were pRelevant_of_pEssential / pEssential_of_pRelevant"
+    }
+   ],
+   "callers_rewritten": {
+    "CascadeMemory/Successor/Research/B1B90/Relevance.lean": 22,
+    "CascadeMemory/Successor/Research/B1B90/JointBridge.lean": 3,
+    "CascadeMemory/Successor/Research/B1B90/Critic2Probe.lean": 3,
+    "CascadeMemory/Successor/Research/B003/RelevanceInstances.lean": 6
+   },
+   "why": "PEssential was a research abbrev for the adopted Essential at the pair catalogue, proved equal to the elementary Flip; Flip (primitive, more used) is the one name, the instance of the adopted notion is reached through pEssential_iff_flip",
+   "commit": "3356a550"
+  },
+  {
+   "family": "E-529925242dc550b2",
+   "class": "equivalence_proof",
+   "decision": "merged",
+   "scope": "unconditional",
+   "survivor": {
+    "name": "B1B90.Relevance.MinDet",
+    "file": "CascadeMemory/Successor/Research/B1B90/Relevance.lean"
+   },
+   "deleted": [
+    {
+     "name": "B1B90.Relevance.PSupport",
+     "file": "CascadeMemory/Successor/Research/B1B90/Relevance.lean",
+     "kind": "abbrev"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [
+    {
+     "name": "B1B90.Relevance.pSupport_iff",
+     "why": "the characterization: adopted IsSupport of the pair catalogue ↔ MinDet, stated against the adopted definition"
+    }
+   ],
+   "callers_rewritten": {
+    "CascadeMemory/Successor/Research/B1B90/Relevance.lean": 8,
+    "CascadeMemory/Successor/Research/B003/RelevanceInstances.lean": 1
+   },
+   "why": "PSupport was a research abbrev for the adopted IsSupport at the pair catalogue, proved equal to MinDet; MinDet is the one name",
+   "commit": "3356a550"
+  },
+  {
+   "family": "E-94384a3672f796f9",
+   "class": "equivalence_proof",
+   "decision": "merged",
+   "scope": "unconditional",
+   "survivor": {
+    "name": "B1B90.Relevance.Determines",
+    "file": "CascadeMemory/Successor/Research/B1B90/Relevance.lean"
+   },
+   "deleted": [
+    {
+     "name": "B1B90.Relevance.PExcludes",
+     "file": "CascadeMemory/Successor/Research/B1B90/Relevance.lean",
+     "kind": "abbrev"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [
+    {
+     "name": "B1B90.Relevance.pExcludes_iff",
+     "why": "the characterization: adopted Excludes of the pair catalogue ↔ Determines (already stated against the adopted definition)"
+    }
+   ],
+   "callers_rewritten": {},
+   "why": "PExcludes was an unused research abbrev for the adopted Excludes at the pair catalogue, proved equal to Determines",
+   "commit": "3356a550"
+  },
+  {
+   "family": "S-75d9f4d2fc7ee041",
+   "class": "duplicate_statement",
+   "decision": "merged",
+   "scope": "unconditional",
+   "survivor": {
+    "name": "B1B90.Relevance.pExcludes_iff",
+    "file": "CascadeMemory/Successor/Research/B1B90/Relevance.lean"
+   },
+   "deleted": [
+    {
+     "name": "B006.ObstructionCatalogue.B1B90Pair.pExcludes_iff",
+     "file": "CascadeMemory/Successor/Research/B006/ObstructionCatalogue.lean",
+     "kind": "theorem"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {
+    "CascadeMemory/Successor/Research/B006/ObstructionCatalogue.lean": 1
+   },
+   "why": "verbatim restatement of B1B90.Relevance.pExcludes_iff over verbatim copies of the pair catalogue",
+   "commit": "3356a550"
+  },
+  {
+   "family": "D-64f6666fc5e6c9db",
+   "class": "definitional_copy",
+   "decision": "merged",
+   "scope": "unconditional",
+   "survivor": {
+    "name": "B1B90.Relevance.pairBase",
+    "file": "CascadeMemory/Successor/Research/B1B90/Relevance.lean"
+   },
+   "deleted": [
+    {
+     "name": "B006.ObstructionCatalogue.B1B90Pair.pairBase",
+     "file": "CascadeMemory/Successor/Research/B006/ObstructionCatalogue.lean",
+     "kind": "definition"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {
+    "CascadeMemory/Successor/Research/B006/ObstructionCatalogue.lean": 1
+   },
+   "why": "verbatim restatement",
+   "commit": "3356a550"
+  },
+  {
+   "family": "D-eecc346dbc8ba8d2",
+   "class": "definitional_copy",
+   "decision": "merged",
+   "scope": "unconditional",
+   "survivor": {
+    "name": "B1B90.Relevance.pairPrem",
+    "file": "CascadeMemory/Successor/Research/B1B90/Relevance.lean"
+   },
+   "deleted": [
+    {
+     "name": "B006.ObstructionCatalogue.B1B90Pair.pairPrem",
+     "file": "CascadeMemory/Successor/Research/B006/ObstructionCatalogue.lean",
+     "kind": "definition"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {
+    "CascadeMemory/Successor/Research/B006/ObstructionCatalogue.lean": 1
+   },
+   "why": "verbatim restatement",
+   "commit": "3356a550"
+  }
+ ]
+}
