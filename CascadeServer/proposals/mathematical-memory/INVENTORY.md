@@ -36,7 +36,7 @@ Will refined the evidential rule on 17 December 2026 (DESIGN §9; `GUIDANCE/READ
 
 | Tool | Today | Destination | Class |
 |---|---|---|---|
-| `research_on` (1310) | Cards on a concept, `maintained` field, shape and structural leads | "What is known about X": a generated view over declarations, glosses, statement readings and applications. Shape and structural leads are kept. | X (leads R) |
+| `research_on` (1310) | Cards on a concept, `maintained` field, shape and structural leads | "What is known about X": the landscape and development views, mechanically generated from declarations, glosses and extracted relationships, with applications as counts. Shape and structural leads are kept. | X (leads R) |
 | `research_search` (1334) | Cards; `decl=` citation lookup; `open=true` | `search_theorems` by statement, docstring and shape, plus the generated open-statements view (`Wanted`) | X |
 | `research_get`, `research_history` | Card body, relations, revisions | Declaration page: `inspect_definition` plus standing, reviews at digest, scope, applications | X |
 | `research_grounds` | `depends_on`, carries, exposure | `trace_dependencies` with grounding digests | X |
@@ -165,6 +165,9 @@ Still to revise when the mechanisms land:
 | Rename and relocation in `migrate.py`, with verification under the renaming and the residue check | Small–medium | Built first in CE-38; extends the engine |
 | Server refresh of the structural indexes, with currency stamps | Small | Wires existing incremental tools to a trigger |
 | Opening leads for the Architect and the Lexicographer | Small | Generated from the sweep, families, residuals and build status |
+| Landscape view (compact and extended) and budgeted development view, with `landscape` and `development` tools | Small | Deterministic aggregation of CE-39 facts and views; sizes measured after CE-38 |
+| Delivery at commission start without repetition | Small | Opening-leads mechanism, keyed to commission, participant and revision |
+| Application protections in every retrieval path | Small | Reuses the bank's exposure and holdout logic |
 | Loogle self-index | Medium, if needed | Only if extended pattern search proves insufficient; uses existing Loogle infrastructure |
-| Readings for search, and an explicitly invoked historical search over returns (labelled history; sealed material excluded; a successor's own predecessors' lead openings excluded for that successor and for specialists acting for it, kept for Will, the companion, recovery and preservation) | Small–medium | |
+| Ranked word search over names, glosses, docstrings and statement constants (no model-written readings or embeddings), and an explicitly invoked historical search over returns (labelled history; sealed material excluded; a successor's own predecessors' lead openings excluded for that successor and for specialists acting for it, kept for Will, the companion, recovery and preservation) | Small–medium | |
 | Conversion tooling (dispositions, grouping, fidelity workers) | Medium | Temporary; reuses CE-35's recovery map and CE-36's mapping |

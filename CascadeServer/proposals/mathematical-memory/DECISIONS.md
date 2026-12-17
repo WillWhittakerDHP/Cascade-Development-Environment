@@ -47,6 +47,20 @@ Will accepted the assessment of the proposal *Continuous Mathematical Consolidat
 
 Implementation stays proportionate. It reuses the CE-36 machinery, and testing and expense stay reasonable.
 
+## Mechanical infrastructure and mathematical orientation
+
+Will accepted the assessment of *Mathematical Orientation and Progressive Disclosure* on 17 December, with the decisions below. The work stays within CE-39 ([IMPLEMENTATION.md](IMPLEMENTATION.md#mathematical-orientation-amendments-to-ce-39)).
+
+| # | Decision | Settled |
+|---|---|---|
+| 22 | Mechanical infrastructure | The infrastructure that organizes, examines and exposes the mathematics is mechanical wherever possible. That covers vocabulary inventories, structural analysis and opening leads, the landscape and development views, statement extraction, classification, dependency analysis, ranking and navigation, and search indexes, refresh, currency and invalidation. It makes no model calls and keeps no separately maintained description of the mathematics. Its contents are generated from the Lean, the primitive glosses, the corpus's mathematical organization and mechanically extracted relationships. Mathematical judgment stays with the agents doing the investigation (DESIGN, opening). |
+| 23 | Orientation | A compact and an extended landscape, a budgeted development view, and read-only `landscape` and `development` tools, available to investigators, specialists and the commissioning companion (DESIGN §4, orientation). |
+| 24 | Search | Ranked word search over names, glosses, docstrings and statement constants. Model-written readings and embeddings are removed from the authorized scope. A shortfall in mechanical orientation or retrieval is reported as a specific deficiency for a separate decision, after better organization, ranking, terminology or navigation have been investigated. |
+| 25 | Sizes | The actual sizes are measured after CE-38, and the delivery budgets are set from the measurements. |
+| 26 | No repetition | Automatic delivery doesn't repeat large orientations: it isn't repeated across a participant's follow-up assignments, or delivered to dispatched workers. |
+| 27 | Case-bank protections | Orientation and every retrieval path preserve existing protections. That includes an application declaration that might itself expose a protected case: views show applications only as counts, and tools withhold held, reserved, examined and holdout families and record exposure for what they show (DESIGN §4). |
+| 28 | Acceptance | Measured sizes, five ordinary-language questions answered by a fresh agent with the compact landscape and read-only tools, a non-repetition check and a synthetic-bank protection check. No harness. |
+
 ## Approved engineering plan
 
 The four commissions in [IMPLEMENTATION.md](IMPLEMENTATION.md#the-four-commissions) are approved as the engineering plan, subject to the actual commission numbering and CE-36's final integrated state:

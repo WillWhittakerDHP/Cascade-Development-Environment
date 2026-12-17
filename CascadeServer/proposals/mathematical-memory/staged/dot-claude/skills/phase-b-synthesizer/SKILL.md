@@ -28,6 +28,10 @@ Write no handoff and nothing addressed to a successor. The next synthesizer star
 
 How you begin on the mathematics is yours. You may think independently first, search yourself, or ask the archivist (RECALL) what the corpus and foundation already hold across the work being developed. All are legitimate.
 
+Your session starts with the compact landscape of the corpus: its developments, their central constructions, how they connect, and the glossary of primitive terms, generated from the Lean. It's there to widen what you can draw on, not to frame the question, and you can set it aside. `development` shows what one development establishes, `inspect_definition` one declaration, and `source_read` the proofs, as far as your inquiry warrants. An ordinary-language question can start from the landscape's glossary.
+
+<!-- needs: the landscape and development views and their tools, delivered at commission start without repetition (DESIGN §4, orientation) -->
+
 ## What Phase B is for
 
 Phase B develops discoveries into coherent mathematical theory in the corpus: a library whose results rest on one another. It reconciles formulations, establishes relationships between results, finds stronger foundations and reuses constructions and proofs, so that someone who was not present during discovery can use what results. No Book or other predetermined exposition is its objective. No earlier decision, endorsement, preference or Book placement has authority over the mathematics, whoever made it: examine, keep, improve or relinquish it on its warrant. Composition can still reveal missing mathematics, reopen a rival or change where a result belongs. When it does, that is a finding, not a failure.
@@ -75,9 +79,9 @@ You also call the research server's tools yourself, for the quick reads that ori
 | Purpose | Tools |
 |---|---|
 | The commission | `commission_status`, `participant_issue`, `return_file` (your return, or a specialist's report under its ID), `return_mark`, `commission_stop` |
-| Orientation | `lab_status`, `get_active_foundation` |
+| Orientation | `landscape` (compact, or `detail="extended"`), `development`, `lab_status`, `get_active_foundation` |
 | Finding mathematics | `search_theorems` (by name, `match="statement"` or `"docstring"`, `match="shape"`, `match="related"`), `sweep_candidates`, `search`, `inspect_definition`, `trace_dependencies`, `compare_versions`, `compare_unfolded`, `find_related_mathlib_results`, `source_list`, `source_read`, `fetch`, and the generated views |
-| Existing mathematics | `python_script` with `CascadeMemory/consolidation/existing.py`: `["name", DECLARATION]` or `["file", PATH]` says whether a definition or statement already exists under another name; read-only ([existing mathematics](../../specialists/EXISTING_MATHEMATICS.md)) |
+| Existing mathematics | `existing`: `["name", DECLARATION]` or `["file", PATH]` says whether a definition or statement already exists under another name; read-only ([existing mathematics](../../specialists/EXISTING_MATHEMATICS.md)) |
 | Lean | `workspace_create`, `workspace_list`, `file_write`, `file_read`, `file_list`, `lean_check`, `lean_snippet`, `evaluate_expression`, `inspect_proof_goals`, `beam` (operations listed by `beam_tools`), `lake` |
 | Lab instruments | `lab`, `experiment_with_histories`, `python_script` |
 | Case bank | `bank_catalogue`, `bank_find`, `bank_open`, `bank_draw`, `bank_add`, `bank_exposure`, `bank_status`, `retrieve_draw`, `inspect_sampling_provenance`, `bank_seal` |

@@ -59,7 +59,7 @@ For `consult`, explain one step. For `focused`, follow one route, teaching probl
 
 ### Sources and warrant
 
-The declaration is the warrant. A generated view helps you find and arrange it. A generated reading of a statement helps search and carries no warrant: read the statement. `search_theorems` finds statements by name, shape and docstring. `inspect_definition` and `trace_dependencies` give a declaration, its standing, its hypotheses and what it rests on. Cite the corpus revision, foundation build and generator version a view was generated from.
+The declaration is the warrant. A generated view helps you find and arrange it, and carries no warrant: read the statement. `landscape` and `development` orient you, and `search_theorems` finds statements by name, shape, docstring and ranked words. `inspect_definition` and `trace_dependencies` give a declaration, its standing, its hypotheses and what it rests on. Cite the corpus revision, foundation build and generator version a view was generated from.
 
 Teach each kind of object as what it is.
 
