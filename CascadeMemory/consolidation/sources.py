@@ -52,6 +52,7 @@ SWEEP = pathlib.Path(os.environ.get("CASCADE_CONSOLIDATION_SWEEP",
 POPULATION = HERE / "population.json"
 WORKSPACES_JSON = HERE / "population.workspaces.json"
 ALTERNATES_JSON = HERE / "alternates.json"
+COVERAGE_INPUTS = HERE / "coverage.inputs.json"
 SKIP_DIRS = {".git", ".lake", "lake-packages", "node_modules", "__pycache__"}
 LIST_CAP = 2000                       # the gateway returns at most this many entries of one directory
 SECRET = re.compile(r"-----BEGIN [A-Z ]*PRIVATE KEY-----|\bgh[pousr]_[A-Za-z0-9]{30,}|\bsk-[A-Za-z0-9_-]{30,}|"
@@ -437,7 +438,7 @@ def declarations(text):
         full = squash("\n".join(body))
         head_kind, rest = None, "\n".join(body)
         # the declared name: the first name after the keyword (skipping attribute and priority brackets)
-        after = re.split(r"\b%s\b" % re.escape(kind), "\n".join(body), 1)[-1].lstrip()
+        after = re.split(r"\b%s\b" % re.escape(kind), "\n".join(body), maxsplit=1)[-1].lstrip()
         while after.startswith(("(priority", "(prio", "@[", "(name")) and kind == "instance":
             after = after[after.index(")" if after[0] == "(" else "]") + 1:].lstrip()
         m = _NAME.match(after) if kind in DECL and kind != "example" else None
@@ -529,6 +530,19 @@ def blob_text(blob):
     return git("cat-file", "blob", blob, binary=True).decode("utf-8", "replace")
 
 
+def engineering(meta):
+    """Why a workspace's own Lean is not research Lean (an engineering commission's workspace), or None."""
+    cid, name = meta.get("commission") or "", meta.get("ws") or ""
+    if cid == "CE-22" or (not cid and name.startswith("ce22-")):
+        return ("CE-22 trial workspace: competing implementation trials, kept apart as the population keeps `ce22/` "
+                "(#456)")
+    if re.fullmatch(r"CE-\d+", cid):
+        return f"engineering workspace ({cid}): tooling, tests or generated files, not research Lean"
+    if not cid and re.match(r"(eng|e2e|ops|probe|test|l\d)-", name):
+        return "engineering workspace (no commission; named as a test or probe): not research Lean"
+    return None
+
+
 def inherited_roles(repo=REPO):
     """CascadeMemory path -> the maintained subject that holds it as its inherited source."""
     roles = {}
@@ -602,7 +616,8 @@ def include(sweep_dir=SWEEP, root=ROOT, pop_path=POPULATION, out_path=WORKSPACES
         c["decls"] = declarations(c["text"])
         c["holders"].sort()
         c["holders"].sort(key=lambda h: recency(h[0]), reverse=True)
-        c["ws"], c["path"] = c["holders"][0]             # the most recently used workspace that holds it
+        c["holders"].sort(key=lambda h: bool(engineering(meta.get(h[0], {}))))
+        c["ws"], c["path"] = c["holders"][0]             # a research workspace first, the most recently used
         by_target.setdefault(T.moved(c["path"]), []).append(c)
 
     for target in sorted(by_target):
@@ -632,6 +647,10 @@ def include(sweep_dir=SWEEP, root=ROOT, pop_path=POPULATION, out_path=WORKSPACES
                     entry["why_not_copied"] = "the same bytes are in Git at another research path: " + \
                                               ", ".join(p for p in c["git_paths"] if not assemble.excluded(p))[:300]
                     continue
+            eng = engineering(meta.get(c["ws"], {}))
+            if eng:
+                entry["why_not_copied"] = eng
+                continue
             if SECRET.search(c["text"]):
                 entry["why_not_copied"] = "looks like it holds a credential: not copied, listed for the Owner"
                 continue
@@ -643,6 +662,7 @@ def include(sweep_dir=SWEEP, root=ROOT, pop_path=POPULATION, out_path=WORKSPACES
                 entry["against_tree"] = {"tree_path": target, **rel}
                 if rel["class"] != "divergent":
                     entry["why_not_copied"] = f"{rel['class']} to the tree's file at this path, by declarations"
+                    entry["covered_by"] = target
                     continue
                 dest = beside(target, "ws", c["ws"])
             elif primary is None:
@@ -654,6 +674,7 @@ def include(sweep_dir=SWEEP, root=ROOT, pop_path=POPULATION, out_path=WORKSPACES
                 if rel["class"] != "divergent":
                     entry["why_not_copied"] = (f"{rel['class']} to the version in workspace {primary['ws']}, "
                                                "by declarations")
+                    entry["covered_by"] = primary["entry"]["successor"]
                     continue
                 dest = beside(target, "ws", c["ws"])
             if dest in placed or dest in tree_files:
@@ -663,7 +684,8 @@ def include(sweep_dir=SWEEP, root=ROOT, pop_path=POPULATION, out_path=WORKSPACES
 
     # imports: each added file resolves in its own workspace, then to the tree
     ws_lean = {d["ws"]: {f["path"]: f for f in d.get("lean", [])} for d in docs}
-    successor_of = {(w, p): e["successor"] for e in files if e["successor"]
+    successor_of = {(w, p): e["successor"] or e.get("covered_by") for e in files
+                    if e["successor"] or e.get("covered_by")
                     for w, p in [(e["workspace"], e["path"])] + [(h["workspace"], h["path"]) for h in e["also_held_by"]]}
     by_sha = {e["sha256"]: e["successor"] for e in files if e["successor"]}
     pop_successor = {}
@@ -730,7 +752,9 @@ def include(sweep_dir=SWEEP, root=ROOT, pop_path=POPULATION, out_path=WORKSPACES
                             "through the Lab (kept on the server under .retired)",
                     "by_kind": _count(w.get("kind") or "research" for w in retired),
                     "by_commission": _count(w.get("commission") or "-" for w in retired),
-                    "published_branch_in_git": None},
+                    "published_branch_in_git": sum(1 for w in retired if w.get("branch") in pop.get("refs", {}))},
+        "live_published_branch_in_git": sum(1 for w in listing["workspaces"]
+                                            if not w.get("retired_at") and w.get("branch") in pop.get("refs", {})),
     }
     for k in ("results",):
         if k in previous:
@@ -874,6 +898,89 @@ def results(status_path=None):
     return summary
 
 
+def citation_inputs(objects_path, status_path, out_path=None):
+    """What the snapshot's cards cite and the server's experimental index could not compile, as coverage.py reads
+    it: `objects.json` of CE-35's object stage (one status per citation) and a `status` reply. Written to
+    coverage.inputs.json; `results` adds the local build's verdicts."""
+    out_path = pathlib.Path(out_path or COVERAGE_INPUTS)
+    obj = read_json(objects_path)
+    cites = obj["citations"]
+    by_status = _count(c["status"] for c in cites)
+    ws, cards = {}, {}
+    for c in cites:
+        if c["status"] == "workspace_only":
+            key = f"{c.get('workspace') or '?'}\t{c.get('path') or '?'}"
+            ws.setdefault(key, {"workspace": c.get("workspace"), "path": c.get("path"), "citations": 0,
+                                "cards": set(), "declarations": set()})
+            ws[key]["citations"] += 1
+            ws[key]["cards"].add(c["card"]); ws[key]["declarations"].add(c["decl"])
+            cards.setdefault(key, set()).add(c["card"])
+    archives = {}
+    for c in cites:
+        if c["status"] == "archive":
+            a = archives.setdefault(c.get("source") or c.get("build"), {"citations": 0, "cards": set(), "declarations": set()})
+            a["citations"] += 1; a["cards"].add(c["card"]); a["declarations"].add(c["decl"])
+    missing = [{k: c.get(k) for k in ("card", "decl", "status", "commit", "path", "build") if c.get(k)}
+               for c in cites if c["status"] in ("exp_commit_missing", "exp_unresolved_path",
+                                                 "exp_decl_not_found_in_file", "pinless_not_in_history",
+                                                 "other_release_unread", "not_found_anywhere")]
+    by_name = [{k: c.get(k) for k in ("card", "decl", "status") if c.get(k)} for c in cites
+               if c["status"].startswith("pinless_candidates") or c["status"] == "vendored_only"]
+    status = read_json(status_path)
+    exp = (status.get("result") or status)["structural_index"]["experimental"]
+    doc = read_json(out_path) if out_path.is_file() else {}
+    doc.update({
+        "schema": "CASCADE-CONSOLIDATION-COVERAGE-INPUTS-1",
+        "snapshot": obj.get("snapshot"),
+        "citations": {"total": len(cites), "by_status": by_status},
+        "workspace_citations": [{**v, "cards": sorted(v["cards"]), "declarations": len(v["declarations"])}
+                                for _, v in sorted(ws.items())],
+        "archive_citations": [{"archive": k, "citations": v["citations"], "cards": sorted(v["cards"]),
+                               "declarations": sorted(v["declarations"])} for k, v in sorted(archives.items())],
+        "missing_evidence": sorted(missing, key=lambda m: (m["status"], m["card"], m["decl"])),
+        "by_name_only": sorted(by_name, key=lambda m: (m["status"], m["card"], m["decl"])),
+        "experimental_index": {k: exp.get(k) for k in ("build", "units", "units_indexed", "units_not_compiled",
+                                                       "units_to_retry", "pass_finished")} |
+                              {"failures_listed": len(exp.get("failures") or []),
+                               "failures": [{"source": f["source"], "path": f["path"], "state": f["state"],
+                                             "error": squash(str(f.get("error") or ""))[:300]}
+                                            for f in exp.get("failures") or []]},
+    })
+    write_json(out_path, doc)
+    return {k: sorted(v) for k, v in cards.items()}
+
+
+def experimental_results(root=ROOT, status_path=None, pop_path=POPULATION, out_path=None):
+    """Each unit the server's experimental index could not compile: the tree's file for that path, whether it is
+    the version the index tried, and what the local build made of it. Also the whole tree's build counts."""
+    out_path = pathlib.Path(out_path or COVERAGE_INPUTS)
+    doc = read_json(out_path)
+    rows = read_json(pathlib.Path(status_path or T.OUT / "STATUS.json"))
+    pop = read_json(pop_path)
+    tree_files = set(T.files(root))
+    for f in doc["experimental_index"]["failures"]:
+        target = T.moved(f["path"])
+        f["excluded_group"] = assemble.excluded(f["path"])
+        f["tree_path"] = target if target in tree_files else None
+        f["refused_by_path"] = "COMMISSIONS/, RECOVERIES/, Res" in f["error"]
+        if f["tree_path"]:
+            commit = f["source"].split(":", 1)[-1]
+            p = subprocess.run(["git", "-C", str(REPO), "rev-parse", "-q", "--verify", f"{commit}:{f['path']}"],
+                               capture_output=True, text=True)
+            blob = p.stdout.strip() or None
+            chosen = (pop["files"].get(f["path"]) or {}).get("blob")
+            f["same_version_as_tree"] = None if not blob else blob == chosen
+            r = rows.get(target)
+            f["local_build"] = (r.get("state") or ("ok" if r["ok"] else "failed")) if r else "not built"
+            if r and f["local_build"] == "failed":
+                f["local_first_error"] = squash(str((r.get("errors") or [{}])[0].get("data", "")))[:300]
+    doc["tree_build"] = {"modules": len(tree_files),
+                         **_count((rows[r].get("state") or ("ok" if rows[r]["ok"] else "failed")) if r in rows
+                                  else "not built" for r in tree_files)}
+    write_json(out_path, doc)
+    return doc["tree_build"]
+
+
 def added_files():
     out = []
     if WORKSPACES_JSON.is_file():
@@ -895,6 +1002,10 @@ def main(argv=None):
     ip.add_argument("--cards", help="JSON: {'<workspace>\\t<path>': [card ids]}")
     sub.add_parser("alternates")
     sub.add_parser("results")
+    cp = sub.add_parser("citations")
+    cp.add_argument("--objects", required=True, help="objects.json of CE-35's object stage for a snapshot")
+    cp.add_argument("--status", required=True, help="a saved `status` reply")
+    cp.add_argument("--cards-out", help="write {'<workspace>\\t<path>': [cards]} here, for `include --cards`")
     sub.add_parser("added")
     a = ap.parse_args(argv)
     if a.cmd == "workspaces":
@@ -913,7 +1024,12 @@ def main(argv=None):
     elif a.cmd == "alternates":
         print(json.dumps(alternates()["counts"]))
     elif a.cmd == "results":
-        print(json.dumps(results()))
+        print(json.dumps({**results(), "tree": experimental_results() if COVERAGE_INPUTS.is_file() else None}))
+    elif a.cmd == "citations":
+        cards = citation_inputs(a.objects, a.status)
+        if a.cards_out:
+            write_json(a.cards_out, cards)
+        print(json.dumps({"workspace_files_cited": len(cards)}))
     else:
         print("\n".join(added_files()))
 

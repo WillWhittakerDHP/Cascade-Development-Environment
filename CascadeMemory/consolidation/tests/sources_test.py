@@ -232,6 +232,9 @@ def placing_tests():
               "bytes Git holds only in an excluded group are added, with the copy named")
         check(by[("w-one", "A/Kept.lean")]["successor"] is None and "subject-k" in by[("w-one", "A/Kept.lean")]["why_not_copied"],
               "a maintained subject's inherited source is not added twice")
+        check(S.engineering({"ws": "eng-x", "commission": "CE-28"}) and S.engineering({"ws": "ce22-a"}) and
+              S.engineering({"ws": "e2e-1"}) and not S.engineering({"ws": "critic-a003", "commission": "A003"}) and
+              not S.engineering({"ws": "scratchpad"}), "an engineering workspace is told from a research one")
         c = doc["counts"]
         check((c["examined"], c["not_reached"], c["added_to_tree"], c["not_copied"]) == (3, 1, 4, 3) and
               doc["not_reached"] == ["w-late"] and doc["retired"]["count"] == 1, "the counts say what was not reached", c)
