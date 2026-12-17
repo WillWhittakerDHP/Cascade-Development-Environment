@@ -20,6 +20,7 @@ namespace Research.B048.BlockReturns.DLTSBridge
 
 open Research.B048.OrderedCuts Research.B048.BlockReturns
 open Research.A010.Designation (CompReturns DLTS DLTS.exec JointReturns JointWord jointPresent present)
+open CascadeResearch.Histories (proj)
 
 variable {L σ τ : Type}
 
@@ -129,11 +130,11 @@ theorem exists_jointReturns_iff (A B : L → Bool) (S : DLTS σ L) (T : DLTS τ 
     exact ⟨w, hw', (jointReturns_iff A B S T hw' hS hT).2 hr⟩
 
 theorem shared_eq_projB (A B : L → Bool) {u : List L} (hu : ∀ l ∈ u, A l = true) :
-    shared (P A) (P B) u = Research.A010.Designation.proj B u := by
+    proj (fun a => P A a ∧ P B a) u = Research.A010.Designation.proj B u := by
   rw [shared_eq_proj_right (P A) (P B) hu, proj_eq]
 
 theorem shared_eq_projA (A B : L → Bool) {v : List L} (hv : ∀ l ∈ v, B l = true) :
-    shared (P A) (P B) v = Research.A010.Designation.proj A v := by
+    proj (fun a => P A a ∧ P B a) v = Research.A010.Designation.proj A v := by
   rw [shared_eq_proj_left (P A) (P B) hv, proj_eq]
 
 /-- **Block characterization for deterministic runs.** -/

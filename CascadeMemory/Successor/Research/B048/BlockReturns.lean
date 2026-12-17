@@ -47,38 +47,38 @@ variable (A B : L → Prop) [DecidablePred A] [DecidablePred B]
 
 /-- The block index of position `i` in `x`: the number of shared occurrences (letters in `A ∩ B`)
 among the first `i` letters of `x`. -/
-def block (x : List L) (i : ℕ) : ℕ := (shared A B (x.take i)).length
+def block (x : List L) (i : ℕ) : ℕ := (proj (fun a => A a ∧ B a) (x.take i)).length
 
-theorem shared_take_prefix (x : List L) (i : ℕ) : shared A B (x.take i) <+: shared A B x :=
+theorem shared_take_prefix (x : List L) (i : ℕ) : proj (fun a => A a ∧ B a) (x.take i) <+: proj (fun a => A a ∧ B a) x :=
   (List.take_prefix i x).filter _
 
-@[simp] theorem block_zero (x : List L) : block A B x 0 = 0 := by simp [block, shared]
+@[simp] theorem block_zero (x : List L) : block A B x 0 = 0 := by simp [block]
 
-theorem block_length (x : List L) : block A B x x.length = (shared A B x).length := by
+theorem block_length (x : List L) : block A B x x.length = (proj (fun a => A a ∧ B a) x).length := by
   simp [block]
 
-theorem block_le (x : List L) (i : ℕ) : block A B x i ≤ (shared A B x).length :=
+theorem block_le (x : List L) (i : ℕ) : block A B x i ≤ (proj (fun a => A a ∧ B a) x).length :=
   (shared_take_prefix A B x i).length_le
 
 theorem block_mono (x : List L) {i j : ℕ} (h : i ≤ j) : block A B x i ≤ block A B x j :=
   (proj_take_prefix (fun a => A a ∧ B a) x h).length_le
 
 theorem block_succ_le (x : List L) (i : ℕ) : block A B x (i + 1) ≤ block A B x i + 1 := by
-  unfold block shared
+  unfold block
   rw [List.take_add_one, proj_append, List.length_append]
   have : (proj (fun a => A a ∧ B a) x[i]?.toList).length ≤ 1 :=
     (List.length_filter_le _ _).trans (by cases x[i]? <;> simp)
   omega
 
 /-- Every block index up to the total number of shared occurrences is attained at some position. -/
-theorem exists_block_eq (x : List L) {n : ℕ} (hn : n ≤ (shared A B x).length) :
+theorem exists_block_eq (x : List L) {n : ℕ} (hn : n ≤ (proj (fun a => A a ∧ B a) x).length) :
     ∃ k ≤ x.length, block A B x k = n :=
   exists_eq_of_step (block A B x) (block_zero A B x) (block_succ_le A B x) x.length n
     (by rw [block_length]; exact hn)
 
 /-- **Block lemma.**  For a joinable pair (equal shared projections), a cut is consistent iff its
 two prefixes contain the same number of shared occurrences. -/
-theorem consistentCut_iff_block {u v : List L} (hj : shared A B u = shared A B v) (c : ℕ × ℕ) :
+theorem consistentCut_iff_block {u v : List L} (hj : proj (fun a => A a ∧ B a) u = proj (fun a => A a ∧ B a) v) (c : ℕ × ℕ) :
     ConsistentCut A B u v c ↔ IsCut u v c ∧ block A B u c.1 = block A B v c.2 := by
   constructor
   · rintro ⟨hc, h⟩
@@ -113,7 +113,7 @@ def CrossReturn {X Y : Type} (u v : List L) (sA : ℕ → X) (sB : ℕ → Y) : 
 some realizing joint word has a joint return iff `A` returns within one block, or `B` returns within
 one block, or both return between the same two blocks. -/
 theorem joint_return_iff_blocks {X Y : Type} {u v : List L} (hu : ∀ a ∈ u, A a)
-    (hv : ∀ b ∈ v, B b) (hj : shared A B u = shared A B v) (sA : ℕ → X) (sB : ℕ → Y) :
+    (hv : ∀ b ∈ v, B b) (hj : proj (fun a => A a ∧ B a) u = proj (fun a => A a ∧ B a) v) (sA : ℕ → X) (sB : ℕ → Y) :
     PossibleJointReturn A B u v sA sB ↔
       ReturnWithinBlock A B u sA ∨ ReturnWithinBlock A B v sB ∨ CrossReturn A B u v sA sB := by
   unfold PossibleJointReturn
@@ -159,15 +159,15 @@ theorem joint_return_iff_blocks {X Y : Type} {u v : List L} (hu : ∀ a ∈ u, A
 /-- **One shared occurrence suffices.**  If the joinable pair has exactly one shared occurrence and
 each part returns somewhere along its own word, some realizing joint word has a joint return. -/
 theorem joint_return_of_one_shared {X Y : Type} {u v : List L} (hu : ∀ a ∈ u, A a)
-    (hv : ∀ b ∈ v, B b) (hj : shared A B u = shared A B v) (sA : ℕ → X) (sB : ℕ → Y)
-    (h1 : (shared A B u).length = 1)
+    (hv : ∀ b ∈ v, B b) (hj : proj (fun a => A a ∧ B a) u = proj (fun a => A a ∧ B a) v) (sA : ℕ → X) (sB : ℕ → Y)
+    (h1 : (proj (fun a => A a ∧ B a) u).length = 1)
     (hA : ∃ a₁ a₂, a₁ < a₂ ∧ a₂ ≤ u.length ∧ sA a₁ = sA a₂)
     (hB : ∃ b₁ b₂, b₁ < b₂ ∧ b₂ ≤ v.length ∧ sB b₁ = sB b₂) :
     PossibleJointReturn A B u v sA sB := by
   rw [joint_return_iff_blocks A B hu hv hj]
   obtain ⟨a₁, a₂, ha, ha₂, eA⟩ := hA
   obtain ⟨b₁, b₂, hb, hb₂, eB⟩ := hB
-  have h1' : (shared A B v).length = 1 := hj ▸ h1
+  have h1' : (proj (fun a => A a ∧ B a) v).length = 1 := hj ▸ h1
   have x1 := block_le A B u a₁
   have x2 := block_le A B u a₂
   have y1 := block_le A B v b₁
@@ -200,8 +200,8 @@ def sB : ℕ → ℕ := fun i => if i = 2 then 1 else 0
 pair is joinable with two shared occurrences, each part returns along its word, and no realizing
 joint word has a joint return. -/
 theorem two_shared_no_joint_return :
-    shared S S [true, true] = shared S S [true, true] ∧
-    (shared S S [true, true]).length = 2 ∧
+    proj (fun a => S a ∧ S a) [true, true] = proj (fun a => S a ∧ S a) [true, true] ∧
+    (proj (fun a => S a ∧ S a) [true, true]).length = 2 ∧
     (∃ a₁ a₂, a₁ < a₂ ∧ a₂ ≤ [true, true].length ∧ sA a₁ = sA a₂) ∧
     (∃ b₁ b₂, b₁ < b₂ ∧ b₂ ≤ [true, true].length ∧ sB b₁ = sB b₂) ∧
     ¬ PossibleJointReturn S S [true, true] [true, true] sA sB := by
