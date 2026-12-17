@@ -7,6 +7,11 @@
     migrate.py verify BEFORE AFTER       compare two dumps: every declaration present in both has the same
                                          canonical digest
 
+`--only FILES` restricts which files may lose a declaration.  `--touching-file LIST` (plan and run) keeps the merges
+whose copy or survivor is in a listed file, together with every merge those are stated over; a run with it requires,
+rebuilds and rewrites only the files that lose a declaration, the files that import them and what those import, and
+leaves the rest of the tree unread.  It is what `consolidate.py` uses for a changed file and its dependents.
+
 What one merge is.  The finder's canonical digest (families.py, variant B) is name-free and transitive: two
 declarations have the same digest exactly when they are the same construction over the same constructions, or
 the same statement.  For each digest with several members, one survives; every other member that lives in the
@@ -173,9 +178,10 @@ def closure_of(g):
 
 
 class Plan:
-    def __init__(self, dump, only=None):
+    def __init__(self, dump, only=None, touching=None):
         import families
         self.only = only
+        self.touching = touching
         self.an = an = families.Analysis(dump)
         self.pop = pop = an.pop
         D = pop.decls
@@ -362,6 +368,19 @@ class Plan:
                 note(dig, c, s, "the two files declare one name differently (diverged versions)")
             else:
                 note(dig, c, s, "stated over a copy that is not merged")
+        if self.touching is not None:
+            # the merges whose copy or survivor is in a file asked for, and every merge those are stated over
+            planned = {m[1] for m in self.merges}
+            pick = {m[1] for m in self.merges
+                    if self.touching(self.rel(m[1])) or (self.tier(m[2]) == "research" and self.touching(self.rel(m[2])))}
+            todo = list(pick)
+            while todo:
+                for x in self.an.uses[todo.pop()]:
+                    if x in planned and x not in pick:
+                        pick.add(x); todo.append(x)
+            if len(pick) < len(self.merges):
+                self.skipped["not touching the files asked for"] += len(self.merges) - len(pick)
+            self.merges = [m for m in self.merges if m[1] in pick]
         # units: one per file that loses declarations; each deletion carries what its callers need
         if self.only is not None:
             for m in self.merges:
@@ -649,8 +668,29 @@ def flush(plan, rnd, off):
     return aliases, amb, gone
 
 
-def build(jobs, out, expect_build):
-    return tree.build(out=out, jobs=jobs, quiet=True, expect_build=expect_build)
+def build(jobs, out, expect_build, edit=None):
+    """Rebuild the tree; with `edit` (the files a scoped run can rewrite) only those that still exist and what
+    they import."""
+    if edit is None:
+        return tree.build(out=out, jobs=jobs, quiet=True, expect_build=expect_build)
+    here = set(tree.files())
+    only = sorted(rel for rel in edit if rel in here) or sorted(here)[:1]   # a build always renews the receipt
+    return tree.build(out=out, jobs=jobs, quiet=True, expect_build=expect_build, only=only) if only else {}
+
+
+def scope_of(plan):
+    """What a run of `plan` can rewrite (the files losing a declaration and every file that imports one), and that
+    together with what those files import: the part of the tree such a run needs built."""
+    importers = collections.defaultdict(set)
+    for rel, deps in plan.g.items():
+        for d in deps:
+            importers[d].add(rel)
+    edit, todo = set(plan.units), list(plan.units)
+    while todo:
+        for rel in importers.get(todo.pop(), ()):
+            if rel not in edit:
+                edit.add(rel); todo.append(rel)
+    return edit, edit | {d for rel in edit for d in plan.closure.get(rel, ())}
 
 
 def digests(dump):
@@ -673,20 +713,28 @@ def run_dump(jobs, expect_build):
     return p.stdout.strip().splitlines()[-1:] if p.stdout.strip() else []
 
 
-def only_filter(a):
-    if not a.only and not a.only_file:
+def file_filter(names, listing):
+    if not names and not listing:
         return None
-    names = list(a.only or [])
-    if a.only_file:
-        names += [ln.strip() for ln in pathlib.Path(a.only_file).read_text().splitlines() if ln.strip()]
+    names = list(names or [])
+    if listing:
+        names += [ln.strip() for ln in pathlib.Path(listing).read_text().splitlines() if ln.strip()]
     names = [n[len(TREE_PREFIX):] if n.startswith(TREE_PREFIX) else n for n in names]
     exact = {n for n in names if n.endswith(".lean")}
     prefixes = tuple(n for n in names if not n.endswith(".lean"))
     return lambda rel: rel in exact or (bool(prefixes) and rel.startswith(prefixes))
 
 
+def only_filter(a):
+    return file_filter(a.only, a.only_file)
+
+
+def touching_filter(a):
+    return file_filter(None, a.touching_file)
+
+
 def cmd_plan(a):
-    plan = Plan(DATA / "dump", only_filter(a))
+    plan = Plan(DATA / "dump", only_filter(a), touching_filter(a))
     print(json.dumps(plan.summary(), indent=1))
     out = DATA / "migrate"
     out.mkdir(parents=True, exist_ok=True)
@@ -704,19 +752,24 @@ def cmd_run(a):
     build0, status0 = tree.checked_build(out=out, foundation=foundation)
     dump_dir = DATA / "dump"
     input_dump = tree.read_json(dump_dir / "INDEX.json")
-    if (input_dump.get("build") != build0 or
-            any(status0.get(rel, {}).get("state") is None for rel in tree.files())):
+    if input_dump.get("build") != build0:
         raise SystemExit("migration requires a current, complete tree build and matching finder dump")
-    ok0 = {rel for rel, row in status0.items() if row.get("ok")}
     git_status = subprocess.run(["git", "status", "--porcelain", "--", str(tree.ROOT)], capture_output=True, text=True,
                                 cwd=tree.REPO)
     if (git_status.returncode or git_status.stdout.strip()) and not a.dirty:
         raise SystemExit("Git cannot confirm a clean successor tree; checkpoint and confirm its working state "
                          "before passing --dirty (Git metadata may be outside the Lab job)")
     before = digests(dump_dir)
-    plan = Plan(dump_dir, only_filter(a))
+    plan = Plan(dump_dir, only_filter(a), touching_filter(a))
     print("plan:", json.dumps(plan.summary()), flush=True)
-    originals = {rel: (tree.ROOT / rel).read_text(encoding="utf-8") for rel in tree.files()}
+    # a run restricted with --touching-file rewrites, requires and rebuilds only its own part of the tree
+    edit, scope = scope_of(plan) if plan.touching is not None else (None, None)
+    need = [rel for rel in tree.files() if scope is None or rel in scope]
+    if any(status0.get(rel, {}).get("state") is None for rel in need):
+        raise SystemExit("migration requires a current, complete tree build and matching finder dump")
+    ok0 = {rel for rel, row in status0.items() if row.get("ok") and (scope is None or rel in scope)}
+    originals = {rel: (tree.ROOT / rel).read_text(encoding="utf-8") for rel in tree.files()
+                 if edit is None or rel in edit}
     rnd = Render(plan, originals)
     off = set()
     why_off = {}
@@ -752,7 +805,7 @@ def cmd_run(a):
     for it in range(a.rounds):
         plan.close(off)
         aliases, amb, gone = flush(plan, rnd, off)
-        status = build(a.j, out, expect_build)
+        status = build(a.j, out, expect_build, edit)
         bad = sorted(rel for rel in ok0 if rel in status and status[rel].get("state") == "failed")
         live_n = sum(1 for _, dl in all_dels if dl["c"] not in off)
         print(f"round {it}: live merges {live_n}, removed files {len(gone)}, failing {len(bad)}", flush=True)
@@ -812,7 +865,7 @@ def cmd_run(a):
                 off.add(dl["c"]); why_off.setdefault(dl["c"], why)
         plan.close(off)
         aliases, amb, gone = flush(plan, rnd, off)
-        status = build(a.j, out, expect_build)
+        status = build(a.j, out, expect_build, edit)
         bad = sorted(rel for rel in ok0 if rel in status and status[rel].get("state") == "failed")
         for rel in bad:
             errs = status[rel].get("errors") or [{}]
@@ -845,6 +898,7 @@ def cmd_run(a):
     ledger = {
         "schema": "CASCADE-CONSOLIDATION-LEDGER-2",
         "label": a.label,
+        "scope": None if scope is None else {"files_required": len(need), "files_rewritable": len(edit)},
         "evidence": {"build_before": build0, "build_after": tree.read_json(out / "BUILD.json")},
         "what": "copies, versions and renamed copies merged into one declaration; callers reach the survivor by `open … (name)` or a rewritten name",
         "plan": plan.summary(),
@@ -856,7 +910,7 @@ def cmd_run(a):
                    "files_with_migrated_callers": len(callers),
                    "files_removed": sorted(gone),
                    "deleted_names_still_declared": lingering,
-                   "build_before": {"ok": len(ok0), "of": len(status0)},
+                   "build_before": {"ok": len(ok0), "of": len(status0) if scope is None else len(need)},
                    "build_after": {"ok": len(ok1), "of": len(status), "removed": len(gone)},
                    "previously_ok_now_not": sorted(rel for rel in ok0 if rel not in ok1 and rel not in gone),
                    "declarations_compared": sum(1 for k in after if k in before),
@@ -890,6 +944,9 @@ def main(argv=None):
     for q in (pp, rp):
         q.add_argument("--only", nargs="*", help="only delete from these files or path prefixes of the tree")
         q.add_argument("--only-file", help="a file listing them, one per line")
+        q.add_argument("--touching-file", help="a file listing tree files, one per line: keep the merges whose copy or "
+                       "survivor is in one of them and the merges those are stated over; a run then reads, rebuilds "
+                       "and rewrites only that part of the tree")
     rp.add_argument("-j", type=int, default=4)
     rp.add_argument("--expect-build", help="assert the workspace's exact build ID")
     rp.add_argument("--label", required=True)

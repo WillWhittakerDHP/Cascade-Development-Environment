@@ -378,6 +378,31 @@ def checked_build(root=ROOT, out=OUT, foundation=None):
     return receipt, rows
 
 
+def row_keys(g, external, sources, foundation, tool=None):
+    """The key a build records in a file's row: the foundation, this tool, the file's text, the outside modules it
+    imports and the keys of the tree files it imports.  A row is current exactly when its key is this one.  A file
+    in an import cycle, or importing one, has no key."""
+    tool = tool or file_sha(__file__)
+    cyc = {n for c in cycles(g) for n in c}
+    order, seen = [], set()
+
+    def topo(n):
+        if n in seen:
+            return
+        seen.add(n)
+        for d in g[n]:
+            topo(d)
+        order.append(n)
+    sys.setrecursionlimit(10000)
+    for n in sorted(g):
+        topo(n)
+    keys = {}
+    for rel in order:
+        if rel not in cyc and all(d in keys for d in g[rel]):
+            keys[rel] = digest_obj([foundation, tool, rel, sources[rel], external[rel], [keys[d] for d in g[rel]]])
+    return keys
+
+
 def build(root=ROOT, out=OUT, jobs=4, only=(), timeout=3600, quiet=False, dependents=False, expect_build=None):
     out = pathlib.Path(out).resolve()
     with build_lock(out):
@@ -425,10 +450,7 @@ def _build(root, out, jobs, only, timeout, quiet, dependents, expect_build):
     for n in sorted(g):
         topo(n)
     cyc = {n for c in cycles(g) for n in c}
-    keys = {}
-    for rel in order:
-        if rel not in cyc and all(d in keys for d in g[rel]):
-            keys[rel] = digest_obj([foundation, tool, rel, sources[rel], external[rel], [keys[d] for d in g[rel]]])
+    keys = row_keys(g, external, sources, foundation, tool)
     order = [rel for rel in order if rel in want]
 
     def compile_one(rel):
