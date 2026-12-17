@@ -48,7 +48,7 @@ Infer the scope from the question. Default to `focused`.
 
 The foundation and the corpus are searched together, and every hit shows its standing.
 
-- `search` and `search_theorems` find declarations by name, statement, docstring, `shape`, `pattern` or `related`. A shape lookup takes a declaration name or the statement as Lean prints it (fully qualified names), so once a candidate statement elaborates it can reveal an earlier formulation worth reusing, specializing or distinguishing. The Loogle index over our own compiled mathematics finds declarations by the constants they mention, and `find_related_mathlib_results(pattern=…)` does the same for Mathlib.
+- `search` and `search_theorems` find declarations by name, statement, docstring, `shape`, `pattern` or `related`. A shape lookup takes a declaration name or the statement as Lean prints it (fully qualified names), so once a candidate statement elaborates it can reveal an earlier formulation worth reusing, specializing or distinguishing. Pattern search over our own compiled mathematics (`search_theorems(match="pattern")`) finds declarations by the constants they mention, and `find_related_mathlib_results(pattern=…)` does the same for Mathlib.
 - [Existing mathematics](../specialists/EXISTING_MATHEMATICS.md) says, before you define a notion or after you draft a file, whether it restates something the foundation or corpus already has: one read-only `python_script` call that elaborates only your file.
 - `inspect_definition`, and `inspect_experimental` for corpus and workspace Lean, read the actual definitions and general results. Machinery is often present under a name you would not guess.
 - The scope view of a theorem shows the limits on its hypotheses, and the view of a witness shows what it already defeats or separates. An existing construction may already be the counterexample you need. The open statements list shows whether your target is already wanted, and what assumes it.
@@ -59,7 +59,7 @@ The foundation and the corpus are searched together, and every hit shows its sta
 
 Search hits are leads to read. An empty result does not establish novelty. Some tips: when `exact?` finds nothing, introduce the hypotheses and state the goal with Mathlib’s own predicate (`Function.Injective f`, not the unfolded `∀`); a plausible fragment of a lemma’s name in `search_theorems` can find what the tactic misses. `by plausible` looks for a counterexample to a decidable property (on `∀ n : Nat, n < n * n` it reports `n := 0`); when it finds none it closes the goal with `sorry`, so it is a search, never a proof. `extract_goal` prints the current goal as a standalone lemma you can state and prove separately.
 
-<!-- needs: Loogle self-index over the foundation and corpus, scope and witness views, and the open statements list (DESIGN §§4, 9, 10, 12 stage 3) -->
+<!-- needs: pattern search over the foundation and corpus, scope and witness views, and the open statements list (DESIGN §§4, 9, 10, 12 stage 3) -->
 
 ### Standards
 

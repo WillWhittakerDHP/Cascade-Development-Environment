@@ -30,7 +30,14 @@ A changed definition reaches its users, the reviews keyed to it and the applicat
 
 ## Leads from the structural sweep are not findings
 
-`sweep_candidates`, Loogle, related-statement search and unfolded comparisons propose where to look. A duplicate lead may be a genuine duplicate, two results that only print alike, or one result that is a special case of another. Read `sweep_candidates` with `state="all"` or another explicit state when you only want to see leads: the default `state="new"` marks what it returns as presented. Reconcile a lead with the current declarations before acting: an examined lead does not mean a fix landed, and a fix that landed is regression evidence, not work to repeat. A lead that reading confirms as an equivalence goes to consolidation. Grouping limits by the hypothesis they defeat proposes candidate obstructions; that too is a lead.
+`sweep_candidates`, `existing`, pattern and related-statement search and unfolded comparisons propose where to look. A duplicate lead may be a genuine duplicate, two results that only print alike, or one result that is a special case of another. Read `sweep_candidates` with `state="all"` or another explicit state when you only want to see leads: the default `state="new"` marks what it returns as presented. Reconcile a lead with the current declarations before acting: an examined lead does not mean a fix landed, and a fix that landed is regression evidence, not work to repeat. A lead that reading confirms as an equivalence goes to consolidation. Grouping limits by the hypothesis they defeat proposes candidate obstructions; that too is a lead.
+
+The Architect and the Lexicographer arrive with the opening leads for their scope already in hand, generated from the current corpus. What to make of them is theirs to judge, and yours. Every answer says whether it is current, and the server keeps the indexes current, so nobody has to refresh or check anything before reading.
+
+A rename of a declaration, namespace or module, and a move of a module to its mathematical home, is made with the migration tool's `rename` or `move`. It rewrites every reference, rebuilds the dependents, verifies that every declaration says exactly what it said under the renaming, and lists any residue in text it couldn't rewrite. A merge of a family uses the same tool's `run`.
+
+<!-- needs: the one current population, server refresh with currency stamps, opening leads, and the migration tool with rename and move (DESIGN §§4, 5, 6, 12) -->
+
 
 ## Isolation and recovery
 

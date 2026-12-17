@@ -50,12 +50,14 @@ Will refined the evidential rule on 17 December 2026 (DESIGN §9; `GUIDANCE/READ
 | `commission_*`, `participant_issue`, `handoff_post`, `return_file`, `return_mark`, `commission_transcript` | Commission registry in the card repository | Its own store and service. The `commission_status` text that says A and B mathematics is "in the current cards" changes. | A (first) |
 | `inspect_definition`, `inspect_experimental` | Add a `research` block from cards | Add reviews, applications and scope from the new stores | A |
 | `trace_dependencies` | `used_by` annotated with card counts | Drop the card annotation | R |
-| `sweep_candidates`, `sweep_mark` | Sweep ledger; open card questions | Open questions from `Wanted` | R / A |
+| `sweep_candidates`, `sweep_mark` | Sweep ledger; open card questions; adopted build plus per-commit experimental Lean | Open questions from `Wanted`; the one current population; filters for generated declarations, binders and size (DESIGN §12) | R / A |
 | `atlas_info`, `atlas_accept` | Card atlas editions per memory commit | Editions per corpus revision and build | X |
 | `bank_draw`, `bank_add` (`claim_record`) | Card id | Declaration and digest, or claim id | A |
 | `bank_seal`, `bank_answers`, `bank_unseal`, `bank_amend`, `bank_close` | Sealed examination | Unchanged; interpretive conclusions rest here | R |
 | `usage.py` (`OPEN_TOOLS`, `STRUCTURAL`, `consults()`) | Counts card opens | Counts declaration and view tools | A |
-| Loogle (`config/loogle.json`, deploy 46–47, `inspect.py` 1631–1760) | Mathlib only | Add the self-index over foundation plus corpus (DESIGN §12, stage 3) | R + new |
+| Loogle (`config/loogle.json`, deploy 46–47, `inspect.py` 1631–1760) | Mathlib only | Unchanged for Mathlib. A self-index over foundation plus corpus only if extended pattern search proves insufficient (DESIGN §12, stage 3) | R (+ new if needed) |
+| `search_theorems` `pattern`, `related` | Adopted build and experimental index | The one current population, with a population parameter for a named workspace or revision (DESIGN §4) | A |
+| CE-36 `consolidation/existing.py`, `migrate.py`, `index.py` | Run through `python_script`; index refreshed by hand | First-class `existing` and migration tools; `rename` and `move` with verification under the renaming; refresh by the server with currency stamps (DESIGN §§6, 12) | A |
 
 ## Research service (`CascadeServer/research/`)
 
@@ -148,7 +150,8 @@ Still to revise when the mechanisms land:
 - CascadeLab `directory/` (statement trees, Lean-decided duplicate tiers).
 - The `atlas` branch's Lean release index and `Lessons/check.py`.
 - `lean_verify` receipts and `inspect_experimental` citations.
-- The Loogle infrastructure (binary, held index build, admission hold). The self-index over our own mathematics is the new part.
+- The Loogle infrastructure (binary, held index build, admission hold), if the self-index over our own mathematics turns out to be needed.
+- CE-36's consolidation tools: `tree.py` incremental builds, `finder.py` families, `migrate.py` with its two checks and ledger, `index.py` with its provenance and `check`, `existing.py`.
 
 ## New components
 
@@ -159,6 +162,9 @@ Still to revise when the mechanisms land:
 | Whole-corpus facts with roles, gloss digests, `Wanted` settlement, limit-to-hypothesis matching (proposals only) | Medium | Merges `memory.py facts` and CE-36's dump; the matching uses the structural finder |
 | Digest-keyed review store | Small–medium | Adapts `reviews.json` and `research_review` |
 | Generated views with editions and last coherent edition | Medium | Adapts `memory.py` views, the explorer and the Atlas |
-| Loogle self-index | Medium | Uses existing Loogle infrastructure |
+| Rename and relocation in `migrate.py`, with verification under the renaming and the residue check | Small–medium | Built first in CE-38; extends the engine |
+| Server refresh of the structural indexes, with currency stamps | Small | Wires existing incremental tools to a trigger |
+| Opening leads for the Architect and the Lexicographer | Small | Generated from the sweep, families, residuals and build status |
+| Loogle self-index | Medium, if needed | Only if extended pattern search proves insufficient; uses existing Loogle infrastructure |
 | Readings for search, and an explicitly invoked historical search over returns (labelled history; sealed material excluded; a successor's own predecessors' lead openings excluded for that successor and for specialists acting for it, kept for Will, the companion, recovery and preservation) | Small–medium | |
 | Conversion tooling (dispositions, grouping, fidelity workers) | Medium | Temporary; reuses CE-35's recovery map and CE-36's mapping |

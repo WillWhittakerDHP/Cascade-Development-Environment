@@ -26,6 +26,25 @@ This file records what Will has settled, what remains for implementation, and wh
 - **Specialists.** Ordinary contributions need no specialist. Consultations are optional, including the Migration Assistant for porting. Juries are available for consequential replacement in Phase C where wanted. ENACT keeps its established scope. Equivalence consolidation is required, and either the Lexicographer or an investigator able to do it may carry it out. The compaction stop with Archivist preservation remains an operational safeguard (DESIGN §5).
 - **Explanation.** Reference material is exact. Generated teaching material is traceable, with interpretation and assumptions distinguishable. Ordinary conversation is free. There is no sentence-level citation requirement. The requirement for mathematical representation concerns the maintained corpus (DESIGN §6).
 
+## Continuous consolidation, settled later on 17 December
+
+Will accepted the assessment of the proposal *Continuous Mathematical Consolidation*, with the clarifications below. The work goes into CE-38 and CE-39. There is no separate commission ([IMPLEMENTATION.md](IMPLEMENTATION.md#continuous-consolidation-amendments-to-ce-38-and-ce-39)).
+
+| # | Decision | Settled |
+|---|---|---|
+| 11 | Rename and relocation | Permanent capabilities to rename declarations and namespaces and to relocate modules are built **before** CE-38 reorganizes the corpus by mathematics, so the reorganization exercises the mechanisms that stay (DESIGN §12, permanent mechanisms). |
+| 12 | Preservation under renaming | Verification establishes that a rename preserved the mathematics *under the intended renaming*, including every reference in dependent declarations. A name-blind digest comparison isn't enough on its own (DESIGN §12). |
+| 13 | One population | Canonical searches of the corpus read one current mathematical population: the adopted foundation and the corpus at its current revision. Coverage limits are stated in every answer. Mathematics under active investigation stays reachable on deliberate request, and historical copies never re-enter ordinary results (DESIGN §4). |
+| 14 | Currency | Refreshing the indexes and showing whether an answer is current are infrastructure responsibilities, not specialist procedures (DESIGN §6). |
+| 15 | Sweep | The sweep drops generated declarations and noise-prone matches as recommended. CE-38 investigates whether extending the existing pattern search makes a separate Loogle self-index unnecessary, and builds the self-index only if it doesn't (DESIGN §12, stage 3). |
+| 16 | Callable tools | `existing` and the other reusable consolidation capabilities become first-class Lab tools where that fits their use (DESIGN §12). |
+| 17 | Opening leads | The Architect and the Lexicographer start work with a concise, current, mechanically generated set of leads relevant to their assignment. How they investigate those leads is their call. Nothing is required of them about the leads: no marking, reporting or coverage obligation (DESIGN §5). |
+| 18 | Archivist | The Archivist uses the same tools for its particular assignments and acquires no general consolidation remit. |
+| 19 | Lexicographer | The Lexicographer's charter widens to the vocabulary of formalized mathematics: names of declarations, namespaces and modules, and the glosses, kept to one current vocabulary, mechanically discoverable and repairable. It does not extend to stabilizing every interpretation during investigation. |
+| 20 | Where it lives | The permanent mechanisms and specialist responsibilities are written into the guidance and tool documentation that outlive the commissions, not only into commission briefs. |
+
+Implementation stays proportionate. It reuses the CE-36 machinery, and testing and expense stay reasonable.
+
 ## Approved engineering plan
 
 The four commissions in [IMPLEMENTATION.md](IMPLEMENTATION.md#the-four-commissions) are approved as the engineering plan, subject to the actual commission numbering and CE-36's final integrated state:

@@ -31,7 +31,7 @@ Issue each a participant id (`participant_issue`) and put `Commission:` and `par
 
 | Specialist | In C |
 |---|---|
-| `cascade-architect` | How is it built? Callers, dependencies, unfolded comparisons, Loogle and related-statement search over the modules in scope. PREPARE the structural evidence for a jury. |
+| `cascade-architect` | How is it built? Callers, dependencies, unfolded comparisons, pattern and related-statement search over the modules in scope. PREPARE the structural evidence for a jury. |
 | `cascade-archivist` | RECALL what the corpus and foundation hold, and earlier returns when you ask, labelled history. DIGEST consolidates existing mathematics and eliminates duplication within a named scope. PREPARE the reading for a jury. ENACT exactly the settled portions of a consequential replacement, in the revision; it reports conflicts and what actually landed. PRESERVE after a stop. |
 | `cascade-formalizer` | DEVELOP the replacement, prove what a consolidation needs, REPAIR broken callers. A proved equivalence goes to the Lexicographer. The two copies do not stay standing with a bridge. |
 | `cascade-lexicographer` | What a word licensed in each use; GUARD a draft that slides between readings. CONSOLIDATE an equivalent family: it chooses the surviving construction and its name with you, edits the Lean where you assign, migrates every consumer, deletes the duplicates and the bridges between them, rebuilds the dependents and returns a migration record. An advice-only return does not discharge a migration. |
