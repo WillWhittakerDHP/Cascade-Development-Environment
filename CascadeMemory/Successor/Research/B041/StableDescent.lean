@@ -1,6 +1,7 @@
 import Mathlib
 import Cascade.Assembly
 import Research.B022.Wholes
+import COMMISSIONS.«B3-A06».observability.CriticProbe
 
 /-!
 # Stable descent under evidence restriction (B041)
@@ -551,7 +552,7 @@ theorem E2_separates :
 
 `B3A06.Critic.Zigzag` (exp:669544bb, `COMMISSIONS/B3-A06/observability/CriticProbe.lean`) is
 stated for a `Cascade.Assembly.PreSurgery` over a case family `Γ`. Its `Link` and `Zigzag` are
-copied verbatim below (the experimental file is not importable here). The bridge shows that
+imported from that file (an earlier version copied them here). The bridge shows that
 `Zigzag S` is exactly `RetainsComp` for the incidence relation of `S`. -/
 
 namespace Bridge
@@ -560,13 +561,7 @@ open Cascade.Assembly
 
 variable {M X Y I : Type} {Γ : Set M}
 
-/-- Copied from `B3A06.Critic.Link`. -/
-def Link (S : PreSurgery Γ X Y I) (m m' : M) : Prop :=
-  m ∈ Γ ∧ m' ∈ Γ ∧ (S.ins m = S.ins m' ∨ S.out m = S.out m')
-
-/-- Copied from `B3A06.Critic.Zigzag`. -/
-def Zigzag (S : PreSurgery Γ X Y I) : Prop :=
-  ∀ m ∈ Γ, ∀ m' ∈ Γ, S.ι (S.ins m) = S.ι (S.ins m') → Relation.EqvGen (Link S) m m'
+open B3A06.Critic (Link Zigzag)
 
 /-- The incidence relation realized by the case family. -/
 def incidence (S : PreSurgery Γ X Y I) : X → Y → Prop :=
