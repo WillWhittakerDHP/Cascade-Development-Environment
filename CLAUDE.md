@@ -12,7 +12,7 @@ The guides are advice, not procedure. Their one firm rule is [conclusions and re
 
 Commissions are registered on the research server (`commission_status`); `research/book-iii` keeps earlier research sources as history.
 
-Research memory — questions, hypotheses, findings, objections, opportunities and their relations — lives in CascadeResearch on the research server (MCP tools `research_*`, permission `memory`). Start with `research_on` for the concepts involved; contribute with `research_record`; `research_schema` gives the rules. The register files under `RESEARCH/` on `research/book-iii` are the earlier register, kept unchanged as history.
+Research memory — questions, hypotheses, findings, objections, opportunities and their relations — lives in CascadeResearch on the research server (MCP tools `research_*`, permission `memory`). Start with `research_on` for the concepts involved; contribute with `research_record`; `research_schema` gives the rules. A card that shows `maintained` has been taken up by a [maintained subject](CascadeMemory/README.md): read the passages it names for what the subject carries and the card for what stays with it ([where the work lives](GUIDANCE/README.md#where-a-phase-a-b-or-c-commissions-work-lives)). The register files under `RESEARCH/` on `research/book-iii` are the earlier register, kept unchanged as history.
 
 ## Repository visibility
 
