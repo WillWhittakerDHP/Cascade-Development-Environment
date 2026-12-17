@@ -71,7 +71,7 @@ def status() -> dict | None:
             return None
         s, c, lo = meta["source"], meta["counts"], meta.get("left_out") or {}
         out = {"tree": s.get("tree_root"), "revision": s.get("revision"), "foundation": s.get("foundation"),
-               "generated_at": meta.get("generated_at"), "declarations": c.get("written_declarations"),
+               "generated_at": meta.get("generated_at"), "written_declarations": c.get("written_declarations"),
                "families": c.get("families"), "deleted_names_with_survivor": c.get("deleted_names_with_survivor"),
                "ask": (f'python_script(workspace, "{SCRIPT}", [...]) in any research workspace, read-only: '
                        '["name", DECL] what is equal or proved equivalent to a declaration and where its family stands; '
