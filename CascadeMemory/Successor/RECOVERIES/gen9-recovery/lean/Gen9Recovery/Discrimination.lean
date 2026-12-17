@@ -70,7 +70,7 @@ theorem discriminates_iff :
 
 /-- A constant observation resolves exactly the questions that are already constant on the family. -/
 theorem resolves_of_constant_iff (hc : SchemaBridge.Residual.ConstOn Γ obs) (q : M → A) :
-    Resolves Γ obs q ↔ ∀ m ∈ Γ, ∀ m' ∈ Γ, q m = q m' :=
+    Resolves Γ obs q ↔ SchemaBridge.Residual.ConstOn Γ q :=
   ⟨fun h m hm m' hm' => h m hm m' hm' (hc m hm m' hm'), fun h m hm m' hm' _ => h m hm m' hm'⟩
 
 end Gen9Recovery.Discrimination
