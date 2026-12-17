@@ -7,10 +7,10 @@ open Cascade.B3A04 (Cfg Y19)
 open Cascade.B3A04.Critic (cond0 occ)
 
 
-/-! Lexicographer probe (informal, not for publication).  Defs `Y19`, modes, `blob`, `Cfg`,
-`cond0`, `occ` copied verbatim from B3-A04 `harel/Config.lean` and `harel/CriticProbe.lean`
-(sha256 299320d1… and 65b009de…).  Purpose: state, in release vocabulary (`Cascade.Org`), what
-"uniqueness of atomic placement" is and what it is about under A04's two models. -/
+/-! Lexicographer probe (informal, not for publication).  `Y19`, the modes with `blob`, `Cfg`,
+`cond0` and `occ` are B3-A04's own, imported from `harel/Config.lean` and `harel/CriticProbe.lean`
+(the probe first carried verbatim copies of them).  Purpose: state, in release vocabulary
+(`Cascade.Org`), what "uniqueness of atomic placement" is and what it is about under A04's two models. -/
 
 namespace LexA04
 open Cascade

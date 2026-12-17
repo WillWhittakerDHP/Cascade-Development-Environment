@@ -12,4 +12,13 @@ duplicate mathematics is consolidated: one definition, one name, every caller mi
 * Build, find and migrate with the tools in `../consolidation/` (its README has the rule, the commands and the
   ledger of what was merged). `../consolidation/ACCOUNT.md` is the before/after account.
 * Not every file compiles: `../consolidation/tree.py status` lists the ones that fail or are blocked, with the
-  first error. They are unfinished work, not exclusions.
+  first error. They are unfinished work, not exclusions, with two kinds set apart. The four `_INVERTED` files
+  under `COMMISSIONS/B3-A01/` are negative controls: each must fail at its inverted guard, and
+  `../consolidation/negative_controls.json` says what each failure demonstrates (one that compiles is a failed
+  check). `RECOVERIES/gen9-recovery/historical/gen9-final-lean/` is the Gen 9 final state on its own Mathlib
+  (its `Cascade.lean` monolith does not elaborate on the present one, which blocks the modules over it);
+  the monolith is kept as the snapshot it is, not repaired.
+* `Pinned/<Name>/` holds outside modules that tree files import, brought in at a verified commit: `PIN.json`
+  gives the repository, commit, original path, blob and sha256 of each file and the import lines that name the
+  same modules by their tree path (the only change). Pinned files are history. Nothing is moved onto them, they
+  are not edited, and a duplicate whose only other members are pinned is not live duplication.

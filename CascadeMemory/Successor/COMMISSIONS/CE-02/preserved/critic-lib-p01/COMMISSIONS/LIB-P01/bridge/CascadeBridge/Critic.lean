@@ -10,7 +10,8 @@ import COMMISSIONS.«LIB-P01».bridge.CascadeBridge.FiniteDepthObstruction
 1. C4: Book I already has a notion of a *relational* step respecting agreement:
    `Cascade.Relational.Back (view obs) R` (Book I §10.1, "the back condition", bounded morphisms).
    It is exactly Paige–Tarjan stability / bisimulation of the agreement partition for that step
-   relation, and for a functional step it is exactly `Cascade.Agreement.Respects`.
+   relation, and for a functional step it is exactly `Cascade.Agreement.Respects`
+   (`AgreementStability.back_graph_iff_respects`, where the statement lives).
 2. C3: the obstruction holds for the larger class of languages whose agreement contains the
    ω-intersection of the iterates; `FiniteDepth` languages lie in it.  (That the inclusion is strict
    on `Counter.CT` is argued, not proved here.)
