@@ -1,4 +1,4 @@
-name: Maintained treatments in retrieval (gateway reader and the committed card index)
+name: Gateway retrieval and workspace continuity
 # research_get and research_on add a generated `maintained` field from CascadeMemory/subjects/cards.json (#444).
 # The generator (CascadeMemory/memory.py) and the reader (the gateway) live apart, so this runs when either side or
 # the committed index changes: the gateway must read every committed card, every pointer it gives must resolve, and
@@ -15,6 +15,10 @@ on:
       - 'CascadeServer/gateway/requirements.txt'
       - 'CascadeServer/research/cascade_research_service.py'
       - 'CascadeServer/tests/maintained_test.py'
+      - 'CascadeServer/gateway/cascade_gateway/core.py'
+      - 'CascadeServer/tests/workspace_list_test.py'
+      - 'CascadeServer/tests/workspace_checkout_test.py'
+      - 'CascadeServer/tests/workspace_continuity_test.py'
       - '.github/workflows/gateway-retrieval.yml'
   workflow_dispatch:
 
@@ -42,3 +46,8 @@ jobs:
           "$RUNNER_TEMP/gw/bin/pip" install -q --disable-pip-version-check -r CascadeServer/gateway/requirements.txt
       - name: research_get and research_on carry the maintained field, and nothing else changes
         run: '"$RUNNER_TEMP/gw/bin/python" CascadeServer/tests/maintained_test.py'
+      - name: Workspace discovery, checkout, synchronization and publication retry
+        run: |
+          for test in workspace_list workspace_checkout workspace_continuity; do
+            "$RUNNER_TEMP/gw/bin/python" "CascadeServer/tests/${test}_test.py"
+          done
