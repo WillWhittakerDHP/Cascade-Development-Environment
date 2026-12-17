@@ -1,4 +1,8 @@
 import Research.LawTransport.Basic
+import Research.Organized.LocalHull
+
+open RR18.LocalHull (AgreeOn LocalConj)
+
 
 /-!
 # Critic notes on `LawTransport` (B025, critic-1)
@@ -25,14 +29,9 @@ section Windows
 
 variable {ι J : Type} {X : ι → Type} (u : J → Set ι)
 
-def AgreeOn (s : Set ι) (x y : ∀ i, X i) : Prop := ∀ i ∈ s, x i = y i
 
 def proj (s : Set ι) (x : ∀ i, X i) : ∀ i : s, X i := fun i => x i
 
-def ReadsOnly (s : Set ι) (P : (∀ i, X i) → Prop) : Prop := ∀ x y, AgreeOn s x y → (P x ↔ P y)
-
-def LocalConj (E : Set (∀ i, X i)) : Prop :=
-  ∃ P : J → (∀ i, X i) → Prop, (∀ j, ReadsOnly (u j) (P j)) ∧ ∀ x, x ∈ E ↔ ∀ j, P j x
 
 theorem proj_eq_iff (s : Set ι) (x y : ∀ i, X i) : proj s x = proj s y ↔ AgreeOn s x y := by
   constructor
@@ -111,25 +110,6 @@ theorem inter_eq_preimage_of_descends {Γ : Set X} {f : X → Y} {L : Set X}
   ext x; exact ⟨fun ⟨hx, hL⟩ => ⟨hx, (descends_lawImage h x hx).1 hL⟩,
     fun ⟨hx, hy⟩ => ⟨hx, (descends_lawImage h x hx).2 hy⟩⟩
 
-theorem lawImage_inter_of_descends' {Γ : Set X} {f : X → Y} {L M : Set X}
-    (hL : Descends Γ f L) :
-    lawImage Γ f (L ∩ M) = lawImage Γ f L ∩ lawImage Γ f M := by
-  have e : Γ ∩ (L ∩ M) = (Γ ∩ M) ∩ f ⁻¹' lawImage Γ f L := by
-    rw [← inter_assoc, inter_eq_preimage_of_descends hL]
-    ext x; simp only [mem_inter_iff, mem_preimage]; tauto
-  unfold lawImage at *
-  rw [e, image_inter_preimage, inter_comm]
-
-/-- **Rival**: `restrict_saturated` is the projection formula applied twice. -/
-theorem restrict_saturated' (Γ : Set X) (f : X → Y) (L : Set X) (B : Set Y) :
-    f '' (Γ ∩ f ⁻¹' B ∩ L) = f '' (Γ ∩ f ⁻¹' B) ∩ lawImage Γ f L := by
-  have e : Γ ∩ f ⁻¹' B ∩ L = (Γ ∩ L) ∩ f ⁻¹' B := by
-    ext x; simp only [mem_inter_iff, mem_preimage]; tauto
-  rw [e, image_inter_preimage, image_inter_preimage]
-  unfold lawImage
-  ext y; simp only [mem_inter_iff]
-  exact ⟨fun ⟨h1, h2⟩ => ⟨⟨image_mono inter_subset_left h1, h2⟩, h1⟩,
-    fun ⟨⟨_, h2⟩, h1⟩ => ⟨h1, h2⟩⟩
 
 variable {ι : Type*} {Z : ι → Type*}
 

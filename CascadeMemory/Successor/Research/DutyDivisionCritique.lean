@@ -1,4 +1,8 @@
 import Research.DutyDivision
+import Research.DivisionSelection
+
+open B057.DivisionSelection (hull_mono)
+
 
 /-!
 # Critique of je8trn4m (B055 critic-2): window choice, choice of G, and the remedies compared
@@ -28,10 +32,6 @@ open RR18.LocalHull B055.DutyDivision
 section General
 variable {ι J : Type} {X : ι → Type} (u : J → Set ι)
 
-theorem hull_mono {G G' : Set (∀ i, X i)} (h : G ⊆ G') : H u G ⊆ H u G' := by
-  intro x hx j
-  obtain ⟨d, hd, hxd⟩ := hx j
-  exact ⟨d, h hd, hxd⟩
 
 /-- Widening G never makes an undividable service dividable. -/
 theorem division_mono_G (Γ W : Set (∀ i, X i)) {G G' : Set (∀ i, X i)} (h : G ⊆ G')

@@ -303,12 +303,6 @@ theorem pair_separation_not_sufficient :
   ⟨_, split0, ∅, mentionSome_down Tri, Tri_empty_separates_unresolved_pairs,
     Tri_empty_not_sufficient⟩
 
-/-- The same through the general theorem: the triangle's obstruction `univ` is unbroken by `∅`. -/
-theorem Tri_empty_not_sufficient' : ¬ Sufficient (mentionSome Tri) split0 ∅ Set.univ := by
-  rw [sufficient_iff_hits (mentionSome_down Tri)]
-  intro h
-  obtain ⟨i, hi, -⟩ := h Set.univ subset_rfl Set.univ_nonempty Tri_univ_not_mem
-  exact hi
 
 end Triangle
 

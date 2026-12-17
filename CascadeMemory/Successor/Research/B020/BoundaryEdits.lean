@@ -1,4 +1,8 @@
 import Mathlib
+import Research.A008.Partner
+
+open Research.A008.Partner (Hits ProfileEq UnionClosure mem_unionClosure_of_forall profileEq_imp_iff_subset_unionClosure profileEq_of_subset_unionClosure profileEq_unionClosure_iff)
+
 
 /-!
 # B020: adequate interfaces for constrained families; edits on hitting profiles
@@ -25,72 +29,6 @@ section A008
 
 variable {U T : Type*}
 
-/-- The fibre `L(u)` meets `S`. -/
-def Hits (L : U → T → Prop) (u : U) (S : Set T) : Prop :=
-  ∃ t ∈ S, L u t
-
-/-- Equal hitting profiles on a family `𝒮` of test sets. -/
-def ProfileEq (𝒮 : Set (Set T)) (L L' : U → T → Prop) : Prop :=
-  ∀ u, ∀ S ∈ 𝒮, Hits L u S ↔ Hits L' u S
-
-/-- Closure of a family under arbitrary unions (the empty union included). -/
-def UnionClosure (𝒮 : Set (Set T)) : Set (Set T) :=
-  {S | ∃ F ⊆ 𝒮, S = ⋃₀ F}
-
-theorem hits_sUnion (L : U → T → Prop) (u : U) (F : Set (Set T)) :
-    Hits L u (⋃₀ F) ↔ ∃ S ∈ F, Hits L u S := by
-  constructor
-  · rintro ⟨t, ⟨S, hS, ht⟩, hL⟩
-    exact ⟨S, hS, t, ht, hL⟩
-  · rintro ⟨S, hS, t, ht, hL⟩
-    exact ⟨t, ⟨S, hS, ht⟩, hL⟩
-
-theorem subset_unionClosure (𝒮 : Set (Set T)) : 𝒮 ⊆ UnionClosure 𝒮 :=
-  fun S hS => ⟨{S}, Set.singleton_subset_iff.2 hS, (Set.sUnion_singleton S).symm⟩
-
-theorem profileEq_of_subset_unionClosure {𝒮 𝒮' : Set (Set T)} (h : 𝒮' ⊆ UnionClosure 𝒮)
-    {L L' : U → T → Prop} (hp : ProfileEq 𝒮 L L') : ProfileEq 𝒮' L L' := by
-  intro u S hS
-  obtain ⟨F, hF, rfl⟩ := h hS
-  rw [hits_sUnion, hits_sUnion]
-  exact ⟨fun ⟨A, hA, hh⟩ => ⟨A, hA, (hp u A (hF hA)).1 hh⟩,
-    fun ⟨A, hA, hh⟩ => ⟨A, hA, (hp u A (hF hA)).2 hh⟩⟩
-
-theorem profileEq_unionClosure_iff (𝒮 : Set (Set T)) (L L' : U → T → Prop) :
-    ProfileEq (UnionClosure 𝒮) L L' ↔ ProfileEq 𝒮 L L' :=
-  ⟨fun h u S hS => h u S (subset_unionClosure 𝒮 hS),
-    profileEq_of_subset_unionClosure (fun _ h => h)⟩
-
-theorem mem_unionClosure_of_forall [Nonempty U] {𝒮 : Set (Set T)} {S : Set T}
-    (h : ∀ L L' : U → T → Prop, ProfileEq 𝒮 L L' → ∀ u, (Hits L u S ↔ Hits L' u S)) :
-    S ∈ UnionClosure 𝒮 := by
-  refine ⟨{A | A ∈ 𝒮 ∧ A ⊆ S}, fun A hA => hA.1, ?_⟩
-  apply Set.Subset.antisymm
-  · intro t htS
-    by_contra hnot
-    obtain ⟨u0⟩ := ‹Nonempty U›
-    have key := h (fun _ x => x = t ∨ x ∉ S) (fun _ x => x ∉ S) ?_ u0
-    · obtain ⟨x, hxS, hx⟩ := key.1 ⟨t, htS, Or.inl rfl⟩
-      exact hx hxS
-    · intro u A hA
-      constructor
-      · rintro ⟨x, hxA, hx | hx⟩
-        · have htA : t ∈ A := hx ▸ hxA
-          by_contra hno
-          apply hnot
-          refine ⟨A, ⟨hA, fun y hyA => ?_⟩, htA⟩
-          by_contra hyS
-          exact hno ⟨y, hyA, hyS⟩
-        · exact ⟨x, hxA, hx⟩
-      · rintro ⟨x, hxA, hx⟩
-        exact ⟨x, hxA, Or.inr hx⟩
-  · exact Set.sUnion_subset fun A hA => hA.2
-
-/-- **Profile refinement is union-closure inclusion** (A008, restated). -/
-theorem profileEq_imp_iff_subset_unionClosure [Nonempty U] (𝒮 𝒮' : Set (Set T)) :
-    (∀ L L' : U → T → Prop, ProfileEq 𝒮 L L' → ProfileEq 𝒮' L L') ↔ 𝒮' ⊆ UnionClosure 𝒮 :=
-  ⟨fun h S hS => mem_unionClosure_of_forall (fun L L' hp u => h L L' hp u S hS),
-    fun h _ _ => profileEq_of_subset_unionClosure h⟩
 
 end A008
 

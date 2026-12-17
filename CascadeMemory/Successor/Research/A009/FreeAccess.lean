@@ -6,6 +6,9 @@ import Research.A009.Settle
 (Copied from workspace `a009-settle-c`, file `A009/FreeAccess.lean`, for commission B011; only the
 import path changed.)
 
+open B050.Remedy (cell)
+
+
 With deterministic, non-disturbing tests, if every case has a successful course using tests from a
 finite set `A`, then the single strategy "read every test in `A`, then answer" settles uniformly,
 within `A.card` readings. The point is that the cell of `x` under *all* tests of `A` is contained in

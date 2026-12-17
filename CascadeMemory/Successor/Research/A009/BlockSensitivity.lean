@@ -1,5 +1,8 @@
 import Research.A009.Settle
 
+open B050.Remedy (cell)
+
+
 /-!
 # A009 — block-sensitivity certificates for non-settleability
 

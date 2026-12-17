@@ -56,7 +56,7 @@ theorem synthesis_junction :
     Retention.Mixed.separate_not_joint, Formation.Example.a08_ne_a10⟩
 
 /-- **What the criticism changed, in one statement** (the critic's theorems, in the integrated build).
-1. For a fixed surrounding organization, the bench-test quotient over-retains: a bypass conceals
+1. For a fixed surrounding organization, the bench-test quotient over-retains: a B3A11.Interfaces.Example.short conceals
    whether the part passes at all (`Critic.Bypass.bypass_conceals_passage`).
 2. With only accessible endpoints, the drain conceals the trap's condition behind a closing valve
    (`Critic.Drain.drain_accessible_conceals_trap`).
@@ -65,7 +65,7 @@ theorem synthesis_junction :
 5. "I choose, nature responds" is strictly inside viability and incomparable with invariance
    (`Critic.Square.quantifier_square`). -/
 theorem criticism_junction :
-    ((∀ C : Interfaces.Context Interfaces.Example.In, Critic.Extends Critic.Bypass.bypass C →
+    ((∀ C : Interfaces.Context Interfaces.Example.In, Critic.Extends B3A11.Interfaces.Example.short C →
         ∀ S T : Fin 4 → Prop, (∀ a, S a → ¬ Interfaces.Example.In a) →
         (∀ c, T c → ¬ Interfaces.Example.In c) → ∀ ℓ,
           Cascade.Excursion.RouteW (Passage.union C.rel Interfaces.Example.long) S T ℓ ↔

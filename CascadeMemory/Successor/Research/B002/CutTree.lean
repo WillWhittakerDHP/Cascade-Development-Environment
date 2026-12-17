@@ -82,13 +82,6 @@ theorem ins_image_cut_iff (vals : List α) (F G : Forest α) (x : α × Labels �
   · rintro ⟨hx, y, ⟨-, hy⟩, e⟩; exact ⟨hx, y.2, e ▸ hy⟩
   · rintro ⟨hx, l₂, h₂⟩; exact ⟨hx, (x.1, l₂), ⟨hx.1, h₂⟩, rfl⟩
 
-/-- **`Tree.cut_image` back from `Tree.amalg_cut` and T3** through `image_eq_join_of`: amalgamation of
-realized halves plus the tree identification is the fibre product of feasible halves. -/
-theorem cut_image_of_amalg_cut (vals : List α) (F G : Forest α) :
-    (fun s => ((Tree.cut ⟨vals, F.append G⟩ F.len).ins s, (Tree.cut ⟨vals, F.append G⟩ F.len).out s)) ''
-        {s | (⟨vals, F.append G⟩ : Tree α).Fits s} =
-      join {x | (⟨vals, F⟩ : Tree α).Fits x} {y | (⟨vals, G⟩ : Tree α).Fits y} (fun x y => x.1 = y.1) :=
-  image_eq_join_of _ _ _ (Tree.amalg_cut vals F G) (ins_image_cut vals F G) (out_image_cut vals F G)
 
 /-! ## T4. The fibre product at a non-root node -/
 

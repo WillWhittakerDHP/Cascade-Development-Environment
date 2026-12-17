@@ -1,5 +1,8 @@
 import Research.A009.Obstruct
 
+open B050.Remedy (cell)
+
+
 /-!
 # A009 critic-1 probes
 

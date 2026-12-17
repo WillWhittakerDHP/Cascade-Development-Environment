@@ -3,6 +3,9 @@ import Research.Choice.Transversal
 import Research.RelativeSplitThreeCoords
 import Research.Choice.Describable
 
+open B050.Remedy (cell)
+
+
 open Choice.Transversal (Breaks)
 open RelativeSplit.Bool3 (fin3_cases)
 

@@ -4,11 +4,13 @@ import Research.B026.Recon
 import Research.B026.Factor
 import Research.B026.AnswerPreservation
 import Research.Critic.LocalHull
+import Research.B002.CutAbstract
+import Research.B047.DirectedFiniteLocal
 
 /-!
 # Bridges for the extraction/reconstruction account (B026 critic-1)
 
-* `Research.B002Check.image_eq_join_iff`: B002's statement, elaborated in B002's own naming
+* `Research.B002.image_eq_join_iff`: B002's statement, elaborated in B002's own naming
   context (`namespace Research.B002`-style, `open Cascade.Assembly`, `variable {M X Y I : Type}`),
   is proved by `Research.B026.Recon.Assembly.image_eq_join_iff'`.
 * `RR18.LocalHull.inter_hull_eq_R`: `Γ ∩ H u D = R Γ proj (E proj D)` (any carrier, any windows);
@@ -28,11 +30,6 @@ open Cascade.Assembly
 
 variable {M X Y I : Type}
 
-theorem image_eq_join_iff {Γ : Set M} (S : PreSurgery Γ X Y I) (Γ₁ : Set X) (Γ₂ : Set Y) :
-    (fun m => (S.ins m, S.out m)) '' Γ = join Γ₁ Γ₂ (fun x y => S.ι x = S.κ y) ↔
-      Amalg S ∧ S.ins '' Γ = {x | x ∈ Γ₁ ∧ ∃ y ∈ Γ₂, S.ι x = S.κ y} ∧
-        S.out '' Γ = {y | y ∈ Γ₂ ∧ ∃ x ∈ Γ₁, S.ι x = S.κ y} :=
-  Research.B026.Recon.Assembly.image_eq_join_iff' S Γ₁ Γ₂
 
 end Research.B002Check
 
@@ -125,15 +122,13 @@ theorem realized_canon_univ_finite [∀ p, Finite (V p)] (e : ∀ F : Finset Q, 
     obtain ⟨g, hg, hgz⟩ := extend_finite hc K z hz
     exact ⟨g, ⟨trivial, hg⟩, hgz⟩
 
-theorem free_finite [∀ p, Finite (V p)] (S : Set (∀ p, V p)) : FreeRealization S (W (Q := Q)) :=
-  fun e _ hc => ⟨_, realized_canon_univ_finite e hc⟩
 
 /-- **Finite value types: gluing is the join dependency on all finite windows of any type.** -/
 theorem glue_iff_jd_finite [∀ p, Finite (V p)] (S : Set (∀ p, V p)) :
     Glue S (W (Q := Q)) ↔ JD S W := by
   classical
   rw [glue_iff_jd_and_free W_cover]
-  exact ⟨fun h => h.1, fun h => ⟨h, free_finite S⟩⟩
+  exact ⟨fun h => h.1, fun h => ⟨h, Research.B047.DirectedFiniteLocal.free_finite_W S⟩⟩
 
 /-- Instance: Boolean values on the uncountable `ℝ` (contrast `Uncountable.real_univ_not_glue`). -/
 theorem real_bool_univ_glue : Glue (V := fun _ : ℝ => Bool) Set.univ W :=

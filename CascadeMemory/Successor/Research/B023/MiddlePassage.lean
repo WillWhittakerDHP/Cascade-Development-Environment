@@ -1,6 +1,7 @@
 import Mathlib
 import Organization.Lift
 import Research.A008.Partner
+import Research.B023.ContactSymmetry
 
 /-!
 # B023 Target B: composing existential whole-level facts through a middle whole with passage
@@ -45,8 +46,6 @@ def Through (R : A → M → Prop) (P : M → M → Prop) (S : M → C → Prop)
     (X : Set A) (Y : Set M) (Z : Set C) : Prop :=
   ∃ x ∈ X, ∃ y ∈ Y, ∃ y' ∈ Y, ∃ z ∈ Z, R x y ∧ P y y' ∧ S y' z
 
-/-- `P` meets the rectangle `U × V`. -/
-def MeetsRect (P : M → M → Prop) (U V : Set M) : Prop := ∃ y ∈ U, ∃ y' ∈ V, P y y'
 
 theorem arr_subset (R : A → M → Prop) (X : Set A) (Y : Set M) : Arr R X Y ⊆ Y := fun _ h => h.1
 theorem dep_subset (S : M → C → Prop) (Y : Set M) (Z : Set C) : Dep S Y Z ⊆ Y := fun _ h => h.1
@@ -62,7 +61,7 @@ theorem dep_nonempty_iff (S : M → C → Prop) (Y : Set M) (Z : Set C) :
 /-- **B1.** The through-passage fact holds iff the passage meets arrival × departure witnesses. -/
 theorem through_iff (R : A → M → Prop) (P : M → M → Prop) (S : M → C → Prop)
     (X : Set A) (Y : Set M) (Z : Set C) :
-    Through R P S X Y Z ↔ MeetsRect P (Arr R X Y) (Dep S Y Z) := by
+    Through R P S X Y Z ↔ Research.B023.ContactSymmetry.contact P (Arr R X Y) (Dep S Y Z) := by
   constructor
   · rintro ⟨x, hx, y, hy, y', hy', z, hz, hr, hp, hs⟩
     exact ⟨y, ⟨hy, x, hx, hr⟩, y', ⟨hy', z, hz, hs⟩, hp⟩
@@ -79,7 +78,7 @@ theorem ex_of_through {R : A → M → Prop} {P : M → M → Prop} {S : M → C
 `P` meets `Arr × Dep`. (The two premises are not used: `through_iff` holds outright.) -/
 theorem through_iff_of_ex {R : A → M → Prop} (P : M → M → Prop) {S : M → C → Prop}
     {X : Set A} {Y : Set M} {Z : Set C} (_ : Ex R X Y) (_ : Ex S Y Z) :
-    Through R P S X Y Z ↔ MeetsRect P (Arr R X Y) (Dep S Y Z) :=
+    Through R P S X Y Z ↔ Research.B023.ContactSymmetry.contact P (Arr R X Y) (Dep S Y Z) :=
   through_iff R P S X Y Z
 
 /-- The test partner isolating `y` then `y'`: `X = univ`, `R _ m ↔ m = y`, `S m _ ↔ m = y'`. -/
@@ -278,7 +277,7 @@ def rects (Q : Set (Partner A M C)) (Y : Set M) : Set (Set M × Set M) :=
 same rectangles among those `Q` realizes. -/
 theorem agree_class_iff (Q : Set (Partner A M C)) (Y : Set M) (P P' : M → M → Prop) :
     (∀ q ∈ Q, Through q.R P q.S q.X Y q.Z ↔ Through q.R P' q.S q.X Y q.Z) ↔
-      ∀ UV ∈ rects Q Y, (MeetsRect P UV.1 UV.2 ↔ MeetsRect P' UV.1 UV.2) := by
+      ∀ UV ∈ rects Q Y, (Research.B023.ContactSymmetry.contact P UV.1 UV.2 ↔ Research.B023.ContactSymmetry.contact P' UV.1 UV.2) := by
   constructor
   · rintro h _ ⟨q, hq, rfl⟩
     rw [← through_iff, ← through_iff]
@@ -297,7 +296,7 @@ def toA008 (Y : Set M) (q : Partner A M C) : M × M → Unit → Prop :=
   fun p _ => p ∈ Arr q.R q.X Y ×ˢ Dep q.S Y q.Z
 
 theorem hits_rect (P : M → M → Prop) (U V : Set M) :
-    Research.A008.Partner.Hits (leftSide P) () (U ×ˢ V) ↔ MeetsRect P U V :=
+    Research.A008.Partner.Hits (leftSide P) () (U ×ˢ V) ↔ Research.B023.ContactSymmetry.contact P U V :=
   ⟨fun ⟨p, ⟨h1, h2⟩, hp⟩ => ⟨p.1, h1, p.2, h2, hp⟩,
     fun ⟨y, hy, y', hy', hp⟩ => ⟨(y, y'), ⟨hy, hy'⟩, hp⟩⟩
 

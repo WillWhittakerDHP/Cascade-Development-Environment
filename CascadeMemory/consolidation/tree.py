@@ -232,7 +232,7 @@ def digest(text):
     return hashlib.sha256(text.encode("utf-8")).hexdigest()
 
 
-def build(root=ROOT, out=OUT, jobs=4, only=(), timeout=3600, quiet=False):
+def build(root=ROOT, out=OUT, jobs=4, only=(), timeout=3600, quiet=False, dependents=False):
     g, external, _ = graph(root)
     env, paths, lean, project = lean_env()
     out = pathlib.Path(out).resolve()      # Lean runs in the foundation project, so a relative path would land there
@@ -241,6 +241,17 @@ def build(root=ROOT, out=OUT, jobs=4, only=(), timeout=3600, quiet=False):
     want = set(g)
     if only:
         seeds = {r for r in g if any(r.startswith(p) or module_of(r).startswith(p) for p in only)}
+        if dependents:                       # and every file that imports one of them, directly or not
+            importers = {}
+            for r, ds in g.items():
+                for d in ds:
+                    importers.setdefault(d, set()).add(r)
+            todo = list(seeds)
+            while todo:
+                n = todo.pop()
+                for r in importers.get(n, ()):
+                    if r not in seeds:
+                        seeds.add(r); todo.append(r)
         want, todo = set(), list(seeds)
         while todo:
             n = todo.pop()
@@ -389,6 +400,7 @@ def main(argv=None):
     bp = sub.add_parser("build")
     bp.add_argument("-j", type=int, default=os.cpu_count() or 4)
     bp.add_argument("--only", nargs="*", default=[])
+    bp.add_argument("--dependents", action="store_true", help="with --only: also every file that imports them")
     bp.add_argument("--timeout", type=int, default=3600)
     bp.add_argument("--quiet", action="store_true")
     bp.add_argument("--out", help="build directory (default $CASCADE_CONSOLIDATION_BUILD or ~/.cascade/consolidation/build)")
@@ -408,7 +420,8 @@ def main(argv=None):
         for rel, names in sorted(loose.items())[:20]:
             print("not canonical:", rel, names)
     elif a.cmd == "build":
-        build(out=pathlib.Path(a.out) if a.out else OUT, jobs=a.j, only=a.only, timeout=a.timeout, quiet=a.quiet)
+        build(out=pathlib.Path(a.out) if a.out else OUT, jobs=a.j, only=a.only, timeout=a.timeout, quiet=a.quiet,
+              dependents=a.dependents)
     else:
         status(out=pathlib.Path(a.out) if a.out else OUT, json_out=a.json)
 

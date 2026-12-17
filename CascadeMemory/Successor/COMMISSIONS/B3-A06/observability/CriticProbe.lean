@@ -7,6 +7,7 @@ import Mathlib.Analysis.SpecialFunctions.Pow.Real
 import COMMISSIONS.«B3-A06».observability.Filter
 import COMMISSIONS.«B3-A13».state.Change
 import Research.B041.StableDescent
+import COMMISSIONS.«B3-A09».inquiry.InformationStates
 
 open B3A06.Filter (post_image_update_iff)
 open B3A13.Change (post)
@@ -114,11 +115,10 @@ theorem exA_not_recognized (D' : Set (Fin 4)) (hD : post RA DAB ⊆ D') :
 States `0,1` share a view; `0 ↦ 2`, `1 ↦ 2 or 3`; `2` and `3` have different views; the reading
 always excludes `3`. -/
 
-def αB : Fin 4 → Fin 3 := ![0, 0, 1, 2]
 def RB (m m' : Fin 4) : Prop := (m = 0 ∧ m' = 2) ∨ (m = 1 ∧ (m' = 2 ∨ m' = 3))
 
 theorem exB_cond (m : Fin 4) (hm : m ∈ DAB) (y : Unit) :
-    αB '' restrict (post RB {m}) (fun m => ObsAB m y) = {1} := by
+    B3A09.InformationStates.sα '' restrict (post RB {m}) (fun m => ObsAB m y) = {1} := by
   simp only [DAB, Set.mem_insert_iff, Set.mem_singleton_iff] at hm
   ext v
   simp only [Set.mem_image, restrict, post, Set.mem_ofPred_eq, Set.mem_singleton_iff,
@@ -128,15 +128,15 @@ theorem exB_cond (m : Fin 4) (hm : m ∈ DAB) (y : Unit) :
 
 theorem exB_filter_exists :
     ∃ Ψ : Set (Fin 3) → Unit → Set (Fin 3), ∀ Γ ⊆ DAB, ∀ y,
-      Ψ (αB '' Γ) y = αB '' restrict (post RB Γ) (fun m => ObsAB m y) :=
-  (view_filter_iff DAB RB ObsAB αB).2 fun y m hm m' hm' _ => by
+      Ψ (B3A09.InformationStates.sα '' Γ) y = B3A09.InformationStates.sα '' restrict (post RB Γ) (fun m => ObsAB m y) :=
+  (view_filter_iff DAB RB ObsAB B3A09.InformationStates.sα).2 fun y m hm m' hm' _ => by
     rw [exB_cond m hm y, exB_cond m' hm' y]
 
-theorem exB_not_lumpable : ¬ ∀ m ∈ DAB, ∀ m' ∈ DAB, αB m = αB m' →
-    αB '' post RB {m} = αB '' post RB {m'} := by
+theorem exB_not_lumpable : ¬ ∀ m ∈ DAB, ∀ m' ∈ DAB, B3A09.InformationStates.sα m = B3A09.InformationStates.sα m' →
+    B3A09.InformationStates.sα '' post RB {m} = B3A09.InformationStates.sα '' post RB {m'} := by
   intro h
   have := h 0 (by simp [DAB]) 1 (by simp [DAB]) rfl
-  have h2 : (2 : Fin 3) ∈ αB '' post RB {1} := ⟨3, ⟨1, rfl, Or.inr ⟨rfl, Or.inr rfl⟩⟩, rfl⟩
+  have h2 : (2 : Fin 3) ∈ B3A09.InformationStates.sα '' post RB {1} := ⟨3, ⟨1, rfl, Or.inr ⟨rfl, Or.inr rfl⟩⟩, rfl⟩
   rw [← this] at h2
   obtain ⟨x, ⟨m, hm, hr⟩, hx⟩ := h2
   rw [Set.mem_singleton_iff] at hm; subst hm
@@ -144,7 +144,7 @@ theorem exB_not_lumpable : ¬ ∀ m ∈ DAB, ∀ m' ∈ DAB, αB m = αB m' →
   · exact absurd hx (by decide)
   · exact absurd h (by decide)
 
-theorem exB_recognized : ∀ y, Recognizes {2, 3} αB (fun m => ObsAB m y) := by
+theorem exB_recognized : ∀ y, Recognizes {2, 3} B3A09.InformationStates.sα (fun m => ObsAB m y) := by
   intro y m hm m' hm' hα
   simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hm hm'
   rcases hm with rfl | rfl <;> rcases hm' with rfl | rfl <;>

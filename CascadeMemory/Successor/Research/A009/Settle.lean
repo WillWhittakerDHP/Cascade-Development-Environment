@@ -1,5 +1,9 @@
 import Inquiry.Resolution
 import Mathlib
+import B050.Remedy
+
+open B050.Remedy (cell)
+
 
 /-!
 # A009 — settling strategies: knowing how to settle before knowing the answer
@@ -30,8 +34,6 @@ def Strat.Within (A : Set ι) : Strat ι O Y → ℕ → Prop
   | .ask _ _, 0 => False
   | .ask i k, n + 1 => i ∈ A ∧ ∀ o, Strat.Within A (k o) n
 
-/-- The cell of `Γ` where test `i` gives `o`. -/
-def cell (t : ι → X → O) (Γ : Set X) (i : ι) (o : O) : Set X := {x | x ∈ Γ ∧ t i x = o}
 
 /-- Uniform success: every branch ends in a response acceptable throughout its cell. -/
 def settles (R : X → Y → Prop) (t : ι → X → O) : Strat ι O Y → Set X → Prop

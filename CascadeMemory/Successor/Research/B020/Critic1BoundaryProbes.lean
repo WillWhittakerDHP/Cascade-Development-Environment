@@ -1,5 +1,8 @@
 import Research.B020.BoundaryEdits
 
+open Research.A008.Partner (ProfileEq profileEq_of_subset_unionClosure subset_unionClosure)
+
+
 /-!
 # B020 critic-1: probes of svq87cz7 (adequate interfaces; edits on hitting profiles)
 

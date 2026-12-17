@@ -6,6 +6,16 @@ import Mathlib.Tactic.FinCases
 import Mathlib.Topology.Order.IntermediateValue
 import Mathlib.Topology.MetricSpace.Contracting
 import Mathlib.Analysis.Normed.Order.Lattice
+import COMMISSIONS.«B3-A08».organized.Feedback
+import Research.Organized.SplittingClosure
+import Research.ProductHullTest
+import Research.PumpDuties
+
+open B3A08.Critic (hull hull_min relSplits_iff_hull splits_hull sub_hull)
+open B3A08.Feedback (SlopeAgg)
+open CascadeResearch.B055.Contribution (Pivotal)
+open RR18.SplittingClosure (RelSplits Splits SplitsS glue splits_meet)
+
 
 /-!
 # Independent critic's probes for B3-A08 `organized/` (on N-r2)
@@ -51,26 +61,6 @@ namespace B3A08.Critic
 section Defs
 variable {ι : Type} {X : ι → Type}
 
-def glue {κ : Type} (blk : ι → κ) (y : κ → ∀ i, X i) : ∀ i, X i := fun i => y (blk i) i
-
-def Splits {κ : Type} (blk : ι → κ) (C : Set (∀ i, X i)) : Prop :=
-  ∀ y : κ → ∀ i, X i, (∀ k, y k ∈ C) → glue blk y ∈ C
-
-def Agree {κ : Type} (blk : ι → κ) (k : κ) (x y : ∀ i, X i) : Prop := ∀ i, blk i = k → x i = y i
-
-def Local {κ : Type} (blk : ι → κ) (k : κ) (P : (∀ i, X i) → Prop) : Prop :=
-  ∀ x y, Agree blk k x y → (P x ↔ P y)
-
-def RelSplits {κ : Type} (blk : ι → κ) (Γ C : Set (∀ i, X i)) : Prop :=
-  ∃ P : κ → (∀ i, X i) → Prop, (∀ k, Local blk k (P k)) ∧ ∀ x ∈ Γ, x ∈ C ↔ ∀ k, P k x
-
-def SplitsS (r : Setoid ι) (C : Set (∀ i, X i)) : Prop := Splits (Quotient.mk r) C
-
-theorem splits_meet {κ₁ κ₂ : Type} (b₁ : ι → κ₁) (b₂ : ι → κ₂) {C : Set (∀ i, X i)}
-    (h₁ : Splits b₁ C) (h₂ : Splits b₂ C) : Splits (fun i => (b₁ i, b₂ i)) C := by
-  intro y hy
-  have hw : ∀ k₁, glue b₂ (fun k₂ => y (k₁, k₂)) ∈ C := fun k₁ => h₂ _ fun k₂ => hy (k₁, k₂)
-  exact h₁ _ hw
 
 end Defs
 
@@ -79,46 +69,6 @@ end Defs
 section Hull
 variable {ι : Type} {X : ι → Type} {κ : Type}
 
-/-- The product hull of `D` along `blk`: configurations whose every block agrees with some member. -/
-def hull (blk : ι → κ) (D : Set (∀ i, X i)) : Set (∀ i, X i) :=
-  {x | ∀ k, ∃ z ∈ D, Agree blk k x z}
-
-theorem sub_hull (blk : ι → κ) (D : Set (∀ i, X i)) : D ⊆ hull blk D :=
-  fun x hx _ => ⟨x, hx, fun _ _ => rfl⟩
-
-theorem splits_hull (blk : ι → κ) (D : Set (∀ i, X i)) : Splits blk (hull blk D) := by
-  intro y hy k
-  obtain ⟨z, hz, hyz⟩ := hy k k
-  exact ⟨z, hz, fun i hi => by simp only [glue, hi]; exact hyz i hi⟩
-
-/-- **The hull is the least splitting superset.** -/
-theorem hull_min (blk : ι → κ) {D E : Set (∀ i, X i)} (hE : Splits blk E) (hDE : D ⊆ E) :
-    hull blk D ⊆ E := by
-  intro x hx
-  choose z hz hxz using hx
-  have e : glue blk z = x := funext fun i => ((hxz (blk i)) i rfl).symm
-  exact e ▸ hE z fun k => hDE (hz k)
-
-theorem splits_of_local {blk : ι → κ} {P : κ → (∀ i, X i) → Prop} (hl : ∀ k, Local blk k (P k)) :
-    Splits blk {x | ∀ k, P k x} := by
-  intro y hy k
-  exact ((hl k) _ _ (fun i hi => by simp [glue, hi])).2 (hy k k)
-
-/-- **Canonical test.**  Relative splitting holds iff the product hull of `C ∩ Γ` adds no admitted
-configuration outside `C`. -/
-theorem relSplits_iff_hull (blk : ι → κ) (Γ C : Set (∀ i, X i)) :
-    RelSplits blk Γ C ↔ ∀ x ∈ Γ, x ∈ hull blk (C ∩ Γ) → x ∈ C := by
-  constructor
-  · rintro ⟨P, hl, h⟩ x hx hh
-    have hsub : C ∩ Γ ⊆ {x | ∀ k, P k x} := fun z ⟨hzC, hzΓ⟩ => (h z hzΓ).1 hzC
-    exact (h x hx).2 (hull_min blk (splits_of_local hl) hsub hh)
-  · intro h
-    refine ⟨fun k x => ∃ z ∈ C ∩ Γ, Agree blk k x z, ?_, fun x hx => ⟨?_, fun hk => h x hx hk⟩⟩
-    · intro k x y hxy
-      constructor
-      · rintro ⟨z, hz, hxz⟩; exact ⟨z, hz, fun i hi => (hxy i hi).symm.trans (hxz i hi)⟩
-      · rintro ⟨z, hz, hyz⟩; exact ⟨z, hz, fun i hi => (hxy i hi).trans (hyz i hi)⟩
-    · intro hxC k; exact ⟨x, ⟨hxC, hx⟩, fun _ _ => rfl⟩
 
 /-- **When the admitted family itself splits, relative splitting is splitting of `C ∩ Γ`.** -/
 theorem relSplits_iff_splits_inter {blk : ι → κ} {Γ C : Set (∀ i, X i)} (hΓ : Splits blk Γ) :
@@ -255,40 +205,10 @@ end Atoms
 
 section Feedback
 
-/-- Verbatim from `Feedback.lean`. -/
-structure SlopeAgg (F : ℝ → ℝ) (m : ℝ) : Prop where
-  pos : 0 < m
-  cont : Continuous F
-  slope : ∀ s t : ℝ, s ≤ t → m * (t - s) ≤ F t - F s
 
 namespace SlopeAgg
 variable {F : ℝ → ℝ} {m : ℝ}
 
-theorem injective (h : SlopeAgg F m) : Function.Injective F := by
-  intro s t hst
-  by_contra hne
-  rcases lt_or_gt_of_ne hne with hlt | hlt
-  · have := h.slope s t hlt.le; have := mul_pos h.pos (sub_pos.2 hlt); linarith
-  · have := h.slope t s hlt.le; have := mul_pos h.pos (sub_pos.2 hlt); linarith
-
-theorem surjective (h : SlopeAgg F m) : Function.Surjective F := by
-  intro y
-  have hm := h.pos
-  set lo := -(|y - F 0| / m) - 1
-  set hi := |y - F 0| / m + 1
-  have hlo : lo ≤ 0 := by have := div_nonneg (abs_nonneg (y - F 0)) hm.le; linarith
-  have hhi : 0 ≤ hi := by have := div_nonneg (abs_nonneg (y - F 0)) hm.le; linarith
-  have e1 : m * (0 - lo) = |y - F 0| + m := by
-    simp only [lo]; field_simp; ring
-  have e2 : m * (hi - 0) = |y - F 0| + m := by
-    simp only [hi]; field_simp; ring
-  have a1 := h.slope lo 0 hlo
-  have a2 := h.slope 0 hi hhi
-  have b1 := neg_abs_le (y - F 0)
-  have b2 := le_abs_self (y - F 0)
-  obtain ⟨s, -, hs⟩ := intermediate_value_Icc (by linarith) h.cont.continuousOn
-    (⟨by linarith, by linarith⟩ : y ∈ Set.Icc (F lo) (F hi))
-  exact ⟨s, hs⟩
 
 end SlopeAgg
 
@@ -358,18 +278,11 @@ end Feedback
 section Contribution
 variable {ι : Type} {X : ι → Type}
 
-def OnlyAt (i : ι) (x x' : ∀ i, X i) : Prop := ∀ j, j ≠ i → x j = x' j
 
-def Pivotal (Γ C : Set (∀ i, X i)) (i : ι) (x : ∀ i, X i) : Prop :=
-  x ∈ Γ ∧ x ∈ C ∧ ∃ x' ∈ Γ, OnlyAt i x x' ∧ x' ∉ C
-
-def PivotalUnder (Γ C : Set (∀ i, X i)) (i : ι) (x : ∀ i, X i) : Prop :=
-  x ∈ Γ ∧ x ∈ C ∧ ∃ w, w i = x i ∧ Pivotal Γ C i w
-
-/-- **`PivotalUnder` reads the actual configuration only through the value `x i`.** -/
+/-- **`CascadeResearch.B055.Contribution.CanMatterAt` reads the actual configuration only through the value `x i`.** -/
 theorem pivotalUnder_reads_only_value {Γ C : Set (∀ i, X i)} {i : ι} {x x' : ∀ i, X i}
     (hx : x ∈ Γ ∩ C) (hx' : x' ∈ Γ ∩ C) (e : x i = x' i) :
-    PivotalUnder Γ C i x ↔ PivotalUnder Γ C i x' := by
+    CascadeResearch.B055.Contribution.CanMatterAt Γ C i x ↔ CascadeResearch.B055.Contribution.CanMatterAt Γ C i x' := by
   constructor
   · rintro ⟨-, -, w, hw, hp⟩; exact ⟨hx'.1, hx'.2, w, hw.trans e, hp⟩
   · rintro ⟨-, -, w, hw, hp⟩; exact ⟨hx.1, hx.2, w, hw.trans e.symm, hp⟩
@@ -385,7 +298,7 @@ def C : Set Cfg := {x | x 1 = true ∨ (x 0 = true ∧ x 2 = true)}
 /-- Actual: `x₀ = 1, x₁ = 1, x₂ = 0` — `C` holds because of `x₁`; the `x₀ ∧ x₂` disjunct is idle. -/
 def act : Cfg := ![true, true, false]
 
-theorem under : PivotalUnder Γ C 0 act := by
+theorem under : CascadeResearch.B055.Contribution.CanMatterAt Γ C 0 act := by
   refine ⟨trivial, Or.inl rfl, ![true, false, true], rfl, trivial, Or.inr ⟨rfl, rfl⟩,
     ![false, false, true], trivial, ?_, ?_⟩
   · intro j hj; fin_cases j

@@ -5,6 +5,7 @@ import Mathlib.Data.Set.Function
 import Cascade.Answer.Field
 import Cascade.Observation
 import Research.WarrantedComparison
+import Research.DutyDivision
 
 open CascadeResearch.WarrantedComparison (PathState PathState.filter PathState.inlet allFilter allValve endpoints reversedOutlet)
 
@@ -82,13 +83,10 @@ variable {ι : Type} {X : ι → Type}
 /-- Requirement restricted to the components in `K`. -/
 def ReqOn (P : ∀ i, Set (X i)) (K : Set ι) : Set (∀ i, X i) := {v | ∀ i ∈ K, v i ∈ P i}
 
-/-- Located to the set `K`: every surviving case breaks some component of `K`. -/
-def LocatedTo (J : Set (∀ i, X i)) (P : ∀ i, Set (X i)) (K : Set ι) : Prop :=
-  ∀ v ∈ J, ∃ i ∈ K, v i ∉ P i
 
 /-- Location to `K` is exactly violation of the requirement restricted to `K`. -/
 theorem locatedTo_iff (J : Set (∀ i, X i)) (P : ∀ i, Set (X i)) (K : Set ι) :
-    LocatedTo J P K ↔ J ∩ ReqOn P K = ∅ := by
+    B055.DutyDivision.CoordLocatedTo J P K ↔ J ∩ ReqOn P K = ∅ := by
   constructor
   · intro h; ext v
     simp only [Set.mem_inter_iff, ReqOn, Set.mem_setOf_eq, Set.mem_empty_iff_false, iff_false,
@@ -104,16 +102,16 @@ theorem locatedTo_iff (J : Set (∀ i, X i)) (P : ∀ i, Set (X i)) (K : Set ι)
 
 /-- Violation = location to all components; ∃∀ location = location to a singleton. -/
 theorem locatedTo_univ_iff (J : Set (∀ i, X i)) (P : ∀ i, Set (X i)) :
-    LocatedTo J P Set.univ ↔ ∀ v ∈ J, ∃ i, v i ∉ P i := by
-  simp [LocatedTo]
+    B055.DutyDivision.CoordLocatedTo J P Set.univ ↔ ∀ v ∈ J, ∃ i, v i ∉ P i := by
+  simp [B055.DutyDivision.CoordLocatedTo]
 
 theorem locatedTo_singleton_iff (J : Set (∀ i, X i)) (P : ∀ i, Set (X i)) (i : ι) :
-    LocatedTo J P {i} ↔ ∀ v ∈ J, v i ∉ P i := by
-  simp [LocatedTo]
+    B055.DutyDivision.CoordLocatedTo J P {i} ↔ ∀ v ∈ J, v i ∉ P i := by
+  simp [B055.DutyDivision.CoordLocatedTo]
 
 /-- Locating sets are upward closed. -/
 theorem locatedTo_mono {J : Set (∀ i, X i)} {P : ∀ i, Set (X i)} {K K' : Set ι}
-    (h : LocatedTo J P K) (hk : K ⊆ K') : LocatedTo J P K' := fun v hv =>
+    (h : B055.DutyDivision.CoordLocatedTo J P K) (hk : K ⊆ K') : B055.DutyDivision.CoordLocatedTo J P K' := fun v hv =>
   let ⟨i, hi, hn⟩ := h v hv; ⟨i, hk hi, hn⟩
 
 end Location
@@ -123,13 +121,13 @@ and valve 2 is cleared. A located-to-a-set verdict the ∀∃/∃∀ dichotomy h
 def report01 : Set (Fin 3 → Bool) := {v | (v 0 = true ∨ v 1 = true) ∧ v 2 = false}
 
 theorem report01_located_pair :
-    LocatedTo (X := fun _ => Bool) report01 (fun _ => {false}) {0, 1} := by
+    B055.DutyDivision.CoordLocatedTo (X := fun _ => Bool) report01 (fun _ => {false}) {0, 1} := by
   rintro v ⟨h | h, _⟩
   · exact ⟨0, by simp, by simp [h]⟩
   · exact ⟨1, by simp, by simp [h]⟩
 
 theorem report01_no_singleton (i : Fin 3) :
-    ¬ LocatedTo (X := fun _ => Bool) report01 (fun _ => {false}) {i} := by
+    ¬ B055.DutyDivision.CoordLocatedTo (X := fun _ => Bool) report01 (fun _ => {false}) {i} := by
   rw [locatedTo_singleton_iff]
   intro h
   by_cases hi : i = 0

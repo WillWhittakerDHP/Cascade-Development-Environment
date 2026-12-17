@@ -1,5 +1,8 @@
 import Research.B006.ObstructionCatalogue
 
+open B1B90.Relevance (Determines)
+
+
 /-!
 # B006 critic-1 probes of `B006.ObstructionCatalogue` (405ef0d)
 
@@ -123,7 +126,7 @@ def agreePrem (i : ι) (O : Set (ι → β)) : Prop := ∀ x ∈ O, ∀ y ∈ O,
 premises excludes `J` iff `J` determines `f` on `D` (B1B90's `Determines`). -/
 theorem agreeExcludes_iff_determines [Nonempty γ] (J : Set ι) :
     Excludes (obsBase (fun x b => f x = b) D) agreePrem (fun _ => ()) Set.univ J ↔
-      B1B90Pair.Determines D f J := by
+      B1B90.Relevance.Determines D f J := by
   rw [excludes_univ_iff, Set.eq_empty_iff_forall_notMem]
   constructor
   · intro h x hx y hy hJ
@@ -142,7 +145,7 @@ theorem agreeExcludes_iff_determines [Nonempty γ] (J : Set ι) :
 /-- Its release supports are B1B90's minimal determining sets, directly. -/
 theorem agreeSupport_iff [Nonempty γ] (C S : Set ι) :
     IsSupport (obsBase (fun x b => f x = b) D) agreePrem (fun _ => ()) Set.univ C S ↔
-      S ⊆ C ∧ B1B90Pair.Determines D f S ∧ ∀ T, T ⊂ S → ¬ B1B90Pair.Determines D f T := by
+      S ⊆ C ∧ B1B90.Relevance.Determines D f S ∧ ∀ T, T ⊂ S → ¬ B1B90.Relevance.Determines D f T := by
   unfold IsSupport
   simp only [agreeExcludes_iff_determines]
 

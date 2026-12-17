@@ -1,5 +1,9 @@
 import Form.Witness
 import Form.LeafClaim
+import RECOVERIES.RelevancePilot.HistoricalCounting
+
+open BookIIAttachment (LVal)
+
 
 /-! RR-05, current-foundation comparison. Historical source: November 28 OrgLaws
 return SHA-256 ac1bcd7612b20d1799ab120836e575b0f1958f6adba0ce54f9d4849016cb86dc,
@@ -12,7 +16,6 @@ This file uses the adopted Form structures on 1.0.1, not the original build. -/
 
 namespace OrgLawsRecovery
 open Form Form.Pres
-abbrev LVal := Nat → Nat → Bool
 
 inductive LF where
   | tt

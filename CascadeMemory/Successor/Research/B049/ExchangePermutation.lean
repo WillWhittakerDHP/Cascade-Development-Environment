@@ -1,4 +1,6 @@
 import Mathlib
+import Research.EntryLedger
+import Research.GapCodes.PresentationTransfer
 
 /-!
 # Local exchange of reports and permutation invariance up to future equivalence
@@ -30,20 +32,14 @@ namespace B049.ExchangePermutation
 
 variable {S X α : Type*}
 
-/-- Run a list of reports from a state, left to right. -/
-def run (δ : S → X → S) (s : S) (xs : List X) : S := xs.foldl δ s
-
-@[simp] theorem run_nil (δ : S → X → S) (s : S) : run δ s [] = s := rfl
 
 @[simp] theorem run_cons (δ : S → X → S) (s : S) (x : X) (xs : List X) :
-    run δ s (x :: xs) = run δ (δ s x) xs := rfl
+    EntryLedger.runOps δ s (x :: xs) = EntryLedger.runOps δ (δ s x) xs := rfl
 
-theorem run_append (δ : S → X → S) (s : S) (xs ys : List X) :
-    run δ s (xs ++ ys) = run δ (run δ s xs) ys := List.foldl_append ..
 
 /-- Future equivalence: the same diagnosis after every list of further reports. -/
 def FutEq (δ : S → X → S) (D : S → α) (s t : S) : Prop :=
-  ∀ ys : List X, D (run δ s ys) = D (run δ t ys)
+  ∀ ys : List X, D (EntryLedger.runOps δ s ys) = D (EntryLedger.runOps δ t ys)
 
 section Basic
 
@@ -62,8 +58,8 @@ theorem FutEq.step {s t : S} (h : FutEq δ D s t) (x : X) : FutEq δ D (δ s x) 
 
 /-- Congruence for a list of reports. -/
 theorem FutEq.after {s t : S} (h : FutEq δ D s t) (xs : List X) :
-    FutEq δ D (run δ s xs) (run δ t xs) := fun ys => by
-  rw [← run_append, ← run_append]; exact h _
+    FutEq δ D (EntryLedger.runOps δ s xs) (EntryLedger.runOps δ t xs) := fun ys => by
+  rw [← CascadeResearch.B015.Transfer.runOps_append, ← CascadeResearch.B015.Transfer.runOps_append]; exact h _
 
 end Basic
 
@@ -71,19 +67,19 @@ end Basic
 def ClosedUnder (δ : S → X → S) (R : Set S) : Prop := ∀ s ∈ R, ∀ x, δ s x ∈ R
 
 theorem ClosedUnder.runMem {δ : S → X → S} {R : Set S} (hR : ClosedUnder δ R) {s : S}
-    (hs : s ∈ R) (xs : List X) : run δ s xs ∈ R := by
+    (hs : s ∈ R) (xs : List X) : EntryLedger.runOps δ s xs ∈ R := by
   induction xs generalizing s with
   | nil => exact hs
   | cons x xs ih => exact ih (hR s hs x)
 
 /-- The states reachable from `s₀`. -/
-def Reachable (δ : S → X → S) (s₀ : S) : Set S := {s | ∃ xs, run δ s₀ xs = s}
+def Reachable (δ : S → X → S) (s₀ : S) : Set S := {s | ∃ xs, EntryLedger.runOps δ s₀ xs = s}
 
 theorem start_mem_reachable (δ : S → X → S) (s₀ : S) : s₀ ∈ Reachable δ s₀ := ⟨[], rfl⟩
 
 theorem reachable_closed (δ : S → X → S) (s₀ : S) : ClosedUnder δ (Reachable δ s₀) := by
   rintro _ ⟨xs, rfl⟩ x
-  exact ⟨xs ++ [x], by rw [run_append]; rfl⟩
+  exact ⟨xs ++ [x], by rw [CascadeResearch.B015.Transfer.runOps_append]; rfl⟩
 
 /-- Local exchange of `Y`-reports, up to future equivalence, at every state of `R`. -/
 def ExchangeOn (δ : S → X → S) (D : S → α) (R : Set S) (Y : Set X) : Prop :=
@@ -98,7 +94,7 @@ variable {δ : S → X → S} {D : S → α} {R : Set S} {Y : Set X}
 every permutation of a list of `Y`-reports leads to a future-equivalent state. -/
 theorem perm_futEq_of_exchangeOn (hR : ClosedUnder δ R) (hex : ExchangeOn δ D R Y)
     {xs xs' : List X} (hp : xs.Perm xs') (hY : ∀ x ∈ xs, x ∈ Y) :
-    ∀ s ∈ R, FutEq δ D (run δ s xs) (run δ s xs') := by
+    ∀ s ∈ R, FutEq δ D (EntryLedger.runOps δ s xs) (EntryLedger.runOps δ s xs') := by
   revert hY
   induction hp with
   | nil => intro _ s _; exact futEq_equivalence.refl _
@@ -120,15 +116,15 @@ theorem perm_futEq_of_exchangeOn (hR : ClosedUnder δ R) (hex : ExchangeOn δ D 
 future-equivalent states. -/
 theorem block_perm_futEq (hR : ClosedUnder δ R) (hex : ExchangeOn δ D R Y) {s : S}
     (hs : s ∈ R) (pre suf : List X) {b b' : List X} (hp : b.Perm b') (hY : ∀ x ∈ b, x ∈ Y) :
-    FutEq δ D (run δ s (pre ++ b ++ suf)) (run δ s (pre ++ b' ++ suf)) := by
-  simp only [run_append]
+    FutEq δ D (EntryLedger.runOps δ s (pre ++ b ++ suf)) (EntryLedger.runOps δ s (pre ++ b' ++ suf)) := by
+  simp only [CascadeResearch.B015.Transfer.runOps_append]
   exact (perm_futEq_of_exchangeOn hR hex hp hY _ (hR.runMem hs pre)).after suf
 
 /-- On a closed set, local exchange is equivalent to permutation invariance of `Y`-lists. -/
 theorem exchangeOn_iff_perm (hR : ClosedUnder δ R) :
     ExchangeOn δ D R Y ↔
       ∀ s ∈ R, ∀ xs xs' : List X, xs.Perm xs' → (∀ x ∈ xs, x ∈ Y) →
-        FutEq δ D (run δ s xs) (run δ s xs') := by
+        FutEq δ D (EntryLedger.runOps δ s xs) (EntryLedger.runOps δ s xs') := by
   constructor
   · intro hex s hs xs xs' hp hY
     exact perm_futEq_of_exchangeOn hR hex hp hY s hs
@@ -140,7 +136,7 @@ theorem exchangeOn_iff_perm (hR : ClosedUnder δ R) :
 theorem perm_futEq (hR : ClosedUnder δ R)
     (hex : ∀ s ∈ R, ∀ x y : X, FutEq δ D (δ (δ s x) y) (δ (δ s y) x))
     {s : S} (hs : s ∈ R) {xs xs' : List X} (hp : xs.Perm xs') :
-    FutEq δ D (run δ s xs) (run δ s xs') :=
+    FutEq δ D (EntryLedger.runOps δ s xs) (EntryLedger.runOps δ s xs') :=
   perm_futEq_of_exchangeOn (Y := Set.univ) hR (fun s hs x _ y _ => hex s hs x y) hp
     (fun _ _ => trivial) s hs
 
@@ -148,14 +144,14 @@ theorem perm_futEq (hR : ClosedUnder δ R)
 theorem perm_continuation (hR : ClosedUnder δ R)
     (hex : ∀ s ∈ R, ∀ x y : X, FutEq δ D (δ (δ s x) y) (δ (δ s y) x))
     {s : S} (hs : s ∈ R) {xs xs' : List X} (hp : xs.Perm xs') (zs : List X) :
-    D (run δ s (xs ++ zs)) = D (run δ s (xs' ++ zs)) := by
-  rw [run_append, run_append]; exact perm_futEq hR hex hs hp zs
+    D (EntryLedger.runOps δ s (xs ++ zs)) = D (EntryLedger.runOps δ s (xs' ++ zs)) := by
+  rw [CascadeResearch.B015.Transfer.runOps_append, CascadeResearch.B015.Transfer.runOps_append]; exact perm_futEq hR hex hs hp zs
 
 /-- The reachable-set instance: exchange at every state reachable from `s₀`. -/
 theorem reachable_perm_futEq {s₀ : S}
     (hex : ∀ s ∈ Reachable δ s₀, ∀ x y : X, FutEq δ D (δ (δ s x) y) (δ (δ s y) x))
     {s : S} (hs : s ∈ Reachable δ s₀) {xs xs' : List X} (hp : xs.Perm xs') :
-    FutEq δ D (run δ s xs) (run δ s xs') :=
+    FutEq δ D (EntryLedger.runOps δ s xs) (EntryLedger.runOps δ s xs') :=
   perm_futEq (reachable_closed δ s₀) hex hs hp
 
 end Exchange
@@ -167,7 +163,7 @@ namespace AppendLog
 /-- Append the report to the log. -/
 def δ : List Bool → Bool → List Bool := fun s x => s ++ [x]
 
-theorem run_eq (s ys : List Bool) : run δ s ys = s ++ ys := by
+theorem run_eq (s ys : List Bool) : EntryLedger.runOps δ s ys = s ++ ys := by
   induction ys generalizing s with
   | nil => simp
   | cons y ys ih => rw [run_cons, ih]; simp [δ]
@@ -182,8 +178,8 @@ continuation `[true]` their diagnoses differ. -/
 theorem diag_exchange_not_enough :
     (∀ s : List Bool, ∀ x y : Bool, Dfirst (δ (δ s x) y) = Dfirst (δ (δ s y) x)) ∧
     [true, false].Perm [false, true] ∧
-    ¬ FutEq δ Dfirst (run δ [] [true, false]) (run δ [] [false, true]) ∧
-    Dfirst (run δ [] ([true, false] ++ [true])) ≠ Dfirst (run δ [] ([false, true] ++ [true])) := by
+    ¬ FutEq δ Dfirst (EntryLedger.runOps δ [] [true, false]) (EntryLedger.runOps δ [] [false, true]) ∧
+    Dfirst (EntryLedger.runOps δ [] ([true, false] ++ [true])) ≠ Dfirst (EntryLedger.runOps δ [] ([false, true] ++ [true])) := by
   refine ⟨?_, List.Perm.swap false true [], ?_, ?_⟩
   · intro s x y
     cases s <;> simp [Dfirst, δ]
@@ -204,7 +200,7 @@ theorem initial_exchange_not_enough :
     [true] ∈ Reachable δ [] ∧
     ¬ FutEq δ Dthird (δ (δ [true] true) false) (δ (δ [true] false) true) ∧
     [true, true, false].Perm [true, false, true] ∧
-    ¬ FutEq δ Dthird (run δ [] [true, true, false]) (run δ [] [true, false, true]) := by
+    ¬ FutEq δ Dthird (EntryLedger.runOps δ [] [true, true, false]) (EntryLedger.runOps δ [] [true, false, true]) := by
   refine ⟨?_, ⟨[true], rfl⟩, ?_, by decide, ?_⟩
   · intro x y ys
     simp [run_eq, δ, Dthird]

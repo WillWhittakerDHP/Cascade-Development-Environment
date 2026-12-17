@@ -1,5 +1,9 @@
 import Research.B005.RestrictionFutures
 import Research.B1B90.Transversal
+import Research.B1B90.Relevance
+
+open B1B90.Relevance (Determines)
+
 
 /-!
 # B006 — the obstruction catalogue of a mention-some demand
@@ -354,8 +358,6 @@ def pairBase : Set ((ι → β) × (ι → β)) := {xy | xy.1 ∈ D ∧ xy.2 ∈
 /-- Verbatim restatement of `B1B90.Relevance.pairPrem`. -/
 def pairPrem (i : ι) (xy : (ι → β) × (ι → β)) : Prop := xy.1 i = xy.2 i
 
-/-- Verbatim restatement of `B1B90.Relevance.Determines`. -/
-def Determines (J : Set ι) : Prop := ∀ x ∈ D, ∀ y ∈ D, (∀ i ∈ J, x i = y i) → f x = f y
 
 variable {D f}
 
