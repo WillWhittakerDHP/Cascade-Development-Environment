@@ -12,8 +12,11 @@ the `Contraction`, `ZeroMargin`, `NegMargin` and `Evolution` sections.  `SlopeAg
 in `Research/Organized/FeedbackBalance.lean`.
 
 * `Contraction.*` (x527arm2): with `p` of lower slope `m > 0`, `t` `Λ`-Lipschitz, `h ≥ 0`, `Λ h < m`,
-  `Φ s = p⁻¹ (t (u - h s))` is a `Λ h / m`-contraction whose fixed points are exactly the balances;
-  there is exactly one balance and `|Φ^[n] s₀ - s*| ≤ (Λ h / m)^n |s₀ - s*|`.
+  `Φ s = p⁻¹ (t (u - h s))` is a `Λ h / m`-contraction whose fixed points are exactly the balances,
+  and `|Φ^[n] s₀ - s*| ≤ (Λ h / m)^n |s₀ - s*|` at a balance `s*`.  That there is exactly one balance
+  is `B3A08.Critic.small_gain_nonlinear_pool` (`COMMISSIONS/B3-A08/organized/CriticProbe.lean`), which
+  needs no sign condition on `Λ`; the Banach proof this file had of the same conclusion under
+  `0 ≤ Λ` was a special case of it.
 * `ZeroMargin.*`, `NegMargin.*` (hdrgc9p4): `p s = s + s³` (lower slope 1), `t y = -y`, `h = 1`: a unique
   balance at every drive, but the response is not bounded by any `L |u|` near `0`; `p s = s`, `t y = -2y`:
   unique balance `s = 2u`.
@@ -96,25 +99,6 @@ theorem iterate_rate (hS : SlopeAgg p m) (hL : ∀ x y, |t x - t y| ≤ Λ * |x 
       _ ≤ (Λ * h / m) * |(Φ hS t h u)^[n] s₀ - sstar| := contraction hS hL hh u _ _
       _ ≤ (Λ * h / m) * ((Λ * h / m) ^ n * |s₀ - sstar|) := mul_le_mul_of_nonneg_left ih hq
       _ = (Λ * h / m) ^ (n + 1) * |s₀ - sstar| := by ring
-
-/-- **Exactly one balance under two-sided small gain** (Banach). -/
-theorem existsUnique_balance (hS : SlopeAgg p m) (hL : ∀ x y, |t x - t y| ≤ Λ * |x - y|)
-    (hΛ : 0 ≤ Λ) (hh : 0 ≤ h) (hsmall : Λ * h < m) (u : ℝ) :
-    ∃! s, p s = t (u - h * s) := by
-  have hm := hS.pos
-  have hq0 : 0 ≤ Λ * h / m := div_nonneg (mul_nonneg hΛ hh) hm.le
-  have hq1 : Λ * h / m < 1 := (div_lt_one hm).2 hsmall
-  have hlip : LipschitzWith (Real.toNNReal (Λ * h / m)) (Φ hS t h u) := by
-    apply LipschitzWith.of_dist_le_mul
-    intro x y
-    rw [Real.dist_eq, Real.dist_eq, Real.coe_toNNReal _ hq0]
-    exact contraction hS hL hh u x y
-  have hK : Real.toNNReal (Λ * h / m) < 1 := by
-    rw [← NNReal.coe_lt_coe, Real.coe_toNNReal _ hq0]; simpa using hq1
-  have hC : ContractingWith (Real.toNNReal (Λ * h / m)) (Φ hS t h u) := ⟨hK, hlip⟩
-  refine ⟨ContractingWith.fixedPoint _ hC, (fixed_iff_balance hS u _).1
-    (ContractingWith.fixedPoint_isFixedPt hC), fun s hs => ?_⟩
-  exact ContractingWith.fixedPoint_unique hC ((fixed_iff_balance hS u s).2 hs)
 
 end Contraction
 
