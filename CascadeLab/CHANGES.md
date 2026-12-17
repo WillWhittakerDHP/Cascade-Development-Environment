@@ -1,5 +1,31 @@
 # CascadeLab changes
 
+## 1.19.0 — `cascadelab existing`: what already exists, listed in the capability index (2026-12-17; CE-36)
+
+The repository has a read-only instrument that answers whether a definition or statement already exists under
+another name, in adopted or research Lean, and where its family of equivalents stands:
+`CascadeMemory/consolidation/existing.py`, reading the index committed at `CascadeMemory/consolidation/index/`. It
+was not in the capability index, which is where instruments are looked for.
+
+- **`cascadelab existing …`** (`cascadelab/existing.py`) passes its words to that script in the same checkout and
+  returns the script's output and exit status unchanged: `name DECLARATION [--callers]`, `file PATH.lean...`,
+  `family ID`, `residuals`, `coverage`. The Lab implements no lookup and holds no copy of the index, so the answer
+  is the one `python_script` gives. The subcommand is taken before the Lab's own argument parser, so a leading
+  option such as `--index` reaches the script.
+- **Capability `existing`** (purpose `search`) with a checked example, its limits (the index is a stored snapshot
+  that names its revision, build and date; a lead is something to read; nothing is changed) and its relation to
+  `dir duplicates`.
+- **Refusals.** A checkout without the index gets the script's refusal (standard error, exit 1), never
+  `"matched": "none"`. A Lab with no such script beside it answers `"error": "unavailable"` and exits 2.
+- **Tests** (`ExistingMathematics`): identity with the script on every subcommand, from another working directory
+  and after a Lab option; an unknown name; a stand-in checkout without the index; a Lab without the script.
+- **Index field `repository`** (optional): files outside the Lab that an instrument runs. In a Lab copy that
+  lacks one of them beside it (a standalone Lab) the instrument's example is skipped as inapplicable.
+- Not covered by the Lab's receipts: the script and the index. A receipt for `existing` says the pass-through
+  works on the index of that checkout; the script's tests are `CascadeMemory/consolidation/tests/existing_test.py`.
+- No existing instrument, format or exit code changed. The version changes the shared entry code, so each
+  instrument's tested digest changes: `cascadelab freshness` reports `current` only from a receipt made on 1.19.0.
+
 ## 1.18.0 — The Toy Box and implementation trials (2026-12-15; CE-24, engineering issue #418)
 
 Two tracks told apart by purpose (guide: `docs/TOYBOX_AND_TRIALS.md`; entrance in START_HERE §2):

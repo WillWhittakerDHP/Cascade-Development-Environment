@@ -78,7 +78,9 @@ Read the return and the revision together. The revision is what entered the corp
 
 Use [ENGINEERING.md](../ENGINEERING.md) for CE work. After Will authorizes issuance, check the number against the register and GitHub. Create a canonical GitHub issue labelled `engineering` titled `CE-nn — <title>`. Register the same brief in Cascade with its canonical issue number and URL at the top. Use `continues` for a genuine continuation. Verify both copies before launch. If one fails, reconcile the existing record before retrying.
 
-Specify the outcome, evidence, relevant decisions and limits. Give Claude latitude over implementation and keep testing and expense proportionate. Keep task details in the commission. Use the launch format below in one copyable block. For short tasks omit only the final command.
+Specify the outcome, evidence, relevant decisions and limits. Give Claude latitude over implementation and keep testing and expense proportionate. Leave the choice of workers, models and reasoning effort to the lead under [ENGINEERING.md §2](../ENGINEERING.md#2-how-to-work-here). Where cost matters, give a spending limit or ask for a brief cost estimate. Use “cost estimate” to distinguish spending from the model’s reasoning effort setting.
+
+Keep task details in the commission. Use the launch format below in one copyable block. For short tasks omit only the final command.
 
 ```text
 Commission: CE-nn

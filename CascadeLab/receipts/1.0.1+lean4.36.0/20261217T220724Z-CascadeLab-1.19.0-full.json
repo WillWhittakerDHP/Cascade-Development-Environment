@@ -1,0 +1,3591 @@
+{
+ "schema": "CASCADELAB-RECEIPT-1",
+ "lab": "CascadeLab-1.19.0",
+ "lab_version": "1.19.0",
+ "created_at": "2026-12-17T22:07:24Z",
+ "started_at": "2026-12-17T22:04:07Z",
+ "command": "cascadelab selftest --lean",
+ "lean_tests": true,
+ "targeted": null,
+ "build": {
+  "registered": "1.0.1+lean4.36.0",
+  "is_registered": true,
+  "exact": null,
+  "where": "local runtime",
+  "foundation": "1.0.1",
+  "archive_sha256": "aef6620e96a7dbc78199450a1b856832f9192e8dc6952d851bb476fb7e968bf2",
+  "build_key": "4d236f2ee8f25343e8aa28c3a62ff28853ed5ebe76327e95203d4f49c7f28907"
+ },
+ "environment": {
+  "protected_inputs": {
+   "bank_companion_present": false
+  },
+  "lean": {
+   "reported": "Lean (version 4.36.0, x86_64-unknown-linux-gnu, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)",
+   "expected_version": "4.36.0",
+   "expected_commit": "611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9",
+   "from": "runtime lock of 1.0.1"
+  },
+  "mathlib": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
+  "dependencies": {
+   "python": "3.13.18",
+   "cascade_runtime_kit": "1.1.3",
+   "checkout_commit": "166084d97c5825bf66936135e0c2157ac3b24ed7"
+  },
+  "lab_manifest": {
+   "ok": true,
+   "changed": [],
+   "unlisted": []
+  }
+ },
+ "overall": "pass",
+ "rule": "release rule 1: pass · skip (INAPPLICABLE grounds only) · fail (incl. unperformed, timeouts); Owner exceptions are recorded with the release, never here",
+ "instruments": {
+  "up": {
+   "tests": [
+    {
+     "test": "CL02Environment.test_nchecks_isolates_shipped_bytecode",
+     "outcome": "pass"
+    },
+    {
+     "test": "CL02Environment.test_wrong_commit_toolchain_refused",
+     "outcome": "pass"
+    },
+    {
+     "test": "FoundationSelection.test_another_foundations_tree_never_verifies_as_the_selected_one",
+     "outcome": "pass"
+    },
+    {
+     "test": "FoundationSelection.test_default_is_the_recorded_adoption_and_explicit_selection_is_reported",
+     "outcome": "pass"
+    },
+    {
+     "test": "FoundationSelection.test_missing_protected_companion_is_named_not_guessed",
+     "outcome": "pass"
+    },
+    {
+     "test": "FoundationSelection.test_records_name_the_foundation_in_force",
+     "outcome": "pass"
+    },
+    {
+     "test": "FoundationSelection.test_restore_branch_flag_is_refused_not_ignored",
+     "outcome": "pass"
+    },
+    {
+     "test": "LabSource.test_registry_examples_run",
+     "outcome": "skip",
+     "detail": "INAPPLICABLE: the index gives no runnable example for this entry"
+    }
+   ],
+   "outcome": "pass",
+   "tested_digest": "ccb3c2e3ea7fe0072efe39e604cec6e6865c3ba843751a27e75bdeeffca48ba6",
+   "digest_files": [
+    "bin/cascadelab",
+    "cascadelab/__init__.py",
+    "cascadelab/cli.py",
+    "cascadelab/env.py",
+    "cascadelab/foundation.py"
+   ]
+  },
+  "ask": {
+   "tests": [
+    {
+     "test": "CL02ParseAuthority.test_batch_failure_marks_later_files_unprocessed",
+     "outcome": "pass"
+    },
+    {
+     "test": "CL02ParseAuthority.test_differential_counts_rejected_file_as_failing_without_oracle_answer",
+     "outcome": "pass"
+    },
+    {
+     "test": "CL02ParseAuthority.test_duplicate_keys_and_large_naturals_accepted_and_agree",
+     "outcome": "pass"
+    },
+    {
+     "test": "CL02ParseAuthority.test_malformed_json_is_input_error_not_crash",
+     "outcome": "pass"
+    },
+    {
+     "test": "CL02ParseAuthority.test_parser_boundary_query_not_evaluated_others_are",
+     "outcome": "pass"
+    },
+    {
+     "test": "CL02ParseAuthority.test_rejected_inputs_get_no_semantic_answer",
+     "outcome": "pass"
+    },
+    {
+     "test": "CL02ParseAuthority.test_unvalidated_mode_is_labelled",
+     "outcome": "pass"
+    },
+    {
+     "test": "LabSource.test_registry_examples_run",
+     "outcome": "pass"
+    },
+    {
+     "test": "NativeLean.test_allowance_refusal_is_not_an_answer",
+     "outcome": "pass"
+    },
+    {
+     "test": "NativeLean.test_cli_classes",
+     "outcome": "pass"
+    },
+    {
+     "test": "NativeLean.test_differential_small",
+     "outcome": "pass"
+    },
+    {
+     "test": "NativeLean.test_n_manifest",
+     "outcome": "pass"
+    },
+    {
+     "test": "NativeLean.test_relational_entry_ask_and_cli_provenance",
+     "outcome": "pass"
+    },
+    {
+     "test": "NativeLean.test_relational_kernel_and_sorry_detection",
+     "outcome": "pass"
+    },
+    {
+     "test": "NativeLean.test_relational_refusal_preserved",
+     "outcome": "pass"
+    },
+    {
+     "test": "NativeLean.test_relational_route_trace_with_validation_gate",
+     "outcome": "pass"
+    }
+   ],
+   "outcome": "pass",
+   "tested_digest": "2c170529b36e2c8f24c3528a1895f2241a051e16fa34b412b5f976210a0bf302",
+   "digest_files": [
+    "bin/cascadelab",
+    "cascadelab/__init__.py",
+    "cascadelab/cli.py",
+    "cascadelab/env.py",
+    "cascadelab/foundation.py",
+    "cascadelab/native.py",
+    "cascadelab/run.py",
+    "tests/fixtures/book1_small.json"
+   ]
+  },
+  "oracle": {
+   "tests": [
+    {
+     "test": "CL02ParseAuthority.test_batch_failure_marks_later_files_unprocessed",
+     "outcome": "pass"
+    },
+    {
+     "test": "CL02ParseAuthority.test_differential_counts_rejected_file_as_failing_without_oracle_answer",
+     "outcome": "pass"
+    },
+    {
+     "test": "CL02ParseAuthority.test_duplicate_keys_and_large_naturals_accepted_and_agree",
+     "outcome": "pass"
+    },
+    {
+     "test": "CL02ParseAuthority.test_malformed_json_is_input_error_not_crash",
+     "outcome": "pass"
+    },
+    {
+     "test": "CL02ParseAuthority.test_parser_boundary_query_not_evaluated_others_are",
+     "outcome": "pass"
+    },
+    {
+     "test": "CL02ParseAuthority.test_rejected_inputs_get_no_semantic_answer",
+     "outcome": "pass"
+    },
+    {
+     "test": "CL02ParseAuthority.test_unvalidated_mode_is_labelled",
+     "outcome": "pass"
+    },
+    {
+     "test": "LabSource.test_registry_examples_run",
+     "outcome": "pass"
+    },
+    {
+     "test": "OracleFullAnswer.test_full_answers",
+     "outcome": "pass"
+    },
+    {
+     "test": "OracleFullAnswer.test_full_answers",
+     "outcome": "pass"
+    },
+    {
+     "test": "OracleFullAnswer.test_full_answers",
+     "outcome": "pass"
+    },
+    {
+     "test": "OracleSemantics.test_cap_is_resource_not_answer",
+     "outcome": "pass"
+    },
+    {
+     "test": "OracleSemantics.test_correlation_constraint",
+     "outcome": "pass"
+    },
+    {
+     "test": "OracleSemantics.test_empty_family_is_an_answer",
+     "outcome": "pass"
+    },
+    {
+     "test": "OracleSemantics.test_nondenotation_presupposition",
+     "outcome": "pass"
+    },
+    {
+     "test": "OracleSemantics.test_validation_classes",
+     "outcome": "pass"
+    },
+    {
+     "test": "OracleSemantics.test_which_status_per_description",
+     "outcome": "pass"
+    }
+   ],
+   "outcome": "pass",
+   "tested_digest": "441759187c6ef2658b3a36e10fbdd6160e8f6f568b951caa92883efedf86f95d",
+   "digest_files": [
+    "bin/cascadelab",
+    "cascadelab/__init__.py",
+    "cascadelab/book1/authority.py",
+    "cascadelab/book1/oracle.py",
+    "cascadelab/cli.py",
+    "cascadelab/env.py",
+    "cascadelab/foundation.py",
+    "cascadelab/native.py",
+    "cascadelab/run.py",
+    "tests/fixtures/book1_small.json",
+    "tests/fixtures/oracle/book1_small.expected.json",
+    "tests/fixtures/oracle/book1_small.json",
+    "tests/fixtures/oracle/which_and_boundary.expected.json",
+    "tests/fixtures/oracle/which_and_boundary.json"
+   ]
+  },
+  "book1-diff": {
+   "tests": [
+    {
+     "test": "CL02CritiqueLean.test_I3_book1_diff_tests_the_users_bytes",
+     "outcome": "pass"
+    },
+    {
+     "test": "CL02CritiqueLean.test_I4_file_status_names_the_fatal_file",
+     "outcome": "pass"
+    },
+    {
+     "test": "CL02CritiqueLean.test_X1_rows",
+     "outcome": "pass"
+    },
+    {
+     "test": "CL02CritiqueLean.test_m1_oracle_reads_exponent_naturals_as_n_does",
+     "outcome": "pass"
+    },
+    {
+     "test": "CL02CritiqueLean.test_m4_kernel_unperformed_on_refusal_exits_2_and_validation_compared",
+     "outcome": "pass"
+    },
+    {
+     "test": "LabSource.test_registry_examples_run",
+     "outcome": "pass"
+    },
+    {
+     "test": "Transforms.test_adverse_control_nonadmissible_change_is_detected",
+     "outcome": "pass"
+    },
+    {
+     "test": "Transforms.test_explicit_maps",
+     "outcome": "pass"
+    },
+    {
+     "test": "Transforms.test_oracle_invariance_under_all_transforms",
+     "outcome": "pass"
+    },
+    {
+     "test": "Transforms.test_permuted_which_maps_back",
+     "outcome": "pass"
+    }
+   ],
+   "outcome": "pass",
+   "tested_digest": "1a1a4590654f5cda4b0aaf6c68279183fd3e558f2a70d475639c3173e9f3503f",
+   "digest_files": [
+    "bin/cascadelab",
+    "cascadelab/__init__.py",
+    "cascadelab/book1/__init__.py",
+    "cascadelab/book1/authority.py",
+    "cascadelab/book1/compare.py",
+    "cascadelab/book1/differential.py",
+    "cascadelab/book1/oracle.py",
+    "cascadelab/book1/schema.py",
+    "cascadelab/book1/transform.py",
+    "cascadelab/cli.py",
+    "cascadelab/env.py",
+    "cascadelab/foundation.py",
+    "cascadelab/native.py",
+    "cascadelab/run.py"
+   ]
+  },
+  "gen": {
+   "tests": [
+    {
+     "test": "LabSource.test_registry_examples_run",
+     "outcome": "pass"
+    }
+   ],
+   "outcome": "pass",
+   "tested_digest": "6fc3b05cfd4661aac603ae1352d7b9e30458771b2d312d981e221f520df87e60",
+   "digest_files": [
+    "bin/cascadelab",
+    "cascadelab/__init__.py",
+    "cascadelab/book1/__init__.py",
+    "cascadelab/book1/oracle.py",
+    "cascadelab/book1/scale.py",
+    "cascadelab/cli.py"
+   ]
+  },
+  "book1-fuzz": {
+   "tests": [
+    {
+     "test": "LabSource.test_registry_examples_run",
+     "outcome": "pass"
+    }
+   ],
+   "outcome": "pass",
+   "tested_digest": "3d9c62d51488a57734be6d08eef54420f039dd244e4d6e00490de92c0d4fe2cb",
+   "digest_files": [
+    "bin/cascadelab",
+    "cascadelab/__init__.py",
+    "cascadelab/book1/__init__.py",
+    "cascadelab/book1/authority.py",
+    "cascadelab/book1/compare.py",
+    "cascadelab/book1/differential.py",
+    "cascadelab/book1/fuzz.py",
+    "cascadelab/book1/oracle.py",
+    "cascadelab/book1/schema.py",
+    "cascadelab/book1/transform.py",
+    "cascadelab/cli.py",
+    "cascadelab/env.py",
+    "cascadelab/foundation.py",
+    "cascadelab/native.py",
+    "cascadelab/run.py"
+   ]
+  },
+  "legacy-convert": {
+   "tests": [
+    {
+     "test": "LabSource.test_registry_examples_run",
+     "outcome": "pass"
+    },
+    {
+     "test": "Schema.test_compare_projection_and_disagreement",
+     "outcome": "pass"
+    },
+    {
+     "test": "Schema.test_legacy_conversion_logs_everything",
+     "outcome": "pass"
+    }
+   ],
+   "outcome": "pass",
+   "tested_digest": "efbf226bbd3743b800d8ad42e4313e466ca41a1e8e4e437feaed7fe17c62fb10",
+   "digest_files": [
+    "bin/cascadelab",
+    "cascadelab/__init__.py",
+    "cascadelab/book1/schema.py",
+    "cascadelab/cli.py",
+    "tests/fixtures/legacy_c10_budget.json"
+   ]
+  },
+  "relational": {
+   "tests": [
+    {
+     "test": "LabSource.test_registry_examples_run",
+     "outcome": "pass"
+    },
+    {
+     "test": "RelationalFuzz.test_comparison_reports_each_kind_of_disagreement",
+     "outcome": "pass"
+    },
+    {
+     "test": "RelationalFuzz.test_generator_and_enumeration_reproduce_the_fixture",
+     "outcome": "pass"
+    },
+    {
+     "test": "RelationalFuzz.test_generator_never_repeats_an_open_tuple",
+     "outcome": "pass"
+    },
+    {
+     "test": "RelationalFuzz.test_n_full_answer_on_fixture_seeds",
+     "outcome": "pass"
+    },
+    {
+     "test": "RelationalFuzz.test_planted_expectations_are_reported",
+     "outcome": "pass"
+    },
+    {
+     "test": "RelationalFuzz.test_planted_expectations_are_reported",
+     "outcome": "pass"
+    },
+    {
+     "test": "RelationalFuzz.test_planted_expectations_are_reported",
+     "outcome": "pass"
+    }
+   ],
+   "outcome": "pass",
+   "tested_digest": "7d756040bf78f677d285731175c59275b54c2120276f4173a786bb8da1d04402",
+   "digest_files": [
+    "bin/cascadelab",
+    "cascadelab/__init__.py",
+    "cascadelab/cli.py",
+    "cascadelab/directory/__init__.py",
+    "cascadelab/directory/build.py",
+    "cascadelab/env.py",
+    "cascadelab/finite/__init__.py",
+    "cascadelab/finite/relational.py",
+    "cascadelab/foundation.py",
+    "cascadelab/lean/__init__.py",
+    "cascadelab/lean/client.py",
+    "cascadelab/lean/relational.py",
+    "cascadelab/nchecks.py",
+    "cascadelab/registry.py",
+    "cascadelab/run.py",
+    "examples/relational_implication.json"
+   ]
+  },
+  "relational-fuzz": {
+   "tests": [
+    {
+     "test": "LabSource.test_registry_examples_run",
+     "outcome": "pass"
+    },
+    {
+     "test": "RelationalFuzz.test_comparison_reports_each_kind_of_disagreement",
+     "outcome": "pass"
+    },
+    {
+     "test": "RelationalFuzz.test_generator_and_enumeration_reproduce_the_fixture",
+     "outcome": "pass"
+    },
+    {
+     "test": "RelationalFuzz.test_generator_never_repeats_an_open_tuple",
+     "outcome": "pass"
+    },
+    {
+     "test": "RelationalFuzz.test_n_full_answer_on_fixture_seeds",
+     "outcome": "pass"
+    },
+    {
+     "test": "RelationalFuzz.test_planted_expectations_are_reported",
+     "outcome": "pass"
+    },
+    {
+     "test": "RelationalFuzz.test_planted_expectations_are_reported",
+     "outcome": "pass"
+    },
+    {
+     "test": "RelationalFuzz.test_planted_expectations_are_reported",
+     "outcome": "pass"
+    }
+   ],
+   "outcome": "pass",
+   "tested_digest": "61271580bd92786a5871e5c26473756c1af1109b75f6eaced6444f86e81fcc53",
+   "digest_files": [
+    "bin/cascadelab",
+    "cascadelab/__init__.py",
+    "cascadelab/cli.py",
+    "cascadelab/directory/__init__.py",
+    "cascadelab/directory/build.py",
+    "cascadelab/env.py",
+    "cascadelab/finite/__init__.py",
+    "cascadelab/finite/relational.py",
+    "cascadelab/finite/relational_gen.py",
+    "cascadelab/foundation.py",
+    "cascadelab/lean/__init__.py",
+    "cascadelab/lean/client.py",
+    "cascadelab/lean/relational.py",
+    "cascadelab/nchecks.py",
+    "cascadelab/registry.py",
+    "cascadelab/relational_fuzz.py",
+    "cascadelab/run.py",
+    "tests/fixtures/relational_fuzz/seeds_0_40.expected.json"
+   ]
+  },
+  "relational-enum": {
+   "tests": [
+    {
+     "test": "LabSource.test_registry_examples_run",
+     "outcome": "pass"
+    },
+    {
+     "test": "Relational.test_implication_example",
+     "outcome": "pass"
+    },
+    {
+     "test": "Relational.test_nondenoting_constant_makes_atom_false",
+     "outcome": "pass"
+    },
+    {
+     "test": "Relational.test_quantifier_over_domain",
+     "outcome": "pass"
+    },
+    {
+     "test": "Relational.test_upper_bound_supplied_not_assumed",
+     "outcome": "pass"
+    },
+    {
+     "test": "Relations.test_determined_by",
+     "outcome": "pass"
+    },
+    {
+     "test": "Relations.test_two_closures_agree",
+     "outcome": "pass"
+    }
+   ],
+   "outcome": "pass",
+   "tested_digest": "051f61e5870e99b83f038aa25f19870ba99c33a7f914413eb9cb99bd0e6665c7",
+   "digest_files": [
+    "bin/cascadelab",
+    "cascadelab/__init__.py",
+    "cascadelab/cli.py",
+    "cascadelab/finite/relational.py",
+    "cascadelab/finite/relations.py",
+    "examples/relational_implication.json"
+   ]
+  },
+  "history": {
+   "tests": [
+    {
+     "test": "History.test_group_key_and_coarsest_partition",
+     "outcome": "pass"
+    },
+    {
+     "test": "History.test_listed_encoding_shape",
+     "outcome": "pass"
+    },
+    {
+     "test": "History.test_log_does_not_determine_final_key",
+     "outcome": "pass"
+    },
+    {
+     "test": "History.test_methods_agree_exhaustively_small",
+     "outcome": "pass"
+    },
+    {
+     "test": "LabSource.test_registry_examples_run",
+     "outcome": "pass"
+    }
+   ],
+   "outcome": "pass",
+   "tested_digest": "c1bda09ea9af9d53eb7a92041a1f464f85a1bdf5678d980445cc9df67a19493e",
+   "digest_files": [
+    "bin/cascadelab",
+    "cascadelab/__init__.py",
+    "cascadelab/cli.py",
+    "cascadelab/finite/history.py"
+   ]
+  },
+  "observability": {
+   "tests": [
+    {
+     "test": "LabSource.test_registry_examples_run",
+     "outcome": "pass"
+    },
+    {
+     "test": "Observability.test_adverse_control_jordan_pbh_diagnostic_is_not_trusted",
+     "outcome": "pass"
+    },
+    {
+     "test": "Observability.test_exact_modes_and_invalid_specs",
+     "outcome": "pass"
+    },
+    {
+     "test": "Observability.test_full_answer_fixtures",
+     "outcome": "pass"
+    },
+    {
+     "test": "Observability.test_full_answer_fixtures",
+     "outcome": "pass"
+    },
+    {
+     "test": "Observability.test_full_answer_fixtures",
+     "outcome": "pass"
+    },
+    {
+     "test": "Observability.test_full_answer_fixtures",
+     "outcome": "pass"
+    },
+    {
+     "test": "Observability.test_full_answer_fixtures",
+     "outcome": "pass"
+    },
+    {
+     "test": "Observability.test_full_answer_fixtures",
+     "outcome": "pass"
+    },
+    {
+     "test": "Observability.test_routes_agree_on_random_rational_systems",
+     "outcome": "pass"
+    },
+    {
+     "test": "Observability.test_routes_agree_on_random_rational_systems",
+     "outcome": "pass"
+    },
+    {
+     "test": "Observability.test_routes_agree_on_random_rational_systems",
+     "outcome": "pass"
+    },
+    {
+     "test": "Observability.test_routes_agree_on_random_rational_systems",
+     "outcome": "pass"
+    },
+    {
+     "test": "Observability.test_routes_agree_on_random_rational_systems",
+     "outcome": "pass"
+    },
+    {
+     "test": "Observability.test_routes_agree_on_random_rational_systems",
+     "outcome": "pass"
+    },
+    {
+     "test": "Observability.test_routes_agree_on_random_rational_systems",
+     "outcome": "pass"
+    },
+    {
+     "test": "Observability.test_routes_agree_on_random_rational_systems",
+     "outcome": "pass"
+    },
+    {
+     "test": "Observability.test_routes_agree_on_random_rational_systems",
+     "outcome": "pass"
+    },
+    {
+     "test": "Observability.test_routes_agree_on_random_rational_systems",
+     "outcome": "pass"
+    },
+    {
+     "test": "Observability.test_routes_agree_on_random_rational_systems",
+     "outcome": "pass"
+    },
+    {
+     "test": "Observability.test_routes_agree_on_random_rational_systems",
+     "outcome": "pass"
+    },
+    {
+     "test": "Observability.test_routes_agree_on_random_rational_systems",
+     "outcome": "pass"
+    },
+    {
+     "test": "Observability.test_routes_agree_on_random_rational_systems",
+     "outcome": "pass"
+    },
+    {
+     "test": "Observability.test_routes_agree_on_random_rational_systems",
+     "outcome": "pass"
+    },
+    {
+     "test": "Observability.test_routes_agree_on_random_rational_systems",
+     "outcome": "pass"
+    },
+    {
+     "test": "Observability.test_routes_agree_on_random_rational_systems",
+     "outcome": "pass"
+    },
+    {
+     "test": "Observability.test_routes_agree_on_random_rational_systems",
+     "outcome": "pass"
+    },
+    {
+     "test": "Observability.test_routes_agree_on_random_rational_systems",
+     "outcome": "pass"
+    },
+    {
+     "test": "Observability.test_routes_agree_on_random_rational_systems",
+     "outcome": "pass"
+    },
+    {
+     "test": "Observability.test_routes_agree_on_random_rational_systems",
+     "outcome": "pass"
+    },
+    {
+     "test": "Observability.test_routes_agree_on_random_rational_systems",
+     "outcome": "pass"
+    },
+    {
+     "test": "Observability.test_routes_agree_on_random_rational_systems",
+     "outcome": "pass"
+    },
+    {
+     "test": "Observability.test_routes_agree_on_random_rational_systems",
+     "outcome": "pass"
+    },
+    {
+     "test": "Observability.test_routes_agree_on_random_rational_systems",
+     "outcome": "pass"
+    },
+    {
+     "test": "Observability.test_routes_agree_on_random_rational_systems",
+     "outcome": "pass"
+    },
+    {
+     "test": "Observability.test_routes_agree_on_random_rational_systems",
+     "outcome": "pass"
+    },
+    {
+     "test": "Observability.test_routes_agree_on_random_rational_systems",
+     "outcome": "pass"
+    },
+    {
+     "test": "Observability.test_routes_agree_on_random_rational_systems",
+     "outcome": "pass"
+    },
+    {
+     "test": "Observability.test_routes_agree_on_random_rational_systems",
+     "outcome": "pass"
+    },
+    {
+     "test": "Observability.test_routes_agree_on_random_rational_systems",
+     "outcome": "pass"
+    },
+    {
+     "test": "Observability.test_routes_agree_on_random_rational_systems",
+     "outcome": "pass"
+    },
+    {
+     "test": "Observability.test_routes_agree_on_random_rational_systems",
+     "outcome": "pass"
+    },
+    {
+     "test": "Observability.test_routes_agree_on_random_rational_systems",
+     "outcome": "pass"
+    },
+    {
+     "test": "Observability.test_routes_agree_on_random_rational_systems",
+     "outcome": "pass"
+    },
+    {
+     "test": "Observability.test_routes_agree_on_random_rational_systems",
+     "outcome": "pass"
+    },
+    {
+     "test": "Observability.test_routes_agree_on_random_rational_systems",
+     "outcome": "pass"
+    },
+    {
+     "test": "Observability.test_routes_agree_on_random_rational_systems",
+     "outcome": "pass"
+    },
+    {
+     "test": "Observability.test_routes_agree_on_random_rational_systems",
+     "outcome": "pass"
+    },
+    {
+     "test": "Observability.test_routes_agree_on_random_rational_systems",
+     "outcome": "pass"
+    },
+    {
+     "test": "Observability.test_routes_agree_on_random_rational_systems",
+     "outcome": "pass"
+    },
+    {
+     "test": "Observability.test_routes_agree_on_random_rational_systems",
+     "outcome": "pass"
+    },
+    {
+     "test": "Observability.test_routes_agree_on_random_rational_systems",
+     "outcome": "pass"
+    },
+    {
+     "test": "Observability.test_routes_agree_on_random_rational_systems",
+     "outcome": "pass"
+    },
+    {
+     "test": "Observability.test_routes_agree_on_random_rational_systems",
+     "outcome": "pass"
+    },
+    {
+     "test": "Observability.test_routes_agree_on_random_rational_systems",
+     "outcome": "pass"
+    },
+    {
+     "test": "Observability.test_routes_agree_on_random_rational_systems",
+     "outcome": "pass"
+    },
+    {
+     "test": "Observability.test_routes_agree_on_random_rational_systems",
+     "outcome": "pass"
+    },
+    {
+     "test": "Observability.test_routes_agree_on_random_rational_systems",
+     "outcome": "pass"
+    },
+    {
+     "test": "Observability.test_routes_agree_on_random_rational_systems",
+     "outcome": "pass"
+    },
+    {
+     "test": "Observability.test_routes_agree_on_random_rational_systems",
+     "outcome": "pass"
+    },
+    {
+     "test": "Observability.test_routes_agree_on_random_rational_systems",
+     "outcome": "pass"
+    },
+    {
+     "test": "Observability.test_routes_agree_on_random_rational_systems",
+     "outcome": "pass"
+    },
+    {
+     "test": "Observability.test_routes_agree_on_random_rational_systems",
+     "outcome": "pass"
+    },
+    {
+     "test": "Observability.test_routes_agree_on_random_rational_systems",
+     "outcome": "pass"
+    },
+    {
+     "test": "Observability.test_routes_agree_on_random_rational_systems",
+     "outcome": "pass"
+    },
+    {
+     "test": "Observability.test_routes_agree_on_random_rational_systems",
+     "outcome": "pass"
+    },
+    {
+     "test": "Observability.test_routes_agree_on_random_rational_systems",
+     "outcome": "pass"
+    },
+    {
+     "test": "Observability.test_routes_agree_on_random_rational_systems",
+     "outcome": "pass"
+    },
+    {
+     "test": "Observability.test_routes_agree_on_random_rational_systems",
+     "outcome": "pass"
+    },
+    {
+     "test": "Observability.test_routes_agree_on_random_rational_systems",
+     "outcome": "pass"
+    },
+    {
+     "test": "Observability.test_routes_agree_on_random_rational_systems",
+     "outcome": "pass"
+    },
+    {
+     "test": "Observability.test_routes_agree_on_random_rational_systems",
+     "outcome": "pass"
+    },
+    {
+     "test": "Observability.test_routes_agree_on_random_rational_systems",
+     "outcome": "pass"
+    },
+    {
+     "test": "Observability.test_routes_agree_on_random_rational_systems",
+     "outcome": "pass"
+    },
+    {
+     "test": "Observability.test_routes_agree_on_random_rational_systems",
+     "outcome": "pass"
+    },
+    {
+     "test": "Observability.test_routes_agree_on_random_rational_systems",
+     "outcome": "pass"
+    },
+    {
+     "test": "Observability.test_routes_agree_on_random_rational_systems",
+     "outcome": "pass"
+    },
+    {
+     "test": "Observability.test_routes_agree_on_random_rational_systems",
+     "outcome": "pass"
+    },
+    {
+     "test": "Observability.test_routes_agree_on_random_rational_systems",
+     "outcome": "pass"
+    },
+    {
+     "test": "Observability.test_routes_agree_on_random_rational_systems",
+     "outcome": "pass"
+    },
+    {
+     "test": "Observability.test_routes_agree_on_random_rational_systems",
+     "outcome": "pass"
+    },
+    {
+     "test": "Observability.test_routes_agree_on_random_rational_systems",
+     "outcome": "pass"
+    },
+    {
+     "test": "Observability.test_routes_agree_on_random_rational_systems",
+     "outcome": "pass"
+    },
+    {
+     "test": "Observability.test_routes_agree_on_random_rational_systems",
+     "outcome": "pass"
+    },
+    {
+     "test": "Observability.test_routes_agree_on_random_rational_systems",
+     "outcome": "pass"
+    },
+    {
+     "test": "Observability.test_routes_agree_on_random_rational_systems",
+     "outcome": "pass"
+    },
+    {
+     "test": "Observability.test_routes_agree_on_random_rational_systems",
+     "outcome": "pass"
+    },
+    {
+     "test": "Observability.test_routes_agree_on_random_rational_systems",
+     "outcome": "pass"
+    },
+    {
+     "test": "Observability.test_routes_agree_on_random_rational_systems",
+     "outcome": "pass"
+    },
+    {
+     "test": "Observability.test_routes_agree_on_random_rational_systems",
+     "outcome": "pass"
+    },
+    {
+     "test": "Observability.test_routes_agree_on_random_rational_systems",
+     "outcome": "pass"
+    },
+    {
+     "test": "Observability.test_routes_agree_on_random_rational_systems",
+     "outcome": "pass"
+    },
+    {
+     "test": "Observability.test_routes_agree_on_random_rational_systems",
+     "outcome": "pass"
+    },
+    {
+     "test": "Observability.test_routes_agree_on_random_rational_systems",
+     "outcome": "pass"
+    },
+    {
+     "test": "Observability.test_routes_agree_on_random_rational_systems",
+     "outcome": "pass"
+    },
+    {
+     "test": "Observability.test_routes_agree_on_random_rational_systems",
+     "outcome": "pass"
+    },
+    {
+     "test": "Observability.test_routes_agree_on_random_rational_systems",
+     "outcome": "pass"
+    },
+    {
+     "test": "Observability.test_routes_agree_on_random_rational_systems",
+     "outcome": "pass"
+    },
+    {
+     "test": "Observability.test_routes_agree_on_random_rational_systems",
+     "outcome": "pass"
+    },
+    {
+     "test": "Observability.test_routes_agree_on_random_rational_systems",
+     "outcome": "pass"
+    },
+    {
+     "test": "Observability.test_routes_agree_on_random_rational_systems",
+     "outcome": "pass"
+    },
+    {
+     "test": "Observability.test_routes_agree_on_random_rational_systems",
+     "outcome": "pass"
+    },
+    {
+     "test": "Observability.test_routes_agree_on_random_rational_systems",
+     "outcome": "pass"
+    },
+    {
+     "test": "Observability.test_routes_agree_on_random_rational_systems",
+     "outcome": "pass"
+    },
+    {
+     "test": "Observability.test_routes_agree_on_random_rational_systems",
+     "outcome": "pass"
+    },
+    {
+     "test": "Observability.test_routes_agree_on_random_rational_systems",
+     "outcome": "pass"
+    },
+    {
+     "test": "Observability.test_routes_agree_on_random_rational_systems",
+     "outcome": "pass"
+    },
+    {
+     "test": "Observability.test_routes_agree_on_random_rational_systems",
+     "outcome": "pass"
+    },
+    {
+     "test": "Observability.test_routes_agree_on_random_rational_systems",
+     "outcome": "pass"
+    },
+    {
+     "test": "Observability.test_routes_agree_on_random_rational_systems",
+     "outcome": "pass"
+    },
+    {
+     "test": "Observability.test_routes_agree_on_random_rational_systems",
+     "outcome": "pass"
+    },
+    {
+     "test": "Observability.test_routes_agree_on_random_rational_systems",
+     "outcome": "pass"
+    },
+    {
+     "test": "Observability.test_routes_agree_on_random_rational_systems",
+     "outcome": "pass"
+    },
+    {
+     "test": "Observability.test_routes_agree_on_random_rational_systems",
+     "outcome": "pass"
+    },
+    {
+     "test": "Observability.test_routes_agree_on_random_rational_systems",
+     "outcome": "pass"
+    },
+    {
+     "test": "Observability.test_routes_agree_on_random_rational_systems",
+     "outcome": "pass"
+    },
+    {
+     "test": "Observability.test_routes_agree_on_random_rational_systems",
+     "outcome": "pass"
+    },
+    {
+     "test": "Observability.test_routes_agree_on_random_rational_systems",
+     "outcome": "pass"
+    },
+    {
+     "test": "Observability.test_routes_agree_on_random_rational_systems",
+     "outcome": "pass"
+    },
+    {
+     "test": "Observability.test_routes_agree_on_random_rational_systems",
+     "outcome": "pass"
+    },
+    {
+     "test": "Observability.test_routes_agree_on_random_rational_systems",
+     "outcome": "pass"
+    },
+    {
+     "test": "Observability.test_routes_agree_on_random_rational_systems",
+     "outcome": "pass"
+    },
+    {
+     "test": "Observability.test_routes_agree_on_random_rational_systems",
+     "outcome": "pass"
+    },
+    {
+     "test": "Observability.test_routes_agree_on_random_rational_systems",
+     "outcome": "pass"
+    },
+    {
+     "test": "Observability.test_routes_agree_on_random_rational_systems",
+     "outcome": "pass"
+    },
+    {
+     "test": "Observability.test_routes_agree_on_random_rational_systems",
+     "outcome": "pass"
+    },
+    {
+     "test": "Observability.test_routes_agree_on_random_rational_systems",
+     "outcome": "pass"
+    },
+    {
+     "test": "Observability.test_routes_agree_on_random_rational_systems",
+     "outcome": "pass"
+    },
+    {
+     "test": "Observability.test_routes_agree_on_random_rational_systems",
+     "outcome": "pass"
+    },
+    {
+     "test": "Observability.test_routes_agree_on_random_rational_systems",
+     "outcome": "pass"
+    },
+    {
+     "test": "Observability.test_routes_agree_on_random_rational_systems",
+     "outcome": "pass"
+    },
+    {
+     "test": "Observability.test_routes_agree_on_random_rational_systems",
+     "outcome": "pass"
+    },
+    {
+     "test": "Observability.test_routes_agree_on_random_rational_systems",
+     "outcome": "pass"
+    },
+    {
+     "test": "Observability.test_routes_agree_on_random_rational_systems",
+     "outcome": "pass"
+    },
+    {
+     "test": "Observability.test_routes_agree_on_random_rational_systems",
+     "outcome": "pass"
+    },
+    {
+     "test": "Observability.test_routes_agree_on_random_rational_systems",
+     "outcome": "pass"
+    },
+    {
+     "test": "Observability.test_routes_agree_on_random_rational_systems",
+     "outcome": "pass"
+    },
+    {
+     "test": "Observability.test_routes_agree_on_random_rational_systems",
+     "outcome": "pass"
+    },
+    {
+     "test": "Observability.test_routes_agree_on_random_rational_systems",
+     "outcome": "pass"
+    },
+    {
+     "test": "Observability.test_routes_agree_on_random_rational_systems",
+     "outcome": "pass"
+    },
+    {
+     "test": "Observability.test_routes_agree_on_random_rational_systems",
+     "outcome": "pass"
+    },
+    {
+     "test": "Observability.test_routes_agree_on_random_rational_systems",
+     "outcome": "pass"
+    },
+    {
+     "test": "Observability.test_routes_agree_on_random_rational_systems",
+     "outcome": "pass"
+    },
+    {
+     "test": "Observability.test_routes_agree_on_random_rational_systems",
+     "outcome": "pass"
+    },
+    {
+     "test": "Observability.test_routes_agree_on_random_rational_systems",
+     "outcome": "pass"
+    },
+    {
+     "test": "Observability.test_routes_agree_on_random_rational_systems",
+     "outcome": "pass"
+    },
+    {
+     "test": "Observability.test_routes_agree_on_random_rational_systems",
+     "outcome": "pass"
+    },
+    {
+     "test": "Observability.test_routes_agree_on_random_rational_systems",
+     "outcome": "pass"
+    },
+    {
+     "test": "Observability.test_routes_agree_on_random_rational_systems",
+     "outcome": "pass"
+    },
+    {
+     "test": "Observability.test_routes_agree_on_random_rational_systems",
+     "outcome": "pass"
+    },
+    {
+     "test": "Observability.test_routes_agree_on_random_rational_systems",
+     "outcome": "pass"
+    },
+    {
+     "test": "Observability.test_routes_agree_on_random_rational_systems",
+     "outcome": "pass"
+    },
+    {
+     "test": "Observability.test_routes_agree_on_random_rational_systems",
+     "outcome": "pass"
+    },
+    {
+     "test": "Observability.test_routes_agree_on_random_rational_systems",
+     "outcome": "pass"
+    },
+    {
+     "test": "Observability.test_routes_agree_on_random_rational_systems",
+     "outcome": "pass"
+    },
+    {
+     "test": "Observability.test_routes_agree_on_random_rational_systems",
+     "outcome": "pass"
+    },
+    {
+     "test": "Observability.test_routes_agree_on_random_rational_systems",
+     "outcome": "pass"
+    },
+    {
+     "test": "Observability.test_routes_agree_on_random_rational_systems",
+     "outcome": "pass"
+    },
+    {
+     "test": "Observability.test_routes_agree_on_random_rational_systems",
+     "outcome": "pass"
+    },
+    {
+     "test": "Observability.test_routes_agree_on_random_rational_systems",
+     "outcome": "pass"
+    },
+    {
+     "test": "Observability.test_routes_agree_on_random_rational_systems",
+     "outcome": "pass"
+    },
+    {
+     "test": "Observability.test_routes_agree_on_random_rational_systems",
+     "outcome": "pass"
+    },
+    {
+     "test": "Observability.test_routes_agree_on_random_rational_systems",
+     "outcome": "pass"
+    },
+    {
+     "test": "Observability.test_routes_agree_on_random_rational_systems",
+     "outcome": "pass"
+    },
+    {
+     "test": "Observability.test_routes_agree_on_random_rational_systems",
+     "outcome": "pass"
+    },
+    {
+     "test": "Observability.test_routes_agree_on_random_rational_systems",
+     "outcome": "pass"
+    },
+    {
+     "test": "Observability.test_routes_agree_on_random_rational_systems",
+     "outcome": "pass"
+    },
+    {
+     "test": "Observability.test_routes_agree_on_random_rational_systems",
+     "outcome": "pass"
+    },
+    {
+     "test": "Observability.test_routes_agree_on_random_rational_systems",
+     "outcome": "pass"
+    },
+    {
+     "test": "Observability.test_routes_agree_on_random_rational_systems",
+     "outcome": "pass"
+    },
+    {
+     "test": "Observability.test_routes_agree_on_random_rational_systems",
+     "outcome": "pass"
+    },
+    {
+     "test": "Observability.test_routes_agree_on_random_rational_systems",
+     "outcome": "pass"
+    },
+    {
+     "test": "Observability.test_routes_agree_on_random_rational_systems",
+     "outcome": "pass"
+    },
+    {
+     "test": "Observability.test_routes_agree_on_random_rational_systems",
+     "outcome": "pass"
+    },
+    {
+     "test": "Observability.test_routes_agree_on_random_rational_systems",
+     "outcome": "pass"
+    },
+    {
+     "test": "Observability.test_routes_agree_on_random_rational_systems",
+     "outcome": "pass"
+    },
+    {
+     "test": "Observability.test_routes_agree_on_random_rational_systems",
+     "outcome": "pass"
+    },
+    {
+     "test": "Observability.test_routes_agree_on_random_rational_systems",
+     "outcome": "pass"
+    },
+    {
+     "test": "Observability.test_routes_agree_on_random_rational_systems",
+     "outcome": "pass"
+    },
+    {
+     "test": "Observability.test_routes_agree_on_random_rational_systems",
+     "outcome": "pass"
+    },
+    {
+     "test": "Observability.test_routes_agree_on_random_rational_systems",
+     "outcome": "pass"
+    },
+    {
+     "test": "Observability.test_routes_agree_on_random_rational_systems",
+     "outcome": "pass"
+    },
+    {
+     "test": "Observability.test_routes_agree_on_random_rational_systems",
+     "outcome": "pass"
+    },
+    {
+     "test": "Observability.test_routes_agree_on_random_rational_systems",
+     "outcome": "pass"
+    },
+    {
+     "test": "Observability.test_routes_agree_on_random_rational_systems",
+     "outcome": "pass"
+    },
+    {
+     "test": "Observability.test_routes_agree_on_random_rational_systems",
+     "outcome": "pass"
+    },
+    {
+     "test": "Observability.test_routes_agree_on_random_rational_systems",
+     "outcome": "pass"
+    },
+    {
+     "test": "Observability.test_routes_agree_on_random_rational_systems",
+     "outcome": "pass"
+    },
+    {
+     "test": "Observability.test_routes_agree_on_random_rational_systems",
+     "outcome": "pass"
+    },
+    {
+     "test": "Observability.test_routes_agree_on_random_rational_systems",
+     "outcome": "pass"
+    },
+    {
+     "test": "Observability.test_routes_agree_on_random_rational_systems",
+     "outcome": "pass"
+    },
+    {
+     "test": "Observability.test_routes_agree_on_random_rational_systems",
+     "outcome": "pass"
+    },
+    {
+     "test": "Observability.test_routes_agree_on_random_rational_systems",
+     "outcome": "pass"
+    },
+    {
+     "test": "Observability.test_routes_agree_on_random_rational_systems",
+     "outcome": "pass"
+    },
+    {
+     "test": "Observability.test_routes_agree_on_random_rational_systems",
+     "outcome": "pass"
+    },
+    {
+     "test": "Observability.test_routes_agree_on_random_rational_systems",
+     "outcome": "pass"
+    },
+    {
+     "test": "Observability.test_routes_agree_on_random_rational_systems",
+     "outcome": "pass"
+    },
+    {
+     "test": "Observability.test_routes_agree_on_random_rational_systems",
+     "outcome": "pass"
+    },
+    {
+     "test": "Observability.test_routes_agree_on_random_rational_systems",
+     "outcome": "pass"
+    },
+    {
+     "test": "Observability.test_routes_agree_on_random_rational_systems",
+     "outcome": "pass"
+    },
+    {
+     "test": "Observability.test_routes_agree_on_random_rational_systems",
+     "outcome": "pass"
+    },
+    {
+     "test": "Observability.test_routes_agree_on_random_rational_systems",
+     "outcome": "pass"
+    },
+    {
+     "test": "Observability.test_routes_agree_on_random_rational_systems",
+     "outcome": "pass"
+    },
+    {
+     "test": "Observability.test_routes_agree_on_random_rational_systems",
+     "outcome": "pass"
+    },
+    {
+     "test": "Observability.test_routes_agree_on_random_rational_systems",
+     "outcome": "pass"
+    },
+    {
+     "test": "Observability.test_routes_agree_on_random_rational_systems",
+     "outcome": "pass"
+    },
+    {
+     "test": "Observability.test_routes_agree_on_random_rational_systems",
+     "outcome": "pass"
+    },
+    {
+     "test": "Observability.test_routes_agree_on_random_rational_systems",
+     "outcome": "pass"
+    },
+    {
+     "test": "Observability.test_routes_agree_on_random_rational_systems",
+     "outcome": "pass"
+    },
+    {
+     "test": "Observability.test_routes_agree_on_random_rational_systems",
+     "outcome": "pass"
+    },
+    {
+     "test": "Observability.test_routes_agree_on_random_rational_systems",
+     "outcome": "pass"
+    },
+    {
+     "test": "Observability.test_routes_agree_on_random_rational_systems",
+     "outcome": "pass"
+    },
+    {
+     "test": "Observability.test_routes_agree_on_random_rational_systems",
+     "outcome": "pass"
+    },
+    {
+     "test": "Observability.test_routes_agree_on_random_rational_systems",
+     "outcome": "pass"
+    },
+    {
+     "test": "Observability.test_routes_agree_on_random_rational_systems",
+     "outcome": "pass"
+    },
+    {
+     "test": "Observability.test_routes_agree_on_random_rational_systems",
+     "outcome": "pass"
+    },
+    {
+     "test": "Observability.test_routes_agree_on_random_rational_systems",
+     "outcome": "pass"
+    },
+    {
+     "test": "Observability.test_routes_agree_on_random_rational_systems",
+     "outcome": "pass"
+    },
+    {
+     "test": "Observability.test_routes_agree_on_random_rational_systems",
+     "outcome": "pass"
+    },
+    {
+     "test": "Observability.test_routes_agree_on_random_rational_systems",
+     "outcome": "pass"
+    },
+    {
+     "test": "Observability.test_routes_agree_on_random_rational_systems",
+     "outcome": "pass"
+    },
+    {
+     "test": "Observability.test_routes_agree_on_random_rational_systems",
+     "outcome": "pass"
+    },
+    {
+     "test": "Observability.test_routes_agree_on_random_rational_systems",
+     "outcome": "pass"
+    },
+    {
+     "test": "Observability.test_routes_agree_on_random_rational_systems",
+     "outcome": "pass"
+    },
+    {
+     "test": "Observability.test_routes_agree_on_random_rational_systems",
+     "outcome": "pass"
+    },
+    {
+     "test": "Observability.test_routes_agree_on_random_rational_systems",
+     "outcome": "pass"
+    },
+    {
+     "test": "Observability.test_routes_agree_on_random_rational_systems",
+     "outcome": "pass"
+    },
+    {
+     "test": "Observability.test_routes_agree_on_random_rational_systems",
+     "outcome": "pass"
+    },
+    {
+     "test": "Observability.test_routes_agree_on_random_rational_systems",
+     "outcome": "pass"
+    },
+    {
+     "test": "Observability.test_routes_agree_on_random_rational_systems",
+     "outcome": "pass"
+    },
+    {
+     "test": "Observability.test_routes_agree_on_random_rational_systems",
+     "outcome": "pass"
+    },
+    {
+     "test": "Observability.test_routes_agree_on_random_rational_systems",
+     "outcome": "pass"
+    },
+    {
+     "test": "Observability.test_routes_agree_on_random_rational_systems",
+     "outcome": "pass"
+    },
+    {
+     "test": "Observability.test_routes_agree_on_random_rational_systems",
+     "outcome": "pass"
+    },
+    {
+     "test": "Observability.test_routes_agree_on_random_rational_systems",
+     "outcome": "pass"
+    },
+    {
+     "test": "Observability.test_routes_agree_on_random_rational_systems",
+     "outcome": "pass"
+    },
+    {
+     "test": "Observability.test_routes_agree_on_random_rational_systems",
+     "outcome": "pass"
+    },
+    {
+     "test": "Observability.test_routes_agree_on_random_rational_systems",
+     "outcome": "pass"
+    },
+    {
+     "test": "Observability.test_routes_agree_on_random_rational_systems",
+     "outcome": "pass"
+    },
+    {
+     "test": "Observability.test_routes_agree_on_random_rational_systems",
+     "outcome": "pass"
+    },
+    {
+     "test": "Observability.test_routes_agree_on_random_rational_systems",
+     "outcome": "pass"
+    },
+    {
+     "test": "Observability.test_routes_agree_on_random_rational_systems",
+     "outcome": "pass"
+    },
+    {
+     "test": "Observability.test_routes_agree_on_random_rational_systems",
+     "outcome": "pass"
+    },
+    {
+     "test": "Observability.test_routes_agree_on_random_rational_systems",
+     "outcome": "pass"
+    },
+    {
+     "test": "Observability.test_routes_agree_on_random_rational_systems",
+     "outcome": "pass"
+    },
+    {
+     "test": "Observability.test_routes_agree_on_random_rational_systems",
+     "outcome": "pass"
+    },
+    {
+     "test": "Observability.test_routes_agree_on_random_rational_systems",
+     "outcome": "pass"
+    },
+    {
+     "test": "Observability.test_routes_agree_on_random_rational_systems",
+     "outcome": "pass"
+    },
+    {
+     "test": "Observability.test_routes_agree_on_random_rational_systems",
+     "outcome": "pass"
+    },
+    {
+     "test": "Observability.test_routes_agree_on_random_rational_systems",
+     "outcome": "pass"
+    },
+    {
+     "test": "Observability.test_routes_agree_on_random_rational_systems",
+     "outcome": "pass"
+    },
+    {
+     "test": "Observability.test_routes_agree_on_random_rational_systems",
+     "outcome": "pass"
+    },
+    {
+     "test": "Observability.test_routes_agree_on_random_rational_systems",
+     "outcome": "pass"
+    },
+    {
+     "test": "Observability.test_routes_agree_on_random_rational_systems",
+     "outcome": "pass"
+    },
+    {
+     "test": "Observability.test_routes_agree_on_random_rational_systems",
+     "outcome": "pass"
+    },
+    {
+     "test": "Observability.test_routes_agree_on_random_rational_systems",
+     "outcome": "pass"
+    },
+    {
+     "test": "Observability.test_routes_agree_on_random_rational_systems",
+     "outcome": "pass"
+    },
+    {
+     "test": "Observability.test_routes_agree_on_random_rational_systems",
+     "outcome": "pass"
+    },
+    {
+     "test": "Observability.test_routes_agree_on_random_rational_systems",
+     "outcome": "pass"
+    },
+    {
+     "test": "Observability.test_routes_agree_on_random_rational_systems",
+     "outcome": "pass"
+    },
+    {
+     "test": "Observability.test_routes_agree_on_random_rational_systems",
+     "outcome": "pass"
+    },
+    {
+     "test": "Observability.test_routes_agree_on_random_rational_systems",
+     "outcome": "pass"
+    },
+    {
+     "test": "Observability.test_routes_agree_on_random_rational_systems",
+     "outcome": "pass"
+    },
+    {
+     "test": "Observability.test_routes_agree_on_random_rational_systems",
+     "outcome": "pass"
+    },
+    {
+     "test": "Observability.test_routes_agree_on_random_rational_systems",
+     "outcome": "pass"
+    },
+    {
+     "test": "Observability.test_routes_agree_on_random_rational_systems",
+     "outcome": "pass"
+    },
+    {
+     "test": "Observability.test_routes_agree_on_random_rational_systems",
+     "outcome": "pass"
+    },
+    {
+     "test": "Observability.test_routes_agree_on_random_rational_systems",
+     "outcome": "pass"
+    },
+    {
+     "test": "Observability.test_routes_agree_on_random_rational_systems",
+     "outcome": "pass"
+    },
+    {
+     "test": "Observability.test_routes_agree_on_random_rational_systems",
+     "outcome": "pass"
+    },
+    {
+     "test": "Observability.test_routes_agree_on_random_rational_systems",
+     "outcome": "pass"
+    },
+    {
+     "test": "Observability.test_routes_agree_on_random_rational_systems",
+     "outcome": "pass"
+    },
+    {
+     "test": "Observability.test_routes_agree_on_random_rational_systems",
+     "outcome": "pass"
+    },
+    {
+     "test": "Observability.test_routes_agree_on_random_rational_systems",
+     "outcome": "pass"
+    },
+    {
+     "test": "Observability.test_routes_agree_on_random_rational_systems",
+     "outcome": "pass"
+    },
+    {
+     "test": "Observability.test_routes_agree_on_random_rational_systems",
+     "outcome": "pass"
+    },
+    {
+     "test": "Observability.test_routes_agree_on_random_rational_systems",
+     "outcome": "pass"
+    },
+    {
+     "test": "Observability.test_routes_agree_on_random_rational_systems",
+     "outcome": "pass"
+    },
+    {
+     "test": "Observability.test_routes_agree_on_random_rational_systems",
+     "outcome": "pass"
+    },
+    {
+     "test": "Observability.test_routes_agree_on_random_rational_systems",
+     "outcome": "pass"
+    },
+    {
+     "test": "Observability.test_routes_agree_on_random_rational_systems",
+     "outcome": "pass"
+    },
+    {
+     "test": "Observability.test_routes_agree_on_random_rational_systems",
+     "outcome": "pass"
+    },
+    {
+     "test": "Observability.test_routes_agree_on_random_rational_systems",
+     "outcome": "pass"
+    },
+    {
+     "test": "Observability.test_routes_agree_on_random_rational_systems",
+     "outcome": "pass"
+    },
+    {
+     "test": "Observability.test_routes_agree_on_random_rational_systems",
+     "outcome": "pass"
+    },
+    {
+     "test": "Observability.test_routes_agree_on_random_rational_systems",
+     "outcome": "pass"
+    },
+    {
+     "test": "Observability.test_routes_agree_on_random_rational_systems",
+     "outcome": "pass"
+    },
+    {
+     "test": "Observability.test_routes_agree_on_random_rational_systems",
+     "outcome": "pass"
+    },
+    {
+     "test": "Observability.test_routes_agree_on_random_rational_systems",
+     "outcome": "pass"
+    },
+    {
+     "test": "Observability.test_routes_agree_on_random_rational_systems",
+     "outcome": "pass"
+    },
+    {
+     "test": "Observability.test_routes_agree_on_random_rational_systems",
+     "outcome": "pass"
+    },
+    {
+     "test": "Observability.test_routes_agree_on_random_rational_systems",
+     "outcome": "pass"
+    },
+    {
+     "test": "Observability.test_routes_agree_on_random_rational_systems",
+     "outcome": "pass"
+    },
+    {
+     "test": "Observability.test_routes_agree_on_random_rational_systems",
+     "outcome": "pass"
+    },
+    {
+     "test": "Observability.test_routes_agree_on_random_rational_systems",
+     "outcome": "pass"
+    },
+    {
+     "test": "Observability.test_routes_agree_on_random_rational_systems",
+     "outcome": "pass"
+    },
+    {
+     "test": "Observability.test_routes_agree_on_random_rational_systems",
+     "outcome": "pass"
+    },
+    {
+     "test": "Observability.test_routes_agree_on_random_rational_systems",
+     "outcome": "pass"
+    },
+    {
+     "test": "Observability.test_routes_agree_on_random_rational_systems",
+     "outcome": "pass"
+    },
+    {
+     "test": "Observability.test_routes_agree_on_random_rational_systems",
+     "outcome": "pass"
+    },
+    {
+     "test": "Observability.test_routes_agree_on_random_rational_systems",
+     "outcome": "pass"
+    },
+    {
+     "test": "Observability.test_routes_agree_on_random_rational_systems",
+     "outcome": "pass"
+    },
+    {
+     "test": "Observability.test_routes_agree_on_random_rational_systems",
+     "outcome": "pass"
+    },
+    {
+     "test": "Observability.test_routes_agree_on_random_rational_systems",
+     "outcome": "pass"
+    },
+    {
+     "test": "Observability.test_routes_agree_on_random_rational_systems",
+     "outcome": "pass"
+    },
+    {
+     "test": "Observability.test_routes_agree_on_random_rational_systems",
+     "outcome": "pass"
+    },
+    {
+     "test": "Observability.test_routes_agree_on_random_rational_systems",
+     "outcome": "pass"
+    },
+    {
+     "test": "Observability.test_routes_agree_on_random_rational_systems",
+     "outcome": "pass"
+    },
+    {
+     "test": "Observability.test_routes_agree_on_random_rational_systems",
+     "outcome": "pass"
+    },
+    {
+     "test": "Observability.test_routes_agree_on_random_rational_systems",
+     "outcome": "pass"
+    }
+   ],
+   "outcome": "pass",
+   "tested_digest": "23b0b1e5ea91c1ef697f0cca4f3975999725aa84fb315b9b531726d278602831",
+   "digest_files": [
+    "bin/cascadelab",
+    "cascadelab/__init__.py",
+    "cascadelab/cli.py",
+    "cascadelab/finite/observability.py",
+    "tests/fixtures/observability/irrational_mode.expected.json",
+    "tests/fixtures/observability/irrational_mode.json",
+    "tests/fixtures/observability/jordan_adverse.expected.json",
+    "tests/fixtures/observability/jordan_adverse.json",
+    "tests/fixtures/observability/rotation_observable.expected.json",
+    "tests/fixtures/observability/rotation_observable.json",
+    "tests/fixtures/observability/snapshot_vs_history_h1.expected.json",
+    "tests/fixtures/observability/snapshot_vs_history_h1.json",
+    "tests/fixtures/observability/snapshot_vs_history_h2.expected.json",
+    "tests/fixtures/observability/snapshot_vs_history_h2.json"
+   ]
+  },
+  "sql": {
+   "tests": [
+    {
+     "test": "LabSource.test_registry_examples_run",
+     "outcome": "pass"
+    },
+    {
+     "test": "SQLExperiments.test_custom_code_inputs_and_digest",
+     "outcome": "pass"
+    },
+    {
+     "test": "SQLExperiments.test_failed_statement_rolls_the_step_back",
+     "outcome": "pass"
+    },
+    {
+     "test": "SQLExperiments.test_full_answer_fixtures",
+     "outcome": "pass"
+    },
+    {
+     "test": "SQLExperiments.test_information_access_enforced",
+     "outcome": "pass"
+    },
+    {
+     "test": "SQLExperiments.test_mathematical_values_by_hand",
+     "outcome": "pass"
+    },
+    {
+     "test": "SQLExperiments.test_ordering_and_unperformed_expectation",
+     "outcome": "pass"
+    },
+    {
+     "test": "SQLExperiments.test_planted_separating_word_and_controls",
+     "outcome": "pass"
+    },
+    {
+     "test": "SQLExperiments.test_replay_and_diff",
+     "outcome": "pass"
+    }
+   ],
+   "outcome": "pass",
+   "tested_digest": "48143f510b2368fde23fd795062e6fc4858cf15c61921eabd141c6c80d42add2",
+   "digest_files": [
+    "bin/cascadelab",
+    "cascadelab/__init__.py",
+    "cascadelab/cli.py",
+    "cascadelab/sql/__init__.py",
+    "cascadelab/sql/core.py",
+    "examples/sql/cells.json",
+    "examples/sql/crossed.json",
+    "examples/sql/diagonal.json",
+    "examples/sql/halves_delete.json",
+    "examples/sql/halves_insert.json",
+    "examples/sql/leftjoin.json",
+    "examples/sql/leftjoin_identification_fails.json",
+    "tests/fixtures/sql/cells.expected.json",
+    "tests/fixtures/sql/halves_delete.expected.json",
+    "tests/fixtures/sql/halves_delete.explore.expected.json",
+    "tests/fixtures/sql/halves_delete__crossed.expected.json",
+    "tests/fixtures/sql/halves_delete__diagonal.expected.json",
+    "tests/fixtures/sql/halves_insert.expected.json",
+    "tests/fixtures/sql/halves_insert.explore.expected.json",
+    "tests/fixtures/sql/leftjoin.expected.json",
+    "tests/fixtures/sql/leftjoin__leftjoin_identification_fails.expected.json"
+   ]
+  },
+  "sql-explore": {
+   "tests": [
+    {
+     "test": "LabSource.test_registry_examples_run",
+     "outcome": "pass"
+    },
+    {
+     "test": "SQLExperiments.test_custom_code_inputs_and_digest",
+     "outcome": "pass"
+    },
+    {
+     "test": "SQLExperiments.test_failed_statement_rolls_the_step_back",
+     "outcome": "pass"
+    },
+    {
+     "test": "SQLExperiments.test_full_answer_fixtures",
+     "outcome": "pass"
+    },
+    {
+     "test": "SQLExperiments.test_information_access_enforced",
+     "outcome": "pass"
+    },
+    {
+     "test": "SQLExperiments.test_mathematical_values_by_hand",
+     "outcome": "pass"
+    },
+    {
+     "test": "SQLExperiments.test_ordering_and_unperformed_expectation",
+     "outcome": "pass"
+    },
+    {
+     "test": "SQLExperiments.test_planted_separating_word_and_controls",
+     "outcome": "pass"
+    },
+    {
+     "test": "SQLExperiments.test_replay_and_diff",
+     "outcome": "pass"
+    }
+   ],
+   "outcome": "pass",
+   "tested_digest": "2b71d51be77949df17e2e1495245af95b1de6821577f1367d067241af94e01b0",
+   "digest_files": [
+    "bin/cascadelab",
+    "cascadelab/__init__.py",
+    "cascadelab/cli.py",
+    "cascadelab/sql/__init__.py",
+    "cascadelab/sql/core.py",
+    "cascadelab/sql/explore.py"
+   ]
+  },
+  "toy": {
+   "tests": [
+    {
+     "test": "LabSource.test_registry_examples_run",
+     "outcome": "pass"
+    },
+    {
+     "test": "ToyBoxAndTrials.test_acceptance_trial",
+     "outcome": "pass"
+    },
+    {
+     "test": "ToyBoxAndTrials.test_branch_retire_and_grounds",
+     "outcome": "pass"
+    },
+    {
+     "test": "ToyBoxAndTrials.test_committed_trial_evidence_is_current",
+     "outcome": "pass"
+    },
+    {
+     "test": "ToyBoxAndTrials.test_determine_present_and_after_deletion",
+     "outcome": "pass"
+    },
+    {
+     "test": "ToyBoxAndTrials.test_distinct_witnesses_and_interrupted_search",
+     "outcome": "pass"
+    },
+    {
+     "test": "ToyBoxAndTrials.test_find_witness_obstruction_and_stopped",
+     "outcome": "pass"
+    },
+    {
+     "test": "ToyBoxAndTrials.test_judge_kinds",
+     "outcome": "pass"
+    },
+    {
+     "test": "ToyBoxAndTrials.test_keep_refuses_protected_and_keeps_readings_apart",
+     "outcome": "pass"
+    },
+    {
+     "test": "ToyBoxAndTrials.test_not_applicable_names_the_first_violation",
+     "outcome": "pass"
+    },
+    {
+     "test": "ToyBoxAndTrials.test_review_guards",
+     "outcome": "pass"
+    }
+   ],
+   "outcome": "pass",
+   "tested_digest": "b1417cad8e3591dc304d7558c4598ea6fc966bb7edefe71cabdc0be7ce26a1f0",
+   "digest_files": [
+    "bin/cascadelab",
+    "cascadelab/__init__.py",
+    "cascadelab/cli.py",
+    "cascadelab/directory/__init__.py",
+    "cascadelab/directory/build.py",
+    "cascadelab/env.py",
+    "cascadelab/finite/__init__.py",
+    "cascadelab/finite/relational.py",
+    "cascadelab/foundation.py",
+    "cascadelab/lean/__init__.py",
+    "cascadelab/lean/client.py",
+    "cascadelab/lean/relational.py",
+    "cascadelab/nchecks.py",
+    "cascadelab/outcomes.py",
+    "cascadelab/registry.py",
+    "cascadelab/run.py",
+    "cascadelab/toybox.py",
+    "cascadelab/trial.py",
+    "docs/TOYBOX_AND_TRIALS.md",
+    "examples/toybox/counts_after_delete.json",
+    "examples/toybox/find_consistent.json",
+    "examples/toybox/find_impossible.json"
+   ]
+  },
+  "trial": {
+   "tests": [
+    {
+     "test": "LabSource.test_registry_examples_run",
+     "outcome": "pass"
+    },
+    {
+     "test": "ToyBoxAndTrials.test_acceptance_trial",
+     "outcome": "pass"
+    },
+    {
+     "test": "ToyBoxAndTrials.test_branch_retire_and_grounds",
+     "outcome": "pass"
+    },
+    {
+     "test": "ToyBoxAndTrials.test_committed_trial_evidence_is_current",
+     "outcome": "pass"
+    },
+    {
+     "test": "ToyBoxAndTrials.test_determine_present_and_after_deletion",
+     "outcome": "pass"
+    },
+    {
+     "test": "ToyBoxAndTrials.test_distinct_witnesses_and_interrupted_search",
+     "outcome": "pass"
+    },
+    {
+     "test": "ToyBoxAndTrials.test_find_witness_obstruction_and_stopped",
+     "outcome": "pass"
+    },
+    {
+     "test": "ToyBoxAndTrials.test_judge_kinds",
+     "outcome": "pass"
+    },
+    {
+     "test": "ToyBoxAndTrials.test_keep_refuses_protected_and_keeps_readings_apart",
+     "outcome": "pass"
+    },
+    {
+     "test": "ToyBoxAndTrials.test_not_applicable_names_the_first_violation",
+     "outcome": "pass"
+    },
+    {
+     "test": "ToyBoxAndTrials.test_review_guards",
+     "outcome": "pass"
+    }
+   ],
+   "outcome": "pass",
+   "tested_digest": "d9f2be71e877221b73d3c03f9ce92628d6271305fd1ffe16f48a24451495b29e",
+   "digest_files": [
+    "bin/cascadelab",
+    "cascadelab/__init__.py",
+    "cascadelab/cli.py",
+    "cascadelab/directory/__init__.py",
+    "cascadelab/directory/build.py",
+    "cascadelab/env.py",
+    "cascadelab/finite/__init__.py",
+    "cascadelab/finite/relational.py",
+    "cascadelab/foundation.py",
+    "cascadelab/lean/__init__.py",
+    "cascadelab/lean/client.py",
+    "cascadelab/lean/relational.py",
+    "cascadelab/nchecks.py",
+    "cascadelab/outcomes.py",
+    "cascadelab/registry.py",
+    "cascadelab/run.py",
+    "cascadelab/sql/__init__.py",
+    "cascadelab/sql/core.py",
+    "cascadelab/trial.py",
+    "cascadelab/trial_driver.py",
+    "docs/TOYBOX_AND_TRIALS.md",
+    "trials/counts-under-deletion/alternatives/fn-rows/v1.py",
+    "trials/counts-under-deletion/reference.py",
+    "trials/counts-under-deletion/workloads/crossed.json",
+    "trials/counts-under-deletion/workloads/diagonal.json",
+    "trials/counts-under-deletion/workloads/rectangle.json"
+   ]
+  },
+  "lean": {
+   "tests": [
+    {
+     "test": "LabSource.test_registry_examples_run",
+     "outcome": "pass"
+    }
+   ],
+   "outcome": "pass",
+   "tested_digest": "be0cb86f37198ff593f5fb8a799f0c6969af823f8f8873293115e352ba0a4a97",
+   "digest_files": [
+    "bin/cascadelab",
+    "cascadelab/__init__.py",
+    "cascadelab/cli.py",
+    "cascadelab/directory/__init__.py",
+    "cascadelab/directory/build.py",
+    "cascadelab/env.py",
+    "cascadelab/finite/__init__.py",
+    "cascadelab/finite/relational.py",
+    "cascadelab/foundation.py",
+    "cascadelab/lean/__init__.py",
+    "cascadelab/lean/client.py",
+    "cascadelab/lean/relational.py",
+    "cascadelab/nchecks.py",
+    "cascadelab/registry.py",
+    "cascadelab/run.py",
+    "tests/fixtures/client_smoke.lean"
+   ]
+  },
+  "verify-n": {
+   "tests": [
+    {
+     "test": "LabSource.test_registry_examples_run",
+     "outcome": "pass"
+    }
+   ],
+   "outcome": "pass",
+   "tested_digest": "ccb3c2e3ea7fe0072efe39e604cec6e6865c3ba843751a27e75bdeeffca48ba6",
+   "digest_files": [
+    "bin/cascadelab",
+    "cascadelab/__init__.py",
+    "cascadelab/cli.py",
+    "cascadelab/env.py",
+    "cascadelab/foundation.py"
+   ]
+  },
+  "nchecks": {
+   "tests": [
+    {
+     "test": "LabSource.test_registry_examples_run",
+     "outcome": "skip",
+     "detail": "INAPPLICABLE: required only in CI's release tier"
+    },
+    {
+     "test": "NChecksRelease.test_release_tier_readme_checks_pass_and_controls_fail",
+     "outcome": "skip",
+     "detail": "INAPPLICABLE: required only in CI's release tier"
+    }
+   ],
+   "outcome": "skip",
+   "tested_digest": "ab1a18763b20d63ccea190804328be4fa6640ca0ae6f921d817cb58d1cf8c603",
+   "digest_files": [
+    "bin/cascadelab",
+    "cascadelab/__init__.py",
+    "cascadelab/cli.py",
+    "cascadelab/env.py",
+    "cascadelab/foundation.py",
+    "cascadelab/nchecks.py",
+    "cascadelab/run.py"
+   ]
+  },
+  "verify-lab": {
+   "tests": [
+    {
+     "test": "LabSource.test_mutation_detection",
+     "outcome": "pass"
+    },
+    {
+     "test": "LabSource.test_registry_examples_run",
+     "outcome": "pass"
+    }
+   ],
+   "outcome": "pass",
+   "tested_digest": "ccb3c2e3ea7fe0072efe39e604cec6e6865c3ba843751a27e75bdeeffca48ba6",
+   "digest_files": [
+    "bin/cascadelab",
+    "cascadelab/__init__.py",
+    "cascadelab/cli.py",
+    "cascadelab/env.py",
+    "cascadelab/foundation.py"
+   ]
+  },
+  "bank-living": {
+   "tests": [
+    {
+     "test": "LabSource.test_registry_examples_run",
+     "outcome": "pass"
+    },
+    {
+     "test": "LivingBank.test_add_sibling_correction_optional_field",
+     "outcome": "pass"
+    },
+    {
+     "test": "LivingBank.test_open_records_exact_view_and_excludes_family",
+     "outcome": "pass"
+    },
+    {
+     "test": "LivingBank.test_reopening_an_unchanged_case_keeps_the_stored_view",
+     "outcome": "pass"
+    },
+    {
+     "test": "LivingBank.test_retire_flag_note_exposure",
+     "outcome": "pass"
+    },
+    {
+     "test": "LivingBank.test_snapshot_carries_added_cases",
+     "outcome": "pass"
+    }
+   ],
+   "outcome": "pass",
+   "tested_digest": "38250d1a78bef8c9e429dcfcdeff6280194ff185e4584723e6be1d0986417c65",
+   "digest_files": [
+    "bin/cascadelab",
+    "cascadelab/__init__.py",
+    "cascadelab/bank/__init__.py",
+    "cascadelab/bank/casebooks.py",
+    "cascadelab/bank/everyday.py",
+    "cascadelab/bank/living.py",
+    "cascadelab/bank/sealed.py",
+    "cascadelab/bank/shelf.py",
+    "cascadelab/bank/surveys.py",
+    "cascadelab/bank/workflow.py",
+    "cascadelab/cli.py",
+    "cascadelab/env.py",
+    "cascadelab/foundation.py"
+   ]
+  },
+  "bank-shelf": {
+   "tests": [
+    {
+     "test": "LabSource.test_registry_examples_run",
+     "outcome": "pass"
+    },
+    {
+     "test": "ReferenceShelf.test_authoring_and_outside_use_exclude_nothing",
+     "outcome": "pass"
+    },
+    {
+     "test": "ReferenceShelf.test_commission_required_on_open_and_find",
+     "outcome": "pass"
+    },
+    {
+     "test": "ReferenceShelf.test_exposure_distinguishes_reference_evaluation_and_global",
+     "outcome": "pass"
+    },
+    {
+     "test": "ReferenceShelf.test_find_descriptions_come_from_the_case_alone_and_retired_or_superseded_are_off_the_shelf",
+     "outcome": "pass"
+    },
+    {
+     "test": "ReferenceShelf.test_find_hides_holdouts_and_reserved_and_says_nothing_about_them",
+     "outcome": "pass"
+    },
+    {
+     "test": "ReferenceShelf.test_find_is_recorded_and_its_results_count_as_looked_at",
+     "outcome": "pass"
+    },
+    {
+     "test": "ReferenceShelf.test_owner_rule_scope_participant_and_commission",
+     "outcome": "pass"
+    },
+    {
+     "test": "ReferenceShelf.test_scoped_exclusion_survives_restore_and_reconcile",
+     "outcome": "pass"
+    }
+   ],
+   "outcome": "pass",
+   "tested_digest": "38250d1a78bef8c9e429dcfcdeff6280194ff185e4584723e6be1d0986417c65",
+   "digest_files": [
+    "bin/cascadelab",
+    "cascadelab/__init__.py",
+    "cascadelab/bank/__init__.py",
+    "cascadelab/bank/casebooks.py",
+    "cascadelab/bank/everyday.py",
+    "cascadelab/bank/living.py",
+    "cascadelab/bank/sealed.py",
+    "cascadelab/bank/shelf.py",
+    "cascadelab/bank/surveys.py",
+    "cascadelab/bank/workflow.py",
+    "cascadelab/cli.py",
+    "cascadelab/env.py",
+    "cascadelab/foundation.py"
+   ]
+  },
+  "bank-sealed": {
+   "tests": [
+    {
+     "test": "LabSource.test_registry_examples_run",
+     "outcome": "pass"
+    },
+    {
+     "test": "SealedClaims.test_answers_are_immutable_and_amendments_append",
+     "outcome": "pass"
+    },
+    {
+     "test": "SealedClaims.test_every_tied_draw_must_answer_and_a_spent_seal_ties_no_more",
+     "outcome": "pass"
+    },
+    {
+     "test": "SealedClaims.test_order_survives_export_restore_and_validation",
+     "outcome": "pass"
+    },
+    {
+     "test": "SealedClaims.test_order_survives_reconciliation_and_a_violation_is_reported",
+     "outcome": "pass"
+    },
+    {
+     "test": "SealedClaims.test_seal_returns_no_claim_and_ledger_has_salted_digest_only",
+     "outcome": "pass"
+    },
+    {
+     "test": "SealedClaims.test_sealer_cannot_answer_and_closed_draws_take_no_answers",
+     "outcome": "pass"
+    },
+    {
+     "test": "SealedClaims.test_unseal_before_answers_is_refused_then_order_is_recorded",
+     "outcome": "pass"
+    }
+   ],
+   "outcome": "pass",
+   "tested_digest": "38250d1a78bef8c9e429dcfcdeff6280194ff185e4584723e6be1d0986417c65",
+   "digest_files": [
+    "bin/cascadelab",
+    "cascadelab/__init__.py",
+    "cascadelab/bank/__init__.py",
+    "cascadelab/bank/casebooks.py",
+    "cascadelab/bank/everyday.py",
+    "cascadelab/bank/living.py",
+    "cascadelab/bank/sealed.py",
+    "cascadelab/bank/shelf.py",
+    "cascadelab/bank/surveys.py",
+    "cascadelab/bank/workflow.py",
+    "cascadelab/cli.py",
+    "cascadelab/env.py",
+    "cascadelab/foundation.py"
+   ]
+  },
+  "bank-gen9": {
+   "tests": [
+    {
+     "test": "Bank.test_original_sampler_tests",
+     "outcome": "pass"
+    },
+    {
+     "test": "Bank.test_synthetic_workflow",
+     "outcome": "pass"
+    },
+    {
+     "test": "LabSource.test_registry_examples_run",
+     "outcome": "pass"
+    },
+    {
+     "test": "LedgerCompat110.test_loads_unchanged_with_exclusions_intact",
+     "outcome": "pass"
+    }
+   ],
+   "outcome": "pass",
+   "tested_digest": "326c4fddccd1121b727c42bad7df9398c2c4c734d90f91a6ef655b1be109b8f0",
+   "digest_files": [
+    "bin/cascadelab",
+    "cascadelab/__init__.py",
+    "cascadelab/bank/workflow.py",
+    "cascadelab/cli.py",
+    "cascadelab/env.py",
+    "cascadelab/foundation.py"
+   ]
+  },
+  "bank-portable": {
+   "tests": [
+    {
+     "test": "CL03Ledger.test_B1_out_of_band_collection_change_refused",
+     "outcome": "pass"
+    },
+    {
+     "test": "CL03Ledger.test_B2_snapshot_derived_fields_bound_to_ledger",
+     "outcome": "pass"
+    },
+    {
+     "test": "CL03Ledger.test_B3_crash_mid_reconcile_keeps_branch_exposure",
+     "outcome": "pass"
+    },
+    {
+     "test": "CL03Ledger.test_I1_branch_prereg_collision_flagged_and_portable",
+     "outcome": "pass"
+    },
+    {
+     "test": "CL03Ledger.test_I2_header_branch_and_notice_bound",
+     "outcome": "pass"
+    },
+    {
+     "test": "CL03Ledger.test_I3_killed_restore_leaves_nothing_and_handoff_designates",
+     "outcome": "pass"
+    },
+    {
+     "test": "CL03Ledger.test_I4_history_evidence_conflicts_stay_excluded",
+     "outcome": "pass"
+    },
+    {
+     "test": "CL03Ledger.test_batch_id_collision_preserves_both_exposures",
+     "outcome": "pass"
+    },
+    {
+     "test": "CL03Ledger.test_branches_planted_collision_stale_and_missing_parent",
+     "outcome": "pass"
+    },
+    {
+     "test": "CL03Ledger.test_concurrent_select_and_close_on_one_host",
+     "outcome": "pass"
+    },
+    {
+     "test": "CL03Ledger.test_duplicate_import_is_idempotent_and_conflicts_reported",
+     "outcome": "pass"
+    },
+    {
+     "test": "CL03Ledger.test_end_to_end_synthetic_demo_script",
+     "outcome": "pass"
+    },
+    {
+     "test": "CL03Ledger.test_interrupted_write_recovered_exposure_kept",
+     "outcome": "pass"
+    },
+    {
+     "test": "CL03Ledger.test_located_diagnostic_for_controls",
+     "outcome": "pass"
+    },
+    {
+     "test": "CL03Ledger.test_minor_duplicate_reconcile_and_precut_opening",
+     "outcome": "pass"
+    },
+    {
+     "test": "CL03Ledger.test_real_bank_initial_state_unresolved_and_exploratory",
+     "outcome": "skip",
+     "detail": "PROTECTED INPUT ABSENT: this copy doesn't hold the bank companion, a protected input withheld from shared copies (ledger/README.md); the question applies everywhere, so this test needs a passing receipt from where the companion lives (Owner ruling, CE-02)"
+    },
+    {
+     "test": "CL03Ledger.test_real_identity_mismatch_and_wrong_archive_refused",
+     "outcome": "pass"
+    },
+    {
+     "test": "CL03Ledger.test_recheck_I3_only_a_handoff_restores_writable_and_duplicates_are_flagged",
+     "outcome": "pass"
+    },
+    {
+     "test": "CL03Ledger.test_relocation_identical_history_and_continuation",
+     "outcome": "pass"
+    },
+    {
+     "test": "CL03Ledger.test_roles_reader_packet_record_first_and_repair",
+     "outcome": "pass"
+    },
+    {
+     "test": "CL03Ledger.test_rule_template_metadata_only",
+     "outcome": "pass"
+    },
+    {
+     "test": "CL03Ledger.test_sorry_warning_detected_in_both_forms",
+     "outcome": "pass"
+    },
+    {
+     "test": "CL03Ledger.test_tampered_events_metadata_and_rehashed_forgery",
+     "outcome": "pass"
+    },
+    {
+     "test": "CL03Ledger.test_unresolved_history_retirement_requires_evidence_and_review",
+     "outcome": "pass"
+    },
+    {
+     "test": "CL03Ledger.test_v1_ledger_migration_keeps_history",
+     "outcome": "pass"
+    },
+    {
+     "test": "LabSource.test_registry_examples_run",
+     "outcome": "pass"
+    }
+   ],
+   "outcome": "pass",
+   "tested_digest": "c057d5cf65a43b5404ec84010740d083fb7942e0b3adf28f821a466462029277",
+   "digest_files": [
+    "bin/cascadelab",
+    "cascadelab/__init__.py",
+    "cascadelab/bank/__init__.py",
+    "cascadelab/bank/portable.py",
+    "cascadelab/bank/workflow.py",
+    "cascadelab/cli.py",
+    "cascadelab/env.py",
+    "cascadelab/foundation.py"
+   ]
+  },
+  "bank-roles": {
+   "tests": [
+    {
+     "test": "CL03Ledger.test_B1_out_of_band_collection_change_refused",
+     "outcome": "pass"
+    },
+    {
+     "test": "CL03Ledger.test_B2_snapshot_derived_fields_bound_to_ledger",
+     "outcome": "pass"
+    },
+    {
+     "test": "CL03Ledger.test_B3_crash_mid_reconcile_keeps_branch_exposure",
+     "outcome": "pass"
+    },
+    {
+     "test": "CL03Ledger.test_I1_branch_prereg_collision_flagged_and_portable",
+     "outcome": "pass"
+    },
+    {
+     "test": "CL03Ledger.test_I2_header_branch_and_notice_bound",
+     "outcome": "pass"
+    },
+    {
+     "test": "CL03Ledger.test_I3_killed_restore_leaves_nothing_and_handoff_designates",
+     "outcome": "pass"
+    },
+    {
+     "test": "CL03Ledger.test_I4_history_evidence_conflicts_stay_excluded",
+     "outcome": "pass"
+    },
+    {
+     "test": "CL03Ledger.test_batch_id_collision_preserves_both_exposures",
+     "outcome": "pass"
+    },
+    {
+     "test": "CL03Ledger.test_branches_planted_collision_stale_and_missing_parent",
+     "outcome": "pass"
+    },
+    {
+     "test": "CL03Ledger.test_concurrent_select_and_close_on_one_host",
+     "outcome": "pass"
+    },
+    {
+     "test": "CL03Ledger.test_duplicate_import_is_idempotent_and_conflicts_reported",
+     "outcome": "pass"
+    },
+    {
+     "test": "CL03Ledger.test_end_to_end_synthetic_demo_script",
+     "outcome": "pass"
+    },
+    {
+     "test": "CL03Ledger.test_interrupted_write_recovered_exposure_kept",
+     "outcome": "pass"
+    },
+    {
+     "test": "CL03Ledger.test_located_diagnostic_for_controls",
+     "outcome": "pass"
+    },
+    {
+     "test": "CL03Ledger.test_minor_duplicate_reconcile_and_precut_opening",
+     "outcome": "pass"
+    },
+    {
+     "test": "CL03Ledger.test_real_bank_initial_state_unresolved_and_exploratory",
+     "outcome": "skip",
+     "detail": "PROTECTED INPUT ABSENT: this copy doesn't hold the bank companion, a protected input withheld from shared copies (ledger/README.md); the question applies everywhere, so this test needs a passing receipt from where the companion lives (Owner ruling, CE-02)"
+    },
+    {
+     "test": "CL03Ledger.test_real_identity_mismatch_and_wrong_archive_refused",
+     "outcome": "pass"
+    },
+    {
+     "test": "CL03Ledger.test_recheck_I3_only_a_handoff_restores_writable_and_duplicates_are_flagged",
+     "outcome": "pass"
+    },
+    {
+     "test": "CL03Ledger.test_relocation_identical_history_and_continuation",
+     "outcome": "pass"
+    },
+    {
+     "test": "CL03Ledger.test_roles_reader_packet_record_first_and_repair",
+     "outcome": "pass"
+    },
+    {
+     "test": "CL03Ledger.test_rule_template_metadata_only",
+     "outcome": "pass"
+    },
+    {
+     "test": "CL03Ledger.test_sorry_warning_detected_in_both_forms",
+     "outcome": "pass"
+    },
+    {
+     "test": "CL03Ledger.test_tampered_events_metadata_and_rehashed_forgery",
+     "outcome": "pass"
+    },
+    {
+     "test": "CL03Ledger.test_unresolved_history_retirement_requires_evidence_and_review",
+     "outcome": "pass"
+    },
+    {
+     "test": "CL03Ledger.test_v1_ledger_migration_keeps_history",
+     "outcome": "pass"
+    },
+    {
+     "test": "LabSource.test_registry_examples_run",
+     "outcome": "pass"
+    }
+   ],
+   "outcome": "pass",
+   "tested_digest": "326c4fddccd1121b727c42bad7df9398c2c4c734d90f91a6ef655b1be109b8f0",
+   "digest_files": [
+    "bin/cascadelab",
+    "cascadelab/__init__.py",
+    "cascadelab/bank/workflow.py",
+    "cascadelab/cli.py",
+    "cascadelab/env.py",
+    "cascadelab/foundation.py"
+   ]
+  },
+  "dir": {
+   "tests": [
+    {
+     "test": "CL03Directory.test_cited_declarations_exist",
+     "outcome": "pass"
+    },
+    {
+     "test": "CL03Directory.test_cited_declarations_exist",
+     "outcome": "pass"
+    },
+    {
+     "test": "CL03Directory.test_cited_declarations_exist",
+     "outcome": "pass"
+    },
+    {
+     "test": "CL03Directory.test_cited_declarations_exist",
+     "outcome": "pass"
+    },
+    {
+     "test": "CL03Directory.test_cited_declarations_exist",
+     "outcome": "pass"
+    },
+    {
+     "test": "CL03Directory.test_cited_declarations_exist",
+     "outcome": "pass"
+    },
+    {
+     "test": "CL03Directory.test_cited_declarations_exist",
+     "outcome": "pass"
+    },
+    {
+     "test": "CL03Directory.test_cited_declarations_exist",
+     "outcome": "pass"
+    },
+    {
+     "test": "CL03Directory.test_cited_declarations_exist",
+     "outcome": "pass"
+    },
+    {
+     "test": "CL03Directory.test_cited_declarations_exist",
+     "outcome": "pass"
+    },
+    {
+     "test": "CL03Directory.test_cited_declarations_exist",
+     "outcome": "pass"
+    },
+    {
+     "test": "CL03Directory.test_cited_declarations_exist",
+     "outcome": "pass"
+    },
+    {
+     "test": "CL03Directory.test_cited_declarations_exist",
+     "outcome": "pass"
+    },
+    {
+     "test": "CL03Directory.test_cited_declarations_exist",
+     "outcome": "pass"
+    },
+    {
+     "test": "CL03Directory.test_cited_declarations_exist",
+     "outcome": "pass"
+    },
+    {
+     "test": "CL03Directory.test_cited_declarations_exist",
+     "outcome": "pass"
+    },
+    {
+     "test": "CL03Directory.test_cited_declarations_exist",
+     "outcome": "pass"
+    },
+    {
+     "test": "CL03Directory.test_cited_declarations_exist",
+     "outcome": "pass"
+    },
+    {
+     "test": "CL03Directory.test_cited_declarations_exist",
+     "outcome": "pass"
+    },
+    {
+     "test": "CL03Directory.test_cited_declarations_exist",
+     "outcome": "pass"
+    },
+    {
+     "test": "CL03Directory.test_cited_declarations_exist",
+     "outcome": "pass"
+    },
+    {
+     "test": "CL03Directory.test_cited_declarations_exist",
+     "outcome": "pass"
+    },
+    {
+     "test": "CL03Directory.test_cited_declarations_exist",
+     "outcome": "pass"
+    },
+    {
+     "test": "CL03Directory.test_cited_declarations_exist",
+     "outcome": "pass"
+    },
+    {
+     "test": "CL03Directory.test_cited_declarations_exist",
+     "outcome": "pass"
+    },
+    {
+     "test": "CL03Directory.test_cited_declarations_exist",
+     "outcome": "pass"
+    },
+    {
+     "test": "CL03Directory.test_cited_declarations_exist",
+     "outcome": "pass"
+    },
+    {
+     "test": "CL03Directory.test_cited_declarations_exist",
+     "outcome": "pass"
+    },
+    {
+     "test": "CL03Directory.test_cited_declarations_exist",
+     "outcome": "pass"
+    },
+    {
+     "test": "CL03Directory.test_cited_declarations_exist",
+     "outcome": "pass"
+    },
+    {
+     "test": "CL03Directory.test_cited_declarations_exist",
+     "outcome": "pass"
+    },
+    {
+     "test": "CL03Directory.test_cited_declarations_exist",
+     "outcome": "pass"
+    },
+    {
+     "test": "CL03Directory.test_cited_declarations_exist",
+     "outcome": "pass"
+    },
+    {
+     "test": "CL03Directory.test_cited_declarations_exist",
+     "outcome": "pass"
+    },
+    {
+     "test": "CL03Directory.test_cited_declarations_exist",
+     "outcome": "pass"
+    },
+    {
+     "test": "CL03Directory.test_cited_declarations_exist",
+     "outcome": "pass"
+    },
+    {
+     "test": "CL03Directory.test_cited_declarations_exist",
+     "outcome": "pass"
+    },
+    {
+     "test": "CL03Directory.test_cited_declarations_exist",
+     "outcome": "pass"
+    },
+    {
+     "test": "CL03Directory.test_cited_declarations_exist",
+     "outcome": "pass"
+    },
+    {
+     "test": "CL03Directory.test_cited_declarations_exist",
+     "outcome": "pass"
+    },
+    {
+     "test": "CL03Directory.test_cited_declarations_exist",
+     "outcome": "pass"
+    },
+    {
+     "test": "CL03Directory.test_cited_declarations_exist",
+     "outcome": "pass"
+    },
+    {
+     "test": "CL03Directory.test_cited_declarations_exist",
+     "outcome": "pass"
+    },
+    {
+     "test": "CL03Directory.test_cited_declarations_exist",
+     "outcome": "pass"
+    },
+    {
+     "test": "CL03Directory.test_cited_declarations_exist",
+     "outcome": "pass"
+    },
+    {
+     "test": "CL03Directory.test_cited_declarations_exist",
+     "outcome": "pass"
+    },
+    {
+     "test": "CL03Directory.test_cited_declarations_exist",
+     "outcome": "pass"
+    },
+    {
+     "test": "CL03Directory.test_cited_declarations_exist",
+     "outcome": "pass"
+    },
+    {
+     "test": "CL03Directory.test_cited_declarations_exist",
+     "outcome": "pass"
+    },
+    {
+     "test": "CL03Directory.test_cited_declarations_exist",
+     "outcome": "pass"
+    },
+    {
+     "test": "CL03Directory.test_cited_declarations_exist",
+     "outcome": "pass"
+    },
+    {
+     "test": "CL03Directory.test_cited_declarations_exist",
+     "outcome": "pass"
+    },
+    {
+     "test": "CL03Directory.test_cited_declarations_exist",
+     "outcome": "pass"
+    },
+    {
+     "test": "CL03Directory.test_cited_declarations_exist",
+     "outcome": "pass"
+    },
+    {
+     "test": "CL03Directory.test_cited_declarations_exist",
+     "outcome": "pass"
+    },
+    {
+     "test": "CL03Directory.test_cited_declarations_exist",
+     "outcome": "pass"
+    },
+    {
+     "test": "CL03Directory.test_cited_declarations_exist",
+     "outcome": "pass"
+    },
+    {
+     "test": "CL03Directory.test_cited_declarations_exist",
+     "outcome": "pass"
+    },
+    {
+     "test": "CL03Directory.test_cited_declarations_exist",
+     "outcome": "pass"
+    },
+    {
+     "test": "CL03Directory.test_cited_declarations_exist",
+     "outcome": "pass"
+    },
+    {
+     "test": "CL03Directory.test_fresh_bound_and_index_md_agrees",
+     "outcome": "pass"
+    },
+    {
+     "test": "CL03Directory.test_index_md_mismatch_detected",
+     "outcome": "pass"
+    },
+    {
+     "test": "CL03Directory.test_later_assembly_extension_and_conflict",
+     "outcome": "pass"
+    },
+    {
+     "test": "CL03Directory.test_lookups_missing_ambiguous_absent",
+     "outcome": "pass"
+    },
+    {
+     "test": "CL03Directory.test_recheck_B4_I6_identifiers_must_belong_to_later_assembly_and_uses_conflict",
+     "outcome": "pass"
+    },
+    {
+     "test": "CL03Directory.test_stale_or_tampered_index_refused",
+     "outcome": "pass"
+    },
+    {
+     "test": "CL03Directory.test_wrong_source_refused",
+     "outcome": "pass"
+    },
+    {
+     "test": "DeclTraceCoverage.test_private_declarations_and_matchers_on_1_0_1",
+     "outcome": "pass"
+    },
+    {
+     "test": "LabSource.test_registry_examples_run",
+     "outcome": "pass"
+    }
+   ],
+   "outcome": "pass",
+   "tested_digest": "f97598d90a1af76dbfe41704472185586885d308baa887b3526eb37ad5dd7fd9",
+   "digest_files": [
+    "bin/cascadelab",
+    "cascadelab/__init__.py",
+    "cascadelab/cli.py",
+    "cascadelab/directory/DeclTrace.body.lean",
+    "cascadelab/directory/__init__.py",
+    "cascadelab/directory/build.py",
+    "cascadelab/directory/query.py",
+    "cascadelab/env.py",
+    "cascadelab/foundation.py",
+    "cascadelab/registry.py"
+   ]
+  },
+  "dir-position": {
+   "tests": [
+    {
+     "test": "DirPositionDuplicates.test_position_full_answers_on_1_0_1",
+     "outcome": "pass"
+    },
+    {
+     "test": "DirPositionDuplicates.test_position_full_answers_on_1_0_1",
+     "outcome": "pass"
+    },
+    {
+     "test": "DirPositionDuplicates.test_position_full_answers_on_1_0_1",
+     "outcome": "pass"
+    },
+    {
+     "test": "DirPositionDuplicates.test_position_full_answers_on_1_0_1",
+     "outcome": "pass"
+    },
+    {
+     "test": "DirPositionDuplicates.test_position_full_answers_on_1_0_1",
+     "outcome": "pass"
+    },
+    {
+     "test": "DirPositionDuplicates.test_position_statuses_without_lean",
+     "outcome": "pass"
+    },
+    {
+     "test": "LabSource.test_registry_examples_run",
+     "outcome": "pass"
+    }
+   ],
+   "outcome": "pass",
+   "tested_digest": "cd87928f01699309918fb85bcbe5f7249306995bb1dde3d367fc0216f9bcd087",
+   "digest_files": [
+    "bin/cascadelab",
+    "cascadelab/__init__.py",
+    "cascadelab/cli.py",
+    "cascadelab/directory/position.py",
+    "cascadelab/env.py",
+    "cascadelab/foundation.py",
+    "tests/fixtures/dir_b2_b3/position_1.0.1.expected.json"
+   ]
+  },
+  "dir-duplicates": {
+   "tests": [
+    {
+     "test": "DirPositionDuplicates.test_duplicates_exhausted_budget_is_undecided_not_a_crash",
+     "outcome": "pass"
+    },
+    {
+     "test": "DirPositionDuplicates.test_duplicates_full_answer_on_named_pairs_1_0_1",
+     "outcome": "pass"
+    },
+    {
+     "test": "DirPositionDuplicates.test_duplicates_named_renaming_is_tier_3_on_1_0_1",
+     "outcome": "pass"
+    },
+    {
+     "test": "DirPositionDuplicates.test_duplicates_tiers_and_markdown_without_lean",
+     "outcome": "pass"
+    },
+    {
+     "test": "LabSource.test_registry_examples_run",
+     "outcome": "pass"
+    }
+   ],
+   "outcome": "pass",
+   "tested_digest": "1fdc2ae6ce556392192391a8a651cb8880478de8c2278ca1d506a4d71832b752",
+   "digest_files": [
+    "bin/cascadelab",
+    "cascadelab/__init__.py",
+    "cascadelab/cli.py",
+    "cascadelab/directory/Duplicates.body.lean",
+    "cascadelab/directory/__init__.py",
+    "cascadelab/directory/build.py",
+    "cascadelab/directory/duplicates.py",
+    "cascadelab/env.py",
+    "cascadelab/foundation.py",
+    "cascadelab/registry.py",
+    "tests/fixtures/dir_b2_b3/duplicates_named_1.0.1.expected.json"
+   ]
+  },
+  "dir-compare": {
+   "tests": [
+    {
+     "test": "DirCompare.test_full_answers_and_adverse_control_on_1_0_1",
+     "outcome": "pass"
+    },
+    {
+     "test": "DirCompare.test_full_answers_and_adverse_control_on_1_0_1",
+     "outcome": "pass"
+    },
+    {
+     "test": "DirCompare.test_full_answers_and_adverse_control_on_1_0_1",
+     "outcome": "pass"
+    },
+    {
+     "test": "DirCompare.test_full_answers_and_adverse_control_on_1_0_1",
+     "outcome": "pass"
+    },
+    {
+     "test": "DirCompare.test_full_answers_and_adverse_control_on_1_0_1",
+     "outcome": "pass"
+    },
+    {
+     "test": "DirCompare.test_full_answers_and_adverse_control_on_1_0_1",
+     "outcome": "pass"
+    },
+    {
+     "test": "DirCompare.test_full_answers_and_adverse_control_on_1_0_1",
+     "outcome": "pass"
+    },
+    {
+     "test": "DirCompare.test_full_answers_and_adverse_control_on_1_0_1",
+     "outcome": "pass"
+    },
+    {
+     "test": "DirCompare.test_split_and_markdown_without_lean",
+     "outcome": "pass"
+    },
+    {
+     "test": "LabSource.test_registry_examples_run",
+     "outcome": "pass"
+    }
+   ],
+   "outcome": "pass",
+   "tested_digest": "96cd08b5a92ddc070ce0d1d00a0ff2bd4e02d80ff45116255da40e9129c76a6a",
+   "digest_files": [
+    "bin/cascadelab",
+    "cascadelab/__init__.py",
+    "cascadelab/cli.py",
+    "cascadelab/directory/Compare.body.lean",
+    "cascadelab/directory/Duplicates.body.lean",
+    "cascadelab/directory/__init__.py",
+    "cascadelab/directory/build.py",
+    "cascadelab/directory/compare.py",
+    "cascadelab/directory/position.py",
+    "cascadelab/env.py",
+    "cascadelab/foundation.py",
+    "cascadelab/registry.py",
+    "examples/compare/Candidates.lean",
+    "tests/fixtures/dir_compare/candidates_1.0.1.expected.json"
+   ]
+  },
+  "existing": {
+   "tests": [
+    {
+     "test": "ExistingMathematics.test_adverse_checkout_without_the_index_refuses",
+     "outcome": "pass"
+    },
+    {
+     "test": "ExistingMathematics.test_adverse_checkout_without_the_index_refuses",
+     "outcome": "pass"
+    },
+    {
+     "test": "ExistingMathematics.test_adverse_checkout_without_the_index_refuses",
+     "outcome": "pass"
+    },
+    {
+     "test": "ExistingMathematics.test_adverse_lab_without_the_script_is_unavailable",
+     "outcome": "pass"
+    },
+    {
+     "test": "ExistingMathematics.test_adverse_unknown_name_is_none_and_says_what_that_means",
+     "outcome": "pass"
+    },
+    {
+     "test": "ExistingMathematics.test_every_answer_is_the_scripts_own",
+     "outcome": "pass"
+    },
+    {
+     "test": "ExistingMathematics.test_every_answer_is_the_scripts_own",
+     "outcome": "pass"
+    },
+    {
+     "test": "ExistingMathematics.test_every_answer_is_the_scripts_own",
+     "outcome": "pass"
+    },
+    {
+     "test": "ExistingMathematics.test_every_answer_is_the_scripts_own",
+     "outcome": "pass"
+    },
+    {
+     "test": "ExistingMathematics.test_every_answer_is_the_scripts_own",
+     "outcome": "pass"
+    },
+    {
+     "test": "ExistingMathematics.test_every_answer_is_the_scripts_own",
+     "outcome": "pass"
+    },
+    {
+     "test": "ExistingMathematics.test_every_answer_is_the_scripts_own",
+     "outcome": "pass"
+    },
+    {
+     "test": "ExistingMathematics.test_every_answer_is_the_scripts_own",
+     "outcome": "pass"
+    },
+    {
+     "test": "ExistingMathematics.test_every_answer_is_the_scripts_own",
+     "outcome": "pass"
+    },
+    {
+     "test": "ExistingMathematics.test_every_answer_is_the_scripts_own",
+     "outcome": "pass"
+    },
+    {
+     "test": "ExistingMathematics.test_every_answer_is_the_scripts_own",
+     "outcome": "pass"
+    },
+    {
+     "test": "LabSource.test_registry_examples_run",
+     "outcome": "pass"
+    }
+   ],
+   "outcome": "pass",
+   "tested_digest": "35fa4ec490935c15a44d7cce6bb85f85e5fa69baedf772b1b2d06d38f8591db4",
+   "digest_files": [
+    "bin/cascadelab",
+    "cascadelab/__init__.py",
+    "cascadelab/cli.py",
+    "cascadelab/existing.py"
+   ]
+  },
+  "trace": {
+   "tests": [
+    {
+     "test": "CL03Traces.test_lean_runner_ignores_printed_axiom_claims",
+     "outcome": "pass"
+    },
+    {
+     "test": "LabSource.test_registry_examples_run",
+     "outcome": "pass"
+    }
+   ],
+   "outcome": "pass",
+   "tested_digest": "3bc1535557757f150be4592afac99b8396496ac9b93f94d6cf3d0ec94ffc6116",
+   "digest_files": [
+    "bin/cascadelab",
+    "cascadelab/__init__.py",
+    "cascadelab/cli.py",
+    "cascadelab/directory/traces.py",
+    "cascadelab/foundation.py"
+   ]
+  },
+  "cl03-traces": {
+   "tests": [
+    {
+     "test": "CL03Traces.test_adverse_promotions_refused",
+     "outcome": "skip",
+     "detail": "INAPPLICABLE: N-bound fixture (pins original N's bytes); applies only with original N selected (`cascadelab --foundation N selftest --lean`)"
+    },
+    {
+     "test": "CL03Traces.test_worked_examples_valid",
+     "outcome": "skip",
+     "detail": "INAPPLICABLE: N-bound fixture (pins original N's bytes); applies only with original N selected (`cascadelab --foundation N selftest --lean`)"
+    },
+    {
+     "test": "LabSource.test_registry_examples_run",
+     "outcome": "skip",
+     "detail": "INAPPLICABLE: pinned to foundation N; 1.0.1 is selected"
+    }
+   ],
+   "outcome": "skip",
+   "tested_digest": "6e59e5fd568705afc4ac99ac9426e851db83ad1421e15ec73c72fcd842f63f3e",
+   "digest_files": [
+    "bin/cascadelab",
+    "cascadelab/__init__.py",
+    "cascadelab/cli.py",
+    "cascadelab/directory/traces.py",
+    "cascadelab/foundation.py",
+    "examples/traces/CorrespondenceCheck.lean",
+    "examples/traces/T-CL03-INV-CORR-GRAPH.json",
+    "examples/traces/T-CL03-INV-HIST-SUFF.json",
+    "examples/traces/T-CL03-INV-SEAM.json"
+   ],
+   "pin": "N"
+  }
+ },
+ "shared_tests": {
+  "outcome": "pass",
+  "tests": [
+   {
+    "test": "CL02Critique.test_E1_axiom_parsing_primed_names_and_status",
+    "outcome": "pass"
+   },
+   {
+    "test": "CL02Critique.test_I1_unlisted_file_fails_verify_n",
+    "outcome": "pass"
+   },
+   {
+    "test": "CL02Critique.test_I5_emptied_ledger_cannot_make_an_evaluation_draw",
+    "outcome": "pass"
+   },
+   {
+    "test": "CL02Critique.test_I6_history_validation_and_exit_codes",
+    "outcome": "pass"
+   },
+   {
+    "test": "CL02Critique.test_m2_m3_legacy_converter",
+    "outcome": "pass"
+   },
+   {
+    "test": "CL02Critique.test_m6_inputs_with_same_basename_both_kept",
+    "outcome": "pass"
+   },
+   {
+    "test": "CL02Critique.test_m9_relations_domain_checked",
+    "outcome": "pass"
+   },
+   {
+    "test": "CasebookGuardsAndPooling.test_add_reports_domains_outside_the_vocabulary",
+    "outcome": "pass"
+   },
+   {
+    "test": "CasebookGuardsAndPooling.test_pooling_rule",
+    "outcome": "pass"
+   },
+   {
+    "test": "CasebookGuardsAndPooling.test_retire_merged_into",
+    "outcome": "pass"
+   },
+   {
+    "test": "CasebookGuardsAndPooling.test_revision_needs_the_current_revision",
+    "outcome": "pass"
+   },
+   {
+    "test": "CasebookGuardsAndPooling.test_whole_bank_draw_records_pooling_and_casebook_draw_pools_too",
+    "outcome": "pass"
+   },
+   {
+    "test": "Casebooks.test_a_crash_before_the_add_case_event_never_duplicates_on_retry",
+    "outcome": "pass"
+   },
+   {
+    "test": "Casebooks.test_authored_cases_carry_their_origin_and_cannot_test_their_own_claim",
+    "outcome": "pass"
+   },
+   {
+    "test": "Casebooks.test_authored_origin_is_shown_when_drawn_elsewhere",
+    "outcome": "pass"
+   },
+   {
+    "test": "Casebooks.test_broad_draws_are_unchanged",
+    "outcome": "pass"
+   },
+   {
+    "test": "Casebooks.test_casebook_change_does_not_alter_an_earlier_draw",
+    "outcome": "pass"
+   },
+   {
+    "test": "Casebooks.test_casebook_draw_stays_in_the_casebook_and_is_reconstructible",
+    "outcome": "pass"
+   },
+   {
+    "test": "Casebooks.test_casebooks_survive_export_and_restore",
+    "outcome": "pass"
+   },
+   {
+    "test": "Casebooks.test_catalogue_is_metadata_only",
+    "outcome": "pass"
+   },
+   {
+    "test": "Casebooks.test_invalid_placement_creates_nothing_and_a_retry_never_duplicates",
+    "outcome": "pass"
+   },
+   {
+    "test": "Casebooks.test_notes_never_reach_a_reader_packet",
+    "outcome": "pass"
+   },
+   {
+    "test": "Casebooks.test_population_documents_are_readable_and_historical",
+    "outcome": "pass"
+   },
+   {
+    "test": "Casebooks.test_random_reading_is_not_an_examination",
+    "outcome": "pass"
+   },
+   {
+    "test": "Casebooks.test_refusals",
+    "outcome": "pass"
+   },
+   {
+    "test": "Casebooks.test_stratification_skips_values_the_selection_would_exclude",
+    "outcome": "pass"
+   },
+   {
+    "test": "Casebooks.test_survey_positions_never_shift_while_the_bank_changes",
+    "outcome": "pass"
+   },
+   {
+    "test": "Casebooks.test_survey_shows_every_variant",
+    "outcome": "pass"
+   },
+   {
+    "test": "ContractReview.test_changed_cited_module_flags_exactly_its_instruments",
+    "outcome": "pass"
+   },
+   {
+    "test": "ContractReview.test_fake_declaration_change_and_cone",
+    "outcome": "pass"
+   },
+   {
+    "test": "ContractReview.test_freshness_shows_execution_current_and_contract_review_needed",
+    "outcome": "pass"
+   },
+   {
+    "test": "CritiqueRegressions.test_B1_I6_relative_wd_and_exit_propagation",
+    "outcome": "pass"
+   },
+   {
+    "test": "CritiqueRegressions.test_B2_relational_failure_exits_nonzero",
+    "outcome": "pass"
+   },
+   {
+    "test": "CritiqueRegressions.test_B3_M2_failed_transforms_and_reference_mode",
+    "outcome": "pass"
+   },
+   {
+    "test": "CritiqueRegressions.test_I1_pairing_by_position",
+    "outcome": "pass"
+   },
+   {
+    "test": "CritiqueRegressions.test_I2_spec_coercion_rejected",
+    "outcome": "pass"
+   },
+   {
+    "test": "CritiqueRegressions.test_I3_python_cap_not_a_disagreement",
+    "outcome": "pass"
+   },
+   {
+    "test": "CritiqueRegressions.test_I4_preregistration_tamper_refused",
+    "outcome": "pass"
+   },
+   {
+    "test": "CritiqueRegressions.test_I5_concurrent_selects_both_recorded",
+    "outcome": "pass"
+   },
+   {
+    "test": "CritiqueRegressions.test_I7_label_in_collection",
+    "outcome": "pass"
+   },
+   {
+    "test": "CritiqueRegressions.test_M1_bijection_on_all_named_bearers",
+    "outcome": "pass"
+   },
+   {
+    "test": "CritiqueRegressions.test_M9_transform_inapplicable_is_loud",
+    "outcome": "pass"
+   },
+   {
+    "test": "DrawsMarkNotSpend.test_line_of_work_both_ways",
+    "outcome": "pass"
+   },
+   {
+    "test": "DrawsMarkNotSpend.test_open_draw_is_held_for_everyone",
+    "outcome": "pass"
+   },
+   {
+    "test": "DrawsMarkNotSpend.test_other_commissions_may_draw_again_and_see_the_earlier_use",
+    "outcome": "pass"
+   },
+   {
+    "test": "DrawsMarkNotSpend.test_same_claim_record_across_commissions",
+    "outcome": "pass"
+   },
+   {
+    "test": "LabSource.test_custody_fields",
+    "outcome": "pass"
+   },
+   {
+    "test": "LabSource.test_custody_fields",
+    "outcome": "pass"
+   },
+   {
+    "test": "LabSource.test_custody_fields",
+    "outcome": "pass"
+   },
+   {
+    "test": "LabSource.test_custody_fields",
+    "outcome": "pass"
+   },
+   {
+    "test": "LabSource.test_custody_fields",
+    "outcome": "pass"
+   },
+   {
+    "test": "LabSource.test_custody_fields",
+    "outcome": "pass"
+   },
+   {
+    "test": "LabSource.test_custody_fields",
+    "outcome": "pass"
+   },
+   {
+    "test": "LabSource.test_custody_fields",
+    "outcome": "pass"
+   },
+   {
+    "test": "LabSource.test_custody_fields",
+    "outcome": "pass"
+   },
+   {
+    "test": "LabSource.test_custody_fields",
+    "outcome": "pass"
+   },
+   {
+    "test": "LabSource.test_custody_fields",
+    "outcome": "pass"
+   },
+   {
+    "test": "LabSource.test_custody_fields",
+    "outcome": "pass"
+   },
+   {
+    "test": "LabSource.test_custody_fields",
+    "outcome": "pass"
+   },
+   {
+    "test": "LabSource.test_custody_fields",
+    "outcome": "pass"
+   },
+   {
+    "test": "LabSource.test_custody_fields",
+    "outcome": "pass"
+   },
+   {
+    "test": "LabSource.test_custody_fields",
+    "outcome": "pass"
+   },
+   {
+    "test": "LabSource.test_custody_fields",
+    "outcome": "pass"
+   },
+   {
+    "test": "LabSource.test_custody_fields",
+    "outcome": "pass"
+   },
+   {
+    "test": "LabSource.test_custody_fields",
+    "outcome": "pass"
+   },
+   {
+    "test": "LabSource.test_custody_fields",
+    "outcome": "pass"
+   },
+   {
+    "test": "LabSource.test_custody_fields",
+    "outcome": "pass"
+   },
+   {
+    "test": "LabSource.test_custody_fields",
+    "outcome": "pass"
+   },
+   {
+    "test": "LabSource.test_custody_fields",
+    "outcome": "pass"
+   },
+   {
+    "test": "LabSource.test_custody_fields",
+    "outcome": "pass"
+   },
+   {
+    "test": "LabSource.test_custody_fields",
+    "outcome": "pass"
+   },
+   {
+    "test": "LabSource.test_custody_fields",
+    "outcome": "pass"
+   },
+   {
+    "test": "LabSource.test_custody_fields",
+    "outcome": "pass"
+   },
+   {
+    "test": "LabSource.test_custody_fields",
+    "outcome": "pass"
+   },
+   {
+    "test": "LabSource.test_custody_fields",
+    "outcome": "pass"
+   },
+   {
+    "test": "LabSource.test_custody_fields",
+    "outcome": "pass"
+   },
+   {
+    "test": "LabSource.test_custody_fields",
+    "outcome": "pass"
+   },
+   {
+    "test": "LabSource.test_custody_fields",
+    "outcome": "pass"
+   },
+   {
+    "test": "LabSource.test_custody_fields",
+    "outcome": "pass"
+   },
+   {
+    "test": "LabSource.test_custody_fields",
+    "outcome": "pass"
+   },
+   {
+    "test": "LabSource.test_version_file_and_index_match_the_code",
+    "outcome": "pass"
+   },
+   {
+    "test": "NChecksLists.test_lists_follow_the_readme_and_refuse_when_absent",
+    "outcome": "pass"
+   },
+   {
+    "test": "Receipts.test_digest_covers_own_files_and_imported_shared_code_only",
+    "outcome": "pass"
+   },
+   {
+    "test": "Receipts.test_freshness_states_latest_wins_and_digest_bound",
+    "outcome": "pass"
+   },
+   {
+    "test": "Receipts.test_historical_needs_an_earlier_pass_and_a_declared_pin",
+    "outcome": "pass"
+   },
+   {
+    "test": "Receipts.test_only_example_subtests_speak_for_an_instrument",
+    "outcome": "pass"
+   },
+   {
+    "test": "Receipts.test_protected_bank_test_needs_a_pass_where_the_companion_lives",
+    "outcome": "pass"
+   },
+   {
+    "test": "Receipts.test_protected_bank_test_needs_a_pass_where_the_companion_lives",
+    "outcome": "pass"
+   },
+   {
+    "test": "Receipts.test_protected_bank_test_needs_a_pass_where_the_companion_lives",
+    "outcome": "pass"
+   },
+   {
+    "test": "Receipts.test_receipt_requires_lean",
+    "outcome": "pass"
+   },
+   {
+    "test": "Receipts.test_receipt_rolls_tests_up_per_instrument",
+    "outcome": "pass"
+   },
+   {
+    "test": "Receipts.test_skip_grounds_and_combination",
+    "outcome": "pass"
+   },
+   {
+    "test": "SettingsAndSplits.test_draw_within_a_setting",
+    "outcome": "pass"
+   },
+   {
+    "test": "SettingsAndSplits.test_setting_of",
+    "outcome": "pass"
+   },
+   {
+    "test": "SettingsAndSplits.test_split_carries_exposure",
+    "outcome": "pass"
+   },
+   {
+    "test": "SettingsAndSplits.test_split_of_a_drawn_family_stays_excluded",
+    "outcome": "pass"
+   },
+   {
+    "test": "SettingsAndSplits.test_split_refusals",
+    "outcome": "pass"
+   }
+  ]
+ }
+}
