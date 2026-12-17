@@ -1267,19 +1267,6 @@
    "commit": ""
   },
   {
-   "family": "E-54447639486a1e39",
-   "class": "equivalence_proof",
-   "decision": "justified-difference",
-   "scope": "conditional",
-   "survivor": null,
-   "deleted": [],
-   "bridges_deleted": [],
-   "retained": [],
-   "callers_rewritten": {},
-   "why": "false lead: SupportsCorrection is Resolves at a paired observation with its own vocabulary; the linking theorem named by the finder lives in B003.Refinement and relates different objects",
-   "commit": ""
-  },
-  {
    "family": "D-34cee02e76d53b94",
    "class": "definitional_copy",
    "decision": "blocked",
@@ -1361,7 +1348,7 @@
     "fieldStable_iff_verdictStable"
    ],
    "callers_rewritten": {},
-   "why": "conditional (hypothesis Compatible R I J) and a characterization, not a duplication: FieldStable and VerdictStable state stability of the answer field / of a settled verdict under every restriction and mention the outside interface J; Absorbing is the first-order condition on R, I, q alone. Theorem 4 (fieldStable_iff, verdictStable_iff) is the result that the question has this answer; without compatibility the J-dependent sides are different predicates.",
+   "why": "conditional (hypothesis Pres1 R I J, the compatibility of the interface pair) and a characterization, not a duplication: FieldStable and VerdictStable state stability of the answer field / of a settled verdict under every restriction and mention the outside interface J; Absorbing is the first-order condition on R, I, q alone. Theorem 4 (fieldStable_iff, verdictStable_iff) is the result that the question has this answer; without compatibility the J-dependent sides are different predicates.",
    "commit": ""
   },
   {
@@ -1381,7 +1368,7 @@
     "fieldStable_iff_verdictStable"
    ],
    "callers_rewritten": {},
-   "why": "conditional (hypothesis Compatible R I J) and a characterization, not a duplication: FieldStable and VerdictStable state stability of the answer field / of a settled verdict under every restriction and mention the outside interface J; Absorbing is the first-order condition on R, I, q alone. Theorem 4 (fieldStable_iff, verdictStable_iff) is the result that the question has this answer; without compatibility the J-dependent sides are different predicates.",
+   "why": "conditional (hypothesis Pres1 R I J, the compatibility of the interface pair) and a characterization, not a duplication: FieldStable and VerdictStable state stability of the answer field / of a settled verdict under every restriction and mention the outside interface J; Absorbing is the first-order condition on R, I, q alone. Theorem 4 (fieldStable_iff, verdictStable_iff) is the result that the question has this answer; without compatibility the J-dependent sides are different predicates.",
    "commit": ""
   },
   {
@@ -1401,7 +1388,7 @@
     "fieldStable_iff_verdictStable"
    ],
    "callers_rewritten": {},
-   "why": "conditional (hypothesis Compatible R I J) and a characterization, not a duplication: FieldStable and VerdictStable state stability of the answer field / of a settled verdict under every restriction and mention the outside interface J; Absorbing is the first-order condition on R, I, q alone. Theorem 4 (fieldStable_iff, verdictStable_iff) is the result that the question has this answer; without compatibility the J-dependent sides are different predicates.",
+   "why": "conditional (hypothesis Pres1 R I J, the compatibility of the interface pair) and a characterization, not a duplication: FieldStable and VerdictStable state stability of the answer field / of a settled verdict under every restriction and mention the outside interface J; Absorbing is the first-order condition on R, I, q alone. Theorem 4 (fieldStable_iff, verdictStable_iff) is the result that the question has this answer; without compatibility the J-dependent sides are different predicates.",
    "commit": ""
   },
   {
@@ -1924,6 +1911,172 @@
    ],
    "callers_rewritten": {},
    "why": "closed example value that merely coincides with one in an unrelated example (B027.HistoryRecords.ExChain.w); each belongs to its own worked example",
+   "commit": ""
+  },
+  {
+   "family": "E-54447639486a1e39",
+   "class": "equivalence_proof",
+   "decision": "merged",
+   "scope": "unconditional",
+   "survivor": "SchemaBridge.Residual.Completes",
+   "deleted": [
+    "CascadeResearch.Wholes.SupportsCorrection",
+    "CascadeResearch.Wholes.supportsCorrection_iff"
+   ],
+   "bridges_deleted": [],
+   "retained": [
+    "SchemaBridge.Residual.completes_iff (new, the characterization)",
+    "profile_completes (was profile_supportsCorrection)"
+   ],
+   "callers_rewritten": {
+    "Research/B022/Correction.lean": 10,
+    "Research/B022Critic2/PoolingForms.lean": 8
+   },
+   "why": "the finder paired Resolves with SupportsCorrection through a theorem of B003.Refinement that relates other objects (a false lead as stated), but reading it showed SupportsCorrection Γ ι r L and SchemaBridge.Residual.Completes Γ ι L r to be one predicate (resolving at a paired observation) under two names; SupportsCorrection is deleted, supportsCorrection_iff becomes completes_iff about the survivor. Completes against Resolves at the residual alone stays conditional (E-d89ed15cd2519c5e)",
+   "commit": "238a017c"
+  },
+  {
+   "family": "E-8b6714b9ea207f4d",
+   "class": "equivalence_proof",
+   "decision": "justified-difference",
+   "scope": "conditional",
+   "survivor": null,
+   "deleted": [],
+   "bridges_deleted": [],
+   "retained": [
+    "B1B90.Relevance.Flip",
+    "B1B90.Relevance.PRelevant",
+    "graft_relevant_iff_flip",
+    "Diag.separation"
+   ],
+   "callers_rewritten": {},
+   "why": "conditional (appeared on rescan after the B1B90 renames): PRelevant D f i ↔ Flip D f i holds on a graft-closed family with a finite determining set (graft_relevant_iff_flip); Diag.separation is a family where every coordinate is relevant and none is a flip coordinate",
+   "commit": ""
+  },
+  {
+   "family": "E-98345b5b55c7b0d2",
+   "class": "equivalence_proof",
+   "decision": "justified-difference",
+   "scope": "conditional",
+   "survivor": null,
+   "deleted": [],
+   "bridges_deleted": [],
+   "retained": [
+    "B005.ImageRetention.FieldUpdates",
+    "fieldUpdates_iff_recognizes_of_resolves"
+   ],
+   "callers_rewritten": {},
+   "why": "conditional (appeared on rescan after the B005 renames; same decision as E-09f27a254e100f15): FieldUpdates and the adopted Recognizes agree when the retained image resolves the question (fieldUpdates_iff_recognizes_of_resolves); off that condition fieldUpdates_iff carries an extra clause",
+   "commit": ""
+  },
+  {
+   "family": "X-b1a05-product",
+   "class": "made_equivalence",
+   "decision": "merged",
+   "scope": "unconditional",
+   "survivor": "B1B90.Relevance.Flip / Determines at Set.univ; flip_mem_of_determines, flip_least_of_finite, flip_gate_sound, gate_contains_flip, Or2.flip_both",
+   "deleted": [
+    "B1A05.Relevant",
+    "B1A05.Determines",
+    "B1A05.relevant_subset_of_determines",
+    "B1A05.determines_relevant (kept as example)",
+    "B1A05.relevant_least",
+    "B1A05.relevant_gate_sound",
+    "B1A05.gate_contains_relevant",
+    "B1A05.Or2.relevant_both"
+   ],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {
+    "COMMISSIONS/B1-A05/Critic1.lean": 6
+   },
+   "why": "made equivalence, not in the assignment: B1A05.Relevant f i is Flip Set.univ f i and B1A05.Determines f E is Determines Set.univ f E, and B1B90.Relevance said of its product theorems that they restate B1A05. The product notions and their five theorems are deleted in favour of the family-relative ones at D = Set.univ; the direct coordinate-flipping proof is kept as an example of the survivor statement. Cost: the product statements were universe polymorphic, the survivors are over Type (all uses are over Type)",
+   "commit": "63cf2dbd"
+  },
+  {
+   "family": "X-fd-resolves",
+   "class": "alias_definition",
+   "decision": "merged",
+   "scope": "unconditional",
+   "survivor": "Cascade.Observation.Resolves",
+   "deleted": [
+    "B1B91Lex.FDout",
+    "B1B91Lex.FDins"
+   ],
+   "bridges_deleted": [
+    "B1B91Lex.fdout_iff_resolves",
+    "B1B91Lex.fdins_iff_resolves"
+   ],
+   "retained": [],
+   "callers_rewritten": {
+    "RECOVERIES/RR-14/Critic2.lean": 6
+   },
+   "why": "found equivalence by Iff.rfl, not in the assignment: FDout S and FDins S were Resolves Γ (val S) S.out / S.ins written out; the two definitions and the two rfl bridges are deleted and RR-14/Critic2 states its hypotheses with Resolves",
+   "commit": "4391a2f9"
+  },
+  {
+   "family": "X-gen9-adopted-restatements",
+   "class": "duplicate_statement_swapped",
+   "decision": "merged",
+   "scope": "unconditional",
+   "survivor": "Cascade.Supply.conservative_iff; Cascade.Family.expand_all_questions_iff",
+   "deleted": [
+    "Gen9Recovery.Introduction.fields_eq_iff_image",
+    "Gen9Recovery.Introduction.expand_fields_iff"
+   ],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {
+    "RECOVERIES/gen9-recovery/lean/Gen9Recovery/Introduction.lean": 1
+   },
+   "why": "not in the assignment: fields_eq_iff_image was the adopted Cascade.Supply.conservative_iff read right to left with Conservative unfolded, and expand_fields_iff was Cascade.Family.expand_all_questions_iff.symm; both deleted, prose kept",
+   "commit": "4391a2f9"
+  },
+  {
+   "family": "X-amalg-of-fd",
+   "class": "duplicate_statement",
+   "decision": "blocked",
+   "scope": "unconditional",
+   "survivor": null,
+   "deleted": [],
+   "bridges_deleted": [],
+   "retained": [
+    "B1A03.amalg_of_fd",
+    "B1A03.amalg_without_fd"
+   ],
+   "callers_rewritten": {},
+   "why": "blocked: owner of RECOVERIES/RR-14/Critic2.lean and CriticRR13/Ch10.lean. With FDout unfolded, B1A03.amalg_of_fd (B1-A03/Lead.lean, mine) has the same statement as RR14C2.amalg_of_fdout and as amalg_of_fdout in CriticRR13/Ch10.lean, and B1A03.amalg_without_fd is the first two conjuncts of prod_amalg_no_fd in both of those files. One copy should survive; the other copies are in files I do not own and none of the three files imports another",
+   "commit": ""
+  },
+  {
+   "family": "D-e46b9865b981f68f",
+   "class": "definitional_copy",
+   "decision": "untouched",
+   "scope": "unconditional",
+   "survivor": null,
+   "deleted": [],
+   "bridges_deleted": [],
+   "retained": [
+    "B005.RestrictionFutures.finSets",
+    "isIssue_finSets"
+   ],
+   "callers_rewritten": {},
+   "why": "not in my assignment, seen on rescan: B005.RestrictionFutures.finSets (mine) and B004.PartitionDecomposition.finIssue are the same issue (the finite subsets of ℕ), with isIssue_finSets = isIssue_finIssue (S-408361541fe2988d). Deleting mine needs RestrictionFutures to import B004.PartitionDecomposition, a file of another group that may be merging the same pair in the other direction; left for the lead to assign to one side",
+   "commit": ""
+  },
+  {
+   "family": "D-f4e7318e0c2504a5",
+   "class": "definitional_copy",
+   "decision": "untouched",
+   "scope": "unconditional",
+   "survivor": null,
+   "deleted": [],
+   "bridges_deleted": [],
+   "retained": [
+    "B036.ArrestSeparation.Order"
+   ],
+   "callers_rewritten": {},
+   "why": "not in my assignment, seen on rescan: the inductive type B036.ArrestSeparation.Order (mine) has the same constructors as BarrierPreemptionHPFast.Order (another group); B036/ArrestSeparation.lean looks like a later statement of the same scenario. Left for the lead to assign to one side",
    "commit": ""
   }
  ]
