@@ -1,0 +1,216 @@
+{
+ "schema": "CASCADE-CONSOLIDATION-LEDGER-HAND-1",
+ "engineer": "engineer-5",
+ "entries": [
+  {
+   "family": "A-610bf7b8a08b66d5",
+   "class": "alias_definition",
+   "decision": "merged",
+   "scope": "unconditional",
+   "survivor": {
+    "name": "JoinTranslation.push",
+    "file": "CascadeMemory/Successor/Research/B019/JoinTranslation.lean"
+   },
+   "deleted": [
+    {
+     "name": "JoinTranslation.merge",
+     "file": "CascadeMemory/Successor/Research/B019/JoinTranslation.lean",
+     "kind": "definition"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {
+    "CascadeMemory/Successor/Research/B019/JoinTranslation.lean": 6
+   },
+   "why": "merge f I was push f I by definition; the gloss (merging wholes) moved to the docstring of pushed_le_recomputed",
+   "commit": "PENDING"
+  },
+  {
+   "family": "A-6ec8ab3c4fcf704a",
+   "class": "alias_definition",
+   "decision": "merged",
+   "scope": "unconditional",
+   "survivor": {
+    "name": "Research.A008.Compose.AdmS",
+    "file": "CascadeMemory/Successor/Research/A008/Compose.lean"
+   },
+   "deleted": [
+    {
+     "name": "Research.A008.Compose.matR",
+     "file": "CascadeMemory/Successor/Research/A008/Compose.lean",
+     "kind": "definition"
+    },
+    {
+     "name": "Research.A008.Compose.matR_isUp",
+     "file": "CascadeMemory/Successor/Research/A008/Compose.lean",
+     "kind": "theorem"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [
+    {
+     "name": "Research.A008.Compose.admS_isUp",
+     "why": "the one up-set statement, about AdmS (was matR_isUp and matL_isUp)"
+    }
+   ],
+   "callers_rewritten": {
+    "CascadeMemory/Successor/Research/A008/Compose.lean": 6
+   },
+   "why": "matR σ q v was the eta-expansion of AdmS σ q v",
+   "commit": "PENDING"
+  },
+  {
+   "family": "A-957a7e49a9759d1c",
+   "class": "alias_definition",
+   "decision": "merged",
+   "scope": "unconditional",
+   "survivor": {
+    "name": "Research.A008.Compose.AdmS",
+    "file": "CascadeMemory/Successor/Research/A008/Compose.lean"
+   },
+   "deleted": [
+    {
+     "name": "Research.A008.Compose.matL",
+     "file": "CascadeMemory/Successor/Research/A008/Compose.lean",
+     "kind": "definition"
+    },
+    {
+     "name": "Research.A008.Compose.matL_isUp",
+     "file": "CascadeMemory/Successor/Research/A008/Compose.lean",
+     "kind": "theorem"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [
+    {
+     "name": "Research.A008.Compose.admS_swap",
+     "why": "already said the transpose of a side is the side with separator and reading exchanged"
+    }
+   ],
+   "callers_rewritten": {
+    "CascadeMemory/Successor/Research/A008/Compose.lean": 3
+   },
+   "why": "matL σ q v was AdmS σ q v with its two index arguments flipped, i.e. AdmS q σ v up to admS_swap; compose_mat and compose_matDisj are now stated with AdmS qL σL vL and their proofs rewrite by admS_swap",
+   "commit": "PENDING"
+  },
+  {
+   "family": "A-b9c9759ed8694d5c",
+   "class": "alias_definition",
+   "decision": "merged",
+   "scope": "unconditional",
+   "survivor": {
+    "name": "Form.Pres.OneHolder.P",
+    "file": "Cascade:NATIVE/LEAN/Form/Identity.lean"
+   },
+   "deleted": [
+    {
+     "name": "BookIIR.Pr",
+     "file": "CascadeMemory/Successor/RECOVERIES/RelevancePilot/HistoricalCounting.lean",
+     "kind": "definition"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [
+    {
+     "name": "BookIIR.oneHolder_ups",
+     "why": "was Pr_ups; renamed since Pr no longer exists"
+    }
+   ],
+   "callers_rewritten": {
+    "CascadeMemory/Successor/RECOVERIES/RelevancePilot/HistoricalCounting.lean": 13,
+    "CascadeMemory/Successor/RECOVERIES/RelevancePilot/Counting.lean": 8,
+    "CascadeMemory/Successor/RECOVERIES/RelevancePilot/CompareRoutes.lean": 7
+   },
+   "why": "the research one-holder presentation is the adopted one-holder presentation, same value and same description; the adopted one wins (HistoricalCounting now imports Form.Identity). The other two members, Form.Pres.TwoLoops.P and Organization.Redescription.WithoutSection.Pc, are foundation declarations outside the tree and not ours to edit",
+   "commit": "PENDING"
+  },
+  {
+   "family": "A-d70d5d72c5298183",
+   "class": "alias_definition",
+   "decision": "merged",
+   "scope": "unconditional",
+   "survivor": {
+    "name": "CascadeResearch.SuppliedMeaning.reachesLeft",
+    "file": "CascadeMemory/Successor/COMMISSIONS/B3-A01/meaning/SuppliedMeaning.lean"
+   },
+   "deleted": [
+    {
+     "name": "CascadeResearch.SuppliedMeaning.drawn",
+     "file": "CascadeMemory/Successor/COMMISSIONS/B3-A01/meaning/SuppliedMeaning.lean",
+     "kind": "definition"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {
+    "CascadeMemory/Successor/COMMISSIONS/B3-A01/meaning/SuppliedMeaning.lean": 3
+   },
+   "why": "drawn world was reachesLeft world; the docstring of built now says what the drawn answer is",
+   "commit": "PENDING"
+  },
+  {
+   "family": "E-b5521281c5edd2c6",
+   "class": "equivalence_proof",
+   "decision": "merged",
+   "scope": "unconditional",
+   "survivor": {
+    "name": "Research.A008.Compose.Triangle.admF",
+    "file": "CascadeMemory/Successor/Research/A008/Triangle.lean"
+   },
+   "deleted": [
+    {
+     "name": "Research.A008.Compose.Triangle.admComp",
+     "file": "CascadeMemory/Successor/Research/A008/Triangle.lean",
+     "kind": "definition"
+    },
+    {
+     "name": "Research.A008.Compose.Triangle.instDecidableAdmComp (anonymous instance)",
+     "file": "CascadeMemory/Successor/Research/A008/Triangle.lean",
+     "kind": "instance"
+    }
+   ],
+   "bridges_deleted": [
+    "Research.A008.Compose.Triangle.admComp_iff_admF"
+   ],
+   "retained": [
+    {
+     "name": "Research.A008.Compose.Triangle.admF_iff_composed",
+     "why": "the composed computation as a characterization of admF (the bridge restated with admComp's body inline), still by decide"
+    }
+   ],
+   "callers_rewritten": {},
+   "why": "admComp was used only by the bridge",
+   "commit": "PENDING"
+  },
+  {
+   "family": "E-e761517bac2355b6",
+   "class": "equivalence_proof",
+   "decision": "merged",
+   "scope": "unconditional",
+   "survivor": {
+    "name": "Cascade.Answer.Readings.Space.Invariant",
+    "file": "Cascade:NATIVE/LEAN/Cascade/Answer/Readings.lean"
+   },
+   "deleted": [
+    {
+     "name": "RR92.MultiInvariant",
+     "file": "CascadeMemory/Successor/RECOVERIES/RR-92/N/ReadingsRecovery.lean",
+     "kind": "definition"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [
+    {
+     "name": "RR92.invariant_iff_multi",
+     "why": "N5 itself: now a characterization of the adopted Invariant with the multi-reading condition written out"
+    }
+   ],
+   "callers_rewritten": {
+    "CascadeMemory/Successor/RECOVERIES/RR-92/N/ReadingsRecovery.lean": 1
+   },
+   "why": "MultiInvariant was used only as the right side of the bridge; the adopted definition wins",
+   "commit": "PENDING"
+  }
+ ]
+}

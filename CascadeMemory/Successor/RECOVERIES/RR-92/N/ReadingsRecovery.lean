@@ -66,10 +66,6 @@ theorem fixedInvariant_not_uniformInvariant :
 
 /-! ## N5: multi-valued readings -/
 
-
-def MultiInvariant (S : Space X Sig A) : Prop :=
-  ∀ G G', MultiRelative S G → MultiRelative S G' → multiField S G = multiField S G'
-
 theorem multiField_singleton (S : Space X Sig A) (M : X → Sig) :
     multiField S (fun x => {M x}) = S.field M := by
   ext a
@@ -95,7 +91,11 @@ theorem multiField_eq_possible {S : Space X Sig A} (hi : S.Invariant) {G : X →
     obtain ⟨hc, he⟩ := hf σ ((hG x hb).2 σ hσ)
     exact ⟨x, hb, σ, hσ, hc, he⟩
 
-theorem invariant_iff_multi {S : Space X Sig A} : S.Invariant ↔ MultiInvariant S := by
+/-- Completion-relative invariance is unchanged if a reading may choose a nonempty set of meanings
+within the contract at each member: all such multi-readings give one pooled field. -/
+theorem invariant_iff_multi {S : Space X Sig A} :
+    S.Invariant ↔
+      ∀ G G', MultiRelative S G → MultiRelative S G' → multiField S G = multiField S G' := by
   constructor
   · intro hi G G' hG hG'
     rw [multiField_eq_possible hi hG, multiField_eq_possible hi hG']
