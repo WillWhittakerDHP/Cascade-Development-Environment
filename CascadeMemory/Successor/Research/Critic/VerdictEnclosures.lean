@@ -27,17 +27,17 @@ variable {V W Z : Type} [NormedAddCommGroup V] [NormedSpace ℝ V] [NormedAddCom
 example {O : V →ₗ[ℝ] W} {f : V →ₗ[ℝ] ℝ} {R : W →ₗ[ℝ] ℝ} (hR : R.comp O = f)
     {κ : ℝ} (hκ : ∀ z, ‖R z‖ ≤ κ * ‖z‖) (hκ0 : 0 ≤ κ) {w : W} {ε c : ℝ}
     (hmargin : R w + κ * ε ≤ c) {x : V} (hx : ‖O x - w‖ ≤ ε) : f x ≤ c :=
-  B038.ReadingVerdicts.guarded_decision hR hκ hκ0 hmargin hx
+  B3A09.LinearRecovery.guarded_decision hR hκ hκ0 hmargin hx
 
 example {O : V →ₗ[ℝ] W} {F : V →ₗ[ℝ] Z} {κ : ℝ}
     (hκ : ∀ x, ‖F x‖ ≤ κ * ‖O x‖) (hκ0 : 0 ≤ κ) {w : W} {ε : ℝ} {x x' : V}
     (hx : ‖O x - w‖ ≤ ε) (hx' : ‖O x' - w‖ ≤ ε) : ‖F x - F x'‖ ≤ 2 * κ * ε :=
-  B038.ReadingVerdicts.target_error_bound hκ hκ0 hx hx'
+  B3A09.LinearRecovery.target_error_bound hκ hκ0 hx hx'
 end Orig
 
 example : Cascade.Observation.Resolves Set.univ (fun x : ℝ => x ^ 2)
     (fun x => decide (x ^ 2 ≤ 1)) :=
-  B038.ReadingVerdicts.tolerance_resolved
+  B3A06.Nonlinear.tolerance_resolved
 
 /-! ## 2. Settled-by-silence -/
 

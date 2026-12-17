@@ -619,7 +619,7 @@
    "why": "CrossedCutsCopy.lean was a verbatim copy of CrossedCuts.lean plus one critic theorem; it now imports CrossedCuts.lean and holds only three_cases_anti and the axiom audit.",
    "class": "definitional_copy",
    "scope": "n/a",
-   "commit": "PENDING"
+   "commit": "ce91c5121036f7bc9cf10a77990bb4037a8e9e91"
   },
   {
    "family": "D-13254e654ffc4217",
@@ -643,7 +643,7 @@
    "why": "CrossedCutsCopy.lean was a verbatim copy of CrossedCuts.lean plus one critic theorem; it now imports CrossedCuts.lean and holds only three_cases_anti and the axiom audit.",
    "class": "definitional_copy",
    "scope": "n/a",
-   "commit": "PENDING"
+   "commit": "ce91c5121036f7bc9cf10a77990bb4037a8e9e91"
   },
   {
    "family": "D-1704f798abc2704c",
@@ -667,7 +667,7 @@
    "why": "CrossedCutsCopy.lean was a verbatim copy of CrossedCuts.lean plus one critic theorem; it now imports CrossedCuts.lean and holds only three_cases_anti and the axiom audit.",
    "class": "definitional_copy",
    "scope": "n/a",
-   "commit": "PENDING"
+   "commit": "ce91c5121036f7bc9cf10a77990bb4037a8e9e91"
   },
   {
    "family": "D-47e97b7e698bbcd7",
@@ -691,7 +691,7 @@
    "why": "CrossedCutsCopy.lean was a verbatim copy of CrossedCuts.lean plus one critic theorem; it now imports CrossedCuts.lean and holds only three_cases_anti and the axiom audit.",
    "class": "definitional_copy",
    "scope": "n/a",
-   "commit": "PENDING"
+   "commit": "ce91c5121036f7bc9cf10a77990bb4037a8e9e91"
   },
   {
    "family": "D-7572252a790574e5",
@@ -715,7 +715,7 @@
    "why": "CrossedCutsCopy.lean was a verbatim copy of CrossedCuts.lean plus one critic theorem; it now imports CrossedCuts.lean and holds only three_cases_anti and the axiom audit.",
    "class": "definitional_copy",
    "scope": "n/a",
-   "commit": "PENDING"
+   "commit": "ce91c5121036f7bc9cf10a77990bb4037a8e9e91"
   },
   {
    "family": "D-757523e9ec3ebebb",
@@ -739,7 +739,7 @@
    "why": "CrossedCutsCopy.lean was a verbatim copy of CrossedCuts.lean plus one critic theorem; it now imports CrossedCuts.lean and holds only three_cases_anti and the axiom audit.",
    "class": "definitional_copy",
    "scope": "n/a",
-   "commit": "PENDING"
+   "commit": "ce91c5121036f7bc9cf10a77990bb4037a8e9e91"
   },
   {
    "family": "D-7d77ffdcd0deca81",
@@ -763,7 +763,7 @@
    "why": "CrossedCutsCopy.lean was a verbatim copy of CrossedCuts.lean plus one critic theorem; it now imports CrossedCuts.lean and holds only three_cases_anti and the axiom audit.",
    "class": "definitional_copy",
    "scope": "n/a",
-   "commit": "PENDING"
+   "commit": "ce91c5121036f7bc9cf10a77990bb4037a8e9e91"
   },
   {
    "family": "D-88f7315acc1353f8",
@@ -787,7 +787,7 @@
    "why": "CrossedCutsCopy.lean was a verbatim copy of CrossedCuts.lean plus one critic theorem; it now imports CrossedCuts.lean and holds only three_cases_anti and the axiom audit.",
    "class": "definitional_copy",
    "scope": "n/a",
-   "commit": "PENDING"
+   "commit": "ce91c5121036f7bc9cf10a77990bb4037a8e9e91"
   },
   {
    "family": "D-8c3d1f0afbdd9907",
@@ -811,7 +811,7 @@
    "why": "CrossedCutsCopy.lean was a verbatim copy of CrossedCuts.lean plus one critic theorem; it now imports CrossedCuts.lean and holds only three_cases_anti and the axiom audit.",
    "class": "definitional_copy",
    "scope": "n/a",
-   "commit": "PENDING"
+   "commit": "ce91c5121036f7bc9cf10a77990bb4037a8e9e91"
   },
   {
    "family": "D-96e1193463a318d4",
@@ -835,7 +835,7 @@
    "why": "CrossedCutsCopy.lean was a verbatim copy of CrossedCuts.lean plus one critic theorem; it now imports CrossedCuts.lean and holds only three_cases_anti and the axiom audit.",
    "class": "definitional_copy",
    "scope": "n/a",
-   "commit": "PENDING"
+   "commit": "ce91c5121036f7bc9cf10a77990bb4037a8e9e91"
   },
   {
    "family": "D-a17b8b5acd30d8ac",
@@ -859,7 +859,7 @@
    "why": "CrossedCutsCopy.lean was a verbatim copy of CrossedCuts.lean plus one critic theorem; it now imports CrossedCuts.lean and holds only three_cases_anti and the axiom audit.",
    "class": "definitional_copy",
    "scope": "n/a",
-   "commit": "PENDING"
+   "commit": "ce91c5121036f7bc9cf10a77990bb4037a8e9e91"
   },
   {
    "family": "D-ae2108e643ab15e3",
@@ -883,7 +883,7 @@
    "why": "CrossedCutsCopy.lean was a verbatim copy of CrossedCuts.lean plus one critic theorem; it now imports CrossedCuts.lean and holds only three_cases_anti and the axiom audit.",
    "class": "definitional_copy",
    "scope": "n/a",
-   "commit": "PENDING"
+   "commit": "ce91c5121036f7bc9cf10a77990bb4037a8e9e91"
   },
   {
    "family": "D-b3cbdcc26fb263c4",
@@ -907,7 +907,7 @@
    "why": "CrossedCutsCopy.lean was a verbatim copy of CrossedCuts.lean plus one critic theorem; it now imports CrossedCuts.lean and holds only three_cases_anti and the axiom audit.",
    "class": "definitional_copy",
    "scope": "n/a",
-   "commit": "PENDING"
+   "commit": "ce91c5121036f7bc9cf10a77990bb4037a8e9e91"
   },
   {
    "family": "D-c089699fe567dad5",
@@ -931,7 +931,7 @@
    "why": "CrossedCutsCopy.lean was a verbatim copy of CrossedCuts.lean plus one critic theorem; it now imports CrossedCuts.lean and holds only three_cases_anti and the axiom audit.",
    "class": "definitional_copy",
    "scope": "n/a",
-   "commit": "PENDING"
+   "commit": "ce91c5121036f7bc9cf10a77990bb4037a8e9e91"
   },
   {
    "family": "D-c28379ee95fbf95c",
@@ -955,7 +955,7 @@
    "why": "CrossedCutsCopy.lean was a verbatim copy of CrossedCuts.lean plus one critic theorem; it now imports CrossedCuts.lean and holds only three_cases_anti and the axiom audit.",
    "class": "definitional_copy",
    "scope": "n/a",
-   "commit": "PENDING"
+   "commit": "ce91c5121036f7bc9cf10a77990bb4037a8e9e91"
   },
   {
    "family": "D-c5955019eb2be4e3",
@@ -979,7 +979,7 @@
    "why": "CrossedCutsCopy.lean was a verbatim copy of CrossedCuts.lean plus one critic theorem; it now imports CrossedCuts.lean and holds only three_cases_anti and the axiom audit.",
    "class": "definitional_copy",
    "scope": "n/a",
-   "commit": "PENDING"
+   "commit": "ce91c5121036f7bc9cf10a77990bb4037a8e9e91"
   },
   {
    "family": "D-dbc9513ee4a5b81b",
@@ -1003,7 +1003,7 @@
    "why": "CrossedCutsCopy.lean was a verbatim copy of CrossedCuts.lean plus one critic theorem; it now imports CrossedCuts.lean and holds only three_cases_anti and the axiom audit.",
    "class": "definitional_copy",
    "scope": "n/a",
-   "commit": "PENDING"
+   "commit": "ce91c5121036f7bc9cf10a77990bb4037a8e9e91"
   },
   {
    "family": "D-df7e9cc31c8ce210",
@@ -1027,7 +1027,7 @@
    "why": "CrossedCutsCopy.lean was a verbatim copy of CrossedCuts.lean plus one critic theorem; it now imports CrossedCuts.lean and holds only three_cases_anti and the axiom audit.",
    "class": "definitional_copy",
    "scope": "n/a",
-   "commit": "PENDING"
+   "commit": "ce91c5121036f7bc9cf10a77990bb4037a8e9e91"
   },
   {
    "family": "D-e90a2d4366928e29",
@@ -1051,7 +1051,7 @@
    "why": "CrossedCutsCopy.lean was a verbatim copy of CrossedCuts.lean plus one critic theorem; it now imports CrossedCuts.lean and holds only three_cases_anti and the axiom audit.",
    "class": "definitional_copy",
    "scope": "n/a",
-   "commit": "PENDING"
+   "commit": "ce91c5121036f7bc9cf10a77990bb4037a8e9e91"
   },
   {
    "family": "D-ea0ddf8fccc7eb66",
@@ -1075,7 +1075,7 @@
    "why": "CrossedCutsCopy.lean was a verbatim copy of CrossedCuts.lean plus one critic theorem; it now imports CrossedCuts.lean and holds only three_cases_anti and the axiom audit.",
    "class": "definitional_copy",
    "scope": "n/a",
-   "commit": "PENDING"
+   "commit": "ce91c5121036f7bc9cf10a77990bb4037a8e9e91"
   },
   {
    "family": "D-f53e2b3cae6366ee",
@@ -1099,7 +1099,7 @@
    "why": "CrossedCutsCopy.lean was a verbatim copy of CrossedCuts.lean plus one critic theorem; it now imports CrossedCuts.lean and holds only three_cases_anti and the axiom audit.",
    "class": "definitional_copy",
    "scope": "n/a",
-   "commit": "PENDING"
+   "commit": "ce91c5121036f7bc9cf10a77990bb4037a8e9e91"
   },
   {
    "family": "S-032b69686b2c33e2",
@@ -1123,7 +1123,7 @@
    "why": "CrossedCutsCopy.lean was a verbatim copy of CrossedCuts.lean plus one critic theorem; it now imports CrossedCuts.lean and holds only three_cases_anti and the axiom audit.",
    "class": "duplicate_statement",
    "scope": "n/a",
-   "commit": "PENDING"
+   "commit": "ce91c5121036f7bc9cf10a77990bb4037a8e9e91"
   },
   {
    "family": "S-24a07c0a4ded66b4",
@@ -1147,7 +1147,7 @@
    "why": "CrossedCutsCopy.lean was a verbatim copy of CrossedCuts.lean plus one critic theorem; it now imports CrossedCuts.lean and holds only three_cases_anti and the axiom audit.",
    "class": "duplicate_statement",
    "scope": "n/a",
-   "commit": "PENDING"
+   "commit": "ce91c5121036f7bc9cf10a77990bb4037a8e9e91"
   },
   {
    "family": "S-2550723bc5dd56dc",
@@ -1171,7 +1171,7 @@
    "why": "CrossedCutsCopy.lean was a verbatim copy of CrossedCuts.lean plus one critic theorem; it now imports CrossedCuts.lean and holds only three_cases_anti and the axiom audit.",
    "class": "duplicate_statement",
    "scope": "n/a",
-   "commit": "PENDING"
+   "commit": "ce91c5121036f7bc9cf10a77990bb4037a8e9e91"
   },
   {
    "family": "S-342372421a3d2d8c",
@@ -1195,7 +1195,7 @@
    "why": "CrossedCutsCopy.lean was a verbatim copy of CrossedCuts.lean plus one critic theorem; it now imports CrossedCuts.lean and holds only three_cases_anti and the axiom audit.",
    "class": "duplicate_statement",
    "scope": "n/a",
-   "commit": "PENDING"
+   "commit": "ce91c5121036f7bc9cf10a77990bb4037a8e9e91"
   },
   {
    "family": "S-35cee02feccd3fb6",
@@ -1219,7 +1219,7 @@
    "why": "CrossedCutsCopy.lean was a verbatim copy of CrossedCuts.lean plus one critic theorem; it now imports CrossedCuts.lean and holds only three_cases_anti and the axiom audit.",
    "class": "duplicate_statement",
    "scope": "n/a",
-   "commit": "PENDING"
+   "commit": "ce91c5121036f7bc9cf10a77990bb4037a8e9e91"
   },
   {
    "family": "S-54dee6b4b15cef65",
@@ -1243,7 +1243,7 @@
    "why": "CrossedCutsCopy.lean was a verbatim copy of CrossedCuts.lean plus one critic theorem; it now imports CrossedCuts.lean and holds only three_cases_anti and the axiom audit.",
    "class": "duplicate_statement",
    "scope": "n/a",
-   "commit": "PENDING"
+   "commit": "ce91c5121036f7bc9cf10a77990bb4037a8e9e91"
   },
   {
    "family": "S-75da02bac9148678",
@@ -1267,7 +1267,7 @@
    "why": "CrossedCutsCopy.lean was a verbatim copy of CrossedCuts.lean plus one critic theorem; it now imports CrossedCuts.lean and holds only three_cases_anti and the axiom audit.",
    "class": "duplicate_statement",
    "scope": "n/a",
-   "commit": "PENDING"
+   "commit": "ce91c5121036f7bc9cf10a77990bb4037a8e9e91"
   },
   {
    "family": "S-779a1781cebc2432",
@@ -1291,7 +1291,7 @@
    "why": "CrossedCutsCopy.lean was a verbatim copy of CrossedCuts.lean plus one critic theorem; it now imports CrossedCuts.lean and holds only three_cases_anti and the axiom audit.",
    "class": "duplicate_statement",
    "scope": "n/a",
-   "commit": "PENDING"
+   "commit": "ce91c5121036f7bc9cf10a77990bb4037a8e9e91"
   },
   {
    "family": "S-a7be1cc06d317d1d",
@@ -1315,7 +1315,7 @@
    "why": "CrossedCutsCopy.lean was a verbatim copy of CrossedCuts.lean plus one critic theorem; it now imports CrossedCuts.lean and holds only three_cases_anti and the axiom audit.",
    "class": "duplicate_statement",
    "scope": "n/a",
-   "commit": "PENDING"
+   "commit": "ce91c5121036f7bc9cf10a77990bb4037a8e9e91"
   },
   {
    "family": "S-ff1375f566a8365b",
@@ -1338,6 +1338,348 @@
    },
    "why": "CrossedCutsCopy.lean was a verbatim copy of CrossedCuts.lean plus one critic theorem; it now imports CrossedCuts.lean and holds only three_cases_anti and the axiom audit.",
    "class": "duplicate_statement",
+   "scope": "n/a",
+   "commit": "ce91c5121036f7bc9cf10a77990bb4037a8e9e91"
+  },
+  {
+   "family": "D-97c03a03193850f7",
+   "decision": "merged",
+   "survivor": {
+    "name": "CascadeResearch.Histories.sync",
+    "file": "CascadeMemory/Successor/COMMISSIONS/B3-A10/histories/Joint.lean"
+   },
+   "deleted": [
+    {
+     "name": "Research.A010.Joint.sync",
+     "file": "CascadeMemory/Successor/Research/A010/JointReturn.lean",
+     "kind": "definition"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {
+    "CascadeMemory/Successor/Research/A010/JointReturn.lean": 11
+   },
+   "why": "JointReturn.lean carried a declared verbatim copy of the base of B3-A10's Runs.lean and Joint.lean under its own namespace; it now imports both and opens the names. Its own Run.lpow is declared on the surviving Run.",
+   "class": "definitional_copy",
+   "scope": "n/a",
+   "commit": "PENDING"
+  },
+  {
+   "family": "D-99721ebae64821f0",
+   "decision": "merged",
+   "survivor": {
+    "name": "CascadeResearch.Histories.Run",
+    "file": "CascadeMemory/Successor/COMMISSIONS/B3-A10/histories/Runs.lean"
+   },
+   "deleted": [
+    {
+     "name": "Research.A010.Joint.Run",
+     "file": "CascadeMemory/Successor/Research/A010/JointReturn.lean",
+     "kind": "inductive"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {
+    "CascadeMemory/Successor/Research/A010/JointReturn.lean": 24
+   },
+   "why": "JointReturn.lean carried a declared verbatim copy of the base of B3-A10's Runs.lean and Joint.lean under its own namespace; it now imports both and opens the names. Its own Run.lpow is declared on the surviving Run.",
+   "class": "definitional_copy",
+   "scope": "n/a",
+   "commit": "PENDING"
+  },
+  {
+   "family": "S-0326b81f24a29f2a",
+   "decision": "merged",
+   "survivor": {
+    "name": "CascadeResearch.Histories.joinable_iff",
+    "file": "CascadeMemory/Successor/COMMISSIONS/B3-A10/histories/Joint.lean"
+   },
+   "deleted": [
+    {
+     "name": "Research.A010.Joint.joinable_iff",
+     "file": "CascadeMemory/Successor/Research/A010/JointReturn.lean",
+     "kind": "theorem"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {
+    "CascadeMemory/Successor/Research/A010/JointReturn.lean": 1
+   },
+   "why": "JointReturn.lean carried a declared verbatim copy of the base of B3-A10's Runs.lean and Joint.lean under its own namespace; it now imports both and opens the names. Its own Run.lpow is declared on the surviving Run.",
+   "class": "duplicate_statement",
+   "scope": "n/a",
+   "commit": "PENDING"
+  },
+  {
+   "family": "S-13f7561321fde168",
+   "decision": "merged",
+   "survivor": {
+    "name": "CascadeResearch.Histories.run_append_iff",
+    "file": "CascadeMemory/Successor/COMMISSIONS/B3-A10/histories/Runs.lean"
+   },
+   "deleted": [
+    {
+     "name": "Research.A010.Joint.run_append_iff",
+     "file": "CascadeMemory/Successor/Research/A010/JointReturn.lean",
+     "kind": "theorem"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {
+    "CascadeMemory/Successor/Research/A010/JointReturn.lean": 0
+   },
+   "why": "JointReturn.lean carried a declared verbatim copy of the base of B3-A10's Runs.lean and Joint.lean under its own namespace; it now imports both and opens the names. Its own Run.lpow is declared on the surviving Run.",
+   "class": "duplicate_statement",
+   "scope": "n/a",
+   "commit": "PENDING"
+  },
+  {
+   "family": "S-469662061af3be7c",
+   "decision": "merged",
+   "survivor": {
+    "name": "CascadeResearch.Histories.run_sync_iff",
+    "file": "CascadeMemory/Successor/COMMISSIONS/B3-A10/histories/Joint.lean"
+   },
+   "deleted": [
+    {
+     "name": "Research.A010.Joint.run_sync_iff",
+     "file": "CascadeMemory/Successor/Research/A010/JointReturn.lean",
+     "kind": "theorem"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {
+    "CascadeMemory/Successor/Research/A010/JointReturn.lean": 3
+   },
+   "why": "JointReturn.lean carried a declared verbatim copy of the base of B3-A10's Runs.lean and Joint.lean under its own namespace; it now imports both and opens the names. Its own Run.lpow is declared on the surviving Run.",
+   "class": "duplicate_statement",
+   "scope": "n/a",
+   "commit": "PENDING"
+  },
+  {
+   "family": "S-6c85cbe40dd2bde5",
+   "decision": "merged",
+   "survivor": {
+    "name": "CascadeResearch.Histories.Run.nil_iff",
+    "file": "CascadeMemory/Successor/COMMISSIONS/B3-A10/histories/Runs.lean"
+   },
+   "deleted": [
+    {
+     "name": "Research.A010.Joint.Run.nil_iff",
+     "file": "CascadeMemory/Successor/Research/A010/JointReturn.lean",
+     "kind": "theorem"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {
+    "CascadeMemory/Successor/Research/A010/JointReturn.lean": 7
+   },
+   "why": "JointReturn.lean carried a declared verbatim copy of the base of B3-A10's Runs.lean and Joint.lean under its own namespace; it now imports both and opens the names. Its own Run.lpow is declared on the surviving Run.",
+   "class": "duplicate_statement",
+   "scope": "n/a",
+   "commit": "PENDING"
+  },
+  {
+   "family": "S-863d108532810372",
+   "decision": "merged",
+   "survivor": {
+    "name": "CascadeResearch.Histories.Run.single",
+    "file": "CascadeMemory/Successor/COMMISSIONS/B3-A10/histories/Runs.lean"
+   },
+   "deleted": [
+    {
+     "name": "Research.A010.Joint.Run.single",
+     "file": "CascadeMemory/Successor/Research/A010/JointReturn.lean",
+     "kind": "theorem"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {
+    "CascadeMemory/Successor/Research/A010/JointReturn.lean": 1
+   },
+   "why": "JointReturn.lean carried a declared verbatim copy of the base of B3-A10's Runs.lean and Joint.lean under its own namespace; it now imports both and opens the names. Its own Run.lpow is declared on the surviving Run.",
+   "class": "duplicate_statement",
+   "scope": "n/a",
+   "commit": "PENDING"
+  },
+  {
+   "family": "S-df1dd6ef9b22e6ff",
+   "decision": "merged",
+   "survivor": {
+    "name": "CascadeResearch.Histories.Run.append",
+    "file": "CascadeMemory/Successor/COMMISSIONS/B3-A10/histories/Runs.lean"
+   },
+   "deleted": [
+    {
+     "name": "Research.A010.Joint.Run.append",
+     "file": "CascadeMemory/Successor/Research/A010/JointReturn.lean",
+     "kind": "theorem"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {
+    "CascadeMemory/Successor/Research/A010/JointReturn.lean": 2
+   },
+   "why": "JointReturn.lean carried a declared verbatim copy of the base of B3-A10's Runs.lean and Joint.lean under its own namespace; it now imports both and opens the names. Its own Run.lpow is declared on the surviving Run.",
+   "class": "duplicate_statement",
+   "scope": "n/a",
+   "commit": "PENDING"
+  },
+  {
+   "family": "S-f0315bed877cd348",
+   "decision": "merged",
+   "survivor": {
+    "name": "CascadeResearch.Histories.Run.cons_iff",
+    "file": "CascadeMemory/Successor/COMMISSIONS/B3-A10/histories/Runs.lean"
+   },
+   "deleted": [
+    {
+     "name": "Research.A010.Joint.Run.cons_iff",
+     "file": "CascadeMemory/Successor/Research/A010/JointReturn.lean",
+     "kind": "theorem"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {
+    "CascadeMemory/Successor/Research/A010/JointReturn.lean": 6
+   },
+   "why": "JointReturn.lean carried a declared verbatim copy of the base of B3-A10's Runs.lean and Joint.lean under its own namespace; it now imports both and opens the names. Its own Run.lpow is declared on the surviving Run.",
+   "class": "duplicate_statement",
+   "scope": "n/a",
+   "commit": "PENDING"
+  },
+  {
+   "family": "D-ee3de82a51b3c2fd",
+   "decision": "justified-difference",
+   "survivor": null,
+   "deleted": [],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {},
+   "why": "Closed example values that coincide: `fun a : Fin 3 => a ≠ 2` is the alphabet of system S in JointReturn's Witness2 (labels 0 shared, 1 private to S, 2 private to T) and the alphabet A3 = {0,1} of OrderedCuts' hand-built cut example. Two unrelated witnesses; the engine's mechanical merge was not taken.",
+   "class": "definitional_copy",
+   "scope": "n/a",
+   "commit": "PENDING"
+  },
+  {
+   "family": "D-fe157af2a64f6bd7",
+   "decision": "justified-difference",
+   "survivor": null,
+   "deleted": [],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {},
+   "why": "Closed example values that coincide: `fun x : Fin 3 => x ≠ 1` is the class of closed states of the seizing valve in Courses.Wear and the alphabet of system T in JointReturn's Witness2. One is a set of states, the other a set of labels.",
+   "class": "definitional_copy",
+   "scope": "n/a",
+   "commit": "PENDING"
+  },
+  {
+   "family": "D-526a5996e123e4a6",
+   "decision": "justified-difference",
+   "survivor": null,
+   "deleted": [],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {},
+   "why": "The decidability instances of the two coinciding example predicates of D-ee3de82a51b3c2fd; they stay with their predicates.",
+   "class": "definitional_copy",
+   "scope": "n/a",
+   "commit": "PENDING"
+  },
+  {
+   "family": "D-1b151b61306143e5",
+   "decision": "merged",
+   "survivor": {
+    "name": "B3A06.Nonlinear.h",
+    "file": "CascadeMemory/Successor/COMMISSIONS/B3-A06/observability/Nonlinear.lean"
+   },
+   "deleted": [
+    {
+     "name": "B038.ReadingVerdicts.h",
+     "file": "CascadeMemory/Successor/Research/B038/ReadingVerdicts.lean",
+     "kind": "definition"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {
+    "CascadeMemory/Successor/Research/B038/ReadingVerdicts.lean": 3
+   },
+   "why": "ReadingVerdicts restated B3A06's reading in order to re-prove its theorem; it now imports the original. The engine proposed the opposite direction (delete the original); the original is the survivor.",
+   "class": "definitional_copy",
+   "scope": "n/a",
+   "commit": "PENDING"
+  },
+  {
+   "family": "S-a97bffb61e3d9b12",
+   "decision": "merged",
+   "survivor": {
+    "name": "B3A06.Nonlinear.tolerance_resolved",
+    "file": "CascadeMemory/Successor/COMMISSIONS/B3-A06/observability/Nonlinear.lean"
+   },
+   "deleted": [
+    {
+     "name": "B038.ReadingVerdicts.tolerance_resolved",
+     "file": "CascadeMemory/Successor/Research/B038/ReadingVerdicts.lean",
+     "kind": "theorem"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [
+    {
+     "name": "(example in Research/B038/ReadingVerdicts.lean, section CorollaryA06)",
+     "why": "the alternative proof through settled_exact_iff_resolves_decide, kept as an unnamed proof of the survivor's statement"
+    }
+   ],
+   "callers_rewritten": {
+    "CascadeMemory/Successor/Research/Critic/VerdictEnclosures.lean": 1
+   },
+   "why": "B038 re-proved B3A06's statement under a second name to show it is an instance of the verdict theory; one named theorem (the original), and the second proof stays as an example of that statement.",
+   "class": "duplicate_statement",
+   "scope": "n/a",
+   "commit": "PENDING"
+  },
+  {
+   "family": "B-1da709d49606e0b1",
+   "decision": "merged",
+   "survivor": {
+    "name": "B3A09.LinearRecovery.guarded_decision",
+    "file": "CascadeMemory/Successor/COMMISSIONS/B3-A09/inquiry/LinearRecovery.lean"
+   },
+   "deleted": [
+    {
+     "name": "B038.ReadingVerdicts.guarded_decision",
+     "file": "CascadeMemory/Successor/Research/B038/ReadingVerdicts.lean",
+     "kind": "theorem"
+    },
+    {
+     "name": "B038.ReadingVerdicts.target_error_bound",
+     "file": "CascadeMemory/Successor/Research/B038/ReadingVerdicts.lean",
+     "kind": "theorem"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [
+    {
+     "name": "(two examples in Research/B038/ReadingVerdicts.lean, section Corollaries)",
+     "why": "the alternative proofs (through guard_accepts and confusable_norm_iff), kept as unnamed proofs of the survivors' statements"
+    }
+   ],
+   "callers_rewritten": {
+    "CascadeMemory/Successor/Research/Critic/VerdictEnclosures.lean": 2
+   },
+   "why": "The statements differed only in universe (B3A09 over Type, B038 over Type*). The originals guarded_decision and target_error_bound are now stated over Type* (exists_stability_iff keeps Type, which its proof needs), so one statement covers both; B038's second names are gone and its proofs remain as examples.",
+   "class": "duplicate_statement_loose",
    "scope": "n/a",
    "commit": "PENDING"
   }

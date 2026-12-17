@@ -1,5 +1,7 @@
 import Mathlib
 import Cascade.Observation
+import COMMISSIONS.«B3-A06».observability.Nonlinear
+import COMMISSIONS.«B3-A09».inquiry.LinearRecovery
 
 /-!
 # When an imprecise reading settles a criterion (B038)
@@ -929,9 +931,9 @@ theorem linear_recovery_bound {Z : Type*} [NormedAddCommGroup Z] [NormedSpace �
   have e : f x - R w = R (O x - w) := by rw [map_sub, ← hR]; rfl
   rw [e]; exact (hκ _).trans (mul_le_mul_of_nonneg_left hx hκ0)
 
-/-- **`B3A09.LinearRecovery.guarded_decision`, same statement**, as an instance of
+/-- **`B3A09.LinearRecovery.guarded_decision`**, proved again as an instance of
 `guard_accepts` with `Γ = univ` and `P x w := ‖O x - w‖ ≤ ε`. -/
-theorem guarded_decision {O : V →ₗ[ℝ] W} {f : V →ₗ[ℝ] ℝ} {R : W →ₗ[ℝ] ℝ} (hR : R.comp O = f)
+example {O : V →ₗ[ℝ] W} {f : V →ₗ[ℝ] ℝ} {R : W →ₗ[ℝ] ℝ} (hR : R.comp O = f)
     {κ : ℝ} (hκ : ∀ z, ‖R z‖ ≤ κ * ‖z‖) (hκ0 : 0 ≤ κ) {w : W} {ε c : ℝ}
     (hmargin : R w + κ * ε ≤ c) {x : V} (hx : ‖O x - w‖ ≤ ε) : f x ≤ c := by
   have hsub := guard_accepts (Γ := Set.univ) (P := fun x w => ‖O x - w‖ ≤ ε) (f := f) (R := R)
@@ -941,9 +943,9 @@ theorem guarded_decision {O : V →ₗ[ℝ] W} {f : V →ₗ[ℝ] ℝ} {R : W �
       linarith [(abs_le.1 this).2]) hmargin
   exact hsub ⟨x, ⟨trivial, hx⟩, rfl⟩
 
-/-- **`B3A09.LinearRecovery.target_error_bound`, same statement**, from `confusable_norm_iff`
+/-- **`B3A09.LinearRecovery.target_error_bound`**, proved again from `confusable_norm_iff`
 (two conditions compatible with one reading are within `2ε` in output). -/
-theorem target_error_bound {Z : Type*} [NormedAddCommGroup Z] [NormedSpace ℝ Z]
+example {Z : Type*} [NormedAddCommGroup Z] [NormedSpace ℝ Z]
     {O : V →ₗ[ℝ] W} {F : V →ₗ[ℝ] Z} {κ : ℝ}
     (hκ : ∀ x, ‖F x‖ ≤ κ * ‖O x‖) (hκ0 : 0 ≤ κ) {w : W} {ε : ℝ} {x x' : V}
     (hx : ‖O x - w‖ ≤ ε) (hx' : ‖O x' - w‖ ≤ ε) : ‖F x - F x'‖ ≤ 2 * κ * ε := by
@@ -960,16 +962,14 @@ end Corollaries
 
 section CorollaryA06
 
-/-- `B3A06.Nonlinear.h`, restated. -/
-noncomputable def h (x : ℝ) : ℝ := x ^ 2
-
-/-- **`B3A06.Nonlinear.tolerance_resolved`, same statement**: the exact reading `h` settles
-`x² ≤ 1` at every reading (the value factors through the reading), translated by
-`settled_exact_iff_resolves_decide`. -/
-theorem tolerance_resolved :
-    Cascade.Observation.Resolves Set.univ h (fun x => decide (x ^ 2 ≤ 1)) := by
+/-- **`B3A06.Nonlinear.tolerance_resolved`**, proved again: the exact reading
+`B3A06.Nonlinear.h` settles `x² ≤ 1` at every reading (the value factors through the reading),
+translated by `settled_exact_iff_resolves_decide`. -/
+example :
+    Cascade.Observation.Resolves Set.univ B3A06.Nonlinear.h (fun x => decide (x ^ 2 ≤ 1)) := by
   classical
-  have := (settled_exact_iff_resolves_decide (Γ := Set.univ) (O := h) (f := h)
+  have := (settled_exact_iff_resolves_decide (Γ := Set.univ) (O := B3A06.Nonlinear.h)
+    (f := B3A06.Nonlinear.h)
     (C := Set.Iic 1)).1 (settled_exact_of_factor id (fun _ _ => rfl))
   intro x hx y hy hxy
   exact decide_eq_decide.2 (decide_eq_decide.1 (this x hx y hy hxy))
