@@ -1,0 +1,112 @@
+{
+ "format": "MEMORY-REVISION-1",
+ "name": "composition-steps",
+ "state": "enacted",
+ "commission": "CE-33",
+ "question": "If two selections are related through a middle selection, what can we infer about the two steps separately? First step: the argued item assignment-then-coverage (an assignment followed by a coverage need not be an assignment) should be Lean, with its home in the composition passage.",
+ "opened": {
+  "by": "lead",
+  "on": "2026-12-17T03:05Z"
+ },
+ "base": {
+  "commit": "18bc6afdf889109372602d688f1caa8054e8d007",
+  "dirty": null,
+  "release": "1.0.1"
+ },
+ "subjects": [
+  "matching"
+ ],
+ "lean": {
+  "CascadeMemory/Corpus/Matching/Composition.lean": "6dc89a3dda9e36ceaa0e117c6733ebef394e316c0139bef1a1d9bc73dac7554f",
+  "CascadeMemory/Corpus/Matching/Edges.lean": "0b7c548d9fea33bd0bc58c06496093c418a7e53be0b68e615aafae4c92bfe560",
+  "CascadeMemory/Corpus/Matching/Pairs.lean": "9c632178c902ad68116f07e837ddb8eacf5d21180db9985a0545ebfd30e52ae8",
+  "CascadeMemory/Corpus/Matching/Recovers.lean": "0e5373c3f2d48a95aa1c4d653feb1cfec567384e8c59c5ab89f0cec87d160f48",
+  "CascadeMemory/Corpus/Matching/Selected.lean": "019fab6408e842c66a293608e4a681333f630dae436c453a40ce2eeefda702ac",
+  "CascadeMemory/Corpus/Withdrawal/Core.lean": "d2c5df84a081e0667cdc21fcfe89b01bb6741da06f3f16f23f3e1aa011d1dffb",
+  "CascadeMemory/Corpus/Withdrawal/Exclusion.lean": "6949a8f986cf97fdd35b92389c0c54bde9740b4d1114f41ea41610c78a45724d",
+  "CascadeMemory/Corpus/Withdrawal/Generated.lean": "401a8fa44ad66e1db4ed6398f792d4a6d82e79f10a4cd0258c9c5e9eea0510d5",
+  "CascadeMemory/Corpus/Withdrawal/Infinite.lean": "d237e771d93d80b74b2054aee23c73c061c6dfa1634d0ed11458090e7b63f7e2",
+  "CascadeMemory/Corpus/Withdrawal/Recovers.lean": "14e1eb5ea11f3a28069abec01f58fa87b5906240af04c75021f09d1e8b800450",
+  "CascadeMemory/Corpus/Withdrawal/Resolution.lean": "1da7c6a616728c2eafcfdbb52daac2ee3f43f081a74cd56cc38cefeb7d53e25a",
+  "CascadeMemory/Corpus/Withdrawal/Stain.lean": "9340eb6bd89315659008ba678d983a3a25efb55ca7c5dee9bf93479a341de38d",
+  "CascadeMemory/Inherited/A001/LiftAlgebra.lean": "605e76c9d8e5aaa1179c98b3eeb6e57970cc2e59d38d530223a2111285ab1dc5",
+  "CascadeMemory/Inherited/A001/LiftVisibility.lean": "948666bd5abe7446b6bdfd8bd63fb3ebed381697c8aa9ab5b0e7f21aa53ce7f4",
+  "CascadeMemory/Inherited/A001/MatchingHall.lean": "cc096758fedcc601cb62075450fac7732a10a06ddaf6c1c3133acc3b7eda2a00",
+  "CascadeMemory/Inherited/A001/RegionRoute.lean": "5517819438bd8386c1e1f51e718394b27f6ac884bd21da2cbea4c911d1ad9132",
+  "CascadeMemory/Inherited/B005/WithdrawalSurvival.lean": "e637dfbf37ce6c953b56915161f9c81d867e0510776dcb262ef808167a96c592",
+  "CascadeMemory/Inherited/RR13/Ch9Relations.lean": "01fdd7762ecb0c21f4a05d9f370adc764c10660f03f0053f25bdfca37aebec69",
+  "CascadeMemory/bridges/B007Bridge.lean": "4f5ee87d791d88818f02a8998c32b83509856abaa781994b2f40d9f0447abcef"
+ },
+ "settled": [
+  {
+   "subject": "matching",
+   "section": "composition",
+   "version": "daf4e2d049defff6",
+   "covers": [
+    "composition"
+   ],
+   "text": "5afc918b395b7635",
+   "by": "investigator-1",
+   "on": "2026-12-17T03:19Z"
+  }
+ ],
+ "notes": [
+  {
+   "text": "Attribution: the claim of Corpus/Matching/Composition.lean for formalizer-1 was entered by investigator-1, not by formalizer-1. Evidence: commission return 001-formalizer-1-ce33-formalizer-1-assignment-then-coverage says the edit is formalizer-1's and gives the file sha256 5482f9c6...24db, which is the sha256 lean_check reported for the file as found. investigator-1 did not edit the Lean; investigator-1 edited the §composition text (home and prose for assignment_cov_not_assignment) and answered the item.",
+   "by": "investigator-1",
+   "on": "2026-12-17T03:15Z"
+  },
+  {
+   "text": "Late findings on the settled passage, from return 002-critic-1-ce33-critic-1-composition-review; the passage is left as it reads. (1) The claim survives coverage in both directions on another witness: equality on Fin 3 followed by the adopted Organization.Lift.Bicover.R (Cov and CovR by bicover_no_matching, no injection inside it by no_injective_matching); the Bool witness does not serve there, since the target true is unreached. (2) An assignment followed by a coverage always covers (cov_of_assignment with the adopted cov_compVia); the passage shows this only for a matching first factor and for the witness. (3) One source cannot witness the failure. None of the three is Lean in the corpus. They are argued in research card z75xne7s, section 'From the factors to the composite', and wait there for the next revision of this passage.",
+   "by": "archivist-2",
+   "on": "2026-12-17T03:40Z",
+   "subject": "matching",
+   "section": "composition"
+  },
+  {
+   "text": "Lineage of the answered item, from return 002-critic-1-ce33-critic-1-composition-review: the argued item assignment-then-coverage carried 'from: sh79jsfg'; the paragraph that replaced it carries no such mark, and the disposition note for card sh79jsfg still names only composite_assignment_neither_factor as the card's example now in Lean. Needs one clause in that disposition naming assignment_cov_not_assignment. The module and theorem docstrings of Corpus/Matching/Composition.lean say 'middle region' where the account says 'middle selection' (wording only). Neither was changed: the passage is settled and enacted, and the lead decides.",
+   "by": "archivist-2",
+   "on": "2026-12-17T03:41Z",
+   "subject": "matching",
+   "section": "composition"
+  },
+  {
+   "text": "The open item what-a-composite-forces-of-its-factors was not settled, so the enactment returned this passage to its base text and the item is not in the tree. Its text is in revisions/composition-steps/provisional/subjects/matching/account.md (read in full by archivist-2 after the enactment: present and intact) and verbatim in return 003-archivist-1-ce33-archivist-1-enact-composition-steps. Research card z75xne7s, section 'From the composite to the factors', argues a partial answer: a composite assignment forces Cov of the first factor into the middle selection, a composite matching also CovR of the second from it; of one factor alone nothing more is forced; the inner coverages are not forced (composite_assignment_neither_factor). Its section 'Open' keeps what remains. Needs the lead's judgment whether the item returns to this passage, with 'from: z75xne7s'. Publish the workspace before 'revision close', which removes the provisional text.",
+   "by": "archivist-2",
+   "on": "2026-12-17T03:41Z",
+   "subject": "matching",
+   "section": "beyond"
+  },
+  {
+   "text": "Unexamined report from return 007-investigator-1-ce33-investigator-1-enact-verify-publish: 'memory.py changes matching --against CascadeMemory/revisions/composition-steps/base/subjects/matching/facts.json' prints, besides the added assignment_cov_not_assignment, ten lines 'meaning ... a definition it is stated with changed' (Corpus.Matching.minComplete_carrying, necessary_iff_in_every_allowed_ground, possible_iff_mem_ground and seven Corpus.Withdrawal declarations), although only Composition.lean changed and this status reports no statement with meaning changed. Reproduced by archivist-2 (job eng-ce33-lifts-535a5a878920). Likely cause, read from memory.py and not tested: cmd_changes takes the earlier digests from the one subject's facts.json and the present ones from the table of all subjects, so every statement stated with another subject's definitions differs. Until an engineer confirms, do not read those ten lines as changes of meaning, and do not rely on 'changes --against FILE' for a subject that shows another subject's statements.",
+   "by": "archivist-2",
+   "on": "2026-12-17T03:41Z"
+  }
+ ],
+ "enactments": [
+  {
+   "interrupted": true,
+   "reopened_by": "archivist-1",
+   "on": "2026-12-17T03:28Z"
+  }
+ ],
+ "enacted": {
+  "by": "archivist-1",
+  "on": "2026-12-17T03:28Z",
+  "applied": [
+   "matching §composition"
+  ],
+  "returned": [
+   "matching §beyond"
+  ],
+  "reviews_left": [],
+  "accepted": [],
+  "objections": [],
+  "files": {
+   "matching/account.md": "76b97cf8df8ad8af91d8706a0183f5ea09ed54ea79c4e59a7e465401f3d176c5",
+   "matching/legacy.json": "126c6bcbd56663cc2b610918718d3e18cb233c1b39908f4eaabb54038283f3ca",
+   "withdrawal/account.md": "9c6dcb0f34661fe220a1d8a2afc5118cd4ca9347738d98866acdd2e7878ea9d7",
+   "withdrawal/legacy.json": "6f069a3a8723fc1189b534d84dea4acf2ddd5a6a309c3b4c208d28e8a0bdff70"
+  }
+ }
+}

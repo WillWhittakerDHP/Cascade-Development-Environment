@@ -1,5 +1,5 @@
 {
-"build": "1.0.1+lean4.36.0",
+"build": "1.0.1+lean4.36.0-1657eb89fad5eb75",
 "decls": [
 {
 "axioms": [],
@@ -525,9 +525,9 @@
 "axioms": [],
 "body": null,
 "doc": "**Assignments compose through the middle region.**",
-"endLine": 22,
+"endLine": 23,
 "kind": "theorem",
-"line": 17,
+"line": 18,
 "module": "CascadeMemory.Corpus.Matching.Composition",
 "name": "Corpus.Matching.assignment_compVia",
 "origin": "subject",
@@ -538,6 +538,31 @@
 "signature": "Corpus.Matching.assignment_compVia {A B C : Type} {R : A → B → Prop} {S : B → C → Prop} {U : Set A}\n  {V : Set B} {W : Set C} (h₁ : Corpus.Matching.Assignment R U V)\n  (h₂ : Corpus.Matching.Assignment S V W) :\n  Corpus.Matching.Assignment (Organization.Lift.compVia R S V) U W",
 "srefs": [
 "Corpus.Matching.Assignment",
+"Organization.Lift.compVia"
+]
+},
+{
+"axioms": [],
+"body": null,
+"doc": "**An assignment followed by a coverage need not be an assignment.**  The witness is the adopted one of\n`Organization.Lift.MatchingComposition.matching_cov_not_matching`, with all three selections the whole of\n`Bool`: the identity on two points, then a relation allowing every middle point only the target `false`.\nThe first factor is an assignment (it is the adopted matching), the second covers the middle selection\ninto the targets, and the composite through the middle selection allows each source only `false`, so no\ninjection into the two targets lies inside it.",
+"endLine": 78,
+"kind": "theorem",
+"line": 59,
+"module": "CascadeMemory.Corpus.Matching.Composition",
+"name": "Corpus.Matching.assignment_cov_not_assignment",
+"origin": "subject",
+"refs": [
+"Corpus.Matching.Assignment",
+"Corpus.Matching.assignment_of_matching",
+"Organization.Lift.Cov",
+"Organization.Lift.Matching",
+"Organization.Lift.MatchingComposition.matching_cov_not_matching",
+"Organization.Lift.compVia"
+],
+"signature": "Corpus.Matching.assignment_cov_not_assignment :\n  Corpus.Matching.Assignment (fun a b => a = b) Set.univ Set.univ ∧\n    Organization.Lift.Cov (fun x c => c = false) Set.univ Set.univ ∧\n      ¬Corpus.Matching.Assignment\n          (Organization.Lift.compVia (fun a b => a = b) (fun x c => c = false) Set.univ) Set.univ\n          Set.univ",
+"srefs": [
+"Corpus.Matching.Assignment",
+"Organization.Lift.Cov",
 "Organization.Lift.compVia"
 ]
 },
@@ -686,9 +711,9 @@
 ],
 "body": null,
 "doc": "**A composite assignment, neither factor an assignment.**  Two sources both allowed only the middle\npoint `0`; the middle point `0` allowed both targets and the middle point `1` allowed none.  Through the\nmiddle region the composite allows every pair, so the identity is an assignment; the first factor cannot\nseparate its two sources and the second has nothing for the middle point `1`.",
-"endLine": 56,
+"endLine": 57,
 "kind": "theorem",
-"line": 38,
+"line": 39,
 "module": "CascadeMemory.Corpus.Matching.Composition",
 "name": "Corpus.Matching.composite_assignment_neither_factor",
 "origin": "subject",
@@ -706,9 +731,9 @@
 "axioms": [],
 "body": null,
 "doc": "**A composite matching, neither factor a matching.**  One point to one point through a two-point\nmiddle region: no matching of one point onto two, and none of two points onto one.",
-"endLine": 36,
+"endLine": 37,
 "kind": "theorem",
-"line": 24,
+"line": 25,
 "module": "CascadeMemory.Corpus.Matching.Composition",
 "name": "Corpus.Matching.composite_matching_neither_factor",
 "origin": "subject",
@@ -2104,12 +2129,12 @@
 "srefs": []
 }
 ],
-"digest": "a95f5002f7adb122",
+"digest": "49b72d4162385311",
 "format": "MEMORY-FACTS-2",
 "lean": "Lean (version 4.36.0, x86_64-unknown-linux-gnu, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)",
 "release": "1.0.1",
 "sources": {
-"CascadeMemory/Corpus/Matching/Composition.lean": "6dc89a3dda9e36ceaa0e117c6733ebef394e316c0139bef1a1d9bc73dac7554f",
+"CascadeMemory/Corpus/Matching/Composition.lean": "5482f9c692e97a447d6ef0557fba644630606032aff85bf5fbe054b45e3024db",
 "CascadeMemory/Corpus/Matching/Edges.lean": "0b7c548d9fea33bd0bc58c06496093c418a7e53be0b68e615aafae4c92bfe560",
 "CascadeMemory/Corpus/Matching/Pairs.lean": "9c632178c902ad68116f07e837ddb8eacf5d21180db9985a0545ebfd30e52ae8",
 "CascadeMemory/Corpus/Matching/Recovers.lean": "0e5373c3f2d48a95aa1c4d653feb1cfec567384e8c59c5ab89f0cec87d160f48",

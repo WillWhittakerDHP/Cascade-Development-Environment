@@ -6,7 +6,8 @@ import CascadeMemory.Corpus.Matching.Selected
 The adopted module proves that matchings compose through a declared middle region and that a composite can
 be a matching when its first factor is not.  Here: assignments compose the same way; in the adopted
 example the second factor has no matching either; and the same failure occurs for assignments, with its own
-witness.
+witness.  An assignment followed by a coverage need not be an assignment, on the adopted witness for
+matchings.
 -/
 
 namespace Corpus.Matching
@@ -54,5 +55,26 @@ theorem composite_assignment_neither_factor :
   · rintro ⟨f, -, hS⟩
     have h : (1 : Fin 2) = 0 := hS ⟨1, trivial⟩
     exact absurd h (by decide)
+
+/-- **An assignment followed by a coverage need not be an assignment.**  The witness is the adopted one of
+`Organization.Lift.MatchingComposition.matching_cov_not_matching`, with all three selections the whole of
+`Bool`: the identity on two points, then a relation allowing every middle point only the target `false`.
+The first factor is an assignment (it is the adopted matching), the second covers the middle selection
+into the targets, and the composite through the middle selection allows each source only `false`, so no
+injection into the two targets lies inside it. -/
+theorem assignment_cov_not_assignment :
+    Assignment (fun (a b : Bool) => a = b) Set.univ Set.univ ∧
+      Cov (fun (_ c : Bool) => c = false) Set.univ Set.univ ∧
+      ¬ Assignment (compVia (fun (a b : Bool) => a = b) (fun (_ c : Bool) => c = false) Set.univ)
+        Set.univ Set.univ := by
+  refine ⟨assignment_of_matching MatchingComposition.matching_cov_not_matching.1,
+    MatchingComposition.matching_cov_not_matching.2.1, ?_⟩
+  rintro ⟨f, hf, hc⟩
+  have h : ∀ a, (f a).1 = false := fun a => by
+    obtain ⟨_, _, _, hs⟩ := hc a
+    exact hs
+  have h2 := congrArg Subtype.val
+    (hf (Subtype.ext ((h ⟨true, trivial⟩).trans (h ⟨false, trivial⟩).symm)))
+  exact absurd h2 (by decide)
 
 end Corpus.Matching

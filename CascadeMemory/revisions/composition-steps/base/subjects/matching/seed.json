@@ -1,0 +1,1352 @@
+{
+ "cards": {
+  "ap98epcf": {
+   "grade": "formal",
+   "kind": "finding",
+   "lean": [
+    {
+     "decl": "Cascade.Relational.push_eq_zoomRel",
+     "path": null,
+     "source": null
+    },
+    {
+     "decl": "Cascade.Relational.zoom_exact_via_exchange",
+     "path": null,
+     "source": null
+    },
+    {
+     "decl": "Cascade.Relational.zoom_exact_iff",
+     "path": null,
+     "source": null
+    },
+    {
+     "decl": "Cascade.Relational.spurious_not_exchange",
+     "path": null,
+     "source": null
+    },
+    {
+     "decl": "Cascade.Abstraction.zoom_exact",
+     "path": null,
+     "source": null
+    }
+   ],
+   "origin": [
+    "RR-14"
+   ],
+   "related": [
+    "bhzkk762",
+    "n5qk9vbf",
+    "srt7j5nf",
+    "t28hjgfy",
+    "ts4q92yj",
+    "wy4y9c7t"
+   ],
+   "revision": "fdc1f22fa194bb4b",
+   "title": "Zoom exactness is an absorption instance of middle exchange with an exact converse; the spurious zoomed path is a failure of middle exchange",
+   "version": "1.0.1"
+  },
+  "bhzkk762": {
+   "grade": "argued",
+   "kind": "note",
+   "lean": [],
+   "origin": [
+    "A001"
+   ],
+   "related": [
+    "Composition through a middle region",
+    "ap98epcf",
+    "bfnf6c7r",
+    "da57d6dq",
+    "dpdy99y2",
+    "f4ns3qtt",
+    "g72bybkt",
+    "srt7j5nf",
+    "szg8sts2",
+    "t28hjgfy"
+   ],
+   "revision": "f791da5a22ab9f46",
+   "title": "Some-pair composition through a middle region is middle exchange for the region's constant map; through overlapping regions it is an exchange through co-membership, which is the kernel of no map",
+   "version": "1.0.1"
+  },
+  "bn6h2c67": {
+   "grade": "argued",
+   "kind": "finding",
+   "lean": [],
+   "origin": [
+    "A007"
+   ],
+   "related": [
+    "d52gagtp",
+    "dc49m9zp",
+    "ef2dv683",
+    "h6rx46t7",
+    "j9ge9cfa",
+    "jnpnxd45",
+    "pvaj4c7d",
+    "pwz9d29f",
+    "qfkb5vs9",
+    "r923wgcr",
+    "v292xycz"
+   ],
+   "revision": "d9a234b4b46e0863",
+   "title": "Readable obstructions to a named extension come from a duality of the class, not from extension itself: NP-completeness bounds any common account; tree duality and Hall violators are the readable cases",
+   "version": "1.0.1"
+  },
+  "dc49m9zp": {
+   "grade": "argued",
+   "kind": "finding",
+   "lean": [],
+   "origin": [],
+   "related": [
+    "bn6h2c67",
+    "j9ge9cfa",
+    "rdkntp38",
+    "sh79jsfg",
+    "smqpg49a",
+    "t28hjgfy",
+    "wj7yn3df"
+   ],
+   "revision": "b0c4cc77ff9657b5",
+   "title": "Selected finite bijections require Hall coverage and equal sizes, with deletion tests for individual pairs",
+   "version": "1.0.1"
+  },
+  "dpdy99y2": {
+   "grade": "argued",
+   "kind": "note",
+   "lean": [],
+   "origin": [
+    "A001"
+   ],
+   "related": [
+    "The set-level lifts as faces of the two connections",
+    "bhzkk762",
+    "hx5fyn7n",
+    "kzm5hzj6",
+    "qr6a3mg6",
+    "rdkntp38",
+    "sx9vtkb3",
+    "t28hjgfy",
+    "tdtx2qd2"
+   ],
+   "revision": "f9143b23f9232c53",
+   "title": "One incidence calculus: finite spans up to isomorphism are ℕ-matrices, relations are Boolean matrices, support passes between them, and three lifts are faces of the relational calculus while matching lies outside it",
+   "version": "1.0.1"
+  },
+  "e2qbg5wr": {
+   "grade": "open",
+   "kind": "obligation",
+   "lean": [],
+   "origin": [],
+   "related": [
+    "a983frmz",
+    "ambwac28",
+    "d2rzre4v",
+    "f226negy",
+    "f9j8kq9b",
+    "jqv4v9qh",
+    "k63tk7pr",
+    "km9xe2rn",
+    "m7y89g78",
+    "t28hjgfy",
+    "wn7twxf2"
+   ],
+   "revision": "59e048bdd8f252c7",
+   "title": "Whole-level relations do not fix member relations (N obligation ORG-EDGE)",
+   "version": "N"
+  },
+  "f4ns3qtt": {
+   "grade": "argued",
+   "kind": "objection",
+   "lean": [],
+   "origin": [
+    "A001"
+   ],
+   "related": [
+    "bhzkk762",
+    "kzm5hzj6",
+    "nk57zfda",
+    "pb5tb7x7",
+    "t28hjgfy",
+    "xq4dkwz4"
+   ],
+   "revision": "ea5b48753817b8c4",
+   "title": "Whole-level relations that decide cases often carry a quantity along a series path: bank evidence that the four Boolean lifts do not exhaust the readings cases need",
+   "version": "1.0.1"
+  },
+  "hx5fyn7n": {
+   "grade": "formal",
+   "kind": "finding",
+   "lean": [
+    {
+     "decl": "Organization.Occurrence.iso_iff_mult",
+     "path": null,
+     "source": null
+    },
+    {
+     "decl": "Organization.Occurrence.simple_iso_of_img",
+     "path": null,
+     "source": null
+    },
+    {
+     "decl": "Organization.Occurrence.Parallel.parallel_not_iso",
+     "path": null,
+     "source": null
+    },
+    {
+     "decl": "Organization.Occurrence.factors_iff",
+     "path": null,
+     "source": null
+    },
+    {
+     "decl": "Organization.Occurrence.all_factor_iff_injective",
+     "path": null,
+     "source": null
+    },
+    {
+     "decl": "Organization.Occurrence.img_spanComp",
+     "path": null,
+     "source": null
+    },
+    {
+     "decl": "Organization.Occurrence.mid_spec",
+     "path": null,
+     "source": null
+    },
+    {
+     "decl": "Organization.Occurrence.Parallel.two_middles",
+     "path": null,
+     "source": null
+    },
+    {
+     "decl": "OrganizationalAlgebraRecovery.spanFibreEquiv",
+     "path": "RECOVERIES/RR-07/Comparison.lean",
+     "source": "exp:d7ef0bd695d7be21bb118b14f6662e6f0d172017"
+    },
+    {
+     "decl": "OrganizationalAlgebraRecovery.span_fibre_card",
+     "path": "RECOVERIES/RR-07/Comparison.lean",
+     "source": "exp:d7ef0bd695d7be21bb118b14f6662e6f0d172017"
+    },
+    {
+     "decl": "Organization.Occurrence.Parity.parity",
+     "path": null,
+     "source": null
+    },
+    {
+     "decl": "Organization.Occurrence.forget_swap",
+     "path": null,
+     "source": null
+    },
+    {
+     "decl": "Organization.Occurrence.partInc_reverse",
+     "path": null,
+     "source": null
+    },
+    {
+     "decl": "Organization.Occurrence.coPart_iff",
+     "path": null,
+     "source": null
+    },
+    {
+     "decl": "Organization.Language.img_iff_sat",
+     "path": null,
+     "source": null
+    },
+    {
+     "decl": "Organization.Language.ParallelOccurrences.homEquiv",
+     "path": null,
+     "source": null
+    },
+    {
+     "decl": "Organization.Language.ParallelOccurrences.posEx_iff",
+     "path": null,
+     "source": null
+    },
+    {
+     "decl": "Organization.Language.ParallelOccurrences.counted",
+     "path": null,
+     "source": null
+    },
+    {
+     "decl": "Organization.Occurrence.SameSite.occurrence_witness_fitting",
+     "path": null,
+     "source": null
+    },
+    {
+     "decl": "Organization.Occurrence.SameSite.same_evidence_different_occurrence",
+     "path": null,
+     "source": null
+    },
+    {
+     "decl": "Organization.Occurrence.upstream_reverse_conv",
+     "path": null,
+     "source": null
+    },
+    {
+     "decl": "Organization.Occurrence.routeP_swap_conv",
+     "path": null,
+     "source": null
+    }
+   ],
+   "origin": [
+    "A001"
+   ],
+   "related": [
+    "Counting composite occurrences: fibres compose by matrix multiplication",
+    "ad86xzmg",
+    "akn89d8z",
+    "all",
+    "axp6q42f",
+    "b986hdtm",
+    "ba9x4tc3",
+    "ceehbv39",
+    "d8sfrv32",
+    "dc52z7hn",
+    "dpdy99y2",
+    "g72bybkt",
+    "gp5nmyg5",
+    "jqv4v9qh",
+    "kf7s7kzj",
+    "m246crx9",
+    "n783s4q5",
+    "qr6a3mg6",
+    "reformulated",
+    "t28hjgfy",
+    "tdtx2qd2",
+    "twyxqk36",
+    "zc5q4spz"
+   ],
+   "revision": "1a6d6fd3a1b2e109",
+   "title": "Occurrence structures: multiplicity is the complete invariant, span composition keeps the middle witness and counts by matrix multiplication, and positive-existential questions cannot see parallel occurrences",
+   "version": "1.0.1"
+  },
+  "j9ge9cfa": {
+   "grade": "open",
+   "kind": "question",
+   "lean": [],
+   "origin": [
+    "A007"
+   ],
+   "related": [
+    "bn6h2c67",
+    "dc49m9zp",
+    "k53t9cr9",
+    "wj7yn3df"
+   ],
+   "revision": "30aecf10c78e6c50",
+   "title": "Joint laws under which the Hall pair test stays exact: which laws on the bijection carrier (flow- or matroid-intersection-expressible?) keep 'pair extends iff residual Hall' exact, and what is the complexity of pair extension under the even-permutation law?",
+   "version": "1.0.1"
+  },
+  "jqv4v9qh": {
+   "grade": "open",
+   "kind": "question",
+   "lean": [],
+   "origin": [
+    "B023"
+   ],
+   "related": [
+    "Open",
+    "aat3td7g",
+    "all",
+    "am6vc59s",
+    "d8sfrv32",
+    "e2qbg5wr",
+    "e5nyq335",
+    "f226negy",
+    "f9j8kq9b",
+    "ft486vyz",
+    "hx5fyn7n",
+    "kcstgv48",
+    "mzq7cr73",
+    "reformulated",
+    "residue: conjunctive and hyperedge relations",
+    "t28hjgfy",
+    "xhjd8g2v",
+    "xq4dkwz4"
+   ],
+   "revision": "87f96f27184f8daf",
+   "title": "Joint participation: what must an account retain when a relation needs several participants together — the common occurrence, its argument positions and its admissible tuples, against pairwise shadows",
+   "version": "1.0.1"
+  },
+  "km9xe2rn": {
+   "grade": "formal",
+   "kind": "finding",
+   "lean": [
+    {
+     "decl": "Cascade.FinHigraph.constituent_pi_blind",
+     "path": null,
+     "source": null
+    },
+    {
+     "decl": "Cascade.FinHigraph.means_atom_iff_constituent_of_unpartitioned",
+     "path": null,
+     "source": null
+    },
+    {
+     "decl": "Cascade.FinHigraph.not_means_atom_of_partitioned",
+     "path": null,
+     "source": null
+    },
+    {
+     "decl": "Cascade.member_pi_sensitive",
+     "path": null,
+     "source": null
+    },
+    {
+     "decl": "Cascade.FinHigraph.annihilation",
+     "path": null,
+     "source": null
+    },
+    {
+     "decl": "Organization.Atoms.semanticAnswer_eq",
+     "path": null,
+     "source": null
+    },
+    {
+     "decl": "Cascade.Org.atomic_disjoint",
+     "path": null,
+     "source": null
+    },
+    {
+     "decl": "Cascade.Examples.Organization.alias_encoding_violates_disjointness",
+     "path": null,
+     "source": null
+    },
+    {
+     "decl": "Cascade.PriorArt.Harel.exists_inducesEdges_iff",
+     "path": null,
+     "source": null
+    },
+    {
+     "decl": "Cascade.PriorArt.Harel.CounterEM.no_induced_relation",
+     "path": null,
+     "source": null
+    },
+    {
+     "decl": "Cascade.Correspondence.Harel.setMeans_iff_exists_ordMeans",
+     "path": null,
+     "source": null
+    }
+   ],
+   "origin": [
+    "A002"
+   ],
+   "related": [
+    "Bearers are placed at blobs; they are not blobs",
+    "Contract",
+    "Edges are between blobs",
+    "all",
+    "b8ems2ph",
+    "b986hdtm",
+    "dp5g7ayd",
+    "e2qbg5wr",
+    "egpn57wm",
+    "exx2m422",
+    "f9j8kq9b",
+    "n4scphf6",
+    "n6xsh8v3",
+    "q3ek29ef",
+    "r7yjj69b",
+    "reformulated",
+    "t28hjgfy",
+    "v783dcy7",
+    "vr744fyt",
+    "w723xzvw",
+    "wafk266j"
+   ],
+   "revision": "8a53b92da0c51e4a",
+   "title": "Constituency reads σ and μ and is blind to π; meaning membership is partition-sensitive, fails at every partitioned blob and annihilates; an interpreted organization supplies Book I's four structural relations",
+   "version": "1.0.1"
+  },
+  "pb5tb7x7": {
+   "grade": "formal",
+   "kind": "finding",
+   "lean": [
+    {
+     "decl": "Research.B023.Passage.through_iff",
+     "path": null,
+     "source": "exp:03df1033e7577bd2e209c56b7e9c79bd77e9628a"
+    },
+    {
+     "decl": "Research.B023.Passage.uniform_iff",
+     "path": null,
+     "source": "exp:03df1033e7577bd2e209c56b7e9c79bd77e9628a"
+    },
+    {
+     "decl": "Research.B023.Passage.uniform_rtg_iff",
+     "path": null,
+     "source": "exp:03df1033e7577bd2e209c56b7e9c79bd77e9628a"
+    },
+    {
+     "decl": "Research.B023.Passage.ex_compVia_iff_of_B1",
+     "path": null,
+     "source": "exp:03df1033e7577bd2e209c56b7e9c79bd77e9628a"
+    },
+    {
+     "decl": "Research.B023.Passage.through_eq_iff_meet_of_release",
+     "path": null,
+     "source": "exp:03df1033e7577bd2e209c56b7e9c79bd77e9628a"
+    },
+    {
+     "decl": "Research.B023.Passage.through_state_iff",
+     "path": null,
+     "source": "exp:03df1033e7577bd2e209c56b7e9c79bd77e9628a"
+    },
+    {
+     "decl": "Research.B023.Passage.StateExample.state_level_fails",
+     "path": null,
+     "source": "exp:03df1033e7577bd2e209c56b7e9c79bd77e9628a"
+    },
+    {
+     "decl": "Research.B023.Passage.agree_all_iff",
+     "path": null,
+     "source": "exp:03df1033e7577bd2e209c56b7e9c79bd77e9628a"
+    },
+    {
+     "decl": "Research.B023.Passage.agree_class_iff",
+     "path": null,
+     "source": "exp:03df1033e7577bd2e209c56b7e9c79bd77e9628a"
+    },
+    {
+     "decl": "Research.B023.Passage.agree_class_iff_profileEq_A008",
+     "path": null,
+     "source": "exp:03df1033e7577bd2e209c56b7e9c79bd77e9628a"
+    },
+    {
+     "decl": "Research.B023.Critic.through_iff_ex_compVia_compVia",
+     "path": null,
+     "source": "exp:afe18d7c2e37eafdb74d35958502f2f2116b79b5"
+    },
+    {
+     "decl": "Research.B023.Critic.through_iff_of_release",
+     "path": null,
+     "source": "exp:afe18d7c2e37eafdb74d35958502f2f2116b79b5"
+    },
+    {
+     "decl": "Research.B023.Critic.member_of_state",
+     "path": null,
+     "source": "exp:afe18d7c2e37eafdb74d35958502f2f2116b79b5"
+    }
+   ],
+   "origin": [
+    "B023"
+   ],
+   "related": [
+    "f4ns3qtt",
+    "f9j8kq9b",
+    "ft486vyz",
+    "t28hjgfy",
+    "ts4q92yj",
+    "xq4dkwz4"
+   ],
+   "revision": "c40580e74eb8f1ef",
+   "title": "Passage through a middle whole: it holds exactly when internal passage meets arrival × departure witnesses (the release meeting theorem with passage folded into the right relation); two whole-level links suffice uniformly only for a totally communicating middle",
+   "version": "exp:03df1033e7577bd2e209c56b7e9c79bd77e9628a"
+  },
+  "qr6a3mg6": {
+   "grade": "formal",
+   "kind": "finding",
+   "lean": [
+    {
+     "decl": "A001.LiftAlgebra.all_iff_subset_down",
+     "path": "A001/LiftAlgebra.lean",
+     "source": null
+    },
+    {
+     "decl": "A001.LiftAlgebra.sameOcc_iff_comp",
+     "path": "A001/LiftAlgebra.lean",
+     "source": null
+    },
+    {
+     "decl": "A001.LiftAlgebra.sameWit_iff_comp",
+     "path": "A001/LiftAlgebra.lean",
+     "source": null
+    },
+    {
+     "decl": "A001.LiftAlgebra.sameFit_iff_diag",
+     "path": "A001/LiftAlgebra.lean",
+     "source": null
+    },
+    {
+     "decl": "A001.LiftAlgebra.sameFit_imp",
+     "path": "A001/LiftAlgebra.lean",
+     "source": null
+    },
+    {
+     "decl": "Organization.Incidence.down",
+     "path": null,
+     "source": null
+    },
+    {
+     "decl": "Organization.Lift.ex_iff_exImg",
+     "path": null,
+     "source": null
+    },
+    {
+     "decl": "Organization.Lift.cov_iff_subset",
+     "path": null,
+     "source": null
+    },
+    {
+     "decl": "Organization.Occurrence.SameSite.SameFit",
+     "path": null,
+     "source": null
+    }
+   ],
+   "origin": [
+    "A001"
+   ],
+   "related": [
+    "b986hdtm",
+    "dpdy99y2",
+    "hx5fyn7n",
+    "sx9vtkb3",
+    "t28hjgfy"
+   ],
+   "revision": "fb002db5dbe49116",
+   "title": "One occurrence, one witness and one fitting are the relational composites L°;M and L;M° and the diagonal of L°;M; a fitting gives both composites, not conversely",
+   "version": "1.0.1"
+  },
+  "rdkntp38": {
+   "grade": "formal",
+   "kind": "finding",
+   "lean": [
+    {
+     "decl": "A001.MatchingHall.matching_iff_hall_card",
+     "path": "A001/MatchingHall.lean",
+     "source": null
+    },
+    {
+     "decl": "A001.MatchingHall.injMatching_iff_hall",
+     "path": "A001/MatchingHall.lean",
+     "source": null
+    },
+    {
+     "decl": "A001.MatchingHall.matching_iff_inj_card",
+     "path": "A001/MatchingHall.lean",
+     "source": null
+    },
+    {
+     "decl": "A001.MatchingHall.inj_not_matching",
+     "path": "A001/MatchingHall.lean",
+     "source": null
+    },
+    {
+     "decl": "A001.MatchingHall.InjMatching",
+     "path": "A001/MatchingHall.lean",
+     "source": null
+    },
+    {
+     "decl": "Organization.Lift.Matching",
+     "path": null,
+     "source": null
+    },
+    {
+     "decl": "Organization.Lift.matching_iff_hall",
+     "path": null,
+     "source": null
+    }
+   ],
+   "origin": [
+    "A001"
+   ],
+   "related": [
+    "dc49m9zp",
+    "dpdy99y2",
+    "sh79jsfg",
+    "t28hjgfy",
+    "wj7yn3df"
+   ],
+   "revision": "57d4a38873d67c0f",
+   "title": "On finite selections the bijective matching lift is Hall's condition plus equal size, and the injective reading is Hall's condition alone",
+   "version": "1.0.1"
+  },
+  "sh79jsfg": {
+   "grade": "argued",
+   "kind": "objection",
+   "lean": [
+    {
+     "decl": "Organization.Lift.Matching",
+     "path": null,
+     "source": null
+    },
+    {
+     "decl": "Organization.Lift.matching_iff_hall",
+     "path": null,
+     "source": null
+    },
+    {
+     "decl": "Organization.Lift.MatchingComposition.composite_matching_no_factor",
+     "path": null,
+     "source": null
+    }
+   ],
+   "origin": [
+    "A001"
+   ],
+   "related": [
+    "dc49m9zp",
+    "rdkntp38",
+    "t28hjgfy"
+   ],
+   "revision": "9e474ce09cc0d1b8",
+   "title": "The text's matching lift is an injective assignment, but Organization.Lift.Matching is a bijection of the selected set and no 1.0.1 theorem connects it to Hall's criterion",
+   "version": "1.0.1"
+  },
+  "smqpg49a": {
+   "grade": "open",
+   "kind": "obligation",
+   "lean": [],
+   "origin": [],
+   "related": [
+    "dc49m9zp",
+    "t28hjgfy",
+    "wn7twxf2"
+   ],
+   "revision": "0bf26b4ca298c113",
+   "title": "Which matching does the Hall criterion characterize?",
+   "version": "N"
+  },
+  "srt7j5nf": {
+   "grade": "formal",
+   "kind": "finding",
+   "lean": [
+    {
+     "decl": "A001.RegionRoute.all_transGen_of_tc_lift",
+     "path": "A001/RegionRoute.lean",
+     "source": null
+    },
+    {
+     "decl": "A001.RegionRoute.ends_nonempty",
+     "path": "A001/RegionRoute.lean",
+     "source": null
+    },
+    {
+     "decl": "A001.RegionRoute.tc_of_tc_lift'",
+     "path": "A001/RegionRoute.lean",
+     "source": null
+    },
+    {
+     "decl": "A001.RegionRoute.all_of_rtc_lift",
+     "path": "A001/RegionRoute.lean",
+     "source": null
+    },
+    {
+     "decl": "A001.RegionRoute.all_of_rtc_lift_iff",
+     "path": "A001/RegionRoute.lean",
+     "source": null
+    },
+    {
+     "decl": "A001.RegionRoute.zoomRel_onRegions",
+     "path": "A001/RegionRoute.lean",
+     "source": null
+    },
+    {
+     "decl": "A001.RegionRoute.onRegions_zoomRel",
+     "path": "A001/RegionRoute.lean",
+     "source": null
+    },
+    {
+     "decl": "A001.RegionRoute.connected_fibres_iff",
+     "path": "A001/RegionRoute.lean",
+     "source": null
+    },
+    {
+     "decl": "A001.RegionRoute.zoom_exact_of_regions",
+     "path": "A001/RegionRoute.lean",
+     "source": null
+    },
+    {
+     "decl": "CriticA001.all_tc_of_tc_lift",
+     "path": "Critic/A001Review.lean",
+     "source": null
+    },
+    {
+     "decl": "CriticA001.tc_of_tc_lift_derived",
+     "path": "Critic/A001Review.lean",
+     "source": null
+    },
+    {
+     "decl": "Organization.Lift.tc_of_tc_lift",
+     "path": null,
+     "source": null
+    },
+    {
+     "decl": "Cascade.Abstraction.zoom_exact",
+     "path": null,
+     "source": null
+    }
+   ],
+   "origin": [
+    "A001"
+   ],
+   "related": [
+    "ad86xzmg",
+    "ap98epcf",
+    "bfnf6c7r",
+    "bhzkk762",
+    "da57d6dq",
+    "dsa6e3mr",
+    "t28hjgfy",
+    "tbsd8b56",
+    "ts4q92yj",
+    "twyxqk36",
+    "wtdg4sz2",
+    "y7c9ayss"
+   ],
+   "revision": "0cc4d7dcf662057d",
+   "title": "Region routes lift to every-pair point routes when each region is reachability-connected; Book II's region-route theorem and Book I's zoom exactness are both corollaries",
+   "version": "1.0.1"
+  },
+  "sx9vtkb3": {
+   "grade": "formal",
+   "kind": "finding",
+   "lean": [
+    {
+     "decl": "Organization.Incidence.up",
+     "path": null,
+     "source": null
+    },
+    {
+     "decl": "Organization.Incidence.down",
+     "path": null,
+     "source": null
+    },
+    {
+     "decl": "Organization.Incidence.polarity",
+     "path": null,
+     "source": null
+    },
+    {
+     "decl": "Organization.Incidence.polarity_gc",
+     "path": null,
+     "source": null
+    },
+    {
+     "decl": "Organization.Incidence.up_down_up",
+     "path": null,
+     "source": null
+    },
+    {
+     "decl": "Organization.Incidence.cl_extensive",
+     "path": null,
+     "source": null
+    },
+    {
+     "decl": "Organization.Incidence.cl_mono",
+     "path": null,
+     "source": null
+    },
+    {
+     "decl": "Organization.Incidence.cl_idem",
+     "path": null,
+     "source": null
+    },
+    {
+     "decl": "Organization.Incidence.cl_eq_sInter",
+     "path": null,
+     "source": null
+    },
+    {
+     "decl": "Organization.Incidence.fib_closed",
+     "path": null,
+     "source": null
+    },
+    {
+     "decl": "Organization.Incidence.closed_inter",
+     "path": null,
+     "source": null
+    },
+    {
+     "decl": "Organization.Incidence.exImg",
+     "path": null,
+     "source": null
+    },
+    {
+     "decl": "Organization.Incidence.allPre",
+     "path": null,
+     "source": null
+    },
+    {
+     "decl": "Organization.Incidence.img_gc",
+     "path": null,
+     "source": null
+    },
+    {
+     "decl": "Organization.Incidence.exImg_union",
+     "path": null,
+     "source": null
+    },
+    {
+     "decl": "Organization.Incidence.allPre_of_no_whole",
+     "path": null,
+     "source": null
+    },
+    {
+     "decl": "Organization.Lift.ex_iff_exImg",
+     "path": null,
+     "source": null
+    },
+    {
+     "decl": "Organization.Lift.cov_iff_subset",
+     "path": null,
+     "source": null
+    },
+    {
+     "decl": "A001.LiftAlgebra.all_iff_subset_down",
+     "path": "A001/LiftAlgebra.lean",
+     "source": null
+    }
+   ],
+   "origin": [
+    "B004"
+   ],
+   "related": [
+    "1. Every pair is the polarity",
+    "Existential and universal images",
+    "The image adjunction",
+    "The polarity and its closure on participants",
+    "The polarity of an incidence and its closure on participants",
+    "The set-level lifts as faces of the two connections",
+    "b986hdtm",
+    "df25qa4g",
+    "dpdy99y2",
+    "j24jpdcc",
+    "qr6a3mg6",
+    "reformulated",
+    "rr3r3xpe",
+    "se9pqz55",
+    "syg6a5gr",
+    "t28hjgfy",
+    "x7dbdxx9"
+   ],
+   "revision": "2f1c3910d6ba6388",
+   "title": "The two Galois connections of a relation: the polarity up/down with its closure, the image adjunction exImg ⊣ allPre, and the set-level lifts as their faces",
+   "version": "1.0.1"
+  },
+  "t28hjgfy": {
+   "grade": "formal",
+   "kind": "finding",
+   "lean": [
+    {
+     "decl": "Organization.Lift.Ex",
+     "path": null,
+     "source": null
+    },
+    {
+     "decl": "Organization.Lift.All",
+     "path": null,
+     "source": null
+    },
+    {
+     "decl": "Organization.Lift.Cov",
+     "path": null,
+     "source": null
+    },
+    {
+     "decl": "Organization.Lift.Matching",
+     "path": null,
+     "source": null
+    },
+    {
+     "decl": "Organization.Lift.cov_of_all",
+     "path": null,
+     "source": null
+    },
+    {
+     "decl": "Organization.Lift.ex_of_cov",
+     "path": null,
+     "source": null
+    },
+    {
+     "decl": "Organization.Lift.Bicover.all_not_cov_empty",
+     "path": null,
+     "source": null
+    },
+    {
+     "decl": "Organization.Lift.Bicover.bicover_no_matching",
+     "path": null,
+     "source": null
+    },
+    {
+     "decl": "Organization.Lift.Bicover.cov_not_func",
+     "path": null,
+     "source": null
+    },
+    {
+     "decl": "Organization.Lift.Bicover.matching_not_relBij",
+     "path": null,
+     "source": null
+    },
+    {
+     "decl": "Organization.Lift.matching_iff_hall",
+     "path": null,
+     "source": null
+    },
+    {
+     "decl": "Organization.Lift.Bicover.hall_fails",
+     "path": null,
+     "source": null
+    },
+    {
+     "decl": "Organization.Lift.ex_compVia_iff",
+     "path": null,
+     "source": null
+    },
+    {
+     "decl": "Organization.Lift.UnmetWitnesses.witnesses_do_not_meet",
+     "path": null,
+     "source": null
+    },
+    {
+     "decl": "Organization.Lift.ex_compVia_singleton",
+     "path": null,
+     "source": null
+    },
+    {
+     "decl": "Organization.Lift.cov_compVia",
+     "path": null,
+     "source": null
+    },
+    {
+     "decl": "Organization.Lift.UnmetWitnesses.cov_different_regions",
+     "path": null,
+     "source": null
+    },
+    {
+     "decl": "Organization.Lift.matching_compVia",
+     "path": null,
+     "source": null
+    },
+    {
+     "decl": "Organization.Lift.cov_compVia_of_matching",
+     "path": null,
+     "source": null
+    },
+    {
+     "decl": "Organization.Lift.MatchingComposition.matching_cov_not_matching",
+     "path": null,
+     "source": null
+    },
+    {
+     "decl": "Organization.Lift.MatchingComposition.composite_matching_no_factor",
+     "path": null,
+     "source": null
+    },
+    {
+     "decl": "Organization.Lift.tc_lift_of_tc",
+     "path": null,
+     "source": null
+    },
+    {
+     "decl": "Organization.Lift.tc_of_tc_lift",
+     "path": null,
+     "source": null
+    },
+    {
+     "decl": "Organization.Lift.UnmetWitnesses.region_route_fabricated",
+     "path": null,
+     "source": null
+    },
+    {
+     "decl": "Organization.Lift.UnmetWitnesses.lift_needs_middle_cover",
+     "path": null,
+     "source": null
+    },
+    {
+     "decl": "Organization.Lift.HarelEdge.edge_says_nothing",
+     "path": null,
+     "source": null
+    },
+    {
+     "decl": "Organization.Lift.ConverseRoute.converse_not_symmetric",
+     "path": null,
+     "source": null
+    }
+   ],
+   "origin": [
+    "A001"
+   ],
+   "related": [
+    "Hall's criterion and the scope of the matching lift",
+    "The set-level lifts as faces of the two connections",
+    "all",
+    "ap98epcf",
+    "bhzkk762",
+    "dc49m9zp",
+    "dpdy99y2",
+    "e2qbg5wr",
+    "f4ns3qtt",
+    "hx5fyn7n",
+    "jqv4v9qh",
+    "km9xe2rn",
+    "pb5tb7x7",
+    "qr6a3mg6",
+    "rdkntp38",
+    "reformulated",
+    "sh79jsfg",
+    "smqpg49a",
+    "srt7j5nf",
+    "sx9vtkb3",
+    "tbsd8b56",
+    "tdtx2qd2",
+    "wn7twxf2",
+    "zc5q4spz"
+   ],
+   "revision": "d6559e75ecf2783a",
+   "title": "Four lifts of a relation to wholes (some pair, every pair, coverage, matching): implications need non-emptiness, Hall characterizes injective matchings, and composition through a middle region needs the witnesses to meet",
+   "version": "1.0.1"
+  },
+  "tbsd8b56": {
+   "grade": "argued",
+   "kind": "objection",
+   "lean": [
+    {
+     "decl": "Organization.Lift.Connected",
+     "path": null,
+     "source": null
+    },
+    {
+     "decl": "Organization.Lift.tc_of_tc_lift",
+     "path": null,
+     "source": null
+    },
+    {
+     "decl": "A001.RegionRoute.all_of_rtc_lift_iff",
+     "path": "A001/RegionRoute.lean",
+     "source": null
+    }
+   ],
+   "origin": [
+    "A001"
+   ],
+   "related": [
+    "ad86xzmg",
+    "srt7j5nf",
+    "t28hjgfy",
+    "ts4q92yj"
+   ],
+   "revision": "3dcca9939a2539b8",
+   "title": "Organization.Lift.Connected asks for routes anywhere in the carrier, not inside the region: 'internally connected' misdescribes the hypothesis of the region-route theorem and of its exact converse",
+   "version": "1.0.1"
+  },
+  "tdtx2qd2": {
+   "grade": "formal",
+   "kind": "finding",
+   "lean": [
+    {
+     "decl": "Research.SpanMult.mult",
+     "path": "Research/SpanMult.lean",
+     "source": null
+    },
+    {
+     "decl": "Research.SpanMult.mult_spanComp",
+     "path": "Research/SpanMult.lean",
+     "source": null
+    },
+    {
+     "decl": "Research.SpanMult.mult_spanComp_apply",
+     "path": "Research/SpanMult.lean",
+     "source": null
+    },
+    {
+     "decl": "Research.SpanMult.isoOver_iff_mult_eq",
+     "path": "Research/SpanMult.lean",
+     "source": null
+    },
+    {
+     "decl": "Research.SpanMult.img_eq_supp",
+     "path": "Research/SpanMult.lean",
+     "source": null
+    },
+    {
+     "decl": "Research.SpanMult.supp_mul",
+     "path": "Research/SpanMult.lean",
+     "source": null
+    },
+    {
+     "decl": "Research.SpanMult.decide_pos_add",
+     "path": "Research/SpanMult.lean",
+     "source": null
+    },
+    {
+     "decl": "Research.SpanMult.decide_pos_mul",
+     "path": "Research/SpanMult.lean",
+     "source": null
+    },
+    {
+     "decl": "Research.SpanMult.img_spanComp_of_mult",
+     "path": "Research/SpanMult.lean",
+     "source": null
+    },
+    {
+     "decl": "Research.SpanMult.spanComp_isoOver",
+     "path": "Research/SpanMult.lean",
+     "source": null
+    },
+    {
+     "decl": "Research.SpanMult.spanComp_isoOver_direct",
+     "path": "Research/SpanMult.lean",
+     "source": null
+    },
+    {
+     "decl": "Research.SpanMult.card_matchings_eq_permanent",
+     "path": "Research/SpanMult.lean",
+     "source": null
+    },
+    {
+     "decl": "Research.SpanMult.matching_univ_iff_permanent_pos",
+     "path": "Research/SpanMult.lean",
+     "source": null
+    },
+    {
+     "decl": "Research.SpanMult.Examples.two_middles_same_img_not_iso",
+     "path": "Research/SpanMult.lean",
+     "source": null
+    },
+    {
+     "decl": "Organization.Occurrence.iso_iff_mult",
+     "path": null,
+     "source": null
+    },
+    {
+     "decl": "Organization.Occurrence.img_spanComp",
+     "path": null,
+     "source": null
+    }
+   ],
+   "origin": [
+    "A001"
+   ],
+   "related": [
+    "dc52z7hn",
+    "dpdy99y2",
+    "hx5fyn7n",
+    "kzm5hzj6",
+    "t28hjgfy"
+   ],
+   "revision": "afdb6cc5e5b0ce5f",
+   "title": "Span multiplicity is matrix multiplication: the multiplicity matrix of a composite span is the product, its support is the image relation, and permanents count full matchings",
+   "version": "1.0.1"
+  },
+  "wj7yn3df": {
+   "grade": "argued",
+   "kind": "finding",
+   "lean": [],
+   "origin": [
+    "A007"
+   ],
+   "related": [
+    "dc49m9zp",
+    "j9ge9cfa",
+    "k53t9cr9",
+    "pvaj4c7d",
+    "rdkntp38"
+   ],
+   "revision": "a963854eb4127ad7",
+   "title": "A further joint law breaks the Hall pair test: among even permutations of two points, with every edge allowed, the pair 1↦2 passes residual Hall yet has no completion",
+   "version": "1.0.1"
+  },
+  "wn7twxf2": {
+   "grade": "open",
+   "kind": "obligation",
+   "lean": [],
+   "origin": [],
+   "related": [
+    "e2qbg5wr",
+    "smqpg49a",
+    "t28hjgfy",
+    "zc5q4spz"
+   ],
+   "revision": "93181bb68665ebac",
+   "title": "State the encoding hypothesis when `Matching` is written as a first-order sentence",
+   "version": "N"
+  },
+  "zc5q4spz": {
+   "grade": "formal",
+   "kind": "finding",
+   "lean": [
+    {
+     "decl": "A001.LiftVisibility.exLift_hom",
+     "path": "A001/LiftVisibility.lean",
+     "source": null
+    },
+    {
+     "decl": "A001.LiftVisibility.Weak.small_all",
+     "path": "A001/LiftVisibility.lean",
+     "source": null
+    },
+    {
+     "decl": "A001.LiftVisibility.Weak.big_not_all",
+     "path": "A001/LiftVisibility.lean",
+     "source": null
+    },
+    {
+     "decl": "A001.LiftVisibility.Weak.small_cov",
+     "path": "A001/LiftVisibility.lean",
+     "source": null
+    },
+    {
+     "decl": "A001.LiftVisibility.Weak.big_not_cov",
+     "path": "A001/LiftVisibility.lean",
+     "source": null
+    },
+    {
+     "decl": "A001.LiftVisibility.Twin.small_match",
+     "path": "A001/LiftVisibility.lean",
+     "source": null
+    },
+    {
+     "decl": "A001.LiftVisibility.Twin.twin_not_match",
+     "path": "A001/LiftVisibility.lean",
+     "source": null
+    },
+    {
+     "decl": "A001.LiftVisibility.Twin.twin_all",
+     "path": "A001/LiftVisibility.lean",
+     "source": null
+    },
+    {
+     "decl": "A001.LiftVisibility.Twin.twin_cov",
+     "path": "A001/LiftVisibility.lean",
+     "source": null
+    },
+    {
+     "decl": "CriticA001.all_pullback_iff",
+     "path": "Critic/A001Review.lean",
+     "source": null
+    },
+    {
+     "decl": "CriticA001.cov_pullback_iff",
+     "path": "Critic/A001Review.lean",
+     "source": null
+    },
+    {
+     "decl": "CriticA001.twin_strict",
+     "path": "Critic/A001Review.lean",
+     "source": null
+    },
+    {
+     "decl": "CriticA001.lax_twin",
+     "path": "Critic/A001Review.lean",
+     "source": null
+    }
+   ],
+   "origin": [
+    "A001"
+   ],
+   "related": [
+    "b986hdtm",
+    "ba9x4tc3",
+    "hx5fyn7n",
+    "j467da3b",
+    "t28hjgfy",
+    "wn7twxf2"
+   ],
+   "revision": "f62ce9bae63d973b",
+   "title": "Three invariance tiers of the lifts: some-pair is preserved by every homomorphism; every-pair and coverage are invariant only under strict surjective twin maps; matching is not twin-invariant",
+   "version": "1.0.1"
+  }
+ },
+ "memory": "production research memory, read 2026-12-16"
+}

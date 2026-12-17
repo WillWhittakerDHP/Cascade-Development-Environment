@@ -1,0 +1,2123 @@
+{
+"build": "1.0.1+lean4.36.0",
+"decls": [
+{
+"axioms": [],
+"body": 751744955,
+"doc": "The injective matching lift (Book II's prose reading).",
+"endLine": 24,
+"kind": "def",
+"line": 23,
+"module": "CascadeMemory.Inherited.A001.MatchingHall",
+"name": "A001.MatchingHall.InjMatching",
+"origin": "subject",
+"refs": [],
+"signature": "A001.MatchingHall.InjMatching {A B : Type} (R : A → B → Prop) (U : Set A) (V : Set B) : Prop",
+"source": "def InjMatching : Prop := ∃ f : U → V, Function.Injective f ∧ ∀ a, R a.1 (f a).1",
+"srefs": []
+},
+{
+"axioms": [
+"Classical.choice",
+"Quot.sound",
+"propext"
+],
+"body": null,
+"doc": "**Injective matching lift ⇔ Hall's condition** on the selected sources.",
+"endLine": 29,
+"kind": "theorem",
+"line": 26,
+"module": "CascadeMemory.Inherited.A001.MatchingHall",
+"name": "A001.MatchingHall.injMatching_iff_hall",
+"origin": "subject",
+"refs": [
+"A001.MatchingHall.InjMatching",
+"A001.MatchingHall.restr",
+"Organization.Lift.matching_iff_hall",
+"Organization.Lift.nbhd"
+],
+"signature": "A001.MatchingHall.injMatching_iff_hall {A B : Type} (R : A → B → Prop) (U : Set A) (V : Set B)\n  [Fintype ↑U] [Fintype ↑V] :\n  A001.MatchingHall.InjMatching R U V ↔\n    ∀ (s : Finset ↑U), s.card ≤ (Organization.Lift.nbhd (A001.MatchingHall.restr R U V) s).card",
+"srefs": [
+"A001.MatchingHall.InjMatching",
+"A001.MatchingHall.restr",
+"Organization.Lift.nbhd"
+]
+},
+{
+"axioms": [
+"Classical.choice",
+"Quot.sound",
+"propext"
+],
+"body": null,
+"doc": "**The readings differ**: one source, two targets, everything related — an injective matching,\nno bijective one.",
+"endLine": 56,
+"kind": "theorem",
+"line": 46,
+"module": "CascadeMemory.Inherited.A001.MatchingHall",
+"name": "A001.MatchingHall.inj_not_matching",
+"origin": "subject",
+"refs": [
+"A001.MatchingHall.InjMatching",
+"A001.MatchingHall.matching_iff_inj_card",
+"Organization.Lift.Matching"
+],
+"signature": "A001.MatchingHall.inj_not_matching :\n  A001.MatchingHall.InjMatching (fun x x_1 => True) Set.univ Set.univ ∧\n    ¬Organization.Lift.Matching (fun x x_1 => True) Set.univ Set.univ",
+"srefs": [
+"A001.MatchingHall.InjMatching",
+"Organization.Lift.Matching"
+]
+},
+{
+"axioms": [
+"Classical.choice",
+"Quot.sound",
+"propext"
+],
+"body": null,
+"doc": "**Bijective matching lift ⇔ Hall's condition and equal size.**",
+"endLine": 44,
+"kind": "theorem",
+"line": 40,
+"module": "CascadeMemory.Inherited.A001.MatchingHall",
+"name": "A001.MatchingHall.matching_iff_hall_card",
+"origin": "subject",
+"refs": [
+"A001.MatchingHall.InjMatching",
+"A001.MatchingHall.injMatching_iff_hall",
+"A001.MatchingHall.matching_iff_inj_card",
+"A001.MatchingHall.restr",
+"Organization.Lift.Matching",
+"Organization.Lift.nbhd"
+],
+"signature": "A001.MatchingHall.matching_iff_hall_card {A B : Type} (R : A → B → Prop) (U : Set A) (V : Set B)\n  [Fintype ↑U] [Fintype ↑V] :\n  Organization.Lift.Matching R U V ↔\n    (∀ (s : Finset ↑U), s.card ≤ (Organization.Lift.nbhd (A001.MatchingHall.restr R U V) s).card) ∧\n      Fintype.card ↑U = Fintype.card ↑V",
+"srefs": [
+"A001.MatchingHall.restr",
+"Organization.Lift.Matching",
+"Organization.Lift.nbhd"
+]
+},
+{
+"axioms": [
+"Classical.choice",
+"Quot.sound",
+"propext"
+],
+"body": null,
+"doc": "**Bijective matching lift ⇔ injective matching lift and equal size.**",
+"endLine": 38,
+"kind": "theorem",
+"line": 31,
+"module": "CascadeMemory.Inherited.A001.MatchingHall",
+"name": "A001.MatchingHall.matching_iff_inj_card",
+"origin": "subject",
+"refs": [
+"A001.MatchingHall.InjMatching",
+"Organization.Lift.Matching"
+],
+"signature": "A001.MatchingHall.matching_iff_inj_card {A B : Type} (R : A → B → Prop) (U : Set A) (V : Set B)\n  [Fintype ↑U] [Fintype ↑V] :\n  Organization.Lift.Matching R U V ↔\n    A001.MatchingHall.InjMatching R U V ∧ Fintype.card ↑U = Fintype.card ↑V",
+"srefs": [
+"A001.MatchingHall.InjMatching",
+"Organization.Lift.Matching"
+]
+},
+{
+"axioms": [],
+"body": 2312070086,
+"doc": "The relation restricted to the selections.",
+"endLine": 21,
+"kind": "def",
+"line": 20,
+"module": "CascadeMemory.Inherited.A001.MatchingHall",
+"name": "A001.MatchingHall.restr",
+"origin": "subject",
+"refs": [],
+"signature": "A001.MatchingHall.restr {A B : Type} (R : A → B → Prop) (U : Set A) (V : Set B) (a : ↑U) (b : ↑V) :\n  Prop",
+"source": "def restr (a : U) (b : V) : Prop := R a.1 b.1",
+"srefs": []
+},
+{
+"axioms": [
+"Quot.sound"
+],
+"body": 2600241115,
+"doc": "The whole matchings of `U` onto `V` that use only allowed pairs.",
+"endLine": 25,
+"kind": "def",
+"line": 24,
+"module": "CascadeMemory.Corpus.Matching.Pairs",
+"name": "Corpus.Matching.Allowed",
+"origin": "subject",
+"refs": [],
+"signature": "Corpus.Matching.Allowed {A B : Type} (R : A → B → Prop) (U : Set A) (V : Set B) : Set (↑U ≃ ↑V)",
+"source": "def Allowed : Set (U ≃ V) := {e | ∀ a, R a.1 (e a).1}",
+"srefs": []
+},
+{
+"axioms": [],
+"body": 751744955,
+"doc": "An **assignment** of `U` into `V` inside `R`: every selected source gets an allowed selected target,\nand different sources get different targets.  Some selected targets may be left unused.",
+"endLine": 25,
+"kind": "def",
+"line": 23,
+"module": "CascadeMemory.Corpus.Matching.Selected",
+"name": "Corpus.Matching.Assignment",
+"origin": "subject",
+"refs": [],
+"signature": "Corpus.Matching.Assignment {A B : Type} (R : A → B → Prop) (U : Set A) (V : Set B) : Prop",
+"source": "def Assignment : Prop := ∃ f : U → V, Function.Injective f ∧ ∀ a, R a.1 (f a).1",
+"srefs": []
+},
+{
+"axioms": [
+"Quot.sound"
+],
+"body": 552543784,
+"doc": "The edge sets that **carry** an admitted matching: they contain every pair it uses.",
+"endLine": 51,
+"kind": "def",
+"line": 50,
+"module": "CascadeMemory.Corpus.Matching.Edges",
+"name": "Corpus.Matching.Carrying",
+"origin": "subject",
+"refs": [
+"Corpus.Matching.graph",
+"Corpus.Withdrawal.Generated"
+],
+"signature": "Corpus.Matching.Carrying {A B : Type} {U : Set A} {V : Set B} (Γ : Set (↑U ≃ ↑V)) :\n  Set (Set (A × B))",
+"source": "def Carrying (Γ : Set (U ≃ V)) : Set (Set (A × B)) := Generated (graph '' Γ)",
+"srefs": []
+},
+{
+"axioms": [
+"Quot.sound"
+],
+"body": 1820411803,
+"doc": "The pair `a ↦ b` is **necessary** in the admitted family: there is an admitted matching, and every\nadmitted matching uses the pair.",
+"endLine": 36,
+"kind": "def",
+"line": 34,
+"module": "CascadeMemory.Corpus.Matching.Pairs",
+"name": "Corpus.Matching.Necessary",
+"origin": "subject",
+"refs": [],
+"signature": "Corpus.Matching.Necessary {A B : Type} {U : Set A} {V : Set B} (Γ : Set (↑U ≃ ↑V)) (a : ↑U)\n  (b : ↑V) : Prop",
+"source": "def Necessary (Γ : Set (U ≃ V)) (a : U) (b : V) : Prop := Γ.Nonempty ∧ ∀ e ∈ Γ, e a = b",
+"srefs": []
+},
+{
+"axioms": [
+"Quot.sound"
+],
+"body": null,
+"doc": "A smaller inhabited admitted family keeps every necessary pair.",
+"endLine": 66,
+"kind": "theorem",
+"line": 63,
+"module": "CascadeMemory.Corpus.Matching.Pairs",
+"name": "Corpus.Matching.Necessary.anti",
+"origin": "subject",
+"refs": [
+"Corpus.Matching.Necessary"
+],
+"signature": "Corpus.Matching.Necessary.anti {A B : Type} {U : Set A} {V : Set B} {Γ Γ' : Set (↑U ≃ ↑V)}\n  (h : Γ ⊆ Γ') (hne : Γ.Nonempty) {a : ↑U} {b : ↑V} (hn : Corpus.Matching.Necessary Γ' a b) :\n  Corpus.Matching.Necessary Γ a b",
+"srefs": [
+"Corpus.Matching.Necessary"
+]
+},
+{
+"axioms": [
+"Quot.sound"
+],
+"body": null,
+"doc": null,
+"endLine": 39,
+"kind": "theorem",
+"line": 38,
+"module": "CascadeMemory.Corpus.Matching.Pairs",
+"name": "Corpus.Matching.Necessary.possible",
+"origin": "subject",
+"refs": [
+"Corpus.Matching.Necessary",
+"Corpus.Matching.Possible"
+],
+"signature": "Corpus.Matching.Necessary.possible {A B : Type} {U : Set A} {V : Set B} {Γ : Set (↑U ≃ ↑V)} {a : ↑U}\n  {b : ↑V} (h : Corpus.Matching.Necessary Γ a b) : Corpus.Matching.Possible Γ a b",
+"srefs": [
+"Corpus.Matching.Necessary",
+"Corpus.Matching.Possible"
+]
+},
+{
+"axioms": [
+"Quot.sound"
+],
+"body": null,
+"doc": "At most one target is necessary for a source.",
+"endLine": 56,
+"kind": "theorem",
+"line": 53,
+"module": "CascadeMemory.Corpus.Matching.Pairs",
+"name": "Corpus.Matching.Necessary.unique",
+"origin": "subject",
+"refs": [
+"Corpus.Matching.Necessary"
+],
+"signature": "Corpus.Matching.Necessary.unique {A B : Type} {U : Set A} {V : Set B} {Γ : Set (↑U ≃ ↑V)} {a : ↑U}\n  {b b' : ↑V} (h : Corpus.Matching.Necessary Γ a b) (h' : Corpus.Matching.Necessary Γ a b') : b = b'",
+"srefs": [
+"Corpus.Matching.Necessary"
+]
+},
+{
+"axioms": [
+"Quot.sound"
+],
+"body": 830149967,
+"doc": "The pair `a ↦ b` is **possible** in the admitted family: some admitted matching uses it.",
+"endLine": 32,
+"kind": "def",
+"line": 31,
+"module": "CascadeMemory.Corpus.Matching.Pairs",
+"name": "Corpus.Matching.Possible",
+"origin": "subject",
+"refs": [],
+"signature": "Corpus.Matching.Possible {A B : Type} {U : Set A} {V : Set B} (Γ : Set (↑U ≃ ↑V)) (a : ↑U)\n  (b : ↑V) : Prop",
+"source": "def Possible (Γ : Set (U ≃ V)) (a : U) (b : V) : Prop := ∃ e ∈ Γ, e a = b",
+"srefs": []
+},
+{
+"axioms": [
+"Quot.sound"
+],
+"body": null,
+"doc": "A possible pair of allowed matchings is an allowed pair.",
+"endLine": 51,
+"kind": "theorem",
+"line": 48,
+"module": "CascadeMemory.Corpus.Matching.Pairs",
+"name": "Corpus.Matching.Possible.allowed",
+"origin": "subject",
+"refs": [
+"Corpus.Matching.Allowed",
+"Corpus.Matching.Possible"
+],
+"signature": "Corpus.Matching.Possible.allowed {A B : Type} {R : A → B → Prop} {U : Set A} {V : Set B}\n  {Γ : Set (↑U ≃ ↑V)} (hΓ : Γ ⊆ Corpus.Matching.Allowed R U V) {a : ↑U} {b : ↑V}\n  (h : Corpus.Matching.Possible Γ a b) : R ↑a ↑b",
+"srefs": [
+"Corpus.Matching.Allowed",
+"Corpus.Matching.Possible"
+]
+},
+{
+"axioms": [
+"Quot.sound"
+],
+"body": null,
+"doc": "A larger admitted family keeps every possible pair.",
+"endLine": 61,
+"kind": "theorem",
+"line": 58,
+"module": "CascadeMemory.Corpus.Matching.Pairs",
+"name": "Corpus.Matching.Possible.mono",
+"origin": "subject",
+"refs": [
+"Corpus.Matching.Possible"
+],
+"signature": "Corpus.Matching.Possible.mono {A B : Type} {U : Set A} {V : Set B} {Γ Γ' : Set (↑U ≃ ↑V)}\n  (h : Γ ⊆ Γ') {a : ↑U} {b : ↑V} (hp : Corpus.Matching.Possible Γ a b) :\n  Corpus.Matching.Possible Γ' a b",
+"srefs": [
+"Corpus.Matching.Possible"
+]
+},
+{
+"axioms": [
+"Classical.choice",
+"Quot.sound",
+"propext"
+],
+"body": null,
+"doc": "**Under any further law the test still refutes.**  If the admitted matchings are all allowed, a pair\nthat fails the remainder test is not possible.",
+"endLine": 165,
+"kind": "theorem",
+"line": 161,
+"module": "CascadeMemory.Corpus.Matching.Pairs",
+"name": "Corpus.Matching.Possible.remainder",
+"origin": "subject",
+"refs": [
+"Corpus.Matching.Allowed",
+"Corpus.Matching.Possible",
+"Corpus.Matching.Possible.mono",
+"Corpus.Matching.possible_iff_remainder",
+"Organization.Lift.Matching"
+],
+"signature": "Corpus.Matching.Possible.remainder {A B : Type} {R : A → B → Prop} {U : Set A} {V : Set B}\n  {Γ : Set (↑U ≃ ↑V)} (hΓ : Γ ⊆ Corpus.Matching.Allowed R U V) {a : ↑U} {b : ↑V}\n  (h : Corpus.Matching.Possible Γ a b) :\n  R ↑a ↑b ∧ Organization.Lift.Matching R (U \\ {↑a}) (V \\ {↑b})",
+"srefs": [
+"Corpus.Matching.Allowed",
+"Corpus.Matching.Possible",
+"Organization.Lift.Matching"
+]
+},
+{
+"axioms": [],
+"body": 3524437182,
+"doc": "Holds when its two arguments have the same type; elaboration fails otherwise.",
+"endLine": 19,
+"kind": "def",
+"line": 18,
+"module": "CascadeMemory.Corpus.Matching.Recovers",
+"name": "Corpus.Matching.Recovers.SameStatement",
+"origin": "subject",
+"refs": [],
+"signature": "Corpus.Matching.Recovers.SameStatement.{u_1} {α : Sort u_1} : α → α → Prop",
+"source": "def SameStatement {α : Sort _} (_ _ : α) : Prop := True",
+"srefs": []
+},
+{
+"axioms": [
+"Classical.choice",
+"Quot.sound",
+"propext"
+],
+"body": null,
+"doc": "recovers: A001.MatchingHall.injMatching_iff_hall @ ws:a001-incidence",
+"endLine": 26,
+"kind": "theorem",
+"line": 23,
+"module": "CascadeMemory.Corpus.Matching.Recovers",
+"name": "Corpus.Matching.Recovers.a001_injMatching_iff_hall",
+"origin": "subject",
+"refs": [
+"Corpus.Matching.Assignment",
+"Corpus.Matching.assignment_iff_hall",
+"Corpus.Matching.restr",
+"Organization.Lift.nbhd"
+],
+"signature": "Corpus.Matching.Recovers.a001_injMatching_iff_hall {A B : Type} (R : A → B → Prop) (U : Set A)\n  (V : Set B) [Fintype ↑U] [Fintype ↑V] :\n  Corpus.Matching.Assignment R U V ↔\n    ∀ (s : Finset ↑U), s.card ≤ (Organization.Lift.nbhd (Corpus.Matching.restr R U V) s).card",
+"srefs": [
+"Corpus.Matching.Assignment",
+"Corpus.Matching.restr",
+"Organization.Lift.nbhd"
+]
+},
+{
+"axioms": [
+"Classical.choice",
+"Quot.sound",
+"propext"
+],
+"body": null,
+"doc": "recovers: A001.MatchingHall.inj_not_matching @ ws:a001-incidence",
+"endLine": 49,
+"kind": "theorem",
+"line": 45,
+"module": "CascadeMemory.Corpus.Matching.Recovers",
+"name": "Corpus.Matching.Recovers.a001_inj_not_matching",
+"origin": "subject",
+"refs": [
+"Corpus.Matching.Assignment",
+"Corpus.Matching.assignment_not_matching",
+"Organization.Lift.Matching"
+],
+"signature": "Corpus.Matching.Recovers.a001_inj_not_matching :\n  Corpus.Matching.Assignment (fun x x_1 => True) Set.univ Set.univ ∧\n    ¬Organization.Lift.Matching (fun x x_1 => True) Set.univ Set.univ",
+"srefs": [
+"Corpus.Matching.Assignment",
+"Organization.Lift.Matching"
+]
+},
+{
+"axioms": [
+"Classical.choice",
+"Quot.sound",
+"propext"
+],
+"body": null,
+"doc": "recovers: A001.MatchingHall.matching_iff_hall_card @ ws:a001-incidence",
+"endLine": 41,
+"kind": "theorem",
+"line": 37,
+"module": "CascadeMemory.Corpus.Matching.Recovers",
+"name": "Corpus.Matching.Recovers.a001_matching_iff_hall_card",
+"origin": "subject",
+"refs": [
+"Corpus.Matching.matching_iff_hall_card",
+"Corpus.Matching.restr",
+"Organization.Lift.Matching",
+"Organization.Lift.nbhd"
+],
+"signature": "Corpus.Matching.Recovers.a001_matching_iff_hall_card {A B : Type} (R : A → B → Prop) (U : Set A)\n  (V : Set B) [Fintype ↑U] [Fintype ↑V] :\n  Organization.Lift.Matching R U V ↔\n    (∀ (s : Finset ↑U), s.card ≤ (Organization.Lift.nbhd (Corpus.Matching.restr R U V) s).card) ∧\n      Fintype.card ↑U = Fintype.card ↑V",
+"srefs": [
+"Corpus.Matching.restr",
+"Organization.Lift.Matching",
+"Organization.Lift.nbhd"
+]
+},
+{
+"axioms": [
+"Classical.choice",
+"Quot.sound",
+"propext"
+],
+"body": null,
+"doc": "recovers: A001.MatchingHall.matching_iff_inj_card @ ws:a001-incidence",
+"endLine": 33,
+"kind": "theorem",
+"line": 30,
+"module": "CascadeMemory.Corpus.Matching.Recovers",
+"name": "Corpus.Matching.Recovers.a001_matching_iff_inj_card",
+"origin": "subject",
+"refs": [
+"Corpus.Matching.Assignment",
+"Corpus.Matching.matching_iff_assignment_card",
+"Organization.Lift.Matching"
+],
+"signature": "Corpus.Matching.Recovers.a001_matching_iff_inj_card {A B : Type} (R : A → B → Prop) (U : Set A)\n  (V : Set B) [Fintype ↑U] [Fintype ↑V] :\n  Organization.Lift.Matching R U V ↔\n    Corpus.Matching.Assignment R U V ∧ Fintype.card ↑U = Fintype.card ↑V",
+"srefs": [
+"Corpus.Matching.Assignment",
+"Organization.Lift.Matching"
+]
+},
+{
+"axioms": [
+"Quot.sound",
+"propext"
+],
+"body": null,
+"doc": "**An allowed pair need not be possible.**  Two sources and\ntwo targets, every pair allowed except `true ↦ true`.  The pair `false ↦ false` is allowed, and a whole\nmatching that used it would have to send `true` to `true`; so it is not possible, and the pair\n`false ↦ true` is necessary.",
+"endLine": 263,
+"kind": "theorem",
+"line": 233,
+"module": "CascadeMemory.Corpus.Matching.Pairs",
+"name": "Corpus.Matching.allowed_not_possible",
+"origin": "subject",
+"refs": [
+"Corpus.Matching.Allowed",
+"Corpus.Matching.Necessary",
+"Corpus.Matching.Possible"
+],
+"signature": "Corpus.Matching.allowed_not_possible :\n  have R := fun a b => ¬(a = true ∧ b = true);\n  R false false ∧\n    ¬Corpus.Matching.Possible (Corpus.Matching.Allowed R Set.univ Set.univ) ⟨false, trivial⟩\n          ⟨false, trivial⟩ ∧\n      Corpus.Matching.Necessary (Corpus.Matching.Allowed R Set.univ Set.univ) ⟨false, trivial⟩\n        ⟨true, trivial⟩",
+"srefs": [
+"Corpus.Matching.Allowed",
+"Corpus.Matching.Necessary",
+"Corpus.Matching.Possible"
+]
+},
+{
+"axioms": [
+"Quot.sound",
+"propext"
+],
+"body": null,
+"doc": "The matchings allowed without the pair are the allowed matchings that do not use it.",
+"endLine": 182,
+"kind": "theorem",
+"line": 172,
+"module": "CascadeMemory.Corpus.Matching.Pairs",
+"name": "Corpus.Matching.allowed_without",
+"origin": "subject",
+"refs": [
+"Corpus.Matching.Allowed",
+"Corpus.Matching.without"
+],
+"signature": "Corpus.Matching.allowed_without {A B : Type} {R : A → B → Prop} {U : Set A} {V : Set B} (a : ↑U)\n  (b : ↑V) :\n  Corpus.Matching.Allowed (Corpus.Matching.without R ↑a ↑b) U V =\n    {e | e ∈ Corpus.Matching.Allowed R U V ∧ e a ≠ b}",
+"srefs": [
+"Corpus.Matching.Allowed",
+"Corpus.Matching.without"
+]
+},
+{
+"axioms": [],
+"body": null,
+"doc": "**Assignments compose through the middle region.**",
+"endLine": 22,
+"kind": "theorem",
+"line": 17,
+"module": "CascadeMemory.Corpus.Matching.Composition",
+"name": "Corpus.Matching.assignment_compVia",
+"origin": "subject",
+"refs": [
+"Corpus.Matching.Assignment",
+"Organization.Lift.compVia"
+],
+"signature": "Corpus.Matching.assignment_compVia {A B C : Type} {R : A → B → Prop} {S : B → C → Prop} {U : Set A}\n  {V : Set B} {W : Set C} (h₁ : Corpus.Matching.Assignment R U V)\n  (h₂ : Corpus.Matching.Assignment S V W) :\n  Corpus.Matching.Assignment (Organization.Lift.compVia R S V) U W",
+"srefs": [
+"Corpus.Matching.Assignment",
+"Organization.Lift.compVia"
+]
+},
+{
+"axioms": [
+"propext"
+],
+"body": null,
+"doc": "**Finiteness is needed for \"assignment and equal size\".**  On the naturals, with `n` allowed only the\ntarget `n + 1`, the selections are the same set, an assignment exists, and no matching does: the target\n`0` is never used.",
+"endLine": 105,
+"kind": "theorem",
+"line": 92,
+"module": "CascadeMemory.Corpus.Matching.Selected",
+"name": "Corpus.Matching.assignment_equal_size_not_matching",
+"origin": "subject",
+"refs": [
+"Corpus.Matching.Assignment",
+"Organization.Lift.Matching"
+],
+"signature": "Corpus.Matching.assignment_equal_size_not_matching :\n  Corpus.Matching.Assignment (fun n m => m = n + 1) Set.univ Set.univ ∧\n    Nonempty (↑Set.univ ≃ ↑Set.univ) ∧\n      ¬Organization.Lift.Matching (fun n m => m = n + 1) Set.univ Set.univ",
+"srefs": [
+"Corpus.Matching.Assignment",
+"Organization.Lift.Matching"
+]
+},
+{
+"axioms": [
+"Classical.choice",
+"Quot.sound",
+"propext"
+],
+"body": null,
+"doc": "**An assignment exists exactly when Hall's condition holds** on the selected sources: every finite\nset of selected sources has at least as many allowed selected targets.",
+"endLine": 63,
+"kind": "theorem",
+"line": 59,
+"module": "CascadeMemory.Corpus.Matching.Selected",
+"name": "Corpus.Matching.assignment_iff_hall",
+"origin": "subject",
+"refs": [
+"Corpus.Matching.Assignment",
+"Corpus.Matching.restr",
+"Organization.Lift.matching_iff_hall",
+"Organization.Lift.nbhd"
+],
+"signature": "Corpus.Matching.assignment_iff_hall {A B : Type} (R : A → B → Prop) (U : Set A) (V : Set B)\n  [Fintype ↑U] [Fintype ↑V] :\n  Corpus.Matching.Assignment R U V ↔\n    ∀ (s : Finset ↑U), s.card ≤ (Organization.Lift.nbhd (Corpus.Matching.restr R U V) s).card",
+"srefs": [
+"Corpus.Matching.Assignment",
+"Corpus.Matching.restr",
+"Organization.Lift.nbhd"
+]
+},
+{
+"axioms": [
+"Classical.choice",
+"Quot.sound",
+"propext"
+],
+"body": null,
+"doc": "**One source, two allowed targets**: an assignment and no matching.",
+"endLine": 90,
+"kind": "theorem",
+"line": 81,
+"module": "CascadeMemory.Corpus.Matching.Selected",
+"name": "Corpus.Matching.assignment_not_matching",
+"origin": "subject",
+"refs": [
+"Corpus.Matching.Assignment",
+"Corpus.Matching.matching_iff_assignment_card",
+"Organization.Lift.Matching"
+],
+"signature": "Corpus.Matching.assignment_not_matching :\n  Corpus.Matching.Assignment (fun x x_1 => True) Set.univ Set.univ ∧\n    ¬Organization.Lift.Matching (fun x x_1 => True) Set.univ Set.univ",
+"srefs": [
+"Corpus.Matching.Assignment",
+"Organization.Lift.Matching"
+]
+},
+{
+"axioms": [],
+"body": null,
+"doc": "A matching is in particular an assignment.  Nothing is assumed finite.",
+"endLine": 31,
+"kind": "theorem",
+"line": 29,
+"module": "CascadeMemory.Corpus.Matching.Selected",
+"name": "Corpus.Matching.assignment_of_matching",
+"origin": "subject",
+"refs": [
+"Corpus.Matching.Assignment",
+"Organization.Lift.Matching"
+],
+"signature": "Corpus.Matching.assignment_of_matching {A B : Type} {R : A → B → Prop} {U : Set A} {V : Set B}\n  (h : Organization.Lift.Matching R U V) : Corpus.Matching.Assignment R U V",
+"srefs": [
+"Corpus.Matching.Assignment",
+"Organization.Lift.Matching"
+]
+},
+{
+"axioms": [],
+"body": null,
+"doc": "An assignment of the whole carriers is an injective choice function, the object of the adopted\n`Organization.Lift.matching_iff_hall`.",
+"endLine": 54,
+"kind": "theorem",
+"line": 44,
+"module": "CascadeMemory.Corpus.Matching.Selected",
+"name": "Corpus.Matching.assignment_univ_iff",
+"origin": "subject",
+"refs": [
+"Corpus.Matching.Assignment"
+],
+"signature": "Corpus.Matching.assignment_univ_iff {A B : Type} {R : A → B → Prop} :\n  Corpus.Matching.Assignment R Set.univ Set.univ ↔ ∃ f, Function.Injective f ∧ ∀ (a : A), R a (f a)",
+"srefs": [
+"Corpus.Matching.Assignment"
+]
+},
+{
+"axioms": [
+"Classical.choice",
+"Quot.sound",
+"propext"
+],
+"body": null,
+"doc": "**Withdrawing allowed pairs.**  What is left of a stock still carries an admitted matching exactly\nwhen some admitted matching inside the stock uses none of the withdrawn pairs.",
+"endLine": 84,
+"kind": "theorem",
+"line": 79,
+"module": "CascadeMemory.Corpus.Matching.Edges",
+"name": "Corpus.Matching.carrying_survives_iff",
+"origin": "subject",
+"refs": [
+"Corpus.Matching.Carrying",
+"Corpus.Matching.graph",
+"Corpus.Matching.isAntichain_graphs",
+"Corpus.Withdrawal.Generated",
+"Corpus.Withdrawal.generated_survives_iff"
+],
+"signature": "Corpus.Matching.carrying_survives_iff {A B : Type} {U : Set A} {V : Set B} (Γ : Set (↑U ≃ ↑V))\n  (C Y : Set (A × B)) :\n  C \\ Y ∈ Corpus.Matching.Carrying Γ ↔\n    ∃ e ∈ Γ, Corpus.Matching.graph e ⊆ C ∧ Disjoint (Corpus.Matching.graph e) Y",
+"srefs": [
+"Corpus.Matching.Carrying",
+"Corpus.Matching.graph"
+]
+},
+{
+"axioms": [
+"propext"
+],
+"body": null,
+"doc": "**A composite assignment, neither factor an assignment.**  Two sources both allowed only the middle\npoint `0`; the middle point `0` allowed both targets and the middle point `1` allowed none.  Through the\nmiddle region the composite allows every pair, so the identity is an assignment; the first factor cannot\nseparate its two sources and the second has nothing for the middle point `1`.",
+"endLine": 56,
+"kind": "theorem",
+"line": 38,
+"module": "CascadeMemory.Corpus.Matching.Composition",
+"name": "Corpus.Matching.composite_assignment_neither_factor",
+"origin": "subject",
+"refs": [
+"Corpus.Matching.Assignment",
+"Organization.Lift.compVia"
+],
+"signature": "Corpus.Matching.composite_assignment_neither_factor :\n  have R := fun x b => b = 0;\n  have S := fun b x => b = 0;\n  Corpus.Matching.Assignment (Organization.Lift.compVia R S Set.univ) Set.univ Set.univ ∧\n    ¬Corpus.Matching.Assignment R Set.univ Set.univ ∧\n      ¬Corpus.Matching.Assignment S Set.univ Set.univ",
+"srefs": [
+"Corpus.Matching.Assignment",
+"Organization.Lift.compVia"
+]
+},
+{
+"axioms": [],
+"body": null,
+"doc": "**A composite matching, neither factor a matching.**  One point to one point through a two-point\nmiddle region: no matching of one point onto two, and none of two points onto one.",
+"endLine": 36,
+"kind": "theorem",
+"line": 24,
+"module": "CascadeMemory.Corpus.Matching.Composition",
+"name": "Corpus.Matching.composite_matching_neither_factor",
+"origin": "subject",
+"refs": [
+"Organization.Lift.Matching",
+"Organization.Lift.MatchingComposition.composite_matching_no_factor",
+"Organization.Lift.compVia"
+],
+"signature": "Corpus.Matching.composite_matching_neither_factor :\n  Organization.Lift.Matching\n      (Organization.Lift.compVia (fun x x_1 => True) (fun x x_1 => True) Set.univ) Set.univ\n      Set.univ ∧\n    ¬Organization.Lift.Matching (fun x x_1 => True) Set.univ Set.univ ∧\n      ¬Organization.Lift.Matching (fun x x_1 => True) Set.univ Set.univ",
+"srefs": [
+"Organization.Lift.Matching",
+"Organization.Lift.compVia"
+]
+},
+{
+"axioms": [],
+"body": null,
+"doc": "A matching also reaches every selected target.",
+"endLine": 42,
+"kind": "theorem",
+"line": 37,
+"module": "CascadeMemory.Corpus.Matching.Selected",
+"name": "Corpus.Matching.covR_of_matching",
+"origin": "subject",
+"refs": [
+"Organization.Lift.CovR",
+"Organization.Lift.Matching"
+],
+"signature": "Corpus.Matching.covR_of_matching {A B : Type} {R : A → B → Prop} {U : Set A} {V : Set B}\n  (h : Organization.Lift.Matching R U V) : Organization.Lift.CovR R U V",
+"srefs": [
+"Organization.Lift.CovR",
+"Organization.Lift.Matching"
+]
+},
+{
+"axioms": [],
+"body": null,
+"doc": "An assignment reaches a target from every selected source.",
+"endLine": 35,
+"kind": "theorem",
+"line": 33,
+"module": "CascadeMemory.Corpus.Matching.Selected",
+"name": "Corpus.Matching.cov_of_assignment",
+"origin": "subject",
+"refs": [
+"Corpus.Matching.Assignment",
+"Organization.Lift.Cov"
+],
+"signature": "Corpus.Matching.cov_of_assignment {A B : Type} {R : A → B → Prop} {U : Set A} {V : Set B}\n  (h : Corpus.Matching.Assignment R U V) : Organization.Lift.Cov R U V",
+"srefs": [
+"Corpus.Matching.Assignment",
+"Organization.Lift.Cov"
+]
+},
+{
+"axioms": [],
+"body": 507681584,
+"doc": "The allowed pairs of a relation, as a stock.",
+"endLine": 58,
+"kind": "def",
+"line": 57,
+"module": "CascadeMemory.Corpus.Matching.Edges",
+"name": "Corpus.Matching.edges",
+"origin": "subject",
+"refs": [],
+"signature": "Corpus.Matching.edges {A B : Type} (R : A → B → Prop) : Set (A × B)",
+"source": "def edges (R : A → B → Prop) : Set (A × B) := {p | R p.1 p.2}",
+"srefs": []
+},
+{
+"axioms": [
+"Quot.sound",
+"propext"
+],
+"body": null,
+"doc": "The allowed pairs carry an admitted family exactly when some admitted matching is allowed.",
+"endLine": 128,
+"kind": "theorem",
+"line": 123,
+"module": "CascadeMemory.Corpus.Matching.Edges",
+"name": "Corpus.Matching.edges_carrying_iff",
+"origin": "subject",
+"refs": [
+"Corpus.Matching.Allowed",
+"Corpus.Matching.Carrying",
+"Corpus.Matching.edges",
+"Corpus.Matching.graph",
+"Corpus.Matching.graph_subset_edges",
+"Corpus.Matching.mem_carrying_iff"
+],
+"signature": "Corpus.Matching.edges_carrying_iff {A B : Type} {R : A → B → Prop} {U : Set A} {V : Set B}\n  (Γ : Set (↑U ≃ ↑V)) :\n  Corpus.Matching.edges R ∈ Corpus.Matching.Carrying Γ ↔\n    (Γ ∩ Corpus.Matching.Allowed R U V).Nonempty",
+"srefs": [
+"Corpus.Matching.Allowed",
+"Corpus.Matching.Carrying",
+"Corpus.Matching.edges"
+]
+},
+{
+"axioms": [
+"Quot.sound",
+"propext"
+],
+"body": null,
+"doc": "Forbidding one pair withdraws it from the stock of allowed pairs.",
+"endLine": 121,
+"kind": "theorem",
+"line": 117,
+"module": "CascadeMemory.Corpus.Matching.Edges",
+"name": "Corpus.Matching.edges_without",
+"origin": "subject",
+"refs": [
+"Corpus.Matching.edges",
+"Corpus.Matching.without"
+],
+"signature": "Corpus.Matching.edges_without {A B : Type} (R : A → B → Prop) (a : A) (b : B) :\n  Corpus.Matching.edges (Corpus.Matching.without R a b) = Corpus.Matching.edges R \\ {(a, b)}",
+"srefs": [
+"Corpus.Matching.edges",
+"Corpus.Matching.without"
+]
+},
+{
+"axioms": [
+"Quot.sound"
+],
+"body": null,
+"doc": "**The empty family.**  Nothing is possible and nothing is necessary; without the existence clause\nevery pair would count as necessary.",
+"endLine": 46,
+"kind": "theorem",
+"line": 41,
+"module": "CascadeMemory.Corpus.Matching.Pairs",
+"name": "Corpus.Matching.empty_family",
+"origin": "subject",
+"refs": [
+"Corpus.Matching.Necessary",
+"Corpus.Matching.Possible"
+],
+"signature": "Corpus.Matching.empty_family {A B : Type} {U : Set A} {V : Set B} (a : ↑U) (b : ↑V) :\n  ¬Corpus.Matching.Possible ∅ a b ∧ ¬Corpus.Matching.Necessary ∅ a b ∧ ∀ e ∈ ∅, e a = b",
+"srefs": [
+"Corpus.Matching.Necessary",
+"Corpus.Matching.Possible"
+]
+},
+{
+"axioms": [
+"Quot.sound"
+],
+"body": null,
+"doc": "**A matching's pairs determine it, and no matching's pairs contain another's.**",
+"endLine": 44,
+"kind": "theorem",
+"line": 39,
+"module": "CascadeMemory.Corpus.Matching.Edges",
+"name": "Corpus.Matching.eq_of_graph_subset",
+"origin": "subject",
+"refs": [
+"Corpus.Matching.graph",
+"Corpus.Matching.mem_graph"
+],
+"signature": "Corpus.Matching.eq_of_graph_subset {A B : Type} {U : Set A} {V : Set B} {e e' : ↑U ≃ ↑V}\n  (h : Corpus.Matching.graph e ⊆ Corpus.Matching.graph e') : e = e'",
+"srefs": [
+"Corpus.Matching.graph"
+]
+},
+{
+"axioms": [
+"Classical.choice",
+"Quot.sound",
+"propext"
+],
+"body": null,
+"doc": "An allowed pair and a matching of the remainders make a matching that uses the pair.",
+"endLine": 144,
+"kind": "theorem",
+"line": 96,
+"module": "CascadeMemory.Corpus.Matching.Pairs",
+"name": "Corpus.Matching.exists_allowed_of_remainder",
+"origin": "subject",
+"refs": [
+"Corpus.Matching.Allowed",
+"Organization.Lift.Matching"
+],
+"signature": "Corpus.Matching.exists_allowed_of_remainder {A B : Type} {R : A → B → Prop} {U : Set A} {V : Set B}\n  {a : ↑U} {b : ↑V} (hab : R ↑a ↑b) (h : Organization.Lift.Matching R (U \\ {↑a}) (V \\ {↑b})) :\n  ∃ e ∈ Corpus.Matching.Allowed R U V, e a = b",
+"srefs": [
+"Corpus.Matching.Allowed",
+"Organization.Lift.Matching"
+]
+},
+{
+"axioms": [
+"Quot.sound"
+],
+"body": 1569461483,
+"doc": "The pairs a whole matching uses.",
+"endLine": 27,
+"kind": "def",
+"line": 26,
+"module": "CascadeMemory.Corpus.Matching.Edges",
+"name": "Corpus.Matching.graph",
+"origin": "subject",
+"refs": [],
+"signature": "Corpus.Matching.graph {A B : Type} {U : Set A} {V : Set B} (e : ↑U ≃ ↑V) : Set (A × B)",
+"source": "def graph (e : U ≃ V) : Set (A × B) := {p | ∃ a : U, p = (a.1, (e a).1)}",
+"srefs": []
+},
+{
+"axioms": [
+"Quot.sound"
+],
+"body": null,
+"doc": null,
+"endLine": 61,
+"kind": "theorem",
+"line": 60,
+"module": "CascadeMemory.Corpus.Matching.Edges",
+"name": "Corpus.Matching.graph_subset_edges",
+"origin": "subject",
+"refs": [
+"Corpus.Matching.Allowed",
+"Corpus.Matching.edges",
+"Corpus.Matching.graph"
+],
+"signature": "Corpus.Matching.graph_subset_edges {A B : Type} {R : A → B → Prop} {U : Set A} {V : Set B}\n  (e : ↑U ≃ ↑V) :\n  Corpus.Matching.graph e ⊆ Corpus.Matching.edges R ↔ e ∈ Corpus.Matching.Allowed R U V",
+"srefs": [
+"Corpus.Matching.Allowed",
+"Corpus.Matching.edges",
+"Corpus.Matching.graph"
+]
+},
+{
+"axioms": [
+"Quot.sound"
+],
+"body": null,
+"doc": null,
+"endLine": 48,
+"kind": "theorem",
+"line": 46,
+"module": "CascadeMemory.Corpus.Matching.Edges",
+"name": "Corpus.Matching.isAntichain_graphs",
+"origin": "subject",
+"refs": [
+"Corpus.Matching.eq_of_graph_subset",
+"Corpus.Matching.graph"
+],
+"signature": "Corpus.Matching.isAntichain_graphs {A B : Type} {U : Set A} {V : Set B} (Γ : Set (↑U ≃ ↑V)) :\n  IsAntichain (fun x1 x2 => x1 ⊆ x2) (Corpus.Matching.graph '' Γ)",
+"srefs": [
+"Corpus.Matching.graph"
+]
+},
+{
+"axioms": [
+"Classical.choice",
+"Quot.sound",
+"propext"
+],
+"body": null,
+"doc": "**The grounds are the admitted matchings.**",
+"endLine": 73,
+"kind": "theorem",
+"line": 70,
+"module": "CascadeMemory.Corpus.Matching.Edges",
+"name": "Corpus.Matching.isGround_carrying_iff",
+"origin": "subject",
+"refs": [
+"Corpus.Matching.Carrying",
+"Corpus.Matching.graph",
+"Corpus.Matching.isAntichain_graphs",
+"Corpus.Withdrawal.IsGround",
+"Corpus.Withdrawal.isGround_generated_iff"
+],
+"signature": "Corpus.Matching.isGround_carrying_iff {A B : Type} {U : Set A} {V : Set B} (Γ : Set (↑U ≃ ↑V))\n  (S : Set (A × B)) :\n  Corpus.Withdrawal.IsGround (Corpus.Matching.Carrying Γ) S ↔ ∃ e ∈ Γ, Corpus.Matching.graph e = S",
+"srefs": [
+"Corpus.Matching.Carrying",
+"Corpus.Matching.graph",
+"Corpus.Withdrawal.IsGround"
+]
+},
+{
+"axioms": [
+"Classical.choice",
+"Quot.sound"
+],
+"body": null,
+"doc": "**A matching exists exactly when the family of allowed matchings is inhabited.**",
+"endLine": 29,
+"kind": "theorem",
+"line": 27,
+"module": "CascadeMemory.Corpus.Matching.Pairs",
+"name": "Corpus.Matching.matching_iff_allowed_nonempty",
+"origin": "subject",
+"refs": [
+"Corpus.Matching.Allowed",
+"Organization.Lift.Matching"
+],
+"signature": "Corpus.Matching.matching_iff_allowed_nonempty {A B : Type} {R : A → B → Prop} {U : Set A}\n  {V : Set B} : Organization.Lift.Matching R U V ↔ (Corpus.Matching.Allowed R U V).Nonempty",
+"srefs": [
+"Corpus.Matching.Allowed",
+"Organization.Lift.Matching"
+]
+},
+{
+"axioms": [
+"Classical.choice",
+"Quot.sound",
+"propext"
+],
+"body": null,
+"doc": "**On finite selections a matching is an assignment together with equal size.**",
+"endLine": 72,
+"kind": "theorem",
+"line": 65,
+"module": "CascadeMemory.Corpus.Matching.Selected",
+"name": "Corpus.Matching.matching_iff_assignment_card",
+"origin": "subject",
+"refs": [
+"Corpus.Matching.Assignment",
+"Organization.Lift.Matching"
+],
+"signature": "Corpus.Matching.matching_iff_assignment_card {A B : Type} (R : A → B → Prop) (U : Set A) (V : Set B)\n  [Fintype ↑U] [Fintype ↑V] :\n  Organization.Lift.Matching R U V ↔\n    Corpus.Matching.Assignment R U V ∧ Fintype.card ↑U = Fintype.card ↑V",
+"srefs": [
+"Corpus.Matching.Assignment",
+"Organization.Lift.Matching"
+]
+},
+{
+"axioms": [
+"Classical.choice",
+"Quot.sound",
+"propext"
+],
+"body": null,
+"doc": "**A matching exists exactly when the allowed pairs carry one.**",
+"endLine": 68,
+"kind": "theorem",
+"line": 63,
+"module": "CascadeMemory.Corpus.Matching.Edges",
+"name": "Corpus.Matching.matching_iff_edges_carrying",
+"origin": "subject",
+"refs": [
+"Corpus.Matching.Allowed",
+"Corpus.Matching.Carrying",
+"Corpus.Matching.edges",
+"Corpus.Matching.graph",
+"Corpus.Matching.graph_subset_edges",
+"Corpus.Matching.matching_iff_allowed_nonempty",
+"Corpus.Matching.mem_carrying_iff",
+"Organization.Lift.Matching"
+],
+"signature": "Corpus.Matching.matching_iff_edges_carrying {A B : Type} {R : A → B → Prop} {U : Set A}\n  {V : Set B} :\n  Organization.Lift.Matching R U V ↔ Corpus.Matching.edges R ∈ Corpus.Matching.Carrying Set.univ",
+"srefs": [
+"Corpus.Matching.Carrying",
+"Corpus.Matching.edges",
+"Organization.Lift.Matching"
+]
+},
+{
+"axioms": [
+"Classical.choice",
+"Quot.sound",
+"propext"
+],
+"body": null,
+"doc": "**On finite selections a matching exists exactly when Hall's condition holds and the selections have\nequal size.**",
+"endLine": 79,
+"kind": "theorem",
+"line": 74,
+"module": "CascadeMemory.Corpus.Matching.Selected",
+"name": "Corpus.Matching.matching_iff_hall_card",
+"origin": "subject",
+"refs": [
+"Corpus.Matching.Assignment",
+"Corpus.Matching.assignment_iff_hall",
+"Corpus.Matching.matching_iff_assignment_card",
+"Corpus.Matching.restr",
+"Organization.Lift.Matching",
+"Organization.Lift.nbhd"
+],
+"signature": "Corpus.Matching.matching_iff_hall_card {A B : Type} (R : A → B → Prop) (U : Set A) (V : Set B)\n  [Fintype ↑U] [Fintype ↑V] :\n  Organization.Lift.Matching R U V ↔\n    (∀ (s : Finset ↑U), s.card ≤ (Organization.Lift.nbhd (Corpus.Matching.restr R U V) s).card) ∧\n      Fintype.card ↑U = Fintype.card ↑V",
+"srefs": [
+"Corpus.Matching.restr",
+"Organization.Lift.Matching",
+"Organization.Lift.nbhd"
+]
+},
+{
+"axioms": [
+"Quot.sound",
+"propext"
+],
+"body": null,
+"doc": "Removing a used pair from a matching leaves a matching of the remainders.",
+"endLine": 94,
+"kind": "theorem",
+"line": 70,
+"module": "CascadeMemory.Corpus.Matching.Pairs",
+"name": "Corpus.Matching.matching_remainder_of_mem",
+"origin": "subject",
+"refs": [
+"Corpus.Matching.Allowed",
+"Organization.Lift.Matching"
+],
+"signature": "Corpus.Matching.matching_remainder_of_mem {A B : Type} {R : A → B → Prop} {U : Set A} {V : Set B}\n  {e : ↑U ≃ ↑V} (he : e ∈ Corpus.Matching.Allowed R U V) {a : ↑U} {b : ↑V} (hab : e a = b) :\n  Organization.Lift.Matching R (U \\ {↑a}) (V \\ {↑b})",
+"srefs": [
+"Corpus.Matching.Allowed",
+"Organization.Lift.Matching"
+]
+},
+{
+"axioms": [
+"Quot.sound"
+],
+"body": null,
+"doc": null,
+"endLine": 55,
+"kind": "theorem",
+"line": 53,
+"module": "CascadeMemory.Corpus.Matching.Edges",
+"name": "Corpus.Matching.mem_carrying_iff",
+"origin": "subject",
+"refs": [
+"Corpus.Matching.Carrying",
+"Corpus.Matching.graph"
+],
+"signature": "Corpus.Matching.mem_carrying_iff {A B : Type} {U : Set A} {V : Set B} (Γ : Set (↑U ≃ ↑V))\n  (T : Set (A × B)) : T ∈ Corpus.Matching.Carrying Γ ↔ ∃ e ∈ Γ, Corpus.Matching.graph e ⊆ T",
+"srefs": [
+"Corpus.Matching.Carrying",
+"Corpus.Matching.graph"
+]
+},
+{
+"axioms": [
+"Quot.sound"
+],
+"body": null,
+"doc": null,
+"endLine": 37,
+"kind": "theorem",
+"line": 29,
+"module": "CascadeMemory.Corpus.Matching.Edges",
+"name": "Corpus.Matching.mem_graph",
+"origin": "subject",
+"refs": [
+"Corpus.Matching.graph"
+],
+"signature": "Corpus.Matching.mem_graph {A B : Type} {U : Set A} {V : Set B} (e : ↑U ≃ ↑V) (a : ↑U) (b : ↑V) :\n  (↑a, ↑b) ∈ Corpus.Matching.graph e ↔ e a = b",
+"srefs": [
+"Corpus.Matching.graph"
+]
+},
+{
+"axioms": [
+"Classical.choice",
+"Quot.sound",
+"propext"
+],
+"body": null,
+"doc": "**Every stock of pairs is complete**, for every admitted family, finite or not.",
+"endLine": 77,
+"kind": "theorem",
+"line": 75,
+"module": "CascadeMemory.Corpus.Matching.Edges",
+"name": "Corpus.Matching.minComplete_carrying",
+"origin": "subject",
+"refs": [
+"Corpus.Matching.Carrying",
+"Corpus.Matching.graph",
+"Corpus.Matching.isAntichain_graphs",
+"Corpus.Withdrawal.MinComplete",
+"Corpus.Withdrawal.minComplete_generated"
+],
+"signature": "Corpus.Matching.minComplete_carrying {A B : Type} {U : Set A} {V : Set B} (Γ : Set (↑U ≃ ↑V))\n  (C : Set (A × B)) : Corpus.Withdrawal.MinComplete (Corpus.Matching.Carrying Γ) C",
+"srefs": [
+"Corpus.Matching.Carrying",
+"Corpus.Withdrawal.MinComplete"
+]
+},
+{
+"axioms": [
+"Classical.choice",
+"Quot.sound",
+"propext"
+],
+"body": null,
+"doc": "**The deletion test.**  Among all allowed matchings, the pair `a ↦ b` is necessary exactly when a\nmatching exists and none exists once that pair is no longer allowed.",
+"endLine": 193,
+"kind": "theorem",
+"line": 184,
+"module": "CascadeMemory.Corpus.Matching.Pairs",
+"name": "Corpus.Matching.necessary_iff_deletion",
+"origin": "subject",
+"refs": [
+"Corpus.Matching.Allowed",
+"Corpus.Matching.Necessary",
+"Corpus.Matching.allowed_without",
+"Corpus.Matching.matching_iff_allowed_nonempty",
+"Corpus.Matching.without",
+"Organization.Lift.Matching"
+],
+"signature": "Corpus.Matching.necessary_iff_deletion {A B : Type} {R : A → B → Prop} {U : Set A} {V : Set B}\n  (a : ↑U) (b : ↑V) :\n  Corpus.Matching.Necessary (Corpus.Matching.Allowed R U V) a b ↔\n    Organization.Lift.Matching R U V ∧\n      ¬Organization.Lift.Matching (Corpus.Matching.without R ↑a ↑b) U V",
+"srefs": [
+"Corpus.Matching.Allowed",
+"Corpus.Matching.Necessary",
+"Corpus.Matching.without",
+"Organization.Lift.Matching"
+]
+},
+{
+"axioms": [
+"Classical.choice",
+"Quot.sound",
+"propext"
+],
+"body": null,
+"doc": "The same, as the withdrawal subject's criterion states it: necessary exactly when an admitted\nmatching is allowed and the pair lies in every ground inside the allowed pairs.",
+"endLine": 151,
+"kind": "theorem",
+"line": 144,
+"module": "CascadeMemory.Corpus.Matching.Edges",
+"name": "Corpus.Matching.necessary_iff_in_every_allowed_ground",
+"origin": "subject",
+"refs": [
+"Corpus.Matching.Allowed",
+"Corpus.Matching.Carrying",
+"Corpus.Matching.Necessary",
+"Corpus.Matching.edges",
+"Corpus.Matching.graph",
+"Corpus.Matching.minComplete_carrying",
+"Corpus.Matching.necessary_iff_withdrawn_from_edges",
+"Corpus.Withdrawal.Generated",
+"Corpus.Withdrawal.Grounds",
+"Corpus.Withdrawal.isUpperSet_generated",
+"Corpus.Withdrawal.single_dies_iff"
+],
+"signature": "Corpus.Matching.necessary_iff_in_every_allowed_ground {A B : Type} {R : A → B → Prop} {U : Set A}\n  {V : Set B} (Γ : Set (↑U ≃ ↑V)) (a : ↑U) (b : ↑V) :\n  Corpus.Matching.Necessary (Γ ∩ Corpus.Matching.Allowed R U V) a b ↔\n    Corpus.Matching.edges R ∈ Corpus.Matching.Carrying Γ ∧\n      ∀ S ∈ Corpus.Withdrawal.Grounds (Corpus.Matching.Carrying Γ) (Corpus.Matching.edges R),\n        (↑a, ↑b) ∈ S",
+"srefs": [
+"Corpus.Matching.Allowed",
+"Corpus.Matching.Carrying",
+"Corpus.Matching.Necessary",
+"Corpus.Matching.edges",
+"Corpus.Withdrawal.Grounds"
+]
+},
+{
+"axioms": [
+"Classical.choice",
+"Quot.sound",
+"propext"
+],
+"body": null,
+"doc": "**A necessary pair is a single withdrawal that loses everything.**  The pair `a ↦ b` is necessary in\nthe admitted family exactly when all pairs together carry an admitted matching and all pairs but this one\ndo not.",
+"endLine": 103,
+"kind": "theorem",
+"line": 86,
+"module": "CascadeMemory.Corpus.Matching.Edges",
+"name": "Corpus.Matching.necessary_iff_single_withdrawal",
+"origin": "subject",
+"refs": [
+"Corpus.Matching.Carrying",
+"Corpus.Matching.Necessary",
+"Corpus.Matching.graph",
+"Corpus.Matching.isGround_carrying_iff",
+"Corpus.Matching.mem_carrying_iff",
+"Corpus.Matching.mem_graph",
+"Corpus.Matching.minComplete_carrying",
+"Corpus.Withdrawal.Generated",
+"Corpus.Withdrawal.Grounds",
+"Corpus.Withdrawal.IsGround",
+"Corpus.Withdrawal.isUpperSet_generated",
+"Corpus.Withdrawal.single_dies_iff"
+],
+"signature": "Corpus.Matching.necessary_iff_single_withdrawal {A B : Type} {U : Set A} {V : Set B}\n  (Γ : Set (↑U ≃ ↑V)) (a : ↑U) (b : ↑V) :\n  Corpus.Matching.Necessary Γ a b ↔\n    Set.univ ∈ Corpus.Matching.Carrying Γ ∧ Set.univ \\ {(↑a, ↑b)} ∉ Corpus.Matching.Carrying Γ",
+"srefs": [
+"Corpus.Matching.Carrying",
+"Corpus.Matching.Necessary"
+]
+},
+{
+"axioms": [
+"Classical.choice",
+"Quot.sound",
+"propext"
+],
+"body": null,
+"doc": "**The deletion test is a single withdrawal from the allowed pairs, under every law.**  Whatever\nfamily `Γ` a further law admits, the pair `a ↦ b` is necessary among the admitted allowed matchings exactly\nwhen the allowed pairs carry an admitted matching and the allowed pairs without this one do not.  With\nevery matching admitted this is `necessary_iff_deletion`.",
+"endLine": 142,
+"kind": "theorem",
+"line": 130,
+"module": "CascadeMemory.Corpus.Matching.Edges",
+"name": "Corpus.Matching.necessary_iff_withdrawn_from_edges",
+"origin": "subject",
+"refs": [
+"Corpus.Matching.Allowed",
+"Corpus.Matching.Carrying",
+"Corpus.Matching.Necessary",
+"Corpus.Matching.allowed_without",
+"Corpus.Matching.edges",
+"Corpus.Matching.edges_carrying_iff",
+"Corpus.Matching.edges_without",
+"Corpus.Matching.without"
+],
+"signature": "Corpus.Matching.necessary_iff_withdrawn_from_edges {A B : Type} {R : A → B → Prop} {U : Set A}\n  {V : Set B} (Γ : Set (↑U ≃ ↑V)) (a : ↑U) (b : ↑V) :\n  Corpus.Matching.Necessary (Γ ∩ Corpus.Matching.Allowed R U V) a b ↔\n    Corpus.Matching.edges R ∈ Corpus.Matching.Carrying Γ ∧\n      Corpus.Matching.edges R \\ {(↑a, ↑b)} ∉ Corpus.Matching.Carrying Γ",
+"srefs": [
+"Corpus.Matching.Allowed",
+"Corpus.Matching.Carrying",
+"Corpus.Matching.Necessary",
+"Corpus.Matching.edges"
+]
+},
+{
+"axioms": [
+"Classical.choice",
+"Quot.sound",
+"propext"
+],
+"body": null,
+"doc": "**Not compact.**  On the naturals with every pair admitted, no finite set of pairs carries a matching,\nalthough every stock is complete: completeness here owes nothing to finite witnesses.",
+"endLine": 164,
+"kind": "theorem",
+"line": 153,
+"module": "CascadeMemory.Corpus.Matching.Edges",
+"name": "Corpus.Matching.not_compact_carrying",
+"origin": "subject",
+"refs": [
+"Corpus.Matching.Carrying",
+"Corpus.Matching.graph",
+"Corpus.Matching.mem_carrying_iff",
+"Corpus.Withdrawal.Compact"
+],
+"signature": "Corpus.Matching.not_compact_carrying :\n  ¬Corpus.Withdrawal.Compact (Corpus.Matching.Carrying Set.univ)",
+"srefs": [
+"Corpus.Matching.Carrying",
+"Corpus.Withdrawal.Compact"
+]
+},
+{
+"axioms": [
+"Classical.choice",
+"Quot.sound",
+"propext"
+],
+"body": null,
+"doc": "The remainder test on finite selections, in Hall's terms: the pair is allowed, Hall's condition holds\non the remaining sources, and the remainders have equal size.",
+"endLine": 159,
+"kind": "theorem",
+"line": 153,
+"module": "CascadeMemory.Corpus.Matching.Pairs",
+"name": "Corpus.Matching.possible_iff_hall_remainder",
+"origin": "subject",
+"refs": [
+"Corpus.Matching.Allowed",
+"Corpus.Matching.Possible",
+"Corpus.Matching.matching_iff_hall_card",
+"Corpus.Matching.possible_iff_remainder",
+"Corpus.Matching.restr",
+"Organization.Lift.Matching",
+"Organization.Lift.nbhd"
+],
+"signature": "Corpus.Matching.possible_iff_hall_remainder {A B : Type} {R : A → B → Prop} {U : Set A} {V : Set B}\n  (a : ↑U) (b : ↑V) [Fintype ↑(U \\ {↑a})] [Fintype ↑(V \\ {↑b})] :\n  Corpus.Matching.Possible (Corpus.Matching.Allowed R U V) a b ↔\n    R ↑a ↑b ∧\n      (∀ (s : Finset ↑(U \\ {↑a})),\n          s.card ≤\n            (Organization.Lift.nbhd (Corpus.Matching.restr R (U \\ {↑a}) (V \\ {↑b})) s).card) ∧\n        Fintype.card ↑(U \\ {↑a}) = Fintype.card ↑(V \\ {↑b})",
+"srefs": [
+"Corpus.Matching.Allowed",
+"Corpus.Matching.Possible",
+"Corpus.Matching.restr",
+"Organization.Lift.nbhd"
+]
+},
+{
+"axioms": [
+"Classical.choice",
+"Quot.sound",
+"propext"
+],
+"body": null,
+"doc": "**A possible pair is a pair of some ground.**",
+"endLine": 113,
+"kind": "theorem",
+"line": 105,
+"module": "CascadeMemory.Corpus.Matching.Edges",
+"name": "Corpus.Matching.possible_iff_mem_ground",
+"origin": "subject",
+"refs": [
+"Corpus.Matching.Carrying",
+"Corpus.Matching.Possible",
+"Corpus.Matching.graph",
+"Corpus.Matching.isGround_carrying_iff",
+"Corpus.Matching.mem_graph",
+"Corpus.Withdrawal.Grounds",
+"Corpus.Withdrawal.IsGround"
+],
+"signature": "Corpus.Matching.possible_iff_mem_ground {A B : Type} {U : Set A} {V : Set B} (Γ : Set (↑U ≃ ↑V))\n  (a : ↑U) (b : ↑V) :\n  Corpus.Matching.Possible Γ a b ↔\n    ∃ S ∈ Corpus.Withdrawal.Grounds (Corpus.Matching.Carrying Γ) Set.univ, (↑a, ↑b) ∈ S",
+"srefs": [
+"Corpus.Matching.Carrying",
+"Corpus.Matching.Possible",
+"Corpus.Withdrawal.Grounds"
+]
+},
+{
+"axioms": [
+"Classical.choice",
+"Quot.sound",
+"propext"
+],
+"body": null,
+"doc": "**The remainder test.**  Among all allowed matchings, the pair `a ↦ b` is possible exactly when it is\nallowed and the selections with `a` and `b` removed can be matched.",
+"endLine": 151,
+"kind": "theorem",
+"line": 146,
+"module": "CascadeMemory.Corpus.Matching.Pairs",
+"name": "Corpus.Matching.possible_iff_remainder",
+"origin": "subject",
+"refs": [
+"Corpus.Matching.Allowed",
+"Corpus.Matching.Possible",
+"Corpus.Matching.exists_allowed_of_remainder",
+"Corpus.Matching.matching_remainder_of_mem",
+"Organization.Lift.Matching"
+],
+"signature": "Corpus.Matching.possible_iff_remainder {A B : Type} {R : A → B → Prop} {U : Set A} {V : Set B}\n  (a : ↑U) (b : ↑V) :\n  Corpus.Matching.Possible (Corpus.Matching.Allowed R U V) a b ↔\n    R ↑a ↑b ∧ Organization.Lift.Matching R (U \\ {↑a}) (V \\ {↑b})",
+"srefs": [
+"Corpus.Matching.Allowed",
+"Corpus.Matching.Possible",
+"Organization.Lift.Matching"
+]
+},
+{
+"axioms": [
+"Classical.choice",
+"Quot.sound",
+"propext"
+],
+"body": null,
+"doc": "**A possible pair need not be necessary.**  Two sources, two targets, every pair allowed: the identity\nuses `true ↦ true` and the exchange does not.",
+"endLine": 231,
+"kind": "theorem",
+"line": 225,
+"module": "CascadeMemory.Corpus.Matching.Pairs",
+"name": "Corpus.Matching.possible_not_necessary",
+"origin": "subject",
+"refs": [
+"Corpus.Matching.Allowed",
+"Corpus.Matching.Necessary",
+"Corpus.Matching.Possible",
+"Corpus.Matching.remainder_test_fails_under_a_law",
+"Organization.Lift.Matching"
+],
+"signature": "Corpus.Matching.possible_not_necessary :\n  have R := fun x x_1 => True;\n  Corpus.Matching.Possible (Corpus.Matching.Allowed R Set.univ Set.univ) ⟨true, trivial⟩\n      ⟨true, trivial⟩ ∧\n    ¬Corpus.Matching.Necessary (Corpus.Matching.Allowed R Set.univ Set.univ) ⟨true, trivial⟩\n        ⟨true, trivial⟩",
+"srefs": [
+"Corpus.Matching.Allowed",
+"Corpus.Matching.Necessary",
+"Corpus.Matching.Possible"
+]
+},
+{
+"axioms": [
+"Classical.choice",
+"Quot.sound",
+"propext"
+],
+"body": null,
+"doc": "**A further law breaks the remainder test.**  Two sources, two targets, every pair allowed, and the\none admitted matching is the identity (read on two points as the even permutations; no statement here\nmentions sign).  The pair `true ↦ false`\npasses the remainder test and is not possible; the pair `true ↦ true` is necessary under the law and is not\nnecessary among all allowed matchings.",
+"endLine": 223,
+"kind": "theorem",
+"line": 197,
+"module": "CascadeMemory.Corpus.Matching.Pairs",
+"name": "Corpus.Matching.remainder_test_fails_under_a_law",
+"origin": "subject",
+"refs": [
+"Corpus.Matching.Allowed",
+"Corpus.Matching.Necessary",
+"Corpus.Matching.Possible",
+"Corpus.Matching.possible_iff_remainder",
+"Organization.Lift.Matching"
+],
+"signature": "Corpus.Matching.remainder_test_fails_under_a_law :\n  have R := fun x x_1 => True;\n  have Γ := {Equiv.refl ↑Set.univ};\n  Γ ⊆ Corpus.Matching.Allowed R Set.univ Set.univ ∧\n    (R true false ∧ Organization.Lift.Matching R (Set.univ \\ {true}) (Set.univ \\ {false})) ∧\n      ¬Corpus.Matching.Possible Γ ⟨true, trivial⟩ ⟨false, trivial⟩ ∧\n        Corpus.Matching.Necessary Γ ⟨true, trivial⟩ ⟨true, trivial⟩ ∧\n          ¬Corpus.Matching.Necessary (Corpus.Matching.Allowed R Set.univ Set.univ) ⟨true, trivial⟩\n              ⟨true, trivial⟩",
+"srefs": [
+"Corpus.Matching.Allowed",
+"Corpus.Matching.Necessary",
+"Corpus.Matching.Possible",
+"Organization.Lift.Matching"
+]
+},
+{
+"axioms": [],
+"body": 2312070086,
+"doc": "The relation restricted to the selections.",
+"endLine": 21,
+"kind": "def",
+"line": 20,
+"module": "CascadeMemory.Corpus.Matching.Selected",
+"name": "Corpus.Matching.restr",
+"origin": "subject",
+"refs": [],
+"signature": "Corpus.Matching.restr {A B : Type} (R : A → B → Prop) (U : Set A) (V : Set B) (a : ↑U) (b : ↑V) :\n  Prop",
+"source": "def restr (a : U) (b : V) : Prop := R a.1 b.1",
+"srefs": []
+},
+{
+"axioms": [],
+"body": 1990203870,
+"doc": "The relation with the one pair `a ↦ b` no longer allowed.",
+"endLine": 170,
+"kind": "def",
+"line": 169,
+"module": "CascadeMemory.Corpus.Matching.Pairs",
+"name": "Corpus.Matching.without",
+"origin": "subject",
+"refs": [],
+"signature": "Corpus.Matching.without {A B : Type} (R : A → B → Prop) (a : A) (b : B) : A → B → Prop",
+"source": "def without (R : A → B → Prop) (a : A) (b : B) : A → B → Prop := fun x y => R x y ∧ ¬ (x = a ∧ y = b)",
+"srefs": []
+},
+{
+"axioms": [],
+"body": 1711059747,
+"doc": "Membership in `U` is finitely witnessed.",
+"endLine": 28,
+"kind": "def",
+"line": 27,
+"module": "CascadeMemory.Corpus.Withdrawal.Core",
+"name": "Corpus.Withdrawal.Compact",
+"origin": "outside",
+"refs": [],
+"signature": "Corpus.Withdrawal.Compact {α : Type} (U : Set (Set α)) : Prop",
+"srefs": []
+},
+{
+"axioms": [],
+"body": 2363680129,
+"doc": "The family **generated** by a collection `𝒜` of sets: the sets that contain a member of `𝒜`.",
+"endLine": 19,
+"kind": "def",
+"line": 18,
+"module": "CascadeMemory.Corpus.Withdrawal.Generated",
+"name": "Corpus.Withdrawal.Generated",
+"origin": "outside",
+"refs": [],
+"signature": "Corpus.Withdrawal.Generated {α : Type} (𝒜 : Set (Set α)) : Set (Set α)",
+"srefs": []
+},
+{
+"axioms": [
+"Classical.choice",
+"Quot.sound",
+"propext"
+],
+"body": 2186178031,
+"doc": "The grounds of `U` that lie inside the stock `C`.",
+"endLine": 22,
+"kind": "def",
+"line": 21,
+"module": "CascadeMemory.Corpus.Withdrawal.Core",
+"name": "Corpus.Withdrawal.Grounds",
+"origin": "outside",
+"refs": [],
+"signature": "Corpus.Withdrawal.Grounds {α : Type} (U : Set (Set α)) (C : Set α) : Set (Set α)",
+"srefs": []
+},
+{
+"axioms": [
+"Classical.choice",
+"Quot.sound",
+"propext"
+],
+"body": 573157533,
+"doc": "A **ground** of `U`: a member no proper subset of which is a member.",
+"endLine": 19,
+"kind": "def",
+"line": 18,
+"module": "CascadeMemory.Corpus.Withdrawal.Core",
+"name": "Corpus.Withdrawal.IsGround",
+"origin": "outside",
+"refs": [],
+"signature": "Corpus.Withdrawal.IsGround {α : Type} (U : Set (Set α)) (S : Set α) : Prop",
+"srefs": []
+},
+{
+"axioms": [
+"Classical.choice",
+"Quot.sound",
+"propext"
+],
+"body": 77776142,
+"doc": "**Minimal-ground completeness** on `C`: every member of `U` inside `C` contains a ground.",
+"endLine": 25,
+"kind": "def",
+"line": 24,
+"module": "CascadeMemory.Corpus.Withdrawal.Core",
+"name": "Corpus.Withdrawal.MinComplete",
+"origin": "outside",
+"refs": [],
+"signature": "Corpus.Withdrawal.MinComplete {α : Type} (U : Set (Set α)) (C : Set α) : Prop",
+"srefs": []
+},
+{
+"axioms": [
+"Classical.choice",
+"Quot.sound",
+"propext"
+],
+"body": null,
+"doc": "**Survival for a generated family.**  Membership survives the withdrawal of `Y` from any stock exactly\nwhen some generator inside the stock avoids `Y`.",
+"endLine": 55,
+"kind": "theorem",
+"line": 46,
+"module": "CascadeMemory.Corpus.Withdrawal.Generated",
+"name": "Corpus.Withdrawal.generated_survives_iff",
+"origin": "outside",
+"refs": [],
+"signature": "Corpus.Withdrawal.generated_survives_iff {α : Type} {𝒜 : Set (Set α)}\n  (h : IsAntichain (fun x1 x2 => x1 ⊆ x2) 𝒜) (C Y : Set α) :\n  C \\ Y ∈ Corpus.Withdrawal.Generated 𝒜 ↔ ∃ S ∈ 𝒜, S ⊆ C ∧ Disjoint S Y",
+"srefs": []
+},
+{
+"axioms": [
+"Classical.choice",
+"Quot.sound",
+"propext"
+],
+"body": null,
+"doc": "**The grounds of a family generated by an antichain are the generators.**",
+"endLine": 39,
+"kind": "theorem",
+"line": 24,
+"module": "CascadeMemory.Corpus.Withdrawal.Generated",
+"name": "Corpus.Withdrawal.isGround_generated_iff",
+"origin": "outside",
+"refs": [],
+"signature": "Corpus.Withdrawal.isGround_generated_iff {α : Type} {𝒜 : Set (Set α)}\n  (h : IsAntichain (fun x1 x2 => x1 ⊆ x2) 𝒜) (S : Set α) :\n  Corpus.Withdrawal.IsGround (Corpus.Withdrawal.Generated 𝒜) S ↔ S ∈ 𝒜",
+"srefs": []
+},
+{
+"axioms": [
+"Classical.choice",
+"Quot.sound",
+"propext"
+],
+"body": null,
+"doc": null,
+"endLine": 22,
+"kind": "theorem",
+"line": 21,
+"module": "CascadeMemory.Corpus.Withdrawal.Generated",
+"name": "Corpus.Withdrawal.isUpperSet_generated",
+"origin": "outside",
+"refs": [],
+"signature": "Corpus.Withdrawal.isUpperSet_generated {α : Type} (𝒜 : Set (Set α)) :\n  IsUpperSet (Corpus.Withdrawal.Generated 𝒜)",
+"srefs": []
+},
+{
+"axioms": [
+"Classical.choice",
+"Quot.sound",
+"propext"
+],
+"body": null,
+"doc": "**A family generated by an antichain is complete on every stock.**  Nothing is assumed finite.",
+"endLine": 44,
+"kind": "theorem",
+"line": 41,
+"module": "CascadeMemory.Corpus.Withdrawal.Generated",
+"name": "Corpus.Withdrawal.minComplete_generated",
+"origin": "outside",
+"refs": [],
+"signature": "Corpus.Withdrawal.minComplete_generated {α : Type} {𝒜 : Set (Set α)}\n  (h : IsAntichain (fun x1 x2 => x1 ⊆ x2) 𝒜) (C : Set α) :\n  Corpus.Withdrawal.MinComplete (Corpus.Withdrawal.Generated 𝒜) C",
+"srefs": []
+},
+{
+"axioms": [
+"Classical.choice",
+"Quot.sound",
+"propext"
+],
+"body": null,
+"doc": "**Single withdrawal.**  On a complete stock, the stock with `p` alone removed is not a member exactly\nwhen `p` lies in every ground inside the stock.",
+"endLine": 95,
+"kind": "theorem",
+"line": 90,
+"module": "CascadeMemory.Corpus.Withdrawal.Core",
+"name": "Corpus.Withdrawal.single_dies_iff",
+"origin": "outside",
+"refs": [],
+"signature": "Corpus.Withdrawal.single_dies_iff {α : Type} {U : Set (Set α)} (hU : IsUpperSet U) {C : Set α}\n  (hc : Corpus.Withdrawal.MinComplete U C) (p : α) :\n  C \\ {p} ∉ U ↔ ∀ S ∈ Corpus.Withdrawal.Grounds U C, p ∈ S",
+"srefs": []
+},
+{
+"axioms": [],
+"body": 773093131,
+"doc": null,
+"endLine": 85,
+"kind": "def",
+"line": 85,
+"module": "Organization.Lift",
+"name": "Organization.Lift.All",
+"origin": "outside",
+"refs": [],
+"signature": "Organization.Lift.All {A B : Type} (R : A → B → Prop) (U : Set A) (V : Set B) : Prop",
+"source": "def All (U : Set A) (V : Set B) : Prop := ∀ a ∈ U, ∀ b ∈ V, R a b",
+"srefs": []
+},
+{
+"axioms": [
+"propext"
+],
+"body": null,
+"doc": "Each non-emptiness premise in `All ⇒ Cov ⇒ Ex` is needed.",
+"endLine": 535,
+"kind": "theorem",
+"line": 531,
+"module": "Organization.Lift",
+"name": "Organization.Lift.Bicover.all_not_cov_empty",
+"origin": "outside",
+"refs": [],
+"signature": "Organization.Lift.Bicover.all_not_cov_empty :\n  Organization.Lift.All Organization.Lift.Bicover.R Set.univ ∅ ∧\n    ¬Organization.Lift.Cov Organization.Lift.Bicover.R Set.univ ∅ ∧\n      Organization.Lift.Cov Organization.Lift.Bicover.R ∅ Set.univ ∧\n        ¬Organization.Lift.Ex Organization.Lift.Bicover.R ∅ Set.univ",
+"srefs": []
+},
+{
+"axioms": [
+"propext"
+],
+"body": null,
+"doc": null,
+"endLine": 500,
+"kind": "theorem",
+"line": 479,
+"module": "Organization.Lift",
+"name": "Organization.Lift.Bicover.bicover_no_matching",
+"origin": "outside",
+"refs": [],
+"signature": "Organization.Lift.Bicover.bicover_no_matching :\n  Organization.Lift.Cov Organization.Lift.Bicover.R Set.univ Set.univ ∧\n    Organization.Lift.CovR Organization.Lift.Bicover.R Set.univ Set.univ ∧\n      ¬Organization.Lift.Matching Organization.Lift.Bicover.R Set.univ Set.univ ∧\n        ¬Organization.Lift.All Organization.Lift.Bicover.R Set.univ Set.univ",
+"srefs": []
+},
+{
+"axioms": [
+"propext"
+],
+"body": null,
+"doc": "Coverage is not uniqueness.",
+"endLine": 508,
+"kind": "theorem",
+"line": 502,
+"module": "Organization.Lift",
+"name": "Organization.Lift.Bicover.cov_not_func",
+"origin": "outside",
+"refs": [],
+"signature": "Organization.Lift.Bicover.cov_not_func :\n  Organization.Lift.Cov Organization.Lift.Bicover.R Set.univ Set.univ ∧\n    ¬Organization.Lift.Func Organization.Lift.Bicover.R Set.univ Set.univ",
+"srefs": []
+},
+{
+"axioms": [
+"Classical.choice",
+"Quot.sound",
+"propext"
+],
+"body": null,
+"doc": "**Hall's condition fails** at `{a₀, a₁}`, whose only neighbour is `b₀`.",
+"endLine": 525,
+"kind": "theorem",
+"line": 523,
+"module": "Organization.Lift",
+"name": "Organization.Lift.Bicover.hall_fails",
+"origin": "outside",
+"refs": [],
+"signature": "Organization.Lift.Bicover.hall_fails :\n  ¬∀ (s : Finset (Fin 3)), s.card ≤ (Organization.Lift.nbhd Organization.Lift.Bicover.R s).card",
+"srefs": []
+},
+{
+"axioms": [],
+"body": null,
+"doc": "Containing a matching is not being a bijection: the complete relation on `Bool`.",
+"endLine": 519,
+"kind": "theorem",
+"line": 510,
+"module": "Organization.Lift",
+"name": "Organization.Lift.Bicover.matching_not_relBij",
+"origin": "outside",
+"refs": [],
+"signature": "Organization.Lift.Bicover.matching_not_relBij :\n  Organization.Lift.Matching (fun x x_1 => True) Set.univ Set.univ ∧\n    ¬Organization.Lift.RelBij (fun x x_1 => True) Set.univ Set.univ",
+"srefs": []
+},
+{
+"axioms": [
+"Classical.choice",
+"Quot.sound",
+"propext"
+],
+"body": null,
+"doc": "The same conclusion as `bicover_no_matching`, now for injective maps, through Hall.",
+"endLine": 529,
+"kind": "theorem",
+"line": 527,
+"module": "Organization.Lift",
+"name": "Organization.Lift.Bicover.no_injective_matching",
+"origin": "outside",
+"refs": [],
+"signature": "Organization.Lift.Bicover.no_injective_matching :\n  ¬∃ f, Function.Injective f ∧ ∀ (a : Fin 3), Organization.Lift.Bicover.R a (f a)",
+"srefs": []
+},
+{
+"axioms": [],
+"body": 3864762252,
+"doc": null,
+"endLine": 86,
+"kind": "def",
+"line": 86,
+"module": "Organization.Lift",
+"name": "Organization.Lift.Cov",
+"origin": "outside",
+"refs": [],
+"signature": "Organization.Lift.Cov {A B : Type} (R : A → B → Prop) (U : Set A) (V : Set B) : Prop",
+"source": "def Cov (U : Set A) (V : Set B) : Prop := ∀ a ∈ U, ∃ b ∈ V, R a b",
+"srefs": []
+},
+{
+"axioms": [],
+"body": 1913766670,
+"doc": null,
+"endLine": 87,
+"kind": "def",
+"line": 87,
+"module": "Organization.Lift",
+"name": "Organization.Lift.CovR",
+"origin": "outside",
+"refs": [],
+"signature": "Organization.Lift.CovR {A B : Type} (R : A → B → Prop) (U : Set A) (V : Set B) : Prop",
+"source": "def CovR (U : Set A) (V : Set B) : Prop := ∀ b ∈ V, ∃ a ∈ U, R a b",
+"srefs": []
+},
+{
+"axioms": [],
+"body": 4070588369,
+"doc": null,
+"endLine": 84,
+"kind": "def",
+"line": 84,
+"module": "Organization.Lift",
+"name": "Organization.Lift.Ex",
+"origin": "outside",
+"refs": [],
+"signature": "Organization.Lift.Ex {A B : Type} (R : A → B → Prop) (U : Set A) (V : Set B) : Prop",
+"source": "def Ex (U : Set A) (V : Set B) : Prop := ∃ a ∈ U, ∃ b ∈ V, R a b",
+"srefs": []
+},
+{
+"axioms": [],
+"body": 1526478311,
+"doc": "Exactly one target in `V` for every element of `U`.",
+"endLine": 89,
+"kind": "def",
+"line": 88,
+"module": "Organization.Lift",
+"name": "Organization.Lift.Func",
+"origin": "outside",
+"refs": [],
+"signature": "Organization.Lift.Func {A B : Type} (R : A → B → Prop) (U : Set A) (V : Set B) : Prop",
+"source": "def Func (U : Set A) (V : Set B) : Prop := ∀ a ∈ U, ∃ b ∈ V, R a b ∧ ∀ b' ∈ V, R a b' → b' = b",
+"srefs": []
+},
+{
+"axioms": [],
+"body": 1349846667,
+"doc": "`R` contains a bijective matching of `U` onto `V`.",
+"endLine": 96,
+"kind": "def",
+"line": 94,
+"module": "Organization.Lift",
+"name": "Organization.Lift.Matching",
+"origin": "outside",
+"refs": [],
+"signature": "Organization.Lift.Matching {A B : Type} (R : A → B → Prop) (U : Set A) (V : Set B) : Prop",
+"source": "def Matching (U : Set A) (V : Set B) : Prop :=\n  ∃ f : U → V, Function.Bijective f ∧ ∀ a, R a.1 (f a).1",
+"srefs": []
+},
+{
+"axioms": [],
+"body": null,
+"doc": "**A composite matching without a factor matching**: one point matched to one point through a\ntwo-point middle region; no matching of one point onto two exists.",
+"endLine": 572,
+"kind": "theorem",
+"line": 560,
+"module": "Organization.Lift",
+"name": "Organization.Lift.MatchingComposition.composite_matching_no_factor",
+"origin": "outside",
+"refs": [],
+"signature": "Organization.Lift.MatchingComposition.composite_matching_no_factor :\n  Organization.Lift.Matching\n      (Organization.Lift.compVia (fun x x_1 => True) (fun x x_1 => True) Set.univ) Set.univ\n      Set.univ ∧\n    ¬Organization.Lift.Matching (fun x x_1 => True) Set.univ Set.univ",
+"srefs": []
+},
+{
+"axioms": [],
+"body": null,
+"doc": "**A matching followed by a coverage need not be a matching**: both middle witnesses go to the\nsame target.",
+"endLine": 587,
+"kind": "theorem",
+"line": 574,
+"module": "Organization.Lift",
+"name": "Organization.Lift.MatchingComposition.matching_cov_not_matching",
+"origin": "outside",
+"refs": [],
+"signature": "Organization.Lift.MatchingComposition.matching_cov_not_matching :\n  Organization.Lift.Matching (fun a b => a = b) Set.univ Set.univ ∧\n    Organization.Lift.Cov (fun x c => c = false) Set.univ Set.univ ∧\n      ¬Organization.Lift.Matching\n          (Organization.Lift.compVia (fun a b => a = b) (fun x c => c = false) Set.univ) Set.univ\n          Set.univ",
+"srefs": []
+},
+{
+"axioms": [],
+"body": 992858156,
+"doc": "The restriction of `R` to `U × V` is the graph of a bijection.",
+"endLine": 93,
+"kind": "def",
+"line": 92,
+"module": "Organization.Lift",
+"name": "Organization.Lift.RelBij",
+"origin": "outside",
+"refs": [],
+"signature": "Organization.Lift.RelBij {A B : Type} (R : A → B → Prop) (U : Set A) (V : Set B) : Prop",
+"source": "def RelBij (U : Set A) (V : Set B) : Prop := Func R U V ∧ Func (conv R) V U",
+"srefs": []
+},
+{
+"axioms": [],
+"body": null,
+"doc": null,
+"endLine": 187,
+"kind": "theorem",
+"line": 187,
+"module": "Organization.Lift",
+"name": "Organization.Lift.all_empty_left",
+"origin": "outside",
+"refs": [],
+"signature": "Organization.Lift.all_empty_left {A B : Type} {R : A → B → Prop} (V : Set B) :\n  Organization.Lift.All R ∅ V",
+"srefs": []
+},
+{
+"axioms": [],
+"body": 355601802,
+"doc": "Composition through the middle region `V`.",
+"endLine": 251,
+"kind": "def",
+"line": 250,
+"module": "Organization.Lift",
+"name": "Organization.Lift.compVia",
+"origin": "outside",
+"refs": [],
+"signature": "Organization.Lift.compVia {A B C : Type} (R : A → B → Prop) (S : B → C → Prop) (V : Set B) (a : A)\n  (c : C) : Prop",
+"source": "def compVia (V : Set B) (a : A) (c : C) : Prop := ∃ b ∈ V, R a b ∧ S b c",
+"srefs": []
+},
+{
+"axioms": [],
+"body": null,
+"doc": "A matching followed by a coverage covers.",
+"endLine": 364,
+"kind": "theorem",
+"line": 358,
+"module": "Organization.Lift",
+"name": "Organization.Lift.cov_compVia_of_matching",
+"origin": "outside",
+"refs": [],
+"signature": "Organization.Lift.cov_compVia_of_matching {A B C : Type} {R : A → B → Prop} {S : B → C → Prop}\n  {U : Set A} {V : Set B} {W : Set C} (h₁ : Organization.Lift.Matching R U V)\n  (h₂ : Organization.Lift.Cov S V W) : Organization.Lift.Cov (Organization.Lift.compVia R S V) U W",
+"srefs": []
+},
+{
+"axioms": [],
+"body": null,
+"doc": null,
+"endLine": 188,
+"kind": "theorem",
+"line": 188,
+"module": "Organization.Lift",
+"name": "Organization.Lift.cov_empty_left",
+"origin": "outside",
+"refs": [],
+"signature": "Organization.Lift.cov_empty_left {A B : Type} {R : A → B → Prop} (V : Set B) :\n  Organization.Lift.Cov R ∅ V",
+"srefs": []
+},
+{
+"axioms": [],
+"body": null,
+"doc": null,
+"endLine": 192,
+"kind": "theorem",
+"line": 191,
+"module": "Organization.Lift",
+"name": "Organization.Lift.cov_of_all",
+"origin": "outside",
+"refs": [],
+"signature": "Organization.Lift.cov_of_all {A B : Type} {R : A → B → Prop} {U : Set A} {V : Set B}\n  (hV : V.Nonempty) (h : Organization.Lift.All R U V) : Organization.Lift.Cov R U V",
+"srefs": []
+},
+{
+"axioms": [],
+"body": null,
+"doc": null,
+"endLine": 195,
+"kind": "theorem",
+"line": 194,
+"module": "Organization.Lift",
+"name": "Organization.Lift.ex_of_cov",
+"origin": "outside",
+"refs": [],
+"signature": "Organization.Lift.ex_of_cov {A B : Type} {R : A → B → Prop} {U : Set A} {V : Set B}\n  (hU : U.Nonempty) (h : Organization.Lift.Cov R U V) : Organization.Lift.Ex R U V",
+"srefs": []
+},
+{
+"axioms": [],
+"body": null,
+"doc": null,
+"endLine": 199,
+"kind": "theorem",
+"line": 199,
+"module": "Organization.Lift",
+"name": "Organization.Lift.func_cov",
+"origin": "outside",
+"refs": [],
+"signature": "Organization.Lift.func_cov {A B : Type} {R : A → B → Prop} {U : Set A} {V : Set B}\n  (h : Organization.Lift.Func R U V) : Organization.Lift.Cov R U V",
+"srefs": []
+},
+{
+"axioms": [],
+"body": null,
+"doc": "**Matchings compose through the middle region.**",
+"endLine": 356,
+"kind": "theorem",
+"line": 351,
+"module": "Organization.Lift",
+"name": "Organization.Lift.matching_compVia",
+"origin": "outside",
+"refs": [],
+"signature": "Organization.Lift.matching_compVia {A B C : Type} {R : A → B → Prop} {S : B → C → Prop} {U : Set A}\n  {V : Set B} {W : Set C} (h₁ : Organization.Lift.Matching R U V)\n  (h₂ : Organization.Lift.Matching S V W) :\n  Organization.Lift.Matching (Organization.Lift.compVia R S V) U W",
+"srefs": []
+},
+{
+"axioms": [
+"Classical.choice",
+"Quot.sound",
+"propext"
+],
+"body": null,
+"doc": "**Hall's theorem for a relation**: an injective matching of all of `A` inside `R` exists iff\nevery finite set of sources has at least as many neighbours.",
+"endLine": 238,
+"kind": "theorem",
+"line": 232,
+"module": "Organization.Lift",
+"name": "Organization.Lift.matching_iff_hall",
+"origin": "outside",
+"refs": [],
+"signature": "Organization.Lift.matching_iff_hall {A B : Type} (R : A → B → Prop) [Fintype A] [DecidableEq B]\n  [Fintype B] [(a : A) → (b : B) → Decidable (R a b)] :\n  (∃ f, Function.Injective f ∧ ∀ (a : A), R a (f a)) ↔\n    ∀ (s : Finset A), s.card ≤ (Organization.Lift.nbhd R s).card",
+"srefs": []
+},
+{
+"axioms": [
+"Classical.choice",
+"Quot.sound",
+"propext"
+],
+"body": 3297818301,
+"doc": "The neighbourhood of a finite set of sources.",
+"endLine": 230,
+"kind": "def",
+"line": 229,
+"module": "Organization.Lift",
+"name": "Organization.Lift.nbhd",
+"origin": "outside",
+"refs": [],
+"signature": "Organization.Lift.nbhd {A B : Type} (R : A → B → Prop) [DecidableEq B] [Fintype B]\n  [(a : A) → (b : B) → Decidable (R a b)] (s : Finset A) : Finset B",
+"source": "def nbhd (s : Finset A) : Finset B := s.biUnion (fun a => Finset.univ.filter (R a))",
+"srefs": []
+},
+{
+"axioms": [],
+"body": null,
+"doc": null,
+"endLine": 189,
+"kind": "theorem",
+"line": 189,
+"module": "Organization.Lift",
+"name": "Organization.Lift.not_ex_empty_left",
+"origin": "outside",
+"refs": [],
+"signature": "Organization.Lift.not_ex_empty_left {A B : Type} {R : A → B → Prop} (V : Set B) :\n  ¬Organization.Lift.Ex R ∅ V",
+"srefs": []
+},
+{
+"axioms": [
+"Classical.choice",
+"propext"
+],
+"body": null,
+"doc": "A relation whose restriction is a bijection contains a bijective matching.",
+"endLine": 217,
+"kind": "theorem",
+"line": 201,
+"module": "Organization.Lift",
+"name": "Organization.Lift.relBij_matching",
+"origin": "outside",
+"refs": [],
+"signature": "Organization.Lift.relBij_matching {A B : Type} {R : A → B → Prop} {U : Set A} {V : Set B}\n  (h : Organization.Lift.RelBij R U V) : Organization.Lift.Matching R U V",
+"srefs": []
+}
+],
+"digest": "a95f5002f7adb122",
+"format": "MEMORY-FACTS-2",
+"lean": "Lean (version 4.36.0, x86_64-unknown-linux-gnu, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)",
+"release": "1.0.1",
+"sources": {
+"CascadeMemory/Corpus/Matching/Composition.lean": "6dc89a3dda9e36ceaa0e117c6733ebef394e316c0139bef1a1d9bc73dac7554f",
+"CascadeMemory/Corpus/Matching/Edges.lean": "0b7c548d9fea33bd0bc58c06496093c418a7e53be0b68e615aafae4c92bfe560",
+"CascadeMemory/Corpus/Matching/Pairs.lean": "9c632178c902ad68116f07e837ddb8eacf5d21180db9985a0545ebfd30e52ae8",
+"CascadeMemory/Corpus/Matching/Recovers.lean": "0e5373c3f2d48a95aa1c4d653feb1cfec567384e8c59c5ab89f0cec87d160f48",
+"CascadeMemory/Corpus/Matching/Selected.lean": "019fab6408e842c66a293608e4a681333f630dae436c453a40ce2eeefda702ac",
+"CascadeMemory/Corpus/Withdrawal/Core.lean": "d2c5df84a081e0667cdc21fcfe89b01bb6741da06f3f16f23f3e1aa011d1dffb",
+"CascadeMemory/Corpus/Withdrawal/Generated.lean": "401a8fa44ad66e1db4ed6398f792d4a6d82e79f10a4cd0258c9c5e9eea0510d5",
+"CascadeMemory/Corpus/Withdrawal/Infinite.lean": "d237e771d93d80b74b2054aee23c73c061c6dfa1634d0ed11458090e7b63f7e2",
+"CascadeMemory/Inherited/A001/MatchingHall.lean": "cc096758fedcc601cb62075450fac7732a10a06ddaf6c1c3133acc3b7eda2a00"
+},
+"subject": "matching"
+}

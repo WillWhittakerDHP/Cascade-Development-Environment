@@ -87,6 +87,15 @@
    "verdict": "1 dropped hypothesis; 1 from: line",
    "note": "One reading of every sentence, embedded statement and block against Corpus/Matching, Corpus/Withdrawal Core and Generated, the adopted Organization/Lift.lean, the inherited A001 proof and the cards, at commit 069934b; scratch checks by lean_snippet with corpus definitions inlined. Each discrepancy is corrected in the revision that follows this one, which the reviewer has not read. Found: The permanent criterion needs carriers of equal size and is for whole carriers. sx9vtkb3 is in a from: line whose text takes nothing identifiable from it. The restricted-family claim from wn7twxf2 is a version-N record the reviewer could not check at 1.0.1. Research Lean behind the notes (SpanMult, A008.Obstruct) was not read.",
    "digest": "489e5094d155032b"
+  },
+  {
+   "section": "composition",
+   "by": "critic-1",
+   "on": "2026-12-17",
+   "verdict": "accept",
+   "note": "Every changed sentence read against Composition.lean and Selected.lean (fresh lean_check ok, no sorry) and the adopted Cov, Matching, compVia. assignment_cov_not_assignment states the prose exactly: Bool carriers, identity then 'only false', all selections whole; 'need not' is existential and one witness is its scope. 'The composite still covers' has no single statement but follows from two shown ones (cov_compVia_of_matching on matching_cov_not_matching), checked. Readings tried: coverage as Cov and CovR (the Bool witness does not serve, the claim survives on three points, compiled); V whole so the middle restriction is idle in the witness; one source can never witness. Nothing mathematical lost against the base. Not an objection, for the lead: the base item's 'from: sh79jsfg' mark is gone and the card note for sh79jsfg does not name assignment_cov_not_assignment. Same-commission reading, not a contributor.",
+   "digest": "daf4e2d049defff6",
+   "return": "002-critic-1-ce33-critic-1-composition-review"
   }
  ]
 }

@@ -260,10 +260,9 @@ A matching followed by a coverage need not be a matching.
 
 {{lean Organization.Lift.MatchingComposition.matching_cov_not_matching}}
 
-> [!argued] assignment-then-coverage
-> An assignment followed by a coverage need not be an assignment, by the adopted witness for matchings: the identity on two points followed by a relation sending both to the same target.
-> The composite then allows each source only that one target, so no injection exists. Not stated in Lean for the injective reading.
-> from: sh79jsfg
+Nor need an assignment followed by a coverage be an assignment, on the same two factors: the identity on two points, then a relation allowing every middle point only one of the two targets. The composite allows each source only that target, so no injective choice lies inside it. The composite still covers; what fails is that different sources get different targets.
+
+{{lean assignment_cov_not_assignment}}
 
 ## Beyond this treatment {#beyond}
 

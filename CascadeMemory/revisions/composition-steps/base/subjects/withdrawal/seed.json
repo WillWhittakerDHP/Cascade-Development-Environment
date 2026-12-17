@@ -1,0 +1,2223 @@
+{
+ "cards": {
+  "a27vemxb": {
+   "grade": "argued",
+   "kind": "finding",
+   "lean": [],
+   "origin": [
+    "CE-22"
+   ],
+   "related": [
+    "bb9ba6qb",
+    "ckd32fjw",
+    "h46a43va",
+    "jy5y4g54",
+    "s8eg9qwr",
+    "v9f6hrys"
+   ],
+   "revision": "8467ef9b3f193912",
+   "title": "Support theory needs only an upward-closed exclusion: every upward-closed property is an Excludes, supports are its minimal elements, and compactness (in particular finiteness) gives existence of supports and the essential/relevant characterizations",
+   "version": "1.0.1"
+  },
+  "akqgq8k2": {
+   "grade": "formal",
+   "kind": "finding",
+   "lean": [
+    {
+     "decl": "B1A06Critic1.suppIn_iff_correct",
+     "path": null,
+     "source": "exp:ad425e2dc11776bf333dfd169d2eeedab787d0c0"
+    },
+    {
+     "decl": "B1A06Critic1.label_iff_runs",
+     "path": null,
+     "source": "exp:ad425e2dc11776bf333dfd169d2eeedab787d0c0"
+    },
+    {
+     "decl": "B1A06Critic1.famCat_functional",
+     "path": null,
+     "source": "exp:ad425e2dc11776bf333dfd169d2eeedab787d0c0"
+    },
+    {
+     "decl": "B1A06Critic1.famCat_correct_exists",
+     "path": null,
+     "source": "exp:ad425e2dc11776bf333dfd169d2eeedab787d0c0"
+    },
+    {
+     "decl": "B1A06Critic1.suppIn_of_size_zero",
+     "path": null,
+     "source": "exp:ad425e2dc11776bf333dfd169d2eeedab787d0c0"
+    }
+   ],
+   "origin": [
+    "B1-A06"
+   ],
+   "related": [
+    "kf2c6ndx",
+    "wq8gcpg9",
+    "y23njkcw",
+    "zyx5xx85"
+   ],
+   "revision": "8134c77354769e18",
+   "title": "For a premise-family catalogue, \"some support lies in the kept premises\" is exactly \"the kept question has the reply's answer\"; label_iff has a support-free equivalent",
+   "version": "exp:ad425e2dc11776bf333dfd169d2eeedab787d0c0"
+  },
+  "awd73s5t": {
+   "grade": "formal",
+   "kind": "finding",
+   "lean": [
+    {
+     "decl": "RR13.determined_sub_iff_support",
+     "path": "COMMISSIONS/RR-13/Ch9Relations.lean",
+     "source": "exp:5014b89873ac318c8bf742b2ca197a08e144002b"
+    },
+    {
+     "decl": "RR13.determined_sub_eq",
+     "path": "COMMISSIONS/RR-13/Ch9Relations.lean",
+     "source": "exp:5014b89873ac318c8bf742b2ca197a08e144002b"
+    }
+   ],
+   "origin": [
+    "RR-13"
+   ],
+   "related": [
+    "gkhdn63j",
+    "k3ncjz8j",
+    "mhj957dy",
+    "y7emnf8y"
+   ],
+   "revision": "3f4e90817f719932",
+   "title": "Under a nonempty determining catalogue, a subcatalogue determines the same answer iff a support lies inside it: scope statuses are locations of supports",
+   "version": "exp:5014b89873ac318c8bf742b2ca197a08e144002b"
+  },
+  "bb9ba6qb": {
+   "grade": "formal",
+   "kind": "finding",
+   "lean": [
+    {
+     "decl": "Cascade.Support.IsSupport",
+     "path": null,
+     "source": null
+    },
+    {
+     "decl": "Cascade.Support.Essential",
+     "path": null,
+     "source": null
+    },
+    {
+     "decl": "Cascade.Support.Relevant",
+     "path": null,
+     "source": null
+    },
+    {
+     "decl": "Cascade.Support.isSupport_iff_single",
+     "path": null,
+     "source": null
+    },
+    {
+     "decl": "Cascade.Support.IsSupport.remove_member",
+     "path": null,
+     "source": null
+    },
+    {
+     "decl": "Cascade.Support.exists_support",
+     "path": null,
+     "source": null
+    },
+    {
+     "decl": "Cascade.Support.Essential.mem_support",
+     "path": null,
+     "source": null
+    },
+    {
+     "decl": "Cascade.Support.essential_iff_forall_support",
+     "path": null,
+     "source": null
+    },
+    {
+     "decl": "Cascade.Support.excludes_relevant",
+     "path": null,
+     "source": null
+    }
+   ],
+   "origin": [
+    "RR-13"
+   ],
+   "related": [
+    "a27vemxb",
+    "c9x5wma4",
+    "cpa2hbm8",
+    "des3y955",
+    "dkff8c3t",
+    "ejg278j2",
+    "fmp8x8y8",
+    "fyhtt8a8",
+    "g56jvedt",
+    "gktm4c9c",
+    "h46a43va",
+    "j8hmtp4g",
+    "js8kfkv6",
+    "jy5y4g54",
+    "kh877kfn",
+    "mm8vz2jk",
+    "rdfep929",
+    "rt4sk7wp",
+    "s8pbt232",
+    "sdk4kk7t",
+    "v9f6hrys",
+    "yvt587dt"
+   ],
+   "revision": "b24b1311fb32ea22",
+   "title": "Supports, essential and relevant premises: minimality by single deletions, existence in finite catalogues, essential = in every support, relevant premises suffice",
+   "version": "1.0.1"
+  },
+  "ckd32fjw": {
+   "grade": "argued",
+   "kind": "finding",
+   "lean": [],
+   "origin": [],
+   "related": [
+    "a27vemxb",
+    "a6yghtv7",
+    "cpa2hbm8",
+    "f8x8g7zc",
+    "h46a43va"
+   ],
+   "revision": "551b31713619da71",
+   "title": "Compactness of the forbidden locus gives a finite support for premise exclusion",
+   "version": "1.0.1"
+  },
+  "cpa2hbm8": {
+   "grade": "open",
+   "kind": "question",
+   "lean": [],
+   "origin": [
+    "B065"
+   ],
+   "related": [
+    "a6yghtv7",
+    "bb9ba6qb",
+    "ckd32fjw",
+    "ehnj27f8",
+    "fdv5hkp3",
+    "h46a43va",
+    "kngy96wj",
+    "s8eg9qwr",
+    "tsz3v5qw",
+    "vfy3sx8t"
+   ],
+   "revision": "62be2808d4c54ded",
+   "title": "When does an exclusion from an infinite premise catalogue have a finite witness, and what warrants that for a particular record system?",
+   "version": "1.0.1"
+  },
+  "drc2nte8": {
+   "grade": "formal",
+   "kind": "finding",
+   "lean": [
+    {
+     "decl": "Cascade.Support.Alternatives.alternatives",
+     "path": null,
+     "source": null
+    },
+    {
+     "decl": "Cascade.Support.Alternatives.member_removal_keeps",
+     "path": null,
+     "source": null
+    },
+    {
+     "decl": "Cascade.Support.Synergy.synergy",
+     "path": null,
+     "source": null
+    },
+    {
+     "decl": "Cascade.Support.conflict_excludes_everything",
+     "path": null,
+     "source": null
+    },
+    {
+     "decl": "Cascade.Support.determined_of_support",
+     "path": null,
+     "source": null
+    }
+   ],
+   "origin": [
+    "RR-13"
+   ],
+   "related": [
+    "ddrhtj93",
+    "f9ma672w",
+    "fc6eg6db",
+    "g56jvedt",
+    "jbq3s5eg",
+    "k86mkqf9",
+    "k95wx2yd",
+    "v9f6hrys",
+    "zess25gx"
+   ],
+   "revision": "ad00012899982eac",
+   "title": "Alternatives, synergy and emptiness: why an inessential premise need not be dispensable and a support need not explain a determination",
+   "version": "1.0.1"
+  },
+  "e6587cgm": {
+   "grade": "formal",
+   "kind": "finding",
+   "lean": [
+    {
+     "decl": "B006.Critic.obsComplete_of_forall_iff",
+     "path": null,
+     "source": "exp:0bce9c06a5b9ecf88e81aa96720d44a4a8ec70eb"
+    },
+    {
+     "decl": "B006.Critic.common_warrant_iff",
+     "path": null,
+     "source": "exp:0bce9c06a5b9ecf88e81aa96720d44a4a8ec70eb"
+    },
+    {
+     "decl": "B006.Critic.common_warrant_congr",
+     "path": null,
+     "source": "exp:0bce9c06a5b9ecf88e81aa96720d44a4a8ec70eb"
+    },
+    {
+     "decl": "B006.Critic.support_warrant_support",
+     "path": null,
+     "source": "exp:0bce9c06a5b9ecf88e81aa96720d44a4a8ec70eb"
+    },
+    {
+     "decl": "B006.Critic.perResponse_support_not_demand",
+     "path": null,
+     "source": "exp:0bce9c06a5b9ecf88e81aa96720d44a4a8ec70eb"
+    },
+    {
+     "decl": "B006.Critic.agreeExcludes_iff_determines",
+     "path": null,
+     "source": "exp:0bce9c06a5b9ecf88e81aa96720d44a4a8ec70eb"
+    },
+    {
+     "decl": "B006.Critic.agreeSupport_iff",
+     "path": null,
+     "source": "exp:0bce9c06a5b9ecf88e81aa96720d44a4a8ec70eb"
+    },
+    {
+     "decl": "B006.ObstructionCatalogue.hits_of_resolves",
+     "path": null,
+     "source": "exp:405ef0d1b00a17462ef3d88b04f805ea1d65e412"
+    },
+    {
+     "decl": "B006.ObstructionCatalogue.resolves_iff_hits",
+     "path": null,
+     "source": "exp:405ef0d1b00a17462ef3d88b04f805ea1d65e412"
+    },
+    {
+     "decl": "B006.ObstructionCatalogue.resolves_iff_hits_union",
+     "path": null,
+     "source": "exp:405ef0d1b00a17462ef3d88b04f805ea1d65e412"
+    },
+    {
+     "decl": "B006.ObstructionCatalogue.resolves_iff_hits_of_finite",
+     "path": null,
+     "source": "exp:405ef0d1b00a17462ef3d88b04f805ea1d65e412"
+    },
+    {
+     "decl": "B006.ObstructionCatalogue.Unbounded.converse_fails",
+     "path": null,
+     "source": "exp:405ef0d1b00a17462ef3d88b04f805ea1d65e412"
+    },
+    {
+     "decl": "B006.ObstructionCatalogue.obsExcludes_iff_hits",
+     "path": null,
+     "source": "exp:405ef0d1b00a17462ef3d88b04f805ea1d65e412"
+    },
+    {
+     "decl": "B006.ObstructionCatalogue.obsExcludes_iff",
+     "path": null,
+     "source": "exp:405ef0d1b00a17462ef3d88b04f805ea1d65e412"
+    },
+    {
+     "decl": "B006.ObstructionCatalogue.obs_isSupport_iff",
+     "path": null,
+     "source": "exp:405ef0d1b00a17462ef3d88b04f805ea1d65e412"
+    },
+    {
+     "decl": "B006.ObstructionCatalogue.obsExcludes_iff_B1B90_hits",
+     "path": null,
+     "source": "exp:405ef0d1b00a17462ef3d88b04f805ea1d65e412"
+    },
+    {
+     "decl": "B006.ObstructionCatalogue.warrants_iff_hits",
+     "path": null,
+     "source": "exp:405ef0d1b00a17462ef3d88b04f805ea1d65e412"
+    },
+    {
+     "decl": "B006.ObstructionCatalogue.perResponse_eq_obstruction",
+     "path": null,
+     "source": "exp:405ef0d1b00a17462ef3d88b04f805ea1d65e412"
+    },
+    {
+     "decl": "B006.ObstructionCatalogue.graph_obsBase_iff",
+     "path": null,
+     "source": "exp:405ef0d1b00a17462ef3d88b04f805ea1d65e412"
+    },
+    {
+     "decl": "B006.ObstructionCatalogue.graph_obsComplete",
+     "path": null,
+     "source": "exp:405ef0d1b00a17462ef3d88b04f805ea1d65e412"
+    },
+    {
+     "decl": "B006.ObstructionCatalogue.graph_obs_eq_pair",
+     "path": null,
+     "source": "exp:405ef0d1b00a17462ef3d88b04f805ea1d65e412"
+    },
+    {
+     "decl": "B006.ObstructionCatalogue.B1B90Pair.pExcludes_iff_forall_obs",
+     "path": null,
+     "source": "exp:405ef0d1b00a17462ef3d88b04f805ea1d65e412"
+    },
+    {
+     "decl": "B006.ObstructionCatalogue.obsBase_congr",
+     "path": null,
+     "source": "exp:405ef0d1b00a17462ef3d88b04f805ea1d65e412"
+    },
+    {
+     "decl": "B006.ObstructionCatalogue.obs_isSupport_congr",
+     "path": null,
+     "source": "exp:405ef0d1b00a17462ef3d88b04f805ea1d65e412"
+    },
+    {
+     "decl": "B006.ObstructionCatalogue.Triangle.divergence",
+     "path": null,
+     "source": "exp:405ef0d1b00a17462ef3d88b04f805ea1d65e412"
+    },
+    {
+     "decl": "B007.ObstrReview.fixed_presentation_iff_not_complete",
+     "path": null,
+     "source": "exp:cc9655684f5fcbb12febc926a0af1d6b3853a9f9"
+    }
+   ],
+   "origin": [
+    "B006"
+   ],
+   "related": [
+    "1. Hitting form of mention-some resolution, and exactly when it holds",
+    "as_stated",
+    "df25qa4g",
+    "gktm4c9c",
+    "h6rx46t7",
+    "identity: B007.ObstrReview.fixed_presentation_iff_not_complete is the earlier record's own declaration, carried unchanged",
+    "item 5 (fixed_presentation_iff_not_complete)",
+    "mvt27zp8",
+    "mx3a4y5w",
+    "s742ze3c",
+    "szj6ew66",
+    "w7z4evk3",
+    "wwnnh97k"
+   ],
+   "revision": "35700db56806810a",
+   "title": "Obstruction catalogue of a mention-some demand: resolution is hitting every obstruction, exactly under completeness uniformly in the premise presentation; its supports are minimal grounds that some answer is warranted; the issue fixes which grounds share an answer, not which answers",
+   "version": "exp:0bce9c06a5b9ecf88e81aa96720d44a4a8ec70eb"
+  },
+  "fa63nbjq": {
+   "grade": "conjectured",
+   "kind": "hypothesis",
+   "lean": [],
+   "origin": [
+    "A007"
+   ],
+   "related": [
+    "fra7gbm3",
+    "jnpnxd45",
+    "yjwn47ft",
+    "yvt587dt"
+   ],
+   "revision": "84b5c116a59e96bb",
+   "title": "Supports of a reading are the minimal members of its consistent minimal excluders together with the minimal nogoods (ATMS labels with nogoods folded in)",
+   "version": "1.0.1"
+  },
+  "gkhdn63j": {
+   "grade": "formal",
+   "kind": "finding",
+   "lean": [
+    {
+     "decl": "Cascade.Support.recorded_iff_support",
+     "path": null,
+     "source": null
+    }
+   ],
+   "origin": [
+    "RR-13"
+   ],
+   "related": [
+    "awd73s5t",
+    "mhj957dy",
+    "p6c4n53b",
+    "pe75kswv",
+    "s8eg9qwr",
+    "y7emnf8y",
+    "zyx5xx85"
+   ],
+   "revision": "3b34d781210b179b",
+   "title": "The unadded premises alone exclude exactly when some support lies inside them; an exclusion rests on added supply exactly when every support meets the added premises",
+   "version": "1.0.1"
+  },
+  "gm4bc2e2": {
+   "grade": "argued",
+   "kind": "finding",
+   "lean": [],
+   "origin": [],
+   "related": [
+    "pe75kswv",
+    "q7ezbee2",
+    "w8fn3cey",
+    "xx76nksr",
+    "yvt587dt",
+    "zd22mvpb"
+   ],
+   "revision": "2d75d455ccf2aa3e",
+   "title": "Minimal premise deletions restoring a possibility are the minimal transversals of its exclusion supports",
+   "version": "N"
+  },
+  "h46a43va": {
+   "grade": "formal",
+   "kind": "finding",
+   "lean": [
+    {
+     "decl": "Cascade.Support.Infinite.excludes_iff",
+     "path": null,
+     "source": null
+    },
+    {
+     "decl": "Cascade.Support.Infinite.catalogue_excludes",
+     "path": null,
+     "source": null
+    },
+    {
+     "decl": "Cascade.Support.Infinite.no_support",
+     "path": null,
+     "source": null
+    },
+    {
+     "decl": "Cascade.Support.Infinite.none_essential",
+     "path": null,
+     "source": null
+    },
+    {
+     "decl": "Cascade.Support.Infinite.relevant_fails",
+     "path": null,
+     "source": null
+    }
+   ],
+   "origin": [
+    "RR-13"
+   ],
+   "related": [
+    "a27vemxb",
+    "bb9ba6qb",
+    "ckd32fjw",
+    "cpa2hbm8",
+    "j3ha6hfz",
+    "jnpnxd45",
+    "tsz3v5qw",
+    "w8fn3cey"
+   ],
+   "revision": "42f4ae28fccd31ca",
+   "title": "Over an infinite catalogue an exclusion can have no support: every premise lies vacuously in every support, none is essential, and the relevant premises do not exclude",
+   "version": "1.0.1"
+  },
+  "h8p6tkmv": {
+   "grade": "formal",
+   "kind": "finding",
+   "lean": [
+    {
+     "decl": "CascadeResearch.Revision.Copy.copy_vs_independent",
+     "path": null,
+     "source": "exp:166b6d6fe010d55a2608a99d45c5cd3b2bdd877b"
+    },
+    {
+     "decl": "CascadeResearch.Revision.Copy.discriminator",
+     "path": null,
+     "source": "exp:166b6d6fe010d55a2608a99d45c5cd3b2bdd877b"
+    },
+    {
+     "decl": "CascadeResearch.Revision.Copy.dependence_is_retained",
+     "path": null,
+     "source": "exp:166b6d6fe010d55a2608a99d45c5cd3b2bdd877b"
+    },
+    {
+     "decl": "CascadeResearch.Revision.Inquiry.fam_admit",
+     "path": null,
+     "source": "exp:166b6d6fe010d55a2608a99d45c5cd3b2bdd877b"
+    },
+    {
+     "decl": "CascadeResearch.Revision.Labels.exclusion_survives_iff_labels",
+     "path": "COMMISSIONS/B3-A10/histories/Justification.lean",
+     "source": "exp:166b6d6fe010d55a2608a99d45c5cd3b2bdd877b"
+    },
+    {
+     "decl": "CascadeResearch.Revision.Labels.in_diff_iff",
+     "path": "COMMISSIONS/B3-A10/histories/Justification.lean",
+     "source": "exp:166b6d6fe010d55a2608a99d45c5cd3b2bdd877b"
+    },
+    {
+     "decl": "CascadeResearch.Revision.exclusion_survives_iff",
+     "path": "COMMISSIONS/B3-A10/histories/Revision.lean",
+     "source": "exp:166b6d6fe010d55a2608a99d45c5cd3b2bdd877b"
+    },
+    {
+     "decl": "CascadeResearch.Critic.RecordsProbe.corroboration_changes_present_answer",
+     "path": "COMMISSIONS/B3-A10/histories/CriticProbe.lean",
+     "source": "exp:166b6d6fe010d55a2608a99d45c5cd3b2bdd877b"
+    }
+   ],
+   "origin": [
+    "B3-A10"
+   ],
+   "related": [
+    "1. Admitted families and content catalogues forget source multiplicity (formal)",
+    "2. Alternative derivations: an exclusion survives withdrawal iff a whole prior support remains (formal)",
+    "3. Under a one-fault bound, process identity changes the present answer (formal)",
+    "4. Equal support, different posterior weight (argued)",
+    "all",
+    "as_stated",
+    "cydss46g",
+    "ddrhtj93",
+    "eyv8w2w8",
+    "fc6eg6db",
+    "fn3x2q7b",
+    "ftrzy47f",
+    "identity: CascadeResearch.Critic.RecordsProbe.corroboration_changes_present_answer is the earlier record's own declaration, carried unchanged",
+    "identity: CascadeResearch.Revision.Labels.exclusion_survives_iff_labels, CascadeResearch.Revision.Labels.in_diff_iff is the earlier record's own declaration, carried unchanged; experimental bridge CascadeResearch.Revision.exclusion_survives_iff: non-circularity not checked by the index; check it in the workspace (CascadeLab DeclTrace, transitive uses) and say so in the note",
+    "k95wx2yd",
+    "kf3hyzb7",
+    "kqb9d9y3",
+    "mq28rkmj",
+    "n56gptr9",
+    "n8eh86zs",
+    "nr6dcem8",
+    "ntfyr58v",
+    "qe977n8z",
+    "sk5cgwj8",
+    "v8r62hjf",
+    "vcr2x6eq",
+    "vy4264r4",
+    "wpkp9sk8",
+    "xybnvy74"
+   ],
+   "revision": "ff1b76c3bc4a8fba",
+   "title": "Dependence among entries with equal content: what withdrawal, alternative derivation, a fault bound and posterior weight each need beyond base, contents and family",
+   "version": "exp:166b6d6fe010d55a2608a99d45c5cd3b2bdd877b"
+  },
+  "jnpnxd45": {
+   "grade": "formal",
+   "kind": "finding",
+   "lean": [
+    {
+     "decl": "Research.A007.mem_J_iff_viol",
+     "path": null,
+     "source": "exp:87d4b0951be66813234b4b0c9e2fdf9c86e5efb9"
+    },
+    {
+     "decl": "Research.A007.extends_iff_viol",
+     "path": null,
+     "source": "exp:87d4b0951be66813234b4b0c9e2fdf9c86e5efb9"
+    },
+    {
+     "decl": "Research.A007.isSupport_iff",
+     "path": null,
+     "source": "exp:87d4b0951be66813234b4b0c9e2fdf9c86e5efb9"
+    },
+    {
+     "decl": "Research.A007.isSupport_mono",
+     "path": null,
+     "source": "exp:87d4b0951be66813234b4b0c9e2fdf9c86e5efb9"
+    },
+    {
+     "decl": "Research.A007.extends_iff_hits",
+     "path": null,
+     "source": "exp:87d4b0951be66813234b4b0c9e2fdf9c86e5efb9"
+    },
+    {
+     "decl": "Research.A007.extends_iff_hits_minimal",
+     "path": null,
+     "source": "exp:87d4b0951be66813234b4b0c9e2fdf9c86e5efb9"
+    },
+    {
+     "decl": "Research.A007.Critic.minimal_form_needs_finite",
+     "path": null,
+     "source": "exp:39d8c22d43e1c254b40e563655c5f2625382272a"
+    }
+   ],
+   "origin": [
+    "A007"
+   ],
+   "related": [
+    "bn6h2c67",
+    "fa63nbjq",
+    "fra7gbm3",
+    "h46a43va",
+    "j8f9c3fc",
+    "m8t52z9p",
+    "sas8k6ks",
+    "sk5cgwj8",
+    "v7cegt6t",
+    "w8fn3cey",
+    "xx76nksr",
+    "yjwn47ft",
+    "yvt587dt",
+    "zhy7fm8z"
+   ],
+   "revision": "7344725174bec282",
+   "title": "Withdrawal witness and hitting form: a reading extends after withdrawing windows D iff some configuration with that reading violates only windows in D, iff D meets every support; the minimal-support form needs finitely many windows",
+   "version": "exp:87d4b0951be66813234b4b0c9e2fdf9c86e5efb9"
+  },
+  "kyr78rwj": {
+   "grade": "open",
+   "kind": "question",
+   "lean": [],
+   "origin": [
+    "B007"
+   ],
+   "related": [
+    "pmhb26r4",
+    "s8eg9qwr",
+    "w7z4evk3",
+    "yvt587dt"
+   ],
+   "revision": "e1d183f4fad795ea",
+   "title": "Do the support forms of the referent results fail on infinite catalogues, and which condition restores them?",
+   "version": "exp:2f537036a1bfb8be516c5577d0f28e7fd8b53f7e"
+  },
+  "mapg3xf8": {
+   "grade": "formal",
+   "kind": "finding",
+   "lean": [
+    {
+     "decl": "Cascade.Support.Excludes",
+     "path": null,
+     "source": null
+    },
+    {
+     "decl": "Cascade.Support.excludes_iff_field",
+     "path": null,
+     "source": null
+    },
+    {
+     "decl": "Cascade.Support.excludes_univ_iff",
+     "path": null,
+     "source": null
+    },
+    {
+     "decl": "Cascade.Support.determined_iff_excludes",
+     "path": null,
+     "source": null
+    },
+    {
+     "decl": "Cascade.Support.Excludes.mono",
+     "path": null,
+     "source": null
+    },
+    {
+     "decl": "Cascade.Support.exists_support",
+     "path": null,
+     "source": null
+    }
+   ],
+   "origin": [
+    "RR-13"
+   ],
+   "related": [
+    "ag7v5tfy",
+    "y8hqzw3e"
+   ],
+   "revision": "95d30150afd9a5e8",
+   "title": "No admissible situation and determination are exclusions (with a member for determination); exclusion is upward closed, so finite catalogues are described by minimal sets",
+   "version": "1.0.1"
+  },
+  "mhj957dy": {
+   "grade": "formal",
+   "kind": "finding",
+   "lean": [
+    {
+     "decl": "RR13.determined_sub_iff_support",
+     "path": "COMMISSIONS/RR-13/Ch9Relations.lean",
+     "source": "exp:5014b89873ac318c8bf742b2ca197a08e144002b"
+    },
+    {
+     "decl": "RR13.determined_sub_eq",
+     "path": "COMMISSIONS/RR-13/Ch9Relations.lean",
+     "source": "exp:5014b89873ac318c8bf742b2ca197a08e144002b"
+    }
+   ],
+   "origin": [
+    "RR-13"
+   ],
+   "related": [
+    "awd73s5t",
+    "gkhdn63j",
+    "k3ncjz8j",
+    "s8eg9qwr",
+    "y23njkcw",
+    "y7emnf8y"
+   ],
+   "revision": "599531556ba7ec3b",
+   "title": "Under a nonempty determining catalogue, a subcatalogue determines the same answer iff a support of the other-answers exclusion lies inside it; read as a statement about scope labels it covers determined replies only",
+   "version": "exp:5014b89873ac318c8bf742b2ca197a08e144002b"
+  },
+  "mvt27zp8": {
+   "grade": "argued",
+   "kind": "finding",
+   "lean": [],
+   "origin": [
+    "B006"
+   ],
+   "related": [
+    "1. Hitting form of mention-some resolution, and exactly when it holds",
+    "2. The obstruction catalogue is a release exclusion instance; its supports are minimal grounds that some answer is warranted",
+    "3. Per-answer description and its agreement with the obstruction description",
+    "4. Single-valued case, and the coordinate pair catalogue",
+    "5. What the issue fixes about answers",
+    "df25qa4g",
+    "e6587cgm",
+    "g9eymk7f",
+    "jy5y4g54",
+    "pmhb26r4",
+    "s742ze3c",
+    "s8eg9qwr",
+    "sdk4kk7t",
+    "szj6ew66",
+    "ts5h2q63",
+    "v5fwewt6",
+    "vsa6ac3v",
+    "vtsdg5b7",
+    "w7z4evk3",
+    "xe3dq622",
+    "yvt587dt",
+    "z29bmxvs",
+    "z2gpacs6",
+    "zbfs7jg6"
+   ],
+   "revision": "277cd897b8e375d7",
+   "title": "From grounds for a particular answer to grounds for resolving a mention-some inquiry",
+   "version": "exp:250bc16862297b4c4999eb3c93e7e786ab98a592"
+  },
+  "n56gptr9": {
+   "grade": "formal",
+   "kind": "finding",
+   "lean": [
+    {
+     "decl": "CascadeResearch.Revision.exclusion_survives_iff",
+     "path": "COMMISSIONS/B3-A10/histories/Revision.lean",
+     "source": "exp:166b6d6fe010d55a2608a99d45c5cd3b2bdd877b"
+    }
+   ],
+   "origin": [
+    "B3-A10"
+   ],
+   "related": [
+    "h8p6tkmv",
+    "pe75kswv",
+    "s8eg9qwr",
+    "v8r62hjf",
+    "vy4264r4"
+   ],
+   "revision": "90fc31f51d1d371c",
+   "title": "Fixed dependency withdrawal preserves an exclusion exactly via an original support with no withdrawn ground",
+   "version": "exp:166b6d6fe010d55a2608a99d45c5cd3b2bdd877b"
+  },
+  "pe75kswv": {
+   "grade": "formal",
+   "kind": "finding",
+   "lean": [
+    {
+     "decl": "RR13.delete_keeps_iff",
+     "path": "COMMISSIONS/RR-13/Ch9Relations.lean",
+     "source": "exp:5014b89873ac318c8bf742b2ca197a08e144002b"
+    },
+    {
+     "decl": "RR13.delete_loses_iff",
+     "path": "COMMISSIONS/RR-13/Ch9Relations.lean",
+     "source": "exp:5014b89873ac318c8bf742b2ca197a08e144002b"
+    }
+   ],
+   "origin": [
+    "RR-13"
+   ],
+   "related": [
+    "ddrhtj93",
+    "fc6eg6db",
+    "gkhdn63j",
+    "gm4bc2e2",
+    "n56gptr9",
+    "q7ezbee2",
+    "s8eg9qwr",
+    "v8r62hjf",
+    "w8fn3cey",
+    "xhkx2ej3",
+    "zd22mvpb"
+   ],
+   "revision": "9e166b2ac1feb208",
+   "title": "Deleting premises from a finite excluding catalogue keeps the exclusion iff some support avoids them, and loses it iff they meet every support",
+   "version": "exp:5014b89873ac318c8bf742b2ca197a08e144002b"
+  },
+  "pmhb26r4": {
+   "grade": "formal",
+   "kind": "finding",
+   "lean": [
+    {
+     "decl": "B007.Referent.referent_yes_iff",
+     "path": null,
+     "source": "exp:2f537036a1bfb8be516c5577d0f28e7fd8b53f7e"
+    },
+    {
+     "decl": "B007.Referent.referent_no_iff",
+     "path": null,
+     "source": "exp:2f537036a1bfb8be516c5577d0f28e7fd8b53f7e"
+    },
+    {
+     "decl": "B007.Referent.Three.separation",
+     "path": null,
+     "source": "exp:2f537036a1bfb8be516c5577d0f28e7fd8b53f7e"
+    },
+    {
+     "decl": "B007.Referent.Three.followup_not_function_of_warrant_and_own_bits",
+     "path": null,
+     "source": "exp:2f537036a1bfb8be516c5577d0f28e7fd8b53f7e"
+    },
+    {
+     "decl": "B007.Referent.NoSide.no_to_open",
+     "path": null,
+     "source": "exp:2f537036a1bfb8be516c5577d0f28e7fd8b53f7e"
+    },
+    {
+     "decl": "B007.Referent.NoSide.no_is_referent_excluded",
+     "path": null,
+     "source": "exp:2f537036a1bfb8be516c5577d0f28e7fd8b53f7e"
+    },
+    {
+     "decl": "B007.Referent.yes_after_withdraw_iff",
+     "path": null,
+     "source": "exp:674f329acab1f4ff68e4501c702f1e66910dbe66"
+    },
+    {
+     "decl": "B007.Referent.yes_after_withdraw_iff_support",
+     "path": null,
+     "source": "exp:674f329acab1f4ff68e4501c702f1e66910dbe66"
+    },
+    {
+     "decl": "B007.Referent.no_after_withdraw_iff_support",
+     "path": null,
+     "source": "exp:674f329acab1f4ff68e4501c702f1e66910dbe66"
+    },
+    {
+     "decl": "B007.Referent.yes_survival_of_same_supports",
+     "path": null,
+     "source": "exp:674f329acab1f4ff68e4501c702f1e66910dbe66"
+    },
+    {
+     "decl": "B007.Referent.interch_iff_grounds",
+     "path": null,
+     "source": "exp:674f329acab1f4ff68e4501c702f1e66910dbe66"
+    },
+    {
+     "decl": "B007.Referent.interch_iff_supports",
+     "path": null,
+     "source": "exp:674f329acab1f4ff68e4501c702f1e66910dbe66"
+    },
+    {
+     "decl": "B007.Referent.interch_iff_future_eq",
+     "path": null,
+     "source": "exp:674f329acab1f4ff68e4501c702f1e66910dbe66"
+    },
+    {
+     "decl": "B007.Referent.interch_coarsest",
+     "path": null,
+     "source": "exp:674f329acab1f4ff68e4501c702f1e66910dbe66"
+    },
+    {
+     "decl": "B007.Referent.interch_referent_iff",
+     "path": null,
+     "source": "exp:674f329acab1f4ff68e4501c702f1e66910dbe66"
+    },
+    {
+     "decl": "B007.Referent.Valve.reply_grounds_do_not_fix_followup",
+     "path": null,
+     "source": "exp:674f329acab1f4ff68e4501c702f1e66910dbe66"
+    },
+    {
+     "decl": "B007.Referent.Valve.interch_at_C_not_interch",
+     "path": null,
+     "source": "exp:674f329acab1f4ff68e4501c702f1e66910dbe66"
+    },
+    {
+     "decl": "B007.Referent.Valve.interch_not_function_of_R",
+     "path": null,
+     "source": "exp:674f329acab1f4ff68e4501c702f1e66910dbe66"
+    },
+    {
+     "decl": "B007.Referent.Valve.interch_strictly_finer_than_warranted",
+     "path": null,
+     "source": "exp:674f329acab1f4ff68e4501c702f1e66910dbe66"
+    },
+    {
+     "decl": "B007.Referent.Valve.followup_not_function_of_warrant",
+     "path": null,
+     "source": "exp:674f329acab1f4ff68e4501c702f1e66910dbe66"
+    },
+    {
+     "decl": "B007.Referent.Factor.invariant_iff_const_on_reach",
+     "path": null,
+     "source": "exp:674f329acab1f4ff68e4501c702f1e66910dbe66"
+    },
+    {
+     "decl": "B007.ReferentCritic.negative_condition_needed",
+     "path": null,
+     "source": "exp:e434d2f12b712064f48e47111410a53d96cf0e29"
+    },
+    {
+     "decl": "B007.ReferentCritic.interch_not_function_of_R_referent",
+     "path": null,
+     "source": "exp:e434d2f12b712064f48e47111410a53d96cf0e29"
+    },
+    {
+     "decl": "B007.ReferentCritic.verdict_eq_iff_image_eq",
+     "path": null,
+     "source": "exp:e434d2f12b712064f48e47111410a53d96cf0e29"
+    },
+    {
+     "decl": "B007.ReferentCritic.interch_iff_image",
+     "path": null,
+     "source": "exp:e434d2f12b712064f48e47111410a53d96cf0e29"
+    },
+    {
+     "decl": "B007.ReferentCritic.valve_followup_function_of_set_and_own_bit",
+     "path": null,
+     "source": "exp:e434d2f12b712064f48e47111410a53d96cf0e29"
+    },
+    {
+     "decl": "B007.ReferentCritic.valve_followup_not_function_of_own_trajectory",
+     "path": null,
+     "source": "exp:e434d2f12b712064f48e47111410a53d96cf0e29"
+    },
+    {
+     "decl": "B007.Critic5Ref.static_not_function",
+     "path": null,
+     "source": "exp:c45317ea67c9a858bcbffd830305ec509ecb5e42"
+    },
+    {
+     "decl": "B007.Critic5Ref.verdict_eq_referent_status",
+     "path": null,
+     "source": "exp:c45317ea67c9a858bcbffd830305ec509ecb5e42"
+    }
+   ],
+   "origin": [
+    "B007"
+   ],
+   "related": [
+    "kyr78rwj",
+    "mvt27zp8",
+    "n4mrvvh6",
+    "p6zrkag3",
+    "szj6ew66",
+    "vtsdg5b7",
+    "xe3dq622",
+    "y94bvkmt",
+    "yvt587dt"
+   ],
+   "revision": "ebc87bedfea1fae0",
+   "title": "Replies as referents: a follow-up fixed by a reply reads the status of a rigid referent, not the reply's own warrant; withdrawal reaches it only through the follow-up's own supports; two replies are interchangeable under all withdrawals iff their follow-ups have the same Yes and No ground families",
+   "version": "exp:2f537036a1bfb8be516c5577d0f28e7fd8b53f7e"
+  },
+  "qw4f6j94": {
+   "grade": "formal",
+   "kind": "finding",
+   "lean": [
+    {
+     "decl": "Cascade.Supply.no_withdraw_on_families",
+     "path": null,
+     "source": null
+    },
+    {
+     "decl": "Cascade.Supply.famOf",
+     "path": null,
+     "source": null
+    },
+    {
+     "decl": "Cascade.Supply.famOf_perm",
+     "path": null,
+     "source": null
+    },
+    {
+     "decl": "Cascade.Supply.withdraw_field_sup",
+     "path": null,
+     "source": null
+    },
+    {
+     "decl": "Cascade.Support.famOf_eq_fam",
+     "path": null,
+     "source": null
+    }
+   ],
+   "origin": [
+    "RR-13"
+   ],
+   "related": [
+    "bc2aby7y",
+    "bqyhm68r",
+    "nt6yg8ve",
+    "pg9r8kkf",
+    "phxz38y6",
+    "s8mxa5b9",
+    "v9f6hrys",
+    "xas56y54",
+    "yvt587dt"
+   ],
+   "revision": "d4b7d8551fcbdf17",
+   "title": "On a premise record, order is irrelevant and withdrawal is defined and only enlarges fields, while no operation on families undoes an acceptance",
+   "version": "1.0.1"
+  },
+  "s6y8rsht": {
+   "grade": "formal",
+   "kind": "finding",
+   "lean": [
+    {
+     "decl": "Cascade.Approximation.famOf_bounds",
+     "path": null,
+     "source": null
+    },
+    {
+     "decl": "Cascade.Approximation.added_supply_determines_not_record",
+     "path": null,
+     "source": null
+    },
+    {
+     "decl": "Cascade.Support.fam_anti",
+     "path": null,
+     "source": null
+    },
+    {
+     "decl": "Cascade.Support.field_anti",
+     "path": null,
+     "source": null
+    }
+   ],
+   "origin": [
+    "RR-13"
+   ],
+   "related": [
+    "ks8xw62z",
+    "n2c8fh2a",
+    "w53tbvmc",
+    "yme2gvq5"
+   ],
+   "revision": "e0023837ec4d61c3",
+   "title": "Fewer premises give an outer family and more premises an inner one: what added supply makes possible stays possible, what it determines need not stay determined",
+   "version": "1.0.1"
+  },
+  "s742ze3c": {
+   "grade": "formal",
+   "kind": "finding",
+   "lean": [
+    {
+     "decl": "B1B90.excludes_iff_hits",
+     "path": "Research/B1B90/Transversal.lean",
+     "source": "exp:92470669f9105e4a78e834fa6cde0ff55da6470e"
+    },
+    {
+     "decl": "B1B90.isSupport_iff_minimal_hits",
+     "path": "Research/B1B90/Transversal.lean",
+     "source": "exp:92470669f9105e4a78e834fa6cde0ff55da6470e"
+    },
+    {
+     "decl": "B1B90.no_support_of_empty_viol",
+     "path": "Research/B1B90/Transversal.lean",
+     "source": "exp:92470669f9105e4a78e834fa6cde0ff55da6470e"
+    },
+    {
+     "decl": "B1B90.not_excludes_diff_iff",
+     "path": "Research/B1B90/Transversal.lean",
+     "source": "exp:92470669f9105e4a78e834fa6cde0ff55da6470e"
+    },
+    {
+     "decl": "B1B90.explain_determined_minimal_hits",
+     "path": "Research/B1B90/ExplainTransversal.lean",
+     "source": "exp:92470669f9105e4a78e834fa6cde0ff55da6470e"
+    },
+    {
+     "decl": "B1B90.not_excludes_of_empty_viol",
+     "path": "Research/B1B90/TransversalEdges.lean",
+     "source": "exp:ab24e1c7a2c5701cfc4444d02fdb3aff3acbd4ff"
+    },
+    {
+     "decl": "B1B90.empty_unique_support",
+     "path": "Research/B1B90/TransversalEdges.lean",
+     "source": "exp:ab24e1c7a2c5701cfc4444d02fdb3aff3acbd4ff"
+    },
+    {
+     "decl": "B1B90.explain_noAdmissible_minimal_hits",
+     "path": "Research/B1B90/ExplainTransversal.lean",
+     "source": "exp:ab24e1c7a2c5701cfc4444d02fdb3aff3acbd4ff"
+    },
+    {
+     "decl": "B1B90.explain_underdetermined_minimal_hits",
+     "path": "Research/B1B90/ExplainTransversal.lean",
+     "source": "exp:ab24e1c7a2c5701cfc4444d02fdb3aff3acbd4ff"
+    }
+   ],
+   "origin": [
+    "B1-B90"
+   ],
+   "related": [
+    "e6587cgm",
+    "fx9tqea3",
+    "k86mkqf9",
+    "mkpqt9a4",
+    "mphk6dh8",
+    "mvt27zp8",
+    "v5fwewt6",
+    "v85qkdv8",
+    "w8fn3cey",
+    "z29bmxvs"
+   ],
+   "revision": "bc4021baf719573d",
+   "title": "Supports are exactly the minimal transversals of the violation family; a listed explanation's constraint set is one",
+   "version": "exp:92470669f9105e4a78e834fa6cde0ff55da6470e"
+  },
+  "s8eg9qwr": {
+   "grade": "argued",
+   "kind": "finding",
+   "lean": [],
+   "origin": [
+    "CE-27"
+   ],
+   "related": [
+    "a27vemxb",
+    "cpa2hbm8",
+    "gkhdn63j",
+    "kyr78rwj",
+    "mhj957dy",
+    "mvt27zp8",
+    "n56gptr9",
+    "pe75kswv",
+    "sdk4kk7t",
+    "v5fwewt6",
+    "w7z4evk3",
+    "yvt587dt",
+    "z29bmxvs",
+    "zbfs7jg6"
+   ],
+   "revision": "15622ac6c89166eb",
+   "title": "One survival criterion for exclusions, determined answers and resolution under withdrawal: a minimal member avoids the withdrawn premises, exactly on minimal-complete stocks; the adopted, RR-13, B005 and B007 statements recovered from it; an exact question keeps resolution and its answer together",
+   "version": "1.0.1"
+  },
+  "sdk4kk7t": {
+   "grade": "formal",
+   "kind": "finding",
+   "lean": [
+    {
+     "decl": "B005.MeetFutures.meetFut_iff_min_eq",
+     "path": "Research/B005/MeetFutures.lean",
+     "source": "exp:ba8da7d37a247496f27e31da470dca1704cae3f9"
+    },
+    {
+     "decl": "B005.MeetFutures.min_eq_of_meetFut",
+     "path": "Research/B005/MeetFutures.lean",
+     "source": "exp:ba8da7d37a247496f27e31da470dca1704cae3f9"
+    },
+    {
+     "decl": "B005.MeetFutures.Restriction.rfut_iff_meetFut",
+     "path": "Research/B005/MeetFutures.lean",
+     "source": "exp:ba8da7d37a247496f27e31da470dca1704cae3f9"
+    },
+    {
+     "decl": "B005.MeetFutures.Withdrawal.futureEquiv_iff_supports_of_minComplete",
+     "path": null,
+     "source": "exp:ba8da7d37a247496f27e31da470dca1704cae3f9"
+    },
+    {
+     "decl": "B005.MeetFutures.Withdrawal.isSupport_iff_mem_min",
+     "path": null,
+     "source": "exp:ba8da7d37a247496f27e31da470dca1704cae3f9"
+    },
+    {
+     "decl": "B005.MeetFutures.Withdrawal.futureEquiv_iff_meetFut",
+     "path": null,
+     "source": "exp:ba8da7d37a247496f27e31da470dca1704cae3f9"
+    },
+    {
+     "decl": "B005.MeetFutures.min_inter",
+     "path": null,
+     "source": "exp:ba8da7d37a247496f27e31da470dca1704cae3f9"
+    },
+    {
+     "decl": "B005.MeetFutures.le_meetFut",
+     "path": null,
+     "source": "exp:ba8da7d37a247496f27e31da470dca1704cae3f9"
+    },
+    {
+     "decl": "B005.MeetFutures.infSets_counterexample",
+     "path": null,
+     "source": "exp:ba8da7d37a247496f27e31da470dca1704cae3f9"
+    },
+    {
+     "decl": "B005.MeetFutures.upper_needed",
+     "path": null,
+     "source": "exp:ba8da7d37a247496f27e31da470dca1704cae3f9"
+    },
+    {
+     "decl": "B005.MeetFutures.min_eq_iff_maxOut_eq",
+     "path": null,
+     "source": "exp:ba8da7d37a247496f27e31da470dca1704cae3f9"
+    },
+    {
+     "decl": "B005.MeetFutures.mem_iff_forall_maxOut",
+     "path": null,
+     "source": "exp:ba8da7d37a247496f27e31da470dca1704cae3f9"
+    },
+    {
+     "decl": "B005.MeetFutures.Restriction.isObstruction_iff_isMinU",
+     "path": null,
+     "source": "exp:ba8da7d37a247496f27e31da470dca1704cae3f9"
+    },
+    {
+     "decl": "B005.CriticDuality.maxOut_form_needs_finite",
+     "path": "Research/B005/CriticDualityFinite.lean",
+     "source": "exp:83c971145354ee0204ea8d5f348ed7a796cbc578"
+    },
+    {
+     "decl": "B005.CriticHull.excludes_realize_iff",
+     "path": "Research/B005/CriticHullInfinite.lean",
+     "source": "exp:1b87ece976dad6d867cf1086a4a2fcce09ffaf1f"
+    }
+   ],
+   "origin": [
+    "B005"
+   ],
+   "related": [
+    "amz28kdw",
+    "bb9ba6qb",
+    "d8v5gmsb",
+    "jy56nftf",
+    "km7mdbt4",
+    "mvt27zp8",
+    "mx3a4y5w",
+    "ng8925gt",
+    "pg9r8kkf",
+    "s8eg9qwr",
+    "sqta7p7r",
+    "v5fwewt6",
+    "vrca42cs",
+    "xe3dq622",
+    "y29978fv",
+    "yvt587dt",
+    "z29bmxvs"
+   ],
+   "revision": "c9bb578a7ff1ae8e",
+   "title": "Meet futures of a family of sets: equal futures give equal minimal members with no hypothesis; the converse holds for upper sets on min-complete sets; evidence restriction and premise withdrawal are instances",
+   "version": "exp:ba8da7d37a247496f27e31da470dca1704cae3f9"
+  },
+  "szj6ew66": {
+   "grade": "formal",
+   "kind": "finding",
+   "lean": [
+    {
+     "decl": "B006.Grounds.LabelLoss.support_a",
+     "path": null,
+     "source": "exp:abdb7f2b42463c0917c10eff23abd5763e09e455"
+    },
+    {
+     "decl": "B006.Grounds.LabelLoss.support_b",
+     "path": null,
+     "source": "exp:abdb7f2b42463c0917c10eff23abd5763e09e455"
+    },
+    {
+     "decl": "B006.Grounds.LabelLoss.min_D",
+     "path": null,
+     "source": "exp:abdb7f2b42463c0917c10eff23abd5763e09e455"
+    },
+    {
+     "decl": "B006.Grounds.LabelLoss.label_loss",
+     "path": null,
+     "source": "exp:abdb7f2b42463c0917c10eff23abd5763e09e455"
+    },
+    {
+     "decl": "B006.Grounds.D_eq_of_sameIssue",
+     "path": null,
+     "source": "exp:abdb7f2b42463c0917c10eff23abd5763e09e455"
+    },
+    {
+     "decl": "B006.Grounds.D_eq_of_sameIssue_withdraw",
+     "path": null,
+     "source": "exp:abdb7f2b42463c0917c10eff23abd5763e09e455"
+    },
+    {
+     "decl": "B006.Grounds.SameIssue.different_answers",
+     "path": null,
+     "source": "exp:abdb7f2b42463c0917c10eff23abd5763e09e455"
+    },
+    {
+     "decl": "B006.Grounds.up_eq_setOf_Dset",
+     "path": null,
+     "source": "exp:abdb7f2b42463c0917c10eff23abd5763e09e455"
+    },
+    {
+     "decl": "B006.Grounds.up_eq_of_Dset_eq",
+     "path": null,
+     "source": "exp:abdb7f2b42463c0917c10eff23abd5763e09e455"
+    },
+    {
+     "decl": "B006.Grounds.up_eq_of_minDset",
+     "path": null,
+     "source": "exp:abdb7f2b42463c0917c10eff23abd5763e09e455"
+    },
+    {
+     "decl": "B006.Grounds.up_eq_of_minDset_eq",
+     "path": null,
+     "source": "exp:abdb7f2b42463c0917c10eff23abd5763e09e455"
+    },
+    {
+     "decl": "B006.CriticGrounds.flat_keeps_both",
+     "path": null,
+     "source": "exp:250bc16862297b4c4999eb3c93e7e786ab98a592"
+    },
+    {
+     "decl": "B006.CriticGrounds.withdraw_bridge",
+     "path": null,
+     "source": "exp:250bc16862297b4c4999eb3c93e7e786ab98a592"
+    },
+    {
+     "decl": "B007.CriticGroundsReview.minDset_eq_needs_minComplete",
+     "path": null,
+     "source": "exp:a3d42b5b430077971d14888c7a4cb1d9cbea367a"
+    },
+    {
+     "decl": "B007.CriticGroundsReview.flat_not_relabelling",
+     "path": null,
+     "source": "exp:a3d42b5b430077971d14888c7a4cb1d9cbea367a"
+    }
+   ],
+   "origin": [
+    "B006"
+   ],
+   "related": [
+    "as_stated",
+    "e6587cgm",
+    "identity: B007.CriticGroundsReview.minDset_eq_needs_minComplete, B007.CriticGroundsReview.flat_not_relabelling is the earlier record's own declaration, carried unchanged",
+    "items 3-4 (MinComplete needed in up_eq_of_minDset_eq; flat_not_relabelling)",
+    "mvt27zp8",
+    "p6zrkag3",
+    "pmhb26r4",
+    "w7z4evk3",
+    "yvt587dt"
+   ],
+   "revision": "deca3d563d57f0d0",
+   "title": "Same mention-some issue, same resolving grounds on every subcatalogue, different surviving answers: label loss under withdrawal, with a non-relabelling witness",
+   "version": "exp:250bc16862297b4c4999eb3c93e7e786ab98a592"
+  },
+  "ts5h2q63": {
+   "grade": "conjectured",
+   "kind": "hypothesis",
+   "lean": [],
+   "origin": [
+    "B006"
+   ],
+   "related": [
+    "g9eymk7f",
+    "mvt27zp8",
+    "w7z4evk3",
+    "xe3dq622"
+   ],
+   "revision": "359f97bc238a8034",
+   "title": "On mention-some inquiries with explicit finite premise stocks, minimal resolving grounds are the minimal per-answer grounds; they keep resolution under withdrawal but not answer survival; the issue fixes which grounds can share an answer, not which answer",
+   "version": "exp:250bc16862297b4c4999eb3c93e7e786ab98a592"
+  },
+  "v5fwewt6": {
+   "grade": "formal",
+   "kind": "finding",
+   "lean": [
+    {
+     "decl": "B006.Grounds.mem_up_fam_iff",
+     "path": null,
+     "source": "exp:abdb7f2b42463c0917c10eff23abd5763e09e455"
+    },
+    {
+     "decl": "B006.Grounds.mem_up_fam_iff_excludes",
+     "path": null,
+     "source": "exp:abdb7f2b42463c0917c10eff23abd5763e09e455"
+    },
+    {
+     "decl": "B006.Grounds.Dset_eq_excludes",
+     "path": null,
+     "source": "exp:abdb7f2b42463c0917c10eff23abd5763e09e455"
+    },
+    {
+     "decl": "B006.Grounds.mem_min_Dset_iff_isSupport",
+     "path": null,
+     "source": "exp:abdb7f2b42463c0917c10eff23abd5763e09e455"
+    },
+    {
+     "decl": "B006.Grounds.Min_D_subset",
+     "path": null,
+     "source": "exp:abdb7f2b42463c0917c10eff23abd5763e09e455"
+    },
+    {
+     "decl": "B006.Grounds.Min_D_subset_Min_union",
+     "path": null,
+     "source": "exp:abdb7f2b42463c0917c10eff23abd5763e09e455"
+    },
+    {
+     "decl": "B006.Grounds.Min_D_eq_of_minComplete",
+     "path": null,
+     "source": "exp:abdb7f2b42463c0917c10eff23abd5763e09e455"
+    },
+    {
+     "decl": "B006.Grounds.Min_D_eq_of_minComplete_each",
+     "path": null,
+     "source": "exp:abdb7f2b42463c0917c10eff23abd5763e09e455"
+    },
+    {
+     "decl": "B006.Grounds.Min_D_eq_needs_hyp",
+     "path": null,
+     "source": "exp:abdb7f2b42463c0917c10eff23abd5763e09e455"
+    },
+    {
+     "decl": "B006.Grounds.each_not_D",
+     "path": null,
+     "source": "exp:abdb7f2b42463c0917c10eff23abd5763e09e455"
+    },
+    {
+     "decl": "B006.Grounds.D_not_each",
+     "path": null,
+     "source": "exp:abdb7f2b42463c0917c10eff23abd5763e09e455"
+    },
+    {
+     "decl": "B006.Grounds.recovers_of_finite",
+     "path": null,
+     "source": "exp:abdb7f2b42463c0917c10eff23abd5763e09e455"
+    },
+    {
+     "decl": "B006.Grounds.recovery_fails_infinite",
+     "path": null,
+     "source": "exp:abdb7f2b42463c0917c10eff23abd5763e09e455"
+    },
+    {
+     "decl": "B006.Grounds.realize_Dset",
+     "path": null,
+     "source": "exp:abdb7f2b42463c0917c10eff23abd5763e09e455"
+    },
+    {
+     "decl": "B006.CriticGrounds.withdraw_bridge",
+     "path": null,
+     "source": "exp:250bc16862297b4c4999eb3c93e7e786ab98a592"
+    },
+    {
+     "decl": "B006.CriticGrounds.withdraw_bridge_finite",
+     "path": null,
+     "source": "exp:250bc16862297b4c4999eb3c93e7e786ab98a592"
+    },
+    {
+     "decl": "B006.CriticGrounds.Min_D_eq_of_Hstar",
+     "path": null,
+     "source": "exp:250bc16862297b4c4999eb3c93e7e786ab98a592"
+    },
+    {
+     "decl": "B006.CriticGrounds.Hstar_iff_labelled_recovery",
+     "path": null,
+     "source": "exp:250bc16862297b4c4999eb3c93e7e786ab98a592"
+    },
+    {
+     "decl": "B006.CriticGrounds.Uh_Hstar_neither",
+     "path": null,
+     "source": "exp:250bc16862297b4c4999eb3c93e7e786ab98a592"
+    },
+    {
+     "decl": "B006.CriticGrounds.Uinf_neither_but_eq",
+     "path": null,
+     "source": "exp:250bc16862297b4c4999eb3c93e7e786ab98a592"
+    }
+   ],
+   "origin": [
+    "B006"
+   ],
+   "related": [
+    "mvt27zp8",
+    "s742ze3c",
+    "s8eg9qwr",
+    "sdk4kk7t",
+    "yvt587dt"
+   ],
+   "revision": "2617a03e2fcb267e",
+   "title": "Per-answer grounds are release supports; minimal resolving grounds are the minimal per-answer minimal grounds under Hstar (exactly labelled recovery); equal minimal families need not recover warrant on infinite catalogues",
+   "version": "exp:250bc16862297b4c4999eb3c93e7e786ab98a592"
+  },
+  "vy4264r4": {
+   "grade": "open",
+   "kind": "obligation",
+   "lean": [],
+   "origin": [],
+   "related": [
+    "1. Equal content does not fix additionality: four separations (formal except 1.4; h8p6tkmv)",
+    "8. Retention for later revision (argued)",
+    "bys98tfj",
+    "cydss46g",
+    "ddrhtj93",
+    "fc6eg6db",
+    "ffr233rq",
+    "fjzmz625",
+    "h8p6tkmv",
+    "k95wx2yd",
+    "kf3hyzb7",
+    "ksykq5f8",
+    "n56gptr9",
+    "n8eh86zs",
+    "phxz38y6",
+    "qe583baa",
+    "rt4sk7wp",
+    "s8mxa5b9",
+    "tgr4bdm6",
+    "v2e6h3kd",
+    "v8r62hjf",
+    "vtsdg5b7",
+    "xas56y54",
+    "xrx5dgd4",
+    "xx76nksr",
+    "yks292fq"
+   ],
+   "revision": "be5dfd437cb40d06",
+   "title": "Withdrawal: what its target is, which conclusions lose support, and how reinstatement and copies behave",
+   "version": "1.0.0"
+  },
+  "w7z4evk3": {
+   "grade": "formal",
+   "kind": "finding",
+   "lean": [
+    {
+     "decl": "B007.CriticGroundsReview.withdraw_resolves_iff_of_minComplete",
+     "path": null,
+     "source": "exp:a3d42b5b430077971d14888c7a4cb1d9cbea367a"
+    },
+    {
+     "decl": "B007.CriticGroundsReview.withdraw_resolves_iff_finite",
+     "path": null,
+     "source": "exp:a3d42b5b430077971d14888c7a4cb1d9cbea367a"
+    },
+    {
+     "decl": "B007.CriticGroundsReview.truncate_D",
+     "path": null,
+     "source": "exp:a3d42b5b430077971d14888c7a4cb1d9cbea367a"
+    },
+    {
+     "decl": "B007.CriticGroundsReview.withdraw_resolves_fails_infinite",
+     "path": null,
+     "source": "exp:a3d42b5b430077971d14888c7a4cb1d9cbea367a"
+    },
+    {
+     "decl": "B007.CriticGroundsReview.minDset_eq_needs_minComplete",
+     "path": null,
+     "source": "exp:a3d42b5b430077971d14888c7a4cb1d9cbea367a"
+    },
+    {
+     "decl": "B007.CriticGroundsReview.flat_not_relabelling",
+     "path": null,
+     "source": "exp:a3d42b5b430077971d14888c7a4cb1d9cbea367a"
+    },
+    {
+     "decl": "B007.ObstrReview.fixed_presentation_iff_not_complete",
+     "path": null,
+     "source": "exp:cc9655684f5fcbb12febc926a0af1d6b3853a9f9"
+    }
+   ],
+   "origin": [
+    "B007"
+   ],
+   "related": [
+    "e6587cgm",
+    "kyr78rwj",
+    "mvt27zp8",
+    "s8eg9qwr",
+    "szj6ew66",
+    "ts5h2q63",
+    "vtsdg5b7"
+   ],
+   "revision": "54c24348c0dbe0b0",
+   "title": "Resolution of a mention-some demand survives withdrawal iff some minimal resolving ground avoids the withdrawn premises, under MinComplete D (in particular on finite catalogues), and not beyond",
+   "version": "exp:a3d42b5b430077971d14888c7a4cb1d9cbea367a"
+  },
+  "w8fn3cey": {
+   "grade": "argued",
+   "kind": "finding",
+   "lean": [],
+   "origin": [
+    "RR-13"
+   ],
+   "related": [
+    "az4bp5yv",
+    "fmp8x8y8",
+    "gm4bc2e2",
+    "h46a43va",
+    "jnpnxd45",
+    "mngtt68x",
+    "mphk6dh8",
+    "pe75kswv",
+    "s742ze3c",
+    "z29bmxvs"
+   ],
+   "revision": "cdc85de01aa9dcdb",
+   "title": "Supports are the minimal hitting sets of the violation family: for each unwanted situation take the catalogue premises it violates",
+   "version": "1.0.1"
+  },
+  "y8hqzw3e": {
+   "grade": "formal",
+   "kind": "finding",
+   "lean": [
+    {
+     "decl": "Cascade.Support.Excludes",
+     "path": null,
+     "source": null
+    },
+    {
+     "decl": "Cascade.Support.excludes_iff_field",
+     "path": null,
+     "source": null
+    },
+    {
+     "decl": "Cascade.Support.excludes_univ_iff",
+     "path": null,
+     "source": null
+    },
+    {
+     "decl": "Cascade.Support.determined_iff_excludes",
+     "path": null,
+     "source": null
+    },
+    {
+     "decl": "Cascade.Support.Excludes.mono",
+     "path": null,
+     "source": null
+    }
+   ],
+   "origin": [
+    "RR-13"
+   ],
+   "related": [
+    "mapg3xf8"
+   ],
+   "revision": "517d7d547bbd4a51",
+   "title": "Exclusion is the common form of the three verdicts and is upward closed in the premises",
+   "version": "1.0.1"
+  },
+  "yjwn47ft": {
+   "grade": "argued",
+   "kind": "finding",
+   "lean": [
+    {
+     "decl": "Research.A008.Obstruct.supports_subset",
+     "path": null,
+     "source": null
+    },
+    {
+     "decl": "Research.A008.Obstruct.supports_eq",
+     "path": null,
+     "source": null
+    },
+    {
+     "decl": "Research.A008.Obstruct.supports_eq_minimal",
+     "path": null,
+     "source": null
+    },
+    {
+     "decl": "Research.A008.Obstruct.supports_eq_minimal_of_finite",
+     "path": null,
+     "source": null
+    },
+    {
+     "decl": "Research.A008.Obstruct.excludes_iff_exists_label_or_nogood_of_finite",
+     "path": null,
+     "source": null
+    },
+    {
+     "decl": "Research.A008.Obstruct.NatWitness.supports_ne_minimal",
+     "path": null,
+     "source": null
+    },
+    {
+     "decl": "Research.A008.Obstruct.NatWitness.excludes_without_label_or_nogood_below",
+     "path": null,
+     "source": null
+    },
+    {
+     "decl": "Research.A008.Obstruct.mem_supports_iff_isSupport",
+     "path": null,
+     "source": null
+    }
+   ],
+   "origin": [
+    "A008"
+   ],
+   "related": [
+    "fa63nbjq",
+    "fra7gbm3",
+    "jnpnxd45",
+    "v7cegt6t",
+    "yvt587dt"
+   ],
+   "revision": "9eced7e263d01551",
+   "title": "Supports of a reading are Min(Label ∪ Nogoods) whenever every consistent excluder contains a minimal one (so for finite catalogues); on ℕ both equations and the covering clause fail",
+   "version": "exp:2e6fcaf159f482a6aacf2a6d3a009ee8bb5b5589"
+  },
+  "yvt587dt": {
+   "grade": "formal",
+   "kind": "finding",
+   "lean": [
+    {
+     "decl": "B005.WithdrawalSurvival.withdraw_survives_iff",
+     "path": "Research/B005/WithdrawalSurvival.lean",
+     "source": "exp:d8c33d4a4223b50e65f9e5caaf25bcbbe714f4e9"
+    },
+    {
+     "decl": "B005.WithdrawalSurvival.futureEquiv_iff_supports",
+     "path": "Research/B005/WithdrawalSurvival.lean",
+     "source": "exp:d8c33d4a4223b50e65f9e5caaf25bcbbe714f4e9"
+    },
+    {
+     "decl": "B005.Critic2Withdrawal.single_withdraw_needs_excludes",
+     "path": "Research/B005/Critic2WithdrawalProbes.lean",
+     "source": "exp:f3ed138d4e223107b9f80d2bab724a3278b92c57"
+    },
+    {
+     "decl": "B005.WithdrawalSurvival.withdraw_kills_iff",
+     "path": "Research/B005/WithdrawalSurvival.lean",
+     "source": "exp:d8c33d4a4223b50e65f9e5caaf25bcbbe714f4e9"
+    },
+    {
+     "decl": "B005.WithdrawalSurvival.single_withdraw_iff_not_essential",
+     "path": "Research/B005/WithdrawalSurvival.lean",
+     "source": "exp:d8c33d4a4223b50e65f9e5caaf25bcbbe714f4e9"
+    },
+    {
+     "decl": "B005.WithdrawalSurvival.isSupport_withdraw_iff",
+     "path": "Research/B005/WithdrawalSurvival.lean",
+     "source": "exp:d8c33d4a4223b50e65f9e5caaf25bcbbe714f4e9"
+    },
+    {
+     "decl": "B005.WithdrawalSurvival.Realize.hull_forgets",
+     "path": "Research/B005/WithdrawalSurvival.lean",
+     "source": "exp:d8c33d4a4223b50e65f9e5caaf25bcbbe714f4e9"
+    },
+    {
+     "decl": "B005.WithdrawalSurvival.Realize.isSupport_iff",
+     "path": "Research/B005/WithdrawalSurvival.lean",
+     "source": "exp:d8c33d4a4223b50e65f9e5caaf25bcbbe714f4e9"
+    },
+    {
+     "decl": "B005.WithdrawalSurvival.supports_coarsest",
+     "path": "Research/B005/WithdrawalSurvival.lean",
+     "source": "exp:d8c33d4a4223b50e65f9e5caaf25bcbbe714f4e9"
+    },
+    {
+     "decl": "B005.WithdrawalSurvival.future_needs_finite",
+     "path": "Research/B005/WithdrawalSurvival.lean",
+     "source": "exp:d8c33d4a4223b50e65f9e5caaf25bcbbe714f4e9"
+    },
+    {
+     "decl": "B005.WithdrawalSurvival.withdraw_irrelevant_supports",
+     "path": "Research/B005/WithdrawalSurvival.lean",
+     "source": "exp:d8c33d4a4223b50e65f9e5caaf25bcbbe714f4e9"
+    },
+    {
+     "decl": "B005.Critic2Withdrawal.irrelevant_withdraw_needs_finite",
+     "path": "Research/B005/Critic2WithdrawalProbes.lean",
+     "source": "exp:f3ed138d4e223107b9f80d2bab724a3278b92c57"
+    },
+    {
+     "decl": "B005.Critic2.withdrawal_future_iff_rfut",
+     "path": "Research/B005/Critic2Probes.lean",
+     "source": "exp:598a05decfbd0b05dfc34098af162859bd637ff8"
+    },
+    {
+     "decl": "B005.Critic2.isSupport_iff_mem_Obs",
+     "path": "Research/B005/Critic2Probes.lean",
+     "source": "exp:598a05decfbd0b05dfc34098af162859bd637ff8"
+    }
+   ],
+   "origin": [
+    "B005"
+   ],
+   "related": [
+    "all",
+    "bb9ba6qb",
+    "bc2aby7y",
+    "btchgf45",
+    "fa63nbjq",
+    "fra7gbm3",
+    "fx9tqea3",
+    "gm4bc2e2",
+    "jnpnxd45",
+    "jy5y4g54",
+    "kyr78rwj",
+    "mj8y22pr",
+    "mvt27zp8",
+    "pmhb26r4",
+    "q7ezbee2",
+    "qw4f6j94",
+    "reformulated",
+    "s8eg9qwr",
+    "sdk4kk7t",
+    "szj6ew66",
+    "v5fwewt6",
+    "vtsdg5b7",
+    "xe3dq622",
+    "y29978fv",
+    "yjwn47ft",
+    "z29bmxvs",
+    "zbfs7jg6",
+    "zd22mvpb",
+    "zhy7fm8z"
+   ],
+   "revision": "3896da6f82355813",
+   "title": "Warrant survival under premise withdrawal: a withdrawal keeps an exclusion iff some support avoids it; killing sets are the transversals of the supports; withdrawal-future equivalence is equality of support families (finite catalogues); every antichain is a support family",
+   "version": "exp:d8c33d4a4223b50e65f9e5caaf25bcbbe714f4e9"
+  },
+  "z29bmxvs": {
+   "grade": "argued",
+   "kind": "finding",
+   "lean": [
+    {
+     "decl": "B010.Comparisons.determined_iff",
+     "path": "Research/B010/Comparisons.lean",
+     "source": "exp:fc9af9ec144f0a73d5aac1308ccb2f04391c2a52"
+    },
+    {
+     "decl": "B010.Comparisons.settles_upper_mem_iff",
+     "path": "Research/B010/Comparisons.lean",
+     "source": "exp:fc9af9ec144f0a73d5aac1308ccb2f04391c2a52"
+    },
+    {
+     "decl": "B010.Comparisons.agree_delMenu_iff_minimal",
+     "path": "Research/B010/Comparisons.lean",
+     "source": "exp:fc9af9ec144f0a73d5aac1308ccb2f04391c2a52"
+    },
+    {
+     "decl": "B010.Comparisons.settles_iff_separates",
+     "path": "Research/B010/Comparisons.lean",
+     "source": "exp:fc9af9ec144f0a73d5aac1308ccb2f04391c2a52"
+    },
+    {
+     "decl": "B010.Comparisons.settles_iff_resolves",
+     "path": "Research/B010/Comparisons.lean",
+     "source": "exp:fc9af9ec144f0a73d5aac1308ccb2f04391c2a52"
+    },
+    {
+     "decl": "B010.Comparisons.settles_union_iff",
+     "path": "Research/B010/Comparisons.lean",
+     "source": "exp:fc9af9ec144f0a73d5aac1308ccb2f04391c2a52"
+    },
+    {
+     "decl": "B010.Comparisons.resolves_pair_iff",
+     "path": "Research/B010/Comparisons.lean",
+     "source": "exp:fc9af9ec144f0a73d5aac1308ccb2f04391c2a52"
+    },
+    {
+     "decl": "B010.Comparisons.settles_mem_of_mem",
+     "path": "Research/B010/Comparisons.lean",
+     "source": "exp:fc9af9ec144f0a73d5aac1308ccb2f04391c2a52"
+    },
+    {
+     "decl": "B010.Comparisons.fits_iff",
+     "path": "Research/B010/Comparisons.lean",
+     "source": "exp:fc9af9ec144f0a73d5aac1308ccb2f04391c2a52"
+    },
+    {
+     "decl": "B010.Comparisons.consistent_iff",
+     "path": "Research/B010/Comparisons.lean",
+     "source": "exp:fc9af9ec144f0a73d5aac1308ccb2f04391c2a52"
+    },
+    {
+     "decl": "B010.Comparisons.fits_up",
+     "path": "Research/B010/Comparisons.lean",
+     "source": "exp:fc9af9ec144f0a73d5aac1308ccb2f04391c2a52"
+    },
+    {
+     "decl": "B010.Comparisons.fits_compl_down",
+     "path": "Research/B010/Comparisons.lean",
+     "source": "exp:fc9af9ec144f0a73d5aac1308ccb2f04391c2a52"
+    },
+    {
+     "decl": "B010.Comparisons.agree_iff_fits",
+     "path": "Research/B010/Comparisons.lean",
+     "source": "exp:fc9af9ec144f0a73d5aac1308ccb2f04391c2a52"
+    },
+    {
+     "decl": "B010.Comparisons.settles_upper_mem_iff_determined",
+     "path": "Research/B010/Comparisons.lean",
+     "source": "exp:fc9af9ec144f0a73d5aac1308ccb2f04391c2a52"
+    },
+    {
+     "decl": "B010.Comparisons.set_determined_iff",
+     "path": "Research/B010/Comparisons.lean",
+     "source": "exp:fc9af9ec144f0a73d5aac1308ccb2f04391c2a52"
+    },
+    {
+     "decl": "B010.Comparisons.set_settles_upper_mem_iff",
+     "path": "Research/B010/Comparisons.lean",
+     "source": "exp:fc9af9ec144f0a73d5aac1308ccb2f04391c2a52"
+    },
+    {
+     "decl": "B010.Comparisons.agree_delMenu_iff",
+     "path": "Research/B010/Comparisons.lean",
+     "source": "exp:fc9af9ec144f0a73d5aac1308ccb2f04391c2a52"
+    },
+    {
+     "decl": "B010.Comparisons.minimal_criterion_needs_upper",
+     "path": "Research/B010/Comparisons.lean",
+     "source": "exp:fc9af9ec144f0a73d5aac1308ccb2f04391c2a52"
+    },
+    {
+     "decl": "B010.Comparisons.agree_delMenu_one",
+     "path": "Research/B010/Comparisons.lean",
+     "source": "exp:fc9af9ec144f0a73d5aac1308ccb2f04391c2a52"
+    },
+    {
+     "decl": "B010.Comparisons.pair_deletion_differs",
+     "path": "Research/B010/Comparisons.lean",
+     "source": "exp:fc9af9ec144f0a73d5aac1308ccb2f04391c2a52"
+    },
+    {
+     "decl": "B010.Comparisons.agree_range_iff",
+     "path": "Research/B010/Comparisons.lean",
+     "source": "exp:fc9af9ec144f0a73d5aac1308ccb2f04391c2a52"
+    },
+    {
+     "decl": "B010.Comparisons.settles_range_iff_factors",
+     "path": "Research/B010/Comparisons.lean",
+     "source": "exp:fc9af9ec144f0a73d5aac1308ccb2f04391c2a52"
+    },
+    {
+     "decl": "B010.Comparisons.agree_wholeSource_iff",
+     "path": "Research/B010/Comparisons.lean",
+     "source": "exp:fc9af9ec144f0a73d5aac1308ccb2f04391c2a52"
+    },
+    {
+     "decl": "B010.Comparisons.settles_wholeSource_iff",
+     "path": "Research/B010/Comparisons.lean",
+     "source": "exp:fc9af9ec144f0a73d5aac1308ccb2f04391c2a52"
+    },
+    {
+     "decl": "B010.Comparisons.isUpperSet_hat",
+     "path": "Research/B010/Comparisons.lean",
+     "source": "exp:fc9af9ec144f0a73d5aac1308ccb2f04391c2a52"
+    },
+    {
+     "decl": "B010.Comparisons.not_agree_wholeSourceEx",
+     "path": "Research/B010/Comparisons.lean",
+     "source": "exp:fc9af9ec144f0a73d5aac1308ccb2f04391c2a52"
+    },
+    {
+     "decl": "B010.Comparisons.agree_singleDeletions",
+     "path": "Research/B010/Comparisons.lean",
+     "source": "exp:fc9af9ec144f0a73d5aac1308ccb2f04391c2a52"
+    },
+    {
+     "decl": "B010.Comparisons.settles_pair_id_wholeSourceEx",
+     "path": "Research/B010/Comparisons.lean",
+     "source": "exp:fc9af9ec144f0a73d5aac1308ccb2f04391c2a52"
+    },
+    {
+     "decl": "B010.CriticComparisons.settles_upper_mem_of_equiv",
+     "path": "Research/B010/CriticComparisons.lean",
+     "source": "exp:e7e636310a27e98574cb37c56af827fd9d0a5a85"
+    },
+    {
+     "decl": "B010.CriticComparisons.preorder_witness",
+     "path": "Research/B010/CriticComparisons.lean",
+     "source": "exp:e7e636310a27e98574cb37c56af827fd9d0a5a85"
+    },
+    {
+     "decl": "B010.CriticComparisons.settles_proper_mem_iff",
+     "path": "Research/B010/CriticComparisons.lean",
+     "source": "exp:e7e636310a27e98574cb37c56af827fd9d0a5a85"
+    },
+    {
+     "decl": "B010.CriticComparisons.empty_menu_settles_top",
+     "path": "Research/B010/CriticComparisons.lean",
+     "source": "exp:e7e636310a27e98574cb37c56af827fd9d0a5a85"
+    },
+    {
+     "decl": "B010.CriticComparisons.coe_retEx",
+     "path": "Research/B010/CriticComparisons.lean",
+     "source": "exp:e7e636310a27e98574cb37c56af827fd9d0a5a85"
+    },
+    {
+     "decl": "B010.CriticComparisons.agree_image_iff",
+     "path": "Research/B010/CriticComparisons.lean",
+     "source": "exp:e7e636310a27e98574cb37c56af827fd9d0a5a85"
+    },
+    {
+     "decl": "B010.CriticComparisons.not_agree_delMenu_two",
+     "path": "Research/B010/CriticComparisons.lean",
+     "source": "exp:e7e636310a27e98574cb37c56af827fd9d0a5a85"
+    },
+    {
+     "decl": "B010.CriticComparisons.retEx_A_is_pair_deletion",
+     "path": "Research/B010/CriticComparisons.lean",
+     "source": "exp:e7e636310a27e98574cb37c56af827fd9d0a5a85"
+    },
+    {
+     "decl": "B010.CriticComparisons.destructive_empty_family",
+     "path": "Research/B010/CriticComparisons.lean",
+     "source": "exp:e7e636310a27e98574cb37c56af827fd9d0a5a85"
+    },
+    {
+     "decl": "B010.Comparisons.agree_wholeSource_UaUb",
+     "path": "Research/B010/Comparisons.lean",
+     "source": "exp:f2c5e7f978eaa2a6c079992d4d2482a6d74eaf78"
+    },
+    {
+     "decl": "B010.Comparisons.lift_UaUb",
+     "path": "Research/B010/Comparisons.lean",
+     "source": "exp:f2c5e7f978eaa2a6c079992d4d2482a6d74eaf78"
+    },
+    {
+     "decl": "B010.Comparisons.survives_two",
+     "path": "Research/B010/Comparisons.lean",
+     "source": "exp:f2c5e7f978eaa2a6c079992d4d2482a6d74eaf78"
+    },
+    {
+     "decl": "B010.Comparisons.not_settles_wholeSource_survives",
+     "path": "Research/B010/Comparisons.lean",
+     "source": "exp:f2c5e7f978eaa2a6c079992d4d2482a6d74eaf78"
+    },
+    {
+     "decl": "B010.Comparisons.not_agree_delMenu_one_UaUb",
+     "path": "Research/B010/Comparisons.lean",
+     "source": "exp:f2c5e7f978eaa2a6c079992d4d2482a6d74eaf78"
+    },
+    {
+     "decl": "B010.Comparisons.settles_delMenu_one_UaUb",
+     "path": "Research/B010/Comparisons.lean",
+     "source": "exp:f2c5e7f978eaa2a6c079992d4d2482a6d74eaf78"
+    },
+    {
+     "decl": "B010.Comparisons.retEx_A_is_pair_deletion",
+     "path": "Research/B010/Comparisons.lean",
+     "source": "exp:f2c5e7f978eaa2a6c079992d4d2482a6d74eaf78"
+    },
+    {
+     "decl": "B010.Comparisons.not_agree_delMenu_two_U₁U₂",
+     "path": "Research/B010/Comparisons.lean",
+     "source": "exp:f2c5e7f978eaa2a6c079992d4d2482a6d74eaf78"
+    },
+    {
+     "decl": "B010.Comparisons.card_R₈S",
+     "path": "Research/B010/Comparisons.lean",
+     "source": "exp:f2c5e7f978eaa2a6c079992d4d2482a6d74eaf78"
+    },
+    {
+     "decl": "B010.Comparisons.settles_R₈S_bit",
+     "path": "Research/B010/Comparisons.lean",
+     "source": "exp:f2c5e7f978eaa2a6c079992d4d2482a6d74eaf78"
+    },
+    {
+     "decl": "B012.UpperBoundary.determines_iff",
+     "path": null,
+     "source": null
+    },
+    {
+     "decl": "B012.UpperBoundary.eq_boundary_of_determines_of_ncard_le",
+     "path": null,
+     "source": null
+    },
+    {
+     "decl": "B012.AccessWitness.minimals_blocker_minimals",
+     "path": null,
+     "source": null
+    }
+   ],
+   "origin": [
+    "B010"
+   ],
+   "related": [
+    "1. Completion is separation of every confused pair; contribution is need somewhere (formal)",
+    "1. The support family and its finite duality (formal, except the blocker reading)",
+    "3. The deletion horizon: blocking sets up to size h are the least record (formal per case; family form argued)",
+    "a83cgxg4",
+    "all",
+    "az4bp5yv",
+    "bc2aby7y",
+    "bp8w85qv",
+    "d8jf76aw",
+    "fc6eg6db",
+    "fx9tqea3",
+    "g9eymk7f",
+    "gy6c8e68",
+    "j7fh84bv",
+    "j9pcnvh4",
+    "kf3hyzb7",
+    "km7mdbt4",
+    "kqb9d9y3",
+    "mkpqt9a4",
+    "mq28rkmj",
+    "mvt27zp8",
+    "n8eh86zs",
+    "ndm9ca9t",
+    "ng8925gt",
+    "psdpy66x",
+    "qn5kk5wg",
+    "r9v9cwcq",
+    "reformulated",
+    "rjybnh57",
+    "rt34sxhf",
+    "s742ze3c",
+    "s8eg9qwr",
+    "sdk4kk7t",
+    "v2f78xk4",
+    "vmn2ph7f",
+    "vrca42cs",
+    "w8fn3cey",
+    "x89mtcek",
+    "y23njkcw",
+    "ypw2d7by",
+    "yvt587dt"
+   ],
+   "revision": "00937155e3c73002",
+   "title": "What comparisons reveal about the support family of an answer: upper sets and minimal supports, finite duality, the interval fixed by tests, settling decisions about the grounds, bounded deletion menus, whole-source comparisons, and where finiteness works",
+   "version": "1.0.1"
+  },
+  "zbfs7jg6": {
+   "grade": "argued",
+   "kind": "finding",
+   "lean": [],
+   "origin": [
+    "CE-27"
+   ],
+   "related": [
+    "ex3x755y",
+    "mvt27zp8",
+    "s8eg9qwr",
+    "yvt587dt"
+   ],
+   "revision": "0419f73af7dbce17",
+   "title": "A worked exclusion with three disjoint supports, computed by the adopted deletion filter: one withdrawal is absorbed, a transversal loses the exclusion with the report still on record, and withdrawing one check loses one response of a mention-some demand while resolution survives",
+   "version": "1.0.1"
+  },
+  "zd22mvpb": {
+   "grade": "open",
+   "kind": "obligation",
+   "lean": [],
+   "origin": [],
+   "related": [
+    "enb9929y",
+    "gm4bc2e2",
+    "ksykq5f8",
+    "pe75kswv",
+    "q7ezbee2",
+    "s8mxa5b9",
+    "vtsdg5b7",
+    "w3pd8x7r",
+    "yvt587dt",
+    "zen3xvd7"
+   ],
+   "revision": "79b54cda9664056c",
+   "title": "When a ground fails: which conclusions stand, which rivals reopen, how far it reaches",
+   "version": "N"
+  }
+ },
+ "memory": "production research memory, read 2026-12-16"
+}

@@ -78,6 +78,13 @@ def load_json(path, default=None):
         return json.load(f)
 
 
+def copy_text(src, dst):
+    """Copy a file's content and nothing else.  In a Lab workspace the files of the tree belong to another user:
+    their content can be rewritten and their mode cannot, so a copy that also copies the mode (shutil.copy) fails after
+    it has written, and leaves the work half done."""
+    shutil.copyfile(src, dst)
+
+
 def sha256_file(path):
     with open(path, "rb") as f:
         return hashlib.sha256(f.read()).hexdigest()
@@ -1529,7 +1536,7 @@ def cmd_bridge(S, name, args):
             src = os.path.join(ROOT, module_path(m))
             dst = os.path.join(tmp, module_path(m))
             os.makedirs(os.path.dirname(dst), exist_ok=True)
-            shutil.copy(src, dst)
+            copy_text(src, dst)
         mods = [b["file"][:-5].replace("/", ".")]
         compile_modules(lean, lean_path, mods, root=tmp, build=os.path.join(tmp, ".olean"))
         print(f"bridge {name}: ok against {b['base']}")
@@ -2261,7 +2268,8 @@ def revision_report(R):
         x = impact_in(T, foreign | C.dependents(foreign)) if foreign else {"sections": {}, "blocks": []}
         reach += [{"subject": T.id, "section": sec, "what": passage_line(T, sec, v)} for sec, v in x["sections"].items()]
         reach += [{"subject": T.id, "section": b["section"], "what": f"§{b['section']} [{b['kind']} {b['id']}] cites them"} for b in x["blocks"]]
-    return {"revision": {k: man.get(k) for k in ("name", "state", "commission", "question", "opened", "base", "subjects", "enacted")},
+    return {"revision": dict({k: man.get(k) for k in ("name", "state", "commission", "question", "opened", "base", "subjects", "enacted")},
+                             interrupted_enactment=man.get("state") == "open" and os.path.isdir(os.path.join(REVISIONS, man["name"], "provisional"))),
             "summary": count, "commitments": rows, "subjects": subjects, "lean": lean, "changed_declarations": sorted(changed),
             "reach": reach, "objections": [{k: r.get(k) for k in ("subject", "section", "id", "by", "on", "state", "note")} for r in objections],
             "settled": [dict(r, conflict=settlement(r, C.subjects.get(r["subject"]))) for r in man["settled"]],
@@ -2306,6 +2314,12 @@ def print_report(rep, only_commitments=False):
         print(f"\nENACTED {e.get('on')} by {e.get('by')}: the tree is the base with the settled portions. What was not enacted "
               f"is in revisions/{v['name']}/provisional/.\nNext: `revision close {v['name']}` before this tree goes to main, or "
               f"`revision reopen {v['name']} --by WHO` to bring the provisional text back.")
+    if v.get("interrupted_enactment"):
+        print(f"\nENACTMENT INTERRUPTED: an enactment of this revision stopped part-way. The tree holds part of the enacted "
+              f"state, and everything below describes that mixture, not the revision: a passage that was not settled may "
+              f"already read as at the base and is then not listed. The text from before the enactment is in "
+              f"revisions/{v['name']}/provisional/.\nNext: `memory.py revision reopen {v['name']} --by WHO` brings it back; "
+              f"then read this status again and enact.")
     print(f"\nEARLIER COMMITMENTS, base → now:  {n['kept']} kept · {n['reworded']} reworded · {n['moved']} moved · "
           f"{n['meaning changed']} meaning changed · {n['gone']} gone   |   {n['new']} new")
     print_rows(rep["commitments"], only_commitments)
@@ -2423,11 +2437,11 @@ def revision_begin(name, a):
         os.makedirs(os.path.join(d, "base", "subjects", sid))
         for f in SNAPSHOT:
             if os.path.exists(os.path.join(sdir(sid), f)):
-                shutil.copy(os.path.join(sdir(sid), f), os.path.join(d, "base", "subjects", sid, f))
+                copy_text(os.path.join(sdir(sid), f), os.path.join(d, "base", "subjects", sid, f))
     lean = lean_files()
     for p in lean:
         os.makedirs(os.path.dirname(os.path.join(d, "base", "lean", p)), exist_ok=True)
-        shutil.copy(os.path.join(ROOT, p), os.path.join(d, "base", "lean", p))
+        copy_text(os.path.join(ROOT, p), os.path.join(d, "base", "lean", p))
     release = (load_json(os.path.join(ROOT, "VERSIONS.json"), {}).get("cascade") or {}).get("active_release")
     man = {"format": "MEMORY-REVISION-1", "name": name, "state": "open", "commission": a.commission, "question": a.question,
            "opened": {"by": who, "on": now()}, "base": {"commit": commit, "dirty": dirty, "release": release},
@@ -2590,7 +2604,7 @@ def stage(R, accept):
         os.makedirs(d)
         for f in SNAPSHOT:
             if os.path.exists(os.path.join(S.dir, f)):
-                shutil.copy(os.path.join(S.dir, f), os.path.join(d, f))
+                copy_text(os.path.join(S.dir, f), os.path.join(d, f))
         T = B.subjects.get(sid)
         if T is None:
             plan["notes"].append(f"{sid} is new in this revision and has no base to return to: carried whole")
@@ -2619,7 +2633,7 @@ def stage(R, accept):
         plan["returned"] += [f"{sid} card {c}" for c in sorted(set(bl) | set(cl)) if bl.get(c) != cl.get(c) and cards.get(c) != cl.get(c)]
         out = dict(S.legacy, cards=cards)                  # the record of inherited declarations travels with the Lean
         if out == T.legacy:
-            shutil.copy(os.path.join(T.dir, "legacy.json"), os.path.join(d, "legacy.json"))
+            copy_text(os.path.join(T.dir, "legacy.json"), os.path.join(d, "legacy.json"))
         elif out != S.legacy:
             with open(os.path.join(d, "legacy.json"), "w", encoding="utf-8") as f:
                 json.dump(out, f, ensure_ascii=False, indent=1); f.write("\n")
@@ -2636,7 +2650,7 @@ def stage(R, accept):
         plan["left"] += [f"{sid} §{r.get('section')} by {r.get('by')}" + (" (an objection)" if is_objection(r) else "")
                          for r in S.reviews if r not in keep]
         if keep == T.reviews and os.path.exists(os.path.join(T.dir, "reviews.json")):
-            shutil.copy(os.path.join(T.dir, "reviews.json"), os.path.join(S.dir, "reviews.json"))
+            copy_text(os.path.join(T.dir, "reviews.json"), os.path.join(S.dir, "reviews.json"))
         elif keep != S.reviews:
             with open(os.path.join(S.dir, "reviews.json"), "w", encoding="utf-8") as f:
                 json.dump({"reviews": keep}, f, ensure_ascii=False, indent=1); f.write("\n")
@@ -2672,9 +2686,18 @@ def stage(R, accept):
     return plan
 
 
+def interrupted(R):
+    """An enactment that stopped part-way: the revision is still open and the text from before it is in provisional/."""
+    return R.man.get("state") == "open" and os.path.isdir(os.path.join(R.dir, "provisional"))
+
+
 def revision_enact(R, a):
     R.man["state"] == "open" or sys.exit(f"revision '{R.name}' is {R.man['state']}")
     who = actor(a) or sys.exit("enact: say who enacts it with --by")
+    if interrupted(R):                                     # enacting again would take the half-enacted tree for the revision
+        sys.exit(f"an earlier enactment of '{R.name}' stopped part-way: the tree holds part of the enacted state, and the text "
+                 f"from before it is in {os.path.relpath(R.dir, ROOT)}/provisional/. Nothing was changed now. Bring that text "
+                 f"back with `memory.py revision reopen {R.name} --by WHO`, then enact.")
     plan = stage(R, set(flat(a.accept)))
     print(f"Enacting revision '{R.name}': the base with exactly the settled portions" + (" (dry run)" if a.dry_run else ""))
     if plan["objections"]:
@@ -2704,14 +2727,22 @@ def revision_enact(R, a):
         sys.exit(1)
     if a.dry_run:
         return print(f"\nDry run: nothing stands in the way. The enacted state is in {staged}/; the tree is unchanged.")
-    for sid, S in Memory.get().subjects.items():
-        prov = os.path.join(R.dir, "provisional", "subjects", sid)
-        os.makedirs(prov, exist_ok=True)
+    # The text from before the enactment is kept whole before the tree is touched, and appears under its name only
+    # when it is complete. If writing the tree then stops part-way, the revision is still open with provisional/
+    # beside it: status says so, a second enactment is refused, and `reopen` brings the text back.
+    subjects = Memory.get().subjects
+    tmp = os.path.join(R.dir, "provisional.tmp")
+    shutil.rmtree(tmp, ignore_errors=True)
+    for sid, S in subjects.items():
+        os.makedirs(os.path.join(tmp, "subjects", sid))
         for f in MERGED:
             if os.path.exists(os.path.join(S.dir, f)):
-                shutil.copy(os.path.join(S.dir, f), os.path.join(prov, f))
+                copy_text(os.path.join(S.dir, f), os.path.join(tmp, "subjects", sid, f))
+    os.rename(tmp, os.path.join(R.dir, "provisional"))
+    for sid, S in subjects.items():
+        for f in MERGED:
             if os.path.exists(os.path.join(R.dir, "staged", "subjects", sid, f)):
-                shutil.copy(os.path.join(R.dir, "staged", "subjects", sid, f), os.path.join(S.dir, f))
+                copy_text(os.path.join(R.dir, "staged", "subjects", sid, f), os.path.join(S.dir, f))
     shutil.rmtree(os.path.join(R.dir, "staged"))
     R.man["state"] = "enacted"
     R.man["enacted"] = {"by": who, "on": now(), "applied": plan["applied"], "returned": plan["returned"], "reviews_left": plan["left"],
@@ -2733,17 +2764,30 @@ def revision_enact(R, a):
 
 
 def revision_reopen(R, a):
-    R.man["state"] == "enacted" or sys.exit(f"revision '{R.name}' is {R.man['state']}: there is nothing to bring back")
+    """Bring the provisional text back: after an enactment, or after one that stopped part-way."""
+    broken = interrupted(R)
+    broken or R.man["state"] == "enacted" or sys.exit(f"revision '{R.name}' is {R.man['state']}: there is nothing to bring back")
     who = actor(a) or sys.exit("reopen: say who reopens it with --by")
     prov = os.path.join(R.dir, "provisional", "subjects")
-    late = [k for k, h in R.man["enacted"].get("files", {}).items() if sha256_file(os.path.join(HERE, "subjects", k)) != h]
+    if broken:
+        # No record says what the stopped enactment wrote. A file it reached reads as the staged state; one it did
+        # not reach reads as the provisional copy. Anything else was edited since, and would be overwritten.
+        def same(x, y):
+            return os.path.exists(x) and os.path.exists(y) and sha256_file(x) == sha256_file(y)
+        staged = os.path.join(R.dir, "staged", "subjects")
+        late = [f"{sid}/{f}" for sid in sorted(os.listdir(prov)) for f in MERGED[:2]
+                if os.path.exists(os.path.join(prov, sid, f)) and os.path.isdir(staged)
+                and not same(os.path.join(sdir(sid), f), os.path.join(prov, sid, f))
+                and not same(os.path.join(sdir(sid), f), os.path.join(staged, sid, f))]
+    else:
+        late = [k for k, h in R.man["enacted"].get("files", {}).items() if sha256_file(os.path.join(HERE, "subjects", k)) != h]
     if late:                                               # the provisional copy would overwrite it
         sys.exit(f"edited after the enactment: {', '.join(late)}. Reopening would replace it with the provisional text; "
                  f"move the edit aside (or into {os.path.relpath(prov, ROOT)}/) first.")
     for sid in sorted(os.listdir(prov)):
         for f in MERGED[:2]:
             if os.path.exists(os.path.join(prov, sid, f)):
-                shutil.copy(os.path.join(prov, sid, f), os.path.join(sdir(sid), f))
+                copy_text(os.path.join(prov, sid, f), os.path.join(sdir(sid), f))
         # reviews are a record: what was recorded or answered after the enactment is kept
         live = load_json(os.path.join(sdir(sid), "reviews.json"), {"reviews": []})["reviews"]
         back = load_json(os.path.join(prov, sid, "reviews.json"), {"reviews": []})["reviews"]
@@ -2753,6 +2797,14 @@ def revision_reopen(R, a):
             with open(os.path.join(sdir(sid), "reviews.json"), "w", encoding="utf-8") as f:
                 json.dump({"reviews": merged}, f, ensure_ascii=False, indent=1); f.write("\n")
     shutil.rmtree(os.path.join(R.dir, "provisional"))
+    if broken:
+        shutil.rmtree(os.path.join(R.dir, "staged"), ignore_errors=True)
+        R.man.setdefault("enactments", []).append({"interrupted": True, "reopened_by": who, "on": now()})
+        R.save()
+        R.log(by=who, command="reopen", interrupted_enactment=True)
+        Memory._cache = None
+        return print(f"revision '{R.name}': the enactment that stopped part-way is undone and the text from before it is back in "
+                     f"the tree. Run `memory.py build all` for the views, read `memory.py revision status {R.name}`, then enact.")
     R.man.setdefault("enactments", []).append(R.man.pop("enacted"))
     R.man["state"] = "open"
     R.save()
