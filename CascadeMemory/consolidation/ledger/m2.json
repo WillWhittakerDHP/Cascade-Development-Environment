@@ -1449,6 +1449,316 @@
    "callers_rewritten": {},
    "why": "one statement up to argument order; its only caller was relSplits_meet_of_splits, deleted with B-00460c33f3609b92.",
    "commit": "85c9bae7fa6014aef3888c183245aa53af14e4aa"
+  },
+  {
+   "family": "S-2171a866ebc286cd",
+   "class": "duplicate_statement",
+   "decision": "merged",
+   "scope": "unconditional",
+   "survivor": {
+    "name": "Cascade.Language.Completions.possNo_iff_of_hom",
+    "file": "Cascade:NATIVE/LEAN/Cascade/Language/Sandwich.lean"
+   },
+   "deleted": [
+    {
+     "name": "CE17Lex.Bridges.possNo_iff_via_sat",
+     "file": "CascadeMemory/Successor/Research/CE17Lex/Named.lean",
+     "kind": "theorem"
+    }
+   ],
+   "bridges_deleted": [
+    "CE17Lex.Bridges.possNo_iff_of_hom_type_eq"
+   ],
+   "retained": [],
+   "callers_rewritten": {},
+   "why": "the named bridge stated exactly the adopted lemma (the file checked it by rfl on the types); its derivation from Form.Pres.possNo_iff remains as the example in Research/CE17Lex/Bridges.lean, and the module docstring of Named.lean records where it went.",
+   "commit": "PENDING"
+  },
+  {
+   "family": "S-59d9dfc34bc74bdf",
+   "class": "duplicate_statement",
+   "decision": "merged",
+   "scope": "unconditional",
+   "survivor": {
+    "name": "Cascade.Language.Completions.possYes_iff_of_hom",
+    "file": "Cascade:NATIVE/LEAN/Cascade/Language/Routes.lean"
+   },
+   "deleted": [
+    {
+     "name": "CE17Lex.Bridges.possYes_iff_via_sat",
+     "file": "CascadeMemory/Successor/Research/CE17Lex/Named.lean",
+     "kind": "theorem"
+    }
+   ],
+   "bridges_deleted": [
+    "CE17Lex.Bridges.possYes_iff_of_hom_type_eq"
+   ],
+   "retained": [],
+   "callers_rewritten": {},
+   "why": "as S-2171a866ebc286cd: the adopted statement under a research name; derivation kept as the example in Bridges.lean.",
+   "commit": "PENDING"
+  },
+  {
+   "family": "S-5b42955477802a37",
+   "class": "duplicate_statement",
+   "decision": "merged",
+   "scope": "unconditional",
+   "survivor": {
+    "name": "Cascade.Language.Completions.ans_of_ans_bot",
+    "file": "Cascade:NATIVE/LEAN/Cascade/Language/Sandwich.lean"
+   },
+   "deleted": [
+    {
+     "name": "CE17Lex.Bridges.ans_of_ans_bot_of_struct",
+     "file": "CascadeMemory/Successor/Research/CE17Lex/Named.lean",
+     "kind": "theorem"
+    }
+   ],
+   "bridges_deleted": [
+    "CE17Lex.Bridges.ans_of_ans_bot_type_eq'"
+   ],
+   "retained": [],
+   "callers_rewritten": {},
+   "why": "as S-2171a866ebc286cd.",
+   "commit": "PENDING"
+  },
+  {
+   "family": "S-e8caf1694d70f511",
+   "class": "duplicate_statement",
+   "decision": "merged",
+   "scope": "unconditional",
+   "survivor": {
+    "name": "Cascade.Language.Completions.ans_top_of_hom",
+    "file": "Cascade:NATIVE/LEAN/Cascade/Language/Routes.lean"
+   },
+   "deleted": [
+    {
+     "name": "CE17Lex.Bridges.ans_top_of_completes_top",
+     "file": "CascadeMemory/Successor/Research/CE17Lex/Named.lean",
+     "kind": "theorem"
+    }
+   ],
+   "bridges_deleted": [
+    "CE17Lex.Bridges.ans_top_of_hom_type_eq"
+   ],
+   "retained": [],
+   "callers_rewritten": {},
+   "why": "as S-2171a866ebc286cd; the remark that the hypothesis htop is not needed is kept in the module docstring and in the example of Bridges.lean.",
+   "commit": "PENDING"
+  },
+  {
+   "family": "B-c95a06749e993b13",
+   "class": "duplicate_statement_loose",
+   "decision": "merged",
+   "scope": "unconditional",
+   "survivor": {
+    "name": "CE17Lex.Bridges.ans_of_ans_bot_type_eq",
+    "file": "CascadeMemory/Successor/Research/CE17Lex/Named.lean"
+   },
+   "deleted": [
+    {
+     "name": "CE17Lex.Bridges.ans_of_ans_bot_type_eq'",
+     "file": "CascadeMemory/Successor/Research/CE17Lex/Named.lean",
+     "kind": "theorem"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {},
+   "why": "the primed identity connected the adopted ans_of_ans_bot to the deleted research copy; the unprimed one (two adopted statements are one) stays.",
+   "commit": "PENDING"
+  },
+  {
+   "family": "B-699a692ce97e4091",
+   "class": "duplicate_statement_loose",
+   "decision": "blocked",
+   "scope": "unconditional",
+   "survivor": {
+    "name": "Form.Pres.bot_ans",
+    "file": "Cascade:NATIVE/LEAN/Form/Pres.lean"
+   },
+   "deleted": [
+    {
+     "name": "CE17Lex.Bridges.ans_of_ans_bot_of_struct",
+     "file": "CascadeMemory/Successor/Research/CE17Lex/Named.lean",
+     "kind": "theorem"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [
+    {
+     "name": "CE17Lex.Bridges.ans_of_ans_bot_type_eq",
+     "why": "rfl proof that the adopted Cascade.Language.Completions.ans_of_ans_bot and Form.Pres.bot_ans have one statement"
+    }
+   ],
+   "callers_rewritten": {},
+   "why": "blocked: foundation. The research member is deleted (S-5b42955477802a37); the remaining duplicate pair Cascade.Language.Completions.ans_of_ans_bot / Form.Pres.bot_ans is two adopted declarations in Cascade:NATIVE/LEAN, which no engineer of this commission owns.",
+   "commit": "PENDING"
+  },
+  {
+   "family": "G-3e7351dc06a027c9",
+   "class": "special_case",
+   "decision": "blocked",
+   "scope": "unconditional",
+   "survivor": {
+    "name": "Form.Pres.bot_ans",
+    "file": "Cascade:NATIVE/LEAN/Form/Pres.lean"
+   },
+   "deleted": [
+    {
+     "name": "CE17Lex.Bridges.ans_of_ans_bot_of_struct",
+     "file": "CascadeMemory/Successor/Research/CE17Lex/Named.lean",
+     "kind": "theorem"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {},
+   "why": "blocked: foundation. The research member is deleted (S-5b42955477802a37); ans_of_ans_bot, ans_of_ans_bot_struct and Form.Pres.bot_ans are adopted declarations (Cascade/Language/Sandwich.lean, Form/Pres.lean).",
+   "commit": "PENDING"
+  },
+  {
+   "family": "G-bdc56f365ba43f62",
+   "class": "special_case",
+   "decision": "blocked",
+   "scope": "unconditional",
+   "survivor": {
+    "name": "Form.Pres.ans_top",
+    "file": "Cascade:NATIVE/LEAN/Form/Pres.lean"
+   },
+   "deleted": [
+    {
+     "name": "CE17Lex.Bridges.ans_top_of_completes_top",
+     "file": "CascadeMemory/Successor/Research/CE17Lex/Named.lean",
+     "kind": "theorem"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {},
+   "why": "blocked: foundation. The research member is deleted (S-e8caf1694d70f511); ans_top_of_hom is Form.Pres.ans_top with an unused hypothesis, both adopted (Cascade/Language/Routes.lean, Form/Pres.lean).",
+   "commit": "PENDING"
+  },
+  {
+   "family": "S-f7184bd9c5165a97",
+   "class": "duplicate_statement",
+   "decision": "merged",
+   "scope": "unconditional",
+   "survivor": {
+    "name": "CascadeResearch.Degrees.twin_admitted",
+    "file": "CascadeMemory/Successor/COMMISSIONS/B3-A01/degrees/Attribution.lean"
+   },
+   "deleted": [
+    {
+     "name": "CriticProbe.admT",
+     "file": "CascadeMemory/Successor/COMMISSIONS/B3-A01/degrees/CriticProbe.lean",
+     "kind": "theorem"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {
+    "CascadeMemory/Successor/COMMISSIONS/B3-A01/degrees/CriticProbe.lean": 10
+   },
+   "why": "the critic probe (P3) restated the Attribution example: admT, J (= twinInput), qc (= corefQ) and coref_open are deleted from CriticProbe.lean and A0 is replaced by CascadeResearch.Degrees.noAtoms; a comment in the probe points to Attribution.lean.",
+   "commit": "PENDING"
+  },
+  {
+   "family": "M-f6d0dc1f3fb7ed2d",
+   "class": "definitional_copy_loose",
+   "decision": "merged",
+   "scope": "unconditional",
+   "survivor": {
+    "name": "CascadeResearch.StateOps.post",
+    "file": "CascadeMemory/Successor/COMMISSIONS/B3-A01/degrees/StateOperations.lean"
+   },
+   "deleted": [
+    {
+     "name": "CriticProbe.post",
+     "file": "CascadeMemory/Successor/COMMISSIONS/B3-A01/degrees/CriticProbe.lean",
+     "kind": "definition"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {
+    "CascadeMemory/Successor/COMMISSIONS/B3-A01/degrees/CriticProbe.lean": 1
+   },
+   "why": "the critic copy of post (over an auto-bound universe; only used at Type) is deleted, and with it the critic copy of law_is_evidence_under_restricted_step, which StateOperations.lean already carries (\"contributed by the critic\") with lawNext for post step Γ ∩ L.",
+   "commit": "PENDING"
+  },
+  {
+   "family": "H-25e9bd9276c0e1f9",
+   "class": "half_of_iff",
+   "decision": "merged",
+   "scope": "unconditional",
+   "survivor": {
+    "name": "B3A13.Replacement.one_role_roleRepairs_iff",
+    "file": "CascadeMemory/Successor/COMMISSIONS/B3-A13/state/Openings.lean"
+   },
+   "deleted": [
+    {
+     "name": "B3A13.Replacement.one_role_roleRepairs_invisible",
+     "file": "CascadeMemory/Successor/COMMISSIONS/B3-A13/state/Openings.lean",
+     "kind": "theorem"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {
+    "CascadeMemory/Successor/COMMISSIONS/B3-A13/state/Openings.lean": 1
+   },
+   "why": "the half is folded into the iff (proved directly from roleRepairs_sufficient); Pump.roleRepairs_never_distinguish uses (one_role_roleRepairs_iff _ _).2. The Item 2b docstring is on the iff.",
+   "commit": "PENDING"
+  },
+  {
+   "family": "G-c98bb518630d6b22",
+   "class": "special_case",
+   "decision": "merged",
+   "scope": "unconditional",
+   "survivor": {
+    "name": "B3A13.Replacement.roleRepairs_sufficient",
+    "file": "CascadeMemory/Successor/COMMISSIONS/B3-A13/state/Openings.lean"
+   },
+   "deleted": [
+    {
+     "name": "B3A13.Replacement.one_role_roleRepairs_invisible",
+     "file": "CascadeMemory/Successor/COMMISSIONS/B3-A13/state/Openings.lean",
+     "kind": "theorem"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [
+    {
+     "name": "B3A13.Replacement.one_role_roleRepairs_iff",
+     "why": "the one-role case as an iff, a short consequence of roleRepairs_sufficient"
+    }
+   ],
+   "callers_rewritten": {},
+   "why": "the one-role implication was the Subsingleton case of roleRepairs_sufficient; see H-25e9bd9276c0e1f9.",
+   "commit": "PENDING"
+  },
+  {
+   "family": "H-57d7dc3a100fcd9e",
+   "class": "half_of_iff",
+   "decision": "merged",
+   "scope": "unconditional",
+   "survivor": {
+    "name": "B040.ChoicePredecessor.fw_iff_chain",
+    "file": "CascadeMemory/Successor/Research/ChoicePredecessor/FiniteWitness.lean"
+   },
+   "deleted": [
+    {
+     "name": "B040.ChoicePredecessor.fw_of_chain",
+     "file": "CascadeMemory/Successor/Research/ChoicePredecessor/FiniteWitness.lean",
+     "kind": "theorem"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {},
+   "why": "fw_of_chain was used only as the reverse half of fw_iff_chain; its proof is now the proof of that direction of the iff, and the header cites fw_iff_chain.",
+   "commit": "PENDING"
   }
  ]
 }

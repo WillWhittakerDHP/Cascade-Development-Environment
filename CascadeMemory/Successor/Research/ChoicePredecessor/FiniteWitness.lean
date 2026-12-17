@@ -24,7 +24,7 @@ Main results.
   `⋂ formedN`) by a second proof.
 * `RViabInstance`: RViab is `V` of the full-response-set instance; finite basis ⇒ `RViab = ⋂ₙ Dₙ`.
 * Examples: `ExampleCofinite` (FW without finite basis); `ExampleCountable` (FW fails yet `P`
-  commutes with every ℕ-indexed intersection at the state); `fw_of_chain` (countable state type:
+  commutes with every ℕ-indexed intersection at the state); `fw_iff_chain` (countable state type:
   ℕ-chain co-continuity at `s` implies `FW s`).
 
 `Sys`, `pre`, `formedN`, `ViabDomain`, `Viab` and their basic lemmas are those of `B3A08.Formation`,
@@ -236,11 +236,12 @@ theorem fw_of_finiteBasis {s : S} (h : HasFiniteBasis M s) : FW M s := by
 theorem V_eq_L_of_finiteBasis (h : ∀ s ∈ L M, HasFiniteBasis M s) : V M = L M :=
   V_eq_L_of_fw M fun s hs => fw_of_finiteBasis M (h s hs)
 
-/-- **Countable state type.** Co-continuity of `P` at `s` along antitone ℕ-chains implies the
-finite-witness condition at `s`. -/
-theorem fw_of_chain [Countable S] {s : S} (hs : s ∈ M.adm)
-    (hchain : ∀ D : ℕ → Set S, Antitone D → (∀ n, s ∈ P M (D n)) → s ∈ P M (⋂ n, D n)) :
-    FW M s := by
+/-- **Countable state type.** The finite-witness condition at an admitted `s` is equivalent to
+co-continuity of `P` at `s` along antitone ℕ-chains: co-continuity along ℕ-chains implies the
+finite-witness condition (the converse holds for every state type, `mem_P_iInter_of_fw`). -/
+theorem fw_iff_chain [Countable S] {s : S} (hs : s ∈ M.adm) :
+    FW M s ↔ ∀ D : ℕ → Set S, Antitone D → (∀ n, s ∈ P M (D n)) → s ∈ P M (⋂ n, D n) := by
+  refine ⟨fun hfw D hD h => mem_P_iInter_of_fw M hfw D hD h, fun hchain => ?_⟩
   intro U hU
   obtain ⟨f, hf⟩ := Countable.exists_injective_nat S
   let G : ℕ → Set S := fun n => {t | t ∈ U ∧ f t < n}
@@ -262,12 +263,6 @@ theorem fw_of_chain [Countable S] {s : S} (hs : s ∈ M.adm)
   have h2 := P_mono M hsub h
   rw [mem_P_iff_not_defeats M hs, compl_compl] at h2
   exact h2 hU
-
-/-- For a countable state type, the finite-witness condition at an admitted `s` is equivalent to
-co-continuity of `P` at `s` along antitone ℕ-chains. -/
-theorem fw_iff_chain [Countable S] {s : S} (hs : s ∈ M.adm) :
-    FW M s ↔ ∀ D : ℕ → Set S, Antitone D → (∀ n, s ∈ P M (D n)) → s ∈ P M (⋂ n, D n) :=
-  ⟨fun hfw D hD h => mem_P_iInter_of_fw M hfw D hD h, fw_of_chain M hs⟩
 
 end General
 
