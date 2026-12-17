@@ -59,6 +59,9 @@ theorem proj_cons_pos (A : L → Prop) [DecidablePred A] {a : L} (h : A a) (w : 
 theorem proj_cons_neg (A : L → Prop) [DecidablePred A] {a : L} (h : ¬ A a) (w : List L) :
     proj A (a :: w) = proj A w := by simp [proj, h]
 
+theorem proj_append (A : L → Prop) [DecidablePred A] (u v : List L) :
+    proj A (u ++ v) = proj A u ++ proj A v := List.filter_append u v
+
 /-- **The trace theorem of synchronous composition.** -/
 theorem run_sync_iff (S : LTS X L) (T : LTS Y L) (A B : L → Prop) [DecidablePred A]
     [DecidablePred B] {x x' : X} {y y' : Y} {w : List L} :

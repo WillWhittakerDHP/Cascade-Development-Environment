@@ -1,6 +1,5 @@
 import Cascade.Assembly.JoinTree
 import Cascade.TreeFamily
-import Research.B002.CutAbstract
 
 /-!
 # B1-A02 — the §5.4 separator theorem and §10.3 field locality share one premise: `Tree.cut_image`

@@ -1,5 +1,4 @@
 import Cascade.Answer.Readings
-import RECOVERIES.«RR-92».N.ReadingsRecovery
 
 /-!
 # RR-93 critic-1: fidelity checks for RR-92 K0 items

@@ -1,7 +1,7 @@
 import Mathlib
 import Cascade.Assembly
 import Research.B022.Wholes
-import COMMISSIONS.«B3-A06».observability.CriticProbe
+import Research.InterfaceZigzag
 
 /-!
 # Stable descent under evidence restriction (B041)
@@ -552,7 +552,7 @@ theorem E2_separates :
 
 `B3A06.Critic.Zigzag` (exp:669544bb, `COMMISSIONS/B3-A06/observability/CriticProbe.lean`) is
 stated for a `Cascade.Assembly.PreSurgery` over a case family `Γ`. Its `Link` and `Zigzag` are
-imported from that file (an earlier version copied them here). The bridge shows that
+imported from `Research/InterfaceZigzag.lean` (an earlier version copied them here). The bridge shows that
 `Zigzag S` is exactly `RetainsComp` for the incidence relation of `S`. -/
 
 namespace Bridge

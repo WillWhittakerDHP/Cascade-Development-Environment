@@ -3,8 +3,6 @@ import RECOVERIES.«B1-A03».Critic1
 import Cascade.Substitution
 import Cascade.Assembly
 import Cascade.Answer.Readings
-import COMMISSIONS.«B3-A12».attachment.Hiding
-import Research.PumpDuties
 
 open B1A03C1 (replaceable_univ_iff_resolves_sat)
 

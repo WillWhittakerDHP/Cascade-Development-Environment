@@ -106,10 +106,6 @@ namespace B3A13.Replacement
 
 variable {R K V : Type}
 
-/-- Repair addressed to a role: repair whatever constituent fills `r`. -/
-def repairRole [DecidableEq K] (r : R) (v : V) (σ : Config R K V) : Config R K V :=
-  repair (σ.occ r) v σ
-
 /-- Role-addressed repair does not commute with installation. -/
 theorem repairRole_install_not_comm :
     repairRole () true (install () 1 Pump.start) ≠ install () 1 (repairRole () true Pump.start) := by

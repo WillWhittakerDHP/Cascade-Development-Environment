@@ -1,6 +1,6 @@
 import Mathlib
 import Research.Organized.ViabilityFiniteSuccessors
-import COMMISSIONS.«B3-A11».synthesis.critic.Critic
+import Research.Organized.RobustViability
 
 /-!
 # Choice-family predecessors and the finite-witness condition (B040)
@@ -29,7 +29,7 @@ Main results.
 
 `Sys`, `pre`, `formedN`, `ViabDomain`, `Viab` and their basic lemmas are those of `B3A08.Formation`,
 `succSet` is that of `RR18.ViabilityFiniteSuccessors`, and `RViabDomain`, `RViab` are those of
-`B3A11.Critic`; this file imports them.
+`B3A11.Critic` (`Research/Organized/RobustViability.lean`); this file imports them.
 -/
 
 set_option autoImplicit false

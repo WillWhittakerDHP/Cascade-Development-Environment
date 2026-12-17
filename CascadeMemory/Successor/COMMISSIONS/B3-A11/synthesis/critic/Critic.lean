@@ -1,6 +1,7 @@
 import COMMISSIONS.«B3-A11».synthesis.Interfaces
 import COMMISSIONS.«B3-A11».synthesis.Whole
 import COMMISSIONS.«B3-A11».synthesis.Formation
+import Research.Organized.RobustViability
 
 /-!
 # B3-A11 · Critic — rival constructions and counterexamples
@@ -358,12 +359,6 @@ end Branch
 /-! ## 6. Controller-input, nature-response viability -/
 
 open B3A08.Formation
-
-/-- `∃ x ∀ s'`: some input is enabled and every response to it stays inside. -/
-def RViabDomain {S X : Type} (T : Sys S X) (D : Set S) : Prop :=
-  D ⊆ T.adm ∧ ∀ s ∈ D, ∃ x, (∃ s', T.step s x s') ∧ ∀ s', T.step s x s' → s' ∈ D
-
-def RViab {S X : Type} (T : Sys S X) : Set S := ⋃₀ {D | RViabDomain T D}
 
 theorem rviab_sub_viab {S X : Type} (T : Sys S X) : RViab T ⊆ Viab T := by
   rintro s ⟨D, ⟨hD1, hD2⟩, hs⟩

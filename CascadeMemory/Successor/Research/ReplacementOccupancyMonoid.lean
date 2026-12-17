@@ -2,7 +2,6 @@ import Mathlib.Data.Fin.Basic
 import Mathlib.Tactic
 import COMMISSIONS.«B3-A13».state.Replacement
 import COMMISSIONS.«B3-A13».state.ChangeReplacementBoundaries
-import COMMISSIONS.«B3-A13».state.Bridge
 
 open B3A13.Replacement (Config install repair repairRole roleState)
 
@@ -15,8 +14,8 @@ Nothing here is adopted.  Provisional research on B3-A13's Replacement setting.
 **Provenance of the definitions.**  The statements below are about the objects of three
 published files, in their namespace `B3A13.Replacement`, which this module imports:
 
-* `Config`, `roleState`, `repair`, `install` — `COMMISSIONS/B3-A13/state/Replacement.lean`;
-* `repairRole` — `COMMISSIONS/B3-A13/state/Bridge.lean`;
+* `Config`, `roleState`, `repair`, `install`, `repairRole` —
+  `COMMISSIONS/B3-A13/state/Replacement.lean`;
 * `runInstalls`, `RIOp`, `RIOp.act`, `runRI` — `COMMISSIONS/B3-A13/state/OpeningsBoundaries.lean`.
 
 (This module first reproduced them byte-identically, because the commission modules then imported

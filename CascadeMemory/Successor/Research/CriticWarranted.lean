@@ -5,7 +5,7 @@ import Mathlib.Data.Set.Function
 import Cascade.Answer.Field
 import Cascade.Observation
 import Research.WarrantedComparison
-import Research.DutyDivision
+import Research.CoordinateLocation
 
 open CascadeResearch.WarrantedComparison (PathState PathState.filter PathState.inlet allFilter allValve endpoints reversedOutlet sameOutlet crossed)
 
@@ -15,7 +15,7 @@ open CascadeResearch.WarrantedComparison (PathState PathState.filter PathState.i
 
 It imports the definitions it probes: the path states and outlet sets from
 `Research/WarrantedComparison.lean`, and coordinatewise location (`CoordLocatedTo`, this critic's
-notion, whose one definition lives in `Research/DutyDivision.lean`).
+notion, whose one definition lives in `Research/CoordinateLocation.lean`).
 -/
 
 namespace CascadeResearch.CriticWarranted

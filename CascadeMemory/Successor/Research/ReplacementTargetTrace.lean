@@ -1,5 +1,5 @@
 import Mathlib.Tactic
-import COMMISSIONS.«B3-A13».state.Bridge
+import COMMISSIONS.«B3-A13».state.Replacement
 
 open B3A13.Replacement (Config install repair repairRole)
 
@@ -9,8 +9,8 @@ open B3A13.Replacement (Config install repair repairRole)
 
 Nothing here is adopted.
 
-The model is B3-A13's (`B3A13.Replacement`, `COMMISSIONS/B3-A13/state/Replacement.lean` and
-`Bridge.lean`): `Config`, `repair`, `install` and `repairRole` are imported from there (an earlier
+The model is B3-A13's (`B3A13.Replacement`, `COMMISSIONS/B3-A13/state/Replacement.lean`):
+`Config`, `repair`, `install` and `repairRole` are imported from there (an earlier
 version of this file restated them verbatim, from exp:a4324b86c147cb559f9076437a83f88f0e0fa8c8, so
 as to be self-contained).
 

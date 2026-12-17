@@ -1,5 +1,5 @@
 import Mathlib.Tactic
-import Research.A010.JointReturn
+import COMMISSIONS.«B3-A10».histories.Joint
 
 /-!
 # B048 · Realizing ordered consistent cuts by one joint word
@@ -14,9 +14,9 @@ Nothing here is adopted.  Two components with alphabets `A` and `B` (predicates 
 * `PassesThrough A B w u v c`: some prefix `w.take k` (`k ≤ w.length`) projects to
   `(u.take c.1, v.take c.2)`.
 
-**Provenance.**  `proj`, `proj_cons_pos`, `proj_cons_neg`, `proj_proj`, `proj_of_all` and
-`exists_merge_iff` are imported from `COMMISSIONS/B3-A10/histories/Joint.lean`, and `proj_append`
-from `Research/A010/JointReturn.lean` (an earlier version of this file copied them, statement and
+**Provenance.**  `proj`, `proj_append`, `proj_cons_pos`, `proj_cons_neg`, `proj_proj`, `proj_of_all` and
+`exists_merge_iff` are imported from `COMMISSIONS/B3-A10/histories/Joint.lean` (`proj_append` was first
+stated in `Research/A010/JointReturn.lean`; an earlier version of this file copied them, statement and
 proof, from `JointReturn.lean` at Dev-Env commit `ef7d540796e81b32cbfbb6d77912fda7bbbb328f`, which
 had copied them from `Joint.lean` at `166b6d6f`).  Everything else is new.
 
@@ -35,9 +35,8 @@ had copied them from `Joint.lean` at `166b6d6f`).  Everything else is new.
 
 set_option autoImplicit false
 
-open CascadeResearch.Histories (exists_merge_iff proj proj_cons_neg proj_cons_pos proj_nil proj_of_all
-  proj_proj)
-open Research.A010.Joint (proj_append)
+open CascadeResearch.Histories (exists_merge_iff proj proj_append proj_cons_neg proj_cons_pos proj_nil
+  proj_of_all proj_proj)
 
 namespace Research.B048.OrderedCuts
 
@@ -45,9 +44,8 @@ variable {L : Type}
 
 /-! ## Projections
 
-`proj`, `proj_nil`, `proj_cons_pos`, `proj_cons_neg`, `proj_proj`, `proj_of_all` and the merge
-theorem `exists_merge_iff` are B3-A10's (`CascadeResearch.Histories`, `Joint.lean`); `proj_append`
-is A010's (`Research.A010.Joint`, `JointReturn.lean`). -/
+`proj`, `proj_nil`, `proj_append`, `proj_cons_pos`, `proj_cons_neg`, `proj_proj`, `proj_of_all` and the
+merge theorem `exists_merge_iff` are B3-A10's (`CascadeResearch.Histories`, `Joint.lean`). -/
 
 theorem mem_proj (A : L → Prop) [DecidablePred A] {a : L} {w : List L} :
     a ∈ proj A w ↔ a ∈ w ∧ A a := by simp [proj]

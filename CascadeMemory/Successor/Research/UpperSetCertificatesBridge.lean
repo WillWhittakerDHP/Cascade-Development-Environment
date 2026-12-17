@@ -1,6 +1,5 @@
 import Research.UpperSetCertificates
 import Research.B010.Comparisons
-import Research.Choice.Beyond
 import Research.B005.MeetFutures
 
 open B010.Comparisons (Determined Fits agree_iff_fits)

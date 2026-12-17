@@ -2,6 +2,7 @@ import Research.PointDetermination
 import Cascade.Sufficiency
 import Cascade.Observation
 import Cascade.Assembly
+import Research.ProductPreSurgery
 import Cascade.Relational
 import Mathlib.Order.Setoid.Basic
 import Mathlib.Basic.Rel
@@ -102,10 +103,6 @@ variable {M X Y I : Type} {Γ : Set M}
 value (`∀ m ∈ Γ, ∀ m' ∈ Γ, val S m = val S m' → S.out m = S.out m'`, and the same for `S.ins`)
 are the adopted `Resolves Γ (val S) S.out` and `Resolves Γ (val S) S.ins`: B1A03's hypothesis and
 RR14C2's are one predicate.  B1A03 has no counterpart of RR14C2's `amalg_of_fdins`. -/
-
-/-- The common `prodS` (both files define it with the same term). -/
-def prodS : PreSurgery (Set.univ : Set (Bool × Bool)) Bool Bool Unit :=
-  ⟨Prod.fst, Prod.snd, fun _ => (), fun _ => (), fun _ _ => rfl⟩
 
 /-- RR14C2's `prod_amalg_no_fd` has one more conjunct than B1A03's `amalg_without_fd`. -/
 theorem prod_no_fdins : ¬ Resolves Set.univ (val prodS) prodS.ins := fun h => by
