@@ -72,19 +72,72 @@ def rel_of(file):
     return file[len(TREE_PREFIX):] if file.startswith(TREE_PREFIX) else None
 
 
-def file_order(g, weight):
-    """One order of the tree's files in which every file comes after what it imports; among the ready files the
-    least copy-like and most used first."""
+SAYS_COPY = re.compile(r"cop(?:y|ied|ies) (?:of|from|here)|verbatim|restate[sd]?\b|re-?declared|same (?:text|definition) as|"
+                       r"mirrors?\b|duplicates?\b|transcri", re.I)
+TICKED = re.compile(r"`([^`\s]+)`")
+
+
+def says_copied_from(root, rels, names_in):
+    """Pairs (file, source file): the file's own prose says a declaration of it is a copy of one in the source
+    file (a docstring or the module header names the source's declaration, namespace or path beside a word such
+    as `copy of`, `verbatim`, `restates`).  The source is then the original and comes first in the order."""
+    relset = set(rels)
+    by_stem = collections.defaultdict(set)
+    for r in rels:
+        by_stem[pathlib.PurePosixPath(r).name].add(r)
+    out = collections.Counter()
+    for rel in rels:
+        if tree.outside(rel):
+            continue
+        text = (root / rel).read_text(encoding="utf-8")
+        for m in re.finditer(r"/-[-!].*?-/", text, re.S):
+            block = m.group(0)
+            if not SAYS_COPY.search(block):
+                continue
+            for t in TICKED.findall(block):
+                t = t.strip(".,;:()")
+                srcs = set()
+                if t.endswith(".lean"):
+                    srcs = {t} & relset or (by_stem[pathlib.PurePosixPath(t).name] if len(by_stem[pathlib.PurePosixPath(t).name]) == 1 else set())
+                else:
+                    srcs = names_in.get(t, set())
+                    if len(srcs) > 1:
+                        srcs = set()
+                for src in srcs:
+                    if src != rel:
+                        out[(rel, src)] += 1
+    return out
+
+
+def file_order(g, weight, copied=None):
+    """One order of the tree's files in which every file comes after what it imports, and a file that says it
+    copies from another comes after that one when the imports allow; among the ready files the least copy-like
+    and most used first."""
     def prio(rel):
         low = rel.lower()
         return (sum(low.count(m) for m in COPY_MARKS) + (1 if rel.startswith("RECOVERIES/") else 0),
                 -weight.get(rel, 0), rel)
-    indeg = {r: len(set(d for d in g[r] if d in g)) for r in g}
+    g = {r: set(d for d in ds if d in g) for r, ds in g.items()}
+    if copied:
+        up = closure_of(g)                               # what each file reaches by imports
+
+        def reaches(a, b):                               # a depends on b through g as it now stands
+            seen, todo = set(), [a]
+            while todo:
+                n = todo.pop()
+                if n == b:
+                    return True
+                if n not in seen:
+                    seen.add(n); todo.extend(g[n])
+            return False
+        for (rel, src), _ in sorted(copied.items(), key=lambda kv: (-kv[1], kv[0])):
+            if rel in g and src in g and src not in up[rel] and not reaches(src, rel):
+                g[rel].add(src)
+    indeg = {r: len(g[r]) for r in g}
     rev = collections.defaultdict(list)
     for r in g:
-        for d in set(g[r]):
-            if d in g:
-                rev[d].append(r)
+        for d in g[r]:
+            rev[d].append(r)
     heap = [(prio(r), r) for r in g if indeg[r] == 0]
     heapq.heapify(heap)
     order = {}
@@ -131,7 +184,17 @@ class Plan:
             if pop.tier[d["unit"]] == "research" and an.top(d):
                 rel = rel_of(pop.file[d["unit"]])
                 weight[rel] += sum(1 for j in an.users[d["i"]] if D[j]["unit"] != d["unit"])
-        self.order = file_order(self.g, weight)
+        names_in = collections.defaultdict(set)          # a declaration name or namespace -> the files declaring it
+        for d in D:
+            if pop.tier[d["unit"]] == "research" and an.top(d):
+                rel = rel_of(pop.file[d["unit"]])
+                parts = shown(d["name"]).split(".")
+                for k in range(2, len(parts) + 1):
+                    names_in[".".join(parts[:k])].add(rel)
+                if len(parts) > 1:
+                    names_in[".".join(parts[:-1])].add(rel)
+        self.copied = says_copied_from(tree.ROOT, list(self.g), names_in)
+        self.order = file_order(self.g, weight, self.copied)
         self.closure = closure_of(self.g)
         kinds = families.DEF_KINDS | {"theorem"}
         groups = collections.defaultdict(list)
