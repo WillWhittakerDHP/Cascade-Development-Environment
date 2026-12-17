@@ -428,7 +428,7 @@ theorem violation_of_failure (E : Set Hist) (hE : E ⊆ {x | x .m = true ∧ x .
   have := sound_chain ⟨Set.mem_univ x, hD⟩ (hE hx).1
   rw [(hE hx).2] at this; exact Bool.false_ne_true this
 
-/-- Receipt unknown. -/
+/-- Receipt unknown: the evidence with receipt withdrawn. -/
 def Eunk : Set Hist := {mk true true true false, mk true true false false}
 
 theorem Eunk_failure : Eunk ⊆ {x | x .m = true ∧ x .d = false} := by
@@ -492,14 +492,11 @@ theorem lost_command (E : Set Hist) (hE : ∀ x ∈ E, x .r = false) :
     simp only [called, hE x hx] at hc; exact Bool.false_ne_true hc
   exact ⟨h, met_of_neverArose _ h⟩
 
-/-- Evidence with receipt withdrawn. -/
-def Ewd : Set Hist := {mk true true true false, mk true true false false}
-
 /-- Withdrawing the evidence of receipt leaves the pump's duty undetermined; each case alone is
 never-arose or breached. -/
 theorem withdrawn_receipt :
-    Undetermined Ewd called delivered ∧
-      ∀ x ∈ Ewd, NeverArose {x} called ∨ Breached {x} called delivered := by
+    Undetermined Eunk called delivered ∧
+      ∀ x ∈ Eunk, NeverArose {x} called ∨ Breached {x} called delivered := by
   refine ⟨⟨?_, ?_, ?_⟩, ?_⟩
   · intro h; exact h (mk true true true false) (Or.inl rfl) (by simp [called])
   · intro h; exact (h (mk true true false false) (Or.inr rfl)).1 |> fun hc => by simp [called] at hc

@@ -73,12 +73,14 @@ theorem mixingClosed_of_reconstructs {Wh : Type x} {b₁ : X₁ → K} {b₂ : X
   show b₁ (π₁ w'') = b₁ (π₁ w)
   rw [h1]
 
-/-- Mixing closure implies reconstruction, when every present of each component is the reading of
-some larger present. -/
-theorem reconstructs_of_mixingClosed {Wh : Type x} {b₁ : X₁ → K} {b₂ : X₂ → K}
+/-- **Assembly adequacy = mixing closure at the boundary key** (for onto readings).  The new
+direction: mixing closure implies reconstruction, when every present of each component is the
+reading of some larger present. -/
+theorem reconstructs_iff_mixingClosed {Wh : Type x} {b₁ : X₁ → K} {b₂ : X₂ → K}
     {π₁ : Wh → X₁} {π₂ : Wh → X₂} (hm : ReadsMatch b₁ b₂ π₁ π₂)
-    (s₁ : ∀ x₁, ∃ w, π₁ w = x₁) (s₂ : ∀ x₂, ∃ w, π₂ w = x₂)
-    (hc : MixingClosed (fun w => b₁ (π₁ w)) π₁ π₂) : Reconstructs b₁ b₂ π₁ π₂ := by
+    (s₁ : ∀ x₁, ∃ w, π₁ w = x₁) (s₂ : ∀ x₂, ∃ w, π₂ w = x₂) :
+    Reconstructs b₁ b₂ π₁ π₂ ↔ MixingClosed (fun w => b₁ (π₁ w)) π₁ π₂ := by
+  refine ⟨mixingClosed_of_reconstructs hm, fun hc => ?_⟩
   intro x₁ x₂ hx
   obtain ⟨w, hw⟩ := s₁ x₁
   obtain ⟨w', hw'⟩ := s₂ x₂
@@ -89,13 +91,6 @@ theorem reconstructs_of_mixingClosed {Wh : Type x} {b₁ : X₁ → K} {b₂ : X
     exact h2
   obtain ⟨w'', _, h1, h2⟩ := hc w w' hk
   exact ⟨w'', h1.trans hw, h2.trans hw'⟩
-
-/-- **Assembly adequacy = mixing closure at the boundary key** (for onto readings). -/
-theorem reconstructs_iff_mixingClosed {Wh : Type x} {b₁ : X₁ → K} {b₂ : X₂ → K}
-    {π₁ : Wh → X₁} {π₂ : Wh → X₂} (hm : ReadsMatch b₁ b₂ π₁ π₂)
-    (s₁ : ∀ x₁, ∃ w, π₁ w = x₁) (s₂ : ∀ x₂, ∃ w, π₂ w = x₂) :
-    Reconstructs b₁ b₂ π₁ π₂ ↔ MixingClosed (fun w => b₁ (π₁ w)) π₁ π₂ :=
-  ⟨mixingClosed_of_reconstructs hm, reconstructs_of_mixingClosed hm s₁ s₂⟩
 
 /-- A boundary that determines the larger present (injective key on larger presents) reconstructs. -/
 theorem mixingClosed_of_injective {Wh : Type x} {key : Wh → K} (π₁ : Wh → X₁) (π₂ : Wh → X₂)

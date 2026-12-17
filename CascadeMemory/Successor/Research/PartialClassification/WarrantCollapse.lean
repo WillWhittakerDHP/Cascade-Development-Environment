@@ -87,24 +87,16 @@ theorem restrict_keeps_warrant_unsound :
 variable {ι α : Type*}
 
 
-/-- With a single coordinate, every question is marginally adequate. -/
+/-- With a single coordinate, every question is marginally adequate: every set of one-coordinate
+profiles is mix-closed, so this is `marginalAdequate_of_mixClosed`. -/
 theorem adequate_of_unique [Unique ι] (q : (ι → α) → Prop) : MarginalAdequate q := by
-  intro Γ Γ' h
-  have hΓ : Γ = Γ' := by
-    ext x
-    have hx := h default
-    constructor
-    · intro hx'
-      have : x default ∈ marg Γ' default := hx ▸ ⟨x, hx', rfl⟩
-      obtain ⟨y, hy, hyx⟩ := this
-      have : y = x := funext fun i => by rw [Subsingleton.elim i default]; exact hyx
-      exact this ▸ hy
-    · intro hx'
-      have : x default ∈ marg Γ default := hx.symm ▸ ⟨x, hx', rfl⟩
-      obtain ⟨y, hy, hyx⟩ := this
-      have : y = x := funext fun i => by rw [Subsingleton.elim i default]; exact hyx
-      exact this ▸ hy
-  rw [hΓ]
+  classical
+  refine PartialClassification.Marginals.marginalAdequate_of_mixClosed fun x y z hx hy hz => ?_
+  have key : ∀ w : ι → α, z default = w default → z = w := fun w h =>
+    funext fun i => by rw [Subsingleton.elim i default]; exact h
+  rcases hz default with h | h
+  · rw [key x h]; exact hx
+  · rw [key y h]; exact hy
 
 /-- Entry granularity: "the bearer is in exactly one of two classes". -/
 def exactlyOne (x : Fin 2 → Bool) : Prop := x 0 ≠ x 1

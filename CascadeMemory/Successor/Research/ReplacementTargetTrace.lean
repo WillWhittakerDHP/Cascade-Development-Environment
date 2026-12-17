@@ -274,10 +274,6 @@ theorem translate_eq_iff (w : List (Letter R K V)) (o o' : R → K) :
       simp only [translate, S, List.cons.injEq, Letter.rep.injEq, and_true, ih,
         Set.mem_insert_iff, forall_eq_or_imp]
 
-theorem translate_eq_of_agree (w : List (Letter R K V)) (o o' : R → K)
-    (h : ∀ r ∈ S w, o r = o' r) : translate w o = translate w o' :=
-  (translate_eq_iff w o o').mpr h
-
 /-- Translation and target trace carry the same information. -/
 theorem translate_eq_iff_targetTrace_eq (w : List (Letter R K V)) (σ σ' : Config R K V) :
     translate w σ.occ = translate w σ'.occ ↔ targetTrace w σ = targetTrace w σ' := by
