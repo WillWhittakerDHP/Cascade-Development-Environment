@@ -12,6 +12,8 @@ Rigor is what the work should arrive at, not a condition every step must already
 
 Most of what a development needs may already be in the corpus or the foundation under another name. `search_theorems` finds statements by name, by statement or docstring text, and by shape (`match="shape"` finds statements of the same form). The Loogle index of our own compiled mathematics finds them by the constants and patterns they mention, alongside Mathlib search. `trace_dependencies` follows proofs as well as statements, in both directions. The generated views show a declaration with its hypotheses, users, limits and applications; the scope view of a theorem lists the limits on each of its hypotheses, and the view of a witness lists everything it defeats or separates. Reuse a construction that serves rather than writing a near copy, and reuse a witness rather than building another.
 
+Whether a definition or statement already exists under another name, and where its family of equivalents stands, is one read-only call: `python_script` with `CascadeMemory/consolidation/existing.py` ([existing mathematics](../.claude/specialists/EXISTING_MATHEMATICS.md)).
+
 A search hit, an equal printed type or a structural lead does not establish a relationship. `search_theorems(match="related")` and `sweep_candidates` propose statements that may generalize, specialize or duplicate one another; the mathematical argument settles what they are. When how a body of mathematics is built becomes a question of its own, the [architect](../.claude/agents/cascade-architect.md) can trace it, compare arguments or find the smallest entry for an application.
 
 ## Compare formulations

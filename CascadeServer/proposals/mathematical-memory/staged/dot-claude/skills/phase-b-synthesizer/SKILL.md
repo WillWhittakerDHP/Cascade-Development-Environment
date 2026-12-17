@@ -77,6 +77,7 @@ You also call the research server's tools yourself, for the quick reads that ori
 | The commission | `commission_status`, `participant_issue`, `return_file` (your return, or a specialist's report under its ID), `return_mark`, `commission_stop` |
 | Orientation | `lab_status`, `get_active_foundation` |
 | Finding mathematics | `search_theorems` (by name, `match="statement"` or `"docstring"`, `match="shape"`, `match="related"`), `sweep_candidates`, `search`, `inspect_definition`, `trace_dependencies`, `compare_versions`, `compare_unfolded`, `find_related_mathlib_results`, `source_list`, `source_read`, `fetch`, and the generated views |
+| Existing mathematics | `python_script` with `CascadeMemory/consolidation/existing.py`: `["name", DECLARATION]` or `["file", PATH]` says whether a definition or statement already exists under another name; read-only ([existing mathematics](../../specialists/EXISTING_MATHEMATICS.md)) |
 | Lean | `workspace_create`, `workspace_list`, `file_write`, `file_read`, `file_list`, `lean_check`, `lean_snippet`, `evaluate_expression`, `inspect_proof_goals`, `beam` (operations listed by `beam_tools`), `lake` |
 | Lab instruments | `lab`, `experiment_with_histories`, `python_script` |
 | Case bank | `bank_catalogue`, `bank_find`, `bank_open`, `bank_draw`, `bank_add`, `bank_exposure`, `bank_status`, `retrieve_draw`, `inspect_sampling_provenance`, `bank_seal` |

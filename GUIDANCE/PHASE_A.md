@@ -56,6 +56,8 @@ The [Lab capability directory](../CascadeLab/CAPABILITIES.md) describes the avai
 
 The [inheritance tools](../CascadeLab/docs/INHERITANCE_REVIEWER.md) help locate earlier statements, passages and proof dependencies in the adopted foundation, and in an earlier one when asked explicitly. A lookup hit, import or equal printed type does not establish a mathematical relationship. Distinguish direct proof reuse from specialization, a new proof of the same statement and an analogue. A source-bound trace can make an important connection reproducible when useful.
 
+Before introducing a definition, you can ask whether Cascade's Lean, research included, already has it under another name: `python_script` with `CascadeMemory/consolidation/existing.py` and `["name", …]` or `["file", …]`, read-only ([existing mathematics](../.claude/specialists/EXISTING_MATHEMATICS.md)).
+
 A missing instrument may justify an isolated [Lab extension](../CascadeLab/PROCEDURE.md). Keep the mathematical need visible and reuse existing capabilities. Native mathematics remains usable without the Lab. Technical maintenance rules govern tool changes; they do not prescribe the investigation.
 
 Use subagents for focused investigations within the larger inquiry: developing a substantial rival account, learning a theory, examining inheritance, constructing mathematics or challenging an interpretation. Give them enough of the question and source to form their own views and to discover that their starting questions need to change. Separate contexts and independent case draws help different assumptions come into view. A critic can develop new mathematics, agree with a result, or show that the framing itself needs to change.

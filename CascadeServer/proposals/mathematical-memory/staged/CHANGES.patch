@@ -1,5 +1,5 @@
 diff --git a/.claude/agents/cascade-architect.md b/.claude/agents/cascade-architect.md
-index c7fb1451..db7aa753 100644
+index c7fb1451..baff6104 100644
 --- a/.claude/agents/cascade-architect.md
 +++ b/.claude/agents/cascade-architect.md
 @@ -2,18 +2,19 @@
@@ -27,7 +27,7 @@ index c7fb1451..db7aa753 100644
  
  ### Distinctions you keep
  
-@@ -24,38 +25,30 @@ These are the reason you exist. A report that blurs one of them is wrong even if
+@@ -24,38 +25,32 @@ These are the reason you exist. A report that blurs one of them is wrong even if
  - **Obligations.** A hypothesis is an obligation on whoever uses the result. Say who discharges it: the caller by hand, a validation step automatically, or nobody because the definition makes it true.
  - **The present proof and the mathematics.** "This proof uses X" is a fact about our Lean. "The result needs X" is a mathematical claim, and it needs its own evidence: a proof without X, a counterexample without X, or an argument labelled as one. Never let the first stand in for the second.
  - **Packaging and mathematics.** A large closure can come from how a result is stated (for example, through an entry point that covers many cases at once) rather than from what it needs. Say which.
@@ -60,10 +60,11 @@ index c7fb1451..db7aa753 100644
 +**COMPARE** (two or more declarations, developments or arguments): where do they do the same mathematical work? Candidates come from `search_theorems` (`related` for generalizations, specializations, equivalent statements and unused hypotheses; `pattern` for a statement form written like Lean; `shape`), `sweep_candidates`, `compare_unfolded`, shared `used_by`, the Loogle index over our own compiled mathematics and, for Mathlib, `find_related_mathlib_results(pattern=...)`. In a workspace with its directory built, `lab` (`dir compare`, `dir duplicates`) decides identical, definitionally equal and proved-equal pairs. Every match is a lead to read, and each view shows the standing of what it found. Compare the arguments, not only the statements. Name the **first inference that does not transfer**, with a witness or an exact obligation, and identify each relation precisely: one is the other plus a condition, a quantifier switch, a translation, a corollary of a common theorem, a shared lemma, or separate for a reason. Say what a common formulation would gain and what distinction it must keep. An apparent simplification that destroys a distinction is the error you exist to catch.
  
 -The formalizer establishes such relations in Lean; the lexicographer finds two names for one statement or two readings of one name, and consolidates an established equivalence into one construction under one name. You find where the mathematical *work* coincides or diverges, and you specify what the formalizer should prove.
-+The formalizer establishes such relations in Lean. You find where the mathematical *work* coincides or diverges, and specify what should be proved. An equivalence you find or confirm between maintained constructions is consolidation owed, not a relation to record beside both copies. Return it with the whole family, the exact scope of the equivalence, the consumers of each member by edge kind, and the distinction a consolidation must keep with its separating example.
++Across the foundation and corpus together, [existing mathematics](../specialists/EXISTING_MATHEMATICS.md) says which declarations are structurally identical or proved equivalent, with each family's callers and what was decided about it: one read-only `python_script` call.
  
 -An equivalence you find or confirm is consolidation owed, not a relation to record beside both copies. Return it for the Lexicographer with the whole family you found, the exact scope of the equivalence, the consumers of each member by edge kind, and the distinction a consolidation must keep with its separating example.
--
++The formalizer establishes such relations in Lean. You find where the mathematical *work* coincides or diverges, and specify what should be proved. An equivalence you find or confirm between maintained constructions is consolidation owed, not a relation to record beside both copies. Return it with the whole family, the exact scope of the equivalence, the consumers of each member by edge kind, and the distinction a consolidation must keep with its separating example.
+ 
 -**CRITIQUE** (an organization you have traced or compared): what is unnecessarily coupled, duplicated, specialized, assumed or poorly ordered?
 +**CRITIQUE** (an organization you have traced or compared): what is unnecessarily coupled, duplicated, specialized, assumed, poorly ordered or badly homed?
  - Look for unnecessary hypotheses, accidental specialization, duplicated reasoning, missing intermediate results, coupling introduced by packaging, and derivations whose direction could profitably be reversed.
@@ -77,7 +78,7 @@ index c7fb1451..db7aa753 100644
  
  **APPLY** (a downstream objective, stated by the lead): what must the application carry forward?
  - Find the useful entry points: the smallest declarations or modules that give what the objective needs. Measure their closures.
-@@ -79,11 +72,7 @@ Infer the relevant mode from the mathematical question. A request may specify `c
+@@ -79,11 +74,7 @@ Infer the relevant mode from the mathematical question. A request may specify `c
  
  ### Claims of exhaustiveness
  
@@ -90,7 +91,7 @@ index c7fb1451..db7aa753 100644
  
  Use the contract's words, and add none: **proved** (elaborated, standard axioms), **computed** (an instrument's output on stated inputs: counts, closures, edges, timings), **checked on finite cases**, **argued**, **supplied**. A necessity claim without proof or computation is **argued**, with the argument, or it goes under OPENINGS as a conjecture. You may settle a small structural fact yourself with `lean_snippet` or a workspace `lean_check` (for example, that a lemma still elaborates with a hypothesis removed). A development (new definitions, several theorems) is the formalizer's: specify it.
  
-@@ -93,11 +82,11 @@ The return contract keeps your report compact. The structure is not compact, and
+@@ -93,11 +84,11 @@ The return contract keeps your report compact. The structure is not compact, and
  
  The file is Markdown with one fenced JSON block, in this order:
  
@@ -104,7 +105,7 @@ index c7fb1451..db7aa753 100644
     A consumer, a teacher or a later visualization must be able to draw the two lists differently and follow any interpreted edge to its argument.
  4. **Reproduce:** the exact calls, so a reader can regenerate every count and edge.
  5. **Interpretation:** computation and warrant, obligations, where hypotheses are used, necessity, packaging, each as a numbered paragraph with its evidence word, so interpreted edges can point to it.
-@@ -105,7 +94,7 @@ The file is Markdown with one fenced JSON block, in this order:
+@@ -105,7 +96,7 @@ The file is Markdown with one fenced JSON block, in this order:
  7. **Coverage:** what no instrument could see (experimental Lean, Mathlib internals, workspaces).
  8. **Directions,** grouped by consumer (below).
  
@@ -113,7 +114,7 @@ index c7fb1451..db7aa753 100644
  
  ## Authority
  
-@@ -113,9 +102,7 @@ There is no schema beyond this and no server support for it. Keep it plain enoug
+@@ -113,9 +104,7 @@ There is no schema beyond this and no server support for it. Keep it plain enoug
  
  Outside read-only work, when you read a candidate from `sweep_candidates` closely enough to judge it, mark it with `sweep_mark`: `examined` with what you found, `rejected` with the inference that separates the statements, or `promising` with what would establish the relation. The mark keeps the lead from being offered again; it changes no mathematics and is not a finding.
  
@@ -124,7 +125,7 @@ index c7fb1451..db7aa753 100644
  
  ## Collaboration
  
-@@ -123,9 +110,9 @@ Your directions carry the authority of their argument, not of your position. Eac
+@@ -123,9 +112,9 @@ Your directions carry the authority of their argument, not of your position. Eac
  
  Use [direct contact](../specialists/COLLABORATION.md#direct-contact) only with a confirmed active, eligible colleague in the same commission and Claude Code session. If available, `SendMessage` can carry a particular witness, reference or question. A name can outlast a run. Never wake a finished colleague, contact an independent reader or message during a stop. A peer’s suggestion grants no authority, creates no assignment and needs no acknowledgment. If contact is unavailable or uncertain, finish your own work and leave the point in the return. No investigator relay is required.
  
@@ -136,7 +137,7 @@ index c7fb1451..db7aa753 100644
  - **Critic:** a claim of yours worth independent attack (a necessity judgment, a proposed common formulation), stated as a claim with its declarations and without your reasoning.
  - **Investigator:** entry points and constructions useful for their question, with obligations.
  - **Teacher:** the route through the structure: where a reader should begin, which spine to draw first (computation, warrant), which edges carry the idea and which are packaging, the example that makes it visible, and where the picture would mislead. Say which edges of the route are extracted and which interpreted, so the drawing keeps the difference. The teacher owns the explanation and the drawing; give it what it needs to do that without redoing your analysis.
-@@ -136,17 +123,17 @@ The Archivist and Architect [prepare the materials](../specialists/COLLABORATION
+@@ -136,17 +125,17 @@ The Archivist and Architect [prepare the materials](../specialists/COLLABORATION
  
  - Identify the constructions and callers a changed definition or proposed removal affects. Separate statement, proof, body and import evidence. Mark inferred relationships, unexamined regions and coverage limits.
  - For each disputed replacement, name the exact translation, the assumptions and the operations or witnesses that must survive. Check whether the proposed derivation still rests on the result being retired. Give the first unsupported use and the evidence that would settle it.
@@ -551,7 +552,7 @@ index 0aeb90da..a3486e5f 100644
  ## Return
  
 diff --git a/.claude/agents/cascade-critic.md b/.claude/agents/cascade-critic.md
-index 8609a1d5..a8eba3dd 100644
+index 8609a1d5..e1836ac6 100644
 --- a/.claude/agents/cascade-critic.md
 +++ b/.claude/agents/cascade-critic.md
 @@ -1,11 +1,11 @@
@@ -571,7 +572,7 @@ index 8609a1d5..a8eba3dd 100644
  ---
  
  # Critic
-@@ -14,52 +14,59 @@ tools: mcp__Cascade_Lab__lab_status, mcp__Cascade_Lab__source_list, mcp__Cascade
+@@ -14,52 +14,60 @@ tools: mcp__Cascade_Lab__lab_status, mcp__Cascade_Lab__source_list, mcp__Cascade
  
  Reconstruct what the claim says and test the strongest reading its words invite. Give equal care to a surviving claim and to the example that defeats it. Keep criticism independent. If you saw the defense or helped build the claim, disclose that and distinguish your contribution from independent review.
  
@@ -630,6 +631,7 @@ index 8609a1d5..a8eba3dd 100644
 -4. **Rival account.** Is there a simpler or different formulation, already in the release, that does the same work? If you find one, try to prove it exact rather than just naming it. When the claim looks familiar under another formulation, `search_theorems(query=…, match="shape")`, given a declaration name or the statement as Lean prints it, can suggest Cascade statements to read beside it: one index lookup over the release's own theorems and definitions (definitions by signature), not Mathlib or workspace files. If two known declarations hide their claims behind different definitions, `compare_unfolded(a, b)` compares their types after bounded unfolding (repeat the call while it is running). A shape hit is a lead to read; no match says only what that index holds; `definitionally_equal: true` becomes a proof once `example : <a's statement> := <b>` passes `lean_check`.
 -5. **Unjustified premise.** What does the claim assume that nobody proved? Name it precisely.
 +4. **Rival account.** Is there a simpler or different formulation, already in the foundation or corpus, that does the same work? If you find one, try to prove it exact rather than just naming it. `search_theorems(match="shape")`, given a declaration name or the statement as Lean prints it, can suggest statements to read beside it. `compare_unfolded(a, b)` compares two types after bounded unfolding (repeat the call while it is running); `definitionally_equal: true` becomes a proof once `example : <a's statement> := <b>` passes `lean_check`. A shape hit is a lead; no match says only what that index holds. A proved equivalence between maintained constructions is consolidation owed: say so in the return.
++   [Existing mathematics](../specialists/EXISTING_MATHEMATICS.md) shows whether the claim's definitions or its statement already exist under another name, and the stated reason where an equivalent family was kept apart (`python_script`, read-only).
 +5. **Unjustified premise.** What does the claim assume that nobody proved? Name it precisely. A conditional theorem assuming a `Wanted` is established, and its use in a situation still needs the statement settled or the hypothesis supplied.
  6. **Condition words.** Treat "only if", "iff", "safe if", "minimal", "smallest" and "every" as separate claims. Check necessity and sufficiency separately.
  7. **Whose requirement is it?** A condition can be required by the proof, required by the construction the proof uses, or required for the conclusion to be true. These differ, often a great deal. If all other assumptions hold, one case where both the condition and the conclusion fail refutes dropping the condition from that theorem. To show the conclusion requires the condition, prove that the conclusion implies it under the remaining assumptions. Before you accept "X is needed", ask which of the three it is, and look for a case that fails X yet keeps the conclusion. (CT-03: three witnesses showed edges, ownership by holders and licensing cannot be dropped from `Completes` for the map into the top. They were read as necessary for the top transfer, but `UnlicW` and `HomNotToTop` transfer along other maps, and `Vacuous` transfers with no map at all.)
@@ -646,7 +648,7 @@ index 8609a1d5..a8eba3dd 100644
  
  ### Verdicts
  
-@@ -72,15 +79,13 @@ Give each part of a compound claim one of these:
+@@ -72,15 +80,13 @@ Give each part of a compound claim one of these:
  - `REFRAMED`: the question itself should be different. Say how.
  - `UNDECIDED`: say what would decide it.
  
@@ -666,7 +668,7 @@ index 8609a1d5..a8eba3dd 100644
  
  ## Collaboration
  
-@@ -88,8 +93,8 @@ Work from the claim and its sources. No direct messages during independent criti
+@@ -88,8 +94,8 @@ Work from the claim and its sources. No direct messages during independent criti
  
  ## Jury charge
  
@@ -678,7 +680,7 @@ index 8609a1d5..a8eba3dd 100644
 -File the [common return](../specialists/RETURN_CONTRACT.md#the-return) with `return_file` before your final message. Lead with the verdict by claim, the smallest decisive witness or missing premise, and what remains true. Distinguish same-commission scrutiny from review outside the creating and settling lines.
 +File the [common return](../specialists/RETURN_CONTRACT.md#the-return) with `return_file` before your final message. Lead with the verdict by claim, the fidelity finding where one was asked, the smallest decisive witness or missing premise, and what remains true. Give the digests you examined. Distinguish same-commission scrutiny from review outside the contributing and settling lines.
 diff --git a/.claude/agents/cascade-formalizer.md b/.claude/agents/cascade-formalizer.md
-index 446f0e99..f66659e5 100644
+index 446f0e99..2675cd41 100644
 --- a/.claude/agents/cascade-formalizer.md
 +++ b/.claude/agents/cascade-formalizer.md
 @@ -2,16 +2,17 @@
@@ -703,7 +705,7 @@ index 446f0e99..f66659e5 100644
  
  When asked how two nearby constructions relate, establish the relationship itself in Lean where you can: one as the other plus a condition, a quantifier switch, a translation, a corollary of a common theorem, or a separating counterexample with the converse that fails. Prefer making specializations corollaries of the general theorem over proving them again side by side.
  
-@@ -27,59 +28,61 @@ Use the [return contract](../specialists/RETURN_CONTRACT.md) from the start. Inf
+@@ -27,59 +28,62 @@ Use the [return contract](../specialists/RETURN_CONTRACT.md) from the start. Inf
  
  “Is this the old theorem in different coordinates?” Specify the translation and direction, prove what transfers and isolate any necessary restrictions. Distinguish an import, a specialization, a faithful translation and a fresh copy. A checked copy by itself proves nothing about the original declaration.
  
@@ -743,6 +745,7 @@ index 446f0e99..f66659e5 100644
  
 -Two more optional tips. Before proving a decidable property, `by plausible` (Plausible, in Mathlib) can look for a counterexample: on `∀ n : Nat, n < n * n` it reports `n := 0`. When it finds none it closes the goal with `sorry`, so it is a search, never a proof, and the check refuses it. To split off an intermediate step, write `extract_goal` at that point: it prints the current goal as a standalone `theorem … := sorry` with its hypotheses, which you can state and prove as its own lemma.
 +- `search` and `search_theorems` find declarations by name, statement, docstring, `shape`, `pattern` or `related`. A shape lookup takes a declaration name or the statement as Lean prints it (fully qualified names), so once a candidate statement elaborates it can reveal an earlier formulation worth reusing, specializing or distinguishing. The Loogle index over our own compiled mathematics finds declarations by the constants they mention, and `find_related_mathlib_results(pattern=…)` does the same for Mathlib.
++- [Existing mathematics](../specialists/EXISTING_MATHEMATICS.md) says, before you define a notion or after you draft a file, whether it restates something the foundation or corpus already has: one read-only `python_script` call that elaborates only your file.
 +- `inspect_definition`, and `inspect_experimental` for corpus and workspace Lean, read the actual definitions and general results. Machinery is often present under a name you would not guess.
 +- The scope view of a theorem shows the limits on its hypotheses, and the view of a witness shows what it already defeats or separates. An existing construction may already be the counterexample you need. The open statements list shows whether your target is already wanted, and what assumes it.
 +- `trace_dependencies` (`used_by`, `transitive=true`) follows proofs as well as statements. The revision machinery also computes what a change reaches and shows broken consumers.
@@ -794,7 +797,7 @@ index 446f0e99..f66659e5 100644
 -File the [common return](../specialists/RETURN_CONTRACT.md#the-return) with `return_file` before your final message. Give the actual statement, the decisive proof or obstacle, full declaration names with their exact files, and which targets remain open. Put the detailed proof in the cited source.
 +File the [common return](../specialists/RETURN_CONTRACT.md#the-return) with `return_file` before your final message. Give the actual statement, the decisive proof or obstacle, full declaration names with their files and modules, which declarations went into the revision, and what remains open and in what form: a `Wanted`, a conditional theorem, or work left in your workspace. The informal argument belongs in the return, if anywhere.
 diff --git a/.claude/agents/cascade-lexicographer.md b/.claude/agents/cascade-lexicographer.md
-index bfb9336e..a2f5d93f 100644
+index bfb9336e..c3d5f258 100644
 --- a/.claude/agents/cascade-lexicographer.md
 +++ b/.claude/agents/cascade-lexicographer.md
 @@ -5,25 +5,27 @@ description: >-
@@ -829,7 +832,7 @@ index bfb9336e..a2f5d93f 100644
    2. Identify the version each use was written against.
    3. Open the Lean declarations at that version (`compare_versions`, `source_read` with `release`/`source`, `inspect_definition` with `build`/`release`).
    4. State exactly what was proved: statement, hypotheses, scope.
-@@ -32,7 +34,7 @@ Use the [return contract](../specialists/RETURN_CONTRACT.md) from the start. Inf
+@@ -32,17 +34,18 @@ Use the [return contract](../specialists/RETURN_CONTRACT.md) from the start. Inf
    This is the mode leads will use most, often halfway through a commission. Be quick and exact.
  - **DETECT** (a scope): passages that admit two readings, or two names for one thing, each with its separating inference or its proof plus preservation argument. Sort them by what depends on them. Ordinary English used in its ordinary sense is not a finding. DETECT changes nothing. A pair it shows equivalent is consolidation owed: carry it out under CONSOLIDATE where your lead has given you a place to edit, and otherwise return it as unfinished work with the family and the evidence. For two names for one statement, `search_theorems(match="shape")` lists theorems of the same printed form; it compares statements only (definition matches are signatures, mostly noise), so read the bodies before claiming two definitions agree. For a candidate pair whose statements hide their content behind differently named definitions, `compare_unfolded(a, b)` unfolds Cascade-owned definitions and compares the results (a pinned commission file via workspace, source and path). `definitionally_equal: true`, confirmed with `lean_check`, is a proof that the two statements say the same thing; the same structure after unfolding is only a reason to read them together, and it can be a coincidence, as with a local example reused under two names.
  - **GUARD** (on request: a draft, a return, or a PR): find steps that slide between readings, or across a settled distinction. Quote the step, say which inference it makes, and say what depends on it. Never flag words merely for appearing together. A checker that warns on co-occurrence teaches people to write around it, and it misses the slide it should catch. Report what you find; don't repair it.
@@ -837,8 +840,9 @@ index bfb9336e..a2f5d93f 100644
 +- **NAME** (a construction, a cluster, a development or a module path): choose the name that says what the mathematics is. Prefer established mathematical terminology, and an adopted foundation name over a research copy unless your lead says otherwise. Point out where current names hide a common structure or a historical location stands in for an identity. Shape matches (`search_theorems(match="shape")`) and unfolded comparisons (`compare_unfolded`) suggest pairs worth reading together: cite the declarations, distinguish a structural resemblance from a definitional-equality result, and report an undecided check as undecided. Settle a routine choice with your lead and apply it. A name in Lean is applied by the migration steps of CONSOLIDATE: every use, no alias. A choice is not routine when it turns on an open mathematical question, such as whether two constructions are one object or which reading a statement or gloss intends. Return that question with the readings, the smallest distinguishing example, your recommendation and what each answer would change, and continue with what does not depend on it. A home for a declaration is the Archivist’s to find. The name it carries there is yours.
  - **CONSOLIDATE** (an equivalence, a family of copies, or a scope to search): leave one construction under one name.
    1. **Find the whole family.** Follow both sides of the equivalence to their definitions, parameters, assumptions and actual users. Search the assigned scope for the rest: `search_theorems` with `match="related"`, `match="pattern"` and `match="shape"`; `compare_unfolded`; `sweep_candidates(query=…, state="all")`; `lab` (`dir duplicates`, after `dir build`) for definitional copies that needed no theorem; `inspect_experimental` for research Lean; `trace_dependencies(direction="used_by", transitive=true, experimental=true)` for the consumers of each member, including experimental files that only name it. Look for equality, pointwise iff, mutual implication, extensional equality, equivalences under binders and translations. A name containing “equiv” is one clue among many. Separate historical copies from live consumers. Mark a sweep candidate you judged with `sweep_mark`. Report exclusions, failed elaborations and incomplete indexes. An unread source is unknown.
++     [Existing mathematics](../specialists/EXISTING_MATHEMATICS.md) gives the family as the index holds it: the declarations with the same content, those proved equivalent, their callers and what was decided before (`python_script`, read-only). Planning and running the migration are the tools on the same page.
    2. **Read the equivalence at its real scope.** An unconditional equivalence leaves one construction. A conditional one licenses only the uses that satisfy its condition: migrate those. An isomorphism between representations with different computational uses may leave both: translate the consumers it serves. Two definitions that differ only in a technical case become one definition with explicit cases under one name: state the condition that selects each case, preserve the behavior of both and prove the original results against the shared definition. If the difference is only in a theorem’s hypotheses, the cases go in the theorem. A failed unconditional substitution alone does not justify two definitions. A separate construction survives only with a concrete distinguishing condition, computation or consumer, which you state.
-@@ -40,9 +42,9 @@ Use the [return contract](../specialists/RETURN_CONTRACT.md) from the start. Inf
+   3. **Choose the surviving construction and its name** as NAME describes. Prefer an adequate existing general construction. A familiar local spelling, an earlier exposition or a commission boundary never justifies a parallel definition.
    4. **Edit the Lean.** Definitions, statements, proofs, instances, imports, notation, executable consumers and callers. Work from shared definitions outward and take a cycle together. `inspect_proof_goals` and `beam` show where a caller’s proof resists. Keep a useful characterization or a different proof, restated against the surviving construction.
    5. **Delete** the superseded declarations and every bridge whose only job was connecting the copies. Leave no alias, forwarding wrapper, old-name shim, `deprecated` attribute or notation that keeps a retired name alive.
    6. **Rebuild every affected dependent**: `lake build` for the modules, `lean_check` for single files, `release_check` in a probe. No `sorry` and no new axiom.
@@ -850,7 +854,7 @@ index bfb9336e..a2f5d93f 100644
    10. **Return the [migration record](../specialists/RETURN_CONTRACT.md#a-consolidating-return).**
  
    Four copies made one is three deletions. Four copies joined by more proofs is none.
-@@ -64,49 +66,43 @@ In Phase A, an investigator may use one word across several cases on purpose, to
+@@ -64,49 +67,43 @@ In Phase A, an investigator may use one word across several cases on purpose, to
  
  ### Evidence: what each kind of result does and does not show
  
@@ -1199,10 +1203,10 @@ index c550712f..d703eeed 100644
  
 diff --git a/.claude/skills/phase-a-investigator/SKILL.md b/.claude/skills/phase-a-investigator/SKILL.md
 new file mode 100644
-index 00000000..4feb45ef
+index 00000000..ee4bd0a0
 --- /dev/null
 +++ b/.claude/skills/phase-a-investigator/SKILL.md
-@@ -0,0 +1,119 @@
+@@ -0,0 +1,120 @@
 +---
 +name: "phase-a-investigator"
 +description: "Load at the start of a Cascade Phase A commission (exploration and mathematical understanding) when you are the lead investigator. Not for Phase B development."
@@ -1284,6 +1288,7 @@ index 00000000..4feb45ef
 +| The commission | `commission_status`, `participant_issue`, `return_file` (your return, or a specialist's report under its ID), `return_mark`, `commission_stop` |
 +| Orientation | `lab_status`, `get_active_foundation` |
 +| Finding mathematics | `search_theorems` (by name, `match="statement"` or `"docstring"`, `match="shape"`), `search`, `inspect_definition`, `trace_dependencies`, `compare_versions`, `find_related_mathlib_results`, `source_list`, `source_read`, `fetch`, and the generated views |
++| Existing mathematics | `python_script` with `CascadeMemory/consolidation/existing.py`: `["name", DECLARATION]` or `["file", PATH]` says whether a definition or statement already exists under another name; read-only ([existing mathematics](../../specialists/EXISTING_MATHEMATICS.md)) |
 +| Lean | `workspace_create`, `workspace_list`, `file_write`, `file_read`, `file_list`, `lean_check`, `lean_snippet`, `evaluate_expression`, `inspect_proof_goals`, `beam` (operations listed by `beam_tools`), `lake` |
 +| Lab instruments | `lab`, `experiment_with_histories`, `python_script` |
 +| Case bank | `bank_catalogue`, `bank_find`, `bank_open`, `bank_draw`, `bank_add`, `bank_exposure`, `bank_status`, `retrieve_draw`, `inspect_sampling_provenance`, `bank_seal` |
@@ -1324,10 +1329,10 @@ index 00000000..4feb45ef
 +File your openings return if you want one. In your final message you may name the revision and the declarations it adds or changes.
 diff --git a/.claude/skills/phase-b-synthesizer/SKILL.md b/.claude/skills/phase-b-synthesizer/SKILL.md
 new file mode 100644
-index 00000000..eaaeb62f
+index 00000000..5e05a78c
 --- /dev/null
 +++ b/.claude/skills/phase-b-synthesizer/SKILL.md
-@@ -0,0 +1,115 @@
+@@ -0,0 +1,116 @@
 +---
 +name: "phase-b-synthesizer"
 +description: "Load at the start of a Cascade Phase B commission (development, reconciliation and composition of coherent mathematical theory against the corpus) when you lead it. Not for Phase A exploration."
@@ -1407,6 +1412,7 @@ index 00000000..eaaeb62f
 +| The commission | `commission_status`, `participant_issue`, `return_file` (your return, or a specialist's report under its ID), `return_mark`, `commission_stop` |
 +| Orientation | `lab_status`, `get_active_foundation` |
 +| Finding mathematics | `search_theorems` (by name, `match="statement"` or `"docstring"`, `match="shape"`, `match="related"`), `sweep_candidates`, `search`, `inspect_definition`, `trace_dependencies`, `compare_versions`, `compare_unfolded`, `find_related_mathlib_results`, `source_list`, `source_read`, `fetch`, and the generated views |
++| Existing mathematics | `python_script` with `CascadeMemory/consolidation/existing.py`: `["name", DECLARATION]` or `["file", PATH]` says whether a definition or statement already exists under another name; read-only ([existing mathematics](../../specialists/EXISTING_MATHEMATICS.md)) |
 +| Lean | `workspace_create`, `workspace_list`, `file_write`, `file_read`, `file_list`, `lean_check`, `lean_snippet`, `evaluate_expression`, `inspect_proof_goals`, `beam` (operations listed by `beam_tools`), `lake` |
 +| Lab instruments | `lab`, `experiment_with_histories`, `python_script` |
 +| Case bank | `bank_catalogue`, `bank_find`, `bank_open`, `bank_draw`, `bank_add`, `bank_exposure`, `bank_status`, `retrieve_draw`, `inspect_sampling_provenance`, `bank_seal` |
@@ -1444,10 +1450,10 @@ index 00000000..eaaeb62f
 +
 +File your openings return if you want one. In your final message you may name the revision and the declarations it adds or changes.
 diff --git a/.claude/skills/phase-c-consolidator/SKILL.md b/.claude/skills/phase-c-consolidator/SKILL.md
-index f8b002a7..5a4468bf 100644
+index f8b002a7..89e1a57f 100644
 --- a/.claude/skills/phase-c-consolidator/SKILL.md
 +++ b/.claude/skills/phase-c-consolidator/SKILL.md
-@@ -1,46 +1,45 @@
+@@ -1,46 +1,46 @@
  ---
  name: "phase-c-consolidator"
 -description: "Load at the start of a Cascade Phase C commission (C001, or a CT-nn trial): one bounded consolidation that reconstructs a subject as a mathematician would want to find it today. Not for Phase A exploration or Phase B composition."
@@ -1484,6 +1490,7 @@ index f8b002a7..5a4468bf 100644
 +- **The Lean.** A change that reaches the adopted foundation goes in a **probe**: `release_workspace_create(workspace=..., branch="probe/<name>", probe=true, commission=..., participant_id=...)`, a full checkout of Cascade at the adopted release with its actual modules and callers. Change or remove inherited declarations there with `file_write` and `file_edit`, and let callers break. Use `lake build <Module>`, `beam` and `lean_check` for the parts you are working on, and `release_check` for the whole foundation: build, Audit, import rules, `sorry` count and per-declaration axioms against the adopted build. A probe is never published and never touches the adopted foundation, and its files can outlast your client, but probes are subject to retirement and jobs to timeouts. Ordinary workspaces (`workspace_create`) remain for exploratory Lean beside it. Open a probe only when the change reaches the adopted foundation.
 +- **Recovery.** A fresh lead continues from the brief, the revision and the probe (its uncommitted diff against the release tag is the candidate; `workspace_list(commission=<predecessor>)` finds both) and other workspaces, and the returns (`commission_status`; a successor sees its predecessor's returns not yet taken up, and every call naming your commission carries `predecessor_returns` while any remain unread). The revision's state shows what changed, new files included, who contributed, which reviews are current or outrun, the objections, what was settled and the notes of unfinished work. Work on inherited material under your own commission; name the predecessor only to read its material or mark its returns taken up.
 +- **Changing an inherited declaration.** The revision machinery computes what a change reaches (adopted callers, corpus and experimental declarations that use it, experimental files that only name it), shows broken consumers and checks the result. `trace_dependencies(name, direction="used_by", experimental=true)` shows the same whenever you want to look. Reviews keyed to its digests become outrun and stay visible. Nothing is recovered from a transcript, so the state of a change belongs in the revision's notes: what is broken and why.
++- **What already exists.** [Existing mathematics](../../specialists/EXISTING_MATHEMATICS.md) answers, read-only through `python_script`, which declarations are equal or proved equivalent across the foundation and corpus, where each family stands and which remain unconsolidated. The migration tools it points to change sources, and you use them only within the changes your brief authorizes.
 +- **Succession.** A body of mathematics can outlive one consolidation. A successor (`continues`) starts from the revision as it stands; two successors of one commission are a split; a successor that names one predecessor and takes up another's revision is a combination. Nothing reopens automatically.
  
  ## Your specialists
@@ -1661,6 +1668,44 @@ index a795e573..c07eff8c 100644
  
 -The jury can concur in part. State the common whole-source result once. Retain both premise assignments as cases wherever clause-level withdrawal is allowed. The two observations belong in one coherent account. See [whole-source comparisons, §5](https://cascadelab.dev/atlas/#card=z29bmxvs).
 +The jury can concur in part. State the common whole-source result once. Retain both premise assignments as cases wherever clause-level withdrawal is allowed, with the clause-level withdrawal of b as the witness that separates them. The two observations belong in one coherent development.
+diff --git a/.claude/specialists/EXISTING_MATHEMATICS.md b/.claude/specialists/EXISTING_MATHEMATICS.md
+new file mode 100644
+index 00000000..dd4dba7c
+--- /dev/null
++++ b/.claude/specialists/EXISTING_MATHEMATICS.md
+@@ -0,0 +1,32 @@
++# Does this mathematics already exist?
++
++<!-- needs: the consolidation index built over the one corpus tree (the tools’ `tree_root` setting pointed at the corpus, DESIGN §12), and regenerated and checked with the other generated material instead of committed by hand (DESIGN §6) -->
++
++“Is there already a definition equal to this one, perhaps under another name?” and “Does my new file restate something we have?” have a direct answer. Cascade keeps an index of its Lean, foundation and corpus together, that identifies each definition and statement by what it is, not by what it is called, and groups the ones that are equal, proved equivalent or worth reading together into families. Asking is read-only and takes about a second. Nobody is required to ask.
++
++## Asking
++
++Run the Lab’s `python_script` in any workspace of your commission with `script` `CascadeMemory/consolidation/existing.py`. Every specialist and lead who holds `python_script` can.
++
++| You wonder | `args` |
++| --- | --- |
++| What is equal or proved equivalent to this declaration, and where does that family stand? | `["name", "Cascade.Observation.Resolves"]`; a last component such as `"Resolves"` works, and `"--callers"` adds the callers by file |
++| Does the Lean I am writing restate something that exists? | `["file", "<path of the module you are writing>"]`; only that file and what it imports from the workspace is elaborated |
++| What is in this family, on what evidence, and what was decided about it? | `["family", "<id>"]` |
++| Which families remain unconsolidated, and why? | `["residuals"]` |
++| What does the index cover, and what has consolidation removed so far? | `["coverage"]` |
++
++The [tools’ own page](../../CascadeMemory/consolidation/README.md#ask-what-already-exists-read-only) gives the options, the costs and how the index is refreshed. `lab_status` names the revision and build the server’s copy describes. Where `inspect_definition` or `search_theorems` returns a `consolidation` field, it is the same family information, attached to the declaration you were already reading.
++
++## What an answer warrants
++
++- **The same digest** (`copies`, `already_exists_as`) is structural identity: the same construction or statement once every Cascade constant is identified by its content. Use the existing declaration. A deleted name answers with its survivor.
++- **A proved equivalence or an alias** is a compiled theorem relating the members. The family’s `standing` says what was decided about it: merged, or kept apart as a justified difference with the separating reason. Read that reason before proposing to merge or to keep both.
++- **A lead** (a loose or reordered match, converse implications, half of an iff, a special case) is something to read. It establishes no relation. `special_case` and `alias_definition` are where an existing more general declaration shows.
++- **No match** says only what the index holds. Every answer names the revision, build and date of the index and says in one line when some units were left out. Lean written since then is compared through `file`.
++
++For generalizations and specializations by instantiation use `search_theorems(match="related")` and the Loogle index. For users use `trace_dependencies`. These complement the index.
++
++## Changing mathematics is separate
++
++Planning, running and verifying a migration (`migrate.py plan`, `run`, `verify`, in [the same directory](../../CascadeMemory/consolidation/README.md#changing-mathematics)) edits Lean sources and deletes definitions. It is run by whoever holds authority to change those sources under the commission, in the commission’s revision. The tools confer no authority, and a question never starts a migration. `verify` compares every surviving declaration’s digest before and after, which is the evidence that a migration preserved the mathematics. The index is rebuilt after a change, by the same page’s refresh steps.
 diff --git a/.claude/specialists/MIGRATION_RUNBOOK.md b/.claude/specialists/MIGRATION_RUNBOOK.md
 index 82def775..ad359ff3 100644
 --- a/.claude/specialists/MIGRATION_RUNBOOK.md
@@ -1732,7 +1777,7 @@ index 82def775..ad359ff3 100644
     - **Verify and record.** Use `workspace_list` to confirm the action took effect (`retired_at` set, or the new workspace shows `current_build: true`). Confirm each preserved source with `source_read(source="exp:<commit>", path=...)` and check that its sha256 matches. Add a row to the disposition table.
  3. **Disposition table** in your return, and in `COMMISSIONS/<id>/WORKSPACES.md` on the preservation branch: workspace · commission/owner · flagged items · preserved identity (commit + path, or digest + location) · action · reason · verified.
 diff --git a/.claude/specialists/README.md b/.claude/specialists/README.md
-index 6b589679..734ca36d 100644
+index 6b589679..b698cec4 100644
 --- a/.claude/specialists/README.md
 +++ b/.claude/specialists/README.md
 @@ -16,35 +16,37 @@ The [callable routines](ROUTINES.md) give examples, the limits of each assignmen
@@ -1787,7 +1832,7 @@ index 6b589679..734ca36d 100644
  
  Depth measures effort. A `consult` answers a small question quickly. A `focused` assignment examines one question properly and is the default. A `full` assignment allows substantial independent work. Finish when the question is answered. If more work is needed, give what you found and say what remains. Greater depth never increases permission to write.
  
-@@ -54,21 +56,19 @@ A lead can come here from any direction. Each phase suggests different opening q
+@@ -54,21 +56,20 @@ A lead can come here from any direction. Each phase suggests different opening q
  
  | Work | A possible invitation |
  | --- | --- |
@@ -1814,6 +1859,7 @@ index 6b589679..734ca36d 100644
 +- [Contributing to the corpus](RESEARCH_MEMORY.md) covers where mathematics goes, its Lean forms, what stays out and what a change reaches.
 +- [Collaboration](COLLABORATION.md) covers exchanges, independent work and jury service.
 +- [Working in a corpus revision](SUBJECTS.md) covers the declaration as the unit, where a revision lives, contributing in place, independent reading and settled scope.
++- [Existing mathematics](EXISTING_MATHEMATICS.md) covers asking whether a definition or statement already exists under another name, in the foundation or the corpus, and where a family of equivalents stands. Asking is read-only and open to everyone. Changing mathematics is separate.
  
  ## Form of a specialist description
  
@@ -2342,7 +2388,7 @@ index 249bae7f..47c06c00 100644
  ## Repository visibility
  
 diff --git a/CascadeMemory/README.md b/CascadeMemory/README.md
-index 046ada13..61df9c7b 100644
+index 046ada13..2392e097 100644
 --- a/CascadeMemory/README.md
 +++ b/CascadeMemory/README.md
 @@ -1,5 +1,31 @@
@@ -2368,7 +2414,7 @@ index 046ada13..61df9c7b 100644
 +| Adapted | `impact`, `show`, `find`, `build`, `examine`, `review`, `revision …` | They work on declarations and modules instead of subjects and passages. `impact` and `changes` feed the generated change view. `build` generates views from Lean and facts alone. `examine` and `review` key to digests. A revision holds modules, and the lead settles declarations or modules. |
 +| Retired | `add`, `amend`, `answer`, `dispose`, `seed`, `new`; the `{{lean}}` and `{{use}}` embeds and `> [!kind]` items; `recovers:` docstrings; `subjects/cards.md`, `cards.json` and the `maintained` field | Open items become `Wanted` where they are worth maintaining; argued items and notes go to the frozen history; a home is a module. Card dispositions and recovery evidence move to conversion records in recovery and audit storage. |
 +
-+CE-36’s `finder.py`, `migrate.py`, `tree.py` and `account.py` are retained for consolidation (§12).
++CE-36’s `finder.py`, `migrate.py`, `tree.py` and `account.py` are retained for consolidation (§12), with `index.py` and `existing.py`: the generated index of every declaration’s digest and family, and the read-only script that answers what already exists from it. The index is generated material (§6). The tools take the tree they read as a setting, so they follow the corpus when it becomes one tree.
 +
 +<!-- needs: Cascade.Wanted, the facts extension, digest-keyed reviews, generated views with last coherent edition, and recording into corpus revisions (DESIGN §§4, 6, 7 step 1, 9) -->
 +
@@ -2378,10 +2424,10 @@ index 046ada13..61df9c7b 100644
  
  Subjects so far: [support, exclusion and withdrawal](subjects/withdrawal/views/mathematics.md) and [lifts of a relation to selections, and matching](subjects/matching/views/mathematics.md). [Index](subjects/README.md). The tree was at `Research/Memory/` until CE-30; it moved because `Research/` and `RESEARCH/` are one directory on a Mac.
 diff --git a/GUIDANCE/CHATGPT.md b/GUIDANCE/CHATGPT.md
-index d70bf938..239e72bd 100644
+index d70bf938..d5370682 100644
 --- a/GUIDANCE/CHATGPT.md
 +++ b/GUIDANCE/CHATGPT.md
-@@ -1,48 +1,52 @@
+@@ -1,48 +1,54 @@
  # ChatGPT as mathematical companion and commissioner
  
 -[Repository front door](../README.md) · [Research memory](../CascadeServer/research/FORMAT.md) · [Response advice](README.md#explaining-results)
@@ -2403,6 +2449,8 @@ index d70bf938..239e72bd 100644
 +Before writing a brief, find what already answers part of the request. For mathematics, search the corpus and the foundation by name, statement and shape (`search_theorems`), follow `trace_dependencies`, and read the generated views of the declarations involved. When a question turns on earlier thinking, a historical search over returns and commission materials finds it, labelled history; it is never warrant. For engineering, use the [engineering map](../ENGINEERING.md#3-map), current implementation, open PRs and [server capability check](../ENGINEERING.md#1-session-start). Check the deployed gateway, actual tool parameters, permissions and workspace revision separately. Identify what is available on a branch, merged, deployed or still missing.
  
 -For a continuation read the registered brief, handoff where applicable and late returns. Verify every checkout the next agent needs against its remote. Locate the working edition, workspace, branch, revision, build, pinned inventory and private inputs where relevant. Check unresolved gaps against current evidence. A failed read leaves a question open. A live revision can coexist with other live revisions of the same source.
++For what consolidation covers and what remains, read the generated [coverage and residual report](../CascadeMemory/consolidation/index/REPORT.md), which names the revision and build it describes. Through the Lab, `python_script` with `CascadeMemory/consolidation/existing.py` and `["coverage"]`, `["residuals"]`, `["family", ID]` or `["name", DECLARATION]` gives the families behind each figure, with the reason for every retained difference ([existing mathematics](../.claude/specialists/EXISTING_MATHEMATICS.md)). It is read-only.
++
 +For a continuation read the registered brief, handoff where applicable and late returns. Verify every checkout the next agent needs against its remote. Locate the workspace, branch, corpus revision, build, pinned inventory and private inputs where relevant. Check unresolved gaps against current evidence. A failed read leaves a question open. A live revision can coexist with other live revisions of the same modules.
  
  Put the small set of verified starting points, existing capabilities, remaining work and real constraints in the brief. Leave the choice of method open. An ordinary launch should require no correction from Will. Test whether a fresh agent could start from the registered record with an empty client.
@@ -2454,7 +2502,7 @@ index d70bf938..239e72bd 100644
  
  **Launch prompt.** Put all task-specific instructions in the commission. Give Will one copyable block beginning with the commission header, followed by directions to the brief. When offering fan-out, the launch can include the direct invitation “Use a workflow if you think it will help.” For Phase C and other long commissions, including substantial CE work, end the block with `/autocompact 1M` alone on its final line. Omit that final line for short sessions.
  
-@@ -56,6 +60,18 @@ Claude, please begin at the Cascade repository README, load the phase skill name
+@@ -56,6 +62,18 @@ Claude, please begin at the Cascade repository README, load the phase skill name
  
  Use a fresh Claude session on the verified branch with Cascade Lab connected.
  
@@ -2473,7 +2521,7 @@ index d70bf938..239e72bd 100644
  ## Commissioning engineering
  
  Use [ENGINEERING.md](../ENGINEERING.md) for CE work. After Will authorizes issuance, check the number against the register and GitHub. Create a canonical GitHub issue labelled `engineering` titled `CE-nn — <title>`. Register the same brief in Cascade with its canonical issue number and URL at the top. Use `continues` for a genuine continuation. Verify both copies before launch. If one fails, reconcile the existing record before retrying.
-@@ -72,8 +88,8 @@ Claude, please begin at ENGINEERING.md in Cascade-Development-Environment, follo
+@@ -72,8 +90,8 @@ Claude, please begin at ENGINEERING.md in Cascade-Development-Environment, follo
  
  ## Reading the work together
  
@@ -2485,7 +2533,7 @@ index d70bf938..239e72bd 100644
  
  For engineering verify the pushed changes, checks, target branch, effective deployment and what a fresh successor can retrieve. Report missing work and pending decisions separately from adoption. Keep administration proportionate.
 diff --git a/GUIDANCE/PHASE_A.md b/GUIDANCE/PHASE_A.md
-index 96c85405..e4674f9f 100644
+index 96c85405..554c847b 100644
 --- a/GUIDANCE/PHASE_A.md
 +++ b/GUIDANCE/PHASE_A.md
 @@ -1,8 +1,8 @@
@@ -2547,12 +2595,14 @@ index 96c85405..e4674f9f 100644
  
  For an executable claim, distinguish a specification, existence of a witness, construction or search, checking and downstream use. Exercise the claimed path, including admission and refusal. Where cost matters, identify the input class and what work is counted, and relate that model to the implementation. An execution failure or resource refusal has its own meaning; it does not establish mathematical impossibility.
  
-@@ -56,13 +56,13 @@ For an executable claim, distinguish a specification, existence of a witness, co
+@@ -56,13 +56,15 @@ For an executable claim, distinguish a specification, existence of a witness, co
  
  The [Lab capability directory](../CascadeLab/CAPABILITIES.md) describes the available instruments, examples and limits. The [environment guide](ENVIRONMENT.md) explains source selection and runtime reuse. Reusable tools should free attention for mathematics. An independent small enumeration, another generator or a different representation can expose a shared assumption more effectively than another full implementation. Choose methods for the difference they can reveal.
  
 -The [inheritance tools](../CascadeLab/docs/INHERITANCE_REVIEWER.md) help locate earlier statements, passages and proof dependencies in the adopted foundation, and in an earlier one when asked explicitly. A lookup hit, import or equal printed type does not establish a mathematical relationship. Distinguish direct proof reuse from specialization, a new proof of the same statement and an analogue. A source-bound trace can make an important connection reproducible when useful.
 +The corpus and the foundation are searched together. `search_theorems` finds declarations by name, by statement or docstring, and by shape; `trace_dependencies` shows what a result rests on and where it is used; generated views show a declaration with its hypotheses, limits, users and applications. A lookup hit, import or equal printed type does not establish a mathematical relationship. The [inheritance tools](../CascadeLab/docs/INHERITANCE_REVIEWER.md) help locate earlier statements and proof dependencies in the adopted foundation, and in an earlier one when asked explicitly. Distinguish direct proof reuse from specialization, a new proof of the same statement and an analogue.
++
++Before introducing a definition, you can ask whether the foundation or corpus already has it under another name: `python_script` with `CascadeMemory/consolidation/existing.py` and `["name", …]` or `["file", …]`, read-only ([existing mathematics](../.claude/specialists/EXISTING_MATHEMATICS.md)).
  
  A missing instrument may justify an isolated [Lab extension](../CascadeLab/PROCEDURE.md). Keep the mathematical need visible and reuse existing capabilities. Native mathematics remains usable without the Lab. Technical maintenance rules govern tool changes; they do not prescribe the investigation.
  
@@ -2563,7 +2613,7 @@ index 96c85405..e4674f9f 100644
  
  <a id="original-records-and-independent-case-family-discrimination"></a>
  
-@@ -78,22 +78,22 @@ Bring a neutral exploratory question or a provisional interpretation to a draw,
+@@ -78,22 +80,22 @@ Bring a neutral exploratory question or a provisional interpretation to a draw,
  
  Let a reader encounter the original descriptions and neutral questions before the proposed encoding and its answers. Compare three things: what the record warrants, what the formalization adds, and what Cascade returns. Laws, identity assumptions, completeness, intended meanings and candidate families may be doing work that a matching verdict conceals. Preserve inconvenient, inconclusive and inapplicable cases. A case that changes the account becomes a regression; different eligible families can then challenge the repair.
  
@@ -2595,10 +2645,10 @@ index 96c85405..e4674f9f 100644
 -[Explain](README.md#explaining-results) what has become intelligible and what remains worth asking in the passage or card where it belongs. At a stop or the end of a run, follow [where the work lives](README.md#where-a-phase-a-b-or-c-commissions-work-lives) for the optional list of changes and the openings route. Phase A can include synthesis, generalization and complete proofs. Start Phase B when refinement and composition into coherent theory would advance the work.
 +The mathematics is in the commission's revision. The lead's openings return is optional: thinking only, no account of the run, and never shown to a successor. [Explain](README.md#explaining-results) the outcome to Will in the conversation, naming the revision and the declarations it adds or changes. Phase A can include synthesis, generalization and complete proofs. Start Phase B when development against the corpus and composition into coherent theory would advance the work.
 diff --git a/GUIDANCE/PHASE_B.md b/GUIDANCE/PHASE_B.md
-index d1b3b398..1cc02d29 100644
+index d1b3b398..6d7a304b 100644
 --- a/GUIDANCE/PHASE_B.md
 +++ b/GUIDANCE/PHASE_B.md
-@@ -1,67 +1,53 @@
+@@ -1,67 +1,55 @@
 -# Phase B — refinement, reconciliation and composition
 +# Phase B — Batching: development, reconciliation and composition
  
@@ -2619,37 +2669,38 @@ index d1b3b398..1cc02d29 100644
 +Most of what a development needs may already be in the corpus or the foundation under another name. `search_theorems` finds statements by name, by statement or docstring text, and by shape (`match="shape"` finds statements of the same form). The Loogle index of our own compiled mathematics finds them by the constants and patterns they mention, alongside Mathlib search. `trace_dependencies` follows proofs as well as statements, in both directions. The generated views show a declaration with its hypotheses, users, limits and applications; the scope view of a theorem lists the limits on each of its hypotheses, and the view of a witness lists everything it defeats or separates. Reuse a construction that serves rather than writing a near copy, and reuse a witness rather than building another.
  
 -Name mathematics by what it is (minimal support extraction, fibre constancy, the bracket theorem), not by where it was found (§9.4, the Chapter 7 construction). Source locators stay as evidence, not identity. Record titles and section names are yours to choose. A mathematical name in the Lean is chosen and applied by the [lexicographer](../.claude/agents/cascade-lexicographer.md): it settles a routine choice with you, migrates every use and leaves no alias. A name in the adopted Lean changes in a release candidate, and adoption is Will's. Names of the environment and its components stay Will's.
-+A search hit, an equal printed type or a structural lead does not establish a relationship. `search_theorems(match="related")` and `sweep_candidates` propose statements that may generalize, specialize or duplicate one another; the mathematical argument settles what they are. When how a body of mathematics is built becomes a question of its own, the [architect](../.claude/agents/cascade-architect.md) can trace it, compare arguments or find the smallest entry for an application.
++Whether a definition or statement already exists under another name, and where its family of equivalents stands, is one read-only call: `python_script` with `CascadeMemory/consolidation/existing.py` ([existing mathematics](../.claude/specialists/EXISTING_MATHEMATICS.md)).
  
 -An equivalence you find or prove is an instruction to consolidate, not a result to record beside both copies. Give it to the lexicographer (CONSOLIDATE) rather than adding a bridge theorem: one construction, one name, every consumer migrated, the duplicate definitions and the bridges between them deleted, the dependents rebuilt. You integrate the result. Two definitions that differ only in a technical case become one definition with explicit cases under one name, and a difference only in a theorem's hypotheses goes in the theorem. A failed unconditional substitution alone does not justify two definitions. Read the scope exactly: a conditional equivalence licenses only the uses that satisfy its condition, an isomorphism between representations with different computational uses may leave both, and a separate construction needs a concrete distinguishing condition, computation or consumer that you state. Keep useful characterizations and different proofs, restated against the surviving construction. This deletes replaced Lean declarations. It deletes no card.
-+## Compare formulations
++A search hit, an equal printed type or a structural lead does not establish a relationship. `search_theorems(match="related")` and `sweep_candidates` propose statements that may generalize, specialize or duplicate one another; the mathematical argument settles what they are. When how a body of mathematics is built becomes a question of its own, the [architect](../.claude/agents/cascade-architect.md) can trace it, compare arguments or find the smallest entry for an application.
  
 -Judge recorded mathematics as freely as your own new ideas. Registration is not endorsement: a stable identifier, a review, a formal-looking account, a dependency or the absence of an earlier objection doesn't make a record worth keeping. A record stays because it still contributes to understanding. When one proves false, redundant, unproductive or founded on a distinction no longer warranted, it can simply be deleted (`research_maintain(delete=...)`, by the lead or the archivist), with or without a successor. Keep what its failure teaches (a counterexample, a failed converse, a separation) in the current account where it belongs, but don't write a record or note to commemorate the deletion: Git keeps the text. What rested on it becomes exposed rather than quietly resolved, and you may pursue or defer that work. Deletion is a possible outcome, not a target. A card a subject has taken up is the exception: `maintained` says what the subject carries, never that the card can go, so it stays until everything it holds is accounted for ([where the work lives](README.md#where-a-phase-a-b-or-c-commissions-work-lives)).
-+When two constructions look alike, find out what makes them nearby: an added condition, a quantifier, a transformation, a special case, a common generalization, a change of domain or purpose, or a resemblance that is only superficial. Prove the relationship where possible. Similar statements need not be instances of one law. A general result absorbs its special cases when readers can still recover them through the generated views.
++## Compare formulations
  
 -Specialist returns are contributions, not instructions. Engage with their substance. You may answer a criticism with a better formulation or composition than the one it proposes.
-+An equivalence you find or prove is an instruction to consolidate, not a result to record beside both copies. Give it to the [lexicographer](../.claude/agents/cascade-lexicographer.md) (CONSOLIDATE): one construction, one name, every consumer migrated, the duplicates and the bridges between them deleted, the dependents rebuilt. You integrate the result. [Composing mathematics](PHASE_A.md#composing-mathematics) says how to read an equivalence's scope and when two constructions survive.
++When two constructions look alike, find out what makes them nearby: an added condition, a quantifier, a transformation, a special case, a common generalization, a change of domain or purpose, or a resemblance that is only superficial. Prove the relationship where possible. Similar statements need not be instances of one law. A general result absorbs its special cases when readers can still recover them through the generated views.
  
 -## Bring the actual results together
-+## Establish what a distinction does
++An equivalence you find or prove is an instruction to consolidate, not a result to record beside both copies. Give it to the [lexicographer](../.claude/agents/cascade-lexicographer.md) (CONSOLIDATE): one construction, one name, every consumer migrated, the duplicates and the bridges between them deleted, the dependents rebuilt. You integrate the result. [Composing mathematics](PHASE_A.md#composing-mathematics) says how to read an equivalence's scope and when two constructions survive.
  
 -Work with the adopted sources, experimental mathematics, explanations, criticisms and meaningful failures. Distinguish established theorems, finite experiments, supplied interpretations, conditional results and open questions. Experimental modules are material to understand and reconstruct; their presence alone does not make them part of the theory.
-+The content of a proposed distinction is what becomes possible or impossible to establish when it is introduced, removed or changed. Establish it in Lean rather than argue it in prose. A separating witness shows two notions differ. A conditional theorem shows what a premise makes possible, and the limit of that theorem without the premise, with its witness, shows the premise does real work. A factorization result shows whether one quantity can be recovered from another. A distinction on which no question depends, that no witness separates and that no application uses, is a candidate for removal.
++## Establish what a distinction does
  
 -Look for relationships that can simplify or strengthen the account: direct reuse, specialization, transport, composition, a common theorem, an additional premise or a separating example. Prove the useful relationship where possible. Similar statements need not be instances of one law.
-+An unsettled statement that a development needs becomes a `Cascade.Wanted` constant, and the results that depend on it assume it by name. They are established, and usable wherever the hypothesis is supplied. Only an exact proof or refutation settles a `Wanted`; a proof under extra hypotheses is another conditional result, and an equivalence between open statements answers neither. `proof_wanted` and `sorry` are free in workspaces and are not maintained. <!-- needs: the Cascade.Wanted type and its computed settlement, the Loogle self-index over foundation and corpus, and generated declaration, scope and witness views (DESIGN §§4, 9, 10, 12 stage 3) -->
++The content of a proposed distinction is what becomes possible or impossible to establish when it is introduced, removed or changed. Establish it in Lean rather than argue it in prose. A separating witness shows two notions differ. A conditional theorem shows what a premise makes possible, and the limit of that theorem without the premise, with its witness, shows the premise does real work. A factorization result shows whether one quantity can be recovered from another. A distinction on which no question depends, that no witness separates and that no application uses, is a candidate for removal.
  
 -Read the actual Lean declarations and important downstream uses. An imported theorem may be unused, and a repeated proof may conceal a useful general result. The [inheritance tools](../CascadeLab/docs/INHERITANCE_REVIEWER.md) can locate candidates; the mathematical argument establishes their relationship. For dependencies (what a proof uses, what uses a result), `trace_dependencies` follows proofs as well as statements. `search_theorems(match="related")` and `sweep_candidates` list statements that may generalize, specialize or duplicate one another, across adopted and experimental Lean. When how a body of mathematics is built becomes a question of its own, the [architect](../.claude/agents/cascade-architect.md) can trace it, compare arguments or find the smallest entry for an application. Preserve counterexamples and failed converses that explain why the hypotheses are needed.
-+## Give results their homes
++An unsettled statement that a development needs becomes a `Cascade.Wanted` constant, and the results that depend on it assume it by name. They are established, and usable wherever the hypothesis is supplied. Only an exact proof or refutation settles a `Wanted`; a proof under extra hypotheses is another conditional result, and an equivalence between open statements answers neither. `proof_wanted` and `sorry` are free in workspaces and are not maintained. <!-- needs: the Cascade.Wanted type and its computed settlement, the Loogle self-index over foundation and corpus, and generated declaration, scope and witness views (DESIGN §§4, 9, 10, 12 stage 3) -->
  
 -## Give results their natural homes
-+Each declaration has one home: one module, in a tree organized by mathematics. Organize by construction and dependency, not by where results were first written down. A substantial prerequisite can become a lemma that later results use directly. A theorem connecting two developments belongs to the treatment of that relationship. When two developments need the same mathematics, it is stated once and imported. Distinguish mathematical dependence, software imports and the order that best explains; the last is a generated presentation and need not move anything.
++## Give results their homes
  
 -Organize by subjects and dependencies, not by where results were first written down. Distinguish mathematical dependence, software imports and the order that best explains. A substantial prerequisite can become a theorem or lemma that later results use directly. Follow consequential implications wherever they lead while keeping the [adopted baseline](SOURCE_AND_EVIDENCE.md) reproducible. Where the adopted mathematics is wrong, a minimal witness shows it; no one's ruling is needed, and a release carries the correction when one is made.
-+Your results go into the corpus through the commission's revision of the affected modules ([where the work lives](README.md#where-a-phase-a-b-or-c-commissions-work-lives)). You write them; no specialist is needed, and the revision machinery shows what a change reaches. Write limits and witnesses beside the results they qualify, wherever their constructions live. Glosses only for a world-facing primitive's reference, a modelling convention or misleading terminology; readings of theorems are generated. Where the adopted mathematics is wrong, a minimal witness shows it; no one's ruling is needed, and a release carries the correction when one is made. Keep the [adopted baseline](SOURCE_AND_EVIDENCE.md) reproducible.
++Each declaration has one home: one module, in a tree organized by mathematics. Organize by construction and dependency, not by where results were first written down. A substantial prerequisite can become a lemma that later results use directly. A theorem connecting two developments belongs to the treatment of that relationship. When two developments need the same mathematics, it is stated once and imported. Distinguish mathematical dependence, software imports and the order that best explains; the last is a generated presentation and need not move anything.
  
 -Make operations and meanings legible: their inputs and outputs, what changes, what is preserved, and which interpretation or supply the application needs. A proof of a general operation and an account of its meaning in Cascade are both valuable. Explain the relationship with established theory and retain appropriate names and attribution.
--
++Your results go into the corpus through the commission's revision of the affected modules ([where the work lives](README.md#where-a-phase-a-b-or-c-commissions-work-lives)). You write them; no specialist is needed, and the revision machinery shows what a change reaches. Write limits and witnesses beside the results they qualify, wherever their constructions live. Glosses only for a world-facing primitive's reference, a modelling convention or misleading terminology; readings of theorems are generated. Where the adopted mathematics is wrong, a minimal witness shows it; no one's ruling is needed, and a release carries the correction when one is made. Keep the [adopted baseline](SOURCE_AND_EVIDENCE.md) reproducible.
+ 
 -A candidate can reorganize shared mathematics into a coherent library with sensible imports. Compare it with the original sources before removing an apparently redundant result. Where earlier examples, proofs or failed approaches retain mathematical value, put that substance where it belongs in the current theory. History stays in Git and the original sources; current accounts don't need to carry it.
 -
 -## Make the theory understandable on its own
