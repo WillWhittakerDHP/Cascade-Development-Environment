@@ -1,12 +1,11 @@
 import Research.B1B90.Transversal
-import Research.B1B90.ExplainCopy
+import RECOVERIES.«B1-A04».Critic1
 
 /-!
 # B1-B90: what a listed explanation's constraint set is, as a hitting set
 
 Corollaries of the transversal characterization (Transversal.lean) and critic-1's
-`explain_isSupport` (ExplainCopy.lean: section C8 of RECOVERIES/B1-A04/Critic1.lean @ f90a8184,
-same declarations, statements and proofs; docstrings omitted): in each of the three cases, the
+`explain_isSupport` (section C8 of RECOVERIES/B1-A04/Critic1.lean, imported): in each of the three cases, the
 constraint set `Listed.explain` returns meets, minimally, the set of constraints violated by each
 listed table whose answer is unwanted. (B1-B90 critic-1 independently proved the two non-determined
 cases in workspace critic-b1b90-c1.)
