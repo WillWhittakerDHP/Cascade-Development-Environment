@@ -13,7 +13,7 @@ variable {M V W : Type}
 
 /-- **P5.** Whenever `e` is *not* fibre-uniform for `α` on `D` (so no exact image update exists),
 the nonempty-survivor field update holds iff `ρ` is constant on the `e`-part of `D`.  So every
-separation `FieldUpdatesNE ∧ ¬ ExactUpdate` has a demand that is constant on all survivors: the
+separation `FieldUpdatesNE ∧ ¬ Recognizes` has a demand that is constant on all survivors: the
 "recovered" updated field is always the same singleton. -/
 theorem fieldUpdatesNE_iff_const_of_not_uniform {D : Set M} {α : M → W} {ρ : M → V}
     {e : M → Prop} {m m' : M} (hm : m ∈ D) (hm' : m' ∈ D) (hα : α m = α m') (he : e m)
