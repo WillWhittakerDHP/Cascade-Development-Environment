@@ -1,0 +1,656 @@
+#!/usr/bin/env python3
+"""Execute the consolidation of copies in the successor tree (CE-36).
+
+    migrate.py plan                      what would be merged, and what is left to judgment, from the current dump
+    migrate.py run [-j N] [--label L]    plan, edit the tree, rebuild, repair, take back what does not build or
+                                         changes a surviving declaration, and write ledger/<label>.json
+    migrate.py verify BEFORE AFTER       compare two dumps: every declaration present in both has the same
+                                         canonical digest
+
+What one merge is.  The finder's canonical digest (families.py, variant B) is name-free and transitive: two
+declarations have the same digest exactly when they are the same construction over the same constructions, or
+the same statement.  For each digest with several members, one survives; every other member that lives in the
+successor tree is deleted from its file, the file imports the survivor's module, and each file that used the
+deleted name reaches the survivor through `open Survivor.Namespace (name)` or a rewritten qualified name.
+Nothing is aliased, re-exported or wrapped.
+
+Which member survives.  An adopted foundation member; otherwise the member whose file comes first in one fixed
+order of the tree's files that respects imports (so a new import always points backwards and no cycle can
+appear), among files of equal standing the one least like a copy (path markers) and most used from outside.
+
+What is executed here and what is not.  Executed: members whose last name component equals the survivor's
+(copies and versions), when the construction is not a coincidence of small shapes: size at least MIN_SIZE, or the
+two files share at least MIN_SHARED such families.  Left to judgment and listed in the plan: members under another
+name (a rename is a decision), duplicates inside one file, private-only families, small coincidences, and
+families with a maintained-subject member (handled with the corpus).
+
+Safety.  After the edits every file that compiled before must compile; a file that does not is given the aliases
+its errors ask for, and if it still fails the merges that touched it are taken back (to a fixpoint).  Then the
+tree is dumped again and every surviving declaration must have the canonical digest it had before: a merge may
+change which constant a statement names, never what it says.  A file whose declarations changed is taken back
+too.  What was taken back is in the ledger with the error that stopped it.
+"""
+import argparse
+import collections
+import heapq
+import json
+import os
+import pathlib
+import re
+import subprocess
+import sys
+
+HERE = pathlib.Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE))
+import tree  # noqa: E402
+
+DATA = pathlib.Path(os.environ.get("CASCADE_CONSOLIDATION_DATA", pathlib.Path.home() / ".cascade" / "consolidation"))
+TREE_PREFIX = "CascadeMemory/Successor/"
+MIN_SIZE = 10
+MIN_SHARED = 3
+COPY_MARKS = ("copy", "critic", "probe", "excerpt", "revision", "judge", "recover", "scratch", "test")
+IDENT = re.compile(r"(?<![\w.'»])[^\W\d][\w'!?]*(?:\.[^\W\d][\w'!?]*)*")
+PRIVATE = re.compile(r"^_private\..*?\.0\.")
+STRUCTURAL = re.compile(r"^\s*(import|open|namespace|end|section|noncomputable section|universe|variable|set_option|"
+                        r"attribute|local|scoped|export|public|private|protected|mutual|omit|include)\b")
+SKIP_LINE = re.compile(r"^\s*(import|namespace|end|section)\b")
+UNKNOWN = re.compile(r"[Uu]nknown (?:identifier|constant)\W+([^\W\d][\w'!?.]*)")
+UNKNOWN_NS = re.compile(r"[Uu]nknown namespace\W+([^\W\d][\w'!?.]*)")
+
+
+def shown(name):
+    return PRIVATE.sub("", name)
+
+
+def last(name):
+    return shown(name).rsplit(".", 1)[-1]
+
+
+def rel_of(file):
+    return file[len(TREE_PREFIX):] if file.startswith(TREE_PREFIX) else None
+
+
+def file_order(g, weight):
+    """One order of the tree's files in which every file comes after what it imports; among the ready files the
+    least copy-like and most used first."""
+    def prio(rel):
+        low = rel.lower()
+        return (sum(low.count(m) for m in COPY_MARKS) + (1 if rel.startswith("RECOVERIES/") else 0),
+                -weight.get(rel, 0), rel)
+    indeg = {r: len(set(d for d in g[r] if d in g)) for r in g}
+    rev = collections.defaultdict(list)
+    for r in g:
+        for d in set(g[r]):
+            if d in g:
+                rev[d].append(r)
+    heap = [(prio(r), r) for r in g if indeg[r] == 0]
+    heapq.heapify(heap)
+    order = {}
+    while heap:
+        _, r = heapq.heappop(heap)
+        order[r] = len(order)
+        for x in rev[r]:
+            indeg[x] -= 1
+            if indeg[x] == 0:
+                heapq.heappush(heap, (prio(x), x))
+    for r in g:                       # a cycle would leave files out; none exists, but stay total
+        order.setdefault(r, len(order))
+    return order
+
+
+def closure_of(g):
+    memo = {}
+
+    def go(r):
+        if r in memo:
+            return memo[r]
+        memo[r] = frozenset()
+        acc = set()
+        for d in g.get(r, ()):
+            if d in g:
+                acc.add(d)
+                acc |= go(d)
+        memo[r] = frozenset(acc)
+        return memo[r]
+    sys.setrecursionlimit(100000)
+    return {r: go(r) for r in g}
+
+
+class Plan:
+    def __init__(self, dump):
+        import families
+        self.an = an = families.Analysis(dump)
+        self.pop = pop = an.pop
+        D = pop.decls
+        self.g, _, _ = tree.graph()
+        weight = collections.Counter()
+        for d in D:
+            if pop.tier[d["unit"]] == "research" and an.top(d):
+                rel = rel_of(pop.file[d["unit"]])
+                weight[rel] += sum(1 for j in an.users[d["i"]] if D[j]["unit"] != d["unit"])
+        self.order = file_order(self.g, weight)
+        self.closure = closure_of(self.g)
+        kinds = families.DEF_KINDS | {"theorem"}
+        groups = collections.defaultdict(list)
+        for d in D:
+            if d["kind"] in kinds and an.top(d) and d.get("range"):
+                groups[an.B.dig[d["i"]]].append(d["i"])
+        self.groups = {k: v for k, v in groups.items() if len(v) > 1}
+        self.skipped = collections.Counter()
+        self.judgment = []
+        self._choose()
+
+    def tier(self, i):
+        return self.pop.tier[self.pop.decls[i]["unit"]]
+
+    def rel(self, i):
+        return rel_of(self.pop.file[self.pop.decls[i]["unit"]])
+
+    def size(self, d):
+        return d["type"]["n"] + (d.get("value", {}).get("n", 0) if d["kind"] != "theorem" else 0) + \
+            sum(c.get("n", 0) for c in d.get("ctors", []))
+
+    def survivor(self, idxs):
+        D = self.pop.decls
+        cands = [i for i in idxs if not D[i]["private"] and self.tier(i) in ("foundation", "research")]
+        if not cands:
+            return None
+        return min(cands, key=lambda i: (bool(self.an.sorry[i]), 0 if self.tier(i) == "foundation" else 1,
+                                         self.order.get(self.rel(i), -1) if self.tier(i) == "research" else -1,
+                                         self.pop.file[D[i]["unit"]], D[i]["range"][0], D[i]["name"]))
+
+    def _choose(self):
+        D = self.pop.decls
+        pairs = collections.Counter()
+        cand = []
+        for dig, idxs in sorted(self.groups.items()):
+            if any(self.tier(i) == "maintained" for i in idxs):
+                if any(self.tier(i) == "research" for i in idxs):
+                    self.skipped["a maintained-subject member (with the corpus)"] += 1
+                idxs = [i for i in idxs if self.tier(i) != "maintained"]
+                if len(idxs) < 2:
+                    continue
+            if not any(self.tier(i) == "research" for i in idxs):
+                continue
+            s = self.survivor(idxs)
+            if s is None:
+                self.skipped["private in every file"] += 1
+                continue
+            for c in idxs:
+                if c == s or self.tier(c) != "research":
+                    continue
+                why = None
+                if D[c]["unit"] == D[s]["unit"]:
+                    why = "two names in one file"
+                elif last(D[c]["name"]) != last(D[s]["name"]):
+                    why = "another name"
+                elif self.tier(s) == "research" and self.order[self.rel(s)] >= self.order[self.rel(c)]:
+                    why = "survivor not earlier in the file order"
+                if why:
+                    self.skipped[why] += 1
+                    self.judgment.append({"digest": dig, "why": why, "kind": D[c]["kind"], "size": self.size(D[c]),
+                                          "copy": {"name": shown(D[c]["name"]), "file": self.pop.file[D[c]["unit"]]},
+                                          "survivor": {"name": shown(D[s]["name"]), "file": self.pop.file[D[s]["unit"]]}})
+                    continue
+                pairs[(D[c]["unit"], D[s]["unit"])] += 1
+                cand.append((dig, c, s))
+        self.merges = []
+        for dig, c, s in cand:
+            if self.size(D[c]) < MIN_SIZE and pairs[(D[c]["unit"], D[s]["unit"])] < MIN_SHARED:
+                self.skipped["small shape shared by unrelated files"] += 1
+                self.judgment.append({"digest": dig, "why": "small shape shared by unrelated files",
+                                      "kind": D[c]["kind"], "size": self.size(D[c]),
+                                      "copy": {"name": shown(D[c]["name"]), "file": self.pop.file[D[c]["unit"]]},
+                                      "survivor": {"name": shown(D[s]["name"]), "file": self.pop.file[D[s]["unit"]]}})
+                continue
+            self.merges.append((dig, c, s))
+        # units: one per file that loses declarations
+        self.units = collections.defaultdict(lambda: {"dels": [], "map": {}, "bare": {}, "users": set(), "imports": set()})
+        children = collections.defaultdict(list)
+        for d in D:
+            r = self.an.root[d["i"]]
+            if r != d["i"]:
+                children[r].append(d["i"])
+        for dig, c, s in self.merges:
+            rel = self.rel(c)
+            u = self.units[rel]
+            dc, ds = D[c], D[s]
+            old, new = shown(dc["name"]), shown(ds["name"])
+            u["dels"].append({"digest": dig, "c": c, "s": s, "lines": [dc["range"][0], dc["range"][1]], "old": old,
+                              "new": new, "kind": dc["kind"], "size": self.size(dc),
+                              "survivor_file": self.pop.file[ds["unit"]], "survivor_tier": self.tier(s)})
+            u["map"][old] = new
+            for j in children[c]:
+                co = shown(D[j]["name"])
+                if co.startswith(old + "."):
+                    cn = new + co[len(old):]
+                    if cn in self.pop.by_name:
+                        u["bare"][co] = cn
+            u["imports"].add(tree.module_of(self.rel(s)) if self.tier(s) == "research" else ds["module"])
+            for j in self.an.users[c]:
+                if self.tier(j) == "research":
+                    u["users"].add(self.rel(j))
+            u["users"].add(rel)
+
+    def summary(self):
+        D = self.pop.decls
+        by_kind = collections.Counter(D[c]["kind"] for _, c, _ in self.merges)
+        return {"groups_with_several_members": len(self.groups), "merges": len(self.merges),
+                "files_losing_declarations": len(self.units), "by_kind": dict(by_kind),
+                "survivor_tier": dict(collections.Counter(self.tier(s) for _, _, s in self.merges)),
+                "left_to_judgment": dict(self.skipped)}
+
+
+# -- rendering a file from its original text and the active merges
+
+def strip_comments(text):
+    text = re.sub(r"/-.*?-/", "", text, flags=re.S)
+    return re.sub(r"--[^\n]*", "", text)
+
+
+def residual(text):
+    return [ln for ln in strip_comments(text).splitlines() if ln.strip() and not STRUCTURAL.match(ln)]
+
+
+def suffixes(name, least=1):
+    parts = name.split(".")
+    for k in range(least, len(parts) + 1):
+        yield ".".join(parts[-k:])
+
+
+class Render:
+    def __init__(self, plan, originals):
+        self.plan, self.orig = plan, originals
+        self.extra = collections.defaultdict(dict)       # file -> alias asked for by a compile error
+        self.drop_ns = collections.defaultdict(set)      # file -> namespaces that no longer exist
+
+    def tables(self, rel, active):
+        """(suffix index, full-name map) for one file."""
+        plan = self.plan
+        suffix, full = collections.defaultdict(set), {}
+        deps = plan.closure.get(rel, frozenset())
+        for urel in active:
+            u = plan.units[urel]
+            if rel in u["users"]:
+                for old, new in u["map"].items():
+                    for sfx in suffixes(old):
+                        suffix[sfx].add(new)
+                for old, new in u["bare"].items():
+                    for sfx in suffixes(old, least=2):
+                        suffix[sfx].add(new)
+            if urel == rel or urel in deps:
+                for old, new in list(u["map"].items()) + list(u["bare"].items()):
+                    if old != new:
+                        full[old] = new
+        return suffix, full
+
+    def all_suffixes(self, rel, active):
+        plan = self.plan
+        suffix = collections.defaultdict(set)
+        deps = plan.closure.get(rel, frozenset())
+        for urel in active:
+            if urel == rel or urel in deps:
+                u = plan.units[urel]
+                for old, new in list(u["map"].items()) + list(u["bare"].items()):
+                    for sfx in suffixes(old):
+                        suffix[sfx].add(new)
+        return suffix
+
+    def render(self, rel, active):
+        """The file's text under the active units, or None when nothing of it is left."""
+        plan = self.plan
+        text = self.orig[rel]
+        lines = text.split("\n")
+        mine = plan.units.get(rel) if rel in active else None
+        if mine:
+            kill = set()
+            for dl in mine["dels"]:
+                a, b = dl["lines"]
+                kill.update(range(a, b + 1))
+                k = a - 1                                   # `set_option … in` / `open … in` lines above belong to it
+                while k >= 1 and re.search(r"\bin\s*$", lines[k - 1]) and not lines[k - 1].lstrip().startswith("--") \
+                        and re.match(r"\s*(set_option|open|omit|include|variable)\b", lines[k - 1]):
+                    kill.add(k)
+                    k -= 1
+            lines = [ln for n, ln in enumerate(lines, 1) if n not in kill]
+        suffix, full = self.tables(rel, active)
+        aliases = dict(self.extra.get(rel, {}))
+        ambiguous = set()
+
+        def swap(m):
+            tok = m.group(0)
+            parts = tok.split(".")
+            for k in range(len(parts), 0, -1):
+                p = ".".join(parts[:k])
+                if p in full:
+                    return full[p] + tok[len(p):]
+                if p in suffix:
+                    targets = suffix[p]
+                    if len(targets) > 1:
+                        ambiguous.add(p)
+                        return tok
+                    new = next(iter(targets))
+                    if new == p:
+                        return tok
+                    if new.endswith("." + p):
+                        aliases[p] = new
+                        return tok
+                    if k > 1:
+                        return new + tok[len(p):]
+                    return tok
+            return tok
+        if suffix or full:
+            lines = [ln if SKIP_LINE.match(ln) else IDENT.sub(swap, ln) for ln in lines]
+        drop = self.drop_ns.get(rel)
+        if drop:
+            out = []
+            for ln in lines:
+                m = re.match(r"^(\s*open\s+)([^()\n]*?)(\s+in)?\s*$", ln)
+                if m and not ln.lstrip().startswith("--"):
+                    names = [n for n in m.group(2).split() if n not in drop]
+                    if len(names) != len(m.group(2).split()):
+                        if not names:
+                            continue
+                        ln = m.group(1) + " ".join(names) + (m.group(3) or "")
+                out.append(ln)
+            lines = out
+        head = []
+        if mine:
+            have = {n for _, _, n in tree.import_spans("\n".join(lines))}
+            head += [f"import {m}" for m in sorted(mine["imports"]) if m not in have and m != tree.module_of(rel)]
+        opens = collections.defaultdict(list)
+        for p, new in sorted(aliases.items()):
+            ns = new[:-len(p) - 1]
+            if ns:
+                opens[ns].append(p)
+        tail = [f"open {ns} ({' '.join(ps)})" for ns, ps in sorted(opens.items())]
+        if head or tail:
+            at = 0
+            for n, ln in enumerate(lines):
+                if ln.startswith("import "):
+                    at = n + 1
+            lines[at:at] = head + ([""] if tail and at else []) + tail + ([""] if tail else [])
+        out = re.sub(r"\n{4,}", "\n\n\n", "\n".join(lines))
+        if mine and not residual(out):
+            return None, aliases, ambiguous
+        return out, aliases, ambiguous
+
+
+def write_tree(plan, rnd, active, rels=None):
+    """Write the tree under the active units.  Returns per-file aliases and the files removed."""
+    gone, aliases, amb = {}, {}, {}
+    todo = rels if rels is not None else sorted(rnd.orig)
+    texts = {}
+    for rel in todo:
+        out, al, am = rnd.render(rel, active)
+        texts[rel] = out
+        if al:
+            aliases[rel] = al
+        if am:
+            amb[rel] = sorted(am)
+    # a file with nothing left: its importers import what it imported
+    emptied = {rel for rel, out in texts.items() if out is None}
+    if emptied:
+        for rel in emptied:
+            mine = plan.units[rel]
+            base = [n for _, _, n in tree.import_spans(rnd.orig[rel])]
+            gone[rel] = sorted(set(base) | set(mine["imports"]))
+    return texts, aliases, amb, gone
+
+
+def apply_gone(texts, gone, all_texts):
+    """Replace `import <emptied module>` by that module's imports, everywhere."""
+    mods = {tree.module_of(rel): rel for rel in gone}
+    changed = {}
+    for rel, text in all_texts.items():
+        if text is None:
+            continue
+        lines = text.split("\n")
+        out, hit = [], False
+        present = {ln.split()[1] for ln in lines if ln.startswith("import ") and len(ln.split()) > 1}
+        for ln in lines:
+            parts = ln.split()
+            if ln.startswith("import ") and len(parts) > 1 and parts[1] in mods:
+                hit = True
+                todo, seen = list(gone[mods[parts[1]]]), set()
+                while todo:
+                    m = todo.pop()
+                    if m in seen:
+                        continue
+                    seen.add(m)
+                    if m in mods:
+                        todo += gone[mods[m]]
+                    elif m not in present and m != tree.module_of(rel):
+                        out.append(f"import {m}")
+                        present.add(m)
+                continue
+            out.append(ln)
+        if hit:
+            changed[rel] = "\n".join(out)
+    return changed
+
+
+def flush(plan, rnd, active):
+    texts, aliases, amb, gone = write_tree(plan, rnd, active)
+    live = {rel: t for rel, t in texts.items()}
+    if gone:
+        live.update(apply_gone(texts, gone, live))
+    for rel, text in live.items():
+        path = tree.ROOT / rel
+        if text is None:
+            if path.exists():
+                path.unlink()
+        else:
+            if not path.exists() or path.read_text(encoding="utf-8") != text:
+                path.parent.mkdir(parents=True, exist_ok=True)
+                path.write_text(text, encoding="utf-8")
+    return aliases, amb, gone
+
+
+def build(jobs, out):
+    tree.build(out=out, jobs=jobs, quiet=True)
+    return json.loads((out / "STATUS.json").read_text())
+
+
+def digests(dump):
+    import importlib
+    import families
+    importlib.reload(families)
+    an = families.Analysis(dump)
+    out = {}
+    for d in an.pop.decls:
+        if an.pop.tier[d["unit"]] == "research" and an.top(d):
+            out[(an.pop.file[d["unit"]], d["name"])] = an.B.dig[d["i"]]
+    return out
+
+
+def run_dump(jobs):
+    p = subprocess.run([sys.executable, str(HERE / "finder.py"), "dump", "-j", str(jobs)], capture_output=True, text=True)
+    if p.returncode:
+        raise SystemExit("finder.py dump failed:\n" + p.stdout[-3000:] + p.stderr[-3000:])
+    return p.stdout.strip().splitlines()[-1:] if p.stdout.strip() else []
+
+
+def cmd_plan(a):
+    plan = Plan(DATA / "dump")
+    print(json.dumps(plan.summary(), indent=1))
+    out = DATA / "migrate"
+    out.mkdir(parents=True, exist_ok=True)
+    (out / "judgment.json").write_text(json.dumps(plan.judgment, indent=1, sort_keys=True))
+    return 0
+
+
+def cmd_run(a):
+    out = tree.OUT
+    status0 = json.loads((out / "STATUS.json").read_text())
+    ok0 = {rel for rel, row in status0.items() if row.get("ok")}
+    dirty = subprocess.run(["git", "status", "--porcelain", "--", str(tree.ROOT)], capture_output=True, text=True,
+                           cwd=tree.REPO).stdout.strip()
+    if dirty and not a.dirty:
+        raise SystemExit("the successor tree has uncommitted changes; commit them first (or pass --dirty)")
+    before = digests(DATA / "dump")
+    plan = Plan(DATA / "dump")
+    print("plan:", json.dumps(plan.summary()), flush=True)
+    originals = {rel: (tree.ROOT / rel).read_text(encoding="utf-8") for rel in tree.files()}
+    rnd = Render(plan, originals)
+    active = set(plan.units)
+    taken_back = {}
+    log = []
+
+    def editors(rel, aliases):
+        """The active units to take back for this file: its own deletions; else the units whose deleted names it
+        used; else every unit among its imports."""
+        if rel in active:
+            return {rel}
+        got = {urel for urel in active if rel in plan.units[urel]["users"]}
+        if got:
+            return got
+        deps = plan.closure.get(rel, frozenset())
+        return {urel for urel in active if urel in deps}
+
+    for it in range(a.rounds):
+        aliases, amb, gone = flush(plan, rnd, active)
+        status = build(a.j, out)
+        bad = sorted(rel for rel in ok0 if rel in status and status[rel].get("state") == "failed")
+        missing = sorted(rel for rel in ok0 if rel not in status and rel not in gone)
+        print(f"round {it}: active {len(active)} units, removed files {len(gone)}, failing {len(bad)}", flush=True)
+        if not bad:
+            break
+        # first try the aliases the errors ask for
+        fixed_any = False
+        if it < a.repair:
+            for rel in bad:
+                sfx = rnd.all_suffixes(rel, active)
+                for e in status[rel].get("errors", []):
+                    for name in UNKNOWN.findall(e.get("data", "")):
+                        name = name.rstrip(".")
+                        parts = name.split(".")
+                        for k in range(len(parts), 0, -1):
+                            p = ".".join(parts[:k])
+                            if p in sfx and len(sfx[p]) == 1:
+                                new = next(iter(sfx[p]))
+                                if new.endswith("." + p) and rnd.extra[rel].get(p) != new and aliases.get(rel, {}).get(p) != new:
+                                    rnd.extra[rel][p] = new
+                                    fixed_any = True
+                                break
+                    for ns in UNKNOWN_NS.findall(e.get("data", "")):
+                        ns = ns.rstrip(".")
+                        if ns not in rnd.drop_ns[rel]:
+                            rnd.drop_ns[rel].add(ns)
+                            fixed_any = True
+        if fixed_any:
+            log.append({"round": it, "repair": True, "failing": len(bad)})
+            continue
+        # take back the merges that touched a failing file
+        for rel in bad:
+            eds = editors(rel, aliases)
+            err = (status[rel].get("errors") or [{}])[0]
+            why = {"file": rel, "line": (err.get("pos") or {}).get("line"), "error": str(err.get("data", ""))[:500]}
+            for urel in eds:
+                if urel in active:
+                    active.discard(urel)
+                    taken_back[urel] = why
+        log.append({"round": it, "repair": False, "failing": len(bad), "active": len(active)})
+    else:
+        raise SystemExit("did not converge; the tree is left as last written")
+
+    # every surviving declaration says what it said
+    for it in range(4):
+        run_dump(a.j)
+        after = digests(DATA / "dump")
+        changed = sorted({k[0] for k in after if k in before and before[k] != after[k]})
+        print(f"verify {it}: declarations after {len(after)}, files with a changed declaration {len(changed)}", flush=True)
+        if not changed:
+            break
+        for file in changed:
+            rel = rel_of(file)
+            names = [k[1] for k in after if k[0] == file and k in before and before[k] != after[k]]
+            for urel in editors(rel, aliases):
+                if urel in active:
+                    active.discard(urel)
+                    taken_back[urel] = {"file": rel, "error": "a surviving declaration changed: " + ", ".join(names[:5])}
+        aliases, amb, gone = flush(plan, rnd, active)
+        status = build(a.j, out)
+        bad = sorted(rel for rel in ok0 if rel in status and status[rel].get("state") == "failed")
+        if bad:
+            raise SystemExit(f"after taking back changed files, {len(bad)} files fail: {bad[:5]}")
+    else:
+        raise SystemExit("digests did not settle; the tree is left as last written")
+
+    # ledger
+    D = plan.pop.decls
+    fams = collections.defaultdict(lambda: {"deleted": [], "taken_back": []})
+    for urel, u in sorted(plan.units.items()):
+        for dl in u["dels"]:
+            f = fams[dl["digest"]]
+            f["kind"] = dl["kind"]; f["size"] = dl["size"]
+            f["survivor"] = {"name": dl["new"], "file": dl["survivor_file"], "tier": dl["survivor_tier"]}
+            row = {"name": dl["old"], "file": TREE_PREFIX + urel, "lines": dl["lines"]}
+            if urel in active:
+                f["deleted"].append(row)
+            else:
+                f["taken_back"].append(dict(row, why=taken_back.get(urel)))
+    deleted_names = sum(len(f["deleted"]) for f in fams.values())
+    still = {k for k in after}
+    lingering = []
+    for urel in sorted(active):
+        for dl in plan.units[urel]["dels"]:
+            key = (TREE_PREFIX + urel, D[dl["c"]]["name"])
+            if key in still:
+                lingering.append({"file": urel, "name": dl["old"]})
+    ok1 = {rel for rel, row in status.items() if row.get("ok")}
+    ledger = {
+        "schema": "CASCADE-CONSOLIDATION-LEDGER-1",
+        "label": a.label,
+        "what": "copies and versions merged into one declaration; callers reach the survivor by `open … (name)` or a rewritten qualified name",
+        "plan": plan.summary(),
+        "result": {"declarations_deleted": deleted_names,
+                   "families_merged": sum(1 for f in fams.values() if f["deleted"]),
+                   "families_taken_back": sum(1 for f in fams.values() if f["taken_back"] and not f["deleted"]),
+                   "files_edited_by_deletion": len(active), "files_removed": sorted(gone),
+                   "units_taken_back": len(taken_back),
+                   "deleted_names_still_declared": lingering,
+                   "build_before": {"ok": len(ok0), "of": len(status0)},
+                   "build_after": {"ok": len(ok1), "of": len(status), "removed": len(gone)},
+                   "previously_ok_now_not": sorted(rel for rel in ok0 if rel not in ok1 and rel not in gone),
+                   "declarations_compared": sum(1 for k in after if k in before),
+                   "declarations_changed": 0},
+        "aliases": {rel: al for rel, al in sorted(aliases.items())},
+        "ambiguous_names": amb,
+        "taken_back": {urel: why for urel, why in sorted(taken_back.items())},
+        "families": [dict(digest=dig, **f) for dig, f in sorted(fams.items())],
+        "left_to_judgment": plan.judgment,
+        "log": log,
+    }
+    led = HERE / "ledger"
+    led.mkdir(exist_ok=True)
+    (led / f"{a.label}.json").write_text(json.dumps(ledger, indent=1, sort_keys=True) + "\n")
+    print(json.dumps(ledger["result"], indent=1))
+    return 0
+
+
+def cmd_verify(a):
+    b, c = digests(pathlib.Path(a.before)), digests(pathlib.Path(a.after))
+    changed = sorted(k for k in c if k in b and b[k] != c[k])
+    print(json.dumps({"before": len(b), "after": len(c), "in_both": sum(1 for k in c if k in b),
+                      "changed": len(changed), "first": changed[:20]}, indent=1))
+    return 1 if changed else 0
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    sub = ap.add_subparsers(dest="cmd", required=True)
+    sub.add_parser("plan")
+    rp = sub.add_parser("run")
+    rp.add_argument("-j", type=int, default=os.cpu_count() or 4)
+    rp.add_argument("--label", required=True)
+    rp.add_argument("--rounds", type=int, default=14)
+    rp.add_argument("--repair", type=int, default=4, help="rounds in which compile errors may add aliases")
+    rp.add_argument("--dirty", action="store_true")
+    vp = sub.add_parser("verify"); vp.add_argument("before"); vp.add_argument("after")
+    a = ap.parse_args(argv)
+    return {"plan": cmd_plan, "run": cmd_run, "verify": cmd_verify}[a.cmd](a)
+
+
+if __name__ == "__main__":
+    sys.exit(main())
