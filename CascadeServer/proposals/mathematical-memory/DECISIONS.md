@@ -28,7 +28,7 @@ This file records what Will has settled, what remains for implementation, and wh
 
 ## Continuous consolidation, settled later on 17 December
 
-Will accepted the assessment of the proposal *Continuous Mathematical Consolidation*, with the clarifications below. The work goes into CE-38 and CE-39. There is no separate commission ([IMPLEMENTATION.md](IMPLEMENTATION.md#continuous-consolidation-amendments-to-ce-38-and-ce-39)).
+Will accepted the assessment of the proposal *Continuous Mathematical Consolidation*, with the clarifications below and decision 21 that followed. The work goes into CE-38 and CE-39. There is no separate commission ([IMPLEMENTATION.md](IMPLEMENTATION.md#continuous-consolidation-amendments-to-ce-38-and-ce-39)).
 
 | # | Decision | Settled |
 |---|---|---|
@@ -42,6 +42,8 @@ Will accepted the assessment of the proposal *Continuous Mathematical Consolidat
 | 18 | Archivist | The Archivist uses the same tools for its particular assignments and acquires no general consolidation remit. |
 | 19 | Lexicographer | The Lexicographer's charter widens to the vocabulary of formalized mathematics: names of declarations, namespaces and modules, and the glosses, kept to one current vocabulary, mechanically discoverable and repairable. It does not extend to stabilizing every interpretation during investigation. |
 | 20 | Where it lives | The permanent mechanisms and specialist responsibilities are written into the guidance and tool documentation that outlive the commissions, not only into commission briefs. |
+
+| 21 | Commission labels | Once CE-38 has completed the reorganization, the corpus integrity check refuses a commission label in any module path or namespace of the canonical corpus. Labels are the registered commission IDs in any spelling, not broad naming heuristics. Commission workspaces and revisions are not checked. Commission numbers identify episodes in the development of the mathematics, not elements of its structure, so there is no reason to permit their reintroduction (DESIGN §6). |
 
 Implementation stays proportionate. It reuses the CE-36 machinery, and testing and expense stay reasonable.
 

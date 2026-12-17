@@ -27,7 +27,9 @@ The Teacher and Migration assistant retain their separate remits. A release task
 
 **What is already there.** A nearby construction may be a copy, an equivalent under a translation, a specialization, a generalization or genuinely distinct. `search_theorems` (by name, statement, docstring or shape), `inspect_definition`, `inspect_experimental`, `compare_unfolded`, `trace_dependencies` and `find_related_mathlib_results` are there when you want them. A generated view or reading can point to declarations. It is never the thing cited.
 
-**The home is a module.** Each declaration has one home, in a module tree organized by mathematics. A result goes where its construction lives, a limit beside the result whose scope it establishes, a connecting theorem with the treatment of that relationship. Mathematics two developments need is stated once and imported. A module path is a mathematical name, never a commission, recovery or version label.
+**The home is a module.** Each declaration has one home, in a module tree organized by mathematics. A result goes where its construction lives, a limit beside the result whose scope it establishes, a connecting theorem with the treatment of that relationship. Mathematics two developments need is stated once and imported. A module path is a mathematical name, never a commission, recovery or version label. Once the corpus is organized, the corpus check on `main` refuses a registered commission ID in any module path or namespace, so a revision is renamed before or at integration. Inside your own workspace you can name files however helps.
+
+<!-- needs: the commission-label check, in force after CE-38 (DESIGN §6) -->
 
 **The Lean forms.**
 

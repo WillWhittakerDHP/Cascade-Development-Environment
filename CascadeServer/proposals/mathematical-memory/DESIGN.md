@@ -245,8 +245,17 @@ Each of these exists because a specific failure cannot otherwise be prevented, a
 | The corpus refuses `sorry`, non-standard axioms and a declaration with two homes (already `memory.py check`) | An unproved claim used as established; a duplicate with drifting copies | A reviewer cannot see transitive `sorry` |
 | Reference views are regenerated and compared | Generated text edited into a second source | Nothing else distinguishes an edited view from a generated one |
 | Reviews are keyed to statement, definition-closure and gloss digests | A review carried forward onto changed mathematics | Card and passage versions no longer exist |
+| No module path or namespace in the canonical corpus carries a commission label (in force once CE-38 has completed the reorganization) | Organization by the chronology of discovery creeping back after it was removed | Commission numbers identify episodes in the development of the mathematics, not elements of its structure. Every investigation works under a commission number, so its labels arrive with every contribution. |
 
 Nothing else is enforced. The number of open statements and the authored interpretive residue are measured and reported (§12), not refused.
+
+**The commission-label check** is narrow on purpose:
+
+- **Labels come from the registry, not from a naming heuristic.** A label is a commission ID registered in the commission store (for example `B3-A13`, `RR-14`, `CE-36`, `B001`, `LIB-P01`), in any of its spellings: with or without hyphens, in any letter case. Two fixed directory names count too: `COMMISSIONS` and `RECOVERIES`.
+- **What it inspects.** Each component of a module path, and each component of a namespace. A component is refused when it equals a label, or begins with one and continues with something other than a digit. So `B3A13`, `RR14` and `CE17Lex` are refused, while a mathematical name that merely contains such letters, or a label followed by more digits that form a different number, is not.
+- **What it doesn't inspect.** Declaration names below the namespace, docstrings and proof comments, and role or version words such as `Critic` or `Copy`. Those last stay Lexicographer leads (§5), because a pattern broad enough to catch them would reject legitimate names.
+- **Where it applies.** The corpus check of `main`, and every pull request into `main`. It doesn't apply to commission workspaces or corpus revisions on `lab/*` branches, where investigators name files as they like. A revision is checked when it is integrated, and the Lexicographer's rename tool fixes what the check names.
+- **A refusal names the component, the registered commission it matches and the file.** There are no exemptions to record. A component that matches by coincidence is renamed like any other, and the registry is the only source of labels, so a coincidence can only be with a real commission ID.
 
 ### Index currency is the infrastructure's job
 
