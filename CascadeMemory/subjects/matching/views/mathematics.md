@@ -3,7 +3,7 @@
 
 **Mathematics** · [Investigation](investigation.md) · [Evidence and recovery](evidence.md) · [Lists](lists.md) · [explorer](index.html)
 
-<sub>Build `1.0.1+lean4.36.0` · 65 declarations elaborated · source of this text: `subjects/matching/account.md`</sub>
+<sub>Build `1.0.1+lean4.36.0` · 61 declarations elaborated · source of this text: `subjects/matching/account.md`</sub>
 
 Some sources and some targets have been selected, and a relation says which source may be paired with which target. Every selected source can be given an allowed target of its own, no target used twice. Have the two selections been matched?
 
@@ -219,7 +219,7 @@ theorem assignment_not_matching :
     ¬Matching (fun x x_1 => True) Set.univ Set.univ
 ```
 
-<sub>`Corpus.Matching.assignment_not_matching` · research corpus · elaborated on `1.0.1+lean4.36.0` · standard axioms · `CascadeMemory/Corpus/Matching/Selected.lean:81`</sub>
+<sub>`Corpus.Matching.assignment_not_matching` · research corpus · elaborated on `1.0.1+lean4.36.0` · standard axioms · `CascadeMemory/Corpus/Matching/Selected.lean:87` · recovers `A001.MatchingHall.inj_not_matching` @ `ws:a001-incidence`</sub>
 
 > **Interpretive premise** (`say-which-reading`)
 >
@@ -271,7 +271,7 @@ theorem assignment_iff_hall {A B : Type} (R : A → B → Prop) (U : Set A) (V :
     ∀ (s : Finset ↑U), s.card ≤ (nbhd (restr R U V) s).card
 ```
 
-<sub>`Corpus.Matching.assignment_iff_hall` · research corpus · elaborated on `1.0.1+lean4.36.0` · standard axioms · `CascadeMemory/Corpus/Matching/Selected.lean:59`</sub>
+<sub>`Corpus.Matching.assignment_iff_hall` · research corpus · elaborated on `1.0.1+lean4.36.0` · standard axioms · `CascadeMemory/Corpus/Matching/Selected.lean:59` · recovers `A001.MatchingHall.injMatching_iff_hall` @ `ws:a001-incidence`</sub>
 
 So Hall's condition is the exact criterion for the first reading. It says nothing about targets left over. In the adopted example it fails; the proof takes the two sources that share their only target.
 
@@ -302,7 +302,7 @@ theorem matching_iff_assignment_card {A B : Type} (R : A → B → Prop) (U : Se
     Assignment R U V ∧ Fintype.card ↑U = Fintype.card ↑V
 ```
 
-<sub>`Corpus.Matching.matching_iff_assignment_card` · research corpus · elaborated on `1.0.1+lean4.36.0` · standard axioms · `CascadeMemory/Corpus/Matching/Selected.lean:65`</sub>
+<sub>`Corpus.Matching.matching_iff_assignment_card` · research corpus · elaborated on `1.0.1+lean4.36.0` · standard axioms · `CascadeMemory/Corpus/Matching/Selected.lean:67` · recovers `A001.MatchingHall.matching_iff_inj_card` @ `ws:a001-incidence`</sub>
 
 Together, on finite selections: the selections can be matched exactly when Hall's condition holds and they have the same size.
 
@@ -314,7 +314,7 @@ theorem matching_iff_hall_card {A B : Type} (R : A → B → Prop) (U : Set A) (
       Fintype.card ↑U = Fintype.card ↑V
 ```
 
-<sub>`Corpus.Matching.matching_iff_hall_card` · research corpus · elaborated on `1.0.1+lean4.36.0` · standard axioms · `CascadeMemory/Corpus/Matching/Selected.lean:74`</sub>
+<sub>`Corpus.Matching.matching_iff_hall_card` · research corpus · elaborated on `1.0.1+lean4.36.0` · standard axioms · `CascadeMemory/Corpus/Matching/Selected.lean:78` · recovers `A001.MatchingHall.matching_iff_hall_card` @ `ws:a001-incidence`</sub>
 
 The two conditions do different work. Hall's condition is about the relation: it fails when some set of sources is short of targets, and that set is the obstruction. Equal size is about the selections alone and does not mention the relation. Neither implies the other. One source with two allowed targets has an assignment, hence Hall's condition, and unequal sizes (`assignment_not_matching`, in §two-readings). Two sources allowed only the same one of two targets have equal sizes and no assignment (the first factor in `composite_assignment_neither_factor`, in §composition).
 
@@ -331,7 +331,7 @@ theorem assignment_equal_size_not_matching :
       ¬Matching (fun n m => m = n + 1) Set.univ Set.univ
 ```
 
-<sub>`Corpus.Matching.assignment_equal_size_not_matching` · research corpus · elaborated on `1.0.1+lean4.36.0` · standard axioms · `CascadeMemory/Corpus/Matching/Selected.lean:92`</sub>
+<sub>`Corpus.Matching.assignment_equal_size_not_matching` · research corpus · elaborated on `1.0.1+lean4.36.0` · standard axioms · `CascadeMemory/Corpus/Matching/Selected.lean:100`</sub>
 
 <a id="pairs"></a>
 

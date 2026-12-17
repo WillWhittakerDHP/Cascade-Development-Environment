@@ -8,7 +8,9 @@ import CascadeMemory.Inherited.RR13.Ch9Relations
 Each theorem here has the statement of an inherited or adopted result and is proved from the general
 development.  `SameStatement` then checks, against the inherited file copied unchanged from its pin, that
 the two statements are the same type.  A docstring line `recovers: <declaration> @ <pin>` names the
-inherited result; the memory tool reads those lines.
+inherited result; the memory tool reads those lines.  An inherited result that is already a theorem of the
+general development (`isSupport_sdiff_iff`, `determined_sub_eq` in `Exclusion.lean`) is not restated: the
+line sits on that theorem and only the check is here.
 -/
 
 namespace Corpus.Withdrawal.Recovers
@@ -44,11 +46,6 @@ theorem b005_withdraw_kills_iff [DecidableEq P] (C : Finset P) (Y : Set P) :
     ¬ Excludes base prem q X (↑C \ Y) ↔ ∀ S, IsSupport base prem q X ↑C S → (S ∩ Y).Nonempty :=
   exclusion_dies_iff (minComplete_of_finite _ C.finite_toSet) Y
 
-/-- recovers: B005.WithdrawalSurvival.isSupport_withdraw_iff @ exp:d8c33d4a4223b50e65f9e5caaf25bcbbe714f4e9 -/
-theorem b005_isSupport_withdraw_iff {C Y S : Set P} :
-    IsSupport base prem q X (C \ Y) S ↔ IsSupport base prem q X C S ∧ Disjoint S Y :=
-  isSupport_sdiff_iff C Y S
-
 /-- recovers: RR13.delete_keeps_iff @ exp:5014b89873ac318c8bf742b2ca197a08e144002b -/
 theorem rr13_delete_keeps_iff [DecidableEq P] (C D : Finset P) :
     Excludes base prem q X ↑(C \ D) ↔ ∃ S, IsSupport base prem q X ↑C S ∧ Disjoint S ↑D := by
@@ -66,11 +63,6 @@ theorem rr13_determined_sub_iff_support [DecidableEq P] (C R : Finset P) (hR : R
       ∃ S, IsSupport base prem q {b | b ≠ a} ↑C S ∧ S ⊆ ↑R :=
   determined_sub_iff (minComplete_of_finite _ C.finite_toSet) hd (Finset.coe_subset.2 hR)
 
-/-- recovers: RR13.determined_sub_eq @ exp:5014b89873ac318c8bf742b2ca197a08e144002b -/
-theorem rr13_determined_sub_eq {C R : Set P} (hR : R ⊆ C) {a b : A}
-    (hd : Field.Determined (fam base prem C) q a) (hb : Field.Determined (fam base prem R) q b) : b = a :=
-  determined_sub_eq hR hd hb
-
 /-! ## The statements are the inherited statements -/
 
 example : SameStatement (@recorded_iff_support) (@Cascade.Support.recorded_iff_support) := trivial
@@ -78,10 +70,10 @@ example : SameStatement (@essential_iff_forall_support) (@Cascade.Support.essent
 example : SameStatement (@b005_survival) (@B005.WithdrawalSurvival.survival) := trivial
 example : SameStatement (@b005_withdraw_survives_iff) (@B005.WithdrawalSurvival.withdraw_survives_iff) := trivial
 example : SameStatement (@b005_withdraw_kills_iff) (@B005.WithdrawalSurvival.withdraw_kills_iff) := trivial
-example : SameStatement (@b005_isSupport_withdraw_iff) (@B005.WithdrawalSurvival.isSupport_withdraw_iff) := trivial
+example : SameStatement (@isSupport_sdiff_iff) (@B005.WithdrawalSurvival.isSupport_withdraw_iff) := trivial
 example : SameStatement (@rr13_delete_keeps_iff) (@RR13.delete_keeps_iff) := trivial
 example : SameStatement (@rr13_delete_loses_iff) (@RR13.delete_loses_iff) := trivial
 example : SameStatement (@rr13_determined_sub_iff_support) (@RR13.determined_sub_iff_support) := trivial
-example : SameStatement (@rr13_determined_sub_eq) (@RR13.determined_sub_eq) := trivial
+example : SameStatement (@determined_sub_eq) (@RR13.determined_sub_eq) := trivial
 
 end Corpus.Withdrawal.Recovers

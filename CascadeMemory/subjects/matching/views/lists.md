@@ -3,7 +3,7 @@
 
 [Mathematics](mathematics.md) · [Investigation](investigation.md) · [Evidence and recovery](evidence.md) · **Lists** · [explorer](index.html)
 
-<sub>Build `1.0.1+lean4.36.0` · 65 declarations elaborated · source of this text: `subjects/matching/account.md`</sub>
+<sub>Build `1.0.1+lean4.36.0` · 61 declarations elaborated · source of this text: `subjects/matching/account.md`</sub>
 
 ## Open questions
 
@@ -173,10 +173,10 @@ The seed cards cite 146 declarations. 83 adopted; 59 not carried; 4 recovered, s
 
 **recovered, statement checked** (4)
 
-- `A001.MatchingHall.injMatching_iff_hall` → `Recovers.a001_injMatching_iff_hall`
-- `A001.MatchingHall.inj_not_matching` → `Recovers.a001_inj_not_matching`
-- `A001.MatchingHall.matching_iff_hall_card` → `Recovers.a001_matching_iff_hall_card`
-- `A001.MatchingHall.matching_iff_inj_card` → `Recovers.a001_matching_iff_inj_card`
+- `A001.MatchingHall.injMatching_iff_hall` → `assignment_iff_hall`
+- `A001.MatchingHall.inj_not_matching` → `assignment_not_matching`
+- `A001.MatchingHall.matching_iff_hall_card` → `matching_iff_hall_card`
+- `A001.MatchingHall.matching_iff_inj_card` → `matching_iff_assignment_card`
 
 **not carried** (59): still only in the inherited files, grouped by card
 

@@ -3,7 +3,7 @@
 
 [Mathematics](mathematics.md) · [Investigation](investigation.md) · [Evidence and recovery](evidence.md) · **Lists** · [explorer](index.html)
 
-<sub>Build `1.0.1+lean4.36.0` · 188 declarations elaborated · source of this text: `subjects/withdrawal/account.md`</sub>
+<sub>Build `1.0.1+lean4.36.0` · 186 declarations elaborated · source of this text: `subjects/withdrawal/account.md`</sub>
 
 ## Open questions
 
@@ -201,14 +201,14 @@ The seed cards cite 247 declarations. 32 adopted; 18 argued in the account; no L
 
 **recovered, statement checked** (9)
 
-- `B005.WithdrawalSurvival.isSupport_withdraw_iff` → `Recovers.b005_isSupport_withdraw_iff`
+- `B005.WithdrawalSurvival.isSupport_withdraw_iff` → `isSupport_sdiff_iff`
 - `B005.WithdrawalSurvival.withdraw_kills_iff` → `Recovers.b005_withdraw_kills_iff`
 - `B005.WithdrawalSurvival.withdraw_survives_iff` → `Recovers.b005_withdraw_survives_iff`
 - `Cascade.Support.essential_iff_forall_support` → `Recovers.essential_iff_forall_support`
 - `Cascade.Support.recorded_iff_support` → `Recovers.recorded_iff_support`
 - `RR13.delete_keeps_iff` → `Recovers.rr13_delete_keeps_iff`
 - `RR13.delete_loses_iff` → `Recovers.rr13_delete_loses_iff`
-- `RR13.determined_sub_eq` → `Recovers.rr13_determined_sub_eq`
+- `RR13.determined_sub_eq` → `determined_sub_eq`
 - `RR13.determined_sub_iff_support` → `Recovers.rr13_determined_sub_iff_support`
 
 **restated in part, compared by reading** (4)

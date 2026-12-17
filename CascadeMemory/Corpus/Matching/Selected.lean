@@ -56,13 +56,17 @@ theorem assignment_univ_iff :
 variable (R U V)
 variable [Fintype U] [Fintype V]
 
-/-- **An assignment exists exactly when Hall's condition holds** on the selected sources: every finite
+/-- recovers: A001.MatchingHall.injMatching_iff_hall @ ws:a001-incidence
+
+**An assignment exists exactly when Hall's condition holds** on the selected sources: every finite
 set of selected sources has at least as many allowed selected targets. -/
 theorem assignment_iff_hall :
     Assignment R U V ↔ ∀ s : Finset U, s.card ≤ (nbhd (restr R U V) s).card :=
   matching_iff_hall (restr R U V)
 
-/-- **On finite selections a matching is an assignment together with equal size.** -/
+/-- recovers: A001.MatchingHall.matching_iff_inj_card @ ws:a001-incidence
+
+**On finite selections a matching is an assignment together with equal size.** -/
 theorem matching_iff_assignment_card :
     Matching R U V ↔ Assignment R U V ∧ Fintype.card U = Fintype.card V := by
   constructor
@@ -71,14 +75,18 @@ theorem matching_iff_assignment_card :
   · rintro ⟨⟨f, hf, hR⟩, hc⟩
     exact ⟨f, (Fintype.bijective_iff_injective_and_card f).2 ⟨hf, hc⟩, hR⟩
 
-/-- **On finite selections a matching exists exactly when Hall's condition holds and the selections have
+/-- recovers: A001.MatchingHall.matching_iff_hall_card @ ws:a001-incidence
+
+**On finite selections a matching exists exactly when Hall's condition holds and the selections have
 equal size.** -/
 theorem matching_iff_hall_card :
     Matching R U V ↔
       (∀ s : Finset U, s.card ≤ (nbhd (restr R U V) s).card) ∧ Fintype.card U = Fintype.card V := by
   rw [matching_iff_assignment_card, assignment_iff_hall]
 
-/-- **One source, two allowed targets**: an assignment and no matching. -/
+/-- recovers: A001.MatchingHall.inj_not_matching @ ws:a001-incidence
+
+**One source, two allowed targets**: an assignment and no matching. -/
 theorem assignment_not_matching :
     Assignment (fun (_ : Unit) (_ : Bool) => True) Set.univ Set.univ ∧
       ¬ Matching (fun (_ : Unit) (_ : Bool) => True) Set.univ Set.univ := by

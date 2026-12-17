@@ -358,9 +358,9 @@
 "axioms": [],
 "body": 3524437182,
 "doc": "Holds when its two arguments have the same type; elaboration fails otherwise.",
-"endLine": 19,
+"endLine": 18,
 "kind": "def",
-"line": 18,
+"line": 17,
 "module": "CascadeMemory.Corpus.Matching.Recovers",
 "name": "Corpus.Matching.Recovers.SameStatement",
 "origin": "subject",
@@ -368,110 +368,6 @@
 "signature": "Corpus.Matching.Recovers.SameStatement.{u_1} {α : Sort u_1} : α → α → Prop",
 "source": "def SameStatement {α : Sort _} (_ _ : α) : Prop := True",
 "srefs": []
-},
-{
-"axioms": [
-"Classical.choice",
-"Quot.sound",
-"propext"
-],
-"body": null,
-"doc": "recovers: A001.MatchingHall.injMatching_iff_hall @ ws:a001-incidence",
-"endLine": 26,
-"kind": "theorem",
-"line": 23,
-"module": "CascadeMemory.Corpus.Matching.Recovers",
-"name": "Corpus.Matching.Recovers.a001_injMatching_iff_hall",
-"origin": "subject",
-"refs": [
-"Corpus.Matching.Assignment",
-"Corpus.Matching.assignment_iff_hall",
-"Corpus.Matching.restr",
-"Organization.Lift.nbhd"
-],
-"signature": "Corpus.Matching.Recovers.a001_injMatching_iff_hall {A B : Type} (R : A → B → Prop) (U : Set A)\n  (V : Set B) [Fintype ↑U] [Fintype ↑V] :\n  Corpus.Matching.Assignment R U V ↔\n    ∀ (s : Finset ↑U), s.card ≤ (Organization.Lift.nbhd (Corpus.Matching.restr R U V) s).card",
-"srefs": [
-"Corpus.Matching.Assignment",
-"Corpus.Matching.restr",
-"Organization.Lift.nbhd"
-]
-},
-{
-"axioms": [
-"Classical.choice",
-"Quot.sound",
-"propext"
-],
-"body": null,
-"doc": "recovers: A001.MatchingHall.inj_not_matching @ ws:a001-incidence",
-"endLine": 49,
-"kind": "theorem",
-"line": 45,
-"module": "CascadeMemory.Corpus.Matching.Recovers",
-"name": "Corpus.Matching.Recovers.a001_inj_not_matching",
-"origin": "subject",
-"refs": [
-"Corpus.Matching.Assignment",
-"Corpus.Matching.assignment_not_matching",
-"Organization.Lift.Matching"
-],
-"signature": "Corpus.Matching.Recovers.a001_inj_not_matching :\n  Corpus.Matching.Assignment (fun x x_1 => True) Set.univ Set.univ ∧\n    ¬Organization.Lift.Matching (fun x x_1 => True) Set.univ Set.univ",
-"srefs": [
-"Corpus.Matching.Assignment",
-"Organization.Lift.Matching"
-]
-},
-{
-"axioms": [
-"Classical.choice",
-"Quot.sound",
-"propext"
-],
-"body": null,
-"doc": "recovers: A001.MatchingHall.matching_iff_hall_card @ ws:a001-incidence",
-"endLine": 41,
-"kind": "theorem",
-"line": 37,
-"module": "CascadeMemory.Corpus.Matching.Recovers",
-"name": "Corpus.Matching.Recovers.a001_matching_iff_hall_card",
-"origin": "subject",
-"refs": [
-"Corpus.Matching.matching_iff_hall_card",
-"Corpus.Matching.restr",
-"Organization.Lift.Matching",
-"Organization.Lift.nbhd"
-],
-"signature": "Corpus.Matching.Recovers.a001_matching_iff_hall_card {A B : Type} (R : A → B → Prop) (U : Set A)\n  (V : Set B) [Fintype ↑U] [Fintype ↑V] :\n  Organization.Lift.Matching R U V ↔\n    (∀ (s : Finset ↑U), s.card ≤ (Organization.Lift.nbhd (Corpus.Matching.restr R U V) s).card) ∧\n      Fintype.card ↑U = Fintype.card ↑V",
-"srefs": [
-"Corpus.Matching.restr",
-"Organization.Lift.Matching",
-"Organization.Lift.nbhd"
-]
-},
-{
-"axioms": [
-"Classical.choice",
-"Quot.sound",
-"propext"
-],
-"body": null,
-"doc": "recovers: A001.MatchingHall.matching_iff_inj_card @ ws:a001-incidence",
-"endLine": 33,
-"kind": "theorem",
-"line": 30,
-"module": "CascadeMemory.Corpus.Matching.Recovers",
-"name": "Corpus.Matching.Recovers.a001_matching_iff_inj_card",
-"origin": "subject",
-"refs": [
-"Corpus.Matching.Assignment",
-"Corpus.Matching.matching_iff_assignment_card",
-"Organization.Lift.Matching"
-],
-"signature": "Corpus.Matching.Recovers.a001_matching_iff_inj_card {A B : Type} (R : A → B → Prop) (U : Set A)\n  (V : Set B) [Fintype ↑U] [Fintype ↑V] :\n  Organization.Lift.Matching R U V ↔\n    Corpus.Matching.Assignment R U V ∧ Fintype.card ↑U = Fintype.card ↑V",
-"srefs": [
-"Corpus.Matching.Assignment",
-"Organization.Lift.Matching"
-]
 },
 {
 "axioms": [
@@ -547,9 +443,9 @@
 ],
 "body": null,
 "doc": "**Finiteness is needed for \"assignment and equal size\".**  On the naturals, with `n` allowed only the\ntarget `n + 1`, the selections are the same set, an assignment exists, and no matching does: the target\n`0` is never used.",
-"endLine": 105,
+"endLine": 113,
 "kind": "theorem",
-"line": 92,
+"line": 100,
 "module": "CascadeMemory.Corpus.Matching.Selected",
 "name": "Corpus.Matching.assignment_equal_size_not_matching",
 "origin": "subject",
@@ -570,8 +466,8 @@
 "propext"
 ],
 "body": null,
-"doc": "**An assignment exists exactly when Hall's condition holds** on the selected sources: every finite\nset of selected sources has at least as many allowed selected targets.",
-"endLine": 63,
+"doc": "recovers: A001.MatchingHall.injMatching_iff_hall @ ws:a001-incidence\n\n**An assignment exists exactly when Hall's condition holds** on the selected sources: every finite\nset of selected sources has at least as many allowed selected targets.",
+"endLine": 65,
 "kind": "theorem",
 "line": 59,
 "module": "CascadeMemory.Corpus.Matching.Selected",
@@ -597,10 +493,10 @@
 "propext"
 ],
 "body": null,
-"doc": "**One source, two allowed targets**: an assignment and no matching.",
-"endLine": 90,
+"doc": "recovers: A001.MatchingHall.inj_not_matching @ ws:a001-incidence\n\n**One source, two allowed targets**: an assignment and no matching.",
+"endLine": 98,
 "kind": "theorem",
-"line": 81,
+"line": 87,
 "module": "CascadeMemory.Corpus.Matching.Selected",
 "name": "Corpus.Matching.assignment_not_matching",
 "origin": "subject",
@@ -1016,10 +912,10 @@
 "propext"
 ],
 "body": null,
-"doc": "**On finite selections a matching is an assignment together with equal size.**",
-"endLine": 72,
+"doc": "recovers: A001.MatchingHall.matching_iff_inj_card @ ws:a001-incidence\n\n**On finite selections a matching is an assignment together with equal size.**",
+"endLine": 76,
 "kind": "theorem",
-"line": 65,
+"line": 67,
 "module": "CascadeMemory.Corpus.Matching.Selected",
 "name": "Corpus.Matching.matching_iff_assignment_card",
 "origin": "subject",
@@ -1071,10 +967,10 @@
 "propext"
 ],
 "body": null,
-"doc": "**On finite selections a matching exists exactly when Hall's condition holds and the selections have\nequal size.**",
-"endLine": 79,
+"doc": "recovers: A001.MatchingHall.matching_iff_hall_card @ ws:a001-incidence\n\n**On finite selections a matching exists exactly when Hall's condition holds and the selections have\nequal size.**",
+"endLine": 85,
 "kind": "theorem",
-"line": 74,
+"line": 78,
 "module": "CascadeMemory.Corpus.Matching.Selected",
 "name": "Corpus.Matching.matching_iff_hall_card",
 "origin": "subject",
@@ -2104,7 +2000,7 @@
 "srefs": []
 }
 ],
-"digest": "a95f5002f7adb122",
+"digest": "314455daf1c63c47",
 "format": "MEMORY-FACTS-2",
 "lean": "Lean (version 4.36.0, x86_64-unknown-linux-gnu, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)",
 "release": "1.0.1",
@@ -2112,8 +2008,8 @@
 "CascadeMemory/Corpus/Matching/Composition.lean": "6dc89a3dda9e36ceaa0e117c6733ebef394e316c0139bef1a1d9bc73dac7554f",
 "CascadeMemory/Corpus/Matching/Edges.lean": "0b7c548d9fea33bd0bc58c06496093c418a7e53be0b68e615aafae4c92bfe560",
 "CascadeMemory/Corpus/Matching/Pairs.lean": "9c632178c902ad68116f07e837ddb8eacf5d21180db9985a0545ebfd30e52ae8",
-"CascadeMemory/Corpus/Matching/Recovers.lean": "0e5373c3f2d48a95aa1c4d653feb1cfec567384e8c59c5ab89f0cec87d160f48",
-"CascadeMemory/Corpus/Matching/Selected.lean": "019fab6408e842c66a293608e4a681333f630dae436c453a40ce2eeefda702ac",
+"CascadeMemory/Corpus/Matching/Recovers.lean": "fb298e546de42395c197b9bff7e6db513d205633ad3c830fdd4665c093519833",
+"CascadeMemory/Corpus/Matching/Selected.lean": "23a86424c992619d0e702a5dfeffcb74345e45dcec97d18149ab1302b8c0b0b0",
 "CascadeMemory/Corpus/Withdrawal/Core.lean": "d2c5df84a081e0667cdc21fcfe89b01bb6741da06f3f16f23f3e1aa011d1dffb",
 "CascadeMemory/Corpus/Withdrawal/Generated.lean": "401a8fa44ad66e1db4ed6398f792d4a6d82e79f10a4cd0258c9c5e9eea0510d5",
 "CascadeMemory/Corpus/Withdrawal/Infinite.lean": "d237e771d93d80b74b2054aee23c73c061c6dfa1634d0ed11458090e7b63f7e2",
