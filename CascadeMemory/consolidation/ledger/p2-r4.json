@@ -1,0 +1,94 @@
+{
+ "schema": "CASCADE-CONSOLIDATION-LEDGER-HAND-1",
+ "engineer": "engineer-21",
+ "entries": [
+  {
+   "family": "E-d89ed15cd2519c5e",
+   "class": "equivalence_proof",
+   "decision": "merged",
+   "scope": "unconditional: Completes Γ s q o was by definition Resolves Γ (fun m => (s m, o m)) q",
+   "survivor": {
+    "name": "Cascade.Observation.Resolves",
+    "file": "Cascade:NATIVE/LEAN/Cascade/Observation.lean"
+   },
+   "deleted": [
+    {
+     "name": "SchemaBridge.Residual.Completes",
+     "file": "CascadeMemory/Successor/Research/A005/SchemaResidual.lean",
+     "kind": "definition"
+    },
+    {
+     "name": "SchemaBridge.Residual.completes_iff",
+     "file": "CascadeMemory/Successor/Research/A005/SchemaResidual.lean",
+     "kind": "theorem"
+    }
+   ],
+   "bridges_deleted": [
+    "SchemaBridge.Residual.completes_iff (it was B003.Refinement.resolves_pair_iff_kernel with Completes folded; callers use that theorem)"
+   ],
+   "retained": [
+    {
+     "name": "SchemaBridge.Residual.resolves_pair_iff_of_const",
+     "why": "was completes_iff_resolves_of_const: with s constant, the pair (s, o) resolves q iff o does; now a theorem about Resolves at two observations"
+    },
+    {
+     "name": "SchemaBridge.Residual.allResolve_iff_resolves_pair",
+     "why": "was allResolve_iff_completes"
+    },
+    {
+     "name": "SchemaBridge.Residual.resolves_pair_iff_cells",
+     "why": "was completes_iff_cells: paired resolution is resolution by o on every s-cell"
+    },
+    {
+     "name": "SchemaBridge.Residual.resolves_pair_iff_allResolve_cells",
+     "why": "was completes_iff_allResolve_cells"
+    },
+    {
+     "name": "SchemaBridge.Residual.Needed",
+     "why": "a different notion (s does not resolve, the pair does); now stated with Resolves on both sides"
+    }
+   ],
+   "callers_rewritten": {
+    "CascadeMemory/Successor/Research/A005/SchemaResidual.lean": 9,
+    "CascadeMemory/Successor/Research/B022/Correction.lean": 11,
+    "CascadeMemory/Successor/Research/B022Critic2/PoolingForms.lean": 10
+   },
+   "why": "paired resolution is the adopted Resolves at the observation m ↦ (s m, o m); it needs no definition of its own. B022/Correction imports Research.B003.Refinement (which already states completion over Resolves at the pair) in place of the A005 follow-up file.",
+   "commit": "7a6d30c2"
+  },
+  {
+   "family": "E-435483ec33f85468",
+   "class": "equivalence_proof",
+   "decision": "merged",
+   "scope": "unconditional: ConstOn Γ s ↔ Resolves Γ (fun _ => ()) s (the hypothesis () = () is discharged by rfl)",
+   "survivor": {
+    "name": "Cascade.Observation.Resolves",
+    "file": "Cascade:NATIVE/LEAN/Cascade/Observation.lean"
+   },
+   "deleted": [
+    {
+     "name": "SchemaBridge.Residual.ConstOn",
+     "file": "CascadeMemory/Successor/Research/A005/SchemaResidual.lean",
+     "kind": "definition"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [
+    {
+     "name": "Gen9Recovery.Discrimination.resolves_of_constant_iff",
+     "why": "restated over Resolves alone: if nothing resolves obs, then obs resolves q iff nothing resolves q"
+    },
+    {
+     "name": "Gen9Recovery.Discrimination.constant_iff_all_or_none, discriminates_iff",
+     "why": "the all-or-none characterization, now of Resolves Γ (fun _ => ()) obs"
+    }
+   ],
+   "callers_rewritten": {
+    "CascadeMemory/Successor/Research/A005/SchemaResidual.lean": 9,
+    "CascadeMemory/Successor/RECOVERIES/gen9-recovery/lean/Gen9Recovery/Discrimination.lean": 6
+   },
+   "why": "constancy on the family is Resolves at the observation that sees nothing; the earlier 'conditional' reading took the theorem's hypothesis for a difference between the notions. Gen9Recovery.Discrimination no longer imports the A005 follow-up file for one predicate.",
+   "commit": "7a6d30c2"
+  }
+ ]
+}

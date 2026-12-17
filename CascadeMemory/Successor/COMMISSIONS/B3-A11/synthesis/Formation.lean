@@ -5,13 +5,14 @@ import COMMISSIONS.«B3-A10».histories.Ladder
 # B3-A11 · Formation — admitted conditions, enabled responses and continuation, as one system
 
 Nothing here is adopted.  This module imports locked N-r2 and two returned modules **unchanged, by
-their qualified identities**: A08's `Formation.lean` (`Sys`, `formedAt`, `Viab`, `AInv`, …) and A10's
+their qualified identities**: A08's `Formation.lean` (`Sys`, `formedTo`, `Viab`, `AInv`, …) and A10's
 `Ladder.lean` (`Formation`, `formed`, `Deadlocked`, `formed_at_iff`, `formed_conservative_iff`).
 
-The two returns used the same word for different constructions.  A08's `formedAt` requires an
+The two returns used the same word for different constructions.  A08's formed present requires an
 **admitted successor**; A10's `formed` requires an **enabled edge** whose target need not be admitted.
-Both are instances of one operator `formedTo K x`: admitted, with a response at `x` into `K`
-(`a08_formedAt_eq`, `a10_formed_proj_eq`).  They coincide exactly when every enabled input of an
+Both are one operator `formedTo T K x` (A08's `Formation.lean`): admitted, with a response at `x`
+into `K`.  A08's notion is `formedTo T T.adm x`; A10's formed presents at `x`, projected to their
+configuration, are `formedTo T Set.univ x` (`a10_formed_proj_eq`).  They coincide exactly when every enabled input of an
 admitted condition has an admitted response (`a08_eq_a10_iff`) — for instance when admission is closed
 under response (`a08_eq_a10_of_closed`).
 
@@ -34,7 +35,7 @@ set_option autoImplicit false
 namespace B3A11.Formation
 
 open Cascade.Answer
-open B3A08.Formation (Sys formedAt Viab ViabDomain AInv AInvDomain viab_largest)
+open B3A08.Formation (Sys formedTo Viab ViabDomain AInv AInvDomain viab_largest)
 open CascadeResearch.Histories (Formation formed Deadlocked formed_at_iff formed_conservative_iff)
 
 variable {S X : Type}
@@ -42,39 +43,32 @@ variable {S X : Type}
 /-- The same data as an A10 formation. -/
 def toA10 (T : Sys S X) : Formation S X := ⟨T.adm, T.step⟩
 
-/-- **The common operator**: admitted, with a response at `x` into `K`. -/
-def formedTo (T : Sys S X) (K : Set S) (x : X) : Set S :=
-  {s | s ∈ T.adm ∧ ∃ s', T.step s x s' ∧ s' ∈ K}
-
-theorem a08_formedAt_eq (T : Sys S X) (x : X) : formedAt T x = formedTo T T.adm x := rfl
-
-/-- A10's formed presents at an input, projected to their configuration. -/
-def a10Proj (T : Sys S X) (x : X) : Set S := {s | ∃ y, (s, x, y) ∈ formed (toA10 T)}
-
-theorem a10_formed_proj_eq (T : Sys S X) (x : X) : a10Proj T x = formedTo T Set.univ x := by
+/-- A10's formed presents at an input, projected to their configuration, are the common operator
+`formedTo` at `K = Set.univ` (A08's notion is `formedTo T T.adm x`). -/
+theorem a10_formed_proj_eq (T : Sys S X) (x : X) :
+    {s | ∃ y, (s, x, y) ∈ formed (toA10 T)} = formedTo T Set.univ x := by
   ext s
-  simp only [a10Proj, formed_at_iff, formedTo, Set.mem_ofPred_eq, Set.mem_univ, and_true]
+  simp only [formed_at_iff, formedTo, Set.mem_ofPred_eq, Set.mem_univ, and_true]
   rfl
 
 /-- **A08's and A10's formation coincide exactly when every enabled input of an admitted condition has
 an admitted response.** -/
 theorem a08_eq_a10_iff (T : Sys S X) :
-    (∀ x, formedAt T x = a10Proj T x) ↔
+    (∀ x, formedTo T T.adm x = formedTo T Set.univ x) ↔
       ∀ s ∈ T.adm, ∀ x, (∃ s', T.step s x s') → ∃ s', T.step s x s' ∧ s' ∈ T.adm := by
   constructor
   · intro h s hs x ⟨s', hst⟩
-    have : s ∈ a10Proj T x := (a10_formed_proj_eq T x).symm ▸ ⟨hs, s', hst, trivial⟩
+    have : s ∈ formedTo T Set.univ x := ⟨hs, s', hst, trivial⟩
     rw [← h x] at this
     exact this.2
   · intro h x
-    rw [a10_formed_proj_eq]
     ext s
     constructor
     · rintro ⟨hs, s', hst, -⟩; exact ⟨hs, s', hst, trivial⟩
     · rintro ⟨hs, s', hst, -⟩; exact ⟨hs, h s hs x ⟨s', hst⟩⟩
 
 theorem a08_eq_a10_of_closed (T : Sys S X) (hc : ∀ s ∈ T.adm, ∀ x s', T.step s x s' → s' ∈ T.adm)
-    (x : X) : formedAt T x = a10Proj T x :=
+    (x : X) : formedTo T T.adm x = formedTo T Set.univ x :=
   (a08_eq_a10_iff T).2 (fun s hs x ⟨s', hst⟩ => ⟨s', hst, hc s hs x s' hst⟩) x
 
 /-! ## Question-relative coverage -/
@@ -154,11 +148,11 @@ enabled), and so does A08, because `true` is admitted; restrict admission to `{f
 longer forms it. -/
 def T' : Sys Bool Unit := ⟨{false}, fun s _ s' => s = false ∧ s' = true⟩
 
-theorem a08_ne_a10 : false ∉ formedAt T' () ∧ false ∈ a10Proj T' () := by
+theorem a08_ne_a10 : false ∉ formedTo T' T'.adm () ∧ false ∈ formedTo T' Set.univ () := by
   constructor
   · rintro ⟨-, s', ⟨-, rfl⟩, h⟩
     exact absurd (Set.mem_singleton_iff.1 h) (by decide)
-  · exact ⟨true, rfl, rfl, rfl⟩
+  · exact ⟨rfl, true, ⟨rfl, rfl⟩, trivial⟩
 
 end Example
 

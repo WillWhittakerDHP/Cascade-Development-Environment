@@ -50,8 +50,8 @@ theorem synthesis_junction :
     (EntryLedger.Fut Retention.Mixed.act Retention.Mixed.obs {true} 0 1 ∧
       EntryLedger.Fut Retention.Mixed.act Retention.Mixed.obs {false} 0 1 ∧
       ¬ EntryLedger.Fut Retention.Mixed.act Retention.Mixed.obs ({true} ∪ {false}) 0 1) ∧
-    (false ∉ B3A08.Formation.formedAt Formation.Example.T' () ∧
-      false ∈ Formation.a10Proj Formation.Example.T' ()) :=
+    (false ∉ B3A08.Formation.formedTo Formation.Example.T' Formation.Example.T'.adm () ∧
+      false ∈ B3A08.Formation.formedTo Formation.Example.T' Set.univ ()) :=
   ⟨Whole.isolates_iff, Whole.isolation_leaves_trap_open, Whole.stuck_valve_settles_trap,
     Whole.correlated_vs_marginals, Interfaces.Trap.same_exterior_now_different_future,
     Retention.Mixed.separate_not_joint, Formation.Example.a08_ne_a10⟩
