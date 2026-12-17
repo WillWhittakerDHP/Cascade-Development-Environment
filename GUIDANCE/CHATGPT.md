@@ -58,13 +58,14 @@ Everything else (draws through the case bank, specialists, independent review, c
 
 **Issuing.** Once Will authorizes it, register the commission with `commission_open(commission, title, text)`, where the text is the whole commission. The registration is the one authoritative copy: `commission_status` returns the brief with the specialists' returns, so an investigator in a fresh session recovers what was asked; follow the actual mathematical destinations for the results. If the research server is unavailable, don't issue a numbered commission.
 
-**Launch prompt.** For Phase C and other long commissions, including substantial CE work, begin the single copyable prompt with the literal line shown below. Put the commission header on the second line. No quotation marks, question, reminder or separate instruction about the command. Omit only the command line for ordinary short sessions.
+**Launch prompt.** Put all task-specific instructions in the commission. Give Will one copyable block beginning with the commission header, followed only by directions to the brief. For Phase C and other long commissions, including substantial CE work, end the block with `/autocompact 1M` alone on its final line. Omit that final line for short sessions.
 
 ```text
-/autocompact 1M
 Commission: [number]
 
 Claude, please begin at the Cascade repository README, load the phase skill named in commission_status("[number]"), and take up the commission recorded there.
+
+/autocompact 1M
 ```
 
 Will opens it in a new Claude session with this repository (`main`) and Cascade Lab connected, as B001 and the Book I recovery were run.
@@ -73,13 +74,14 @@ Will opens it in a new Claude session with this repository (`main`) and Cascade 
 
 Use [ENGINEERING.md](../ENGINEERING.md) for CE work. After Will authorizes issuance, check the number against the register and GitHub. Create a canonical GitHub issue labelled `engineering` titled `CE-nn — <title>`. Register the same brief in Cascade with its canonical issue number and URL at the top. Use `continues` for a genuine continuation. Verify both copies before launch. If one fails, reconcile the existing record before retrying.
 
-Specify the outcome, evidence, relevant decisions and limits. Give Claude latitude over implementation and keep testing and expense proportionate. For substantial separable work explicitly ask Claude to dispatch subagents early with distinct responsibilities, preserve their contributions and integrate and verify the result. Leave the split to Claude. Use the launch format below in one copyable block. For short tasks omit only the first line.
+Specify the outcome, evidence, relevant decisions and limits. Give Claude latitude over implementation and keep testing and expense proportionate. For substantial separable work explicitly ask Claude to dispatch subagents early with distinct responsibilities, preserve their contributions and integrate and verify the result. Leave the split to Claude. Keep all of these instructions in the commission. Use the launch format below in one copyable block. For short tasks omit only the final command.
 
 ```text
-/autocompact 1M
 Commission: CE-nn
 
-Claude, please begin at ENGINEERING.md in Cascade-Development-Environment, follow §1, and take up the commission recorded in commission_status("CE-nn", include_text=true) and canonical engineering issue #NNN. Exercise your own judgment. Delegate substantial independent work early and keep testing and expenses reasonable.
+Claude, please begin at ENGINEERING.md in Cascade-Development-Environment, follow §1, and take up the commission recorded in commission_status("CE-nn", include_text=true) and canonical engineering issue #NNN.
+
+/autocompact 1M
 ```
 
 ## Reading the work together
