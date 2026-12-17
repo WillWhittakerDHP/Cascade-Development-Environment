@@ -44,7 +44,7 @@ sys.path.insert(0, str(HERE))
 import tree  # noqa: E402
 
 DATA = tree.DATA
-TREE_PREFIX = "CascadeMemory/Successor/"
+TREE_PREFIX = tree.TREE_PREFIX
 MIN_SIZE = 10
 MIN_SHARED = 3
 MIN_RENAME_THEOREM = 12
