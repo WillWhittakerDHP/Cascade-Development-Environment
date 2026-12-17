@@ -18,7 +18,7 @@ Published subjects are on `main`. Ordinary retrieval reads them from there, and 
 
 A commission that changes a subject works in a **revision**: an isolated copy with its own base, in a Lab workspace of that commission. The workspace is on the server and outlasts a session. A session’s own checkout does not. Find it with `workspace_list(commission=…)`. `memory.py revision status` then shows what changed against the base, who contributed what, which reviews are current and which outrun, which objections stand, what the lead has settled and what was left unfinished. A colleague’s work and a predecessor’s unfinished work are found the same way, so nobody has to hand them to you.
 
-Opening a revision is the lead’s choice. Where a commission has none, as in most Phase A and B work, read the published subject and put what you find in your return or in a card, as before.
+Opening a revision is the lead’s choice. Where a commission has none, as in most Phase A and B work, read the published subject and put what you find in your return or in a card, as before. Either way it is written once: at the passage when there is a revision, on the card when there is none.
 
 Run the tool in that workspace with `python_script` (script `CascadeMemory/memory.py`). The [manual](../../CascadeMemory/README.md) has the commands. Its section “Revising a subject with others” covers revisions.
 
@@ -62,8 +62,12 @@ A passage review is evidence for the lead. It is not a `research_review`, and ne
 | Settle | The lead alone, after judgment | Named passages of the revision. Settling says what is to stand. It accepts no conclusion. |
 | Enact | The Archivist alone, when the lead asks | Exactly the settled passages, on the revision’s base. A passage changed since it was settled is refused and returns to the lead with the conflict and any dissent. |
 
+The tool records the name it is given for each act and cannot check it. Use the id you were issued. A name as typed does not by itself establish that a reader is independent. The server lets the lead, or whoever created a workspace, publish it, so an Archivist who enacts in the lead’s workspace returns to the lead for that.
+
 Provisional work never reaches `main` or ordinary retrieval. Publishing a workspace gives a `lab/*` branch to cite. Bringing an enacted revision to `main` is the Owner’s decision, as adoption is.
 
 ## The deck still works
 
 None of this touches a card. Phase A and B commissions read and write cards as before, including cards a subject has taken up. Nothing here edits a card or points one at a subject: the `maintained` field is generated. A finding recorded on a card after a subject read it waits there for the subject’s next revision.
+
+The destination agreed with Will on 17 December 2026 is one editable home: the subject for what it covers, reached through revisions by Phase A and B as well as C, and a card for everything else. Nobody has to accept the subject’s reading before exploring a question or reconciling a rival. The destination is reached in steps. Today a revision is seen only in its workspace until Will brings it to `main`. A separate home for an independent inquiry that fits no subject does not exist yet, so that inquiry is a `question` or `hypothesis` card. A card a subject has taken up is covered material: its disposition says what the subject carries and never that the card can go ([DIGEST](../agents/cascade-archivist.md#digest)).

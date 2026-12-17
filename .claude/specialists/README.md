@@ -37,7 +37,7 @@ An ordinary question invites inquiry. A routine name is a convenient way to spec
 | --- | --- |
 | “What do these accounts establish together?” | An explanation. The cards stay as they are. |
 | “How would you combine them?” | A proposal with any losses and missing evidence identified. |
-| “DIGEST these accounts.” | A decision and the warranted changes within scope, possibly including deletion. |
+| “DIGEST these accounts.” | A decision and the warranted changes within scope, possibly including deletion. A card a subject has taken up is not removed until everything it holds is accounted for. |
 | “PRESERVE what the commission found.” | Missing discoveries and openings recorded, with existing accounts improved where appropriate. |
 | “Prepare this replacement for a jury.” | The Archivist maps surviving claims. The Architect establishes the dependency and proof evidence. Both prepare material without enacting changes. |
 | “ENACT these reviewed portions.” | In a C consolidation, apply exactly the specified changes and report conflicts. |

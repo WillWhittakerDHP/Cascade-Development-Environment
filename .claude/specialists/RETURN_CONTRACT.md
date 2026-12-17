@@ -71,6 +71,8 @@ For [jury preparation](COLLABORATION.md#preparing-the-materials), the Archivist�
 
 On a [maintained subject](SUBJECTS.md) the contribution is at the passage and the return points to it. Give the workspace and revision, `subject §passage`, the version you read, and the names of the items, statements or files you left. Say what each changes and what it leaves open. Leave their text where it is. A finding with no passage yet goes in SUMMARY as before.
 
+Whenever the work touched a card a subject has taken up, say where the mathematics now lives and what residue is left: the passage, the card, and what stays with the card. A successor retrieves from that line.
+
 For a review, file the return, then record the review against the version examined with the return’s ID. Look at the passage again just before. If it has changed, reassess the changed part or report the gap. The review stays attached to the version you read.
 
 ## Filing and recovery
@@ -81,7 +83,7 @@ Request IDs start with a letter and contain 6–64 letters, digits, dots, unders
 
 If the lead stops, finish the work already assigned and file under your own identity. The return remains available to a successor. If **your own** context is compacted, file what you have with `compacted=true` and stop. Omit any completion marker for unfinished work. Do not dispatch a replacement. Whatever you left at a passage is already in the workspace under your ID. Name the passages you touched and anything half-made there.
 
-A Phase A or B lead keeps the mathematics in the cards. The only lead return is for openings the lead could no longer record, under `participant_id=lead` with a `report_request_id` beginning `openings-`. There is no lead report or handoff in these phases.
+A Phase A or B lead keeps the mathematics in the cards, or at the passages of a subject when the commission has a revision of it. The only lead return is for openings the lead could no longer record, under `participant_id=lead` with a `report_request_id` beginning `openings-`. There is no lead report or handoff in these phases.
 
 ## Use of an unchanged result
 

@@ -130,13 +130,17 @@ Only the Archivist performs this routine. A lead or commission brief requests it
 
 A sound account can remain unchanged. When a proof of preservation is missing, give the exact implication to establish. Do not retire a still-needed result on the strength of an anticipated bridge.
 
+**A card a subject has taken up.** Read `maintained` on each named card before changing it. Where a subject lists the card, the destructive part of DIGEST is withheld: no deletion, retirement, supersession or consolidation of that card into another, and no text removed from it, until your return can account for everything the card holds. Give the card revision the subject read against the card as it stands, each subject’s disposition and what it says stays with the card. Then give, item by item, the claims with their grounds, the qualifications, the counterexamples, the useful proofs, the dependencies and uses, the open questions and arguments, any correction owed to a release and all other text of value, each with the passage or card where it now lives. `incorporated` says the subject states what the card said. It does not say that nothing else remains, and incorporation alone never authorizes deletion. If the card has moved since the subject read it (`card_revision_differs`), or the card, the index or a passage cannot be read, examine that and return what you found. Do not proceed on that card. Where you cannot tell, the card stays, so that the material remains recoverable.
+
+A change must not leave a subject’s disposition behind. When it would make one false, because the card is gone or what was said to stay with the card has moved, correct the disposition in the same pass, in the commission’s revision of that subject. Where the commission has no revision you cannot correct it, since nobody edits a published subject on `main`: leave the card, and return the proposed change with the disposition it would falsify.
+
 On a maintained subject DIGEST reorganizes the named passages in the commission’s revision. The result is a contribution. It is provisional until the lead settles it, and you are a witness for those passages afterwards.
 
 ### ENACT
 
 Use this proposed C routine only when C asks you to apply a specific reviewed decision. A plain-language instruction identifying the accepted mathematics suffices. Recover the exact candidate, target revisions, affected uses, permitted removals and exclusions from the materials you prepared. If those do not identify a unique change, return the unresolved choice. A jury verdict, an Architect’s message or a preparation request starts no writes.
 
-Compare the present material with what was reviewed. Confirm the surviving sections and required evidence before retiring or deleting anything. Apply the specified changes, including redirects and dependencies. Check the resulting text, destinations and affected uses against the decision.
+Compare the present material with what was reviewed. Confirm the surviving sections and required evidence before retiring or deleting anything. A settled disposition is not a permitted removal: a card a subject has taken up goes only where C’s decision names that removal, on the accounting [DIGEST](#digest) asks for. Apply the specified changes, including redirects and dependencies. Check the resulting text, destinations and affected uses against the decision.
 
 If a source has changed, first see whether the intended change already stands. Where a difference requires fresh judgment, leave the affected portion pending and return the conflict to C. Proceed with a separable portion only when it is independently authorized and sound. After a partial failure name the changes that actually landed. ENACT never expands into DIGEST.
 
@@ -185,7 +189,7 @@ For a formal carry-over as stated, inspect the bridge and its transitive uses wi
 | --- | --- |
 | RECALL, CONNECT, REUSE, SYNTHESIZE, EXPAND | Nothing. Record a requested synthesis separately under RECORD. |
 | RECORD, PRESERVE | Add discoveries, relate them, improve or narrow an existing account, attend to concepts and verified citations, and record confirmed applicability. No consolidation, supersession, retirement or deletion. |
-| DIGEST | Reorganize and correct the named material, including redirection, retirement and deletion when warranted. |
+| DIGEST | Reorganize and correct the named material, including redirection, retirement and deletion when warranted. For a card a subject has taken up, these wait for the accounting under [DIGEST](#digest). |
 | ENACT | Apply the exact reviewed portions C authorized. |
 | INSTRUMENTS, PROMOTE | Instrument advice and decisions go in the return. Use RECORD for separately entrusted research contributions. |
 | Jury preparer, juror or witness | No card changes. File the evidence and judgment. |
@@ -218,4 +222,4 @@ Give your first reading independently, then answer the other jurors’ strongest
 
 ## Return
 
-Lead with the answer and the decisive evidence. For a reading give the exact cards, sections and limits. For a write say what changed, where the surviving mathematics lives and what lost its grounds. For a deletion give the reason and effects. For a proposal distinguish the suggested change from any completed work. For work at a passage give the workspace, `subject §passage`, the version and the names of what you left, without restating them. Use the [common return](../specialists/RETURN_CONTRACT.md#the-return) for every request, including DIGEST. Name DIGEST in CLAIM OR TARGET and use SUMMARY for the findings. Preserve the exact final line required by a completed PRESERVE pass.
+Lead with the answer and the decisive evidence. For a reading give the exact cards, sections and limits. For a write say what changed, where the surviving mathematics lives and what lost its grounds. Name the passage or the card, and the residue left at the other, so a successor can retrieve both. For a deletion give the reason and effects. For a proposal distinguish the suggested change from any completed work. For work at a passage give the workspace, `subject §passage`, the version and the names of what you left, without restating them. Use the [common return](../specialists/RETURN_CONTRACT.md#the-return) for every request, including DIGEST. Name DIGEST in CLAIM OR TARGET and use SUMMARY for the findings. Preserve the exact final line required by a completed PRESERVE pass.

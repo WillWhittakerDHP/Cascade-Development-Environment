@@ -52,6 +52,8 @@ A proposal can end the inquiry. RECALL, CONNECT, REUSE, SYNTHESIZE and EXPAND le
 
 On a [maintained subject](SUBJECTS.md) each request takes a passage as its object. Where a request would change a card, the specialist leaves the change at the passage in the commission’s revision, and the return points to it. The limits are the same. RECORD and PRESERVE add and improve. DIGEST reorganizes the passages named. ENACT applies exactly what the lead settled.
 
+A card a subject has taken up (`maintained`) is covered material. DIGEST withholds deletion, retirement and consolidation of such a card until the return accounts for everything the card holds, and it corrects the subject’s disposition in the same pass. A changed or unreadable source is examined, not passed over. A disposition never authorizes removal, under DIGEST or under ENACT. The [Archivist’s DIGEST](../agents/cascade-archivist.md#digest) gives the accounting.
+
 ## Consolidation invitations
 
 | Request | Eligible readers | What changes |
@@ -92,7 +94,7 @@ You can ask about any of these directly. A named routine earns its place when it
 | Registering answers before unsealing, scoring, exposure and closing a draw | Inseparable parts of EXAMINE. Separate invitations could break the blind sequence. |
 | Reading a casebook systematically, retrieving a draw, correcting a case and logging exceptions | A survey for examples belongs to REFERENCE. Work to change the collection belongs to CURATE. Reading does not authorize authorship. A drawn case stays attached to its examination. |
 | Assessing a library bridge, recording a fidelity review and suggesting a new term | The Librarian can register a proposal. The Critic can REVIEW a formalization independently. The Lexicographer can NAME the construction. Final mathematical assessment stays with the investigator. |
-| Recommending a card title, executing a rename and checking the result | NAME proposes a term. An authorized writer or release change can implement it. VERIFY checks the executed change. Naming alone never edits an account. |
+| Recommending a card title, executing a rename and checking the result | NAME proposes a term. Will and the companion decide a term that other accounts, callers or a release would have to follow. An authorized writer or release change can implement it, as a separate change the lead authorizes across every source and use. VERIFY checks the executed change. Naming alone never edits an account. |
 | Depth, filing, precise evidence, compacted-work handling and coverage markers | Conditions of the assignment. They preserve continuity without a bookkeeping commission. |
 | Finding a subject’s revision, naming the version read, checking the subject and regenerating its readings | Part of working at a [passage](SUBJECTS.md). The investigator asks about the mathematics and is never asked where the files are. |
 | Graph drawing, station selection, proof comparison and release verification | EXPLAIN can include a picture. ATLAS provides an explorable view. SLIDES creates new teaching material and REVISE revisits a lesson. Release verification stays with the relevant engineering routines. |

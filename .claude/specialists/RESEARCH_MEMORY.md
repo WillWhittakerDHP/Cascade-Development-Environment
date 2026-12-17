@@ -4,7 +4,7 @@ The cards are the current account of the mathematics. A good contribution may co
 
 These practices guide whoever actually contributes to the deck. They do not prescribe an investigator’s research sequence. Whoever undertakes a change also handles the associated checks and recording. A mathematical question alone carries no authority to change the account.
 
-Where a [maintained subject](SUBJECTS.md) has taken a card up, the subject’s passages are the current treatment and the card stays as it is. This page is about cards. That page is about passages.
+Where a [maintained subject](SUBJECTS.md) has taken a card up, the subject’s passages are the current treatment and the card stays as it is. Write a contribution once: at the passage where the commission has a revision of the subject, on the card otherwise. This page is about cards. That page is about passages.
 
 ## Who may change what?
 
@@ -66,7 +66,7 @@ Changing an existing card’s grounds, removing or retyping a relation, supersed
 
 For carry-over, the **new** account names the old card, old `part`, new `into` section and `preserves` status. For `reformulated`, state the translation and its limits. Formal `as_stated` needs a checked Lean bridge deriving the old claim from the replacement without relying on the old declaration. Use `complete=true` only on the carry-over that finishes accounting for the old card. Verify that earlier addresses reach the intended sections.
 
-For deletion use `research_maintain` with `reason` and `delete` explaining why. A false, redundant, unproductive or unwarranted account can go without a successor. Git retains the text. Inspect exposed dependents, reopened questions, removed relations and any retired accounts restored to currency. Keep the useful counterexample. Omit commemorative cards.
+For deletion use `research_maintain` with `reason` and `delete` explaining why. A false, redundant, unproductive or unwarranted account can go without a successor. Git retains the text. Inspect exposed dependents, reopened questions, removed relations and any retired accounts restored to currency. Keep the useful counterexample. Omit commemorative cards. A card that shows `maintained` waits for the accounting under [DIGEST](../agents/cascade-archivist.md#digest). Its disposition never authorizes removal.
 
 ## When two people reach the same card
 
