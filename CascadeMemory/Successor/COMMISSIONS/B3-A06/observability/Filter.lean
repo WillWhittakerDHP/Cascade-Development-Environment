@@ -48,13 +48,6 @@ def post (R : M → M → Prop) (Γ : Set M) : Set M := {m' | ∃ m ∈ Γ, R m 
 theorem post_mono (R : M → M → Prop) {Γ Γ' : Set M} (h : Γ ⊆ Γ') : post R Γ ⊆ post R Γ' :=
   fun _ ⟨m, hm, hr⟩ => ⟨m, h hm, hr⟩
 
-/-- States at time `k` reached by some trajectory that starts in `Γ₀`, takes admitted steps and
-whose readings are compatible with `y 0, …, y k`. -/
-def consistent (R : M → M → Prop) (Obs : M → O → Prop) (Γ₀ : Set M) (y : ℕ → O) (k : ℕ) :
-    Set M :=
-  {m | ∃ x : ℕ → M, x 0 ∈ Γ₀ ∧ (∀ i < k, R (x i) (x (i + 1))) ∧ (∀ i ≤ k, Obs (x i) (y i)) ∧
-    x k = m}
-
 /-- The recursive filter: restrict, then alternate successor and restriction. -/
 def filt (R : M → M → Prop) (Obs : M → O → Prop) (Γ₀ : Set M) (y : ℕ → O) : ℕ → Set M
   | 0 => restrict Γ₀ (fun m => Obs m (y 0))
@@ -62,9 +55,12 @@ def filt (R : M → M → Prop) (Obs : M → O → Prop) (Γ₀ : Set M) (y : �
 
 /-- **Exact set recursion.**  With per-step uncertainty, the compatible states are computed by
 the filter: the current family of possible states is a sufficient record for every later
-reading. -/
+reading.  The left-hand side is the set of states at time `k` reached by some trajectory that
+starts in `Γ₀`, takes admitted steps and whose readings are compatible with `y 0, …, y k`; the
+filter is the one definition, and this is what it computes. -/
 theorem consistent_eq_filt (R : M → M → Prop) (Obs : M → O → Prop) (Γ₀ : Set M) (y : ℕ → O) :
-    ∀ k, consistent R Obs Γ₀ y k = filt R Obs Γ₀ y k := by
+    ∀ k, {m | ∃ x : ℕ → M, x 0 ∈ Γ₀ ∧ (∀ i < k, R (x i) (x (i + 1))) ∧
+      (∀ i ≤ k, Obs (x i) (y i)) ∧ x k = m} = filt R Obs Γ₀ y k := by
   intro k
   induction k with
   | zero =>

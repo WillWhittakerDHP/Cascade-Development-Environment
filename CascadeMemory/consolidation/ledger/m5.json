@@ -35,7 +35,7 @@
    "why": "Isolates (no route sewer→room) is the independently stated whole condition; Crit only named the derived criterion, which is now the right-hand side of isolates_iff",
    "class": "equivalence_proof",
    "scope": "unconditional",
-   "commit": "PENDING"
+   "commit": "2d81c48f252e733bcc84b0a7997c96ad56f1a2f5"
   },
   {
    "family": "E-08f245b262f9d2f3",
@@ -77,7 +77,7 @@
    "why": "adopted foundation definition wins; BC was a second name for Amalg. Research/Ladder.lean bc_iff_trunk (not m5) now states the equation explicitly; it is then close to B1B91.beckChevalley_iff_amalg (PointDetermination) — lead for its owner",
    "class": "equivalence_proof",
    "scope": "unconditional",
-   "commit": "PENDING"
+   "commit": "2d81c48f252e733bcc84b0a7997c96ad56f1a2f5"
   },
   {
    "family": "E-12b664a3e5ae2260",
@@ -106,6 +106,70 @@
    },
    "why": "the condition was a technical case: WeakPullback had no use but the bridge, so its body is the right-hand side of the one theorem",
    "class": "equivalence_proof",
+   "commit": "2d81c48f252e733bcc84b0a7997c96ad56f1a2f5"
+  },
+  {
+   "family": "E-14bcc31930c35205",
+   "decision": "merged",
+   "survivor": {
+    "name": "CascadeResearch.Histories.KeySim",
+    "file": "CascadeMemory/Successor/COMMISSIONS/B3-A10/histories/Ladder.lean"
+   },
+   "deleted": [
+    {
+     "name": "CascadeResearch.Histories.Transport",
+     "file": "CascadeMemory/Successor/COMMISSIONS/B3-A10/histories/Ladder.lean",
+     "kind": "definition"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [
+    {
+     "name": "CascadeResearch.Histories.transport_iff_keySim",
+     "why": "restated: (every continuation restarts at an equal key) ↔ KeySim — the multi-step characterization of the one-step survivor"
+    },
+    {
+     "name": "CascadeResearch.Histories.rightSat_iff_keySim",
+     "why": "was rightSat_iff_transport; now states RightSat κ (contRel S κ) ↔ KeySim S κ"
+    }
+   ],
+   "callers_rewritten": {
+    "CascadeMemory/Successor/COMMISSIONS/B3-A10/histories/Ladder.lean": 3
+   },
+   "why": "KeySim is the one-step primitive and the more used; Transport was its closure under runs",
+   "class": "equivalence_proof",
+   "scope": "unconditional",
+   "commit": "PENDING"
+  },
+  {
+   "family": "E-2320b7a8c6c52abf",
+   "decision": "merged",
+   "survivor": {
+    "name": "B3A06.Filter.filt",
+    "file": "CascadeMemory/Successor/COMMISSIONS/B3-A06/observability/Filter.lean"
+   },
+   "deleted": [
+    {
+     "name": "B3A06.Filter.consistent",
+     "file": "CascadeMemory/Successor/COMMISSIONS/B3-A06/observability/Filter.lean",
+     "kind": "definition"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [
+    {
+     "name": "B3A06.Filter.consistent_eq_filt",
+     "why": "restated: {states reached by a compatible trajectory} = filt …; the trajectory characterization of the recursive filter"
+    }
+   ],
+   "callers_rewritten": {
+    "CascadeMemory/Successor/COMMISSIONS/B3-A06/observability/Filter.lean": 1,
+    "CascadeMemory/Successor/COMMISSIONS/B3-A09/inquiry/Probabilistic.lean": 1,
+    "CascadeMemory/Successor/COMMISSIONS/B3-A09/inquiry/InformationStates.lean": 2
+   },
+   "why": "filt is the recursive definition every later result computes with; consistent was its trajectory description, now the left-hand side of the theorem",
+   "class": "equivalence_proof",
+   "scope": "unconditional",
    "commit": "PENDING"
   }
  ]

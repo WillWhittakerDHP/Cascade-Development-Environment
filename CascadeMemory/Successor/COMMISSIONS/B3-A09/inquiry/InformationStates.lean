@@ -332,7 +332,7 @@ theorem indicator_strict_sublevel_eq_filt (k : ℕ) :
         k m < 1} = filt R Obs Γ₀ y k := by
   rw [← consistent_eq_filt]
   ext m
-  simp only [Set.mem_ofPred_eq, strict_budget_iff, consistent]
+  simp only [Set.mem_ofPred_eq, strict_budget_iff]
   constructor
   · rintro ⟨x, hx, hlt⟩
     rcases indPath_zero_or_top R Obs Γ₀ y x k with h | h
@@ -487,7 +487,8 @@ theorem merge_loses_past :
 theorem past_eq_preimage_of_injective (f : M → M) (hf : Function.Injective f) (Γ₀ : Set M)
     (y : ℕ → O) (k : ℕ) :
     pastCompat (fun m m' => m' = f m) Obs Γ₀ y k =
-      {m₀ | f^[k] m₀ ∈ consistent (fun m m' => m' = f m) Obs Γ₀ y k} := by
+      {m₀ | f^[k] m₀ ∈ filt (fun m m' => m' = f m) Obs Γ₀ y k} := by
+  rw [← consistent_eq_filt]
   have traj : ∀ (x : ℕ → M) (k : ℕ), (∀ i < k, x (i + 1) = f (x i)) → ∀ i ≤ k, x i = f^[i] (x 0) := by
     intro x k hx i hi
     induction i with

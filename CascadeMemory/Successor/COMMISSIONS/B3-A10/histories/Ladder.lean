@@ -64,13 +64,12 @@ variable {X L : Type}
 def KeySim {K : Type} (S : LTS X L) (κ : X → K) : Prop :=
   ∀ x x' a y, κ x = κ x' → S.step x a y → ∃ y', S.step x' a y' ∧ κ y = κ y'
 
-/-- Every continuation can be restarted at a present with the same key, keeping its word and its ending
-key (the untimed `TransportData`). -/
-def Transport {K : Type} (S : LTS X L) (κ : X → K) : Prop :=
-  ∀ x x' w z, κ x = κ x' → Run S x w z → ∃ z', Run S x' w z' ∧ κ z = κ z'
-
-/-- **Transport is key simulation**, with no premise in the untimed setting. -/
-theorem transport_iff_keySim {K : Type} (S : LTS X L) (κ : X → K) : Transport S κ ↔ KeySim S κ := by
+/-- **Transport is key simulation**, with no premise in the untimed setting.  Transport (the untimed
+`TransportData`) is the left-hand side: every continuation can be restarted at a present with the same
+key, keeping its word and its ending key.  It is a characterization of `KeySim`, not a second
+condition. -/
+theorem transport_iff_keySim {K : Type} (S : LTS X L) (κ : X → K) :
+    (∀ x x' w z, κ x = κ x' → Run S x w z → ∃ z', Run S x' w z' ∧ κ z = κ z') ↔ KeySim S κ := by
   constructor
   · intro h x x' a y hk hs
     obtain ⟨z', hr, hz⟩ := h x x' [a] y hk (Run.single hs)
@@ -92,9 +91,11 @@ def contRel {K : Type} (S : LTS X L) (κ : X → K) (m : X) (c : List L × K) : 
 /-- The prefix relation: a starting present and a word, reaching a middle present. -/
 def prefixRel (S : LTS X L) (p : X × List L) (m : X) : Prop := Run S p.1 p.2 m
 
-/-- **Transport at a key is N-r2's right saturation of the continuation relation.** -/
-theorem rightSat_iff_transport {K : Type} (S : LTS X L) (κ : X → K) :
-    Cascade.Relational.RightSat κ (contRel S κ) ↔ Transport S κ := by
+/-- **Transport at a key — key simulation — is N-r2's right saturation of the continuation
+relation.** -/
+theorem rightSat_iff_keySim {K : Type} (S : LTS X L) (κ : X → K) :
+    Cascade.Relational.RightSat κ (contRel S κ) ↔ KeySim S κ := by
+  rw [← transport_iff_keySim]
   constructor
   · intro h x x' w z hk hr
     obtain ⟨z', hr', hz⟩ := h x' x (w, κ z) hk.symm ⟨z, hr, rfl⟩
@@ -107,7 +108,7 @@ theorem rightSat_iff_transport {K : Type} (S : LTS X L) (κ : X → K) :
 reaching `m` and a continuation from a present with the same key compose through an actual middle. -/
 theorem middleExchange_of_keySim {K : Type} (S : LTS X L) (κ : X → K) (h : KeySim S κ) :
     Cascade.Relational.MiddleExchange (prefixRel S) κ (contRel S κ) :=
-  Cascade.Relational.me_of_rightSat ((rightSat_iff_transport S κ).2 ((transport_iff_keySim S κ).2 h))
+  Cascade.Relational.me_of_rightSat ((rightSat_iff_keySim S κ).2 h)
 
 /-- The concrete reading of the middle exchange: the joined history exists and keeps the actual prefix. -/
 theorem join_at_key {K : Type} (S : LTS X L) (κ : X → K) (h : KeySim S κ) {x m m' z : X}
