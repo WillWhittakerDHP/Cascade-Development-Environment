@@ -56,7 +56,7 @@ class Index:
     def __init__(self, path=None):
         self.path = pathlib.Path(path).resolve() if path else tree.INDEX
         self.meta = IX.load_meta(self.path)
-        self._decls = self._fams = self._by_digest = self._by_loose = self._fam_of = self._survivors = None
+        self._decls = self._fams = self._by_digest = self._by_loose = self._fam_of = self._survivors = self._gone = None
         self.units = IX.read_json(self.path / "units.json")["units"]
 
     def _files(self, prefix):
@@ -104,6 +104,19 @@ class Index:
                         if row[5]:
                             self._by_loose.setdefault(row[5], []).append((name, row))
         return (self._by_loose if loose else self._by_digest).get(digest, [])
+
+    def consolidated(self, digest, loose=False):
+        """Deleted declarations whose last digest was this one, with their survivors."""
+        if self._gone is None:
+            self._gone = ({}, {})
+            for rows in self.survivors.values():
+                for r in rows:
+                    for dig, lo in r.get("old_digests", []):
+                        self._gone[0].setdefault(dig, []).append(r)
+                        if lo:
+                            self._gone[1].setdefault(lo, []).append(r)
+        return [{k: r.get(k) for k in ("old", "survivor", "survivor_file", "ledger", "family", "why") if r.get(k)}
+                for r in self._gone[1 if loose else 0].get(digest, [])]
 
     def where(self, name, row):
         unit = self.units[row[0]]
@@ -175,9 +188,13 @@ def cmd_name(a, ix):
     if len(written) > a.limit:
         out["more"] = len(written) - a.limit
     gone = ix.survivors.get(want)
+    if not gone:                    # a deleted name asked for by its last components
+        gone = [r for n, rs in sorted(ix.survivors.items()) if n.endswith("." + want) for r in rs][:a.limit]
     if gone:
-        out["deleted"] = [{"was_in": r.get("file"), "survivor": r.get("survivor"), "survivor_file": r.get("survivor_file"),
-                           "family": r.get("family"), "ledger": r.get("ledger")} for r in gone]
+        out["deleted"] = [{k: v for k, v in (("name", r.get("old")), ("was_in", r.get("file")),
+                                             ("survivor", r.get("survivor")), ("survivor_file", r.get("survivor_file")),
+                                             ("family", r.get("family")), ("ledger", r.get("ledger")),
+                                             ("why", r.get("why"))) if v is not None} for r in gone]
     if not rows and not gone:
         out["note"] = ("not in the index: a name of Mathlib or Lean, a declaration of a unit that did not compile, or "
                        "Lean written after the indexed revision. `existing.py file PATH` reads a file directly.")
@@ -348,7 +365,10 @@ def cmd_file(a, ix):
             loose = []
             if not exact and d["kind"] in IX.DEF_KINDS:
                 loose = [ix.where(n, r) for n, r in ix.by_digest(canon.loose(d), loose=True)]
-            if not exact and not loose and not a.all:
+            gone = [] if exact else ix.consolidated(dig)
+            if not exact and not gone and d["kind"] in IX.DEF_KINDS:
+                gone = ix.consolidated(canon.loose(d), loose=True)
+            if not exact and not loose and not gone and not a.all:
                 quiet += 1
                 continue
             r = d.get("range")
@@ -356,6 +376,8 @@ def cmd_file(a, ix):
                    "lines": [r[0], r[1]] if r else None, "digest": dig, "already_exists_as": exact}
             if loose:
                 row["loose_copies"] = loose
+            if gone:        # this was declared once and consolidated: its survivor is what to write
+                row["was_consolidated_into"] = gone
             fams = {}
             for n, r in ix.by_digest(dig):
                 for i in ix.families_of(n, ix.units[r[0]]["file"]):
@@ -369,6 +391,7 @@ def cmd_file(a, ix):
                           "also_elaborated": [rel for name, rel in order if name not in entries],
                           "declarations_read": sum(1 for d in D if d["unit"] in entry_units and an.top(d)),
                           "with_an_existing_copy": sum(1 for r in found if r["already_exists_as"]),
+                          "restating_a_consolidated_declaration": sum(1 for r in found if r.get("was_consolidated_into")),
                           "without_a_match": quiet if not a.all else sum(1 for r in found if not r["already_exists_as"]
                                                                          and not r.get("loose_copies")),
                           "declarations": found,

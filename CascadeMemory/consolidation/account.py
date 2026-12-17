@@ -248,7 +248,8 @@ def load_ledgers():
                 mapping.append({"old": name, "file": d.get("file") if isinstance(d, dict) else None,
                                 "survivor": surv, "survivor_file": None, "ledger": p.stem,
                                 "family": fams[0] if fams else None,
-                                "bridge": d in (e.get("bridges_deleted") or [])})
+                                "bridge": d in (e.get("bridges_deleted") or []),
+                                "why": (e.get("why") or "")[:700] or None})
     return mapping, decisions
 
 

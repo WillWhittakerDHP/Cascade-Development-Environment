@@ -23,14 +23,19 @@ Run `existing.py` with the Lab's `python_script` in any research workspace: `scr
 
 Reading an answer:
 
+- `was_consolidated_into` (from `file`) and `deleted` (from `name`) say that the declaration existed and was merged:
+  they give its survivor, the ledger and the reason. A draft is matched to a deleted declaration by the digest that
+  declaration last had; each refresh of the index carries those digests forward for what it removes, for as long
+  as the foundation build and the digest tools stay the same. Write the survivor.
 - `copies` and `already_exists_as` have the same *canonical digest*: the same construction or statement once
   every Cascade constant is identified by what it is, not what it is called. That is structural identity.
 - A *family* adds what a compiled theorem relates (`equivalence_proof`, `alias_definition`) and lower-ranked
   leads (`definitional_copy_loose`, `relabelled_type`, `converse_implications`, `half_of_iff`, reordered or
   swapped statements, `special_case`). `special_case` and `alias_definition` are where an existing more general
   declaration shows. A lead is something to read, never a finding.
-- `standing` says what was decided about a family and why: merged in part, a justified difference with its
-  separating reason, blocked, left by the engine, pinned history, untouched.
+- `standing` says what was decided about a family and why: merged in part, merged on the foundation candidate
+  (it takes effect when that candidate is adopted), a justified difference with its separating reason, blocked,
+  needs-foundation, left by the engine, pinned history, untouched, not examined.
 - For statements of the adopted build, the server's `search_theorems(match="related")` gives generalizations and
   specializations by instantiation, and `trace_dependencies` gives users; both complement this index.
 - An empty answer says only what the index holds. Every answer carries the tree revision, foundation build and
