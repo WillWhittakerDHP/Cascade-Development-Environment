@@ -472,6 +472,246 @@
    "callers_rewritten": {},
    "why": "Same as S-1d50a87b6676fae3: a second name for an adopted statement, no Lean caller; proof kept as an unnamed example at the adopted type. Same commit, same verify result.",
    "commit": "29a643ccf14547242a7506f3842225ffd7f998eb"
+  },
+  {
+   "family": "X-import-repairRole",
+   "class": "unexpected_import",
+   "decision": "merged",
+   "scope": "unconditional",
+   "survivor": {
+    "name": "B3A13.Replacement.repairRole",
+    "file": "COMMISSIONS/B3-A13/state/Replacement.lean"
+   },
+   "deleted": [],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {
+    "Research/ReplacementTargetTrace.lean": 1,
+    "Research/ReplacementOccupancyMonoid.lean": 1
+   },
+   "why": "Moved, same name: repairRole sat in B3-A13's Bridge.lean, so two research files imported the bridge (and through it Change and Views) for a one-line definition over Config. It now sits beside Config, repair and install in Replacement.lean, the common file of that model. ReplacementTargetTrace imports Replacement instead of Bridge; ReplacementOccupancyMonoid's Bridge import is dropped.",
+   "commit": "583ea96fc10ad0a237ace7cdee69e069f1244a90"
+  },
+  {
+   "family": "X-import-zigzag",
+   "class": "unexpected_import",
+   "decision": "merged",
+   "scope": "unconditional",
+   "survivor": {
+    "name": "B3A06.Critic.Link, B3A06.Critic.Zigzag",
+    "file": "Research/InterfaceZigzag.lean"
+   },
+   "deleted": [],
+   "bridges_deleted": [],
+   "retained": [
+    {
+     "name": "B3A06.Critic zigzag theorems",
+     "why": "stay in the critic probe, which now imports the neutral module"
+    }
+   ],
+   "callers_rewritten": {
+    "Research/B041/StableDescent.lean": 1,
+    "COMMISSIONS/B3-A06/observability/CriticProbe.lean": 1
+   },
+   "why": "Moved, same names: B041's StableDescent imported the B3-A06 critic probe (35 declarations, real analysis) for two definitions on Cascade.Assembly.PreSurgery. New module Research/InterfaceZigzag.lean (imports Cascade.Assembly, Mathlib.Logic.Relation) holds them; neither file imports the other.",
+   "commit": "583ea96fc10ad0a237ace7cdee69e069f1244a90"
+  },
+  {
+   "family": "X-import-product-hull",
+   "class": "unexpected_import",
+   "decision": "merged",
+   "scope": "unconditional",
+   "survivor": {
+    "name": "B3A08.Critic.hull, sub_hull, splits_hull, hull_min, splits_of_local, relSplits_iff_hull",
+    "file": "Research/Organized/ProductHull.lean"
+   },
+   "deleted": [],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {
+    "Research/AndOrDecision.lean": 1,
+    "COMMISSIONS/B3-A08/organized/CriticProbe.lean": 1,
+    "COMMISSIONS/B3-A08/organized/Grouping.lean": 1
+   },
+   "why": "Moved, same names: AndOrDecision imported the B3-A08 critic probe (41 declarations, topology and normed-lattice imports) for the product hull test, a statement about RR18.SplittingClosure.RelSplits. The section is now Research/Organized/ProductHull.lean (imports only SplittingClosure); the probe and AndOrDecision both import it.",
+   "commit": "583ea96fc10ad0a237ace7cdee69e069f1244a90"
+  },
+  {
+   "family": "X-import-proj_append",
+   "class": "unexpected_import",
+   "decision": "merged",
+   "scope": "unconditional",
+   "survivor": {
+    "name": "CascadeResearch.Histories.proj_append",
+    "file": "COMMISSIONS/B3-A10/histories/Joint.lean"
+   },
+   "deleted": [
+    {
+     "name": "Research.A010.Joint.proj_append",
+     "file": "Research/A010/JointReturn.lean",
+     "kind": "theorem"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {
+    "Research/A010/JointReturn.lean": 1,
+    "Research/B048/OrderedCuts.lean": 3,
+    "Research/B048/UnavoidableCuts.lean": 1,
+    "Research/B048/BlockReturns.lean": 1
+   },
+   "why": "proj_append is a lemma about B3-A10's proj that lived in A010's JointReturn (41 declarations), so B048's OrderedCuts imported JointReturn for it. It is now stated beside proj, proj_nil, proj_cons_pos in Joint.lean under the Histories namespace; B048 imports Joint.lean directly and no longer imports A010.",
+   "commit": "583ea96fc10ad0a237ace7cdee69e069f1244a90"
+  },
+  {
+   "family": "X-import-CoordLocatedTo",
+   "class": "unexpected_import",
+   "decision": "merged",
+   "scope": "unconditional",
+   "survivor": {
+    "name": "B055.DutyDivision.CoordLocatedTo",
+    "file": "Research/CoordinateLocation.lean"
+   },
+   "deleted": [],
+   "bridges_deleted": [],
+   "retained": [
+    {
+     "name": "B055.DutyDivision.locatedTo_coord",
+     "why": "identifies CoordLocatedTo as LocatedTo at coordinatewise duties; kept in DutyDivision"
+    }
+   ],
+   "callers_rewritten": {
+    "Research/CriticWarranted.lean": 1,
+    "Research/DutyDivision.lean": 1
+   },
+   "why": "Moved, same name: B008's critic file imported B055's DutyDivision (89 declarations, via LocalHull) for its own notion of coordinatewise location. The definition has its own Mathlib-only module; both import it.",
+   "commit": "583ea96fc10ad0a237ace7cdee69e069f1244a90"
+  },
+  {
+   "family": "X-import-RViab",
+   "class": "unexpected_import",
+   "decision": "merged",
+   "scope": "unconditional",
+   "survivor": {
+    "name": "B3A11.Critic.RViabDomain, B3A11.Critic.RViab",
+    "file": "Research/Organized/RobustViability.lean"
+   },
+   "deleted": [],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {
+    "Research/ChoicePredecessor/FiniteWitness.lean": 1,
+    "COMMISSIONS/B3-A11/synthesis/critic/Critic.lean": 1
+   },
+   "why": "Moved, same names: ChoicePredecessor's FiniteWitness imported the B3-A11 critic file (55 declarations of unrelated examples, and the whole synthesis under it) for two definitions over B3A08.Formation.Sys. New module imports only B3-A08 Formation; the critic file and FiniteWitness import it.",
+   "commit": "583ea96fc10ad0a237ace7cdee69e069f1244a90"
+  },
+  {
+   "family": "X-import-prodS",
+   "class": "unexpected_import",
+   "decision": "merged",
+   "scope": "unconditional",
+   "survivor": {
+    "name": "B1B91Lex.prodS",
+    "file": "Research/ProductPreSurgery.lean"
+   },
+   "deleted": [],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {
+    "B1B91/Lex1Probes.lean": 1,
+    "CriticRR13/Ch10.lean": 1,
+    "RECOVERIES/RR-14/Critic2.lean": 2,
+    "RECOVERIES/B1-A03/Lead.lean": 1
+   },
+   "why": "Moved, same name: the lead of B1-A03, RR-14's second critic and the Chapter 10 critic imported the B1-B91 lexical probes for one closed example value (the product pre-surgery on two bits) about which all four state results. It has its own module importing only Cascade.Assembly. RR-14 Critic2 now imports Cascade.Observation itself for Resolves, which it had reached through the probes.",
+   "commit": "583ea96fc10ad0a237ace7cdee69e069f1244a90"
+  },
+  {
+   "family": "X-import-cell",
+   "class": "unexpected_import",
+   "decision": "merged",
+   "scope": "unconditional",
+   "survivor": {
+    "name": "B006.ExperimentOrder.cell",
+    "file": "Research/OutcomeCell.lean"
+   },
+   "deleted": [],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {
+    "Research/A005/SchemaResidual.lean": 1,
+    "Research/B006/ExperimentOrder.lean": 1
+   },
+   "why": "Moved, same name: A005's SchemaResidual imported B006's ExperimentOrder, and through it B3-A09's Experiments, B007 and AdaptiveChoice, for the one definition cell; every file that imports SchemaResidual inherited that chain. The definition has its own Mathlib-only module.",
+   "commit": "791e0756111923b2a39fc59d420f9a3c96a365bc"
+  },
+  {
+   "family": "X-import-unused",
+   "class": "unexpected_import",
+   "decision": "merged",
+   "scope": "unconditional",
+   "survivor": null,
+   "deleted": [],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {
+    "COMMISSIONS/B1-A02/SeparatorBridge.lean": 1,
+    "COMMISSIONS/B3-A06/observability/CriticProbe.lean": 1,
+    "COMMISSIONS/B3-A08/organized/Grouping.lean": 1,
+    "RECOVERIES/B1-A03/Lead.lean": 1,
+    "RECOVERIES/RR-14/Critic2.lean": 1,
+    "RECOVERIES/RR-93/critic-1/FidelityChecks.lean": 1,
+    "Research/Choice/TransversalCritiqueDepth.lean": 1,
+    "Research/Critic/ReconBridges.lean": 1,
+    "Research/Ladder.lean": 2,
+    "Research/UpperSetCertificatesBridge.lean": 1,
+    "Research/ReplacementOccupancyMonoid.lean": 1
+   },
+   "why": "Twelve import lines added since 0c710500 from which the importing file uses nothing: each was removed, the file compiles without it, and the imported module is no longer in the file's import closure. Removed: SeparatorBridge -> Research.B002.CutAbstract; B3-A06 CriticProbe -> B3-A13 Change; B3-A08 Grouping -> Research.Organized.LocalHull; B1-A03 Lead -> Research.PumpDuties; RR-14 Critic2 -> B1-A03 Lead; RR-93 FidelityChecks -> RR-92 ReadingsRecovery; Choice/TransversalCritiqueDepth -> Research.A009.Characterize; Critic/ReconBridges -> Research.B002.CutAbstract; Ladder -> B3-A12 Hiding and Research.PumpDuties; UpperSetCertificatesBridge -> Research.Choice.Beyond; ReplacementOccupancyMonoid -> B3-A13 Bridge.",
+   "commit": "583ea96fc10ad0a237ace7cdee69e069f1244a90"
+  },
+  {
+   "family": "X-repairRole-install-not-comm",
+   "class": "same_statement",
+   "decision": "merged",
+   "scope": "unconditional",
+   "survivor": {
+    "name": "B3A13.Replacement.repairRole_install_not_comm",
+    "file": "COMMISSIONS/B3-A13/state/Bridge.lean"
+   },
+   "deleted": [
+    {
+     "name": "B3A13.CriticProbe.repairRole_install_not_comm",
+     "file": "COMMISSIONS/B3-A13/critic/CriticProbe.lean",
+     "kind": "theorem"
+    },
+    {
+     "name": "example : @replaceable_univ_iff_resolves_sat = @B1A03C1.replaceable_univ_iff_resolves_sat",
+     "file": "Research/Ladder.lean",
+     "kind": "example"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {
+    "COMMISSIONS/B3-A13/critic/CriticProbe.lean": 1,
+    "Research/Ladder.lean": 1
+   },
+   "why": "Met while doing the imports. The critic probe's theorem was Bridge.lean's with Pump.start written out as a let; the probe keeps its prose and prints the axioms of the surviving theorem. Ladder's example compared a theorem with itself after an earlier merge had made the two names one, and the open line that served only it is removed.",
+   "commit": "67f4ad69ffd409265170c51632d7d667121569d8"
+  },
+  {
+   "family": "X-import-left",
+   "class": "unexpected_import",
+   "decision": "untouched",
+   "scope": "unconditional",
+   "survivor": null,
+   "deleted": [],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {},
+   "why": "Accounting for item D. Found: 164 import lines added since 0c710500 from a file that existed then to a non-foundation file in another folder of the tree (of 352 added non-library import lines; the others import the adopted foundation, a file of the same folder, or belong to files new since that commit). Fixed: 22 (12 unused lines deleted, 10 redirected by the eight moves X-import-*). Left: 142, of which by rule: 52 import a module already named for a notion (Research/EntryLedger, WindowGluing, PointDetermination, PumpDuties, Organized/*, Choice/* ...); 12 are a critic, probe or bridge importing what it examines; 14 are the same line of work filed in a sibling folder (B019Critic -> B019, CT03Judge -> CT03, A009/ -> Research/A009 ...); 28 use three or more declarations of the imported commission file (later work built on it); 36 use one or two declarations of another line's commission file. Those 36 are left because the importer cites that commission's own definition or result in the file that introduced it (later work on earlier work), and none of them except two is a probe, critic, bridge or worked example: B3-A11 Retention -> B3-A09 critic probe (fut: the synthesis commission relating A09's future-answer map to A10's relation) and B1B90 ExplainTransversal -> B1-A04 Critic1 (explain_isSupport, a result of that critic); Research/Ladder -> B1-A03 Critic1 likewise uses five results of that critic. Candidates if the lead wants more neutral homes: Confused (B003.Refinement, used by A005, B010), adm (B027.HistoryRecords, used by ClearingRead and DestructiveSettlingCritique), Inseparable and Settleable (A009), FieldEqQ and LocalAmalg (B001, used by RR-14), silentLossy (B007.Missing, used by B3-A10 Records), flow (B3-A09 Experiments, used by DisturbingSteps), bookOn (B3-A13 Change), post (B3-A06 Filter, used by B3-A13 Change), noAtoms (B3-A01 Attribution). The 164 include six lines this cleanup's own items A-C added (to AdaptiveChoice, EqvGenInvariant twice, Fibres, B3-A08 Formation and Contribution), each onto the surviving definition's home. The eight moves added 16 lines, 14 of them onto the new neutral modules."
   }
  ]
 }
