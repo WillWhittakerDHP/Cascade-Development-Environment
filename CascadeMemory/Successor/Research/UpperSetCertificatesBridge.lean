@@ -3,7 +3,7 @@ import Research.B010.Comparisons
 import Research.Choice.Beyond
 import Research.B005.MeetFutures
 
-open B010.Comparisons (Determined Down Fits Up agree_iff_fits)
+open B010.Comparisons (Determined Fits agree_iff_fits)
 open B010.Comparisons (Agree Settles)
 open Corpus.Withdrawal (IsGround)
 open B005.MeetFutures (IsMaxOut)
@@ -16,7 +16,7 @@ Research Lean (not adopted), commission B013, participant formalizer-1.
 
 When this file was written the B005 and B010 modules were not on its workspace's base, and it
 copied the few definitions it needed (`IsMinU`, `IsMaxOut` from `B005.MeetFutures`; `Agree`,
-`Settles`, `Up`, `Down`, `Fits`, `Determined` from `B010.Comparisons`).  In the successor tree it
+`Settles`, `Fits`, `Determined` from `B010.Comparisons`; Mathlib's `upperClosure`, `lowerClosure`).  In the successor tree it
 imports them: minimal members are the maintained subject's `Corpus.Withdrawal.IsGround` (B005's
 `IsMinU`), maximal non-members `B005.MeetFutures.IsMaxOut`, and the comparisons B010's own.
 
@@ -27,7 +27,7 @@ is kept as an `example` of that statement.
 Part B. `teaches_iff` read in B010's vocabulary: it is "the menu `T` settles the identity of `U`
 among upper sets" (`teaches_iff_agree`), equivalently "every comparison's answer is determined by
 `U`'s results on `T`" (`teaches_iff_forall_determined`), equivalently
-`∀ K₀, K₀ ∈ Up (T ∩ U) ∪ Down (T \ U)` (`boundary_subset_iff_up_down`, the form that B010's
+`∀ K₀, K₀ ∈ upperClosure (T ∩ U) ∪ lowerClosure (T \ U)` (`boundary_subset_iff_up_down`, the form that B010's
 `determined_iff` gives pointwise). Over all upper sets at once the identity is settled only by the
 whole carrier (`settles_id_iff_univ`), matching B010's `settles_upper_mem_iff` bit by bit
 (`settles_id_iff_forall_settles_mem`).
@@ -200,7 +200,7 @@ a positive result or below a negative one; B010's `determined_iff` is the pointw
 this, for consistent results. -/
 theorem boundary_subset_iff_up_down {U : Set (Finset α)} (hU : IsUpperSet U)
     (T : Set (Finset α)) :
-    boundary U ⊆ T ↔ ∀ K₀, K₀ ∈ Up (T ∩ U) ∪ Down (T \ U) := by
+    boundary U ⊆ T ↔ ∀ K₀, K₀ ∈ (upperClosure (T ∩ U) : Set (Finset α)) ∪ (lowerClosure (T \ U) : Set (Finset α)) := by
   constructor
   · intro h K₀
     by_cases hK : K₀ ∈ U

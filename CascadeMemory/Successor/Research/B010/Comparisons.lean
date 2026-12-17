@@ -153,31 +153,16 @@ section T2
 
 variable {X : Type} [Preorder X]
 
-/-- The upward closure of the positive results (`= upperClosure P`, see `up_eq_upperClosure`). -/
-def Up (P : Set X) : Set X := {T | ∃ p ∈ P, p ≤ T}
-
-/-- The downward closure of the negative results (`= lowerClosure N`). -/
-def Down (N : Set X) : Set X := {T | ∃ n ∈ N, T ≤ n}
-
-theorem up_eq_upperClosure (P : Set X) : Up P = (upperClosure P : Set X) := by
-  ext T; simp [Up, mem_upperClosure]
-
-theorem down_eq_lowerClosure (N : Set X) : Down N = (lowerClosure N : Set X) := by
-  ext T; simp [Down, mem_lowerClosure]
+/-! The upward closure of the positive results is Mathlib's `upperClosure P`, the downward closure
+of the negative results `lowerClosure N` (this file first defined them as `Up P`, `Down N`). -/
 
 /-- `U` agrees with the results: every positive result is in `U`, no negative one is. -/
 def Fits (P N U : Set X) : Prop := P ⊆ U ∧ ∀ n ∈ N, n ∉ U
 
-theorem isUpperSet_up (P : Set X) : IsUpperSet (Up P) :=
-  fun _ _ hab ⟨p, hp, hpa⟩ => ⟨p, hp, hpa.trans hab⟩
-
-theorem isUpperSet_compl_down (N : Set X) : IsUpperSet (Down N)ᶜ :=
-  fun _ _ hab ha ⟨n, hn, hbn⟩ => ha ⟨n, hn, hab.trans hbn⟩
-
 /-- **T2 (bounds).** An upper set agrees with the results iff it lies between
-`Up P` (= `upperClosure P`) and the complement of `Down N` (= `lowerClosure N`). -/
+`upperClosure P` and the complement of `lowerClosure N`. -/
 theorem fits_iff {P N U : Set X} (hU : IsUpperSet U) :
-    Fits P N U ↔ Up P ⊆ U ∧ U ⊆ (Down N)ᶜ := by
+    Fits P N U ↔ (upperClosure P : Set X) ⊆ U ∧ U ⊆ (↑(lowerClosure N) : Set X)ᶜ := by
   constructor
   · rintro ⟨h1, h2⟩
     exact ⟨fun T ⟨p, hp, hpT⟩ => hU hpT (h1 hp), fun T hT ⟨n, hn, hTn⟩ => h2 n hn (hU hTn hT)⟩
@@ -187,11 +172,11 @@ theorem fits_iff {P N U : Set X} (hU : IsUpperSet U) :
 /-- Some upper set agrees with the results. -/
 def Consistent (P N : Set X) : Prop := ∃ U, IsUpperSet U ∧ Fits P N U
 
-theorem fits_up {P N : Set X} (h : ∀ p ∈ P, ∀ n ∈ N, ¬ p ≤ n) : Fits P N (Up P) :=
+theorem fits_up {P N : Set X} (h : ∀ p ∈ P, ∀ n ∈ N, ¬ p ≤ n) : Fits P N ((upperClosure P : Set X)) :=
   ⟨fun p hp => ⟨p, hp, le_rfl⟩, fun n hn ⟨p, hp, hpn⟩ => h p hp n hn hpn⟩
 
 theorem fits_compl_down {P N : Set X} (h : ∀ p ∈ P, ∀ n ∈ N, ¬ p ≤ n) :
-    Fits P N (Down N)ᶜ :=
+    Fits P N (↑(lowerClosure N) : Set X)ᶜ :=
   ⟨fun p hp ⟨n, hn, hpn⟩ => h p hp n hn hpn, fun n hn hc => hc ⟨n, hn, le_rfl⟩⟩
 
 /-- **T2 (consistency).** The results are consistent with some upper set iff no positive result
@@ -201,7 +186,7 @@ theorem consistent_iff {P N : Set X} : Consistent P N ↔ ∀ p ∈ P, ∀ n ∈
   · rintro ⟨U, hU, hf⟩ p hp n hn hpn
     exact hf.2 n hn (hU hpn (hf.1 hp))
   · intro h
-    exact ⟨Up P, isUpperSet_up P, fits_up h⟩
+    exact ⟨(upperClosure P : Set X), (upperClosure P).upper, fits_up h⟩
 
 end T2
 
@@ -220,7 +205,7 @@ theorem forall_mem_iff {P N : Set X} (h : ∀ p ∈ P, ∀ n ∈ N, ¬ p ≤ n) 
     (∀ U, IsUpperSet U → Fits P N U → K₀ ∈ U) ↔ ∃ p ∈ P, p ≤ K₀ := by
   constructor
   · intro H
-    exact H _ (isUpperSet_up P) (fits_up h)
+    exact H _ ((upperClosure P).upper) (fits_up h)
   · intro hK U hU hf
     exact ((fits_iff hU).1 hf).1 hK
 
@@ -231,7 +216,7 @@ theorem forall_not_mem_iff {P N : Set X} (h : ∀ p ∈ P, ∀ n ∈ N, ¬ p ≤
   constructor
   · intro H
     by_contra hc
-    exact H _ (isUpperSet_compl_down N) (fits_compl_down h) hc
+    exact H _ ((lowerClosure N).lower.compl) (fits_compl_down h) hc
   · intro hK U hU hf hKU
     exact ((fits_iff hU).1 hf).2 hKU hK
 
@@ -242,12 +227,12 @@ def Determined (P N : Set X) (K₀ : X) : Prop :=
 /-- **T3 (determination).** With consistent results, `K₀`'s membership is determined iff
 `K₀ ∈ ↑P ∪ ↓N`.  (Without consistency `Determined` holds vacuously for every `K₀`.) -/
 theorem determined_iff {P N : Set X} (h : ∀ p ∈ P, ∀ n ∈ N, ¬ p ≤ n) (K₀ : X) :
-    Determined P N K₀ ↔ K₀ ∈ Up P ∪ Down N := by
+    Determined P N K₀ ↔ K₀ ∈ (upperClosure P : Set X) ∪ (lowerClosure N : Set X) := by
   constructor
   · intro H
-    have hb := H (Up P) (Down N)ᶜ (isUpperSet_up P) (isUpperSet_compl_down N)
+    have hb := H ((upperClosure P : Set X)) (↑(lowerClosure N) : Set X)ᶜ ((upperClosure P).upper) ((lowerClosure N).lower.compl)
       (fits_up h) (fits_compl_down h)
-    by_cases hK : K₀ ∈ Up P
+    by_cases hK : K₀ ∈ (upperClosure P : Set X)
     · exact Or.inl hK
     · right
       by_contra hD
@@ -277,7 +262,7 @@ theorem results_consistent {M U : Set X} (hU : IsUpperSet U) :
 up-closure of `U`'s positive results on `M` or the down-closure of its negative results. -/
 theorem settles_upper_mem_iff_determined (M : Set X) (K₀ : X) :
     Settles {U : Set X | IsUpperSet U} M (fun U => K₀ ∈ U) ↔
-      ∀ U : Set X, IsUpperSet U → K₀ ∈ Up (M ∩ U) ∪ Down (M \ U) := by
+      ∀ U : Set X, IsUpperSet U → K₀ ∈ (upperClosure (M ∩ U) : Set X) ∪ (lowerClosure (M \ U) : Set X) := by
   constructor
   · intro H U hU
     rw [← determined_iff (results_consistent hU)]
