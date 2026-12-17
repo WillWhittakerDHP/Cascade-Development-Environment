@@ -9,7 +9,13 @@
   "earlier": 19,
   "identical": 12,
   "identical_declarations": 5,
-  "paths": 37
+  "paths": 37,
+  "workspace_versions": {
+   "divergent": 7,
+   "earlier": 4,
+   "identical": 3,
+   "identical_declarations": 3
+  }
  },
  "method": "declarations compared by name and comment-free, whitespace-collapsed text (sources.py `compare`): identical (same text), identical_declarations (same declarations, other text differs: imports, options), earlier (every declaration of the alternate is in the chosen file with the same statement), divergent (the alternate holds a declaration or a statement the chosen file lacks; shape `superset` when the chosen file holds nothing the alternate lacks)",
  "paths": {
@@ -2479,5 +2485,465 @@
    }
   }
  },
- "schema": "CASCADE-CONSOLIDATION-ALTERNATES-1"
+ "schema": "CASCADE-CONSOLIDATION-ALTERNATES-1",
+ "workspace_versions": {
+  "A009/Critic/Probe.lean": [
+   {
+    "class": "identical_declarations",
+    "declarations": {
+     "chosen": 10,
+     "other": 10
+    },
+    "last_used_at": "2026-12-09T21:35:42Z",
+    "only_in_chosen": [],
+    "only_in_other": [],
+    "path": "A009/Critic/Probe.lean",
+    "proof_differs": [],
+    "sha256": "3f963d4a77df5d5ef9a3fc46467e0d8227a5e5d58abe944557ae38b9876a186b",
+    "statement_differs": [],
+    "successor": null,
+    "workspace": "critic-a009-settle"
+   }
+  ],
+  "A009/FreeAccess.lean": [
+   {
+    "class": "divergent",
+    "declarations": {
+     "chosen": 5,
+     "other": 4
+    },
+    "last_used_at": "2026-12-09T21:47:49Z",
+    "only_in_chosen": [
+     "A009.FreeAccess.pointSettleable_iff_settleable_of_card_le",
+     "A009.FreeAccess.\u00abexample 6f95d18307\u00bb"
+    ],
+    "only_in_other": [
+     "A009.FreeAccess.pointSettleable_iff_settleable_card"
+    ],
+    "path": "A009/FreeAccess.lean",
+    "proof_differs": [],
+    "sha256": "8ca278abccf941b65885941f5c9bb51c5f2230860648550407530b6c456cfc9b",
+    "shape": "both_sides",
+    "statement_differs": [
+     "A009.FreeAccess.settleable_of_pointSettleable",
+     "A009.FreeAccess.settleable_readAll",
+     "A009.FreeAccess.settlesAt_full_cell"
+    ],
+    "successor": "A009/FreeAccess__ws_formal_a009_parity.lean",
+    "workspace": "formal-a009-parity"
+   }
+  ],
+  "A009/Parity.lean": [
+   {
+    "class": "divergent",
+    "declarations": {
+     "chosen": 36,
+     "other": 35
+    },
+    "last_used_at": "2026-12-09T21:47:49Z",
+    "only_in_chosen": [
+     "A009.Parity.par_eq_xor",
+     "A009.Parity.psum_two"
+    ],
+    "only_in_other": [
+     "A009.Parity.Presentation.par_eq_xor"
+    ],
+    "path": "A009/Parity.lean",
+    "proof_differs": [
+     "A009.Parity.Dependent.settleable_zero"
+    ],
+    "sha256": "c932bb3f97bc0591582cc6b7d85933bc50a75f274818419aa3edfb4771e87bc5",
+    "shape": "both_sides",
+    "statement_differs": [],
+    "successor": "A009/Parity__ws_formal_a009_parity.lean",
+    "workspace": "formal-a009-parity"
+   }
+  ],
+  "A009/Settle.lean": [
+   {
+    "class": "divergent",
+    "declarations": {
+     "chosen": 21,
+     "other": 11
+    },
+    "last_used_at": "2026-12-09T21:35:42Z",
+    "only_in_chosen": [
+     "A009.Settle.Gap.R",
+     "A009.Settle.Gap.not_uniform",
+     "A009.Settle.Gap.point",
+     "A009.Settle.Gap.t",
+     "A009.Settle.Gap.uniform_two",
+     "A009.Settle.settleable_mono",
+     "A009.Settle.settleable_pointSettleable",
+     "A009.Settle.settles_iff_forall_settlesAt",
+     "A009.Settle.settles_mono",
+     "A009.Settle.settles_stop_iff",
+     "A009.Settle.within_mono"
+    ],
+    "only_in_other": [
+     "A009.Settle.Inseparable"
+    ],
+    "path": "A009/Settle.lean",
+    "proof_differs": [],
+    "sha256": "8f6e250783dd1ae144899488882192013cf7b049455731c62ac9b49e04bc50bb",
+    "shape": "both_sides",
+    "statement_differs": [],
+    "successor": "A009/Settle__ws_critic_a009_settle.lean",
+    "workspace": "critic-a009-settle"
+   },
+   {
+    "class": "earlier",
+    "declarations": {
+     "chosen": 21,
+     "other": 15
+    },
+    "last_used_at": "2026-12-09T21:47:49Z",
+    "only_in_chosen": [
+     "A009.Settle.Gap.R",
+     "A009.Settle.Gap.not_uniform",
+     "A009.Settle.Gap.point",
+     "A009.Settle.Gap.t",
+     "A009.Settle.Gap.uniform_two",
+     "A009.Settle.settles_stop_iff"
+    ],
+    "only_in_other": [],
+    "path": "A009/Settle.lean",
+    "proof_differs": [],
+    "sha256": "d51705ae764f5beee93557b358f50691354141f62bfefe4db9667533d23c5503",
+    "statement_differs": [],
+    "successor": null,
+    "workspace": "formal-a009-parity"
+   }
+  ],
+  "Research/A009Copy/Settle.lean": [
+   {
+    "class": "identical",
+    "declarations": {
+     "chosen": 15,
+     "other": 15
+    },
+    "last_used_at": "2026-12-10T04:19:39Z",
+    "only_in_chosen": [],
+    "only_in_other": [],
+    "path": "Research/A009Copy/Settle.lean",
+    "proof_differs": [],
+    "sha256": "b2eb8243fdd8a18bbd68942caf0c66958f7b6ccdd0faf6a6fe9866b7a06b4f98",
+    "statement_differs": [],
+    "successor": null,
+    "workspace": "critic-choice-transversal-b"
+   }
+  ],
+  "Research/A010/Courses.lean": [
+   {
+    "class": "divergent",
+    "declarations": {
+     "chosen": 48,
+     "other": 67
+    },
+    "last_used_at": "2026-12-10T00:38:16Z",
+    "only_in_chosen": [],
+    "only_in_other": [
+     "Research.A010.Courses.Branch.C",
+     "Research.A010.Courses.Branch.S",
+     "Research.A010.Courses.Branch.both_permit",
+     "Research.A010.Courses.Branch.edges",
+     "Research.A010.Courses.Branch.no_b_from_3",
+     "Research.A010.Courses.Branch.no_c_from_2",
+     "Research.A010.Courses.Branch.no_sim_0_1",
+     "Research.A010.Courses.Branch.succ_1_a",
+     "Research.A010.Courses.Branch.\u00abinstance cb5847407a\u00bb",
+     "Research.A010.Courses.FutC",
+     "Research.A010.Courses.SlowValve.E",
+     "Research.A010.Courses.SlowValve.R",
+     "Research.A010.Courses.SlowValve.mid",
+     "Research.A010.Courses.SlowValve.three_ticks_excursion",
+     "Research.A010.Courses.SlowValve.two_ticks_persists",
+     "Research.A010.Courses.SlowValve.\u00abinstance 45d8f3456d\u00bb",
+     "Research.A010.Courses.Total",
+     "Research.A010.Courses.futC_isSim",
+     "Research.A010.Courses.isSim_le_futC"
+    ],
+    "path": "Research/A010/Courses.lean",
+    "proof_differs": [],
+    "sha256": "19ccce1e06a63d4bdc1175e46168a5edd7dd5d173634bf53a7ce902e4972d5d5",
+    "shape": "superset",
+    "statement_differs": [],
+    "successor": "Research/A010/Courses__ws_a010_rec2.lean",
+    "workspace": "a010-rec2"
+   },
+   {
+    "class": "divergent",
+    "declarations": {
+     "chosen": 48,
+     "other": 60
+    },
+    "last_used_at": "2026-12-10T00:36:16Z",
+    "only_in_chosen": [],
+    "only_in_other": [
+     "Research.A010.Courses.Branch.C",
+     "Research.A010.Courses.Branch.S",
+     "Research.A010.Courses.Branch.both_permit",
+     "Research.A010.Courses.Branch.edges",
+     "Research.A010.Courses.Branch.no_b_from_3",
+     "Research.A010.Courses.Branch.no_c_from_2",
+     "Research.A010.Courses.Branch.no_sim_0_1",
+     "Research.A010.Courses.Branch.succ_1_a",
+     "Research.A010.Courses.FutC",
+     "Research.A010.Courses.Total",
+     "Research.A010.Courses.futC_isSim",
+     "Research.A010.Courses.isSim_le_futC"
+    ],
+    "path": "Research/A010/Courses.lean",
+    "proof_differs": [],
+    "sha256": "c5498849306b8ec4be1b09c20645832a72ecc2e531aa3b9eb1e2a7ad0c546845",
+    "shape": "superset",
+    "statement_differs": [],
+    "successor": null,
+    "workspace": "a010-recurrence"
+   }
+  ],
+  "Research/AfterEveryFiniteHorizon.lean": [
+   {
+    "class": "identical",
+    "declarations": {
+     "chosen": 9,
+     "other": 9
+    },
+    "last_used_at": "2026-12-12T16:40:57Z",
+    "only_in_chosen": [],
+    "only_in_other": [],
+    "path": "Research/AfterEveryFiniteHorizon.lean",
+    "proof_differs": [],
+    "sha256": "423d8d683de6492cfc7d9cd6e1721b888c32fc6cae63f748a2060a8123590a40",
+    "statement_differs": [],
+    "successor": null,
+    "workspace": "horizons-and-infinite-runs"
+   }
+  ],
+  "Research/B010/Comparisons.lean": [
+   {
+    "class": "earlier",
+    "declarations": {
+     "chosen": 149,
+     "other": 105
+    },
+    "last_used_at": "2026-12-09T21:34:13Z",
+    "only_in_chosen": [
+     "B010.Comparisons.R\u2088S",
+     "B010.Comparisons.Ua",
+     "B010.Comparisons.Ub",
+     "B010.Comparisons.U\u2081S",
+     "B010.Comparisons.U\u2081S_mem_R\u2088S",
+     "B010.Comparisons.U\u2082S",
+     "B010.Comparisons.U\u2082S_mem_R\u2088S",
+     "B010.Comparisons.agree_preimage",
+     "B010.Comparisons.agree_topMenuS",
+     "B010.Comparisons.agree_wholeSource_UaUb",
+     "B010.Comparisons.card_R\u2088S",
+     "B010.Comparisons.card_R\u2088S_bit_in",
+     "B010.Comparisons.card_R\u2088S_bit_out",
+     "B010.Comparisons.differ_at_zeroS",
+     "B010.Comparisons.equivR\u2088S",
+     "B010.Comparisons.equivR\u2088S_in",
+     "B010.Comparisons.equivR\u2088S_out",
+     "B010.Comparisons.finSet",
+     "B010.Comparisons.finSet_apply",
+     "B010.Comparisons.finSet_symm_zero",
+     "B010.Comparisons.finSet_zero",
+     "B010.Comparisons.isUpperSet_Ua",
+     "B010.Comparisons.isUpperSet_Ub",
+     "B010.Comparisons.isUpperSet_U\u2081S",
+     "B010.Comparisons.isUpperSet_U\u2082S",
+     "B010.Comparisons.lift_UaUb",
+     "B010.Comparisons.minimal_criterion_needs_upper",
+     "B010.Comparisons.minimal_iff_of_empty",
+     "B010.Comparisons.not_agree_delMenu_one_UaUb",
+     "B010.Comparisons.not_agree_delMenu_two_U\u2081U\u2082",
+     "B010.Comparisons.not_settles_wholeSource_survives",
+     "B010.Comparisons.preimage_U\u2081S",
+     "B010.Comparisons.preimage_U\u2082S",
+     "B010.Comparisons.preimage_mem_R\u2088",
+     "B010.Comparisons.preimage_topMenuS",
+     "B010.Comparisons.retEx_A_is_pair_deletion",
+     "B010.Comparisons.retEx_pair_iff",
+     "B010.Comparisons.settles_R\u2088S_bit",
+     "B010.Comparisons.settles_delMenu_one_UaUb",
+     "B010.Comparisons.settles_pair_idS",
+     "B010.Comparisons.survives_two",
+     "B010.Comparisons.symm_preimage_mem_R\u2088S",
+     "B010.Comparisons.symm_preimage_preimage",
+     "B010.Comparisons.topMenuS"
+    ],
+    "only_in_other": [],
+    "path": "Research/B010/Comparisons.lean",
+    "proof_differs": [],
+    "sha256": "b31a08430f341a8c8d132f32f4ec39c8f0ed730137560d70a1499e7c3b44b5af",
+    "statement_differs": [],
+    "successor": null,
+    "workspace": "formal-b010-check"
+   }
+  ],
+  "Research/B012/UpperBoundary.lean": [
+   {
+    "class": "divergent",
+    "declarations": {
+     "chosen": 35,
+     "other": 24
+    },
+    "last_used_at": "2026-12-10T03:37:47Z",
+    "only_in_chosen": [
+     "B012.UpperBoundary.F3",
+     "B012.UpperBoundary.H\u2088",
+     "B012.UpperBoundary.L\u2088",
+     "B012.UpperBoundary.R\u2088",
+     "B012.UpperBoundary.R\u2088_eq_interval",
+     "B012.UpperBoundary.bijOn_compl_maximalsCompl_minimals_blocker",
+     "B012.UpperBoundary.card_eq_one_of",
+     "B012.UpperBoundary.compl_image_maximalsCompl_eq_minimals_blocker",
+     "B012.UpperBoundary.determinesIn_R\u2088_iff",
+     "B012.UpperBoundary.mem_L\u2088_iff",
+     "B012.UpperBoundary.ncard_singletons3",
+     "B012.UpperBoundary.singletons3",
+     "B012.UpperBoundary.teaching_R\u2088"
+    ],
+    "only_in_other": [
+     "B012.UpperBoundary.compl_image_maximals_eq_minimals_blocker",
+     "B012.UpperBoundary.compl_injOn_maximals"
+    ],
+    "path": "Research/B012/UpperBoundary.lean",
+    "proof_differs": [
+     "B012.UpperBoundary.determinesIn_interval_iff",
+     "B012.UpperBoundary.isUpperSet_insert_maximal",
+     "B012.UpperBoundary.maximal_compl_iff_minimal_blocker"
+    ],
+    "sha256": "8dc7e701a12a87262641ed0393a98e4acb1b06e28f54881a6534f64c7438a9f2",
+    "shape": "both_sides",
+    "statement_differs": [],
+    "successor": "Research/B012/UpperBoundary__ws_formal_b012_upper_boundary.lean",
+    "workspace": "formal-b012-upper-boundary"
+   }
+  ],
+  "Research/B022/Wholes.lean": [
+   {
+    "class": "divergent",
+    "declarations": {
+     "chosen": 24,
+     "other": 32
+    },
+    "last_used_at": "2026-12-11T02:42:48Z",
+    "only_in_chosen": [],
+    "only_in_other": [
+     "CascadeResearch.Wholes.Violates",
+     "CascadeResearch.Wholes.empty_slice_blocks",
+     "CascadeResearch.Wholes.pairwise_pool_iff",
+     "CascadeResearch.Wholes.pool",
+     "CascadeResearch.Wholes.pool_violates_of_robust",
+     "CascadeResearch.Wholes.robust_violation_iff",
+     "CascadeResearch.Wholes.slice_violates_of_pool",
+     "CascadeResearch.Wholes.unary_pool_iff"
+    ],
+    "path": "Research/B022/Wholes.lean",
+    "proof_differs": [],
+    "sha256": "83a220564d5a978adbbd6f0e5e95e9d4179947cfd97b39cef131bd58bd10bf43",
+    "shape": "superset",
+    "statement_differs": [],
+    "successor": "Research/B022/Wholes__ws_b022_lead.lean",
+    "workspace": "b022-lead"
+   }
+  ],
+  "Research/B1A06F1/SuppliedNotAnalysed.lean": [
+   {
+    "class": "identical_declarations",
+    "declarations": {
+     "chosen": 10,
+     "other": 10
+    },
+    "last_used_at": "2026-12-07T04:45:02Z",
+    "only_in_chosen": [],
+    "only_in_other": [],
+    "path": "Research/B1A06F1/SuppliedNotAnalysed.lean",
+    "proof_differs": [],
+    "sha256": "3491ff06ad7c119c7998926455171d484bad2ef49fbb57d6eeabedb00f952340",
+    "statement_differs": [],
+    "successor": null,
+    "workspace": "formal-b1a06-f1"
+   }
+  ],
+  "Research/CrossedCuts.lean": [
+   {
+    "class": "identical_declarations",
+    "declarations": {
+     "chosen": 32,
+     "other": 32
+    },
+    "last_used_at": "2026-12-12T16:26:47Z",
+    "only_in_chosen": [],
+    "only_in_other": [],
+    "path": "Research/CrossedCuts.lean",
+    "proof_differs": [],
+    "sha256": "3853bbcae3da7b2566fc37a1d83c87b72193cadf9cb8e6d6d1a929bf985810cc",
+    "statement_differs": [],
+    "successor": null,
+    "workspace": "companion-crossed-cuts"
+   }
+  ],
+  "Research/RepresentativesAfterRestriction.lean": [
+   {
+    "class": "identical",
+    "declarations": {
+     "chosen": 12,
+     "other": 12
+    },
+    "last_used_at": "2026-12-10T17:11:23Z",
+    "only_in_chosen": [],
+    "only_in_other": [],
+    "path": "Research/RepresentativesAfterRestriction.lean",
+    "proof_differs": [],
+    "sha256": "86bf29f5d0fe06ecae4b24a0259969ab50180d202fddbe029565d2f2691539cb",
+    "statement_differs": [],
+    "successor": null,
+    "workspace": "representatives-after-evidence"
+   }
+  ],
+  "Research/UpperSetCertificates.lean": [
+   {
+    "class": "earlier",
+    "declarations": {
+     "chosen": 10,
+     "other": 10
+    },
+    "last_used_at": "2026-12-10T03:43:53Z",
+    "only_in_chosen": [],
+    "only_in_other": [],
+    "path": "Research/UpperSetCertificates.lean",
+    "proof_differs": [
+     "UpperSetCertificates.teaches_iff"
+    ],
+    "sha256": "29c990bab7965de09b6f78b1084f8622e0ee2135464722c2aa3517ffa043d7b3",
+    "statement_differs": [],
+    "successor": null,
+    "workspace": "formal-usc-light"
+   }
+  ],
+  "Research/WindowCofinality.lean": [
+   {
+    "class": "earlier",
+    "declarations": {
+     "chosen": 12,
+     "other": 12
+    },
+    "last_used_at": "2026-12-12T17:05:58Z",
+    "only_in_chosen": [],
+    "only_in_other": [],
+    "path": "Research/WindowCofinality.lean",
+    "proof_differs": [
+     "Research.WindowCofinality.universal_free_iff"
+    ],
+    "sha256": "f7975c2df3ae6e46dafdb529978eff290c3990a012d635422daf32ae66728405",
+    "statement_differs": [],
+    "successor": null,
+    "workspace": "cofinal-window-labels"
+   }
+  ]
+ }
 }

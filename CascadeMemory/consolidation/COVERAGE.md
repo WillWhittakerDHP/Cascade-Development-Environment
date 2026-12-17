@@ -34,7 +34,7 @@ The server lists 1036 workspaces: 553 live, 483 retired (listing read 2026-12-17
 - **Not walked: 1** (release workspace: a checkout of the foundation repository).
 - **Unreadable: 0 workspaces, 0 files.**
 - **Not reached: 0.**
-- **Retired: 483, none read** (156 release, 327 research). The server lists a retired workspace's metadata only; its files cannot be listed or read through the Lab (kept on the server under .retired). 28 of them have their `lab/*` branch among the Git refs above; the other 455 were never published or their branch is gone, and whatever Lean they held was not read (38 of these are research workspaces that are not an engineering commission's; each is listed in `population.workspaces.json`).
+- **Retired: 483, none read** (156 release, 327 research). The server lists a retired workspace's metadata only; its files cannot be listed or read through the Lab (kept on the server under .retired). 28 of them have their `lab/*` branch among the Git refs above; the other 455 were never published or their branch is gone, and whatever Lean they held was not read (38 of these are research workspaces that are not an engineering commission's, 9 of which CE-02 preserved under `COMMISSIONS/CE-02/preserved/`; each is listed in `population.workspaces.json`).
 - Inside an examined workspace, the excluded groups were not entered (a workspace's edits to `CascadeLab/`, `CascadeMemory/Corpus/`, `sources/` and the like are not in this account), and nothing but `.lean` files was read.
 
 ### Added to the tree: 57 files
@@ -152,6 +152,8 @@ By workspace and reason; each file, with its digest, is in `population.workspace
 ## Alternate versions in Git
 
 43 alternate versions of 37 paths, compared with the chosen version declaration by declaration (text reading, not Lean): 12 identical up to comments and spacing, 5 with the same declarations and other text differing (imports, options), 19 earlier (nothing the chosen version lacks), 7 divergent. Each divergent version is in the tree beside the chosen file; none was merged.
+
+Workspace versions of a path the tree holds: 17 on 15 paths (7 divergent, 4 earlier, 3 identical, 3 identical declarations); the divergent ones are the `__ws_` files in the table of added files above, unless another workspace's placed version already holds all of theirs.
 
 | file in the tree | from ref | shape | holds that the chosen file lacks | local build |
 | --- | --- | --- | --- | --- |
@@ -305,6 +307,7 @@ Units in the excluded groups: `ce22/Bridge.lean`@c068d04a, `ce22/ChainEquivHyp.l
 - 483 retired workspaces (the Lab serves no files of a retired workspace). 455 of them have no `lab/*` branch in Git.
 - 0 live workspaces not reached, 0 unreadable, 1 release workspace not walked; 0 `.lean` files that a walk found and a read refused.
 - In every workspace: the excluded groups, build directories, and every file that is not `.lean`.
+- Any workspace created, and any file written, after the sweep (listing read 2026-12-17T14:18:10Z).
 - The pre-Lab archive ZIPs (39 citations, 6 files; #435).
 - 8 of the experimental index's failed units, which the `status` reply does not list.
 - Lean in the excluded Git groups (searched or kept elsewhere, by the reasons in the table above).

@@ -3590,3870 +3590,4847 @@
   },
   "count": 483,
   "note": "the server lists a retired workspace's metadata only; its files cannot be listed or read through the Lab (kept on the server under .retired)",
+  "preserved_in_git": [
+   "critic-lib-p01",
+   "critic-open-attr",
+   "critic-placement",
+   "critic2-frm0001",
+   "formal-adjacency",
+   "formal-placed-exists",
+   "lex-a04",
+   "lex-trial-bearer",
+   "lex-trial-route"
+  ],
   "published_branch_in_git": 28,
   "research_without_branch_in_git": 38,
   "workspaces": [
    {
     "branch_in_git": false,
     "commission": null,
+    "engineering": false,
     "kind": "research",
     "last_used_at": "2026-12-04T20:37:24Z",
+    "purpose": "Verify A08 pinned directory, compiled declaration, and dry-run registration.",
     "retired_at": "2026-12-04T20:38:30Z",
     "ws": "a08-live-recovery-203529-probe1"
    },
    {
     "branch_in_git": false,
     "commission": null,
+    "engineering": false,
     "kind": "research",
     "last_used_at": "2026-12-04T20:38:01Z",
+    "purpose": "Verify the second A08 citation and synchronization of a similar 31-character workspace label.",
     "retired_at": "2026-12-04T20:38:34Z",
     "ws": "a08-live-recovery-203529-probe2"
    },
    {
     "branch_in_git": false,
     "commission": null,
+    "engineering": false,
     "kind": "research",
     "last_used_at": "2026-12-05T01:03:52Z",
+    "purpose": "Run the polling and maintenance regression tests against the pull-request commit.",
     "retired_at": "2026-12-05T01:04:40Z",
     "ws": "a08-poll-maint-fixtures-1205"
    },
    {
     "branch_in_git": false,
     "commission": null,
+    "engineering": false,
     "kind": "research",
     "last_used_at": "2026-12-05T01:11:18Z",
+    "purpose": "Verify the seven-module polling workflow and record-bound Unicode citation maintenance at the original A08 build.",
     "retired_at": "2026-12-05T01:11:43Z",
     "ws": "a08-polling-verify-20261205"
    },
    {
     "branch_in_git": false,
     "commission": null,
+    "engineering": false,
     "kind": "research",
     "last_used_at": "2026-12-04T20:35:10Z",
+    "purpose": "Run isolated infrastructure regression tests against the proposed A08 follow-up.",
     "retired_at": "2026-12-04T20:36:20Z",
     "ws": "a08-service-fixture-check-2604"
    },
    {
     "branch_in_git": false,
     "commission": null,
+    "engineering": false,
     "kind": "research",
     "last_used_at": "2026-12-10T17:52:59Z",
+    "purpose": "Inspect finite experiment witnesses for the Atlas design notebook",
     "retired_at": "2026-12-10T17:54:31Z",
     "ws": "atlas-behaviour-20261210"
    },
    {
     "branch_in_git": false,
     "commission": null,
+    "engineering": false,
     "kind": "research",
     "last_used_at": "2026-12-15T18:18:02Z",
+    "purpose": "Preview and verify a four-view reader for every Atlas card, with the tree-cut lesson as the first prepared example.",
     "retired_at": "2026-12-15T18:20:33Z",
     "ws": "atlas-card-reader-4"
    },
    {
     "branch_in_git": false,
     "commission": null,
+    "engineering": false,
     "kind": "research",
     "last_used_at": "2026-12-09T17:22:40Z",
+    "purpose": "atlas handoff check (engineering)",
     "retired_at": "2026-12-09T17:45:32Z",
     "ws": "atlas-handoff-1"
    },
    {
     "branch_in_git": false,
     "commission": null,
+    "engineering": false,
     "kind": "research",
     "last_used_at": "2026-12-09T17:44:59Z",
+    "purpose": "atlas handoff check 2 (engineering)",
     "retired_at": "2026-12-09T17:45:34Z",
     "ws": "atlas-handoff-2"
    },
    {
     "branch_in_git": false,
     "commission": null,
+    "engineering": false,
     "kind": "research",
     "last_used_at": "2026-12-15T18:44:25Z",
+    "purpose": "Polish typography, grouping, edition transitions and Lean relationships in the Atlas.",
     "retired_at": "2026-12-15T18:47:21Z",
     "ws": "atlas-relationships"
    },
    {
     "branch_in_git": false,
     "commission": "CE-02",
+    "engineering": true,
     "kind": "research",
     "last_used_at": "2026-12-06T03:03:20Z",
+    "purpose": "CE-02 Part B: preservation of flagged files from stale 1.0.0 workspaces, and the disposition table",
     "retired_at": "2026-12-06T05:23:59Z",
     "ws": "ce02-preserve"
    },
    {
     "branch_in_git": false,
     "commission": "CE-03",
+    "engineering": true,
     "kind": "research",
     "last_used_at": "2026-12-06T14:21:31Z",
+    "purpose": "CE-03 scratch: 1.0.0 baseline elaboration of RelevancePilot statements and LexProbeA04 (not published; retire after)",
     "retired_at": "2026-12-06T14:22:23Z",
     "ws": "ce03-base100"
    },
    {
     "branch_in_git": true,
     "commission": "CE-03",
+    "engineering": true,
     "kind": "research",
     "last_used_at": "2026-12-06T12:15:40Z",
+    "purpose": "CE-03: repin the LIB-P01 companion and bridges (FRM-0001, BRG-0001, BRG-0002) to Cascade 1.0.1 / Lean 4.36.0 / Mathlib fc4f59e and rebuild (Owner, 6 Dec 2026 07:10 EST)",
     "retired_at": "2026-12-06T12:17:07Z",
     "ws": "ce03-lib101"
    },
    {
     "branch_in_git": true,
     "commission": "CE-03",
+    "engineering": true,
     "kind": "research",
     "last_used_at": "2026-12-06T14:46:44Z",
+    "purpose": "CE-03: refresh stale version comments in LIB-P01 sources (Owner, 6 Dec 2026 09:44 EST)",
     "retired_at": "2026-12-06T14:52:42Z",
     "ws": "ce03-libdocs"
    },
    {
     "branch_in_git": false,
     "commission": "CE-03",
+    "engineering": true,
     "kind": "research",
     "last_used_at": "2026-12-06T05:19:54Z",
+    "purpose": "CE-03: compile LIB-P01 companion/bridges and 1.0.0-record Lean on the 1.0.1 ordinary build (evidence only)",
     "retired_at": "2026-12-06T05:32:55Z",
     "ws": "ce03-libp01"
    },
    {
     "branch_in_git": false,
     "commission": "CE-03",
+    "engineering": true,
     "kind": "research",
     "last_used_at": "2026-12-06T14:21:36Z",
+    "purpose": "CE-03 scratch: mechanical ports of RelevancePilot and LexProbeA04 on 1.0.1 (not published)",
     "retired_at": "2026-12-06T14:22:22Z",
     "ws": "ce03-port101"
    },
    {
     "branch_in_git": true,
     "commission": "CE-04",
+    "engineering": true,
     "kind": "research",
     "last_used_at": "2026-12-06T15:32:53Z",
+    "purpose": "Merge critic-4's proofs into FiniteDepthObstruction.lean",
     "retired_at": "2026-12-06T15:38:09Z",
     "ws": "ce04-fdo"
    },
    {
     "branch_in_git": true,
     "commission": "CE-04",
+    "engineering": true,
     "kind": "research",
     "last_used_at": "2026-12-06T15:43:34Z",
+    "purpose": "Rebuild BRG-0002 at claim c-4b1695413e42 (wording only)",
     "retired_at": "2026-12-06T15:46:45Z",
     "ws": "ce04-fdo2"
    },
    {
     "branch_in_git": true,
     "commission": "CE-05",
+    "engineering": true,
     "kind": "research",
     "last_used_at": "2026-12-06T15:49:42Z",
+    "purpose": "BRG-0002 wording points: witness theorem, complete graph with loops",
     "retired_at": "2026-12-06T15:54:38Z",
     "ws": "ce05-fdo"
    },
    {
     "branch_in_git": false,
     "commission": "CE-99",
+    "engineering": true,
     "kind": "research",
     "last_used_at": "2026-12-08T17:02:07Z",
+    "purpose": "Closeout live check of #265: another participant's workspace; retired after",
     "retired_at": "2026-12-08T17:03:11Z",
     "ws": "ce99-lead-265"
    },
    {
     "branch_in_git": false,
     "commission": "CE-99",
+    "engineering": true,
     "kind": "research",
     "last_used_at": "2026-12-08T17:02:14Z",
+    "purpose": "Closeout live check of #265: a specialist's own workspace on a release/* branch must not publish; retired after",
     "retired_at": "2026-12-08T17:03:25Z",
     "ws": "ce99-relbr-265"
    },
    {
     "branch_in_git": true,
     "commission": "CE-99",
+    "engineering": true,
     "kind": "research",
     "last_used_at": "2026-12-08T17:01:45Z",
+    "purpose": "Closeout live check of #265 (specialist publishes its own workspace); retired after",
     "retired_at": "2026-12-08T17:02:56Z",
     "ws": "ce99-spec-pub-265"
    },
    {
     "branch_in_git": false,
     "commission": null,
+    "engineering": false,
     "kind": "research",
     "last_used_at": "2026-12-11T16:06:24Z",
+    "purpose": "Informal discussion, checking scratch statements on pulling answer tests back through operations. No commission.",
     "retired_at": "2026-12-11T16:06:47Z",
     "ws": "chat-future-tests-1211"
    },
    {
     "branch_in_git": false,
     "commission": null,
+    "engineering": false,
     "kind": "research",
     "last_used_at": "2026-12-12T14:31:22Z",
+    "purpose": "Informal question for discussion. Check when one answer can be used to settle another question, and what is retained in composition.",
     "retired_at": "2026-12-12T14:31:44Z",
     "ws": "chat-issue-translation"
    },
    {
     "branch_in_git": false,
     "commission": null,
+    "engineering": false,
     "kind": "research",
     "last_used_at": "2026-12-11T16:03:18Z",
+    "purpose": "Informal check of generation of finite resolution issues by binary questions, using the adopted issue definitions.",
     "retired_at": "2026-12-11T16:03:48Z",
     "ws": "chat-question-basis-1211"
    },
    {
     "branch_in_git": false,
     "commission": "CE-03",
+    "engineering": true,
     "kind": "research",
     "last_used_at": "2026-12-06T14:18:14Z",
+    "purpose": "CE-03 critic-2: check bridges at their pinned revision a2d04f2",
     "retired_at": "2026-12-06T14:29:48Z",
     "ws": "critic-ce03-a2d04f2"
    },
    {
     "branch_in_git": false,
     "commission": "CE-03",
+    "engineering": true,
     "kind": "research",
     "last_used_at": "2026-12-06T14:18:20Z",
+    "purpose": "CE-03 critic-2: read old revision bc46ebb for comparison only (not built)",
     "retired_at": "2026-12-06T14:29:49Z",
     "ws": "critic-ce03-bc46ebb"
    },
    {
     "branch_in_git": false,
     "commission": "CE-03",
+    "engineering": true,
     "kind": "research",
     "last_used_at": "2026-12-06T14:18:50Z",
+    "purpose": "CE-03 critic-2: reassess BRG-0001 and BRG-0002 on 1.0.1",
     "retired_at": "2026-12-06T14:29:47Z",
     "ws": "critic-ce03-bridges"
    },
    {
     "branch_in_git": false,
     "commission": null,
+    "engineering": false,
     "kind": "research",
     "last_used_at": "2026-12-06T01:04:03Z",
+    "purpose": "LIB-P01 critic-1: counterexamples and exactness checks for C1-C4",
     "retired_at": "2026-12-06T01:14:26Z",
     "ws": "critic-lib-p01"
    },
    {
     "branch_in_git": false,
     "commission": null,
+    "engineering": false,
     "kind": "research",
     "last_used_at": "2026-12-06T01:04:06Z",
+    "purpose": "",
     "retired_at": "2026-12-06T01:14:27Z",
     "ws": "critic-open-attr"
    },
    {
     "branch_in_git": false,
     "commission": null,
+    "engineering": false,
     "kind": "research",
     "last_used_at": "2026-12-06T01:04:08Z",
+    "purpose": "Critic test: potential/effective placement vs placement=>existence on 1.0.0 reference semantics",
     "retired_at": "2026-12-06T01:14:28Z",
     "ws": "critic-placement"
    },
    {
     "branch_in_git": false,
     "commission": "CE-03",
+    "engineering": true,
     "kind": "research",
     "last_used_at": "2026-12-06T14:19:17Z",
+    "purpose": "Fidelity review of FRM-0001 at a2d04f2 on current build",
     "retired_at": "2026-12-06T14:29:46Z",
     "ws": "critic1-ce03-frm0001"
    },
    {
     "branch_in_git": false,
     "commission": "CE-03",
+    "engineering": true,
     "kind": "research",
     "last_used_at": "2026-12-06T14:17:41Z",
+    "purpose": "Read-only: old revision bc46ebb of Refinement.lean for byte comparison",
     "retired_at": "2026-12-06T14:29:47Z",
     "ws": "critic1-ce03-frm0001-old"
    },
    {
     "branch_in_git": false,
     "commission": null,
+    "engineering": false,
     "kind": "research",
     "last_used_at": "2026-12-06T01:04:29Z",
+    "purpose": "LIB-P01 critic-2 fidelity review of FRM-0001 (test Lean only)",
     "retired_at": "2026-12-06T01:14:28Z",
     "ws": "critic2-frm0001"
    },
    {
     "branch_in_git": false,
     "commission": "CE-03",
+    "engineering": true,
     "kind": "research",
     "last_used_at": "2026-12-06T14:49:39Z",
+    "purpose": "Fidelity review of FRM-0001 at 05951c6",
     "retired_at": "2026-12-06T14:52:40Z",
     "ws": "critic3-ce03-frm-new"
    },
    {
     "branch_in_git": false,
     "commission": "CE-03",
+    "engineering": true,
     "kind": "research",
     "last_used_at": "2026-12-06T14:48:35Z",
+    "purpose": "Baseline a2d04f2 for diff of FRM-0001 Refinement.lean",
     "retired_at": "2026-12-06T14:52:40Z",
     "ws": "critic3-ce03-frm-old"
    },
    {
     "branch_in_git": false,
     "commission": "CE-03",
+    "engineering": true,
     "kind": "research",
     "last_used_at": "2026-12-06T14:50:13Z",
+    "purpose": "Independent assessment of BRG-0001/BRG-0002 at 05951c6 on 1.0.1",
     "retired_at": "2026-12-06T15:38:08Z",
     "ws": "critic4-ce03-05951c6"
    },
    {
     "branch_in_git": false,
     "commission": "CE-03",
+    "engineering": true,
     "kind": "research",
     "last_used_at": "2026-12-06T14:48:18Z",
+    "purpose": "Diff baseline a2d04f2 for BRG-0001/0002 assessment",
     "retired_at": "2026-12-06T14:52:41Z",
     "ws": "critic4-ce03-a2d04f2"
    },
    {
     "branch_in_git": false,
     "commission": null,
+    "engineering": false,
     "kind": "research",
     "last_used_at": "2026-12-12T14:41:19Z",
+    "purpose": "Informal check of a local side specification for sealed cuts. Scratch elaboration only.",
     "retired_at": "2026-12-12T14:49:20Z",
     "ws": "cut-comparison-da51ea3"
    },
    {
     "branch_in_git": false,
     "commission": null,
+    "engineering": true,
     "kind": "research",
     "last_used_at": "2026-12-04T01:47:50Z",
+    "purpose": "infrastructure smoke test",
     "retired_at": "2026-12-04T01:47:52Z",
     "ws": "e2e-a"
    },
    {
     "branch_in_git": false,
     "commission": null,
+    "engineering": true,
     "kind": "research",
     "last_used_at": "2026-12-04T21:34:06Z",
+    "purpose": "infrastructure smoke test",
     "retired_at": "2026-12-05T01:02:07Z",
     "ws": "e2e-a-1796348974"
    },
    {
     "branch_in_git": false,
     "commission": "CE-99",
+    "engineering": true,
     "kind": "research",
     "last_used_at": "2026-12-08T12:22:55Z",
+    "purpose": "infrastructure smoke test",
     "retired_at": "2026-12-08T16:47:17Z",
     "ws": "e2e-a-1796432527"
    },
    {
     "branch_in_git": false,
     "commission": "CE-99",
+    "engineering": true,
     "kind": "research",
     "last_used_at": "2026-12-08T16:59:37Z",
+    "purpose": "e2e run 1796748430; retired when the run ends",
     "retired_at": "2026-12-08T16:59:51Z",
     "ws": "e2e-a-1796748430"
    },
    {
     "branch_in_git": false,
     "commission": "CE-99",
+    "engineering": true,
     "kind": "research",
     "last_used_at": "2026-12-08T17:41:56Z",
+    "purpose": "e2e run 1796750984; retired when the run ends",
     "retired_at": "2026-12-08T17:41:56Z",
     "ws": "e2e-a-1796750984"
    },
    {
     "branch_in_git": false,
     "commission": "CE-99",
+    "engineering": true,
     "kind": "research",
     "last_used_at": "2026-12-08T18:13:39Z",
+    "purpose": "e2e run 1796752630; retired when the run ends",
     "retired_at": "2026-12-08T18:13:41Z",
     "ws": "e2e-a-1796752630"
    },
    {
     "branch_in_git": false,
     "commission": "CE-99",
+    "engineering": true,
     "kind": "research",
     "last_used_at": "2026-12-09T15:55:03Z",
+    "purpose": "e2e run 1796830834; retired when the run ends",
     "retired_at": "2026-12-09T15:55:04Z",
     "ws": "e2e-a-1796830834"
    },
    {
     "branch_in_git": false,
     "commission": "CE-99",
+    "engineering": true,
     "kind": "research",
     "last_used_at": "2026-12-09T16:12:29Z",
+    "purpose": "e2e run 1796831921; retired when the run ends",
     "retired_at": "2026-12-09T16:12:29Z",
     "ws": "e2e-a-1796831921"
    },
    {
     "branch_in_git": false,
     "commission": "CE-99",
+    "engineering": true,
     "kind": "research",
     "last_used_at": "2026-12-09T16:49:52Z",
+    "purpose": "e2e run 1796833843; retired when the run ends",
     "retired_at": "2026-12-09T16:49:53Z",
     "ws": "e2e-a-1796833843"
    },
    {
     "branch_in_git": false,
     "commission": "CE-99",
+    "engineering": true,
     "kind": "research",
     "last_used_at": "2026-12-09T17:06:32Z",
+    "purpose": "e2e run 1796835140; retired when the run ends",
     "retired_at": "2026-12-09T17:06:32Z",
     "ws": "e2e-a-1796835140"
    },
    {
     "branch_in_git": false,
     "commission": "CE-99",
+    "engineering": true,
     "kind": "research",
     "last_used_at": "2026-12-09T17:25:50Z",
+    "purpose": "e2e run 1796836108; retired when the run ends",
     "retired_at": "2026-12-09T17:25:50Z",
     "ws": "e2e-a-1796836108"
    },
    {
     "branch_in_git": false,
     "commission": "CE-99",
+    "engineering": true,
     "kind": "research",
     "last_used_at": "2026-12-09T17:50:47Z",
+    "purpose": "e2e run 1796837784; retired when the run ends",
     "retired_at": "2026-12-09T17:50:47Z",
     "ws": "e2e-a-1796837784"
    },
    {
     "branch_in_git": false,
     "commission": "CE-99",
+    "engineering": true,
     "kind": "research",
     "last_used_at": "2026-12-09T18:03:14Z",
+    "purpose": "e2e run 1796838695; retired when the run ends",
     "retired_at": "2026-12-09T18:03:16Z",
     "ws": "e2e-a-1796838695"
    },
    {
     "branch_in_git": false,
     "commission": "CE-99",
+    "engineering": true,
     "kind": "research",
     "last_used_at": "2026-12-09T18:13:43Z",
+    "purpose": "e2e run 1796839489; retired when the run ends",
     "retired_at": "2026-12-09T18:13:43Z",
     "ws": "e2e-a-1796839489"
    },
    {
     "branch_in_git": false,
     "commission": "CE-99",
+    "engineering": true,
     "kind": "research",
     "last_used_at": "2026-12-09T18:24:37Z",
+    "purpose": "e2e run 1796840131; retired when the run ends",
     "retired_at": "2026-12-09T18:24:38Z",
     "ws": "e2e-a-1796840131"
    },
    {
     "branch_in_git": false,
     "commission": "CE-99",
+    "engineering": true,
     "kind": "research",
     "last_used_at": "2026-12-09T19:04:16Z",
+    "purpose": "e2e run 1796840797; retired when the run ends",
     "retired_at": "2026-12-09T19:04:17Z",
     "ws": "e2e-a-1796840797"
    },
    {
     "branch_in_git": false,
     "commission": "CE-99",
+    "engineering": true,
     "kind": "research",
     "last_used_at": "2026-12-09T19:25:00Z",
+    "purpose": "e2e run 1796843480; retired when the run ends",
     "retired_at": "2026-12-09T19:25:01Z",
     "ws": "e2e-a-1796843480"
    },
    {
     "branch_in_git": false,
     "commission": "CE-99",
+    "engineering": true,
     "kind": "research",
     "last_used_at": "2026-12-09T20:36:17Z",
+    "purpose": "e2e run 1796847788; retired when the run ends",
     "retired_at": "2026-12-09T20:36:17Z",
     "ws": "e2e-a-1796847788"
    },
    {
     "branch_in_git": false,
     "commission": "CE-99",
+    "engineering": true,
     "kind": "research",
     "last_used_at": "2026-12-09T20:54:01Z",
+    "purpose": "e2e run 1796848958; retired when the run ends",
     "retired_at": "2026-12-09T20:54:02Z",
     "ws": "e2e-a-1796848958"
    },
    {
     "branch_in_git": false,
     "commission": "CE-99",
+    "engineering": true,
     "kind": "research",
     "last_used_at": "2026-12-09T22:22:46Z",
+    "purpose": "e2e run 1796853649; retired when the run ends",
     "retired_at": "2026-12-09T22:23:09Z",
     "ws": "e2e-a-1796853649"
    },
    {
     "branch_in_git": false,
     "commission": "CE-99",
+    "engineering": true,
     "kind": "research",
     "last_used_at": "2026-12-09T22:37:46Z",
+    "purpose": "e2e run 1796855279; retired when the run ends",
     "retired_at": "2026-12-09T22:37:46Z",
     "ws": "e2e-a-1796855279"
    },
    {
     "branch_in_git": false,
     "commission": "CE-99",
+    "engineering": true,
     "kind": "research",
     "last_used_at": "2026-12-09T22:58:31Z",
+    "purpose": "e2e run 1796856588; retired when the run ends",
     "retired_at": "2026-12-09T22:58:31Z",
     "ws": "e2e-a-1796856588"
    },
    {
     "branch_in_git": false,
     "commission": "CE-99",
+    "engineering": true,
     "kind": "research",
     "last_used_at": "2026-12-09T23:17:32Z",
+    "purpose": "e2e run 1796857184; retired when the run ends",
     "retired_at": "2026-12-09T23:17:32Z",
     "ws": "e2e-a-1796857184"
    },
    {
     "branch_in_git": false,
     "commission": "CE-99",
+    "engineering": true,
     "kind": "research",
     "last_used_at": "2026-12-09T23:29:07Z",
+    "purpose": "e2e run 1796858301; retired when the run ends",
     "retired_at": "2026-12-09T23:29:10Z",
     "ws": "e2e-a-1796858301"
    },
    {
     "branch_in_git": false,
     "commission": "CE-99",
+    "engineering": true,
     "kind": "research",
     "last_used_at": "2026-12-09T23:32:19Z",
+    "purpose": "e2e run 1796859084; retired when the run ends",
     "retired_at": "2026-12-10T03:09:27Z",
     "ws": "e2e-a-1796859084"
    },
    {
     "branch_in_git": false,
     "commission": "CE-99",
+    "engineering": true,
     "kind": "research",
     "last_used_at": "2026-12-10T00:53:44Z",
+    "purpose": "e2e run 1796861868; retired when the run ends",
     "retired_at": "2026-12-10T00:53:45Z",
     "ws": "e2e-a-1796861868"
    },
    {
     "branch_in_git": false,
     "commission": "CE-99",
+    "engineering": true,
     "kind": "research",
     "last_used_at": "2026-12-10T01:35:24Z",
+    "purpose": "e2e run 1796866034; retired when the run ends",
     "retired_at": "2026-12-10T01:35:25Z",
     "ws": "e2e-a-1796866034"
    },
    {
     "branch_in_git": false,
     "commission": "CE-99",
+    "engineering": true,
     "kind": "research",
     "last_used_at": "2026-12-10T02:53:47Z",
+    "purpose": "e2e run 1796870745; retired when the run ends",
     "retired_at": "2026-12-10T02:53:47Z",
     "ws": "e2e-a-1796870745"
    },
    {
     "branch_in_git": false,
     "commission": "CE-99",
+    "engineering": true,
     "kind": "research",
     "last_used_at": "2026-12-10T13:32:26Z",
+    "purpose": "e2e run 1796908726; retired when the run ends",
     "retired_at": "2026-12-10T13:32:28Z",
     "ws": "e2e-a-1796908726"
    },
    {
     "branch_in_git": false,
     "commission": "CE-99",
+    "engineering": true,
     "kind": "research",
     "last_used_at": "2026-12-10T14:03:46Z",
+    "purpose": "e2e run 1796910700; retired when the run ends",
     "retired_at": "2026-12-10T14:03:46Z",
     "ws": "e2e-a-1796910700"
    },
    {
     "branch_in_git": false,
     "commission": "CE-99",
+    "engineering": true,
     "kind": "research",
     "last_used_at": "2026-12-10T14:41:19Z",
+    "purpose": "e2e run 1796912743; retired when the run ends",
     "retired_at": "2026-12-10T14:41:20Z",
     "ws": "e2e-a-1796912743"
    },
    {
     "branch_in_git": false,
     "commission": "CE-99",
+    "engineering": true,
     "kind": "research",
     "last_used_at": "2026-12-10T14:56:50Z",
+    "purpose": "e2e run 1796913854; retired when the run ends",
     "retired_at": "2026-12-10T14:56:55Z",
     "ws": "e2e-a-1796913854"
    },
    {
     "branch_in_git": false,
     "commission": "CE-99",
+    "engineering": true,
     "kind": "research",
     "last_used_at": "2026-12-10T15:27:53Z",
+    "purpose": "e2e run 1796914751; retired when the run ends",
     "retired_at": "2026-12-10T15:27:53Z",
     "ws": "e2e-a-1796914751"
    },
    {
     "branch_in_git": false,
     "commission": "CE-99",
+    "engineering": true,
     "kind": "research",
     "last_used_at": "2026-12-10T15:43:20Z",
+    "purpose": "e2e run 1796916581; retired when the run ends",
     "retired_at": "2026-12-10T15:43:21Z",
     "ws": "e2e-a-1796916581"
    },
    {
     "branch_in_git": false,
     "commission": "CE-99",
+    "engineering": true,
     "kind": "research",
     "last_used_at": "2026-12-10T15:57:42Z",
+    "purpose": "e2e run 1796917622; retired when the run ends",
     "retired_at": "2026-12-10T15:57:42Z",
     "ws": "e2e-a-1796917622"
    },
    {
     "branch_in_git": false,
     "commission": "CE-99",
+    "engineering": true,
     "kind": "research",
     "last_used_at": "2026-12-10T16:17:15Z",
+    "purpose": "e2e run 1796918779; retired when the run ends",
     "retired_at": "2026-12-10T16:17:16Z",
     "ws": "e2e-a-1796918779"
    },
    {
     "branch_in_git": false,
     "commission": "CE-99",
+    "engineering": true,
     "kind": "research",
     "last_used_at": "2026-12-10T17:35:33Z",
+    "purpose": "e2e run 1796921858; retired when the run ends",
     "retired_at": "2026-12-10T17:35:34Z",
     "ws": "e2e-a-1796921858"
    },
    {
     "branch_in_git": false,
     "commission": "CE-99",
+    "engineering": true,
     "kind": "research",
     "last_used_at": "2026-12-10T18:57:09Z",
+    "purpose": "e2e run 1796924208; retired when the run ends",
     "retired_at": "2026-12-10T18:51:48Z",
     "ws": "e2e-a-1796924208"
    },
    {
     "branch_in_git": false,
     "commission": "CE-99",
+    "engineering": true,
     "kind": "research",
     "last_used_at": "2026-12-10T19:24:18Z",
+    "purpose": "e2e run 1796930206; retired when the run ends",
     "retired_at": "2026-12-10T19:24:36Z",
     "ws": "e2e-a-1796930206"
    },
    {
     "branch_in_git": false,
     "commission": "CE-99",
+    "engineering": true,
     "kind": "research",
     "last_used_at": "2026-12-11T01:52:47Z",
+    "purpose": "e2e run 1796952809; retired when the run ends",
     "retired_at": "2026-12-11T01:52:48Z",
     "ws": "e2e-a-1796952809"
    },
    {
     "branch_in_git": false,
     "commission": "CE-99",
+    "engineering": true,
     "kind": "research",
     "last_used_at": "2026-12-12T04:07:19Z",
+    "purpose": "e2e run 1797047634; retired when the run ends",
     "retired_at": "2026-12-12T04:07:19Z",
     "ws": "e2e-a-1797047634"
    },
    {
     "branch_in_git": false,
     "commission": "CE-99",
+    "engineering": true,
     "kind": "research",
     "last_used_at": "2026-12-12T04:34:39Z",
+    "purpose": "e2e run 1797048844; retired when the run ends",
     "retired_at": "2026-12-12T04:34:39Z",
     "ws": "e2e-a-1797048844"
    },
    {
     "branch_in_git": false,
     "commission": "CE-99",
+    "engineering": true,
     "kind": "research",
     "last_used_at": "2026-12-12T05:04:03Z",
+    "purpose": "e2e run 1797051039; retired when the run ends",
     "retired_at": "2026-12-12T05:04:04Z",
     "ws": "e2e-a-1797051039"
    },
    {
     "branch_in_git": false,
     "commission": "CE-99",
+    "engineering": true,
     "kind": "research",
     "last_used_at": "2026-12-12T21:36:19Z",
+    "purpose": "e2e run 1797110169; retired when the run ends",
     "retired_at": "2026-12-12T21:36:19Z",
     "ws": "e2e-a-1797110169"
    },
    {
     "branch_in_git": false,
     "commission": "CE-99",
+    "engineering": true,
     "kind": "research",
     "last_used_at": "2026-12-14T20:04:30Z",
+    "purpose": "e2e run 1797277804; retired when the run ends",
     "retired_at": "2026-12-14T20:04:30Z",
     "ws": "e2e-a-1797277804"
    },
    {
     "branch_in_git": false,
     "commission": "CE-99",
+    "engineering": true,
     "kind": "research",
     "last_used_at": "2026-12-15T01:05:34Z",
+    "purpose": "e2e run 1797294865; retired when the run ends",
     "retired_at": "2026-12-15T01:05:35Z",
     "ws": "e2e-a-1797294865"
    },
    {
     "branch_in_git": false,
     "commission": "CE-99",
+    "engineering": true,
     "kind": "research",
     "last_used_at": "2026-12-15T01:49:21Z",
+    "purpose": "e2e run 1797297775; retired when the run ends",
     "retired_at": "2026-12-15T01:49:22Z",
     "ws": "e2e-a-1797297775"
    },
    {
     "branch_in_git": false,
     "commission": "CE-99",
+    "engineering": true,
     "kind": "research",
     "last_used_at": "2026-12-15T04:11:22Z",
+    "purpose": "e2e run 1797306920; retired when the run ends",
     "retired_at": "2026-12-15T04:11:22Z",
     "ws": "e2e-a-1797306920"
    },
    {
     "branch_in_git": false,
     "commission": "CE-99",
+    "engineering": true,
     "kind": "research",
     "last_used_at": "2026-12-15T14:03:46Z",
+    "purpose": "e2e run 1797342059; retired when the run ends",
     "retired_at": "2026-12-15T14:03:47Z",
     "ws": "e2e-a-1797342059"
    },
    {
     "branch_in_git": false,
     "commission": "CE-99",
+    "engineering": true,
     "kind": "research",
     "last_used_at": "2026-12-15T14:38:33Z",
+    "purpose": "e2e run 1797344490; retired when the run ends",
     "retired_at": "2026-12-15T14:38:33Z",
     "ws": "e2e-a-1797344490"
    },
    {
     "branch_in_git": false,
     "commission": "CE-99",
+    "engineering": true,
     "kind": "research",
     "last_used_at": "2026-12-15T16:13:19Z",
+    "purpose": "e2e run 1797350179; retired when the run ends",
     "retired_at": "2026-12-15T16:13:19Z",
     "ws": "e2e-a-1797350179"
    },
    {
     "branch_in_git": false,
     "commission": "CE-99",
+    "engineering": true,
     "kind": "research",
     "last_used_at": "2026-12-15T16:35:14Z",
+    "purpose": "e2e run 1797351490; retired when the run ends",
     "retired_at": "2026-12-15T16:35:15Z",
     "ws": "e2e-a-1797351490"
    },
    {
     "branch_in_git": false,
     "commission": "CE-99",
+    "engineering": true,
     "kind": "research",
     "last_used_at": "2026-12-15T16:52:20Z",
+    "purpose": "e2e run 1797352684; retired when the run ends",
     "retired_at": "2026-12-15T16:52:21Z",
     "ws": "e2e-a-1797352684"
    },
    {
     "branch_in_git": false,
     "commission": "CE-99",
+    "engineering": true,
     "kind": "research",
     "last_used_at": "2026-12-15T17:12:37Z",
+    "purpose": "e2e run 1797353771; retired when the run ends",
     "retired_at": "2026-12-15T17:12:38Z",
     "ws": "e2e-a-1797353771"
    },
    {
     "branch_in_git": false,
     "commission": "CE-99",
+    "engineering": true,
     "kind": "research",
     "last_used_at": "2026-12-15T18:20:15Z",
+    "purpose": "e2e run 1797357726; retired when the run ends",
     "retired_at": "2026-12-15T18:20:16Z",
     "ws": "e2e-a-1797357726"
    },
    {
     "branch_in_git": false,
     "commission": "CE-99",
+    "engineering": true,
     "kind": "research",
     "last_used_at": "2026-12-15T20:30:42Z",
+    "purpose": "e2e run 1797365228; retired when the run ends",
     "retired_at": "2026-12-15T20:30:42Z",
     "ws": "e2e-a-1797365228"
    },
    {
     "branch_in_git": false,
     "commission": "CE-99",
+    "engineering": true,
     "kind": "research",
     "last_used_at": "2026-12-15T21:03:54Z",
+    "purpose": "e2e run 1797367725; retired when the run ends",
     "retired_at": "2026-12-15T21:03:58Z",
     "ws": "e2e-a-1797367725"
    },
    {
     "branch_in_git": false,
     "commission": "CE-99",
+    "engineering": true,
     "kind": "research",
     "last_used_at": "2026-12-15T21:25:53Z",
+    "purpose": "e2e run 1797369108; retired when the run ends",
     "retired_at": "2026-12-15T21:25:54Z",
     "ws": "e2e-a-1797369108"
    },
    {
     "branch_in_git": false,
     "commission": "CE-99",
+    "engineering": true,
     "kind": "research",
     "last_used_at": "2026-12-16T05:20:41Z",
+    "purpose": "e2e run 1797397211; retired when the run ends",
     "retired_at": "2026-12-16T05:20:41Z",
     "ws": "e2e-a-1797397211"
    },
    {
     "branch_in_git": false,
     "commission": "CE-99",
+    "engineering": true,
     "kind": "research",
     "last_used_at": "2026-12-16T05:40:02Z",
+    "purpose": "e2e run 1797398640; retired when the run ends",
     "retired_at": "2026-12-16T05:40:03Z",
     "ws": "e2e-a-1797398640"
    },
    {
     "branch_in_git": false,
     "commission": "CE-99",
+    "engineering": true,
     "kind": "research",
     "last_used_at": "2026-12-16T07:02:02Z",
+    "purpose": "e2e run 1797403594; retired when the run ends",
     "retired_at": "2026-12-16T07:02:03Z",
     "ws": "e2e-a-1797403594"
    },
    {
     "branch_in_git": false,
     "commission": "CE-99",
+    "engineering": true,
     "kind": "research",
     "last_used_at": "2026-12-16T15:53:52Z",
+    "purpose": "e2e run 1797435302; retired when the run ends",
     "retired_at": "2026-12-16T15:53:52Z",
     "ws": "e2e-a-1797435302"
    },
    {
     "branch_in_git": false,
     "commission": "CE-99",
+    "engineering": true,
     "kind": "research",
     "last_used_at": "2026-12-17T02:49:08Z",
+    "purpose": "e2e run 1797474791; retired when the run ends",
     "retired_at": "2026-12-17T02:49:08Z",
     "ws": "e2e-a-1797474791"
    },
    {
     "branch_in_git": false,
     "commission": "CE-99",
+    "engineering": true,
     "kind": "research",
     "last_used_at": "2026-12-17T03:53:16Z",
+    "purpose": "e2e run 1797478889; retired when the run ends",
     "retired_at": "2026-12-17T03:53:17Z",
     "ws": "e2e-a-1797478889"
    },
    {
     "branch_in_git": false,
     "commission": null,
+    "engineering": true,
     "kind": "research",
     "last_used_at": "2026-12-04T01:47:51Z",
+    "purpose": "infrastructure smoke test",
     "retired_at": "2026-12-04T01:47:52Z",
     "ws": "e2e-b"
    },
    {
     "branch_in_git": false,
     "commission": null,
+    "engineering": true,
     "kind": "research",
     "last_used_at": "2026-12-04T21:34:06Z",
+    "purpose": "infrastructure smoke test",
     "retired_at": "2026-12-05T01:02:07Z",
     "ws": "e2e-b-1796348974"
    },
    {
     "branch_in_git": false,
     "commission": "CE-99",
+    "engineering": true,
     "kind": "research",
     "last_used_at": "2026-12-08T12:22:55Z",
+    "purpose": "infrastructure smoke test",
     "retired_at": "2026-12-08T16:47:18Z",
     "ws": "e2e-b-1796432527"
    },
    {
     "branch_in_git": false,
     "commission": "CE-99",
+    "engineering": true,
     "kind": "research",
     "last_used_at": "2026-12-08T16:59:37Z",
+    "purpose": "e2e run 1796748430; retired when the run ends",
     "retired_at": "2026-12-08T16:59:59Z",
     "ws": "e2e-b-1796748430"
    },
    {
     "branch_in_git": false,
     "commission": "CE-99",
+    "engineering": true,
     "kind": "research",
     "last_used_at": "2026-12-08T17:41:56Z",
+    "purpose": "e2e run 1796750984; retired when the run ends",
     "retired_at": "2026-12-08T17:41:57Z",
     "ws": "e2e-b-1796750984"
    },
    {
     "branch_in_git": false,
     "commission": "CE-99",
+    "engineering": true,
     "kind": "research",
     "last_used_at": "2026-12-08T18:13:39Z",
+    "purpose": "e2e run 1796752630; retired when the run ends",
     "retired_at": "2026-12-08T18:13:42Z",
     "ws": "e2e-b-1796752630"
    },
    {
     "branch_in_git": false,
     "commission": "CE-99",
+    "engineering": true,
     "kind": "research",
     "last_used_at": "2026-12-09T15:55:03Z",
+    "purpose": "e2e run 1796830834; retired when the run ends",
     "retired_at": "2026-12-09T15:55:04Z",
     "ws": "e2e-b-1796830834"
    },
    {
     "branch_in_git": false,
     "commission": "CE-99",
+    "engineering": true,
     "kind": "research",
     "last_used_at": "2026-12-09T16:12:29Z",
+    "purpose": "e2e run 1796831921; retired when the run ends",
     "retired_at": "2026-12-09T16:12:30Z",
     "ws": "e2e-b-1796831921"
    },
    {
     "branch_in_git": false,
     "commission": "CE-99",
+    "engineering": true,
     "kind": "research",
     "last_used_at": "2026-12-09T16:49:52Z",
+    "purpose": "e2e run 1796833843; retired when the run ends",
     "retired_at": "2026-12-09T16:49:54Z",
     "ws": "e2e-b-1796833843"
    },
    {
     "branch_in_git": false,
     "commission": "CE-99",
+    "engineering": true,
     "kind": "research",
     "last_used_at": "2026-12-09T17:06:32Z",
+    "purpose": "e2e run 1796835140; retired when the run ends",
     "retired_at": "2026-12-09T17:06:33Z",
     "ws": "e2e-b-1796835140"
    },
    {
     "branch_in_git": false,
     "commission": "CE-99",
+    "engineering": true,
     "kind": "research",
     "last_used_at": "2026-12-09T17:25:50Z",
+    "purpose": "e2e run 1796836108; retired when the run ends",
     "retired_at": "2026-12-09T17:25:50Z",
     "ws": "e2e-b-1796836108"
    },
    {
     "branch_in_git": false,
     "commission": "CE-99",
+    "engineering": true,
     "kind": "research",
     "last_used_at": "2026-12-09T17:50:47Z",
+    "purpose": "e2e run 1796837784; retired when the run ends",
     "retired_at": "2026-12-09T17:50:47Z",
     "ws": "e2e-b-1796837784"
    },
    {
     "branch_in_git": false,
     "commission": "CE-99",
+    "engineering": true,
     "kind": "research",
     "last_used_at": "2026-12-09T18:03:14Z",
+    "purpose": "e2e run 1796838695; retired when the run ends",
     "retired_at": "2026-12-09T18:03:16Z",
     "ws": "e2e-b-1796838695"
    },
    {
     "branch_in_git": false,
     "commission": "CE-99",
+    "engineering": true,
     "kind": "research",
     "last_used_at": "2026-12-09T18:13:43Z",
+    "purpose": "e2e run 1796839489; retired when the run ends",
     "retired_at": "2026-12-09T18:13:44Z",
     "ws": "e2e-b-1796839489"
    },
    {
     "branch_in_git": false,
     "commission": "CE-99",
+    "engineering": true,
     "kind": "research",
     "last_used_at": "2026-12-09T18:24:37Z",
+    "purpose": "e2e run 1796840131; retired when the run ends",
     "retired_at": "2026-12-09T18:24:38Z",
     "ws": "e2e-b-1796840131"
    },
    {
     "branch_in_git": false,
     "commission": "CE-99",
+    "engineering": true,
     "kind": "research",
     "last_used_at": "2026-12-09T19:04:16Z",
+    "purpose": "e2e run 1796840797; retired when the run ends",
     "retired_at": "2026-12-09T19:04:18Z",
     "ws": "e2e-b-1796840797"
    },
    {
     "branch_in_git": false,
     "commission": "CE-99",
+    "engineering": true,
     "kind": "research",
     "last_used_at": "2026-12-09T19:25:00Z",
+    "purpose": "e2e run 1796843480; retired when the run ends",
     "retired_at": "2026-12-09T19:25:01Z",
     "ws": "e2e-b-1796843480"
    },
    {
     "branch_in_git": false,
     "commission": "CE-99",
+    "engineering": true,
     "kind": "research",
     "last_used_at": "2026-12-09T20:36:17Z",
+    "purpose": "e2e run 1796847788; retired when the run ends",
     "retired_at": "2026-12-09T20:36:18Z",
     "ws": "e2e-b-1796847788"
    },
    {
     "branch_in_git": false,
     "commission": "CE-99",
+    "engineering": true,
     "kind": "research",
     "last_used_at": "2026-12-09T20:54:01Z",
+    "purpose": "e2e run 1796848958; retired when the run ends",
     "retired_at": "2026-12-09T20:54:03Z",
     "ws": "e2e-b-1796848958"
    },
    {
     "branch_in_git": false,
     "commission": "CE-99",
+    "engineering": true,
     "kind": "research",
     "last_used_at": "2026-12-09T22:23:09Z",
+    "purpose": "e2e run 1796853649; retired when the run ends",
     "retired_at": "2026-12-09T22:23:10Z",
     "ws": "e2e-b-1796853649"
    },
    {
     "branch_in_git": false,
     "commission": "CE-99",
+    "engineering": true,
     "kind": "research",
     "last_used_at": "2026-12-09T22:37:46Z",
+    "purpose": "e2e run 1796855279; retired when the run ends",
     "retired_at": "2026-12-09T22:37:47Z",
     "ws": "e2e-b-1796855279"
    },
    {
     "branch_in_git": false,
     "commission": "CE-99",
+    "engineering": true,
     "kind": "research",
     "last_used_at": "2026-12-09T22:58:31Z",
+    "purpose": "e2e run 1796856588; retired when the run ends",
     "retired_at": "2026-12-09T22:58:32Z",
     "ws": "e2e-b-1796856588"
    },
    {
     "branch_in_git": false,
     "commission": "CE-99",
+    "engineering": true,
     "kind": "research",
     "last_used_at": "2026-12-09T23:17:32Z",
+    "purpose": "e2e run 1796857184; retired when the run ends",
     "retired_at": "2026-12-09T23:17:33Z",
     "ws": "e2e-b-1796857184"
    },
    {
     "branch_in_git": false,
     "commission": "CE-99",
+    "engineering": true,
     "kind": "research",
     "last_used_at": "2026-12-09T23:29:07Z",
+    "purpose": "e2e run 1796858301; retired when the run ends",
     "retired_at": "2026-12-09T23:29:10Z",
     "ws": "e2e-b-1796858301"
    },
    {
     "branch_in_git": false,
     "commission": "CE-99",
+    "engineering": true,
     "kind": "research",
     "last_used_at": "2026-12-09T23:31:35Z",
+    "purpose": "e2e run 1796859084; retired when the run ends",
     "retired_at": "2026-12-10T03:09:28Z",
     "ws": "e2e-b-1796859084"
    },
    {
     "branch_in_git": false,
     "commission": "CE-99",
+    "engineering": true,
     "kind": "research",
     "last_used_at": "2026-12-10T00:53:44Z",
+    "purpose": "e2e run 1796861868; retired when the run ends",
     "retired_at": "2026-12-10T00:53:46Z",
     "ws": "e2e-b-1796861868"
    },
    {
     "branch_in_git": false,
     "commission": "CE-99",
+    "engineering": true,
     "kind": "research",
     "last_used_at": "2026-12-10T01:35:24Z",
+    "purpose": "e2e run 1796866034; retired when the run ends",
     "retired_at": "2026-12-10T01:35:26Z",
     "ws": "e2e-b-1796866034"
    },
    {
     "branch_in_git": false,
     "commission": "CE-99",
+    "engineering": true,
     "kind": "research",
     "last_used_at": "2026-12-10T02:53:47Z",
+    "purpose": "e2e run 1796870745; retired when the run ends",
     "retired_at": "2026-12-10T02:53:48Z",
     "ws": "e2e-b-1796870745"
    },
    {
     "branch_in_git": false,
     "commission": "CE-99",
+    "engineering": true,
     "kind": "research",
     "last_used_at": "2026-12-10T13:32:21Z",
+    "purpose": "e2e run 1796908726; retired when the run ends",
     "retired_at": "2026-12-10T13:32:29Z",
     "ws": "e2e-b-1796908726"
    },
    {
     "branch_in_git": false,
     "commission": "CE-99",
+    "engineering": true,
     "kind": "research",
     "last_used_at": "2026-12-10T14:03:41Z",
+    "purpose": "e2e run 1796910700; retired when the run ends",
     "retired_at": "2026-12-10T14:03:47Z",
     "ws": "e2e-b-1796910700"
    },
    {
     "branch_in_git": false,
     "commission": "CE-99",
+    "engineering": true,
     "kind": "research",
     "last_used_at": "2026-12-10T14:41:00Z",
+    "purpose": "e2e run 1796912743; retired when the run ends",
     "retired_at": "2026-12-10T14:41:21Z",
     "ws": "e2e-b-1796912743"
    },
    {
     "branch_in_git": false,
     "commission": "CE-99",
+    "engineering": true,
     "kind": "research",
     "last_used_at": "2026-12-10T14:56:38Z",
+    "purpose": "e2e run 1796913854; retired when the run ends",
     "retired_at": "2026-12-10T14:56:56Z",
     "ws": "e2e-b-1796913854"
    },
    {
     "branch_in_git": false,
     "commission": "CE-99",
+    "engineering": true,
     "kind": "research",
     "last_used_at": "2026-12-10T15:25:52Z",
+    "purpose": "e2e run 1796914751; retired when the run ends",
     "retired_at": "2026-12-10T15:27:54Z",
     "ws": "e2e-b-1796914751"
    },
    {
     "branch_in_git": false,
     "commission": "CE-99",
+    "engineering": true,
     "kind": "research",
     "last_used_at": "2026-12-10T15:43:16Z",
+    "purpose": "e2e run 1796916581; retired when the run ends",
     "retired_at": "2026-12-10T15:43:22Z",
     "ws": "e2e-b-1796916581"
    },
    {
     "branch_in_git": false,
     "commission": "CE-99",
+    "engineering": true,
     "kind": "research",
     "last_used_at": "2026-12-10T15:57:37Z",
+    "purpose": "e2e run 1796917622; retired when the run ends",
     "retired_at": "2026-12-10T15:57:43Z",
     "ws": "e2e-b-1796917622"
    },
    {
     "branch_in_git": false,
     "commission": "CE-99",
+    "engineering": true,
     "kind": "research",
     "last_used_at": "2026-12-10T16:17:09Z",
+    "purpose": "e2e run 1796918779; retired when the run ends",
     "retired_at": "2026-12-10T16:17:16Z",
     "ws": "e2e-b-1796918779"
    },
    {
     "branch_in_git": false,
     "commission": "CE-99",
+    "engineering": true,
     "kind": "research",
     "last_used_at": "2026-12-10T17:35:02Z",
+    "purpose": "e2e run 1796921858; retired when the run ends",
     "retired_at": "2026-12-10T17:35:34Z",
     "ws": "e2e-b-1796921858"
    },
    {
     "branch_in_git": false,
     "commission": "CE-99",
+    "engineering": true,
     "kind": "research",
     "last_used_at": "2026-12-10T18:40:45Z",
+    "purpose": "e2e run 1796924208; retired when the run ends",
     "retired_at": "2026-12-10T18:51:48Z",
     "ws": "e2e-b-1796924208"
    },
    {
     "branch_in_git": false,
     "commission": "CE-99",
+    "engineering": true,
     "kind": "research",
     "last_used_at": "2026-12-10T19:23:57Z",
+    "purpose": "e2e run 1796930206; retired when the run ends",
     "retired_at": "2026-12-10T19:24:45Z",
     "ws": "e2e-b-1796930206"
    },
    {
     "branch_in_git": false,
     "commission": "CE-99",
+    "engineering": true,
     "kind": "research",
     "last_used_at": "2026-12-11T01:52:20Z",
+    "purpose": "e2e run 1796952809; retired when the run ends",
     "retired_at": "2026-12-11T01:52:49Z",
     "ws": "e2e-b-1796952809"
    },
    {
     "branch_in_git": false,
     "commission": "CE-99",
+    "engineering": true,
     "kind": "research",
     "last_used_at": "2026-12-12T04:07:14Z",
+    "purpose": "e2e run 1797047634; retired when the run ends",
     "retired_at": "2026-12-12T04:07:21Z",
     "ws": "e2e-b-1797047634"
    },
    {
     "branch_in_git": false,
     "commission": "CE-99",
+    "engineering": true,
     "kind": "research",
     "last_used_at": "2026-12-12T04:34:21Z",
+    "purpose": "e2e run 1797048844; retired when the run ends",
     "retired_at": "2026-12-12T04:34:44Z",
     "ws": "e2e-b-1797048844"
    },
    {
     "branch_in_git": false,
     "commission": "CE-99",
+    "engineering": true,
     "kind": "research",
     "last_used_at": "2026-12-12T05:03:57Z",
+    "purpose": "e2e run 1797051039; retired when the run ends",
     "retired_at": "2026-12-12T05:04:05Z",
     "ws": "e2e-b-1797051039"
    },
    {
     "branch_in_git": false,
     "commission": "CE-99",
+    "engineering": true,
     "kind": "research",
     "last_used_at": "2026-12-12T21:36:10Z",
+    "purpose": "e2e run 1797110169; retired when the run ends",
     "retired_at": "2026-12-12T21:36:21Z",
     "ws": "e2e-b-1797110169"
    },
    {
     "branch_in_git": false,
     "commission": "CE-99",
+    "engineering": true,
     "kind": "research",
     "last_used_at": "2026-12-14T20:04:26Z",
+    "purpose": "e2e run 1797277804; retired when the run ends",
     "retired_at": "2026-12-14T20:04:31Z",
     "ws": "e2e-b-1797277804"
    },
    {
     "branch_in_git": false,
     "commission": "CE-99",
+    "engineering": true,
     "kind": "research",
     "last_used_at": "2026-12-15T01:05:29Z",
+    "purpose": "e2e run 1797294865; retired when the run ends",
     "retired_at": "2026-12-15T01:05:36Z",
     "ws": "e2e-b-1797294865"
    },
    {
     "branch_in_git": false,
     "commission": "CE-99",
+    "engineering": true,
     "kind": "research",
     "last_used_at": "2026-12-15T01:49:16Z",
+    "purpose": "e2e run 1797297775; retired when the run ends",
     "retired_at": "2026-12-15T01:49:23Z",
     "ws": "e2e-b-1797297775"
    },
    {
     "branch_in_git": false,
     "commission": "CE-99",
+    "engineering": true,
     "kind": "research",
     "last_used_at": "2026-12-15T04:11:18Z",
+    "purpose": "e2e run 1797306920; retired when the run ends",
     "retired_at": "2026-12-15T04:11:23Z",
     "ws": "e2e-b-1797306920"
    },
    {
     "branch_in_git": false,
     "commission": "CE-99",
+    "engineering": true,
     "kind": "research",
     "last_used_at": "2026-12-15T14:03:39Z",
+    "purpose": "e2e run 1797342059; retired when the run ends",
     "retired_at": "2026-12-15T14:03:47Z",
     "ws": "e2e-b-1797342059"
    },
    {
     "branch_in_git": false,
     "commission": "CE-99",
+    "engineering": true,
     "kind": "research",
     "last_used_at": "2026-12-15T14:38:28Z",
+    "purpose": "e2e run 1797344490; retired when the run ends",
     "retired_at": "2026-12-15T14:38:35Z",
     "ws": "e2e-b-1797344490"
    },
    {
     "branch_in_git": false,
     "commission": "CE-99",
+    "engineering": true,
     "kind": "research",
     "last_used_at": "2026-12-15T16:13:14Z",
+    "purpose": "e2e run 1797350179; retired when the run ends",
     "retired_at": "2026-12-15T16:13:21Z",
     "ws": "e2e-b-1797350179"
    },
    {
     "branch_in_git": false,
     "commission": "CE-99",
+    "engineering": true,
     "kind": "research",
     "last_used_at": "2026-12-15T16:35:08Z",
+    "purpose": "e2e run 1797351490; retired when the run ends",
     "retired_at": "2026-12-15T16:35:16Z",
     "ws": "e2e-b-1797351490"
    },
    {
     "branch_in_git": false,
     "commission": "CE-99",
+    "engineering": true,
     "kind": "research",
     "last_used_at": "2026-12-15T16:52:09Z",
+    "purpose": "e2e run 1797352684; retired when the run ends",
     "retired_at": "2026-12-15T16:52:22Z",
     "ws": "e2e-b-1797352684"
    },
    {
     "branch_in_git": false,
     "commission": "CE-99",
+    "engineering": true,
     "kind": "research",
     "last_used_at": "2026-12-15T17:12:29Z",
+    "purpose": "e2e run 1797353771; retired when the run ends",
     "retired_at": "2026-12-15T17:12:39Z",
     "ws": "e2e-b-1797353771"
    },
    {
     "branch_in_git": false,
     "commission": "CE-99",
+    "engineering": true,
     "kind": "research",
     "last_used_at": "2026-12-15T18:20:06Z",
+    "purpose": "e2e run 1797357726; retired when the run ends",
     "retired_at": "2026-12-15T18:20:19Z",
     "ws": "e2e-b-1797357726"
    },
    {
     "branch_in_git": false,
     "commission": "CE-99",
+    "engineering": true,
     "kind": "research",
     "last_used_at": "2026-12-15T20:30:33Z",
+    "purpose": "e2e run 1797365228; retired when the run ends",
     "retired_at": "2026-12-15T20:30:45Z",
     "ws": "e2e-b-1797365228"
    },
    {
     "branch_in_git": false,
     "commission": "CE-99",
+    "engineering": true,
     "kind": "research",
     "last_used_at": "2026-12-15T21:03:49Z",
+    "purpose": "e2e run 1797367725; retired when the run ends",
     "retired_at": "2026-12-15T21:03:59Z",
     "ws": "e2e-b-1797367725"
    },
    {
     "branch_in_git": false,
     "commission": "CE-99",
+    "engineering": true,
     "kind": "research",
     "last_used_at": "2026-12-15T21:25:44Z",
+    "purpose": "e2e run 1797369108; retired when the run ends",
     "retired_at": "2026-12-15T21:25:55Z",
     "ws": "e2e-b-1797369108"
    },
    {
     "branch_in_git": false,
     "commission": "CE-99",
+    "engineering": true,
     "kind": "research",
     "last_used_at": "2026-12-16T05:20:36Z",
+    "purpose": "e2e run 1797397211; retired when the run ends",
     "retired_at": "2026-12-16T05:20:42Z",
     "ws": "e2e-b-1797397211"
    },
    {
     "branch_in_git": false,
     "commission": "CE-99",
+    "engineering": true,
     "kind": "research",
     "last_used_at": "2026-12-16T05:39:56Z",
+    "purpose": "e2e run 1797398640; retired when the run ends",
     "retired_at": "2026-12-16T05:40:05Z",
     "ws": "e2e-b-1797398640"
    },
    {
     "branch_in_git": false,
     "commission": "CE-99",
+    "engineering": true,
     "kind": "research",
     "last_used_at": "2026-12-16T07:01:57Z",
+    "purpose": "e2e run 1797403594; retired when the run ends",
     "retired_at": "2026-12-16T07:02:04Z",
     "ws": "e2e-b-1797403594"
    },
    {
     "branch_in_git": false,
     "commission": "CE-99",
+    "engineering": true,
     "kind": "research",
     "last_used_at": "2026-12-16T15:53:47Z",
+    "purpose": "e2e run 1797435302; retired when the run ends",
     "retired_at": "2026-12-16T15:53:54Z",
     "ws": "e2e-b-1797435302"
    },
    {
     "branch_in_git": false,
     "commission": "CE-99",
+    "engineering": true,
     "kind": "research",
     "last_used_at": "2026-12-17T02:49:03Z",
+    "purpose": "e2e run 1797474791; retired when the run ends",
     "retired_at": "2026-12-17T02:49:09Z",
     "ws": "e2e-b-1797474791"
    },
    {
     "branch_in_git": false,
     "commission": "CE-99",
+    "engineering": true,
     "kind": "research",
     "last_used_at": "2026-12-17T03:53:12Z",
+    "purpose": "e2e run 1797478889; retired when the run ends",
     "retired_at": "2026-12-17T03:53:18Z",
     "ws": "e2e-b-1797478889"
    },
    {
     "branch_in_git": false,
     "commission": "CE-99",
+    "engineering": true,
     "kind": "research",
     "last_used_at": "2026-12-06T16:24:12Z",
+    "purpose": "deps cross-check; retired at the end of the step",
     "retired_at": "2026-12-06T16:24:12Z",
     "ws": "e2e-deps-1796574186"
    },
    {
     "branch_in_git": false,
     "commission": "CE-99",
+    "engineering": true,
     "kind": "research",
     "last_used_at": "2026-12-07T20:37:17Z",
+    "purpose": "deps cross-check; retired at the end of the step",
     "retired_at": "2026-12-07T20:37:18Z",
     "ws": "e2e-deps-1796675779"
    },
    {
     "branch_in_git": false,
     "commission": "CE-99",
+    "engineering": true,
     "kind": "research",
     "last_used_at": "2026-12-07T20:59:09Z",
+    "purpose": "deps cross-check; retired at the end of the step",
     "retired_at": "2026-12-07T20:59:09Z",
     "ws": "e2e-deps-1796677084"
    },
    {
     "branch_in_git": false,
     "commission": "CE-99",
+    "engineering": true,
     "kind": "research",
     "last_used_at": "2026-12-07T21:19:23Z",
+    "purpose": "deps cross-check; retired at the end of the step",
     "retired_at": "2026-12-07T21:19:23Z",
     "ws": "e2e-deps-1796678297"
    },
    {
     "branch_in_git": false,
     "commission": "CE-99",
+    "engineering": true,
     "kind": "research",
     "last_used_at": "2026-12-07T21:28:01Z",
+    "purpose": "deps cross-check; retired at the end of the step",
     "retired_at": "2026-12-07T21:28:02Z",
     "ws": "e2e-deps-1796678813"
    },
    {
     "branch_in_git": false,
     "commission": "CE-99",
+    "engineering": true,
     "kind": "research",
     "last_used_at": "2026-12-07T23:10:29Z",
+    "purpose": "deps cross-check; retired at the end of the step",
     "retired_at": "2026-12-07T23:10:29Z",
     "ws": "e2e-deps-1796684956"
    },
    {
     "branch_in_git": false,
     "commission": "CE-99",
+    "engineering": true,
     "kind": "research",
     "last_used_at": "2026-12-08T00:50:24Z",
+    "purpose": "deps cross-check; retired at the end of the step",
     "retired_at": "2026-12-08T00:50:25Z",
     "ws": "e2e-deps-1796690958"
    },
    {
     "branch_in_git": false,
     "commission": "CE-99",
+    "engineering": true,
     "kind": "research",
     "last_used_at": "2026-12-08T03:01:24Z",
+    "purpose": "deps cross-check; retired at the end of the step",
     "retired_at": "2026-12-08T03:01:24Z",
     "ws": "e2e-deps-1796698815"
    },
    {
     "branch_in_git": false,
     "commission": "CE-99",
+    "engineering": true,
     "kind": "research",
     "last_used_at": "2026-12-08T04:30:44Z",
+    "purpose": "deps cross-check; retired at the end of the step",
     "retired_at": "2026-12-08T04:30:44Z",
     "ws": "e2e-deps-1796704172"
    },
    {
     "branch_in_git": false,
     "commission": "CE-99",
+    "engineering": true,
     "kind": "research",
     "last_used_at": "2026-12-08T04:42:16Z",
+    "purpose": "deps cross-check; retired at the end of the step",
     "retired_at": "2026-12-08T04:42:16Z",
     "ws": "e2e-deps-1796704868"
    },
    {
     "branch_in_git": false,
     "commission": "CE-99",
+    "engineering": true,
     "kind": "research",
     "last_used_at": "2026-12-08T05:34:45Z",
+    "purpose": "deps cross-check; retired at the end of the step",
     "retired_at": "2026-12-08T05:34:45Z",
     "ws": "e2e-deps-1796708018"
    },
    {
     "branch_in_git": false,
     "commission": "CE-99",
+    "engineering": true,
     "kind": "research",
     "last_used_at": "2026-12-08T05:46:16Z",
+    "purpose": "deps cross-check; retired at the end of the step",
     "retired_at": "2026-12-08T05:46:17Z",
     "ws": "e2e-deps-1796708704"
    },
    {
     "branch_in_git": false,
     "commission": "CE-99",
+    "engineering": true,
     "kind": "research",
     "last_used_at": "2026-12-08T06:01:11Z",
+    "purpose": "deps cross-check; retired at the end of the step",
     "retired_at": "2026-12-08T06:01:11Z",
     "ws": "e2e-deps-1796709597"
    },
    {
     "branch_in_git": false,
     "commission": "CE-99",
+    "engineering": true,
     "kind": "research",
     "last_used_at": "2026-12-08T11:44:21Z",
+    "purpose": "deps cross-check; retired at the end of the step",
     "retired_at": "2026-12-08T11:44:21Z",
     "ws": "e2e-deps-1796730181"
    },
    {
     "branch_in_git": false,
     "commission": "CE-99",
+    "engineering": true,
     "kind": "research",
     "last_used_at": "2026-12-08T12:16:23Z",
+    "purpose": "deps cross-check; retired at the end of the step",
     "retired_at": "2026-12-08T12:16:24Z",
     "ws": "e2e-deps-1796732104"
    },
    {
     "branch_in_git": false,
     "commission": "CE-99",
+    "engineering": true,
     "kind": "research",
     "last_used_at": "2026-12-08T16:51:25Z",
+    "purpose": "deps cross-check; retired at the end of the step",
     "retired_at": "2026-12-08T16:51:26Z",
     "ws": "e2e-deps-1796748604"
    },
    {
     "branch_in_git": false,
     "commission": "CE-99",
+    "engineering": true,
     "kind": "research",
     "last_used_at": "2026-12-08T17:34:08Z",
+    "purpose": "deps cross-check; retired at the end of the step",
     "retired_at": "2026-12-08T17:34:08Z",
     "ws": "e2e-deps-1796751168"
    },
    {
     "branch_in_git": false,
     "commission": "CE-99",
+    "engineering": true,
     "kind": "research",
     "last_used_at": "2026-12-08T18:01:31Z",
+    "purpose": "deps cross-check; retired at the end of the step",
     "retired_at": "2026-12-08T18:01:34Z",
     "ws": "e2e-deps-1796752809"
    },
    {
     "branch_in_git": false,
     "commission": "CE-99",
+    "engineering": true,
     "kind": "research",
     "last_used_at": "2026-12-09T15:44:52Z",
+    "purpose": "deps cross-check; retired at the end of the step",
     "retired_at": "2026-12-09T15:44:52Z",
     "ws": "e2e-deps-1796831002"
    },
    {
     "branch_in_git": false,
     "commission": "CE-99",
+    "engineering": true,
     "kind": "research",
     "last_used_at": "2026-12-09T16:03:09Z",
+    "purpose": "deps cross-check; retired at the end of the step",
     "retired_at": "2026-12-09T16:03:09Z",
     "ws": "e2e-deps-1796832114"
    },
    {
     "branch_in_git": false,
     "commission": "CE-99",
+    "engineering": true,
     "kind": "research",
     "last_used_at": "2026-12-09T16:37:23Z",
+    "purpose": "deps cross-check; retired at the end of the step",
     "retired_at": "2026-12-09T16:37:24Z",
     "ws": "e2e-deps-1796834154"
    },
    {
     "branch_in_git": false,
     "commission": "CE-99",
+    "engineering": true,
     "kind": "research",
     "last_used_at": "2026-12-09T16:56:25Z",
+    "purpose": "deps cross-check; retired at the end of the step",
     "retired_at": "2026-12-09T16:56:26Z",
     "ws": "e2e-deps-1796835294"
    },
    {
     "branch_in_git": false,
     "commission": "CE-99",
+    "engineering": true,
     "kind": "research",
     "last_used_at": "2026-12-09T17:13:17Z",
+    "purpose": "deps cross-check; retired at the end of the step",
     "retired_at": "2026-12-09T17:13:17Z",
     "ws": "e2e-deps-1796836311"
    },
    {
     "branch_in_git": false,
     "commission": "CE-99",
+    "engineering": true,
     "kind": "research",
     "last_used_at": "2026-12-09T17:41:50Z",
+    "purpose": "deps cross-check; retired at the end of the step",
     "retired_at": "2026-12-09T17:41:51Z",
     "ws": "e2e-deps-1796838024"
    },
    {
     "branch_in_git": false,
     "commission": "CE-99",
+    "engineering": true,
     "kind": "research",
     "last_used_at": "2026-12-09T17:57:36Z",
+    "purpose": "deps cross-check; retired at the end of the step",
     "retired_at": "2026-12-09T17:57:36Z",
     "ws": "e2e-deps-1796838980"
    },
    {
     "branch_in_git": false,
     "commission": "CE-99",
+    "engineering": true,
     "kind": "research",
     "last_used_at": "2026-12-09T18:08:33Z",
+    "purpose": "deps cross-check; retired at the end of the step",
     "retired_at": "2026-12-09T18:08:34Z",
     "ws": "e2e-deps-1796839638"
    },
    {
     "branch_in_git": false,
     "commission": "CE-99",
+    "engineering": true,
     "kind": "research",
     "last_used_at": "2026-12-09T18:19:06Z",
+    "purpose": "deps cross-check; retired at the end of the step",
     "retired_at": "2026-12-09T18:19:06Z",
     "ws": "e2e-deps-1796840271"
    },
    {
     "branch_in_git": false,
     "commission": "CE-99",
+    "engineering": true,
     "kind": "research",
     "last_used_at": "2026-12-09T18:47:25Z",
+    "purpose": "deps cross-check; retired at the end of the step",
     "retired_at": "2026-12-09T18:47:25Z",
     "ws": "e2e-deps-1796841447"
    },
    {
     "branch_in_git": false,
     "commission": "CE-99",
+    "engineering": true,
     "kind": "research",
     "last_used_at": "2026-12-09T19:15:55Z",
+    "purpose": "deps cross-check; retired at the end of the step",
     "retired_at": "2026-12-09T19:15:55Z",
     "ws": "e2e-deps-1796843674"
    },
    {
     "branch_in_git": false,
     "commission": "CE-99",
+    "engineering": true,
     "kind": "research",
     "last_used_at": "2026-12-09T20:27:50Z",
+    "purpose": "deps cross-check; retired at the end of the step",
     "retired_at": "2026-12-09T20:27:53Z",
     "ws": "e2e-deps-1796847978"
    },
    {
     "branch_in_git": false,
     "commission": "CE-99",
+    "engineering": true,
     "kind": "research",
     "last_used_at": "2026-12-09T20:46:33Z",
+    "purpose": "deps cross-check; retired at the end of the step",
     "retired_at": "2026-12-09T20:46:33Z",
     "ws": "e2e-deps-1796849113"
    },
    {
     "branch_in_git": false,
     "commission": "CE-99",
+    "engineering": true,
     "kind": "research",
     "last_used_at": "2026-12-09T22:11:45Z",
+    "purpose": "deps cross-check; retired at the end of the step",
     "retired_at": "2026-12-09T22:11:45Z",
     "ws": "e2e-deps-1796854157"
    },
    {
     "branch_in_git": false,
     "commission": "CE-99",
+    "engineering": true,
     "kind": "research",
     "last_used_at": "2026-12-09T22:31:07Z",
+    "purpose": "deps cross-check; retired at the end of the step",
     "retired_at": "2026-12-09T22:31:07Z",
     "ws": "e2e-deps-1796855394"
    },
    {
     "branch_in_git": false,
     "commission": "CE-99",
+    "engineering": true,
     "kind": "research",
     "last_used_at": "2026-12-09T22:53:20Z",
+    "purpose": "deps cross-check; retired at the end of the step",
     "retired_at": "2026-12-09T22:53:23Z",
     "ws": "e2e-deps-1796856721"
    },
    {
     "branch_in_git": false,
     "commission": "CE-99",
+    "engineering": true,
     "kind": "research",
     "last_used_at": "2026-12-09T23:03:03Z",
+    "purpose": "deps cross-check; retired at the end of the step",
     "retired_at": "2026-12-09T23:03:03Z",
     "ws": "e2e-deps-1796857297"
    },
    {
     "branch_in_git": false,
     "commission": "CE-99",
+    "engineering": true,
     "kind": "research",
     "last_used_at": "2026-12-09T23:22:39Z",
+    "purpose": "deps cross-check; retired at the end of the step",
     "retired_at": "2026-12-09T23:22:39Z",
     "ws": "e2e-deps-1796858465"
    },
    {
     "branch_in_git": false,
     "commission": "CE-99",
+    "engineering": true,
     "kind": "research",
     "last_used_at": "2026-12-09T23:35:38Z",
+    "purpose": "deps cross-check; retired at the end of the step",
     "retired_at": "2026-12-09T23:35:39Z",
     "ws": "e2e-deps-1796859197"
    },
    {
     "branch_in_git": false,
     "commission": "CE-99",
+    "engineering": true,
     "kind": "research",
     "last_used_at": "2026-12-10T00:48:13Z",
+    "purpose": "deps cross-check; retired at the end of the step",
     "retired_at": "2026-12-10T00:48:13Z",
     "ws": "e2e-deps-1796863594"
    },
    {
     "branch_in_git": false,
     "commission": "CE-99",
+    "engineering": true,
     "kind": "research",
     "last_used_at": "2026-12-10T01:30:26Z",
+    "purpose": "deps cross-check; retired at the end of the step",
     "retired_at": "2026-12-10T01:30:26Z",
     "ws": "e2e-deps-1796866153"
    },
    {
     "branch_in_git": false,
     "commission": "CE-99",
+    "engineering": true,
     "kind": "research",
     "last_used_at": "2026-12-10T02:48:54Z",
+    "purpose": "deps cross-check; retired at the end of the step",
     "retired_at": "2026-12-10T02:48:54Z",
     "ws": "e2e-deps-1796870863"
    },
    {
     "branch_in_git": false,
     "commission": "CE-99",
+    "engineering": true,
     "kind": "research",
     "last_used_at": "2026-12-10T13:25:38Z",
+    "purpose": "deps cross-check; retired at the end of the step",
     "retired_at": "2026-12-10T13:25:39Z",
     "ws": "e2e-deps-1796909037"
    },
    {
     "branch_in_git": false,
     "commission": "CE-99",
+    "engineering": true,
     "kind": "research",
     "last_used_at": "2026-12-10T13:57:28Z",
+    "purpose": "deps cross-check; retired at the end of the step",
     "retired_at": "2026-12-10T13:57:29Z",
     "ws": "e2e-deps-1796910964"
    },
    {
     "branch_in_git": false,
     "commission": "CE-99",
+    "engineering": true,
     "kind": "research",
     "last_used_at": "2026-12-10T14:31:09Z",
+    "purpose": "deps cross-check; retired at the end of the step",
     "retired_at": "2026-12-10T14:31:09Z",
     "ws": "e2e-deps-1796912962"
    },
    {
     "branch_in_git": false,
     "commission": "CE-99",
+    "engineering": true,
     "kind": "research",
     "last_used_at": "2026-12-10T14:49:10Z",
+    "purpose": "deps cross-check; retired at the end of the step",
     "retired_at": "2026-12-10T14:49:16Z",
     "ws": "e2e-deps-1796914062"
    },
    {
     "branch_in_git": false,
     "commission": "CE-99",
+    "engineering": true,
     "kind": "research",
     "last_used_at": "2026-12-10T15:07:30Z",
+    "purpose": "deps cross-check; retired at the end of the step",
     "retired_at": "2026-12-10T15:07:31Z",
     "ws": "e2e-deps-1796915166"
    },
    {
     "branch_in_git": false,
     "commission": "CE-99",
+    "engineering": true,
     "kind": "research",
     "last_used_at": "2026-12-10T15:35:29Z",
+    "purpose": "deps cross-check; retired at the end of the step",
     "retired_at": "2026-12-10T15:35:46Z",
     "ws": "e2e-deps-1796916846"
    },
    {
     "branch_in_git": false,
     "commission": "CE-99",
+    "engineering": true,
     "kind": "research",
     "last_used_at": "2026-12-10T15:51:22Z",
+    "purpose": "deps cross-check; retired at the end of the step",
     "retired_at": "2026-12-10T15:51:22Z",
     "ws": "e2e-deps-1796917799"
    },
    {
     "branch_in_git": false,
     "commission": "CE-99",
+    "engineering": true,
     "kind": "research",
     "last_used_at": "2026-12-10T16:10:37Z",
+    "purpose": "deps cross-check; retired at the end of the step",
     "retired_at": "2026-12-10T16:10:37Z",
     "ws": "e2e-deps-1796918961"
    },
    {
     "branch_in_git": false,
     "commission": "CE-99",
+    "engineering": true,
     "kind": "research",
     "last_used_at": "2026-12-10T17:15:16Z",
+    "purpose": "deps cross-check; retired at the end of the step",
     "retired_at": "2026-12-10T17:15:37Z",
     "ws": "e2e-deps-1796922789"
    },
    {
     "branch_in_git": false,
     "commission": "CE-99",
+    "engineering": true,
     "kind": "research",
     "last_used_at": "2026-12-10T17:48:04Z",
+    "purpose": "deps cross-check; retired at the end of the step",
     "retired_at": "2026-12-10T17:48:04Z",
     "ws": "e2e-deps-1796924670"
    },
    {
     "branch_in_git": false,
     "commission": "CE-99",
+    "engineering": true,
     "kind": "research",
     "last_used_at": "2026-12-11T01:42:19Z",
+    "purpose": "deps cross-check; retired at the end of the step",
     "retired_at": "2026-12-11T01:42:33Z",
     "ws": "e2e-deps-1796953245"
    },
    {
     "branch_in_git": false,
     "commission": "CE-99",
+    "engineering": true,
     "kind": "research",
     "last_used_at": "2026-12-12T03:59:28Z",
+    "purpose": "deps cross-check; retired at the end of the step",
     "retired_at": "2026-12-12T03:59:28Z",
     "ws": "e2e-deps-1797047891"
    },
    {
     "branch_in_git": false,
     "commission": "CE-99",
+    "engineering": true,
     "kind": "research",
     "last_used_at": "2026-12-12T04:20:07Z",
+    "purpose": "deps cross-check; retired at the end of the step",
     "retired_at": "2026-12-12T04:20:08Z",
     "ws": "e2e-deps-1797049108"
    },
    {
     "branch_in_git": false,
     "commission": "CE-99",
+    "engineering": true,
     "kind": "research",
     "last_used_at": "2026-12-12T04:56:39Z",
+    "purpose": "deps cross-check; retired at the end of the step",
     "retired_at": "2026-12-12T04:56:39Z",
     "ws": "e2e-deps-1797051301"
    },
    {
     "branch_in_git": false,
     "commission": "CE-99",
+    "engineering": true,
     "kind": "research",
     "last_used_at": "2026-12-12T21:25:06Z",
+    "purpose": "deps cross-check; retired at the end of the step",
     "retired_at": "2026-12-12T21:25:06Z",
     "ws": "e2e-deps-1797110594"
    },
    {
     "branch_in_git": false,
     "commission": "CE-99",
+    "engineering": true,
     "kind": "research",
     "last_used_at": "2026-12-14T19:57:36Z",
+    "purpose": "deps cross-check; retired at the end of the step",
     "retired_at": "2026-12-14T19:57:36Z",
     "ws": "e2e-deps-1797278169"
    },
    {
     "branch_in_git": false,
     "commission": "CE-99",
+    "engineering": true,
     "kind": "research",
     "last_used_at": "2026-12-15T00:42:39Z",
+    "purpose": "deps cross-check; retired at the end of the step",
     "retired_at": "2026-12-15T00:42:52Z",
     "ws": "e2e-deps-1797295273"
    },
    {
     "branch_in_git": false,
     "commission": "CE-99",
+    "engineering": true,
     "kind": "research",
     "last_used_at": "2026-12-15T01:34:47Z",
+    "purpose": "deps cross-check; retired at the end of the step",
     "retired_at": "2026-12-15T01:35:08Z",
     "ws": "e2e-deps-1797298285"
    },
    {
     "branch_in_git": false,
     "commission": "CE-99",
+    "engineering": true,
     "kind": "research",
     "last_used_at": "2026-12-15T04:02:27Z",
+    "purpose": "deps cross-check; retired at the end of the step",
     "retired_at": "2026-12-15T04:02:27Z",
     "ws": "e2e-deps-1797307244"
    },
    {
     "branch_in_git": false,
     "commission": "CE-99",
+    "engineering": true,
     "kind": "research",
     "last_used_at": "2026-12-15T13:48:40Z",
+    "purpose": "deps cross-check; retired at the end of the step",
     "retired_at": "2026-12-15T13:48:40Z",
     "ws": "e2e-deps-1797342416"
    },
    {
     "branch_in_git": false,
     "commission": "CE-99",
+    "engineering": true,
     "kind": "research",
     "last_used_at": "2026-12-15T14:29:02Z",
+    "purpose": "deps cross-check; retired at the end of the step",
     "retired_at": "2026-12-15T14:29:02Z",
     "ws": "e2e-deps-1797344847"
    },
    {
     "branch_in_git": false,
     "commission": "CE-99",
+    "engineering": true,
     "kind": "research",
     "last_used_at": "2026-12-15T16:03:51Z",
+    "purpose": "deps cross-check; retired at the end of the step",
     "retired_at": "2026-12-15T16:03:52Z",
     "ws": "e2e-deps-1797350535"
    },
    {
     "branch_in_git": false,
     "commission": "CE-99",
+    "engineering": true,
     "kind": "research",
     "last_used_at": "2026-12-15T16:26:53Z",
+    "purpose": "deps cross-check; retired at the end of the step",
     "retired_at": "2026-12-15T16:26:54Z",
     "ws": "e2e-deps-1797351915"
    },
    {
     "branch_in_git": false,
     "commission": "CE-99",
+    "engineering": true,
     "kind": "research",
     "last_used_at": "2026-12-15T16:42:40Z",
+    "purpose": "deps cross-check; retired at the end of the step",
     "retired_at": "2026-12-15T16:42:40Z",
     "ws": "e2e-deps-1797352857"
    },
    {
     "branch_in_git": false,
     "commission": "CE-99",
+    "engineering": true,
     "kind": "research",
     "last_used_at": "2026-12-15T17:01:01Z",
+    "purpose": "deps cross-check; retired at the end of the step",
     "retired_at": "2026-12-15T17:01:02Z",
     "ws": "e2e-deps-1797353964"
    },
    {
     "branch_in_git": false,
     "commission": "CE-99",
+    "engineering": true,
     "kind": "research",
     "last_used_at": "2026-12-15T18:10:43Z",
+    "purpose": "deps cross-check; retired at the end of the step",
     "retired_at": "2026-12-15T18:10:43Z",
     "ws": "e2e-deps-1797358139"
    },
    {
     "branch_in_git": false,
     "commission": "CE-99",
+    "engineering": true,
     "kind": "research",
     "last_used_at": "2026-12-15T20:14:43Z",
+    "purpose": "deps cross-check; retired at the end of the step",
     "retired_at": "2026-12-15T20:14:43Z",
     "ws": "e2e-deps-1797365577"
    },
    {
     "branch_in_git": false,
     "commission": "CE-99",
+    "engineering": true,
     "kind": "research",
     "last_used_at": "2026-12-15T20:55:34Z",
+    "purpose": "deps cross-check; retired at the end of the step",
     "retired_at": "2026-12-15T20:55:34Z",
     "ws": "e2e-deps-1797368044"
    },
    {
     "branch_in_git": false,
     "commission": "CE-99",
+    "engineering": true,
     "kind": "research",
     "last_used_at": "2026-12-15T21:16:24Z",
+    "purpose": "deps cross-check; retired at the end of the step",
     "retired_at": "2026-12-15T21:16:25Z",
     "ws": "e2e-deps-1797369299"
    },
    {
     "branch_in_git": false,
     "commission": "CE-99",
+    "engineering": true,
     "kind": "research",
     "last_used_at": "2026-12-16T05:10:15Z",
+    "purpose": "deps cross-check; retired at the end of the step",
     "retired_at": "2026-12-16T05:10:16Z",
     "ws": "e2e-deps-1797397712"
    },
    {
     "branch_in_git": false,
     "commission": "CE-99",
+    "engineering": true,
     "kind": "research",
     "last_used_at": "2026-12-16T05:31:47Z",
+    "purpose": "deps cross-check; retired at the end of the step",
     "retired_at": "2026-12-16T05:31:47Z",
     "ws": "e2e-deps-1797398976"
    },
    {
     "branch_in_git": false,
     "commission": "CE-99",
+    "engineering": true,
     "kind": "research",
     "last_used_at": "2026-12-16T06:53:53Z",
+    "purpose": "deps cross-check; retired at the end of the step",
     "retired_at": "2026-12-16T06:53:54Z",
     "ws": "e2e-deps-1797403949"
    },
    {
     "branch_in_git": false,
     "commission": "CE-99",
+    "engineering": true,
     "kind": "research",
     "last_used_at": "2026-12-16T15:43:40Z",
+    "purpose": "deps cross-check; retired at the end of the step",
     "retired_at": "2026-12-16T15:43:41Z",
     "ws": "e2e-deps-1797435718"
    },
    {
     "branch_in_git": false,
     "commission": "CE-99",
+    "engineering": true,
     "kind": "research",
     "last_used_at": "2026-12-17T02:41:36Z",
+    "purpose": "deps cross-check; retired at the end of the step",
     "retired_at": "2026-12-17T02:41:36Z",
     "ws": "e2e-deps-1797475218"
    },
    {
     "branch_in_git": false,
     "commission": "CE-99",
+    "engineering": true,
     "kind": "research",
     "last_used_at": "2026-12-17T03:46:35Z",
+    "purpose": "deps cross-check; retired at the end of the step",
     "retired_at": "2026-12-17T03:46:35Z",
     "ws": "e2e-deps-1797479124"
    },
    {
     "branch_in_git": false,
     "commission": "CE-99",
+    "engineering": true,
     "kind": "release",
     "last_used_at": "2026-12-08T18:07:30Z",
+    "purpose": "e2e Mode B probe",
     "retired_at": "2026-12-08T18:07:31Z",
     "ws": "e2e-mode-b-probe-1796753248"
    },
    {
     "branch_in_git": false,
     "commission": "CE-99",
+    "engineering": true,
     "kind": "release",
     "last_used_at": "2026-12-09T15:48:47Z",
+    "purpose": "e2e Mode B probe",
     "retired_at": "2026-12-09T15:48:47Z",
     "ws": "e2e-mode-b-probe-1796831324"
    },
    {
     "branch_in_git": false,
     "commission": "CE-99",
+    "engineering": true,
     "kind": "release",
     "last_used_at": "2026-12-09T16:07:01Z",
+    "purpose": "e2e Mode B probe",
     "retired_at": "2026-12-09T16:07:01Z",
     "ws": "e2e-mode-b-probe-1796832419"
    },
    {
     "branch_in_git": false,
     "commission": "CE-99",
+    "engineering": true,
     "kind": "release",
     "last_used_at": "2026-12-09T16:41:30Z",
+    "purpose": "e2e Mode B probe",
     "retired_at": "2026-12-09T16:41:30Z",
     "ws": "e2e-mode-b-probe-1796834488"
    },
    {
     "branch_in_git": false,
     "commission": "CE-99",
+    "engineering": true,
     "kind": "release",
     "last_used_at": "2026-12-09T17:00:31Z",
+    "purpose": "e2e Mode B probe",
     "retired_at": "2026-12-09T17:00:31Z",
     "ws": "e2e-mode-b-probe-1796835629"
    },
    {
     "branch_in_git": false,
     "commission": "CE-99",
+    "engineering": true,
     "kind": "release",
     "last_used_at": "2026-12-09T17:17:52Z",
+    "purpose": "e2e Mode B probe",
     "retired_at": "2026-12-09T17:17:53Z",
     "ws": "e2e-mode-b-probe-1796836670"
    },
    {
     "branch_in_git": false,
     "commission": "CE-99",
+    "engineering": true,
     "kind": "release",
     "last_used_at": "2026-12-09T17:46:13Z",
+    "purpose": "e2e Mode B probe",
     "retired_at": "2026-12-09T17:46:13Z",
     "ws": "e2e-mode-b-probe-1796838371"
    },
    {
     "branch_in_git": false,
     "commission": "CE-99",
+    "engineering": true,
     "kind": "release",
     "last_used_at": "2026-12-09T18:01:51Z",
+    "purpose": "e2e Mode B probe",
     "retired_at": "2026-12-09T18:01:54Z",
     "ws": "e2e-mode-b-probe-1796839305"
    },
    {
     "branch_in_git": false,
     "commission": "CE-99",
+    "engineering": true,
     "kind": "release",
     "last_used_at": "2026-12-09T18:12:34Z",
+    "purpose": "e2e Mode B probe",
     "retired_at": "2026-12-09T18:12:34Z",
     "ws": "e2e-mode-b-probe-1796839952"
    },
    {
     "branch_in_git": false,
     "commission": "CE-99",
+    "engineering": true,
     "kind": "release",
     "last_used_at": "2026-12-09T18:22:39Z",
+    "purpose": "e2e Mode B probe",
     "retired_at": "2026-12-09T18:22:39Z",
     "ws": "e2e-mode-b-probe-1796840557"
    },
    {
     "branch_in_git": false,
     "commission": "CE-99",
+    "engineering": true,
     "kind": "release",
     "last_used_at": "2026-12-09T18:57:27Z",
+    "purpose": "e2e Mode B probe",
     "retired_at": "2026-12-09T18:57:27Z",
     "ws": "e2e-mode-b-probe-1796842645"
    },
    {
     "branch_in_git": false,
     "commission": "CE-99",
+    "engineering": true,
     "kind": "release",
     "last_used_at": "2026-12-09T19:20:18Z",
+    "purpose": "e2e Mode B probe",
     "retired_at": "2026-12-09T19:20:18Z",
     "ws": "e2e-mode-b-probe-1796844016"
    },
    {
     "branch_in_git": false,
     "commission": "CE-99",
+    "engineering": true,
     "kind": "release",
     "last_used_at": "2026-12-09T20:32:03Z",
+    "purpose": "e2e Mode B probe",
     "retired_at": "2026-12-09T20:32:03Z",
     "ws": "e2e-mode-b-probe-1796848321"
    },
    {
     "branch_in_git": false,
     "commission": "CE-99",
+    "engineering": true,
     "kind": "release",
     "last_used_at": "2026-12-09T20:50:27Z",
+    "purpose": "e2e Mode B probe",
     "retired_at": "2026-12-09T20:50:27Z",
     "ws": "e2e-mode-b-probe-1796849424"
    },
    {
     "branch_in_git": false,
     "commission": "CE-99",
+    "engineering": true,
     "kind": "release",
     "last_used_at": "2026-12-09T22:18:39Z",
+    "purpose": "e2e Mode B probe",
     "retired_at": "2026-12-09T22:18:39Z",
     "ws": "e2e-mode-b-probe-1796854718"
    },
    {
     "branch_in_git": false,
     "commission": "CE-99",
+    "engineering": true,
     "kind": "release",
     "last_used_at": "2026-12-09T22:34:37Z",
+    "purpose": "e2e Mode B probe",
     "retired_at": "2026-12-09T22:34:38Z",
     "ws": "e2e-mode-b-probe-1796855675"
    },
    {
     "branch_in_git": false,
     "commission": "CE-99",
+    "engineering": true,
     "kind": "release",
     "last_used_at": "2026-12-09T22:56:54Z",
+    "purpose": "e2e Mode B probe",
     "retired_at": "2026-12-09T22:56:54Z",
     "ws": "e2e-mode-b-probe-1796857012"
    },
    {
     "branch_in_git": false,
     "commission": "CE-99",
+    "engineering": true,
     "kind": "release",
     "last_used_at": "2026-12-09T23:07:47Z",
+    "purpose": "e2e Mode B probe",
     "retired_at": "2026-12-09T23:07:47Z",
     "ws": "e2e-mode-b-probe-1796857663"
    },
    {
     "branch_in_git": false,
     "commission": "CE-99",
+    "engineering": true,
     "kind": "release",
     "last_used_at": "2026-12-09T23:27:35Z",
+    "purpose": "e2e Mode B probe",
     "retired_at": "2026-12-09T23:27:36Z",
     "ws": "e2e-mode-b-probe-1796858853"
    },
    {
     "branch_in_git": false,
     "commission": "CE-99",
+    "engineering": true,
     "kind": "release",
     "last_used_at": "2026-12-10T00:52:48Z",
+    "purpose": "e2e Mode B probe",
     "retired_at": "2026-12-10T00:52:48Z",
     "ws": "e2e-mode-b-probe-1796863966"
    },
    {
     "branch_in_git": false,
     "commission": "CE-99",
+    "engineering": true,
     "kind": "release",
     "last_used_at": "2026-12-10T01:34:19Z",
+    "purpose": "e2e Mode B probe",
     "retired_at": "2026-12-10T01:34:19Z",
     "ws": "e2e-mode-b-probe-1796866457"
    },
    {
     "branch_in_git": false,
     "commission": "CE-99",
+    "engineering": true,
     "kind": "release",
     "last_used_at": "2026-12-10T02:52:35Z",
+    "purpose": "e2e Mode B probe",
     "retired_at": "2026-12-10T02:52:35Z",
     "ws": "e2e-mode-b-probe-1796871153"
    },
    {
     "branch_in_git": false,
     "commission": "CE-99",
+    "engineering": true,
     "kind": "release",
     "last_used_at": "2026-12-10T13:31:40Z",
+    "purpose": "e2e Mode B probe",
     "retired_at": "2026-12-10T13:31:41Z",
     "ws": "e2e-mode-b-probe-1796909498"
    },
    {
     "branch_in_git": false,
     "commission": "CE-99",
+    "engineering": true,
     "kind": "release",
     "last_used_at": "2026-12-10T14:02:15Z",
+    "purpose": "e2e Mode B probe",
     "retired_at": "2026-12-10T14:02:15Z",
     "ws": "e2e-mode-b-probe-1796911333"
    },
    {
     "branch_in_git": false,
     "commission": "CE-99",
+    "engineering": true,
     "kind": "release",
     "last_used_at": "2026-12-10T14:39:13Z",
+    "purpose": "e2e Mode B probe",
     "retired_at": "2026-12-10T14:39:14Z",
     "ws": "e2e-mode-b-probe-1796913551"
    },
    {
     "branch_in_git": false,
     "commission": "CE-99",
+    "engineering": true,
     "kind": "release",
     "last_used_at": "2026-12-10T14:55:13Z",
+    "purpose": "e2e Mode B probe",
     "retired_at": "2026-12-10T14:55:19Z",
     "ws": "e2e-mode-b-probe-1796914512"
    },
    {
     "branch_in_git": false,
     "commission": "CE-99",
+    "engineering": true,
     "kind": "release",
     "last_used_at": "2026-12-10T15:17:41Z",
+    "purpose": "e2e Mode B probe",
     "retired_at": "2026-12-10T15:17:41Z",
     "ws": "e2e-mode-b-probe-1796915859"
    },
    {
     "branch_in_git": false,
     "commission": "CE-99",
+    "engineering": true,
     "kind": "release",
     "last_used_at": "2026-12-10T15:41:44Z",
+    "purpose": "e2e Mode B probe",
     "retired_at": "2026-12-10T15:41:45Z",
     "ws": "e2e-mode-b-probe-1796917302"
    },
    {
     "branch_in_git": false,
     "commission": "CE-99",
+    "engineering": true,
     "kind": "release",
     "last_used_at": "2026-12-10T15:56:11Z",
+    "purpose": "e2e Mode B probe",
     "retired_at": "2026-12-10T15:56:11Z",
     "ws": "e2e-mode-b-probe-1796918169"
    },
    {
     "branch_in_git": false,
     "commission": "CE-99",
+    "engineering": true,
     "kind": "release",
     "last_used_at": "2026-12-10T16:15:42Z",
+    "purpose": "e2e Mode B probe",
     "retired_at": "2026-12-10T16:15:42Z",
     "ws": "e2e-mode-b-probe-1796919340"
    },
    {
     "branch_in_git": false,
     "commission": "CE-99",
+    "engineering": true,
     "kind": "release",
     "last_used_at": "2026-12-10T17:32:31Z",
+    "purpose": "e2e Mode B probe",
     "retired_at": "2026-12-10T17:32:31Z",
     "ws": "e2e-mode-b-probe-1796923949"
    },
    {
     "branch_in_git": false,
     "commission": "CE-99",
+    "engineering": true,
     "kind": "release",
     "last_used_at": "2026-12-10T18:35:08Z",
+    "purpose": "e2e Mode B probe",
     "retired_at": "2026-12-10T18:35:09Z",
     "ws": "e2e-mode-b-probe-1796927706"
    },
    {
     "branch_in_git": false,
     "commission": "CE-99",
+    "engineering": true,
     "kind": "release",
     "last_used_at": "2026-12-11T01:51:53Z",
+    "purpose": "e2e Mode B probe",
     "retired_at": "2026-12-11T01:51:57Z",
     "ws": "e2e-mode-b-probe-1796953909"
    },
    {
     "branch_in_git": false,
     "commission": "CE-99",
+    "engineering": true,
     "kind": "release",
     "last_used_at": "2026-12-12T04:06:02Z",
+    "purpose": "e2e Mode B probe",
     "retired_at": "2026-12-12T04:06:02Z",
     "ws": "e2e-mode-b-probe-1797048360"
    },
    {
     "branch_in_git": false,
     "commission": "CE-99",
+    "engineering": true,
     "kind": "release",
     "last_used_at": "2026-12-12T04:33:33Z",
+    "purpose": "e2e Mode B probe",
     "retired_at": "2026-12-12T04:33:33Z",
     "ws": "e2e-mode-b-probe-1797050011"
    },
    {
     "branch_in_git": false,
     "commission": "CE-99",
+    "engineering": true,
     "kind": "release",
     "last_used_at": "2026-12-12T05:02:41Z",
+    "purpose": "e2e Mode B probe",
     "retired_at": "2026-12-12T05:02:41Z",
     "ws": "e2e-mode-b-probe-1797051759"
    },
    {
     "branch_in_git": false,
     "commission": "CE-99",
+    "engineering": true,
     "kind": "release",
     "last_used_at": "2026-12-12T21:32:57Z",
+    "purpose": "e2e Mode B probe",
     "retired_at": "2026-12-12T21:32:58Z",
     "ws": "e2e-mode-b-probe-1797111174"
    },
    {
     "branch_in_git": false,
     "commission": "CE-99",
+    "engineering": true,
     "kind": "release",
     "last_used_at": "2026-12-14T20:02:56Z",
+    "purpose": "e2e Mode B probe",
     "retired_at": "2026-12-14T20:02:57Z",
     "ws": "e2e-mode-b-probe-1797278574"
    },
    {
     "branch_in_git": false,
     "commission": "CE-99",
+    "engineering": true,
     "kind": "release",
     "last_used_at": "2026-12-15T01:48:46Z",
+    "purpose": "e2e Mode B probe",
     "retired_at": "2026-12-15T01:48:47Z",
     "ws": "e2e-mode-b-probe-1797299324"
    },
    {
     "branch_in_git": false,
     "commission": "CE-99",
+    "engineering": true,
     "kind": "release",
     "last_used_at": "2026-12-15T04:09:09Z",
+    "purpose": "e2e Mode B probe",
     "retired_at": "2026-12-15T04:09:10Z",
     "ws": "e2e-mode-b-probe-1797307747"
    },
    {
     "branch_in_git": false,
     "commission": "CE-99",
+    "engineering": true,
     "kind": "release",
     "last_used_at": "2026-12-15T13:59:16Z",
+    "purpose": "e2e Mode B probe",
     "retired_at": "2026-12-15T13:59:16Z",
     "ws": "e2e-mode-b-probe-1797343153"
    },
    {
     "branch_in_git": false,
     "commission": "CE-99",
+    "engineering": true,
     "kind": "release",
     "last_used_at": "2026-12-15T14:35:54Z",
+    "purpose": "e2e Mode B probe",
     "retired_at": "2026-12-15T14:35:54Z",
     "ws": "e2e-mode-b-probe-1797345352"
    },
    {
     "branch_in_git": false,
     "commission": "CE-99",
+    "engineering": true,
     "kind": "release",
     "last_used_at": "2026-12-15T16:10:57Z",
+    "purpose": "e2e Mode B probe",
     "retired_at": "2026-12-15T16:10:58Z",
     "ws": "e2e-mode-b-probe-1797351055"
    },
    {
     "branch_in_git": false,
     "commission": "CE-99",
+    "engineering": true,
     "kind": "release",
     "last_used_at": "2026-12-15T16:34:47Z",
+    "purpose": "e2e Mode B probe",
     "retired_at": "2026-12-15T16:34:48Z",
     "ws": "e2e-mode-b-probe-1797352484"
    },
    {
     "branch_in_git": false,
     "commission": "CE-99",
+    "engineering": true,
     "kind": "release",
     "last_used_at": "2026-12-15T16:51:46Z",
+    "purpose": "e2e Mode B probe",
     "retired_at": "2026-12-15T16:51:47Z",
     "ws": "e2e-mode-b-probe-1797353504"
    },
    {
     "branch_in_git": false,
     "commission": "CE-99",
+    "engineering": true,
     "kind": "release",
     "last_used_at": "2026-12-15T17:12:05Z",
+    "purpose": "e2e Mode B probe",
     "retired_at": "2026-12-15T17:12:06Z",
     "ws": "e2e-mode-b-probe-1797354722"
    },
    {
     "branch_in_git": false,
     "commission": "CE-99",
+    "engineering": true,
     "kind": "release",
     "last_used_at": "2026-12-15T18:18:33Z",
+    "purpose": "e2e Mode B probe",
     "retired_at": "2026-12-15T18:18:34Z",
     "ws": "e2e-mode-b-probe-1797358710"
    },
    {
     "branch_in_git": false,
     "commission": "CE-99",
+    "engineering": true,
     "kind": "release",
     "last_used_at": "2026-12-15T20:30:10Z",
+    "purpose": "e2e Mode B probe",
     "retired_at": "2026-12-15T20:30:10Z",
     "ws": "e2e-mode-b-probe-1797366606"
    },
    {
     "branch_in_git": false,
     "commission": "CE-99",
+    "engineering": true,
     "kind": "release",
     "last_used_at": "2026-12-15T21:03:31Z",
+    "purpose": "e2e Mode B probe",
     "retired_at": "2026-12-15T21:03:31Z",
     "ws": "e2e-mode-b-probe-1797368604"
    },
    {
     "branch_in_git": false,
     "commission": "CE-99",
+    "engineering": true,
     "kind": "release",
     "last_used_at": "2026-12-15T21:24:59Z",
+    "purpose": "e2e Mode B probe",
     "retired_at": "2026-12-15T21:25:00Z",
     "ws": "e2e-mode-b-probe-1797369893"
    },
    {
     "branch_in_git": false,
     "commission": "CE-99",
+    "engineering": true,
     "kind": "release",
     "last_used_at": "2026-12-16T05:19:12Z",
+    "purpose": "e2e Mode B probe",
     "retired_at": "2026-12-16T05:19:13Z",
     "ws": "e2e-mode-b-probe-1797398350"
    },
    {
     "branch_in_git": false,
     "commission": "CE-99",
+    "engineering": true,
     "kind": "release",
     "last_used_at": "2026-12-16T05:39:27Z",
+    "purpose": "e2e Mode B probe",
     "retired_at": "2026-12-16T05:39:27Z",
     "ws": "e2e-mode-b-probe-1797399564"
    },
    {
     "branch_in_git": false,
     "commission": "CE-99",
+    "engineering": true,
     "kind": "release",
     "last_used_at": "2026-12-16T07:01:32Z",
+    "purpose": "e2e Mode B probe",
     "retired_at": "2026-12-16T07:01:33Z",
     "ws": "e2e-mode-b-probe-1797404490"
    },
    {
     "branch_in_git": false,
     "commission": "CE-99",
+    "engineering": true,
     "kind": "release",
     "last_used_at": "2026-12-16T15:53:19Z",
+    "purpose": "e2e Mode B probe",
     "retired_at": "2026-12-16T15:53:20Z",
     "ws": "e2e-mode-b-probe-1797436397"
    },
    {
     "branch_in_git": false,
     "commission": "CE-99",
+    "engineering": true,
     "kind": "release",
     "last_used_at": "2026-12-17T02:48:38Z",
+    "purpose": "e2e Mode B probe",
     "retired_at": "2026-12-17T02:48:38Z",
     "ws": "e2e-mode-b-probe-1797475716"
    },
    {
     "branch_in_git": false,
     "commission": "CE-99",
+    "engineering": true,
     "kind": "release",
     "last_used_at": "2026-12-17T03:52:56Z",
+    "purpose": "e2e Mode B probe",
     "retired_at": "2026-12-17T03:52:56Z",
     "ws": "e2e-mode-b-probe-1797479574"
    },
    {
     "branch_in_git": false,
     "commission": null,
+    "engineering": true,
     "kind": "release",
     "last_used_at": "2026-12-04T17:32:27Z",
+    "purpose": "e2e release probe",
     "retired_at": "2026-12-04T17:32:27Z",
     "ws": "e2e-rel-1796405542"
    },
    {
     "branch_in_git": false,
     "commission": null,
+    "engineering": true,
     "kind": "release",
     "last_used_at": "2026-12-04T17:41:16Z",
+    "purpose": "e2e release probe",
     "retired_at": "2026-12-04T17:41:16Z",
     "ws": "e2e-rel-1796406068"
    },
    {
     "branch_in_git": false,
     "commission": null,
+    "engineering": true,
     "kind": "release",
     "last_used_at": "2026-12-04T18:22:57Z",
+    "purpose": "e2e release probe",
     "retired_at": "2026-12-04T18:22:57Z",
     "ws": "e2e-rel-1796408567"
    },
    {
     "branch_in_git": false,
     "commission": null,
+    "engineering": true,
     "kind": "release",
     "last_used_at": "2026-12-04T18:32:48Z",
+    "purpose": "e2e release probe",
     "retired_at": "2026-12-04T18:32:48Z",
     "ws": "e2e-rel-1796409161"
    },
    {
     "branch_in_git": false,
     "commission": null,
+    "engineering": true,
     "kind": "release",
     "last_used_at": "2026-12-04T19:51:23Z",
+    "purpose": "e2e release probe",
     "retired_at": "2026-12-04T19:51:23Z",
     "ws": "e2e-rel-1796413874"
    },
    {
     "branch_in_git": false,
     "commission": null,
+    "engineering": true,
     "kind": "release",
     "last_used_at": "2026-12-04T20:07:32Z",
+    "purpose": "e2e release probe",
     "retired_at": "2026-12-04T20:07:32Z",
     "ws": "e2e-release-probe-aa-1796414843"
    },
    {
     "branch_in_git": false,
     "commission": null,
+    "engineering": true,
     "kind": "release",
     "last_used_at": "2026-12-04T20:21:50Z",
+    "purpose": "e2e release probe",
     "retired_at": "2026-12-04T20:21:50Z",
     "ws": "e2e-release-probe-aa-1796415703"
    },
    {
     "branch_in_git": false,
     "commission": null,
+    "engineering": true,
     "kind": "release",
     "last_used_at": "2026-12-04T20:42:04Z",
+    "purpose": "e2e release probe",
     "retired_at": "2026-12-04T20:42:04Z",
     "ws": "e2e-release-probe-aa-1796416916"
    },
    {
     "branch_in_git": false,
     "commission": null,
+    "engineering": true,
     "kind": "release",
     "last_used_at": "2026-12-04T21:29:45Z",
+    "purpose": "e2e release probe",
     "retired_at": "2026-12-04T21:29:45Z",
     "ws": "e2e-release-probe-aa-1796419777"
    },
    {
     "branch_in_git": false,
     "commission": null,
+    "engineering": true,
     "kind": "release",
     "last_used_at": "2026-12-05T01:04:02Z",
+    "purpose": "e2e release probe",
     "retired_at": "2026-12-05T01:04:02Z",
     "ws": "e2e-release-probe-aa-1796432634"
    },
    {
     "branch_in_git": false,
     "commission": null,
+    "engineering": true,
     "kind": "release",
     "last_used_at": "2026-12-05T01:09:01Z",
+    "purpose": "e2e release probe",
     "retired_at": "2026-12-05T01:09:01Z",
     "ws": "e2e-release-probe-aa-1796432934"
    },
    {
     "branch_in_git": false,
     "commission": null,
+    "engineering": true,
     "kind": "release",
     "last_used_at": "2026-12-05T01:59:28Z",
+    "purpose": "e2e release probe",
     "retired_at": "2026-12-05T01:59:29Z",
     "ws": "e2e-release-probe-aa-1796435962"
    },
    {
     "branch_in_git": false,
     "commission": null,
+    "engineering": true,
     "kind": "release",
     "last_used_at": "2026-12-05T15:09:40Z",
+    "purpose": "e2e release probe",
     "retired_at": "2026-12-05T15:09:41Z",
     "ws": "e2e-release-probe-aa-1796483373"
    },
    {
     "branch_in_git": false,
     "commission": null,
+    "engineering": true,
     "kind": "release",
     "last_used_at": "2026-12-05T15:19:31Z",
+    "purpose": "e2e release probe",
     "retired_at": "2026-12-05T15:19:32Z",
     "ws": "e2e-release-probe-aa-1796483965"
    },
    {
     "branch_in_git": false,
     "commission": null,
+    "engineering": true,
     "kind": "release",
     "last_used_at": "2026-12-05T15:27:34Z",
+    "purpose": "e2e release probe",
     "retired_at": "2026-12-05T15:27:34Z",
     "ws": "e2e-release-probe-aa-1796484447"
    },
    {
     "branch_in_git": false,
     "commission": null,
+    "engineering": true,
     "kind": "release",
     "last_used_at": "2026-12-05T21:21:49Z",
+    "purpose": "e2e release probe",
     "retired_at": "2026-12-05T21:21:50Z",
     "ws": "e2e-release-probe-aa-1796505703"
    },
    {
     "branch_in_git": false,
     "commission": null,
+    "engineering": true,
     "kind": "release",
     "last_used_at": "2026-12-05T22:30:05Z",
+    "purpose": "e2e release probe",
     "retired_at": "2026-12-05T22:30:05Z",
     "ws": "e2e-release-probe-aa-1796509797"
    },
    {
     "branch_in_git": false,
     "commission": null,
+    "engineering": true,
     "kind": "release",
     "last_used_at": "2026-12-05T23:06:56Z",
+    "purpose": "e2e release probe",
     "retired_at": "2026-12-05T23:06:56Z",
     "ws": "e2e-release-probe-aa-1796512010"
    },
    {
     "branch_in_git": false,
     "commission": null,
+    "engineering": true,
     "kind": "release",
     "last_used_at": "2026-12-05T23:23:09Z",
+    "purpose": "e2e release probe",
     "retired_at": "2026-12-05T23:23:10Z",
     "ws": "e2e-release-probe-aa-1796512983"
    },
    {
     "branch_in_git": false,
     "commission": null,
+    "engineering": true,
     "kind": "release",
     "last_used_at": "2026-12-06T05:11:49Z",
+    "purpose": "e2e release probe",
     "retired_at": "2026-12-06T05:11:50Z",
     "ws": "e2e-release-probe-aa-1796533904"
    },
    {
     "branch_in_git": false,
     "commission": null,
+    "engineering": true,
     "kind": "release",
     "last_used_at": "2026-12-06T12:45:06Z",
+    "purpose": "e2e release probe",
     "retired_at": "2026-12-06T12:45:06Z",
     "ws": "e2e-release-probe-aa-1796561097"
    },
    {
     "branch_in_git": false,
     "commission": null,
+    "engineering": true,
     "kind": "release",
     "last_used_at": "2026-12-06T13:18:18Z",
+    "purpose": "e2e release probe",
     "retired_at": "2026-12-06T13:18:22Z",
     "ws": "e2e-release-probe-aa-1796563089"
    },
    {
     "branch_in_git": false,
     "commission": null,
+    "engineering": true,
     "kind": "release",
     "last_used_at": "2026-12-06T14:40:48Z",
+    "purpose": "e2e release probe",
     "retired_at": "2026-12-06T14:40:48Z",
     "ws": "e2e-release-probe-aa-1796568039"
    },
    {
     "branch_in_git": false,
     "commission": null,
+    "engineering": true,
     "kind": "release",
     "last_used_at": "2026-12-06T16:15:30Z",
+    "purpose": "e2e release probe",
     "retired_at": "2026-12-06T16:15:30Z",
     "ws": "e2e-release-probe-aa-1796573722"
    },
    {
     "branch_in_git": false,
     "commission": null,
+    "engineering": true,
     "kind": "release",
     "last_used_at": "2026-12-06T16:27:03Z",
+    "purpose": "e2e release probe",
     "retired_at": "2026-12-06T16:27:03Z",
     "ws": "e2e-release-probe-aa-1796574414"
    },
    {
     "branch_in_git": false,
     "commission": null,
+    "engineering": true,
     "kind": "release",
     "last_used_at": "2026-12-07T20:39:49Z",
+    "purpose": "e2e release probe",
     "retired_at": "2026-12-07T20:39:50Z",
     "ws": "e2e-release-probe-aa-1796675983"
    },
    {
     "branch_in_git": false,
     "commission": null,
+    "engineering": true,
     "kind": "release",
     "last_used_at": "2026-12-07T21:01:54Z",
+    "purpose": "e2e release probe",
     "retired_at": "2026-12-07T21:01:54Z",
     "ws": "e2e-release-probe-aa-1796677308"
    },
    {
     "branch_in_git": false,
     "commission": null,
+    "engineering": true,
     "kind": "release",
     "last_used_at": "2026-12-07T21:21:47Z",
+    "purpose": "e2e release probe",
     "retired_at": "2026-12-07T21:21:47Z",
     "ws": "e2e-release-probe-aa-1796678500"
    },
    {
     "branch_in_git": false,
     "commission": null,
+    "engineering": true,
     "kind": "release",
     "last_used_at": "2026-12-07T21:31:09Z",
+    "purpose": "e2e release probe",
     "retired_at": "2026-12-07T21:31:09Z",
     "ws": "e2e-release-probe-aa-1796679061"
    },
    {
     "branch_in_git": false,
     "commission": null,
+    "engineering": true,
     "kind": "release",
     "last_used_at": "2026-12-07T23:13:25Z",
+    "purpose": "e2e release probe",
     "retired_at": "2026-12-07T23:13:25Z",
     "ws": "e2e-release-probe-aa-1796685197"
    },
    {
     "branch_in_git": false,
     "commission": null,
+    "engineering": true,
     "kind": "release",
     "last_used_at": "2026-12-08T00:53:05Z",
+    "purpose": "e2e release probe",
     "retired_at": "2026-12-08T00:53:05Z",
     "ws": "e2e-release-probe-aa-1796691178"
    },
    {
     "branch_in_git": false,
     "commission": null,
+    "engineering": true,
     "kind": "release",
     "last_used_at": "2026-12-08T03:04:10Z",
+    "purpose": "e2e release probe",
     "retired_at": "2026-12-08T03:04:10Z",
     "ws": "e2e-release-probe-aa-1796699043"
    },
    {
     "branch_in_git": false,
     "commission": null,
+    "engineering": true,
     "kind": "release",
     "last_used_at": "2026-12-08T04:33:41Z",
+    "purpose": "e2e release probe",
     "retired_at": "2026-12-08T04:33:41Z",
     "ws": "e2e-release-probe-aa-1796704414"
    },
    {
     "branch_in_git": false,
     "commission": null,
+    "engineering": true,
     "kind": "release",
     "last_used_at": "2026-12-08T04:45:12Z",
+    "purpose": "e2e release probe",
     "retired_at": "2026-12-08T04:45:12Z",
     "ws": "e2e-release-probe-aa-1796705104"
    },
    {
     "branch_in_git": false,
     "commission": null,
+    "engineering": true,
     "kind": "release",
     "last_used_at": "2026-12-08T05:37:48Z",
+    "purpose": "e2e release probe",
     "retired_at": "2026-12-08T05:37:48Z",
     "ws": "e2e-release-probe-aa-1796708261"
    },
    {
     "branch_in_git": false,
     "commission": null,
+    "engineering": true,
     "kind": "release",
     "last_used_at": "2026-12-08T05:49:26Z",
+    "purpose": "e2e release probe",
     "retired_at": "2026-12-08T05:49:26Z",
     "ws": "e2e-release-probe-aa-1796708959"
    },
    {
     "branch_in_git": false,
     "commission": null,
+    "engineering": true,
     "kind": "release",
     "last_used_at": "2026-12-08T06:04:26Z",
+    "purpose": "e2e release probe",
     "retired_at": "2026-12-08T06:04:26Z",
     "ws": "e2e-release-probe-aa-1796709857"
    },
    {
     "branch_in_git": false,
     "commission": null,
+    "engineering": true,
     "kind": "release",
     "last_used_at": "2026-12-08T11:47:57Z",
+    "purpose": "e2e release probe",
     "retired_at": "2026-12-08T11:47:57Z",
     "ws": "e2e-release-probe-aa-1796730469"
    },
    {
     "branch_in_git": false,
     "commission": null,
+    "engineering": true,
     "kind": "release",
     "last_used_at": "2026-12-08T12:19:39Z",
+    "purpose": "e2e release probe",
     "retired_at": "2026-12-08T12:19:39Z",
     "ws": "e2e-release-probe-aa-1796732370"
    },
    {
     "branch_in_git": false,
     "commission": null,
+    "engineering": true,
     "kind": "release",
     "last_used_at": "2026-12-08T16:54:41Z",
+    "purpose": "e2e release probe",
     "retired_at": "2026-12-08T16:54:41Z",
     "ws": "e2e-release-probe-aa-1796748872"
    },
    {
     "branch_in_git": false,
     "commission": null,
+    "engineering": true,
     "kind": "release",
     "last_used_at": "2026-12-08T17:37:58Z",
+    "purpose": "e2e release probe",
     "retired_at": "2026-12-08T17:37:59Z",
     "ws": "e2e-release-probe-aa-1796751470"
    },
    {
     "branch_in_git": false,
     "commission": null,
+    "engineering": true,
     "kind": "release",
     "last_used_at": "2026-12-08T18:07:28Z",
+    "purpose": "e2e release probe",
     "retired_at": "2026-12-08T18:07:28Z",
     "ws": "e2e-release-probe-aa-1796753229"
    },
    {
     "branch_in_git": false,
     "commission": null,
+    "engineering": true,
     "kind": "release",
     "last_used_at": "2026-12-09T15:48:44Z",
+    "purpose": "e2e release probe",
     "retired_at": "2026-12-09T15:48:44Z",
     "ws": "e2e-release-probe-aa-1796831316"
    },
    {
     "branch_in_git": false,
     "commission": null,
+    "engineering": true,
     "kind": "release",
     "last_used_at": "2026-12-09T16:06:59Z",
+    "purpose": "e2e release probe",
     "retired_at": "2026-12-09T16:06:59Z",
     "ws": "e2e-release-probe-aa-1796832411"
    },
    {
     "branch_in_git": false,
     "commission": null,
+    "engineering": true,
     "kind": "release",
     "last_used_at": "2026-12-09T16:41:19Z",
+    "purpose": "e2e release probe",
     "retired_at": "2026-12-09T16:41:28Z",
     "ws": "e2e-release-probe-aa-1796834469"
    },
    {
     "branch_in_git": false,
     "commission": null,
+    "engineering": true,
     "kind": "release",
     "last_used_at": "2026-12-09T17:00:29Z",
+    "purpose": "e2e release probe",
     "retired_at": "2026-12-09T17:00:29Z",
     "ws": "e2e-release-probe-aa-1796835619"
    },
    {
     "branch_in_git": false,
     "commission": null,
+    "engineering": true,
     "kind": "release",
     "last_used_at": "2026-12-09T17:17:50Z",
+    "purpose": "e2e release probe",
     "retired_at": "2026-12-09T17:17:50Z",
     "ws": "e2e-release-probe-aa-1796836658"
    },
    {
     "branch_in_git": false,
     "commission": null,
+    "engineering": true,
     "kind": "release",
     "last_used_at": "2026-12-09T17:46:11Z",
+    "purpose": "e2e release probe",
     "retired_at": "2026-12-09T17:46:11Z",
     "ws": "e2e-release-probe-aa-1796838362"
    },
    {
     "branch_in_git": false,
     "commission": null,
+    "engineering": true,
     "kind": "release",
     "last_used_at": "2026-12-09T18:01:45Z",
+    "purpose": "e2e release probe",
     "retired_at": "2026-12-09T18:01:45Z",
     "ws": "e2e-release-probe-aa-1796839296"
    },
    {
     "branch_in_git": false,
     "commission": null,
+    "engineering": true,
     "kind": "release",
     "last_used_at": "2026-12-09T18:12:29Z",
+    "purpose": "e2e release probe",
     "retired_at": "2026-12-09T18:12:32Z",
     "ws": "e2e-release-probe-aa-1796839941"
    },
    {
     "branch_in_git": false,
     "commission": null,
+    "engineering": true,
     "kind": "release",
     "last_used_at": "2026-12-09T18:22:37Z",
+    "purpose": "e2e release probe",
     "retired_at": "2026-12-09T18:22:37Z",
     "ws": "e2e-release-probe-aa-1796840549"
    },
    {
     "branch_in_git": false,
     "commission": null,
+    "engineering": true,
     "kind": "release",
     "last_used_at": "2026-12-09T18:57:25Z",
+    "purpose": "e2e release probe",
     "retired_at": "2026-12-09T18:57:25Z",
     "ws": "e2e-release-probe-aa-1796842635"
    },
    {
     "branch_in_git": false,
     "commission": null,
+    "engineering": true,
     "kind": "release",
     "last_used_at": "2026-12-09T19:20:15Z",
+    "purpose": "e2e release probe",
     "retired_at": "2026-12-09T19:20:16Z",
     "ws": "e2e-release-probe-aa-1796844003"
    },
    {
     "branch_in_git": false,
     "commission": null,
+    "engineering": true,
     "kind": "release",
     "last_used_at": "2026-12-09T20:32:00Z",
+    "purpose": "e2e release probe",
     "retired_at": "2026-12-09T20:32:01Z",
     "ws": "e2e-release-probe-aa-1796848310"
    },
    {
     "branch_in_git": false,
     "commission": null,
+    "engineering": true,
     "kind": "release",
     "last_used_at": "2026-12-09T20:50:24Z",
+    "purpose": "e2e release probe",
     "retired_at": "2026-12-09T20:50:24Z",
     "ws": "e2e-release-probe-aa-1796849414"
    },
    {
     "branch_in_git": false,
     "commission": null,
+    "engineering": true,
     "kind": "release",
     "last_used_at": "2026-12-09T22:18:37Z",
+    "purpose": "e2e release probe",
     "retired_at": "2026-12-09T22:18:38Z",
     "ws": "e2e-release-probe-aa-1796854707"
    },
    {
     "branch_in_git": false,
     "commission": null,
+    "engineering": true,
     "kind": "release",
     "last_used_at": "2026-12-09T22:34:35Z",
+    "purpose": "e2e release probe",
     "retired_at": "2026-12-09T22:34:35Z",
     "ws": "e2e-release-probe-aa-1796855667"
    },
    {
     "branch_in_git": false,
     "commission": null,
+    "engineering": true,
     "kind": "release",
     "last_used_at": "2026-12-09T22:56:52Z",
+    "purpose": "e2e release probe",
     "retired_at": "2026-12-09T22:56:52Z",
     "ws": "e2e-release-probe-aa-1796857005"
    },
    {
     "branch_in_git": false,
     "commission": null,
+    "engineering": true,
     "kind": "release",
     "last_used_at": "2026-12-09T23:07:43Z",
+    "purpose": "e2e release probe",
     "retired_at": "2026-12-09T23:07:43Z",
     "ws": "e2e-release-probe-aa-1796857653"
    },
    {
     "branch_in_git": false,
     "commission": null,
+    "engineering": true,
     "kind": "release",
     "last_used_at": "2026-12-09T23:27:33Z",
+    "purpose": "e2e release probe",
     "retired_at": "2026-12-09T23:27:33Z",
     "ws": "e2e-release-probe-aa-1796858847"
    },
    {
     "branch_in_git": false,
     "commission": null,
+    "engineering": true,
     "kind": "release",
     "last_used_at": "2026-12-10T00:52:45Z",
+    "purpose": "e2e release probe",
     "retired_at": "2026-12-10T00:52:46Z",
     "ws": "e2e-release-probe-aa-1796863957"
    },
    {
     "branch_in_git": false,
     "commission": null,
+    "engineering": true,
     "kind": "release",
     "last_used_at": "2026-12-10T01:34:17Z",
+    "purpose": "e2e release probe",
     "retired_at": "2026-12-10T01:34:17Z",
     "ws": "e2e-release-probe-aa-1796866449"
    },
    {
     "branch_in_git": false,
     "commission": null,
+    "engineering": true,
     "kind": "release",
     "last_used_at": "2026-12-10T02:52:33Z",
+    "purpose": "e2e release probe",
     "retired_at": "2026-12-10T02:52:33Z",
     "ws": "e2e-release-probe-aa-1796871146"
    },
    {
     "branch_in_git": false,
     "commission": null,
+    "engineering": true,
     "kind": "release",
     "last_used_at": "2026-12-10T13:31:38Z",
+    "purpose": "e2e release probe",
     "retired_at": "2026-12-10T13:31:38Z",
     "ws": "e2e-release-probe-aa-1796909486"
    },
    {
     "branch_in_git": false,
     "commission": null,
+    "engineering": true,
     "kind": "release",
     "last_used_at": "2026-12-10T14:02:13Z",
+    "purpose": "e2e release probe",
     "retired_at": "2026-12-10T14:02:13Z",
     "ws": "e2e-release-probe-aa-1796911323"
    },
    {
     "branch_in_git": false,
     "commission": null,
+    "engineering": true,
     "kind": "release",
     "last_used_at": "2026-12-10T14:39:11Z",
+    "purpose": "e2e release probe",
     "retired_at": "2026-12-10T14:39:11Z",
     "ws": "e2e-release-probe-aa-1796913540"
    },
    {
     "branch_in_git": false,
     "commission": null,
+    "engineering": true,
     "kind": "release",
     "last_used_at": "2026-12-10T14:55:11Z",
+    "purpose": "e2e release probe",
     "retired_at": "2026-12-10T14:55:12Z",
     "ws": "e2e-release-probe-aa-1796914498"
    },
    {
     "branch_in_git": false,
     "commission": null,
+    "engineering": true,
     "kind": "release",
     "last_used_at": "2026-12-10T15:17:39Z",
+    "purpose": "e2e release probe",
     "retired_at": "2026-12-10T15:17:39Z",
     "ws": "e2e-release-probe-aa-1796915824"
    },
    {
     "branch_in_git": false,
     "commission": null,
+    "engineering": true,
     "kind": "release",
     "last_used_at": "2026-12-10T15:41:42Z",
+    "purpose": "e2e release probe",
     "retired_at": "2026-12-10T15:41:42Z",
     "ws": "e2e-release-probe-aa-1796917293"
    },
    {
     "branch_in_git": false,
     "commission": null,
+    "engineering": true,
     "kind": "release",
     "last_used_at": "2026-12-10T15:56:09Z",
+    "purpose": "e2e release probe",
     "retired_at": "2026-12-10T15:56:09Z",
     "ws": "e2e-release-probe-aa-1796918159"
    },
    {
     "branch_in_git": false,
     "commission": null,
+    "engineering": true,
     "kind": "release",
     "last_used_at": "2026-12-10T16:15:40Z",
+    "purpose": "e2e release probe",
     "retired_at": "2026-12-10T16:15:40Z",
     "ws": "e2e-release-probe-aa-1796919331"
    },
    {
     "branch_in_git": false,
     "commission": null,
+    "engineering": true,
     "kind": "release",
     "last_used_at": "2026-12-10T17:32:02Z",
+    "purpose": "e2e release probe",
     "retired_at": "2026-12-10T17:32:29Z",
     "ws": "e2e-release-probe-aa-1796923914"
    },
    {
     "branch_in_git": false,
     "commission": null,
+    "engineering": true,
     "kind": "release",
     "last_used_at": "2026-12-10T18:35:05Z",
+    "purpose": "e2e release probe",
     "retired_at": "2026-12-10T18:35:06Z",
     "ws": "e2e-release-probe-aa-1796927671"
    },
    {
     "branch_in_git": false,
     "commission": null,
+    "engineering": true,
     "kind": "release",
     "last_used_at": "2026-12-11T01:51:49Z",
+    "purpose": "e2e release probe",
     "retired_at": "2026-12-11T01:51:49Z",
     "ws": "e2e-release-probe-aa-1796953889"
    },
    {
     "branch_in_git": false,
     "commission": null,
+    "engineering": true,
     "kind": "release",
     "last_used_at": "2026-12-12T04:05:59Z",
+    "purpose": "e2e release probe",
     "retired_at": "2026-12-12T04:06:00Z",
     "ws": "e2e-release-probe-aa-1797048351"
    },
    {
     "branch_in_git": false,
     "commission": null,
+    "engineering": true,
     "kind": "release",
     "last_used_at": "2026-12-12T04:33:30Z",
+    "purpose": "e2e release probe",
     "retired_at": "2026-12-12T04:33:31Z",
     "ws": "e2e-release-probe-aa-1797049998"
    },
    {
     "branch_in_git": false,
     "commission": null,
+    "engineering": true,
     "kind": "release",
     "last_used_at": "2026-12-12T05:02:39Z",
+    "purpose": "e2e release probe",
     "retired_at": "2026-12-12T05:02:39Z",
     "ws": "e2e-release-probe-aa-1797051750"
    },
    {
     "branch_in_git": false,
     "commission": null,
+    "engineering": true,
     "kind": "release",
     "last_used_at": "2026-12-12T21:32:54Z",
+    "purpose": "e2e release probe",
     "retired_at": "2026-12-12T21:32:54Z",
     "ws": "e2e-release-probe-aa-1797111158"
    },
    {
     "branch_in_git": false,
     "commission": null,
+    "engineering": true,
     "kind": "release",
     "last_used_at": "2026-12-14T20:02:54Z",
+    "purpose": "e2e release probe",
     "retired_at": "2026-12-14T20:02:54Z",
     "ws": "e2e-release-probe-aa-1797278566"
    },
    {
     "branch_in_git": false,
     "commission": null,
+    "engineering": true,
     "kind": "release",
     "last_used_at": "2026-12-15T01:48:44Z",
+    "purpose": "e2e release probe",
     "retired_at": "2026-12-15T01:48:44Z",
     "ws": "e2e-release-probe-aa-1797299312"
    },
    {
     "branch_in_git": false,
     "commission": null,
+    "engineering": true,
     "kind": "release",
     "last_used_at": "2026-12-15T04:09:07Z",
+    "purpose": "e2e release probe",
     "retired_at": "2026-12-15T04:09:07Z",
     "ws": "e2e-release-probe-aa-1797307734"
    },
    {
     "branch_in_git": false,
     "commission": null,
+    "engineering": true,
     "kind": "release",
     "last_used_at": "2026-12-15T13:59:13Z",
+    "purpose": "e2e release probe",
     "retired_at": "2026-12-15T13:59:13Z",
     "ws": "e2e-release-probe-aa-1797343138"
    },
    {
     "branch_in_git": false,
     "commission": null,
+    "engineering": true,
     "kind": "release",
     "last_used_at": "2026-12-15T14:35:52Z",
+    "purpose": "e2e release probe",
     "retired_at": "2026-12-15T14:35:52Z",
     "ws": "e2e-release-probe-aa-1797345341"
    },
    {
     "branch_in_git": false,
     "commission": null,
+    "engineering": true,
     "kind": "release",
     "last_used_at": "2026-12-15T16:10:55Z",
+    "purpose": "e2e release probe",
     "retired_at": "2026-12-15T16:10:55Z",
     "ws": "e2e-release-probe-aa-1797351046"
    },
    {
     "branch_in_git": false,
     "commission": null,
+    "engineering": true,
     "kind": "release",
     "last_used_at": "2026-12-15T16:34:44Z",
+    "purpose": "e2e release probe",
     "retired_at": "2026-12-15T16:34:44Z",
     "ws": "e2e-release-probe-aa-1797352471"
    },
    {
     "branch_in_git": false,
     "commission": null,
+    "engineering": true,
     "kind": "release",
     "last_used_at": "2026-12-15T16:51:35Z",
+    "purpose": "e2e release probe",
     "retired_at": "2026-12-15T16:51:44Z",
     "ws": "e2e-release-probe-aa-1797353488"
    },
    {
     "branch_in_git": false,
     "commission": null,
+    "engineering": true,
     "kind": "release",
     "last_used_at": "2026-12-15T17:11:56Z",
+    "purpose": "e2e release probe",
     "retired_at": "2026-12-15T17:12:02Z",
     "ws": "e2e-release-probe-aa-1797354708"
    },
    {
     "branch_in_git": false,
     "commission": null,
+    "engineering": true,
     "kind": "release",
     "last_used_at": "2026-12-15T18:18:30Z",
+    "purpose": "e2e release probe",
     "retired_at": "2026-12-15T18:18:30Z",
     "ws": "e2e-release-probe-aa-1797358686"
    },
    {
     "branch_in_git": false,
     "commission": null,
+    "engineering": true,
     "kind": "release",
     "last_used_at": "2026-12-15T20:29:51Z",
+    "purpose": "e2e release probe",
     "retired_at": "2026-12-15T20:30:06Z",
     "ws": "e2e-release-probe-aa-1797366523"
    },
    {
     "branch_in_git": false,
     "commission": null,
+    "engineering": true,
     "kind": "release",
     "last_used_at": "2026-12-15T21:03:23Z",
+    "purpose": "e2e release probe",
     "retired_at": "2026-12-15T21:03:24Z",
     "ws": "e2e-release-probe-aa-1797368592"
    },
    {
     "branch_in_git": false,
     "commission": null,
+    "engineering": true,
     "kind": "release",
     "last_used_at": "2026-12-15T21:24:53Z",
+    "purpose": "e2e release probe",
     "retired_at": "2026-12-15T21:24:53Z",
     "ws": "e2e-release-probe-aa-1797369886"
    },
    {
     "branch_in_git": false,
     "commission": null,
+    "engineering": true,
     "kind": "release",
     "last_used_at": "2026-12-16T05:19:10Z",
+    "purpose": "e2e release probe",
     "retired_at": "2026-12-16T05:19:10Z",
     "ws": "e2e-release-probe-aa-1797398335"
    },
    {
     "branch_in_git": false,
     "commission": null,
+    "engineering": true,
     "kind": "release",
     "last_used_at": "2026-12-16T05:39:24Z",
+    "purpose": "e2e release probe",
     "retired_at": "2026-12-16T05:39:24Z",
     "ws": "e2e-release-probe-aa-1797399550"
    },
    {
     "branch_in_git": false,
     "commission": null,
+    "engineering": true,
     "kind": "release",
     "last_used_at": "2026-12-16T07:01:29Z",
+    "purpose": "e2e release probe",
     "retired_at": "2026-12-16T07:01:30Z",
     "ws": "e2e-release-probe-aa-1797404476"
    },
    {
     "branch_in_git": false,
     "commission": null,
+    "engineering": true,
     "kind": "release",
     "last_used_at": "2026-12-16T15:53:16Z",
+    "purpose": "e2e release probe",
     "retired_at": "2026-12-16T15:53:17Z",
     "ws": "e2e-release-probe-aa-1797436385"
    },
    {
     "branch_in_git": false,
     "commission": null,
+    "engineering": true,
     "kind": "release",
     "last_used_at": "2026-12-17T02:48:36Z",
+    "purpose": "e2e release probe",
     "retired_at": "2026-12-17T02:48:36Z",
     "ws": "e2e-release-probe-aa-1797475708"
    },
    {
     "branch_in_git": false,
     "commission": null,
+    "engineering": true,
     "kind": "release",
     "last_used_at": "2026-12-17T03:52:54Z",
+    "purpose": "e2e release probe",
     "retired_at": "2026-12-17T03:52:54Z",
     "ws": "e2e-release-probe-aa-1797479567"
    },
    {
     "branch_in_git": false,
     "commission": null,
+    "engineering": true,
     "kind": "research",
     "last_used_at": "2026-12-05T15:40:13Z",
+    "purpose": "Engineering: research tools on build 1.0.1+lean4.36.0 before active_release moves (lab, lean_check, beam)",
     "retired_at": "2026-12-05T15:41:12Z",
     "ws": "eng-101-check"
    },
    {
     "branch_in_git": false,
     "commission": null,
+    "engineering": true,
     "kind": "research",
     "last_used_at": "2026-12-06T12:53:45Z",
+    "purpose": "Issue #216: relational-fuzz fixture run on the active build",
     "retired_at": "2026-12-06T13:46:57Z",
     "ws": "eng-216-fuzz"
    },
    {
     "branch_in_git": false,
     "commission": null,
+    "engineering": true,
     "kind": "research",
     "last_used_at": "2026-12-06T12:56:19Z",
+    "purpose": "Issue #216: CascadeLab 1.9.0 Lean self-test receipt",
     "retired_at": "2026-12-06T13:46:57Z",
     "ws": "eng-216-fuzz2"
    },
    {
     "branch_in_git": false,
     "commission": null,
+    "engineering": true,
     "kind": "research",
     "last_used_at": "2026-12-06T16:17:35Z",
+    "purpose": "engineering: check the probe's auxiliary rule compiles on Lean 4.35 (#234)",
     "retired_at": "2026-12-06T16:29:09Z",
     "ws": "eng-aux435"
    },
    {
     "branch_in_git": true,
     "commission": null,
+    "engineering": true,
     "kind": "research",
     "last_used_at": "2026-12-06T17:33:03Z",
+    "purpose": "engineering B4: candidate comparison Mode A (dir compare)",
     "retired_at": "2026-12-07T20:46:23Z",
     "ws": "eng-b4"
    },
    {
     "branch_in_git": false,
     "commission": "CE-02",
+    "engineering": true,
     "kind": "research",
     "last_used_at": "2026-12-06T00:43:26Z",
+    "purpose": "CE-02: confirm observability is current on research/book-iii (promotion completion)",
     "retired_at": "2026-12-06T00:43:43Z",
     "ws": "eng-ce02-b3iii"
    },
    {
     "branch_in_git": false,
     "commission": "CE-02",
+    "engineering": true,
     "kind": "research",
     "last_used_at": "2026-12-05T22:07:30Z",
+    "purpose": "CE-02 step 1 baseline: lab selftest --lean in a fresh ordinary workspace",
     "retired_at": "2026-12-06T00:43:31Z",
     "ws": "eng-ce02-base"
    },
    {
     "branch_in_git": true,
     "commission": "CE-02",
+    "engineering": true,
     "kind": "research",
     "last_used_at": "2026-12-05T23:39:28Z",
+    "purpose": "CE-02 final sweep: selftest --lean --receipt at the final Lab head (1.7.1)",
     "retired_at": "2026-12-06T00:43:38Z",
     "ws": "eng-ce02-final"
    },
    {
     "branch_in_git": true,
     "commission": "CE-02",
+    "engineering": true,
     "kind": "research",
     "last_used_at": "2026-12-06T00:23:39Z",
+    "purpose": "CE-02: receipt and 1.0.1 contract snapshot for CascadeLab 1.7.2 (observability now cites Observation/Sufficiency)",
     "retired_at": "2026-12-06T00:43:40Z",
     "ws": "eng-ce02-fix"
    },
    {
     "branch_in_git": false,
     "commission": "CE-02",
+    "engineering": true,
     "kind": "research",
     "last_used_at": "2026-12-06T00:31:04Z",
+    "purpose": "CE-02: nchecks end to end on 1.0.1 after the fix; final 1.7.3 receipt",
     "retired_at": "2026-12-06T00:43:41Z",
     "ws": "eng-ce02-fix2"
    },
    {
     "branch_in_git": true,
     "commission": "CE-02",
+    "engineering": true,
     "kind": "research",
     "last_used_at": "2026-12-06T00:35:34Z",
+    "purpose": "CE-02: final CascadeLab 1.7.3 receipt",
     "retired_at": "2026-12-06T00:43:42Z",
     "ws": "eng-ce02-fix3"
    },
    {
     "branch_in_git": true,
     "commission": "CE-02",
+    "engineering": true,
     "kind": "research",
     "last_used_at": "2026-12-06T00:11:39Z",
+    "purpose": "CE-02: 1.0.0 contract snapshot with observability's new cites",
     "retired_at": "2026-12-06T00:43:40Z",
     "ws": "eng-ce02-fixold"
    },
    {
     "branch_in_git": false,
     "commission": "CE-02",
+    "engineering": true,
     "kind": "research",
     "last_used_at": "2026-12-05T23:52:58Z",
+    "purpose": "CE-02 step 4 exit: freshness lookup for observability on merged main",
     "retired_at": "2026-12-06T00:43:39Z",
     "ws": "eng-ce02-main"
    },
    {
     "branch_in_git": false,
     "commission": "CE-02",
+    "engineering": true,
     "kind": "research",
     "last_used_at": "2026-12-06T05:17:59Z",
+    "purpose": "CE-02 rulings: CascadeLab 1.8.0 server receipt on the active build",
     "retired_at": "2026-12-06T05:23:58Z",
     "ws": "eng-ce02-r180"
    },
    {
     "branch_in_git": false,
     "commission": "CE-02",
+    "engineering": true,
     "kind": "research",
     "last_used_at": "2026-12-05T22:17:27Z",
+    "purpose": "CE-02 step 1 exit: selftest --lean in a fresh ordinary workspace, no manual step",
     "retired_at": "2026-12-06T00:43:32Z",
     "ws": "eng-ce02-s1"
    },
    {
     "branch_in_git": true,
     "commission": "CE-02",
+    "engineering": true,
     "kind": "research",
     "last_used_at": "2026-12-05T22:25:55Z",
+    "purpose": "CE-02 step 2 exit: receipt on 1.0.1, freshness current/unchecked checks",
     "retired_at": "2026-12-06T00:43:32Z",
     "ws": "eng-ce02-s2"
    },
    {
     "branch_in_git": true,
     "commission": "CE-02",
+    "engineering": true,
     "kind": "research",
     "last_used_at": "2026-12-05T22:47:24Z",
+    "purpose": "CE-02 step 2: 1.0.1 receipt at the PR head (after the traces fix)",
     "retired_at": "2026-12-06T00:43:33Z",
     "ws": "eng-ce02-s2b"
    },
    {
     "branch_in_git": false,
     "commission": "CE-02",
+    "engineering": true,
     "kind": "research",
     "last_used_at": "2026-12-05T22:33:36Z",
+    "purpose": "CE-02 step 3: selftest --lean --receipt with custody fields; cited declarations exist",
     "retired_at": "2026-12-05T22:37:13Z",
     "ws": "eng-ce02-s3"
    },
    {
     "branch_in_git": true,
     "commission": "CE-02",
+    "engineering": true,
     "kind": "research",
     "last_used_at": "2026-12-05T22:37:06Z",
+    "purpose": "CE-02 step 3 receipt after the subTest attribution fix",
     "retired_at": "2026-12-06T00:43:34Z",
     "ws": "eng-ce02-s3b"
    },
    {
     "branch_in_git": true,
     "commission": "CE-02",
+    "engineering": true,
     "kind": "research",
     "last_used_at": "2026-12-05T22:58:07Z",
+    "purpose": "CE-02 step 6: contract snapshot on 1.0.1 + full receipt at the step 4/6 head",
     "retired_at": "2026-12-06T00:43:35Z",
     "ws": "eng-ce02-s6new"
    },
    {
     "branch_in_git": true,
     "commission": "CE-02",
+    "engineering": true,
     "kind": "research",
     "last_used_at": "2026-12-05T23:00:56Z",
+    "purpose": "CE-02 step 6: contract snapshot on the superseded 1.0.0 build (N-r2) for the 1.0.0->1.0.1 review",
     "retired_at": "2026-12-06T00:43:35Z",
     "ws": "eng-ce02-s6old"
    },
    {
     "branch_in_git": true,
     "commission": "CE-02",
+    "engineering": true,
     "kind": "research",
     "last_used_at": "2026-12-05T23:21:59Z",
+    "purpose": "CE-02 step 7: generate oracle full-answer fixtures against N's parser",
     "retired_at": "2026-12-06T00:43:36Z",
     "ws": "eng-ce02-s7"
    },
    {
     "branch_in_git": false,
     "commission": "CE-02",
+    "engineering": true,
     "kind": "research",
     "last_used_at": "2026-12-05T23:21:21Z",
+    "purpose": "CE-02 step 8 exit: sandbox libraries import; B3-A06 and B3-A09 scripts run",
     "retired_at": "2026-12-06T00:43:43Z",
     "ws": "eng-ce02-s8"
    },
    {
     "branch_in_git": false,
     "commission": "CE-12",
+    "engineering": true,
     "kind": "research",
     "last_used_at": "2026-12-09T19:12:38Z",
+    "purpose": "CE-12 live check: cascadelab sql examples and selftest in the server sandbox",
     "retired_at": "2026-12-09T19:12:46Z",
     "ws": "eng-ce12-sql-check"
    },
    {
     "branch_in_git": false,
     "commission": "CE-16",
+    "engineering": true,
     "kind": "research",
     "last_used_at": "2026-12-10T13:54:20Z",
+    "purpose": "CE-16 live acceptance: queued checks under contention",
     "retired_at": "2026-12-10T14:19:43Z",
     "ws": "eng-ce16-accept"
    },
    {
     "branch_in_git": false,
     "commission": "CE-16",
+    "engineering": true,
     "kind": "research",
     "last_used_at": "2026-12-10T03:58:06Z",
+    "purpose": "CE-16 structural (shape) search over the served reference index: extraction, cost measurement",
     "retired_at": "2026-12-10T14:19:43Z",
     "ws": "eng-ce16-shape"
    },
    {
     "branch_in_git": true,
     "commission": "CE-18",
+    "engineering": true,
     "kind": "research",
     "last_used_at": "2026-12-10T17:44:53Z",
+    "purpose": "CE-18 engineering checks: tips examples, verifier regression, base-install probe",
     "retired_at": "2026-12-10T18:39:33Z",
     "ws": "eng-ce18-lead"
    },
    {
     "branch_in_git": false,
     "commission": "CE-19",
+    "engineering": true,
     "kind": "research",
     "last_used_at": "2026-12-10T23:37:44Z",
+    "purpose": "CE-19: capability evidence for shape search, compare_unfolded, dir compare, dir duplicates",
     "retired_at": "2026-12-11T01:57:11Z",
     "ws": "eng-ce19"
    },
    {
     "branch_in_git": false,
     "commission": "CE-19",
+    "engineering": true,
     "kind": "research",
     "last_used_at": "2026-12-10T23:44:31Z",
+    "purpose": "CE-19 critic-1: independent re-check of law-append conservativity for fsem",
     "retired_at": "2026-12-11T01:57:10Z",
     "ws": "eng-ce19t1-critic1"
    },
    {
     "branch_in_git": false,
     "commission": "CE-19",
+    "engineering": true,
     "kind": "research",
     "last_used_at": "2026-12-10T23:43:35Z",
+    "purpose": "CE-19 trial: fsem conservativity under appending laws",
     "retired_at": "2026-12-11T01:57:11Z",
     "ws": "eng-ce19t1-lawappend"
    },
    {
     "branch_in_git": false,
     "commission": "CE-19",
+    "engineering": true,
     "kind": "research",
     "last_used_at": "2026-12-10T23:49:00Z",
+    "purpose": "CE-19 trial: fsem conservative under appending laws",
     "retired_at": "2026-12-11T01:56:59Z",
     "ws": "eng-ce19t2-lawsappend"
    },
    {
     "branch_in_git": false,
     "commission": "CE-19",
+    "engineering": true,
     "kind": "research",
     "last_used_at": "2026-12-10T23:48:49Z",
+    "purpose": "CE-19 critic-2: independent re-check of LawsAppendConservative",
     "retired_at": "2026-12-11T01:57:09Z",
     "ws": "eng-ce19t2-lawsappend-critic"
    },
    {
     "branch_in_git": false,
     "commission": "CE-25",
+    "engineering": true,
     "kind": "research",
     "last_used_at": "2026-12-16T14:53:21Z",
+    "purpose": "CE-25 Stage I: one bounded joint-build check of nine cited experimental files from four families",
     "retired_at": "2026-12-16T14:56:52Z",
     "ws": "eng-ce25-joint"
    },
    {
     "branch_in_git": false,
     "commission": "CE-32",
+    "engineering": true,
     "kind": "research",
     "last_used_at": "2026-12-17T02:44:53Z",
+    "purpose": "CE-32 engineer-2: probe the python_script sandbox for what memory.py revision needs (no Git, writable tree). Short-lived.",
     "retired_at": "2026-12-17T02:44:58Z",
     "ws": "eng-ce32-rev-probe"
    },
    {
     "branch_in_git": false,
     "commission": "CE-32",
+    "engineering": true,
     "kind": "research",
     "last_used_at": "2026-12-17T02:40:08Z",
+    "purpose": "CE-32 trial: a small real revision of the matching subject, interrupted, examined and finished by a successor. Engineering test of the revision tool; no card is written.",
     "retired_at": "2026-12-17T02:49:36Z",
     "ws": "eng-ce32-trial"
    },
    {
     "branch_in_git": false,
     "commission": "CE-35",
+    "engineering": true,
     "kind": "research",
     "last_used_at": "2026-12-17T05:30:04Z",
+    "purpose": "CE-35 engineer-6: try memory.py sources and changes in a Lab job (read-only commands), then retire",
     "retired_at": "2026-12-17T05:30:08Z",
     "ws": "eng-ce35-sources"
    },
    {
     "branch_in_git": true,
     "commission": null,
+    "engineering": true,
     "kind": "research",
     "last_used_at": "2026-12-07T20:36:58Z",
+    "purpose": "engineering #245: CascadeLab 1.12.0 DeclTrace fixes",
     "retired_at": "2026-12-07T20:46:22Z",
     "ws": "eng-decltrace"
    },
    {
     "branch_in_git": false,
     "commission": null,
+    "engineering": true,
     "kind": "research",
     "last_used_at": "2026-12-06T14:53:00Z",
+    "purpose": "Engineering: check the repaired dependency probes compile and answer correctly on the 1.0.0+lean4.35.0 build (decision sheet \u00a72.1)",
     "retired_at": "2026-12-06T15:38:10Z",
     "ws": "eng-deptrace-v100"
    },
    {
     "branch_in_git": true,
     "commission": null,
+    "engineering": true,
     "kind": "research",
     "last_used_at": "2026-12-06T16:11:23Z",
+    "purpose": "Engineering: develop and test the B2 position and B3 duplicate instruments (next Lab release) on 1.0.1",
     "retired_at": "2026-12-08T17:12:54Z",
     "ws": "eng-dup"
    },
    {
     "branch_in_git": true,
     "commission": null,
+    "engineering": true,
     "kind": "research",
     "last_used_at": "2026-12-06T16:31:54Z",
+    "purpose": "Engineering: run the B2 position and B3 duplicate instruments on 1.0.1 (duplicate report)",
     "retired_at": "2026-12-06T16:38:42Z",
     "ws": "eng-dup2"
    },
    {
     "branch_in_git": true,
     "commission": null,
+    "engineering": true,
     "kind": "research",
     "last_used_at": "2026-12-06T17:02:39Z",
+    "purpose": "engineering B2/B3: Lab tests and fixtures for dir position / dir duplicates (#236)",
     "retired_at": "2026-12-06T17:36:34Z",
     "ws": "eng-dup3"
    },
    {
     "branch_in_git": false,
     "commission": null,
+    "engineering": true,
     "kind": "research",
     "last_used_at": "2026-12-05T21:38:40Z",
+    "purpose": "Engineering assessment (read-only): run CascadeLab selftest under 1.0.1 for the instrument-custody feasibility report. Retire after.",
     "retired_at": "2026-12-05T21:41:41Z",
     "ws": "eng-instr-assess"
    },
    {
     "branch_in_git": true,
     "commission": null,
+    "engineering": true,
     "kind": "research",
     "last_used_at": "2026-12-04T03:46:56Z",
+    "purpose": "ENG: test CascadeLab 1.1.1 (foundation follows active_release) inside a server job; synthetic, no bank",
     "retired_at": "2026-12-04T04:04:36Z",
     "ws": "eng-lab-111"
    },
    {
     "branch_in_git": false,
     "commission": null,
+    "engineering": true,
     "kind": "research",
     "last_used_at": "2026-12-05T22:31:08Z",
+    "purpose": "Engineering: confirm #185 (lake check refused in research workspaces). Retire after.",
     "retired_at": "2026-12-05T22:32:25Z",
     "ws": "eng-lake-185"
    },
    {
     "branch_in_git": false,
     "commission": null,
+    "engineering": true,
     "kind": "research",
     "last_used_at": "2026-12-05T15:16:00Z",
+    "purpose": "engineering: do LIB-P01's Lean files compile on 1.0.1 (blocks #98's research CI)",
     "retired_at": "2026-12-05T15:41:10Z",
     "ws": "eng-libp01-101"
    },
    {
     "branch_in_git": false,
     "commission": null,
+    "engineering": true,
     "kind": "research",
     "last_used_at": "2026-12-09T20:16:23Z",
+    "purpose": "Engineering: verify a two-module local-import Lean check works in a workspace started from main (replacing the e2e's dependence on research/book-iii files)",
     "retired_at": "2026-12-09T20:16:25Z",
     "ws": "eng-main-base-check"
    },
    {
     "branch_in_git": false,
     "commission": null,
+    "engineering": true,
     "kind": "research",
     "last_used_at": "2026-12-10T13:10:31Z",
+    "purpose": "Engineering: reproduce permission fault reading Mathlib .hash files",
     "retired_at": "2026-12-10T13:38:32Z",
     "ws": "eng-mathlib-hash"
    },
    {
     "branch_in_git": false,
     "commission": null,
+    "engineering": true,
     "kind": "release",
     "last_used_at": "2026-12-07T20:14:23Z",
+    "purpose": "engineering D2: measure a cold release build of Cascade main (never published; retired after)",
     "retired_at": "2026-12-07T20:31:30Z",
     "ws": "eng-modeb-measure"
    },
    {
     "branch_in_git": false,
     "commission": null,
+    "engineering": true,
     "kind": "research",
     "last_used_at": "2026-12-04T15:47:19Z",
+    "purpose": "Engineering: can lake check's own bwrap start inside the job sandbox? (handoff item 1b; lead engineer, 4 Dec)",
     "retired_at": "2026-12-05T14:18:52Z",
     "ws": "eng-native-check"
    },
    {
     "branch_in_git": false,
     "commission": null,
+    "engineering": true,
     "kind": "research",
     "last_used_at": "2026-12-06T19:33:33Z",
+    "purpose": "engineering: confirm CascadeLab 1.11.0 freshness on research/book-iii after #257",
     "retired_at": "2026-12-06T19:33:36Z",
     "ws": "eng-postsync"
    },
    {
     "branch_in_git": false,
     "commission": null,
+    "engineering": true,
     "kind": "research",
     "last_used_at": "2026-12-07T20:46:25Z",
+    "purpose": "engineering: confirm CascadeLab 1.12.0 on research/book-iii after #271",
     "retired_at": "2026-12-07T20:46:28Z",
     "ws": "eng-postsync2"
    },
    {
     "branch_in_git": false,
     "commission": null,
+    "engineering": true,
     "kind": "research",
     "last_used_at": "2026-12-05T14:24:51Z",
+    "purpose": "engineering: do #6/#7's preserved Lean files compile on 1.0.1",
     "retired_at": "2026-12-05T15:41:11Z",
     "ws": "eng-pr67-101"
    },
    {
     "branch_in_git": false,
     "commission": null,
+    "engineering": true,
     "kind": "research",
     "last_used_at": "2026-12-10T01:06:00Z",
+    "purpose": "Read-only probe: which Python packages the experiment sandbox has (informal; retire after)",
     "retired_at": "2026-12-10T01:06:03Z",
     "ws": "eng-probe-1209"
    },
    {
     "branch_in_git": false,
     "commission": null,
+    "engineering": true,
     "kind": "research",
     "last_used_at": "2026-12-06T12:48:50Z",
+    "purpose": "CascadeLab 1.8.1 server receipt (issue #215 follow-through)",
     "retired_at": "2026-12-06T13:46:56Z",
     "ws": "eng-r181"
    },
    {
     "branch_in_git": false,
     "commission": null,
+    "engineering": true,
     "kind": "research",
     "last_used_at": "2026-12-06T13:22:46Z",
+    "purpose": "CascadeLab 1.9.0 server receipt (issue #216 follow-through)",
     "retired_at": "2026-12-06T13:46:58Z",
     "ws": "eng-r190"
    },
    {
     "branch_in_git": true,
     "commission": null,
+    "engineering": true,
     "kind": "research",
     "last_used_at": "2026-12-06T15:05:42Z",
+    "purpose": "Engineering: exercise the deploy-step-55 reference index generation (decision sheet D1) on the 1.0.1 build",
     "retired_at": "2026-12-06T15:38:08Z",
     "ws": "eng-refindex"
    },
    {
     "branch_in_git": false,
     "commission": null,
+    "engineering": true,
     "kind": "research",
     "last_used_at": "2026-12-06T15:06:49Z",
+    "purpose": "Engineering: exercise the deploy-step-55 reference index generation (decision sheet D1), with the module-exclusion fix",
     "retired_at": "2026-12-06T15:38:09Z",
     "ws": "eng-refindex2"
    },
    {
     "branch_in_git": true,
     "commission": null,
+    "engineering": true,
     "kind": "research",
     "last_used_at": "2026-12-06T15:12:41Z",
+    "purpose": "Engineering: build the served reference index from the deploy code and query it with the gateway's reader (decision sheet D1)",
     "retired_at": "2026-12-06T15:38:10Z",
     "ws": "eng-refindex3"
    },
    {
     "branch_in_git": false,
     "commission": null,
+    "engineering": true,
     "kind": "release",
     "last_used_at": "2026-12-05T14:46:37Z",
+    "purpose": "E3: first full release_check, measuring time and memory against the 6G job limit (never published)",
     "retired_at": "2026-12-05T14:48:58Z",
     "ws": "eng-release-trial"
    },
    {
     "branch_in_git": false,
     "commission": null,
+    "engineering": true,
     "kind": "research",
     "last_used_at": "2026-12-05T01:00:17Z",
+    "purpose": "engineering: does RESEARCH/SecondAssemblyRecovery compile on 1.0.1 (blocks #162's research CI)",
     "retired_at": "2026-12-05T14:18:54Z",
     "ws": "eng-sar-101"
    },
    {
     "branch_in_git": false,
     "commission": null,
+    "engineering": true,
     "kind": "research",
     "last_used_at": "2026-12-09T18:13:38Z",
+    "purpose": "Engineering probe: does the python_script sandbox support sqlite3 for toy relational databases? Retired after.",
     "retired_at": "2026-12-09T18:13:43Z",
     "ws": "eng-sqlite-probe"
    },
    {
     "branch_in_git": false,
     "commission": null,
+    "engineering": true,
     "kind": "research",
     "last_used_at": "2026-12-10T02:00:04Z",
+    "purpose": "Engineering analysis: read-only probes of dir index shape and pattern-search feasibility (no Mathlib-scale builds)",
     "retired_at": "2026-12-10T02:03:33Z",
     "ws": "eng-structural-probe"
    },
    {
     "branch_in_git": false,
     "commission": null,
+    "engineering": true,
     "kind": "research",
     "last_used_at": "2026-12-09T17:42:45Z",
+    "purpose": "Engineering demonstration of research_between/partners/changes and discovery views (9 Dec 2026); holds the fresh session's result JSON and teacher route; retire when the demonstration is delivered",
     "retired_at": "2026-12-09T17:45:36Z",
     "ws": "eng-structure-demo"
    },
    {
     "branch_in_git": false,
     "commission": null,
+    "engineering": true,
     "kind": "research",
     "last_used_at": "2026-12-06T17:06:22Z",
+    "purpose": "engineering: check CascadeLab 1.10.0 freshness on the research/book-iii sync (#257)",
     "retired_at": "2026-12-06T17:06:26Z",
     "ws": "eng-sync1100"
    },
    {
     "branch_in_git": false,
     "commission": null,
+    "engineering": false,
     "kind": "research",
     "last_used_at": "2026-12-06T01:04:47Z",
+    "purpose": "",
     "retired_at": "2026-12-06T01:14:29Z",
     "ws": "formal-adjacency"
    },
    {
     "branch_in_git": false,
     "commission": null,
+    "engineering": false,
     "kind": "research",
     "last_used_at": "2026-12-06T01:05:37Z",
+    "purpose": "",
     "retired_at": "2026-12-06T01:14:30Z",
     "ws": "formal-placed-exists"
    },
    {
     "branch_in_git": false,
     "commission": "RR-18",
+    "engineering": false,
     "kind": "research",
     "last_used_at": "2026-12-10T20:09:39Z",
+    "purpose": "RR-18 item 3: test whether the no_hp_contingency docstring on lab/rr15-a08 can be corrected",
     "retired_at": "2026-12-10T20:22:25Z",
     "ws": "formal-rr18-a08-docfix"
    },
    {
     "branch_in_git": false,
     "commission": null,
+    "engineering": false,
     "kind": "research",
     "last_used_at": "2026-12-06T01:06:46Z",
+    "purpose": "Lexicographer RESOLVE: check B3-A04 Lean behind bearer/blob claims (informal, read-only)",
     "retired_at": "2026-12-06T01:14:31Z",
     "ws": "lex-a04"
    },
    {
     "branch_in_git": false,
     "commission": null,
+    "engineering": false,
     "kind": "research",
     "last_used_at": "2026-12-06T01:07:34Z",
+    "purpose": "Lexicographer trial: Lean probes for the bearers-are-not-blobs ruling (informal, no records)",
     "retired_at": "2026-12-06T01:14:31Z",
     "ws": "lex-trial-bearer"
    },
    {
     "branch_in_git": false,
     "commission": null,
+    "engineering": false,
     "kind": "research",
     "last_used_at": "2026-12-06T01:08:20Z",
+    "purpose": "Lexicographer trial: separating inferences for senses of \"route agreement\" (informal, no commission)",
     "retired_at": "2026-12-06T01:14:32Z",
     "ws": "lex-trial-route"
    },
    {
     "branch_in_git": true,
     "commission": null,
+    "engineering": false,
     "kind": "research",
     "last_used_at": "2026-12-06T01:09:04Z",
+    "purpose": "LIB-P01 pilot bridge: coarsest stable refinement vs bisimilarity vs Book I agreement",
     "retired_at": "2026-12-06T01:14:33Z",
     "ws": "lib-p01"
    },
    {
     "branch_in_git": true,
     "commission": null,
+    "engineering": false,
     "kind": "research",
     "last_used_at": "2026-12-06T01:09:33Z",
+    "purpose": "Publish CascadeLibrary public-tier registry (57 source records) via library_export",
     "retired_at": "2026-12-06T01:14:33Z",
     "ws": "library-export"
    },
    {
     "branch_in_git": false,
     "commission": "CE-99",
+    "engineering": true,
     "kind": "release",
     "last_used_at": "2026-12-10T00:42:39Z",
+    "purpose": "#251 live exercise: one clean release_check, then one with a planted sorry (sorry counter + rules). Retire after.",
     "retired_at": "2026-12-10T00:55:13Z",
     "ws": "modeb-live-251"
    },
    {
     "branch_in_git": false,
     "commission": null,
+    "engineering": false,
     "kind": "research",
     "last_used_at": "2026-12-06T05:15:06Z",
+    "purpose": "Scratch: read-only test of observability instrument",
     "retired_at": "2026-12-06T05:18:31Z",
     "ws": "obs-scratch-1206"
    },
    {
     "branch_in_git": false,
     "commission": null,
+    "engineering": false,
     "kind": "research",
     "last_used_at": "2026-12-13T14:24:32Z",
+    "purpose": "Informal role design. Compare exact route queries on incomplete networks in a disposable SQL fixture. No publication or commission.",
     "retired_at": "2026-12-13T14:28:47Z",
     "ws": "phasec-route-probe"
    },
    {
     "branch_in_git": false,
     "commission": null,
+    "engineering": false,
     "kind": "research",
     "last_used_at": "2026-12-04T20:11:36Z",
+    "purpose": "Long workspace identity infrastructure test",
     "retired_at": "2026-12-04T20:11:47Z",
     "ws": "recovery-infra-a09-1204-long-aa"
    },
    {
     "branch_in_git": false,
     "commission": null,
+    "engineering": false,
     "kind": "research",
     "last_used_at": "2026-12-04T20:12:44Z",
+    "purpose": "Similar 31-character workspace identity test",
     "retired_at": "2026-12-04T20:16:15Z",
     "ws": "recovery-infra-a09-1204-long-ab"
    },
    {
     "branch_in_git": true,
     "commission": null,
+    "engineering": false,
     "kind": "research",
     "last_used_at": "2026-12-04T20:07:16Z",
+    "purpose": "Disposable long-name synchronization test",
     "retired_at": "2026-12-04T20:07:25Z",
     "ws": "recovery-infra-a09-1204-sync-aa"
    },
    {
     "branch_in_git": false,
     "commission": null,
+    "engineering": false,
     "kind": "research",
     "last_used_at": "2026-12-04T19:58:43Z",
+    "purpose": "Temporary infrastructure regression checks for B3-A09 recovery",
     "retired_at": "2026-12-04T20:00:04Z",
     "ws": "rr-a09-verify-1204"
    },
    {
     "branch_in_git": false,
     "commission": null,
+    "engineering": false,
     "kind": "research",
     "last_used_at": "2026-12-04T17:21:20Z",
+    "purpose": "Test source reading and retrieval on isolated fixtures",
     "retired_at": "2026-12-05T14:18:51Z",
     "ws": "rr-source-test"
    },
    {
     "branch_in_git": false,
     "commission": null,
+    "engineering": false,
     "kind": "research",
     "last_used_at": "2026-12-04T17:18:45Z",
+    "purpose": "Isolated research recovery retrieval regression tests",
     "retired_at": "2026-12-05T14:18:50Z",
     "ws": "rr-test"
    },
    {
     "branch_in_git": false,
     "commission": "RR-12",
+    "engineering": false,
     "kind": "research",
     "last_used_at": "2026-12-06T15:09:52Z",
+    "purpose": "RR-12 archivist-3: capabilities lookup for historical-share promotion decisions",
     "retired_at": "2026-12-06T15:14:31Z",
     "ws": "rr12-arch3"
    },
    {
     "branch_in_git": false,
     "commission": null,
+    "engineering": false,
     "kind": "research",
     "last_used_at": "2026-12-04T16:38:34Z",
+    "purpose": "Isolated regression test for research declaration metadata retrieval; no changes to live memory.",
     "retired_at": "2026-12-05T14:18:52Z",
     "ws": "rs-decl-test"
    },
    {
     "branch_in_git": false,
     "commission": null,
+    "engineering": false,
     "kind": "research",
     "last_used_at": "2026-12-04T22:34:36Z",
+    "purpose": "Migration follow-through 1.0.0 -> 1.0.1: baseline of the research Lean sweep on the old build (read-only; informal; retire after)",
     "retired_at": "2026-12-05T14:18:53Z",
     "ws": "sweep-100-base"
    },
    {
     "branch_in_git": false,
     "commission": null,
+    "engineering": false,
     "kind": "research",
     "last_used_at": "2026-12-05T12:45:09Z",
+    "purpose": "Migration follow-through 1.0.0 -> 1.0.1: research Lean sweep on the new ordinary build (read-only; informal)",
     "retired_at": "2026-12-05T14:18:53Z",
     "ws": "sweep-101"
    },
    {
     "branch_in_git": false,
     "commission": null,
+    "engineering": false,
     "kind": "research",
     "last_used_at": "2026-12-06T01:10:31Z",
+    "purpose": "Read-only terminology sweep: homonym probes via lean_snippet",
     "retired_at": "2026-12-06T01:14:34Z",
     "ws": "sweep-hom"
    },
    {
     "branch_in_git": false,
     "commission": null,
+    "engineering": false,
     "kind": "research",
     "last_used_at": "2026-12-06T01:10:36Z",
+    "purpose": "read-only terminology sweep: synonym probes",
     "retired_at": "2026-12-06T01:14:35Z",
     "ws": "sweep-syn"
    },
    {
     "branch_in_git": false,
     "commission": null,
+    "engineering": false,
     "kind": "research",
     "last_used_at": "2026-12-12T14:47:36Z",
+    "purpose": "Informal Phase C design trial for Will. Check the finite valve model and named withdrawal. No commission or publication.",
     "retired_at": "2026-12-12T14:48:25Z",
     "ws": "valve-inquiry-trial"
    }

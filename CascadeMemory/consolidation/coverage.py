@@ -99,7 +99,8 @@ def render():
                  f"above; the other {ws['retired']['count'] - ws['retired']['published_branch_in_git']} were never "
                  "published or their branch is gone, and whatever Lean they held was not read "
                  f"({ws['retired'].get('research_without_branch_in_git')} of these are research workspaces that are not "
-                 "an engineering commission's; each is listed in `population.workspaces.json`)."
+                 f"an engineering commission's, {len(ws['retired'].get('preserved_in_git') or [])} of which CE-02 "
+                 "preserved under `COMMISSIONS/CE-02/preserved/`; each is listed in `population.workspaces.json`)."
                  if ws["retired"].get("published_branch_in_git") is not None else ""),
               "- Inside an examined workspace, the excluded groups were not entered (a workspace's edits to "
               "`CascadeLab/`, `CascadeMemory/Corpus/`, `sources/` and the like are not in this account), and "
@@ -140,6 +141,13 @@ def render():
               f"options), {c.get('earlier', 0)} earlier (nothing the chosen version lacks), "
               f"{c.get('divergent', 0)} divergent. Each divergent version is in the tree beside the chosen file; "
               "none was merged.", ""]
+        wv = alt.get("workspace_versions") or {}
+        if wv:
+            n = sum(len(v) for v in wv.values())
+            L += [f"Workspace versions of a path the tree holds: {n} on {len(wv)} paths ("
+                  + ", ".join(f"{v} {k.replace('_', ' ')}" for k, v in sorted(c.get("workspace_versions", {}).items()))
+                  + "); the divergent ones are the `__ws_` files in the table of added files above, unless another "
+                  "workspace's placed version already holds all of theirs.", ""]
         rows = []
         for path, r in sorted(alt["paths"].items()):
             for a in r["alternates"]:
@@ -241,7 +249,8 @@ def render():
                  if ws["retired"].get("published_branch_in_git") is not None else ""),
               f"- {c['not_reached']} live workspaces not reached, {c['unreadable']} unreadable, {c['not_walked']} "
               f"release workspace not walked; {c['lean_files_unreadable']} `.lean` files that a walk found and a read refused.",
-              "- In every workspace: the excluded groups, build directories, and every file that is not `.lean`."]
+              "- In every workspace: the excluded groups, build directories, and every file that is not `.lean`.",
+              f"- Any workspace created, and any file written, after the sweep (listing read {ws['listing'].get('read_at')})."]
     if inp:
         ex = inp["experimental_index"]
         L += [f"- The pre-Lab archive ZIPs ({sum(a['citations'] for a in inp['archive_citations'])} citations, "

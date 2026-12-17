@@ -10,6 +10,16 @@
                                              chosen file; write alternates.json
     sources.py results                       fold the local build's result for every added file into both JSON files
 
+    sources.py citations --objects F --status F [--cards-out F]
+                                             what the cards cite and what the server's experimental index could not
+                                             compile, as coverage.inputs.json (from CE-35's objects.json for a memory
+                                             snapshot and a saved `status` reply)
+    sources.py added                         the files this stage added to the tree
+
+To rerun: workspaces, sweep, citations --cards-out C, include --cards C, alternates,
+`tree.py build --only $(sources.py added)`, results, then coverage.py. `results` reads the build's STATUS.json
+from $CASCADE_CONSOLIDATION_BUILD, as tree.py does.
+
 Only `workspaces` and `sweep` use the network, and they only read: workspace_list, file_list, file_read (and
 `status`, `research_get`, `sweep_candidates(state="all")`, which nothing here marks). A workspace's last-use time is
 not moved by a listing or a read (gateway `core.read_file`, `core.list_dir`). Credentials are the session proxy's
@@ -365,8 +375,6 @@ def _head(line):
         if word in MODIFIER:
             rest, seen_modifier = rest[len(word):], True
             continue
-        if word == "class" and rest[len(word):].lstrip().startswith(("inductive", "abbrev")):
-            return "class", rest[len(word):].lstrip().split(None, 1)[-1] if " " in rest[len(word):].strip() else ""
         if word in DECL or word in NOTATION:
             return word, rest[len(word):]
         if word in CONTEXT or rest.startswith("#") or word.startswith("#"):
@@ -436,6 +444,8 @@ def declarations(text):
         full = squash("\n".join(body))
         # the declared name: the first name after the keyword (skipping attribute and priority brackets)
         after = re.split(r"\b%s\b" % re.escape(kind), "\n".join(body), maxsplit=1)[-1].lstrip()
+        if kind == "class" and after.startswith(("inductive ", "abbrev ")):
+            after = after.split(None, 1)[1]
         while after.startswith(("(priority", "(prio", "@[", "(name")) and kind == "instance":
             after = after[after.index(")" if after[0] == "(" else "]") + 1:].lstrip()
         m = _NAME.match(after) if kind in DECL and kind != "example" else None
@@ -805,9 +815,12 @@ def include(sweep_dir=SWEEP, root=ROOT, pop_path=POPULATION, out_path=WORKSPACES
                     "research_without_branch_in_git": sum(
                         1 for w in retired if (w.get("kind") or "research") == "research"
                         and not engineering(w) and w.get("branch") not in pop.get("refs", {})),
+                    "preserved_in_git": sorted(w["ws"] for w in retired if any(
+                        p.startswith(f"COMMISSIONS/CE-02/preserved/{w['ws']}/") for p in pop["files"])),
                     "workspaces": [{"ws": w["ws"], "kind": w.get("kind") or "research",
                                     "commission": w.get("commission"), "retired_at": w.get("retired_at"),
-                                    "last_used_at": w.get("last_used_at"),
+                                    "last_used_at": w.get("last_used_at"), "purpose": w.get("purpose"),
+                                    "engineering": bool(engineering(w)),
                                     "branch_in_git": w.get("branch") in pop.get("refs", {})}
                                    for w in sorted(retired, key=lambda w: w["ws"])],
                     "published_branch_in_git": sum(1 for w in retired if w.get("branch") in pop.get("refs", {}))},
@@ -849,9 +862,11 @@ def ref_tree(ref):
     return files
 
 
-def alternates(root=ROOT, pop_path=POPULATION, out_path=ALTERNATES_JSON, write=True):
-    """Classify every alternate version against the chosen one; add each divergent alternate beside the chosen file."""
+def alternates(root=ROOT, pop_path=POPULATION, out_path=ALTERNATES_JSON, write=True, ws_path=None):
+    """Classify every alternate version against the chosen one; add each divergent alternate beside the chosen file.
+    Workspace versions of a tree path, which `include` compared and placed, are listed with them."""
     pop = read_json(pop_path)
+    origin_of = {T.moved(p): p for p in pop["files"]}
     previous = read_json(out_path) if pathlib.Path(out_path).is_file() else {"paths": {}}
     rows, added = {}, {}          # added: (path, blob) -> successor path
     for path in sorted(pop["files"]):
@@ -895,6 +910,16 @@ def alternates(root=ROOT, pop_path=POPULATION, out_path=ALTERNATES_JSON, write=T
                 dest = root / a["successor"]
                 dest.parent.mkdir(parents=True, exist_ok=True)
                 dest.write_text(text, encoding="utf-8")
+    # workspace versions of a path the tree already holds (placed and compared by `include`)
+    ws_versions = {}
+    if pathlib.Path(ws_path or WORKSPACES_JSON).is_file():
+        for e in read_json(ws_path or WORKSPACES_JSON)["files"]:
+            t = e.get("against_tree")
+            if t:
+                ws_versions.setdefault(origin_of.get(t["tree_path"], t["tree_path"]), []).append(
+                    {"workspace": e["workspace"], "path": e["path"], "sha256": e["sha256"],
+                     "last_used_at": e.get("last_used_at"), "successor": e.get("successor"),
+                     **{k: v for k, v in t.items() if k != "tree_path"}})
     counts = _count(a["class"] for r in rows.values() for a in r["alternates"])
     doc = {"schema": "CASCADE-CONSOLIDATION-ALTERNATES-1",
            "method": ("declarations compared by name and comment-free, whitespace-collapsed text (sources.py "
@@ -903,8 +928,10 @@ def alternates(root=ROOT, pop_path=POPULATION, out_path=ALTERNATES_JSON, write=T
                       "with the same statement), divergent (the alternate holds a declaration or a statement the "
                       "chosen file lacks; shape `superset` when the chosen file holds nothing the alternate lacks)"),
            "counts": {"paths": len(rows), "alternates": sum(len(r["alternates"]) for r in rows.values()), **counts,
-                      "added_to_tree": len(added)},
-           "paths": rows}
+                      "added_to_tree": len(added),
+                      "workspace_versions": _count(v["class"] for vs in ws_versions.values() for v in vs)},
+           "paths": rows,
+           "workspace_versions": dict(sorted(ws_versions.items()))}
     if "results" in previous:
         doc["results"] = previous["results"]
     if write:
