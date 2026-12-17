@@ -1,0 +1,54 @@
+# Decisions: Lean as the sole maintained mathematical source
+
+This file records what Will has settled, what remains for implementation, and what still needs his authorization. It accompanies [DESIGN.md](DESIGN.md), [IMPLEMENTATION.md](IMPLEMENTATION.md) and [INVENTORY.md](INVENTORY.md). The design was developed with Claude and reviewed with ChatGPT over 17 December 2026. On that day Will approved the destination architecture, the implementation sequence and the ten decisions below, together with the final corrections listed after them.
+
+**Principle.** The environment bears the cost of maintaining mathematical coherence so that investigators are free to investigate.
+
+## Settled decisions
+
+| # | Decision | Settled |
+|---|---|---|
+| 1 | Separate the commission registry from the card store | Yes. Choose the simplest architecture that establishes operational independence and recoverability; a separate service is not required (DESIGN §7). |
+| 2 | Open mathematics | `Cascade.Wanted` is the maintained representation of open mathematical statements. `proof_wanted` stays available as development scaffolding and is not tracked (DESIGN §9). |
+| 3 | Corpus | One coherent research corpus in `CascadeMemory/`, organized by mathematics, with mathematical module names, keeping the distinction between adopted foundation and corpus (DESIGN §3) |
+| 4 | Historical search | Deliberate, and separate from mathematical retrieval. A successor investigation cannot retrieve its own predecessors' lead openings, including through a specialist. Will, the commissioning companion where relevant, and authorized recovery and preservation work keep access. Unrelated inquiries follow the existing access, independence and exposure rules. Returns carry no archive or maintenance obligation (DESIGN §4, §5). |
+| 5 | Authored theorem readings | Eliminated. Authored text is limited to the necessary interpretation of primitives, modelling conventions and clarification of terminology. Ordinary proof comments stay (DESIGN §3). |
+| 6 | Revised guidance | Adopted after reconciliation with the mechanisms actually built. Until then it stays staged, not live. |
+| 7 | Freeze | The readiness conditions are approved. The switch and the freeze happen together once the conditions are demonstrated (DESIGN §7). |
+| 8 | Conversion spending | The mechanical conversion runs first, and representative families are measured, before Will is asked to authorize the full conversion spend (IMPLEMENTATION). |
+| 9 | Losses | Genuinely consequential losses come to Will as grouped decisions. Dispositions account for each part of a mixed record (DESIGN §12). |
+| 10 | The inherited store | Removed from the live environment after successful conversion and verification. Old public links resolve to a static archive that keeps the original access boundaries (DESIGN §7). |
+
+## Final corrections, settled with the decisions
+
+- **`Wanted` and discharge.** A proof of P discharges a hypothesis P. A proof of ¬P discharges a hypothesis ¬P. A refutation of P leaves theorems conditional on P valid: it establishes neither their conclusions nor the negations, and those results are kept for what they show would have followed. A proof under extra conditions is a conditional result. An equivalence between open statements answers neither. Structural matches are leads, and views assert only what the mathematics establishes (DESIGN §9).
+- **Evidential rule, deliberately refined.** A mathematical implication, an equivalence of definitions, or an impossibility or separation is established by proof, or by theorem and witness. Fidelity of a statement to the intended claim is a question of fidelity. Adequacy of a model to a class of situations needs independent case-bank draws and substantive independent review under the existing standard; a concluded sealed examination supplies the draws. That a situation satisfies the premises rests on evidence about that situation. Implementation needs implementation verification. Draws are not a prerequisite for purely mathematical questions. Mixed questions are resolved part by part. There is no new classification exercise or approval ceremony (DESIGN §9; staged `GUIDANCE/README.md#conclusions-and-resolution`).
+- **Specialists.** Ordinary contributions need no specialist. Consultations are optional, including the Migration Assistant for porting. Juries are available for consequential replacement in Phase C where wanted. ENACT keeps its established scope. Equivalence consolidation is required, and either the Lexicographer or an investigator able to do it may carry it out. The compaction stop with Archivist preservation remains an operational safeguard (DESIGN §5).
+- **Explanation.** Reference material is exact. Generated teaching material is traceable, with interpretation and assumptions distinguishable. Ordinary conversation is free. There is no sentence-level citation requirement. The requirement for mathematical representation concerns the maintained corpus (DESIGN §6).
+
+## Approved engineering plan
+
+The four commissions in [IMPLEMENTATION.md](IMPLEMENTATION.md#the-four-commissions) are approved as the engineering plan, subject to the actual commission numbering and CE-36's final integrated state:
+
+- **CE-37:** commission registry;
+- **CE-38:** coherent corpus;
+- **CE-39:** permanent mechanisms and instruction revision;
+- **CE-40:** transition.
+
+**No commission has been issued.**
+
+## Still to be authorized by Will
+
+| When | What |
+|---|---|
+| Opening each commission | Its issue and brief |
+| During CE-37, CE-38 and CE-39 | Merging guidance, specialist definitions and infrastructure changes under ENGINEERING.md §5. Any proposed foundation change, and any adoption. |
+| Before the switch | Confirmation that readiness has been demonstrated. Activation of the staged instructions, including the account copies of the phase skills. The freeze. |
+| After the mechanical conversion and representative families | The full conversion spend |
+| During conversion | Grouped decisions on consequential losses |
+| After verification | Removal of the inherited store from the live environment |
+
+## Not decided here
+
+- The environment renames in DESIGN §13 remain open and are not part of this work.
+- Phase D has entry instructions in the staged guidance, borrowing the Phase A skill's start and stop arrangements until it has a skill of its own. Opening Phase D is a separate decision.
