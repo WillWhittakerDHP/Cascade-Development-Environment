@@ -6,7 +6,7 @@ import Research.A007.Joint
 Research Lean, commission A008 (formalizer-2). Not part of any release.
 
 A *left side* is a relation `L : U → T → Prop` (reading `u`, separator value `t`); a *partner* is
-`R : T → V → Prop`; the joint field is the composition `comp L R`. Two left sides are
+`R : T → V → Prop`; the joint field is the composition `Relation.Comp L R`. Two left sides are
 `P`-equivalent when they compose to the same field with every partner in `P`.
 
 1. `pequiv_iff_profileEq`: `P`-equivalence is equality of hitting profiles on `Tests P`;
@@ -30,13 +30,13 @@ section Basic
 
 variable {U T V : Type*}
 
-/-- Relational composition `L ; R`. -/
-def comp (L : U → T → Prop) (R : T → V → Prop) : U → V → Prop :=
-  fun u v => ∃ t, L u t ∧ R t v
+/-! Relational composition `L ; R` is Mathlib's `Relation.Comp`
+(`Relation.Comp L R u v ↔ ∃ t, L u t ∧ R t v`); this file formerly carried
+its own copy `comp` (and its own `comp_assoc`, now `Relation.comp_assoc`). -/
 
 /-- `P`-equivalence of left sides: equal composition with every partner in `P`. -/
 def PEquiv (P : Set (T → V → Prop)) (L L' : U → T → Prop) : Prop :=
-  ∀ R ∈ P, comp L R = comp L' R
+  ∀ R ∈ P, Relation.Comp L R = Relation.Comp L' R
 
 /-- The test sets of a partner class: the fibres `{t | R t v}`, `R ∈ P`, `v : V`. -/
 def Tests (P : Set (T → V → Prop)) : Set (Set T) :=
@@ -55,7 +55,7 @@ def UnionClosure (𝒮 : Set (Set T)) : Set (Set T) :=
   {S | ∃ F ⊆ 𝒮, S = ⋃₀ F}
 
 theorem comp_iff_hits (L : U → T → Prop) (R : T → V → Prop) (u : U) (v : V) :
-    comp L R u v ↔ Hits L u {t | R t v} :=
+    Relation.Comp L R u v ↔ Hits L u {t | R t v} :=
   ⟨fun ⟨t, h1, h2⟩ => ⟨t, h2, h1⟩, fun ⟨t, h2, h1⟩ => ⟨t, h1, h2⟩⟩
 
 /-- **Test-set characterization.** `L ~P L'` iff, for every reading `u` and every test set
@@ -176,10 +176,10 @@ section A007Bridge
 
 variable {T U V : Type}
 
-/-- A007's set-of-pairs composition is this file's `comp`, read through membership. -/
+/-- A007's set-of-pairs composition is Mathlib's `Relation.Comp`, read through membership. -/
 theorem a007_comp_iff (RL : Set (T × U)) (RR : Set (T × V)) (u : U) (v : V) :
     (u, v) ∈ Research.A007.comp RL RR ↔
-      comp (fun u t => (t, u) ∈ RL) (fun t v => (t, v) ∈ RR) u v :=
+      Relation.Comp (fun u t => (t, u) ∈ RL) (fun t v => (t, v) ∈ RR) u v :=
   Iff.rfl
 
 /-- A007's minimality, as a corollary of `pequiv_univ_iff_eq`: two left interface relations give
@@ -237,7 +237,7 @@ theorem L1_pequiv_L2_const : PEquiv Pconst L1 L2 := by
   rintro R ⟨c, hc⟩
   funext u v
   apply propext
-  simp only [comp, hc, L1, L2]
+  simp only [Relation.Comp, hc, L1, L2]
   constructor
   · rintro ⟨_, -, h⟩
     exact ⟨!u, by simp, h⟩
@@ -245,7 +245,7 @@ theorem L1_pequiv_L2_const : PEquiv Pconst L1 L2 := by
     exact ⟨u, rfl, h⟩
 
 /-- (2b) `R0` distinguishes them: `(false, true)` is in `L1 ; R0`, not in `L2 ; R0`. -/
-theorem R0_separates : comp L1 R0 false true ∧ ¬ comp L2 R0 false true := by
+theorem R0_separates : Relation.Comp L1 R0 false true ∧ ¬ Relation.Comp L2 R0 false true := by
   refine ⟨⟨false, rfl, rfl, rfl⟩, ?_⟩
   rintro ⟨t, h1, h2, -⟩
   subst h2
@@ -270,7 +270,7 @@ variable {C C' U T V : Type*}
 `D' ∈ 𝒟'`, partner `R ∈ P`. -/
 def IEquiv (𝒟 : Set (Set C)) (𝒟' : Set (Set C')) (P : Set (Set C' → T → V → Prop))
     (L L' : Set C → U → T → Prop) : Prop :=
-  ∀ D ∈ 𝒟, ∀ D' ∈ 𝒟', ∀ R ∈ P, comp (L D) (R D') = comp (L' D) (R D')
+  ∀ D ∈ 𝒟, ∀ D' ∈ 𝒟', ∀ R ∈ P, Relation.Comp (L D) (R D') = Relation.Comp (L' D) (R D')
 
 /-- The partners `R D'` with `R ∈ P`, `D' ∈ 𝒟'`. -/
 def Flat (𝒟' : Set (Set C')) (P : Set (Set C' → T → V → Prop)) : Set (T → V → Prop) :=
@@ -295,7 +295,7 @@ theorem iequiv_iff_profileEq (𝒟 : Set (Set C)) (𝒟' : Set (Set C'))
 /-- Indexed equivalence (one withdrawal `D` applied to both sides, `C' = C`). -/
 def JEquiv (𝒟 : Set (Set C)) (P : Set (Set C → T → V → Prop))
     (L L' : Set C → U → T → Prop) : Prop :=
-  ∀ D ∈ 𝒟, ∀ R ∈ P, comp (L D) (R D) = comp (L' D) (R D)
+  ∀ D ∈ 𝒟, ∀ R ∈ P, Relation.Comp (L D) (R D) = Relation.Comp (L' D) (R D)
 
 /-- **Joint withdrawal: indexed equivalence is profile equality at each `D` on the tests of the
 partners as they stand at `D`.** -/
@@ -349,7 +349,7 @@ theorem withdrawal_breaks_antitone :
     rw [Set.mem_singleton_iff.1 hD, h0]
   · intro h
     have := congrFun (congrFun (h {()} rfl ∅ rfl Rsing rfl) ()) ()
-    have h2 : comp (W2 {()}) (Rsing ∅) () () := ⟨false, Or.inl rfl, rfl⟩
+    have h2 : Relation.Comp (W2 {()}) (Rsing ∅) () () := ⟨false, Or.inl rfl, rfl⟩
     rw [← this] at h2
     obtain ⟨t, ht, hR⟩ := h2
     simp only [Rsing] at hR
@@ -369,7 +369,7 @@ theorem withdrawal_breaks_monotone :
     rw [Set.mem_singleton_iff.1 hD, h0]
   · intro h
     have := congrFun (congrFun (h {()} rfl ∅ rfl Rsing rfl) ()) ()
-    have h2 : comp (M2 {()}) (Rsing ∅) () () := ⟨false, ⟨rfl, ⟨(), rfl⟩⟩, rfl⟩
+    have h2 : Relation.Comp (M2 {()}) (Rsing ∅) () () := ⟨false, ⟨rfl, ⟨(), rfl⟩⟩, rfl⟩
     rw [← this] at h2
     obtain ⟨t, ht, hR⟩ := h2
     simp only [Rsing] at hR
@@ -384,30 +384,20 @@ section Embedding
 
 variable {U T T' V : Type*}
 
-theorem comp_assoc (L : U → T → Prop) (N : T → T' → Prop) (R : T' → V → Prop) :
-    comp (comp L N) R = comp L (comp N R) := by
-  funext u v
-  apply propext
-  constructor
-  · rintro ⟨t', ⟨t, h1, h2⟩, h3⟩
-    exact ⟨t, h1, t', h2, h3⟩
-  · rintro ⟨t, h1, t', h2, h3⟩
-    exact ⟨t', ⟨t, h1, h2⟩, h3⟩
-
 /-- The effective partner class on `T` after embedding through `N`. -/
 def Embed (N : T → T' → Prop) (P' : Set (T' → V → Prop)) : Set (T → V → Prop) :=
-  {R | ∃ R' ∈ P', R = comp N R'}
+  {R | ∃ R' ∈ P', R = Relation.Comp N R'}
 
 /-- Preimage of a test set on `T'` under `N`. -/
 def Pre (N : T → T' → Prop) (S' : Set T') : Set T := {t | ∃ t' ∈ S', N t t'}
 
 theorem pequiv_embed_iff (N : T → T' → Prop) (P' : Set (T' → V → Prop)) (L L' : U → T → Prop) :
-    PEquiv P' (comp L N) (comp L' N) ↔ PEquiv (Embed N P') L L' := by
+    PEquiv P' (Relation.Comp L N) (Relation.Comp L' N) ↔ PEquiv (Embed N P') L L' := by
   constructor
   · rintro h _ ⟨R', hR', rfl⟩
-    rw [← comp_assoc, ← comp_assoc, h R' hR']
+    rw [← Relation.comp_assoc, ← Relation.comp_assoc, h R' hR']
   · intro h R' hR'
-    rw [comp_assoc, comp_assoc, h _ ⟨R', hR', rfl⟩]
+    rw [Relation.comp_assoc, Relation.comp_assoc, h _ ⟨R', hR', rfl⟩]
 
 /-- **The effective tests are the preimages of the downstream tests.** -/
 theorem tests_embed (N : T → T' → Prop) (P' : Set (T' → V → Prop)) :
@@ -419,7 +409,7 @@ theorem tests_embed (N : T → T' → Prop) (P' : Set (T' → V → Prop)) :
     ext t
     exact ⟨fun ⟨t', h1, h2⟩ => ⟨t', h2, h1⟩, fun ⟨t', h2, h1⟩ => ⟨t', h1, h2⟩⟩
   · rintro ⟨_, ⟨R', hR', v, rfl⟩, rfl⟩
-    refine ⟨comp N R', ⟨R', hR', rfl⟩, v, ?_⟩
+    refine ⟨Relation.Comp N R', ⟨R', hR', rfl⟩, v, ?_⟩
     ext t
     exact ⟨fun ⟨t', h1, h2⟩ => ⟨t', h2, h1⟩, fun ⟨t', h2, h1⟩ => ⟨t', h1, h2⟩⟩
 
@@ -427,7 +417,7 @@ theorem tests_embed (N : T → T' → Prop) (P' : Set (T' → V → Prop)) :
 theorem sufficient_after_embedding (P : Set (T → V → Prop)) (N : T → T' → Prop)
     (P' : Set (T' → V → Prop)) (h : ∀ S' ∈ Tests P', Pre N S' ∈ UnionClosure (Tests P))
     {L L' : U → T → Prop} (hp : ProfileEq (Tests P) L L') :
-    PEquiv P' (comp L N) (comp L' N) := by
+    PEquiv P' (Relation.Comp L N) (Relation.Comp L' N) := by
   rw [pequiv_embed_iff, pequiv_iff_profileEq, tests_embed]
   refine profileEq_of_subset_unionClosure ?_ hp
   rintro _ ⟨S', hS', rfl⟩
@@ -437,10 +427,11 @@ theorem sufficient_after_embedding (P : Set (T → V → Prop)) (N : T → T' �
 `Tests P`** (for all left sides on a nonempty reading type). -/
 theorem sufficient_after_embedding_iff [Nonempty U] (P : Set (T → V → Prop))
     (N : T → T' → Prop) (P' : Set (T' → V → Prop)) :
-    (∀ L L' : U → T → Prop, ProfileEq (Tests P) L L' → PEquiv P' (comp L N) (comp L' N)) ↔
+    (∀ L L' : U → T → Prop, ProfileEq (Tests P) L L' →
+        PEquiv P' (Relation.Comp L N) (Relation.Comp L' N)) ↔
       ∀ S' ∈ Tests P', Pre N S' ∈ UnionClosure (Tests P) := by
   have key : (∀ L L' : U → T → Prop, ProfileEq (Tests P) L L' →
-      PEquiv P' (comp L N) (comp L' N)) ↔
+      PEquiv P' (Relation.Comp L N) (Relation.Comp L' N)) ↔
       (∀ L L' : U → T → Prop, ProfileEq (Tests P) L L' →
         ProfileEq (Tests (Embed N P')) L L') := by
     refine forall₂_congr fun L L' => imp_congr_right fun _ => ?_
@@ -459,12 +450,12 @@ def Nisol : Bool → Bool → Prop := fun t _ => t = false
 `Pconst` downstream they are separated; correspondingly the effective test `Pre Nisol univ =
 {false}` is not a union of `Pconst`-tests. -/
 theorem embedding_breaks :
-    PEquiv Pconst L1 L2 ∧ ¬ PEquiv Pconst (comp L1 Nisol) (comp L2 Nisol) ∧
+    PEquiv Pconst L1 L2 ∧ ¬ PEquiv Pconst (Relation.Comp L1 Nisol) (Relation.Comp L2 Nisol) ∧
       Pre Nisol Set.univ = {false} ∧ ({false} : Set Bool) ∉ UnionClosure (Tests Pconst) := by
-  have hsep : ¬ PEquiv Pconst (comp L1 Nisol) (comp L2 Nisol) := by
+  have hsep : ¬ PEquiv Pconst (Relation.Comp L1 Nisol) (Relation.Comp L2 Nisol) := by
     intro h
     have := congrFun (congrFun (h (fun _ v => v = true) ⟨true, fun _ _ => Iff.rfl⟩) false) true
-    have h1 : comp (comp L1 Nisol) (fun _ v => v = true) false true :=
+    have h1 : Relation.Comp (Relation.Comp L1 Nisol) (fun _ v => v = true) false true :=
       ⟨true, ⟨false, rfl, rfl⟩, rfl⟩
     rw [this] at h1
     obtain ⟨_, ⟨t, ht, hN⟩, -⟩ := h1

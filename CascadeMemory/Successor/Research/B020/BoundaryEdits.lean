@@ -60,8 +60,9 @@ def KerCond (Γ : X → Y → Prop) (q : X → Y → A) (τ : X → T) : Prop :=
 def Test (C : T → Y → Prop) (g : T → Y → A) (R : Set Y) (a : A) : Set T :=
   {t | ∃ y ∈ R, C t y ∧ g t y = a}
 
-/-- A set of interface values meets a test. -/
-def Meets (P S : Set T) : Prop := (P ∩ S).Nonempty
+/-! A set `P` of interface values *meets* a test `S` when `(P ∩ S).Nonempty`; the statements
+below write this out (the relation, as a named contact relation, is
+`Research.B023.ContactSymmetry.overlap`). -/
 
 variable {Γ : X → Y → Prop} {q : X → Y → A} {τ : X → T}
 
@@ -156,7 +157,7 @@ evidence meets the test `S(R, a)`. -/
 theorem mem_field_iff_meets {C : T → Y → Prop} {g : T → Y → A}
     (hC : ∀ x y, Γ x y ↔ C (τ x) y) (hg : ∀ x y, Γ x y → q x y = g (τ x) y)
     (E : Set X) (R : Set Y) (a : A) :
-    a ∈ field Γ q E R ↔ Meets (τ '' E) (Test C g R a) := by
+    a ∈ field Γ q E R ↔ (τ '' E ∩ Test C g R a).Nonempty := by
   constructor
   · rintro ⟨x, hx, y, hy, hΓ, rfl⟩
     exact ⟨τ x, ⟨x, hx, rfl⟩, y, hy, (hC x y).1 hΓ, (hg x y hΓ).symm⟩
@@ -733,7 +734,7 @@ variable {Γ : X → Y → Prop} {q : X → Y → A} {τ : X → T} {C : T → Y
 /-- **(4)** Nonemptiness of `E`'s field for a new partner is read off the profile. -/
 theorem field_nonempty_iff_meets (hC : ∀ x y, Γ x y ↔ C (τ x) y)
     (hg : ∀ x y, Γ x y → q x y = g (τ x) y) (E : Set X) (R' : Set Y) :
-    (field Γ q E R').Nonempty ↔ Meets (τ '' E) (⋃ a, Test C g R' a) := by
+    (field Γ q E R').Nonempty ↔ (τ '' E ∩ ⋃ a, Test C g R' a).Nonempty := by
   constructor
   · rintro ⟨a, ha⟩
     obtain ⟨t, htE, htS⟩ := (mem_field_iff_meets hC hg E R' a).1 ha
@@ -746,7 +747,7 @@ theorem field_nonempty_iff_meets (hC : ∀ x y, Γ x y ↔ C (τ x) y)
 theorem field_replEvidence_eq (hC : ∀ x y, Γ x y ↔ C (τ x) y)
     (hg : ∀ x y, Γ x y → q x y = g (τ x) y) (φ : T → Prop) (Rest : Set X) (R' : Set Y) :
     field Γ q (replEvidence τ φ Rest) R' =
-      {a | Meets (τ '' Rest ∩ {t | φ t}) (Test C g R' a)} := by
+      {a | (τ '' Rest ∩ {t | φ t} ∩ Test C g R' a).Nonempty} := by
   ext a
   rw [mem_field_iff_meets hC hg, image_replEvidence]
   rfl
@@ -755,8 +756,8 @@ theorem field_replEvidence_eq (hC : ∀ x y, Γ x y ↔ C (τ x) y)
 theorem replaces_iff_meets (hC : ∀ x y, Γ x y ↔ C (τ x) y)
     (hg : ∀ x y, Γ x y → q x y = g (τ x) y) (φ : T → Prop) (E Rest : Set X) (R' : Set Y) :
     Replaces Γ q τ φ E Rest R' ↔
-      Meets (τ '' E) (⋃ a, Test C g R' a) ∧
-        ∃ a, ∀ b, Meets (τ '' Rest ∩ {t | φ t}) (Test C g R' b) → b = a := by
+      (τ '' E ∩ ⋃ a, Test C g R' a).Nonempty ∧
+        ∃ a, ∀ b, (τ '' Rest ∩ {t | φ t} ∩ Test C g R' b).Nonempty → b = a := by
   rw [Replaces, field_nonempty_iff_meets hC hg, field_replEvidence_eq hC hg]
   rfl
 

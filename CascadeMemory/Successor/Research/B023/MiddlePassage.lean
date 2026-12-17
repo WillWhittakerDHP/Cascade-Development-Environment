@@ -299,7 +299,7 @@ theorem hits_rect (P : M → M → Prop) (U V : Set M) :
     fun ⟨y, hy, y', hy', hp⟩ => ⟨(y, y'), ⟨hy, hy'⟩, hp⟩⟩
 
 theorem comp_toA008_iff (P : M → M → Prop) (Y : Set M) (q : Partner A M C) :
-    Research.A008.Partner.comp (leftSide P) (toA008 Y q) () () ↔
+    Relation.Comp (leftSide P) (toA008 Y q) () () ↔
       Through q.R P q.S q.X Y q.Z := by
   rw [Research.A008.Partner.comp_iff_hits, through_iff]
   exact hits_rect P _ _

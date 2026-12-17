@@ -2332,7 +2332,7 @@
    "why": "The check by decide on the four logs of the brief is the general theorem (all logs) at four instances and had no callers; the header keeps the record that it was first checked on those logs.",
    "class": "special_case",
    "scope": "n/a",
-   "commit": "PENDING"
+   "commit": "0125f02d6368d60e336ff810b36371614e982b3a"
   },
   {
    "family": "H-8f585b6b95a66974",
@@ -2353,7 +2353,7 @@
    "why": "Not a redundant half: sum_askWith_answered is proved directly from the registry (tryRoutes_sumRegistry) and is used to prove sum_askWith, from which the iff is then derived. Deleting it in favour of the iff would be circular; it is the iff's lemma, and SettingSumScope uses it with named arguments.",
    "class": "half_of_iff",
    "scope": "n/a",
-   "commit": "PENDING"
+   "commit": "0125f02d6368d60e336ff810b36371614e982b3a"
   },
   {
    "family": "H-a60451d2e50001b0",
@@ -2374,7 +2374,7 @@
    "why": "The iff (reflexivity is necessary and sufficient, quantified over all A B) lives in a later file and proves its sufficiency direction by citing change_explains_of_revision, which is stated for one pair A B under the reflexivity hypothesis. The earlier lemma is the iff's ingredient and the pointwise form callers want.",
    "class": "half_of_iff",
    "scope": "n/a",
-   "commit": "PENDING"
+   "commit": "0125f02d6368d60e336ff810b36371614e982b3a"
   },
   {
    "family": "H-fbcc0c05826cc031",
@@ -2395,6 +2395,78 @@
    ],
    "why": "The Koenig bridge was stated as one half in Closure.lean and as the iff in BranchClosure.lean; the iff now sits in Closure.lean carrying the Koenig proof, the half is gone.",
    "class": "half_of_iff",
+   "scope": "n/a",
+   "commit": "0125f02d6368d60e336ff810b36371614e982b3a"
+  },
+  {
+   "family": "D-6b903fe6e36ba16b",
+   "decision": "merged",
+   "survivor": "B3A05.ΓLimit (and its Decidable instance, Drain.lean)",
+   "deleted": [
+    "B3A05.Critic.ΓW",
+    "B3A05.Critic.instDecidableMemProdInsideOutsideSetΓW"
+   ],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": [
+    "COMMISSIONS/B3-A05/exterior/CriticProbe.lean"
+   ],
+   "why": "The critic's sound-only supply was a verbatim copy of Drain.lean's ΓLimit and its instance.",
+   "class": "definitional_copy",
+   "scope": "n/a",
+   "commit": "PENDING"
+  },
+  {
+   "family": "S-9f0bca83b3e63c85",
+   "decision": "merged",
+   "survivor": "B3A05.limit_negative_open_positive_settled",
+   "deleted": [
+    "B3A05.Critic.incomplete_detection"
+   ],
+   "bridges_deleted": [],
+   "retained": [
+    "the critic's witnesses and proof, as an unnamed example proving the survivor's statement (CriticProbe.lean P5)"
+   ],
+   "callers_rewritten": [],
+   "why": "Same statement once ΓW is ΓLimit; second proof kept as an example with the P5 prose.",
+   "class": "duplicate_statement",
+   "scope": "n/a",
+   "commit": "PENDING"
+  },
+  {
+   "family": "M-623f9115a4c60bea",
+   "decision": "merged",
+   "survivor": "Relation.Comp (Mathlib)",
+   "deleted": [
+    "Research.A008.Partner.comp",
+    "Research.A008.Partner.comp_assoc (Mathlib's Relation.comp_assoc)"
+   ],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": [
+    "Research/A008/Partner.lean",
+    "Research/A008/CriticPartner.lean",
+    "Research/B023/MiddlePassage.lean"
+   ],
+   "why": "Partner.comp is universe-polymorphic relational composition, which is exactly Mathlib's Relation.Comp; the foundation's Cascade.Relational.comp and Organization.Lift.comp are the same construction at Type only (Lift.comp over section variables), so Partner could not move to them without losing universe generality. The foundation copies are a further duplicate of Relation.Comp: blocked: owner foundation.",
+   "class": "definitional_copy_loose",
+   "scope": "n/a",
+   "commit": "PENDING"
+  },
+  {
+   "family": "M-efc9b969dfe276ab",
+   "decision": "merged",
+   "survivor": "Research.B023.ContactSymmetry.overlap (the one name for the relation); B020 writes Mathlib's (P ∩ S).Nonempty",
+   "deleted": [
+    "B020.Meets"
+   ],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": [
+    "Research/B020/BoundaryEdits.lean (mem_field_iff_meets, field_nonempty_iff_meets, field_replEvidence_eq, replaces_iff_meets state the intersection directly)"
+   ],
+   "why": "Two names for (P ∩ S).Nonempty. B020 only used it to abbreviate four statements, with no lemmas of its own, so it now states the Mathlib expression; overlap stays as the named contact relation in B023, where it is compared with other contact relations. No import between the two commissions was added.",
+   "class": "definitional_copy_loose",
    "scope": "n/a",
    "commit": "PENDING"
   }
