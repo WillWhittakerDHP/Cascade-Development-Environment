@@ -3,6 +3,7 @@ name: Gateway retrieval and workspace continuity
 # The generator (CascadeMemory/memory.py) and the reader (the gateway) live apart, so this runs when either side or
 # the committed index changes: the gateway must read every committed card, every pointer it gives must resolve, and
 # the field must be added to the research service's real answers without changing anything else in them.
+# The consolidation index (CascadeMemory/consolidation/index) is read the same way and is checked here too.
 on:
   pull_request:
     branches: [main]
@@ -15,6 +16,9 @@ on:
       - 'CascadeServer/gateway/requirements.txt'
       - 'CascadeServer/research/cascade_research_service.py'
       - 'CascadeServer/tests/maintained_test.py'
+      - 'CascadeMemory/consolidation/index/**'
+      - 'CascadeServer/gateway/cascade_gateway/consolidation.py'
+      - 'CascadeServer/tests/consolidation_test.py'
       - 'CascadeServer/gateway/cascade_gateway/core.py'
       - 'CascadeServer/tests/workspace_list_test.py'
       - 'CascadeServer/tests/workspace_checkout_test.py'
@@ -46,6 +50,8 @@ jobs:
           "$RUNNER_TEMP/gw/bin/pip" install -q --disable-pip-version-check -r CascadeServer/gateway/requirements.txt
       - name: research_get and research_on carry the maintained field, and nothing else changes
         run: '"$RUNNER_TEMP/gw/bin/python" CascadeServer/tests/maintained_test.py'
+      - name: lab_status, inspect_definition and search_theorems point into the committed consolidation index
+        run: '"$RUNNER_TEMP/gw/bin/python" CascadeServer/tests/consolidation_test.py'
       - name: Workspace discovery, checkout, synchronization and publication retry
         run: |
           for test in workspace_list workspace_checkout workspace_continuity; do
