@@ -1,5 +1,5 @@
 import Research.Choice.Transversal
-import Research.A009Copy.Settle
+import Research.A009.Characterize
 import Research.Choice.Beyond
 
 open Choice.Beyond (PairCriterion)

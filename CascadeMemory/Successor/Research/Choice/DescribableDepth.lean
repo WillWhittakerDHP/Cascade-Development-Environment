@@ -8,8 +8,8 @@ open Choice.TransversalCritique (Ind)
 # Choice.Describability at bounded allowance: the four-point witness, and critic-1's conjecture
 
 Research Lean (not adopted), commission B014, participant formalizer-1, against Cascade 1.0.1.
-Uses `Research/Choice/TransversalCritiqueDepth.lean` (B011 critic-1, @ 377b8d48) and its copy of
-A009's settling strategies (`Research/A009Copy/Settle.lean`), unchanged.
+Uses `Research/Choice/TransversalCritiqueDepth.lean` (B011 critic-1, @ 377b8d48) and A009's
+settling strategies (`Research/A009/Settle.lean`).
 
 * `four_depth2_not_describable`: B011's four-point witness, rederived from the describability
   theorem: the indicator menu is a maximal depth-2 non-member whose joint cells are singletons.
@@ -24,26 +24,11 @@ namespace Choice.Describability
 
 open Choice.Transversal A009.Settle Inquiry.Resolution
 
-/-! ## Settleability helpers (A009Copy lacks `settleable_mono`) -/
+/-! ## Settleability helpers -/
 
 section Helpers
 
 variable {X Y ι O : Type}
-
-theorem within_mono' {A B : Set ι} (h : A ⊆ B) :
-    ∀ (σ : Strat ι O Y) (n : ℕ), σ.Within A n → σ.Within B n
-  | .stop _, _, _ => trivial
-  | .ask _ _, 0, hw => hw.elim
-  | .ask _ k, n + 1, hw => ⟨h hw.1, fun o => within_mono' h (k o) n (hw.2 o)⟩
-
-theorem settleable_mono' {R : X → Y → Prop} {t : ι → X → O} {A B : Set ι} (h : A ⊆ B) {n : ℕ}
-    {Γ : Set X} (hA : Settleable R t A n Γ) : Settleable R t B n Γ := by
-  obtain ⟨σ, hw, hs⟩ := hA
-  exact ⟨σ, within_mono' h σ n hw, hs⟩
-
-theorem isUpperSet_settleable' (R : X → Y → Prop) (t : ι → X → O) (n : ℕ) (Γ : Set X) :
-    IsUpperSet {A : Set ι | Settleable R t A n Γ} :=
-  fun _ _ h hA => settleable_mono' h hA
 
 /-- Two adaptive readings: read `a`, then the test `m o` chosen by its outcome. -/
 theorem settleable_two {R : X → Y → Prop} {t : ι → X → O} {M : Set ι} {Γ : Set X} {a : ι}
@@ -103,7 +88,7 @@ theorem t4_Ind_maximal :
     · simp at hlt
   apply hM'
   rcases hi01 with rfl | rfl
-  · refine settleable_mono' ?_ t4_bit_depth2
+  · refine settleable_mono _ _ ?_ le_rfl subset_rfl t4_bit_depth2
     intro j hj
     simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hj
     rcases hj with rfl | rfl | rfl
@@ -120,7 +105,8 @@ theorem t4_Ind_cells (x : Fin 4) : (jointCell t4 Ind Set.univ x).Subsingleton :=
 
 /-- **4 (first witness), via the describability theorem.** B011's four-point depth-2 family is not
 describable by breaker sets of parts of `Γ = univ`: its maximal non-member `Ind` has singleton
-joint cells. (Same content as `four_depth2_not_breaker_transversal`.) -/
+joint cells. (Same content as `four_depth2_not_breaker_transversal`, which it recovers verbatim:
+given `⟨E, hE⟩` there, `⟨E, fun _ _ => Set.subset_univ _, hE⟩` is a description here.) -/
 theorem four_depth2_not_describable :
     ¬ Describable t4 Set.univ
       {M : Set (Fin 6) | Settleable (fun x y : Fin 4 => x = y) t4 M 2 Set.univ} :=
@@ -129,13 +115,6 @@ theorem four_depth2_not_describable :
       have : (0 : Fin 6) ∈ Ind := h ▸ Set.mem_univ 0
       exact (by decide : ¬ 2 ≤ (0 : Fin 6).val) this)
     (fun x _ => t4_Ind_cells x)
-
-/-- The same, recovering B011's statement verbatim from the new one. -/
-theorem four_depth2_not_breaker_transversal' :
-    ¬ ∃ E : Set (Set (Fin 4)), ∀ M : Set (Fin 6),
-      (Settleable (fun x y : Fin 4 => x = y) t4 M 2 Set.univ ↔
-        ∀ S ∈ E, ∃ i ∈ M, Breaks t4 i S) :=
-  fun ⟨E, hE⟩ => four_depth2_not_describable ⟨E, fun _ _ => Set.subset_univ _, hE⟩
 
 end Four
 

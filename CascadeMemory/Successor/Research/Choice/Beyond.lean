@@ -31,6 +31,7 @@ Built on `Research/Choice/Transversal.lean` (namespace `Choice.Transversal`, com
 namespace Choice.Beyond
 
 open Inquiry.Resolution B004.OverlapResolution Choice.Transversal
+open A009.Settle (Inseparable)
 
 /-! ## Common lemma: the empty choice -/
 

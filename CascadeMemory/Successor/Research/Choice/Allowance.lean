@@ -36,16 +36,6 @@ open A009.Settle Inquiry.Resolution
 variable {X Y ι O : Type}
 
 
-theorem inseparable_iff_not_breaks (t : ι → X → O) (A : Set ι) (Δ : Set X) :
-    Inseparable t A Δ ↔ ∀ i ∈ A, ¬ Breaks t i Δ := by
-  unfold A009.Settle.Inseparable Breaks
-  constructor
-  · rintro h i hi ⟨x, hx, x', hx', hne⟩
-    exact hne (h i hi x hx x' hx')
-  · intro h i hi x hx x' hx'
-    by_contra hne
-    exact h i hi ⟨x, hx, x', hx', hne⟩
-
 /-! ## 1. Resumption as hitting -/
 
 /-- **Resumption as hitting.** With held tests `A` and a further menu `B'` (both finite), some

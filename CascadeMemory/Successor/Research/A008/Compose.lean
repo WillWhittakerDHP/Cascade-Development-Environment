@@ -199,17 +199,15 @@ theorem admW_iff_composed (rL : W → XL) (rR : W → XR) (hσ : ∀ w, σL (rL 
   ⟨admW_sound σL qL vL σR qR vR rL rR hσ,
     (complete_iff_glueCond σL qL vL σR qR vR rL rR).2 hg u v D⟩
 
-/-- `GlueCond` restricted to pairs whose halves are each inclusion-minimal at their own
+/-- **With finite violation sets, gluing need only hold on pointwise-minimal pairs**: `GlueCond`
+is equivalent to its restriction to pairs whose halves are each inclusion-minimal at their own
 `(separator, reading)`. -/
-def GlueCondMin (rL : W → XL) (rR : W → XR) : Prop :=
-  ∀ x y, σL x = σR y → vL x ∈ minSet (VS σL qL vL (σL x) (qL x)) →
-    vR y ∈ minSet (VS σR qR vR (σR y) (qR y)) →
-    ∃ w, qL (rL w) = qL x ∧ qR (rR w) = qR y ∧ vL (rL w) ∪ vR (rR w) ⊆ vL x ∪ vR y
-
-/-- **With finite violation sets, gluing need only hold on pointwise-minimal pairs.** -/
-theorem glueCond_iff_glueCondMin (rL : W → XL) (rR : W → XR)
+theorem glueCond_iff_on_minimal (rL : W → XL) (rR : W → XR)
     (hfL : ∀ x, (vL x).Finite) (hfR : ∀ y, (vR y).Finite) :
-    GlueCond σL qL vL σR qR vR rL rR ↔ GlueCondMin σL qL vL σR qR vR rL rR := by
+    GlueCond σL qL vL σR qR vR rL rR ↔
+      ∀ x y, σL x = σR y → vL x ∈ minSet (VS σL qL vL (σL x) (qL x)) →
+        vR y ∈ minSet (VS σR qR vR (σR y) (qR y)) →
+        ∃ w, qL (rL w) = qL x ∧ qR (rR w) = qR y ∧ vL (rL w) ∪ vR (rR w) ⊆ vL x ∪ vR y := by
   constructor
   · intro h x y hxy _ _
     exact h x y hxy
