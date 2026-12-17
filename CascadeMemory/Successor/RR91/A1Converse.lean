@@ -10,9 +10,10 @@ pairs (visible value, answer), whose readings are sources, with
 * constraints at `(v, a)` under `m`: `a ∈ R m`;
 * answer at `(v, a)`: `a`.
 
-`fixed_image_exact_iff_via_Ch8` re-proves RR-06's `fixed_image_exact_iff` from the adopted
+An `example` re-proves RR-06's `fixed_image_exact_iff` from the adopted
 `Cascade.Answer.Readings.Space.invariant_iff` (not from RR-06's own `forced_iff`).
-Together with `A1.invariant_iff_via_RR06` this makes the two criteria interderivable.
+Together with the converse `example` in `RR91.A1` this makes the two criteria interderivable.
+(Both were first named theorems, `fixed_image_exact_iff_via_Ch8` and `invariant_iff_via_RR06`.)
 `T2_field_not_output` shows that `T2` does not carry RR-06's family of attainable outputs onto
 Chapter 8's family of fields: it enlarges it.
 -/
@@ -115,7 +116,7 @@ theorem field_mem_iff_output {N : V × A → M} (hN : (sp D view S R).Relative N
 /-- **RR-06's fixed-image criterion derived from Chapter 8's invariance criterion** through `T2`.
 The statement is RR-06's `fixed_image_exact_iff`; the proof uses the adopted
 `Space.invariant_iff`, not RR-06's `forced_iff`. -/
-theorem fixed_image_exact_iff_via_Ch8 (feasible : S ⊆ view '' D) :
+example (feasible : S ⊆ view '' D) :
     (∀ G ⊆ D, ∀ H ⊆ D, view '' G = S → view '' H = S → B1B91.ext R G = B1B91.ext R H) ↔
       ∀ m ∈ D, view m ∈ S → ∀ a ∈ R m, ∃ v ∈ S, ∀ n ∈ D, view n = v → a ∈ R n := by
   by_cases hM : Nonempty M
@@ -148,11 +149,6 @@ theorem fixed_image_exact_iff_via_Ch8 (feasible : S ⊆ view '' D) :
     obtain ⟨N, hN, eN⟩ := output_is_field D view S R hG pG m₀
     obtain ⟨N', hN', eN'⟩ := output_is_field D view S R hH pH m₀
     rw [← eN, ← eN', hi N N' hN hN']
-
-/-- Sanity check: same statement as RR-06's. -/
-example (feasible : S ⊆ view '' D) :=
-  (fixed_image_exact_iff_via_Ch8 D view S R feasible).trans
-    (SupplyRecovery.fixed_image_exact_iff D view S R feasible).symm
 
 end
 
