@@ -4,9 +4,10 @@ import Cascade.Observation
 /-!
 # Critic witnesses for B022 `CascadeResearch.Wholes`
 
-1. `stable_eq_resolves`: `Stable` is the release's `Cascade.Observation.Resolves` (definitionally);
-   `stable_iff_suffOn` is `Cascade.Observation.resolves_iff_factor`.
-   `every_readout_varying`: every readout has the varying-grain form, so `StableVarying` adds nothing.
+1. Stability of a readout was the release's `Cascade.Observation.Resolves` (definitionally), and its
+   sufficiency form was `Cascade.Observation.resolves_iff_factor`; `Research/B022/Wholes.lean` now uses
+   both directly.
+   `every_readout_varying`: every readout has the varying-grain form, so a varying grain adds nothing.
 2. `retained_from_release`: `retained_supports_iff` is `resolves_iff_factor` at the curried payload
    `O → Q → A`; `profile_supports` / `supports_refines_profile`: the later-answer profile is the
    coarsest supporting description (canonical up to relabelling).
@@ -23,13 +24,6 @@ open CascadeResearch.Wholes
 
 section One
 variable {Ω X Y : Type}
-
-theorem stable_eq_resolves (Γ : Set Ω) (s : Ω → X) (g : Ω → Y) :
-    Stable Γ s g ↔ Cascade.Observation.Resolves Γ s g := Iff.rfl
-
-theorem stable_iff_suffOn' [Nonempty Y] {Γ : Set Ω} {s : Ω → X} {g : Ω → Y} :
-    Stable Γ s g ↔ ∃ h : X → Y, Cascade.Sufficiency.SuffOn Γ g s h :=
-  Cascade.Observation.resolves_iff_factor
 
 theorem every_readout_varying (g : Ω → Y) (s : Ω → X) :
     ∃ π : Ω → X → Y, ∀ ω, g ω = π ω (s ω) := ⟨fun ω _ => g ω, fun _ => rfl⟩

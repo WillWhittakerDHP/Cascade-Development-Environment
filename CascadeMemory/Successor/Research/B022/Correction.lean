@@ -6,7 +6,7 @@ import Research.B022.Wholes
 An identification replaces a state `σ` by `ι σ` (for example: merged records, a shared handle).
 Later, a correction or withdrawal asks for answers `L σ` that depend on the original state.
 An account that keeps `ι σ` together with a retained description `r σ` supports the correction
-exactly when `(ι, r)` resolves `L` (`Stable`, which is the release's `Cascade.Observation.Resolves`).
+exactly when `(ι, r)` resolves `L` (the release's `Cascade.Observation.Resolves`).
 
 * Without an identification (`ι` constant) the later-answer profile `L` itself is the coarsest
   supporting description.
@@ -26,7 +26,7 @@ variable {S T D Y : Type}
 
 /-- Keeping the identified state and a retained description supports the corrected answers. -/
 def SupportsCorrection (Γ : Set S) (ι : S → T) (r : S → D) (L : S → Y) : Prop :=
-  Stable Γ (fun σ => (ι σ, r σ)) L
+  Cascade.Observation.Resolves Γ (fun σ => (ι σ, r σ)) L
 
 theorem supportsCorrection_iff (Γ : Set S) (ι : S → T) (r : S → D) (L : S → Y) :
     SupportsCorrection Γ ι r L ↔

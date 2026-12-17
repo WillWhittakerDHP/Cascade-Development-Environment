@@ -50,10 +50,8 @@ theorem recognizes_iff_resolves {D : Set M} {α : M → V} {e : M → Prop} :
   ⟨fun h m hm m' hm' hα => propext (h m hm m' hm' hα),
     fun h m hm m' hm' hα => by rw [h m hm m' hm' hα]⟩
 
-/-- Sufficiency (some decoder) is resolving, for an inhabited answer type. -/
-theorem exists_suffOn_iff_resolves [Nonempty A] {D : Set M} {α : M → V} {q : M → A} :
-    (∃ q', SuffOn D q α q') ↔ Resolves D α q :=
-  resolves_iff_factor.symm
+/-! Sufficiency (some decoder) is resolving, for an inhabited answer type: this is the release's
+`Cascade.Observation.resolves_iff_factor`, `Resolves D α q ↔ ∃ q', SuffOn D q α q'`. -/
 
 /-- Cache soundness is resolving on the whole carrier. -/
 theorem cache_iff_resolves {K X : Type} (κ : X → K) (val : X → W) :

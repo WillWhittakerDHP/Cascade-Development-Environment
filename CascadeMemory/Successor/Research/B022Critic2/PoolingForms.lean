@@ -1,15 +1,18 @@
 import Cascade.Sufficiency
+import Cascade.Observation
 import Research.B022.Readings
+import Research.B022.Correction
 
-open CascadeResearch.Wholes (pool)
+open CascadeResearch.Wholes (pool SupportsCorrection supportsCorrection_iff)
+open Cascade.Observation (Resolves)
 
 
 /-!
 # Quantifier forms under pooling, and when a coarsest retained description exists
 
-Review witnesses for yhe47h94 / dck7fe3z / p627qttr (B022, critic-2).  Definitions `pool`,
-`Stable`, `SupportsCorrection` are copied verbatim from Research/B022/{Readings,Wholes,Correction}.lean
-at exp:d1bfd6a35ca2044ec0345752edb56fc77e01a107 (that branch is not importable from main).
+Review witnesses for yhe47h94 / dck7fe3z / p627qttr (B022, critic-2).  Definitions `pool` and
+`SupportsCorrection` are those of Research/B022/{Readings,Correction}.lean; stability of a readout is
+the release's `Cascade.Observation.Resolves`.
 
 1. *Pooled versus robust.*  For a conclusion `Φ` about evidence, "robust" is `∀ r ∈ A, Φ (J r)` and
    "pooled" is `Φ (pool A J)`.  Per-case (∀) forms: equal.  Existential forms: pooled is weaker.
@@ -93,22 +96,6 @@ section Coarsest
 
 variable {Ω T Y : Type}
 
-/-- Copied from `CascadeResearch.Wholes.Stable`. -/
-def Stable {X : Type} (Γ : Set Ω) (s : Ω → X) (g : Ω → Y) : Prop :=
-  ∀ ω ∈ Γ, ∀ ω' ∈ Γ, s ω = s ω' → g ω = g ω'
-
-/-- Copied from `CascadeResearch.Wholes.SupportsCorrection`. -/
-def SupportsCorrection {D : Type} (Γ : Set Ω) (ι : Ω → T) (r : Ω → D) (L : Ω → Y) : Prop :=
-  Stable Γ (fun σ => (ι σ, r σ)) L
-
-theorem supports_iff {D : Type} (Γ : Set Ω) (ι : Ω → T) (r : Ω → D) (L : Ω → Y) :
-    SupportsCorrection Γ ι r L ↔
-      ∀ σ ∈ Γ, ∀ σ' ∈ Γ, ι σ = ι σ' → r σ = r σ' → L σ = L σ' := by
-  constructor
-  · intro h σ hσ σ' hσ' hι hr; exact h σ hσ σ' hσ' (Prod.ext hι hr)
-  · intro h σ hσ σ' hσ' he
-    exact h σ hσ σ' hσ' (congrArg Prod.fst he) (congrArg Prod.snd he)
-
 /-- `r` is a coarsest supporting description: it supports, and every supporting description
 (valued in any type in `Type`) refines it on `Γ`. -/
 def Coarsest {D : Type} (Γ : Set Ω) (ι : Ω → T) (r : Ω → D) (L : Ω → Y) : Prop :=
@@ -120,7 +107,7 @@ def Coarsest {D : Type} (Γ : Set Ω) (ι : Ω → T) (r : Ω → D) (L : Ω →
 resolves the corrected answers on `Γ`, or it is constant on `Γ`. -/
 theorem exists_coarsest_iff (Γ : Set Ω) (ι : Ω → T) (L : Ω → Y) :
     (∃ (D : Type) (r : Ω → D), Coarsest Γ ι r L) ↔
-      Stable Γ ι L ∨ ∀ σ ∈ Γ, ∀ σ' ∈ Γ, ι σ = ι σ' := by
+      Resolves Γ ι L ∨ ∀ σ ∈ Γ, ∀ σ' ∈ Γ, ι σ = ι σ' := by
   classical
   constructor
   · rintro ⟨D, r, hsup, hco⟩
@@ -129,7 +116,7 @@ theorem exists_coarsest_iff (Γ : Set Ω) (ι : Ω → T) (L : Ω → Y) :
     obtain ⟨hns, σa, hσa, σb, hσb, hab⟩ := hcon
     -- a fibre on which `L` varies
     have : ∃ σ₀ ∈ Γ, ∃ σ₁ ∈ Γ, ι σ₀ = ι σ₁ ∧ L σ₀ ≠ L σ₁ := by
-      unfold Stable at hns; push_neg at hns
+      unfold Resolves at hns; push_neg at hns
       obtain ⟨σ₀, h₀, σ₁, h₁, he, hne⟩ := hns
       exact ⟨σ₀, h₀, σ₁, h₁, he, hne⟩
     obtain ⟨σ₀, h₀, σ₁, h₁, he, hne⟩ := this
@@ -146,7 +133,7 @@ theorem exists_coarsest_iff (Γ : Set Ω) (ι : Ω → T) (L : Ω → Y) :
       if σ = τ then (none, L σc) else if ι σ = ι σ₀ then (none, L σ) else (some (ι σ), L σ)
     have supp : ∀ σc, SupportsCorrection Γ ι (mk σc) L := by
       intro σc
-      refine (supports_iff _ _ _ _).2 fun σ hσ σ' hσ' hι hr => ?_
+      refine (supportsCorrection_iff _ _ _ _).2 fun σ hσ σ' hσ' hι hr => ?_
       simp only [mk] at hr
       by_cases e : σ = τ <;> by_cases e' : σ' = τ
       · subst e; subst e'; rfl
@@ -170,13 +157,13 @@ theorem exists_coarsest_iff (Γ : Set Ω) (ι : Ω → T) (L : Ω → Y) :
       simp [mk, Ne.symm hτ0])
     have e1 : r τ = r σ₁ := hco _ (mk σ₁) (supp σ₁) τ hτ σ₁ h₁ (by
       simp [mk, Ne.symm hτ1, he.symm])
-    exact hne ((supports_iff _ _ _ _).1 hsup σ₀ h₀ σ₁ h₁ he (e0.symm.trans e1))
+    exact hne ((supportsCorrection_iff _ _ _ _).1 hsup σ₀ h₀ σ₁ h₁ he (e0.symm.trans e1))
   · rintro (hres | hconst)
-    · refine ⟨Unit, fun _ => (), (supports_iff _ _ _ _).2 fun σ hσ σ' hσ' hι _ =>
+    · refine ⟨Unit, fun _ => (), (supportsCorrection_iff _ _ _ _).2 fun σ hσ σ' hσ' hι _ =>
         hres σ hσ σ' hσ' hι, fun _ _ _ _ _ _ _ _ => rfl⟩
-    · refine ⟨Y, L, (supports_iff _ _ _ _).2 fun _ _ _ _ _ hr => hr, ?_⟩
+    · refine ⟨Y, L, (supportsCorrection_iff _ _ _ _).2 fun _ _ _ _ _ hr => hr, ?_⟩
       intro D' r' hs σ hσ σ' hσ' hr'
-      exact (supports_iff _ _ _ _).1 hs σ hσ σ' hσ' (hconst σ hσ σ' hσ') hr'
+      exact (supportsCorrection_iff _ _ _ _).1 hs σ hσ σ' hσ' (hconst σ hσ σ' hσ') hr'
 
 /-- A three-state instance: one merged pair separated by `L`, one further state.  No coarsest
 supporting description, although only one fibre needs separating (no crossed fibres needed). -/
