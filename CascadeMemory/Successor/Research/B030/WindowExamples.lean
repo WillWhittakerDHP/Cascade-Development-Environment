@@ -3,7 +3,6 @@ import Mathlib.Data.Fintype.Basic
 import Mathlib.Data.Fintype.Pi
 import Mathlib.Data.Fin.VecNotation
 import Mathlib.Tactic.FinCases
-import Research.B046.Additivity
 
 /-!
 # Coordinate windows: overlap agreement against the join interface (B030, 4(b), 4(c))
@@ -258,8 +257,10 @@ def Uhex (i : Fin 3) : Set (Fin 6) := {p | wtab i p = true}
 /-- `S = {(0,1,0,0,0,1), (1,0,0,1,0,1)}`. -/
 def ptHex : Fin 2 → Fin 6 → Fin 2 := ![![0,1,0,0,0,1], ![1,0,0,1,0,1]]
 
+/-- Chosen point per window: `A ↦ p`, `B ↦ q`, `C ↦ p`. -/
+def chHex : Fin 3 → Fin 2 := ![0, 1, 0]
 
-def Ghex (i : Fin 3) : Set (Fin 2) := {s | s = CascadeResearch.Additivity.uI i}
+def Ghex (i : Fin 3) : Set (Fin 2) := {s | s = chHex i}
 
 /-- The family `e_A = {A(p)}`, `e_B = {B(q)}`, `e_C = {C(p)}`. -/
 def eHex (i : Fin 3) : Set (Uhex i → Fin 2) := wr Uhex ptHex i '' Ghex i

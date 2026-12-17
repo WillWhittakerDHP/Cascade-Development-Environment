@@ -1,5 +1,4 @@
 import Mathlib
-import Research.A009.Settle
 
 /-!
 # Carrying a reversal bit between occasions
@@ -117,19 +116,22 @@ theorem every_triple_both (t : Fin 3 → Bool) :
     ∃ x d x' d', weight d ≤ 1 ∧ 2 ≤ weight d' ∧ triple x d = t ∧ triple x' d' = t ∧ x' = !x := by
   revert t; decide
 
+/-- Fixed possible exception `k`: each subject's change vector is zero or the unit vector at `k`.
+Two subjects with corrected triples `001` and `010` are infeasible for every `k`. -/
+def unit (k : Fin 3) : Fin 3 → Bool := fun j => decide (j = k)
 
 theorem fixed_exception_refuted (k : Fin 3) (x₁ x₂ : Bool) (d₁ d₂ : Fin 3 → Bool)
-    (h₁ : d₁ = (fun _ => false) ∨ d₁ = A009.Settle.Gap.t k) (h₂ : d₂ = (fun _ => false) ∨ d₂ = A009.Settle.Gap.t k) :
+    (h₁ : d₁ = (fun _ => false) ∨ d₁ = unit k) (h₂ : d₂ = (fun _ => false) ∨ d₂ = unit k) :
     ¬ (triple x₁ d₁ = ![false, false, true] ∧ triple x₂ d₂ = ![false, true, false]) := by
   rintro ⟨e₁, e₂⟩
   rcases h₁ with rfl | rfl <;> rcases h₂ with rfl | rfl <;>
     · have a := congrFun e₁ 0; have b := congrFun e₁ 1; have c := congrFun e₁ 2
       have a' := congrFun e₂ 0; have b' := congrFun e₂ 1; have c' := congrFun e₂ 2
-      fin_cases k <;> cases x₁ <;> cases x₂ <;> simp_all [triple, A009.Settle.Gap.t]
+      fin_cases k <;> cases x₁ <;> cases x₂ <;> simp_all [triple, unit]
 
 /-- With a moving exception the same pair is feasible (both subjects `0`). -/
 theorem moving_exception_feasible :
-    triple false (A009.Settle.Gap.t 2) = ![false, false, true] ∧ triple false (A009.Settle.Gap.t 1) = ![false, true, false] := by
+    triple false (unit 2) = ![false, false, true] ∧ triple false (unit 1) = ![false, true, false] := by
   constructor <;> funext j <;> fin_cases j <;> rfl
 
 /-- If the change vector is fixed across subjects, the corrected triples of two subjects differ by

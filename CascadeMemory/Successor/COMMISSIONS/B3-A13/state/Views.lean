@@ -4,7 +4,6 @@ import Mathlib.Logic.Function.Basic
 import Mathlib.Tactic
 import Cascade.Answer.Field
 import Research.WindowGluing
-import Research.A009.Settle
 import Research.B026.Recon
 
 open Research.WindowGluing (res)
@@ -203,14 +202,16 @@ end Flat
 
 namespace Three
 
+/-- "Is the subject in condition `k`?" -/
+def intended (k w : Fin 3) : Bool := decide (w = k)
 
-theorem no_view_injective : ∀ k, ¬ Function.Injective (A009.Settle.Gap.t k) := by
+theorem no_view_injective : ∀ k, ¬ Function.Injective (intended k) := by
   intro k hk
   fin_cases k <;> [exact absurd (hk (a₁ := 1) (a₂ := 2) (by decide)) (by decide);
     exact absurd (hk (a₁ := 0) (a₂ := 2) (by decide)) (by decide);
     exact absurd (hk (a₁ := 0) (a₂ := 1) (by decide)) (by decide)]
 
-theorem separates : Separates Set.univ A009.Settle.Gap.t := intended_separate Set.univ
+theorem separates : Separates Set.univ intended := intended_separate Set.univ
 
 end Three
 

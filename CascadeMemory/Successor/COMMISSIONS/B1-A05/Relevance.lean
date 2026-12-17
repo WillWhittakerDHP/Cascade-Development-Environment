@@ -81,6 +81,8 @@ end Product
 
 namespace Or2
 
+/-! Two instances; the contribution is their disjunction `B1B90.Relevance.Or2.ff` (e.g. a constraint
+`T₁ ∨ T₂` deciding admission). -/
 
 /-- Both instances fixed `true` by their contracts. -/
 def K : Fin 2 → Bool → Prop := fun _ b => b = true

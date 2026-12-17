@@ -281,7 +281,8 @@ end General
 
 section Witness
 
-/-- A is dear to open (5); B is mildly dear to open (1); `r` says 'open'. -/
+/-- A is dear to open (5); B is mildly dear to open (1), the law `θF` of `Fields.lean`; `r` says
+'open'. -/
 def lawAw (a : Bool) : ℕ∞ := if a then 5 else 0
 
 lemma minB_w : minB B028.Discrimination.θF = 0 :=

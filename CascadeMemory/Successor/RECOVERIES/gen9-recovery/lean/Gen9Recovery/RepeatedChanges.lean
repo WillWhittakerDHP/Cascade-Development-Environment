@@ -1,7 +1,6 @@
 import Cascade.Agreement
 import Cascade.Sufficiency
 import Research.Choice.Redescription
-import Cascade.Abstraction
 
 open Choice.Redescription (run)
 
@@ -138,11 +137,13 @@ theorem agree_now_and_once_not_twice :
     q (run adv [] 1) = q (run adv [] 2) ∧ q (run adv [()] 1) = q (run adv [()] 2) ∧
       q (run adv [(), ()] 1) ≠ q (run adv [(), ()] 2) := by decide
 
+/-- The key that merges states 1 and 2 answers now and after one advance, yet does not suffice. -/
+def κ : Fin 4 → Fin 4 := fun s => if s = 2 then 1 else s
 
-theorem κ_now : ∀ s s', Cascade.Abstraction.α6 s = Cascade.Abstraction.α6 s' → q s = q s' := by decide
-theorem κ_once : ∀ s s', Cascade.Abstraction.α6 s = Cascade.Abstraction.α6 s' → q (run adv [()] s) = q (run adv [()] s') := by decide
+theorem κ_now : ∀ s s', κ s = κ s' → q s = q s' := by decide
+theorem κ_once : ∀ s s', κ s = κ s' → q (run adv [()] s) = q (run adv [()] s') := by decide
 
-theorem not_suffAlong : ¬ SuffAlong adv Cascade.Abstraction.α6 q := fun h =>
+theorem not_suffAlong : ¬ SuffAlong adv κ q := fun h =>
   agree_now_and_once_not_twice.2.2 (h 1 2 (by decide) [(), ()])
 
 /-- On the cycle no two distinct states are indistinguishable: the only sufficient records are injective. -/
