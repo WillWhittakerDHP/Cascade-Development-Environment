@@ -46,7 +46,7 @@ theorem singleton_of_reportSuffices {β : Type} {R : X → Y → Prop} {t : ι �
     {A : Set ι} {n : ℕ} {Γ : Set X} {L : X → β} (h : ReportSuffices R t A n Γ L) :
     ∀ x ∈ Γ, Settleable R t A n {x} := by
   intro x hx
-  refine settleable_subset ?_ (h (L x))
+  refine settleable_mono _ _ subset_rfl le_rfl ?_ (h (L x))
   intro z hz; rw [hz]; exact ⟨hx, rfl⟩
 
 /-- `→` (needs no finiteness): if a coarsest sufficient report exists, maximal settleable

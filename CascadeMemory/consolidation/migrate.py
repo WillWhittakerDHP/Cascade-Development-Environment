@@ -253,8 +253,15 @@ class Plan:
         if what == "instance":
             return self.size(d) >= MIN_RENAME_THEOREM
         if what in ("function", "predicate", "type", "structure"):
-            return self.size(d) >= MIN_RENAME_DEF
+            return self.size(d) >= MIN_RENAME_DEF and not self.closed_value(d)
         return False
+
+    @staticmethod
+    def closed_value(d):
+        """A definition over fixed types only: no implicit argument and no universe parameter, so it is about
+        one concrete situation (a function on `Fin 3`, a named example).  Two such values can coincide in files
+        that have nothing to do with each other; the engine does not merge them under another name."""
+        return "i" not in (d.get("binders") or "") and not d.get("levels")
 
     def _choose(self):
         D = self.pop.decls
