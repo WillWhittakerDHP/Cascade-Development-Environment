@@ -32,6 +32,8 @@ Run the tool in that workspace with `python_script` (script `CascadeMemory/memor
 
 Leave the improvement where the mathematics is, under your participant id. Put the witness beside the claim it limits, the missing premise in the passage that uses it, the shorter argument next to the proof it shortens, the corrected sentence where the wrong one stood. New Lean joins the subject’s corpus and gets its one home in a passage. Check the subject before you go.
 
+The tool keeps the record of who did what: give your id to each command (`--who`), and sign an edit made by hand, to a passage or a Lean file, with `revision claim`. An unsigned edit shows as changed by nobody, and the independence of a later review rests on that record.
+
 Your return then points to it: subject, passage, item, version. It need not restate what is already in place, and the investigator copies nothing.
 
 Keep to the passages you were asked about. A discovery elsewhere goes where it belongs as an open item or a note, and the lead decides whether anything is rewritten there. Everything in a revision is provisional until the lead settles it, so a contribution needs no permission beyond the assignment. It also decides nothing. Your own description says what kind of contribution is yours. A lead who wants only a reading says so.
@@ -46,7 +48,7 @@ A reader asked to judge a passage starts from the passage as it reads: `memory.p
 
 While you judge a passage, leave it as it reads. Your objection goes in the review and the return, where it stays visible without moving the version others are reading.
 
-A review names the passage, the version examined and the return that reports it. When the passage changes, the review is shown as outrun. It is kept and never carried forward. An objection stays on view with the passage until the mathematics answers it.
+A review names the passage, the version examined and the return that reports it. When the passage changes, the review is shown as outrun. It is kept and never carried forward. An objection stays on view with the passage until the mathematics answers it. The answer is recorded beside it (`review --answer`), and both stay.
 
 Whoever contributed to a passage is a witness for it. The tool records a contributor’s review of that passage as not independent. Taking a new participant id makes nobody a fresh reader. A sealed examination stays out of the revision altogether.
 
