@@ -15,6 +15,7 @@ import COMMISSIONS.«B1-A05».Relevance
 
 namespace B1A05.Critic1
 open B1A05
+open B1B90.Relevance (Within GateSound)
 
 /-! ## 1. The finite determining set is needed -/
 

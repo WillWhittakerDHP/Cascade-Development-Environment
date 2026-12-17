@@ -28,6 +28,8 @@ the shape of that notion on a full product `ι → β` and proves four things ab
 
 namespace B1A05
 
+open B1B90.Relevance (Within GateSound)
+
 section Product
 variable {ι β γ : Type*}
 
@@ -75,14 +77,6 @@ and lie in every determining set. -/
 theorem relevant_least [DecidableEq ι] {f : (ι → β) → γ} (R : Finset ι) (hR : Determines f ↑R) :
     Determines f {i | Relevant f i} ∧ ∀ E, Determines f E → {i | Relevant f i} ⊆ E :=
   ⟨determines_relevant R hR, fun _ hE _ hi => relevant_subset_of_determines hE hi⟩
-
-/-- A reading lies within a contract box. -/
-def Within (K : ι → β → Prop) (σ : ι → β) : Prop := ∀ i, K i (σ i)
-
-/-- The gate `E` is **sound** for the box `K`: a reading within `K` at every coordinate of `E`
-gives a value that some reading within `K` everywhere also gives. -/
-def GateSound (f : (ι → β) → γ) (E : Set ι) (K : ι → β → Prop) : Prop :=
-  ∀ σ₀, (∀ i ∈ E, K i (σ₀ i)) → ∃ τ, Within K τ ∧ f τ = f σ₀
 
 /-- The gate is **exact** for `K`: it accepts exactly the readings whose value some reading within
 `K` also gives. -/

@@ -340,11 +340,12 @@ theorem flip_least_of_finite [DecidableEq ι] (R : Finset ι) (hR : Determines S
       ∀ E, Determines Set.univ f E → {i | Flip Set.univ f i} ⊆ E :=
   graft_least graftClosed_univ R hR
 
-/-- A reading lies within a contract box. (Restates `B1A05.Within`.) -/
-def Within (K : ι → β → Prop) (σ : ι → β) : Prop := ∀ i, K i (σ i)
+/-- A reading lies within a contract box. -/
+def Within {ι β : Type*} (K : ι → β → Prop) (σ : ι → β) : Prop := ∀ i, K i (σ i)
 
-/-- A per-coordinate gate `E` is sound for the box `K`. (Restates `B1A05.GateSound`.) -/
-def GateSound (f : (ι → β) → γ) (E : Set ι) (K : ι → β → Prop) : Prop :=
+/-- The gate `E` is **sound** for the box `K`: a reading within `K` at every coordinate of `E`
+gives a value that some reading within `K` everywhere also gives. -/
+def GateSound {ι β γ : Type*} (f : (ι → β) → γ) (E : Set ι) (K : ι → β → Prop) : Prop :=
   ∀ σ₀, (∀ i ∈ E, K i (σ₀ i)) → ∃ τ, Within K τ ∧ f τ = f σ₀
 
 /-- The flip gate is sound for every inhabited box (given a finite determining set). -/

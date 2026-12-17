@@ -1139,6 +1139,270 @@
    },
    "why": "Gen 9 Extends π Γ Γ' is the adopted Restricting Γ Γ' π (pointwise versus image form); the adopted definition survives",
    "commit": "695fdff7"
+  },
+  {
+   "family": "D-8ee5afbe15105c27",
+   "class": "definitional_copy",
+   "decision": "merged",
+   "scope": "unconditional",
+   "survivor": "B005.RestrictionFutures.Delta",
+   "deleted": [
+    "B006.ObstructionCatalogue pairBase (abstract)"
+   ],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {
+    "Research/B006/ObstructionCatalogue.lean": 4
+   },
+   "why": "the abstract pairing base of the obstruction catalogue was a copy of B005 RestrictionFutures.Delta; every use now names Delta",
+   "commit": "bc024d64"
+  },
+  {
+   "family": "S-5d980fd26af194f0",
+   "class": "duplicate_statement",
+   "decision": "merged",
+   "scope": "unconditional",
+   "survivor": "Organization.CellGen.Spec.listing_invariant",
+   "deleted": [
+    "listing_invariant'"
+   ],
+   "bridges_deleted": [],
+   "retained": [
+    "second proof as example"
+   ],
+   "callers_rewritten": {},
+   "why": "same statement proved twice under a primed name; the second derivation is kept as an unnamed example (a checked second proof of the one statement)",
+   "commit": "bc024d64"
+  },
+  {
+   "family": "S-78dc6df1c1da0f05",
+   "class": "duplicate_statement",
+   "decision": "merged",
+   "scope": "unconditional",
+   "survivor": "fill_other_class_example",
+   "deleted": [
+    "fill_other_class_example'"
+   ],
+   "bridges_deleted": [],
+   "retained": [
+    "second proof as example"
+   ],
+   "callers_rewritten": {},
+   "why": "same statement proved twice under a primed name; second derivation kept as an unnamed example",
+   "commit": "bc024d64"
+  },
+  {
+   "family": "S-52183727dae19224",
+   "class": "duplicate_statement",
+   "decision": "merged",
+   "scope": "unconditional",
+   "survivor": "CascadeResearch.Wholes.pres2_pooled_iff",
+   "deleted": [
+    "B022Critic.WholesReview pres2_pooled_iff'"
+   ],
+   "bridges_deleted": [],
+   "retained": [
+    "second proof as example"
+   ],
+   "callers_rewritten": {},
+   "why": "the critic file re-proved pres2_pooled_iff under a primed name; kept as an unnamed example",
+   "commit": "bc024d64"
+  },
+  {
+   "family": "H-abdb58483f056dce",
+   "class": "half_of_iff",
+   "decision": "merged",
+   "scope": "unconditional",
+   "survivor": "Gen9Recovery.Discrimination.constant_iff_all_or_none",
+   "deleted": [
+    "Gen9Recovery.Discrimination.restrict_all_or_none"
+   ],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {},
+   "why": "restrict_all_or_none was the forward half of constant_iff_all_or_none in the same file; its proof is now the forward branch of the iff",
+   "commit": "88081e03"
+  },
+  {
+   "family": "E-84c8464ad558490b",
+   "class": "equivalence_proof",
+   "decision": "justified-difference",
+   "scope": "conditional",
+   "survivor": null,
+   "deleted": [],
+   "bridges_deleted": [],
+   "retained": [
+    "AdmittedOcc",
+    "AdmittedPlace",
+    "placeAdmitted_iff_occAdmitted_const"
+   ],
+   "callers_rewritten": {},
+   "why": "conditional: admission by occupant and admission by place agree only at a frozen history (placeAdmitted_iff_occAdmitted_const); off it they separate (admittedPlace_not_stable, replacement_contrast), and that separation is the content of the file",
+   "commit": ""
+  },
+  {
+   "family": "E-435483ec33f85468",
+   "class": "equivalence_proof",
+   "decision": "justified-difference",
+   "scope": "conditional",
+   "survivor": null,
+   "deleted": [],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {},
+   "why": "conditional: at a constant observation, resolving a question is its constancy; the two notions differ off that condition and the theorem states exactly the condition",
+   "commit": ""
+  },
+  {
+   "family": "E-d89ed15cd2519c5e",
+   "class": "equivalence_proof",
+   "decision": "justified-difference",
+   "scope": "conditional",
+   "survivor": null,
+   "deleted": [],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {},
+   "why": "conditional: Completes is Resolves at the paired observation (schema, residual); it equals Resolves at the residual alone only when the schema is constant",
+   "commit": ""
+  },
+  {
+   "family": "E-54447639486a1e39",
+   "class": "equivalence_proof",
+   "decision": "justified-difference",
+   "scope": "conditional",
+   "survivor": null,
+   "deleted": [],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {},
+   "why": "false lead: SupportsCorrection is Resolves at a paired observation with its own vocabulary; the linking theorem named by the finder lives in B003.Refinement and relates different objects",
+   "commit": ""
+  },
+  {
+   "family": "D-34cee02e76d53b94",
+   "class": "definitional_copy",
+   "decision": "blocked",
+   "scope": "unconditional",
+   "survivor": null,
+   "deleted": [],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {},
+   "why": "blocked: the other member is in the maintained Corpus (CascadeMemory/Corpus/Withdrawal), which the successor tree build cannot import (tree.py puts only the build output and the foundation on LEAN_PATH; the engine sets these aside \"with the corpus\"). Deleting the successor copy would leave its callers with no definition to name. Needs the lead: either make the Corpus importable from the successor tree or assign the pair with the Corpus.",
+   "commit": ""
+  },
+  {
+   "family": "D-bf705a1aa2974a23",
+   "class": "definitional_copy",
+   "decision": "blocked",
+   "scope": "unconditional",
+   "survivor": null,
+   "deleted": [],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {},
+   "why": "blocked: the other member is in the maintained Corpus (CascadeMemory/Corpus/Withdrawal), which the successor tree build cannot import (tree.py puts only the build output and the foundation on LEAN_PATH; the engine sets these aside \"with the corpus\"). Deleting the successor copy would leave its callers with no definition to name. Needs the lead: either make the Corpus importable from the successor tree or assign the pair with the Corpus.",
+   "commit": ""
+  },
+  {
+   "family": "D-c8f41bb2ee275339",
+   "class": "definitional_copy",
+   "decision": "blocked",
+   "scope": "unconditional",
+   "survivor": null,
+   "deleted": [],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {},
+   "why": "blocked: the other member is in the maintained Corpus (CascadeMemory/Corpus/Withdrawal), which the successor tree build cannot import (tree.py puts only the build output and the foundation on LEAN_PATH; the engine sets these aside \"with the corpus\"). Deleting the successor copy would leave its callers with no definition to name. Needs the lead: either make the Corpus importable from the successor tree or assign the pair with the Corpus.",
+   "commit": ""
+  },
+  {
+   "family": "S-69216f42c9701c0b",
+   "class": "duplicate_statement",
+   "decision": "blocked",
+   "scope": "unconditional",
+   "survivor": null,
+   "deleted": [],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {},
+   "why": "blocked: the other member is in the maintained Corpus (CascadeMemory/Corpus/Withdrawal), which the successor tree build cannot import (tree.py puts only the build output and the foundation on LEAN_PATH; the engine sets these aside \"with the corpus\"). Deleting the successor copy would leave its callers with no definition to name. Needs the lead: either make the Corpus importable from the successor tree or assign the pair with the Corpus.",
+   "commit": ""
+  },
+  {
+   "family": "S-8e6263f6dacedd3e",
+   "class": "duplicate_statement",
+   "decision": "blocked",
+   "scope": "unconditional",
+   "survivor": null,
+   "deleted": [],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {},
+   "why": "blocked: the other member is in the maintained Corpus (CascadeMemory/Corpus/Withdrawal), which the successor tree build cannot import (tree.py puts only the build output and the foundation on LEAN_PATH; the engine sets these aside \"with the corpus\"). Deleting the successor copy would leave its callers with no definition to name. Needs the lead: either make the Corpus importable from the successor tree or assign the pair with the Corpus.",
+   "commit": ""
+  },
+  {
+   "family": "E-7b21ec1e4d32e30d",
+   "class": "equivalence_proof",
+   "decision": "justified-difference",
+   "scope": "conditional",
+   "survivor": null,
+   "deleted": [],
+   "bridges_deleted": [],
+   "retained": [
+    "FieldStable",
+    "VerdictStable",
+    "Absorbing",
+    "fieldStable_iff",
+    "verdictStable_iff",
+    "fieldStable_iff_verdictStable"
+   ],
+   "callers_rewritten": {},
+   "why": "conditional (hypothesis Compatible R I J) and a characterization, not a duplication: FieldStable and VerdictStable state stability of the answer field / of a settled verdict under every restriction and mention the outside interface J; Absorbing is the first-order condition on R, I, q alone. Theorem 4 (fieldStable_iff, verdictStable_iff) is the result that the question has this answer; without compatibility the J-dependent sides are different predicates.",
+   "commit": ""
+  },
+  {
+   "family": "E-ad0ed83a3700a920",
+   "class": "equivalence_proof",
+   "decision": "justified-difference",
+   "scope": "conditional",
+   "survivor": null,
+   "deleted": [],
+   "bridges_deleted": [],
+   "retained": [
+    "FieldStable",
+    "VerdictStable",
+    "Absorbing",
+    "fieldStable_iff",
+    "verdictStable_iff",
+    "fieldStable_iff_verdictStable"
+   ],
+   "callers_rewritten": {},
+   "why": "conditional (hypothesis Compatible R I J) and a characterization, not a duplication: FieldStable and VerdictStable state stability of the answer field / of a settled verdict under every restriction and mention the outside interface J; Absorbing is the first-order condition on R, I, q alone. Theorem 4 (fieldStable_iff, verdictStable_iff) is the result that the question has this answer; without compatibility the J-dependent sides are different predicates.",
+   "commit": ""
+  },
+  {
+   "family": "E-f17fb56d217d2d93",
+   "class": "equivalence_proof",
+   "decision": "justified-difference",
+   "scope": "conditional",
+   "survivor": null,
+   "deleted": [],
+   "bridges_deleted": [],
+   "retained": [
+    "FieldStable",
+    "VerdictStable",
+    "Absorbing",
+    "fieldStable_iff",
+    "verdictStable_iff",
+    "fieldStable_iff_verdictStable"
+   ],
+   "callers_rewritten": {},
+   "why": "conditional (hypothesis Compatible R I J) and a characterization, not a duplication: FieldStable and VerdictStable state stability of the answer field / of a settled verdict under every restriction and mention the outside interface J; Absorbing is the first-order condition on R, I, q alone. Theorem 4 (fieldStable_iff, verdictStable_iff) is the result that the question has this answer; without compatibility the J-dependent sides are different predicates.",
+   "commit": ""
   }
  ]
 }
