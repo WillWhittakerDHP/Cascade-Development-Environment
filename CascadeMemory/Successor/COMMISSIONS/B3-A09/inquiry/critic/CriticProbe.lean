@@ -1,7 +1,7 @@
-import LinearRecovery
-import Observers
-import Experiments
-import InformationStates
+import COMMISSIONS.«B3-A09».inquiry.LinearRecovery
+import COMMISSIONS.«B3-A09».inquiry.Observers
+import COMMISSIONS.«B3-A09».inquiry.Experiments
+import COMMISSIONS.«B3-A09».inquiry.InformationStates
 
 /-!
 # B3-A09 independent critic's probe (on locked N-r2; nothing here is adopted)

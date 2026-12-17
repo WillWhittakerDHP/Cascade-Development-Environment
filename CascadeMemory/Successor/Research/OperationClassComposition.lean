@@ -1,4 +1,4 @@
-import ReplacementOccupancyMonoid
+import Research.ReplacementOccupancyMonoid
 
 /-!
 # Composition of future equivalences across operation classes (A011 critic-1)

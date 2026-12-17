@@ -1,4 +1,4 @@
-import CorrectionReach
+import Research.B007.CorrectionReach
 
 /-!
 # B007 critic-5: witnesses on the hypotheses of `CorrectionReach` and the scope of `MissingExact`

@@ -1,5 +1,5 @@
-import Transversal
-import ExplainCopy
+import Research.B1B90.Transversal
+import Research.B1B90.ExplainCopy
 
 /-!
 # B1-B90: what a listed explanation's constraint set is, as a hitting set

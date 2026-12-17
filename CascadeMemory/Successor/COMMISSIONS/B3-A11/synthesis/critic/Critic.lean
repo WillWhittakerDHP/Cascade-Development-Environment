@@ -1,6 +1,6 @@
-import «B3-A11».synthesis.Interfaces
-import «B3-A11».synthesis.Whole
-import «B3-A11».synthesis.Formation
+import COMMISSIONS.«B3-A11».synthesis.Interfaces
+import COMMISSIONS.«B3-A11».synthesis.Whole
+import COMMISSIONS.«B3-A11».synthesis.Formation
 
 /-!
 # B3-A11 · Critic — rival constructions and counterexamples

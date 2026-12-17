@@ -1,5 +1,5 @@
 import Mathlib
-import ShiftPlateau
+import Research.Observability.ShiftPlateau
 
 /-!
 # Bridge from `RR18.ShiftPlateau` to the B3-A06 linear observability vocabulary

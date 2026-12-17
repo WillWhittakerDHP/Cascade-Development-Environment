@@ -1,5 +1,5 @@
-import OpeningsBoundaries
-import ReviewProbeRR15
+import COMMISSIONS.«B3-A13».state.OpeningsBoundaries
+import COMMISSIONS.«B3-A13».state.ReviewProbeRR15
 
 /-!
 # RR-17 critic-3: boundary checks for bz88ehfn, amg233dn, zj8g3srb

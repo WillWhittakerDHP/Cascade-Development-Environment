@@ -1,6 +1,6 @@
 import Cascade.Agreement
 import Cascade.Relational
-import CascadeCompanion.Refinement
+import COMMISSIONS.«LIB-P01».CascadeCompanion.Refinement
 
 /-!
 # CascadeBridge.AgreementStability — Book I agreement against stable refinement (LIB-P01)

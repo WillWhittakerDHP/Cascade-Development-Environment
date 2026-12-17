@@ -1,4 +1,4 @@
-import EditCausation
+import Research.EditCausation
 
 /-!
 # Bridge: RR18.FlatHalpernPearl (Bool roots) and EditCausation (multivalued roots)

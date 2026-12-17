@@ -1,4 +1,4 @@
-import ViabilityFiniteSuccessors
+import Research.Organized.ViabilityFiniteSuccessors
 
 /-!
 # Countdown chains: no uniform stopping stage, and failure of the limit with infinite branching

@@ -1,4 +1,4 @@
-import «B3-A11».synthesis.Interfaces
+import COMMISSIONS.«B3-A11».synthesis.Interfaces
 import Combined.Summary
 
 /-! Bounded port observations on a concrete finite ungated part. -/

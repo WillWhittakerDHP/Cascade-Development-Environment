@@ -1,8 +1,8 @@
-import Change
-import Bridge
-import PriorRestrictedSufficiency
-import Openings
-import OpeningsBoundaries
+import COMMISSIONS.«B3-A13».state.Change
+import COMMISSIONS.«B3-A13».state.Bridge
+import COMMISSIONS.«B3-A13».state.PriorRestrictedSufficiency
+import COMMISSIONS.«B3-A13».state.Openings
+import COMMISSIONS.«B3-A13».state.OpeningsBoundaries
 
 /-!
 # RR-17 critic-2: probes on present sufficiency (w6bdvzf5, b2r4p929)

@@ -1,4 +1,4 @@
-import Transversal
+import Research.B1B90.Transversal
 
 /-! Will's two edge sentences, as corollaries of `excludes_iff_hits`. -/
 

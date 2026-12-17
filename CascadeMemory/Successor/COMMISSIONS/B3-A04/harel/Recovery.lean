@@ -1,4 +1,4 @@
-import Config
+import COMMISSIONS.«B3-A04».harel.Config
 
 /-!
 # Observation under menus of guarded transitions

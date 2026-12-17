@@ -1,4 +1,4 @@
-import Openings
+import COMMISSIONS.«B3-A13».state.Openings
 
 /-!
 # RR-15 critic-3: boundary checks on Openings.lean

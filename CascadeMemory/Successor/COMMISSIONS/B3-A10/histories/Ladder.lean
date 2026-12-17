@@ -1,4 +1,4 @@
-import Joint
+import COMMISSIONS.«B3-A10».histories.Joint
 import Cascade.Relational
 
 /-!

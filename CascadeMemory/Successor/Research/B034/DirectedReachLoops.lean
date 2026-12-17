@@ -1,4 +1,4 @@
-import B034.DirectedReach
+import Research.B034.DirectedReach
 
 /-!
 # The consequence law recovered by observation is reflexive (B034, critic-1)

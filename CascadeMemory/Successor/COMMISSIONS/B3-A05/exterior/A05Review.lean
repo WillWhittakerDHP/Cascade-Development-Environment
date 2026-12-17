@@ -1,4 +1,4 @@
-import Redundant
+import COMMISSIONS.«B3-A05».exterior.Redundant
 
 /-!
 Independent review probes for B3-A05 at exact return 3559da1cc73d3a95e9812e4c0c7be7614f429560.

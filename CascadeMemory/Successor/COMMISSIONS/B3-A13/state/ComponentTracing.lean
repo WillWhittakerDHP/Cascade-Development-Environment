@@ -1,4 +1,4 @@
-import OpeningsBoundaries
+import COMMISSIONS.«B3-A13».state.OpeningsBoundaries
 
 /-!
 # RR-17 critic-4 · Which component does each familiar loss lie in?

@@ -1,4 +1,4 @@
-import SettingSum
+import Research.SettingSum
 
 /-!
 # Research.SettingSumScope — catalogues and the scope report through a sum of settings

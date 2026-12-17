@@ -1,5 +1,5 @@
-import «B3-A11».synthesis.Passage
-import «B3-A11».synthesis.Retention
+import COMMISSIONS.«B3-A11».synthesis.Passage
+import COMMISSIONS.«B3-A11».synthesis.Retention
 
 /-!
 # B3-A11 · Interfaces — what testing a hidden part from its ports can learn

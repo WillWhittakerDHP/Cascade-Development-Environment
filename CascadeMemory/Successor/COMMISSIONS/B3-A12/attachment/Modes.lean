@@ -1,4 +1,4 @@
-import «B3-A12».attachment.Attachment
+import COMMISSIONS.«B3-A12».attachment.Attachment
 
 /-!
 # B3-A12 · Modes — Boolean readings "as intended for this state of the whole"

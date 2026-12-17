@@ -1,4 +1,4 @@
-import LinearRecovery
+import COMMISSIONS.«B3-A09».inquiry.LinearRecovery
 
 /-!
 # Observers: reconstruction as a dynamical process (B3-A09, on locked N-r2)

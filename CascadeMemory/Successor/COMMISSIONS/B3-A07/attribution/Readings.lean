@@ -1,6 +1,6 @@
 import Cascade.Answer.Field
 import Cascade.Family
-import Kinds
+import COMMISSIONS.«B3-A07».attribution.Kinds
 
 /-!
 # Intended, installed, observable and warranted readings of one bearer

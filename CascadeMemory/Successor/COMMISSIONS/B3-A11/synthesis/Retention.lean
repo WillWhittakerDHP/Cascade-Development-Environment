@@ -1,4 +1,4 @@
-import «B3-A10».histories.Revision
+import COMMISSIONS.«B3-A10».histories.Revision
 import Cascade.Observation
 import Cascade.Agreement
 

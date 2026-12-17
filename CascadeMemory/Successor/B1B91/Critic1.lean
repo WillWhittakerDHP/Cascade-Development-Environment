@@ -1,4 +1,4 @@
-import PointDetermination
+import B1B91.PointDetermination
 
 /-!
 # B1-B91 critic-1: checks on the point-determination claims

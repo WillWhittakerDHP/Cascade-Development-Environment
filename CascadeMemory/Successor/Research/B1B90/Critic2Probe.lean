@@ -1,4 +1,4 @@
-import Relevance
+import Research.B1B90.Relevance
 
 /-!
 # critic-2 probe (B1-B90): graft-closedness is not necessary, even for a non-constant question

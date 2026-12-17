@@ -1,4 +1,4 @@
-import WitnessFamilyExtremes
+import Research.WitnessFamilyExtremes
 
 /-! # Critique of yf3q6x7e (B017, critic-2)
 

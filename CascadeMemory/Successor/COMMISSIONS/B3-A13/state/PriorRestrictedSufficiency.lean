@@ -1,5 +1,5 @@
-import Change
-import Bridge
+import COMMISSIONS.«B3-A13».state.Change
+import COMMISSIONS.«B3-A13».state.Bridge
 
 /-!
 # RR-15 critic-2: sufficiency of the present relative to a fixed prior

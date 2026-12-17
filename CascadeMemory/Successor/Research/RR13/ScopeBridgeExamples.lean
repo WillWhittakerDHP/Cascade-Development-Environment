@@ -1,4 +1,4 @@
-import ScopeBridge
+import Research.RR13.ScopeBridge
 
 /-!
 # RR-13 Target B: hand-built cases for the scope bridge

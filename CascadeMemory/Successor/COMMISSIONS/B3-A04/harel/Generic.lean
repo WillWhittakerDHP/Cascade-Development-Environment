@@ -1,4 +1,4 @@
-import Config
+import COMMISSIONS.«B3-A04».harel.Config
 
 /-!
 # The Cascade step from transition data, uniformly (B3-A04)

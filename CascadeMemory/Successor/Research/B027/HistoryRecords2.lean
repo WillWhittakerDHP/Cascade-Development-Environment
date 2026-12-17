@@ -1,4 +1,4 @@
-import HistoryRecords
+import Research.B027.HistoryRecords
 
 /-!
 # B027 · History records, follow-ups (formalizer-1)

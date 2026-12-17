@@ -1,4 +1,4 @@
-import Runs
+import COMMISSIONS.«B3-A10».histories.Runs
 
 /-!
 # B3-A10 · Joint histories: what shared witnesses supply, and what marginals lose

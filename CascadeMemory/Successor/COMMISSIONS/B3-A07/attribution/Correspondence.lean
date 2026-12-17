@@ -1,8 +1,8 @@
 import Cascade.Answer.Field
 import Cascade.Family
 import Cascade.Sufficiency
-import Presentations
-import Kinds
+import COMMISSIONS.«B3-A07».attribution.Presentations
+import COMMISSIONS.«B3-A07».attribution.Kinds
 import Mathlib.Logic.Equiv.Defs
 
 /-!

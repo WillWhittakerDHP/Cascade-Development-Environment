@@ -1,4 +1,4 @@
-import OpeningsBoundaries
+import COMMISSIONS.«B3-A13».state.OpeningsBoundaries
 
 /-!
 # RR-17 critic-1: boundary probes for jj4awee5, b28mnyfa, xf4hx5em

@@ -1,5 +1,5 @@
 import Mathlib
-import SplittingClosure
+import Research.Organized.SplittingClosure
 
 /-!
 # Recodings of the Boolean cube that preserve every unary-conjunctive criterion

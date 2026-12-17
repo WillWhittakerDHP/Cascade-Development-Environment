@@ -1,4 +1,4 @@
-import Redundant
+import COMMISSIONS.«B3-A05».exterior.Redundant
 
 /-! B3-A05 retrospective consequences, on the returned static route and charge laws.
 The route criterion is extensional. A route is identified here by its set of

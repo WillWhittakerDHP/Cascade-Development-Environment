@@ -1,10 +1,10 @@
-import «B3-A11».synthesis.Passage
-import «B3-A11».synthesis.Retention
-import «B3-A11».synthesis.Interfaces
-import «B3-A11».synthesis.Formation
-import «B3-A11».synthesis.Whole
-import «B3-A11».synthesis.State
-import «B3-A11».synthesis.critic.Critic
+import COMMISSIONS.«B3-A11».synthesis.Passage
+import COMMISSIONS.«B3-A11».synthesis.Retention
+import COMMISSIONS.«B3-A11».synthesis.Interfaces
+import COMMISSIONS.«B3-A11».synthesis.Formation
+import COMMISSIONS.«B3-A11».synthesis.Whole
+import COMMISSIONS.«B3-A11».synthesis.State
+import COMMISSIONS.«B3-A11».synthesis.critic.Critic
 
 /-!
 # B3-A11 · Integrated entry point

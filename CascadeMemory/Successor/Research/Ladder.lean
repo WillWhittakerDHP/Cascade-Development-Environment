@@ -1,5 +1,5 @@
-import PointDetermination
-import Critic1
+import Research.PointDetermination
+import Research.Critic1
 import Cascade.Substitution
 import Cascade.Assembly
 import Cascade.Answer.Readings

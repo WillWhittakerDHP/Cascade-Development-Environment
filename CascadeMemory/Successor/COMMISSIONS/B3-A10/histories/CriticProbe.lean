@@ -1,7 +1,7 @@
-import Ladder
-import Clocks
-import Records
-import Revision
+import COMMISSIONS.«B3-A10».histories.Ladder
+import COMMISSIONS.«B3-A10».histories.Clocks
+import COMMISSIONS.«B3-A10».histories.Records
+import COMMISSIONS.«B3-A10».histories.Revision
 
 /-!
 # B3-A10 · Critic's probe

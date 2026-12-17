@@ -1,8 +1,8 @@
-import Change
-import Views
-import Replacement
-import Bridge
-import PriorRestrictedSufficiency
+import COMMISSIONS.«B3-A13».state.Change
+import COMMISSIONS.«B3-A13».state.Views
+import COMMISSIONS.«B3-A13».state.Replacement
+import COMMISSIONS.«B3-A13».state.Bridge
+import COMMISSIONS.«B3-A13».state.PriorRestrictedSufficiency
 import Mathlib.Algebra.Module.Submodule.Ker
 
 /-!

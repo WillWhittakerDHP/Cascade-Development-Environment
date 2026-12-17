@@ -1,9 +1,9 @@
 import Cascade.Answer.Field
 import Cascade.Family
-import Kinds
-import Existence
-import Presentations
-import Change
+import COMMISSIONS.«B3-A07».attribution.Kinds
+import COMMISSIONS.«B3-A07».attribution.Existence
+import COMMISSIONS.«B3-A07».attribution.Presentations
+import COMMISSIONS.«B3-A07».attribution.Change
 import Mathlib.Order.Lattice
 import Mathlib.Order.Basic
 

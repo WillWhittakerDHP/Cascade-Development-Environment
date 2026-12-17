@@ -1,7 +1,7 @@
 import Cascade.Reference
-import Kinds
-import Existence
-import CriticProbe
+import COMMISSIONS.«B3-A07».attribution.Kinds
+import COMMISSIONS.«B3-A07».attribution.Existence
+import COMMISSIONS.«B3-A07».attribution.CriticProbe
 import Mathlib.Data.Fin.VecNotation
 import Mathlib.Data.Fintype.Pi
 

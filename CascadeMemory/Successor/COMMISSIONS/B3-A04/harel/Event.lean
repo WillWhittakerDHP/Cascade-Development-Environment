@@ -1,4 +1,4 @@
-import Config
+import COMMISSIONS.«B3-A04».harel.Config
 
 /-!
 # When a result question is not a present-configuration question (B3-A04, after critique)

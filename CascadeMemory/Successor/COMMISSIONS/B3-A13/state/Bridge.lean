@@ -1,6 +1,6 @@
-import Change
-import Views
-import Replacement
+import COMMISSIONS.«B3-A13».state.Change
+import COMMISSIONS.«B3-A13».state.Views
+import COMMISSIONS.«B3-A13».state.Replacement
 import Mathlib.Data.Set.Card
 
 /-!
