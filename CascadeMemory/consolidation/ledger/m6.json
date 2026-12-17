@@ -2547,7 +2547,7 @@
     "Research/RepresentativesAfterRestriction.lean (now imports Research.WitnessFamilyExtremes and opens WitnessExtremes (Same))"
    ],
    "why": "Same definition over the same Poss; the WitnessExtremes one is universe-polymorphic (Type*), the deleted copy was at Type.",
-   "commit": "PENDING"
+   "commit": "12c6c37a2f614196fa2924eed18379ea8814f2b9"
   }
  ]
 }
