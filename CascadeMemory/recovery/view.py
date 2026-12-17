@@ -12,6 +12,8 @@ snapshot (`pins.json`, `records.jsonl`), and writes two files beside them:
                   --with-text embeds the bodies for a private copy.
     SUMMARY.md    aggregate counts and the titles of the first decisions; no card text.
 
+With --with-text the page is written as `index-with-text.html` and the other two files are left as they are.
+
 Deterministic, standard library only: the same inputs give the same bytes (no clock, no random order). A stage is
 shown through the contract's `measures`, `tables` and `unknowns`, so a stage can add a table without a change here.
 An unknown is shown as unknown, never as zero.
@@ -293,7 +295,7 @@ def main(argv=None):
     out = pathlib.Path(a.out) if a.out else C.map_dir(commit)
     html, md, info = build(out, C.snapshot_dir(commit), a.subjects, a.with_text, int(a.max_mb * 1e6), a.table_rows)
     name = "index-with-text.html" if a.with_text else "index.html"
-    for fname, text in ((name, html), ("SUMMARY.md", md)):
+    for fname, text in ((name, html),) if a.with_text else ((name, html), ("SUMMARY.md", md)):
         tmp = out / ("." + fname + ".tmp")
         tmp.write_text(text, encoding="utf-8")
         tmp.replace(out / fname)
@@ -303,7 +305,7 @@ def main(argv=None):
     print(f"findings: {len(d['findings'])}")
     print(f"decisions: {len(d['decisions'].get('decisions', []))}")
     print(f"page: {info['bytes']:,} bytes" + (f" ({'; '.join(info['cut'])})" if info["cut"] else ""))
-    print(f"wrote {out / name} and {out / 'SUMMARY.md'}")
+    print(f"wrote {out / name}" + ("" if a.with_text else f" and {out / 'SUMMARY.md'}"))
     return 0
 
 
