@@ -194,9 +194,9 @@ theorem ex3_not_certainReturn : ¬ CertainReturn A B u3 v1 sA3 sB1 := by
 /-! ## Joinability of the three examples (so `grades_chain` applies to each) -/
 
 theorem ex_joinable :
-    ((∀ x ∈ u1, A x) ∧ (∀ x ∈ v1, B x) ∧ shared A B u1 = shared A B v1) ∧
-    ((∀ x ∈ u2, A x) ∧ (∀ x ∈ v2, B x) ∧ shared A B u2 = shared A B v2) ∧
-    ((∀ x ∈ u3, A x) ∧ (∀ x ∈ v1, B x) ∧ shared A B u3 = shared A B v1) := by
+    ((∀ x ∈ u1, A x) ∧ (∀ x ∈ v1, B x) ∧ proj (fun a => A a ∧ B a) u1 = proj (fun a => A a ∧ B a) v1) ∧
+    ((∀ x ∈ u2, A x) ∧ (∀ x ∈ v2, B x) ∧ proj (fun a => A a ∧ B a) u2 = proj (fun a => A a ∧ B a) v2) ∧
+    ((∀ x ∈ u3, A x) ∧ (∀ x ∈ v1, B x) ∧ proj (fun a => A a ∧ B a) u3 = proj (fun a => A a ∧ B a) v1) := by
   decide
 
 end Research.B048.UnavoidableCuts.Examples

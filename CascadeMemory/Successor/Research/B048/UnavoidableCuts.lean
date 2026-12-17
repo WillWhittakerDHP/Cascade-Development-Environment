@@ -83,9 +83,9 @@ theorem no_jump {w u v : List L} (hw : Realizes A B w u v) {k : ℕ} (hk : k < w
       (proj P (w.take (k + 1))).length = (proj P (w.take k)).length := by
     intro P _ h
     rw [hsucc, proj_append, proj_cons_neg P h, proj_nil, List.append_nil]
-  have sA : ∀ m, shared A B (u.take (cutAt A B w m).1) = shared A B (w.take m) := fun m => by
+  have sA : ∀ m, proj (fun a => A a ∧ B a) (u.take (cutAt A B w m).1) = proj (fun a => A a ∧ B a) (w.take m) := fun m => by
     rw [← proj_take_eq_A A B hw m, shared_proj_left]
-  have sB : ∀ m, shared A B (v.take (cutAt A B w m).2) = shared A B (w.take m) := fun m => by
+  have sB : ∀ m, proj (fun a => A a ∧ B a) (v.take (cutAt A B w m).2) = proj (fun a => A a ∧ B a) (w.take m) := fun m => by
     rw [← proj_take_eq_B A B hw m, shared_proj_right]
   rw [Prod.le_def] at h1 h2
   rw [Ne, Prod.ext_iff] at n1 n2
@@ -95,7 +95,7 @@ theorem no_jump {w u v : List L} (hw : Realizes A B w u v) {k : ℕ} (hk : k < w
   by_cases hA : A w[k] <;> by_cases hB : B w[k]
   · have e1 : (cutAt A B w (k + 1)).1 = (cutAt A B w k).1 + 1 := pa A hA
     have e2 : (cutAt A B w (k + 1)).2 = (cutAt A B w k).2 + 1 := pa B hB
-    have es : (shared A B (w.take (k + 1))).length = (shared A B (w.take k)).length + 1 :=
+    have es : (proj (fun a => A a ∧ B a) (w.take (k + 1))).length = (proj (fun a => A a ∧ B a) (w.take k)).length + 1 :=
       pa (fun a => A a ∧ B a) ⟨hA, hB⟩
     have hc2 := congrArg List.length hc.2
     simp only at hc2
@@ -115,7 +115,7 @@ theorem no_jump {w u v : List L} (hw : Realizes A B w u v) {k : ℕ} (hk : k < w
 /-- **Target 1 (unavoidable cut).**  For a joinable pair and a bounded cut `c`, every realizing
 joint word passes through `c` iff `c` is consistent and comparable with every consistent cut. -/
 theorem unavoidable_iff {u v : List L} (hu : ∀ a ∈ u, A a) (hv : ∀ b ∈ v, B b)
-    (hj : shared A B u = shared A B v) {c : ℕ × ℕ} (hcut : IsCut u v c) :
+    (hj : proj (fun a => A a ∧ B a) u = proj (fun a => A a ∧ B a) v) {c : ℕ × ℕ} (hcut : IsCut u v c) :
     Unavoidable A B u v c ↔
       ConsistentCut A B u v c ∧ ∀ d, ConsistentCut A B u v d → c ≤ d ∨ d ≤ c := by
   constructor
@@ -149,7 +149,7 @@ theorem unavoidable_iff {u v : List L} (hu : ∀ a ∈ u, A a) (hv : ∀ b ∈ v
 
 /-- Two unavoidable cuts of a joinable pair are comparable. -/
 theorem unavoidable_comparable {u v : List L} (hu : ∀ a ∈ u, A a) (hv : ∀ b ∈ v, B b)
-    (hj : shared A B u = shared A B v) {c d : ℕ × ℕ}
+    (hj : proj (fun a => A a ∧ B a) u = proj (fun a => A a ∧ B a) v) {c d : ℕ × ℕ}
     (hc : Unavoidable A B u v c) (hd : Unavoidable A B u v d) : c ≤ d ∨ d ≤ c := by
   obtain ⟨w, hw, -⟩ := realize_chain A B hu hv hj [] (by simp) (by simp)
   exact comparable_of_passes A B hc.1 hd.1 (hc.2 w hw) (hd.2 w hw)
@@ -225,7 +225,7 @@ theorem possibleReturn_of_certainReturn {u v : List L} {sA : ℕ → X} {sB : �
 
 /-- The chain (iv) ⇒ (iii) ⇒ (ii) ⇒ (i) for a joinable pair (which has a realizing word). -/
 theorem grades_chain {u v : List L} (hu : ∀ a ∈ u, A a) (hv : ∀ b ∈ v, B b)
-    (hj : shared A B u = shared A B v) (sA : ℕ → X) (sB : ℕ → Y) :
+    (hj : proj (fun a => A a ∧ B a) u = proj (fun a => A a ∧ B a) v) (sA : ℕ → X) (sB : ℕ → Y) :
     (IdentifiedReturn A B u v sA sB → CertainState A B u v sA sB) ∧
     (CertainState A B u v sA sB → CertainReturn A B u v sA sB) ∧
     (CertainReturn A B u v sA sB → PossibleReturn A B u v sA sB) := by
@@ -235,7 +235,7 @@ theorem grades_chain {u v : List L} (hu : ∀ a ∈ u, A a) (hv : ∀ b ∈ v, B
 
 /-- Grade (i) restated through `joint_return_iff` (the earlier file's theorem). -/
 theorem possibleReturn_iff {u v : List L} (hu : ∀ a ∈ u, A a) (hv : ∀ b ∈ v, B b)
-    (hj : shared A B u = shared A B v) (sA : ℕ → X) (sB : ℕ → Y) :
+    (hj : proj (fun a => A a ∧ B a) u = proj (fun a => A a ∧ B a) v) (sA : ℕ → X) (sB : ℕ → Y) :
     PossibleReturn A B u v sA sB ↔
       ∃ c₁ c₂ : ℕ × ℕ, c₁ ≤ c₂ ∧ c₁ ≠ c₂ ∧ ConsistentCut A B u v c₁ ∧
         ConsistentCut A B u v c₂ ∧ sA c₁.1 = sA c₂.1 ∧ sB c₁.2 = sB c₂.2 :=
@@ -244,7 +244,7 @@ theorem possibleReturn_iff {u v : List L} (hu : ∀ a ∈ u, A a) (hv : ∀ b �
 /-- **Target 2 (uniform witness of return).**  Grade (iv) holds iff there are two distinct
 unavoidable cuts with equal `A`-states and equal `B`-states. -/
 theorem identifiedReturn_iff {u v : List L} (hu : ∀ a ∈ u, A a) (hv : ∀ b ∈ v, B b)
-    (hj : shared A B u = shared A B v) (sA : ℕ → X) (sB : ℕ → Y) :
+    (hj : proj (fun a => A a ∧ B a) u = proj (fun a => A a ∧ B a) v) (sA : ℕ → X) (sB : ℕ → Y) :
     IdentifiedReturn A B u v sA sB ↔
       ∃ c₁ c₂, Unavoidable A B u v c₁ ∧ Unavoidable A B u v c₂ ∧ c₁ ≠ c₂ ∧
         sA c₁.1 = sA c₂.1 ∧ sB c₁.2 = sB c₂.2 := by
@@ -261,7 +261,7 @@ theorem identifiedReturn_iff {u v : List L} (hu : ∀ a ∈ u, A a) (hv : ∀ b 
 
 /-- Target 2 with target 1 substituted: grade (iv) in terms of consistent cuts only. -/
 theorem identifiedReturn_iff_consistent {u v : List L} (hu : ∀ a ∈ u, A a)
-    (hv : ∀ b ∈ v, B b) (hj : shared A B u = shared A B v) (sA : ℕ → X) (sB : ℕ → Y) :
+    (hv : ∀ b ∈ v, B b) (hj : proj (fun a => A a ∧ B a) u = proj (fun a => A a ∧ B a) v) (sA : ℕ → X) (sB : ℕ → Y) :
     IdentifiedReturn A B u v sA sB ↔
       ∃ c₁ c₂ : ℕ × ℕ, c₁ ≠ c₂ ∧ sA c₁.1 = sA c₂.1 ∧ sB c₁.2 = sB c₂.2 ∧
         ConsistentCut A B u v c₁ ∧ ConsistentCut A B u v c₂ ∧

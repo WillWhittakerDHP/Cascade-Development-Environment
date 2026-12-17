@@ -9,8 +9,8 @@ Nothing here is adopted.  Two components with alphabets `A` and `B` (predicates 
 
 * `Realizes A B w u v`: `w` is a joint word over `A ∪ B` whose projections are `u` and `v`.
 * `IsCut u v c`: `c.1 ≤ u.length ∧ c.2 ≤ v.length`.
-* `ConsistentCut A B u v c`: a cut whose prefixes have equal shared projections (`shared A B`,
-  the projection to `A ∩ B`).
+* `ConsistentCut A B u v c`: a cut whose prefixes have equal shared projections (the
+  projection to `A ∩ B`, `proj (fun a => A a ∧ B a)`; there is no separate definition).
 * `PassesThrough A B w u v c`: some prefix `w.take k` (`k ≤ w.length`) projects to
   `(u.take c.1, v.take c.2)`.
 
@@ -73,11 +73,9 @@ theorem proj_proj_of_imp (P Q : L → Prop) [DecidablePred P] [DecidablePred Q]
 section
 variable (A B : L → Prop) [DecidablePred A] [DecidablePred B]
 
-/-- Shared projection: the projection to `A ∩ B`. -/
-def shared (w : List L) : List L := proj (fun a => A a ∧ B a) w
-
-theorem proj_proj_eq_shared (w : List L) : proj B (proj A w) = shared A B w := by
-  unfold shared
+/-- The shared projection of a word is its projection to `A ∩ B`, written
+`proj (fun a => A a ∧ B a)` throughout: projecting to `A` and then to `B` gives it. -/
+theorem proj_proj_eq_shared (w : List L) : proj B (proj A w) = proj (fun a => A a ∧ B a) w := by
   induction w with
   | nil => rfl
   | cons a w ih =>
@@ -92,18 +90,18 @@ theorem proj_proj_eq_shared (w : List L) : proj B (proj A w) = shared A B w := b
 
 /-- For a word over `A`, the shared projection is the projection to `B`
 (the form used by `Research.A010.Joint.consistent_cut_iff`). -/
-theorem shared_eq_proj_right {x : List L} (hx : ∀ a ∈ x, A a) : shared A B x = proj B x := by
+theorem shared_eq_proj_right {x : List L} (hx : ∀ a ∈ x, A a) : proj (fun a => A a ∧ B a) x = proj B x := by
   rw [← proj_proj_eq_shared, proj_of_all A hx]
 
 /-- For a word over `B`, the shared projection is the projection to `A`. -/
-theorem shared_eq_proj_left {x : List L} (hx : ∀ b ∈ x, B b) : shared A B x = proj A x := by
-  have e : shared A B x = shared B A x := proj_congr _ _ (fun a => and_comm) x
+theorem shared_eq_proj_left {x : List L} (hx : ∀ b ∈ x, B b) : proj (fun a => A a ∧ B a) x = proj A x := by
+  have e : proj (fun a => A a ∧ B a) x = proj (fun a => B a ∧ A a) x := proj_congr _ _ (fun a => and_comm) x
   rw [e, ← proj_proj_eq_shared B A, proj_of_all B hx]
 
-theorem shared_proj_left (x : List L) : shared A B (proj A x) = shared A B x := by
+theorem shared_proj_left (x : List L) : proj (fun a => A a ∧ B a) (proj A x) = proj (fun a => A a ∧ B a) x := by
   rw [shared_eq_proj_right A B (fun a ha => ((mem_proj A).1 ha).2), proj_proj_eq_shared]
 
-theorem shared_proj_right (x : List L) : shared A B (proj B x) = shared A B x := by
+theorem shared_proj_right (x : List L) : proj (fun a => A a ∧ B a) (proj B x) = proj (fun a => A a ∧ B a) x := by
   rw [shared_eq_proj_left A B (fun a ha => ((mem_proj B).1 ha).2), ← proj_proj,
     proj_proj_eq_shared]
 
@@ -116,7 +114,7 @@ def IsCut (u v : List L) (c : ℕ × ℕ) : Prop := c.1 ≤ u.length ∧ c.2 ≤
 
 /-- A consistent cut: a cut whose two prefixes have the same shared projection. -/
 def ConsistentCut (u v : List L) (c : ℕ × ℕ) : Prop :=
-  IsCut u v c ∧ shared A B (u.take c.1) = shared A B (v.take c.2)
+  IsCut u v c ∧ proj (fun a => A a ∧ B a) (u.take c.1) = proj (fun a => A a ∧ B a) (v.take c.2)
 
 /-- `w` passes through the cut `c`: some prefix of `w` projects to the two prefixes. -/
 def PassesThrough (w u v : List L) (c : ℕ × ℕ) : Prop :=
@@ -217,7 +215,7 @@ theorem realize_core : ∀ (n : ℕ) (cs : List (ℕ × ℕ)) (u v : List L), cs
 `cs` of consistent cuts is pairwise comparable componentwise (in any list order), one joint word
 realizing `(u, v)` passes through every cut of `cs`. -/
 theorem realize_chain {u v : List L} (hu : ∀ a ∈ u, A a) (hv : ∀ b ∈ v, B b)
-    (hj : shared A B u = shared A B v) (cs : List (ℕ × ℕ))
+    (hj : proj (fun a => A a ∧ B a) u = proj (fun a => A a ∧ B a) v) (cs : List (ℕ × ℕ))
     (hc : ∀ c ∈ cs, ConsistentCut A B u v c) (hcomp : ∀ c ∈ cs, ∀ d ∈ cs, c ≤ d ∨ d ≤ c) :
     ∃ w, Realizes A B w u v ∧ ∀ c ∈ cs, PassesThrough A B w u v c := by
   rw [shared_eq_proj_right A B hu, shared_eq_proj_left A B hv] at hj
@@ -230,7 +228,7 @@ theorem realize_chain {u v : List L} (hu : ∀ a ∈ u, A a) (hv : ∀ b ∈ v, 
 
 /-- **Item 2 (n cuts), list form.**  A list of consistent cuts sorted by componentwise `≤`. -/
 theorem realize_sorted {u v : List L} (hu : ∀ a ∈ u, A a) (hv : ∀ b ∈ v, B b)
-    (hj : shared A B u = shared A B v) (cs : List (ℕ × ℕ))
+    (hj : proj (fun a => A a ∧ B a) u = proj (fun a => A a ∧ B a) v) (cs : List (ℕ × ℕ))
     (hc : ∀ c ∈ cs, ConsistentCut A B u v c) (hs : cs.Pairwise (· ≤ ·)) :
     ∃ w, Realizes A B w u v ∧ ∀ c ∈ cs, PassesThrough A B w u v c := by
   refine realize_chain A B hu hv hj cs hc ?_
@@ -243,7 +241,7 @@ theorem realize_sorted {u v : List L} (hu : ∀ a ∈ u, A a) (hv : ∀ b ∈ v,
 
 /-- **Item 1 (two ordered cuts).** -/
 theorem realize_two_cuts {u v : List L} (hu : ∀ a ∈ u, A a) (hv : ∀ b ∈ v, B b)
-    (hj : shared A B u = shared A B v) {c₁ c₂ : ℕ × ℕ}
+    (hj : proj (fun a => A a ∧ B a) u = proj (fun a => A a ∧ B a) v) {c₁ c₂ : ℕ × ℕ}
     (h₁ : ConsistentCut A B u v c₁) (h₂ : ConsistentCut A B u v c₂) (h₁₂ : c₁ ≤ c₂) :
     ∃ w, Realizes A B w u v ∧ PassesThrough A B w u v c₁ ∧ PassesThrough A B w u v c₂ := by
   obtain ⟨w, hw, hp⟩ := realize_sorted A B hu hv hj [c₁, c₂]
@@ -288,7 +286,7 @@ theorem comparable_of_passes {w u v : List L} {c d : ℕ × ℕ}
 /-- **Characterization.**  For a joinable pair and a finite family of cuts, one realizing joint
 word passes through all of them iff each is consistent and they are pairwise comparable. -/
 theorem exists_realizing_through_iff {u v : List L} (hu : ∀ a ∈ u, A a) (hv : ∀ b ∈ v, B b)
-    (hj : shared A B u = shared A B v) (cs : List (ℕ × ℕ)) (hcut : ∀ c ∈ cs, IsCut u v c) :
+    (hj : proj (fun a => A a ∧ B a) u = proj (fun a => A a ∧ B a) v) (cs : List (ℕ × ℕ)) (hcut : ∀ c ∈ cs, IsCut u v c) :
     (∃ w, Realizes A B w u v ∧ ∀ c ∈ cs, PassesThrough A B w u v c) ↔
       (∀ c ∈ cs, ConsistentCut A B u v c) ∧ ∀ c ∈ cs, ∀ d ∈ cs, c ≤ d ∨ d ≤ c := by
   constructor
@@ -300,7 +298,7 @@ theorem exists_realizing_through_iff {u v : List L} (hu : ∀ a ∈ u, A a) (hv 
 
 /-- Single cut (compare `Research.A010.Joint.consistent_cut_iff`). -/
 theorem realize_cut_iff {u v : List L} (hu : ∀ a ∈ u, A a) (hv : ∀ b ∈ v, B b)
-    (hj : shared A B u = shared A B v) {c : ℕ × ℕ} (hcut : IsCut u v c) :
+    (hj : proj (fun a => A a ∧ B a) u = proj (fun a => A a ∧ B a) v) {c : ℕ × ℕ} (hcut : IsCut u v c) :
     (∃ w, Realizes A B w u v ∧ PassesThrough A B w u v c) ↔ ConsistentCut A B u v c := by
   have := exists_realizing_through_iff A B hu hv hj [c] (by simp [hcut])
   simp only [List.mem_singleton, forall_eq] at this
@@ -343,7 +341,7 @@ theorem cut_ne_of_lt {w : List L} (hw : ∀ a ∈ w, A a ∨ B a) {k₁ k₂ : �
 distinct prefixes with the same pair of local states iff there are two distinct, componentwise
 ordered consistent cuts with equal `A`-state and equal `B`-state. -/
 theorem joint_return_iff {X Y : Type} {u v : List L} (hu : ∀ a ∈ u, A a) (hv : ∀ b ∈ v, B b)
-    (hj : shared A B u = shared A B v) (sA : ℕ → X) (sB : ℕ → Y) :
+    (hj : proj (fun a => A a ∧ B a) u = proj (fun a => A a ∧ B a) v) (sA : ℕ → X) (sB : ℕ → Y) :
     (∃ w, Realizes A B w u v ∧ ∃ k₁ k₂, k₁ < k₂ ∧ k₂ ≤ w.length ∧
         jointState A B sA sB w k₁ = jointState A B sA sB w k₂) ↔
       ∃ c₁ c₂ : ℕ × ℕ, c₁ ≤ c₂ ∧ c₁ ≠ c₂ ∧ ConsistentCut A B u v c₁ ∧

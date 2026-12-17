@@ -248,9 +248,13 @@ sound is true at `m`. -/
 def Admitted (k : ℕ) (T : Finset G) (m : M) (F : Finset U) : Prop :=
   F.card ≤ k ∧ ∀ g ∈ T, u g ∉ F → m ∈ c g
 
-/-- `C` is established by the present grounds `T` under fault bound `k`. -/
-def Established (k : ℕ) (T : Finset G) : Prop :=
-  ∀ m F, Admitted c u k T m F → m ∈ C
+/-- `C` is established by the present grounds `T` under fault bound `k`: `C` holds in every
+admitted state `(m, F)` satisfying `cond`.  By default `cond` is no condition, and this is
+establishment outright.  Established given that unit `v` is faulty is the case
+`fun _ F => v ∈ F` (only states with `v ∈ F` are admitted); established given that `v` is sound
+is the case `fun _ F => v ∉ F`. -/
+def Established (k : ℕ) (T : Finset G) (cond : M → Finset U → Prop := fun _ _ => True) : Prop :=
+  ∀ m F, cond m F → Admitted c u k T m F → m ∈ C
 
 /-- (2a) Established iff the entailment warrant survives the withdrawal of the grounds of
 every set of at most `k` units. -/
@@ -259,8 +263,8 @@ theorem established_iff_survives (k : ℕ) (T : Finset G) :
       ∀ F : Finset U, F.card ≤ k → Entails c C (T.filter (fun g => u g ∉ F)) := by
   constructor
   · intro h F hF m hm
-    exact h m F ⟨hF, fun g hg hu => hm g (mem_filter.2 ⟨hg, hu⟩)⟩
-  · rintro h m F ⟨hF, hm⟩
+    exact h m F trivial ⟨hF, fun g hg hu => hm g (mem_filter.2 ⟨hg, hu⟩)⟩
+  · rintro h m F - ⟨hF, hm⟩
     exact h F hF m fun g hg => hm g (mem_filter.1 hg).1 (mem_filter.1 hg).2
 
 /-- Fault resistance always implies resistance to withdrawing any `≤ k` grounds. -/
@@ -289,45 +293,42 @@ theorem established_iff_withdrawals [DecidableEq G] (hu : Function.Injective u) 
 
 /-! ## Part 3: withdrawing a ground, establishing a fault -/
 
-/-- Established given that unit `v` is faulty: only states with `v ∈ F` are admitted. -/
-def EstablishedGiven (v : U) (k : ℕ) (T : Finset G) : Prop :=
-  ∀ m F, v ∈ F → Admitted c u k T m F → m ∈ C
-
 /-- (3a) Withdrawing grounds can only lose establishment. -/
 theorem established_of_subset {k : ℕ} {T T' : Finset G} (hT : T ⊆ T')
     (h : Established c u C k T) : Established c u C k T' :=
-  fun m F ⟨hF, hm⟩ => h m F ⟨hF, fun g hg hu => hm g (hT hg) hu⟩
+  fun m F _ ⟨hF, hm⟩ => h m F trivial ⟨hF, fun g hg hu => hm g (hT hg) hu⟩
 
 /-- Learning a fault never loses establishment. -/
 theorem establishedGiven_of_established {v : U} {k : ℕ} {T : Finset G}
-    (h : Established c u C k T) : EstablishedGiven c u C v k T :=
-  fun m F _ hA => h m F hA
+    (h : Established c u C k T) : Established c u C k T (fun _ F => v ∈ F) :=
+  fun m F _ hA => h m F trivial hA
 
 /-- With bound `0`, a fault cannot be admitted, so everything is established given it. -/
-theorem establishedGiven_zero (v : U) (T : Finset G) : EstablishedGiven c u C v 0 T := by
+theorem establishedGiven_zero (v : U) (T : Finset G) :
+    Established c u C 0 T (fun _ F => v ∈ F) := by
   rintro m F hv ⟨hF, -⟩
   exact absurd (card_pos.2 ⟨v, hv⟩) (by omega)
 
 /-- (3b) Establishing that unit `v` is faulty = withdrawing all of `v`'s grounds and spending
 one unit of the fault bound. -/
 theorem establishedGiven_succ_iff (v : U) (k : ℕ) (T : Finset G) :
-    EstablishedGiven c u C v (k + 1) T ↔
+    Established c u C (k + 1) T (fun _ F => v ∈ F) ↔
       Established c u C k (T.filter (fun g => u g ≠ v)) := by
   constructor
-  · rintro h m F ⟨hF, hm⟩
+  · rintro h m F - ⟨hF, hm⟩
     refine h m (insert v F) (mem_insert_self _ _)
       ⟨(card_insert_le _ _).trans (by omega), fun g hg hu => ?_⟩
     refine hm g (mem_filter.2 ⟨hg, fun e => hu (e ▸ mem_insert_self _ _)⟩) ?_
     exact fun h' => hu (mem_insert_of_mem h')
   · rintro h m F hv ⟨hF, hm⟩
-    refine h m (F.erase v) ⟨?_, fun g hg hu => ?_⟩
+    refine h m (F.erase v) trivial ⟨?_, fun g hg hu => ?_⟩
     · rw [card_erase_of_mem hv]; omega
     · rw [mem_filter] at hg
       exact hm g hg.1 fun h' => hu (mem_erase.2 ⟨hg.2, h'⟩)
 
 /-- (3b) in the form `k ≥ 1`, `k - 1`. -/
 theorem establishedGiven_iff (v : U) {k : ℕ} (hk : 1 ≤ k) (T : Finset G) :
-    EstablishedGiven c u C v k T ↔
+    Established c u C k T (fun _ F => v ∈ F) ↔
       Established c u C (k - 1) (T.filter (fun g => u g ≠ v)) := by
   obtain ⟨j, rfl⟩ : ∃ j, k = j + 1 := ⟨k - 1, by omega⟩
   simpa using establishedGiven_succ_iff c u C v j T
@@ -405,19 +406,19 @@ theorem copies_distinct_established : Established cc id Cc 1 univ := by
 /-- (2c) Copies with one producer, `k = 1`: not established. -/
 theorem copies_same_not_established : ¬ Established cc (fun _ => ()) Cc 1 univ := by
   intro h
-  have := h false {()} ⟨by decide, fun g _ hu => absurd (mem_singleton_self _) hu⟩
+  have := h false {()} trivial ⟨by decide, fun g _ hu => absurd (mem_singleton_self _) hu⟩
   simp [Cc] at this
 
 /-- (3c) Withdrawing `r0` reopens the question. -/
 theorem copies_withdraw_reopens : ¬ Established cc id Cc 1 {1} := by
   intro h
-  have := h false {1} ⟨by decide, fun g hg hu => by
+  have := h false {1} trivial ⟨by decide, fun g hg hu => by
     rw [mem_singleton] at hg; subst hg; exact absurd (mem_singleton_self _) hu⟩
   simp [Cc] at this
 
 /-- (3c) Establishing that `r0`'s producer is faulty leaves the conclusion established:
 the other producer is thereby sound. -/
-theorem copies_fault_keeps : EstablishedGiven cc id Cc 0 1 univ := by
+theorem copies_fault_keeps : Established cc id Cc 1 univ (fun _ F => 0 ∈ F) := by
   rw [establishedGiven_succ_iff, established_iff_survives]
   intro F hF
   rw [Finset.card_eq_zero.1 (Nat.le_zero.1 hF), cc_entails_iff]
@@ -426,7 +427,7 @@ theorem copies_fault_keeps : EstablishedGiven cc id Cc 0 1 univ := by
 /-- (3c) Summary: withdrawing `r0` and establishing its producer faulty come apart. -/
 theorem withdrawal_vs_fault :
     Established cc id Cc 1 univ ∧ ¬ Established cc id Cc 1 {1} ∧
-      EstablishedGiven cc id Cc 0 1 univ :=
+      Established cc id Cc 1 univ (fun _ F => 0 ∈ F) :=
   ⟨copies_distinct_established, copies_withdraw_reopens, copies_fault_keeps⟩
 
 end FaultWitness
@@ -527,8 +528,8 @@ theorem established_erase_copy {a b : G} {T : Finset G} (k : ℕ) (hu : u b = u 
     (ha : a ∈ T) (hab : a ≠ b) (hc : c a ⊆ c b) :
     Established c u C k T ↔ Established c u C k (T.erase b) := by
   refine ⟨fun h => ?_, established_of_subset c u C (erase_subset _ _)⟩
-  rintro m F ⟨hF, hm⟩
-  refine h m F ⟨hF, fun g hg hg' => ?_⟩
+  rintro m F - ⟨hF, hm⟩
+  refine h m F trivial ⟨hF, fun g hg hg' => ?_⟩
   by_cases hgb : g = b
   · subst hgb
     exact hc (hm a (mem_erase.2 ⟨hab, ha⟩) (by rw [← hu]; exact hg'))
@@ -650,10 +651,6 @@ def UnitInconsistent (v : U) (T : Finset G) : Prop :=
 def PairInconsistent (v w : U) (T : Finset G) : Prop :=
   ∀ m, ¬ ∀ g ∈ T, (u g = v ∨ u g = w) → m ∈ c g
 
-/-- `C` is established given that unit `v` is sound: states with `v ∉ F` only. -/
-def EstablishedSound (v : U) (k : ℕ) (T : Finset G) : Prop :=
-  ∀ m F, v ∉ F → Admitted c u k T m F → m ∈ C
-
 /-- (5a) A unit whose present grounds are inconsistent is faulty in every admitted state. -/
 theorem mem_of_unitInconsistent {v : U} {k : ℕ} {T : Finset G} {m : M} {F : Finset U}
     (hv : UnitInconsistent c u v T) (hA : Admitted c u k T m F) : v ∈ F := by
@@ -663,9 +660,9 @@ theorem mem_of_unitInconsistent {v : U} {k : ℕ} {T : Finset G} {m : M} {F : Fi
 /-- (5a) Hence establishment equals establishment given `v` faulty. -/
 theorem established_iff_given_of_unitInconsistent {v : U} {k : ℕ} {T : Finset G}
     (hv : UnitInconsistent c u v T) :
-    Established c u C k T ↔ EstablishedGiven c u C v k T :=
+    Established c u C k T ↔ Established c u C k T (fun _ F => v ∈ F) :=
   ⟨establishedGiven_of_established c u C,
-    fun h m F hA => h m F (mem_of_unitInconsistent c u hv hA) hA⟩
+    fun h m F _ hA => h m F (mem_of_unitInconsistent c u hv hA) hA⟩
 
 /-- (5a) For `k ≥ 1`: an internally inconsistent unit is withdrawn and costs one unit of
 the bound. -/
@@ -686,7 +683,7 @@ theorem not_admitted_zero_of_unitInconsistent {v : U} {T : Finset G}
 /-- (5a) ... so at bound `0` every conclusion is (vacuously) established. -/
 theorem established_zero_of_unitInconsistent {v : U} {T : Finset G}
     (hv : UnitInconsistent c u v T) : Established c u C 0 T :=
-  fun m F hA => absurd hA (not_admitted_zero_of_unitInconsistent c u hv m F)
+  fun m F _ hA => absurd hA (not_admitted_zero_of_unitInconsistent c u hv m F)
 
 /-- (5b) Joint inconsistency of two units: every admitted state counts one of them faulty. -/
 theorem mem_or_mem_of_pairInconsistent {v w : U} {k : ℕ} {T : Finset G} {m : M}
@@ -703,9 +700,10 @@ theorem mem_or_mem_of_pairInconsistent {v w : U} {k : ℕ} {T : Finset G} {m : M
 given `v` faulty and established given `w` faulty. -/
 theorem established_iff_both_given {v w : U} {k : ℕ} {T : Finset G}
     (h : PairInconsistent c u v w T) :
-    Established c u C k T ↔ EstablishedGiven c u C v k T ∧ EstablishedGiven c u C w k T :=
+    Established c u C k T ↔
+      Established c u C k T (fun _ F => v ∈ F) ∧ Established c u C k T (fun _ F => w ∈ F) :=
   ⟨fun h' => ⟨establishedGiven_of_established c u C h', establishedGiven_of_established c u C h'⟩,
-    fun ⟨h1, h2⟩ m F hA => (mem_or_mem_of_pairInconsistent c u h hA).elim
+    fun ⟨h1, h2⟩ m F _ hA => (mem_or_mem_of_pairInconsistent c u h hA).elim
       (fun hv => h1 m F hv hA) (fun hw => h2 m F hw hA)⟩
 
 /-- (5b) "At least one of two is faulty": established at bound `k + 1` iff established at
@@ -720,7 +718,7 @@ theorem established_succ_iff_of_pairInconsistent {v w : U} {k : ℕ} {T : Finset
 /-- (5c) Establishing `v` sound: survival of every withdrawal of at most `k` units other
 than `v`. -/
 theorem establishedSound_iff (v : U) (k : ℕ) (T : Finset G) :
-    EstablishedSound c u C v k T ↔
+    Established c u C k T (fun _ F => v ∉ F) ↔
       ∀ F : Finset U, F.card ≤ k → v ∉ F → Entails c C (T.filter (fun g => u g ∉ F)) := by
   constructor
   · intro h F hF hv m hm
@@ -730,7 +728,7 @@ theorem establishedSound_iff (v : U) (k : ℕ) (T : Finset G) :
 
 /-- (5c) Same, as: `v`'s grounds are hard constraints, the bound `k` acts on the rest. -/
 theorem establishedSound_iff_erase (v : U) (k : ℕ) (T : Finset G) :
-    EstablishedSound c u C v k T ↔
+    Established c u C k T (fun _ F => v ∉ F) ↔
       ∀ F : Finset U, F.card ≤ k → Entails c C (T.filter (fun g => u g ∉ F.erase v)) := by
   rw [establishedSound_iff]
   constructor
@@ -742,11 +740,12 @@ theorem establishedSound_iff_erase (v : U) (k : ℕ) (T : Finset G) :
 
 /-- (5c) Established iff established in both cases: `v` sound and `v` faulty. -/
 theorem established_iff_sound_and_given (v : U) (k : ℕ) (T : Finset G) :
-    Established c u C k T ↔ EstablishedSound c u C v k T ∧ EstablishedGiven c u C v k T := by
+    Established c u C k T ↔
+      Established c u C k T (fun _ F => v ∉ F) ∧ Established c u C k T (fun _ F => v ∈ F) := by
   constructor
   · intro h
-    exact ⟨fun m F _ hA => h m F hA, fun m F _ hA => h m F hA⟩
-  · rintro ⟨h1, h2⟩ m F hA
+    exact ⟨fun m F _ hA => h m F trivial hA, fun m F _ hA => h m F trivial hA⟩
+  · rintro ⟨h1, h2⟩ m F - hA
     by_cases hv : v ∈ F
     · exact h2 m F hv hA
     · exact h1 m F hv hA
@@ -754,7 +753,8 @@ theorem established_iff_sound_and_given (v : U) (k : ℕ) (T : Finset G) :
 /-- (5c) Combined with (3b). -/
 theorem established_succ_iff_sound_and_withdraw (v : U) (k : ℕ) (T : Finset G) :
     Established c u C (k + 1) T ↔
-      EstablishedSound c u C v (k + 1) T ∧ Established c u C k (T.filter (fun g => u g ≠ v)) := by
+      Established c u C (k + 1) T (fun _ F => v ∉ F) ∧
+        Established c u C k (T.filter (fun g => u g ≠ v)) := by
   rw [established_iff_sound_and_given c u C v, establishedGiven_succ_iff]
 
 /-- (5d) Unit-transversal form: established iff every set of units meeting (through `u`)
@@ -831,7 +831,7 @@ theorem conflict_witness :
 /-- (5c) One report, `k = 1`: not established, but established once its producer is
 established sound. -/
 theorem one_report_sound :
-    ¬ Established cc id Cc 1 {1} ∧ EstablishedSound cc id Cc 1 1 {1} := by
+    ¬ Established cc id Cc 1 {1} ∧ Established cc id Cc 1 {1} (fun _ F => 1 ∉ F) := by
   refine ⟨copies_withdraw_reopens, ?_⟩
   rintro m F hv ⟨-, hm⟩
   have := hm 1 (mem_singleton_self _) hv

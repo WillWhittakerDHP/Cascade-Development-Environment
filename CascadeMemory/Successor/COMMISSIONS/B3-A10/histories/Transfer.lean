@@ -17,7 +17,10 @@ The body below is copied **byte for byte** from
 `7786b666a504c8c890c806f20a19df3fda4efbfe0b67e2a4e7c3ca516ed7a03d`), from the heading
 "Splices and persistence" up to, and excluding, `identity_not_from_position`.  Only the module header
 and the enclosing namespace differ.  That theorem is not transferred: it depends on the historical
-`CascadePositive.DirectionPersistence` seat fixture, which N-r2 does not contain.
+`CascadePositive.DirectionPersistence` seat fixture, which N-r2 does not contain.  One later change
+departs from the copy: the two readings of the last section, `atReportTime` and `atEvalTime` in the
+preparation, are here the one reading `leaksAt` at stages `0` and `1`, and the two theorems about
+them are stated over it.
 
 Elaborating this file against N-r2 is a **transfer check**: the statements and proofs of the
 transferred declarations (`oneStage_of_persist`, `reach_persists`, `Splice.spliced_route`,
@@ -234,22 +237,22 @@ structure SocketLog where
   /-- Whether a body leaks (a property of the body). -/
   leaks : Fin 2 → Bool
 
-/-- "The valve leaks", read at the stage the report was made (`0`): about the body then installed. -/
-def atReportTime (h : SocketLog) : Bool := h.leaks (h.occupant 0)
-
-/-- "The valve leaks", read at the stage of evaluation (`1`): about the body installed now. -/
-def atEvalTime (h : SocketLog) : Bool := h.leaks (h.occupant 1)
+/-- "The valve leaks", read at stage `s`: about the body installed then.  Read at the stage the
+report was made it is `leaksAt h 0`; read at the stage of evaluation, about the body installed now,
+it is `leaksAt h 1`.  (The preparation named the two readings `atReportTime` and `atEvalTime`; they
+are this one reading at the two stages.) -/
+def leaksAt (h : SocketLog) (s : Fin 2) : Bool := h.leaks (h.occupant s)
 
 /-- **The two readings agree on every log without replacement** … -/
 theorem readings_agree_of_no_replacement (h : SocketLog) (hr : h.occupant 0 = h.occupant 1) :
-    atReportTime h = atEvalTime h := by
-  unfold atReportTime atEvalTime; rw [hr]
+    leaksAt h 0 = leaksAt h 1 := by
+  unfold leaksAt; rw [hr]
 
 /-- **… and come apart on a log with one** (Gen3 `U9C8`, item (ii)): the old valve leaked, it was replaced,
 the new one does not.  A report about "the valve" registered to the socket does not say which reading it has;
 the reading is a datum of the record. -/
 theorem readings_differ_under_replacement :
-    ∃ h : SocketLog, atReportTime h = true ∧ atEvalTime h = false :=
+    ∃ h : SocketLog, leaksAt h 0 = true ∧ leaksAt h 1 = false :=
   ⟨⟨fun s => s, fun b => b == 0⟩, by decide, by decide⟩
 
 end CascadeResearch.Transfer.State

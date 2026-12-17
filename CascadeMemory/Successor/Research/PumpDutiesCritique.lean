@@ -92,15 +92,12 @@ theorem admit_amended_keeps_miss :
   rw [heq]
   exact acceptance_records_miss.1
 
-/-- Duty on installed capacity. -/
-def dutyInstalled (h : Hist) : Bool := decide (κ ≤ cap h)
-
 /-- **An acceptance of record need not presuppose a determined miss.**  Under measurement tolerance,
-with the duty read on installed capacity, the evidence leaves "was `D` met?" open while the amended duty
+with the duty read on installed capacity (`asClaim`: "capacity ≥ κ"), the evidence leaves "was `D` met?" open while the amended duty
 `D ∪ A` is determined met: the deviation is accepted on the record without the miss being settled. -/
 theorem acceptance_without_determined_miss :
-    Field.Underdetermined (evidence tolLaw) dutyInstalled ∧
-      Field.Determined (evidence tolLaw) (fun h => dutyInstalled h || acceptedDev h) true :=
+    Field.Underdetermined (evidence tolLaw) asClaim ∧
+      Field.Determined (evidence tolLaw) (fun h => asClaim h || acceptedDev h) true :=
   ⟨⟨actual, actual_tol, (2, 1),
       ⟨by show cap ((2, 1) : Hist) ≤ meas ((2, 1) : Hist) + 1 ∧ meas ((2, 1) : Hist) ≤ cap ((2, 1) : Hist) + 1
           decide, rfl⟩, by decide⟩,

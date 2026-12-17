@@ -7,7 +7,17 @@ import Cascade.Assembly
 `q ∘ S.ins` (it agrees definitionally with `FieldEq` at `q = id`: `fieldEqQ_id`).
 
 `LocalAmalg S q 𝓘` is amalgamation weakened twice: the glued member need only share the outside
-part, satisfy the inside evidence and give the same answer to `q`.
+part, satisfy the inside evidence and give the same answer to `q`.  It is the general construction
+of this file: the release's `Amalg S` is its case `q = id`, `𝓘 = {True}` (T3) and its case of any
+question with every inside point evidence in `𝓘` (T4); the constant and the identity question on
+the diagonal are two settings of it that differ (T7); the dual condition for an outside class is
+`LocalAmalg` of the exchanged pre-surgery `swapS S` at a constant question (T8).  The two are
+not merged into one definition here because the special case is the release's: `Amalg` would have
+to be restated there as `LocalAmalg` at `id` and `{True}`.  In the other direction the question
+alone can be absorbed into the pre-surgery (`LocalAmalg S q {True}` is `Amalg` of the pre-surgery
+with inside readout `m ↦ (S.ι (S.ins m), q (S.ins m))` and interface `Prod.fst`), but an inside
+class cannot be absorbed by restricting the family to the evidence: the member `m'` that supplies
+the outside part is not required to satisfy it.
 
 * T1 `fieldEqQ_class_iff_localAmalg` : field locality over `𝓘 × all outsides` ↔ `LocalAmalg`.
 * T2 `fieldEqQ_points_iff_all` : outside evidences reduce to the outside points of `Γ`.
@@ -15,8 +25,9 @@ part, satisfy the inside evidence and give the same answer to `q`.
 * T4 `localAmalg_iff_amalg_of_points`, with `fieldEqQ_iff_amalg` (RR-14 `fieldEq_q_iff_amalg`)
   and `amalg_of_point_fieldEqQ` (RR-14 `amalg_of_point_fieldEq`, any question) as corollaries.
 * T5 `localAmalg_of_amalg`.
-* T6 `isolates_iff_forces` (corrected statement) and `isolatesStated_not_necessary`
-  (the statement as first posed is false: a counterexample).
+* T6 `isolates_iff_forces` (corrected statement) and `isolates_everywhere_not_necessary`
+  (the statement as first posed, `Isolates` with its second-inside-point clause withdrawn, is
+  false: a counterexample).
 * T7 `localAmalg_const`, `diag_const_local`, `diag_id_not_local`.
 -/
 
@@ -158,26 +169,30 @@ def pairS (Γ : Set (X × Y)) (ι : X → I) (κ : Y → I) (hc : ∀ p ∈ Γ, 
     PreSurgery Γ X Y I :=
   ⟨Prod.fst, Prod.snd, ι, κ, hc⟩
 
-/-- The isolation condition **as first posed**: wherever two outside values lie over `ι x`, some
-evidence in `𝓘` holds at `x` and isolates `x` among the same-answer points of its fibre. -/
-def IsolatesStated (ι : X → I) (κ : Y → I) (q : X → A) (𝓘 : Set (X → Prop)) : Prop :=
-  ∀ x : X, (∃ y y₂ : Y, y ≠ y₂ ∧ κ y = ι x ∧ κ y₂ = ι x) →
+/-- The isolation condition: wherever two outside values lie over `ι x` and `need x` holds, some
+evidence in `𝓘` holds at `x` and isolates `x` among the same-answer points of its fibre.
+
+The clause `need` is by default the **corrected** one: the fibre of `x` also has a second inside
+point (with a one-point inside fibre amalgamation is automatic).  With the clause withdrawn,
+`Isolates ι κ q 𝓘 (fun _ => True)`, it is the condition **as first posed**, which is sufficient but
+not necessary (`isolates_everywhere_not_necessary`). -/
+def Isolates (ι : X → I) (κ : Y → I) (q : X → A) (𝓘 : Set (X → Prop))
+    (need : X → Prop := fun x => ∃ x', x' ≠ x ∧ ι x' = ι x) : Prop :=
+  ∀ x : X, (∃ y y₂ : Y, y ≠ y₂ ∧ κ y = ι x ∧ κ y₂ = ι x) → need x →
     ∃ i ∈ 𝓘, i x ∧ ∀ x', ι x' = ι x → q x' = q x → i x' → x' = x
 
-/-- The **corrected** isolation condition: required only where the fibre of `x` also has a
-second inside point (with a one-point inside fibre amalgamation is automatic). -/
-def Isolates (ι : X → I) (κ : Y → I) (q : X → A) (𝓘 : Set (X → Prop)) : Prop :=
-  ∀ x : X, (∃ y y₂ : Y, y ≠ y₂ ∧ κ y = ι x ∧ κ y₂ = ι x) → (∃ x', x' ≠ x ∧ ι x' = ι x) →
-    ∃ i ∈ 𝓘, i x ∧ ∀ x', ι x' = ι x → q x' = q x → i x' → x' = x
+/-- The condition as first posed gives the corrected one (as it gives the condition under any
+clause). -/
+theorem isolates_of_everywhere (ι : X → I) (κ : Y → I) (q : X → A) (𝓘 : Set (X → Prop))
+    (need : X → Prop) (h : Isolates ι κ q 𝓘 (fun _ => True)) : Isolates ι κ q 𝓘 need :=
+  fun x hy _ => h x hy trivial
 
-theorem isolates_of_isolatesStated (ι : X → I) (κ : Y → I) (q : X → A) (𝓘 : Set (X → Prop))
-    (h : IsolatesStated ι κ q 𝓘) : Isolates ι κ q 𝓘 :=
-  fun x hy _ => h x hy
-
-/-- When every inside point has some evidence in `𝓘`, the two conditions agree. -/
-theorem isolatesStated_iff_of_cover (ι : X → I) (κ : Y → I) (q : X → A) (𝓘 : Set (X → Prop))
-    (h𝓘 : ∀ x, ∃ i ∈ 𝓘, i x) : IsolatesStated ι κ q 𝓘 ↔ Isolates ι κ q 𝓘 := by
-  refine ⟨isolates_of_isolatesStated ι κ q 𝓘, fun hI x hy => ?_⟩
+/-- When every inside point has some evidence in `𝓘`, the second-inside-point clause is
+redundant: the condition as first posed and the corrected one agree. -/
+theorem isolates_everywhere_iff_of_cover (ι : X → I) (κ : Y → I) (q : X → A)
+    (𝓘 : Set (X → Prop)) (h𝓘 : ∀ x, ∃ i ∈ 𝓘, i x) :
+    Isolates ι κ q 𝓘 (fun _ => True) ↔ Isolates ι κ q 𝓘 := by
+  refine ⟨isolates_of_everywhere ι κ q 𝓘 _, fun hI x hy _ => ?_⟩
   by_cases hx : ∃ x', x' ≠ x ∧ ι x' = ι x
   · exact hI x hy hx
   · obtain ⟨i, hi, hix⟩ := h𝓘 x
@@ -246,17 +261,17 @@ theorem isolates_iff_forces (ι : X → I) (κ : Y → I) (q : X → A) (𝓘 : 
 
 /-- **T6, the statement as first posed is false.** `X = Unit`, `Y = Bool`, one-point interface,
 `𝓘 = ∅`: local amalgamation forces amalgamation for every family (a one-point inside fibre
-always amalgamates), yet `IsolatesStated` fails. -/
-theorem isolatesStated_not_necessary :
-    ¬ IsolatesStated (fun _ : Unit => ()) (fun _ : Bool => ()) (id : Unit → Unit)
-        (∅ : Set (Unit → Prop)) ∧
+always amalgamates), yet `Isolates` with its second-inside-point clause withdrawn fails. -/
+theorem isolates_everywhere_not_necessary :
+    ¬ Isolates (fun _ : Unit => ()) (fun _ : Bool => ()) (id : Unit → Unit)
+        (∅ : Set (Unit → Prop)) (fun _ => True) ∧
       ∀ (Γ : Set (Unit × Bool)) (hc : ∀ p ∈ Γ, (fun _ : Unit => ()) p.1 = (fun _ : Bool => ()) p.2),
         LocalAmalg (pairS Γ (fun _ : Unit => ()) (fun _ : Bool => ()) hc) (id : Unit → Unit)
             (∅ : Set (Unit → Prop)) →
           Amalg (pairS Γ (fun _ : Unit => ()) (fun _ : Bool => ()) hc) := by
   refine ⟨fun h => ?_, (isolates_iff_forces (fun _ : Unit => ()) (fun _ : Bool => ())
     (id : Unit → Unit) (∅ : Set (Unit → Prop))).1 ?_⟩
-  · obtain ⟨i, hi, -⟩ := h () ⟨true, false, by decide, rfl, rfl⟩
+  · obtain ⟨i, hi, -⟩ := h () ⟨true, false, by decide, rfl, rfl⟩ trivial
     exact hi
   · rintro x - ⟨x', hne, -⟩
     exact absurd (Subsingleton.elim x' x) hne
@@ -301,24 +316,6 @@ theorem const_not_isolates :
 
 /-! ## T8 (dual): all inside evidences, identity question, outside class `𝓞` -/
 
-/-- Dual local amalgamation for an outside class. -/
-def DualLocal (S : PreSurgery Γ X Y I) (𝓞 : Set (Y → Prop)) : Prop :=
-  ∀ m ∈ Γ, ∀ m' ∈ Γ, S.ι (S.ins m) = S.κ (S.out m') → ∀ o ∈ 𝓞, o (S.out m') →
-    ∃ m'' ∈ Γ, S.ins m'' = S.ins m ∧ o (S.out m'')
-
-theorem fieldEqQ_dual_iff (S : PreSurgery Γ X Y I) (𝓞 : Set (Y → Prop)) :
-    (∀ i, ∀ o ∈ 𝓞, FieldEqQ S id i o) ↔ DualLocal S 𝓞 := by
-  constructor
-  · intro h m hm m' hm' he o ho hom'
-    obtain ⟨m'', hm'', hi, ho'', -⟩ :=
-      (fieldEqQ_iff S id _ o).1 (h (· = S.ins m) o ho) m hm m' hm' rfl hom' he
-    exact ⟨m'', hm'', hi, ho''⟩
-  · intro h i o ho
-    rw [fieldEqQ_iff]
-    intro m hm m' hm' hi hom' he
-    obtain ⟨m'', hm'', e, ho''⟩ := h m hm m' hm' he o ho hom'
-    exact ⟨m'', hm'', by rw [e]; exact hi, ho'', e⟩
-
 /-- Exchange the roles of inside and outside. -/
 def swapS (S : PreSurgery Γ X Y I) : PreSurgery Γ Y X I :=
   ⟨S.out, S.ins, S.κ, S.ι, fun m hm => (S.compat m hm).symm⟩
@@ -332,16 +329,23 @@ theorem amalg_swapS_iff (S : PreSurgery Γ X Y I) : Amalg (swapS S) ↔ Amalg S 
     obtain ⟨m'', hm'', e1, e2⟩ := h m' hm' m hm he.symm
     exact ⟨m'', hm'', e2, e1⟩
 
-/-- Dual locality is local amalgamation of the swapped pre-surgery for a constant question. -/
-theorem dualLocal_iff_swap (S : PreSurgery Γ X Y I) (𝓞 : Set (Y → Prop)) :
-    DualLocal S 𝓞 ↔ LocalAmalg (swapS S) (fun _ => ()) 𝓞 := by
+/-- Field locality for the identity question, all inside evidences and the outside evidences of
+a class `𝓞` is local amalgamation of the exchanged pre-surgery for a constant question and the
+class `𝓞`: every matching pair has a member with the inside part of the first and an outside part
+satisfying the evidence the second satisfies. -/
+theorem fieldEqQ_dual_iff (S : PreSurgery Γ X Y I) (𝓞 : Set (Y → Prop)) :
+    (∀ i, ∀ o ∈ 𝓞, FieldEqQ S id i o) ↔ LocalAmalg (swapS S) (fun _ => ()) 𝓞 := by
   constructor
-  · intro h m hm m' hm' he o ho hom
-    obtain ⟨m'', hm'', e, ho''⟩ := h m' hm' m hm he.symm o ho hom
-    exact ⟨m'', hm'', e, ho'', rfl⟩
-  · intro h m hm m' hm' he o ho hom'
+  · intro h m' hm' m hm he o ho hom'
+    obtain ⟨m'', hm'', hi, ho'', -⟩ :=
+      (fieldEqQ_iff S id _ o).1 (h (· = S.ins m) o ho) m hm m' hm' rfl hom' he.symm
+    exact ⟨m'', hm'', hi, ho'', rfl⟩
+  · intro h i o ho
+    rw [fieldEqQ_iff]
+    intro m hm m' hm' hi hom' he
     obtain ⟨m'', hm'', e, ho'', -⟩ := h m' hm' m hm he.symm o ho hom'
-    exact ⟨m'', hm'', e, ho''⟩
+    have e' : S.ins m'' = S.ins m := e
+    exact ⟨m'', hm'', by rw [e']; exact hi, ho'', e'⟩
 
 /-- **T8, sufficiency (any carrier).** If `𝓞` isolates each outside point within its
 interface fibre wherever both fibres have two points, outside-restricted field locality for the
@@ -349,8 +353,7 @@ identity question (all inside evidences) forces amalgamation. -/
 theorem amalg_of_dual_isolates (S : PreSurgery Γ X Y I) (𝓞 : Set (Y → Prop))
     (hI : Isolates S.κ S.ι (fun _ => ()) 𝓞) (h : ∀ i, ∀ o ∈ 𝓞, FieldEqQ S id i o) :
     Amalg S :=
-  (amalg_swapS_iff S).1 (amalg_of_isolates (swapS S) _ 𝓞 hI
-    ((dualLocal_iff_swap S 𝓞).1 ((fieldEqQ_dual_iff S 𝓞).1 h)))
+  (amalg_swapS_iff S).1 (amalg_of_isolates (swapS S) _ 𝓞 hI ((fieldEqQ_dual_iff S 𝓞).1 h))
 
 /-- **T8 (dual forcing criterion), families of pairs.** -/
 theorem dual_isolates_iff_forces (ι : X → I) (κ : Y → I) (𝓞 : Set (Y → Prop)) :
@@ -362,11 +365,11 @@ theorem dual_isolates_iff_forces (ι : X → I) (κ : Y → I) (𝓞 : Set (Y �
   intro Γ hc hL
   let Γ' : Set (X × Y) := {p | (p.2, p.1) ∈ Γ}
   have hc' : ∀ p ∈ Γ', ι p.1 = κ p.2 := fun p hp => (hc _ hp).symm
-  have hD : DualLocal (pairS Γ' ι κ hc') 𝓞 := by
-    intro m hm m' hm' he o ho hom'
+  have hD : LocalAmalg (swapS (pairS Γ' ι κ hc')) (fun _ => ()) 𝓞 := by
+    intro m' hm' m hm he o ho hom'
     obtain ⟨m'', hm'', e, ho'', -⟩ :=
-      hL (m'.2, m'.1) hm' (m.2, m.1) hm (show κ m'.2 = ι m.1 from he.symm) o ho hom'
-    exact ⟨(m''.2, m''.1), hm'', e, ho''⟩
+      hL (m'.2, m'.1) hm' (m.2, m.1) hm (show κ m'.2 = ι m.1 from he) o ho hom'
+    exact ⟨(m''.2, m''.1), hm'', e, ho'', rfl⟩
   have hA := h Γ' hc' ((fieldEqQ_dual_iff _ 𝓞).2 hD)
   intro m hm m' hm' he
   obtain ⟨c, hcΓ, e1, e2⟩ :=

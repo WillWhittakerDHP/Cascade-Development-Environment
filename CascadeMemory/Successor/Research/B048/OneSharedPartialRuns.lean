@@ -20,6 +20,7 @@ set_option autoImplicit false
 namespace Research.B048.BlockReturns.DLTSBridge
 
 open Research.B048.OrderedCuts Research.B048.BlockReturns
+open CascadeResearch.Histories (proj)
 open Research.A010.Designation (CompReturns DLTS DLTS.exec JointReturns JointWord jointPresent present)
 
 variable {L σ τ : Type}
@@ -28,7 +29,7 @@ variable {L σ τ : Type}
 word with an A010 `JointReturns` (no full-run hypothesis). -/
 theorem jointReturns_of_cuts (A B : L → Bool) (S : DLTS σ L) (T : DLTS τ L)
     {u v : List L} (hu : ∀ l ∈ u, A l = true) (hv : ∀ l ∈ v, B l = true)
-    (hj : shared (P A) (P B) u = shared (P A) (P B) v)
+    (hj : proj (fun a => P A a ∧ P B a) u = proj (fun a => P A a ∧ P B a) v)
     {c₁ c₂ : ℕ × ℕ} (h₁ : ConsistentCut (P A) (P B) u v c₁)
     (h₂ : ConsistentCut (P A) (P B) u v c₂) (h12 : c₁ ≤ c₂) (hne : c₁ ≠ c₂)
     (sS : (present S u c₁.1).isSome) (sT : (present T v c₁.2).isSome)
@@ -73,10 +74,10 @@ theorem jointReturns_of_one_shared (A B : L → Bool) (S : DLTS σ L) (T : DLTS 
     (hj : Research.A010.Designation.proj B u = Research.A010.Designation.proj A v) (h1 : (Research.A010.Designation.proj B u).length = 1)
     (hS : CompReturns S u) (hT : CompReturns T v) :
     ∃ w, JointWord A B u v w ∧ JointReturns A B S T w := by
-  have hj' : shared (P A) (P B) u = shared (P A) (P B) v := by
+  have hj' : proj (fun a => P A a ∧ P B a) u = proj (fun a => P A a ∧ P B a) v := by
     rw [shared_eq_projB A B hu, shared_eq_projA A B hv, hj]
-  have hu1 : (shared (P A) (P B) u).length = 1 := by rw [shared_eq_projB A B hu]; exact h1
-  have hv1 : (shared (P A) (P B) v).length = 1 := hj' ▸ hu1
+  have hu1 : (proj (fun a => P A a ∧ P B a) u).length = 1 := by rw [shared_eq_projB A B hu]; exact h1
+  have hv1 : (proj (fun a => P A a ∧ P B a) v).length = 1 := hj' ▸ hu1
   obtain ⟨a₁, a₂, ha, ha₂, sa, ea⟩ := hS
   obtain ⟨b₁, b₂, hb, hb₂, sb, eb⟩ := hT
   have x1 := block_le (P A) (P B) u a₁

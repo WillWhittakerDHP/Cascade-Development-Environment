@@ -185,8 +185,10 @@ end NonVacuous
 namespace NotCBack
 
 inductive Fine | a | b | b' | c deriving DecidableEq
-inductive Coarse | x | y | z deriving DecidableEq
-open Fine Coarse
+/-! The coarse type is the three-point `A003.CorrClosure.NoCover.Coarse` (`x`, `y`, `z`), as in
+`RcStrict` above; the fine type is this example's own (no `m`). -/
+open A003.CorrClosure.NoCover (Coarse)
+open Fine A003.CorrClosure.NoCover.Coarse
 
 def C (p : Fine) (q : Coarse) : Prop :=
   (p = a ∧ q = x) ∨ (p = b ∧ q = y) ∨ (p = b' ∧ q = y) ∨ (p = c ∧ q = z)

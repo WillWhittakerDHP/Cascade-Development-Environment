@@ -12,8 +12,13 @@ there.
 * **Placement** (`Placed A b`): the supplier `A` counts `b` as a member or a constituent of some
   whole.  This is the closest existing notion; the release has no separate "placed" predicate.
 * **The added rule**: a situation `(A, W)` is kept only if `Placed A b → W.ex b = true`
-  (`PossibleAnsRule`, `semanticAnswerRule`).  It is an extra admissibility clause, not a release
-  constraint.
+  (`Rule b`).  It is an extra admissibility clause, not a release constraint.
+* **Possible answers under an extra admissibility clause** (`PossibleAnsWhere R`,
+  `semanticAnswerWhere R`): the release's `PossibleAnsOver` and `semanticAnswerOver` with only the
+  situations satisfying `R A W` kept.  The clause is an argument, so the rule for one bearer
+  studied here (`Rule b`) and the critic's rule for every member placement
+  (`CriticPlacement.PlacedExists`) are two settings of one definition; the release's own notions
+  are the setting with no clause, and stay the release's.
 -/
 
 namespace PlacedExists
@@ -24,23 +29,36 @@ open Cascade Reference Supplied
 /-- `b` is placed by supplier `A`: a member or a constituent of some whole. -/
 def Placed (A : Atoms) (b : Nat) : Prop := ∃ X, A.member X b ∨ A.constituent X b
 
-/-- Possible answers over a supplier family with the added rule "placed ⇒ exists" for `b`. -/
-def PossibleAnsRule (𝒜 : Set Atoms) (I : InputA) (q : Question) (b : Nat) (a : Ans) : Prop :=
-  ∃ A ∈ 𝒜, ∃ W, AdmissibleA A I W ∧ (Placed A b → W.ex b = true) ∧ answerOfA A I q W = a
+/-- The added rule "placed ⇒ exists" for `b`, as a clause on a situation `(A, W)`. -/
+def Rule (b : Nat) (A : Atoms) (W : World) : Prop := Placed A b → W.ex b = true
+
+/-- Possible answers over a supplier family when only the situations `(A, W)` satisfying the
+extra admissibility clause `R` are kept. -/
+def PossibleAnsWhere (R : Atoms → World → Prop) (𝒜 : Set Atoms) (I : InputA) (q : Question)
+    (a : Ans) : Prop :=
+  ∃ A ∈ 𝒜, ∃ W, AdmissibleA A I W ∧ R A W ∧ answerOfA A I q W = a
+
+/-- An extra clause only removes situations: every answer possible under it is possible in the
+release. -/
+theorem possibleAnsWhere_sub {R : Atoms → World → Prop} {𝒜 : Set Atoms} {I : InputA}
+    {q : Question} {a : Ans} (h : PossibleAnsWhere R 𝒜 I q a) : PossibleAnsOver 𝒜 I q a := by
+  obtain ⟨A, hA, W, hW, -, he⟩ := h
+  exact ⟨A, hA, W, hW, he⟩
 
 open Classical in
-noncomputable def possRule (𝒜 : Set Atoms) (I : InputA) (q : Question) (b : Nat) : Poss :=
-  ⟨decide (PossibleAnsRule 𝒜 I q b .yes), decide (PossibleAnsRule 𝒜 I q b .no),
-   decide (PossibleAnsRule 𝒜 I q b .inapplicable)⟩
+noncomputable def possWhere (R : Atoms → World → Prop) (𝒜 : Set Atoms) (I : InputA)
+    (q : Question) : Poss :=
+  ⟨decide (PossibleAnsWhere R 𝒜 I q .yes), decide (PossibleAnsWhere R 𝒜 I q .no),
+   decide (PossibleAnsWhere R 𝒜 I q .inapplicable)⟩
 
-/-- The verdict over a supplier family under the added rule. -/
-noncomputable def semanticAnswerRule (𝒜 : Set Atoms) (I : InputA) (q : Question) (b : Nat) :
-    Verdict :=
-  Verdict.ofPoss (possRule 𝒜 I q b)
+/-- The verdict over a supplier family under an extra admissibility clause. -/
+noncomputable def semanticAnswerWhere (R : Atoms → World → Prop) (𝒜 : Set Atoms) (I : InputA)
+    (q : Question) : Verdict :=
+  Verdict.ofPoss (possWhere R 𝒜 I q)
 
-theorem possRule_has (𝒜 : Set Atoms) (I : InputA) (q : Question) (b : Nat) (a : Ans) :
-    (possRule 𝒜 I q b).has a = true ↔ PossibleAnsRule 𝒜 I q b a := by
-  cases a <;> simp [possRule, Poss.has]
+theorem possWhere_has (R : Atoms → World → Prop) (𝒜 : Set Atoms) (I : InputA) (q : Question)
+    (a : Ans) : (possWhere R 𝒜 I q).has a = true ↔ PossibleAnsWhere R 𝒜 I q a := by
+  cases a <;> simp [possWhere, Poss.has]
 
 /-! ## The existence question and its answer in one situation -/
 
@@ -109,21 +127,21 @@ theorem placed_Fsome : ∀ A ∈ Fsome.denote, Placed A 0 := by
   · exact ⟨1, Or.inl (by simp [T_in1, AtomTable.toAtoms, Atoms.ofHolds])⟩
 
 /-- **(2) The answer under the added rule, proved**: determined yes. -/
-theorem rule_Fsome : semanticAnswerRule Fsome.denote I0 q0 0 = .determined .yes := by
-  have hy : PossibleAnsRule Fsome.denote I0 q0 0 .yes :=
+theorem rule_Fsome : semanticAnswerWhere (Rule 0) Fsome.denote I0 q0 = .determined .yes := by
+  have hy : PossibleAnsWhere (Rule 0) Fsome.denote I0 q0 .yes :=
     ⟨_, in0_mem, Wnone true, adm_Wnone _ _, fun _ => rfl, by rw [answer_q0]; rfl⟩
-  have hn : ¬ PossibleAnsRule Fsome.denote I0 q0 0 .no := by
+  have hn : ¬ PossibleAnsWhere (Rule 0) Fsome.denote I0 q0 .no := by
     rintro ⟨A, hA, W, -, hr, h⟩
     rw [answer_q0, hr (placed_Fsome A hA)] at h; cases h
-  have hi : ¬ PossibleAnsRule Fsome.denote I0 q0 0 .inapplicable := by
+  have hi : ¬ PossibleAnsWhere (Rule 0) Fsome.denote I0 q0 .inapplicable := by
     rintro ⟨A, -, W, -, -, h⟩; exact answer_q0_ne_inap A I0 W h
-  unfold semanticAnswerRule possRule
+  unfold semanticAnswerWhere possWhere
   simp only [hy, hn, hi, decide_true, decide_false]
   rfl
 
 /-- **The rule changes the release's answer** on `Fsome`. -/
 theorem rule_changes_Fsome :
-    semanticAnswerRule Fsome.denote I0 q0 0 ≠ semanticAnswerOver Fsome.denote I0 q0 := by
+    semanticAnswerWhere (Rule 0) Fsome.denote I0 q0 ≠ semanticAnswerOver Fsome.denote I0 q0 := by
   rw [rule_Fsome, release_Fsome]; simp
 
 /-! ## The converse safety direction -/
@@ -154,9 +172,8 @@ theorem unplace_holds_imp (A : Atoms) (b : Nat) (k : Key) (c : Nat) :
 "no place for `b`" variant is also admitted), the rule changes no possible answer of any question. -/
 theorem rule_conservative {𝒜 : Set Atoms} {b : Nat} (hcl : ∀ A ∈ 𝒜, unplace A b ∈ 𝒜)
     (I : InputA) (q : Question) (a : Ans) :
-    PossibleAnsRule 𝒜 I q b a ↔ PossibleAnsOver 𝒜 I q a := by
-  constructor
-  · rintro ⟨A, hA, W, hW, -, ha⟩; exact ⟨A, hA, W, hW, ha⟩
+    PossibleAnsWhere (Rule b) 𝒜 I q a ↔ PossibleAnsOver 𝒜 I q a := by
+  refine ⟨possibleAnsWhere_sub, ?_⟩
   · rintro ⟨A, hA, W, hW, ha⟩
     by_cases hr : ∃ d, W.ref d = some b
     · obtain ⟨d, hd⟩ := hr
@@ -177,9 +194,9 @@ theorem rule_conservative {𝒜 : Set Atoms} {b : Nat} (hcl : ∀ A ∈ 𝒜, un
         fun h => absurd h (unplace_not_placed A b), ?_⟩
       rw [← ha]; unfold answerOfA; rw [propext (e q.presup), propext (e q.body)]
 
-theorem semanticAnswerRule_eq {𝒜 : Set Atoms} {b : Nat} (hcl : ∀ A ∈ 𝒜, unplace A b ∈ 𝒜)
-    (I : InputA) (q : Question) : semanticAnswerRule 𝒜 I q b = semanticAnswerOver 𝒜 I q :=
-  ofPoss_eq_of_has fun a => by rw [possRule_has, possSemOver_has, rule_conservative hcl]
+theorem semanticAnswerWhere_rule_eq {𝒜 : Set Atoms} {b : Nat} (hcl : ∀ A ∈ 𝒜, unplace A b ∈ 𝒜)
+    (I : InputA) (q : Question) : semanticAnswerWhere (Rule b) 𝒜 I q = semanticAnswerOver 𝒜 I q :=
+  ofPoss_eq_of_has fun a => by rw [possWhere_has, possSemOver_has, rule_conservative hcl]
 
 /-- An interval with no *known* placement of `b` is closed under unplacing `b`. -/
 theorem interval_closed (V : AtomInterval) (b : Nat)
@@ -203,9 +220,9 @@ theorem interval_closed (V : AtomInterval) (b : Nat)
 /-- **Converse on the interval example, proved**: where "no place" is open, the rule leaves the
 existence answer as the release gives it (underdetermined). -/
 theorem rule_Fopen :
-    semanticAnswerRule Fopen.denote I0 q0 0 = semanticAnswerOver Fopen.denote I0 q0 ∧
+    semanticAnswerWhere (Rule 0) Fopen.denote I0 q0 = semanticAnswerOver Fopen.denote I0 q0 ∧
       semanticAnswerOver Fopen.denote I0 q0 = .underdetermined ⟨true, true, false⟩ := by
-  refine ⟨semanticAnswerRule_eq (interval_closed _ 0 (by simp)) I0 q0, ?_⟩
+  refine ⟨semanticAnswerWhere_rule_eq (interval_closed _ 0 (by simp)) I0 q0, ?_⟩
   have hmem : (⟨2, []⟩ : AtomTable).toAtoms ∈ Fopen.denote :=
     ⟨fun e he => by simp at he, fun k c h => by
       simp [AtomTable.toAtoms] at h⟩
@@ -267,10 +284,10 @@ theorem release_F1 :
     ⟨_, both_mem, W1 false, adm_W1 _, by rw [answer_q0]; rfl⟩ ?_
   rintro ⟨A, -, W, -, h⟩; exact answer_q0_ne_inap A I1 W h
 
-theorem rule_F1 : semanticAnswerRule F1.denote I1 q0 0 = .determined .yes := by
-  have hy : PossibleAnsRule F1.denote I1 q0 0 .yes :=
+theorem rule_F1 : semanticAnswerWhere (Rule 0) F1.denote I1 q0 = .determined .yes := by
+  have hy : PossibleAnsWhere (Rule 0) F1.denote I1 q0 .yes :=
     ⟨_, both_mem, W1 true, adm_W1 _, fun _ => rfl, by rw [answer_q0]; rfl⟩
-  have hn : ¬ PossibleAnsRule F1.denote I1 q0 0 .no := by
+  have hn : ¬ PossibleAnsWhere (Rule 0) F1.denote I1 q0 .no := by
     rintro ⟨A, ⟨T, hT, rfl⟩, W, hW, hr, h⟩
     simp only [F1, List.mem_cons, List.not_mem_nil, or_false] at hT
     rcases hT with rfl | rfl
@@ -278,9 +295,9 @@ theorem rule_F1 : semanticAnswerRule F1.denote I1 q0 0 = .determined .yes := by
     · have hp : Placed T_both.toAtoms 0 :=
         ⟨0, Or.inl (by simp [T_both, AtomTable.toAtoms, Atoms.ofHolds])⟩
       rw [answer_q0, hr hp] at h; cases h
-  have hi : ¬ PossibleAnsRule F1.denote I1 q0 0 .inapplicable := by
+  have hi : ¬ PossibleAnsWhere (Rule 0) F1.denote I1 q0 .inapplicable := by
     rintro ⟨A, -, W, -, -, h⟩; exact answer_q0_ne_inap A I1 W h
-  unfold semanticAnswerRule possRule
+  unfold semanticAnswerWhere possWhere
   simp only [hy, hn, hi, decide_true, decide_false]
   rfl
 
@@ -288,7 +305,7 @@ theorem rule_F1 : semanticAnswerRule F1.denote I1 q0 0 = .determined .yes := by
 the existence answer. -/
 theorem naive_converse_false :
     (∃ A ∈ F1.denote, ¬ Placed A 0) ∧
-      semanticAnswerRule F1.denote I1 q0 0 ≠ semanticAnswerOver F1.denote I1 q0 :=
+      semanticAnswerWhere (Rule 0) F1.denote I1 q0 ≠ semanticAnswerOver F1.denote I1 q0 :=
   ⟨F1_allows_nowhere, by rw [rule_F1, release_F1]; simp⟩
 
 end PlacedExists
