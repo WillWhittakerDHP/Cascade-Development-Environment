@@ -87,7 +87,8 @@ def phase(cid):
 
 def cards_only(cid):
     """Phase A, B and C mathematical commissions: the mathematics lives in the cards (for C, in its working edition's
-    cards); no lead handoff or lead report."""
+    cards) and, where a commission has a revision of a maintained subject, at that subject's passages in the
+    commission's workspace; no lead handoff or lead report."""
     return phase(cid) in ("A", "B", "C")
 
 
@@ -471,8 +472,9 @@ Every other tool is refused until a NEW session starts (resuming this one does n
 # Phase A and B (Owner, 9 Dec 2026): the mathematics is in the cards, so stopping writes no handoff and no report.
 NOTICE_CARDS = """CASCADE STOP: this session was compacted and is now STOPPED (commission {cid}, Owner's rule: compaction ends a
 lead's session). Work from here only to stop properly:
-1. If a question or opening worth keeping is not yet in a card (a question, extension, conjecture, missing
-   connection or limitation), file it for the archivist: return_file (commission {cid}, participant_id lead,
+1. If a question or opening worth keeping is not yet in a card, or at its passage in a subject's revision (a
+   question, extension, conjecture, missing connection or limitation), file it for the archivist: return_file
+   (commission {cid}, participant_id lead,
    report_request_id openings-1). For each: what it asks, why it matters, what is known, what it connects to.
    Mathematics only, no account of the run; successors never see it. If there is none, skip this.
 2. Hand preservation to the archivist: issue it with participant_issue (role archivist), then dispatch ONE
@@ -482,8 +484,9 @@ lead's session). Work from here only to stop properly:
    outstanding.
 3. Wait for specialists already running and make sure each filed its return (return_file, under its own id).
 4. Tell Will the commission stopped. You may list the cards you created, compressed, revised or otherwise touched
-   (current card ids; a deleted card only briefly described, unlinked). Nothing more: no handoff, no lead report,
-   no summary card or successor memo. Then end.
+   (current card ids; a deleted card only briefly described, unlinked), and the passages you changed in a
+   subject's revision (workspace, subject §passage). Nothing more: no handoff, no lead report, no summary card or
+   successor memo. Then end.
 Every other tool is refused until a NEW session starts (resuming this one does not clear the stop).{extra}"""
 
 
@@ -500,8 +503,10 @@ def sessionstart(inp, event="SessionStart"):
         text = (NOTICE_CARDS if cards_only(cid) else NOTICE).format(cid=cid, extra=extra)
         if phase(cid) == "C":
             text += ("\nPhase C: the archivist's PRESERVE keeps partial work, broken callers and late returns in the "
-                     "edition against the versions they were made on; it never enacts. A fresh lead of the "
-                     "continuing commission finishes the reconstruction.")
+                     "edition against the versions they were made on; it never enacts. A subject's revision is "
+                     "already in the commission's workspace on the server: you can still read it (file_read, "
+                     "file_list) and can no longer write to it, so what is not yet at its passage goes in the "
+                     "openings return. A fresh lead of the continuing commission finishes the reconstruction.")
         out({"hookSpecificOutput": {"hookEventName": "SessionStart", "additionalContext": text}})
     if src == "startup":
         ph, cards = phase(cid), cards_only(cid)
@@ -510,12 +515,17 @@ def sessionstart(inp, event="SessionStart"):
                  f"Cascade commission {cid}" + (" (engineering)." if ph == "E" else ".")]
         if cards:
             lines.append("The question is the brief in commission_status. The mathematics is in the current cards "
-                         "(research_on for the question's concepts). Leads write no handoff and file no report.")
+                         "(research_on for the question's concepts). A card that shows `maintained` has been taken "
+                         "up by a maintained subject (CascadeMemory/): read the passages it names for what the "
+                         "subject carries, and the card for what stays with it. Leads write no handoff and file no "
+                         "report.")
         if ph == "C":
             lines.append("Phase C works in its working edition: every call that names this commission reaches the "
                          "edition's cards (commission_status shows its store), never production. Its Lean lives in "
-                         "the commission's workspaces (workspace_list). Unfinished work is recovered from the "
-                         "edition, the workspaces and the returns, not from any transcript"
+                         "the commission's workspaces (workspace_list), and so does its revision of a maintained "
+                         "subject (memory.py revision status there, run with python_script, gives its state). "
+                         "Unfinished work is recovered from the edition, the workspaces and the returns, not from "
+                         "any transcript"
                          + (" (a trial of the C route: CT numbers never take a live C number)." if cid.startswith("CT-")
                             else "."))
         r, err = lab("commission_status", {"commission": cid})
@@ -696,9 +706,9 @@ def pretooluse(inp):
         allowed = ("reading, commission_status, return_file (specialists' returns, and the lead's openings return "
                    "with report_request_id openings-…), waiting for running specialists, "
                    "messaging Will and (lead only, once) issuing and dispatching one cascade-archivist with Mode: "
-                   "PRESERVE. Phase A/B: no handoff and no lead report; questions the lead could not put in cards go "
-                   "in its openings return; the lead may list the cards it touched in its "
-                   "last message to Will. A specialist files its return, then ends.")
+                   "PRESERVE. Phase A/B/C: no handoff and no lead report; questions the lead could not put in cards "
+                   "or at a passage go in its openings return; the lead may list the cards and passages it "
+                   "touched in its last message to Will. A specialist files its return, then ends.")
     else:
         allowed = ("reading, commission_status, handoff_post, return_file, waiting for running specialists, "
                    "messaging Will and (lead only, once) issuing and dispatching one cascade-archivist with Mode: "
