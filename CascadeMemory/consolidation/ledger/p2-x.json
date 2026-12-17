@@ -1,0 +1,46 @@
+{
+ "schema": "CASCADE-CONSOLIDATION-LEDGER-HAND-1",
+ "engineer": "engineer-17",
+ "entries": [
+  {
+   "family": "U-7c8ffe89fb95ad54",
+   "class": "relabelled_type",
+   "decision": "merged",
+   "scope": "unconditional",
+   "survivor": {
+    "name": "AdaptiveChoice.Tree",
+    "file": "Research/AdaptiveChoice.lean"
+   },
+   "deleted": [
+    {
+     "name": "B007.Missing.B2.Strategy",
+     "file": "Research/B007/Missing.lean",
+     "kind": "inductive"
+    },
+    {
+     "name": "B007.Missing.B2.transcript",
+     "file": "Research/B007/Missing.lean",
+     "kind": "definition"
+    },
+    {
+     "name": "fixedTranscript",
+     "file": "COMMISSIONS/B3-A09/inquiry/Experiments.lean",
+     "kind": "definition"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [
+    {
+     "name": "B007.Missing.B2.tests",
+     "why": "new local abbrev: the closed example model ⟨dObs, step⟩ of AdaptiveChoice.Model that B007's and B3-A09's destructive-test theorems are stated at; not a second definition of run"
+    }
+   ],
+   "callers_rewritten": {
+    "Research/B007/Missing.lean": 9,
+    "COMMISSIONS/B3-A09/inquiry/Experiments.lean": 14
+   },
+   "why": "Strategy (stop | run) is Tree (stop | ask) up to constructor names; transcript step obs is AdaptiveChoice.Model.run at the model ⟨obs, step⟩; B3-A09's fixedTranscript es is that run at AdaptiveChoice.preset es. One type, one run, one vocabulary (ask). Research/B007/Missing.lean now imports Research.AdaptiveChoice (Std-only file of the same subject, adaptive testing).",
+   "commit": "3a499f44e5333cae452188132c9d0bf85ddc94a0"
+  }
+ ]
+}

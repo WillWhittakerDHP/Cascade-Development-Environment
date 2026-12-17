@@ -24,8 +24,8 @@ lead's modules (and through them locked N-r2 and Mathlib) and edits none of them
   reused token; a re-deriving correction coincides with withdraw-then-admit on the lead's example;
   `rebase` correction forgets unrelated evidence while token-wise correction keeps it; a law revision
   separates the lead's `Redundant` pair.
-* `FormationProbe` — the abstract `Formation` admits edges into inadmissible targets and hides
-  per-input deadlock.
+* `FormationProbe` — the abstract formation (`B3A08.Formation.Sys`) admits edges into inadmissible
+  targets and hides per-input deadlock.
 -/
 
 set_option autoImplicit false
@@ -438,13 +438,13 @@ theorem law_revision_separates :
 
 end RevisionProbe
 
-/-! ## E. The abstract `Formation` -/
+/-! ## E. The abstract formation (`B3A08.Formation.Sys`) -/
 
 namespace FormationProbe
 open CascadeResearch.Histories
 
 /-- Admissible: only `false`.  One edge, at input `true`, from `false` to the inadmissible `true`. -/
-def F : Formation Bool Bool := ⟨{false}, fun x i y => x = false ∧ i = true ∧ y = true⟩
+def F : B3A08.Formation.Sys Bool Bool := ⟨{false}, fun x i y => x = false ∧ i = true ∧ y = true⟩
 
 /-- **An edge into an inadmissible configuration is "formed"** (the replay's `valid_iff` requires the
 successor to be admissible too). -/
