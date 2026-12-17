@@ -6,6 +6,7 @@ import Research.B059.Guarantee
 
 namespace B059.Critique
 open Set B059
+open B1A02.TwoErrors (hull subset_hull)
 
 /-! ## A. Adding a constituent is a re-specification only if its duty is not already implied -/
 

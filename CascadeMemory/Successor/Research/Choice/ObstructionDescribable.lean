@@ -1,5 +1,5 @@
 import Research.Choice.Describable
-import Research.A009Copy.Settle
+import Research.A009.Characterize
 import Research.RelativeSplitThreeCoords
 
 open RelativeSplit.Bool3 (fin3_cases)
@@ -26,6 +26,7 @@ to be breaker sets of nonempty non-resolving parts. This file:
 namespace Choice.Describability
 
 open Choice.Transversal Inquiry.Resolution
+open A009.Settle (Inseparable)
 
 section General
 

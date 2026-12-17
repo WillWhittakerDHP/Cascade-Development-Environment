@@ -6,11 +6,11 @@ import Research.Choice.TransversalCritique
 Research Lean (not adopted), commission B014, participant formalizer-2, against Cascade 1.0.1.
 Built on `Research/Choice/Transversal.lean` (`Sufficient`, `jointCell`, `DownClosed`),
 `Research/Choice/TransversalCritique.lean` (`exists_settleable_iff_sufficient`, the Cantor and ℕ
-examples) and `Research/A009Copy/Settle.lean` (`Strat`, `settles`, `Settleable`,
-`settleable_readAll`), all as on branch `lab/formal-b011-transversal` @ 377b8d48.
+examples) and A009's settling framework, `Research/A009/Settle.lean` and `FreeAccess.lean` (`Strat`,
+`settles`, `settlesAt`, `Settleable`, `PointSettleable`, `settleable_readAll`).
 
 **(A) Compactness theorem** (`exists_finset_of_isCompact`, dependent outcome types;
-`exists_finite_sufficient_of_isCompact`, the `Sufficient` form). Tests `t i : X → O i`, each `O i`
+`exists_finite_sufficient_iff_locallyCertified`, direction `←`, the `Sufficient` form). Tests `t i : X → O i`, each `O i`
 discrete; profile `x ↦ (t i x)_{i ∈ J}`. If the profile image of `Γ` is compact and every `x ∈ Γ`
 has a finite `F ⊆ J` whose `F`-cell of `x` in `Γ` lies in the downward-closed demand `I` (*local
 certificates*, `LocallyCertified`), then some finite `K ⊆ J` is sufficient on `Γ`.
@@ -25,8 +25,7 @@ With finite outcome types, compact image ⇔ closed image (`isCompact_iff_isClos
 
 **(C)** For `mentionSome R`, local certificates say: each case has a finite `F ⊆ J` and a response
 acceptable throughout its `F`-cell. This is exactly per-case settling with a per-case allowance
-(`locallyCertified_iff_forall_exists_settlesAt`, using A009's `settlesAt`, copied verbatim
-below). Every uniform `Settleable R t J n Γ` (any `J`) gives local certificates
+(`locallyCertified_iff_forall_exists_settlesAt`, using A009's `settlesAt`). Every uniform `Settleable R t J n Γ` (any `J`) gives local certificates
 (`locallyCertified_of_settleable`); conversely under compact image and `[Nonempty Y]` local
 certificates give `Settleable R t J K.card Γ` for a finite `K ⊆ J`
 (`exists_settleable_of_isCompact`), so settleable at some allowance ⇔ local certificates ⇔
@@ -131,27 +130,21 @@ theorem LocallyCertified.sufficient (hI : DownClosed I) (h : LocallyCertified I 
 
 variable [TopologicalSpace O] [DiscreteTopology O]
 
-/-- **(A), `Sufficient` form.** Compact profile image and local certificates give a finite
-sufficient sub-choice. -/
-theorem exists_finite_sufficient_of_isCompact (hI : DownClosed I)
-    (hc : IsCompact ((fun x (i : J) => t i x) '' Γ)) (h : LocallyCertified I t J Γ) :
-    ∃ K : Finset ι, ↑K ⊆ J ∧ Sufficient I t (↑K : Set ι) Γ :=
-  exists_finset_of_isCompact (O := fun _ => O) hI t J Γ hc h
+/-- **(A) + (B), `Sufficient` form.** Under compact profile image: a finite sufficient sub-choice
+exists iff local certificates hold. The direction `←` is (A): compact profile image and local
+certificates give a finite sufficient sub-choice. -/
+theorem exists_finite_sufficient_iff_locallyCertified (hI : DownClosed I)
+    (hc : IsCompact ((fun x (i : J) => t i x) '' Γ)) :
+    (∃ K : Finset ι, ↑K ⊆ J ∧ Sufficient I t (↑K : Set ι) Γ) ↔ LocallyCertified I t J Γ :=
+  ⟨fun ⟨_, hK, h⟩ => locallyCertified_of_sufficient hK h,
+    exists_finset_of_isCompact (O := fun _ => O) hI t J Γ hc⟩
 
 /-- **(A), finite outcomes.** With `O` finite, a closed profile image suffices. -/
 theorem exists_finite_sufficient_of_isClosed [Finite O] (hI : DownClosed I)
     (hc : IsClosed ((fun x (i : J) => t i x) '' Γ)) (h : LocallyCertified I t J Γ) :
     ∃ K : Finset ι, ↑K ⊆ J ∧ Sufficient I t (↑K : Set ι) Γ :=
-  exists_finite_sufficient_of_isCompact hI
-    ((isCompact_iff_isClosed (O := fun _ => O) _).2 hc) h
-
-/-- **(A) + (B).** Under compact profile image: a finite sufficient sub-choice exists iff local
-certificates hold. -/
-theorem exists_finite_sufficient_iff_locallyCertified (hI : DownClosed I)
-    (hc : IsCompact ((fun x (i : J) => t i x) '' Γ)) :
-    (∃ K : Finset ι, ↑K ⊆ J ∧ Sufficient I t (↑K : Set ι) Γ) ↔ LocallyCertified I t J Γ :=
-  ⟨fun ⟨_, hK, h⟩ => locallyCertified_of_sufficient hK h,
-    exists_finite_sufficient_of_isCompact hI hc⟩
+  (exists_finite_sufficient_iff_locallyCertified hI
+    ((isCompact_iff_isClosed (O := fun _ => O) _).2 hc)).2 h
 
 end Sufficient
 
@@ -187,7 +180,7 @@ theorem nat_profile_not_compact :
     ¬ IsCompact ((fun x (i : (Set.univ : Set ℕ)) => nT i x) '' (Set.univ : Set ℕ)) := by
   intro hc
   obtain ⟨K, -, hK⟩ :=
-    exists_finite_sufficient_of_isCompact (mentionSome_down _) hc nat_locallyCertified
+    (exists_finite_sufficient_iff_locallyCertified (mentionSome_down _) hc).2 nat_locallyCertified
   exact nat_no_finite K hK
 
 /-- Cantor: the profile image (image form) is closed. -/
@@ -252,38 +245,6 @@ end Boundary
 section Settling
 
 variable {X Y ι O : Type}
-
-/-- Verbatim from `A009/Settle.lean` @ exp:b59ce880 (not in the `A009Copy` excerpt): success at one
-case `x`, the branch `x` follows ends in a response acceptable throughout its cell. -/
-def settlesAt (R : X → Y → Prop) (t : ι → X → O) : Strat ι O Y → Set X → X → Prop
-  | .stop y, Γ, _ => ∀ x' ∈ Γ, R x' y
-  | .ask i k, Γ, x => settlesAt R t (k (t i x)) (cell t Γ i (t i x)) x
-
-/-- Verbatim from `A009/Settle.lean` @ exp:b59ce880: each case admits some successful course,
-within access `A` and allowance `n`. -/
-def PointSettleable (R : X → Y → Prop) (t : ι → X → O) (A : Set ι) (n : ℕ) (Γ : Set X) : Prop :=
-  ∀ x ∈ Γ, ∃ σ : Strat ι O Y, σ.Within A n ∧ settlesAt R t σ Γ x
-
-/-- Verbatim from `A009/Settle.lean` @ exp:b59ce880. -/
-theorem settles_iff_forall_settlesAt (R : X → Y → Prop) (t : ι → X → O) :
-    ∀ (σ : Strat ι O Y) (Γ : Set X), settles R t σ Γ ↔ ∀ x ∈ Γ, settlesAt R t σ Γ x
-  | .stop y, Γ => by
-      constructor
-      · intro h x _; exact h
-      · intro h x hx; exact h x hx x hx
-  | .ask i k, Γ => by
-      constructor
-      · intro h x hx
-        exact (settles_iff_forall_settlesAt R t (k (t i x)) _).1 (h _) x ⟨hx, rfl⟩
-      · intro h o
-        refine (settles_iff_forall_settlesAt R t (k o) _).2 ?_
-        rintro x ⟨hx, rfl⟩
-        exact h x hx
-
-theorem settleable_pointSettleable (R : X → Y → Prop) (t : ι → X → O) (A : Set ι) (n : ℕ)
-    (Γ : Set X) : Settleable R t A n Γ → PointSettleable R t A n Γ := by
-  rintro ⟨σ, hw, hs⟩ x hx
-  exact ⟨σ, hw, (settles_iff_forall_settlesAt R t σ Γ).1 hs x hx⟩
 
 /-- For `mentionSome R`, local certificates unfold to: a finite `F ⊆ J` and a response acceptable
 on every case of `Γ` agreeing with `x` on `F`. -/
@@ -402,23 +363,23 @@ theorem exists_settleable_of_isCompact [Nonempty Y] (R : X → Y → Prop) (t : 
     (h : LocallyCertified (mentionSome R) t J Γ) :
     ∃ K : Finset ι, ↑K ⊆ J ∧ Settleable R t (↑K : Set ι) K.card Γ ∧
       Settleable R t J K.card Γ := by
-  obtain ⟨K, hKJ, hK⟩ := exists_finite_sufficient_of_isCompact (mentionSome_down R) hc h
+  obtain ⟨K, hKJ, hK⟩ := (exists_finite_sufficient_iff_locallyCertified (mentionSome_down R) hc).2 h
   have hcell : ∀ x ∈ Γ, ∃ y, ∀ x' ∈ Γ, (∀ i ∈ K.toList, t i x' = t i x) → R x' y := by
     intro x hx
     obtain ⟨y, hy⟩ := hK x hx
     exact ⟨y, fun x' hx' hag => hy x' ⟨hx', fun i hi => hag i (Finset.mem_toList.2 hi)⟩⟩
   refine ⟨K, hKJ, ?_, ?_⟩
   · rw [← Finset.length_toList]
-    exact settleable_readAll R t _ K.toList (fun i hi => Finset.mem_toList.1 hi) Γ hcell
+    exact A009.FreeAccess.settleable_readAll R t _ K.toList (fun i hi => Finset.mem_toList.1 hi) Γ hcell
   · rw [← Finset.length_toList]
-    exact settleable_readAll R t J K.toList (fun i hi => hKJ (Finset.mem_toList.1 hi)) Γ hcell
+    exact A009.FreeAccess.settleable_readAll R t J K.toList (fun i hi => hKJ (Finset.mem_toList.1 hi)) Γ hcell
 
 /-- The same through B011's `exists_settleable_iff_sufficient`, with access `K`. -/
 theorem exists_settleable_of_isCompact' [Nonempty Y] (R : X → Y → Prop) (t : ι → X → O)
     (J : Set ι) (Γ : Set X) (hc : IsCompact ((fun x (i : J) => t i x) '' Γ))
     (h : LocallyCertified (mentionSome R) t J Γ) :
     ∃ K : Finset ι, ↑K ⊆ J ∧ ∃ n, Settleable R t (↑K : Set ι) n Γ := by
-  obtain ⟨K, hKJ, hK⟩ := exists_finite_sufficient_of_isCompact (mentionSome_down R) hc h
+  obtain ⟨K, hKJ, hK⟩ := (exists_finite_sufficient_iff_locallyCertified (mentionSome_down R) hc).2 h
   exact ⟨K, hKJ, (exists_settleable_iff_sufficient R t K Γ).2 hK⟩
 
 /-- **(C), the equivalence.** Under compact profile image and `[Nonempty Y]`: settleable with

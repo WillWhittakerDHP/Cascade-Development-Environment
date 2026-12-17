@@ -54,16 +54,16 @@ def reachesLeft (left : Bool) : Bool := decide (0 ∈ (layout left).reachSet (2 
 theorem reachesLeft_value (left : Bool) : reachesLeft left = left := by
   cases left <;> decide
 
-/-- Keep precisely the worlds in which the two attributed layouts have opposite outlet edges. -/
-def drawn (world : Bool) := reachesLeft world
+/-- Keep precisely the worlds in which the two attributed layouts have opposite outlet edges: the
+drawn layout of a world answers `reachesLeft world`, the built one answers for the opposite layout. -/
 def built (world : Bool) := reachesLeft (!world)
 
-theorem same_partition : Restates Set.univ drawn built := by
+theorem same_partition : Restates Set.univ reachesLeft built := by
   apply restates_iff.mpr
   intro x _ y _
   cases x <;> cases y <;> decide
 
-theorem same_field : Field Set.univ drawn = Field Set.univ built := by
+theorem same_field : Field Set.univ reachesLeft = Field Set.univ built := by
   ext a
   constructor
   · intro _
@@ -71,7 +71,7 @@ theorem same_field : Field Set.univ drawn = Field Set.univ built := by
   · intro _
     exact ⟨a, Set.mem_univ _, reachesLeft_value a⟩
 
-theorem opposite_answers (world : Bool) : drawn world ≠ built world := by
+theorem opposite_answers (world : Bool) : reachesLeft world ≠ built world := by
   cases world <;> decide
 
 /-- Without a coupling premise, a plan that specifies the left outlet leaves both installed

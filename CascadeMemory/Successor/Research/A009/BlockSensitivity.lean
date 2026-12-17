@@ -1,6 +1,5 @@
 import Research.A009.Settle
 
-open B050.Remedy (cell)
 
 
 /-!

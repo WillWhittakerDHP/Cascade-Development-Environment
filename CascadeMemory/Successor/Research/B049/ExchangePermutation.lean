@@ -33,9 +33,6 @@ namespace B049.ExchangePermutation
 variable {S X α : Type*}
 
 
-@[simp] theorem run_cons (δ : S → X → S) (s : S) (x : X) (xs : List X) :
-    EntryLedger.runOps δ s (x :: xs) = EntryLedger.runOps δ (δ s x) xs := rfl
-
 
 /-- Future equivalence: the same diagnosis after every list of further reports. -/
 def FutEq (δ : S → X → S) (D : S → α) (s t : S) : Prop :=
@@ -59,7 +56,7 @@ theorem FutEq.step {s t : S} (h : FutEq δ D s t) (x : X) : FutEq δ D (δ s x) 
 /-- Congruence for a list of reports. -/
 theorem FutEq.after {s t : S} (h : FutEq δ D s t) (xs : List X) :
     FutEq δ D (EntryLedger.runOps δ s xs) (EntryLedger.runOps δ t xs) := fun ys => by
-  rw [← CascadeResearch.B015.Transfer.runOps_append, ← CascadeResearch.B015.Transfer.runOps_append]; exact h _
+  rw [← EntryLedger.runOps_append, ← EntryLedger.runOps_append]; exact h _
 
 end Basic
 
@@ -79,7 +76,7 @@ theorem start_mem_reachable (δ : S → X → S) (s₀ : S) : s₀ ∈ Reachable
 
 theorem reachable_closed (δ : S → X → S) (s₀ : S) : ClosedUnder δ (Reachable δ s₀) := by
   rintro _ ⟨xs, rfl⟩ x
-  exact ⟨xs ++ [x], by rw [CascadeResearch.B015.Transfer.runOps_append]; rfl⟩
+  exact ⟨xs ++ [x], by rw [EntryLedger.runOps_append]; rfl⟩
 
 /-- Local exchange of `Y`-reports, up to future equivalence, at every state of `R`. -/
 def ExchangeOn (δ : S → X → S) (D : S → α) (R : Set S) (Y : Set X) : Prop :=
@@ -100,11 +97,11 @@ theorem perm_futEq_of_exchangeOn (hR : ClosedUnder δ R) (hex : ExchangeOn δ D 
   | nil => intro _ s _; exact futEq_equivalence.refl _
   | cons x _ ih =>
     intro hY s hs
-    simp only [run_cons]
+    simp only [EntryLedger.runOps_cons]
     exact ih (fun a ha => hY a (List.mem_cons_of_mem _ ha)) _ (hR s hs x)
   | swap x y l =>
     intro hY s hs
-    simp only [run_cons]
+    simp only [EntryLedger.runOps_cons]
     exact (hex s hs y (hY y (by simp)) x (hY x (by simp))).after l
   | trans h₁ _ ih₁ ih₂ =>
     intro hY s hs
@@ -117,7 +114,7 @@ future-equivalent states. -/
 theorem block_perm_futEq (hR : ClosedUnder δ R) (hex : ExchangeOn δ D R Y) {s : S}
     (hs : s ∈ R) (pre suf : List X) {b b' : List X} (hp : b.Perm b') (hY : ∀ x ∈ b, x ∈ Y) :
     FutEq δ D (EntryLedger.runOps δ s (pre ++ b ++ suf)) (EntryLedger.runOps δ s (pre ++ b' ++ suf)) := by
-  simp only [CascadeResearch.B015.Transfer.runOps_append]
+  simp only [EntryLedger.runOps_append]
   exact (perm_futEq_of_exchangeOn hR hex hp hY _ (hR.runMem hs pre)).after suf
 
 /-- On a closed set, local exchange is equivalent to permutation invariance of `Y`-lists. -/
@@ -145,7 +142,7 @@ theorem perm_continuation (hR : ClosedUnder δ R)
     (hex : ∀ s ∈ R, ∀ x y : X, FutEq δ D (δ (δ s x) y) (δ (δ s y) x))
     {s : S} (hs : s ∈ R) {xs xs' : List X} (hp : xs.Perm xs') (zs : List X) :
     D (EntryLedger.runOps δ s (xs ++ zs)) = D (EntryLedger.runOps δ s (xs' ++ zs)) := by
-  rw [CascadeResearch.B015.Transfer.runOps_append, CascadeResearch.B015.Transfer.runOps_append]; exact perm_futEq hR hex hs hp zs
+  rw [EntryLedger.runOps_append, EntryLedger.runOps_append]; exact perm_futEq hR hex hs hp zs
 
 /-- The reachable-set instance: exchange at every state reachable from `s₀`. -/
 theorem reachable_perm_futEq {s₀ : S}
@@ -166,7 +163,7 @@ def δ : List Bool → Bool → List Bool := fun s x => s ++ [x]
 theorem run_eq (s ys : List Bool) : EntryLedger.runOps δ s ys = s ++ ys := by
   induction ys generalizing s with
   | nil => simp
-  | cons y ys ih => rw [run_cons, ih]; simp [δ]
+  | cons y ys ih => rw [EntryLedger.runOps_cons, ih]; simp [δ]
 
 /-- (a) Diagnosis: the first report, once at least three reports are in. -/
 def Dfirst (s : List Bool) : Option Bool := if 3 ≤ s.length then s.head? else none

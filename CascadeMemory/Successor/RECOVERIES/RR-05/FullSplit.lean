@@ -15,79 +15,10 @@ heading and the native comparison are the retrospective contribution.
 This file uses the adopted Form structures on 1.0.1, not the original build. -/
 
 namespace OrgLawsRecovery
-open Form Form.Pres
+open Form Form.Pres BookIIQ
 
-inductive LF where
-  | tt
-  | ff
-  | feat (a : Nat)
-  | under (y : Nat)
-  | inFrom (s : Nat)
-  | not (p : LF)
-  | and (p q : LF)
-  | or (p q : LF)
-  deriving DecidableEq, Repr
-
-namespace LF
-
-/-- Meaning at portion `ℓ` of situation `(G, w)`. -/
-def holds (P : Pres) (G : Comp) (w : LVal) (ℓ : Nat) : LF → Prop
-  | tt => True
-  | ff => False
-  | feat a => w a ℓ = true
-  | under y => P.den G y ℓ
-  | inFrom s => ∃ f ∈ G.E, P.den G s f.1 ∧ f.2 = ℓ
-  | not p => ¬ holds P G w ℓ p
-  | and p q => holds P G w ℓ p ∧ holds P G w ℓ q
-  | or p q => holds P G w ℓ p ∨ holds P G w ℓ q
-
-def names : LF → List Nat
-  | under y => [y]
-  | inFrom s => [s]
-  | not p => names p
-  | and p q => names p ++ names q
-  | or p q => names p ++ names q
-  | _ => []
-
-end LF
-
-inductive QF where
-  | tt
-  | ff
-  | route (S T : List Nat) (ℓ : Nat)
-  | ex (x : Nat)
-  | exs (x : Nat) (ψ : LF)
-  | alls (x : Nat) (ψ : LF)
-  | not (p : QF)
-  | and (p q : QF)
-  | or (p q : QF)
-  deriving DecidableEq, Repr
-
-namespace QF
-
-/-- **The independent meaning** of a claim in one situation.  Nothing here is a procedure. -/
-def holds (P : Pres) (G : Comp) (w : LVal) : QF → Prop
-  | tt => True
-  | ff => False
-  | route S T ℓ => P.Ans G S T ℓ
-  | ex x => P.Exists G x
-  | exs x ψ => ∃ ℓ ∈ G.leaves, P.den G x ℓ ∧ ψ.holds P G w ℓ
-  | alls x ψ => ∀ ℓ ∈ G.leaves, P.den G x ℓ → ψ.holds P G w ℓ
-  | not p => ¬ holds P G w p
-  | and p q => holds P G w p ∧ holds P G w q
-  | or p q => holds P G w p ∨ holds P G w q
-
-def names : QF → List Nat
-  | route S T _ => S ++ T
-  | ex x => [x]
-  | exs x ψ => x :: ψ.names
-  | alls x ψ => x :: ψ.names
-  | not p => names p
-  | and p q => names p ++ names q
-  | or p q => names p ++ names q
-  | _ => []
-
-end QF
+-- The LF/QF datatypes, their satisfaction and `names` are `BookIIQ`'s
+-- (`RECOVERIES/RelevancePilot/HistoricalCounting.lean`, the same historical modules).
 
 def qField (P : Pres) (φ ψ : QF) : Set Bool :=
   {b | ∃ G w, P.Completes G ∧ φ.holds P G w ∧ (ψ.holds P G w ↔ b = true)}
@@ -239,18 +170,10 @@ def P1 : Pres := ⟨[1, 2, 3, 4, 5], [(3, 2), (4, 3), (5, 3)], [2, 3, 4, 5], [],
 def V0 : List Nat := [1, 2, 3]
 def k10 : Nat → Nat := fun o => if o = 4 ∨ o = 5 then 3 else o
 
-theorem le_foldr_max' {x : Nat} : ∀ {l : List Nat}, x ∈ l → x ≤ l.foldr max 0
-  | [], h => by simp at h
-  | y :: l, h => by
-    simp only [List.mem_cons] at h
-    simp only [List.foldr_cons]
-    rcases h with rfl | h
-    · exact le_max_left _ _
-    · exact le_trans (le_foldr_max' h) (le_max_right _ _)
 def base (P : Pres) (G : Comp) : Nat := (G.leaves ++ P.refs).foldr max 0 + 1
 
 theorem lt_base_leaf {P : Pres} {G : Comp} {a : Nat} (h : a ∈ G.leaves) : a < base P G := by
-  have := le_foldr_max' (List.mem_append_left P.refs h); unfold base; omega
+  have := len_le_foldr_max _ _ (List.mem_append_left P.refs h); unfold base; omega
 section SplitConstruction
 variable {Gc : Comp} {wc : LVal} {L0 : Nat} {hom : List Nat}
 

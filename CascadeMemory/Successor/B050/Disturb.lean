@@ -10,6 +10,8 @@ is lost. Under mutual destruction an advance report is no longer worth one readi
 
 namespace B050.Remedy
 
+open A009.Settle
+
 variable {X Y ι O : Type}
 
 /-- `σ` uses only accessible tests, at most `n` along any branch, where reading `i` removes the
@@ -21,7 +23,7 @@ def Strat.WithinD (D : ι → Set ι) : Set ι → Strat ι O Y → ℕ → Prop
 
 def SettleableD (R : X → Y → Prop) (t : ι → X → O) (D : ι → Set ι) (A : Set ι) (n : ℕ)
     (Γ : Set X) : Prop :=
-  ∃ σ : Strat ι O Y, σ.WithinD D A n ∧ settles R t σ Γ
+  ∃ σ : Strat ι O Y, Strat.WithinD D A σ n ∧ settles R t σ Γ
 
 def ReportSufficesD {β : Type} (R : X → Y → Prop) (t : ι → X → O) (D : ι → Set ι) (A : Set ι)
     (n : ℕ) (Γ : Set X) (f : X → β) : Prop :=
@@ -30,7 +32,7 @@ def ReportSufficesD {β : Type} (R : X → Y → Prop) (t : ι → X → O) (D :
 /-! ## (a) No destruction is the undisturbed model -/
 
 theorem withinD_empty_iff (A : Set ι) :
-    ∀ (σ : Strat ι O Y) (n : ℕ), σ.WithinD (fun _ => ∅) A n ↔ σ.Within A n
+    ∀ (σ : Strat ι O Y) (n : ℕ), Strat.WithinD (fun _ => ∅) A σ n ↔ σ.Within A n
   | .stop _, _ => by simp [Strat.WithinD, Strat.Within]
   | .ask _ _, 0 => by simp [Strat.WithinD, Strat.Within]
   | .ask i k, n + 1 => by
@@ -43,25 +45,18 @@ theorem settleableD_empty_iff (R : X → Y → Prop) (t : ι → X → O) (A : S
 
 /-! ## Basic facts -/
 
-/-- `Within` is monotone in access. -/
-theorem Strat.within_mono {A B : Set ι} (hAB : A ⊆ B) :
-    ∀ (σ : Strat ι O Y) (n : ℕ), σ.Within A n → σ.Within B n
-  | .stop _, _, _ => trivial
-  | .ask _ _, 0, h => h
-  | .ask _ k, n + 1, ⟨hi, hk⟩ => ⟨hAB hi, fun o => Strat.within_mono hAB (k o) n (hk o)⟩
-
 /-- Disturbance only restricts: a disturbed-within strategy is within in the ordinary sense. -/
 theorem Strat.within_of_withinD (D : ι → Set ι) :
-    ∀ {A : Set ι} (σ : Strat ι O Y) (n : ℕ), σ.WithinD D A n → σ.Within A n
+    ∀ {A : Set ι} (σ : Strat ι O Y) (n : ℕ), Strat.WithinD D A σ n → σ.Within A n
   | _, .stop _, _, _ => trivial
   | _, .ask _ _, 0, h => h
   | _, .ask _ k, n + 1, ⟨hi, hk⟩ =>
-      ⟨hi, fun o => Strat.within_mono Set.sdiff_subset (k o) n
+      ⟨hi, fun o => within_mono Set.sdiff_subset (k o) le_rfl
         (Strat.within_of_withinD D (k o) n (hk o))⟩
 
 /-- `WithinD` is monotone in access. -/
 theorem Strat.withinD_mono (D : ι → Set ι) :
-    ∀ {A B : Set ι}, A ⊆ B → ∀ (σ : Strat ι O Y) (n : ℕ), σ.WithinD D A n → σ.WithinD D B n
+    ∀ {A B : Set ι}, A ⊆ B → ∀ (σ : Strat ι O Y) (n : ℕ), Strat.WithinD D A σ n → Strat.WithinD D B σ n
   | _, _, _, .stop _, _, _ => trivial
   | _, _, _, .ask _ _, 0, h => h
   | _, _, hAB, .ask _ k, n + 1, ⟨hi, hk⟩ =>
@@ -69,7 +64,7 @@ theorem Strat.withinD_mono (D : ι → Set ι) :
 
 /-- With at most one reading, disturbance is irrelevant. -/
 theorem Strat.withinD_one_iff (D : ι → Set ι) (A : Set ι) (σ : Strat ι O Y) :
-    σ.WithinD D A 1 ↔ σ.Within A 1 := by
+    Strat.WithinD D A σ 1 ↔ σ.Within A 1 := by
   cases σ with
   | stop _ => simp [Strat.WithinD, Strat.Within]
   | ask i k =>
@@ -104,7 +99,7 @@ theorem settleableD_succ_of_cells (R : X → Y → Prop) (t : ι → X → O) (D
 /-- Conversely, a strategy that first reads `i` yields cells settleable within `A \ D i`. -/
 theorem cells_of_settles_ask (R : X → Y → Prop) (t : ι → X → O) (D : ι → Set ι)
     {A : Set ι} {n : ℕ} {Γ : Set X} {i : ι} {k : O → Strat ι O Y}
-    (hw : (Strat.ask i k).WithinD D A (n + 1)) (hs : settles R t (.ask i k) Γ) :
+    (hw : Strat.WithinD D A (Strat.ask i k) (n + 1)) (hs : settles R t (.ask i k) Γ) :
     i ∈ A ∧ ∀ o, SettleableD R t D (A \ D i) n (cell t Γ i o) :=
   ⟨hw.1, fun o => ⟨k o, hw.2 o, hs o⟩⟩
 
@@ -112,7 +107,7 @@ theorem cells_of_settles_ask (R : X → Y → Prop) (t : ι → X → O) (D : ι
 sufficient (with the full access `A`; disturbance only helps the report). -/
 theorem reportSufficesD_of_settles_ask (R : X → Y → Prop) (t : ι → X → O) (D : ι → Set ι)
     {A : Set ι} {n : ℕ} {Γ : Set X} {i : ι} {k : O → Strat ι O Y}
-    (hw : (Strat.ask i k).WithinD D A (n + 1)) (hs : settles R t (.ask i k) Γ) :
+    (hw : Strat.WithinD D A (Strat.ask i k) (n + 1)) (hs : settles R t (.ask i k) Γ) :
     ReportSufficesD R t D A n Γ (t i) := fun o =>
   ⟨k o, Strat.withinD_mono D Set.sdiff_subset (k o) n (hw.2 o), hs o⟩
 

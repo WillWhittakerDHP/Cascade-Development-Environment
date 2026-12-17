@@ -3,7 +3,6 @@ import Research.Choice.Transversal
 import Research.RelativeSplitThreeCoords
 import Research.Choice.Describable
 
-open B050.Remedy (cell)
 
 
 open Choice.Transversal (Breaks)
@@ -36,16 +35,6 @@ open A009.Settle Inquiry.Resolution
 
 variable {X Y ι O : Type}
 
-
-theorem inseparable_iff_not_breaks (t : ι → X → O) (A : Set ι) (Δ : Set X) :
-    Inseparable t A Δ ↔ ∀ i ∈ A, ¬ Breaks t i Δ := by
-  unfold A009.Settle.Inseparable Breaks
-  constructor
-  · rintro h i hi ⟨x, hx, x', hx', hne⟩
-    exact hne (h i hi x hx x' hx')
-  · intro h i hi x hx x' hx'
-    by_contra hne
-    exact h i hi ⟨x, hx, x', hx', hne⟩
 
 /-! ## 1. Resumption as hitting -/
 
@@ -247,39 +236,6 @@ theorem splitOnRoute_of_settles (R : X → Y → Prop) (t : ι → X → O) (σ 
     intro o ho
     exact ih o _ (hs o) S (fun x hx => (⟨hS hx, ho x hx⟩ : x ∈ Γ ∧ t i x = o)) hne hno
 
-theorem fill_of_splitOnRoute [Nonempty Y] (R : X → Y → Prop) (t : ι → X → O)
-    (τ : Strat ι O Unit) : ∀ (Γ : Set X),
-      (∀ S ⊆ Γ, S.Nonempty → S ∉ mentionSome R → splitOnRoute t τ S) →
-      ∃ σ : Strat ι O Y, shape σ = τ ∧ settles R t σ Γ := by
-  induction τ with
-  | stop u =>
-    intro Γ h
-    cases u
-    rcases Γ.eq_empty_or_nonempty with he | hne
-    · exact ⟨.stop (Classical.arbitrary Y), rfl, fun x hx => by rw [he] at hx; exact hx.elim⟩
-    · have hm : Γ ∈ mentionSome R := by
-        by_contra hno
-        simpa [splitOnRoute] using h Γ subset_rfl hne hno
-      obtain ⟨y, hy⟩ := (mem_mentionSome_iff R Γ).1 hm
-      exact ⟨.stop y, rfl, hy⟩
-  | ask i k ih =>
-    intro Γ h
-    have hk : ∀ o, ∃ σ : Strat ι O Y, shape σ = k o ∧ settles R t σ (cell t Γ i o) := by
-      intro o
-      apply ih o
-      intro S hS hne hno
-      have hsp := h S (fun x hx => (hS hx).1) hne hno
-      simp only [splitOnRoute] at hsp
-      rcases hsp with ⟨x, hx, x', hx', hxx⟩ | hall
-      · exact absurd (((hS hx).2).trans ((hS hx').2).symm) hxx
-      · exact hall o (fun x hx => (hS hx).2)
-    choose σ hσ using hk
-    refine ⟨.ask i σ, ?_, fun o => (hσ o).2⟩
-    show Strat.ask i (fun o => shape (σ o)) = Strat.ask i k
-    congr 1
-    funext o
-    exact (hσ o).1
-
 /-- **Adaptive form.** A question-tree skeleton `τ` can be given responses so that it settles `Γ`
 iff every nonempty `S ⊆ Γ` with no common acceptable response is split by some test on the route
 `S` itself follows through `τ`. (Responses are chosen afterwards; `[Nonempty Y]` covers empty
@@ -291,7 +247,34 @@ theorem fillable_iff_splitOnRoute [Nonempty Y] (R : X → Y → Prop) (t : ι �
   constructor
   · rintro ⟨σ, rfl, hs⟩
     exact splitOnRoute_of_settles R t σ Γ hs
-  · exact fill_of_splitOnRoute R t τ Γ
+  · induction τ generalizing Γ with
+    | stop u =>
+      intro h
+      cases u
+      rcases Γ.eq_empty_or_nonempty with he | hne
+      · exact ⟨.stop (Classical.arbitrary Y), rfl, fun x hx => by rw [he] at hx; exact hx.elim⟩
+      · have hm : Γ ∈ mentionSome R := by
+          by_contra hno
+          simpa [splitOnRoute] using h Γ subset_rfl hne hno
+        obtain ⟨y, hy⟩ := (mem_mentionSome_iff R Γ).1 hm
+        exact ⟨.stop y, rfl, hy⟩
+    | ask i k ih =>
+      intro h
+      have hk : ∀ o, ∃ σ : Strat ι O Y, shape σ = k o ∧ settles R t σ (cell t Γ i o) := by
+        intro o
+        apply ih o
+        intro S hS hne hno
+        have hsp := h S (fun x hx => (hS hx).1) hne hno
+        simp only [splitOnRoute] at hsp
+        rcases hsp with ⟨x, hx, x', hx', hxx⟩ | hall
+        · exact absurd (((hS hx).2).trans ((hS hx').2).symm) hxx
+        · exact hall o (fun x hx => (hS hx).2)
+      choose σ hσ using hk
+      refine ⟨.ask i σ, ?_, fun o => (hσ o).2⟩
+      show Strat.ask i (fun o => shape (σ o)) = Strat.ask i k
+      congr 1
+      funext o
+      exact (hσ o).1
 
 /-- The non-adaptive skeleton: read the tests of `L` in order, whatever the outcomes. -/
 def readAll : List ι → Strat ι O Unit

@@ -25,6 +25,7 @@ case of `Γ` (`ClosedOn`).
 namespace B050.Closure
 
 open B050.Remedy
+open A009.Settle
 
 variable {X Y ι : Type}
 

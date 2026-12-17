@@ -14,7 +14,7 @@ separator value `t` and reading `u` violates only withdrawn requirements (`AdmS`
 * Item 1: the general model (`AdmW`: whole witnesses `W` with restrictions to both sides, violation
   set the union of the halves') is sound for the composed admission (`admW_sound`); the converse holds
   exactly under `GlueCond` (`complete_iff_glueCond`), and, with finite violation sets, exactly under
-  the weaker `GlueCondMin` restricted to pointwise-minimal pairs (`glueCond_iff_glueCondMin`). The glued
+  its restriction to pointwise-minimal pairs (`glueCond_iff_on_minimal`). The glued
   model satisfies `GlueCond` (`compose_adm_shared`, `compose_adm` for disjoint catalogues).
   Boundary: `diagonal_overadmits`.
 * Item 2: up-closure / minimal-member lemmas and the minimal form (`minimal_form_shared`,
@@ -199,17 +199,15 @@ theorem admW_iff_composed (rL : W → XL) (rR : W → XR) (hσ : ∀ w, σL (rL 
   ⟨admW_sound σL qL vL σR qR vR rL rR hσ,
     (complete_iff_glueCond σL qL vL σR qR vR rL rR).2 hg u v D⟩
 
-/-- `GlueCond` restricted to pairs whose halves are each inclusion-minimal at their own
+/-- **With finite violation sets, gluing need only hold on pointwise-minimal pairs**: `GlueCond`
+is equivalent to its restriction to pairs whose halves are each inclusion-minimal at their own
 `(separator, reading)`. -/
-def GlueCondMin (rL : W → XL) (rR : W → XR) : Prop :=
-  ∀ x y, σL x = σR y → vL x ∈ minSet (VS σL qL vL (σL x) (qL x)) →
-    vR y ∈ minSet (VS σR qR vR (σR y) (qR y)) →
-    ∃ w, qL (rL w) = qL x ∧ qR (rR w) = qR y ∧ vL (rL w) ∪ vR (rR w) ⊆ vL x ∪ vR y
-
-/-- **With finite violation sets, gluing need only hold on pointwise-minimal pairs.** -/
-theorem glueCond_iff_glueCondMin (rL : W → XL) (rR : W → XR)
+theorem glueCond_iff_on_minimal (rL : W → XL) (rR : W → XR)
     (hfL : ∀ x, (vL x).Finite) (hfR : ∀ y, (vR y).Finite) :
-    GlueCond σL qL vL σR qR vR rL rR ↔ GlueCondMin σL qL vL σR qR vR rL rR := by
+    GlueCond σL qL vL σR qR vR rL rR ↔
+      ∀ x y, σL x = σR y → vL x ∈ minSet (VS σL qL vL (σL x) (qL x)) →
+        vR y ∈ minSet (VS σR qR vR (σR y) (qR y)) →
+        ∃ w, qL (rL w) = qL x ∧ qR (rR w) = qR y ∧ vL (rL w) ∪ vR (rR w) ⊆ vL x ∪ vR y := by
   constructor
   · intro h x y hxy _ _
     exact h x y hxy
@@ -484,27 +482,20 @@ theorem mulDisj_isUp {U V W CL CR : Type*} {M : Mat U V CL} {N : Mat V W CR} (hM
   rintro u w D D' h ⟨v, h1, h2⟩
   exact ⟨v, hM u v _ _ (preimage_mono h) h1, hN v w _ _ (preimage_mono h) h2⟩
 
-/-- A side as a matrix from reading to separator value (left) ... -/
-def matL {X T U : Type*} (σ : X → T) (q : X → U) (v : X → Set C) : Mat U T C :=
-  fun u t D => AdmS σ q v t u D
-
-/-- ... or from separator value to reading (right). -/
-def matR {X T V : Type*} (σ : X → T) (q : X → V) (v : X → Set C) : Mat T V C :=
-  fun t w D => AdmS σ q v t w D
-
-theorem matR_isUp {X T V : Type*} (σ : X → T) (q : X → V) (v : X → Set C) :
-    IsUp (matR σ q v) := fun _ _ _ _ h => admS_mono σ q v _ _ h
-
-theorem matL_isUp {X T U : Type*} (σ : X → T) (q : X → U) (v : X → Set C) :
-    IsUp (matL σ q v) := fun _ _ _ _ h => admS_mono σ q v _ _ h
+/-- A side is a matrix in either orientation: `AdmS σ q v` from separator value to reading (the right
+factor of a product), `AdmS q σ v` from reading to separator value (the left factor); the two are
+transposes (`admS_swap`). Each entry is an up-set of withdrawals. -/
+theorem admS_isUp {X T V : Type*} (σ : X → T) (q : X → V) (v : X → Set C) :
+    IsUp (AdmS σ q v) := fun _ _ _ _ h => admS_mono σ q v _ _ h
 
 /-- **compose_adm in matrix form** (glued model, shared catalogue). -/
 theorem compose_mat {XL XR T U V : Type*} (σL : XL → T) (qL : XL → U) (vL : XL → Set C)
     (σR : XR → T) (qR : XR → V) (vR : XR → Set C) :
     (fun u v D => AdmW qL vL qR vR (W := Matched σL σR) (fun p => p.1.1) (fun p => p.1.2) u v D) =
-      mul (matL σL qL vL) (matR σR qR vR) := by
+      mul (AdmS qL σL vL) (AdmS σR qR vR) := by
   funext u v D
-  exact propext (compose_adm_shared σL qL vL σR qR vR u v D)
+  refine propext ((compose_adm_shared σL qL vL σR qR vR u v D).trans ?_)
+  simp only [Composed, mul, admS_swap σL qL]
 
 /-- **compose_adm in matrix form, disjoint catalogues.** -/
 theorem compose_matDisj {XL XR T U V CL CR : Type*}
@@ -512,9 +503,10 @@ theorem compose_matDisj {XL XR T U V CL CR : Type*}
     (σR : XR → T) (qR : XR → V) (vR : XR → Set CR) :
     (fun u v D => AdmW qL (fun x => Sum.inl '' vL x) qR (fun y => Sum.inr '' vR y)
         (W := Matched σL σR) (fun p => p.1.1) (fun p => p.1.2) u v D) =
-      mulDisj (matL σL qL vL) (matR σR qR vR) := by
+      mulDisj (AdmS qL σL vL) (AdmS σR qR vR) := by
   funext u v D
-  exact propext (compose_adm σL qL vL σR qR vR u v D)
+  refine propext ((compose_adm σL qL vL σR qR vR u v D).trans ?_)
+  simp only [mulDisj, admS_swap σL qL]
 
 /-! ### Paths of cuts -/
 
@@ -557,12 +549,12 @@ def pviol (viol : ℕ → X → Set C) (n : ℕ) (xs : ℕ → X) : Set C :=
 /-- The direct whole-path admission matrix: some valid path witness with the given end readings,
 violating only withdrawn requirements. -/
 def pathMat (inp out : ℕ → X → V) (viol : ℕ → X → Set C) (n : ℕ) : Mat V V C :=
-  matR (fun xs : PW inp out n => inp 0 (xs.1 0)) (fun xs => out n (xs.1 n))
+  AdmS (fun xs : PW inp out n => inp 0 (xs.1 0)) (fun xs => out n (xs.1 n))
     (fun xs => pviol viol n xs.1)
 
 /-- Segment matrices. -/
 def segMat (inp out : ℕ → X → V) (viol : ℕ → X → Set C) (i : ℕ) : Mat V V C :=
-  matR (inp i) (out i) (viol i)
+  AdmS (inp i) (out i) (viol i)
 
 theorem pviol_succ (viol : ℕ → X → Set C) (n : ℕ) (xs : ℕ → X) :
     pviol viol (n + 1) xs = viol 0 (xs 0) ∪ pviol (fun i => viol (i + 1)) n (fun i => xs (i + 1)) := by
@@ -622,7 +614,7 @@ theorem pathMat_eq_chainMat (n : ℕ) :
         AdmW (inp 0) (viol 0) (fun ys : PW inp' out' n => out' n (ys.1 n))
           (fun ys => pviol viol' n ys.1) rL rR a b D := by
       intro a b D
-      unfold pathMat matR AdmS AdmW
+      unfold pathMat AdmS AdmW
       constructor
       · rintro ⟨xs, h1, h2, h3⟩
         exact ⟨xs, h1, h2, (pviol_succ viol n xs.1).symm.subset.trans h3⟩
@@ -634,7 +626,7 @@ theorem pathMat_eq_chainMat (n : ℕ) :
     show _ ↔ mul (segMat inp out viol 0) (chainMat (fun i => segMat inp out viol (i + 1)) n) a b D
     have hseg : (fun i => segMat inp out viol (i + 1)) = segMat inp' out' viol' := rfl
     rw [hseg, ← ih inp' out' viol']
-    unfold Composed mul segMat pathMat matR
+    unfold Composed mul segMat pathMat
     simp only [admS_swap (out 0) (inp 0)]
 
 end Matrix

@@ -2,6 +2,7 @@ import Mathlib
 import Cascade.Relational
 import Research.B019.ConstrainedContainment
 import Research.B019.UnionContainment
+import Research.B019.JoinTranslation
 
 open WholeContainment (Faithful PairLaw mem_unionF unionF)
 
@@ -179,9 +180,7 @@ section ExchangeBridge
 
 variable {X Y W W' : Type}
 
-/-- Verbatim copy of `JoinTranslation.Exchange`. -/
-def Exchange (f : W → W') (R : X → W → Prop) (S : Y → W → Prop) : Prop :=
-  ∀ x y t₁ t₂, R x t₁ → S y t₂ → f t₁ = f t₂ → ∃ t, f t = f t₁ ∧ R x t ∧ S y t
+open JoinTranslation (Exchange)
 
 /-- `S` with its output tagged by the class of the shared variable. -/
 def tagged (f : W → W') (S : Y → W → Prop) : W → Y × W' → Prop := fun t p => S p.1 t ∧ f t = p.2

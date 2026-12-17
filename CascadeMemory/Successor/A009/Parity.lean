@@ -1,4 +1,4 @@
-import A009.Settle
+import Research.A009.Settle
 
 /-!
 # A009 — the parity criterion for settling with independent switches

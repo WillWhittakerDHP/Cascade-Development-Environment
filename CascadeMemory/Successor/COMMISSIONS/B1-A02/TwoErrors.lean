@@ -68,10 +68,11 @@ theorem fst_join_subset (Γ₁ : Set X) (Γ₂ : Set Y) (K : X → Y → Prop) :
     Prod.fst '' Cascade.Assembly.join Γ₁ Γ₂ K ⊆ Γ₁ := by
   rintro _ ⟨p, hp, rfl⟩; exact hp.1
 
-/-- The marginal product (hull) of a family of pairs. -/
-def hull (Γ : Set (X × Y)) : Set (X × Y) := (Prod.fst '' Γ) ×ˢ (Prod.snd '' Γ)
+/-- The marginal product (hull) of a family of pairs: the product of its two projections
+(catalogues). -/
+def hull {X Y : Type*} (Γ : Set (X × Y)) : Set (X × Y) := (Prod.fst '' Γ) ×ˢ (Prod.snd '' Γ)
 
-theorem subset_hull (Γ : Set (X × Y)) : Γ ⊆ hull Γ := fun p hp =>
+theorem subset_hull {X Y : Type*} (Γ : Set (X × Y)) : Γ ⊆ hull Γ := fun p hp =>
   ⟨⟨p, hp, rfl⟩, ⟨p, hp, rfl⟩⟩
 
 /-! ## The Galois connection -/

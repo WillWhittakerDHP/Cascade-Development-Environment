@@ -1,7 +1,8 @@
 import B050.Certificate
 import Research.A009.Settle
 
-open A009.Settle.Gap (t)
+open A009.Settle
+open A009.Settle.Gap (R t)
 
 
 /-!
@@ -120,8 +121,6 @@ theorem not_settleable_of_blockCert' {R : X → Y → Prop} {t : ι → X → O}
 
 namespace Gap
 
-def R (x y : Fin 3) : Prop := x = y
-
 /-- No case anchors an adversary at one reading: test `x` isolates `x`. -/
 theorem no_anchor_one (x : Fin 3) :
     ¬ ∀ T : Finset (Fin 3), (↑T ⊆ (Set.univ : Set (Fin 3))) → T.card ≤ 1 →
@@ -131,7 +130,9 @@ theorem no_anchor_one (x : Fin 3) :
   have := hz.2 x (by simp)
   simpa [t, R] using this
 
-/-- An unanchored adversary: one reading always answers "no"; three level-0 parts. -/
+/-- An unanchored adversary: one reading always answers "no"; three level-0 parts. With
+`not_settleable_of_adversary adversary_one rfl` it gives a second proof of
+`A009.Settle.Gap.not_uniform` (Gap is unsettleable at one reading). -/
 def F : ℕ → Set (Set (Fin 3))
   | 0 => {S | ∃ a b, a ≠ b ∧ a ∈ S ∧ b ∈ S}
   | 1 => {Set.univ}
@@ -154,9 +155,6 @@ theorem adversary_one : Adversary R t Set.univ F := by
         · exact ⟨1, 2, by decide, ⟨trivial, rfl⟩, ⟨trivial, rfl⟩⟩
         · exact ⟨0, 2, by decide, ⟨trivial, rfl⟩, ⟨trivial, rfl⟩⟩
         · exact ⟨0, 1, by decide, ⟨trivial, rfl⟩, ⟨trivial, rfl⟩⟩
-
-theorem not_settleable_one : ¬ Settleable R t Set.univ 1 (Set.univ : Set (Fin 3)) :=
-  not_settleable_of_adversary adversary_one rfl
 
 end Gap
 

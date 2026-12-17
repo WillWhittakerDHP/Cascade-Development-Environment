@@ -19,6 +19,7 @@ import B050.Closure
 namespace B050.BranchClosure
 
 open B050.Remedy B050.Closure
+open A009.Settle
 
 variable {X Y ι : Type}
 

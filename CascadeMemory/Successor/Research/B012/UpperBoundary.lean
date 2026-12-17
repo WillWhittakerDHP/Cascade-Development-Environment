@@ -1,4 +1,5 @@
 import Mathlib
+import Research.B010.Comparisons
 
 /-!
 # B012 — the boundary of an upper set: pointwise certificates, determining (teaching) sets,
@@ -19,8 +20,7 @@ Research Lean (not adopted), commission B012, participant formalizer-1, against 
   complementation carries the maximal non-members of `U` bijectively onto the minimal
   transversals, and `blocker (blocker U) = U`.
 * (e) `R₈_eq_interval`, `determinesIn_R₈_iff`: the class `R₈` of upper families on `Finset (Fin 3)`
-  omitting `∅` and containing every pair (a verbatim copy of the definition of
-  `B010.Comparisons.R₈`, lab/formal-b010-comparisons, not importable here) is an interval class, and
+  omitting `∅` and containing every pair (`B010.Comparisons.R₈`) is an interval class, and
   every member has the three singletons as its unique minimum teaching set.
 -/
 
@@ -158,15 +158,10 @@ theorem determines_boundary [Finite α] {U : Set α} (hU : IsUpperSet U) :
     Determines (boundary U) U :=
   (determines_iff hU).2 subset_rfl
 
-/-- (b) Every determining set contains the boundary. -/
-theorem boundary_subset_of_determines [Finite α] {U D : Set α} (hU : IsUpperSet U)
-    (hD : Determines D U) : boundary U ⊆ D :=
-  (determines_iff hU).1 hD
-
 /-- (b) Unique minimum: a determining set no larger than the boundary is the boundary. -/
 theorem eq_boundary_of_determines_of_ncard_le [Finite α] {U D : Set α} (hU : IsUpperSet U)
     (hD : Determines D U) (hcard : D.ncard ≤ (boundary U).ncard) : D = boundary U :=
-  (Set.eq_of_subset_of_ncard_le (boundary_subset_of_determines hU hD) hcard
+  (Set.eq_of_subset_of_ncard_le ((determines_iff hU).1 hD) hcard
     (Set.toFinite D)).symm
 
 end Poset
@@ -254,12 +249,7 @@ end Blocker
 
 section R8
 
-/-- Comparisons on three premises (as in `B010.Comparisons.F3`). -/
-abbrev F3 := Finset (Fin 3)
-
-/-- Verbatim copy of the definition of `B010.Comparisons.R₈` (lab/formal-b010-comparisons;
-not importable on this base): upper families omitting `∅` and containing all three pairs. -/
-def R₈ : Set (Set F3) := {U | IsUpperSet U ∧ (∅ : F3) ∉ U ∧ ∀ K : F3, K.card = 2 → K ∈ U}
+open B010.Comparisons (F3 R₈)
 
 /-- Lower end: the upper closure of the pairs, i.e. the sets with at least two premises. -/
 def L₈ : Set F3 := {K | ∃ P ⊆ K, P.card = 2}

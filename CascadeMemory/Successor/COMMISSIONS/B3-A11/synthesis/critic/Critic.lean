@@ -36,6 +36,7 @@ set_option autoImplicit false
 namespace B3A11.Critic
 
 open Cascade.Excursion B3A11.Passage B3A11.Interfaces CascadeResearch.Revision
+open EntryLedger (runOps Fut le_fut fut_mono)
 
 variable {V : Type}
 

@@ -86,12 +86,9 @@ theorem agree_image_iff {X Y : Type} (f : X → Y) {M : Set X} {U V : Set Y} :
   · intro h K hK; exact h (f K) ⟨K, hK, rfl⟩
   · rintro h _ ⟨K, hK, rfl⟩; exact h K hK
 
-/-- The T5 example adds nothing beyond T6 at `h = 2`: the whole-source deletion of `B`
-is the pair deletion `{1,2}`, which the `≤ 2`-deletion menu already contains. -/
-theorem not_agree_delMenu_two : ¬ Agree (delMenu 2) U₁ U₂ := by
-  intro h
-  have hm : ({0} : F3) ∈ (delMenu 2 : Set F3) := show ({0}ᶜ : F3).card ≤ 2 by decide
-  exact differ_at_zero.2 ((h {0} hm).1 differ_at_zero.1)
+-- The T5 example adds nothing beyond T6 at `h = 2`: the whole-source deletion of `B` is the pair
+-- deletion `{1,2}`, which the `≤ 2`-deletion menu already contains
+-- (`B010.Comparisons.not_agree_delMenu_two_U₁U₂`).
 
 
 /-! ## 4. `Destructive` does not presuppose warrant at the full set -/

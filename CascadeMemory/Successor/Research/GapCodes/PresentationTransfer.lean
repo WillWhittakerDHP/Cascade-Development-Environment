@@ -1,7 +1,7 @@
 import Mathlib
 import Research.EntryLedger
 
-open EntryLedger (runOps)
+open EntryLedger (runOps runOps_nil runOps_cons runOps_append)
 
 
 /-!
@@ -27,13 +27,7 @@ namespace CascadeResearch.B015.Transfer
 universe u v w x y z
 
 
-@[simp] theorem runOps_nil {S Op} (act : S → Op → S) (s : S) : runOps act s [] = s := rfl
-
-@[simp] theorem runOps_cons {S Op} (act : S → Op → S) (s : S) (o : Op) (w : List Op) :
-    runOps act s (o :: w) = runOps act (act s o) w := rfl
-
-theorem runOps_append {S Op} (act : S → Op → S) (s : S) (w w' : List Op) :
-    runOps act s (w ++ w') = runOps act (runOps act s w) w' := List.foldl_append ..
+attribute [simp] runOps_nil runOps_cons
 
 /-- Full future equivalence. -/
 def Fut {S Op Q A : Type*} (act : S → Op → S) (obs : S → Q → A) (s s' : S) : Prop :=

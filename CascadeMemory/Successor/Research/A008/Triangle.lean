@@ -143,16 +143,10 @@ theorem minSet_zo : minSet {D | AdmTri z o D} = {{e12}, {e23}} := by
 
 /-! ### The composed computation agrees with the direct one -/
 
-/-- Composed admission, decidable form: `e13` filter and some separator value `t` admitted by both
-halves. -/
-def admComp (a c : Val) (F : Finset Edge) : Prop :=
-  vE e13 a c ⊆ F ∧ ∃ t : Val, vE e12 a t ⊆ F ∧ vE e23 t c ⊆ F
-
-instance (a c : Val) (F : Finset Edge) : Decidable (admComp a c F) :=
-  inferInstanceAs (Decidable (vE e13 a c ⊆ F ∧ ∃ t : Val, vE e12 a t ⊆ F ∧ vE e23 t c ⊆ F))
-
-/-- Computed: the composed and direct admissions agree on all `9 × 8` inputs. -/
-theorem admComp_iff_admF : ∀ a c F, admComp a c F ↔ admF a c F := by decide
+/-- Computed: the composed admission (the `e13` filter and some separator value `t` admitted by both
+halves) and the direct one agree on all `9 × 8` inputs. -/
+theorem admF_iff_composed : ∀ a c F,
+    admF a c F ↔ vE e13 a c ⊆ F ∧ ∃ t : Val, vE e12 a t ⊆ F ∧ vE e23 t c ⊆ F := by decide
 
 
 end Research.A008.Compose.Triangle

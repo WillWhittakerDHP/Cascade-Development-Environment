@@ -66,9 +66,6 @@ def PairRel (I : M → W → Prop) (a b : M) (t : W) : Prop := a ≠ b ∧ I a t
 def PairFunctional (I : M → W → Prop) : Prop :=
   ∀ a b t₁ t₂, PairRel I a b t₁ → PairRel I a b t₂ → t₁ = t₂
 
-/-- Merge wholes along `f`: a member belongs to a merged whole iff it belongs to one of its parts. -/
-def merge (f : W → W') (I : M → W → Prop) : M → W' → Prop := push f I
-
 /-- The pushed-forward pair relation is functional whenever the old one is. -/
 theorem pushed_pair_functional (f : W → W') (I : M → W → Prop) (h : PairFunctional I) :
     ∀ a b t₁' t₂', push3 f (PairRel I) a b t₁' → push3 f (PairRel I) a b t₂' → t₁' = t₂' := by
@@ -84,16 +81,17 @@ theorem shared_subsingleton (I : M → W → Prop) (h : PairFunctional I) {c t :
   by_contra hab
   exact hne (h a b c t ⟨hab, ha.1, hb.1⟩ ⟨hab, ha.2, hb.2⟩)
 
-/-- The recomputed pair relation contains the pushed one. -/
+/-- The recomputed pair relation contains the pushed one. Merging wholes along `f` is `push f I`: a
+member belongs to a merged whole iff it belongs to one of its parts. -/
 theorem pushed_le_recomputed (f : W → W') (I : M → W → Prop) {a b t'} :
-    push3 f (PairRel I) a b t' → PairRel (merge f I) a b t' := by
+    push3 f (PairRel I) a b t' → PairRel (push f I) a b t' := by
   rintro ⟨t, rfl, hab, ha, hb⟩
   exact ⟨hab, ⟨t, rfl, ha⟩, ⟨t, rfl, hb⟩⟩
 
 /-- A fresh violation of the law after merging needs a spurious join: a pair spread over parts of a
 merged whole with no single part holding both. -/
 theorem violation_spurious (f : W → W') (I : M → W → Prop) (h : PairFunctional I)
-    {a b : M} {t₁' t₂' : W'} (h₁ : PairRel (merge f I) a b t₁') (h₂ : PairRel (merge f I) a b t₂')
+    {a b : M} {t₁' t₂' : W'} (h₁ : PairRel (push f I) a b t₁') (h₂ : PairRel (push f I) a b t₂')
     (hne : t₁' ≠ t₂') :
     ¬ push3 f (PairRel I) a b t₁' ∨ ¬ push3 f (PairRel I) a b t₂' := by
   by_contra hc
@@ -123,10 +121,10 @@ theorem old_functional : PairFunctional I := by
   revert a b t₁ t₂
   decide
 
-theorem recomputed_not_functional : ¬ PairFunctional (merge f I) := by
+theorem recomputed_not_functional : ¬ PairFunctional (push f I) := by
   intro h
-  have h0 : PairRel (merge f I) 0 1 0 := ⟨by decide, ⟨0, rfl, trivial⟩, ⟨1, rfl, trivial⟩⟩
-  have h1 : PairRel (merge f I) 0 1 1 := ⟨by decide, ⟨2, rfl, trivial⟩, ⟨2, rfl, trivial⟩⟩
+  have h0 : PairRel (push f I) 0 1 0 := ⟨by decide, ⟨0, rfl, trivial⟩, ⟨1, rfl, trivial⟩⟩
+  have h1 : PairRel (push f I) 0 1 1 := ⟨by decide, ⟨2, rfl, trivial⟩, ⟨2, rfl, trivial⟩⟩
   exact absurd (h 0 1 0 1 h0 h1) (by decide)
 
 theorem pushed_functional :

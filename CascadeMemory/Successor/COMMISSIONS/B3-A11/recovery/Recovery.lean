@@ -41,6 +41,7 @@ theorem background_exact_iff {In Face : V → Prop} {C₀ P P' : WRel V}
       replace_part part' ctx incl (fun x y hx hy k => (h x y hx hy k).2) ha hb⟩
 
 open CascadeResearch.Revision
+open EntryLedger (runOps Fut le_fut fut_mono)
 
 /-- An added operation language costs no distinctions precisely when its
 generators respect the already retained future equivalence. -/
@@ -52,7 +53,7 @@ theorem future_absorption_iff {S Op O : Type} (act : S → Op → S) (obs : S �
   · intro h o ho s t hst
     exact (h _ _).1 (fut_act ((h _ _).2 hst) (Set.mem_union_right _ ho))
   · intro stable s t
-    refine ⟨fut_anti Set.subset_union_left, ?_⟩
+    refine ⟨fut_mono Set.subset_union_left, ?_⟩
     exact le_fut (act := act) (obs := obs) (Ω := A ∪ B) (Fut act obs A) (fun _ _ h => fut_obs h)
       (fun x y o ho h => ho.elim (fun ha => fut_act h ha) (fun hb => stable o hb x y h))
 

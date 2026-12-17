@@ -1,3 +1,4 @@
+import Research.EntryLedger
 import Cascade.Support
 import Cascade.Supply
 import Mathlib.Tactic
@@ -18,7 +19,7 @@ any present answer `obs`, two states are *future-equivalent* (`Fut`) when every 
 from `Ω` leads to the same answer.  This is the Myhill–Nerode equivalence of automata theory.  It is the
 coarsest relation that refines the present answer and is preserved by the operations (`le_fut`), and a
 retained summary suffices for every future answer exactly when its kernel lies inside it
-(`summary_suffices_iff`).  More operations mean a finer equivalence (`fut_anti`).  So there *is* a
+(`summary_suffices_iff`).  More operations mean a finer equivalence (`fut_mono`).  So there *is* a
 smallest retained information for each class of consumers, but it depends on the class: no summary is
 smallest for every use (`§3`).
 
@@ -61,19 +62,17 @@ set_option autoImplicit false
 namespace CascadeResearch.Revision
 
 open Cascade.Answer Cascade.Family
+open EntryLedger (runOps Fut le_fut fut_mono)
 
 /-! ## §1 Retention relative to a class of operations -/
 
 section Retention
 variable {S Op O : Type} (act : S → Op → S) (obs : S → O)
 
-/-- Run a sequence of operations. -/
-def runOps (s : S) (w : List Op) : S := w.foldl act s
-
-/-- **Future equivalence** for the operations in `Ω`: every admissible sequence of operations leads to
-the same answer. -/
-def Fut (Ω : Set Op) (s s' : S) : Prop :=
-  ∀ w : List Op, (∀ o ∈ w, o ∈ Ω) → obs (runOps act s w) = obs (runOps act s' w)
+-- Running a sequence of operations (`runOps`) and **future equivalence** for the operations in `Ω`
+-- (`Fut`: every admissible sequence of operations leads to the same answer) are `EntryLedger`'s, with
+-- `le_fut` (future equivalence is the coarsest relation that refines the present answer and is
+-- preserved by the operations) and `fut_mono` (more operations, finer equivalence).
 
 variable {act obs}
 
@@ -85,18 +84,6 @@ theorem fut_act {Ω : Set Op} {s s' : S} (h : Fut act obs Ω s s') {o : Op} (ho 
 
 theorem fut_equivalence (Ω : Set Op) : Equivalence (Fut act obs Ω) :=
   ⟨fun _ _ _ => rfl, fun h w hw => (h w hw).symm, fun h h' w hw => (h w hw).trans (h' w hw)⟩
-
-/-- **Future equivalence is the coarsest relation that refines the present answer and is preserved by
-the operations.** -/
-theorem le_fut {Ω : Set Op} (R : S → S → Prop) (hobs : ∀ s s', R s s' → obs s = obs s')
-    (hact : ∀ s s' o, o ∈ Ω → R s s' → R (act s o) (act s' o)) {s s' : S} (h : R s s') :
-    Fut act obs Ω s s' := by
-  intro w hw
-  induction w generalizing s s' with
-  | nil => exact hobs s s' h
-  | cons o w ih =>
-    simp only [List.mem_cons, forall_eq_or_imp] at hw
-    exact ih (hact s s' o hw.1 h) hw.2
 
 /-- **A retained summary suffices for every future answer exactly when its kernel lies inside future
 equivalence.** -/
@@ -113,10 +100,6 @@ theorem summary_suffices_iff {K : Type} (Ω : Set Op) (κ : S → K) [Nonempty O
     have hk : ∃ s', κ s' = κ s := ⟨s, rfl⟩
     simp only [dif_pos hk]
     exact h s _ (Classical.choose_spec hk).symm w hw
-
-/-- **More operations, finer equivalence.** -/
-theorem fut_anti {Ω Ω' : Set Op} (hΩ : Ω ⊆ Ω') {s s' : S} (h : Fut act obs Ω' s s') :
-    Fut act obs Ω s s' := fun w hw => h w fun o ho => hΩ (hw o ho)
 
 end Retention
 

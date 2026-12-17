@@ -2,7 +2,7 @@ import Research.GapCodes.PairCode
 import Research.GapCodes.PresentationTransfer
 import Cascade.Language.Polarity
 
-open EntryLedger (runOps)
+open EntryLedger (runOps runOps_nil runOps_cons runOps_append)
 
 
 /-!

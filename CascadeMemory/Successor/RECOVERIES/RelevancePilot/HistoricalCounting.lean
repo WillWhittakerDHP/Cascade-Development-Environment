@@ -1,6 +1,7 @@
 /- Exact declaration excerpts from BookIIQ.Lang, BookIIR.Relevance and CriticR.R04. Import scaffolding adapted to the adopted foundation. -/
 
 import Form.Witness
+import Form.Identity
 
 namespace BookIIAttachment
 abbrev LVal := Nat → Nat → Bool
@@ -41,6 +42,15 @@ def edgeFree : LF → Bool
   | and p q => edgeFree p && edgeFree q
   | or p q => edgeFree p && edgeFree q
   | _ => true
+
+/-- The holders a formula names. -/
+def names : LF → List Nat
+  | under y => [y]
+  | inFrom s => [s]
+  | not p => names p
+  | and p q => names p ++ names q
+  | or p q => names p ++ names q
+  | _ => []
 
 end LF
 
@@ -88,14 +98,24 @@ def routeFree : QF → Bool
   | or p q => routeFree p && routeFree q
   | _ => true
 
+/-- The holders a claim names. -/
+def names : QF → List Nat
+  | route S T _ => S ++ T
+  | ex x => [x]
+  | exs x ψ => x :: ψ.names
+  | alls x ψ => x :: ψ.names
+  | not p => names p
+  | and p q => names p ++ names q
+  | or p q => names p ++ names q
+  | _ => []
+
 end QF
 end BookIIQ
 
 namespace BookIIR
 open Form Form.Pres BookIIAttachment BookIIQ
 
-/-- A one-holder presentation: `2` an open, settled run. -/
-def Pr : Pres := ⟨[2], [], [2], [], [], [], [], []⟩
+-- The one-holder presentation (`2` an open, settled run) is the adopted `Form.Pres.OneHolder.P`.
 
 def Gr : Comp := ⟨[100], fun a => if a = 100 then some 2 else none, []⟩
 /-- `100` leaks and is a landing. -/
@@ -103,9 +123,9 @@ def wr1 : LVal := fun a ℓ => (a == 30 || a == 31) && ℓ == 100
 /-- `100` leaks only. -/
 def wr2 : LVal := fun a ℓ => a == 30 && ℓ == 100
 
-theorem Gr_completes : Pr.Completes Gr := (Pr.completesB_iff _).1 (by decide)
+theorem Gr_completes : OneHolder.P.Completes Gr := (OneHolder.P.completesB_iff _).1 (by decide)
 
-theorem Pr_ups (h : Nat) : Pr.ups h = [h] := rfl
+theorem oneHolder_ups (h : Nat) : OneHolder.P.ups h = [h] := rfl
 
 /-- Add `ℓ'` as a copy of the portion `ℓ`: same owner, same features, no connections. -/
 def dupC (G : Comp) (ℓ ℓ' : Nat) : Comp :=
@@ -210,7 +230,7 @@ end Dup
 def AtMostOne (P : Pres) (G : Comp) (w : LVal) (x a : Nat) : Prop :=
   ∀ ℓ ∈ G.leaves, ∀ ℓ'' ∈ G.leaves, P.den G x ℓ → P.den G x ℓ'' → w a ℓ = true → w a ℓ'' = true → ℓ = ℓ''
 
-theorem Gr2_completes : Pr.Completes (dupC Gr 100 101) := (Pr.completesB_iff _).1 (by decide)
+theorem Gr2_completes : OneHolder.P.Completes (dupC Gr 100 101) := (OneHolder.P.completesB_iff _).1 (by decide)
 
 end BookIIR
 
@@ -272,12 +292,12 @@ theorem dup_invariant_routes {P : Pres} {G : Comp} {w : LVal} {ℓ ℓ' : Nat}
 /-- **Counting is not expressible even with route atoms.** -/
 theorem atMostOne_not_definable_routes :
     ¬ ∃ χ : QF, χ.edgeFree = true ∧
-      ∀ G w, Pr.Completes G → (χ.holds Pr G w ↔ AtMostOne Pr G w 2 30) := by
+      ∀ G w, OneHolder.P.Completes G → (χ.holds OneHolder.P G w ↔ AtMostOne OneHolder.P G w 2 30) := by
   rintro ⟨χ, he, H⟩
-  have h1 : AtMostOne Pr Gr wr2 2 30 := by
+  have h1 : AtMostOne OneHolder.P Gr wr2 2 30 := by
     intro ℓ hℓ ℓ'' hℓ'' _ _ _ _
     simp only [Gr, List.mem_singleton] at hℓ hℓ''; rw [hℓ, hℓ'']
-  have h2 : ¬ AtMostOne Pr (dupC Gr 100 101) (dupW wr2 100 101) 2 30 := by
+  have h2 : ¬ AtMostOne OneHolder.P (dupC Gr 100 101) (dupW wr2 100 101) 2 30 := by
     intro h
     have m1 : 101 ∈ (dupC Gr 100 101).leaves := by show 101 ∈ 101 :: Gr.leaves; simp
     have m2 : 100 ∈ (dupC Gr 100 101).leaves := by show 100 ∈ 101 :: Gr.leaves; simp [Gr]
@@ -285,10 +305,10 @@ theorem atMostOne_not_definable_routes :
       show (if 101 = 101 then Gr.owner 100 else Gr.owner 101) = some 2; simp [Gr]
     have o2 : (dupC Gr 100 101).owner 100 = some 2 := by
       show (if 100 = 101 then Gr.owner 100 else Gr.owner 100) = some 2; simp [Gr]
-    have := h 101 m1 100 m2 ⟨2, o1, Pr.self_mem_ups _⟩ ⟨2, o2, Pr.self_mem_ups _⟩
+    have := h 101 m1 100 m2 ⟨2, o1, OneHolder.P.self_mem_ups _⟩ ⟨2, o2, OneHolder.P.self_mem_ups _⟩
       (by decide) (by decide)
     omega
-  have e := dup_invariant_routes (P := Pr) (w := wr2) (G := Gr) (ℓ := 100) (ℓ' := 101)
+  have e := dup_invariant_routes (P := OneHolder.P) (w := wr2) (G := Gr) (ℓ := 100) (ℓ' := 101)
     (by decide) (by decide) (by simp [Gr]) (by simp [Gr]) χ he
   exact h2 ((H _ _ Gr2_completes).1 (e.2 ((H _ _ Gr_completes).2 h1)))
 

@@ -1,46 +1,19 @@
-import Mathlib
+import Research.A009.Settle
 
 /-!
 # B050 — remedies for an obstructed inquiry
 
-The framework is A009's (`A009/Settle.lean`, exp:b59ce880), restated here so this file is
-self-contained: `R x y` (response `y` acceptable in case `x`), deterministic non-disturbing tests
-`t i x : O`, adaptive strategies `Strat`, `Within A n` (only tests in `A`, at most `n` along any
-branch), `settles`, `Settleable R t A n Γ`.
+The framework is A009's (`Research/A009/Settle.lean`, exp:b59ce880), imported: `R x y` (response
+`y` acceptable in case `x`), deterministic non-disturbing tests `t i x : O`, adaptive strategies
+`Strat`, `Within A n` (only tests in `A`, at most `n` along any branch), `cell`, `settles`,
+`Settleable R t A n Γ`, and their monotonicity (`settles_mono`, `settleable_mono`).
 -/
 
 namespace B050.Remedy
 
+open A009.Settle
+
 variable {X Y ι O : Type}
-
-inductive Strat (ι O Y : Type) where
-  | stop : Y → Strat ι O Y
-  | ask : ι → (O → Strat ι O Y) → Strat ι O Y
-
-def Strat.Within (A : Set ι) : Strat ι O Y → ℕ → Prop
-  | .stop _, _ => True
-  | .ask _ _, 0 => False
-  | .ask i k, n + 1 => i ∈ A ∧ ∀ o, Strat.Within A (k o) n
-
-def cell (t : ι → X → O) (Γ : Set X) (i : ι) (o : O) : Set X := {x | x ∈ Γ ∧ t i x = o}
-
-def settles (R : X → Y → Prop) (t : ι → X → O) : Strat ι O Y → Set X → Prop
-  | .stop y, Γ => ∀ x ∈ Γ, R x y
-  | .ask i k, Γ => ∀ o, settles R t (k o) (cell t Γ i o)
-
-def Settleable (R : X → Y → Prop) (t : ι → X → O) (A : Set ι) (n : ℕ) (Γ : Set X) : Prop :=
-  ∃ σ : Strat ι O Y, σ.Within A n ∧ settles R t σ Γ
-
-theorem settles_mono (R : X → Y → Prop) (t : ι → X → O) :
-    ∀ (σ : Strat ι O Y) {Γ Γ' : Set X}, Γ' ⊆ Γ → settles R t σ Γ → settles R t σ Γ'
-  | .stop _, _, _, h, hs => fun x hx => hs x (h hx)
-  | .ask i k, _, _, h, hs => fun o =>
-      settles_mono R t (k o)
-        (fun x (hx : x ∈ _ ∧ t i x = o) => (⟨h hx.1, hx.2⟩ : x ∈ _ ∧ t i x = o)) (hs o)
-
-theorem settleable_subset {R : X → Y → Prop} {t : ι → X → O} {A : Set ι} {n : ℕ}
-    {Γ Γ' : Set X} (h : Γ' ⊆ Γ) : Settleable R t A n Γ → Settleable R t A n Γ' := by
-  rintro ⟨σ, hw, hs⟩; exact ⟨σ, hw, settles_mono R t σ h hs⟩
 
 theorem settleable_empty [Inhabited Y] (R : X → Y → Prop) (t : ι → X → O) (A : Set ι) (n : ℕ) :
     Settleable R t A n (∅ : Set X) :=
@@ -83,10 +56,10 @@ theorem reportSuffices_of_refines [Inhabited Y] {β γ : Type} (R : X → Y → 
   intro c
   by_cases hc : ∃ x ∈ Γ, g x = c
   · obtain ⟨x₀, hx₀, rfl⟩ := hc
-    refine settleable_subset ?_ (h (f x₀))
+    refine settleable_mono _ _ subset_rfl le_rfl ?_ (h (f x₀))
     rintro x ⟨hx, hgx⟩
     exact ⟨hx, hfg x hx x₀ hx₀ hgx⟩
-  · refine settleable_subset ?_ (settleable_empty R t A n)
+  · refine settleable_mono _ _ subset_rfl le_rfl ?_ (settleable_empty R t A n)
     rintro x ⟨hx, rfl⟩; exact hc ⟨x, hx, rfl⟩
 
 /-- Over all circumstances on `Γ` (here: the question "which fibre of `f`?", no readings), a
@@ -232,7 +205,7 @@ theorem no_coarsest_sufficient_report :
     · exact hy _ _ rfl
     · exact (hx (true, true) (true, false) rfl).trans (hy _ _ rfl)
   apply not_one Set.univ
-  refine settleable_subset ?_ (hL (L (false, false)))
+  refine settleable_mono _ _ subset_rfl le_rfl ?_ (hL (L (false, false)))
   intro c _; exact ⟨trivial, hconst c⟩
 
 end Parity

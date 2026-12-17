@@ -1,4 +1,5 @@
 import Mathlib
+import COMMISSIONS.«B1-A02».TwoErrors
 
 /-!
 # B059: guarantees, diagnosis from evidence, catalogues vs joint relations, the pump model,
@@ -162,11 +163,8 @@ end Diagnosis
 section Catalogue
 variable {α β : Type*}
 
-/-- Product hull of a relation: the product of its two catalogues (projections). -/
-def hull (R : Set (α × β)) : Set (α × β) := (Prod.fst '' R) ×ˢ (Prod.snd '' R)
-
-theorem subset_hull (R : Set (α × β)) : R ⊆ hull R :=
-  fun p hp => ⟨⟨p, hp, rfl⟩, ⟨p, hp, rfl⟩⟩
+-- The product hull of a relation (the product of its two catalogues) is `B1A02.TwoErrors.hull`.
+open B1A02.TwoErrors (hull subset_hull)
 
 /-- The hull is the least product set containing `R`. -/
 theorem hull_subset_of_subset_prod (R : Set (α × β)) (A : Set α) (B : Set β)

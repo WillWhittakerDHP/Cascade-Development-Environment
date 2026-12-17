@@ -1,4 +1,5 @@
 import Research.B004.OverlapResolution
+import Research.A009.Obstruct
 
 /-!
 # Choice.Transversal — a choice of tests is sufficient exactly when it breaks every obstruction
@@ -13,7 +14,8 @@ Setting: situations `X`, a state `Γ : Set X`, a downward-closed issue `I : Issu
 `J : Set ι` of tests.  A choice is *sufficient* if each joint cell (the situations of `Γ` that
 agree with `x` on every chosen test) resolves `I`.
 
-New notions (the release lacks them): `Inseparable`, `jointCell`, `Sufficient`, `Breaks`,
+`Inseparable` (no chosen test separates two points of `Δ`) is A009's
+(`Research/A009/Obstruct.lean`).  New notions (the release lacks them): `jointCell`, `Sufficient`, `Breaks`,
 `Obstruction` (relative: a nonempty non-resolving subset of `Γ` that `J` cannot split), and the
 abbreviation `DownClosed`.  `Obstruction` is *not* B004's `IsObstruction` (which is minimality,
 independent of tests); the minimal form below uses B004's.
@@ -22,6 +24,7 @@ independent of tests); the minimal form below uses B004's.
 namespace Choice.Transversal
 
 open Inquiry.Resolution B004.OverlapResolution
+open A009.Settle (Inseparable)
 
 section General
 
@@ -29,10 +32,6 @@ variable {X ι O : Type}
 
 /-- Downward closure of an issue (the hypothesis form used in B004). -/
 abbrev DownClosed (I : Issue X) : Prop := ∀ s u : Set X, u ⊆ s → s ∈ I → u ∈ I
-
-/-- No chosen test separates two points of `Δ`. -/
-def Inseparable (t : ι → X → O) (J : Set ι) (Δ : Set X) : Prop :=
-  ∀ i ∈ J, ∀ x ∈ Δ, ∀ y ∈ Δ, t i x = t i y
 
 /-- The joint cell of `x` in `Γ`: the situations of `Γ` agreeing with `x` on every chosen test. -/
 def jointCell (t : ι → X → O) (J : Set ι) (Γ : Set X) (x : X) : Set X :=

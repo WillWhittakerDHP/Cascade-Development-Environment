@@ -263,7 +263,7 @@ theorem middle_threshold_teaching (D : Set (Finset α))
     (hD : Determines D {L : Finset α | Fintype.card α / 2 + 1 ≤ L.card}) :
     (Fintype.card α).choose (Fintype.card α / 2) +
       (Fintype.card α).choose (Fintype.card α / 2 + 1) ≤ D.ncard := by
-  have hsub := boundary_subset_of_determines (isUpperSet_threshold _) hD
+  have hsub := (determines_iff (isUpperSet_threshold _)).1 hD
   rw [← middle_threshold_eq, ← ncard_boundary]
   exact Set.ncard_le_ncard hsub (Set.toFinite D)
 

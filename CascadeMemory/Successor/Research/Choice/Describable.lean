@@ -21,6 +21,7 @@ every test outside `M`. Only the `←` direction uses finiteness and upper closu
 namespace Choice.Describability
 
 open Choice.Transversal
+open A009.Settle (Inseparable)
 
 variable {X ι O : Type}
 

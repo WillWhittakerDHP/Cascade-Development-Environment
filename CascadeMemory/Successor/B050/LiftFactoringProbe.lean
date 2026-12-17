@@ -14,6 +14,7 @@ import B050.Disturb
 namespace B050.Remedy.CriticProbe
 
 open B050.Remedy
+open A009.Settle
 
 /-! ## 1. A factoring new test that comes with a lift -/
 
