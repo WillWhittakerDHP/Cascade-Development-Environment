@@ -19,7 +19,7 @@ checkout, passes the same words to this script and returns its answer unchanged.
 |---|---|---|
 | Is there already a declaration equal or proved equivalent to this one? Where does its family stand, which member survives, who calls it? | `["name", "Cascade.Observation.Resolves"]` (add `"--callers"` for callers by file; a last component such as `"Resolves"` also works; a deleted name answers with its survivor) | about a second, no Lean |
 | Does the file I am writing restate something that exists? | `["file", "Research/Mine/Draft.lean"]` (several files allowed; `"--all"` also lists declarations with no match) | elaborates only those files and the workspace files they import: 3 s for a file over the foundation, plus 30 s once per workspace to compile the reader |
-| Show one family in full: members, evidence, survivor, callers, standing with its reason | `["family", "E-d89ed15cd2519c5e"]` (the start of an id is enough) | about a second |
+| Show one family in full: members, evidence, survivor, callers, standing with its reason | `["family", "E-021f805225de6b8f"]` (the start of an id is enough; ids come from `name`, `file` and `residuals`, and a family that was merged whole leaves the index) | about a second |
 | Which families remain, and why? | `["residuals"]`, narrowed with `"--class"`, `"--standing"`, `"--limit"`, `"--offset"` | about a second |
 | What does the search cover, from which revision and build, and what did consolidation remove? | `["coverage"]`; the same account is the generated [index/REPORT.md](index/REPORT.md) | about a second |
 
@@ -29,6 +29,13 @@ Reading an answer:
   they give its survivor, the ledger and the reason. A draft is matched to a deleted declaration by the digest that
   declaration last had; each refresh of the index carries those digests forward for what it removes, for as long
   as the foundation build and the digest tools stay the same. Write the survivor.
+- `file` matches a whole declaration as Lean elaborates it, so the order of its binders counts as well as its
+  body. A notion written out afresh, or an existing definition applied to arguments under a different signature,
+  is not matched. When `file` is silent, ask `name` with the word you would call the notion (a deleted name
+  answers too), and `search_theorems(match="shape")` for statements of the same form.
+- The server's structural sweep (`sweep_candidates`, and `structural_leads` on `inspect_definition`) is a separate
+  instrument. It proposes candidates from the statements of the adopted build and of published research commits
+  and records whether each was examined. It does not read this index, and this index does not read it.
 - `copies` and `already_exists_as` have the same *canonical digest*: the same construction or statement once
   every Cascade constant is identified by what it is, not what it is called. That is structural identity.
 - A *family* adds what a compiled theorem relates (`equivalence_proof`, `alias_definition`) and lower-ranked

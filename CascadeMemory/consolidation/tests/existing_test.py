@@ -110,6 +110,20 @@ class PartsTest(unittest.TestCase):
             code, text = run(existing, ["--index", tmp, "coverage"])
         self.assertIn("built by index.py build", str(code))
 
+    def test_the_readme_examples_are_answered_by_the_committed_index(self):
+        # a family that is merged whole leaves the index, so an example id goes stale silently
+        import re
+        readme = (HERE.parent / "README.md").read_text()
+        ids = sorted(set(re.findall(r'\["family", "([A-Z]-[0-9a-f]{16})"\]', readme)))
+        names = sorted(set(re.findall(r'\["name", "([A-Za-z0-9_.]+\.[A-Za-z0-9_.]+)"\]', readme)))
+        self.assertTrue(ids and names)
+        for fid in ids:
+            code, out = run(existing, ["family", fid])
+            self.assertEqual(code, 0, fid)
+        for name in names:
+            code, out = run(existing, ["name", name])
+            self.assertEqual((code, out["matched"]), (0, "exact"), name)
+
     def test_a_tree_that_changed_since_the_index_is_refused(self):
         with tempfile.TemporaryDirectory() as tmp:
             root, ix = pathlib.Path(tmp) / "Tree", pathlib.Path(tmp) / "index"
