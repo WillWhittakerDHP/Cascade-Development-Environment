@@ -18,22 +18,10 @@ namespace AffineExperiments.CriticProbes
 
 open AffineExperiments
 
-/-- A countable family is wide in `univ`. -/
-theorem wide_univ_of_countable {κ : Type} [Countable κ] : Wide κ Set.univ := by
-  intro f
-  have hc : (Set.range f).Countable := Set.countable_range f
-  obtain ⟨u, hu⟩ : (Set.range f)ᶜ.Nonempty := by
-    by_contra h
-    rw [Set.not_nonempty_iff_eq_empty, Set.compl_empty_iff] at h
-    exact Cardinal.not_countable_real (h ▸ hc)
-  exact ⟨u, Set.mem_univ _, fun k hk => hu ⟨k, hk.symm⟩⟩
-
-/-- Countably many flat obstructions: one real-command plan avoids all iff each
-is avoidable. -/
-theorem common_plan_countable {Y : Type} [AddCommGroup Y] [Module ℝ Y] {n : ℕ}
-    {κ : Type} [Countable κ] (P : κ → Hist Y n → Prop) (hp : ∀ k, Flat (P k)) :
-    Avoids Set.univ (fun r => ∃ k, P k r) ↔ ∀ k, Avoids Set.univ (P k) :=
-  common_plan wide_univ_of_countable P hp
+-- A countable family is wide in `univ`, and countably many flat obstructions have a common
+-- real-command plan iff each is avoidable: `AffineExperiments.wide_univ_of_countable`,
+-- `AffineExperiments.common_plan_countable` (the finite statements of `AffineBoundaries`, now stated
+-- at this generality there).
 
 /-! ## Sharpness: display of m settings -/
 

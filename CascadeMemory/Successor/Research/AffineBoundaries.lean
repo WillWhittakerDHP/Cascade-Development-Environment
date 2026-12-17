@@ -38,10 +38,15 @@ theorem Flat.segClosed {Y : Type} [AddCommGroup Y] [Module ℝ Y] {n : ℕ}
     {P : Hist Y n → Prop} (hp : Flat P) : SegClosed P :=
   fun h k hh hk t _ _ => hp h k hh hk t
 
-/-- Some real avoids finitely many given values. -/
-theorem wide_univ_of_finite {κ : Type} [Finite κ] : Wide κ Set.univ := by
+/-- Some real avoids countably many (in particular finitely many) given values: a countable
+family is wide in `univ`. -/
+theorem wide_univ_of_countable {κ : Type} [Countable κ] : Wide κ Set.univ := by
   intro f
-  obtain ⟨u, hu⟩ := (Set.finite_range f).infinite_compl.nonempty
+  have hc : (Set.range f).Countable := Set.countable_range f
+  obtain ⟨u, hu⟩ : (Set.range f)ᶜ.Nonempty := by
+    by_contra h
+    rw [Set.not_nonempty_iff_eq_empty, Set.compl_empty_iff] at h
+    exact Cardinal.not_countable_real (h ▸ hc)
   exact ⟨u, Set.mem_univ _, fun k hk => hu ⟨k, hk.symm⟩⟩
 
 /-! ## 1. Finite unions of flats -/
@@ -50,12 +55,12 @@ section FiniteUnions
 
 variable {Y : Type} [AddCommGroup Y] [Module ℝ Y] {n : ℕ}
 
-/-- (a) A finite union of flat predicates is avoidable with all real
-commands iff each piece is. -/
-theorem avoids_finite_union {κ : Type} [Finite κ] (Q : κ → Hist Y n → Prop)
+/-- (a) A finite, or countable, union of flat predicates is avoidable with all real
+commands iff each piece is: one real-command plan avoids all iff each is avoidable. -/
+theorem common_plan_countable {κ : Type} [Countable κ] (Q : κ → Hist Y n → Prop)
     (hq : ∀ k, Flat (Q k)) :
     Avoids Set.univ (fun r => ∃ k, Q k r) ↔ ∀ k, Avoids Set.univ (Q k) :=
-  common_plan wide_univ_of_finite Q hq
+  common_plan wide_univ_of_countable Q hq
 
 /-- (b) Obstructions `i`, each a finite union of flat pieces `Q i k`: one plan
 on a menu `S` wide for all pieces together avoids the whole union iff each
@@ -70,9 +75,9 @@ theorem common_plan_finite_unions {ι : Type} {κ : ι → Type} [∀ i, Finite 
   rw [e, common_plan hs (fun j : (Σ i, κ i) => Q j.1 j.2) (fun j => hq j.1 j.2)]
   constructor
   · intro h i
-    exact (avoids_finite_union (Q i) (hq i)).2 fun k => h ⟨i, k⟩
+    exact (common_plan_countable (Q i) (hq i)).2 fun k => h ⟨i, k⟩
   · intro h j
-    exact (avoids_finite_union (Q j.1) (hq j.1)).1 (h j.1) j.2
+    exact (common_plan_countable (Q j.1) (hq j.1)).1 (h j.1) j.2
 
 /-- (b) with the menu: any `card (Σ i, κ i) + 1` distinct reals. -/
 theorem common_plan_finite_unions_distinct {ι : Type} [Fintype ι] {κ : ι → Type}
@@ -220,7 +225,7 @@ theorem not_all_flat : ¬ ∀ p, Flat (obs p) := by
     · exact ⟨0, rfl⟩
     · exact ⟨1, rfl⟩
     · exact ⟨2, rfl⟩
-  exact not_avoids_union ((common_plan wide_univ_of_finite obs hf).2 obs_avoids)
+  exact not_avoids_union ((common_plan wide_univ_of_countable obs hf).2 obs_avoids)
 
 end CheckValve
 

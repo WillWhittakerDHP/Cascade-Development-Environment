@@ -126,9 +126,9 @@ theorem encl_both_iff {C : Set ℝ} :
 /-! ## 6. Product-of-marginals (box) enclosure -/
 
 
-/-- A set closed under the B059.hull of pairs is closed under swapping coordinates. -/
+/-- A set closed under the B1A02.TwoErrors.hull of pairs is closed under swapping coordinates. -/
 theorem swap_of_box {α β : Type*} {D : Set (α × β)}
-    (h : ∀ S : Set (α × β), S.Nonempty → S ⊆ D → B059.hull S ⊆ D) {a a' : α} {b b' : β}
+    (h : ∀ S : Set (α × β), S.Nonempty → S ⊆ D → B1A02.TwoErrors.hull S ⊆ D) {a a' : α} {b b' : β}
     (h1 : (a, b) ∈ D) (h2 : (a', b') ∈ D) : (a, b') ∈ D := by
   apply h {(a, b), (a', b')} (insert_nonempty _ _)
   · intro p hp
@@ -137,9 +137,9 @@ theorem swap_of_box {α β : Type*} {D : Set (α × β)}
     · rw [mem_singleton_iff] at hp; rw [hp]; exact h2
   · exact ⟨⟨(a, b), Or.inl rfl, rfl⟩, ⟨(a', b'), Or.inr rfl, rfl⟩⟩
 
-/-- **The B059.hull keeps both verdicts of every nonempty set iff `C` depends on one coordinate.** -/
+/-- **The B1A02.TwoErrors.hull keeps both verdicts of every nonempty set iff `C` depends on one coordinate.** -/
 theorem box_both_iff {α β : Type*} {C : Set (α × β)} :
-    (∀ S : Set (α × β), S.Nonempty → (S ⊆ C → B059.hull S ⊆ C) ∧ (S ⊆ Cᶜ → B059.hull S ⊆ Cᶜ)) ↔
+    (∀ S : Set (α × β), S.Nonempty → (S ⊆ C → B1A02.TwoErrors.hull S ⊆ C) ∧ (S ⊆ Cᶜ → B1A02.TwoErrors.hull S ⊆ Cᶜ)) ↔
       (∀ a b b', (a, b) ∈ C ↔ (a, b') ∈ C) ∨ (∀ a a' b, (a, b) ∈ C ↔ (a', b) ∈ C) := by
   constructor
   · intro h

@@ -74,17 +74,8 @@ theorem exSelf_relative_field (M : Bool → Bool) (hM : exSelf.Relative M) :
 
 /-! ## K0-15: uniform ⇒ family-fixed holds for every observation … -/
 
-/-- … but it is NOT strict for every observation: through a constant observation the two
-notions coincide. -/
-theorem uniform_const_iff (S : Space X Sig A) :
-    S.UniformInvariant (fun _ : X => ()) ↔ S.FixedInvariant := by
-  constructor
-  · exact RR92.uniformInvariant_fixedInvariant _
-  · rintro h M M' hM hM' ⟨g, hg⟩ ⟨g', hg'⟩
-    have e1 : M = fun _ => g () := funext hg
-    have e2 : M' = fun _ => g' () := funext hg'
-    subst e1; subst e2
-    exact h _ _ hM hM'
+-- … but it is NOT strict for every observation: through a constant observation the two notions
+-- coincide (`RR92.uniformInvariant_const_iff`).
 
 /-- Strictness for SOME observation is available from the library (degenerately, π = id). -/
 theorem exDiffer_strict_id : exDiffer.FixedInvariant ∧ ¬ exDiffer.UniformInvariant id := by
