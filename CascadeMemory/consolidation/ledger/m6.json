@@ -2414,7 +2414,7 @@
    "why": "The critic's sound-only supply was a verbatim copy of Drain.lean's ΓLimit and its instance.",
    "class": "definitional_copy",
    "scope": "n/a",
-   "commit": "PENDING"
+   "commit": "6ff163a10592b17a45f11365b3a0c57237243a2e"
   },
   {
    "family": "S-9f0bca83b3e63c85",
@@ -2431,7 +2431,7 @@
    "why": "Same statement once ΓW is ΓLimit; second proof kept as an example with the P5 prose.",
    "class": "duplicate_statement",
    "scope": "n/a",
-   "commit": "PENDING"
+   "commit": "6ff163a10592b17a45f11365b3a0c57237243a2e"
   },
   {
    "family": "M-623f9115a4c60bea",
@@ -2451,7 +2451,7 @@
    "why": "Partner.comp is universe-polymorphic relational composition, which is exactly Mathlib's Relation.Comp; the foundation's Cascade.Relational.comp and Organization.Lift.comp are the same construction at Type only (Lift.comp over section variables), so Partner could not move to them without losing universe generality. The foundation copies are a further duplicate of Relation.Comp: blocked: owner foundation.",
    "class": "definitional_copy_loose",
    "scope": "n/a",
-   "commit": "PENDING"
+   "commit": "6ff163a10592b17a45f11365b3a0c57237243a2e"
   },
   {
    "family": "M-efc9b969dfe276ab",
@@ -2467,6 +2467,68 @@
    ],
    "why": "Two names for (P ∩ S).Nonempty. B020 only used it to abbreviate four statements, with no lemmas of its own, so it now states the Mathlib expression; overlap stays as the named contact relation in B023, where it is compared with other contact relations. No import between the two commissions was added.",
    "class": "definitional_copy_loose",
+   "scope": "n/a",
+   "commit": "6ff163a10592b17a45f11365b3a0c57237243a2e"
+  },
+  {
+   "family": "S-2b7d4b040d34bde3",
+   "decision": "blocked",
+   "survivor": "Corpus.Withdrawal.Bridge.b007_withdraw_resolves_iff_of_minComplete (maintained)",
+   "deleted": [],
+   "bridges_deleted": [],
+   "retained": [
+    "B007.CriticGroundsReview.withdraw_resolves_iff_of_minComplete"
+   ],
+   "callers_rewritten": [],
+   "why": "blocked: owner of CascadeMemory/bridges (not in m6). The maintained copy lives in CascadeMemory/bridges/B007Bridge.lean, which imports the research file and checks `SameStatement` against the research name; the research file cannot import the bridge (cycle), and deleting the research theorem would break the bridge's check. The merge needs the bridge file changed first (drop its SameStatement example and its import of the research file), after which B007/CriticGroundsReview.lean can import the bridge and its withdraw_resolves_iff_finite can call the maintained theorem.",
+   "class": "duplicate_statement",
+   "scope": "n/a",
+   "commit": "PENDING"
+  },
+  {
+   "family": "O-a2433596e03b6c05",
+   "decision": "merged",
+   "survivor": "LawTransport.Descends.mono",
+   "deleted": [
+    "LawTransport.descends_mono"
+   ],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": [],
+   "why": "Same statement with arguments reordered; the dot-notation form in PipesOutlets.lean is the one in use (CountInterface). The copy in Algebra.lean had no callers; a prose pointer stays there.",
+   "class": "duplicate_statement_reordered",
+   "scope": "n/a",
+   "commit": "PENDING"
+  },
+  {
+   "family": "O-c8860fced82a6d87",
+   "decision": "merged",
+   "survivor": "LawTransport.Descends.of_factor",
+   "deleted": [
+    "LawTransport.descends_of_factor"
+   ],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": [],
+   "why": "Same statement with binders reordered; the copy in Algebra.lean had no callers.",
+   "class": "duplicate_statement_reordered",
+   "scope": "n/a",
+   "commit": "PENDING"
+  },
+  {
+   "family": "O-cee7132283445d54",
+   "decision": "justified-difference",
+   "survivor": "",
+   "deleted": [],
+   "bridges_deleted": [],
+   "retained": [
+    "Choice.TransversalCritique.strat_empty",
+    "Organization.Redescription.WithoutSection.no_section",
+    "Organization.Redescription.Gen.PartScope.no_section"
+   ],
+   "callers_rewritten": [],
+   "why": "Not duplicates: the statements only share the shape `T → False`. strat_empty says there is no strategy with an empty answer type (Strat Unit Unit Empty); the foundation's no_section theorems say a particular redescription has no section. Different types, different mathematics.",
+   "class": "duplicate_statement_reordered",
    "scope": "n/a",
    "commit": "PENDING"
   }
