@@ -15,6 +15,12 @@ This file holds what stays true. It never holds current state; current state is 
 
 ## 2. How to work here
 
+**The engineering lead owns integration.** Check relevant open PRs against the current base before building on another commission’s work. Identify what has actually landed and what is running. Read a predecessor’s handoff and recover its work on a current branch before extending it.
+
+**Delegate substantial independent work early.** When a commission has separable engineering tasks, dispatch subagents. Give each a concrete outcome, the context it needs and clear ownership of edits. Choose the split and tools as the work develops. Keep the shared decisions, coordination and final verification with the lead. Collect the actual changes and evidence, integrate them and exercise the combined result. Where work is small or tightly coupled, keep it together. If delegation is unavailable, say so and keep useful work moving. Avoid duplicate investigations and unnecessary review rounds.
+
+**Make useful work recoverable.** Commit and push a first coherent change early to the session branch. Checkpoint further work at natural boundaries, including contributions in other checkouts. Verify each push reached the intended remote. The automatic compaction save covers only the lead’s project checkout and can skip files. If interrupted, follow the stop rule.
+
 - **Read state before acting, and re-read it before anything irreversible.** What you saw an hour ago may have been changed by another deployer.
 - **Prefer the reversible move.** Retire, don't delete; revert, don't rewrite history; propose a design change rather than ship it.
 - **Prove it on the real thing.** "Tests pass" is not "done": deploy, run e2e, and exercise the change in a real workspace on the ordinary build (§6).
@@ -80,6 +86,10 @@ This file holds what stays true. It never holds current state; current state is 
 
 ## 6. What "done" means
 
+Follow each PR through integration. When §5 permits and checks pass, take it out of draft, merge it and verify the resulting revision on `main`. If an Owner decision is needed, bring it to Will directly with the PR, recommendation, consequence of waiting and precise decision needed. Record it under §8. Continue independent work while waiting. Apply an approval already given within its scope.
+
+Report what reached the branch, what merged, what is live and what was verified. Distinguish a pending decision from completed work. Apply the deployment and service checks below where relevant. For repository-only changes, verify the resulting files on `main` and how the next session picks them up. Keep unfinished work visible. Close completed engineering issues and check the commission register separately under the applicable authority.
+
 1. Merged to `main` (or the PR is open and handed to the Owner, where §5 says ask).
 2. Deployed with `ops_deploy`, and the operation is `ok` in `ops_status`.
 3. e2e passed after the deploy, and any test you added runs in it.
@@ -94,6 +104,7 @@ Unit suites run without a server: `python3 CascadeServer/research/*_test.py`, `C
 - **One deployer at a time.** A deploy is refused while another deploy or e2e runs, and vice versa.
 - **A release move has one named deployer and one commission.** While `cascade.transition` is open, only its `deployer` deploys; anyone else stops and asks that session or the Owner (#191, after three connections deployed during the 1.0.1 move). Sweep writes that need a commission go under its `commission`, a `CE-nn` opened for the move and stopped when the block is deleted (#190). `scripts/cascade_versions.py --check` requires both fields.
 - **Full commit SHAs only.** A short SHA fails with exit 128.
+- **`server_commit` is the gateway's commit, not the last deploy.** `lab_status.server_commit` (and `scripts/eng-state.sh`'s "undeployed" list) read the gateway's `COMMIT`, which only step 60 writes. A deploy of other steps (e.g. 70 alone) leaves it behind; `ops_deploy_log` and `/etc/cascade/DEPLOYED_COMMIT` say what was deployed (#422: #429 was live while `server_commit` said otherwise).
 - **Run e2e after every deploy.** A skipped e2e once left Lean checks broken for ten minutes.
 - **Step 20 alone used to stop Caddy** (it disabled the distro Caddy unconditionally; step 60 re-enabled it). Fixed on 5 Dec 2026 (#202); if HTTPS is down after a base-only deploy on an older commit, `sudo systemctl enable --now caddy` restores it.
 - **Working editions run the research service's code.** Step 65 restarts them with the production service (since CE-23); a deploy of an older commit's step 65 leaves them on the old code until step 71 runs.
