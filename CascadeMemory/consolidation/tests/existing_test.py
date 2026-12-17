@@ -84,6 +84,27 @@ class PartsTest(unittest.TestCase):
                 (repo / ".work/consolidation").mkdir()
                 self.assertEqual(tree._data_dir({"data": ".work/consolidation"}), (repo / ".work/consolidation").resolve())
 
+    def test_a_deleted_declaration_keeps_its_last_digest(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            ix = pathlib.Path(tmp)
+            tools, source = {"Dump.lean": "t"}, {"foundation": "F", "lean": "L", "reader": "R"}
+            (ix / "META.json").write_text(json.dumps({
+                "schema": index.SCHEMA, "tools": tools, "source": source,
+                "files": {"declarations.000.json": {}, "survivors.json": {}}}))
+            (ix / "units.json").write_text(json.dumps({"units": [
+                {"id": "u", "tier": "research", "file": "A.lean"}, {"id": "f", "tier": "foundation", "file": "F.lean"}]}))
+            (ix / "declarations.000.json").write_text(json.dumps({
+                "A.gone": [[0, "definition", 1, 2, "d1", "l1", 1]],      # written, research: carried
+                "A.aux": [[0, "definition", 1, 2, "d2", "", 0]],        # generated: not carried
+                "F.kept": [[1, "definition", 1, 2, "d3", "", 1]]}))     # foundation: not carried
+            (ix / "survivors.json").write_text(json.dumps([
+                {"old": "A.older", "survivor": "A.kept", "old_digests": [["d0", ""]]}]))
+            self.assertEqual(index.earlier_digests(ix, source, tools),
+                             {"A.gone": [["d1", "l1"]], "A.older": [["d0", ""]]})
+            # digests of another foundation or another digest tool are not comparable: nothing is carried
+            self.assertEqual(index.earlier_digests(ix, dict(source, foundation="G"), tools), {})
+            self.assertEqual(index.earlier_digests(ix, source, {"Dump.lean": "other"}), {})
+
     def test_no_index_is_said_plainly(self):
         with tempfile.TemporaryDirectory() as tmp:
             code, text = run(existing, ["--index", tmp, "coverage"])

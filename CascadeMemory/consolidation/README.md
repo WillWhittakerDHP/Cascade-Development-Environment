@@ -23,6 +23,10 @@ Run `existing.py` with the Lab's `python_script` in any research workspace: `scr
 
 Reading an answer:
 
+- `was_consolidated_into` (from `file`) and `deleted` (from `name`) say that the declaration existed and was merged:
+  they give its survivor, the ledger and the reason. A draft is matched to a deleted declaration by the digest that
+  declaration last had; each refresh of the index carries those digests forward for what it removes, for as long
+  as the foundation build and the digest tools stay the same. Write the survivor.
 - `copies` and `already_exists_as` have the same *canonical digest*: the same construction or statement once
   every Cascade constant is identified by what it is, not what it is called. That is structural identity.
 - A *family* adds what a compiled theorem relates (`equivalence_proof`, `alias_definition`) and lower-ranked
