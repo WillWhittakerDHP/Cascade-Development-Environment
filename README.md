@@ -4,7 +4,7 @@ A working home for Cascade's mathematical exploration, research memory and tools
 
 Start with the commission you were given and the advice for its phase. Follow the resources that help with that question; the guides are available for reference throughout the work.
 
-Commissions are registered on the research server (`commission_status`), and work starts on `main`. The research memory is in CascadeResearch (below). The branch [research/book-iii](https://github.com/WillWhittakerDHP/Cascade-Development-Environment/tree/research/book-iii) keeps earlier research sources and the earlier register as history; cited Lean there stays readable through `source_read`.
+Read the registered brief with `commission_status`. For a continuation, recover the commission's existing records and workspaces before creating anything. New research workspaces start from `main` by default. Lean, Mathlib and the adopted build are ready on the research server. The branch [research/book-iii](https://github.com/WillWhittakerDHP/Cascade-Development-Environment/tree/research/book-iii) keeps earlier research sources and the earlier register as history; cited Lean there stays readable through `source_read`.
 
 ## Find what you need
 
@@ -20,7 +20,7 @@ Commissions are registered on the research server (`commission_status`), and wor
 | Adopted releases and their exact source identities | [Sources and evidence](GUIDANCE/SOURCE_AND_EVIDENCE.md) · [VERSIONS.json](VERSIONS.json) |
 | Reusable research instruments and their actual capabilities | [CascadeLab](CascadeLab/START_HERE.md) · [capability directory](CascadeLab/CAPABILITIES.md) |
 | A ready laboratory: workspaces, Lean, Beam, Lab and case draws over MCP | [Research server](CascadeServer/README.md) |
-| Adopted mathematics, releases and computational builds | [Cascade](https://github.com/WillWhittakerDHP/Cascade) · [environment guide](GUIDANCE/ENVIRONMENT.md#ordinary-research-the-research-server) |
+| Adopted mathematics, releases and computational builds | [Cascade](https://github.com/WillWhittakerDHP/Cascade) · [environment guide](GUIDANCE/ENVIRONMENT.md) |
 | Session readiness, Lean, Mathlib, setup and verification | [Environment guide](GUIDANCE/ENVIRONMENT.md) · [CascadeRuntime](CascadeRuntime/START_HERE.md) |
 | The case bank and its casebooks: reading cases to think with, and independent draws | [Case-draw advice](GUIDANCE/PHASE_A.md#explore-with-independent-case-bank-draws) · [bank and ledger](ledger/README.md) |
 | Mathematical discussion and commissioning with ChatGPT | [ChatGPT companion](GUIDANCE/CHATGPT.md) |
@@ -31,4 +31,4 @@ The commission holds the particular mathematical questions, motivation, context 
 
 The adopted source remains a dependable comparison foundation. Research can propose consequential changes to its mathematics, interpretation or organization while preserving the adopted bytes and distinguishing proposals from adoption.
 
-This repository is public. The bank's store, reader packets and real ledger state belong in the [protected store](ledger/README.md); quoting a case elsewhere is fine. Every tool works on the active release, **Cascade <!-- pointer:active_release -->1.0.1<!-- /pointer -->** (build `<!-- pointer:ordinary_build -->1.0.1+lean4.36.0<!-- /pointer -->`), named in [VERSIONS.json](VERSIONS.json) and resolved by `scripts/cascade_versions.py`; `scripts/session-check.sh` reports whether the session is ready for it, and earlier foundations remain available for explicit reproduction ([environment guide](GUIDANCE/ENVIRONMENT.md)).
+This repository is public. The bank's store, reader packets and real ledger state belong in the [protected store](ledger/README.md); quoting a case elsewhere is fine. [VERSIONS.json](VERSIONS.json) names the adopted release, **Cascade <!-- pointer:active_release -->1.0.1<!-- /pointer -->** (ordinary build `<!-- pointer:ordinary_build -->1.0.1+lean4.36.0<!-- /pointer -->`). Use the server's reported build for a check and the workspace's pin for continued work. Earlier foundations remain available for explicit reproduction ([environment guide](GUIDANCE/ENVIRONMENT.md)).

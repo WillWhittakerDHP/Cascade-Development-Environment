@@ -44,7 +44,7 @@ An ordinary question invites inquiry. A routine name is a convenient way to spec
 | “Prepare this replacement for a jury.” | The Archivist maps surviving claims. The Architect establishes the dependency and proof evidence. Both prepare material without enacting changes. |
 | “ENACT these reviewed portions.” | In a C consolidation, apply exactly the specified changes and report conflicts. |
 
-On a [maintained subject](SUBJECTS.md) the same requests take a passage as their object. The specialist leaves the improvement at the passage, and the return points to it.
+On a [maintained subject](SUBJECTS.md) the same requests take a passage as their object. When the commission has a revision and the specialist can write there, leave the improvement at the passage and point to it in the return.
 
 Depth measures effort. A `consult` answers a small question quickly. A `focused` assignment examines one question properly and is the default. A `full` assignment allows substantial independent work. Finish when the question is answered. If more work is needed, give what you found and say what remains. Greater depth never increases permission to write.
 
@@ -59,11 +59,11 @@ A lead can come here from any direction. Each phase suggests different opening q
 | C · Consolidate | “Which distinction would this replacement erase? What are we still stating twice?” |
 | D · Deploy | “Which permitted change first makes these procedures disagree?” |
 
-C and D describe intended work here. Their inclusion in this directory creates no new commission route.
+Phase C uses its working edition. The D invitation describes a way to read or test a result.
 
 ## Working together
 
-The existing Claude Code dispatch supplies the question, commission and participant identity issued by `participant_issue`. Where named subagents are available, using that identity as the session name lets eligible colleagues [consult each other](COLLABORATION.md#direct-contact) while both are working. No message or additional dispatch is expected. A specialist works in its own context and files a compact return. In chat, use the available research and library tools directly. A direct lookup carries no claim that a specialist ran.
+The existing Claude Code dispatch supplies the question, commission and participant identity issued by `participant_issue`. Where named subagents are available, using that identity as the session name lets eligible colleagues [consult each other](COLLABORATION.md#direct-contact) while both are working. No message or additional dispatch is expected. Each specialist works in its own context and files a compact return. Check its actual tools and preserve its work using the [return contract](RETURN_CONTRACT.md#working-conditions). In chat, use the available research and library tools directly. A direct lookup carries no claim that a specialist ran.
 
 - [Return contract](RETURN_CONTRACT.md) covers evidence, attribution, filing and interrupted work. Every commissioned research specialist uses it.
 - [Research memory](RESEARCH_MEMORY.md) covers contributions to CascadeResearch. Consult it when considering a write or a change of grounds.
