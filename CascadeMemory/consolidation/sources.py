@@ -22,8 +22,8 @@ from $CASCADE_CONSOLIDATION_BUILD, as tree.py does.
 
 Only `workspaces` and `sweep` use the network, and they only read: workspace_list, file_list, file_read (and
 `status`, `research_get`, `sweep_candidates(state="all")`, which nothing here marks). A workspace's last-use time is
-not moved by a listing or a read (gateway `core.read_file`, `core.list_dir`). Credentials are the session proxy's
-business: this file never reads one.
+not moved by a listing or a read (gateway `core.read_file`, `core.list_dir`). Use the authorized session proxy
+or the same preconfigured CASCADE_LAB_TOKEN as the CLI at the production Lab API.
 
 What a sweep reads. A workspace is a checkout of this repository at its base, plus what its researchers wrote. The
 walk lists every directory except the groups `population.json` excludes from the Git population (the same prefixes,
@@ -55,7 +55,8 @@ import tree as T  # noqa: E402
 
 REPO = HERE.parents[1]
 ROOT = REPO / "CascadeMemory" / "Successor"
-API = os.environ.get("CASCADE_LAB_API", "https://api.cascadelab.dev/api/v1")
+LAB_API = "https://api.cascadelab.dev/api/v1"
+API = os.environ.get("CASCADE_LAB_API", LAB_API)
 SWEEP = pathlib.Path(os.environ.get("CASCADE_CONSOLIDATION_SWEEP", T.DATA / "sweep"))
 POPULATION = HERE / "population.json"
 WORKSPACES_JSON = HERE / "population.workspaces.json"
@@ -73,6 +74,11 @@ class LabError(Exception):
     def __init__(self, message, status=None):
         super().__init__(message)
         self.status = status
+
+
+class NoRedirect(urllib.request.HTTPRedirectHandler):
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        return None
 
 
 class Lab:
@@ -96,10 +102,15 @@ class Lab:
         self._gate = threading.BoundedSemaphore(concurrent)
 
     def _http(self, tool, body):
+        token = os.environ.get("CASCADE_LAB_TOKEN")
+        if token and self.api != LAB_API:
+            raise LabError("CASCADE_LAB_TOKEN requires the production Lab API endpoint")
         req = urllib.request.Request(f"{self.api}/{tool}", json.dumps(body).encode("utf-8"),
                                      {"content-type": "application/json"})
+        if token:
+            req.add_unredirected_header("Authorization", f"Bearer {token}")
         try:
-            with urllib.request.urlopen(req, timeout=self.timeout) as r:
+            with urllib.request.build_opener(NoRedirect()).open(req, timeout=self.timeout) as r:
                 return r.status, json.loads(r.read().decode("utf-8"))
         except urllib.error.HTTPError as e:
             raw = e.read().decode("utf-8", "replace")

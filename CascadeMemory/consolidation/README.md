@@ -70,6 +70,9 @@ the Git clone holding that baseline. Run `account.py report --before SAVED_DECLA
 the workspace holding the current build and dump. Account files are written under `.work/ce36/account`.
 
 Acquiring new workspace-only sources requires the authorized Lab read transport and the pinned Git history.
+Use the configured session proxy where available. An existing `CASCADE_LAB_TOKEN` from the CLI environment
+can authenticate the read calls against the production Lab API. The sweep rejects endpoint overrides when
+using that token and does not follow redirects. Computation stages use the Lab workspace's own tool permissions.
 `sources.py --sweep-dir DIR workspaces` saves the listing. `sources.py --sweep-dir DIR sweep --commission ID
 --participant-id ID` saves one receipt per workspace and private workspace-only blobs by SHA-256. Resume with
 the same saved listing and population. Choose a new directory for a new read. The receipts describe the

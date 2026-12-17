@@ -6,7 +6,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
-from unittest.mock import patch
+from unittest.mock import MagicMock, patch
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
 import tree
@@ -121,6 +121,22 @@ class RuntimeTest(unittest.TestCase):
         known = sources.known_blobs({"refs": {"main": commit}}, repo=self.work)
         self.assertIn(first, known)
         self.assertNotIn(later, known)
+
+    def test_acquisition_sends_bearer_only_to_production(self):
+        opener = MagicMock()
+        response = opener.open.return_value.__enter__.return_value
+        response.status = 200
+        response.read.return_value = b'{"ok": true, "result": []}'
+        with (patch.dict(os.environ, {"CASCADE_LAB_TOKEN": "test-only"}, clear=True),
+              patch.object(sources.urllib.request, "build_opener", return_value=opener) as make_opener):
+            with self.assertRaisesRegex(sources.LabError, "production Lab API"):
+                sources.Lab(api="https://example.test/api/v1").call("workspace_list")
+            opener.open.assert_not_called()
+            self.assertEqual(sources.Lab(api=sources.LAB_API).call("workspace_list"), [])
+        request = opener.open.call_args.args[0]
+        self.assertEqual(request.full_url, sources.LAB_API + "/workspace_list")
+        self.assertEqual(request.unredirected_hdrs["Authorization"], "Bearer test-only")
+        self.assertIsNone(make_opener.call_args.args[0].redirect_request(None, None, 302, "", {}, "https://example.test"))
 
 
 if __name__ == "__main__":
