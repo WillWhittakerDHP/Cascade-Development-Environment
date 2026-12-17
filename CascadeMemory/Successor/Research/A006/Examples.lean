@@ -256,8 +256,7 @@ theorem C4_coarse_not_bridge : ¬ (coarseGraph G4 f4).IsBridge s(f4 0, f4 1) := 
 
 /-! ## (E) Directed counterexamples: weakly but not strongly connected blocks -/
 
-/-- Symmetric closure, for stating weak connectivity of a block. -/
-def symmClosure {V : Type*} (R : V → V → Prop) (a b : V) : Prop := R a b ∨ R b a
+/- Weak connectivity of a block is stated with Mathlib's symmetric closure `Relation.SymmGen`. -/
 
 /-! ### D1. Preservation fails. Arcs 0→1, 0→2, 3→2, 3→1; blocks {0},{1},{2,3}.
 Block {2,3} is weakly connected (3→2) but not strongly (2 cannot reach 3). -/
@@ -283,9 +282,9 @@ theorem D1_coarse_mediated : ¬ AdjUnmediated (Coarse D1 A006.f2) (A006.f2 0) (A
   have h2 : DelArc (Coarse D1 A006.f2) (A006.f2 0) (A006.f2 1) 2 (A006.f2 1) := by decide
   exact (ReflTransGen.single h1).tail h2
 
-theorem D1_block2_weak : BlockStrong (symmClosure D1) A006.f2 2 := by
+theorem D1_block2_weak : BlockStrong (Relation.SymmGen D1) A006.f2 2 := by
   apply blockStrong_of_complete
-  unfold symmClosure
+  unfold Relation.SymmGen
   decide
 
 theorem D1_block2_not_strong : ¬ BlockStrong D1 A006.f2 2 := by
@@ -316,9 +315,9 @@ theorem D2_adjUnmediated : AdjUnmediated D2 0 1 := by
 
 theorem D2_not_unique : ¬ UniqueCrossing D2 A006.f3 0 1 := by decide
 
-theorem D2_block0_weak : BlockStrong (symmClosure D2) A006.f3 0 := by
+theorem D2_block0_weak : BlockStrong (Relation.SymmGen D2) A006.f3 0 := by
   apply blockStrong_of_complete
-  unfold symmClosure
+  unfold Relation.SymmGen
   decide
 
 theorem D2_block0_not_strong : ¬ BlockStrong D2 A006.f3 0 := by
