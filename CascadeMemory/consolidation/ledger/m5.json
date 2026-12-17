@@ -653,10 +653,238 @@
     "CascadeMemory/Successor/Research/B065/WindowRealization.lean": 16
    },
    "why": "the equivalence holds on directed families and every use of SubCompatible in the tree is at a directed family (hd in scope, or the directed W), so the conditional equivalence is used at its condition: all B065 statements now assume PairwiseCompatible. Off directed families the inclusion form is strictly weaker (incomparable windows are unconstrained); no result used it there",
-   "commit": "PENDING",
+   "commit": "1545605add04ea2daa6a3393dae21e9272bef42a",
    "scope": "conditional: Directed (· ⊆ ·) U",
    "note": "labels_subCompatible replaced by the existing Research.WindowCofinality.labels_compatible; the codes family is shown pairwise compatible directly from codes_image",
    "class": "equivalence_proof"
+  },
+  {
+   "family": "D-1b2441d2cfae54cf",
+   "decision": "merged",
+   "survivor": {
+    "name": "Research.WindowGluing.res",
+    "file": "CascadeMemory/Successor/Research/WindowGluing.lean"
+   },
+   "deleted": [
+    {
+     "name": "RR18.LocalHull.proj",
+     "file": "CascadeMemory/Successor/Research/Critic/LocalHull.lean",
+     "kind": "definition"
+    },
+    {
+     "name": "LawTransport.Critic.proj",
+     "file": "CascadeMemory/Successor/Research/LawTransport/CriticConjunction.lean",
+     "kind": "definition"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {
+    "CascadeMemory/Successor/Research/LawTransport/CriticConjunction.lean": 9,
+    "CascadeMemory/Successor/Research/Critic/ReconBridges.lean": 4
+   },
+   "why": "restriction to a window, defined once as WindowGluing.res; Research/Critic/LocalHull.lean was a partial copy of Research/Organized/LocalHull.lean in the same namespace (made for the B026 bridge); every declaration in it was a copy, so the file is deleted and its one importer (Critic/ReconBridges) imports the original",
+   "commit": "PENDING",
+   "class": "definitional_copy",
+   "scope": "unconditional"
+  },
+  {
+   "family": "D-2d047ada36a2e58f",
+   "decision": "merged",
+   "survivor": {
+    "name": "RR18.LocalHull.AgreeOn",
+    "file": "CascadeMemory/Successor/Research/Organized/LocalHull.lean"
+   },
+   "deleted": [
+    {
+     "name": "RR18.LocalHull.AgreeOn",
+     "file": "CascadeMemory/Successor/Research/Critic/LocalHull.lean",
+     "kind": "definition"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {
+    "CascadeMemory/Successor/Research/Critic/ReconBridges.lean": 1
+   },
+   "why": "Research/Critic/LocalHull.lean was a partial copy of Research/Organized/LocalHull.lean in the same namespace (made for the B026 bridge); every declaration in it was a copy, so the file is deleted and its one importer (Critic/ReconBridges) imports the original",
+   "commit": "PENDING",
+   "class": "definitional_copy",
+   "scope": "unconditional"
+  },
+  {
+   "family": "D-4540425ef603b9b4",
+   "decision": "merged",
+   "survivor": {
+    "name": "RR18.LocalHull.ReadsOnly",
+    "file": "CascadeMemory/Successor/Research/Organized/LocalHull.lean"
+   },
+   "deleted": [
+    {
+     "name": "RR18.LocalHull.ReadsOnly",
+     "file": "CascadeMemory/Successor/Research/Critic/LocalHull.lean",
+     "kind": "definition"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {
+    "CascadeMemory/Successor/Research/Critic/ReconBridges.lean": 1
+   },
+   "why": "Research/Critic/LocalHull.lean was a partial copy of Research/Organized/LocalHull.lean in the same namespace (made for the B026 bridge); every declaration in it was a copy, so the file is deleted and its one importer (Critic/ReconBridges) imports the original",
+   "commit": "PENDING",
+   "class": "definitional_copy",
+   "scope": "unconditional"
+  },
+  {
+   "family": "D-ac0ac238b11e6de8",
+   "decision": "merged",
+   "survivor": {
+    "name": "RR18.LocalHull.LocalConj",
+    "file": "CascadeMemory/Successor/Research/Organized/LocalHull.lean"
+   },
+   "deleted": [
+    {
+     "name": "RR18.LocalHull.LocalConj",
+     "file": "CascadeMemory/Successor/Research/Critic/LocalHull.lean",
+     "kind": "definition"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {
+    "CascadeMemory/Successor/Research/Critic/ReconBridges.lean": 1
+   },
+   "why": "Research/Critic/LocalHull.lean was a partial copy of Research/Organized/LocalHull.lean in the same namespace (made for the B026 bridge); every declaration in it was a copy, so the file is deleted and its one importer (Critic/ReconBridges) imports the original",
+   "commit": "PENDING",
+   "class": "definitional_copy",
+   "scope": "unconditional"
+  },
+  {
+   "family": "D-c02c31f9ec1938e7",
+   "decision": "merged",
+   "survivor": {
+    "name": "RR18.LocalHull.H",
+    "file": "CascadeMemory/Successor/Research/Organized/LocalHull.lean"
+   },
+   "deleted": [
+    {
+     "name": "RR18.LocalHull.H",
+     "file": "CascadeMemory/Successor/Research/Critic/LocalHull.lean",
+     "kind": "definition"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {
+    "CascadeMemory/Successor/Research/Critic/ReconBridges.lean": 1
+   },
+   "why": "Research/Critic/LocalHull.lean was a partial copy of Research/Organized/LocalHull.lean in the same namespace (made for the B026 bridge); every declaration in it was a copy, so the file is deleted and its one importer (Critic/ReconBridges) imports the original",
+   "commit": "PENDING",
+   "class": "definitional_copy",
+   "scope": "unconditional"
+  },
+  {
+   "family": "S-8d7df42bdd5ca6bb",
+   "decision": "merged",
+   "survivor": {
+    "name": "RR18.LocalHull.relLocal_iff",
+    "file": "CascadeMemory/Successor/Research/Organized/LocalHull.lean"
+   },
+   "deleted": [
+    {
+     "name": "RR18.LocalHull.relLocal_iff",
+     "file": "CascadeMemory/Successor/Research/Critic/LocalHull.lean",
+     "kind": "theorem"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {
+    "CascadeMemory/Successor/Research/Critic/ReconBridges.lean": 1
+   },
+   "why": "Research/Critic/LocalHull.lean was a partial copy of Research/Organized/LocalHull.lean in the same namespace (made for the B026 bridge); every declaration in it was a copy, so the file is deleted and its one importer (Critic/ReconBridges) imports the original",
+   "commit": "PENDING",
+   "class": "duplicate_statement",
+   "scope": "unconditional"
+  },
+  {
+   "family": "S-a551e4e9a756245d",
+   "decision": "merged",
+   "survivor": {
+    "name": "RR18.LocalHull.hull_localConj",
+    "file": "CascadeMemory/Successor/Research/Organized/LocalHull.lean"
+   },
+   "deleted": [
+    {
+     "name": "RR18.LocalHull.hull_localConj",
+     "file": "CascadeMemory/Successor/Research/Critic/LocalHull.lean",
+     "kind": "theorem"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {
+    "CascadeMemory/Successor/Research/Critic/ReconBridges.lean": 1
+   },
+   "why": "Research/Critic/LocalHull.lean was a partial copy of Research/Organized/LocalHull.lean in the same namespace (made for the B026 bridge); every declaration in it was a copy, so the file is deleted and its one importer (Critic/ReconBridges) imports the original",
+   "commit": "PENDING",
+   "class": "duplicate_statement",
+   "scope": "unconditional"
+  },
+  {
+   "family": "S-d4616d6fd3884941",
+   "decision": "merged",
+   "survivor": {
+    "name": "RR18.LocalHull.subset_hull",
+    "file": "CascadeMemory/Successor/Research/Organized/LocalHull.lean"
+   },
+   "deleted": [
+    {
+     "name": "RR18.LocalHull.subset_hull",
+     "file": "CascadeMemory/Successor/Research/Critic/LocalHull.lean",
+     "kind": "theorem"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {
+    "CascadeMemory/Successor/Research/Critic/ReconBridges.lean": 1
+   },
+   "why": "Research/Critic/LocalHull.lean was a partial copy of Research/Organized/LocalHull.lean in the same namespace (made for the B026 bridge); every declaration in it was a copy, so the file is deleted and its one importer (Critic/ReconBridges) imports the original",
+   "commit": "PENDING",
+   "class": "duplicate_statement",
+   "scope": "unconditional"
+  },
+  {
+   "family": "S-a7a192ce9079a5f4",
+   "decision": "merged",
+   "survivor": {
+    "name": "RR18.LocalHull.proj_eq_iff",
+    "file": "CascadeMemory/Successor/Research/Organized/LocalHull.lean"
+   },
+   "deleted": [
+    {
+     "name": "RR18.LocalHull.proj_eq_iff",
+     "file": "CascadeMemory/Successor/Research/Critic/LocalHull.lean",
+     "kind": "theorem"
+    },
+    {
+     "name": "LawTransport.Critic.proj_eq_iff",
+     "file": "CascadeMemory/Successor/Research/LawTransport/CriticConjunction.lean",
+     "kind": "theorem"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {
+    "CascadeMemory/Successor/Research/LawTransport/CriticConjunction.lean": 3,
+    "CascadeMemory/Successor/Research/Critic/ReconBridges.lean": 2
+   },
+   "why": "one statement about WindowGluing.res; Research/Critic/LocalHull.lean was a partial copy of Research/Organized/LocalHull.lean in the same namespace (made for the B026 bridge); every declaration in it was a copy, so the file is deleted and its one importer (Critic/ReconBridges) imports the original",
+   "commit": "PENDING",
+   "class": "duplicate_statement",
+   "scope": "unconditional"
   }
  ]
 }

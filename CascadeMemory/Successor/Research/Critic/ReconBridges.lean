@@ -3,7 +3,7 @@ import Cascade.Assembly
 import Research.B026.Recon
 import Research.B026.Factor
 import Research.B026.AnswerPreservation
-import Research.Critic.LocalHull
+import Research.Organized.LocalHull
 import Research.B002.CutAbstract
 import Research.B047.DirectedFiniteLocal
 
@@ -39,8 +39,8 @@ variable {ι J : Type} {X : ι → Type}
 
 /-- The local hull relative to a carrier is reconstruction after extraction. -/
 theorem inter_hull_eq_R (u : J → Set ι) (Γ D : Set (∀ i, X i)) :
-    Γ ∩ H u D = Research.B026.Recon.R Γ (fun j => proj (X := X) (u j))
-      (Research.B026.Recon.E (fun j => proj (X := X) (u j)) D) := by
+    Γ ∩ H u D = Research.B026.Recon.R Γ (fun j => Research.WindowGluing.res (V := X) (u j))
+      (Research.B026.Recon.E (fun j => Research.WindowGluing.res (V := X) (u j)) D) := by
   ext x
   constructor
   · rintro ⟨hΓ, h⟩
@@ -55,8 +55,8 @@ theorem inter_hull_eq_R (u : J → Set ι) (Γ D : Set (∀ i, X i)) :
 /-- Window-local presentability on `Γ` is recovery `R (E A) = A` of `A = C ∩ Γ` with carrier `Γ`. -/
 theorem relLocal_iff_recovery (u : J → Set ι) (Γ C : Set (∀ i, X i)) :
     (∃ P : J → (∀ i, X i) → Prop, (∀ j, ReadsOnly (u j) (P j)) ∧ ∀ x ∈ Γ, x ∈ C ↔ ∀ j, P j x) ↔
-      Research.B026.Recon.R Γ (fun j => proj (X := X) (u j))
-        (Research.B026.Recon.E (fun j => proj (X := X) (u j)) (C ∩ Γ)) = C ∩ Γ := by
+      Research.B026.Recon.R Γ (fun j => Research.WindowGluing.res (V := X) (u j))
+        (Research.B026.Recon.E (fun j => Research.WindowGluing.res (V := X) (u j)) (C ∩ Γ)) = C ∩ Γ := by
   rw [relLocal_iff, inter_hull_eq_R]
 
 end RR18.LocalHull
