@@ -34,7 +34,7 @@ Issue each a participant id (`participant_issue`) and put `Commission:` and `par
 | `cascade-architect` | How is it built? Callers, dependencies, unfolded comparisons, Loogle and related-statement search over the subject. PREPARE the structural evidence for a jury. |
 | `cascade-archivist` | RECALL what the memory holds on the subject. PREPARE the reading for a jury. ENACT exactly the portions you settle, in the edition; it reports conflicts and what actually landed. PRESERVE after a stop. |
 | `cascade-formalizer` | DEVELOP the replacement, BRIDGE old and new, REPAIR broken callers. |
-| `cascade-lexicographer` | What a word licensed in each use; GUARD a draft that slides between readings. It advises: a term other accounts or callers would have to follow is decided by Will and the companion. |
+| `cascade-lexicographer` | What a word licensed in each use; GUARD a draft that slides between readings. It advises: a term other accounts or callers would have to follow is decided by Will and the commissioning companion. |
 | `cascade-critic` | CHALLENGE a merger or a deletion; JUDGE a part of the replacement. Give it the candidate, never your defense. |
 | `cascade-teacher` | RECONSTRUCT the proposed account from a clean copy, as a fresh reader. |
 | `cascade-banker` | REFERENCE pertinent cases; JUDGE from disclosed evidence only, never from a sealed run. |
