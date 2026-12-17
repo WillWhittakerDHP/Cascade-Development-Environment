@@ -68,15 +68,8 @@ theorem schemas_relax (full : List K → List (K → V)) (D : List ℕ → Bool)
     (relax full D T).schemas = T.schemas := by
   simp only [relax, RelTree.schemas, schemas_relaxF]
 
-/-- **Target 2.** Relaxation keeps running intersection (it reads only the schemas). -/
-theorem relax_runningIntersection [DecidableEq K] (full : List K → List (K → V)) (D : List ℕ → Bool)
-    (T : RelTree K V) (hT : T.RunningIntersection) : (relax full D T).RunningIntersection := by
-  have h := RelForest.rip_blank (W := Unit) T.S (relaxF full (fun j q => D (j :: q)) T.kids)
-  rw [blank_relaxF, RelForest.rip_blank] at h
-  show (relaxF full (fun j q => D (j :: q)) T.kids).rip T.S = true
-  rw [← h]; exact hT
-
-/-- …and in fact running intersection of the relaxed tree is *equivalent* to that of the original. -/
+/-- **Target 2.** Relaxation keeps running intersection (it reads only the schemas); in fact
+running intersection of the relaxed tree is *equivalent* to that of the original. -/
 theorem relax_runningIntersection_iff [DecidableEq K] (full : List K → List (K → V))
     (D : List ℕ → Bool) (T : RelTree K V) :
     (relax full D T).RunningIntersection ↔ T.RunningIntersection := by
@@ -175,7 +168,8 @@ theorem exact_at_withdrawn [DecidableEq K] [DecidableEq V] (d : K → V)
       ∃ u ∈ J D T, ∀ k ∈ U.S, u k = w k := by
   have hp' : (relax full D T).sub p = some (relax full (fun q => D (p ++ q)) U) := by
     rw [sub_relax, hp]; rfl
-  have := RelTree.project_fullJoin d (relax full D T) (relax_runningIntersection full D T hT) hp' w
+  have := RelTree.project_fullJoin d (relax full D T)
+    ((relax_runningIntersection_iff full D T).2 hT) hp' w
   rw [fullJoin_relax full hfull D T] at this
   exact this
 
@@ -234,7 +228,7 @@ theorem not_hereditary :
 intersection. -/
 theorem relax_root_runningIntersection (full : List ℕ → List (ℕ → Bool)) :
     (relax full (fun p => p == []) (star [])).RunningIntersection :=
-  relax_runningIntersection full _ _ (star_runningIntersection [])
+  (relax_runningIntersection_iff full _ _).2 (star_runningIntersection [])
 
 /-- The full relation over Booleans. -/
 def fullB : List ℕ → List (ℕ → Bool) := allTuples [false, true] (fun _ => false)

@@ -2102,7 +2102,7 @@
    ],
    "callers_rewritten": {},
    "why": "Finite value types make every local set on a finite window finite, so realized_canon_univ_finite was the special case of realized_W_of_finite (finite local sets, any values); it had no users and is deleted. extend_finite stays as the Tychonoff proof of the extension step.",
-   "commit": "PENDING",
+   "commit": "6ad6ada2ff494972b260d0c50a44d4240fc852b7",
    "class": "special_case",
    "scope": "unconditional"
   },
@@ -2126,7 +2126,7 @@
     "CascadeMemory/Successor/Research/RelativeSplitThreeCoords.lean": 1
    },
    "why": "fin3_third (with i ≠ j) is the special case of Triangle.third (no hypothesis). RelativeSplitThreeCoords now imports Research.WindowGluing and uses the general lemma.",
-   "commit": "PENDING",
+   "commit": "6ad6ada2ff494972b260d0c50a44d4240fc852b7",
    "class": "special_case",
    "scope": "unconditional"
   },
@@ -2150,7 +2150,7 @@
     "CascadeMemory/Successor/Research/B004/Progress.lean": 1
    },
    "why": "The critic's version without Γ' ⊆ Γ is the general theorem; Acq.upGrows now is that statement (hypothesis dropped, critic's proof), the critic copy is deleted and the one caller drops the argument.",
-   "commit": "PENDING",
+   "commit": "6ad6ada2ff494972b260d0c50a44d4240fc852b7",
    "class": "special_case",
    "scope": "unconditional"
   },
@@ -2172,7 +2172,7 @@
    "retained": [],
    "callers_rewritten": {},
    "why": "glue_of_jd_cover was glue_of_jd under two extra hypotheses (cover, NeZero n), with no users; its proof via the factorization is kept as an unnamed example (a second proof of the survivor for covers).",
-   "commit": "PENDING",
+   "commit": "6ad6ada2ff494972b260d0c50a44d4240fc852b7",
    "class": "special_case",
    "scope": "unconditional"
   },
@@ -2207,7 +2207,7 @@
     "CascadeMemory/Successor/Research/Choice/Transversal.lean": 1
    },
    "why": "The critic's statement without downward closure is the general one. pairwiseWitnessed_iff now carries no downward-closure hypothesis (direct proof: an obstruction of size ≤ 2 inside Γ is itself a pair of Γ); the critic's proof through the k-witnessed hierarchy is kept as an unnamed example. The two primed re-proofs in the same file (same statements as Tri_not_pairwiseWitnessed and the finite case of partIssue_pairwiseWitnessed) became unnamed examples.",
-   "commit": "PENDING",
+   "commit": "6ad6ada2ff494972b260d0c50a44d4240fc852b7",
    "class": "special_case",
    "scope": "unconditional"
   },
@@ -2244,7 +2244,7 @@
     "CascadeMemory/Successor/Research/Choice/Transversal.lean": 1
    },
    "why": "The critic's version (finiteness on the state Γ, any situation type) is the general theorem; not_mem_iff_exists_obstruction now is that statement, split into exists_obstruction_of_not_mem (finite Γ, no downward closure; the critic's induction) and the iff. Progress's [Finite W] copy of the forward half is deleted in favour of it; callers pass Set.toFinite.",
-   "commit": "PENDING",
+   "commit": "6ad6ada2ff494972b260d0c50a44d4240fc852b7",
    "class": "special_case",
    "scope": "unconditional"
   },
@@ -2266,7 +2266,7 @@
    "retained": [],
    "callers_rewritten": {},
    "why": "Finite value types are the case 'no infinite value type' of exact_of_countable_infinite; the named special case had no users. Its proof (via closed local sets) is kept as an unnamed example, the consistency check against B047 it was written as.",
-   "commit": "PENDING",
+   "commit": "6ad6ada2ff494972b260d0c50a44d4240fc852b7",
    "class": "special_case",
    "scope": "unconditional"
   },
@@ -2275,6 +2275,171 @@
    "decision": "justified-difference",
    "why": "Lead does not hold. free_of_finite_windows_values (finite windows, finite value types, ANY index type) is not an instance of WindowCofinality.free_of_cofinal (countably cofinal cover): the finite windows of an uncountable type are not countably cofinal, which is exactly the case B047 adds. Independent sufficient conditions; both kept.",
    "class": "special_case",
+   "scope": "unconditional"
+  },
+  {
+   "family": "H-5671e333c4af278e",
+   "decision": "merged",
+   "survivor": {
+    "name": "Duty.sufficient_iff_subset",
+    "file": "CascadeMemory/Successor/Research/DutyAssignment/WeakestRule.lean"
+   },
+   "deleted": [
+    {
+     "name": "Duty.subset_accepted",
+     "file": "CascadeMemory/Successor/Research/DutyAssignment/WeakestRule.lean",
+     "kind": "theorem"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {
+    "CascadeMemory/Successor/Research/DutyAssignment/WeakestRule.lean": 1
+   },
+   "why": "subset_accepted was the forward half of sufficient_iff_subset; the iff now carries its proof and the one caller uses (sufficient_iff_subset …).1.",
+   "commit": "PENDING",
+   "class": "half_of_iff",
+   "scope": "unconditional"
+  },
+  {
+   "family": "H-844da541ef282593",
+   "decision": "merged",
+   "survivor": {
+    "name": "Research.A007.Relax.relax_runningIntersection_iff",
+    "file": "CascadeMemory/Successor/Research/A007/Relax.lean"
+   },
+   "deleted": [
+    {
+     "name": "Research.A007.Relax.relax_runningIntersection",
+     "file": "CascadeMemory/Successor/Research/A007/Relax.lean",
+     "kind": "theorem"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {
+    "CascadeMemory/Successor/Research/A007/Relax.lean": 2
+   },
+   "why": "relax_runningIntersection was the reverse half of relax_runningIntersection_iff with the same proof; the two callers use (relax_runningIntersection_iff …).2.",
+   "commit": "PENDING",
+   "class": "half_of_iff",
+   "scope": "unconditional"
+  },
+  {
+   "family": "H-e5b5d0dc7d1eb851",
+   "decision": "justified-difference",
+   "why": "Diagnosis.stepCost_eq is the forward half of ChangeOnlyConverse.changeOnly_iff_stepCost_eq, but it is the upstream lemma the iff is proved from: Diagnosis.rank_eq_weight needs it before the converse's jump-run construction (the critic's file, which imports Diagnosis) exists. It is stated once; deleting it would mean moving the whole converse file into Diagnosis. Kept as the lemma and the iff built on it.",
+   "class": "half_of_iff",
+   "scope": "unconditional"
+  },
+  {
+   "family": "O-11567c0d592beab5",
+   "decision": "justified-difference",
+   "why": "Lead does not hold. Inseparable.mono is monotonicity in the set Δ, Inseparable.anti_access in the access A: different statements that only share a shape.",
+   "class": "duplicate_statement_reordered",
+   "scope": "unconditional"
+  },
+  {
+   "family": "O-1c82d16b93ce0af7",
+   "decision": "justified-difference",
+   "why": "Same conclusion (free realization on all finite windows) under independent hypotheses: CountableChain.free needs a countable index type and any values; free_finite_W needs finite value types and any index type. Neither implies the other and the proofs differ (chain extension / finite local sets), and the countable one lives upstream of B047. Kept as two theorems; a single disjunctive statement would only wrap them.",
+   "class": "duplicate_statement_reordered",
+   "scope": "unconditional"
+  },
+  {
+   "family": "O-4bb7fd95e46d4850",
+   "decision": "justified-difference",
+   "why": "Same conclusion under independent hypotheses and with different proofs: CountableChain.extend (countable index, chain construction) and Compact.extend_finite (finite value types, Tychonoff). Neither hypothesis implies the other.",
+   "class": "duplicate_statement_reordered",
+   "scope": "unconditional"
+  },
+  {
+   "family": "O-9860b10bc3171f2a",
+   "decision": "justified-difference",
+   "why": "Same conclusion under independent hypotheses: glue_iff_jd (countable index type) and glue_iff_jd_finite (finite value types, any index type; used by real_bool_univ_glue on ℝ). Neither implies the other.",
+   "class": "duplicate_statement_reordered",
+   "scope": "unconditional"
+  },
+  {
+   "family": "O-71698e3b13f418bc",
+   "decision": "justified-difference",
+   "why": "Lead does not hold. antichain_mono_n is monotonicity in the number of rows n (downward), antichain_mono_k in the number of rectangles k (upward): different statements.",
+   "class": "duplicate_statement_reordered",
+   "scope": "unconditional"
+  },
+  {
+   "family": "O-276aaf801919b2ed",
+   "decision": "merged",
+   "survivor": {
+    "name": "Research.B002.image_eq_join_iff",
+    "file": "CascadeMemory/Successor/Research/B002/CutAbstract.lean"
+   },
+   "deleted": [
+    {
+     "name": "Research.B026.Recon.Assembly.image_eq_join_iff'",
+     "file": "CascadeMemory/Successor/Research/B026/Recon.lean",
+     "kind": "theorem"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {},
+   "why": "Identical statements. B002's theorem is the one name; Recon's verbatim restatement is now an unnamed example carrying the second proof (as an instance of recon_eq_iff). The empty leftover namespace Research.B002Check in Critic/ReconBridges was removed and its prose updated.",
+   "commit": "PENDING",
+   "class": "duplicate_statement_reordered",
+   "scope": "unconditional"
+  },
+  {
+   "family": "O-51caf009a0f9edea",
+   "decision": "merged",
+   "survivor": {
+    "name": "B004.OverlapResolution.up_antitone",
+    "file": "CascadeMemory/Successor/Research/B004/OverlapResolution.lean"
+   },
+   "deleted": [
+    {
+     "name": "B006.Grounds.up_anti",
+     "file": "CascadeMemory/Successor/Research/B006/Grounds.lean",
+     "kind": "theorem"
+    },
+    {
+     "name": "B006.Grounds.exImg_mono",
+     "file": "CascadeMemory/Successor/Research/B006/Grounds.lean",
+     "kind": "theorem"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {
+    "CascadeMemory/Successor/Research/B006/Grounds.lean": 4
+   },
+   "why": "Same statements about Organization.Incidence.up / exImg (binder names differ). Grounds already imports B004.OverlapResolution; its copies of up_anti and of exImg_mono are deleted and its four uses call up_antitone.",
+   "commit": "PENDING",
+   "class": "duplicate_statement_reordered",
+   "scope": "unconditional"
+  },
+  {
+   "family": "O-985086b4ca1869af",
+   "decision": "merged",
+   "survivor": {
+    "name": "B004.OverlapResolution.mentionSome_down",
+    "file": "CascadeMemory/Successor/Research/B004/OverlapResolution.lean"
+   },
+   "deleted": [
+    {
+     "name": "B012.WitnessBound.mentionSome_mono",
+     "file": "CascadeMemory/Successor/Research/B012/WitnessBound.lean",
+     "kind": "theorem"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {
+    "CascadeMemory/Successor/Research/B012/WitnessBound.lean": 1
+   },
+   "why": "Same statement with the arguments in another order; isLowerSet_mentionSome now uses mentionSome_down.",
+   "commit": "PENDING",
+   "class": "duplicate_statement_reordered",
    "scope": "unconditional"
   }
  ]

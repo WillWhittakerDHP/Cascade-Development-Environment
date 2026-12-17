@@ -18,7 +18,8 @@ New notion: `IsAObstruction R t A Δ` bundles the A009 hypotheses of
 `not_settleable_of_obstruction` (`Δ.Nonempty`, `Inseparable t A Δ`, `Δ ∉ mentionSome R`).
 
 * `Inseparable.mono`, `isLowerSet_inseparable`: subsets of A-inseparable sets are A-inseparable.
-* `mentionSome_mono`, `isLowerSet_mentionSome`, `isUpperSet_compl_mentionSome`.
+* `isLowerSet_mentionSome` (from `B004.OverlapResolution.mentionSome_down`),
+  `isUpperSet_compl_mentionSome`.
 * `exists_small_aObstruction` (**witness bound**): `KWitnessed k (mentionSome R)` and the exact
   hypothesis `Nonempty Y ∨ 1 ≤ k` ⇒ every A-obstruction contains an A-obstruction of
   `encard ≤ k`. No finiteness anywhere.  The counterexample without the hypothesis is
@@ -56,15 +57,10 @@ theorem Inseparable.anti_access {t : ι → X → O} {A A' : Set ι} {Δ : Set X
     (h : Inseparable t A Δ) (hA : A' ⊆ A) : Inseparable t A' Δ :=
   fun i hi => h i (hA hi)
 
-theorem mentionSome_mono (R : X → Y → Prop) {Γ Γ' : Set X} (h : Γ ∈ mentionSome R)
-    (hs : Γ' ⊆ Γ) : Γ' ∈ mentionSome R := by
-  obtain ⟨y, hy⟩ := h
-  exact ⟨y, fun x hx => hy x (hs hx)⟩
-
 /-- `mentionSome R` is down-closed. -/
 theorem isLowerSet_mentionSome (R : X → Y → Prop) :
     IsLowerSet (mentionSome R : Set (Set X)) :=
-  fun _ _ hba ha => mentionSome_mono R ha hba
+  fun _ _ hba ha => mentionSome_down R _ _ hba ha
 
 /-- So its complement (the non-resolving states) is an upper set of `Set X`. -/
 theorem isUpperSet_compl_mentionSome (R : X → Y → Prop) :

@@ -10,9 +10,8 @@ import Research.B047.DirectedFiniteLocal
 /-!
 # Bridges for the extraction/reconstruction account (B026 critic-1)
 
-* `Research.B002.image_eq_join_iff`: B002's statement, elaborated in B002's own naming
-  context (`namespace Research.B002`-style, `open Cascade.Assembly`, `variable {M X Y I : Type}`),
-  is proved by `Research.B026.Recon.Assembly.image_eq_join_iff'`.
+* `Research.B002.image_eq_join_iff`: B002's statement has a second proof as an instance of
+  `Research.B026.Recon.recon_eq_iff` (the unnamed `example` in `Research/B026/Recon.lean`).
 * `RR18.LocalHull.inter_hull_eq_R`: `Γ ∩ H u D = R Γ proj (E proj D)` (any carrier, any windows);
   `relLocal_iff_recovery`: window-local presentability of `C` on `Γ` is recovery of `C ∩ Γ`.
 * `AnswerPreservation` is stated over `Recon.E/R` themselves (its own copies were merged into them).
@@ -24,15 +23,6 @@ import Research.B047.DirectedFiniteLocal
 -/
 
 set_option autoImplicit false
-
-namespace Research.B002Check
-
-open Cascade.Assembly
-
-variable {M X Y I : Type}
-
-
-end Research.B002Check
 
 namespace RR18.LocalHull
 

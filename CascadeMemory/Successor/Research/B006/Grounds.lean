@@ -3,7 +3,7 @@ import Cascade.Support
 import Organization.Incidence
 import Research.B004.OverlapResolution
 
-open B004.OverlapResolution (up_subset_exImg)
+open B004.OverlapResolution (up_subset_exImg up_antitone exImg_mono)
 
 
 /-!
@@ -42,12 +42,6 @@ theorem mem_up (Γ : Set M) (a : A) : a ∈ up R Γ ↔ ∀ m ∈ Γ, R m a := I
 theorem mem_exImg (Γ : Set M) (a : A) :
     a ∈ exImg R Γ ↔ ∃ m ∈ Γ, R m a := Iff.rfl
 
-theorem up_anti {Γ Γ' : Set M} (h : Γ' ⊆ Γ) : up R Γ ⊆ up R Γ' :=
-  fun _ ha _ hm => ha (h hm)
-
-theorem exImg_mono {Γ Γ' : Set M} (h : Γ' ⊆ Γ) : exImg R Γ' ⊆ exImg R Γ :=
-  fun _ ⟨m, hm, hr⟩ => ⟨m, h hm, hr⟩
-
 
 /-- The undecided responses: possibly but not uniformly acceptable (`P Γ \ W Γ`). -/
 def T (Γ : Set M) : Set A := exImg R Γ \ up R Γ
@@ -55,7 +49,7 @@ def T (Γ : Set M) : Set A := exImg R Γ \ up R Γ
 /-- **T1.** Transition law: what a nonempty `Γ' ⊆ Γ` newly settles. -/
 theorem T_sdiff {Γ Γ' : Set M} (hsub : Γ' ⊆ Γ) (hne : Γ'.Nonempty) :
     T R Γ \ T R Γ' = (up R Γ' \ up R Γ) ∪ (exImg R Γ \ exImg R Γ') := by
-  have h1 := up_anti R hsub
+  have h1 := up_antitone R hsub
   have h2 := exImg_mono R hsub
   have h3 := up_subset_exImg R hne
   ext a
@@ -86,7 +80,7 @@ theorem T_pieces_subset {Γ Γ' : Set M} (hsub : Γ' ⊆ Γ) (hne : Γ'.Nonempty
 
 /-- `T` is monotone along shrinking (no nonemptiness needed). -/
 theorem T_mono {Γ Γ' : Set M} (hsub : Γ' ⊆ Γ) : T R Γ' ⊆ T R Γ :=
-  fun _ ⟨hP, hW⟩ => ⟨exImg_mono R hsub hP, fun h => hW (up_anti R hsub h)⟩
+  fun _ ⟨hP, hW⟩ => ⟨exImg_mono R hsub hP, fun h => hW (up_antitone R hsub h)⟩
 
 theorem ssub_iff {α : Type} {X Y : Set α} (h : X ⊆ Y) : X ⊂ Y ↔ (Y \ X).Nonempty := by
   rw [Set.ssubset_iff_of_subset h]
@@ -95,7 +89,7 @@ theorem ssub_iff {α : Type} {X Y : Set α} (h : X ⊆ Y) : X ⊂ Y ↔ (Y \ X).
 /-- **T1, corollary.** -/
 theorem T_ssubset_iff {Γ Γ' : Set M} (hsub : Γ' ⊆ Γ) (hne : Γ'.Nonempty) :
     T R Γ' ⊂ T R Γ ↔ up R Γ ⊂ up R Γ' ∨ exImg R Γ' ⊂ exImg R Γ := by
-  rw [ssub_iff (T_mono R hsub), ssub_iff (up_anti R hsub), ssub_iff (exImg_mono R hsub),
+  rw [ssub_iff (T_mono R hsub), ssub_iff (up_antitone R hsub), ssub_iff (exImg_mono R hsub),
     T_sdiff R hsub hne, Set.union_nonempty]
 
 /-- **T1, negative side**, every `Γ` including `∅`. -/
@@ -109,7 +103,7 @@ No nonemptiness needed. -/
 theorem T_sdiff_of_up_empty {Γ Γ' : Set M} (hsub : Γ' ⊆ Γ) (hW' : up R Γ' = ∅) :
     up R Γ = ∅ ∧
       T R Γ \ T R Γ' = up (fun m a => ¬ R m a) Γ' \ up (fun m a => ¬ R m a) Γ := by
-  have hW : up R Γ = ∅ := Set.eq_empty_of_subset_empty (hW' ▸ up_anti R hsub)
+  have hW : up R Γ = ∅ := Set.eq_empty_of_subset_empty (hW' ▸ up_antitone R hsub)
   refine ⟨hW, ?_⟩
   rw [← compl_exImg, ← compl_exImg]
   ext a

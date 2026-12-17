@@ -13,7 +13,8 @@ A *`p`-rule* is a set `A : Set V`; a history passes it when `p h ∈ A`.  The ru
 (relative to `L`) when every history of `L` that passes it succeeds.
 
 * `accepted L G p` : the values no failure in `L` takes.
-* `accepted_sufficient`, `subset_accepted` : it is sufficient, and it is the weakest sufficient rule.
+* `accepted_sufficient`, `sufficient_iff_subset` : it is sufficient, and a rule is sufficient iff it
+  is contained in it (so it is the weakest sufficient rule).
 * `not_mem_accepted` : a single failure in `L` excludes its value.
 * `acceptsAll_iff_separates` : it accepts every success in `L` iff `p` separates `L ∩ G` from `L \ G`.
 * `passes_eq_iff_separates`, `passes_id`, `passes_indicator` : the passing histories are exactly `L ∩ G`
@@ -45,16 +46,12 @@ theorem accepted_sufficient (L G : Set H) (p : H → V) :
     ∀ h ∈ L, p h ∈ accepted L G p → h ∈ G :=
   fun h hL hA => hA h hL rfl
 
-/-- (1b) It is the weakest sufficient `p`-rule: every sufficient rule is contained in it. -/
-theorem subset_accepted (L G : Set H) (p : H → V) (A : Set V)
-    (hA : ∀ h ∈ L, p h ∈ A → h ∈ G) : A ⊆ accepted L G p := by
-  intro v hv h hL hpv
-  exact hA h hL (hpv ▸ hv)
-
-/-- (1b') Characterization: a rule is sufficient iff it is contained in `accepted`. -/
+/-- (1b) Characterization: a rule is sufficient iff it is contained in `accepted`.  The forward
+half says `accepted` is the weakest sufficient `p`-rule: every sufficient rule is contained in it. -/
 theorem sufficient_iff_subset (L G : Set H) (p : H → V) (A : Set V) :
     (∀ h ∈ L, p h ∈ A → h ∈ G) ↔ A ⊆ accepted L G p :=
-  ⟨subset_accepted L G p A, fun hA h hL hpA => accepted_sufficient L G p h hL (hA hpA)⟩
+  ⟨fun hA v hv h hL hpv => hA h hL (hpv ▸ hv),
+    fun hA h hL hpA => accepted_sufficient L G p h hL (hA hpA)⟩
 
 /-- (1c) A single failure in `L` excludes its value. -/
 theorem not_mem_accepted {L G : Set H} {p : H → V} {h : H} (hL : h ∈ L) (hG : h ∉ G) :
@@ -145,7 +142,7 @@ theorem exists_sound_clearing_iff (L G : Set H) (p : H → V) :
       p '' (L ∩ G) ⊆ accepted L G p := by
   constructor
   · rintro ⟨A, hS, hC⟩
-    exact hC.trans (subset_accepted L G p A hS)
+    exact hC.trans ((sufficient_iff_subset L G p A).1 hS)
   · intro h
     exact ⟨accepted L G p, accepted_sufficient L G p, h⟩
 
