@@ -10,11 +10,23 @@ Let discussion develop before translating it into assignments. A return offers s
 
 Start with `research_on` and read relevant records through `research_get`. Follow `maintained` into the [subject index](../CascadeMemory/subjects/cards.md), the actual passages, their grounds and open material. Check the source revision and what stays with the card. Only `incorporated` and `partly` carry mathematics into a subject. Read the exact residue for a partial treatment. For `referenced` and `outside` the card remains the account. A missing entry, stale index or failed read settles nothing. Check the actual branch and edition.
 
-During reconstruction follow [the working design, §§12–13](https://github.com/WillWhittakerDHP/Cascade-Development-Environment/blob/design/mathematical-memory/CascadeServer/proposals/mathematical-memory/DESIGN.md#12-population-wide-consolidation). Start with the whole population. Use generated decisions as they become available. Group repeated choices and bring prerequisites and risks of loss forward. Give Will the question, evidence, competing readings, a distinguishing example, recommendation, uncertainty and consequences. Show the proposed change and what can safely disappear. Preserve alternative proofs that teach something, counterexamples, unresolved inquiry and precise sources. Replace historical shorthand doing mathematical work with the relevant condition or argument. Keep provenance in recovery evidence.
+During reconstruction follow [the working design, §§12–13](https://github.com/WillWhittakerDHP/Cascade-Development-Environment/blob/design/mathematical-memory/CascadeServer/proposals/mathematical-memory/DESIGN.md#12-population-wide-consolidation). Start with the whole recoverable Lean population. During the formal pass preserve inherited prose and use its source locators, but defer editorial recovery and do not let historical descriptions dictate mathematical identity. Use generated decisions for residual judgments. Group repeated choices and bring prerequisites and risks of loss forward. Give Will the question, evidence, competing readings, a distinguishing example, recommendation, uncertainty and consequences. Show the proposed change and what can safely disappear. Preserve alternative proofs that teach something, counterexamples, unresolved inquiry and precise sources. Replace historical shorthand doing mathematical work with the relevant condition or argument. Keep provenance in recovery evidence.
 
 Compare like populations before and after, including still-needed residue. Distinguish proposed savings from realized reductions. Ask what a fresh reader can still reason through when the question, observation, ground or possible cases change. Commission new mathematics during consolidation only to answer a specific authorized question of equivalence, distinction or loss.
 
-The agreed destination is one editable home for covered mathematics. A and B may contribute to maintained accounts once the route is available. Preserve independent exploration and rival readings. C answers for coherence, coverage and release recommendations. D returns mathematical consequences from use. The Lexicographer advises on readings. Will and the companion settle consequential terminology before authorized edits. Follow live phase instructions and tools during transition. Avoid double entry.
+The agreed destination is one editable home for covered mathematics. A and B may contribute to maintained accounts once the route is available. Preserve independent exploration and rival readings. C answers for coherence, coverage and release recommendations. D returns mathematical consequences from use. The Lexicographer chooses and executes canonical mathematical names with the lead, edits the corpus and verifies migration. Keep release adoption and component naming separate. Follow live phase instructions and tools during transition. Avoid double entry.
+
+## When an equivalence is found or proved
+
+Treat every equivalence as an instruction to consolidate. Apply this in new work and when reading returns. For population recovery search all accessible proofs and definitional copies using elaborated statement search, Loogle-style patterns, the structural sweep, unfolding and Lean checks. Count inaccessible or unindexed sources. Do not restrict the work to examples, names containing “equiv” or a sample of candidates.
+
+Commission the actual change. Choose one adequate construction and one stable name, move every consumer, delete redundant declarations, aliases and obsolete bridges, rebuild the dependents and rescan for newly exposed duplication. Require the Lexicographer to carry out the migration with formal assistance as needed. Leave implementation to the lead. Routine unifications proceed without another question to Will.
+
+When two definitions differ only in a technical case, maintain one definition with explicit cases under one name. Identify the condition that selects each case, preserve the behavior of both and prove the original results against the shared definition. If the difference concerns only a theorem’s hypotheses, put the cases in the theorem. Migrate every use and delete the redundant definitions. A failed unconditional substitution alone does not justify keeping two definitions.
+
+Check the proven domain and actual consumers. A conditional equivalence or a translation between representations may permit only a scoped replacement. Migrate all supported uses. Give the precise reason each surviving distinction matters. Classify missing evidence or an unconverted caller as unfinished work. Preserve useful characterizations, distinct proofs, counterexamples and unfinished inquiry. Keep old sources recoverable outside the maintained mathematics.
+
+When reading a return, report families examined, canonical names, dependencies moved, declarations actually deleted, obsolete uses remaining, checked results and exceptions. Separate branch changes from merged and adopted changes. Four interchangeable definitions left in place with a proof connecting them count as zero compression. The controls on destructive card DIGEST below protect inherited records while Lean duplicates are removed.
 
 ## Authority and warrant
 
@@ -46,11 +58,15 @@ Everything else (draws through the case bank, specialists, independent review, c
 
 **Issuing.** Once Will authorizes it, register the commission with `commission_open(commission, title, text)`, where the text is the whole commission. The registration is the one authoritative copy: `commission_status` returns the brief with the specialists' returns, so an investigator in a fresh session recovers what was asked; follow the actual mathematical destinations for the results. If the research server is unavailable, don't issue a numbered commission.
 
-**Launch prompt.** Give Will this, with the number filled in and nothing else added:
+**Launch prompt.** Put all task-specific instructions in the commission. Give Will one copyable block beginning with the commission header, followed only by directions to the brief. For Phase C and other long commissions, including substantial CE work, end the block with `/autocompact 1M` alone on its final line. Omit that final line for short sessions.
 
-> Commission: [number]
->
-> Claude, please begin at the Cascade repository README, load the phase skill named in `commission_status([number])`, and take up the commission recorded there.
+```text
+Commission: [number]
+
+Claude, please begin at the Cascade repository README, load the phase skill named in commission_status("[number]"), and take up the commission recorded there.
+
+/autocompact 1M
+```
 
 Will opens it in a new Claude session with this repository (`main`) and Cascade Lab connected, as B001 and the Book I recovery were run.
 
@@ -58,12 +74,14 @@ Will opens it in a new Claude session with this repository (`main`) and Cascade 
 
 Use [ENGINEERING.md](../ENGINEERING.md) for CE work. After Will authorizes issuance, check the number against the register and GitHub. Create a canonical GitHub issue labelled `engineering` titled `CE-nn — <title>`. Register the same brief in Cascade with its canonical issue number and URL at the top. Use `continues` for a genuine continuation. Verify both copies before launch. If one fails, reconcile the existing record before retrying.
 
-Specify the outcome, evidence, relevant decisions and limits. Give Claude latitude over implementation and keep testing and expense proportionate. For substantial separable work explicitly ask Claude to dispatch subagents early with distinct responsibilities, preserve their contributions and integrate and verify the result. Leave the split to Claude. Keep the launch prompt short, in one copyable block, with the exact header first.
+Specify the outcome, evidence, relevant decisions and limits. Give Claude latitude over implementation and keep testing and expense proportionate. For substantial separable work explicitly ask Claude to dispatch subagents early with distinct responsibilities, preserve their contributions and integrate and verify the result. Leave the split to Claude. Keep all of these instructions in the commission. Use the launch format below in one copyable block. For short tasks omit only the final command.
 
 ```text
 Commission: CE-nn
 
-Claude, please begin at ENGINEERING.md in Cascade-Development-Environment, follow §1, and take up the commission recorded in commission_status("CE-nn", include_text=true) and canonical engineering issue #NNN. Exercise your own judgment. Delegate substantial independent work early and keep testing and expenses reasonable.
+Claude, please begin at ENGINEERING.md in Cascade-Development-Environment, follow §1, and take up the commission recorded in commission_status("CE-nn", include_text=true) and canonical engineering issue #NNN.
+
+/autocompact 1M
 ```
 
 ## Reading the work together
