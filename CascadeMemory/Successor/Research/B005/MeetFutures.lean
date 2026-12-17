@@ -188,10 +188,6 @@ variable {α : Type}
 /-- `M` is a maximal non-member of `U`. -/
 def IsMaxOut (U : Set (Set α)) (M : Set α) : Prop := M ∉ U ∧ ∀ T, M ⊂ T → T ∈ U
 
-theorem exists_min_le [Finite α] (U : Set (Set α)) {T : Set α} (hT : T ∈ U) :
-    ∃ S ⊆ T, IsGround U S :=
-  minComplete_of_finite U (Set.toFinite T) T subset_rfl hT
-
 theorem exists_maxOut_ge [Finite α] (U : Set (Set α)) {T : Set α} (hT : T ∉ U) :
     ∃ M, T ⊆ M ∧ IsMaxOut U M := by
   obtain ⟨M, ⟨hTM, hMU⟩, hmax⟩ :=
@@ -204,7 +200,7 @@ theorem exists_maxOut_ge [Finite α] (U : Set (Set α)) {T : Set α} (hT : T ∉
 `T ∈ U` iff `T` contains one. -/
 theorem mem_iff_exists_min [Finite α] {U : Set (Set α)} (hup : IsUpperSet U) (T : Set α) :
     T ∈ U ↔ ∃ S, IsGround U S ∧ S ⊆ T :=
-  ⟨fun hT => let ⟨S, hS, hm⟩ := exists_min_le U hT; ⟨S, hm, hS⟩,
+  ⟨fun hT => let ⟨S, hS, hm⟩ := Corpus.Withdrawal.exists_ground_of_finite U (Set.toFinite T) hT; ⟨S, hm, hS⟩,
    fun ⟨_, hS, hST⟩ => hup hST hS.1⟩
 
 /-- **G5(b).** … and by its maximal non-members: `T ∈ U` iff `T` lies in no maximal non-member,
