@@ -5,12 +5,13 @@ import Research.B005.MeetFutures
 
 `infSets` (infinite subsets of `ℕ`) is upward closed and has no maximal non-member, so the
 blocker form `mem_iff_forall_maxOut` fails at `∅` without `[Finite α]`.  (The minimal-member side
-fails too, by `min_infSets`.)
+fails too, by `grounds_infSets`.)
 -/
 
 namespace B005.CriticDuality
 
 open B005.MeetFutures
+open Corpus.Withdrawal (infSets isUpperSet_infSets grounds_infSets)
 
 theorem no_maxOut_infSets (M : Set ℕ) : ¬ IsMaxOut infSets M := by
   rintro ⟨hM, hmax⟩

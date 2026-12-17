@@ -2,6 +2,7 @@ import Research.B004.OverlapResolution
 import Cascade.Family.Hull
 import Cascade.Support
 import Mathlib.Order.Antichain
+import CascadeMemory.Corpus.Withdrawal.Exclusion
 
 /-!
 # B005 — the family hull on response-set fields and on support families
@@ -177,27 +178,10 @@ theorem supportFam_eq_empty {C : Set P} (hx : ¬ Excludes base prem q X C) :
     supportFam base prem q X C = ∅ :=
   Set.eq_empty_iff_forall_notMem.2 fun _ hS => hx (hS.2.1.mono hS.1)
 
-/-- **Survival under withdrawal** (re-derived from the release's `exists_support`; same content as
-`B005.WithdrawalSurvival.withdraw_survives_iff` at d8c33d4a): withdrawing `Y` from a finite catalogue
-keeps the exclusion iff some support avoids `Y`. -/
-theorem withdraw_survives_iff [DecidableEq P] (C : Finset P) (Y : Set P) :
-    Excludes base prem q X (↑C \ Y) ↔ ∃ S ∈ supportFam base prem q X ↑C, Disjoint S Y := by
-  constructor
-  · intro hx
-    have hfin : ((↑C : Set P) \ Y).Finite := C.finite_toSet.subset Set.sdiff_subset
-    obtain ⟨S, hSF, hS⟩ := exists_support (C := (↑C : Set P)) hfin.toFinset
-      (by rw [hfin.coe_toFinset]; exact Set.sdiff_subset) (by rw [hfin.coe_toFinset]; exact hx)
-    refine ⟨↑S, hS, Set.disjoint_left.2 fun p hp hpY => ?_⟩
-    have h1 : p ∈ (↑hfin.toFinset : Set P) := Finset.coe_subset.2 hSF hp
-    rw [hfin.coe_toFinset] at h1
-    exact h1.2 hpY
-  · rintro ⟨S, hS, hd⟩
-    exact hS.2.1.mono fun p hp => ⟨hS.1 hp, Set.disjoint_left.1 hd hp⟩
-
 /-- A finite catalogue that excludes has a support. -/
 theorem supportFam_nonempty [DecidableEq P] (C : Finset P) (hx : Excludes base prem q X ↑C) :
     (supportFam base prem q X ↑C).Nonempty := by
-  obtain ⟨S, hS, -⟩ := (withdraw_survives_iff C ∅).1 (by rw [Set.sdiff_empty]; exact hx)
+  obtain ⟨S, hS, -⟩ := (Corpus.Withdrawal.exclusion_survives_iff_finite C.finite_toSet ∅).1 (by rw [Set.sdiff_empty]; exact hx)
   exact ⟨S, hS⟩
 
 /-- **H2 (essential = ⋂).** For a finite catalogue that excludes, the essential premises are the
@@ -285,7 +269,8 @@ variable (base prem q X) in
 /-- **The hull decides every withdrawal**: for every withdrawn set `Y`, the exclusion survives
 `C \ Y` iff `Y` misses the intersection of the supports (the essential premises, when the finite `C`
 excludes).  This is the hull's rule: the second two-search, `¬ Q (⋂₀ F)`, for the monotone question
-`Q S := S meets Y`, read through `withdraw_survives_iff` ("some support fails `Q`"). -/
+`Q S := S meets Y`, read through the withdrawal criterion `Corpus.Withdrawal.exclusion_survives_iff_finite`
+("some support fails `Q`"). -/
 def HullDecides (C : Set P) : Prop :=
   ∀ Y : Set P, Excludes base prem q X (C \ Y) ↔ Disjoint (⋂₀ supportFam base prem q X C) Y
 
@@ -294,7 +279,7 @@ the supports, the withdrawal loses the exclusion. -/
 theorem lost_of_meets_sInter [DecidableEq P] (C : Finset P) (Y : Set P)
     (h : ¬ Disjoint (⋂₀ supportFam base prem q X ↑C) Y) : ¬ Excludes base prem q X (↑C \ Y) := by
   intro hx
-  obtain ⟨S, hS, hd⟩ := (withdraw_survives_iff C Y).1 hx
+  obtain ⟨S, hS, hd⟩ := (Corpus.Withdrawal.exclusion_survives_iff_finite C.finite_toSet Y).1 hx
   exact h (hd.mono_left (Set.sInter_subset_of_mem hS))
 
 /-- … and for survivals when `Y` avoids every relevant premise (finite catalogue that excludes). -/
@@ -302,7 +287,7 @@ theorem survives_of_disjoint_sUnion [DecidableEq P] (C : Finset P) (hx : Exclude
     (Y : Set P) (h : Disjoint (⋃₀ supportFam base prem q X ↑C) Y) :
     Excludes base prem q X (↑C \ Y) := by
   obtain ⟨S, hS⟩ := supportFam_nonempty C hx
-  exact (withdraw_survives_iff C Y).2 ⟨S, hS, h.mono_left (Set.subset_sUnion_of_mem hS)⟩
+  exact (Corpus.Withdrawal.exclusion_survives_iff_finite C.finite_toSet Y).2 ⟨S, hS, h.mono_left (Set.subset_sUnion_of_mem hS)⟩
 
 /-- **H3.** For a finite catalogue, the hull decides every withdrawal iff the support is unique.
 (No `Excludes` hypothesis: if `C` does not exclude, `Y = ∅` already refutes `HullDecides`.) -/
@@ -312,7 +297,7 @@ theorem hullDecides_iff_unique [DecidableEq P] (C : Finset P) :
   · intro h
     have hY := (h (⋃₀ supportFam base prem q X ↑C \ ⋂₀ supportFam base prem q X ↑C)).2
       Set.disjoint_sdiff_right
-    obtain ⟨S, hS, hd⟩ := (withdraw_survives_iff C _).1 hY
+    obtain ⟨S, hS, hd⟩ := (Corpus.Withdrawal.exclusion_survives_iff_finite C.finite_toSet _).1 hY
     have hSI : S ⊆ ⋂₀ supportFam base prem q X ↑C := fun p hp => by
       by_contra hn
       exact Set.disjoint_left.1 hd hp ⟨Set.mem_sUnion_of_mem hp hS, hn⟩
@@ -322,8 +307,8 @@ theorem hullDecides_iff_unique [DecidableEq P] (C : Finset P) :
   · rintro ⟨S, hS, huniq⟩ Y
     have hF : supportFam base prem q X ↑C = {S} :=
       Set.eq_singleton_iff_unique_mem.2 ⟨hS, fun T hT => huniq T hT⟩
-    rw [withdraw_survives_iff, hF, Set.sInter_singleton]
-    simp
+    rw [hF, Set.sInter_singleton, Corpus.Withdrawal.exclusion_survives_iff_finite C.finite_toSet]
+    exact ⟨fun ⟨T, hT, hd⟩ => huniq T hT ▸ hd, fun hd => ⟨S, hS, hd⟩⟩
 
 /-- **H3, connection.** For a finite catalogue, the hull decides every withdrawal iff the two searches
 over the support family are exact for every monotone question (both iff the support is unique). -/

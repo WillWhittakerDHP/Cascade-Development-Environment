@@ -7,7 +7,9 @@ Research Lean (not adopted), commission B007, participant formalizer-1, against 
 (build 1.0.1+lean4.36.0).  Builds on `Research/B006/Grounds.lean` (lab/formal-b006-grounds,
 abdb7f2b, unchanged) for `Dset`, `mem_up_fam_iff_excludes`, `Dset_eq_excludes`,
 `mem_min_Dset_iff_isSupport`, `LabelLoss.min_principal`, and on
-`Research/B005/WithdrawalSurvival.lean` for `withdraw_survives_iff`, `survival`.
+the maintained subject `CascadeMemory/Corpus/Withdrawal` for the withdrawal criterion
+(`exclusion_survives_iff_finite`, and `excludes_sub_iff` at `minComplete_of_finite`), which
+`Research/B005/WithdrawalSurvival.lean` first stated as `withdraw_survives_iff`, `survival`.
 `Γ_S` is the release's `Cascade.Support.fam base prem S`; `up` is `Organization.Incidence.up`.
 
 A follow-up is `Q : A → M → Prop`: `Q a` is the yes/no question asked after reply `a`.
@@ -82,12 +84,12 @@ some release support (in `C`) of the exclusion of `False` for `Q a` is disjoint 
 theorem yes_after_withdraw_iff_support [DecidableEq P] (C : Finset P) (a : A) (Y : Set P) :
     (verdict (Q a) (fam base prem (↑C \ Y))).1 ↔
       ∃ S, IsSupport base prem (Q a) {False} ↑C S ∧ Disjoint S Y :=
-  (yes_iff_excludes base prem Q a _).trans (B005.WithdrawalSurvival.withdraw_survives_iff C Y)
+  (yes_iff_excludes base prem Q a _).trans (Corpus.Withdrawal.exclusion_survives_iff_finite C.finite_toSet Y)
 
 theorem no_after_withdraw_iff_support [DecidableEq P] (C : Finset P) (a : A) (Y : Set P) :
     (verdict (Q a) (fam base prem (↑C \ Y))).2 ↔
       ∃ S, IsSupport base prem (fun m => ¬ Q a m) {False} ↑C S ∧ Disjoint S Y :=
-  (no_iff_excludes base prem Q a _).trans (B005.WithdrawalSurvival.withdraw_survives_iff C Y)
+  (no_iff_excludes base prem Q a _).trans (Corpus.Withdrawal.exclusion_survives_iff_finite C.finite_toSet Y)
 
 end General
 
@@ -152,7 +154,8 @@ theorem excludes_agree_iff_supports [DecidableEq P] {B : Type} {q₁ q₂ : M �
     (∀ S ⊆ (↑C : Set P), Excludes base prem q₁ X S ↔ Excludes base prem q₂ X S) ↔
       ∀ S, IsSupport base prem q₁ X ↑C S ↔ IsSupport base prem q₂ X ↑C S := by
   refine ⟨isSupport_congr, fun h S hS => ?_⟩
-  rw [B005.WithdrawalSurvival.survival C hS, B005.WithdrawalSurvival.survival C hS]
+  rw [Corpus.Withdrawal.excludes_sub_iff (Corpus.Withdrawal.minComplete_of_finite _ C.finite_toSet) hS,
+    Corpus.Withdrawal.excludes_sub_iff (Corpus.Withdrawal.minComplete_of_finite _ C.finite_toSet) hS]
   exact exists_congr fun T => and_congr_left fun _ => h T
 
 /-- `Dset` equality is agreement of the corresponding exclusions on subsets of `C`. -/

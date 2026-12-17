@@ -9,7 +9,7 @@ open Corpus.Withdrawal.LabelLoss (Prem Prem.q R Resp prem)
 
 * `withdraw_bridge`, `withdraw_bridge_finite`: passing to the catalogue `C \ Y` and asking
   `C \ Y ∈ Dset (C \ Y) a` is exactly the release's withdrawal `Excludes (C \ Y)`, and (finite `C`)
-  is B005's `withdraw_survives_iff` read through `mem_min_Dset_iff_isSupport`.
+  is the withdrawal criterion `Corpus.Withdrawal.exclusion_survives_iff_finite` read through `mem_min_Dset_iff_isSupport`.
 * `Hstar`: a common weakening of both hypotheses of T2(d); `Min_D_eq_of_Hstar`.
 * `Uinf_neither_but_eq`: equality of minimal families holds in a model where neither stated hypothesis
   holds (so "fails without both" can only mean "can fail").
@@ -19,6 +19,7 @@ open Corpus.Withdrawal.LabelLoss (Prem Prem.q R Resp prem)
 namespace B006.CriticGrounds
 
 open Organization.Incidence Cascade.Support B005.MeetFutures B006.Grounds
+open Corpus.Withdrawal (IsGround Grounds MinComplete not_isGround_infSets)
 
 section Bridge
 variable {M A P' : Type} (R : M → A → Prop) (base : Set M) (prem : P' → M → Prop)
@@ -30,8 +31,8 @@ theorem withdraw_bridge (C Y : Set P') (a : A) :
 
 theorem withdraw_bridge_finite [DecidableEq P'] (C : Finset P') (Y : Set P') (a : A) :
     (↑C \ Y) ∈ Dset R base prem (↑C \ Y) a ↔
-      ∃ S ∈ Min (Dset R base prem ↑C a) ↑C, Disjoint S Y := by
-  rw [withdraw_bridge, B005.WithdrawalSurvival.withdraw_survives_iff]
+      ∃ S ∈ Grounds (Dset R base prem ↑C a) ↑C, Disjoint S Y := by
+  rw [withdraw_bridge, Corpus.Withdrawal.exclusion_survives_iff_finite C.finite_toSet]
   simp only [mem_min_Dset_iff_isSupport]
 
 end Bridge
@@ -42,7 +43,7 @@ variable {M A P' : Type} {R : M → A → Prop} {base : Set M} {prem : P' → M 
 variable (R base prem C) in
 /-- Every warranting `T ⊆ C` contains some per-response minimal ground. -/
 def Hstar : Prop :=
-  ∀ T ⊆ C, T ∈ D R base prem C → ∃ N ∈ ⋃ a, Min (Dset R base prem C a) C, N ⊆ T
+  ∀ T ⊆ C, T ∈ D R base prem C → ∃ N ∈ ⋃ a, Grounds (Dset R base prem C a) C, N ⊆ T
 
 theorem Hstar_of_minComplete (hc : MinComplete (D R base prem C) C) : Hstar R base prem C := by
   intro T hT hTD
@@ -56,7 +57,7 @@ theorem Hstar_of_each (hc : ∀ a, MinComplete (Dset R base prem C a) C) : Hstar
   exact ⟨N, Set.mem_iUnion.2 ⟨a, hNT.trans hT, hN⟩, hNT⟩
 
 theorem Min_D_eq_of_Hstar (h : Hstar R base prem C) :
-    Min (D R base prem C) C = Min (⋃ a, Min (Dset R base prem C a) C) C := by
+    Grounds (D R base prem C) C = Grounds (⋃ a, Grounds (Dset R base prem C a) C) C := by
   refine Set.Subset.antisymm Min_D_subset_Min_union ?_
   rintro S ⟨hSC, hSU, hmin⟩
   obtain ⟨a, haS⟩ := Set.mem_iUnion.1 hSU
@@ -67,7 +68,7 @@ theorem Min_D_eq_of_Hstar (h : Hstar R base prem C) :
 /-- `Hstar` is exactly labelled recovery of `D` from the per-response minimal grounds. -/
 theorem Hstar_iff_labelled_recovery :
     Hstar R base prem C ↔ ∀ S ⊆ C,
-      (S ∈ D R base prem C ↔ ∃ a, ∃ N ∈ Min (Dset R base prem C a) C, N ⊆ S) := by
+      (S ∈ D R base prem C ↔ ∃ a, ∃ N ∈ Grounds (Dset R base prem C a) C, N ⊆ S) := by
   constructor
   · intro h S hSC
     refine ⟨fun hS => ?_, fun ⟨a, N, hN, hNS⟩ => mem_D.2 ⟨a, Dset_upward hNS hSC hN.2.1⟩⟩
@@ -86,18 +87,18 @@ theorem Uinf_neither_but_eq :
     ¬ MinComplete (D rR (rBase Uinf) rPrem Set.univ) Set.univ ∧
       ¬ (∀ a, MinComplete (Dset rR (rBase Uinf) rPrem Set.univ a) Set.univ) ∧
       ¬ Hstar rR (rBase Uinf) rPrem Set.univ ∧
-      Min (D rR (rBase Uinf) rPrem Set.univ) Set.univ =
-        Min (⋃ a, Min (Dset rR (rBase Uinf) rPrem Set.univ a) Set.univ) Set.univ := by
+      Grounds (D rR (rBase Uinf) rPrem Set.univ) Set.univ =
+        Grounds (⋃ a, Grounds (Dset rR (rBase Uinf) rPrem Set.univ a) Set.univ) Set.univ := by
   obtain ⟨-, h1, h2, hU, -, hrec⟩ := recovery_fails_infinite
   refine ⟨fun hc => hrec (recovers_of_minComplete hc), fun hc => ?_, fun h => ?_, h1.trans h2.symm⟩
   · obtain ⟨N, -, hN⟩ := hc () Set.univ subset_rfl
       (by rw [realize_Dset_univ Uinf Uinf_upper]; exact Set.infinite_univ)
     rw [realize_Dset_univ Uinf Uinf_upper] at hN
-    exact not_isMinU_infSets N hN
+    exact not_isGround_infSets N hN
   · obtain ⟨N, hN, -⟩ := h Set.univ subset_rfl hU
     obtain ⟨a, ha⟩ := Set.mem_iUnion.1 hN
     rw [realize_Dset_univ Uinf Uinf_upper] at ha
-    exact not_isMinU_infSets N ha.2
+    exact not_isGround_infSets N ha.2
 
 /-- `none ↦` sets containing some tail; `some n ↦` sets containing the tail `[n, ∞)`. -/
 def Uh : Option ℕ → Set (Set ℕ)
@@ -113,11 +114,11 @@ theorem Uh_upper : ∀ a, IsUpperSet (Uh a) := by
 theorem Uh_Dset (a : Option ℕ) : Dset rR (rBase Uh) rPrem Set.univ a = Uh a :=
   realize_Dset_univ Uh Uh_upper a
 
-theorem Uh_tail_min (n : ℕ) : IsMinU (Uh (some n)) (Set.Ici n) :=
+theorem Uh_tail_min (n : ℕ) : IsGround (Uh (some n)) (Set.Ici n) :=
   ⟨show Set.Ici n ⊆ Set.Ici n from subset_rfl, fun V hV hVU => (Set.ssubset_iff_subset_ne.1 hV).2
     (Set.Subset.antisymm hV.subset hVU)⟩
 
-theorem Uh_none_noMin (S : Set ℕ) : ¬ IsMinU (Uh none) S := by
+theorem Uh_none_noMin (S : Set ℕ) : ¬ IsGround (Uh none) S := by
   rintro ⟨⟨n, hn⟩, hmin⟩
   have hnS : n ∈ S := hn (Set.mem_Ici.2 le_rfl)
   apply hmin (S \ {n}) (Set.sdiff_singleton_ssubset.2 hnS)

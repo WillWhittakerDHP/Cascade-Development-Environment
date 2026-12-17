@@ -23,6 +23,7 @@ Research Lean, not adopted. Build 1.0.1+lean4.36.0.
 namespace B007.CriticGroundsReview
 
 open Organization.Incidence Cascade.Support B005.MeetFutures B006.Grounds B006.CriticGrounds
+open Corpus.Withdrawal (Grounds MinComplete minComplete_of_finite infSets not_isGround_infSets grounds_infSets)
 
 section Withdraw
 variable {M A P' : Type} {R : M → A → Prop} {base : Set M} {prem : P' → M → Prop}
@@ -36,7 +37,7 @@ theorem truncate_D {C C' : Set P'} (hC : C' ⊆ C) (S : Set P') :
 `Y`, under `MinComplete D C`. -/
 theorem withdraw_resolves_iff_of_minComplete {C : Set P'} (Y : Set P')
     (hc : MinComplete (D R base prem C) C) :
-    C \ Y ∈ D R base prem (C \ Y) ↔ ∃ S ∈ Min (D R base prem C) C, Disjoint S Y := by
+    C \ Y ∈ D R base prem (C \ Y) ↔ ∃ S ∈ Grounds (D R base prem C) C, Disjoint S Y := by
   rw [truncate_D Set.sdiff_subset]
   constructor
   · rintro ⟨-, h⟩
@@ -48,7 +49,7 @@ theorem withdraw_resolves_iff_of_minComplete {C : Set P'} (Y : Set P')
       Set.sdiff_subset hSD⟩
 
 theorem withdraw_resolves_iff_finite {C : Set P'} (hC : C.Finite) (Y : Set P') :
-    C \ Y ∈ D R base prem (C \ Y) ↔ ∃ S ∈ Min (D R base prem C) C, Disjoint S Y :=
+    C \ Y ∈ D R base prem (C \ Y) ↔ ∃ S ∈ Grounds (D R base prem C) C, Disjoint S Y :=
   withdraw_resolves_iff_of_minComplete Y (minComplete_of_finite _ hC)
 
 end Withdraw
@@ -57,7 +58,7 @@ end Withdraw
 resolution, but there is no minimal resolving ground at all. -/
 theorem withdraw_resolves_fails_infinite :
     (Set.univ \ ∅ : Set ℕ) ∈ D rR (rBase Uinf) rPrem (Set.univ \ ∅) ∧
-      ¬ ∃ S ∈ Min (D rR (rBase Uinf) rPrem Set.univ) Set.univ, Disjoint S (∅ : Set ℕ) := by
+      ¬ ∃ S ∈ Grounds (D rR (rBase Uinf) rPrem Set.univ) Set.univ, Disjoint S (∅ : Set ℕ) := by
   obtain ⟨-, hmin, -, hU, -, -⟩ := recovery_fails_infinite
   refine ⟨by simpa using hU, ?_⟩
   rintro ⟨S, hS, -⟩
@@ -95,18 +96,18 @@ theorem Dset_Rinf (a : Unit) : Dset Rinf Set.univ premN Set.univ a = infSets := 
 catalogue: equal labelled minimal families (both empty), `Rnil` per-answer MinComplete, yet
 `up` differs at `S = univ`. -/
 theorem minDset_eq_needs_minComplete :
-    (∀ a, Min (Dset Rinf Set.univ premN Set.univ a) Set.univ =
-        Min (Dset Rnil Set.univ premN Set.univ a) Set.univ) ∧
+    (∀ a, Grounds (Dset Rinf Set.univ premN Set.univ a) Set.univ =
+        Grounds (Dset Rnil Set.univ premN Set.univ a) Set.univ) ∧
       (∀ a, MinComplete (Dset Rnil Set.univ premN Set.univ a) Set.univ) ∧
       ¬ (∀ a, MinComplete (Dset Rinf Set.univ premN Set.univ a) Set.univ) ∧
       up Rinf (fam Set.univ premN Set.univ) ≠ up Rnil (fam Set.univ premN Set.univ) := by
   refine ⟨fun a => ?_, fun a T _ hT => ?_, fun hc => ?_, fun h => ?_⟩
-  · rw [Dset_Rinf, Dset_Rnil, min_infSets]
+  · rw [Dset_Rinf, Dset_Rnil, grounds_infSets]
     ext S; exact ⟨fun h => h.elim, fun h => h.2.1⟩
   · rw [Dset_Rnil] at hT; exact hT.elim
   · obtain ⟨N, -, hN⟩ := hc () Set.univ subset_rfl (by rw [Dset_Rinf]; exact Set.infinite_univ)
     rw [Dset_Rinf] at hN
-    exact not_isMinU_infSets N hN
+    exact not_isGround_infSets N hN
   · have h1 : () ∈ up Rinf (fam Set.univ premN Set.univ) := (up_Rinf _).2 Set.infinite_univ
     rw [h] at h1
     exact h1 (self_mem_fam _)
