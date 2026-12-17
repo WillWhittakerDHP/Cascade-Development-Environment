@@ -1,0 +1,99 @@
+{
+ "base": "0c71050092f5924db34fa2cdb31a9f539bc1e49f",
+ "build": {
+  "after": {
+   "blocked": 42,
+   "failed": 22,
+   "ok": 695
+  },
+  "after_files": 759,
+  "before_files": 767,
+  "before_ok": 698
+ },
+ "declarations": {
+  "after": 15269,
+  "before": 15694,
+  "by_kind_after": {
+   "abbrev": 227,
+   "definition": 4661,
+   "inductive": 182,
+   "instance": 138,
+   "opaque": 4,
+   "structure": 89,
+   "theorem": 9968
+  },
+  "by_kind_before": {
+   "abbrev": 233,
+   "definition": 4962,
+   "inductive": 196,
+   "instance": 168,
+   "opaque": 4,
+   "structure": 106,
+   "theorem": 10025
+  },
+  "files_that_compiled_before_and_not_now": [],
+  "in_files_compiling_both_times_or_removed": {
+   "after": 15026,
+   "before": 15694
+  },
+  "in_files_that_compile_only_now": {
+   "declarations": 243,
+   "files": [
+    "Research/DeliveryBearerLocation.lean",
+    "Research/DivisionSelection.lean",
+    "Research/DivisionSelectionCritique.lean",
+    "Research/DutyDivision.lean",
+    "Research/DutyDivisionCritique.lean"
+   ]
+  }
+ },
+ "deleted_names_still_written": {
+  "in_files_that_compile": 22,
+  "only_in_files_that_do_not_compile": 0
+ },
+ "digests_shared_by_several_declarations": {
+  "after": 431,
+  "before": 930
+ },
+ "files": {
+  "after": 759,
+  "before": 767,
+  "removed_that_held_declarations": [
+   "A009/Characterize.lean",
+   "B1B91/Gate.lean",
+   "B1B91/PointDetermination.lean",
+   "COMMISSIONS/CE-02/preserved/a02-recovery/RESEARCH/A02Recovery/WithdrawalDepth.lean",
+   "RECOVERIES/RR-14/PointQuestion.lean",
+   "RECOVERIES/RelevancePilot/Realize.lean",
+   "Research/B059/Redundant.lean",
+   "Research/Organized/A08Excerpts.lean"
+  ]
+ },
+ "ledgers": {
+  "research-copies-1": {
+   "declarations_deleted": 466,
+   "families_merged": 406,
+   "files_removed": 6
+  },
+  "research-copies-2": {
+   "declarations_deleted": 139,
+   "families_merged": 124,
+   "files_removed": 2
+  },
+  "research-copies-3": {
+   "declarations_deleted": 64,
+   "families_merged": 64,
+   "files_removed": 0
+  }
+ },
+ "lines": {
+  "after": 233454,
+  "before": 236442
+ },
+ "names": {
+  "declared_before_and_nowhere_now": 512,
+  "declared_in_fewer_files_now": 149,
+  "new": 233
+ },
+ "schema": "CASCADE-CONSOLIDATION-ACCOUNT-1"
+}

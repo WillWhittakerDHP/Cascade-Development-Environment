@@ -1,0 +1,207 @@
+#!/usr/bin/env python3
+"""Before and after (CE-36): what the consolidation removed from the successor tree, over the fixed population.
+
+    account.py snapshot [--dump DIR] --out FILE     the written declarations of the tree, per file, with digests
+    account.py report --before FILE [--base REV]    ACCOUNT.md and account.json from the current dump and tree
+
+`baseline.declarations.json` is the snapshot of the tree as first assembled (commit `--base`, default the commit
+that added it).  The report compares it with the current dump (`finder.py dump` first): files, lines,
+declarations by kind, the duplicate groups that remain, every name that is no longer declared anywhere, where a
+deleted name is still mentioned, and the build.  Rerun it at any commit to see the residue.
+"""
+import argparse
+import collections
+import json
+import os
+import pathlib
+import re
+import subprocess
+import sys
+
+HERE = pathlib.Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE))
+import tree  # noqa: E402
+
+DATA = pathlib.Path(os.environ.get("CASCADE_CONSOLIDATION_DATA", pathlib.Path.home() / ".cascade" / "consolidation"))
+PREFIX = "CascadeMemory/Successor/"
+IDENT = re.compile(r"(?<![\w.'»])[^\W\d][\w'!?]*(?:\.[^\W\d][\w'!?]*)*")
+PRIVATE = re.compile(r"^_private\..*?\.0\.")
+
+
+def snapshot(dump):
+    import families
+    an = families.Analysis(dump)
+    pop = an.pop
+    files = collections.defaultdict(list)
+    groups = collections.Counter()
+    for d in pop.decls:
+        if not an.top(d):
+            continue
+        tier = pop.tier[d["unit"]]
+        if tier == "maintained":
+            continue
+        dig = an.B.dig[d["i"]]
+        if d["kind"] in families.DEF_KINDS | {"theorem"}:
+            groups[dig] += 1
+        if tier == "research":
+            files[pop.file[d["unit"]][len(PREFIX):]].append([PRIVATE.sub("", d["name"]), d["kind"], dig])
+    research_digs = {row[2] for rows in files.values() for row in rows}
+    return {"schema": "CASCADE-CONSOLIDATION-DECLARATIONS-1",
+            "units": {t: sum(1 for u in pop.unit_ids if pop.units[u]["tier"] == t) for t in ("foundation", "maintained", "research")},
+            "files": {k: sorted(v) for k, v in sorted(files.items())},
+            "shared_digests": sorted(d for d, n in groups.items() if n > 1 and d in research_digs)}
+
+
+def tree_stats(rev=None):
+    """(files, lines) of the successor tree at a revision, or of the working tree."""
+    if rev is None:
+        files = tree.files()
+        return len(files), sum((tree.ROOT / f).read_text(encoding="utf-8").count("\n") for f in files)
+    out = subprocess.run(["git", "ls-tree", "-r", "--name-only", rev, "--", PREFIX], capture_output=True, text=True,
+                         cwd=tree.REPO, check=True).stdout.split("\n")
+    names = [n for n in out if n.endswith(".lean")]
+    lines = 0
+    for n in names:
+        lines += subprocess.run(["git", "show", f"{rev}:{n}"], capture_output=True, cwd=tree.REPO, check=True).stdout.count(b"\n")
+    return len(names), lines
+
+
+def kinds(snap):
+    return collections.Counter(row[1] for rows in snap["files"].values() for row in rows)
+
+
+def report(before, base, out_dir):
+    now = snapshot(DATA / "dump")
+    b_names = collections.defaultdict(set)
+    for f, rows in before["files"].items():
+        for name, kind, dig in rows:
+            b_names[name].add((f, kind, dig))
+    n_names = collections.defaultdict(set)
+    for f, rows in now["files"].items():
+        for name, kind, dig in rows:
+            n_names[name].add((f, kind, dig))
+    b_count = sum(len(v) for v in before["files"].values())
+    n_count = sum(len(v) for v in now["files"].values())
+    newly = sorted(f for f in now["files"] if f not in before["files"])        # did not compile then, compile now
+    newly_count = sum(len(now["files"][f]) for f in newly)
+    status = json.loads((tree.OUT / "STATUS.json").read_text()) if (tree.OUT / "STATUS.json").is_file() else {}
+    lost = sorted(f for f in before["files"] if (tree.ROOT / f).is_file() and not status.get(f, {}).get("ok"))
+    same_b = sum(len(v) for f, v in before["files"].items() if f not in lost)
+    same_n = n_count - newly_count
+    gone_names = sorted(n for n in b_names if n not in n_names)
+    fewer = sorted(n for n in b_names if n in n_names and len(n_names[n]) < len(b_names[n]))
+    new_names = sorted(n for n in n_names if n not in b_names)
+    # where a name that is declared nowhere any more is still written
+    words = collections.defaultdict(set)
+    for rel in tree.files():
+        for tok in set(IDENT.findall((tree.ROOT / rel).read_text(encoding="utf-8"))):
+            parts = tok.split(".")
+            for k in range(2, len(parts) + 1):
+                words[".".join(parts[:k])].add(rel)
+    not_read = {rel for rel in tree.files() if not status.get(rel, {}).get("ok")}
+    lingering = {n: sorted(words[n]) for n in gone_names if "." in n and n in words}
+    lingering_compiling = {n: [f for f in fs if f not in not_read] for n, fs in lingering.items()}
+    lingering_compiling = {n: fs for n, fs in lingering_compiling.items() if fs}
+    bf, bl = tree_stats(base)
+    nf, nl = tree_stats(None)
+    b_status = json.loads((HERE / "baseline.build.json").read_text())
+    b_ok = b_status.get("counts", {}).get("ok")
+    state = collections.Counter(row.get("state", "ok" if row.get("ok") else "failed") for rel, row in status.items()
+                                if (tree.ROOT / rel).is_file())
+    removed_files = sorted(f for f in before["files"] if not (tree.ROOT / f).is_file())
+    ledgers = {}
+    for p in sorted((HERE / "ledger").glob("*.json")):
+        doc = json.loads(p.read_text())
+        if "result" in doc:
+            ledgers[p.stem] = {"declarations_deleted": doc["result"]["declarations_deleted"],
+                               "families_merged": doc["result"]["families_merged"],
+                               "files_removed": len(doc["result"]["files_removed"])}
+        elif "entries" in doc:
+            ledgers[p.stem] = dict(collections.Counter(e.get("decision", "?") for e in doc["entries"]))
+    doc = {
+        "schema": "CASCADE-CONSOLIDATION-ACCOUNT-1",
+        "base": base,
+        "files": {"before": bf, "after": nf, "removed_that_held_declarations": removed_files},
+        "lines": {"before": bl, "after": nl},
+        "declarations": {"before": b_count, "after": n_count,
+                         "in_files_compiling_both_times_or_removed": {"before": same_b, "after": same_n},
+                         "in_files_that_compile_only_now": {"files": newly, "declarations": newly_count},
+                         "files_that_compiled_before_and_not_now": lost,
+                         "by_kind_before": dict(kinds(before)),
+                         "by_kind_after": dict(kinds(now))},
+        "names": {"declared_before_and_nowhere_now": len(gone_names), "declared_in_fewer_files_now": len(fewer),
+                  "new": len(new_names)},
+        "digests_shared_by_several_declarations": {"before": len(before["shared_digests"]),
+                                                   "after": len(now["shared_digests"])},
+        "deleted_names_still_written": {"in_files_that_compile": len(lingering_compiling),
+                                        "only_in_files_that_do_not_compile": len(lingering) - len(lingering_compiling)},
+        "build": {"before_ok": b_ok, "before_files": bf, "after": dict(state), "after_files": nf},
+        "ledgers": ledgers,
+    }
+    (out_dir / "account.json").write_text(json.dumps(doc, indent=1, sort_keys=True) + "\n")
+    (out_dir / "account.names.json").write_text(json.dumps(
+        {"declared_before_and_nowhere_now": gone_names, "declared_in_fewer_files_now": fewer, "new": new_names,
+         "still_written": lingering}, indent=0, sort_keys=True) + "\n")
+    kb, kn = kinds(before), kinds(now)
+    rows = "\n".join(f"| {k} | {kb.get(k, 0)} | {kn.get(k, 0)} | {kn.get(k, 0) - kb.get(k, 0):+d} |"
+                     for k in sorted(set(kb) | set(kn)))
+    led = "\n".join(f"| `{k}` | {json.dumps(v)} |" for k, v in ledgers.items())
+    md = f"""# Before and after (CE-36)
+
+Population: the successor tree as first assembled (commit `{base[:12]}`: {bf} research Lean files, pinned in
+`population.json`) against the tree now. Written declarations are those of files that compile; generated
+declarations are not counted. Regenerate with `finder.py dump && account.py report --before baseline.declarations.json`.
+
+| | before | now | change |
+|---|---:|---:|---:|
+| Lean files in the tree | {bf} | {nf} | {nf - bf:+d} |
+| lines | {bl} | {nl} | {nl - bl:+d} |
+| written declarations, in the files that compiled before (kept or removed) | {same_b} | {same_n} | {same_n - same_b:+d} |
+| written declarations, in {len(newly)} files that compile only now | — | {newly_count} | |
+| digests carried by several declarations (a duplicate still to settle or a recorded coincidence) | {len(before["shared_digests"])} | {len(now["shared_digests"])} | {len(now["shared_digests"]) - len(before["shared_digests"]):+d} |
+| files that compile | {b_ok} of {bf} | {state.get("ok", 0)} of {nf} | |
+
+Declarations by kind:
+
+| kind | before | now | change |
+|---|---:|---:|---:|
+{rows}
+
+Files that compiled before and do not now: {len(lost)}{(" (" + ", ".join(lost[:5]) + ")") if lost else ""}.
+
+Names: {len(gone_names)} names declared before are declared nowhere now; {len(fewer)} more are declared in fewer
+files than before (copies under one name merged); {len(new_names)} names are new (a characterization restated
+against a survivor, or a renamed declaration). A deleted name is still written in {len(lingering_compiling)}
+places in compiling files and {len(lingering) - len(lingering_compiling)} only in files that do not compile
+(`account.names.json`, `still_written`).
+
+Runs and engineers (`ledger/`):
+
+| ledger | result |
+|---|---|
+{led}
+"""
+    (out_dir / "ACCOUNT.md").write_text(md)
+    print(md)
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    sub = ap.add_subparsers(dest="cmd", required=True)
+    sp = sub.add_parser("snapshot"); sp.add_argument("--dump"); sp.add_argument("--out", required=True)
+    rp = sub.add_parser("report"); rp.add_argument("--before", required=True); rp.add_argument("--base")
+    a = ap.parse_args(argv)
+    if a.cmd == "snapshot":
+        doc = snapshot(pathlib.Path(a.dump) if a.dump else DATA / "dump")
+        pathlib.Path(a.out).write_text(json.dumps(doc, separators=(",", ":"), sort_keys=True) + "\n")
+        print(json.dumps({"files": len(doc["files"]), "declarations": sum(len(v) for v in doc["files"].values()),
+                          "shared_digests": len(doc["shared_digests"])}))
+        return 0
+    before = json.loads(pathlib.Path(a.before).read_text())
+    base = a.base or "0c710500"
+    report(before, base, HERE)
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
