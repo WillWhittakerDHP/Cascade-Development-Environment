@@ -49,12 +49,33 @@ candidate removed or reshaped, the research files that used it, and what they us
 - The wording "merged on the foundation candidate, which is not adopted; this dump reads the released
   foundation" in `residuals.json` comes from `account.py` and is wrong for this dump, which reads the candidate.
   The four families so labelled are pairs the candidate keeps on purpose (see `families-candidate.json`).
-- One family reads `blocked` (E-e609d0f3bbcc0470, `coarsestStableRefinement` and `omegaApprox` of
-  `COMMISSIONS/LIB-P01/CascadeCompanion/Refinement.lean`). The 1.0.1 account keeps the pair as a justified
-  difference (specification and computation) with a Mathlib lead "not done"; `ledger/s2-f-verdict.json` then
-  records that lead as blocked for the foundation, because both members are research files. Nothing was changed
-  in that file on this branch: the standing is the ledgers', and the restatement of the definition through
-  `OrderHom.gfp` is open.
+- When the local run below was pinned, one family read `blocked` (E-e609d0f3bbcc0470, `coarsestStableRefinement`
+  and `omegaApprox` of `COMMISSIONS/LIB-P01/CascadeCompanion/Refinement.lean`) and four read "merged on the
+  foundation candidate". Both readings came from the ledgers, not from the tree, and both are settled since:
+  the first is a justified difference (specification and bounded procedure with a conditional connecting theorem;
+  restating the kernel through `OrderHom.gfp` is an exposition lead, `ledger/s2-f-verdict.json`), and the four are
+  the specification/implementation pairs the candidate keeps on purpose (`ledger/s2-lead-candidate.json`).
+  `RESIDUALS.md`, `residuals.json` and `comparison.json` in this directory are the local run as it was;
+  `server/` holds the run after both.
+
+## The run on the research server
+
+`server/` is the whole-tree run of [the consolidation routine](../README.md#the-consolidation-routine) against
+the same candidate, compiled inside Lab workspace `eng-ce36-s2c` ([how](../README.md#building-against-a-candidate-foundation)):
+
+| | |
+|---|---|
+| candidate build | `candidate-75d6f44378cd-f89b215b82819151` (`server/CANDIDATE.json`: Cascade `75d6f443…`, source digest `b67b0aaa…`, on the packages of build `1.0.1+lean4.36.0-1657eb89fad5eb75`) |
+| tree | this branch at `48af2c1112adf64ae74fdf5bbbd9ad696863702a` |
+| call | `candidate.py run --commit 75d6f443… -- consolidate.py apply --whole-tree --label ce36-s2-integration --commission CE-36 --base-stats … --expect-build candidate-75d6f44378cd-f89b215b82819151` |
+| result | `server/routine-result.json`: 812 modules, 770 compile, the 4 negative controls fail as recorded, 38 files are declared history; no supported merge; 314 families, all settled; **clean** |
+| account | `server/ACCOUNT.md`, `server/account.json`, `server/RESIDUALS.md`, `server/residuals.json` |
+| index | `server/index/META.json` and `REPORT.md` (the index's data files are not committed: they describe a foundation nobody has adopted; the call above writes them again under `.work/candidate/<commit>/index`) |
+
+The routine's count is of the tree and the maintained corpus. The pinned files outside the tree are read by the
+finder and not counted by that verdict: against the candidate `Inherited/A001/LiftAlgebra.lean`,
+`Inherited/A001/RegionRoute.lean` and `bridges/B007Bridge.lean` do not compile (`server/index/REPORT.md`,
+"maintained:failed 3"); the first two compile against release 1.0.1.
 
 ## Running it again
 
