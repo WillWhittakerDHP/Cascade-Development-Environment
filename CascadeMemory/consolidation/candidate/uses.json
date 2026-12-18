@@ -1,70 +1,65 @@
 {
- "foundation": "portable-fc6ba8f61e8adb7c7b658981bf8d318d2bc67e264c4f56724a836f8b4254ceb3",
+ "foundation": "portable-2ddee9377aa336fcd7866c4ee1d4f35a5c0d49d7bf56d42306217d668e781ba9",
  "users": {
   "syntax": {},
   "verdict": {
    "CascadeMemory/Successor/B1A01/Refusal.lean": [
-    "Cascade.Reference.semanticAnswerA",
-    "Cascade.Verdict.ofPoss"
+    "Cascade.Verdict.ofPoss",
+    "Cascade.Verdict.ofPossible"
    ],
    "CascadeMemory/Successor/B1A01/RefusalConstraint.lean": [
-    "Cascade.Reference.semanticAnswerA",
-    "Cascade.Verdict.ofPoss"
+    "Cascade.Verdict.ofPossible"
    ],
    "CascadeMemory/Successor/B1A01/Tokens.lean": [
-    "Cascade.Reference.semanticAnswerA",
-    "Cascade.Verdict.ofPoss"
+    "Cascade.Verdict.ofPoss",
+    "Cascade.Verdict.ofPossible"
    ],
    "CascadeMemory/Successor/COMMISSIONS/B1-A05/AlternativeSlots.lean": [
-    "Cascade.Answer.Readings.Space.verdict",
-    "Form.Joint.JInput.jVerdict"
+    "Cascade.Verdict.ofPossible"
    ],
    "CascadeMemory/Successor/COMMISSIONS/CE-02/preserved/formal-adjacency/Research/Adjacency/Separation.lean": [
     "Cascade.semanticAnswer"
    ],
    "CascadeMemory/Successor/COMMISSIONS/CE-02/preserved/formal-placed-exists/Research/PlacedExists.lean": [
-    "Cascade.Reference.semanticAnswerOver",
-    "Cascade.Verdict.ofPoss"
+    "Cascade.Verdict.ofPoss",
+    "Cascade.Verdict.ofPossible"
    ],
    "CascadeMemory/Successor/Critic/B1A01Critic.lean": [
-    "Cascade.Reference.semanticAnswerA",
-    "Cascade.Verdict.ofPoss"
+    "Cascade.Verdict.ofPoss",
+    "Cascade.Verdict.ofPossible"
    ],
    "CascadeMemory/Successor/RECOVERIES/B1-A04/Critic1.lean": [
     "Cascade.Language.Listed.verdict"
    ],
    "CascadeMemory/Successor/RECOVERIES/RR-09/Landing.lean": [
-    "Cascade.Reference.semanticAnswerA",
-    "Cascade.Reference.semanticAnswerOver",
+    "Cascade.Verdict.ofPossible",
     "Cascade.semanticAnswer"
    ],
    "CascadeMemory/Successor/RECOVERIES/RR-93/critic-1/FidelityChecks.lean": [
-    "Cascade.Answer.Readings.Space.verdict"
+    "Cascade.Verdict.ofPossible"
    ],
    "CascadeMemory/Successor/RECOVERIES/register-recovery/lean/RegisterRecovery/Renaming.lean": [
-    "Cascade.Reference.semanticAnswerA",
-    "Cascade.Verdict.ofPoss"
+    "Cascade.Verdict.ofPossible"
    ],
    "CascadeMemory/Successor/RECOVERIES/register-recovery/lean/RegisterRecovery/RenamingOrg.lean": [
-    "Cascade.Reference.semanticAnswerA",
+    "Cascade.Verdict.ofPossible",
     "Cascade.semanticAnswer"
    ],
    "CascadeMemory/Successor/Research/A002/CallLocality.lean": [
-    "Cascade.Reference.semanticAnswerA",
-    "Cascade.Verdict.ofPoss",
+    "Cascade.Verdict.ofPossible",
     "Cascade.semanticAnswer"
    ],
    "CascadeMemory/Successor/Research/A002/Converse.lean": [
-    "Cascade.Reference.semanticAnswerA",
     "Cascade.Verdict.ofPoss",
+    "Cascade.Verdict.ofPossible",
     "Cascade.semanticAnswer"
    ],
    "CascadeMemory/Successor/Research/A002/Exact.lean": [
-    "Cascade.Reference.semanticAnswerA",
+    "Cascade.Verdict.ofPossible",
     "Cascade.semanticAnswer"
    ],
    "CascadeMemory/Successor/Research/A002/Prefix.lean": [
-    "Cascade.Reference.semanticAnswerA",
+    "Cascade.Verdict.ofPossible",
     "Cascade.semanticAnswer"
    ],
    "CascadeMemory/Successor/Research/A004/SuppliedLandingHeader.lean": [
@@ -74,16 +69,15 @@
     "Cascade.semanticAnswer"
    ],
    "CascadeMemory/Successor/Research/A005/Transfer.lean": [
-    "Cascade.Reference.semanticAnswerA",
-    "Cascade.Verdict.ofPoss"
+    "Cascade.Verdict.ofPoss",
+    "Cascade.Verdict.ofPossible"
    ],
    "CascadeMemory/Successor/Research/B1A06/ScopeInstances.lean": [
     "Cascade.Language.Question.verdict",
-    "Cascade.Reference.semanticAnswerOver",
-    "Cascade.Verdict.ofPoss"
+    "Cascade.Verdict.ofPossible"
    ],
    "CascadeMemory/Successor/Research/PartialClassification/ReadProfile.lean": [
-    "Cascade.Reference.semanticAnswerA",
+    "Cascade.Verdict.ofPossible",
     "Cascade.semanticAnswer"
    ],
    "CascadeMemory/Successor/Research/RR13/ScopeBridge.lean": [
@@ -122,22 +116,10 @@
  },
  "verdict_definitions": [
   "Cascade.Alternatives.semanticAnswerF",
-  "Cascade.Answer.Readings.Space.possibleVerdict",
-  "Cascade.Answer.Readings.Space.verdict",
-  "Cascade.Answer.standinCandidatesVerdict",
-  "Cascade.Answer.standinVerdict",
   "Cascade.Answer.statusSem",
-  "Cascade.Correspondence.Incomplete.ofField",
   "Cascade.Language.Listed.verdict",
   "Cascade.Language.Question.verdict",
-  "Cascade.Reference.semanticAnswerA",
-  "Cascade.Reference.semanticAnswerOver",
-  "Cascade.semanticAnswer",
-  "Form.Joint.JInput.jVerdict",
-  "Form.LeafClaim.JLeafClaim.jpVerdict",
-  "Form.LeafClaim.PQ.verdict",
-  "Form.LeafClaim.lVerdict",
-  "Form.Pres.qVerdict",
-  "Prep.rSemanticAnswer"
+  "Cascade.Verdict.ofPossible",
+  "Cascade.semanticAnswer"
  ]
 }

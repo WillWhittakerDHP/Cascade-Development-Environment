@@ -1,5 +1,5 @@
 {
- "what": "the families that CascadeMemory/consolidation/residuals.json as committed on PR #463 at f53ecb8b: the account made at 3f20db4e against release 1.0.1, not yet recomputed for f53ecb8b marks 'merged on the foundation candidate', each as disappeared, shrunk or standing in this run",
+ "what": "the families that CascadeMemory/consolidation/residuals.json as committed on PR #463 at a83548d5 (against release 1.0.1) marks 'merged on the foundation candidate', each as disappeared, shrunk or standing in this run",
  "totals": {
   "disappeared": 102,
   "shrunk": 2,
@@ -857,11 +857,10 @@
    ],
    "outcome": "disappeared",
    "members_gone": [
+    "Cascade.Examples.Supplied.verdictOver_of",
     "Cascade.Examples.SuppliedLanding.verdictOver_of"
    ],
-   "members_alive": [
-    "Cascade.Examples.Supplied.verdictOver_of"
-   ],
+   "members_alive": [],
    "same_id_members_now": null,
    "other_families_relating_members": []
   },
@@ -1079,11 +1078,10 @@
    ],
    "outcome": "disappeared",
    "members_gone": [
+    "Cascade.Examples.Supplied.verdict_of",
     "Cascade.Examples.SuppliedLanding.verdict_of"
    ],
-   "members_alive": [
-    "Cascade.Examples.Supplied.verdict_of"
-   ],
+   "members_alive": [],
    "same_id_members_now": null,
    "other_families_relating_members": []
   },
@@ -1246,11 +1244,10 @@
    ],
    "outcome": "disappeared",
    "members_gone": [
-    "Form.Joint.JInput.jVerdictM"
-   ],
-   "members_alive": [
+    "Form.Joint.JInput.jVerdictM",
     "Form.Joint.JInput.jVerdict"
    ],
+   "members_alive": [],
    "same_id_members_now": null,
    "other_families_relating_members": []
   },

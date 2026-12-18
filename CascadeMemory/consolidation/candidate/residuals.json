@@ -1,23 +1,6 @@
 [
 {
 "class": "converse_implications",
-"id": "C-4320524484632d36",
-"member_count": 2,
-"members": [
-{
-"file": "Cascade:NATIVE/LEAN/Cascade/Language/Table.lean",
-"name": "Cascade.Language.mem_subsets"
-},
-{
-"file": "Cascade:NATIVE/LEAN/Cascade/Language/Table.lean",
-"name": "Cascade.Language.sublist_of_mem_subsets"
-}
-],
-"status": "justified-difference",
-"why": "distinct mathematics. mem_subsets and sublist_of_mem_subsets are converse implications with 16 and 8 callers, each by its own recursion. Noticed while examining: Cascade.Language.subsets has the recursion equation of Mathlib's List.sublists' (mem_sublists', length_sublists' are these lemmas and length_subsets). Not merged: subsets is the structurally recursive enumeration that the interval procedures run, and Mathlib's sublists' is implemented through arrays; whether the adopted `decide` proofs survive the exchange was not tested. Listed in the return as a new lead. (p2-foundation)"
-},
-{
-"class": "converse_implications",
 "id": "C-87de968930e122e0",
 "member_count": 2,
 "members": [
@@ -3264,23 +3247,6 @@
 },
 {
 "class": "duplicate_statement",
-"id": "S-11091efe224bea18",
-"member_count": 2,
-"members": [
-{
-"file": "Cascade:NATIVE/LEAN/Cascade/Language/Identifications.lean",
-"name": "Cascade.Language.Completions.TwoLoops.struct_P"
-},
-{
-"file": "Cascade:NATIVE/LEAN/Cascade/Language/Identifications.lean",
-"name": "Cascade.Language.Completions.OneHolder.struct_P"
-}
-],
-"status": "foundation",
-"why": "inside the foundation used by this dump (portable)"
-},
-{
-"class": "duplicate_statement",
 "id": "S-17de261d61cc80ce",
 "member_count": 2,
 "members": [
@@ -3329,6 +3295,27 @@
 ],
 "status": "justified-difference",
 "why": "pinned history: The research members were merged by earlier ledgers (one iff for the RegionRoute pair; the four MatchingHall recovery theorems now sit on the Corpus theorems). The members the finder still reports are in CascadeMemory/Inherited/A001/, the pinned copy that is not edited. Nothing remains in the research tree. (p2-r1)"
+},
+{
+"class": "duplicate_statement",
+"id": "S-1e812e9626d1b427",
+"member_count": 3,
+"members": [
+{
+"file": "Cascade:NATIVE/LEAN/Audit.lean",
+"name": "Audit.aliasAgree"
+},
+{
+"file": "Cascade:NATIVE/LEAN/Audit.lean",
+"name": "Audit.opaqueAgree"
+},
+{
+"file": "Cascade:NATIVE/LEAN/Cascade/Answer/Polar.lean",
+"name": "Cascade.Answer.mentioned_agree"
+}
+],
+"status": "justified-difference",
+"why": "Carried from S-acbe9db2e39b7fd1 (this ledger, second round; before that S-fcaaa3b466ca6bb1, p2-foundation), the same members (Audit.aliasAgree, Audit.opaqueAgree, Cascade.Answer.mentioned_agree) under a new id: the final candidate changed a declaration the members mention (the verdict of an answer set), which changes the finder's digest. The earlier reason stands: distinct mathematics. Audit.aliasAgree and Audit.opaqueAgree are the audit's planted controls: duplicates of mentioned_agree placed so that the audit's route check has something it must detect. Removing them removes the test. (s2-candidate)"
 },
 {
 "class": "duplicate_statement",
@@ -3604,6 +3591,23 @@
 },
 {
 "class": "duplicate_statement",
+"id": "S-8ead2007e5dfd722",
+"member_count": 2,
+"members": [
+{
+"file": "Cascade:NATIVE/LEAN/Cascade/Pipeline.lean",
+"name": "Cascade.Reference.run_eq_semanticAnswer"
+},
+{
+"file": "Cascade:NATIVE/LEAN/Organization/Supplier.lean",
+"name": "Organization.Supplier.run_eq_semanticAnswer_generic"
+}
+],
+"status": "justified-difference",
+"why": "Carried from S-c5a3b6b79122be40 (p2-foundation), the same members (Cascade.Reference.run_eq_semanticAnswer, Organization.Supplier.run_eq_semanticAnswer_generic) under a new id: the final candidate changed a declaration the members mention (the verdict of an answer set), which changes the finder's digest. The earlier reason stands: distinct mathematics. run_eq_semanticAnswer_generic derives the pipeline's correctness through the generic supplier interface, run_eq_semanticAnswer directly; the generic derivation is the evidence that the interface suffices. (s2-candidate)"
+},
+{
+"class": "duplicate_statement",
 "id": "S-8ec9008dc7660432",
 "member_count": 2,
 "members": [
@@ -3761,27 +3765,6 @@
 },
 {
 "class": "duplicate_statement",
-"id": "S-acbe9db2e39b7fd1",
-"member_count": 3,
-"members": [
-{
-"file": "Cascade:NATIVE/LEAN/Audit.lean",
-"name": "Audit.aliasAgree"
-},
-{
-"file": "Cascade:NATIVE/LEAN/Audit.lean",
-"name": "Audit.opaqueAgree"
-},
-{
-"file": "Cascade:NATIVE/LEAN/Cascade/Answer/Polar.lean",
-"name": "Cascade.Answer.mentioned_agree"
-}
-],
-"status": "justified-difference",
-"why": "Carried from S-fcaaa3b466ca6bb1 (p2-foundation), the same members under a new id: the candidate changed a declaration the members mention, which changes the finder's digest. The earlier reason stands: distinct mathematics. Audit.aliasAgree and Audit.opaqueAgree are the audit's planted controls: duplicates of mentioned_agree placed so that the audit's route check has something it must detect. Removing them removes the test. (s2-candidate)"
-},
-{
-"class": "duplicate_statement",
 "id": "S-af2e25cf62804ded",
 "member_count": 2,
 "members": [
@@ -3830,23 +3813,6 @@
 ],
 "status": "pinned history",
 "why": "the other members are pinned copies of research sources (Inherited/, bridges/), kept as history; m1 had recorded it as blocked"
-},
-{
-"class": "duplicate_statement",
-"id": "S-c5a3b6b79122be40",
-"member_count": 2,
-"members": [
-{
-"file": "Cascade:NATIVE/LEAN/Cascade/Pipeline.lean",
-"name": "Cascade.Reference.run_eq_semanticAnswer"
-},
-{
-"file": "Cascade:NATIVE/LEAN/Organization/Supplier.lean",
-"name": "Organization.Supplier.run_eq_semanticAnswer_generic"
-}
-],
-"status": "justified-difference",
-"why": "distinct mathematics. run_eq_semanticAnswer_generic derives the pipeline's correctness through the generic supplier interface, run_eq_semanticAnswer directly; the generic derivation is the evidence that the interface suffices. (p2-foundation)"
 },
 {
 "class": "duplicate_statement",
@@ -4102,23 +4068,6 @@
 ],
 "status": "justified-difference",
 "why": "distinct mathematics: two independent sufficient conditions for the same conclusion (countable index with a chain construction; finite local sets with compactness), neither implying the other (Uncountable.univ_jd_not_glue shows the conclusion fails with neither). What they share is already one statement (glue_iff_jd_and_free W_cover, canon, Realized). Loss on unification: the only statement covering both in the tree is a disjunctive hypothesis `Countable Q ∨ ∀ p, Finite (V p)`, which replaces instance inference by a case choice at every use and proves nothing new; a real common generalization (a compactness condition on the local sets) is not in the tree and would be new mathematics (p2-r1)"
-},
-{
-"class": "duplicate_statement_reordered",
-"id": "O-40c952ca6ca14a35",
-"member_count": 2,
-"members": [
-{
-"file": "Cascade:NATIVE/LEAN/Organization/Redescription/Joint.lean",
-"name": "Organization.Redescription.Joint.Section.jointConservative"
-},
-{
-"file": "CascadeMemory/Successor/Research/A003/RelaxedSection.lean",
-"name": "Research.A003.RelaxedSection.RelSection.jointConservative"
-}
-],
-"status": "needs-foundation",
-"why": "needs-foundation. Research.A003.RelaxedSection.RelSection.jointConservative is the general theorem (only a relaxed section is assumed); the release's Organization.Redescription.Joint.Section.jointConservative is its case at a section, since every Section gives a RelSection (`ofSection`). The research file already records this: its re-derivation is now an unnamed `example` (commit eb449a6a, family S-d7938aa6e4869829). One theorem needs the release to change, which is outside this tree: adopt `Research.A003.RelaxedSection.RelSection`, `RelSection.ofSection` and `RelSection.jointConservative` into NATIVE/LEAN/Organization/Redescription/Joint.lean and restate `theorem Section.jointConservative (Sc : Section K) : JointConservative K := (RelSection.ofSection Sc).jointConservative`. Until then both stay: the release theorem cannot be edited, and the research theorem is strictly stronger (WithoutSection has a relaxed section and no section), so deleting it loses the general result. (p2-r2)"
 },
 {
 "class": "duplicate_statement_reordered",
@@ -4470,23 +4419,6 @@
 },
 {
 "class": "equivalence_proof",
-"id": "E-522d66f1644ced1f",
-"member_count": 2,
-"members": [
-{
-"file": "Cascade:NATIVE/LEAN/Cascade/Answer/Readings.lean",
-"name": "Cascade.Answer.Readings.Space.verdict"
-},
-{
-"file": "Cascade:NATIVE/LEAN/Cascade/Answer/Readings.lean",
-"name": "Cascade.Answer.Readings.Space.possibleVerdict"
-}
-],
-"status": "untouched",
-"why": "Remaining duplicate work, not done. Space.verdict M and Space.possibleVerdict are both `Verdict.ofPoss ⟨decide (yes ∈ F), decide (no ∈ F), decide (inapplicable ∈ F)⟩` for a set F of answers (the field at a reading; the possible answers). About twelve adopted definitions have this body (jVerdict, jpVerdict, Space.verdict, possibleVerdict, semantic verdicts in Cascade.Reference and Cascade.Alternatives, Correspondence.Incomplete.ofField, …). The common construction is `Verdict.ofSet (F : Set Ans)` in Cascade.Verdict with each of them written at its set; that touches every verdict proof that unfolds to the three decides and was not attempted in this pass. (p2-foundation)"
-},
-{
-"class": "equivalence_proof",
 "id": "E-5a1d0dc79f816794",
 "member_count": 2,
 "members": [
@@ -4662,23 +4594,6 @@
 ],
 "status": "justified-difference",
 "why": "specification/implementation. The abbreviation names the value of a cost-counted program stage (`abbrev vK := (knownC I).val` and the like); the uncounted definition is its specification and the `_eq`/`_val` theorem is the value-correctness of the counted stage, which the cost statements of Combined.Public and the benchmarks are about. Deleting the counted side loses the cost theorems; deleting the specification loses the statement the semantics is proved against. (p2-foundation)"
-},
-{
-"class": "equivalence_proof",
-"id": "E-86267c543c1a1236",
-"member_count": 2,
-"members": [
-{
-"file": "Cascade:NATIVE/LEAN/Cascade/Alternatives.lean",
-"name": "Cascade.Alternatives.semanticAnswerF"
-},
-{
-"file": "Cascade:NATIVE/LEAN/Cascade/Semantics.lean",
-"name": "Cascade.semanticAnswer"
-}
-],
-"status": "justified-difference",
-"why": "distinct mathematics, already one construction: semanticAnswerF is defined by quantifying the single-organization construction possSem (I.withOrg O) over a family of organizations; semanticAnswer is that construction at one organization. Nothing is defined twice. (p2-foundation)"
 },
 {
 "class": "equivalence_proof",
@@ -5102,8 +5017,8 @@
 "name": "CascadeCompanion.Refinement.omegaApprox"
 }
 ],
-"status": "justified-difference",
-"why": "distinct mathematics. coarsestStableRefinement p is the supremum of the bisimulations below p; approx p n is the n-th splitting step and omegaApprox their infimum. approx p n equals the coarsest stable refinement only once the iteration is fixed (approx_fixed_eq_csr), omegaApprox only under image-finiteness; csr_le_omegaApprox is strict without it. These are the specification and the partition-refinement computation of LIB-P01 with their connecting theorems, the relation the addendum asks to keep. Same Mathlib lead as E-160cc1426ca92d3b (a greatest fixed point and its iterates); not done. (p2-lead-hand)"
+"status": "blocked",
+"why": "Not in the foundation: B040.ChoicePredecessor.V / iter (Successor/Research/ChoicePredecessor/Basic.lean) and CascadeCompanion.Refinement.coarsestStableRefinement / approx / omegaApprox (Successor/COMMISSIONS/LIB-P01/CascadeCompanion/Refinement.lean) are research files, outside my checkout; grep of NATIVE/LEAN for these names and for gfp/lfp is empty. Recipe, checked against the pinned Mathlib in a scratch file (both `rfl` after rewriting the set): V M = OrderHom.gfp ⟨P M, P_mono M⟩, because {D | D ⊆ adm ∧ D ⊆ P D} = {D | D ≤ P D} by P_sub_adm; then le_V is OrderHom.le_gfp, V_fixed is OrderHom.map_gfp, V_post is its ≤ half. coarsestStableRefinement T p = OrderHom.gfp ⟨fun r => p ⊓ split T r, …⟩ by le_inf_iff, with IsBisim T r ↔ r ≤ split T r from split_le and split_eq_iff_isBisim; csr_le / csr_isBisim / coarsest follow from gfp_le / map_gfp / le_gfp. Keep both sides of the iterations: iter and approx/omegaApprox are bounded executable iterates, equal to the kernel only under a stabilisation or image-finiteness hypothesis (V_eq_iter_of_stable; counterexample Counter.omegaApprox_ne_csr), i.e. specification and procedure with a conditional connecting theorem. (s2-f-verdict)"
 },
 {
 "class": "equivalence_proof",
@@ -5172,6 +5087,23 @@
 ],
 "status": "justified-difference",
 "why": "specification/implementation. The fast version is the compiled implementation that an @[csimp] equation substitutes for the specification; the equation is the connecting proof and the Audit library checks at build that each csimp pair is registered. The specification is what the theorems are about; the fast path is what runs. (p2-foundation)"
+},
+{
+"class": "equivalence_proof",
+"id": "E-eebca7939e02473f",
+"member_count": 2,
+"members": [
+{
+"file": "Cascade:NATIVE/LEAN/Cascade/Alternatives.lean",
+"name": "Cascade.Alternatives.semanticAnswerF"
+},
+{
+"file": "Cascade:NATIVE/LEAN/Cascade/Semantics.lean",
+"name": "Cascade.semanticAnswer"
+}
+],
+"status": "justified-difference",
+"why": "Carried from E-86267c543c1a1236 (p2-foundation), the same members (Cascade.Alternatives.semanticAnswerF, Cascade.semanticAnswer) under a new id: the final candidate changed a declaration the members mention (the verdict of an answer set), which changes the finder's digest. The earlier reason stands: distinct mathematics, already one construction: semanticAnswerF is Verdict.ofPoss of possSemF, a Poss.join of the single-organization possSem (I.withOrg O) over the listed organizations; semanticAnswer is that construction at one organization. Nothing is defined twice. ledger/s2-f-verdict.json keeps semanticAnswerF for the same reason (its body is not the one merged there). (s2-candidate)"
 },
 {
 "class": "equivalence_proof",

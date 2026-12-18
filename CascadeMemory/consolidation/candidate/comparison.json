@@ -1,27 +1,25 @@
 {
  "candidate": {
-  "foundation": "portable-fc6ba8f61e8adb7c7b658981bf8d318d2bc67e264c4f56724a836f8b4254ceb3",
-  "families": 317,
+  "foundation": "portable-2ddee9377aa336fcd7866c4ee1d4f35a5c0d49d7bf56d42306217d668e781ba9",
+  "families": 313,
   "by_status": {
    "already-done": 1,
-   "foundation": 2,
-   "justified-difference": 250,
+   "blocked": 1,
+   "foundation": 1,
+   "justified-difference": 248,
    "merged on the foundation candidate": 4,
-   "needs-foundation": 1,
-   "pinned history": 58,
-   "untouched": 1
+   "pinned history": 58
   }
  },
  "against_the_adopted_release": {
   "reference": {
-   "what": "CascadeMemory/consolidation/residuals.json as committed on PR #463 at f53ecb8b: the account made at 3f20db4e against release 1.0.1, not yet recomputed for f53ecb8b",
-   "families": 435,
+   "what": "CascadeMemory/consolidation/residuals.json as committed on PR #463 at a83548d5 (against release 1.0.1)",
+   "families": 445,
    "by_status": {
-    "already-done": 1,
-    "justified-difference": 236,
-    "merged in part": 12,
+    "already-done": 4,
+    "justified-difference": 253,
     "merged on the foundation candidate": 106,
-    "needs-foundation": 1,
+    "needs-foundation": 3,
     "pinned history": 74,
     "untouched": 5
    }
@@ -85,7 +83,7 @@
    },
    "A-b9c9759ed8694d5c": {
     "class": "alias_definition",
-    "status_there": "merged in part",
+    "status_there": "already-done",
     "members": [
      "Form.Pres.TwoLoops.P",
      "Form.Pres.OneHolder.P",
@@ -118,7 +116,7 @@
    },
    "B-a1c44db7fa3d32bb": {
     "class": "duplicate_statement_loose",
-    "status_there": "merged in part",
+    "status_there": "needs-foundation",
     "members": [
      "Form.Pres.eqvGen_invariant",
      "eq_of_eqvGen"
@@ -138,6 +136,14 @@
     "members": [
      "Cascade.Relational.push_comp_eq_of_back",
      "Organization.Correspondence.push_comp_eq_of_back_via_graph"
+    ]
+   },
+   "C-4320524484632d36": {
+    "class": "converse_implications",
+    "status_there": "justified-difference",
+    "members": [
+     "Cascade.Language.mem_subsets",
+     "Cascade.Language.sublist_of_mem_subsets"
     ]
    },
    "C-79691348909a1612": {
@@ -370,7 +376,7 @@
    },
    "D-9922cad1048b873f": {
     "class": "definitional_copy",
-    "status_there": "merged in part",
+    "status_there": "already-done",
     "members": [
      "Organization.Redescription.cmap",
      "Organization.Redescription.Gen.Licensed.cmap2",
@@ -387,7 +393,7 @@
    },
    "D-9f66a9b75779190c": {
     "class": "definitional_copy",
-    "status_there": "merged in part",
+    "status_there": "already-done",
     "members": [
      "Form.Pres.OneHolder.P",
      "Organization.Redescription.WithoutSection.Pc"
@@ -556,28 +562,12 @@
      "Form.Joint.JInput.ListedAdequate"
     ]
    },
-   "E-160cc1426ca92d3b": {
-    "class": "equivalence_proof",
-    "status_there": "justified-difference",
-    "members": [
-     "B040.ChoicePredecessor.iter",
-     "B040.ChoicePredecessor.V"
-    ]
-   },
    "E-2bc2e4a8a508ad3d": {
     "class": "equivalence_proof",
     "status_there": "merged on the foundation candidate",
     "members": [
      "Cascade.Answer.tmDesc",
      "Cascade.Tm.eval"
-    ]
-   },
-   "E-38742869ea823559": {
-    "class": "equivalence_proof",
-    "status_there": "justified-difference",
-    "members": [
-     "B040.ChoicePredecessor.L",
-     "B040.ChoicePredecessor.V"
     ]
    },
    "E-41bcfc0d2122e78d": {
@@ -594,6 +584,14 @@
     "members": [
      "Combined.Public.prepareW",
      "Prep.prepare"
+    ]
+   },
+   "E-522d66f1644ced1f": {
+    "class": "equivalence_proof",
+    "status_there": "untouched",
+    "members": [
+     "Cascade.Answer.Readings.Space.verdict",
+     "Cascade.Answer.Readings.Space.possibleVerdict"
     ]
    },
    "E-5c8a05f5f20ad638": {
@@ -626,6 +624,14 @@
     "members": [
      "Cascade.Abstraction.zoomRel",
      "Cascade.Relational.push"
+    ]
+   },
+   "E-86267c543c1a1236": {
+    "class": "equivalence_proof",
+    "status_there": "justified-difference",
+    "members": [
+     "Cascade.Alternatives.semanticAnswerF",
+     "Cascade.semanticAnswer"
     ]
    },
    "E-8bab88ee1ea1b02d": {
@@ -848,7 +854,7 @@
    },
    "M-6e19f432f0742964": {
     "class": "definitional_copy_loose",
-    "status_there": "merged in part",
+    "status_there": "justified-difference",
     "members": [
      "A001.RegionRoute.fibres",
      "fibres"
@@ -856,7 +862,7 @@
    },
    "M-e60bd276ccdf69a8": {
     "class": "definitional_copy_loose",
-    "status_there": "merged in part",
+    "status_there": "needs-foundation",
     "members": [
      "Organization.Incidence.wholesOf",
      "B031.ResponseWarrants.B"
@@ -868,6 +874,14 @@
     "members": [
      "A003.CoParticipation.cov_left",
      "A003.CoParticipation.cov_right"
+    ]
+   },
+   "O-40c952ca6ca14a35": {
+    "class": "duplicate_statement_reordered",
+    "status_there": "needs-foundation",
+    "members": [
+     "Organization.Redescription.Joint.Section.jointConservative",
+     "Research.A003.RelaxedSection.RelSection.jointConservative"
     ]
    },
    "O-8974c357d0074371": {
@@ -893,14 +907,6 @@
     "members": [
      "Form.Pres.getD_in",
      "Organization.CellGen.getD_eq'"
-    ]
-   },
-   "O-fec39897ece53db1": {
-    "class": "duplicate_statement_reordered",
-    "status_there": "merged in part",
-    "members": [
-     "A005.CountConnect.ivt_up",
-     "A005.CountConnect.ivt_down"
     ]
    },
    "S-05ce87d36e8fcdcb": {
@@ -1112,6 +1118,14 @@
      "Cascade.corefIn_trans"
     ]
    },
+   "S-c5a3b6b79122be40": {
+    "class": "duplicate_statement",
+    "status_there": "justified-difference",
+    "members": [
+     "Cascade.Reference.run_eq_semanticAnswer",
+     "Organization.Supplier.run_eq_semanticAnswer_generic"
+    ]
+   },
    "S-c8606c7a1bede2cc": {
     "class": "duplicate_statement",
     "status_there": "justified-difference",
@@ -1187,70 +1201,6 @@
    }
   },
   "new_ids": {
-   "C-87de968930e122e0": {
-    "class": "converse_implications",
-    "status": "justified-difference",
-    "members": [
-     "ASIMath.Duration.Dur.of_eq",
-     "ASIMath.Duration.Dur.unique"
-    ]
-   },
-   "D-4027e7e222506f72": {
-    "class": "definitional_copy",
-    "status": "justified-difference",
-    "members": [
-     "Cascade.State.changed",
-     "B3A11.State.differ"
-    ]
-   },
-   "D-70170b749383c27b": {
-    "class": "definitional_copy",
-    "status": "justified-difference",
-    "members": [
-     "ASIInterp.Dynamics.Furnace.On",
-     "ASIInterp.Dynamics16.Furnace.Firing"
-    ]
-   },
-   "D-8962e34a8bed4dfb": {
-    "class": "definitional_copy",
-    "status": "justified-difference",
-    "members": [
-     "Cascade.State.adjacentThenConnected",
-     "B3A13.Change.Table.magOn"
-    ]
-   },
-   "D-dec3bd8f7da610e8": {
-    "class": "definitional_copy",
-    "status": "justified-difference",
-    "members": [
-     "Cascade.State.TwoLegs",
-     "CascadeResearch.B055.Readings.Hist"
-    ]
-   },
-   "D-f8acd1144d7a803b": {
-    "class": "definitional_copy",
-    "status": "justified-difference",
-    "members": [
-     "Cascade.History.Furnace.bucketOps",
-     "Cascade.History.Furnace.releaseThenFire"
-    ]
-   },
-   "E-04a6f98f9490c7bf": {
-    "class": "equivalence_proof",
-    "status": "justified-difference",
-    "members": [
-     "B040.ChoicePredecessor.iter",
-     "B040.ChoicePredecessor.V"
-    ]
-   },
-   "E-241474ccb5b8d200": {
-    "class": "equivalence_proof",
-    "status": "justified-difference",
-    "members": [
-     "B040.ChoicePredecessor.L",
-     "B040.ChoicePredecessor.V"
-    ]
-   },
    "E-b57c907fd75e3213": {
     "class": "equivalence_proof",
     "status": "foundation",
@@ -1267,30 +1217,20 @@
      "Prep.prepare"
     ]
    },
+   "E-eebca7939e02473f": {
+    "class": "equivalence_proof",
+    "status": "justified-difference",
+    "members": [
+     "Cascade.Alternatives.semanticAnswerF",
+     "Cascade.semanticAnswer"
+    ]
+   },
    "E-f91b36ea97c85db4": {
     "class": "equivalence_proof",
     "status": "justified-difference",
     "members": [
      "Cascade.Assembly.LocalAmalg",
      "Cascade.Assembly.Amalg"
-    ]
-   },
-   "G-75d7a21d9bd0fc65": {
-    "class": "special_case",
-    "status": "justified-difference",
-    "members": [
-     "ASIMath.Duration.Dur.le",
-     "ASIMath.Duration.Dur.mono"
-    ]
-   },
-   "G-7f63193a3769996f": {
-    "class": "special_case",
-    "status": "justified-difference",
-    "members": [
-     "ASIMath.tle_trans",
-     "ASIMath.tle_of_not",
-     "ASIMath.Run.le",
-     "ASIMath.Inquiry.Hist.le"
     ]
    },
    "G-d04aa6e9f80a8e78": {
@@ -1307,14 +1247,6 @@
     "members": [
      "B004.Progress.UpGrows.mem",
      "B004.Progress.UpGrows.mem_of_not_acq"
-    ]
-   },
-   "H-2c874778c2b8d904": {
-    "class": "half_of_iff",
-    "status": "justified-difference",
-    "members": [
-     "ASIMath.Duration.Dur.exists_ivUnion",
-     "ASIMath.Duration.dur_iff_ivUnion"
     ]
    },
    "O-5dc5b18da80b2be6": {
@@ -1341,14 +1273,6 @@
      "Research.B002.amalg_cut_of_cut_image"
     ]
    },
-   "S-11091efe224bea18": {
-    "class": "duplicate_statement",
-    "status": "foundation",
-    "members": [
-     "Cascade.Language.Completions.TwoLoops.struct_P",
-     "Cascade.Language.Completions.OneHolder.struct_P"
-    ]
-   },
    "S-181e20f9483f60f2": {
     "class": "duplicate_statement",
     "status": "justified-difference",
@@ -1357,12 +1281,21 @@
      "Research.B002.fieldEq_cut_of_cut_image"
     ]
    },
-   "S-415a252a4a36b417": {
+   "S-1e812e9626d1b427": {
     "class": "duplicate_statement",
     "status": "justified-difference",
     "members": [
-     "Preservation.Basis.no_single_history_index",
-     "Preservation.Basis.no_single_history_index'"
+     "Audit.aliasAgree",
+     "Audit.opaqueAgree",
+     "Cascade.Answer.mentioned_agree"
+    ]
+   },
+   "S-8ead2007e5dfd722": {
+    "class": "duplicate_statement",
+    "status": "justified-difference",
+    "members": [
+     "Cascade.Reference.run_eq_semanticAnswer",
+     "Organization.Supplier.run_eq_semanticAnswer_generic"
     ]
    },
    "S-a3bf9ce9a3bb5a8b": {
@@ -1372,8 +1305,102 @@
      "Cascade.TreeFamily.Tree.amalg_at",
      "Research.B002.amalg_at_of_cut_image_at"
     ]
+   }
+  },
+  "status_changed": {
+   "E-e609d0f3bbcc0470": {
+    "there": "justified-difference",
+    "now": "blocked",
+    "members": [
+     "CascadeCompanion.Refinement.coarsestStableRefinement",
+     "CascadeCompanion.Refinement.omegaApprox"
+    ]
+   }
+  }
+ },
+ "against_the_previous_candidate_run": {
+  "reference": {
+   "what": "the second round's pinned run (candidate ac904a06, commit 89a16354)",
+   "families": 317,
+   "by_status": {
+    "already-done": 1,
+    "foundation": 2,
+    "justified-difference": 250,
+    "merged on the foundation candidate": 4,
+    "needs-foundation": 1,
+    "pinned history": 58,
+    "untouched": 1
+   }
+  },
+  "no_longer_reported": {
+   "C-4320524484632d36": {
+    "class": "converse_implications",
+    "status_there": "justified-difference",
+    "members": [
+     "Cascade.Language.mem_subsets",
+     "Cascade.Language.sublist_of_mem_subsets"
+    ]
+   },
+   "E-522d66f1644ced1f": {
+    "class": "equivalence_proof",
+    "status_there": "untouched",
+    "members": [
+     "Cascade.Answer.Readings.Space.verdict",
+     "Cascade.Answer.Readings.Space.possibleVerdict"
+    ]
+   },
+   "E-86267c543c1a1236": {
+    "class": "equivalence_proof",
+    "status_there": "justified-difference",
+    "members": [
+     "Cascade.Alternatives.semanticAnswerF",
+     "Cascade.semanticAnswer"
+    ]
+   },
+   "O-40c952ca6ca14a35": {
+    "class": "duplicate_statement_reordered",
+    "status_there": "needs-foundation",
+    "members": [
+     "Organization.Redescription.Joint.Section.jointConservative",
+     "Research.A003.RelaxedSection.RelSection.jointConservative"
+    ]
+   },
+   "S-11091efe224bea18": {
+    "class": "duplicate_statement",
+    "status_there": "foundation",
+    "members": [
+     "Cascade.Language.Completions.TwoLoops.struct_P",
+     "Cascade.Language.Completions.OneHolder.struct_P"
+    ]
    },
    "S-acbe9db2e39b7fd1": {
+    "class": "duplicate_statement",
+    "status_there": "justified-difference",
+    "members": [
+     "Audit.aliasAgree",
+     "Audit.opaqueAgree",
+     "Cascade.Answer.mentioned_agree"
+    ]
+   },
+   "S-c5a3b6b79122be40": {
+    "class": "duplicate_statement",
+    "status_there": "justified-difference",
+    "members": [
+     "Cascade.Reference.run_eq_semanticAnswer",
+     "Organization.Supplier.run_eq_semanticAnswer_generic"
+    ]
+   }
+  },
+  "new_ids": {
+   "E-eebca7939e02473f": {
+    "class": "equivalence_proof",
+    "status": "justified-difference",
+    "members": [
+     "Cascade.Alternatives.semanticAnswerF",
+     "Cascade.semanticAnswer"
+    ]
+   },
+   "S-1e812e9626d1b427": {
     "class": "duplicate_statement",
     "status": "justified-difference",
     "members": [
@@ -1382,306 +1409,22 @@
      "Cascade.Answer.mentioned_agree"
     ]
    },
-   "U-54b2b9375a1ddeae": {
-    "class": "relabelled_type",
-    "status": "justified-difference",
-    "members": [
-     "Combined.Public.AdmP",
-     "Preservation.Basis.VerTriple"
-    ]
-   }
-  },
-  "status_changed": {
-   "D-4c4f20ce82683a2e": {
-    "there": "merged in part",
-    "now": "justified-difference",
-    "members": [
-     "B3A13.Views.coord",
-     "Research.B026.AnswerPreservation.Rect.r",
-     "Research.B026.AnswerPreservation.Rect.w"
-    ]
-   },
-   "D-795330e05f48f427": {
-    "there": "merged in part",
-    "now": "justified-difference",
-    "members": [
-     "Cascade.wR0",
-     "A005.CountConnect.Inst.Xor.W1"
-    ]
-   },
-   "D-c9f5a83c01c91c6a": {
-    "there": "merged in part",
-    "now": "justified-difference",
-    "members": [
-     "Cascade.Answer.Examples.qHeater",
-     "Cascade.Examples.Supplied.qRoom",
-     "B1A01.Tokens.qC"
-    ]
-   },
-   "M-e95b74f69c4e6fa7": {
-    "there": "merged in part",
-    "now": "justified-difference",
-    "members": [
-     "Corpus.Withdrawal.Generated",
-     "B005.WithdrawalSurvival.Realize.up"
-    ]
-   },
-   "U-83c8cf64a7983f0b": {
-    "there": "merged in part",
-    "now": "justified-difference",
-    "members": [
-     "AdmitWithdraw.Op",
-     "EntryLedger.PoolOp"
-    ]
-   }
-  }
- },
- "against_the_previous_candidate_run": {
-  "reference": {
-   "what": "candidate/residuals.json at 2d4cc5b3: the first round, Cascade cdcd895d",
-   "families": 312,
-   "by_status": {
-    "already-done": 1,
-    "foundation": 2,
-    "justified-difference": 235,
-    "merged in part": 6,
-    "merged on the foundation candidate": 4,
-    "needs-foundation": 1,
-    "pinned history": 58,
-    "untouched": 5
-   }
-  },
-  "no_longer_reported": {
-   "E-160cc1426ca92d3b": {
-    "class": "equivalence_proof",
-    "status_there": "justified-difference",
-    "members": [
-     "B040.ChoicePredecessor.iter",
-     "B040.ChoicePredecessor.V"
-    ]
-   },
-   "E-38742869ea823559": {
-    "class": "equivalence_proof",
-    "status_there": "justified-difference",
-    "members": [
-     "B040.ChoicePredecessor.L",
-     "B040.ChoicePredecessor.V"
-    ]
-   },
-   "E-40c420988871a1ac": {
-    "class": "equivalence_proof",
-    "status_there": "justified-difference",
-    "members": [
-     "Cascade.Assembly.LocalAmalg",
-     "CriticB001.Loc"
-    ]
-   },
-   "E-81c28e303c26e90a": {
-    "class": "equivalence_proof",
-    "status_there": "untouched",
-    "members": [
-     "Cascade.Standin.ULinkQ",
-     "Ops.LinkQ"
-    ]
-   },
-   "E-9c6c3be39ada9d58": {
-    "class": "equivalence_proof",
-    "status_there": "untouched",
-    "members": [
-     "Prep.GWalk",
-     "Reduce.UWalk"
-    ]
-   },
-   "E-a818ba372faaacb9": {
-    "class": "equivalence_proof",
-    "status_there": "justified-difference",
-    "members": [
-     "Combined.Public.prepareW",
-     "Prep.prepare"
-    ]
-   },
-   "O-fec39897ece53db1": {
-    "class": "duplicate_statement_reordered",
-    "status_there": "merged in part",
-    "members": [
-     "A005.CountConnect.ivt_up",
-     "A005.CountConnect.ivt_down"
-    ]
-   },
-   "U-437b4d8f930d4bf7": {
-    "class": "relabelled_type",
-    "status_there": "untouched",
-    "members": [
-     "Cascade.XFml",
-     "Prep.RFml"
-    ]
-   },
-   "U-509b685679b635a5": {
-    "class": "relabelled_type",
-    "status_there": "untouched",
-    "members": [
-     "Cascade.XQuestion",
-     "Prep.Request"
-    ]
-   }
-  },
-  "new_ids": {
-   "C-87de968930e122e0": {
-    "class": "converse_implications",
-    "status": "justified-difference",
-    "members": [
-     "ASIMath.Duration.Dur.of_eq",
-     "ASIMath.Duration.Dur.unique"
-    ]
-   },
-   "D-4027e7e222506f72": {
-    "class": "definitional_copy",
-    "status": "justified-difference",
-    "members": [
-     "Cascade.State.changed",
-     "B3A11.State.differ"
-    ]
-   },
-   "D-70170b749383c27b": {
-    "class": "definitional_copy",
-    "status": "justified-difference",
-    "members": [
-     "ASIInterp.Dynamics.Furnace.On",
-     "ASIInterp.Dynamics16.Furnace.Firing"
-    ]
-   },
-   "D-8962e34a8bed4dfb": {
-    "class": "definitional_copy",
-    "status": "justified-difference",
-    "members": [
-     "Cascade.State.adjacentThenConnected",
-     "B3A13.Change.Table.magOn"
-    ]
-   },
-   "D-dec3bd8f7da610e8": {
-    "class": "definitional_copy",
-    "status": "justified-difference",
-    "members": [
-     "Cascade.State.TwoLegs",
-     "CascadeResearch.B055.Readings.Hist"
-    ]
-   },
-   "D-f8acd1144d7a803b": {
-    "class": "definitional_copy",
-    "status": "justified-difference",
-    "members": [
-     "Cascade.History.Furnace.bucketOps",
-     "Cascade.History.Furnace.releaseThenFire"
-    ]
-   },
-   "E-04a6f98f9490c7bf": {
-    "class": "equivalence_proof",
-    "status": "justified-difference",
-    "members": [
-     "B040.ChoicePredecessor.iter",
-     "B040.ChoicePredecessor.V"
-    ]
-   },
-   "E-241474ccb5b8d200": {
-    "class": "equivalence_proof",
-    "status": "justified-difference",
-    "members": [
-     "B040.ChoicePredecessor.L",
-     "B040.ChoicePredecessor.V"
-    ]
-   },
-   "E-cb712f0645a1e5bf": {
-    "class": "equivalence_proof",
-    "status": "justified-difference",
-    "members": [
-     "Combined.Public.prepareW",
-     "Prep.prepare"
-    ]
-   },
-   "G-75d7a21d9bd0fc65": {
-    "class": "special_case",
-    "status": "justified-difference",
-    "members": [
-     "ASIMath.Duration.Dur.le",
-     "ASIMath.Duration.Dur.mono"
-    ]
-   },
-   "G-7f63193a3769996f": {
-    "class": "special_case",
-    "status": "justified-difference",
-    "members": [
-     "ASIMath.tle_trans",
-     "ASIMath.tle_of_not",
-     "ASIMath.Run.le",
-     "ASIMath.Inquiry.Hist.le"
-    ]
-   },
-   "H-2c874778c2b8d904": {
-    "class": "half_of_iff",
-    "status": "justified-difference",
-    "members": [
-     "ASIMath.Duration.Dur.exists_ivUnion",
-     "ASIMath.Duration.dur_iff_ivUnion"
-    ]
-   },
-   "S-415a252a4a36b417": {
+   "S-8ead2007e5dfd722": {
     "class": "duplicate_statement",
     "status": "justified-difference",
     "members": [
-     "Preservation.Basis.no_single_history_index",
-     "Preservation.Basis.no_single_history_index'"
-    ]
-   },
-   "U-54b2b9375a1ddeae": {
-    "class": "relabelled_type",
-    "status": "justified-difference",
-    "members": [
-     "Combined.Public.AdmP",
-     "Preservation.Basis.VerTriple"
+     "Cascade.Reference.run_eq_semanticAnswer",
+     "Organization.Supplier.run_eq_semanticAnswer_generic"
     ]
    }
   },
   "status_changed": {
-   "D-4c4f20ce82683a2e": {
-    "there": "merged in part",
-    "now": "justified-difference",
+   "E-e609d0f3bbcc0470": {
+    "there": "justified-difference",
+    "now": "blocked",
     "members": [
-     "B3A13.Views.coord",
-     "Research.B026.AnswerPreservation.Rect.r",
-     "Research.B026.AnswerPreservation.Rect.w"
-    ]
-   },
-   "D-795330e05f48f427": {
-    "there": "merged in part",
-    "now": "justified-difference",
-    "members": [
-     "Cascade.wR0",
-     "A005.CountConnect.Inst.Xor.W1"
-    ]
-   },
-   "D-c9f5a83c01c91c6a": {
-    "there": "merged in part",
-    "now": "justified-difference",
-    "members": [
-     "Cascade.Answer.Examples.qHeater",
-     "Cascade.Examples.Supplied.qRoom",
-     "B1A01.Tokens.qC"
-    ]
-   },
-   "M-e95b74f69c4e6fa7": {
-    "there": "merged in part",
-    "now": "justified-difference",
-    "members": [
-     "Corpus.Withdrawal.Generated",
-     "B005.WithdrawalSurvival.Realize.up"
-    ]
-   },
-   "U-83c8cf64a7983f0b": {
-    "there": "merged in part",
-    "now": "justified-difference",
-    "members": [
-     "AdmitWithdraw.Op",
-     "EntryLedger.PoolOp"
+     "CascadeCompanion.Refinement.coarsestStableRefinement",
+     "CascadeCompanion.Refinement.omegaApprox"
     ]
    }
   }
