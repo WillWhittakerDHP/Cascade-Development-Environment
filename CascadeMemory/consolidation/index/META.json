@@ -3,25 +3,25 @@
   "base": "0c71050092f5924db34fa2cdb31a9f539bc1e49f",
   "build": {
    "after": {
-    "blocked": 41,
-    "failed": 19,
-    "ok": 747
+    "blocked": 37,
+    "failed": 5,
+    "ok": 769
    },
-   "after_files": 807,
+   "after_files": 811,
    "before_files": 831,
    "before_ok": 753
   },
   "declarations": {
-   "after": 15472,
+   "after": 15944,
    "before": 16958,
    "by_kind_after": {
-    "abbrev": 218,
-    "definition": 4623,
-    "inductive": 173,
-    "instance": 133,
+    "abbrev": 231,
+    "definition": 4752,
+    "inductive": 185,
+    "instance": 136,
     "opaque": 6,
-    "structure": 85,
-    "theorem": 10234
+    "structure": 96,
+    "theorem": 10538
    },
    "by_kind_before": {
     "abbrev": 248,
@@ -34,13 +34,36 @@
    },
    "files_that_compiled_before_and_not_now": [],
    "in_files_compiling_both_times_or_removed": {
-    "after": 15083,
+    "after": 14970,
     "before": 16958
    },
    "in_files_that_compile_only_now": {
-    "declarations": 389,
+    "declarations": 974,
     "files": [
      "Atlas/lean/1.0.1/BuildIndex.lean",
+     "COMMISSIONS/B3-A01/preparation/Accounts.lean",
+     "COMMISSIONS/B3-A01/preparation/Present.lean",
+     "COMMISSIONS/B3-A01/preparation/Stages.lean",
+     "COMMISSIONS/B3-A10/histories/Justification.lean",
+     "COMMISSIONS/B3-A10/histories/RecoveryComplements.lean",
+     "COMMISSIONS/B3-A12/attachment/Attachment.lean",
+     "COMMISSIONS/B3-A12/attachment/Modes.lean",
+     "COMMISSIONS/B3-A12/recovery/Recovery.lean",
+     "COMMISSIONS/CE-02/preserved/critic-lib-p01/COMMISSIONS/LIB-P01/bridge/CascadeBridge/Critic.lean",
+     "COMMISSIONS/CE-02/preserved/critic2-frm0001/COMMISSIONS/LIB-P01/CascadeCompanion/Critic2Checks.lean",
+     "COMMISSIONS/CE-02/preserved/lex-a04/scratch/lex/LexProbeA04.lean",
+     "Pinned/BookIIIPreparation/ASIDyn/Dynamics16/Math/Duration.lean",
+     "Pinned/BookIIIPreparation/ASIMath/Context.lean",
+     "Pinned/BookIIIPreparation/ASIMath/Interval.lean",
+     "Pinned/BookIIIPreparation/ASIMath/Run.lean",
+     "Pinned/BookIIIPreparation/BookIII/Furnace/Orders.lean",
+     "Pinned/BookIIIPreparation/BookIII/History/Log.lean",
+     "Pinned/BookIIIPreparation/BookIII/Source/Coordinates.lean",
+     "Pinned/BookIIIPreparation/BookIII/Source/Furnace.lean",
+     "Pinned/BookIIIPreparation/BookIII/Source/HistDuration.lean",
+     "Pinned/BookIIIPreparation/BookIII/Source/History.lean",
+     "RECOVERIES/RelevancePilot/Recovery.lean",
+     "RECOVERIES/gen9-recovery/lean/Gen9Recovery/PortSummary.lean",
      "Research/A007/Triangle.lean",
      "Research/A007/TwoNodeTriangle.lean",
      "Research/A008/CriticCompose.lean",
@@ -66,11 +89,11 @@
    }
   },
   "digests_shared_by_several_declarations": {
-   "after": 118,
+   "after": 124,
    "before": 1215
   },
   "files": {
-   "after": 807,
+   "after": 811,
    "before": 831,
    "removed_that_held_declarations": [
     "A009/Characterize.lean",
@@ -82,6 +105,8 @@
     "B1B91/Gate.lean",
     "B1B91/PointDetermination.lean",
     "COMMISSIONS/B3-A03/recovery/Recovery.lean",
+    "COMMISSIONS/B3-A10/histories/Transfer.lean",
+    "COMMISSIONS/B3-A10/histories/TransferAccounts.lean",
     "COMMISSIONS/CE-02/preserved/a02-recovery/RESEARCH/A02Recovery/WithdrawalDepth.lean",
     "RECOVERIES/RR-14/PointQuestion.lean",
     "RECOVERIES/RelevancePilot/Realize.lean",
@@ -249,56 +274,72 @@
     "declarations_deleted": 197,
     "families_merged": 187,
     "files_removed": 4
+   },
+   "s2-cov-1": {
+    "declarations_deleted": 43,
+    "families_merged": 43,
+    "files_removed": 2
+   },
+   "s2-coverage": {
+    "already-done": 1,
+    "justified-difference": 11,
+    "merged": 82
+   },
+   "s2-partials": {
+    "already-done": 3,
+    "justified-difference": 8,
+    "merged": 5,
+    "needs-foundation": 3,
+    "untouched": 2
    }
   },
   "lines": {
-   "after": 240498,
+   "after": 242793,
    "before": 250229
   },
   "names": {
-   "declared_before_and_nowhere_now": 1478,
+   "declared_before_and_nowhere_now": 1593,
    "declared_in_fewer_files_now": 494,
-   "new": 545
+   "new": 1132
   }
  },
  "counts": {
-  "declarations": 46795,
-  "deleted_names_with_survivor": 1953,
-  "deleted_names_with_their_last_digest": 157,
-  "families": 386,
+  "declarations": 47270,
+  "deleted_names_with_survivor": 2104,
+  "deleted_names_with_their_last_digest": 271,
+  "families": 396,
   "families_by_class_and_standing": {
    "alias_definition": {
-    "merged in part": 1,
+    "already-done": 1,
     "merged on the foundation candidate": 8
    },
    "converse_implications": {
-    "justified-difference": 2,
+    "justified-difference": 3,
     "merged on the foundation candidate": 2
    },
    "definitional_copy": {
-    "justified-difference": 118,
-    "merged in part": 5,
+    "already-done": 2,
+    "justified-difference": 126,
     "merged on the foundation candidate": 38,
     "pinned history": 8
    },
    "definitional_copy_loose": {
-    "justified-difference": 5,
-    "merged in part": 3
+    "justified-difference": 7,
+    "needs-foundation": 1
    },
    "duplicate_statement": {
-    "justified-difference": 14,
+    "justified-difference": 15,
     "merged on the foundation candidate": 16,
     "pinned history": 26
    },
    "duplicate_statement_loose": {
     "already-done": 1,
     "justified-difference": 1,
-    "merged in part": 1,
-    "merged on the foundation candidate": 4
+    "merged on the foundation candidate": 4,
+    "needs-foundation": 1
    },
    "duplicate_statement_reordered": {
     "justified-difference": 11,
-    "merged in part": 1,
     "merged on the foundation candidate": 2
    },
    "duplicate_statement_swapped": {
@@ -310,16 +351,15 @@
     "untouched": 3
    },
    "half_of_iff": {
-    "justified-difference": 2,
+    "justified-difference": 3,
     "merged on the foundation candidate": 12
    },
    "relabelled_type": {
-    "justified-difference": 13,
-    "merged in part": 1,
+    "justified-difference": 15,
     "untouched": 2
    },
    "special_case": {
-    "justified-difference": 14,
+    "justified-difference": 16,
     "merged on the foundation candidate": 4
    }
   },
@@ -327,12 +367,12 @@
    "foundation:ok": 283,
    "maintained:failed": 1,
    "maintained:ok": 19,
-   "research:blocked": 41,
-   "research:failed": 19,
-   "research:ok": 747
+   "research:blocked": 37,
+   "research:failed": 5,
+   "research:ok": 769
   },
-  "units_indexed": 1003,
-  "written_declarations": 25115
+  "units_indexed": 1025,
+  "written_declarations": 25590
  },
  "coverage": {
   "declarations": {
@@ -364,70 +404,70 @@
    },
    "research": {
     "by_kind": {
-     "abbrev": 218,
-     "definition": 4623,
-     "inductive": 173,
-     "instance": 133,
+     "abbrev": 231,
+     "definition": 4752,
+     "inductive": 185,
+     "instance": 136,
      "opaque": 6,
-     "structure": 85,
-     "theorem": 10234
+     "structure": 96,
+     "theorem": 10538
     },
-    "declarations": 30273,
-    "generated": 14801,
-    "written": 15472
+    "declarations": 31500,
+    "generated": 15556,
+    "written": 15944
    }
   },
   "units": {
    "foundation:ok": 283,
    "maintained:failed": 1,
    "maintained:ok": 19,
-   "research:blocked": 41,
-   "research:failed": 19,
-   "research:ok": 747
+   "research:blocked": 37,
+   "research:failed": 5,
+   "research:ok": 769
   }
  },
  "files": {
   "REPORT.md": {
-   "bytes": 2971,
-   "sha256": "957ae063cc65679709dbf5a2e605d6f0ece55921cbd5e52eba0857ac368d9e6b"
+   "bytes": 2973,
+   "sha256": "c7cfd6d788fb5e412055b64065e5cd743b4781549ff2d3294e43421f9c16af22"
   },
   "declarations.000.json": {
-   "bytes": 1499992,
-   "sha256": "a62752d4fb95f4e4e192a9b5b57e61ff2db0394e3efd40ee15094e0d89d9a048"
+   "bytes": 1499967,
+   "sha256": "9010608b1c997c29ef1327b2bc6c378f311dba875727bd2a9f5197271279c605"
   },
   "declarations.001.json": {
-   "bytes": 1499978,
-   "sha256": "17f31c2caa970714b8b0a0cc63fa2a2e1a7e0b26a8b64a934c293255e0a1bc77"
+   "bytes": 1499958,
+   "sha256": "e7711465c9a56666fc95f2f4b46cf1b0599de3035ae223376f0d48b0911b2626"
   },
   "declarations.002.json": {
-   "bytes": 1499973,
-   "sha256": "d4290892c46395f9619e45ce501c8e9c84939ed1e38861a377f698328c93925e"
+   "bytes": 1499918,
+   "sha256": "8bfff1692409edeeddda30a55697e4273015eac27c8473f43d1ed7b2571fffa9"
   },
   "declarations.003.json": {
-   "bytes": 749044,
-   "sha256": "645dd568d5c6417ca9274e9e06e7b32bd2d10a8fd8ae024f0b1bbdb053f5b166"
+   "bytes": 802566,
+   "sha256": "b491e688b2be47d2712b2a25968d90240a5feb78b93f13aa9a48de368781537b"
   },
   "families.000.json": {
-   "bytes": 1463552,
-   "sha256": "9876cf282c5da877ba20529a6b23978856db2cad3494287aa42b194a5bf76998"
+   "bytes": 1489261,
+   "sha256": "08eed13e5bd77f5434cdf4f184e1148d0e860276120e0ed2e36179c6c7ad7c68"
   },
   "families.001.json": {
-   "bytes": 206911,
-   "sha256": "a595ca61cf2d9e530822ba06ae722d9ab684667f3b546f0bcf78dfdd5c236c6f"
+   "bytes": 221585,
+   "sha256": "3bc8ac7b9efb0ad29831a98eeff26862942a3dc7473cc2bd5bd34d7939ffb08f"
   },
   "survivors.json": {
-   "bytes": 868319,
-   "sha256": "29e042045574516ef3058352d67cbb0735bd7b4c05967c80864868e8718b2e5e"
+   "bytes": 977317,
+   "sha256": "40dddd094abad884bf7102532dfd4da95f587262f4e5e0ac3f66b2187d9cd256"
   },
   "units.json": {
-   "bytes": 133968,
-   "sha256": "7d74dd7627a5023f8ab5ceb99857742aac90b5fa8b8e65f03dd60537f0cf3efc"
+   "bytes": 137780,
+   "sha256": "976afb9a52da3845f612cff341676ecf3db7ec5252f7e8938c5048eefb71d06b"
   }
  },
- "generated_at": "2026-12-17T22:11:51Z",
+ "generated_at": "2026-12-18T00:36:44Z",
  "left_out": {
   "applied": true,
-  "declarations": 1885,
+  "declarations": 1877,
   "families_dropped": 49,
   "families_reduced": 11,
   "listed_units_in_the_dump": 46,
@@ -444,11 +484,11 @@
    }
   ],
   "paths_listed": 57,
-  "survivor_records_dropped": 397,
+  "survivor_records_dropped": 400,
   "to_include": "index.py build --include-unpublished (same inputs)",
   "units": 46,
   "why": "files that reached the tree only from unpublished Lab workspaces; whether they are published is the Owner's decision, so nothing whose only source is one of them is written here",
-  "written_declarations": 896
+  "written_declarations": 893
  },
  "limits": [
   "Equal canonical digest means the same construction or statement up to the names of Cascade constants; it is established by structure, not by a proof search. Proved equivalences, converses and special cases are found only where a compiled theorem of the indexed population states them.",
@@ -457,18 +497,18 @@
  ],
  "schema": "CASCADE-CONSOLIDATION-INDEX-1",
  "source": {
-  "account_sha256": "66db3d60a75b64513e4778a1f190d34f505c7dda4f606e9f33072a0c6086ff1d",
-  "dump_digest": "224b0e6d43219a71eba9afdb5f2ed899",
-  "families_sha256": "ffea724eddcc0ffaa35c3f57a090b42826e2ec25259471bdf4eec2a9c372cb0c",
+  "account_sha256": "6158d8fdd9272bf9120c2b35581a53b55b3838e42d3dfaca4bbac614ac0079e2",
+  "dump_digest": "ab5a4992d2f0048dd160de394d7be829",
+  "families_sha256": "c835c417753f7d830bd60b685734e99820d36497ecbcd532ac1c55c9b9ef32ef",
   "foundation": "1.0.1+lean4.36.0-1657eb89fad5eb75",
   "foundation_kind": "server-ordinary",
   "lean": "Lean (version 4.36.0, x86_64-unknown-linux-gnu, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)",
   "maintained_sources": "1d0acd72dffea9bfda16322231e877a54645ef672a9ca28e34a49dae4573d06f",
   "reader": "253ccea9e9f0091fcbb48567a0b6463105f7fa5dbe0926cbb9de7af8a56c7f07",
-  "residuals_sha256": "b12e232db6fc28f0d3789a856e5d72c5bfa43116243b8ac4d447e2ab65c6397d",
-  "revision": "2a2724944b3f9dde8f8146247ee6f3a591d55e05",
+  "residuals_sha256": "537b96ea3ccb68377720a89e8dc1a472a60543a40ea51150dc1da6af8d5a2c87",
+  "revision": "f53ecb8bba03cd66312a2e0c2a62851bad5f20ad",
   "revision_note": "given by whoever built the index; the tree is identified by content below",
-  "survivors_sha256": "bdf57d18bca21b1b892267cc02e2318c72819cce5922cbdeebc0ba10e8682c99",
+  "survivors_sha256": "e072db1f173cbeade0ee2b78be341c761eebd9d38f66231b656931891cfd211f",
   "tree_build": {
    "checkout": null,
    "dependents": false,
@@ -483,7 +523,7 @@
     }
    },
    "only": [],
-   "rows": "a0aab82becc7af63d44203e0c15bafc488084f9bb6d6c14ac251d045d1092236",
+   "rows": "42fab9223a6324bbb19dc0c2016b8b2a937503c5d5262c8686d73d39c17990c3",
    "selected": [
     "../Corpus/Withdrawal/Core.lean",
     "../Corpus/Withdrawal/Exclusion.lean",
@@ -493,7 +533,6 @@
     "A001/LiftAlgebra.lean",
     "A001/LiftVisibility.lean",
     "A001/RegionRoute.lean",
-    "A009/Critic/Probe.lean",
     "A009/Parity.lean",
     "Atlas/lean/1.0.1/BuildIndex.lean",
     "B036/ArrestSeparation.lean",
@@ -604,8 +643,6 @@
     "COMMISSIONS/B3-A10/histories/Revision.lean",
     "COMMISSIONS/B3-A10/histories/Runs.lean",
     "COMMISSIONS/B3-A10/histories/Temporal.lean",
-    "COMMISSIONS/B3-A10/histories/Transfer.lean",
-    "COMMISSIONS/B3-A10/histories/TransferAccounts.lean",
     "COMMISSIONS/B3-A11/recovery/PortTable.lean",
     "COMMISSIONS/B3-A11/recovery/Recovery.lean",
     "COMMISSIONS/B3-A11/synthesis/Formation.lean",
@@ -633,9 +670,6 @@
     "COMMISSIONS/B3-A13/state/Replacement.lean",
     "COMMISSIONS/B3-A13/state/ReviewProbeRR15.lean",
     "COMMISSIONS/B3-A13/state/Views.lean",
-    "COMMISSIONS/CE-02/preserved/a03-recovery/COMMISSIONS/B3-A03/recovery/TokenCapacity.lean",
-    "COMMISSIONS/CE-02/preserved/a10-resume/COMMISSIONS/B3-A10/histories/RecoveryComplements.lean",
-    "COMMISSIONS/CE-02/preserved/a11-recovery-b3/COMMISSIONS/B3-A11/recovery/Recovery.lean",
     "COMMISSIONS/CE-02/preserved/critic-lib-p01/COMMISSIONS/LIB-P01/bridge/CascadeBridge/Critic.lean",
     "COMMISSIONS/CE-02/preserved/critic-open-attr/Critic/OpenAttr.lean",
     "COMMISSIONS/CE-02/preserved/critic-placement/Critic/Placement.lean",
@@ -661,6 +695,16 @@
     "CriticB001/Forcing.lean",
     "CriticRR13/Ch10.lean",
     "Lexicographer/B1B91Probes.lean",
+    "Pinned/BookIIIPreparation/ASIDyn/Dynamics16/Math/Duration.lean",
+    "Pinned/BookIIIPreparation/ASIMath/Context.lean",
+    "Pinned/BookIIIPreparation/ASIMath/Interval.lean",
+    "Pinned/BookIIIPreparation/ASIMath/Run.lean",
+    "Pinned/BookIIIPreparation/BookIII/Furnace/Orders.lean",
+    "Pinned/BookIIIPreparation/BookIII/History/Log.lean",
+    "Pinned/BookIIIPreparation/BookIII/Source/Coordinates.lean",
+    "Pinned/BookIIIPreparation/BookIII/Source/Furnace.lean",
+    "Pinned/BookIIIPreparation/BookIII/Source/HistDuration.lean",
+    "Pinned/BookIIIPreparation/BookIII/Source/History.lean",
     "RECOVERIES/B052/CommonQuestion.lean",
     "RECOVERIES/B052/Critic1SelectorCongruence.lean",
     "RECOVERIES/B1-A03/Critic1.lean",
@@ -1298,17 +1342,17 @@
     "Research/WitnessFamilyExtremes.lean",
     "W/scratch/Closeout265.lean"
    ],
-   "sources": "7cc9911fbf6f9ac102b4bda31e92ba0afb5a226127756dac202604c8e5c347ae",
+   "sources": "5662c5d8590ab5a2650900e3457b985b47b6cdf9a9014ab75e0a143323d0d58b",
    "state": "complete",
    "tool": "a8d105fae8c269b1a7c13081ec6560562dd7752975ef8beb1fe9c262246f7fb4"
   },
-  "tree_build_receipt_sha256": "18bb633dd4a70e46cc6a526def05a91a25ed6ca5b081a6f643d6ef1edbc1c51d",
+  "tree_build_receipt_sha256": "c27448a14bf82b1f091ccb34f54071db0aafe269555d19056dd8226feb83bdfa",
   "tree_root": "CascadeMemory/Successor",
   "tree_sources": {
-   "files": 807,
-   "sha256": "70d1b57b4f87a3045ce9e620e36374c4e91f62f5795a96cf8fe49a0158cd0dec"
+   "files": 811,
+   "sha256": "6d717ba39320a5072fee82891640fba86995a43629a6261edb026b442b4c39b5"
   },
-  "workspace": "eng-ce36-addendum"
+  "workspace": "eng-ce36-s2"
  },
  "tools": {
   "Dump.lean": "bbf1b3f2d9277a3f93367a9816bcc3b0f420029c99190195a66ba67b3081725c",

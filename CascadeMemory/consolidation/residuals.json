@@ -136,8 +136,8 @@
 "name": "Organization.Redescription.WithoutSection.Pc"
 }
 ],
-"status": "merged in part",
-"why": "a ledger merged this family and the finder still reports members: The coarse side of the bipartite split, one open settled holder 2, is the adopted one-holder presentation; both research copies are deleted and the two files write OneHolder.P, the name that exists in the adopted release and in the foundation candidate. No new import (Form.Identity is already in the closure). (p2-r2)"
+"status": "already-done",
+"why": "End state: adopted declarations only. All three members the finder reports are declarations of the adopted release (Form.Pres.TwoLoops.P, Form.Pres.OneHolder.P, Organization.Redescription.WithoutSection.Pc); the research copies are gone (BookIIR.Pr by m1; Bipartite.Pc and A003Critic.Pc by p2-r2; RR-04/FixedGraph.lean no longer declares its own) and the research files write OneHolder.P. What is left is the foundation candidate's merge (ledger foundation, A-b9c9759ed8694d5c). For the follow-through at adoption: two research files depend on the adopted names the candidate deletes, both only through adopted declarations stated over them, never by writing the name: COMMISSIONS/CE-02/preserved/lex-trial-route/LexTrial/RouteAgreement.lean cites Form.Pres.TwoLoops.route_agree_not_generated, and Research/A003/RelaxedSection.lean opens Organization.Redescription.WithoutSection and uses its K. Neither needs an edit for the deletion itself; they need one only where the candidate renames a cited declaration. (s2-partials)"
 },
 {
 "class": "alias_definition",
@@ -189,6 +189,23 @@
 ],
 "status": "merged on the foundation candidate",
 "why": "merged on the foundation candidate, which is not adopted; this dump reads the released foundation, where the members still stand: Two converse implications with no hypotheses are one equivalence: verdicts agree exactly when fields agree. (foundation)"
+},
+{
+"class": "converse_implications",
+"id": "C-87de968930e122e0",
+"member_count": 2,
+"members": [
+{
+"file": "CascadeMemory/Successor/Pinned/BookIIIPreparation/ASIDyn/Dynamics16/Math/Duration.lean",
+"name": "ASIMath.Duration.Dur.of_eq"
+},
+{
+"file": "CascadeMemory/Successor/Pinned/BookIIIPreparation/ASIDyn/Dynamics16/Math/Duration.lean",
+"name": "ASIMath.Duration.Dur.unique"
+}
+],
+"status": "justified-difference",
+"why": "pinned history. ASIMath.Duration.Dur.of_eq and Dur.unique, both in the pinned ASIDyn/Dynamics16/Math/Duration.lean. Every research member is under CascadeMemory/Successor/Pinned/BookIIIPreparation/ (PIN.json: commit 7d4d2af9, sha256 verified), held unmodified so that the B3-A01 preparation compiles. Pinned sources are not targets of consolidation: nothing is merged inside them or moved onto them. Loss if merged: the file would no longer be the pinned blob. (s2-coverage)"
 },
 {
 "class": "converse_implications",
@@ -505,8 +522,12 @@
 {
 "class": "definitional_copy",
 "id": "D-0ba7a48579764486",
-"member_count": 6,
+"member_count": 7,
 "members": [
+{
+"file": "CascadeMemory/Successor/COMMISSIONS/B3-A01/preparation/Present.lean",
+"name": "Cascade.State.Bearer"
+},
 {
 "file": "CascadeMemory/Successor/RECOVERIES/B052/CommonQuestion.lean",
 "name": "B052.Wiring"
@@ -606,19 +627,23 @@
 {
 "class": "definitional_copy",
 "id": "D-1703a7208a2c3093",
-"member_count": 4,
+"member_count": 5,
 "members": [
 {
 "file": "Cascade:NATIVE/LEAN/Organization/Indispensable.lean",
 "name": "Organization.Indispensable.OverlappingZones.Por"
 },
 {
+"file": "CascadeMemory/Successor/COMMISSIONS/B3-A01/preparation/Accounts.lean",
+"name": "Cascade.State.Accounts.Triangle.Rc"
+},
+{
 "file": "CascadeMemory/Successor/COMMISSIONS/B3-A10/histories/Clocks.lean",
 "name": "CascadeResearch.Clocks.E3"
 },
 {
-"file": "CascadeMemory/Successor/COMMISSIONS/B3-A10/histories/TransferAccounts.lean",
-"name": "CascadeResearch.Transfer.State.Accounts.Triangle.Rc"
+"file": "CascadeMemory/Successor/COMMISSIONS/B3-A12/attachment/Attachment.lean",
+"name": "B3A12.Attachment.Triangle.Q"
 },
 {
 "file": "CascadeMemory/Successor/Research/CrossedCuts.lean",
@@ -1056,6 +1081,23 @@
 },
 {
 "class": "definitional_copy",
+"id": "D-4027e7e222506f72",
+"member_count": 2,
+"members": [
+{
+"file": "CascadeMemory/Successor/COMMISSIONS/B3-A01/preparation/Present.lean",
+"name": "Cascade.State.changed"
+},
+{
+"file": "CascadeMemory/Successor/COMMISSIONS/B3-A11/synthesis/State.lean",
+"name": "B3A11.State.differ"
+}
+],
+"status": "justified-difference",
+"why": "coinciding example values. Cascade.State.changed (B3-A01 preparation/Present: did the relational fact change between two observed stages of one link) and B3A11.State.differ (B3-A11 synthesis/State: do two attributed readings of one bearer differ) are both `fun s : Bool × Bool => s.1 != s.2`, Boolean inequality of the two components. Each is the question of its own example and nothing but Mathlib's `bne` is shared. Concrete loss of one name: ordered_records_do_not_give_change and change_of_exclusion would be stated over 'readings differ', or parity_not_coordinate and flip_keeps_parity over 'changed between stages', and an example file would import the other commission's example for a one-line term. (s2-coverage)"
+},
+{
+"class": "definitional_copy",
 "id": "D-40753ef5fe238a6a",
 "member_count": 2,
 "members": [
@@ -1233,8 +1275,8 @@
 "name": "Research.B026.AnswerPreservation.Rect.w"
 }
 ],
-"status": "merged in part",
-"why": "a ledger merged this family and the finder still reports members: The two coordinate views on two Boolean constituents were declared in Openings.lean (Views.coord) and again in ComponentTracing.lean, which imports it and opens B3A13.Views. (p2-r3)"
+"status": "justified-difference",
+"why": "End state: three research members that are one value in three roles. ComponentTracing.cv, a true copy inside B3-A13, was merged by p2-r3. The common object of the rest is not a Cascade notion but Mathlib's Function.eval at Fin 2 → Bool; as with the names for Prod.fst (D-04a9c67b00cb2d1b) each name records the role the projection plays in its example. Kept, loss stated per member. (s2-partials)"
 },
 {
 "class": "definitional_copy",
@@ -1658,6 +1700,23 @@
 },
 {
 "class": "definitional_copy",
+"id": "D-70170b749383c27b",
+"member_count": 2,
+"members": [
+{
+"file": "CascadeMemory/Successor/Pinned/BookIIIPreparation/BookIII/Source/Furnace.lean",
+"name": "ASIInterp.Dynamics.Furnace.On"
+},
+{
+"file": "CascadeMemory/Successor/Pinned/BookIIIPreparation/BookIII/Source/Furnace.lean",
+"name": "ASIInterp.Dynamics16.Furnace.Firing"
+}
+],
+"status": "justified-difference",
+"why": "pinned history. ASIInterp.Dynamics.Furnace.On and ASIInterp.Dynamics16.Furnace.Firing, both in the pinned BookIII/Source/Furnace.lean (two historical ASI namespaces excerpted into one file). Every research member is under CascadeMemory/Successor/Pinned/BookIIIPreparation/ (PIN.json: commit 7d4d2af9, sha256 verified), held unmodified so that the B3-A01 preparation compiles. Pinned sources are not targets of consolidation: nothing is merged inside them or moved onto them. Loss if merged: the file would no longer be the pinned blob. (s2-coverage)"
+},
+{
+"class": "definitional_copy",
 "id": "D-70756f196b38078d",
 "member_count": 2,
 "members": [
@@ -1871,7 +1930,7 @@
 {
 "class": "definitional_copy",
 "id": "D-795330e05f48f427",
-"member_count": 4,
+"member_count": 3,
 "members": [
 {
 "file": "Cascade:NATIVE/LEAN/Cascade/Invariance.lean",
@@ -1882,16 +1941,12 @@
 "name": "Cascade.wSome"
 },
 {
-"file": "CascadeMemory/Successor/B1A01/Refusal.lean",
-"name": "B1A01.Refusal.W0"
-},
-{
 "file": "CascadeMemory/Successor/Research/A005/CountConnect/FollowUp.lean",
 "name": "A005.CountConnect.Inst.Xor.W1"
 }
 ],
-"status": "merged in part",
-"why": "a ledger merged this family and the finder still reports members: The critic's world was the reviewed file's world; it now opens B1A01.Refusal (W0). The other members are kept as coinciding example values, loss stated per member. (p2-r1)"
+"status": "justified-difference",
+"why": "End state: one research member remains beside the two adopted ones. Refusal.W0 is merged (entry D-795330e05f48f427/W0: it was Tokens.Wat 0). Xor.W1 is kept as a coinciding example value, with the loss stated; wR0/wSome are the foundation candidate's. (s2-partials)"
 },
 {
 "class": "definitional_copy",
@@ -2099,6 +2154,23 @@
 ],
 "status": "justified-difference",
 "why": "coinciding example values: engine-left group, decided once: a small closed value (a predicate, relation, function or finite set on Bool, Fin 2, Fin 3, Fin 4 or their products; the list [0, 1, 2]; a world literal) written as the data of worked examples in files of different commissions that do not import one another: `fun w _ => w = false`; the diagonal and the antidiagonal of Bool² as sets of functions or of pairs; `fun _ => {true}`; the parity of Fin 4; the full relation on Bool; `(· = true)`; `s = false ∨ t = true`; [0, 1, 2]; the world referring description 1 to bearer 0; `(p.1, false)`; `decide (x = i)` on Fin 3. In each family the shared construction is a Mathlib term of a few tokens, not a notion of Cascade's. Merging any of them makes one commission's example import another's (the dependency the Owner asked us not to create), or needs a new module of unnamed literals. (One pair is related by a transitive import, B032/Critic/HullClosureGap.lean over B027/HistoryRecords.lean; the critic's `agree`, the agreement family of the Boolean square for its hull-against-closure probe, has nothing to do with B027's Ex5 and Ex8.) Members inside one file (B027 Ex5.Hpar and Ex8.E₁par; Gen9 Fex and qex; ElementField.Indispensable.R₁ and R₂) are components of different examples or the two coordinates' records of one rectangular example; see the next entry for that kind. (p2-r3)"
+},
+{
+"class": "definitional_copy",
+"id": "D-8962e34a8bed4dfb",
+"member_count": 2,
+"members": [
+{
+"file": "CascadeMemory/Successor/COMMISSIONS/B3-A01/preparation/Present.lean",
+"name": "Cascade.State.adjacentThenConnected"
+},
+{
+"file": "CascadeMemory/Successor/COMMISSIONS/B3-A13/state/Openings.lean",
+"name": "B3A13.Change.Table.magOn"
+}
+],
+"status": "justified-difference",
+"why": "coinciding example values. Cascade.State.adjacentThenConnected (the ordered records 'adjacent, then connected' as a set of two-stage histories) and B3A13.Change.Table.magOn ('the magazine is on the table' as a set of table states) are both `{s : Bool × Bool | s.2 = true}`: closed sets in two unrelated examples. One name would state the table example over records of a link, or the reverse. (s2-coverage)"
 },
 {
 "class": "definitional_copy",
@@ -2362,8 +2434,8 @@
 "name": "Organization.Redescription.Gen.PartScope.cmap3"
 }
 ],
-"status": "merged in part",
-"why": "a ledger merged this family and the finder still reports members: The redescription on referents 5, 6 ↦ 2 of the split of holder 2 into parts 5 and 6 is the adopted Organization.Redescription.cmap (same split, same map); Bipartite opens it and the critic uses Bipartite's coarsening K. (p2-r2)"
+"status": "already-done",
+"why": "End state: adopted declarations only. The three members are cmap, cmap2 and cmap3 of the adopted Organization/Redescription.lean; the research copies (Bipartite.cm, A003Critic.cm) were deleted by p2-r2 and the only research user (Research/A003/Bipartite.lean) uses cmap, the survivor in both the release and the candidate. No research file uses cmap2 or cmap3. (s2-partials)"
 },
 {
 "class": "definitional_copy",
@@ -2421,8 +2493,8 @@
 "name": "Organization.Redescription.WithoutSection.Pc"
 }
 ],
-"status": "merged in part",
-"why": "a ledger merged this family and the finder still reports members: The coarse side of the bipartite split, one open settled holder 2, is the adopted one-holder presentation; both research copies are deleted and the two files write OneHolder.P, the name that exists in the adopted release and in the foundation candidate. No new import (Form.Identity is already in the closure). (p2-r2)"
+"status": "already-done",
+"why": "End state: adopted declarations only. The two members are the adopted OneHolder.P and the adopted WithoutSection.Pc; no research member remains (see A-b9c9759ed8694d5c). Research/A003/RelaxedSection.lean reaches WithoutSection.Pc only through the adopted declarations stated over it (it opens Organization.Redescription.WithoutSection and uses K) and does not write the name. (s2-partials)"
 },
 {
 "class": "definitional_copy",
@@ -2614,7 +2686,7 @@
 {
 "class": "definitional_copy",
 "id": "D-ac99d4363f63280f",
-"member_count": 12,
+"member_count": 14,
 "members": [
 {
 "file": "CascadeMemory/Successor/B050/Remedy.lean",
@@ -2623,6 +2695,14 @@
 {
 "file": "CascadeMemory/Successor/COMMISSIONS/B3-A01/meaning/StateComposition.lean",
 "name": "CascadeResearch.StateComposition.PairState"
+},
+{
+"file": "CascadeMemory/Successor/COMMISSIONS/B3-A01/preparation/Present.lean",
+"name": "Cascade.State.TwoStages"
+},
+{
+"file": "CascadeMemory/Successor/COMMISSIONS/B3-A01/preparation/Stages.lean",
+"name": "Cascade.State.TwoReceivers"
 },
 {
 "file": "CascadeMemory/Successor/COMMISSIONS/B3-A07/attribution/Kinds.lean",
@@ -2637,10 +2717,6 @@
 "name": "CascadeResearch.Revision.AsOf.H"
 },
 {
-"file": "CascadeMemory/Successor/COMMISSIONS/B3-A10/histories/Transfer.lean",
-"name": "CascadeResearch.Transfer.State.TwoReceivers"
-},
-{
 "file": "CascadeMemory/Successor/COMMISSIONS/B3-A11/synthesis/State.lean",
 "name": "B3A11.State.Coord"
 },
@@ -2649,20 +2725,16 @@
 "name": "B3A13.Change.Table.C"
 },
 {
+"file": "CascadeMemory/Successor/Pinned/BookIIIPreparation/BookIII/Source/Coordinates.lean",
+"name": "Preservation.Basis.Snap"
+},
+{
 "file": "CascadeMemory/Successor/Research/ClearingRead.lean",
 "name": "ClearingRead.St"
 },
 {
 "file": "CascadeMemory/Successor/Research/DisturbingSteps.lean",
 "name": "DisturbingSteps.Panel.PX"
-},
-{
-"file": "CascadeMemory/Successor/Research/DutyAssignment/TwoRoutes.lean",
-"name": "Duty.TwoRoutes.Hist"
-},
-{
-"file": "CascadeMemory/Successor/Research/State/JointImageMarginals.lean",
-"name": "RR18.JointImageMarginals.St"
 }
 ],
 "status": "justified-difference",
@@ -3058,8 +3130,8 @@
 "name": "B1A01.Tokens.qC"
 }
 ],
-"status": "merged in part",
-"why": "a ledger merged this family and the finder still reports members: The critic's question was the reviewed file's question about the same input (Tokens.Iat); it now opens B1A01.Tokens (Iat qC). (p2-r1)"
+"status": "justified-difference",
+"why": "End state: the critic's copy is gone (p2-r1); one research member, Tokens.qC, remains beside the adopted qRoom and qHeater, and it is a coinciding example value: the meaning of the literal is fixed by the fixture it is asked of. Loss stated on the member. (s2-partials)"
 },
 {
 "class": "definitional_copy",
@@ -3261,12 +3333,12 @@
 "member_count": 2,
 "members": [
 {
-"file": "CascadeMemory/Successor/COMMISSIONS/B3-A07/attribution/Existence.lean",
-"name": "CascadeResearch.A07.Cand"
+"file": "CascadeMemory/Successor/COMMISSIONS/B3-A01/preparation/Accounts.lean",
+"name": "Cascade.State.Accounts.Body"
 },
 {
-"file": "CascadeMemory/Successor/COMMISSIONS/B3-A10/histories/TransferAccounts.lean",
-"name": "CascadeResearch.Transfer.State.Accounts.Body"
+"file": "CascadeMemory/Successor/COMMISSIONS/B3-A07/attribution/Existence.lean",
+"name": "CascadeResearch.A07.Cand"
 }
 ],
 "status": "justified-difference",
@@ -3410,6 +3482,23 @@
 ],
 "status": "justified-difference",
 "why": "coinciding example values. The same small literal (presentation, completion, question or predicate) written as the data of different examples in modules with no shared construction that produces both. Each is read against its own fixture; a shared name would couple unrelated examples through an import and say nothing mathematical. (p2-foundation)"
+},
+{
+"class": "definitional_copy",
+"id": "D-dec3bd8f7da610e8",
+"member_count": 2,
+"members": [
+{
+"file": "CascadeMemory/Successor/COMMISSIONS/B3-A01/preparation/Present.lean",
+"name": "Cascade.State.TwoLegs"
+},
+{
+"file": "CascadeMemory/Successor/Research/PumpDuties.lean",
+"name": "CascadeResearch.B055.Readings.Hist"
+}
+],
+"status": "justified-difference",
+"why": "coinciding example values. Cascade.State.TwoLegs (flows 0, 1, 2 in the two legs of a junction) and CascadeResearch.B055.Readings.Hist (installed and measured capacity) are both `abbrev … := Fin 3 × Fin 3`. The common object is already the Mathlib type; each name is its scenario's reading of the two coordinates. Same ground as the decided group of local product abbreviations (D-ac99d4363f63280f). (s2-coverage)"
 },
 {
 "class": "definitional_copy",
@@ -3843,6 +3932,23 @@
 },
 {
 "class": "definitional_copy",
+"id": "D-f8acd1144d7a803b",
+"member_count": 2,
+"members": [
+{
+"file": "CascadeMemory/Successor/Pinned/BookIIIPreparation/BookIII/Furnace/Orders.lean",
+"name": "Cascade.History.Furnace.bucketOps"
+},
+{
+"file": "CascadeMemory/Successor/Pinned/BookIIIPreparation/BookIII/Furnace/Orders.lean",
+"name": "Cascade.History.Furnace.releaseThenFire"
+}
+],
+"status": "justified-difference",
+"why": "pinned history. Cascade.History.Furnace.bucketOps and releaseThenFire, both in the pinned BookIII/Furnace/Orders.lean. Every research member is under CascadeMemory/Successor/Pinned/BookIIIPreparation/ (PIN.json: commit 7d4d2af9, sha256 verified), held unmodified so that the B3-A01 preparation compiles. Pinned sources are not targets of consolidation: nothing is merged inside them or moved onto them. Loss if merged: the file would no longer be the pinned blob. (s2-coverage)"
+},
+{
+"class": "definitional_copy",
 "id": "D-fb7e278dc1275ed6",
 "member_count": 2,
 "members": [
@@ -3915,12 +4021,12 @@
 "member_count": 3,
 "members": [
 {
-"file": "CascadeMemory/Successor/COMMISSIONS/B3-A08/organized/Step.lean",
-"name": "B3A08.Step.Compose.E2"
+"file": "CascadeMemory/Successor/COMMISSIONS/B3-A01/preparation/Stages.lean",
+"name": "Cascade.State.Replaced"
 },
 {
-"file": "CascadeMemory/Successor/COMMISSIONS/B3-A10/histories/Transfer.lean",
-"name": "CascadeResearch.Transfer.State.Replaced"
+"file": "CascadeMemory/Successor/COMMISSIONS/B3-A08/organized/Step.lean",
+"name": "B3A08.Step.Compose.E2"
 },
 {
 "file": "CascadeMemory/Successor/Research/B010/CriticComparisons.lean",
@@ -4012,8 +4118,8 @@
 "name": "fibres"
 }
 ],
-"status": "merged in part",
-"why": "a ledger merged this family and the finder still reports members: the recorded block (tree files could not import the survivor) no longer holds, and the survivor the earlier ledgers named was the pinned Inherited copy; the tree has its own A001/RegionRoute.lean. The fibre family of a map is neither A001's nor B032's notion, so it is one definition, fibres (root namespace, both types in any universe; A001's was at Type only), in a new neutral module Research/Fibres.lean (imports Mathlib.Data.Set.Image only), imported by A001/RegionRoute.lean and Research/B032/Interface.lean. Neither imports the other. (p2-x)"
+"status": "justified-difference",
+"why": "End state: pinned history only. The live tree has one definition, fibres (Research/Fibres.lean, p2-x), used by A001/RegionRoute.lean and Research/B032/Interface.lean; the only other member is the pinned copy under Inherited/. Not live duplication. Checked as a Mathlib lead: Mathlib has no declaration for the family {f ⁻¹' {m}} over all values m (Function.Fiber ranges over points of the domain; Setoid.classes (Setoid.ker f) omits the empty fibres), so the definition stays. (s2-partials)"
 },
 {
 "class": "definitional_copy_loose",
@@ -4063,8 +4169,8 @@
 "name": "B031.ResponseWarrants.B"
 }
 ],
-"status": "merged in part",
-"why": "a ledger merged this family and the finder still reports members: Same row-of-a-relation construction in three places. The Type-level copy (A07.profile) is merged (see D-02322088a8a33306). The universe-polymorphic copy cannot be merged without losing generality until the adopted definition is polymorphic. (p2-r3)"
+"status": "needs-foundation",
+"why": "Candidate-dependent; files left alone as instructed. The remaining research member B031.ResponseWarrants.B is finished on the foundation candidate by another engineer of this pass (polymorphic Organization.Incidence, then B goes). Against release 1.0.1 the merge would lower 53 statements of ResponseWarrants.lean to Type. (s2-partials)"
 },
 {
 "class": "definitional_copy_loose",
@@ -4080,8 +4186,8 @@
 "name": "B005.WithdrawalSurvival.Realize.up"
 }
 ],
-"status": "merged in part",
-"why": "a ledger merged this family and the finder still reports members: the maintained definition was at Type and A008 is universe-polymorphic. Corpus.Withdrawal.Generated and isUpperSet_generated now take a type in any universe (the rest of the subject stays at Type); everything that uses them still builds (Corpus/Matching/Edges, tree Research/B005/WithdrawalSurvival) and memory.py verify all --portable ends check all: ok with the same 19 outrun warnings; facts and views of both subjects regenerated. Research/A008/Compose.lean now imports CascadeMemory.Corpus.Withdrawal.Generated (a research file importing the maintained subject, as the rule prescribes; it brings Cascade.Support into a file that imported only Mathlib). (p2-x)"
+"status": "justified-difference",
+"why": "End state: pinned history only. The members are the maintained survivor Corpus.Withdrawal.Generated and the pinned Inherited copy; every research copy is gone (c3, p2-x). Not live duplication. (s2-partials)"
 },
 {
 "class": "definitional_copy_loose",
@@ -4426,6 +4532,23 @@
 ],
 "status": "pinned history",
 "why": "the other members are pinned copies of research sources (Inherited/, bridges/), kept as history"
+},
+{
+"class": "duplicate_statement",
+"id": "S-415a252a4a36b417",
+"member_count": 2,
+"members": [
+{
+"file": "CascadeMemory/Successor/Pinned/BookIIIPreparation/BookIII/Source/Coordinates.lean",
+"name": "Preservation.Basis.no_single_history_index"
+},
+{
+"file": "CascadeMemory/Successor/Pinned/BookIIIPreparation/BookIII/Source/Coordinates.lean",
+"name": "Preservation.Basis.no_single_history_index'"
+}
+],
+"status": "justified-difference",
+"why": "pinned history. Preservation.Basis.no_single_history_index and its primed twin, both in the pinned BookIII/Source/Coordinates.lean. Every research member is under CascadeMemory/Successor/Pinned/BookIIIPreparation/ (PIN.json: commit 7d4d2af9, sha256 verified), held unmodified so that the B3-A01 preparation compiles. Pinned sources are not targets of consolidation: nothing is merged inside them or moved onto them. Loss if merged: the file would no longer be the pinned blob. (s2-coverage)"
 },
 {
 "class": "duplicate_statement",
@@ -5473,8 +5596,8 @@
 "name": "eq_of_eqvGen"
 }
 ],
-"status": "merged in part",
-"why": "a ledger merged this family and the finder still reports members: the two research statements are one (CoherentIdentification's is the more general: points in Type u, values in Sort v). It is moved, under its own last name and in the root namespace, to a new neutral module Research/EqvGenInvariant.lean (imports Mathlib.Logic.Relation only) which both files import; the B052 recovery does not import the coherent-identification file. New file: Research/EqvGenInvariant.lean. (p2-x)"
+"status": "needs-foundation",
+"why": "Candidate-dependent; files left alone as instructed. The research side is one statement (p2-x); the rest is finished on the foundation candidate by another engineer of this pass (eqvGen_invariant generalised to Type u / Sort v, then Research/EqvGenInvariant.lean and its 11 uses go). Noted for the lead: the statement is also two Mathlib lemmas, congrArg (Quot.lift f h) (Quot.eqvGen_sound hab), so both the research module and the adopted theorem could be deleted in favour of Mathlib without any foundation change; not done here because the files are another engineer's. (s2-partials)"
 },
 {
 "class": "duplicate_statement_loose",
@@ -5820,23 +5943,6 @@
 "why": "distinct mathematics. Left/right pairs: cov_left / cov_right (the two elements of a shared pair are each covered), src_mem / tgt_mem (source and target of a correspondence step lie in the carrier), joinSetoid_of_left / joinSetoid_of_right (the two coordinate maps into a join), wsteps_union_left / wsteps_union_right (the two inclusions into a union). In each pair the two statements are about different components of one structure; neither is the other with arguments permuted (the finder matched them only after reordering binders). A single statement would be the conjunction, and every caller uses one side. Concrete loss of merging: each caller would project from a conjunction, with no declaration removed from the mathematics; deleting one side loses the fact for that component. (p2-r2)"
 },
 {
-"class": "duplicate_statement_reordered",
-"id": "O-fec39897ece53db1",
-"member_count": 2,
-"members": [
-{
-"file": "CascadeMemory/Successor/Research/A005/CountConnect/Abstract.lean",
-"name": "A005.CountConnect.ivt_up"
-},
-{
-"file": "CascadeMemory/Successor/Research/A005/CountConnect/Abstract.lean",
-"name": "A005.CountConnect.ivt_down"
-}
-],
-"status": "merged in part",
-"why": "a ledger merged this family and the finder still reports members: ivt_down is ivt_up read along the reversed path (the step relation is symmetric). The mirror statement is kept as a corollary because it is the form the file's docstring cites; its separate induction is deleted. (p2-r4)"
-},
-{
 "class": "duplicate_statement_swapped",
 "id": "F-dd708a03f9312226",
 "member_count": 2,
@@ -5869,6 +5975,23 @@
 ],
 "status": "merged on the foundation candidate",
 "why": "merged on the foundation candidate, which is not adopted; this dump reads the released foundation, where the members still stand: The Owner's example. LocalAmalg (question q, class of inside evidences 𝓘) is the general construction and is now declared in Cascade.Assembly with r2's definition; Amalg S is defined as LocalAmalg S id {fun _ => True} and amalg_iff gives its unfolded form, so every adopted theorem about Amalg stands as stated (fieldEq_iff_amalg, amalg_iff_exchange, ISurgery.amalg', field_of_amalg, amalg_without_saturation, Tree.amalg_cut, Tree.amalg_at, Open amalg). FieldEqQ (the field equation for a question q) is declared beside it and FieldEq is FieldEqQ at the identity (fieldEq_iff unfolds it). Repairs were mechanical: nine proofs pass through amalg_iff or fieldEq_iff. The separating example stays two settings of LocalAmalg in research (diag_const_local, diag_id_not_local). At adoption research B001.Local.LocalAmalg and B001.Local.FieldEqQ are deleted in favour of these, fieldEqQ_id becomes rfl-by-definition and goes, and amalg_iff_localAmalg_id is Iff.rfl. (p2-foundation)"
+},
+{
+"class": "equivalence_proof",
+"id": "E-04a6f98f9490c7bf",
+"member_count": 2,
+"members": [
+{
+"file": "CascadeMemory/Successor/Research/ChoicePredecessor/Basic.lean",
+"name": "B040.ChoicePredecessor.iter"
+},
+{
+"file": "CascadeMemory/Successor/Research/ChoicePredecessor/Basic.lean",
+"name": "B040.ChoicePredecessor.V"
+}
+],
+"status": "justified-difference",
+"why": "This is the family recorded as E-160cc1426ca92d3b (iter / V, justified difference, p2-lead-hand) under a new identifier: commit 59183f78 of this branch made V Mathlib's OrderHom.gfp of the bundled predecessor, which changes the definition the finder keys the family on. The decision is carried forward unchanged. Concrete loss of merging: in general V is contained in L, the intersection of all iter n, and the inclusion is strict (ExampleCofinite, ExampleCountable, ExampleDeadlock of the ChoicePredecessor files); writing either as the other loses the gap between every finite horizon and the infinite one, which is what those files measure. The lead noted in the earlier record (V is Mathlib's OrderHom.gfp) is now done. (s2-partials)"
 },
 {
 "class": "equivalence_proof",
@@ -5957,12 +6080,12 @@
 },
 {
 "class": "equivalence_proof",
-"id": "E-160cc1426ca92d3b",
+"id": "E-241474ccb5b8d200",
 "member_count": 2,
 "members": [
 {
 "file": "CascadeMemory/Successor/Research/ChoicePredecessor/Basic.lean",
-"name": "B040.ChoicePredecessor.iter"
+"name": "B040.ChoicePredecessor.L"
 },
 {
 "file": "CascadeMemory/Successor/Research/ChoicePredecessor/Basic.lean",
@@ -5970,7 +6093,7 @@
 }
 ],
 "status": "justified-difference",
-"why": "distinct mathematics. V is the greatest post-fixed point of the choice predecessor P inside adm; iter n is the n-th finite iterate from adm. The theorem relating them (V_eq_iter_of_stable) holds only when the chain has stabilised at n; in general V ⊆ L = ⋂ iter and the inclusion is strict, which is what the finite-successor theorems and the counterexamples of the ChoicePredecessor files measure. Writing either as the other loses the gap between every finite horizon and the infinite one. Lead, not done: V is Mathlib's OrderHom.gfp of P (P D ⊆ adm, so the side condition is redundant), and iter its iterates from adm; restating V through OrderHom.gfp would replace le_V and V_sub_iter by Mathlib's lemmas in about six files. (p2-lead-hand)"
+"why": "This is the family recorded as E-38742869ea823559 (L / V, justified difference, p2-r4) under a new identifier, for the same reason as E-04a6f98f9490c7bf: V is now OrderHom.gfp (P M) (commit 59183f78). The decision is carried forward unchanged. Concrete loss of merging: V is contained in L and the inclusion is strict in the file's examples, where L is not a fixed point of P (the fixed-point equation, now (P M).map_gfp, fails for L); one definition would need an ordinal-indexed iterate that nothing uses and would lose the two-equation unfolding of iter that the examples compute with. (s2-partials)"
 },
 {
 "class": "equivalence_proof",
@@ -6069,23 +6192,6 @@
 ],
 "status": "justified-difference",
 "why": "specification/implementation. Form.Pres.dist is the mathematical distance: noncomputable, by classical Nat.find over route lengths, and its theorems (agree_route_iff_dist, pairRoute_iff_dist) hold for any two leaf structures. Form.Pres.distB is the bounded executable search over lengths 1..|E| using the Boolean route test ansB, and is what routeAgree? runs. distB_eq connects them and holds on completions only, because ansB_iff needs P.Completes G. Defining dist as distB would make the specification's theorems conditional on completion (or false off it); defining distB as dist would lose the computation. Both kept with the connecting proof distB_eq. (p2-foundation)"
-},
-{
-"class": "equivalence_proof",
-"id": "E-38742869ea823559",
-"member_count": 2,
-"members": [
-{
-"file": "CascadeMemory/Successor/Research/ChoicePredecessor/Basic.lean",
-"name": "B040.ChoicePredecessor.L"
-},
-{
-"file": "CascadeMemory/Successor/Research/ChoicePredecessor/Basic.lean",
-"name": "B040.ChoicePredecessor.V"
-}
-],
-"status": "justified-difference",
-"why": "distinct mathematics over one operator: L is the intersection of the finite iterates of P (iter), V the greatest post-fixed point of P. V ⊆ L always; equality needs a finite-witness hypothesis, and ExampleCofinite / ExampleCountable / ExampleDeadlock are the file's study of the gap. Taking either as the other at an argument is false (V_fixed fails for L in the examples); one definition would need an ordinal-indexed iterate that nothing uses and would lose the two-equation unfolding of iter that the examples compute with. (p2-r4)"
 },
 {
 "class": "equivalence_proof",
@@ -7121,6 +7227,23 @@
 },
 {
 "class": "half_of_iff",
+"id": "H-2c874778c2b8d904",
+"member_count": 2,
+"members": [
+{
+"file": "CascadeMemory/Successor/Pinned/BookIIIPreparation/ASIDyn/Dynamics16/Math/Duration.lean",
+"name": "ASIMath.Duration.Dur.exists_ivUnion"
+},
+{
+"file": "CascadeMemory/Successor/Pinned/BookIIIPreparation/ASIDyn/Dynamics16/Math/Duration.lean",
+"name": "ASIMath.Duration.dur_iff_ivUnion"
+}
+],
+"status": "justified-difference",
+"why": "pinned history. ASIMath.Duration.Dur.exists_ivUnion and dur_iff_ivUnion, both in the pinned ASIDyn/Dynamics16/Math/Duration.lean. Every research member is under CascadeMemory/Successor/Pinned/BookIIIPreparation/ (PIN.json: commit 7d4d2af9, sha256 verified), held unmodified so that the B3-A01 preparation compiles. Pinned sources are not targets of consolidation: nothing is merged inside them or moved onto them. Loss if merged: the file would no longer be the pinned blob. (s2-coverage)"
+},
+{
+"class": "half_of_iff",
 "id": "H-2de26b73f3db64f9",
 "member_count": 2,
 "members": [
@@ -7343,7 +7466,7 @@
 {
 "class": "relabelled_type",
 "id": "U-2a0229e7a7c769ea",
-"member_count": 64,
+"member_count": 66,
 "members": [
 {
 "file": "Cascade:NATIVE/LEAN/Cascade/Answer/Coverage.lean",
@@ -7417,7 +7540,7 @@
 {
 "class": "relabelled_type",
 "id": "U-3741db148110bdd1",
-"member_count": 47,
+"member_count": 49,
 "members": [
 {
 "file": "Cascade:NATIVE/LEAN/Cascade/Answer/Coverage.lean",
@@ -7532,6 +7655,23 @@
 },
 {
 "class": "relabelled_type",
+"id": "U-54b2b9375a1ddeae",
+"member_count": 2,
+"members": [
+{
+"file": "Cascade:NATIVE/LEAN/Combined/Public.lean",
+"name": "Combined.Public.AdmP"
+},
+{
+"file": "CascadeMemory/Successor/Pinned/BookIIIPreparation/BookIII/Source/Coordinates.lean",
+"name": "Preservation.Basis.VerTriple"
+}
+],
+"status": "justified-difference",
+"why": "pinned history. Preservation.Basis.VerTriple in the pinned BookIII/Source/Coordinates.lean, and the adopted Combined.Public.AdmP: two structures of the same shape with their own field names, one of them history. Every research member is under CascadeMemory/Successor/Pinned/BookIIIPreparation/ (PIN.json: commit 7d4d2af9, sha256 verified), held unmodified so that the B3-A01 preparation compiles. Pinned sources are not targets of consolidation: nothing is merged inside them or moved onto them. Loss if merged: the file would no longer be the pinned blob. (s2-coverage)"
+},
+{
+"class": "relabelled_type",
 "id": "U-741525e8a757c0d9",
 "member_count": 2,
 "members": [
@@ -7561,8 +7701,8 @@
 "name": "EntryLedger.PoolOp"
 }
 ],
-"status": "merged in part",
-"why": "a ledger merged this family and the finder still reports members: accept/withdraw of a named report (B020) and admit/withdraw of a ground (B027) are one notion; it now lives in the new neutral module Research/AdmitWithdraw.lean (Mathlib only), imported by both, so neither line of work imports the other (p2-r1)"
+"status": "justified-difference",
+"why": "End state: the two members really differ. The B020 and B027 copies, which had the same action, are one type (AdmitWithdraw.Op, p2-r1). EntryLedger.PoolOp shares only the shape. Concrete loss of merging the tag types: acceptDoc would be renamed admit in 12 declarations of EntryLedger.lean and EntryLedgerHorizon.lean, erasing the contrast the file draws between acceptance per document (PoolOp.acceptDoc) and acceptance per clause and document (its own Op.accept p d); EntryLedger would import a module whose Op.apply and run (insert, erase) are false of the pooled ledger; and inside namespace EntryLedger, which already has its own Op P D, the shared type would have to be written qualified at every use. No theorem would be gained or shared. (s2-partials)"
 },
 {
 "class": "relabelled_type",
@@ -7618,7 +7758,7 @@
 {
 "class": "relabelled_type",
 "id": "U-b798aef11416cee3",
-"member_count": 23,
+"member_count": 24,
 "members": [
 {
 "file": "Cascade:NATIVE/LEAN/Cascade/Answer/Relational.lean",
@@ -7661,12 +7801,12 @@
 "name": "B3A11.Critic.Drain.Pt"
 },
 {
-"file": "CascadeMemory/Successor/RECOVERIES/gen9-recovery/historical/gen9-final-lean/Extra/CrossOrgProbe.lean",
-"name": "CrossOrgProbe.K3"
+"file": "CascadeMemory/Successor/Pinned/BookIIIPreparation/BookIII/Source/Furnace.lean",
+"name": "ASIInterp.Dynamics.Furnace.Ctrl"
 },
 {
 "file": "CascadeMemory/Successor/RECOVERIES/gen9-recovery/historical/gen9-final-lean/Extra/CrossOrgProbe.lean",
-"name": "CrossOrgProbe.G4"
+"name": "CrossOrgProbe.K3"
 }
 ],
 "status": "justified-difference",
@@ -7675,7 +7815,7 @@
 {
 "class": "relabelled_type",
 "id": "U-bc2266e94df0a834",
-"member_count": 7,
+"member_count": 8,
 "members": [
 {
 "file": "Cascade:NATIVE/LEAN/Cascade/Answer/Scope.lean",
@@ -7684,6 +7824,10 @@
 {
 "file": "Cascade:NATIVE/LEAN/Form/Member.lean",
 "name": "Form.Joint.JInput.MemStatus"
+},
+{
+"file": "CascadeMemory/Successor/Pinned/BookIIIPreparation/BookIII/Source/Coordinates.lean",
+"name": "Preservation.Basis.Regime"
 },
 {
 "file": "CascadeMemory/Successor/Research/A003/CorrClosure.lean",
@@ -7967,6 +8111,48 @@
 ],
 "status": "justified-difference",
 "why": "distinct mathematics (false lead). The two statements have the same shape with the roles of two arguments exchanged (left/right, source/target, monotone/stable); they are different statements and neither is the other at an argument. (p2-foundation)"
+},
+{
+"class": "special_case",
+"id": "G-75d7a21d9bd0fc65",
+"member_count": 2,
+"members": [
+{
+"file": "CascadeMemory/Successor/Pinned/BookIIIPreparation/ASIDyn/Dynamics16/Math/Duration.lean",
+"name": "ASIMath.Duration.Dur.le"
+},
+{
+"file": "CascadeMemory/Successor/Pinned/BookIIIPreparation/ASIDyn/Dynamics16/Math/Duration.lean",
+"name": "ASIMath.Duration.Dur.mono"
+}
+],
+"status": "justified-difference",
+"why": "pinned history. ASIMath.Duration.Dur.le and Dur.mono, both in the pinned ASIDyn/Dynamics16/Math/Duration.lean. Every research member is under CascadeMemory/Successor/Pinned/BookIIIPreparation/ (PIN.json: commit 7d4d2af9, sha256 verified), held unmodified so that the B3-A01 preparation compiles. Pinned sources are not targets of consolidation: nothing is merged inside them or moved onto them. Loss if merged: the file would no longer be the pinned blob. (s2-coverage)"
+},
+{
+"class": "special_case",
+"id": "G-7f63193a3769996f",
+"member_count": 4,
+"members": [
+{
+"file": "CascadeMemory/Successor/Pinned/BookIIIPreparation/ASIMath/Interval.lean",
+"name": "ASIMath.tle_trans"
+},
+{
+"file": "CascadeMemory/Successor/Pinned/BookIIIPreparation/ASIMath/Interval.lean",
+"name": "ASIMath.tle_of_not"
+},
+{
+"file": "CascadeMemory/Successor/Pinned/BookIIIPreparation/ASIMath/Run.lean",
+"name": "ASIMath.Run.le"
+},
+{
+"file": "CascadeMemory/Successor/Pinned/BookIIIPreparation/BookIII/Source/History.lean",
+"name": "ASIMath.Inquiry.Hist.le"
+}
+],
+"status": "justified-difference",
+"why": "pinned history. ASIMath.tle_trans, tle_of_not, Run.le and Inquiry.Hist.le, in the pinned ASIMath/Interval.lean, ASIMath/Run.lean and BookIII/Source/History.lean. Every research member is under CascadeMemory/Successor/Pinned/BookIIIPreparation/ (PIN.json: commit 7d4d2af9, sha256 verified), held unmodified so that the B3-A01 preparation compiles. Pinned sources are not targets of consolidation: nothing is merged inside them or moved onto them. Loss if merged: the file would no longer be the pinned blob. (s2-coverage)"
 },
 {
 "class": "special_case",

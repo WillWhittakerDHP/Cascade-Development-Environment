@@ -2,25 +2,25 @@
  "base": "0c71050092f5924db34fa2cdb31a9f539bc1e49f",
  "build": {
   "after": {
-   "blocked": 41,
-   "failed": 19,
-   "ok": 747
+   "blocked": 37,
+   "failed": 5,
+   "ok": 769
   },
-  "after_files": 807,
+  "after_files": 811,
   "before_files": 831,
   "before_ok": 753
  },
  "declarations": {
-  "after": 15472,
+  "after": 15944,
   "before": 16958,
   "by_kind_after": {
-   "abbrev": 218,
-   "definition": 4623,
-   "inductive": 173,
-   "instance": 133,
+   "abbrev": 231,
+   "definition": 4752,
+   "inductive": 185,
+   "instance": 136,
    "opaque": 6,
-   "structure": 85,
-   "theorem": 10234
+   "structure": 96,
+   "theorem": 10538
   },
   "by_kind_before": {
    "abbrev": 248,
@@ -33,13 +33,36 @@
   },
   "files_that_compiled_before_and_not_now": [],
   "in_files_compiling_both_times_or_removed": {
-   "after": 15083,
+   "after": 14970,
    "before": 16958
   },
   "in_files_that_compile_only_now": {
-   "declarations": 389,
+   "declarations": 974,
    "files": [
     "Atlas/lean/1.0.1/BuildIndex.lean",
+    "COMMISSIONS/B3-A01/preparation/Accounts.lean",
+    "COMMISSIONS/B3-A01/preparation/Present.lean",
+    "COMMISSIONS/B3-A01/preparation/Stages.lean",
+    "COMMISSIONS/B3-A10/histories/Justification.lean",
+    "COMMISSIONS/B3-A10/histories/RecoveryComplements.lean",
+    "COMMISSIONS/B3-A12/attachment/Attachment.lean",
+    "COMMISSIONS/B3-A12/attachment/Modes.lean",
+    "COMMISSIONS/B3-A12/recovery/Recovery.lean",
+    "COMMISSIONS/CE-02/preserved/critic-lib-p01/COMMISSIONS/LIB-P01/bridge/CascadeBridge/Critic.lean",
+    "COMMISSIONS/CE-02/preserved/critic2-frm0001/COMMISSIONS/LIB-P01/CascadeCompanion/Critic2Checks.lean",
+    "COMMISSIONS/CE-02/preserved/lex-a04/scratch/lex/LexProbeA04.lean",
+    "Pinned/BookIIIPreparation/ASIDyn/Dynamics16/Math/Duration.lean",
+    "Pinned/BookIIIPreparation/ASIMath/Context.lean",
+    "Pinned/BookIIIPreparation/ASIMath/Interval.lean",
+    "Pinned/BookIIIPreparation/ASIMath/Run.lean",
+    "Pinned/BookIIIPreparation/BookIII/Furnace/Orders.lean",
+    "Pinned/BookIIIPreparation/BookIII/History/Log.lean",
+    "Pinned/BookIIIPreparation/BookIII/Source/Coordinates.lean",
+    "Pinned/BookIIIPreparation/BookIII/Source/Furnace.lean",
+    "Pinned/BookIIIPreparation/BookIII/Source/HistDuration.lean",
+    "Pinned/BookIIIPreparation/BookIII/Source/History.lean",
+    "RECOVERIES/RelevancePilot/Recovery.lean",
+    "RECOVERIES/gen9-recovery/lean/Gen9Recovery/PortSummary.lean",
     "Research/A007/Triangle.lean",
     "Research/A007/TwoNodeTriangle.lean",
     "Research/A008/CriticCompose.lean",
@@ -69,11 +92,11 @@
   "only_in_files_that_do_not_compile": 0
  },
  "digests_shared_by_several_declarations": {
-  "after": 118,
+  "after": 124,
   "before": 1215
  },
  "files": {
-  "after": 807,
+  "after": 811,
   "before": 831,
   "removed_that_held_declarations": [
    "A009/Characterize.lean",
@@ -85,6 +108,8 @@
    "B1B91/Gate.lean",
    "B1B91/PointDetermination.lean",
    "COMMISSIONS/B3-A03/recovery/Recovery.lean",
+   "COMMISSIONS/B3-A10/histories/Transfer.lean",
+   "COMMISSIONS/B3-A10/histories/TransferAccounts.lean",
    "COMMISSIONS/CE-02/preserved/a02-recovery/RESEARCH/A02Recovery/WithdrawalDepth.lean",
    "RECOVERIES/RR-14/PointQuestion.lean",
    "RECOVERIES/RelevancePilot/Realize.lean",
@@ -123,7 +148,7 @@
      }
     },
     "only": [],
-    "rows": "a0aab82becc7af63d44203e0c15bafc488084f9bb6d6c14ac251d045d1092236",
+    "rows": "42fab9223a6324bbb19dc0c2016b8b2a937503c5d5262c8686d73d39c17990c3",
     "selected": [
      "../Corpus/Withdrawal/Core.lean",
      "../Corpus/Withdrawal/Exclusion.lean",
@@ -133,7 +158,6 @@
      "A001/LiftAlgebra.lean",
      "A001/LiftVisibility.lean",
      "A001/RegionRoute.lean",
-     "A009/Critic/Probe.lean",
      "A009/Parity.lean",
      "Atlas/lean/1.0.1/BuildIndex.lean",
      "B036/ArrestSeparation.lean",
@@ -244,8 +268,6 @@
      "COMMISSIONS/B3-A10/histories/Revision.lean",
      "COMMISSIONS/B3-A10/histories/Runs.lean",
      "COMMISSIONS/B3-A10/histories/Temporal.lean",
-     "COMMISSIONS/B3-A10/histories/Transfer.lean",
-     "COMMISSIONS/B3-A10/histories/TransferAccounts.lean",
      "COMMISSIONS/B3-A11/recovery/PortTable.lean",
      "COMMISSIONS/B3-A11/recovery/Recovery.lean",
      "COMMISSIONS/B3-A11/synthesis/Formation.lean",
@@ -273,9 +295,6 @@
      "COMMISSIONS/B3-A13/state/Replacement.lean",
      "COMMISSIONS/B3-A13/state/ReviewProbeRR15.lean",
      "COMMISSIONS/B3-A13/state/Views.lean",
-     "COMMISSIONS/CE-02/preserved/a03-recovery/COMMISSIONS/B3-A03/recovery/TokenCapacity.lean",
-     "COMMISSIONS/CE-02/preserved/a10-resume/COMMISSIONS/B3-A10/histories/RecoveryComplements.lean",
-     "COMMISSIONS/CE-02/preserved/a11-recovery-b3/COMMISSIONS/B3-A11/recovery/Recovery.lean",
      "COMMISSIONS/CE-02/preserved/critic-lib-p01/COMMISSIONS/LIB-P01/bridge/CascadeBridge/Critic.lean",
      "COMMISSIONS/CE-02/preserved/critic-open-attr/Critic/OpenAttr.lean",
      "COMMISSIONS/CE-02/preserved/critic-placement/Critic/Placement.lean",
@@ -301,6 +320,16 @@
      "CriticB001/Forcing.lean",
      "CriticRR13/Ch10.lean",
      "Lexicographer/B1B91Probes.lean",
+     "Pinned/BookIIIPreparation/ASIDyn/Dynamics16/Math/Duration.lean",
+     "Pinned/BookIIIPreparation/ASIMath/Context.lean",
+     "Pinned/BookIIIPreparation/ASIMath/Interval.lean",
+     "Pinned/BookIIIPreparation/ASIMath/Run.lean",
+     "Pinned/BookIIIPreparation/BookIII/Furnace/Orders.lean",
+     "Pinned/BookIIIPreparation/BookIII/History/Log.lean",
+     "Pinned/BookIIIPreparation/BookIII/Source/Coordinates.lean",
+     "Pinned/BookIIIPreparation/BookIII/Source/Furnace.lean",
+     "Pinned/BookIIIPreparation/BookIII/Source/HistDuration.lean",
+     "Pinned/BookIIIPreparation/BookIII/Source/History.lean",
      "RECOVERIES/B052/CommonQuestion.lean",
      "RECOVERIES/B052/Critic1SelectorCongruence.lean",
      "RECOVERIES/B1-A03/Critic1.lean",
@@ -938,7 +967,7 @@
      "Research/WitnessFamilyExtremes.lean",
      "W/scratch/Closeout265.lean"
     ],
-    "sources": "7cc9911fbf6f9ac102b4bda31e92ba0afb5a226127756dac202604c8e5c347ae",
+    "sources": "5662c5d8590ab5a2650900e3457b985b47b6cdf9a9014ab75e0a143323d0d58b",
     "state": "complete",
     "tool": "a8d105fae8c269b1a7c13081ec6560562dd7752975ef8beb1fe9c262246f7fb4"
    },
@@ -1093,16 +1122,33 @@
    "declarations_deleted": 197,
    "families_merged": 187,
    "files_removed": 4
+  },
+  "s2-cov-1": {
+   "declarations_deleted": 43,
+   "families_merged": 43,
+   "files_removed": 2
+  },
+  "s2-coverage": {
+   "already-done": 1,
+   "justified-difference": 11,
+   "merged": 82
+  },
+  "s2-partials": {
+   "already-done": 3,
+   "justified-difference": 8,
+   "merged": 5,
+   "needs-foundation": 3,
+   "untouched": 2
   }
  },
  "lines": {
-  "after": 240498,
+  "after": 242793,
   "before": 250229
  },
  "names": {
-  "declared_before_and_nowhere_now": 1478,
+  "declared_before_and_nowhere_now": 1593,
   "declared_in_fewer_files_now": 494,
-  "new": 545
+  "new": 1132
  },
  "schema": "CASCADE-CONSOLIDATION-ACCOUNT-1"
 }
