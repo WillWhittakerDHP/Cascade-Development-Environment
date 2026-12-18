@@ -27,7 +27,10 @@ What is executed here and what is not.  Executed: members whose last name compon
 (copies and versions), when the construction is not a coincidence of small shapes: size at least MIN_SIZE, or the
 two files share at least MIN_SHARED such families.  Left to judgment and listed in the plan: members under another
 name (a rename is a decision), duplicates inside one file, private-only families, small coincidences, and
-members in a pinned historical copy (Inherited/, bridges/); a maintained subject's own file survives.
+members in a pinned historical copy (Inherited/, bridges/); a maintained subject's own file survives.  Pinned
+material inside the tree (the `pinned` setting of tree.py, by default `Pinned/`) takes no part: a declaration in
+it is never deleted and never a survivor, a merge whose caller is in it is left to judgment, and a run that
+would nevertheless rewrite a pinned file stops before writing anything.
 
 Safety.  After the edits every file that compiled before must compile; a file that does not is given the aliases
 its errors ask for, and if it still fails the merges that touched it are taken back (to a fixpoint).  Then the
@@ -50,6 +53,8 @@ import tree  # noqa: E402
 
 DATA = tree.DATA
 TREE_PREFIX = tree.TREE_PREFIX
+PINNED_COPY = "also in pinned material of the tree (kept as it came)"
+PINNED_CALLER = "a caller is in pinned material of the tree, which is never edited"
 MIN_SIZE = 10
 MIN_SHARED = 3
 MIN_RENAME_THEOREM = 12
@@ -282,6 +287,14 @@ class Plan:
                                   "copy": {"name": shown(D[c]["name"]), "file": self.pop.file[D[c]["unit"]]},
                                   "survivor": {"name": shown(D[s]["name"]), "file": self.pop.file[D[s]["unit"]]}})
         for dig, idxs in sorted(self.groups.items()):
+            held = [i for i in idxs if self.tier(i) == "research" and tree.pinned(self.rel(i))]
+            if held:
+                # pinned material inside the tree (settings: pinned) is kept as it came: nothing in it is deleted,
+                # and no caller is moved onto it, so it takes no part in a merge
+                self.skipped[PINNED_COPY] += 1
+                idxs = [i for i in idxs if i not in held]
+                if len(idxs) < 2:
+                    continue
             if any(self.tier(i) == "maintained" for i in idxs):
                 # a maintained subject's own file (Corpus/) is where its mathematics lives, so it survives and
                 # research files import it; a pinned copy of a research source (Inherited/, bridges/) is a
@@ -304,6 +317,9 @@ class Plan:
                     continue
                 if shown(D[c]["name"]) in self.kept:
                     note(dig, c, s, "recorded as a justified difference (ledger/kept.json)")
+                    continue
+                if any(self.tier(j) == "research" and tree.pinned(self.rel(j)) for j in self.an.users[c]):
+                    note(dig, c, s, PINNED_CALLER)
                     continue
                 same_file = D[c]["unit"] == D[s]["unit"]
                 rename = last(D[c]["name"]) != last(D[s]["name"])
@@ -656,6 +672,10 @@ def flush(plan, rnd, off):
     live = {rel: t for rel, t in texts.items()}
     if gone:
         live.update(apply_gone(texts, gone, live))
+    held = sorted(rel for rel, text in live.items() if tree.pinned(rel) and (
+        text is None or not (tree.ROOT / rel).exists() or (tree.ROOT / rel).read_text(encoding="utf-8") != text))
+    if held:                                             # the plan leaves pinned files out; nothing is written if not
+        raise SystemExit("refusing to edit pinned material of the tree (settings: pinned): " + ", ".join(held[:8]))
     for rel, text in live.items():
         path = tree.ROOT / rel
         if text is None:

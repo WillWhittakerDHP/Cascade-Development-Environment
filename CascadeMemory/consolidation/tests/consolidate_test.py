@@ -8,7 +8,8 @@ tree or no Lean.  `RoutineTest` makes a whole small checkout in a temporary dire
 tree of nine files, a foundation of one module compiled on the spot, a git repository of its own) and runs the
 routine there as a caller does, one process per call, in portable mode.  It needs only a `lean` on the PATH or a
 Lab foundation, and is skipped elsewhere.  Its steps are numbered because they are one history: plan, apply,
-repeat, a failing file, a negative control, a blocked family, an interrupted round, a failed check, a resume.
+repeat, a failing file, a negative control, a blocked family, an interrupted round, a failed check, a resume,
+declared history, pinned material, a checkout without git.
 """
 import hashlib
 import importlib.util
@@ -556,8 +557,92 @@ class RoutineTest(unittest.TestCase):
         self.assertNotIn("def triple", co.read("T/N.lean"))
         self.assertIn("open E (triple)", co.read("T/N.lean"))             # the copy's own file now reads the survivor
         self.assertFalse(self.live_index.exists())
+        co.commit("label three")
 
-    def test_10_without_git_and_without_the_whole_build_the_index_is_not_claimed(self):
+    def test_10_declared_history_is_named_counted_apart_and_never_called_compared(self):
+        co = self.co
+        co.write("T/Old.lean", FAILING)
+        co.write("T/OnOld.lean", "import T.Old\nnamespace OnOld\ndef a (n : Nat) : Nat := n + 31\nend OnOld\n")
+        co.write("T/OnOld2.lean", "import T.OnOld\nnamespace OnOld2\ndef b (n : Nat) : Nat := OnOld.a n + 32\nend OnOld2\n")
+        code, doc = self.plan(PREFIX + "T/Old.lean")
+        self.assertEqual((code, doc["verdict"]), (11, "incomplete"), doc)     # undeclared, it is a failure
+        self.assertEqual(doc["survey"]["coverage"]["counts"], {"blocked": 2, "failed": 1})
+        declared = {"schema": "CASCADE-CONSOLIDATION-NEGATIVE-CONTROLS-1", "controls": [],
+                    "history": [{"file": "T/Old.lean", "reason": "a snapshot kept as it was; not maintained"}]}
+        (co.tools / "negative_controls.json").write_text(json.dumps(declared))
+        code, doc = self.plan(PREFIX + "T/Old.lean")
+        self.assertEqual((code, doc["verdict"]), (0, "clean"), doc)
+        cov = doc["survey"]["coverage"]
+        self.assertEqual(cov["counts"], {"excluded": 3})                      # not ok, not covered: excluded
+        self.assertEqual((cov["excluded_history"]["failed"], cov["excluded_history"]["blocked_only_behind_them"]),
+                         (["T/Old.lean"], ["T/OnOld.lean", "T/OnOld2.lean"]))
+        self.assertIn("3 file(s) excluded as declared history (not compared)", doc["reasons"])
+        for args in (("plan", PREFIX + "T/Old.lean", "-j", "2"), ("status",)):   # the second plan reuses the result
+            code, text = co.call(*args)
+            self.assertEqual(code, 0, text)
+            verdict = [ln for ln in text.splitlines() if ln.strip().startswith("VERDICT")][-1]
+            self.assertIn("clean (exit 0)", verdict)
+            self.assertIn("3 file(s) excluded as declared history (not compared)", verdict)
+            for name in ("T/Old.lean", "T/OnOld.lean", "T/OnOld2.lean"):
+                self.assertIn(name, text)
+            self.assertIn("NOT COMPARED", text)
+        self.assertIn("Unchanged since the clean result", text)
+        # blocked behind declared history and behind an ordinary failure as well: incomplete
+        co.write("T/Bad2.lean", FAILING.replace("bad", "bad2"))
+        co.write("T/Both.lean", "import T.OnOld\nimport T.Bad2\nnamespace Both\ndef c (n : Nat) : Nat := n + 33\nend Both\n")
+        code, doc = self.plan(PREFIX + "T/Both.lean")
+        self.assertEqual((code, doc["verdict"]), (11, "incomplete"), doc)
+        self.assertEqual(doc["survey"]["coverage"]["counts"], {"blocked": 1, "excluded": 2, "failed": 1})
+        self.assertEqual([row["file"] for row in doc["survey"]["coverage"]["blocked"]], ["T/Both.lean"])
+        self.assertIn("2 file(s) excluded as declared history (not compared)", doc["reasons"])
+        (co.root / "T" / "Bad2.lean").unlink()
+        (co.root / "T" / "Both.lean").unlink()
+        # a declared history file that compiles after all is compared like any file, with a notice
+        co.write("T/Old.lean", "theorem old : (1 : Nat) = 1 := by decide\n")
+        code, doc = self.plan(PREFIX + "T/Old.lean")
+        self.assertEqual((code, doc["verdict"]), (0, "clean"), doc)
+        self.assertEqual(doc["survey"]["coverage"]["counts"], {"ok": 3})
+        self.assertEqual(doc["survey"]["coverage"]["excluded_history"]["now_compile"], ["T/Old.lean"])
+        self.assertIn("1 declared history file(s) now compile: remove the exclusion", doc["reasons"])
+        for name in ("Old", "OnOld", "OnOld2"):
+            (co.root / "T" / f"{name}.lean").unlink()
+        (co.tools / "negative_controls.json").unlink()
+        self.assertEqual(co.git("status", "--porcelain"), "")
+
+    def test_11_pinned_material_is_never_deleted_from_rewritten_or_made_a_survivor(self):
+        co = self.co
+        # K is pinned and UK repeats it; L is pinned and repeats E's definition, which G's users already read
+        k = "import F.Base\nnamespace K\ndef penta (n : Nat) : Nat := n + F.double (F.double n)\nend K\n"
+        l = "import T.E\nnamespace L\ndef triple (n : Nat) : Nat := n + F.double n\ndef uses (n : Nat) : Nat := triple n + 41\nend L\n"
+        uk = ("import Pinned.Src.K\nnamespace UK\ndef penta (n : Nat) : Nat := n + F.double (F.double n)\n"
+              "def ten (n : Nat) : Nat := penta n + penta n + 42\nend UK\n")
+        co.write("Pinned/Src/K.lean", k)
+        co.write("Pinned/Src/L.lean", l)
+        co.write("T/UK.lean", uk)
+        co.commit("pinned material and a file that repeats it")
+        # were nothing pinned, the engine would delete from L and move UK onto K
+        (co.tools / "settings.json").write_text(json.dumps({"pinned": []}))
+        code, doc = self.plan("--whole-tree")
+        self.assertEqual((code, doc["verdict"]), (10, "actionable"), doc)
+        self.assertEqual(sorted(m["delete"] for m in doc["survey"]["merges"]), ["L.triple", "UK.penta"])
+        (co.tools / "settings.json").unlink()                                 # the default: Pinned/ is pinned
+        code, doc = self.plan("--whole-tree")
+        self.assertEqual((code, doc["verdict"]), (0, "clean"), doc)
+        self.assertEqual(doc["survey"]["merges"], [])
+        self.assertEqual(doc["survey"]["families"]["unsettled"], [])
+        self.assertEqual(doc["survey"]["families"]["by_standing"].get("settled"), 3)   # the two, and P/Q kept earlier
+        self.assertEqual(doc["survey"]["engine"]["left_to_judgment"].get("also in pinned material of the tree (kept as it came)"), 2)
+        residuals = json.loads((co.scratch() / "account" / "residuals.json").read_text())
+        pinned = [r for r in residuals if r["status"] == "pinned history"]
+        self.assertEqual(sorted(m["name"] for r in pinned for m in r["members"]),
+                         ["E.triple", "K.penta", "L.triple", "UK.penta"])
+        code, doc = self.apply("--whole-tree", "--label", "five", "--commission", "TEST-5")
+        self.assertEqual((code, doc["verdict"]), (0, "clean"), doc)
+        self.assertEqual((co.read("Pinned/Src/K.lean"), co.read("Pinned/Src/L.lean"), co.read("T/UK.lean")), (k, l, uk))
+        self.assertEqual([r for r in doc["rounds"] if r["status"] == "completed"], [])
+        self.assertEqual(co.git("status", "--porcelain", "--", str(co.root)), "")
+
+    def test_12_without_git_and_without_the_whole_build_the_index_is_not_claimed(self):
         co = self.co
         shutil.rmtree(co.repo / ".git")
         co.write("T/M.lean", "import T.E\nnamespace M\ndef triple (n : Nat) : Nat := n + F.double n\n"
@@ -577,7 +662,7 @@ class RoutineTest(unittest.TestCase):
         self.assertEqual((code, doc["verdict"]), (0, "clean"), doc)
         self.assertEqual(doc["refresh"]["revision"], "0" * 40)
         self.assertIn("identified by content", doc["refresh"]["note"])
-        self.assertEqual(doc["survey"]["coverage"]["counts"], {"ok": 12})
+        self.assertEqual(doc["survey"]["coverage"]["counts"], {"ok": 15})
 
 
 if __name__ == "__main__":

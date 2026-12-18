@@ -378,7 +378,8 @@ def build(a):
 
 
 ROUTINE_KEYS = ("routine", "label", "commission", "verdict", "rounds", "declarations_deleted", "coverage",
-                "negative_controls", "supported_merges_remaining", "families_blocked", "foundation", "finished_at")
+                "negative_controls", "excluded_history", "supported_merges_remaining", "families_blocked", "foundation",
+                "finished_at")
 
 
 def routine_result(path):
@@ -444,7 +445,9 @@ def report(meta, fams):
               f"{r.get('finished_at')}: **{r.get('verdict')}** before this index was written and checked.", "",
               f"- Rounds that changed the tree: {r.get('rounds')}; declarations deleted: {r.get('declarations_deleted')}.",
               f"- Files of the tree: {cov}. Negative controls: {nc.get('failed_as_expected', 0)} fail as expected, "
-              f"{nc.get('compiled', 0)} compile (a compiling control is a failed check).",
+              f"{nc.get('compiled', 0)} compile (a compiling control is a failed check)."
+              + (f" Excluded as declared history and not compared: {r['excluded_history']} file(s) (`excluded` above)."
+                 if r.get("excluded_history") else ""),
               f"- Supported merges remaining: {r.get('supported_merges_remaining')}; families it could not carry out "
               f"or that wait on a decision: {r.get('families_blocked')}.",
               "- Only `clean` is a pass. `incomplete` means files that do not compile or were not read, `blocked` "

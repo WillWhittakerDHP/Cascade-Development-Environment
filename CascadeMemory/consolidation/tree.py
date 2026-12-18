@@ -54,12 +54,21 @@ def settings(candidate=FROM_ENV, environment=True):
     by its environment variable.  A Lab job starts with an empty environment, so the file is what a workspace
     changes; the defaults are the candidate tree and a git-ignored scratch directory.  With a candidate foundation
     selected, the scratch directory and the index are that candidate's own (`data/` and `index/` beside its
-    project), whatever `settings.json` says: results against a candidate never land in the ordinary directories."""
+    project), whatever `settings.json` says: results against a candidate never land in the ordinary directories.
+    `pinned` is a list of paths under the tree root (a directory ends with `/`): material brought in at a pin,
+    which no tool edits (`pinned`, below)."""
     cfg = {"tree_root": "CascadeMemory/Successor", "data": ".work/consolidation",
            "index": "CascadeMemory/consolidation/index"}
+    pins = ["Pinned/"]
     path = pathlib.Path(__file__).resolve().parent / "settings.json"
     if path.is_file():
-        cfg.update({k: v for k, v in json.loads(path.read_text()).items() if k in cfg and isinstance(v, str)})
+        stored = json.loads(path.read_text())
+        cfg.update({k: v for k, v in stored.items() if k in cfg and isinstance(v, str)})
+        if isinstance(stored.get("pinned"), list) and all(isinstance(v, str) for v in stored["pinned"]):
+            pins = stored["pinned"]
+    if environment and os.environ.get("CASCADE_CONSOLIDATION_PINNED") is not None:
+        pins = [v for v in os.environ["CASCADE_CONSOLIDATION_PINNED"].split(",") if v]
+    cfg["pinned"] = sorted({v.lstrip("/") for v in pins if v.strip("/")})
     cand = candidate_dir() if candidate is FROM_ENV else candidate
     if cand is not None:
         cfg.update(data=str(cand / "data"), index=str(cand / "index"))
@@ -84,6 +93,13 @@ ROOT = (REPO / SETTINGS["tree_root"]).resolve()
 TREE_PREFIX = ROOT.relative_to(REPO).as_posix() + "/"      # a tree file's path in the repository
 DATA = _data_dir(SETTINGS)
 INDEX = (REPO / SETTINGS["index"]).resolve()
+PINNED = tuple(SETTINGS["pinned"])
+
+
+def pinned(rel):
+    """Whether a tree file is pinned material: sources brought into the tree at a verified pin, kept as they came.
+    The engine never deletes from such a file, never rewrites it and never moves a caller onto it."""
+    return any(rel.startswith(p) if p.endswith("/") else rel == p or rel.startswith(p + "/") for p in PINNED)
 OUT = pathlib.Path(os.environ.get("CASCADE_CONSOLIDATION_BUILD", DATA / "build")).resolve()
 MOVES = [("RESEARCH/", "RECOVERIES/"), ("research/", "Research/")]   # one directory on a case-insensitive disk
 IDENT = re.compile(r"^[A-Za-z_][A-Za-z0-9_'!?]*$")

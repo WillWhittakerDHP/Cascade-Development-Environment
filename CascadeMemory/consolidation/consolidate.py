@@ -71,7 +71,7 @@ EXIT = {"clean": 0, "actionable": 10, "incomplete": 11, "blocked": 12, "stopped"
         "usage": 2, "tool-failure": 3}
 ORDINARY = "server-ordinary"                    # the one identity whose results are the live account and index
 CANDIDATE = "server-candidate"                  # a candidate foundation (candidate.py): its own directories, given by tree
-SETTLED = ("justified-difference", "pinned history", "foundation")
+SETTLED = ("justified-difference", "pinned history", "foundation", "already-done")
 WAITS = ("merged on the foundation candidate", "needs-foundation")
 KEPT = "recorded as a justified difference (ledger/kept.json)"
 LABEL = re.compile(r"[A-Za-z0-9][A-Za-z0-9._-]{0,63}")
@@ -320,31 +320,66 @@ def row_states(T, identity):
 
 
 def controls():
-    """The negative controls: files that are meant to fail, each with the error it must fail with."""
+    """What `negative_controls.json` declares: the negative controls (files that are meant to fail, each with the
+    error it must fail with), the file's digest, and the declared history (snapshots that are not maintained and
+    do not compile, each with the reason)."""
     if not CONTROLS.is_file():
-        return {}, None
+        return {}, None, {}
     try:
         doc = json.loads(CONTROLS.read_text(encoding="utf-8"))
-        if doc.get("schema") != CONTROLS_SCHEMA or not isinstance(doc.get("controls"), list):
+        if doc.get("schema") != CONTROLS_SCHEMA or not isinstance(doc.get("controls"), list) \
+                or not isinstance(doc.get("history", []), list):
             raise ValueError(f"schema is not {CONTROLS_SCHEMA}")
-        out = {}
-        for c in doc["controls"]:
-            rel = c["file"][len(tree.TREE_PREFIX):] if c["file"].startswith(tree.TREE_PREFIX) else c["file"]
-            out[rel] = {"reason": c.get("reason"), "expected_error": c.get("expected_error") or ""}
+
+        def rel_of(entry):
+            return entry["file"][len(tree.TREE_PREFIX):] if entry["file"].startswith(tree.TREE_PREFIX) else entry["file"]
+        out = {rel_of(c): {"reason": c.get("reason"), "expected_error": c.get("expected_error") or ""}
+               for c in doc["controls"]}
+        history = {rel_of(h): {"reason": h.get("reason")} for h in doc.get("history", [])}
+        if set(out) & set(history):
+            raise ValueError("a file is listed both as a negative control and as history: "
+                             + ", ".join(sorted(set(out) & set(history))))
     except (ValueError, KeyError, TypeError, AttributeError) as exc:
-        raise Halt("tool-failure", f"{shown(CONTROLS)} cannot be read as a list of negative controls: {exc}") from exc
-    return out, tree.file_sha(CONTROLS)
+        raise Halt("tool-failure", f"{shown(CONTROLS)} cannot be read as negative controls and declared history: {exc}") from exc
+    return out, tree.file_sha(CONTROLS), history
+
+
+def behind_history(T, states, history):
+    """Files that fail as declared history, and files blocked only behind those: every import of theirs that
+    does not compile is one of the two.  A file also blocked by anything else is not among them."""
+    failed = {rel for rel in history if states.get(rel) == "failed"}
+    memo = {}
+
+    def only_behind(rel):
+        if rel not in memo:
+            memo[rel] = False                       # (an import cycle is never excluded)
+            bad = [d for d in T.g.get(rel, ()) if states.get(d) != "ok"]
+            memo[rel] = states.get(rel) == "blocked" and bool(bad) and all(d in failed or only_behind(d) for d in bad)
+        return memo[rel]
+    sys.setrecursionlimit(max(sys.getrecursionlimit(), 10000))
+    return failed, {rel for rel in T.g if only_behind(rel)}
 
 
 def coverage(T, affected, identity):
     states, rows, receipt, current = row_states(T, identity)
-    listed, _ = controls()
+    listed, _, history = controls()
     out = {"counts": collections.Counter(), "failed": [], "blocked": [], "stale": [], "missing": [], "cycle": [],
            "negative_controls": {"listed_here": 0, "failed_as_expected": [], "compiled": [], "failed_otherwise": [],
-                                 "not_read": []}}
-    nc = out["negative_controls"]
+                                 "not_read": []},
+           "excluded_history": {"listed_here": 0, "failed": [], "blocked_only_behind_them": [], "now_compile": [],
+                                "not_in_tree": [], "compared": False}}
+    nc, ex = out["negative_controls"], out["excluded_history"]
+    hist_failed, hist_blocked = behind_history(T, states, history)
     for rel in sorted(affected):
         state, row = states.get(rel, "missing"), rows.get(rel) or {}
+        if rel in history:
+            ex["listed_here"] += 1
+            if state == "ok":
+                ex["now_compile"].append(rel)           # a notice; it is compared like any file
+        if rel in hist_failed or rel in hist_blocked:   # declared history: named, counted apart, not compared
+            ex["failed" if rel in hist_failed else "blocked_only_behind_them"].append(rel)
+            out["counts"]["excluded"] += 1
+            continue
         if rel in listed:
             nc["listed_here"] += 1
             errors = " ".join(str(e.get("data", "")) for e in row.get("errors") or [])
@@ -368,9 +403,9 @@ def coverage(T, affected, identity):
             out["blocked"].append({"file": rel, "blocked_by": row.get("blocked_by")})
         elif state in ("stale", "missing", "cycle"):
             out[state].append(rel)
-    for rel in sorted(set(listed) - set(T.g)):
-        if not affected or set(affected) >= set(T.files):
-            nc["not_read"].append({"file": rel, "state": "listed, and not in the tree"})
+    if set(affected) >= set(T.files):
+        nc["not_read"] += [{"file": rel, "state": "listed, and not in the tree"} for rel in sorted(set(listed) - set(T.g))]
+        ex["not_in_tree"] = sorted(set(history) - set(T.g))
     out["counts"] = dict(sorted(out["counts"].items()))
     compiled = sum(1 for rel in T.files if states.get(rel) == "ok")
     known = sum(1 for rel in T.files if states.get(rel) in ("ok", "failed", "blocked", "cycle"))
@@ -579,7 +614,21 @@ def judge(sv, identity_problem=None):
         cw = cov["compared_with"]
         reasons = [f"{counts.get('ok', 0)} file(s) compile, nothing to merge, nothing unsettled"
                    + (f"; compared with {cw['compiled_here']} of {cw['tree_files']} tree files" if cw["partial"] else "")]
-    return verdict, reasons
+    return verdict, reasons + standing_notes(cov)
+
+
+def standing_notes(cov):
+    """What every verdict line says beside its reasons: expected failures, and what was declared and not compared."""
+    nc, ex = cov["negative_controls"], cov["excluded_history"]
+    notes = []
+    if nc["failed_as_expected"]:
+        notes.append(f"{len(nc['failed_as_expected'])} negative control(s) failing as expected")
+    excluded = len(ex["failed"]) + len(ex["blocked_only_behind_them"])
+    if excluded:
+        notes.append(f"{excluded} file(s) excluded as declared history (not compared)")
+    if ex["now_compile"]:
+        notes.append(f"{len(ex['now_compile'])} declared history file(s) now compile: remove the exclusion")
+    return notes
 
 
 # -- recorded results: what was found for a target, and on which inputs
@@ -590,7 +639,8 @@ def spec_key(targets, whole):
 
 def inputs_of(T, affected, identity):
     return tree.digest_obj({"files": T.hashes(affected), "foundation": identity["build_id"], "tools": tool_digest(),
-                            "controls": controls()[1], "ledgers": dir_digest(LEDGER)})
+                            "controls": controls()[1], "ledgers": dir_digest(LEDGER),
+                            "settings": {"tree_root": tree.TREE_PREFIX, "pinned": list(tree.PINNED)}})
 
 
 def unchanged(T, key, files, whole, identity):
@@ -613,7 +663,15 @@ def record(T, key, sv, verdict, identity, how, extra=None):
     tree.write_json(out / f"{key}.json", {
         "schema": RESULT_SCHEMA, "verdict": verdict, "by": how, "at": now(), "seeds": sv["seeds"],
         "affected": sv["affected"], "inputs": inputs_of(T, sv["affected"], identity),
-        "foundation": {"build_id": identity["build_id"], "kind": identity["kind"]}, **(extra or {})})
+        "foundation": {"build_id": identity["build_id"], "kind": identity["kind"]},
+        "notes": standing_notes(sv["coverage"]), "excluded_history": sv["coverage"]["excluded_history"],
+        **(extra or {})})
+
+
+def unchanged_doc(rec):
+    """What a reused clean result still has to say: when it was found, and what it did not compare."""
+    return {"unchanged": {"at": rec["at"], "by": rec["by"], "excluded_history": rec.get("excluded_history")},
+            "verdict": "clean", "reasons": [f"unchanged since the clean result of {rec['at']}"] + rec.get("notes", [])}
 
 
 # -- the report
@@ -640,7 +698,9 @@ def text_report(doc):
     if doc.get("unchanged"):
         u = doc["unchanged"]
         L.append(f"Unchanged since the clean result recorded {u['at']} by {u['by']}: the files, what they import, the "
-                 "foundation build, the tools, the negative controls and the ledgers are the same.  Nothing was rebuilt.")
+                 "foundation build, the tools, the settings, the declared controls and history and the ledgers are the "
+                 "same.  Nothing was rebuilt.")
+        L += history_lines(u.get("excluded_history"))
     sv = doc.get("survey")
     if sv:
         a = sv["affected_set"]
@@ -657,6 +717,8 @@ def text_report(doc):
         nc = cov["negative_controls"]
         L.append("Coverage: " + (", ".join(f"{k} {v}" for k, v in cov["counts"].items()) or "no file")
                  + f"; negative controls: {len(nc['failed_as_expected'])} fail as expected, {len(nc['compiled'])} compile")
+        if nc["failed_as_expected"]:
+            L.append("  negative controls failing as expected: " + ", ".join(nc["failed_as_expected"]))
         cw = cov["compared_with"]
         if cw["partial"]:
             L.append(f"  Compared with {cw['compiled_here']} of {cw['tree_files']} tree files: {cw['not_built_here']} are "
@@ -669,6 +731,7 @@ def text_report(doc):
         for key in ("stale", "missing", "cycle"):
             if cov[key]:
                 L.append(f"  {key}: " + ", ".join(cov[key][:6]) + (" ..." if len(cov[key]) > 6 else ""))
+        L += history_lines(cov["excluded_history"])
         for rel in nc["compiled"]:
             L.append(f"  FAILED CHECK: negative control {rel} compiles; it is recorded as a file that must fail")
         for row in nc["failed_otherwise"]:
@@ -691,17 +754,40 @@ def text_report(doc):
                      "declaration keeps its digest, and rebuild them.")
         else:
             L.append("Supported merges: none.  `apply` would change no file.")
-        for f in fam["unsettled"][:10]:
+        blocked = [f for f in fam["unsettled"] if f["where"] == "blocked"]
+        waiting = len(fam["unsettled"]) - len(blocked)
+        for f in blocked[:10]:
             names = ", ".join(m["name"] for m in f["members"][:3]) + (" ..." if f["member_count"] > 3 else "")
             L.append(f"  not carried out: {f['id']} {f['class']} [{f['standing']}] {names}: {' '.join(str(f['why']).split())[:200]}")
-        if len(fam["unsettled"]) > 10:
-            L.append(f"  ... and {len(fam['unsettled']) - 10} more families not carried out (--json lists all)")
+        if len(blocked) > 10:
+            L.append(f"  ... and {len(blocked) - 10} more families not carried out (--json lists all)")
+        if waiting:
+            L.append(f"  waiting on the foundation: {waiting} family(ies) merged on a foundation candidate that is not adopted, "
+                     "or asked of the foundation; here the members still stand (--json lists them)")
         for note in sv["notes"]:
             L.append("Note: " + note)
     for line in doc.get("lines", []):
         L.append(line)
     L.append(verdict_line(doc))
     return "\n".join(L)
+
+
+def history_lines(ex):
+    """The declared history of a result, by name: what was left out, and that it was not compared."""
+    if not ex:
+        return []
+    L = []
+    if ex["failed"] or ex["blocked_only_behind_them"]:
+        L.append(f"  Excluded as declared history, NOT COMPARED ({len(ex['failed']) + len(ex['blocked_only_behind_them'])} "
+                 f"file(s); negative_controls.json, `history`): {len(ex['failed'])} listed and failing: "
+                 + ", ".join(ex["failed"])
+                 + (f"; {len(ex['blocked_only_behind_them'])} blocked only behind them: "
+                    + ", ".join(ex["blocked_only_behind_them"]) if ex["blocked_only_behind_them"] else ""))
+    for rel in ex["now_compile"]:
+        L.append(f"  NOTICE: {rel} is declared history and now compiles: remove the exclusion (it is compared like any file)")
+    for rel in ex["not_in_tree"]:
+        L.append(f"  declared history {rel} is not in the tree")
+    return L
 
 
 def verdict_line(doc):
@@ -741,8 +827,7 @@ def cmd_plan(a):
                     "  the results already in the workspace and says what is stale."])
     rec = None if a.fresh or a.no_build else unchanged(T, key, files, whole, identity)
     if rec:
-        doc.update(unchanged={"at": rec["at"], "by": rec["by"]}, verdict="clean",
-                   reasons=[f"unchanged since the clean result of {rec['at']}"])
+        doc.update(unchanged_doc(rec))
         return finish(doc, a.json)
     sv = survey(T, files, whole, a, identity, build=not a.no_build)
     verdict, reasons = judge(sv, problem if identity is None else None)
@@ -1054,6 +1139,7 @@ def refresh(a, identity, T, state, sv, whole, git, complete):
                "verdict": judge(sv)[0], "rounds": len(kept), "declarations_deleted": len(state["deleted"]),
                "coverage": cov["counts"],
                "negative_controls": {"failed_as_expected": len(nc["failed_as_expected"]), "compiled": len(nc["compiled"])},
+               "excluded_history": len(cov["excluded_history"]["failed"]) + len(cov["excluded_history"]["blocked_only_behind_them"]),
                "supported_merges_remaining": len(sv["merges"]), "families_blocked": len(sv["families"]["unsettled"]),
                "foundation": identity["build_id"], "finished_at": now()}
     dest["index"].parent.mkdir(parents=True, exist_ok=True)
@@ -1164,9 +1250,7 @@ def cmd_apply(a):
     if rec and rec.get("by", "").startswith("apply") and rec.get("refresh_ok"):
         was = rec.get("refresh")                    # the index it left must still be the one for this revision
         if not was or (was.get("revision"), was.get("note")) == revision_for(a, git):
-            doc.update(unchanged={"at": rec["at"], "by": rec["by"]}, verdict="clean",
-                       reasons=[f"unchanged since the clean result of {rec['at']}"],
-                       lines=lines + ["No file was edited; the account and the index were not rewritten."])
+            doc.update(unchanged_doc(rec), lines=lines + ["No file was edited; the account and the index were not rewritten."])
             state.update(status="clean")
             cp.mark(state, T)
             return finish(doc, a.json)
@@ -1312,6 +1396,11 @@ def one_round(a, cp, state, T, sv, identity, whole):
     if broken:
         raise Halt("stopped", f"round {n}: {len(broken)} file(s) that compiled before it do not now",
                    ["  " + rel + " (" + str(states.get(rel)) + ")" for rel in broken[:8]])
+    held = sorted(rel for rel, sha in pre_hashes.items() if tree.pinned(rel)
+                  and (not (tree.ROOT / rel).is_file() or tree.file_sha(tree.ROOT / rel) != sha))
+    if held:
+        raise Halt("stopped", f"round {n}: pinned material of the tree was changed: " + ", ".join(held[:6]),
+                   ["  Files named by the `pinned` setting are kept as they came; the engine is meant to leave them out."])
     lingering = [f"{d['name']} is still declared in {d['file']}" for d in result.get("deleted_names_still_declared", [])]
     lingering += still_there(deleted, importers_before)
     if lingering:

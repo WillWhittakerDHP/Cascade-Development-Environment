@@ -93,6 +93,13 @@ The tree root, the scratch directory and the index directory are settings, read 
 | `tree_root` | `CascadeMemory/Successor` | `CASCADE_CONSOLIDATION_TREE` |
 | `data` | `.work/consolidation` (git-ignored); a workspace that already holds `.work/ce36` keeps using it | `CASCADE_CONSOLIDATION_DATA` |
 | `index` | `CascadeMemory/consolidation/index` | `CASCADE_CONSOLIDATION_INDEX` |
+| `pinned` | `["Pinned/"]`: paths under the tree root (a directory ends with `/`) | `CASCADE_CONSOLIDATION_PINNED` (comma-separated) |
+
+`pinned` names material brought into the tree at a verified pin and kept as it came. The engine and the routine
+never delete a declaration from a pinned file, never rewrite one and never move a caller onto one: a pinned
+declaration takes no part in a merge, as copy or as survivor. A family whose other members are all pinned stands
+as `pinned history`, which is settled, not actionable and not blocked. A merge whose caller is in a pinned file
+is left to judgment, and `migrate.py run` stops before writing anything if a pinned file would change.
 
 A Lab job starts with an empty environment, so in a workspace the settings are changed by a `settings.json`
 beside the tools (`{"tree_root": "CascadeMemory/Corpus"}`); the environment variables serve portable runs. When
@@ -154,20 +161,31 @@ tool makes every earlier result stale. A plan of part of the tree compares with 
 workspace and says how many that is; a copy held only in a file not built here is found by `existing.py file`
 (the stored index) or by `--whole-tree`.
 
-**Negative controls.** `negative_controls.json`, when present, lists tree files that are meant to fail:
-`{"schema": "CASCADE-CONSOLIDATION-NEGATIVE-CONTROLS-1", "controls": [{"file", "reason", "expected_error"}]}`,
-`file` a path under the tree. A control that fails with its recorded error is expected and is counted apart from
-the failures. One that fails otherwise is a failure. One that compiles is a failed check.
+**Negative controls and declared history.** `negative_controls.json`, when present, declares two kinds of tree
+file that do not compile on purpose:
+`{"schema": "CASCADE-CONSOLIDATION-NEGATIVE-CONTROLS-1", "controls": [{"file", "reason", "expected_error"}],
+"history": [{"file", "reason"}]}`, each `file` a path under the tree root; `history` is optional.
+
+- A **control** is meant to fail. One that fails with its recorded error is expected and is counted apart from
+  the failures. One that fails otherwise is a failure. One that compiles is a failed check.
+- **History** is a snapshot that is kept and not maintained. A listed file that fails, and every file blocked
+  only behind listed files, is *excluded*: counted as `excluded`, named in every report, and said to be **not
+  compared** in the report and in the verdict line (`... clean ...; 4 negative control(s) failing as expected; 38
+  file(s) excluded as declared history (not compared)`). Excluded files are never counted as covered. A file
+  blocked behind a listed file and behind an ordinary failure as well stays `blocked`, and the verdict
+  `incomplete`. A listed file that compiles is a notice to remove the exclusion, and is compared like any file.
+
+Anything else that fails keeps the verdict `incomplete`.
 
 **Verdicts.** The last line is `VERDICT <word> (exit N): <reasons>`, and the exit status is the verdict's. Only
 `clean` is a pass.
 
 | Verdict | Exit | Meaning |
 |---|---|---|
-| `clean` | 0 | Every file of the affected set compiles (expected negative controls aside), every result is current, nothing to merge, no family unsettled. After `apply`, also: the account and the index describe the tree as it is. |
+| `clean` | 0 | Every file of the affected set compiles (expected negative controls and declared history aside, both named in the line), every result is current, nothing to merge, no family unsettled. After `apply`, also: the account and the index describe the tree as it is. |
 | `actionable` | 10 | The engine supports merges; `apply` would make them. |
 | `incomplete` | 11 | Results are stale or missing, a file fails or is blocked by a failing import, or the account and index could not be refreshed. |
-| `blocked` | 12 | A family needs a merge the engine cannot carry out, and no ledger has settled it as a justified difference, as history or as waiting on the foundation's own change. A hand merge with its ledger, or an entry in `ledger/kept.json`, settles it. |
+| `blocked` | 12 | A family needs a merge the engine cannot carry out, and no ledger has settled it as a justified difference, as pinned history or as already done. A hand merge with its ledger, or an entry in `ledger/kept.json`, settles it. A family merged on a foundation candidate that is not adopted, or asked of the foundation, also counts, and is reported as waiting on the foundation: on the released foundation its members still stand. |
 | `stopped` | 13 | A failed check (a negative control compiles, `migrate.py verify` failed, a file that compiled no longer does, a deleted name is still there), no progress, or `--max-rounds`. |
 | `refused` | 14 | `apply` did not start: no commission, uncommitted changes it cannot tell from its own, an interrupted round without `--resume`, a checkpoint from another foundation build. |
 | | 2, 3 | A usage error; a tool that could not run (no tree in this checkout, no Lean environment, a stage that failed). |
@@ -196,8 +214,8 @@ stops as no progress. When no supported merge is left, the account and the index
 last result), `results/` (clean results and the inputs they were found on), `logs/` (each stage's output) and
 `apply/LABEL/` (`state.json`, the text of every file a round changed as it was before the round, and the ledger
 of any round that was not kept). `status` reads them. A clean result is reused, without building, as long as the
-files of its affected set, the foundation build, the tools, the negative controls and the ledgers are what they
-were; `--fresh` asks again.
+files of its affected set, the foundation build, the tools, the settings, `negative_controls.json` and the ledgers
+are what they were; `--fresh` asks again.
 
 **Whose index.** Only the adopted ordinary build (`server-ordinary`) writes the committed `index/` and the
 account files beside the tools. Any other build writes them to a directory of its own, named by its build id
