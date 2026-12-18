@@ -794,7 +794,7 @@ class RoutineTest(unittest.TestCase):
         # the engine keeps none of its merges: no progress, and the same plan is not tried twice
         stopped("deletes-nothing", "f8", 13, "stopped", "no progress: round 1 deleted nothing")
         self.assertEqual(co.checkpoint("f8")["rounds"][-1]["status"], "no-deletion")
-        code, doc = self.apply("--label", "f8", "--resume")
+        code, doc = self.faulty("deletes-nothing", "--label", "f8", "--resume")     # (the same tools: the same engine)
         self.assertEqual((code, doc["verdict"]), (13, "stopped"), doc)
         self.assertIn("no progress: round 1 had this same plan", doc["reasons"][0])
         self.assertEqual(len(co.checkpoint("f8")["rounds"]), 1)
@@ -969,7 +969,7 @@ class RoutineTest(unittest.TestCase):
         self.assertEqual((code, doc["verdict"]), (0, "clean"), doc)
         self.assertEqual(doc["refresh"]["revision"], "0" * 40)
         self.assertIn("identified by content", doc["refresh"]["note"])
-        self.assertEqual(doc["survey"]["coverage"]["counts"], {"ok": 15})
+        self.assertEqual(doc["survey"]["coverage"]["counts"], {"ok": 17})
 
     def test_19_without_git_the_checkpoint_is_the_witness_and_only_what_a_refresh_made_is_copied(self):
         co = self.co
