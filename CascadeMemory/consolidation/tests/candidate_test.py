@@ -139,12 +139,22 @@ class CandidateTest(unittest.TestCase):
     def test_stage_refuses_other_sources(self):
         with self.assertRaisesRegex(SystemExit, "no uploaded archive"):
             self.run_tool("stage", "--tree-sha256", "0" * 64)
-        with self.assertRaisesRegex(SystemExit, "nothing was staged"):
+        with self.assertRaisesRegex(SystemExit, "not 0000.*nothing was staged"):
             self.stage("0" * 64)
+        part = self.cand / "upload/part-00.b64"
+        kept = part.read_text()
+        part.write_text(kept[:-8] + "AAAAAAAA")
+        with self.assertRaisesRegex(SystemExit, "not the ones its manifest lists"):
+            self.run_tool("stage", "--tree-sha256", "0" * 64)
+        part.write_text(kept)
         self.assertFalse((self.cand / "project").exists())
         manifest = self.stage()
         self.assertEqual(tree.lean_tree_digest(self.cand / "project")[0], manifest["lean_tree_sha256"])
         self.assertFalse((self.cand / "project/README.md").exists())
+        (self.repo / "note.lean").write_text("a research file, not a foundation source\n")
+        self.assertEqual((self.cand / "project/W/note.lean").read_text(), (self.repo / "note.lean").read_text())
+        self.assertEqual(tree.lean_tree_digest(self.cand / "project")[0], manifest["lean_tree_sha256"])
+        self.assertNotIn("W/note.lean", tree.files(self.cand / "project"))
         self.assertEqual(self.run_tool("stage", "--tree-sha256", manifest["lean_tree_sha256"])[1][-1]["already"], True)
         (self.cand / "project/Cascade/Core.lean").write_text("def core := 2\n")
         with self.assertRaisesRegex(SystemExit, "already holds other sources"):
@@ -171,8 +181,12 @@ class CandidateTest(unittest.TestCase):
         self.assertRegex(build_id, rf"^candidate-{self.commit[:12]}-[0-9a-f]{{16}}$")
         self.assertEqual((said["kind"], said["not_built"], said["base_build"]),
                          ("server-candidate", ["cascade"], self.base_build))
-        self.assertEqual(self.build()[2], [])                                  # nothing to recompile
+        again = self.build()                                                   # checked and reported, not recompiled
+        self.assertEqual((again[1]["already"], again[1]["build_id"], again[2]), (True, build_id, []))
         self.assertEqual(self.run_tool("id")[1][-1]["build_id"], build_id)
+        self.assertEqual(tree.selected_build(), self.base_build)
+        with patch.dict(os.environ, {tree.CANDIDATE_ENV: str(self.cand)}):
+            self.assertEqual(tree.selected_build(), build_id)
 
         # never by default: the workspace's ordinary build is what an unnamed call gets
         self.assertEqual(tree.lean_env()[2]["kind"], "server-ordinary")
@@ -254,6 +268,43 @@ class CandidateTest(unittest.TestCase):
                                      "CASCADE_FOUNDATION": str(self.base)}, clear=True):
             with self.assertRaisesRegex(SystemExit, "Lab research workspace"):
                 tree.lean_env("candidate-anything")
+
+    def test_prepare_asks_again_until_the_build_answers(self):
+        """The local driver against a Lab that stores files, runs the staged tool, cuts one request and reports a
+        build still running once."""
+        stored, events = {}, ["cut", "in use"]
+
+        def lab(tool, body, timeout=330):
+            self.assertEqual((body["workspace"], body["commission"], body["participant_id"]), ("ws", "CE-00", "e"))
+            if tool == "file_write":
+                path = self.repo / body["path"]
+                path.parent.mkdir(parents=True, exist_ok=True)
+                path.write_text(body["content"])
+                stored[body["path"]] = True
+                return {"sha256": hashlib.sha256(body["content"].encode()).hexdigest()}
+            self.assertEqual((tool, body["script"]), ("python", candidate.TOOL))
+            if body["args"][0] == "build" and events:
+                if events.pop(0) == "cut":
+                    raise candidate.Cut("upstream request failed")
+                return {"job": {"exit": 1}, "stdout": "", "stderr_tail": "the build directory is in use: /work/x\n"}
+            with (patch.object(tree.subprocess, "run", side_effect=self.fake_compile),
+                  patch("builtins.print") as said):
+                code = candidate.main(body["args"])
+            return {"job": {"exit": code or 0}, "stdout": "\n".join(str(c.args[0]) for c in said.call_args_list),
+                    "stderr_tail": ""}
+
+        argv = ["prepare", "--commit", self.commit, "--cascade", str(self.cascade), "--workspace", "ws",
+                "--commission", "CE-00", "--participant-id", "e"]
+        with (patch.object(candidate, "lab", side_effect=lab), patch.object(candidate.time, "sleep") as slept,
+              patch("builtins.print") as said):
+            code = candidate.main(argv)
+        self.assertEqual([c.args[0] for c in slept.call_args_list], [20, 30])
+        done = json.loads(said.call_args_list[-1].args[0])
+        self.assertEqual((code, events, done["kind"]), (0, [], "server-candidate"))
+        self.assertEqual(done["build_id"], self.use(done["build_id"])[2]["build_id"])
+        self.assertEqual(done["run"][-1], done["build_id"])
+        self.assertEqual(sorted(stored), sorted(f".work/candidate/{self.commit[:12]}/upload/{n}"
+                                                for n in ("MANIFEST.json", "part-00.b64")))
 
     def test_run_names_the_candidate_for_one_command(self):
         with patch.object(candidate.subprocess, "call", return_value=0) as call:

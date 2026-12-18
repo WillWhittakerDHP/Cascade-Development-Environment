@@ -352,6 +352,15 @@ def verified_candidate(cand, base_project, base_build, lean):
                       "base_build": base_build, "artifacts": state["artifacts"]}
 
 
+def selected_build():
+    """The foundation build ID this process's Lean stages are set to use, as recorded and not verified here: a
+    selected candidate's, else the workspace's own (`CASCADE_BUILD_ID`; nothing off the server)."""
+    cand = candidate_dir()
+    if cand is not None:
+        return read_json(cand / "CANDIDATE.json").get("build_id") or f"a candidate without a completed build ({cand})"
+    return os.environ.get("CASCADE_BUILD_ID")
+
+
 def refuse_shared_results(*directories):
     """Results against a candidate foundation go to directories of their own: never the ordinary build's scratch
     directory, never the committed index."""
