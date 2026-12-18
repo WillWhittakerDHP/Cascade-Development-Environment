@@ -1,0 +1,68 @@
+{
+ "inputs": {
+  "records.jsonl": "synthetic"
+ },
+ "measures": [
+  {
+   "name": "declarations indexed",
+   "note": "",
+   "status": "measured",
+   "unit": "declarations",
+   "value": 16
+  },
+  {
+   "name": "duplicate candidates",
+   "note": "by statement shape",
+   "status": "estimate",
+   "unit": "pairs",
+   "value": 4
+  }
+ ],
+ "snapshot": "synthetic0001",
+ "stage": "objects",
+ "tables": [
+  {
+   "columns": [
+    "declaration",
+    "kind",
+    "file",
+    "uses",
+    "cited by"
+   ],
+   "id": "decls",
+   "note": "two of sixteen shown in this fixture",
+   "rows": [
+    [
+     {
+      "decl": "Syn.Alpha.glue"
+     },
+     "theorem",
+     {
+      "file": "Syn/Alpha.lean",
+      "pin": "pin:synthetic"
+     },
+     3,
+     {
+      "card": "syn00010"
+     }
+    ],
+    [
+     {
+      "decl": "Syn.Beta.glue"
+     },
+     "theorem",
+     {
+      "file": "Syn/Beta.lean",
+      "pin": "pin:synthetic"
+     },
+     2,
+     {
+      "card": "syn00001"
+     }
+    ]
+   ],
+   "title": "Declarations"
+  }
+ ],
+ "unknowns": []
+}

@@ -26,13 +26,14 @@ The same question can invite different work. The Architect might locate a hidden
 | [Critic](../agents/cascade-critic.md) | CHALLENGE | An independent attempt to break a claim, find a rival or sharpen a bound. |
 | Critic | REVIEW | A judgment on an exact card revision, a subject passage at a named version, or the fidelity of a library formalization to its source. |
 | [Formalizer](../agents/cascade-formalizer.md) | DEVELOP | A checked theorem, counterexample or precise account of what remains unproved. |
-| Formalizer | BRIDGE | A checked translation, specialization or separation between stated constructions. |
+| Formalizer | BRIDGE | A checked translation, specialization or separation between stated constructions. A checked equivalence is returned as consolidation owed. The two copies do not stay standing with a bridge. |
 | Formalizer | REPAIR | A localized research proof repair on the current build or the first obstruction. |
 | [Lexicographer](../agents/cascade-lexicographer.md) | RESOLVE | What a term licensed in a passage at a particular version. |
 | Lexicographer | DETECT | Competing readings or names and the inference that makes them matter. |
 | Lexicographer | GUARD | The exact step in a draft where an argument changes meanings. |
-| Lexicographer | NAME | Candidate terms for a construction, with reasons. |
-| Lexicographer | VERIFY | A check of an executed rename against its manifest, including statements and affected uses. |
+| Lexicographer | NAME | The canonical mathematical name for a construction, settled with the lead and applied to every use. |
+| Lexicographer | CONSOLIDATE | One construction under one name for an equivalent family: the Lean edited, every consumer migrated, the duplicates and the bridges between them deleted, dependents rebuilt, and a migration record. |
+| Lexicographer | VERIFY | A check of a completed migration against its record: no alias, no lingering reference, dependents rebuilt. |
 | [Librarian](../agents/cascade-librarian.md) | SURVEY | A primary source, orientation or comparison of outside theories. |
 | Librarian | BRIDGE | A source-grounded correspondence and the precise implication worth testing in Lean. |
 | Librarian | REGISTER | A source, extraction card, question or proposed bridge in CascadeLibrary. |
@@ -48,9 +49,13 @@ The same question can invite different work. The Architect might locate a hidden
 | Teacher | REVISE | A scoped lesson revision for a named lesson and a pull request for review. |
 | Teacher | RECONSTRUCT | A fresh reader’s attempt to use a clean account, without changing or publishing a lesson. |
 
+**An equivalence is work.** Whoever finds or proves that two constructions are equivalent, under any request, returns it as consolidation owed, and the lead gives it to the Lexicographer. A new bridge theorem beside both copies does not answer it. CONSOLIDATE changes Lean and its current references, at the exact scope the equivalence proves. It retires no card: that is DIGEST.
+
 A proposal can end the inquiry. RECALL, CONNECT, REUSE, SYNTHESIZE and EXPAND leave the cards alone. A clear commission instruction already requesting DIGEST is sufficient. Neither retrieval nor the arrival of another finding starts a DIGEST. A stop or compaction can invoke the separate preservation rules. See [who may change what](RESEARCH_MEMORY.md#who-may-change-what).
 
 On a [maintained subject](SUBJECTS.md) each request takes a passage as its object. Where a request would change a card, the specialist leaves the change at the passage in the commission’s revision, and the return points to it. The limits are the same. RECORD and PRESERVE add and improve. DIGEST reorganizes the passages named. ENACT applies exactly what the lead settled.
+
+A card a subject has taken up (`maintained`) is covered material. DIGEST withholds deletion, retirement and consolidation of such a card until the return accounts for everything the card holds, and it corrects the subject’s disposition in the same pass. A changed or unreadable source is examined, not passed over. A disposition never authorizes removal, under DIGEST or under ENACT. The [Archivist’s DIGEST](../agents/cascade-archivist.md#digest) gives the accounting.
 
 ## Consolidation invitations
 
@@ -92,9 +97,9 @@ You can ask about any of these directly. A named routine earns its place when it
 | Registering answers before unsealing, scoring, exposure and closing a draw | Inseparable parts of EXAMINE. Separate invitations could break the blind sequence. |
 | Reading a casebook systematically, retrieving a draw, correcting a case and logging exceptions | A survey for examples belongs to REFERENCE. Work to change the collection belongs to CURATE. Reading does not authorize authorship. A drawn case stays attached to its examination. |
 | Assessing a library bridge, recording a fidelity review and suggesting a new term | The Librarian can register a proposal. The Critic can REVIEW a formalization independently. The Lexicographer can NAME the construction. Final mathematical assessment stays with the investigator. |
-| Recommending a card title, executing a rename and checking the result | NAME proposes a term. An authorized writer or release change can implement it. VERIFY checks the executed change. Naming alone never edits an account. |
+| Choosing a mathematical name, migrating its uses and checking the result | NAME and CONSOLIDATE. The Lexicographer settles a routine choice with the lead, edits the Lean and its current references in the place the lead assigns, and verifies the result. The lead integrates. Card titles and section names stay with the investigator or the Archivist. A name in the adopted foundation changes in a release candidate. |
 | Depth, filing, precise evidence, compacted-work handling and coverage markers | Conditions of the assignment. They preserve continuity without a bookkeeping commission. |
 | Finding a subject’s revision, naming the version read, checking the subject and regenerating its readings | Part of working at a [passage](SUBJECTS.md). The investigator asks about the mathematics and is never asked where the files are. |
 | Graph drawing, station selection, proof comparison and release verification | EXPLAIN can include a picture. ATLAS provides an explorable view. SLIDES creates new teaching material and REVISE revisits a lesson. Release verification stays with the relevant engineering routines. |
 
-**Reserved decisions.** Settling research questions, choosing C’s replacement, adopting a release and merging changes remain with their existing decision makers. No general specialist routine grants these powers. The proposed Lab assistant has no standing definition in this directory.
+**Reserved decisions.** Settling research questions, choosing C’s replacement, adopting a release, merging changes and naming the environment and its components remain with their existing decision makers. No general specialist routine grants these powers. The proposed Lab assistant has no standing definition in this directory.

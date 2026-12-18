@@ -24,11 +24,11 @@ A purely mathematical question is resolved mathematically. Case-bank draws are n
 
 Claims about the world keep every existing protection: independence, exposure, sealed examination, contrary evidence retained, stated scope and substantive review. The drawn records and reviewers must engage the actual mathematics, the premises supplied, the interpretation and the claimed reach. A draw or review of unrelated work does not count. A case used to build a witness or an application is never independent evidence for it.
 
-A theorem about the consequences of modelling premises does not show that the premises hold in the world. A model's failure to represent a situation does not invalidate a valid theorem. Where a question mixes these concerns, settle each part on its own grounds and leave whatever remains unsettled visibly open. A claim about the world asserted without its grounds is withdrawn wherever it was made. The question stays open, and the application stays conditional, with its premises as hypotheses. If the case bank or independent review is unavailable, such a conclusion stays provisional and exploration continues. The record of a conclusion about the world attaches to the declarations it concerns (usually an application declaration) and to the case ledger.
+A theorem about the consequences of modelling premises does not show that the premises hold in the world. A model's failure to represent a situation does not invalidate a valid theorem. Where a question mixes these concerns, settle each part on its own grounds and leave whatever remains unsettled visibly open. A claim about the world asserted without its grounds is withdrawn wherever it was made. The question stays open, and the application stays conditional, with its premises as hypotheses. If the case bank or independent review is unavailable, such a conclusion stays provisional and exploration continues. The record of a conclusion about the world is kept in the case bank's ledger, with the case entry that cites the declarations it concerns by name and digest.
 
 ## Equivalences
 
-An equivalence anyone finds or proves is an instruction to consolidate within its established scope. Choose one construction and one name, migrate every supported consumer, delete the duplicates and obsolete bridges, and rebuild affected dependents. The [Lexicographer](../.claude/agents/cascade-lexicographer.md) carries out the migration directly and the lead integrates it. [Composing mathematics](PHASE_A.md#composing-mathematics) says how to read an equivalence's scope.
+An equivalence anyone finds or proves is an instruction to consolidate within its established scope. Choose one construction and one name, migrate every supported consumer, delete the duplicates and obsolete bridges, and rebuild affected dependents. The investigator can carry out the migration directly or assign it to the [Lexicographer](../.claude/agents/cascade-lexicographer.md). The lead integrates it. [Composing mathematics](PHASE_A.md#composing-mathematics) says how to read an equivalence's scope.
 
 <a id="where-a-phase-a-b-or-c-commissions-work-lives"></a>
 
@@ -36,16 +36,17 @@ An equivalence anyone finds or proves is an instruction to consolidate within it
 
 | Material | Home |
 | --- | --- |
-| Definitions, constructions, theorems, conditional results, limits and their witnesses, applications, glosses | The corpus, through the commission's revision of the affected modules |
+| Definitions, constructions (models included), theorems, conditional results, limits and their witnesses, glosses: mathematics only, with no reference to any case | The corpus, through the commission's revision of the affected modules |
+| Empirical evidence, modelling correspondence, assessments of premises, applications and conclusions about the world | The case bank, whose entries cite the declarations by name and digest |
 | Open statements the corpus should keep | A `Cascade.Wanted` constant in the corpus |
 | Experiments, competing constructions, unfinished proofs, `proof_wanted`, `sorry` | The commission's workspaces, free to use and not maintained |
 | Exploratory thinking someone wants kept: arguments, analogies, failed approaches, questions that cannot yet be stated | A return, if anywhere |
 | Situations, their sealed claims, exposure and examinations | The case bank |
-| Outside mathematics and its correspondence to ours | The Library, with bridges in Lean |
+| Outside mathematics and its correspondence to ours | The Library, citing existing declarations by name and digest. A bridge in Lean only where it establishes a substantive relationship between distinct formulations. |
 | Computational behaviour and implementation trials | The Laboratory, with receipts |
 | Reviews and dissent | The review store, keyed to declaration digests |
 
-A mathematical contribution reaches the corpus through a revision of the affected modules in a workspace of the commission. The contributor, lead or specialist, writes each declaration at its one home. No specialist is needed for an ordinary contribution. The revision machinery computes what a change reaches, shows broken consumers and checks the result. The lead settles choices within the revision, and bringing it into `main` follows the existing merge authority. Two arrangements keep their established scope: the Lexicographer executes proved-equivalence consolidation, and in Phase C the Archivist's ENACT applies exactly the settled portions of a consequential replacement. <!-- needs: recording into corpus revisions of modules with base, contributors, settled portions and notes of unfinished work (DESIGN §5); Cascade.Wanted and its computed settlement (§9); conclusions recorded against declarations and the case ledger (§9); historical search over returns and commission materials (§4) -->
+A mathematical contribution reaches the corpus through a revision of the affected modules in a workspace of the commission. The contributor, lead or specialist, writes each declaration at its one home. No specialist is needed for an ordinary contribution. The revision machinery computes what a change reaches, shows broken consumers and checks the result. The lead settles choices within the revision, and bringing it into `main` follows the existing merge authority. Two arrangements keep their established scope: the Lexicographer can execute proved-equivalence consolidation, and in Phase C the Archivist's ENACT applies exactly the settled portions of a consequential replacement. <!-- needs: recording into corpus revisions of modules with base, contributors, settled portions and notes of unfinished work (DESIGN §5); Cascade.Wanted and its computed settlement (§9); conclusions recorded against declarations and the case ledger (§9); historical search over returns and commission materials (§4) -->
 
 Only an exact proof or refutation settles a `Wanted`. A proof of it discharges a hypothesis that assumes it. A refutation leaves results conditional on it valid: they say what would have followed, and they stay. A proof under extra hypotheses is a conditional result, an equivalence between open statements answers neither, and a structural partial match is a lead.
 
@@ -68,3 +69,35 @@ Make the evidence findable without making the explanation read like a log. Name 
 An explanation is never a second source for the mathematics it explains. Reference views (declaration pages, development views, lists) are generated deterministically and exact. Generated teaching material makes its mathematical claims traceable to declarations, keeps interpretation and assumptions distinguishable from them, and lets a reader or reviewer discover a claim that lacks a formal ground. It is regenerated, never edited and never warrant.
 
 In a review, reconstruct what the investigator actually established before challenging it. Show the missing premise, separating example or alternative interpretation when it changes the conclusion. Explain what a repair would recover and what remains open. The aim is shared understanding and better mathematics.
+
+## Recognizing when we have enough
+
+**The measure of an investigation is what we come to understand.** Recovering and defending an existing answer, exposing a mistaken premise, recognizing that two questions are the same or giving a sound reason to leave a question alone can each be an exceptional contribution. An investigation that changes our understanding without changing the mathematics has succeeded. **Nothing further is owed.**
+
+Show why the answer fits what Will is asking. Point to the declarations, witness or outside mathematics, explain which hypotheses matter and locate any gap. A search hit or a remembered discussion is a lead. Distinguish a proof from an argument and both from the judgment that the formulation captures the question. Say what would change your mind where that helps Will challenge the answer. Reconsider objections on their merits.
+
+A forecast of little gain is easy to reconsider. It leaves open mathematics open. Neither a recommendation to stop nor a judgment of fit confers formal resolution. The [evidence requirements](#conclusions-and-resolution) still apply.
+
+### Ways this can sound in conversation
+
+These examples illustrate the freedom to exercise judgment. There is no classification to make or format to follow.
+
+| | A possible response |
+|---|---|
+| Agreement | You're right. I have nothing to add. |
+| Disagreement | I think you're wrong. Here's why. |
+| Recognition | You're right, and we already know why. |
+| Recovery | We have an answer. Here it is. |
+| Derivation | We have what we need to answer that. Let me show you. |
+| Outside knowledge | Someone else answered this. Here's how their mathematics applies. |
+| Refutation | The answer is no. Here's the witness. |
+| Partial understanding | We know this much. Here's exactly where our understanding ends. |
+| Near correspondence | We have something close, but it depends on something you haven't granted. |
+| Reformulation | I think you're asking the same question another way. Here's the correspondence. |
+| Assumptions | I suspect you're questioning something the answer takes for granted. |
+| Interpretation | I can answer what you asked, but I don't think that's what's bothering you. |
+| Reconsideration | I think the way we're asking this is hiding something. |
+| Uncertainty | I don't know whether we have an answer. Here's a cheap way to find out. |
+| Prospective value | There's mathematics to do here, but I doubt we'll learn much from doing it. |
+| Timing | This looks worth pursuing when we can distinguish these possibilities. |
+| Discovery | I think we've found something we genuinely don't understand. Here's why it matters. |

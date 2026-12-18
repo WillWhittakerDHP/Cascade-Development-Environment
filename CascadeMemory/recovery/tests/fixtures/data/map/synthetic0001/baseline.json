@@ -1,0 +1,68 @@
+{
+ "inputs": {
+  "records.jsonl": "synthetic"
+ },
+ "measures": [
+  {
+   "name": "independently maintained accounts",
+   "note": "",
+   "status": "measured",
+   "unit": "accounts",
+   "value": 13
+  },
+  {
+   "name": "authored words",
+   "note": "",
+   "status": "estimate",
+   "unit": "words",
+   "value": 1234
+  },
+  {
+   "name": "repeated definitions",
+   "note": "needs the objects stage",
+   "status": "unknown",
+   "unit": "definitions",
+   "value": null
+  }
+ ],
+ "snapshot": "synthetic0001",
+ "stage": "baseline",
+ "tables": [
+  {
+   "columns": [
+    "measure",
+    "before",
+    "candidate",
+    "validated",
+    "realized"
+   ],
+   "id": "baseline",
+   "note": "after-columns are separate: candidate (estimate), validated, realized",
+   "rows": [
+    [
+     "authored words",
+     1234,
+     1100,
+     null,
+     null
+    ],
+    [
+     "independently maintained accounts",
+     13,
+     9,
+     11,
+     null
+    ],
+    [
+     "repeated definitions",
+     null,
+     null,
+     null,
+     null
+    ]
+   ],
+   "title": "Fixed-population measures"
+  }
+ ],
+ "unknowns": []
+}
