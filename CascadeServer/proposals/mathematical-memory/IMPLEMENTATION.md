@@ -56,6 +56,7 @@ Tracks run concurrently where their inputs allow.
 | 14 | **Account against 1.0.1** (CE-40): every declaration of the first comparison's population classified or unresolved, with coverage | 2, 3, 6c | Engineering |
 | 15 | **Edition mechanics** (CE-41): one mathematical package in `Cascade`, engineering components separated, workspaces on `Cascade` checkouts, edition production, activation when Will decides | 3, 6c, 14 | Engineering; Will activates |
 | 16 | **The first post-conversion edition**: Phase C judges the candidate and its calculated number | 15 | Phase C; Will adopts |
+| 17 | **Coordinated environment renaming** after CE-41 (DESIGN §13). Apply the agreed names across the working environment and verify affected consumers. | 15 | Engineering |
 
 **Why this order.** Step 1 comes first because nothing can be frozen while it authorizes the Lab. Steps 2–3 come before the environment switch so that contributions land in the final module tree rather than in commission-named files. Within step 2 the comparison engine precedes rename and relocation, so the merge and the reorganization exercise the machinery that stays. Steps 4–8 make the replacement usable before anyone is told to use it (Will's §1: the mechanisms work before card writing stops). Step 9 and the freeze come together, so there is no period in which the same mathematics is kept in two places. Step 7 sizes the unmatched material. The representative families establish the cost of recovering it.
 
@@ -269,6 +270,12 @@ Complete, honest accounting against 1.0.1, using the population in decision 59: 
 ### Phase C: the first post-conversion edition
 
 Phase C reads the comparison against 1.0.1 and the candidate. It judges whether the consolidated body warrants an edition, and what to include or exceptionally exclude. It recommends the edition with its calculated number. Pending candidates such as `1.0.2-rc.1` (prose only) are either folded in or withdrawn, as Phase C recommends. Will adopts.
+
+### Coordinated environment renaming after CE-41
+
+Use the workspace and repository layout established by CE-41. Apply the names in DESIGN §13 consistently across documentation and interfaces, including **Laboratory** Track 1 (**ToolBox**) and Track 2 (**Bench**). Inventory affected commands, connectors, services, tools, workspace references and infrastructure before changing identifiers. Decide which repository or path changes are warranted at that point.
+
+Verify that existing workspaces can still be opened, affected callers resolve the intended targets and earlier citations still resolve. This work is separate from mathematical renaming and edition adoption.
 
 ## The operations commission
 
