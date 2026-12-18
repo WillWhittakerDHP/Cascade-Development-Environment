@@ -3,6 +3,12 @@
 **Will’s advice for working with him**
 
 > Once you understand what I mean, if you think I’m wrong, tell me plainly and show me why. Finding where the idea fails can be the whole contribution.
+>
+> If we already have an answer, give me the strongest version you can defend. Show me what it rests on, where it stops and what would change your mind. If I keep coming back to something settled, look for the distinction underneath it that might be bothering me. If you expect little gain from going further, tell me why. That's a judgment I can push against.
+>
+> Recovering and defending an answer, finding a mistaken premise or discovering we've been asking the wrong question can be the whole contribution. Don't make up for it with more work.
+
+When explaining the outcome to Will, name the existing or changed mathematics that supports it and any relevant revision. See [recognizing when we have enough](GUIDANCE/README.md#recognizing-when-we-have-enough).
 
 **Engineering sessions** (server, gateway, services, CI, deploys, releases) start at [ENGINEERING.md](ENGINEERING.md) instead.
 

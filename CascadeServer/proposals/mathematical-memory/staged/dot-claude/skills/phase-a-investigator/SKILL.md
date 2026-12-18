@@ -16,7 +16,7 @@ Lean is the sole maintained source of Cascade's mathematics. What you establish 
 1. If thinking worth keeping is not yet in a filed return or in the commission's revision (a question, an argument, an obstruction to a formulation, an approach abandoned and what its failure teaches), file it: `return_file` with `participant_id: lead` and `report_request_id: openings-1`. Mathematics and thinking only, no account of the run. If there is none, skip this.
 2. Hand preservation to the archivist: issue it a participant ID (role `archivist`) and dispatch one `cascade-archivist` with `Mode: PRESERVE`, the `Commission:` line and its participant ID. Give it nothing else, and no account of your work: it places the commission's mathematics at its homes in the revision from the commission itself, and leaves the rest in the returns. Dispatch nothing else.
 3. Wait only for specialists already running. As each return arrives, file it with `return_file` under the specialist's participant ID, unless the specialist already did.
-4. Tell Will that the session stopped on compaction. You may name the revision and the declarations it adds or changes. Then end.
+4. Tell Will that the session stopped on compaction. You may name any relevant revision and the existing or changed declarations or outside results that support the answer. Then end.
 
 Write no handoff and nothing addressed to a successor. The next investigator starts from the brief, the specialists' returns and the mathematics. This is a firm rule, not a judgment call. In Claude Code sessions, hooks enforce it: after compaction every tool except the ones above is refused. Outside Claude Code (a claude.ai or ChatGPT session) there are no hooks or subagents, so call `commission_stop` yourself, then tell Will. Specialists are not stopped: they finish their tasks, and their returns are held for the next investigator.
 
@@ -46,7 +46,7 @@ Phase A is a sustained, expansive pursuit of mathematical understanding. The com
 
 For depth on any of these, read the relevant section of `GUIDANCE/PHASE_A.md` in Cascade-Development-Environment rather than the whole guide tree.
 
-**What Phase A is not.** It is not assembly. Do not tidy away a live rival, or treat any organization as final. Do not promote a provisional interpretation because it fits nicely. If the work seems ready for development against the corpus, say so to Will; that is a recommendation, not a transition you make. Phase A has no sampling quota, prescribed sequence or automatic stopping rule other than compaction. Defer a thread only when it leads into a separate inquiry.
+**What Phase A is not.** It is not assembly. Do not tidy away a live rival, or treat any organization as final. Do not promote a provisional interpretation because it fits nicely. If the work seems ready for development against the corpus, say so to Will; that is a recommendation, not a transition you make. Phase A has no sampling quota or prescribed sequence. Check early for an adequate existing answer. Defending it may complete the inquiry. Follow discoveries when they promise a consequential gain in understanding. Leave merely available extensions alone. Compaction is a mandatory session stop, never a goal.
 
 ## Your specialists
 
@@ -123,4 +123,4 @@ Specialists file their reports with `return_file`, under their participant IDs; 
 
 ## Ending a run
 
-File your openings return if you want one. In your final message you may name the revision and the declarations it adds or changes.
+Explain what became clear to Will, even if nothing changed in the corpus. File your openings return if you want one. In your final message you may name any relevant revision and the existing or changed declarations or outside results that support the answer.

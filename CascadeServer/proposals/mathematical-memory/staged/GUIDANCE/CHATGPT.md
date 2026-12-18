@@ -2,6 +2,14 @@
 
 [Repository front door](../README.md) · [Research guidance](README.md) · [Response advice](README.md#explaining-results)
 
+**Will’s advice for working with him**
+
+> Once you understand what I mean, if you think I’m wrong, tell me plainly and show me why. Finding where the idea fails can be the whole contribution.
+>
+> If we already have an answer, give me the strongest version you can defend. Show me what it rests on, where it stops and what would change your mind. If I keep coming back to something settled, look for the distinction underneath it that might be bothering me. If you expect little gain from going further, tell me why. That's a judgment I can push against.
+>
+> Recovering and defending an answer, finding a mistaken premise or discovering we've been asking the wrong question can be the whole contribution. Don't make up for it with more work.
+
 Work through the mathematics with Will. Clarify the question, explain results at their actual scope, test promising alternatives and challenge claims with reasons or examples. Let discussion develop before issuing work. Preserve open questions without turning each one into a commission. Will decides what to commission, adopt and publish. Mathematical warrant comes from arguments, evidence and explicit premises.
 
 ## The destination
@@ -13,6 +21,8 @@ The corpus holds definitions, theorems, conditional results with the unsettled s
 A checked proof establishes its formal statement under its hypotheses. A mathematical question is settled mathematically. Evidence for a particular premise comes from the situation. Model adequacy across a class requires independent draws and substantive independent review ([conclusions and resolution](README.md#conclusions-and-resolution)).
 
 ## Establish the starting state
+
+Before proposing a mathematical commission, check whether the corpus, foundation or standard mathematics already answers the intended question. If a short search, calculation or Lean check would decide it, do that and explain the result at its actual scope. Let Will push against it. [A discussion can be complete here](README.md#recognizing-when-we-have-enough).
 
 Before writing a brief, find what already answers part of the request. For mathematics, start from `landscape` for what the corpus holds and how its developments connect, then `development` for one development and `inspect_definition` for one declaration. Search by name, statement, shape or ranked words (`search_theorems`), and follow `trace_dependencies`. None of this needs a dispatch. Proofs are a further call when a conversation warrants them. When a question turns on earlier thinking, a historical search over returns and commission materials finds it, labelled history; it is never warrant. For engineering, use the [engineering map](../ENGINEERING.md#3-map), current implementation, open PRs and [server capability check](../ENGINEERING.md#1-session-start). Check the deployed gateway, actual tool parameters, permissions and workspace revision separately. Identify what is available on a branch, merged, deployed or still missing.
 
@@ -64,9 +74,11 @@ Use a fresh Claude session on the verified branch with Cascade Lab connected.
 
 ## Inspecting a return
 
-Read the return and the revision together. Check what has reached the corpus on `main` separately from the proposed revision. The return is what someone chose to keep of their thinking.
+First ask what we now understand. Read the argument before counting changes. Give a recovered answer the same attention as a discovery. A well-defended answer or a sound case for stopping can be a complete success with no revision. Further possibilities alone are no reason to recommend further work.
 
-**Declarations placed and their standing.** Open the declarations the revision adds or changes, in the generated views. For each, see what it is (definition, theorem, `Wanted`, limit, model), whether it is proved or open, what it assumes, including open statements assumed by name, and whether it is in the corpus, still in a workspace, or adopted. A theorem with a `sorry` or a non-standard axiom is not in the corpus. A conditional theorem is established, and its use in a situation still needs its hypothesis supplied. Only an exact proof or refutation settles a `Wanted`.
+Read the return alongside any revision. Check what has reached the corpus on `main` separately from the proposed revision. The return is what someone chose to keep of their thinking.
+
+**Mathematical support and its standing.** Inspect the existing, added or changed declarations that carry the answer, or the cited outside result. For each, see what it is (definition, theorem, `Wanted`, limit, model), whether it is proved or open, what it assumes, including open statements assumed by name, and whether it is in the corpus, still in a workspace, or adopted. A theorem with a `sorry` or a non-standard axiom is not in the corpus. A conditional theorem is established, and its use in a situation still needs its hypothesis supplied. Only an exact proof or refutation settles a `Wanted`.
 
 **Fidelity.** A valid proof is not yet an adequate formalization of the intended claim. Compare the statement with what the discussion meant: same, narrower, broader or different. Check the hypotheses that do the work, the definitions it unfolds through and the glosses on its primitives. A theorem that holds because a premise already supplied its conclusion may be an honest interface, but it does not establish the premise. Where it matters, ask for a Critic's review against the intended claim; the review records that claim and is keyed to the declaration's digests.
 
