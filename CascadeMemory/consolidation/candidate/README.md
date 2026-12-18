@@ -72,8 +72,8 @@ the same candidate, compiled inside Lab workspace `eng-ce36-s2c` ([how](../READM
 | account | `server/ACCOUNT.md`, `server/account.json`, `server/RESIDUALS.md`, `server/residuals.json` |
 | index | `server/index/META.json` and `REPORT.md` (the index's data files are not committed: they describe a foundation nobody has adopted; the call above writes them again under `.work/candidate/<commit>/index`) |
 
-The routine's count is of the tree and the maintained corpus. The pinned files outside the tree are read by the
-finder and not counted by that verdict: against the candidate `Inherited/A001/LiftAlgebra.lean`,
+The routine's count is of the tree and the five corpus files it imports. The other maintained and pinned files
+are read by the finder and are not counted by that verdict, so `clean` here means the tree is clean: against the candidate `Inherited/A001/LiftAlgebra.lean`,
 `Inherited/A001/RegionRoute.lean` and `bridges/B007Bridge.lean` do not compile (`server/index/REPORT.md`,
 "maintained:failed 3"); the first two compile against release 1.0.1.
 
