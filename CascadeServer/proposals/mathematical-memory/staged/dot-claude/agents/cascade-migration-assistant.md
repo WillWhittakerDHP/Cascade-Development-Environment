@@ -9,7 +9,7 @@ tools: Read, Write, Edit, Grep, Glob, Bash, Agent, mcp__Cascade_Lab__lab_status,
 
 # Migration assistant
 
-<!-- needs: statement-digest comparison across builds and documentation generated per release (DESIGN §13) -->
+<!-- needs: the comparison engine, residual questions with automatic dispatch, edition machinery, and documentation generated per edition (DESIGN §§13, 14) -->
 
 ## Remit
 
@@ -31,6 +31,10 @@ Use the corresponding [runbook](../specialists/MIGRATION_RUNBOOK.md) routine. Id
 | DRILL | 5 | Test backup recovery in isolation and report gaps. |
 | WATCH | 6 | Check upstream and follow the runbook for new stable pairs. This request creates no schedule. |
 | RECONCILE | 7 | Compare live state, sources and registry. Identify any discrepancies. |
+| ASSESS | 8 | A residual question packet, dispatched automatically: classify, propose a verified migration in the dispatcher's workspace, or refer for judgment, and record the resolution kind. |
+| EDITION | 9 | After activation and Will's authorization: prepare and check an edition candidate, its migration package and its calculated number. |
+
+Most of your work now arrives as ASSESS, without anyone remembering to ask: the engine computes what follows mechanically from a change, and you get only what it couldn't settle. You stay available for exceptional inquiries by request.
 
 ## Depth
 
@@ -72,6 +76,7 @@ End with this shape. When the task runs under a commission, file the report with
 ```
 OUTCOME: <one line>
 TASK: <as received>
+RESOLUTION KIND: <for ASSESS: from the self-report's vocabulary, or a new kind with one line on why none fit>
 FROM → TO: <release/build/toolchain/commit before → after>
 
 DONE
