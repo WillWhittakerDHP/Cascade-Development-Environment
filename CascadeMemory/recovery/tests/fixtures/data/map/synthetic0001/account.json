@@ -1,0 +1,93 @@
+{
+ "inputs": {
+  "records.jsonl": "synthetic"
+ },
+ "measures": [
+  {
+   "name": "records in the snapshot",
+   "note": "",
+   "status": "measured",
+   "unit": "records",
+   "value": 14
+  },
+  {
+   "name": "current records",
+   "note": "",
+   "status": "measured",
+   "unit": "records",
+   "value": 13
+  },
+  {
+   "name": "historical records",
+   "note": "",
+   "status": "measured",
+   "unit": "records",
+   "value": 1
+  },
+  {
+   "name": "records that could not be read",
+   "note": "",
+   "status": "measured",
+   "unit": "records",
+   "value": 1
+  },
+  {
+   "name": "unpublished evidence",
+   "note": "the workspace listing was not readable",
+   "status": "unknown",
+   "unit": "items",
+   "value": null
+  }
+ ],
+ "snapshot": "synthetic0001",
+ "stage": "account",
+ "tables": [
+  {
+   "columns": [
+    "category",
+    "count"
+   ],
+   "id": "totals",
+   "note": "current + historical = total",
+   "rows": [
+    [
+     "current",
+     13
+    ],
+    [
+     "historical",
+     1
+    ],
+    [
+     "total",
+     14
+    ]
+   ],
+   "title": "Reconciliation of totals"
+  },
+  {
+   "columns": [
+    "record",
+    "reason"
+   ],
+   "id": "unread",
+   "note": "",
+   "rows": [
+    [
+     {
+      "card": "syn00006"
+     },
+     "unread:synthetic read failure"
+    ]
+   ],
+   "title": "Records that could not be read"
+  }
+ ],
+ "unknowns": [
+  {
+   "count": 1,
+   "what": "workspace evidence",
+   "why": "listing not readable"
+  }
+ ]
+}

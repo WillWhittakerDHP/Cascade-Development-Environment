@@ -28,7 +28,7 @@ ARTIFACTS
 - not yet recordable: <a finding you could not yet state as mathematics, with its obstruction>
 - review: <declarations examined, the digests read, the review recorded>
 - definitions introduced: <what each adds or may change>
-- migration: <the record below, for a consolidation>
+- migration: <link to the generated record for a consolidation>
 - return: <return_id, added to the final message once filed>
 
 NOT CHECKED
@@ -83,23 +83,9 @@ For a review, file the return, then record the review against the digests examin
 
 ## A consolidating return
 
-An equivalence is discharged by the migration, never by advice. Whoever consolidates puts this record in the filed text, after ARTIFACTS. A colleague who supplied a proof or a trace for it reports that part and points to the record.
+The migration tool generates the record from the verified revision and ledger. It identifies families, scope, equivalence evidence, original arguments or translations, survivors, deletions, callers, residue, builds and unresolved checks. Cite that record once in ARTIFACTS. Add only the judgment it cannot supply, such as why a distinction or independent argument matters, or what blocks an unfinished migration. A contributor supplying one proof or trace can point to the same record.
 
-```text
-MIGRATION
-- families examined: <each family, how it was found, the scope searched, exclusions and failed elaborations>
-- equivalence: <the declaration or check for each family, and the scope it proves>
-- surviving: <the construction and its name, and why this one>
-- deleted: <each declaration and bridge removed, with its file>
-- migrated: <each caller and other consumer moved, with its file>
-- obsolete references remaining: <none in the active scope, or each with its location>
-- build: <what was rebuilt, the tool and outcome, the build, and the commit or workspace>
-- retained: <each construction kept apart, with its separating example, computation or consumer>
-- blocked: <each unfinished item: the missing source, failed check or unmigrated dependent, with its evidence>
-- state: <branch or workspace commit. Say merged or adopted only where that happened.>
-```
-
-Count deletions as declarations actually removed. Four copies made one is three deletions. Four copies left in place with a proof connecting them is none, and that return reports the consolidation as unfinished. Keep `retained` and `blocked` apart: a missing source or a failed migration is unfinished work, never a distinction. A retained distinction without its separating example is unfinished work too.
+Count actual deletions. Four copies made one is three deletions. Four copies linked by a proof still leave the consolidation unfinished. Distinguish a retained difference with a separating example from an unverified or blocked replacement.
 
 ## Filing and recovery
 
@@ -113,10 +99,10 @@ The lead’s openings return is unchanged: optional, the lead’s own thinking, 
 
 ## Use of an unchanged result
 
-A use in Lean is an ordinary dependency and needs no line. If you applied an unchanged declaration in reasoning that no Lean shows, add this line before any required closing marker. Merely reading a declaration warrants no line.
+A use in Lean is an ordinary dependency and needs no line. If it helps a successor recover an otherwise invisible use in reasoning, you may include this line before a closing marker. Merely reading a declaration warrants no line.
 
 ```text
 USED-AS-STATED: <declaration> @ <statement digest> | in <return ID or workspace file> | did <what it established>
 ```
 
-Leave the declaration unchanged. Where the use can be stated in Lean, an application or theorem is better evidence than the line. See the [Archivist’s preservation instructions](../agents/cascade-archivist.md#preserve) for the additional judgments a preservation pass can supply.
+Leave the declaration unchanged. Record applications in the bank. Add Lean only for distinct mathematical content. See the [Archivist’s preservation instructions](../agents/cascade-archivist.md#preserve) for the additional judgments a preservation pass can supply.

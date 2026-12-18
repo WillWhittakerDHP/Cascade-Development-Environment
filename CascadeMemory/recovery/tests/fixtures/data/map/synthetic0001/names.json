@@ -1,0 +1,78 @@
+{
+ "inputs": {
+  "records.jsonl": "synthetic"
+ },
+ "measures": [
+  {
+   "name": "environment names",
+   "note": "",
+   "status": "measured",
+   "unit": "names",
+   "value": 2
+  },
+  {
+   "name": "vocabulary candidates",
+   "note": "",
+   "status": "measured",
+   "unit": "names",
+   "value": 3
+  }
+ ],
+ "snapshot": "synthetic0001",
+ "stage": "names",
+ "tables": [
+  {
+   "columns": [
+    "name",
+    "defined in",
+    "uses"
+   ],
+   "id": "vocabulary",
+   "note": "",
+   "rows": [
+    [
+     "anchor",
+     {
+      "card": "syn00010"
+     },
+     6
+    ],
+    [
+     "mooring",
+     {
+      "card": "syn00002"
+     },
+     1
+    ],
+    [
+     "tether",
+     {
+      "card": "syn00003"
+     },
+     1
+    ]
+   ],
+   "title": "Vocabulary"
+  },
+  {
+   "columns": [
+    "name",
+    "consumers"
+   ],
+   "id": "environment",
+   "note": "",
+   "rows": [
+    [
+     "Old Lab",
+     4
+    ],
+    [
+     "Workbench",
+     1
+    ]
+   ],
+   "title": "Environment names"
+  }
+ ],
+ "unknowns": []
+}

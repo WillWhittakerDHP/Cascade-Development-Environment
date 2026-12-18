@@ -5,6 +5,7 @@
 "title": "Support theory needs only an upward-closed exclusion: every upward-closed property is an Excludes, supports are its minimal elements, and compactness (in particular finiteness) gives existence of supports and the essential/relevant characterizations",
 "treated": [
 {
+"card_revision": "8467ef9b3f193912",
 "disposition": "partly",
 "note": "Carried: support theory uses only upward closure, supports are minimal members, every upward-closed family is realized, and 'essential = in every support' holds beyond finite catalogues (here under minimal-ground completeness, which compactness implies). Recorded as arguments without Lean here: minimality by single deletions (support-by-single-deletions), compactness from finitely many forbidden situations (finite-forbidden-locus-compact), that the relevant premises alone exclude (relevant-premises-suffice), and the premise-topology form of finite witnesses (finite-witnesses-are-compactness). Only in the card: the hull characterizations of essential and relevant premises and the 1.0.1 usage trace of `Cascade.Support`. The card misdescribes its own Lean: `compactIn_of_finite_bad`, `essential_iff_forall_support_of_finite_bad` and `excludes_relevant_of_finite_bad` are positive theorems under finitely many forbidden situations, not failures without compactness; the failure it means is the adopted `Cascade.Support.Infinite`. Its 'needs only compactness' is stronger than needed: minimal-ground completeness suffices and is strictly weaker (`minComplete_iff_survives`, `not_compact_tails`).",
 "sections": [
@@ -35,6 +36,7 @@
 "title": "For a premise-family catalogue, \"some support lies in the kept premises\" is exactly \"the kept question has the reply's answer\"; label_iff has a support-free equivalent",
 "treated": [
 {
+"card_revision": "8134c77354769e18",
 "disposition": "outside",
 "note": "Scope labels of replies (`FamCat`, `SuppIn`, `label_iff`): an application of the adopted kept-premises form `recorded_iff_support` to the scope report, with no statement about withdrawal that the treatment lacks.",
 "sections": [],
@@ -48,6 +50,7 @@
 "title": "Zoom exactness is an absorption instance of middle exchange with an exact converse; the spurious zoomed path is a failure of middle exchange",
 "treated": [
 {
+"card_revision": "fdc1f22fa194bb4b",
 "disposition": "referenced",
 "note": "Zoom exactness as middle exchange; left with t28hjgfy (note lifts-kept-with-the-card).",
 "sections": [
@@ -66,6 +69,7 @@
 "title": "Under a nonempty determining catalogue, a subcatalogue determines the same answer iff a support lies inside it: scope statuses are locations of supports",
 "treated": [
 {
+"card_revision": "3f4e90817f719932",
 "disposition": "partly",
 "note": "Its two theorems (`RR13.determined_sub_iff_support`, `RR13.determined_sub_eq`) are recovered with checked statements and extended to complete catalogues (`determined_sub_iff`, `determined_survives_iff`); residue: its argued reading of scope statuses as locations of supports along warranted ⊆ warranted ∪ untagged ⊆ catalogue, which its successor mhj957dy narrows to determined replies.",
 "sections": [
@@ -84,6 +88,7 @@
 "title": "Supports, essential and relevant premises: minimality by single deletions, existence in finite catalogues, essential = in every support, relevant premises suffice",
 "treated": [
 {
+"card_revision": "b24b1311fb32ea22",
 "disposition": "incorporated",
 "note": "Carried: supports as grounds of the excluding family, their dependence on the catalogue only through inclusion (`grounds_sub`), existence in finite sets (`exists_ground_of_finite`), essential = in every support (`essential_iff_forall_support'`, adopted form recovered). Its two remaining statements are now stated and argued, with the adopted Lean named: minimality tested by single deletions, for any upward-closed family (support-by-single-deletions), and that the relevant premises suffice, on complete catalogues (relevant-premises-suffice). Nothing of its mathematics stays only in the card.",
 "sections": [
@@ -110,6 +115,7 @@
 "title": "Some-pair composition through a middle region is middle exchange for the region's constant map; through overlapping regions it is an exchange through co-membership, which is the kernel of no map",
 "treated": [
 {
+"card_revision": "f791da5a22ab9f46",
 "disposition": "referenced",
 "note": "Some-pair composition as middle exchange; left with t28hjgfy (note lifts-kept-with-the-card).",
 "sections": [
@@ -128,6 +134,7 @@
 "title": "Readable obstructions to a named extension come from a duality of the class, not from extension itself: NP-completeness bounds any common account; tree duality and Hall violators are the readable cases",
 "treated": [
 {
+"card_revision": "d9a234b4b46e0863",
 "disposition": "referenced",
 "note": "The Hall violator as a readable obstruction is stated for pairs (possible_iff_hall_remainder); the general account of readable obstructions stays with the card.",
 "sections": [
@@ -150,6 +157,7 @@
 "title": "Compactness of the forbidden locus gives a finite support for premise exclusion",
 "treated": [
 {
+"card_revision": "551b31713619da71",
 "disposition": "partly",
 "note": "Its sufficient condition for finite witnesses (a compact forbidden locus with relatively closed truth sets) is stated and argued in finite-witnesses-are-compactness, and the treatment uses compactness only as a hypothesis (`minComplete_of_compact`); its Scott-information-system question is the open item scott-information-systems. Only in the card: the full written proof, which is held outside the research server.",
 "sections": [
@@ -168,6 +176,7 @@
 "title": "When does an exclusion from an infinite premise catalogue have a finite witness, and what warrants that for a particular record system?",
 "treated": [
 {
+"card_revision": "62be2808d4c54ded",
 "disposition": "partly",
 "note": "Its question is carried as three items: recognizing-completeness (open: what ensures completeness on an infinite catalogue; finite witnesses suffice and are not necessary), finite-witnesses-are-compactness (argued: the premise-topology characterization by Alexander's subbasis theorem, which is the card's Lean target and is in Lean nowhere) and scott-information-systems (open). Only in the card: its section on the same shape elsewhere (connections with other fields, not identifications), and its dependence on card tsz3v5qw, which is not in this subject's seed.",
 "sections": [
@@ -186,6 +195,7 @@
 "title": "Selected finite bijections require Hall coverage and equal sizes, with deletion tests for individual pairs",
 "treated": [
 {
+"card_revision": "b0c4cc77ff9657b5",
 "disposition": "partly",
 "note": "Argued on the card, Lean here: existence (matching_iff_hall_card), a possible pair (possible_iff_remainder, possible_iff_hall_remainder), a necessary pair (necessary_iff_deletion), the empty family, and the scope under further laws. Stays with the card: its closing matter, the documentation wording and a native interface for the selected bijection, which it leaves open (the objection is sh79jsfg). The card's linked written proof (packet 09) is in a chat library the research server cannot read and was not consulted.",
 "sections": [
@@ -216,6 +226,7 @@
 "title": "One incidence calculus: finite spans up to isomorphism are ℕ-matrices, relations are Boolean matrices, support passes between them, and three lifts are faces of the relational calculus while matching lies outside it",
 "treated": [
 {
+"card_revision": "f9143b23f9232c53",
 "disposition": "referenced",
 "note": "The note's claim that matching lies outside the relational calculus is pointed to (note matching-outside-the-relational-calculus); the incidence calculus stays with the card.",
 "sections": [
@@ -234,6 +245,7 @@
 "title": "Alternatives, synergy and emptiness: why an inessential premise need not be dispensable and a support need not explain a determination",
 "treated": [
 {
+"card_revision": "ad00012899982eac",
 "disposition": "partly",
 "note": "Carried as a phenomenon: with disjoint supports no premise is essential while a joint withdrawal loses the exclusion (prose at the essential premise, worked in the stain model), and a support fixes a determination only with a member of the full family (`determined_sub_iff` takes nonemptiness from the catalogue). The adopted witnesses are named in two notes and not restated: `Alternatives.alternatives`, `member_removal_keeps`, `Synergy.synergy` (alternatives-and-synergy), and `conflict_excludes_everything`, `determined_of_support` (no-situation-excludes-everything).",
 "sections": [
@@ -256,6 +268,7 @@
 "title": "Whole-level relations do not fix member relations (N obligation ORG-EDGE)",
 "treated": [
 {
+"card_revision": "59e048bdd8f252c7",
 "disposition": "outside",
 "note": "Read: whole-level relations do not fix member relations. It concerns what any lift leaves undetermined, not matching; it belongs with the calculus of the lifts.",
 "sections": [],
@@ -269,6 +282,7 @@
 "title": "Obstruction catalogue of a mention-some demand: resolution is hitting every obstruction, exactly under completeness uniformly in the premise presentation; its supports are minimal grounds that some answer is warranted; the issue fixes which grounds share an answer, not which answers",
 "treated": [
 {
+"card_revision": "35700db56806810a",
 "disposition": "referenced",
 "note": "The obstruction catalogue (hitting form, obstruction-completeness, pair catalogues) is not carried (beyond-obstruction-catalogue). Three of its statements have a place here: `B006.Critic.support_warrant_support`, of which the corpus proves the weaker `ground_resolving_ground_response` and records the form for every warranted response as the open item ground-of-every-warranted-response; the failure of its converse (`LabelLoss.ground_b`, another witness); and `B006.Critic.common_warrant_iff`, named in the note common-warranted-response. Only in the card: the catalogue itself and its open items.",
 "sections": [
@@ -291,6 +305,7 @@
 "title": "Whole-level relations that decide cases often carry a quantity along a series path: bank evidence that the four Boolean lifts do not exhaust the readings cases need",
 "treated": [
 {
+"card_revision": "ea5b48753817b8c4",
 "disposition": "outside",
 "note": "Read: case evidence that the four lifts do not exhaust the whole-level relations cases need. It bears on the lifts as a list, not on matching, and belongs with the calculus of the lifts.",
 "sections": [],
@@ -304,6 +319,7 @@
 "title": "Supports of a reading are the minimal members of its consistent minimal excluders together with the minimal nogoods (ATMS labels with nogoods folded in)",
 "treated": [
 {
+"card_revision": "84b5c116a59e96bb",
 "disposition": "partly",
 "note": "Its conjecture, that supports are the minimal members of the consistent minimal excluders together with the minimal nogoods, is recorded as the argued item labels-and-nogoods: it holds when every consistent excluder contains a minimal one, which completeness for the exclusion implies. It is no longer stated as fact under beyond-dependent-records. Only in the card: the comparison with ATMS labels and the library sources SRC-0105, SRC-0106, SRC-0107 and BRG-0029, whose texts were not consulted.",
 "sections": [
@@ -322,6 +338,7 @@
 "title": "The unadded premises alone exclude exactly when some support lies inside them; an exclusion rests on added supply exactly when every support meets the added premises",
 "treated": [
 {
+"card_revision": "3b34d781210b179b",
 "disposition": "incorporated",
 "note": "`recorded_iff_support` is recovered with a checked statement as the finite case of `excludes_sub_iff`, the reading with T the premises on record before others were added is given in the prose, and 'rests on added supply iff every support meets the added premises' is `exclusion_dies_iff` at Y = C ∖ R.",
 "sections": [
@@ -340,6 +357,7 @@
 "title": "Minimal premise deletions restoring a possibility are the minimal transversals of its exclusion supports",
 "treated": [
 {
+"card_revision": "2d75d455ccf2aa3e",
 "disposition": "incorporated",
 "note": "Carried: a deletion restores a possibility exactly when it meets every support (`exclusion_dies_iff`, now on complete catalogues), and the card's corollary with its two boundary cases is stated and argued in minimal-losing-withdrawals: the minimal restoring deletions are the minimal transversals of the supports; with no exclusion the empty deletion is the only minimal one; when the base alone excludes nothing restores. The card is argued and so is this part of the treatment; nothing stays only in the card.",
 "sections": [
@@ -358,6 +376,7 @@
 "title": "Over an infinite catalogue an exclusion can have no support: every premise lies vacuously in every support, none is essential, and the relevant premises do not exclude",
 "treated": [
 {
+"card_revision": "42f4ae28fccd31ca",
 "disposition": "incorporated",
 "note": "Carried: the adopted infinite catalogue excludes, has no support, is not complete (`excluding_infinite_not_minComplete`) and has no essential premise (limit essential-needs-completeness); that its relevant premises are empty and do not exclude is `Cascade.Support.Infinite.relevant_fails`, cited as the witness in relevant-premises-suffice, and irrelevant-withdrawal-needs-completeness describes the matching failure for withdrawal. Nothing stays only in the card.",
 "sections": [
@@ -380,6 +399,7 @@
 "title": "Dependence among entries with equal content: what withdrawal, alternative derivation, a fault bound and posterior weight each need beyond base, contents and family",
 "treated": [
 {
+"card_revision": "ff1b76c3bc4a8fba",
 "disposition": "referenced",
 "note": "Dependence among entries of equal content is not carried. The note beyond-dependent-records states its `dependence_is_retained` (no function of base, contents, active set, family and target computes the family after a withdrawal; admission is computed from the family) and names `discriminator` and `fam_admit`; what a withdrawal is aimed at is the open item target-of-a-withdrawal. Its filter-model survival theorem is an instance of `excludes_sub_iff` by reading only. Only in the card: copies against alternative derivations, the fault bound and posterior weight.",
 "sections": [
@@ -398,6 +418,7 @@
 "title": "Occurrence structures: multiplicity is the complete invariant, span composition keeps the middle witness and counts by matrix multiplication, and positive-existential questions cannot see parallel occurrences",
 "treated": [
 {
+"card_revision": "1a6d6fd3a1b2e109",
 "disposition": "outside",
 "note": "Read: occurrence structures and span composition. Reached as a neighbour of tdtx2qd2; not about matching.",
 "sections": [],
@@ -411,6 +432,7 @@
 "title": "Joint laws under which the Hall pair test stays exact: which laws on the bijection carrier (flow- or matroid-intersection-expressible?) keep 'pair extends iff residual Hall' exact, and what is the complexity of pair extension under the even-permutation law?",
 "treated": [
 {
+"card_revision": "30aecf10c78e6c50",
 "disposition": "referenced",
 "note": "Carried as the open item laws-keeping-the-pair-test. The A008 results the card reports (Research.A008.Obstruct) are not carried.",
 "sections": [
@@ -429,6 +451,7 @@
 "title": "Withdrawal witness and hitting form: a reading extends after withdrawing windows D iff some configuration with that reading violates only windows in D, iff D meets every support; the minimal-support form needs finitely many windows",
 "treated": [
 {
+"card_revision": "7344725174bec282",
 "disposition": "partly",
 "note": "Window form of the criterion (a reading extends after withdrawing windows D iff D meets every support), tied by reading only (instance-ties-unbuilt). Its hypothesis-free witness form by violation sets is stated and argued in violation-set-form, and its witness over the naturals, `minimal_form_needs_finite`, is named under criterion-needs-completeness as one more instance of the failure on a stock with no ground. Only in the card: the window vocabulary and its Lean.",
 "sections": [
@@ -451,6 +474,7 @@
 "title": "Joint participation: what must an account retain when a relation needs several participants together — the common occurrence, its argument positions and its admissible tuples, against pairwise shadows",
 "treated": [
 {
+"card_revision": "87f96f27184f8daf",
 "disposition": "outside",
 "note": "Read: joint participation of several members in one occurrence. Not about matching of two selections.",
 "sections": [],
@@ -464,6 +488,7 @@
 "title": "Constituency reads σ and μ and is blind to π; meaning membership is partition-sensitive, fails at every partitioned blob and annihilates; an interpreted organization supplies Book I's four structural relations",
 "treated": [
 {
+"card_revision": "8a53b92da0c51e4a",
 "disposition": "outside",
 "note": "Read: constituency and meaning membership. It touches the lifts through the edge reading (which lift an edge between wholes means is supplied), and that reading stays with t28hjgfy; nothing in it is about matching.",
 "sections": [],
@@ -477,6 +502,7 @@
 "title": "Do the support forms of the referent results fail on infinite catalogues, and which condition restores them?",
 "treated": [
 {
+"card_revision": "e1d183f4fad795ea",
 "disposition": "partly",
 "note": "Answered at the level of one exclusion: the support form holds exactly on complete catalogues (`exclusion_survives_iff`, `excluding_minComplete_iff`) and fails on the adopted infinite one; residue: the same statements in the referent vocabulary (`interch_iff_supports`, `yes_after_withdraw_iff_support`, `no_after_withdraw_iff_support`) and an infinite witness there, kept as the open item referent-support-forms.",
 "sections": [
@@ -499,6 +525,7 @@
 "title": "No admissible situation and determination are exclusions (with a member for determination); exclusion is upward closed, so finite catalogues are described by minimal sets",
 "treated": [
 {
+"card_revision": "95d30150afd9a5e8",
 "disposition": "partly",
 "note": "Carried: exclusion, its upward closure, determination as nonemptiness plus exclusion of the other answers, and finite catalogues described by supports (`excludes_sub_iff` with `minComplete_of_finite`). Named in notes and not restated: the field form `excludes_iff_field` and no admissible situation as the exclusion of every answer, `excludes_univ_iff` (verdicts-as-exclusions, no-situation-excludes-everything). Only in the card: the argued, undeclared underdetermined verdict.",
 "sections": [
@@ -521,6 +548,7 @@
 "title": "Under a nonempty determining catalogue, a subcatalogue determines the same answer iff a support of the other-answers exclusion lies inside it; read as a statement about scope labels it covers determined replies only",
 "treated": [
 {
+"card_revision": "599531556ba7ec3b",
 "disposition": "partly",
 "note": "Its two theorems are recovered with checked statements and extended to complete catalogues (`determined_sub_iff`, `determined_survives_iff`, `determined_sub_eq`); residue: the scope-label reading, which it limits to determined replies and delegates to y7emnf8y and zyx5xx85. The card's remark that the pinned path is refused by experimental-source access, so that the copy was not byte-compared, is stale: the path resolves and Inherited/RR13/Ch9Relations.lean is byte-identical to its pin.",
 "sections": [
@@ -539,6 +567,7 @@
 "title": "From grounds for a particular answer to grounds for resolving a mention-some inquiry",
 "treated": [
 {
+"card_revision": "277cd897b8e375d7",
 "disposition": "partly",
 "note": "Carried: its §2 (warranting is an exclusion), the union and the one free inclusion of §3, resolution under withdrawal with its failure beyond completeness, and label loss with a relabelling witness of §5. Recorded as arguments or questions: §3's labelled-recovery analysis and the equality of minimal families (labelled-recovery, min-resolving-from-response-grounds, min-resolving-equality-exact-condition), that labelled grounds determine warranted sets exactly under completeness for every response (labelled-grounds-determine-warranting, labelled-grounds-need-response-completeness), the same-issue statement (same-issue-same-resolving-sets), the form of `support_warrant_support` for every response (ground-of-every-warranted-response), §5's non-relabelling witness (label-loss-non-relabelling) and §7's case evidence (two-levels-in-cases); `common_warrant_iff` is named in common-warranted-response. Only in the card: §1 component settlement under restriction, §4 the obstruction description and §6 experiment order.",
 "sections": [
@@ -565,6 +594,7 @@
 "title": "Fixed dependency withdrawal preserves an exclusion exactly via an original support with no withdrawn ground",
 "treated": [
 {
+"card_revision": "90fc31f51d1d371c",
 "disposition": "referenced",
 "note": "The dependence-filter theorem is, by reading, `excludes_sub_iff` on a finite catalogue with the kept set the tokens depending on no withdrawn token; the treatment has no dependence relation, records the missing Lean tie (instance-ties-unbuilt), points to it under beyond-dependent-records and keeps the question of what a withdrawal is aimed at open (target-of-a-withdrawal).",
 "sections": [
@@ -587,6 +617,7 @@
 "title": "Passage through a middle whole: it holds exactly when internal passage meets arrival × departure witnesses (the release meeting theorem with passage folded into the right relation); two whole-level links suffice uniformly only for a totally communicating middle",
 "treated": [
 {
+"card_revision": "c40580e74eb8f1ef",
 "disposition": "referenced",
 "note": "Passage through a middle whole belongs with composition of some-pair and coverage, which this subject leaves with t28hjgfy (note lifts-kept-with-the-card).",
 "sections": [
@@ -605,6 +636,7 @@
 "title": "Deleting premises from a finite excluding catalogue keeps the exclusion iff some support avoids them, and loses it iff they meet every support",
 "treated": [
 {
+"card_revision": "9e166b2ac1feb208",
 "disposition": "incorporated",
 "note": "`RR13.delete_keeps_iff` and `RR13.delete_loses_iff` are recovered with checked statements from `exclusion_survives_iff` / `exclusion_dies_iff`, and its singleton remark is `essential_iff_forall_support'`.",
 "sections": [
@@ -627,6 +659,7 @@
 "title": "Replies as referents: a follow-up fixed by a reply reads the status of a rigid referent, not the reply's own warrant; withdrawal reaches it only through the follow-up's own supports; two replies are interchangeable under all withdrawals iff their follow-ups have the same Yes and No ground families",
 "treated": [
 {
+"card_revision": "ebc87bedfea1fae0",
 "disposition": "referenced",
 "note": "Replies as referents (follow-up verdicts, interchangeability, Yes and No ground families) are not carried; the treatment names them under beyond-referents and keeps their infinite-catalogue support forms open.",
 "sections": [
@@ -645,6 +678,7 @@
 "title": "One occurrence, one witness and one fitting are the relational composites L°;M and L;M° and the diagonal of L°;M; a fitting gives both composites, not conversely",
 "treated": [
 {
+"card_revision": "fb002db5dbe49116",
 "disposition": "outside",
 "note": "Read: occurrence, witness and fitting as relational composites. It refines the calculus of the lifts, which this subject leaves with t28hjgfy; nothing in it is about matching.",
 "sections": [],
@@ -658,6 +692,7 @@
 "title": "On a premise record, order is irrelevant and withdrawal is defined and only enlarges fields, while no operation on families undoes an acceptance",
 "treated": [
 {
+"card_revision": "d4b7d8551fcbdf17",
 "disposition": "referenced",
 "note": "Premise records (order irrelevance, `List.erase` withdrawal) are not carried: the treatment starts from a catalogue of premise identities. That this is a datum, because withdrawal is not an operation on admitted families, is stated with the adopted names in the note withdrawal-needs-a-premise-record (`no_withdraw_on_families`, `famOf_perm`, `withdraw_field_sup`); the mathematics stays in the release.",
 "sections": [
@@ -676,6 +711,7 @@
 "title": "On finite selections the bijective matching lift is Hall's condition plus equal size, and the injective reading is Hall's condition alone",
 "treated": [
 {
+"card_revision": "57d4a38873d67c0f",
 "disposition": "incorporated",
 "note": "All four statements of the A001 research proof are proved again in Corpus/Matching/Recovers.lean, where Lean checks that each has the inherited statement up to unfolding the two definitions of the injective reading and of the restricted relation. The file itself is kept under Inherited/A001.",
 "sections": [
@@ -702,6 +738,7 @@
 "title": "Fewer premises give an outer family and more premises an inner one: what added supply makes possible stays possible, what it determines need not stay determined",
 "treated": [
 {
+"card_revision": "e0023837ec4d61c3",
 "disposition": "partly",
 "note": "Carried: fewer premises admit more situations (`Cascade.Support.fam_anti`, embedded), so withdrawal can lose a determination and never replace it (`determined_sub_eq`). Named in the note added-supply-and-bounds and not restated: the inner and outer bounds (`famOf_bounds`), `field_anti` as a statement about answer fields, and the witness `added_supply_determines_not_record`.",
 "sections": [
@@ -724,6 +761,7 @@
 "title": "Supports are exactly the minimal transversals of the violation family; a listed explanation's constraint set is one",
 "treated": [
 {
+"card_revision": "bc4021baf719573d",
 "disposition": "partly",
 "note": "Stated and argued in violation-set-form: a subset of the catalogue excludes exactly when it meets every violation set, supports are the minimal such sets, and the hypothesis-free description of the losing withdrawals (`not_excludes_diff_iff`); the dual for minimal losing withdrawals is minimal-losing-withdrawals. None of its Lean is in the corpus (beyond-transversal-duality). Only in the card: the edge cases (`no_support_of_empty_viol`, `empty_unique_support`) and the corollaries for a listed explanation's constraint set.",
 "sections": [
@@ -746,6 +784,7 @@
 "title": "One survival criterion for exclusions, determined answers and resolution under withdrawal: a minimal member avoids the withdrawn premises, exactly on minimal-complete stocks; the adopted, RR-13, B005 and B007 statements recovered from it; an exact question keeps resolution and its answer together",
 "treated": [
 {
+"card_revision": "15622ac6c89166eb",
 "disposition": "incorporated",
 "note": "This card is the prose record of the corpus: its §§1–5 are the treatment's theorems one for one and three of its four open items are open blocks here (instance-ties-unbuilt, finite-bridges-unbuilt, beyond-survival-untested) and the fourth, the check on the research server, has been run and is recorded under the checks of the whole corpus; the cut lemmas it cites (`grounds_cut`, `minComplete_cut`, `D_eq`) live in bridges/B007Bridge.lean, outside the corpus build. Two of its citations name the wrong namespace: `recovers_of_minComplete` and `realize_Dset` are in `B006.Grounds`, not `B006.CriticGrounds`; and `recovers_of_minComplete` is stated for the resolving family only, so `mem_iff_ground_sub` generalizes it and is not the same statement. Its finite bridge `B006.CriticGrounds.withdraw_bridge_finite` is the criterion for one response, whose counterpart is `response_survives_iff` with `minComplete_of_finite`.",
 "sections": [
@@ -784,6 +823,7 @@
 "title": "Meet futures of a family of sets: equal futures give equal minimal members with no hypothesis; the converse holds for upper sets on min-complete sets; evidence restriction and premise withdrawal are instances",
 "treated": [
 {
+"card_revision": "c9bb578a7ff1ae8e",
 "disposition": "partly",
 "note": "Carried: its four definitions (identical to `IsGround`, `Grounds`, `MinComplete`, `Compact`), `min_inter` (as `grounds_sub` / `grounds_sdiff`), completeness of finite stocks and compact families, the infinite-sets family with no minimal member, supports as minimal members, and realization of every upper set. Described without Lean here: `upper_needed` (criterion-needs-upward-closure) and the family with one ground on which the criterion fails (criterion-fails-with-a-ground). Only in the card and its sources: meet futures themselves (`MeetFut`, coarsest property, `min_eq_of_meetFut` and its converse on complete stocks; note beyond-meet-futures), the finite duality by maximal non-members, and the evidence-restriction instance.",
 "sections": [
@@ -818,6 +858,7 @@
 "title": "The text's matching lift is an injective assignment, but Organization.Lift.Matching is a bijection of the selected set and no 1.0.1 theorem connects it to Hall's criterion",
 "treated": [
 {
+"card_revision": "9e474ce09cc0d1b8",
 "disposition": "partly",
 "note": "Stated here: both readings, their separation, and composition in both readings; the card's argued example of a composite assignment with neither factor an assignment is now Lean (composite_assignment_neither_factor). Stays with the card: the objection to the adopted prose of Book II §4.1 and the choice of repair, which belong to the release process.",
 "sections": [
@@ -840,6 +881,7 @@
 "title": "Which matching does the Hall criterion characterize?",
 "treated": [
 {
+"card_revision": "0bf26b4ca298c113",
 "disposition": "partly",
 "note": "Stated here: the restricted relation and the size premise for Hall, the three grades of a pair, the two tests, and the convention for the empty family. The card is retired and carried in t28hjgfy; what remains open on the adopted text is the objection sh79jsfg, and the Lab's two-member encoding is wn7twxf2.",
 "sections": [
@@ -870,6 +912,7 @@
 "title": "Region routes lift to every-pair point routes when each region is reachability-connected; Book II's region-route theorem and Book I's zoom exactness are both corollaries",
 "treated": [
 {
+"card_revision": "0cc4d7dcf662057d",
 "disposition": "referenced",
 "note": "Region routes; left with t28hjgfy (note lifts-kept-with-the-card).",
 "sections": [
@@ -888,6 +931,7 @@
 "title": "The two Galois connections of a relation: the polarity up/down with its closure, the image adjunction exImg ⊣ allPre, and the set-level lifts as their faces",
 "treated": [
 {
+"card_revision": "2f1c3910d6ba6388",
 "disposition": "referenced",
 "note": "The lifts as faces of the two Galois connections of a relation; stays with the card.",
 "sections": [
@@ -906,6 +950,7 @@
 "title": "Same mention-some issue, same resolving grounds on every subcatalogue, different surviving answers: label loss under withdrawal, with a non-relabelling witness",
 "treated": [
 {
+"card_revision": "deca3d563d57f0d0",
 "disposition": "partly",
 "note": "Carried: label loss on the same two-premise model and the relabelled demand with the same resolving sets on every catalogue (`LabelLoss.label_loss`, `resolving_eq`). Recorded as arguments: that the minimal resolving family is {{p}} (label-loss-minimal-resolving-value; the corpus proves only that the withdrawal leaves it unchanged, `LabelLoss.grounds_resolving_withdraw_q`, where the inherited `label_loss` and `min_D` state the value), `D_eq_of_sameIssue` (same-issue-same-resolving-sets), and item 4 with its need for per-response completeness (labelled-grounds-determine-warranting, labelled-grounds-need-response-completeness). Not rebuilt and only in the inherited files: the non-relabelling witness `flat_keeps_both` / `flat_not_relabelling` (open item label-loss-non-relabelling).",
 "sections": [
@@ -928,6 +973,7 @@
 "title": "Four lifts of a relation to wholes (some pair, every pair, coverage, matching): implications need non-emptiness, Hall characterizes injective matchings, and composition through a middle region needs the witnesses to meet",
 "treated": [
 {
+"card_revision": "d6559e75ecf2783a",
 "disposition": "partly",
 "note": "Stated here: the four lifts, the implications between them with the failed converses that have adopted witnesses, the scope of Hall's criterion, and composition of matchings. Stays with the card: variance, duality and distribution of the lifts, their image forms, composition of some-pair, every-pair and coverage through a middle region (the meeting theorem and its witnesses), that a converse route is not symmetry, region routes, and the edge reading. The card now also carries the retired obligation smqpg49a.",
 "sections": [
@@ -962,6 +1008,7 @@
 "title": "Organization.Lift.Connected asks for routes anywhere in the carrier, not inside the region: 'internally connected' misdescribes the hypothesis of the region-route theorem and of its exact converse",
 "treated": [
 {
+"card_revision": "3dcca9939a2539b8",
 "disposition": "outside",
 "note": "Read: an objection to how the hypothesis of the region-route theorem is described. Region routes are not in this subject.",
 "sections": [],
@@ -975,6 +1022,7 @@
 "title": "Span multiplicity is matrix multiplication: the multiplicity matrix of a composite span is the product, its support is the image relation, and permanents count full matchings",
 "treated": [
 {
+"card_revision": "afdb6cc5e5b0ce5f",
 "disposition": "referenced",
 "note": "Only the count of matchings by the permanent touches this subject (note counting-matchings). The account of span multiplicity stays with the card; its Lean is research Lean and is not carried.",
 "sections": [
@@ -993,6 +1041,7 @@
 "title": "On mention-some inquiries with explicit finite premise stocks, minimal resolving grounds are the minimal per-answer grounds; they keep resolution under withdrawal but not answer survival; the issue fixes which grounds can share an answer, not which answer",
 "treated": [
 {
+"card_revision": "359f97bc238a8034",
 "disposition": "referenced",
 "note": "A hypothesis about cases. The treatment carries the mathematics of its item 2, argues item 1 (min-resolving-from-response-grounds), names item 3's co-warranting pattern in the note common-warranted-response, and records the state of the case evidence as the open item two-levels-in-cases: one independent draw with no family in scope. The stain model is a constructed illustration, not a case.",
 "sections": [
@@ -1011,6 +1060,7 @@
 "title": "Per-answer grounds are release supports; minimal resolving grounds are the minimal per-answer minimal grounds under Hstar (exactly labelled recovery); equal minimal families need not recover warrant on infinite catalogues",
 "treated": [
 {
+"card_revision": "2617a03e2fcb267e",
 "disposition": "partly",
 "note": "Carried: items 1–2 (`warrants_iff_excludes`, `warranting_eq_excluding`, `response_survives_iff`), the free inclusion and the independence of the two completeness hypotheses of item 3, item 4's recovery under completeness (`mem_iff_ground_sub`, for every upward-closed family) and item 5's realization (`realize_warranting`, the same model). Recorded as arguments without Lean here: Hstar as labelled recovery, with a witness that it is weaker than both hypotheses (labelled-recovery), and the equalities `Min_D_eq_of_minComplete(_each)` and `Min_D_eq_of_Hstar` (min-resolving-from-response-grounds). The exact condition for the equality is open, with `Uinf_neither_but_eq` described and `Min_D_eq_needs_hyp` named (min-resolving-equality-exact-condition). Only in the inherited files: the Lean of these, and the witness of `Min_D_eq_needs_hyp`.",
 "sections": [
@@ -1033,6 +1083,7 @@
 "title": "Withdrawal: what its target is, which conclusions lose support, and how reinstatement and copies behave",
 "treated": [
 {
+"card_revision": "be5dfd437cb40d06",
 "disposition": "partly",
 "note": "Carried: which conclusions lose support when premises are withdrawn from a fixed catalogue (the survival criterion for exclusions, determined answers and resolution). Recorded as the open item target-of-a-withdrawal: what the target of a withdrawal is (entry, source or premise), copies and dependence, reinstatement and persistent justification, source-wide against entry-specific withdrawal. Only in the card: consistency repair and the connection with resource-sensitive logic.",
 "sections": [
@@ -1059,6 +1110,7 @@
 "title": "Resolution of a mention-some demand survives withdrawal iff some minimal resolving ground avoids the withdrawn premises, under MinComplete D (in particular on finite catalogues), and not beyond",
 "treated": [
 {
+"card_revision": "54c24348c0dbe0b0",
 "disposition": "incorporated",
 "note": "Its criterion is `resolution_survives_iff` (statement identity checked in bridges/B007Bridge.lean, outside the corpus build) with finite case `resolution_survives_iff_finite`; its failure beyond completeness is shown on the same family of infinite sets (`survives_fails_infinite`) and for a demand by `responses_complete_resolution_not` instead of the inherited Uinf demand. Its `minDset_eq_needs_minComplete` is described, without Lean here, in labelled-grounds-need-response-completeness.",
 "sections": [
@@ -1081,6 +1133,7 @@
 "title": "Supports are the minimal hitting sets of the violation family: for each unwanted situation take the catalogue premises it violates",
 "treated": [
 {
+"card_revision": "cdc85de01aa9dcdb",
 "disposition": "partly",
 "note": "Its argued form of supports as minimal hitting sets of the violation family is stated and argued in violation-set-form, and the finite mutual-blocker dual is stated in minimal-losing-withdrawals. Only in the card: its proof of the finite dual.",
 "sections": [
@@ -1103,6 +1156,7 @@
 "title": "A further joint law breaks the Hall pair test: among even permutations of two points, with every edge allowed, the pair 1↦2 passes residual Hall yet has no completion",
 "treated": [
 {
+"card_revision": "a963854eb4127ad7",
 "disposition": "incorporated",
 "note": "Argued by enumeration on the card; Lean here (remainder_test_fails_under_a_law).",
 "sections": [
@@ -1121,6 +1175,7 @@
 "title": "State the encoding hypothesis when `Matching` is written as a first-order sentence",
 "treated": [
 {
+"card_revision": "93181bb68665ebac",
 "disposition": "referenced",
 "note": "Carried as the open item matching-as-a-first-order-sentence; the obligation stays open on the card.",
 "sections": [
@@ -1139,6 +1194,7 @@
 "title": "Exclusion is the common form of the three verdicts and is upward closed in the premises",
 "treated": [
 {
+"card_revision": "517d7d547bbd4a51",
 "disposition": "partly",
 "note": "Superseded by mapg3xf8 and accounted for with it: exclusion, upward closure and determination-as-exclusion are carried; `excludes_iff_field` and `excludes_univ_iff` are named in the note verdicts-as-exclusions; the third verdict is not carried.",
 "sections": [
@@ -1157,6 +1213,7 @@
 "title": "Supports of a reading are Min(Label ∪ Nogoods) whenever every consistent excluder contains a minimal one (so for finite catalogues); on ℕ both equations and the covering clause fail",
 "treated": [
 {
+"card_revision": "9eced7e263d01551",
 "disposition": "partly",
 "note": "Its decomposition Supports = Min(Label ∪ Nogoods) under the covering hypothesis is stated and argued in labels-and-nogoods, with the remark that completeness for the exclusion implies the hypothesis; its witness over the naturals is named there and under criterion-needs-completeness. Only in the card: the sharper equation with the nogoods above no label, the two-requirement instance, the release bridge and its open questions. Its Lean has not passed a check.",
 "sections": [
@@ -1179,6 +1236,7 @@
 "title": "Warrant survival under premise withdrawal: a withdrawal keeps an exclusion iff some support avoids it; killing sets are the transversals of the supports; withdrawal-future equivalence is equality of support families (finite catalogues); every antichain is a support family",
 "treated": [
 {
+"card_revision": "3896da6f82355813",
 "disposition": "partly",
 "note": "Carried: supports after withdrawal, survival, the killing form and the kept-premises form (four statements recovered with checked statements, all extended to complete catalogues), and single withdrawal as essentiality. Recorded as arguments: withdrawal of irrelevant premises, whose support statement is inherited Lean and whose survival is argued for complete catalogues (irrelevant-withdrawal), its failure without completeness (irrelevant-withdrawal-needs-completeness), and the minimal losing withdrawals as transversals (minimal-losing-withdrawals). Named in notes, with the inherited Lean unchanged: every antichain as a support family with `hull_forgets` (beyond-antichain-realization) and withdrawal-future equivalence (`futureEquiv_iff_supports`, `supports_coarsest`, `future_needs_finite`; beyond-future-equivalence). Only in the inherited files: `single_withdraw_needs_excludes`, which the prose at the essential premise only echoes (the catalogue must exclude).",
 "sections": [
@@ -1213,6 +1271,7 @@
 "title": "What comparisons reveal about the support family of an answer: upper sets and minimal supports, finite duality, the interval fixed by tests, settling decisions about the grounds, bounded deletion menus, whole-source comparisons, and where finiteness works",
 "treated": [
 {
+"card_revision": "00937155e3c73002",
 "disposition": "partly",
 "note": "Carried: §1's support reading of an upper set (kept-premises and withdrawal forms, here on complete catalogues), §6 (resolution against a particular answer) and §7, whose rerun-versus-search comparison is `minComplete_iff_survives` read as a withdrawal statement. Recorded as arguments: §1's transversal and blocker duality (minimal-losing-withdrawals, violation-set-form) and the family with one ground on which the criterion fails (criterion-fails-with-a-ground). Named in the note tests-on-retained-sets: the interval fixed by tests. Only in the card: `hull_forgets` as it uses it, and the rest of §§2–5 (settling menus, bounded deletion menus, whole-source comparisons) with its open items.",
 "sections": [
@@ -1247,6 +1306,7 @@
 "title": "A worked exclusion with three disjoint supports, computed by the adopted deletion filter: one withdrawal is absorbed, a transversal loses the exclusion with the report still on record, and withdrawing one check loses one response of a mention-some demand while resolution survives",
 "treated": [
 {
+"card_revision": "0419f73af7dbce17",
 "disposition": "incorporated",
 "note": "The treatment carries the card's model and every statement of it, and the corpus now proves what the card checks by hand: the three supports are the only ones (`Stain.supports_immediate_iff`) and {dryNextDay} is the only support for a slow leak (`Stain.supports_slow_iff`); only 'no leak is never excluded' and the minimal resolving sets of the cross-off demand stay argued (stain-other-explanations).",
 "sections": [
@@ -1265,6 +1325,7 @@
 "title": "Three invariance tiers of the lifts: some-pair is preserved by every homomorphism; every-pair and coverage are invariant only under strict surjective twin maps; matching is not twin-invariant",
 "treated": [
 {
+"card_revision": "f62ce9bae63d973b",
 "disposition": "referenced",
 "note": "The invariance tier of the matching lift is pointed to; the three tiers stay with the card.",
 "sections": [
@@ -1283,6 +1344,7 @@
 "title": "When a ground fails: which conclusions stand, which rivals reopen, how far it reaches",
 "treated": [
 {
+"card_revision": "79b54cda9664056c",
 "disposition": "partly",
 "note": "Carried at the grain of catalogue premises: a withdrawal cannot reverse a determined answer (`determined_sub_eq`) and a single withdrawal loses an exclusion exactly for an essential premise (`essential_iff_forall_support'`). Recorded: stands-or-reopens as an argued dichotomy (stands-or-reopens), that the outcome is not a function of the admitted family (note withdrawal-needs-a-premise-record), and what the card lists as not discharged, as the open item reach-of-an-invalidation (report-level grain, reach to earlier communications, the questions a reopened rival raises, the historical standing of what was warranted). Only in the card: its Gen 9 sources.",
 "sections": [

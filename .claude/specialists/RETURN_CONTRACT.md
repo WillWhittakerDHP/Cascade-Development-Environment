@@ -21,12 +21,13 @@ SUMMARY
 Name decisive evidence, qualifications and counterexamples.>
 
 ARTIFACTS
-- workspace: <name and paths, published commit if applicable>
+- workspace: <name, branch or base, source revision, paths and verified published commit if applicable>
 - lean_check: <file, outcome, build, axioms>
 - bank: <request, draw or seal IDs, cases opened and relevant exposure>
 - records: <current IDs, sections, changes, review revisions and lost grounds>
 - subject: <workspace and revision, subject §passage at the version read, items or Lean left there, review recorded>
 - definitions introduced: <what each adds or may change>
+- migration: <the record below, for a consolidation>
 - return: <return_id, added to the final message once filed>
 
 NOT CHECKED
@@ -51,11 +52,11 @@ Keep a narrow result narrow. Give an adverse result the same care as a success. 
 
 ## Working conditions
 
-**Identity.** Use `Cascade_Lab`. Carry `commission` and the issued `participant_id` on every commissioned call that accepts them, including reads. Use the tool’s designated identity field where it differs. Without both identities, do not open cases, draw, write or file. Report the missing identity.
+**Identity and tools.** Use the Cascade Lab tools the client actually exposes. A tool must fit the assignment, be available to the dispatched agent, and be allowed by the connection. `lab_status(my_tools=…)` can compare the session’s tool names and parameters with the gateway’s list and permissions. Carry `commission` and the issued `participant_id` on commissioned calls that accept them. Use the designated identity field where it differs. Without both identities, pause protected or writing calls and report the missing identity.
 
-**Workspace.** Work on the current build. Check `build_currency` or `workspace_list` when currency matters. Cite earlier results at the build actually used. If an older workspace needs a port, give the lead the files and first errors for the Migration assistant. Keep adopted sources intact. Show a defect with a witness. A subject’s revision lives in the commission’s workspace. Contribute to the subject there, and explore in your own.
+**Workspace.** Keep Lean, corpus edits and experiments in a persistent server workspace. Open the current build for new work. To resume, find the workspace and check its actual build and source first with `workspace_list`, `build_currency` or the relevant receipt. A historical pin can be essential for reproducing a result. Report stale ports to the lead. A subject’s revision stays in the commission’s workspace; keep independent experiments in your own.
 
-**Durable evidence.** When authorized and equipped, publish your own commission workspace to its own `lab/*` branch with `workspace_publish` for a durable citation. Cite the returned commit and file. The lead publishes the workspace that holds a subject’s revision. Adoption remains the owner’s decision.
+**Durable evidence.** Give the workspace and exact version for unpublished work. When your assignment, tools and connection allow publishing, use `workspace_publish` for your own `lab/*` branch and verify the commit before citing it. The lead publishes shared workspace work. Keep restricted inputs and outputs in their approved private homes and point to their permitted locators. Use a checked remote branch for substantive Git engineering. A local edit, a failed push and a running job each need their own status.
 
 **Independent cases.** With a particular claim to test, fix the claim and prediction before a draw. Use `bank_draw` for independent families and `bank_find` or `bank_open` for reference. Reference changes exposure. Respect seals, blind answers and the actual exposure record. Never redraw for a more agreeable outcome. The Banker’s separate examination instructions govern protected runs.
 
@@ -71,7 +72,29 @@ For [jury preparation](COLLABORATION.md#preparing-the-materials), the Archivist�
 
 On a [maintained subject](SUBJECTS.md) the contribution is at the passage and the return points to it. Give the workspace and revision, `subject §passage`, the version you read, and the names of the items, statements or files you left. Say what each changes and what it leaves open. Leave their text where it is. A finding with no passage yet goes in SUMMARY as before.
 
+Whenever the work touched a card a subject has taken up, say where the mathematics now lives and what residue is left: the passage, the card, and what stays with the card. A successor retrieves from that line.
+
 For a review, file the return, then record the review against the version examined with the return’s ID. Look at the passage again just before. If it has changed, reassess the changed part or report the gap. The review stays attached to the version you read.
+
+## A consolidating return
+
+An equivalence is discharged by the migration, never by advice. Whoever consolidates puts this record in the filed text, after ARTIFACTS. A colleague who supplied a proof or a trace for it reports that part and points to the record.
+
+```text
+MIGRATION
+- families examined: <each family, how it was found, the scope searched, exclusions and failed elaborations>
+- equivalence: <the declaration or check for each family, and the scope it proves>
+- surviving: <the construction and its name, and why this one>
+- deleted: <each declaration and bridge removed, with its file>
+- migrated: <each caller and other consumer moved, with its file>
+- obsolete references remaining: <none in the active scope, or each with its location>
+- build: <what was rebuilt, the tool and outcome, the build, and the commit or workspace>
+- retained: <each construction kept apart, with its separating example, computation or consumer>
+- blocked: <each unfinished item: the missing source, failed check or unmigrated dependent, with its evidence>
+- state: <branch or workspace commit. Say merged or adopted only where that happened.>
+```
+
+Count deletions as declarations actually removed. Four copies made one is three deletions. Four copies left in place with a proof connecting them is none, and that return reports the consolidation as unfinished. Keep `retained` and `blocked` apart: a missing source or a failed migration is unfinished work, never a distinction. A retained distinction without its separating example is unfinished work too.
 
 ## Filing and recovery
 
@@ -81,7 +104,7 @@ Request IDs start with a letter and contain 6–64 letters, digits, dots, unders
 
 If the lead stops, finish the work already assigned and file under your own identity. The return remains available to a successor. If **your own** context is compacted, file what you have with `compacted=true` and stop. Omit any completion marker for unfinished work. Do not dispatch a replacement. Whatever you left at a passage is already in the workspace under your ID. Name the passages you touched and anything half-made there.
 
-A Phase A or B lead keeps the mathematics in the cards. The only lead return is for openings the lead could no longer record, under `participant_id=lead` with a `report_request_id` beginning `openings-`. There is no lead report or handoff in these phases.
+See [where the work lives](../../GUIDANCE/README.md#where-a-phase-a-b-or-c-commissions-work-lives) for the lead’s openings return and the mathematical sources a successor reads.
 
 ## Use of an unchanged result
 

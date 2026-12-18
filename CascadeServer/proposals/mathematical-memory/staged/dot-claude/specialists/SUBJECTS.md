@@ -31,7 +31,7 @@ Give your id to each command that records a contribution, and sign an edit made 
 
 Keep to the modules you were asked about. A discovery elsewhere goes where it belongs as a declaration, or in your return when it cannot yet be stated. The lead decides whether anything else is rewritten.
 
-An equivalence found in the corpus is consolidated there by the Lexicographer, directly in the revision: one construction and one name, every use migrated, the duplicates deleted. Everything in a revision is provisional until the lead settles it, so a contribution needs no permission beyond the assignment, and it decides nothing. A lead who wants only a reading says so.
+An equivalence found in the corpus is consolidated there by the investigator or Lexicographer, directly in the revision: one construction and one name, every use migrated, the duplicates deleted. Everything in a revision is provisional until the lead settles it, so a contribution needs no permission beyond the assignment, and it decides nothing. A lead who wants only a reading says so.
 
 A change to a declaration moves its digests, and reviews of the earlier digests are shown as outrun. That is honest, and it is a reason to leave a settled declaration as it stands: a late finding about one goes to the lead in your return.
 
@@ -47,7 +47,7 @@ A review records the declarations examined, their statement, definition-closure 
 
 Whoever contributed to a declaration is a witness for it. Taking a new participant id makes nobody a fresh reader. A sealed examination stays out of the revision altogether.
 
-A review is evidence for the lead. A checked proof establishes its formal statement under its hypotheses. A mathematical question is settled mathematically; a claim about the world needs independent draws and review ([conclusions and resolution](../../GUIDANCE/README.md#conclusions-and-resolution)).
+A review is evidence for the lead. A checked proof establishes its formal statement under its hypotheses. A mathematical question is settled mathematically. Evidence for a particular premise comes from the situation. Model adequacy across a class requires independent draws and substantive independent review ([conclusions and resolution](../../GUIDANCE/README.md#conclusions-and-resolution)).
 
 ## Settled scope
 

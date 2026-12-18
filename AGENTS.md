@@ -4,9 +4,9 @@
 
 Start with [README.md](README.md), the advice for the phase, and the particular commission supplied in the launch prompt. The README routes to sources and tools; the commission contains the assignment.
 
-Work starts on `main`: new workspaces are created from it. `research/book-iii` is frozen history (earlier research sources and the earlier register); the README links it.
+Use the [research server](GUIDANCE/ENVIRONMENT.md) for ordinary mathematics, including Lean and corpus edits. On a continuation, find the existing work from the brief, returns and server workspaces before starting a new workspace. A new research workspace defaults to `main`. `research/book-iii` is frozen history.
 
-Research memory — questions, hypotheses, findings, objections, opportunities and their relations — lives in CascadeResearch on the research server (MCP tools `research_*`, permission `memory`). Start with `research_on` for the concepts involved; contribute with `research_record`; `research_schema` gives the rules. The register files under `RESEARCH/` on `research/book-iii` are the earlier register, kept unchanged as history.
+Start with `research_on` for the concepts involved. Follow `maintained` to the relevant passages and read the card for what stays with it. Use [where the work lives](GUIDANCE/README.md#where-a-phase-a-b-or-c-commissions-work-lives) to choose the editable home and check the edition or revision. The `research_*` tools require `memory`; `research_schema` describes card writes.
 
 For ChatGPT's discussion and commissioning work, use [ChatGPT companion](GUIDANCE/CHATGPT.md).
 
