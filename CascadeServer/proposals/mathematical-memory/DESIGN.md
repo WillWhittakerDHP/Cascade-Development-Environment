@@ -624,7 +624,7 @@ Also count mechanical resolutions, grouped decisions, specialist referrals and c
 
 ## 13. Naming
 
-These are conceptual identities. Will settled them on 17 December ([DECISIONS.md](DECISIONS.md#editions-the-mathematical-namespace-and-automatic-migration), decisions 42–67), except where the table says *open*. No environment rename is undertaken here. Commands, services, tools, paths, repositories and infrastructure change only in the later coordinated renaming, where a change is actually warranted.
+These are conceptual identities. Will settled them on 17 December ([DECISIONS.md](DECISIONS.md#editions-the-mathematical-namespace-and-automatic-migration), decisions 42–67), except where the table says *open*. No environment rename is undertaken here. Commands, services, tools, paths, repositories and infrastructure change only in the [coordinated renaming after CE-41](IMPLEMENTATION.md#coordinated-environment-renaming-after-ce-41), where a change is actually warranted.
 
 | Referent | Name |
 | --- | --- |
@@ -634,7 +634,7 @@ These are conceptual identities. Will settled them on 17 December ([DECISIONS.md
 | The adopted body and the maintained research Lean, while they are still two physical bodies | **Foundation** and **corpus**. These are transitional names. They stop naming separate bodies at the unifying edition (§14). |
 | The development environment | **CascadeDev**. *Open:* whether any repository or path should change |
 | Commissions, participants, returns and operational records | **Commissions**. §7 calls it the commission registry. "Registry" is not used as its name, because `VERSIONS.json` is the version registry and the Library keeps a registry of its own. |
-| Experimental and implementation facilities | **Laboratory**, with **ToolBox** and **Bench** as its two tracks. *Open:* confirm which track each name denotes. |
+| Experimental and implementation facilities | **Laboratory**. Track 1 is **ToolBox** and Track 2 is **Bench**. |
 | External literature and its connections to Cascade | **Library** |
 | Particular cases, applications and empirical evidence | **Case Bank** |
 | The website and generated presentations of the mathematics | **Atlas**. Lessons are a feature of the Atlas. The card atlas retires with the cards. |
