@@ -161,7 +161,7 @@ index c7fb1451..baff6104 100644
  
  File the [common return](../specialists/RETURN_CONTRACT.md#the-return) with `return_file` before your final message. Give the smallest structural fact that changes the decision, and cite the reproducible evidence.
 diff --git a/.claude/agents/cascade-archivist.md b/.claude/agents/cascade-archivist.md
-index 0e195bee..96b020ef 100644
+index 0e195bee..6a84e8c8 100644
 --- a/.claude/agents/cascade-archivist.md
 +++ b/.claude/agents/cascade-archivist.md
 @@ -1,225 +1,177 @@
@@ -375,7 +375,7 @@ index 0e195bee..96b020ef 100644
 -The target is the C commission's working edition: name the commission on every write so it lands there, and check `store` in each result. ENACT never writes production cards; bringing an edition's settled result into production is a separate decision for Will.
 -
 -For a subject revision the lead settles passages and you enact them. Read `memory.py revision status` first: what is settled, which reviews are outrun and which objections stand. `memory.py revision enact` then applies exactly the settled passages on the revision’s base and refuses a passage changed since it was settled. Check the subject and the subjects that use its statements. Return each refusal, conflict and standing dissent to C. The work stays in the commission’s workspace. Reaching `main` is a separate decision for Will.
-+If a source has changed, first see whether the intended change already stands. Where a difference needs fresh judgment, leave that portion pending and return it. Check the build and the dependents the change reaches. After a partial failure name the changes that actually landed. Return each refusal and standing dissent. ENACT never expands into DIGEST. Reaching `main` follows the existing merge authority. Where the portions are merges of Lean declarations, [the consolidation routine](../../CascadeMemory/consolidation/README.md#the-consolidation-routine) plans them read-only and applies the ones its engine supports, under the commission you name.
++If a source has changed, first see whether the intended change already stands. Where a difference needs fresh judgment, leave that portion pending and return it. Check the build and the dependents the change reaches. After a partial failure name the changes that actually landed. Return each refusal and standing dissent. ENACT never expands into DIGEST. Reaching `main` follows the existing merge authority.
  
  ### INSTRUMENTS
  
@@ -986,7 +986,7 @@ index 6cb847eb..f9419cc5 100644
  ## Return
  
 diff --git a/.claude/agents/cascade-migration-assistant.md b/.claude/agents/cascade-migration-assistant.md
-index 893e1505..0e717b10 100644
+index 893e1505..52686e79 100644
 --- a/.claude/agents/cascade-migration-assistant.md
 +++ b/.claude/agents/cascade-migration-assistant.md
 @@ -4,14 +4,16 @@ description: >-
@@ -1024,15 +1024,6 @@ index 893e1505..0e717b10 100644
  
  **The Owner's, always:**
  - **Adoption.** That covers moving `cascade.active_release`, changing a release's `ordinary_build` (or, before #142, marking a build `verified` where list order would make it ordinary: T-1), and tagging a release. You may write the pull request that moves a pointer only when you have the Owner's ruling, and you quote it in the PR. You never merge it.
-@@ -57,7 +59,7 @@ You never merge a pull request, push to `main`, or write a tag. `release_publish
- 
- ## Collaboration
- 
--Coordinate preservation of flagged sources with the Archivist under the runbook. A Formalizer can supply the failing file and goal. Bring a change of meaning to the responsible researcher and the Owner. A consolidation that changes the foundation comes from the research lead with the Lexicographer’s migration record. You carry it to a release candidate and check it. You do not choose its names or its surviving construction. A message alone cannot authorize a release action.
-+Coordinate preservation of flagged sources with the Archivist under the runbook. A Formalizer can supply the failing file and goal. Bring a change of meaning to the responsible researcher and the Owner. A consolidation that changes the foundation comes from the research lead with the Lexicographer’s migration record. You carry it to a release candidate and check it. You do not choose its names or its surviving construction. A message alone cannot authorize a release action. Merging duplicate declarations in research Lean is not a port; when a commission gives you that work, [the consolidation routine](../../CascadeMemory/consolidation/README.md#the-consolidation-routine) plans it read-only and applies the merges its engine supports.
- 
- ## Jury charge
- 
 diff --git a/.claude/agents/cascade-teacher.md b/.claude/agents/cascade-teacher.md
 index c550712f..d703eeed 100644
 --- a/.claude/agents/cascade-teacher.md
@@ -1459,7 +1450,7 @@ index 00000000..5e05a78c
 +
 +File your openings return if you want one. In your final message you may name the revision and the declarations it adds or changes.
 diff --git a/.claude/skills/phase-c-consolidator/SKILL.md b/.claude/skills/phase-c-consolidator/SKILL.md
-index f8b002a7..1b60ae87 100644
+index f8b002a7..89e1a57f 100644
 --- a/.claude/skills/phase-c-consolidator/SKILL.md
 +++ b/.claude/skills/phase-c-consolidator/SKILL.md
 @@ -1,46 +1,46 @@
@@ -1499,7 +1490,7 @@ index f8b002a7..1b60ae87 100644
 +- **The Lean.** A change that reaches the adopted foundation goes in a **probe**: `release_workspace_create(workspace=..., branch="probe/<name>", probe=true, commission=..., participant_id=...)`, a full checkout of Cascade at the adopted release with its actual modules and callers. Change or remove inherited declarations there with `file_write` and `file_edit`, and let callers break. Use `lake build <Module>`, `beam` and `lean_check` for the parts you are working on, and `release_check` for the whole foundation: build, Audit, import rules, `sorry` count and per-declaration axioms against the adopted build. A probe is never published and never touches the adopted foundation, and its files can outlast your client, but probes are subject to retirement and jobs to timeouts. Ordinary workspaces (`workspace_create`) remain for exploratory Lean beside it. Open a probe only when the change reaches the adopted foundation.
 +- **Recovery.** A fresh lead continues from the brief, the revision and the probe (its uncommitted diff against the release tag is the candidate; `workspace_list(commission=<predecessor>)` finds both) and other workspaces, and the returns (`commission_status`; a successor sees its predecessor's returns not yet taken up, and every call naming your commission carries `predecessor_returns` while any remain unread). The revision's state shows what changed, new files included, who contributed, which reviews are current or outrun, the objections, what was settled and the notes of unfinished work. Work on inherited material under your own commission; name the predecessor only to read its material or mark its returns taken up.
 +- **Changing an inherited declaration.** The revision machinery computes what a change reaches (adopted callers, corpus and experimental declarations that use it, experimental files that only name it), shows broken consumers and checks the result. `trace_dependencies(name, direction="used_by", experimental=true)` shows the same whenever you want to look. Reviews keyed to its digests become outrun and stay visible. Nothing is recovered from a transcript, so the state of a change belongs in the revision's notes: what is broken and why.
-+- **What already exists.** [Existing mathematics](../../specialists/EXISTING_MATHEMATICS.md) answers, read-only through `python_script`, which declarations are equal or proved equivalent across the foundation and corpus, where each family stands and which remain unconsolidated. The migration tools it points to change sources, and you use them only within the changes your brief authorizes. After you change a definition, a file or a module, [the consolidation routine](../../../CascadeMemory/consolidation/README.md#the-consolidation-routine) plans read-only what stands and what would merge, and applies the supported merges under your commission.
++- **What already exists.** [Existing mathematics](../../specialists/EXISTING_MATHEMATICS.md) answers, read-only through `python_script`, which declarations are equal or proved equivalent across the foundation and corpus, where each family stands and which remain unconsolidated. The migration tools it points to change sources, and you use them only within the changes your brief authorizes.
 +- **Succession.** A body of mathematics can outlive one consolidation. A successor (`continues`) starts from the revision as it stands; two successors of one commission are a split; a successor that names one predecessor and takes up another's revision is a combination. Nothing reopens automatically.
  
  ## Your specialists
@@ -1679,7 +1670,7 @@ index a795e573..c07eff8c 100644
 +The jury can concur in part. State the common whole-source result once. Retain both premise assignments as cases wherever clause-level withdrawal is allowed, with the clause-level withdrawal of b as the witness that separates them. The two observations belong in one coherent development.
 diff --git a/.claude/specialists/EXISTING_MATHEMATICS.md b/.claude/specialists/EXISTING_MATHEMATICS.md
 new file mode 100644
-index 00000000..caccffea
+index 00000000..dd4dba7c
 --- /dev/null
 +++ b/.claude/specialists/EXISTING_MATHEMATICS.md
 @@ -0,0 +1,32 @@
@@ -1714,7 +1705,7 @@ index 00000000..caccffea
 +
 +## Changing mathematics is separate
 +
-+Planning, running and verifying a migration (`migrate.py plan`, `run`, `verify`, in [the same directory](../../CascadeMemory/consolidation/README.md#changing-mathematics)) edits Lean sources and deletes definitions. It is run by whoever holds authority to change those sources under the commission, in the commission’s revision. The tools confer no authority, and a question never starts a migration. `verify` compares every surviving declaration’s digest before and after, which is the evidence that a migration preserved the mathematics. The index is rebuilt after a change, by the same page’s refresh steps. One call plans all of this for a changed definition, file or module and, under a commission, carries out the merges the engine supports: [the consolidation routine](../../CascadeMemory/consolidation/README.md#the-consolidation-routine).
++Planning, running and verifying a migration (`migrate.py plan`, `run`, `verify`, in [the same directory](../../CascadeMemory/consolidation/README.md#changing-mathematics)) edits Lean sources and deletes definitions. It is run by whoever holds authority to change those sources under the commission, in the commission’s revision. The tools confer no authority, and a question never starts a migration. `verify` compares every surviving declaration’s digest before and after, which is the evidence that a migration preserved the mathematics. The index is rebuilt after a change, by the same page’s refresh steps.
 diff --git a/.claude/specialists/MIGRATION_RUNBOOK.md b/.claude/specialists/MIGRATION_RUNBOOK.md
 index 82def775..ad359ff3 100644
 --- a/.claude/specialists/MIGRATION_RUNBOOK.md
@@ -2433,7 +2424,7 @@ index 046ada13..2392e097 100644
  
  Subjects so far: [support, exclusion and withdrawal](subjects/withdrawal/views/mathematics.md) and [lifts of a relation to selections, and matching](subjects/matching/views/mathematics.md). [Index](subjects/README.md). The tree was at `Research/Memory/` until CE-30; it moved because `Research/` and `RESEARCH/` are one directory on a Mac.
 diff --git a/GUIDANCE/CHATGPT.md b/GUIDANCE/CHATGPT.md
-index d70bf938..4f84735f 100644
+index d70bf938..d5370682 100644
 --- a/GUIDANCE/CHATGPT.md
 +++ b/GUIDANCE/CHATGPT.md
 @@ -1,48 +1,54 @@
@@ -2458,7 +2449,7 @@ index d70bf938..4f84735f 100644
 +Before writing a brief, find what already answers part of the request. For mathematics, search the corpus and the foundation by name, statement and shape (`search_theorems`), follow `trace_dependencies`, and read the generated views of the declarations involved. When a question turns on earlier thinking, a historical search over returns and commission materials finds it, labelled history; it is never warrant. For engineering, use the [engineering map](../ENGINEERING.md#3-map), current implementation, open PRs and [server capability check](../ENGINEERING.md#1-session-start). Check the deployed gateway, actual tool parameters, permissions and workspace revision separately. Identify what is available on a branch, merged, deployed or still missing.
  
 -For a continuation read the registered brief, handoff where applicable and late returns. Verify every checkout the next agent needs against its remote. Locate the working edition, workspace, branch, revision, build, pinned inventory and private inputs where relevant. Check unresolved gaps against current evidence. A failed read leaves a question open. A live revision can coexist with other live revisions of the same source.
-+For what consolidation covers and what remains, read the generated [coverage and residual report](../CascadeMemory/consolidation/index/REPORT.md), which names the revision and build it describes. Through the Lab, `python_script` with `CascadeMemory/consolidation/existing.py` and `["coverage"]`, `["residuals"]`, `["family", ID]` or `["name", DECLARATION]` gives the families behind each figure, with the reason for every retained difference ([existing mathematics](../.claude/specialists/EXISTING_MATHEMATICS.md)). It is read-only. After a definition, a file or a module changes, [the consolidation routine](../CascadeMemory/consolidation/README.md#the-consolidation-routine) plans read-only what stands and what would merge; its `apply` belongs to a commissioned worker.
++For what consolidation covers and what remains, read the generated [coverage and residual report](../CascadeMemory/consolidation/index/REPORT.md), which names the revision and build it describes. Through the Lab, `python_script` with `CascadeMemory/consolidation/existing.py` and `["coverage"]`, `["residuals"]`, `["family", ID]` or `["name", DECLARATION]` gives the families behind each figure, with the reason for every retained difference ([existing mathematics](../.claude/specialists/EXISTING_MATHEMATICS.md)). It is read-only.
 +
 +For a continuation read the registered brief, handoff where applicable and late returns. Verify every checkout the next agent needs against its remote. Locate the workspace, branch, corpus revision, build, pinned inventory and private inputs where relevant. Check unresolved gaps against current evidence. A failed read leaves a question open. A live revision can coexist with other live revisions of the same modules.
  
@@ -2511,7 +2502,7 @@ index d70bf938..4f84735f 100644
  
  **Launch prompt.** Put all task-specific instructions in the commission. Give Will one copyable block beginning with the commission header, followed by directions to the brief. When offering fan-out, the launch can include the direct invitation “Use a workflow if you think it will help.” For Phase C and other long commissions, including substantial CE work, end the block with `/autocompact 1M` alone on its final line. Omit that final line for short sessions.
  
-@@ -56,11 +62,25 @@ Claude, please begin at the Cascade repository README, load the phase skill name
+@@ -56,6 +62,18 @@ Claude, please begin at the Cascade repository README, load the phase skill name
  
  Use a fresh Claude session on the verified branch with Cascade Lab connected.
  
@@ -2530,15 +2521,7 @@ index d70bf938..4f84735f 100644
  ## Commissioning engineering
  
  Use [ENGINEERING.md](../ENGINEERING.md) for CE work. After Will authorizes issuance, check the number against the register and GitHub. Create a canonical GitHub issue labelled `engineering` titled `CE-nn — <title>`. Register the same brief in Cascade with its canonical issue number and URL at the top. Use `continues` for a genuine continuation. Verify both copies before launch. If one fails, reconcile the existing record before retrying.
- 
--Specify the outcome, evidence, relevant decisions and limits. Give Claude latitude over implementation and keep testing and expense proportionate. Keep task details in the commission. Use the launch format below in one copyable block. For short tasks omit only the final command.
-+Specify the outcome, evidence, relevant decisions and limits. Give Claude latitude over implementation and keep testing and expense proportionate. Leave the choice of workers, models and reasoning effort to the lead under [ENGINEERING.md §2](../ENGINEERING.md#2-how-to-work-here). Where cost matters, give a spending limit or ask for a brief cost estimate. Use “cost estimate” to distinguish spending from the model’s reasoning effort setting.
-+
-+Keep task details in the commission. Use the launch format below in one copyable block. For short tasks omit only the final command.
- 
- ```text
- Commission: CE-nn
-@@ -72,8 +92,8 @@ Claude, please begin at ENGINEERING.md in Cascade-Development-Environment, follo
+@@ -72,8 +90,8 @@ Claude, please begin at ENGINEERING.md in Cascade-Development-Environment, follo
  
  ## Reading the work together
  
