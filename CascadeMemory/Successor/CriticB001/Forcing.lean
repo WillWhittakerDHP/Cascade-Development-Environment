@@ -109,7 +109,7 @@ theorem forces_iff {ι : X → I} {κ : Y → I} {q : X → A} {𝓘 : Set (X �
       push_neg at h
       exact hiso ⟨i, hi, hix, fun x'' h1 h2 h3 => h x'' h1 h2 h3⟩
     have hA := hF (X × Y) (necFam ι x y y₂) (necS ι κ x y y₂ hy hy₂) rfl rfl ?_
-    · obtain ⟨m'', hm'', h1, h2⟩ := hA (x, y₂) ⟨rfl, Or.inr rfl⟩ (x', y)
+    · obtain ⟨m'', hm'', h1, h2⟩ := (amalg_iff _).1 hA (x, y₂) ⟨rfl, Or.inr rfl⟩ (x', y)
         ⟨hx'ι, Or.inl ⟨rfl, hx'ne⟩⟩ hy.symm
       change m''.1 = x at h1
       change m''.2 = y at h2
@@ -131,7 +131,9 @@ theorem forces_iff {ι : X → I} {κ : Y → I} {q : X → A} {𝓘 : Set (X �
         · exact ⟨(a₂, b₁), ⟨h2a, Or.inl ⟨rfl, hax⟩⟩, hi₂, ho, rfl⟩
       · exact ⟨(a₂, b₁), ⟨h2a, Or.inr rfl⟩, hi₂, ho, rfl⟩
   · intro hc
-    intro M Γ S hι hκ hL m hm m' hm' he
+    intro M Γ S hι hκ hL
+    rw [amalg_iff]
+    intro m hm m' hm' he
     subst hι hκ
     by_contra hno
     push_neg at hno
@@ -234,7 +236,7 @@ theorem forcesO_iff {ι : X → I} {κ : Y → I} {q : X → A} {𝓞 : Set (Y �
       push_neg at h
       exact hiso ⟨o, ho, hoy, fun y'' h1 h2 => h y'' h1 h2⟩
     have hA := hF (X × Y) (necFamO κ y x x₂) (necSO ι κ y x x₂ hx hx₂) rfl rfl ?_
-    · obtain ⟨m'', hm'', h1, h2⟩ := hA (x, y') ⟨hy'κ, Or.inl ⟨rfl, hy'ne⟩⟩ (x₂, y)
+    · obtain ⟨m'', hm'', h1, h2⟩ := (amalg_iff _).1 hA (x, y') ⟨hy'κ, Or.inl ⟨rfl, hy'ne⟩⟩ (x₂, y)
         ⟨rfl, Or.inr rfl⟩ hx
       change m''.1 = x at h1
       change m''.2 = y at h2
@@ -256,7 +258,9 @@ theorem forcesO_iff {ι : X → I} {κ : Y → I} {q : X → A} {𝓞 : Set (Y �
         · exact ⟨(a₂, b₁), ⟨h1a, Or.inl ⟨rfl, hby⟩⟩, hi₂, hob, rfl⟩
       · exact ⟨(a₂, b₁), ⟨h1a, Or.inr rfl⟩, hi₂, hob, rfl⟩
   · intro hc
-    intro M Γ S hι hκ hL m hm m' hm' he
+    intro M Γ S hι hκ hL
+    rw [amalg_iff]
+    intro m hm m' hm' he
     subst hι hκ
     by_contra hno
     push_neg at hno

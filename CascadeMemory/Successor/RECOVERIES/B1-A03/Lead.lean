@@ -109,6 +109,7 @@ inside parts with one interface value co-occur with the same outside parts (a mu
 dependency on the interface value). -/
 theorem amalg_iff_section_const (S : PreSurgery Γ X Y I) :
     Amalg S ↔ Resolves (S.ins '' Γ) S.ι (sect S) := by
+  rw [amalg_iff]
   constructor
   · intro hA x ⟨m, hm, hx⟩ x' ⟨m', hm', hx'⟩ e
     subst hx; subst hx'
@@ -137,6 +138,7 @@ theorem exchange_iff_section_const (S : PreSurgery Γ X Y I) :
 /-- **The functional dependency implies amalgamation**: if the outside part is constant on the
 fibres of the interface value within the family, the family amalgamates. -/
 theorem amalg_of_fd (S : PreSurgery Γ X Y I) (h : Resolves Γ (val S) S.out) : Amalg S := by
+  rw [amalg_iff]
   intro m hm m' hm' e
   have hv : val S m = val S m' := by
     unfold val; rw [e, S.compat m' hm']
@@ -146,7 +148,7 @@ theorem amalg_of_fd (S : PreSurgery Γ X Y I) (h : Resolves Γ (val S) S.out) : 
 /-- **Not conversely**: the product amalgamates, but its outside part is not a function of the
 interface value. -/
 theorem amalg_without_fd : Amalg prodS ∧ ¬ Resolves Set.univ (val prodS) prodS.out := by
-  refine ⟨fun m _ m' _ _ => ⟨(m.1, m'.2), trivial, rfl, rfl⟩, fun h => ?_⟩
+  refine ⟨(amalg_iff _).2 fun m _ m' _ _ => ⟨(m.1, m'.2), trivial, rfl, rfl⟩, fun h => ?_⟩
   have := h (true, true) trivial (true, false) trivial rfl
   exact Bool.noConfusion this
 

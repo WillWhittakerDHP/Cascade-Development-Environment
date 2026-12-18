@@ -6,7 +6,7 @@ import Mathlib.Data.Set.Image
 `fibres f` is the family `{f ⁻¹' {m}}` over every value `m` of the codomain, the empty fibres over
 values not taken included (so it is not Mathlib's `Function.Fiber`, which ranges over the points of the
 domain).  It is the region family whose region edges are the zoomed edges
-(`A001.RegionRoute.zoomRel_iff_onRegions`) and the family of interface cells added to the part-2 tests
+(`A001.RegionRoute.push_iff_onRegions`) and the family of interface cells added to the part-2 tests
 (`FutureTests.P₂`).
 -/
 

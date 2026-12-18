@@ -13,7 +13,8 @@ Setting: a carrier type `S`, readings `v i : S → L i`. The kernel setoid of `v
    interface factors through it uniquely.
 2. Exactness of the pairwise interface: co-occurrence `K` is contained in join-class
    agreement `Kσ`; equality holds iff `K` is difunctional (`Cascade.Assembly.Difunctional`)
-   iff the two kernels permute iff two-reading gluing holds iff `Cascade.Assembly.EqRep K`.
+   iff the two kernels permute iff two-reading gluing holds iff `K` is equality of two
+   single-valued interface readouts (`Cascade.Assembly.difunctional_iff_readouts`).
 3. Ear elimination: adding a reading `i` to a set `R` whose join-consistent families are
    realized preserves realization, under the two kernel conditions; corollary by induction.
 -/
@@ -309,11 +310,12 @@ theorem K_eq_Kσ_iff_difunctional (i j : ι) :
     funext a b
     exact propext ⟨K_le_Kσ i j a b, Kσ_le_K_of_difunctional hd a b⟩
 
-/-- **Via the release:** `K = Kσ` iff `K` is equality of single interface values
-(`Cascade.Assembly.EqRep`), by `Cascade.Assembly.eqRep_iff_difunctional`. -/
-theorem K_eq_Kσ_iff_eqRep (i j : ι) :
-    K v i j = Kσ v i j ↔ Cascade.Assembly.EqRep (K v i j) := by
-  rw [K_eq_Kσ_iff_difunctional, Cascade.Assembly.eqRep_iff_difunctional]
+/-- **Via the foundation:** `K = Kσ` iff `K` is equality of single interface values, by
+`Cascade.Assembly.difunctional_iff_readouts`. -/
+theorem K_eq_Kσ_iff_readouts (i j : ι) :
+    K v i j = Kσ v i j ↔
+      ∃ (I : Type) (f : L i → I) (g : L j → I), ∀ x y, K v i j x y ↔ f x = g y := by
+  rw [K_eq_Kσ_iff_difunctional, Cascade.Assembly.difunctional_iff_readouts]
 
 /-- **Difunctional iff the two kernels permute.** -/
 theorem difunctional_iff_permute (i j : ι) :

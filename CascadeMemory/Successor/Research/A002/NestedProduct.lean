@@ -123,7 +123,7 @@ theorem rankOK : S.H.RankOK (fun x => S.N - x.val) := by
   show S.N - y.val < S.N - x.val
   omega
 
-theorem acyclic : S.H.acyclicCheck = true := S.H.check_of_acyclic (S.H.acyclic_of_rank S.rankOK)
+theorem acyclic : S.H.acyclicCheck = true := S.H.acyclicCheck_iff.2 (S.H.acyclic_of_rank S.rankOK)
 
 theorem subStar_le {u a : Fin S.N} (h : S.H.SubStar u a) : u.val ≤ a.val := by
   induction h with
@@ -245,11 +245,11 @@ theorem subPlus_cell_iff (y : Fin S.N) {k : ℕ} (hk : k < S.bs.length) :
     exact S.mem_cells.2 ⟨k, hk, ht, rfl⟩
 
 theorem getD_mem_bs {k : ℕ} (hk : k < S.bs.length) : S.bs.getD k 0 ∈ S.bs := by
-  rw [getD_eq' hk]; exact List.getElem_mem hk
+  rw [List.getD_eq_getElem _ _ hk]; exact List.getElem_mem hk
 
 theorem exists_index {b : ℕ} (hb : b ∈ S.bs) : ∃ k < S.bs.length, S.bs.getD k 0 = b := by
   obtain ⟨k, hk, e⟩ := List.mem_iff_getElem.1 hb
-  exact ⟨k, hk, by rw [getD_eq' hk]; exact e⟩
+  exact ⟨k, hk, by rw [List.getD_eq_getElem _ _ hk]; exact e⟩
 
 /-! ### Well-formedness -/
 
@@ -337,14 +337,14 @@ theorem atomicPairs_iff : S.org.atomicPairs = true ↔ S.bs.Nodup := by
     refine h ⟨_, hiN⟩ ⟨_, hjN⟩ (fun e => hne (Fin.ext (by simpa using e)))
       (hcell _ (by simp)) (hcell _ (by simp)) (S.bs.get i) ((hmu _ _).2 ⟨by simp, ?_⟩)
       ((hmu _ _).2 ⟨by simp, ?_⟩)
-    · simp [getD_eq' i.2]
-    · rw [hij]; simp [getD_eq' j.2]
+    · simp [List.getD_eq_getElem _ _ i.2]
+    · rw [hij]; simp [List.getD_eq_getElem _ _ j.2]
   · intro h x y hxy hx hy b hbx hby
     obtain ⟨hxm, rfl⟩ := (hmu _ _).1 hbx
     obtain ⟨hym, e⟩ := (hmu _ _).1 hby
     have hxl : x.val - S.m < S.bs.length := by have := x.2; unfold N at this; omega
     have hyl : y.val - S.m < S.bs.length := by have := y.2; unfold N at this; omega
-    rw [getD_eq' hxl, getD_eq' hyl] at e
+    rw [List.getD_eq_getElem _ _ hxl, List.getD_eq_getElem _ _ hyl] at e
     have := h (a₁ := ⟨_, hxl⟩) (a₂ := ⟨_, hyl⟩) e
     apply hxy; apply Fin.ext; simp at this; omega
 

@@ -14,6 +14,8 @@ import Organization.Occurrence
 
 namespace A001.LiftAlgebra
 open Organization.Lift
+open Cascade.Relational (comp)
+open Organization.Incidence (dual)
 
 variable {A B : Type} {R : A → B → Prop} {U : Set A} {V : Set B}
 
@@ -29,13 +31,13 @@ def SameWit : Prop := ∃ x, (∃ o, L o x) ∧ ∃ o, M o x
 def SameFit : Prop := ∃ o x, L o x ∧ M o x
 
 /-- One occurrence: the composite through occurrences `L° ; M` is inhabited. -/
-theorem sameOcc_iff_comp : SameOcc L M ↔ ∃ x y, comp (conv L) M x y := by
+theorem sameOcc_iff_comp : SameOcc L M ↔ ∃ x y, comp (dual L) M x y := by
   constructor
   · rintro ⟨o, ⟨x, hx⟩, ⟨y, hy⟩⟩; exact ⟨x, y, o, hx, hy⟩
   · rintro ⟨x, y, o, hx, hy⟩; exact ⟨o, ⟨x, hx⟩, ⟨y, hy⟩⟩
 
 /-- One witness: the composite through portions `L ; M°` is inhabited. -/
-theorem sameWit_iff_comp : SameWit L M ↔ ∃ o o', comp L (conv M) o o' := by
+theorem sameWit_iff_comp : SameWit L M ↔ ∃ o o', comp L (dual M) o o' := by
   constructor
   · rintro ⟨x, ⟨o, hx⟩, ⟨o', hy⟩⟩; exact ⟨o, o', x, hx, hy⟩
   · rintro ⟨o, o', x, hx, hy⟩; exact ⟨x, ⟨o, hx⟩, ⟨o', hy⟩⟩
@@ -45,7 +47,7 @@ theorem sameFit_imp : SameFit L M → SameOcc L M ∧ SameWit L M := by
   rintro ⟨o, x, hl, hm⟩; exact ⟨⟨o, ⟨x, hl⟩, ⟨x, hm⟩⟩, ⟨x, ⟨o, hl⟩, ⟨o, hm⟩⟩⟩
 
 /-- A fitting is exactly a composite through occurrences whose two portion witnesses coincide. -/
-theorem sameFit_iff_diag : SameFit L M ↔ ∃ x, comp (conv L) M x x := by
+theorem sameFit_iff_diag : SameFit L M ↔ ∃ x, comp (dual L) M x x := by
   constructor
   · rintro ⟨o, x, hl, hm⟩; exact ⟨x, o, hl, hm⟩
   · rintro ⟨x, o, hl, hm⟩; exact ⟨o, x, hl, hm⟩

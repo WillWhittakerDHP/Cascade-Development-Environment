@@ -237,7 +237,7 @@ theorem iface_of_resolves_zigzag (S : PreSurgery Γ X Y I) (hz : Zigzag S) {A : 
 /-- `Amalg` gives a zigzag of length two. -/
 theorem amalg_zigzag (S : PreSurgery Γ X Y I) (hA : Amalg S) : Zigzag S := by
   intro m hm m' hm' hι
-  obtain ⟨m'', hm'', e1, e2⟩ := hA m hm m' hm' (hι.trans (S.compat m' hm'))
+  obtain ⟨m'', hm'', e1, e2⟩ := (amalg_iff S).1 hA m hm m' hm' (hι.trans (S.compat m' hm'))
   exact Relation.EqvGen.trans _ _ _ (Relation.EqvGen.rel _ _ ⟨hm, hm'', Or.inl e1.symm⟩)
     (Relation.EqvGen.rel _ _ ⟨hm'', hm', Or.inr e2⟩)
 
@@ -264,7 +264,7 @@ theorem ell_zigzag : Zigzag ellS := fun m hm m' hm' _ =>
 
 theorem ell_not_amalg : ¬ Amalg ellS := by
   intro hA
-  obtain ⟨m, hm, e1, e2⟩ := hA (false, false) (by simp [ell]) (true, true) (by simp [ell]) rfl
+  obtain ⟨m, hm, e1, e2⟩ := (amalg_iff _).1 hA (false, false) (by simp [ell]) (true, true) (by simp [ell]) rfl
   simp only [ellS] at e1 e2
   simp only [ell, Set.mem_insert_iff, Set.mem_singleton_iff] at hm
   rcases hm with rfl | rfl | rfl <;> simp_all

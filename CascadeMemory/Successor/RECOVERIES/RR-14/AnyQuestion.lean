@@ -1,7 +1,4 @@
 import Cascade.Assembly
-import Research.B001.LocalAmalg
-
-open B001.Local (FieldEqQ)
 
 
 /-!
@@ -16,9 +13,9 @@ for `q ∘ ins` under every inside and outside evidence already forces amalgamat
 is then witnessed on the right-hand side.  The identity readout plays no role.  (Non-necessity
 holds only for a fixed pair of evidences: `diag_fixed_evidence`.)  Experimental; not adopted.
 
-`FieldEqQ` and `fieldEq_q_iff_amalg` were first stated here; they are now declared once in
-`Research/B001/LocalAmalg.lean` (as `B001.Local.FieldEqQ` and `B001.Local.fieldEqQ_iff_amalg`, a
-corollary of B001's T4), which this file imports.
+`FieldEqQ` and `fieldEq_q_iff_amalg` were first stated here.  `FieldEqQ` is now the foundation's
+`Cascade.Assembly.FieldEqQ`, and `fieldEq_q_iff_amalg` is `B001.Local.fieldEqQ_iff_amalg` in
+`Research/B001/LocalAmalg.lean` (a corollary of B001's T4).
 -/
 
 namespace RR14

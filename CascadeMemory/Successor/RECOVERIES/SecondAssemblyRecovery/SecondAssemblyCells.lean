@@ -96,7 +96,7 @@ theorem cells_bijective_iff :
     refine ⟨?_, S.cellSig_surjective⟩
     intro j k he
     have h := reflect (S.cellBearer j) (S.cellBearer k) (congrArg Subtype.val he)
-    rw [S.sigOf_cellBearer, S.sigOf_cellBearer, getD_eq' j.2, getD_eq' k.2] at h
+    rw [S.sigOf_cellBearer, S.sigOf_cellBearer, List.getD_eq_getElem _ _ j.2, List.getD_eq_getElem _ _ k.2] at h
     exact Fin.ext ((List.Nodup.getElem_inj S.sigs_nodup).mp h)
 
 /-- The cell comparison alone can survive an invalid tag, even with two listed bearers. -/
@@ -118,7 +118,7 @@ theorem duplicate_cell_injective : Function.Injective duplicateClass.cellSig := 
   have h0 := Bool.eq_iff_iff.2 H
   have hs : S.sigOf (S.cellBearer j).1 = S.sigOf (S.cellBearer k).1 :=
     (S.sigOf_eq_iff _ _).2 (fun _ _ => h0)
-  rw [S.sigOf_cellBearer, S.sigOf_cellBearer, getD_eq' j.2, getD_eq' k.2] at hs
+  rw [S.sigOf_cellBearer, S.sigOf_cellBearer, List.getD_eq_getElem _ _ j.2, List.getD_eq_getElem _ _ k.2] at hs
   exact Fin.ext ((List.Nodup.getElem_inj S.sigs_nodup).mp hs)
 
 end SecondAssemblyRecovery

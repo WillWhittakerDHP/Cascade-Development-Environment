@@ -282,7 +282,7 @@ theorem Refines.comp {O O' O'' : Org} {g g' : Nat → Nat} (hacyc : O.H.acyclicC
         have he := subStar_atomic hW hst
         have hX1X : X1 = X := Fin.ext (hR.inj _ _ X1.2 X.2 (congrArg Fin.val he))
         subst hX1X
-        exact O.H.acyclic_of_check hacyc X1 (Relation.TransGen.single hX1)
+        exact O.H.acyclicCheck_iff.1 hacyc X1 (Relation.TransGen.single hX1)
       · have hWnew : ∀ X : Fin O.n, g X ≠ W.val := fun X hX => hWim ⟨X, hX⟩
         obtain ⟨X0, hX0, hsub0⟩ := hR.newBeneath W hWnew
         refine ⟨X0, hX0, ?_⟩

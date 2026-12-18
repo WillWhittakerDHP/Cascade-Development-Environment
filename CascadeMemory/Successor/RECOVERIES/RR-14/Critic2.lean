@@ -2,10 +2,8 @@ import Cascade.Assembly
 import Cascade.Observation
 import Form.OpenGlue.Excursion
 import B1B91.Lex1Probes
-import Research.B001.LocalAmalg
 import RECOVERIES.«B1-A03».Lead
 
-open B001.Local (FieldEqQ)
 open B1B91Lex (prodS)
 open Cascade.Observation (Resolves)
 
@@ -13,8 +11,8 @@ open Cascade.Observation (Resolves)
 /-!
 # RR-14 critic-2: checks on three lead records
 
-(1) `FieldEqQ` (RR14 AnyQuestion's notion, imported as `B001.Local.FieldEqQ`) at `q = id` is
-    `FieldEq` by `rfl`;
+(1) `FieldEqQ` (RR14 AnyQuestion's notion, now `Cascade.Assembly.FieldEqQ`) at `q = id` is
+    `FieldEq`: by `rfl` when checked, and now by the foundation's definition of `FieldEq`;
     the forcing of amalgamation does not even need a nonconstant question; and under the
     alternative reading "inside evidence = a condition on the question's answer", the Book's
     non-necessity sentence becomes true (diagonal witness).
@@ -30,13 +28,10 @@ open Cascade.Assembly Cascade.Answer Cascade.Family
 variable {M X Y I A : Type} {Γ : Set M}
 
 
-/-- (1a) At the identity question `FieldEqQ` is literally `FieldEq`. -/
-theorem fieldEqQ_id (S : PreSurgery Γ X Y I) (i : X → Prop) (o : Y → Prop) :
-    FieldEqQ S id i o ↔ FieldEq S i o := Iff.rfl
-
 /-- (1b) Even a constant question, with every inside evidence allowed, forces amalgamation. -/
 theorem const_forces (S : PreSurgery Γ X Y I) (h : ∀ i o, FieldEqQ S (fun _ => ()) i o) :
     Amalg S := by
+  rw [amalg_iff]
   intro m hm m' hm' he
   have key := h (fun x => x = S.ins m) (fun y => y = S.out m')
   have hin : () ∈ ⋃ v ∈ {v | ∃ m₀ ∈ Γ, (S.out m₀ = S.out m') ∧ S.κ (S.out m₀) = v},
@@ -67,6 +62,7 @@ theorem diag_answer_evidence :
 
 
 theorem amalg_of_fdins (S : PreSurgery Γ X Y I) (h : Resolves Γ (val S) S.ins) : Amalg S := by
+  rw [amalg_iff]
   intro m hm m' hm' he
   have hv : val S m = val S m' := by unfold val; rw [he, S.compat m' hm']
   exact ⟨m', hm', (h m hm m' hm' hv).symm, rfl⟩

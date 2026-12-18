@@ -39,8 +39,8 @@ theorem routes :
 the verdict of every completion-relative reading, and the supplied reading is not relative. -/
 theorem one_departure_conservative :
     (Jor .ff .tt).jVerdict qAttr = .underdetermined ⟨true, true, false⟩ ∧
-    (Jor .ff .tt).CRAdequate qAttr (.underdetermined ⟨true, true, false⟩) ∧
-    ¬ (Jor .ff .tt).SuppliedRelative qAttr := by
+    ((Jor .ff .tt).crSpace qAttr).Adequate (.underdetermined ⟨true, true, false⟩) ∧
+    ¬ ((Jor .ff .tt).crSpace qAttr).Relative (Jor .ff .tt).slotSem := by
   have hg := (Jor .tt .tt).slotAdequacy_sound routes.2.1
   have e : (Jor .ff .tt).crSpace qAttr = (Jor .tt .tt).crSpace qAttr :=
     (Jor .tt .tt).crSpace_meanings [⟨"T1", .ff⟩, ⟨"T2", .tt⟩] qAttr
@@ -56,7 +56,7 @@ theorem one_departure_conservative :
 every completion-relative reading gives *underdetermined*. -/
 theorem two_departures_harmful :
     (Jor .ff .ff).jVerdict qAttr = .noAdmissible ∧
-    (Jor .ff .ff).CRAdequate qAttr (.underdetermined ⟨true, true, false⟩) := by
+    ((Jor .ff .ff).crSpace qAttr).Adequate (.underdetermined ⟨true, true, false⟩) := by
   have hg := (Jor .tt .tt).slotAdequacy_sound routes.2.1
   have e : (Jor .ff .ff).crSpace qAttr = (Jor .tt .tt).crSpace qAttr :=
     (Jor .tt .tt).crSpace_meanings [⟨"T1", .ff⟩, ⟨"T2", .ff⟩] qAttr

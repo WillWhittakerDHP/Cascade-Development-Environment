@@ -31,7 +31,7 @@ theorem iface_not_amalg :
   refine ⟨fun v => ⟨fun _ => ⟨⟨false, ⟨(false, false), rfl, rfl⟩, rfl⟩,
       ⟨false, ⟨(false, false), rfl, rfl⟩, rfl⟩⟩, fun _ => ⟨(false, false), rfl, rfl⟩⟩, ?_⟩
   intro h
-  obtain ⟨m, hm, h1, h2⟩ := h (false, false) rfl (true, true) rfl rfl
+  obtain ⟨m, hm, h1, h2⟩ := (amalg_iff _).1 h (false, false) rfl (true, true) rfl rfl
   simp only [Sdiag] at h1 h2
   have : m.1 = m.2 := hm
   rw [h1, h2] at this
@@ -44,7 +44,7 @@ theorem amalg_empty :
     Amalg S ∧ (0 ∈ S.ι '' ({0} : Set ℕ) ∧ 0 ∈ S.κ '' ({0} : Set ℕ)) ∧
       0 ∉ (fun m => S.ι (S.ins m)) '' (∅ : Set Unit) := by
   intro S
-  exact ⟨fun _ h => h.elim, ⟨⟨0, rfl, rfl⟩, ⟨0, rfl, rfl⟩⟩, fun ⟨_, h, _⟩ => h.elim⟩
+  exact ⟨(amalg_iff _).2 fun _ h => h.elim, ⟨⟨0, rfl, rfl⟩, ⟨0, rfl, rfl⟩⟩, fun ⟨_, h, _⟩ => h.elim⟩
 
 /-- `iface_of_join` for an arbitrary compatibility. -/
 theorem iface_of_join_general {M X Y I : Type} {Γ : Set M} (ins : M → X) (out : M → Y)

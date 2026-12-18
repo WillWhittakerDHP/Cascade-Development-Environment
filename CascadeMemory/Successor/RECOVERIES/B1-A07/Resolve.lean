@@ -50,9 +50,8 @@ open Cascade Cascade.Answer.Readings
 #check @exShift_differ
 #check @exShift
 #check @Space.verdict
-#check @Space.field_eq_of_verdict_eq
+#check @Space.verdict_eq_iff
 #check @Space.invariant_of_verdicts
-#check @Space.verdict_congr
 #check @Space.possibleVerdict
 #check @Space.verdict_of_invariant
 #check @Space.AgreeOn
@@ -77,8 +76,8 @@ open Cascade Cascade.Answer.Readings
 #check @Form.Joint.JInput.supply_congr
 #check @Form.Joint.JInput.slotAdequacy_supply_congr
 #check @Form.Joint.JInput.Needed
-#check @Form.Joint.JInput.SuppliedRelative
-#check @Form.Joint.JInput.CRAdequate
+#check @Space.Relative
+#check @Space.Adequate
 #check @Form.Joint.JInput.jVerdict_eq
 #check @Form.Joint.JInput.exists_adequate_iff
 #check @Form.Joint.JInput.jVerdict_of_adequate

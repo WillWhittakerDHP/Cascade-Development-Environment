@@ -184,7 +184,7 @@ theorem coarsen_up_owner {G : Comp} (hG : OneHolder.P.Completes G) {b : Nat}
   cases ho : G.owner (b / 2) with
   | none => rfl
   | some o =>
-    have := Organization.Redescription.WithoutSection.Pc_holder (hG.own _ (mem_cover_leaves.1 hb) o ho).1
+    have := Organization.Redescription.WithoutSection.coarse_holder (hG.own _ (mem_cover_leaves.1 hb) o ho).1
     subst this
     simp only [Option.map_some, Option.some.injEq]
     split_ifs <;> rfl

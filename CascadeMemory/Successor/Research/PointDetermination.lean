@@ -174,6 +174,7 @@ theorem ins_image_conditioned (S : PreSurgery Γ X Y I) (O : Set Y) :
 /-- Points of the column equation are amalgamation. -/
 theorem col_eq_predicted_iff (S : PreSurgery Γ X Y I) :
     (∀ y, col S y = predicted S y) ↔ Amalg S := by
+  rw [amalg_iff]
   constructor
   · intro h m hm m' hm' e
     have hx : S.ins m ∈ predicted S (S.out m') := ⟨⟨m', hm', rfl⟩, ⟨m, hm, rfl⟩, e⟩

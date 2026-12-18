@@ -5,6 +5,7 @@ import Cascade.Language.Table
 namespace ThirdAssemblyRecovery
 open Cascade.Language Cascade.Language.Completions Form
 open Organization.Rival Organization.Integrated Organization.Language.RivalTranslation
+open Organization.Indispensable (sOf)
 
 def shape (n : Nat) : Comp := Gl (leafOf n) (refOf n)
 

@@ -54,6 +54,7 @@ def splitT (org : Org) : PreSurgery (Γ org) (Inside × Bool) Bool Bool where
     exact this.1.symm
 
 theorem amalg_whole_family (org : Org) : Amalg (splitT org) := by
+  rw [amalg_iff]
   rintro ⟨x, y⟩ hm ⟨x', y'⟩ _ he
   refine ⟨(x, ⟨y.test, y'.odor⟩), ?_, rfl, rfl⟩
   change gasAtFixture org x = y'.odor at he

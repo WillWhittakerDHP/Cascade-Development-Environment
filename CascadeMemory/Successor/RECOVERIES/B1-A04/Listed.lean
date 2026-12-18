@@ -62,7 +62,7 @@ theorem bottom_posEx_iff_hull {Γ : Set (Interp σ ℕ)} {B : Table σ} (S : B.S
   · intro h
     refine ⟨fun I hI => ?_, fun φ hφ => (h φ hφ).1⟩
     exact (Table.sat_canon_iff S hB I).1
-      ((h _ (Table.canon_posEx S)).2 (Table.sat_canon_self S hB) I hI)
+      ((h _ (Table.canon_posEx S)).2 (S.sat_canon_of_hom hB (Hom.id _)) I hI)
   · rintro ⟨hlow, hhull⟩ φ hφ
     exact ⟨hhull φ hφ, fun hs I hI => posEx_mono hφ _ _ (hlow I hI) hs⟩
 

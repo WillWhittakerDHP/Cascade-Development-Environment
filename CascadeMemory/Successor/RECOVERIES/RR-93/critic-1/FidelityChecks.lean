@@ -90,7 +90,7 @@ theorem exists_shared_verdict_iff {S : Space X Sig Ans} :
   · intro hi
     by_cases hex : ∃ M, S.Relative M
     · obtain ⟨M0, hM0⟩ := hex
-      exact ⟨S.verdict M0, fun M hM => verdict_congr (hi M M0 hM hM0)⟩
+      exact ⟨S.verdict M0, fun M hM => verdict_eq_iff.2 (hi M M0 hM hM0)⟩
     · exact ⟨.noAdmissible, fun M hM => absurd ⟨M, hM⟩ hex⟩
 
 end RR93Critic

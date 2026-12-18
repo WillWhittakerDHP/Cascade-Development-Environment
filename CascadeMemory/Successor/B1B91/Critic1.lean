@@ -77,7 +77,7 @@ open Cascade.Assembly
 parts' interface fibres: the mirror of `B1A03.amalg_iff_section_const`. -/
 theorem col_eq_predicted_iff_resolves (S : PreSurgery Γ X Y I) :
     (∀ y, col S y = predicted S y) ↔ Resolves (S.out '' Γ) S.κ (col S) := by
-  rw [col_eq_predicted_iff]
+  rw [col_eq_predicted_iff, amalg_iff]
   constructor
   · intro hA y ⟨n, hn, hy⟩ y' ⟨n', hn', hy'⟩ e
     subst hy; subst hy'

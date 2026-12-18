@@ -82,10 +82,10 @@ theorem decide_pos_mul (m n : ℕ) : decide (0 < m * n) = (decide (0 < m) && dec
 /-- **Support commutes with the product**: the support of a product of ℕ-matrices is the
 relational composite of the supports. -/
 theorem supp_mul {X Y Z : Type} [Fintype Y] (M : Matrix X Y ℕ) (N : Matrix Y Z ℕ) :
-    supp (M * N) = Organization.Lift.comp (supp M) (supp N) := by
+    supp (M * N) = Cascade.Relational.comp (supp M) (supp N) := by
   funext x z
   apply propext
-  simp only [supp, Matrix.mul_apply, Organization.Lift.comp]
+  simp only [supp, Matrix.mul_apply, Cascade.Relational.comp]
   rw [Finset.sum_pos_iff]
   simp
 
@@ -130,7 +130,7 @@ support of `mult e₁ * mult e₂` (`img_eq_supp`, `mult_spanComp`), and support
 product (`supp_mul`); so the Boolean relational composite is the support shadow of the counting
 product.  (The release's `img_spanComp` needs no finiteness; this derivation does.) -/
 theorem img_spanComp_of_mult (a : A) (c : C) :
-    img (spanEnds e₁ e₂) a c ↔ Organization.Lift.comp (img e₁) (img e₂) a c := by
+    img (spanEnds e₁ e₂) a c ↔ Cascade.Relational.comp (img e₁) (img e₂) a c := by
   rw [img_eq_supp (spanEnds e₁ e₂), mult_spanComp, supp_mul, img_eq_supp e₁, img_eq_supp e₂]
 
 /-- **Isomorphism classes of finite spans compose like ℕ-matrices.** -/

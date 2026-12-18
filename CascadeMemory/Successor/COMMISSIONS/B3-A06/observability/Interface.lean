@@ -45,7 +45,7 @@ theorem ext_resolves_iff_iface (S : PreSurgery Γ X Y I) (hA : Amalg S) (q : X �
       ∀ m ∈ Γ, ∀ m' ∈ Γ, S.ι (S.ins m) = S.ι (S.ins m') → q (S.ins m) = q (S.ins m') := by
   refine ⟨fun h m hm m' hm' hι => ?_, ext_resolves_of_iface S q⟩
   have he : S.ι (S.ins m) = S.κ (S.out m') := hι.trans (S.compat m' hm')
-  obtain ⟨m'', hm'', e1, e2⟩ := hA m hm m' hm' he
+  obtain ⟨m'', hm'', e1, e2⟩ := (amalg_iff S).1 hA m hm m' hm' he
   have := h m'' hm'' m' hm' e2
   simp only [Function.comp] at this
   rw [← e1]; exact this
@@ -54,8 +54,8 @@ theorem ext_resolves_iff_iface (S : PreSurgery Γ X Y I) (hA : Amalg S) (q : X �
 family with a one-point interface, the outside reading resolves the inside value, which the
 interface does not determine. -/
 theorem diag_ext_resolves_more :
-    Resolves diag diagS.out (id ∘ diagS.ins) ∧
-      ¬ (∀ m ∈ diag, ∀ m' ∈ diag, diagS.ι (diagS.ins m) = diagS.ι (diagS.ins m') →
+    Resolves (Set.diagonal Bool) diagS.out (id ∘ diagS.ins) ∧
+      ¬ (∀ m ∈ Set.diagonal Bool, ∀ m' ∈ Set.diagonal Bool, diagS.ι (diagS.ins m) = diagS.ι (diagS.ins m') →
           diagS.ins m = diagS.ins m') ∧
       ¬ Amalg diagS := by
   refine ⟨?_, ?_, ?_⟩
@@ -66,7 +66,7 @@ theorem diag_ext_resolves_more :
     have := h (true, true) rfl (false, false) rfl rfl
     simp [diagS] at this
   · intro hA
-    obtain ⟨m, hm, e1, e2⟩ := hA (true, true) rfl (false, false) rfl rfl
+    obtain ⟨m, hm, e1, e2⟩ := (amalg_iff _).1 hA (true, true) rfl (false, false) rfl rfl
     have hm' : m.1 = m.2 := hm
     simp only [diagS] at e1 e2
     rw [e1, e2] at hm'

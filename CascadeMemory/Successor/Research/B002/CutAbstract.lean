@@ -27,6 +27,7 @@ over matching interface values, the family amalgamates. -/
 theorem amalg_of_image_eq_join {Γ : Set M} (S : PreSurgery Γ X Y I) (Γ₁ : Set X) (Γ₂ : Set Y)
     (h : (fun m => (S.ins m, S.out m)) '' Γ = join Γ₁ Γ₂ (fun x y => S.ι x = S.κ y)) :
     Amalg S := by
+  rw [amalg_iff]
   intro m hm m' hm' he
   have h1 : (S.ins m, S.out m) ∈ join Γ₁ Γ₂ (fun x y => S.ι x = S.κ y) := by
     rw [← h]; exact ⟨m, hm, rfl⟩
@@ -88,7 +89,7 @@ theorem image_eq_join_of {Γ : Set M} (S : PreSurgery Γ X Y I) (Γ₁ : Set X) 
     have hy' : y ∈ S.out '' Γ := by rw [ho]; exact ⟨hy, x, hx, he⟩
     obtain ⟨m, hm, rfl⟩ := hx'
     obtain ⟨m', hm', rfl⟩ := hy'
-    obtain ⟨m'', hm'', e1, e2⟩ := hA m hm m' hm' he
+    obtain ⟨m'', hm'', e1, e2⟩ := (amalg_iff S).1 hA m hm m' hm' he
     exact ⟨m'', hm'', by show (S.ins m'', S.out m'') = _; rw [e1, e2]⟩
 
 /-- **T1. The abstract characterization** (true as proposed). -/
@@ -104,6 +105,7 @@ theorem image_eq_join_iff {Γ : Set M} (S : PreSurgery Γ X Y I) (Γ₁ : Set X)
 projections of the image is `Cascade.Assembly.irect_iff`). -/
 theorem amalg_iff_irect_image {Γ : Set M} (S : PreSurgery Γ X Y I) :
     Amalg S ↔ IRect S.ι S.κ ((fun m => (S.ins m, S.out m)) '' Γ) := by
+  rw [amalg_iff]
   constructor
   · intro hA
     refine ⟨?_, ?_⟩
@@ -139,7 +141,7 @@ identification fails (side sets `univ`, `univ`: the feasible inside half `true` 
 theorem ins_independent :
     Amalg insS ∧ ¬ insS.ins '' Set.univ = {x | x ∈ (Set.univ : Set Bool) ∧ ∃ y ∈ (Set.univ : Set Unit), insS.ι x = insS.κ y} ∧
       insS.out '' Set.univ = {y | y ∈ (Set.univ : Set Unit) ∧ ∃ x ∈ (Set.univ : Set Bool), insS.ι x = insS.κ y} := by
-  refine ⟨fun _ _ _ _ _ => ⟨(), trivial, rfl, rfl⟩, ?_, ?_⟩
+  refine ⟨(amalg_iff _).2 fun _ _ _ _ _ => ⟨(), trivial, rfl, rfl⟩, ?_, ?_⟩
   · intro h
     have : true ∈ {x | x ∈ (Set.univ : Set Bool) ∧ ∃ y ∈ (Set.univ : Set Unit), insS.ι x = insS.κ y} :=
       ⟨trivial, (), trivial, rfl⟩
@@ -157,7 +159,7 @@ def outS : PreSurgery (Set.univ : Set Unit) Unit Bool Unit :=
 theorem out_independent :
     Amalg outS ∧ outS.ins '' Set.univ = {x | x ∈ (Set.univ : Set Unit) ∧ ∃ y ∈ (Set.univ : Set Bool), outS.ι x = outS.κ y} ∧
       ¬ outS.out '' Set.univ = {y | y ∈ (Set.univ : Set Bool) ∧ ∃ x ∈ (Set.univ : Set Unit), outS.ι x = outS.κ y} := by
-  refine ⟨fun _ _ _ _ _ => ⟨(), trivial, rfl, rfl⟩, ?_, ?_⟩
+  refine ⟨(amalg_iff _).2 fun _ _ _ _ _ => ⟨(), trivial, rfl, rfl⟩, ?_, ?_⟩
   · ext x
     exact ⟨fun _ => ⟨trivial, false, trivial, rfl⟩, fun _ => ⟨(), trivial, rfl⟩⟩
   · intro h
@@ -179,7 +181,7 @@ theorem amalg_and_join_iff (S : PreSurgery (∅ : Set M) X Y I) (Γ₁ : Set X) 
     Amalg S ∧
       ((fun m => (S.ins m, S.out m)) '' ∅ = join Γ₁ Γ₂ (fun x y => S.ι x = S.κ y) ↔
         ¬ ∃ x ∈ Γ₁, ∃ y ∈ Γ₂, S.ι x = S.κ y) := by
-  refine ⟨fun _ hm => hm.elim, ?_⟩
+  refine ⟨(amalg_iff S).2 fun _ hm => hm.elim, ?_⟩
   rw [Set.image_empty]
   constructor
   · rintro h ⟨x, hx, y, hy, he⟩
@@ -224,21 +226,21 @@ interface), with side sets `univ, univ`: both identifications hold, hence the in
 Amalg is independent of the two identifications. -/
 theorem separation :
     ¬ Amalg diagS ∧
-      diagS.ins '' diag = {x | x ∈ (Set.univ : Set Bool) ∧ ∃ y ∈ (Set.univ : Set Bool), diagS.ι x = diagS.κ y} ∧
-      diagS.out '' diag = {y | y ∈ (Set.univ : Set Bool) ∧ ∃ x ∈ (Set.univ : Set Bool), diagS.ι x = diagS.κ y} ∧
-      diagS.ι '' (diagS.ins '' diag) =
+      diagS.ins '' Set.diagonal Bool = {x | x ∈ (Set.univ : Set Bool) ∧ ∃ y ∈ (Set.univ : Set Bool), diagS.ι x = diagS.κ y} ∧
+      diagS.out '' Set.diagonal Bool = {y | y ∈ (Set.univ : Set Bool) ∧ ∃ x ∈ (Set.univ : Set Bool), diagS.ι x = diagS.κ y} ∧
+      diagS.ι '' (diagS.ins '' Set.diagonal Bool) =
         {v | (∃ x ∈ (Set.univ : Set Bool), diagS.ι x = v) ∧ ∃ y ∈ (Set.univ : Set Bool), diagS.κ y = v} ∧
-      (fun m => (diagS.ins m, diagS.out m)) '' diag ≠
+      (fun m => (diagS.ins m, diagS.out m)) '' Set.diagonal Bool ≠
         join Set.univ Set.univ (fun x y => diagS.ι x = diagS.κ y) := by
-  have hi : diagS.ins '' diag =
+  have hi : diagS.ins '' Set.diagonal Bool =
       {x | x ∈ (Set.univ : Set Bool) ∧ ∃ y ∈ (Set.univ : Set Bool), diagS.ι x = diagS.κ y} := by
     ext x; exact ⟨fun _ => ⟨trivial, x, trivial, rfl⟩, fun _ => ⟨(x, x), rfl, rfl⟩⟩
-  have ho : diagS.out '' diag =
+  have ho : diagS.out '' Set.diagonal Bool =
       {y | y ∈ (Set.univ : Set Bool) ∧ ∃ x ∈ (Set.univ : Set Bool), diagS.ι x = diagS.κ y} := by
     ext y; exact ⟨fun _ => ⟨trivial, y, trivial, rfl⟩, fun _ => ⟨(y, y), rfl, rfl⟩⟩
   have hnA : ¬ Amalg diagS := by
     intro hA
-    obtain ⟨⟨a, b⟩, hab, e1, e2⟩ := hA (true, true) rfl (false, false) rfl rfl
+    obtain ⟨⟨a, b⟩, hab, e1, e2⟩ := (amalg_iff _).1 hA (true, true) rfl (false, false) rfl rfl
     have hab' : a = b := hab
     simp only [diagS] at e1 e2
     subst e1; subst e2; exact absurd hab' (by decide)
