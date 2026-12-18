@@ -162,6 +162,10 @@ The comparison engine comes first, because relocation verification is the engine
      - an extraction failure reported as unresolved, never as preservation or loss.
      - Reject an iff of unrelated proved propositions as recovery. Accept instantiation, currying and a valid strengthening in the recovery direction. Reject a reverse-only weakening and an equivalence silently dropping `[Nonempty α]`.
      - A theorem mentioning a changed definition shows upstream change even with identical local syntax. A proof-only change affects grounding separately. A valid rename alongside an unexplained disappearance cannot pass as complete preservation.
+   - *Boundary fixtures (DESIGN §14, Toolchain changes).* Use tiny paired dependencies with fixed Cascade consumers, exercising both Mathlib and Lean core/standard-library ownership. No upstream release or large rebuild is needed for the fixtures.
+     - Change a pin or proof only, holding axioms fixed. Expect M0 and no version increase from that change. Refactor an external body with checked preservation. Report it once with both affected consumers, without cascading M3.
+     - Rename an upstream constant with a verified mapping, then change its type incompatibly. Check the affected uses on both sides. A broken build remains unresolved with its diagnostic. A proposed rename alone proves nothing.
+     - Keep an external function’s name and type, change its result from `n + 1` to `n + 2` behind a wrapper, and observe the changed Cascade evaluation. Expect M3 by default for that operation and an unaffected control still M0. Withhold a required observation in a separate run. Expect unresolved, explicit coverage and no final number.
 1. **Rename and relocation**, as above, with verification by the engine.
    - *Acceptance:* the existing fixture tree and negative controls, plus these four demonstrations:
      1. **Final-name disjointness.** A check maps each corpus module and declaration to its final name (`CascadeMemory.` → `Cascade.`). It refuses any collision with a foundation module's or declaration's planned final name. A fixture of each kind of collision is refused.
@@ -207,7 +211,7 @@ The comparison engine comes first, because relocation verification is the engine
     - recurring obstruction–resolution pairs, as candidate operations.
 
     Residual questions carry a kind, and the dispatched specialist's return carries a resolution kind, each from a short open vocabulary. The report counts items only. *Acceptance:* after the CE-39 trials, the report accounts for every question raised and lists at least the kinds actually seen.
-12. **Toolchain events.** The upstream watch emits the event. Step 50's trial build and the engine produce the comparison, and residual questions go to the engineering session.
+12. **Toolchain events.** The upstream watch emits the event. Step 50's trial build and the engine produce the comparison using CE-38’s external boundary. Preserve the two pins, compact upstream findings and affected-use evidence. Route only eligible unresolved requirements to the engineering session.
 
 ### CE-40
 
