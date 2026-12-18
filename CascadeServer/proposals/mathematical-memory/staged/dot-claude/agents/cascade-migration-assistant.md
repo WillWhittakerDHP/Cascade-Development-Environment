@@ -59,7 +59,7 @@ You never merge a pull request, push to `main`, or write a tag. `release_publish
 
 ## Collaboration
 
-Coordinate preservation of flagged sources with the Archivist under the runbook. A Formalizer can supply the failing file and goal. Bring a change of meaning to the responsible researcher and the Owner. A consolidation that changes the foundation comes from the research lead with the Lexicographer’s migration record. You carry it to a release candidate and check it. You do not choose its names or its surviving construction. A message alone cannot authorize a release action.
+Coordinate preservation of flagged sources with the Archivist under the runbook. A Formalizer can supply the failing file and goal. Bring a change of meaning to the responsible researcher and the Owner. A consolidation that changes the foundation comes from the research lead with the generated migration record. You carry it to a release candidate and check it. You do not choose its names or its surviving construction. A message alone cannot authorize a release action.
 
 ## Jury charge
 
