@@ -111,6 +111,35 @@ try:
 except C.Forbidden as e:
     check("ops" in str(e), "a research connection is refused ops", e)
 A.PRINCIPAL.set(C.Principal("t2", "lead-engineer-cloud", ["ops"]))
+# Step selection must be checked before starting an operation on either transport.
+from unittest.mock import AsyncMock, patch
+from cascade_gateway import ops as gateway_ops
+
+for interface, invoke in (("MCP", lambda name: tools[name].fn),
+                          ("Ops MCP", lambda name: A.ops_mcp._tool_manager._tools[name].fn),
+                          ("REST", lambda name: A.REST[name][0])):
+    for name, kwargs, selected in (("ops_deploy", {"commit": "e53e24c"}, ["65", "60"]),
+                                   ("ops_e2e", {}, ["auth", "research"])):
+        fn = invoke(name)
+        prefix = (name[4:], "lead-engineer-cloud", *kwargs.values())
+        for bad in ([], ["--no-e2e"], [""], {}, "60", [None]):
+            with patch.object(gateway_ops, "_ops", new_callable=AsyncMock) as run:
+                try:
+                    asyncio.run(fn(**kwargs, steps=bad))
+                    refused = False
+                except C.GatewayError as exc:
+                    refused = "steps" in str(exc)
+                check(refused and not run.called, f"{interface} {name} refuses {bad!r} before execution")
+        for args, tail in (({}, ()), ({"steps": None}, ()), ({"steps": selected}, tuple(selected))):
+            with patch.object(gateway_ops, "_ops", new_callable=AsyncMock) as run:
+                asyncio.run(fn(**kwargs, **args))
+                run.assert_awaited_once_with(*prefix, *tail, timeout=90)
+                check(True, f"{interface} {name} preserves selection {args}")
+    with patch.object(gateway_ops, "_ops", new_callable=AsyncMock) as run:
+        asyncio.run(invoke("ops_deploy")(commit="e53e24c", steps=["60"], then_e2e=False))
+        run.assert_awaited_once_with("deploy", "lead-engineer-cloud", "e53e24c", "--no-e2e", "60", timeout=90)
+        check(True, f"{interface} explicit then_e2e flag remains independent of steps")
+
 r = asyncio.run(call("ops_deploy", commit="e53e24c", steps=["60"]))
 check(r["op"].startswith("deploy-"), "an ops token deploys through cascade-ops", r)
 check(json.loads((Path(T) / "ops" / f"{r['op']}.json").read_text())["by"] == "lead-engineer-cloud", "the deploy log names the connection")
