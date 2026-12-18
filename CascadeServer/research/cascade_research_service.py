@@ -2186,6 +2186,21 @@ def history(rid, recs=None, depth=2):
     return {"record": rid, "nodes": nodes, "edges": [{"from": a, "relation": r, "to": c} for a, r, c in sorted(edges)]}
 
 
+def _reserved_role_participants():
+    """Participants issued before reserved roles were refused (CE-37): any `owner` or `informal` role carries authority
+    it should not. Reported so the Owner can see whether any exist; none is changed here."""
+    out = []
+    d = CREPO / COMS
+    for f in sorted(d.glob("*/commission.yaml")) if d.is_dir() else []:
+        try:
+            for p in (yaml.safe_load(f.read_text()) or {}).get("participants", []):
+                if p.get("role") in RESERVED_ROLES - {"lead"}:
+                    out.append(f"{f.parent.name}:{p.get('id')}")
+        except (OSError, yaml.YAMLError):
+            continue
+    return out
+
+
 def status():
     recs, perr = load_all()
     active, releases = versions()
@@ -2201,7 +2216,8 @@ def status():
             "revision": revision_identity(),
             "commissions": {"store": "separate" if CROOT else "embedded", "paused": PAUSE.exists(),
                             "head": cgit("rev-parse", "HEAD", check=False).stdout.strip() or None,
-                            "archive": (_archive() or {}).get("card_head")},
+                            "archive": (_archive() or {}).get("card_head"),
+                            "reserved_role_participants": _reserved_role_participants()},
             "unpushed_commits": ahead, "last_push": ps, "records": len(recs), "by_kind": counts,
             "migrated_unreviewed": sum(bool(r["fm"].get("migrated")) for r in recs.values()),
             "active_release": active, "valid": not errs, "errors": errs[:30]}
@@ -3497,6 +3513,7 @@ COMS = "commissions" if CROOT else "research/commissions"
 # working: B3-A14 (also written B3-A-14: a Book, its phase and an index), CE-01 (engineering; no phase skill), RR-13.
 CID_RE = re.compile(r"^(?:B(\d{1,2})-([AB])-?(\d{2,3})|(CE|CT|RR)-?(\d{2,3})|([ABC])(\d{3}))$")
 ROLE_RE = re.compile(r"^[a-z][a-z-]{1,30}$")
+RESERVED_ROLES = {"lead", "owner", "informal"}      # roles with authority of their own: never issued as a specialist
 PART_RE = re.compile(r"^(?:lead|[a-z][a-z-]{1,30}-\d{1,3})$")
 # C001 (from 15 Dec 2026, CE-23): Phase C consolidation, one bounded reconstruction of a subject. CT-01 is a trial of
 # Phase C (engineering tests of the C route), numbered apart so trials never take a live C number.
@@ -3736,8 +3753,12 @@ def participant_issue(b):
     who = principal(b)
     cid, _ = _cid(b)
     role = b.get("role")
-    if not isinstance(role, str) or not ROLE_RE.match(role) or role == "lead":
-        raise Bad("role: the specialist's type in lowercase, e.g. critic, formalizer, banker, librarian, archivist")
+    if not isinstance(role, str) or not ROLE_RE.match(role) or role in RESERVED_ROLES:
+        raise Bad("role: the specialist's type in lowercase, e.g. critic, formalizer, banker, librarian, archivist "
+                  f"({', '.join(sorted(RESERVED_ROLES))} are not specialist roles and are never issued)")
+    issuer = b.get("issuer_participant")
+    if issuer is not None and not (issuer == "lead" or (issuer == "owner" and b.get("owner") is True)):
+        raise Bad(f"issuer_participant: only the lead (or the Owner) issues participants; {str(issuer)[:40]!r} cannot")
 
     def run():
         _paused()
@@ -3748,9 +3769,14 @@ def participant_issue(b):
         if recovery and who != c["opened_by"] and not b.get("owner"):
             raise Bad("only the recovery lead or owner issues its participants")
         assigned = _text(b, "assigned_principal", 120, False) or who
+        asked = b.get("requested_by")      # the specialist that saw the need: attribution only, it confers nothing
+        if asked is not None and (not isinstance(asked, str) or asked not in {p["id"] for p in c["participants"]}):
+            raise Bad(f"requested_by: {str(asked)[:40]!r} was not issued in commission {cid}")
         n = 1 + sum(1 for p in c["participants"] if p["role"] == role)
         pid = f"{role}-{n}"
         c["participants"].append({"id": pid, "role": role, "issued_at": now(), "issued_by": who,
+                                  **({"issuer_participant": issuer} if issuer else {}),
+                                  **({"requested_by": asked} if asked else {}),
                                   **({"principal": assigned} if recovery else {}),
                                   "purpose": (b.get("purpose") or "")[:300]})
         _csave(c)
