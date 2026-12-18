@@ -12,6 +12,7 @@ records arrived intact. What stays true lives here. Current sizes, drill results
 | Adopted mathematics | GitHub `Cascade` (tags) | Owner's mirror (below) | clone |
 | Environment, server code, lessons source, guidance | GitHub `Cascade-Development-Environment` | Owner's mirror | clone; `apply.sh` |
 | Research memory (records, history) | server `/srv/cascade-research/repo`, pushed after every write to private `Cascade-Research-Memory` | sealed `research/` archive (bundle of every ref, as one consistent snapshot, plus the request journal, transcripts and key); Owner's mirror | step 65 clones GitHub; the archive adds anything unpushed |
+| Commissions (identities, briefs, phases, states, participants, returns, handoffs, reads, transcripts; their history) | after the transfer (CE-37): server `/srv/cascade-commissions/repo` (own Git repository, `ACTIVE` marks it; no remote unless the Owner adds one), transcripts beside it; before it: inside the research repository above | sealed inside the `research/` archive as `commissions/` (bundle, HEAD, refs, `state.tar`); the drill and `owner-recovery-check.sh` restore the bundle and check its recorded HEAD | decrypt the research archive, clone `commissions/records.bundle` and unpack `state.tar` into `/srv/cascade-commissions`, then the research service |
 | Research atlas editions (historical coordinates and stable permalinks) | server `/srv/cascade-research/atlas/editions/` | sealed `atlas/` archive with SHA-256 manifest | decrypt, verify, and copy completed edition JSONs unchanged before starting the research service |
 | Case bank (ledger, protected artifacts, requests, packets, inputs) | server `/srv/cascade-bank` | sealed `bank/` archive (+ `HEAD.txt` checkpoint) | `cascadelab bank restore --trust HEAD` |
 | Library registry and restricted texts | server `/srv/cascade-library` | sealed `library/` archive (the `inbox` is not sealed: it holds uploads not yet registered) | unpack |
@@ -26,6 +27,29 @@ Every archive is age-encrypted to the server's key **and** the Owner's offline r
 and force-pushed as a snapshot (the newest 4 per kind) to the private backup repository `Cascade-Case-Bank`. The
 server's drill shows that the server's key decrypts and restores every kind, and that the remote holds byte-identical
 archives. Only the Owner can show that their own key decrypts them (next section).
+
+## Commissions (CE-37)
+
+Commission records are a repository of their own, apart from the card store. What this means for recovery:
+
+- **Two different rollbacks.** *Software rollback* (deploying an earlier commit) does not move data. Do not deploy a
+  commit that lacks `commissions_migrate.py` while `/srv/cascade-commissions/ACTIVE` exists: `apply.sh` refuses.
+  *Data restoration* (unpack an archive) returns the records to the time the archive was made, losing later writes. *Reversal*
+  keeps the later writes: it pauses commission mutations, replays the store's commits since the import onto the card
+  repository (each carrying a `Cascade-Research-Alias: <store sha>` trailer, so a second run changes nothing), copies
+  transcripts, and removes `ACTIVE`.
+- **What still points at the card repository.** Imported history keeps its original commit ids: `legacy/ARCHIVE.json`
+  pins the card repository at the import (`card_head`), and preservation markers (`research log through <sha>`) and
+  return/handoff records written before the transfer name commits there. That repository may be archived read-only, but
+  it must stay retrievable (private `Cascade-Research-Memory`, the sealed `research/` archive, the Owner's mirror).
+  Without it, old markers are reported *unavailable*, never as covered.
+- **Pause.** `/commission/pause` (principal beginning `cutover:`) refuses commission mutations (open, participant,
+  handoff, return, mark, state, transcript) while reads, bindings and card writes continue. A flag file in the store (or
+  the research root before the transfer) survives a restart.
+- **Restore on a fresh host.** After the research archive is unpacked, if it holds `commissions/records.bundle`, clone it
+  to `/srv/cascade-commissions/repo`, unpack `state.tar` there, `touch ACTIVE`, and let step 65 write
+  `CASCADE_COMMISSIONS_ROOT` into `research.env`. `cascade-backup drill` fails if the archive holds no such bundle
+  while the store is active.
 
 ## The Owner's copy and key drill
 

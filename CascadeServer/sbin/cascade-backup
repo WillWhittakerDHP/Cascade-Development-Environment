@@ -220,6 +220,15 @@ run() {
       tar -C "$e" -cf "$t/research/editions/$n/state.tar" requests secrets push-state.json transcripts 2>/dev/null || true
       ne=$((ne + 1))
     done
+    # Commissions (CE-37): once transferred (marker ACTIVE), the commission records are a repository of their own. It is
+    # sealed in the same archive, the same way: a consistent bundle, its HEAD and refs, and its transcripts.
+    CM=${CASCADE_COMMISSIONS_ROOT:-/srv/cascade-commissions}
+    if [ -e "$CM/ACTIVE" ] && [ -d "$CM/repo/.git" ]; then
+      install -d "$t/research/commissions"
+      snap_research "$CM/repo" "$t/research/commissions" || { snap_research "$CM/repo" "$t/research/commissions" || failed="$failed commissions"; }
+      tar -C "$CM" -cf "$t/research/commissions/state.tar" transcripts ACTIVE 2>/dev/null || true
+      log "commissions $(cut -c1-12 "$t/research/commissions/HEAD" 2>/dev/null)"
+    fi
     seal "$t/research" research >/dev/null
     log "research memory $(cut -c1-12 "$t/research/HEAD") ($(wc -l < "$t/research/refs") refs); $ne working edition(s)"
   fi
@@ -316,6 +325,11 @@ for r, cov in cover.items():
     kids = children(r)
     roots[r] = {"bytes": du(r), "children": {c: {"mib": G(b), "covered": cov.get(c, cov.get("*", "NOT sealed"))}
                                               for c, b in kids.items()}}
+CMR = os.environ.get("CASCADE_COMMISSIONS_ROOT", "/srv/cascade-commissions")   # Commissions, once transferred (CE-37)
+if os.path.isdir(CMR):
+    roots[CMR] = {"bytes": du(CMR), "children": {c: {"mib": G(b), "covered": "sealed in the research archive (repo bundle, "
+                                                     "transcripts, marker)" if c in ("repo", "transcripts", "ACTIVE") else "NOT sealed"}
+                                                 for c, b in children(CMR).items()}}
 ED = os.environ.get("CASCADE_EDITIONS_ROOT", "/srv/cascade-research-editions")   # working editions (#422)
 if os.path.isdir(ED):
     roots[ED] = {"bytes": du(ED), "children": {c: {"mib": G(b), "covered": "sealed in the research archive (repo bundle, "
@@ -427,6 +441,14 @@ if os.path.isdir(f"{MEM}/repo/.git"):
                      "refs": len(refs.splitlines()), "clean": dirty == "",
                      "records": len(git(gd, "ls-tree", "-r", "--name-only", "HEAD", "research/records").split()),
                      **{d: tree(f"{MEM}/{d}") for d in ("requests", "transcripts") if os.path.isdir(f"{MEM}/{d}")}}
+# Commissions (CE-37): the separate store, once transferred.
+CM = os.environ.get("CASCADE_COMMISSIONS_ROOT", "/srv/cascade-commissions")
+if os.path.exists(f"{CM}/ACTIVE") and os.path.isdir(f"{CM}/repo/.git"):
+    cg = f"{CM}/repo/.git"; crefs = git(cg, "show-ref")
+    S["commissions"] = {"head": git(cg, "rev-parse", "HEAD").strip(), "refs_sha256": hashlib.sha256(crefs.encode()).hexdigest(),
+                        "clean": git(cg, "status", "--porcelain", wt=f"{CM}/repo") == "",
+                        "commissions": len(git(cg, "ls-tree", "-r", "--name-only", "HEAD", "commissions").split("commission.yaml")) - 1,
+                        "transcripts": tree(f"{CM}/transcripts") if os.path.isdir(f"{CM}/transcripts") else None}
 # Atlas: immutable editions and their exact historical layouts. Compare at the quiet point.
 S["atlas"] = tree(f"{MEM}/atlas/editions")
 # Library: registry and restricted texts.
@@ -530,6 +552,26 @@ drill() {
       else note research FAIL "$(basename "$f"): the bundle does not restore into a complete repository"; fi
     else note research FAIL "no archive, or it does not decrypt"; fi
   else note research ok "no research memory on this host"; fi
+
+  # Commissions (CE-37): the separate store's bundle restores into a complete repository, holds the HEAD and refs
+  # recorded beside it, that HEAD is a commit of the live store, and the archive pin to the card repository is readable.
+  CM=${CASCADE_COMMISSIONS_ROOT:-/srv/cascade-commissions}
+  if [ -e "$CM/ACTIVE" ] && [ -d "$CM/repo/.git" ]; then
+    a="$D/research/commissions"; want=$(cat "$a/HEAD" 2>/dev/null || true)
+    if [ ! -f "$a/records.bundle" ]; then note commissions FAIL "the newest research archive holds no commissions bundle"
+    else
+      C=$D/research/commissions.git
+      if git init -q --bare "$C" && git -C "$C" fetch -q "$a/records.bundle" '+refs/*:refs/*' 2>/dev/null \
+         && git -C "$C" fsck --no-dangling --no-progress --connectivity-only >/dev/null 2>&1 \
+         && [ "$(git -C "$C" rev-parse -q --verify "$want^{commit}" 2>/dev/null)" = "$want" ] \
+         && [ "$(git -c safe.directory='*' -C "$CM/repo" cat-file -t "$want" 2>/dev/null)" = commit ] \
+         && bundle_holds "$a/records.bundle" "$a/HEAD" "$a/refs" >/dev/null; then
+        nc=$(git -C "$C" ls-tree -r --name-only "$want" 2>/dev/null | grep -c '/commission\.yaml$' || true)
+        pin=$(git -C "$C" show "$want:legacy/ARCHIVE.json" 2>/dev/null | sed -n 's/.*"card_head": "\([0-9a-f]*\)".*/\1/p')
+        note commissions ok "HEAD ${want:0:12}, $nc commissions, archive pin ${pin:0:12}"
+      else note commissions FAIL "the commissions bundle does not restore its recorded HEAD ${want:0:12} into a complete repository"; fi
+    fi
+  fi
 
   # Working editions (#422): each live edition's bundle restores, holds its recorded HEAD and refs, and that HEAD is
   # a commit of the live edition. An edition made after the newest archive is reported, not failed.

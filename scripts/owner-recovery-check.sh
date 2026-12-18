@@ -87,6 +87,21 @@ if f=$(open_ research); then
       say "research: $f decrypts; restored repository complete; HEAD ${want:0:12}, $n Markdown files; $([ "$gh" = commit ] && echo "that commit is on GitHub too" || echo "that commit is NOT in the GitHub mirror (unpushed, or the mirror is older)")"
     else bad "research: $f: recorded HEAD ${want:0:12} not in the bundle"; fi
   else bad "research: $f decrypts but the bundle does not restore"; fi
+  # Commissions (CE-37): after the transfer the commission records are a repository of their own, sealed in the same
+  # archive. Before it there is none (they live in the research repository above). CASCADE_RECOVERY_REQUIRE_COMMISSIONS=1
+  # makes its absence a failure: use it for the drill that precedes a production cutover's reversal, and afterwards.
+  if [ -f "$T/research/commissions/records.bundle" ]; then
+    CC=$T/research/commissions.git; git init -q --bare "$CC"
+    cw=$(cat "$T/research/commissions/HEAD" 2>/dev/null)
+    if git -C "$CC" fetch -q "$T/research/commissions/records.bundle" '+refs/*:refs/*' 2>/dev/null \
+       && git -C "$CC" fsck --no-dangling --no-progress --connectivity-only >/dev/null 2>&1 \
+       && git -C "$CC" cat-file -e "$cw^{commit}" 2>/dev/null; then
+      cn=$(git -C "$CC" ls-tree -r --name-only "$cw" 2>/dev/null | grep -c '/commission\.yaml$')
+      cp=$(git -C "$CC" show "$cw:legacy/ARCHIVE.json" 2>/dev/null | sed -n 's/.*"card_head": "\([0-9a-f]*\)".*/\1/p')
+      say "commissions: restored repository complete; HEAD ${cw:0:12}, $cn commissions; archive pin to the research repository ${cp:0:12}"
+    else bad "commissions: the bundle does not restore its recorded HEAD ${cw:0:12}"; fi
+  elif [ "${CASCADE_RECOVERY_REQUIRE_COMMISSIONS:-0}" = 1 ]; then bad "commissions: the research archive holds no commissions bundle"
+  else say "commissions: none in this archive (they are still inside the research repository)"; fi
 fi
 if f=$(open_ library); then
   n=$(tar -tf "$T/library/library.tar" 2>/dev/null | grep -c '^\./records/.*\.json$')
