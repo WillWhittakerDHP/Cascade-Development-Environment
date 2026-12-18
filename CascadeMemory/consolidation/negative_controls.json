@@ -1,25 +1,31 @@
 {
-  "schema": "CASCADE-CONSOLIDATION-NEGATIVE-CONTROLS-1",
-  "controls": [
-    {
-      "file": "COMMISSIONS/B3-A01/evidence/r5_move_open_classes_INVERTED_b.lean",
-      "reason": "Inverted control of probe r5_move_open_classes, guard (b). The probe's finding is that after moving bearer 20's open classes into a perspective of their own (layout SM), the marker for 'is 21 sealed?' is `listed`: bearer 21's open membership in C2 is certified as a plain no. This copy asserts the opposite, `SM.cellScope (Iw SM 21) (inBlob 5) != .listed`; its failure shows that guard (b) is a real test of the defect and would refute the finding if the marker were anything else. Every other guard of the file passes.",
-      "expected_error": "did not evaluate to `true`"
-    },
-    {
-      "file": "COMMISSIONS/B3-A01/repair/probes/r6_split_condition_INVERTED.lean",
-      "reason": "Inverted control of probe r6_split_condition, guard (5). On the signed per-class layout SP the probe checks that bearer 21's open membership in C2 is flagged `unclassifiedAlong [(2, [21])]`. This copy asserts instead that the answer is a `listed` no, `vs (askCellScoped SP (Iw SP 21) (inBlob 8)) == some (no, .listed)`; its failure shows the per-class construction does not certify the open membership, so the guard would catch a layout that did. The theorems and the other guards of the file pass.",
-      "expected_error": "did not evaluate to `true`"
-    },
-    {
-      "file": "COMMISSIONS/B3-A01/repair/probes/r7_two_records_INVERTED.lean",
-      "reason": "Inverted control of probe r7_two_records, part (2). The probe shows the signed per-class encoding tells apart two records that the general split encodes alike: reading A gives a `listed` no for the first record (A decided no) and `unclassifiedAlong` for the second (A open). This copy asserts that the first record also gets `unclassifiedAlong [(0, [7])]`, `vs (askCellScoped T1 (Iw 7 T1) (inBlob 3)) == some (no, .unclassifiedAlong [(0, [7])])`; its failure shows the two records really are distinguished and the guard is not vacuous. Every other guard of the file passes.",
-      "expected_error": "did not evaluate to `true`"
-    },
-    {
-      "file": "COMMISSIONS/B3-A01/state/StateObservation_INVERTED.lean",
-      "reason": "Inverted control of StateObservation's executable guard on the thermostat history. On an all-band record the stage-2 state is the beginning state, so the two beginnings give different states (`stateAt allMid on 2 == on && stateAt allMid off 2 == off` in the original). This copy asserts they coincide, `stateAt allMid on 2 == stateAt allMid off 2`; its failure shows that an all-band record does not forget the beginning, which is what `determined_iff_edged` and `decider_reads_beginning` rest on. Every theorem and the other guards of the file pass.",
-      "expected_error": "did not evaluate to `true`"
-    }
-  ]
+ "schema": "CASCADE-CONSOLIDATION-NEGATIVE-CONTROLS-1",
+ "controls": [
+  {
+   "file": "COMMISSIONS/B3-A01/evidence/r5_move_open_classes_INVERTED_b.lean",
+   "reason": "Inverted control of probe r5_move_open_classes, guard (b). The probe's finding is that after moving bearer 20's open classes into a perspective of their own (layout SM), the marker for 'is 21 sealed?' is `listed`: bearer 21's open membership in C2 is certified as a plain no. This copy asserts the opposite, `SM.cellScope (Iw SM 21) (inBlob 5) != .listed`; its failure shows that guard (b) is a real test of the defect and would refute the finding if the marker were anything else. Every other guard of the file passes.",
+   "expected_error": "did not evaluate to `true`"
+  },
+  {
+   "file": "COMMISSIONS/B3-A01/repair/probes/r6_split_condition_INVERTED.lean",
+   "reason": "Inverted control of probe r6_split_condition, guard (5). On the signed per-class layout SP the probe checks that bearer 21's open membership in C2 is flagged `unclassifiedAlong [(2, [21])]`. This copy asserts instead that the answer is a `listed` no, `vs (askCellScoped SP (Iw SP 21) (inBlob 8)) == some (no, .listed)`; its failure shows the per-class construction does not certify the open membership, so the guard would catch a layout that did. The theorems and the other guards of the file pass.",
+   "expected_error": "did not evaluate to `true`"
+  },
+  {
+   "file": "COMMISSIONS/B3-A01/repair/probes/r7_two_records_INVERTED.lean",
+   "reason": "Inverted control of probe r7_two_records, part (2). The probe shows the signed per-class encoding tells apart two records that the general split encodes alike: reading A gives a `listed` no for the first record (A decided no) and `unclassifiedAlong` for the second (A open). This copy asserts that the first record also gets `unclassifiedAlong [(0, [7])]`, `vs (askCellScoped T1 (Iw 7 T1) (inBlob 3)) == some (no, .unclassifiedAlong [(0, [7])])`; its failure shows the two records really are distinguished and the guard is not vacuous. Every other guard of the file passes.",
+   "expected_error": "did not evaluate to `true`"
+  },
+  {
+   "file": "COMMISSIONS/B3-A01/state/StateObservation_INVERTED.lean",
+   "reason": "Inverted control of StateObservation's executable guard on the thermostat history. On an all-band record the stage-2 state is the beginning state, so the two beginnings give different states (`stateAt allMid on 2 == on && stateAt allMid off 2 == off` in the original). This copy asserts they coincide, `stateAt allMid on 2 == stateAt allMid off 2`; its failure shows that an all-band record does not forget the beginning, which is what `determined_iff_edged` and `decider_reads_beginning` rest on. Every theorem and the other guards of the file pass.",
+   "expected_error": "did not evaluate to `true`"
+  }
+ ],
+ "history": [
+  {
+   "file": "RECOVERIES/gen9-recovery/historical/gen9-final-lean/Cascade.lean",
+   "reason": "The Gen 9 final snapshot (67,189 lines), kept as it was. It does not compile against the pinned Mathlib (first error at line 11878: a Set passed where a predicate is expected, a pattern the file uses throughout), and it is not rewritten because its point is the old state. The files that import it are blocked behind it. None of this material is compared with anything."
+  }
+ ]
 }
