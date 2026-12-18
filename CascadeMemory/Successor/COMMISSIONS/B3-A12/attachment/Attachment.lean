@@ -201,7 +201,7 @@ def cover : Set (Set Q) := {U01, U12, U20}
 def differ (a b : Q) : Set (Q → Bool) := {g | g a ≠ g b}
 
 /-- Each organization attributes "my two constituents differ". -/
-def e (U : Set Q) : Set (Local (fun _ : Q => Bool) U) :=
+noncomputable def e (U : Set Q) : Set (Local (fun _ : Q => Bool) U) :=
   if U = U01 then res U '' differ 0 1 else if U = U12 then res U '' differ 1 2
   else if U = U20 then res U '' differ 2 0 else ∅
 

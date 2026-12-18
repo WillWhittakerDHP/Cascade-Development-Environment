@@ -116,7 +116,7 @@ theorem exclusion_survives_iff_labels {A : Type} [DecidableEq Tok] (J : JInquiry
     constructor
     · intro h
       refine ⟨?_, h⟩
-      have : t ∈ {t | In J E t} := in_mono (fun u hu => hu.1) h
+      have : t ∈ {t | In J E t} := in_mono (E := E \ W) (fun u hu => hu.1) h
       rw [hC] at this; exact_mod_cast this
     · exact fun h => h.2
   rw [e, Cascade.Support.recorded_iff_support C _ (Finset.filter_subset _ _)]

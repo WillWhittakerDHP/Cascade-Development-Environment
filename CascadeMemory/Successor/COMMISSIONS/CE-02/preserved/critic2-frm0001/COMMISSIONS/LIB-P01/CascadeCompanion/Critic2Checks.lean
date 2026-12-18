@@ -1,4 +1,4 @@
-import CascadeCompanion.Refinement
+import COMMISSIONS.«LIB-P01».CascadeCompanion.Refinement
 
 /-! Critic-2 fidelity probes for FRM-0001 (not part of the formalization). -/
 
