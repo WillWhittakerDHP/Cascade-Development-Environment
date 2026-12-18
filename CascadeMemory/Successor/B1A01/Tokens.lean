@@ -52,25 +52,27 @@ theorem poss_qC (b c : Nat) (a : Ans) :
   · rintro ⟨W, hW, rfl⟩; exact answer_qC hW
   · rintro rfl; exact ⟨Wat b, adm_Wat _ b, answer_qC (adm_Wat _ b)⟩
 
-theorem verdict_qC_eq {b c : Nat} (e : b = c) : semanticAnswerA (Aat c) (Iat b) qC = .determined .yes := by
+theorem verdict_qC_eq {b c : Nat} (e : b = c) :
+    Verdict.ofPossible (PossibleAnsA (Aat c) (Iat b) qC) = .determined .yes := by
   have hr : (if b = c then Ans.yes else Ans.no) = .yes := if_pos e
-  rw [Examples.Supplied.verdict_of ⟨true, false, false⟩ (fun a => by
-    rw [poss_qC, hr]; cases a <;> decide)]
-  rfl
+  rw [Verdict.ofPossible_eq_ofPoss (p := ⟨true, false, false⟩)]; · rfl
+  intro a
+  rw [poss_qC, hr]; cases a <;> decide
 
-theorem verdict_qC_ne {b c : Nat} (e : b ≠ c) : semanticAnswerA (Aat c) (Iat b) qC = .determined .no := by
+theorem verdict_qC_ne {b c : Nat} (e : b ≠ c) :
+    Verdict.ofPossible (PossibleAnsA (Aat c) (Iat b) qC) = .determined .no := by
   have hr : (if b = c then Ans.yes else Ans.no) = .no := if_neg e
-  rw [Examples.Supplied.verdict_of ⟨false, true, false⟩ (fun a => by
-    rw [poss_qC, hr]; cases a <;> decide)]
-  rfl
+  rw [Verdict.ofPossible_eq_ofPoss (p := ⟨false, true, false⟩)]; · rfl
+  intro a
+  rw [poss_qC, hr]; cases a <;> decide
 
 /-- **Renaming 0 ↔ 1 in the candidates only, or in the supplier only, changes the verdict;
 renaming both keeps it.** -/
 theorem partial_renaming_changes_answer :
-    semanticAnswerA (Aat 0) (Iat 0) qC = .determined .yes ∧
-    semanticAnswerA (Aat 0) (Iat 1) qC = .determined .no ∧
-    semanticAnswerA (Aat 1) (Iat 0) qC = .determined .no ∧
-    semanticAnswerA (Aat 1) (Iat 1) qC = .determined .yes :=
+    Verdict.ofPossible (PossibleAnsA (Aat 0) (Iat 0) qC) = .determined .yes ∧
+    Verdict.ofPossible (PossibleAnsA (Aat 0) (Iat 1) qC) = .determined .no ∧
+    Verdict.ofPossible (PossibleAnsA (Aat 1) (Iat 0) qC) = .determined .no ∧
+    Verdict.ofPossible (PossibleAnsA (Aat 1) (Iat 1) qC) = .determined .yes :=
   ⟨verdict_qC_eq rfl, verdict_qC_ne (by decide), verdict_qC_ne (by decide), verdict_qC_eq rfl⟩
 
 /-- Swap tokens 0 and 1 in one interpretation. -/

@@ -10,7 +10,7 @@ drain line", is *refused* as out of scope, not answered.  §3.4: a call of an un
 read as false by the semantics, so such a question must be refused, "never answered as if the law
 were false".
 
-The classical semantics (`semanticAnswerA`) is total.  It gives these out-of-scope questions
+The classical semantics (`Verdict.ofPossible (PossibleAnsA A I q)`) is total.  It gives these out-of-scope questions
 definite verdicts, fixed by representation conventions: an undeclared description has candidate
 list `[none]` (`InputA.candOf`), and an absent law reads `False` (`fsemA`, `.law`).  So:
 
@@ -20,7 +20,7 @@ list `[none]` (`InputA.candOf`), and an absent law reads `False` (`fsemA`, `.law
 
 The procedure (`Supplied.run`) refuses both (`checkQ`), and answers the declared twin.  Refusal
 is therefore the only thing that separates "declared, and known to denote nothing" from "never
-declared".  The end-to-end theorem `Supplied.run_eq_semanticAnswerA` holds because it is
+declared".  The end-to-end theorem `Supplied.run_eq_verdictA` holds because it is
 conditioned on `checkQ`.
 -/
 
@@ -68,19 +68,19 @@ theorem poss_qDrain {A : Atoms} {I : InputA} (hc : I.candOf 1 = [none]) (hW : Ad
 
 /-- **Semantics, undeclared description**: determined *inapplicable*. -/
 theorem semantic_undeclared (A : Atoms) :
-    semanticAnswerA A Ione qDrain = .determined .inapplicable := by
+    Verdict.ofPossible (PossibleAnsA A Ione qDrain) = .determined .inapplicable := by
   have hc : Ione.candOf 1 = [none] := by simp [Ione, InputA.candOf]
-  rw [Examples.Supplied.verdict_of ⟨false, false, true⟩ (fun a => by
-    rw [poss_qDrain hc (adm_Wat A 0)]; cases a <;> decide)]
-  rfl
+  rw [Verdict.ofPossible_eq_ofPoss (p := ⟨false, false, true⟩)]; · rfl
+  intro a
+  rw [poss_qDrain hc (adm_Wat A 0)]; cases a <;> decide
 
 /-- **Semantics, declared description that can only denote nothing**: the same verdict. -/
 theorem semantic_declared_nothing (A : Atoms) :
-    semanticAnswerA A I1 qDrain = .determined .inapplicable := by
+    Verdict.ofPossible (PossibleAnsA A I1 qDrain) = .determined .inapplicable := by
   have hc : I1.candOf 1 = [none] := by simp [I1, InputA.candOf]
-  rw [Examples.Supplied.verdict_of ⟨false, false, true⟩ (fun a => by
-    rw [poss_qDrain hc (adm_I1 A)]; cases a <;> decide)]
-  rfl
+  rw [Verdict.ofPossible_eq_ofPoss (p := ⟨false, false, true⟩)]; · rfl
+  intro a
+  rw [poss_qDrain hc (adm_I1 A)]; cases a <;> decide
 
 theorem answer_qLaw (A : Atoms) (W : World) : answerOfA A Ione qLaw W = .no := by
   simp [answerOfA, qLaw, fsemA, Ione]
@@ -92,10 +92,10 @@ theorem poss_qLaw (A : Atoms) (a : Ans) : PossibleAnsA A Ione qLaw a ↔ a = .no
 
 /-- **Semantics, absent law**: determined *no* — exactly "answered as if the law were false". -/
 theorem semantic_absent_law (A : Atoms) :
-    semanticAnswerA A Ione qLaw = .determined .no := by
-  rw [Examples.Supplied.verdict_of ⟨false, true, false⟩ (fun a => by
-    rw [poss_qLaw A]; cases a <;> decide)]
-  rfl
+    Verdict.ofPossible (PossibleAnsA A Ione qLaw) = .determined .no := by
+  rw [Verdict.ofPossible_eq_ofPoss (p := ⟨false, true, false⟩)]; · rfl
+  intro a
+  rw [poss_qLaw A]; cases a <;> decide
 
 /-- A concrete decider (no wholes, every structural test false). -/
 def D0 : Decider := ⟨0, fun _ _ => false⟩
@@ -113,13 +113,14 @@ theorem run_absent_law :
 /-- **Procedure, declared twin**: answered, with the semantic verdict. -/
 theorem run_declared_nothing :
     Supplied.run I1 D0 (.polar qDrain) none = .verdict (.determined .inapplicable) := by
-  rw [Supplied.run_eq_semanticAnswerA I1 D0 (Decider.decides_toAtoms D0) qDrain (by decide)
+  rw [Supplied.run_eq_verdictA I1 D0 (Decider.decides_toAtoms D0) qDrain (by decide)
     (by decide), semantic_declared_nothing]
 
 /-- **The summary.**  The semantics gives the undeclared question and its declared twin the same
 verdict; only the procedure tells them apart, by refusing one and answering the other. -/
 theorem refusal_separates_what_semantics_merges :
-    (∀ A, semanticAnswerA A Ione qDrain = semanticAnswerA A I1 qDrain) ∧
+    (∀ A, Verdict.ofPossible (PossibleAnsA A Ione qDrain) =
+      Verdict.ofPossible (PossibleAnsA A I1 qDrain)) ∧
     (∃ s, Supplied.run Ione D0 (.polar qDrain) none = .unsupported (.outOfScope s)) ∧
     Supplied.run I1 D0 (.polar qDrain) none = .verdict (.determined .inapplicable) :=
   ⟨fun A => by rw [semantic_undeclared, semantic_declared_nothing], run_undeclared,

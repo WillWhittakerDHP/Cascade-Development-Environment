@@ -4,7 +4,7 @@ import Cascade.Answer.RelationalScope
 import Cascade.Answer.SuppliedScope
 import Research.B1A06.ScopeInstances
 
-open B1A06.ScopeConverse (ofPoss_possOf_inj possOf possOf_has relationalFamCat)
+open B1A06.ScopeConverse (relationalFamCat)
 
 
 /-!
@@ -15,8 +15,8 @@ under the hypothesis that the report is not `notAnalysed`.  `B1A06F1.relational_
 discharges that hypothesis for every relational question, so the conditional statement is not kept:
 `relational_label_iff` below is the one statement.
 
-The relational half of `ScopeInstances` (`possOf`, `possOf_has`, `ofPoss_possOf_inj`,
-`relationalFamCat`) is imported from `Research/B1A06/ScopeInstances.lean` (it was first copied here
+The relational half of `ScopeInstances` (`relationalFamCat`, which encodes a field by the core's
+`Verdict.ofPossible`) is imported from `Research/B1A06/ScopeInstances.lean` (it was first copied here
 because the lab's checker built only one level of local imports), on top of
 `B1A06.ScopeConverse` (`FamCat`, `label_iff`).  The proof is the one-line combination
 

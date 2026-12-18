@@ -58,7 +58,7 @@ theorem readAgree_invariant {S S' : Spec} (hnp : S'.np = S.np) (hks : S'.ks = S.
       (S.ClassPred k.whole b ↔ S'.ClassPred k.whole b)) :
     semanticAnswer { I with org := S.org } q = semanticAnswer { I with org := S'.org } q := by
   rw [Organization.Atoms.semanticAnswer_eq, Organization.Atoms.semanticAnswer_eq]
-  exact semanticAnswerA_congr (fun k hk' b hb'' =>
+  exact verdictA_congr (fun k hk' b hb'' =>
     holds_agree_of_classPred hnp hks (hk k hk') (hb b hb'') (hb' b hb'') (hc k hk' b hb''))
 
 /-- **Target 2 — `listing_invariant` as a corollary of `readAgree_invariant`.**  A second proof of
@@ -189,7 +189,7 @@ theorem answer_of_spec (S : Spec) (hX : 1 < S.classBlobBound) :
     semanticAnswer { Iw with org := S.org } Cascade.Examples.Supplied.qExt =
       .determined (if 0 ∈ S.bs ∧ S.ClassPred 1 0 then .yes else .no) := by
   rw [Organization.Atoms.semanticAnswer_eq]
-  show semanticAnswerA S.org.atoms Cascade.Examples.Supplied.Ione _ = _
+  show Verdict.ofPossible (PossibleAnsA S.org.atoms Cascade.Examples.Supplied.Ione _) = _
   rw [Cascade.Examples.Supplied.qExt_semantic]
   have h := S.holds_classBlob_iff (k := .constituent 1) hX 0
   simp only at h
@@ -309,7 +309,7 @@ theorem readProfile_not_necessary :
     semanticAnswer { Iw with org := T0.org } qComp = semanticAnswer { Iw with org := T1.org } qComp := by
   refine ⟨by decide, ?_⟩
   rw [Organization.Atoms.semanticAnswer_eq, Organization.Atoms.semanticAnswer_eq]
-  exact semanticAnswerA_congr (fun k hk b _ => by
+  exact verdictA_congr (fun k hk b _ => by
     have hk' : k = .inComponent 1 0 := by
       have : relevantKeys Iw.toA qComp = [.inComponent 1 0] := by decide
       change k ∈ relevantKeys Iw.toA qComp at hk

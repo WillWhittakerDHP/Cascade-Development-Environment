@@ -34,27 +34,27 @@ def ListingStable (S : Spec) (I : Input) (q : Question) : Prop :=
 theorem verdict_yes {A : Atoms} {I : InputA} {q : Question} (hex : ∃ W, AdmissibleA A I W)
     (hall : ∀ W, AdmissibleA A I W →
       fsemA A I.nDesc W I.laws [] q.presup ∧ fsemA A I.nDesc W I.laws [] q.body) :
-    semanticAnswerA A I q = .determined .yes := by
+    Verdict.ofPossible (PossibleAnsA A I q) = .determined .yes := by
   obtain ⟨W, hW⟩ := hex
   have hy : PossibleAnsA A I q .yes := ⟨W, hW, by simp [answerOfA, (hall W hW).1, (hall W hW).2]⟩
   have hn : ¬ PossibleAnsA A I q .no := by
     rintro ⟨W', hW', h⟩; simp [answerOfA, (hall W' hW').1, (hall W' hW').2] at h
   have hi : ¬ PossibleAnsA A I q .inapplicable := by
     rintro ⟨W', hW', h⟩; simp [answerOfA, (hall W' hW').1, (hall W' hW').2] at h
-  unfold semanticAnswerA possSemA
+  unfold Verdict.ofPossible Poss.ofPossible
   simp [hy, hn, hi, Verdict.ofPoss]
 
 theorem verdict_no {A : Atoms} {I : InputA} {q : Question} (hex : ∃ W, AdmissibleA A I W)
     (hall : ∀ W, AdmissibleA A I W →
       fsemA A I.nDesc W I.laws [] q.presup ∧ ¬ fsemA A I.nDesc W I.laws [] q.body) :
-    semanticAnswerA A I q = .determined .no := by
+    Verdict.ofPossible (PossibleAnsA A I q) = .determined .no := by
   obtain ⟨W, hW⟩ := hex
   have hy : ¬ PossibleAnsA A I q .yes := by
     rintro ⟨W', hW', h⟩; simp [answerOfA, (hall W' hW').1, (hall W' hW').2] at h
   have hn : PossibleAnsA A I q .no := ⟨W, hW, by simp [answerOfA, (hall W hW).1, (hall W hW).2]⟩
   have hi : ¬ PossibleAnsA A I q .inapplicable := by
     rintro ⟨W', hW', h⟩; simp [answerOfA, (hall W' hW').1, (hall W' hW').2] at h
-  unfold semanticAnswerA possSemA
+  unfold Verdict.ofPossible Poss.ofPossible
   simp [hy, hn, hi, Verdict.ofPoss]
 
 theorem ref0 {A : Atoms} {I : InputA} {W : World} (hW : AdmissibleA A I W) (h1 : 0 < I.nDesc)
@@ -117,7 +117,7 @@ theorem b_markerC : cellScopeC S Ib qGas = .unlisted [13] := by
 theorem b_yes {S' : Spec} (h : Spec.ListingExtension S S') :
     semanticAnswer { Ib with org := S'.org } qGas = .determined .yes := by
   rw [Organization.Atoms.semanticAnswer_eq]
-  show semanticAnswerA S'.org.atoms Ib.toA qGas = _
+  show Verdict.ofPossible (PossibleAnsA S'.org.atoms Ib.toA qGas) = _
   apply verdict_yes
   · exact ⟨world [some 10, some 13], world_admissible rfl rfl _ rfl (by decide)⟩
   · intro W hW
@@ -137,7 +137,7 @@ theorem b2_marker : S.cellScope Ib2 qTaut = .unlisted [13] := by decide
 
 theorem b2_yes (S' : Spec) : semanticAnswer { Ib2 with org := S'.org } qTaut = .determined .yes := by
   rw [Organization.Atoms.semanticAnswer_eq]
-  show semanticAnswerA S'.org.atoms Ib2.toA qTaut = _
+  show Verdict.ofPossible (PossibleAnsA S'.org.atoms Ib2.toA qTaut) = _
   apply verdict_yes
   · exact ⟨world [some 13], world_admissible rfl rfl _ rfl (by decide)⟩
   · intro W _
@@ -162,7 +162,7 @@ theorem c_markerC : cellScopeC S Ic qOr = .cellBlobs [3] := by
 theorem c_yes {S' : Spec} (h : Spec.ListingExtension S S') :
     semanticAnswer { Ic with org := S'.org } qOr = .determined .yes := by
   rw [Organization.Atoms.semanticAnswer_eq]
-  show semanticAnswerA S'.org.atoms Ic.toA qOr = _
+  show Verdict.ofPossible (PossibleAnsA S'.org.atoms Ic.toA qOr) = _
   apply verdict_yes
   · exact ⟨world [some 10], world_admissible rfl rfl _ rfl (by decide)⟩
   · intro W hW
@@ -197,7 +197,7 @@ theorem cell3_S2 : ¬ S2.org.atoms.constituent 3 10 := by
 theorem cell_verdict (S' : Spec) (hc : S'.org.atoms.constituent 3 10) :
     semanticAnswer { Ic with org := S'.org } qCell = .determined .yes := by
   rw [Organization.Atoms.semanticAnswer_eq]
-  show semanticAnswerA S'.org.atoms Ic.toA qCell = _
+  show Verdict.ofPossible (PossibleAnsA S'.org.atoms Ic.toA qCell) = _
   apply verdict_yes
   · exact ⟨world [some 10], world_admissible rfl rfl _ rfl (by decide)⟩
   · intro W hW
@@ -208,7 +208,7 @@ theorem cell_verdict (S' : Spec) (hc : S'.org.atoms.constituent 3 10) :
 theorem cell_verdict_no (S' : Spec) (hc : ¬ S'.org.atoms.constituent 3 10) :
     semanticAnswer { Ic with org := S'.org } qCell = .determined .no := by
   rw [Organization.Atoms.semanticAnswer_eq]
-  show semanticAnswerA S'.org.atoms Ic.toA qCell = _
+  show Verdict.ofPossible (PossibleAnsA S'.org.atoms Ic.toA qCell) = _
   apply verdict_no
   · exact ⟨world [some 10], world_admissible rfl rfl _ rfl (by decide)⟩
   · intro W hW

@@ -10,14 +10,17 @@ Research Lean, not adopted.  Cascade 1.0.1.
   (the statement of `B1B91.Ladder.fieldEq_q_iff_amalg`).
 * `Forces ι κ q 𝓘`: for every family (any `M`, any `Γ`, any `PreSurgery` with these readouts),
   field locality for `q`, every inside evidence in `𝓘` and every outside evidence implies `Amalg`.
-  That hypothesis is stated as the adopted `Cascade.Assembly.LocalAmalg S q 𝓘`, its pointwise form:
-  `B001.Local.fieldEqQ_class_iff_localAmalg` proves
-  `(∀ i ∈ 𝓘, ∀ o, FieldEqQ S q i o) ↔ LocalAmalg S q 𝓘`.
+  That hypothesis is stated as the adopted `Cascade.Assembly.LocalAmalg S q 𝓘`, the definition under
+  review.  That it is the record's hypothesis, written with the field equation
+  (`∀ i ∈ 𝓘, ∀ o, FieldEqQ S q i o`), is checked here and not taken from the reviewed file:
+  `forces_iff_fieldEq` unfolds `LocalAmalg` against this file's own unfolding of the field equation
+  (`fieldEqQ_iff`).  This file imports nothing of the reviewed development.
 * `CritRecord`: the criterion exactly as worded in item (4) of the record.
 * The corrected criterion is the same restricted to `x` whose ι-fibre has a second point; it is not a
   second definition but the right-hand side of `forces_iff`.
 
-Results: `forces_iff` (proved); `critRecord_not_necessary` (the record's wording fails:
+Results: `forces_iff` (proved), with `forces_iff_fieldEq` it is item (4) in the record's own wording;
+`critRecord_not_necessary` (the record's wording fails:
 forcing holds, the literal criterion does not); the dual criterion `forcesO_iff`
 (every inside evidence, restricted outside class 𝓞).
 -/
@@ -56,6 +59,30 @@ theorem fieldEqQ_iff {M : Type} {Γ : Set M} (S : PreSurgery Γ X Y I) (q : X �
 and every outside evidence (`LocalAmalg S q 𝓘`) implies amalgamation. -/
 def Forces (ι : X → I) (κ : Y → I) (q : X → A) (𝓘 : Set (X → Prop)) : Prop :=
   ∀ (M : Type) (Γ : Set M) (S : PreSurgery Γ X Y I), S.ι = ι → S.κ = κ → LocalAmalg S q 𝓘 → Amalg S
+
+/-- **The hypothesis of `Forces` is the record's**: forcing, stated with `LocalAmalg`, is forcing
+stated with the field equation for every inside evidence of the class and every outside evidence.
+The two hypotheses are compared here from the definition of `LocalAmalg` and `fieldEqQ_iff` above:
+an outside evidence is tested at the point evidences `· = S.out m'`. -/
+theorem forces_iff_fieldEq {ι : X → I} {κ : Y → I} {q : X → A} {𝓘 : Set (X → Prop)} :
+    Forces ι κ q 𝓘 ↔
+      ∀ (M : Type) (Γ : Set M) (S : PreSurgery Γ X Y I), S.ι = ι → S.κ = κ →
+        (∀ i ∈ 𝓘, ∀ o : Y → Prop, FieldEqQ S q i o) → Amalg S := by
+  have key : ∀ (M : Type) (Γ : Set M) (S : PreSurgery Γ X Y I),
+      (∀ i ∈ 𝓘, ∀ o : Y → Prop, FieldEqQ S q i o) ↔ LocalAmalg S q 𝓘 := by
+    intro M Γ S
+    constructor
+    · intro h m hm m' hm' he i hi hix
+      obtain ⟨m₃, hm₃, hi₃, ho₃, e⟩ :=
+        (fieldEqQ_iff S q i (fun y => y = S.out m')).1 (h i hi _) m' hm' rfl m hm hix he
+      exact ⟨m₃, hm₃, ho₃, hi₃, e⟩
+    · intro h i hi o
+      rw [fieldEqQ_iff]
+      intro m₁ hm₁ ho m₂ hm₂ hi₂ he
+      obtain ⟨m₃, hm₃, ho₃, hi₃, e⟩ := h m₂ hm₂ m₁ hm₁ he i hi hi₂
+      exact ⟨m₃, hm₃, hi₃, by rw [ho₃]; exact ho, e⟩
+  exact ⟨fun hF M Γ S hι hκ hL => hF M Γ S hι hκ ((key M Γ S).1 hL),
+    fun hF M Γ S hι hκ hL => hF M Γ S hι hκ ((key M Γ S).2 hL)⟩
 
 def Isolated (ι : X → I) (q : X → A) (𝓘 : Set (X → Prop)) (x : X) : Prop :=
   ∃ i ∈ 𝓘, i x ∧ ∀ x', ι x' = ι x → q x' = q x → i x' → x' = x

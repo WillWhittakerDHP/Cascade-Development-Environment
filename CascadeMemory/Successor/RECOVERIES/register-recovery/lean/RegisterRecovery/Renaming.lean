@@ -22,7 +22,7 @@ for a permutation `σ` of bearers, rename simultaneously
 
 Then meaning (`fsemA_ren`), joint admissibility (`admissibleA_ren`), the answer in each
 interpretation (`answerOfA_ren`), every possible answer (`possibleAnsA_ren`) and the semantic verdict
-(`semanticAnswerA_ren`) are invariant.  The full language is covered, including `refIs` and `exists_`,
+(`verdictA_ren`) are invariant.  The full language is covered, including `refIs` and `exists_`,
 because their bearer literals are renamed with everything else; this is exactly what the anonymous
 fragment cannot do.  Organizations are one supplier among others (`Organization.Supplier`); the
 organization instance needs the supplier of a renamed organization to be the renamed supplier, which
@@ -268,12 +268,9 @@ theorem possibleAnsA_ren (A : Atoms) (I : InputA) (q : Question) (a : Ans) :
 /-- **The semantic verdict is invariant under a simultaneous bearer renaming** of the supplier, the
 candidate referents, the bearer literals of constraints, laws and question, and the
 interpretations (Foundation Register XW-4, at the supplier-generic scope). -/
-theorem semanticAnswerA_ren (A : Atoms) (I : InputA) (q : Question) :
-    semanticAnswerA (Atoms.ren σ A) (InputA.ren σ I) (Question.ren σ q) = semanticAnswerA A I q := by
-  unfold semanticAnswerA possSemA
-  have e : ∀ a, (@decide (PossibleAnsA (Atoms.ren σ A) (InputA.ren σ I) (Question.ren σ q) a)
-      (Classical.propDecidable _)) = @decide (PossibleAnsA A I q a) (Classical.propDecidable _) :=
-    fun a => decide_eq_decide.mpr (possibleAnsA_ren σ A I q a)
-  rw [e .yes, e .no, e .inapplicable]
+theorem verdictA_ren (A : Atoms) (I : InputA) (q : Question) :
+    Verdict.ofPossible (PossibleAnsA (Atoms.ren σ A) (InputA.ren σ I) (Question.ren σ q)) =
+      Verdict.ofPossible (PossibleAnsA A I q) :=
+  Verdict.ofPossible_inj.2 (possibleAnsA_ren σ A I q)
 
 end RegisterRecovery

@@ -6,12 +6,12 @@ import Cascade.AskScoped
 
 `fsemA` (Cascade/Reference.lean) evaluates `.law i args` by looking up `L[i]?` and evaluating the body
 in `L.take i`: a law can call only laws of smaller index, and a law nobody calls is never evaluated.
-The release's locality theorem `Cascade.Reference.semanticAnswerA_congr` nevertheless asks for
+The release's locality theorem `Cascade.Reference.verdictA_congr` nevertheless asks for
 agreement at the keys of *every* law (`lawKeys I.laws`).  Here:
 
 * `A002.ckeys L φ` — the keys `φ` reads when law calls are followed exactly as `fsemA` follows them
   (positional lookup, then the prefix `L.take i`);
-* `A002.fsemA_congrC` / `A002.semanticAnswerA_congrC` — locality with these keys;
+* `A002.fsemA_congrC` / `A002.verdictA_congrC` — locality with these keys;
 * `A002.ckeys_subset`, `A002.relevantKeysC_subset` — the new key set is contained in the release's;
 * `A002.cellScopeC` — the listing marker computed from the sharpened keys, and its soundness
   `A002.listing_invariantC`, `A002.cellScopeC_listed_sound`;
@@ -236,21 +236,18 @@ theorem possibleAnsA_congrC {A A' : Atoms} {I : InputA} {q : Question}
     exact ⟨W, hW', he ▸ ha⟩
 
 /-- **Locality of the verdict, law calls followed**: agreement at the call-closed relevant keys, at the
-candidate bearers, gives the same verdict.  Sharpens `Cascade.Reference.semanticAnswerA_congr`
+candidate bearers, gives the same verdict.  Sharpens `Cascade.Reference.verdictA_congr`
 (`relevantKeysC_subset`). -/
-theorem semanticAnswerA_congrC {A A' : Atoms} {I : InputA} {q : Question}
+theorem verdictA_congrC {A A' : Atoms} {I : InputA} {q : Question}
     (h : ∀ k ∈ relevantKeysC I q, ∀ b ∈ I.candBearers, (A.holds k b ↔ A'.holds k b)) :
-    semanticAnswerA A I q = semanticAnswerA A' I q := by
-  have hp := possibleAnsA_congrC h
-  unfold semanticAnswerA possSemA
-  rw [decide_eq_decide.2 (hp .yes), decide_eq_decide.2 (hp .no),
-    decide_eq_decide.2 (hp .inapplicable)]
+    Verdict.ofPossible (PossibleAnsA A I q) = Verdict.ofPossible (PossibleAnsA A' I q) :=
+  Verdict.ofPossible_inj.2 (possibleAnsA_congrC h)
 
 /-- The release's theorem is the corollary with the larger key set. -/
 example {A A' : Atoms} {I : InputA} {q : Question}
     (h : ∀ k ∈ relevantKeys I q, ∀ b ∈ I.candBearers, (A.holds k b ↔ A'.holds k b)) :
-    semanticAnswerA A I q = semanticAnswerA A' I q :=
-  semanticAnswerA_congrC fun k hk b hb => h k (relevantKeysC_subset I q k hk) b hb
+    Verdict.ofPossible (PossibleAnsA A I q) = Verdict.ofPossible (PossibleAnsA A' I q) :=
+  verdictA_congrC fun k hk b hb => h k (relevantKeysC_subset I q k hk) b hb
 
 /-! ## The sharpened marker -/
 
@@ -262,7 +259,7 @@ theorem listing_invariantC {S S' : Spec} (h : Spec.ListingExtension S S') (I : I
     (hk : ∀ k ∈ relevantKeysC I.toA q, k.whole < S.classBlobBound) :
     semanticAnswer { I with org := S.org } q = semanticAnswer { I with org := S'.org } q := by
   rw [Organization.Atoms.semanticAnswer_eq, Organization.Atoms.semanticAnswer_eq]
-  exact semanticAnswerA_congrC (fun k hk' b hb' => h.holds_agree (hk k hk') (hb b hb'))
+  exact verdictA_congrC (fun k hk' b hb' => h.holds_agree (hk k hk') (hb b hb'))
 
 /-- Perspectives read, computed from the call-closed keys. -/
 def readPerspsC (I : Input) (q : Question) : List Nat :=

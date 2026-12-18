@@ -7,7 +7,7 @@ import Organization.Atoms
 Renaming the bearers in an organization's model `μ` renames its atom signature
 (`Org.atoms_ren`): constituency, membership in the ordered meaning, component constituency and
 reach are each read at the original bearer.  With `Organization.Atoms.semanticAnswer_eq` and
-`RegisterRecovery.semanticAnswerA_ren`, a simultaneous renaming of candidate referents, the
+`RegisterRecovery.verdictA_ren`, a simultaneous renaming of candidate referents, the
 organization's model, the bearer literals of constraints, laws and question, preserves the
 semantic verdict of Version N's declarative semantics (`semanticAnswer_ren`).  This is the
 statement Foundation Register XW-4 left as a paper argument.  Executable routes are not covered
@@ -91,7 +91,7 @@ question preserves Version N's semantic verdict. -/
 theorem semanticAnswer_ren (I : Input) (q : Question) :
     semanticAnswer (Input.ren σ I) (Question.ren σ q) = semanticAnswer I q := by
   rw [Organization.Atoms.semanticAnswer_eq, Organization.Atoms.semanticAnswer_eq, toA_ren]
-  show semanticAnswerA (Org.ren σ I.org).atoms _ _ = _
-  rw [Org.atoms_ren, semanticAnswerA_ren]
+  show Verdict.ofPossible (PossibleAnsA (Org.ren σ I.org).atoms _ _) = _
+  rw [Org.atoms_ren, verdictA_ren]
 
 end RegisterRecovery

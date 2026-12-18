@@ -118,7 +118,7 @@ theorem stable_iff_canonical (S : Spec) (I : Input) (q : Question)
   · intro h S' hS'
     rw [← h (assignOf S')]
     rw [Organization.Atoms.semanticAnswer_eq, Organization.Atoms.semanticAnswer_eq]
-    exact semanticAnswerA_congrC fun k hk' b hb => (ext_agree_canonical hS' I (hk k hk') hb).symm
+    exact verdictA_congrC fun k hk' b hb => (ext_agree_canonical hS' I (hk k hk') hb).symm
 
 /-! ## Finitely many assignments -/
 
@@ -184,7 +184,7 @@ theorem verdict_agree (S : Spec) (I : Input) (q : Question)
     semanticAnswer { I with org := (extend S (unlistedCands S I) α).org } q =
       semanticAnswer { I with org := (extend S (unlistedCands S I) β).org } q := by
   rw [Organization.Atoms.semanticAnswer_eq, Organization.Atoms.semanticAnswer_eq]
-  refine semanticAnswerA_congrC fun k hk' b hb => ?_
+  refine verdictA_congrC fun k hk' b hb => ?_
   have hkk : k.whole < (extend S (unlistedCands S I) α).classBlobBound := hk k hk'
   refine (holds_congr (S1 := extend S (unlistedCands S I) α) (S2 := extend S (unlistedCands S I) β)
     rfl rfl hkk ?_ ?_).symm
