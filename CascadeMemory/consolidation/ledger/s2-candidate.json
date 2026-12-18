@@ -4,8 +4,8 @@
  "branch": "claude/ce36-on-candidate",
  "base": "3f20db4e7d11a533a0b0b1b6c1541d7270272406",
  "foundation": {
-  "candidate": "WillWhittakerDHP/Cascade ac904a063afe1d0a2a0368c5d5a9343503c33a38",
-  "build_id": "portable-fc6ba8f61e8adb7c7b658981bf8d318d2bc67e264c4f56724a836f8b4254ceb3",
+  "candidate": "WillWhittakerDHP/Cascade 75d6f44378cd80608e25fe5ccaa418c00b6d8323",
+  "build_id": "portable-2ddee9377aa336fcd7866c4ee1d4f35a5c0d49d7bf56d42306217d668e781ba9",
   "rounds": [
    {
     "candidate": "WillWhittakerDHP/Cascade cdcd895dfac99505ea1ae8ad4123fd412a246802",
@@ -15,6 +15,11 @@
     "candidate": "WillWhittakerDHP/Cascade ac904a063afe1d0a2a0368c5d5a9343503c33a38 (cdcd895d with the shared walks and the common syntax)",
     "build_id": "portable-fc6ba8f61e8adb7c7b658981bf8d318d2bc67e264c4f56724a836f8b4254ceb3",
     "tree": "0f04f9f1: the first round's head 2d4cc5b3 merged with PR #463 at f53ecb8bba03cd66312a2e0c2a62851bad5f20ad"
+   },
+   {
+    "candidate": "WillWhittakerDHP/Cascade 75d6f44378cd80608e25fe5ccaa418c00b6d8323 (cdcd895d with the shared walks, the common syntax, one verdict of an answer set, Language.subsets as List.sublists', the relaxed section adopted, TwoLoops.struct_P deleted)",
+    "build_id": "portable-2ddee9377aa336fcd7866c4ee1d4f35a5c0d49d7bf56d42306217d668e781ba9",
+    "tree": "d927a78b: the second round's head 89a16354 merged with PR #463 at a83548d57ae13d3ea9997f5601fd029d7f67a269, plus ledger/s2-f-verdict.json"
    }
   ]
  },
@@ -493,43 +498,6 @@
    "commit": null
   },
   {
-   "family": "E-40c420988871a1ac",
-   "class": "equivalence_proof",
-   "decision": "merged",
-   "scope": "unconditional",
-   "survivor": {
-    "name": "Cascade.Assembly.LocalAmalg",
-    "file": "NATIVE/LEAN/Cascade/Assembly.lean"
-   },
-   "deleted": [
-    {
-     "name": "CriticB001.Loc",
-     "file": "CascadeMemory/Successor/CriticB001/Forcing.lean",
-     "kind": "definition"
-    }
-   ],
-   "bridges_deleted": [],
-   "retained": [
-    {
-     "name": "B001.Local.fieldEqQ_class_iff_localAmalg",
-     "why": "the theorem that field locality over an inside class and every outside evidence, written out, is LocalAmalg; its left side is the field equation itself, not a second name"
-    },
-    {
-     "name": "CriticB001.LocO",
-     "why": "the dual hypothesis (every inside evidence, outside class 𝓞), not LocalAmalg of S at any argument. At the identity question it is LocalAmalg (swapS S) (fun _ => ()) 𝓞 by B001.Local.fieldEqQ_dual_iff, where swapS is a research definition; for a general question no theorem of the tree states it, and stating it would be new. The finder does not report it."
-    },
-    {
-     "name": "CriticB001.fieldEqQ_iff",
-     "why": "still used by forcesO_iff"
-    }
-   ],
-   "callers_rewritten": {
-    "CascadeMemory/Successor/CriticB001/Forcing.lean": 3
-   },
-   "why": "Replaces this ledger's first-round decision (justified difference), on the Owner's rule that a technical variant is a case of one construction. CriticB001.Loc S q 𝓘 was ∀ i ∈ 𝓘, ∀ o, FieldEqQ S q i o, and B001.Local.fieldEqQ_class_iff_localAmalg proves that equal to Cascade.Assembly.LocalAmalg S q 𝓘 at the same three arguments with no condition, so Loc is LocalAmalg and is deleted. Forces is stated on LocalAmalg; the two halves of forces_iff read its pointwise form directly and are shorter. What the first round kept it for is not a loss of mathematics: the critic's forces_iff used to pass through the critic's own unfolding of the field equation, and now the step from the record's wording (field locality) to the hypothesis is the cited theorem of Research/B001/LocalAmalg.lean, which the critic file names in its header and does not import.",
-   "commit": "be1fd8f5"
-  },
-  {
    "family": "X-s2-walk-names",
    "class": "rename",
    "decision": "merged",
@@ -569,6 +537,547 @@
    "retained": [],
    "callers_rewritten": {},
    "why": "Carried from E-a818ba372faaacb9 (this ledger, first round; before that E-4ed0f4c11c6c0e12, p2-foundation), the same two members under a new id after the candidate's walk and syntax changes. The reason stands: specification/implementation. Combined.Public.prepareW is Prep.prepare with the polynomial counted validity check wfC in place of the definitional checkWF; wfC_val is the connecting proof. prepare is the specification the preparation theorems are about; prepareW is the program whose cost is bounded.",
+   "commit": null
+  },
+  {
+   "family": "O-40c952ca6ca14a35",
+   "class": "generalisation",
+   "decision": "merged",
+   "scope": "unconditional",
+   "survivor": {
+    "name": "Organization.Redescription.Gen.RelSection (each deleted declaration is the adopted one of the same name in namespace Organization.Redescription.Gen; `survivor` on each row)",
+    "file": "NATIVE/LEAN/Organization/Redescription.lean"
+   },
+   "deleted": [
+    {
+     "name": "Research.A003.RelaxedSection.RelSection",
+     "file": "CascadeMemory/Successor/Research/A003/RelaxedSection.lean",
+     "kind": "structure",
+     "survivor": "Organization.Redescription.Gen.RelSection"
+    },
+    {
+     "name": "Research.A003.RelaxedSection.ofSection",
+     "file": "CascadeMemory/Successor/Research/A003/RelaxedSection.lean",
+     "kind": "definition",
+     "survivor": "Organization.Redescription.Gen.RelSection.ofSection"
+    },
+    {
+     "name": "Research.A003.RelaxedSection.extras_point_auto",
+     "file": "CascadeMemory/Successor/Research/A003/RelaxedSection.lean",
+     "kind": "theorem",
+     "survivor": "Organization.Redescription.Gen.RelSection.extras_point_auto"
+    },
+    {
+     "name": "Research.A003.RelaxedSection.relSectionB",
+     "file": "CascadeMemory/Successor/Research/A003/RelaxedSection.lean",
+     "kind": "definition",
+     "survivor": "Organization.Redescription.Gen.relSectionB"
+    },
+    {
+     "name": "Research.A003.RelaxedSection.RelSection.ofCheck",
+     "file": "CascadeMemory/Successor/Research/A003/RelaxedSection.lean",
+     "kind": "definition",
+     "survivor": "Organization.Redescription.Gen.RelSection.ofCheck"
+    },
+    {
+     "name": "Research.A003.RelaxedSection.RelSection.pinned",
+     "file": "CascadeMemory/Successor/Research/A003/RelaxedSection.lean",
+     "kind": "definition",
+     "survivor": "Organization.Redescription.Gen.RelSection.pinned"
+    },
+    {
+     "name": "Research.A003.RelaxedSection.RelSection.shiftM",
+     "file": "CascadeMemory/Successor/Research/A003/RelaxedSection.lean",
+     "kind": "definition",
+     "survivor": "Organization.Redescription.Gen.RelSection.shiftM"
+    },
+    {
+     "name": "Research.A003.RelaxedSection.RelSection.ρ",
+     "file": "CascadeMemory/Successor/Research/A003/RelaxedSection.lean",
+     "kind": "definition",
+     "survivor": "Organization.Redescription.Gen.RelSection.ρ"
+    },
+    {
+     "name": "Research.A003.RelaxedSection.RelSection.ι",
+     "file": "CascadeMemory/Successor/Research/A003/RelaxedSection.lean",
+     "kind": "definition",
+     "survivor": "Organization.Redescription.Gen.RelSection.ι"
+    },
+    {
+     "name": "Research.A003.RelaxedSection.RelSection.G'",
+     "file": "CascadeMemory/Successor/Research/A003/RelaxedSection.lean",
+     "kind": "definition",
+     "survivor": "Organization.Redescription.Gen.RelSection.G'"
+    },
+    {
+     "name": "Research.A003.RelaxedSection.RelSection.F",
+     "file": "CascadeMemory/Successor/Research/A003/RelaxedSection.lean",
+     "kind": "definition",
+     "survivor": "Organization.Redescription.Gen.RelSection.F"
+    },
+    {
+     "name": "Research.A003.RelaxedSection.RelSection.leafOf",
+     "file": "CascadeMemory/Successor/Research/A003/RelaxedSection.lean",
+     "kind": "definition",
+     "survivor": "Organization.Redescription.Gen.RelSection.leafOf"
+    },
+    {
+     "name": "Research.A003.RelaxedSection.RelSection.lift",
+     "file": "CascadeMemory/Successor/Research/A003/RelaxedSection.lean",
+     "kind": "definition",
+     "survivor": "Organization.Redescription.Gen.RelSection.lift"
+    },
+    {
+     "name": "Research.A003.RelaxedSection.RelSection.renameOK",
+     "file": "CascadeMemory/Successor/Research/A003/RelaxedSection.lean",
+     "kind": "theorem",
+     "survivor": "Organization.Redescription.Gen.RelSection.renameOK"
+    },
+    {
+     "name": "Research.A003.RelaxedSection.RelSection.G'_completes",
+     "file": "CascadeMemory/Successor/Research/A003/RelaxedSection.lean",
+     "kind": "theorem",
+     "survivor": "Organization.Redescription.Gen.RelSection.G'_completes"
+    },
+    {
+     "name": "Research.A003.RelaxedSection.RelSection.G'_point_extra",
+     "file": "CascadeMemory/Successor/Research/A003/RelaxedSection.lean",
+     "kind": "theorem",
+     "survivor": "Organization.Redescription.Gen.RelSection.G'_point_extra"
+    },
+    {
+     "name": "Research.A003.RelaxedSection.RelSection.extras_lt_F",
+     "file": "CascadeMemory/Successor/Research/A003/RelaxedSection.lean",
+     "kind": "theorem",
+     "survivor": "Organization.Redescription.Gen.RelSection.extras_lt_F"
+    },
+    {
+     "name": "Research.A003.RelaxedSection.RelSection.G'_lt_F",
+     "file": "CascadeMemory/Successor/Research/A003/RelaxedSection.lean",
+     "kind": "theorem",
+     "survivor": "Organization.Redescription.Gen.RelSection.G'_lt_F"
+    },
+    {
+     "name": "Research.A003.RelaxedSection.RelSection.lift_owner_old",
+     "file": "CascadeMemory/Successor/Research/A003/RelaxedSection.lean",
+     "kind": "theorem",
+     "survivor": "Organization.Redescription.Gen.RelSection.lift_owner_old"
+    },
+    {
+     "name": "Research.A003.RelaxedSection.RelSection.lift_owner_extra",
+     "file": "CascadeMemory/Successor/Research/A003/RelaxedSection.lean",
+     "kind": "theorem",
+     "survivor": "Organization.Redescription.Gen.RelSection.lift_owner_extra"
+    },
+    {
+     "name": "Research.A003.RelaxedSection.RelSection.lift_completes",
+     "file": "CascadeMemory/Successor/Research/A003/RelaxedSection.lean",
+     "kind": "theorem",
+     "survivor": "Organization.Redescription.Gen.RelSection.lift_completes"
+    },
+    {
+     "name": "Research.A003.RelaxedSection.RelSection.coarsen_lift_owner",
+     "file": "CascadeMemory/Successor/Research/A003/RelaxedSection.lean",
+     "kind": "theorem",
+     "survivor": "Organization.Redescription.Gen.RelSection.coarsen_lift_owner"
+    },
+    {
+     "name": "Research.A003.RelaxedSection.RelSection.route_conservative",
+     "file": "CascadeMemory/Successor/Research/A003/RelaxedSection.lean",
+     "kind": "theorem",
+     "survivor": "Organization.Redescription.Gen.RelSection.route_conservative"
+    },
+    {
+     "name": "Research.A003.RelaxedSection.RelSection.jointConservative",
+     "file": "CascadeMemory/Successor/Research/A003/RelaxedSection.lean",
+     "kind": "theorem",
+     "survivor": "Organization.Redescription.Gen.RelSection.jointConservative"
+    }
+   ],
+   "bridges_deleted": [
+    {
+     "name": "(example in Research/A003/RelaxedSection.lean) JointConservative K from a Section",
+     "file": "CascadeMemory/Successor/Research/A003/RelaxedSection.lean",
+     "why": "it restated the release's Section.jointConservative through the relaxation; the candidate deletes that theorem for (RelSection.ofSection Sc).jointConservative, which is the example's own term"
+    },
+    {
+     "name": "(example in Research/A003/RelaxedSection.lean) JointConservative WithoutSection.K",
+     "file": "CascadeMemory/Successor/Research/A003/RelaxedSection.lean",
+     "why": "RS.jointConservative at the deleted research RS; the adopted WithoutSection.jointConservative keeps its direct proof and the candidate's ledger records that it is also relSection.jointConservative"
+    }
+   ],
+   "retained": [
+    {
+     "name": "Research.A003.RelaxedSection.Settle (Pc, Pf, wd, K, RS, nine_points, Pf_holder, no_section, jointConservative, G9, G9_completes, G9_lift)",
+     "why": "distinct mathematics: the boundary case in which the side premise extras_point is used (a point extra that is also a coarse point, and a coarse completion that already holds its leaf). The candidate does not carry it. Stated with the adopted names; the file is now 85 lines (was 402)."
+    }
+   ],
+   "callers_rewritten": {
+    "CascadeMemory/Successor/Research/A003/RelaxedSection.lean": 2,
+    "CascadeMemory/Successor/Research/A003/Bipartite.lean": 3
+   },
+   "why": "The research side of the candidate's merge (ledger/s2-f-verdict.json, O-40c952ca6ca14a35, commit d33897b): the relaxed section, its certificate, its lift and the joint conservativity it gives were moved into Organization/Redescription.lean and Organization/Redescription/Joint.lean, so the research copy is deleted and its two users state their results on the adopted names. Research/A003/Bipartite.lean now imports Organization.Redescription.Joint and no research file for it (no_relSection, no_section and joint_without_relSection are about the adopted RelSection); Research/A003Critic/Sharp.lean needed no edit. The whole-tree build against 75d6f443 had failed in Bipartite.lean on the ambiguous name RelSection.",
+   "commit": "f872b3a5"
+  },
+  {
+   "family": "X-s2-relsection-lt-fresh",
+   "class": "duplicate_statement",
+   "decision": "merged",
+   "scope": "unconditional",
+   "survivor": {
+    "name": "Organization.Redescription.lt_fresh_of_mem",
+    "file": "NATIVE/LEAN/Organization/Redescription.lean"
+   },
+   "deleted": [
+    {
+     "name": "Research.A003.RelaxedSection.RelSection.lt_fresh'",
+     "file": "CascadeMemory/Successor/Research/A003/RelaxedSection.lean",
+     "kind": "theorem"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {},
+   "why": "Part of O-40c952ca6ca14a35 (this ledger): the research file's own `a ∈ G.leaves → a < fresh G`; the candidate states it once as lt_fresh_of_mem. The research side of the candidate's merge (ledger/s2-f-verdict.json, O-40c952ca6ca14a35, commit d33897b): the relaxed section, its certificate, its lift and the joint conservativity it gives were moved into Organization/Redescription.lean and Organization/Redescription/Joint.lean, so the research copy is deleted and its two users state their results on the adopted names. Research/A003/Bipartite.lean now imports Organization.Redescription.Joint and no research file for it (no_relSection, no_section and joint_without_relSection are about the adopted RelSection); Research/A003Critic/Sharp.lean needed no edit. The whole-tree build against 75d6f443 had failed in Bipartite.lean on the ambiguous name RelSection.",
+   "commit": "f872b3a5"
+  },
+  {
+   "family": "X-s2-relsection-without-section",
+   "class": "definitional_copy",
+   "decision": "merged",
+   "scope": "unconditional",
+   "survivor": {
+    "name": "Organization.Redescription.Joint.WithoutSection.relSection",
+    "file": "NATIVE/LEAN/Organization/Redescription/Joint.lean"
+   },
+   "deleted": [
+    {
+     "name": "Research.A003.RelaxedSection.WithoutSection.RS",
+     "file": "CascadeMemory/Successor/Research/A003/RelaxedSection.lean",
+     "kind": "definition"
+    },
+    {
+     "name": "Research.A003.RelaxedSection.WithoutSection.RS_extras",
+     "file": "CascadeMemory/Successor/Research/A003/RelaxedSection.lean",
+     "kind": "theorem",
+     "note": "`RS.extras = [9]` by rfl, no user; it holds of the survivor by rfl"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {},
+   "why": "Part of O-40c952ca6ca14a35 (this ledger): the relaxed section of WithoutSection.K, `RelSection.ofCheck K id [9]`, is the candidate's relSection. The research side of the candidate's merge (ledger/s2-f-verdict.json, O-40c952ca6ca14a35, commit d33897b): the relaxed section, its certificate, its lift and the joint conservativity it gives were moved into Organization/Redescription.lean and Organization/Redescription/Joint.lean, so the research copy is deleted and its two users state their results on the adopted names. Research/A003/Bipartite.lean now imports Organization.Redescription.Joint and no research file for it (no_relSection, no_section and joint_without_relSection are about the adopted RelSection); Research/A003Critic/Sharp.lean needed no edit. The whole-tree build against 75d6f443 had failed in Bipartite.lean on the ambiguous name RelSection.",
+   "commit": "f872b3a5"
+  },
+  {
+   "family": "X-s2-relsection-relaxed-strict",
+   "class": "duplicate_statement",
+   "decision": "merged",
+   "scope": "unconditional",
+   "survivor": {
+    "name": "Organization.Redescription.Joint.WithoutSection.relaxed_strict",
+    "file": "NATIVE/LEAN/Organization/Redescription/Joint.lean"
+   },
+   "deleted": [
+    {
+     "name": "Research.A003.RelaxedSection.WithoutSection.relaxed_strict",
+     "file": "CascadeMemory/Successor/Research/A003/RelaxedSection.lean",
+     "kind": "theorem"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {},
+   "why": "Part of O-40c952ca6ca14a35 (this ledger): the same statement, now the candidate's. The research side of the candidate's merge (ledger/s2-f-verdict.json, O-40c952ca6ca14a35, commit d33897b): the relaxed section, its certificate, its lift and the joint conservativity it gives were moved into Organization/Redescription.lean and Organization/Redescription/Joint.lean, so the research copy is deleted and its two users state their results on the adopted names. Research/A003/Bipartite.lean now imports Organization.Redescription.Joint and no research file for it (no_relSection, no_section and joint_without_relSection are about the adopted RelSection); Research/A003Critic/Sharp.lean needed no edit. The whole-tree build against 75d6f443 had failed in Bipartite.lean on the ambiguous name RelSection.",
+   "commit": "f872b3a5"
+  },
+  {
+   "family": "X-s2-verdict-poss",
+   "class": "definitional_copy",
+   "decision": "merged",
+   "scope": "unconditional",
+   "survivor": {
+    "name": "Cascade.Poss.ofPossible",
+    "file": "NATIVE/LEAN/Cascade/Verdict.lean"
+   },
+   "deleted": [
+    {
+     "name": "PlacedExists.possWhere",
+     "file": "CascadeMemory/Successor/COMMISSIONS/CE-02/preserved/formal-placed-exists/Research/PlacedExists.lean",
+     "kind": "definition",
+     "at": "PossibleAnsWhere R 𝒜 I q"
+    },
+    {
+     "name": "B1A06.ScopeConverse.possOf",
+     "file": "CascadeMemory/Successor/Research/B1A06/ScopeInstances.lean",
+     "kind": "definition",
+     "at": "· ∈ X"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {
+    "CascadeMemory/Successor/COMMISSIONS/CE-02/preserved/formal-placed-exists/Research/PlacedExists.lean": 19,
+    "CascadeMemory/Successor/Research/B1A06/ScopeInstances.lean": 4,
+    "CascadeMemory/Successor/Research/B1A06F1/RelationalConverse.lean": 2
+   },
+   "why": "The candidate makes `Verdict.ofPossible P := Verdict.ofPoss (Poss.ofPossible P)` the one verdict of a set of answers. Three research files built the same Poss by hand from three decides: PlacedExists at PossibleAnsWhere (named by ledger/s2-f-verdict.json), B1A06.ScopeConverse.possOf at membership in a set of answers (not named there; found while moving ScopeInstances.lean, whose supplied catalogue compared it with the deleted semanticAnswerOver), and A005.Transfer.semanticAnswerA_eq_of_poss, a research statement of Verdict.ofPossible_inj at PossibleAnsA. Each is deleted and its users state the adopted construction: both catalogues of ScopeInstances.lean encode a field by `Verdict.ofPossible (· ∈ X)` with injectivity `Set.ext (Verdict.ofPossible_inj.1 h)`; the relational catalogue's last step is still `rfl`. PlacedExists.PossibleAnsWhere stays (ledger/s2-f-verdict.json records it against PossibleAnsOver as a justified difference). The finder reported none of these as a family: they were not copies of an adopted body before this candidate.",
+   "commit": "f872b3a5"
+  },
+  {
+   "family": "X-s2-verdict-def",
+   "class": "definitional_copy",
+   "decision": "merged",
+   "scope": "unconditional",
+   "survivor": {
+    "name": "Cascade.Verdict.ofPossible",
+    "file": "NATIVE/LEAN/Cascade/Verdict.lean"
+   },
+   "deleted": [
+    {
+     "name": "PlacedExists.semanticAnswerWhere",
+     "file": "CascadeMemory/Successor/COMMISSIONS/CE-02/preserved/formal-placed-exists/Research/PlacedExists.lean",
+     "kind": "definition",
+     "at": "PossibleAnsWhere R 𝒜 I q"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {},
+   "why": "The candidate makes `Verdict.ofPossible P := Verdict.ofPoss (Poss.ofPossible P)` the one verdict of a set of answers. Three research files built the same Poss by hand from three decides: PlacedExists at PossibleAnsWhere (named by ledger/s2-f-verdict.json), B1A06.ScopeConverse.possOf at membership in a set of answers (not named there; found while moving ScopeInstances.lean, whose supplied catalogue compared it with the deleted semanticAnswerOver), and A005.Transfer.semanticAnswerA_eq_of_poss, a research statement of Verdict.ofPossible_inj at PossibleAnsA. Each is deleted and its users state the adopted construction: both catalogues of ScopeInstances.lean encode a field by `Verdict.ofPossible (· ∈ X)` with injectivity `Set.ext (Verdict.ofPossible_inj.1 h)`; the relational catalogue's last step is still `rfl`. PlacedExists.PossibleAnsWhere stays (ledger/s2-f-verdict.json records it against PossibleAnsOver as a justified difference). The finder reported none of these as a family: they were not copies of an adopted body before this candidate.",
+   "commit": "f872b3a5"
+  },
+  {
+   "family": "X-s2-verdict-has",
+   "class": "duplicate_statement",
+   "decision": "merged",
+   "scope": "unconditional",
+   "survivor": {
+    "name": "Cascade.Poss.ofPossible_has",
+    "file": "NATIVE/LEAN/Cascade/Verdict.lean"
+   },
+   "deleted": [
+    {
+     "name": "PlacedExists.possWhere_has",
+     "file": "CascadeMemory/Successor/COMMISSIONS/CE-02/preserved/formal-placed-exists/Research/PlacedExists.lean",
+     "kind": "theorem"
+    },
+    {
+     "name": "B1A06.ScopeConverse.possOf_has",
+     "file": "CascadeMemory/Successor/Research/B1A06/ScopeInstances.lean",
+     "kind": "theorem"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {},
+   "why": "The candidate makes `Verdict.ofPossible P := Verdict.ofPoss (Poss.ofPossible P)` the one verdict of a set of answers. Three research files built the same Poss by hand from three decides: PlacedExists at PossibleAnsWhere (named by ledger/s2-f-verdict.json), B1A06.ScopeConverse.possOf at membership in a set of answers (not named there; found while moving ScopeInstances.lean, whose supplied catalogue compared it with the deleted semanticAnswerOver), and A005.Transfer.semanticAnswerA_eq_of_poss, a research statement of Verdict.ofPossible_inj at PossibleAnsA. Each is deleted and its users state the adopted construction: both catalogues of ScopeInstances.lean encode a field by `Verdict.ofPossible (· ∈ X)` with injectivity `Set.ext (Verdict.ofPossible_inj.1 h)`; the relational catalogue's last step is still `rfl`. PlacedExists.PossibleAnsWhere stays (ledger/s2-f-verdict.json records it against PossibleAnsOver as a justified difference). The finder reported none of these as a family: they were not copies of an adopted body before this candidate.",
+   "commit": "f872b3a5"
+  },
+  {
+   "family": "X-s2-verdict-inj",
+   "class": "duplicate_statement",
+   "decision": "merged",
+   "scope": "unconditional",
+   "survivor": {
+    "name": "Cascade.Verdict.ofPossible_inj",
+    "file": "NATIVE/LEAN/Cascade/Verdict.lean"
+   },
+   "deleted": [
+    {
+     "name": "B1A06.ScopeConverse.ofPoss_possOf_inj",
+     "file": "CascadeMemory/Successor/Research/B1A06/ScopeInstances.lean",
+     "kind": "theorem",
+     "note": "with Set.ext, for two sets of answers"
+    },
+    {
+     "name": "A005.Transfer.semanticAnswerA_eq_of_poss",
+     "file": "CascadeMemory/Successor/Research/A005/Transfer.lean",
+     "kind": "theorem"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {
+    "CascadeMemory/Successor/Research/A005/Transfer.lean": 7
+   },
+   "why": "The candidate makes `Verdict.ofPossible P := Verdict.ofPoss (Poss.ofPossible P)` the one verdict of a set of answers. Three research files built the same Poss by hand from three decides: PlacedExists at PossibleAnsWhere (named by ledger/s2-f-verdict.json), B1A06.ScopeConverse.possOf at membership in a set of answers (not named there; found while moving ScopeInstances.lean, whose supplied catalogue compared it with the deleted semanticAnswerOver), and A005.Transfer.semanticAnswerA_eq_of_poss, a research statement of Verdict.ofPossible_inj at PossibleAnsA. Each is deleted and its users state the adopted construction: both catalogues of ScopeInstances.lean encode a field by `Verdict.ofPossible (· ∈ X)` with injectivity `Set.ext (Verdict.ofPossible_inj.1 h)`; the relational catalogue's last step is still `rfl`. PlacedExists.PossibleAnsWhere stays (ledger/s2-f-verdict.json records it against PossibleAnsOver as a justified difference). The finder reported none of these as a family: they were not copies of an adopted body before this candidate.",
+   "commit": "f872b3a5"
+  },
+  {
+   "family": "X-s2-verdict-name-congrC",
+   "class": "rename",
+   "decision": "merged",
+   "scope": "unconditional",
+   "survivor": {
+    "name": "A002.verdictA_congrC",
+    "file": "CascadeMemory/Successor/Research/A002/CallLocality.lean"
+   },
+   "deleted": [
+    {
+     "name": "A002.semanticAnswerA_congrC",
+     "file": "CascadeMemory/Successor/Research/A002/CallLocality.lean",
+     "kind": "theorem"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {
+    "CascadeMemory/Successor/Research/A002/CallLocality.lean": 6,
+    "CascadeMemory/Successor/Research/A002/Prefix.lean": 4,
+    "CascadeMemory/Successor/Research/A002/Exact.lean": 2
+   },
+   "why": "Rename only, after the candidate's own renames (Reference.semanticAnswerA_congr is verdictA_congr, Supplied.run_eq_semanticAnswerA is run_eq_verdictA): four research theorems were named after Cascade.Reference.semanticAnswerA or the research semanticAnswerWhere, which no longer exist. Each is stated on `Verdict.ofPossible` of its predicate and proved by Verdict.ofPossible_inj from the research theorem about possible answers it already rested on (possibleAnsA_congrC, possibleAnsA_ren, the supplier-free transfer, rule_conservative); the old proofs compared three decides.",
+   "commit": "f872b3a5"
+  },
+  {
+   "family": "X-s2-verdict-name-ren",
+   "class": "rename",
+   "decision": "merged",
+   "scope": "unconditional",
+   "survivor": {
+    "name": "RegisterRecovery.verdictA_ren",
+    "file": "CascadeMemory/Successor/RECOVERIES/register-recovery/lean/RegisterRecovery/Renaming.lean"
+   },
+   "deleted": [
+    {
+     "name": "RegisterRecovery.semanticAnswerA_ren",
+     "file": "CascadeMemory/Successor/RECOVERIES/register-recovery/lean/RegisterRecovery/Renaming.lean",
+     "kind": "theorem"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {
+    "CascadeMemory/Successor/RECOVERIES/register-recovery/lean/RegisterRecovery/Renaming.lean": 2,
+    "CascadeMemory/Successor/RECOVERIES/register-recovery/lean/RegisterRecovery/RenamingOrg.lean": 2
+   },
+   "why": "Rename only, after the candidate's own renames (Reference.semanticAnswerA_congr is verdictA_congr, Supplied.run_eq_semanticAnswerA is run_eq_verdictA): four research theorems were named after Cascade.Reference.semanticAnswerA or the research semanticAnswerWhere, which no longer exist. Each is stated on `Verdict.ofPossible` of its predicate and proved by Verdict.ofPossible_inj from the research theorem about possible answers it already rested on (possibleAnsA_congrC, possibleAnsA_ren, the supplier-free transfer, rule_conservative); the old proofs compared three decides.",
+   "commit": "f872b3a5"
+  },
+  {
+   "family": "X-s2-verdict-name-supplier-free",
+   "class": "rename",
+   "decision": "merged",
+   "scope": "unconditional",
+   "survivor": {
+    "name": "A005.Transfer.verdictA_supplier_free",
+    "file": "CascadeMemory/Successor/Research/A005/Transfer.lean"
+   },
+   "deleted": [
+    {
+     "name": "A005.Transfer.semanticAnswerA_supplier_free",
+     "file": "CascadeMemory/Successor/Research/A005/Transfer.lean",
+     "kind": "theorem"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {},
+   "why": "Rename only, after the candidate's own renames (Reference.semanticAnswerA_congr is verdictA_congr, Supplied.run_eq_semanticAnswerA is run_eq_verdictA): four research theorems were named after Cascade.Reference.semanticAnswerA or the research semanticAnswerWhere, which no longer exist. Each is stated on `Verdict.ofPossible` of its predicate and proved by Verdict.ofPossible_inj from the research theorem about possible answers it already rested on (possibleAnsA_congrC, possibleAnsA_ren, the supplier-free transfer, rule_conservative); the old proofs compared three decides.",
+   "commit": "f872b3a5"
+  },
+  {
+   "family": "X-s2-verdict-name-rule-eq",
+   "class": "rename",
+   "decision": "merged",
+   "scope": "unconditional",
+   "survivor": {
+    "name": "PlacedExists.verdictWhere_rule_eq",
+    "file": "CascadeMemory/Successor/COMMISSIONS/CE-02/preserved/formal-placed-exists/Research/PlacedExists.lean"
+   },
+   "deleted": [
+    {
+     "name": "PlacedExists.semanticAnswerWhere_rule_eq",
+     "file": "CascadeMemory/Successor/COMMISSIONS/CE-02/preserved/formal-placed-exists/Research/PlacedExists.lean",
+     "kind": "theorem"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {},
+   "why": "Rename only, after the candidate's own renames (Reference.semanticAnswerA_congr is verdictA_congr, Supplied.run_eq_semanticAnswerA is run_eq_verdictA): four research theorems were named after Cascade.Reference.semanticAnswerA or the research semanticAnswerWhere, which no longer exist. Each is stated on `Verdict.ofPossible` of its predicate and proved by Verdict.ofPossible_inj from the research theorem about possible answers it already rested on (possibleAnsA_congrC, possibleAnsA_ren, the supplier-free transfer, rule_conservative); the old proofs compared three decides.",
+   "commit": "f872b3a5"
+  },
+  {
+   "family": "E-40c420988871a1ac",
+   "class": "equivalence_proof",
+   "decision": "merged",
+   "scope": "unconditional",
+   "survivor": {
+    "name": "Cascade.Assembly.LocalAmalg",
+    "file": "NATIVE/LEAN/Cascade/Assembly.lean"
+   },
+   "deleted": [
+    {
+     "name": "CriticB001.Loc",
+     "file": "CascadeMemory/Successor/CriticB001/Forcing.lean",
+     "kind": "definition"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [
+    {
+     "name": "B001.Local.fieldEqQ_class_iff_localAmalg",
+     "why": "the theorem that field locality over an inside class and every outside evidence, written out, is LocalAmalg; its left side is the field equation itself, not a second name"
+    },
+    {
+     "name": "CriticB001.LocO",
+     "why": "the dual hypothesis (every inside evidence, outside class 𝓞), not LocalAmalg of S at any argument. At the identity question it is LocalAmalg (swapS S) (fun _ => ()) 𝓞 by B001.Local.fieldEqQ_dual_iff, where swapS is a research definition; for a general question no theorem of the tree states it, and stating it would be new. The finder does not report it."
+    },
+    {
+     "name": "CriticB001.fieldEqQ_iff",
+     "why": "still used by forcesO_iff"
+    },
+    {
+     "name": "CriticB001.forces_iff_fieldEq",
+     "why": "added in the third round (the lead's item 2): Forces, stated on LocalAmalg, is forcing stated with the field equation for every inside evidence of the class and every outside evidence. Proved in the critic's file from the definition of LocalAmalg and the critic's own fieldEqQ_iff; the file imports Cascade.Assembly and Mathlib only."
+    }
+   ],
+   "callers_rewritten": {
+    "CascadeMemory/Successor/CriticB001/Forcing.lean": 6
+   },
+   "why": "Replaces this ledger's first-round decision (justified difference), on the Owner's rule that a technical variant is a case of one construction. CriticB001.Loc S q 𝓘 was ∀ i ∈ 𝓘, ∀ o, FieldEqQ S q i o, and B001.Local.fieldEqQ_class_iff_localAmalg proves that equal to Cascade.Assembly.LocalAmalg S q 𝓘 at the same three arguments with no condition, so Loc is LocalAmalg and is deleted. Forces is stated on LocalAmalg; the two halves of forces_iff read its pointwise form directly and are shorter. What the first round kept it for is not a loss of mathematics: the critic's forces_iff used to pass through the critic's own unfolding of the field equation, and now the step from the record's wording (field locality) to the hypothesis is the cited theorem of Research/B001/LocalAmalg.lean, which the critic file names in its header and does not import.  Third round: the definition stays deleted and the critic's independence is restored in its own file, not by reversing the merge. forces_iff was already proved by the critic's direct reading of LocalAmalg; what the second round had given up was the check that LocalAmalg is the record's hypothesis, which the header then took from B001.Local.fieldEqQ_class_iff_localAmalg. forces_iff_fieldEq now proves that step here (an outside evidence is tested at the point evidences `· = S.out m'`), so forces_iff with it is item (4) in the record's wording and nothing in the file rests on the reviewed development. The comparison of the two hypotheses is an inner step of that proof, not a second named statement of the reviewed theorem.",
+   "commit": "be1fd8f5",
+   "round3_commit": "f872b3a5"
+  },
+  {
+   "family": "E-eebca7939e02473f",
+   "class": "equivalence_proof",
+   "decision": "justified-difference",
+   "scope": "unconditional",
+   "survivor": null,
+   "deleted": [],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {},
+   "why": "Carried from E-86267c543c1a1236 (p2-foundation), the same members (Cascade.Alternatives.semanticAnswerF, Cascade.semanticAnswer) under a new id: the final candidate changed a declaration the members mention (the verdict of an answer set), which changes the finder's digest. The earlier reason stands: distinct mathematics, already one construction: semanticAnswerF is Verdict.ofPoss of possSemF, a Poss.join of the single-organization possSem (I.withOrg O) over the listed organizations; semanticAnswer is that construction at one organization. Nothing is defined twice. ledger/s2-f-verdict.json keeps semanticAnswerF for the same reason (its body is not the one merged there).",
+   "commit": null
+  },
+  {
+   "family": "S-1e812e9626d1b427",
+   "class": "duplicate_statement",
+   "decision": "justified-difference",
+   "scope": "unconditional",
+   "survivor": null,
+   "deleted": [],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {},
+   "why": "Carried from S-acbe9db2e39b7fd1 (this ledger, second round; before that S-fcaaa3b466ca6bb1, p2-foundation), the same members (Audit.aliasAgree, Audit.opaqueAgree, Cascade.Answer.mentioned_agree) under a new id: the final candidate changed a declaration the members mention (the verdict of an answer set), which changes the finder's digest. The earlier reason stands: distinct mathematics. Audit.aliasAgree and Audit.opaqueAgree are the audit's planted controls: duplicates of mentioned_agree placed so that the audit's route check has something it must detect. Removing them removes the test.",
+   "commit": null
+  },
+  {
+   "family": "S-8ead2007e5dfd722",
+   "class": "duplicate_statement",
+   "decision": "justified-difference",
+   "scope": "unconditional",
+   "survivor": null,
+   "deleted": [],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {},
+   "why": "Carried from S-c5a3b6b79122be40 (p2-foundation), the same members (Cascade.Reference.run_eq_semanticAnswer, Organization.Supplier.run_eq_semanticAnswer_generic) under a new id: the final candidate changed a declaration the members mention (the verdict of an answer set), which changes the finder's digest. The earlier reason stands: distinct mathematics. run_eq_semanticAnswer_generic derives the pipeline's correctness through the generic supplier interface, run_eq_semanticAnswer directly; the generic derivation is the evidence that the interface suffices.",
    "commit": null
   }
  ],
@@ -856,7 +1365,148 @@
     "CascadeMemory/Successor/Research/HiddenRouteCap.lean"
    ],
    "replacement": "`Ops.LinkQ.mono`, same arguments"
+  },
+  "Cascade.Answer.Readings.Space.verdict": {
+   "change": "deleted or renamed on the candidate (ledger/s2-f-verdict.json)",
+   "users": [
+    "CascadeMemory/Successor/RECOVERIES/B1-A07/Resolve.lean",
+    "CascadeMemory/Successor/RECOVERIES/RR-93/critic-1/FidelityChecks.lean",
+    "CascadeMemory/Successor/COMMISSIONS/B1-A05/AlternativeSlots.lean"
+   ],
+   "replacement": "Verdict.ofPossible (· ∈ S.field M) — write `S.verdict M` as `Verdict.ofPossible (· ∈ S.field M)`"
+  },
+  "Cascade.Answer.Readings.Space.possibleVerdict": {
+   "change": "deleted or renamed on the candidate (ledger/s2-f-verdict.json)",
+   "users": [
+    "CascadeMemory/Successor/RECOVERIES/B1-A07/Resolve.lean"
+   ],
+   "replacement": "Verdict.ofPossible S.Possible — the #check line goes or names Verdict.ofPossible"
+  },
+  "Cascade.Answer.Readings.Space.verdict_eq_iff": {
+   "change": "deleted or renamed on the candidate (ledger/s2-f-verdict.json)",
+   "users": [
+    "CascadeMemory/Successor/RECOVERIES/B1-A07/Resolve.lean",
+    "CascadeMemory/Successor/RECOVERIES/RR-93/critic-1/FidelityChecks.lean"
+   ],
+   "replacement": "Cascade.Verdict.ofPossible_inj (pointwise; `Set.ext` for equality of fields) — `verdict_eq_iff.2 h` becomes `Verdict.ofPossible_inj.2 fun a => by rw [h]`"
+  },
+  "Cascade.Answer.Readings.Space.AgreeOn.verdict_eq": {
+   "change": "deleted or renamed on the candidate (ledger/s2-f-verdict.json)",
+   "users": [
+    "CascadeMemory/Successor/RECOVERIES/B1-A07/Resolve.lean"
+   ],
+   "replacement": "Space.AgreeOn.field_eq (the verdicts are then equal by rewriting) — the #check line names AgreeOn.field_eq"
+  },
+  "Form.Joint.JInput.jVerdict": {
+   "change": "deleted or renamed on the candidate (ledger/s2-f-verdict.json)",
+   "users": [
+    "CascadeMemory/Successor/COMMISSIONS/B1-A05/AlternativeSlots.lean"
+   ],
+   "replacement": "Cascade.Verdict.ofPossible (J.JPossible q) — write `J.jVerdict q` as `Cascade.Verdict.ofPossible (J.JPossible q)`"
+  },
+  "Form.Joint.JInput.jVerdict_repackage / jVerdict_eq / jVerdict_of_adequate": {
+   "change": "deleted or renamed on the candidate (ledger/s2-f-verdict.json)",
+   "users": [
+    "CascadeMemory/Successor/RECOVERIES/B1-A07/Resolve.lean"
+   ],
+   "replacement": "Form.Joint.JInput.verdict_repackage / verdict_eq / verdict_of_adequate — rename in the #check lines"
+  },
+  "Cascade.Reference.semanticAnswerA": {
+   "change": "deleted or renamed on the candidate (ledger/s2-f-verdict.json)",
+   "users": [
+    "CascadeMemory/Successor/B1A01/Refusal.lean",
+    "CascadeMemory/Successor/B1A01/RefusalConstraint.lean",
+    "CascadeMemory/Successor/B1A01/Tokens.lean",
+    "CascadeMemory/Successor/Critic/B1A01Critic.lean",
+    "CascadeMemory/Successor/RECOVERIES/RR-09/Landing.lean",
+    "CascadeMemory/Successor/RECOVERIES/register-recovery/lean/RegisterRecovery/Renaming.lean",
+    "CascadeMemory/Successor/RECOVERIES/register-recovery/lean/RegisterRecovery/RenamingOrg.lean",
+    "CascadeMemory/Successor/Research/A002/CallLocality.lean",
+    "CascadeMemory/Successor/Research/A002/Converse.lean",
+    "CascadeMemory/Successor/Research/A005/Transfer.lean",
+    "CascadeMemory/Successor/Research/PartialClassification/ReadProfile.lean"
+   ],
+   "replacement": "Verdict.ofPossible (PossibleAnsA A I q) — write the verdict at its predicate; `unfold semanticAnswerA` / possSemA steps become Verdict.ofPossible_eq_ofPoss, _inj, _determined_iff"
+  },
+  "Cascade.Reference.possSemA, possSemA_has": {
+   "change": "deleted or renamed on the candidate (ledger/s2-f-verdict.json)",
+   "users": [
+    "CascadeMemory/Successor/Critic/B1A01Critic.lean",
+    "CascadeMemory/Successor/RECOVERIES/register-recovery/lean/RegisterRecovery/Renaming.lean",
+    "CascadeMemory/Successor/Research/A002/CallLocality.lean",
+    "CascadeMemory/Successor/Research/A002/Converse.lean",
+    "CascadeMemory/Successor/Research/A005/Transfer.lean"
+   ],
+   "replacement": "Verdict.toPoss_ofPossible_has; Verdict.ofPossible_eq_ofPoss for a comparison with a computed Poss — `(possSemA A I q).has a = true ↔ …` is `(Verdict.ofPossible (PossibleAnsA A I q)).toPoss.has a = true ↔ …`"
+  },
+  "Cascade.Reference.semanticAnswerOver": {
+   "change": "deleted or renamed on the candidate (ledger/s2-f-verdict.json)",
+   "users": [
+    "CascadeMemory/Successor/COMMISSIONS/CE-02/preserved/formal-placed-exists/Research/PlacedExists.lean",
+    "CascadeMemory/Successor/RECOVERIES/RR-09/Landing.lean",
+    "CascadeMemory/Successor/Research/B1A06/ScopeInstances.lean"
+   ],
+   "replacement": "Verdict.ofPossible (PossibleAnsOver 𝒜 I q) — write the verdict at its predicate"
+  },
+  "Cascade.Reference.possSemOver, possSemOver_has": {
+   "change": "deleted or renamed on the candidate (ledger/s2-f-verdict.json)",
+   "users": [
+    "CascadeMemory/Successor/COMMISSIONS/CE-02/preserved/formal-placed-exists/Research/PlacedExists.lean",
+    "CascadeMemory/Successor/Research/B1A06/ScopeInstances.lean"
+   ],
+   "replacement": "Verdict.toPoss_ofPossible_has; Verdict.ofPossible_eq_ofPoss — as for possSemA"
+  },
+  "Cascade.Reference.semanticAnswerA_congr": {
+   "change": "deleted or renamed on the candidate (ledger/s2-f-verdict.json)",
+   "users": [
+    "CascadeMemory/Successor/Research/A002/CallLocality.lean",
+    "CascadeMemory/Successor/Research/A005/Transfer.lean",
+    "CascadeMemory/Successor/Research/PartialClassification/ReadProfile.lean"
+   ],
+   "replacement": "Cascade.Reference.verdictA_congr — rename"
+  },
+  "Cascade.Supplied.run_eq_semanticAnswerA": {
+   "change": "deleted or renamed on the candidate (ledger/s2-f-verdict.json)",
+   "users": [
+    "CascadeMemory/Successor/B1A01/Refusal.lean",
+    "CascadeMemory/Successor/Critic/B1A01Critic.lean"
+   ],
+   "replacement": "Cascade.Supplied.run_eq_verdictA — rename"
+  },
+  "Cascade.Examples.Supplied.verdict_of, verdictOver_of": {
+   "change": "deleted or renamed on the candidate (ledger/s2-f-verdict.json)",
+   "users": [
+    "CascadeMemory/Successor/B1A01/Refusal.lean",
+    "CascadeMemory/Successor/B1A01/RefusalConstraint.lean",
+    "CascadeMemory/Successor/B1A01/Tokens.lean",
+    "CascadeMemory/Successor/Critic/B1A01Critic.lean"
+   ],
+   "replacement": "Cascade.Verdict.ofPossible_eq_ofPoss (p := ⟨…⟩) — `rw [verdict_of ⟨y, n, i⟩]` becomes `rw [Verdict.ofPossible_eq_ofPoss (p := ⟨y, n, i⟩)]`"
+  },
+  "Organization.Redescription.Joint.Section.jointConservative": {
+   "change": "deleted or renamed on the candidate (ledger/s2-f-verdict.json)",
+   "users": [
+    "CascadeMemory/Successor/Research/A003/RelaxedSection.lean",
+    "CascadeMemory/Successor/Research/A003/Bipartite.lean",
+    "CascadeMemory/Successor/Research/A003Critic/Sharp.lean"
+   ],
+   "replacement": "(Organization.Redescription.Gen.RelSection.ofSection Sc).jointConservative — Research.A003.RelaxedSection deletes RelSection, ofSection, extras_point_auto, relSectionB, RelSection.ofCheck, the lift and its lemmas, route_conservative and jointConservative (now the foundation's, under Organization.Redescription.Gen), and its WithoutSection.RS / relaxed_strict (Organization.Redescription.Joint.WithoutSection.relSection / relaxed_strict); it keeps the Settle boundary case, stated with the foundation's names. RelSection.renameOK now takes G explicitly and no completeness hypothesis. Bipartite.lean and A003Critic/Sharp.lean open the foundation namespace instead."
+  },
+  "(new) Cascade.Verdict.ofPossible — research copies of the construction": {
+   "change": "deleted or renamed on the candidate (ledger/s2-f-verdict.json)",
+   "users": [
+    "CascadeMemory/Successor/COMMISSIONS/CE-02/preserved/formal-placed-exists/Research/PlacedExists.lean"
+   ],
+   "replacement": "PlacedExists.possWhere R 𝒜 I q is Cascade.Poss.ofPossible (PossibleAnsWhere R 𝒜 I q); PlacedExists.semanticAnswerWhere R 𝒜 I q is Cascade.Verdict.ofPossible (PossibleAnsWhere R 𝒜 I q); PlacedExists.possWhere_has is Cascade.Poss.ofPossible_has (for the verdict's own Poss, Cascade.Verdict.toPoss_ofPossible_has) — the research file may delete possWhere, semanticAnswerWhere and possWhere_has (item 2 finding: they are the construction at PossibleAnsWhere; PossibleAnsWhere itself stays in research, and the adopted PossibleAnsOver stays as it is — justified difference). `unfold semanticAnswerWhere possWhere` (lines 138, 300) becomes `unfold Verdict.ofPossible Poss.ofPossible`; `semanticAnswerWhere_rule_eq` becomes `Verdict.ofPossible_inj.2 fun a => rule_conservative hcl`. Critic/Placement.lean in the same commission uses only PossibleAnsWhere and PossibleAnsOver and is unaffected."
+  },
+  "Cascade.Reference.ofPoss_eq_of_has (use with the deleted possSemOver_has)": {
+   "change": "kept on the candidate; its research uses compared two hand-built Poss values that no longer exist",
+   "users": [
+    "CascadeMemory/Successor/COMMISSIONS/CE-02/preserved/formal-placed-exists/Research/PlacedExists.lean",
+    "CascadeMemory/Successor/Research/B1A06/ScopeInstances.lean"
+   ],
+   "replacement": "`Verdict.ofPossible_inj.2` on the two predicates"
   }
  },
- "outside_consumers_note": "Taken at 3f20db4e against Cascade cdcd895d. Users are files whose compiled declarations reference the name in the 1.0.1 dump (exact, from the elaborated terms), or that failed to compile against the candidate for the change named. 53 research files needed a source change; 3 more reach a deleted name only through the statement of an adopted theorem and compile unchanged; the two pinned files CascadeMemory/Inherited/A001/LiftAlgebra.lean and RegionRoute.lean use Organization.Lift.comp / conv and Cascade.Abstraction.zoomRel and are not edited.  Second round: on 0f04f9f1 against Cascade ac904a06 the whole-tree build failed in Research/RepresentativesAfterRestriction.lean only and blocked the three hidden-route files behind it; the three walk names above are the only removed names with a research user. The common syntax (ledger/s2-f-syntax.json) has no research user, confirmed by that build and by the elaborated terms (candidate/uses.json). The files PR #463 newly compiles and the dependents of the pinned Book III sources needed nothing."
+ "outside_consumers_note": "Taken at 3f20db4e against Cascade cdcd895d. Users are files whose compiled declarations reference the name in the 1.0.1 dump (exact, from the elaborated terms), or that failed to compile against the candidate for the change named. 53 research files needed a source change; 3 more reach a deleted name only through the statement of an adopted theorem and compile unchanged; the two pinned files CascadeMemory/Inherited/A001/LiftAlgebra.lean and RegionRoute.lean use Organization.Lift.comp / conv and Cascade.Abstraction.zoomRel and are not edited.  Second round: on 0f04f9f1 against Cascade ac904a06 the whole-tree build failed in Research/RepresentativesAfterRestriction.lean only and blocked the three hidden-route files behind it; the three walk names above are the only removed names with a research user. The common syntax (ledger/s2-f-syntax.json) has no research user, confirmed by that build and by the elaborated terms (candidate/uses.json). The files PR #463 newly compiles and the dependents of the pinned Book III sources needed nothing.  Third round: on d927a78b against Cascade 75d6f443 the whole-tree build failed in twelve files and blocked fifteen behind them (742 ok / 18 failed / 52 blocked). The rows copied from ledger/s2-f-verdict.json name every removed declaration with a research user; all twelve files and Research/B1A06F1/RelationalConverse.lean were edited (candidate/callers/batches3.py), the other fourteen blocked files compile unchanged. After the moves: 769 ok / 6 failed / 37 blocked; every file that compiles on 1.0.1 compiles (the four rows missing against 1.0.1 are the first round's deleted files)."
 }
