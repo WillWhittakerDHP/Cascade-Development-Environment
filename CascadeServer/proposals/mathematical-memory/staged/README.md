@@ -18,6 +18,8 @@ The coherence amendments (decisions 38–41) are also in these files. Use the dr
 
 The edition and automatic-migration amendments (decisions 42–67) were made to these drafts in the same way. They touch the Phase A, B and C skills (automatic dispatch of the Migration Assistant, the `Cascade` namespace, the transition gate), `GUIDANCE/PHASE_C.md` (the comparison against the last edition), the migration runbook (the comparison engine, Routines 8 and 9) and the Migration Assistant's definition (ASSESS and EDITION). CE-39 activates the dispatch arrangements only after demonstrating them, and CE-41 activates the edition routines when Will activates the edition arrangements. Decisions 68–74 then routed residual questions by kind: the Lexicographer, Formalizer, Critic and Architect definitions take routed questions, and the Migration Assistant's definition was repaired (description, tools, authority before and after activation, per-request returns).
 
+Decisions 75–80 refine recovery, attribution, restricted readings and delivery. CE-39 verifies the staged assumptions against the implemented tools and removes superseded procedures. Automatic routes require a producer. The Architect remains available directly. Deferral cannot block a turn.
+
 ## Activation
 
 At the switch, copy each staged file to its live path (table below), reconcile it with any later change to the live file, check links, and remove this directory. The account-level copies of the phase A and B skills are replaced from the repository copies at the same moment.

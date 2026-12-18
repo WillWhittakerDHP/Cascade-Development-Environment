@@ -37,7 +37,7 @@ A checked equivalence is an instruction to consolidate. Do not leave both copies
 
 Infer the scope from the question. A short answer may be enough. Default to `focused` when unspecified.
 
-- `consult`: does Cascade already have this notion or result, and what is its exact statement? Or: does this statement elaborate, and is it well-typed? Answer from `search`, `inspect_definition` and `lean_snippet`; no workspace.
+- `consult`: look up an existing statement with `search` and `inspect_definition` without a workspace. To test elaboration, use `lean_snippet` in an authorized workspace on the intended build.
 - `focused`: one statement or counterexample, formalized and checked, following the steps below.
 - `full`: a development: definitions, several theorems, examples and boundary cases.
 

@@ -170,8 +170,8 @@
 "name": "Cascade.Language.sublist_of_mem_subsets"
 }
 ],
-"status": "justified-difference",
-"why": "distinct mathematics. mem_subsets and sublist_of_mem_subsets are converse implications with 16 and 8 callers, each by its own recursion. Noticed while examining: Cascade.Language.subsets has the recursion equation of Mathlib's List.sublists' (mem_sublists', length_sublists' are these lemmas and length_subsets). Not merged: subsets is the structurally recursive enumeration that the interval procedures run, and Mathlib's sublists' is implemented through arrays; whether the adopted `decide` proofs survive the exchange was not tested. Listed in the return as a new lead. (p2-foundation)"
+"status": "merged on the foundation candidate",
+"why": "merged on the foundation candidate, which is not adopted; this dump reads the released foundation, where the members still stand: Same recursion and order (List.sublists'_cons); checked `List.sublists' [1,2,3] = subsets [1,2,3]` by decide and rfl before deleting. mem_subsets / sublist_of_mem_subsets are List.mem_sublists' .2 / .1, length_subsets is List.length_sublists'. The `decide` examples over enumVerdict still evaluate; enumeration order unchanged. (s2-f-verdict)"
 },
 {
 "class": "converse_implications",
@@ -588,7 +588,7 @@
 }
 ],
 "status": "pinned history",
-"why": "the other members are pinned copies of research sources (Inherited/, bridges/), kept as history"
+"why": "the other members are pinned: copies of research sources (Inherited/, bridges/) or pinned material of the tree, kept as history"
 },
 {
 "class": "definitional_copy",
@@ -1255,7 +1255,7 @@
 }
 ],
 "status": "pinned history",
-"why": "the other members are pinned copies of research sources (Inherited/, bridges/), kept as history"
+"why": "the other members are pinned: copies of research sources (Inherited/, bridges/) or pinned material of the tree, kept as history"
 },
 {
 "class": "definitional_copy",
@@ -1594,7 +1594,7 @@
 }
 ],
 "status": "pinned history",
-"why": "the other members are pinned copies of research sources (Inherited/, bridges/), kept as history"
+"why": "the other members are pinned: copies of research sources (Inherited/, bridges/) or pinned material of the tree, kept as history"
 },
 {
 "class": "definitional_copy",
@@ -1679,7 +1679,7 @@
 }
 ],
 "status": "pinned history",
-"why": "the other members are pinned copies of research sources (Inherited/, bridges/), kept as history"
+"why": "the other members are pinned: copies of research sources (Inherited/, bridges/) or pinned material of the tree, kept as history"
 },
 {
 "class": "definitional_copy",
@@ -2073,7 +2073,7 @@
 }
 ],
 "status": "pinned history",
-"why": "the other members are pinned copies of research sources (Inherited/, bridges/), kept as history"
+"why": "the other members are pinned: copies of research sources (Inherited/, bridges/) or pinned material of the tree, kept as history"
 },
 {
 "class": "definitional_copy",
@@ -2090,7 +2090,7 @@
 }
 ],
 "status": "pinned history",
-"why": "the other members are pinned copies of research sources (Inherited/, bridges/), kept as history"
+"why": "the other members are pinned: copies of research sources (Inherited/, bridges/) or pinned material of the tree, kept as history"
 },
 {
 "class": "definitional_copy",
@@ -2236,7 +2236,7 @@
 }
 ],
 "status": "pinned history",
-"why": "the other members are pinned copies of research sources (Inherited/, bridges/), kept as history"
+"why": "the other members are pinned: copies of research sources (Inherited/, bridges/) or pinned material of the tree, kept as history"
 },
 {
 "class": "definitional_copy",
@@ -2270,7 +2270,7 @@
 }
 ],
 "status": "pinned history",
-"why": "the other members are pinned copies of research sources (Inherited/, bridges/), kept as history"
+"why": "the other members are pinned: copies of research sources (Inherited/, bridges/) or pinned material of the tree, kept as history"
 },
 {
 "class": "definitional_copy",
@@ -2380,7 +2380,7 @@
 }
 ],
 "status": "pinned history",
-"why": "the other members are pinned copies of research sources (Inherited/, bridges/), kept as history"
+"why": "the other members are pinned: copies of research sources (Inherited/, bridges/) or pinned material of the tree, kept as history"
 },
 {
 "class": "definitional_copy",
@@ -2414,7 +2414,7 @@
 }
 ],
 "status": "pinned history",
-"why": "the other members are pinned copies of research sources (Inherited/, bridges/), kept as history"
+"why": "the other members are pinned: copies of research sources (Inherited/, bridges/) or pinned material of the tree, kept as history"
 },
 {
 "class": "definitional_copy",
@@ -2452,7 +2452,7 @@
 }
 ],
 "status": "pinned history",
-"why": "the other members are pinned copies of research sources (Inherited/, bridges/), kept as history"
+"why": "the other members are pinned: copies of research sources (Inherited/, bridges/) or pinned material of the tree, kept as history"
 },
 {
 "class": "definitional_copy",
@@ -2565,7 +2565,7 @@
 }
 ],
 "status": "pinned history",
-"why": "the other members are pinned copies of research sources (Inherited/, bridges/), kept as history"
+"why": "the other members are pinned: copies of research sources (Inherited/, bridges/) or pinned material of the tree, kept as history"
 },
 {
 "class": "definitional_copy",
@@ -2789,7 +2789,7 @@
 }
 ],
 "status": "pinned history",
-"why": "the other members are pinned copies of research sources (Inherited/, bridges/), kept as history"
+"why": "the other members are pinned: copies of research sources (Inherited/, bridges/) or pinned material of the tree, kept as history"
 },
 {
 "class": "definitional_copy",
@@ -2823,7 +2823,7 @@
 }
 ],
 "status": "pinned history",
-"why": "the other members are pinned copies of research sources (Inherited/, bridges/), kept as history"
+"why": "the other members are pinned: copies of research sources (Inherited/, bridges/) or pinned material of the tree, kept as history"
 },
 {
 "class": "definitional_copy",
@@ -3325,7 +3325,7 @@
 }
 ],
 "status": "pinned history",
-"why": "the other members are pinned copies of research sources (Inherited/, bridges/), kept as history"
+"why": "the other members are pinned: copies of research sources (Inherited/, bridges/) or pinned material of the tree, kept as history"
 },
 {
 "class": "definitional_copy",
@@ -3397,7 +3397,7 @@
 }
 ],
 "status": "pinned history",
-"why": "the other members are pinned copies of research sources (Inherited/, bridges/), kept as history"
+"why": "the other members are pinned: copies of research sources (Inherited/, bridges/) or pinned material of the tree, kept as history"
 },
 {
 "class": "definitional_copy",
@@ -3515,7 +3515,7 @@
 }
 ],
 "status": "pinned history",
-"why": "the other members are pinned copies of research sources (Inherited/, bridges/), kept as history"
+"why": "the other members are pinned: copies of research sources (Inherited/, bridges/) or pinned material of the tree, kept as history"
 },
 {
 "class": "definitional_copy",
@@ -3549,7 +3549,7 @@
 }
 ],
 "status": "pinned history",
-"why": "the other members are pinned copies of research sources (Inherited/, bridges/), kept as history"
+"why": "the other members are pinned: copies of research sources (Inherited/, bridges/) or pinned material of the tree, kept as history"
 },
 {
 "class": "definitional_copy",
@@ -3720,7 +3720,7 @@
 }
 ],
 "status": "pinned history",
-"why": "the other members are pinned copies of research sources (Inherited/, bridges/), kept as history"
+"why": "the other members are pinned: copies of research sources (Inherited/, bridges/) or pinned material of the tree, kept as history"
 },
 {
 "class": "definitional_copy",
@@ -3788,7 +3788,7 @@
 }
 ],
 "status": "pinned history",
-"why": "the other members are pinned copies of research sources (Inherited/, bridges/), kept as history"
+"why": "the other members are pinned: copies of research sources (Inherited/, bridges/) or pinned material of the tree, kept as history"
 },
 {
 "class": "definitional_copy",
@@ -3856,7 +3856,7 @@
 }
 ],
 "status": "pinned history",
-"why": "the other members are pinned copies of research sources (Inherited/, bridges/), kept as history"
+"why": "the other members are pinned: copies of research sources (Inherited/, bridges/) or pinned material of the tree, kept as history"
 },
 {
 "class": "definitional_copy",
@@ -4013,7 +4013,7 @@
 }
 ],
 "status": "pinned history",
-"why": "the other members are pinned copies of research sources (Inherited/, bridges/), kept as history"
+"why": "the other members are pinned: copies of research sources (Inherited/, bridges/) or pinned material of the tree, kept as history"
 },
 {
 "class": "definitional_copy",
@@ -4293,7 +4293,7 @@
 }
 ],
 "status": "pinned history",
-"why": "the other members are pinned copies of research sources (Inherited/, bridges/), kept as history"
+"why": "the other members are pinned: copies of research sources (Inherited/, bridges/) or pinned material of the tree, kept as history"
 },
 {
 "class": "duplicate_statement",
@@ -4310,7 +4310,7 @@
 }
 ],
 "status": "pinned history",
-"why": "the other members are pinned copies of research sources (Inherited/, bridges/), kept as history"
+"why": "the other members are pinned: copies of research sources (Inherited/, bridges/) or pinned material of the tree, kept as history"
 },
 {
 "class": "duplicate_statement",
@@ -4361,7 +4361,7 @@
 }
 ],
 "status": "pinned history",
-"why": "the other members are pinned copies of research sources (Inherited/, bridges/), kept as history"
+"why": "the other members are pinned: copies of research sources (Inherited/, bridges/) or pinned material of the tree, kept as history"
 },
 {
 "class": "duplicate_statement",
@@ -4446,7 +4446,7 @@
 }
 ],
 "status": "pinned history",
-"why": "the other members are pinned copies of research sources (Inherited/, bridges/), kept as history"
+"why": "the other members are pinned: copies of research sources (Inherited/, bridges/) or pinned material of the tree, kept as history"
 },
 {
 "class": "duplicate_statement",
@@ -4531,7 +4531,7 @@
 }
 ],
 "status": "pinned history",
-"why": "the other members are pinned copies of research sources (Inherited/, bridges/), kept as history"
+"why": "the other members are pinned: copies of research sources (Inherited/, bridges/) or pinned material of the tree, kept as history"
 },
 {
 "class": "duplicate_statement",
@@ -4705,7 +4705,7 @@
 }
 ],
 "status": "pinned history",
-"why": "the other members are pinned copies of research sources (Inherited/, bridges/), kept as history"
+"why": "the other members are pinned: copies of research sources (Inherited/, bridges/) or pinned material of the tree, kept as history"
 },
 {
 "class": "duplicate_statement",
@@ -4773,7 +4773,7 @@
 }
 ],
 "status": "pinned history",
-"why": "the other members are pinned copies of research sources (Inherited/, bridges/), kept as history"
+"why": "the other members are pinned: copies of research sources (Inherited/, bridges/) or pinned material of the tree, kept as history"
 },
 {
 "class": "duplicate_statement",
@@ -4790,7 +4790,7 @@
 }
 ],
 "status": "pinned history",
-"why": "the other members are pinned copies of research sources (Inherited/, bridges/), kept as history"
+"why": "the other members are pinned: copies of research sources (Inherited/, bridges/) or pinned material of the tree, kept as history"
 },
 {
 "class": "duplicate_statement",
@@ -4875,7 +4875,7 @@
 }
 ],
 "status": "pinned history",
-"why": "the other members are pinned copies of research sources (Inherited/, bridges/), kept as history"
+"why": "the other members are pinned: copies of research sources (Inherited/, bridges/) or pinned material of the tree, kept as history"
 },
 {
 "class": "duplicate_statement",
@@ -4892,7 +4892,7 @@
 }
 ],
 "status": "pinned history",
-"why": "the other members are pinned copies of research sources (Inherited/, bridges/), kept as history"
+"why": "the other members are pinned: copies of research sources (Inherited/, bridges/) or pinned material of the tree, kept as history"
 },
 {
 "class": "duplicate_statement",
@@ -4943,7 +4943,7 @@
 }
 ],
 "status": "pinned history",
-"why": "the other members are pinned copies of research sources (Inherited/, bridges/), kept as history"
+"why": "the other members are pinned: copies of research sources (Inherited/, bridges/) or pinned material of the tree, kept as history"
 },
 {
 "class": "duplicate_statement",
@@ -4960,7 +4960,7 @@
 }
 ],
 "status": "pinned history",
-"why": "the other members are pinned copies of research sources (Inherited/, bridges/), kept as history"
+"why": "the other members are pinned: copies of research sources (Inherited/, bridges/) or pinned material of the tree, kept as history"
 },
 {
 "class": "duplicate_statement",
@@ -5049,7 +5049,7 @@
 }
 ],
 "status": "pinned history",
-"why": "the other members are pinned copies of research sources (Inherited/, bridges/), kept as history"
+"why": "the other members are pinned: copies of research sources (Inherited/, bridges/) or pinned material of the tree, kept as history"
 },
 {
 "class": "duplicate_statement",
@@ -5134,7 +5134,7 @@
 }
 ],
 "status": "pinned history",
-"why": "the other members are pinned copies of research sources (Inherited/, bridges/), kept as history"
+"why": "the other members are pinned: copies of research sources (Inherited/, bridges/) or pinned material of the tree, kept as history"
 },
 {
 "class": "duplicate_statement",
@@ -5185,7 +5185,7 @@
 }
 ],
 "status": "pinned history",
-"why": "the other members are pinned copies of research sources (Inherited/, bridges/), kept as history"
+"why": "the other members are pinned: copies of research sources (Inherited/, bridges/) or pinned material of the tree, kept as history"
 },
 {
 "class": "duplicate_statement",
@@ -5219,7 +5219,7 @@
 }
 ],
 "status": "pinned history",
-"why": "the other members are pinned copies of research sources (Inherited/, bridges/), kept as history"
+"why": "the other members are pinned: copies of research sources (Inherited/, bridges/) or pinned material of the tree, kept as history"
 },
 {
 "class": "duplicate_statement",
@@ -5287,7 +5287,7 @@
 }
 ],
 "status": "pinned history",
-"why": "the other members are pinned copies of research sources (Inherited/, bridges/), kept as history"
+"why": "the other members are pinned: copies of research sources (Inherited/, bridges/) or pinned material of the tree, kept as history"
 },
 {
 "class": "duplicate_statement",
@@ -5406,7 +5406,7 @@
 }
 ],
 "status": "pinned history",
-"why": "the other members are pinned copies of research sources (Inherited/, bridges/), kept as history"
+"why": "the other members are pinned: copies of research sources (Inherited/, bridges/) or pinned material of the tree, kept as history"
 },
 {
 "class": "duplicate_statement",
@@ -5440,7 +5440,7 @@
 }
 ],
 "status": "pinned history",
-"why": "the other members are pinned copies of research sources (Inherited/, bridges/), kept as history"
+"why": "the other members are pinned: copies of research sources (Inherited/, bridges/) or pinned material of the tree, kept as history"
 },
 {
 "class": "duplicate_statement",
@@ -5457,7 +5457,7 @@
 }
 ],
 "status": "pinned history",
-"why": "the other members are pinned copies of research sources (Inherited/, bridges/), kept as history"
+"why": "the other members are pinned: copies of research sources (Inherited/, bridges/) or pinned material of the tree, kept as history"
 },
 {
 "class": "duplicate_statement",
@@ -5474,7 +5474,7 @@
 }
 ],
 "status": "pinned history",
-"why": "the other members are pinned copies of research sources (Inherited/, bridges/), kept as history"
+"why": "the other members are pinned: copies of research sources (Inherited/, bridges/) or pinned material of the tree, kept as history"
 },
 {
 "class": "duplicate_statement",
@@ -5529,7 +5529,7 @@
 }
 ],
 "status": "pinned history",
-"why": "the other members are pinned copies of research sources (Inherited/, bridges/), kept as history"
+"why": "the other members are pinned: copies of research sources (Inherited/, bridges/) or pinned material of the tree, kept as history"
 },
 {
 "class": "duplicate_statement_loose",
@@ -5749,8 +5749,8 @@
 "name": "Research.A003.RelaxedSection.RelSection.jointConservative"
 }
 ],
-"status": "needs-foundation",
-"why": "needs-foundation. Research.A003.RelaxedSection.RelSection.jointConservative is the general theorem (only a relaxed section is assumed); the release's Organization.Redescription.Joint.Section.jointConservative is its case at a section, since every Section gives a RelSection (`ofSection`). The research file already records this: its re-derivation is now an unnamed `example` (commit eb449a6a, family S-d7938aa6e4869829). One theorem needs the release to change, which is outside this tree: adopt `Research.A003.RelaxedSection.RelSection`, `RelSection.ofSection` and `RelSection.jointConservative` into NATIVE/LEAN/Organization/Redescription/Joint.lean and restate `theorem Section.jointConservative (Sc : Section K) : JointConservative K := (RelSection.ofSection Sc).jointConservative`. Until then both stay: the release theorem cannot be edited, and the research theorem is strictly stronger (WithoutSection has a relaxed section and no section), so deleting it loses the general result. (p2-r2)"
+"status": "merged on the foundation candidate",
+"why": "merged on the foundation candidate, which is not adopted; this dump reads the released foundation, where the members still stand: The research general structure and lift moved into Organization/Redescription.lean (namespace Organization.Redescription.Gen), the joint theorem into Joint.lean. One statement that a (relaxed) section gives joint conservativity; a section is the case RelSection.ofSection. (s2-f-verdict)"
 },
 {
 "class": "duplicate_statement_reordered",
@@ -6271,8 +6271,8 @@
 "name": "Cascade.Answer.Readings.Space.possibleVerdict"
 }
 ],
-"status": "untouched",
-"why": "Remaining duplicate work, not done. Space.verdict M and Space.possibleVerdict are both `Verdict.ofPoss ⟨decide (yes ∈ F), decide (no ∈ F), decide (inapplicable ∈ F)⟩` for a set F of answers (the field at a reading; the possible answers). About twelve adopted definitions have this body (jVerdict, jpVerdict, Space.verdict, possibleVerdict, semantic verdicts in Cascade.Reference and Cascade.Alternatives, Correspondence.Incomplete.ofField, …). The common construction is `Verdict.ofSet (F : Set Ans)` in Cascade.Verdict with each of them written at its set; that touches every verdict proof that unfolds to the three decides and was not attempted in this pass. (p2-foundation)"
+"status": "merged on the foundation candidate",
+"why": "merged on the foundation candidate, which is not adopted; this dump reads the released foundation, where the members still stand: Both branches had removed xSemanticAnswer; the syntax branch stated the fidelity of an elaborated request once, against rSemanticAnswer, which the verdict branch had deleted. On the merged tree the request verdict is Verdict.ofPossible (Prep.RPossible σ I r) everywhere and the one fidelity lemma concludes it. (s2-f-verdict)"
 },
 {
 "class": "equivalence_proof",
@@ -6470,8 +6470,8 @@
 "name": "Ops.LinkQ"
 }
 ],
-"status": "untouched",
-"why": "Remaining duplicate work, not done. See E-9c6c3be39ada9d58: ULinkQ and LinkQ are the route question over ungated and gated walks. (p2-foundation)"
+"status": "merged on the foundation candidate",
+"why": "merged on the foundation candidate, which is not adopted; this dump reads the released foundation, where the members still stand: ULinkQ and LinkQ were the same existential over UWalk and GWalk. One definition over the one walk; the gate-free question is LinkQ (fun _ => True). The two bridges under Ungated are LinkQ.congr_pass applied to Ungated.holds (written where used: Cascade.Standin.answerAt_restrict, Cascade.Standin.worldPart_spec). (s2-f-walks)"
 },
 {
 "class": "equivalence_proof",
@@ -6674,8 +6674,8 @@
 "name": "Reduce.UWalk"
 }
 ],
-"status": "untouched",
-"why": "Remaining duplicate work, not done. GWalk W is UWalk with the further condition that each edge's gate holds in W; they agree on ungated edge lists (gwalk_iff_uwalk under Ungated). One inductive walk with an edge-admission predicate would give GWalk at `fun e => e.gate.Holds W` and UWalk at `fun _ => True`, and LinkQ / ULinkQ with it. Not attempted: the two are inductive types with about 180 uses of their constructors and eliminators across Prep, Reduce, Combined and Cascade.Standin. (p2-foundation)"
+"status": "merged on the foundation candidate",
+"why": "merged on the foundation candidate, which is not adopted; this dump reads the released foundation, where the members still stand: GWalk was UWalk with one more premise per edge (the gate holds in W). One inductive with the gate condition as a parameter gives both: Gate.Holds W and fun _ => True. The condition is on the gate, not on the whole edge: the two differ only there, reversal and endpoint-preserving maps then hold without side conditions, and a condition on endpoints is already a restriction of the edge list. General lemmas exist once beside the inductive. The bridges are monotonicity in the gate condition (imp / congr_pass) used with Ungated.holds. (s2-f-walks)"
 },
 {
 "class": "equivalence_proof",
@@ -7053,7 +7053,7 @@
 }
 ],
 "status": "justified-difference",
-"why": "distinct mathematics. coarsestStableRefinement p is the supremum of the bisimulations below p; approx p n is the n-th splitting step and omegaApprox their infimum. approx p n equals the coarsest stable refinement only once the iteration is fixed (approx_fixed_eq_csr), omegaApprox only under image-finiteness; csr_le_omegaApprox is strict without it. These are the specification and the partition-refinement computation of LIB-P01 with their connecting theorems, the relation the addendum asks to keep. Same Mathlib lead as E-160cc1426ca92d3b (a greatest fixed point and its iterates); not done. (p2-lead-hand)"
+"why": "Lead's decision: a justified difference, not a blocked merge. The two sides are a specification (the greatest fixed point) and a bounded procedure (the iterates), joined by a conditional theorem; nothing here waits on the foundation. Restating the kernel through OrderHom.gfp is an exposition lead for the research files, recorded below as the foundation worker left it. Not in the foundation: B040.ChoicePredecessor.V / iter (Successor/Research/ChoicePredecessor/Basic.lean) and CascadeCompanion.Refinement.coarsestStableRefinement / approx / omegaApprox (Successor/COMMISSIONS/LIB-P01/CascadeCompanion/Refinement.lean) are research files, outside my checkout; grep of NATIVE/LEAN for these names and for gfp/lfp is empty. Recipe, checked against the pinned Mathlib in a scratch file (both `rfl` after rewriting the set): V M = OrderHom.gfp ⟨P M, P_mono M⟩, because {D | D ⊆ adm ∧ D ⊆ P D} = {D | D ≤ P D} by P_sub_adm; then le_V is OrderHom.le_gfp, V_fixed is OrderHom.map_gfp, V_post is its ≤ half. coarsestStableRefinement T p = OrderHom.gfp ⟨fun r => p ⊓ split T r, …⟩ by le_inf_iff, with IsBisim T r ↔ r ≤ split T r from split_le and split_eq_iff_isBisim; csr_le / csr_isBisim / coarsest follow from gfp_le / map_gfp / le_gfp. Keep both sides of the iterations: iter and approx/omegaApprox are bounded executable iterates, equal to the kernel only under a stabilisation or image-finiteness hypothesis (V_eq_iter_of_stable; counterexample Counter.omegaApprox_ne_csr), i.e. specification and procedure with a conditional connecting theorem. (s2-f-verdict)"
 },
 {
 "class": "equivalence_proof",
@@ -7608,8 +7608,8 @@
 "name": "Prep.RFml"
 }
 ],
-"status": "untouched",
-"why": "Remaining duplicate work, not done. XFml (Cascade.Extension) and RFml (Prep.Request) are one syntax: core formulas with an indexed open atom (`ext i args` / `slot name args`) and the same connectives; XQuestion and Request (U-509b685679b635a5) are the same pair of formulas. They differ in interpretation only (elaboration against an extension vocabulary; filling from a catalogue). One formula type with two interpretations is the candidate; it changes the constructor names matched throughout Cascade.Extension and the Prep/Reduce request pipeline and was not attempted. (p2-foundation)"
+"status": "merged on the foundation candidate",
+"why": "merged on the foundation candidate, which is not adopted; this dump reads the released foundation, where the members still stand: XFml was RFml with the slot constructor spelled `ext`; both index types are Nat, so no index parameter. The interpretation was not a second function either: xsem V is Prep.rsem at the slot interpretation the table induces, and elabX V I is Prep.elabR at the table's compile function, so both are deleted and stated at the argument. No use of XFml existed outside Cascade/Extension.lean (library, tests, clients, controls, bench). Home: Prep.Request, which mentions only the reference syntax and semantics; it now imports Cascade.Semantics alone and Cascade.Extension imports it (the Inquiry imports it carried moved to Prep.Supply). On the compiled import graph the only changes are: Prep.Request's own library closure shrinks by 29 modules, and the 31 modules that reached Cascade.Extension without reaching Prep.Request (Cascade.Answer.Organizations, Cascade.Answer.Polar, Cascade.Answer.PolarScope, Cascade.Answer.Unary, Cascade.Answer.View, Cascade.Answer.Which, Cascade.Core, Cascade.DescriptionCount, Cascade.DescriptionCount.Examples, Cascade.Examples, Cascade.Examples.Alternatives, Cascade.Examples.Inference, Cascade.Examples.SuppliedOrganization, Cascade.Extension, Form.JointDemo, Form.JointPotentialDemo, Form.JointSlotsDemo, Inquiry, Inquiry.Apparent, Inquiry.Basic, Inquiry.Closure, Inquiry.Countermodels, Inquiry.Evidence, Inquiry.Inspect, Inquiry.Issue, Inquiry.Locality, Inquiry.Mention, Inquiry.Revision, Inquiry.Schema, Inquiry.Supply, Inquiry.Which) gain exactly Prep.Request; the other 250 closures are identical. check_imports R1-R6 and check_books B1-B5 pass. No adopted name on the request side changes, so the public contract of `ask` on requests (Cascade.Answer.Request) is untouched. (s2-f-syntax)"
 },
 {
 "class": "relabelled_type",
@@ -7650,8 +7650,8 @@
 "name": "Prep.Request"
 }
 ],
-"status": "untouched",
-"why": "Remaining duplicate work, not done. See U-437b4d8f930d4bf7. (p2-foundation)"
+"status": "merged on the foundation candidate",
+"why": "merged on the foundation candidate, which is not adopted; this dump reads the released foundation, where the members still stand: XQuestion was Request (a presupposition and a body). xAnswerOf V and xSemanticAnswer V are Prep.rAnswerOf and Prep.rSemanticAnswer at Vocab.interp V; XQuestion.toQ V I is Prep.elabRequest at Vocab.compile V I; xAnswerOf_eq is Prep.elabRequest_answer with Cascade.elab_correct. (s2-f-syntax)"
 },
 {
 "class": "relabelled_type",

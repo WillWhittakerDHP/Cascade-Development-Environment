@@ -70,4 +70,7 @@ Runs and engineers (`ledger/`):
 | `research-copies-4` | {"declarations_deleted": 197, "families_merged": 187, "files_removed": 4} |
 | `s2-cov-1` | {"declarations_deleted": 43, "families_merged": 43, "files_removed": 2} |
 | `s2-coverage` | {"merged": 82, "justified-difference": 11, "already-done": 1} |
+| `s2-f-syntax` | {"merged": 3, "blocked": 1} |
+| `s2-f-verdict` | {"merged": 6, "merged (bodies); names retained by the lead's decision": 1, "justified-difference": 2} |
+| `s2-f-walks` | {"merged": 3} |
 | `s2-partials` | {"already-done": 3, "merged": 5, "justified-difference": 8, "needs-foundation": 3, "untouched": 2} |

@@ -254,7 +254,8 @@ def load_ledgers():
 
 
 PINNED = ("CascadeMemory/Inherited/", "CascadeMemory/bridges/")
-FOUNDATION_LEDGERS = ("foundation", "p2-foundation")    # merges made on the foundation candidate branch
+# Merges made on a foundation candidate branch: Cascade#4 (the first two) and the integration candidate Cascade#5.
+FOUNDATION_LEDGERS = ("foundation", "p2-foundation", "s2-f-walks", "s2-f-syntax", "s2-f-verdict")
 
 
 def tree_pinned(path):

@@ -28,7 +28,7 @@ Use the [return contract](../specialists/RETURN_CONTRACT.md) from the start. Inf
 
 “Is this the old theorem in different coordinates?” Specify the translation and direction, prove what transfers and isolate any necessary restrictions. Distinguish an import, a specialization, a faithful translation and a fresh copy. A checked copy by itself proves nothing about the original declaration.
 
-A checked equivalence between two maintained constructions is consolidation owed, not a bridge to file beside both copies. Return it with both declarations, the exact scope proved, any condition it needs and the consumers you saw. When two definitions differ only in a technical case, the target is one definition with explicit cases. When the difference is only in a theorem’s hypotheses, the cases go in the theorem. A failed unconditional substitution alone does not show two definitions are needed. Assigned to a consolidation, supply the proofs it needs.
+A checked equivalence between two maintained constructions is consolidation owed, not a bridge to file beside both copies. Return it with both declarations, the exact scope proved, any condition it needs and the consumers you saw. When two definitions differ only in a technical case, the target is one definition with explicit cases. When the difference is only in a theorem’s hypotheses, the cases go in the theorem. A failed unconditional substitution alone does not show two definitions are needed. Assigned to a consolidation, supply the proofs it needs. Read all binders, including instances. A family label cannot discharge a constraint. Mutual provability of two closed theorems alone never establishes duplicate mathematics. Check the transformation of premises and conclusions at the claimed scope.
 
 ### REPAIR
 
@@ -40,7 +40,7 @@ A checked equivalence between two maintained constructions is consolidation owed
 
 Infer the scope from the question. Default to `focused`.
 
-- `consult`: does Cascade already have this notion or result, and what exactly does it say? Or: does this statement elaborate? No workspace.
+- `consult`: look up an existing statement with `search` and `inspect_definition` without a workspace. To test elaboration, use `lean_snippet` in an authorized workspace on the intended build.
 - `focused`: one statement or counterexample, formalized and checked.
 - `full`: a development: definitions, several theorems, limits and boundary cases.
 
