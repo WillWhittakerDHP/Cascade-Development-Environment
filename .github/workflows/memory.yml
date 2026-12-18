@@ -39,7 +39,7 @@ jobs:
         # The Lean-dependent tests of these tools run on the research server (they skip here); see the tools' README.
         run: |
           python3 -I -B CascadeMemory/consolidation/index.py check --index-only
-          for test in existing runtime sources; do
+          for test in existing runtime sources consolidate; do
             python3 -I -B "CascadeMemory/consolidation/tests/${test}_test.py"
           done
   lean:

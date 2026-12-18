@@ -233,6 +233,13 @@ the foundation, and does not publish the refreshed index (commit `index/` as
 [the refresh steps](#the-index-and-how-it-is-refreshed) say). The before/after account needs
 `baseline.declarations.json`, and in a job without git also `--base-stats FILE`.
 
+**Its tests.** `tests/consolidate_test.py` makes a small checkout of its own in a temporary directory (the tools,
+a tree of nine files, a foundation of one module compiled on the spot, a git repository) and runs the routine
+there, one process per call: plan, apply, reuse, a failing file, a negative control, a blocked family, an
+interrupted round, a failed check, a resume, declared history, pinned material, a checkout without git. It needs
+only `lean` on the PATH (or a Lab foundation) and git, takes about five minutes, and skips that part elsewhere;
+its checks of where results go and of what is said without a tree or without Lean run anywhere, CI included.
+
 **Where the tree is.** The routine reads the tree named by the `tree_root` setting, a directory of the checkout
 that holds these tools. A checkout without that directory has no tree, and `plan` says so and points to
 `existing.py`. A repository that holds only Lean does not carry these tools: the routine runs on it when it is
