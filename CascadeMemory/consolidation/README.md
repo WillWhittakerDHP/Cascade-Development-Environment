@@ -177,8 +177,9 @@ file that do not compile on purpose:
 
 Anything else that fails keeps the verdict `incomplete`.
 
-**Verdicts.** The last line is `VERDICT <word> (exit N): <reasons>`, and the exit status is the verdict's. Only
-`clean` is a pass.
+**Verdicts.** The last line of `plan` and `apply` is `VERDICT <word> (exit N): <reasons>`, and the exit status is
+the verdict's. Only `clean` is a pass. `status` only reads what was recorded: it shows the last verdict line, with
+the exit that run had, and itself exits 0, so read its line and not its exit.
 
 | Verdict | Exit | Meaning |
 |---|---|---|
