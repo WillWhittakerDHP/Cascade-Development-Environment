@@ -529,14 +529,14 @@
   {
    "family": "E-160cc1426ca92d3b, E-e609d0f3bbcc0470 (lead item 4)",
    "class": "equivalence_proof",
-   "decision": "blocked",
+   "decision": "justified-difference",
    "scope": "unconditional",
    "survivor": null,
    "deleted": [],
    "bridges_deleted": [],
    "retained": [],
    "callers_rewritten": {},
-   "why": "Not in the foundation: B040.ChoicePredecessor.V / iter (Successor/Research/ChoicePredecessor/Basic.lean) and CascadeCompanion.Refinement.coarsestStableRefinement / approx / omegaApprox (Successor/COMMISSIONS/LIB-P01/CascadeCompanion/Refinement.lean) are research files, outside my checkout; grep of NATIVE/LEAN for these names and for gfp/lfp is empty. Recipe, checked against the pinned Mathlib in a scratch file (both `rfl` after rewriting the set): V M = OrderHom.gfp ⟨P M, P_mono M⟩, because {D | D ⊆ adm ∧ D ⊆ P D} = {D | D ≤ P D} by P_sub_adm; then le_V is OrderHom.le_gfp, V_fixed is OrderHom.map_gfp, V_post is its ≤ half. coarsestStableRefinement T p = OrderHom.gfp ⟨fun r => p ⊓ split T r, …⟩ by le_inf_iff, with IsBisim T r ↔ r ≤ split T r from split_le and split_eq_iff_isBisim; csr_le / csr_isBisim / coarsest follow from gfp_le / map_gfp / le_gfp. Keep both sides of the iterations: iter and approx/omegaApprox are bounded executable iterates, equal to the kernel only under a stabilisation or image-finiteness hypothesis (V_eq_iter_of_stable; counterexample Counter.omegaApprox_ne_csr), i.e. specification and procedure with a conditional connecting theorem.",
+   "why": "Lead's decision: a justified difference, not a blocked merge. The two sides are a specification (the greatest fixed point) and a bounded procedure (the iterates), joined by a conditional theorem; nothing here waits on the foundation. Restating the kernel through OrderHom.gfp is an exposition lead for the research files, recorded below as the foundation worker left it. Not in the foundation: B040.ChoicePredecessor.V / iter (Successor/Research/ChoicePredecessor/Basic.lean) and CascadeCompanion.Refinement.coarsestStableRefinement / approx / omegaApprox (Successor/COMMISSIONS/LIB-P01/CascadeCompanion/Refinement.lean) are research files, outside my checkout; grep of NATIVE/LEAN for these names and for gfp/lfp is empty. Recipe, checked against the pinned Mathlib in a scratch file (both `rfl` after rewriting the set): V M = OrderHom.gfp ⟨P M, P_mono M⟩, because {D | D ⊆ adm ∧ D ⊆ P D} = {D | D ≤ P D} by P_sub_adm; then le_V is OrderHom.le_gfp, V_fixed is OrderHom.map_gfp, V_post is its ≤ half. coarsestStableRefinement T p = OrderHom.gfp ⟨fun r => p ⊓ split T r, …⟩ by le_inf_iff, with IsBisim T r ↔ r ≤ split T r from split_le and split_eq_iff_isBisim; csr_le / csr_isBisim / coarsest follow from gfp_le / map_gfp / le_gfp. Keep both sides of the iterations: iter and approx/omegaApprox are bounded executable iterates, equal to the kernel only under a stabilisation or image-finiteness hypothesis (V_eq_iter_of_stable; counterexample Counter.omegaApprox_ne_csr), i.e. specification and procedure with a conditional connecting theorem.",
    "commit": null
   },
   {
