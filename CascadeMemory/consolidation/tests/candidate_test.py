@@ -151,6 +151,10 @@ class CandidateTest(unittest.TestCase):
         manifest = self.stage()
         self.assertEqual(tree.lean_tree_digest(self.cand / "project")[0], manifest["lean_tree_sha256"])
         self.assertFalse((self.cand / "project/README.md").exists())
+        (self.repo / "note.lean").write_text("a research file, not a foundation source\n")
+        self.assertEqual((self.cand / "project/W/note.lean").read_text(), (self.repo / "note.lean").read_text())
+        self.assertEqual(tree.lean_tree_digest(self.cand / "project")[0], manifest["lean_tree_sha256"])
+        self.assertNotIn("W/note.lean", tree.files(self.cand / "project"))
         self.assertEqual(self.run_tool("stage", "--tree-sha256", manifest["lean_tree_sha256"])[1][-1]["already"], True)
         (self.cand / "project/Cascade/Core.lean").write_text("def core := 2\n")
         with self.assertRaisesRegex(SystemExit, "already holds other sources"):

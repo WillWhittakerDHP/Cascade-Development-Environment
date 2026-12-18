@@ -74,6 +74,14 @@ def candidate_path(a):
     return (tree.REPO / (a.dir or f".work/candidate/{a.commit[:12]}")).resolve()
 
 
+def link_checkout(cand):
+    """`W` in the candidate's project is the checkout, as `/lab/foundation/W` is in every research job: a research
+    file that reads or writes `W/...` while it elaborates finds the same place under a candidate."""
+    link = cand / "project" / "W"
+    if (cand / "project").is_dir() and not link.is_symlink() and not link.exists():
+        link.symlink_to(tree.REPO, target_is_directory=True)
+
+
 def members(archive):
     """(path under the project, bytes) of every regular file in a tar of `NATIVE/LEAN`; anything else is refused."""
     out = []
@@ -258,6 +266,7 @@ def cmd_stage(a):
     if tree.lean_tree_digest(pending) != (digest, count):
         raise SystemExit("the unpacked sources do not have the archive's digest; nothing was staged")
     pending.rename(project)
+    link_checkout(cand)
     tree.write_json(cand / "CANDIDATE.json", {"schema": tree.CANDIDATE_SCHEMA, "state": "staged", "commit": a.commit,
                                               "lean_tree_sha256": digest, "lean_files": count})
     print(json.dumps({"staged": str(cand), "commit": a.commit, "lean_tree_sha256": digest, "lean_files": count}))
@@ -355,6 +364,7 @@ def cmd_run(a):
     command = a.command[1:] if a.command[:1] == ["--"] else a.command
     if not command or not re.fullmatch(r"[A-Za-z0-9_]+\.py", command[0]) or not (HERE / command[0]).is_file():
         raise SystemExit("run takes a consolidation tool beside this file and its arguments: -- TOOL.py ARGS...")
+    link_checkout(cand)
     env = dict(os.environ)
     env[tree.CANDIDATE_ENV] = str(cand)
     return subprocess.call([sys.executable, "-I", "-B", str(HERE / command[0]), *command[1:]], env=env)
