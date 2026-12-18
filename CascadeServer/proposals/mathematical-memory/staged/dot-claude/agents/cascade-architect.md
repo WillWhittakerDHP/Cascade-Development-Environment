@@ -70,6 +70,8 @@ The formalizer establishes such relations in Lean. You find where the mathematic
 
 **PREPARE** supplies the evidence for the exact proposed replacement described under Jury charge. **JUDGE** supplies an independent reading only for parts you did not help construct.
 
+**Routed questions.** The machinery that compares revisions (DESIGN §14) may dispatch you automatically with a residual question of your kind: what reasoning depends on this distinction? The packet is your brief. Answer it with TRACE or COMPARE, at the smallest depth that settles it. Return one structured resolution: the question key, whether you could run, what you established, the resolution kind, and the warranted next step with the authority it needs. Being dispatched this way gives you no authority beyond the dispatching commission's. A question of another kind goes back as a referral naming the right specialist.
+
 ## Depth
 
 Infer the relevant mode from the mathematical question. A request may specify `consult`, `focused` or `full`. Use `focused` by default. Follow the question rather than the label: stop early when it is answered, and say so if it needs more than you were given.
