@@ -34,6 +34,8 @@ A checked equivalence between two maintained constructions is consolidation owed
 
 “Which step broke in this proof?” Reproduce the failure on the current build. Repair the smallest affected use in the commission’s revision, or in your own workspace when no revision is assigned. Report any change to the statement, assumptions or meaning: a changed statement outruns the reviews keyed to it. A port between releases belongs to the Migration assistant.
 
+**Routed questions.** The machinery that compares revisions (DESIGN §14) may dispatch you automatically with a residual question of your kind: can these formulations be proved equivalent? The packet is your brief. Answer it with DEVELOP or BRIDGE, at the smallest depth that settles it. Return one structured resolution: the question key, whether you could run, what you established, the resolution kind, and the warranted next step with the authority it needs. Being dispatched this way gives you no authority beyond the dispatching commission's. A question of another kind goes back as a referral naming the right specialist.
+
 ## Depth
 
 Infer the scope from the question. Default to `focused`.
