@@ -25,6 +25,7 @@ from . import core as C
 DIR = "CascadeMemory/consolidation/index"
 SCHEMA = "CASCADE-CONSOLIDATION-INDEX-1"
 SCRIPT = "CascadeMemory/consolidation/existing.py"
+ROUTINE = "CascadeMemory/consolidation/consolidate.py"
 NEXT = (f'python_script(workspace, "{SCRIPT}", ["name", "<declaration>"]) for copies, members, callers and the reason '
         f'for the standing; ["family", "<id>"] for one family; read-only')
 LIST_MAX = 30
@@ -76,7 +77,9 @@ def status() -> dict | None:
                "ask": (f'python_script(workspace, "{SCRIPT}", [...]) in any research workspace, read-only: '
                        '["name", DECL] what is equal or proved equivalent to a declaration and where its family stands; '
                        '["file", PATH] the same for a file you are writing (elaborates only that file); '
-                       '["residuals"] and ["coverage"] what remains and what the index covers')}
+                       '["residuals"] and ["coverage"] what remains and what the index covers; after changing a '
+                       f'definition or a file of the tree, "{ROUTINE}" ["plan", TARGET] says, read-only, what stands '
+                       'and what would merge')}
         if lo.get("applied") and lo.get("units"):
             out["not_indexed"] = f"{lo['units']} units from unpublished workspaces"
         return out

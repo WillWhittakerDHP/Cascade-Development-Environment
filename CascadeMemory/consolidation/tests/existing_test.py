@@ -254,6 +254,9 @@ class IndexAndInquiryTest(unittest.TestCase):
         fam = [f for f in row["families"] if f["class"] == "definitional_copy"][0]
         self.assertEqual(fam["survivor"]["name"], "F.double")
         self.assertEqual(fam["standing"]["status"], "untouched")
+        # a family nobody has settled, with a member in the tree: the answer says what to run after a change
+        self.assertIn("consolidate.py plan " + tree.TREE_PREFIX + "T/", got["after_a_change"])
+        self.assertIn("README.md#the-consolidation-routine", got["after_a_change"])
         code, got = self.ask("name", "Gone.double")
         self.assertEqual(got["deleted"][0]["survivor"], "F.double")
         code, got = self.ask("name", "B2.quad")
@@ -281,6 +284,22 @@ class IndexAndInquiryTest(unittest.TestCase):
         self.assertEqual({m["name"] for m in by["Fresh.twice_even"]["already_exists_as"]}, {"A.double_even", "B.double_even"})
         self.assertEqual(by["Fresh.unheard"]["already_exists_as"], [])
         self.assertTrue(any(f["class"] == "definitional_copy" for f in by["Fresh.twice"]["families_of_those"]))
+        # the Lab shows the end of the output: the totals are said again there, then what to run after a change
+        self.assertEqual(list(got)[-2:], ["totals", "after_a_change"])
+        self.assertEqual(got["totals"]["declarations_read"], got["declarations_read"])
+        self.assertEqual(got["totals"]["with_an_existing_copy"], 4)
+        self.assertEqual(got["totals"]["index"]["revision"], "0" * 40)
+        self.assertEqual(got["after_a_change"].split(" — ")[0], "consolidate.py plan " + self.new)
+
+    def test_the_summary_form_is_one_line_a_declaration_and_ends_with_the_totals(self):
+        code, got = self.ask("file", self.new, "--summary", "--limit", "2")
+        self.assertEqual(code, 0, got)
+        self.assertEqual(len(got["declarations"]), 3, got["declarations"])
+        self.assertTrue(all(isinstance(line, str) for line in got["declarations"]))
+        self.assertIn("same digest as ", got["declarations"][0])
+        self.assertIn(" more (--limit N, or without --summary for all)", got["declarations"][-1])
+        self.assertEqual(list(got)[-2:], ["totals", "after_a_change"])
+        self.assertEqual(got["totals"]["with_an_existing_copy"], 4)
 
     def test_other_tools_or_build_are_refused(self):
         meta_path = self.index / "META.json"
