@@ -167,9 +167,6 @@ theorem settleable_forward (S : Finset κ) (A : Set κ) (b : ℕ) :
         obtain ⟨hsub, hcard⟩ := ih _ _ h'
         exact ⟨hsub, by omega⟩
 
-theorem inter_erase_eq (S U : Finset κ) (j : κ) : S ∩ U.erase j = (S ∩ U).erase j := by
-  ext k; simp only [Finset.mem_inter, Finset.mem_erase]; tauto
-
 /-- Strategy direction of the criterion: read the relevant unread switches one by one. -/
 theorem settleable_backward (S : Finset κ) (A : Set κ) (b : ℕ) :
     ∀ (U : Finset κ) (v : κ → Bool), (↑(S ∩ U) : Set κ) ⊆ A → (S ∩ U).card ≤ b →
@@ -190,10 +187,10 @@ theorem settleable_backward (S : Finset κ) (A : Set κ) (b : ℕ) :
       have hjU := (Finset.mem_inter.1 hj).2
       rw [cell_live_of_mem hjU]
       apply ih
-      · rw [inter_erase_eq]
+      · rw [Finset.inter_erase]
         intro k hk
         exact hA (Finset.mem_coe.2 (Finset.mem_of_mem_erase (Finset.mem_coe.1 hk)))
-      · rw [inter_erase_eq, Finset.card_erase_of_mem hj]; omega
+      · rw [Finset.inter_erase, Finset.card_erase_of_mem hj]; omega
 
 /-- **Parity criterion.** Parity on `S` is settleable on the live family `live U v` with accessible
 switches `A` within `b` readings iff every unread relevant switch is accessible and there are at
@@ -210,7 +207,7 @@ theorem slack_conservation {S U : Finset κ} {v : κ → Bool} {A : Set κ} {j :
     Settleable (R S) sw A b (cell sw (live U v) j o) ↔
       Settleable (R S) sw A (b + 1) (live U v) := by
   have hj : j ∈ S ∩ U := Finset.mem_inter.2 ⟨hjS, hjU⟩
-  rw [cell_live_of_mem hjU, settleable_iff, settleable_iff, inter_erase_eq,
+  rw [cell_live_of_mem hjU, settleable_iff, settleable_iff, Finset.inter_erase,
     Finset.card_erase_of_mem hj]
   have hpos := Finset.card_pos.2 ⟨j, hj⟩
   constructor

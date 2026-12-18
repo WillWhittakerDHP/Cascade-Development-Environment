@@ -1,5 +1,6 @@
 import Cascade.Reference.Evaluator
 import Cascade.Examples.Supplied
+import B1A01.Tokens
 
 /-!
 # B1-A01 · Refusal guards against the semantics' own conventions
@@ -26,6 +27,7 @@ conditioned on `checkQ`.
 namespace B1A01.Refusal
 open Cascade Cascade.Reference
 open Cascade.Examples.Supplied (Ione)
+open B1A01.Tokens (Wat adm_Wat)
 
 /-- `Ione` (adopted, `Cascade.Examples.Supplied`: one declared description (0), candidates
 `[bearer 0]`), plus a *declared* description 1 whose only candidate is *nothing*. -/
@@ -37,21 +39,16 @@ def qDrain : Question := ⟨.denotes (.d 1), .attrIs 0 (.d 1) true⟩
 /-- "Does law 0 hold?" (no presupposition). -/
 def qLaw : Question := ⟨.tt, .law 0 []⟩
 
-/-- A world in which description 0 denotes bearer 0 and nothing else denotes. -/
-def W0 : World := ⟨fun d => if d = 0 then some 0 else none, fun _ => true, fun _ _ => false⟩
+/- The world used throughout is `Wat 0` of `B1A01/Tokens.lean` (description 0 denotes bearer 0 and
+nothing else denotes).  `Ione` is that file's `Iat 0`, so `Wat 0` is admissible for `Ione` by
+`adm_Wat A 0`. -/
 
-theorem adm_Ione (A : Atoms) : AdmissibleA A Ione W0 := by
-  refine ⟨fun d => ?_, fun d b hd _ => rfl, by simp [Ione], by simp [Ione]⟩
-  rcases d with _ | d
-  · simp [W0, Ione, InputA.candOf]
-  · simp [W0, Ione, InputA.candOf]
-
-theorem adm_I1 (A : Atoms) : AdmissibleA A I1 W0 := by
+theorem adm_I1 (A : Atoms) : AdmissibleA A I1 (Wat 0) := by
   refine ⟨fun d => ?_, fun d b hd _ => rfl, by simp [I1], by simp [I1]⟩
   rcases d with _ | _ | d
-  · simp [W0, I1, InputA.candOf]
-  · simp [W0, I1, InputA.candOf]
-  · simp [W0, I1, InputA.candOf]
+  · simp [Wat, I1, InputA.candOf]
+  · simp [Wat, I1, InputA.candOf]
+  · simp [Wat, I1, InputA.candOf]
 
 /-- In both inputs, description 1 denotes nothing in every admissible interpretation. -/
 theorem ref1_none {A : Atoms} {I : InputA} (hc : I.candOf 1 = [none]) {W : World}
@@ -63,18 +60,18 @@ theorem answer_qDrain {A : Atoms} {I : InputA} (hc : I.candOf 1 = [none]) {W : W
   have h1 := ref1_none hc h
   simp [answerOfA, qDrain, fsemA, Tm.eval, h1]
 
-theorem poss_qDrain {A : Atoms} {I : InputA} (hc : I.candOf 1 = [none]) (hW : AdmissibleA A I W0)
+theorem poss_qDrain {A : Atoms} {I : InputA} (hc : I.candOf 1 = [none]) (hW : AdmissibleA A I (Wat 0))
     (a : Ans) : PossibleAnsA A I qDrain a ↔ a = .inapplicable := by
   constructor
   · rintro ⟨W, hW', rfl⟩; exact answer_qDrain hc hW'
-  · rintro rfl; exact ⟨W0, hW, answer_qDrain hc hW⟩
+  · rintro rfl; exact ⟨Wat 0, hW, answer_qDrain hc hW⟩
 
 /-- **Semantics, undeclared description**: determined *inapplicable*. -/
 theorem semantic_undeclared (A : Atoms) :
     semanticAnswerA A Ione qDrain = .determined .inapplicable := by
   have hc : Ione.candOf 1 = [none] := by simp [Ione, InputA.candOf]
   rw [Examples.Supplied.verdict_of ⟨false, false, true⟩ (fun a => by
-    rw [poss_qDrain hc (adm_Ione A)]; cases a <;> decide)]
+    rw [poss_qDrain hc (adm_Wat A 0)]; cases a <;> decide)]
   rfl
 
 /-- **Semantics, declared description that can only denote nothing**: the same verdict. -/
@@ -91,7 +88,7 @@ theorem answer_qLaw (A : Atoms) (W : World) : answerOfA A Ione qLaw W = .no := b
 theorem poss_qLaw (A : Atoms) (a : Ans) : PossibleAnsA A Ione qLaw a ↔ a = .no := by
   constructor
   · rintro ⟨W, _, rfl⟩; exact answer_qLaw A W
-  · rintro rfl; exact ⟨W0, adm_Ione A, answer_qLaw A W0⟩
+  · rintro rfl; exact ⟨Wat 0, adm_Wat A 0, answer_qLaw A (Wat 0)⟩
 
 /-- **Semantics, absent law**: determined *no* — exactly "answered as if the law were false". -/
 theorem semantic_absent_law (A : Atoms) :

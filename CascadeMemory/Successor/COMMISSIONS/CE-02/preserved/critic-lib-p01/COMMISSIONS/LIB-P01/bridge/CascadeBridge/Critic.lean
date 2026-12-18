@@ -1,8 +1,8 @@
 import Cascade.Agreement
 import Cascade.Relational
-import CascadeCompanion.Refinement
-import CascadeBridge.AgreementStability
-import CascadeBridge.FiniteDepthObstruction
+import COMMISSIONS.«LIB-P01».CascadeCompanion.Refinement
+import COMMISSIONS.«LIB-P01».bridge.CascadeBridge.AgreementStability
+import COMMISSIONS.«LIB-P01».bridge.CascadeBridge.FiniteDepthObstruction
 
 /-!
 # Critic checks for LIB-P01 (critic-1)
@@ -10,7 +10,8 @@ import CascadeBridge.FiniteDepthObstruction
 1. C4: Book I already has a notion of a *relational* step respecting agreement:
    `Cascade.Relational.Back (view obs) R` (Book I §10.1, "the back condition", bounded morphisms).
    It is exactly Paige–Tarjan stability / bisimulation of the agreement partition for that step
-   relation, and for a functional step it is exactly `Cascade.Agreement.Respects`.
+   relation, and for a functional step it is exactly `Cascade.Agreement.Respects`
+   (`AgreementStability.back_graph_iff_respects`, where the statement lives).
 2. C3: the obstruction holds for the larger class of languages whose agreement contains the
    ω-intersection of the iterates; `FiniteDepth` languages lie in it.  (That the inclusion is strict
    on `Counter.CT` is argued, not proved here.)
@@ -44,17 +45,6 @@ theorem isBisim_iff_back (obs : ι → M → α) (R : M → M → Prop) :
     · obtain ⟨c', hc', hr⟩ := h x y y' (agree_iff_view.1 hxy) hy
       exact ⟨c', hr, agree_iff_view.2 hc'⟩
 
-/-- For a functional step, the back condition is exactly `Respects`. -/
-theorem back_graph_iff_respects (obs : ι → M → α) (f : M → M) :
-    Cascade.Relational.Back (view obs) (fun x y => y = f x) ↔ Respects obs f := by
-  constructor
-  · intro h m m' hm
-    obtain ⟨c', hc', hr⟩ := h m m' (f m') (agree_iff_view.1 hm) rfl
-    subst hr
-    exact agree_iff_view.2 hc'
-  · intro h b b' c hbb hr
-    subst hr
-    exact ⟨f b, agree_iff_view.1 (h b b' (agree_iff_view.2 hbb)), rfl⟩
 
 /-- **C3 rival**: the obstruction holds for every language whose agreement contains the
 ω-intersection of the iterates. -/

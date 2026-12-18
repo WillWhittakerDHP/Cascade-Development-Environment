@@ -4,8 +4,8 @@ import Cascade.Relations
 import B1A01.Refusal
 import B1A01.Tokens
 
-open B1A01.Refusal (I1 D0 W0 adm_Ione adm_I1)
-open B1A01.Tokens (Iat qC)
+open B1A01.Refusal (I1 D0 adm_I1)
+open B1A01.Tokens (Iat qC Wat adm_Wat)
 open Cascade.Examples.Supplied (Ione)
 
 
@@ -75,8 +75,9 @@ theorem C1b_bearer_token (A : Atoms) :
 
 /-! ## C3 -/
 
-/- The inputs `Ione` (adopted) and `I1`, the decider `D0`, the world `W0` and its admissibility
-(`adm_Ione`, `adm_I1`) are those of `B1A01/Refusal.lean`, the file under review. -/
+/- The inputs `Ione` (adopted) and `I1`, the decider `D0` and `adm_I1` are those of
+`B1A01/Refusal.lean`, the file under review; the world is `Wat 0` of `B1A01/Tokens.lean`, admissible
+for `Ione` (which is `Iat 0`) by `adm_Wat A 0`. -/
 
 /-- "Does some declared description fail to denote?" — mentions no description literal. -/
 def qAll : Question := ⟨.tt, .someQ .tt (.not (.denotes (.v 0)))⟩
@@ -99,14 +100,14 @@ theorem ans1 {A : Atoms} {W : World} (h : AdmissibleA A I1 W) : answerOfA A I1 q
 theorem sem0 (A : Atoms) : semanticAnswerA A Ione qAll = .determined .no := by
   rw [Examples.Supplied.verdict_of ⟨false, true, false⟩ (fun a => by
     constructor
-    · intro ha; cases a <;> simp [Poss.has] at ha; exact ⟨W0, adm_Ione A, ans0 (adm_Ione A)⟩
+    · intro ha; cases a <;> simp [Poss.has] at ha; exact ⟨Wat 0, adm_Wat A 0, ans0 (adm_Wat A 0)⟩
     · rintro ⟨W, hW, rfl⟩; rw [ans0 hW]; rfl)]
   rfl
 
 theorem sem1 (A : Atoms) : semanticAnswerA A I1 qAll = .determined .yes := by
   rw [Examples.Supplied.verdict_of ⟨true, false, false⟩ (fun a => by
     constructor
-    · intro ha; cases a <;> simp [Poss.has] at ha; exact ⟨W0, adm_I1 A, ans1 (adm_I1 A)⟩
+    · intro ha; cases a <;> simp [Poss.has] at ha; exact ⟨Wat 0, adm_I1 A, ans1 (adm_I1 A)⟩
     · rintro ⟨W, hW, rfl⟩; rw [ans1 hW]; rfl)]
   rfl
 

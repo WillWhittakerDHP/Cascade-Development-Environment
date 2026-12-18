@@ -103,12 +103,12 @@ theorem sim_preserves_V (hne : NoEmptyResp M) {R : S → S → Prop} (hR : IsSim
   let D : Set S := {y | ∃ x ∈ V M, R x y}
   have hD : D ⊆ P M D := by
     rintro y ⟨x, hxV, hxy⟩
-    obtain ⟨hxa, c, hc, hr⟩ := V_post M hxV
+    obtain ⟨hxa, c, hc, hr⟩ := (P M).map_gfp.ge hxV
     obtain ⟨c', hc', hsim⟩ := hR x y hxy hxa c hc (hr.trans (V_sub_adm M)) (hne x c hc)
     refine ⟨ha x y hxy hxa, c', hc', fun y' hy' => ?_⟩
     obtain ⟨x', hx', hR'⟩ := hsim y' hy'
     exact ⟨x', hr hx', hR'⟩
-  exact le_V M hD ⟨x, hx, hxy⟩
+  exact (P M).le_gfp hD ⟨x, hx, hxy⟩
 
 /-! ## Target 2: when is the horizon preorder a simulation -/
 
@@ -182,14 +182,14 @@ theorem hle_isSim_iff_dichotomy :
           cases n with
           | zero => exact hxa
           | succ n => exact ⟨hxa, c, hc, hr.trans fun t ht => (mem_L_iff M).1 ht n⟩
-      refine (V_sub_L M).antisymm (le_V M fun y hy => h x y (hle_of_mem_L M hy) hx)
+      refine (V_sub_L M).antisymm ((P M).le_gfp fun y hy => h x y (hle_of_mem_L M hy) hx)
   · rintro (he | hV) x y hxy hx
     · rw [he] at hx; exact hx.elim
     · have hxL : x ∈ L M := by
-        rw [← hV, ← V_fixed M, hV]; exact P_neChoices_sub M _ hx
+        rw [← hV, ← show P M (V M) = V M from (P M).map_gfp, hV]; exact P_neChoices_sub M _ hx
       have hyL := mem_L_of_hle M hxL hxy
       rw [← hV] at hyL ⊢
-      rw [V_fixed M]; exact hyL
+      rw [show P M (V M) = V M from (P M).map_gfp]; exact hyL
 
 /-- The reverse direction of the dichotomy with `P` holds with no hypothesis. -/
 theorem hle_isSim_of_dichotomy (h : P M (L M) = ∅ ∨ V M = L M) : IsSim M (hle M) := by

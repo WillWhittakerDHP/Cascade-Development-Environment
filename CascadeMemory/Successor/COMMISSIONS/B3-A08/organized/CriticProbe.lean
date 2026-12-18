@@ -15,7 +15,7 @@ import COMMISSIONS.«B3-A08».organized.Grouping
 
 open B3A08.Formation (InvDomain Sys viabChoice mem_iter_viabChoice_succ_iff subset_P_viabChoice_iff
   exists_step_of_mem_V)
-open B040.ChoicePredecessor (P iter L V V_post)
+open B040.ChoicePredecessor (P iter L V)
 open B3A08.Feedback (SlopeAgg)
 open B3A08.Contribution (Pivotal)
 open RR18.SplittingClosure (Agree Local RelSplits Splits SplitsS glue)
@@ -352,7 +352,7 @@ theorem root_formed_not_viab :
   obtain ⟨_, s', hs, hs'⟩ := exists_step_of_mem_V T₁ hn
   cases s' with
   | none => exact hs
-  | some m => exact not_viab_some (V_post _) m hs'
+  | some m => exact not_viab_some (OrderHom.map_gfp _).ge m hs'
 
 end Kernels
 

@@ -73,7 +73,7 @@ theorem not_mem_V_of_cert {W : Set S} {r : S → S → Prop} (hwf : WellFounded 
   intro w
   refine hwf.induction (C := fun w => w ∈ W → w ∉ V M) w ?_
   intro w ih hw hV
-  obtain ⟨ha, c, hc, hr⟩ := V_post M hV
+  obtain ⟨ha, c, hc, hr⟩ := (P M).map_gfp.ge hV
   obtain ⟨w', hw', hw'W, hr'⟩ := h w hw ha c hc
   exact ih w' hr' hw'W (hr hw')
 
@@ -101,7 +101,7 @@ theorem exists_loseAt_of_not_mem_V {s : S} (hs : s ∉ V M) : ∃ o, LoseAt M o 
     have hb : BddAbove (Set.range g) := bddAbove_of_small
     exact ⟨iSup g + 1, LoseAt.step hta f p hf
       (fun c h => lt_of_le_of_lt (le_ciSup hb ⟨c, h⟩) (lt_add_one _)) hp⟩
-  exact hs (le_V M hD hno)
+  exact hs ((P M).le_gfp hD hno)
 
 /-- The set of states losing within some ordinal. -/
 def loseSet : Set S := {s | ∃ o, LoseAt M o s}

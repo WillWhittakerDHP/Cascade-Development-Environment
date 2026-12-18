@@ -122,8 +122,8 @@ Blocks `{0,1}` and `{1,2}` on `Fin 3`.  In `R1` the second block carries `1 → 
 carries nothing.  Same blocks, hence the same shared bearers; different reach. -/
 
 def Bex : Bool → Set (Fin 3)
-  | false => fun x => x = 0 ∨ x = 1
-  | true => fun x => x = 1 ∨ x = 2
+  | false => {x | x = 0 ∨ x = 1}
+  | true => {x | x = 1 ∨ x = 2}
 
 def R1 : Bool → Fin 3 → Fin 3 → Prop
   | false, a, b => a = 0 ∧ b = 1

@@ -84,19 +84,13 @@ theorem someIn_has (s : Finset I) (x : Case I) (hx : SomeIn s x) :
   obtain ⟨i, _, hi⟩ := hx
   exact ⟨i, hi⟩
 
-theorem outside {s t : Finset I} (h : t.card < s.card) :
-    ∃ i ∈ s, i ∉ t := by
-  classical
-  by_contra! hn
-  exact (Nat.not_le.mpr h) (Finset.card_le_card (show s ⊆ t from fun i hi => hn i hi))
-
 /-- Every partial pattern with fewer than |s| entries extends to a case
     with a survivor in s. -/
 theorem cover_someIn {k : ℕ} (F : Family I) {s : Finset I} (hs : k < s.card) :
     Covers k F (SomeIn s) := by
   classical
   intro x _ t ht
-  obtain ⟨i, hi, hit⟩ := outside (lt_of_le_of_lt ht hs)
+  obtain ⟨i, hi, hit⟩ := Finset.exists_mem_notMem_of_card_lt_card (lt_of_le_of_lt ht hs)
   refine ⟨fun j => if j = i then true else x j, ⟨i, hi, by simp⟩, ?_⟩
   intro j hj
   have hji : j ≠ i := by
@@ -169,7 +163,7 @@ theorem cannotName_all {k : ℕ} (t : Finset I) (ht : k + 1 < t.card) :
   classical
   rintro ⟨p, hp⟩
   obtain ⟨s, hs, cert⟩ := path_certificate p (fun _ => false)
-  obtain ⟨i, _, hi⟩ := outside (lt_of_le_of_lt hs ht)
+  obtain ⟨i, _, hi⟩ := Finset.exists_mem_notMem_of_card_lt_card (lt_of_le_of_lt hs ht)
   let y : Case I := fun j => decide (j = i)
   have hy : HasSurvivor y := ⟨i, by simp [y]⟩
   have hf := cert y (by

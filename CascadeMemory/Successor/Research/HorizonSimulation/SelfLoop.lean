@@ -115,12 +115,13 @@ theorem V_adjoin {r : Set (Option S)} (hr : r ⊆ {none}) :
       | some s => exact some_mem_lift.2 hz
     have hD : D ⊆ P M D := by
       intro s hs
-      have h := P_mono _ hVD (V_post _ hs)
+      have h : some s ∈ P (adjoin M r) (lift D) :=
+        (P (adjoin M r)).mono hVD ((P (adjoin M r)).map_gfp.ge hs)
       rw [P_adjoin M hr] at h
       exact some_mem_lift.1 h
-    exact hVD.trans (lift_mono (le_V M hD))
-  · apply le_V
-    rw [P_adjoin M hr, V_fixed]
+    exact hVD.trans (lift_mono ((P M).le_gfp hD))
+  · refine (P (adjoin M r)).le_gfp ?_
+    rw [P_adjoin M hr, show P M (V M) = V M from (P M).map_gfp]
 
 theorem iter_star (n : ℕ) : iter (star M) n = lift (iter M n) :=
   iter_adjoin M (subset_refl _) n
@@ -165,7 +166,7 @@ theorem mem_V_iff_exists_sim (y : S) :
       cases c with
       | some c => exact hc.elim
       | none =>
-        obtain ⟨-, c0, hc0, hr0⟩ := V_post M hv
+        obtain ⟨-, c0, hc0, hr0⟩ := (P M).map_gfp.ge hv
         refine ⟨some c0, hc0, ?_⟩
         rintro _ ⟨w, hw, rfl⟩
         exact ⟨none, rfl, rfl, w, hr0 hw, rfl⟩
@@ -184,7 +185,7 @@ theorem mem_V_iff_exists_sim (y : S) :
         obtain ⟨x', hx', hR'⟩ := hsim (some t) ⟨t, ht, rfl⟩
         rw [Set.mem_singleton_iff.1 hx'] at hR'
         exact hR'
-    exact le_V M hD hy
+    exact (P M).le_gfp hD hy
 
 /-- **4 (horizon side).** `hle (star M) ⋆ (some y)` iff `y ∈ L M`. -/
 theorem hle_star_none_iff (y : S) : hle (star M) none (some y) ↔ y ∈ L M := by

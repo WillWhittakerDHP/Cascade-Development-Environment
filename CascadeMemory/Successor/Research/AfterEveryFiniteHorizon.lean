@@ -144,13 +144,13 @@ theorem kernel : V (extend M) = Sum.inl '' V M := by
   apply Set.Subset.antisymm
   · have hp : D ⊆ P M D := by
       intro s hs
-      have h := V_post (extend M) (show Sum.inl s ∈ V (extend M) from hs)
+      have h : Sum.inl s ∈ P (extend M) (V (extend M)) := (P (extend M)).map_gfp.ge hs
       rw [hD, recover] at h
       simpa using h
     rw [hD]
-    exact Set.image_mono (le_V M hp)
-  · apply le_V
-    rw [recover, V_fixed]
+    exact Set.image_mono ((P M).le_gfp hp)
+  · refine (P (extend M)).le_gfp ?_
+    rw [recover, show P M (V M) = V M from (P M).map_gfp]
 
 /-- A base system that can hold precisely on B within A. -/
 def hold (A B : Set S) : ChoiceSys S Unit where
@@ -166,9 +166,9 @@ theorem arbitraryKernel (A B : Set S) (h : B ⊆ A) :
   have hV : V (hold A B) = B := by
     apply Set.Subset.antisymm
     · intro s hs
-      obtain ⟨_, c, hc, _⟩ := V_post (hold A B) hs
+      obtain ⟨_, c, hc, _⟩ := (P (hold A B)).map_gfp.ge hs
       exact hc
-    · apply le_V
+    · apply OrderHom.le_gfp
       intro s hs
       exact ⟨h hs, (), hs, Set.singleton_subset_iff.mpr hs⟩
   exact ⟨extend (hold A B), stages (hold A B), by rw [kernel, hV]⟩

@@ -299,9 +299,6 @@ theorem setc_eq_of_crd (a b c : Fin 3) (hab : a ≠ b) (hac : a ≠ c) (hbc : b 
 theorem fin3_cover : ∀ i j k m : Fin 3, i ≠ j → i ≠ k → j ≠ k → m = i ∨ m = j ∨ m = k := by
   decide
 
-theorem fin3_other : ∀ i : Fin 3, ∃ m, m ≠ i := by decide
-
-theorem xor_cancel : ∀ p a b : Bool, xor p a = xor p b → a = b := by decide
 
 /-- Index-generic relative AND split along `{i} | rest`. -/
 def AndAt (Γ : Set B3) (Q : B3 → Bool) (i : Fin 3) : Prop :=
@@ -568,9 +565,9 @@ theorem roleForm_of_splits {i j k : Fin 3} (hij : i ≠ j) (hik : i ≠ k) (hjk 
     refine bool_universal (Q x) _ _ _ (g x) (q x) e o ?_
     intro hl hh
     have hxi : crd i x = crd i x0 :=
-      xor_cancel pl _ _ (hl.trans (by rw [← hpl]; exact hL0.symm))
+      (Bool.xor_right_inj (x := pl)).mp (hl.trans (by rw [← hpl]; exact hL0.symm))
     have hxj : crd j x = crd j x0 :=
-      xor_cancel ph _ _ (hh.trans (by rw [← hph]; exact hH0.symm))
+      (Bool.xor_right_inj (x := ph)).mp (hh.trans (by rw [← hph]; exact hH0.symm))
     have hxeq : setc k x0 (crd k x) = x := setc_eq_of_crd i j k hij hik hjk x x0 hxi hxj
     calc Q x = (L (crd i x) && g x) := hA x hx
       _ = g (setc k x0 (crd k x)) := by rw [hxi, hL0, hxeq, Bool.true_and]
@@ -636,19 +633,19 @@ theorem splits_of_roleForm {i j k : Fin 3} (hij : i ≠ j) (hik : i ≠ k) (hjk 
   · -- flip in i: rows 001 (x1) and 101 (x3)
     have e : setc i x1 (crd i x3) = x3 :=
       setc_eq_of_crd j k i hjk (Ne.symm hij) (Ne.symm hik) x3 x1
-        (xor_cancel ph _ _ (b3.trans b1.symm)) (xor_cancel pz _ _ (c3.trans c1.symm))
+        ((Bool.xor_right_inj (x := ph)).mp (b3.trans b1.symm)) ((Bool.xor_right_inj (x := pz)).mp (c3.trans c1.symm))
     refine ⟨x1, hx1, crd i x3, by rw [e]; exact hx3, ?_⟩
     rw [e, (hU x3 hx3).2, (hU x1 hx1).2, a1, b1, c1, a3, b3, c3]; decide
   · -- flip in j: rows 100 (x2) and 110 (x4)
     have e : setc j x2 (crd j x4) = x4 :=
       setc_eq_of_crd i k j hik hij (Ne.symm hjk) x4 x2
-        (xor_cancel pl _ _ (a4.trans a2.symm)) (xor_cancel pz _ _ (c4.trans c2.symm))
+        ((Bool.xor_right_inj (x := pl)).mp (a4.trans a2.symm)) ((Bool.xor_right_inj (x := pz)).mp (c4.trans c2.symm))
     refine ⟨x2, hx2, crd j x4, by rw [e]; exact hx4, ?_⟩
     rw [e, (hU x4 hx4).2, (hU x2 hx2).2, a2, b2, c2, a4, b4, c4]; decide
   · -- flip in k: rows 100 (x2) and 101 (x3)
     have e : setc k x2 (crd k x3) = x3 :=
       setc_eq_of_crd i j k hij hik hjk x3 x2
-        (xor_cancel pl _ _ (a3.trans a2.symm)) (xor_cancel ph _ _ (b3.trans b2.symm))
+        ((Bool.xor_right_inj (x := pl)).mp (a3.trans a2.symm)) ((Bool.xor_right_inj (x := ph)).mp (b3.trans b2.symm))
     refine ⟨x2, hx2, crd k x3, by rw [e]; exact hx3, ?_⟩
     rw [e, (hU x3 hx3).2, (hU x2 hx2).2, a2, b2, c2, a3, b3, c3]; decide
 
@@ -668,7 +665,7 @@ theorem classification (Γ : Set B3) (Q : B3 → Bool) :
     by_cases hij : i = j
     · subst hij
       exfalso
-      obtain ⟨m, hm⟩ := fin3_other i
+      obtain ⟨m, hm⟩ := exists_ne i
       exact excl_at hA hO (hF i) (hF m) hm
     · obtain ⟨k, hki, hkj⟩ := Research.WindowGluing.Triangle.third i j
       exact ⟨i, j, k, hij, Ne.symm hki, Ne.symm hkj,

@@ -6,8 +6,9 @@ import Research.UpperSetCertificates
 
 Which halves of `UpperSetCertificates` need a finite carrier, for families of `Finset α`.
 
-* `exists_minimal_subset'`, `witness_bound'`: hold for every type `α` (no `Fintype`): the
-  subsets of a finite set are finitely many, so minimal members always exist below a member.
+* `witness_bound'`: holds for every type `α` (no `Fintype`): the subsets of a finite set are
+  finitely many, so minimal members always exist below a member (Mathlib's
+  `exists_minimal_le_of_wellFoundedLT`, at any type).
 * `boundary_subset_of_teaches`: the necessity half of `teaches_iff` holds for every `α`.
 * `teaches_suff_fails_nat`: the sufficiency half fails on `Finset ℕ`: `U = ∅` is an upper set
   with empty boundary, yet `univ` is an upper set agreeing with it on the boundary.
@@ -16,20 +17,11 @@ Which halves of `UpperSetCertificates` need a finite carrier, for families of `F
 
 namespace UpperSetCertificatesScope
 
-/-- Minimal members below a member exist for families of finsets over any type. -/
-theorem exists_minimal_subset' {α : Type*} (U : Set (Finset α)) {s : Finset α} (hs : s ∈ U) :
-    ∃ m, m ⊆ s ∧ Minimal (· ∈ U) m := by
-  have hfin : ({t | t ∈ U ∧ t ⊆ s} : Set (Finset α)).Finite :=
-    (s.powerset.finite_toSet).subset (fun t ht => Finset.mem_coe.mpr (Finset.mem_powerset.mpr ht.2))
-  obtain ⟨m, _, hm2⟩ := hfin.exists_le_minimal (show s ∈ {t | t ∈ U ∧ t ⊆ s} from ⟨hs, le_rfl⟩)
-  refine ⟨m, hm2.prop.2, hm2.prop.1, fun t ht htm => ?_⟩
-  exact hm2.2 ⟨ht, le_trans htm hm2.prop.2⟩ htm
-
 /-- The witness bound needs no finiteness of the carrier (nor an upper set). -/
 theorem witness_bound' {α : Type*} (U : Set (Finset α)) (k : ℕ)
     (hk : ∀ m, Minimal (· ∈ U) m → m.card ≤ k) {s : Finset α} (hs : s ∈ U) :
     ∃ t, t ⊆ s ∧ t ∈ U ∧ t.card ≤ k := by
-  obtain ⟨m, hms, hm⟩ := exists_minimal_subset' U hs
+  obtain ⟨m, hms, hm⟩ := exists_minimal_le_of_wellFoundedLT (· ∈ U) _ hs
   exact ⟨m, hms, hm.prop, hk m hm⟩
 
 /-- Necessity half of `teaches_iff`, for any carrier. -/

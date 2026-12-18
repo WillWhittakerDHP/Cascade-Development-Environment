@@ -69,7 +69,7 @@ theorem P_L_eq_empty : P M (L M) = ∅ := by
 theorem V_eq_empty : V M = ∅ := by
   apply Set.eq_empty_of_subset_empty
   intro z hz
-  have h := P_mono M (V_sub_L M) (V_post M hz)
+  have h := (P M).mono (V_sub_L M) ((P M).map_gfp.ge hz)
   rw [P_L_eq_empty] at h
   exact h
 
@@ -112,11 +112,11 @@ theorem not_hle : ¬ hle M true false := by
   exact Bool.false_ne_true hc
 
 theorem true_mem_V : true ∈ V M :=
-  le_V M (D := {true}) (fun _ hs => ⟨trivial, (), hs, Set.empty_subset _⟩) rfl
+  (P M).le_gfp (a := {true}) (fun _ hs => ⟨trivial, (), hs, Set.empty_subset _⟩) rfl
 
 theorem false_not_mem_V : false ∉ V M := by
   intro h
-  obtain ⟨-, c, hc, -⟩ := V_post M h
+  obtain ⟨-, c, hc, -⟩ := (P M).map_gfp.ge h
   exact Bool.false_ne_true hc
 
 /-- **5(ii).** Without `NoEmptyResp`, 1(a) and 1(b) both fail. -/

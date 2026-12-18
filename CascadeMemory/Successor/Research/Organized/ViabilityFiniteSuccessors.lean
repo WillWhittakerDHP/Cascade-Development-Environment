@@ -2,7 +2,7 @@ import Mathlib
 import COMMISSIONS.«B3-A08».organized.Formation
 
 open B3A08.Formation (Sys viabChoice mem_P_viabChoice_iff mem_iter_viabChoice_succ_iff)
-open B040.ChoicePredecessor (P iter L V le_V V_sub_L iter_antitone)
+open B040.ChoicePredecessor (P iter L V V_sub_L iter_antitone)
 
 /-!
 # Finitely many admitted successor states per state suffice for the viability limit
@@ -41,7 +41,7 @@ theorem viab_eq_iInter_of_finiteSucc (hfin : ∀ s ∈ L (viabChoice T), (succSe
     V (viabChoice T) = L (viabChoice T) := by
   apply Set.Subset.antisymm
   · exact V_sub_L _
-  · apply le_V
+  · apply OrderHom.le_gfp
     intro s hs
     have hsn : ∀ n, s ∈ iter (viabChoice T) n := Set.mem_iInter.1 hs
     have hadm : s ∈ T.adm := hsn 0

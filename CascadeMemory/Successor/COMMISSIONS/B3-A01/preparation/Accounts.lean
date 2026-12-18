@@ -1,4 +1,4 @@
-import BookIII.State.Stages
+import COMMISSIONS.«B3-A01».preparation.Stages
 import Mathlib.Tactic.FinCases
 
 /-!
@@ -19,7 +19,7 @@ yield the same later observation.
 present connectivity.  Answers `installed` and `connects` (`A_answers_installed`, `A_answers_connects`); does not
 see a replacement (`replacement_invisible_to_A`).
 
-**(B) Stage-indexed effective organization** (`descB`: per stage, the relation in effect).  STARTS WITH the
+**(B) Stage-indexed effective organization** (`flip connects`: per stage, the relation in effect).  STARTS WITH the
 organization in effect at each stage.  Answers `connects`; collapses closed and absent
 (`closed_absent_collapse_B`); on the worlds with no installed-and-closed stage it is equivalent to (A)
 (`B_determines_A_of_noClosed`).
@@ -60,6 +60,13 @@ on the family without that law.
 **Different changes, the same later observation** — `different_changes_same_later`: closing and reopening, and
 doing nothing, are different worlds with the same observation at the last stage under every description here;
 replacing the body and doing nothing are the SAME world under (A) and (B) and different under (B⁺).
+
+**On the adopted foundation.**  This module was written over the Second Assembly and is archived unchanged as
+`sources/BookIII-preparation/lean/BookIII/State/Accounts.lean`.  It elaborates here against the adopted
+foundation, which is the transfer check B3-A10 first made on a copy of its body (`histories/TransferAccounts.lean`,
+now this file): every declaration holds at its stated scope.  Against the archived text: account (B), `descB`
+there, was the question `connects` with its two arguments exchanged and is written `flip connects`; the theorem
+`B_answers_connects` that equated the two is gone with it.
 -/
 
 set_option autoImplicit false
@@ -111,18 +118,18 @@ def sameBody (s s' : Fin 3) (w : World) : Bool := decide ((w s).body ≠ none �
 /-- (A): what is equipped, and its mode. -/
 def descA (w : World) : Fin 3 → Bool × Bool := fun s => ((w s).inst, (w s).conn)
 
-/-- (B): the relation in effect. -/
-def descB (w : World) : Fin 3 → Bool := fun s => (w s).conn
+/-! (B), the relation in effect, is the question `connects` read as a description:
+`flip connects w : Fin 3 → Bool`.  (The archived preparation named it `descB`; it is not a second
+definition here.) -/
 
 /-- (B⁺): the occupant, if any, and its mode. -/
 def descRich (w : World) : Fin 3 → Option Body × Bool := fun s => ((w s).body, (w s).conn)
 
 theorem A_answers_installed (s : Fin 3) (w : World) : installed s w = (descA w s).1 := rfl
 theorem A_answers_connects (s : Fin 3) (w : World) : connects s w = (descA w s).2 := rfl
-theorem B_answers_connects (s : Fin 3) (w : World) : connects s w = descB w s := rfl
 
 /-- (B) is a projection of (A): present connectivity is derived from equipment and mode. -/
-theorem B_of_A (w : World) : descB w = fun s => (descA w s).2 := rfl
+theorem B_of_A (w : World) : flip connects w = fun s => (descA w s).2 := rfl
 
 /-- (B⁺) is the world itself: nothing is forgotten. -/
 theorem rich_injective : Function.Injective descRich := by
@@ -140,7 +147,7 @@ def allAbsent : World := fun _ => Slot.absent
 
 /-- **Closed and absent collapse under (B)**, and (A) separates them. -/
 theorem closed_absent_collapse_B :
-    descB allClosed = descB allAbsent ∧ installed 0 allClosed ≠ installed 0 allAbsent ∧
+    flip connects allClosed = flip connects allAbsent ∧ installed 0 allClosed ≠ installed 0 allAbsent ∧
       descA allClosed ≠ descA allAbsent :=
   ⟨rfl, by decide, fun h => absurd (congrFun h 0) (by decide)⟩
 
@@ -149,13 +156,13 @@ def NoClosed (w : World) : Prop := ∀ s, ∀ b, w s ≠ Slot.closed b
 
 /-- **(A) and (B) are equivalent on the worlds with no installed-and-closed stage**: there the relation in effect
 determines what is equipped. -/
-theorem B_determines_A_of_noClosed {w w' : World} (hw : NoClosed w) (hw' : NoClosed w') (h : descB w = descB w') :
+theorem B_determines_A_of_noClosed {w w' : World} (hw : NoClosed w) (hw' : NoClosed w') (h : flip connects w = flip connects w') :
     descA w = descA w' := by
   funext s
   have hs := congrFun h s
   have h1 := hw s
   have h2 := hw' s
-  simp only [descB] at hs
+  simp only [flip, connects] at hs
   simp only [descA]
   cases e : w s <;> cases e' : w' s <;> simp_all [Slot.inst, Slot.conn]
 
@@ -214,7 +221,7 @@ theorem unobserved_between_open :
 worlds under (A) and (B), the same reading at the last stage.  Replacing the body against doing nothing: the
 same world under (A), different under (B⁺), the same reading at the last stage under (A). -/
 theorem different_changes_same_later :
-    descA cycled ≠ descA kept ∧ descB cycled ≠ descB kept ∧ descA cycled 2 = descA kept 2 ∧
+    descA cycled ≠ descA kept ∧ flip connects cycled ≠ flip connects kept ∧ descA cycled 2 = descA kept 2 ∧
       descA replaced = descA kept ∧ descRich replaced 2 ≠ descRich kept 2 :=
   ⟨fun h => absurd (congrFun h 1) (by decide), fun h => absurd (congrFun h 1) (by decide), rfl,
     replacement_invisible_to_A.1.symm, by decide⟩

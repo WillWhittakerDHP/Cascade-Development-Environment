@@ -345,9 +345,6 @@ def sync (A B : L → Bool) (S : DLTS σ L) (T : DLTS τ L) : DLTS (σ × τ) L 
 def jointPresent (A B : L → Bool) (S : DLTS σ L) (T : DLTS τ L) (p : List L) : Option (σ × τ) :=
   (S.exec S.init (proj A p)).bind fun s => (T.exec T.init (proj B p)).map fun t => (s, t)
 
-theorem bn {β γ : Type*} (x : Option β) : (x.bind fun _ => (none : Option γ)) = none := by
-  cases x <;> rfl
-
 /-- Bridge: the composite's execution is the pair of component executions on the projections. -/
 theorem sync_exec (A B : L → Bool) (S : DLTS σ L) (T : DLTS τ L) :
     ∀ (w : List L), (∀ l ∈ w, A l = true ∨ B l = true) → ∀ s t,
@@ -371,7 +368,7 @@ theorem sync_exec (A B : L → Bool) (S : DLTS σ L) (T : DLTS τ L) :
       have pB : proj B (l :: w) = l :: proj B w := by simp [proj, List.filter_cons, hB]
       rw [hδ, pA, pB]
       cases hT : T.δ t l <;> cases hX : S.exec s (proj A w) <;>
-        simp [DLTS.exec, hT, hX, ih', bn]
+        simp [DLTS.exec, hT, hX, ih']
     · have hδ : (sync A B S T).δ (s, t) l = (S.δ s l).map fun s' => (s', t) := by
         simp [sync, hA, hB]
       have pA : proj A (l :: w) = l :: proj A w := by simp [proj, List.filter_cons, hA]
@@ -389,7 +386,7 @@ theorem sync_exec (A B : L → Bool) (S : DLTS σ L) (T : DLTS τ L) :
       | some s1 =>
         cases hT : T.δ t l with
         | none =>
-          cases hX : S.exec s1 (proj A w) <;> simp [DLTS.exec, hS, hT, hX, bn]
+          cases hX : S.exec s1 (proj A w) <;> simp [DLTS.exec, hS, hT, hX]
         | some t1 => simp [DLTS.exec, hS, hT, ih']
 
 theorem jointPresent_eq_sync (A B : L → Bool) (S : DLTS σ L) (T : DLTS τ L) (p : List L)
