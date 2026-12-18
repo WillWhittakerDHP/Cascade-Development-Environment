@@ -27,7 +27,9 @@ The Teacher and Migration assistant retain their separate remits. A release task
 
 **What is already there.** A nearby construction may be a copy, an equivalent under a translation, a specialization, a generalization or genuinely distinct. `search_theorems` (by name, statement, docstring or shape), `inspect_definition`, `inspect_experimental`, `compare_unfolded`, `trace_dependencies` and `find_related_mathlib_results` are there when you want them. A generated view or reading can point to declarations. It is never the thing cited.
 
-**The home is a module.** Each declaration has one home, in a module tree organized by mathematics. A result goes where its construction lives, a limit beside the result whose scope it establishes, a connecting theorem with the treatment of that relationship. Mathematics two developments need is stated once and imported. A module path is a mathematical name, never a commission, recovery or version label.
+**The home is a module.** Each declaration has one home, in a module tree organized by mathematics. A result goes where its construction lives, a limit beside the result whose scope it establishes, a connecting theorem with the treatment of that relationship. Mathematics two developments need is stated once and imported. A module path is a mathematical name, never a commission, recovery or version label. Once the corpus is organized, the corpus check on `main` refuses a registered commission ID in any module path or namespace, so a revision is renamed before or at integration. Inside your own workspace you can name files however helps.
+
+<!-- needs: the commission-label check, in force after CE-38 (DESIGN §6) -->
 
 **The Lean forms.**
 
@@ -39,7 +41,7 @@ The Teacher and Migration assistant retain their separate remits. A release task
 | Open statement: a conjecture, question, existence question, unresolved specification or obligation a development needs | A named constant of type `Cascade.Wanted`, assumed by name and resolved by an ordinary theorem |
 | Limit | A theorem whose conclusion denies a weakened statement or separates two properties |
 | Witness | The construction a limit uses. An existing construction serves where it can. |
-| Application | A declaration applying the mathematics to a case-bank situation, with the modelling premises as hypotheses, citing the case |
+| Model | A construction representing a kind of situation, with modelling premises as hypotheses of what is proved about it. Mathematics only: it names no case and holds no evidence. Applications live in the case bank, which cites declarations by name and digest. |
 | Interpretation | A short gloss on a primitive symbol or modelling convention (below) |
 
 <!-- needs: Cascade.Wanted with its discovery and resolution, digest-keyed reviews and the generated change view (DESIGN §§4, 9) -->
@@ -54,7 +56,7 @@ The Teacher and Migration assistant retain their separate remits. A release task
 
 Warrant is computed from the compiled environment. A declaration is **established** when its proof has no `sorry` and uses only the standard axioms. A `Wanted` is settled only by an exact proof of its statement, or refuted by a proof of its negation. A proof under extra hypotheses is a conditional result and leaves the `Wanted` open. A proved equivalence between two open statements answers neither. A structural partial match is a lead. There are no grades to choose.
 
-A checked proof establishes its formal statement under its hypotheses. A mathematical question is settled mathematically; a claim about the world needs independent draws and review ([conclusions and resolution](../../GUIDANCE/README.md#conclusions-and-resolution)). See [conclusions and resolution](../../GUIDANCE/README.md#conclusions-and-resolution). A case used to build a witness or an application is never independent evidence for it.
+A checked proof establishes its formal statement under its hypotheses. A mathematical question is settled mathematically. Evidence for a particular premise comes from the situation. Model adequacy across a class requires independent draws and substantive independent review ([conclusions and resolution](../../GUIDANCE/README.md#conclusions-and-resolution)). A case used to build a witness or an application is never independent evidence for it.
 
 Never claim that an unchecked proof transfers. For experimental work give the pinned source, path, foundation and compiler receipt.
 
@@ -62,7 +64,7 @@ Never claim that an unchecked proof transfers. For experimental work give the pi
 
 ## Consequences of changing a definition
 
-Connections between declarations are their actual dependencies, read from the compiled environment. A connection worth asserting is a theorem: an equivalence, a specialization, a limit.
+Connections between declarations are their actual dependencies, read from the compiled environment. A connection worth asserting is a theorem with distinct content: an equivalence, a useful specialization, a limit. Don't create a declaration merely to record a relationship to existing mathematics. A connection to a source, a case, a review or a Laboratory result is recorded in that store, citing the declaration by name and digest. A consequence obtainable mechanically, by instantiation or a discharged hypothesis, is generated by the views, not maintained.
 
 Changing a statement, a definition or a gloss reaches further than the line edited. The revision computes that reach, shows the uses it breaks and checks the result. Reviews of declarations whose digests moved are shown as outrun, kept and never carried forward. A `Wanted` may become settled or unsettled, and a limit may stop defeating what it defeated. Permission to contribute a result never authorizes indirect rewriting of what it uses.
 

@@ -1,0 +1,99 @@
+{
+ "inputs": {
+  "records.jsonl": "synthetic"
+ },
+ "measures": [
+  {
+   "name": "records with residue markers",
+   "note": "",
+   "status": "measured",
+   "unit": "records",
+   "value": 5
+  },
+  {
+   "name": "authored words",
+   "note": "bodies only",
+   "status": "estimate",
+   "unit": "words",
+   "value": 1234
+  }
+ ],
+ "snapshot": "synthetic0001",
+ "stage": "text",
+ "tables": [
+  {
+   "columns": [
+    "record",
+    "marker",
+    "where"
+   ],
+   "id": "residue",
+   "note": "",
+   "rows": [
+    [
+     {
+      "card": "syn00001"
+     },
+     "Book II",
+     "body"
+    ],
+    [
+     {
+      "card": "syn00002"
+     },
+     "Book II",
+     "body"
+    ],
+    [
+     {
+      "card": "syn00003"
+     },
+     "Book II",
+     "body"
+    ],
+    [
+     {
+      "card": "syn00004"
+     },
+     "Book II",
+     "body"
+    ],
+    [
+     {
+      "card": "syn00005"
+     },
+     "Book II",
+     "body"
+    ]
+   ],
+   "title": "Residue markers"
+  },
+  {
+   "columns": [
+    "record",
+    "item",
+    "count"
+   ],
+   "id": "items",
+   "note": "",
+   "rows": [
+    [
+     {
+      "card": "syn00007"
+     },
+     "question",
+     1
+    ],
+    [
+     {
+      "card": "syn00010"
+     },
+     "definition",
+     2
+    ]
+   ],
+   "title": "Items within records"
+  }
+ ],
+ "unknowns": []
+}

@@ -1,10 +1,10 @@
 # Contributing to CascadeResearch
 
-The cards are the current account of the mathematics. A good contribution may consist of a sharper hypothesis, a counterexample in the right paragraph, a connection, a question worth asking or the removal of a mistaken distinction. Leave the reader able to tell what stands and why.
+A card holds a current account of the mathematics it still carries. A good contribution may consist of a sharper hypothesis, a counterexample in the right paragraph, a connection, a question worth asking or the removal of a mistaken distinction. Leave the reader able to tell what stands and why.
 
 These practices guide whoever actually contributes to the deck. They do not prescribe an investigator’s research sequence. Whoever undertakes a change also handles the associated checks and recording. A mathematical question alone carries no authority to change the account.
 
-Where a [maintained subject](SUBJECTS.md) has taken a card up, the subject’s passages are the current treatment and the card stays as it is. This page is about cards. That page is about passages.
+Where a [maintained subject](SUBJECTS.md) carries a claim, read its passage and the card’s residue. Use the commission’s revision for a contribution to its covered mathematics. Otherwise use the card. Follow [where the work lives](../../GUIDANCE/README.md#where-a-phase-a-b-or-c-commissions-work-lives) when the source or edition is unclear.
 
 ## Who may change what?
 
@@ -17,7 +17,7 @@ Everyone may point out a mistake, propose a change or recommend a deletion. Give
 | Critic | Record and relate an independent result, objection or counterexample. File an appropriate review of the exact revision examined. Leave the subject of criticism intact. |
 | Formalizer | Record and relate a result worth using independently, with the checked statement and precise Lean evidence. Propose corrections to an existing account. |
 | Architect | When asked, record and relate a question, an opportunity or a note identifying a structural obstacle. Give the mathematical grounds for any proposed reorganization to the Archivist by a permitted exchange or in the return. |
-| Lexicographer | When asked, record a question about witnessed readings or a `lexicon` note about a relied-on sense, with its links. Offer wording and naming proposals. |
+| Lexicographer | When asked, record a question about witnessed readings or a `lexicon` note about a relied-on sense or a canonical name chosen, with its links. A vocabulary migration changes Lean and its current references and no card. List a card whose current text relies on a retired name for its permitted writer. |
 | Banker or Librarian | Work in the case bank or CascadeLibrary respectively. Send research discoveries in the return. A library extraction card belongs to CascadeLibrary. |
 | Jury preparer, juror, witness or reader of a provisional replacement | Examine and return evidence. Leave the candidate and current deck untouched in that capacity. A separate assignment is needed to implement a decision. |
 
@@ -66,7 +66,7 @@ Changing an existing card’s grounds, removing or retyping a relation, supersed
 
 For carry-over, the **new** account names the old card, old `part`, new `into` section and `preserves` status. For `reformulated`, state the translation and its limits. Formal `as_stated` needs a checked Lean bridge deriving the old claim from the replacement without relying on the old declaration. Use `complete=true` only on the carry-over that finishes accounting for the old card. Verify that earlier addresses reach the intended sections.
 
-For deletion use `research_maintain` with `reason` and `delete` explaining why. A false, redundant, unproductive or unwarranted account can go without a successor. Git retains the text. Inspect exposed dependents, reopened questions, removed relations and any retired accounts restored to currency. Keep the useful counterexample. Omit commemorative cards.
+For deletion use `research_maintain` with `reason` and `delete` explaining why. A false, redundant, unproductive or unwarranted account can go without a successor. Git retains the text. Inspect exposed dependents, reopened questions, removed relations and any retired accounts restored to currency. Keep the useful counterexample. Omit commemorative cards. A card that shows `maintained` waits for the accounting under [DIGEST](../agents/cascade-archivist.md#digest). Its disposition never authorizes removal.
 
 ## When two people reach the same card
 

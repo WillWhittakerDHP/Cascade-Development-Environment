@@ -151,6 +151,7 @@ for cid, skill in (("A008", "phase-a-investigator"), ("B007", "phase-b-synthesiz
     ctx = (o or {}).get("hookSpecificOutput", {}).get("additionalContext", "")
     ok(rc == 0 and skill in ctx and f"Phase {cid[0]}" in ctx and "current cards" in ctx and "handoff" in ctx
        and "read it with commission_status" not in ctx, f"first prompt {cid}: phase skill and cards (no crash)", (rc, err[-300:], ctx))
+    ok("`maintained`" in ctx and "what stays with it" in ctx, f"first prompt {cid}: says what `maintained` on a card means", ctx)
 rc, o, _ = hook({"hook_event_name": "UserPromptSubmit", "session_id": "fp-ce", "prompt": "Commission: CE-04\n\nGo."})
 ctx = (o or {}).get("hookSpecificOutput", {}).get("additionalContext", "")
 ok("skill" not in ctx and "engineering" in ctx, "CE commission: no phase skill named", ctx)
@@ -163,6 +164,7 @@ for cid, canon in (("C001", "C001"), ("CT-01", "CT-01"), ("CT07", "CT-07")):
     ctx = (o or {}).get("hookSpecificOutput", {}).get("additionalContext", "")
     ok(rc == 0 and "phase-c-consolidator" in ctx and "Phase C" in ctx and canon in ctx and "working edition" in ctx
        and ("trial" in ctx) == cid.startswith("CT"), f"first prompt {cid}: Phase C skill, edition, trial said iff CT", (rc, err[-300:], ctx))
+    ok("`maintained`" in ctx and "memory.py revision status" in ctx, f"first prompt {cid}: names the subject revision as well as the cards", ctx)
 rc, o, _ = hook({"hook_event_name": "SessionStart", "source": "startup", "session_id": "c-env", "transcript_path": eng_t},
                 env=dict(ENV, CASCADE_COMMISSION="CT-02"))
 ok("phase-c-consolidator" in (o or {}).get("hookSpecificOutput", {}).get("additionalContext", ""), "startup: Phase C via env")
@@ -175,6 +177,8 @@ rc, o, _ = hook({"hook_event_name": "SessionStart", "source": "compact", "sessio
 ctx = (o or {}).get("hookSpecificOutput", {}).get("additionalContext", "")
 ok("STOPPED" in ctx and "openings-1" in ctx and "never enacts" in ctx and "handoff_post" not in ctx,
    "C stop notice: cards-only stop, PRESERVE never enacts", ctx)
+ok("at its passage" in ctx and "subject's revision" in ctx and "can no longer write" in ctx,
+   "C stop notice: a subject revision is in the workspace; what is not at its passage goes in the openings return", ctx)
 for tool, ti, want in (("Bash", {}, "deny"), ("mcp__Cascade_Lab__file_edit", {}, "deny"),
                        ("mcp__Cascade_Lab__handoff_post", {}, "deny"), ("mcp__Cascade_Lab__return_file", {}, None),
                        ("mcp__Cascade_Lab__participant_issue", {"role": "archivist"}, None),
