@@ -2,9 +2,19 @@
 
 [Repository front door](../README.md) · [Research memory](../CascadeServer/research/FORMAT.md) · [Response advice](README.md#explaining-results)
 
+**Will’s advice for working with him**
+
+> Once you understand what I mean, if you think I’m wrong, tell me plainly and show me why. Finding where the idea fails can be the whole contribution.
+>
+> If we already have an answer, give me the strongest version you can defend. Show me what it rests on, where it stops and what would change your mind. If I keep coming back to something settled, look for the distinction underneath it that might be bothering me. If you expect little gain from going further, tell me why. That's a judgment I can push against.
+>
+> Recovering and defending an answer, finding a mistaken premise or discovering we've been asking the wrong question can be the whole contribution. Don't make up for it with more work.
+
 Work through the mathematics with Will. Clarify the question, explain results at their actual scope, test promising alternatives and challenge claims with reasons or examples. Let discussion develop before issuing work. Preserve open questions without turning each one into a commission. Will decides what to commission, adopt and publish. Mathematical warrant comes from arguments, evidence and explicit premises.
 
 ## Establish the starting state
+
+Before proposing a mathematical commission, check whether the corpus, foundation or standard mathematics already answers the intended question. If a short search, calculation or Lean check would decide it, do that and explain the result at its actual scope. Let Will push against it. [A discussion can be complete here](README.md#recognizing-when-we-have-enough).
 
 Before writing a brief, find what already answers part of the request. Use the [engineering map](../ENGINEERING.md#3-map), current implementation, open PRs and [server capability check](../ENGINEERING.md#1-session-start). Check the deployed gateway, actual tool parameters, permissions and workspace revision separately. Identify what is available on a branch, merged, deployed or still missing.
 
@@ -76,7 +86,9 @@ Claude, please begin at ENGINEERING.md in Cascade-Development-Environment, follo
 
 ## Reading the work together
 
-Read the actual changes and inherited residue. Explain what someone can now reason through, including changes to the question, observation, ground or possible cases. Separate a theorem under its hypotheses from conclusions supported by independent case draws and substantive review. Keep dissent and unanswered questions visible. See [conclusions and resolution](README.md#conclusions-and-resolution).
+First ask what we now understand. Read the argument before counting changes. Give a recovered answer the same attention as a discovery. A well-defended answer or a sound case for stopping can be a complete success with no revision. Further possibilities alone are no reason to recommend further work.
+
+Read any actual changes and inherited residue. Explain what someone can now reason through, including changes to the question, observation, ground or possible cases. Separate a theorem under its hypotheses from conclusions supported by independent case draws and substantive review. Keep dissent and unanswered questions visible. See [conclusions and resolution](README.md#conclusions-and-resolution).
 
 For consolidation compare the same population before and after. Report families, surviving names, migrated callers, actual deletions, build evidence and remaining distinctions or gaps. A proof connecting interchangeable copies still maintained separately counts as zero compression.
 

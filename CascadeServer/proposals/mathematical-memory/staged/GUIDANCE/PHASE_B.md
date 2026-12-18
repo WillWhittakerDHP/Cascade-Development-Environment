@@ -52,4 +52,6 @@ Keep source identity and the scope of verification clear. Restoring a verified c
 
 Explain to Will what connects, what was strengthened or corrected and which assumptions remain necessary, naming the declarations that carry it. The lead's openings return may keep thinking that has no home in the corpus; it is optional and never shown to a successor. Follow the [response advice](README.md#explaining-results).
 
+When the existing mathematics already answers the question, [explain why](README.md#recognizing-when-we-have-enough) and identify the declarations or outside result and any relevant revision. No change is needed simply to report success.
+
 Composition, publication of research and adoption into a Cascade release are distinct. Keep the adopted archives and their identities intact while developing a candidate. Adoption is an operational release decision; it adds no mathematical warrant beyond the result's own. Neither green CI nor a status in a view silently changes the foundation.

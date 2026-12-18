@@ -196,6 +196,8 @@ The estimate is weak in two places: how much of the 469 no-Lean records is state
 
 Reuse the representative old questions and the withdrawal account's worked shower inquiry. Give a fresh investigator the question and the replacement tools alone. Vary the question, the observation, a ground and the possibilities. Can the reader distinguish retaining some answer from retaining the particular answer, identify independent support after visibility is withdrawn, and explain which new observations or simultaneous sources require a changed model? Check the account's `stain-other-explanations` argument and `stain-variations-not-modelled` questions against their dispositions. An explicit limit of the original model is a valid answer. A previously available inference, distinction or question lost in conversion blocks removal until addressed.
 
+In the workspace trials, assess whether investigators can recover and defend an adequate answer, distinguish it from a close result whose assumptions fail, and respond to objections on their merits. Look for sound judgment about when to stop and when further exploration would change understanding. An unchanged corpus can be an excellent outcome. Keep expected answers and trial identities out of public materials and investigator briefs.
+
 ## Ordinary investigation after the transition
 
 What a commission does:

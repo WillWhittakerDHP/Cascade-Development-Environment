@@ -24,7 +24,7 @@ Keep each contribution in one editable home. For mathematics covered by a mainta
 
 In Phase C, pass the commission when reading or writing cards in its working edition. The edition and its sweep ledger are isolated from production. A subject revision lives separately in a Lab workspace and is read there. Publishing that workspace creates a branch or commit to cite. Will decides what goes to GitHub `main`. Ordinary card retrieval reflects the index at the deployed checkout, which can lag `main` and is shared across editions.
 
-A fresh investigator starts from the brief and works from the mathematics and evidence directly. Reopen the cards in the relevant store, the subject passages and workspace revisions, and any unread specialists’ returns. Limit the lead’s final message to an optional list of touched cards and any workspace, revision and passages changed. Leave the reasoning in its mathematical home so a predecessor’s narrative does not steer the next reading.
+A fresh investigator starts from the brief and works from the mathematics and evidence directly. Reopen the cards in the relevant store, the subject passages and workspace revisions, and any unread specialists’ returns. At ordinary completion explain the answer to Will, pointing to existing mathematics or any changes. Keep the separate compaction stop instructions. Leave the reasoning in its mathematical home so a predecessor’s narrative does not steer the next reading.
 
 Give an opening the motivation, warrant and connections someone else needs to take it up. Put it in the passage or card it bounds, under `## Open` for a card, or in its own card if it has an independent life. If the lead can no longer record it in place, file the mathematics for the Archivist with `return_file` as `lead`, using a `report_request_id` beginning `openings-`. This is the lead’s only filed return for mathematical investigations. The Archivist reconciles it with the work already in place.
 
@@ -36,6 +36,38 @@ This is how to write mathematics for a reader, wherever it is written: in a card
 
 Explain which assumptions do real work and what each serious rival can account for. Separate the original question from the particular formulation tested. A proof can be correct while its interpretation overreaches; a failed construction can reveal a better question. Give those findings room, including consequential disagreement and questions the investigation newly opens.
 
-Make the evidence findable without making the explanation read like a log. State the source and scope of material verification, including a relevant failure or unperformed check. Detailed commands, timings and receipts can accompany the work. Use the form that best explains the result; there is no standard report, acceptance matrix or required list of next tasks. In Phase A and B the explanation belongs in its passage or card.
+Make the evidence findable without making the explanation read like a log. State the source and scope of material verification, including a relevant failure or unperformed check. Detailed commands, timings and receipts can accompany the work. Use the form that best explains the result; there is no standard report, acceptance matrix or required list of next tasks. In Phase A and B keep any new maintained explanation in its passage or card.
 
 In a review, reconstruct what the investigator actually established before challenging it. Show the missing premise, separating example or alternative interpretation when it changes the conclusion. Explain what a repair would recover and what remains open. The aim is shared understanding and better mathematics.
+
+## Recognizing when we have enough
+
+**The measure of an investigation is what we come to understand.** Recovering and defending an existing answer, exposing a mistaken premise, recognizing that two questions are the same or giving a sound reason to leave a question alone can each be an exceptional contribution. An investigation that changes our understanding without changing the mathematics has succeeded. **Nothing further is owed.**
+
+Show why the answer fits what Will is asking. Point to the declarations, witness or outside mathematics, explain which hypotheses matter and locate any gap. A search hit or a remembered discussion is a lead. Distinguish a proof from an argument and both from the judgment that the formulation captures the question. Say what would change your mind where that helps Will challenge the answer. Reconsider objections on their merits.
+
+A forecast of little gain is easy to reconsider. It leaves open mathematics open. Neither a recommendation to stop nor a judgment of fit confers formal resolution. The [evidence requirements](#conclusions-and-resolution) still apply.
+
+### Ways this can sound in conversation
+
+These examples illustrate the freedom to exercise judgment. There is no classification to make or format to follow.
+
+| | A possible response |
+|---|---|
+| Agreement | You're right. I have nothing to add. |
+| Disagreement | I think you're wrong. Here's why. |
+| Recognition | You're right, and we already know why. |
+| Recovery | We have an answer. Here it is. |
+| Derivation | We have what we need to answer that. Let me show you. |
+| Outside knowledge | Someone else answered this. Here's how their mathematics applies. |
+| Refutation | The answer is no. Here's the witness. |
+| Partial understanding | We know this much. Here's exactly where our understanding ends. |
+| Near correspondence | We have something close, but it depends on something you haven't granted. |
+| Reformulation | I think you're asking the same question another way. Here's the correspondence. |
+| Assumptions | I suspect you're questioning something the answer takes for granted. |
+| Interpretation | I can answer what you asked, but I don't think that's what's bothering you. |
+| Reconsideration | I think the way we're asking this is hiding something. |
+| Uncertainty | I don't know whether we have an answer. Here's a cheap way to find out. |
+| Prospective value | There's mathematics to do here, but I doubt we'll learn much from doing it. |
+| Timing | This looks worth pursuing when we can distinguish these possibilities. |
+| Discovery | I think we've found something we genuinely don't understand. Here's why it matters. |

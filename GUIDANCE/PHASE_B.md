@@ -66,4 +66,6 @@ Review a repaired claim on its actual revised meaning. Keep important qualificat
 
 The composed accounts should explain what connects, what was strengthened or corrected and which assumptions remain necessary. Cite the source comparisons and verification where they live. Put new questions in the passage or card they concern, with their motivation and connections. Follow the [response advice](README.md#explaining-results) and [continuation guidance](README.md#where-a-phase-a-b-or-c-commissions-work-lives) for the lead’s optional final message and any opening that could not be recorded in place.
 
+When the existing mathematics already answers the question, [explain why](README.md#recognizing-when-we-have-enough) and identify the declarations or outside result and any relevant revision. No change is needed simply to report success.
+
 Composition, publication of research and adoption into a Cascade release are distinct. Keep the adopted archives and their identities intact while developing a candidate. Adoption is an operational release decision; it adds no mathematical warrant beyond the result's own. Neither green CI nor a register status silently changes the foundation. Research and ordinary authorized improvements can continue without turning every correction into another convergence cycle.
