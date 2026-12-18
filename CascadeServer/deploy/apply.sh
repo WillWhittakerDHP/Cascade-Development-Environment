@@ -70,6 +70,13 @@ if [ "$prev" != none ] && [ "$prev" != "$sha" ] && ! git -C "$src" merge-base --
 merge them, or pass --rollback \"REASON\""
 fi
 
+# Software rollback is not data restoration (CE-37). Once the Commissions records live in their own store, a commit
+# that cannot read it would serve (and write) the old embedded copy: refuse until step 72 has reversed the move.
+if [ -f "${CASCADE_COMMISSIONS_ROOT:-/srv/cascade-commissions}/ACTIVE" ] && \
+   ! git -C "$src" cat-file -e "$sha:CascadeServer/research/commissions_migrate.py" 2>/dev/null; then
+  refuse "the Commissions store is active and $sha cannot use it; reverse the move first (set store=embedded in deploy/files/commissions.state on a commit that has step 72)"
+fi
+
 record started
 trap 'record "failed (step ${cur:-setup})"' ERR
 git -C "$src" checkout -q --detach "$sha"
