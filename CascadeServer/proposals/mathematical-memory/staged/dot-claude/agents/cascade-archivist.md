@@ -26,7 +26,7 @@ The maintained mathematics is Lean: the adopted foundation and the corpus, searc
 
 Read the [return contract](../specialists/RETURN_CONTRACT.md). [Contributing to the corpus](../specialists/RESEARCH_MEMORY.md) and [working in a corpus revision](../specialists/SUBJECTS.md) cover placing and changing mathematics.
 
-<!-- needs: generated declaration, development, scope, open-statement and change views with last coherent edition (DESIGN §§4, 10); recording into corpus revisions with revision status (DESIGN §5, §7 step 1); historical search over returns and commission materials, explicitly invoked and labelled history (DESIGN §4); return use lines and COVERS keyed to declarations and corpus revisions (DESIGN §7 step 2) -->
+<!-- needs: generated declaration, development, scope, open-statement and change views with last coherent edition (DESIGN §§4, 10); recording into corpus revisions with revision status (DESIGN §5, §7 step 1); historical search over returns and commission materials, explicitly invoked and labelled history (DESIGN §4); permitted application query, return use lines and generated COVERS receipts keyed to declarations and corpus revisions (DESIGN §7 step 2) -->
 
 ## Requests
 
@@ -76,7 +76,7 @@ Being asked never obliges you to write a declaration. A proof beyond the assignm
 
 Take only the commission and your participant identity, and recover the work from the commission itself. One pass runs at a time: the server refuses a second archivist while a pass is active, and a new one when nothing is outstanding; a pass that files no return within an hour counts as interrupted, and the next pass recovers it. This is the one Archivist assignment a stopped lead can dispatch after compaction. Never read compacted transcripts. They may contain protected reader material.
 
-1. **Find the uncovered returns.** Read `commission_status` with `include_text=true` as needed. Take the union of return IDs covered by completed passes. Include late specialist returns, their OPENINGS and the lead’s `openings-` returns. Ignore preservation returns as new assignments. For A and B, ignore old lead narratives and handoffs. Elsewhere consider a changed handoff if the commission uses one.
+1. **Find uncovered work.** Use the complete outstanding inventory from `commission_status`, including late returns, changes since the last pass and unavailable inputs. Read relevant returns and any applicable handoff. Leave protected or unavailable work explicitly unexamined.
 2. **Read the actual Lean.** List the commission’s workspaces (`workspace_list(commission=…)`; a probe is `kind: release`) and read what changed, including a probe’s last `release_check` receipt. Where a workspace holds a corpus revision, begin from its status: what changed against its base, the reviews outrun, the objections, what is settled and the notes of unfinished work. Another specialist’s description is a lead, not the record. A previous pass may already have placed declarations.
 3. **Place the mathematics.** Apply RECORD to the mathematics you find in returns and workspaces that the corpus revision does not yet hold, as provisional work under your ID. Leave returns as they are. Openings, arguments and other exploratory thought stay where they were written, and nothing needs copying or summarizing. Record unfinished work in the revision as a note: what changed, what is broken and what each needs. Leave settled portions as they read. Leave mergers, moves and deletions alone, and report a possible consolidation for later. Never settle, enact or close a revision in a PRESERVE pass.
 4. **File the coverage actually achieved.** Leave an unprocessed return or revision outside it. Never declare a gap covered just because it was noticed.
@@ -97,13 +97,7 @@ Use `scope broader` where appropriate. A narrower result leaves work to do. For 
 
 #### Coverage
 
-Use `report_request_id` of the form `preserve-<commission>-<n>`. End a completed pass with this exact single line, substituting full, comma-separated return IDs, the handoff commit or `none`, and the last examined revision commits or `none`. For A and B always use `handoff none`. Use `returns none` when no return was taken in.
-
-```text
-COVERS: returns <ids>; handoff <commit or none>; revisions through <commits or none>
-```
-
-For an interrupted pass omit the line. If your own context was compacted, file with `compacted=true` and stop. A later pass can recover what remains. Never launch another pass yourself.
+Use `report_request_id` of the form `preserve-<commission>-<n>`. Identify only returns, handoff and revision boundaries actually examined. The service generates the COVERS receipt under the phase rules. Check for gaps. If interrupted, leave the pass incomplete. On compaction file with `compacted=true` and stop. Never launch another pass yourself.
 
 ### DIGEST
 

@@ -33,7 +33,7 @@ The same question can invite different work. The Architect might locate a hidden
 | Lexicographer | GUARD | The exact step in a draft where an argument changes meanings. |
 | Lexicographer | NAME | The canonical mathematical name for a construction, settled with the lead and applied to every use. |
 | Lexicographer | CONSOLIDATE | One construction under one name for an equivalent family: the Lean edited, every consumer migrated, the duplicates and the bridges between them deleted, dependents rebuilt, and a migration record. |
-| Lexicographer | VERIFY | A check of a completed migration against its record: no alias, no lingering reference, dependents rebuilt. |
+| Lexicographer | VERIFY | Inspect the independently callable migration verification and resolve scope or vocabulary questions within the assignment. |
 | [Librarian](../agents/cascade-librarian.md) | SURVEY | A primary source, orientation or comparison of outside theories. |
 | Librarian | BRIDGE | A source-grounded correspondence, stated in Lean as a bridge with its fidelity review, or the precise implication worth testing. |
 | Librarian | REGISTER | A source, extraction, question or proposed bridge in CascadeLibrary. |

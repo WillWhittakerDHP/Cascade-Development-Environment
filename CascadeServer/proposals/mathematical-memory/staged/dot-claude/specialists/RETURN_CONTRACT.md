@@ -8,7 +8,9 @@ This contract applies to commissioned research specialists. Each agent’s speci
 
 ## The return
 
-Use this shape for the filed text and the message to the lead. The filing receipt goes only in the final message. Keep the target as received, respecting the access conditions of a blind examination. Omit inapplicable artifact lines and empty optional sections. Keep required evidence even if it takes more than the usual space.
+Use this shape for the filed text. Give the lead the answer, decisive evidence and consequential limits with a pointer to the full return. The filing receipt goes only in the final message. Keep the target as received, respecting the access conditions of a blind examination. Omit inapplicable artifact lines and empty optional sections. Keep required evidence even if it takes more than the usual space.
+
+Lead with the smallest sufficient answer. Cite generated receipts for inputs, coverage, exclusions and checks. Keep an execution refusal distinct from a completed negative result, and a predicted impact distinct from an actual rebuild. Give the inference the evidence leaves to you.
 
 ```text
 VERDICT: <one line, separated by claim when needed>
@@ -57,7 +59,7 @@ Keep a narrow result narrow. Give an adverse result the same care as a success. 
 
 ## Working conditions
 
-**Identity and tools.** Use the Cascade Lab tools the client actually exposes. A tool must fit the assignment, be available to the dispatched agent, and be allowed by the connection. `lab_status(my_tools=…)` can compare the session’s tool names and parameters with the gateway’s list and permissions. Carry `commission` and the issued `participant_id` on commissioned calls that accept them. Use the designated identity field where it differs. Without both identities, pause protected or writing calls and report the missing identity.
+**Identity and tools.** Use the Cascade Lab tools the client actually exposes. A tool must fit the assignment, be available to the dispatched agent, and be allowed by the connection. `lab_status(my_tools=…)` can compare the session’s tool names and parameters with the gateway’s list and permissions. Carry `commission` and the issued `participant_id` on commissioned calls that accept them. Use the designated identity field where it differs. Without both identities, pause protected or writing calls and report the missing identity. Automatic routing gives you a fresh participant identity within the dispatching commission’s authority. Never borrow the dispatcher’s identity.
 
 **Workspace.** Keep Lean, corpus edits and experiments in a persistent server workspace. Open the current build for new work. To resume, find the workspace and check its actual build and source first with `workspace_list`, `build_currency` or the relevant receipt. A historical pin can be essential for reproducing a result. Report stale ports to the lead. The commission’s corpus revision stays in the commission’s workspace; keep scratch and independent experiments in your own.
 

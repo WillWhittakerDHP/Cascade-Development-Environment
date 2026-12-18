@@ -86,7 +86,7 @@ Preparation alone confers no editing authority. The preparers are witnesses for 
 
 ### Independent readings
 
-Jurors form their initial judgments separately before seeing each other’s opinions or C’s defense. A teaching reader first receives the generated views of the candidate and a fresh task, then the earlier material for comparison. Keep blind case work separate. Disclose any prior involvement and leave the candidate revision unchanged.
+Jurors form their initial judgments separately before seeing each other’s opinions or C’s defense. A teaching reader first receives the generated views of the candidate and a fresh task, then the earlier material for comparison. Keep blind case work separate. Disclose any prior involvement and leave the candidate revision unchanged. Give jurors admissible generated integration consequences once. Withhold earlier recovery terms, hints and judgments during independent reconstruction. For blind fidelity work use the restricted declaration view first. Defer even comparison results that would reveal the answer.
 
 | Perspective | Question for the replacement |
 | --- | --- |

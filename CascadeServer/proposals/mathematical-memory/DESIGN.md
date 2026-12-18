@@ -260,7 +260,11 @@ Will chooses the phenomenon, intended use, resource limits and consequential tra
 - **Architect:** identity and equivalence families touching the scope that are still unconsolidated, generalizations and special cases, unused explicit hypotheses, statements Mathlib may already have, units in the scope that don't compile, and (once modules are organized by mathematics) imports the scope doesn't need.
 - **Lexicographer:** families whose members carry different names, names and module paths in the scope that carry commission, recovery, role or version labels, departures from the corpus naming conventions, and retired names still present anywhere in the active scope.
 
-The set is generated mechanically by the infrastructure, with no model calls, and delivered with the dispatch, so the specialist reads it without having to ask for it. Opening leads are delivered for each genuinely new assignment scope, whoever dispatches the specialist, a lead or another specialist included: the rule that withholds the general landscape from dispatched workers doesn't apply to them. They aren't repeated unnecessarily. Delivery is keyed to commission, participant, scope and index revision, so a follow-up assignment on a scope the same participant already received gets only what changed since, or a line saying nothing has. A new or wider scope gets the leads for what it adds. The specialist decides what to examine, in what order and how deeply, or whether to set the set aside for the question in hand. Nothing about the leads is owed: no marks, no coverage, no report. `sweep_mark` stays available for anyone who wants a judged lead not offered again. A lead is never a finding.
+The set is generated mechanically by the infrastructure, with no model calls, and delivered with the dispatch, so the specialist reads it without having to ask for it. Subject to independent-reading restrictions, opening leads are delivered for each genuinely new assignment scope, whoever dispatches the specialist, a lead or another specialist included: the rule that withholds the general landscape from dispatched workers doesn't apply to them. They aren't repeated unnecessarily. Delivery is keyed to commission, participant, scope and index revision, so a follow-up assignment on a scope the same participant already received gets only what changed since, or a line saying nothing has. A new or wider scope gets the leads for what it adds. The specialist decides what to examine, in what order and how deeply, or whether to set the set aside for the question in hand. Nothing about the leads is owed: no marks, no coverage, no report. `sweep_mark` stays available for anyone who wants a judged lead not offered again. A lead is never a finding.
+
+**Deliver at the point of use.** Give the smallest sufficient answer first. On a successful `lean_check` or `workspace_publish`, use the changed declarations and current indexes to surface an exact duplicate or existing proof and any verified break caused by the change. Rank other matches by relevance to what changed. Cap the inline result, usually a count and a way to inspect it. The next view gives the distinctions, witnesses and affected consumers. Full evidence, exclusions and reproduction details remain available on demand. Reuse the checked revision. Never reread the whole corpus or run an unbounded search per edit. Say when coverage is stale or unavailable.
+
+Suppress unchanged notices across checks and publication for the same recipient, scope, evidence and access. A new relevant change can surface again. Distinguish delivery, deliberate examination and disposition. No acknowledgement, dismissal or follow-up is owed. Use existing delivery metadata, separate from sweep marks. Keep history on request. Apply the assignment's disclosure limits *before* generating any notification, including opening leads and counts. Blind readers receive no suggested answers. Never open a case to prepare a result.
 
 The Archivist uses the same tools for its particular assignments: whether the mathematics it is placing already exists, whether it is an instance of something, and where it belongs. It receives no corpus-wide set and has no general consolidation remit. DIGEST stays a named request.
 
@@ -417,7 +421,7 @@ Removing a `Wanted` that nothing uses and no one would miss is ordinary consolid
 
 ### Reviews, dissent and conclusions
 
-A review records a reader's judgment of a declaration, or of a set of them, with the verdicts in use today (`stands`, `narrowed` with its scope, `fails`), at three digests: the statement, the closure of definitions it unfolds through, and the glosses of the primitives it mentions. `facts` already computes the first two. When any digest changes, the review is shown as outrun. It is kept, never carried forward. A fidelity review records the intended claim it compared against. A review that objects stays visible with the declaration until it is answered by a later review, or by a change that removes the objected statement.
+A review records a reader's judgment of a declaration, or of a set of them, with the verdicts in use today (`stands`, `narrowed` with its scope, `fails`), at three digests: the statement, the closure of definitions it unfolds through, and the glosses of the primitives it mentions. `facts` already computes the first two. When any digest changes, the review is shown as outrun. It is kept, never carried forward. File atomically against the expected digests. Reject a mismatch or preserve only the exact older scope. A fidelity review identifies the precise version of the intended claim. Withhold glosses, prior judgments, hints and the intended claim on every first-read path during blind back-translation. Record the reconstruction before staged disclosure. Give jurors admissible integration facts without the proposed recovery terms. A review that objects stays visible with the declaration until it is answered by a later review, or by a change that removes the objected statement.
 
 **Conclusions.** What establishes a claim depends on what kind of claim it is. Nobody classifies anything: the objects, claims and evidence determine what has been established.
 
@@ -430,6 +434,8 @@ A review records a reader's judgment of a declaration, or of a set of them, with
 | A model adequately represents a class of situations | Independent random case-bank draws and substantive independent review under the existing standard. A concluded sealed examination supplies the draws, because its draws are tied to the sealed claim. |
 | A particular situation satisfies the modelling premises | Evidence about that situation |
 | An implementation executes the mathematics | Implementation verification in the Laboratory |
+
+Bind the known claim identity privately at sealing. The bank resolves it through σ when excluding families used to construct a witness, even across commissions. Keep identity hidden from the blind examiner. Flag missing eligibility evidence. Report per-family coverage and omissions separately from answer order.
 
 A purely mathematical question is resolved mathematically. Case-bank draws are not a prerequisite for a mathematical proposition, or for a question whose whole content is formal. Claims about the world keep every existing protection: independence, exposure, sealed examination, contrary evidence, scope and substantive review. A theorem about the consequences of modelling premises does not show that the premises hold. A model's failure to represent a situation does not invalidate a valid theorem. A question that mixes these concerns is resolved part by part, on each part's own grounds, and whatever remains unsettled is shown as open. The bank ledger holds each conclusion with the application that cites the relevant declarations. The staged investigator guidance states it once, in `staged/GUIDANCE/README.md` (conclusions and resolution), which replaces the live section at the switch.
 
@@ -465,7 +471,7 @@ The number of cards is not a compression measure. Cards are generated, and more 
 
 ### Every equivalence proof triggers consolidation
 
-Apply this rule across the recoverable Lean population, including foundation, corpus, the successor tree, pinned experiments, workspaces and available archives. Every established equivalence prompts an examination of what can be maintained once, including proofs already on record.
+Apply this rule across the recoverable Lean population, including foundation, corpus, the successor tree, pinned experiments, workspaces and available archives. Every established equivalence prompts an examination of what can be maintained once, including proofs already on record. Equivalence here concerns the constructions at their proved scope. Two closed proved propositions always imply each other by ignoring the input. That fact licenses neither a merge nor a migration. Examine all binders, including instance arguments such as `[Nonempty α]`, `[Fact p]` and `[Fintype α]`. Show the actual constraints on each piece of evidence. A family label cannot discharge them. Check instantiation in Lean at the intended scope and preserve technical cases. See §14 for acceptable witnesses.
 
 1. **Find the whole family.** Follow the definitions, parameters, assumptions and users on both sides. Search elaborated statements and dependencies for equality, pointwise iff, extensionality, mutual implication, equivalence under binders, translations and reducible copies. Distinguish historical copies from current users, and record any gaps in search or elaboration.
 2. **Choose one construction and one name.** Prefer an adequate existing general construction and established terminology. The Lexicographer can choose the name, execute the corpus edits, migrate consumers and verify the result, and a contributor who can do it directly may. The lead integrates and checks the affected uses.
@@ -654,7 +660,7 @@ flowchart TD
     F --> I
     G --> I
     H --> I
-    I --> J[Specialist suited to the question, dispatched automatically]
+    I -->|Eligible requirement| J[Specialist suited to the question]\n    I -->|Unavailable| N[Automatic deferral]
     J --> K[Investigator or Phase C where judgment is needed]
     G --> L[Phase C edition recommendation]
     L --> M[Owner adoption]
@@ -699,12 +705,22 @@ It makes no model calls. It serves relocation verification (§12), integration a
 
 | Class | Meaning | Established by |
 | --- | --- | --- |
-| **M0** · identical | Same name, statement, definition and attributes | Equal structural digests |
-| **M1** · verified migration | The same mathematics up to renaming or relocation | Statement, body and attributes equal under σ (§12) |
-| **M2** · equivalent restatement | The statement changed, connected by a proved equivalence | The equivalence theorem, pinned at its revision in the ledger |
+| **M0** · identical | Same name, statement, definition and attributes, with unchanged defining context | Structural equality including the definition closure |
+| **M1** · verified migration | Same mathematics under the verified mapping σ, subject to the attribute rule below | Check statement, body, defining context and attributes under σ (§12) |
+| **M2** · checked restatement or strengthening | Recover the old mathematical use at its original scope by a recognized transformation | Pin the checked witness, endpoints, direction, assumptions and transformation at their revisions |
 | **M3** · changed or removed | A demonstrated formal difference with no evidence of preservation. This does not demonstrate a change of meaning. | The comparison |
 
-**Unresolved is a status, not a class.** A declaration is unresolved when the formal relation can't be determined. The reasons are recorded: extraction failed, build failed, migration evidence missing where the structure is ambiguous, σ ambiguous, or an equivalence chain broken. An unresolved item never becomes demonstrated preservation or demonstrated loss. Coverage states the domain: how many declarations are classified, and how many are unresolved, by reason.
+**Unresolved is a status, not a class.** A declaration is unresolved when the formal relation can't be determined. The reasons are recorded: extraction failed, build failed, migration evidence missing where the structure is ambiguous, σ ambiguous, a required dependency unavailable, or a recovery chain broken. An unresolved item never becomes demonstrated preservation or demonstrated loss. Coverage states the domain: how many declarations are classified, and how many are unresolved, by reason.
+
+**Compare the context as well as the name.** Report local structure, definition closure and proof grounding separately. Reuse the distinction in `memory.py digests` with structural facts normalized under σ. Follow statement references and the definitions they use transitively, including instance data, excluding proof-only dependencies. Compare grounding separately through proof references. Preserve coverage at population boundaries. Missing required facts leave the comparison unresolved. A change of proof alone need not change meaning or disqualify M0. Report new axioms under the existing rule.
+
+Show **locally identical, upstream changed** when only the defining context differs. A changed digest locates a difference. It cannot decide semantic loss. Verify a mapped closure before promising M0/M1. Otherwise test for checked recovery at the dependent's own scope, then use M3 for demonstrated differences without preservation evidence or unresolved for missing required evidence. Never propagate a dependency's class blindly. Report the underlying change once with its affected declarations available for inspection.
+
+**M2 is directional.** The new declaration must supply what the old one promised. Record whether recovery is one-way (including a strengthening) or checked in both directions. Only the latter warrants claiming interchangeability at that scope. Keep the relation distinct from the fact that a particular caller compiles.
+
+- For theorems, begin with a checked application of the new theorem at the old binders, allowing definitional conversion, and a small explicit set of premise transformations such as pairing and projections for currying. Verify the form of the adapter as well as its type. Trace the application to the new result and the sources of its arguments. Reject arbitrary proofs, unused endpoint citations, circular recovery and reliance on the deleted result. Uncurrying and dropping an unnecessary premise can both recover the old statement. A reverse-only weakening cannot.
+- For definitions and open formulations compare the bodies under aligned parameters and hypotheses. Check pointwise equality or iff, or a translation preserving the relevant structure and operations, with the required directions and constraints. Preserve computability checks separately. A bare equivalence between already proved conclusions supplies no such evidence.
+- A failed search is no proof of non-equivalence. For a demonstrated change with no accepted witness report M3. If the evidence needed to decide an asserted mapping or chain is incomplete, report unresolved. Retain the actual obstruction. No general solver for mathematical sameness is required.
 
 **Axioms, computability and attributes.**
 
@@ -716,20 +732,20 @@ It makes no model calls. It serves relocation verification (§12), integration a
 | Attributes differ under σ | M1 with attribute changes, which counts as minor |
 | Proofs | Not part of the class |
 
-**The endpoints decide.** The class comes only from comparing the two endpoint revisions. Intermediate history supplies evidence for relating the endpoints (σ, equivalence chains), never a class. A definition that is changed and later restored between two editions comes out as M0.
+**The endpoints decide.** The class comes only from comparing the two endpoint revisions. Intermediate history supplies evidence for relating the endpoints (σ, recovery chains), never a class. A definition that is changed and later restored between two editions comes out as M0.
 
 **A matching digest is a lead.** Suppose a declaration disappears with no ledger entry and exactly one new declaration has its structural digest. That proposes a mapping. The proposal is verified like an intentional rename before it counts, and until it passes the declaration stays unresolved. Structural identity alone cannot establish intended succession.
 
 ### Migration evidence and its composition
 
-Every integration writes a ledger entry. It records the base and head revisions, the kind of change (rename, move, merge, split, restate, remove, reintroduce), the mapping, and the evidence. That evidence is structural digests and, for M2, the equivalence theorem pinned at its revision. The pin matters because consolidation deletes connecting theorems from `main` afterwards. Entries compose along the history of `main` between two editions.
+Every integration writes a ledger entry. It records the base and head revisions, the kind of change (rename, move, merge, split, restate, remove, reintroduce), the mapping, and the evidence. That evidence is structural digests and, for M2, the checked recovery witness pinned at its revision. The pin matters because consolidation deletes connecting theorems from `main` afterwards. Entries compose along the history of `main` between two editions.
 
 | Case | Resolved mechanically? |
 | --- | --- |
 | A declaration renamed twice | Yes: σ₂ ∘ σ₁ |
-| Two declarations merged into one survivor | Yes, for references: σ is many-to-one. M1 where the digests were equal, M2 where the merge rested on a proved equivalence. |
-| A renamed declaration later restated materially | σ, yes. The class comes from the endpoints: M3 unless an equivalence connects them. |
-| An equivalence chain (A≅B at one revision, B≅C at a later one) | Checkable. It composes when each link's endpoints are joined by M0 or M1. Otherwise it is unresolved and goes to the Critic or Phase C. |
+| Two declarations merged into one survivor | Yes, for references: σ is many-to-one. M1 where the digests were equal, M2 where the merge rested on checked recovery at each original scope. |
+| A renamed declaration later restated materially | σ, yes. The class comes from the endpoints: M3 unless checked recovery connects them or required evidence remains unresolved. |
+| A chain recovering A from B, then B from C | Compose in that direction only, checking intermediate scopes and M0/M1 alignment at the joins. Recheck the endpoint witness. A broken join is unresolved. |
 | A module split and its declarations distributed | Yes. Moves are per declaration, and an import of the old module maps to the set of new modules. |
 | A name reused with a different meaning | Deliberate reuse is permitted. The composed map marks the name as **reused**. A reference to it is never migrated automatically across an incompatible reuse, and it is always reported. |
 | A workspace spanning several changes | Yes, for its references to `main`: σ is composed from the workspace's pin. Its own new names are checked against names introduced since. Conflicting edits are reported, never merged automatically. |
@@ -738,12 +754,12 @@ Every integration writes a ledger entry. It records the base and head revisions,
 
 - **unchanged** (M0);
 - **moved** (M1): source that refers to it migrates mechanically and elaborates to the same mathematics;
-- **restated** (M2): references migrate, the connecting equivalence is cited, and proofs that use the statement may need repair;
+- **restated or strengthened** (M2): cite the direction and checked recovery. Migrated proofs may need repair, and the converse may fail.
 - **changed or removed** (M3): σ shows any successor name, with no mathematical promise;
 - **reused**: never migrated automatically;
 - **unresolved**: an edition cannot be numbered while any remain.
 
-The promise concerns names, statements, definitions and attributes. It does not extend to consumers' proofs beyond M1.
+The promise concerns names, statements, definitions including their defining context, and attributes. It does not extend to consumers' proofs beyond M1.
 
 ### The version number
 
@@ -794,21 +810,23 @@ Publishing a workspace to `lab/*` is not integration. Such work is examined at s
 | Why does this no longer compile or execute? | Migration Assistant |
 | Can this be carried into the next edition? | Migration Assistant |
 
-The kind is the one the residual question already records for the self-report, so routing needs no separate classification. The mechanism is not specific to migration. Any mechanical operation that produces residual questions with a kind, key and evidence packet can use the same routing, though only the comparison engine does so now.
+**Route only requirements of authorized work.** An unresolved reason and the mathematical question it raises are separate fields. A build or extraction obstruction needing diagnosis goes to the Migration Assistant. An ambiguous σ or missing successor evidence goes to the Lexicographer. A missing translation in a required chain goes to the Formalizer. A genuine unresolved preservation judgment goes to the Critic. Use the actual obstruction after deterministic checks. When no specialist question follows, report the limit. The table describes available expertise. An Architect can be asked directly, and the automatic route stays dormant until a producer can identify that question.
 
-**Expertise is not authority.** The route identifies whose expertise a question needs. It never grants that specialist's operational authority. A mathematical investigation that meets an engineering problem dispatches the Migration Assistant under its own commission, participant and token. He diagnoses, proposes and refers, and names any engineering operation as a warranted action for an engineering session. The same holds in reverse for an engineering session that meets a question of naming or preservation.
+Exposure is information. M2/M3 effects, outrun reviews, sweep leads and dependency counts alone never create assignments. The comparison engine is the first producer. Other operations may later reuse the same kind, question key and bounded packet. Use the same kind for the self-report.
+
+**Expertise is not authority.** The route identifies whose expertise a question needs. It never grants that specialist's operational authority. A mathematical investigation that meets an engineering problem dispatches the Migration Assistant under the investigation’s authority with a fresh participant ID. He diagnoses, proposes and refers, and names any engineering operation as a warranted action for an engineering session. The same holds in reverse for an engineering session that meets a question of naming or preservation.
 
 | Mechanism | What it does |
 | --- | --- |
-| The server | Attaches the commission's outstanding questions to its tool results, so every client sees them |
+| The server | Makes outstanding questions visible in compact, access-filtered results across clients, suppressing unchanged repeats |
 | Claude Code hooks | Inject the instruction to dispatch, with the evidence packet, at session start, after `workspace_publish` and before a pull request is opened |
-| A Stop hook | Refuses to end the turn until each eligible question is dispatched or recorded as deferred |
+| Stop hook | Records deferral automatically for eligible questions left undispatched. Never blocks the turn or delays compaction, preservation or handoff. |
 
-A hook cannot start a subagent itself. The session makes the dispatch because it was told to, and the hook verifies that it did. A specialist that receives a question of another kind returns it as a referral naming the right specialist. CE-39 demonstrates that this is reliable before anything relies on it. Dispatch is bounded by the commission's authority: one dispatch per question per session, with an evidence packet of bounded size. Questions that arise with no active mathematical commission, such as direct merges or upstream changes, go to the next engineering session in the same way. Scheduled invocation stays available for later consideration. There is no hosted or paid automatic invocation.
+A hook cannot start a subagent itself. The session makes the dispatch because it was told to, and the hook records dispatch or deferral without asking the lead to administer it. A specialist that receives a question of another kind returns it as a referral naming the right specialist. CE-39 demonstrates that this is reliable before anything relies on it. Dispatch is bounded by the commission's authority: one dispatch per question per session, with an evidence packet of bounded size. Questions that arise with no active mathematical commission, such as direct merges or upstream changes, go to the next engineering session in the same way. Scheduled invocation stays available for later consideration. There is no hosted or paid automatic invocation.
 
 **When dispatch is unavailable**, the question survives for the next eligible session. Mechanical work continues. The question stays visible in the pull-request check, the edition comparison, `commission_status` and `lab_status`. Nothing is treated as settled because nobody looked.
 
-**Authority and access.** The engine runs with the read-only CI token and the server's existing job identity, and writes only comparison records. A dispatched specialist inherits the dispatcher's commission, participant and access. Its evidence packet holds only what the dispatcher could read: bank applications as access-controlled counts, nothing sealed. It writes only in the dispatcher's workspace, and its work reaches `main` under the ordinary merge rules. Trial and C routing stay isolated. Questions of mathematical judgment beyond any specialist's remit go to the investigator or Phase C.
+**Authority and access.** The engine runs with the read-only CI token and the server's existing job identity, and writes only comparison records. Issue each routed specialist its own participant ID with the question key as purpose, under the dispatcher's commission and within its authority. Bind returns, contributions and case exposure to that actor. A fresh ID alone cannot undo prior exposure. If issuance is unavailable, defer. Filter the packet by both participants’ access and the examination stage: bank applications as access-controlled counts, nothing sealed. It writes only in the dispatcher's workspace, and its work reaches `main` under the ordinary merge rules. Trial and C routing stay isolated. Questions of mathematical judgment beyond any specialist's remit go to the investigator or Phase C.
 
 **Integration is refused for:**
 
@@ -839,7 +857,11 @@ Every operation's result keeps three questions apart:
 | **What did it establish?** | The deployed server is three commits behind `main`. A check's outcome uses Release rule 1's words: pass, skip on independent grounds, fail, or Owner exception. |
 | **What action is warranted, under whose authority?** | Deploy steps 65 and 60, under the engineering standing approval. |
 
-A reconciliation that finds a discrepancy ran successfully: the discrepancy is its finding. A compatibility trial that establishes incompatibility has done its job even though the build failed. Release rule 1 is unchanged: a required check that could not run is recorded as a failed check, never as a skip. When operations are composed automatically, only a failure to run is retried. A finding is acted on through the warranted action, never by repeating the examination. Residual questions arise from findings the operation could not settle, with a kind, key and evidence packet.
+A reconciliation that finds a discrepancy ran successfully: the discrepancy is its finding. A compatibility trial that establishes incompatibility has done its job even though the build failed. Release rule 1 is unchanged: a required check that could not run is recorded as a failed check, never as a skip. When operations are composed automatically, only a recoverable execution failure is retried. A finding is acted on through the warranted action, never by repeating the examination. Residual questions arise from findings the operation could not settle, with a kind, key and evidence packet.
+
+**Evidence travels with the result.** Include the operation, inputs, revision, tool/configuration identity, scope, exclusions and routes to reproduce or inspect the result. Separate refusal, interruption and execution error from a completed negative finding. Distinguish traversal completion, returned-row completeness and total population covered. Never compute a set difference from capped rows. Report predicted impact, actual importer rebuild, corpus replay and kernel verification separately. Reuse existing receipts. Keep judgments in their existing homes (reviews, bank answers, Library assessments and returns). Lean remains the maintained mathematics. No parallel findings store.
+
+Verify effective availability against implementation, deployment, client signature, role allowlist, session permissions and assignment authority. Tool visibility grants no permission. Judge savings by the reading and verification needed for a reliable answer, including retries and maintenance.
 
 ### Synchronization
 
@@ -850,7 +872,7 @@ A workspace stays pinned to its revision until its investigator synchronizes or 
 A Lean or Mathlib change is a change of build input with the mathematical source held fixed. The same events apply.
 
 - **The deterministic part:** a trial build, facts on both builds, and the comparison, where every class should be M0. Mathlib's deprecations are mapped to renames.
-- **Residual questions** about statements that would have to change, or computability changes, go to the engineering session through the same dispatch.
+- **Residual questions** required for the toolchain trial follow the same eligibility rules in the engineering session. Report other changes without dispatch.
 
 The upstream watch only emits the event.
 
