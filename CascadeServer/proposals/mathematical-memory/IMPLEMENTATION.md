@@ -31,13 +31,12 @@ The deliberate unchanged repeat attempted nothing. The redundant attempt occurre
 
 ## Order of work
 
-Tracks run concurrently where their inputs allow.
+Tracks run concurrently where their inputs allow. In each CE-37 through CE-41 return, note in one line any procedure made obsolete or left behind, if applicable. Use the existing return.
 
 | Step | Work | Depends on | Kind |
 |---|---|---|---|
 | 0 | Reconcile CE-36's integrated account and revisions (complete above). | — | CE-36 |
 | 1 | **Extract the commission store** from the research service. Point `bind()`, the bank chain, preservation state and `research_log` at it. Back it up and add it to the Owner drill. | 0 | Engineering |
-| 1a | **CE-42 · Operations** (decision 73), after the immediate definition repair: establish the operation and return conventions, build `reconcile_environment`, `deploy_plan`, `upstream_check`, `pins_check` and candidate-evidence assembly, and slim the Migration Assistant's runbook | 0 | Engineering, alongside step 1 |
 | 2 | **The comparison engine, then rename and relocation** (DESIGN §§12, 14): the engine with classes, unresolved status, σ and ledger composition, then `migrate.py rename` and `move`, verification under the renaming, the residue check, and the fixture tests with their negative controls. Then **one corpus**: merge `Corpus/` and `Successor/` with the move mechanism. Continue stage 3 (deductive compression). Extend pattern search to the corpus and settle whether a Loogle self-index is still needed. | 0 | Engineering + Lexicographer / Archivist |
 | 3 | **Organize by mathematics** (stage 4). Derive module homes from shared constructions and dependencies. Rename module paths and namespaces with the permanent mechanism, in verified batches, until none carries a commission, recovery or role label. Every declaration takes its final `Cascade` name. Modules keep the temporary root `CascadeMemory`. The foundation's planned organization is recorded as a migration plan, checked against 1.0.1 without editing it. Run the unused-distinction and shared-witness scans as consolidation leads. Enforce the corpus checks after reorganization. | 2 and, for the label check, 1 | Phase C-like, executed |
 | 4 | **Facts and status** over the whole corpus: one extraction, roles, digests including glosses, `Wanted` and its settlement, proposed partial resolutions and limit-to-hypothesis matches as leads | 2 (can start on the current trees) | Engineering |
@@ -55,8 +54,9 @@ Tracks run concurrently where their inputs allow.
 | 13 | **Remove** the inherited store from the live environment; delete obsolete code paths, workflows and instructions | 12 | Will decides; engineering executes |
 | 14 | **Account against 1.0.1** (CE-40): every declaration of the first comparison's population classified or unresolved, with coverage | 2, 3, 6c | Engineering |
 | 15 | **Edition mechanics** (CE-41): one mathematical package in `Cascade`, engineering components separated, workspaces on `Cascade` checkouts, edition production, activation when Will decides | 3, 6c, 14 | Engineering; Will activates |
+| 15a | [Reassess the working environment](#workspace-reassessment) before choosing further engineering. | 15 | Will and commissioning companion |
 | 16 | **The first post-conversion edition**: Phase C judges the candidate and its calculated number | 15 | Phase C; Will adopts |
-| 17 | **CE-43 · Coordinated environment renaming** after CE-41 (DESIGN §13). Apply the agreed names across the working environment and verify affected consumers. | 15 | Engineering |
+| 17 | **Provisional CE-43 · Environment names** (DESIGN §13). Rename surviving components if authorized. May precede step 16. | 15a | Engineering |
 | Follow-up | [CE-42+ roadmap](#ce-42-roadmap) and [specialist consultation](#deferred-specialist-review) | 16 plus an ordinary A or B return for consultation | Will decides |
 
 **Why this order.** Step 1 comes first because nothing can be frozen while it authorizes the Lab. Steps 2–3 come before the environment switch so that contributions land in the final module tree rather than in commission-named files. Within step 2 the comparison engine precedes rename and relocation, so the merge and the reorganization exercise the machinery that stays. Steps 4–8 make the replacement usable before anyone is told to use it (Will's §1: the mechanisms work before card writing stops). Step 9 and the freeze come together, so there is no period in which the same mathematics is kept in two places. Step 7 sizes the unmatched material. The representative families establish the cost of recovering it.
@@ -174,7 +174,16 @@ For each routed assignment issue a fresh participant under the same commission a
 
 ### CE-38, in this order
 
-The comparison engine comes first, because relocation verification is the engine restricted to M0 and M1. Everything else in CE-38 uses it. The engine follows the operation and result conventions the operations commission establishes (decision 72).
+The comparison engine comes first, because relocation verification is the engine restricted to M0 and M1. Everything else in CE-38 uses it. Apply decision 72 directly in CE-38. No operations commission or common framework is required.
+
+**Verification results for the CE-38 brief.** Record execution separately from the finding and authorized next action. Include inputs, coverage, exclusions and evidence. Bind the engine’s plans to their inputs, reject stale applications and identify revisions and tool digests on evidence. A plan grants no authority. Check Release rule 1 with small fixtures.
+
+| Release rule 1 | Decision 72 treatment |
+|---|---|
+| Pass | The check established the expected result. |
+| Skip | The applicability assessment established independent, documented grounds for excluding the check. An unavailable test cannot justify its own exclusion. |
+| Fail | The expected result was not established. Record a required check that could not run, timed out or exhausted resources as failed, preserving the execution reason. A completed comparison may establish incompatibility successfully. |
+| Owner exception | Only Will may authorize adoption despite an outstanding failure. Record that action separately and preserve the failure. |
 
 0. **The comparison engine** (DESIGN §14).
    - **Facts:** extend `memory.py facts`, CE-36's `Dump.lean` and its canonical digests to record, per declaration:
@@ -246,7 +255,7 @@ The comparison engine comes first, because relocation verification is the engine
     Specialists label their own returns. Count items once by question key and treat missing labels as unknown. Keep disputed or reframed requirements open until settled or shown inapplicable. Direct challenges to machinery premises to the responsible owner, normally engineering, without new authority or repeat specialist routing on unchanged evidence. Preserve decision 78's bounds and integration gates.
 
     *Acceptance.* Account for every question in the existing trials. Check a settlement with discovery, a repeated judgment that yields no candidate operation, a repeated reproducible remedy that does, and a contested premise still visible next session without redispatch.
-12. **Toolchain events.** The upstream watch emits the event. Step 50's trial build and the engine produce the comparison using CE-38’s external boundary. Preserve the two pins, compact upstream findings and affected-use evidence. Route only eligible unresolved requirements to the engineering session.
+12. **Toolchain events.** CE-39 owns event production. Verify the weekly Routine 6 task and reuse its stable Lean and matching Mathlib detection against the registry. The live routine proposes a registry PR. Adapt the staged path to emit the event once per new pair instead of running both paths. If the task cannot supply it, build a minimal detector in CE-39. Check a newer pair, a repeat, a release candidate and an unavailable source. Distinguish unknown from unchanged. No CE-42 tool is required. Step 50's trial build and the engine produce the comparison using CE-38’s external boundary. Preserve the two pins, compact upstream findings and affected-use evidence. Route only eligible unresolved requirements to the engineering session.
 
 ### CE-40
 
@@ -272,15 +281,21 @@ Complete, honest accounting against 1.0.1, using the population in decision 59: 
 
 ## CE-42+ roadmap
 
-Numbers identify planned work, not execution order. **Scheduled** means intended, **provisional** names a decision and its trigger, **deferred** retains an option without a suitable occasion, and **declined** records a choice against a proposal. Will authorizes each issue and brief separately. Recheck availability against GitHub and the commission register at issuance. No later engineering commission gates ordinary mathematics or edition adoption.
+CE-42 through CE-45 are provisional labels. Reorder, combine or drop them after examining the actual workspace. **Scheduled** means intended, **provisional** names a decision and its trigger, **deferred** retains an option without a suitable occasion, and **declined** records a choice against a proposal. Will authorizes each issue and brief separately. Recheck availability against GitHub and the commission register at issuance. No later engineering commission gates ordinary mathematics or edition adoption.
 
 | Plan | Disposition and trigger | What would complete it |
 |---|---|---|
-| [CE-42 · Operations](#the-operations-commission) | Scheduled alongside CE-37. Settle conventions before CE-38 builds the engine. | Demonstrate the five callable operations and their authority boundaries under decision 72. Leave judgment in the runbook. |
-| [CE-43 · Environment names](#coordinated-environment-renaming-after-ce-41) | Scheduled after CE-41 establishes the layout. Engineering can proceed independently of step 16 and the consultation. | Verify callers, citations, workspaces and usage comparisons across the change. |
+| [CE-42 · Operations](#the-operations-commission) | Deferred pending step 15a. | Identify recurring work that still merits a shared operation. |
+| [CE-43 · Environment names](#coordinated-environment-renaming-after-ce-41) | Provisional after step 15a. Independent of step 16. | Verify callers, citations, workspaces and usage comparisons across the change. |
 | [CE-44 · Specialist capabilities](#deferred-specialist-review) | Provisional. Consult after the step 16 Phase C return and at least one ordinary post-transition A or B return. | If warranted, scope only changes supported by comparable work. A repair, an amendment to existing work or no commission may suffice. |
 | [CE-45 · Phase D readiness](#phase-d-readiness) | Provisional. Inventory after the first edition review, independently of CE-44. | Identify missing capabilities and demonstrate only approved gaps in isolation. Will separately decides registration and opening. |
 | CE-46 onward | Unallocated. | Use ordinary investigations to identify further needs. |
+
+### Workspace reassessment
+
+At CE-41 close, inspect the actual workspaces, installed tools, active and staged runbooks, deployment scripts and remaining open work against CE-37–41 returns. Identify what survives, what can be retired, what remains manual and what needs repair. Bring Will the proposed changes to scope and order before issuing further engineering work. This examination is independent of step 16 and does not replace the later specialist consultation.
+
+**Earlier repairs.** Handle the gateway defect independently. Reject explicit empty deploy steps before execution and preserve the existing omitted-steps default. With execution stubbed, verify omission, explicit empty and ordered selections. Correct both trigger tables against the step scripts, including conditional 46/47 and missing 69/71, and preserve 65 before 60 when required. Verify and repair the usage reader ([#383](https://github.com/WillWhittakerDHP/Cascade-Development-Environment/issues/383)) before using affected totals or interpreting missing calls. Check against known usage records. Neither repair waits for the reassessment.
 
 ### Outstanding work by destination
 
@@ -289,9 +304,9 @@ This routing index covers the transition decisions, inventory and open repositor
 | Occasion | Work to reconcile |
 |---|---|
 | Current engineering and owner review | Keep the recovery drill and preservation work with CE-37 ([#489](https://github.com/WillWhittakerDHP/Cascade-Development-Environment/issues/489), PR [#491](https://github.com/WillWhittakerDHP/Cascade-Development-Environment/pull/491)). Check the atlas and superseded backups ([#386](https://github.com/WillWhittakerDHP/Cascade-Development-Environment/issues/386), [#394](https://github.com/WillWhittakerDHP/Cascade-Development-Environment/issues/394)), archive availability ([#435](https://github.com/WillWhittakerDHP/Cascade-Development-Environment/issues/435)) and commission closures, trials and custody ([#374](https://github.com/WillWhittakerDHP/Cascade-Development-Environment/issues/374), [#456](https://github.com/WillWhittakerDHP/Cascade-Development-Environment/issues/456), [#473](https://github.com/WillWhittakerDHP/Cascade-Development-Environment/issues/473)) with their owners. Preserve the live path pending decisions on PRs [#463](https://github.com/WillWhittakerDHP/Cascade-Development-Environment/pull/463), [#480](https://github.com/WillWhittakerDHP/Cascade-Development-Environment/pull/480) and [#481](https://github.com/WillWhittakerDHP/Cascade-Development-Environment/pull/481). |
-| Before relying on affected tools | Verify current text against Lean results ([#379](https://github.com/WillWhittakerDHP/Cascade-Development-Environment/issues/379)), receipt linkage ([#366](https://github.com/WillWhittakerDHP/Cascade-Development-Environment/issues/366), [#369](https://github.com/WillWhittakerDHP/Cascade-Development-Environment/issues/369)), polling and cancellation ([#352](https://github.com/WillWhittakerDHP/Cascade-Development-Environment/issues/352), [#349](https://github.com/WillWhittakerDHP/Cascade-Development-Environment/issues/349)) and the refreshed client ([#468](https://github.com/WillWhittakerDHP/Cascade-Development-Environment/issues/468)). Route reproducible defects promptly to engineering. CE-42 can expose discrepancies without absorbing unrelated fixes. |
+| Before relying on affected tools | Verify current text against Lean results ([#379](https://github.com/WillWhittakerDHP/Cascade-Development-Environment/issues/379)), receipt linkage ([#366](https://github.com/WillWhittakerDHP/Cascade-Development-Environment/issues/366), [#369](https://github.com/WillWhittakerDHP/Cascade-Development-Environment/issues/369)), polling and cancellation ([#352](https://github.com/WillWhittakerDHP/Cascade-Development-Environment/issues/352), [#349](https://github.com/WillWhittakerDHP/Cascade-Development-Environment/issues/349)) and the refreshed client ([#468](https://github.com/WillWhittakerDHP/Cascade-Development-Environment/issues/468)). Route reproducible defects promptly to engineering. |
 | CE-38 through CE-40 | Reconcile [#472](https://github.com/WillWhittakerDHP/Cascade-Development-Environment/issues/472) and [#461](https://github.com/WillWhittakerDHP/Cascade-Development-Environment/issues/461) against the recovery map ([#458](https://github.com/WillWhittakerDHP/Cascade-Development-Environment/issues/458)) and decisions 81–84. Account for unread sources, failed builds, duplicate families and withdrawals. Check surviving retrieval, revision, close and citation obligations ([#453](https://github.com/WillWhittakerDHP/Cascade-Development-Environment/issues/453), [#454](https://github.com/WillWhittakerDHP/Cascade-Development-Environment/issues/454), [#455](https://github.com/WillWhittakerDHP/Cascade-Development-Environment/issues/455), [#343](https://github.com/WillWhittakerDHP/Cascade-Development-Environment/issues/343), [#338](https://github.com/WillWhittakerDHP/Cascade-Development-Environment/issues/338), [#378](https://github.com/WillWhittakerDHP/Cascade-Development-Environment/issues/378)) against the successor and conversion evidence before retiring old paths. Keep unresolved mathematics and independent review ([#380](https://github.com/WillWhittakerDHP/Cascade-Development-Environment/issues/380), [#377](https://github.com/WillWhittakerDHP/Cascade-Development-Environment/issues/377)) with authorized investigations. |
-| CE-39 and CE-40 | Check bank source dependence ([#309](https://github.com/WillWhittakerDHP/Cascade-Development-Environment/issues/309)) before claiming independent coverage. Reuse the recovery and conversion evidence from [#431](https://github.com/WillWhittakerDHP/Cascade-Development-Environment/issues/431), [#433](https://github.com/WillWhittakerDHP/Cascade-Development-Environment/issues/433) and [#437](https://github.com/WillWhittakerDHP/Cascade-Development-Environment/issues/437). Preserve Phase C isolation ([#416](https://github.com/WillWhittakerDHP/Cascade-Development-Environment/issues/416)). Check the usage reader ([#383](https://github.com/WillWhittakerDHP/Cascade-Development-Environment/issues/383)) before interpreting missing calls. |
+| CE-39 and CE-40 | Check bank source dependence ([#309](https://github.com/WillWhittakerDHP/Cascade-Development-Environment/issues/309)) before claiming independent coverage. Reuse the recovery and conversion evidence from [#431](https://github.com/WillWhittakerDHP/Cascade-Development-Environment/issues/431), [#433](https://github.com/WillWhittakerDHP/Cascade-Development-Environment/issues/433) and [#437](https://github.com/WillWhittakerDHP/Cascade-Development-Environment/issues/437). Preserve Phase C isolation ([#416](https://github.com/WillWhittakerDHP/Cascade-Development-Environment/issues/416)). |
 | First edition and CE-43 | Phase C recommends inclusion, pending candidate disposition and the calculated number. Will decides exceptions and adoption. Verify the status of the separate lessons deployment ([#322](https://github.com/WillWhittakerDHP/Cascade-Development-Environment/issues/322)) before changing public routes. |
 | Specialist consultation | Reuse the structural-use follow-up ([#384](https://github.com/WillWhittakerDHP/Cascade-Development-Environment/issues/384)) and Architect design ([#396](https://github.com/WillWhittakerDHP/Cascade-Development-Environment/issues/396), [#398](https://github.com/WillWhittakerDHP/Cascade-Development-Environment/issues/398)) where relevant. Do not launch the comparative trial. Assess the [nine goals](DESIGN.md#specialist-goals-and-deferred-work) together. |
 | Deferred | Scheduled Migration Assistant invocation, additional dispatch producers, graph interfaces, large trials, systematic correspondence search and lesson automation await demonstrated need. |
@@ -309,7 +324,7 @@ Phase C reads the comparison against 1.0.1 and the candidate. It judges whether 
 
 ### Coordinated environment renaming after CE-41
 
-Use the workspace and repository layout established by CE-41. Apply the names in DESIGN §13 consistently across documentation and interfaces, including **Laboratory** Track 1 (**ToolBox**) and Track 2 (**Bench**). Inventory affected commands, connectors, services, tools, workspace references and infrastructure before changing identifiers. Decide with Will which repository or path changes are warranted at that point. Include old and new tool names, retirements without replacement, splits and combinations in the inventory. Carry forward the pre-retirement names from conversion. Compare usage by equivalent function and mark breaks where semantics or coverage changed.
+After step 15a and authorization, use the surviving workspace and repository layout. Reuse a change-to-consumer map if one exists. Apply the names in DESIGN §13 consistently across documentation and interfaces, including **Laboratory** Track 1 (**ToolBox**) and Track 2 (**Bench**). Inventory affected commands, connectors, services, tools, workspace references and infrastructure before changing identifiers. Decide with Will which repository or path changes are warranted at that point. Include old and new tool names, retirements without replacement, splits and combinations in the inventory. Carry forward the pre-retirement names from conversion. Compare usage by equivalent function and mark breaks where semantics or coverage changed.
 
 Verify that existing workspaces can still be opened, affected callers resolve the intended targets and earlier citations still resolve. This work is separate from mathematical renaming and edition adoption.
 
@@ -317,7 +332,7 @@ Verify that existing workspaces can still be opened, affected callers resolve th
 
 After both returns specified in the roadmap, the commissioning companion consults Will separately from CE-43. Ask which discoveries occurred on comparable assignments and which operation, lead or invitation gave someone the opportunity. Identify the trace or say it is unknown. Avoid causal claims from a before-and-after comparison. Will may commission a focused review, amend existing work or leave the goals on record. Review alone grants no implementation authority.
 
-Use CT-02 and CE-36 003 only where the question, access and task are comparable. Reuse CE-42 results, CE-39 delivery and resolution records, CE-40 fresh readings and ordinary returns. Separate conversion and engineering traffic from investigation. Distinguish computation, delivery, use and benefit. Material delivered is only a proxy for reading. Include procedural context, repeated calls, verification, repairs and quality of inference. No diary, new evidence store or manufactured assignment.
+Use CT-02 and CE-36 003 only where the question, access and task are comparable. Reuse available operations evidence, CE-39 delivery and resolution records, CE-40 fresh readings and ordinary returns. Separate conversion and engineering traffic from investigation. Distinguish computation, delivery, use and benefit. Material delivered is only a proxy for reading. Include procedural context, repeated calls, verification, repairs and quality of inference. No diary, new evidence store or manufactured assignment.
 
 Distinguish absent telemetry from observed non-use. Consider automation, lack of occasion, discoverability, overlap and missed contributions. If evidence is thin, name the next ordinary return that could distinguish explanations. Leave uncertainty explicit.
 
@@ -333,31 +348,17 @@ Require a concrete return or contrasting case for each recommendation. Propose s
 
 ## The operations commission
 
-Will accepted this on 17 December ([DECISIONS.md](DECISIONS.md#specialist-routing-and-callable-operations), decisions 68–74). CE-42 runs alongside CE-37 and finishes its conventions before CE-38 begins the comparison engine. CE-38 to CE-41 keep their numbers.
+**Deferred under decisions 71 and 73.** At [step 15a](#workspace-reassessment), test the [six proposals](DESIGN.md#operations-proposals) against work still required. Keep DEPLOY and RECONCILE with the Migration Assistant in the meantime. Compare both runbooks before removing any procedure.
 
-**Already done before it opens:** the immediate repair of the Migration Assistant's live and staged definitions. That covers the tool lists, his discoverability, authority before and after activation, per-request return shapes, the depth, delegation and model-choice guidance the other specialists have, and routed questions for the Lexicographer, Formalizer, Critic and Architect.
+| Candidate | Question for the actual workspace |
+|---|---|
+| `reconcile_environment` | Which registry, service, build and deployed revision discrepancies escape current checks? Is the old register migration complete enough to retire `ops_reconcile`? |
+| `deploy_plan` | Could one maintained trigger source derive ordered steps from the full diff? Distinguish none, selected steps, all and indeterminate. Never deploy for none or uncertainty. Account for partial execution before trusting a commit marker. |
+| `upstream_check` | Does CE-39’s detector leave any recurring work beyond consulting its findings? |
+| `pins_check` | Which consumer references remain outside registry and existing checks? |
+| Candidate evidence | What receipt, axiom, manifest or kernel evidence remains to assemble after CE-41 edition production? |
 
-**Outcome:**
-
-1. **Inventory.** For each runbook routine, record which steps are already callable, which are deterministic but written as prose, which need reasoning and which need authorization. Start from the assessment's table. Note duplicates and steps that can be composed from existing tools.
-2. **Conventions**, written once, in `ENGINEERING.md` and `CascadeServer/OPERATIONS.md` where operations are listed. Every operation separates whether it ran, what it established and what action is warranted under whose authority (decision 72). Repository-side operations are scripts with `--json`. Server-side ones are gateway tools on both connectors. Every operation is listed with a one-line purpose where engineers and Will look first. Use decisions 72 and 77. Show inputs, scope, exclusions, total and returned-row completeness, refusal, interruption and execution errors distinctly. Preserve Release rule 1. Apply the distinction to path refusals versus compilation errors in experimental-index summaries. Offer compact usage totals by role and class, separating command routes, unknown attribution and actual delivery where measurable. Reuse current reporting and cheap tool/allowlist diffs where practical. Check parameters, grants and assignment authority separately.
-3. **Operations**, each independently callable without the Migration Assistant:
-   - `reconcile_environment`: registry against server status, the deployed commit against `main`, `Cascade` branches and tags against the registry and README, and `foundation.py check --all`, composed from `eng-state.sh`, `cascade_versions.py` and `lab_status`. Rename the existing `ops_reconcile`, which checks only the earlier register migration, so the two can't be confused.
-   - `deploy_plan(LIVE..NEW)`: the required deploy steps and their order, from the changed paths and each step's stated triggers. Use the full diff and one maintained source of triggers. Check conditional 46/47, 65 before 60 when required, drills and deferral. Distinguish `none`, ordered `steps`, `all` and `indeterminate`. Only authorized execution can act on a plan. Never call deploy for none or uncertainty. Reject explicit `[]` at the gateway. Only omission (None) selects all. Reconcile component observations and logs, including failed checkouts or partial step runs, before trusting a commit marker.
-   - `upstream_check`: the newest stable Lean and Mathlib pair against `toolchains`. This is also the toolchain event source for CE-39.
-   - `pins_check`: version references outside `VERSIONS.json`, against the runbook's known places.
-   - Candidate evidence assembly: receipt, axioms before and after, manifest digest and kernel results, gathered from the existing tools. Statement comparison is left to CE-38's engine.
-4. **The runbook slimmed.** Each step an operation performs becomes a call. The prose it replaces is deleted, not kept beside it. What remains is what needs judgment: repairs, diagnosis, ambiguous cases and exceptional release circumstances.
-
-**Out of scope:** anything CE-38's engine, CE-39's synchronization plans or CE-41's edition machinery replace. That means the research sweep in Routine 3, most of Routine 3a, statement comparison, and EDITION. The specialist consultation is complete. Keep broader specialist work out of this commission.
-
-**Acceptance:**
-
-- each operation run against the live environment, returning the shared shape;
-- isolated checks that documentation-only and indeterminate plans issue no deploy, explicit empty steps are refused, omission retains its default, and partial success or failure after checkout exposes uncertainty. Use stubs for execution. No live deploy for a test.
-- `reconcile_environment` finding the known stale release row in `Cascade`'s README;
-- Will able to call `reconcile_environment` from a Claude chat through the Cascade Ops connector, with no commission;
-- a fresh dispatch of the Migration Assistant on DEPLOY and on RECONCILE completing from the slimmed definition and runbook.
+If work is warranted, reuse existing commands and decision 72. Distinguish observation from execution authority, expose incomplete coverage and route contested results to the responsible engineer under decision 85. Test direct use by Will or an engineer and specialist diagnosis separately. No change to permissions, runbooks or specialist duties follows from this list.
 
 ## Where the next engineer begins
 

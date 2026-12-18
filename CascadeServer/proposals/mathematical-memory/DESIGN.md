@@ -276,7 +276,7 @@ The Archivist uses the same tools for its particular assignments: whether the ma
 
 The test is whether an investigator can reach a warranted conclusion with less procedural reading **and** whether a specialist can discover something the investigator's framing missed. Preserve direct invitations and independent experiments even when every automated check passes. A fresh Critic, for example, may discover that the conditions needed to satisfy a definition are unnecessary for the inference under examination. Showing the proposed survivor or an earlier verdict too soon can foreclose that discovery.
 
-The middle column records assignments in CE-37–41 and CE-42. The questions on the right are for the [later consultation](IMPLEMENTATION.md#deferred-specialist-review). They confer no assignment. Judge each specialty by what its particular evidence lets it contribute.
+The middle column records assignments in CE-37–41 and existing responsibilities. The questions on the right are for the [later consultation](IMPLEMENTATION.md#deferred-specialist-review). They confer no assignment. Judge each specialty by what its particular evidence lets it contribute.
 
 | Specialist | Assigned work | Mathematical question to explore |
 |---|---|---|
@@ -288,7 +288,7 @@ The middle column records assignments in CE-37–41 and CE-42. The questions on 
 | Banker | Preserve claim identity and exclusions. Derive family answer coverage and explicit omissions separately from ordering. | Could recorded premises support a theorem nobody has applied to that case? Show leads only to readers already authorized for the case. Surface nothing about sealed or blind cases, including through counts. Interpretation stays open and exposure never assigns work. |
 | Librarian | Distinguish proposals, built bridges and current assessments. | Where does a correspondence with an external theory expose a missing assumption or suggest a construction? |
 | Teacher | No edition-aware lesson source is assigned through CE-41. Editions are a prerequisite. | Can a fresh reader reconstruct the argument and apply it elsewhere? Separate presentation and reader difficulties from a missing lemma. Only a confirmed mathematical gap warrants proposing a `Wanted`. |
-| Migration Assistant | Compose callable checks and plans. The CE-39 self-report already identifies repeated remedies. | Which failed migrations reveal a changed mathematical commitment whose effect on a particular consumer escapes the comparison? |
+| Migration Assistant | Retain DEPLOY and RECONCILE and diagnose migration failures. The CE-39 self-report already identifies repeated remedies. | Which failed migrations reveal a changed mathematical commitment whose effect on a particular consumer escapes the comparison? |
 
 **One shared investigation for the Architect, Formalizer and Critic.** Start with an inference A ∧ B ⇒ C. Distinguish four results.
 
@@ -300,6 +300,17 @@ The middle column records assignments in CE-37–41 and CE-42. The questions on 
 Given A ∧ D ⇒ C as well, B ∨ D suffices by cases. Ask what common property E both routes supply and prove A ∧ E ⇒ C. Require evidence of independent use elsewhere, or a natural structural property strictly weaker than B ∨ D under A. For strictness, prove the implication and exhibit an admissible separating case. Restating C or packaging the disjunction alone adds no explanatory content. Shared witnesses, unused distinctions and partial resolutions can suggest candidates. Leave necessity tooling, graph interfaces, inverse lookup, systematic correspondence search and lesson automation open.
 
 Keep broader automatic dispatch, large comparative experiments and changes to specialist roles open for review. An interesting lead alone creates no assignment. For each proposed automation, identify both the labor it removes and the opportunity for discovery it might remove.
+
+### Operations proposals
+
+Revisit these possibilities at the [workspace reassessment](IMPLEMENTATION.md#workspace-reassessment). Decisions 71 and 73 are deferred. Keep the Migration Assistant’s current routines until a replacement is demonstrated and authorized.
+
+- Compare declared and observed state through registered checks that reuse existing verification tools.
+- Bind plans to input digests and refuse stale applications. Check authority separately at execution.
+- Key evidence to revisions and tool digests, preserving scope and coverage.
+- Declare change triggers beside affected consumers and generate inventories for deployment, refresh, pin checks and renaming.
+- Let engineers carry out routine deployment and reconciliation directly if the operations prove sufficient.
+- Focus the Migration Assistant on failed elaboration, proof repair, changes in meaning and what survives migration. Test the proposed remit against an actual failure.
 
 ## 6. Reconstruct from the mathematics
 
@@ -893,15 +904,15 @@ A hook cannot start a subagent itself. The session makes the dispatch because it
 
 A completed pass with unresolved blocked work reports `blocked` with kept and blocked counts and refreshes the verified state. Preserve separate incomplete coverage, interruption, failed checks and tool errors. Never infer a clean whole corpus from a scoped result.
 
-The comparison engine is one of several **callable operations**. The others are environment reconciliation, the deploy plan, the upstream check, the pins check and assembly of candidate evidence (IMPLEMENTATION, the operations commission). Each runs without invoking any specialist, and each is discoverable and callable by any engineering participant, including Will. Repository-side checks are scripts with machine-readable output, run by CI, the server or an agent. An operation becomes a server tool only where it needs server state or authority. Server tools are also reachable through the Cascade Ops connector, so a question such as whether the server and repositories agree needs no commission.
+CE-38 builds the comparison engine as a callable operation. Apply decision 72 directly to its results. Other operations below illustrate the convention and confer no engineering assignment.
 
 Every operation's result keeps three questions apart:
 
 | Question | Example |
 | --- | --- |
 | **Did the operation run?** | The reconciliation completed, or it could not reach the server. |
-| **What did it establish?** | The deployed server is three commits behind `main`. A check's outcome uses Release rule 1's words: pass, skip on independent grounds, fail, or Owner exception. |
-| **What action is warranted, under whose authority?** | Deploy steps 65 and 60, under the engineering standing approval. |
+| **What did it establish?** | The deployed server is three commits behind `main`. A check passes, skips on independent documented grounds or fails under Release rule 1. |
+| **What action is warranted, under whose authority?** | Only Will may authorize adoption by exception. The failed result stands. |
 
 A reconciliation that finds a discrepancy ran successfully: the discrepancy is its finding. A compatibility trial that establishes incompatibility has done its job even though the build failed. Release rule 1 is unchanged: a required check that could not run is recorded as a failed check, never as a skip. When operations are composed automatically, only a recoverable execution failure is retried. A finding is acted on through the warranted action, never by repeating the examination. Residual questions arise from findings the operation could not settle, with a kind, key and evidence packet.
 
@@ -926,7 +937,7 @@ A Lean or Mathlib change is a change of build input with the mathematical source
 - A demonstrated change to a Cascade commitment follows the ordinary comparison and version rules, even with identical local syntax. In particular, changed evaluation or lost computability defaults to M3 subject to Will’s existing exception authority. Do not propagate that class automatically to all dependents.
 - **Residual questions** required for the toolchain trial follow the same eligibility rules in the engineering session. Report other changes without dispatch.
 
-The upstream watch only emits the event.
+For CE-39 use the weekly Routine 6 detector or a minimal equivalent. Detection emits only the event. It confers no deployment or adoption authority.
 
 ### What the machinery reports about itself
 

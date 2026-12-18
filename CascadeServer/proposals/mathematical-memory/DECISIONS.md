@@ -120,7 +120,7 @@ Will accepted these on 17 December, after two consultations with Claude and a re
 | 64 | Toolchains | Lean and Mathlib releases use the same engine and events: a trial build, a comparison expected to be all M0, and residual questions dispatched to the engineering session. This is not a separate monitoring project (DESIGN §14). |
 | 65 | Self-report | The machinery reports, automatically, how much work was completed mechanically, how much required a model, and what prevented the remainder from being mechanical, with how each case was resolved. Only recurring settled deterministic remedies suggest operations (decision 85). The report counts items, not tokens, workers or cost. The environment should get cheaper to operate as its mathematics is better understood (DESIGN §14). |
 | 66 | Edition preparation | Phase C judges whether to recommend an edition and what it includes. Once authorized, the Migration Assistant, invoked through the edition machinery, prepares and checks the candidate, builds the migration package and computes the proposed number. Will adopts (DESIGN §14). |
-| 67 | Commissions sequence | CE-37: revision identity independent of repository location. CE-38: comparison engine, permanent mathematical organization, migration evidence and verification. CE-39: event integration, automatic assessment and dispatch, synchronization, the generated edition comparison and the self-report. CE-40: complete accounting against 1.0.1. CE-41: unified mathematical source, edition production and activation machinery. Phase C judges the first post-conversion edition. Coordinated renaming depends on CE-41 independently (decision 87). |
+| 67 | Commissions sequence | CE-37: revision identity independent of repository location. CE-38: comparison engine, permanent mathematical organization, migration evidence and verification. CE-39: event integration, automatic assessment and dispatch, synchronization, the generated edition comparison and the self-report. CE-40: complete accounting against 1.0.1. CE-41: unified mathematical source, edition production and activation machinery. Phase C judges the first post-conversion edition. Reassess the working environment after CE-41 before scheduling coordinated renaming (decision 87). |
 
 ## Specialist routing and callable operations
 
@@ -131,9 +131,9 @@ Will accepted these on 17 December, after an assessment of the Migration Assista
 | 68 | Routing by kind | Decision 61 is amended. An eligible residual question goes automatically to the specialist suited to its kind. Names and intended successors go to the Lexicographer. Equivalence of formulations goes to the Formalizer. Preservation of what was needed goes to the Critic. The Architect is available for dependency reasoning. That automatic route stays dormant until a producer supplies such a requirement. Why something no longer compiles or executes, and whether it can be carried into the next edition, go to the Migration Assistant. The kind is the one the self-report records. A specialist given a question of another kind returns it as a referral. Everything else in decision 61 stands (DESIGN §14). |
 | 69 | Expertise and authority | Routing identifies expertise and never grants operational authority. A dispatched specialist inherits the dispatcher's commission and authority ceiling. Issue a fresh participant ID with the question key as purpose. Attribute returns, contributions and exposure separately. Defer if identity cannot be issued. A fresh identity cannot remove prior exposure. A mathematical investigation that meets an engineering problem acquires no engineering privileges: engineering operations are returned as warranted actions (DESIGN §14). |
 | 70 | A general mechanism | The routing is not designed exclusively around migration. Any mechanical operation producing residual questions with a kind, key and evidence packet can use it. No such extension is commissioned now (DESIGN §14). |
-| 71 | Callable operations | `reconcile_environment`, `deploy_plan`, `upstream_check`, `pins_check` and assembly of candidate evidence are built as operations independent of any specialist. Each is discoverable and callable by every engineering participant, including Will, without commissioning anyone. Server-side ones are reachable through the Cascade Ops connector (DESIGN §14). |
+| 71 | Callable operations · deferred | Retain the proposals for reconciliation, deploy planning, upstream and pin checks and candidate evidence assembly for the [post-CE-41 examination](IMPLEMENTATION.md#workspace-reassessment). Decide what still merits a separate operation then. |
 | 72 | Result shape | Every operation's result separates three questions: whether it ran, what it established, and what action is warranted under whose authority. An examination that finds a discrepancy, or a trial that establishes incompatibility, succeeded. Show inputs, coverage, exclusions and a way to inspect the evidence. Separate refusal, interruption, execution failure and a negative finding. Retry only recoverable execution failures. Release rule 1 is unchanged (DESIGN §14). |
-| 73 | The operations commission | A focused engineering commission modernizes the Migration Assistant's remit. It inventories and builds the callable operations of decision 71, establishes the shared operation and return conventions, and slims his runbook to what needs judgment. It runs alongside CE-37 and finishes its conventions before CE-38 begins constructing the comparison engine. It is planned as CE-42, preserving CE-38 through CE-41. Order: the immediate definition repair, CE-37 with the operations commission alongside, then CE-38 (IMPLEMENTATION). |
+| 73 | The operations commission · deferred | The proposed inventory, common operations and shorter runbook await reassessment. The Migration Assistant retains DEPLOY and RECONCILE. CE-38 applies decision 72 directly. CE-39 owns the toolchain event source. Neither requires CE-42. |
 | 74 | Other specialists | The examination covered all nine specialists. Retain all nine, simplify the procedures as their replacements become available, and assess actual use after transition. No separate modernization commission. |
 
 ## Specialist review and mathematical preservation
@@ -158,7 +158,7 @@ Approved by Will following the independent consultation. These amend the precedi
 | 83 | Partial success | Report completed passes with blocked work as `blocked`, refresh the verified results and distinguish interruptions and missing coverage. |
 | 84 | Independent transfer | Pin experiment inputs and restrictions before removing copies. Check dependency boundaries explicitly. Reconstruct experiments from one source as needed. |
 
-CE-38 owns migration repairs before corpus compression. CE-39 owns persistent presentation and boundary checks. CE-37 and the parallel operations commission retain their scope.
+CE-38 owns migration repairs before corpus compression. CE-39 owns persistent presentation and boundary checks. CE-37 retains its scope.
 
 ## Specialist consultation and engineering roadmap · 18 December
 
@@ -166,8 +166,8 @@ CE-38 owns migration repairs before corpus compression. CE-39 owns persistent pr
 |---|---|---|
 | 85 | Judgment and discovery | CE-39 separates question disposition, specialist-labelled response and independent discovery. Only recurring settled deterministic remedies suggest automation. Disputes and reframings leave the requirement open until settled or shown inapplicable. Challenges to the machinery go to its owner without repeat specialist routing on unchanged evidence. Counts are leads, never scores (DESIGN §14, decisions 65 and 78). |
 | 86 | Specialist consultation | Retain all nine. After the first post-conversion Phase C return and an ordinary post-transition A or B return, compare traceable discoveries and costs, including independence, narrower or combined roles and missing capabilities. Protect bank access, sealing and blindness even for leads. Exposure alone creates no assignment. See [DESIGN §5](DESIGN.md#specialist-goals-and-deferred-work). |
-| 87 | Scheduled engineering | CE-42 runs alongside CE-37 with conventions due before CE-38's engine. CE-43 follows CE-41 independently of edition judgment and consultation. Preserve the tool-name mapping and identify breaks in comparability. |
-| 88 | Provisional work | CE-44 depends on the consultation. CE-45 depends on the Phase D inventory after the first edition review. Either may be unnecessary. CE-46 onward remains unallocated. The [roadmap](IMPLEMENTATION.md#ce-42-roadmap) authorizes no issuance, restructuring, added automation or Phase D opening. |
+| 87 | Workspace reassessment | After CE-41 examine the working environment and settle what survives before scheduling operations work or environmental renaming. Renaming may precede step 16. Preserve the tool-name mapping and identify breaks in comparability. |
+| 88 | Provisional work | CE-42 through CE-45 are provisional planning labels. CE-44 depends on the consultation. CE-45 depends on the Phase D inventory after the first edition review. Either may be unnecessary. CE-46 onward remains unallocated. The [roadmap](IMPLEMENTATION.md#ce-42-roadmap) authorizes no issuance, restructuring, added automation or Phase D opening. |
 
 ## Approved engineering plan
 
@@ -178,8 +178,6 @@ The commissions in [IMPLEMENTATION.md](IMPLEMENTATION.md#the-four-commissions), 
 - **CE-39:** permanent mechanisms and instruction revision, with event integration, automatic migration assessment and dispatch, synchronization, the generated edition comparison and the self-report;
 - **CE-40:** transition, with complete accounting against 1.0.1;
 - **CE-41:** unified mathematical source, edition production and activation machinery.
-- **CE-42** (alongside CE-37, conventions before CE-38): callable operations, operation and return conventions, and the Migration Assistant's slimmed remit (decision 73).
-- **CE-43:** coordinated environment renaming after CE-41.
 
 Phase C judges the first post-conversion edition. CE-37 is open under [#489](https://github.com/WillWhittakerDHP/Cascade-Development-Environment/issues/489). Roadmap entries do not issue commissions.
 
@@ -198,6 +196,7 @@ Phase C judges the first post-conversion edition. CE-37 is open under [#489](htt
 
 ## Not decided here
 
+- Which [operations proposals](DESIGN.md#operations-proposals) survive the [workspace reassessment](IMPLEMENTATION.md#workspace-reassessment).
 - Whether the [consultation](IMPLEMENTATION.md#deferred-specialist-review) warrants CE-44 and which Phase D gaps, if any, warrant CE-45.
 - Which stable identifiers need to change during the coordinated renaming after CE-41, including whether any CascadeDev repository or path should change. The Laboratory assignments are settled in DESIGN §13. Track 1 is ToolBox and Track 2 is Bench.
 - Scheduled invocation of the Migration Assistant (decision 61) is left for future consideration.
