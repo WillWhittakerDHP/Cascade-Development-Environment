@@ -14,14 +14,11 @@ import Research.HiddenRouteCap
 namespace HiddenRoute.Exact.Examples
 open Cascade Cascade.Standin Prep Reduce HiddenRoute HiddenRoute.Exact
 
-/-- An ungated edge. -/
-def ge (a b : Nat) : GEdge := ⟨a, b, .always⟩
-
 namespace Chain3
 
 def p : Standin 4 :=
   { ports := [0, 3], named := [], presentLo := [0, 3], maybe := [1, 2], known := [],
-    possible := [ge 0 1, ge 1 2, ge 2 3], excluded := [] }
+    possible := [GEdge.ungated 0 1, GEdge.ungated 1 2, GEdge.ungated 2 3], excluded := [] }
 
 def hidden : Finset (Fin 4) := {1, 2}
 
@@ -31,8 +28,8 @@ theorem hiddenCount_forced : hiddenCount hidden (forced p) = 0 := by decide
 
 theorem route : RouteSlots 4 3 [0] [3] p.hiN [0, 1, 2, 3] :=
   ⟨0, by simp, 3, by simp, [1, 2, 3], rfl, by decide, by decide,
-    VWalk.cons (ge 0 1) (by decide) rfl rfl (VWalk.cons (ge 1 2) (by decide) rfl rfl
-      (VWalk.cons (ge 2 3) (by decide) rfl rfl (VWalk.nil 3)))⟩
+    VWalk.cons (GEdge.ungated 0 1) (by decide) rfl rfl (VWalk.cons (GEdge.ungated 1 2) (by decide) rfl rfl
+      (VWalk.cons (GEdge.ungated 2 3) (by decide) rfl rfl (VWalk.nil 3)))⟩
 
 /-- **Sharpness at ℓ = 3.** Yes is possible under the cap exactly when the cap is at least 2. -/
 theorem least_cap (cap : Nat) :
@@ -74,8 +71,8 @@ end Chain3
 namespace KnownForced
 
 def p : Standin 5 :=
-  { ports := [0, 3], named := [], presentLo := [0, 3], maybe := [1, 2, 4], known := [ge 0 4],
-    possible := [ge 0 1, ge 1 2, ge 2 3], excluded := [] }
+  { ports := [0, 3], named := [], presentLo := [0, 3], maybe := [1, 2, 4], known := [GEdge.ungated 0 4],
+    possible := [GEdge.ungated 0 1, GEdge.ungated 1 2, GEdge.ungated 2 3], excluded := [] }
 
 def hidden : Finset (Fin 5) := {1, 2, 4}
 
@@ -89,8 +86,8 @@ theorem four_in_every (c : List (Fin 5) × List GEdge) (hc : c ∈ p.Γ) : (4 : 
 
 theorem route : RouteSlots 5 3 [0] [3] p.hiN [0, 1, 2, 3] :=
   ⟨0, by simp, 3, by simp, [1, 2, 3], rfl, by decide, by decide,
-    VWalk.cons (ge 0 1) (by decide) rfl rfl (VWalk.cons (ge 1 2) (by decide) rfl rfl
-      (VWalk.cons (ge 2 3) (by decide) rfl rfl (VWalk.nil 3)))⟩
+    VWalk.cons (GEdge.ungated 0 1) (by decide) rfl rfl (VWalk.cons (GEdge.ungated 1 2) (by decide) rfl rfl
+      (VWalk.cons (GEdge.ungated 2 3) (by decide) rfl rfl (VWalk.nil 3)))⟩
 
 /-- The route's own internal slots carry hidden count 2 ... -/
 theorem internal_count : hiddenCount hidden ([1, 2] : List (Fin 5)) = 2 := by decide
@@ -135,18 +132,18 @@ namespace TwoTargets
 
 def p : Standin 5 :=
   { ports := [0, 3, 4], named := [], presentLo := [0, 3, 4], maybe := [1, 2], known := [],
-    possible := [ge 0 1, ge 1 3, ge 0 2, ge 2 4], excluded := [] }
+    possible := [GEdge.ungated 0 1, GEdge.ungated 1 3, GEdge.ungated 0 2, GEdge.ungated 2 4], excluded := [] }
 
 def hidden : Finset (Fin 5) := {1, 2}
 
 theorem route1 : RouteSlots 5 2 [0] [3] p.hiN [0, 1, 3] :=
   ⟨0, by simp, 3, by simp, [1, 3], rfl, by decide, by decide,
-    VWalk.cons (ge 0 1) (by decide) rfl rfl (VWalk.cons (ge 1 3) (by decide) rfl rfl
+    VWalk.cons (GEdge.ungated 0 1) (by decide) rfl rfl (VWalk.cons (GEdge.ungated 1 3) (by decide) rfl rfl
       (VWalk.nil 3))⟩
 
 theorem route2 : RouteSlots 5 2 [0] [4] p.hiN [0, 2, 4] :=
   ⟨0, by simp, 4, by simp, [2, 4], rfl, by decide, by decide,
-    VWalk.cons (ge 0 2) (by decide) rfl rfl (VWalk.cons (ge 2 4) (by decide) rfl rfl
+    VWalk.cons (GEdge.ungated 0 2) (by decide) rfl rfl (VWalk.cons (GEdge.ungated 2 4) (by decide) rfl rfl
       (VWalk.nil 4))⟩
 
 /-- Each question alone is possibly yes under cap 1. -/
@@ -222,7 +219,7 @@ def internal (ℓ : Nat) : List (Fin (ℓ + 1)) :=
 /-- Ports `0` and `ℓ` present; internal slots of unknown existence; possible chain `i → i+1`. -/
 def p (ℓ : Nat) : Standin (ℓ + 1) :=
   { ports := [0, Fin.last ℓ], named := [], presentLo := [0, Fin.last ℓ], maybe := internal ℓ,
-    known := [], possible := (List.range ℓ).map (fun i => ge i (i + 1)), excluded := [] }
+    known := [], possible := (List.range ℓ).map (fun i => GEdge.ungated i (i + 1)), excluded := [] }
 
 /-- Hidden slots: the internal ones. -/
 def hidden (ℓ : Nat) : Finset (Fin (ℓ + 1)) := (internal ℓ).toFinset
@@ -253,7 +250,7 @@ theorem mem_upSlots {ℓ : Nat} (i : Fin (ℓ + 1)) : i ∈ (p ℓ).upSlots := b
     · exact Or.inl (Or.inr (Fin.ext (by simp [h'])))
     · exact Or.inr ⟨h, by omega⟩
 
-theorem chain_mem_hiN {ℓ i : Nat} (hi : i < ℓ) : ge i (i + 1) ∈ (p ℓ).hiN := by
+theorem chain_mem_hiN {ℓ i : Nat} (hi : i < ℓ) : GEdge.ungated i (i + 1) ∈ (p ℓ).hiN := by
   refine List.mem_filter.mpr ⟨List.mem_append_right _
     (List.mem_map.mpr ⟨i, List.mem_range.mpr hi, rfl⟩), ?_⟩
   rw [edgeOK_iff]
@@ -278,7 +275,7 @@ theorem walk_to_last {ℓ : Nat} : ∀ j, ∀ a : Fin (ℓ + 1), a.val + j = ℓ
     intro a ha
     obtain ⟨vs, hl, w⟩ := ih ⟨a.val + 1, by omega⟩ (by show a.val + 1 + j = ℓ; omega)
     exact ⟨⟨a.val + 1, by omega⟩ :: vs, by simp [hl],
-      VWalk.cons (ge a.val (a.val + 1)) (chain_mem_hiN (by omega)) rfl rfl w⟩
+      VWalk.cons (GEdge.ungated a.val (a.val + 1)) (chain_mem_hiN (by omega)) rfl rfl w⟩
 
 theorem hiddenCount_forced (ℓ : Nat) : hiddenCount (hidden ℓ) (forced (p ℓ)) = 0 := by
   unfold hiddenCount

@@ -32,6 +32,7 @@ set_option autoImplicit false
 namespace B031.FeedbackWarrants
 
 open Function Filter Topology B031.ResponseWarrants
+open Organization.Incidence (wholesOf)
 
 /-! ## 1. Transfer across loop reduction -/
 
@@ -41,7 +42,7 @@ variable {U A A' Ans : Type*}
 
 /-- Existence transfers along an equivalence of admitted families. -/
 theorem existence_congr_equiv {R : U → A → Prop} {R' : U → A' → Prop} {u v : U}
-    (e : B R u ≃ B R' v) : Existence R u ↔ Existence R' v := by
+    (e : wholesOf R u ≃ wholesOf R' v) : Existence R u ↔ Existence R' v := by
   unfold Existence
   rw [← Set.nonempty_coe_sort, ← Set.nonempty_coe_sort]
   exact e.nonempty_congr
@@ -49,7 +50,7 @@ theorem existence_congr_equiv {R : U → A → Prop} {R' : U → A' → Prop} {u
 /-- **Determinacy transfers along an equivalence of admitted families that intertwines the
 questions**: if `π x = π' (e x)` on the family, `π` is determined at `u` iff `π'` is at `v`. -/
 theorem determines_congr_equiv {R : U → A → Prop} {R' : U → A' → Prop} {u v : U}
-    {π : A → Ans} {π' : A' → Ans} (e : B R u ≃ B R' v) (hπ : ∀ x : B R u, π x = π' (e x)) :
+    {π : A → Ans} {π' : A' → Ans} (e : wholesOf R u ≃ wholesOf R' v) (hπ : ∀ x : wholesOf R u, π x = π' (e x)) :
     Determines R π u ↔ Determines R' π' v := by
   constructor
   · intro h x hx y hy
@@ -63,12 +64,12 @@ theorem determines_congr_equiv {R : U → A → Prop} {R' : U → A' → Prop} {
     exact h _ (e ⟨x, hx⟩).2 _ (e ⟨y, hy⟩).2
 
 theorem settles_congr_equiv {R : U → A → Prop} {R' : U → A' → Prop} {u v : U}
-    {π : A → Ans} {π' : A' → Ans} (e : B R u ≃ B R' v) (hπ : ∀ x : B R u, π x = π' (e x)) :
+    {π : A → Ans} {π' : A' → Ans} (e : wholesOf R u ≃ wholesOf R' v) (hπ : ∀ x : wholesOf R u, π x = π' (e x)) :
     Settles R π u ↔ Settles R' π' v :=
   and_congr (existence_congr_equiv e) (determines_congr_equiv e hπ)
 
 theorem necessarily_congr_equiv {R : U → A → Prop} {R' : U → A' → Prop} {u v : U}
-    {π : A → Ans} {π' : A' → Ans} (e : B R u ≃ B R' v) (hπ : ∀ x : B R u, π x = π' (e x))
+    {π : A → Ans} {π' : A' → Ans} (e : wholesOf R u ≃ wholesOf R' v) (hπ : ∀ x : wholesOf R u, π x = π' (e x))
     (P : Ans → Prop) : Necessarily R π P u ↔ Necessarily R' π' P v := by
   constructor
   · intro h x hx
@@ -88,10 +89,10 @@ def interB (g1 : U → X2 → X1) (R2 : U → X1 → X2 → Prop) : U → X1 × 
 def loopB (g1 : U → X2 → X1) (R2 : U → X1 → X2 → Prop) : U → X2 → Prop :=
   fun u x2 => x2 ∈ loopSet g1 R2 u
 
-/-- `loopEquiv` is an equivalence of the admitted families `B (interB g1 R2) u ≃ B (loopB g1 R2) u`
+/-- `loopEquiv` is an equivalence of the admitted families `wholesOf (interB g1 R2) u ≃ wholesOf (loopB g1 R2) u`
 (the same sets), and it intertwines a question with its pull-back to the loop variable. -/
 theorem loopEquiv_intertwines (g1 : U → X2 → X1) (R2 : U → X1 → X2 → Prop) (u : U)
-    (π : X1 × X2 → Ans) (p : B (interB g1 R2) u) :
+    (π : X1 × X2 → Ans) (p : wholesOf (interB g1 R2) u) :
     π p = π (g1 u (loopEquiv g1 R2 u p).1, (loopEquiv g1 R2 u p).1) := by
   obtain ⟨⟨a, b⟩, h1, h2⟩ := p
   simp only at h1
@@ -446,7 +447,7 @@ theorem relax_settles (hS : SlopeAgg pool m) (hc : Continuous tgt) (hd : DownSlo
     (hκ : 0 < κ) (hκL : κ * L ≤ 1) :
     Settles (loopR pool tgt h) id u := by
   obtain ⟨sstar, hstar, hconv⟩ := relax_tendsto hS hc hd hh hgain hUp hκ hκL
-  have hfix : Function.fixedPoints (relax pool tgt h u κ) = B (loopR pool tgt h) u := by
+  have hfix : Function.fixedPoints (relax pool tgt h u κ) = wholesOf (loopR pool tgt h) u := by
     ext s; exact relax_fixed_iff hκ.ne' s
   exact ⟨⟨sstar, hstar⟩, determines_of_tendsto (π := id) hfix hconv⟩
 

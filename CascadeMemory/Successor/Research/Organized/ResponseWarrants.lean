@@ -1,10 +1,11 @@
 import Mathlib
+import Organization.Incidence
 
 /-!
 # Response warrants: existence, determinacy and settling of a behaviour's admitted responses
 
 Commission B031. A behaviour `R : U → A → Prop` admits, at drive `u`, the response family
-`B R u = {x | R u x}`. A question is any map `π : A → Ans`.
+`Organization.Incidence.wholesOf R u = {x | R u x}` (the adopted incidence fibre of the drive). A question is any map `π : A → Ans`.
 
 * `Existence R u`  : the family is nonempty (named `Existence`, not `Exists`, to avoid
   shadowing the core `Exists` used by `∃`-notation).
@@ -17,18 +18,16 @@ Commission B031. A behaviour `R : U → A → Prop` admits, at drive `u`, the re
 namespace B031.ResponseWarrants
 
 open Function Filter Topology
+open Organization.Incidence (wholesOf)
 
 variable {U A Ans C : Type*}
 
-/-- The admitted response family at drive `u`. -/
-def B (R : U → A → Prop) (u : U) : Set A := {x | R u x}
-
 /-- Some response is admitted at `u`. -/
-def Existence (R : U → A → Prop) (u : U) : Prop := (B R u).Nonempty
+def Existence (R : U → A → Prop) (u : U) : Prop := (wholesOf R u).Nonempty
 
 /-- `π`-determinacy: all admitted responses at `u` give the same `π`-answer. -/
 def Determines (R : U → A → Prop) (π : A → Ans) (u : U) : Prop :=
-  ∀ x ∈ B R u, ∀ y ∈ B R u, π x = π y
+  ∀ x ∈ wholesOf R u, ∀ y ∈ wholesOf R u, π x = π y
 
 /-- The question `π` is settled at `u`: some response exists and all give the same answer. -/
 def Settles (R : U → A → Prop) (π : A → Ans) (u : U) : Prop :=
@@ -36,14 +35,14 @@ def Settles (R : U → A → Prop) (π : A → Ans) (u : U) : Prop :=
 
 /-- Every admitted response satisfies the criterion `P` on its answer. -/
 def Necessarily (R : U → A → Prop) (π : A → Ans) (P : Ans → Prop) (u : U) : Prop :=
-  ∀ x ∈ B R u, P (π x)
+  ∀ x ∈ wholesOf R u, P (π x)
 
 /-- Some admitted response satisfies the criterion `P` on its answer. -/
 def Possibly (R : U → A → Prop) (π : A → Ans) (P : Ans → Prop) (u : U) : Prop :=
-  ∃ x ∈ B R u, P (π x)
+  ∃ x ∈ wholesOf R u, P (π x)
 
 /-- Responses admitted under some drive in `D` (drive uncertainty). -/
-def DriveB (R : U → A → Prop) (D : Set U) : Set A := ⋃ u ∈ D, B R u
+def DriveB (R : U → A → Prop) (D : Set U) : Set A := ⋃ u ∈ D, wholesOf R u
 
 /-- Robust existence: every drive in `D` admits a response. -/
 def RobustExistence (R : U → A → Prop) (D : Set U) : Prop := ∀ u ∈ D, Existence R u
@@ -56,15 +55,15 @@ def RobustDetermines (R : U → A → Prop) (π : A → Ans) (D : Set U) : Prop 
 def RobustSettles (R : U → A → Prop) (π : A → Ans) (D : Set U) : Prop :=
   RobustExistence R D ∧ RobustDetermines R π D
 
-@[simp] theorem mem_B {R : U → A → Prop} {u : U} {x : A} : x ∈ B R u ↔ R u x := Iff.rfl
+@[simp] theorem mem_wholesOf {R : U → A → Prop} {u : U} {x : A} : x ∈ wholesOf R u ↔ R u x := Iff.rfl
 
 theorem mem_DriveB {R : U → A → Prop} {D : Set U} {x : A} :
     x ∈ DriveB R D ↔ ∃ u ∈ D, R u x := by
-  simp [DriveB, B]
+  simp [DriveB, wholesOf]
 
 /-- Determinacy is subsingleton-ness of the image of the family. -/
 theorem determines_iff_image_subsingleton {R : U → A → Prop} {π : A → Ans} {u : U} :
-    Determines R π u ↔ (π '' B R u).Subsingleton := by
+    Determines R π u ↔ (π '' wholesOf R u).Subsingleton := by
   constructor
   · rintro h _ ⟨x, hx, rfl⟩ _ ⟨y, hy, rfl⟩; exact h x hx y hy
   · intro h x hx y hy; exact h ⟨x, hx, rfl⟩ ⟨y, hy, rfl⟩
@@ -85,9 +84,9 @@ theorem determines_of_unique {R : U → A → Prop} {u : U} (h : Determines R id
     (π : A → Ans) : Determines R π u :=
   h.comp π
 
-/-- `Determines R id u` is exactly `B R u` being a subsingleton. -/
+/-- `Determines R id u` is exactly `wholesOf R u` being a subsingleton. -/
 theorem determines_id_iff {R : U → A → Prop} {u : U} :
-    Determines R id u ↔ (B R u).Subsingleton := Iff.rfl
+    Determines R id u ↔ (wholesOf R u).Subsingleton := Iff.rfl
 
 /-- Converse failure: two admitted responses, a constant question. -/
 theorem determines_const_two_responses :
@@ -169,16 +168,16 @@ theorem possibly_not_necessarily :
 `u0`, and the actual answer is the answer of every response admissible under any drive in `D`. -/
 theorem settles_of_robustDetermines {R : U → A → Prop} {π : A → Ans} {D : Set U} {u0 : U}
     (hu0 : u0 ∈ D) (he : Existence R u0) (hd : RobustDetermines R π D) :
-    Settles R π u0 ∧ ∀ x ∈ B R u0, ∀ y ∈ DriveB R D, π x = π y := by
-  have hsub : B R u0 ⊆ DriveB R D := fun x hx => mem_DriveB.2 ⟨u0, hu0, hx⟩
+    Settles R π u0 ∧ ∀ x ∈ wholesOf R u0, ∀ y ∈ DriveB R D, π x = π y := by
+  have hsub : wholesOf R u0 ⊆ DriveB R D := fun x hx => mem_DriveB.2 ⟨u0, hu0, hx⟩
   exact ⟨⟨he, fun x hx y hy => hd x (hsub hx) y (hsub hy)⟩,
     fun x hx y hy => hd x (hsub hx) y hy⟩
 
 /-- Same, with a named common value `c`. -/
 theorem settles_of_const_on_DriveB {R : U → A → Prop} {π : A → Ans} {D : Set U} {u0 : U}
     {c : Ans} (hu0 : u0 ∈ D) (he : Existence R u0) (hc : ∀ x ∈ DriveB R D, π x = c) :
-    Settles R π u0 ∧ ∀ x ∈ B R u0, π x = c := by
-  have hsub : B R u0 ⊆ DriveB R D := fun x hx => mem_DriveB.2 ⟨u0, hu0, hx⟩
+    Settles R π u0 ∧ ∀ x ∈ wholesOf R u0, π x = c := by
+  have hsub : wholesOf R u0 ⊆ DriveB R D := fun x hx => mem_DriveB.2 ⟨u0, hu0, hx⟩
   exact ⟨⟨he, fun x hx y hy => (hc x (hsub hx)).trans (hc y (hsub hy)).symm⟩,
     fun x hx => hc x (hsub hx)⟩
 
@@ -190,9 +189,9 @@ conditional uniqueness does not settle the actual answer under drive uncertainty
 theorem settles_each_not_robust :
     (∀ u ∈ (Set.univ : Set Bool), Settles idBehaviour id u) ∧
       ¬ RobustDetermines idBehaviour id (Set.univ : Set Bool) ∧
-      ¬ ∃ c : Bool, ∀ u ∈ (Set.univ : Set Bool), ∀ x ∈ B idBehaviour u, x = c := by
+      ¬ ∃ c : Bool, ∀ u ∈ (Set.univ : Set Bool), ∀ x ∈ wholesOf idBehaviour u, x = c := by
   refine ⟨fun u _ => ⟨⟨u, rfl⟩, fun x hx y hy => ?_⟩, fun h => ?_, ?_⟩
-  · simp only [mem_B, idBehaviour] at hx hy; simp [hx, hy]
+  · simp only [mem_wholesOf, idBehaviour] at hx hy; simp [hx, hy]
   · exact Bool.false_ne_true (h false (mem_DriveB.2 ⟨false, trivial, rfl⟩)
       true (mem_DriveB.2 ⟨true, trivial, rfl⟩))
   · rintro ⟨c, hc⟩
@@ -258,7 +257,7 @@ section Param
 
 variable {R : U → A → Prop} {W : A → U}
 
-theorem B_eq_preimage (hW : ∀ u x, R u x ↔ W x = u) (u : U) : B R u = W ⁻¹' {u} := by
+theorem wholesOf_eq_preimage (hW : ∀ u x, R u x ↔ W x = u) (u : U) : wholesOf R u = W ⁻¹' {u} := by
   ext x; simp [hW]
 
 theorem existence_all_iff_surjective (hW : ∀ u x, R u x ↔ W x = u) :
@@ -322,9 +321,9 @@ section Convergence
 so `π` is determined. No continuity is needed; Hausdorffness of `Ans` is. -/
 theorem answer_eq_of_tendsto [TopologicalSpace Ans] [T2Space Ans]
     {R : U → A → Prop} {u : U} {T : A → A} {π : A → Ans} {ℓ : Ans}
-    (hfix : Function.fixedPoints T = B R u)
+    (hfix : Function.fixedPoints T = wholesOf R u)
     (hconv : ∀ x, Tendsto (fun n => π (T^[n] x)) atTop (𝓝 ℓ)) :
-    ∀ x ∈ B R u, π x = ℓ := by
+    ∀ x ∈ wholesOf R u, π x = ℓ := by
   intro x hx
   rw [← hfix] at hx
   have hc : (fun n => π (T^[n] x)) = fun _ => π x := by
@@ -335,7 +334,7 @@ theorem answer_eq_of_tendsto [TopologicalSpace Ans] [T2Space Ans]
 
 theorem determines_of_tendsto [TopologicalSpace Ans] [T2Space Ans]
     {R : U → A → Prop} {u : U} {T : A → A} {π : A → Ans} {ℓ : Ans}
-    (hfix : Function.fixedPoints T = B R u)
+    (hfix : Function.fixedPoints T = wholesOf R u)
     (hconv : ∀ x, Tendsto (fun n => π (T^[n] x)) atTop (𝓝 ℓ)) :
     Determines R π u := fun x hx y hy =>
   (answer_eq_of_tendsto hfix hconv x hx).trans (answer_eq_of_tendsto hfix hconv y hy).symm
@@ -344,9 +343,9 @@ theorem determines_of_tendsto [TopologicalSpace Ans] [T2Space Ans]
 existence and uniqueness: the admitted family is exactly `{xs}`. -/
 theorem B_eq_singleton_of_tendsto [TopologicalSpace A] [T2Space A]
     {R : U → A → Prop} {u : U} {T : A → A} {xs : A} (hT : Continuous T)
-    (hfix : Function.fixedPoints T = B R u)
+    (hfix : Function.fixedPoints T = wholesOf R u)
     (hconv : ∀ x, Tendsto (fun n => T^[n] x) atTop (𝓝 xs)) :
-    B R u = {xs} := by
+    wholesOf R u = {xs} := by
   ext x
   constructor
   · intro hx
@@ -357,7 +356,7 @@ theorem B_eq_singleton_of_tendsto [TopologicalSpace A] [T2Space A]
 
 theorem settles_of_tendsto [TopologicalSpace A] [T2Space A]
     {R : U → A → Prop} {u : U} {T : A → A} {xs : A} (hT : Continuous T)
-    (hfix : Function.fixedPoints T = B R u)
+    (hfix : Function.fixedPoints T = wholesOf R u)
     (hconv : ∀ x, Tendsto (fun n => T^[n] x) atTop (𝓝 xs)) (π : A → Ans) :
     Settles R π u := by
   have h := B_eq_singleton_of_tendsto hT hfix hconv
@@ -407,33 +406,33 @@ section Monotone
 
 variable [CompleteLattice A] {R : U → A → Prop} {u : U} {Φ : A →o A}
 
-theorem lfp_mem (hfix : Function.fixedPoints Φ = B R u) : OrderHom.lfp Φ ∈ B R u := by
+theorem lfp_mem (hfix : Function.fixedPoints Φ = wholesOf R u) : OrderHom.lfp Φ ∈ wholesOf R u := by
   rw [← hfix]; exact Φ.isFixedPt_lfp
 
-theorem gfp_mem (hfix : Function.fixedPoints Φ = B R u) : OrderHom.gfp Φ ∈ B R u := by
+theorem gfp_mem (hfix : Function.fixedPoints Φ = wholesOf R u) : OrderHom.gfp Φ ∈ wholesOf R u := by
   rw [← hfix]; exact Φ.isFixedPt_gfp
 
 /-- Knaster–Tarski: a monotone balance on a complete lattice always admits a response. -/
-theorem existence_of_monotone (hfix : Function.fixedPoints Φ = B R u) : Existence R u :=
+theorem existence_of_monotone (hfix : Function.fixedPoints Φ = wholesOf R u) : Existence R u :=
   ⟨_, lfp_mem hfix⟩
 
-theorem lfp_le_of_mem (hfix : Function.fixedPoints Φ = B R u) {x : A} (hx : x ∈ B R u) :
+theorem lfp_le_of_mem (hfix : Function.fixedPoints Φ = wholesOf R u) {x : A} (hx : x ∈ wholesOf R u) :
     OrderHom.lfp Φ ≤ x := by
   rw [← hfix] at hx; exact Φ.lfp_le_fixed hx
 
-theorem le_gfp_of_mem (hfix : Function.fixedPoints Φ = B R u) {x : A} (hx : x ∈ B R u) :
+theorem le_gfp_of_mem (hfix : Function.fixedPoints Φ = wholesOf R u) {x : A} (hx : x ∈ wholesOf R u) :
     x ≤ OrderHom.gfp Φ := by
   rw [← hfix] at hx; exact Φ.le_gfp hx.symm.le
 
 /-- Bracketing: every admitted answer lies between the answers at `lfp` and `gfp`. -/
 theorem bracket [Preorder Ans] {π : A → Ans} (hπ : Monotone π)
-    (hfix : Function.fixedPoints Φ = B R u) {x : A} (hx : x ∈ B R u) :
+    (hfix : Function.fixedPoints Φ = wholesOf R u) {x : A} (hx : x ∈ wholesOf R u) :
     π (OrderHom.lfp Φ) ≤ π x ∧ π x ≤ π (OrderHom.gfp Φ) :=
   ⟨hπ (lfp_le_of_mem hfix hx), hπ (le_gfp_of_mem hfix hx)⟩
 
 /-- Determinacy of a monotone question is decided by the two extreme balances. -/
 theorem determines_iff_lfp_eq_gfp [PartialOrder Ans] {π : A → Ans} (hπ : Monotone π)
-    (hfix : Function.fixedPoints Φ = B R u) :
+    (hfix : Function.fixedPoints Φ = wholesOf R u) :
     Determines R π u ↔ π (OrderHom.lfp Φ) = π (OrderHom.gfp Φ) := by
   constructor
   · intro h; exact h _ (lfp_mem hfix) _ (gfp_mem hfix)
@@ -445,7 +444,7 @@ theorem determines_iff_lfp_eq_gfp [PartialOrder Ans] {π : A → Ans} (hπ : Mon
     rw [ex, ey]
 
 theorem settles_iff_lfp_eq_gfp [PartialOrder Ans] {π : A → Ans} (hπ : Monotone π)
-    (hfix : Function.fixedPoints Φ = B R u) :
+    (hfix : Function.fixedPoints Φ = wholesOf R u) :
     Settles R π u ↔ π (OrderHom.lfp Φ) = π (OrderHom.gfp Φ) :=
   ⟨fun h => (determines_iff_lfp_eq_gfp hπ hfix).1 h.2,
     fun h => ⟨existence_of_monotone hfix, (determines_iff_lfp_eq_gfp hπ hfix).2 h⟩⟩
@@ -453,7 +452,7 @@ theorem settles_iff_lfp_eq_gfp [PartialOrder Ans] {π : A → Ans} (hπ : Monoto
 /-- An order-interval band `[a, b]` contains every admitted answer iff it contains the
 answers at `lfp` and `gfp`. -/
 theorem band_iff [Preorder Ans] {π : A → Ans} (hπ : Monotone π)
-    (hfix : Function.fixedPoints Φ = B R u) (a b : Ans) :
+    (hfix : Function.fixedPoints Φ = wholesOf R u) (a b : Ans) :
     Necessarily R π (fun v => a ≤ v ∧ v ≤ b) u ↔
       a ≤ π (OrderHom.lfp Φ) ∧ π (OrderHom.gfp Φ) ≤ b := by
   constructor
@@ -464,8 +463,8 @@ theorem band_iff [Preorder Ans] {π : A → Ans} (hπ : Monotone π)
     exact ⟨ha.trans this.1, this.2.trans hb⟩
 
 theorem image_subset_Icc_iff [Preorder Ans] {π : A → Ans} (hπ : Monotone π)
-    (hfix : Function.fixedPoints Φ = B R u) (a b : Ans) :
-    π '' B R u ⊆ Set.Icc a b ↔ a ≤ π (OrderHom.lfp Φ) ∧ π (OrderHom.gfp Φ) ≤ b := by
+    (hfix : Function.fixedPoints Φ = wholesOf R u) (a b : Ans) :
+    π '' wholesOf R u ⊆ Set.Icc a b ↔ a ≤ π (OrderHom.lfp Φ) ∧ π (OrderHom.gfp Φ) ≤ b := by
   rw [← band_iff hπ hfix a b, Set.image_subset_iff]
   rfl
 
@@ -473,10 +472,10 @@ theorem image_subset_Icc_iff [Preorder Ans] {π : A → Ans} (hπ : Monotone π)
 response and `id` is not determined. -/
 theorem lfp_not_only_response :
     let R : Unit → Bool → Prop := fun _ x => x ∈ Function.fixedPoints (OrderHom.id : Bool →o Bool)
-    Function.fixedPoints (OrderHom.id : Bool →o Bool) = B R () ∧
-      ¬ Determines R id () ∧ ∃ x ∈ B R (), x ≠ OrderHom.lfp (OrderHom.id : Bool →o Bool) := by
+    Function.fixedPoints (OrderHom.id : Bool →o Bool) = wholesOf R () ∧
+      ¬ Determines R id () ∧ ∃ x ∈ wholesOf R (), x ≠ OrderHom.lfp (OrderHom.id : Bool →o Bool) := by
   intro R
-  have hall : ∀ x, x ∈ B R () := fun x => rfl
+  have hall : ∀ x, x ∈ wholesOf R () := fun x => rfl
   refine ⟨rfl, fun h => Bool.false_ne_true (h false (hall _) true (hall _)), ?_⟩
   cases h : OrderHom.lfp (OrderHom.id : Bool →o Bool)
   · exact ⟨true, hall _, by simp⟩

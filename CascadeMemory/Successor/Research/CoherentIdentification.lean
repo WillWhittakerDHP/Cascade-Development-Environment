@@ -1,5 +1,5 @@
 import Mathlib
-import Research.EqvGenInvariant
+import Cascade.Agreement
 
 /-!
 # Coherent identification of unnamed constituents across descriptions
@@ -25,6 +25,7 @@ universe u v w
 namespace CoherentIdentification
 
 open Relation
+open Cascade.Agreement (eq_of_eqvGen)
 
 section General
 

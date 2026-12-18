@@ -6,7 +6,6 @@ import Cascade.Assembly
 import COMMISSIONS.«B3-A01».degrees.Attribution
 import COMMISSIONS.«B3-A01».degrees.StateOperations
 
-open CascadeResearch.Reference (noAtoms)
 open CascadeResearch.StateOps (mirrors post)
 
 
@@ -20,7 +19,7 @@ namespace CriticProbe
 
 -- (P2) Organization varies within ONE admissible family of situations (Varying semantics),
 -- and is constrained jointly with attributes by a constraint mentioning an atom.
--- (The supplier with no atoms is `CascadeResearch.Reference.noAtoms`.)
+-- (The supplier with no atoms is `Cascade.Reference.Atoms.empty`.)
 def A1 : Atoms := ⟨fun _ _ => False, fun _ _ => False, fun _ _ _ => False, fun b Y ℓ => b = 0 ∧ Y = 7 ∧ ℓ = 1⟩
 -- constraint: d0 reaches whole 7 within 1 step  iff  attribute 3 of d0 is true
 def I : InputA := ⟨1, [[some 0]], [], [], [.or (.and (.reaches (.d 0) 7 1) (.attrIs 3 (.d 0) true))
@@ -34,17 +33,17 @@ theorem adm1 : AdmissibleA A1 I (W true) := by
   · intro d b _ _; rfl
   · intro c hc; simp [I] at hc; subst hc; simp only [fsemA]; left; simp [W, A1, Tm.eval]
   · intro r hr; simp [I] at hr
-theorem adm0 : AdmissibleA noAtoms I (W false) := by
+theorem adm0 : AdmissibleA Atoms.empty I (W false) := by
   refine ⟨?_, ?_, ?_, ?_⟩
   · intro d; by_cases h : d = 0 <;> simp [W, InputA.candOf, I, h]
   · intro d b _ _; rfl
-  · intro c hc; simp [I] at hc; subst hc; simp only [fsemA]; right; simp [W, noAtoms, Tm.eval]
+  · intro c hc; simp [I] at hc; subst hc; simp only [fsemA]; right; simp [W, Atoms.empty, Tm.eval]
   · intro r hr; simp [I] at hr
--- Both answers possible over the family {noAtoms, A1}: organization open within one admissible family.
-theorem org_open : PossibleAnsOver {noAtoms, A1} I q .yes ∧ PossibleAnsOver {noAtoms, A1} I q .no := by
-  refine ⟨⟨A1, by simp, W true, adm1, ?_⟩, ⟨noAtoms, by simp, W false, adm0, ?_⟩⟩
+-- Both answers possible over the family {Atoms.empty, A1}: organization open within one admissible family.
+theorem org_open : PossibleAnsOver {Atoms.empty, A1} I q .yes ∧ PossibleAnsOver {Atoms.empty, A1} I q .no := by
+  refine ⟨⟨A1, by simp, W true, adm1, ?_⟩, ⟨Atoms.empty, by simp, W false, adm0, ?_⟩⟩
   · simp [answerOfA, q, fsemA, W, A1, Tm.eval]
-  · simp [answerOfA, q, fsemA, W, noAtoms, Tm.eval]
+  · simp [answerOfA, q, fsemA, W, Atoms.empty, Tm.eval]
 -- ... and the "observation of organization" (attr 3 reported) settles it: excluding the (A1, false) pairing.
 theorem coupled : ¬ AdmissibleA A1 I (W false) := by
   intro h; have := h.cons _ (List.mem_singleton_self _); simp only [fsemA] at this; simp [W, A1, Tm.eval, I] at this

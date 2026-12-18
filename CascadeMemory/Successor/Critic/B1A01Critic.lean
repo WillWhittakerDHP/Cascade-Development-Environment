@@ -37,7 +37,6 @@ def qAttr1 : Question := ⟨.tt, .attrIs 0 (.d 1) true⟩
 def qEx0 : Question := ⟨.tt, .exists_ 0⟩
 
 def Wn : World := ⟨fun d => if d = 1 then some 0 else none, fun _ => true, fun _ _ => false⟩
-def Wm : World := ⟨fun _ => none, fun _ => false, fun _ _ => false⟩
 
 theorem C1b_other_description (A : Atoms) :
     PossibleAnsA A (K .ifDenotes) qAttr1 .no ∧ ¬ PossibleAnsA A (K .strict) qAttr1 .no := by
@@ -60,10 +59,10 @@ theorem C1b_other_description (A : Atoms) :
 theorem C1b_bearer_token (A : Atoms) :
     PossibleAnsA A (K1 .ifDenotes) qEx0 .no ∧ ¬ PossibleAnsA A (K1 .strict) qEx0 .no := by
   constructor
-  · refine ⟨Wm, ⟨fun d => ?_, fun d b _ h => by simp [Wm] at h, by simp [K1], fun r hr => ?_⟩, ?_⟩
-    · rcases d with _ | d <;> simp [Wm, K1, InputA.candOf]
-    · simp [K1] at hr; subst hr; simp [K1, InputA.policyOf, reportHolds, Wm]
-    · simp [answerOfA, qEx0, fsemA, Wm]
+  · refine ⟨World.empty, ⟨fun d => ?_, fun d b _ h => by simp [World.empty] at h, by simp [K1], fun r hr => ?_⟩, ?_⟩
+    · rcases d with _ | d <;> simp [World.empty, K1, InputA.candOf]
+    · simp [K1] at hr; subst hr; simp [K1, InputA.policyOf, reportHolds, World.empty]
+    · simp [answerOfA, qEx0, fsemA, World.empty]
   · rintro ⟨W, hW, hA⟩
     have hr := hW.rep ⟨0, 0, 0, true⟩ (by simp [K1])
     simp [K1, InputA.policyOf, reportHolds] at hr

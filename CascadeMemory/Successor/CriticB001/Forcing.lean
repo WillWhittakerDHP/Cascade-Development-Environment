@@ -6,8 +6,8 @@ import Mathlib
 
 Research Lean, not adopted.  Cascade 1.0.1.
 
-* `FieldEqQ` is the field equation for a question `q : X → A` (as `RR14.FieldEqQ` /
-  the statement of `B1B91.Ladder.fieldEq_q_iff_amalg`).
+* The field equation for a question `q : X → A` is the adopted `Cascade.Assembly.FieldEqQ`
+  (the statement of `B1B91.Ladder.fieldEq_q_iff_amalg`).
 * `Forces ι κ q 𝓘`: for every family (any `M`, any `Γ`, any `PreSurgery` with these readouts),
   field locality for `q`, every inside evidence in `𝓘` and every outside evidence implies `Amalg`.
 * `CritRecord`: the criterion exactly as worded in item (4) of the record.
@@ -23,13 +23,6 @@ namespace CriticB001
 open Cascade.Assembly Cascade.Answer Cascade.Family
 
 variable {X Y I A : Type}
-
-/-- The field equation for the question `q` under inside evidence `i`, outside evidence `o`. -/
-def FieldEqQ {M : Type} {Γ : Set M} (S : PreSurgery Γ X Y I) (q : X → A)
-    (i : X → Prop) (o : Y → Prop) : Prop :=
-  Field (restrict Γ (fun m => i (S.ins m) ∧ o (S.out m))) (q ∘ S.ins) =
-    ⋃ v ∈ {v | ∃ m ∈ Γ, o (S.out m) ∧ S.κ (S.out m) = v},
-      Field (restrict Γ (fun m => i (S.ins m) ∧ S.ι (S.ins m) = v)) (q ∘ S.ins)
 
 /-- Pointwise unfolding of the field equation (item (1) of the record). -/
 theorem fieldEqQ_iff {M : Type} {Γ : Set M} (S : PreSurgery Γ X Y I) (q : X → A)

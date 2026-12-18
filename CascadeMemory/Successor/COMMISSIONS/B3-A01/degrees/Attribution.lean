@@ -1,7 +1,6 @@
 import Cascade.Reference
 import Cascade.Reference.Consequences
 import Cascade.Observation
-import Research.Reference.NoAtoms
 
 /-!
 # What binds attributions to one subject? (Phase A, downstream of locked N-r2)
@@ -24,7 +23,6 @@ profile quotient is not a meaning-preserving reduction.
 namespace CascadeResearch.Degrees
 
 open Cascade Cascade.Reference
-open CascadeResearch.Reference (noAtoms)
 
 /-- Identify bearer tokens through `f`. Existence and attribute values are left as they are,
 so `f` must preserve them for the merged world to carry the same profiles. -/
@@ -133,13 +131,13 @@ def twin (second : Nat) : World where
   ex b := decide (b < 2)
   val _ _ := false
 
-/-! With no organization at all (`CascadeResearch.Reference.noAtoms`: every atom is empty) the
+/-! With no organization at all (`Cascade.Reference.Atoms.empty`: every atom is empty) the
 profiles also agree structurally. -/
 
 /-- The profile quotient: bearer 1 is identified with bearer 0. -/
 def toFirst (b : Nat) : Nat := if b = 1 then 0 else b
 
-theorem twin_profiles (s : Nat) : ProfilePreserving noAtoms (twin s) toFirst where
+theorem twin_profiles (s : Nat) : ProfilePreserving Atoms.empty (twin s) toFirst where
   ex b := by by_cases h : b = 1 <;> simp [twin, toFirst, h]
   val _ _ := rfl
   constituent _ _ := Iff.rfl
@@ -170,7 +168,7 @@ def twinInput : InputA := ⟨2, [[some 0], [some 0, some 1]], [], [], [], []⟩
 
 def corefQ : Question := ⟨.tt, .coref (.d 0) (.d 1)⟩
 
-theorem twin_admitted (s : Nat) (hs : s < 2) : AdmissibleA noAtoms twinInput (twin s) := by
+theorem twin_admitted (s : Nat) (hs : s < 2) : AdmissibleA Atoms.empty twinInput (twin s) := by
   refine ⟨?_, ?_, ?_, ?_⟩
   · intro d
     by_cases h0 : d = 0
@@ -190,7 +188,7 @@ theorem twin_admitted (s : Nat) (hs : s < 2) : AdmissibleA noAtoms twinInput (tw
 /-- **Verdict level** (contributed by the critic). Under the token account the co-reference
 question is underdetermined on an actual input: both twins are admitted and answer differently. -/
 theorem coref_open :
-    PossibleAnsA noAtoms twinInput corefQ .yes ∧ PossibleAnsA noAtoms twinInput corefQ .no := by
+    PossibleAnsA Atoms.empty twinInput corefQ .yes ∧ PossibleAnsA Atoms.empty twinInput corefQ .no := by
   refine ⟨⟨twin 0, twin_admitted 0 (by decide), ?_⟩, ⟨twin 1, twin_admitted 1 (by decide), ?_⟩⟩
   · simp [answerOfA, corefQ, fsemA, twin, Tm.eval]
   · simp [answerOfA, corefQ, fsemA, twin, Tm.eval]

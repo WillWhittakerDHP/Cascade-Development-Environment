@@ -59,12 +59,12 @@ open HiddenRoute.Exact.Examples
 
 /-- A known edge that is also excluded: `loOK` fails, yet `hiN` keeps the possible edge 0 → 1. -/
 def p : Standin 2 :=
-  { ports := [0, 1], named := [], presentLo := [0, 1], maybe := [], known := [ge 1 0],
-    possible := [ge 0 1], excluded := [ge 1 0] }
+  { ports := [0, 1], named := [], presentLo := [0, 1], maybe := [], known := [GEdge.ungated 1 0],
+    possible := [GEdge.ungated 0 1], excluded := [GEdge.ungated 1 0] }
 
 theorem route : RouteSlots 2 1 [0] [1] p.hiN [0, 1] :=
   ⟨0, by simp, 1, by simp, [1], rfl, by decide, by decide,
-    VWalk.cons (ge 0 1) (by decide) rfl rfl (VWalk.nil 1)⟩
+    VWalk.cons (GEdge.ungated 0 1) (by decide) rfl rfl (VWalk.nil 1)⟩
 
 /-- The right side of `capped_yes_iff` without its `p.loOK` conjunct holds at cap 0, but no
 capped (indeed no admissible) completion exists. -/

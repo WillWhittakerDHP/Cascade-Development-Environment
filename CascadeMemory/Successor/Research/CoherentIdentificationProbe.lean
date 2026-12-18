@@ -18,6 +18,7 @@ universe u
 namespace CoherentIdentification
 
 open Relation Network Triangle
+open Cascade.Agreement (eq_of_eqvGen)
 
 
 /-- The only-twisted family. -/
