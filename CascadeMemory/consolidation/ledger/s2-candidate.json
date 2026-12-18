@@ -1,0 +1,769 @@
+{
+ "schema": "CASCADE-CONSOLIDATION-LEDGER-HAND-1",
+ "engineer": "engineer-26",
+ "branch": "claude/ce36-on-candidate",
+ "base": "3f20db4e7d11a533a0b0b1b6c1541d7270272406",
+ "foundation": {
+  "candidate": "WillWhittakerDHP/Cascade cdcd895dfac99505ea1ae8ad4123fd412a246802",
+  "build_id": "portable-f217d555d67b03c9bbfeadfa9cdc95b3aec02ed8860b7743fff4765e2510f5c3"
+ },
+ "entries": [
+  {
+   "family": "B-a1c44db7fa3d32bb, X-eqvGen-invariant",
+   "class": "duplicate_statement_loose",
+   "decision": "merged",
+   "scope": "unconditional",
+   "survivor": {
+    "name": "Cascade.Agreement.eq_of_eqvGen",
+    "file": "NATIVE/LEAN/Cascade/Agreement.lean"
+   },
+   "deleted": [
+    {
+     "name": "eq_of_eqvGen",
+     "file": "CascadeMemory/Successor/Research/EqvGenInvariant.lean",
+     "kind": "theorem"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {
+    "CascadeMemory/Successor/Research/CoherentIdentification.lean": 5,
+    "CascadeMemory/Successor/Research/CoherentIdentificationProbe.lean": 4,
+    "CascadeMemory/Successor/RECOVERIES/B052/CommonQuestion.lean": 2
+   },
+   "why": "The research module existed because the adopted Form.Pres.eqvGen_invariant had both types in Type. The candidate states it once, at any universe and any codomain sort, as Cascade.Agreement.eq_of_eqvGen (same implicit arguments, same hypothesis order), so the 11 uses stand unchanged under `open Cascade.Agreement (eq_of_eqvGen)` and the module Research/EqvGenInvariant.lean is deleted; the two importers import Cascade.Agreement.",
+   "commit": "e384b0c5"
+  },
+  {
+   "family": "E-021f805225de6b8f",
+   "class": "equivalence_proof",
+   "decision": "merged",
+   "scope": "unconditional",
+   "survivor": {
+    "name": "Cascade.Assembly.LocalAmalg",
+    "file": "NATIVE/LEAN/Cascade/Assembly.lean"
+   },
+   "deleted": [
+    {
+     "name": "B001.Local.LocalAmalg",
+     "file": "CascadeMemory/Successor/Research/B001/LocalAmalg.lean",
+     "kind": "definition"
+    },
+    {
+     "name": "B001.Local.FieldEqQ",
+     "file": "CascadeMemory/Successor/Research/B001/LocalAmalg.lean",
+     "kind": "definition"
+    },
+    {
+     "name": "CriticB001.FieldEqQ",
+     "file": "CascadeMemory/Successor/CriticB001/Forcing.lean",
+     "kind": "definition"
+    }
+   ],
+   "bridges_deleted": [
+    "B001.Local.amalg_iff_localAmalg_id",
+    "B001.Local.fieldEqQ_id",
+    "RR14C2.fieldEqQ_id"
+   ],
+   "retained": [
+    {
+     "name": "B001.Local.fieldEqQ_iff, fieldEqQ_class_iff_localAmalg, localAmalg_iff_amalg_of_points, diag_const_local, diag_id_not_local, amalg_swapS_iff and the rest of Research/B001/LocalAmalg.lean",
+     "why": "theorems about the adopted LocalAmalg / FieldEqQ; none restates a candidate declaration"
+    },
+    {
+     "name": "CriticB001.fieldEqQ_iff",
+     "why": "the critic's own pointwise unfolding of the field equation, now of Cascade.Assembly.FieldEqQ; the critic file does not import Research/B001/LocalAmalg.lean, whose fieldEqQ_iff is the same unfolding (two files, neither imports the other; the finder does not report the pair)"
+    }
+   ],
+   "callers_rewritten": {
+    "CascadeMemory/Successor/Research/B001/LocalAmalg.lean": 9,
+    "CascadeMemory/Successor/RECOVERIES/RR-14/Critic2.lean": 4,
+    "CascadeMemory/Successor/RECOVERIES/RR-14/AnyQuestion.lean": 2,
+    "CascadeMemory/Successor/CriticRR13/Ch10.lean": 4,
+    "CascadeMemory/Successor/CriticB001/Forcing.lean": 3
+   },
+   "why": "The candidate declares LocalAmalg and FieldEqQ in Cascade.Assembly with the research definitions, and Amalg / FieldEq are their cases at the identity question by definition. The research definitions and the three theorems that only said so (Amalg is LocalAmalg at id and {True}; FieldEqQ at id is FieldEq, twice) are deleted; RR-14's two files and CriticRR13/Ch10 no longer import Research/B001/LocalAmalg.lean for the definition.",
+   "commit": "60a371c3 (CriticB001.FieldEqQ: e384b0c5)"
+  },
+  {
+   "family": "M-e60bd276ccdf69a8, X-incidence-universe",
+   "class": "definitional_copy_loose",
+   "decision": "merged",
+   "scope": "unconditional",
+   "survivor": {
+    "name": "Organization.Incidence.wholesOf",
+    "file": "NATIVE/LEAN/Organization/Incidence.lean"
+   },
+   "deleted": [
+    {
+     "name": "B031.ResponseWarrants.B",
+     "file": "CascadeMemory/Successor/Research/Organized/ResponseWarrants.lean",
+     "kind": "definition"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [
+    {
+     "name": "B031.ResponseWarrants.mem_wholesOf",
+     "why": "was mem_B: the simp membership lemma the file's proofs use, now about wholesOf (the candidate has no such lemma)"
+    },
+    {
+     "name": "B031.ResponseWarrants.wholesOf_eq_preimage",
+     "why": "was B_eq_preimage, same theorem"
+    },
+    {
+     "name": "B031.ResponseWarrants.DriveB",
+     "why": "the union of the families over a set of drives; its own definition, name unchanged"
+    }
+   ],
+   "callers_rewritten": {
+    "CascadeMemory/Successor/Research/Organized/ResponseWarrants.lean": 39,
+    "CascadeMemory/Successor/Research/Organized/ResponseWarrantsScalarInstance.lean": 6,
+    "CascadeMemory/Successor/Research/Organized/FeedbackWarrants.lean": 15
+   },
+   "why": "B R u was {x | R u x} with carriers in Type*; Organization.Incidence.wholesOf is that set and on the candidate its carriers are in Type*, so the copy goes. The three files open Organization.Incidence (wholesOf); ResponseWarrants.lean imports Organization.Incidence.",
+   "commit": "e384b0c5"
+  },
+  {
+   "family": "D-397fb97be9918b2b",
+   "class": "definitional_copy",
+   "decision": "merged",
+   "scope": "unconditional",
+   "survivor": {
+    "name": "Prep.GEdge.ungated",
+    "file": "NATIVE/LEAN/Prep/Supply.lean"
+   },
+   "deleted": [
+    {
+     "name": "HiddenRoute.Exact.Examples.ge",
+     "file": "CascadeMemory/Successor/Research/HiddenRouteCapExamples.lean",
+     "kind": "definition"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {
+    "CascadeMemory/Successor/Research/HiddenRouteCapExamples.lean": 24,
+    "CascadeMemory/Successor/Research/HiddenRouteCapCritique.lean": 4
+   },
+   "why": "The file's own ungated edge ⟨a, b, .always⟩ is the candidate's Prep.GEdge.ungated (the files open Prep).",
+   "commit": "e384b0c5"
+  },
+  {
+   "family": "D-c00edb89da598108, X-empty-world",
+   "class": "definitional_copy",
+   "decision": "merged",
+   "scope": "unconditional",
+   "survivor": {
+    "name": "Cascade.World.empty",
+    "file": "NATIVE/LEAN/Cascade/Reference.lean"
+   },
+   "deleted": [
+    {
+     "name": "Critic.B1A01.Wm",
+     "file": "CascadeMemory/Successor/Critic/B1A01Critic.lean",
+     "kind": "definition"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [
+    {
+     "name": "Critic.B1A01.Wn",
+     "why": "a different world (description 1 refers to bearer 0)"
+    }
+   ],
+   "callers_rewritten": {
+    "CascadeMemory/Successor/Critic/B1A01Critic.lean": 5
+   },
+   "why": "The critic's world in which nothing refers, exists or holds is the candidate's Cascade.World.empty.",
+   "commit": "e384b0c5"
+  },
+  {
+   "family": "X-atoms-empty",
+   "class": "definitional_copy",
+   "decision": "merged",
+   "scope": "unconditional",
+   "survivor": {
+    "name": "Cascade.Reference.Atoms.empty",
+    "file": "NATIVE/LEAN/Cascade/Reference.lean"
+   },
+   "deleted": [
+    {
+     "name": "CascadeResearch.Reference.noAtoms",
+     "file": "CascadeMemory/Successor/Research/Reference/NoAtoms.lean",
+     "kind": "definition"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [
+    {
+     "name": "A005.Transfer.Witness.body_noAtoms, answer_noAtoms",
+     "why": "theorems about the empty supplier; names kept"
+    }
+   ],
+   "callers_rewritten": {
+    "CascadeMemory/Successor/Research/A005/Transfer.lean": 9,
+    "CascadeMemory/Successor/COMMISSIONS/B3-A01/degrees/Attribution.lean": 4,
+    "CascadeMemory/Successor/COMMISSIONS/B3-A01/degrees/CriticProbe.lean": 7,
+    "CascadeMemory/Successor/COMMISSIONS/CE-02/preserved/critic-placement/Critic/Placement.lean": 2,
+    "CascadeMemory/Successor/COMMISSIONS/CE-02/preserved/lex-trial-bearer/LexTrial/VaryingPlacement.lean": 3,
+    "CascadeMemory/Successor/COMMISSIONS/B3-A02/attribution/Designation.lean": 3
+   },
+   "why": "The supplier with no atoms is declared beside Atoms on the candidate; the research module Research/Reference/NoAtoms.lean is deleted and its six users name Atoms.empty.",
+   "commit": "e384b0c5"
+  },
+  {
+   "family": "G-29ec2f9c6b27830f",
+   "class": "special_case",
+   "decision": "merged",
+   "scope": "unconditional",
+   "survivor": {
+    "name": "Cascade.Support.shrink_minimal",
+    "file": "NATIVE/LEAN/Cascade/Support.lean"
+   },
+   "deleted": [
+    {
+     "name": "RR14C3.shrink_minimal_unconditional",
+     "file": "CascadeMemory/Successor/Research/RR14C3/MinimalAlways.lean",
+     "kind": "theorem"
+    },
+    {
+     "name": "RR14C3.shrink_all_false",
+     "file": "CascadeMemory/Successor/Research/RR14C3/MinimalAlways.lean",
+     "kind": "theorem"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {},
+   "why": "The candidate's shrink_minimal has no hypothesis `test C = true` and its lemma is Cascade.Support.shrink_all_false: the research file's two theorems are the candidate's, and nothing imported the file. Research/RR14C3/MinimalAlways.lean is deleted.",
+   "commit": "60a371c3"
+  },
+  {
+   "family": "X-s2-ce17lex-bridges",
+   "class": "duplicate_statement_loose",
+   "decision": "merged",
+   "scope": "unconditional",
+   "survivor": {
+    "name": "Form.Pres.bot_ans",
+    "file": "NATIVE/LEAN/Form/Pres.lean"
+   },
+   "deleted": [
+    {
+     "name": "CE17Lex.Bridges.ans_of_ans_bot_type_eq",
+     "file": "CascadeMemory/Successor/Research/CE17Lex/Named.lean",
+     "kind": "theorem"
+    }
+   ],
+   "bridges_deleted": [
+    "seven unnamed `example`s of Research/CE17Lex/Bridges.lean: ans_of_ans_bot = Form.Pres.bot_ans (statement), ans_of_ans_bot from ans_of_ans_bot_struct, ans_top_of_hom from Form.Pres.ans_top, and the identities Crossing.V, Implication.sig, Combined.gG', Ops.sizeSel with their twins"
+   ],
+   "retained": [
+    {
+     "name": "the other examples of Research/CE17Lex/Bridges.lean",
+     "why": "they compare declarations that both still exist"
+    }
+   ],
+   "callers_rewritten": {
+    "CascadeMemory/Successor/Research/CT02/RouteTransfer.lean": 1,
+    "CascadeMemory/Successor/Research/CE17Lex/Bridges.lean": 7
+   },
+   "why": "Follows the candidate's B-699a692ce97e4091 and G-3e7351dc06a027c9 (foundation-only families). The lexicographer's file recorded, by `rfl` and one-line derivations, that pairs of adopted declarations were one statement. The candidate merged each of those pairs, so the checks have nothing left to compare and are deleted with the one named bridge (Research/CE17Lex/Named.lean, no importer). Research/CT02/RouteTransfer.lean calls Form.Pres.bot_ans.",
+   "commit": "60a371c3"
+  },
+  {
+   "family": "F-d2ad93e851050aeb",
+   "class": "duplicate_statement_swapped",
+   "decision": "merged",
+   "scope": "unconditional",
+   "survivor": {
+    "name": "Cascade.Assembly.difunctional_iff_readouts",
+    "file": "NATIVE/LEAN/Cascade/Assembly.lean"
+   },
+   "deleted": [
+    {
+     "name": "CascadeResearch.Records.globalIds_iff_difunctional",
+     "file": "CascadeMemory/Successor/COMMISSIONS/B3-A10/histories/Records.lean",
+     "kind": "theorem"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {},
+   "why": "New against the candidate: the research theorem (global identifiers represent exactly the difunctional alignments) is the candidate's difunctional_iff_readouts with the two sides exchanged and the same construction in the proof. No declaration used it; the file's prose now cites the adopted theorem.",
+   "commit": "d5bf41ef"
+  },
+  {
+   "family": "X-s2-b030-readouts",
+   "class": "equivalence_proof",
+   "decision": "merged",
+   "scope": "unconditional",
+   "survivor": {
+    "name": "Cascade.Assembly.Difunctional",
+    "file": "NATIVE/LEAN/Cascade/Assembly.lean"
+   },
+   "deleted": [
+    {
+     "name": "Research.B030.JoinInterface.K_eq_Kσ_iff_eqRep",
+     "file": "CascadeMemory/Successor/Research/B030/JoinInterface.lean",
+     "kind": "theorem"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [
+    {
+     "name": "Research.B030.JoinInterface.K_eq_Kσ_iff_readouts",
+     "why": "the same theorem with EqRep written out as the candidate's readout form (∃ I f g, ∀ x y, K x y ↔ f x = g y), proved from K_eq_Kσ_iff_difunctional and difunctional_iff_readouts"
+    }
+   ],
+   "callers_rewritten": {
+    "CascadeMemory/Successor/Research/B030/JoinInterface.lean": 2
+   },
+   "why": "Follows the candidate's E-b51d7d5eda0c13dd (foundation-only family). The candidate deleted the predicate EqRep (it was Difunctional, by eqRep_iff_difunctional); the research theorem that concluded EqRep states the readout form directly.",
+   "commit": "60a371c3"
+  },
+  {
+   "family": "X-s2-push-iff-onRegions",
+   "class": "rename",
+   "decision": "merged",
+   "scope": "unconditional",
+   "survivor": {
+    "name": "A001.RegionRoute.push_iff_onRegions",
+    "file": "CascadeMemory/Successor/A001/RegionRoute.lean"
+   },
+   "deleted": [
+    {
+     "name": "A001.RegionRoute.zoomRel_iff_onRegions",
+     "file": "CascadeMemory/Successor/A001/RegionRoute.lean",
+     "kind": "theorem"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {
+    "CascadeMemory/Successor/Research/Fibres.lean": 1
+   },
+   "why": "Rename only: the adopted Cascade.Abstraction.zoomRel E f is Cascade.Relational.push f E on the candidate, so the theorem is stated with push and named for it.",
+   "commit": "60a371c3"
+  },
+  {
+   "family": "E-40c420988871a1ac",
+   "class": "equivalence_proof",
+   "decision": "justified-difference",
+   "scope": "unconditional",
+   "survivor": null,
+   "deleted": [],
+   "bridges_deleted": [],
+   "retained": [
+    {
+     "name": "CriticB001.Loc",
+     "why": "field locality on an inside class, the hypothesis of Forces"
+    },
+    {
+     "name": "B001.Local.fieldEqQ_class_iff_localAmalg",
+     "why": "the theorem connecting the two"
+    }
+   ],
+   "callers_rewritten": {},
+   "why": "distinct mathematics, new against the candidate. CriticB001.Loc S q 𝓘 is field locality (the field equation Cascade.Assembly.FieldEqQ for every inside evidence in 𝓘 and every outside evidence); Cascade.Assembly.LocalAmalg S q 𝓘 is the amalgamation condition. B001.Local.fieldEqQ_class_iff_localAmalg proves them equivalent, and that theorem is the result (the class-and-question form of the adopted fieldEq_iff_amalg, where the foundation likewise keeps FieldEq and Amalg as two definitions). Loc is the hypothesis of the critic's Forces and ForcesO in the wording of the record it examines (\"field locality ... implies Amalg\"); writing LocalAmalg there would state the criterion as \"local amalgamation implies amalgamation\" and make the critic file depend on the theorem it was written to check.",
+   "commit": null
+  },
+  {
+   "family": "S-0cc1a5f5591f2a56",
+   "class": "duplicate_statement",
+   "decision": "justified-difference",
+   "scope": "unconditional",
+   "survivor": null,
+   "deleted": [],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {},
+   "why": "Carried from S-6f31c519c2ebf723 (p2-r3), the same members under a new id: the candidate changed a declaration the members mention, which changes the finder's digest. The earlier reason stands: distinct mathematics: amalg_cut_of_cut_image has the statement of the adopted Tree.amalg_cut and a different derivation (from Tree.cut_image through the abstract characterization). The result of the file is that derivation's independence, checked by name: `#b002_scan Research.B002.amalg_cut_of_cut_image Cascade.TreeFamily.Tree.amalg_cut` and B002/CriticProbe's `#critic_scan` walk the constants under the named theorem. As an `example` it has no name to scan; merged into the adopted name the scan is vacuous. Listed in ledger/kept.json.",
+   "commit": null
+  },
+  {
+   "family": "S-181e20f9483f60f2",
+   "class": "duplicate_statement",
+   "decision": "justified-difference",
+   "scope": "unconditional",
+   "survivor": null,
+   "deleted": [],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {},
+   "why": "Carried from S-b5ba72147d47afae (p2-r3), the same members under a new id: the candidate changed a declaration the members mention, which changes the finder's digest. The earlier reason stands: distinct mathematics: as S-6f31c519c2ebf723, for fieldEq_cut_of_cut_image against the adopted Tree.fieldEq_cut (scanned by name).",
+   "commit": null
+  },
+  {
+   "family": "S-a3bf9ce9a3bb5a8b",
+   "class": "duplicate_statement",
+   "decision": "justified-difference",
+   "scope": "unconditional",
+   "survivor": null,
+   "deleted": [],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {},
+   "why": "Carried from S-c8606c7a1bede2cc (p2-r3), the same members under a new id: the candidate changed a declaration the members mention, which changes the finder's digest. The earlier reason stands: distinct mathematics: as S-6f31c519c2ebf723, for amalg_at_of_cut_image_at against the adopted Tree.amalg_at (scanned by name).",
+   "commit": null
+  },
+  {
+   "family": "O-5dc5b18da80b2be6",
+   "class": "duplicate_statement_reordered",
+   "decision": "justified-difference",
+   "scope": "unconditional",
+   "survivor": null,
+   "deleted": [],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {},
+   "why": "Carried from O-245c34f7bf0e66ef (p2-r2), the same members under a new id: the candidate changed a declaration the members mention, which changes the finder's digest. The earlier reason stands: distinct mathematics. Left/right pairs: cov_left / cov_right (the two elements of a shared pair are each covered), src_mem / tgt_mem (source and target of a correspondence step lie in the carrier), joinSetoid_of_left / joinSetoid_of_right (the two coordinate maps into a join), wsteps_union_left / wsteps_union_right (the two inclusions into a union). In each pair the two statements are about different components of one structure; neither is the other with arguments permuted (the finder matched them only after reordering binders). A single statement would be the conjunction, and every caller uses one side. Concrete loss of merging: each caller would project from a conjunction, with no declaration removed from the mathematics; deleting one side loses the fact for that component.",
+   "commit": null
+  },
+  {
+   "family": "G-e705019b6fea8421",
+   "class": "special_case",
+   "decision": "justified-difference",
+   "scope": "unconditional",
+   "survivor": null,
+   "deleted": [],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {},
+   "why": "Carried from G-990df066bcf7978e (p2-r3), the same members under a new id: the candidate changed a declaration the members mention, which changes the finder's digest. The earlier reason stands: distinct mathematics: two theorems with different conclusions: UpGrows.mem concludes Γ' ∈ mentionSome R; UpGrows.mem_of_not_acq assumes ¬ Acq and concludes Γ ∈ mentionSome R (the larger family). Neither is an instance of the other; the second is proved from the first.",
+   "commit": null
+  },
+  {
+   "family": "S-acbe9db2e39b7fd1",
+   "class": "duplicate_statement",
+   "decision": "justified-difference",
+   "scope": "unconditional",
+   "survivor": null,
+   "deleted": [],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {},
+   "why": "Carried from S-fcaaa3b466ca6bb1 (p2-foundation), the same members under a new id: the candidate changed a declaration the members mention, which changes the finder's digest. The earlier reason stands: distinct mathematics. Audit.aliasAgree and Audit.opaqueAgree are the audit's planted controls: duplicates of mentioned_agree placed so that the audit's route check has something it must detect. Removing them removes the test.",
+   "commit": null
+  },
+  {
+   "family": "O-65f4ffef1f90a4ce",
+   "class": "duplicate_statement_reordered",
+   "decision": "justified-difference",
+   "scope": "unconditional",
+   "survivor": null,
+   "deleted": [],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {},
+   "why": "Carried from O-8a02d989de67c2a7 (p2-r4), the same members under a new id: the candidate changed a declaration the members mention, which changes the finder's digest. The earlier reason stands: pinned history: no research member is left in CascadeMemory/Successor. A001.RegionRoute.zoom_exact_of_regions survives only in CascadeMemory/Inherited (not edited: changing it would falsify the record of what was inherited); the other two members are adopted foundation theorems, which the foundation ledger (E-84f3a01ac39c1716) keeps as a theorem and its alternative proof through the exchange law.",
+   "commit": null
+  },
+  {
+   "family": "E-a818ba372faaacb9",
+   "class": "equivalence_proof",
+   "decision": "justified-difference",
+   "scope": "unconditional",
+   "survivor": null,
+   "deleted": [],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {},
+   "why": "Carried from E-4ed0f4c11c6c0e12 (p2-foundation), the same members under a new id: the candidate changed a declaration the members mention, which changes the finder's digest. The earlier reason stands: specification/implementation. prepareW is prepare with the polynomial counted validity check wfC in place of the definitional checkWF; wfC_val is the connecting proof. prepare is the specification the preparation theorems are about; prepareW is the program whose cost is bounded.",
+   "commit": null
+  },
+  {
+   "family": "G-d04aa6e9f80a8e78",
+   "class": "special_case",
+   "decision": "justified-difference",
+   "scope": "unconditional",
+   "survivor": null,
+   "deleted": [],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {},
+   "why": "Carried from G-ccdfed6fbca5dbdd (p2-foundation), the same members under a new id: the candidate changed a declaration the members mention, which changes the finder's digest. The earlier reason stands: distinct mathematics (false lead). Symmetry and transitivity of one relation are two different properties; the finder paired them by shape.",
+   "commit": null
+  },
+  {
+   "family": "E-f91b36ea97c85db4",
+   "class": "equivalence_proof",
+   "decision": "justified-difference",
+   "scope": "unconditional",
+   "survivor": null,
+   "deleted": [],
+   "bridges_deleted": [],
+   "retained": [
+    {
+     "name": "Cascade.Assembly.Amalg",
+     "why": "the case (id, {True}) of LocalAmalg, kept as a name with amalg_iff"
+    }
+   ],
+   "callers_rewritten": {},
+   "why": "Inside the candidate, by its design (p2-foundation, E-021f805225de6b8f): Amalg S is LocalAmalg S id {fun _ => True} by definition and amalg_iff is its unfolded form; Amalg is kept as the name every adopted theorem about amalgamation states. Recorded here so the candidate account does not show it as unexamined.",
+   "commit": null
+  }
+ ],
+ "outside_consumers": {
+  "Cascade.Abstraction.zoomRel": {
+   "change": "deleted on the candidate",
+   "users": [
+    "CascadeMemory/Inherited/A001/RegionRoute.lean",
+    "CascadeMemory/Successor/A001/RegionRoute.lean"
+   ],
+   "replacement": "`Cascade.Relational.push f E` for `zoomRel E f` (arguments exchanged)"
+  },
+  "Cascade.Answer.Readings.Space.verdict_congr": {
+   "change": "deleted on the candidate",
+   "users": [
+    "CascadeMemory/Successor/RECOVERIES/RR-93/critic-1/FidelityChecks.lean"
+   ],
+   "replacement": "`Space.verdict_eq_iff.2 h`"
+  },
+  "Cascade.Assembly.EqRep": {
+   "change": "deleted on the candidate",
+   "users": [
+    "CascadeMemory/Successor/Research/B030/JoinInterface.lean"
+   ],
+   "replacement": "the right-hand side of `Cascade.Assembly.difunctional_iff_readouts`, or `Difunctional`"
+  },
+  "Cascade.Assembly.diag": {
+   "change": "deleted on the candidate",
+   "users": [
+    "CascadeMemory/Successor/COMMISSIONS/B3-A06/observability/Interface.lean",
+    "CascadeMemory/Successor/CriticRR13/Ch10.lean",
+    "CascadeMemory/Successor/RECOVERIES/RR-14/AnyQuestion.lean",
+    "CascadeMemory/Successor/RECOVERIES/RR-14/Critic2.lean",
+    "CascadeMemory/Successor/Research/B001/LocalAmalg.lean",
+    "CascadeMemory/Successor/Research/B002/CutAbstract.lean"
+   ],
+   "replacement": "`Set.diagonal Bool` (Mathlib); files that reach it only through an adopted statement need no change"
+  },
+  "Cascade.Assembly.eqRep_iff_difunctional": {
+   "change": "deleted on the candidate",
+   "users": [
+    "CascadeMemory/Successor/Research/B030/JoinInterface.lean"
+   ],
+   "replacement": "`Cascade.Assembly.difunctional_iff_readouts` (sides exchanged)"
+  },
+  "Cascade.FinHigraph.acyclic_of_check": {
+   "change": "deleted on the candidate",
+   "users": [
+    "CascadeMemory/Successor/Research/A003/RefinementExamples.lean"
+   ],
+   "replacement": "`H.acyclicCheck_iff.1`"
+  },
+  "Cascade.FinHigraph.check_of_acyclic": {
+   "change": "deleted on the candidate",
+   "users": [
+    "CascadeMemory/Successor/Research/A002/NestedProduct.lean"
+   ],
+   "replacement": "`H.acyclicCheck_iff.2`"
+  },
+  "Cascade.Language.Completions.ans_of_ans_bot_struct": {
+   "change": "deleted on the candidate",
+   "users": [
+    "CascadeMemory/Successor/Research/CT02/RouteTransfer.lean"
+   ],
+   "replacement": "`P.bot_ans hs hG h` (Form.Pres.bot_ans)"
+  },
+  "Cascade.Language.Table.sat_canon_self": {
+   "change": "deleted on the candidate",
+   "users": [
+    "CascadeMemory/Successor/RECOVERIES/B1-A04/Listed.lean"
+   ],
+   "replacement": "`S.sat_canon_of_hom hT (Hom.id _)`"
+  },
+  "Cascade.Sufficiency.imgAdmit": {
+   "change": "deleted on the candidate",
+   "users": [
+    "CascadeMemory/Successor/COMMISSIONS/B3-A04/harel/Config.lean"
+   ],
+   "replacement": "none needed: `upperS` no longer unfolds through it; drop it from simp sets"
+  },
+  "Cascade.Verdict.poss": {
+   "change": "deleted on the candidate",
+   "users": [
+    "CascadeMemory/Successor/Research/A005/CriticChecks.lean"
+   ],
+   "replacement": "`Cascade.Verdict.toPoss`"
+  },
+  "Form.Joint.JInput.AdmUnder": {
+   "change": "deleted on the candidate",
+   "users": [
+    "CascadeMemory/Successor/RR91/A3.lean"
+   ],
+   "replacement": "`J.JAdm s σ`"
+  },
+  "Form.Joint.JInput.CRAdequate": {
+   "change": "deleted on the candidate",
+   "users": [
+    "CascadeMemory/Successor/COMMISSIONS/B1-A05/AlternativeSlots.lean"
+   ],
+   "replacement": "`(J.crSpace q).Adequate v`"
+  },
+  "Form.Joint.JInput.CRInvariant": {
+   "change": "deleted on the candidate",
+   "users": [
+    "CascadeMemory/Successor/COMMISSIONS/B1-A05/AlternativeSlots.lean"
+   ],
+   "replacement": "`(J.crSpace q).Adequate`'s invariance clause (reached through CRAdequate; no separate source use)"
+  },
+  "Form.Joint.JInput.SuppliedRelative": {
+   "change": "deleted on the candidate",
+   "users": [
+    "CascadeMemory/Successor/COMMISSIONS/B1-A05/AlternativeSlots.lean"
+   ],
+   "replacement": "`(J.crSpace q).Relative J.slotSem`"
+  },
+  "Form.Joint.JInput.jAnsS": {
+   "change": "deleted on the candidate",
+   "users": [
+    "CascadeMemory/Successor/Research/B1B90/JointBridge.lean"
+   ],
+   "replacement": "`J.jAns s q σ` (the reading is an argument of jAns)"
+  },
+  "Form.Pres.TwoLoops.G₁": {
+   "change": "deleted on the candidate",
+   "users": [
+    "CascadeMemory/Successor/COMMISSIONS/CE-02/preserved/lex-trial-route/LexTrial/RouteAgreement.lean"
+   ],
+   "replacement": "`Form.Pres.OneHolder.G₁`; reached only through the statement of an adopted theorem, no source change"
+  },
+  "Form.Pres.TwoLoops.P": {
+   "change": "deleted on the candidate",
+   "users": [
+    "CascadeMemory/Successor/COMMISSIONS/CE-02/preserved/lex-trial-route/LexTrial/RouteAgreement.lean"
+   ],
+   "replacement": "`Form.Pres.OneHolder.P`; reached only through the statement of an adopted theorem, no source change"
+  },
+  "Form.Pres.len_le_foldr_max": {
+   "change": "deleted on the candidate",
+   "users": [
+    "CascadeMemory/Successor/RECOVERIES/RR-05/FullSplit.lean"
+   ],
+   "replacement": "`List.le_max_of_le hm le_rfl` (Mathlib), with the type ascribed"
+  },
+  "Organization.CellGen.getD_eq'": {
+   "change": "deleted on the candidate",
+   "users": [
+    "CascadeMemory/Successor/RECOVERIES/SecondAssemblyRecovery/SecondAssemblyCells.lean",
+    "CascadeMemory/Successor/Research/A002/NestedProduct.lean"
+   ],
+   "replacement": "`List.getD_eq_getElem _ _ h`"
+  },
+  "Organization.Grain.comp": {
+   "change": "deleted on the candidate",
+   "users": [
+    "CascadeMemory/Successor/RECOVERIES/gen9-recovery/lean/Gen9Recovery/Correspondences.lean"
+   ],
+   "replacement": "`Cascade.Relational.comp`"
+  },
+  "Organization.Integrated.sOf": {
+   "change": "deleted on the candidate",
+   "users": [
+    "CascadeMemory/Successor/RECOVERIES/RR-09/Decision.lean",
+    "CascadeMemory/Successor/Research/A004/Join.lean"
+   ],
+   "replacement": "`Organization.Indispensable.sOf` (`open Organization.Indispensable (sOf)`)"
+  },
+  "Organization.Lift.comp": {
+   "change": "deleted on the candidate",
+   "users": [
+    "CascadeMemory/Inherited/A001/LiftAlgebra.lean",
+    "CascadeMemory/Successor/A001/LiftAlgebra.lean",
+    "CascadeMemory/Successor/Research/SpanMult.lean"
+   ],
+   "replacement": "`Cascade.Relational.comp`"
+  },
+  "Organization.Lift.conv": {
+   "change": "deleted on the candidate",
+   "users": [
+    "CascadeMemory/Inherited/A001/LiftAlgebra.lean",
+    "CascadeMemory/Successor/A001/LiftAlgebra.lean",
+    "CascadeMemory/Successor/Research/B023/MiddlePassage.lean"
+   ],
+   "replacement": "`Organization.Incidence.dual`"
+  },
+  "Organization.Redescription.WithoutSection.Pc": {
+   "change": "deleted on the candidate",
+   "users": [
+    "CascadeMemory/Successor/Research/A003/RelaxedSection.lean"
+   ],
+   "replacement": "`Form.Pres.OneHolder.P`; reached only through adopted statements, no source change"
+  },
+  "Organization.Redescription.WithoutSection.Pc_holder": {
+   "change": "deleted on the candidate",
+   "users": [
+    "CascadeMemory/Successor/Research/A003/Bipartite.lean"
+   ],
+   "replacement": "`Organization.Redescription.WithoutSection.coarse_holder`"
+  },
+  "Cascade.Assembly.Amalg": {
+   "change": "definition is now `LocalAmalg S id {fun _ => True}`; it no longer unfolds to its old body by `intro` / anonymous constructor",
+   "users": [
+    "CascadeMemory/Successor/B1B91/Critic1.lean",
+    "CascadeMemory/Successor/B1B91/Lex1Probes.lean",
+    "CascadeMemory/Successor/COMMISSIONS/B1-A02/critic-1/Probe.lean",
+    "CascadeMemory/Successor/COMMISSIONS/B3-A05/exterior/CriticProbe.lean",
+    "CascadeMemory/Successor/COMMISSIONS/B3-A05/exterior/Drain.lean",
+    "CascadeMemory/Successor/COMMISSIONS/B3-A05/exterior/Recovery.lean",
+    "CascadeMemory/Successor/COMMISSIONS/B3-A05/exterior/Redundant.lean",
+    "CascadeMemory/Successor/COMMISSIONS/B3-A06/observability/CriticProbe.lean",
+    "CascadeMemory/Successor/COMMISSIONS/B3-A06/observability/Interface.lean",
+    "CascadeMemory/Successor/COMMISSIONS/B3-A12/attachment/Hiding.lean",
+    "CascadeMemory/Successor/CriticB001/Forcing.lean",
+    "CascadeMemory/Successor/CriticRR13/Ch10.lean",
+    "CascadeMemory/Successor/RECOVERIES/B1-A03/Lead.lean",
+    "CascadeMemory/Successor/RECOVERIES/RR-08/Exchange.lean",
+    "CascadeMemory/Successor/RECOVERIES/RR-14/Critic2.lean",
+    "CascadeMemory/Successor/RECOVERIES/RR-14/Lead.lean",
+    "CascadeMemory/Successor/Research/B001/LocalAmalg.lean",
+    "CascadeMemory/Successor/Research/B002/CutAbstract.lean",
+    "CascadeMemory/Successor/Research/B002/Reroot.lean",
+    "CascadeMemory/Successor/Research/B026/Recon.lean",
+    "CascadeMemory/Successor/Research/PointDetermination.lean",
+    "CascadeMemory/Successor/Research/ReaderLoading.lean"
+   ],
+   "replacement": "use a hypothesis as `(amalg_iff S).1 hA m hm m' hm' he`; prove one with `rw [amalg_iff]` first, or `(amalg_iff _).2 fun m hm m' hm' he => ⟨…⟩`"
+  },
+  "Cascade.Assembly.FieldEq": {
+   "change": "definition is now `FieldEqQ S id i o`",
+   "users": [
+    "CascadeMemory/Successor/RECOVERIES/RR-14/Lead.lean"
+   ],
+   "replacement": "`rw [fieldEq_iff]` where the proof did `rw [FieldEq]` / `unfold FieldEq`"
+  },
+  "Cascade.Support.shrink_minimal": {
+   "change": "hypothesis `test C = true` removed",
+   "users": [
+    "CascadeMemory/Successor/Research/RR14C3/MinimalAlways.lean"
+   ],
+   "replacement": "the file's two theorems are the candidate's; file deleted"
+  },
+  "Form.Pres.bot_ans / Cascade.Language.Completions.ans_of_ans_bot / ans_top_of_hom / Examples.Implication.Crossing.V / Implication.sig / Combined gG' / Ops sizeSel": {
+   "change": "restatements deleted, bot_ans lost its hypothesis hr",
+   "users": [
+    "CascadeMemory/Successor/Research/CE17Lex/Bridges.lean",
+    "CascadeMemory/Successor/Research/CE17Lex/Named.lean"
+   ],
+   "replacement": "the `rfl` comparisons of the merged pairs are deleted (nothing left to compare)"
+  },
+  "Cascade.Answer.Readings.Space.field_eq_of_verdict_eq / verdict_congr, Form.Joint.JInput.SuppliedRelative / CRAdequate (as `#check` lines)": {
+   "change": "deleted on the candidate",
+   "users": [
+    "CascadeMemory/Successor/RECOVERIES/B1-A07/Resolve.lean"
+   ],
+   "replacement": "`#check @Space.verdict_eq_iff`, `@Space.Relative`, `@Space.Adequate`"
+  },
+  "Cascade.Abstraction.zoomRel (in prose and a docstring only)": {
+   "change": "deleted on the candidate",
+   "users": [
+    "CascadeMemory/Successor/Research/A003/CorrClosure.lean",
+    "CascadeMemory/Successor/Research/Fibres.lean"
+   ],
+   "replacement": "prose names `Cascade.Relational.push` / `A001.RegionRoute.push_iff_onRegions`"
+  }
+ },
+ "outside_consumers_note": "Taken at 3f20db4e against Cascade cdcd895d. Users are files whose compiled declarations reference the name in the 1.0.1 dump (exact, from the elaborated terms), or that failed to compile against the candidate for the change named. 53 research files needed a source change; 3 more reach a deleted name only through the statement of an adopted theorem and compile unchanged; the two pinned files CascadeMemory/Inherited/A001/LiftAlgebra.lean and RegionRoute.lean use Organization.Lift.comp / conv and Cascade.Abstraction.zoomRel and are not edited."
+}

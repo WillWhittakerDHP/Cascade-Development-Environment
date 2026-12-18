@@ -1,0 +1,886 @@
+{
+ "compiled_on_1.0.1_and_not_now": [],
+ "counts": {
+  "blocked": 41,
+  "failed": 20,
+  "ok": 747
+ },
+ "deleted_since_3f20db4e": [
+  "Research/CE17Lex/Named.lean",
+  "Research/EqvGenInvariant.lean",
+  "Research/RR14C3/MinimalAlways.lean",
+  "Research/Reference/NoAtoms.lean"
+ ],
+ "first_build_of_3f20db4e": {
+  "counts": {
+   "blocked": 107,
+   "failed": 57,
+   "ok": 648
+  },
+  "newly_blocked": {
+   "B1B91/Critic1.lean": [
+    "Research/PointDetermination.lean"
+   ],
+   "B1B91/Lex1Probes.lean": [
+    "Research/PointDetermination.lean"
+   ],
+   "COMMISSIONS/B3-A04/harel/BridgeRecovery.lean": [
+    "COMMISSIONS/B3-A04/harel/Generic.lean"
+   ],
+   "COMMISSIONS/B3-A04/harel/CriticProbe.lean": [
+    "COMMISSIONS/B3-A04/harel/Config.lean"
+   ],
+   "COMMISSIONS/B3-A04/harel/Event.lean": [
+    "COMMISSIONS/B3-A04/harel/Config.lean"
+   ],
+   "COMMISSIONS/B3-A04/harel/Generic.lean": [
+    "COMMISSIONS/B3-A04/harel/Config.lean"
+   ],
+   "COMMISSIONS/B3-A04/harel/Recovery.lean": [
+    "COMMISSIONS/B3-A04/harel/Config.lean"
+   ],
+   "COMMISSIONS/B3-A05/exterior/A05Review.lean": [
+    "COMMISSIONS/B3-A05/exterior/Redundant.lean"
+   ],
+   "COMMISSIONS/B3-A05/exterior/CriticProbe.lean": [
+    "COMMISSIONS/B3-A05/exterior/Drain.lean",
+    "COMMISSIONS/B3-A05/exterior/Redundant.lean"
+   ],
+   "COMMISSIONS/B3-A05/exterior/Recovery.lean": [
+    "COMMISSIONS/B3-A05/exterior/Redundant.lean"
+   ],
+   "COMMISSIONS/B3-A05/exterior/Redundant.lean": [
+    "COMMISSIONS/B3-A05/exterior/Drain.lean"
+   ],
+   "COMMISSIONS/B3-A13/critic/CriticProbe.lean": [
+    "COMMISSIONS/B3-A13/state/Bridge.lean",
+    "COMMISSIONS/B3-A13/state/ChangeReplacementBoundaries.lean",
+    "COMMISSIONS/B3-A13/state/Views.lean"
+   ],
+   "COMMISSIONS/B3-A13/state/Bridge.lean": [
+    "COMMISSIONS/B3-A13/state/Views.lean"
+   ],
+   "COMMISSIONS/B3-A13/state/ChangeReplacementBoundaries.lean": [
+    "COMMISSIONS/B3-A13/state/OpeningsBoundaries.lean"
+   ],
+   "COMMISSIONS/B3-A13/state/ComponentTracing.lean": [
+    "COMMISSIONS/B3-A13/state/OpeningsBoundaries.lean"
+   ],
+   "COMMISSIONS/B3-A13/state/InstallNerodeAndRectangles.lean": [
+    "COMMISSIONS/B3-A13/state/ChangeReplacementBoundaries.lean",
+    "COMMISSIONS/B3-A13/state/OpeningsBoundaries.lean",
+    "COMMISSIONS/B3-A13/state/ReviewProbeRR15.lean"
+   ],
+   "COMMISSIONS/B3-A13/state/Openings.lean": [
+    "COMMISSIONS/B3-A13/state/Bridge.lean",
+    "COMMISSIONS/B3-A13/state/PriorRestrictedSufficiency.lean",
+    "COMMISSIONS/B3-A13/state/Views.lean"
+   ],
+   "COMMISSIONS/B3-A13/state/OpeningsBoundaries.lean": [
+    "COMMISSIONS/B3-A13/state/Openings.lean"
+   ],
+   "COMMISSIONS/B3-A13/state/PresentSufficiencyProbeRR17.lean": [
+    "COMMISSIONS/B3-A13/state/Bridge.lean",
+    "COMMISSIONS/B3-A13/state/Openings.lean",
+    "COMMISSIONS/B3-A13/state/OpeningsBoundaries.lean",
+    "COMMISSIONS/B3-A13/state/PriorRestrictedSufficiency.lean"
+   ],
+   "COMMISSIONS/B3-A13/state/PriorRestrictedSufficiency.lean": [
+    "COMMISSIONS/B3-A13/state/Bridge.lean"
+   ],
+   "COMMISSIONS/B3-A13/state/ReviewProbeRR15.lean": [
+    "COMMISSIONS/B3-A13/state/Bridge.lean",
+    "COMMISSIONS/B3-A13/state/Views.lean"
+   ],
+   "COMMISSIONS/B3-A13/state/Views.lean": [
+    "Research/B026/Recon.lean"
+   ],
+   "Critic/A001Review.lean": [
+    "A001/RegionRoute.lean"
+   ],
+   "CriticRR13/Ch10.lean": [
+    "Research/B001/LocalAmalg.lean"
+   ],
+   "RECOVERIES/B1-A03/Critic1.lean": [
+    "RECOVERIES/B1-A03/Lead.lean"
+   ],
+   "RECOVERIES/B1-A03/Lead.lean": [
+    "Research/PointDetermination.lean"
+   ],
+   "RECOVERIES/B1-A07/ReadingFields.lean": [
+    "Research/Ladder.lean"
+   ],
+   "RECOVERIES/B1-A07/critic-1/Ch8CriticChecks.lean": [
+    "RECOVERIES/B1-A07/ReadingFields.lean",
+    "Research/Ladder.lean"
+   ],
+   "RECOVERIES/RR-06/Fields.lean": [
+    "Research/PointDetermination.lean"
+   ],
+   "RECOVERIES/RR-10/JointBounds.lean": [
+    "COMMISSIONS/B3-A13/state/Views.lean"
+   ],
+   "RECOVERIES/RR-14/AnyQuestion.lean": [
+    "Research/B001/LocalAmalg.lean"
+   ],
+   "RECOVERIES/RR-14/Critic2.lean": [
+    "B1B91/Lex1Probes.lean",
+    "RECOVERIES/B1-A03/Lead.lean",
+    "Research/B001/LocalAmalg.lean"
+   ],
+   "RECOVERIES/RR-92/N/ReadingsRecovery.lean": [
+    "RECOVERIES/B1-A07/ReadingFields.lean",
+    "RR91/A1.lean"
+   ],
+   "RECOVERIES/SecondAssemblyRecovery/SecondAssemblyVerification.lean": [
+    "RECOVERIES/SecondAssemblyRecovery/SecondAssemblyCells.lean"
+   ],
+   "RR91/A1.lean": [
+    "RECOVERIES/RR-06/Fields.lean",
+    "Research/PointDetermination.lean"
+   ],
+   "RR91/A1Converse.lean": [
+    "RR91/A1.lean"
+   ],
+   "Research/A002/NestedExamples.lean": [
+    "Research/A002/NestedProduct.lean"
+   ],
+   "Research/A002/OptionalExamples.lean": [
+    "Research/A002/NestedProduct.lean",
+    "Research/A002/OptionalProduct.lean"
+   ],
+   "Research/A002/OptionalProduct.lean": [
+    "Research/A002/NestedProduct.lean"
+   ],
+   "Research/A002Critic2/NestedVsRelease.lean": [
+    "Research/A002/NestedProduct.lean"
+   ],
+   "Research/A003/CorrClosure.lean": [
+    "A001/RegionRoute.lean"
+   ],
+   "Research/A003Critic/Sharp.lean": [
+    "Research/A003/Bipartite.lean"
+   ],
+   "Research/B002/CriticProbe.lean": [
+    "Research/B002/CutTree.lean"
+   ],
+   "Research/B002/CutTree.lean": [
+    "Research/B002/CutAbstract.lean"
+   ],
+   "Research/B002/Reroot.lean": [
+    "Research/B002/CutTree.lean"
+   ],
+   "Research/B002/RerootTests.lean": [
+    "Research/B002/Reroot.lean"
+   ],
+   "Research/B023/PassageAsCompVia.lean": [
+    "Research/B023/MiddlePassage.lean"
+   ],
+   "Research/B026/AnswerPreservation.lean": [
+    "Research/B026/Recon.lean"
+   ],
+   "Research/B026/Factor.lean": [
+    "Research/B026/Recon.lean"
+   ],
+   "Research/B030/Critic/CitedNames.lean": [
+    "Research/B030/ExampleNoEar.lean",
+    "Research/B030/WindowExamples.lean"
+   ],
+   "Research/B030/Critic/EarConditionalIndependence.lean": [
+    "Research/B030/JoinInterface.lean"
+   ],
+   "Research/B030/Critic/OverlapMVD.lean": [
+    "Research/B030/JoinInterface.lean"
+   ],
+   "Research/B030/ExampleNoEar.lean": [
+    "Research/B030/JoinInterface.lean"
+   ],
+   "Research/B030/WindowExamples.lean": [
+    "Research/B030/JoinInterface.lean"
+   ],
+   "Research/B047/DirectedFiniteLocal.lean": [
+    "Research/B026/Factor.lean"
+   ],
+   "Research/B059/Drain.lean": [
+    "COMMISSIONS/B3-A05/exterior/Redundant.lean"
+   ],
+   "Research/B065/WindowRealization.lean": [
+    "Research/WindowCofinality.lean"
+   ],
+   "Research/CE17Lex/Named.lean": [
+    "Research/CE17Lex/Bridges.lean"
+   ],
+   "Research/Critic/ReconBridges.lean": [
+    "Research/B026/AnswerPreservation.lean",
+    "Research/B026/Factor.lean",
+    "Research/B026/Recon.lean",
+    "Research/B047/DirectedFiniteLocal.lean"
+   ],
+   "Research/Critic/Tests.lean": [
+    "A001/RegionRoute.lean",
+    "Research/A003/CorrClosure.lean"
+   ],
+   "Research/Critic4/Witnesses.lean": [
+    "Research/A003/RefinementExamples.lean"
+   ],
+   "Research/Ladder.lean": [
+    "RECOVERIES/B1-A03/Critic1.lean",
+    "Research/PointDetermination.lean"
+   ],
+   "Research/OperationClassComposition.lean": [
+    "Research/ReplacementOccupancyMonoid.lean"
+   ],
+   "Research/ReaderPortState.lean": [
+    "Research/ReaderLoading.lean"
+   ],
+   "Research/ReplacementOccupancyMonoid.lean": [
+    "COMMISSIONS/B3-A13/state/ChangeReplacementBoundaries.lean"
+   ],
+   "Research/WindowCofinality.lean": [
+    "Research/B047/DirectedFiniteLocal.lean"
+   ]
+  },
+  "newly_failed": {
+   "A001/LiftAlgebra.lean": {
+    "line": 32,
+    "text": "Function expected at\n  comp\nbut this term has type\n  ?m.1\n\nNote: Expected a function because this term is being applied to the argument\n  (conv L)\n\nHint: The identifier `comp` is unknown, and Lean's `autoImplicit` option causes an unknown identifier to be treated as an implicitly bound variable with"
+   },
+   "A001/RegionRoute.lean": {
+    "line": 86,
+    "text": "Unknown identifier `Cascade.Abstraction.zoomRel`"
+   },
+   "COMMISSIONS/B1-A02/critic-1/Probe.lean": {
+    "line": 34,
+    "text": "Tactic `rcases` failed: `x✝ : ∀ i ∈ {fun x => True},\n  i (Sdiag.ins (false, false)) →\n    ∃ m'' ∈ {p | p.1 = p.2},\n      Sdiag.out m'' = Sdiag.out (true, true) ∧\n        i (Sdiag.ins m'') ∧ id (Sdiag.ins m'') = id (Sdiag.ins (false, false))` is not an inductive datatype"
+   },
+   "COMMISSIONS/B1-A05/AlternativeSlots.lean": {
+    "line": 42,
+    "text": "Invalid field `CRAdequate`: The environment does not contain `Form.Joint.JInput.CRAdequate`, so it is not possible to project the field `CRAdequate` from an expression\n  Jor SF.ff SF.tt\nof type `JInput`"
+   },
+   "COMMISSIONS/B3-A04/harel/Config.lean": {
+    "line": 562,
+    "text": "Unknown identifier `imgAdmit`"
+   },
+   "COMMISSIONS/B3-A05/exterior/Drain.lean": {
+    "line": 338,
+    "text": "Invalid `⟨...⟩` notation: The expected type\n  ∀ i ∈ {fun x => True},\n    i ((fixtureS org (Γ0 org) ⋯).ins (x, y)) →\n      ∃ m'' ∈ Γ0 org,\n        (fixtureS org (Γ0 org) ⋯).out m'' = (fixtureS org (Γ0 org) ⋯).out (x', y') ∧\n          i ((fixtureS org (Γ0 org) ⋯).ins m'') ∧\n            id ((fixtureS o"
+   },
+   "COMMISSIONS/B3-A06/observability/CriticProbe.lean": {
+    "line": 240,
+    "text": "Tactic `rcases` failed: `x✝ : ∀ i ∈ {fun x => True},\n  i (S.ins m) →\n    ∃ m'' ∈ Γ, S.out m'' = S.out m' ∧ i (S.ins m'') ∧ id (S.ins m'') = id (S.ins m)` is not an inductive datatype"
+   },
+   "COMMISSIONS/B3-A06/observability/Interface.lean": {
+    "line": 48,
+    "text": "Tactic `rcases` failed: `x✝ : ∀ i ∈ {fun x => True},\n  i (S.ins m) →\n    ∃ m'' ∈ Γ, S.out m'' = S.out m' ∧ i (S.ins m'') ∧ id (S.ins m'') = id (S.ins m)` is not an inductive datatype"
+   },
+   "COMMISSIONS/B3-A12/attachment/Hiding.lean": {
+    "line": 112,
+    "text": "Invalid `⟨...⟩` notation: The expected type\n  ∀ i ∈ {fun x => True}, i (S.ins m) → ∃ m'' ∈ Γ, S.out m'' = S.out m' ∧ i (S.ins m'') ∧ id (S.ins m'') = id (S.ins m)\nis not an inductive type\n\nNote: This notation can only be used when the expected type is an inductive type with a single constructor"
+   },
+   "CriticB001/Forcing.lean": {
+    "line": 112,
+    "text": "Tactic `rcases` failed: `x✝ : ∀ i ∈ {fun x => True},\n  i ((necS ι κ x y y₂ hy hy₂).ins (x, y₂)) →\n    ∃ m'' ∈ necFam ι x y y₂,\n      (necS ι κ x y y₂ hy hy₂).out m'' = (necS ι κ x y y₂ hy hy₂).out (x', y) ∧\n        i ((necS ι κ x y y₂ hy hy₂).ins m'') ∧\n          id ((necS ι κ x y y₂ hy hy₂).ins m''"
+   },
+   "RECOVERIES/B1-A04/Listed.lean": {
+    "line": 65,
+    "text": "Unknown constant `Cascade.Language.Table.sat_canon_self`"
+   },
+   "RECOVERIES/B1-A07/Resolve.lean": {
+    "line": 53,
+    "text": "Unknown constant `Cascade.Answer.Readings.Space.field_eq_of_verdict_eq`"
+   },
+   "RECOVERIES/RR-05/FullSplit.lean": {
+    "line": 176,
+    "text": "Unknown identifier `len_le_foldr_max`"
+   },
+   "RECOVERIES/RR-08/Exchange.lean": {
+    "line": 16,
+    "text": "Invalid `⟨...⟩` notation: The expected type\n  ∀ i ∈ {fun x => True},\n    i ((rectangle X Y).ins a) →\n      ∃ m'' ∈ Set.univ,\n        (rectangle X Y).out m'' = (rectangle X Y).out b ∧\n          i ((rectangle X Y).ins m'') ∧ id ((rectangle X Y).ins m'') = id ((rectangle X Y).ins a)\nis not an inductive"
+   },
+   "RECOVERIES/RR-09/Decision.lean": {
+    "line": 39,
+    "text": "Unknown identifier `sOf`"
+   },
+   "RECOVERIES/RR-14/Lead.lean": {
+    "line": 73,
+    "text": "Tactic `rewrite` failed: Did not find an occurrence of the pattern\n  ⋃ v ∈ {v | ∃ m ∈ Γ, (fun y => y = S.out m') (S.out m) ∧ S.κ (S.out m) = v},\n    Field (restrict Γ fun m_1 => (fun x => x = S.ins m) (S.ins m_1) ∧ S.ι (S.ins m_1) = v) (id ∘ S.ins)\nin the target expression\n  S.ins m ∈\n    ⋃ v ∈ {v |"
+   },
+   "RECOVERIES/RR-93/critic-1/FidelityChecks.lean": {
+    "line": 93,
+    "text": "Unknown identifier `verdict_congr`"
+   },
+   "RECOVERIES/SecondAssemblyRecovery/SecondAssemblyCells.lean": {
+    "line": 99,
+    "text": "Unknown identifier `getD_eq'`"
+   },
+   "RECOVERIES/gen9-recovery/lean/Gen9Recovery/Correspondences.lean": {
+    "line": 143,
+    "text": "Unknown identifier `Organization.Grain.comp`"
+   },
+   "RR91/A3.lean": {
+    "line": 109,
+    "text": "Invalid field `AdmUnder`: The environment does not contain `Form.Joint.JInput.AdmUnder`, so it is not possible to project the field `AdmUnder` from an expression\n  J\nof type `JInput`"
+   },
+   "Research/A002/NestedProduct.lean": {
+    "line": 126,
+    "text": "Invalid field `check_of_acyclic`: The environment does not contain `Cascade.FinHigraph.check_of_acyclic`, so it is not possible to project the field `check_of_acyclic` from an expression\n  S.H\nof type `FinHigraph S.N`"
+   },
+   "Research/A003/Bipartite.lean": {
+    "line": 187,
+    "text": "Unknown identifier `Organization.Redescription.WithoutSection.Pc_holder`"
+   },
+   "Research/A003/RefinementExamples.lean": {
+    "line": 285,
+    "text": "Invalid field `acyclic_of_check`: The environment does not contain `Cascade.FinHigraph.acyclic_of_check`, so it is not possible to project the field `acyclic_of_check` from an expression\n  O.H\nof type `FinHigraph O.n`"
+   },
+   "Research/A004/Join.lean": {
+    "line": 184,
+    "text": "Unknown identifier `sOf`"
+   },
+   "Research/A005/CriticChecks.lean": {
+    "line": 24,
+    "text": "Invalid field `poss`: The environment does not contain `Cascade.Verdict.poss`, so it is not possible to project the field `poss` from an expression\n  semanticAnswer I q\nof type `Verdict`"
+   },
+   "Research/B001/LocalAmalg.lean": {
+    "line": 116,
+    "text": "Tactic `rcases` failed: `x✝ : ∀ i ∈ {fun x => True},\n  i (S.ins m) →\n    ∃ m'' ∈ Γ, S.out m'' = S.out m' ∧ i (S.ins m'') ∧ id (S.ins m'') = id (S.ins m)` is not an inductive datatype"
+   },
+   "Research/B002/CutAbstract.lean": {
+    "line": 38,
+    "text": "Invalid `⟨...⟩` notation: The expected type\n  ∀ i ∈ {fun x => True}, i (S.ins m) → ∃ m'' ∈ Γ, S.out m'' = S.out m' ∧ i (S.ins m'') ∧ id (S.ins m'') = id (S.ins m)\nis not an inductive type\n\nNote: This notation can only be used when the expected type is an inductive type with a single constructor"
+   },
+   "Research/B023/MiddlePassage.lean": {
+    "line": 152,
+    "text": "Function expected at\n  conv\nbut this term has type\n  ?m.1\n\nNote: Expected a function because this term is being applied to the argument\n  S\n\nHint: The identifier `conv` is unknown, and Lean's `autoImplicit` option causes an unknown identifier to be treated as an implicitly bound variable with an unk"
+   },
+   "Research/B026/Recon.lean": {
+    "line": 179,
+    "text": "Tactic `rcases` failed: `x✝ : ∀ i ∈ {fun x => True},\n  i (S.ins m) →\n    ∃ m'' ∈ Γ, S.out m'' = S.out m' ∧ i (S.ins m'') ∧ id (S.ins m'') = id (S.ins m)` is not an inductive datatype"
+   },
+   "Research/B030/JoinInterface.lean": {
+    "line": 315,
+    "text": "Unknown identifier `Cascade.Assembly.EqRep`"
+   },
+   "Research/B1B90/JointBridge.lean": {
+    "line": 26,
+    "text": "Invalid field `jAnsS`: The environment does not contain `Form.Joint.JInput.jAnsS`, so it is not possible to project the field `jAnsS` from an expression\n  J\nof type `JInput`"
+   },
+   "Research/CE17Lex/Bridges.lean": {
+    "line": 17,
+    "text": "Type mismatch\n  rfl\nhas type\n  ?m.4 = ?m.4\nbut is expected to have type\n  a✝ =\n    ∀ (P : Pres) {G : Comp},\n      P.struct = true → P.Completes G → ∀ {S T : List ℕ} {ℓ : ℕ}, P.Ans P.bot S T ℓ → P.Ans G S T ℓ"
+   },
+   "Research/CT02/RouteTransfer.lean": {
+    "line": 146,
+    "text": "Unknown identifier `ans_of_ans_bot_struct`"
+   },
+   "Research/PointDetermination.lean": {
+    "line": 182,
+    "text": "Invalid `⟨...⟩` notation: The expected type\n  ∀ i ∈ {fun x => True}, i (S.ins m) → ∃ m'' ∈ Γ, S.out m'' = S.out m' ∧ i (S.ins m'') ∧ id (S.ins m'') = id (S.ins m)\nis not an inductive type\n\nNote: This notation can only be used when the expected type is an inductive type with a single constructor"
+   },
+   "Research/RR14C3/MinimalAlways.lean": {
+    "line": 55,
+    "text": "Application type mismatch: The argument\n  hC\nhas type\n  test C = true\nof sort `Prop` but is expected to have type\n  List P\nof sort `Type` in the application\n  shrink_minimal hm hC"
+   },
+   "Research/ReaderLoading.lean": {
+    "line": 137,
+    "text": "Invalid `⟨...⟩` notation: The expected type\n  ∀ i ∈ {fun x => True}, i (S.ins m) → ∃ m'' ∈ Γ, S.out m'' = S.out m ∧ i (S.ins m'') ∧ id (S.ins m'') = id (S.ins m)\nis not an inductive type\n\nNote: This notation can only be used when the expected type is an inductive type with a single constructor"
+   },
+   "Research/SpanMult.lean": {
+    "line": 85,
+    "text": "Unknown identifier `Organization.Lift.comp`"
+   }
+  }
+ },
+ "foundation": "portable-f217d555d67b03c9bbfeadfa9cdc95b3aec02ed8860b7743fff4765e2510f5c3 (WillWhittakerDHP/Cascade cdcd895dfac99505ea1ae8ad4123fd412a246802)",
+ "not_ok": {
+  "A009/Critic/Probe.lean": {
+   "blocked_by": null,
+   "error": {
+    "line": 69,
+    "text": "Tactic `rewrite` failed: Did not find an occurrence of the pattern\n  Settleable ?R ?t ?A 0 ?Γ\nin the target expression\n  Settleable R t A [].length Γ\n\nX Y ι O : Type\nR : X → Y → Prop\nt : ι → X → O\nA : Set ι\ninst✝ : Nonempty Y\nΓ : Set X\nx✝ : ∀ i ∈ [], i ∈ A\nh : ∀ x ∈ Γ, {x' | x' ∈ Γ ∧ ∀ i ∈ [], t i x"
+   },
+   "state": "failed"
+  },
+  "Atlas/lean/1.0.1/BuildIndex.lean": {
+   "blocked_by": null,
+   "error": {
+    "line": 73,
+    "text": "no such file or directory (error code: 2)\n  file: W/graph0.txt"
+   },
+   "state": "failed"
+  },
+  "COMMISSIONS/B3-A01/evidence/r5_move_open_classes_INVERTED_b.lean": {
+   "blocked_by": null,
+   "error": {
+    "line": 69,
+    "text": "Expression\n  SM.cellScope (Iw SM 21) (inBlob 5) != CellScope.listed\ndid not evaluate to `true`"
+   },
+   "state": "failed"
+  },
+  "COMMISSIONS/B3-A01/preparation/Accounts.lean": {
+   "blocked_by": null,
+   "error": {
+    "line": 1,
+    "text": "unknown module prefix 'BookIII'\n\nNo directory 'BookIII' or file 'BookIII.olean' in the search path entries:\n/root/.cascade/consolidation/build-s2-cand\n/home/user/int-base/NATIVE/LEAN/.lake/build/lib/lean\n/home/user/int-base/NATIVE/LEAN/.lake/packages/LeanSearchClient/.lake/build/lib/lean\n/home/user/"
+   },
+   "state": "failed"
+  },
+  "COMMISSIONS/B3-A01/preparation/Present.lean": {
+   "blocked_by": null,
+   "error": {
+    "line": 1,
+    "text": "unknown module prefix 'BookIII'\n\nNo directory 'BookIII' or file 'BookIII.olean' in the search path entries:\n/root/.cascade/consolidation/build-s2-cand\n/home/user/int-base/NATIVE/LEAN/.lake/build/lib/lean\n/home/user/int-base/NATIVE/LEAN/.lake/packages/LeanSearchClient/.lake/build/lib/lean\n/home/user/"
+   },
+   "state": "failed"
+  },
+  "COMMISSIONS/B3-A01/preparation/Stages.lean": {
+   "blocked_by": null,
+   "error": {
+    "line": 1,
+    "text": "unknown module prefix 'BookIII'\n\nNo directory 'BookIII' or file 'BookIII.olean' in the search path entries:\n/root/.cascade/consolidation/build-s2-cand\n/home/user/int-base/NATIVE/LEAN/.lake/build/lib/lean\n/home/user/int-base/NATIVE/LEAN/.lake/packages/LeanSearchClient/.lake/build/lib/lean\n/home/user/"
+   },
+   "state": "failed"
+  },
+  "COMMISSIONS/B3-A01/repair/probes/r6_split_condition_INVERTED.lean": {
+   "blocked_by": null,
+   "error": {
+    "line": 141,
+    "text": "Expression\n  vs (askCellScoped SP (Iw SP 21) (inBlob 8)) == some (no, CellScope.listed)\ndid not evaluate to `true`"
+   },
+   "state": "failed"
+  },
+  "COMMISSIONS/B3-A01/repair/probes/r7_two_records_INVERTED.lean": {
+   "blocked_by": null,
+   "error": {
+    "line": 71,
+    "text": "Expression\n  vs (askCellScoped T1 (Iw 7 T1) (inBlob 3)) == some (no, CellScope.unclassifiedAlong [(0, [7])])\ndid not evaluate to `true`"
+   },
+   "state": "failed"
+  },
+  "COMMISSIONS/B3-A01/state/StateObservation_INVERTED.lean": {
+   "blocked_by": null,
+   "error": {
+    "line": 381,
+    "text": "Expression\n  stateAt allMid on 2 == stateAt allMid off 2\ndid not evaluate to `true`"
+   },
+   "state": "failed"
+  },
+  "COMMISSIONS/B3-A10/histories/Justification.lean": {
+   "blocked_by": null,
+   "error": {
+    "line": 119,
+    "text": "Invalid projection: Projection operates on types of the form `C ...` where C is a constant. The expression\n  hu\nhas type `?m.85.1 u` which does not have the necessary form."
+   },
+   "state": "failed"
+  },
+  "COMMISSIONS/B3-A10/histories/RecoveryComplements.lean": {
+   "blocked_by": [
+    "COMMISSIONS/B3-A10/histories/Justification.lean"
+   ],
+   "error": null,
+   "state": "blocked"
+  },
+  "COMMISSIONS/B3-A12/attachment/Attachment.lean": {
+   "blocked_by": null,
+   "error": {
+    "line": 204,
+    "text": "failed to compile definition, consider marking it as 'noncomputable' because it depends on 'Set.decidableEq', which is 'noncomputable'"
+   },
+   "state": "failed"
+  },
+  "COMMISSIONS/B3-A12/attachment/Modes.lean": {
+   "blocked_by": [
+    "COMMISSIONS/B3-A12/attachment/Attachment.lean"
+   ],
+   "error": null,
+   "state": "blocked"
+  },
+  "COMMISSIONS/B3-A12/recovery/Recovery.lean": {
+   "blocked_by": [
+    "COMMISSIONS/B3-A12/attachment/Modes.lean"
+   ],
+   "error": null,
+   "state": "blocked"
+  },
+  "COMMISSIONS/CE-02/preserved/a03-recovery/COMMISSIONS/B3-A03/recovery/TokenCapacity.lean": {
+   "blocked_by": null,
+   "error": {
+    "line": 1,
+    "text": "unknown module prefix 'Identity'\n\nNo directory 'Identity' or file 'Identity.olean' in the search path entries:\n/root/.cascade/consolidation/build-s2-cand\n/home/user/int-base/NATIVE/LEAN/.lake/build/lib/lean\n/home/user/int-base/NATIVE/LEAN/.lake/packages/LeanSearchClient/.lake/build/lib/lean\n/home/us"
+   },
+   "state": "failed"
+  },
+  "COMMISSIONS/CE-02/preserved/a10-resume/COMMISSIONS/B3-A10/histories/RecoveryComplements.lean": {
+   "blocked_by": null,
+   "error": {
+    "line": 1,
+    "text": "unknown module prefix 'Records'\n\nNo directory 'Records' or file 'Records.olean' in the search path entries:\n/root/.cascade/consolidation/build-s2-cand\n/home/user/int-base/NATIVE/LEAN/.lake/build/lib/lean\n/home/user/int-base/NATIVE/LEAN/.lake/packages/LeanSearchClient/.lake/build/lib/lean\n/home/user/"
+   },
+   "state": "failed"
+  },
+  "COMMISSIONS/CE-02/preserved/a11-recovery-b3/COMMISSIONS/B3-A11/recovery/Recovery.lean": {
+   "blocked_by": null,
+   "error": {
+    "line": 29,
+    "text": "Ambiguous term\n  Disjoint\nPossible interpretations:\n  _root_.Disjoint In Face : Prop\n  \n  B3A11.Interfaces.Disjoint In Face : Prop"
+   },
+   "state": "failed"
+  },
+  "COMMISSIONS/CE-02/preserved/critic-lib-p01/COMMISSIONS/LIB-P01/bridge/CascadeBridge/Critic.lean": {
+   "blocked_by": null,
+   "error": {
+    "line": 1,
+    "text": "unknown module prefix 'CascadeCompanion'\n\nNo directory 'CascadeCompanion' or file 'CascadeCompanion.olean' in the search path entries:\n/root/.cascade/consolidation/build-s2-cand\n/home/user/int-base/NATIVE/LEAN/.lake/build/lib/lean\n/home/user/int-base/NATIVE/LEAN/.lake/packages/LeanSearchClient/.lake"
+   },
+   "state": "failed"
+  },
+  "COMMISSIONS/CE-02/preserved/critic2-frm0001/COMMISSIONS/LIB-P01/CascadeCompanion/Critic2Checks.lean": {
+   "blocked_by": null,
+   "error": {
+    "line": 1,
+    "text": "unknown module prefix 'CascadeCompanion'\n\nNo directory 'CascadeCompanion' or file 'CascadeCompanion.olean' in the search path entries:\n/root/.cascade/consolidation/build-s2-cand\n/home/user/int-base/NATIVE/LEAN/.lake/build/lib/lean\n/home/user/int-base/NATIVE/LEAN/.lake/packages/LeanSearchClient/.lake"
+   },
+   "state": "failed"
+  },
+  "COMMISSIONS/CE-02/preserved/lex-a04/scratch/lex/LexProbeA04.lean": {
+   "blocked_by": null,
+   "error": {
+    "line": 63,
+    "text": "failed to synthesize instance of type class\n  OfNat (Fin OrgOcc.n) 3\nnumerals are polymorphic in Lean, but the numeral `3` cannot be used in a context where the expected type is\n  Fin OrgOcc.n\ndue to the absence of the instance above\n\nHint: Type class instance resolution failures can be inspected wi"
+   },
+   "state": "failed"
+  },
+  "RECOVERIES/RelevancePilot/Recovery.lean": {
+   "blocked_by": null,
+   "error": {
+    "line": 28,
+    "text": "Type mismatch\n  fun x => ?m.3\nhas type\n  (x : ?m.1) → ?m.4 x\nbut is expected to have type\n  Set (Option ι)"
+   },
+   "state": "failed"
+  },
+  "RECOVERIES/gen9-recovery/historical/gen9-final-lean/Cascade.lean": {
+   "blocked_by": null,
+   "error": {
+    "line": 11878,
+    "text": "Application type mismatch: The argument\n  π '' F\nhas type\n  Set τ\nbut is expected to have type\n  ?m.1 → Prop\nin the application\n  Inconsistent (π '' F)"
+   },
+   "state": "failed"
+  },
+  "RECOVERIES/gen9-recovery/historical/gen9-final-lean/CascadeGen9/Books/I.lean": {
+   "blocked_by": [
+    "RECOVERIES/gen9-recovery/historical/gen9-final-lean/CascadeGen9/Books/I/Admission.lean",
+    "RECOVERIES/gen9-recovery/historical/gen9-final-lean/CascadeGen9/Books/I/Agreement.lean",
+    "RECOVERIES/gen9-recovery/historical/gen9-final-lean/CascadeGen9/Books/I/Applicability.lean",
+    "RECOVERIES/gen9-recovery/historical/gen9-final-lean/CascadeGen9/Books/I/Attribution.lean",
+    "RECOVERIES/gen9-recovery/historical/gen9-final-lean/CascadeGen9/Books/I/Coarse.lean"
+   ],
+   "error": null,
+   "state": "blocked"
+  },
+  "RECOVERIES/gen9-recovery/historical/gen9-final-lean/CascadeGen9/Books/I/Admission.lean": {
+   "blocked_by": [
+    "RECOVERIES/gen9-recovery/historical/gen9-final-lean/Cascade.lean"
+   ],
+   "error": null,
+   "state": "blocked"
+  },
+  "RECOVERIES/gen9-recovery/historical/gen9-final-lean/CascadeGen9/Books/I/Agreement.lean": {
+   "blocked_by": [
+    "RECOVERIES/gen9-recovery/historical/gen9-final-lean/CascadeGen9/Books/I/Attribution.lean",
+    "RECOVERIES/gen9-recovery/historical/gen9-final-lean/CascadeGen9/Books/I/Summaries.lean"
+   ],
+   "error": null,
+   "state": "blocked"
+  },
+  "RECOVERIES/gen9-recovery/historical/gen9-final-lean/CascadeGen9/Books/I/Applicability.lean": {
+   "blocked_by": [
+    "RECOVERIES/gen9-recovery/historical/gen9-final-lean/CascadeGen9/Books/I/Correspondence.lean",
+    "RECOVERIES/gen9-recovery/historical/gen9-final-lean/CascadeGen9/Books/I/Orders.lean"
+   ],
+   "error": null,
+   "state": "blocked"
+  },
+  "RECOVERIES/gen9-recovery/historical/gen9-final-lean/CascadeGen9/Books/I/Attribution.lean": {
+   "blocked_by": [
+    "RECOVERIES/gen9-recovery/historical/gen9-final-lean/CascadeGen9/Books/I/Records.lean"
+   ],
+   "error": null,
+   "state": "blocked"
+  },
+  "RECOVERIES/gen9-recovery/historical/gen9-final-lean/CascadeGen9/Books/I/Coarse.lean": {
+   "blocked_by": [
+    "RECOVERIES/gen9-recovery/historical/gen9-final-lean/CascadeGen9/Books/I/Attribution.lean",
+    "RECOVERIES/gen9-recovery/historical/gen9-final-lean/CascadeGen9/Books/I/Grain.lean"
+   ],
+   "error": null,
+   "state": "blocked"
+  },
+  "RECOVERIES/gen9-recovery/historical/gen9-final-lean/CascadeGen9/Books/I/Contrast.lean": {
+   "blocked_by": [
+    "RECOVERIES/gen9-recovery/historical/gen9-final-lean/CascadeGen9/Books/I/Records.lean"
+   ],
+   "error": null,
+   "state": "blocked"
+  },
+  "RECOVERIES/gen9-recovery/historical/gen9-final-lean/CascadeGen9/Books/I/Correspondence.lean": {
+   "blocked_by": [
+    "RECOVERIES/gen9-recovery/historical/gen9-final-lean/CascadeGen9/Books/I/Grain.lean",
+    "RECOVERIES/gen9-recovery/historical/gen9-final-lean/CascadeGen9/Books/I/Records.lean"
+   ],
+   "error": null,
+   "state": "blocked"
+  },
+  "RECOVERIES/gen9-recovery/historical/gen9-final-lean/CascadeGen9/Books/I/Determination.lean": {
+   "blocked_by": [
+    "RECOVERIES/gen9-recovery/historical/gen9-final-lean/CascadeGen9/Books/I/Records.lean"
+   ],
+   "error": null,
+   "state": "blocked"
+  },
+  "RECOVERIES/gen9-recovery/historical/gen9-final-lean/CascadeGen9/Books/I/Distinctions.lean": {
+   "blocked_by": [
+    "RECOVERIES/gen9-recovery/historical/gen9-final-lean/CascadeGen9/Books/I/Layers.lean",
+    "RECOVERIES/gen9-recovery/historical/gen9-final-lean/CascadeGen9/Books/I/Readings.lean"
+   ],
+   "error": null,
+   "state": "blocked"
+  },
+  "RECOVERIES/gen9-recovery/historical/gen9-final-lean/CascadeGen9/Books/I/Evidence.lean": {
+   "blocked_by": [
+    "RECOVERIES/gen9-recovery/historical/gen9-final-lean/CascadeGen9/Books/I/Determination.lean"
+   ],
+   "error": null,
+   "state": "blocked"
+  },
+  "RECOVERIES/gen9-recovery/historical/gen9-final-lean/CascadeGen9/Books/I/Grain.lean": {
+   "blocked_by": [
+    "RECOVERIES/gen9-recovery/historical/gen9-final-lean/CascadeGen9/Books/I/OneStep.lean"
+   ],
+   "error": null,
+   "state": "blocked"
+  },
+  "RECOVERIES/gen9-recovery/historical/gen9-final-lean/CascadeGen9/Books/I/Joins.lean": {
+   "blocked_by": [
+    "RECOVERIES/gen9-recovery/historical/gen9-final-lean/CascadeGen9/Books/I/Summaries.lean"
+   ],
+   "error": null,
+   "state": "blocked"
+  },
+  "RECOVERIES/gen9-recovery/historical/gen9-final-lean/CascadeGen9/Books/I/Layers.lean": {
+   "blocked_by": [
+    "RECOVERIES/gen9-recovery/historical/gen9-final-lean/CascadeGen9/Books/I/Reach.lean"
+   ],
+   "error": null,
+   "state": "blocked"
+  },
+  "RECOVERIES/gen9-recovery/historical/gen9-final-lean/CascadeGen9/Books/I/Lifting.lean": {
+   "blocked_by": [
+    "RECOVERIES/gen9-recovery/historical/gen9-final-lean/CascadeGen9/Books/I/Coarse.lean",
+    "RECOVERIES/gen9-recovery/historical/gen9-final-lean/CascadeGen9/Books/I/Joins.lean"
+   ],
+   "error": null,
+   "state": "blocked"
+  },
+  "RECOVERIES/gen9-recovery/historical/gen9-final-lean/CascadeGen9/Books/I/OneStep.lean": {
+   "blocked_by": [
+    "RECOVERIES/gen9-recovery/historical/gen9-final-lean/Cascade.lean"
+   ],
+   "error": null,
+   "state": "blocked"
+  },
+  "RECOVERIES/gen9-recovery/historical/gen9-final-lean/CascadeGen9/Books/I/Orders.lean": {
+   "blocked_by": [
+    "RECOVERIES/gen9-recovery/historical/gen9-final-lean/CascadeGen9/Books/I/Coarse.lean",
+    "RECOVERIES/gen9-recovery/historical/gen9-final-lean/CascadeGen9/Books/I/Grain.lean",
+    "RECOVERIES/gen9-recovery/historical/gen9-final-lean/CascadeGen9/Books/I/Records.lean"
+   ],
+   "error": null,
+   "state": "blocked"
+  },
+  "RECOVERIES/gen9-recovery/historical/gen9-final-lean/CascadeGen9/Books/I/Patterns.lean": {
+   "blocked_by": [
+    "RECOVERIES/gen9-recovery/historical/gen9-final-lean/CascadeGen9/Books/I/Grain.lean",
+    "RECOVERIES/gen9-recovery/historical/gen9-final-lean/CascadeGen9/Books/I/Records.lean",
+    "RECOVERIES/gen9-recovery/historical/gen9-final-lean/CascadeGen9/Books/I/Revision.lean"
+   ],
+   "error": null,
+   "state": "blocked"
+  },
+  "RECOVERIES/gen9-recovery/historical/gen9-final-lean/CascadeGen9/Books/I/Population.lean": {
+   "blocked_by": [
+    "RECOVERIES/gen9-recovery/historical/gen9-final-lean/CascadeGen9/Books/I/Coarse.lean",
+    "RECOVERIES/gen9-recovery/historical/gen9-final-lean/CascadeGen9/Books/I/Evidence.lean",
+    "RECOVERIES/gen9-recovery/historical/gen9-final-lean/CascadeGen9/Books/I/Joins.lean",
+    "RECOVERIES/gen9-recovery/historical/gen9-final-lean/CascadeGen9/Books/I/Register.lean",
+    "RECOVERIES/gen9-recovery/historical/gen9-final-lean/CascadeGen9/Books/I/Revision.lean"
+   ],
+   "error": null,
+   "state": "blocked"
+  },
+  "RECOVERIES/gen9-recovery/historical/gen9-final-lean/CascadeGen9/Books/I/Reach.lean": {
+   "blocked_by": [
+    "RECOVERIES/gen9-recovery/historical/gen9-final-lean/CascadeGen9/Books/I/Lifting.lean"
+   ],
+   "error": null,
+   "state": "blocked"
+  },
+  "RECOVERIES/gen9-recovery/historical/gen9-final-lean/CascadeGen9/Books/I/Readings.lean": {
+   "blocked_by": [
+    "RECOVERIES/gen9-recovery/historical/gen9-final-lean/CascadeGen9/Books/I/Correspondence.lean",
+    "RECOVERIES/gen9-recovery/historical/gen9-final-lean/CascadeGen9/Books/I/Reach.lean",
+    "RECOVERIES/gen9-recovery/historical/gen9-final-lean/CascadeGen9/Books/I/Records.lean"
+   ],
+   "error": null,
+   "state": "blocked"
+  },
+  "RECOVERIES/gen9-recovery/historical/gen9-final-lean/CascadeGen9/Books/I/Records.lean": {
+   "blocked_by": [
+    "RECOVERIES/gen9-recovery/historical/gen9-final-lean/Cascade.lean"
+   ],
+   "error": null,
+   "state": "blocked"
+  },
+  "RECOVERIES/gen9-recovery/historical/gen9-final-lean/CascadeGen9/Books/I/Reference.lean": {
+   "blocked_by": [
+    "RECOVERIES/gen9-recovery/historical/gen9-final-lean/Cascade.lean"
+   ],
+   "error": null,
+   "state": "blocked"
+  },
+  "RECOVERIES/gen9-recovery/historical/gen9-final-lean/CascadeGen9/Books/I/Register.lean": {
+   "blocked_by": [
+    "RECOVERIES/gen9-recovery/historical/gen9-final-lean/CascadeGen9/Books/I/Attribution.lean",
+    "RECOVERIES/gen9-recovery/historical/gen9-final-lean/CascadeGen9/Books/I/Summaries.lean"
+   ],
+   "error": null,
+   "state": "blocked"
+  },
+  "RECOVERIES/gen9-recovery/historical/gen9-final-lean/CascadeGen9/Books/I/Revision.lean": {
+   "blocked_by": [
+    "RECOVERIES/gen9-recovery/historical/gen9-final-lean/CascadeGen9/Books/I/Attribution.lean",
+    "RECOVERIES/gen9-recovery/historical/gen9-final-lean/CascadeGen9/Books/I/Records.lean"
+   ],
+   "error": null,
+   "state": "blocked"
+  },
+  "RECOVERIES/gen9-recovery/historical/gen9-final-lean/CascadeGen9/Books/I/Steps.lean": {
+   "blocked_by": [
+    "RECOVERIES/gen9-recovery/historical/gen9-final-lean/CascadeGen9/Books/I/OneStep.lean"
+   ],
+   "error": null,
+   "state": "blocked"
+  },
+  "RECOVERIES/gen9-recovery/historical/gen9-final-lean/CascadeGen9/Books/I/Summaries.lean": {
+   "blocked_by": [
+    "RECOVERIES/gen9-recovery/historical/gen9-final-lean/CascadeGen9/Books/I/Grain.lean"
+   ],
+   "error": null,
+   "state": "blocked"
+  },
+  "RECOVERIES/gen9-recovery/historical/gen9-final-lean/CascadeGen9/Books/II.lean": {
+   "blocked_by": [
+    "RECOVERIES/gen9-recovery/historical/gen9-final-lean/CascadeGen9/Books/II/AdjConn.lean",
+    "RECOVERIES/gen9-recovery/historical/gen9-final-lean/CascadeGen9/Books/II/Applicable.lean",
+    "RECOVERIES/gen9-recovery/historical/gen9-final-lean/CascadeGen9/Books/II/Incidence.lean",
+    "RECOVERIES/gen9-recovery/historical/gen9-final-lean/CascadeGen9/Books/II/Organization.lean",
+    "RECOVERIES/gen9-recovery/historical/gen9-final-lean/CascadeGen9/Books/II/ReadLinks.lean"
+   ],
+   "error": null,
+   "state": "blocked"
+  },
+  "RECOVERIES/gen9-recovery/historical/gen9-final-lean/CascadeGen9/Books/II/AdjConn.lean": {
+   "blocked_by": [
+    "RECOVERIES/gen9-recovery/historical/gen9-final-lean/CascadeGen9/Books/I/Layers.lean",
+    "RECOVERIES/gen9-recovery/historical/gen9-final-lean/CascadeGen9/Books/II/Applicable.lean",
+    "RECOVERIES/gen9-recovery/historical/gen9-final-lean/CascadeGen9/Books/II/Incidence.lean"
+   ],
+   "error": null,
+   "state": "blocked"
+  },
+  "RECOVERIES/gen9-recovery/historical/gen9-final-lean/CascadeGen9/Books/II/Applicable.lean": {
+   "blocked_by": [
+    "RECOVERIES/gen9-recovery/historical/gen9-final-lean/CascadeGen9/Books/I/Applicability.lean",
+    "RECOVERIES/gen9-recovery/historical/gen9-final-lean/CascadeGen9/Books/II/Redescription.lean"
+   ],
+   "error": null,
+   "state": "blocked"
+  },
+  "RECOVERIES/gen9-recovery/historical/gen9-final-lean/CascadeGen9/Books/II/Incidence.lean": {
+   "blocked_by": [
+    "RECOVERIES/gen9-recovery/historical/gen9-final-lean/CascadeGen9/Books/I/Reach.lean",
+    "RECOVERIES/gen9-recovery/historical/gen9-final-lean/CascadeGen9/Books/II/Routes.lean"
+   ],
+   "error": null,
+   "state": "blocked"
+  },
+  "RECOVERIES/gen9-recovery/historical/gen9-final-lean/CascadeGen9/Books/II/Organization.lean": {
+   "blocked_by": [
+    "RECOVERIES/gen9-recovery/historical/gen9-final-lean/CascadeGen9/Books/I.lean"
+   ],
+   "error": null,
+   "state": "blocked"
+  },
+  "RECOVERIES/gen9-recovery/historical/gen9-final-lean/CascadeGen9/Books/II/ReadLinks.lean": {
+   "blocked_by": [
+    "RECOVERIES/gen9-recovery/historical/gen9-final-lean/CascadeGen9/Books/I/Readings.lean",
+    "RECOVERIES/gen9-recovery/historical/gen9-final-lean/CascadeGen9/Books/II/Organization.lean"
+   ],
+   "error": null,
+   "state": "blocked"
+  },
+  "RECOVERIES/gen9-recovery/historical/gen9-final-lean/CascadeGen9/Books/II/Redescription.lean": {
+   "blocked_by": [
+    "RECOVERIES/gen9-recovery/historical/gen9-final-lean/CascadeGen9/Books/I/Correspondence.lean",
+    "RECOVERIES/gen9-recovery/historical/gen9-final-lean/CascadeGen9/Books/II/Incidence.lean"
+   ],
+   "error": null,
+   "state": "blocked"
+  },
+  "RECOVERIES/gen9-recovery/historical/gen9-final-lean/CascadeGen9/Books/II/Relations.lean": {
+   "blocked_by": [
+    "RECOVERIES/gen9-recovery/historical/gen9-final-lean/CascadeGen9/Books/I.lean",
+    "RECOVERIES/gen9-recovery/historical/gen9-final-lean/CascadeGen9/Books/I/Patterns.lean",
+    "RECOVERIES/gen9-recovery/historical/gen9-final-lean/CascadeGen9/Books/II/Organization.lean"
+   ],
+   "error": null,
+   "state": "blocked"
+  },
+  "RECOVERIES/gen9-recovery/historical/gen9-final-lean/CascadeGen9/Books/II/Routes.lean": {
+   "blocked_by": [
+    "RECOVERIES/gen9-recovery/historical/gen9-final-lean/CascadeGen9/Books/I/Lifting.lean",
+    "RECOVERIES/gen9-recovery/historical/gen9-final-lean/CascadeGen9/Books/II/Relations.lean"
+   ],
+   "error": null,
+   "state": "blocked"
+  },
+  "RECOVERIES/gen9-recovery/historical/gen9-final-lean/Extra/AccountsRCDA1.lean": {
+   "blocked_by": [
+    "RECOVERIES/gen9-recovery/historical/gen9-final-lean/CascadeGen9/Books/I/Coarse.lean",
+    "RECOVERIES/gen9-recovery/historical/gen9-final-lean/CascadeGen9/Books/I/Distinctions.lean"
+   ],
+   "error": null,
+   "state": "blocked"
+  },
+  "RECOVERIES/gen9-recovery/lean/Audit.lean": {
+   "blocked_by": [
+    "RECOVERIES/gen9-recovery/lean/Gen9Recovery/PortSummary.lean"
+   ],
+   "error": null,
+   "state": "blocked"
+  },
+  "RECOVERIES/gen9-recovery/lean/Gen9Recovery/PortSummary.lean": {
+   "blocked_by": null,
+   "error": {
+    "line": 125,
+    "text": "Type mismatch\n  fun x => x = 0 ∨ x = 1\nhas type\n  ?m.12 → Prop\nbut is expected to have type\n  Set (Fin 3)"
+   },
+   "state": "failed"
+  }
+ },
+ "on_1.0.1": {
+  "blocked": 41,
+  "failed": 20,
+  "ok": 751
+ },
+ "what": "state of every module of CascadeMemory/Successor (and the five Corpus files the tree build includes) built against the candidate foundation"
+}

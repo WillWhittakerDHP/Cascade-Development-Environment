@@ -1,0 +1,1239 @@
+{
+ "reference": {
+  "what": "CascadeMemory/consolidation/residuals.json at 3f20db4e (against the adopted 1.0.1)",
+  "families": 435,
+  "by_status": {
+   "merged on the foundation candidate": 106,
+   "merged in part": 12,
+   "justified-difference": 236,
+   "pinned history": 74,
+   "already-done": 1,
+   "needs-foundation": 1,
+   "untouched": 5
+  }
+ },
+ "candidate": {
+  "families": 312,
+  "by_status": {
+   "justified-difference": 235,
+   "pinned history": 58,
+   "merged in part": 6,
+   "foundation": 2,
+   "already-done": 1,
+   "needs-foundation": 1,
+   "merged on the foundation candidate": 4,
+   "untouched": 5
+  }
+ },
+ "no_longer_reported": {
+  "A-3e229f110920d934": {
+   "class": "alias_definition",
+   "status_on_1.0.1": "merged on the foundation candidate",
+   "members": [
+    "Form.JointDemo.qT",
+    "Form.TypedChecks.q"
+   ]
+  },
+  "A-54d2998e7f4551db": {
+   "class": "alias_definition",
+   "status_on_1.0.1": "merged on the foundation candidate",
+   "members": [
+    "Form.Pres.countObs",
+    "Form.Pres.TwoLeaves"
+   ]
+  },
+  "A-60b7411a8202b358": {
+   "class": "alias_definition",
+   "status_on_1.0.1": "merged on the foundation candidate",
+   "members": [
+    "Cascade.Examples.Inference.O0",
+    "Inquiry.Examples.O0"
+   ]
+  },
+  "A-8778e176d595d686": {
+   "class": "alias_definition",
+   "status_on_1.0.1": "merged on the foundation candidate",
+   "members": [
+    "Cascade.Sufficiency.imgAdmit",
+    "Cascade.Sufficiency.upperS"
+   ]
+  },
+  "A-9308c7deb43a861d": {
+   "class": "alias_definition",
+   "status_on_1.0.1": "merged on the foundation candidate",
+   "members": [
+    "Form.Pres.TwoLoops.G₁",
+    "Form.Pres.OneHolder.G₁"
+   ]
+  },
+  "A-982412f7dffb589c": {
+   "class": "alias_definition",
+   "status_on_1.0.1": "merged on the foundation candidate",
+   "members": [
+    "Cascade.Answer.Examples.Pd",
+    "Form.ContractChecks.Pd"
+   ]
+  },
+  "A-b349b4216545bf2c": {
+   "class": "alias_definition",
+   "status_on_1.0.1": "merged on the foundation candidate",
+   "members": [
+    "Form.Demo.PA",
+    "Form.TypedDemo.O"
+   ]
+  },
+  "A-b9c9759ed8694d5c": {
+   "class": "alias_definition",
+   "status_on_1.0.1": "merged in part",
+   "members": [
+    "Form.Pres.TwoLoops.P",
+    "Form.Pres.OneHolder.P",
+    "Organization.Redescription.WithoutSection.Pc"
+   ]
+  },
+  "A-ce1f2ea507122fde": {
+   "class": "alias_definition",
+   "status_on_1.0.1": "merged on the foundation candidate",
+   "members": [
+    "Ops.sizeSel",
+    "Reduce.choosePlan"
+   ]
+  },
+  "C-79691348909a1612": {
+   "class": "converse_implications",
+   "status_on_1.0.1": "merged on the foundation candidate",
+   "members": [
+    "Cascade.Answer.Readings.Space.verdict_congr",
+    "Cascade.Answer.Readings.Space.field_eq_of_verdict_eq"
+   ]
+  },
+  "C-ab9d6659d7c47b6a": {
+   "class": "converse_implications",
+   "status_on_1.0.1": "merged on the foundation candidate",
+   "members": [
+    "Cascade.FinHigraph.acyclic_of_check",
+    "Cascade.FinHigraph.check_of_acyclic"
+   ]
+  },
+  "C-dc61c46ec067a0d2": {
+   "class": "converse_implications",
+   "status_on_1.0.1": "justified-difference",
+   "members": [
+    "A001.RegionRoute.zoomRel_onRegions",
+    "A001.RegionRoute.onRegions_zoomRel"
+   ]
+  },
+  "D-05d4dea506a1071e": {
+   "class": "definitional_copy",
+   "status_on_1.0.1": "merged on the foundation candidate",
+   "members": [
+    "Cascade.FinHigraph.Separations.μgap",
+    "Cascade.FinHigraph.Separations.μedge"
+   ]
+  },
+  "D-0d3520cb5adc72b3": {
+   "class": "definitional_copy",
+   "status_on_1.0.1": "merged on the foundation candidate",
+   "members": [
+    "Cascade.Relational.comp",
+    "Organization.Lift.comp"
+   ]
+  },
+  "D-18a7d473d4e2066e": {
+   "class": "definitional_copy",
+   "status_on_1.0.1": "merged on the foundation candidate",
+   "members": [
+    "Cascade.Answer.Examples.pMaybe",
+    "Cascade.Examples.Standin.pNamedMaybe"
+   ]
+  },
+  "D-20fb089f93ad0f9d": {
+   "class": "definitional_copy",
+   "status_on_1.0.1": "merged on the foundation candidate",
+   "members": [
+    "Cascade.Examples.Inference.wN",
+    "Cascade.wNone"
+   ]
+  },
+  "D-20ff62a4f091eba0": {
+   "class": "definitional_copy",
+   "status_on_1.0.1": "merged on the foundation candidate",
+   "members": [
+    "Cascade.Examples.Inference.wBoth",
+    "Cascade.Reference.CorefOpen.W"
+   ]
+  },
+  "D-2bfe7968120eefe7": {
+   "class": "definitional_copy",
+   "status_on_1.0.1": "merged on the foundation candidate",
+   "members": [
+    "Form.Pres.Open.LocalCases.Sequence.σ",
+    "Form.Pres.Open.LocalCases.Remote.σ",
+    "Form.Pres.Open.LocalCases.Incompatible.σ"
+   ]
+  },
+  "D-397fb97be9918b2b": {
+   "class": "definitional_copy",
+   "status_on_1.0.1": "merged on the foundation candidate",
+   "members": [
+    "Cascade.Examples.Standin.ed",
+    "Cascade.Examples.Standin.Presence.ed",
+    "Combined.ge",
+    "HiddenRoute.Exact.Examples.ge"
+   ]
+  },
+  "D-3e82a18bef5c536d": {
+   "class": "definitional_copy",
+   "status_on_1.0.1": "merged on the foundation candidate",
+   "members": [
+    "Cascade.Examples.Alternatives.d0",
+    "Inquiry.Examples.d0"
+   ]
+  },
+  "D-3fae52abb00a0c44": {
+   "class": "definitional_copy",
+   "status_on_1.0.1": "merged on the foundation candidate",
+   "members": [
+    "Cascade.Abstraction.fRoomAir",
+    "Cascade.Abstraction.fAir"
+   ]
+  },
+  "D-40753ef5fe238a6a": {
+   "class": "definitional_copy",
+   "status_on_1.0.1": "merged on the foundation candidate",
+   "members": [
+    "Form.JointPotentialDemo.qTT",
+    "Form.JointSlotsDemo.qTT"
+   ]
+  },
+  "D-46166f9f78c510c4": {
+   "class": "definitional_copy",
+   "status_on_1.0.1": "merged on the foundation candidate",
+   "members": [
+    "Cascade.Language.Examples.Incidence.sig",
+    "Organization.Language.incSig"
+   ]
+  },
+  "D-47d760c2c1fa0d51": {
+   "class": "definitional_copy",
+   "status_on_1.0.1": "merged on the foundation candidate",
+   "members": [
+    "Cascade.Answer.Examples.polarOut",
+    "Cascade.Examples.SuppliedLanding.polarReply"
+   ]
+  },
+  "D-4e7cf5c1a47f8b4a": {
+   "class": "definitional_copy",
+   "status_on_1.0.1": "merged on the foundation candidate",
+   "members": [
+    "Cascade.Language.Completions.completions",
+    "Form.LeafClaim.compFamily"
+   ]
+  },
+  "D-5142261867d4f4dd": {
+   "class": "definitional_copy",
+   "status_on_1.0.1": "merged on the foundation candidate",
+   "members": [
+    "Cascade.Alternatives.toPoss",
+    "Cascade.Verdict.toPoss",
+    "Cascade.Verdict.poss"
+   ]
+  },
+  "D-51a4928db6bde990": {
+   "class": "definitional_copy",
+   "status_on_1.0.1": "merged on the foundation candidate",
+   "members": [
+    "Cascade.Language.OddCycle.sig",
+    "Cascade.Language.Ray.sig"
+   ]
+  },
+  "D-536bcf75ec1bf433": {
+   "class": "definitional_copy",
+   "status_on_1.0.1": "justified-difference",
+   "members": [
+    "CascadeInspect.moduleOf?",
+    "CE17Lex.modOf"
+   ]
+  },
+  "D-5465b5297464f576": {
+   "class": "definitional_copy",
+   "status_on_1.0.1": "merged on the foundation candidate",
+   "members": [
+    "Cascade.Answer.Examples.fanOrg",
+    "Cascade.flatOrg"
+   ]
+  },
+  "D-5e176b2b8a7f45e4": {
+   "class": "definitional_copy",
+   "status_on_1.0.1": "merged on the foundation candidate",
+   "members": [
+    "Organization.Redescription.sw",
+    "Organization.Redescription.Gen.Licensed.sec2"
+   ]
+  },
+  "D-5ed8689c53f820b9": {
+   "class": "definitional_copy",
+   "status_on_1.0.1": "merged on the foundation candidate",
+   "members": [
+    "Organization.Indispensable.sOf",
+    "Organization.Integrated.sOf"
+   ]
+  },
+  "D-6eae1197c1b6d59c": {
+   "class": "definitional_copy",
+   "status_on_1.0.1": "merged on the foundation candidate",
+   "members": [
+    "Cascade.Answer.Examples.linkReq",
+    "Cascade.Standin.HandoffExec.linkReq"
+   ]
+  },
+  "D-6ff4ee9d55bf86b6": {
+   "class": "definitional_copy",
+   "status_on_1.0.1": "merged on the foundation candidate",
+   "members": [
+    "Form.JointSlotsDemo.qAttr",
+    "Form.JointSlotsDemo.qLabel"
+   ]
+  },
+  "D-75e34ca9937cce2b": {
+   "class": "definitional_copy",
+   "status_on_1.0.1": "merged on the foundation candidate",
+   "members": [
+    "Form.Joint.Ptriv",
+    "Form.JointSlotsDemo.Pone"
+   ]
+  },
+  "D-767a68cec758a3f9": {
+   "class": "definitional_copy",
+   "status_on_1.0.1": "merged on the foundation candidate",
+   "members": [
+    "Cascade.Language.Boundary.R",
+    "Cascade.Language.Examples.Implication.R"
+   ]
+  },
+  "D-7cc596d32fdd237b": {
+   "class": "definitional_copy",
+   "status_on_1.0.1": "merged on the foundation candidate",
+   "members": [
+    "Inquiry.Examples.Ifree",
+    "Inquiry.Examples.Ileak"
+   ]
+  },
+  "D-847e2d8c75a08786": {
+   "class": "definitional_copy",
+   "status_on_1.0.1": "merged on the foundation candidate",
+   "members": [
+    "Cascade.Reference.callsBelow",
+    "Inquiry.lawsBelow"
+   ]
+  },
+  "D-9922cad1048b873f": {
+   "class": "definitional_copy",
+   "status_on_1.0.1": "merged in part",
+   "members": [
+    "Organization.Redescription.cmap",
+    "Organization.Redescription.Gen.Licensed.cmap2",
+    "Organization.Redescription.Gen.PartScope.cmap3"
+   ]
+  },
+  "D-9b9ce0ae190c8c21": {
+   "class": "definitional_copy",
+   "status_on_1.0.1": "pinned history",
+   "members": [
+    "A001.LiftAlgebra.SameOcc",
+    "A001.LiftAlgebra.SameOcc"
+   ]
+  },
+  "D-9f66a9b75779190c": {
+   "class": "definitional_copy",
+   "status_on_1.0.1": "merged in part",
+   "members": [
+    "Form.Pres.OneHolder.P",
+    "Organization.Redescription.WithoutSection.Pc"
+   ]
+  },
+  "D-a6e45e23963c4318": {
+   "class": "definitional_copy",
+   "status_on_1.0.1": "merged on the foundation candidate",
+   "members": [
+    "Cascade.Answer.Examples.gValve",
+    "Combined.gOn",
+    "Combined.gG'",
+    "Ops.gG"
+   ]
+  },
+  "D-af393ae86c9bd45b": {
+   "class": "definitional_copy",
+   "status_on_1.0.1": "merged on the foundation candidate",
+   "members": [
+    "Cascade.Language.Examples.Incidence.Srt",
+    "Organization.Language.IncSort"
+   ]
+  },
+  "D-b5d62226069b7312": {
+   "class": "definitional_copy",
+   "status_on_1.0.1": "merged on the foundation candidate",
+   "members": [
+    "Cascade.Org.atomicPairs",
+    "Combined.Public.atomB"
+   ]
+  },
+  "D-bd9cdcc2e384e759": {
+   "class": "definitional_copy",
+   "status_on_1.0.1": "merged on the foundation candidate",
+   "members": [
+    "Organization.Incidence.dual",
+    "Organization.Lift.conv"
+   ]
+  },
+  "D-c00edb89da598108": {
+   "class": "definitional_copy",
+   "status_on_1.0.1": "merged on the foundation candidate",
+   "members": [
+    "Combined.W0",
+    "Reduce.worldAny",
+    "Critic.B1A01.Wm"
+   ]
+  },
+  "D-c416b546e32aa0d1": {
+   "class": "definitional_copy",
+   "status_on_1.0.1": "merged on the foundation candidate",
+   "members": [
+    "Combined.gSize",
+    "Prep.Gate.gsize"
+   ]
+  },
+  "D-c6fab7c0aaabe511": {
+   "class": "definitional_copy",
+   "status_on_1.0.1": "merged on the foundation candidate",
+   "members": [
+    "Form.Pres.Open.Straddle.σ",
+    "Form.Pres.Open.LocalCases.Straddle.σ"
+   ]
+  },
+  "D-cef5e0d1670456c0": {
+   "class": "definitional_copy",
+   "status_on_1.0.1": "merged on the foundation candidate",
+   "members": [
+    "Cascade.Answer.Examples.wSplice",
+    "Ops.wTri"
+   ]
+  },
+  "D-d2958cc03b4ddc84": {
+   "class": "definitional_copy",
+   "status_on_1.0.1": "merged on the foundation candidate",
+   "members": [
+    "Cascade.Reference.corefA",
+    "Cascade.corefIn"
+   ]
+  },
+  "D-d5954417d933a267": {
+   "class": "definitional_copy",
+   "status_on_1.0.1": "pinned history",
+   "members": [
+    "A001.LiftAlgebra.SameFit",
+    "A001.LiftAlgebra.SameFit"
+   ]
+  },
+  "D-d8cb89a04b0aad22": {
+   "class": "definitional_copy",
+   "status_on_1.0.1": "pinned history",
+   "members": [
+    "A001.LiftAlgebra.SameWit",
+    "A001.LiftAlgebra.SameWit"
+   ]
+  },
+  "D-da920da7336baaa2": {
+   "class": "definitional_copy",
+   "status_on_1.0.1": "merged on the foundation candidate",
+   "members": [
+    "Cascade.Language.Examples.Incidence.Sym",
+    "Organization.Language.IncRel"
+   ]
+  },
+  "D-e52d7c1c40001804": {
+   "class": "definitional_copy",
+   "status_on_1.0.1": "merged on the foundation candidate",
+   "members": [
+    "Cascade.Alternatives.withOrg",
+    "Cascade.Input.withOrg"
+   ]
+  },
+  "D-ea864cbb3c8231bb": {
+   "class": "definitional_copy",
+   "status_on_1.0.1": "merged on the foundation candidate",
+   "members": [
+    "Cascade.Language.Boundary.S",
+    "Cascade.Language.Examples.Implication.S"
+   ]
+  },
+  "D-fc4e78a3ee163fb8": {
+   "class": "definitional_copy",
+   "status_on_1.0.1": "merged on the foundation candidate",
+   "members": [
+    "Form.JointDemo.TA",
+    "Form.JointDemo.EA"
+   ]
+  },
+  "D-fc9e8ec72f01f5be": {
+   "class": "definitional_copy",
+   "status_on_1.0.1": "merged on the foundation candidate",
+   "members": [
+    "Cascade.Language.Examples.Implication.OneSided.V",
+    "Cascade.Language.Examples.Implication.Crossing.V"
+   ]
+  },
+  "M-6e19f432f0742964": {
+   "class": "definitional_copy_loose",
+   "status_on_1.0.1": "merged in part",
+   "members": [
+    "A001.RegionRoute.fibres",
+    "fibres"
+   ]
+  },
+  "M-e60bd276ccdf69a8": {
+   "class": "definitional_copy_loose",
+   "status_on_1.0.1": "merged in part",
+   "members": [
+    "Organization.Incidence.wholesOf",
+    "B031.ResponseWarrants.B"
+   ]
+  },
+  "S-05ce87d36e8fcdcb": {
+   "class": "duplicate_statement",
+   "status_on_1.0.1": "merged on the foundation candidate",
+   "members": [
+    "Cascade.Reference.reportHolds_strict_imp_ifDenotes",
+    "Cascade.strict_imp_ifDenotes"
+   ]
+  },
+  "S-0662e61e3db6d786": {
+   "class": "duplicate_statement",
+   "status_on_1.0.1": "pinned history",
+   "members": [
+    "A001.LiftAlgebra.sameOcc_iff_comp",
+    "A001.LiftAlgebra.sameOcc_iff_comp"
+   ]
+  },
+  "S-0ad8ff57a4c2c921": {
+   "class": "duplicate_statement",
+   "status_on_1.0.1": "merged on the foundation candidate",
+   "members": [
+    "Cascade.Examples.Supplied.verdictOver_of",
+    "Cascade.Examples.SuppliedLanding.verdictOver_of"
+   ]
+  },
+  "S-0fec71079317d3cc": {
+   "class": "duplicate_statement",
+   "status_on_1.0.1": "pinned history",
+   "members": [
+    "A001.RegionRoute.all_of_rtc_lift",
+    "A001.RegionRoute.all_of_rtc_lift"
+   ]
+  },
+  "S-1565f25609b0b867": {
+   "class": "duplicate_statement",
+   "status_on_1.0.1": "merged on the foundation candidate",
+   "members": [
+    "Combined.raw_view_any_context",
+    "Combined.tcone_settle_absorb"
+   ]
+  },
+  "S-20a2973f914757b7": {
+   "class": "duplicate_statement",
+   "status_on_1.0.1": "pinned history",
+   "members": [
+    "Organization.Lift.tc_of_tc_lift",
+    "A001.RegionRoute.tc_of_tc_lift'"
+   ]
+  },
+  "S-26abfe9970ba82e7": {
+   "class": "duplicate_statement",
+   "status_on_1.0.1": "merged on the foundation candidate",
+   "members": [
+    "_private.Cascade.FinHigraph.0.Cascade.FinHigraph.foldr_max_ge",
+    "Combined.Public.foldr_max_ge'"
+   ]
+  },
+  "S-399484448fa2a006": {
+   "class": "duplicate_statement",
+   "status_on_1.0.1": "pinned history",
+   "members": [
+    "A001.RegionRoute.ends_nonempty",
+    "A001.RegionRoute.ends_nonempty"
+   ]
+  },
+  "S-4bf649fde32b7767": {
+   "class": "duplicate_statement",
+   "status_on_1.0.1": "merged on the foundation candidate",
+   "members": [
+    "Cascade.Alternatives.toPoss_ofPoss",
+    "Cascade.Verdict.toPoss_ofPoss",
+    "Inquiry.poss_ofPoss"
+   ]
+  },
+  "S-5608afdabbc199c1": {
+   "class": "duplicate_statement",
+   "status_on_1.0.1": "merged on the foundation candidate",
+   "members": [
+    "Cascade.Reference.corefA_refl_iff",
+    "Cascade.corefIn_refl_iff"
+   ]
+  },
+  "S-5875efc1ad84fb0a": {
+   "class": "duplicate_statement",
+   "status_on_1.0.1": "merged on the foundation candidate",
+   "members": [
+    "Cascade.Reference.reportHolds_ifDenotes_not_strict",
+    "Cascade.ifDenotes_not_strict"
+   ]
+  },
+  "S-5d0c6d84ebe209ba": {
+   "class": "duplicate_statement",
+   "status_on_1.0.1": "merged on the foundation candidate",
+   "members": [
+    "Cascade.Answer.Field.union",
+    "Cascade.Supply.introduce_field"
+   ]
+  },
+  "S-6583dcc57a16e10f": {
+   "class": "duplicate_statement",
+   "status_on_1.0.1": "pinned history",
+   "members": [
+    "A001.LiftAlgebra.sameWit_iff_comp",
+    "A001.LiftAlgebra.sameWit_iff_comp"
+   ]
+  },
+  "S-6f31c519c2ebf723": {
+   "class": "duplicate_statement",
+   "status_on_1.0.1": "justified-difference",
+   "members": [
+    "Cascade.TreeFamily.Tree.amalg_cut",
+    "Research.B002.amalg_cut_of_cut_image"
+   ]
+  },
+  "S-78d8a43433edfa8c": {
+   "class": "duplicate_statement",
+   "status_on_1.0.1": "merged on the foundation candidate",
+   "members": [
+    "Form.Joint.JInput.jholdsS_congr_insts",
+    "Form.Joint.JInput.jholdsS_local"
+   ]
+  },
+  "S-86ae4dc4c5c0347b": {
+   "class": "duplicate_statement",
+   "status_on_1.0.1": "pinned history",
+   "members": [
+    "A001.LiftAlgebra.sameFit_imp",
+    "A001.LiftAlgebra.sameFit_imp"
+   ]
+  },
+  "S-8847ec0725393133": {
+   "class": "duplicate_statement",
+   "status_on_1.0.1": "pinned history",
+   "members": [
+    "Cascade.Abstraction.zoom_exact",
+    "A001.RegionRoute.zoom_exact_of_regions"
+   ]
+  },
+  "S-8d5f07343ff965f0": {
+   "class": "duplicate_statement",
+   "status_on_1.0.1": "merged on the foundation candidate",
+   "members": [
+    "Cascade.Standin.HandoffExec.bottom_mem",
+    "Cascade.Standin.mid_mem"
+   ]
+  },
+  "S-9808b41d38968e78": {
+   "class": "duplicate_statement",
+   "status_on_1.0.1": "pinned history",
+   "members": [
+    "A001.LiftAlgebra.sameFit_iff_diag",
+    "A001.LiftAlgebra.sameFit_iff_diag"
+   ]
+  },
+  "S-9eb1709e0532094b": {
+   "class": "duplicate_statement",
+   "status_on_1.0.1": "merged on the foundation candidate",
+   "members": [
+    "Cascade.Alternatives.has_join",
+    "Cascade.Poss.has_join"
+   ]
+  },
+  "S-a5cdc97aed455a8d": {
+   "class": "duplicate_statement",
+   "status_on_1.0.1": "merged on the foundation candidate",
+   "members": [
+    "Cascade.Answer.Field.eq_iff_forall",
+    "Cascade.Approximation.settled_all_iff"
+   ]
+  },
+  "S-affc69c175c934fc": {
+   "class": "duplicate_statement",
+   "status_on_1.0.1": "pinned history",
+   "members": [
+    "A001.RegionRoute.all_of_tc_lift",
+    "A001.RegionRoute.all_of_tc_lift"
+   ]
+  },
+  "S-b51f22545c0b5cc8": {
+   "class": "duplicate_statement",
+   "status_on_1.0.1": "merged on the foundation candidate",
+   "members": [
+    "Cascade.Reference.corefA_symm",
+    "Cascade.corefIn_symm"
+   ]
+  },
+  "S-b5ba72147d47afae": {
+   "class": "duplicate_statement",
+   "status_on_1.0.1": "justified-difference",
+   "members": [
+    "Cascade.TreeFamily.Tree.fieldEq_cut",
+    "Research.B002.fieldEq_cut_of_cut_image"
+   ]
+  },
+  "S-bec3764dec0afdbd": {
+   "class": "duplicate_statement",
+   "status_on_1.0.1": "pinned history",
+   "members": [
+    "A001.RegionRoute.all_transGen_of_tc_lift",
+    "A001.RegionRoute.all_transGen_of_tc_lift"
+   ]
+  },
+  "S-c29b6fba7ea4ecef": {
+   "class": "duplicate_statement",
+   "status_on_1.0.1": "merged on the foundation candidate",
+   "members": [
+    "Cascade.Reference.corefA_trans",
+    "Cascade.corefIn_trans"
+   ]
+  },
+  "S-c8606c7a1bede2cc": {
+   "class": "duplicate_statement",
+   "status_on_1.0.1": "justified-difference",
+   "members": [
+    "Cascade.TreeFamily.Tree.amalg_at",
+    "Research.B002.amalg_at_of_cut_image_at"
+   ]
+  },
+  "S-c8cd6f5f9e50f42a": {
+   "class": "duplicate_statement",
+   "status_on_1.0.1": "pinned history",
+   "members": [
+    "A001.RegionRoute.ex_of_all",
+    "A001.RegionRoute.ex_of_all"
+   ]
+  },
+  "S-d236a47cbe8adf51": {
+   "class": "duplicate_statement",
+   "status_on_1.0.1": "merged on the foundation candidate",
+   "members": [
+    "Cascade.Examples.Supplied.verdict_of",
+    "Cascade.Examples.SuppliedLanding.verdict_of"
+   ]
+  },
+  "S-d53b53dc431d7492": {
+   "class": "duplicate_statement",
+   "status_on_1.0.1": "merged on the foundation candidate",
+   "members": [
+    "Cascade.Standin.HandoffExec.top_mem",
+    "Cascade.Standin.top_mem"
+   ]
+  },
+  "S-e6c70796eb0f03aa": {
+   "class": "duplicate_statement",
+   "status_on_1.0.1": "pinned history",
+   "members": [
+    "A001.LiftAlgebra.all_iff_subset_down",
+    "A001.LiftAlgebra.all_iff_subset_down"
+   ]
+  },
+  "S-f519fbac201561a8": {
+   "class": "duplicate_statement",
+   "status_on_1.0.1": "pinned history",
+   "members": [
+    "A001.RegionRoute.all_of_rtc_lift_iff",
+    "A001.RegionRoute.all_of_rtc_lift_iff"
+   ]
+  },
+  "S-fcaaa3b466ca6bb1": {
+   "class": "duplicate_statement",
+   "status_on_1.0.1": "justified-difference",
+   "members": [
+    "Audit.aliasAgree",
+    "Audit.opaqueAgree",
+    "Cascade.Answer.mentioned_agree"
+   ]
+  },
+  "B-19c6ab552ed2610c": {
+   "class": "duplicate_statement_loose",
+   "status_on_1.0.1": "merged on the foundation candidate",
+   "members": [
+    "Form.Pres.len_le_foldr_max",
+    "Organization.CellGen.le_foldr_max"
+   ]
+  },
+  "B-699a692ce97e4091": {
+   "class": "duplicate_statement_loose",
+   "status_on_1.0.1": "merged on the foundation candidate",
+   "members": [
+    "Cascade.Language.Completions.ans_of_ans_bot",
+    "Form.Pres.bot_ans"
+   ]
+  },
+  "B-a1c44db7fa3d32bb": {
+   "class": "duplicate_statement_loose",
+   "status_on_1.0.1": "merged in part",
+   "members": [
+    "Form.Pres.eqvGen_invariant",
+    "eq_of_eqvGen"
+   ]
+  },
+  "B-b29b0f9820cb9846": {
+   "class": "duplicate_statement_loose",
+   "status_on_1.0.1": "merged on the foundation candidate",
+   "members": [
+    "Cascade.PriorArt.Partition.ker_le_ker_comp",
+    "Cascade.ker_le_of_factor"
+   ]
+  },
+  "B-d8f32b55a746e916": {
+   "class": "duplicate_statement_loose",
+   "status_on_1.0.1": "merged on the foundation candidate",
+   "members": [
+    "Cascade.Relational.push_comp_eq_of_back",
+    "Organization.Correspondence.push_comp_eq_of_back_via_graph"
+   ]
+  },
+  "O-245c34f7bf0e66ef": {
+   "class": "duplicate_statement_reordered",
+   "status_on_1.0.1": "justified-difference",
+   "members": [
+    "A003.CoParticipation.cov_left",
+    "A003.CoParticipation.cov_right"
+   ]
+  },
+  "O-8974c357d0074371": {
+   "class": "duplicate_statement_reordered",
+   "status_on_1.0.1": "merged on the foundation candidate",
+   "members": [
+    "Form.length_flatMap_le",
+    "Prep.length_flatMap_le"
+   ]
+  },
+  "O-8a02d989de67c2a7": {
+   "class": "duplicate_statement_reordered",
+   "status_on_1.0.1": "justified-difference",
+   "members": [
+    "Cascade.Abstraction.zoom_exact",
+    "Cascade.Relational.zoom_exact_via_exchange",
+    "A001.RegionRoute.zoom_exact_of_regions"
+   ]
+  },
+  "O-8caec052f18b37b9": {
+   "class": "duplicate_statement_reordered",
+   "status_on_1.0.1": "merged on the foundation candidate",
+   "members": [
+    "Form.Pres.getD_in",
+    "Organization.CellGen.getD_eq'"
+   ]
+  },
+  "F-dd708a03f9312226": {
+   "class": "duplicate_statement_swapped",
+   "status_on_1.0.1": "merged on the foundation candidate",
+   "members": [
+    "Cascade.Agreement.image_eq_iff_fields",
+    "Cascade.Approximation.settled_language_iff"
+   ]
+  },
+  "E-021f805225de6b8f": {
+   "class": "equivalence_proof",
+   "status_on_1.0.1": "merged on the foundation candidate",
+   "members": [
+    "Cascade.Assembly.Amalg",
+    "B001.Local.LocalAmalg"
+   ]
+  },
+  "E-0cd7a2895d5308e0": {
+   "class": "equivalence_proof",
+   "status_on_1.0.1": "merged on the foundation candidate",
+   "members": [
+    "Form.Joint.JInput.jVerdictM",
+    "Form.Joint.JInput.jVerdict"
+   ]
+  },
+  "E-11e2485ed7dc8012": {
+   "class": "equivalence_proof",
+   "status_on_1.0.1": "merged on the foundation candidate",
+   "members": [
+    "Form.Joint.JInput.Within",
+    "Form.Joint.JInput.WithinAll"
+   ]
+  },
+  "E-1598e115147b8c64": {
+   "class": "equivalence_proof",
+   "status_on_1.0.1": "merged on the foundation candidate",
+   "members": [
+    "Form.Joint.JInput.CRAdequate",
+    "Form.Joint.JInput.ListedAdequate"
+   ]
+  },
+  "E-2bc2e4a8a508ad3d": {
+   "class": "equivalence_proof",
+   "status_on_1.0.1": "merged on the foundation candidate",
+   "members": [
+    "Cascade.Answer.tmDesc",
+    "Cascade.Tm.eval"
+   ]
+  },
+  "E-41bcfc0d2122e78d": {
+   "class": "equivalence_proof",
+   "status_on_1.0.1": "justified-difference",
+   "members": [
+    "Form.Pres.Open.Split.askLocal",
+    "Form.Pres.ask"
+   ]
+  },
+  "E-4ed0f4c11c6c0e12": {
+   "class": "equivalence_proof",
+   "status_on_1.0.1": "justified-difference",
+   "members": [
+    "Combined.Public.prepareW",
+    "Prep.prepare"
+   ]
+  },
+  "E-5c8a05f5f20ad638": {
+   "class": "equivalence_proof",
+   "status_on_1.0.1": "merged on the foundation candidate",
+   "members": [
+    "Combined.gSize",
+    "Prep.Gate.gsize"
+   ]
+  },
+  "E-650d5c9340d64c36": {
+   "class": "equivalence_proof",
+   "status_on_1.0.1": "merged on the foundation candidate",
+   "members": [
+    "Combined.Public.foldP",
+    "Ops.Costed.foldlC"
+   ]
+  },
+  "E-84f3a01ac39c1716": {
+   "class": "equivalence_proof",
+   "status_on_1.0.1": "merged on the foundation candidate",
+   "members": [
+    "Cascade.Abstraction.zoomRel",
+    "Cascade.Relational.push"
+   ]
+  },
+  "E-8bab88ee1ea1b02d": {
+   "class": "equivalence_proof",
+   "status_on_1.0.1": "merged on the foundation candidate",
+   "members": [
+    "Form.Pres.Open.Split.askWith",
+    "Form.Pres.Open.Split.askLocal"
+   ]
+  },
+  "E-ad5fe461ea8834ad": {
+   "class": "equivalence_proof",
+   "status_on_1.0.1": "merged on the foundation candidate",
+   "members": [
+    "Cascade.Language.Implication.upper",
+    "Cascade.Language.extreme"
+   ]
+  },
+  "E-b51d7d5eda0c13dd": {
+   "class": "equivalence_proof",
+   "status_on_1.0.1": "merged on the foundation candidate",
+   "members": [
+    "Cascade.Assembly.EqRep",
+    "Cascade.Assembly.Difunctional"
+   ]
+  },
+  "E-bf69778233e273d7": {
+   "class": "equivalence_proof",
+   "status_on_1.0.1": "merged on the foundation candidate",
+   "members": [
+    "Cascade.Standin.answerAtCandidates",
+    "Cascade.Standin.answerAt"
+   ]
+  },
+  "E-cce5e8d8418108e1": {
+   "class": "equivalence_proof",
+   "status_on_1.0.1": "merged on the foundation candidate",
+   "members": [
+    "Form.Joint.JInput.JAdm",
+    "Form.Joint.JInput.Base"
+   ]
+  },
+  "E-d65300c366d47417": {
+   "class": "equivalence_proof",
+   "status_on_1.0.1": "merged on the foundation candidate",
+   "members": [
+    "Organization.Integrated.ZΓ",
+    "Organization.Integrated.ZΓ'"
+   ]
+  },
+  "E-fb58f57b3b6674f7": {
+   "class": "equivalence_proof",
+   "status_on_1.0.1": "merged on the foundation candidate",
+   "members": [
+    "Form.Pres.AHolds",
+    "Form.Pres.SHolds"
+   ]
+  },
+  "H-026d49d8e02fe312": {
+   "class": "half_of_iff",
+   "status_on_1.0.1": "merged on the foundation candidate",
+   "members": [
+    "Organization.Occurrence.walk_swap",
+    "Organization.Occurrence.walk_swap_iff"
+   ]
+  },
+  "H-2de26b73f3db64f9": {
+   "class": "half_of_iff",
+   "status_on_1.0.1": "merged on the foundation candidate",
+   "members": [
+    "Ops.report_exact",
+    "Reduce.litsOfReport_sound"
+   ]
+  },
+  "H-332332bec8c50a64": {
+   "class": "half_of_iff",
+   "status_on_1.0.1": "merged on the foundation candidate",
+   "members": [
+    "Cascade.FinHigraph.check_of_acyclic",
+    "Cascade.FinHigraph.acyclicCheck_iff"
+   ]
+  },
+  "H-514573f1f368e39f": {
+   "class": "half_of_iff",
+   "status_on_1.0.1": "merged on the foundation candidate",
+   "members": [
+    "Combined.uwalk_rev",
+    "Combined.uwalk_rev_iff"
+   ]
+  },
+  "H-5b7c8e332f5520a0": {
+   "class": "half_of_iff",
+   "status_on_1.0.1": "merged on the foundation candidate",
+   "members": [
+    "Cascade.Answer.relationalImplication_noAdmissible",
+    "Cascade.Answer.relationalImplication_noAdmissible_iff"
+   ]
+  },
+  "H-7f92c2544b827c6e": {
+   "class": "half_of_iff",
+   "status_on_1.0.1": "merged on the foundation candidate",
+   "members": [
+    "Cascade.FinHigraph.acyclic_of_check",
+    "Cascade.FinHigraph.acyclicCheck_iff"
+   ]
+  },
+  "H-87b9f2716693ebc5": {
+   "class": "half_of_iff",
+   "status_on_1.0.1": "merged on the foundation candidate",
+   "members": [
+    "Cascade.Correspondence.Harel.cycleFree_of_check",
+    "Cascade.Correspondence.Harel.cycleFree_iff_check"
+   ]
+  },
+  "H-973361defac9548e": {
+   "class": "half_of_iff",
+   "status_on_1.0.1": "merged on the foundation candidate",
+   "members": [
+    "Cascade.Reversal.gwalk_rev",
+    "Cascade.Reversal.gwalk_rev_iff"
+   ]
+  },
+  "H-b8d400478b083d24": {
+   "class": "half_of_iff",
+   "status_on_1.0.1": "merged on the foundation candidate",
+   "members": [
+    "Cascade.Examples.Supplied.admitted",
+    "Cascade.Reference.AtomTable.problems_eq_nil_iff"
+   ]
+  },
+  "H-be9c23a9eb87ebec": {
+   "class": "half_of_iff",
+   "status_on_1.0.1": "merged on the foundation candidate",
+   "members": [
+    "Cascade.Examples.Supplied.admittedF",
+    "Cascade.Reference.SupplierFamily.problems_eq_nil_iff"
+   ]
+  },
+  "H-eadcdcca6eb241b1": {
+   "class": "half_of_iff",
+   "status_on_1.0.1": "merged on the foundation candidate",
+   "members": [
+    "Cascade.Language.OddCycle.sentence_of_forall",
+    "Cascade.Language.OddCycle.forall_iff"
+   ]
+  },
+  "H-f1ea85079ac12c34": {
+   "class": "half_of_iff",
+   "status_on_1.0.1": "merged on the foundation candidate",
+   "members": [
+    "Cascade.Language.Table.sat_canon_self",
+    "Cascade.Language.Table.sat_canon_self_iff"
+   ]
+  },
+  "G-29ec2f9c6b27830f": {
+   "class": "special_case",
+   "status_on_1.0.1": "merged on the foundation candidate",
+   "members": [
+    "Cascade.Support.shrink_minimal",
+    "RR14C3.shrink_minimal_unconditional"
+   ]
+  },
+  "G-3e7351dc06a027c9": {
+   "class": "special_case",
+   "status_on_1.0.1": "merged on the foundation candidate",
+   "members": [
+    "Cascade.Language.Completions.ans_of_ans_bot",
+    "Cascade.Language.Completions.ans_of_ans_bot_struct",
+    "Form.Pres.bot_ans"
+   ]
+  },
+  "G-45cec86541cbb31f": {
+   "class": "special_case",
+   "status_on_1.0.1": "merged on the foundation candidate",
+   "members": [
+    "Reduce.linkRBound_le_compile_gated",
+    "Reduce.linkRBound_le_compile_ungated",
+    "Reduce.linkRBound_le_compile"
+   ]
+  },
+  "G-990df066bcf7978e": {
+   "class": "special_case",
+   "status_on_1.0.1": "justified-difference",
+   "members": [
+    "B004.Progress.UpGrows.mem",
+    "B004.Progress.UpGrows.mem_of_not_acq"
+   ]
+  },
+  "G-bdc56f365ba43f62": {
+   "class": "special_case",
+   "status_on_1.0.1": "merged on the foundation candidate",
+   "members": [
+    "Cascade.Language.Completions.ans_top_of_hom",
+    "Form.Pres.ans_top"
+   ]
+  },
+  "G-ccdfed6fbca5dbdd": {
+   "class": "special_case",
+   "status_on_1.0.1": "justified-difference",
+   "members": [
+    "Form.Joint.JInput.SameOut.symm",
+    "Form.Joint.JInput.SameOut.trans"
+   ]
+  }
+ },
+ "new_ids": {
+  "S-0cc1a5f5591f2a56": {
+   "class": "duplicate_statement",
+   "status": "justified-difference",
+   "members": [
+    "Cascade.TreeFamily.Tree.amalg_cut",
+    "Research.B002.amalg_cut_of_cut_image"
+   ]
+  },
+  "S-11091efe224bea18": {
+   "class": "duplicate_statement",
+   "status": "foundation",
+   "members": [
+    "Cascade.Language.Completions.TwoLoops.struct_P",
+    "Cascade.Language.Completions.OneHolder.struct_P"
+   ]
+  },
+  "S-181e20f9483f60f2": {
+   "class": "duplicate_statement",
+   "status": "justified-difference",
+   "members": [
+    "Cascade.TreeFamily.Tree.fieldEq_cut",
+    "Research.B002.fieldEq_cut_of_cut_image"
+   ]
+  },
+  "S-a3bf9ce9a3bb5a8b": {
+   "class": "duplicate_statement",
+   "status": "justified-difference",
+   "members": [
+    "Cascade.TreeFamily.Tree.amalg_at",
+    "Research.B002.amalg_at_of_cut_image_at"
+   ]
+  },
+  "S-acbe9db2e39b7fd1": {
+   "class": "duplicate_statement",
+   "status": "justified-difference",
+   "members": [
+    "Audit.aliasAgree",
+    "Audit.opaqueAgree",
+    "Cascade.Answer.mentioned_agree"
+   ]
+  },
+  "O-5dc5b18da80b2be6": {
+   "class": "duplicate_statement_reordered",
+   "status": "justified-difference",
+   "members": [
+    "A003.CoParticipation.cov_left",
+    "A003.CoParticipation.cov_right"
+   ]
+  },
+  "O-65f4ffef1f90a4ce": {
+   "class": "duplicate_statement_reordered",
+   "status": "justified-difference",
+   "members": [
+    "Cascade.Abstraction.zoom_exact",
+    "Cascade.Relational.zoom_exact_via_exchange"
+   ]
+  },
+  "E-40c420988871a1ac": {
+   "class": "equivalence_proof",
+   "status": "justified-difference",
+   "members": [
+    "Cascade.Assembly.LocalAmalg",
+    "CriticB001.Loc"
+   ]
+  },
+  "E-a818ba372faaacb9": {
+   "class": "equivalence_proof",
+   "status": "justified-difference",
+   "members": [
+    "Combined.Public.prepareW",
+    "Prep.prepare"
+   ]
+  },
+  "E-b57c907fd75e3213": {
+   "class": "equivalence_proof",
+   "status": "foundation",
+   "members": [
+    "Ops.Costed.foldlC",
+    "Ops.Costed.foldlCImpl"
+   ]
+  },
+  "E-f91b36ea97c85db4": {
+   "class": "equivalence_proof",
+   "status": "justified-difference",
+   "members": [
+    "Cascade.Assembly.LocalAmalg",
+    "Cascade.Assembly.Amalg"
+   ]
+  },
+  "G-d04aa6e9f80a8e78": {
+   "class": "special_case",
+   "status": "justified-difference",
+   "members": [
+    "Form.Joint.JInput.SameOut.symm",
+    "Form.Joint.JInput.SameOut.trans"
+   ]
+  },
+  "G-e705019b6fea8421": {
+   "class": "special_case",
+   "status": "justified-difference",
+   "members": [
+    "B004.Progress.UpGrows.mem",
+    "B004.Progress.UpGrows.mem_of_not_acq"
+   ]
+  }
+ }
+}

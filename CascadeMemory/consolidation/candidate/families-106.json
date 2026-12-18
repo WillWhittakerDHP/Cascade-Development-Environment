@@ -1,0 +1,1833 @@
+{
+ "totals": {
+  "disappeared": 102,
+  "stands": 2,
+  "shrunk": 2
+ },
+ "families": [
+  {
+   "id": "A-3e229f110920d934",
+   "class": "alias_definition",
+   "was": [
+    "Form.JointDemo.qT",
+    "Form.TypedChecks.q"
+   ],
+   "outcome": "disappeared",
+   "members_gone": [
+    "Form.JointDemo.qT"
+   ],
+   "members_alive": [
+    "Form.TypedChecks.q"
+   ],
+   "same_id_members_now": null,
+   "other_families_relating_members": []
+  },
+  {
+   "id": "A-54d2998e7f4551db",
+   "class": "alias_definition",
+   "was": [
+    "Form.Pres.countObs",
+    "Form.Pres.TwoLeaves"
+   ],
+   "outcome": "disappeared",
+   "members_gone": [
+    "Form.Pres.countObs"
+   ],
+   "members_alive": [
+    "Form.Pres.TwoLeaves"
+   ],
+   "same_id_members_now": null,
+   "other_families_relating_members": []
+  },
+  {
+   "id": "A-60b7411a8202b358",
+   "class": "alias_definition",
+   "was": [
+    "Cascade.Examples.Inference.O0",
+    "Inquiry.Examples.O0"
+   ],
+   "outcome": "disappeared",
+   "members_gone": [
+    "Cascade.Examples.Inference.O0"
+   ],
+   "members_alive": [
+    "Inquiry.Examples.O0"
+   ],
+   "same_id_members_now": null,
+   "other_families_relating_members": []
+  },
+  {
+   "id": "A-8778e176d595d686",
+   "class": "alias_definition",
+   "was": [
+    "Cascade.Sufficiency.imgAdmit",
+    "Cascade.Sufficiency.upperS"
+   ],
+   "outcome": "disappeared",
+   "members_gone": [
+    "Cascade.Sufficiency.imgAdmit"
+   ],
+   "members_alive": [
+    "Cascade.Sufficiency.upperS"
+   ],
+   "same_id_members_now": null,
+   "other_families_relating_members": []
+  },
+  {
+   "id": "A-9308c7deb43a861d",
+   "class": "alias_definition",
+   "was": [
+    "Form.Pres.TwoLoops.G₁",
+    "Form.Pres.OneHolder.G₁"
+   ],
+   "outcome": "disappeared",
+   "members_gone": [
+    "Form.Pres.TwoLoops.G₁"
+   ],
+   "members_alive": [
+    "Form.Pres.OneHolder.G₁"
+   ],
+   "same_id_members_now": null,
+   "other_families_relating_members": []
+  },
+  {
+   "id": "A-982412f7dffb589c",
+   "class": "alias_definition",
+   "was": [
+    "Cascade.Answer.Examples.Pd",
+    "Form.ContractChecks.Pd"
+   ],
+   "outcome": "disappeared",
+   "members_gone": [
+    "Cascade.Answer.Examples.Pd"
+   ],
+   "members_alive": [
+    "Form.ContractChecks.Pd"
+   ],
+   "same_id_members_now": null,
+   "other_families_relating_members": []
+  },
+  {
+   "id": "A-b349b4216545bf2c",
+   "class": "alias_definition",
+   "was": [
+    "Form.Demo.PA",
+    "Form.TypedDemo.O"
+   ],
+   "outcome": "disappeared",
+   "members_gone": [
+    "Form.TypedDemo.O"
+   ],
+   "members_alive": [
+    "Form.Demo.PA"
+   ],
+   "same_id_members_now": null,
+   "other_families_relating_members": []
+  },
+  {
+   "id": "A-ce1f2ea507122fde",
+   "class": "alias_definition",
+   "was": [
+    "Ops.sizeSel",
+    "Reduce.choosePlan"
+   ],
+   "outcome": "disappeared",
+   "members_gone": [
+    "Ops.sizeSel"
+   ],
+   "members_alive": [
+    "Reduce.choosePlan"
+   ],
+   "same_id_members_now": null,
+   "other_families_relating_members": []
+  },
+  {
+   "id": "C-79691348909a1612",
+   "class": "converse_implications",
+   "was": [
+    "Cascade.Answer.Readings.Space.verdict_congr",
+    "Cascade.Answer.Readings.Space.field_eq_of_verdict_eq"
+   ],
+   "outcome": "disappeared",
+   "members_gone": [
+    "Cascade.Answer.Readings.Space.verdict_congr",
+    "Cascade.Answer.Readings.Space.field_eq_of_verdict_eq"
+   ],
+   "members_alive": [],
+   "same_id_members_now": null,
+   "other_families_relating_members": []
+  },
+  {
+   "id": "C-ab9d6659d7c47b6a",
+   "class": "converse_implications",
+   "was": [
+    "Cascade.FinHigraph.acyclic_of_check",
+    "Cascade.FinHigraph.check_of_acyclic"
+   ],
+   "outcome": "disappeared",
+   "members_gone": [
+    "Cascade.FinHigraph.acyclic_of_check",
+    "Cascade.FinHigraph.check_of_acyclic"
+   ],
+   "members_alive": [],
+   "same_id_members_now": null,
+   "other_families_relating_members": []
+  },
+  {
+   "id": "D-05d4dea506a1071e",
+   "class": "definitional_copy",
+   "was": [
+    "Cascade.FinHigraph.Separations.μgap",
+    "Cascade.FinHigraph.Separations.μedge"
+   ],
+   "outcome": "disappeared",
+   "members_gone": [
+    "Cascade.FinHigraph.Separations.μgap",
+    "Cascade.FinHigraph.Separations.μedge"
+   ],
+   "members_alive": [],
+   "same_id_members_now": null,
+   "other_families_relating_members": []
+  },
+  {
+   "id": "D-0d3520cb5adc72b3",
+   "class": "definitional_copy",
+   "was": [
+    "Cascade.Relational.comp",
+    "Organization.Lift.comp"
+   ],
+   "outcome": "disappeared",
+   "members_gone": [
+    "Organization.Lift.comp"
+   ],
+   "members_alive": [
+    "Cascade.Relational.comp"
+   ],
+   "same_id_members_now": null,
+   "other_families_relating_members": []
+  },
+  {
+   "id": "D-18a7d473d4e2066e",
+   "class": "definitional_copy",
+   "was": [
+    "Cascade.Answer.Examples.pMaybe",
+    "Cascade.Examples.Standin.pNamedMaybe"
+   ],
+   "outcome": "disappeared",
+   "members_gone": [
+    "Cascade.Answer.Examples.pMaybe"
+   ],
+   "members_alive": [
+    "Cascade.Examples.Standin.pNamedMaybe"
+   ],
+   "same_id_members_now": null,
+   "other_families_relating_members": []
+  },
+  {
+   "id": "D-20fb089f93ad0f9d",
+   "class": "definitional_copy",
+   "was": [
+    "Cascade.Examples.Inference.wN",
+    "Cascade.wNone"
+   ],
+   "outcome": "disappeared",
+   "members_gone": [
+    "Cascade.Examples.Inference.wN"
+   ],
+   "members_alive": [
+    "Cascade.wNone"
+   ],
+   "same_id_members_now": null,
+   "other_families_relating_members": []
+  },
+  {
+   "id": "D-20ff62a4f091eba0",
+   "class": "definitional_copy",
+   "was": [
+    "Cascade.Examples.Inference.wBoth",
+    "Cascade.Reference.CorefOpen.W"
+   ],
+   "outcome": "disappeared",
+   "members_gone": [
+    "Cascade.Examples.Inference.wBoth"
+   ],
+   "members_alive": [
+    "Cascade.Reference.CorefOpen.W"
+   ],
+   "same_id_members_now": null,
+   "other_families_relating_members": []
+  },
+  {
+   "id": "D-2bfe7968120eefe7",
+   "class": "definitional_copy",
+   "was": [
+    "Form.Pres.Open.LocalCases.Sequence.σ",
+    "Form.Pres.Open.LocalCases.Remote.σ",
+    "Form.Pres.Open.LocalCases.Incompatible.σ"
+   ],
+   "outcome": "disappeared",
+   "members_gone": [
+    "Form.Pres.Open.LocalCases.Remote.σ",
+    "Form.Pres.Open.LocalCases.Incompatible.σ"
+   ],
+   "members_alive": [
+    "Form.Pres.Open.LocalCases.Sequence.σ"
+   ],
+   "same_id_members_now": null,
+   "other_families_relating_members": []
+  },
+  {
+   "id": "D-397fb97be9918b2b",
+   "class": "definitional_copy",
+   "was": [
+    "Cascade.Examples.Standin.ed",
+    "Cascade.Examples.Standin.Presence.ed",
+    "Combined.ge",
+    "HiddenRoute.Exact.Examples.ge"
+   ],
+   "outcome": "disappeared",
+   "members_gone": [
+    "Cascade.Examples.Standin.ed",
+    "Cascade.Examples.Standin.Presence.ed",
+    "Combined.ge",
+    "HiddenRoute.Exact.Examples.ge"
+   ],
+   "members_alive": [],
+   "same_id_members_now": null,
+   "other_families_relating_members": []
+  },
+  {
+   "id": "D-3e82a18bef5c536d",
+   "class": "definitional_copy",
+   "was": [
+    "Cascade.Examples.Alternatives.d0",
+    "Inquiry.Examples.d0"
+   ],
+   "outcome": "disappeared",
+   "members_gone": [
+    "Cascade.Examples.Alternatives.d0"
+   ],
+   "members_alive": [
+    "Inquiry.Examples.d0"
+   ],
+   "same_id_members_now": null,
+   "other_families_relating_members": []
+  },
+  {
+   "id": "D-3fae52abb00a0c44",
+   "class": "definitional_copy",
+   "was": [
+    "Cascade.Abstraction.fRoomAir",
+    "Cascade.Abstraction.fAir"
+   ],
+   "outcome": "disappeared",
+   "members_gone": [
+    "Cascade.Abstraction.fAir"
+   ],
+   "members_alive": [
+    "Cascade.Abstraction.fRoomAir"
+   ],
+   "same_id_members_now": null,
+   "other_families_relating_members": []
+  },
+  {
+   "id": "D-40753ef5fe238a6a",
+   "class": "definitional_copy",
+   "was": [
+    "Form.JointPotentialDemo.qTT",
+    "Form.JointSlotsDemo.qTT"
+   ],
+   "outcome": "disappeared",
+   "members_gone": [
+    "Form.JointSlotsDemo.qTT"
+   ],
+   "members_alive": [
+    "Form.JointPotentialDemo.qTT"
+   ],
+   "same_id_members_now": null,
+   "other_families_relating_members": []
+  },
+  {
+   "id": "D-46166f9f78c510c4",
+   "class": "definitional_copy",
+   "was": [
+    "Cascade.Language.Examples.Incidence.sig",
+    "Organization.Language.incSig"
+   ],
+   "outcome": "disappeared",
+   "members_gone": [
+    "Organization.Language.incSig"
+   ],
+   "members_alive": [
+    "Cascade.Language.Examples.Incidence.sig"
+   ],
+   "same_id_members_now": null,
+   "other_families_relating_members": []
+  },
+  {
+   "id": "D-47d760c2c1fa0d51",
+   "class": "definitional_copy",
+   "was": [
+    "Cascade.Answer.Examples.polarOut",
+    "Cascade.Examples.SuppliedLanding.polarReply"
+   ],
+   "outcome": "disappeared",
+   "members_gone": [
+    "Cascade.Examples.SuppliedLanding.polarReply"
+   ],
+   "members_alive": [
+    "Cascade.Answer.Examples.polarOut"
+   ],
+   "same_id_members_now": null,
+   "other_families_relating_members": []
+  },
+  {
+   "id": "D-4e7cf5c1a47f8b4a",
+   "class": "definitional_copy",
+   "was": [
+    "Cascade.Language.Completions.completions",
+    "Form.LeafClaim.compFamily"
+   ],
+   "outcome": "disappeared",
+   "members_gone": [
+    "Form.LeafClaim.compFamily"
+   ],
+   "members_alive": [
+    "Cascade.Language.Completions.completions"
+   ],
+   "same_id_members_now": null,
+   "other_families_relating_members": []
+  },
+  {
+   "id": "D-5142261867d4f4dd",
+   "class": "definitional_copy",
+   "was": [
+    "Cascade.Alternatives.toPoss",
+    "Cascade.Verdict.toPoss",
+    "Cascade.Verdict.poss"
+   ],
+   "outcome": "disappeared",
+   "members_gone": [
+    "Cascade.Alternatives.toPoss",
+    "Cascade.Verdict.poss"
+   ],
+   "members_alive": [
+    "Cascade.Verdict.toPoss"
+   ],
+   "same_id_members_now": null,
+   "other_families_relating_members": []
+  },
+  {
+   "id": "D-51a4928db6bde990",
+   "class": "definitional_copy",
+   "was": [
+    "Cascade.Language.OddCycle.sig",
+    "Cascade.Language.Ray.sig"
+   ],
+   "outcome": "disappeared",
+   "members_gone": [
+    "Cascade.Language.Ray.sig"
+   ],
+   "members_alive": [
+    "Cascade.Language.OddCycle.sig"
+   ],
+   "same_id_members_now": null,
+   "other_families_relating_members": []
+  },
+  {
+   "id": "D-5465b5297464f576",
+   "class": "definitional_copy",
+   "was": [
+    "Cascade.Answer.Examples.fanOrg",
+    "Cascade.flatOrg"
+   ],
+   "outcome": "disappeared",
+   "members_gone": [
+    "Cascade.Answer.Examples.fanOrg"
+   ],
+   "members_alive": [
+    "Cascade.flatOrg"
+   ],
+   "same_id_members_now": null,
+   "other_families_relating_members": []
+  },
+  {
+   "id": "D-5e176b2b8a7f45e4",
+   "class": "definitional_copy",
+   "was": [
+    "Organization.Redescription.sw",
+    "Organization.Redescription.Gen.Licensed.sec2"
+   ],
+   "outcome": "disappeared",
+   "members_gone": [
+    "Organization.Redescription.Gen.Licensed.sec2"
+   ],
+   "members_alive": [
+    "Organization.Redescription.sw"
+   ],
+   "same_id_members_now": null,
+   "other_families_relating_members": []
+  },
+  {
+   "id": "D-5ed8689c53f820b9",
+   "class": "definitional_copy",
+   "was": [
+    "Organization.Indispensable.sOf",
+    "Organization.Integrated.sOf"
+   ],
+   "outcome": "disappeared",
+   "members_gone": [
+    "Organization.Integrated.sOf"
+   ],
+   "members_alive": [
+    "Organization.Indispensable.sOf"
+   ],
+   "same_id_members_now": null,
+   "other_families_relating_members": []
+  },
+  {
+   "id": "D-6eae1197c1b6d59c",
+   "class": "definitional_copy",
+   "was": [
+    "Cascade.Answer.Examples.linkReq",
+    "Cascade.Standin.HandoffExec.linkReq"
+   ],
+   "outcome": "disappeared",
+   "members_gone": [
+    "Cascade.Answer.Examples.linkReq"
+   ],
+   "members_alive": [
+    "Cascade.Standin.HandoffExec.linkReq"
+   ],
+   "same_id_members_now": null,
+   "other_families_relating_members": []
+  },
+  {
+   "id": "D-6ff4ee9d55bf86b6",
+   "class": "definitional_copy",
+   "was": [
+    "Form.JointSlotsDemo.qAttr",
+    "Form.JointSlotsDemo.qLabel"
+   ],
+   "outcome": "disappeared",
+   "members_gone": [
+    "Form.JointSlotsDemo.qLabel"
+   ],
+   "members_alive": [
+    "Form.JointSlotsDemo.qAttr"
+   ],
+   "same_id_members_now": null,
+   "other_families_relating_members": []
+  },
+  {
+   "id": "D-75e34ca9937cce2b",
+   "class": "definitional_copy",
+   "was": [
+    "Form.Joint.Ptriv",
+    "Form.JointSlotsDemo.Pone"
+   ],
+   "outcome": "disappeared",
+   "members_gone": [
+    "Form.Joint.Ptriv"
+   ],
+   "members_alive": [
+    "Form.JointSlotsDemo.Pone"
+   ],
+   "same_id_members_now": null,
+   "other_families_relating_members": []
+  },
+  {
+   "id": "D-767a68cec758a3f9",
+   "class": "definitional_copy",
+   "was": [
+    "Cascade.Language.Boundary.R",
+    "Cascade.Language.Examples.Implication.R"
+   ],
+   "outcome": "disappeared",
+   "members_gone": [
+    "Cascade.Language.Boundary.R"
+   ],
+   "members_alive": [
+    "Cascade.Language.Examples.Implication.R"
+   ],
+   "same_id_members_now": null,
+   "other_families_relating_members": []
+  },
+  {
+   "id": "D-7cc596d32fdd237b",
+   "class": "definitional_copy",
+   "was": [
+    "Inquiry.Examples.Ifree",
+    "Inquiry.Examples.Ileak"
+   ],
+   "outcome": "disappeared",
+   "members_gone": [
+    "Inquiry.Examples.Ileak"
+   ],
+   "members_alive": [
+    "Inquiry.Examples.Ifree"
+   ],
+   "same_id_members_now": null,
+   "other_families_relating_members": []
+  },
+  {
+   "id": "D-847e2d8c75a08786",
+   "class": "definitional_copy",
+   "was": [
+    "Cascade.Reference.callsBelow",
+    "Inquiry.lawsBelow"
+   ],
+   "outcome": "disappeared",
+   "members_gone": [
+    "Inquiry.lawsBelow"
+   ],
+   "members_alive": [
+    "Cascade.Reference.callsBelow"
+   ],
+   "same_id_members_now": null,
+   "other_families_relating_members": []
+  },
+  {
+   "id": "D-a6e45e23963c4318",
+   "class": "definitional_copy",
+   "was": [
+    "Cascade.Answer.Examples.gValve",
+    "Combined.gOn",
+    "Combined.gG'",
+    "Ops.gG"
+   ],
+   "outcome": "disappeared",
+   "members_gone": [
+    "Cascade.Answer.Examples.gValve",
+    "Combined.gOn",
+    "Combined.gG'"
+   ],
+   "members_alive": [
+    "Ops.gG"
+   ],
+   "same_id_members_now": null,
+   "other_families_relating_members": []
+  },
+  {
+   "id": "D-af393ae86c9bd45b",
+   "class": "definitional_copy",
+   "was": [
+    "Cascade.Language.Examples.Incidence.Srt",
+    "Organization.Language.IncSort"
+   ],
+   "outcome": "disappeared",
+   "members_gone": [
+    "Organization.Language.IncSort"
+   ],
+   "members_alive": [
+    "Cascade.Language.Examples.Incidence.Srt"
+   ],
+   "same_id_members_now": null,
+   "other_families_relating_members": []
+  },
+  {
+   "id": "D-b5d62226069b7312",
+   "class": "definitional_copy",
+   "was": [
+    "Cascade.Org.atomicPairs",
+    "Combined.Public.atomB"
+   ],
+   "outcome": "disappeared",
+   "members_gone": [
+    "Combined.Public.atomB"
+   ],
+   "members_alive": [
+    "Cascade.Org.atomicPairs"
+   ],
+   "same_id_members_now": null,
+   "other_families_relating_members": []
+  },
+  {
+   "id": "D-bd9cdcc2e384e759",
+   "class": "definitional_copy",
+   "was": [
+    "Organization.Incidence.dual",
+    "Organization.Lift.conv"
+   ],
+   "outcome": "disappeared",
+   "members_gone": [
+    "Organization.Lift.conv"
+   ],
+   "members_alive": [
+    "Organization.Incidence.dual"
+   ],
+   "same_id_members_now": null,
+   "other_families_relating_members": []
+  },
+  {
+   "id": "D-c00edb89da598108",
+   "class": "definitional_copy",
+   "was": [
+    "Combined.W0",
+    "Reduce.worldAny",
+    "Critic.B1A01.Wm"
+   ],
+   "outcome": "disappeared",
+   "members_gone": [
+    "Combined.W0",
+    "Reduce.worldAny",
+    "Critic.B1A01.Wm"
+   ],
+   "members_alive": [],
+   "same_id_members_now": null,
+   "other_families_relating_members": []
+  },
+  {
+   "id": "D-c416b546e32aa0d1",
+   "class": "definitional_copy",
+   "was": [
+    "Combined.gSize",
+    "Prep.Gate.gsize"
+   ],
+   "outcome": "disappeared",
+   "members_gone": [
+    "Combined.gSize"
+   ],
+   "members_alive": [
+    "Prep.Gate.gsize"
+   ],
+   "same_id_members_now": null,
+   "other_families_relating_members": []
+  },
+  {
+   "id": "D-c6fab7c0aaabe511",
+   "class": "definitional_copy",
+   "was": [
+    "Form.Pres.Open.Straddle.σ",
+    "Form.Pres.Open.LocalCases.Straddle.σ"
+   ],
+   "outcome": "disappeared",
+   "members_gone": [
+    "Form.Pres.Open.LocalCases.Straddle.σ"
+   ],
+   "members_alive": [
+    "Form.Pres.Open.Straddle.σ"
+   ],
+   "same_id_members_now": null,
+   "other_families_relating_members": []
+  },
+  {
+   "id": "D-cef5e0d1670456c0",
+   "class": "definitional_copy",
+   "was": [
+    "Cascade.Answer.Examples.wSplice",
+    "Ops.wTri"
+   ],
+   "outcome": "disappeared",
+   "members_gone": [
+    "Cascade.Answer.Examples.wSplice"
+   ],
+   "members_alive": [
+    "Ops.wTri"
+   ],
+   "same_id_members_now": null,
+   "other_families_relating_members": []
+  },
+  {
+   "id": "D-d2958cc03b4ddc84",
+   "class": "definitional_copy",
+   "was": [
+    "Cascade.Reference.corefA",
+    "Cascade.corefIn"
+   ],
+   "outcome": "disappeared",
+   "members_gone": [
+    "Cascade.corefIn"
+   ],
+   "members_alive": [
+    "Cascade.Reference.corefA"
+   ],
+   "same_id_members_now": null,
+   "other_families_relating_members": []
+  },
+  {
+   "id": "D-da920da7336baaa2",
+   "class": "definitional_copy",
+   "was": [
+    "Cascade.Language.Examples.Incidence.Sym",
+    "Organization.Language.IncRel"
+   ],
+   "outcome": "disappeared",
+   "members_gone": [
+    "Organization.Language.IncRel"
+   ],
+   "members_alive": [
+    "Cascade.Language.Examples.Incidence.Sym"
+   ],
+   "same_id_members_now": null,
+   "other_families_relating_members": []
+  },
+  {
+   "id": "D-e52d7c1c40001804",
+   "class": "definitional_copy",
+   "was": [
+    "Cascade.Alternatives.withOrg",
+    "Cascade.Input.withOrg"
+   ],
+   "outcome": "disappeared",
+   "members_gone": [
+    "Cascade.Alternatives.withOrg"
+   ],
+   "members_alive": [
+    "Cascade.Input.withOrg"
+   ],
+   "same_id_members_now": null,
+   "other_families_relating_members": []
+  },
+  {
+   "id": "D-ea864cbb3c8231bb",
+   "class": "definitional_copy",
+   "was": [
+    "Cascade.Language.Boundary.S",
+    "Cascade.Language.Examples.Implication.S"
+   ],
+   "outcome": "disappeared",
+   "members_gone": [
+    "Cascade.Language.Boundary.S"
+   ],
+   "members_alive": [
+    "Cascade.Language.Examples.Implication.S"
+   ],
+   "same_id_members_now": null,
+   "other_families_relating_members": []
+  },
+  {
+   "id": "D-fc4e78a3ee163fb8",
+   "class": "definitional_copy",
+   "was": [
+    "Form.JointDemo.TA",
+    "Form.JointDemo.EA"
+   ],
+   "outcome": "disappeared",
+   "members_gone": [
+    "Form.JointDemo.EA"
+   ],
+   "members_alive": [
+    "Form.JointDemo.TA"
+   ],
+   "same_id_members_now": null,
+   "other_families_relating_members": []
+  },
+  {
+   "id": "D-fc9e8ec72f01f5be",
+   "class": "definitional_copy",
+   "was": [
+    "Cascade.Language.Examples.Implication.OneSided.V",
+    "Cascade.Language.Examples.Implication.Crossing.V"
+   ],
+   "outcome": "disappeared",
+   "members_gone": [
+    "Cascade.Language.Examples.Implication.Crossing.V"
+   ],
+   "members_alive": [
+    "Cascade.Language.Examples.Implication.OneSided.V"
+   ],
+   "same_id_members_now": null,
+   "other_families_relating_members": []
+  },
+  {
+   "id": "S-05ce87d36e8fcdcb",
+   "class": "duplicate_statement",
+   "was": [
+    "Cascade.Reference.reportHolds_strict_imp_ifDenotes",
+    "Cascade.strict_imp_ifDenotes"
+   ],
+   "outcome": "disappeared",
+   "members_gone": [
+    "Cascade.strict_imp_ifDenotes"
+   ],
+   "members_alive": [
+    "Cascade.Reference.reportHolds_strict_imp_ifDenotes"
+   ],
+   "same_id_members_now": null,
+   "other_families_relating_members": []
+  },
+  {
+   "id": "S-0ad8ff57a4c2c921",
+   "class": "duplicate_statement",
+   "was": [
+    "Cascade.Examples.Supplied.verdictOver_of",
+    "Cascade.Examples.SuppliedLanding.verdictOver_of"
+   ],
+   "outcome": "disappeared",
+   "members_gone": [
+    "Cascade.Examples.SuppliedLanding.verdictOver_of"
+   ],
+   "members_alive": [
+    "Cascade.Examples.Supplied.verdictOver_of"
+   ],
+   "same_id_members_now": null,
+   "other_families_relating_members": []
+  },
+  {
+   "id": "S-1565f25609b0b867",
+   "class": "duplicate_statement",
+   "was": [
+    "Combined.raw_view_any_context",
+    "Combined.tcone_settle_absorb"
+   ],
+   "outcome": "disappeared",
+   "members_gone": [
+    "Combined.raw_view_any_context"
+   ],
+   "members_alive": [
+    "Combined.tcone_settle_absorb"
+   ],
+   "same_id_members_now": null,
+   "other_families_relating_members": []
+  },
+  {
+   "id": "S-26abfe9970ba82e7",
+   "class": "duplicate_statement",
+   "was": [
+    "_private.Cascade.FinHigraph.0.Cascade.FinHigraph.foldr_max_ge",
+    "Combined.Public.foldr_max_ge'"
+   ],
+   "outcome": "disappeared",
+   "members_gone": [
+    "_private.Cascade.FinHigraph.0.Cascade.FinHigraph.foldr_max_ge",
+    "Combined.Public.foldr_max_ge'"
+   ],
+   "members_alive": [],
+   "same_id_members_now": null,
+   "other_families_relating_members": []
+  },
+  {
+   "id": "S-4bf649fde32b7767",
+   "class": "duplicate_statement",
+   "was": [
+    "Cascade.Alternatives.toPoss_ofPoss",
+    "Cascade.Verdict.toPoss_ofPoss",
+    "Inquiry.poss_ofPoss"
+   ],
+   "outcome": "disappeared",
+   "members_gone": [
+    "Cascade.Alternatives.toPoss_ofPoss",
+    "Inquiry.poss_ofPoss"
+   ],
+   "members_alive": [
+    "Cascade.Verdict.toPoss_ofPoss"
+   ],
+   "same_id_members_now": null,
+   "other_families_relating_members": []
+  },
+  {
+   "id": "S-5608afdabbc199c1",
+   "class": "duplicate_statement",
+   "was": [
+    "Cascade.Reference.corefA_refl_iff",
+    "Cascade.corefIn_refl_iff"
+   ],
+   "outcome": "disappeared",
+   "members_gone": [
+    "Cascade.corefIn_refl_iff"
+   ],
+   "members_alive": [
+    "Cascade.Reference.corefA_refl_iff"
+   ],
+   "same_id_members_now": null,
+   "other_families_relating_members": []
+  },
+  {
+   "id": "S-5875efc1ad84fb0a",
+   "class": "duplicate_statement",
+   "was": [
+    "Cascade.Reference.reportHolds_ifDenotes_not_strict",
+    "Cascade.ifDenotes_not_strict"
+   ],
+   "outcome": "disappeared",
+   "members_gone": [
+    "Cascade.ifDenotes_not_strict"
+   ],
+   "members_alive": [
+    "Cascade.Reference.reportHolds_ifDenotes_not_strict"
+   ],
+   "same_id_members_now": null,
+   "other_families_relating_members": []
+  },
+  {
+   "id": "S-5d0c6d84ebe209ba",
+   "class": "duplicate_statement",
+   "was": [
+    "Cascade.Answer.Field.union",
+    "Cascade.Supply.introduce_field"
+   ],
+   "outcome": "disappeared",
+   "members_gone": [
+    "Cascade.Supply.introduce_field"
+   ],
+   "members_alive": [
+    "Cascade.Answer.Field.union"
+   ],
+   "same_id_members_now": null,
+   "other_families_relating_members": []
+  },
+  {
+   "id": "S-78d8a43433edfa8c",
+   "class": "duplicate_statement",
+   "was": [
+    "Form.Joint.JInput.jholdsS_congr_insts",
+    "Form.Joint.JInput.jholdsS_local"
+   ],
+   "outcome": "disappeared",
+   "members_gone": [
+    "Form.Joint.JInput.jholdsS_local"
+   ],
+   "members_alive": [
+    "Form.Joint.JInput.jholdsS_congr_insts"
+   ],
+   "same_id_members_now": null,
+   "other_families_relating_members": []
+  },
+  {
+   "id": "S-8d5f07343ff965f0",
+   "class": "duplicate_statement",
+   "was": [
+    "Cascade.Standin.HandoffExec.bottom_mem",
+    "Cascade.Standin.mid_mem"
+   ],
+   "outcome": "disappeared",
+   "members_gone": [
+    "Cascade.Standin.HandoffExec.bottom_mem"
+   ],
+   "members_alive": [
+    "Cascade.Standin.mid_mem"
+   ],
+   "same_id_members_now": null,
+   "other_families_relating_members": []
+  },
+  {
+   "id": "S-9eb1709e0532094b",
+   "class": "duplicate_statement",
+   "was": [
+    "Cascade.Alternatives.has_join",
+    "Cascade.Poss.has_join"
+   ],
+   "outcome": "disappeared",
+   "members_gone": [
+    "Cascade.Alternatives.has_join"
+   ],
+   "members_alive": [
+    "Cascade.Poss.has_join"
+   ],
+   "same_id_members_now": null,
+   "other_families_relating_members": []
+  },
+  {
+   "id": "S-a5cdc97aed455a8d",
+   "class": "duplicate_statement",
+   "was": [
+    "Cascade.Answer.Field.eq_iff_forall",
+    "Cascade.Approximation.settled_all_iff"
+   ],
+   "outcome": "disappeared",
+   "members_gone": [
+    "Cascade.Approximation.settled_all_iff"
+   ],
+   "members_alive": [
+    "Cascade.Answer.Field.eq_iff_forall"
+   ],
+   "same_id_members_now": null,
+   "other_families_relating_members": []
+  },
+  {
+   "id": "S-b51f22545c0b5cc8",
+   "class": "duplicate_statement",
+   "was": [
+    "Cascade.Reference.corefA_symm",
+    "Cascade.corefIn_symm"
+   ],
+   "outcome": "disappeared",
+   "members_gone": [
+    "Cascade.corefIn_symm"
+   ],
+   "members_alive": [
+    "Cascade.Reference.corefA_symm"
+   ],
+   "same_id_members_now": null,
+   "other_families_relating_members": []
+  },
+  {
+   "id": "S-c29b6fba7ea4ecef",
+   "class": "duplicate_statement",
+   "was": [
+    "Cascade.Reference.corefA_trans",
+    "Cascade.corefIn_trans"
+   ],
+   "outcome": "disappeared",
+   "members_gone": [
+    "Cascade.corefIn_trans"
+   ],
+   "members_alive": [
+    "Cascade.Reference.corefA_trans"
+   ],
+   "same_id_members_now": null,
+   "other_families_relating_members": []
+  },
+  {
+   "id": "S-d236a47cbe8adf51",
+   "class": "duplicate_statement",
+   "was": [
+    "Cascade.Examples.Supplied.verdict_of",
+    "Cascade.Examples.SuppliedLanding.verdict_of"
+   ],
+   "outcome": "disappeared",
+   "members_gone": [
+    "Cascade.Examples.SuppliedLanding.verdict_of"
+   ],
+   "members_alive": [
+    "Cascade.Examples.Supplied.verdict_of"
+   ],
+   "same_id_members_now": null,
+   "other_families_relating_members": []
+  },
+  {
+   "id": "S-d53b53dc431d7492",
+   "class": "duplicate_statement",
+   "was": [
+    "Cascade.Standin.HandoffExec.top_mem",
+    "Cascade.Standin.top_mem"
+   ],
+   "outcome": "disappeared",
+   "members_gone": [
+    "Cascade.Standin.HandoffExec.top_mem"
+   ],
+   "members_alive": [
+    "Cascade.Standin.top_mem"
+   ],
+   "same_id_members_now": null,
+   "other_families_relating_members": []
+  },
+  {
+   "id": "B-19c6ab552ed2610c",
+   "class": "duplicate_statement_loose",
+   "was": [
+    "Form.Pres.len_le_foldr_max",
+    "Organization.CellGen.le_foldr_max"
+   ],
+   "outcome": "disappeared",
+   "members_gone": [
+    "Form.Pres.len_le_foldr_max",
+    "Organization.CellGen.le_foldr_max"
+   ],
+   "members_alive": [],
+   "same_id_members_now": null,
+   "other_families_relating_members": []
+  },
+  {
+   "id": "B-699a692ce97e4091",
+   "class": "duplicate_statement_loose",
+   "was": [
+    "Cascade.Language.Completions.ans_of_ans_bot",
+    "Form.Pres.bot_ans"
+   ],
+   "outcome": "disappeared",
+   "members_gone": [
+    "Cascade.Language.Completions.ans_of_ans_bot"
+   ],
+   "members_alive": [
+    "Form.Pres.bot_ans"
+   ],
+   "same_id_members_now": null,
+   "other_families_relating_members": []
+  },
+  {
+   "id": "B-b29b0f9820cb9846",
+   "class": "duplicate_statement_loose",
+   "was": [
+    "Cascade.PriorArt.Partition.ker_le_ker_comp",
+    "Cascade.ker_le_of_factor"
+   ],
+   "outcome": "disappeared",
+   "members_gone": [
+    "Cascade.ker_le_of_factor"
+   ],
+   "members_alive": [
+    "Cascade.PriorArt.Partition.ker_le_ker_comp"
+   ],
+   "same_id_members_now": null,
+   "other_families_relating_members": []
+  },
+  {
+   "id": "B-d8f32b55a746e916",
+   "class": "duplicate_statement_loose",
+   "was": [
+    "Cascade.Relational.push_comp_eq_of_back",
+    "Organization.Correspondence.push_comp_eq_of_back_via_graph"
+   ],
+   "outcome": "disappeared",
+   "members_gone": [
+    "Organization.Correspondence.push_comp_eq_of_back_via_graph"
+   ],
+   "members_alive": [
+    "Cascade.Relational.push_comp_eq_of_back"
+   ],
+   "same_id_members_now": null,
+   "other_families_relating_members": []
+  },
+  {
+   "id": "O-8974c357d0074371",
+   "class": "duplicate_statement_reordered",
+   "was": [
+    "Form.length_flatMap_le",
+    "Prep.length_flatMap_le"
+   ],
+   "outcome": "disappeared",
+   "members_gone": [
+    "Form.length_flatMap_le",
+    "Prep.length_flatMap_le"
+   ],
+   "members_alive": [],
+   "same_id_members_now": null,
+   "other_families_relating_members": []
+  },
+  {
+   "id": "O-8caec052f18b37b9",
+   "class": "duplicate_statement_reordered",
+   "was": [
+    "Form.Pres.getD_in",
+    "Organization.CellGen.getD_eq'"
+   ],
+   "outcome": "disappeared",
+   "members_gone": [
+    "Form.Pres.getD_in",
+    "Organization.CellGen.getD_eq'"
+   ],
+   "members_alive": [],
+   "same_id_members_now": null,
+   "other_families_relating_members": []
+  },
+  {
+   "id": "F-dd708a03f9312226",
+   "class": "duplicate_statement_swapped",
+   "was": [
+    "Cascade.Agreement.image_eq_iff_fields",
+    "Cascade.Approximation.settled_language_iff"
+   ],
+   "outcome": "disappeared",
+   "members_gone": [
+    "Cascade.Approximation.settled_language_iff"
+   ],
+   "members_alive": [
+    "Cascade.Agreement.image_eq_iff_fields"
+   ],
+   "same_id_members_now": null,
+   "other_families_relating_members": []
+  },
+  {
+   "id": "E-021f805225de6b8f",
+   "class": "equivalence_proof",
+   "was": [
+    "Cascade.Assembly.Amalg",
+    "B001.Local.LocalAmalg"
+   ],
+   "outcome": "disappeared",
+   "members_gone": [
+    "B001.Local.LocalAmalg"
+   ],
+   "members_alive": [
+    "Cascade.Assembly.Amalg"
+   ],
+   "same_id_members_now": null,
+   "other_families_relating_members": []
+  },
+  {
+   "id": "E-0cd7a2895d5308e0",
+   "class": "equivalence_proof",
+   "was": [
+    "Form.Joint.JInput.jVerdictM",
+    "Form.Joint.JInput.jVerdict"
+   ],
+   "outcome": "disappeared",
+   "members_gone": [
+    "Form.Joint.JInput.jVerdictM"
+   ],
+   "members_alive": [
+    "Form.Joint.JInput.jVerdict"
+   ],
+   "same_id_members_now": null,
+   "other_families_relating_members": []
+  },
+  {
+   "id": "E-11e2485ed7dc8012",
+   "class": "equivalence_proof",
+   "was": [
+    "Form.Joint.JInput.Within",
+    "Form.Joint.JInput.WithinAll"
+   ],
+   "outcome": "disappeared",
+   "members_gone": [
+    "Form.Joint.JInput.WithinAll"
+   ],
+   "members_alive": [
+    "Form.Joint.JInput.Within"
+   ],
+   "same_id_members_now": null,
+   "other_families_relating_members": []
+  },
+  {
+   "id": "E-1598e115147b8c64",
+   "class": "equivalence_proof",
+   "was": [
+    "Form.Joint.JInput.CRAdequate",
+    "Form.Joint.JInput.ListedAdequate"
+   ],
+   "outcome": "disappeared",
+   "members_gone": [
+    "Form.Joint.JInput.CRAdequate",
+    "Form.Joint.JInput.ListedAdequate"
+   ],
+   "members_alive": [],
+   "same_id_members_now": null,
+   "other_families_relating_members": []
+  },
+  {
+   "id": "E-2afe8830dd8a8689",
+   "class": "equivalence_proof",
+   "was": [
+    "Cascade.Answer.globalGuard",
+    "Cascade.Answer.globalGuardFast"
+   ],
+   "outcome": "stands",
+   "members_gone": [],
+   "members_alive": [
+    "Cascade.Answer.globalGuard",
+    "Cascade.Answer.globalGuardFast"
+   ],
+   "same_id_members_now": [
+    "Cascade.Answer.globalGuard",
+    "Cascade.Answer.globalGuardFast"
+   ],
+   "other_families_relating_members": []
+  },
+  {
+   "id": "E-2bc2e4a8a508ad3d",
+   "class": "equivalence_proof",
+   "was": [
+    "Cascade.Answer.tmDesc",
+    "Cascade.Tm.eval"
+   ],
+   "outcome": "disappeared",
+   "members_gone": [
+    "Cascade.Answer.tmDesc"
+   ],
+   "members_alive": [
+    "Cascade.Tm.eval"
+   ],
+   "same_id_members_now": null,
+   "other_families_relating_members": []
+  },
+  {
+   "id": "E-5c8a05f5f20ad638",
+   "class": "equivalence_proof",
+   "was": [
+    "Combined.gSize",
+    "Prep.Gate.gsize"
+   ],
+   "outcome": "disappeared",
+   "members_gone": [
+    "Combined.gSize"
+   ],
+   "members_alive": [
+    "Prep.Gate.gsize"
+   ],
+   "same_id_members_now": null,
+   "other_families_relating_members": []
+  },
+  {
+   "id": "E-5fce42ecd00e0f70",
+   "class": "equivalence_proof",
+   "was": [
+    "Cascade.Relational.comp",
+    "Cascade.Relational.viaValue",
+    "Organization.Lift.comp"
+   ],
+   "outcome": "shrunk",
+   "members_gone": [
+    "Organization.Lift.comp"
+   ],
+   "members_alive": [
+    "Cascade.Relational.comp",
+    "Cascade.Relational.viaValue"
+   ],
+   "same_id_members_now": [
+    "Cascade.Relational.comp",
+    "Cascade.Relational.viaValue"
+   ],
+   "other_families_relating_members": []
+  },
+  {
+   "id": "E-650d5c9340d64c36",
+   "class": "equivalence_proof",
+   "was": [
+    "Combined.Public.foldP",
+    "Ops.Costed.foldlC"
+   ],
+   "outcome": "disappeared",
+   "members_gone": [
+    "Combined.Public.foldP"
+   ],
+   "members_alive": [
+    "Ops.Costed.foldlC"
+   ],
+   "same_id_members_now": null,
+   "other_families_relating_members": []
+  },
+  {
+   "id": "E-84f3a01ac39c1716",
+   "class": "equivalence_proof",
+   "was": [
+    "Cascade.Abstraction.zoomRel",
+    "Cascade.Relational.push"
+   ],
+   "outcome": "disappeared",
+   "members_gone": [
+    "Cascade.Abstraction.zoomRel"
+   ],
+   "members_alive": [
+    "Cascade.Relational.push"
+   ],
+   "same_id_members_now": null,
+   "other_families_relating_members": []
+  },
+  {
+   "id": "E-8bab88ee1ea1b02d",
+   "class": "equivalence_proof",
+   "was": [
+    "Form.Pres.Open.Split.askWith",
+    "Form.Pres.Open.Split.askLocal"
+   ],
+   "outcome": "disappeared",
+   "members_gone": [
+    "Form.Pres.Open.Split.askWith"
+   ],
+   "members_alive": [
+    "Form.Pres.Open.Split.askLocal"
+   ],
+   "same_id_members_now": null,
+   "other_families_relating_members": []
+  },
+  {
+   "id": "E-ad5fe461ea8834ad",
+   "class": "equivalence_proof",
+   "was": [
+    "Cascade.Language.Implication.upper",
+    "Cascade.Language.extreme"
+   ],
+   "outcome": "disappeared",
+   "members_gone": [
+    "Cascade.Language.Implication.upper"
+   ],
+   "members_alive": [
+    "Cascade.Language.extreme"
+   ],
+   "same_id_members_now": null,
+   "other_families_relating_members": []
+  },
+  {
+   "id": "E-b51d7d5eda0c13dd",
+   "class": "equivalence_proof",
+   "was": [
+    "Cascade.Assembly.EqRep",
+    "Cascade.Assembly.Difunctional"
+   ],
+   "outcome": "disappeared",
+   "members_gone": [
+    "Cascade.Assembly.EqRep"
+   ],
+   "members_alive": [
+    "Cascade.Assembly.Difunctional"
+   ],
+   "same_id_members_now": null,
+   "other_families_relating_members": []
+  },
+  {
+   "id": "E-bf69778233e273d7",
+   "class": "equivalence_proof",
+   "was": [
+    "Cascade.Standin.answerAtCandidates",
+    "Cascade.Standin.answerAt"
+   ],
+   "outcome": "disappeared",
+   "members_gone": [
+    "Cascade.Standin.answerAtCandidates"
+   ],
+   "members_alive": [
+    "Cascade.Standin.answerAt"
+   ],
+   "same_id_members_now": null,
+   "other_families_relating_members": []
+  },
+  {
+   "id": "E-cce5e8d8418108e1",
+   "class": "equivalence_proof",
+   "was": [
+    "Form.Joint.JInput.JAdm",
+    "Form.Joint.JInput.Base"
+   ],
+   "outcome": "disappeared",
+   "members_gone": [],
+   "members_alive": [
+    "Form.Joint.JInput.JAdm",
+    "Form.Joint.JInput.Base"
+   ],
+   "same_id_members_now": null,
+   "other_families_relating_members": []
+  },
+  {
+   "id": "E-d65300c366d47417",
+   "class": "equivalence_proof",
+   "was": [
+    "Organization.Integrated.ZΓ",
+    "Organization.Integrated.ZΓ'"
+   ],
+   "outcome": "disappeared",
+   "members_gone": [
+    "Organization.Integrated.ZΓ'"
+   ],
+   "members_alive": [
+    "Organization.Integrated.ZΓ"
+   ],
+   "same_id_members_now": null,
+   "other_families_relating_members": []
+  },
+  {
+   "id": "E-dba6ed97fa05c11d",
+   "class": "equivalence_proof",
+   "was": [
+    "Cascade.Org.atomicPairs",
+    "Cascade.Org.atomicFast",
+    "Combined.Public.atomB"
+   ],
+   "outcome": "shrunk",
+   "members_gone": [
+    "Combined.Public.atomB"
+   ],
+   "members_alive": [
+    "Cascade.Org.atomicPairs",
+    "Cascade.Org.atomicFast"
+   ],
+   "same_id_members_now": [
+    "Cascade.Org.atomicPairs",
+    "Cascade.Org.atomicFast"
+   ],
+   "other_families_relating_members": []
+  },
+  {
+   "id": "E-f27f38752402ceb2",
+   "class": "equivalence_proof",
+   "was": [
+    "Cascade.Input.constraintsG2",
+    "Inquiry.constraintsFast"
+   ],
+   "outcome": "stands",
+   "members_gone": [],
+   "members_alive": [
+    "Cascade.Input.constraintsG2",
+    "Inquiry.constraintsFast"
+   ],
+   "same_id_members_now": [
+    "Cascade.Input.constraintsG2",
+    "Inquiry.constraintsFast"
+   ],
+   "other_families_relating_members": []
+  },
+  {
+   "id": "E-fb58f57b3b6674f7",
+   "class": "equivalence_proof",
+   "was": [
+    "Form.Pres.AHolds",
+    "Form.Pres.SHolds"
+   ],
+   "outcome": "disappeared",
+   "members_gone": [
+    "Form.Pres.SHolds"
+   ],
+   "members_alive": [
+    "Form.Pres.AHolds"
+   ],
+   "same_id_members_now": null,
+   "other_families_relating_members": []
+  },
+  {
+   "id": "H-026d49d8e02fe312",
+   "class": "half_of_iff",
+   "was": [
+    "Organization.Occurrence.walk_swap",
+    "Organization.Occurrence.walk_swap_iff"
+   ],
+   "outcome": "disappeared",
+   "members_gone": [
+    "Organization.Occurrence.walk_swap"
+   ],
+   "members_alive": [
+    "Organization.Occurrence.walk_swap_iff"
+   ],
+   "same_id_members_now": null,
+   "other_families_relating_members": []
+  },
+  {
+   "id": "H-2de26b73f3db64f9",
+   "class": "half_of_iff",
+   "was": [
+    "Ops.report_exact",
+    "Reduce.litsOfReport_sound"
+   ],
+   "outcome": "disappeared",
+   "members_gone": [
+    "Ops.report_exact",
+    "Reduce.litsOfReport_sound"
+   ],
+   "members_alive": [],
+   "same_id_members_now": null,
+   "other_families_relating_members": []
+  },
+  {
+   "id": "H-332332bec8c50a64",
+   "class": "half_of_iff",
+   "was": [
+    "Cascade.FinHigraph.check_of_acyclic",
+    "Cascade.FinHigraph.acyclicCheck_iff"
+   ],
+   "outcome": "disappeared",
+   "members_gone": [
+    "Cascade.FinHigraph.check_of_acyclic"
+   ],
+   "members_alive": [
+    "Cascade.FinHigraph.acyclicCheck_iff"
+   ],
+   "same_id_members_now": null,
+   "other_families_relating_members": []
+  },
+  {
+   "id": "H-514573f1f368e39f",
+   "class": "half_of_iff",
+   "was": [
+    "Combined.uwalk_rev",
+    "Combined.uwalk_rev_iff"
+   ],
+   "outcome": "disappeared",
+   "members_gone": [
+    "Combined.uwalk_rev"
+   ],
+   "members_alive": [
+    "Combined.uwalk_rev_iff"
+   ],
+   "same_id_members_now": null,
+   "other_families_relating_members": []
+  },
+  {
+   "id": "H-5b7c8e332f5520a0",
+   "class": "half_of_iff",
+   "was": [
+    "Cascade.Answer.relationalImplication_noAdmissible",
+    "Cascade.Answer.relationalImplication_noAdmissible_iff"
+   ],
+   "outcome": "disappeared",
+   "members_gone": [
+    "Cascade.Answer.relationalImplication_noAdmissible"
+   ],
+   "members_alive": [
+    "Cascade.Answer.relationalImplication_noAdmissible_iff"
+   ],
+   "same_id_members_now": null,
+   "other_families_relating_members": []
+  },
+  {
+   "id": "H-7f92c2544b827c6e",
+   "class": "half_of_iff",
+   "was": [
+    "Cascade.FinHigraph.acyclic_of_check",
+    "Cascade.FinHigraph.acyclicCheck_iff"
+   ],
+   "outcome": "disappeared",
+   "members_gone": [
+    "Cascade.FinHigraph.acyclic_of_check"
+   ],
+   "members_alive": [
+    "Cascade.FinHigraph.acyclicCheck_iff"
+   ],
+   "same_id_members_now": null,
+   "other_families_relating_members": []
+  },
+  {
+   "id": "H-87b9f2716693ebc5",
+   "class": "half_of_iff",
+   "was": [
+    "Cascade.Correspondence.Harel.cycleFree_of_check",
+    "Cascade.Correspondence.Harel.cycleFree_iff_check"
+   ],
+   "outcome": "disappeared",
+   "members_gone": [
+    "Cascade.Correspondence.Harel.cycleFree_of_check"
+   ],
+   "members_alive": [
+    "Cascade.Correspondence.Harel.cycleFree_iff_check"
+   ],
+   "same_id_members_now": null,
+   "other_families_relating_members": []
+  },
+  {
+   "id": "H-973361defac9548e",
+   "class": "half_of_iff",
+   "was": [
+    "Cascade.Reversal.gwalk_rev",
+    "Cascade.Reversal.gwalk_rev_iff"
+   ],
+   "outcome": "disappeared",
+   "members_gone": [
+    "Cascade.Reversal.gwalk_rev"
+   ],
+   "members_alive": [
+    "Cascade.Reversal.gwalk_rev_iff"
+   ],
+   "same_id_members_now": null,
+   "other_families_relating_members": []
+  },
+  {
+   "id": "H-b8d400478b083d24",
+   "class": "half_of_iff",
+   "was": [
+    "Cascade.Examples.Supplied.admitted",
+    "Cascade.Reference.AtomTable.problems_eq_nil_iff"
+   ],
+   "outcome": "disappeared",
+   "members_gone": [
+    "Cascade.Examples.Supplied.admitted"
+   ],
+   "members_alive": [
+    "Cascade.Reference.AtomTable.problems_eq_nil_iff"
+   ],
+   "same_id_members_now": null,
+   "other_families_relating_members": []
+  },
+  {
+   "id": "H-be9c23a9eb87ebec",
+   "class": "half_of_iff",
+   "was": [
+    "Cascade.Examples.Supplied.admittedF",
+    "Cascade.Reference.SupplierFamily.problems_eq_nil_iff"
+   ],
+   "outcome": "disappeared",
+   "members_gone": [
+    "Cascade.Examples.Supplied.admittedF"
+   ],
+   "members_alive": [
+    "Cascade.Reference.SupplierFamily.problems_eq_nil_iff"
+   ],
+   "same_id_members_now": null,
+   "other_families_relating_members": []
+  },
+  {
+   "id": "H-eadcdcca6eb241b1",
+   "class": "half_of_iff",
+   "was": [
+    "Cascade.Language.OddCycle.sentence_of_forall",
+    "Cascade.Language.OddCycle.forall_iff"
+   ],
+   "outcome": "disappeared",
+   "members_gone": [
+    "Cascade.Language.OddCycle.sentence_of_forall"
+   ],
+   "members_alive": [
+    "Cascade.Language.OddCycle.forall_iff"
+   ],
+   "same_id_members_now": null,
+   "other_families_relating_members": []
+  },
+  {
+   "id": "H-f1ea85079ac12c34",
+   "class": "half_of_iff",
+   "was": [
+    "Cascade.Language.Table.sat_canon_self",
+    "Cascade.Language.Table.sat_canon_self_iff"
+   ],
+   "outcome": "disappeared",
+   "members_gone": [
+    "Cascade.Language.Table.sat_canon_self"
+   ],
+   "members_alive": [
+    "Cascade.Language.Table.sat_canon_self_iff"
+   ],
+   "same_id_members_now": null,
+   "other_families_relating_members": []
+  },
+  {
+   "id": "G-29ec2f9c6b27830f",
+   "class": "special_case",
+   "was": [
+    "Cascade.Support.shrink_minimal",
+    "RR14C3.shrink_minimal_unconditional"
+   ],
+   "outcome": "disappeared",
+   "members_gone": [
+    "RR14C3.shrink_minimal_unconditional"
+   ],
+   "members_alive": [
+    "Cascade.Support.shrink_minimal"
+   ],
+   "same_id_members_now": null,
+   "other_families_relating_members": []
+  },
+  {
+   "id": "G-3e7351dc06a027c9",
+   "class": "special_case",
+   "was": [
+    "Cascade.Language.Completions.ans_of_ans_bot",
+    "Cascade.Language.Completions.ans_of_ans_bot_struct",
+    "Form.Pres.bot_ans"
+   ],
+   "outcome": "disappeared",
+   "members_gone": [
+    "Cascade.Language.Completions.ans_of_ans_bot",
+    "Cascade.Language.Completions.ans_of_ans_bot_struct"
+   ],
+   "members_alive": [
+    "Form.Pres.bot_ans"
+   ],
+   "same_id_members_now": null,
+   "other_families_relating_members": []
+  },
+  {
+   "id": "G-45cec86541cbb31f",
+   "class": "special_case",
+   "was": [
+    "Reduce.linkRBound_le_compile_gated",
+    "Reduce.linkRBound_le_compile_ungated",
+    "Reduce.linkRBound_le_compile"
+   ],
+   "outcome": "disappeared",
+   "members_gone": [
+    "Reduce.linkRBound_le_compile_gated",
+    "Reduce.linkRBound_le_compile_ungated"
+   ],
+   "members_alive": [
+    "Reduce.linkRBound_le_compile"
+   ],
+   "same_id_members_now": null,
+   "other_families_relating_members": []
+  },
+  {
+   "id": "G-bdc56f365ba43f62",
+   "class": "special_case",
+   "was": [
+    "Cascade.Language.Completions.ans_top_of_hom",
+    "Form.Pres.ans_top"
+   ],
+   "outcome": "disappeared",
+   "members_gone": [
+    "Cascade.Language.Completions.ans_top_of_hom"
+   ],
+   "members_alive": [
+    "Form.Pres.ans_top"
+   ],
+   "same_id_members_now": null,
+   "other_families_relating_members": []
+  }
+ ]
+}

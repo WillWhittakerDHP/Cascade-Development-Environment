@@ -1,0 +1,144 @@
+{
+ "foundation": "portable-f217d555d67b03c9bbfeadfa9cdc95b3aec02ed8860b7743fff4765e2510f5c3",
+ "users": {
+  "syntax": {},
+  "verdict": {
+   "CascadeMemory/Successor/B1A01/Refusal.lean": [
+    "Cascade.Reference.semanticAnswerA",
+    "Cascade.Verdict.ofPoss"
+   ],
+   "CascadeMemory/Successor/B1A01/RefusalConstraint.lean": [
+    "Cascade.Reference.semanticAnswerA",
+    "Cascade.Verdict.ofPoss"
+   ],
+   "CascadeMemory/Successor/B1A01/Tokens.lean": [
+    "Cascade.Reference.semanticAnswerA",
+    "Cascade.Verdict.ofPoss"
+   ],
+   "CascadeMemory/Successor/COMMISSIONS/B1-A05/AlternativeSlots.lean": [
+    "Cascade.Answer.Readings.Space.verdict",
+    "Form.Joint.JInput.jVerdict"
+   ],
+   "CascadeMemory/Successor/COMMISSIONS/CE-02/preserved/formal-adjacency/Research/Adjacency/Separation.lean": [
+    "Cascade.semanticAnswer"
+   ],
+   "CascadeMemory/Successor/COMMISSIONS/CE-02/preserved/formal-placed-exists/Research/PlacedExists.lean": [
+    "Cascade.Reference.semanticAnswerOver",
+    "Cascade.Verdict.ofPoss"
+   ],
+   "CascadeMemory/Successor/Critic/B1A01Critic.lean": [
+    "Cascade.Reference.semanticAnswerA",
+    "Cascade.Verdict.ofPoss"
+   ],
+   "CascadeMemory/Successor/RECOVERIES/B1-A04/Critic1.lean": [
+    "Cascade.Language.Listed.verdict"
+   ],
+   "CascadeMemory/Successor/RECOVERIES/RR-09/Landing.lean": [
+    "Cascade.Reference.semanticAnswerA",
+    "Cascade.Reference.semanticAnswerOver",
+    "Cascade.semanticAnswer"
+   ],
+   "CascadeMemory/Successor/RECOVERIES/RR-93/critic-1/FidelityChecks.lean": [
+    "Cascade.Answer.Readings.Space.verdict"
+   ],
+   "CascadeMemory/Successor/RECOVERIES/register-recovery/lean/RegisterRecovery/Renaming.lean": [
+    "Cascade.Reference.semanticAnswerA",
+    "Cascade.Verdict.ofPoss"
+   ],
+   "CascadeMemory/Successor/RECOVERIES/register-recovery/lean/RegisterRecovery/RenamingOrg.lean": [
+    "Cascade.Reference.semanticAnswerA",
+    "Cascade.semanticAnswer"
+   ],
+   "CascadeMemory/Successor/Research/A002/CallLocality.lean": [
+    "Cascade.Reference.semanticAnswerA",
+    "Cascade.Verdict.ofPoss",
+    "Cascade.semanticAnswer"
+   ],
+   "CascadeMemory/Successor/Research/A002/Converse.lean": [
+    "Cascade.Reference.semanticAnswerA",
+    "Cascade.Verdict.ofPoss",
+    "Cascade.semanticAnswer"
+   ],
+   "CascadeMemory/Successor/Research/A002/Exact.lean": [
+    "Cascade.Reference.semanticAnswerA",
+    "Cascade.semanticAnswer"
+   ],
+   "CascadeMemory/Successor/Research/A002/Prefix.lean": [
+    "Cascade.Reference.semanticAnswerA",
+    "Cascade.semanticAnswer"
+   ],
+   "CascadeMemory/Successor/Research/A004/SuppliedLandingHeader.lean": [
+    "Cascade.semanticAnswer"
+   ],
+   "CascadeMemory/Successor/Research/A005/CriticChecks.lean": [
+    "Cascade.semanticAnswer"
+   ],
+   "CascadeMemory/Successor/Research/A005/Transfer.lean": [
+    "Cascade.Reference.semanticAnswerA",
+    "Cascade.Verdict.ofPoss"
+   ],
+   "CascadeMemory/Successor/Research/B1A06/ScopeInstances.lean": [
+    "Cascade.Language.Question.verdict",
+    "Cascade.Reference.semanticAnswerOver",
+    "Cascade.Verdict.ofPoss"
+   ],
+   "CascadeMemory/Successor/Research/PartialClassification/ReadProfile.lean": [
+    "Cascade.Reference.semanticAnswerA",
+    "Cascade.semanticAnswer"
+   ],
+   "CascadeMemory/Successor/Research/RR13/ScopeBridge.lean": [
+    "Cascade.Language.Question.verdict",
+    "Cascade.Verdict.ofPoss"
+   ],
+   "CascadeMemory/Successor/Research/RR13/ScopeBridgeExamples.lean": [
+    "Cascade.Language.Question.verdict"
+   ]
+  },
+  "walks": {
+   "CascadeMemory/Successor/Research/HiddenRouteCap.lean": [
+    "Cascade.Standin.ULinkQ",
+    "Cascade.Standin.ulinkQ_mono",
+    "Reduce.UWalk",
+    "Reduce.UWalk.cons",
+    "Reduce.UWalk.nil",
+    "Reduce.UWalk.rec"
+   ],
+   "CascadeMemory/Successor/Research/HiddenRouteCapCritique.lean": [
+    "Cascade.Standin.ULinkQ",
+    "Reduce.UWalk"
+   ],
+   "CascadeMemory/Successor/Research/HiddenRouteCapExamples.lean": [
+    "Cascade.Standin.ULinkQ"
+   ],
+   "CascadeMemory/Successor/Research/RepresentativesAfterRestriction.lean": [
+    "Cascade.Standin.ULinkQ",
+    "Reduce.UWalk",
+    "Reduce.UWalk.casesOn",
+    "Reduce.UWalk.cons",
+    "Reduce.UWalk.nil",
+    "Reduce.UWalk.rec"
+   ]
+  }
+ },
+ "verdict_definitions": [
+  "Cascade.Alternatives.semanticAnswerF",
+  "Cascade.Answer.Readings.Space.possibleVerdict",
+  "Cascade.Answer.Readings.Space.verdict",
+  "Cascade.Answer.standinCandidatesVerdict",
+  "Cascade.Answer.standinVerdict",
+  "Cascade.Answer.statusSem",
+  "Cascade.Correspondence.Incomplete.ofField",
+  "Cascade.Language.Listed.verdict",
+  "Cascade.Language.Question.verdict",
+  "Cascade.Reference.semanticAnswerA",
+  "Cascade.Reference.semanticAnswerOver",
+  "Cascade.semanticAnswer",
+  "Cascade.xSemanticAnswer",
+  "Form.Joint.JInput.jVerdict",
+  "Form.LeafClaim.JLeafClaim.jpVerdict",
+  "Form.LeafClaim.PQ.verdict",
+  "Form.LeafClaim.lVerdict",
+  "Form.Pres.qVerdict",
+  "Prep.rSemanticAnswer"
+ ]
+}
