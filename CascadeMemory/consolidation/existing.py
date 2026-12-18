@@ -5,9 +5,11 @@ belongs to and where it stands, and the coverage of the search.  Read-only: noth
     existing.py name DECLARATION [--callers]   every declaration of that name: its copies (equal canonical
                                                digest), the families it belongs to with their standing,
                                                survivor and callers; a deleted name answers with its survivor
-    existing.py file PATH.lean [...] [--all]   elaborate those files (and the files they import from the
+    existing.py file PATH.lean [...] [--all] [--summary]
+                                               elaborate those files (and the files they import from the
                                                workspace), and report every declaration of theirs that the
-                                               indexed population already holds
+                                               indexed population already holds; --summary gives the totals
+                                               and one line per declaration instead of the full rows
     existing.py family ID                      one family in full (an id, or the start of one)
     existing.py residuals [--class C] [--standing S] [--limit N] [--offset N]
                                                the families the finder still reports, by class and standing
@@ -20,6 +22,9 @@ Run it with the Lab's `python_script` in any research workspace (script
 local imports and looks their digests up in the index; it never rebuilds the population.  The index is generated
 by `index.py build` and pinned to a tree revision and a foundation build: every answer says which.
 
+The Lab shows the END of what a script prints.  A long `file` answer therefore repeats its totals, the indexed
+revision and the pointer below in a last block, `totals`; `file --summary` is short enough to arrive whole.
+
 What an answer means.  `copies` are declarations with the same canonical digest: the same construction or
 statement once Cascade constants are named by what they are rather than by what they are called.  A family adds
 what a compiled theorem relates (a proved equivalence, an alias) and lower-ranked leads (a loose copy, a
@@ -28,8 +33,13 @@ shows).  A lead is something to read.  An empty answer says only what this index
 adopted build, `search_theorems(match="related")` gives generalizations and specializations by instantiation.
 
 Changing mathematics is a different operation with its own tools and authority (`migrate.py plan | run | verify`,
-`tree.py build`, described in README.md); nothing above starts it.  After changing a definition, a file or a
-module, `consolidate.py plan TARGET` says, read-only, what stands and what would merge.
+`tree.py build`, described in README.md); nothing above starts it.
+
+After a change.  When you have changed a definition, a file or a module of the tree, run
+`consolidate.py plan TARGET` (same directory; python_script args `["plan", "<file, module or declaration>"]`).
+It is read-only: it builds what the change touches, compares it, and says what stands, what would merge and
+what `apply` would do.  README.md#the-consolidation-routine is its manual.  The `file` answer, and a `name`
+answer with a family nobody has settled, carry this pointer as `after_a_change`.
 """
 import argparse
 import json
@@ -46,6 +56,15 @@ import index as IX  # noqa: E402
 import tree  # noqa: E402
 
 PRIVATE = IX.PRIVATE
+SETTLED_STANDINGS = ("justified-difference", "pinned history", "foundation", "already-done")
+ROUTINE = "CascadeMemory/consolidation/README.md#the-consolidation-routine"
+
+
+def after_a_change(target):
+    """The one pointer from a read-only answer to the routine that acts on a change."""
+    return f"consolidate.py plan {target} — read-only: what stands, what would merge, what `apply` would do; {ROUTINE}"
+
+
 LEAD_CLASSES = ("definitional_copy_loose", "relabelled_type", "converse_implications", "half_of_iff",
                 "duplicate_statement_swapped", "duplicate_statement_loose", "duplicate_statement_reordered",
                 "special_case")
@@ -186,6 +205,12 @@ def cmd_name(a, ix):
     written = [(n, r) for n, r in rows if r[6]] or rows
     out = {"index": ix.header(), "asked": want, "matched": how if rows else "none",
            "declarations": [answer_for(ix, n, r, a.callers) for n, r in written[:a.limit]]}
+    # a family nobody has settled, with a member in the tree: the routine says what would merge there
+    unsettled = [d["file"] if d["tier"] == "research" else m["file"] for d in out["declarations"] for f in d["families"]
+                 if f["rank"] == "family" and f["standing"].get("status") not in SETTLED_STANDINGS
+                 for m in f["members"] if d["tier"] == "research" or m.get("tier") == "research"]
+    if unsettled:
+        out["after_a_change"] = after_a_change(unsettled[0])
     if len(written) > a.limit:
         out["more"] = len(written) - a.limit
     gone = ix.survivors.get(want)
@@ -289,10 +314,71 @@ def closure(paths):
     return order, entries
 
 
+def look_up(ix, units, env, exe, tool_key, foundation, dump, show_all=False):
+    """The lookup of `file`.  `units` are compiled modules as `finder.read_units` takes them (id, tier, modpath,
+    module, olean, file, state), each with `entry` true when its declarations are the ones asked about; the others
+    are what those import.  They are read into `dump`, the canonical digests of the entry units' declarations are
+    computed with every other Cascade constant at its indexed digest, and each is looked for in the index.
+    Returns (one row per declaration the index already holds, or per declaration with `show_all`; how many
+    declarations were read; how many had no match).  `consolidate.py plan` calls this on the files of its build."""
+    import families
+    import finder
+    finder.read_units(units, env, exe, tool_key,
+                      {"lean": foundation["lean"], "foundation": foundation["build_id"],
+                       "foundation_kind": foundation["kind"], "build": None, "maintained_sources": None},
+                      dump=dump, jobs=1, say=lambda m: None)
+    an = families.Analysis(dump)
+    pop, D = an.pop, an.pop.decls
+    table = {n: rows[0][4] for n, rows in ix.decls.items() if ix.units[rows[0][0]]["tier"] == "foundation"}
+
+    class Indexed(families.Canon):
+        """Canonical digests of the inquiry's units, with every other Cascade constant at its indexed digest."""
+
+        def const(self, name, unit, place=None):
+            if self.pop.resolve(name, unit) is None:
+                return table.get(name) or "n:" + name
+            return super().const(name, unit, place)
+
+    canon = Indexed(pop, lambda tier: True, families.sccs(len(D), an.edges), an.edges)
+    entry_units = {pop.unit_no[u["id"]] for u in units if u["entry"]}
+    found, quiet = [], 0
+    for d in D:
+        if d["unit"] not in entry_units or not an.top(d):
+            continue
+        dig = canon.dig[d["i"]]
+        exact = [ix.where(n, r) for n, r in ix.by_digest(dig)]
+        loose = []
+        if not exact and d["kind"] in IX.DEF_KINDS:
+            loose = [ix.where(n, r) for n, r in ix.by_digest(canon.loose(d), loose=True)]
+        gone = [] if exact else ix.consolidated(dig)
+        if not exact and not gone and d["kind"] in IX.DEF_KINDS:
+            gone = ix.consolidated(canon.loose(d), loose=True)
+        if not exact and not loose and not gone and not show_all:
+            quiet += 1
+            continue
+        r = d.get("range")
+        row = {"name": PRIVATE.sub("", d["name"]), "kind": d["kind"], "file": pop.file[d["unit"]],
+               "lines": [r[0], r[1]] if r else None, "digest": dig, "already_exists_as": exact}
+        if loose:
+            row["loose_copies"] = loose
+        if gone:        # this was declared once and consolidated: its survivor is what to write
+            row["was_consolidated_into"] = gone
+        fams = {}
+        for n, r in ix.by_digest(dig):
+            for i in ix.families_of(n, ix.units[r[0]]["file"]):
+                fams[i] = brief_family(ix.families[i])
+        if fams:
+            row["families_of_those"] = list(fams.values())
+        if an.sorry[d["i"]]:
+            row["sorry"] = True
+        found.append(row)
+    read = sum(1 for d in D if d["unit"] in entry_units and an.top(d))
+    return found, read, quiet
+
+
 def cmd_file(a, ix):
     import subprocess
     import time
-    import families
     import finder
     bad = ix.stale()
     if bad and not a.allow_mismatch:
@@ -338,70 +424,41 @@ def cmd_file(a, ix):
                               "to compare (check it with lean_check first)", "failed": failed}, indent=1, ensure_ascii=False))
             return 2
         t_compile = time.time() - t0 - t_tool
-        dump = stage / "dump"
-        finder.read_units(units, env, exe, tool_key,
-                          {"lean": foundation["lean"], "foundation": foundation["build_id"],
-                           "foundation_kind": foundation["kind"], "build": None, "maintained_sources": None},
-                          dump=dump, jobs=1, say=lambda m: None)
-        an = families.Analysis(dump)
-        pop, D = an.pop, an.pop.decls
-        table = {n: rows[0][4] for n, rows in ix.decls.items() if ix.units[rows[0][0]]["tier"] == "foundation"}
-
-        class Indexed(families.Canon):
-            """Canonical digests of the inquiry's units, with every other Cascade constant at its indexed digest."""
-
-            def const(self, name, unit, place=None):
-                if self.pop.resolve(name, unit) is None:
-                    return table.get(name) or "n:" + name
-                return super().const(name, unit, place)
-
-        canon = Indexed(pop, lambda tier: True, families.sccs(len(D), an.edges), an.edges)
-        entry_units = {pop.unit_no[u["id"]] for u in units if u["entry"]}
-        found, quiet = [], 0
-        for d in D:
-            if d["unit"] not in entry_units or not an.top(d):
-                continue
-            dig = canon.dig[d["i"]]
-            exact = [ix.where(n, r) for n, r in ix.by_digest(dig)]
-            loose = []
-            if not exact and d["kind"] in IX.DEF_KINDS:
-                loose = [ix.where(n, r) for n, r in ix.by_digest(canon.loose(d), loose=True)]
-            gone = [] if exact else ix.consolidated(dig)
-            if not exact and not gone and d["kind"] in IX.DEF_KINDS:
-                gone = ix.consolidated(canon.loose(d), loose=True)
-            if not exact and not loose and not gone and not a.all:
-                quiet += 1
-                continue
-            r = d.get("range")
-            row = {"name": PRIVATE.sub("", d["name"]), "kind": d["kind"], "file": pop.file[d["unit"]],
-                   "lines": [r[0], r[1]] if r else None, "digest": dig, "already_exists_as": exact}
-            if loose:
-                row["loose_copies"] = loose
-            if gone:        # this was declared once and consolidated: its survivor is what to write
-                row["was_consolidated_into"] = gone
-            fams = {}
-            for n, r in ix.by_digest(dig):
-                for i in ix.families_of(n, ix.units[r[0]]["file"]):
-                    fams[i] = brief_family(ix.families[i])
-            if fams:
-                row["families_of_those"] = list(fams.values())
-            if an.sorry[d["i"]]:
-                row["sorry"] = True
-            found.append(row)
-        print(json.dumps({"index": ix.header(), "files": [rel for name, rel in order if name in entries],
+        found, read, quiet = look_up(ix, units, env, exe, tool_key, foundation, stage / "dump", a.all)
+        files = [rel for name, rel in order if name in entries]
+        totals = {"files": files, "declarations_read": read,
+                  "with_an_existing_copy": sum(1 for r in found if r["already_exists_as"]),
+                  "with_a_loose_copy_only": sum(1 for r in found if not r["already_exists_as"] and r.get("loose_copies")),
+                  "restating_a_consolidated_declaration": sum(1 for r in found if r.get("was_consolidated_into")),
+                  "without_a_match": quiet if not a.all else sum(1 for r in found if not r["already_exists_as"]
+                                                                 and not r.get("loose_copies"))}
+        if a.summary:               # one line per declaration: what it is a copy of, and where
+            def line(r):
+                copies = r["already_exists_as"] or r.get("loose_copies") or []
+                gone = r.get("was_consolidated_into") or []
+                return (f"{r['name']} ({r['file']}:{(r['lines'] or ['?'])[0]}): "
+                        + ("same digest as " if r["already_exists_as"] else "loose copy of " if copies else "")
+                        + ", ".join(f"{c['name']} in {c['file']}" for c in copies[:2])
+                        + (f" and {len(copies) - 2} more" if len(copies) > 2 else "")
+                        + ("; consolidated before into " + ", ".join(str(g.get("survivor")) for g in gone[:2]) if gone else "")
+                        + ("" if copies or gone else "no match"))
+            declarations = [line(r) for r in found[:a.limit]]
+            if len(found) > a.limit:
+                declarations.append(f"... and {len(found) - a.limit} more (--limit N, or without --summary for all)")
+        else:
+            declarations = found
+        # The Lab returns the end of the output: the totals and the index are said again after the long list.
+        print(json.dumps({"index": ix.header(), **totals,
                           "also_elaborated": [rel for name, rel in order if name not in entries],
-                          "declarations_read": sum(1 for d in D if d["unit"] in entry_units and an.top(d)),
-                          "with_an_existing_copy": sum(1 for r in found if r["already_exists_as"]),
-                          "restating_a_consolidated_declaration": sum(1 for r in found if r.get("was_consolidated_into")),
-                          "without_a_match": quiet if not a.all else sum(1 for r in found if not r["already_exists_as"]
-                                                                         and not r.get("loose_copies")),
-                          "declarations": found,
+                          "declarations": declarations,
                           "seconds": {"reader_tool": round(t_tool, 1), "elaboration": round(t_compile, 1),
                                       "total": round(time.time() - t0, 1)},
                           "index_problems_ignored": bad or None,
                           "note": "a match is equality of canonical digests against the indexed revision; a "
                                   "declaration without one may still be equivalent to an existing one (ask by "
-                                  "name for the families of what it uses, or search_theorems match=\"related\")"},
+                                  "name for the families of what it uses, or search_theorems match=\"related\")",
+                          "totals": dict(totals, index={k: ix.header().get(k) for k in ("tree", "revision", "foundation")}),
+                          "after_a_change": after_a_change(files[0])},
                          indent=1, ensure_ascii=False))
         return 0
     finally:
@@ -415,6 +472,9 @@ def main(argv=None):
     p = sub.add_parser("name"); p.add_argument("declaration"); p.add_argument("--callers", action="store_true")
     p.add_argument("--limit", type=int, default=10)
     p = sub.add_parser("file"); p.add_argument("paths", nargs="+"); p.add_argument("--all", action="store_true")
+    p.add_argument("--summary", action="store_true", help="the totals and one line per declaration (the Lab shows the "
+                                                          "end of an answer; this one is short enough to arrive whole)")
+    p.add_argument("--limit", type=int, default=40, help="with --summary: how many declarations to list (default 40)")
     p.add_argument("--expect-build"); p.add_argument("--allow-mismatch", action="store_true",
                                                      help="compare even though the index was built on another "
                                                           "foundation build or by other tool versions")

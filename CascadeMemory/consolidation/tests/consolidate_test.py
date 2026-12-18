@@ -119,7 +119,7 @@ if __name__ == "__main__":
             os.kill(os.getppid(), signal.SIGKILL)
         elif fault == "outlives-the-routine":
             os.kill(os.getppid(), signal.SIGKILL)
-            time.sleep(8)
+            time.sleep(14)
         elif fault == "garbles-the-ledger":
             ledger.write_text("{ not json")
         elif fault == "deletes-nothing":
@@ -148,6 +148,23 @@ if __name__ == "__main__":
 '''
 COPY_X = ("import T.E\nnamespace X\ndef triple (n : Nat) : Nat := n + F.double n\n"
           "def fifteen (n : Nat) : Nat := triple n + 15\nend X\n")
+
+
+# A process that holds a run as the routine does: the lock, the marker, a stage; `tool` also starts a child that
+# inherits the lock as a tool of the run would, and prints its pid.
+HOLDER = '''import os, subprocess, sys, time
+sys.path.insert(0, sys.argv[1])
+import consolidate as c
+action, label, tool = sys.argv[2], sys.argv[3] or None, sys.argv[4] == "tool"
+if action == "apply":
+    c.hold_apply()
+c.hold_run(action, label, [action, "--whole-tree"])
+c.RUN["prefix"] = "round 1: " if action == "apply" else ""
+c.stage("the engine at work on the tree (migrate.py run)" if action == "apply" else c.STAGES["build"])
+child = subprocess.Popen(["sleep", "30"], pass_fds=[f.fileno() for f in c.HELD]) if tool else None
+print(child.pid if child else 0, flush=True)
+time.sleep(60)
+'''
 
 
 def load_routine():
@@ -336,6 +353,340 @@ class PartsTest(unittest.TestCase):
             self.assertIn("pinned", str(refused.exception))
             self.assertEqual(((root / "Pinned" / "K.lean").read_text(), (root / "T" / "A.lean").read_text()), ("k0\n", "a0\n"))
 
+    def holder(self, co, action, label="", tool=""):
+        script = co.base / "holder.py"
+        script.write_text(HOLDER)
+        p = subprocess.Popen([sys.executable, "-I", "-B", str(script), str(co.tools), action, label, tool],
+                             cwd=co.repo, env=co.env, stdout=subprocess.PIPE, text=True)
+        child = int(p.stdout.readline())
+        self.addCleanup(p.stdout.close)
+        return p, child
+
+    def test_status_tells_a_running_job_from_a_finished_and_an_interrupted_one(self):
+        with tempfile.TemporaryDirectory(prefix="consolidate-status-") as tmp:
+            co = Checkout(tmp, lean_dir=None, git=False)
+            work = co.scratch() / "consolidate"
+            code, text = co.call("status")
+            self.assertEqual(code, 0, text)
+            self.assertIn("No plan or apply has been run in this workspace.", text)
+            # a plan at work: said as running, with since when and the stage, and nothing else starts beside it
+            p, _ = self.holder(co, "plan")
+            try:
+                code, text = co.call("status")
+                self.assertEqual(code, 0, text)
+                self.assertIn("RUNNING: plan has been running since ", text)
+                self.assertIn("stage: building the affected files (tree.py build)", text)
+                self.assertIn("No plan or apply has finished in this workspace yet.", text)
+                self.assertNotIn("INTERRUPTED", text)
+                code, doc = co.call("status", "--json")
+                self.assertEqual(doc["running"]["action"], "plan")
+                self.assertEqual(doc["running"]["args"], ["plan", "--whole-tree"])
+                self.assertIsNone(doc["interrupted"])
+                code, doc = co.call("plan", PREFIX + "T/A.lean", "--no-build", "--json")
+                self.assertEqual((code, doc["verdict"]), (14, "refused"), doc)
+                self.assertIn("a run is at work in this workspace: plan has been running since", doc["reasons"][0])
+                self.assertFalse((work / "last.json").exists())           # a refusal is not this workspace's result
+            finally:
+                p.kill()
+                p.wait()
+            # killed: the marker is there and no process holds the lock, which is what an interruption leaves
+            code, text = co.call("status")
+            self.assertEqual(code, 0, text)
+            self.assertIn("INTERRUPTED: the plan started ", text)
+            self.assertIn("ended without a result, at stage: building the affected files", text)
+            self.assertIn("Run the plan again.", text)
+            self.assertNotIn("RUNNING", text)
+            code, doc = co.call("status", "--json")
+            self.assertEqual((doc["running"], doc["interrupted"]["action"]), (None, "plan"))
+            # the next run takes the lock, and when it has ended there is a result and no marker
+            code, doc = co.call("plan", PREFIX + "T/A.lean", "--no-build", "--json")
+            self.assertEqual((code, doc["verdict"]), (11, "incomplete"), doc)
+            self.assertFalse((work / "running.json").exists())
+            code, text = co.call("status")
+            self.assertNotIn("RUNNING", text)
+            self.assertNotIn("INTERRUPTED", text)
+            self.assertIn("Last result (plan, ", text)
+            self.assertIn("VERDICT incomplete (exit 11)", text)
+            # an apply in its first round, its routine killed while the engine it started is still at work: running
+            (work / "apply" / "one").mkdir(parents=True)
+            (work / "apply" / "one" / "state.json").write_text(json.dumps({
+                "schema": "CASCADE-CONSOLIDATION-CHECKPOINT-1", "label": "one", "commission": "TEST-1", "status": "running",
+                "started_at": "t0", "updated_at": "t1", "target": {"whole": True, "targets": []},
+                "foundation": {"build_id": "b", "kind": "portable"}, "rounds": [], "deleted": [],
+                "in_progress": {"n": 1, "label": "one-r1"}}))
+            p, child = self.holder(co, "apply", "one", "tool")
+            try:
+                p.kill()
+                p.wait()
+                code, text = co.call("status")
+                self.assertIn("RUNNING: apply --label one has been running since ", text)
+                self.assertIn("stage: round 1: the engine at work on the tree (migrate.py run)", text)
+                self.assertIn("round 1 is running now", text)
+                self.assertNotIn("was interrupted", text)
+                self.assertIn("Last finished result (plan, ", text)
+                code, doc = co.call("status", "--json")
+                self.assertEqual((doc["checkpoints"][0]["round_running"], doc["checkpoints"][0]["interrupted_round"]), (True, None))
+                code, doc = co.call("apply", "--whole-tree", "--label", "one", "--commission", "TEST-1", "--resume", "--json")
+                self.assertEqual((code, doc["verdict"]), (14, "refused"), doc)
+                self.assertIn("an apply is at work", doc["reasons"][0])
+            finally:
+                os.kill(child, signal.SIGKILL)
+            for _ in range(50):                                             # (the lock goes with its last holder)
+                code, doc = co.call("status", "--json")
+                if not doc["running"]:
+                    break
+                time.sleep(0.1)
+            code, text = co.call("status")
+            self.assertIn("INTERRUPTED: the apply --label one started ", text)
+            self.assertIn("Continue with: consolidate.py apply --label one --resume", text)
+            self.assertIn("round 1 was interrupted: apply --label one --resume rolls it back and continues", text)
+            self.assertNotIn("RUNNING", text)
+            # status asked for a build this place cannot be shown to be on: said in words, exit 3, nothing reported
+            code, text = co.call("status", "--expect-build", "1.0.1+lean4.36.0-0123456789abcdef")
+            self.assertEqual(code, 3, text)
+            self.assertIn("status was asked for foundation build 1.0.1+lean4.36.0-0123456789abcdef", text)
+            self.assertIn("Nothing under", text)
+            self.assertNotIn("Checkpoint one", text)
+            code, doc = co.call("status", "--expect-build", "1.0.1+lean4.36.0-0123456789abcdef", "--json")
+            self.assertEqual((code, doc["expected_build"], "checkpoints" in doc), (3, "1.0.1+lean4.36.0-0123456789abcdef", False))
+
+    def fake_tree(self, states):
+        import types
+        files = sorted(rel for rel in states if not rel.startswith("../"))
+        return types.SimpleNamespace(files=files, g={rel: [] for rel in states})
+
+    def maintained(self, tmp, states, units, declared=None, built=None):
+        """`maintained_coverage` and `coverage` on a made-up repository: a tree of the files in `states`, maintained
+        files with the given dump units, and what negative_controls.json declares."""
+        import finder
+        r = self.routine
+        repo = pathlib.Path(tmp)
+        texts = {"CascadeMemory/bridges/Br.lean": "import T.A\nimport CascadeMemory.Corpus.K\nexample : A.x = K.x := rfl\n",
+                 "CascadeMemory/Corpus/K.lean": "def K.x := 1\n", "CascadeMemory/Inherited/Old.lean": "def Old.x := gone\n",
+                 "CascadeMemory/Inherited/Dep.lean": "import CascadeMemory.Inherited.Old\n"}
+        for rel, text in texts.items():
+            (repo / rel).parent.mkdir(parents=True, exist_ok=True)
+            (repo / rel).write_text(text)
+        (repo / "data" / "dump").mkdir(parents=True, exist_ok=True)
+        (repo / "data" / "dump" / "INDEX.json").write_text(json.dumps({"units": {
+            "maintained:" + rel[:-5]: dict(row, file=rel, tier="maintained") for rel, row in units.items()}}))
+        controls = repo / "negative_controls.json"
+        controls.write_text(json.dumps({"schema": r.CONTROLS_SCHEMA, "controls": [], **(declared or {})}))
+        T = self.fake_tree(states)
+        with unittest.mock.patch.object(tree, "REPO", repo), unittest.mock.patch.object(r, "DATA", repo / "data"), \
+                unittest.mock.patch.object(finder, "MAINTAINED_BUILD", repo / "data" / "maintained-build"), \
+                unittest.mock.patch.object(r, "maintained_files", lambda: sorted(texts)), \
+                unittest.mock.patch.object(r, "CONTROLS", controls), \
+                unittest.mock.patch.object(r, "row_states", lambda T, identity: (states, {}, {}, True)):
+            cov = r.coverage(T, set(T.g), None)[0]
+            cov["maintained"] = r.maintained_coverage(T, states)
+        cov["not_read_by_finder"] = []
+        sv = {"coverage": cov, "results": {"build": "fresh", "dump": "fresh", "families": "fresh"}, "merges": [],
+              "families": {"unsettled": []}, "lookup": {"made": False, "asked": False, "why": "the whole tree"}}
+        return cov, r.judge(sv)
+
+    def test_a_maintained_file_outside_the_tree_is_counted_named_and_declared_like_a_tree_file(self):
+        r = self.routine
+        ok = {"state": "ok", "dump": "maintained/k/x.jsonl"}
+        bad = {"state": "failed", "first_error": {"line": 3, "text": "Unknown identifier `A.x`"}}
+        units = {"CascadeMemory/bridges/Br.lean": bad, "CascadeMemory/Corpus/K.lean": ok,
+                 "CascadeMemory/Inherited/Old.lean": dict(bad, first_error={"line": 1, "text": "Unknown identifier `gone`"}),
+                 "CascadeMemory/Inherited/Dep.lean": {"state": "blocked", "blocked_by": ["CascadeMemory/Inherited/Old.lean"]}}
+        built = {"T/A.lean": "ok", "T/B.lean": "ok"}
+        # nothing declared: the failing bridge and inherited copy, and the file blocked behind one, keep it from clean
+        with tempfile.TemporaryDirectory() as tmp:
+            cov, (verdict, reasons) = self.maintained(tmp, built, units)
+        mt = cov["maintained"]
+        self.assertEqual((mt["files"], mt["counts"]), (4, {"blocked": 1, "failed": 2, "ok": 1}))
+        self.assertEqual([row["file"] for row in mt["failed"]], ["CascadeMemory/Inherited/Old.lean", "CascadeMemory/bridges/Br.lean"])
+        self.assertEqual(verdict, "incomplete")
+        self.assertIn("2 maintained file(s) outside the tree fail: CascadeMemory/Inherited/Old.lean, CascadeMemory/bridges/Br.lean",
+                      " | ".join(reasons))
+        self.assertIn("1 maintained file(s) outside the tree are blocked by a failing import: CascadeMemory/Inherited/Dep.lean",
+                      " | ".join(reasons))
+        text = "\n".join(r.maintained_lines(mt, True))
+        self.assertIn("4 file(s): blocked 1, failed 2, ok 1", text)
+        self.assertIn("maintained failed  CascadeMemory/bridges/Br.lean:3: Unknown identifier `A.x`", text)
+        # the count `tree.py status` gives is said beside the tree's own
+        self.assertEqual((cov["compared_with"]["tree_files"], cov["compared_with"]["files_tree_status_counts"]), (2, 2))
+        # declared as history by their paths in the repository: excluded, named, said to be not compared; a path
+        # outside the tree is a file the declaration may name, and one that is nowhere is still said
+        history = {"history": [{"file": "CascadeMemory/bridges/Br.lean", "reason": "checked against the inherited names"},
+                               {"file": "CascadeMemory/Inherited/Old.lean", "reason": "a snapshot"},
+                               {"file": "CascadeMemory/bridges/Nowhere.lean", "reason": "a typing mistake"}]}
+        with tempfile.TemporaryDirectory() as tmp:
+            cov, (verdict, reasons) = self.maintained(tmp, built, units, history)
+        mt = cov["maintained"]
+        self.assertEqual(mt["counts"], {"excluded": 3, "ok": 1})
+        self.assertEqual(mt["excluded_history"]["failed"], ["CascadeMemory/Inherited/Old.lean", "CascadeMemory/bridges/Br.lean"])
+        self.assertEqual(mt["excluded_history"]["blocked_only_behind_them"], ["CascadeMemory/Inherited/Dep.lean"])
+        self.assertEqual(cov["excluded_history"]["not_in_tree"], ["CascadeMemory/bridges/Nowhere.lean"])
+        self.assertEqual(verdict, "clean")
+        self.assertIn("3 file(s) excluded as declared history (not compared), 3 of them maintained files outside the tree",
+                      " | ".join(reasons))
+        self.assertIn("NOT COMPARED (3 file(s)", "\n".join(r.maintained_lines(mt, True)))
+        self.assertEqual(r.all_excluded(cov)["failed"], mt["excluded_history"]["failed"])     # and a reused result names them
+        # a bridge whose tree import is not built here could not be compiled: said, and not held against it
+        with tempfile.TemporaryDirectory() as tmp:
+            cov, (verdict, reasons) = self.maintained(tmp, {"T/A.lean": "missing", "T/B.lean": "ok"},
+                                                       {**units, "CascadeMemory/Inherited/Old.lean": ok,
+                                                        "CascadeMemory/Inherited/Dep.lean": ok})
+        mt = cov["maintained"]
+        self.assertEqual(mt["counts"], {"not judged here": 1, "ok": 3})
+        self.assertEqual(mt["tree_imports_not_built_here"], [{"file": "CascadeMemory/bridges/Br.lean", "imports": [PREFIX + "T/A.lean"]}])
+        self.assertIn("1 maintained file(s) not judged: they import tree files not built here", " | ".join(reasons))
+        self.assertNotIn("maintained file(s) outside the tree fail", " | ".join(reasons))
+        # behind a tree file that fails it is blocked; behind one that is declared history it is excluded with it
+        with tempfile.TemporaryDirectory() as tmp:
+            cov, (verdict, reasons) = self.maintained(tmp, {"T/A.lean": "failed", "T/B.lean": "ok"},
+                                                       {"CascadeMemory/bridges/Br.lean": bad, "CascadeMemory/Corpus/K.lean": ok,
+                                                        "CascadeMemory/Inherited/Old.lean": ok, "CascadeMemory/Inherited/Dep.lean": ok})
+        self.assertEqual(cov["maintained"]["blocked"], [{"file": "CascadeMemory/bridges/Br.lean", "blocked_by": [PREFIX + "T/A.lean"]}])
+        with tempfile.TemporaryDirectory() as tmp:
+            cov, (verdict, reasons) = self.maintained(tmp, {"T/A.lean": "failed", "T/B.lean": "ok"},
+                                                       {"CascadeMemory/bridges/Br.lean": bad, "CascadeMemory/Corpus/K.lean": ok,
+                                                        "CascadeMemory/Inherited/Old.lean": ok, "CascadeMemory/Inherited/Dep.lean": ok},
+                                                       {"history": [{"file": PREFIX + "T/A.lean", "reason": "a snapshot"}]})
+        self.assertEqual(cov["maintained"]["excluded_history"]["blocked_only_behind_them"], ["CascadeMemory/bridges/Br.lean"])
+        self.assertEqual(verdict, "clean")
+        # the dump that compiles them is not current: they are not judged, and the report says so
+        self.assertIn("NOT JUDGED", "\n".join(r.maintained_lines(None, True)))
+
+    def test_merges_already_tried_on_this_same_tree_are_not_supported_and_the_plan_is_blocked(self):
+        r = self.routine
+        merge = lambda name: {"file": PREFIX + "T/A.lean", "delete": name, "survivor": "B." + name.split(".")[1],   # noqa: E731
+                              "kind": "definition", "lines": [3, 3], "survivor_file": PREFIX + "T/B.lean", "callers_moved_in": []}
+        cov = {"counts": {"ok": 3}, "failed": [], "blocked": [], "stale": [], "missing": [], "cycle": [],
+               "negative_controls": {"compiled": [], "not_in_tree": [], "failed_otherwise": [], "failed_as_expected": [],
+                                     "not_read": []},
+               "excluded_history": {"failed": [], "blocked_only_behind_them": [], "now_compile": [], "not_in_tree": []},
+               "compared_with": {"partial": False, "compiled_here": 3, "tree_files": 3, "not_built_here": 0}}
+        with tempfile.TemporaryDirectory() as tmp:
+            work = pathlib.Path(tmp)
+            (work / "apply" / "two").mkdir(parents=True)
+            (work / "apply" / "two" / "state.json").write_text(json.dumps({
+                "schema": r.CHECKPOINT_SCHEMA, "label": "two", "rounds": [
+                    {"n": 1, "status": "completed", "tried_on": "HERE", "tried": [dict(merge("A.kept"), why="x")]},
+                    {"n": 2, "status": "no-deletion", "why": "the engine took back", "tried_on": "HERE",
+                     "tried": [{"file": PREFIX + "T/A.lean", "delete": "A.quad", "survivor": "B.quad",
+                                "why": "T/D.lean does not compile after the edit"}]},
+                    {"n": 3, "status": "rolled-back", "retry": True, "tried_on": "HERE", "tried": [dict(merge("A.again"))]},
+                    {"n": 4, "status": "rolled-back", "retry": False, "tried_on": "ELSEWHERE", "tried": [dict(merge("A.other"))]}]}))
+
+            def plan(names, standing="HERE"):
+                sv = {"coverage": cov, "results": {"build": "fresh", "dump": "fresh", "families": "fresh"},
+                      "merges": [merge(n) for n in names], "families": {"unsettled": []}, "lookup": None}
+                with unittest.mock.patch.object(r, "WORK", work), unittest.mock.patch.object(r, "standing", lambda T, b: standing):
+                    r.set_tried_aside(sv, r.tried_before(None, "build"))
+                return sv, r.judge(sv)
+            # only a round that kept nothing, on this same tree, tools and ledgers, speaks: not a kept round, not one
+            # that may be tried again, not one made on another state
+            sv, (verdict, reasons) = plan(["A.quad", "A.kept", "A.again", "A.other"])
+            self.assertEqual([m["delete"] for m in sv["tried"]], ["A.quad"])
+            self.assertEqual(verdict, "actionable")
+            self.assertIn("3 supported merge(s)", reasons[0])
+            sv, (verdict, reasons) = plan(["A.quad"])
+            self.assertEqual((verdict, sv["merges"]), ("blocked", []))
+            self.assertIn("1 merge(s) the engine already tried on this same tree", reasons[0])
+            self.assertIn("two round 2", reasons[0])
+            self.assertIn("apply/two/state.json", reasons[0])
+            self.assertIn("hand merge or an entry in ledger/kept.json", reasons[0])
+            text = r.text_report({"survey": r.brief(dict(sv, seeds=[], core=[], affected=[], steps=[], notes=[], states={},
+                                                          rows_ok=[], would_rewrite=[],
+                                                          families={"unsettled": [], "touching": 0, "by_standing": {},
+                                                                    "leads_to_read": 0})),
+                                  "verdict": verdict, "exit": 12, "reasons": reasons})
+            self.assertIn("Supported merges: none that has not been tried.", text)
+            self.assertIn("A.quad (CascadeMemory/Successor/T/A.lean:3) -> B.quad: tried in two round 2 and taken back: "
+                          "T/D.lean does not compile after the edit", text)
+            # the tree, a ledger or a tool changed since: they count as supported again
+            sv, (verdict, reasons) = plan(["A.quad"], standing="NOW")
+            self.assertEqual((verdict, sv["tried"]), ("actionable", []))
+
+    def test_the_report_is_short_enough_for_its_beginning_to_arrive_and_ends_with_the_verdict(self):
+        r = self.routine
+        long = "COMMISSIONS/B3-A01/repair/probes/r6_split_condition_INVERTED_%03d.lean"      # as long as the tree's longest
+        cov = {"counts": {"ok": 746, "failed": 20, "blocked": 41, "excluded": 38, "missing": 60},
+               "failed": [{"file": long % i, "line": 12, "error": "type mismatch " * 40} for i in range(20)],
+               "blocked": [{"file": long % i, "blocked_by": [long % (i + 1), long % (i + 2)]} for i in range(41)],
+               "stale": [], "missing": [long % i for i in range(60)], "cycle": [],
+               "negative_controls": {"failed_as_expected": [long % i for i in range(4)], "compiled": [], "failed_otherwise": [],
+                                     "not_read": [], "not_in_tree": []},
+               "excluded_history": {"failed": [long % 1], "blocked_only_behind_them": [long % i for i in range(37)],
+                                    "now_compile": [], "not_in_tree": []},
+               "not_read_by_finder": [{"file": long % i, "unit": "read failed", "error": "stack overflow " * 30} for i in range(9)],
+               "compared_with": {"tree_files": 807, "compiled_here": 746, "not_built_here": 0, "partial": False,
+                                 "maintained_files_they_import": 5, "files_tree_status_counts": 812},
+               "maintained": {"files": 20, "counts": {"failed": 1, "ok": 19},
+                              "failed": [{"file": "CascadeMemory/bridges/B007Bridge.lean", "line": 21, "error": "Function expected " * 20}],
+                              "blocked": [], "no_result": [], "tree_imports_not_built_here": [],
+                              "excluded_history": {"failed": [], "blocked_only_behind_them": [], "now_compile": []},
+                              "negative_controls": {"failed_as_expected": [], "compiled": [], "failed_otherwise": []}}}
+        family = {"id": "M-e95b74f69c4e6fa7", "class": "definitional_copy_loose", "standing": "merged in part", "where": "blocked",
+                  "why": "a ledger merged this family and the finder still reports members " * 6, "member_count": 9,
+                  "members": [{"name": "Corpus.Withdrawal.Generated%d" % i, "file": long % i} for i in range(6)]}
+        doc = {"action": "plan", "target": {"whole": True, "resolved": []}, "exit": 11, "verdict": "incomplete",
+               "foundation": {"build_id": "1.0.1+lean4.36.0-1657eb89fad5eb75", "kind": "server-ordinary"},
+               "reasons": ["60 file(s) have no result", "20 file(s) fail", "124 family(ies) the engine cannot merge"],
+               "survey": {"affected_set": {"files_asked_for_and_their_dependents": 812, "with_what_they_import": 812, "files": []},
+                          "steps": [{"stage": "build", "modules": 812, "compiled": 0, "reused": 751},
+                                    {"stage": "dump", "units": 1112, "read_now": 0}, {"stage": "families", "reused": True}],
+                          "coverage": cov, "lookup": {"made": False, "asked": False, "why": "the whole tree is built and compared"},
+                          "results": {"build": "fresh", "dump": "fresh", "families": "fresh"}, "notes": [],
+                          "families": {"touching": 310, "by_standing": {"blocked": 17, "settled": 186, "waits": 107},
+                                       "leads_to_read": 40, "unsettled": [dict(family)] * 17 + [dict(family, where="waits")] * 107},
+                          "merges": [], "would_rewrite": []}}
+        text = r.text_report(doc)
+        self.assertLess(len(text), 3000, text)
+        self.assertTrue(text.split("\n")[-1].startswith("VERDICT incomplete (exit 11): "), text)
+        self.assertTrue(text.startswith("Target: the whole tree\nFoundation build: 1.0.1+lean4.36.0-1657eb89fad5eb75"), text)
+        for line in text.split("\n"):
+            self.assertLessEqual(line.count(".lean"), 5, line)             # no list of names is written out whole
+        self.assertIn("+36 more (--json)", text)                            # the 37 files behind the history, one shown
+        self.assertIn("[+18 more (--json)]", text)                          # the 20 failing files, two shown
+        # an apply over the whole tree that kept rounds and refreshed the index: its closing lines fit as well
+        done = json.loads(json.dumps(doc))
+        done["survey"]["coverage"].update(counts={"ok": 775, "excluded": 38}, failed=[], blocked=[], missing=[], not_read_by_finder=[])
+        state = {"rounds": [{"status": "completed", "changed_files": [long % i for i in range(23)], "removed_files": []}]}
+        done.update(action="apply", label="whole", lines=[
+            "Rounds kept in this run: 5, 61 declaration(s) deleted in all (status --label whole --json lists every round); the last:",
+            "Round 5 (whole-r5): 14 declaration(s) deleted, 23 file(s) rewritten, 0 removed; verified; ledger "
+            "CascadeMemory/consolidation/ledger/whole-r5.json",
+            "  coverage report: CascadeMemory/consolidation/COVERAGE.md", "  before/after account: CascadeMemory/consolidation/ACCOUNT.md",
+            "Account and index: refreshed in CascadeMemory/consolidation (the live account and index); index.py check passes; "
+            "revision named 749fe2640b1c (noted in the index as: this commit with edits not yet committed).",
+            "The edits of label whole are in the working tree, uncommitted and unpublished: review them, then commit them "
+            "with their ledgers.", *r.rewritten_lines(state)])
+        text = r.text_report(done)
+        self.assertLess(len(text), 3000, text)
+        self.assertIn("rewrote (23, under CascadeMemory/Successor/): " + long % 0 + ", " + long % 1 + " +21 more (--json)", text)
+        self.assertIn("Their prose and headers were NOT edited and should be read", text)
+        self.assertTrue(text.split("\n")[-1].startswith("VERDICT incomplete (exit 11): "), text)
+        # with merges, tried merges and a lookup as well, it is still a report and not a listing
+        merge = {"file": long % 1, "delete": "A.quad", "survivor": "B.quad", "kind": "definition", "lines": [3, 3],
+                 "survivor_file": long % 2, "callers_moved_in": [long % 3]}
+        doc["survey"].update(merges=[merge] * 74, would_rewrite=[long % i for i in range(90)],
+                             tried=[dict(merge, tried={"label": "two", "round": 2, "checkpoint": ".work/x/state.json",
+                                                       "why": "does not compile " * 30})] * 41,
+                             lookup={"made": True, "asked": True, "declarations_read": 300, "added": [long % i for i in range(30)],
+                                     "files": {long % i: {"exact": 3, "loose": 1, "of": ["A.quad", "A.IsEven"]} for i in range(30)},
+                                     "target_files": [long % 0], "target_files_not_compiling": [],
+                                     "restating_a_consolidated_declaration": 0,
+                                     "index": {"at": "CascadeMemory/consolidation/index", "revision": "2a2724944b3f", "tree_is_as_indexed": False}})
+        cov["compared_with"].update(partial=True, not_built_here=61)
+        text = r.text_report(doc)
+        self.assertLess(len(text), 5500, text)
+        self.assertEqual(text.count("-> B.quad"), 3 + 2)                   # three supported merges, two tried ones
+        # the note beside the index's revision is quoted for what it is
+        import types
+        revision, note = r.revision_for(types.SimpleNamespace(source_revision="a" * 40), None)
+        self.assertEqual(r.note_words(note), "named by whoever ran the routine as the workspace's base")
+        revision, note = r.revision_for(types.SimpleNamespace(source_revision=None),
+                                        {"revision": "b" * 40, "tree_dirty": True, "dirty": ["M x"]})
+        self.assertEqual(r.note_words(note), "this commit with edits not yet committed")
+        self.assertEqual(r.revision_for(types.SimpleNamespace(source_revision=None),
+                                        {"revision": "b" * 40, "tree_dirty": False, "dirty": []}), ("b" * 40, None))
+
     def test_exit_statuses_are_distinct_and_only_clean_is_zero(self):
         codes = self.routine.EXIT
         self.assertEqual(len(set(codes.values())), len(codes))
@@ -405,6 +756,9 @@ class RoutineTest(unittest.TestCase):
         self.assertEqual(sorted(merges), ["A.IsEven", "A.quad", "A.quad_even"])
         self.assertEqual(merges["A.quad"]["survivor"], "B.quad")
         self.assertEqual(merges["A.quad"]["callers_moved_in"], [PREFIX + "T/D.lean"])
+        # nothing has written an index yet, so copies in the six files not built here were not looked for: said
+        self.assertEqual((doc["survey"]["lookup"]["asked"], doc["survey"]["lookup"]["made"]), (True, False))
+        self.assertIn("copies in the 6 tree file(s) not built here were not looked for", " ".join(doc["reasons"]))
         self.assertEqual(co.tracked(), before)
         self.assertEqual(co.git("status", "--porcelain"), "")
         self.assertFalse((co.tools / "ledger").exists())
@@ -670,8 +1024,9 @@ class RoutineTest(unittest.TestCase):
             verdict = [ln for ln in text.splitlines() if ln.strip().startswith("VERDICT")][-1]
             self.assertIn("clean (exit 0)", verdict)
             self.assertIn("3 file(s) excluded as declared history (not compared)", verdict)
-            for name in ("T/Old.lean", "T/OnOld.lean", "T/OnOld2.lean"):
+            for name in ("T/Old.lean", "T/OnOld.lean"):                       # by name, the first of each list
                 self.assertIn(name, text)
+            self.assertIn("2 blocked only behind them: T/OnOld.lean +1 more (--json)", text)
             self.assertIn("NOT COMPARED", text)
         self.assertIn("Unchanged since the clean result", text)
         # blocked behind declared history and behind an ordinary failure as well: incomplete
@@ -729,15 +1084,16 @@ class RoutineTest(unittest.TestCase):
         self.assertEqual([r for r in doc["rounds"] if r["status"] == "completed"], [])
         self.assertEqual(co.git("status", "--porcelain", "--", str(co.root)), "")
 
-    def faulty(self, fault, *args):
-        """One apply with the real engine and one planted fault."""
+    def faulty(self, fault, *args, action="apply"):
+        """One apply (or plan) with the real engine and one planted fault."""
         co = self.co
         shutil.copyfile(co.tools / "migrate.py", co.tools / "migrate_real.py")
         real = (co.tools / "migrate.py").read_text()
         try:
             (co.tools / "migrate.py").write_text(FAULTY_ENGINE)
             (co.tools / "fault").write_text(fault)
-            return self.apply(*args)
+            return (self.apply(*args) if action == "apply" else self.plan(*args) if action == "plan"
+                    else co.call("plan", *args, "-j", "2"))
         finally:
             (co.tools / "migrate.py").write_text(real)
             (co.tools / "migrate_real.py").unlink()
@@ -799,6 +1155,23 @@ class RoutineTest(unittest.TestCase):
         self.assertIn("no progress: round 1 had this same plan", doc["reasons"][0])
         self.assertEqual(len(co.checkpoint("f8")["rounds"]), 1)
         self.assertEqual(co.git("status", "--porcelain", "--", str(co.root)), "")
+        # and a plan reads the checkpoints: what was tried on this same tree and taken back is not called supported
+        code, doc = self.faulty("deletes-nothing", target, action="plan")
+        self.assertEqual((code, doc["verdict"]), (12, "blocked"), doc)
+        self.assertEqual(doc["survey"]["merges"], [])
+        self.assertEqual([(m["delete"], m["survivor"], m["tried"]["label"], m["tried"]["round"]) for m in doc["survey"]["tried"]],
+                         [("X.triple", "E.triple", "f8", 1)])
+        self.assertIn("planted by the test", doc["survey"]["tried"][0]["tried"]["why"])     # the engine's own reason
+        self.assertIn("1 merge(s) the engine already tried on this same tree", doc["reasons"][0])
+        self.assertIn("apply/f8/state.json", doc["reasons"][0])
+        code, text = self.faulty("deletes-nothing", target, action="text")
+        self.assertEqual(code, 12, text)
+        self.assertIn("Supported merges: none that has not been tried", text)
+        self.assertIn("tried in f8 round 1 and taken back: planted by the test", text)
+        # once something it rested on has changed (here the engine is the real one again), they count as supported
+        code, doc = self.plan(target)
+        self.assertEqual((code, doc["verdict"], [m["delete"] for m in doc["survey"]["merges"]]), (10, "actionable", ["X.triple"]), doc)
+        self.assertEqual(doc["survey"].get("tried"), [])
         # a negative control that the round leaves no longer failing as recorded
         co.write("T/Ctl.lean", "import T.X\n" + FAILING)
         (co.tools / "negative_controls.json").write_text(json.dumps({
@@ -823,12 +1196,34 @@ class RoutineTest(unittest.TestCase):
         target = PREFIX + "T/X.lean"
         code, text = self.faulty("outlives-the-routine", target, "--label", "g1", "--commission", "TEST-G")
         self.assertEqual(code, -signal.SIGKILL, text)
-        # the engine is still at work: nothing is rolled back under it
+        # the engine is still at work: `status` says the run is running, with its stage, and which round
+        last = (co.scratch() / "consolidate" / "last.json").read_text()
+        code, text = co.call("status")
+        self.assertEqual(code, 0, text)
+        self.assertIn("RUNNING: apply --label g1 has been running since ", text)
+        self.assertIn("stage: round 1: the engine at work on the tree (migrate.py run)", text)
+        self.assertIn("round 1 is running now", text)
+        self.assertIn("Last finished result", text)
+        code, doc = co.call("status", "--json")
+        self.assertEqual((code, doc["running"]["action"], doc["running"]["label"], doc["interrupted"]), (0, "apply", "g1", None), doc)
+        self.assertEqual([c["round_in_progress"] for c in doc["checkpoints"] if c["round_running"]], [1], doc)
+        # nothing is rolled back under it, and no second run starts beside it: refused, and the last result is kept
         code, doc = self.apply("--label", "g1", "--resume")
         self.assertEqual((code, doc["verdict"]), (14, "refused"), doc)
         self.assertIn("an apply is at work", doc["reasons"][0])
+        code, doc = self.plan(target)
+        self.assertEqual((code, doc["verdict"]), (14, "refused"), doc)
+        self.assertIn("a run is at work in this workspace: apply --label g1 has been running since", doc["reasons"][0])
+        self.assertEqual((co.scratch() / "consolidate" / "last.json").read_text(), last)
         self.assertNotIn("def triple", co.read("T/X.lean"))                    # the unverified edits are still there
-        time.sleep(9)
+        time.sleep(15)
+        # the engine has ended and nothing of the run is alive: interrupted, with the stage it had reached
+        code, text = co.call("status")
+        self.assertEqual(code, 0, text)
+        self.assertIn("INTERRUPTED: the apply --label g1 started ", text)
+        self.assertIn("ended without a result, at stage: round 1: ", text)
+        self.assertIn("round 1 was interrupted: apply --label g1 --resume rolls it back and continues", text)
+        self.assertNotIn("RUNNING", text)
         # another label is not started over the interrupted round
         code, doc = self.apply(target, "--label", "g2", "--commission", "TEST-G")
         self.assertEqual((code, doc["verdict"]), (14, "refused"), doc)
@@ -888,8 +1283,13 @@ class RoutineTest(unittest.TestCase):
         toolchain.write_text("leanprover/lean4:another\n")
         try:
             code, doc = self.plan(target)
+            # P and Q again, on this build; no index was written for it, so the rest of the tree was not asked about
+            self.assertEqual((code, doc["verdict"], "unchanged" in doc), (11, "incomplete", False), doc)
+            self.assertEqual(doc["survey"]["steps"][0]["compiled"], 2)
+            self.assertIn("were not looked for: there is no stored index for this build", doc["reasons"][0])
+            code, doc = self.plan(target, "--no-widen")                        # the narrower comparison, asked for and said
             self.assertEqual((code, doc["verdict"], "unchanged" in doc), (0, "clean", False), doc)
-            self.assertEqual(doc["survey"]["steps"][0]["compiled"], 2)         # P and Q again, on this build
+            self.assertIn("copies in the others were not looked for (--no-widen)", doc["reasons"][0])
             before = co.tracked()
             code, doc = self.apply("--label", "g1", "--resume")
             self.assertEqual((code, doc["verdict"]), (14, "refused"), doc)
@@ -949,6 +1349,133 @@ class RoutineTest(unittest.TestCase):
         self.assertEqual(co.tracked(), before)
         self.assertFalse((co.scratch() / "consolidate" / "apply" / "h1").exists())
 
+    def test_17_copies_in_files_not_built_and_a_file_outside_the_tree_that_a_merge_breaks(self):
+        co = self.co
+        W, V = PREFIX + "T/W.lean", PREFIX + "T/V.lean"
+        code, doc = self.apply("--whole-tree", "--label", "w0", "--commission", "TEST-W")
+        self.assertEqual((code, doc["verdict"]), (0, "clean"), doc)           # the index of this build is written
+        index = co.repo / doc["refresh"]["index"]
+        build = doc["foundation"]["build_id"]
+        # status for a named build: this one, and another
+        code, text = co.call("status", "--expect-build", build)
+        self.assertEqual(code, 0, text)
+        self.assertIn(f"Foundation build: {build} (portable), as asked for.", text)
+        code, text = co.call("status", "--expect-build", "portable-" + "0" * 64)
+        self.assertEqual(code, 3, text)
+        self.assertIn("cannot be shown to be on it", text)
+        self.assertIn(f"workspace supplies {build}", text)
+        self.assertNotIn("Checkpoint", text)                                  # another build's results are not shown
+        code, doc = co.call("status", "--json", "--expect-build", "portable-" + "0" * 64)
+        self.assertEqual((code, "checkpoints" in doc, "mismatch" in doc), (3, False, True), doc)
+        # W repeats a definition of E, which it does not import; only W is built here
+        co.write("T/W.lean", "import F.Base\nnamespace W\ndef triple (n : Nat) : Nat := n + F.double n\n"
+                             "def seven (n : Nat) : Nat := triple n + 7\nend W\n")
+        co.commit("a copy of a declaration in a file it does not import")
+        shutil.rmtree(co.scratch() / "build")
+        code, doc = self.plan(W, "--no-widen")                                # the earlier behaviour, asked for
+        self.assertEqual((code, doc["verdict"], doc["survey"]["merges"]), (0, "clean", []), doc)
+        self.assertEqual(doc["survey"]["coverage"]["compared_with"]["compiled_here"], 1)
+        self.assertIn("compared with 1 of ", doc["reasons"][0])
+        self.assertIn("copies in the others were not looked for (--no-widen)", doc["reasons"][0])
+        # without the index the question cannot be put: said, and never clean
+        index.rename(index.with_name("index.aside"))
+        try:
+            code, doc = self.plan(W)
+            self.assertEqual((code, doc["verdict"]), (11, "incomplete"), doc)
+            self.assertEqual((doc["survey"]["lookup"]["asked"], doc["survey"]["lookup"]["made"]), (True, False))
+            self.assertIn("were not looked for: there is no stored index for this build", doc["reasons"][0])
+            code, text = co.call("plan", W, "-j", "2")
+            self.assertEqual(code, 11, text)
+            self.assertIn("the lookup in the stored index was NOT MADE", text)
+        finally:
+            index.with_name("index.aside").rename(index)
+        # with it, the plan asks the index itself, and takes in the file that holds the copy
+        code, doc = self.plan(W)
+        self.assertEqual((code, doc["verdict"]), (10, "actionable"), doc)
+        lookup = doc["survey"]["lookup"]
+        self.assertEqual((lookup["made"], lookup["files"]["T/E.lean"]), (True, {"exact": 1, "loose": 0, "of": ["W.triple"]}))
+        self.assertIn("T/E.lean", lookup["added"])                            # (and the pinned file that repeats it)
+        self.assertLessEqual(set(lookup["added"]), {"T/E.lean", "Pinned/Src/L.lean"})
+        self.assertFalse(lookup["index"]["tree_is_as_indexed"])               # W was written after the index
+        self.assertLessEqual({"T/E.lean", "T/W.lean", *lookup["added"]}, set(doc["survey"]["affected_set"]["files"]))
+        self.assertEqual([(m["delete"], m["survivor"]) for m in doc["survey"]["merges"]], [("W.triple", "E.triple")])
+        self.assertTrue(doc["survey"]["coverage"]["compared_with"]["partial"])
+        code, text = co.call("plan", W, "-j", "2")
+        self.assertEqual(code, 10, text)
+        self.assertIn(f"Added {len(lookup['added'])} file(s) that the stored index says hold copies of the target's declarations", text)
+        self.assertIn(PREFIX + "T/E.lean: 1 with the same digest, 0 loose; of W.triple", text)
+        self.assertIn("the tree has changed since that index was made", text)
+        # apply takes the same file in; ending on part of the tree, it says what it did not refresh and what to read
+        code, doc = self.apply(W, "--label", "w1", "--commission", "TEST-W")
+        self.assertEqual((code, doc["verdict"]), (11, "incomplete"), doc)
+        self.assertNotIn("def triple", co.read("T/W.lean"))
+        lines = " ".join(doc["lines"])
+        self.assertIn("The stored index and the account were NOT refreshed by this run.", lines)
+        self.assertIn("before the 1 deletion(s) this label has kept, so `existing.py name` still shows those names as live", lines)
+        self.assertIn("apply --label w1 --commission TEST-W --resume --whole-tree", lines)
+        self.assertIn("Files the kept rounds of this label rewrote (1, under CascadeMemory/Successor/): T/W.lean", lines)
+        self.assertIn("Their prose and headers were NOT edited and should be read", lines)
+        self.assertEqual((doc["index_refreshed"], doc["rewritten_files"]), (False, [W]))
+        co.commit("label w1")
+        # a file outside the tree (a bridge) uses a name that a supported merge deletes
+        co.write("T/V.lean", "import T.E\nnamespace V\ndef triple (n : Nat) : Nat := n + F.double n\n"
+                             "def eight (n : Nat) : Nat := triple n + 8\nend V\n")
+        bridge = co.repo / "CascadeMemory" / "bridges" / "Br.lean"
+        bridge.parent.mkdir(parents=True)
+        bridge.write_text("import T.V\nnamespace Br\ntheorem eight_eq (n : Nat) : V.eight n = V.triple n + 8 := rfl\nend Br\n")
+        co.commit("a bridge outside the tree")
+        code, doc = self.plan(V)
+        self.assertEqual((code, doc["verdict"]), (10, "actionable"), doc)
+        mt = doc["survey"]["coverage"]["maintained"]
+        self.assertEqual((mt["files"], mt["counts"], mt["failed"]), (1, {"ok": 1}, []))
+        code, doc = self.apply(V, "--label", "w2", "--commission", "TEST-W")
+        self.assertEqual((code, doc["verdict"]), (13, "stopped"), doc)
+        self.assertIn("1 maintained file(s) outside the tree that compiled and were read before it are not now: "
+                      "CascadeMemory/bridges/Br.lean", doc["reasons"][0])
+        self.assertIn("def triple", co.read("T/V.lean"))                      # rolled back
+        self.assertEqual(co.git("status", "--porcelain"), "")
+        # the plan after that stop reads the checkpoint: the merge was tried on this very tree and taken back
+        code, doc = self.plan(V)
+        self.assertEqual((code, doc["verdict"], doc["survey"]["merges"]), (12, "blocked", []), doc)
+        self.assertEqual([(m["delete"], m["tried"]["label"], m["tried"]["round"]) for m in doc["survey"]["tried"]],
+                         [("V.triple", "w2", 1)])
+        self.assertIn("its round was rolled back", doc["survey"]["tried"][0]["tried"]["why"])
+        self.assertIn("apply/w2/state.json", doc["reasons"][0])
+        # undeclared and failing, such a file is counted and named, and the verdict is not clean
+        bridge.write_text(bridge.read_text().replace("+ 8 := rfl", "+ 9 := rfl"))
+        code, doc = self.plan(PREFIX + "T/P.lean")
+        self.assertEqual((code, doc["verdict"]), (11, "incomplete"), doc)
+        self.assertEqual([row["file"] for row in doc["survey"]["coverage"]["maintained"]["failed"]], ["CascadeMemory/bridges/Br.lean"])
+        self.assertIn("1 maintained file(s) outside the tree fail: CascadeMemory/bridges/Br.lean", " ".join(doc["reasons"]))
+        code, text = co.call("plan", PREFIX + "T/P.lean", "-j", "2")
+        self.assertEqual(code, 11, text)
+        self.assertIn("maintained failed  CascadeMemory/bridges/Br.lean:", text)
+        co.git("checkout", "--", ".")
+        # declared as history by its path in the repository, it no longer holds the round, and is named as excluded
+        (co.tools / "negative_controls.json").write_text(json.dumps({
+            "schema": "CASCADE-CONSOLIDATION-NEGATIVE-CONTROLS-1", "controls": [],
+            "history": [{"file": "CascadeMemory/bridges/Br.lean", "reason": "a bridge to names that were merged, kept as it came"}]}))
+        co.commit("the bridge is declared history")
+        code, doc = self.plan(V)                                              # (a declaration changed: supported again)
+        self.assertEqual((code, doc["verdict"], doc["survey"].get("tried")), (10, "actionable", []), doc)
+        self.assertIn("1 declared history file(s) now compile: remove the exclusion", doc["reasons"])
+        code, doc = self.apply("--label", "w2", "--resume")
+        self.assertEqual((code, doc["verdict"]), (11, "incomplete"), doc)     # merged; the index is not refreshed
+        self.assertNotIn("def triple", co.read("T/V.lean"))
+        mt = doc["survey"]["coverage"]["maintained"]
+        self.assertEqual((mt["counts"], mt["excluded_history"]["failed"]), ({"excluded": 1}, ["CascadeMemory/bridges/Br.lean"]))
+        self.assertIn("1 file(s) excluded as declared history (not compared), 1 of them maintained files outside the tree",
+                      doc["reasons"])
+        code, text = co.call("status", "--label", "w2")
+        self.assertEqual(code, 0, text)
+        self.assertIn("NOT COMPARED", text)
+        self.assertIn("CascadeMemory/bridges/Br.lean", text)
+        self.assertIn("VERDICT incomplete (exit 11)", text.strip().splitlines()[-1])   # the last result ends the status
+        self.assertLess(text.index("Checkpoint w2 "), text.index("Last result (apply"))
+        shutil.rmtree(bridge.parent)
+        (co.tools / "negative_controls.json").unlink()
+        co.commit("label w2; the bridge goes")
+
     def test_18_without_git_and_without_the_whole_build_the_index_is_not_claimed(self):
         co = self.co
         shutil.rmtree(co.repo / ".git")
@@ -969,7 +1496,7 @@ class RoutineTest(unittest.TestCase):
         self.assertEqual((code, doc["verdict"]), (0, "clean"), doc)
         self.assertEqual(doc["refresh"]["revision"], "0" * 40)
         self.assertIn("identified by content", doc["refresh"]["note"])
-        self.assertEqual(doc["survey"]["coverage"]["counts"], {"ok": 17})
+        self.assertEqual(doc["survey"]["coverage"]["counts"], {"ok": 19})
 
     def test_19_without_git_the_checkpoint_is_the_witness_and_only_what_a_refresh_made_is_copied(self):
         co = self.co
