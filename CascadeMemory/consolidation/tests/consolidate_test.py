@@ -9,7 +9,9 @@ tree of nine files, a foundation of one module compiled on the spot, a git repos
 routine there as a caller does, one process per call, in portable mode.  It needs only a `lean` on the PATH or a
 Lab foundation, and is skipped elsewhere.  Its steps are numbered because they are one history: plan, apply,
 repeat, a failing file, a negative control, a blocked family, an interrupted round, a failed check, a resume,
-declared history, pinned material, a checkout without git.
+declared history, pinned material, each check of a round failing in turn, an engine that outlives the routine,
+another label, a hand edit before a resume, what ends a reused result, an unread file, an absent control, a git
+that cannot answer, a checkout without git, stale account files.
 """
 import hashlib
 import importlib.util
@@ -21,6 +23,7 @@ import signal
 import subprocess
 import sys
 import tempfile
+import time
 import unittest
 import unittest.mock
 
@@ -92,22 +95,59 @@ end Q
 FAILING = "theorem bad : (1 : Nat) = 2 := by decide\n"
 EXPECTED_ERROR = "proved that the proposition"
 # `migrate.py` with one planted fault, chosen by the file `fault` beside it: the engine itself is the real one.
-FAULTY_ENGINE = '''import os, pathlib, signal, sys
+FAULTY_ENGINE = '''import json, os, pathlib, signal, sys, time
 HERE = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import migrate_real
 from migrate_real import *            # noqa: F401,F403
 from migrate_real import IDENT, rel_of, shown  # noqa: F401
+import tree
 if __name__ == "__main__":
-    fault = (HERE / "fault").read_text().strip()
-    if sys.argv[1] == "verify" and fault == "verify-fails":
-        print("VERIFY FAILED: a surviving declaration changed (planted by the test)")
+    fault = (HERE / "fault").read_text().strip() if (HERE / "fault").is_file() else ""
+    cmd = sys.argv[1]
+    if cmd == "verify" and fault == "verify-fails":
+        print(json.dumps({"before": 1, "after": 1, "in_both": 1, "changed": 1, "first": ["planted by the test"]}, indent=1))
         sys.exit(1)
+    if cmd == "verify" and fault == "verify-crashes":
+        raise RuntimeError("planted by the test: the comparison crashed")
+    if cmd == "run" and fault == "run-refuses":
+        sys.exit("planted by the test: the engine refuses")
     code = migrate_real.main()
-    if sys.argv[1] == "run" and fault == "killed-after-the-edits":
-        os.kill(os.getppid(), signal.SIGKILL)
+    if cmd == "run":
+        ledger = HERE / "ledger" / (sys.argv[sys.argv.index("--label") + 1] + ".json")
+        if fault == "killed-after-the-edits":
+            os.kill(os.getppid(), signal.SIGKILL)
+        elif fault == "outlives-the-routine":
+            os.kill(os.getppid(), signal.SIGKILL)
+            time.sleep(8)
+        elif fault == "garbles-the-ledger":
+            ledger.write_text("{ not json")
+        elif fault == "deletes-nothing":
+            doc = json.loads(ledger.read_text())
+            for f in doc["families"]:
+                f["taken_back"] += [dict(d, why={"error": "planted by the test"}) for d in f["deleted"]]
+                f["deleted"] = []
+            ledger.write_text(json.dumps(doc))
+        elif fault == "leaves-a-name":
+            doc = json.loads(ledger.read_text())
+            d = doc["families"][0]["deleted"][0]
+            doc["result"]["deleted_names_still_declared"] = [{"file": d["file"], "name": d["name"]}]
+            ledger.write_text(json.dumps(doc))
+        elif fault.startswith("writes:"):                   # writes:REL:TEXT, after the engine's own build
+            _, rel, text = fault.split(":", 2)
+            (tree.ROOT / rel).write_text(text + "\\n")
+        elif fault.startswith("unreads:"):                  # the reader "failed" on this file after the round
+            index = tree.DATA / "dump" / "INDEX.json"
+            doc = json.loads(index.read_text())
+            for row in doc["units"].values():
+                if row.get("file", "").endswith(fault.split(":", 1)[1]):
+                    row.update(state="read failed", read_error="stack overflow (planted by the test)")
+                    row.pop("dump", None)
+            index.write_text(json.dumps(doc))
     sys.exit(code)
 '''
+COPY_X = ("import T.E\nnamespace X\ndef triple (n : Nat) : Nat := n + F.double n\n"
+          "def fifteen (n : Nat) : Nat := triple n + 15\nend X\n")
 
 
 def load_routine():
@@ -247,9 +287,54 @@ class PartsTest(unittest.TestCase):
             self.assertEqual(dest["index"], pathlib.Path(tmp).resolve() / "index")
             self.assertFalse(r.destination(self.identity("server-ordinary"), tmp)["live"])
         for kind in ("portable", "server-alternate", "server-candidate"):
-            with self.assertRaises(r.Halt) as refused:
-                r.destination(self.identity(kind), TOOLS)             # TOOLS/index is the committed index
-            self.assertEqual(refused.exception.verdict, "refused")
+            # TOOLS/index is the committed index; a directory inside it, or inside the tools, is no better
+            for out in (TOOLS, TOOLS / "index", TOOLS / "index" / "mine", TOOLS / "somewhere" / "deep"):
+                with self.assertRaises(r.Halt) as refused:
+                    r.destination(self.identity(kind), out)
+                self.assertEqual(refused.exception.verdict, "refused", out)
+
+    def test_a_rollback_restores_only_what_the_round_could_rewrite_removes_nothing_and_keeps_what_it_replaces(self):
+        r = self.routine
+        with tempfile.TemporaryDirectory() as tmp:
+            root, rdir = pathlib.Path(tmp) / "tree", pathlib.Path(tmp) / "round"
+            for rel, text in (("T/A.lean", "a0\n"), ("T/B.lean", "b0\n"), ("T/C.lean", "c0\n"), ("Pinned/K.lean", "k0\n")):
+                (root / rel).parent.mkdir(parents=True, exist_ok=True)
+                (root / rel).write_text(text)
+            rdir.mkdir()
+            with unittest.mock.patch.object(tree, "ROOT", root):
+                tree.write_json(rdir / "tree-before.json", {rel: tree.file_sha(root / rel) for rel in tree.files(root)})
+                hashes = r.snapshot_sources(rdir / "pre", {"T/A.lean", "T/B.lean"})      # the round's reach
+                (root / "T" / "A.lean").write_text("a1: the engine's edit, then a hand edit\n")
+                (root / "T" / "B.lean").unlink()                                        # the engine emptied it
+                (root / "T" / "C.lean").write_text("c1: a hand fix elsewhere\n")
+                (root / "T" / "Hand.lean").write_text("written by hand after the stop\n")
+                (root / "Pinned" / "New.lean").write_text("pinned material brought in after the stop\n")
+                present = sorted(p.relative_to(root).as_posix() for p in root.rglob("*.lean"))
+                with unittest.mock.patch.object(tree, "files", lambda: present):
+                    touched = r.restore_sources(rdir, hashes)
+                    elsewhere = r.changed_elsewhere(rdir, hashes)
+            self.assertEqual(touched, ["T/A.lean", "T/B.lean"])
+            self.assertEqual(((root / "T" / "A.lean").read_text(), (root / "T" / "B.lean").read_text()), ("a0\n", "b0\n"))
+            self.assertEqual((rdir / "overwritten" / "T" / "A.lean").read_text(), "a1: the engine's edit, then a hand edit\n")
+            self.assertEqual((root / "T" / "C.lean").read_text(), "c1: a hand fix elsewhere\n")       # left as it is
+            self.assertTrue((root / "T" / "Hand.lean").is_file())                                    # nothing is removed
+            self.assertTrue((root / "Pinned" / "New.lean").is_file())
+            self.assertEqual(elsewhere, ["Pinned/New.lean", "T/C.lean", "T/Hand.lean"])               # and they are named
+
+    def test_the_engine_writes_nothing_when_a_pinned_file_would_change(self):
+        import migrate
+        with tempfile.TemporaryDirectory() as tmp:
+            root = pathlib.Path(tmp)
+            for rel, text in (("Pinned/K.lean", "k0\n"), ("T/A.lean", "a0\n")):
+                (root / rel).parent.mkdir(parents=True, exist_ok=True)
+                (root / rel).write_text(text)
+            rendered = ({"Pinned/K.lean": "k1\n", "T/A.lean": "a1\n"}, {}, {}, {})
+            with unittest.mock.patch.object(tree, "ROOT", root), \
+                    unittest.mock.patch.object(migrate, "write_tree", lambda plan, rnd, off: rendered):
+                with self.assertRaises(SystemExit) as refused:
+                    migrate.flush(None, None, set())
+            self.assertIn("pinned", str(refused.exception))
+            self.assertEqual(((root / "Pinned" / "K.lean").read_text(), (root / "T" / "A.lean").read_text()), ("k0\n", "a0\n"))
 
     def test_exit_statuses_are_distinct_and_only_clean_is_zero(self):
         codes = self.routine.EXIT
@@ -509,6 +594,8 @@ class RoutineTest(unittest.TestCase):
             code, doc = self.apply("--label", "two", "--resume")
             self.assertEqual((code, doc["verdict"]), (13, "stopped"), doc)
             self.assertIn("migrate.py verify", doc["reasons"][0])
+            self.assertIn("Round 1 was rolled back: 2 file(s) put back as they were before it: T/G.lean, T/H.lean",
+                          " ".join(doc["lines"]))
             self.assertIn("apply --label two --commission TEST-2 --resume", " ".join(doc["lines"]))
             self.assertEqual((co.read("T/G.lean"), co.read("T/H.lean")), (FILES["T/G.lean"], FILES["T/H.lean"]))
             self.assertEqual(sorted(p.name for p in (co.tools / "ledger").glob("two-*")), [])
@@ -642,7 +729,227 @@ class RoutineTest(unittest.TestCase):
         self.assertEqual([r for r in doc["rounds"] if r["status"] == "completed"], [])
         self.assertEqual(co.git("status", "--porcelain", "--", str(co.root)), "")
 
-    def test_12_without_git_and_without_the_whole_build_the_index_is_not_claimed(self):
+    def faulty(self, fault, *args):
+        """One apply with the real engine and one planted fault."""
+        co = self.co
+        shutil.copyfile(co.tools / "migrate.py", co.tools / "migrate_real.py")
+        real = (co.tools / "migrate.py").read_text()
+        try:
+            (co.tools / "migrate.py").write_text(FAULTY_ENGINE)
+            (co.tools / "fault").write_text(fault)
+            return self.apply(*args)
+        finally:
+            (co.tools / "migrate.py").write_text(real)
+            (co.tools / "migrate_real.py").unlink()
+            (co.tools / "fault").unlink(missing_ok=True)
+
+    def round_dir(self, label, n):
+        return self.co.scratch() / "consolidate" / "apply" / label / "rounds" / f"r{n}"
+
+    def test_12_each_check_of_a_round_stops_it_says_what_is_kept_and_puts_the_tree_back(self):
+        co = self.co
+        co.write("T/X.lean", COPY_X)
+        co.write("T/UX.lean", "import T.X\nnamespace UX\ndef thirty (n : Nat) : Nat := X.triple n + X.fifteen n\nend UX\n")
+        co.commit("a copy, and a file that uses it")
+        target = PREFIX + "T/X.lean"
+
+        def stopped(fault, label, code, verdict, said):
+            got, doc = self.faulty(fault, target, "--label", label, "--commission", "TEST-F")
+            self.assertEqual((got, doc["verdict"]), (code, verdict), (fault, doc))
+            self.assertIn(said, doc["reasons"][0], fault)
+            lines = " ".join(doc["lines"])
+            self.assertIn("Kept: 0 verified round(s), 0 declaration(s) deleted.", lines, fault)
+            self.assertIn("The tree holds no edit of this label.", lines, fault)
+            self.assertIn(f"apply --label {label} --commission TEST-F --resume", lines, fault)
+            self.assertEqual((co.read("T/X.lean"), co.checkpoint(label)["in_progress"]), (COPY_X, None), fault)
+            self.assertEqual(sorted(q.name for q in (co.tools / "ledger").glob(label + "-*")), [], fault)
+            self.assertEqual(co.checkpoint(label)["status"], verdict, fault)
+            return doc
+
+        # the engine refuses, or ends otherwise than well
+        stopped("run-refuses", "f1", 13, "stopped", "the engine did not complete")
+        self.assertEqual(co.git("status", "--porcelain", "--", str(co.root)), "")
+        # the comparison crashes: a tool that failed, never "a declaration changed"; the round may be tried again
+        doc = stopped("verify-crashes", "f2", 3, "tool-failure", "did not finish")
+        self.assertNotIn("changed", doc["reasons"][0].replace("unchanged", ""))
+        self.assertTrue(co.checkpoint("f2")["rounds"][-1]["retry"])
+        self.assertEqual(co.git("status", "--porcelain", "--", str(co.root)), "")
+        # the comparison finds a surviving declaration changed
+        stopped("verify-fails", "f3", 13, "stopped", "surviving declaration(s) changed")
+        # a file that compiled does not compile after the round
+        doc = stopped("writes:T/UX.lean:theorem broken : (1 : Nat) = 2 := rfl", "f4", 13, "stopped", "compiled before it do not now")
+        self.assertIn("T/UX.lean", " ".join(doc["lines"]))
+        self.assertIn("theorem broken", (self.round_dir("f4", 1) / "overwritten" / "T" / "UX.lean").read_text())
+        self.assertEqual(co.git("status", "--porcelain", "--", str(co.root)), "")
+        # a deleted name is still declared
+        doc = stopped("leaves-a-name", "f5", 13, "stopped", "deleted name(s) are still there")
+        self.assertIn("X.triple is still declared", " ".join(doc["lines"]))
+        # the finder cannot read a rewritten file nothing else uses: the comparison passes, with that file not compared
+        doc = stopped("unreads:T/UX.lean", "f6", 13, "stopped", "the finder could not read 1 file(s) after the round")
+        self.assertIn("T/UX.lean (read failed)", " ".join(doc["lines"]))
+        # an error of the routine itself: no traceback as the only output, the tree put back, the log kept
+        doc = stopped("garbles-the-ledger", "f7", 13, "stopped", "an error the routine did not expect (JSONDecodeError")
+        self.assertIn("Traceback", (co.scratch() / "consolidate" / "logs" / "error-f7.log").read_text())
+        self.assertTrue((self.round_dir("f7", 1) / "ledger.f7-r1.not-applied.json").is_file())
+        # the engine keeps none of its merges: no progress, and the same plan is not tried twice
+        stopped("deletes-nothing", "f8", 13, "stopped", "no progress: round 1 deleted nothing")
+        self.assertEqual(co.checkpoint("f8")["rounds"][-1]["status"], "no-deletion")
+        code, doc = self.apply("--label", "f8", "--resume")
+        self.assertEqual((code, doc["verdict"]), (13, "stopped"), doc)
+        self.assertIn("no progress: round 1 had this same plan", doc["reasons"][0])
+        self.assertEqual(len(co.checkpoint("f8")["rounds"]), 1)
+        self.assertEqual(co.git("status", "--porcelain", "--", str(co.root)), "")
+        # a negative control that the round leaves no longer failing as recorded
+        co.write("T/Ctl.lean", "import T.X\n" + FAILING)
+        (co.tools / "negative_controls.json").write_text(json.dumps({
+            "schema": "CASCADE-CONSOLIDATION-NEGATIVE-CONTROLS-1",
+            "controls": [{"file": "T/Ctl.lean", "reason": "must fail", "expected_error": EXPECTED_ERROR}]}))
+        co.commit("a negative control resting on the copy")
+        doc = stopped("writes:T/Ctl.lean:import T.X", "f9", 13, "stopped", "negative control(s) no longer fail as recorded: T/Ctl.lean")
+        self.assertEqual(co.read("T/Ctl.lean"), "import T.X\n" + FAILING)
+        (co.root / "T" / "Ctl.lean").unlink()
+        (co.tools / "negative_controls.json").unlink()
+        co.commit("the control goes")
+        # a pinned file changed during the round: stopped; it is beyond the round's reach, so it is named and left
+        doc = stopped("writes:Pinned/Src/K.lean:-- changed during the round", "f10", 13, "stopped",
+                      "pinned material of the tree was changed: Pinned/Src/K.lean")
+        self.assertIn("left as they are", " ".join(doc["lines"]))
+        self.assertIn("Pinned/Src/K.lean", " ".join(doc["lines"]))
+        co.git("checkout", "--", ".")
+        self.assertEqual(co.git("status", "--porcelain", "--", str(co.root)), "")
+
+    def test_13_a_surviving_engine_another_label_and_a_hand_edit_before_the_resume(self):
+        co = self.co
+        target = PREFIX + "T/X.lean"
+        code, text = self.faulty("outlives-the-routine", target, "--label", "g1", "--commission", "TEST-G")
+        self.assertEqual(code, -signal.SIGKILL, text)
+        # the engine is still at work: nothing is rolled back under it
+        code, doc = self.apply("--label", "g1", "--resume")
+        self.assertEqual((code, doc["verdict"]), (14, "refused"), doc)
+        self.assertIn("an apply is at work", doc["reasons"][0])
+        self.assertNotIn("def triple", co.read("T/X.lean"))                    # the unverified edits are still there
+        time.sleep(9)
+        # another label is not started over the interrupted round
+        code, doc = self.apply(target, "--label", "g2", "--commission", "TEST-G")
+        self.assertEqual((code, doc["verdict"]), (14, "refused"), doc)
+        self.assertIn("label g1 was interrupted", doc["reasons"][0])
+        self.assertIn("apply --label g1 --resume", " ".join(doc["lines"]))
+        # edits made by hand before the resume: a new file, a fix elsewhere, a fix in a file of the round
+        co.write("T/Hand.lean", "namespace Hand\ndef x (n : Nat) : Nat := n + 51\nend Hand\n")
+        co.write("T/C.lean", FILES["T/C.lean"] + "-- a note made by hand\n")
+        by_hand = co.read("T/UX.lean") + "-- a fix made by hand\n"
+        co.write("T/UX.lean", by_hand)
+        code, doc = self.apply("--label", "g1", "--resume")
+        self.assertIn(code, (0, 11), doc)
+        lines = " ".join(doc["lines"])
+        self.assertIn("Round 1 was rolled back: 2 file(s) put back as they were before it: T/UX.lean, T/X.lean", lines)
+        self.assertEqual((self.round_dir("g1", 1) / "overwritten" / "T" / "UX.lean").read_text(), by_hand)   # kept
+        self.assertIn("2 other file(s) changed since the round began and are left as they are", lines)
+        self.assertIn("T/C.lean, T/Hand.lean", lines)
+        self.assertTrue((co.root / "T" / "Hand.lean").is_file())               # nothing was removed
+        self.assertIn("-- a note made by hand", co.read("T/C.lean"))           # nor overwritten
+        self.assertNotIn("def triple", co.read("T/X.lean"))                    # and the round was then carried out
+        state = co.checkpoint("g1")
+        self.assertEqual([r["status"] for r in state["rounds"]], ["rolled-back", "completed"])
+        self.assertEqual(state["rounds"][0]["changed_elsewhere"], ["T/C.lean", "T/Hand.lean"])
+        (co.root / "T" / "Hand.lean").unlink()
+        co.write("T/C.lean", FILES["T/C.lean"])
+        co.commit("label g1")
+
+    def test_14_a_reused_result_ends_with_a_tool_a_file_elsewhere_or_the_foundation(self):
+        co = self.co
+        target = PREFIX + "T/P.lean"
+        code, doc = self.plan(target)
+        self.assertEqual((code, doc["verdict"]), (0, "clean"), doc)
+        code, doc = self.plan(target)
+        self.assertEqual((code, doc["verdict"], "unchanged" in doc), (0, "clean", True), doc)
+        # a tool changed
+        account = (co.tools / "account.py").read_text()
+        (co.tools / "account.py").write_text(account + "\n# a changed tool\n")
+        code, doc = self.plan(target)
+        self.assertEqual((code, doc["verdict"], "unchanged" in doc), (0, "clean", False), doc)
+        (co.tools / "account.py").write_text(account)
+        code, doc = self.plan(target)
+        self.assertEqual((code, "unchanged" in doc), (0, False), doc)           # (recorded with the changed tool)
+        code, doc = self.plan(target)
+        self.assertEqual((code, "unchanged" in doc), (0, True), doc)
+        # a file outside the affected set gains a copy of one of its declarations, and is built
+        co.write("T/P2.lean", "import F.Base\nnamespace P2\ndef IsOdd (n : Nat) : Prop := ∃ k, n = k + k + 1\nend P2\n")
+        code, doc = self.plan(PREFIX + "T/P2.lean")
+        self.assertNotEqual(code, 0, doc)
+        code, doc = self.plan(target)
+        self.assertNotIn("unchanged", doc)
+        self.assertNotEqual((code, doc["verdict"]), (0, "clean"), doc)          # a fresh plan sees the copy
+        (co.root / "T" / "P2.lean").unlink()
+        code, doc = self.plan(target)
+        self.assertEqual((code, doc["verdict"]), (0, "clean"), doc)
+        # another foundation build: nothing recorded on the first is reused, and a label of the first is refused
+        toolchain = co.found / "lean-toolchain"
+        toolchain.write_text("leanprover/lean4:another\n")
+        try:
+            code, doc = self.plan(target)
+            self.assertEqual((code, doc["verdict"], "unchanged" in doc), (0, "clean", False), doc)
+            self.assertEqual(doc["survey"]["steps"][0]["compiled"], 2)         # P and Q again, on this build
+            before = co.tracked()
+            code, doc = self.apply("--label", "g1", "--resume")
+            self.assertEqual((code, doc["verdict"]), (14, "refused"), doc)
+            self.assertIn("another foundation build", doc["reasons"][0])
+            self.assertEqual(co.tracked(), before)
+        finally:
+            toolchain.write_text("leanprover/lean4:test\n")
+        self.assertEqual(co.git("status", "--porcelain"), "")
+
+    def test_15_a_file_the_finder_did_not_read_and_an_absent_control_are_never_clean(self):
+        co = self.co
+        target = PREFIX + "T/P.lean"
+        code, doc = self.plan(target)
+        self.assertEqual((code, doc["verdict"]), (0, "clean"), doc)
+        index = co.scratch() / "dump" / "INDEX.json"
+        kept = index.read_text()
+        dump = json.loads(kept)
+        unit = next(row for row in dump["units"].values() if row.get("file") == PREFIX + "T/P.lean")
+        unit.update(state="read failed", read_error="stack overflow (planted by the test)")
+        del unit["dump"]
+        index.write_text(json.dumps(dump))
+        code, doc = self.plan(target, "--no-build")                           # P compiles; its declarations were not read
+        self.assertEqual((code, doc["verdict"]), (11, "incomplete"), doc)
+        self.assertEqual(doc["survey"]["coverage"]["counts"], {"ok": 2})
+        self.assertEqual([row["file"] for row in doc["survey"]["coverage"]["not_read_by_finder"]], ["T/P.lean"])
+        self.assertIn("1 compiled file(s) the finder could not read", doc["reasons"][0])
+        code, text = co.call("plan", target, "--no-build")
+        self.assertIn("not read by the finder: T/P.lean (read failed): stack overflow", text)
+        index.write_text(kept)
+        code, doc = self.plan(target, "--no-build")
+        self.assertEqual((code, doc["verdict"]), (0, "clean"), doc)
+        # a negative control that is recorded and is not in the tree: said for any target, and never clean
+        (co.tools / "negative_controls.json").write_text(json.dumps({
+            "schema": "CASCADE-CONSOLIDATION-NEGATIVE-CONTROLS-1",
+            "controls": [{"file": "T/Gone.lean", "reason": "renamed away", "expected_error": EXPECTED_ERROR}]}))
+        code, doc = self.plan(target)
+        self.assertEqual((code, doc["verdict"]), (13, "stopped"), doc)
+        self.assertIn("recorded and not in the tree", doc["reasons"][0])
+        code, text = co.call("plan", "--whole-tree", "--no-build")
+        self.assertEqual(code, 13, text)
+        self.assertIn("FAILED CHECK: negative control T/Gone.lean is recorded", text)
+        (co.tools / "negative_controls.json").unlink()
+        self.assertEqual(co.git("status", "--porcelain"), "")
+
+    def test_16_a_git_that_cannot_answer_is_a_refusal_and_never_no_git(self):
+        co = self.co
+        head = co.repo / ".git" / "HEAD"
+        kept = head.read_text()
+        before = co.tracked()
+        head.write_text("garbage\n")
+        try:
+            code, doc = self.apply(PREFIX + "T/P.lean", "--label", "h1", "--commission", "TEST-H")
+        finally:
+            head.write_text(kept)
+        self.assertEqual((code, doc["verdict"]), (14, "refused"), doc)
+        self.assertIn("git cannot say", doc["reasons"][0])
+        self.assertEqual(co.tracked(), before)
+        self.assertFalse((co.scratch() / "consolidate" / "apply" / "h1").exists())
+
+    def test_18_without_git_and_without_the_whole_build_the_index_is_not_claimed(self):
         co = self.co
         shutil.rmtree(co.repo / ".git")
         co.write("T/M.lean", "import T.E\nnamespace M\ndef triple (n : Nat) : Nat := n + F.double n\n"
@@ -663,6 +970,47 @@ class RoutineTest(unittest.TestCase):
         self.assertEqual(doc["refresh"]["revision"], "0" * 40)
         self.assertIn("identified by content", doc["refresh"]["note"])
         self.assertEqual(doc["survey"]["coverage"]["counts"], {"ok": 15})
+
+    def test_19_without_git_the_checkpoint_is_the_witness_and_only_what_a_refresh_made_is_copied(self):
+        co = self.co
+        resume = ("--label", "four", "--resume", "--source-revision", "0" * 40)
+        code, doc = self.apply(*resume)
+        self.assertEqual((code, doc["verdict"], "unchanged" in doc), (0, "clean", True), doc)
+        # another destination is not answered by the result recorded for the first
+        other = co.base / "elsewhere"
+        code, doc = self.apply(*resume, "--out", other)
+        self.assertEqual((code, doc["verdict"], "unchanged" in doc), (0, "clean", False), doc)
+        self.assertTrue((other / "index" / "META.json").is_file())
+        code, doc = self.apply(*resume)
+        self.assertEqual((code, "unchanged" in doc), (0, False), doc)           # (the record names the other place now)
+        self.assertEqual((doc["refresh"]["rewritten"], doc["refresh"]["index"].startswith(".work/")), (False, True), doc)
+        # a list that cuts the index changed: the index is written again
+        (co.tools / "population.workspaces.json").write_text(json.dumps({"files": [{"successor": "T/Z.lean"}]}))
+        code, doc = self.apply(*resume)
+        self.assertEqual((code, "unchanged" in doc, doc["refresh"]["rewritten"]), (0, False, True), doc)
+        # account files an earlier run left in the shared scratch directory are not this tree's account
+        scratch = co.scratch() / "account"
+        for name in ("ACCOUNT.md", "account.json", "account.names.json"):
+            (scratch / name).write_text('{"base": "STALE: left by another build"}\n')
+        code, doc = self.apply(*resume, "--workspace", "w1")
+        self.assertEqual((code, doc["verdict"], doc["refresh"]["rewritten"]), (0, "clean", True), doc)
+        dest = co.repo / doc["refresh"]["account"]
+        self.assertEqual(sorted(p.name for p in dest.iterdir()), ["RESIDUALS.md", "mapping.json", "residuals.json"])
+        self.assertEqual(doc["refresh"]["account_files_made"], ["RESIDUALS.md", "mapping.json", "residuals.json"])
+        self.assertTrue((scratch / "not-current" / "ACCOUNT.md").is_file())
+        self.assertNotIn("STALE", (co.repo / doc["refresh"]["index"] / "META.json").read_text())
+        # no git: a run of the label without --resume on a tree its checkpoint does not know is refused
+        z = co.read("T/Z.lean")
+        co.write("T/Z.lean", z.replace("+ 21", "+ 22"))
+        before = co.tracked()
+        code, doc = self.apply("--whole-tree", "--label", "four", "--commission", "TEST-4", "--source-revision", "0" * 40)
+        self.assertEqual((code, doc["verdict"]), (14, "refused"), doc)
+        self.assertIn("not as it left them", doc["reasons"][0])
+        self.assertIn("T/Z.lean", " ".join(doc["lines"]))
+        self.assertEqual(co.tracked(), before)
+        code, doc = self.apply(*resume, "--workspace", "w1")
+        self.assertEqual((code, doc["verdict"]), (0, "clean"), doc)
+        self.assertIn("Since the checkpoint, 1 tree file(s) changed: T/Z.lean", " ".join(doc["lines"]))
 
 
 if __name__ == "__main__":

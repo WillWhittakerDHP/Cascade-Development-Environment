@@ -14,9 +14,13 @@ authorized working revision, carries out what the engine can carry out and prove
     consolidate.py apply --label LABEL --commission ID [TARGET ... | --whole-tree] [--max-rounds N] [--resume]
                          [--source-revision SHA] [--out DIR]
         Edits the working revision.  Each round: plan, `migrate.py run`, `migrate.py verify`, rebuild of what the
-        round touched, the checks that every file that compiled still compiles and that every deleted name is
-        gone, then a checkpoint; until no supported merge is left.  Then the account and the index are refreshed.
-        It never commits or publishes: the edits stay in the working tree for the caller to review.
+        round touched, then the checks: every file that compiled still compiles, every file the reader read is
+        read again, every negative control still fails as recorded, no pinned file and no file beyond the round's
+        reach changed, every deleted name is gone; then a checkpoint; until no supported merge is left.  A round
+        that fails a check is undone file by file: only the files its engine could rewrite are put back, none is
+        removed, and the text put back over is kept.  Then the account and the index are refreshed.  It never
+        commits or publishes: the edits stay in the working tree for the caller to review.  One apply runs in a
+        workspace at a time, and a label is not started or resumed over another label's interrupted round.
 
     consolidate.py status [--label LABEL] [--json]
         The last result and the checkpoints, read-only.
@@ -26,13 +30,17 @@ One verdict line ends every run, and the exit status is the verdict's:
     clean       0   every file of the affected set compiles (expected negative controls aside), nothing the engine
                     could merge, no family left unsettled
     actionable 10   the engine supports merges that `apply` would make
-    incomplete 11   coverage is missing or stale, or a file fails or is blocked, or a result could not be refreshed
+    incomplete 11   coverage is missing or stale, or a compiled file was not read by the finder, or a file fails
+                    or is blocked, or a result could not be refreshed
     blocked    12   a family needs a merge the engine cannot carry out and no ledger has settled it
-    stopped    13   a failed check (a negative control compiles, a verification failed, a file that compiled
-                    fails, a deleted name is still there), no progress, or --max-rounds: the checkpoint says what
-                    was kept and what was rolled back, and the message gives the command that continues
-    refused    14   `apply` did not start: no commission named, a working tree in an unknown state, an
-                    interrupted round without --resume
+    stopped    13   a failed check (a negative control compiles or is not in the tree, a verification failed, a
+                    file that compiled fails, a deleted name is still there), an error of the routine itself, no
+                    progress, or --max-rounds: the checkpoint says what was kept and what was rolled back, and
+                    the message gives the command that continues
+    refused    14   `apply` did not start: no commission named, a working tree in an unknown state (uncommitted
+                    changes, a git that cannot answer, a checkpoint the tree no longer matches where there is no
+                    git), an interrupted round of this label without --resume or of another label, another
+                    apply at work, a checkpoint of another foundation build
     (2 a usage error, 3 a tool that could not run: no tree here, no Lean environment, a failing stage)
 
 When several hold, the first of these is the verdict and the line names the rest: a failed check; stale or missing
@@ -43,6 +51,7 @@ family `account.py`, the stored index `index.py`.  README.md beside this file is
 """
 import argparse
 import collections
+import fcntl
 import json
 import os
 import pathlib
@@ -51,6 +60,7 @@ import shutil
 import subprocess
 import sys
 import time
+import traceback
 
 HERE = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
@@ -64,9 +74,11 @@ CONTROLS_SCHEMA = "CASCADE-CONSOLIDATION-NEGATIVE-CONTROLS-1"
 RESULT_SCHEMA = "CASCADE-CONSOLIDATION-RESULT-1"
 CHECKPOINT_SCHEMA = "CASCADE-CONSOLIDATION-CHECKPOINT-1"
 TOOLS = ("consolidate.py", "tree.py", "finder.py", "Dump.lean", "families.py", "equivalences.py", "migrate.py",
-         "account.py", "index.py", "coverage_report.py")
+         "account.py", "index.py")
+SIDE_INPUTS = ("population.json", "population.workspaces.json", "alternates.json")   # what the index is cut by
 FAMILY_TOOLS = ("finder.py", "Dump.lean", "families.py", "equivalences.py")
-ACCOUNT_FILES = ("ACCOUNT.md", "RESIDUALS.md", "account.json", "account.names.json", "mapping.json", "residuals.json")
+REPORT_FILES = ("ACCOUNT.md", "account.json", "account.names.json")      # written by `account.py report`
+RESIDUAL_FILES = ("RESIDUALS.md", "mapping.json", "residuals.json")       # written by `account.py residuals`
 EXIT = {"clean": 0, "actionable": 10, "incomplete": 11, "blocked": 12, "stopped": 13, "refused": 14,
         "usage": 2, "tool-failure": 3}
 ORDINARY = "server-ordinary"                    # the one identity whose results are the live account and index
@@ -100,6 +112,11 @@ def tool_digest(names=TOOLS):
     return tree.digest_obj({n: tree.file_sha(HERE / n) for n in names if (HERE / n).is_file()})
 
 
+def side_digest():
+    """The lists beside the tools that decide what an index holds: the population and what is withheld."""
+    return {n: tree.file_sha(HERE / n) if (HERE / n).is_file() else None for n in SIDE_INPUTS}
+
+
 def dir_digest(directory):
     directory = pathlib.Path(directory)
     if not directory.is_dir():
@@ -109,12 +126,32 @@ def dir_digest(directory):
 
 # -- the other tools, each run as it is run by hand
 
+HELD = []                                       # the open lock file of a running apply (see `hold_apply`)
+
+
+def hold_apply():
+    """One apply at a time in a workspace.  The lock is an flock on a file of the scratch directory; every tool
+    the apply starts inherits it, so an engine that outlives a killed routine still holds it, and a resume waits
+    for that engine instead of rolling the tree back under it."""
+    (WORK / "apply").mkdir(parents=True, exist_ok=True)
+    lock = open(WORK / "apply" / "LOCK", "a")
+    try:
+        fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+    except BlockingIOError:
+        lock.close()
+        raise Halt("refused", "an apply is at work in this workspace: another run, or the engine of one that was interrupted",
+                   ["  Nothing was changed by this call.  Wait for it to end (an engine finishes its round by itself),",
+                    "  then run the command again."]) from None
+    HELD.append(lock)
+
+
 def run_tool(name, args, tag):
     """One existing tool as its own process, its output kept in the routine's log directory.  Returns
     (exit status, output); the caller decides what a failure means."""
     logs = WORK / "logs"
     logs.mkdir(parents=True, exist_ok=True)
-    p = subprocess.run([sys.executable, "-I", "-B", str(HERE / name), *map(str, args)], capture_output=True, text=True)
+    p = subprocess.run([sys.executable, "-I", "-B", str(HERE / name), *map(str, args)], capture_output=True, text=True,
+                       pass_fds=[f.fileno() for f in HELD])
     text = p.stdout + (("\n" + p.stderr) if p.stderr.strip() else "")
     (logs / f"{tag}.log").write_text(f"$ {name} {' '.join(map(str, args))}\n[exit {p.returncode}]\n{text}", encoding="utf-8")
     return p.returncode, text
@@ -206,6 +243,25 @@ def research_units(dump=None):
     for uid, row in sorted((idx.get("units") or {}).items()):
         if row.get("tier") == "research" and row.get("state") == "ok" and row.get("dump"):
             yield uid, row
+
+
+def not_read_by_finder(rels, states):
+    """Files that compile and whose declarations the dump does not hold (the reader failed on them, or the dump
+    has no unit for them), and units of the maintained subjects the reader failed on.  What is not read is in no
+    family and is compared with nothing, so it is never counted as covered."""
+    units = {row.get("file"): row for row in (tree.read_json(DATA / "dump" / "INDEX.json").get("units") or {}).values()}
+    out = []
+    for rel in sorted(rels):
+        if states.get(rel) != "ok" or tree.outside(rel):
+            continue
+        row = units.get(tree.TREE_PREFIX + rel)
+        if not row or row.get("state") != "ok" or not row.get("dump"):
+            out.append({"file": rel, "unit": (row or {}).get("state") or "no unit in the dump",
+                        "error": " ".join(str((row or {}).get("read_error") or "").split())[:200]})
+    for file, row in sorted(units.items(), key=lambda kv: str(kv[0])):
+        if row.get("tier") != "research" and row.get("state") == "read failed":
+            out.append({"file": file, "unit": "read failed", "error": " ".join(str(row.get("read_error") or "").split())[:200]})
+    return out
 
 
 def declared(name, T):
@@ -365,7 +421,7 @@ def coverage(T, affected, identity):
     listed, _, history = controls()
     out = {"counts": collections.Counter(), "failed": [], "blocked": [], "stale": [], "missing": [], "cycle": [],
            "negative_controls": {"listed_here": 0, "failed_as_expected": [], "compiled": [], "failed_otherwise": [],
-                                 "not_read": []},
+                                 "not_read": [], "not_in_tree": sorted(set(listed) - set(T.g))},
            "excluded_history": {"listed_here": 0, "failed": [], "blocked_only_behind_them": [], "now_compile": [],
                                 "not_in_tree": [], "compared": False}}
     nc, ex = out["negative_controls"], out["excluded_history"]
@@ -403,9 +459,7 @@ def coverage(T, affected, identity):
             out["blocked"].append({"file": rel, "blocked_by": row.get("blocked_by")})
         elif state in ("stale", "missing", "cycle"):
             out[state].append(rel)
-    if set(affected) >= set(T.files):
-        nc["not_read"] += [{"file": rel, "state": "listed, and not in the tree"} for rel in sorted(set(listed) - set(T.g))]
-        ex["not_in_tree"] = sorted(set(history) - set(T.g))
+    ex["not_in_tree"] = sorted(set(history) - set(T.g))
     out["counts"] = dict(sorted(out["counts"].items()))
     compiled = sum(1 for rel in T.files if states.get(rel) == "ok")
     known = sum(1 for rel in T.files if states.get(rel) in ("ok", "failed", "blocked", "cycle"))
@@ -537,6 +591,8 @@ def survey(T, seeds, whole, opts, identity, build=True):
                    "families": families_state()}
         if results["dump"] != "fresh" and results["families"] == "fresh":
             results["families"] = "stale"
+        # a dump that is current can still lack a file: the reader failed on it.  That file is in no family.
+        cov["not_read_by_finder"] = not_read_by_finder(affected, states) if results["dump"] == "fresh" else []
         units, judgment, summary, fams = {}, [], {}, []
         if results["dump"] != "missing" and results["families"] != "missing":
             summary, units, judgment = engine_plan(core, whole)
@@ -577,9 +633,15 @@ def judge(sv, identity_problem=None):
     failed_check, unread, failing = [], [], []
     if nc["compiled"]:
         failed_check.append(f"{len(nc['compiled'])} negative control(s) compile: " + ", ".join(nc["compiled"][:4]))
+    if nc.get("not_in_tree"):
+        failed_check.append(f"{len(nc['not_in_tree'])} negative control(s) are recorded and not in the tree, so the check "
+                            "they make is not made: " + ", ".join(nc["not_in_tree"][:4]))
     for key, text in (("stale", "have a stale result"), ("missing", "have no result")):
         if counts.get(key):
             unread.append(f"{counts[key]} file(s) {text}")
+    if cov.get("not_read_by_finder"):
+        unread.append(f"{len(cov['not_read_by_finder'])} compiled file(s) the finder could not read, so their "
+                      "declarations are in no family and compared with nothing")
     for name, state in sv["results"].items():
         if state != "fresh":
             unread.append(f"the {name} {'are' if name == 'families' else 'is'} {state}")
@@ -637,9 +699,19 @@ def spec_key(targets, whole):
     return tree.digest_obj(["whole"] if whole else sorted(targets))[:20]
 
 
+def maintained_digest():
+    """The maintained subjects' Lean, by path and content: a copy can appear there as well as in the tree."""
+    import finder
+    return tree.digest_obj(tree.source_hashes(tree.REPO, finder.maintained_files()))
+
+
 def inputs_of(T, affected, identity):
+    """What a recorded result rests on.  Beside the affected files: the dump as a whole and the maintained
+    subjects (a file outside the set that gains a copy of one of its declarations changes the answer), the lists
+    that cut the index, and everything that decides how the files are read."""
     return tree.digest_obj({"files": T.hashes(affected), "foundation": identity["build_id"], "tools": tool_digest(),
                             "controls": controls()[1], "ledgers": dir_digest(LEDGER),
+                            "dump": dump_digest(), "maintained": maintained_digest(), "lists": side_digest(),
                             "settings": {"tree_root": tree.TREE_PREFIX, "pinned": list(tree.PINNED)}})
 
 
@@ -698,8 +770,8 @@ def text_report(doc):
     if doc.get("unchanged"):
         u = doc["unchanged"]
         L.append(f"Unchanged since the clean result recorded {u['at']} by {u['by']}: the files, what they import, the "
-                 "foundation build, the tools, the settings, the declared controls and history and the ledgers are the "
-                 "same.  Nothing was rebuilt.")
+                 "dump they were compared in, the maintained subjects, the foundation build, the tools, the settings, "
+                 "the declared controls and history, the lists and the ledgers are the same.  Nothing was rebuilt.")
         L += history_lines(u.get("excluded_history"))
     sv = doc.get("survey")
     if sv:
@@ -734,6 +806,13 @@ def text_report(doc):
         L += history_lines(cov["excluded_history"])
         for rel in nc["compiled"]:
             L.append(f"  FAILED CHECK: negative control {rel} compiles; it is recorded as a file that must fail")
+        for rel in nc.get("not_in_tree", []):
+            L.append(f"  FAILED CHECK: negative control {rel} is recorded in negative_controls.json and is not in the "
+                     "tree (renamed or removed?): restore it, or correct the record")
+        for row in nc["not_read"]:
+            L.append(f"  negative control {row['file']} could not be judged: its result is {row['state']}")
+        for row in cov.get("not_read_by_finder", [])[:8]:
+            L.append(f"  not read by the finder: {row['file']} ({row['unit']})" + (f": {row['error']}" if row["error"] else ""))
         for row in nc["failed_otherwise"]:
             L.append(f"  negative control {row['file']} fails, but not with `{row['expected']}`: {row['got'][:160]}")
         stale = [f"{k} {v}" for k, v in sv["results"].items() if v != "fresh"]
@@ -840,31 +919,56 @@ def cmd_plan(a):
 # -- apply: the working revision, its checkpoint, the rounds
 
 def git_state():
-    """None where the tree is not under git here (a Lab job has no git metadata); else what is uncommitted
-    under the tree root and the ledgers, and the last commit that changed the tree.  The tree is asked of the
-    repository that holds it, which need not be the one that holds the tools (a Lean repository checked out
-    inside this checkout answers for itself); the ledgers are asked of the tools' repository."""
-    def git(where, *args):
-        return subprocess.run(["git", "-C", str(where), *args], capture_output=True, text=True)
+    """None where git does not speak for the tree (no repository holds it, as in a Lab job, or the repository
+    ignores it); else what is uncommitted under the tree root and the ledgers, and the last commit that changed
+    the tree.  Where a repository is there and git cannot answer (a damaged repository, one git will not read),
+    the working revision is in an unknown state and the run is refused: that is never taken for "no git".  The
+    tree is asked of the repository that holds it, which need not be the one that holds the tools (a Lean
+    repository checked out inside this checkout answers for itself); the ledgers are asked of the tools'
+    repository."""
+    def refuse(what, detail):
+        tail = [ln for ln in str(detail).strip().splitlines() if ln.strip()][-3:]
+        raise Halt("refused", f"a git repository holds the tree and git cannot say {what}",
+                   ["  " + ln[:300] for ln in tail] +
+                   ["  The routine edits only a working revision whose state it can tell.  Repair the repository (or",
+                    "  the permission git complains of) and run again."])
 
-    def inside(where):
+    def git(where, *args):
+        try:
+            return subprocess.run(["git", "-C", str(where), *args], capture_output=True, text=True)
+        except OSError as exc:
+            refuse("anything: git could not be run", exc)
+
+    def held(where):
+        """Whether a repository's metadata is at or above `where`."""
+        where = pathlib.Path(where).resolve()
+        return any((d / ".git").exists() for d in (where, *where.parents))
+
+    def tracked(where, what):
+        """Whether git speaks for `where`: inside a work tree and not ignored by it."""
         p = git(where, "rev-parse", "--is-inside-work-tree")
-        return p.returncode == 0 and p.stdout.strip() == "true" and git(where, "check-ignore", "-q", str(where)).returncode != 0
-    try:
-        if not inside(tree.ROOT):
-            return None
-        status = git(tree.ROOT, "status", "--porcelain", "--", str(tree.ROOT))
-        if status.returncode:
-            return None
-        tree_dirty = [ln for ln in status.stdout.splitlines() if ln.strip()]
-        ledgers = []
-        if LEDGER.is_dir() and inside(LEDGER):
-            ledgers = [ln for ln in git(LEDGER, "status", "--porcelain", "--", str(LEDGER)).stdout.splitlines() if ln.strip()]
-        last = git(tree.ROOT, "log", "-1", "--format=%H", "--", str(tree.ROOT)).stdout.strip()
-        return {"dirty": tree_dirty + ledgers, "tree_dirty": bool(tree_dirty),
-                "revision": last if COMMIT.fullmatch(last) else None}
-    except OSError:
+        if p.returncode or p.stdout.strip() != "true":
+            refuse(what, p.stderr or p.stdout)
+        ignored = git(where, "check-ignore", "-q", str(where))
+        if ignored.returncode not in (0, 1):
+            refuse(what, ignored.stderr)
+        return ignored.returncode == 1
+
+    def dirty(where, what):
+        p = git(where, "status", "--porcelain", "--", str(where))
+        if p.returncode:
+            refuse(what, p.stderr)
+        return [ln for ln in p.stdout.splitlines() if ln.strip()]
+
+    if not held(tree.ROOT) or not tracked(tree.ROOT, "what state the tree is in"):
         return None
+    tree_dirty = dirty(tree.ROOT, "what is uncommitted in the tree")
+    ledgers = []
+    if LEDGER.is_dir() and held(LEDGER) and tracked(LEDGER, "what state the ledgers are in"):
+        ledgers = dirty(LEDGER, "what is uncommitted among the ledgers")
+    last = git(tree.ROOT, "log", "-1", "--format=%H", "--", str(tree.ROOT)).stdout.strip()   # (none before a first commit)
+    return {"dirty": tree_dirty + ledgers, "tree_dirty": bool(tree_dirty),
+            "revision": last if COMMIT.fullmatch(last) else None}
 
 
 class Checkpoint:
@@ -900,10 +1004,10 @@ class Checkpoint:
         return sorted(rel for rel in set(then) | set(here) if then.get(rel) != here.get(rel))
 
 
-def snapshot_sources(dest):
-    """Every Lean file of the tree, copied aside with its digest: what a round is rolled back to."""
+def snapshot_sources(dest, rels):
+    """The files a round's engine can rewrite, copied aside with their digests: what the round is rolled back to."""
     hashes = {}
-    for rel in tree.files():
+    for rel in sorted(rels):
         target = dest / rel
         target.parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(tree.ROOT / rel, target)
@@ -911,20 +1015,34 @@ def snapshot_sources(dest):
     return hashes
 
 
-def restore_sources(src, hashes):
-    """Put the tree back as `snapshot_sources` found it.  Returns the files it had to rewrite or remove."""
+def restore_sources(rdir, hashes):
+    """Put back the files a round's engine could rewrite, as `snapshot_sources` found them, and nothing else: no
+    file is removed (the engine creates none), and no other file is read or written.  A file that is put back and
+    is not as the round's start had it has its present text copied to `overwritten/` in the round's directory
+    first, so that a hand edit made since is never lost.  Returns the files put back."""
     touched = []
-    for rel, sha in hashes.items():
+    for rel, sha in sorted(hashes.items()):
         path = tree.ROOT / rel
-        if not path.is_file() or tree.file_sha(path) != sha:
-            path.parent.mkdir(parents=True, exist_ok=True)
-            shutil.copyfile(src / rel, path)
-            touched.append(rel)
-    for rel in tree.files():
-        if rel not in hashes:
-            (tree.ROOT / rel).unlink()
-            touched.append(rel)
-    return sorted(touched)
+        if path.is_file() and tree.file_sha(path) == sha:
+            continue
+        if path.is_file():
+            aside = rdir / "overwritten" / rel
+            aside.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(path, aside)
+        path.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(rdir / "pre" / rel, path)
+        touched.append(rel)
+    return touched
+
+
+def changed_elsewhere(rdir, hashes):
+    """Tree files that are not as the round's start had them and that the round's engine could not have
+    rewritten: changed by hand, added, or removed.  They are reported and left as they are."""
+    then = tree.read_json(rdir / "tree-before.json")
+    if not then:
+        return []
+    here = {rel: tree.file_sha(tree.ROOT / rel) for rel in tree.files()}
+    return sorted(rel for rel in set(then) | set(here) if rel not in hashes and then.get(rel) != here.get(rel))
 
 
 def snapshot_dump(dest):
@@ -985,14 +1103,15 @@ def still_there(deleted, importers_before):
 
 
 def roll_back(cp, state, why, retry=False):
-    """Undo the round in progress: the sources as they were before it, its ledger moved into the checkpoint.
-    `retry` says the round did not fail a check (it was interrupted, or a tool could not run), so the same plan
-    may be tried again."""
+    """Undo the round in progress: the files its engine could rewrite as they were before it, its ledger moved
+    into the checkpoint.  `retry` says the round did not fail a check (it was interrupted, or a tool could not
+    run), so the same plan may be tried again.  Returns the lines that say what was done."""
     rnd = state.get("in_progress")
     if not rnd:
         return []
     rdir = cp.round_dir(rnd["n"])
-    touched = restore_sources(rdir / "pre", rnd["pre_hashes"])
+    touched = restore_sources(rdir, rnd["pre_hashes"])
+    elsewhere = changed_elsewhere(rdir, rnd["pre_hashes"])
     ledger = LEDGER / f"{rnd['label']}.json"
     if ledger.is_file():
         shutil.move(str(ledger), str(rdir / f"ledger.{rnd['label']}.not-applied.json"))
@@ -1000,10 +1119,28 @@ def roll_back(cp, state, why, retry=False):
             LEDGER.rmdir()
     state["rounds"].append({"n": rnd["n"], "label": rnd["label"], "status": "rolled-back", "why": why,
                             "retry": retry, "circumstances": rnd["circumstances"], "files_restored": touched,
+                            "changed_elsewhere": elsewhere[:200], "text_replaced": shown(rdir / "overwritten") if touched else None,
                             "started_at": rnd["started_at"], "finished_at": now()})
     state["in_progress"] = None
     cp.mark(state)
-    return touched
+    lines = [f"  Round {rnd['n']} was rolled back: {len(touched)} file(s) put back as they were before it"
+             + (": " + ", ".join(touched[:6]) + (" ..." if len(touched) > 6 else "") if touched else "") + "."]
+    if touched:
+        lines.append(f"  The text they had (the round's edits, and any made by hand since) is kept in {shown(rdir / 'overwritten')}.")
+    if elsewhere:
+        lines.append(f"  {len(elsewhere)} other file(s) changed since the round began and are left as they are (the round's "
+                     "engine could not have written them): " + ", ".join(elsewhere[:6]) + (" ..." if len(elsewhere) > 6 else ""))
+    return lines
+
+
+def interrupted_elsewhere(label):
+    """Labels other than this one whose round was interrupted: their unverified edits are in the tree."""
+    out = []
+    for path in sorted((WORK / "apply").glob("*/state.json")):
+        other = tree.read_json(path)
+        if other.get("schema") == CHECKPOINT_SCHEMA and other.get("label") != label and other.get("in_progress"):
+            out.append(other)
+    return out
 
 
 def resume_command(a, state, *more):
@@ -1037,8 +1174,9 @@ def destination(identity, out=None):
         dest = {"live": False, "index": base / "index", "account": base / "account"}
     if kind != ORDINARY:
         live = live_directories() | (set() if kind == CANDIDATE else {tree.INDEX.resolve()})
-        if any(pathlib.Path(d).resolve() in live for d in (dest["index"], dest["account"])):
-            raise Halt("refused", f"{shown(dest['index'].parent)} holds the live index or account; a {kind} build never writes them",
+        paths = [pathlib.Path(d).resolve() for d in (dest["index"], dest["account"])]
+        if any(path == o or o in path.parents for path in paths for o in live):
+            raise Halt("refused", f"{shown(dest['index'].parent)} is, or is inside, the live index or account; a {kind} build never writes there",
                        ["  The live index describes the adopted ordinary build.  Name another directory with --out, or",
                         "  leave --out out: results go to a directory of this build's own."])
     return dest
@@ -1079,11 +1217,18 @@ def circumstances(sv, T, identity):
                             identity["build_id"]])
 
 
-def refresh(a, identity, T, state, sv, whole, git, complete):
+def refresh_settings(a, identity):
+    """Where this call's index goes and how it is cut: a recorded refresh answers only for the same."""
+    return {"index": shown(destination(identity, a.out)["index"]), "include_unpublished": bool(a.include_unpublished),
+            "workspace": a.workspace}
+
+
+def refresh(a, identity, T, state, sv, whole, git, complete, git_problem=None):
     """The account and the index, for the build they were made on.  Returns the lines to report, what could not
     be refreshed, and where the results are."""
     lines, missing = [], []
     dest = destination(identity, a.out)
+    settings = refresh_settings(a, identity)
     where = "the live account and index" if dest["live"] else f"{shown(dest['index'].parent)} (kept apart: {identity['kind']} build)"
     index_meta = tree.read_json(dest["index"] / "META.json")
     import index as IX
@@ -1097,7 +1242,8 @@ def refresh(a, identity, T, state, sv, whole, git, complete):
                            "files) and do not describe the tree as it is now")
             lines.append("  To build the rest and refresh them:  " + resume_command(a, state, "--whole-tree"))
         return lines, missing, None
-    revision, note = revision_for(a, git)
+    revision, note = (None, "git could not say what revision the tree is at: " + git_problem) if git_problem \
+        else revision_for(a, git)
     if not revision:
         missing.append("the index was not refreshed: " + note)
         lines.append("Account and index: not refreshed, " + note)
@@ -1105,11 +1251,12 @@ def refresh(a, identity, T, state, sv, whole, git, complete):
     baseline = HERE / "baseline.declarations.json"
     stamp = {"dump": dump_digest(), "ledgers": dir_digest(LEDGER), "tools": tool_digest(), "tree": T.digest(),
              "revision": revision, "note": note, "index": str(dest["index"]), "controls": controls()[1],
-             "baseline": tree.file_sha(baseline) if baseline.is_file() else None}
+             "baseline": tree.file_sha(baseline) if baseline.is_file() else None,
+             "lists": side_digest(), "settings": settings}
     stamp_path = WORK / "refresh" / (tree.digest(str(dest["index"]))[:16] + ".json")
     if index_meta and tree.read_json(stamp_path) == stamp and index_sound(IX, dest["index"]):
         lines.append(f"Account and index: current in {where} (same inputs as when they were written; nothing rewritten).")
-        return lines, missing, {"index": shown(dest["index"]), "account": shown(dest["account"]), "revision": revision,
+        return lines, missing, {**settings, "account": shown(dest["account"]), "revision": revision,
                                 "note": note, "rewritten": False}
     expect = ["--expect-build", identity["build_id"]]
     if not whole:                                   # the whole tree, as the index describes it
@@ -1122,6 +1269,10 @@ def refresh(a, identity, T, state, sv, whole, git, complete):
         must("finder.py", ["coverage"], "refresh-coverage", "the coverage report")
     else:
         lines.append("  coverage report: not made (no population.json beside the tools)")
+    # Only what this refresh makes is the account of this tree on this build.  The scratch directory is shared by
+    # every build of the workspace, so a file an earlier run left there is neither copied nor given to the index.
+    must("account.py", ["residuals"], "refresh-residuals", "the standing of the families")
+    made = list(RESIDUAL_FILES)
     if baseline.is_file() and (HERE / "baseline.build.json").is_file():
         stats = next((p for p in (pathlib.Path(a.base_stats) if a.base_stats else None, HERE / "baseline.stats.json",
                                   DATA / "base-stats.json") if p and p.is_file()), None)
@@ -1131,8 +1282,21 @@ def refresh(a, identity, T, state, sv, whole, git, complete):
         else:
             must("account.py", ["report", "--before", baseline, *(["--base-stats", stats] if stats else [])],
                  "refresh-account", "the before/after account")
+            made += REPORT_FILES
     else:
         lines.append("  before/after account: not made (no baseline.declarations.json beside the tools)")
+    if not set(REPORT_FILES) <= set(made):
+        aside = DATA / "account" / "not-current"
+        for name in REPORT_FILES:
+            if (DATA / "account" / name).is_file():
+                aside.mkdir(parents=True, exist_ok=True)
+                shutil.move(str(DATA / "account" / name), str(aside / name))
+        old = [name for name in REPORT_FILES if (dest["account"] / name).is_file()]
+        if old:
+            lines.append(f"  {', '.join(old)} in {shown(dest['account'])} were not made again by this run.")
+            if not any("before/after account" in m for m in missing):
+                missing.append(f"the before/after account in {shown(dest['account'])} was not made again (no baseline "
+                               "beside the tools) and describes an earlier tree")
     cov, nc = sv["coverage"], sv["coverage"]["negative_controls"]
     kept = [r for r in state["rounds"] if r["status"] == "completed"]
     routine = {"routine": "consolidate.py apply", "label": a.label, "commission": a.commission,
@@ -1160,7 +1324,7 @@ def refresh(a, identity, T, state, sv, whole, git, complete):
                    ["  " + ln[:300] for ln in text.strip().splitlines()[-4:]])
     copied = []
     dest["account"].mkdir(parents=True, exist_ok=True)
-    for name in ACCOUNT_FILES:
+    for name in made:
         src = DATA / "account" / name
         if src.is_file() and (not (dest["account"] / name).is_file() or src.read_bytes() != (dest["account"] / name).read_bytes()):
             shutil.copyfile(src, dest["account"] / name)
@@ -1171,8 +1335,42 @@ def refresh(a, identity, T, state, sv, whole, git, complete):
                  + (" (with a note: the tree has edits not yet committed)" if note else "") + ".")
     if not dest["live"]:
         lines.append("  The live account and index were not touched: they describe the adopted ordinary build.")
-    return lines, missing, {"index": shown(dest["index"]), "account": shown(dest["account"]), "revision": revision,
-                            "note": note, "rewritten": True, "account_files": copied}
+    return lines, missing, {**settings, "account": shown(dest["account"]), "revision": revision,
+                            "note": note, "rewritten": True, "account_files": copied, "account_files_made": made}
+
+
+def rounds(a, cp, state, seeds, whole, identity):
+    """Survey, then one round of the engine on what the survey supports, until it supports nothing.  Returns the
+    last survey and the tree it was made on.  It ends early only by raising."""
+    done = 0
+    while True:
+        T = Tree()
+        sv = survey(T, seeds, whole, a, identity)
+        seeds = set(sv["seeds"])
+        state.update(affected=len(sv["affected"]), controls=controls()[1])
+        cp.mark(state, T)
+        nc = sv["coverage"]["negative_controls"]
+        if nc["compiled"] or nc["not_in_tree"]:
+            raise Halt("stopped", ("a negative control compiles: " + ", ".join(nc["compiled"][:4]) if nc["compiled"] else
+                                   "a negative control is recorded and not in the tree: " + ", ".join(nc["not_in_tree"][:4])),
+                       ["  negative_controls.json records it as a file that must fail.  No edit was made in this round.",
+                        "  Restore the control, or correct the record, then:  " + resume_command(a, state)])
+        if not sv["merges"]:
+            return sv, T
+        if done >= a.max_rounds:
+            raise Halt("stopped", f"--max-rounds {a.max_rounds} reached with {len(sv['merges'])} supported merge(s) left",
+                       ["  Every finished round is verified and kept.  Continue:  " + resume_command(a, state)])
+        same = circumstances(sv, T, identity)
+        earlier = [r for r in state["rounds"] if r.get("circumstances") == same and r["status"] != "completed"
+                   and not r.get("retry")]
+        if earlier:
+            raise Halt("stopped", f"no progress: round {earlier[-1]['n']} had this same plan on this same tree, with "
+                       f"the same tools and ledgers, and ended {earlier[-1]['status']}",
+                       ["  " + str(earlier[-1].get("why") or "it deleted nothing"),
+                        "  The merges need a hand, or a recorded decision (a hand ledger, or ledger/kept.json).",
+                        "  After that:  " + resume_command(a, state)])
+        done += 1
+        one_round(a, cp, state, T, sv, identity, whole)
 
 
 def cmd_apply(a):
@@ -1189,23 +1387,36 @@ def cmd_apply(a):
                     "  The routine confers no authority.  It records the commission in the ledger and the checkpoint;",
                     "  whoever runs it holds the authority to change these sources under that commission."])
     a.commission = commission
+    hold_apply()                                    # one apply at a time; an engine still at work holds this too
+    state = cp.load()
     T = Tree()
     identity, problem = identity_of(a.expect_build)
     if identity is None:
         raise Halt("tool-failure", "there is no Lean environment here, so nothing can be built or verified", ["  " + problem])
     destination(identity, a.out)                    # refuse a wrong --out before anything is edited
+    others = interrupted_elsewhere(a.label)
+    if others:
+        o = others[0]
+        raise Halt("refused", f"round {o['in_progress']['n']} of label {o['label']} was interrupted and its edits are in the tree",
+                   ["  They were not verified, and a run of another label over them could not be told apart from them.",
+                    f"  Finish that label first:  consolidate.py apply --label {o['label']} --resume"])
+    if a.resume and not state:
+        raise Halt("refused", f"there is no checkpoint for label {a.label} to resume", ["  Start it without --resume."])
+    if state and state["foundation"]["build_id"] != identity["build_id"]:
+        raise Halt("refused", f"the checkpoint of label {a.label} was made on another foundation build",
+                   [f"  then {state['foundation']['build_id']}, now {identity['build_id']}.  A label's rounds and ledgers",
+                    "  belong to one build: start another label for this one.  Nothing was changed."])
+    git = git_state()                               # (refused here if a repository is there and cannot answer)
     lines = []
     if state and state.get("in_progress"):
         if not a.resume:
             raise Halt("refused", f"round {state['in_progress']['n']} of label {a.label} was interrupted",
-                       ["  Its edits are in the tree and were not verified.  --resume rolls them back to the checkpoint",
-                        "  and continues:  " + resume_command(a, state)])
-        touched = roll_back(cp, state, "interrupted before its checks finished", retry=True)
-        lines.append(f"Round {state['rounds'][-1]['n']} had been interrupted: rolled back ({len(touched)} file(s) restored).")
+                       ["  Its edits are in the tree and were not verified.  --resume puts the files it could rewrite back",
+                        "  as they were before it (keeping a copy of what it replaces) and continues:  " + resume_command(a, state)])
+        n = state["in_progress"]["n"]
+        lines.append(f"Round {n} had been interrupted before its checks finished.")
+        lines += roll_back(cp, state, "interrupted before its checks finished", retry=True)
         T = Tree()
-    git = git_state()
-    if a.resume and not state:
-        raise Halt("refused", f"there is no checkpoint for label {a.label} to resume", ["  Start it without --resume."])
     if a.resume and (state["tree"]["digest"] != T.digest() or state.get("ledgers") != dir_digest(LEDGER)):
         differs = cp.changed_since(T)               # a hand fix after a stop is expected; it is said, not refused
         lines.append(f"Since the checkpoint, {len(differs)} tree file(s) changed"
@@ -1218,6 +1429,14 @@ def cmd_apply(a):
                    ["  " + ln for ln in git["dirty"][:6]] +
                    ["  Commit or discard them first, so that what this run changes can be told apart.  To continue a",
                     "  run of this label from its checkpoint instead:  consolidate.py apply --label " + a.label + " --resume"])
+    if git is None and state and not a.resume and (state["tree"]["digest"] != T.digest()
+                                                   or state.get("ledgers") != dir_digest(LEDGER)):
+        differs = cp.changed_since(T)               # no git to say what changed: the checkpoint is the only witness
+        raise Halt("refused", f"label {a.label} has a checkpoint, and the tree or the ledgers are not as it left them",
+                   ["  " + ", ".join(differs[:6]) + (" ..." if len(differs) > 6 else "")] * bool(differs) +
+                   ["  There is no git here to say what changed.  --resume continues from the tree as it is and says",
+                    "  which files changed:  " + resume_command(a, state),
+                    "  For another piece of work, start another label."])
     whole = a.whole_tree or bool(a.resume and state and state["target"]["whole"] and not a.targets)
     targets = [] if whole else a.targets or (state["target"]["targets"] if a.resume and state else [])
     if not whole and not targets:
@@ -1234,6 +1453,9 @@ def cmd_apply(a):
     doc = {"action": "apply", "label": a.label, "commission": a.commission,
            "target": {"whole": whole, "resolved": resolved},
            "foundation": {k: identity[k] for k in ("build_id", "kind")}, "checkpoint": shown(cp.path)}
+    if state and not a.resume and (whole != state["target"]["whole"] or sorted(targets) != sorted(state["target"]["targets"])):
+        state.setdefault("earlier_targets", []).append(dict(state["target"], until=now()))   # a new run of the label
+        state["target"] = {"whole": whole, "targets": sorted(targets)}
     if not state:
         state = {"schema": CHECKPOINT_SCHEMA, "label": a.label, "commission": a.commission,
                  "participant": a.participant, "started_at": now(), "target": {"whole": whole, "targets": sorted(targets)},
@@ -1241,63 +1463,57 @@ def cmd_apply(a):
                  "start": {"tree_digest": T.digest(), "revision": (git or {}).get("revision") or a.source_revision},
                  "tree": {"digest": T.digest()}, "ledgers": dir_digest(LEDGER), "rounds": [], "in_progress": None,
                  "deleted": [], "edited": False, "status": "running"}
-    elif state["foundation"]["build_id"] != identity["build_id"]:
-        raise Halt("refused", f"the checkpoint of label {a.label} was made on another foundation build",
-                   [f"  then {state['foundation']['build_id']}, now {identity['build_id']}.  A label's rounds and ledgers",
-                    "  belong to one build: start another label for this one."])
     state.update(status="running", tools=tool_digest(), commission=a.commission)
     rec = None if a.fresh else unchanged(T, key, files, whole, identity)
     if rec and rec.get("by", "").startswith("apply") and rec.get("refresh_ok"):
-        was = rec.get("refresh")                    # the index it left must still be the one for this revision
-        if not was or (was.get("revision"), was.get("note")) == revision_for(a, git):
+        was = rec.get("refresh")        # the index it left must be this call's: same place, same cut, same revision
+        if was and (was.get("revision"), was.get("note")) == revision_for(a, git) \
+                and all(was.get(k) == v for k, v in refresh_settings(a, identity).items()):
             doc.update(unchanged_doc(rec), lines=lines + ["No file was edited; the account and the index were not rewritten."])
             state.update(status="clean")
             cp.mark(state, T)
             return finish(doc, a.json)
-    seeds, done, sv = set(files), 0, None
+    seeds = set(files)
     a.run_id = f"{now()}-{os.getpid()}"
+
+    def stand(halt):
+        """What a run that ends early leaves: the round in progress undone, the checkpoint saying why, and lines
+        that say how many rounds are kept and what the tree holds."""
+        if state.get("in_progress"):
+            halt.lines += roll_back(cp, state, halt.reason, retry=halt.verdict == "tool-failure")
+        kept = [r for r in state["rounds"] if r["status"] == "completed"]
+        state.update(status=halt.verdict, stop={"reason": halt.reason, "at": now()})
+        cp.save(state)
+        halt.lines.append(f"  Kept: {len(kept)} verified round(s), {len(state['deleted'])} declaration(s) deleted.  "
+                          + ("Their edits are in the working tree, uncommitted; nothing else of this label is."
+                             if kept else "The tree holds no edit of this label.")
+                          + f"  Checkpoint: {shown(cp.path)}")
+        if not any("--resume" in ln for ln in halt.lines):
+            halt.lines.append("  When the cause is dealt with:  " + resume_command(a, state))
+        halt.extra.update(doc, lines=lines + halt.lines, rounds=[{k: v for k, v in r.items() if k != "deleted"}
+                                                                 for r in state["rounds"]])
+
+    def unexpected(exc, where):
+        """An error of the routine itself: kept in the log, and turned into a stop like any other."""
+        log = WORK / "logs" / f"error-{a.label}.log"
+        log.parent.mkdir(parents=True, exist_ok=True)
+        log.write_text("".join(traceback.format_exception(type(exc), exc, exc.__traceback__)), encoding="utf-8")
+        return Halt("stopped", f"{where}: an error the routine did not expect ({type(exc).__name__}: {str(exc)[:200]})",
+                    [f"  The traceback is in {shown(log)}."])
+
     try:
-        while True:
-            T = Tree()
-            sv = survey(T, seeds, whole, a, identity)
-            seeds = set(sv["seeds"])
-            state.update(affected=len(sv["affected"]), controls=controls()[1])
-            cp.mark(state, T)
-            nc = sv["coverage"]["negative_controls"]
-            if nc["compiled"]:
-                raise Halt("stopped", "a negative control compiles: " + ", ".join(nc["compiled"][:4]),
-                           ["  It is recorded in negative_controls.json as a file that must fail.  No edit was made in",
-                            "  this round.  Restore the control, or correct the record, then:  " + resume_command(a, state)])
-            if not sv["merges"]:
-                break
-            if done >= a.max_rounds:
-                raise Halt("stopped", f"--max-rounds {a.max_rounds} reached with {len(sv['merges'])} supported merge(s) left",
-                           ["  Every finished round is verified and kept.  Continue:  " + resume_command(a, state)])
-            same = circumstances(sv, T, identity)
-            earlier = [r for r in state["rounds"] if r.get("circumstances") == same and r["status"] != "completed"
-                       and not r.get("retry")]
-            if earlier:
-                raise Halt("stopped", f"no progress: round {earlier[-1]['n']} had this same plan on this same tree, with "
-                           f"the same tools and ledgers, and ended {earlier[-1]['status']}",
-                           ["  " + str(earlier[-1].get("why") or "it deleted nothing"),
-                            "  The merges need a hand, or a recorded decision (a hand ledger, or ledger/kept.json).",
-                            "  After that:  " + resume_command(a, state)])
-            done += 1
-            one_round(a, cp, state, T, sv, identity, whole)
+        try:
+            done = rounds(a, cp, state, seeds, whole, identity)
+        except Halt:
+            raise
+        except Exception as exc:                    # noqa: BLE001 (whatever it is, the tree is put back and it is said)
+            n = (state.get("in_progress") or {}).get("n")
+            raise unexpected(exc, f"round {n}" if n else "between rounds") from exc
     except Halt as halt:
-        if halt.verdict in ("stopped", "tool-failure") and state.get("in_progress"):
-            touched = roll_back(cp, state, halt.reason, retry=halt.verdict == "tool-failure")
-            halt.lines.append(f"  The round's edits were rolled back to the last checkpoint ({len(touched)} file(s) restored).")
-        if halt.verdict == "stopped":
-            kept = [r for r in state["rounds"] if r["status"] == "completed"]
-            state.update(status="stopped", stop={"reason": halt.reason, "at": now()})
-            cp.save(state)
-            halt.lines.append(f"  Kept: {len(kept)} verified round(s), {len(state['deleted'])} declaration(s) deleted.  "
-                              f"Checkpoint: {shown(cp.path)}")
-            if not any("--resume" in ln for ln in halt.lines):
-                halt.lines.append("  When the cause is dealt with:  " + resume_command(a, state))
-            halt.extra.update(doc, lines=lines + halt.lines, rounds=state["rounds"])
+        if halt.verdict in ("stopped", "tool-failure"):
+            stand(halt)
         raise
+    sv, T = done
     # nothing supported is left: the verdict, then the account and the index
     verdict, reasons = judge(sv)
     kept = [r for r in state["rounds"] if r["status"] == "completed"]
@@ -1306,13 +1522,20 @@ def cmd_apply(a):
     complete = whole or all(states0.get(rel) in ("ok", "failed", "blocked", "cycle")
                             for rel in T.files if rel not in set(sv["affected"]))
     try:
-        more, missing, refreshed = refresh(a, identity, T, state, sv, whole, git_state(), complete)
+        try:
+            git_now, git_problem = git_state(), None
+        except Halt as halt:                        # git answered at the start and does not now: no revision is named
+            git_now, git_problem = None, halt.reason
+        try:
+            more, missing, refreshed = refresh(a, identity, T, state, sv, whole, git_now, complete, git_problem)
+        except Halt:
+            raise
+        except Exception as exc:                    # noqa: BLE001
+            raise unexpected(exc, "the refresh of the account and the index") from exc
     except Halt as halt:
         if halt.verdict in ("stopped", "tool-failure"):
-            state.update(status="stopped", stop={"reason": halt.reason, "at": now()})
-            cp.save(state)
-            halt.lines.append(f"  The rounds are verified and kept; only the refresh is outstanding.  {resume_command(a, state)}")
-            halt.extra.update(doc, lines=lines + halt.lines, rounds=state["rounds"])
+            halt.lines.append("  The rounds are verified and kept; only the refresh of the account and the index is outstanding.")
+            stand(halt)
         raise
     if missing:
         sv["not_refreshed"] = missing
@@ -1346,8 +1569,16 @@ def one_round(a, cp, state, T, sv, identity, whole):
     rdir = cp.round_dir(n)
     shutil.rmtree(rdir, ignore_errors=True)
     (rdir / "pre").mkdir(parents=True)
-    pre_hashes = snapshot_sources(rdir / "pre")
+    # What the engine can rewrite: the files losing a declaration and every file that imports one of them (the
+    # callers it moves, the imports of a file it empties).  Those are copied aside and are all a rollback restores.
+    reach = {rel for rel in T.dependents({m["file"][len(tree.TREE_PREFIX):] for m in sv["merges"]})
+             if not tree.outside(rel) and (tree.ROOT / rel).is_file()}
+    tree_before = T.hashes(T.files)
+    tree.write_json(rdir / "tree-before.json", tree_before)
+    pre_hashes = snapshot_sources(rdir / "pre", reach)
     snapshot_dump(rdir / "dump-before")
+    read_before = {migrate.rel_of(row.get("file", "")) for _, row in research_units(rdir / "dump-before")} - {None}
+    controls_before = set(sv["coverage"]["negative_controls"]["failed_as_expected"])
     importers_before = {rel: T.dependents({rel}) - {rel} for rel in {migrate.rel_of(m["file"]) for m in sv["merges"]}}
     state["in_progress"] = {"n": n, "label": label, "circumstances": circumstances(sv, T, identity),
                             "pre_hashes": pre_hashes, "started_at": now(),
@@ -1370,7 +1601,7 @@ def one_round(a, cp, state, T, sv, identity, whole):
                   for f in ledger["families"] for d in f["taken_back"]]
     if not deleted:
         why = "; ".join(sorted({str(t["why"])[:160] for t in taken_back})[:3]) or "the engine planned nothing it could keep"
-        restore_sources(rdir / "pre", pre_hashes)
+        restore_sources(rdir, pre_hashes)
         shutil.move(str(ledger_path), str(rdir / f"ledger.{label}.no-deletion.json"))
         if state["in_progress"]["ledger_dir_created"] and LEDGER.is_dir() and not any(LEDGER.iterdir()):
             LEDGER.rmdir()
@@ -1386,9 +1617,15 @@ def one_round(a, cp, state, T, sv, identity, whole):
                     "  These merges need a hand, or a recorded decision.  After that:  " + resume_command(a, state)])
     # the checks that decide whether the round stays
     code, text = run_tool("migrate.py", ["verify", rdir / "dump-before", DATA / "dump"], f"verify-{label}")
-    if code:
-        raise Halt("stopped", f"round {n}: a surviving declaration changed (migrate.py verify)",
-                   ["  " + ln[:300] for ln in text.strip().splitlines()[-6:]])
+    compared = last_json_block(text)
+    if not isinstance(compared.get("changed"), int) or bool(code) != bool(compared["changed"]):
+        tail = [ln for ln in text.strip().splitlines() if ln.strip()][-6:]
+        raise Halt("tool-failure", f"round {n}: the comparison of the surviving declarations did not finish "
+                   f"(migrate.py verify, exit {code}), so nothing says they are unchanged",
+                   ["  " + ln[:300] for ln in tail] + [f"  full output: {shown(WORK / 'logs' / ('verify-' + label + '.log'))}"])
+    if compared["changed"]:
+        raise Halt("stopped", f"round {n}: {compared['changed']} surviving declaration(s) changed (migrate.py verify)",
+                   ["  " + str(name)[:300] for name in compared.get("first", [])[:6]])
     T2 = Tree()
     states = row_states(T2, identity)[0]
     broken = sorted(rel for rel in sv["rows_ok"] if rel in T2.g and states.get(rel) != "ok")
@@ -1396,26 +1633,49 @@ def one_round(a, cp, state, T, sv, identity, whole):
     if broken:
         raise Halt("stopped", f"round {n}: {len(broken)} file(s) that compiled before it do not now",
                    ["  " + rel + " (" + str(states.get(rel)) + ")" for rel in broken[:8]])
-    held = sorted(rel for rel, sha in pre_hashes.items() if tree.pinned(rel)
-                  and (not (tree.ROOT / rel).is_file() or tree.file_sha(tree.ROOT / rel) != sha))
+    # the comparison above speaks only for what the reader read: every file it read before, and every file the
+    # round could rewrite, must be read now
+    unread = [row for row in not_read_by_finder({rel for rel in read_before | reach if rel in T2.g}, states)
+              if row["file"] in T2.g]
+    if unread:
+        raise Halt("stopped", f"round {n}: the finder could not read {len(unread)} file(s) after the round, so nothing "
+                   "says their declarations are unchanged",
+                   ["  " + row["file"] + " (" + row["unit"] + ")" + (": " + row["error"] if row["error"] else "") for row in unread[:8]])
+    nc = coverage(T2, {rel for rel in sv["affected"] if rel in T2.g}, identity)[0]["negative_controls"]
+    lost = sorted(controls_before - set(nc["failed_as_expected"])) + nc["not_in_tree"]
+    if lost:
+        raise Halt("stopped", f"round {n}: {len(lost)} negative control(s) no longer fail as recorded: " + ", ".join(lost[:4]),
+                   ["  A control is a file that must fail with its recorded error; the round changed that."])
+    now_hashes = T2.hashes(T2.files)
+    differing = sorted(rel for rel in set(tree_before) | set(now_hashes) if tree_before.get(rel) != now_hashes.get(rel))
+    held = [rel for rel in differing if tree.pinned(rel)]
     if held:
         raise Halt("stopped", f"round {n}: pinned material of the tree was changed: " + ", ".join(held[:6]),
                    ["  Files named by the `pinned` setting are kept as they came; the engine is meant to leave them out."])
+    beyond = [rel for rel in differing if rel not in pre_hashes]
+    if beyond:
+        raise Halt("stopped", f"round {n}: {len(beyond)} file(s) the round's merges could not have rewritten changed while "
+                   "it ran: " + ", ".join(beyond[:6]),
+                   ["  By hand, by another process, or by the engine beyond its plan: the round is not kept."])
     lingering = [f"{d['name']} is still declared in {d['file']}" for d in result.get("deleted_names_still_declared", [])]
     lingering += still_there(deleted, importers_before)
     if lingering:
         raise Halt("stopped", f"round {n}: {len(lingering)} deleted name(s) are still there",
                    ["  " + ln for ln in sorted(set(lingering))[:8]])
     # it stays: keep what is needed to undo it, record it, and say who authorized it
-    changed = sorted(rel for rel, sha in pre_hashes.items() if (tree.ROOT / rel).is_file() and tree.file_sha(tree.ROOT / rel) != sha)
-    removed = sorted(rel for rel in pre_hashes if not (tree.ROOT / rel).is_file())
+    changed = sorted(rel for rel in pre_hashes if rel in now_hashes and now_hashes[rel] != pre_hashes[rel])
+    removed = sorted(rel for rel in pre_hashes if rel not in now_hashes)
     for rel in pre_hashes:
         if rel not in changed and rel not in removed:
             (rdir / "pre" / rel).unlink()
     shutil.rmtree(rdir / "dump-before", ignore_errors=True)
     ledger["authority"] = {"commission": a.commission, "participant": a.participant, "routine": "consolidate.py apply",
-                           "label": a.label, "round": n, "checks": ["migrate.py verify", "every file that compiled still compiles",
-                                                                      "every deleted name is gone"]}
+                           "label": a.label, "round": n,
+                           "checks": ["migrate.py verify", "every file that compiled still compiles",
+                                      "every file read before, and every file the round could rewrite, is read after",
+                                      "every negative control still fails as recorded",
+                                      "no pinned file and no file beyond the round's reach changed",
+                                      "every deleted name is gone"]}
     ledger_path.write_text(json.dumps(ledger, indent=1, sort_keys=True) + "\n", encoding="utf-8")
     state["rounds"].append({"n": n, "label": label, "status": "completed",
                             "circumstances": state["in_progress"]["circumstances"], "declarations_deleted": len(deleted),
