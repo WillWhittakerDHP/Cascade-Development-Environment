@@ -149,6 +149,17 @@ Approved by Will following the independent consultation. These amend the precedi
 | 79 | Independence | Restrict first views before delivery. Pin verdicts to examined digests. Protect blind case exclusions through migrations. Give jurors admissible integration facts while leaving independent reconstruction to them. |
 | 80 | Common machinery | Evidence belongs in operation results and existing records of judgment. Keep Lean authoritative, generate structural exhibits, preserve actor attribution and remove superseded procedures. Measure reading and verification alongside mathematical understanding. No additional evidence store or background model execution. |
 
+## Consolidation after CE-36 · 18 December
+
+| # | Subject | Decision |
+|---|---|---|
+| 81 | Ownership and preservation | No unintended loss, duplication or substitution. Use Lean metadata and source ownership. Account for every affected authored declaration, including retained contributions. Verify surviving names and references under the intended mapping for merges too. |
+| 82 | Withdrawals | Keep trial diagnostics and attribution in generated evidence. Record withdrawals from every round and reconsider by relevant declaration, resolution and build inputs. Route confirmed content discrepancies by kind. |
+| 83 | Partial success | Report completed passes with blocked work as `blocked`, refresh the verified results and distinguish interruptions and missing coverage. |
+| 84 | Independent transfer | Pin experiment inputs and restrictions before removing copies. Check dependency boundaries explicitly. Reconstruct experiments from one source as needed. |
+
+CE-38 owns migration repairs before corpus compression. CE-39 owns persistent presentation and boundary checks. CE-37 and the parallel operations commission retain their scope.
+
 ## Approved engineering plan
 
 The commissions in [IMPLEMENTATION.md](IMPLEMENTATION.md#the-four-commissions), with the amendments under decisions 67–80, are approved as the engineering plan, subject to the actual commission numbering and CE-36's final integrated state:
