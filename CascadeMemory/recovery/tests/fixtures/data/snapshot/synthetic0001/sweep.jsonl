@@ -1,0 +1,2 @@
+{"fingerprint":"fp-new-2","kind":"duplicate","marks":[],"members":[],"state":"new"}
+{"fingerprint":"fp-rejected-1","kind":"duplicate","marks":[{"by":"synthetic","note":"Synthetic note: different universes.","state":"rejected"}],"members":[{"name":"Syn.Iota.swept"},{"name":"Syn.Kappa.swept"}],"state":"rejected"}
