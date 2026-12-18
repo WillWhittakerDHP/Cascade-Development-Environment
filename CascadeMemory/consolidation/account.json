@@ -148,7 +148,7 @@
      }
     },
     "only": [],
-    "rows": "42fab9223a6324bbb19dc0c2016b8b2a937503c5d5262c8686d73d39c17990c3",
+    "rows": "30575051d3660046abedeb88256987aab8ec05e1804911834a293719a87d8688",
     "selected": [
      "../Corpus/Withdrawal/Core.lean",
      "../Corpus/Withdrawal/Exclusion.lean",
@@ -969,7 +969,7 @@
     ],
     "sources": "5662c5d8590ab5a2650900e3457b985b47b6cdf9a9014ab75e0a143323d0d58b",
     "state": "complete",
-    "tool": "a8d105fae8c269b1a7c13081ec6560562dd7752975ef8beb1fe9c262246f7fb4"
+    "tool": "00f90d8f1118547373917e554ee334fad35e13c2c688be30d5b0a86e1ca383a0"
    },
    "foundation": "1.0.1+lean4.36.0-1657eb89fad5eb75",
    "foundation_kind": "server-ordinary",
@@ -1132,6 +1132,18 @@
    "already-done": 1,
    "justified-difference": 11,
    "merged": 82
+  },
+  "s2-f-syntax": {
+   "blocked": 1,
+   "merged": 3
+  },
+  "s2-f-verdict": {
+   "justified-difference": 2,
+   "merged": 6,
+   "merged (bodies); names retained by the lead's decision": 1
+  },
+  "s2-f-walks": {
+   "merged": 3
   },
   "s2-partials": {
    "already-done": 3,

@@ -23287,6 +23287,766 @@
 },
 {
 "bridge": false,
+"family": "U-437b4d8f930d4bf7",
+"file": "NATIVE/LEAN/Cascade/Extension.lean",
+"ledger": "s2-f-syntax",
+"old": "Cascade.XFml",
+"survivor": "Prep.RFml",
+"survivor_file": null,
+"why": "XFml was RFml with the slot constructor spelled `ext`; both index types are Nat, so no index parameter. The interpretation was not a second function either: xsem V is Prep.rsem at the slot interpretation the table induces, and elabX V I is Prep.elabR at the table's compile function, so both are deleted and stated at the argument. No use of XFml existed outside Cascade/Extension.lean (library, tests, clients, controls, bench). Home: Prep.Request, which mentions only the reference syntax and semantics; it now imports Cascade.Semantics alone and Cascade.Extension imports it (the Inquiry imports it carried moved to Prep.Supply). On the compiled import graph the only changes are: Prep.Request's o"
+},
+{
+"bridge": false,
+"family": "U-437b4d8f930d4bf7",
+"file": "NATIVE/LEAN/Cascade/Extension.lean",
+"ledger": "s2-f-syntax",
+"old": "Cascade.xsem",
+"survivor": "Prep.RFml",
+"survivor_file": null,
+"why": "XFml was RFml with the slot constructor spelled `ext`; both index types are Nat, so no index parameter. The interpretation was not a second function either: xsem V is Prep.rsem at the slot interpretation the table induces, and elabX V I is Prep.elabR at the table's compile function, so both are deleted and stated at the argument. No use of XFml existed outside Cascade/Extension.lean (library, tests, clients, controls, bench). Home: Prep.Request, which mentions only the reference syntax and semantics; it now imports Cascade.Semantics alone and Cascade.Extension imports it (the Inquiry imports it carried moved to Prep.Supply). On the compiled import graph the only changes are: Prep.Request's o"
+},
+{
+"bridge": false,
+"family": "U-437b4d8f930d4bf7",
+"file": "NATIVE/LEAN/Cascade/Extension.lean",
+"ledger": "s2-f-syntax",
+"old": "Cascade.elabX",
+"survivor": "Prep.RFml",
+"survivor_file": null,
+"why": "XFml was RFml with the slot constructor spelled `ext`; both index types are Nat, so no index parameter. The interpretation was not a second function either: xsem V is Prep.rsem at the slot interpretation the table induces, and elabX V I is Prep.elabR at the table's compile function, so both are deleted and stated at the argument. No use of XFml existed outside Cascade/Extension.lean (library, tests, clients, controls, bench). Home: Prep.Request, which mentions only the reference syntax and semantics; it now imports Cascade.Semantics alone and Cascade.Extension imports it (the Inquiry imports it carried moved to Prep.Supply). On the compiled import graph the only changes are: Prep.Request's o"
+},
+{
+"bridge": false,
+"family": "U-509b685679b635a5",
+"file": "NATIVE/LEAN/Cascade/Extension.lean",
+"ledger": "s2-f-syntax",
+"old": "Cascade.XQuestion",
+"survivor": "Prep.Request",
+"survivor_file": null,
+"why": "XQuestion was Request (a presupposition and a body). xAnswerOf V and xSemanticAnswer V are Prep.rAnswerOf and Prep.rSemanticAnswer at Vocab.interp V; XQuestion.toQ V I is Prep.elabRequest at Vocab.compile V I; xAnswerOf_eq is Prep.elabRequest_answer with Cascade.elab_correct."
+},
+{
+"bridge": false,
+"family": "U-509b685679b635a5",
+"file": "NATIVE/LEAN/Cascade/Extension.lean",
+"ledger": "s2-f-syntax",
+"old": "Cascade.XQuestion.toQ",
+"survivor": "Prep.Request",
+"survivor_file": null,
+"why": "XQuestion was Request (a presupposition and a body). xAnswerOf V and xSemanticAnswer V are Prep.rAnswerOf and Prep.rSemanticAnswer at Vocab.interp V; XQuestion.toQ V I is Prep.elabRequest at Vocab.compile V I; xAnswerOf_eq is Prep.elabRequest_answer with Cascade.elab_correct."
+},
+{
+"bridge": false,
+"family": "U-509b685679b635a5",
+"file": "NATIVE/LEAN/Cascade/Extension.lean",
+"ledger": "s2-f-syntax",
+"old": "Cascade.xAnswerOf",
+"survivor": "Prep.Request",
+"survivor_file": null,
+"why": "XQuestion was Request (a presupposition and a body). xAnswerOf V and xSemanticAnswer V are Prep.rAnswerOf and Prep.rSemanticAnswer at Vocab.interp V; XQuestion.toQ V I is Prep.elabRequest at Vocab.compile V I; xAnswerOf_eq is Prep.elabRequest_answer with Cascade.elab_correct."
+},
+{
+"bridge": false,
+"family": "U-509b685679b635a5",
+"file": "NATIVE/LEAN/Cascade/Extension.lean",
+"ledger": "s2-f-syntax",
+"old": "Cascade.xSemanticAnswer",
+"survivor": "Prep.Request",
+"survivor_file": null,
+"why": "XQuestion was Request (a presupposition and a body). xAnswerOf V and xSemanticAnswer V are Prep.rAnswerOf and Prep.rSemanticAnswer at Vocab.interp V; XQuestion.toQ V I is Prep.elabRequest at Vocab.compile V I; xAnswerOf_eq is Prep.elabRequest_answer with Cascade.elab_correct."
+},
+{
+"bridge": false,
+"family": "U-509b685679b635a5",
+"file": "NATIVE/LEAN/Cascade/Extension.lean",
+"ledger": "s2-f-syntax",
+"old": "Cascade.xAnswerOf_eq",
+"survivor": "Prep.Request",
+"survivor_file": null,
+"why": "XQuestion was Request (a presupposition and a body). xAnswerOf V and xSemanticAnswer V are Prep.rAnswerOf and Prep.rSemanticAnswer at Vocab.interp V; XQuestion.toQ V I is Prep.elabRequest at Vocab.compile V I; xAnswerOf_eq is Prep.elabRequest_answer with Cascade.elab_correct."
+},
+{
+"bridge": false,
+"family": null,
+"file": "NATIVE/LEAN/Prep/Prepare.lean",
+"ledger": "s2-f-syntax",
+"old": "Prep.elabQ",
+"survivor": "Prep.elabRequest",
+"survivor_file": null,
+"why": "elabQ S I r, elabQR S I r, elabQRS sel S I r and the old XQuestion.toQ V I q were each `the pair of elabR c` at c = cOf S I, cOfR S I, cOfRS sel S I, Vocab.compile V I. One definition with the compile function as argument; uses written at the argument."
+},
+{
+"bridge": false,
+"family": null,
+"file": "NATIVE/LEAN/Reduce/Prepare.lean",
+"ledger": "s2-f-syntax",
+"old": "Reduce.elabQR",
+"survivor": "Prep.elabRequest",
+"survivor_file": null,
+"why": "elabQ S I r, elabQR S I r, elabQRS sel S I r and the old XQuestion.toQ V I q were each `the pair of elabR c` at c = cOf S I, cOfR S I, cOfRS sel S I, Vocab.compile V I. One definition with the compile function as argument; uses written at the argument."
+},
+{
+"bridge": false,
+"family": null,
+"file": "NATIVE/LEAN/Ops/Select.lean",
+"ledger": "s2-f-syntax",
+"old": "Ops.elabQRS",
+"survivor": "Prep.elabRequest",
+"survivor_file": null,
+"why": "elabQ S I r, elabQR S I r, elabQRS sel S I r and the old XQuestion.toQ V I q were each `the pair of elabR c` at c = cOf S I, cOfR S I, cOfRS sel S I, Vocab.compile V I. One definition with the compile function as argument; uses written at the argument."
+},
+{
+"bridge": false,
+"family": "E-522d66f1644ced1f",
+"file": "NATIVE/LEAN/Cascade/Answer/Readings.lean",
+"ledger": "s2-f-verdict",
+"old": "Cascade.Answer.Readings.Space.verdict",
+"survivor": "Cascade.Verdict.ofPossible",
+"survivor_file": null,
+"why": "Twelve definitions were Verdict.ofPoss of the three decides of a predicate of answers. One definition beside Verdict.ofPoss; each use written at its predicate (174 occurrences in 41 files); the general lemmas stated once; per-copy restatements deleted."
+},
+{
+"bridge": false,
+"family": "E-522d66f1644ced1f",
+"file": "NATIVE/LEAN/Cascade/Answer/Readings.lean",
+"ledger": "s2-f-verdict",
+"old": "Cascade.Answer.Readings.Space.possibleVerdict",
+"survivor": "Cascade.Verdict.ofPossible",
+"survivor_file": null,
+"why": "Twelve definitions were Verdict.ofPoss of the three decides of a predicate of answers. One definition beside Verdict.ofPoss; each use written at its predicate (174 occurrences in 41 files); the general lemmas stated once; per-copy restatements deleted."
+},
+{
+"bridge": false,
+"family": "E-522d66f1644ced1f",
+"file": "NATIVE/LEAN/Cascade/Correspondence/Incomplete.lean",
+"ledger": "s2-f-verdict",
+"old": "Cascade.Correspondence.Incomplete.ofField",
+"survivor": "Cascade.Verdict.ofPossible",
+"survivor_file": null,
+"why": "Twelve definitions were Verdict.ofPoss of the three decides of a predicate of answers. One definition beside Verdict.ofPoss; each use written at its predicate (174 occurrences in 41 files); the general lemmas stated once; per-copy restatements deleted."
+},
+{
+"bridge": false,
+"family": "E-522d66f1644ced1f",
+"file": "NATIVE/LEAN/Cascade/Extension.lean",
+"ledger": "s2-f-verdict",
+"old": "Cascade.xSemanticAnswer",
+"survivor": "Cascade.Verdict.ofPossible",
+"survivor_file": null,
+"why": "Twelve definitions were Verdict.ofPoss of the three decides of a predicate of answers. One definition beside Verdict.ofPoss; each use written at its predicate (174 occurrences in 41 files); the general lemmas stated once; per-copy restatements deleted."
+},
+{
+"bridge": false,
+"family": "E-522d66f1644ced1f",
+"file": "NATIVE/LEAN/Cascade/Answer/Standins.lean",
+"ledger": "s2-f-verdict",
+"old": "Cascade.Answer.standinVerdict",
+"survivor": "Cascade.Verdict.ofPossible",
+"survivor_file": null,
+"why": "Twelve definitions were Verdict.ofPoss of the three decides of a predicate of answers. One definition beside Verdict.ofPoss; each use written at its predicate (174 occurrences in 41 files); the general lemmas stated once; per-copy restatements deleted."
+},
+{
+"bridge": false,
+"family": "E-522d66f1644ced1f",
+"file": "NATIVE/LEAN/Cascade/Answer/StandinCandidates.lean",
+"ledger": "s2-f-verdict",
+"old": "Cascade.Answer.standinCandidatesVerdict",
+"survivor": "Cascade.Verdict.ofPossible",
+"survivor_file": null,
+"why": "Twelve definitions were Verdict.ofPoss of the three decides of a predicate of answers. One definition beside Verdict.ofPoss; each use written at its predicate (174 occurrences in 41 files); the general lemmas stated once; per-copy restatements deleted."
+},
+{
+"bridge": false,
+"family": "E-522d66f1644ced1f",
+"file": "NATIVE/LEAN/Prep/Request.lean",
+"ledger": "s2-f-verdict",
+"old": "Prep.rSemanticAnswer",
+"survivor": "Cascade.Verdict.ofPossible",
+"survivor_file": null,
+"why": "Twelve definitions were Verdict.ofPoss of the three decides of a predicate of answers. One definition beside Verdict.ofPoss; each use written at its predicate (174 occurrences in 41 files); the general lemmas stated once; per-copy restatements deleted."
+},
+{
+"bridge": false,
+"family": "E-522d66f1644ced1f",
+"file": "NATIVE/LEAN/Form/LeafClaim.lean",
+"ledger": "s2-f-verdict",
+"old": "Form.LeafClaim.PQ.verdict",
+"survivor": "Cascade.Verdict.ofPossible",
+"survivor_file": null,
+"why": "Twelve definitions were Verdict.ofPoss of the three decides of a predicate of answers. One definition beside Verdict.ofPoss; each use written at its predicate (174 occurrences in 41 files); the general lemmas stated once; per-copy restatements deleted."
+},
+{
+"bridge": false,
+"family": "E-522d66f1644ced1f",
+"file": "NATIVE/LEAN/Form/Joint.lean",
+"ledger": "s2-f-verdict",
+"old": "Form.Joint.JInput.jVerdict",
+"survivor": "Cascade.Verdict.ofPossible",
+"survivor_file": null,
+"why": "Twelve definitions were Verdict.ofPoss of the three decides of a predicate of answers. One definition beside Verdict.ofPoss; each use written at its predicate (174 occurrences in 41 files); the general lemmas stated once; per-copy restatements deleted."
+},
+{
+"bridge": false,
+"family": "E-522d66f1644ced1f",
+"file": "NATIVE/LEAN/Form/LeafClaimWitness.lean",
+"ledger": "s2-f-verdict",
+"old": "Form.LeafClaim.lVerdict",
+"survivor": "Cascade.Verdict.ofPossible",
+"survivor_file": null,
+"why": "Twelve definitions were Verdict.ofPoss of the three decides of a predicate of answers. One definition beside Verdict.ofPoss; each use written at its predicate (174 occurrences in 41 files); the general lemmas stated once; per-copy restatements deleted."
+},
+{
+"bridge": false,
+"family": "E-522d66f1644ced1f",
+"file": "NATIVE/LEAN/Form/LeafClaimJoint.lean",
+"ledger": "s2-f-verdict",
+"old": "Form.LeafClaim.JLeafClaim.jpVerdict",
+"survivor": "Cascade.Verdict.ofPossible",
+"survivor_file": null,
+"why": "Twelve definitions were Verdict.ofPoss of the three decides of a predicate of answers. One definition beside Verdict.ofPoss; each use written at its predicate (174 occurrences in 41 files); the general lemmas stated once; per-copy restatements deleted."
+},
+{
+"bridge": false,
+"family": "E-522d66f1644ced1f",
+"file": "NATIVE/LEAN/Form/Witness.lean",
+"ledger": "s2-f-verdict",
+"old": "Form.Pres.qVerdict",
+"survivor": "Cascade.Verdict.ofPossible",
+"survivor_file": null,
+"why": "Twelve definitions were Verdict.ofPoss of the three decides of a predicate of answers. One definition beside Verdict.ofPoss; each use written at its predicate (174 occurrences in 41 files); the general lemmas stated once; per-copy restatements deleted."
+},
+{
+"bridge": false,
+"family": "E-522d66f1644ced1f",
+"file": "NATIVE/LEAN/Cascade/Answer/Readings.lean",
+"ledger": "s2-f-verdict",
+"old": "Cascade.Answer.Readings.Space.verdict_eq_iff",
+"survivor": "Cascade.Verdict.ofPossible",
+"survivor_file": null,
+"why": "Twelve definitions were Verdict.ofPoss of the three decides of a predicate of answers. One definition beside Verdict.ofPoss; each use written at its predicate (174 occurrences in 41 files); the general lemmas stated once; per-copy restatements deleted."
+},
+{
+"bridge": false,
+"family": "E-522d66f1644ced1f",
+"file": "NATIVE/LEAN/Cascade/Answer/Readings.lean",
+"ledger": "s2-f-verdict",
+"old": "Cascade.Answer.Readings.Space.verdict_determined_iff",
+"survivor": "Cascade.Verdict.ofPossible",
+"survivor_file": null,
+"why": "Twelve definitions were Verdict.ofPoss of the three decides of a predicate of answers. One definition beside Verdict.ofPoss; each use written at its predicate (174 occurrences in 41 files); the general lemmas stated once; per-copy restatements deleted."
+},
+{
+"bridge": false,
+"family": "E-522d66f1644ced1f",
+"file": "NATIVE/LEAN/Cascade/Answer/Readings.lean",
+"ledger": "s2-f-verdict",
+"old": "Cascade.Answer.Readings.Space.AgreeOn.verdict_eq",
+"survivor": "Cascade.Verdict.ofPossible",
+"survivor_file": null,
+"why": "Twelve definitions were Verdict.ofPoss of the three decides of a predicate of answers. One definition beside Verdict.ofPoss; each use written at its predicate (174 occurrences in 41 files); the general lemmas stated once; per-copy restatements deleted."
+},
+{
+"bridge": false,
+"family": "E-522d66f1644ced1f",
+"file": "NATIVE/LEAN/Form/Witness.lean",
+"ledger": "s2-f-verdict",
+"old": "Form.Pres.qPoss_has",
+"survivor": "Cascade.Verdict.ofPossible",
+"survivor_file": null,
+"why": "Twelve definitions were Verdict.ofPoss of the three decides of a predicate of answers. One definition beside Verdict.ofPoss; each use written at its predicate (174 occurrences in 41 files); the general lemmas stated once; per-copy restatements deleted."
+},
+{
+"bridge": false,
+"family": "E-522d66f1644ced1f",
+"file": "NATIVE/LEAN/Form/LeafClaim.lean",
+"ledger": "s2-f-verdict",
+"old": "Form.LeafClaim.PQ.verdict_eq_ofPoss",
+"survivor": "Cascade.Verdict.ofPossible",
+"survivor_file": null,
+"why": "Twelve definitions were Verdict.ofPoss of the three decides of a predicate of answers. One definition beside Verdict.ofPoss; each use written at its predicate (174 occurrences in 41 files); the general lemmas stated once; per-copy restatements deleted."
+},
+{
+"bridge": false,
+"family": "E-522d66f1644ced1f",
+"file": "NATIVE/LEAN/Form/LeafClaim.lean",
+"ledger": "s2-f-verdict",
+"old": "Form.LeafClaim.PQ.verdict_determined_iff",
+"survivor": "Cascade.Verdict.ofPossible",
+"survivor_file": null,
+"why": "Twelve definitions were Verdict.ofPoss of the three decides of a predicate of answers. One definition beside Verdict.ofPoss; each use written at its predicate (174 occurrences in 41 files); the general lemmas stated once; per-copy restatements deleted."
+},
+{
+"bridge": false,
+"family": "E-522d66f1644ced1f",
+"file": "NATIVE/LEAN/Form/LeafClaim.lean",
+"ledger": "s2-f-verdict",
+"old": "Form.LeafClaim.PQ.verdict_underdetermined",
+"survivor": "Cascade.Verdict.ofPossible",
+"survivor_file": null,
+"why": "Twelve definitions were Verdict.ofPoss of the three decides of a predicate of answers. One definition beside Verdict.ofPoss; each use written at its predicate (174 occurrences in 41 files); the general lemmas stated once; per-copy restatements deleted."
+},
+{
+"bridge": false,
+"family": "E-522d66f1644ced1f",
+"file": "NATIVE/LEAN/Form/LeafClaim.lean",
+"ledger": "s2-f-verdict",
+"old": "Form.LeafClaim.ofPoss_underdetermined_eq",
+"survivor": "Cascade.Verdict.ofPossible",
+"survivor_file": null,
+"why": "Twelve definitions were Verdict.ofPoss of the three decides of a predicate of answers. One definition beside Verdict.ofPoss; each use written at its predicate (174 occurrences in 41 files); the general lemmas stated once; per-copy restatements deleted."
+},
+{
+"bridge": false,
+"family": "E-522d66f1644ced1f",
+"file": "NATIVE/LEAN/Form/Member.lean",
+"ledger": "s2-f-verdict",
+"old": "Form.Joint.JInput.jVerdict_yes_iff",
+"survivor": "Cascade.Verdict.ofPossible",
+"survivor_file": null,
+"why": "Twelve definitions were Verdict.ofPoss of the three decides of a predicate of answers. One definition beside Verdict.ofPoss; each use written at its predicate (174 occurrences in 41 files); the general lemmas stated once; per-copy restatements deleted."
+},
+{
+"bridge": false,
+"family": "E-522d66f1644ced1f",
+"file": "NATIVE/LEAN/Prep/Examples.lean",
+"ledger": "s2-f-verdict",
+"old": "Prep.Examples.rSemanticAnswer_determined",
+"survivor": "Cascade.Verdict.ofPossible",
+"survivor_file": null,
+"why": "Twelve definitions were Verdict.ofPoss of the three decides of a predicate of answers. One definition beside Verdict.ofPoss; each use written at its predicate (174 occurrences in 41 files); the general lemmas stated once; per-copy restatements deleted."
+},
+{
+"bridge": false,
+"family": "E-522d66f1644ced1f",
+"file": "NATIVE/LEAN/Cascade/Reference.lean",
+"ledger": "s2-f-verdict",
+"old": "Cascade.Reference.semanticAnswerA",
+"survivor": "Cascade.Verdict.ofPossible",
+"survivor_file": null,
+"why": "semanticAnswerA / semanticAnswerOver were Verdict.ofPoss of possSemA / possSemOver, the three decides of PossibleAnsA / PossibleAnsOver. Deleted with their Poss records; 83 occurrences in 13 files written as Verdict.ofPossible (PossibleAnsA A I q) / (PossibleAnsOver 𝒜 I q)."
+},
+{
+"bridge": false,
+"family": "E-522d66f1644ced1f",
+"file": "NATIVE/LEAN/Cascade/Reference.lean",
+"ledger": "s2-f-verdict",
+"old": "Cascade.Reference.possSemA",
+"survivor": "Cascade.Verdict.ofPossible",
+"survivor_file": null,
+"why": "semanticAnswerA / semanticAnswerOver were Verdict.ofPoss of possSemA / possSemOver, the three decides of PossibleAnsA / PossibleAnsOver. Deleted with their Poss records; 83 occurrences in 13 files written as Verdict.ofPossible (PossibleAnsA A I q) / (PossibleAnsOver 𝒜 I q)."
+},
+{
+"bridge": false,
+"family": "E-522d66f1644ced1f",
+"file": "NATIVE/LEAN/Cascade/Reference/Supplier.lean",
+"ledger": "s2-f-verdict",
+"old": "Cascade.Reference.possSemA_has",
+"survivor": "Cascade.Verdict.ofPossible",
+"survivor_file": null,
+"why": "semanticAnswerA / semanticAnswerOver were Verdict.ofPoss of possSemA / possSemOver, the three decides of PossibleAnsA / PossibleAnsOver. Deleted with their Poss records; 83 occurrences in 13 files written as Verdict.ofPossible (PossibleAnsA A I q) / (PossibleAnsOver 𝒜 I q)."
+},
+{
+"bridge": false,
+"family": "E-522d66f1644ced1f",
+"file": "NATIVE/LEAN/Cascade/Reference/Varying.lean",
+"ledger": "s2-f-verdict",
+"old": "Cascade.Reference.semanticAnswerOver",
+"survivor": "Cascade.Verdict.ofPossible",
+"survivor_file": null,
+"why": "semanticAnswerA / semanticAnswerOver were Verdict.ofPoss of possSemA / possSemOver, the three decides of PossibleAnsA / PossibleAnsOver. Deleted with their Poss records; 83 occurrences in 13 files written as Verdict.ofPossible (PossibleAnsA A I q) / (PossibleAnsOver 𝒜 I q)."
+},
+{
+"bridge": false,
+"family": "E-522d66f1644ced1f",
+"file": "NATIVE/LEAN/Cascade/Reference/Varying.lean",
+"ledger": "s2-f-verdict",
+"old": "Cascade.Reference.possSemOver",
+"survivor": "Cascade.Verdict.ofPossible",
+"survivor_file": null,
+"why": "semanticAnswerA / semanticAnswerOver were Verdict.ofPoss of possSemA / possSemOver, the three decides of PossibleAnsA / PossibleAnsOver. Deleted with their Poss records; 83 occurrences in 13 files written as Verdict.ofPossible (PossibleAnsA A I q) / (PossibleAnsOver 𝒜 I q)."
+},
+{
+"bridge": false,
+"family": "E-522d66f1644ced1f",
+"file": "NATIVE/LEAN/Cascade/Reference/Varying.lean",
+"ledger": "s2-f-verdict",
+"old": "Cascade.Reference.possSemOver_has",
+"survivor": "Cascade.Verdict.ofPossible",
+"survivor_file": null,
+"why": "semanticAnswerA / semanticAnswerOver were Verdict.ofPoss of possSemA / possSemOver, the three decides of PossibleAnsA / PossibleAnsOver. Deleted with their Poss records; 83 occurrences in 13 files written as Verdict.ofPossible (PossibleAnsA A I q) / (PossibleAnsOver 𝒜 I q)."
+},
+{
+"bridge": false,
+"family": "E-522d66f1644ced1f",
+"file": "NATIVE/LEAN/Cascade/Reference/Varying.lean",
+"ledger": "s2-f-verdict",
+"old": "Cascade.Reference.semanticAnswerOver_congr",
+"survivor": "Cascade.Verdict.ofPossible",
+"survivor_file": null,
+"why": "semanticAnswerA / semanticAnswerOver were Verdict.ofPoss of possSemA / possSemOver, the three decides of PossibleAnsA / PossibleAnsOver. Deleted with their Poss records; 83 occurrences in 13 files written as Verdict.ofPossible (PossibleAnsA A I q) / (PossibleAnsOver 𝒜 I q)."
+},
+{
+"bridge": false,
+"family": "E-522d66f1644ced1f",
+"file": "NATIVE/LEAN/Cascade/Examples/Supplied.lean",
+"ledger": "s2-f-verdict",
+"old": "Cascade.Examples.Supplied.verdict_of",
+"survivor": "Cascade.Verdict.ofPossible",
+"survivor_file": null,
+"why": "semanticAnswerA / semanticAnswerOver were Verdict.ofPoss of possSemA / possSemOver, the three decides of PossibleAnsA / PossibleAnsOver. Deleted with their Poss records; 83 occurrences in 13 files written as Verdict.ofPossible (PossibleAnsA A I q) / (PossibleAnsOver 𝒜 I q)."
+},
+{
+"bridge": false,
+"family": "E-522d66f1644ced1f",
+"file": "NATIVE/LEAN/Cascade/Examples/Supplied.lean",
+"ledger": "s2-f-verdict",
+"old": "Cascade.Examples.Supplied.verdictOver_of",
+"survivor": "Cascade.Verdict.ofPossible",
+"survivor_file": null,
+"why": "semanticAnswerA / semanticAnswerOver were Verdict.ofPoss of possSemA / possSemOver, the three decides of PossibleAnsA / PossibleAnsOver. Deleted with their Poss records; 83 occurrences in 13 files written as Verdict.ofPossible (PossibleAnsA A I q) / (PossibleAnsOver 𝒜 I q)."
+},
+{
+"bridge": false,
+"family": "C-4320524484632d36",
+"file": "NATIVE/LEAN/Cascade/Language/Table.lean",
+"ledger": "s2-f-verdict",
+"old": "Cascade.Language.subsets",
+"survivor": "List.sublists'",
+"survivor_file": null,
+"why": "Same recursion and order (List.sublists'_cons); checked `List.sublists' [1,2,3] = subsets [1,2,3]` by decide and rfl before deleting. mem_subsets / sublist_of_mem_subsets are List.mem_sublists' .2 / .1, length_subsets is List.length_sublists'. The `decide` examples over enumVerdict still evaluate; enumeration order unchanged."
+},
+{
+"bridge": false,
+"family": "C-4320524484632d36",
+"file": "NATIVE/LEAN/Cascade/Language/Table.lean",
+"ledger": "s2-f-verdict",
+"old": "Cascade.Language.mem_subsets",
+"survivor": "List.sublists'",
+"survivor_file": null,
+"why": "Same recursion and order (List.sublists'_cons); checked `List.sublists' [1,2,3] = subsets [1,2,3]` by decide and rfl before deleting. mem_subsets / sublist_of_mem_subsets are List.mem_sublists' .2 / .1, length_subsets is List.length_sublists'. The `decide` examples over enumVerdict still evaluate; enumeration order unchanged."
+},
+{
+"bridge": false,
+"family": "C-4320524484632d36",
+"file": "NATIVE/LEAN/Cascade/Language/Table.lean",
+"ledger": "s2-f-verdict",
+"old": "Cascade.Language.sublist_of_mem_subsets",
+"survivor": "List.sublists'",
+"survivor_file": null,
+"why": "Same recursion and order (List.sublists'_cons); checked `List.sublists' [1,2,3] = subsets [1,2,3]` by decide and rfl before deleting. mem_subsets / sublist_of_mem_subsets are List.mem_sublists' .2 / .1, length_subsets is List.length_sublists'. The `decide` examples over enumVerdict still evaluate; enumeration order unchanged."
+},
+{
+"bridge": false,
+"family": "C-4320524484632d36",
+"file": "NATIVE/LEAN/Cascade/Language/Table.lean",
+"ledger": "s2-f-verdict",
+"old": "Cascade.Language.length_subsets",
+"survivor": "List.sublists'",
+"survivor_file": null,
+"why": "Same recursion and order (List.sublists'_cons); checked `List.sublists' [1,2,3] = subsets [1,2,3]` by decide and rfl before deleting. mem_subsets / sublist_of_mem_subsets are List.mem_sublists' .2 / .1, length_subsets is List.length_sublists'. The `decide` examples over enumVerdict still evaluate; enumeration order unchanged."
+},
+{
+"bridge": false,
+"family": "O-40c952ca6ca14a35",
+"file": "NATIVE/LEAN/Organization/Redescription/Joint.lean",
+"ledger": "s2-f-verdict",
+"old": "Organization.Redescription.Joint.Section.jointConservative",
+"survivor": "Organization.Redescription.Gen.RelSection.jointConservative",
+"survivor_file": null,
+"why": "The research general structure and lift moved into Organization/Redescription.lean (namespace Organization.Redescription.Gen), the joint theorem into Joint.lean. One statement that a (relaxed) section gives joint conservativity; a section is the case RelSection.ofSection."
+},
+{
+"bridge": false,
+"family": "O-40c952ca6ca14a35",
+"file": "NATIVE/LEAN/Organization/Redescription.lean",
+"ledger": "s2-f-verdict",
+"old": "Organization.Redescription.Gen.Section.lt_fresh",
+"survivor": "Organization.Redescription.Gen.RelSection.jointConservative",
+"survivor_file": null,
+"why": "The research general structure and lift moved into Organization/Redescription.lean (namespace Organization.Redescription.Gen), the joint theorem into Joint.lean. One statement that a (relaxed) section gives joint conservativity; a section is the case RelSection.ofSection."
+},
+{
+"bridge": false,
+"family": "S-11091efe224bea18",
+"file": "NATIVE/LEAN/Cascade/Language/Identifications.lean",
+"ledger": "s2-f-verdict",
+"old": "Cascade.Language.Completions.TwoLoops.struct_P",
+"survivor": "Cascade.Language.Completions.OneHolder.struct_P",
+"survivor_file": null,
+"why": "Both state Form.Pres.OneHolder.P.struct = true; the TwoLoops copy had no use."
+},
+{
+"bridge": false,
+"family": "E-522d66f1644ced1f",
+"file": "NATIVE/LEAN/Prep/Request.lean",
+"ledger": "s2-f-verdict",
+"old": "Prep.rSemanticAnswer",
+"survivor": "Cascade.Verdict.ofPossible",
+"survivor_file": null,
+"why": "Both branches had removed xSemanticAnswer; the syntax branch stated the fidelity of an elaborated request once, against rSemanticAnswer, which the verdict branch had deleted. On the merged tree the request verdict is Verdict.ofPossible (Prep.RPossible σ I r) everywhere and the one fidelity lemma concludes it."
+},
+{
+"bridge": false,
+"family": "E-9c6c3be39ada9d58",
+"file": "NATIVE/LEAN/Prep/Supply.lean",
+"ledger": "s2-f-walks",
+"old": "Prep.GWalk",
+"survivor": "Prep.GEdge.Walk",
+"survivor_file": null,
+"why": "GWalk was UWalk with one more premise per edge (the gate holds in W). One inductive with the gate condition as a parameter gives both: Gate.Holds W and fun _ => True. The condition is on the gate, not on the whole edge: the two differ only there, reversal and endpoint-preserving maps then hold without side conditions, and a condition on endpoints is already a restriction of the edge list. General lemmas exist once beside the inductive. The bridges are monotonicity in the gate condition (imp / congr_pass) used with Ungated.holds."
+},
+{
+"bridge": false,
+"family": "E-9c6c3be39ada9d58",
+"file": "NATIVE/LEAN/Reduce/Walk.lean",
+"ledger": "s2-f-walks",
+"old": "Reduce.UWalk",
+"survivor": "Prep.GEdge.Walk",
+"survivor_file": null,
+"why": "GWalk was UWalk with one more premise per edge (the gate holds in W). One inductive with the gate condition as a parameter gives both: Gate.Holds W and fun _ => True. The condition is on the gate, not on the whole edge: the two differ only there, reversal and endpoint-preserving maps then hold without side conditions, and a condition on endpoints is already a restriction of the edge list. General lemmas exist once beside the inductive. The bridges are monotonicity in the gate condition (imp / congr_pass) used with Ungated.holds."
+},
+{
+"bridge": false,
+"family": "E-9c6c3be39ada9d58",
+"file": "NATIVE/LEAN/Reduce/Walk.lean",
+"ledger": "s2-f-walks",
+"old": "Reduce.gwalk_mono",
+"survivor": "Prep.GEdge.Walk",
+"survivor_file": null,
+"why": "GWalk was UWalk with one more premise per edge (the gate holds in W). One inductive with the gate condition as a parameter gives both: Gate.Holds W and fun _ => True. The condition is on the gate, not on the whole edge: the two differ only there, reversal and endpoint-preserving maps then hold without side conditions, and a condition on endpoints is already a restriction of the edge list. General lemmas exist once beside the inductive. The bridges are monotonicity in the gate condition (imp / congr_pass) used with Ungated.holds."
+},
+{
+"bridge": false,
+"family": "E-9c6c3be39ada9d58",
+"file": "NATIVE/LEAN/Combined/Semantics.lean",
+"ledger": "s2-f-walks",
+"old": "Combined.UWalk.mono",
+"survivor": "Prep.GEdge.Walk",
+"survivor_file": null,
+"why": "GWalk was UWalk with one more premise per edge (the gate holds in W). One inductive with the gate condition as a parameter gives both: Gate.Holds W and fun _ => True. The condition is on the gate, not on the whole edge: the two differ only there, reversal and endpoint-preserving maps then hold without side conditions, and a condition on endpoints is already a restriction of the edge list. General lemmas exist once beside the inductive. The bridges are monotonicity in the gate condition (imp / congr_pass) used with Ungated.holds."
+},
+{
+"bridge": false,
+"family": "E-9c6c3be39ada9d58",
+"file": "NATIVE/LEAN/Reduce/Walk.lean",
+"ledger": "s2-f-walks",
+"old": "Reduce.UWalk.snoc",
+"survivor": "Prep.GEdge.Walk",
+"survivor_file": null,
+"why": "GWalk was UWalk with one more premise per edge (the gate holds in W). One inductive with the gate condition as a parameter gives both: Gate.Holds W and fun _ => True. The condition is on the gate, not on the whole edge: the two differ only there, reversal and endpoint-preserving maps then hold without side conditions, and a condition on endpoints is already a restriction of the edge list. General lemmas exist once beside the inductive. The bridges are monotonicity in the gate condition (imp / congr_pass) used with Ungated.holds."
+},
+{
+"bridge": false,
+"family": "E-9c6c3be39ada9d58",
+"file": "NATIVE/LEAN/Cascade/Reversal.lean",
+"ledger": "s2-f-walks",
+"old": "Cascade.Reversal.gwalk_snoc",
+"survivor": "Prep.GEdge.Walk",
+"survivor_file": null,
+"why": "GWalk was UWalk with one more premise per edge (the gate holds in W). One inductive with the gate condition as a parameter gives both: Gate.Holds W and fun _ => True. The condition is on the gate, not on the whole edge: the two differ only there, reversal and endpoint-preserving maps then hold without side conditions, and a condition on endpoints is already a restriction of the edge list. General lemmas exist once beside the inductive. The bridges are monotonicity in the gate condition (imp / congr_pass) used with Ungated.holds."
+},
+{
+"bridge": false,
+"family": "E-9c6c3be39ada9d58",
+"file": "NATIVE/LEAN/Reduce/Walk.lean",
+"ledger": "s2-f-walks",
+"old": "Reduce.UWalk.unsnoc",
+"survivor": "Prep.GEdge.Walk",
+"survivor_file": null,
+"why": "GWalk was UWalk with one more premise per edge (the gate holds in W). One inductive with the gate condition as a parameter gives both: Gate.Holds W and fun _ => True. The condition is on the gate, not on the whole edge: the two differ only there, reversal and endpoint-preserving maps then hold without side conditions, and a condition on endpoints is already a restriction of the edge list. General lemmas exist once beside the inductive. The bridges are monotonicity in the gate condition (imp / congr_pass) used with Ungated.holds."
+},
+{
+"bridge": false,
+"family": "E-9c6c3be39ada9d58",
+"file": "NATIVE/LEAN/Combined/Semantics.lean",
+"ledger": "s2-f-walks",
+"old": "Combined.UWalk.append",
+"survivor": "Prep.GEdge.Walk",
+"survivor_file": null,
+"why": "GWalk was UWalk with one more premise per edge (the gate holds in W). One inductive with the gate condition as a parameter gives both: Gate.Holds W and fun _ => True. The condition is on the gate, not on the whole edge: the two differ only there, reversal and endpoint-preserving maps then hold without side conditions, and a condition on endpoints is already a restriction of the edge list. General lemmas exist once beside the inductive. The bridges are monotonicity in the gate condition (imp / congr_pass) used with Ungated.holds."
+},
+{
+"bridge": false,
+"family": "E-9c6c3be39ada9d58",
+"file": "NATIVE/LEAN/Combined/Question.lean",
+"ledger": "s2-f-walks",
+"old": "Combined.uwalk_rev_iff",
+"survivor": "Prep.GEdge.Walk",
+"survivor_file": null,
+"why": "GWalk was UWalk with one more premise per edge (the gate holds in W). One inductive with the gate condition as a parameter gives both: Gate.Holds W and fun _ => True. The condition is on the gate, not on the whole edge: the two differ only there, reversal and endpoint-preserving maps then hold without side conditions, and a condition on endpoints is already a restriction of the edge list. General lemmas exist once beside the inductive. The bridges are monotonicity in the gate condition (imp / congr_pass) used with Ungated.holds."
+},
+{
+"bridge": false,
+"family": "E-9c6c3be39ada9d58",
+"file": "NATIVE/LEAN/Cascade/Reversal.lean",
+"ledger": "s2-f-walks",
+"old": "Cascade.Reversal.gwalk_rev_iff",
+"survivor": "Prep.GEdge.Walk",
+"survivor_file": null,
+"why": "GWalk was UWalk with one more premise per edge (the gate holds in W). One inductive with the gate condition as a parameter gives both: Gate.Holds W and fun _ => True. The condition is on the gate, not on the whole edge: the two differ only there, reversal and endpoint-preserving maps then hold without side conditions, and a condition on endpoints is already a restriction of the edge list. General lemmas exist once beside the inductive. The bridges are monotonicity in the gate condition (imp / congr_pass) used with Ungated.holds."
+},
+{
+"bridge": false,
+"family": "E-9c6c3be39ada9d58",
+"file": "NATIVE/LEAN/Combined/Semantics.lean",
+"ledger": "s2-f-walks",
+"old": "Combined.uwalk_retain",
+"survivor": "Prep.GEdge.Walk",
+"survivor_file": null,
+"why": "GWalk was UWalk with one more premise per edge (the gate holds in W). One inductive with the gate condition as a parameter gives both: Gate.Holds W and fun _ => True. The condition is on the gate, not on the whole edge: the two differ only there, reversal and endpoint-preserving maps then hold without side conditions, and a condition on endpoints is already a restriction of the edge list. General lemmas exist once beside the inductive. The bridges are monotonicity in the gate condition (imp / congr_pass) used with Ungated.holds."
+},
+{
+"bridge": false,
+"family": "E-9c6c3be39ada9d58",
+"file": "NATIVE/LEAN/Combined/Op.lean",
+"ledger": "s2-f-walks",
+"old": "Combined.gwalk_tcone_aux",
+"survivor": "Prep.GEdge.Walk",
+"survivor_file": null,
+"why": "GWalk was UWalk with one more premise per edge (the gate holds in W). One inductive with the gate condition as a parameter gives both: Gate.Holds W and fun _ => True. The condition is on the gate, not on the whole edge: the two differ only there, reversal and endpoint-preserving maps then hold without side conditions, and a condition on endpoints is already a restriction of the edge list. General lemmas exist once beside the inductive. The bridges are monotonicity in the gate condition (imp / congr_pass) used with Ungated.holds."
+},
+{
+"bridge": true,
+"family": "E-9c6c3be39ada9d58",
+"file": null,
+"ledger": "s2-f-walks",
+"old": "Reduce.gwalk_toU",
+"survivor": "Prep.GEdge.Walk",
+"survivor_file": null,
+"why": "GWalk was UWalk with one more premise per edge (the gate holds in W). One inductive with the gate condition as a parameter gives both: Gate.Holds W and fun _ => True. The condition is on the gate, not on the whole edge: the two differ only there, reversal and endpoint-preserving maps then hold without side conditions, and a condition on endpoints is already a restriction of the edge list. General lemmas exist once beside the inductive. The bridges are monotonicity in the gate condition (imp / congr_pass) used with Ungated.holds."
+},
+{
+"bridge": true,
+"family": "E-9c6c3be39ada9d58",
+"file": null,
+"ledger": "s2-f-walks",
+"old": "Cascade.Standin.uwalk_gwalk",
+"survivor": "Prep.GEdge.Walk",
+"survivor_file": null,
+"why": "GWalk was UWalk with one more premise per edge (the gate holds in W). One inductive with the gate condition as a parameter gives both: Gate.Holds W and fun _ => True. The condition is on the gate, not on the whole edge: the two differ only there, reversal and endpoint-preserving maps then hold without side conditions, and a condition on endpoints is already a restriction of the edge list. General lemmas exist once beside the inductive. The bridges are monotonicity in the gate condition (imp / congr_pass) used with Ungated.holds."
+},
+{
+"bridge": true,
+"family": "E-9c6c3be39ada9d58",
+"file": null,
+"ledger": "s2-f-walks",
+"old": "Cascade.Standin.HandoffExec.gwalk_iff_uwalk",
+"survivor": "Prep.GEdge.Walk",
+"survivor_file": null,
+"why": "GWalk was UWalk with one more premise per edge (the gate holds in W). One inductive with the gate condition as a parameter gives both: Gate.Holds W and fun _ => True. The condition is on the gate, not on the whole edge: the two differ only there, reversal and endpoint-preserving maps then hold without side conditions, and a condition on endpoints is already a restriction of the edge list. General lemmas exist once beside the inductive. The bridges are monotonicity in the gate condition (imp / congr_pass) used with Ungated.holds."
+},
+{
+"bridge": false,
+"family": "E-81c28e303c26e90a",
+"file": "NATIVE/LEAN/Cascade/Standin.lean",
+"ledger": "s2-f-walks",
+"old": "Cascade.Standin.ULinkQ",
+"survivor": "Ops.LinkQ",
+"survivor_file": null,
+"why": "ULinkQ and LinkQ were the same existential over UWalk and GWalk. One definition over the one walk; the gate-free question is LinkQ (fun _ => True). The two bridges under Ungated are LinkQ.congr_pass applied to Ungated.holds (written where used: Cascade.Standin.answerAt_restrict, Cascade.Standin.worldPart_spec)."
+},
+{
+"bridge": false,
+"family": "E-81c28e303c26e90a",
+"file": "NATIVE/LEAN/Cascade/Standin.lean",
+"ledger": "s2-f-walks",
+"old": "Cascade.Standin.ulinkQ_mono",
+"survivor": "Ops.LinkQ",
+"survivor_file": null,
+"why": "ULinkQ and LinkQ were the same existential over UWalk and GWalk. One definition over the one walk; the gate-free question is LinkQ (fun _ => True). The two bridges under Ungated are LinkQ.congr_pass applied to Ungated.holds (written where used: Cascade.Standin.answerAt_restrict, Cascade.Standin.worldPart_spec)."
+},
+{
+"bridge": false,
+"family": "E-81c28e303c26e90a",
+"file": "NATIVE/LEAN/Cascade/Standin.lean",
+"ledger": "s2-f-walks",
+"old": "Cascade.Standin.linkQ_mono",
+"survivor": "Ops.LinkQ",
+"survivor_file": null,
+"why": "ULinkQ and LinkQ were the same existential over UWalk and GWalk. One definition over the one walk; the gate-free question is LinkQ (fun _ => True). The two bridges under Ungated are LinkQ.congr_pass applied to Ungated.holds (written where used: Cascade.Standin.answerAt_restrict, Cascade.Standin.worldPart_spec)."
+},
+{
+"bridge": false,
+"family": "E-81c28e303c26e90a",
+"file": "NATIVE/LEAN/Cascade/Standin.lean",
+"ledger": "s2-f-walks",
+"old": "Cascade.Standin.ulinkQ_congr",
+"survivor": "Ops.LinkQ",
+"survivor_file": null,
+"why": "ULinkQ and LinkQ were the same existential over UWalk and GWalk. One definition over the one walk; the gate-free question is LinkQ (fun _ => True). The two bridges under Ungated are LinkQ.congr_pass applied to Ungated.holds (written where used: Cascade.Standin.answerAt_restrict, Cascade.Standin.worldPart_spec)."
+},
+{
+"bridge": false,
+"family": "E-81c28e303c26e90a",
+"file": "NATIVE/LEAN/Cascade/Standin/Summary.lean",
+"ledger": "s2-f-walks",
+"old": "Cascade.Standin.Summary.ulinkQ_mono_bound",
+"survivor": "Ops.LinkQ",
+"survivor_file": null,
+"why": "ULinkQ and LinkQ were the same existential over UWalk and GWalk. One definition over the one walk; the gate-free question is LinkQ (fun _ => True). The two bridges under Ungated are LinkQ.congr_pass applied to Ungated.holds (written where used: Cascade.Standin.answerAt_restrict, Cascade.Standin.worldPart_spec)."
+},
+{
+"bridge": true,
+"family": "E-81c28e303c26e90a",
+"file": null,
+"ledger": "s2-f-walks",
+"old": "Cascade.Standin.ulinkQ_iff_linkQ",
+"survivor": "Ops.LinkQ",
+"survivor_file": null,
+"why": "ULinkQ and LinkQ were the same existential over UWalk and GWalk. One definition over the one walk; the gate-free question is LinkQ (fun _ => True). The two bridges under Ungated are LinkQ.congr_pass applied to Ungated.holds (written where used: Cascade.Standin.answerAt_restrict, Cascade.Standin.worldPart_spec)."
+},
+{
+"bridge": true,
+"family": "E-81c28e303c26e90a",
+"file": null,
+"ledger": "s2-f-walks",
+"old": "Cascade.Standin.linkQ_iff_ulinkQ_of_ungated",
+"survivor": "Ops.LinkQ",
+"survivor_file": null,
+"why": "ULinkQ and LinkQ were the same existential over UWalk and GWalk. One definition over the one walk; the gate-free question is LinkQ (fun _ => True). The two bridges under Ungated are LinkQ.congr_pass applied to Ungated.holds (written where used: Cascade.Standin.answerAt_restrict, Cascade.Standin.worldPart_spec)."
+},
+{
+"bridge": false,
+"family": "unlisted (not in the finder's index; found while reading the decision procedures): Prep.back = Reduce.backSet at one target",
+"file": "NATIVE/LEAN/Prep/Supply.lean",
+"ledger": "s2-f-walks",
+"old": "Prep.back",
+"survivor": "Prep.backSet",
+"survivor_file": null,
+"why": "Prep.back n edges z was the recursion of Reduce.backSet at the target list [z]; mem_back needed its own induction only because the gated and the conservative walk were different types."
+},
+{
+"bridge": false,
+"family": "unlisted (not in the finder's index; found while reading the decision procedures): Prep.back = Reduce.backSet at one target",
+"file": "NATIVE/LEAN/Prep/Supply.lean",
+"ledger": "s2-f-walks",
+"old": "Prep.mem_back",
+"survivor": "Prep.backSet",
+"survivor_file": null,
+"why": "Prep.back n edges z was the recursion of Reduce.backSet at the target list [z]; mem_back needed its own induction only because the gated and the conservative walk were different types."
+},
+{
+"bridge": false,
+"family": "unlisted (not in the finder's index; found while reading the decision procedures): Prep.back = Reduce.backSet at one target",
+"file": "NATIVE/LEAN/Reduce/Walk.lean",
+"ledger": "s2-f-walks",
+"old": "Reduce.backSet",
+"survivor": "Prep.backSet",
+"survivor_file": null,
+"why": "Prep.back n edges z was the recursion of Reduce.backSet at the target list [z]; mem_back needed its own induction only because the gated and the conservative walk were different types."
+},
+{
+"bridge": false,
+"family": "unlisted (not in the finder's index; found while reading the decision procedures): Prep.back = Reduce.backSet at one target",
+"file": "NATIVE/LEAN/Reduce/Walk.lean",
+"ledger": "s2-f-walks",
+"old": "Reduce.mem_backSet",
+"survivor": "Prep.backSet",
+"survivor_file": null,
+"why": "Prep.back n edges z was the recursion of Reduce.backSet at the target list [z]; mem_back needed its own induction only because the gated and the conservative walk were different types."
+},
+{
+"bridge": false,
 "family": "D-795330e05f48f427/W0",
 "file": "CascadeMemory/Successor/B1A01/Refusal.lean",
 "ledger": "s2-partials",
