@@ -38,6 +38,12 @@ REMOTE = os.environ.get("CASCADE_RESEARCH_REMOTE", "")          # e.g. git@githu
 BRANCH = os.environ.get("CASCADE_RESEARCH_BRANCH", "research-memory")
 EDITION = os.environ.get("CASCADE_RESEARCH_EDITION") or None   # a working edition (CE-23): not production
 BASE = os.environ.get("CASCADE_RESEARCH_BASE", "main")
+# Commissions (CE-37). Unset: they live in the card repository under research/commissions/ (working editions and the
+# pilot always do). Set: they live in a repository of their own under this root, so the card store can be frozen or
+# replaced without touching them; the card repository is then only read, for the commissioned card writes it logged.
+CROOT = Path(os.environ["CASCADE_COMMISSIONS_ROOT"]) if os.environ.get("CASCADE_COMMISSIONS_ROOT") and not EDITION else None
+CREPO = CROOT / "repo" if CROOT else REPO
+CREMOTE = os.environ.get("CASCADE_COMMISSIONS_REMOTE", "")      # optional private mirror of the commission repository
 VERSIONS_JSON = Path(os.environ.get("CASCADE_VERSIONS_JSON", "/opt/cascade/src/VERSIONS.json"))
 FORMAT_SRC = Path(os.environ.get("CASCADE_RESEARCH_FORMAT", Path(__file__).with_name("FORMAT.md")))
 RECS = "research/records"
@@ -497,13 +503,13 @@ def validate_all(recs=None, parse_errors=None):
 
 # -------------------------------------------------------------------------------------------------- git
 
-def git(*args, check=True, input=None):
+def _git(repo, *args, check=True, input=None):
     env = {"PATH": "/usr/bin:/bin", "HOME": str(ROOT), "GIT_TERMINAL_PROMPT": "0", "LC_ALL": "C.UTF-8"}
     key = SECRETS / "github-key"
     if key.exists():
         env["GIT_SSH_COMMAND"] = (f"ssh -i {key} -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes "
                                   f"-o UserKnownHostsFile={SECRETS}/known_hosts -o BatchMode=yes")
-    p = subprocess.run(["git", "-C", str(REPO), "-c", "core.hooksPath=/dev/null", "-c", "core.fsmonitor=false",
+    p = subprocess.run(["git", "-C", str(repo), "-c", "core.hooksPath=/dev/null", "-c", "core.fsmonitor=false",
                         "-c", "commit.gpgsign=false", *args], env=env, input=input, capture_output=True, text=True,
                        timeout=300)
     if check and p.returncode:
@@ -511,9 +517,21 @@ def git(*args, check=True, input=None):
     return p
 
 
+def git(*args, check=True, input=None):
+    return _git(REPO, *args, check=check, input=input)
+
+
+def cgit(*args, check=True, input=None):
+    """git in the commission repository (the card repository itself unless CASCADE_COMMISSIONS_ROOT is set)."""
+    return _git(CREPO, *args, check=check, input=input)
+
+
 def head():
     p = git("rev-parse", "HEAD", check=False)
     return p.stdout.strip() if p.returncode == 0 else None
+
+
+_card_head = head       # the card repository's HEAD; return_file has a local named `head`
 
 
 PUSH_STATE = ROOT / "push-state.json"
@@ -562,9 +580,29 @@ def remote_sync(push=True):
     return res
 
 
+def init_commissions():
+    """A separate Commissions store starts as an empty repository of its own (CE-37). The transfer fills it."""
+    if not CROOT:
+        return
+    CROOT.mkdir(exist_ok=True); (CROOT / "transcripts").mkdir(exist_ok=True)
+    if (CREPO / ".git").exists():
+        return
+    (CREPO / COMS).mkdir(parents=True, exist_ok=True)
+    cgit("init", "-q", "-b", "main")
+    cgit("config", "user.name", "CascadeCommissions"); cgit("config", "user.email", "cascade-research@localhost")
+    (CREPO / COMS / ".gitkeep").write_text("")
+    (CREPO / "README.md").write_text("Commissions: identities, briefs, participants, returns, handoffs, reads and the "
+                                     "imported history of the card repository's commission records "
+                                     "(legacy/). Written only by the research service's commission routes.\n")
+    cgit("add", "-A"); cgit("commit", "-q", "-m", "Commissions: empty store")
+    if CREMOTE:
+        cgit("remote", "add", "origin", CREMOTE)
+
+
 def init_repo():
     """Deploy-time: clone the research branch (or the base branch, then branch from it), or start local-only."""
     ROOT.mkdir(exist_ok=True); REQ.mkdir(exist_ok=True)
+    init_commissions()
     if (REPO / ".git").exists():
         print(f"repository present at {head()}"); return
     REPO.mkdir(exist_ok=True)
@@ -1377,22 +1415,19 @@ def open_questions(b, recs=None):
 
 # ----------------------------------------------------------------------------------------------- write log
 LOG_FIELDS = {"Cascade-Research-Op": "op", "Cascade-Research-Record": "record", "Cascade-Research-Principal": "principal",
-              "Cascade-Research-Commission": "commission", "Cascade-Research-Participant": "participant"}
+              "Cascade-Research-Commission": "commission", "Cascade-Research-Participant": "participant",
+              "Cascade-Research-Alias": "alias"}
 
 
-def commission_log(b):
-    """Every write the memory service committed under a commission, read from the commit trailers: records
-    created, relations, maintenance, reviews, settlements, handoff versions, returns, participants. Derived from Git;
-    nothing is kept by hand. Writes made outside the service, or informally (no commission), are not included."""
-    cid, _ = _cid(b)
-    since = b.get("since")
-    if since is not None and (not isinstance(since, str) or not re.match(r"^\d{4}-\d{2}-\d{2}([T ][\d:.+Z-]*)?$", since)):
-        raise Bad("since: an ISO date or time")
+def _trailer_events(gitf, cid, rng, since):
+    """Commits whose trailers name commission `cid` in the repository `gitf` reads, oldest first."""
     args = ["log", "--format=%x1e%H%x1f%aI%x1f%s%x1f%b%x1d", "--name-status", "--no-renames", "-E",
             f"--grep=^Cascade-Research-Commission: {re.escape(cid)}$"]
+    if rng:
+        args.append(rng)
     if since:
         args.append(f"--since={since}")
-    raw = git(*args, check=False).stdout
+    raw = gitf(*args, check=False).stdout
     events = []
     for chunk in raw.split("\x1e"):
         if "\x1d" not in chunk:
@@ -1408,15 +1443,79 @@ def commission_log(b):
         for line in bodytxt.splitlines():
             k, _, v = line.partition(": ")
             if k in LOG_FIELDS:
-                t[LOG_FIELDS[k]] = v.strip()
+                if LOG_FIELDS[k] == "alias":
+                    t.setdefault("aliases", []).append(v.strip())
+                else:
+                    t[LOG_FIELDS[k]] = v.strip()
         if t.get("commission") != cid:
             continue
         if t.get("op") == "rekey":                     # renamed cards; it created none
             added = []
         events.append({"commit": sha, "at": at, "op": t.get("op"), "record": t.get("record"),
                        "participant": t.get("participant"), "principal": t.get("principal"), "subject": subject[:200],
+                       **({"aliases": t["aliases"]} if t.get("aliases") else {}),
                        **({"records_added": added} if added else {})})
-    events.reverse()                                   # oldest first
+    events.reverse()
+    if any(e.get("aliases") for e in events):
+        # replayed from the Commissions store (a reversal): their original dates, not their place in this history
+        # in the same second a replayed commit comes first, so a card write beside it is never read as earlier
+        events.sort(key=lambda e: (_when(e["at"]), 0 if e.get("aliases") else 1))
+    return events
+
+
+def _archive():
+    """The pin that ties the commission store to the card repository it left (CE-37): the card HEAD at the moment of
+    transfer. Everything before it was imported with its original commit ids; everything after is read live."""
+    f = CREPO / "legacy" / "ARCHIVE.json"
+    return json.loads(f.read_text()) if CROOT and f.exists() else None
+
+
+def _when(x):
+    try:
+        return dt.datetime.fromisoformat(str(x).replace("Z", "+00:00")).astimezone(dt.timezone.utc)
+    except ValueError:
+        return dt.datetime.min.replace(tzinfo=dt.timezone.utc)
+
+
+def _events_for(cid, since):
+    """(events oldest first, unavailable) for one commission. Embedded (editions, the pilot, before the transfer): the
+    card repository's trailers. Separate store: the imported history (original commit ids kept, so earlier COVERS
+    markers still resolve), the card writes made since the transfer point, and the store's own commits."""
+    if not CROOT:
+        return _trailer_events(git, cid, None, since), []
+    ev, unavailable = [], []
+    rank = {}               # source order, for events in the same second: history, then the store, then card writes
+    leg = CREPO / "legacy" / "events" / f"{cid}.json"
+    if leg.exists():
+        old = [e for e in json.loads(leg.read_text()) if not since or _when(e["at"]) >= _when(since)]
+        rank.update({id(e): 0 for e in old}); ev += old
+    arch = _archive()
+    if arch:
+        h0 = arch["card_head"]
+        if (git("cat-file", "-e", f"{h0}^{{commit}}", check=False).returncode == 0
+                and git("merge-base", "--is-ancestor", h0, "HEAD", check=False).returncode == 0):
+            new = _trailer_events(git, cid, f"{h0}..HEAD", since)
+            rank.update({id(e): 2 for e in new}); ev += new
+        else:
+            unavailable.append(f"card repository no longer descends from the transfer point {h0[:12]}: commissioned "
+                               "card writes after it cannot be listed")
+    own = _trailer_events(cgit, cid, None, since)
+    rank.update({id(e): 1 for e in own}); ev += own
+    # Two stores share no clock tick: an event in the same second as another is ordered conservatively, a card write
+    # after a store event, so a write is never read as earlier than the pass that named its neighbour.
+    ev.sort(key=lambda e: (_when(e["at"]), rank[id(e)]))
+    return ev, unavailable
+
+
+def commission_log(b):
+    """Every write the memory service committed under a commission, read from the commit trailers: records
+    created, relations, maintenance, reviews, settlements, handoff versions, returns, participants. Derived from Git;
+    nothing is kept by hand. Writes made outside the service, or informally (no commission), are not included."""
+    cid, _ = _cid(b)
+    since = b.get("since")
+    if since is not None and (not isinstance(since, str) or not re.match(r"^\d{4}-\d{2}-\d{2}([T ][\d:.+Z-]*)?$", since)):
+        raise Bad("since: an ISO date or time")
+    events, unavailable = _events_for(cid, since)
     km = key_map()
     renamed = {}
     for e in events:                                   # cards cited by a former (dated) id read under today's key
@@ -1436,6 +1535,7 @@ def commission_log(b):
            "records_created": sorted({r for e in events for r in (e.get("records_added") or [])} |
                                      {e["record"] for e in events if e["op"] == "create" and e["record"]}),
            "handoff_versions": [e["commit"] for e in events if e["op"] == "commission_handoff"],
+           **({"unavailable": unavailable} if unavailable else {}),
            **({"former_ids": dict(sorted(renamed.items()))} if renamed else {}),
            "reading": "Each event is one commit by the memory service, attributed by the commission and participant "
                       "the writer was bound to; records_added lists the record files a commit added (a batch adds several). Participant attribution is who called the tool. "
@@ -2035,6 +2135,9 @@ def status():
     if REMOTE and git("rev-parse", "--verify", "-q", f"origin/{BRANCH}", check=False).returncode == 0:
         ahead = int(git("rev-list", "--count", f"origin/{BRANCH}..HEAD").stdout.strip() or 0)
     return {"service": "cascade-research", "service_sha256": SERVICE_SHA256, "edition": EDITION, "head": head(), "branch": BRANCH, "remote": REMOTE or None,
+            "commissions": {"store": "separate" if CROOT else "embedded", "paused": PAUSE.exists(),
+                            "head": cgit("rev-parse", "HEAD", check=False).stdout.strip() or None,
+                            "archive": (_archive() or {}).get("card_head")},
             "unpushed_commits": ahead, "last_push": ps, "records": len(recs), "by_kind": counts,
             "migrated_unreviewed": sum(bool(r["fm"].get("migrated")) for r in recs.values()),
             "active_release": active, "valid": not errs, "errors": errs[:30]}
@@ -3325,7 +3428,7 @@ def withdraw_if_revised(fm, body, before, what):
 # writes no handoff and files no report of its own: a predecessor's narrative steered successors toward its reading
 # before they had met the question. Specialists still file returns (the lead's evidence, held if the lead stopped).
 # Lead handoffs and lead returns filed before this stay in Git history; commission_status no longer presents them.
-COMS = "research/commissions"
+COMS = "commissions" if CROOT else "research/commissions"
 # A001, B001 (from 8 Dec 2026): a phase (A or B) and a three-digit index; no Book. Historical identifiers keep
 # working: B3-A14 (also written B3-A-14: a Book, its phase and an index), CE-01 (engineering; no phase skill), RR-13.
 CID_RE = re.compile(r"^(?:B(\d{1,2})-([AB])-?(\d{2,3})|(CE|CT|RR)-?(\d{2,3})|([ABC])(\d{3}))$")
@@ -3385,7 +3488,18 @@ def _cid(b, k="commission"):
 
 
 def _cdir(cid):
-    return REPO / COMS / cid
+    return CREPO / COMS / cid
+
+
+PAUSE = (CROOT or ROOT) / "commissions-paused"      # cutover and reversal: commission mutations wait, reads and card writes go on
+
+
+def _paused():
+    """A cutover or reversal holds the commission store still: a mutation is refused (retry the same request id once it
+    is lifted; a refused request commits nothing). Reads, bindings and card writes are not affected."""
+    if PAUSE.exists():
+        raise Bad("commission writes are paused for a moment while the Commissions store is moved or restored "
+                  f"({PAUSE.read_text().strip()[:200] or 'maintenance'}); retry the same request id shortly")
 
 
 def _cload(cid):
@@ -3401,14 +3515,19 @@ def _csave(c):
 
 
 def _ccommit(cid, op, title, who):
-    git("add", "-A", COMS)
-    if git("diff", "--cached", "--quiet", check=False).returncode == 0:
+    cgit("add", "-A", COMS)
+    if cgit("diff", "--cached", "--quiet", check=False).returncode == 0:
         return {"committed": False}
-    git("-c", f"user.name={who} via CascadeResearch", "-c", "user.email=cascade-research@users.noreply.github.com",
-        "commit", "-q", "-m", f"commission {op}: {cid} — {title}"[:200] +
-        f"\n\nCascade-Research-Op: commission_{op}\nCascade-Research-Commission: {cid}\nCascade-Research-Principal: {who}")
-    out = {"committed": True, "commit": head()}
-    if REMOTE:
+    cgit("-c", f"user.name={who} via CascadeResearch", "-c", "user.email=cascade-research@users.noreply.github.com",
+         "commit", "-q", "-m", f"commission {op}: {cid} — {title}"[:200] +
+         f"\n\nCascade-Research-Op: commission_{op}\nCascade-Research-Commission: {cid}\nCascade-Research-Principal: {who}")
+    out = {"committed": True, "commit": cgit("rev-parse", "HEAD").stdout.strip()}
+    if CROOT:
+        if CREMOTE:
+            p = cgit("push", "-q", "origin", "HEAD:refs/heads/main", check=False)
+            out["push"] = {"remote": "commissions", "pushed": p.returncode == 0,
+                           **({} if p.returncode == 0 else {"why": (p.stderr or "").strip()[-300:]})}
+    elif REMOTE:
         out["push"] = remote_sync()
     return out
 
@@ -3524,6 +3643,7 @@ def commission_open(b):
         raise Bad(f"this is working edition {EDITION}: only Phase C commissions (C001, CT-01) open here")
 
     def run():
+        _paused()
         if (_cdir(cid) / "commission.yaml").exists():
             raise Conflict(f"commission {cid} is already open in the lab")
         book, phase = ((None, m.group(6)) if m.group(6) else
@@ -3531,6 +3651,8 @@ def commission_open(b):
         c = {"id": cid, "book": book, "phase": phase, "phase_skill": PHASE_SKILL.get(phase), "title": title,
              "state": "open", "continues": cont, "opened_by": who, "opened_at": now(),
              "participants": [{"id": "lead", "role": "lead", "issued_at": now(), "issued_by": who}]}
+        if CROOT:
+            c["card_head"] = head()       # the card store as it stood when this commission opened (reuse pins)
         if cid.startswith("CT-"):
             c["kind"] = "trial"
         if EDITION:
@@ -3553,6 +3675,7 @@ def participant_issue(b):
         raise Bad("role: the specialist's type in lowercase, e.g. critic, formalizer, banker, librarian, archivist")
 
     def run():
+        _paused()
         c = _cload(cid); _writable(c, "participant:archivist" if role == "archivist" else "participant")
         if role == "archivist" and c["state"] == "stopped":
             _preservation_gate(cid, c)
@@ -3608,6 +3731,7 @@ def handoff_post(b):
     text = _text(b, "text", 100000)
 
     def run():
+        _paused()
         c = _cload(cid)
         if cards_only(c):
             raise Bad(f"commission {cid} is Phase {c['phase']}: no handoff. " + NO_LEAD_NARRATIVE)
@@ -3638,6 +3762,7 @@ def return_file(b):
                   "starting with a letter")
 
     def run():
+        _paused()
         c = _cload(cid); _writable(c, "return"); part = _participant(c, b)
         if cards_only(c) and _lead_return(part) and not _openings(part, rq):
             raise Bad(f"commission {cid} is Phase {c['phase']}: return_file is for specialists' reports, filed "
@@ -3649,7 +3774,8 @@ def return_file(b):
         n = len(_returns(cid)) + 1
         rid = f"{n:03d}-{part}-{rq}"
         fm = {"commission": cid, "return_id": rid, "participant_id": part, "report_request_id": rq,
-              "filed_at": now(), "filed_by": who, "compacted": bool(b.get("compacted"))}
+              "filed_at": now(), "filed_by": who, "compacted": bool(b.get("compacted")),
+              **({"card_head": _card_head()} if CROOT else {})}
         (_cdir(cid) / "returns").mkdir(parents=True, exist_ok=True)
         head = yaml.safe_dump(fm, sort_keys=False, allow_unicode=True)   # not render(): that keeps record fields only
         atomic(_cdir(cid) / "returns" / f"{rid}.md", f"---\n{head}---\n\n{text.strip()}\n")
@@ -3671,6 +3797,7 @@ def return_mark(b):
     bind({**b, "commission": by, "participant_id": b.get("participant_id") or "lead"}, "read")
 
     def run():
+        _paused()
         c = _cload(cid); later = _cload(by)
         if by.startswith("RR-") and who != later["opened_by"] and not b.get("owner"):
             raise Bad("only the recovery lead or owner marks the uptake of returns")
@@ -3698,6 +3825,24 @@ def return_mark(b):
 COVERS_RE = re.compile(r"^COVERS:\s*returns\s+(?P<returns>.*?);\s*handoff\s+(?P<handoff>\S+?);\s*research log through\s+(?P<log>[0-9a-f]{7,40}|none)\s*$", re.M)
 
 
+def _handoff_ids(cid):
+    """Identifiers a COVERS marker may use for the commission's current handoff, or None when it has none. The commit
+    that last changed HANDOFF.md in this repository; and, in a separate store, every earlier card-repository commit
+    whose HANDOFF.md held exactly this text (imported), so a marker written before the transfer still names it."""
+    hf = f"{COMS}/{cid}/HANDOFF.md"
+    last = cgit("log", "-1", "--format=%H", "--", hf, check=False).stdout.strip()
+    if not last:
+        return None
+    ids = [last]
+    if CROOT:
+        blob = cgit("rev-parse", f"HEAD:{hf}", check=False).stdout.strip()
+        meta = CREPO / "legacy" / "commissions.json"
+        if blob and meta.exists():
+            ids += [v["commit"] for v in (json.loads(meta.read_text()).get(cid, {}).get("handoff_versions") or [])
+                    if v.get("blob") == blob]
+    return ids
+
+
 def preservation_state(cid):
     """Whether an archivist PRESERVE pass has taken in this commission's evidence. A pass is complete when its
     return (participant archivist-N, request id preserve-…) ends with a COVERS line naming the returns, the handoff
@@ -3722,8 +3867,7 @@ def preservation_state(cid):
     preserve = [r for r in rets if (r["participant"] or "").startswith("archivist-") and r["rq"].startswith("preserve-")]
     preservers = {r["participant"] for r in preserve}
     done = [(r, mm) for r in preserve if (mm := COVERS_RE.search(r["body"]))]
-    hf = f"{COMS}/{cid}/HANDOFF.md"
-    handoff = None if narrative_free else (git("log", "-1", "--format=%H", "--", hf, check=False).stdout.strip() or None)
+    handoff = None if narrative_free else _handoff_ids(cid)
     out = {"commission": cid, "state": c["state"], "passes": len(done),
            "interrupted_passes": len(preserve) - len(done), "outstanding": []}
     if not done:
@@ -3743,21 +3887,25 @@ def preservation_state(cid):
     if newer:
         out["outstanding"].append(f"{len(newer)} return(s) not covered: " + ", ".join(newer[:5]))
     hcov = mm.group("handoff")
-    if handoff and not (hcov != "none" and handoff.startswith(hcov[:7])):
+    if handoff and not (hcov != "none" and any(h.startswith(hcov[:7]) for h in handoff)):
         out["outstanding"].append("handoff changed since the last pass")
     logc = mm.group("log")
     # The log base is what the last pass says it had read. "none" is a real claim (no commissioned write existed) and
     # every write after it is later; a base that cannot be found says nothing about which writes were read, so
     # coverage of writes is unavailable, never established (CE-37: both used to cover silently).
-    ev = commission_log({"commission": cid})["events"]
+    lg = commission_log({"commission": cid})
+    ev = lg["events"]
+    if lg.get("unavailable"):
+        out["unavailable"] = list(lg["unavailable"])
     if logc == "none":
         idx = -1
     else:
-        idx = next((i for i, e in enumerate(ev) if e["commit"].startswith(logc)), None)
+        idx = next((i for i, e in enumerate(ev)
+                    if any(x.startswith(logc) for x in [e["commit"], *e.get("aliases", [])])), None)
     if idx is None:
         out["outstanding"].append(f"research log base {logc} is unavailable: writes covered by the last pass cannot "
                                   "be established")
-        out["unavailable"] = [f"research log through {logc}"]
+        out["unavailable"] = out.get("unavailable", []) + [f"research log through {logc}"]
     else:
         later = [e for e in ev[idx + 1:]
                  if e["participant"] not in preservers and not str(e["op"] or "").startswith("commission_")]
@@ -3768,7 +3916,7 @@ def preservation_state(cid):
 
 
 def preservation_outstanding():
-    d = REPO / COMS
+    d = CREPO / COMS
     rows = []
     for f in sorted(d.glob("*/commission.yaml")) if d.is_dir() else []:
         try:
@@ -3789,6 +3937,31 @@ def commission_status(b):
     return _status(cid, c, b.get("include_text") is True, narrative_free=cards_only(c), include_openings=True)
 
 
+_LEGACY = {"mtime": None, "data": {}}
+
+
+def _legacy_meta():
+    """What the transfer recorded about the card repository's history of each commission (CE-37): the commit that
+    first added its brief, every version of its handoff (commit and blob), and for each return the commit that filed
+    it and, where the file itself dropped them, who filed it and when. {} for an embedded store."""
+    f = CREPO / "legacy" / "commissions.json"
+    if not CROOT or not f.exists():
+        return {}
+    mt = f.stat().st_mtime_ns
+    if _LEGACY["mtime"] != mt:
+        _LEGACY.update(mtime=mt, data=json.loads(f.read_text()))
+    return _LEGACY["data"]
+
+
+def _return_origin(cid, f):
+    """['<iso time>|<author>'] of the commit that added a return file, newest first, as git log prints it."""
+    m = _legacy_meta().get(cid, {}).get("returns", {}).get(f.stem)
+    if m and m.get("filed_at"):
+        return [f"{m['filed_at']}|{m.get('filed_by') or ''}"]
+    return cgit("log", "--diff-filter=A", "--format=%aI|%an", "--", str(f.relative_to(CREPO)),
+                check=False).stdout.strip().splitlines()
+
+
 def _status(cid, c, include_text, narrative_free, include_openings=False):
     """include_openings: list the lead's openings returns (a commission's own status; never a predecessor's)."""
     reads = _reads(cid)
@@ -3797,7 +3970,7 @@ def _status(cid, c, include_text, narrative_free, include_openings=False):
         fm, body = parse(f.read_text(), f.name)
         if not fm.get("participant_id"):      # filed before 4 Dec 05:40 UTC: metadata was dropped; recover, don't edit
             m = re.match(r"^\d{3}-((?:lead|[a-z][a-z-]{1,30}-\d{1,3}))-(.+)$", f.stem)
-            first = git("log", "--diff-filter=A", "--format=%aI|%an", "--", str(f.relative_to(REPO)), check=False).stdout.strip().splitlines()
+            first = _return_origin(cid, f)
             when, by = (first[-1].split("|", 1) + [None])[:2] if first else (None, None)
             fm = dict(fm, participant_id=m.group(1) if m else None, report_request_id=m.group(2) if m else None,
                       filed_at=when, filed_by=(by or "").replace(" via CascadeResearch", "") or None,
@@ -3821,7 +3994,7 @@ def _status(cid, c, include_text, narrative_free, include_openings=False):
     out = {"commission": c, "brief": br.read_text() if br.exists() else None,
            **({} if narrative_free else {"handoff": h.read_text() if h.exists() else None}),
            "returns": rets, "unread": sum(r["unread"] for r in rets),
-           "continued_by": sorted(x.parent.name for x in (REPO / COMS).glob("*/commission.yaml")
+           "continued_by": sorted(x.parent.name for x in (CREPO / COMS).glob("*/commission.yaml")
                                   if (yaml.safe_load(x.read_text()) or {}).get("continues") == cid)}
     if narrative_free:
         out["cards"] = CARDS_NOTE
@@ -3848,7 +4021,7 @@ def _status(cid, c, include_text, narrative_free, include_openings=False):
     return out
 
 
-TRANSCRIPTS = ROOT / "transcripts"       # outside the record repository: never committed, never pushed (backed up)
+TRANSCRIPTS = (CROOT or ROOT) / "transcripts"       # outside the record repository: never committed, never pushed (backed up)
 
 
 def commission_transcript(b):
@@ -3869,6 +4042,7 @@ def commission_transcript(b):
         raise Bad("transcript: required (the session's JSONL transcript)")
     if len(t) > 50_000_000:
         raise Bad("transcript: at most 50 MB")
+    _paused()
     sid = re.sub(r"[^A-Za-z0-9_.-]", "_", str(b.get("session_id") or "unknown"))[:80]
     aid = re.sub(r"[^A-Za-z0-9_.-]", "_", str(b.get("agent_id") or ""))[:80]
     d = TRANSCRIPTS / cid
@@ -3885,6 +4059,23 @@ def commission_transcript(b):
     return {"commission": cid, "transcript": name, "stored": "server only (not in the record repository)"}
 
 
+def commission_pause(b):
+    """Hold commission mutations still for a cutover or reversal (CE-37). Only the cutover tool calls it, on the
+    server's own socket: the gateway forwards no such path. The service lock means every mutation already running has
+    finished when this returns; refused ones commit nothing and are retried with the same request id."""
+    who = principal(b)
+    if not who.startswith("cutover:"):
+        raise Bad("only the cutover tool pauses commission writes")
+    if b.get("on") is True:
+        atomic(PAUSE, f"{who} {now()} {str(b.get('reason') or 'maintenance')[:120]}\n")
+    elif b.get("on") is False:
+        PAUSE.unlink(missing_ok=True)
+    else:
+        raise Bad("on: true or false")
+    return {"paused": PAUSE.exists(), "store": "separate" if CROOT else "embedded",
+            "commissions_head": cgit("rev-parse", "HEAD", check=False).stdout.strip() or None, "card_head": head()}
+
+
 def commission_state(b):
     """stop (the lead's session ended, e.g. compaction): only handoff and returns may be written; close (Owner):
     nothing more; reopen (Owner) with a reason."""
@@ -3896,6 +4087,7 @@ def commission_state(b):
     reason = _text(b, "reason", 1000)
 
     def run():
+        _paused()
         c = _cload(cid)
         if cid.startswith("RR-") and who != c["opened_by"] and not b.get("owner"):
             raise Bad("only the recovery lead or owner changes the investigation state")
@@ -5487,7 +5679,23 @@ def _bare_commit(spec):
 
 
 def _return_commit(cid, rid):
+    """The card-repository commit a return's reuse lines are pinned to: the commit that filed it, as the card
+    repository knew it. A separate store keeps that as the card HEAD at filing (or the imported commit)."""
+    if CROOT:
+        m = _legacy_meta().get(cid, {}).get("returns", {}).get(rid)
+        if m and m.get("commit"):
+            return m["commit"]
+        f = _cdir(cid) / "returns" / f"{rid}.md"
+        return (parse(f.read_text(), f.name)[0].get("card_head") or None) if f.exists() else None
     return git("log", "-1", "--format=%H", "--", f"{COMS}/{cid}/returns/{rid}.md", check=False).stdout.strip() or None
+
+
+def _brief_commit(cid):
+    """The card-repository commit at which a commission's brief was filed."""
+    if CROOT:
+        return _legacy_meta().get(cid, {}).get("brief_commit") or (_cload(cid) or {}).get("card_head")
+    return (git("log", "--diff-filter=A", "--format=%H", "--", f"{COMS}/{cid}/COMMISSION.md", check=False).stdout.split()
+            or [None])[-1]
 
 
 def _brief_title(cid):
@@ -5586,16 +5794,19 @@ def _used_event(out, base, it, pin_at, pins):
 
 def _deck_event(out, base, it, pins, unestablished, problems, recs_now):
     cid, f = base["commission"], it["fields"]
-    deck = (git("log", "--diff-filter=A", "--format=%H", "--", f"{COMS}/{cid}/COMMISSION.md", check=False).stdout.split() or [None])[-1] \
-        if f["deck"].lower() == "open" else _bare_commit(f["deck"])
+    deck = _brief_commit(cid) if f["deck"].lower() == "open" else _bare_commit(f["deck"])
     if not deck:
         problems.append({"commission": cid, "return": base["return"], "line": it["line"], "kind": it["kind"],
                          "problem": f"deck {f['deck']}: not a commit of this memory"})
         return
     src = f["source"]
     if src.lower() == "brief":
-        sb = git("show", f"{deck}:{COMS}/{cid}/COMMISSION.md", check=False)
-        src_text, src_label = sb.stdout, f"brief of {cid}"
+        if CROOT:               # the brief is written once, at opening: the store's own file is the text as filed
+            bf = _cdir(cid) / "COMMISSION.md"
+            src_text = bf.read_text() if bf.exists() else ""
+        else:
+            src_text = git("show", f"{deck}:{COMS}/{cid}/COMMISSION.md", check=False).stdout
+        src_label = f"brief of {cid}"
     elif src.lower().startswith("return "):
         p = _cdir(cid) / "returns" / (src.split(None, 1)[1] + ".md")
         src_text, src_label = (parse(p.read_text(), p.name)[1] if p.exists() else ""), src
@@ -5717,7 +5928,7 @@ def reuse(b):
         cand["_changed"] = changed
         events.append(cand)
     # explicit applications and the judgment lines
-    scope_cids = [cid] if cid else sorted(x.parent.name for x in (REPO / COMS).glob("*/commission.yaml"))
+    scope_cids = [cid] if cid else sorted(x.parent.name for x in (CREPO / COMS).glob("*/commission.yaml"))
     lines, scan = _line_events(scope_cids, recs, problems, unestablished)
     for key, ev in lines.items():
         if key[0] == "use":
@@ -5983,7 +6194,7 @@ class Handler(BaseHTTPRequestHandler):
             "/commission/open": lambda: commission_open(b), "/commission/status": lambda: commission_status(b),
             "/commission/participant": lambda: participant_issue(b), "/commission/handoff": lambda: handoff_post(b),
             "/commission/return": lambda: return_file(b), "/commission/mark": lambda: return_mark(b),
-            "/commission/state": lambda: commission_state(b),
+            "/commission/state": lambda: commission_state(b), "/commission/pause": lambda: commission_pause(b),
             "/commission/check": lambda: commission_check(b),
             "/commission/transcript": lambda: commission_transcript(b),
             "/by_decl": lambda: by_decl(b), "/exp_units": lambda: exp_units(b),
@@ -5993,7 +6204,7 @@ class Handler(BaseHTTPRequestHandler):
             "/atlas/card": lambda: atlas_card(b), "/atlas/editions": lambda: {"editions": _atlas_editions(),
                                                                               "head": head()},
             "/reuse": lambda: reuse(b),
-            "/commission/list": lambda: {"ids": sorted(x.parent.name for x in (REPO / COMS).glob("*/commission.yaml"))}}
+            "/commission/list": lambda: {"ids": sorted(x.parent.name for x in (CREPO / COMS).glob("*/commission.yaml"))}}
         if self.path in routes:
             fn = routes[self.path]
             if former:
@@ -6052,6 +6263,7 @@ def main():
         print(json.dumps(remote_sync(), indent=1)); return
     if not (REPO / ".git").exists():
         sys.exit(f"no record repository at {REPO} (run `init` first)")
+    init_commissions()
     ensure_skeleton()                      # FORMAT.md follows the deployed code
     # Read the status before binding: it loads every record, and a bound socket that isn't accepting yet fills its
     # queue, so clients (the deploy's own probe included) got EAGAIN (deploy-20261209T172602Z-5e79aa).
