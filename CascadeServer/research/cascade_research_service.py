@@ -128,6 +128,69 @@ def versions():
         return "", []
 
 
+FOUNDATIONS = Path(os.environ.get("CASCADE_FOUNDATIONS_ROOT", "/srv/cascade/shared/foundations"))
+
+
+def lean_tree_digest(root):
+    """The convention for a mathematical source tree (CE-37), the same function the release receipts use
+    (gateway release.lean_tree_digest; deploy/foundation_build.py agrees on any tree without hidden directories):
+    population = every `*.lean` file under the project root (NATIVE/LEAN of the repository) except below `.lake` or any
+    dot-directory; digest = SHA-256 of the sorted lines `<sha256 of file>  <path relative to the root>` joined by
+    newlines. Engineering code, scripts, documents and operational records are not in the population, so changing them
+    never changes the digest. Returns (digest, number of files)."""
+    rows = []
+    for d, dirs, names in os.walk(root):
+        dirs[:] = [x for x in dirs if x != ".lake" and not x.startswith(".")]
+        for n in names:
+            if n.endswith(".lean"):
+                q = os.path.join(d, n)
+                with open(q, "rb") as f:
+                    rows.append(f"{hashlib.sha256(f.read()).hexdigest()}  {os.path.relpath(q, root)}")
+    return hashlib.sha256("\n".join(sorted(rows)).encode()).hexdigest(), len(rows)
+
+
+REVISION_FIELDS = ("repository", "commit", "tree_sha256", "build")
+
+
+def _revision_stamp():
+    """What a new commission or return records of the mathematics it stood on (the part of revision_identity that
+    identifies a revision, plus what could not be read)."""
+    r = revision_identity()
+    return {**{k: r[k] for k in ("release", *REVISION_FIELDS)}, **({"unavailable": r["unavailable"]} if r["unavailable"] else {})}
+
+
+def revision_identity():
+    """The mathematical revision ordinary work stands on now: repository, commit, source-tree digest and build,
+    never a CascadeDev commit alone (the mathematics moves to Cascade in CE-41). Taken from the registry's adopted
+    release and the build identity the server recorded when it compiled it. A part that cannot be read is null and
+    named under `unavailable`; nothing is inferred. A record made before this existed has no `revision` at all:
+    that is reported as not recorded, never filled in afterwards."""
+    out = {"schema": "CASCADE-REVISION-1", "repository": None, "commit": None, "tree_sha256": None, "lean_files": None,
+           "build": None, "release": None, "unavailable": []}
+    try:
+        reg = json.loads(VERSIONS_JSON.read_text())
+        rel = reg["cascade"]["active_release"]; spec = reg["cascade"]["releases"][rel]
+        src = (reg.get("foundations") or {}).get(spec.get("source")) or {}
+        out.update(release=rel, repository=src.get("source_repository") or spec.get("repository"),
+                   commit=src.get("source_commit"), build=spec.get("ordinary_build"))
+    except (OSError, ValueError, KeyError):
+        out["unavailable"].append("the registry of releases cannot be read")
+        return out
+    if not out["commit"]:
+        out["unavailable"].append(f"the registry records no source commit for release {out['release']}")
+    try:
+        ident = json.loads((FOUNDATIONS / str(out["build"]) / "identity.json").read_text())
+        lf = ident.get("lean_files") or {}
+        out.update(tree_sha256=lf.get("tree_sha256"), lean_files=lf.get("count"))
+        if ident.get("status") != "verified-build" and not str(ident.get("status", "")).startswith("verified"):
+            out["unavailable"].append(f"build {out['build']} is {ident.get('status')}")
+    except (OSError, ValueError):
+        out["unavailable"].append(f"build {out['build']} has no readable identity on this server (tree digest unknown)")
+    if not out["tree_sha256"] and not any("tree digest" in u for u in out["unavailable"]):
+        out["unavailable"].append("the build records no tree digest")
+    return out
+
+
 # ---------------------------------------------------------------------------------------------- records
 
 def parse(text: str, name: str = "?"):
@@ -2135,6 +2198,7 @@ def status():
     if REMOTE and git("rev-parse", "--verify", "-q", f"origin/{BRANCH}", check=False).returncode == 0:
         ahead = int(git("rev-list", "--count", f"origin/{BRANCH}..HEAD").stdout.strip() or 0)
     return {"service": "cascade-research", "service_sha256": SERVICE_SHA256, "edition": EDITION, "head": head(), "branch": BRANCH, "remote": REMOTE or None,
+            "revision": revision_identity(),
             "commissions": {"store": "separate" if CROOT else "embedded", "paused": PAUSE.exists(),
                             "head": cgit("rev-parse", "HEAD", check=False).stdout.strip() or None,
                             "archive": (_archive() or {}).get("card_head")},
@@ -3653,6 +3717,7 @@ def commission_open(b):
              "participants": [{"id": "lead", "role": "lead", "issued_at": now(), "issued_by": who}]}
         if CROOT:
             c["card_head"] = head()       # the card store as it stood when this commission opened (reuse pins)
+        c["revision"] = _revision_stamp()
         if cid.startswith("CT-"):
             c["kind"] = "trial"
         if EDITION:
@@ -3775,7 +3840,7 @@ def return_file(b):
         rid = f"{n:03d}-{part}-{rq}"
         fm = {"commission": cid, "return_id": rid, "participant_id": part, "report_request_id": rq,
               "filed_at": now(), "filed_by": who, "compacted": bool(b.get("compacted")),
-              **({"card_head": _card_head()} if CROOT else {})}
+              **({"card_head": _card_head()} if CROOT else {}), "revision": _revision_stamp()}
         (_cdir(cid) / "returns").mkdir(parents=True, exist_ok=True)
         head = yaml.safe_dump(fm, sort_keys=False, allow_unicode=True)   # not render(): that keeps record fields only
         atomic(_cdir(cid) / "returns" / f"{rid}.md", f"---\n{head}---\n\n{text.strip()}\n")
@@ -3843,7 +3908,16 @@ def _handoff_ids(cid):
     return ids
 
 
-def preservation_state(cid):
+RETRACTS_RE = re.compile(r"^RETRACTS:\s*(?P<ids>\d{3}-[a-z][\w.-]*(?:\s*,\s*\d{3}-[a-z][\w.-]*)*)\s*$", re.M)
+SHOWN = 5          # ids a compact answer lists before "+N more"
+
+
+def _few(ids):
+    ids = list(ids)
+    return ", ".join(ids[:SHOWN]) + (f" (+{len(ids) - SHOWN} more; ask for the full state)" if len(ids) > SHOWN else "")
+
+
+def preservation_state(cid, full=False):
     """Whether an archivist PRESERVE pass has taken in this commission's evidence. A pass is complete when its
     return (participant archivist-N, request id preserve-…) ends with a COVERS line naming the returns, the handoff
     commit and the last research-log commit it read. Outstanding: returns not covered (PRESERVE returns excepted),
@@ -3852,7 +3926,14 @@ def preservation_state(cid):
     Phase A and B: preservation is of mathematics into cards, from specialists' returns and the commission's own
     writes, and from the lead's openings returns; an earlier lead handoff or lead return is history, so neither
     counts as outstanding. A return filed since UNCOVERED_SINCE that no pass covers is outstanding whether or not the
-    commission stopped: a commission that simply ended leaves its specialists' returns and openings to preserve."""
+    commission stopped: a commission that simply ended leaves its specialists' returns and openings to preserve.
+
+    A pass that claimed too much is corrected by a later preserve-… return with a `RETRACTS: <return id>[, …]` line:
+    the retracted pass no longer counts, what it covered is outstanding again, and nothing is claimed in its place
+    (no pass is invented). Ordinary answers are compact: counts and the first few ids. `full=True` adds every
+    outstanding return id and write, the examined boundary (every return now filed, the handoff version, the log head
+    and the mathematical revision) and what could not be established; a pass that cites that boundary through
+    `preservation_covers` leaves later writes outstanding."""
     c = _cload(cid)
     narrative_free = cards_only(c)
     rets = []
@@ -3866,53 +3947,115 @@ def preservation_state(cid):
         rets.append({"id": f.stem, "participant": part, "rq": str(rq), "body": body, "filed_at": fm.get("filed_at")})
     preserve = [r for r in rets if (r["participant"] or "").startswith("archivist-") and r["rq"].startswith("preserve-")]
     preservers = {r["participant"] for r in preserve}
-    done = [(r, mm) for r in preserve if (mm := COVERS_RE.search(r["body"]))]
+    retracted = {x.strip() for r in preserve for m in RETRACTS_RE.finditer(r["body"]) for x in m.group("ids").split(",")}
+    done = [(r, mm) for r in preserve if r["id"] not in retracted and (mm := COVERS_RE.search(r["body"]))]
+    corrections = [r for r in preserve if RETRACTS_RE.search(r["body"]) and not COVERS_RE.search(r["body"])]
     handoff = None if narrative_free else _handoff_ids(cid)
     out = {"commission": cid, "state": c["state"], "passes": len(done),
-           "interrupted_passes": len(preserve) - len(done), "outstanding": []}
+           "interrupted_passes": len(preserve) - len(done) - len(corrections)
+           - sum(1 for r in preserve if r["id"] in retracted and COVERS_RE.search(r["body"])), "outstanding": []}
+    if retracted:
+        out["retracted_passes"] = sorted(retracted & {r["id"] for r in preserve})
+    unavailable = []
+    returns_out, writes_out = [], []
+    covered_through = None
     if not done:
         if c["state"] == "stopped":
             out["outstanding"].append("stopped and never preserved"
                                       + (f" ({len(preserve)} interrupted pass(es))" if preserve else ""))
+        recent = [r["id"] for r in rets if r not in preserve and str(r["filed_at"] or "") >= UNCOVERED_SINCE]
+        returns_out = recent
+        if recent and c["state"] != "stopped":
+            out["outstanding"].append(f"{len(recent)} return(s) never preserved: " + _few(recent))
+        log_base = None
+    else:
+        last, mm = done[-1]
+        # Passes are incremental: a return any completed pass covered stays covered (B011: pass 008 covered 001-006,
+        # pass 012 covered 007-011, and reading only the last pass listed 001-006 as outstanding again).
+        covered = {x for _r, m in done for x in re.findall(r"\d{3}-[a-z][\w.-]*", m.group("returns"))}
+        newer = [r["id"] for r in rets if r["id"] not in covered and r not in preserve]
+        returns_out = newer
+        if newer:
+            out["outstanding"].append(f"{len(newer)} return(s) not covered: " + _few(newer))
+        hcov = mm.group("handoff")
+        if handoff and not (hcov != "none" and any(h.startswith(hcov[:7]) for h in handoff)):
+            out["outstanding"].append("handoff changed since the last pass")
+        logc = log_base = mm.group("log")
+        # The log base is what the last pass says it had read. "none" is a real claim (no commissioned write existed)
+        # and every write after it is later; a base that cannot be found says nothing about which writes were read, so
+        # coverage of writes is unavailable, never established (CE-37: both used to cover silently).
+        lg = commission_log({"commission": cid})
+        ev = lg["events"]
+        unavailable += list(lg.get("unavailable") or [])
+        if logc == "none":
+            idx = -1
         else:
-            recent = [r["id"] for r in rets if r not in preserve and str(r["filed_at"] or "") >= UNCOVERED_SINCE]
-            if recent:
-                out["outstanding"].append(f"{len(recent)} return(s) never preserved: " + ", ".join(recent[:5]))
-        return out
-    last, mm = done[-1]
-    # Passes are incremental: a return any completed pass covered stays covered (B011: pass 008 covered 001-006,
-    # pass 012 covered 007-011, and reading only the last pass listed 001-006 as outstanding again).
-    covered = {x for _r, m in done for x in re.findall(r"\d{3}-[a-z][\w.-]*", m.group("returns"))}
-    newer = [r["id"] for r in rets if r["id"] not in covered and r not in preserve]
-    if newer:
-        out["outstanding"].append(f"{len(newer)} return(s) not covered: " + ", ".join(newer[:5]))
-    hcov = mm.group("handoff")
-    if handoff and not (hcov != "none" and any(h.startswith(hcov[:7]) for h in handoff)):
-        out["outstanding"].append("handoff changed since the last pass")
-    logc = mm.group("log")
-    # The log base is what the last pass says it had read. "none" is a real claim (no commissioned write existed) and
-    # every write after it is later; a base that cannot be found says nothing about which writes were read, so
-    # coverage of writes is unavailable, never established (CE-37: both used to cover silently).
-    lg = commission_log({"commission": cid})
-    ev = lg["events"]
-    if lg.get("unavailable"):
-        out["unavailable"] = list(lg["unavailable"])
-    if logc == "none":
-        idx = -1
-    else:
-        idx = next((i for i, e in enumerate(ev)
-                    if any(x.startswith(logc) for x in [e["commit"], *e.get("aliases", [])])), None)
-    if idx is None:
-        out["outstanding"].append(f"research log base {logc} is unavailable: writes covered by the last pass cannot "
-                                  "be established")
-        out["unavailable"] = out.get("unavailable", []) + [f"research log through {logc}"]
-    else:
-        later = [e for e in ev[idx + 1:]
-                 if e["participant"] not in preservers and not str(e["op"] or "").startswith("commission_")]
-        if later:
-            out["outstanding"].append(f"{len(later)} write(s) since the last pass")
-    out["covered_through"] = {"return": last["id"], "log": logc}
+            idx = next((i for i, e in enumerate(ev)
+                        if any(x.startswith(logc) for x in [e["commit"], *e.get("aliases", [])])), None)
+        if idx is None:
+            out["outstanding"].append(f"research log base {logc} is unavailable: writes covered by the last pass "
+                                      "cannot be established")
+            unavailable.append(f"research log through {logc}")
+        else:
+            later = [e for e in ev[idx + 1:]
+                     if e["participant"] not in preservers and not str(e["op"] or "").startswith("commission_")]
+            writes_out = later
+            if later:
+                out["outstanding"].append(f"{len(later)} write(s) since the last pass")
+        covered_through = out["covered_through"] = {"return": last["id"], "log": logc}
+    if unavailable:
+        out["unavailable"] = unavailable
+    out["counts"] = {"returns": len(returns_out), "writes": len(writes_out)}
+    if full:
+        out["returns_outstanding"] = list(returns_out)
+        out["writes_outstanding"] = [{k: e.get(k) for k in ("commit", "op", "participant", "at", "record")} for e in writes_out]
+        evs = commission_log({"commission": cid})["events"]
+        out["boundary"] = {
+            "returns": [r["id"] for r in rets if r not in preserve],
+            "handoff": (handoff[0] if handoff else None),
+            "log": (evs[-1]["commit"] if evs else "none"),
+            "revision": _revision_stamp()}
     return out
+
+
+def preservation_covers(b):
+    """The COVERS line for a pass, generated from what it examined (CE-37), so a pass never claims what it did not
+    read. `examined` names the returns read (ids), whether the handoff was read, and the log commit read through (the
+    `boundary.log` the pass was given, or "none"). Anything named that is not there is refused, and nothing outside
+    the examined items is covered: a return filed after the boundary, or a write after the log commit, stays
+    outstanding. Read-only: the pass still files its own return."""
+    cid, _ = _cid(b)
+    c = _cload(cid)
+    ex = b.get("examined")
+    if not isinstance(ex, dict):
+        raise Bad("examined: {returns: [return ids], handoff: true|false, log: <commit>|none}")
+    have = [f.stem for f in _returns(cid)]
+    ids = ex.get("returns") or []
+    if not isinstance(ids, list) or not all(isinstance(x, str) for x in ids):
+        raise Bad("examined.returns: a list of return ids")
+    missing = [x for x in ids if x not in have]
+    if missing:
+        raise Bad("no such return in this commission: " + _few(missing))
+    handoff = None if cards_only(c) else _handoff_ids(cid)
+    hid = (handoff[0][:12] if handoff else "none") if ex.get("handoff") else "none"
+    if ex.get("handoff") and not handoff:
+        raise Bad("examined.handoff: this commission has no handoff")
+    logc = ex.get("log", "none")
+    if not isinstance(logc, str) or not re.fullmatch(r"none|[0-9a-f]{7,40}", logc):
+        raise Bad("examined.log: a commit id from the boundary, or none")
+    if logc != "none":
+        evs = commission_log({"commission": cid})["events"]
+        if not any(x.startswith(logc) for e in evs for x in [e["commit"], *e.get("aliases", [])]):
+            raise Bad(f"examined.log: {logc} is not in this commission's log: take the boundary from the full state")
+        logc = logc[:12]
+    return {"commission": cid, "covers": f"COVERS: returns {', '.join(ids) or 'none'}; handoff {hid}; "
+                                         f"research log through {logc}"}
+
+
+def commission_preservation(b):
+    """Read-only: the preservation state of one commission. full=true adds every outstanding id and the boundary."""
+    cid, _ = _cid(b)
+    return preservation_state(cid, full=b.get("full") is True)
 
 
 def preservation_outstanding():
@@ -6196,6 +6339,8 @@ class Handler(BaseHTTPRequestHandler):
             "/commission/return": lambda: return_file(b), "/commission/mark": lambda: return_mark(b),
             "/commission/state": lambda: commission_state(b), "/commission/pause": lambda: commission_pause(b),
             "/commission/check": lambda: commission_check(b),
+            "/commission/preservation": lambda: commission_preservation(b),
+            "/commission/covers": lambda: preservation_covers(b),
             "/commission/transcript": lambda: commission_transcript(b),
             "/by_decl": lambda: by_decl(b), "/exp_units": lambda: exp_units(b),
             "/open_questions": lambda: open_questions(b), "/commission/log": lambda: commission_log(b),

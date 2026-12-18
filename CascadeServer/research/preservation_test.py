@@ -204,5 +204,50 @@ one_pass(U, "deadbeefcafe", "preserve-b1a95-1")
 su = stu()
 ok(any("unavailable" in x for x in su["outstanding"]) and su.get("unavailable") == ["research log through deadbeefcafe"],
    "a log base that cannot be found is reported unavailable and is outstanding", su)
+
+# CE-37 checkpoint two: compact ordinary answers, full ids on demand, coverage generated from what was examined,
+# correction by retraction (no invented pass), and a revision stamp on what is recorded
+V = "B1-A96"
+stv = lambda full=False: call("/commission/preservation", {"commission": V, "full": full})  # noqa: E731
+call("/commission/open", {"commission": V, "text": "# Evidence"})
+cv = call("/commission/participant", {"commission": V, "role": "critic"})["participant_id"]
+ids = [call("/commission/return", {"commission": V, "participant_id": cv, "report_request_id": f"crit-v{i:05d}",
+                                   "text": f"R{i}"})["return_id"] for i in range(7)]
+sv = stv()
+ok(len(sv["outstanding"]) == 1 and "(+2 more" in sv["outstanding"][0] and sv["counts"]["returns"] == 7
+   and "returns_outstanding" not in sv and "boundary" not in sv, "an ordinary answer is compact and says how many more", sv)
+fv = stv(True)
+ok(fv["returns_outstanding"] == ids and fv["boundary"]["returns"] == ids, "the full state lists every outstanding id and the boundary")
+ok(set(fv["boundary"]["revision"]) >= {"release", "repository", "commit", "tree_sha256", "build"}
+   and fv["boundary"]["revision"].get("unavailable"), "the boundary carries the revision, with what could not be read named")
+import yaml
+cy = yaml.safe_load((m.CREPO / m.COMS / V / "commission.yaml").read_text())
+ok(set(cy["revision"]) >= {"release", "repository", "commit", "tree_sha256", "build"}, "a new commission records its revision", cy.get("revision"))
+ry = yaml.safe_load((m.CREPO / m.COMS / V / "returns" / f"{ids[0]}.md").read_text().split("---\n")[1])
+ok("revision" in ry, "a new return records its revision")
+call("/commission/state", {"commission": V, "state": "stopped", "reason": "lead compacted"})
+av = call("/commission/participant", {"commission": V, "role": "archivist"})["participant_id"]
+boundary_log = fv["boundary"]["log"]
+cov = call("/commission/covers", {"commission": V, "examined": {"returns": ids[:3], "handoff": False, "log": boundary_log}})
+ok(cov["ok"] if "ok" in cov else "covers" in cov, "coverage is generated from the items examined", cov)
+line = cov["covers"]
+ok(line == f"COVERS: returns {', '.join(ids[:3])}; handoff none; research log through {boundary_log[:12]}", "the line names exactly them", line)
+ok(not call("/commission/covers", {"commission": V, "examined": {"returns": ["999-nobody-x"], "log": "none"}}).get("ok", True),
+   "a return that does not exist is refused")
+ok(not call("/commission/covers", {"commission": V, "examined": {"returns": ids[:1], "log": "deadbeefcafe"}}).get("ok", True),
+   "a log commit that is not in the log is refused")
+ok(not call("/commission/covers", {"commission": V, "examined": {"returns": ids[:1], "handoff": True, "log": "none"}}).get("ok", True),
+   "a handoff that does not exist is refused")
+r1 = call("/commission/return", {"commission": V, "participant_id": av, "report_request_id": "preserve-b1a96-1", "text": "Pass.\n\n" + line})
+sv2 = stv(True)
+ok(sv2["returns_outstanding"] == ids[3:] and sv2["passes"] == 1, "only what was examined is covered; the rest is listed in full", sv2)
+# correction: the pass over-claimed; a later archivist retracts it, claiming nothing in its place
+av2 = call("/commission/participant", {"commission": V, "role": "archivist"})
+ok(av2["ok"], "a second pass may be issued while evidence is outstanding", av2)
+call("/commission/return", {"commission": V, "participant_id": av2["participant_id"], "report_request_id": "preserve-b1a96-2",
+                            "text": f"Pass 1 named returns it had not read.\n\nRETRACTS: {r1['return_id']}"})
+sv3 = stv(True)
+ok(sv3["passes"] == 0 and sv3["returns_outstanding"] == ids and sv3.get("retracted_passes") == [r1["return_id"]]
+   and sv3["interrupted_passes"] == 0, "a retraction returns what the pass covered to outstanding, with no invented pass", sv3)
 print(f"\n{passed} passed, {failed} failed  ({T})")
 raise SystemExit(1 if failed else 0)

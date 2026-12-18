@@ -25,6 +25,7 @@ CASCADE_RESEARCH_BASE=$CASCADE_MEMORY_BASE
 CASCADE_VERSIONS_JSON=$CASCADE_OPT/src/VERSIONS.json
 CASCADE_RESEARCH_FORMAT=$CASCADE_OPT/research/FORMAT.md
 CASCADE_RESEARCH_ORGANIZATION=1
+CASCADE_FOUNDATIONS_ROOT=$CASCADE_ROOT/shared/foundations
 ENV
 # Commissions in a store of their own (CE-37): only once step 72 has moved them (it creates ACTIVE after verifying).
 CM="${CASCADE_COMMISSIONS_ROOT:-/srv/cascade-commissions}"
