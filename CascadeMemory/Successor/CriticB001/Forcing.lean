@@ -10,6 +10,9 @@ Research Lean, not adopted.  Cascade 1.0.1.
   (the statement of `B1B91.Ladder.fieldEq_q_iff_amalg`).
 * `Forces ι κ q 𝓘`: for every family (any `M`, any `Γ`, any `PreSurgery` with these readouts),
   field locality for `q`, every inside evidence in `𝓘` and every outside evidence implies `Amalg`.
+  That hypothesis is stated as the adopted `Cascade.Assembly.LocalAmalg S q 𝓘`, its pointwise form:
+  `B001.Local.fieldEqQ_class_iff_localAmalg` proves
+  `(∀ i ∈ 𝓘, ∀ o, FieldEqQ S q i o) ↔ LocalAmalg S q 𝓘`.
 * `CritRecord`: the criterion exactly as worded in item (4) of the record.
 * The corrected criterion is the same restricted to `x` whose ι-fibre has a second point; it is not a
   second definition but the right-hand side of `forces_iff`.
@@ -49,12 +52,10 @@ theorem fieldEqQ_iff {M : Type} {Γ : Set M} (S : PreSurgery Γ X Y I) (q : X �
 
 /-! ## Restricted inside class, every outside evidence (item (4)) -/
 
-def Loc {M : Type} {Γ : Set M} (S : PreSurgery Γ X Y I) (q : X → A)
-    (𝓘 : Set (X → Prop)) : Prop :=
-  ∀ i ∈ 𝓘, ∀ o : Y → Prop, FieldEqQ S q i o
-
+/-- Forcing: in every family with these readouts, field locality for `q` over the inside class `𝓘`
+and every outside evidence (`LocalAmalg S q 𝓘`) implies amalgamation. -/
 def Forces (ι : X → I) (κ : Y → I) (q : X → A) (𝓘 : Set (X → Prop)) : Prop :=
-  ∀ (M : Type) (Γ : Set M) (S : PreSurgery Γ X Y I), S.ι = ι → S.κ = κ → Loc S q 𝓘 → Amalg S
+  ∀ (M : Type) (Γ : Set M) (S : PreSurgery Γ X Y I), S.ι = ι → S.κ = κ → LocalAmalg S q 𝓘 → Amalg S
 
 def Isolated (ι : X → I) (q : X → A) (𝓘 : Set (X → Prop)) (x : X) : Prop :=
   ∃ i ∈ 𝓘, i x ∧ ∀ x', ι x' = ι x → q x' = q x → i x' → x' = x
@@ -109,20 +110,16 @@ theorem forces_iff {ι : X → I} {κ : Y → I} {q : X → A} {𝓘 : Set (X �
       obtain ⟨-, h3 | h3⟩ := hm''
       · exact h3.2 h1
       · exact hne (h2.symm.trans h3)
-    · intro i hi o
-      rw [fieldEqQ_iff]
-      rintro ⟨a₁, b₁⟩ ⟨h1a, h1b⟩ ho ⟨a₂, b₂⟩ ⟨h2a, h2b⟩ hi₂ he
-      change o b₁ at ho
+    · rintro ⟨a₂, b₂⟩ ⟨h2a, -⟩ ⟨a₁, b₁⟩ ⟨-, h1b⟩ - i hi hi₂
       change i a₂ at hi₂
-      change ι a₂ = κ b₁ at he
-      change ∃ m₃ ∈ necFam ι x y y₂, i m₃.1 ∧ o m₃.2 ∧ q m₃.1 = q a₂
+      change ∃ m₃ ∈ necFam ι x y y₂, m₃.2 = b₁ ∧ i m₃.1 ∧ q m₃.1 = q a₂
       rcases h1b with ⟨rfl, -⟩ | rfl
       · by_cases hax : a₂ = x
         · subst hax
           obtain ⟨x'', h1, h2, h3, h4⟩ := hni i hi hi₂
-          exact ⟨(x'', b₁), ⟨h1, Or.inl ⟨rfl, h4⟩⟩, h3, ho, h2⟩
-        · exact ⟨(a₂, b₁), ⟨h2a, Or.inl ⟨rfl, hax⟩⟩, hi₂, ho, rfl⟩
-      · exact ⟨(a₂, b₁), ⟨h2a, Or.inr rfl⟩, hi₂, ho, rfl⟩
+          exact ⟨(x'', b₁), ⟨h1, Or.inl ⟨rfl, h4⟩⟩, rfl, h3, h2⟩
+        · exact ⟨(a₂, b₁), ⟨h2a, Or.inl ⟨rfl, hax⟩⟩, rfl, hi₂, rfl⟩
+      · exact ⟨(a₂, b₁), ⟨h2a, Or.inr rfl⟩, rfl, hi₂, rfl⟩
   · intro hc
     intro M Γ S hι hκ hL
     rw [amalg_iff]
@@ -135,8 +132,7 @@ theorem forces_iff {ι : X → I} {κ : Y → I} {q : X → A} {𝓘 : Set (X �
     have hιx' : S.ι (S.ins m') = S.ι (S.ins m) := (S.compat m' hm').trans he.symm
     obtain ⟨i, hi, hix, hiso⟩ := hc (S.ins m) ⟨S.ins m', hx', hιx'⟩
       ⟨S.out m', S.out m, hy, he.symm, (S.compat m hm).symm⟩
-    obtain ⟨m₃, hm₃, hi₃, ho₃, hq₃⟩ :=
-      (fieldEqQ_iff S q i (fun y => y = S.out m')).1 (hL i hi _) m' hm' rfl m hm hix he
+    obtain ⟨m₃, hm₃, ho₃, hi₃, hq₃⟩ := hL m hm m' hm' he i hi hix
     have : S.ins m₃ = S.ins m :=
       hiso _ (by rw [S.compat m₃ hm₃, ho₃]; exact he.symm) hq₃ hi₃
     exact hno m₃ hm₃ this ho₃

@@ -33,7 +33,7 @@ theorem route : RouteSlots 4 3 [0] [3] p.hiN [0, 1, 2, 3] :=
 
 /-- **Sharpness at ℓ = 3.** Yes is possible under the cap exactly when the cap is at least 2. -/
 theorem least_cap (cap : Nat) :
-    (∃ c ∈ capped p hidden cap, ULinkQ 4 3 [0] [3] c.2) ↔ 2 ≤ cap := by
+    (∃ c ∈ capped p hidden cap, Ops.LinkQ (fun _ => True) 4 3 [0] [3] c.2) ↔ 2 ≤ cap := by
   constructor
   · rintro ⟨c, ⟨hc, hcap⟩, hq⟩
     by_contra hlt
@@ -61,7 +61,8 @@ theorem least_cap (cap : Nat) :
     omega
 
 /-- The least cap equals `hiddenCount hidden (forced p) + (ℓ - 1) = 0 + 2`. -/
-theorem leastCap_eq (h : ULinkQ 4 3 [0] [3] p.hiN) : leastCap p hidden 3 [0] [3] h = 2 := by
+theorem leastCap_eq (h : Ops.LinkQ (fun _ => True) 4 3 [0] [3] p.hiN) :
+    leastCap p hidden 3 [0] [3] h = 2 := by
   have e := fun cap =>
     (capped_yes_iff_leastCap p hidden (by decide) h cap).symm.trans (least_cap cap)
   exact le_antisymm ((e 2).mpr le_rfl) ((e _).mp le_rfl)
@@ -94,7 +95,7 @@ theorem internal_count : hiddenCount hidden ([1, 2] : List (Fin 5)) = 2 := by de
 
 /-- ... but the least cap is 3: the forced hidden slot 4 counts too. -/
 theorem least_cap (cap : Nat) :
-    (∃ c ∈ capped p hidden cap, ULinkQ 5 3 [0] [3] c.2) ↔ 3 ≤ cap := by
+    (∃ c ∈ capped p hidden cap, Ops.LinkQ (fun _ => True) 5 3 [0] [3] c.2) ↔ 3 ≤ cap := by
   constructor
   · rintro ⟨c, ⟨hc, hcap⟩, hq⟩
     by_contra hlt
@@ -123,7 +124,8 @@ theorem least_cap (cap : Nat) :
     omega
 
 /-- In particular the internal-slot count 2 is not a sufficient cap. -/
-theorem internal_count_insufficient : ¬ ∃ c ∈ capped p hidden 2, ULinkQ 5 3 [0] [3] c.2 :=
+theorem internal_count_insufficient :
+    ¬ ∃ c ∈ capped p hidden 2, Ops.LinkQ (fun _ => True) 5 3 [0] [3] c.2 :=
   fun h => absurd ((least_cap 2).mp h) (by decide)
 
 end KnownForced
@@ -148,14 +150,15 @@ theorem route2 : RouteSlots 5 2 [0] [4] p.hiN [0, 2, 4] :=
 
 /-- Each question alone is possibly yes under cap 1. -/
 theorem each_cap1 :
-    (∃ c ∈ capped p hidden 1, ULinkQ 5 2 [0] [3] c.2) ∧
-      (∃ c ∈ capped p hidden 1, ULinkQ 5 2 [0] [4] c.2) :=
+    (∃ c ∈ capped p hidden 1, Ops.LinkQ (fun _ => True) 5 2 [0] [3] c.2) ∧
+      (∃ c ∈ capped p hidden 1, Ops.LinkQ (fun _ => True) 5 2 [0] [4] c.2) :=
   ⟨(capped_yes_iff p hidden 1 2 [0] [3]).mpr ⟨by decide, _, route1, by decide⟩,
     (capped_yes_iff p hidden 1 2 [0] [4]).mpr ⟨by decide, _, route2, by decide⟩⟩
 
 /-- No single cap-1 completion answers yes to both. -/
 theorem not_shared_cap1 :
-    ¬ ∃ c ∈ capped p hidden 1, ULinkQ 5 2 [0] [3] c.2 ∧ ULinkQ 5 2 [0] [4] c.2 := by
+    ¬ ∃ c ∈ capped p hidden 1,
+      Ops.LinkQ (fun _ => True) 5 2 [0] [3] c.2 ∧ Ops.LinkQ (fun _ => True) 5 2 [0] [4] c.2 := by
   rintro ⟨c, ⟨hc, hcap⟩, hq1, hq2⟩
   have hup := hc.2.1
   have key1 : ∀ u : Fin 5, u ∈ p.upSlots → u ≠ 1 → u ∈ ([0, 2, 3, 4] : List (Fin 5)) := by
@@ -180,7 +183,8 @@ theorem not_shared_cap1 :
 
 /-- Cap 2 serves both, by the union completion of the two walks. -/
 theorem shared_cap2 :
-    ∃ c ∈ capped p hidden 2, ULinkQ 5 2 [0] [3] c.2 ∧ ULinkQ 5 2 [0] [4] c.2 := by
+    ∃ c ∈ capped p hidden 2,
+      Ops.LinkQ (fun _ => True) 5 2 [0] [3] c.2 ∧ Ops.LinkQ (fun _ => True) 5 2 [0] [4] c.2 := by
   refine ⟨slotCompletion p ([0, 1, 3] ++ [0, 2, 4]),
     ⟨slotCompletion_mem p (by decide) (by decide), by decide⟩, ?_, ?_⟩
   · exact route1.lift (P := forced p ++ ([0, 1, 3] ++ [0, 2, 4])) (by decide)
@@ -293,7 +297,7 @@ theorem hiddenCount_forced (ℓ : Nat) : hiddenCount (hidden ℓ) (forced (p ℓ
 /-- **Sharpness for every ℓ ≥ 1.** The least cap for the route question `[0] → [ℓ]` within `ℓ`
 steps is exactly `ℓ - 1`, i.e. `hiddenCount (forced p) + (ℓ - 1)` with the forced count 0. -/
 theorem least_cap {ℓ : Nat} (hℓ : 1 ≤ ℓ) (cap : Nat) :
-    (∃ c ∈ capped (p ℓ) (hidden ℓ) cap, ULinkQ (ℓ + 1) ℓ [0] [Fin.last ℓ] c.2) ↔
+    (∃ c ∈ capped (p ℓ) (hidden ℓ) cap, Ops.LinkQ (fun _ => True) (ℓ + 1) ℓ [0] [Fin.last ℓ] c.2) ↔
       ℓ - 1 ≤ cap := by
   constructor
   · rintro ⟨c, ⟨hc, hcap⟩, hq⟩
@@ -323,7 +327,8 @@ theorem least_cap {ℓ : Nat} (hℓ : 1 ≤ ℓ) (cap : Nat) :
         by omega, w⟩, ?_⟩
     exact (Finset.card_le_card Finset.inter_subset_right).trans (by rw [card_hidden]; exact hcap)
 
-theorem leastCap_eq {ℓ : Nat} (hℓ : 1 ≤ ℓ) (h : ULinkQ (ℓ + 1) ℓ [0] [Fin.last ℓ] (p ℓ).hiN) :
+theorem leastCap_eq {ℓ : Nat} (hℓ : 1 ≤ ℓ)
+    (h : Ops.LinkQ (fun _ => True) (ℓ + 1) ℓ [0] [Fin.last ℓ] (p ℓ).hiN) :
     leastCap (p ℓ) (hidden ℓ) ℓ [0] [Fin.last ℓ] h =
       hiddenCount (hidden ℓ) (forced (p ℓ)) + (ℓ - 1) := by
   rw [hiddenCount_forced, Nat.zero_add]
