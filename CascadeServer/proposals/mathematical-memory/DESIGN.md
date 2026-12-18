@@ -488,7 +488,7 @@ The CE-36 tools are kept as the permanent machinery of consolidation, extended w
 | **Does this already exist?** By name, by file being written, by family; residuals; coverage | `consolidation/existing.py` | A first-class Lab tool `existing`, read-only. Answers are unchanged from the script's. `python_script` keeps working. |
 | **Merge a family** under one survivor, with callers migrated | CE-36's consolidation routine over `migrate.py` | A Lab tool that takes a workspace, commission and participant, writes only in that workspace's revision, and returns the plan, ledger entry and verification |
 | **Rename** declarations and namespaces; **relocate** modules | `migrate.py`, extended with `rename` and `move` | The same tool, with a mapping |
-| **Verify** a migration or rename | `migrate.py verify` and the renaming check below | The same tool, `verify` |
+| **Verify** a migration or rename | The comparison engine (§14) checks the full source population under σ. Standalone `migrate.py verify` compares shared keys only and cannot certify relocation. | The migration tool’s engine-backed verification, restricted to M0/M1 for a pure rename or relocation |
 | **Sweep** and **opening leads** | `sweep.py`, the finder's families, `existing.py residuals` | `sweep_candidates`; the opening leads are delivered with the dispatch (§5) |
 | **Compare** two revisions: classes, σ, completeness, coverage | The comparison engine (§14), built from CE-36's digests, `memory.py` facts and the verification below | The same tool, and the server's integration check and refresh |
 | Build, dump, families, index | `tree.py`, `finder.py`, `index.py` | Server jobs under §6. Engineers can still run them by hand. |
@@ -660,7 +660,8 @@ flowchart TD
     F --> I
     G --> I
     H --> I
-    I -->|Eligible requirement| J[Specialist suited to the question]\n    I -->|Unavailable| N[Automatic deferral]
+    I -->|Eligible requirement| J[Specialist suited to the question]
+    I -->|Unavailable| N[Automatic deferral]
     J --> K[Investigator or Phase C where judgment is needed]
     G --> L[Phase C edition recommendation]
     L --> M[Owner adoption]
