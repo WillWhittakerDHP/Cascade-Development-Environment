@@ -654,8 +654,8 @@ flowchart TD
     F --> I
     G --> I
     H --> I
-    I --> J[Migration Assistant, dispatched automatically]
-    J --> K[Investigator, Critic or Phase C where judgment is needed]
+    I --> J[Specialist suited to the question, dispatched automatically]
+    J --> K[Investigator or Phase C where judgment is needed]
     G --> L[Phase C edition recommendation]
     L --> M[Owner adoption]
 ```
@@ -780,9 +780,23 @@ Publishing a workspace to `lab/*` is not integration. Such work is examined at s
 - **Supersession.** A later push that leaves a question's evidence unchanged inherits the question's state. A push that changes its evidence supersedes it. Superseded questions are kept and marked, never deleted.
 - **Interruption.** An interrupted job leaves the previous record in place, marked stale.
 - **Concurrency.** Comparisons are against the merge-base and recompute when `main` moves.
-- **No loops.** The Migration Assistant's own output is a revision like any other and passes the same check. A question it answered is never raised again while its evidence is unchanged. A genuinely new question that its revision creates goes to the dispatching commission, not back to the assistant automatically.
+- **No loops.** A dispatched specialist's own output is a revision like any other and passes the same check. A question it answered is never raised again while its evidence is unchanged. A genuinely new question that its revision creates goes to the dispatching commission, not back to the specialist automatically.
 
-**Automatic dispatch.** When an eligible residual question arises, the session machinery requests a fresh Migration Assistant automatically, as it already requests the Archivist for preservation. Investigators don't have to remember the specialist exists.
+**Automatic dispatch, routed by the nature of the question.** When an eligible residual question arises, the session machinery requests a fresh specialist suited to the question's kind, as it already requests the Archivist for preservation. Investigators don't have to remember that any specialist exists.
+
+| Unresolved question | Specialist |
+| --- | --- |
+| What should this construction be called? | Lexicographer |
+| Is this the intended successor to an earlier declaration? | Lexicographer |
+| Can these formulations be proved equivalent? | Formalizer |
+| Does the replacement preserve what we needed? | Critic |
+| What reasoning depends upon this distinction? | Architect |
+| Why does this no longer compile or execute? | Migration Assistant |
+| Can this be carried into the next edition? | Migration Assistant |
+
+The kind is the one the residual question already records for the self-report, so routing needs no separate classification. The mechanism is not specific to migration. Any mechanical operation that produces residual questions with a kind, key and evidence packet can use the same routing, though only the comparison engine does so now.
+
+**Expertise is not authority.** The route identifies whose expertise a question needs. It never grants that specialist's operational authority. A mathematical investigation that meets an engineering problem dispatches the Migration Assistant under its own commission, participant and token. He diagnoses, proposes and refers, and names any engineering operation as a warranted action for an engineering session. The same holds in reverse for an engineering session that meets a question of naming or preservation.
 
 | Mechanism | What it does |
 | --- | --- |
@@ -790,11 +804,11 @@ Publishing a workspace to `lab/*` is not integration. Such work is examined at s
 | Claude Code hooks | Inject the instruction to dispatch, with the evidence packet, at session start, after `workspace_publish` and before a pull request is opened |
 | A Stop hook | Refuses to end the turn until each eligible question is dispatched or recorded as deferred |
 
-A hook cannot start a subagent itself. The session makes the dispatch because it was told to, and the hook verifies that it did. CE-39 demonstrates that this is reliable before anything relies on it. Dispatch is bounded by the commission's authority: one dispatch per question per session, with an evidence packet of bounded size. Questions that arise with no active mathematical commission, such as direct merges or upstream changes, go to the next engineering session in the same way. Scheduled invocation stays available for later consideration. There is no hosted or paid automatic invocation.
+A hook cannot start a subagent itself. The session makes the dispatch because it was told to, and the hook verifies that it did. A specialist that receives a question of another kind returns it as a referral naming the right specialist. CE-39 demonstrates that this is reliable before anything relies on it. Dispatch is bounded by the commission's authority: one dispatch per question per session, with an evidence packet of bounded size. Questions that arise with no active mathematical commission, such as direct merges or upstream changes, go to the next engineering session in the same way. Scheduled invocation stays available for later consideration. There is no hosted or paid automatic invocation.
 
 **When dispatch is unavailable**, the question survives for the next eligible session. Mechanical work continues. The question stays visible in the pull-request check, the edition comparison, `commission_status` and `lab_status`. Nothing is treated as settled because nobody looked.
 
-**Authority and access.** The engine runs with the read-only CI token and the server's existing job identity, and writes only comparison records. A dispatched assistant inherits the dispatcher's commission, participant and access. Its evidence packet holds only what the dispatcher could read: bank applications as access-controlled counts, nothing sealed. It writes only in the dispatcher's workspace, and its work reaches `main` under the ordinary merge rules. Trial and C routing stay isolated. Questions of mathematical judgment beyond its remit go to the investigator, the Critic or Phase C.
+**Authority and access.** The engine runs with the read-only CI token and the server's existing job identity, and writes only comparison records. A dispatched specialist inherits the dispatcher's commission, participant and access. Its evidence packet holds only what the dispatcher could read: bank applications as access-controlled counts, nothing sealed. It writes only in the dispatcher's workspace, and its work reaches `main` under the ordinary merge rules. Trial and C routing stay isolated. Questions of mathematical judgment beyond any specialist's remit go to the investigator or Phase C.
 
 **Integration is refused for:**
 
@@ -812,6 +826,20 @@ A hook cannot start a subagent itself. The session makes the dispatch because it
 - open residual questions;
 - reused names;
 - σ ambiguity.
+
+### Operations and their results
+
+The comparison engine is one of several **callable operations**. The others are environment reconciliation, the deploy plan, the upstream check, the pins check and assembly of candidate evidence (IMPLEMENTATION, the operations commission). Each runs without invoking any specialist, and each is discoverable and callable by any engineering participant, including Will. Repository-side checks are scripts with machine-readable output, run by CI, the server or an agent. An operation becomes a server tool only where it needs server state or authority. Server tools are also reachable through the Cascade Ops connector, so a question such as whether the server and repositories agree needs no commission.
+
+Every operation's result keeps three questions apart:
+
+| Question | Example |
+| --- | --- |
+| **Did the operation run?** | The reconciliation completed, or it could not reach the server. |
+| **What did it establish?** | The deployed server is three commits behind `main`. A check's outcome uses Release rule 1's words: pass, skip on independent grounds, fail, or Owner exception. |
+| **What action is warranted, under whose authority?** | Deploy steps 65 and 60, under the engineering standing approval. |
+
+A reconciliation that finds a discrepancy ran successfully: the discrepancy is its finding. A compatibility trial that establishes incompatibility has done its job even though the build failed. Release rule 1 is unchanged: a required check that could not run is recorded as a failed check, never as a skip. When operations are composed automatically, only a failure to run is retried. A finding is acted on through the warranted action, never by repeating the examination. Residual questions arise from findings the operation could not settle, with a kind, key and evidence packet.
 
 ### Synchronization
 
@@ -834,7 +862,7 @@ The comparison records and residual questions generate a report for each edition
 - how many needed a model, meaning residual questions dispatched and answered;
 - **for each of those, why it could not be mechanical** (the unresolved reason or the question's kind) and how it was resolved.
 
-Recurring pairs of an obstruction resolved the same way are listed as candidate operations for engineering. They are leads, not obligations. To make this possible, a residual question records its kind, and the Migration Assistant's return records how it resolved the question, each from a short, open vocabulary. The report counts items, not tokens, workers or cost. The aim is that the environment gets cheaper to operate as its mathematics is better understood.
+Recurring pairs of an obstruction resolved the same way are listed as candidate operations for engineering. They are leads, not obligations. To make this possible, a residual question records its kind, and the dispatched specialist's return records how it resolved the question, each from a short, open vocabulary. The report counts items, not tokens, workers or cost. The aim is that the environment gets cheaper to operate as its mathematics is better understood.
 
 ### Responsibilities in edition preparation
 
