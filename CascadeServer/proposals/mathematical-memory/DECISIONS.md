@@ -89,14 +89,65 @@ The coherence review clarified how the existing decisions apply during implement
 
 The [implementation plan](IMPLEMENTATION.md) assigns these checks. Consolidation tools generate the migration evidence. Specialists supply judgment where it matters. No new reporting or testing programme follows.
 
+## Editions, the mathematical namespace and automatic migration
+
+Will accepted these on 17 December, after two consultations with Claude and a review with ChatGPT. They began with a missed version number and ended with a single capability: calculating, examining and, in important cases, formally verifying the relationship between any two revisions of the mathematics (DESIGN §§13, 14). The work is spread across CE-37 to CE-41 ([IMPLEMENTATION.md](IMPLEMENTATION.md#editions-and-automatic-migration-amendments-to-ce-37-to-ce-41)). No new consultation is needed.
+
+| # | Decision | Settled |
+|---|---|---|
+| 42 | One source tree | The destination is one mathematical source tree in `WillWhittakerDHP/Cascade`: one Lake package holding mathematics only. CascadeDev remains the development environment (DESIGN §14). |
+| 43 | Namespace | `Cascade` is the common mathematical namespace, regardless of adoption status. This includes the mathematics inherited from the adopted releases, whose other top-level namespaces move under `Cascade` in the unifying edition (DESIGN §13). |
+| 44 | Names and module paths | Declaration names express mathematical identity, so adoption never renames a declaration. Module paths are locations, relocatable by verified migration, with no compatibility promise. This replaces the former DESIGN §13 provision that a corpus module path is a public name (DESIGN §13). |
+| 45 | Temporary module root | Lean 4.36.0 resolves an import by its first component, in the first search-path entry that has it. This was verified in `src/Lean/Util/Path.lean` and by experiment. So, until the unifying edition: corpus declarations take their final `Cascade` names in CE-38; corpus modules keep the root `CascadeMemory`, with paths that differ from their final ones only in that component; and a final-name disjointness check refuses collisions with the foundation's planned final names. The unifying edition applies the prefix substitution as a verified migration. The mathematics is organized once (DESIGN §14). |
+| 46 | The whole body | CE-38 designs the organization of all of Cascade. The foundation's planned final organization is recorded as a migration plan and checked against 1.0.1 without editing it. The Architect's structural tools can display the prospective organization, with planned final names (DESIGN §14). |
+| 47 | Editions | An edition is an immutable, reproducible revision of the mathematics: a tag, its runtime bundle and its version-registry entry. An ordinary edition is the whole of `main` at the selected revision. An exceptional exclusion is permissible where it is mathematically justified, provided the edition's dependency closure is checked mechanically. The edition manifest of library roots is the only authored release artifact (DESIGN §14). |
+| 48 | Engineering components | Mathematical releases are separated from the Audit, executables, benchmarks, controls, clients, tests and other engineering components. Those keep their own versions and never produce an edition (DESIGN §14). |
+| 49 | Authority | Changes to mathematics in earlier editions eventually become ordinary changes to the current mathematics, subject to the ordinary integration arrangements. Will retains exclusive authority over edition adoption. The entire existing Owner authority boundary stays in effect until Will expressly activates the replacement arrangements. Until then the integration gate refuses M2 or M3 changes to adopted declarations outside a candidate. The gate enforces that boundary and does not replace it (DESIGN §14). This amends decision 3's "keeping the distinction between adopted foundation and corpus" for the period after activation. |
+| 50 | Foundation and corpus | They stop naming separate mathematical bodies at the unifying edition. The relevant distinctions are then an edition and the current mathematics (DESIGN §§3, 13). |
+| 51 | Commissions | **Commissions** is the name of the operational facility (commissions, participants, returns, operational records), not Registry. The broader environment renaming remains deferred (DESIGN §13). |
+| 52 | One comparison engine | One mechanical function compares two revisions, given their facts and the migration evidence between them. Relocation verification, integration assessment, workspace synchronization, the edition comparison and toolchain compatibility all use it. It makes no model calls (DESIGN §14). |
+| 53 | Compatibility classes | M0 identical, M1 verified migration, M2 equivalent restatement, M3 changed or removed. M3 means a demonstrated formal difference without evidence of preservation, not a demonstrated change of meaning. **Unresolved** is a separate status with recorded reasons. It never becomes demonstrated preservation or loss, and the coverage statement reports it (DESIGN §14). |
+| 54 | Axioms, computability, attributes | Non-standard axioms stay refused. A newly required permitted axiom raises a comparison to at least minor. Lost computability is M3 unless Will rules an exception. Attribute changes that affect consumers' proofs are reported, and make an M1 change minor (DESIGN §14). |
+| 55 | Endpoints decide | The class comes only from comparing the endpoint revisions. Migration history supplies evidence for relating the endpoints, never a class (DESIGN §14). |
+| 56 | Matching digests | A structural match between a removed declaration and a new one is a lead. It proposes a mapping, which is verified like an intentional rename before it counts (DESIGN §§12, 14). |
+| 57 | Migration composition | Every integration writes a ledger entry, with M2 equivalence theorems pinned at their revision. Entries compose between editions. Deliberate reuse of a name is permitted. Automatic migration never crosses an incompatible reuse. An edition promises consumers what DESIGN §14 lists, and nothing about their proofs beyond M1 (DESIGN §14). |
+| 58 | Version number | Three digits are retained, and the proposed number is calculated. Patch preserves the prior body with no additions. Minor covers additions, verified migrations, newly required permitted axioms and attribute changes. Major covers consequential restatements, changes or removals of previously adopted mathematics. While anything is unresolved, no number is calculated, only a lower bound. Changes made and undone between editions have no effect. The first post-conversion edition's number is established by the comparison, not assumed (DESIGN §14). |
+| 59 | First comparison | The first comparison's population is 1.0.1's mathematics, excluding the `Audit`, `tests`, `controls`, `bench` and `clients` components and including `Cascade.Cases`. Inclusion obliges the comparison to account for what happens to a declaration, not to retain it (DESIGN §14). |
+| 60 | Events | Changes to mathematical content are assessed whatever kind of commission made them. A required check runs on pull requests into `main` before integration. The server's refresh runs after any integration, edition or build change, toolchain change, or tool or configuration change. Ordinary additions and changes whose preservation is mechanically established need no model (DESIGN §14). |
+| 61 | Automatic dispatch (amended by decision 68) | When an eligible residual question arises, the existing session machinery requests a fresh Migration Assistant automatically, as it does the Archivist for preservation. It is bounded by the commission's authority: one dispatch per question per session, with an evidence packet of bounded size. Two routes: the active commission, and the engineering session for questions with no commission. Scheduled invocation is left for future consideration. There is no hosted or paid automatic invocation. Where dispatch is unavailable, the question survives for the next eligible session. CE-39 establishes that the existing mechanisms produce this reliably before anything more elaborate is considered (DESIGN §14). |
+| 62 | Blocking and visible | Integration is refused for incoherence or lost evidence: the corpus checks, broken callers in `main`, cited declarations vanishing with no ledger entry, a change whose own comparison is unresolved, and the transition gate of decision 49. Everything else is made visible for later examination (DESIGN §14). |
+| 63 | Synchronization | Workspaces stay pinned until their investigator synchronizes. Synchronization presents a verified migration plan and applies it only when the investigator does. Active work is never rewritten silently (DESIGN §14). |
+| 64 | Toolchains | Lean and Mathlib releases use the same engine and events: a trial build, a comparison expected to be all M0, and residual questions dispatched to the engineering session. This is not a separate monitoring project (DESIGN §14). |
+| 65 | Self-report | The machinery reports, automatically, how much work was completed mechanically, how much required a model, and what prevented the remainder from being mechanical, with how each case was resolved. Recurring resolutions of the same obstruction are listed as candidate operations, as leads only. The report counts items, not tokens, workers or cost. The environment should get cheaper to operate as its mathematics is better understood (DESIGN §14). |
+| 66 | Edition preparation | Phase C judges whether to recommend an edition and what it includes. Once authorized, the Migration Assistant, invoked through the edition machinery, prepares and checks the candidate, builds the migration package and computes the proposed number. Will adopts (DESIGN §14). |
+| 67 | Commissions sequence | CE-37: revision identity independent of repository location. CE-38: comparison engine, permanent mathematical organization, migration evidence and verification. CE-39: event integration, automatic assessment and dispatch, synchronization, the generated edition comparison and the self-report. CE-40: complete accounting against 1.0.1. CE-41: unified mathematical source, edition production and activation machinery. Then a Phase C commission for the first post-conversion edition, and later the coordinated environment renaming. No further commission or consultation (IMPLEMENTATION). |
+
+## Specialist routing and callable operations
+
+Will accepted these on 17 December, after an assessment of the Migration Assistant and a review with ChatGPT. What began as automatic invocation of one specialist turned out to be a general capability: directing each unresolved question to the specialist suited to it. The Migration Assistant is the first deliberate example of separating what a specialist calculates through reasoning from what ought to be a program ([IMPLEMENTATION.md](IMPLEMENTATION.md#the-operations-commission)).
+
+| # | Decision | Settled |
+|---|---|---|
+| 68 | Routing by kind | Decision 61 is amended. A residual question goes automatically to the specialist suited to its kind. Names and intended successors go to the Lexicographer. Equivalence of formulations goes to the Formalizer. Preservation of what was needed goes to the Critic. Reasoning that depends on a distinction goes to the Architect. Why something no longer compiles or executes, and whether it can be carried into the next edition, go to the Migration Assistant. The kind is the one the self-report records. A specialist given a question of another kind returns it as a referral. Everything else in decision 61 stands (DESIGN §14). |
+| 69 | Expertise and authority | Routing identifies expertise and never grants operational authority. A dispatched specialist works under the dispatcher's commission, participant and access. A mathematical investigation that meets an engineering problem acquires no engineering privileges: engineering operations are returned as warranted actions (DESIGN §14). |
+| 70 | A general mechanism | The routing is not designed exclusively around migration. Any mechanical operation producing residual questions with a kind, key and evidence packet can use it. No such extension is commissioned now (DESIGN §14). |
+| 71 | Callable operations | `reconcile_environment`, `deploy_plan`, `upstream_check`, `pins_check` and assembly of candidate evidence are built as operations independent of any specialist. Each is discoverable and callable by every engineering participant, including Will, without commissioning anyone. Server-side ones are reachable through the Cascade Ops connector (DESIGN §14). |
+| 72 | Result shape | Every operation's result separates three questions: whether it ran, what it established, and what action is warranted under whose authority. An examination that finds a discrepancy, or a trial that establishes incompatibility, succeeded. Only a failure to run is retried. Release rule 1 is unchanged (DESIGN §14). |
+| 73 | The operations commission | A focused engineering commission modernizes the Migration Assistant's remit. It inventories and builds the callable operations of decision 71, establishes the shared operation and return conventions, and slims his runbook to what needs judgment. It runs alongside CE-37 and finishes its conventions before CE-38 begins constructing the comparison engine. It takes the next free number, and CE-38 to CE-41 keep theirs. Order: the immediate definition repair, CE-37 with the operations commission alongside, then CE-38 (IMPLEMENTATION). |
+| 74 | Other specialists | The same examination will eventually be applied to every specialist: what each knows how to do, can call directly, still calculates through reasoning, routinely does that ought to be mechanical, and what genuinely needs its judgment. It is not commissioned now. The Migration Assistant is the first example. |
+
 ## Approved engineering plan
 
-The four commissions in [IMPLEMENTATION.md](IMPLEMENTATION.md#the-four-commissions) are approved as the engineering plan, subject to the actual commission numbering and CE-36's final integrated state:
+The commissions in [IMPLEMENTATION.md](IMPLEMENTATION.md#the-four-commissions), with the amendments under decision 67, are approved as the engineering plan, subject to the actual commission numbering and CE-36's final integrated state:
 
-- **CE-37:** commission registry;
-- **CE-38:** coherent corpus;
-- **CE-39:** permanent mechanisms and instruction revision;
-- **CE-40:** transition.
+- **CE-37:** commission registry (Commissions), and revision identity independent of repository location;
+- **CE-38:** coherent corpus, with the comparison engine, final namespaces under the temporary module root, and the organization of the whole body;
+- **CE-39:** permanent mechanisms and instruction revision, with event integration, automatic migration assessment and dispatch, synchronization, the generated edition comparison and the self-report;
+- **CE-40:** transition, with complete accounting against 1.0.1;
+- **CE-41:** unified mathematical source, edition production and activation machinery.
+- **The operations commission** (numbered when opened, alongside CE-37 and before CE-38): callable operations, operation and return conventions, and the Migration Assistant's slimmed remit (decision 73).
+
+A Phase C commission then judges the first post-conversion edition.
 
 **No commission has been issued.**
 
@@ -106,6 +157,8 @@ The four commissions in [IMPLEMENTATION.md](IMPLEMENTATION.md#the-four-commissio
 |---|---|
 | Opening each commission | Its issue and brief |
 | During CE-37, CE-38 and CE-39 | Merging guidance, specialist definitions and infrastructure changes under ENGINEERING.md §5. Any proposed foundation change, and any adoption. |
+| During CE-41 | Moving the mathematics into `Cascade`. Activating the edition arrangements (decision 49), which ends the transition gate. |
+| After the first post-conversion comparison | Any exception to the calculated classification (for example, lost computability). Adoption of the first edition. |
 | Before the switch | Confirmation that readiness has been demonstrated. Activation of the staged instructions, including the account copies of the phase skills. The freeze. |
 | After the mechanical conversion and representative families | The full conversion spend |
 | During conversion | Grouped decisions on consequential losses |
@@ -113,5 +166,6 @@ The four commissions in [IMPLEMENTATION.md](IMPLEMENTATION.md#the-four-commissio
 
 ## Not decided here
 
-- The environment renames in DESIGN §13 remain open and are not part of this work.
+- The environment renames in DESIGN §13 remain open and are not part of this work. So are the two names marked *open* there: whether any CascadeDev repository or path should change, and which Laboratory track ToolBox and Bench denote.
+- Scheduled invocation of the Migration Assistant (decision 61) is left for future consideration.
 - Phase D has entry instructions in the staged guidance, borrowing the Phase A skill's start and stop arrangements until it has a skill of its own. Registration and opening Phase D remain deferred until separately authorized. Removing the card editions must leave ordinary Phase C work and trial isolation operable.

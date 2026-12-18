@@ -1,6 +1,6 @@
 # Migration runbook
 
-<!-- needs: a corpus build and statement-digest comparison across builds, and generated documentation per release (DESIGN §§6, 13) -->
+<!-- needs: a corpus build, the comparison engine with its ledger and residual questions, automatic dispatch, and generated documentation per edition (DESIGN §§6, 13, 14) -->
 
 For [`cascade-migration-assistant`](../agents/cascade-migration-assistant.md), and for anyone doing its work by hand. Each routine below starts from a trigger and ends at a pull request, a deploy, or a list of decisions for the Owner. None of them adopts anything.
 
@@ -21,6 +21,8 @@ For [`cascade-migration-assistant`](../agents/cascade-migration-assistant.md), a
   A withdrawn candidate's number is never reused: `1.0.1-rc.1` was reverted, so the next attempt was `rc.2`. If a change sits between two rows, the naming is a decision for the Owner.
 - **Adoption** is a tag on Cascade plus the change to `active_release` (or to the ordinary build). Both are the Owner's.
 - **The corpus travels with the foundation.** The maintained research corpus is built against the foundation, so every Lean or Mathlib change ports it too. A port that changes no statement digest is a build change. One that changes digests reopens the reviews it touches, and each changed statement is a meaning question for the research.
+- **One comparison engine** (DESIGN §14). Every comparison in this runbook comes from it: between two revisions, two builds, or the last edition and a candidate. It gives each declaration a class (M0 identical, M1 verified migration, M2 equivalent restatement, M3 changed or removed) or an unresolved status with its reason, and the composed migration map σ. Never assemble a comparison by hand where the engine gives it. A changed digest is not a demonstrated change of meaning, and an unresolved item is neither preservation nor loss.
+- **Until the edition arrangements are activated**, every routine below keeps the existing Owner authority boundary: a change to adopted mathematics goes through a candidate. After activation, such a change is an ordinary change to the current mathematics, and an edition is a tag of `main` (Routine 9).
 - **The frozen inherited store** (cards and subject accounts frozen at the transition) is recovery and audit material, kept with its dispositions outside the live environment. No routine here ports, sweeps or regenerates it. The Owner drill checks its bundle.
 - **Deploys** go through `ops_deploy` and cover commits merged to `main` only, one at a time, followed by e2e. Read `ops_deploy_log` first, because other agents deploy too.
 
@@ -86,7 +88,8 @@ When unsure, `git diff --stat LIVE..NEW` against `/etc/cascade/DEPLOYED_COMMIT` 
 5. **Evidence**, kept in the branch's `RELEASE_NOTES` or PR body (once the branch is pushed, add the per-kernel native check from Routine 1 step 6 for its ref, quoting each kernel's verdict line and the export digest):
    - the final `RELEASE_CHECK.json` (head, Lean tree digest, toolchain, Mathlib revision, failed modules: none, Audit lines, axioms);
    - **axioms before and after**, for every declaration that has them;
-   - **statement comparison** of every declaration against the base, by elaborated type, not by text. Each difference is listed and goes to `cascade-critic` with the two statements;
+   - **the engine's comparison** of every declaration against the base: classes, σ, axioms, computability, attributes and coverage. Each M2, M3 or unresolved item is listed and goes to `cascade-critic` with the two statements and the evidence;
+   - **the proposed number**, calculated from the comparison against the last edition: patch, minor or major as DESIGN §14 defines them. While anything is unresolved, give the lower bound and no number;
    - **native checks** where Cascade has them (`NATIVE/LEAN/tests`, benchmarks), and any computability change shown with what evaluates differently;
    - the new `NATIVE_MANIFEST.sha256` digest.
 6. **Publish.** `release_publish` with a message naming the version and what changed (it needs the `release` permission; without it, stop and ask the Owner, as for any missing permission). Open the PR to Cascade from the compare link, and update the Cascade README's release table row in the same branch. Don't merge it.
@@ -103,7 +106,7 @@ Only with a ruling quoted from the Owner. Then:
 1. **Pointer PR.** One branch, `adopt/<version>`, holding the `active_release` line and the release's `ordinary_build` (or only `ordinary_build`, for a build adoption), the release's `status: adopted`, the previous release's `status: superseded` with `superseded_by: <version>`, a `cascade.transition` block (`from`, `to`, `opened`, `deployer`, `commission`, and `open`: each kind of thing still on the old release, e.g. the corpus, pinned workspaces, library bridges, generated documentation, lessons). `deployer` names the one session or connection that deploys while the move is open; no one else deploys until the block is deleted, unless the Owner changes the field (#191). `commission` is the one engineering commission (`CE-nn`) opened for the move. Every sweep write that needs a commission goes under it, and it is stopped when the block is deleted (#190) and its receipt (`COMMISSIONS/<id>/ADOPTION.md`, or the ruling quoted in the PR). Run `scripts/foundation.py check --all` and `scripts/cascade_versions.py` and paste both outputs. The Owner merges it. Tagging Cascade is his too.
 2. **Deploy** the merged commit with steps 50 52 55 60 67 (and 40/45 if the toolchain is new), then e2e. Confirm with `get_active_foundation` and `lab_status` that the server reports the new release and build as ordinary. **e2e `deps` fixtures:** its known-answer fixtures (`CascadeServer/tests/deps_check.py`) name declarations of the adopted releases. Before this e2e, confirm each fixture's declarations still exist with the same meaning in the new release (`search_theorems`, `inspect_definition`), and rename or replace them in a PR if they don't. Step 55 builds the new build's reference index, and `deps` compares it with the probe on every verified build.
 3. **Follow-through.** Prepare each item and report it. Don't adjudicate any of them:
-   - **Corpus port.** Do this first, so specialists rarely meet stale files. Build the corpus on the new ordinary build in a workspace named `sweep-<version>-<n>` and compare every statement digest with the old build's. If every module compiles and no digest changed, the port is a build change and nothing further is owed. Otherwise sort each module into one of four groups:
+   - **Corpus port.** Do this first, so specialists rarely meet stale files. Build the corpus on the new ordinary build in a workspace named `sweep-<version>-<n>` and compare it with the old build's using the engine. Workspaces receive the composed σ as a synchronization plan, which their investigators apply. If every module compiles and no digest changed, the port is a build change and nothing further is owed. Otherwise sort each module into one of four groups:
      - **compiles unchanged** — nothing to do;
      - **mechanical port** — renamed or moved lemmas, names a consolidation retired (ported to the surviving name its migration record gives), elaboration or tactic changes, or `noncomputable` where the release itself made that change. Port these to the repair standards: genuine, minimal, all at once, no aliases, statement digests unchanged, shown by comparison;
      - **meaning question** — the new release changed a definition or statement the module uses, so a digest changes and the result may now mean something else. Don't port these. List each with the declarations involved and the reviews now outrun, for the lead or the Owner to treat as research;
@@ -157,7 +160,7 @@ Weekly by timer, and on demand with `ops_backup_drill` (then `ops_status`). Run 
 
 ## Routine 6: watching upstream
 
-A weekly scheduled task compares the newest stable Lean release and its Mathlib tag with the toolchains in `VERSIONS.json`. When it finds a newer pair, it carries out Routine 1 steps 1–2 up to the registry PR and reports. It deploys nothing until the Owner merges. Release candidates (`-rc`) are noted but not trialled.
+A weekly scheduled task compares the newest stable Lean release and its Mathlib tag with the toolchains in `VERSIONS.json`. When it finds a newer pair, it emits the toolchain event (DESIGN §14): the trial build and the engine's comparison run mechanically, and every class should be M0. Mathlib's deprecations are mapped to renames. Residual questions reach the engineering session's start, which dispatches this assistant (Routine 8). It also carries out Routine 1 steps 1–2 up to the registry PR and reports. It deploys nothing until the Owner merges. Release candidates (`-rc`) are noted but not trialled.
 
 ## Routine 7: reconciling
 
@@ -170,3 +173,24 @@ Run this when anything looks off, and before and after every migration:
 - `ops_reconcile` only when the Owner asks about the register migration.
 
 Report what disagrees, with the smallest change that would bring the pieces back into agreement. Make the change only if it is ordinary engineering. If it touches anything listed as the Owner's, it goes to him.
+
+## Routine 8: a residual question packet
+
+The session machinery dispatches you automatically when the engine finds a question of your kind that it can't settle (DESIGN §14): why something no longer compiles or executes, whether it can be carried into the next edition, lost computability, or an operational consumer. Questions about names and successors, equivalence, preservation or dependent reasoning go to the Lexicographer, Formalizer, Critic or Architect. Return any that reach you as referrals. You arrive with a packet: the comparison record, the declarations involved, the ledger entries, the consumers the dispatcher can read, the question's kind and your bounded assignment. Work under the dispatcher's commission and participant, and only in its workspace. Being dispatched confers no engineering authority. Name deploys, registry changes and publishing as warranted actions; don't perform them.
+
+1. **Classify** what the engine couldn't. A proposed mapping can be verified as M1 with the migration tool's `verify`. A restatement can be connected to its original by an equivalence that already exists, as M2. Otherwise the item is M3, or stays unresolved with a sharper reason.
+2. **Propose the migration** where it is mechanical once classified: a σ for the dispatcher's workspace, run through the migration tool and verified. Don't apply it to `main` yourself. Your revision goes through the same integration check as anyone's.
+3. **Refer** what needs mathematical judgment, such as whether a restatement preserves what consumers use, or whether a reuse was intended: to the investigator, `cascade-critic` or Phase C, with the evidence.
+4. **Return one structured resolution** (see your definition's Return), keeping apart whether you could run, what you established, and what action is warranted under whose authority. **Record the resolution kind** from the short vocabulary the self-report uses, extended when none fits: for example *mapping verified*, *existing equivalence found*, *reuse confirmed*, *referred for judgment*. These are what let the environment notice an obstruction that keeps being resolved the same way, which may be an operation worth implementing.
+
+Your answer attaches to the question's key. While its evidence is unchanged, it is never raised again.
+
+## Routine 9: preparing an edition (after activation)
+
+When Phase C recommends an edition and Will has authorized preparation, the edition machinery invokes you.
+
+1. Branch the candidate from `main` at the selected revision, with the edition manifest. Lake builds its roots alone to check closure, including any exceptional exclusion Phase C recommended.
+2. Build and check it as Routine 2 steps 3–8 describe: release check, kernels, runtime bundle and registration.
+3. Produce the comparison against the last edition, the migration package (σ composed from the ledgers, with the classes) and the calculated number. Refuse to number while anything is unresolved.
+4. Bring the candidate, its evidence and the number to Phase C and Will. Will adopts. Routine 3 follows adoption.
+
