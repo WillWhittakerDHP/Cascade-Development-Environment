@@ -6,9 +6,11 @@ Phase D works an actual inquiry: a situation, a person who needs an answer, and 
 
 ## A D commission
 
-The brief gives the situation, the question someone needs answered, the decision it serves and what an error would cost, with any cases, declarations or earlier commissions that bear on it. The lead works like any lead: on the research server, in the commission's own workspaces and corpus revision, reading the corpus and foundation through search and the generated views. The start and stop arrangements of the [Phase A skill](../.claude/skills/phase-a-investigator/SKILL.md) (commission identity, `commission_status`, compaction) apply until D has its own. <!-- needs: registration of Phase D commissions and a Phase D lead skill; case-bank entries citing declarations by name and digest, with exposure shown in the generated application view (DESIGN §§3, 5, 10) -->
+Opening D is a separate decision for Will. The following describes its intended use once the registry and session support are available.
 
-A D commission may produce an answer at its actual scope, explained to Will; applications recorded in the case bank, citing the declarations whose hypotheses state the modelling premises; new mathematics only where the work contributes distinct mathematical content; new cases; new mathematics; and "not yet recordable", with what blocks it. Any of these can be the whole result.
+The brief gives the situation, the question someone needs answered, the decision it serves and what an error would cost, with any cases, declarations or earlier commissions that bear on it. The lead works like any lead: on the research server, in the commission's own workspaces and corpus revision, reading the corpus and foundation through search and the generated views. The start and stop arrangements of the [Phase A skill](../.claude/skills/phase-a-investigator/SKILL.md) (commission identity, `commission_status`, compaction) apply until D has its own. <!-- needs: when D is authorized, registration, numbering and start/stop support using Phase A until D has its own skill; case-bank entries citing declarations by name and digest, with exposure shown in the generated application view (DESIGN §§3, 5, 10) -->
+
+A D commission may produce an answer at its actual scope, explained to Will; applications recorded in the case bank, citing the declarations whose hypotheses state the modelling premises; new mathematics only where the work contributes distinct mathematical content; new cases; and "not yet recordable", with what blocks it. Any of these can be the whole result.
 
 The situation itself may already be a case. If not, it can become one (`bank_add`, or the banker's CURATE mode), and it is then exposed for every application built from it. Cases read to think with (`bank_find`, `bank_open`) are exposed for you too. A claim about a class of situations is tested on families it has not touched: seal it and draw independently (the banker's EXAMINE).
 
@@ -30,9 +32,9 @@ Case exposure and independence are unchanged. A case read, opened or used to bui
 
 ## Working an inquiry
 
-The [worked inquiry](../CascadeServer/proposals/mathematical-memory/DESIGN.md#2-a-worked-inquiry) shows the pattern: a shower, a ceiling stain, a brief unloaded test. Each part of the answer comes from somewhere specific. An exclusion is a theorem with detection as an explicit hypothesis. "A loaded leak remains possible" is a limit with its witness. What falls when a ground is withdrawn is computed from the actual dependencies. That this shower satisfies the hypotheses is an application and its case.
+The [worked inquiry](../CascadeServer/proposals/mathematical-memory/DESIGN.md#2-a-worked-inquiry) shows the pattern: a shower, a ceiling stain, a brief unloaded test. Each part of the answer comes from somewhere specific. An exclusion is a theorem with detection as an explicit hypothesis. "A loaded leak remains possible" is a limit with its witness. Losing a proof route leaves the conclusion open to other support. Check independent grounds and the hypotheses of the survival criterion before inferring that the conclusion falls. That this shower satisfies the hypotheses is an application and its case.
 
-Varying one factor at a time, where it can change the reasoning, is a useful test of an answer: a narrower question, a new observation, a withdrawn ground, an additional source, an instrument with a threshold, a different decision. Where a variation cannot be answered from maintained sources, the generated view names the missing statement or premise, and that gap is a finding. Do not fill it with prose.
+Varying one factor at a time, where it can change the reasoning, is a useful test of an answer: a narrower question, a new observation, a withdrawn ground, an additional source, an instrument with a threshold, a different decision. Where a variation cannot be answered from maintained sources, identify the missing premise or result where possible. Explain when the new question calls for a change of model. Do not fill it with prose.
 
 ## Discoveries
 

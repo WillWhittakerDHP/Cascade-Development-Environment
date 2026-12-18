@@ -8,7 +8,7 @@
 
 Start with [README.md](README.md), the advice for the phase, and the particular commission supplied in the launch prompt. Follow the sources and tools that help the investigation. Phase advice supports independent mathematical judgment; the commission contains the questions.
 
-Choose research methods on their merits and explore freely while conclusions remain provisional. A purely mathematical question is settled mathematically; a claim about the world needs independent case-bank draws and substantive independent review ([conclusions and resolution](GUIDANCE/README.md#conclusions-and-resolution)). Access, protected evidence and editing authority follow the applicable server and specialist instructions.
+Choose research methods on their merits and explore freely while conclusions remain provisional. A purely mathematical question is settled mathematically. Evidence for a particular premise comes from the situation. Model adequacy across a class requires independent draws and substantive independent review ([conclusions and resolution](GUIDANCE/README.md#conclusions-and-resolution)). Access, protected evidence and editing authority follow the applicable server and specialist instructions.
 
 Read the registered brief with `commission_status`. Ordinary mathematics, including Lean and corpus edits, runs on the [research server](GUIDANCE/ENVIRONMENT.md). For continuations recover the existing work from its server locations and source pins. Fresh sessions can load newer agent definitions; check which tools the lead and dispatched specialists actually see.
 

@@ -42,7 +42,6 @@ Will accepted the assessment of the proposal *Continuous Mathematical Consolidat
 | 18 | Archivist | The Archivist uses the same tools for its particular assignments and acquires no general consolidation remit. |
 | 19 | Lexicographer | The Lexicographer's charter widens to the vocabulary of formalized mathematics: names of declarations, namespaces and modules, and the glosses, kept to one current vocabulary, mechanically discoverable and repairable. It does not extend to stabilizing every interpretation during investigation. |
 | 20 | Where it lives | The permanent mechanisms and specialist responsibilities are written into the guidance and tool documentation that outlive the commissions, not only into commission briefs. |
-
 | 21 | Commission labels | Once CE-38 has completed the reorganization, the corpus integrity check refuses a commission label in any module path or namespace of the canonical corpus. Labels are the registered commission IDs in any spelling, not broad naming heuristics. Commission workspaces and revisions are not checked. Commission numbers identify episodes in the development of the mathematics, not elements of its structure, so there is no reason to permit their reintroduction (DESIGN §6). |
 
 Implementation stays proportionate. It reuses the CE-36 machinery, and testing and expense stay reasonable.
@@ -77,6 +76,19 @@ Will settled these on 17 December, generalizing decision 33. They reduce CE-38 a
 | 36 | Specializations and settled `Wanted` | Maintained theorems are not manufactured to expose consequences mechanically obtainable from existing declarations. Settling a `Wanted` doesn't call for specialized copies of conditional theorems. Where a hypothesis has become unnecessary, the theorem is consolidated, the hypothesis discharged and its consumers migrated, rather than keeping both formulations (DESIGN §9). |
 | 37 | Provenance across change | For a case-derived construction, the case's identity and empirical details stay in the bank, and Lean keeps only the necessary abstraction. Provenance and exposure follow renames and consolidation through the survivor mapping. Changed mathematics never inherits earlier validation: reviews, examinations and conclusions stand at the digest they examined. |
 
+## Preservation and use
+
+The coherence review clarified how the existing decisions apply during implementation. These checks belong to the four commissions below.
+
+| # | Decision | Settled |
+|---|---|---|
+| 38 | Recover the original use | Carry verified renames, translations and instantiations through one resolver. A survivor name alone cannot establish identity. Preserve exposure across changes and keep validation at the evidence it examined. |
+| 39 | Preserve reasoning | Account for every deletion. Use different proof dependencies as leads to valuable independent arguments. Losing one proof route does not establish loss of the conclusion. |
+| 40 | Recover mixed material | Apply the per-part dispositions to subject accounts, objections and inherited Lean commentary as well as cards. Recover substantive arguments and open questions before removing their old homes. |
+| 41 | Demonstrate usefulness | Use the existing ordinary-language questions to demonstrate discovery of adjacent mathematics. Use the existing fresh-reader checks to vary the question, observation, grounds and possibilities. An accurately identified limit of the model is a meaningful result. |
+
+The [implementation plan](IMPLEMENTATION.md) assigns these checks. Consolidation tools generate the migration evidence. Specialists supply judgment where it matters. No new reporting or testing programme follows.
+
 ## Approved engineering plan
 
 The four commissions in [IMPLEMENTATION.md](IMPLEMENTATION.md#the-four-commissions) are approved as the engineering plan, subject to the actual commission numbering and CE-36's final integrated state:
@@ -102,4 +114,4 @@ The four commissions in [IMPLEMENTATION.md](IMPLEMENTATION.md#the-four-commissio
 ## Not decided here
 
 - The environment renames in DESIGN §13 remain open and are not part of this work.
-- Phase D has entry instructions in the staged guidance, borrowing the Phase A skill's start and stop arrangements until it has a skill of its own. Opening Phase D is a separate decision.
+- Phase D has entry instructions in the staged guidance, borrowing the Phase A skill's start and stop arrangements until it has a skill of its own. Registration and opening Phase D remain deferred until separately authorized. Removing the card editions must leave ordinary Phase C work and trial isolation operable.

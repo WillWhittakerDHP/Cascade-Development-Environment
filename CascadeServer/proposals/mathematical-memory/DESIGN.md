@@ -14,7 +14,7 @@
 
 External stores reference and contextualize the mathematics. They don't generate duplicate mathematics. Generated views expose relationships. They don't create maintained material to represent them. Useful corollaries and specialized formulations remain good library design when they give real mathematical utility, such as a form callers need or a statement a reader would look for. The aim is to remove duplication, not to forbid them.
 
-References by name and digest follow renames and consolidation through the survivor mapping when they are read, so provenance and exposure are never lost. Earlier validation is never inherited by changed mathematics. A review, an examination or a conclusion stands at the statement digest it examined, and where the digest has changed it is shown as resting on the earlier mathematics.
+The shared resolver follows a citation from its original name and digest through the verified migrations in §12. A generalization can require specific arguments to recover the original result. Provenance and exposure follow that link even when validation cannot. Earlier validation is never inherited by changed mathematics. A review, an examination or a conclusion stands at the statement digest it examined, and where the digest has changed it is shown as resting on the earlier mathematics.
 
 This is the working design for a research system whose maintained object is the mathematics itself. An investigator should be able to take an actual situation, identify what the evidence warrants, choose a useful next inquiry, and revise the answer when its grounds change. A successor should be able to repeat the reasoning and explain its limits.
 
@@ -54,7 +54,7 @@ No authored account sits between the inquiry and its grounds. Each part of the a
 | Ruling out an explanation, given guaranteed detection | A theorem about exclusion over the admitted situations (`Cascade.Support.Excludes`), with detection as an explicit hypothesis | The statement, its hypotheses, and what it rests on |
 | "A loaded leak remains possible" | A limit: a witness that satisfies every premise of the unloaded test and still leaks under load | The witness and the hypothesis it shows cannot be dropped |
 | "Merely likely" detection keeps the inference qualified | A limit on the strict form without the guarantee, and a separate result for the qualified form, if one exists | Both statements side by side, generated |
-| Which conclusions fall when visibility is withdrawn | The survival criterion (`survives_of_ground`, `mem_iff_ground_sub`), computed over the actual grounds | What falls and what stands, generated from dependencies |
+| Which conclusions fall when visibility is withdrawn | A surviving sufficient ground under upward closure (`survives_of_ground`). The converse also needs minimal-ground completeness (`mem_iff_ground_sub`) | Which grounds survive, and whether the available criterion decides the result |
 | That this shower, this test and this observer satisfy those hypotheses | The case bank: the situation, its evidence, and its entry citing the declarations whose hypotheses state the modelling premises | The case, its evidence for each premise and its exposure, kept apart from the theorems |
 | The decision the answer serves and the cost of error | The commission or the person asking | Not maintained mathematics |
 
@@ -71,7 +71,9 @@ Vary one factor at a time where it can change the reasoning. Each variation is a
 | Give the instrument a detection threshold | Preserve the raw reading. Recompute whether a negative reading allows smaller quantities. | The four readings and the licence for passing between them (§3) |
 | Change the decision from a follow-up to removing tile | Reassess how much localization the action requires. The same evidence and model warrant the same factual conclusions. | Unchanged theorems; a different question resolved |
 
-Where a row cannot be answered from maintained sources, the generated view says so, and names the missing statement or premise. It never fills the gap with prose.
+A proof dependency shows one route. Losing that route leaves open whether another ground suffices. Show the surviving support, or the result and completeness assumptions that justify ruling out every support. Where the sources stop, the view exposes the known gap and the investigator explains what remains open.
+
+The present `Corpus.Withdrawal.Stain` is a finite model. `withdraw_nextDay` separates retaining one particular answer from retaining some answer. Adding a loaded observation, changing the meter's interpretation or admitting simultaneous sources may require a different model. A reader who can identify that boundary has recovered something important.
 
 ### Three distinct failures
 
@@ -140,7 +142,7 @@ Nothing else needs authoring. A theorem's meaning is its statement. Its reading 
 
 **Modelling correspondence admits mathematical treatment, up to a point.** Three parts of it are mathematics:
 
-- **Premises as hypotheses.** Each modelling premise becomes an explicit hypothesis of an application. Whether the hypothesis holds of the house is evidence, and the case bank holds it.
+- **Premises as hypotheses.** Each modelling premise appears in the mathematical statement or model definition. The bank entry identifies the premises used in a particular application. Whether the hypothesis holds of the house is evidence, and the case bank holds it.
 - **Robustness under refinement.** Re-grain availability, the test you already use that what we model is real, is a theorem about a family of models: a conclusion is robust when it holds of every refinement compatible with the premises. Robustness, and its limits, are proved, not asserted.
 - **Correspondence between models.** A coarse model is justified relative to a richer one by a map that commutes with the questions asked. Proving that commutation is mathematics.
 
@@ -150,7 +152,7 @@ What remains outside is adequacy to the world: that the richer model, or the pre
 
 Applying existing mathematics to another case is not new mathematics because the case differs, so it adds nothing to Lean. New declarations are warranted only by distinct mathematical content, such as a construction, a theorem nobody has stated, or a model whose properties have to be proved. Such content is written as mathematics, generally enough to be reused, with no reference to the case that prompted it. If it was built from a case, the bank records that, which is the existing exposure rule for a witness built from a case. Lean keeps only the mathematically necessary abstraction. The case's identity, its particular values and its empirical details stay in the bank. A per-case restatement of an existing theorem is a duplicate, and consolidation removes it.
 
-Bank entries cite a declaration by name and digest, and nothing rewrites them. A renamed or merged declaration resolves through the consolidation index's survivor mapping when the entry is read. A changed statement digest shows the entry as citing mathematics that has since changed, just as a review is shown as outrun. Generated views show the relationship in both directions: a case's mathematics from the bank entry, and a declaration's applications by an access-controlled query of the bank. The reverse direction is computed at read time, so no second reference is maintained. Applications show which premises are hypotheses and which case supplies them. Robustness results show which refinements they quantify over. Nothing a generated view displays turns a consequence of a model into a claim about its adequacy.
+Bank entries cite a declaration by name and digest, and nothing rewrites them. Lookup, exposure and draw eligibility use the same resolver (§12), including for historical card references. An ambiguous match stays visible as unresolved and never makes a previously exposed family independent. A changed statement digest shows the entry as citing mathematics that has since changed, just as a review is shown as outrun. Generated views show the relationship in both directions: a case's mathematics from the bank entry, and a declaration's applications by an access-controlled query of the bank. The reverse direction is computed at read time, so no second reference is maintained. Applications show which premises are hypotheses and which case supplies them. Robustness results show which refinements they quantify over. Nothing a generated view displays turns a consequence of a model into a claim about its adequacy.
 
 ### Homes and organization
 
@@ -205,7 +207,7 @@ Searching helps someone who knows what to look for. Orientation gives the broade
 | 3 · Declaration | The declaration view (statement, standing, hypotheses including assumed `Wanted`, dependencies, users, limits, reviews at the current digest, applications as below) | `inspect_definition` |
 | 4 · Lean | Source, proofs, detailed dependencies, verification | `source_read`, `trace_dependencies`, `inspect_proof_goals`, `lean_check` |
 
-**Everything shown is extracted.** Central constructions are the definitions most referred to within a development. Links are compiled dependency edges between developments, counted. Headline statements are chosen by use, not by anyone's opinion. Standing (definition, theorem, conditional on named `Wanted`, limit with its witness, open) and hypotheses are shown wherever a statement is. Declarations in non-mathematical roles (clients, controls, tests, benchmarks, operations code) are counted in one line, not listed. Every rendering states its population, revision, build and currency (§6), and how much it left out.
+**Everything shown is extracted.** Central constructions are the definitions most referred to within a development. Links are compiled dependency edges between developments, counted. Headline statements are chosen by use, not by anyone's opinion. Standing (definition, theorem, conditional on named `Wanted`, limit with its witness, open) and hypotheses are shown wherever a statement is. Declarations in non-mathematical roles (clients, controls, tests, benchmarks, operations code) are counted in one line, not listed. A declaration view gives the exact statement and hypotheses without loading the proof. Every rendering states its population, revision, build and currency (§6), and how much it left out.
 
 **Sizes are set by measurement.** Estimates from the current index and the two maintained subjects put the compact landscape at about 3,000–5,000 tokens and the extended landscape at about 8,000–15,000. The default development view is budgeted at about 8,000 tokens, against roughly 25,000 for today's full withdrawal view. These are estimates. CE-39 generates both landscapes and representative development views on the reorganized corpus, measures them, and sets the budgets and what is delivered automatically from those measurements.
 
@@ -230,7 +232,7 @@ Nobody is required to read, use or acknowledge any of it.
 
 Will chooses the phenomenon, intended use, resource limits and consequential tradeoffs. The lead keeps the question in view and decides how much investigation it warrants. Investigators think, speculate and write freely. The environment remembers their mathematics. No investigator maintains an explanatory account.
 
-| Phase | Responsibility | What it leaves in the corpus |
+| Phase | Responsibility | Where the work goes |
 | --- | --- | --- |
 | A · Accumulation | Speculate, experiment, question a formulation, pursue an analogy, find that something cannot yet be stated | Whatever mathematics it established or precisely stated, through a corpus revision. Everything else stays in the return. |
 | B · Batching | Reconcile and compose mathematics against the existing corpus. Compare rival constructions and establish the content of proposed distinctions. | Developed results, settled rivals, limits and witnesses at their homes |
@@ -295,7 +297,7 @@ Each of these exists because a specific failure cannot otherwise be prevented, a
 
 | Check | Failure it prevents | Why existing mechanisms are not enough |
 | --- | --- | --- |
-| The corpus refuses `sorry`, non-standard axioms and a declaration with two homes (already `memory.py check`) | An unproved claim used as established; a duplicate with drifting copies | A reviewer cannot see transitive `sorry` |
+| The whole corpus refuses transitive `sorry`, axioms outside the standard three and duplicate homes (CE-38 extends `memory.py check`) | An unproved claim used as established; a duplicate with drifting copies | A reviewer cannot see transitive `sorry` |
 | Reference views are regenerated and compared | Generated text edited into a second source | Nothing else distinguishes an edited view from a generated one |
 | Reviews are keyed to statement, definition-closure and gloss digests | A review carried forward onto changed mathematics | Card and passage versions no longer exist |
 | No module path or namespace in the canonical corpus carries a commission label (in force once CE-38 has completed the reorganization) | Organization by the chronology of discovery creeping back after it was removed | Commission numbers identify episodes in the development of the mathematics, not elements of its structure. Every investigation works under a commission number, so its labels arrive with every contribution. |
@@ -322,6 +324,7 @@ The structural indexes are generated material: the compiled-declaration dump, th
 
   Each generated artifact records the digests of the code and configuration it was produced by, as `META.json` already records its tool hashes. A change to any of them invalidates every artifact that depended on it, which is then regenerated. The order is: affected modules and their dependents, then the dump, families, index, sweep, pattern index, landscape and views. This reuses `tree.py`'s incremental build and `index.py build`. An unchanged input reuses its earlier output.
 - **One stamp.** Every answer carries the corpus revision and foundation build it was generated from, the generation time, and `current`, which is true when that revision is the corpus head, that build is the adopted one, and the generator and configuration digests it was produced by are the deployed ones. When `current` is false, the answer also says why (a refresh is running, or the last refresh failed with its first error) and, where it's known, what has changed since. A specialist establishes currency by reading the answer it already has.
+- **External evidence.** Read reviews, objections and permitted applications against their current stores at query time, or invalidate the affected projections on a store change. Keep the mathematical edition reproducible. Recheck access and exposure at read time even when the edition is unchanged.
 - **Last coherent edition.** A failed refresh leaves the previous index serving, marked stale with the reason, exactly as for views (§4). Nothing is served from a partial refresh as though complete.
 - **No session-start rebuild.** A session never waits for, or triggers, a full reconstruction. `existing` with `file` compares a workspace's own new Lean against the current index, which is how work in progress is checked.
 
@@ -341,11 +344,11 @@ Before risking production data, use [the Owner's copy and key drill](../../RECOV
    - the sweep's open questions, which today are open card questions;
    - the case bank's `claim_record`, which today names a card.
 
-   The first is a prerequisite for everything. The others are re-sourced from the corpus. Historical bank entries keep their card identifiers, which stay readable through the recovery map.
+   Commission identity and preservation must survive the move, including the coverage of earlier returns and the detection of later writes. Keep C and trial routing isolated while replacing card editions with corpus revisions. The other consumers are re-sourced from the corpus. Historical bank entries keep their card identifiers, which stay readable through the recovery map.
 2. **The environment uses them.** Investigators, specialists, the commissioning companion, return contracts and tools are changed together, after every consumer listed in step 1 has moved off the cards. From then on there is no period in which anyone maintains the same mathematics in two places. A new result goes to the corpus, never to a card.
 
    **Readiness.** Before the switch, someone working only in the replacement environment can:
-   1. find an existing result without knowing its name;
+   1. find an existing result without knowing its name and follow a link to a useful adjacent result or limit, explaining what difference it makes;
    2. develop a new construction or theorem;
    3. record a precisely stated open question;
    4. discover and examine a relevant counterexample;
@@ -382,7 +385,7 @@ These are separate facets of a declaration. Each is computed from evidence. None
 | **Object** | Definition, structure, inductive, class, instance, theorem, `Wanted` | The compiled environment |
 | **Established** | Proved (no `sorry`, standard axioms), stated but open, refuted | Axioms and `sorry` in the compiled proof; resolution theorems for a `Wanted` |
 | **Assumes** | Explicit hypotheses, open statements assumed by name, transitive dependence on open statements | Statement and proof references |
-| **Role** | Characterization (iff), equivalence, specialization of a named result, limit, separation, witness, obstruction, application, bridge | Statement shape, plus the structural finder's comparisons with other statements |
+| **Role** | Characterization (iff), equivalence, specialization of a named result, limit, separation, witness, obstruction, substantive bridge | Statement shape, plus the structural finder's comparisons with other statements |
 | **Standing** | Adopted (in a release), corpus, experimental. Reviews at the current digest. For a declaration that bank entries cite: their count, and, under the bank's rules for the reader, the cases' exposure and examinations. | Release manifests, corpus location, the review store, the case-bank ledger |
 
 A proved limit is an established theorem whose role is limit. A conditional theorem is established, and assumes an open statement. Its use in a particular situation needs the statement settled or the hypothesis otherwise supplied.
@@ -425,7 +428,7 @@ A review records a reader's judgment of a declaration, or of a set of them, with
 | A particular situation satisfies the modelling premises | Evidence about that situation |
 | An implementation executes the mathematics | Implementation verification in the Laboratory |
 
-A purely mathematical question is resolved mathematically. Case-bank draws are not a prerequisite for a mathematical proposition, or for a question whose whole content is formal. Claims about the world keep every existing protection: independence, exposure, sealed examination, contrary evidence, scope and substantive review. A theorem about the consequences of modelling premises does not show that the premises hold. A model's failure to represent a situation does not invalidate a valid theorem. A question that mixes these concerns is resolved part by part, on each part's own grounds, and whatever remains unsettled is shown as open. The record of a conclusion about the world attaches to the declarations it concerns (usually an application) and to the case ledger, not to a card. The staged investigator guidance states it once, in `staged/GUIDANCE/README.md` (conclusions and resolution), which replaces the live section at the switch.
+A purely mathematical question is resolved mathematically. Case-bank draws are not a prerequisite for a mathematical proposition, or for a question whose whole content is formal. Claims about the world keep every existing protection: independence, exposure, sealed examination, contrary evidence, scope and substantive review. A theorem about the consequences of modelling premises does not show that the premises hold. A model's failure to represent a situation does not invalidate a valid theorem. A question that mixes these concerns is resolved part by part, on each part's own grounds, and whatever remains unsettled is shown as open. The bank ledger holds each conclusion with the application that cites the relevant declarations. The staged investigator guidance states it once, in `staged/GUIDANCE/README.md` (conclusions and resolution), which replaces the live section at the switch.
 
 This is a deliberate refinement of the earlier rule, which required draws and review for every research conclusion, including formal ones. Will authorized it on 17 December 2026. Case exposure, independence and the rule that a case used to build a witness can never be independent evidence for it survive unchanged. Building an application or a witness from a case records that exposure in the bank, against the case and the declaration, whether during conversion or in ordinary work. Conclusions about the world are recorded in the bank's ledger, with the sealed examination and draws that support them, against the bank entry that cites the declarations at their digests. There is no separate conclusion store.
 
@@ -437,11 +440,11 @@ A counterexample is mathematics. It is discoverable from the result whose scope 
 | --- | --- |
 | Which assertions does a construction defeat? | Limit theorems whose proof or statement uses it. Each limit's conclusion is a negated or separating statement. |
 | Which distinctions does it separate? | Limits of the form `∃ w, P w ∧ ¬ Q w`, or equal on one invariant and different on another |
-| Which hypotheses does it show cannot be removed? | The structural finder matches a limit's negated statement against theorems that have the same statement with one more hypothesis. The match names the theorem and the hypothesis. |
+| Which hypotheses does it show cannot be removed? | The structural finder matches a limit's negated statement against theorems that have the same statement with one more hypothesis. The proposed match names the theorem and the hypothesis. Only a checked correspondence warrants the claim that the hypothesis is needed. |
 | Which other witnesses exhibit the same obstruction? | Limits that defeat the same hypothesis of the same family of statements, or whose witnesses fail the same property used in their proofs |
 | Which general results account for those failures? | Obstruction theorems that the limits' proofs depend on, or of which they are instances |
 
-The scope view of a theorem lists the limits on each of its hypotheses, whatever their modules. The view of a witness lists everything it defeats or separates. Grouping limits by the hypothesis they defeat proposes candidate obstructions as leads. A lead is not a finding.
+The scope view of a theorem separates established limits on each hypothesis from proposed matches, whatever their modules. The view of a witness lists everything it defeats or separates. Grouping limits by the hypothesis they defeat proposes candidate obstructions as leads. A lead is not a finding.
 
 **Consolidation, not manufacture.** Where a construction already serves, no separate witness definition is required. Copies of the same witness are consolidated like any duplicate definition. When existing limits already rest on, or are instances of, a common obstruction, consolidation makes that visible: it migrates the limits to corollaries of the common result and deletes the copies. Nobody proves a general obstruction theorem merely to complete a classification. Nor does anyone maintain a specialized theorem merely to expose a consequence obtainable mechanically from existing declarations. A substantial new obstruction theory is a separate commission.
 
@@ -469,12 +472,12 @@ Apply this rule across the recoverable Lean population, including foundation, co
 
 ### Permanent mechanisms
 
-The CE-36 tools are kept as the permanent machinery of consolidation, extended with what continuous use needs. All of them read the one current population (§4) and are kept current by the infrastructure (§6).
+The CE-36 tools are kept as the permanent machinery of consolidation, extended with what continuous use needs. Use CE-36's callable consolidation routine for planning, applying and checking supported changes. Extend it with rename and relocation. One Lab migration tool exposes that routine. Its default plan is read-only. Canonical queries read the one current population (§4), refreshed by the infrastructure (§6).
 
 | Capability | Built from | Callable as |
 | --- | --- | --- |
 | **Does this already exist?** By name, by file being written, by family; residuals; coverage | `consolidation/existing.py` | A first-class Lab tool `existing`, read-only. Answers are unchanged from the script's. `python_script` keeps working. |
-| **Merge a family** under one survivor, with callers migrated | `migrate.py plan`, `run`, `verify` | A Lab tool that takes a workspace, commission and participant, writes only in that workspace's revision, and returns the plan, ledger entry and verification |
+| **Merge a family** under one survivor, with callers migrated | CE-36's consolidation routine over `migrate.py` | A Lab tool that takes a workspace, commission and participant, writes only in that workspace's revision, and returns the plan, ledger entry and verification |
 | **Rename** declarations and namespaces; **relocate** modules | `migrate.py`, extended with `rename` and `move` | The same tool, with a mapping |
 | **Verify** a migration or rename | `migrate.py verify` and the renaming check below | The same tool, `verify` |
 | **Sweep** and **opening leads** | `sweep.py`, the finder's families, `existing.py residuals` | `sweep_candidates`; the opening leads are delivered with the dispatch (§5) |
@@ -489,7 +492,11 @@ The CE-36 tools are kept as the permanent machinery of consolidation, extended w
 5. checks for residue: it searches the active scope's non-Lean text (Markdown, Python, TOML, JSON, guidance, glosses) for each retired name. It rewrites current references, lists what it can't rewrite, and leaves pins, receipts, returns, released builds and history alone;
 6. writes a ledger entry recording σ, the files changed, the verification result and the residue left.
 
-No alias, `export` shim, forwarding declaration or `deprecated` attribute is left behind. A retired name then answers through `existing`, which gives its successor, as a deleted name does today.
+**Recovering a reference.** Compose verified moves and renames with earlier migrations, preserving the source pin, file, original name and digest where available. A simultaneous swap is one step. For a generalization, retain the checked translation or arguments needed to recover the old use in the migration evidence. A name alone can identify a family while losing the very case that mattered. For example, `A_noPersp` became `A False`. `A True` imposes the condition that was withdrawn.
+
+Distinguish verified identity, a checked translation or instance, and an unresolved correspondence. An ambiguous name, pattern, list of candidates or missing source cannot establish identity. Show unresolved uses for grouped recovery. Do not create a wrapper to preserve an old name. The resolver reads the retained evidence, so deleting a generated index loses no link.
+
+No alias, `export` shim, forwarding declaration or `deprecated` attribute is left behind. For a retired name, `existing` reports the verified correspondence or the unresolved gap.
 
 **Preservation under the intended renaming.** The canonical digest identifies Cascade constants by structure, so it can't distinguish a reference that moved to the intended new name from one that moved to a different constant with the same structure. A rename is therefore verified directly against σ. For every declaration d before the change:
 
@@ -498,7 +505,9 @@ No alias, `export` shim, forwarding declaration or `deprecated` attribute is lef
 - for definitions, abbreviations, instances, structures and inductives, the value, fields and constructors are the same under σ, with generated auxiliaries mapped along with their parents;
 - for theorems, the statement condition above holds, the proof elaborates, and the declaration's axioms are unchanged. Proof terms may differ.
 
-This covers every dependent declaration, because every reference is checked, not only the renamed constants. Module relocation is checked the same way: σ maps module names, and the module-to-declaration assignment must match σ exactly. A merge that changes which constant a statement names is not a rename and keeps the existing check: every surviving declaration's canonical digest is unchanged.
+This covers every dependent declaration, because every reference is checked, not only the renamed constants. Module relocation is checked the same way: σ maps module names, and the module-to-declaration assignment must match σ exactly. For an identity merge, check the complete before and after declaration sets against the intended changes and compare every survivor's canonical digest. Account for each disappearance, including collateral deletions in an otherwise successful build. For a substantive replacement, check the translation at its actual scope, the migrated consumers and their rebuild.
+
+Equal statements can have different proofs. When merging, use materially different proof dependencies as leads to independent grounds, reusable methods or constructions. Keep useful alternatives against the survivor. An incidental proof-term difference requires no examination. The tool produces the migration record from the plan, changes, checks and ledger. The person doing the work supplies the consequential judgments and gaps.
 
 **Tests, proportionately.** A small fixture tree covers renames, a swap, a namespace move, a module move and shadowing by an `open`. Two negative controls must be refused. The first retargets one reference to a different constant with the same structure, which a digest check would pass. The second drops one declaration. Beyond that, the real exercise is the corpus reorganization itself (stage 4).
 
@@ -513,7 +522,7 @@ The stages are dependencies, not a single queue. Independent families proceed co
 3. **Index and compress deductively.** Extend the existing statement-pattern search (`search_theorems` with `match="pattern"` and `"related"`) to the one current population, alongside the structural finder and Mathlib search. Then test whether it finds what a Loogle index of the same population would find. If it does, at acceptable latency, no separate self-index is built. If it doesn't, build the Loogle self-index on the existing Loogle infrastructure. Either way the index is pinned to its revision and build, states its coverage and gaps, and is kept current under §6. The sweep drops generated declarations, instance and underscored binders in its unused-hypothesis kind, and constructions below a size floor (§12, permanent mechanisms). Search for equivalent statements, unnecessary hypotheses, special cases, recurring arguments, shared witnesses and results Mathlib already supplies. Replace supported families with a common result, migrate uses and delete redundant names. Prove a common result only where it effects a supported replacement or resolves a distinction or possible loss.
 4. **Organize the corpus by mathematics.** The rename and relocation mechanisms are built and tested first, and every move below is made with them. Merge the maintained subjects' Lean and the successor tree into one corpus. Derive module homes from the surviving declarations, shared constructions, dependencies and separating witnesses, not from commission or inherited card divisions. Rename module paths and namespaces from commission, recovery and role labels to mathematical names, in batches verified under the renaming, until no module path or namespace in the corpus carries such a label. Distinguish statement dependencies, proof-specific dependencies and mathematical boundaries. Generic shared prerequisites alone do not put two developments in one module.
 
-**Replacement and environment** (concurrent with 2–4 once CE-36's tree is published)
+**Replacement and environment** (registry first, then work can overlap wherever the inputs in IMPLEMENTATION are available)
 
 5. Build the mechanisms of §§4, 6, 9 and 10, and run the demonstration in §6.
 6. Change investigators, specialists, the commissioning companion, return contracts and tools to use them (§7, step 2).
@@ -521,7 +530,7 @@ The stages are dependencies, not a single queue. Independent families proceed co
 **Conversion of the inherited store** (after 4–6)
 
 7. **Freeze and pin** the cards and subject accounts (§7).
-8. **Identify mechanically what is already expressed.** For each record, resolve its cited declarations through CE-36's mapping to survivors. Where a part of a record is carried by surviving declarations at an unchanged digest, or by a migration proved to change only names, that part's disposition is *expressed by* those declarations. No model call is needed. Parts the mapping cannot account for go on to grouping.
+8. **Identify mechanically what is already expressed.** Resolve each citation through the composed migration evidence. A move to a more general declaration needs the original instantiation checked. Use the fidelity tiers below. When verified identity or a checked correspondence establishes that the survivor carries a particular part, mark that part *expressed by* the survivor. No model call is needed. Parts the mapping cannot account for go on to grouping.
 9. **Group the remainder by mathematical meaning.** Use shared cited objects, shared survivors, concept terms and the CE-35 recovery map, so related records are examined once, together.
 10. **Eliminate** duplicate, superseded, vacuous and purely historical material within each group. Disposition: *no successor*, with the reason.
 11. **Extract and formalize** the surviving substantive content against the canonical vocabulary, with independent fidelity examination where meaning was restated (below). Disposition: *extracted as* the new declarations, *routed to* the case bank, Library or Laboratory, or *loss exposed* for decision.
@@ -532,11 +541,11 @@ Run stage 8 read-only against an unfrozen snapshot as early as the mapping allow
 
 ### Dispositions
 
-Every inherited record is accounted for completely. Not every record receives a mathematical successor. A record with mixed content receives a disposition for each part: an eight-page argument may hold a theorem already proved (*expressed by*), a construction worth keeping (*extracted as*), two historical observations (*no successor*), an invalid inference (*no successor*, with the reason) and an unresolved insight (*loss exposed*). Classifying a record as expressed never discards the rest of it.
+Every inherited record is accounted for completely. Include subject accounts, relevant objections and substantive material in inherited Lean commentary, even where no card points to it. Keep any earlier judgment attached to what was actually examined. Preserve open objections and flag uncertain correspondence without giving a new declaration an inherited endorsement. Not every record receives a mathematical successor. A record with mixed content receives a disposition for each part: an eight-page argument may hold a theorem already proved (*expressed by*), a construction worth keeping (*extracted as*), two historical observations (*no successor*), an invalid inference (*no successor*, with the reason) and an unresolved insight (*loss exposed*). Classifying a record as expressed never discards the rest of it.
 
 | Disposition (per part) | Meaning | Evidence |
 | --- | --- | --- |
-| Expressed by | Already carried by surviving declarations | Cited declaration → survivor mapping, digests |
+| Expressed by | Already carried by surviving declarations | Pinned source, verified identity or checked correspondence at the original arguments, digests |
 | Extracted as | New declarations state its surviving content | Declarations, fidelity tier and result |
 | Routed to | Case bank, Library or Laboratory | The receiving record |
 | No successor | Duplicate, superseded, vacuous, purely historical, or exploratory thought that cannot yet be stated | The reason, and the record it duplicates where there is one |
@@ -558,8 +567,8 @@ Nothing is silently discarded because the conclusion was stated. Grouping (stage
 
 | Tier | Situation | Examination |
 | --- | --- | --- |
-| 0 · Identity | Cited Lean survives at an unchanged statement digest, or a migration proved to change only names | Mechanical. Sample a few per family to confirm the record claimed what the Lean states. |
-| 1 · Proved bridge | Restated over canonical vocabulary, with a checked theorem relating the original Lean to the new statement | The bridge is the fidelity evidence, kept with the conversion records against the pinned original, not in the maintained corpus. Sample the record-to-original step. |
+| 0 · Identity | The cited part has verified identity, including its definition closure and arguments, or a verified pure rename | Mechanical. Sample a few per family to confirm the record claimed what the Lean states. |
+| 1 · Proved bridge | Restated over canonical vocabulary, with a checked translation, instance or theorem relating the original Lean to the new statement | Keep the check against the pinned original with the conversion evidence. Reuse an existing checked instantiation where sufficient. Sample the record-to-original step. |
 | 2 · New formulation | Stated from prose with no original Lean | Independent examination of every item |
 | 3 · Changed meaning | Deliberately narrowed, broadened or corrected | Independent examination plus the Critic |
 

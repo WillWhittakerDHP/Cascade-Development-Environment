@@ -56,7 +56,7 @@ The Teacher and Migration assistant retain their separate remits. A release task
 
 Warrant is computed from the compiled environment. A declaration is **established** when its proof has no `sorry` and uses only the standard axioms. A `Wanted` is settled only by an exact proof of its statement, or refuted by a proof of its negation. A proof under extra hypotheses is a conditional result and leaves the `Wanted` open. A proved equivalence between two open statements answers neither. A structural partial match is a lead. There are no grades to choose.
 
-A checked proof establishes its formal statement under its hypotheses. A mathematical question is settled mathematically; a claim about the world needs independent draws and review ([conclusions and resolution](../../GUIDANCE/README.md#conclusions-and-resolution)). See [conclusions and resolution](../../GUIDANCE/README.md#conclusions-and-resolution). A case used to build a witness or an application is never independent evidence for it.
+A checked proof establishes its formal statement under its hypotheses. A mathematical question is settled mathematically. Evidence for a particular premise comes from the situation. Model adequacy across a class requires independent draws and substantive independent review ([conclusions and resolution](../../GUIDANCE/README.md#conclusions-and-resolution)). A case used to build a witness or an application is never independent evidence for it.
 
 Never claim that an unchecked proof transfers. For experimental work give the pinned source, path, foundation and compiler receipt.
 

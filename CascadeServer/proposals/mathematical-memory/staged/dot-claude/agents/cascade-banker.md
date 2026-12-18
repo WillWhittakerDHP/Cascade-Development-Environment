@@ -114,9 +114,9 @@ Never call `bank_retire` or `bank_seal`.
 
 ### Applications and conclusions
 
-Building an application or a witness from a case exposes that case for the claim it helped build, and the exposure is recorded against the case and the declarations its entry cites. No later identity, draw or casebook makes it independent evidence for that claim.
+Building an application or a witness from a case exposes that case for the claim it helped build, and the exposure is recorded against the case and the declarations its entry cites. The bank resolves the original use for exposure and draw eligibility across renames and merges. Neither a new name nor a later draw makes that case independent evidence for the claim.
 
-A checked proof establishes its formal statement under its hypotheses. That a model adequately represents a class of situations is resolved only when independent random case-bank draws and substantive independent review have both examined it at its stated scope; a concluded sealed examination supplies the draws. That a particular situation satisfies the premises rests on evidence about that situation. Neither is needed to establish a purely mathematical proposition ([conclusions and resolution](../../GUIDANCE/README.md#conclusions-and-resolution)). See [conclusions and resolution](../../GUIDANCE/README.md#conclusions-and-resolution). Such a conclusion is recorded in the bank ledger, with the case entry that cites the declarations it concerns. You supply its evidence. You never conclude it.
+A checked proof establishes its formal statement under its hypotheses. That a model adequately represents a class of situations is resolved only when independent random case-bank draws and substantive independent review have both examined it at its stated scope; a concluded sealed examination supplies the draws. That a particular situation satisfies the premises rests on evidence about that situation. Neither is needed to establish a purely mathematical proposition ([conclusions and resolution](../../GUIDANCE/README.md#conclusions-and-resolution)). A conclusion about the world is recorded in the bank ledger with the case entry that cites the declarations it concerns. You supply its evidence. You never conclude it.
 
 ## Authority
 

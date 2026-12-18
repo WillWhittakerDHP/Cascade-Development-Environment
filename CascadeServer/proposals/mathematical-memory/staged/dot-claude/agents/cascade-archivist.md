@@ -83,7 +83,7 @@ Take only the commission and your participant identity, and recover the work fro
 
 #### Evidence of reuse
 
-Use the [unchanged use line](../specialists/RETURN_CONTRACT.md#use-of-an-unchanged-result) when needed. For an avoided duplicate or an answer already available, use these forms with real values, unbulleted, with full declaration names, and PART lines immediately after their question.
+The [unchanged use line](../specialists/RETURN_CONTRACT.md#use-of-an-unchanged-result) is optional. To record a judgment about an avoided duplicate or an answer already available, you may use these forms with real values, unbulleted, with full declaration names, and PART lines immediately after their question.
 
 ```text
 DUPLICATE-AVOIDED: <finding proposed> | covered by <declaration> | scope same

@@ -1,6 +1,6 @@
 # Engineering inventory for the transition to Lean as the sole source
 
-Companion to [DESIGN.md](DESIGN.md). It covers every component that today produces or consumes cards, card relations, card reviews, settlement, subject accounts or views generated from them. It is based on a read-only survey of `main` plus the pending CE-36 guidance, `claude/happy-carson-nd7jlx` (the CE-36 successor tree and consolidation tools), the CE-35 branches and `atlas`, on 17 December 2026. Line numbers refer to `main` at `ab52d6f2`.
+Companion to [DESIGN.md](DESIGN.md). It covers every component that today produces or consumes cards, card relations, card reviews, settlement, subject accounts or views generated from them. It is based on a read-only survey of `main` plus the CE-36 guidance (since merged in #462), `claude/happy-carson-nd7jlx` (the CE-36 successor tree and consolidation tools), the CE-35 branches and `atlas`, on 17 December 2026. Line numbers refer to `main` at `ab52d6f2`.
 
 **R** retain · **A** adapt · **X** replace · **D** delete after the transition (frozen in recovery storage where it holds history)
 
@@ -10,7 +10,7 @@ Companion to [DESIGN.md](DESIGN.md). It covers every component that today produc
 2. **The experimental index takes its work list from cards.** `expindex.cited_units()` reads `/exp_units`, the experimental files cited by cards. Re-source it from the corpus tree and the pinned population.
 3. **The sweep takes its open questions from cards.** `candidates.open_questions()` feeds the `answers_question` kind. Re-source it from `Wanted` constants.
 4. **The bank stores card identifiers in `claim_record`** (`cascade_bank_service.py:53`, events, `/provenance`). The ledger is hash-chained and immutable. New entries name a declaration and its digest, or a case-bank claim. Historical entries stay readable through the recovery map (`former-ids.json` plus CE-36's `mapping.json`).
-5. **CE-36 deletes duplicate declarations, which strands existing citations.** Until the freeze, any view that reads card citations has to resolve them through `mapping.json`.
+5. **CE-36 deletes duplicate declarations, which strands existing citations.** Use the shared resolver with the original pin and path. A reference to a survivor can require a specific instantiation. Preserve ambiguities for conversion.
 6. **Out-of-repo consumers** include:
    - the private memory repository and its working-edition branches;
    - `cascadelab.dev/atlas/` permalinks by memory commit and card;
@@ -22,7 +22,7 @@ Companion to [DESIGN.md](DESIGN.md). It covers every component that today produc
 
 ## Machinery affected by the evidential refinement
 
-Will refined the evidential rule on 17 December 2026 (DESIGN §9; `GUIDANCE/README.md#conclusions-and-resolution` in the staged instructions). A purely mathematical question is resolved mathematically. Draws and independent review are required for claims about the world.
+Will refined the evidential rule on 17 December 2026 (DESIGN §9; `GUIDANCE/README.md#conclusions-and-resolution` in the staged instructions). A purely mathematical question is resolved mathematically. Evidence for a premise in one situation comes from that situation. A claim of model adequacy across a class requires independent draws and substantive independent review.
 
 | Component | Today | Change during implementation |
 |---|---|---|
@@ -47,12 +47,12 @@ Will refined the evidential rule on 17 December 2026 (DESIGN §9; `GUIDANCE/READ
 | `research_settle` | Settlement and conclusions | A proof establishes its formal statement, and the environment computes that. Conclusions (both draws and independent review, unchanged) are recorded in the bank ledger, against the bank entry citing the declarations at their digests, with no separate conclusion store. The existing firm-rule checks (`verified_evidence()`) carry over. | X |
 | `research_review` | Reviews pinned to a card revision | Reviews keyed to statement, definition-closure and gloss digests | X |
 | `research_log`, `research_reuse` | Commit trailers; card reuse | Over the commission store and corpus publish history. Reuse becomes imports of existing declarations by a commission's Lean. | A |
-| `commission_*`, `participant_issue`, `handoff_post`, `return_file`, `return_mark`, `commission_transcript` | Commission registry in the card repository | Its own store and service. The `commission_status` text that says A and B mathematics is "in the current cards" changes. | A (first) |
+| `commission_*`, `participant_issue`, `handoff_post`, `return_file`, `return_mark`, `commission_transcript` | Commission registry in the card repository | An independent store, with a separate service only if needed. The `commission_status` text that says A and B mathematics is "in the current cards" changes. | A (first) |
 | `inspect_definition`, `inspect_experimental` | Add a `research` block from cards | Add reviews, applications and scope from the new stores | A |
 | `trace_dependencies` | `used_by` annotated with card counts | Drop the card annotation | R |
 | `sweep_candidates`, `sweep_mark` | Sweep ledger; open card questions; adopted build plus per-commit experimental Lean | Open questions from `Wanted`; the one current population; filters for generated declarations, binders and size (DESIGN §12) | R / A |
 | `atlas_info`, `atlas_accept` | Card atlas editions per memory commit | Editions per corpus revision and build | X |
-| `bank_draw`, `bank_add` (`claim_record`) | Card id | Declaration and digest, or claim id | A |
+| `bank_draw`, `bank_add` (`claim_record`) | Card id | Declaration and digest, or claim id. Resolve original and current references for eligibility and exposure. Use the ledger for premise evidence on existing cases as well as new ones | A |
 | `bank_seal`, `bank_answers`, `bank_unseal`, `bank_amend`, `bank_close` | Sealed examination | Unchanged; interpretive conclusions rest here | R |
 | `usage.py` (`OPEN_TOOLS`, `STRUCTURAL`, `consults()`) | Counts card opens | Counts declaration and view tools | A |
 | Loogle (`config/loogle.json`, deploy 46–47, `inspect.py` 1631–1760) | Mathlib only | Unchanged for Mathlib. A self-index over foundation plus corpus only if extended pattern search proves insufficient (DESIGN §12, stage 3) | R (+ new if needed) |
@@ -77,7 +77,8 @@ Will refined the evidential rule on 17 December 2026 (DESIGN §9; `GUIDANCE/READ
 | `facts` / `make_facts`, `tools/Facts.lean.in`, `digests()` (meaning and grounding) | R, the basis | Generalize from per-subject to the whole corpus. Add the gloss digest, roles and `Wanted` discovery. |
 | `verify`, `changes`, `impact` | R | Already declaration-based |
 | `find` | A | Drop seed-card search |
-| `account.md`, `add`, `amend`, `answer` | X | Blocks become Lean: `open` → `Wanted`, `limit` → limit theorem, `premise` → gloss or hypothesis, `argued` → `Wanted` with the argument left in history. Prose is not migrated. |
+| `check` | A | CE-38 checks the unified population. Extra axioms currently warn and must fail. Verify transitive dependencies and unique homes. |
+| `account.md`, `add`, `amend`, `answer` | X | Convert by part (DESIGN §12). Extract useful constructions, arguments, qualifications and counterexamples. State open mathematics as `Wanted`. Preserve relevant dissent. Freeze the original text. |
 | `legacy.json`, `dispose`, `seed.json`, `seed` | D | Conversion inputs only |
 | `reviews.json`, `review`, `examine` | X / A | Digest-keyed review store; `examine` becomes a declaration packet |
 | `revision begin/claim/settle/enact/reopen/close` | A | Retarget to corpus modules. `commitments()` / `compare_commitments` is worth keeping as "does the replacement still answer what we answered before", over declarations. |
@@ -91,10 +92,10 @@ Will refined the evidential rule on 17 December 2026 (DESIGN §9; `GUIDANCE/READ
 | Component | Class |
 |---|---|
 | `Dump.lean`, `finder.py`, `families.py`, `equivalences.py` | R, the basis for population-wide identity. Merge the extraction with `memory.py facts` so there is one dump. |
-| `tree.py`, `assemble.py`, `migrate.py`, `account.py`, `mapping.json`, `ledger/` | R. `mapping.json` is needed by the conversion (deleted name → survivor). |
+| `tree.py`, `assemble.py`, `migrate.py`, `account.py`, `mapping.json`, `ledger/` | R. Extend the callable routine. Check intended deletions as well as survivors. Keep the pinned mappings, arguments and translations needed for conversion and later resolution. |
 | `sources.py citations`, `include --cards`; `coverage.py` card sections | A for the transition, then D |
 | `Successor/` module paths (`Research/B005/…`, `COMMISSIONS/«B3-A08»/…`) | A: renamed to mathematical module paths in stage 4 |
-| CE-35 `recovery/` (side branches; `eng-state.sh:81` probes for it) | A as conversion tooling, then D |
+| CE-35 `recovery/` (merged in #460) | A as conversion tooling, then D |
 
 ## Laboratory, Atlas, lessons
 
@@ -112,7 +113,7 @@ Will refined the evidential rule on 17 December 2026 (DESIGN §9; `GUIDANCE/READ
 
 | Component | Class |
 |---|---|
-| `.claude/hooks/cascade_stop.py`: `cards_only()`, `NOTICE_CARDS`, startup lines, `research_*` regexes, preservation state | A: preservation publishes corpus work and files openings that stay in returns. Update the notices and regexes. `cascade_stop_test.py` and `stop-hook.yml` follow. |
+| `.claude/hooks/cascade_stop.py`: `cards_only()`, `NOTICE_CARDS`, startup lines, `research_*` regexes, preservation state | A: preserve prior coverage and detect late work across the registry move. Support both historical research-log and new revision-based coverage markers. Preservation publishes corpus work and files openings that stay in returns. Update the notices and regexes. `cascade_stop_test.py` and `stop-hook.yml` follow. |
 | `.github/workflows/gateway-retrieval.yml` | D |
 | `.github/workflows/memory.yml` | A: keep `check`, `verify` and facts; drop dispositions; add the regeneration comparison of reference views |
 | `cascade-integration.yml` → `scripts/research-register.py` (earlier register) | D |
@@ -126,7 +127,7 @@ Will refined the evidential rule on 17 December 2026 (DESIGN §9; `GUIDANCE/READ
 |---|---|
 | `deploy/65-research.sh`, `cascade-research.service`, `.slice`, `lib.sh` (`CASCADE_MEMORY_*`), `30-identities.sh` | A: the commission-store service. The card repository is read-only. |
 | `68-research-pilot.sh`, `69-research-adopt-pilot.sh` | D |
-| `71-research-editions.sh`, `files/editions.txt`, gateway edition routing (`store="edition:"`, `PHASE_C_RE`) | X: Phase C works in corpus revisions in workspaces. Remove card editions after the freeze. |
+| `71-research-editions.sh`, `files/editions.txt`, gateway edition routing (`store="edition:"`, `PHASE_C_RE`) | X: CE-37 preserves C and trial routing. CE-39 verifies C on isolated corpus revisions. CE-40 switches routing before retiring editions. Phase D dispatch is deferred. |
 | `sbin/cascade-backup` `snap_research`, atlas editions archive | A: back up the commission store and corpus editions; keep the frozen card bundle |
 | `sbin/cascade-admin research …`, `cascade-ops reconcile`, `ops.py` | A / D |
 | `RECOVERY.md` (rows 14–15; steps 55–59, 73, 87–90), `tests/backup_drill_test.sh` | A |
@@ -135,7 +136,7 @@ Will refined the evidential rule on 17 December 2026 (DESIGN §9; `GUIDANCE/READ
 
 ## Documents
 
-Rewritten on this branch as drafts: the agents, `.claude/specialists/*`, `GUIDANCE/*`, the phase skills, `CLAUDE.md`, `AGENTS.md`, `README.md`, and the destination note in `CascadeMemory/README.md`.
+Drafts under `staged/`, to reconcile with current live files, permissions and deployed tool parameters in CE-39: the agents, `.claude/specialists/*`, `GUIDANCE/*`, the phase skills, `CLAUDE.md`, `AGENTS.md`, `README.md`, and the destination note in `CascadeMemory/README.md`.
 
 Still to revise when the mechanisms land:
 - `CascadeServer/research/FORMAT.md` (delete);
@@ -161,13 +162,13 @@ Still to revise when the mechanisms land:
 | `Cascade.Wanted` | Tiny (one `structure` in a corpus meta module) | Tested on 1.0.1 (DESIGN §9) |
 | Whole-corpus facts with roles, gloss digests, `Wanted` settlement, limit-to-hypothesis matching (proposals only) | Medium | Merges `memory.py facts` and CE-36's dump; the matching uses the structural finder |
 | Digest-keyed review store | Small–medium | Adapts `reviews.json` and `research_review` |
-| Generated views with editions and last coherent edition | Medium | Adapts `memory.py` views, the explorer and the Atlas |
+| Generated views with editions and last coherent edition | Medium | Adapts `memory.py` views, the explorer and the Atlas. Read or refresh external evidence independently of Lean changes |
 | Rename and relocation in `migrate.py`, with verification under the renaming and the residue check | Small–medium | Built first in CE-38; extends the engine |
 | Server refresh of the structural indexes, with currency stamps | Small | Wires existing incremental tools to a trigger |
 | Opening leads for the Architect and the Lexicographer | Small | Generated from the sweep, families, residuals and build status |
 | Landscape view (compact and extended) and budgeted development view, with `landscape` and `development` tools | Small | Deterministic aggregation of CE-39 facts and views; sizes measured after CE-38 |
 | Delivery at commission start without repetition | Small | Opening-leads mechanism, keyed to commission, participant and revision |
-| One resolver for references by declaration name and digest (bank, Library, reviews, Laboratory receipts), through the survivor mapping | Small | Built once for `claim_record`; replaces per-store rekeying |
+| One resolver for references by declaration name and digest (bank, Library, reviews, Laboratory receipts), through the survivor mapping | Small | Built once for `claim_record`, shared by display, provenance and draw exclusions. Recover the original use, with uncertainty explicit |
 | Access-controlled bank query for a declaration's applications | Small | Reuses the bank's exposure, reservation, sealing and holdout logic; the corpus holds no case references |
 | Loogle self-index | Medium, if needed | Only if extended pattern search proves insufficient; uses existing Loogle infrastructure |
 | Ranked word search over names, glosses, docstrings and statement constants (no model-written readings or embeddings), and an explicitly invoked historical search over returns (labelled history; sealed material excluded; a successor's own predecessors' lead openings excluded for that successor and for specialists acting for it, kept for Will, the companion, recovery and preservation) | Small–medium | |
