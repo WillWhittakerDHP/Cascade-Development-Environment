@@ -49,6 +49,16 @@ for k in "$DIR"/offsite/*/; do
     [ -e "$f" ] || continue
     [ -e "$DIR/archives/$k/$(basename "$f")" ] || { cp -p "$f" "$DIR/archives/$k/"; new=$((new + 1)); }
   done
+  # An archive over GitHub's file limit arrives as NAME.age.part000… and NAME.age.parts: join them, and keep the result
+  # only if it matches the whole file's SHA-256 recorded by the server (a mismatch is a failure, not a quiet skip).
+  for m in "$DIR/offsite/$k"/*.age.parts; do
+    [ -e "$m" ] || continue; b=$(basename "$m" .parts)
+    [ -e "$DIR/archives/$k/$b" ] && continue
+    cat "$DIR/offsite/$k/$b".part[0-9][0-9][0-9] > "$DIR/archives/$k/$b.joining"
+    if [ "$(shasum -a 256 "$DIR/archives/$k/$b.joining" | cut -d' ' -f1)" = "$(sed -n 's/^sha256 //p' "$m")" ]; then
+      mv "$DIR/archives/$k/$b.joining" "$DIR/archives/$k/$b"; new=$((new + 1))
+    else rm -f "$DIR/archives/$k/$b.joining"; bad "offsite: $k/$b joined from its parts does not match the recorded SHA-256"; fi
+  done
 done
 [ -f "$DIR/offsite/HEAD.txt" ] && cp -p "$DIR/offsite/HEAD.txt" "$DIR/archives/HEAD.txt"
 say "archives: $new new; held: $(find "$DIR/archives" -name '*.age' | wc -l | tr -d ' ') ($(du -sh "$DIR/archives" | cut -f1))"

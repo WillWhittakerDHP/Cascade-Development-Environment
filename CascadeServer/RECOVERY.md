@@ -28,6 +28,10 @@ and force-pushed as a snapshot (the newest 4 per kind) to the private backup rep
 server's drill shows that the server's key decrypts and restores every kind, and that the remote holds byte-identical
 archives. Only the Owner can show that their own key decrypts them (next section).
 
+An archive over GitHub's 100 MB file limit (the `lab` archive is the first) leaves the server as numbered parts of at most
+90 MB (`NAME.age.part000…`) with a manifest `NAME.age.parts` holding the whole file's SHA-256. The drill joins the remote's parts and
+compares them with the local archive; `owner-recovery-check.sh` joins them into the Owner's copy and fails on a mismatch.
+
 ## Commissions (CE-37)
 
 Commission records are a repository of their own, apart from the card store. What this means for recovery:
