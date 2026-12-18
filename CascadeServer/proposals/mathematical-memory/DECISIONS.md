@@ -190,6 +190,8 @@ A Phase C commission then judges the first post-conversion edition.
 
 ## Not decided here
 
+- The timing and form of decision 74’s reassessment remain open. [DESIGN §5](DESIGN.md#specialist-goals-and-deferred-work) records the goals for all nine specialties. [IMPLEMENTATION](IMPLEMENTATION.md#deferred-specialist-review) proposes a scheduling checkpoint after CE-41. No review commission, restructuring or additional automatic dispatch is authorized.
+
 - Which stable identifiers need to change during the coordinated renaming after CE-41, including whether any CascadeDev repository or path should change. The Laboratory assignments are settled in DESIGN §13. Track 1 is ToolBox and Track 2 is Bench.
 - Scheduled invocation of the Migration Assistant (decision 61) is left for future consideration.
 - Phase D has entry instructions in the staged guidance, borrowing the Phase A skill's start and stop arrangements until it has a skill of its own. Registration and opening Phase D remain deferred until separately authorized. Removing the card editions must leave ordinary Phase C work and trial isolation operable.

@@ -270,6 +270,28 @@ The Archivist uses the same tools for its particular assignments: whether the ma
 
 **The Lexicographer's charter** covers the vocabulary of the formalized mathematics: declaration names, namespaces, module paths and glosses, kept to one current vocabulary that is mechanically discoverable and mechanically repairable. The Lexicographer finds inconsistent conventions, several names for one construction, and commission or historical residue, and executes the renames with the permanent mechanisms (§12). This doesn't extend to stabilizing interpretations while an investigation is still working them out. In Phase A one word across several cases can be the first clue that two investigations belong together, and "two readings, here is the separating inference, the name can stay open" remains a complete return.
 
+### Specialist goals and deferred work
+
+[Decision 74](DECISIONS.md#specialist-routing-and-callable-operations) retains all nine specialties. Give every authorized investigator direct access to reliable calculations. Deliver the smallest sufficient answer at the point of use, including any limitation that could change the conclusion. Keep the underlying evidence available within the reader's permissions and the examination's disclosure rules.
+
+The test is whether an investigator can reach a warranted conclusion with less procedural reading **and** whether a specialist can discover something the investigator's framing missed. Preserve direct invitations and independent experiments even when every automated check passes. A fresh Critic, for example, may discover that the conditions needed to satisfy a definition are unnecessary for the inference under examination. Showing the proposed survivor or an earlier verdict too soon can foreclose that discovery.
+
+The middle column summarizes work already assigned across the operations commission and CE-37 through CE-41. The last column collects questions for the [deferred review](IMPLEMENTATION.md#deferred-specialist-review). They carry no implementation commitment.
+
+| Specialist | Use the planned machinery for | What more could the specialist accomplish? |
+|---|---|---|
+| Architect | Generate structural exhibits from indexed references and show coverage. | Could dominators and bypass witnesses reveal opportunities to reorganize an argument? A shortest path alone cannot establish necessity. Defer the advanced graph interface. |
+| Archivist | Expose preservation coverage, corrections and outstanding work. | Can a fresh reader recover the decisive distinction from the surviving mathematics? A complete retrieval inventory cannot answer that. |
+| Lexicographer | Account for declarations and retain all assumptions behind proposed equivalences. | Where does choosing one survivor obscure a useful distinction? Examine actual naming judgments before revising the remit. |
+| Critic | Protect first readings and bind judgments to the examined revision. | Which objections arise only when the examiner can invent a different question or reconstruction? |
+| Formalizer | Supply declaration-level evidence and comparison results. | Could targeted hypothesis removal or proof search free time for finding stronger formulations? Defer general automation until recurring opportunities are demonstrated. |
+| Banker | Protect claim identity and exclusions through migration. | Would structured answers per family expose gaps in independent coverage while leaving interpretation open? |
+| Librarian | Distinguish proposals, formal bridges and current assessments. | Which outside theories reveal missing assumptions? Defer systematic correspondence discovery. Unexamined proposals create no automatic review assignments. |
+| Teacher | Supply edition-aware sources and generated readings. | Can a fresh Teacher reconstruct a development and use it on an unfamiliar problem? Defer broader lesson and feedback automation until edition inputs exist. |
+| Migration Assistant | Compose callable checks, plans and evidence and diagnose exceptions. | Which recurring failures now admit a deterministic remedy, and which still require judgment about affected consumers? |
+
+Keep broader automatic dispatch, large comparative experiments and changes to specialist roles open for review. An interesting lead alone creates no assignment. For each proposed automation, identify both the labor it removes and the opportunity for discovery it might remove.
+
 ## 6. Reconstruct from the mathematics
 
 ### Sources and generated material
