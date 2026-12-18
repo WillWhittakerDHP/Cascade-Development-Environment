@@ -16,6 +16,8 @@ The continuous-consolidation amendments of 17 December ([DECISIONS.md](../DECISI
 
 The coherence amendments (decisions 38–41) are also in these files. Use the drafts themselves as the reference until CE-39 regenerates the patch. Test the actual tool lists and permissions in fresh sessions, including a companion session and the Architect and Lexicographer dispatches. Verify the Archivist's coverage markers against the server. Keep Phase D dispatch deferred pending Will's decision.
 
+The edition and automatic-migration amendments (decisions 42–67) were made to these drafts in the same way. They touch the Phase A, B and C skills (automatic dispatch of the Migration Assistant, the `Cascade` namespace, the transition gate), `GUIDANCE/PHASE_C.md` (the comparison against the last edition), the migration runbook (the comparison engine, Routines 8 and 9) and the Migration Assistant's definition (ASSESS and EDITION). CE-39 activates the dispatch arrangements only after demonstrating them, and CE-41 activates the edition routines when Will activates the edition arrangements.
+
 ## Activation
 
 At the switch, copy each staged file to its live path (table below), reconcile it with any later change to the live file, check links, and remove this directory. The account-level copies of the phase A and B skills are replaced from the repository copies at the same moment.

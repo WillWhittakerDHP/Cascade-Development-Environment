@@ -18,13 +18,14 @@ Tracks run concurrently where their inputs allow.
 |---|---|---|---|
 | 0 | Reconcile CE-36's final integrated account and revisions as above. | — | CE-36 |
 | 1 | **Extract the commission store** from the research service. Point `bind()`, the bank chain, preservation state and `research_log` at it. Back it up and add it to the Owner drill. | 0 | Engineering |
-| 2 | **Rename and relocation first** (DESIGN §12, permanent mechanisms): `migrate.py rename` and `move`, verification under the renaming, the residue check, and the fixture tests with their negative controls. Then **one corpus**: merge `Corpus/` and `Successor/` with the move mechanism. Continue stage 3 (deductive compression). Extend pattern search to the corpus and settle whether a Loogle self-index is still needed. | 0 | Engineering + Lexicographer / Archivist |
-| 3 | **Organize by mathematics** (stage 4). Derive module homes from shared constructions and dependencies. Rename module paths and namespaces with the permanent mechanism, in verified batches, until none carries a commission, recovery or role label. Run the unused-distinction and shared-witness scans as consolidation leads. Enforce the corpus checks after reorganization. | 2 and, for the label check, 1 | Phase C-like, executed |
+| 2 | **The comparison engine, then rename and relocation** (DESIGN §§12, 14): the engine with classes, unresolved status, σ and ledger composition, then `migrate.py rename` and `move`, verification under the renaming, the residue check, and the fixture tests with their negative controls. Then **one corpus**: merge `Corpus/` and `Successor/` with the move mechanism. Continue stage 3 (deductive compression). Extend pattern search to the corpus and settle whether a Loogle self-index is still needed. | 0 | Engineering + Lexicographer / Archivist |
+| 3 | **Organize by mathematics** (stage 4). Derive module homes from shared constructions and dependencies. Rename module paths and namespaces with the permanent mechanism, in verified batches, until none carries a commission, recovery or role label. Every declaration takes its final `Cascade` name. Modules keep the temporary root `CascadeMemory`. The foundation's planned organization is recorded as a migration plan, checked against 1.0.1 without editing it. Run the unused-distinction and shared-witness scans as consolidation leads. Enforce the corpus checks after reorganization. | 2 and, for the label check, 1 | Phase C-like, executed |
 | 4 | **Facts and status** over the whole corpus: one extraction, roles, digests including glosses, `Wanted` and its settlement, proposed partial resolutions and limit-to-hypothesis matches as leads | 2 (can start on the current trees) | Engineering |
 | 5 | **Evidence stores and views.** Digest-keyed reviews; conclusions about the world kept in the bank ledger (no separate store); generated views with editions and last coherent edition; ranked word search; explicitly invoked historical search over returns; the Atlas re-keyed | 4 | Engineering |
 | 6 | **Re-source what reads cards**: experimental-index work list, sweep open questions (to `Wanted`), bank `claim_record` re-keyed to declaration name and digest, resolved through the survivor mapping at read time, Lab registry links and Library records cited the same way, by one shared resolver | 1, 4 | Engineering |
 | 6a | **Consolidation in ordinary use** (DESIGN §§4, 5, 6, 12): every canonical search on the one current population; index refresh and currency stamps run by the server; sweep filters; `existing` and the migration tool as first-class Lab tools; opening leads for the Architect and the Lexicographer | 2 (population), 3 (convention and label leads) | Engineering |
 | 6b | **Mathematical orientation** (DESIGN §4, orientation): compact and extended landscape, budgeted development view, `landscape` and `development` tools, delivery at commission start without repetition, application protections in every retrieval path; sizes measured before budgets are fixed | 3, 4, 5 | Engineering |
+| 6c | **Automatic migration assessment** (DESIGN §14): the integration check, the server's comparison on every advance, residual questions and their automatic dispatch, synchronization plans, the comparison against the last edition, toolchain events and the self-report | 2 (engine), 1 (commission identity) | Engineering |
 | 7 | **Dry run of conversion stage 8** against an unfrozen snapshot, using the shared resolver. This read-only pass measures unresolved volume. | 4 and resolver from 6 | Engineering |
 | 8 | **Demonstration** (DESIGN §6): two clean regenerations of the reference views compared, a hand edit refused, generated material deleted without loss; then the seven readiness criteria (DESIGN §7) shown in a fresh session | 5, 6, 6a, 6b | Engineering |
 | 9 | **Switch the environment**: merge the drafted guidance, specialist definitions, phase skills (repository and account copies), the commissioning companion, MCP server instructions, stop-hook notices, `commission_status` text. The readiness criteria in DESIGN §7 are met first. | 1, 3, 5, 6, 6a, 6b, 7, 8 | Will merges guidance |
@@ -32,10 +33,15 @@ Tracks run concurrently where their inputs allow.
 | 11 | **Convert** (DESIGN §12, stages 8–11). The mechanical stages run in full. A few representative families are then converted with the real machinery, and Will authorizes the rest from what they measure. | 10 | Conversion commission |
 | 12 | **Verify reasoning** with fresh readers on representative old questions, including relevance closure and withdrawal. Vary the question, observation, grounds and possibilities | 11 | Conversion commission |
 | 13 | **Remove** the inherited store from the live environment; delete obsolete code paths, workflows and instructions | 12 | Will decides; engineering executes |
+| 14 | **Account against 1.0.1** (CE-40): every declaration of the first comparison's population classified or unresolved, with coverage | 2, 3, 6c | Engineering |
+| 15 | **Edition mechanics** (CE-41): one mathematical package in `Cascade`, engineering components separated, workspaces on `Cascade` checkouts, edition production, activation when Will decides | 3, 6c, 14 | Engineering; Will activates |
+| 16 | **The first post-conversion edition**: Phase C judges the candidate and its calculated number | 15 | Phase C; Will adopts |
 
 **Why this order.** Step 1 comes first because nothing can be frozen while it authorizes the Lab. Steps 2–3 come before the environment switch so that contributions land in the final module tree rather than in commission-named files. Within step 2 the rename and relocation mechanism comes first, so the merge and the reorganization exercise the machinery that stays. Steps 4–8 make the replacement usable before anyone is told to use it (Will's §1: the mechanisms work before card writing stops). Step 9 and the freeze come together, so there is no period in which the same mathematics is kept in two places. Step 7 sizes the unmatched material. The representative families establish the cost of recovering it.
 
 ### The four commissions
+
+CE-41 and the amendments of decisions 42–67 are set out [below](#editions-and-automatic-migration-amendments-to-ce-37-to-ce-41), and they take precedence where they differ from this table.
 
 The plan is approved. These are divisions of work: no number is issued or reserved, and the numbering follows whatever is free when each is opened. Each is sized so that no commission combines a production infrastructure migration with building the successor environment.
 
@@ -120,6 +126,99 @@ Will settled this on 17 December ([DECISIONS.md](DECISIONS.md#relationships-reco
 - **Conversion (CE-40).** A tier-1 proved bridge stays with the conversion records against the pinned original, not in the maintained corpus. Identity through the mapping (tier 0) remains the first resort.
 - **Case-derived constructions.** Lean keeps only the mathematically necessary abstraction. The bank keeps the case's identity, its values, its details, and the record that the construction was built from it, which also carries exposure through renames.
 
+## Editions and automatic migration: amendments to CE-37 to CE-41
+
+Will accepted these on 17 December ([DECISIONS.md](DECISIONS.md#editions-the-mathematical-namespace-and-automatic-migration), decisions 42–67). They build one comparison engine and make its applications ordinary. They add CE-41 and reconcile with the amendments above: continuous consolidation, orientation, and relationships recorded once. No other commission or consultation is added.
+
+### CE-37
+
+Operational records identify a mathematical revision by repository, commit, tree digest and build, never by a CascadeDev commit alone, because the mathematics moves to `Cascade` in CE-41. The facility is named **Commissions** in new documentation and interfaces. Renaming existing identifiers waits for the coordinated renaming.
+
+### CE-38, in this order
+
+The comparison engine comes first, because relocation verification is the engine restricted to M0 and M1. Everything else in CE-38 uses it.
+
+0. **The comparison engine** (DESIGN §14).
+   - **Facts:** extend `memory.py facts`, CE-36's `Dump.lean` and its canonical digests to record, per declaration:
+     - structural digests of statement and definition, with sameness decided by equality under σ, never by pretty-printed signatures;
+     - attributes that affect consumers' proofs: `simp`, instance status and priority, reducibility, `ext`;
+     - axioms and computability;
+     - private declarations and generated auxiliaries, mapped to their parents.
+   - **Outputs:** classes M0–M3, unresolved status with its reasons, additions, the composed σ, completeness and coverage.
+   - **Ledger:** one entry format for every integration, with M2 equivalence theorems pinned at their revision, and composition between two revisions.
+   - *Acceptance:*
+     - the cases in DESIGN §14's composition table, each on a fixture: double rename, merge, rename then restatement, equivalence chain, module split, reuse, workspace spanning changes;
+     - the edition A → B → A comparing as M0;
+     - a structural match proposed and then verified, and an ambiguous match left unresolved;
+     - lost computability classified M3;
+     - an added `Classical.choice` reported;
+     - an attribute change reported;
+     - an extraction failure reported as unresolved, never as preservation or loss.
+1. **Rename and relocation**, as above, with verification by the engine.
+   - *Acceptance:* the existing fixture tree and negative controls, plus these four demonstrations:
+     1. **Final-name disjointness.** A check maps each corpus module and declaration to its final name (`CascadeMemory.` → `Cascade.`). It refuses any collision with a foundation module's or declaration's planned final name. A fixture of each kind of collision is refused.
+     2. **Verified prefix substitution.** The tool carries a fixture tree from `CascadeMemory.…` to `Cascade.…` as an M1 move, with imports, private names and auxiliaries mapped.
+     3. **Private and generated declarations.** Moving a module that holds private declarations, instances and generated auxiliaries verifies under σ. A fixture with one private reference retargeted is refused.
+     4. **A migration plan for the adopted mathematics.** The planned final organization of the foundation is a σ plan, and the engine checks it against 1.0.1 without editing the foundation. The Architect's structural tools display the prospective organization of all of Cascade, with planned final names, from that plan and the corpus.
+2. **One corpus**, unchanged above, but the merged corpus uses the temporary root `CascadeMemory`. The `Corpus` level goes. Every declaration takes its final name in the `Cascade` namespace.
+3. **Continue compression** as above.
+4. **Pattern search and the Loogle question** as above.
+5. **Organize by mathematics** as above, designing the organization for the whole body: the corpus's module homes, and the foundation's planned homes in the σ plan. Module paths are locations (DESIGN §13), so later moves need no compatibility assessment beyond the engine's.
+6. **Integrity** as above, plus the final-name disjointness check in `memory.py check`.
+
+### CE-39, alongside its other work
+
+7. **Integration assessment.**
+   - A required check on pull requests into `main` (`memory.yml`, `research-lean.yml`) runs the engine on head against merge-base, whatever kind of commission opened the PR.
+   - It attaches the comparison record and refuses the conditions in DESIGN §14. The transition gate refuses M2 or M3 changes to adopted declarations outside a candidate until activation.
+   - The server's refresh step (DESIGN §6) runs the engine after any advance of `main`, foundation or edition change, toolchain change, or tool or configuration change. It publishes the comparison against the last edition and the composed migration evidence.
+   - Comparison records are keyed by revision pair and tool digests. Residual questions are keyed by declarations and evidence digest, with supersession, staleness and no loops as DESIGN §14 describes.
+8. **Automatic dispatch.**
+   - The server attaches a commission's outstanding residual questions to its tool results.
+   - The hooks in `.claude/hooks/cascade_stop.py` inject the dispatch instruction and evidence packet at session start, after `workspace_publish` and before a PR is opened.
+   - A new Stop hook refuses to end the turn until each eligible question is dispatched or recorded as deferred.
+   - The PreToolUse record ensures one dispatch per question per session.
+   - Questions with no active mathematical commission are delivered to the engineering session's start.
+   - There is no hosted, scheduled or paid automatic invocation.
+   - *Acceptance:* in a fresh Claude Code session on a disposable commission, an eligible question leads to a dispatched Migration Assistant without the investigator asking. A second session doesn't repeat an answered question. With dispatch made impossible, the question survives, stays visible in `commission_status`, and the edition comparison reports it as unresolved. If the existing mechanisms prove unreliable, report the specific failure before adding anything more elaborate.
+9. **Synchronization.** `workspace_sync` and revision rebase compose σ from the workspace's pin and present a plan: what is rewritten, what conflicts, which names are reused. They apply it only when the investigator asks, as a verified operation. This also takes up #455: a revision carried across a change with its base.
+   - *Acceptance:* a workspace pinned before a rename, a merge and a reuse receives a correct plan. Nothing changes until it is applied, and the reused reference is reported, not rewritten.
+10. **The comparison against the last edition** as a generated view, refreshed with the other indexes and stamped with the edition tag as well as the revision. It carries classes, σ, coverage, unresolved items and the lower bound or calculated number.
+11. **The self-report** (DESIGN §14), generated from the comparison records and residual questions. It shows:
+    - how many items were settled mechanically;
+    - how many required a model;
+    - for each of those, the obstruction and how it was resolved;
+    - recurring obstruction–resolution pairs, as candidate operations.
+
+    Residual questions carry a kind, and the Migration Assistant's return carries a resolution kind, each from a short open vocabulary. The report counts items only. *Acceptance:* after the CE-39 trials, the report accounts for every question raised and lists at least the kinds actually seen.
+12. **Toolchain events.** The upstream watch emits the event. Step 50's trial build and the engine produce the comparison, and residual questions go to the engineering session.
+
+### CE-40
+
+Complete, honest accounting against 1.0.1, using the population in decision 59: every declaration classified or unresolved with its reason, coverage stated, and σ composed from the foundation's migration plan and the corpus ledgers. CE-40 prepares no candidate and adopts nothing.
+
+### CE-41 · Edition mechanics
+
+**Outcome:**
+
+- One Lake package of mathematics in `Cascade`:
+  - the corpus moved in;
+  - the prefix substitution and the foundation's migration plan applied, both as verified migrations;
+  - the engineering components separated into versioned components that run against an edition;
+  - `BOOK/` prose replaced by generated documentation.
+- Edition production: the edition manifest and its closure check; a generated release table; the runtime bundle and kernel checks through the existing workflows; the Migration Assistant invoked by the edition machinery to prepare and check the candidate, build the migration package and compute the number.
+- Workspaces as `Cascade` checkouts, provisioned from the server's refreshed build of `main` so that no workspace rebuilds the mathematics.
+- The revised migration runbook activated.
+- The activation step that ends the transition gate, executed only when Will activates the edition arrangements.
+
+**Depends on:** CE-38's engine and organization, CE-39's events, synchronization and comparison view, and CE-40's accounting.
+
+**Boundaries:** CE-41 adopts nothing and numbers nothing on its own authority. The candidate it prepares goes to the Phase C commission, and to Will.
+
+### Phase C: the first post-conversion edition
+
+Phase C reads the comparison against 1.0.1 and the candidate. It judges whether the consolidated body warrants an edition, and what to include or exceptionally exclude. It recommends the edition with its calculated number. Pending candidates such as `1.0.2-rc.1` (prose only) are either folded in or withdrawn, as Phase C recommends. Will adopts.
+
 ## Where the next engineer begins
 
 | What | Where |
@@ -136,6 +235,8 @@ Will settled this on 17 December ([DECISIONS.md](DECISIONS.md#relationships-reco
 | Commission registry (to be separated) | The same private repository, `research/commissions/`; binding in `app.py` `bound()` and the service's commission section |
 | Facts and identity tools to build on | `CascadeMemory/memory.py` (`facts`, `digests()`, `changes`, `impact`), `CascadeMemory/tools/Facts.lean.in`, CE-36 `consolidation/Dump.lean` and `families.py` |
 | Structural search | Gateway `search_theorems`, `trace_dependencies`, `shapes.py`, `structure.py`, `sweep.py`, `expindex.py`; CE-36 `consolidation/existing.py`, `migrate.py`, `index.py`; Loogle deploy steps 46–47 (Mathlib only today) |
+| Import resolution | Lean 4.36.0 `src/Lean/Util/Path.lean` (`findRootWithExt`, `findOLean`): first entry with the root wins. Two trees cannot share a module root (DESIGN §14). |
+| Mathematical source after CE-41 | `WillWhittakerDHP/Cascade`; adopted 1.0.1 at `d5e0bc5`, foundation candidates on its `candidate/*` and `claude/ce36-*` branches |
 | Lab workspaces | Create fresh from the published branch (`workspace_create(base=…)`) on the active build reported by `lab_status`. Older workspaces are not authoritative. |
 
 ## Conversion economics
@@ -217,5 +318,6 @@ What keeps it that way without new governance:
 - The finder and sweep surface duplicates as leads, so Phase C and the Lexicographer find them without anyone searching on command.
 - Views regenerate from the sources. A new theorem appears in every presentation that includes its objects, with nobody updating anything.
 - Reviews outrun themselves when the mathematics changes, so nobody has to remember to reopen them.
+- Every change is compared with its base and with the last edition mechanically. A question the machinery can't settle is dispatched to the Migration Assistant automatically, and stays visible until someone answers it. Nobody has to remember the specialist exists, and the self-report shows which obstructions recur, so the next operation worth automating is visible.
 - Status is computed. A `Wanted` is settled when someone proves or refutes it.
 - No specialist is required for an ordinary contribution. Investigators are asked to do less: no account, no card, no filing, no archive of their thinking.
