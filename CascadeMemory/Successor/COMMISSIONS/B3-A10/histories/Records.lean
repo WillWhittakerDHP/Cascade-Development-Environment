@@ -25,7 +25,7 @@ sources whose names must be aligned.
 * **Alignments between sources.**  Two records keep their own names; a supplied alignment `ρ` says
   which names denote one occurrence (`SatAligned`).  Global identifiers are one representation of an
   alignment: an alignment is induced by global identifiers exactly when it is *difunctional*
-  (`globalIds_iff_difunctional`), and satisfaction never distinguishes an alignment from the equality
+  (the adopted `Cascade.Assembly.difunctional_iff_readouts`), and satisfaction never distinguishes an alignment from the equality
   it generates, so a non-difunctional "not identified" can never be expressed by alignment alone
   (`satAligned_closed`).  Distinctness is a separate clause.
 * **Same, different or unsupplied.**  For one pair of names, leaving the alignment unsupplied admits
@@ -127,36 +127,6 @@ def SatAligned (ρ : N₁ → N₂ → Prop) (R₁ : List (Clause H N₁ O)) (R�
     Prop :=
   ∃ w₁ w₂, (∀ c ∈ R₁, c h w₁) ∧ (∀ c ∈ R₂, c h w₂) ∧ ∀ n m, ρ n m → w₁ n = w₂ m
 
-
-/-- **Global identifiers represent exactly the difunctional alignments.** -/
-theorem globalIds_iff_difunctional (ρ : N₁ → N₂ → Prop) :
-    (∃ (G : Type) (ι₁ : N₁ → G) (ι₂ : N₂ → G), ∀ n m, ρ n m ↔ ι₁ n = ι₂ m) ↔ Difunctional ρ := by
-  classical
-  constructor
-  · rintro ⟨G, ι₁, ι₂, hι⟩ n n' m m' h1 h2 h3
-    rw [hι] at h1 h2 h3 ⊢
-    rw [h1, ← h2, h3]
-  · intro hd
-    refine ⟨Set N₂ ⊕ (N₁ ⊕ N₂),
-      fun n => if ∃ m, ρ n m then Sum.inl {m | ρ n m} else Sum.inr (Sum.inl n),
-      fun m => if ∃ n, ρ n m then Sum.inl {m' | ∃ n, ρ n m ∧ ρ n m'} else Sum.inr (Sum.inr m), ?_⟩
-    intro n m
-    dsimp only
-    constructor
-    · intro h
-      rw [if_pos ⟨m, h⟩, if_pos ⟨n, h⟩]
-      congr 1
-      ext m'
-      simp only [Set.mem_ofPred_eq]
-      constructor
-      · intro h'; exact ⟨n, h, h'⟩
-      · rintro ⟨n', h1, h2⟩; exact hd n n' m m' h h1 h2
-    · intro h
-      by_cases hn : ∃ m, ρ n m <;> by_cases hm : ∃ n, ρ n m <;> simp only [hn, hm, if_true,
-        if_false, reduceCtorEq, Sum.inr.injEq] at h
-      · have : m ∈ {m' | ∃ n, ρ n m ∧ ρ n m'} := let ⟨n', h'⟩ := hm; ⟨n', h', h'⟩
-        rw [← Sum.inl.inj h] at this
-        exact this
 
 /-- The equality an alignment generates, read on assignments, is difunctional. -/
 theorem satAligned_closed (ρ : N₁ → N₂ → Prop) (R₁ : List (Clause H N₁ O)) (R₂ : List (Clause H N₂ O))
