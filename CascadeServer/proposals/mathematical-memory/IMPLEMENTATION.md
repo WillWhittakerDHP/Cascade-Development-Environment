@@ -38,11 +38,11 @@ Tracks run concurrently where their inputs allow.
 | 15 | **Edition mechanics** (CE-41): one mathematical package in `Cascade`, engineering components separated, workspaces on `Cascade` checkouts, edition production, activation when Will decides | 3, 6c, 14 | Engineering; Will activates |
 | 16 | **The first post-conversion edition**: Phase C judges the candidate and its calculated number | 15 | Phase C; Will adopts |
 
-**Why this order.** Step 1 comes first because nothing can be frozen while it authorizes the Lab. Steps 2–3 come before the environment switch so that contributions land in the final module tree rather than in commission-named files. Within step 2 the rename and relocation mechanism comes first, so the merge and the reorganization exercise the machinery that stays. Steps 4–8 make the replacement usable before anyone is told to use it (Will's §1: the mechanisms work before card writing stops). Step 9 and the freeze come together, so there is no period in which the same mathematics is kept in two places. Step 7 sizes the unmatched material. The representative families establish the cost of recovering it.
+**Why this order.** Step 1 comes first because nothing can be frozen while it authorizes the Lab. Steps 2–3 come before the environment switch so that contributions land in the final module tree rather than in commission-named files. Within step 2 the comparison engine precedes rename and relocation, so the merge and the reorganization exercise the machinery that stays. Steps 4–8 make the replacement usable before anyone is told to use it (Will's §1: the mechanisms work before card writing stops). Step 9 and the freeze come together, so there is no period in which the same mathematics is kept in two places. Step 7 sizes the unmatched material. The representative families establish the cost of recovering it.
 
 ### The four commissions
 
-CE-41 and the amendments of decisions 42–67 are set out [below](#editions-and-automatic-migration-amendments-to-ce-37-to-ce-41), and they take precedence where they differ from this table.
+CE-41 and the amendments of decisions 42–80 are set out [below](#editions-and-automatic-migration-amendments-to-ce-37-to-ce-41), and they take precedence where they differ from this table.
 
 The plan is approved. These are divisions of work: no number is issued or reserved, and the numbering follows whatever is free when each is opened. Each is sized so that no commission combines a production infrastructure migration with building the successor environment.
 
@@ -55,7 +55,7 @@ The plan is approved. These are divisions of work: no number is issued or reserv
 
 ### CE-37 · Registry continuity
 
-Preservation currently reads the research repository's Git history. Keep existing `COVERS` markers meaningful across the split, including the commit each pass covered. Check a previously covered commission, an interrupted pass and a subsequent write or late return. The same work should remain covered and the later work outstanding. CE-39 connects coverage to corpus revisions and publish history. At the switch, accept the staged Archivist's revision markers while retaining the ability to read old evidence.
+Preservation currently reads the research repository's Git history. Keep existing `COVERS` markers meaningful across the split, including the commit each pass covered. Check a previously covered commission, an interrupted pass and a subsequent write or late return. The same work should remain covered and the later work outstanding. CE-39 connects coverage to corpus revisions and publish history. At the switch, generate the staged Archivist’s coverage receipts from examined identifiers and pinned boundaries while retaining the ability to read old evidence.
 
 Keep commission identity, permission checks, bank continuation chains and C/CT isolation working through the move. Supply the registered labels needed by CE-38's corpus check without exposing private commission contents to CI. Before moving production data, resolve any backup failure and verify the current recovery point, including the Owner drill in DESIGN §7. Rehearse reversal with intervening writes accounted for.
 
@@ -84,7 +84,7 @@ Will accepted these on 17 December ([DECISIONS.md](DECISIONS.md#continuous-conso
 3. **Sweep filters.** Exclude compiler-generated declarations everywhere. In the unused-hypothesis kind, consider only explicit `Prop` hypotheses of theorems, never instance-implicit or underscored binders. Set a size floor for repeated constructions. Point `answers_question` at `Wanted`. Measure each kind's yield by reading a sample of about thirty leads before and after. A kind still dominated by noise is dropped.
 4. **First-class tools.** Add `existing` as a read-only Lab tool. Expose CE-36's callable routine as one migration tool (read-only plan by default, authorized execution, rename, move, verify), bound to a workspace, commission and participant, that writes only in that workspace. Build, dump and index stay server jobs.
 5. **Opening leads** (DESIGN §5). Generate a short, ranked, currency-stamped set of leads for an assignment's scope, by role, from the sweep, families, residuals, the convention and label checks and the build status. Deliver it with the Architect's and the Lexicographer's dispatch, preferring automatic injection at specialist start where Claude Code supports it, and otherwise as the dispatch's own content. Keep it to what fits comfortably in a specialist's context, with the full list one call away. Nothing is required of the recipient.
-   - *Acceptance:* a fresh dispatch of each specialist, on a real scope, starts with its leads in context. Their currency stamp matches `lab_status`. Verify the tools can actually be called from those dispatches and by a fresh companion under their respective permissions. Check the client tool list and parameters against the deployed gateway.
+   - *Acceptance:* a fresh dispatch of each of these two specialists outside blind work, on a real scope, starts with its leads in context. Their currency stamp matches `lab_status`. Verify the tools can actually be called from those dispatches and by a fresh companion under their respective permissions. Check the client tool list and parameters against the deployed gateway.
 6. **Guidance.** Revise the staged specialist definitions, `EXISTING_MATHEMATICS.md`, the Phase C advice and the consolidation README against what was actually built. The staged drafts already state the responsibilities: the Lexicographer's widened charter, the Architect's and Lexicographer's opening leads, and the Archivist's assignment-bound use. Reconcile with live changes, specialist tool allowlists, return parsing, hooks and account-level skill copies. Use the generated migration record directly. They are activated at the switch with the rest.
 
 ### Testing and expense
@@ -135,6 +135,10 @@ Will accepted these on 17 December ([DECISIONS.md](DECISIONS.md#editions-the-mat
 
 Operational records identify a mathematical revision by repository, commit, tree digest and build, never by a CascadeDev commit alone, because the mathematics moves to `Cascade` in CE-41. The facility is named **Commissions** in new documentation and interfaces. Renaming existing identifiers waits for the coordinated renaming.
 
+Carry the existing preservation lease and phase rules forward. Expose the complete outstanding IDs on demand, exact return, handoff and revision boundaries, and unavailable inputs. Generate coverage from items actually examined. A correction need not count as a new pass. Exercise a late return, a later write after an empty pass and a missing base. Leave outgoing card paths alone.
+
+For each routed assignment issue a fresh participant under the same commission and authority ceiling, with the residual key as purpose. Allow an authorized lead/session to issue it even when a specialist identified the need. Verify distinct return authorship, contribution and exposure attribution, including a refusal to elevate access and safe deferral on issuance failure. Keep restricted reads isolated.
+
 ### CE-38, in this order
 
 The comparison engine comes first, because relocation verification is the engine restricted to M0 and M1. Everything else in CE-38 uses it. The engine follows the operation and result conventions the operations commission establishes (decision 72).
@@ -145,8 +149,9 @@ The comparison engine comes first, because relocation verification is the engine
      - attributes that affect consumers' proofs: `simp`, instance status and priority, reducibility, `ext`;
      - axioms and computability;
      - private declarations and generated auxiliaries, mapped to their parents.
-   - **Outputs:** classes M0–M3, unresolved status with its reasons, additions, the composed σ, completeness and coverage.
-   - **Ledger:** one entry format for every integration, with M2 equivalence theorems pinned at their revision, and composition between two revisions.
+     - complete binders and instance constraints per witness, local structure, transitive defining context under σ and proof grounding as separate observations (reuse the distinction in `memory.py digests`). Preserve exclusions and per-declaration axioms.
+   - **Outputs:** classes M0–M3, unresolved status with its reasons, additions, the composed σ, completeness and coverage. Reconcile each source with its mapped survivor, intended removal, other demonstrated change or explicit gap. Never certify a relocation from a same-key intersection. Reuse loss accounting and residue scans. Keep standalone `migrate.py verify` out of relocation certification and reject unexplained key loss when used without a mapping. Give each unresolved reason its actual kind when an authorized requirement needs a specialist (§14). Reasons without such a requirement stay visible.
+   - **Ledger:** one format with pinned directional recovery witnesses and full scope per §14. Verify theorem application or an allowed premise transformation, including the origin of arguments. Compare aligned bodies and relevant operations for definitions. Compose only checked joins. A failed search cannot prove inequivalence.
    - *Acceptance:*
      - the cases in DESIGN §14's composition table, each on a fixture: double rename, merge, rename then restatement, equivalence chain, module split, reuse, workspace spanning changes;
      - the edition A → B → A comparing as M0;
@@ -155,6 +160,12 @@ The comparison engine comes first, because relocation verification is the engine
      - an added `Classical.choice` reported;
      - an attribute change reported;
      - an extraction failure reported as unresolved, never as preservation or loss.
+     - Reject an iff of unrelated proved propositions as recovery. Accept instantiation, currying and a valid strengthening in the recovery direction. Reject a reverse-only weakening and an equivalence silently dropping `[Nonempty α]`.
+     - A theorem mentioning a changed definition shows upstream change even with identical local syntax. A proof-only change affects grounding separately. A valid rename alongside an unexplained disappearance cannot pass as complete preservation.
+   - *Boundary fixtures (DESIGN §14, Toolchain changes).* Use tiny paired dependencies with fixed Cascade consumers, exercising both Mathlib and Lean core/standard-library ownership. No upstream release or large rebuild is needed for the fixtures.
+     - Change a pin or proof only, holding axioms fixed. Expect M0 and no version increase from that change. Refactor an external body with checked preservation. Report it once with both affected consumers, without cascading M3.
+     - Rename an upstream constant with a verified mapping, then change its type incompatibly. Check the affected uses on both sides. A broken build remains unresolved with its diagnostic. A proposed rename alone proves nothing.
+     - Keep an external function’s name and type, change its result from `n + 1` to `n + 2` behind a wrapper, and observe the changed Cascade evaluation. Expect M3 by default for that operation and an unaffected control still M0. Withhold a required observation in a separate run. Expect unresolved, explicit coverage and no final number.
 1. **Rename and relocation**, as above, with verification by the engine.
    - *Acceptance:* the existing fixture tree and negative controls, plus these four demonstrations:
      1. **Final-name disjointness.** A check maps each corpus module and declaration to its final name (`CascadeMemory.` → `Cascade.`). It refuses any collision with a foundation module's or declaration's planned final name. A fixture of each kind of collision is refused.
@@ -169,20 +180,27 @@ The comparison engine comes first, because relocation verification is the engine
 
 ### CE-39, alongside its other work
 
+**Delivery and safeguards within existing steps (decisions 75–80).** Reuse the comparison, gateway, generated views and existing records. Replace the procedures they supersede in the staged definitions before activation. Verify the effective tools and signatures on real clients and dispatches. Avoid adding checklists to investigator skills.
+
+- Steps 4 and 6a–6c. At `lean_check` and `workspace_publish`, match changed declarations against current `existing` and sweep results. Reuse work by revision, scope and access. Bound and rank notices per DESIGN §5, suppress repeats across both calls and leave the complete results callable. Test an exact match, repeat, stale index, newly relevant change and a restricted first reading. Generate extracted edges and coverage from existing views. No hand-authored Architect data file. Give jurors permitted comparison consequences once, withholding interpretations and recovery terms during independent work.
+- Step 5. Supply statement-only first reads including needed definitions, with comments, glosses, prior judgments, original claim and leads withheld across packet and inspection paths. Record the first reading before revealing glosses, then the intended claim. Bind reviews atomically to the expected digest tuple and identify the fidelity target. Exercise a concurrent edit. No card-store retrofit or new mathematical exposure ledger.
+- Step 6. Bind known claim identity privately at sealing. Resolve it through σ for eligibility, without disclosing the claim. Missing identity cannot certify claim-specific independence. Test exclusion of a witness source across a rename and another commission. Derive family answer coverage and explicit omissions separately from ordering. Keep the existing answer-before-unseal protections. Distinguish Library proposals, actual builds, current and stale assessments. Allow an absent Lean path on proposals. No automatic review queue.
+- Check a small CT-02-style example. Can fresh readers distinguish necessity from sufficiency while citing generated integration consequences? Compare material read, repeated calls, omissions and independent discoveries. Separate research from engineering and delivery from examination. Tool calls alone cannot measure model spend. Reuse existing tests and usage reports.
+
 7. **Integration assessment.**
    - A required check on pull requests into `main` (`memory.yml`, `research-lean.yml`) runs the engine on head against merge-base, whatever kind of commission opened the PR.
    - It attaches the comparison record and refuses the conditions in DESIGN §14. The transition gate refuses M2 or M3 changes to adopted declarations outside a candidate until activation.
    - The server's refresh step (DESIGN §6) runs the engine after any advance of `main`, foundation or edition change, toolchain change, or tool or configuration change. It publishes the comparison against the last edition and the composed migration evidence.
    - Comparison records are keyed by revision pair and tool digests. Residual questions are keyed by declarations and evidence digest, with supersession, staleness and no loops as DESIGN §14 describes.
 8. **Automatic dispatch, routed by kind** (decisions 61, 68–70).
-   - Each residual question's kind selects its specialist from DESIGN §14's routing table. A specialist given a question of another kind returns it as a referral. The dispatched specialist runs under the dispatcher's commission, participant and token, with no added authority.
-   - The server attaches a commission's outstanding residual questions to its tool results.
+   - Each residual question's kind selects its specialist from DESIGN §14's routing table. A specialist given a question of another kind returns it as a referral. The dispatched specialist gets its own participant ID under the dispatcher's commission and authority ceiling (CE-37).
+   - Surface outstanding requirements compactly under the §5 disclosure and repetition rules. Exposure alone creates no assignment.
    - The hooks in `.claude/hooks/cascade_stop.py` inject the dispatch instruction and evidence packet at session start, after `workspace_publish` and before a PR is opened.
-   - A new Stop hook refuses to end the turn until each eligible question is dispatched or recorded as deferred.
+   - At Stop, automatically record any eligible undispatched question as deferred. Leave it pending if recording fails. Never block the turn or interfere with compaction, PRESERVE or handoff.
    - The PreToolUse record ensures one dispatch per question per session.
    - Questions with no active mathematical commission are delivered to the engineering session's start.
    - There is no hosted, scheduled or paid automatic invocation.
-   - *Acceptance:* in a fresh Claude Code session on a disposable commission, an eligible question of each routed kind leads to the right specialist being dispatched without the investigator asking. A Migration Assistant dispatched from that research commission names an engineering operation as a warranted action rather than performing it. A second session doesn't repeat an answered question. With dispatch made impossible, the question survives, stays visible in `commission_status`, and the edition comparison reports it as unresolved. If the existing mechanisms prove unreliable, report the specific failure before adding anything more elaborate.
+   - *Acceptance:* in a fresh Claude Code session on a disposable commission, an eligible question of each kind the engine actually emits leads to the right specialist being dispatched without the investigator asking. A Migration Assistant dispatched from that research commission names an engineering operation as a warranted action rather than performing it. A second session doesn't repeat an answered question. With dispatch made impossible, the question survives, stays visible in `commission_status`, and the edition comparison reports it as unresolved. Confirm compaction and normal Stop finish without lead administration. Record dormant routes as unexercised. Never manufacture live questions for route coverage. If the existing mechanisms prove unreliable, report the specific failure before adding anything more elaborate.
 9. **Synchronization.** `workspace_sync` and revision rebase compose σ from the workspace's pin and present a plan: what is rewritten, what conflicts, which names are reused. They apply it only when the investigator asks, as a verified operation. This also takes up #455: a revision carried across a change with its base.
    - *Acceptance:* a workspace pinned before a rename, a merge and a reuse receives a correct plan. Nothing changes until it is applied, and the reused reference is reported, not rewritten.
 10. **The comparison against the last edition** as a generated view, refreshed with the other indexes and stamped with the edition tag as well as the revision. It carries classes, σ, coverage, unresolved items and the lower bound or calculated number.
@@ -193,11 +211,11 @@ The comparison engine comes first, because relocation verification is the engine
     - recurring obstruction–resolution pairs, as candidate operations.
 
     Residual questions carry a kind, and the dispatched specialist's return carries a resolution kind, each from a short open vocabulary. The report counts items only. *Acceptance:* after the CE-39 trials, the report accounts for every question raised and lists at least the kinds actually seen.
-12. **Toolchain events.** The upstream watch emits the event. Step 50's trial build and the engine produce the comparison, and residual questions go to the engineering session.
+12. **Toolchain events.** The upstream watch emits the event. Step 50's trial build and the engine produce the comparison using CE-38’s external boundary. Preserve the two pins, compact upstream findings and affected-use evidence. Route only eligible unresolved requirements to the engineering session.
 
 ### CE-40
 
-Complete, honest accounting against 1.0.1, using the population in decision 59: every declaration classified or unresolved with its reason, coverage stated, and σ composed from the foundation's migration plan and the corpus ledgers. CE-40 prepares no candidate and adopts nothing.
+Complete, honest accounting against 1.0.1, using the population in decision 59: every declaration classified or unresolved with its reason, coverage stated, and σ composed from the foundation's migration plan and the corpus ledgers. CE-40 prepares no candidate and adopts nothing. During that accounting, count attempted theorem-iff recoveries rejected and locally identical items affected upstream. Use the existing fresh-reader checks to test changing the question or observation, withdrawing a ground and expanding possibilities. No separate pilot.
 
 ### CE-41 · Edition mechanics
 
@@ -230,20 +248,21 @@ Will accepted this on 17 December ([DECISIONS.md](DECISIONS.md#specialist-routin
 **Outcome:**
 
 1. **Inventory.** For each runbook routine, record which steps are already callable, which are deterministic but written as prose, which need reasoning and which need authorization. Start from the assessment's table. Note duplicates and steps that can be composed from existing tools.
-2. **Conventions**, written once, in `ENGINEERING.md` and `CascadeServer/OPERATIONS.md` where operations are listed. Every operation separates whether it ran, what it established and what action is warranted under whose authority (decision 72). Repository-side operations are scripts with `--json`. Server-side ones are gateway tools on both connectors. Every operation is listed with a one-line purpose where engineers and Will look first.
+2. **Conventions**, written once, in `ENGINEERING.md` and `CascadeServer/OPERATIONS.md` where operations are listed. Every operation separates whether it ran, what it established and what action is warranted under whose authority (decision 72). Repository-side operations are scripts with `--json`. Server-side ones are gateway tools on both connectors. Every operation is listed with a one-line purpose where engineers and Will look first. Use decisions 72 and 77. Show inputs, scope, exclusions, total and returned-row completeness, refusal, interruption and execution errors distinctly. Preserve Release rule 1. Apply the distinction to path refusals versus compilation errors in experimental-index summaries. Offer compact usage totals by role and class, separating command routes, unknown attribution and actual delivery where measurable. Reuse current reporting and cheap tool/allowlist diffs where practical. Check parameters, grants and assignment authority separately.
 3. **Operations**, each independently callable without the Migration Assistant:
    - `reconcile_environment`: registry against server status, the deployed commit against `main`, `Cascade` branches and tags against the registry and README, and `foundation.py check --all`, composed from `eng-state.sh`, `cascade_versions.py` and `lab_status`. Rename the existing `ops_reconcile`, which checks only the earlier register migration, so the two can't be confused.
-   - `deploy_plan(LIVE..NEW)`: the required deploy steps and their order, from the changed paths and each step's stated triggers.
+   - `deploy_plan(LIVE..NEW)`: the required deploy steps and their order, from the changed paths and each step's stated triggers. Use the full diff and one maintained source of triggers. Check conditional 46/47, 65 before 60 when required, drills and deferral. Distinguish `none`, ordered `steps`, `all` and `indeterminate`. Only authorized execution can act on a plan. Never call deploy for none or uncertainty. Reject explicit `[]` at the gateway. Only omission (None) selects all. Reconcile component observations and logs, including failed checkouts or partial step runs, before trusting a commit marker.
    - `upstream_check`: the newest stable Lean and Mathlib pair against `toolchains`. This is also the toolchain event source for CE-39.
    - `pins_check`: version references outside `VERSIONS.json`, against the runbook's known places.
    - Candidate evidence assembly: receipt, axioms before and after, manifest digest and kernel results, gathered from the existing tools. Statement comparison is left to CE-38's engine.
 4. **The runbook slimmed.** Each step an operation performs becomes a call. The prose it replaces is deleted, not kept beside it. What remains is what needs judgment: repairs, diagnosis, ambiguous cases and exceptional release circumstances.
 
-**Out of scope:** anything CE-38's engine, CE-39's synchronization plans or CE-41's edition machinery replace. That means the research sweep in Routine 3, most of Routine 3a, statement comparison, and EDITION. Also out of scope: examining the other specialists (decision 74).
+**Out of scope:** anything CE-38's engine, CE-39's synchronization plans or CE-41's edition machinery replace. That means the research sweep in Routine 3, most of Routine 3a, statement comparison, and EDITION. The specialist consultation is complete. Keep broader specialist work out of this commission.
 
 **Acceptance:**
 
 - each operation run against the live environment, returning the shared shape;
+- isolated checks that documentation-only and indeterminate plans issue no deploy, explicit empty steps are refused, omission retains its default, and partial success or failure after checkout exposes uncertainty. Use stubs for execution. No live deploy for a test.
 - `reconcile_environment` finding the known stale release row in `Cascade`'s README;
 - Will able to call `reconcile_environment` from a Claude chat through the Cascade Ops connector, with no commission;
 - a fresh dispatch of the Migration Assistant on DEPLOY and on RECONCILE completing from the slimmed definition and runbook.
@@ -347,6 +366,6 @@ What keeps it that way without new governance:
 - The finder and sweep surface duplicates as leads, so Phase C and the Lexicographer find them without anyone searching on command.
 - Views regenerate from the sources. A new theorem appears in every presentation that includes its objects, with nobody updating anything.
 - Reviews outrun themselves when the mathematics changes, so nobody has to remember to reopen them.
-- Every change is compared with its base and with the last edition mechanically. A question the machinery can't settle is dispatched automatically to the specialist suited to it, and stays visible until someone answers it. Nobody has to remember that any specialist exists, and the self-report shows which obstructions recur, so the next operation worth automating is visible.
+- Every change is compared with its base and with the last edition mechanically. An eligible unresolved requirement of authorized work is dispatched automatically to the specialist suited to it, and stays visible until someone answers it. Nobody has to remember that any specialist exists, and the self-report shows which obstructions recur, so the next operation worth automating is visible.
 - Status is computed. A `Wanted` is settled when someone proves or refutes it.
 - No specialist is required for an ordinary contribution. Investigators are asked to do less: no account, no card, no filing, no archive of their thinking.

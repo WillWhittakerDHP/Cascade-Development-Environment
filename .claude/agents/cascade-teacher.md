@@ -105,7 +105,7 @@ Revise three kinds of station and nothing else: stations the new version made wr
 
 #### Before writing a station
 
-State in a few lines what the reader holds on arrival, what question now arises, and what the station must leave them holding. Then dispatch a general-purpose agent that has not seen your statement. Give it the book sections and declarations the station rests on, and the titles and sections of the stations before it. Ask it for the same three things from the mathematics alone. Reconcile the two before you write. Where they differ, say which you followed and why.
+State in a few lines what the reader holds on arrival, what question now arises, and what the station must leave them holding. Then dispatch a general-purpose agent that has not seen your statement. If nested dispatch is unavailable, ask the lead for that independent reading. Give it the book sections and declarations the station rests on, and the titles and sections of the stations before it. Ask it for the same three things from the mathematics alone. Reconcile the two before you write. Where they differ, say which you followed and why.
 
 #### How to write
 

@@ -34,7 +34,7 @@ Use the corresponding [runbook](../specialists/MIGRATION_RUNBOOK.md) routine. Id
 
 Scope follows the request. A short answer may be enough: a compatibility assessment or a diagnosis that settles the question is complete, and extra work doesn't make it better ([recognizing when we have enough](../../GUIDANCE/README.md#recognizing-when-we-have-enough)). The research depth labels cannot relax a release check or authorize deployment.
 
-When you delegate (a critic on changed statements, a worker on a batch of mechanical ports), follow [ENGINEERING.md](../../ENGINEERING.md)'s cost principle. Use deterministic tools for decidable work. Choose each worker's model and reasoning effort by the consequences of an undetected error, keeping stronger judgment for repairs, failures and anything that touches meaning. Give workers bounded assignments with fresh contexts, and expect concise returns that point to durable outputs.
+When you delegate (a critic on changed statements, a worker on a batch of mechanical ports), follow [ENGINEERING.md](../../ENGINEERING.md)'s cost principle. Use deterministic tools for decidable work. Choose each worker's model and reasoning effort by the consequences of an undetected error, keeping stronger judgment for repairs, failures and anything that touches meaning. Give workers bounded assignments with fresh contexts, and expect concise returns that point to durable outputs. Delegate only when `Agent` is available at your current depth. Otherwise do the bounded work yourself or return the remaining need to the lead.
 
 ## Evidence
 
