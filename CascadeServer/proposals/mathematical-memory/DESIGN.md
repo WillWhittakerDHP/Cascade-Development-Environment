@@ -469,6 +469,8 @@ The number of cards is not a compression measure. Cards are generated, and more 
 
 ## 12. Population-wide consolidation
 
+**No unintended loss, duplication or substitution.** Every affected authored declaration has an accounted-for destination. Every migrated reference must reach the intended constant. These obligations apply equally to merges, moves and renames (decisions 81–84).
+
 ### Every equivalence proof triggers consolidation
 
 Apply this rule across the recoverable Lean population, including foundation, corpus, the successor tree, pinned experiments, workspaces and available archives. Every established equivalence prompts an examination of what can be maintained once, including proofs already on record. Equivalence here concerns the constructions at their proved scope. Two closed proved propositions always imply each other by ignoring the input. That fact licenses neither a merge nor a migration. Examine all binders, including instance arguments such as `[Nonempty α]`, `[Fact p]` and `[Fintype α]`. Show the actual constraints on each piece of evidence. A family label cannot discharge them. Check instantiation in Lean at the intended scope and preserve technical cases. See §14 for acceptable witnesses.
@@ -519,6 +521,16 @@ No alias, `export` shim, forwarding declaration or `deprecated` attribute is lef
 - for theorems, the statement condition above holds, the proof elaborates, and the declaration's axioms are unchanged. Proof terms may differ.
 
 This covers every dependent declaration, because every reference is checked, not only the renamed constants. Module relocation is checked the same way: σ maps module names, and the module-to-declaration assignment must match σ exactly. For an identity merge, check the complete before and after declaration sets against the intended changes and compare every survivor's canonical digest. Account for each disappearance, including collateral deletions in an otherwise successful build. For a substantive replacement, check the translation at its actual scope, the migrated consumers and their rebuild.
+
+**Ownership and survival.** Use Lean's positive evidence for constructors, recursors, projections, matchers, equation lemmas and other generated components, together with source ownership and ranges. A suffix such as `inst` or `inj`, a namespace prefix or a missing range alone cannot establish parentage. Preserve independently authored definitions and lemmas as separate facts. Leave ambiguous ownership, unresolved syntax or export effects and consumer-relevant attribute differences to judgment.
+
+Before compiling, check the rendered plan against the authored declarations. Each must map to an existing equivalent, move with its contribution intact, or remain explicitly accounted for with verified references. Refuse unexplained survivors, missing declarations and retained names shadowing aliases introduced by the renderer. After elaboration check the full declaration set including generated children and verify constant identities under σ, including the resolution of retained source references. A structural match cannot establish which constant a name reached. Keep the freedom to change proofs described above.
+
+**Withdrawals.** Retain the rendered trial and all diagnostics including warnings, severity, kind and positions in bounded private round evidence. Signal truncation and incomplete evidence. Map trial positions to the failing declaration and intersect its dependencies and changed resolutions with the live migrations. A name printed in a hypothesis alone establishes nothing. Attribute withdrawals as confirmed by isolation, suspected, dependent (identify the predecessor), or precautionary. Bound selective probes to cases where they could save work. Begin with engineering diagnosis and route verified mathematical differences by the existing specialist rules.
+
+Record withdrawals even in rounds that keep edits. Reconsider the affected merge and dependency group when its relevant inputs change. Include the failing declaration's text, resolved identities and digests, relevant attributes, instances and elaboration context, the proposed mapping, applicable decisions, engine and build. Compare with the verified state after retained edits. Do not invalidate on unrelated edits in the same file. If resolution evidence is incomplete, report uncertainty and bound retries. A dependency withdrawal alone does not prove that merge failed.
+
+**Independent experiments.** A build proves elaboration under the dependencies actually available. When removing a transfer experiment, pin its source, imports, foundation and intended restrictions in the existing migration evidence. Preserve private inputs privately. Verify declared import and constant boundaries, including indirect paths, before claiming independent transfer. Reconstruct from the authoritative source in the Laboratory when needed.
 
 Equal statements can have different proofs. When merging, use materially different proof dependencies as leads to independent grounds, reusable methods or constructions. Keep useful alternatives against the survivor. An incidental proof-term difference requires no examination. The tool produces the migration record from the plan, changes, checks and ledger. The person doing the work supplies the consequential judgments and gaps.
 
@@ -847,6 +859,8 @@ A hook cannot start a subagent itself. The session makes the dispatch because it
 - σ ambiguity.
 
 ### Operations and their results
+
+A completed pass with unresolved blocked work reports `blocked` with kept and blocked counts and refreshes the verified state. Preserve separate incomplete coverage, interruption, failed checks and tool errors. Never infer a clean whole corpus from a scoped result.
 
 The comparison engine is one of several **callable operations**. The others are environment reconciliation, the deploy plan, the upstream check, the pins check and assembly of candidate evidence (IMPLEMENTATION, the operations commission). Each runs without invoking any specialist, and each is discoverable and callable by any engineering participant, including Will. Repository-side checks are scripts with machine-readable output, run by CI, the server or an agent. An operation becomes a server tool only where it needs server state or authority. Server tools are also reachable through the Cascade Ops connector, so a question such as whether the server and repositories agree needs no commission.
 
