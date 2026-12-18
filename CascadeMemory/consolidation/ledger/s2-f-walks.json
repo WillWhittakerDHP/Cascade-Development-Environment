@@ -1,0 +1,413 @@
+{
+ "schema": "CASCADE-CONSOLIDATION-LEDGER-HAND-1",
+ "engineer": "engineer-24",
+ "branch": "claude/ce36-int-walks",
+ "base": "cdcd895",
+ "head": "c26f9513c517a6e0ec28d129f952856801ab557e",
+ "entries": [
+  {
+   "family": "E-9c6c3be39ada9d58",
+   "class": "equivalence_proof",
+   "decision": "merged",
+   "scope": "unconditional",
+   "survivor": {
+    "name": "Prep.GEdge.Walk",
+    "file": "NATIVE/LEAN/Prep/Supply.lean",
+    "signature": "inductive GEdge.Walk (pass : Gate → Prop) (n : Nat) (edges : List GEdge) : Nat → Fin n → Fin n → Prop; cons (e) : e ∈ edges → e.src = a.val → e.dst = m.val → pass e.gate → Walk pass n edges k m z → Walk pass n edges (k+1) a z"
+   },
+   "deleted": [
+    {
+     "name": "Prep.GWalk",
+     "file": "NATIVE/LEAN/Prep/Supply.lean",
+     "kind": "inductive",
+     "now": "Prep.GEdge.Walk (Prep.Gate.Holds W)"
+    },
+    {
+     "name": "Reduce.UWalk",
+     "file": "NATIVE/LEAN/Reduce/Walk.lean",
+     "kind": "inductive",
+     "now": "Prep.GEdge.Walk (fun _ => True)"
+    },
+    {
+     "name": "Reduce.gwalk_mono",
+     "file": "NATIVE/LEAN/Reduce/Walk.lean",
+     "kind": "theorem",
+     "now": "Prep.GEdge.Walk.mono"
+    },
+    {
+     "name": "Combined.UWalk.mono",
+     "file": "NATIVE/LEAN/Combined/Semantics.lean",
+     "kind": "theorem",
+     "now": "Prep.GEdge.Walk.mono"
+    },
+    {
+     "name": "Reduce.UWalk.snoc",
+     "file": "NATIVE/LEAN/Reduce/Walk.lean",
+     "kind": "theorem",
+     "now": "Prep.GEdge.Walk.snoc"
+    },
+    {
+     "name": "Cascade.Reversal.gwalk_snoc",
+     "file": "NATIVE/LEAN/Cascade/Reversal.lean",
+     "kind": "theorem",
+     "now": "Prep.GEdge.Walk.snoc"
+    },
+    {
+     "name": "Reduce.UWalk.unsnoc",
+     "file": "NATIVE/LEAN/Reduce/Walk.lean",
+     "kind": "theorem",
+     "now": "Prep.GEdge.Walk.unsnoc"
+    },
+    {
+     "name": "Combined.UWalk.append",
+     "file": "NATIVE/LEAN/Combined/Semantics.lean",
+     "kind": "theorem",
+     "now": "Prep.GEdge.Walk.append"
+    },
+    {
+     "name": "Combined.uwalk_rev_iff",
+     "file": "NATIVE/LEAN/Combined/Question.lean",
+     "kind": "theorem",
+     "now": "Prep.GEdge.Walk.rev_iff"
+    },
+    {
+     "name": "Cascade.Reversal.gwalk_rev_iff",
+     "file": "NATIVE/LEAN/Cascade/Reversal.lean",
+     "kind": "theorem",
+     "now": "Prep.GEdge.Walk.rev_iff"
+    },
+    {
+     "name": "Combined.uwalk_retain",
+     "file": "NATIVE/LEAN/Combined/Semantics.lean",
+     "kind": "theorem",
+     "now": "Combined.walk_retain"
+    },
+    {
+     "name": "Combined.gwalk_tcone_aux",
+     "file": "NATIVE/LEAN/Combined/Op.lean",
+     "kind": "theorem",
+     "now": "Combined.walk_retain at r = 0"
+    }
+   ],
+   "bridges_deleted": [
+    "Reduce.gwalk_toU",
+    "Cascade.Standin.uwalk_gwalk",
+    "Cascade.Standin.HandoffExec.gwalk_iff_uwalk"
+   ],
+   "added": [
+    "Prep.GEdge.Walk.mono",
+    "Prep.GEdge.Walk.imp",
+    "Prep.GEdge.Walk.congr_pass",
+    "Prep.GEdge.Walk.snoc",
+    "Prep.GEdge.Walk.unsnoc",
+    "Prep.GEdge.Walk.append",
+    "Prep.GEdge.Walk.rev_iff (declared in Combined/Question.lean, beside GEdge.rev)",
+    "Combined.walk_retain",
+    "Cascade.Standin.Ungated.holds"
+   ],
+   "retained": [
+    {
+     "name": "Reduce.gwalk_cone_aux, Reduce.gwalk_cone_iff, Combined.gwalk_tcone_iff, Reduce.gwalk_ctx_iff, Reduce.gwalk_active_of, Reduce.gwalk_active_to, Prep.not_gwalk_nil_edges, Cascade.Reversal.linkQ_rev",
+     "why": "single theorems about the gated walk (the walk at Gate.Holds W); no second copy existed, so statements and names are unchanged. The two cone theorems and linkQ_rev would hold for every gate condition by the same proofs; not generalised, since that renames adopted theorems and deletes nothing."
+    },
+    {
+     "name": "Ops.uwalk_cwalk, Ops.cwalk_uwalk, Ops.uwalk_cwalk_rev, Ops.cwalk_rev_uwalk / Ops.gwalk_cwalk_ces, Ops.cwalk_gwalk_ces",
+     "why": "specification/implementation: transport between the one walk and the executable step relation CWalk (StepRel …), for two different executable encodings (plain edges with every edge active; edges paired with compiled gates under a mask). Each is the contract of a different counted procedure; merging them would need a common encoding the bitmap code does not have."
+    },
+    {
+     "name": "Combined.uwalk_filterMap_back, Cascade.Standin.uwalk_edges, Form.uwalk_eq_of_zero, Form.walk_iff_uwalk",
+     "why": "single lemmas about the conservative walk (the walk at fun _ => True), restated; names describe the instance."
+    }
+   ],
+   "callers_rewritten": {
+    "NATIVE/LEAN/Cascade/Reversal.lean": 19,
+    "NATIVE/LEAN/Cascade/Standin.lean": 25,
+    "NATIVE/LEAN/Cascade/Standin/Handoff.lean": 1,
+    "NATIVE/LEAN/Cascade/Standin/HandoffExec.lean": 8,
+    "NATIVE/LEAN/Cascade/Standin/Presence.lean": 2,
+    "NATIVE/LEAN/Combined/Op.lean": 12,
+    "NATIVE/LEAN/Combined/Provenance.lean": 3,
+    "NATIVE/LEAN/Combined/Question.lean": 30,
+    "NATIVE/LEAN/Combined/Request.lean": 2,
+    "NATIVE/LEAN/Combined/Semantics.lean": 36,
+    "NATIVE/LEAN/Form/Public.lean": 4,
+    "NATIVE/LEAN/Ops/Catalogue.lean": 13,
+    "NATIVE/LEAN/Ops/Direct.lean": 6,
+    "NATIVE/LEAN/Ops/Link.lean": 8,
+    "NATIVE/LEAN/Prep/DescentOrder.lean": 3,
+    "NATIVE/LEAN/Prep/Supply.lean": 18,
+    "NATIVE/LEAN/Reduce/Context.lean": 6,
+    "NATIVE/LEAN/Reduce/Improve.lean": 1,
+    "NATIVE/LEAN/Reduce/Plan.lean": 10,
+    "NATIVE/LEAN/Reduce/Walk.lean": 45
+   },
+   "why": "GWalk was UWalk with one more premise per edge (the gate holds in W). One inductive with the gate condition as a parameter gives both: Gate.Holds W and fun _ => True. The condition is on the gate, not on the whole edge: the two differ only there, reversal and endpoint-preserving maps then hold without side conditions, and a condition on endpoints is already a restriction of the edge list. General lemmas exist once beside the inductive. The bridges are monotonicity in the gate condition (imp / congr_pass) used with Ungated.holds.",
+   "commit": "6251c2c"
+  },
+  {
+   "family": "E-81c28e303c26e90a",
+   "class": "equivalence_proof",
+   "decision": "merged",
+   "scope": "unconditional",
+   "survivor": {
+    "name": "Ops.LinkQ",
+    "file": "NATIVE/LEAN/Ops/Catalogue.lean",
+    "signature": "def LinkQ (pass : Gate → Prop) (n ℓ : Nat) (S T : List (Fin n)) (es : List GEdge) : Prop := ∃ a ∈ S, ∃ z ∈ T, ∃ k, 1 ≤ k ∧ k ≤ ℓ ∧ GEdge.Walk pass n es k a z   (first argument was W : World)"
+   },
+   "deleted": [
+    {
+     "name": "Cascade.Standin.ULinkQ",
+     "file": "NATIVE/LEAN/Cascade/Standin.lean",
+     "kind": "definition",
+     "now": "Ops.LinkQ (fun _ => True)"
+    },
+    {
+     "name": "Cascade.Standin.ulinkQ_mono",
+     "file": "NATIVE/LEAN/Cascade/Standin.lean",
+     "kind": "theorem",
+     "now": "Ops.LinkQ.mono"
+    },
+    {
+     "name": "Cascade.Standin.linkQ_mono",
+     "file": "NATIVE/LEAN/Cascade/Standin.lean",
+     "kind": "theorem",
+     "now": "Ops.LinkQ.mono"
+    },
+    {
+     "name": "Cascade.Standin.ulinkQ_congr",
+     "file": "NATIVE/LEAN/Cascade/Standin.lean",
+     "kind": "theorem",
+     "now": "Ops.LinkQ.congr"
+    },
+    {
+     "name": "Cascade.Standin.Summary.ulinkQ_mono_bound",
+     "file": "NATIVE/LEAN/Cascade/Standin/Summary.lean",
+     "kind": "theorem",
+     "now": "Ops.LinkQ.mono_bound"
+    }
+   ],
+   "bridges_deleted": [
+    "Cascade.Standin.ulinkQ_iff_linkQ",
+    "Cascade.Standin.linkQ_iff_ulinkQ_of_ungated"
+   ],
+   "added": [
+    "Ops.LinkQ.mono",
+    "Ops.LinkQ.congr",
+    "Ops.LinkQ.mono_bound",
+    "Ops.LinkQ.imp",
+    "Ops.LinkQ.congr_pass"
+   ],
+   "retained": [
+    {
+     "name": "Cascade.Standin.routeB (routeB_iff, routeB_false_iff), Prep.gReach / Prep.gReach1 (fsem_gReach1), Cascade.Standin.routeFml (fsem_routeFml), Prep.back1 (mem_back1), the bitmap `reach` / `route` of NATIVE/LEAN/Ops/Direct.lean and the bitmap closures, Cascade.Standin.askUngated / ask / askUnionCandidates",
+     "why": "specification/implementation: separately implemented procedures, one specification. routeB decides the gate-free question by emptiness of the combined cone (polynomial, no world); gReach1 / routeFml are the formula of the gated question, evaluated in a world; back1 is the frontier used when every admitted gate is `always`; the bitmap code is the counted implementation. Each keeps its soundness contract, now stated against LinkQ / GEdge.Walk at its gate condition. Merging the procedures would lose either the world-free polynomial test or the gated meaning."
+    },
+    {
+     "name": "Ops.EdgeOp.preserves, Ops.coneOp_preserves, Ops.settleThenCone_preserves, Combined.linkQ_tcone_iff, Cascade.Standin.interval_possYes / interval_possNo, Cascade.Reversal.linkQ_rev / linkQ_not_symmetric",
+     "why": "statements about the gated question, unchanged in content: LinkQ W … is now written LinkQ (Gate.Holds W) …"
+    }
+   ],
+   "callers_rewritten": {
+    "NATIVE/LEAN/Cascade/Reversal.lean": 5,
+    "NATIVE/LEAN/Cascade/Standin.lean": 55,
+    "NATIVE/LEAN/Cascade/Standin/Abstraction.lean": 2,
+    "NATIVE/LEAN/Cascade/Standin/Candidates.lean": 10,
+    "NATIVE/LEAN/Cascade/Standin/HandoffExec.lean": 4,
+    "NATIVE/LEAN/Cascade/Standin/Presence.lean": 33,
+    "NATIVE/LEAN/Cascade/Standin/Refine.lean": 9,
+    "NATIVE/LEAN/Cascade/Standin/Summary.lean": 10,
+    "NATIVE/LEAN/Combined/Op.lean": 3,
+    "NATIVE/LEAN/Combined/Provenance.lean": 6,
+    "NATIVE/LEAN/Combined/Question.lean": 2,
+    "NATIVE/LEAN/Ops/Catalogue.lean": 17
+   },
+   "why": "ULinkQ and LinkQ were the same existential over UWalk and GWalk. One definition over the one walk; the gate-free question is LinkQ (fun _ => True). The two bridges under Ungated are LinkQ.congr_pass applied to Ungated.holds (written where used: Cascade.Standin.answerAt_restrict, Cascade.Standin.worldPart_spec).",
+   "commit": "6251c2c"
+  },
+  {
+   "family": "unlisted (not in the finder's index; found while reading the decision procedures): Prep.back = Reduce.backSet at one target",
+   "class": "definitional_copy",
+   "decision": "merged",
+   "scope": "unconditional",
+   "survivor": {
+    "name": "Prep.backSet",
+    "file": "NATIVE/LEAN/Prep/Supply.lean",
+    "signature": "def backSet (n : Nat) (es : List GEdge) (T : List (Fin n)) : Nat → List (Fin n)   (was Reduce.backSet in Reduce/Walk.lean; moved so that Prep.back1 can use it)"
+   },
+   "deleted": [
+    {
+     "name": "Prep.back",
+     "file": "NATIVE/LEAN/Prep/Supply.lean",
+     "kind": "definition",
+     "now": "Prep.backSet n edges [z]"
+    },
+    {
+     "name": "Prep.mem_back",
+     "file": "NATIVE/LEAN/Prep/Supply.lean",
+     "kind": "theorem",
+     "now": "Prep.mem_backSet, read as a gated walk by GEdge.Walk.imp under allAlways"
+    },
+    {
+     "name": "Reduce.backSet",
+     "file": "NATIVE/LEAN/Reduce/Walk.lean",
+     "kind": "definition",
+     "now": "Prep.backSet (same definition, moved)"
+    },
+    {
+     "name": "Reduce.mem_backSet",
+     "file": "NATIVE/LEAN/Reduce/Walk.lean",
+     "kind": "theorem",
+     "now": "Prep.mem_backSet (same statement, moved)"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [
+    {
+     "name": "Prep.back1, Prep.mem_back1, Prep.length_back1_le",
+     "why": "unchanged statements; back1 is the positive-length frontier built on backSet at [z]."
+    },
+    {
+     "name": "Reduce.fwdSet, Reduce.mem_fwdSet",
+     "why": "the forward set stays in Reduce.Walk: nothing in Prep uses it. The pair fwdSet / backSet is therefore split across two modules (Cascade.Reversal.backSet_eq_fwdSet_rev relates them)."
+    }
+   ],
+   "callers_rewritten": {
+    "NATIVE/LEAN/Prep/Supply.lean": 9
+   },
+   "why": "Prep.back n edges z was the recursion of Reduce.backSet at the target list [z]; mem_back needed its own induction only because the gated and the conservative walk were different types.",
+   "commit": "7d2f97b"
+  }
+ ],
+ "outside_consumers": {
+  "Reduce.UWalk": {
+   "replacement": "Prep.GEdge.Walk (fun _ => True)",
+   "how": "replace `UWalk n` by `GEdge.Walk (fun _ => True) n` (Prep is open in all four files); `UWalk.nil` -> `GEdge.Walk.nil`; `UWalk.cons e he hs hd w` -> `GEdge.Walk.cons e he hs hd trivial w`; in `induction`/`cases` on such a walk the `cons` alternative has one more argument (the gate premise) before the tail walk: HiddenRouteCap.lean:42 `| @cons k a m z e he hs hd _ ih` -> `| @cons k a m z e he hs hd _ _ ih`; RepresentativesAfterRestriction.lean:74 `| @cons k a m z e he hs hd tail ih` -> `… hs hd _ tail ih`, :102 `| @cons j a m z e he hs hd tail` -> `… hs hd _ tail`",
+   "files": [
+    "CascadeMemory/Successor/Research/HiddenRouteCap.lean",
+    "CascadeMemory/Successor/Research/RepresentativesAfterRestriction.lean"
+   ]
+  },
+  "Cascade.Standin.ULinkQ": {
+   "replacement": "Ops.LinkQ (fun _ => True)",
+   "how": "replace `ULinkQ ` by `Ops.LinkQ (fun _ => True) ` (the files do not open Ops); the definition unfolds to the same existential, so `obtain ⟨a, ha, z, hz, k, h1, h2, w⟩` and anonymous constructors are unchanged",
+   "files": [
+    "CascadeMemory/Successor/Research/HiddenRouteCap.lean",
+    "CascadeMemory/Successor/Research/RepresentativesAfterRestriction.lean",
+    "CascadeMemory/Successor/Research/HiddenRouteCapExamples.lean",
+    "CascadeMemory/Successor/Research/HiddenRouteCapCritique.lean"
+   ]
+  },
+  "Cascade.Standin.ulinkQ_mono": {
+   "replacement": "Ops.LinkQ.mono",
+   "how": "rename; same arguments",
+   "files": [
+    "CascadeMemory/Successor/Research/HiddenRouteCap.lean"
+   ]
+  },
+  "Prep.GWalk": {
+   "replacement": "Prep.GEdge.Walk (Prep.Gate.Holds W)",
+   "how": "replace `GWalk W` by `GEdge.Walk (Gate.Holds W)`; constructors keep their arity",
+   "files": []
+  },
+  "Ops.LinkQ": {
+   "replacement": "Ops.LinkQ (Prep.Gate.Holds W)",
+   "how": "signature change: the first argument is the gate condition, not the world; replace `LinkQ W` by `LinkQ (Gate.Holds W)`",
+   "files": []
+  },
+  "Cascade.Standin.linkQ_mono": {
+   "replacement": "Ops.LinkQ.mono",
+   "how": "rename",
+   "files": []
+  },
+  "Cascade.Standin.ulinkQ_congr": {
+   "replacement": "Ops.LinkQ.congr",
+   "how": "rename",
+   "files": []
+  },
+  "Cascade.Standin.Summary.ulinkQ_mono_bound": {
+   "replacement": "Ops.LinkQ.mono_bound",
+   "how": "rename",
+   "files": []
+  },
+  "Cascade.Standin.ulinkQ_iff_linkQ": {
+   "replacement": "(Ops.LinkQ.congr_pass fun _ he => iff_true_intro (hu.holds W he)).symm",
+   "how": "state the wanted iff with `have` and prove it by this term (hu : Ungated es)",
+   "files": []
+  },
+  "Cascade.Standin.linkQ_iff_ulinkQ_of_ungated": {
+   "replacement": "Ops.LinkQ.congr_pass fun _ he => iff_true_intro (Ungated.holds (fun e he => ungated_hiN p hu e (hes e he)) W he)",
+   "how": "as above",
+   "files": []
+  },
+  "Cascade.Standin.uwalk_gwalk": {
+   "replacement": "GEdge.Walk.imp fun _ he _ => hu.holds W he",
+   "how": "hu : Ungated es",
+   "files": []
+  },
+  "Reduce.gwalk_toU": {
+   "replacement": "GEdge.Walk.imp fun _ _ _ => trivial",
+   "how": "or `w.imp fun _ _ _ => trivial`",
+   "files": []
+  },
+  "Cascade.Standin.HandoffExec.gwalk_iff_uwalk": {
+   "replacement": "GEdge.Walk.congr_pass fun _ he => iff_true_intro (hu.holds W he)",
+   "how": "hu : Ungated es",
+   "files": []
+  },
+  "Reduce.gwalk_mono / Combined.UWalk.mono": {
+   "replacement": "Prep.GEdge.Walk.mono",
+   "how": "rename; same arguments",
+   "files": []
+  },
+  "Reduce.UWalk.snoc / Cascade.Reversal.gwalk_snoc": {
+   "replacement": "Prep.GEdge.Walk.snoc",
+   "how": "`UWalk.snoc he hd hw hs` -> `GEdge.Walk.snoc he hd trivial hw hs`; `gwalk_snoc he hd hg hw hs` -> `GEdge.Walk.snoc he hd hg hw hs`",
+   "files": []
+  },
+  "Reduce.UWalk.unsnoc": {
+   "replacement": "Prep.GEdge.Walk.unsnoc",
+   "how": "the result has one more conjunct at the end (`pass e.gate`): add `, _` to the pattern",
+   "files": []
+  },
+  "Combined.UWalk.append": {
+   "replacement": "Prep.GEdge.Walk.append",
+   "how": "rename",
+   "files": []
+  },
+  "Combined.uwalk_rev_iff / Cascade.Reversal.gwalk_rev_iff": {
+   "replacement": "Prep.GEdge.Walk.rev_iff",
+   "how": "rename",
+   "files": []
+  },
+  "Combined.uwalk_retain": {
+   "replacement": "Combined.walk_retain",
+   "how": "rename; same arguments, now for every gate condition",
+   "files": []
+  },
+  "Combined.gwalk_tcone_aux": {
+   "replacement": "Combined.walk_retain",
+   "how": "`gwalk_tcone_aux h hz i hpre hik` -> `walk_retain h i 0 hpre ⟨z, hz, GEdge.Walk.nil z⟩ (by omega)`",
+   "files": []
+  },
+  "Reduce.backSet": {
+   "replacement": "Prep.backSet",
+   "how": "namespace only (unqualified uses under `open Prep` are unaffected)",
+   "files": []
+  },
+  "Reduce.mem_backSet": {
+   "replacement": "Prep.mem_backSet",
+   "how": "namespace only",
+   "files": []
+  },
+  "Prep.back": {
+   "replacement": "Prep.backSet n edges [z]",
+   "how": "single target becomes the one-element target list",
+   "files": []
+  },
+  "Prep.mem_back": {
+   "replacement": "Prep.mem_backSet n edges [z] k a, then GEdge.Walk.imp (fun _ he _ => holds_of_allAlways hall W he) for the gated reading",
+   "how": "see the proof of Prep.mem_back1",
+   "files": []
+  }
+ }
+}

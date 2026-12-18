@@ -1,0 +1,247 @@
+{
+ "schema": "CASCADE-CONSOLIDATION-LEDGER-HAND-1",
+ "engineer": "engineer-25",
+ "branch": "claude/ce36-int-syntax",
+ "base": "cdcd895",
+ "head": "a52cad48999e2d7579a858ff513f70858301636a",
+ "entries": [
+  {
+   "family": "U-437b4d8f930d4bf7",
+   "class": "relabelled_type",
+   "decision": "merged",
+   "scope": "unconditional",
+   "survivor": {
+    "name": "Prep.RFml",
+    "file": "NATIVE/LEAN/Prep/Request.lean"
+   },
+   "deleted": [
+    {
+     "name": "Cascade.XFml",
+     "file": "NATIVE/LEAN/Cascade/Extension.lean",
+     "kind": "inductive"
+    },
+    {
+     "name": "Cascade.xsem",
+     "file": "NATIVE/LEAN/Cascade/Extension.lean",
+     "kind": "definition"
+    },
+    {
+     "name": "Cascade.elabX",
+     "file": "NATIVE/LEAN/Cascade/Extension.lean",
+     "kind": "definition"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [
+    "Cascade.Vocab (the item with its proof and cost obligations), Cascade.zoneVocab, Cascade.lawVocab: unchanged",
+    "Cascade.elab_correct: kept, restated on Prep.RFml as the case of Prep.elabR_correct at the table (fsem I W L env (elabR (Vocab.compile V I) x) <-> rsem (Vocab.interp V) I W L env x)",
+    "new Cascade.Vocab.interp (V : List Vocab) : Prep.SlotInterp, Cascade.Vocab.compile (V) (I) : Nat -> List Tm -> Fml, Cascade.Vocab.compile_exact: the arguments at which the request semantics and elaboration are the old xsem V and elabX V I (a name with no item: False / ff, as before)",
+    "Cascade.fsem_not, fsem_and, fsem_or, fsem_allQ, fsem_someQ: same names and statements, moved from module Cascade.Extension to Cascade.Semantics"
+   ],
+   "callers_rewritten": {
+    "NATIVE/LEAN/Cascade/Extension.lean": 55
+   },
+   "why": "XFml was RFml with the slot constructor spelled `ext`; both index types are Nat, so no index parameter. The interpretation was not a second function either: xsem V is Prep.rsem at the slot interpretation the table induces, and elabX V I is Prep.elabR at the table's compile function, so both are deleted and stated at the argument. No use of XFml existed outside Cascade/Extension.lean (library, tests, clients, controls, bench). Home: Prep.Request, which mentions only the reference syntax and semantics; it now imports Cascade.Semantics alone and Cascade.Extension imports it (the Inquiry imports it carried moved to Prep.Supply). On the compiled import graph the only changes are: Prep.Request's own library closure shrinks by 29 modules, and the 31 modules that reached Cascade.Extension without reaching Prep.Request (Cascade.Answer.Organizations, Cascade.Answer.Polar, Cascade.Answer.PolarScope, Cascade.Answer.Unary, Cascade.Answer.View, Cascade.Answer.Which, Cascade.Core, Cascade.DescriptionCount, Cascade.DescriptionCount.Examples, Cascade.Examples, Cascade.Examples.Alternatives, Cascade.Examples.Inference, Cascade.Examples.SuppliedOrganization, Cascade.Extension, Form.JointDemo, Form.JointPotentialDemo, Form.JointSlotsDemo, Inquiry, Inquiry.Apparent, Inquiry.Basic, Inquiry.Closure, Inquiry.Countermodels, Inquiry.Evidence, Inquiry.Inspect, Inquiry.Issue, Inquiry.Locality, Inquiry.Mention, Inquiry.Revision, Inquiry.Schema, Inquiry.Supply, Inquiry.Which) gain exactly Prep.Request; the other 250 closures are identical. check_imports R1-R6 and check_books B1-B5 pass. No adopted name on the request side changes, so the public contract of `ask` on requests (Cascade.Answer.Request) is untouched.",
+   "commit": "4db358e"
+  },
+  {
+   "family": "U-509b685679b635a5",
+   "class": "relabelled_type",
+   "decision": "merged",
+   "scope": "unconditional",
+   "survivor": {
+    "name": "Prep.Request",
+    "file": "NATIVE/LEAN/Prep/Request.lean"
+   },
+   "deleted": [
+    {
+     "name": "Cascade.XQuestion",
+     "file": "NATIVE/LEAN/Cascade/Extension.lean",
+     "kind": "structure"
+    },
+    {
+     "name": "Cascade.XQuestion.toQ",
+     "file": "NATIVE/LEAN/Cascade/Extension.lean",
+     "kind": "definition"
+    },
+    {
+     "name": "Cascade.xAnswerOf",
+     "file": "NATIVE/LEAN/Cascade/Extension.lean",
+     "kind": "definition"
+    },
+    {
+     "name": "Cascade.xSemanticAnswer",
+     "file": "NATIVE/LEAN/Cascade/Extension.lean",
+     "kind": "definition"
+    },
+    {
+     "name": "Cascade.xAnswerOf_eq",
+     "file": "NATIVE/LEAN/Cascade/Extension.lean",
+     "kind": "theorem"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [
+    "Cascade.Reference.run_ext_eq: kept, restated: Reference.run I (.polar (elabRequest (Vocab.compile V I) r)) none = .verdict (rSemanticAnswer (Vocab.interp V) I r)",
+    "Cascade.defs_conservative: kept, restated: elabRequest (Vocab.compile V I) <.base q.presup, .base q.body> = q (rfl)"
+   ],
+   "callers_rewritten": {
+    "NATIVE/LEAN/Cascade/Extension.lean": 24,
+    "NATIVE/LEAN/Cascade/Answer/Inventory.lean": 1
+   },
+   "why": "XQuestion was Request (a presupposition and a body). xAnswerOf V and xSemanticAnswer V are Prep.rAnswerOf and Prep.rSemanticAnswer at Vocab.interp V; XQuestion.toQ V I is Prep.elabRequest at Vocab.compile V I; xAnswerOf_eq is Prep.elabRequest_answer with Cascade.elab_correct.",
+   "commit": "4db358e"
+  },
+  {
+   "family": null,
+   "class": "one construction at four arguments (not a finder family; found while doing U-509b685679b635a5)",
+   "decision": "merged",
+   "scope": "unconditional",
+   "survivor": {
+    "name": "Prep.elabRequest",
+    "file": "NATIVE/LEAN/Prep/Request.lean"
+   },
+   "deleted": [
+    {
+     "name": "Prep.elabQ",
+     "file": "NATIVE/LEAN/Prep/Prepare.lean",
+     "kind": "definition"
+    },
+    {
+     "name": "Reduce.elabQR",
+     "file": "NATIVE/LEAN/Reduce/Prepare.lean",
+     "kind": "definition"
+    },
+    {
+     "name": "Ops.elabQRS",
+     "file": "NATIVE/LEAN/Ops/Select.lean",
+     "kind": "definition"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [
+    "new Prep.elabRequest (c : Nat -> List Tm -> Fml) (r : Request) : Question := <elabR c r.presup, elabR c r.body>",
+    "new Prep.elabRequest_answer and Prep.semanticAnswer_eq_rSemanticAnswer: the two proof steps that Prep.prepare_fidelity_answer / prepare_fidelity, Reduce.prepareR_fidelity_answer / prepareR_fidelity, Ops.prepareRS_then_run and the vocabulary table each carried as the same text; those theorems keep their names and statements and call the two lemmas",
+    "Reduce.elabQR_size renamed Reduce.elabRequest_cOfR_size (same statement at elabRequest (cOfR S I) r)",
+    "Prep.prepare, Reduce.prepareR, Ops.prepareRS and the public procedures of Combined.Public: bodies unchanged up to this spelling; tests/CaseBank.lean prints the same 1381 lines as on the base build"
+   ],
+   "callers_rewritten": {
+    "NATIVE/LEAN/Prep/Prepare.lean": 13,
+    "NATIVE/LEAN/Combined/Public.lean": 11,
+    "NATIVE/LEAN/Reduce/Prepare.lean": 8,
+    "NATIVE/LEAN/Ops/Select.lean": 4,
+    "NATIVE/LEAN/Prep/Validate.lean": 2,
+    "NATIVE/LEAN/Prep/Joint.lean": 1,
+    "NATIVE/LEAN/Prep/CatalogueRevision.lean": 1,
+    "NATIVE/LEAN/Cascade/Standin/HandoffExec.lean": 1,
+    "NATIVE/LEAN/Cascade/Extension.lean": 5
+   },
+   "why": "elabQ S I r, elabQR S I r, elabQRS sel S I r and the old XQuestion.toQ V I q were each `the pair of elabR c` at c = cOf S I, cOfR S I, cOfRS sel S I, Vocab.compile V I. One definition with the compile function as argument; uses written at the argument.",
+   "commit": "a52cad4"
+  },
+  {
+   "family": null,
+   "class": "lead: the core formula type as the open syntax at the empty index",
+   "decision": "blocked",
+   "scope": "unconditional",
+   "survivor": null,
+   "deleted": [],
+   "bridges_deleted": [],
+   "retained": [
+    "Cascade.Fml",
+    "Prep.RFml"
+   ],
+   "callers_rewritten": {},
+   "why": "Cascade.Fml is not Prep.RFml at an empty index type. RFml is `base (phi : Fml) | slot | not | and | or | allQ | someQ`: it contains Fml and repeats five of its constructors, so without `slot` the terms `.base (.and p q)` and `.and (.base p) (.base q)` remain two formulas with one meaning; Fml is the image of RFml under elabR, not an instance of it. For Fml to be an instance the syntax would have to be the connectives (tt, ff, not, and, or, allQ, someQ) over an atom type A, with Fml at the ten reference atoms and RFml at those plus `Nat x List Tm`; `base` and the five repeated constructors would then disappear, and Fml's own `law i args` (index into the law list, false when absent) would be a third instance of the same indexed atom as `slot`. That changes the definition of Cascade.Fml, on which 164 of the 282 library modules depend: fsem (well-founded on (L.length, sizeOf phi) through law bodies), the reference evaluator, grounding, the JSON format and the derived Repr of the public entry. Wider redesign; not attempted.",
+   "commit": null
+  }
+ ],
+ "outside_consumers": {
+  "Cascade.XFml": {
+   "replacement": "Prep.RFml",
+   "how": "replace the type; constructor `.ext i args` becomes `.slot i args`; other constructors keep their names",
+   "files": []
+  },
+  "Cascade.XQuestion": {
+   "replacement": "Prep.Request",
+   "how": "replace the type; fields presup, body unchanged",
+   "files": []
+  },
+  "Cascade.xsem": {
+   "replacement": "Prep.rsem (Cascade.Vocab.interp V)",
+   "how": "xsem V I W L env x  ->  Prep.rsem (Cascade.Vocab.interp V) I W L env x",
+   "files": []
+  },
+  "Cascade.elabX": {
+   "replacement": "Prep.elabR (Cascade.Vocab.compile V I)",
+   "how": "elabX V I x  ->  Prep.elabR (Cascade.Vocab.compile V I) x",
+   "files": []
+  },
+  "Cascade.XQuestion.toQ": {
+   "replacement": "Prep.elabRequest (Cascade.Vocab.compile V I)",
+   "how": "q.toQ V I  ->  Prep.elabRequest (Cascade.Vocab.compile V I) q",
+   "files": []
+  },
+  "Cascade.xAnswerOf": {
+   "replacement": "Prep.rAnswerOf (Cascade.Vocab.interp V)",
+   "how": "xAnswerOf V I q W  ->  Prep.rAnswerOf (Cascade.Vocab.interp V) I q W",
+   "files": []
+  },
+  "Cascade.xSemanticAnswer": {
+   "replacement": "Prep.rSemanticAnswer (Cascade.Vocab.interp V)",
+   "how": "xSemanticAnswer V I q  ->  Prep.rSemanticAnswer (Cascade.Vocab.interp V) I q",
+   "files": []
+  },
+  "Cascade.xAnswerOf_eq": {
+   "replacement": "Prep.elabRequest_answer",
+   "how": "xAnswerOf_eq V I q W  ->  (Prep.elabRequest_answer (Cascade.elab_correct V I W I.laws [] q.presup) (Cascade.elab_correct V I W I.laws [] q.body)).symm",
+   "files": []
+  },
+  "Cascade.elab_correct": {
+   "replacement": "Cascade.elab_correct (same name; statement now on Prep.RFml, Prep.elabR, Prep.rsem; argument order I W L env x unchanged)",
+   "how": "no change at a call site that passes V I W L env x; the statement's two sides are now elabR (Vocab.compile V I) x and rsem (Vocab.interp V) I W L env x",
+   "files": []
+  },
+  "Cascade.Reference.run_ext_eq": {
+   "replacement": "Cascade.Reference.run_ext_eq (same name; q : Prep.Request; the question is Prep.elabRequest (Cascade.Vocab.compile V I) q and the verdict Prep.rSemanticAnswer (Cascade.Vocab.interp V) I q)",
+   "how": "restate the caller's question and verdict as shown",
+   "files": []
+  },
+  "Cascade.defs_conservative": {
+   "replacement": "Cascade.defs_conservative (same name; left side is Prep.elabRequest (Cascade.Vocab.compile V I) <.base q.presup, .base q.body>)",
+   "how": "restate as shown; still rfl",
+   "files": []
+  },
+  "Prep.elabQ": {
+   "replacement": "Prep.elabRequest (Prep.cOf S I)",
+   "how": "elabQ S I r  ->  elabRequest (cOf S I) r; `unfold elabQ` / `simp [elabQ]`  ->  elabRequest",
+   "files": []
+  },
+  "Reduce.elabQR": {
+   "replacement": "Prep.elabRequest (Reduce.cOfR S I)",
+   "how": "elabQR S I r  ->  elabRequest (cOfR S I) r",
+   "files": []
+  },
+  "Ops.elabQRS": {
+   "replacement": "Prep.elabRequest (Ops.cOfRS sel S I)",
+   "how": "elabQRS sel S I r  ->  elabRequest (cOfRS sel S I) r",
+   "files": []
+  },
+  "Reduce.elabQR_size": {
+   "replacement": "Reduce.elabRequest_cOfR_size",
+   "how": "rename",
+   "files": []
+  },
+  "Cascade.fsem_not, Cascade.fsem_and, Cascade.fsem_or, Cascade.fsem_allQ, Cascade.fsem_someQ": {
+   "replacement": "same names, now in module Cascade.Semantics",
+   "how": "no change (Cascade.Extension still provides them through its imports)",
+   "files": []
+  },
+  "module Prep.Request": {
+   "replacement": "Prep.Request no longer imports Inquiry.*",
+   "how": "a file that imports only Prep.Request and uses Inquiry names adds `import Prep.Supply`; none found",
+   "files": []
+  }
+ },
+ "outside_consumers_search": "grep -rlw of every name above over /home/user/s2-cand/CascadeMemory/{Successor,Corpus,subjects} at the checkout's state on 2026-12-17: no file uses any of them. The only textual hit for `Vocab` is Successor/RECOVERIES/gen9-recovery/historical/gen9-final-lean/Cascade.lean (`section Vocab` of a self-contained historical file that imports only Mathlib; not a consumer)."
+}
