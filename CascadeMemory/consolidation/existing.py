@@ -28,7 +28,8 @@ shows).  A lead is something to read.  An empty answer says only what this index
 adopted build, `search_theorems(match="related")` gives generalizations and specializations by instantiation.
 
 Changing mathematics is a different operation with its own tools and authority (`migrate.py plan | run | verify`,
-`tree.py build`, described in README.md); nothing above starts it.
+`tree.py build`, described in README.md); nothing above starts it.  After changing a definition, a file or a
+module, `consolidate.py plan TARGET` says, read-only, what stands and what would merge.
 """
 import argparse
 import json

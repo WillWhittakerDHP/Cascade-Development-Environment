@@ -6,7 +6,8 @@ research tree, with the ledger of what was done.
 
 Two kinds of use are kept apart. **Asking** reads a stored index and changes nothing: anyone with a research
 workspace can do it. **Changing mathematics** builds, migrates and verifies candidate sources in a workspace, by
-someone with authority over those sources.
+someone with authority over those sources. After changing a definition, a file or a module, one call says where
+it stands and another carries out what the engine can: [the consolidation routine](#the-consolidation-routine).
 
 ## Ask what already exists (read-only)
 
@@ -114,11 +115,112 @@ checkout without them has the tools and the read-only part above.
 | `tree.py` | `normalize`, `graph`, `build`, `status`: the tree's import graph and an incremental parallel build against the adopted foundation. |
 | `finder.py`, `Dump.lean`, `families.py`, `equivalences.py`, `coverage_report.py` | The finder: reads every compiled declaration (foundation, maintained subjects, successor tree) and groups them into families — definitional copies, duplicate statements, proved equivalences between definitions, aliases, and lower-ranked leads. Nothing is read from names or text except constructor and field labels. |
 | `migrate.py` | The engine: executes the merges that need no judgment and proves they changed nothing but names. |
+| `consolidate.py` | [The routine](#the-consolidation-routine): one call over the tools above and below, read-only by default, with a verdict. |
+| `negative_controls.json` | Optional. Tree files that are meant to fail, each with the error it must fail with; the routine counts them apart. |
 | `ledger/*.json` | What each run or engineer merged, deleted, took back or left, with reasons. |
 | `baseline.build.json`, `baseline.declarations.json` | Build status and written declarations of the tree as first assembled. |
 | `account.py`, `ACCOUNT.md`, `RESIDUALS.md`, `mapping.json`, `residuals.json` | The before/after account; every family the finder still reports with where it stands; every deleted declaration with its survivor. |
 | `index.py`, `index/` | The stored index an ordinary question reads, generated from the dump, families and account, with its provenance. |
 | `existing.py` | The reader: by name, by file being written, by family; residuals and coverage. Read-only. |
+
+## The consolidation routine
+
+`consolidate.py` is the one call to make after changing a definition, a file or a module, or for the whole tree.
+It runs the stages of [Continue a run](#continue-a-run) in order, only as far as their inputs have changed, and
+ends with one verdict. It implements none of them: the build is `tree.py`, the reading and grouping `finder.py`,
+the merges and their proof `migrate.py`, the standing of each family `account.py`, the stored index `index.py`.
+
+Run it with the Lab's `python_script` in a research workspace that holds the tree: `script` is
+`CascadeMemory/consolidation/consolidate.py`, and `args` are:
+
+| Purpose | `args` |
+|---|---|
+| **Plan** (the default; edits no tracked file): where does this stand, and what would `apply` do? | `["plan", "Research/B005/Scope.lean"]`. The target is a file or directory of the tree (with or without the tree's prefix), a module name or prefix (`"Research.B005"`), or a declaration name (`"Cascade.Observation.Resolves"`); several are allowed; `"--whole-tree"` takes everything. `"--no-build"` reports from the results already in the workspace and marks what is stale or missing. `"--json"` gives one JSON document. |
+| **Apply**: carry out the supported merges, in rounds, until none is left | `["apply", "--label", "b005-scope", "--commission", "C001", "Research/B005/Scope.lean"]` (or `"--whole-tree"`); `"--max-rounds", "N"` (default 8), `"--participant", "ID"`. In a Lab job, which has no git, add `"--source-revision", "<the workspace's base commit>"` so that the refreshed index can name the tree. |
+| Continue a label after a stop or an interruption | `["apply", "--label", "b005-scope", "--resume"]`; with `"--whole-tree"` it widens the label to the whole tree |
+| The last result and the checkpoints | `["status"]`, or `["status", "--label", "b005-scope"]` |
+
+On another foundation than the adopted one, add `"--expect-build", "<build id>"`; the routine passes it to every
+stage. Against a candidate foundation it is started as `candidate.py run --commit <sha> -- consolidate.py ...
+--expect-build <candidate build id>` and runs unchanged: see
+[Building against a candidate foundation](#building-against-a-candidate-foundation).
+
+**What a plan covers.** The affected set is the target's files, every file that imports one of them, directly or
+not, and what all of those import. For that set the scratch build, the dump and the families are brought up to
+date (a file whose text and imports are unchanged is not compiled again), and the report gives: coverage (`ok`,
+`failed`, `blocked`, `stale`, `missing`), the families touching the set, the merges the engine supports, the
+families it cannot merge with the reason, and what `apply` would rewrite. A changed foundation build or a changed
+tool makes every earlier result stale. A plan of part of the tree compares with the files built in this
+workspace and says how many that is; a copy held only in a file not built here is found by `existing.py file`
+(the stored index) or by `--whole-tree`.
+
+**Negative controls.** `negative_controls.json`, when present, lists tree files that are meant to fail:
+`{"schema": "CASCADE-CONSOLIDATION-NEGATIVE-CONTROLS-1", "controls": [{"file", "reason", "expected_error"}]}`,
+`file` a path under the tree. A control that fails with its recorded error is expected and is counted apart from
+the failures. One that fails otherwise is a failure. One that compiles is a failed check.
+
+**Verdicts.** The last line is `VERDICT <word> (exit N): <reasons>`, and the exit status is the verdict's. Only
+`clean` is a pass.
+
+| Verdict | Exit | Meaning |
+|---|---|---|
+| `clean` | 0 | Every file of the affected set compiles (expected negative controls aside), every result is current, nothing to merge, no family unsettled. After `apply`, also: the account and the index describe the tree as it is. |
+| `actionable` | 10 | The engine supports merges; `apply` would make them. |
+| `incomplete` | 11 | Results are stale or missing, a file fails or is blocked by a failing import, or the account and index could not be refreshed. |
+| `blocked` | 12 | A family needs a merge the engine cannot carry out, and no ledger has settled it as a justified difference, as history or as waiting on the foundation's own change. A hand merge with its ledger, or an entry in `ledger/kept.json`, settles it. |
+| `stopped` | 13 | A failed check (a negative control compiles, `migrate.py verify` failed, a file that compiled no longer does, a deleted name is still there), no progress, or `--max-rounds`. |
+| `refused` | 14 | `apply` did not start: no commission, uncommitted changes it cannot tell from its own, an interrupted round without `--resume`, a checkpoint from another foundation build. |
+| | 2, 3 | A usage error; a tool that could not run (no tree in this checkout, no Lean environment, a stage that failed). |
+
+When several hold, the verdict is the first of: a failed check, stale or missing results, supported merges,
+failing files, unsettled families; the line names the others. Families that are only leads (something to read)
+do not block.
+
+**Who may run `apply`.** `apply` edits Lean sources and deletes declarations, so it belongs to whoever holds
+authority over those sources under a commission: the Archivist carrying out a DIGEST or an ENACT, the Phase C
+consolidator, an engineering lead. It confers no authority and refuses to start without `--commission`, which it
+records in each round's ledger (`authority`) and in the checkpoint. It also refuses when the tree or the ledgers
+hold uncommitted changes that are not this label's own (without git, as in a Lab job, it records the tree's
+content digest instead). It never commits, pushes or publishes: the edits stay in the working revision for the
+caller to review and to commit with their ledgers.
+
+**A round, and what stops it.** Each round plans, runs `migrate.py run --label LABEL-rN`, runs
+`migrate.py verify` on the dump before and after, rebuilds what the round touched, and checks that every file
+that compiled still compiles and that every deleted name is gone from its file and from every file that could
+see it. Only then is the round kept and recorded. A round that fails a check is rolled back to the text before
+it, its ledger moved into the checkpoint, and the run stops with the reason and the exact command that continues.
+A round that deletes nothing, or a plan that already failed on the same tree with the same tools and ledgers,
+stops as no progress. When no supported merge is left, the account and the index are refreshed.
+
+**Checkpoints.** Everything the routine keeps is in the scratch directory, under `consolidate/`: `last.json` (the
+last result), `results/` (clean results and the inputs they were found on), `logs/` (each stage's output) and
+`apply/LABEL/` (`state.json`, the text of every file a round changed as it was before the round, and the ledger
+of any round that was not kept). `status` reads them. A clean result is reused, without building, as long as the
+files of its affected set, the foundation build, the tools, the negative controls and the ledgers are what they
+were; `--fresh` asks again.
+
+**Whose index.** Only the adopted ordinary build (`server-ordinary`) writes the committed `index/` and the
+account files beside the tools. Any other build writes them to a directory of its own, named by its build id
+under the scratch directory (`candidates/<build id>/`), a candidate foundation to the index directory
+`candidate.py` gives it, or to `--out DIR`; none of them can be the live directories. The index names a revision:
+the last commit of the tree, with a note when the routine's edits are not committed yet (run `apply` again after
+committing and the note goes). It is refreshed only when the build holds the whole tree; otherwise the routine
+says so, ends `incomplete`, and gives the `--resume --whole-tree` command that builds the rest. `index/REPORT.md`
+then carries the routine's last result, so a reader with no tools sees the verdict.
+
+**What is not automatic.** Nothing runs at session start, on a hook or as part of a question. The routine does
+not decide a family the engine leaves: a merge under another name, a justified difference and a hand migration
+remain a person's decision, recorded in a ledger. It does not commit, publish, adopt or release, does not change
+the foundation, and does not publish the refreshed index (commit `index/` as
+[the refresh steps](#the-index-and-how-it-is-refreshed) say). The before/after account needs
+`baseline.declarations.json`, and in a job without git also `--base-stats FILE`.
+
+**Where the tree is.** The routine reads the tree named by the `tree_root` setting, a directory of the checkout
+that holds these tools. A checkout without that directory has no tree, and `plan` says so and points to
+`existing.py`. A repository that holds only Lean does not carry these tools: the routine runs on it when it is
+placed inside a checkout of this repository and named by `tree_root`. Its module names are then its paths under
+that root, and its own git answers for its state. The foundation's own Lean is not a tree in this sense; a
+candidate foundation is used through `candidate.py`.
 
 ## Continue a run
 
@@ -155,6 +257,11 @@ outcome open. Check for its completion before retrying. Server jobs have time an
 reuses only matching compiled rows, and reruns failed compiles. Use `--only` batches and keep the same workspace
 and output directories between jobs. Keep separate evidence directories for separately reviewed revisions or
 foundations. Archive the completed build receipt and matching output before reusing its directory for other inputs.
+
+`migrate.py plan` and `run` take `--touching-file LIST` (one tree path per line): only merges whose copy or
+research survivor is in a listed file, and the merges those are stated over, are planned, and `run` requires and
+rebuilds only the files that could be rewritten and what they import. The routine uses it for a target smaller
+than the tree.
 
 `migrate.py run --label NAME --expect-build BUILD_ID` changes the successor tree. Begin from a verified checkpoint
 and a complete current build and dump. When the sandbox has no Git metadata, confirm the working tree through
