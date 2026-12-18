@@ -163,5 +163,46 @@ ok((r1.get("predecessor_returns") or {}).get("returns", [None])[0].endswith("pre
    "a return filed after the successor opened is announced on its next call", r1.get("predecessor_returns"))
 ok("predecessor_returns" not in call("/search", {"query": "x", "commission": P, "participant_id": "lead"}),
    "a commission that continues nothing gets no notice")
+
+# CE-37: a preservation marker with no log base, and one whose base cannot be found, never establish coverage of writes.
+def one_pass(cid, log_clause, rq):
+    call("/commission/state", {"commission": cid, "state": "stopped", "reason": "lead compacted"})
+    a = call("/commission/participant", {"commission": cid, "role": "archivist"})["participant_id"]
+    rets = [r["return_id"] for r in call("/commission/status", {"commission": cid})["returns"]
+            if "-preserve-" not in r["return_id"]]
+    call("/commission/return", {"commission": cid, "participant_id": a, "report_request_id": rq,
+         "text": f"Pass.\n\nCOVERS: returns {', '.join(rets) or 'none'}; handoff none; research log through {log_clause}"})
+    return a
+
+
+# an empty pass ("none": no commissioned write existed) leaves nothing outstanding, and a later write is detected
+Q = "B1-A93"
+stq = lambda: call("/commission/status", {"commission": Q})["preservation"]  # noqa: E731
+call("/commission/open", {"commission": Q, "text": "# Empty"})
+one_pass(Q, "none", "preserve-b1a93-1")
+ok(stq()["outstanding"] == [], "an empty pass (log base none, no writes) leaves nothing outstanding", stq())
+call("/commission/state", {"commission": Q, "state": "open", "reason": "reopened", "owner": True})
+call("/create", {"kind": "note", "title": "After empty pass", "claim": "q", "commission": Q, "participant_id": "lead"})
+ok(any("write(s) since the last pass" in x for x in stq()["outstanding"]),
+   "a commissioned write after an empty pass is detected", stq())
+
+# a pass that says "none" although writes existed does not cover them
+R = "B1-A94"
+str_ = lambda: call("/commission/status", {"commission": R})["preservation"]  # noqa: E731
+call("/commission/open", {"commission": R, "text": "# Base none"})
+call("/create", {"kind": "note", "title": "Written first", "claim": "r", "commission": R, "participant_id": "lead"})
+one_pass(R, "none", "preserve-b1a94-1")
+ok(any("write(s) since the last pass" in x for x in str_()["outstanding"]),
+   "a pass naming no log base does not cover earlier writes", str_())
+
+# a base that cannot be found is unavailable, explicitly, and never reads as complete coverage
+U = "B1-A95"
+stu = lambda: call("/commission/status", {"commission": U})["preservation"]  # noqa: E731
+call("/commission/open", {"commission": U, "text": "# Missing base"})
+call("/create", {"kind": "note", "title": "Written", "claim": "u", "commission": U, "participant_id": "lead"})
+one_pass(U, "deadbeefcafe", "preserve-b1a95-1")
+su = stu()
+ok(any("unavailable" in x for x in su["outstanding"]) and su.get("unavailable") == ["research log through deadbeefcafe"],
+   "a log base that cannot be found is reported unavailable and is outstanding", su)
 print(f"\n{passed} passed, {failed} failed  ({T})")
 raise SystemExit(1 if failed else 0)

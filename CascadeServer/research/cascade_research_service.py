@@ -3746,10 +3746,20 @@ def preservation_state(cid):
     if handoff and not (hcov != "none" and handoff.startswith(hcov[:7])):
         out["outstanding"].append("handoff changed since the last pass")
     logc = mm.group("log")
-    if logc != "none":
-        ev = commission_log({"commission": cid})["events"]
+    # The log base is what the last pass says it had read. "none" is a real claim (no commissioned write existed) and
+    # every write after it is later; a base that cannot be found says nothing about which writes were read, so
+    # coverage of writes is unavailable, never established (CE-37: both used to cover silently).
+    ev = commission_log({"commission": cid})["events"]
+    if logc == "none":
+        idx = -1
+    else:
         idx = next((i for i, e in enumerate(ev) if e["commit"].startswith(logc)), None)
-        later = [e for e in (ev[idx + 1:] if idx is not None else [])
+    if idx is None:
+        out["outstanding"].append(f"research log base {logc} is unavailable: writes covered by the last pass cannot "
+                                  "be established")
+        out["unavailable"] = [f"research log through {logc}"]
+    else:
+        later = [e for e in ev[idx + 1:]
                  if e["participant"] not in preservers and not str(e["op"] or "").startswith("commission_")]
         if later:
             out["outstanding"].append(f"{len(later)} write(s) since the last pass")
