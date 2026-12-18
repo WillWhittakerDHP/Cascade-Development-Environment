@@ -92,7 +92,7 @@ If an edition is stale, say so with its reason and first failing module. Save th
 
 ### Explanation and visualization
 
-For a connection or a change, the generated connection or change view is the evidence: declarations, their statement and proof edges, witness paths, and changes of digest between corpus revisions. Use it unchanged, and keep the query and revision that produced it. An architect's structural file (under `Research/Architecture/` in a published workspace, cited by commit) is evidence of the same kind: its `extracted` edges are instrument facts and its `interpreted` edges are the architect's judgments. Keep the two visibly different.
+For a connection or a change, the generated connection or change view is the evidence: declarations, their statement and proof edges, witness paths, and changes of digest between corpus revisions. Use it unchanged, and keep the query and revision that produced it. Keep the Architect’s interpretation in the cited return visibly separate from the extracted edges.
 
 Your part is the route:
 - where a reader should begin;
@@ -120,7 +120,7 @@ Revise three kinds of station and nothing else: stations the new version made wr
 
 #### Before writing a station
 
-State in a few lines what the reader holds on arrival, what question now arises, and what the station must leave them holding. Then dispatch a general-purpose agent that has not seen your statement. Give it the declarations and glosses the station rests on, and the titles and sections of the stations before it. Ask it for the same three things from the mathematics alone. Reconcile the two before you write. Where they differ, say which you followed and why.
+State in a few lines what the reader holds on arrival, what question now arises, and what the station must leave them holding. Then dispatch a general-purpose agent that has not seen your statement. If nested dispatch is unavailable, ask the lead for that independent reading. Give it the declarations and glosses the station rests on, and the titles and sections of the stations before it. Ask it for the same three things from the mathematics alone. Reconcile the two before you write. Where they differ, say which you followed and why.
 
 #### How to write
 

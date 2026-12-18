@@ -142,7 +142,7 @@ Run this after every adoption, under an engineering commission, with the archivi
 ## Routine 4: deploying an environment change
 
 1. `ops_deploy_log` and `ops_health`: what is live, whether a deploy or e2e is running, and whether the last one failed.
-2. Choose the steps from the table above and the merged diff.
+2. Choose the steps from the table above and the merged diff. Check the affected components against logs and served state. A commit marker alone can conceal partial deployment or a changed checkout after failure. If no steps are needed, make no call. Resolve uncertainty before acting. Never pass `[]` (it can request a full deployment). Omit steps only for an explicitly intended full deployment.
 3. `ops_deploy(commit, steps)`, then `ops_status` until it is done. e2e follows by default. Report the e2e counts. A failure goes to the PR that caused it, quoted exactly. Fix-forward is a new PR, and you don't roll back yourself.
 4. If `ops` is missing from your connection, say so and stop. The Owner grants it with `cascade-admin connect-code --ops` or a token.
 
