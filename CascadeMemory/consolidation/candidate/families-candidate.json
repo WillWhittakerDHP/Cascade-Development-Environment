@@ -1,8 +1,9 @@
 {
+ "what": "the families that CascadeMemory/consolidation/residuals.json as committed on PR #463 at f53ecb8b: the account made at 3f20db4e against release 1.0.1, not yet recomputed for f53ecb8b marks 'merged on the foundation candidate', each as disappeared, shrunk or standing in this run",
  "totals": {
   "disappeared": 102,
-  "stands": 2,
-  "shrunk": 2
+  "shrunk": 2,
+  "stands": 2
  },
  "families": [
   {
@@ -1613,11 +1614,10 @@
    ],
    "outcome": "disappeared",
    "members_gone": [
-    "Combined.uwalk_rev"
-   ],
-   "members_alive": [
+    "Combined.uwalk_rev",
     "Combined.uwalk_rev_iff"
    ],
+   "members_alive": [],
    "same_id_members_now": null,
    "other_families_relating_members": []
   },
@@ -1681,11 +1681,10 @@
    ],
    "outcome": "disappeared",
    "members_gone": [
-    "Cascade.Reversal.gwalk_rev"
-   ],
-   "members_alive": [
+    "Cascade.Reversal.gwalk_rev",
     "Cascade.Reversal.gwalk_rev_iff"
    ],
+   "members_alive": [],
    "same_id_members_now": null,
    "other_families_relating_members": []
   },

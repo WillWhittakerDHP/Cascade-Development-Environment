@@ -5,27 +5,32 @@ directory, reading the **integration candidate** of the foundation and not an ad
 
 | | |
 |---|---|
-| foundation | `WillWhittakerDHP/Cascade` at `cdcd895dfac99505ea1ae8ad4123fd412a246802` (not adopted, not tagged) |
-| foundation build id printed by the tools | `portable-f217d555d67b03c9bbfeadfa9cdc95b3aec02ed8860b7743fff4765e2510f5c3` |
-| tree it started from | `3f20db4e7d11a533a0b0b1b6c1541d7270272406` (PR #463, which stays the path for release 1.0.1) |
+| foundation | `WillWhittakerDHP/Cascade` at `ac904a063afe1d0a2a0368c5d5a9343503c33a38` (not adopted, not tagged): `cdcd895d` with the shared walks and the common syntax |
+| foundation build id printed by the tools | `portable-fc6ba8f61e8adb7c7b658981bf8d318d2bc67e264c4f56724a836f8b4254ceb3` |
+| tree | this branch: the first round's head `2d4cc5b3` merged with PR #463 at `f53ecb8bba03cd66312a2e0c2a62851bad5f20ad` (which stays the path for release 1.0.1), callers moved |
 | Lean | 4.36.0 |
 
+The first round read the candidate at `cdcd895dfac99505ea1ae8ad4123fd412a246802` (build id
+`portable-f217d555d67b03c9bbfeadfa9cdc95b3aec02ed8860b7743fff4765e2510f5c3`) on the tree `3f20db4e`; its files
+are this directory at commit `2d4cc5b3`.
+
 The files one level up (`RESIDUALS.md`, `residuals.json`, `mapping.json`, `ACCOUNT.md`, `COVERAGE.md`, `index/`)
-are still the ones made against release 1.0.1 at `3f20db4e`. They do not describe this branch's tree and were
-left as they were, so that results for a foundation nobody has adopted stay apart from the account of the adopted
-one. From this branch onward the tree builds against the candidate only.
+are the ones made against release 1.0.1. They do not describe this branch's tree and were left as they were, so
+that results for a foundation nobody has adopted stay apart from the account of the adopted one. On this branch
+the tree builds against the candidate only.
 
 ## What is here
 
 | file | what it holds |
 |---|---|
-| `build.json` | State of every module against the candidate; the first build of the unchanged tree (which files newly failed, with the first error, and which were blocked behind them); the files deleted since. |
+| `build.json` | State of every module against the candidate, beside the same tree on release 1.0.1; the first build before any caller was moved (which files newly failed, with the first error, and which were blocked behind them). |
 | `foundation-diff.json` | Adopted declarations removed and added by the candidate, by name, and the definitions whose body changed under an unchanged type. |
 | `RESIDUALS.md`, `residuals.json` | `account.py residuals` on the candidate dump: every family the finder reports, with where it stands. |
-| `comparison.json` | The same against `../residuals.json` (1.0.1): families no longer reported, and ids that are new. |
-| `families-106.json` | The 106 families the 1.0.1 account marked "merged on the foundation candidate", each as disappeared, shrunk or standing. |
+| `comparison.json` | The same against `../residuals.json` (1.0.1) and against the previous pinned candidate run: families no longer reported, ids that are new, and standings that changed. |
+| `families-candidate.json` | The families the 1.0.1 account marks "merged on the foundation candidate", each as disappeared, shrunk or standing. |
 | `uses.json`, `uses.py` | Research files that use the adopted walks, request syntax and verdict definitions, read from elaborated terms. |
-| `callers/` | How the callers were moved: `batches.py` (every replacement, grouped by the adopted change it follows), `move_callers.py` (applies it and stops on any text it does not find), `moves.jsonl` (the replacements as applied). |
+| `pin.py` | Writes `build.json`, `comparison.json`, `families-candidate.json` and `foundation-diff.json` and copies the account, from one finished run of the tools. |
+| `callers/` | How the callers were moved: `batches.py` (first round, on `3f20db4e` for `cdcd895d`) and `batches2.py` (second round, on the merged tree for `ac904a06`), every replacement grouped by the adopted change it follows; `move_callers.py` (applies a batch file and stops on any text it does not find); `moves.jsonl`, `moves2.jsonl` (the replacements as applied). |
 
 The ledger of this pass is `../ledger/s2-candidate.json`; its `outside_consumers` lists each adopted name the
 candidate removed or reshaped, the research files that used it, and what they use now.
@@ -41,7 +46,7 @@ candidate removed or reshaped, the research files that used it, and what they us
   copies are absent from the candidate account. Nothing was merged there.
 - The wording "merged on the foundation candidate, which is not adopted; this dump reads the released
   foundation" in `residuals.json` comes from `account.py` and is wrong for this dump, which reads the candidate.
-  The four families so labelled are pairs the candidate keeps on purpose (see `families-106.json`).
+  The four families so labelled are pairs the candidate keeps on purpose (see `families-candidate.json`).
 
 ## Running it again
 
@@ -54,9 +59,15 @@ python3 CascadeMemory/consolidation/finder.py families
 python3 CascadeMemory/consolidation/finder.py coverage
 python3 CascadeMemory/consolidation/migrate.py plan
 python3 CascadeMemory/consolidation/account.py residuals      # writes under $CASCADE_CONSOLIDATION_DATA/account
-python3 CascadeMemory/consolidation/candidate/uses.py $CASCADE_CONSOLIDATION_DATA
+python3 CascadeMemory/consolidation/candidate/uses.py $CASCADE_CONSOLIDATION_DATA --json CascadeMemory/consolidation/candidate/uses.json
+python3 CascadeMemory/consolidation/candidate/pin.py --help
 ```
 
-After a further change of the foundation: build, read `build.json`-style differences against the last status,
-add a batch to `callers/batches.py` per adopted change, and run `callers/move_callers.py <checkout> <batch>`.
-`uses.json` says which files a change to the walks, the request syntax or the verdict definitions reaches.
+To reproduce the tree: on `3f20db4e`, run `callers/move_callers.py <checkout>` and delete the four files listed at
+the end of `callers/batches.py` (this gives the first round's tree); merge PR #463 at `f53ecb8b`; run
+`callers/move_callers.py <checkout> callers/batches2.py`.
+
+After a further change of the foundation: build; read the difference from the last status (`pin.py` writes it
+into `build.json`); add a batch file per adopted change and run `callers/move_callers.py <checkout> <batch>`;
+rerun the tools and `pin.py`. `uses.json` says which files a change to the walks, the request syntax or the
+verdict definitions reaches.

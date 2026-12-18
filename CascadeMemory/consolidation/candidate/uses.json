@@ -1,5 +1,5 @@
 {
- "foundation": "portable-f217d555d67b03c9bbfeadfa9cdc95b3aec02ed8860b7743fff4765e2510f5c3",
+ "foundation": "portable-fc6ba8f61e8adb7c7b658981bf8d318d2bc67e264c4f56724a836f8b4254ceb3",
  "users": {
   "syntax": {},
   "verdict": {
@@ -96,27 +96,27 @@
   },
   "walks": {
    "CascadeMemory/Successor/Research/HiddenRouteCap.lean": [
-    "Cascade.Standin.ULinkQ",
-    "Cascade.Standin.ulinkQ_mono",
-    "Reduce.UWalk",
-    "Reduce.UWalk.cons",
-    "Reduce.UWalk.nil",
-    "Reduce.UWalk.rec"
+    "Ops.LinkQ",
+    "Ops.LinkQ.mono",
+    "Prep.GEdge.Walk",
+    "Prep.GEdge.Walk.cons",
+    "Prep.GEdge.Walk.nil",
+    "Prep.GEdge.Walk.rec"
    ],
    "CascadeMemory/Successor/Research/HiddenRouteCapCritique.lean": [
-    "Cascade.Standin.ULinkQ",
-    "Reduce.UWalk"
+    "Ops.LinkQ",
+    "Prep.GEdge.Walk"
    ],
    "CascadeMemory/Successor/Research/HiddenRouteCapExamples.lean": [
-    "Cascade.Standin.ULinkQ"
+    "Ops.LinkQ"
    ],
    "CascadeMemory/Successor/Research/RepresentativesAfterRestriction.lean": [
-    "Cascade.Standin.ULinkQ",
-    "Reduce.UWalk",
-    "Reduce.UWalk.casesOn",
-    "Reduce.UWalk.cons",
-    "Reduce.UWalk.nil",
-    "Reduce.UWalk.rec"
+    "Ops.LinkQ",
+    "Prep.GEdge.Walk",
+    "Prep.GEdge.Walk.casesOn",
+    "Prep.GEdge.Walk.cons",
+    "Prep.GEdge.Walk.nil",
+    "Prep.GEdge.Walk.rec"
    ]
   }
  },
@@ -133,7 +133,6 @@
   "Cascade.Reference.semanticAnswerA",
   "Cascade.Reference.semanticAnswerOver",
   "Cascade.semanticAnswer",
-  "Cascade.xSemanticAnswer",
   "Form.Joint.JInput.jVerdict",
   "Form.LeafClaim.JLeafClaim.jpVerdict",
   "Form.LeafClaim.PQ.verdict",

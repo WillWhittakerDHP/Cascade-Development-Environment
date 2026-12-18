@@ -13,7 +13,7 @@ import json, pathlib, re, sys
 
 data = pathlib.Path(sys.argv[1])
 idx = json.load(open(data / "dump/INDEX.json"))
-WALKS = re.compile(r"^(Prep\.GWalk|Reduce\.UWalk|Ops\.LinkQ|Cascade\.Standin\.ULinkQ)(\.|$)|(^|\.)(gwalk|uwalk|linkQ|ulinkQ)[A-Za-z_']*$")
+WALKS = re.compile(r"^(Prep\.GEdge\.Walk|Prep\.GWalk|Reduce\.UWalk|Ops\.LinkQ|Cascade\.Standin\.ULinkQ)(\.|$)|(^|\.)(gwalk|uwalk|linkQ|ulinkQ|walk)_[A-Za-z_']*$")
 SYNTAX = re.compile(r"^(Cascade\.XFml|Prep\.RFml|Cascade\.XQuestion|Prep\.Request)(\.|$)")
 
 

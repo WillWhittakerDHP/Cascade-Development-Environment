@@ -4,8 +4,19 @@
  "branch": "claude/ce36-on-candidate",
  "base": "3f20db4e7d11a533a0b0b1b6c1541d7270272406",
  "foundation": {
-  "candidate": "WillWhittakerDHP/Cascade cdcd895dfac99505ea1ae8ad4123fd412a246802",
-  "build_id": "portable-f217d555d67b03c9bbfeadfa9cdc95b3aec02ed8860b7743fff4765e2510f5c3"
+  "candidate": "WillWhittakerDHP/Cascade ac904a063afe1d0a2a0368c5d5a9343503c33a38",
+  "build_id": "portable-fc6ba8f61e8adb7c7b658981bf8d318d2bc67e264c4f56724a836f8b4254ceb3",
+  "rounds": [
+   {
+    "candidate": "WillWhittakerDHP/Cascade cdcd895dfac99505ea1ae8ad4123fd412a246802",
+    "build_id": "portable-f217d555d67b03c9bbfeadfa9cdc95b3aec02ed8860b7743fff4765e2510f5c3"
+   },
+   {
+    "candidate": "WillWhittakerDHP/Cascade ac904a063afe1d0a2a0368c5d5a9343503c33a38 (cdcd895d with the shared walks and the common syntax)",
+    "build_id": "portable-fc6ba8f61e8adb7c7b658981bf8d318d2bc67e264c4f56724a836f8b4254ceb3",
+    "tree": "0f04f9f1: the first round's head 2d4cc5b3 merged with PR #463 at f53ecb8bba03cd66312a2e0c2a62851bad5f20ad"
+   }
+  ]
  },
  "entries": [
   {
@@ -347,28 +358,6 @@
    "commit": "60a371c3"
   },
   {
-   "family": "E-40c420988871a1ac",
-   "class": "equivalence_proof",
-   "decision": "justified-difference",
-   "scope": "unconditional",
-   "survivor": null,
-   "deleted": [],
-   "bridges_deleted": [],
-   "retained": [
-    {
-     "name": "CriticB001.Loc",
-     "why": "field locality on an inside class, the hypothesis of Forces"
-    },
-    {
-     "name": "B001.Local.fieldEqQ_class_iff_localAmalg",
-     "why": "the theorem connecting the two"
-    }
-   ],
-   "callers_rewritten": {},
-   "why": "distinct mathematics, new against the candidate. CriticB001.Loc S q 𝓘 is field locality (the field equation Cascade.Assembly.FieldEqQ for every inside evidence in 𝓘 and every outside evidence); Cascade.Assembly.LocalAmalg S q 𝓘 is the amalgamation condition. B001.Local.fieldEqQ_class_iff_localAmalg proves them equivalent, and that theorem is the result (the class-and-question form of the adopted fieldEq_iff_amalg, where the foundation likewise keeps FieldEq and Amalg as two definitions). Loc is the hypothesis of the critic's Forces and ForcesO in the wording of the record it examines (\"field locality ... implies Amalg\"); writing LocalAmalg there would state the criterion as \"local amalgamation implies amalgamation\" and make the critic file depend on the theorem it was written to check.",
-   "commit": null
-  },
-  {
    "family": "S-0cc1a5f5591f2a56",
    "class": "duplicate_statement",
    "decision": "justified-difference",
@@ -501,6 +490,85 @@
    ],
    "callers_rewritten": {},
    "why": "Inside the candidate, by its design (p2-foundation, E-021f805225de6b8f): Amalg S is LocalAmalg S id {fun _ => True} by definition and amalg_iff is its unfolded form; Amalg is kept as the name every adopted theorem about amalgamation states. Recorded here so the candidate account does not show it as unexamined.",
+   "commit": null
+  },
+  {
+   "family": "E-40c420988871a1ac",
+   "class": "equivalence_proof",
+   "decision": "merged",
+   "scope": "unconditional",
+   "survivor": {
+    "name": "Cascade.Assembly.LocalAmalg",
+    "file": "NATIVE/LEAN/Cascade/Assembly.lean"
+   },
+   "deleted": [
+    {
+     "name": "CriticB001.Loc",
+     "file": "CascadeMemory/Successor/CriticB001/Forcing.lean",
+     "kind": "definition"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [
+    {
+     "name": "B001.Local.fieldEqQ_class_iff_localAmalg",
+     "why": "the theorem that field locality over an inside class and every outside evidence, written out, is LocalAmalg; its left side is the field equation itself, not a second name"
+    },
+    {
+     "name": "CriticB001.LocO",
+     "why": "the dual hypothesis (every inside evidence, outside class 𝓞), not LocalAmalg of S at any argument. At the identity question it is LocalAmalg (swapS S) (fun _ => ()) 𝓞 by B001.Local.fieldEqQ_dual_iff, where swapS is a research definition; for a general question no theorem of the tree states it, and stating it would be new. The finder does not report it."
+    },
+    {
+     "name": "CriticB001.fieldEqQ_iff",
+     "why": "still used by forcesO_iff"
+    }
+   ],
+   "callers_rewritten": {
+    "CascadeMemory/Successor/CriticB001/Forcing.lean": 3
+   },
+   "why": "Replaces this ledger's first-round decision (justified difference), on the Owner's rule that a technical variant is a case of one construction. CriticB001.Loc S q 𝓘 was ∀ i ∈ 𝓘, ∀ o, FieldEqQ S q i o, and B001.Local.fieldEqQ_class_iff_localAmalg proves that equal to Cascade.Assembly.LocalAmalg S q 𝓘 at the same three arguments with no condition, so Loc is LocalAmalg and is deleted. Forces is stated on LocalAmalg; the two halves of forces_iff read its pointwise form directly and are shorter. What the first round kept it for is not a loss of mathematics: the critic's forces_iff used to pass through the critic's own unfolding of the field equation, and now the step from the record's wording (field locality) to the hypothesis is the cited theorem of Research/B001/LocalAmalg.lean, which the critic file names in its header and does not import.",
+   "commit": "be1fd8f5"
+  },
+  {
+   "family": "X-s2-walk-names",
+   "class": "rename",
+   "decision": "merged",
+   "scope": "unconditional",
+   "survivor": {
+    "name": "HiddenRoute.Exact.walk_iff_vwalk, HiddenRoute.Exact.linkQ_iff_routeSlots",
+    "file": "CascadeMemory/Successor/Research/HiddenRouteCap.lean"
+   },
+   "deleted": [
+    {
+     "name": "HiddenRoute.Exact.uwalk_iff_vwalk",
+     "file": "CascadeMemory/Successor/Research/HiddenRouteCap.lean",
+     "kind": "theorem"
+    },
+    {
+     "name": "HiddenRoute.Exact.ulinkQ_iff_routeSlots",
+     "file": "CascadeMemory/Successor/Research/HiddenRouteCap.lean",
+     "kind": "theorem"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {
+    "CascadeMemory/Successor/Research/HiddenRouteCap.lean": 7
+   },
+   "why": "Rename only. The two statements were named after Reduce.UWalk and Cascade.Standin.ULinkQ, which the candidate deletes for Prep.GEdge.Walk and Ops.LinkQ at the gate condition fun _ => True; they are stated with the survivors and named for them. No other file used either name.",
+   "commit": "be1fd8f5"
+  },
+  {
+   "family": "E-cb712f0645a1e5bf",
+   "class": "equivalence_proof",
+   "decision": "justified-difference",
+   "scope": "unconditional",
+   "survivor": null,
+   "deleted": [],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {},
+   "why": "Carried from E-a818ba372faaacb9 (this ledger, first round; before that E-4ed0f4c11c6c0e12, p2-foundation), the same two members under a new id after the candidate's walk and syntax changes. The reason stands: specification/implementation. Combined.Public.prepareW is Prep.prepare with the polynomial counted validity check wfC in place of the definitional checkWF; wfC_val is the connecting proof. prepare is the specification the preparation theorems are about; prepareW is the program whose cost is bounded.",
    "commit": null
   }
  ],
@@ -763,7 +831,32 @@
     "CascadeMemory/Successor/Research/Fibres.lean"
    ],
    "replacement": "prose names `Cascade.Relational.push` / `A001.RegionRoute.push_iff_onRegions`"
+  },
+  "Reduce.UWalk": {
+   "change": "deleted on the candidate (ledger/s2-f-walks.json, E-9c6c3be39ada9d58)",
+   "users": [
+    "CascadeMemory/Successor/Research/HiddenRouteCap.lean",
+    "CascadeMemory/Successor/Research/RepresentativesAfterRestriction.lean"
+   ],
+   "replacement": "`Prep.GEdge.Walk (fun _ => True) n`; `UWalk.nil` is `GEdge.Walk.nil`; `UWalk.cons e he hs hd w` is `GEdge.Walk.cons e he hs hd trivial w`; a `cons` alternative of `induction` / `cases` gains one binder (the gate premise) before the tail walk"
+  },
+  "Cascade.Standin.ULinkQ": {
+   "change": "deleted on the candidate (ledger/s2-f-walks.json, E-81c28e303c26e90a)",
+   "users": [
+    "CascadeMemory/Successor/Research/HiddenRouteCap.lean",
+    "CascadeMemory/Successor/Research/RepresentativesAfterRestriction.lean",
+    "CascadeMemory/Successor/Research/HiddenRouteCapExamples.lean",
+    "CascadeMemory/Successor/Research/HiddenRouteCapCritique.lean"
+   ],
+   "replacement": "`Ops.LinkQ (fun _ => True)`; it unfolds to the same existential, so patterns and anonymous constructors are unchanged"
+  },
+  "Cascade.Standin.ulinkQ_mono": {
+   "change": "deleted on the candidate (ledger/s2-f-walks.json)",
+   "users": [
+    "CascadeMemory/Successor/Research/HiddenRouteCap.lean"
+   ],
+   "replacement": "`Ops.LinkQ.mono`, same arguments"
   }
  },
- "outside_consumers_note": "Taken at 3f20db4e against Cascade cdcd895d. Users are files whose compiled declarations reference the name in the 1.0.1 dump (exact, from the elaborated terms), or that failed to compile against the candidate for the change named. 53 research files needed a source change; 3 more reach a deleted name only through the statement of an adopted theorem and compile unchanged; the two pinned files CascadeMemory/Inherited/A001/LiftAlgebra.lean and RegionRoute.lean use Organization.Lift.comp / conv and Cascade.Abstraction.zoomRel and are not edited."
+ "outside_consumers_note": "Taken at 3f20db4e against Cascade cdcd895d. Users are files whose compiled declarations reference the name in the 1.0.1 dump (exact, from the elaborated terms), or that failed to compile against the candidate for the change named. 53 research files needed a source change; 3 more reach a deleted name only through the statement of an adopted theorem and compile unchanged; the two pinned files CascadeMemory/Inherited/A001/LiftAlgebra.lean and RegionRoute.lean use Organization.Lift.comp / conv and Cascade.Abstraction.zoomRel and are not edited.  Second round: on 0f04f9f1 against Cascade ac904a06 the whole-tree build failed in Research/RepresentativesAfterRestriction.lean only and blocked the three hidden-route files behind it; the three walk names above are the only removed names with a research user. The common syntax (ledger/s2-f-syntax.json) has no research user, confirmed by that build and by the elaborated terms (candidate/uses.json). The files PR #463 newly compiles and the dependents of the pinned Book III sources needed nothing."
 }
