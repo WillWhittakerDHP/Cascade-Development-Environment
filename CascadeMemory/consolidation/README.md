@@ -277,8 +277,8 @@ there, one process per call: plan, apply, reuse and what ends it, a failing file
 compiling, absent), a file the finder could not read, a blocked family, an interrupted round, each check of a
 round failing in turn (through the real engine with one planted fault), an engine that outlives the routine, a
 hand edit before a resume, two labels, a git that cannot answer, declared history, pinned material, a checkout
-without git, stale account files. It needs only `lean` on the PATH (or a Lab foundation) and git, takes about
-ten minutes, and skips that part elsewhere; its checks of where results go, of the rollback, of the pinned guard
+without git, stale account files. It needs only `lean` on the PATH (or a Lab foundation) and git, takes ten to
+fifteen minutes, and skips that part elsewhere; its checks of where results go, of the rollback, of the pinned guard
 and of what is said without a tree or without Lean run anywhere, CI included.
 
 **Where the tree is.** The routine reads the tree named by the `tree_root` setting, a directory of the checkout
