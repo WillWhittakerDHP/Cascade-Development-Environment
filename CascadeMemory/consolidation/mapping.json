@@ -22100,5 +22100,1459 @@
 "old": "CascadeResearch.Identity.famA_eq_image",
 "survivor": "CascadeResearch.Identity.famA_eq_image",
 "survivor_file": "CascadeMemory/Successor/COMMISSIONS/B3-A03/identity/Identity.lean"
+},
+{
+"family": "099653984ef12ca6ed15ef785ab694a7",
+"file": "CascadeMemory/Successor/COMMISSIONS/B3-A10/histories/Transfer.lean",
+"ledger": "s2-cov-1",
+"old": "CascadeResearch.Transfer.State.Splice.grown",
+"survivor": "Cascade.State.Splice.grown",
+"survivor_file": "CascadeMemory/Successor/COMMISSIONS/B3-A01/preparation/Stages.lean"
+},
+{
+"family": "0b8e293403f2ab27f3ae495598f16182",
+"file": "CascadeMemory/Successor/COMMISSIONS/B3-A10/histories/Transfer.lean",
+"ledger": "s2-cov-1",
+"old": "CascadeResearch.Transfer.State.Planks.two_claimants",
+"survivor": "Cascade.State.Planks.two_claimants",
+"survivor_file": "CascadeMemory/Successor/COMMISSIONS/B3-A01/preparation/Stages.lean"
+},
+{
+"family": "0d53fbc80e0b85e3a2569a1b4e1e958a",
+"file": "CascadeMemory/Successor/COMMISSIONS/B3-A10/histories/Transfer.lean",
+"ledger": "s2-cov-1",
+"old": "CascadeResearch.Transfer.State.Planks.gathered",
+"survivor": "Cascade.State.Planks.gathered",
+"survivor_file": "CascadeMemory/Successor/COMMISSIONS/B3-A01/preparation/Stages.lean"
+},
+{
+"family": "15a8f0be015e43478b6eb2e32732320d",
+"file": "CascadeMemory/Successor/COMMISSIONS/CE-02/preserved/lex-a04/scratch/lex/LexProbeA04.lean",
+"ledger": "s2-cov-1",
+"old": "LexA04.AMode.blob",
+"survivor": "Cascade.B3A04.AMode.blob",
+"survivor_file": "CascadeMemory/Successor/COMMISSIONS/B3-A04/harel/Config.lean"
+},
+{
+"family": "2128e79f790ce01a5b01c25497849d5d",
+"file": "CascadeMemory/Successor/COMMISSIONS/B3-A10/histories/Transfer.lean",
+"ledger": "s2-cov-1",
+"old": "CascadeResearch.Transfer.State.Splice.exclusive_not_persistent",
+"survivor": "Cascade.State.Splice.exclusive_not_persistent",
+"survivor_file": "CascadeMemory/Successor/COMMISSIONS/B3-A01/preparation/Stages.lean"
+},
+{
+"family": "27008bc993cc85b0202556295ddd497c",
+"file": "CascadeMemory/Successor/COMMISSIONS/CE-02/preserved/a03-recovery/COMMISSIONS/B3-A03/recovery/TokenCapacity.lean",
+"ledger": "s2-cov-1",
+"old": "CascadeRecovery.A03.flagSetoid",
+"survivor": "CascadeRecovery.A03.flagSetoid",
+"survivor_file": "CascadeMemory/Successor/COMMISSIONS/B3-A03/identity/Recovery.lean"
+},
+{
+"family": "27094594318efa3977d3a1860bbe3b7e",
+"file": "CascadeMemory/Successor/COMMISSIONS/CE-02/preserved/lex-a04/scratch/lex/LexProbeA04.lean",
+"ledger": "s2-cov-1",
+"old": "LexA04.AMode",
+"survivor": "Cascade.B3A04.AMode",
+"survivor_file": "CascadeMemory/Successor/COMMISSIONS/B3-A04/harel/Config.lean"
+},
+{
+"family": "307b9e11781f73f1aa62bc6e919159e5",
+"file": "CascadeMemory/Successor/COMMISSIONS/CE-02/preserved/a03-recovery/COMMISSIONS/B3-A03/recovery/TokenCapacity.lean",
+"ledger": "s2-cov-1",
+"old": "CascadeRecovery.A03.merged_family_preimage",
+"survivor": "CascadeRecovery.A03.merged_family_preimage",
+"survivor_file": "CascadeMemory/Successor/COMMISSIONS/B3-A03/identity/Recovery.lean"
+},
+{
+"family": "38af00944b8f504a7257d9b9b2931f50",
+"file": "CascadeMemory/Successor/COMMISSIONS/CE-02/preserved/lex-a04/scratch/lex/LexProbeA04.lean",
+"ledger": "s2-cov-1",
+"old": "LexA04.Cfg",
+"survivor": "Cascade.B3A04.Cfg",
+"survivor_file": "CascadeMemory/Successor/COMMISSIONS/B3-A04/harel/Config.lean"
+},
+{
+"family": "4292c4082509b5ef79aa0d399d4e3243",
+"file": "CascadeMemory/Successor/COMMISSIONS/B3-A10/histories/TransferAccounts.lean",
+"ledger": "s2-cov-1",
+"old": "CascadeResearch.Transfer.State.Accounts.profile_injective_iff_separates",
+"survivor": "Cascade.State.Accounts.profile_injective_iff_separates",
+"survivor_file": "CascadeMemory/Successor/COMMISSIONS/B3-A01/preparation/Accounts.lean"
+},
+{
+"family": "466989b08e70e1a502e665e04da0e298",
+"file": "CascadeMemory/Successor/COMMISSIONS/CE-02/preserved/a10-resume/COMMISSIONS/B3-A10/histories/RecoveryComplements.lean",
+"ledger": "s2-cov-1",
+"old": "CascadeResearch.A10Recovery.local_clock_answers",
+"survivor": "CascadeResearch.A10Recovery.local_clock_answers",
+"survivor_file": "CascadeMemory/Successor/COMMISSIONS/B3-A10/histories/RecoveryComplements.lean"
+},
+{
+"family": "524aaa35f464cf146b152362e9ace45c",
+"file": "CascadeMemory/Successor/COMMISSIONS/B3-A10/histories/Transfer.lean",
+"ledger": "s2-cov-1",
+"old": "CascadeResearch.Transfer.State.spliced_of_stage",
+"survivor": "Cascade.State.spliced_of_stage",
+"survivor_file": "CascadeMemory/Successor/COMMISSIONS/B3-A01/preparation/Stages.lean"
+},
+{
+"family": "5f515915ff7ba7c23b21d220352af813",
+"file": "CascadeMemory/Successor/COMMISSIONS/B3-A10/histories/TransferAccounts.lean",
+"ledger": "s2-cov-1",
+"old": "CascadeResearch.Transfer.State.Accounts.Dist",
+"survivor": "Cascade.State.Accounts.Dist",
+"survivor_file": "CascadeMemory/Successor/COMMISSIONS/B3-A01/preparation/Accounts.lean"
+},
+{
+"family": "613e3400779efb4ac92bc4a38dd6f9d8",
+"file": "CascadeMemory/Successor/COMMISSIONS/CE-02/preserved/lex-a04/scratch/lex/LexProbeA04.lean",
+"ledger": "s2-cov-1",
+"old": "LexA04.Y19",
+"survivor": "Cascade.B3A04.Y19",
+"survivor_file": "CascadeMemory/Successor/COMMISSIONS/B3-A04/harel/Config.lean"
+},
+{
+"family": "64c81390b0620336cab3567454848705",
+"file": "CascadeMemory/Successor/COMMISSIONS/CE-02/preserved/a10-resume/COMMISSIONS/B3-A10/histories/RecoveryComplements.lean",
+"ledger": "s2-cov-1",
+"old": "CascadeResearch.A10Recovery.sat_append_iff_agree",
+"survivor": "CascadeResearch.A10Recovery.sat_append_iff_agree",
+"survivor_file": "CascadeMemory/Successor/COMMISSIONS/B3-A10/histories/RecoveryComplements.lean"
+},
+{
+"family": "68b69e1ed5cc66b15435730eab12a936",
+"file": "CascadeMemory/Successor/COMMISSIONS/B3-A10/histories/Transfer.lean",
+"ledger": "s2-cov-1",
+"old": "CascadeResearch.Transfer.State.Planks.SharePlank",
+"survivor": "Cascade.State.Planks.SharePlank",
+"survivor_file": "CascadeMemory/Successor/COMMISSIONS/B3-A01/preparation/Stages.lean"
+},
+{
+"family": "68de2d5944158246bb6fb44c3b18d6bf",
+"file": "CascadeMemory/Successor/COMMISSIONS/B3-A10/histories/Transfer.lean",
+"ledger": "s2-cov-1",
+"old": "CascadeResearch.Transfer.State.Splice.rerouted",
+"survivor": "Cascade.State.Splice.rerouted",
+"survivor_file": "CascadeMemory/Successor/COMMISSIONS/B3-A01/preparation/Stages.lean"
+},
+{
+"family": "6c5c2a5402d28e58b3d4ddcc5ec3911b",
+"file": "CascadeMemory/Successor/COMMISSIONS/CE-02/preserved/a10-resume/COMMISSIONS/B3-A10/histories/RecoveryComplements.lean",
+"ledger": "s2-cov-1",
+"old": "CascadeResearch.A10Recovery.clock_decoder_iff_relative",
+"survivor": "CascadeResearch.A10Recovery.clock_decoder_iff_relative",
+"survivor_file": "CascadeMemory/Successor/COMMISSIONS/B3-A10/histories/RecoveryComplements.lean"
+},
+{
+"family": "6cbcd8e5d7a4d63d829977d80b4a6e48",
+"file": "CascadeMemory/Successor/COMMISSIONS/B3-A10/histories/TransferAccounts.lean",
+"ledger": "s2-cov-1",
+"old": "CascadeResearch.Transfer.State.Accounts.SocketRec",
+"survivor": "Cascade.State.Accounts.SocketRec",
+"survivor_file": "CascadeMemory/Successor/COMMISSIONS/B3-A01/preparation/Accounts.lean"
+},
+{
+"family": "721d8683b6a71fd0575324ad27839237",
+"file": "CascadeMemory/Successor/COMMISSIONS/B3-A10/histories/Transfer.lean",
+"ledger": "s2-cov-1",
+"old": "CascadeResearch.Transfer.State.Planks.ByMaterial",
+"survivor": "Cascade.State.Planks.ByMaterial",
+"survivor_file": "CascadeMemory/Successor/COMMISSIONS/B3-A01/preparation/Stages.lean"
+},
+{
+"family": "74557e47a79601d10e2553a856e2f20f",
+"file": "CascadeMemory/Successor/COMMISSIONS/B3-A10/histories/Transfer.lean",
+"ledger": "s2-cov-1",
+"old": "CascadeResearch.Transfer.State.same_socket_always",
+"survivor": "Cascade.State.same_socket_always",
+"survivor_file": "CascadeMemory/Successor/COMMISSIONS/B3-A01/preparation/Stages.lean"
+},
+{
+"family": "75aa0b8ff9c03f461a09c5ac85481163",
+"file": "CascadeMemory/Successor/COMMISSIONS/B3-A10/histories/TransferAccounts.lean",
+"ledger": "s2-cov-1",
+"old": "CascadeResearch.Transfer.State.Accounts.JointCoh",
+"survivor": "Cascade.State.Accounts.JointCoh",
+"survivor_file": "CascadeMemory/Successor/COMMISSIONS/B3-A01/preparation/Accounts.lean"
+},
+{
+"family": "7e9cbc15db4ad1be330c1c0b3864cbe9",
+"file": "CascadeMemory/Successor/COMMISSIONS/B3-A10/histories/TransferAccounts.lean",
+"ledger": "s2-cov-1",
+"old": "CascadeResearch.Transfer.State.Accounts.profile_eq_iff_agree",
+"survivor": "Cascade.State.Accounts.profile_eq_iff_agree",
+"survivor_file": "CascadeMemory/Successor/COMMISSIONS/B3-A01/preparation/Accounts.lean"
+},
+{
+"family": "7fa86b397b549bc9d5651de5eb7c6bd9",
+"file": "CascadeMemory/Successor/COMMISSIONS/CE-02/preserved/lex-a04/scratch/lex/LexProbeA04.lean",
+"ledger": "s2-cov-1",
+"old": "LexA04.DMode.blob",
+"survivor": "Cascade.B3A04.DMode.blob",
+"survivor_file": "CascadeMemory/Successor/COMMISSIONS/B3-A04/harel/Config.lean"
+},
+{
+"family": "854e4b3b432a5ae9bc5313e9cf8ea53e",
+"file": "CascadeMemory/Successor/COMMISSIONS/CE-02/preserved/a10-resume/COMMISSIONS/B3-A10/histories/RecoveryComplements.lean",
+"ledger": "s2-cov-1",
+"old": "CascadeResearch.A10Recovery.scoped_transport_iff",
+"survivor": "CascadeResearch.A10Recovery.scoped_transport_iff",
+"survivor_file": "CascadeMemory/Successor/COMMISSIONS/B3-A10/histories/RecoveryComplements.lean"
+},
+{
+"family": "9425ba5dc28c115ed6e2b86daa9f0027",
+"file": "CascadeMemory/Successor/COMMISSIONS/CE-02/preserved/lex-a04/scratch/lex/LexProbeA04.lean",
+"ledger": "s2-cov-1",
+"old": "LexA04.DMode",
+"survivor": "Cascade.B3A04.DMode",
+"survivor_file": "CascadeMemory/Successor/COMMISSIONS/B3-A04/harel/Config.lean"
+},
+{
+"family": "95ba623f22e13e728e6625ae1c40d8d7",
+"file": "CascadeMemory/Successor/COMMISSIONS/B3-A10/histories/Transfer.lean",
+"ledger": "s2-cov-1",
+"old": "CascadeResearch.Transfer.State.StageReach",
+"survivor": "Cascade.State.StageReach",
+"survivor_file": "CascadeMemory/Successor/COMMISSIONS/B3-A01/preparation/Stages.lean"
+},
+{
+"family": "9be52c64061059d4870ee4fff31b1589",
+"file": "CascadeMemory/Successor/COMMISSIONS/B3-A10/histories/Transfer.lean",
+"ledger": "s2-cov-1",
+"old": "CascadeResearch.Transfer.State.reach_persists",
+"survivor": "Cascade.State.reach_persists",
+"survivor_file": "CascadeMemory/Successor/COMMISSIONS/B3-A01/preparation/Stages.lean"
+},
+{
+"family": "ac0f1a77a1e88d5192469a949dc2d764",
+"file": "CascadeMemory/Successor/COMMISSIONS/CE-02/preserved/critic-lib-p01/COMMISSIONS/LIB-P01/bridge/CascadeBridge/Critic.lean",
+"ledger": "s2-cov-1",
+"old": "CascadeBridge.Critic.back_graph_iff_respects",
+"survivor": "CascadeBridge.AgreementStability.back_graph_iff_respects",
+"survivor_file": "CascadeMemory/Successor/COMMISSIONS/LIB-P01/bridge/CascadeBridge/AgreementStability.lean"
+},
+{
+"family": "bfc142d5166c2efe20be0fc579fd7372",
+"file": "CascadeMemory/Successor/COMMISSIONS/B3-A10/histories/Transfer.lean",
+"ledger": "s2-cov-1",
+"old": "CascadeResearch.Transfer.State.SplicedReach",
+"survivor": "Cascade.State.SplicedReach",
+"survivor_file": "CascadeMemory/Successor/COMMISSIONS/B3-A01/preparation/Stages.lean"
+},
+{
+"family": "c09b0ae24843fd1eabaa189fa0f21ebe",
+"file": "CascadeMemory/Successor/COMMISSIONS/B3-A10/histories/Transfer.lean",
+"ledger": "s2-cov-1",
+"old": "CascadeResearch.Transfer.State.oneStage_of_persist",
+"survivor": "Cascade.State.oneStage_of_persist",
+"survivor_file": "CascadeMemory/Successor/COMMISSIONS/B3-A01/preparation/Stages.lean"
+},
+{
+"family": "c42f29c3874660f0fb735be2e9f3c990",
+"file": "CascadeMemory/Successor/COMMISSIONS/B3-A10/histories/Transfer.lean",
+"ledger": "s2-cov-1",
+"old": "CascadeResearch.Transfer.State.SocketLog",
+"survivor": "Cascade.State.SocketLog",
+"survivor_file": "CascadeMemory/Successor/COMMISSIONS/B3-A01/preparation/Stages.lean"
+},
+{
+"family": "c5fd7b2972d70bae5c7887a048d47349",
+"file": "CascadeMemory/Successor/COMMISSIONS/CE-02/preserved/lex-a04/scratch/lex/LexProbeA04.lean",
+"ledger": "s2-cov-1",
+"old": "LexA04.occ",
+"survivor": "Cascade.B3A04.Critic.occ",
+"survivor_file": "CascadeMemory/Successor/COMMISSIONS/B3-A04/harel/CriticProbe.lean"
+},
+{
+"family": "ceb0009e31968522473e2f78c150d9bc",
+"file": "CascadeMemory/Successor/COMMISSIONS/B3-A10/histories/Transfer.lean",
+"ledger": "s2-cov-1",
+"old": "CascadeResearch.Transfer.State.Planks.ByMaintenance",
+"survivor": "Cascade.State.Planks.ByMaintenance",
+"survivor_file": "CascadeMemory/Successor/COMMISSIONS/B3-A01/preparation/Stages.lean"
+},
+{
+"family": "d8ab0359daab78d480e3939f8c84526d",
+"file": "CascadeMemory/Successor/COMMISSIONS/CE-02/preserved/a03-recovery/COMMISSIONS/B3-A03/recovery/TokenCapacity.lean",
+"ledger": "s2-cov-1",
+"old": "CascadeRecovery.A03.realizable_iff_class_embedding",
+"survivor": "CascadeRecovery.A03.realizable_iff_class_embedding",
+"survivor_file": "CascadeMemory/Successor/COMMISSIONS/B3-A03/identity/Recovery.lean"
+},
+{
+"family": "e03d0eca22e6e7d50fda18a28e75edc7",
+"file": "CascadeMemory/Successor/COMMISSIONS/B3-A10/histories/Transfer.lean",
+"ledger": "s2-cov-1",
+"old": "CascadeResearch.Transfer.State.Planks.stepwise_not_overlap",
+"survivor": "Cascade.State.Planks.stepwise_not_overlap",
+"survivor_file": "CascadeMemory/Successor/COMMISSIONS/B3-A01/preparation/Stages.lean"
+},
+{
+"family": "e2bce19cab46edaab314276deeb73aae",
+"file": "CascadeMemory/Successor/COMMISSIONS/B3-A10/histories/TransferAccounts.lean",
+"ledger": "s2-cov-1",
+"old": "CascadeResearch.Transfer.State.Accounts.profile",
+"survivor": "Cascade.State.Accounts.profile",
+"survivor_file": "CascadeMemory/Successor/COMMISSIONS/B3-A01/preparation/Accounts.lean"
+},
+{
+"family": "e67ffa659651dd4ede5831aa349d46cf",
+"file": "CascadeMemory/Successor/COMMISSIONS/B3-A10/histories/Transfer.lean",
+"ledger": "s2-cov-1",
+"old": "CascadeResearch.Transfer.State.Splice.no_stage_has_route",
+"survivor": "Cascade.State.Splice.no_stage_has_route",
+"survivor_file": "CascadeMemory/Successor/COMMISSIONS/B3-A01/preparation/Stages.lean"
+},
+{
+"family": "e96a4d228f7576e4ec732f8487bb80cb",
+"file": "CascadeMemory/Successor/COMMISSIONS/B3-A10/histories/Transfer.lean",
+"ledger": "s2-cov-1",
+"old": "CascadeResearch.Transfer.State.Splice.spliced_route",
+"survivor": "Cascade.State.Splice.spliced_route",
+"survivor_file": "CascadeMemory/Successor/COMMISSIONS/B3-A01/preparation/Stages.lean"
+},
+{
+"family": "eb46474b6fa073db57441e665ff8614e",
+"file": "CascadeMemory/Successor/COMMISSIONS/B3-A10/histories/TransferAccounts.lean",
+"ledger": "s2-cov-1",
+"old": "CascadeResearch.Transfer.State.Accounts.profile_coherent",
+"survivor": "Cascade.State.Accounts.profile_coherent",
+"survivor_file": "CascadeMemory/Successor/COMMISSIONS/B3-A01/preparation/Accounts.lean"
+},
+{
+"family": "ec9942725fe463998cf7434a36c5ebf4",
+"file": "CascadeMemory/Successor/COMMISSIONS/CE-02/preserved/lex-a04/scratch/lex/LexProbeA04.lean",
+"ledger": "s2-cov-1",
+"old": "LexA04.cond0",
+"survivor": "Cascade.B3A04.Critic.cond0",
+"survivor_file": "CascadeMemory/Successor/COMMISSIONS/B3-A04/harel/CriticProbe.lean"
+},
+{
+"family": "f39aa24cbb55e1c2754de868fdbb7b9e",
+"file": "CascadeMemory/Successor/COMMISSIONS/B3-A10/histories/Transfer.lean",
+"ledger": "s2-cov-1",
+"old": "CascadeResearch.Transfer.State.Planks.occ",
+"survivor": "Cascade.State.Planks.occ",
+"survivor_file": "CascadeMemory/Successor/COMMISSIONS/B3-A01/preparation/Stages.lean"
+},
+{
+"family": "fdf278d82cf01913aaad8f4bd2157e5e",
+"file": "CascadeMemory/Successor/COMMISSIONS/B3-A10/histories/TransferAccounts.lean",
+"ledger": "s2-cov-1",
+"old": "CascadeResearch.Transfer.State.Accounts.no_order_on_states",
+"survivor": "Cascade.State.Accounts.no_order_on_states",
+"survivor_file": "CascadeMemory/Successor/COMMISSIONS/B3-A01/preparation/Accounts.lean"
+},
+{
+"bridge": false,
+"family": null,
+"file": "CascadeMemory/Successor/COMMISSIONS/B3-A10/histories/Transfer.lean",
+"ledger": "s2-coverage",
+"old": "CascadeResearch.Transfer.State.Replaced",
+"survivor": "Cascade.State.Replaced",
+"survivor_file": null,
+"why": "Same declaration, same text: the transfer copy was the preparation's body under another namespace, kept while the preparation could not be built. The preparation compiles now and is the one home; the copy's file is deleted. The engine's round s2-cov-1 had left this one (a small abbreviation it does not rename, something stated over one, or the Maximal merge it took back for an ambiguity with Mathlib's Maximal). Evidence: the two bodies are textually equal from the namespace line on (diff at the commit), and the tree builds."
+},
+{
+"bridge": false,
+"family": null,
+"file": "CascadeMemory/Successor/COMMISSIONS/B3-A10/histories/Transfer.lean",
+"ledger": "s2-coverage",
+"old": "CascadeResearch.Transfer.State.TwoReceivers",
+"survivor": "Cascade.State.TwoReceivers",
+"survivor_file": null,
+"why": "Same declaration, same text: the transfer copy was the preparation's body under another namespace, kept while the preparation could not be built. The preparation compiles now and is the one home; the copy's file is deleted. The engine's round s2-cov-1 had left this one (a small abbreviation it does not rename, something stated over one, or the Maximal merge it took back for an ambiguity with Mathlib's Maximal). Evidence: the two bodies are textually equal from the namespace line on (diff at the commit), and the tree builds."
+},
+{
+"bridge": false,
+"family": "D-f2b620bebb3b5931",
+"file": "CascadeMemory/Successor/COMMISSIONS/B3-A10/histories/Transfer.lean",
+"ledger": "s2-coverage",
+"old": "CascadeResearch.Transfer.State.bodyAt",
+"survivor": "Cascade.State.bodyAt",
+"survivor_file": null,
+"why": "Same declaration, same text: the transfer copy was the preparation's body under another namespace, kept while the preparation could not be built. The preparation compiles now and is the one home; the copy's file is deleted. The engine's round s2-cov-1 had left this one (a small abbreviation it does not rename, something stated over one, or the Maximal merge it took back for an ambiguity with Mathlib's Maximal). Evidence: the two bodies are textually equal from the namespace line on (diff at the commit), and the tree builds."
+},
+{
+"bridge": false,
+"family": "S-ac5fc04c1729756c",
+"file": "CascadeMemory/Successor/COMMISSIONS/B3-A10/histories/Transfer.lean",
+"ledger": "s2-coverage",
+"old": "CascadeResearch.Transfer.State.body_field_dated",
+"survivor": "Cascade.State.body_field_dated",
+"survivor_file": null,
+"why": "Same declaration, same text: the transfer copy was the preparation's body under another namespace, kept while the preparation could not be built. The preparation compiles now and is the one home; the copy's file is deleted. The engine's round s2-cov-1 had left this one (a small abbreviation it does not rename, something stated over one, or the Maximal merge it took back for an ambiguity with Mathlib's Maximal). Evidence: the two bodies are textually equal from the namespace line on (diff at the commit), and the tree builds."
+},
+{
+"bridge": false,
+"family": "S-81d0b6ce5fa12760",
+"file": "CascadeMemory/Successor/COMMISSIONS/B3-A10/histories/Transfer.lean",
+"ledger": "s2-coverage",
+"old": "CascadeResearch.Transfer.State.body_field_open",
+"survivor": "Cascade.State.body_field_open",
+"survivor_file": null,
+"why": "Same declaration, same text: the transfer copy was the preparation's body under another namespace, kept while the preparation could not be built. The preparation compiles now and is the one home; the copy's file is deleted. The engine's round s2-cov-1 had left this one (a small abbreviation it does not rename, something stated over one, or the Maximal merge it took back for an ambiguity with Mathlib's Maximal). Evidence: the two bodies are textually equal from the namespace line on (diff at the commit), and the tree builds."
+},
+{
+"bridge": false,
+"family": "S-b7e5b5f16027a2b1",
+"file": "CascadeMemory/Successor/COMMISSIONS/B3-A10/histories/Transfer.lean",
+"ledger": "s2-coverage",
+"old": "CascadeResearch.Transfer.State.dated_sufficient",
+"survivor": "Cascade.State.dated_sufficient",
+"survivor_file": null,
+"why": "Same declaration, same text: the transfer copy was the preparation's body under another namespace, kept while the preparation could not be built. The preparation compiles now and is the one home; the copy's file is deleted. The engine's round s2-cov-1 had left this one (a small abbreviation it does not rename, something stated over one, or the Maximal merge it took back for an ambiguity with Mathlib's Maximal). Evidence: the two bodies are textually equal from the namespace line on (diff at the commit), and the tree builds."
+},
+{
+"bridge": false,
+"family": "D-713ee8a80c6bfdd0",
+"file": "CascadeMemory/Successor/COMMISSIONS/B3-A10/histories/Transfer.lean",
+"ledger": "s2-coverage",
+"old": "CascadeResearch.Transfer.State.earlierSubject",
+"survivor": "Cascade.State.earlierSubject",
+"survivor_file": null,
+"why": "Same declaration, same text: the transfer copy was the preparation's body under another namespace, kept while the preparation could not be built. The preparation compiles now and is the one home; the copy's file is deleted. The engine's round s2-cov-1 had left this one (a small abbreviation it does not rename, something stated over one, or the Maximal merge it took back for an ambiguity with Mathlib's Maximal). Evidence: the two bodies are textually equal from the namespace line on (diff at the commit), and the tree builds."
+},
+{
+"bridge": false,
+"family": "S-b3aa8293220dcae8",
+"file": "CascadeMemory/Successor/COMMISSIONS/B3-A10/histories/Transfer.lean",
+"ledger": "s2-coverage",
+"old": "CascadeResearch.Transfer.State.latestOnly_not_sufficient",
+"survivor": "Cascade.State.latestOnly_not_sufficient",
+"survivor_file": null,
+"why": "Same declaration, same text: the transfer copy was the preparation's body under another namespace, kept while the preparation could not be built. The preparation compiles now and is the one home; the copy's file is deleted. The engine's round s2-cov-1 had left this one (a small abbreviation it does not rename, something stated over one, or the Maximal merge it took back for an ambiguity with Mathlib's Maximal). Evidence: the two bodies are textually equal from the namespace line on (diff at the commit), and the tree builds."
+},
+{
+"bridge": false,
+"family": null,
+"file": "CascadeMemory/Successor/COMMISSIONS/B3-A10/histories/Transfer.lean",
+"ledger": "s2-coverage",
+"old": "CascadeResearch.Transfer.State.leaksAt",
+"survivor": "Cascade.State.leaksAt",
+"survivor_file": null,
+"why": "Same declaration, same text: the transfer copy was the preparation's body under another namespace, kept while the preparation could not be built. The preparation compiles now and is the one home; the copy's file is deleted. This is the consolidated form the copy already had (ledger m3 and earlier), carried into the survivor. Evidence: the two bodies are textually equal from the namespace line on (diff at the commit), and the tree builds."
+},
+{
+"bridge": false,
+"family": null,
+"file": "CascadeMemory/Successor/COMMISSIONS/B3-A10/histories/Transfer.lean",
+"ledger": "s2-coverage",
+"old": "CascadeResearch.Transfer.State.readings_agree_of_no_replacement",
+"survivor": "Cascade.State.readings_agree_of_no_replacement",
+"survivor_file": null,
+"why": "Same declaration, same text: the transfer copy was the preparation's body under another namespace, kept while the preparation could not be built. The preparation compiles now and is the one home; the copy's file is deleted. This is the consolidated form the copy already had (ledger m3 and earlier), carried into the survivor. Evidence: the two bodies are textually equal from the namespace line on (diff at the commit), and the tree builds."
+},
+{
+"bridge": false,
+"family": null,
+"file": "CascadeMemory/Successor/COMMISSIONS/B3-A10/histories/Transfer.lean",
+"ledger": "s2-coverage",
+"old": "CascadeResearch.Transfer.State.readings_differ_under_replacement",
+"survivor": "Cascade.State.readings_differ_under_replacement",
+"survivor_file": null,
+"why": "Same declaration, same text: the transfer copy was the preparation's body under another namespace, kept while the preparation could not be built. The preparation compiles now and is the one home; the copy's file is deleted. This is the consolidated form the copy already had (ledger m3 and earlier), carried into the survivor. Evidence: the two bodies are textually equal from the namespace line on (diff at the commit), and the tree builds."
+},
+{
+"bridge": false,
+"family": "D-71f5aba6dd9dce92",
+"file": "CascadeMemory/Successor/COMMISSIONS/B3-A10/histories/Transfer.lean",
+"ledger": "s2-coverage",
+"old": "CascadeResearch.Transfer.State.sameBody",
+"survivor": "Cascade.State.sameBody",
+"survivor_file": null,
+"why": "Same declaration, same text: the transfer copy was the preparation's body under another namespace, kept while the preparation could not be built. The preparation compiles now and is the one home; the copy's file is deleted. The engine's round s2-cov-1 had left this one (a small abbreviation it does not rename, something stated over one, or the Maximal merge it took back for an ambiguity with Mathlib's Maximal). Evidence: the two bodies are textually equal from the namespace line on (diff at the commit), and the tree builds."
+},
+{
+"bridge": false,
+"family": "S-bcb2c855a9835e35",
+"file": "CascadeMemory/Successor/COMMISSIONS/B3-A10/histories/Transfer.lean",
+"ledger": "s2-coverage",
+"old": "CascadeResearch.Transfer.State.same_body_iff_no_replacement",
+"survivor": "Cascade.State.same_body_iff_no_replacement",
+"survivor_file": null,
+"why": "Same declaration, same text: the transfer copy was the preparation's body under another namespace, kept while the preparation could not be built. The preparation compiles now and is the one home; the copy's file is deleted. The engine's round s2-cov-1 had left this one (a small abbreviation it does not rename, something stated over one, or the Maximal merge it took back for an ambiguity with Mathlib's Maximal). Evidence: the two bodies are textually equal from the namespace line on (diff at the commit), and the tree builds."
+},
+{
+"bridge": false,
+"family": "S-0395683a847ca5a3",
+"file": "CascadeMemory/Successor/COMMISSIONS/B3-A10/histories/TransferAccounts.lean",
+"ledger": "s2-coverage",
+"old": "CascadeResearch.Transfer.State.Accounts.A_answers_connects",
+"survivor": "Cascade.State.Accounts.A_answers_connects",
+"survivor_file": null,
+"why": "Same declaration, same text: the transfer copy was the preparation's body under another namespace, kept while the preparation could not be built. The preparation compiles now and is the one home; the copy's file is deleted. The engine's round s2-cov-1 had left this one (a small abbreviation it does not rename, something stated over one, or the Maximal merge it took back for an ambiguity with Mathlib's Maximal). Evidence: the two bodies are textually equal from the namespace line on (diff at the commit), and the tree builds."
+},
+{
+"bridge": false,
+"family": "S-6ea0c9d24db7920e",
+"file": "CascadeMemory/Successor/COMMISSIONS/B3-A10/histories/TransferAccounts.lean",
+"ledger": "s2-coverage",
+"old": "CascadeResearch.Transfer.State.Accounts.A_answers_installed",
+"survivor": "Cascade.State.Accounts.A_answers_installed",
+"survivor_file": null,
+"why": "Same declaration, same text: the transfer copy was the preparation's body under another namespace, kept while the preparation could not be built. The preparation compiles now and is the one home; the copy's file is deleted. The engine's round s2-cov-1 had left this one (a small abbreviation it does not rename, something stated over one, or the Maximal merge it took back for an ambiguity with Mathlib's Maximal). Evidence: the two bodies are textually equal from the namespace line on (diff at the commit), and the tree builds."
+},
+{
+"bridge": false,
+"family": "S-107a6390b5c31693",
+"file": "CascadeMemory/Successor/COMMISSIONS/B3-A10/histories/TransferAccounts.lean",
+"ledger": "s2-coverage",
+"old": "CascadeResearch.Transfer.State.Accounts.A_determines_rich_of_oneBody",
+"survivor": "Cascade.State.Accounts.A_determines_rich_of_oneBody",
+"survivor_file": null,
+"why": "Same declaration, same text: the transfer copy was the preparation's body under another namespace, kept while the preparation could not be built. The preparation compiles now and is the one home; the copy's file is deleted. The engine's round s2-cov-1 had left this one (a small abbreviation it does not rename, something stated over one, or the Maximal merge it took back for an ambiguity with Mathlib's Maximal). Evidence: the two bodies are textually equal from the namespace line on (diff at the commit), and the tree builds."
+},
+{
+"bridge": false,
+"family": "D-8eb93ead858b81f1",
+"file": "CascadeMemory/Successor/COMMISSIONS/B3-A10/histories/TransferAccounts.lean",
+"ledger": "s2-coverage",
+"old": "CascadeResearch.Transfer.State.Accounts.Admitted",
+"survivor": "Cascade.State.Accounts.Admitted",
+"survivor_file": null,
+"why": "Same declaration, same text: the transfer copy was the preparation's body under another namespace, kept while the preparation could not be built. The preparation compiles now and is the one home; the copy's file is deleted. The engine's round s2-cov-1 had left this one (a small abbreviation it does not rename, something stated over one, or the Maximal merge it took back for an ambiguity with Mathlib's Maximal). Evidence: the two bodies are textually equal from the namespace line on (diff at the commit), and the tree builds."
+},
+{
+"bridge": false,
+"family": null,
+"file": "CascadeMemory/Successor/COMMISSIONS/B3-A10/histories/TransferAccounts.lean",
+"ledger": "s2-coverage",
+"old": "CascadeResearch.Transfer.State.Accounts.B_determines_A_of_noClosed",
+"survivor": "Cascade.State.Accounts.B_determines_A_of_noClosed",
+"survivor_file": null,
+"why": "Same declaration, same text: the transfer copy was the preparation's body under another namespace, kept while the preparation could not be built. The preparation compiles now and is the one home; the copy's file is deleted. This is the consolidated form the copy already had (ledger m3 and earlier), carried into the survivor. Evidence: the two bodies are textually equal from the namespace line on (diff at the commit), and the tree builds."
+},
+{
+"bridge": false,
+"family": null,
+"file": "CascadeMemory/Successor/COMMISSIONS/B3-A10/histories/TransferAccounts.lean",
+"ledger": "s2-coverage",
+"old": "CascadeResearch.Transfer.State.Accounts.B_of_A",
+"survivor": "Cascade.State.Accounts.B_of_A",
+"survivor_file": null,
+"why": "Same declaration, same text: the transfer copy was the preparation's body under another namespace, kept while the preparation could not be built. The preparation compiles now and is the one home; the copy's file is deleted. This is the consolidated form the copy already had (ledger m3 and earlier), carried into the survivor. Evidence: the two bodies are textually equal from the namespace line on (diff at the commit), and the tree builds."
+},
+{
+"bridge": false,
+"family": null,
+"file": "CascadeMemory/Successor/COMMISSIONS/B3-A10/histories/TransferAccounts.lean",
+"ledger": "s2-coverage",
+"old": "CascadeResearch.Transfer.State.Accounts.Body",
+"survivor": "Cascade.State.Accounts.Body",
+"survivor_file": null,
+"why": "Same declaration, same text: the transfer copy was the preparation's body under another namespace, kept while the preparation could not be built. The preparation compiles now and is the one home; the copy's file is deleted. The engine's round s2-cov-1 had left this one (a small abbreviation it does not rename, something stated over one, or the Maximal merge it took back for an ambiguity with Mathlib's Maximal). Evidence: the two bodies are textually equal from the namespace line on (diff at the commit), and the tree builds."
+},
+{
+"bridge": false,
+"family": "D-2494b29fc55a86f7",
+"file": "CascadeMemory/Successor/COMMISSIONS/B3-A10/histories/TransferAccounts.lean",
+"ledger": "s2-coverage",
+"old": "CascadeResearch.Transfer.State.Accounts.Config",
+"survivor": "Cascade.State.Accounts.Config",
+"survivor_file": null,
+"why": "Same declaration, same text: the transfer copy was the preparation's body under another namespace, kept while the preparation could not be built. The preparation compiles now and is the one home; the copy's file is deleted. The engine's round s2-cov-1 had left this one (a small abbreviation it does not rename, something stated over one, or the Maximal merge it took back for an ambiguity with Mathlib's Maximal). Evidence: the two bodies are textually equal from the namespace line on (diff at the commit), and the tree builds."
+},
+{
+"bridge": false,
+"family": "D-8adc6e811d491a9e",
+"file": "CascadeMemory/Successor/COMMISSIONS/B3-A10/histories/TransferAccounts.lean",
+"ledger": "s2-coverage",
+"old": "CascadeResearch.Transfer.State.Accounts.Maximal",
+"survivor": "Cascade.State.Accounts.Maximal",
+"survivor_file": null,
+"why": "Same declaration, same text: the transfer copy was the preparation's body under another namespace, kept while the preparation could not be built. The preparation compiles now and is the one home; the copy's file is deleted. The engine's round s2-cov-1 had left this one (a small abbreviation it does not rename, something stated over one, or the Maximal merge it took back for an ambiguity with Mathlib's Maximal). Evidence: the two bodies are textually equal from the namespace line on (diff at the commit), and the tree builds."
+},
+{
+"bridge": false,
+"family": "D-f3dc4c78a692b49b",
+"file": "CascadeMemory/Successor/COMMISSIONS/B3-A10/histories/TransferAccounts.lean",
+"ledger": "s2-coverage",
+"old": "CascadeResearch.Transfer.State.Accounts.NoClosed",
+"survivor": "Cascade.State.Accounts.NoClosed",
+"survivor_file": null,
+"why": "Same declaration, same text: the transfer copy was the preparation's body under another namespace, kept while the preparation could not be built. The preparation compiles now and is the one home; the copy's file is deleted. The engine's round s2-cov-1 had left this one (a small abbreviation it does not rename, something stated over one, or the Maximal merge it took back for an ambiguity with Mathlib's Maximal). Evidence: the two bodies are textually equal from the namespace line on (diff at the commit), and the tree builds."
+},
+{
+"bridge": false,
+"family": "D-259a043b8a1dfb62",
+"file": "CascadeMemory/Successor/COMMISSIONS/B3-A10/histories/TransferAccounts.lean",
+"ledger": "s2-coverage",
+"old": "CascadeResearch.Transfer.State.Accounts.OneBody",
+"survivor": "Cascade.State.Accounts.OneBody",
+"survivor_file": null,
+"why": "Same declaration, same text: the transfer copy was the preparation's body under another namespace, kept while the preparation could not be built. The preparation compiles now and is the one home; the copy's file is deleted. The engine's round s2-cov-1 had left this one (a small abbreviation it does not rename, something stated over one, or the Maximal merge it took back for an ambiguity with Mathlib's Maximal). Evidence: the two bodies are textually equal from the namespace line on (diff at the commit), and the tree builds."
+},
+{
+"bridge": false,
+"family": "D-4a030d9700c871fd",
+"file": "CascadeMemory/Successor/COMMISSIONS/B3-A10/histories/TransferAccounts.lean",
+"ledger": "s2-coverage",
+"old": "CascadeResearch.Transfer.State.Accounts.PairCoh",
+"survivor": "Cascade.State.Accounts.PairCoh",
+"survivor_file": null,
+"why": "Same declaration, same text: the transfer copy was the preparation's body under another namespace, kept while the preparation could not be built. The preparation compiles now and is the one home; the copy's file is deleted. The engine's round s2-cov-1 had left this one (a small abbreviation it does not rename, something stated over one, or the Maximal merge it took back for an ambiguity with Mathlib's Maximal). Evidence: the two bodies are textually equal from the namespace line on (diff at the commit), and the tree builds."
+},
+{
+"bridge": false,
+"family": "D-d743a88da878d5a7",
+"file": "CascadeMemory/Successor/COMMISSIONS/B3-A10/histories/TransferAccounts.lean",
+"ledger": "s2-coverage",
+"old": "CascadeResearch.Transfer.State.Accounts.Slot",
+"survivor": "Cascade.State.Accounts.Slot",
+"survivor_file": null,
+"why": "Same declaration, same text: the transfer copy was the preparation's body under another namespace, kept while the preparation could not be built. The preparation compiles now and is the one home; the copy's file is deleted. The engine's round s2-cov-1 had left this one (a small abbreviation it does not rename, something stated over one, or the Maximal merge it took back for an ambiguity with Mathlib's Maximal). Evidence: the two bodies are textually equal from the namespace line on (diff at the commit), and the tree builds."
+},
+{
+"bridge": false,
+"family": "D-ac8e387ee7f94cba",
+"file": "CascadeMemory/Successor/COMMISSIONS/B3-A10/histories/TransferAccounts.lean",
+"ledger": "s2-coverage",
+"old": "CascadeResearch.Transfer.State.Accounts.Slot.body",
+"survivor": "Cascade.State.Accounts.Slot.body",
+"survivor_file": null,
+"why": "Same declaration, same text: the transfer copy was the preparation's body under another namespace, kept while the preparation could not be built. The preparation compiles now and is the one home; the copy's file is deleted. The engine's round s2-cov-1 had left this one (a small abbreviation it does not rename, something stated over one, or the Maximal merge it took back for an ambiguity with Mathlib's Maximal). Evidence: the two bodies are textually equal from the namespace line on (diff at the commit), and the tree builds."
+},
+{
+"bridge": false,
+"family": "D-bb0425dd4cbf0366",
+"file": "CascadeMemory/Successor/COMMISSIONS/B3-A10/histories/TransferAccounts.lean",
+"ledger": "s2-coverage",
+"old": "CascadeResearch.Transfer.State.Accounts.Slot.conn",
+"survivor": "Cascade.State.Accounts.Slot.conn",
+"survivor_file": null,
+"why": "Same declaration, same text: the transfer copy was the preparation's body under another namespace, kept while the preparation could not be built. The preparation compiles now and is the one home; the copy's file is deleted. The engine's round s2-cov-1 had left this one (a small abbreviation it does not rename, something stated over one, or the Maximal merge it took back for an ambiguity with Mathlib's Maximal). Evidence: the two bodies are textually equal from the namespace line on (diff at the commit), and the tree builds."
+},
+{
+"bridge": false,
+"family": null,
+"file": "CascadeMemory/Successor/COMMISSIONS/B3-A10/histories/TransferAccounts.lean",
+"ledger": "s2-coverage",
+"old": "CascadeResearch.Transfer.State.Accounts.Triangle.Rc",
+"survivor": "Cascade.State.Accounts.Triangle.Rc",
+"survivor_file": null,
+"why": "Same declaration, same text: the transfer copy was the preparation's body under another namespace, kept while the preparation could not be built. The preparation compiles now and is the one home; the copy's file is deleted. The engine's round s2-cov-1 had left this one (a small abbreviation it does not rename, something stated over one, or the Maximal merge it took back for an ambiguity with Mathlib's Maximal). Evidence: the two bodies are textually equal from the namespace line on (diff at the commit), and the tree builds."
+},
+{
+"bridge": false,
+"family": "S-66e8058f785bf9b6",
+"file": "CascadeMemory/Successor/COMMISSIONS/B3-A10/histories/TransferAccounts.lean",
+"ledger": "s2-coverage",
+"old": "CascadeResearch.Transfer.State.Accounts.Triangle.pairwise_same_joint_differs",
+"survivor": "Cascade.State.Accounts.Triangle.pairwise_same_joint_differs",
+"survivor_file": null,
+"why": "Same declaration, same text: the transfer copy was the preparation's body under another namespace, kept while the preparation could not be built. The preparation compiles now and is the one home; the copy's file is deleted. The engine's round s2-cov-1 had left this one (a small abbreviation it does not rename, something stated over one, or the Maximal merge it took back for an ambiguity with Mathlib's Maximal). Evidence: the two bodies are textually equal from the namespace line on (diff at the commit), and the tree builds."
+},
+{
+"bridge": false,
+"family": "D-075228461179baa3",
+"file": "CascadeMemory/Successor/COMMISSIONS/B3-A10/histories/TransferAccounts.lean",
+"ledger": "s2-coverage",
+"old": "CascadeResearch.Transfer.State.Accounts.Triangle.sem3",
+"survivor": "Cascade.State.Accounts.Triangle.sem3",
+"survivor_file": null,
+"why": "Same declaration, same text: the transfer copy was the preparation's body under another namespace, kept while the preparation could not be built. The preparation compiles now and is the one home; the copy's file is deleted. The engine's round s2-cov-1 had left this one (a small abbreviation it does not rename, something stated over one, or the Maximal merge it took back for an ambiguity with Mathlib's Maximal). Evidence: the two bodies are textually equal from the namespace line on (diff at the commit), and the tree builds."
+},
+{
+"bridge": false,
+"family": "D-2bc90d5cf54e6b29",
+"file": "CascadeMemory/Successor/COMMISSIONS/B3-A10/histories/TransferAccounts.lean",
+"ledger": "s2-coverage",
+"old": "CascadeResearch.Transfer.State.Accounts.Triangle.sem4",
+"survivor": "Cascade.State.Accounts.Triangle.sem4",
+"survivor_file": null,
+"why": "Same declaration, same text: the transfer copy was the preparation's body under another namespace, kept while the preparation could not be built. The preparation compiles now and is the one home; the copy's file is deleted. The engine's round s2-cov-1 had left this one (a small abbreviation it does not rename, something stated over one, or the Maximal merge it took back for an ambiguity with Mathlib's Maximal). Evidence: the two bodies are textually equal from the namespace line on (diff at the commit), and the tree builds."
+},
+{
+"bridge": false,
+"family": "S-1d3c540d7629057f",
+"file": "CascadeMemory/Successor/COMMISSIONS/B3-A10/histories/TransferAccounts.lean",
+"ledger": "s2-coverage",
+"old": "CascadeResearch.Transfer.State.Accounts.Triangle.unrealized_candidate",
+"survivor": "Cascade.State.Accounts.Triangle.unrealized_candidate",
+"survivor_file": null,
+"why": "Same declaration, same text: the transfer copy was the preparation's body under another namespace, kept while the preparation could not be built. The preparation compiles now and is the one home; the copy's file is deleted. The engine's round s2-cov-1 had left this one (a small abbreviation it does not rename, something stated over one, or the Maximal merge it took back for an ambiguity with Mathlib's Maximal). Evidence: the two bodies are textually equal from the namespace line on (diff at the commit), and the tree builds."
+},
+{
+"bridge": false,
+"family": "D-62987f093847e141",
+"file": "CascadeMemory/Successor/COMMISSIONS/B3-A10/histories/TransferAccounts.lean",
+"ledger": "s2-coverage",
+"old": "CascadeResearch.Transfer.State.Accounts.World",
+"survivor": "Cascade.State.Accounts.World",
+"survivor_file": null,
+"why": "Same declaration, same text: the transfer copy was the preparation's body under another namespace, kept while the preparation could not be built. The preparation compiles now and is the one home; the copy's file is deleted. The engine's round s2-cov-1 had left this one (a small abbreviation it does not rename, something stated over one, or the Maximal merge it took back for an ambiguity with Mathlib's Maximal). Evidence: the two bodies are textually equal from the namespace line on (diff at the commit), and the tree builds."
+},
+{
+"bridge": false,
+"family": "S-e8d570b45488696e",
+"file": "CascadeMemory/Successor/COMMISSIONS/B3-A10/histories/TransferAccounts.lean",
+"ledger": "s2-coverage",
+"old": "CascadeResearch.Transfer.State.Accounts.admitted_not_product",
+"survivor": "Cascade.State.Accounts.admitted_not_product",
+"survivor_file": null,
+"why": "Same declaration, same text: the transfer copy was the preparation's body under another namespace, kept while the preparation could not be built. The preparation compiles now and is the one home; the copy's file is deleted. The engine's round s2-cov-1 had left this one (a small abbreviation it does not rename, something stated over one, or the Maximal merge it took back for an ambiguity with Mathlib's Maximal). Evidence: the two bodies are textually equal from the namespace line on (diff at the commit), and the tree builds."
+},
+{
+"bridge": false,
+"family": "D-96884092d38e5cb1",
+"file": "CascadeMemory/Successor/COMMISSIONS/B3-A10/histories/TransferAccounts.lean",
+"ledger": "s2-coverage",
+"old": "CascadeResearch.Transfer.State.Accounts.allAbsent",
+"survivor": "Cascade.State.Accounts.allAbsent",
+"survivor_file": null,
+"why": "Same declaration, same text: the transfer copy was the preparation's body under another namespace, kept while the preparation could not be built. The preparation compiles now and is the one home; the copy's file is deleted. The engine's round s2-cov-1 had left this one (a small abbreviation it does not rename, something stated over one, or the Maximal merge it took back for an ambiguity with Mathlib's Maximal). Evidence: the two bodies are textually equal from the namespace line on (diff at the commit), and the tree builds."
+},
+{
+"bridge": false,
+"family": "D-8bc03ce6eb674da3",
+"file": "CascadeMemory/Successor/COMMISSIONS/B3-A10/histories/TransferAccounts.lean",
+"ledger": "s2-coverage",
+"old": "CascadeResearch.Transfer.State.Accounts.allClosed",
+"survivor": "Cascade.State.Accounts.allClosed",
+"survivor_file": null,
+"why": "Same declaration, same text: the transfer copy was the preparation's body under another namespace, kept while the preparation could not be built. The preparation compiles now and is the one home; the copy's file is deleted. The engine's round s2-cov-1 had left this one (a small abbreviation it does not rename, something stated over one, or the Maximal merge it took back for an ambiguity with Mathlib's Maximal). Evidence: the two bodies are textually equal from the namespace line on (diff at the commit), and the tree builds."
+},
+{
+"bridge": false,
+"family": null,
+"file": "CascadeMemory/Successor/COMMISSIONS/B3-A10/histories/TransferAccounts.lean",
+"ledger": "s2-coverage",
+"old": "CascadeResearch.Transfer.State.Accounts.closed_absent_collapse_B",
+"survivor": "Cascade.State.Accounts.closed_absent_collapse_B",
+"survivor_file": null,
+"why": "Same declaration, same text: the transfer copy was the preparation's body under another namespace, kept while the preparation could not be built. The preparation compiles now and is the one home; the copy's file is deleted. This is the consolidated form the copy already had (ledger m3 and earlier), carried into the survivor. Evidence: the two bodies are textually equal from the namespace line on (diff at the commit), and the tree builds."
+},
+{
+"bridge": false,
+"family": "D-3292194c4f213c8b",
+"file": "CascadeMemory/Successor/COMMISSIONS/B3-A10/histories/TransferAccounts.lean",
+"ledger": "s2-coverage",
+"old": "CascadeResearch.Transfer.State.Accounts.connects",
+"survivor": "Cascade.State.Accounts.connects",
+"survivor_file": null,
+"why": "Same declaration, same text: the transfer copy was the preparation's body under another namespace, kept while the preparation could not be built. The preparation compiles now and is the one home; the copy's file is deleted. The engine's round s2-cov-1 had left this one (a small abbreviation it does not rename, something stated over one, or the Maximal merge it took back for an ambiguity with Mathlib's Maximal). Evidence: the two bodies are textually equal from the namespace line on (diff at the commit), and the tree builds."
+},
+{
+"bridge": false,
+"family": "S-8a7503c084b6eda8",
+"file": "CascadeMemory/Successor/COMMISSIONS/B3-A10/histories/TransferAccounts.lean",
+"ledger": "s2-coverage",
+"old": "CascadeResearch.Transfer.State.Accounts.constant_by_law_determined",
+"survivor": "Cascade.State.Accounts.constant_by_law_determined",
+"survivor_file": null,
+"why": "Same declaration, same text: the transfer copy was the preparation's body under another namespace, kept while the preparation could not be built. The preparation compiles now and is the one home; the copy's file is deleted. The engine's round s2-cov-1 had left this one (a small abbreviation it does not rename, something stated over one, or the Maximal merge it took back for an ambiguity with Mathlib's Maximal). Evidence: the two bodies are textually equal from the namespace line on (diff at the commit), and the tree builds."
+},
+{
+"bridge": false,
+"family": "D-1072b35814c62eb0",
+"file": "CascadeMemory/Successor/COMMISSIONS/B3-A10/histories/TransferAccounts.lean",
+"ledger": "s2-coverage",
+"old": "CascadeResearch.Transfer.State.Accounts.cycled",
+"survivor": "Cascade.State.Accounts.cycled",
+"survivor_file": null,
+"why": "Same declaration, same text: the transfer copy was the preparation's body under another namespace, kept while the preparation could not be built. The preparation compiles now and is the one home; the copy's file is deleted. The engine's round s2-cov-1 had left this one (a small abbreviation it does not rename, something stated over one, or the Maximal merge it took back for an ambiguity with Mathlib's Maximal). Evidence: the two bodies are textually equal from the namespace line on (diff at the commit), and the tree builds."
+},
+{
+"bridge": false,
+"family": "S-d1b72b8c266a99df",
+"file": "CascadeMemory/Successor/COMMISSIONS/B3-A10/histories/TransferAccounts.lean",
+"ledger": "s2-coverage",
+"old": "CascadeResearch.Transfer.State.Accounts.cycled_returns",
+"survivor": "Cascade.State.Accounts.cycled_returns",
+"survivor_file": null,
+"why": "Same declaration, same text: the transfer copy was the preparation's body under another namespace, kept while the preparation could not be built. The preparation compiles now and is the one home; the copy's file is deleted. The engine's round s2-cov-1 had left this one (a small abbreviation it does not rename, something stated over one, or the Maximal merge it took back for an ambiguity with Mathlib's Maximal). Evidence: the two bodies are textually equal from the namespace line on (diff at the commit), and the tree builds."
+},
+{
+"bridge": false,
+"family": "D-8af16d343beacabe",
+"file": "CascadeMemory/Successor/COMMISSIONS/B3-A10/histories/TransferAccounts.lean",
+"ledger": "s2-coverage",
+"old": "CascadeResearch.Transfer.State.Accounts.descA",
+"survivor": "Cascade.State.Accounts.descA",
+"survivor_file": null,
+"why": "Same declaration, same text: the transfer copy was the preparation's body under another namespace, kept while the preparation could not be built. The preparation compiles now and is the one home; the copy's file is deleted. The engine's round s2-cov-1 had left this one (a small abbreviation it does not rename, something stated over one, or the Maximal merge it took back for an ambiguity with Mathlib's Maximal). Evidence: the two bodies are textually equal from the namespace line on (diff at the commit), and the tree builds."
+},
+{
+"bridge": false,
+"family": "D-dc369c41b6f454ec",
+"file": "CascadeMemory/Successor/COMMISSIONS/B3-A10/histories/TransferAccounts.lean",
+"ledger": "s2-coverage",
+"old": "CascadeResearch.Transfer.State.Accounts.descRich",
+"survivor": "Cascade.State.Accounts.descRich",
+"survivor_file": null,
+"why": "Same declaration, same text: the transfer copy was the preparation's body under another namespace, kept while the preparation could not be built. The preparation compiles now and is the one home; the copy's file is deleted. The engine's round s2-cov-1 had left this one (a small abbreviation it does not rename, something stated over one, or the Maximal merge it took back for an ambiguity with Mathlib's Maximal). Evidence: the two bodies are textually equal from the namespace line on (diff at the commit), and the tree builds."
+},
+{
+"bridge": false,
+"family": "S-88bb2a40340a7e54",
+"file": "CascadeMemory/Successor/COMMISSIONS/B3-A10/histories/TransferAccounts.lean",
+"ledger": "s2-coverage",
+"old": "CascadeResearch.Transfer.State.Accounts.descRich_admitted",
+"survivor": "Cascade.State.Accounts.descRich_admitted",
+"survivor_file": null,
+"why": "Same declaration, same text: the transfer copy was the preparation's body under another namespace, kept while the preparation could not be built. The preparation compiles now and is the one home; the copy's file is deleted. The engine's round s2-cov-1 had left this one (a small abbreviation it does not rename, something stated over one, or the Maximal merge it took back for an ambiguity with Mathlib's Maximal). Evidence: the two bodies are textually equal from the namespace line on (diff at the commit), and the tree builds."
+},
+{
+"bridge": false,
+"family": null,
+"file": "CascadeMemory/Successor/COMMISSIONS/B3-A10/histories/TransferAccounts.lean",
+"ledger": "s2-coverage",
+"old": "CascadeResearch.Transfer.State.Accounts.different_changes_same_later",
+"survivor": "Cascade.State.Accounts.different_changes_same_later",
+"survivor_file": null,
+"why": "Same declaration, same text: the transfer copy was the preparation's body under another namespace, kept while the preparation could not be built. The preparation compiles now and is the one home; the copy's file is deleted. This is the consolidated form the copy already had (ledger m3 and earlier), carried into the survivor. Evidence: the two bodies are textually equal from the namespace line on (diff at the commit), and the tree builds."
+},
+{
+"bridge": false,
+"family": null,
+"file": "CascadeMemory/Successor/COMMISSIONS/B3-A10/histories/TransferAccounts.lean",
+"ledger": "s2-coverage",
+"old": "CascadeResearch.Transfer.State.Accounts.instDecidableEqSlot",
+"survivor": "Cascade.State.Accounts.instDecidableEqSlot",
+"survivor_file": null,
+"why": "Same declaration, same text: the transfer copy was the preparation's body under another namespace, kept while the preparation could not be built. The preparation compiles now and is the one home; the copy's file is deleted. This is the consolidated form the copy already had (ledger m3 and earlier), carried into the survivor. Evidence: the two bodies are textually equal from the namespace line on (diff at the commit), and the tree builds."
+},
+{
+"bridge": false,
+"family": null,
+"file": "CascadeMemory/Successor/COMMISSIONS/B3-A10/histories/TransferAccounts.lean",
+"ledger": "s2-coverage",
+"old": "CascadeResearch.Transfer.State.Accounts.instDecidableEqSlot.decEq",
+"survivor": "Cascade.State.Accounts.instDecidableEqSlot.decEq",
+"survivor_file": null,
+"why": "Same declaration, same text: the transfer copy was the preparation's body under another namespace, kept while the preparation could not be built. The preparation compiles now and is the one home; the copy's file is deleted. This is the consolidated form the copy already had (ledger m3 and earlier), carried into the survivor. Evidence: the two bodies are textually equal from the namespace line on (diff at the commit), and the tree builds."
+},
+{
+"bridge": false,
+"family": "D-0e1c851665cad68c",
+"file": "CascadeMemory/Successor/COMMISSIONS/B3-A10/histories/TransferAccounts.lean",
+"ledger": "s2-coverage",
+"old": "CascadeResearch.Transfer.State.Accounts.installed",
+"survivor": "Cascade.State.Accounts.installed",
+"survivor_file": null,
+"why": "Same declaration, same text: the transfer copy was the preparation's body under another namespace, kept while the preparation could not be built. The preparation compiles now and is the one home; the copy's file is deleted. The engine's round s2-cov-1 had left this one (a small abbreviation it does not rename, something stated over one, or the Maximal merge it took back for an ambiguity with Mathlib's Maximal). Evidence: the two bodies are textually equal from the namespace line on (diff at the commit), and the tree builds."
+},
+{
+"bridge": false,
+"family": "D-f9d4cf35e271cbc3",
+"file": "CascadeMemory/Successor/COMMISSIONS/B3-A10/histories/TransferAccounts.lean",
+"ledger": "s2-coverage",
+"old": "CascadeResearch.Transfer.State.Accounts.kept",
+"survivor": "Cascade.State.Accounts.kept",
+"survivor_file": null,
+"why": "Same declaration, same text: the transfer copy was the preparation's body under another namespace, kept while the preparation could not be built. The preparation compiles now and is the one home; the copy's file is deleted. The engine's round s2-cov-1 had left this one (a small abbreviation it does not rename, something stated over one, or the Maximal merge it took back for an ambiguity with Mathlib's Maximal). Evidence: the two bodies are textually equal from the namespace line on (diff at the commit), and the tree builds."
+},
+{
+"bridge": false,
+"family": "D-a1acdb370568ba37",
+"file": "CascadeMemory/Successor/COMMISSIONS/B3-A10/histories/TransferAccounts.lean",
+"ledger": "s2-coverage",
+"old": "CascadeResearch.Transfer.State.Accounts.keptByLaw",
+"survivor": "Cascade.State.Accounts.keptByLaw",
+"survivor_file": null,
+"why": "Same declaration, same text: the transfer copy was the preparation's body under another namespace, kept while the preparation could not be built. The preparation compiles now and is the one home; the copy's file is deleted. The engine's round s2-cov-1 had left this one (a small abbreviation it does not rename, something stated over one, or the Maximal merge it took back for an ambiguity with Mathlib's Maximal). Evidence: the two bodies are textually equal from the namespace line on (diff at the commit), and the tree builds."
+},
+{
+"bridge": false,
+"family": "D-1149f87384e8da50",
+"file": "CascadeMemory/Successor/COMMISSIONS/B3-A10/histories/TransferAccounts.lean",
+"ledger": "s2-coverage",
+"old": "CascadeResearch.Transfer.State.Accounts.keptOne",
+"survivor": "Cascade.State.Accounts.keptOne",
+"survivor_file": null,
+"why": "Same declaration, same text: the transfer copy was the preparation's body under another namespace, kept while the preparation could not be built. The preparation compiles now and is the one home; the copy's file is deleted. The engine's round s2-cov-1 had left this one (a small abbreviation it does not rename, something stated over one, or the Maximal merge it took back for an ambiguity with Mathlib's Maximal). Evidence: the two bodies are textually equal from the namespace line on (diff at the commit), and the tree builds."
+},
+{
+"bridge": false,
+"family": "S-2a696f6d5fc9c0b8",
+"file": "CascadeMemory/Successor/COMMISSIONS/B3-A10/histories/TransferAccounts.lean",
+"ledger": "s2-coverage",
+"old": "CascadeResearch.Transfer.State.Accounts.maximal_is_profile",
+"survivor": "Cascade.State.Accounts.maximal_is_profile",
+"survivor_file": null,
+"why": "Same declaration, same text: the transfer copy was the preparation's body under another namespace, kept while the preparation could not be built. The preparation compiles now and is the one home; the copy's file is deleted. The engine's round s2-cov-1 had left this one (a small abbreviation it does not rename, something stated over one, or the Maximal merge it took back for an ambiguity with Mathlib's Maximal). Evidence: the two bodies are textually equal from the namespace line on (diff at the commit), and the tree builds."
+},
+{
+"bridge": false,
+"family": "S-2356cf22def1bf25",
+"file": "CascadeMemory/Successor/COMMISSIONS/B3-A10/histories/TransferAccounts.lean",
+"ledger": "s2-coverage",
+"old": "CascadeResearch.Transfer.State.Accounts.occurrences_do_not_give_sameBody",
+"survivor": "Cascade.State.Accounts.occurrences_do_not_give_sameBody",
+"survivor_file": null,
+"why": "Same declaration, same text: the transfer copy was the preparation's body under another namespace, kept while the preparation could not be built. The preparation compiles now and is the one home; the copy's file is deleted. The engine's round s2-cov-1 had left this one (a small abbreviation it does not rename, something stated over one, or the Maximal merge it took back for an ambiguity with Mathlib's Maximal). Evidence: the two bodies are textually equal from the namespace line on (diff at the commit), and the tree builds."
+},
+{
+"bridge": false,
+"family": "D-fcdc440b5feab3a7",
+"file": "CascadeMemory/Successor/COMMISSIONS/B3-A10/histories/TransferAccounts.lean",
+"ledger": "s2-coverage",
+"old": "CascadeResearch.Transfer.State.Accounts.openAtEnds",
+"survivor": "Cascade.State.Accounts.openAtEnds",
+"survivor_file": null,
+"why": "Same declaration, same text: the transfer copy was the preparation's body under another namespace, kept while the preparation could not be built. The preparation compiles now and is the one home; the copy's file is deleted. The engine's round s2-cov-1 had left this one (a small abbreviation it does not rename, something stated over one, or the Maximal merge it took back for an ambiguity with Mathlib's Maximal). Evidence: the two bodies are textually equal from the namespace line on (diff at the commit), and the tree builds."
+},
+{
+"bridge": false,
+"family": "S-4e941674e195862f",
+"file": "CascadeMemory/Successor/COMMISSIONS/B3-A10/histories/TransferAccounts.lean",
+"ledger": "s2-coverage",
+"old": "CascadeResearch.Transfer.State.Accounts.pairCoh_of_jointCoh",
+"survivor": "Cascade.State.Accounts.pairCoh_of_jointCoh",
+"survivor_file": null,
+"why": "Same declaration, same text: the transfer copy was the preparation's body under another namespace, kept while the preparation could not be built. The preparation compiles now and is the one home; the copy's file is deleted. The engine's round s2-cov-1 had left this one (a small abbreviation it does not rename, something stated over one, or the Maximal merge it took back for an ambiguity with Mathlib's Maximal). Evidence: the two bodies are textually equal from the namespace line on (diff at the commit), and the tree builds."
+},
+{
+"bridge": false,
+"family": "S-f4fc40244111e002",
+"file": "CascadeMemory/Successor/COMMISSIONS/B3-A10/histories/TransferAccounts.lean",
+"ledger": "s2-coverage",
+"old": "CascadeResearch.Transfer.State.Accounts.profile_maximal_of_negations",
+"survivor": "Cascade.State.Accounts.profile_maximal_of_negations",
+"survivor_file": null,
+"why": "Same declaration, same text: the transfer copy was the preparation's body under another namespace, kept while the preparation could not be built. The preparation compiles now and is the one home; the copy's file is deleted. The engine's round s2-cov-1 had left this one (a small abbreviation it does not rename, something stated over one, or the Maximal merge it took back for an ambiguity with Mathlib's Maximal). Evidence: the two bodies are textually equal from the namespace line on (diff at the commit), and the tree builds."
+},
+{
+"bridge": false,
+"family": "D-c163844cda54cf73",
+"file": "CascadeMemory/Successor/COMMISSIONS/B3-A10/histories/TransferAccounts.lean",
+"ledger": "s2-coverage",
+"old": "CascadeResearch.Transfer.State.Accounts.replaced",
+"survivor": "Cascade.State.Accounts.replaced",
+"survivor_file": null,
+"why": "Same declaration, same text: the transfer copy was the preparation's body under another namespace, kept while the preparation could not be built. The preparation compiles now and is the one home; the copy's file is deleted. The engine's round s2-cov-1 had left this one (a small abbreviation it does not rename, something stated over one, or the Maximal merge it took back for an ambiguity with Mathlib's Maximal). Evidence: the two bodies are textually equal from the namespace line on (diff at the commit), and the tree builds."
+},
+{
+"bridge": false,
+"family": "D-f557f4cb75b90cb8",
+"file": "CascadeMemory/Successor/COMMISSIONS/B3-A10/histories/TransferAccounts.lean",
+"ledger": "s2-coverage",
+"old": "CascadeResearch.Transfer.State.Accounts.replacedBack",
+"survivor": "Cascade.State.Accounts.replacedBack",
+"survivor_file": null,
+"why": "Same declaration, same text: the transfer copy was the preparation's body under another namespace, kept while the preparation could not be built. The preparation compiles now and is the one home; the copy's file is deleted. The engine's round s2-cov-1 had left this one (a small abbreviation it does not rename, something stated over one, or the Maximal merge it took back for an ambiguity with Mathlib's Maximal). Evidence: the two bodies are textually equal from the namespace line on (diff at the commit), and the tree builds."
+},
+{
+"bridge": false,
+"family": "S-a3cc620683e90ca9",
+"file": "CascadeMemory/Successor/COMMISSIONS/B3-A10/histories/TransferAccounts.lean",
+"ledger": "s2-coverage",
+"old": "CascadeResearch.Transfer.State.Accounts.replacement_invisible_to_A",
+"survivor": "Cascade.State.Accounts.replacement_invisible_to_A",
+"survivor_file": null,
+"why": "Same declaration, same text: the transfer copy was the preparation's body under another namespace, kept while the preparation could not be built. The preparation compiles now and is the one home; the copy's file is deleted. The engine's round s2-cov-1 had left this one (a small abbreviation it does not rename, something stated over one, or the Maximal merge it took back for an ambiguity with Mathlib's Maximal). Evidence: the two bodies are textually equal from the namespace line on (diff at the commit), and the tree builds."
+},
+{
+"bridge": false,
+"family": "S-2d694b71e47265ad",
+"file": "CascadeMemory/Successor/COMMISSIONS/B3-A10/histories/TransferAccounts.lean",
+"ledger": "s2-coverage",
+"old": "CascadeResearch.Transfer.State.Accounts.rich_injective",
+"survivor": "Cascade.State.Accounts.rich_injective",
+"survivor_file": null,
+"why": "Same declaration, same text: the transfer copy was the preparation's body under another namespace, kept while the preparation could not be built. The preparation compiles now and is the one home; the copy's file is deleted. The engine's round s2-cov-1 had left this one (a small abbreviation it does not rename, something stated over one, or the Maximal merge it took back for an ambiguity with Mathlib's Maximal). Evidence: the two bodies are textually equal from the namespace line on (diff at the commit), and the tree builds."
+},
+{
+"bridge": false,
+"family": "D-0e6d8928561bd234",
+"file": "CascadeMemory/Successor/COMMISSIONS/B3-A10/histories/TransferAccounts.lean",
+"ledger": "s2-coverage",
+"old": "CascadeResearch.Transfer.State.Accounts.sameBody",
+"survivor": "Cascade.State.Accounts.sameBody",
+"survivor_file": null,
+"why": "Same declaration, same text: the transfer copy was the preparation's body under another namespace, kept while the preparation could not be built. The preparation compiles now and is the one home; the copy's file is deleted. The engine's round s2-cov-1 had left this one (a small abbreviation it does not rename, something stated over one, or the Maximal merge it took back for an ambiguity with Mathlib's Maximal). Evidence: the two bodies are textually equal from the namespace line on (diff at the commit), and the tree builds."
+},
+{
+"bridge": false,
+"family": "S-82867b075f6c6e1d",
+"file": "CascadeMemory/Successor/COMMISSIONS/B3-A10/histories/TransferAccounts.lean",
+"ledger": "s2-coverage",
+"old": "CascadeResearch.Transfer.State.Accounts.sameBody_free_beyond_profile",
+"survivor": "Cascade.State.Accounts.sameBody_free_beyond_profile",
+"survivor_file": null,
+"why": "Same declaration, same text: the transfer copy was the preparation's body under another namespace, kept while the preparation could not be built. The preparation compiles now and is the one home; the copy's file is deleted. The engine's round s2-cov-1 had left this one (a small abbreviation it does not rename, something stated over one, or the Maximal merge it took back for an ambiguity with Mathlib's Maximal). Evidence: the two bodies are textually equal from the namespace line on (diff at the commit), and the tree builds."
+},
+{
+"bridge": false,
+"family": "D-6972b6c5f14b14dc",
+"file": "CascadeMemory/Successor/COMMISSIONS/B3-A10/histories/TransferAccounts.lean",
+"ledger": "s2-coverage",
+"old": "CascadeResearch.Transfer.State.Accounts.socketSem",
+"survivor": "Cascade.State.Accounts.socketSem",
+"survivor_file": null,
+"why": "Same declaration, same text: the transfer copy was the preparation's body under another namespace, kept while the preparation could not be built. The preparation compiles now and is the one home; the copy's file is deleted. The engine's round s2-cov-1 had left this one (a small abbreviation it does not rename, something stated over one, or the Maximal merge it took back for an ambiguity with Mathlib's Maximal). Evidence: the two bodies are textually equal from the namespace line on (diff at the commit), and the tree builds."
+},
+{
+"bridge": false,
+"family": "S-8bfd27d071548b56",
+"file": "CascadeMemory/Successor/COMMISSIONS/B3-A10/histories/TransferAccounts.lean",
+"ledger": "s2-coverage",
+"old": "CascadeResearch.Transfer.State.Accounts.unobserved_between_open",
+"survivor": "Cascade.State.Accounts.unobserved_between_open",
+"survivor_file": null,
+"why": "Same declaration, same text: the transfer copy was the preparation's body under another namespace, kept while the preparation could not be built. The preparation compiles now and is the one home; the copy's file is deleted. The engine's round s2-cov-1 had left this one (a small abbreviation it does not rename, something stated over one, or the Maximal merge it took back for an ambiguity with Mathlib's Maximal). Evidence: the two bodies are textually equal from the namespace line on (diff at the commit), and the tree builds."
+},
+{
+"bridge": false,
+"family": null,
+"file": "CascadeMemory/Successor/COMMISSIONS/B3-A01/preparation/Stages.lean",
+"ledger": "s2-coverage",
+"old": "Cascade.State.rtg_mono",
+"survivor": "Relation.ReflTransGen.mono",
+"survivor_file": null,
+"why": "rtg_mono was monotonicity of ReflTransGen in the relation, which is Mathlib's Relation.ReflTransGen.mono. The transfer copy already used Mathlib's lemma; spliced_of_stage, oneStage_of_persist and reach_persists in the survivor now do too."
+},
+{
+"bridge": false,
+"family": null,
+"file": "CascadeMemory/Successor/COMMISSIONS/B3-A01/preparation/Stages.lean",
+"ledger": "s2-coverage",
+"old": "Cascade.State.atReportTime",
+"survivor": "Cascade.State.leaksAt",
+"survivor_file": null,
+"why": "Two readings of 'the valve leaks' that differed only in the stage read (0, 1) are one reading with the stage as argument, as the transfer copy had already made them; the docstring says which stage is which reading."
+},
+{
+"bridge": false,
+"family": null,
+"file": "CascadeMemory/Successor/COMMISSIONS/B3-A01/preparation/Stages.lean",
+"ledger": "s2-coverage",
+"old": "Cascade.State.atEvalTime",
+"survivor": "Cascade.State.leaksAt",
+"survivor_file": null,
+"why": "Two readings of 'the valve leaks' that differed only in the stage read (0, 1) are one reading with the stage as argument, as the transfer copy had already made them; the docstring says which stage is which reading."
+},
+{
+"bridge": false,
+"family": null,
+"file": "CascadeMemory/Successor/COMMISSIONS/B3-A01/preparation/Accounts.lean",
+"ledger": "s2-coverage",
+"old": "Cascade.State.Accounts.descB",
+"survivor": "Cascade.State.Accounts.connects",
+"survivor_file": null,
+"why": "descB was the question connects with its two arguments exchanged, and B_answers_connects (by rfl) only said so. Account (B) is written flip connects, as the transfer copy already had it; the prose that introduces (B) stays."
+},
+{
+"bridge": true,
+"family": null,
+"file": null,
+"ledger": "s2-coverage",
+"old": "Cascade.State.Accounts.B_answers_connects",
+"survivor": "Cascade.State.Accounts.connects",
+"survivor_file": null,
+"why": "descB was the question connects with its two arguments exchanged, and B_answers_connects (by rfl) only said so. Account (B) is written flip connects, as the transfer copy already had it; the prose that introduces (B) stays."
+},
+{
+"bridge": false,
+"family": "S-bd35dd8cc4fcb0e5",
+"file": "CascadeMemory/Successor/COMMISSIONS/CE-02/preserved/a11-recovery-b3/COMMISSIONS/B3-A11/recovery/Recovery.lean",
+"ledger": "s2-coverage",
+"old": "CascadeResearch.A11Recovery.background_exact_iff",
+"survivor": "CascadeResearch.A11Recovery.background_exact_iff",
+"survivor_file": null,
+"why": "The CE-02 preserved file was an earlier copy of the live B3-A11 recovery. Its two stale errors had the repairs the live file already carries; with them the two files are byte-identical (cmp), so the copy is deleted whole. The engine does not merge it because both files declare the same names (it reports the pair as diverged versions)."
+},
+{
+"bridge": false,
+"family": "S-89feb65fa4869b92",
+"file": "CascadeMemory/Successor/COMMISSIONS/CE-02/preserved/a11-recovery-b3/COMMISSIONS/B3-A11/recovery/Recovery.lean",
+"ledger": "s2-coverage",
+"old": "CascadeResearch.A11Recovery.future_absorption_iff",
+"survivor": "CascadeResearch.A11Recovery.future_absorption_iff",
+"survivor_file": null,
+"why": "The CE-02 preserved file was an earlier copy of the live B3-A11 recovery. Its two stale errors had the repairs the live file already carries; with them the two files are byte-identical (cmp), so the copy is deleted whole. The engine does not merge it because both files declare the same names (it reports the pair as diverged versions)."
+},
+{
+"bridge": false,
+"family": "S-a8168f6a0949880f",
+"file": "CascadeMemory/Successor/COMMISSIONS/CE-02/preserved/a11-recovery-b3/COMMISSIONS/B3-A11/recovery/Recovery.lean",
+"ledger": "s2-coverage",
+"old": "CascadeResearch.A11Recovery.trap_horizon_iff",
+"survivor": "CascadeResearch.A11Recovery.trap_horizon_iff",
+"survivor_file": null,
+"why": "The CE-02 preserved file was an earlier copy of the live B3-A11 recovery. Its two stale errors had the repairs the live file already carries; with them the two files are byte-identical (cmp), so the copy is deleted whole. The engine does not merge it because both files declare the same names (it reports the pair as diverged versions)."
+},
+{
+"bridge": false,
+"family": null,
+"file": "CascadeMemory/Successor/COMMISSIONS/CE-02/preserved/a11-recovery-b3/COMMISSIONS/B3-A11/recovery/Recovery.lean",
+"ledger": "s2-coverage",
+"old": "_private.COMMISSIONS.«CE-02».preserved.«a11-recovery-b3».COMMISSIONS.«B3-A11».recovery.Recovery.0.CascadeResearch.A11Recovery.replace_part",
+"survivor": "_private.COMMISSIONS.«CE-02».preserved.«a11-recovery-b3».COMMISSIONS.«B3-A11».recovery.Recovery.0.CascadeResearch.A11Recovery.replace_part",
+"survivor_file": null,
+"why": "The CE-02 preserved file was an earlier copy of the live B3-A11 recovery. Its two stale errors had the repairs the live file already carries; with them the two files are byte-identical (cmp), so the copy is deleted whole. The engine does not merge it because both files declare the same names (it reports the pair as diverged versions). (private to its file)"
+},
+{
+"bridge": false,
+"family": "S-e812c6c5f78a4f95",
+"file": "CascadeMemory/Successor/A009/Critic/Probe.lean",
+"ledger": "s2-coverage",
+"old": "A009.Settle.Critic.EmptyCases.empty_Y_one",
+"survivor": "A009.Settle.Critic.EmptyCases.empty_Y_one",
+"survivor_file": null,
+"why": "A009/Critic/Probe.lean was the earlier copy of Research/A009/Critic/Probe.lean: once its one stale rewrite had the repair the Research file already carries, the two differ only in the Research file's note about that repair (diff). Research/Choice/InfiniteAccess imports the Research file and nothing imported the copy, which is deleted whole. The engine reports the pair as diverged versions because both declare the same names."
+},
+{
+"bridge": false,
+"family": "S-7e35a8d9233d096f",
+"file": "CascadeMemory/Successor/A009/Critic/Probe.lean",
+"ledger": "s2-coverage",
+"old": "A009.Settle.Critic.EmptyCases.empty_Y_zero",
+"survivor": "A009.Settle.Critic.EmptyCases.empty_Y_zero",
+"survivor_file": null,
+"why": "A009/Critic/Probe.lean was the earlier copy of Research/A009/Critic/Probe.lean: once its one stale rewrite had the repair the Research file already carries, the two differ only in the Research file's note about that repair (diff). Research/Choice/InfiniteAccess imports the Research file and nothing imported the copy, which is deleted whole. The engine reports the pair as diverged versions because both declare the same names."
+},
+{
+"bridge": false,
+"family": "D-32b295028785eba4",
+"file": "CascadeMemory/Successor/A009/Critic/Probe.lean",
+"ledger": "s2-coverage",
+"old": "A009.Settle.Critic.Infinite.R",
+"survivor": "A009.Settle.Critic.Infinite.R",
+"survivor_file": null,
+"why": "A009/Critic/Probe.lean was the earlier copy of Research/A009/Critic/Probe.lean: once its one stale rewrite had the repair the Research file already carries, the two differ only in the Research file's note about that repair (diff). Research/Choice/InfiniteAccess imports the Research file and nothing imported the copy, which is deleted whole. The engine reports the pair as diverged versions because both declare the same names."
+},
+{
+"bridge": false,
+"family": "S-a5632e9a2241df67",
+"file": "CascadeMemory/Successor/A009/Critic/Probe.lean",
+"ledger": "s2-coverage",
+"old": "A009.Settle.Critic.Infinite.never",
+"survivor": "A009.Settle.Critic.Infinite.never",
+"survivor_file": null,
+"why": "A009/Critic/Probe.lean was the earlier copy of Research/A009/Critic/Probe.lean: once its one stale rewrite had the repair the Research file already carries, the two differ only in the Research file's note about that repair (diff). Research/Choice/InfiniteAccess imports the Research file and nothing imported the copy, which is deleted whole. The engine reports the pair as diverged versions because both declare the same names."
+},
+{
+"bridge": false,
+"family": "S-63f1df74f6cd5196",
+"file": "CascadeMemory/Successor/A009/Critic/Probe.lean",
+"ledger": "s2-coverage",
+"old": "A009.Settle.Critic.Infinite.no_obstruction",
+"survivor": "A009.Settle.Critic.Infinite.no_obstruction",
+"survivor_file": null,
+"why": "A009/Critic/Probe.lean was the earlier copy of Research/A009/Critic/Probe.lean: once its one stale rewrite had the repair the Research file already carries, the two differ only in the Research file's note about that repair (diff). Research/Choice/InfiniteAccess imports the Research file and nothing imported the copy, which is deleted whole. The engine reports the pair as diverged versions because both declare the same names."
+},
+{
+"bridge": false,
+"family": "S-7503f990990f7ef9",
+"file": "CascadeMemory/Successor/A009/Critic/Probe.lean",
+"ledger": "s2-coverage",
+"old": "A009.Settle.Critic.Infinite.not_settles_infinite",
+"survivor": "A009.Settle.Critic.Infinite.not_settles_infinite",
+"survivor_file": null,
+"why": "A009/Critic/Probe.lean was the earlier copy of Research/A009/Critic/Probe.lean: once its one stale rewrite had the repair the Research file already carries, the two differ only in the Research file's note about that repair (diff). Research/Choice/InfiniteAccess imports the Research file and nothing imported the copy, which is deleted whole. The engine reports the pair as diverged versions because both declare the same names."
+},
+{
+"bridge": false,
+"family": "S-5db22a61be2395a0",
+"file": "CascadeMemory/Successor/A009/Critic/Probe.lean",
+"ledger": "s2-coverage",
+"old": "A009.Settle.Critic.Infinite.point",
+"survivor": "A009.Settle.Critic.Infinite.point",
+"survivor_file": null,
+"why": "A009/Critic/Probe.lean was the earlier copy of Research/A009/Critic/Probe.lean: once its one stale rewrite had the repair the Research file already carries, the two differ only in the Research file's note about that repair (diff). Research/Choice/InfiniteAccess imports the Research file and nothing imported the copy, which is deleted whole. The engine reports the pair as diverged versions because both declare the same names."
+},
+{
+"bridge": false,
+"family": null,
+"file": "CascadeMemory/Successor/A009/Critic/Probe.lean",
+"ledger": "s2-coverage",
+"old": "A009.Settle.Critic.Infinite.t",
+"survivor": "A009.Settle.Critic.Infinite.t",
+"survivor_file": null,
+"why": "A009/Critic/Probe.lean was the earlier copy of Research/A009/Critic/Probe.lean: once its one stale rewrite had the repair the Research file already carries, the two differ only in the Research file's note about that repair (diff). Research/Choice/InfiniteAccess imports the Research file and nothing imported the copy, which is deleted whole. The engine reports the pair as diverged versions because both declare the same names."
+},
+{
+"bridge": false,
+"family": "S-6310354584b9424e",
+"file": "CascadeMemory/Successor/A009/Critic/Probe.lean",
+"ledger": "s2-coverage",
+"old": "A009.Settle.Critic.complete_of_finite_access",
+"survivor": "A009.Settle.Critic.complete_of_finite_access",
+"survivor_file": null,
+"why": "A009/Critic/Probe.lean was the earlier copy of Research/A009/Critic/Probe.lean: once its one stale rewrite had the repair the Research file already carries, the two differ only in the Research file's note about that repair (diff). Research/Choice/InfiniteAccess imports the Research file and nothing imported the copy, which is deleted whole. The engine reports the pair as diverged versions because both declare the same names."
+},
+{
+"bridge": false,
+"family": "S-a315517327f14d79",
+"file": "CascadeMemory/Successor/A009/Critic/Probe.lean",
+"ledger": "s2-coverage",
+"old": "A009.Settle.Critic.settleable_of_classes",
+"survivor": "A009.Settle.Critic.settleable_of_classes",
+"survivor_file": null,
+"why": "A009/Critic/Probe.lean was the earlier copy of Research/A009/Critic/Probe.lean: once its one stale rewrite had the repair the Research file already carries, the two differ only in the Research file's note about that repair (diff). Research/Choice/InfiniteAccess imports the Research file and nothing imported the copy, which is deleted whole. The engine reports the pair as diverged versions because both declare the same names."
+},
+{
+"bridge": false,
+"family": "D-795330e05f48f427/W0",
+"file": "CascadeMemory/Successor/B1A01/Refusal.lean",
+"ledger": "s2-partials",
+"old": "B1A01.Refusal.W0",
+"survivor": "B1A01.Tokens.Wat",
+"survivor_file": null,
+"why": "Refusal.W0 (description 0 denotes bearer 0, nothing else denotes) was the case b = 0 of Tokens.Wat b, declared in the sibling file of the same commission, and adm_Ione was adm_Wat at 0 because the adopted Ione is Iat 0. Refusal.lean now imports B1A01/Tokens.lean (same two foundation imports, nothing new in the closure) and writes Wat 0 and adm_Wat A 0; the critic file follows. callers_rewritten counts changed lines."
+},
+{
+"bridge": false,
+"family": "D-795330e05f48f427/W0",
+"file": "CascadeMemory/Successor/B1A01/Refusal.lean",
+"ledger": "s2-partials",
+"old": "B1A01.Refusal.adm_Ione",
+"survivor": "B1A01.Tokens.Wat",
+"survivor_file": null,
+"why": "Refusal.W0 (description 0 denotes bearer 0, nothing else denotes) was the case b = 0 of Tokens.Wat b, declared in the sibling file of the same commission, and adm_Ione was adm_Wat at 0 because the adopted Ione is Iat 0. Refusal.lean now imports B1A01/Tokens.lean (same two foundation imports, nothing new in the closure) and writes Wat 0 and adm_Wat A 0; the critic file follows. callers_rewritten counts changed lines."
+},
+{
+"bridge": false,
+"family": "O-fec39897ece53db1",
+"file": "CascadeMemory/Successor/Research/A005/CountConnect/Abstract.lean",
+"ledger": "s2-partials",
+"old": "A005.CountConnect.ivt_down",
+"survivor": "A005.CountConnect.ivt_up",
+"survivor_file": null,
+"why": "Decided by the rule: ivt_down was one application of ivt_up to the reversed path (plus the remark that the endpoint lies in S) and had no caller; a forwarding corollary is not kept. It is deleted, and ivt_up's docstring and the file header say how the downward reading is obtained. Nothing mathematical is lost: the statement is ivt_up f S hb (Std.Symm.symm _ _ h). In the same step rtg_symm, a local restatement of Mathlib's symmetry of ReflTransGen for a symmetric relation, is deleted; its two remaining uses apply Std.Symm.symm."
+},
+{
+"bridge": false,
+"family": "O-fec39897ece53db1",
+"file": "CascadeMemory/Successor/Research/A005/CountConnect/Abstract.lean",
+"ledger": "s2-partials",
+"old": "A005.CountConnect.rtg_symm",
+"survivor": "A005.CountConnect.ivt_up",
+"survivor_file": null,
+"why": "Decided by the rule: ivt_down was one application of ivt_up to the reversed path (plus the remark that the endpoint lies in S) and had no caller; a forwarding corollary is not kept. It is deleted, and ivt_up's docstring and the file header say how the downward reading is obtained. Nothing mathematical is lost: the statement is ivt_up f S hb (Std.Symm.symm _ _ h). In the same step rtg_symm, a local restatement of Mathlib's symmetry of ReflTransGen for a symmetric relation, is deleted; its two remaining uses apply Std.Symm.symm."
+},
+{
+"bridge": false,
+"family": "mathlib: B040.ChoicePredecessor.V is OrderHom.gfp",
+"file": "CascadeMemory/Successor/Research/ChoicePredecessor/Basic.lean",
+"ledger": "s2-partials",
+"old": "B040.ChoicePredecessor.P_mono",
+"survivor": "OrderHom.gfp, OrderHom.le_gfp, OrderHom.map_gfp, OrderHom.mono",
+"survivor_file": null,
+"why": "The lead recorded by p2-lead-hand under E-160cc1426ca92d3b: V was a hand-rolled greatest post-fixed point. It is now Mathlib's OrderHom.gfp of the predecessor, and the four order facts that restated Mathlib's lemmas are deleted; fourteen user files cite Mathlib. The distinction that entry keeps (V against the finite iterates) is untouched. Where a proof rewrites with the fixed-point equation the site states it (show P M (V M) = V M from (P M).map_gfp), because V is a definition and rw does not see through it. callers_rewritten counts changed lines."
+},
+{
+"bridge": false,
+"family": "mathlib: B040.ChoicePredecessor.V is OrderHom.gfp",
+"file": "CascadeMemory/Successor/Research/ChoicePredecessor/Basic.lean",
+"ledger": "s2-partials",
+"old": "B040.ChoicePredecessor.le_V",
+"survivor": "OrderHom.gfp, OrderHom.le_gfp, OrderHom.map_gfp, OrderHom.mono",
+"survivor_file": null,
+"why": "The lead recorded by p2-lead-hand under E-160cc1426ca92d3b: V was a hand-rolled greatest post-fixed point. It is now Mathlib's OrderHom.gfp of the predecessor, and the four order facts that restated Mathlib's lemmas are deleted; fourteen user files cite Mathlib. The distinction that entry keeps (V against the finite iterates) is untouched. Where a proof rewrites with the fixed-point equation the site states it (show P M (V M) = V M from (P M).map_gfp), because V is a definition and rw does not see through it. callers_rewritten counts changed lines."
+},
+{
+"bridge": false,
+"family": "mathlib: B040.ChoicePredecessor.V is OrderHom.gfp",
+"file": "CascadeMemory/Successor/Research/ChoicePredecessor/Basic.lean",
+"ledger": "s2-partials",
+"old": "B040.ChoicePredecessor.V_post",
+"survivor": "OrderHom.gfp, OrderHom.le_gfp, OrderHom.map_gfp, OrderHom.mono",
+"survivor_file": null,
+"why": "The lead recorded by p2-lead-hand under E-160cc1426ca92d3b: V was a hand-rolled greatest post-fixed point. It is now Mathlib's OrderHom.gfp of the predecessor, and the four order facts that restated Mathlib's lemmas are deleted; fourteen user files cite Mathlib. The distinction that entry keeps (V against the finite iterates) is untouched. Where a proof rewrites with the fixed-point equation the site states it (show P M (V M) = V M from (P M).map_gfp), because V is a definition and rw does not see through it. callers_rewritten counts changed lines."
+},
+{
+"bridge": false,
+"family": "mathlib: B040.ChoicePredecessor.V is OrderHom.gfp",
+"file": "CascadeMemory/Successor/Research/ChoicePredecessor/Basic.lean",
+"ledger": "s2-partials",
+"old": "B040.ChoicePredecessor.V_fixed",
+"survivor": "OrderHom.gfp, OrderHom.le_gfp, OrderHom.map_gfp, OrderHom.mono",
+"survivor_file": null,
+"why": "The lead recorded by p2-lead-hand under E-160cc1426ca92d3b: V was a hand-rolled greatest post-fixed point. It is now Mathlib's OrderHom.gfp of the predecessor, and the four order facts that restated Mathlib's lemmas are deleted; fourteen user files cite Mathlib. The distinction that entry keeps (V against the finite iterates) is untouched. Where a proof rewrites with the fixed-point equation the site states it (show P M (V M) = V M from (P M).map_gfp), because V is a definition and rw does not see through it. callers_rewritten counts changed lines."
+},
+{
+"bridge": false,
+"family": "mathlib: local restatements of library lemmas (library-search sweep)",
+"file": "CascadeMemory/Successor/Research/A002/Prefix.lean",
+"ledger": "s2-partials",
+"old": "A002.union_eq_dedup_append",
+"survivor": "the library lemma named with each deleted declaration",
+"survivor_file": null,
+"why": "Research theorems whose statement mentions only library constants (411 in the compiled tree, read from the dump, not from names) were given to Lean's library search in an environment holding only the pinned Mathlib; 409 were answered (53 closed, 349 not closed, 7 timed out) and 2 were not reached (one file was being rebuilt during the run, one name was not matched in its module). Of the 53, the sixteen that are general helper lemmas restating a library lemma are deleted and their callers cite the library; the rest are kept for the reasons listed. The sweep is a lower bound: it does not find a statement that needs rewriting to match (rtg_symm was found by reading, not by the sweep)."
+},
+{
+"bridge": false,
+"family": "mathlib: local restatements of library lemmas (library-search sweep)",
+"file": "CascadeMemory/Successor/Research/A002/Prefix.lean",
+"ledger": "s2-partials",
+"old": "A002.union_eq_right_of_sub",
+"survivor": "the library lemma named with each deleted declaration",
+"survivor_file": null,
+"why": "Research theorems whose statement mentions only library constants (411 in the compiled tree, read from the dump, not from names) were given to Lean's library search in an environment holding only the pinned Mathlib; 409 were answered (53 closed, 349 not closed, 7 timed out) and 2 were not reached (one file was being rebuilt during the run, one name was not matched in its module). Of the 53, the sixteen that are general helper lemmas restating a library lemma are deleted and their callers cite the library; the rest are kept for the reasons listed. The sweep is a lower bound: it does not find a statement that needs rewriting to match (rtg_symm was found by reading, not by the sweep)."
+},
+{
+"bridge": false,
+"family": "mathlib: local restatements of library lemmas (library-search sweep)",
+"file": "CascadeMemory/Successor/A009/Parity.lean",
+"ledger": "s2-partials",
+"old": "A009.Parity.inter_erase_eq",
+"survivor": "the library lemma named with each deleted declaration",
+"survivor_file": null,
+"why": "Research theorems whose statement mentions only library constants (411 in the compiled tree, read from the dump, not from names) were given to Lean's library search in an environment holding only the pinned Mathlib; 409 were answered (53 closed, 349 not closed, 7 timed out) and 2 were not reached (one file was being rebuilt during the run, one name was not matched in its module). Of the 53, the sixteen that are general helper lemmas restating a library lemma are deleted and their callers cite the library; the rest are kept for the reasons listed. The sweep is a lower bound: it does not find a statement that needs rewriting to match (rtg_symm was found by reading, not by the sweep)."
+},
+{
+"bridge": false,
+"family": "mathlib: local restatements of library lemmas (library-search sweep)",
+"file": "CascadeMemory/Successor/Research/B038/ReadingVerdicts.lean",
+"ledger": "s2-partials",
+"old": "B038.ReadingVerdicts.exp_le_one_iff'",
+"survivor": "the library lemma named with each deleted declaration",
+"survivor_file": null,
+"why": "Research theorems whose statement mentions only library constants (411 in the compiled tree, read from the dump, not from names) were given to Lean's library search in an environment holding only the pinned Mathlib; 409 were answered (53 closed, 349 not closed, 7 timed out) and 2 were not reached (one file was being rebuilt during the run, one name was not matched in its module). Of the 53, the sixteen that are general helper lemmas restating a library lemma are deleted and their callers cite the library; the rest are kept for the reasons listed. The sweep is a lower bound: it does not find a statement that needs rewriting to match (rtg_symm was found by reading, not by the sweep)."
+},
+{
+"bridge": false,
+"family": "mathlib: local restatements of library lemmas (library-search sweep)",
+"file": "CascadeMemory/Successor/Research/B067/TransmissionAutomaton.lean",
+"ledger": "s2-partials",
+"old": "B067.TransmissionAutomaton.snoc_inj",
+"survivor": "the library lemma named with each deleted declaration",
+"survivor_file": null,
+"why": "Research theorems whose statement mentions only library constants (411 in the compiled tree, read from the dump, not from names) were given to Lean's library search in an environment holding only the pinned Mathlib; 409 were answered (53 closed, 349 not closed, 7 timed out) and 2 were not reached (one file was being rebuilt during the run, one name was not matched in its module). Of the 53, the sixteen that are general helper lemmas restating a library lemma are deleted and their callers cite the library; the rest are kept for the reasons listed. The sweep is a lower bound: it does not find a statement that needs rewriting to match (rtg_symm was found by reading, not by the sweep)."
+},
+{
+"bridge": false,
+"family": "mathlib: local restatements of library lemmas (library-search sweep)",
+"file": "CascadeMemory/Successor/Research/SettingSum.lean",
+"ledger": "s2-partials",
+"old": "Cascade.Answer.SettingSum.split_index",
+"survivor": "the library lemma named with each deleted declaration",
+"survivor_file": null,
+"why": "Research theorems whose statement mentions only library constants (411 in the compiled tree, read from the dump, not from names) were given to Lean's library search in an environment holding only the pinned Mathlib; 409 were answered (53 closed, 349 not closed, 7 timed out) and 2 were not reached (one file was being rebuilt during the run, one name was not matched in its module). Of the 53, the sixteen that are general helper lemmas restating a library lemma are deleted and their callers cite the library; the rest are kept for the reasons listed. The sweep is a lower bound: it does not find a statement that needs rewriting to match (rtg_symm was found by reading, not by the sweep)."
+},
+{
+"bridge": false,
+"family": "mathlib: local restatements of library lemmas (library-search sweep)",
+"file": "CascadeMemory/Successor/Research/PoolingChoices.lean",
+"ledger": "s2-partials",
+"old": "PoolingChoices.outside",
+"survivor": "the library lemma named with each deleted declaration",
+"survivor_file": null,
+"why": "Research theorems whose statement mentions only library constants (411 in the compiled tree, read from the dump, not from names) were given to Lean's library search in an environment holding only the pinned Mathlib; 409 were answered (53 closed, 349 not closed, 7 timed out) and 2 were not reached (one file was being rebuilt during the run, one name was not matched in its module). Of the 53, the sixteen that are general helper lemmas restating a library lemma are deleted and their callers cite the library; the rest are kept for the reasons listed. The sweep is a lower bound: it does not find a statement that needs rewriting to match (rtg_symm was found by reading, not by the sweep)."
+},
+{
+"bridge": false,
+"family": "mathlib: local restatements of library lemmas (library-search sweep)",
+"file": "CascadeMemory/Successor/Research/A010/Designation.lean",
+"ledger": "s2-partials",
+"old": "Research.A010.Designation.bn",
+"survivor": "the library lemma named with each deleted declaration",
+"survivor_file": null,
+"why": "Research theorems whose statement mentions only library constants (411 in the compiled tree, read from the dump, not from names) were given to Lean's library search in an environment holding only the pinned Mathlib; 409 were answered (53 closed, 349 not closed, 7 timed out) and 2 were not reached (one file was being rebuilt during the run, one name was not matched in its module). Of the 53, the sixteen that are general helper lemmas restating a library lemma are deleted and their callers cite the library; the rest are kept for the reasons listed. The sweep is a lower bound: it does not find a statement that needs rewriting to match (rtg_symm was found by reading, not by the sweep)."
+},
+{
+"bridge": false,
+"family": "mathlib: local restatements of library lemmas (library-search sweep)",
+"file": "CascadeMemory/Successor/Research/A010/JointReturn.lean",
+"ledger": "s2-partials",
+"old": "Research.A010.Joint.eq_of_append_comm_of_length_eq",
+"survivor": "the library lemma named with each deleted declaration",
+"survivor_file": null,
+"why": "Research theorems whose statement mentions only library constants (411 in the compiled tree, read from the dump, not from names) were given to Lean's library search in an environment holding only the pinned Mathlib; 409 were answered (53 closed, 349 not closed, 7 timed out) and 2 were not reached (one file was being rebuilt during the run, one name was not matched in its module). Of the 53, the sixteen that are general helper lemmas restating a library lemma are deleted and their callers cite the library; the rest are kept for the reasons listed. The sweep is a lower bound: it does not find a statement that needs rewriting to match (rtg_symm was found by reading, not by the sweep)."
+},
+{
+"bridge": false,
+"family": "mathlib: local restatements of library lemmas (library-search sweep)",
+"file": "CascadeMemory/Successor/Research/UpperSetCertificates.lean",
+"ledger": "s2-partials",
+"old": "UpperSetCertificates.exists_minimal_subset",
+"survivor": "the library lemma named with each deleted declaration",
+"survivor_file": null,
+"why": "Research theorems whose statement mentions only library constants (411 in the compiled tree, read from the dump, not from names) were given to Lean's library search in an environment holding only the pinned Mathlib; 409 were answered (53 closed, 349 not closed, 7 timed out) and 2 were not reached (one file was being rebuilt during the run, one name was not matched in its module). Of the 53, the sixteen that are general helper lemmas restating a library lemma are deleted and their callers cite the library; the rest are kept for the reasons listed. The sweep is a lower bound: it does not find a statement that needs rewriting to match (rtg_symm was found by reading, not by the sweep)."
+},
+{
+"bridge": false,
+"family": "mathlib: local restatements of library lemmas (library-search sweep)",
+"file": "CascadeMemory/Successor/Research/UpperSetCertificates.lean",
+"ledger": "s2-partials",
+"old": "UpperSetCertificates.exists_maximal_supset",
+"survivor": "the library lemma named with each deleted declaration",
+"survivor_file": null,
+"why": "Research theorems whose statement mentions only library constants (411 in the compiled tree, read from the dump, not from names) were given to Lean's library search in an environment holding only the pinned Mathlib; 409 were answered (53 closed, 349 not closed, 7 timed out) and 2 were not reached (one file was being rebuilt during the run, one name was not matched in its module). Of the 53, the sixteen that are general helper lemmas restating a library lemma are deleted and their callers cite the library; the rest are kept for the reasons listed. The sweep is a lower bound: it does not find a statement that needs rewriting to match (rtg_symm was found by reading, not by the sweep)."
+},
+{
+"bridge": false,
+"family": "mathlib: local restatements of library lemmas (library-search sweep)",
+"file": "CascadeMemory/Successor/Research/UpperSetCertificatesScope.lean",
+"ledger": "s2-partials",
+"old": "UpperSetCertificatesScope.exists_minimal_subset'",
+"survivor": "the library lemma named with each deleted declaration",
+"survivor_file": null,
+"why": "Research theorems whose statement mentions only library constants (411 in the compiled tree, read from the dump, not from names) were given to Lean's library search in an environment holding only the pinned Mathlib; 409 were answered (53 closed, 349 not closed, 7 timed out) and 2 were not reached (one file was being rebuilt during the run, one name was not matched in its module). Of the 53, the sixteen that are general helper lemmas restating a library lemma are deleted and their callers cite the library; the rest are kept for the reasons listed. The sweep is a lower bound: it does not find a statement that needs rewriting to match (rtg_symm was found by reading, not by the sweep)."
+},
+{
+"bridge": false,
+"family": "mathlib: local restatements of library lemmas (library-search sweep)",
+"file": "CascadeMemory/Successor/Research/RelativeSplitThreeCoords.lean",
+"ledger": "s2-partials",
+"old": "RelativeSplit.Bool3.fin3_other",
+"survivor": "the library lemma named with each deleted declaration",
+"survivor_file": null,
+"why": "Research theorems whose statement mentions only library constants (411 in the compiled tree, read from the dump, not from names) were given to Lean's library search in an environment holding only the pinned Mathlib; 409 were answered (53 closed, 349 not closed, 7 timed out) and 2 were not reached (one file was being rebuilt during the run, one name was not matched in its module). Of the 53, the sixteen that are general helper lemmas restating a library lemma are deleted and their callers cite the library; the rest are kept for the reasons listed. The sweep is a lower bound: it does not find a statement that needs rewriting to match (rtg_symm was found by reading, not by the sweep)."
+},
+{
+"bridge": false,
+"family": "mathlib: local restatements of library lemmas (library-search sweep)",
+"file": "CascadeMemory/Successor/Research/RelativeSplitThreeCoords.lean",
+"ledger": "s2-partials",
+"old": "RelativeSplit.Bool3.xor_cancel",
+"survivor": "the library lemma named with each deleted declaration",
+"survivor_file": null,
+"why": "Research theorems whose statement mentions only library constants (411 in the compiled tree, read from the dump, not from names) were given to Lean's library search in an environment holding only the pinned Mathlib; 409 were answered (53 closed, 349 not closed, 7 timed out) and 2 were not reached (one file was being rebuilt during the run, one name was not matched in its module). Of the 53, the sixteen that are general helper lemmas restating a library lemma are deleted and their callers cite the library; the rest are kept for the reasons listed. The sweep is a lower bound: it does not find a statement that needs rewriting to match (rtg_symm was found by reading, not by the sweep)."
+},
+{
+"bridge": false,
+"family": "mathlib: local restatements of library lemmas (library-search sweep)",
+"file": "CascadeMemory/Successor/Research/B058/Acceptance.lean",
+"ledger": "s2-partials",
+"old": "B058.Acceptance.subset_iff_forall",
+"survivor": "the library lemma named with each deleted declaration",
+"survivor_file": null,
+"why": "Research theorems whose statement mentions only library constants (411 in the compiled tree, read from the dump, not from names) were given to Lean's library search in an environment holding only the pinned Mathlib; 409 were answered (53 closed, 349 not closed, 7 timed out) and 2 were not reached (one file was being rebuilt during the run, one name was not matched in its module). Of the 53, the sixteen that are general helper lemmas restating a library lemma are deleted and their callers cite the library; the rest are kept for the reasons listed. The sweep is a lower bound: it does not find a statement that needs rewriting to match (rtg_symm was found by reading, not by the sweep)."
+},
+{
+"bridge": false,
+"family": "mathlib: local restatements of library lemmas (library-search sweep)",
+"file": "CascadeMemory/Successor/Research/PatternLadderCongruence.lean",
+"ledger": "s2-partials",
+"old": "Research.PatternLadder.Congruence.min_add_clip",
+"survivor": "the library lemma named with each deleted declaration",
+"survivor_file": null,
+"why": "Research theorems whose statement mentions only library constants (411 in the compiled tree, read from the dump, not from names) were given to Lean's library search in an environment holding only the pinned Mathlib; 409 were answered (53 closed, 349 not closed, 7 timed out) and 2 were not reached (one file was being rebuilt during the run, one name was not matched in its module). Of the 53, the sixteen that are general helper lemmas restating a library lemma are deleted and their callers cite the library; the rest are kept for the reasons listed. The sweep is a lower bound: it does not find a statement that needs rewriting to match (rtg_symm was found by reading, not by the sweep)."
+},
+{
+"bridge": false,
+"family": "mathlib: local reflexive / symmetric predicates and symmetric closure",
+"file": "CascadeMemory/Successor/Research/B023/ContactSymmetry.lean",
+"ledger": "s2-partials",
+"old": "Research.B023.ContactSymmetry.IsRefl",
+"survivor": "Std.Refl, Std.Symm (Lean core); Relation.SymmGen (Mathlib/Logic/Relation.lean)",
+"survivor_file": null,
+"why": "IsRefl Rc was ∀ x, Rc x x and IsSymm Rc was ∀ x y, Rc x y → Rc y x: the fields of core Lean's Std.Refl and Std.Symm (the pinned Mathlib deprecates its own Reflexive and Symmetric in their favour). The adjacency hypotheses and the family Configs are stated with them. symmClosure R a b was R a b ∨ R b a, Mathlib's Relation.SymmGen."
+},
+{
+"bridge": false,
+"family": "mathlib: local reflexive / symmetric predicates and symmetric closure",
+"file": "CascadeMemory/Successor/Research/B023/ContactSymmetry.lean",
+"ledger": "s2-partials",
+"old": "Research.B023.ContactSymmetry.IsSymm",
+"survivor": "Std.Refl, Std.Symm (Lean core); Relation.SymmGen (Mathlib/Logic/Relation.lean)",
+"survivor_file": null,
+"why": "IsRefl Rc was ∀ x, Rc x x and IsSymm Rc was ∀ x y, Rc x y → Rc y x: the fields of core Lean's Std.Refl and Std.Symm (the pinned Mathlib deprecates its own Reflexive and Symmetric in their favour). The adjacency hypotheses and the family Configs are stated with them. symmClosure R a b was R a b ∨ R b a, Mathlib's Relation.SymmGen."
+},
+{
+"bridge": false,
+"family": "mathlib: local reflexive / symmetric predicates and symmetric closure",
+"file": "CascadeMemory/Successor/Research/A006/Examples.lean",
+"ledger": "s2-partials",
+"old": "A006.symmClosure",
+"survivor": "Std.Refl, Std.Symm (Lean core); Relation.SymmGen (Mathlib/Logic/Relation.lean)",
+"survivor_file": null,
+"why": "IsRefl Rc was ∀ x, Rc x x and IsSymm Rc was ∀ x y, Rc x y → Rc y x: the fields of core Lean's Std.Refl and Std.Symm (the pinned Mathlib deprecates its own Reflexive and Symmetric in their favour). The adjacency hypotheses and the family Configs are stated with them. symmClosure R a b was R a b ∨ R b a, Mathlib's Relation.SymmGen."
 }
 ]
