@@ -1,0 +1,23 @@
+name: alerts
+# Failed or stale server operations become GitHub issues labelled `alert`, deduplicated by key, closed on recovery
+# (Owner, 19 Dec 2026). The server publishes what has failed at GET /status/alerts; nothing here needs a secret.
+on:
+  schedule:
+    - cron: "23 * * * *"
+  workflow_dispatch:
+permissions:
+  issues: write
+  contents: read
+concurrency:
+  group: alerts
+  cancel-in-progress: false
+jobs:
+  alerts:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+      - run: python3 scripts/alerts_to_issues_test.py
+      - run: python3 scripts/alerts_to_issues.py
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

@@ -8,10 +8,16 @@ attempt logged), and there is no way to pass --unmerged or --rollback. Those sta
 
   cascade-ops health                       cascade-admin health (read-only)
   cascade-ops deploy-log [N]               the last N lines of apply.sh's deploy log (default 20, at most 200)
-  cascade-ops deploy BY COMMIT [--no-e2e] [STEP…]
+  cascade-ops deploy BY COMMIT [--no-e2e] [--when-idle] [STEP…]
                                            start apply.sh --by "BY via gateway" COMMIT STEP… in its own systemd unit
                                            (a deploy restarts the gateway; the unit outlives it), then e2e unless
-                                           --no-e2e; returns at once with an operation id
+                                           --no-e2e; returns at once with an operation id. The deploy guard refuses
+                                           while another deploy or e2e runs, and refuses steps that restart services
+                                           (60 65 67 71 72, or all) while research jobs run or wait; --when-idle
+                                           instead waits in the unit (up to 2 h) for the jobs to finish. Interrupting
+                                           running research is break-glass (apply.sh over SSH), never an ops option.
+  cascade-ops alerts [--write]             what has failed or gone stale (failed cascade units, backups, the
+                                           restore drill); --write also saves it for GET /status/alerts
   cascade-ops e2e BY [STEP…]               start the server e2e (tests/e2e.sh) in its own unit; it takes the deploy
                                            lock, so it never runs beside a deploy
   cascade-ops reconcile [SNAPSHOT]         cascade-admin research reconcile (read-only)
@@ -120,9 +126,94 @@ def tail(path, n=120):
 
 # ------------------------------------------------------------------------------------------------- commands
 
+def failed_units():
+    """Cascade systemd units in the failed state (a failed timer run stays here until it succeeds or is reset)."""
+    if TEST:
+        return json.loads(os.environ.get("CASCADE_OPS_TEST_FAILED", "[]"))
+    r = subprocess.run(["systemctl", "list-units", "--failed", "--plain", "--no-legend", "cascade-*"],
+                       capture_output=True, text=True)
+    return [ln.split()[0] for ln in r.stdout.splitlines() if ln.strip()]
+
+
+def unit_last_run(unit, lines=12):
+    """A oneshot unit's last result, when it last ended, and its journal tail: enough to diagnose without SSH."""
+    if TEST:
+        return json.loads(os.environ.get("CASCADE_OPS_TEST_UNIT", "{}")).get(unit, {})
+    r = subprocess.run(["systemctl", "show", unit, "-p", "Result", "-p", "ExecMainStatus", "-p",
+                        "ExecMainExitTimestamp", "-p", "ActiveState"], capture_output=True, text=True)
+    props = dict(ln.split("=", 1) for ln in r.stdout.splitlines() if "=" in ln)
+    j = subprocess.run(["journalctl", "-u", unit, "-n", str(lines), "--no-pager", "-o", "short-iso"],
+                       capture_output=True, text=True)
+    return {"result": props.get("Result"), "exit_status": props.get("ExecMainStatus"),
+            "last_ended": props.get("ExecMainExitTimestamp"), "active": props.get("ActiveState"),
+            "journal_tail": j.stdout.splitlines()[-lines:]}
+
+
 def health():
     rc, so, se = run([ADMIN, "health"], timeout=120)
-    out({"ok": rc == 0, "health": so, "stderr": se[-2000:]})
+    out({"ok": rc == 0, "health": so, "failed_units": failed_units(),
+         "backup": unit_last_run("cascade-backup.service"), "drill": unit_last_run("cascade-backup-drill.service"),
+         "stderr": se[-2000:]})
+
+
+ALERTS_FILE = Path(os.environ.get("CASCADE_OPS_ALERTS", "/srv/cascade/state/gateway/alerts.json"))
+BACKUP_STALE_SECS = 13 * 3600          # the backup runs every 6 hours: two missed runs is stale
+DRILL_STALE_SECS = 8 * 86400           # the restore drill runs weekly
+
+
+def _ts(s):
+    """systemd's 'Fri 2026-12-19 00:41:03 UTC' or an ISO time to epoch seconds; None if unknown."""
+    import calendar
+    if not s or s == "n/a":
+        return None
+    s = s.strip()
+    for fmt, cut in (("%a %Y-%m-%d %H:%M:%S", " UTC"), ("%Y-%m-%dT%H:%M:%SZ", None), ("%Y-%m-%dT%H:%M:%S.%fZ", None)):
+        try:
+            v = s[:-len(cut)] if cut and s.endswith(cut) else s
+            return calendar.timegm(time.strptime(v, fmt))
+        except ValueError:
+            continue
+    return None
+
+
+def compute_alerts(now=None):
+    """Each alert has a stable key (for deduplication by whoever reports it), a one-line title and a detail."""
+    now = now or time.time()
+    alerts = []
+    for u in failed_units():
+        alerts.append({"key": f"unit-failed:{u}", "title": f"{u} failed", "detail": "the unit is in the failed state; "
+                       "ops_health shows its journal tail"})
+    b = unit_last_run("cascade-backup.service")
+    t = _ts(b.get("last_ended"))
+    if b.get("result") == "success" and t and now - t > BACKUP_STALE_SECS:
+        alerts.append({"key": "backup-stale", "title": "backup has not succeeded for over 13 hours",
+                       "detail": f"last successful run ended {b.get('last_ended')}"})
+    try:
+        d = json.loads(DRILL_JSON.read_text())
+        at = d.get("at")
+        dt = _ts(at)
+        if d.get("ok") is False:
+            alerts.append({"key": "drill-failed", "title": "the backup restore drill failed",
+                           "detail": f"drill at {at}; failing checks: " + ", ".join(
+                               k for k, v in (d.get("checks") or {}).items() if isinstance(v, dict) and not v.get("ok"))})
+        elif dt and now - dt > DRILL_STALE_SECS:
+            alerts.append({"key": "drill-stale", "title": "no backup restore drill for over 8 days",
+                           "detail": f"last drill {at}"})
+    except (OSError, json.JSONDecodeError):
+        alerts.append({"key": "drill-missing", "title": "no backup restore drill result on the server",
+                       "detail": f"{DRILL_JSON} is missing or unreadable"})
+    return {"at": time.strftime("%FT%TZ", time.gmtime(now)), "alerts": alerts}
+
+
+def alerts(rest):
+    if rest not in ([], ["--write"]):
+        die("the only option is --write")
+    a = compute_alerts()
+    if rest == ["--write"]:
+        ALERTS_FILE.parent.mkdir(parents=True, exist_ok=True)
+        tmp = ALERTS_FILE.with_suffix(".tmp"); tmp.write_text(json.dumps(a, indent=1) + "\n")
+        os.chmod(tmp, 0o644); os.replace(tmp, ALERTS_FILE)
+    out({"ok": True, **a})
 
 
 def deploy_log(n="20"):
@@ -137,18 +228,60 @@ def deploy(by, commit, rest):
         die("by: 1-64 of [A-Za-z0-9._:-]")
     if not COMMIT_RE.match(commit or ""):
         die("commit: a commit id (7-40 lowercase hex) on origin/main; apply.sh refuses anything unmerged")
-    e2e = True
-    if rest[:1] == ["--no-e2e"]:
-        e2e, rest = False, rest[1:]
+    e2e, when_idle = True, False
+    while rest[:1] in (["--no-e2e"], ["--when-idle"]):
+        e2e = e2e and rest[0] != "--no-e2e"
+        when_idle = when_idle or rest[0] == "--when-idle"
+        rest = rest[1:]
     if any(not STEP_RE.match(s) for s in rest) or len(rest) > 12:
         die("steps: deploy step numbers 20-79 (e.g. 60 65); none means every step from 20 on")
+    busy = busy_ops()
+    if busy:
+        die(f"deploy guard: {busy[0]} is still running (one deploy or e2e at a time); follow it with ops_status "
+            "and deploy when it has finished")
+    restarts = sorted(set(rest or RESTART_STEPS) & set(RESTART_STEPS))
+    jobs = gateway_jobs()
+    waiting = research_waiting(jobs)
+    if restarts and waiting and not when_idle:
+        die(f"deploy guard: steps {' '.join(restarts)} restart services, and {waiting} research job(s) are running "
+            f"or queued (commissions: {', '.join(jobs.get('research_commissions') or []) or 'none named'}). Pass "
+            "when_idle to wait for them in the deploy's own unit, or deploy later. Interrupting research is "
+            "break-glass (apply.sh over SSH), not an ops option.")
     argv = [str(APPLY), "--by", f"{by} via gateway", commit, *rest]
     op, rec = new_op("deploy", by, argv)
     rec["then_e2e"] = e2e
+    if restarts and when_idle:
+        rec["when_idle"] = True
     save(op, rec); launch(op)
-    out({"ok": True, "op": op, "started": True, "then_e2e": e2e,
+    out({"ok": True, "op": op, "started": True, "then_e2e": e2e, "when_idle": bool(rec.get("when_idle")),
          "note": "the deploy runs in its own unit; follow it with ops_status (a deploy that restarts the gateway "
-                 "drops connections for a few seconds)"})
+                 "drops connections for a few seconds)" + ("; it first waits for running research jobs to finish"
+                                                           if rec.get("when_idle") and waiting else "")})
+
+
+# Steps that restart the gateway (60, 67) or the research memory and its editions (65, 71, 72): a running or queued
+# research job, or a commission write in flight, would be interrupted (CE-36 lost jobs to such deploys).
+RESTART_STEPS = ("60", "65", "67", "71", "72")
+IDLE_WAIT_SECS = int(os.environ.get("CASCADE_OPS_IDLE_WAIT_SECS", "7200"))
+
+
+def busy_ops():
+    """Deploy or e2e operations still running (apply.sh's lock refuses them too, but only after a launch)."""
+    if not OPS.is_dir():
+        return []
+    return [p.stem for p in OPS.glob("*.json") if p.stem.split("-")[0] in ("deploy", "e2e")
+            and json.loads(p.read_text()).get("state") in ("starting", "running", "e2e")
+            and (TEST and os.environ.get("CASCADE_OPS_TEST_BUSY") == "1" or not TEST and unit_active(p.stem))]
+
+
+def research_waiting(jobs):
+    """Running plus queued research jobs in the serving gateway; 0 when the record is stale (no gateway serving)."""
+    if jobs.get("stale") or jobs.get("error"):
+        return 0
+    rb, qb = jobs.get("running_by_class") or {}, jobs.get("queued_by_class") or {}
+    if rb or qb:
+        return int(rb.get("research", 0) or 0) + int(qb.get("research", 0) or 0)
+    return int(jobs.get("running") or 0) + int(jobs.get("queued") or 0)
 
 
 def e2e(by, steps):
@@ -237,7 +370,7 @@ def status(op=None):
     if not (OPS / f"{op}.json").is_file():
         die("no such operation")
     rec = load(op)
-    if rec["state"] in ("running", "starting", "e2e") and not unit_active(op) and not TEST:
+    if rec["state"] in ("running", "starting", "e2e", "waiting for research jobs") and not unit_active(op) and not TEST:
         rec["state"] = "lost (the unit ended without recording an exit)"
     extra = {}
     if rec["kind"] == "native" and rec["state"] == "done":
@@ -260,6 +393,16 @@ def _run(op):
     rec = load(op)
     log = open(OPS / f"{op}.log", "ab", buffering=0)
     env = {"PATH": "/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin", "LANG": "C.UTF-8", "HOME": "/root"}
+    if rec.get("when_idle"):
+        rec.update(state="waiting for research jobs"); save(op, rec)
+        deadline = time.time() + IDLE_WAIT_SECS
+        while research_waiting(gateway_jobs()) and time.time() < deadline:
+            time.sleep(30)
+        if research_waiting(gateway_jobs()):
+            rec.update(state="done", outcome="deferred: research jobs were still running after 2 hours", exit=None,
+                       finished_at=time.strftime("%FT%TZ", time.gmtime()))
+            log.write(b"[ops] deferred: research jobs kept running; nothing was deployed\n"); save(op, rec)
+            sys.exit(0)
     rec.update(state="running", started_at=time.strftime("%FT%TZ", time.gmtime())); save(op, rec)
     rc = subprocess.run(rec["argv"], stdout=log, stderr=subprocess.STDOUT, env=env, cwd="/").returncode
     rec.update(exit=rc, finished_at=time.strftime("%FT%TZ", time.gmtime()))
@@ -312,6 +455,7 @@ def main(a):
     if c == "backup-drill" and len(rest) == 1: return backup_drill(rest[0])
     if c == "native-check" and len(rest) >= 2: return native_check(rest[0], rest[1], rest[2:])
     if c == "status" and len(rest) <= 1: return status(*rest)
+    if c == "alerts": return alerts(rest)
     if c == "_run" and len(rest) == 1: return _run(rest[0])
     die("bad command")
 

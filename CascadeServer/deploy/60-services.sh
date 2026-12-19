@@ -27,6 +27,10 @@ log "workspace uid/gid allocation (#400): $(/usr/local/sbin/cascade-job id-censu
 install -m 755 "$SERVER_DIR/sbin/cascade-admin" /usr/local/sbin/cascade-admin
 install -m 755 "$SERVER_DIR/sbin/cascade-ops" /usr/local/sbin/cascade-ops
 install -m 755 "$SERVER_DIR/sbin/cascade-native-check" /usr/local/sbin/cascade-native-check
+# Alert check every 30 minutes (Owner, 19 Dec 2026): failed units and stale backups go to GET /status/alerts, which
+# the repository's alert workflow turns into GitHub issues labelled `alert`.
+install -m 644 "$F/cascade-alerts.service" "$F/cascade-alerts.timer" /etc/systemd/system/
+systemctl daemon-reload; systemctl enable --now cascade-alerts.timer >/dev/null; systemctl start --no-block cascade-alerts.service
 install -d -m 750 /var/log/cascade/ops
 chown -R root:root "$CASCADE_OPT"; chmod -R go-w "$CASCADE_OPT"
 

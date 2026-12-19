@@ -2138,6 +2138,24 @@ async def healthz(request: Request):
     return JSONResponse({"ok": True, "service": "cascade-lab-gateway"})
 
 
+ALERTS_FILE = C.STATE / "alerts.json"
+
+
+async def status_alerts(request: Request):
+    """Public: what has failed or gone stale on the server (failed cascade units, backups, the restore drill), as
+    `cascade-ops alerts --write` last recorded it every 30 minutes. Read by the repository's alert workflow, which
+    opens, deduplicates and closes GitHub issues labelled `alert`. Holds no secrets."""
+    try:
+        d = json.loads(ALERTS_FILE.read_text())
+    except (OSError, ValueError) as e:
+        return JSONResponse({"ok": False, "error": f"no alert snapshot: {type(e).__name__}"}, 503)
+    age = time.time() - ALERTS_FILE.stat().st_mtime
+    if age > 2 * 3600:
+        d.setdefault("alerts", []).append({"key": "alerts-stale", "title": "the server's alert check has not run "
+                                           "for over 2 hours", "detail": f"snapshot {int(age)} s old"})
+    return JSONResponse({"ok": True, **d})
+
+
 class Auth:
     """Bearer-token gate for everything except /healthz; sets the request's principal."""
 
@@ -2145,7 +2163,7 @@ class Auth:
         self.app = app
 
     async def __call__(self, scope, receive, send):
-        if scope["type"] != "http" or scope["path"] == "/atlas" or \
+        if scope["type"] != "http" or scope["path"] in ("/atlas", "/status/alerts") or \
                 scope["path"].startswith(O.PUBLIC_PREFIXES + (LS.PUBLIC_PREFIX, AT.PUBLIC_PREFIX)):
             return await self.app(scope, receive, send)
         hdr = dict(scope["headers"]).get(b"authorization", b"").decode()
@@ -2219,6 +2237,6 @@ async def _lifespan(app):
     finally:
         sweeper.cancel(); warming.cancel(); holds.cancel(); expindex.cancel()
 
-inner = Starlette(routes=[Route("/healthz", healthz), *O.ROUTES, *LS.ROUTES, *AT.ROUTES, Route("/api/v1/{op}", rest, methods=["GET", "POST"]),
+inner = Starlette(routes=[Route("/healthz", healthz), Route("/status/alerts", status_alerts), *O.ROUTES, *LS.ROUTES, *AT.ROUTES, Route("/api/v1/{op}", rest, methods=["GET", "POST"]),
                           Mount("/ops", app=ops_app), Mount("/", app=mcp_app)], lifespan=_lifespan)
 app = Auth(inner)
