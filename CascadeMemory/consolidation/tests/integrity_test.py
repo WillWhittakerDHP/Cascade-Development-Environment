@@ -475,6 +475,7 @@ class LeanTest(unittest.TestCase):
                                                      "foundation_kind": "server-ordinary"},
                               dump=data / "dump", jobs=2, say=lambda m: None)
         cls.r = cls.f.run(dump=data / "dump", enforce_all=True)
+        print(f"\nLeanTest: axioms from {cls.r['inputs']['facts']['axioms_from']}", file=sys.stderr)
 
     @classmethod
     def tearDownClass(cls):

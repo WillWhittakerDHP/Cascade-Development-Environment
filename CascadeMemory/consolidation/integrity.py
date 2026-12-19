@@ -639,6 +639,7 @@ def run(repo=REPO, cfg=None, dump=None, record=None, enforce_all=False, final_fn
         facts = read_dump(dump)
         inputs["facts"] = {"from": "dump", "dump": str(dump), **facts["identity"]}
         rec = make_record(facts, files)
+        inputs["facts"]["axioms_from"] = rec["axioms_from"]
         _, paths = facts_from_record(rec)
         if compare:
             old, why = read_record(record)
@@ -681,8 +682,10 @@ def run(repo=REPO, cfg=None, dump=None, record=None, enforce_all=False, final_fn
                          ACTION[c] if found else "make the inputs current and run the check again (the lead)")
         if res["enforced"] and (found or not ran):
             failed.append(c)
-    verdict = "fail" if failed else ("pass" if all(r["enforced"] for r in out.values()) else "pass (enforced checks); "
-                                     "the others reported")
+    enforced_now = [c for c, res in out.items() if res["enforced"]]
+    verdict = ("fail" if failed else "pass" if len(enforced_now) == len(out) else
+               "report only: no check is enforced" if not enforced_now else
+               f"pass ({', '.join(enforced_now)} enforced; the others reported)")
     return {"schema": SCHEMA, "inputs": inputs, "checks": out, "failed": failed, "verdict": verdict}
 
 

@@ -5,12 +5,25 @@ name: Mathematical memory (maintained subjects)
 # what its facts are generated from) differs from the base: it elaborates those subjects afresh on the adopted
 # foundation, regenerates their facts and fails when a module does not elaborate or the committed facts.json is
 # not what the sources give.  Run it by hand (workflow_dispatch) to verify every subject.
+# The corpus integrity check (`memory.py check corpus`, DESIGN §6) runs for pull requests into main and pushes to
+# main; a push to a lab/* branch alone runs nothing here (lab branch isolation): such a branch is checked when it is
+# proposed for main.
 on:
   pull_request:
     branches: [main]
     paths:
       - 'CascadeMemory/**'
       - 'VERSIONS.json'
+      - 'ci/commission-labels.json'
+      - 'CascadeServer/research/commission_labels.py'
+      - '.github/workflows/memory.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'CascadeMemory/**'
+      - 'VERSIONS.json'
+      - 'ci/commission-labels.json'
+      - 'CascadeServer/research/commission_labels.py'
       - '.github/workflows/memory.yml'
   workflow_dispatch:
 permissions:
@@ -33,13 +46,18 @@ jobs:
         run: python3 -I -B CascadeMemory/memory.py revision status --require-none
       - name: Check every subject
         run: python3 -I -B CascadeMemory/memory.py check all
+      - name: Corpus integrity (sorry, axioms, duplicate homes, final names, commission labels)
+        # From the checked-in record (no Lean): a stale record or labels file is "could not run". Each check is
+        # enforced or reported per CascadeMemory/consolidation/integrity.json; the research server re-derives the
+        # record from a fresh dump (`integrity.py check --dump DIR --compare-record`).
+        run: python3 -I -B CascadeMemory/memory.py check corpus
       - name: Tool behaviours and current views
         run: python3 -I -B CascadeMemory/tools/selftest.py
       - name: Consolidation index is the one its META describes, and the consolidation tools' own behaviours hold
         # The Lean-dependent tests of these tools run on the research server (they skip here); see the tools' README.
         run: |
           python3 -I -B CascadeMemory/consolidation/index.py check --index-only
-          for test in existing runtime sources candidate consolidate; do
+          for test in existing runtime sources candidate consolidate integrity; do
             python3 -I -B "CascadeMemory/consolidation/tests/${test}_test.py"
           done
   lean:
@@ -48,7 +66,8 @@ jobs:
     timeout-minutes: 30
     env:
       GH_TOKEN: ${{ github.token }}          # downloads the pinned runtime release assets
-      BASE: ${{ github.event.pull_request.base.sha }}
+      # a pull request compares with its base; a push to main with the commit before it
+      BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
