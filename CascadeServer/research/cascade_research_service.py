@@ -3961,6 +3961,11 @@ def preservation_state(cid, full=False):
     and the mathematical revision) and what could not be established; a pass that cites that boundary through
     `preservation_covers` leaves later writes outstanding."""
     c = _cload(cid)
+    if c.get("phase") == "E":
+        # Engineering commissions carry no preservation into mathematics (Owner, 19 Dec 2026): their returns are
+        # engineering reports, kept with the commission and in the PRs and issues they name.
+        return {"commission": cid, "state": c["state"], "passes": 0, "interrupted_passes": 0, "outstanding": [],
+                "not_applicable": "engineering commission: no preservation of mathematics is owed"}
     narrative_free = cards_only(c)
     rets = []
     for f in _returns(cid):
@@ -4246,8 +4251,11 @@ def commission_pause(b):
 
 
 def commission_state(b):
-    """stop (the lead's session ended, e.g. compaction): only handoff and returns may be written; close (Owner):
-    nothing more; reopen (Owner) with a reason."""
+    """stop: the ordinary end of a commission (the lead finished, or its session ended); afterwards only handoff,
+    returns and a preserving archivist are accepted, so late specialist work is never lost. close: an immutable
+    record, for exceptional cases only; nothing more is accepted. Leads and successors administer both (Owner,
+    19 Dec 2026: no Owner-only administrative gate). A commission the Owner's own connection closed is reopened
+    only by the Owner; any other closure can be reopened by whoever administers the line of work, with a reason."""
     who = principal(b)
     cid, _ = _cid(b)
     to = b.get("state")
@@ -4260,11 +4268,11 @@ def commission_state(b):
         c = _cload(cid)
         if cid.startswith("RR-") and who != c["opened_by"] and not b.get("owner"):
             raise Bad("only the recovery lead or owner changes the investigation state")
-        if c["state"] == "closed" and to != "closed" and not b.get("owner"):
-            raise Bad("a closed commission is reopened only by the Owner")
-        if to == "closed" and not b.get("owner"):
-            raise Bad("a commission is closed only by the Owner")
+        if c["state"] == "closed" and to != "closed" and c.get("closed_owner") and not b.get("owner"):
+            raise Bad("this commission was closed by the Owner's own connection; only the Owner reopens it")
         c.update(state=to, **{f"{to}_reason": reason, f"{to}_at": now(), f"{to}_by": who})
+        if to == "closed":
+            c["closed_owner"] = bool(b.get("owner"))
         _csave(c)
         return {"commission": cid, "state": to, **_ccommit(cid, to, reason[:80], who)}
     return idempotent("commission_state", b, run)

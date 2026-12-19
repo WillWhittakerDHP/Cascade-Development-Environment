@@ -1943,23 +1943,22 @@ async def return_mark(commission: str, return_ids: list[str], by_commission: str
 
 @mcp.tool()
 async def commission_stop(commission: str, reason: str, request_id: str | None = None) -> dict:
-    """Stop a commission (e.g. its lead's context was compacted): afterwards only specialists' returns (and, outside
-    Phase A and B, the handoff; in Phase A and B, the lead's openings return) and one preserving archivist are accepted for it; running specialists file their
-    returns, and a continuing commission takes it up. Closing a commission is the Owner's (commission_close, from
-    the Owner's own connection, or cascade-admin on the server)."""
+    """Stop a commission: the ordinary end of one, when its lead finishes or its session ends. A lead stops its own;
+    a successor or engineering session stops a finished one it finds left open. Afterwards only specialists' returns
+    (and, outside Phase A and B, the handoff; in Phase A and B, the lead's openings return) and one preserving
+    archivist are accepted, so late specialist work is still filed; a continuing commission takes it up. Nothing
+    further is owed: stopped is the ordinary final state (Owner, 19 Dec 2026)."""
     return await R.call(me(), "/commission/state", {"commission": commission, "state": "stopped", "reason": reason,
                                                      "request_id": request_id}, write=True)
 
 
 @mcp.tool()
 async def commission_close(commission: str, reason: str, reopen: bool = False, request_id: str | None = None) -> dict:
-    """OWNER TOOL. Close a commission: afterwards nothing more can be written under it, by anyone. reopen=true
-    reopens a closed (or stopped) one. Refused except from the Owner's own connection (issued with --owner) or an
-    admin token; the research service checks the same. reason: why, kept on the record."""
+    """Close a commission as an immutable record: afterwards nothing more can be written under it, not even a late
+    specialist return. Exceptional; the ordinary end is commission_stop. reopen=true reopens a closed (or stopped)
+    one, with the reason kept. Leads and successors may do either; a commission the Owner's own connection closed is
+    reopened only by the Owner. reason: why, kept on the record."""
     p = me()
-    if not p.is_owner:
-        raise C.Forbidden("commission_close: only the Owner's own connection (issued with --owner) closes or reopens "
-                          "a commission; a lead stops one with commission_stop")
     return await R.call(p, "/commission/state", {"commission": commission, "state": "open" if reopen else "closed",
                                                  "reason": reason, "request_id": request_id}, write=True)
 

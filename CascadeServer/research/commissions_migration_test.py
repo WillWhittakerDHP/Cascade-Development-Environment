@@ -74,7 +74,7 @@ def migrate(cmd, *extra):
 
 # ----------------------------------------------------------------------------------------------- the card store
 m1, c1, srv1 = boot("emb")
-A, B, E, Z = "B1-A60", "B1-A61", "CE-60", "CE-61"
+A, B, E, Z = "B1-A60", "B1-A61", "RR-60", "CE-61"
 for cid in (A, B, E):
     c1("/commission/open", {"commission": cid, "text": f"# {cid}\nBrief of {cid}."})
 c1("/commission/open", {"commission": Z, "continues": E, "text": "# Z continues E"})
