@@ -1,5 +1,7 @@
 # Where the Commissions records live (CE-37). Step 72 converges the server to this file; merging a change to it IS the
-# decision to move them, so it needs the Owner's approval and the cutover conditions of #489.
+# decision to move them. Will authorized the move once the cutover conditions of #489 are met (the Owner key drill was
+# removed as a condition on 19 Dec 2026). The step refuses unless a sealed backup succeeds right now, compares the
+# records file by file before switching, and leaves the old arrangement in place on any failure.
 #   embedded  inside the research repository (the original arrangement)
 #   separate  in /srv/cascade-commissions, a repository of their own
-store=embedded
+store=separate
