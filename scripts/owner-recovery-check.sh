@@ -42,6 +42,23 @@ if [ -d "$DIR/offsite/.git" ]; then
   git -C "$DIR/offsite" fetch -q --depth 1 origin main && git -C "$DIR/offsite" reset -q --hard FETCH_HEAD
 else git clone -q --depth 1 "$BACKUP_REPO" "$DIR/offsite"; fi || bad "offsite: cannot fetch $BACKUP_REPO"
 say "offsite: snapshot $(git -C "$DIR/offsite" rev-parse --short=12 HEAD 2>/dev/null) ($(git -C "$DIR/offsite" log -1 --format=%s 2>/dev/null))"
+sha256() { if command -v shasum >/dev/null; then shasum -a 256 "$@"; else sha256sum "$@"; fi; }
+size() { wc -c < "$1" | tr -d ' '; }
+join_parts() {  # join_parts SRCDIR STEM DEST → prints "new" or "present"; else prints why and fails
+  local d=$1 stem=$2 dest=$3 m n got i bytes want
+  m=$d/$stem.parts
+  [ -f "$m" ] || { echo "its manifest $stem.parts is missing"; return 1; }
+  n=$(sed -n 's/^parts //p' "$m"); want=$(sed -n 's/^sha256 //p' "$m"); bytes=$(sed -n 's/^bytes //p' "$m")
+  case "$n" in ''|*[!0-9]*) echo "its manifest has no part count"; return 1;; esac
+  [ "$n" -ge 1 ] || { echo "its manifest has no part count"; return 1; }
+  got=$(ls -1 "$d" | grep -c "^$(printf %s "$stem" | sed 's/\./\\./g')\.part[0-9][0-9][0-9]$")
+  [ "$got" = "$n" ] || { echo "$got of $n parts are present"; return 1; }
+  for i in $(seq 0 $((n - 1))); do [ -f "$d/$stem.part$(printf %03d "$i")" ] || { echo "part $(printf %03d "$i") is missing"; return 1; }; done
+  [ -e "$dest" ] && { [ "$(sha256 "$dest" | cut -d' ' -f1)" = "$want" ] && { echo present; return 0; }; echo "the copy already held does not match its manifest"; return 1; }
+  for i in $(seq 0 $((n - 1))); do cat "$d/$stem.part$(printf %03d "$i")"; done > "$dest.joining"
+  if [ "$(size "$dest.joining")" = "$bytes" ] && [ "$(sha256 "$dest.joining" | cut -d' ' -f1)" = "$want" ]; then mv "$dest.joining" "$dest"; echo new
+  else rm -f "$dest.joining"; echo "joined, it does not match its recorded size and SHA-256 (a part is corrupt)"; return 1; fi
+}
 new=0
 for k in "$DIR"/offsite/*/; do
   [ -d "$k" ] || continue; k=$(basename "$k"); mkdir -p "$DIR/archives/$k"
@@ -49,15 +66,12 @@ for k in "$DIR"/offsite/*/; do
     [ -e "$f" ] || continue
     [ -e "$DIR/archives/$k/$(basename "$f")" ] || { cp -p "$f" "$DIR/archives/$k/"; new=$((new + 1)); }
   done
-  # An archive over GitHub's file limit arrives as NAME.age.part000… and NAME.age.parts: join them, and keep the result
-  # only if it matches the whole file's SHA-256 recorded by the server (a mismatch is a failure, not a quiet skip).
-  for m in "$DIR/offsite/$k"/*.age.parts; do
-    [ -e "$m" ] || continue; b=$(basename "$m" .parts)
-    [ -e "$DIR/archives/$k/$b" ] && continue
-    cat "$DIR/offsite/$k/$b".part[0-9][0-9][0-9] > "$DIR/archives/$k/$b.joining"
-    if [ "$(shasum -a 256 "$DIR/archives/$k/$b.joining" | cut -d' ' -f1)" = "$(sed -n 's/^sha256 //p' "$m")" ]; then
-      mv "$DIR/archives/$k/$b.joining" "$DIR/archives/$k/$b"; new=$((new + 1))
-    else rm -f "$DIR/archives/$k/$b.joining"; bad "offsite: $k/$b joined from its parts does not match the recorded SHA-256"; fi
+  # An archive over GitHub's file limit arrives as NAME.age.part000, .part001, … beside NAME.age.parts (the whole file's
+  # SHA-256, byte count and part count). Each is joined and kept only if complete and exact. One that is not is a
+  # FAILURE for its kind: its stem is remembered, and the kind is not checked against an older archive (see open_).
+  for stem in $(ls -1 "$DIR/offsite/$k" 2>/dev/null | sed -n 's/^\(.*\.age\)\.part\(s\|[0-9][0-9][0-9]\)$/\1/p' | sort -u); do
+    why=$(join_parts "$DIR/offsite/$k" "$stem" "$DIR/archives/$k/$stem") || { echo "$stem" > "$T/broken.$k"; bad "offsite: $k/$stem is sent in parts but $why; the older archives are NOT accepted in its place"; continue; }
+    [ "$why" = new ] && new=$((new + 1))
   done
 done
 [ -f "$DIR/offsite/HEAD.txt" ] && cp -p "$DIR/offsite/HEAD.txt" "$DIR/archives/HEAD.txt"
@@ -75,6 +89,9 @@ done
 newest() { ls -1 "$DIR/archives/$1"/*.age 2>/dev/null | sort | tail -1; }   # names are UTC stamps
 open_() {  # open_ KIND → plaintext under $T/KIND, or fail
   local f; f=$(newest "$1")
+  if [ -f "$T/broken.$1" ] && { [ -z "$f" ] || [ "$(cat "$T/broken.$1")" \> "$(basename "$f")" ]; }; then
+    bad "$1: the newest archive ($(cat "$T/broken.$1")) did not arrive complete; not checking an older one in its place"; return 1
+  fi
   if [ -z "$f" ]; then case "$REQUIRE" in *" $1 "*) bad "$1: no archive";; *) say "$1: none (not required)";; esac; return 1; fi
   mkdir -p "$T/$1"
   if age -d -i "$KEY" "$f" 2>"$T/$1.err" | zstd -dq 2>/dev/null | tar -C "$T/$1" -xf - 2>>"$T/$1.err"; then echo "$(basename "$f")"

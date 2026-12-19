@@ -28,9 +28,12 @@ and force-pushed as a snapshot (the newest 4 per kind) to the private backup rep
 server's drill shows that the server's key decrypts and restores every kind, and that the remote holds byte-identical
 archives. Only the Owner can show that their own key decrypts them (next section).
 
-An archive over GitHub's 100 MB file limit (the `lab` archive is the first) leaves the server as numbered parts of at most
-90 MB (`NAME.age.part000…`) with a manifest `NAME.age.parts` holding the whole file's SHA-256. The drill joins the remote's parts and
-compares them with the local archive; `owner-recovery-check.sh` joins them into the Owner's copy and fails on a mismatch.
+An archive over GitHub's 100 MB file limit (the `lab` archive is the first: 149 MB from 17 Dec 2026, when it began failing
+`cascade-backup.service`) leaves the server as numbered parts of at most 90 MB (`NAME.age.part000…`) beside a manifest
+`NAME.age.parts` holding the whole file's SHA-256, byte count and part count. The drill joins the remote's parts and compares
+them with the local archive and the manifest with both. `owner-recovery-check.sh` joins them into the Owner's copy and fails the
+kind, naming the archive, if the manifest or any part is missing, short, extra or corrupt; it never falls back to an older
+archive when the newest one did not arrive complete.
 
 ## Commissions (CE-37)
 

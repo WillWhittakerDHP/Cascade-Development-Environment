@@ -524,10 +524,17 @@ drill() {
       for k in "$REPO_DIR"/*/; do k=$(basename "$k"); f=$(latest "$k"); [ -n "$f" ] || continue
         bn=$(basename "$f")
         if [ "$(stat -c %s "$f")" -gt $((MAXMB * 1024 * 1024)) ]; then   # sent in parts: join them, compare to the file
-          np=$(git -C "$OFF_DIR" show "origin/main:$k/$bn.parts" 2>/dev/null | sed -n 's/^parts //p')
-          if [ -z "$np" ]; then miss="$miss $k/$bn(parts)"
-          elif [ "$(for i in $(seq 0 $((np - 1))); do git -C "$OFF_DIR" cat-file blob "origin/main:$k/$bn.part$(printf %03d "$i")"; done | sha256sum | cut -d' ' -f1)" \
-                 != "$(sha256sum "$f" | cut -d' ' -f1)" ]; then diff="$diff $k/$bn(parts)"; fi
+          np=$(git -C "$OFF_DIR" show "origin/main:$k/$bn.parts" 2>/dev/null | sed -n 's/^parts //p' || true)   # no manifest: no count
+          case "$np" in ''|*[!0-9]*) np="";; esac
+          if [ -z "$np" ] || [ "$np" -lt 1 ]; then miss="$miss $k/$bn(parts)"
+          else
+            want=$(sha256sum "$f" | cut -d' ' -f1)
+            # the parts must rejoin to the local archive AND the manifest (what the Owner's script trusts) must say so
+            if [ "$(for i in $(seq 0 $((np - 1))); do git -C "$OFF_DIR" cat-file blob "origin/main:$k/$bn.part$(printf %03d "$i")"; done | sha256sum | cut -d' ' -f1)" != "$want" ] \
+               || [ "$(git -C "$OFF_DIR" show "origin/main:$k/$bn.parts" 2>/dev/null | sed -n 's/^sha256 //p')" != "$want" ] \
+               || [ "$(git -C "$OFF_DIR" show "origin/main:$k/$bn.parts" 2>/dev/null | sed -n 's/^bytes //p')" != "$(stat -c %s "$f")" ]; then
+              diff="$diff $k/$bn(parts)"; fi
+          fi
           continue
         fi
         rb=$(git -C "$OFF_DIR" rev-parse -q --verify "origin/main:$k/$bn" 2>/dev/null || true)
