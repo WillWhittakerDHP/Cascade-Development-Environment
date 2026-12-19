@@ -4266,8 +4266,10 @@ def commission_state(b):
     def run():
         _paused()
         c = _cload(cid)
-        if cid.startswith("RR-") and who != c["opened_by"] and not b.get("owner"):
-            raise Bad("only the recovery lead or owner changes the investigation state")
+        if cid.startswith("RR-") and to != "stopped" and who != c["opened_by"] and not b.get("owner"):
+            # Stopping is the ordinary end and anyone administering the line of work may do it (Owner, 19 Dec 2026);
+            # reopening or closing a recovery investigation stays with its lead or the Owner.
+            raise Bad("only the recovery lead or owner reopens or closes the investigation")
         if c["state"] == "closed" and to != "closed" and c.get("closed_owner") and not b.get("owner"):
             raise Bad("this commission was closed by the Owner's own connection; only the Owner reopens it")
         c.update(state=to, **{f"{to}_reason": reason, f"{to}_at": now(), f"{to}_by": who})
