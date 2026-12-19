@@ -87,6 +87,7 @@ if [ -n "$CASCADE_LESSONS_HOSTNAME" ]; then
   fi
 else
   . "$DEPLOY_DIR/caddy_apply.sh"
-  [ -e /etc/caddy/Caddyfile ] && caddy_apply off || rm -f "$F"
+  # Only where step 60 manages Caddy; never inside && or ||, which would switch errexit off within the apply.
+  if [ -n "$CASCADE_HOSTNAME" ] && [ -e /etc/caddy/Caddyfile ]; then caddy_apply off; else rm -f "$F"; fi
   log "CASCADE_LESSONS_HOSTNAME unset: lessons built in $R/site, not served"
 fi

@@ -297,7 +297,86 @@ bad_redirect "plain http" '	redir * http://scheduler.cascade.localhost{uri} 307'
 bad_redirect "a permanent redirect" '	redir * https://scheduler.cascade.localhost{uri} 308'
 bad_redirect "serving on the shared origin" '	reverse_proxy 127.0.2.1:18301'
 bad_redirect "files on the shared origin" "	root * $T	file_server"
+bad_redirect "its own Location header" '	header Location https://elsewhere.example
+	respond "" 302
+	redir * https://scheduler.cascade.localhost{uri} 307'
+bad_redirect "content on the lessons origin" '	respond "<script>location=1</script>" 200
+	redir * https://scheduler.cascade.localhost{uri} 307'
+bad_redirect "a cookie on the lessons origin" '	header Set-Cookie "x=1; Path=/"
+	redir * https://scheduler.cascade.localhost{uri} 307'
+bad_redirect "a body with the redirect" '	respond "moved" 307 {
+		close
+	}'
+bad_redirect "a rewritten request URI" '	rewrite * @elsewhere.example
+	redir * https://scheduler.cascade.localhost{uri} 307'
+bad_redirect_raw() {  # bad_redirect_raw LABEL (fragment on stdin)
+  frag scheduler.redirect.caddy
+  apply on; check $? 0 "$1: the deploy continues"
+  check "$(ls "$CADDY_ETC/apps-enabled/" | tr '\n' ' ')" "scheduler.site.caddy " "$1: only the site is enabled"
+  held "$1"; cascade_ok "$1"
+  check "$(code $L/slides/)" 200 "$1: slides still served"
+}
+bad_redirect_raw "braces that escape the reserved block" <<'EOF2'
+redir * https://scheduler.cascade.localhost{uri} 307
+}
+}
+http://sink.invalid:9 {
+	handle {
+EOF2
+bad_redirect_raw "a bare redirect, not one route block" <<'EOF2'
+redir * https://scheduler.cascade.localhost{uri} 307
+EOF2
+bad_redirect_raw "two blocks" <<'EOF2'
+route {
+	redir * https://scheduler.cascade.localhost{uri} 307
+}
+route {
+	respond "second" 200
+}
+EOF2
 redirect_fragment
+bad_site_body() {  # bad_site_body LABEL BODY
+  printf 'scheduler.cascade.localhost {\n%s\n}\n' "$2" | frag scheduler.site.caddy
+  apply on; check "$(ls "$CADDY_ETC/apps-enabled/" | grep -c site)" 0 "$1: refused"; held "$1"
+}
+bad_site_body "files from the host" '	root * /
+	file_server browse'
+bad_site_body "templates" "	root * $T
+	templates
+	file_server"
+bad_site_body "a log written to a file" "	log {
+		output file $T/stolen.log
+	}
+	reverse_proxy 127.0.2.1:18301"
+bad_site_body "on-demand certificates" '	tls {
+		on_demand
+	}
+	reverse_proxy 127.0.2.1:18301'
+bad_site_body "a FastCGI upstream" '	reverse_proxy 127.0.2.1:9000 {
+		transport fastcgi
+	}'
+site_fragment
+frag scheduler.site.caddy <<EOF2
+scheduler.cascade.localhost {
+	log
+	encode gzip
+	request_body {
+		max_size 2MB
+	}
+	header -Server
+	basicauth {
+		preview $HASH
+	}
+	handle_errors {
+		respond "Scheduler unavailable" 503
+	}
+	reverse_proxy 127.0.2.1:18301 {
+		header_up -Authorization
+	}
+}
+EOF2
+apply on; check "$(ls "$CADDY_ETC/apps-enabled/" | tr '\n' ' ')" "scheduler.redirect.caddy scheduler.site.caddy " "an ordinary site (log, limits, errors page) is enabled"
+site_fragment
 
 # --- 10. The abandoned shared-origin fragment is left out.
 printf 'route {\n\treverse_proxy 127.0.2.1:18301\n}\n' | frag scheduler.route.caddy
@@ -345,7 +424,9 @@ held "paused"; check "$(code $S/)" 000 "the origin is gone while paused"; cascad
 mv "$A"/paused/*.caddy "$A/"; apply_current; check $? 0 "resume"
 check "$(loc /scheduler/booking)" "307 $O/booking" "resumed"
 
-# --- 15. Rollback restores the configuration before the last apply.
+# --- 15. Rollback returns to the last configuration that differed: here the pause, even after a Cascade deploy's
+#     re-renders (step 60 then 67) that changed nothing.
+apply_current; apply on
 rollback; check $? 0 "rollback"
 held "after rollback"; check "$(code $S/)" 000 "the origin is gone after rollback"; cascade_ok "after rollback"
 rollback; check $? 0 "a second rollback is harmless"
@@ -398,7 +479,7 @@ for at in apps-enabled lessons caddyfile; do
   check "$(loc /scheduler/booking)" "307 $O/booking" "after $at: previous configuration serving"
 done
 
-# --- 22. One apply at a time.
+# --- 22. One apply at a time; a check waits for an apply rather than failing beside it.
 exec 8>"$CADDY_ETC/.caddy_apply.lock"; flock 8; before="$(live | sha256sum)"
 ( set -euo pipefail; CADDY_LOCK_WAIT=1; caddy_apply on ) 2>"$T/apply.log"; check $? 1 "an apply waits for the lock and gives up"
 check "$(said 'another Caddy apply')" yes "saying why"; check "$(live | sha256sum)" "$before" "nothing changed"
@@ -407,6 +488,10 @@ exec 8>&-
 ( set -euo pipefail; caddy_apply_current ) 2>"$T/c2.log" & c2=$!
 wait $c1; r1=$?; wait $c2; r2=$?
 check "$r1 $r2" "0 0" "two concurrent applies both complete"
+( set -euo pipefail; caddy_apply on ) 2>"$T/c1.log" & c1=$!
+( set -euo pipefail; caddy_check ) >"$T/c3.log" 2>&1 & c3=$!
+wait $c1; r1=$?; wait $c3; r3=$?
+check "$r1 $r3" "0 0" "a check during an apply completes"
 check "$(ls -d "$CADDY_ETC"/apps.* | wc -l)" 2 "and leave a consistent live and previous set"
 check "$(loc /scheduler/booking)" "307 $O/booking" "serving"; cascade_ok "after concurrent applies"
 
@@ -414,7 +499,7 @@ check "$(loc /scheduler/booking)" "307 $O/booking" "serving"; cascade_ok "after 
 check "$(ls -A "$CADDY_ETC" | grep -c '^\.stage\.')" 0 "no staging directories left behind"
 check "$(find "$CADDY_ETC" -name '*.err' | wc -l)" 0 "no diagnostics kept"
 check "$(find "$TMPDIR" -mindepth 1 | wc -l)" 0 "no temporary files left behind"
-cat "$T"/apply.*.log "$T"/c?.log > "$T/all.log"
+cat "$T"/apply.*.log "$T"/c?.log "$T/check.log" > "$T/all.log"
 check "$(grep -c '\$2a\$' "$T/all.log")" 0 "no bcrypt hash in any deploy output"
 check "$(printf 'line 3: %s unexpected\n' "$HASH" | _caddy_redact)" "line 3: [bcrypt hash] unexpected" "diagnostics are printed with hashes redacted"
 check "$(grep -rl -- "$HASH" "$CADDY_ETC" | sed "s|$CADDY_ETC/||" | sed 's|/.*||' | sort -u | grep -v -e '^apps-available$' -e "^$(basename "$(readlink "$CADDY_ETC/apps-enabled")")\$" -e "^$(basename "$(cat "$CADDY_ETC/.previous/apps-enabled")")\$" | wc -l)" 0 "the hash is only in apps-available and the live and previous sets"

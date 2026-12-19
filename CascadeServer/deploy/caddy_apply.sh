@@ -17,7 +17,7 @@
 # or serving, and never leaves a redirect to somewhere that cannot answer for it.
 #
 # Enabled copies are root:$CADDY_GROUP 0640 in a root:$CADDY_GROUP 0750 directory behind the apps-enabled symlink,
-# whatever the source's mode; the previous set is kept for caddy_rollback and older ones are removed. One apply runs
+# whatever the source's mode; the last differing set is kept for caddy_rollback, older ones removed. One apply runs
 # at a time ($CADDY_ETC/.caddy_apply.lock). Diagnostics are printed with bcrypt hashes redacted and are not kept.
 #
 # CADDY_ETC, CADDY_SYSTEMCTL, CADDY_SERVICE_USER, CADDY_GROUP, CADDY_FILE_OWNER and CADDY_FRAGMENT_UID exist for
@@ -81,17 +81,27 @@ _caddy_file_ok() {
   return 0
 }
 
+# _caddy_reserved_wrap APP LINE: a site whose reserved /APP holds LINE between two sentinels (caddy_fragment_check.py).
+_caddy_reserved_wrap() {
+  printf 'http://localhost:9 {\n\t@r path /%s /%s/*\n\thandle @r {\n\t\theader X-Cascade-Reserved before\n\t\t%s\n\t\trespond "after" 503\n\t}\n\trespond "site" 404\n}\n' "$1" "$1" "$2"
+}
+
 # _caddy_fragment_ok FRAGMENT KIND APP DIR: valid for this Caddy alone and within its bounds? Prints why not.
 _caddy_fragment_ok() {
   local f="$1" kind="$2" app="$3" d="$4" host="$3.$CASCADE_APPS_DOMAIN" w
   [ -n "$CASCADE_APPS_DOMAIN" ] || { echo "no domain for co-hosted applications (CASCADE_APPS_DOMAIN)"; return 1; }
   case "$host" in "$CASCADE_HOSTNAME"|"$CASCADE_LESSONS_HOSTNAME") echo "$host is Cascade's"; return 1 ;; esac
   w="$d/$app.$kind.wrap"
-  if [ "$kind" = site ]; then printf 'http://localhost:9 {\n\trespond 204\n}\nimport %s\n' "$f" > "$w"
-  else printf 'http://localhost:9 {\n\t@r path /%s /%s/*\n\thandle @r {\n\t\timport %s\n\t}\n}\n' "$app" "$app" "$f" > "$w"; fi
+  if [ "$kind" = site ]; then
+    printf 'http://localhost:9 {\n\trespond 204\n}\nimport %s\n' "$f" > "$w"
+  else   # the fragment between two sentinels, as lessons.caddy.tmpl places it; the baseline is the same without it
+    _caddy_reserved_wrap "$app" "import $f" > "$w"; _caddy_reserved_wrap "$app" "" > "$w.base"
+    caddy adapt --adapter caddyfile --config "$w.base" > "$w.base.json" 2>"$w.err" || { echo "baseline does not adapt: $(_caddy_first "$w.err")"; return 1; }
+  fi
   _caddy_valid "$w" "$w.err" || { echo "does not validate with this Caddy ($(caddy version | cut -d' ' -f1)): $(_caddy_first "$w.err")"; return 1; }
   caddy adapt --adapter caddyfile --config "$w" > "$w.json" 2>"$w.err" || { echo "does not adapt: $(_caddy_first "$w.err")"; return 1; }
-  python3 -I "$CADDY_CHECK" "$kind" "$host" < "$w.json" || return 1
+  if [ "$kind" = site ]; then python3 -I "$CADDY_CHECK" site "$host" "$w.json"
+  else python3 -I "$CADDY_CHECK" redirect "$host" "$w.json" "$w.base.json" "$app"; fi
 }
 
 # _caddy_stage DIR APPS(on|off) LESSONS(on|off): render a complete candidate into DIR, paths pointing inside DIR.
@@ -166,9 +176,9 @@ _caddy_load() {
   else "$CADDY_SYSTEMCTL" restart caddy && "$CADDY_SYSTEMCTL" is-active --quiet caddy; fi
 }
 
-# _caddy_restore_files: put the files recorded in .previous back (no load).
+# _caddy_restore_files SOURCE: put the files recorded in $CADDY_ETC/SOURCE (.restore or .previous) back (no load).
 _caddy_restore_files() {
-  local p="$CADDY_ETC/.previous" t
+  local p="$CADDY_ETC/$1" t
   if [ -e "$p/Caddyfile" ]; then cp -p "$p/Caddyfile" "$CADDY_ETC/.Caddyfile.new" && mv -fT "$CADDY_ETC/.Caddyfile.new" "$CADDY_ETC/Caddyfile"; fi
   if [ -e "$p/sites/lessons.caddy" ]; then
     cp -p "$p/sites/lessons.caddy" "$CADDY_ETC/sites/.lessons.caddy.new" && mv -fT "$CADDY_ETC/sites/.lessons.caddy.new" "$CADDY_ETC/sites/lessons.caddy"
@@ -191,6 +201,12 @@ _caddy_switch() {
   _caddy_hook caddyfile || return 1
 }
 
+# _caddy_digest: what the live set says (Caddyfile, lessons site, enabled fragments), as one hash.
+_caddy_digest() {
+  { cat "$CADDY_ETC/Caddyfile" "$CADDY_ETC/sites/lessons.caddy" 2>/dev/null
+    for f in "$CADDY_ETC"/apps-enabled/*.caddy; do [ -e "$f" ] && { echo "== $(basename "$f")"; cat "$f"; }; done; true; } | sha256sum
+}
+
 _caddy_lock() {
   install -d -m 755 "$CADDY_ETC"
   exec {CADDY_LOCK_FD}>"$CADDY_ETC/.caddy_apply.lock"
@@ -207,11 +223,11 @@ caddy_apply() {
 }
 
 _caddy_apply_locked() {
-  local lessons="$1" s new p apps_dir="$CADDY_ETC/apps-enabled" cur prev old f
+  local lessons="$1" s new p was apps_dir="$CADDY_ETC/apps-enabled" cur prev old f
   install -d -m 755 "$CADDY_ETC/sites"
   [ -d "$CADDY_ETC/apps-available" ] || install -d -m 755 "$CADDY_ETC/apps-available"
   # We hold the lock, so anything left by an interrupted apply is stale.
-  rm -rf "$CADDY_ETC"/.stage.* "$CADDY_ETC"/.check.* "$CADDY_ETC/.previous.new" "$CADDY_ETC/.apps-enabled.new" "$CADDY_ETC/.Caddyfile.new" \
+  rm -rf "$CADDY_ETC"/.stage.* "$CADDY_ETC"/.check.* "$CADDY_ETC/.restore" "$CADDY_ETC/.apps-enabled.new" "$CADDY_ETC/.Caddyfile.new" \
     "$CADDY_ETC/sites/.lessons.caddy.new" "$CADDY_ETC/Caddyfile.err"
   s="$(mktemp -d "$CADDY_ETC/.stage.XXXXXX")"
   _caddy_stage "$s" on "$lessons"
@@ -232,27 +248,31 @@ _caddy_apply_locked() {
   done
   [ "$lessons" = on ] && _caddy_render_lessons "$CADDY_ETC/sites/.lessons.caddy.new" "$apps_dir"
   _caddy_render_main "$CADDY_ETC/.Caddyfile.new" "$CADDY_ETC/sites" "$apps_dir"
-  p="$CADDY_ETC/.previous.new"; install -d -m 700 "$p/sites"      # the running set, for caddy_rollback
+  p="$CADDY_ETC/.restore"; rm -rf "$p"; install -d -m 700 "$p/sites"    # the running set, restored on failure
   [ -e "$CADDY_ETC/Caddyfile" ] && cp -p "$CADDY_ETC/Caddyfile" "$p/"
   [ -e "$CADDY_ETC/sites/lessons.caddy" ] && cp -p "$CADDY_ETC/sites/lessons.caddy" "$p/sites/"
   if [ -L "$apps_dir" ]; then readlink "$apps_dir" > "$p/apps-enabled"; else : > "$p/no-apps-enabled"; fi
-  rm -rf "$CADDY_ETC/.previous"; mv -T "$p" "$CADDY_ETC/.previous"
+  was="$(_caddy_digest)"
   _caddy_hook prepared
 
   if ! _caddy_switch "$new" "$lessons"; then
-    _caddy_restore_files; rm -rf "$s"; die "installing the Caddy configuration failed; previous files restored, nothing loaded"
+    _caddy_restore_files .restore; rm -rf "$s"; die "installing the Caddy configuration failed; previous files restored, nothing loaded"
   fi
   if ! _caddy_service_reads "$CADDY_ETC/Caddyfile" "$s/diag"; then
-    _caddy_say "$s/diag/reads"; _caddy_restore_files; rm -rf "$s"
+    _caddy_say "$s/diag/reads"; _caddy_restore_files .restore; rm -rf "$s"
     die "the $CADDY_SERVICE_USER user cannot read the new configuration; previous files restored, nothing loaded"
   fi
   if ! _caddy_hook load || ! _caddy_load; then
     log "ERROR: Caddy did not load the new configuration; restoring the previous one"
-    _caddy_restore_files; rm -rf "$s"
+    _caddy_restore_files .restore; rm -rf "$s"
     _caddy_load || die "Caddy did not load the previous configuration either: Caddy may not be serving (systemctl status caddy)"
     die "Caddy did not load the new configuration; previous configuration restored and loaded"
   fi
   rm -rf "$s"
+  # caddy_rollback returns to the last configuration that differed from this one, so re-renders that change nothing
+  # (step 60 then 67 in one deploy, or a repeated apply) do not use up the rollback.
+  if [ "$(_caddy_digest)" != "$was" ]; then rm -rf "$CADDY_ETC/.previous"; mv -T "$CADDY_ETC/.restore" "$CADDY_ETC/.previous"
+  else rm -rf "$CADDY_ETC/.restore"; fi
   cur="$(readlink "$apps_dir")"; prev="$(cat "$CADDY_ETC/.previous/apps-enabled" 2>/dev/null || true)"
   for old in "$CADDY_ETC"/apps.*; do               # keep the live set and the one before it
     [ "$old" = "$cur" ] || [ "$old" = "$prev" ] || rm -rf "$old"
@@ -265,7 +285,7 @@ caddy_rollback() {
   local d
   _caddy_lock
   [ -d "$CADDY_ETC/.previous" ] || die "no previous Caddy configuration to restore"
-  _caddy_restore_files
+  _caddy_restore_files .previous
   d="$(mktemp -d)"
   if ! _caddy_service_reads "$CADDY_ETC/Caddyfile" "$d"; then _caddy_say "$d/reads"; rm -rf "$d"; die "the $CADDY_SERVICE_USER user cannot read the previous configuration"; fi
   rm -rf "$d"
@@ -286,7 +306,8 @@ caddy_apply_current() {
 caddy_check() {
   local s lessons=off f n=0 m=0 rc=0
   [ -n "$CASCADE_LESSONS_HOSTNAME" ] && [ -e "$CADDY_ETC/sites/lessons.caddy" ] && lessons=on
-  install -d -m 755 "$CADDY_ETC"; s="$(mktemp -d "$CADDY_ETC/.check.XXXXXX")"
+  _caddy_lock
+  s="$(mktemp -d "$CADDY_ETC/.check.XXXXXX")"
   _caddy_stage "$s" on "$lessons"
   for f in "$CADDY_ETC"/apps-available/*; do { [ -f "$f" ] || [ -L "$f" ]; } && n=$((n+1)); done
   for f in "$s"/apps/*.caddy; do [ -e "$f" ] && { m=$((m+1)); log "would enable: $(basename "$f")"; }; done
@@ -294,7 +315,7 @@ caddy_check() {
     log "WARNING: these fragments break the whole configuration; an apply would leave all of them out:"; _caddy_say "$s/diag/whole"; rc=1
   fi
   [ "$m" -lt "$n" ] && rc=1
-  rm -rf "$s"; log "$m of $n co-hosted fragment(s) would be enabled"; return "$rc"
+  rm -rf "$s"; _caddy_unlock; log "$m of $n co-hosted fragment(s) would be enabled"; return "$rc"
 }
 
 if [ "${BASH_SOURCE[0]}" = "$0" ]; then      # run as a command

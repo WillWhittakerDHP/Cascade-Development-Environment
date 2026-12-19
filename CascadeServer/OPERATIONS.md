@@ -57,8 +57,8 @@ Another project may share this host's Caddy without becoming part of Cascade. Th
 
 | File | Content |
 | --- | --- |
-| `scheduler.site.caddy` | One site block for `scheduler.cascadelab.dev` and nothing else: no other or additional host, no wildcard, no catch-all, no port, no global options. Certificates come from Caddy's automatic HTTPS. |
-| `scheduler.redirect.caddy` | A `route { … }` body for the reserved path that only redirects, with status 307 (or 302), to `https://scheduler.cascadelab.dev` followed by the request's remaining path and query. No proxying or files: nothing is served on the lessons origin. |
+| `scheduler.site.caddy` | One site block for `scheduler.cascadelab.dev` and nothing else: no other or additional host, no wildcard, no catch-all, no port, no global options, no on-demand certificates. Inside it: `reverse_proxy` (HTTP or a Unix socket), `basicauth`, `header`, `encode`, `request_body`, `respond`, `rewrite`/`uri`, `handle`/`handle_path`/`route`, `handle_errors` and `log` without an output file. Not `file_server`, `templates`, FastCGI or a log file. Certificates come from Caddy's automatic HTTPS. |
+| `scheduler.redirect.caddy` | Exactly one `route { … }` block, holding at most `uri strip_prefix /scheduler` and a `redir` with status 307 (or 302) to `https://scheduler.cascadelab.dev` followed by `{uri}` or a fixed path. No other header, body, proxying or files: nothing is served on the lessons origin. |
 
 ```caddyfile
 # scheduler.redirect.caddy
@@ -77,7 +77,7 @@ This maps `/scheduler` and `/scheduler/` to `/`, `/scheduler/booking` to `/booki
 **When Cascade enables them.** On each apply, in this order. A failure leaves out that fragment, with a warning in the deploy log:
 
 1. File checks as above; the site's hostname must be `scheduler.<lessons host>`, never a Cascade hostname.
-2. Each fragment must validate alone with this Caddy, and its adapted JSON must stay within the bounds above (`deploy/caddy_fragment_check.py`).
+2. Each fragment must validate alone with this Caddy, and its adapted JSON must stay within the bounds above (`deploy/caddy_fragment_check.py`, an allow-list). The redirect is checked in its place inside the reserved path: with its block removed, the configuration must be exactly what it was without it, so it cannot reach past the reserved path.
 3. The redirect is enabled only beside an enabled site, and only once `scheduler.cascadelab.dev` resolves to this host's addresses. Otherwise it is held back and `/scheduler` answers 503, so no request is sent somewhere that cannot answer for the scheduler.
 4. If the enabled fragments break the whole configuration, all of them are left out and Cascade's own configuration is applied alone. If Cascade's own configuration fails, nothing changes.
 
@@ -91,11 +91,11 @@ install -m 0640 -o root -g caddy scheduler.site.caddy scheduler.redirect.caddy /
 /opt/cascade/src/CascadeServer/deploy/caddy_apply.sh apply      # installs and loads; the log lists what is enabled
 ```
 
-Run `check` before `apply` and fail the release if it fails. After `apply`, confirm `https://scheduler.cascadelab.dev/` answers 401 without credentials and `https://cascadelab.dev/scheduler/admin` answers 307. The first certificate is issued in the background after the first apply. If a pair that passed `check` then fails `apply` (another fragment broke the whole, or the load failed), the deploy output says so, and `/scheduler` stays at 503.
+Run `check` before `apply` and fail the release if it fails. Both wait for a Cascade deploy's apply to finish. After `apply`, confirm `https://scheduler.cascadelab.dev/` answers 401 without credentials and `https://cascadelab.dev/scheduler/admin` answers 307. The first certificate is issued in the background after the first apply. If a pair that passed `check` then fails `apply` (another fragment broke the whole, or the load failed), the deploy output says so, and `/scheduler` stays at 503.
 
-**Pause, removal and rollback.** To pause, move both files to `/etc/caddy/apps-available/paused/` and run `apply`: `/scheduler` answers 503 and the origin is no longer served. To resume, move them back and `apply`. To remove, delete both and `apply`. `caddy_apply.sh rollback` restores and loads the configuration from before the last apply, whoever ran it (a Cascade deploy too). To undo the scheduler's own change, prefer pausing or reinstalling the previous fragments and applying. Stopping the scheduler's service leaves the redirect in place; its origin then answers 502 until it is back or paused.
+**Pause, removal and rollback.** To pause, move both files to `/etc/caddy/apps-available/paused/` and run `apply`: `/scheduler` answers 503 and the origin is no longer served. To resume, move them back and `apply`. To remove, delete both and `apply`. `caddy_apply.sh rollback` restores and loads the last configuration that differed from the live one, whoever changed it (a Cascade deploy too); re-renders that change nothing don't count. To undo the scheduler's own change, prefer pausing or reinstalling the previous fragments and applying. Stopping the scheduler's service leaves the redirect in place; its origin then answers 502 until it is back or paused.
 
-**After a Cascade deploy or a host rebuild.** Every run of step 60 or 67 re-renders Cascade's configuration and re-checks the fragments in `apps-available`, so valid fragments stay enabled and fragments that have become invalid drop out with a warning. A rebuilt host has no `apps-available` (it is not backed up): `/scheduler` answers 503 until the scheduler reinstalls its fragments and runs `apply`. The DNS record `scheduler.cascadelab.dev`, pointing at the same address as `api.cascadelab.dev`, belongs to the scheduler's installation, not to Cascade.
+**After a Cascade deploy or a host rebuild.** Every run of step 60 or 67 re-renders Cascade's configuration and re-checks the fragments in `apps-available`, so valid fragments stay enabled and fragments that have become invalid drop out with a warning. If DNS cannot be resolved during an apply, the redirect is held back until the next apply; when `/scheduler` answers 503 unexpectedly, look for "held back" in the deploy log and run `apply`. A rebuilt host has no `apps-available` (it is not backed up): `/scheduler` answers 503 until the scheduler reinstalls its fragments and runs `apply`. The DNS record `scheduler.cascadelab.dev`, pointing at the same address as `api.cascadelab.dev`, belongs to the scheduler's installation, not to Cascade.
 
 **The scheduler's alone.** Its fragments' content, its hostname's DNS record, its service identities, units and slice, its database, releases, backups, logs, monitoring and watchdog, and its recovery. Cascade's backups, drills and RECOVERY.md do not cover it, and Cascade adds no firewall rules, database machinery or service management for it.
 
