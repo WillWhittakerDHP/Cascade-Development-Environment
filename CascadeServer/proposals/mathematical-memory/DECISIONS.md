@@ -19,6 +19,32 @@ This file records what Will has settled, what remains for implementation, and wh
 | 9 | Losses | Genuinely consequential losses come to Will as grouped decisions. Dispositions account for each part of a mixed record (DESIGN §12). |
 | 10 | The inherited store | Removed from the live environment after successful conversion and verification. Old public links resolve to a static archive that keeps the original access boundaries (DESIGN §7). |
 
+## Backup and recovery (Owner decision, 19 December 2026)
+
+| Decision | Settled |
+|---|---|
+| The Owner's recovery-key drill is removed as a condition of CE-37, of host moves and of every migration. It supersedes the earlier requirement in DESIGN §7, the CE-37 brief and guidance. Cutover conditions that remain are the server's own: the latest scheduled backup succeeded, the off-server copy is current and byte-identical, the automated restore drill passed, and restoration and reversal are rehearsed. | Will, 19 Dec 2026 |
+| Backup and recovery are automatic and need no Owner participation when they work; Git history is used wherever it recovers adequately; encryption remains only for material with a confidentiality reason (bank, secrets, restricted texts, readers' data). Plan: [IMPLEMENTATION](IMPLEMENTATION.md#backup-and-recovery-simplification-owner-decision-19-december-2026). | Will, 19 Dec 2026 |
+| No private GitHub mirror of Commissions unless a recovery requirement the existing arrangement cannot satisfy is found. None is found. | Will, 19 Dec 2026 |
+| Exposure of the preservation routes and participant attribution fields (`issuer_participant`, `requested_by`) through the gateway stands as approved. | Will, 19 Dec 2026 |
+
+## Administration (Owner decision, 19 December 2026)
+
+Will approved the administrative reassessment of 18–19 December with these decisions, as standing authorization. [ENGINEERING.md](../../../ENGINEERING.md) §§2, 5, 6, 8 and 9 carry them for engineers.
+
+| Decision | Settled |
+|---|---|
+| Principle | Will directs the research and decides what Cascade asserts. The agents administer the environment and complete the ordinary consequences of approved decisions. Approval of an outcome authorizes its implementation, verification and ordinary follow-through. Agents finish their own administration and leave unfinished work discoverable; Will never relays, remembers outstanding tasks or ratifies an implementation choice an approved decision determines. The relay test and the encounter rule apply. |
+| Engineering authority | Implement approved designs, make ordinary engineering decisions, amend investigator-facing tools, maintain instructions, repair defects, merge verified PRs after CI and deploy merged commits through Cascade Ops, including inherited work and other agents' work. |
+| Spending | No spending threshold, no routine cost estimates, no expenditure checkpoints for ordinary commissions. Server plan, provider and other new financial commitments stay Will's. |
+| Publication | Public is the default for all Cascade material that is Will's to publish, including workspaces, returns, experimental inputs, the 46 files of #473 §3, CE-36's raw inputs and the pre-Lab archives. Safeguards remain only for credentials and secrets, third-party rights, and blinded experiments or protected evaluations, for as long as they need it. Never ask Will again whether he is comfortable with his own work being public. |
+| Commission lifecycle | `stopped` is the ordinary final state; `closed` stays for historical compatibility and exceptional immutable records. No routine closure, no Owner-only gate: leads and successors administer states. Engineering commissions owe no preservation of mathematics. The historical backlog is cleared after checking what is finished, without Will reviewing dispositions. |
+| Workspaces | Specialists and leads retire their own workspaces when finished. Engineering and successors retire inherited ones once required material is recoverable; a citation alone is not recovery. Recovery and replay workspaces stay while conversion may need them. |
+| Preservation and conversion | No retrospective mass Archivist passes into the outgoing card store. CE-40 inventories historical A/B/RR returns mechanically, including those before `UNCOVERED_SINCE`, and accounts for substantive losses through the grouped conversion-loss process. Historical preservation obligations are not carried into the destination. Freeze readiness, reversal and mathematical acceptance safeguards stay. |
+| Operations | The four Cascade Ops tools move to Always allow once their safeguards are verified. The deploy guard comes first: no interference with active research or concurrent deploys; overriding it is break-glass. Failed or stale backups and other failed scheduled operations become GitHub issues labelled `alert`, deduplicated and closed on recovery. The backup simplification is completed. |
+| Instructions and commissioning | One authoritative source for instructions: the Phase A and B skills live in the repository, and the account-level skills become stable stubs that point to them. The registered brief is canonical: no duplicated GitHub brief, no repeated verification, no routine Owner lists. The engineering launch template carries standing merge and deployment authority. |
+| Historical archives | The six pre-Lab archives' absence is a recorded coverage limitation unless they are readily obtainable. Nothing waits for them. |
+
 ## Final corrections, settled with the decisions
 
 - **`Wanted` and discharge.** A proof of P discharges a hypothesis P. A proof of ¬P discharges a hypothesis ¬P. A refutation of P leaves theorems conditional on P valid: it establishes neither their conclusions nor the negations, and those results are kept for what they show would have followed. A proof under extra conditions is a conditional result. An equivalence between open statements answers neither. Structural matches are leads, and views assert only what the mathematics establishes (DESIGN §9).
@@ -104,7 +130,7 @@ Will accepted these on 17 December, after two consultations with Claude and a re
 | 48 | Engineering components | Mathematical releases are separated from the Audit, executables, benchmarks, controls, clients, tests and other engineering components. Those keep their own versions and never produce an edition (DESIGN §14). |
 | 49 | Authority | Changes to mathematics in earlier editions eventually become ordinary changes to the current mathematics, subject to the ordinary integration arrangements. Will retains exclusive authority over edition adoption. The entire existing Owner authority boundary stays in effect until Will expressly activates the replacement arrangements. Until then the integration gate refuses M2 or M3 changes to adopted declarations outside a candidate. The gate enforces that boundary and does not replace it (DESIGN §14). This amends decision 3's "keeping the distinction between adopted foundation and corpus" for the period after activation. |
 | 50 | Foundation and corpus | They stop naming separate mathematical bodies at the unifying edition. The relevant distinctions are then an edition and the current mathematics (DESIGN §§3, 13). |
-| 51 | Commissions | **Commissions** is the name of the operational facility (commissions, participants, returns, operational records), not Registry. The broader environment renaming remains deferred (DESIGN §13). |
+| 51 | Commissions | **Commissions** is the name of the operational facility (commissions, participants, returns, operational records), not Registry. The coordinated environment renaming follows CE-41 (DESIGN §13, IMPLEMENTATION step 17). |
 | 52 | One comparison engine | One mechanical function compares two revisions, given their facts and the migration evidence between them. Relocation verification, integration assessment, workspace synchronization, the edition comparison and toolchain compatibility all use it. It makes no model calls (DESIGN §14). |
 | 53 | Compatibility classes | M0 identical, M1 verified migration, M2 checked restatement or strengthening (75–76), M3 changed or removed. M3 means a demonstrated formal difference without evidence of preservation, not a demonstrated change of meaning. **Unresolved** is a separate status with recorded reasons. It never becomes demonstrated preservation or loss, and the coverage statement reports it (DESIGN §14). |
 | 54 | Axioms, computability, attributes | Non-standard axioms stay refused. A newly required permitted axiom raises a comparison to at least minor. Lost computability is M3 unless Will rules an exception. Attribute changes that affect consumers' proofs are reported, and make an M1 change minor (DESIGN §14). |
@@ -118,9 +144,9 @@ Will accepted these on 17 December, after two consultations with Claude and a re
 | 62 | Blocking and visible | Integration is refused for incoherence or lost evidence: the corpus checks, broken callers in `main`, cited declarations vanishing with no ledger entry, a change whose own comparison is unresolved, and the transition gate of decision 49. Everything else is made visible for later examination (DESIGN §14). |
 | 63 | Synchronization | Workspaces stay pinned until their investigator synchronizes. Synchronization presents a verified migration plan and applies it only when the investigator does. Active work is never rewritten silently (DESIGN §14). |
 | 64 | Toolchains | Lean and Mathlib releases use the same engine and events: a trial build, a comparison expected to be all M0, and residual questions dispatched to the engineering session. This is not a separate monitoring project (DESIGN §14). |
-| 65 | Self-report | The machinery reports, automatically, how much work was completed mechanically, how much required a model, and what prevented the remainder from being mechanical, with how each case was resolved. Recurring resolutions of the same obstruction are listed as candidate operations, as leads only. The report counts items, not tokens, workers or cost. The environment should get cheaper to operate as its mathematics is better understood (DESIGN §14). |
+| 65 | Self-report | The machinery reports, automatically, how much work was completed mechanically, how much required a model, and what prevented the remainder from being mechanical, with how each case was resolved. Only recurring settled deterministic remedies suggest operations (decision 85). The report counts items, not tokens, workers or cost. The environment should get cheaper to operate as its mathematics is better understood (DESIGN §14). |
 | 66 | Edition preparation | Phase C judges whether to recommend an edition and what it includes. Once authorized, the Migration Assistant, invoked through the edition machinery, prepares and checks the candidate, builds the migration package and computes the proposed number. Will adopts (DESIGN §14). |
-| 67 | Commissions sequence | CE-37: revision identity independent of repository location. CE-38: comparison engine, permanent mathematical organization, migration evidence and verification. CE-39: event integration, automatic assessment and dispatch, synchronization, the generated edition comparison and the self-report. CE-40: complete accounting against 1.0.1. CE-41: unified mathematical source, edition production and activation machinery. Then a Phase C commission for the first post-conversion edition, and later the coordinated environment renaming. No further commission or consultation (IMPLEMENTATION). |
+| 67 | Commissions sequence | CE-37: revision identity independent of repository location. CE-38: comparison engine, permanent mathematical organization, migration evidence and verification. CE-39: event integration, automatic assessment and dispatch, synchronization, the generated edition comparison and the self-report. CE-40: complete accounting against 1.0.1. CE-41: unified mathematical source, edition production and activation machinery. Phase C judges the first post-conversion edition. Reassess the working environment after CE-41 before scheduling coordinated renaming (decision 87). |
 
 ## Specialist routing and callable operations
 
@@ -131,9 +157,9 @@ Will accepted these on 17 December, after an assessment of the Migration Assista
 | 68 | Routing by kind | Decision 61 is amended. An eligible residual question goes automatically to the specialist suited to its kind. Names and intended successors go to the Lexicographer. Equivalence of formulations goes to the Formalizer. Preservation of what was needed goes to the Critic. The Architect is available for dependency reasoning. That automatic route stays dormant until a producer supplies such a requirement. Why something no longer compiles or executes, and whether it can be carried into the next edition, go to the Migration Assistant. The kind is the one the self-report records. A specialist given a question of another kind returns it as a referral. Everything else in decision 61 stands (DESIGN §14). |
 | 69 | Expertise and authority | Routing identifies expertise and never grants operational authority. A dispatched specialist inherits the dispatcher's commission and authority ceiling. Issue a fresh participant ID with the question key as purpose. Attribute returns, contributions and exposure separately. Defer if identity cannot be issued. A fresh identity cannot remove prior exposure. A mathematical investigation that meets an engineering problem acquires no engineering privileges: engineering operations are returned as warranted actions (DESIGN §14). |
 | 70 | A general mechanism | The routing is not designed exclusively around migration. Any mechanical operation producing residual questions with a kind, key and evidence packet can use it. No such extension is commissioned now (DESIGN §14). |
-| 71 | Callable operations | `reconcile_environment`, `deploy_plan`, `upstream_check`, `pins_check` and assembly of candidate evidence are built as operations independent of any specialist. Each is discoverable and callable by every engineering participant, including Will, without commissioning anyone. Server-side ones are reachable through the Cascade Ops connector (DESIGN §14). |
+| 71 | Callable operations · deferred | Retain the proposals for reconciliation, deploy planning, upstream and pin checks and candidate evidence assembly for the [post-CE-41 examination](IMPLEMENTATION.md#workspace-reassessment). Decide what still merits a separate operation then. |
 | 72 | Result shape | Every operation's result separates three questions: whether it ran, what it established, and what action is warranted under whose authority. An examination that finds a discrepancy, or a trial that establishes incompatibility, succeeded. Show inputs, coverage, exclusions and a way to inspect the evidence. Separate refusal, interruption, execution failure and a negative finding. Retry only recoverable execution failures. Release rule 1 is unchanged (DESIGN §14). |
-| 73 | The operations commission | A focused engineering commission modernizes the Migration Assistant's remit. It inventories and builds the callable operations of decision 71, establishes the shared operation and return conventions, and slims his runbook to what needs judgment. It runs alongside CE-37 and finishes its conventions before CE-38 begins constructing the comparison engine. It takes the next free number, and CE-38 to CE-41 keep theirs. Order: the immediate definition repair, CE-37 with the operations commission alongside, then CE-38 (IMPLEMENTATION). |
+| 73 | The operations commission · deferred | The proposed inventory, common operations and shorter runbook await reassessment. The Migration Assistant retains DEPLOY and RECONCILE. CE-38 applies decision 72 directly. CE-39 owns the toolchain event source. Neither requires CE-42. |
 | 74 | Other specialists | The examination covered all nine specialists. Retain all nine, simplify the procedures as their replacements become available, and assess actual use after transition. No separate modernization commission. |
 
 ## Specialist review and mathematical preservation
@@ -149,20 +175,37 @@ Approved by Will following the independent consultation. These amend the precedi
 | 79 | Independence | Restrict first views before delivery. Pin verdicts to examined digests. Protect blind case exclusions through migrations. Give jurors admissible integration facts while leaving independent reconstruction to them. |
 | 80 | Common machinery | Evidence belongs in operation results and existing records of judgment. Keep Lean authoritative, generate structural exhibits, preserve actor attribution and remove superseded procedures. Measure reading and verification alongside mathematical understanding. No additional evidence store or background model execution. |
 
+## Consolidation after CE-36 · 18 December
+
+| # | Subject | Decision |
+|---|---|---|
+| 81 | Ownership and preservation | No unintended loss, duplication or substitution. Use Lean metadata and source ownership. Account for every affected authored declaration, including retained contributions. Verify surviving names and references under the intended mapping for merges too. |
+| 82 | Withdrawals | Keep trial diagnostics and attribution in generated evidence. Record withdrawals from every round and reconsider by relevant declaration, resolution and build inputs. Route confirmed content discrepancies by kind. |
+| 83 | Partial success | Report completed passes with blocked work as `blocked`, refresh the verified results and distinguish interruptions and missing coverage. |
+| 84 | Independent transfer | Pin experiment inputs and restrictions before removing copies. Check dependency boundaries explicitly. Reconstruct experiments from one source as needed. |
+
+CE-38 owns migration repairs before corpus compression. CE-39 owns persistent presentation and boundary checks. CE-37 retains its scope.
+
+## Specialist consultation and engineering roadmap · 18 December
+
+| # | Subject | Decision |
+|---|---|---|
+| 85 | Judgment and discovery | CE-39 separates question disposition, specialist-labelled response and independent discovery. Only recurring settled deterministic remedies suggest automation. Disputes and reframings leave the requirement open until settled or shown inapplicable. Challenges to the machinery go to its owner without repeat specialist routing on unchanged evidence. Counts are leads, never scores (DESIGN §14, decisions 65 and 78). |
+| 86 | Specialist consultation | Retain all nine. After the first post-conversion Phase C return and an ordinary post-transition A or B return, compare traceable discoveries and costs, including independence, narrower or combined roles and missing capabilities. Protect bank access, sealing and blindness even for leads. Exposure alone creates no assignment. See [DESIGN §5](DESIGN.md#specialist-goals-and-deferred-work). |
+| 87 | Workspace reassessment | After CE-41 examine the working environment and settle what survives before scheduling operations work or environmental renaming. Renaming may precede step 16. Preserve the tool-name mapping and identify breaks in comparability. |
+| 88 | Provisional work | CE-42 through CE-45 are provisional planning labels. CE-44 depends on the consultation. CE-45 depends on the Phase D inventory after the first edition review. Either may be unnecessary. CE-46 onward remains unallocated. The [roadmap](IMPLEMENTATION.md#ce-42-roadmap) authorizes no issuance, restructuring, added automation or Phase D opening. |
+
 ## Approved engineering plan
 
-The commissions in [IMPLEMENTATION.md](IMPLEMENTATION.md#the-four-commissions), with the amendments under decisions 67–80, are approved as the engineering plan, subject to the actual commission numbering and CE-36's final integrated state:
+The commissions in [IMPLEMENTATION.md](IMPLEMENTATION.md#the-four-commissions), with the amendments under decisions 67–88, are approved as the engineering plan, subject to the actual commission numbering and CE-36's final integrated state:
 
 - **CE-37:** commission registry (Commissions), and revision identity independent of repository location;
 - **CE-38:** coherent corpus, with the comparison engine, final namespaces under the temporary module root, and the organization of the whole body;
 - **CE-39:** permanent mechanisms and instruction revision, with event integration, automatic migration assessment and dispatch, synchronization, the generated edition comparison and the self-report;
 - **CE-40:** transition, with complete accounting against 1.0.1;
 - **CE-41:** unified mathematical source, edition production and activation machinery.
-- **The operations commission** (numbered when opened, alongside CE-37 and before CE-38): callable operations, operation and return conventions, and the Migration Assistant's slimmed remit (decision 73).
 
-A Phase C commission then judges the first post-conversion edition.
-
-**No commission has been issued.**
+Phase C judges the first post-conversion edition. CE-37 is open under [#489](https://github.com/WillWhittakerDHP/Cascade-Development-Environment/issues/489). Roadmap entries do not issue commissions.
 
 ## Still to be authorized by Will
 
@@ -179,6 +222,8 @@ A Phase C commission then judges the first post-conversion edition.
 
 ## Not decided here
 
-- The environment renames in DESIGN §13 remain open and are not part of this work. So are the two names marked *open* there: whether any CascadeDev repository or path should change, and which Laboratory track ToolBox and Bench denote.
+- Which [operations proposals](DESIGN.md#operations-proposals) survive the [workspace reassessment](IMPLEMENTATION.md#workspace-reassessment).
+- Whether the [consultation](IMPLEMENTATION.md#deferred-specialist-review) warrants CE-44 and which Phase D gaps, if any, warrant CE-45.
+- Which stable identifiers need to change during the coordinated renaming after CE-41, including whether any CascadeDev repository or path should change. The Laboratory assignments are settled in DESIGN §13. Track 1 is ToolBox and Track 2 is Bench.
 - Scheduled invocation of the Migration Assistant (decision 61) is left for future consideration.
 - Phase D has entry instructions in the staged guidance, borrowing the Phase A skill's start and stop arrangements until it has a skill of its own. Registration and opening Phase D remain deferred until separately authorized. Removing the card editions must leave ordinary Phase C work and trial isolation operable.

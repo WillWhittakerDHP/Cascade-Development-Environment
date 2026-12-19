@@ -22,7 +22,7 @@ Decisions 75–80 refine recovery, attribution, restricted readings and delivery
 
 ## Activation
 
-At the switch, copy each staged file to its live path (table below), reconcile it with any later change to the live file, check links, and remove this directory. The account-level copies of the phase A and B skills are replaced from the repository copies at the same moment.
+At the switch, copy each staged file to its live path (table below), reconcile it with any later change to the live file, check links, and remove this directory. The account-level phase A and B skills are stubs that read the repository copies (Owner, 19 Dec 2026), so nothing outside the repository changes at the switch.
 
 | Live path | Staged as |
 |---|---|

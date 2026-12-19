@@ -33,7 +33,8 @@ RATE = int(os.environ.get("CASCADE_LESSONS_RATE", "120"))   # submissions per in
 MAX_COMMENT = 4000
 MAX_WHERE = 30
 CODE = re.compile(r"^[a-z0-9][a-z0-9-]{2,39}$")      # an Owner-chosen invite word: cascadelab.dev/<code>
-RESERVED = {"enter", "index", "version", "lesson", "lessons", "api", "static", "assets"}
+RESERVED = {"enter", "index", "version", "lesson", "lessons", "api", "static", "assets",
+            "scheduler"}  # a path Caddy reserves for a co-hosted application (lessons.caddy.tmpl)
 LOCK = threading.Lock()
 
 

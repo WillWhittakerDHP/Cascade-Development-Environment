@@ -82,13 +82,57 @@ check "an off-server archive with different bytes fails offsite, named" "[ $rc =
 mv "$f.keep" "$f"
 "$T/cascade-backup" drill > /dev/null 2>&1; rc=$?
 check "byte-identical off-server copy passes" "[ $rc = 0 ] && offok 1 'byte-identical'"
-# An archive over GitHub's file limit is refused before pushing, loudly, and the run fails.
-CASCADE_BACKUP_MAX_FILE_MB=0 "$T/cascade-backup" run > "$T/big.log" 2>&1; rc=$?
-check "an oversized newest archive is refused: run exits 1, file named" "[ $rc = 1 ] && grep -q 'NOT pushed off-server: the newest archive is over 0 MB' $T/big.log"
-# An OLDER archive over the limit (as on the server after #238: three 319 MB lab archives) is left off, named; the run succeeds.
+# An archive over GitHub's file limit (the real `lab` archive, 149 MB against 95 MB, failed cascade-backup.service from 17 Dec
+# on) leaves the server as parts beside a manifest; the run succeeds, the drill rejoins and compares, and the Owner's
+# script joins them. A manifest that is missing, a part that is missing, corrupt or short, or a manifest that lies, is a
+# failure that the server drill names and that the Owner's check will not paper over with an older archive.
+OWN=$HERE/../../scripts/owner-recovery-check.sh; mkdir -p "$T/gh"
+oc2() { CASCADE_RECOVERY_GITHUB=$T/gh CASCADE_RECOVERY_BACKUP_REPO=$T/remote.git CASCADE_RECOVERY_REPOS= \
+        CASCADE_RECOVERY_REQUIRE="library" bash "$OWN" "$T/owner-key" "$T/mac2" > "$T/own2.log" 2>&1; }
+sleep 1; "$T/cascade-backup" run > /dev/null 2>&1
+oc2; check "before the big archive: the Owner's copy holds an ordinary newest library archive" "grep -q 'RESULT ok' $T/mac2/last-check.txt"
+BIG=$T/bigx; rm -rf "$BIG"; mkdir -p "$BIG"; f=$(ls -1t "$R"/library/*.age | head -1)
+age -d -i "$T/etc/cascade/secrets/backup-age-key" "$f" | zstd -dq | tar -C "$BIG" -xf -; head -c 3000000 /dev/urandom > "$BIG/pad.bin"
+tar -C "$BIG" -cf - . | zstd -q | age -R "$T/etc/cascade/backup-recipients" > "$R/library/29990102T000000Z.tar.zst.age"
+touch -d '+2 min' "$R/library/29990102T000000Z.tar.zst.age"; BN=29990102T000000Z.tar.zst.age
+export CASCADE_BACKUP_MAX_FILE_MB=1 CASCADE_BACKUP_PART_MB=1
+sleep 1; "$T/cascade-backup" run > "$T/big.log" 2>&1; rc=$?
+check "an oversized newest archive no longer fails the run: it is sent in parts, named" "[ $rc = 0 ] && grep -q 'sent in parts (over 1 MB.*library/$BN' $T/big.log && grep -q 'pushed off-server' $T/big.log"
+check "the remote holds numbered parts and a manifest, and no whole file over the limit" \
+  "git -C $T/remote.git ls-tree -r --name-only main | grep -q 'library/$BN.part000' && git -C $T/remote.git ls-tree -r --name-only main | grep -q 'library/$BN.parts' && ! git -C $T/remote.git ls-tree -r --name-only main | grep -qx 'library/$BN'"
+"$T/cascade-backup" drill > /dev/null 2>&1; rc=$?
+check "the drill rejoins the remote's parts and passes byte-identical" "[ $rc = 0 ] && offok 1 'byte-identical'"
+oc2; rc=$?
+check "the Owner's script joins the parts, verifies them and checks that archive as the newest" "[ $rc = 0 ] && grep -q 'RESULT ok' $T/mac2/last-check.txt && grep -q \"^library: $BN decrypts\" $T/mac2/last-check.txt && cmp $T/mac2/archives/library/$BN $R/library/$BN"
+rm -f "$T/mac2/archives/library/$BN"      # as if it had only just arrived: the checks below start from the snapshot
+GOOD=$(git -C "$O" rev-parse HEAD)
+mutate() { ( cd "$O" && eval "$1" && git add -A && git commit -q --allow-empty -m mutated && git push -q --force origin HEAD:main ); }
+restore() { git -C "$O" reset -q --hard "$GOOD" && git -C "$O" push -q --force origin HEAD:main; rm -rf "$T/mac2/archives/library/$BN" "$T/mac2/offsite"; }
+negative() {  # negative NAME 'shell mutation of the snapshot' 'text the server drill names'
+  mutate "$2"
+  "$T/cascade-backup" drill > /dev/null 2>&1; rc=$?
+  check "$1: the server drill fails, naming the archive" "[ $rc = 1 ] && python3 -I -c 'import json,sys;c=json.load(open(sys.argv[1]))[\"checks\"][\"offsite\"];sys.exit(0 if not c[\"ok\"] and \"library/$BN\" in c[\"detail\"] else 1)' $J"
+  oc2; rc=$?
+  check "$1: the Owner's check fails and does not accept an older archive as current" \
+    "[ $rc = 1 ] && grep -q 'FAIL offsite: library/$BN is sent in parts' $T/mac2/last-check.txt && grep -q 'FAIL library: the newest archive ($BN) did not arrive complete' $T/mac2/last-check.txt && ! grep -q 'RESULT ok' $T/mac2/last-check.txt && ! grep -q '^library: .* decrypts' $T/mac2/last-check.txt && [ ! -e $T/mac2/archives/library/$BN ]"
+  restore
+}
+negative "a missing manifest" "rm library/$BN.parts"
+negative "a missing part" "rm library/$BN.part001"
+negative "the last part missing (short, manifest unchanged)" "rm \$(ls library/$BN.part[0-9][0-9][0-9] | tail -1)"
+negative "a corrupt part" "echo x >> library/$BN.part000"
+negative "a truncated part" "head -c 1000 library/$BN.part000 > t && mv t library/$BN.part000"
+negative "a manifest that undercounts its parts" "sed -i 's/^parts .*/parts 1/' library/$BN.parts"
+negative "a manifest that lies about the digest" "sed -i 's/^sha256 ./sha256 0/' library/$BN.parts"
+negative "parts without any manifest" "rm library/$BN.parts library/$BN.part001"
+oc2; rc=$?
+check "after restoring the snapshot the Owner's check passes again" "[ $rc = 0 ] && grep -q 'RESULT ok' $T/mac2/last-check.txt && grep -q \"^library: $BN decrypts\" $T/mac2/last-check.txt"
+unset CASCADE_BACKUP_MAX_FILE_MB CASCADE_BACKUP_PART_MB
+rm -f "$R/library/$BN"
+# An OLDER archive over the limit is also sent in parts now (it was left off), so the run succeeds and nothing is dropped.
 head -c 2200000 /dev/urandom > "$R/library/20000101T000000Z.tar.zst.age"; touch -d '2000-01-01' "$R/library/20000101T000000Z.tar.zst.age"
-sleep 1; CASCADE_BACKUP_OFFSITE_KEEP=100 CASCADE_BACKUP_MAX_FILE_MB=1 "$T/cascade-backup" run > "$T/old.log" 2>&1; rc=$?
-check "an older oversized archive is skipped, named, and the push succeeds" "[ $rc = 0 ] && grep -q 'left off the off-server snapshot, over 1 MB: library/20000101T000000Z' $T/old.log && grep -q 'pushed off-server' $T/old.log && ! git -C $T/remote.git ls-tree -r --name-only main | grep -q 20000101"
+sleep 1; CASCADE_BACKUP_OFFSITE_KEEP=100 CASCADE_BACKUP_MAX_FILE_MB=1 CASCADE_BACKUP_PART_MB=1 "$T/cascade-backup" run > "$T/old.log" 2>&1; rc=$?
+check "an older oversized archive is sent in parts too, and the push succeeds" "[ $rc = 0 ] && grep -q 'sent in parts.*library/20000101T000000Z' $T/old.log && git -C $T/remote.git ls-tree -r --name-only main | grep -q 'library/20000101T000000Z.tar.zst.age.parts'"
 rm -f "$R/library/20000101T000000Z.tar.zst.age"
 # A push the remote rejects: git's own error is logged and the run fails.
 cp "$T/etc/cascade/server.env" "$T/env.keep"; echo "CASCADE_BACKUP_REPO=$T/no-such-remote.git" > "$T/etc/cascade/server.env"

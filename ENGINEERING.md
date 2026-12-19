@@ -11,6 +11,15 @@ For work on Cascade infrastructure, tools and releases. Research starts at [CLAU
 
 ## 2. How to work here
 
+**Who does what (Owner, 19 Dec 2026).** Will directs the research and decides what Cascade asserts. Cascade's agents administer the environment and complete the ordinary consequences of approved decisions. Approval of an outcome authorizes its implementation, verification and ordinary follow-through within the approved scope. Agents finish their own administrative work and leave unfinished work discoverable by an appropriate successor. Will is never required merely to relay instructions, remember outstanding tasks or ratify an implementation choice an approved decision already determines.
+
+- **The relay test.** If what you would bring Will is a recommendation he would only relay to another agent or ratify, it is not his decision: act on it.
+- **The encounter rule.** Unfinished ordinary work you meet (a finished commission left open, an idle workspace, an unimplemented decision, a broken guide) is yours to complete where that is appropriate, or to leave discoverable as an `engineering` issue for the right successor. You need not leave your own commission to do unrelated maintenance.
+- **Public by default.** Will has no confidentiality requirement for Cascade: mathematics, Lean, workspaces, engineering reports, research returns, experimental inputs, failed investigations, historical material and the pre-Lab archives may all be public, where they are his to publish. Keep only credentials and authentication secrets, third-party rights (held Library texts, readers' data), and what would compromise a blinded experiment or protected evaluation (bank holdouts, sealed claims, reader packets), and that last only as long as the experiment needs. Never ask him whether he is comfortable with his own work being public.
+- **No spending checkpoints.** There is no spending threshold and no routine cost estimate. Changes to the server plan, provider or other financial commitments outside existing arrangements are his.
+
+**The Owner's time belongs to the mathematics.** Do not create, restore or require recurring tasks, drills, keys or checks that need the Owner's personal participation. Backups, their verification and recovery rehearsal are automatic. Ask the Owner only for a decision that is genuinely his, and alert him only when something fails that engineering cannot fix. The Owner key drill was removed on 19 Dec 2026 ([decision](CascadeServer/proposals/mathematical-memory/DECISIONS.md#backup-and-recovery-owner-decision-19-december-2026)); do not reinstate it.
+
 **Clients are disposable.** Use the [server workspace](GUIDANCE/ENVIRONMENT.md) for mathematical computation, including corpus engineering. A clean client needs no local Lean setup. Use Git for source acquisition, software editing and integration. Keep private material in durable private storage. Preserve the pinned inputs or a tested way to reproduce them. A fresh pull can change the population.
 
 **The lead owns integration.** Delegate substantial independent work early. Give workers bounded assignments, fresh contexts, separate ownership and shared acceptance criteria. Ask for durable outputs and concise returns pointing to them. Keep tightly coupled work together. Verify the combined result. If delegation is unavailable, say so and continue.
@@ -28,7 +37,7 @@ The lead chooses the approach, scale, models and reasoning effort. No worker quo
 | Thing | Where | Notes |
 | --- | --- | --- |
 | Research server | Contabo VPS, `api.cascadelab.dev` | Use `ops_health` for resources and active limits. |
-| Recovery, the Owner's copy and key drill, host moves | [CascadeServer/RECOVERY.md](CascadeServer/RECOVERY.md) | live state from `ops_backup_drill` → `ops_status`: checks, storage `inventory`, `manifest` digests |
+| Recovery, off-site copy, host moves | [CascadeServer/RECOVERY.md](CascadeServer/RECOVERY.md) | live state from `ops_backup_drill` → `ops_status`: checks, storage `inventory`, `manifest` digests |
 | Architecture, services, deploy steps, toolchains | [CascadeServer/OPERATIONS.md](CascadeServer/OPERATIONS.md) | gateway (`cascade-gw`) + bank, research, library, lessons services over Unix sockets; workspace jobs in bwrap + systemd limits |
 | Server tools and permissions | [Server guide](CascadeServer/README.md) · `lab_status` | Deployed names, scopes, parameter comparison and index coverage. |
 | Laboratory instruments | [Generated directory](CascadeLab/CAPABILITIES.md) | Use `lab` in the workspace. Check freshness for the selected build. |
@@ -52,36 +61,37 @@ The lead chooses the approach, scale, models and reasoning effort. No worker quo
 ## 4. Access
 
 - **Normal route:** the Cascade Lab MCP connector for research tools, and the **Cascade Ops** connector (`https://api.cascadelab.dev/ops/mcp`) for `ops`. Deploys go through `ops_deploy`, never SSH.
-- **`ops` comes from the Cascade Ops connector, approved per action.** It lists `ops_deploy`, `ops_e2e`, `ops_status`, `ops_health`, `ops_deploy_log`, `ops_reconcile`, `ops_backup_drill` and `ops_native_check`, and its grant is `ops` only. The Owner has set its tool permissions in claude.ai: status, health, deploy log and e2e run freely; `ops_deploy`, `ops_native_check`, `ops_reconcile` and `ops_backup_drill` each wait for his Allow, which he can give from his phone. So there's no token to request or revoke: turn the connector on in your session and work. If an approval goes unanswered, the action doesn't happen; say what you were waiting on and carry on with the rest. Never ask him to switch those tools to Always allow.
+- **`ops` comes from the Cascade Ops connector.** It lists the eight ops tools and its grant is `ops` only; [OPERATIONS.md](CascadeServer/OPERATIONS.md#operations-through-the-gateway) describes it and its tool permissions. The deploy guard (one deploy or e2e at a time; no service restart while research jobs run, `when_idle` to wait) protects running research, so no per-call approval is needed for it. If a call waits for an Allow, say what you were waiting on and carry on with the rest.
 - **No Cascade Ops tools in your session?** It's switched off for that chat, or the session started before it was added. Ask the Owner to switch it on, then start a new session. Research sessions keep it off.
 - **Other routes,** for ChatGPT, command-line sessions or break-glass only: `cascade-admin token create NAME ops` (a static token: keep it out of the transcript, open an `owner-action` issue to revoke it when done), or a `connect-code --ops` code (`ops_connect_code(ops=true)` on a Cascade Lab connection that has `ops`). `scripts/eng-state.sh` reads such a token from `$CASCADE_LAB_TOKEN`, the file named by `$CASCADE_LAB_TOKEN_FILE`, or a file with "token" in its name in `~/cascade-eng/`; without one it reports what it can and tells you to use `lab_status` and `ops_status` over MCP.
 - **Trap:** claude.ai holds one grant per connector per account, shared by every chat. Reconnecting Cascade Lab with an ordinary code drops any `ops` it had; that's why `ops` lives on its own connector. To refresh a stale tool list, **start a new session; don't reconnect.**
 - **SSH from the Owner's Mac** (`ssh cascade-lab`, as `cascadeadmin`) is break-glass only: unmerged or rollback deploys, steps 00/10, token revocation when the gateway is down.
 - Release and proof-repair builds run on the server in release workspaces (`release_workspace_create`, `release_check`, `release_publish`). Publishing (`release_publish`, which pushes `candidate/*` and `port/*` to Cascade) needs the `release` permission, which only a server-made code adds (`cascade-admin connect-code --release`, or `ops_connect_code(release=true)`); only the Owner's and the migration assistant's connection hold it (Owner, 6 Dec 2026).
 
-## 5. Standing approvals
+## 5. Standing authority
+
+The launch prompt carries this authority as well (§9), because a session takes merge and deploy permission from the person's message, not from a file.
 
 **Go ahead without asking**
 - Read anything: server state, logs, repositories, records, workspaces.
-- Create, use and retire `eng-*` workspaces; run `lean_check`, `lean_verify`, `lake`, `beam`, `lab` in them.
-- Branch, commit and open PRs on this repository for engineering work.
-- Open, comment on and close `engineering` and `owner-action` issues (§8).
-- Run `ops_e2e`, `ops_health`, `ops_status`, `ops_backup_drill`, and read-only `ops_reconcile`.
-- Deploy a commit that is **merged to `main`** with `ops_deploy` (full SHA; e2e follows), after checking no other operation is running.
-- Merge your own engineering PR once CI passes, if it changes only server or infrastructure code and no research-tool behaviour.
-- Retire workspaces that are finished infrastructure tests (`e2e-*`, `eng-*`, regression probes) and pinned to a superseded build; files are kept under `.retired`.
+- Implement approved designs and whatever an approved brief requires, including investigator-facing changes (signatures, parameters, defaults, refusals that enforce decided rules, errors, discoverability). Make ordinary engineering decisions; repair defects; refactor.
+- Branch, commit, open PRs, and **merge verified PRs once CI passes**: your own, inherited ones and other agents' engineering work within an approved decision.
+- **Deploy merged commits** with `ops_deploy` (full SHA; e2e follows). The deploy guard decides when a restart may interrupt research; never work around it.
+- Run `ops_e2e`, `ops_health`, `ops_status`, `ops_backup_drill`, `ops_reconcile`, `ops_native_check`.
+- Maintain instructions: guidance, runbooks, specialist definitions, tool descriptions, server instructions and hooks, keeping them in line with what exists. A change to what a specialist or phase is *for* belongs in a brief.
+- Open, comment on, label and close issues; stop, close or reopen commissions; issue participants.
+- Create and retire workspaces, including inherited ones, once their required material is recoverable: published to a branch, or present in a repository or the sealed backup. A citation alone is not enough. Retirement keeps the files under `.retired`.
+- Publish what is Will's to publish (§2, public by default).
+- Finish inherited work, under the encounter rule.
 
-**Ask first**
-- Anything that changes how research tools behave for investigators (signatures, gates, defaults, what is refused). Propose it; don't merge it.
-- Merging anything that isn't an engineering PR you wrote: design, judgment or research content (e.g. `COMMISSIONS/README.md`, specialist definitions, phase guidance, `Audit.lean`).
-- Adopting a release, moving `active_release` or `ordinary_build`, tagging Cascade.
-- Unmerged or rollback deploys; anything that needs SSH.
-- Issuing, revoking or widening tokens or connection grants.
-- Touching the real case bank beyond reading. Never draw genuine families to test; use the synthetic path.
-- Retiring a workspace someone else made for research, or one tied to a commission.
-- Anything that changes the server plan or spending (RAM, CPU, provider).
+**Will decides**
+- What to investigate, and what Cascade asserts: adopting a release or edition, release exceptions, changes to adopted statements or definitions, and changes to what counts as evidence, independence or settlement (draw rules, blind reading, acceptance).
+- Granting or widening access to credentials, the case bank, held Library texts or readers' data.
+- Server plan, provider or other new financial commitments.
+- Irreversible destruction of unique work that exists nowhere else.
+- Unmerged or rollback deploys and anything else that needs SSH (break-glass).
 
-**Never**, whatever this file says: type passwords, keys or tokens into anything on the Owner's behalf; weaken the sandbox, audit logging or backup sealing; flag the repositories' public visibility.
+**Never**, whatever this file says: type passwords, keys or tokens into anything on the Owner's behalf; weaken the sandbox, audit logging or the protection of credentials and blinded evaluation; flag the repositories' public visibility.
 
 ## 6. What "done" means
 
@@ -90,7 +100,8 @@ Follow each PR through integration within §5. Verify CI, merge when authorized 
 - For repository changes, check what a fresh session actually reads and can recover.
 - For a service change, deploy only authorized merged code. Confirm `ops_deploy`, `ops_status` and e2e, including coverage of changed behavior. Check the backup drill for services holding data.
 - For Lean or build changes, exercise a real workspace on the intended build. Check acceptance and refusal where those rules changed. Use `lean_verify` where replay matters. Distinguish a candidate’s own build from checks of downstream users against that candidate.
-- Report branch, merge, deployment, verified behavior and adoption separately. Close completed issues and check the commission register under the applicable authority.
+- Report branch, merge, deployment, verified behavior and adoption separately.
+- **Finish your own administration.** Close the issues you opened that are done, retire your workspaces, and stop your commission when its work is finished (`commission_stop`): stopped is the ordinary end, and engineering commissions owe no preservation. Leave nothing for Will to close, retire or relay.
 
 ## 7. Known traps
 
@@ -115,7 +126,8 @@ Use the commission record for handoffs and returns. Keep operational state in th
 | What's deployed, healthy, running | the server: `lab_status`, `ops_status`, `ops_health`, `ops_deploy_log` | it *is* the state |
 | What's in flight | open PRs, with a description saying what, why and how to verify | closes when merged |
 | Work that needs doing | GitHub issues labelled **`engineering`** | closes when done |
-| Anything waiting on the Owner (a decision, a token to revoke, an SSH-only step) | GitHub issues labelled **`owner-action`**, one per item, with explicit numbered steps when he has to act himself | closes when handled; he can clear them in one pass |
+| A decision that is genuinely Will's (§5, *Will decides*) or an act only his accounts can perform | one GitHub issue labelled **`owner-action`** per decision, with the recommendation, or explicit numbered steps when he must act; never for undecided engineering, routine closures, retirements or relays | closes when handled |
+| A failed or stale scheduled operation | an issue labelled **`alert`**, opened and closed by the alert workflow | closes itself on recovery; an engineering session fixes the cause |
 | An open release move | `cascade.transition` in `VERSIONS.json` | the block is deleted when its list is empty |
 | Why something was built a certain way | the PR description and commit message; design proposals under `CascadeServer/proposals/` | attached to the change itself |
 | What stays true (architecture, rules, traps) | this file and `OPERATIONS.md` | changes only when the system does |
@@ -124,12 +136,13 @@ Use the commission record for handoffs and returns. Keep operational state in th
 
 ## 9. Starting a session (for the Owner to paste)
 
-For a registered CE task use the [commission launch template](GUIDANCE/CHATGPT.md#commissioning-engineering). Start with `Commission: CE-nn`, give only the directions to the brief and end long launches with `/autocompact 1M` alone on the final line. Keep task-specific instructions in the commission. Keep the save and stop protections and checkpoint subagent work independently of the lead checkout.
+For a registered CE commission use the [commission launch template](GUIDANCE/CHATGPT.md#commissioning-engineering). It carries the standing merge and deploy authority. Keep task-specific instructions in the registered brief.
 
-For an unregistered engineering task use the following prompt.
+For unregistered engineering use the following prompt.
 
 ```
 You're doing engineering on Cascade's infrastructure this session.
 Read ENGINEERING.md in Cascade-Development-Environment and follow §1.
+You may merge verified PRs once CI passes and deploy merged commits through Cascade Ops, under ENGINEERING.md §5.
 Task: <task>.
 ```

@@ -27,6 +27,11 @@ log "workspace uid/gid allocation (#400): $(/usr/local/sbin/cascade-job id-censu
 install -m 755 "$SERVER_DIR/sbin/cascade-admin" /usr/local/sbin/cascade-admin
 install -m 755 "$SERVER_DIR/sbin/cascade-ops" /usr/local/sbin/cascade-ops
 install -m 755 "$SERVER_DIR/sbin/cascade-native-check" /usr/local/sbin/cascade-native-check
+install -m 755 "$SERVER_DIR/sbin/cascade-capacity" /usr/local/sbin/cascade-capacity
+# Alert check every 30 minutes (Owner, 19 Dec 2026): failed units and stale backups go to GET /status/alerts, which
+# the repository's alert workflow turns into GitHub issues labelled `alert`.
+install -m 644 "$F/cascade-alerts.service" "$F/cascade-alerts.timer" /etc/systemd/system/
+systemctl daemon-reload; systemctl enable --now cascade-alerts.timer >/dev/null; systemctl start --no-block cascade-alerts.service
 install -d -m 750 /var/log/cascade/ops
 chown -R root:root "$CASCADE_OPT"; chmod -R go-w "$CASCADE_OPT"
 
@@ -60,11 +65,9 @@ systemctl enable --now cascade-gateway >/dev/null; systemctl restart cascade-gat
 
 log "HTTPS"
 if [ -n "$CASCADE_HOSTNAME" ]; then
-  glob=""; [ -n "${CASCADE_ACME_EMAIL:-}" ] && glob="{\\n\\temail $CASCADE_ACME_EMAIL\\n}\\n"
-  install -d -m 755 /etc/caddy/sites
-  sed -e "s/@HOSTNAME@/$CASCADE_HOSTNAME/" -e "s|@GLOBAL@|$glob|" "$F/Caddyfile.tmpl" > /etc/caddy/Caddyfile
-  caddy validate --config /etc/caddy/Caddyfile --adapter caddyfile >/dev/null
-  systemctl enable --now caddy >/dev/null; systemctl reload caddy || systemctl restart caddy
+  . "$DEPLOY_DIR/caddy_apply.sh"
+  systemctl enable caddy >/dev/null
+  caddy_apply_current          # keeps the lessons site as step 67 left it, re-rendered from this commit's template; starts a stopped Caddy
   log "serving https://$CASCADE_HOSTNAME/mcp"
 else
   systemctl disable --now caddy >/dev/null 2>&1 || true

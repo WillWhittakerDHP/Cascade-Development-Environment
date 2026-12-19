@@ -1860,16 +1860,46 @@ async def commission_status(commission: str, include_text: bool = False, include
                                                       "include_openings": include_openings})
 
 
+@mcp.tool(annotations=RO)
+async def commission_preservation(commission: str, full: bool = False) -> dict:
+    """What an archivist's PRESERVE pass still has to read for one commission: counts, the returns and lead writes
+    outstanding, and with full=true every outstanding id and the `boundary` (returns, handoff, research log commit,
+    mathematical revision) the pass must be given. A previous pass's COVERS marker counts only for what it names and
+    only if its log commit still exists in this commission's history; a marker naming a commit that cannot be found
+    covers nothing and is reported as unavailable. Read-only."""
+    return await R.call(me(), "/commission/preservation", {"commission": commission, "full": full})
+
+
+@mcp.tool(annotations=RO)
+async def commission_covers(commission: str, returns: list[str] | None = None, handoff: bool = False,
+                            log: str = "none") -> dict:
+    """The COVERS line for a preservation pass, generated from what it actually read: the return ids examined,
+    whether the handoff was read, and the log commit read through (the boundary from commission_preservation
+    full=true, or "none"). Anything named that does not exist is refused, and nothing outside what is named is
+    covered. Put the line in the pass's own return. Read-only."""
+    return await R.call(me(), "/commission/covers", {"commission": commission,
+                                                     "examined": {"returns": returns or [], "handoff": handoff,
+                                                                  "log": log}})
+
+
 @mcp.tool()
 async def participant_issue(commission: str, role: str, purpose: str = "", request_id: str | None = None,
-                            assigned_principal: str | None = None) -> dict:
+                            assigned_principal: str | None = None, issuer_participant: str | None = None,
+                            requested_by: str | None = None) -> dict:
     """LEAD TOOL. Issue a participant id before dispatching a specialist: role plus its creation order in this
     commission (critic-1, critic-2, banker-1, ...). Give the id to the specialist with the commission number; it uses
     them as participant_id and commission on every bank, research and library call, and files its return under them.
     assigned_principal binds a recovery participant to its authenticated connection (default: the issuer).
-    role: the specialist's type in lowercase (critic, formalizer, banker, librarian, archivist, ...)."""
+    role: the specialist's type in lowercase (critic, formalizer, banker, librarian, archivist, ...). `lead`, `owner`
+    and `informal` are never issued. A fresh participant under the same commission has the same authority ceiling as
+    any other specialist, and issuing one never removes what an earlier participant was exposed to.
+    issuer_participant: the issuing participant, recorded; it must be `lead` (or the Owner). requested_by: the
+    specialist that saw the need for this one, recorded for attribution only; it confers nothing. A residual question
+    kept as `purpose` identifies the fresh participant's work."""
     return await R.call(me(), "/commission/participant", {"commission": commission, "role": role, "purpose": purpose,
                                                            "assigned_principal": assigned_principal,
+                                                           "issuer_participant": issuer_participant,
+                                                           "requested_by": requested_by,
                                                            "request_id": request_id}, write=True)
 
 
@@ -1913,23 +1943,22 @@ async def return_mark(commission: str, return_ids: list[str], by_commission: str
 
 @mcp.tool()
 async def commission_stop(commission: str, reason: str, request_id: str | None = None) -> dict:
-    """Stop a commission (e.g. its lead's context was compacted): afterwards only specialists' returns (and, outside
-    Phase A and B, the handoff; in Phase A and B, the lead's openings return) and one preserving archivist are accepted for it; running specialists file their
-    returns, and a continuing commission takes it up. Closing a commission is the Owner's (commission_close, from
-    the Owner's own connection, or cascade-admin on the server)."""
+    """Stop a commission: the ordinary end of one, when its lead finishes or its session ends. A lead stops its own;
+    a successor or engineering session stops a finished one it finds left open. Afterwards only specialists' returns
+    (and, outside Phase A and B, the handoff; in Phase A and B, the lead's openings return) and one preserving
+    archivist are accepted, so late specialist work is still filed; a continuing commission takes it up. Nothing
+    further is owed: stopped is the ordinary final state (Owner, 19 Dec 2026)."""
     return await R.call(me(), "/commission/state", {"commission": commission, "state": "stopped", "reason": reason,
                                                      "request_id": request_id}, write=True)
 
 
 @mcp.tool()
 async def commission_close(commission: str, reason: str, reopen: bool = False, request_id: str | None = None) -> dict:
-    """OWNER TOOL. Close a commission: afterwards nothing more can be written under it, by anyone. reopen=true
-    reopens a closed (or stopped) one. Refused except from the Owner's own connection (issued with --owner) or an
-    admin token; the research service checks the same. reason: why, kept on the record."""
+    """Close a commission as an immutable record: afterwards nothing more can be written under it, not even a late
+    specialist return. Exceptional; the ordinary end is commission_stop. reopen=true reopens a closed (or stopped)
+    one, with the reason kept. Leads and successors may do either; a commission the Owner's own connection closed is
+    reopened only by the Owner. reason: why, kept on the record."""
     p = me()
-    if not p.is_owner:
-        raise C.Forbidden("commission_close: only the Owner's own connection (issued with --owner) closes or reopens "
-                          "a commission; a lead stops one with commission_stop")
     return await R.call(p, "/commission/state", {"commission": commission, "state": "open" if reopen else "closed",
                                                  "reason": reason, "request_id": request_id}, write=True)
 
@@ -2046,7 +2075,8 @@ REST = {
     "research_schema": (research_schema, True), "research_status": (research_status, True),
     "research_validate": (research_validate, True), "research_record": (research_record, True),
     "commission_open": (commission_open, True), "commission_status": (commission_status, True),
-    "participant_issue": (participant_issue, True), "handoff_post": (handoff_post, True),
+    "participant_issue": (participant_issue, True), "commission_preservation": (commission_preservation, True),
+    "commission_covers": (commission_covers, True), "handoff_post": (handoff_post, True),
     "return_file": (return_file, True), "return_mark": (return_mark, True), "commission_stop": (commission_stop, True),
     "commission_close": (commission_close, True), "commission_transcript": (commission_transcript, True),
     "research_relate": (research_relate, True), "research_maintain": (research_maintain, True),
@@ -2108,6 +2138,24 @@ async def healthz(request: Request):
     return JSONResponse({"ok": True, "service": "cascade-lab-gateway"})
 
 
+ALERTS_FILE = C.STATE / "alerts.json"
+
+
+async def status_alerts(request: Request):
+    """Public: what has failed or gone stale on the server (failed cascade units, backups, the restore drill), as
+    `cascade-ops alerts --write` last recorded it every 30 minutes. Read by the repository's alert workflow, which
+    opens, deduplicates and closes GitHub issues labelled `alert`. Holds no secrets."""
+    try:
+        d = json.loads(ALERTS_FILE.read_text())
+    except (OSError, ValueError) as e:
+        return JSONResponse({"ok": False, "error": f"no alert snapshot: {type(e).__name__}"}, 503)
+    age = time.time() - ALERTS_FILE.stat().st_mtime
+    if age > 2 * 3600:
+        d.setdefault("alerts", []).append({"key": "alerts-stale", "title": "the server's alert check has not run "
+                                           "for over 2 hours", "detail": f"snapshot {int(age)} s old"})
+    return JSONResponse({"ok": True, **d})
+
+
 class Auth:
     """Bearer-token gate for everything except /healthz; sets the request's principal."""
 
@@ -2115,7 +2163,7 @@ class Auth:
         self.app = app
 
     async def __call__(self, scope, receive, send):
-        if scope["type"] != "http" or scope["path"] == "/atlas" or \
+        if scope["type"] != "http" or scope["path"] in ("/atlas", "/status/alerts") or \
                 scope["path"].startswith(O.PUBLIC_PREFIXES + (LS.PUBLIC_PREFIX, AT.PUBLIC_PREFIX)):
             return await self.app(scope, receive, send)
         hdr = dict(scope["headers"]).get(b"authorization", b"").decode()
@@ -2189,6 +2237,6 @@ async def _lifespan(app):
     finally:
         sweeper.cancel(); warming.cancel(); holds.cancel(); expindex.cancel()
 
-inner = Starlette(routes=[Route("/healthz", healthz), *O.ROUTES, *LS.ROUTES, *AT.ROUTES, Route("/api/v1/{op}", rest, methods=["GET", "POST"]),
+inner = Starlette(routes=[Route("/healthz", healthz), Route("/status/alerts", status_alerts), *O.ROUTES, *LS.ROUTES, *AT.ROUTES, Route("/api/v1/{op}", rest, methods=["GET", "POST"]),
                           Mount("/ops", app=ops_app), Mount("/", app=mcp_app)], lifespan=_lifespan)
 app = Auth(inner)

@@ -45,23 +45,29 @@ Receipts and release records keep four outcomes distinct:
 
 This applies wherever this runbook says a check "must pass": Routine 1 step 5 (toolchain readiness, including the CascadeLab self-test) and every check in Routine 3. Report each check's outcome in these four words; never summarize a failure as "environmental" without an Owner ruling.
 
+For `ops_deploy` and `ops_e2e`, pass a non-empty list of strings for a selection. Omission or `null` selects the full default run. If no work is needed, make no call. Never pass `[]`. The repaired gateway refuses it, but an older gateway can run everything. Use `then_e2e` separately from deploy step numbers.
+
 Steps, and what triggers each:
 
 | Step | Covers | Run after a change to |
 |---|---|---|
 | 40 | toolchains | `VERSIONS.json` `toolchains` |
 | 45 | Lean Beam (for toolchains without a bundled one) | toolchains, `45-beam.sh` |
+| 46 | Loogle binary | Pinned source, toolchain or staging script changes. Install the toolchain first (40). Check for deferral while research jobs run. |
+| 47 | Loogle index | Only on an authorized `index_build_for` matching the current Mathlib shelf key. Verify the matching binary (46), shelf (52), memory and admission preflight. A pin change alone does not request a build. |
 | 50 | foundation builds | `VERSIONS.json` `cascade.builds`, `foundation_build.py`, `sources/` |
 | 52 | Mathlib shelf | a build naming a new Mathlib revision |
 | 55 | declaration index | any new verified build |
-| 60 | gateway, bank, sandbox, `cascade-job` | `CascadeServer/gateway`, `bank`, `sandbox`, `sbin`, `CascadeLab`, `scripts/` |
+| 60 | gateway, bank, sandbox and commands | Gateway, bank, sandbox, Lab, service config or installed commands (`cascade-job`, `cascade-admin`, `cascade-ops`, `cascade-native-check`). Check `60-services.sh` for affected files. |
 | 65 | research memory | `CascadeServer/research` |
 | 66 | library | `CascadeServer/library` |
 | 67 | lessons | `Lessons/`, `CascadeServer/lessons`; also after an adoption, since lessons are checked against the active release |
 | 68 | digestion pilot memory (second research-service instance, branch pilot/digest-1) | `CascadeServer/research`, when the pilot runs |
-| 70 | backups | `70-backups.sh`, backup layout |
+| 69 | one-time digestion pilot adoption | Only for the Owner-authorized merge and retirement after 65. Check retirement state first. No routine redeploy. |
+| 70 | backups | `sbin/cascade-backup`, backup units, schedule, layout or `70-backups.sh` |
+| 71 | working research editions | Edition list (`deploy/files/editions.txt`), edition setup or unit template. Verify 65 first. Removing a name stops and disables that instance. |
 
-When unsure, `git diff --stat LIVE..NEW` against `/etc/cascade/DEPLOYED_COMMIT` (from `ops_health` or the deploy log) and read each step's header. Run 65 before 60 when the gateway depends on a new memory endpoint.
+Check the full merged diff from the last verified revision of each affected component and read the step scripts. Table order is not execution order. Run 65 before 60 when the gateway depends on a new memory endpoint.
 
 ## Routine 1: Lean or Mathlib publishes a release
 
@@ -150,13 +156,13 @@ Run this after every adoption, under an engineering commission, with the archivi
 ## Routine 4: deploying an environment change
 
 1. `ops_deploy_log` and `ops_health`: what is live, whether a deploy or e2e is running, and whether the last one failed.
-2. Use `deploy_plan` and check live component evidence. Stop without deploying on `none` or `indeterminate`. For `steps`, keep the verified order. For an authorized `all`, omit the step argument. Never pass `[]`.
+2. Select the steps using the table above. Reconcile the deploy log with served state, since a partial failure can leave the checkout and running services at different revisions. If no steps are needed or the selection is uncertain, stop before calling deploy. Omit steps only for an explicitly intended full deployment.
 3. `ops_deploy(commit, steps)`, then `ops_status` until it is done. e2e follows by default. Report the e2e counts. A failure goes to the PR that caused it, quoted exactly. Fix-forward is a new PR, and you don't roll back yourself.
 4. If `ops` is missing from your connection, say so and stop. The Owner grants it with `cascade-admin connect-code --ops` or a token.
 
 ## Routine 5: the backup drill
 
-Weekly by timer, and on demand with `ops_backup_drill` (then `ops_status`). Run it before any migration that touches data services (steps 65, 66, 67, 70) and after any change to `cascade-backup`. A failing check goes in the report with its detail. Stale archives or a broken off-server copy are engineering to fix. A missing recovery key is the Owner's to add (`/etc/cascade/owner-recovery-recipients`). Testing his offline key is also his.
+Weekly by timer, and on demand with `ops_backup_drill` (then `ops_status`). Run it before any migration that touches data services (steps 65, 66, 67, 70) and after any change to `cascade-backup`. A failing check goes in the report with its detail. Stale archives or a broken off-server copy are engineering to fix. The Owner is not asked to test his key or run any drill (decision of 19 Dec 2026): do not make one a precondition of anything.
 
 ## Routine 6: watching upstream
 

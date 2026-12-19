@@ -43,6 +43,17 @@ def _by(p: C.Principal) -> str:
     return p.name[:64]
 
 
+def _step_args(steps: list[str] | None) -> list[str]:
+    # No positional arguments selects the full run. REST also reaches here without MCP validation.
+    if steps is None:
+        return []
+    if not isinstance(steps, list) or not steps:
+        raise C.GatewayError("steps must be a non-empty list; omit steps only for a full run")
+    if any(not isinstance(s, str) or not s or s.startswith("-") for s in steps):
+        raise C.GatewayError("steps must contain step names or numbers, never command options")
+    return steps
+
+
 def register(mcp, me, RO):
     """Add the ops tools to the gateway's MCP server; returns the REST operations."""
 
@@ -52,12 +63,14 @@ def register(mcp, me, RO):
     async def op_deploy_log(lines: int = 20):
         C.require(me(), SCOPE); return await _ops("deploy-log", str(int(lines)), timeout=90)
 
-    async def op_deploy(commit: str, steps: list[str] | None = None, then_e2e: bool = True):
+    async def op_deploy(commit: str, steps: list[str] | None = None, then_e2e: bool = True, when_idle: bool = False):
         p = me(); C.require(p, SCOPE)
-        return await _ops("deploy", _by(p), commit, *([] if then_e2e else ["--no-e2e"]), *(steps or []), timeout=90)
+        return await _ops("deploy", _by(p), commit, *([] if then_e2e else ["--no-e2e"]),
+                          *(["--when-idle"] if when_idle else []), *_step_args(steps), timeout=90)
 
     async def op_e2e(steps: list[str] | None = None):
-        p = me(); C.require(p, SCOPE); return await _ops("e2e", _by(p), *(steps or []), timeout=90)
+        p = me(); C.require(p, SCOPE)
+        return await _ops("e2e", _by(p), *_step_args(steps), timeout=90)
 
     async def op_status(op: str | None = None):
         C.require(me(), SCOPE); return await _ops("status", *([op] if op else []), timeout=60)
@@ -111,7 +124,8 @@ def register(mcp, me, RO):
     @mcp.tool(annotations=RO)
     async def ops_health() -> dict:
         """Server health (ops): services, disk, memory, load, foundation builds, bank head and research memory, as
-        `cascade-admin health` reports them."""
+        `cascade-admin health` reports them; any cascade unit in the failed state; and the backup and restore-drill
+        units' last result, end time and journal tail (to diagnose a failed scheduled run without SSH)."""
         return await op_health()
 
     @mcp.tool(annotations=RO)
@@ -121,20 +135,24 @@ def register(mcp, me, RO):
         return await op_deploy_log(lines)
 
     @mcp.tool()
-    async def ops_deploy(commit: str, steps: list[str] | None = None, then_e2e: bool = True) -> dict:
+    async def ops_deploy(commit: str, steps: list[str] | None = None, then_e2e: bool = True,
+                         when_idle: bool = False) -> dict:
         """Deploy a commit merged to main (ops), through apply.sh and its rules: merged commits only, one deployer
-        at a time (a running deploy or e2e refuses it), never dropping the live commit, every attempt logged under
-        your connection's name. `steps`: deploy step numbers (e.g. ["60", "65"]); none means every step from 20
-        on. Runs in its own unit and returns an operation id at once; e2e follows by default (then_e2e=false only
-        for a deploy you will test some other way). A deploy that restarts the gateway drops connections for a few
-        seconds. Follow with ops_status. Emergencies (unmerged or rollback) are for SSH, not this tool."""
-        return await op_deploy(commit, steps, then_e2e)
+        at a time, never dropping the live commit, each apply.sh attempt logged under your connection's name.
+        `steps`: deploy step numbers (e.g. ["60", "65"]); omit or pass null only to run every step from 20 on. An
+        empty list is refused. The deploy guard refuses while another deploy or e2e runs, and refuses steps that
+        restart services (60 65 67 71 72, or all) while research jobs run or wait; when_idle=true waits for them in
+        the deploy's own unit (up to 2 hours, then records `deferred` and deploys nothing). Interrupting research is
+        break-glass over SSH, never this tool. Runs in its own unit and returns an operation id at once. E2e follows
+        by default (then_e2e=false only for a deploy you will test some other way). Follow with ops_status."""
+        return await op_deploy(commit, steps, then_e2e, when_idle)
 
     @mcp.tool()
     async def ops_e2e(steps: list[str] | None = None) -> dict:
         """Run the server's end-to-end test (ops), about 12 minutes, in its own unit; returns an operation id at once.
-        It holds the deploy lock, so it never runs beside a deploy; it never draws genuine bank families. Steps
-        (default all): auth commission ws check snippet probe beam lab decl bank research concurrency queue cleanup."""
+        It holds the deploy lock, so it never runs beside a deploy; it never draws genuine bank families. Omit steps
+        or pass null for the default suite. An empty list is refused. Selectable steps: auth commission ws check
+        snippet probe beam lab decl deps bank research concurrency queue cleanup."""
         return await op_e2e(steps)
 
     @mcp.tool(annotations=RO)

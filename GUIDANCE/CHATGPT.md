@@ -70,16 +70,18 @@ Use a fresh Claude session on the verified branch with Cascade Lab connected.
 
 ## Commissioning engineering
 
-Use [ENGINEERING.md](../ENGINEERING.md) for CE work. After Will authorizes issuance, check the number against the register and GitHub. Create a canonical GitHub issue labelled `engineering` titled `CE-nn — <title>`. Register the same brief in Cascade with its canonical issue number and URL at the top. Use `continues` for a genuine continuation. Verify both copies before launch. If one fails, reconcile the existing record before retrying.
+Use [ENGINEERING.md](../ENGINEERING.md) for CE work. Once Will authorizes it, register the brief with `commission_open`: **the registered brief is the one canonical copy**. Use `continues` for a genuine continuation. Don't keep a second copy in a GitHub issue or verify two copies; an engineering issue, if useful for discussion, is a short pointer to the commission, and the lead closes it when the work ends.
 
-Specify the outcome, evidence, relevant decisions and limits. Give Claude latitude over implementation and keep testing and expense proportionate. Leave the choice of workers, models and reasoning effort to the lead under [ENGINEERING.md §2](../ENGINEERING.md#2-how-to-work-here). Where cost matters, give a spending limit or ask for a brief cost estimate. Use “cost estimate” to distinguish spending from the model’s reasoning effort setting.
+State the outcome, the relevant decisions and limits, and leave implementation, verification, workers, models and effort to the lead under [ENGINEERING.md §2](../ENGINEERING.md#2-how-to-work-here). Approval of the commission authorizes its implementation, PRs, merges and deployment within [§5](../ENGINEERING.md#5-standing-authority): don't add approval checkpoints, cost estimates or spending limits (Will, 19 Dec 2026: no spending threshold), and don't ask the lead to bring back choices an approved design already settles. Apply the relay test: bring Will only what is genuinely his (§5, *Will decides*), grouped, with a recommendation.
 
-Keep task details in the commission. Use the launch format below in one copyable block. For short tasks omit only the final command.
+Agents coordinate through the shared records: the registered brief and returns (`commission_status`), PRs and issues, the deploy log and server state. Read them yourself rather than asking Will to carry messages between sessions.
+
+Use this launch block. For short tasks omit only the final command.
 
 ```text
 Commission: CE-nn
 
-Claude, please begin at ENGINEERING.md in Cascade-Development-Environment, follow §1, and take up the commission recorded in commission_status("CE-nn", include_text=true) and canonical engineering issue #NNN.
+Claude, please begin at ENGINEERING.md in Cascade-Development-Environment, follow §1, and take up the commission recorded in commission_status("CE-nn", include_text=true). You may merge verified PRs once CI passes and deploy merged commits through Cascade Ops, under ENGINEERING.md §5.
 
 /autocompact 1M
 ```
@@ -92,4 +94,4 @@ Read any actual changes and inherited residue. Explain what someone can now reas
 
 For consolidation compare the same population before and after. Report families, surviving names, migrated callers, actual deletions, build evidence and remaining distinctions or gaps. A proof connecting interchangeable copies still maintained separately counts as zero compression.
 
-For engineering verify the pushed changes, checks, target branch, effective deployment and what a fresh successor can retrieve. Report missing work and pending decisions separately from adoption. Keep administration proportionate.
+For engineering, read what was merged and deployed and what a fresh successor can retrieve. Unfinished engineering stays with engineering (open issues, the next session); it is not Will's to track.

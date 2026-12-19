@@ -97,8 +97,8 @@ m._ccommit(C, "handoff", "history", "test")
 o2 = st()["outstanding"]
 ok(len(o2) == 1 and o2[0].startswith("1 return(s) not covered") and "lead" not in o2[0], "Phase A: old lead narrative is not outstanding", o2)
 
-# Outside Phase A and B the handoff still counts.
-E = "CE-90"
+# Outside Phase A and B (recovery commissions) the handoff still counts.
+E = "RR-90"
 ste = lambda: call("/commission/status", {"commission": E})["preservation"]  # noqa: E731
 call("/commission/open", {"commission": E, "text": "# Eng"})
 call("/commission/handoff", {"commission": E, "participant_id": "lead", "text": "# Handoff"})
@@ -106,11 +106,18 @@ call("/commission/state", {"commission": E, "state": "stopped", "reason": "lead 
 ae = call("/commission/participant", {"commission": E, "role": "archivist"})["participant_id"]
 hand = m.git("log", "-1", "--format=%H", "--", f"{m.COMS}/{E}/HANDOFF.md").stdout.strip()
 loge = call("/commission/log", {"commission": E})
-call("/commission/return", {"commission": E, "participant_id": ae, "report_request_id": "preserve-ce90-1",
+call("/commission/return", {"commission": E, "participant_id": ae, "report_request_id": "preserve-rr90-1",
                             "text": f"Done.\n\nCOVERS: returns none; handoff {hand[:12]}; research log through {loge['events'][-1]['commit'][:12]}"})
-ok(ste()["outstanding"] == [], "CE: a pass covering the handoff clears it", ste())
+ok(ste()["outstanding"] == [], "RR: a pass covering the handoff clears it", ste())
 call("/commission/handoff", {"commission": E, "participant_id": "lead", "text": "# Handoff v2"})
-ok(any("handoff changed" in x for x in ste()["outstanding"]), "CE: a changed handoff makes it outstanding", ste())
+ok(any("handoff changed" in x for x in ste()["outstanding"]), "RR: a changed handoff makes it outstanding", ste())
+
+# Engineering commissions owe no preservation (Owner, 19 Dec 2026), whatever they file.
+call("/commission/open", {"commission": "CE-89", "text": "# Eng"})
+call("/commission/return", {"commission": "CE-89", "participant_id": "lead", "report_request_id": "ce89-r1", "text": "report"})
+call("/commission/state", {"commission": "CE-89", "state": "stopped", "reason": "done"})
+p89 = call("/commission/status", {"commission": "CE-89"})["preservation"]
+ok(p89["outstanding"] == [] and "not_applicable" in p89, "CE: a stopped engineering commission owes no preservation", p89)
 
 # Successive passes, one at a time (CE-23 #423.2): a second archivist waits while the first pass is active; an
 # interrupted pass (a return without COVERS, or a lease run out) lets the next one recover it; nothing outstanding
@@ -163,5 +170,91 @@ ok((r1.get("predecessor_returns") or {}).get("returns", [None])[0].endswith("pre
    "a return filed after the successor opened is announced on its next call", r1.get("predecessor_returns"))
 ok("predecessor_returns" not in call("/search", {"query": "x", "commission": P, "participant_id": "lead"}),
    "a commission that continues nothing gets no notice")
+
+# CE-37: a preservation marker with no log base, and one whose base cannot be found, never establish coverage of writes.
+def one_pass(cid, log_clause, rq):
+    call("/commission/state", {"commission": cid, "state": "stopped", "reason": "lead compacted"})
+    a = call("/commission/participant", {"commission": cid, "role": "archivist"})["participant_id"]
+    rets = [r["return_id"] for r in call("/commission/status", {"commission": cid})["returns"]
+            if "-preserve-" not in r["return_id"]]
+    call("/commission/return", {"commission": cid, "participant_id": a, "report_request_id": rq,
+         "text": f"Pass.\n\nCOVERS: returns {', '.join(rets) or 'none'}; handoff none; research log through {log_clause}"})
+    return a
+
+
+# an empty pass ("none": no commissioned write existed) leaves nothing outstanding, and a later write is detected
+Q = "B1-A93"
+stq = lambda: call("/commission/status", {"commission": Q})["preservation"]  # noqa: E731
+call("/commission/open", {"commission": Q, "text": "# Empty"})
+one_pass(Q, "none", "preserve-b1a93-1")
+ok(stq()["outstanding"] == [], "an empty pass (log base none, no writes) leaves nothing outstanding", stq())
+call("/commission/state", {"commission": Q, "state": "open", "reason": "reopened", "owner": True})
+call("/create", {"kind": "note", "title": "After empty pass", "claim": "q", "commission": Q, "participant_id": "lead"})
+ok(any("write(s) since the last pass" in x for x in stq()["outstanding"]),
+   "a commissioned write after an empty pass is detected", stq())
+
+# a pass that says "none" although writes existed does not cover them
+R = "B1-A94"
+str_ = lambda: call("/commission/status", {"commission": R})["preservation"]  # noqa: E731
+call("/commission/open", {"commission": R, "text": "# Base none"})
+call("/create", {"kind": "note", "title": "Written first", "claim": "r", "commission": R, "participant_id": "lead"})
+one_pass(R, "none", "preserve-b1a94-1")
+ok(any("write(s) since the last pass" in x for x in str_()["outstanding"]),
+   "a pass naming no log base does not cover earlier writes", str_())
+
+# a base that cannot be found is unavailable, explicitly, and never reads as complete coverage
+U = "B1-A95"
+stu = lambda: call("/commission/status", {"commission": U})["preservation"]  # noqa: E731
+call("/commission/open", {"commission": U, "text": "# Missing base"})
+call("/create", {"kind": "note", "title": "Written", "claim": "u", "commission": U, "participant_id": "lead"})
+one_pass(U, "deadbeefcafe", "preserve-b1a95-1")
+su = stu()
+ok(any("unavailable" in x for x in su["outstanding"]) and su.get("unavailable") == ["research log through deadbeefcafe"],
+   "a log base that cannot be found is reported unavailable and is outstanding", su)
+
+# CE-37 checkpoint two: compact ordinary answers, full ids on demand, coverage generated from what was examined,
+# correction by retraction (no invented pass), and a revision stamp on what is recorded
+V = "B1-A96"
+stv = lambda full=False: call("/commission/preservation", {"commission": V, "full": full})  # noqa: E731
+call("/commission/open", {"commission": V, "text": "# Evidence"})
+cv = call("/commission/participant", {"commission": V, "role": "critic"})["participant_id"]
+ids = [call("/commission/return", {"commission": V, "participant_id": cv, "report_request_id": f"crit-v{i:05d}",
+                                   "text": f"R{i}"})["return_id"] for i in range(7)]
+sv = stv()
+ok(len(sv["outstanding"]) == 1 and "(+2 more" in sv["outstanding"][0] and sv["counts"]["returns"] == 7
+   and "returns_outstanding" not in sv and "boundary" not in sv, "an ordinary answer is compact and says how many more", sv)
+fv = stv(True)
+ok(fv["returns_outstanding"] == ids and fv["boundary"]["returns"] == ids, "the full state lists every outstanding id and the boundary")
+ok(set(fv["boundary"]["revision"]) >= {"release", "repository", "commit", "tree_sha256", "build"}
+   and fv["boundary"]["revision"].get("unavailable"), "the boundary carries the revision, with what could not be read named")
+import yaml
+cy = yaml.safe_load((m.CREPO / m.COMS / V / "commission.yaml").read_text())
+ok(set(cy["revision"]) >= {"release", "repository", "commit", "tree_sha256", "build"}, "a new commission records its revision", cy.get("revision"))
+ry = yaml.safe_load((m.CREPO / m.COMS / V / "returns" / f"{ids[0]}.md").read_text().split("---\n")[1])
+ok("revision" in ry, "a new return records its revision")
+call("/commission/state", {"commission": V, "state": "stopped", "reason": "lead compacted"})
+av = call("/commission/participant", {"commission": V, "role": "archivist"})["participant_id"]
+boundary_log = fv["boundary"]["log"]
+cov = call("/commission/covers", {"commission": V, "examined": {"returns": ids[:3], "handoff": False, "log": boundary_log}})
+ok(cov["ok"] if "ok" in cov else "covers" in cov, "coverage is generated from the items examined", cov)
+line = cov["covers"]
+ok(line == f"COVERS: returns {', '.join(ids[:3])}; handoff none; research log through {boundary_log[:12]}", "the line names exactly them", line)
+ok(not call("/commission/covers", {"commission": V, "examined": {"returns": ["999-nobody-x"], "log": "none"}}).get("ok", True),
+   "a return that does not exist is refused")
+ok(not call("/commission/covers", {"commission": V, "examined": {"returns": ids[:1], "log": "deadbeefcafe"}}).get("ok", True),
+   "a log commit that is not in the log is refused")
+ok(not call("/commission/covers", {"commission": V, "examined": {"returns": ids[:1], "handoff": True, "log": "none"}}).get("ok", True),
+   "a handoff that does not exist is refused")
+r1 = call("/commission/return", {"commission": V, "participant_id": av, "report_request_id": "preserve-b1a96-1", "text": "Pass.\n\n" + line})
+sv2 = stv(True)
+ok(sv2["returns_outstanding"] == ids[3:] and sv2["passes"] == 1, "only what was examined is covered; the rest is listed in full", sv2)
+# correction: the pass over-claimed; a later archivist retracts it, claiming nothing in its place
+av2 = call("/commission/participant", {"commission": V, "role": "archivist"})
+ok(av2["ok"], "a second pass may be issued while evidence is outstanding", av2)
+call("/commission/return", {"commission": V, "participant_id": av2["participant_id"], "report_request_id": "preserve-b1a96-2",
+                            "text": f"Pass 1 named returns it had not read.\n\nRETRACTS: {r1['return_id']}"})
+sv3 = stv(True)
+ok(sv3["passes"] == 0 and sv3["returns_outstanding"] == ids and sv3.get("retracted_passes") == [r1["return_id"]]
+   and sv3["interrupted_passes"] == 0, "a retraction returns what the pass covered to outstanding, with no invented pass", sv3)
 print(f"\n{passed} passed, {failed} failed  ({T})")
 raise SystemExit(1 if failed else 0)

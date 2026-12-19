@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# OPTIONAL (Owner decision, 19 Dec 2026): not a gate, not scheduled; nothing waits for its result.
 # owner-recovery-check.sh — the Owner's own recovery copy and key drill, run on the Owner's Mac (or any machine the
 # Owner trusts). It is a COPY, never a system of record: the server and GitHub stay authoritative (ENGINEERING.md §3).
 #
@@ -42,12 +43,36 @@ if [ -d "$DIR/offsite/.git" ]; then
   git -C "$DIR/offsite" fetch -q --depth 1 origin main && git -C "$DIR/offsite" reset -q --hard FETCH_HEAD
 else git clone -q --depth 1 "$BACKUP_REPO" "$DIR/offsite"; fi || bad "offsite: cannot fetch $BACKUP_REPO"
 say "offsite: snapshot $(git -C "$DIR/offsite" rev-parse --short=12 HEAD 2>/dev/null) ($(git -C "$DIR/offsite" log -1 --format=%s 2>/dev/null))"
+sha256() { if command -v shasum >/dev/null; then shasum -a 256 "$@"; else sha256sum "$@"; fi; }
+size() { wc -c < "$1" | tr -d ' '; }
+join_parts() {  # join_parts SRCDIR STEM DEST → prints "new" or "present"; else prints why and fails
+  local d=$1 stem=$2 dest=$3 m n got i bytes want
+  m=$d/$stem.parts
+  [ -f "$m" ] || { echo "its manifest $stem.parts is missing"; return 1; }
+  n=$(sed -n 's/^parts //p' "$m"); want=$(sed -n 's/^sha256 //p' "$m"); bytes=$(sed -n 's/^bytes //p' "$m")
+  case "$n" in ''|*[!0-9]*) echo "its manifest has no part count"; return 1;; esac
+  [ "$n" -ge 1 ] || { echo "its manifest has no part count"; return 1; }
+  got=$(ls -1 "$d" | grep -c "^$(printf %s "$stem" | sed 's/\./\\./g')\.part[0-9][0-9][0-9]$")
+  [ "$got" = "$n" ] || { echo "$got of $n parts are present"; return 1; }
+  for i in $(seq 0 $((n - 1))); do [ -f "$d/$stem.part$(printf %03d "$i")" ] || { echo "part $(printf %03d "$i") is missing"; return 1; }; done
+  [ -e "$dest" ] && { [ "$(sha256 "$dest" | cut -d' ' -f1)" = "$want" ] && { echo present; return 0; }; echo "the copy already held does not match its manifest"; return 1; }
+  for i in $(seq 0 $((n - 1))); do cat "$d/$stem.part$(printf %03d "$i")"; done > "$dest.joining"
+  if [ "$(size "$dest.joining")" = "$bytes" ] && [ "$(sha256 "$dest.joining" | cut -d' ' -f1)" = "$want" ]; then mv "$dest.joining" "$dest"; echo new
+  else rm -f "$dest.joining"; echo "joined, it does not match its recorded size and SHA-256 (a part is corrupt)"; return 1; fi
+}
 new=0
 for k in "$DIR"/offsite/*/; do
   [ -d "$k" ] || continue; k=$(basename "$k"); mkdir -p "$DIR/archives/$k"
   for f in "$DIR/offsite/$k"/*.age; do
     [ -e "$f" ] || continue
     [ -e "$DIR/archives/$k/$(basename "$f")" ] || { cp -p "$f" "$DIR/archives/$k/"; new=$((new + 1)); }
+  done
+  # An archive over GitHub's file limit arrives as NAME.age.part000, .part001, … beside NAME.age.parts (the whole file's
+  # SHA-256, byte count and part count). Each is joined and kept only if complete and exact. One that is not is a
+  # FAILURE for its kind: its stem is remembered, and the kind is not checked against an older archive (see open_).
+  for stem in $(ls -1 "$DIR/offsite/$k" 2>/dev/null | sed -n 's/^\(.*\.age\)\.part\(s\|[0-9][0-9][0-9]\)$/\1/p' | sort -u); do
+    why=$(join_parts "$DIR/offsite/$k" "$stem" "$DIR/archives/$k/$stem") || { echo "$stem" > "$T/broken.$k"; bad "offsite: $k/$stem is sent in parts but $why; the older archives are NOT accepted in its place"; continue; }
+    [ "$why" = new ] && new=$((new + 1))
   done
 done
 [ -f "$DIR/offsite/HEAD.txt" ] && cp -p "$DIR/offsite/HEAD.txt" "$DIR/archives/HEAD.txt"
@@ -65,6 +90,9 @@ done
 newest() { ls -1 "$DIR/archives/$1"/*.age 2>/dev/null | sort | tail -1; }   # names are UTC stamps
 open_() {  # open_ KIND → plaintext under $T/KIND, or fail
   local f; f=$(newest "$1")
+  if [ -f "$T/broken.$1" ] && { [ -z "$f" ] || [ "$(cat "$T/broken.$1")" \> "$(basename "$f")" ]; }; then
+    bad "$1: the newest archive ($(cat "$T/broken.$1")) did not arrive complete; not checking an older one in its place"; return 1
+  fi
   if [ -z "$f" ]; then case "$REQUIRE" in *" $1 "*) bad "$1: no archive";; *) say "$1: none (not required)";; esac; return 1; fi
   mkdir -p "$T/$1"
   if age -d -i "$KEY" "$f" 2>"$T/$1.err" | zstd -dq 2>/dev/null | tar -C "$T/$1" -xf - 2>>"$T/$1.err"; then echo "$(basename "$f")"
@@ -87,6 +115,21 @@ if f=$(open_ research); then
       say "research: $f decrypts; restored repository complete; HEAD ${want:0:12}, $n Markdown files; $([ "$gh" = commit ] && echo "that commit is on GitHub too" || echo "that commit is NOT in the GitHub mirror (unpushed, or the mirror is older)")"
     else bad "research: $f: recorded HEAD ${want:0:12} not in the bundle"; fi
   else bad "research: $f decrypts but the bundle does not restore"; fi
+  # Commissions (CE-37): after the transfer the commission records are a repository of their own, sealed in the same
+  # archive. Before it there is none (they live in the research repository above). CASCADE_RECOVERY_REQUIRE_COMMISSIONS=1
+  # makes its absence a failure: use it for the drill that precedes a production cutover's reversal, and afterwards.
+  if [ -f "$T/research/commissions/records.bundle" ]; then
+    CC=$T/research/commissions.git; git init -q --bare "$CC"
+    cw=$(cat "$T/research/commissions/HEAD" 2>/dev/null)
+    if git -C "$CC" fetch -q "$T/research/commissions/records.bundle" '+refs/*:refs/*' 2>/dev/null \
+       && git -C "$CC" fsck --no-dangling --no-progress --connectivity-only >/dev/null 2>&1 \
+       && git -C "$CC" cat-file -e "$cw^{commit}" 2>/dev/null; then
+      cn=$(git -C "$CC" ls-tree -r --name-only "$cw" 2>/dev/null | grep -c '/commission\.yaml$')
+      cp=$(git -C "$CC" show "$cw:legacy/ARCHIVE.json" 2>/dev/null | sed -n 's/.*"card_head": "\([0-9a-f]*\)".*/\1/p')
+      say "commissions: restored repository complete; HEAD ${cw:0:12}, $cn commissions; archive pin to the research repository ${cp:0:12}"
+    else bad "commissions: the bundle does not restore its recorded HEAD ${cw:0:12}"; fi
+  elif [ "${CASCADE_RECOVERY_REQUIRE_COMMISSIONS:-0}" = 1 ]; then bad "commissions: the research archive holds no commissions bundle"
+  else say "commissions: none in this archive (they are still inside the research repository)"; fi
 fi
 if f=$(open_ library); then
   n=$(tar -tf "$T/library/library.tar" 2>/dev/null | grep -c '^\./records/.*\.json$')

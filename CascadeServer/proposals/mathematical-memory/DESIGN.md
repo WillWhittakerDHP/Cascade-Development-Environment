@@ -270,6 +270,48 @@ The Archivist uses the same tools for its particular assignments: whether the ma
 
 **The Lexicographer's charter** covers the vocabulary of the formalized mathematics: declaration names, namespaces, module paths and glosses, kept to one current vocabulary that is mechanically discoverable and mechanically repairable. The Lexicographer finds inconsistent conventions, several names for one construction, and commission or historical residue, and executes the renames with the permanent mechanisms (§12). This doesn't extend to stabilizing interpretations while an investigation is still working them out. In Phase A one word across several cases can be the first clue that two investigations belong together, and "two readings, here is the separating inference, the name can stay open" remains a complete return.
 
+### Specialist goals and deferred work
+
+[Decision 74](DECISIONS.md#specialist-routing-and-callable-operations) retains all nine specialties. Give every authorized investigator direct access to reliable calculations. Deliver the smallest sufficient answer at the point of use, including any limitation that could change the conclusion. Keep the underlying evidence available within the reader's permissions and the examination's disclosure rules.
+
+The test is whether an investigator can reach a warranted conclusion with less procedural reading **and** whether a specialist can discover something the investigator's framing missed. Preserve direct invitations and independent experiments even when every automated check passes. A fresh Critic, for example, may discover that the conditions needed to satisfy a definition are unnecessary for the inference under examination. Showing the proposed survivor or an earlier verdict too soon can foreclose that discovery.
+
+The middle column records assignments in CE-37–41 and existing responsibilities. The questions on the right are for the [later consultation](IMPLEMENTATION.md#deferred-specialist-review). They confer no assignment. Judge each specialty by what its particular evidence lets it contribute.
+
+| Specialist | Assigned work | Mathematical question to explore |
+|---|---|---|
+| Architect | Generate dependency exhibits and report coverage. | Do shared witnesses suggest a common construction? Can another proof bypass a dependency that dominates every indexed path? |
+| Archivist | Show `COVERS` boundaries, corrections and outstanding IDs. | After the freeze, does an exploratory passage in a return express mathematics missing from the surviving Lean? Can an open claim be stated precisely as a `Wanted`? |
+| Lexicographer | Track declarations, intended successors and assumptions behind proposed equivalences. | Before a merge, can an inference be formalized that separates two apparently interchangeable cases? |
+| Critic | Protect first readings and bind verdicts to the examined revision. | Can an independent countermodel distinguish what a definition demands from what an inference needs? |
+| Formalizer | Check declaration comparisons and M2 recoveries. Filter unused hypotheses and match limits to hypotheses as leads. | Can the old result be recovered from a stronger theorem with fewer premises? Which remaining premises admit sharp witnesses? |
+| Banker | Preserve claim identity and exclusions. Derive family answer coverage and explicit omissions separately from ordering. | Could recorded premises support a theorem nobody has applied to that case? Show leads only to readers already authorized for the case. Surface nothing about sealed or blind cases, including through counts. Interpretation stays open and exposure never assigns work. |
+| Librarian | Distinguish proposals, built bridges and current assessments. | Where does a correspondence with an external theory expose a missing assumption or suggest a construction? |
+| Teacher | No edition-aware lesson source is assigned through CE-41. Editions are a prerequisite. | Can a fresh reader reconstruct the argument and apply it elsewhere? Separate presentation and reader difficulties from a missing lemma. Only a confirmed mathematical gap warrants proposing a `Wanted`. |
+| Migration Assistant | Retain DEPLOY and RECONCILE and diagnose migration failures. The CE-39 self-report already identifies repeated remedies. | Which failed migrations reveal a changed mathematical commitment whose effect on a particular consumer escapes the comparison? |
+
+**One shared investigation for the Architect, Formalizer and Critic.** Start with an inference A ∧ B ⇒ C. Distinguish four results.
+
+- Inspect the proof to learn whether it uses B. A dominator concerns the indexed graph and its coverage.
+- Prove A ⇒ C to dispense with B.
+- Exhibit A ∧ ¬C to show that dropping B alone loses the guarantee. Check every retained binder, instance constraint and other premise under decision 75.
+- Prove A ∧ C ⇒ B to show that B is a necessary condition for C under A. A countermodel to A ⇒ C does not establish this converse.
+
+Given A ∧ D ⇒ C as well, B ∨ D suffices by cases. Ask what common property E both routes supply and prove A ∧ E ⇒ C. Require evidence of independent use elsewhere, or a natural structural property strictly weaker than B ∨ D under A. For strictness, prove the implication and exhibit an admissible separating case. Restating C or packaging the disjunction alone adds no explanatory content. Shared witnesses, unused distinctions and partial resolutions can suggest candidates. Leave necessity tooling, graph interfaces, inverse lookup, systematic correspondence search and lesson automation open.
+
+Keep broader automatic dispatch, large comparative experiments and changes to specialist roles open for review. An interesting lead alone creates no assignment. For each proposed automation, identify both the labor it removes and the opportunity for discovery it might remove.
+
+### Operations proposals
+
+Revisit these possibilities at the [workspace reassessment](IMPLEMENTATION.md#workspace-reassessment). Decisions 71 and 73 are deferred. Keep the Migration Assistant’s current routines until a replacement is demonstrated and authorized.
+
+- Compare declared and observed state through registered checks that reuse existing verification tools.
+- Bind plans to input digests and refuse stale applications. Check authority separately at execution.
+- Key evidence to revisions and tool digests, preserving scope and coverage.
+- Declare change triggers beside affected consumers and generate inventories for deployment, refresh, pin checks and renaming.
+- Let engineers carry out routine deployment and reconciliation directly if the operations prove sufficient.
+- Focus the Migration Assistant on failed elaboration, proof repair, changes in meaning and what survives migration. Test the proposed remit against an actual failure.
+
 ## 6. Reconstruct from the mathematics
 
 ### Sources and generated material
@@ -341,7 +383,7 @@ The structural indexes are generated material: the compiled-declaration dump, th
 
 Keep production usable while developing the replacement. Check the boundaries for code, databases, jobs, indexes, tools, published views and credentials. Keep private evidence in its protected store. A production decision needs the actual recovery point, intervening writes in both systems and a destination for live edits.
 
-Before risking production data, use [the Owner's copy and key drill](../../RECOVERY.md#the-owners-copy-and-key-drill) and the [existing Mac script](../../../scripts/owner-recovery-check.sh) on an encrypted volume. Require `RESULT ok` within the preceding week against the expected research HEAD, Atlas and retired entries.
+Before risking production data, require what the server shows itself: the latest scheduled backup succeeded, the off-server copy is current and byte-identical, and the automated restore drill passed (`ops_backup_drill` → `ops_status`), with a restored research HEAD, atlas editions and retired-workspace entries as expected. The Owner's key drill is **not** a condition (Owner decision, 19 Dec 2026; see [DECISIONS](DECISIONS.md#backup-and-recovery-owner-decision-19-december-2026)). Do not reinstate it, or any recurring task that needs the Owner's personal participation, as a precondition of a migration or cutover.
 
 ### Order of transition
 
@@ -364,7 +406,7 @@ Before risking production data, use [the Owner's copy and key drill](../../RECOV
    7. keep operating the commission, case-bank and Laboratory infrastructure.
 
    The old population is pinned and recoverable, and the reversal path below has been demonstrated.
-3. **Freeze and pin the inherited store,** at the same transition. Card writes are refused by the server. The private memory repository is tagged at the frozen head, and its bundle is verified in the Owner drill. Subject accounts are frozen the same way.
+3. **Freeze and pin the inherited store,** at the same transition. Card writes are refused by the server. The private memory repository is tagged at the frozen head, and its bundle is verified by the server's automated drill. Subject accounts are frozen the same way.
 4. **Convert** (§12): every inherited record receives an accountable disposition.
 5. **Verify preservation of reasoning** with fresh readers on representative old questions (§12).
 6. **Remove the inherited store from the live environment.** Remove its tools, views, the `maintained` field and the indexes over cards. The frozen store, its dispositions and the conversion evidence move to recovery and audit storage. They do not follow the mathematics into its vocabulary, its views or ordinary investigation. Old public links to frozen material keep resolving where practical, to a static archive visibly marked as historical, so someone following one can see what it referred to. The archive keeps the original access boundaries: private research material stays private.
@@ -469,6 +511,8 @@ The number of cards is not a compression measure. Cards are generated, and more 
 
 ## 12. Population-wide consolidation
 
+**No unintended loss, duplication or substitution.** Every affected authored declaration has an accounted-for destination. Every migrated reference must reach the intended constant. These obligations apply equally to merges, moves and renames (decisions 81–84).
+
 ### Every equivalence proof triggers consolidation
 
 Apply this rule across the recoverable Lean population, including foundation, corpus, the successor tree, pinned experiments, workspaces and available archives. Every established equivalence prompts an examination of what can be maintained once, including proofs already on record. Equivalence here concerns the constructions at their proved scope. Two closed proved propositions always imply each other by ignoring the input. That fact licenses neither a merge nor a migration. Examine all binders, including instance arguments such as `[Nonempty α]`, `[Fact p]` and `[Fintype α]`. Show the actual constraints on each piece of evidence. A family label cannot discharge them. Check instantiation in Lean at the intended scope and preserve technical cases. See §14 for acceptable witnesses.
@@ -519,6 +563,16 @@ No alias, `export` shim, forwarding declaration or `deprecated` attribute is lef
 - for theorems, the statement condition above holds, the proof elaborates, and the declaration's axioms are unchanged. Proof terms may differ.
 
 This covers every dependent declaration, because every reference is checked, not only the renamed constants. Module relocation is checked the same way: σ maps module names, and the module-to-declaration assignment must match σ exactly. For an identity merge, check the complete before and after declaration sets against the intended changes and compare every survivor's canonical digest. Account for each disappearance, including collateral deletions in an otherwise successful build. For a substantive replacement, check the translation at its actual scope, the migrated consumers and their rebuild.
+
+**Ownership and survival.** Use Lean's positive evidence for constructors, recursors, projections, matchers, equation lemmas and other generated components, together with source ownership and ranges. A suffix such as `inst` or `inj`, a namespace prefix or a missing range alone cannot establish parentage. Preserve independently authored definitions and lemmas as separate facts. Leave ambiguous ownership, unresolved syntax or export effects and consumer-relevant attribute differences to judgment.
+
+Before compiling, check the rendered plan against the authored declarations. Each must map to an existing equivalent, move with its contribution intact, or remain explicitly accounted for with verified references. Refuse unexplained survivors, missing declarations and retained names shadowing aliases introduced by the renderer. After elaboration check the full declaration set including generated children and verify constant identities under σ, including the resolution of retained source references. A structural match cannot establish which constant a name reached. Keep the freedom to change proofs described above.
+
+**Withdrawals.** Retain the rendered trial and all diagnostics including warnings, severity, kind and positions in bounded private round evidence. Signal truncation and incomplete evidence. Map trial positions to the failing declaration and intersect its dependencies and changed resolutions with the live migrations. A name printed in a hypothesis alone establishes nothing. Attribute withdrawals as confirmed by isolation, suspected, dependent (identify the predecessor), or precautionary. Bound selective probes to cases where they could save work. Begin with engineering diagnosis and route verified mathematical differences by the existing specialist rules.
+
+Record withdrawals even in rounds that keep edits. Reconsider the affected merge and dependency group when its relevant inputs change. Include the failing declaration's text, resolved identities and digests, relevant attributes, instances and elaboration context, the proposed mapping, applicable decisions, engine and build. Compare with the verified state after retained edits. Do not invalidate on unrelated edits in the same file. If resolution evidence is incomplete, report uncertainty and bound retries. A dependency withdrawal alone does not prove that merge failed.
+
+**Independent experiments.** A build proves elaboration under the dependencies actually available. When removing a transfer experiment, pin its source, imports, foundation and intended restrictions in the existing migration evidence. Preserve private inputs privately. Verify declared import and constant boundaries, including indirect paths, before claiming independent transfer. Reconstruct from the authoritative source in the Laboratory when needed.
 
 Equal statements can have different proofs. When merging, use materially different proof dependencies as leads to independent grounds, reusable methods or constructions. Keep useful alternatives against the survivor. An incidental proof-term difference requires no examination. The tool produces the migration record from the plan, changes, checks and ledger. The person doing the work supplies the consequential judgments and gaps.
 
@@ -612,7 +666,7 @@ Also count mechanical resolutions, grouped decisions, specialist referrals and c
 
 ## 13. Naming
 
-These are conceptual identities. Will settled them on 17 December ([DECISIONS.md](DECISIONS.md#editions-the-mathematical-namespace-and-automatic-migration), decisions 42–67), except where the table says *open*. No environment rename is undertaken here. Commands, services, tools, paths, repositories and infrastructure change only in the later coordinated renaming, where a change is actually warranted.
+These are conceptual identities. Will settled them on 17 December ([DECISIONS.md](DECISIONS.md#editions-the-mathematical-namespace-and-automatic-migration), decisions 42–67), except where the table says *open*. No environment rename is undertaken here. Commands, services, tools, paths, repositories and infrastructure change only in the [coordinated renaming after CE-41](IMPLEMENTATION.md#coordinated-environment-renaming-after-ce-41), where a change is actually warranted.
 
 | Referent | Name |
 | --- | --- |
@@ -622,7 +676,7 @@ These are conceptual identities. Will settled them on 17 December ([DECISIONS.md
 | The adopted body and the maintained research Lean, while they are still two physical bodies | **Foundation** and **corpus**. These are transitional names. They stop naming separate bodies at the unifying edition (§14). |
 | The development environment | **CascadeDev**. *Open:* whether any repository or path should change |
 | Commissions, participants, returns and operational records | **Commissions**. §7 calls it the commission registry. "Registry" is not used as its name, because `VERSIONS.json` is the version registry and the Library keeps a registry of its own. |
-| Experimental and implementation facilities | **Laboratory**, with **ToolBox** and **Bench** as its two tracks. *Open:* confirm which track each name denotes. |
+| Experimental and implementation facilities | **Laboratory**. Track 1 is **ToolBox** and Track 2 is **Bench**. |
 | External literature and its connections to Cascade | **Library** |
 | Particular cases, applications and empirical evidence | **Case Bank** |
 | The website and generated presentations of the mathematics | **Atlas**. Lessons are a feature of the Atlas. The card atlas retires with the cards. |
@@ -797,7 +851,7 @@ Publishing a workspace to `lab/*` is not integration. Such work is examined at s
 - **Supersession.** A later push that leaves a question's evidence unchanged inherits the question's state. A push that changes its evidence supersedes it. Superseded questions are kept and marked, never deleted.
 - **Interruption.** An interrupted job leaves the previous record in place, marked stale.
 - **Concurrency.** Comparisons are against the merge-base and recompute when `main` moves.
-- **No loops.** A dispatched specialist's own output is a revision like any other and passes the same check. A question it answered is never raised again while its evidence is unchanged. A genuinely new question that its revision creates goes to the dispatching commission, not back to the specialist automatically.
+- **No loops.** A dispatched specialist's own output is a revision like any other and passes the same check. A settled question is never raised again while its evidence is unchanged. A challenge to the machinery's premise goes to its owner, normally engineering, under existing authority limits. Keep the requirement visible and suppress repeat dispatch across sessions on unchanged evidence. A dispute or reframing leaves it open until settled or shown inapplicable. A genuinely new question that its revision creates goes to the dispatching commission, not back to the specialist automatically.
 
 **Automatic dispatch, routed by the nature of the question.** When an eligible residual question arises, the session machinery requests a fresh specialist suited to the question's kind, as it already requests the Archivist for preservation. Investigators don't have to remember that any specialist exists.
 
@@ -848,15 +902,17 @@ A hook cannot start a subagent itself. The session makes the dispatch because it
 
 ### Operations and their results
 
-The comparison engine is one of several **callable operations**. The others are environment reconciliation, the deploy plan, the upstream check, the pins check and assembly of candidate evidence (IMPLEMENTATION, the operations commission). Each runs without invoking any specialist, and each is discoverable and callable by any engineering participant, including Will. Repository-side checks are scripts with machine-readable output, run by CI, the server or an agent. An operation becomes a server tool only where it needs server state or authority. Server tools are also reachable through the Cascade Ops connector, so a question such as whether the server and repositories agree needs no commission.
+A completed pass with unresolved blocked work reports `blocked` with kept and blocked counts and refreshes the verified state. Preserve separate incomplete coverage, interruption, failed checks and tool errors. Never infer a clean whole corpus from a scoped result.
+
+CE-38 builds the comparison engine as a callable operation. Apply decision 72 directly to its results. Other operations below illustrate the convention and confer no engineering assignment.
 
 Every operation's result keeps three questions apart:
 
 | Question | Example |
 | --- | --- |
 | **Did the operation run?** | The reconciliation completed, or it could not reach the server. |
-| **What did it establish?** | The deployed server is three commits behind `main`. A check's outcome uses Release rule 1's words: pass, skip on independent grounds, fail, or Owner exception. |
-| **What action is warranted, under whose authority?** | Deploy steps 65 and 60, under the engineering standing approval. |
+| **What did it establish?** | The deployed server is three commits behind `main`. A check passes, skips on independent documented grounds or fails under Release rule 1. |
+| **What action is warranted, under whose authority?** | Only Will may authorize adoption by exception. The failed result stands. |
 
 A reconciliation that finds a discrepancy ran successfully: the discrepancy is its finding. A compatibility trial that establishes incompatibility has done its job even though the build failed. Release rule 1 is unchanged: a required check that could not run is recorded as a failed check, never as a skip. When operations are composed automatically, only a recoverable execution failure is retried. A finding is acted on through the warranted action, never by repeating the examination. Residual questions arise from findings the operation could not settle, with a kind, key and evidence packet.
 
@@ -881,17 +937,17 @@ A Lean or Mathlib change is a change of build input with the mathematical source
 - A demonstrated change to a Cascade commitment follows the ordinary comparison and version rules, even with identical local syntax. In particular, changed evaluation or lost computability defaults to M3 subject to Will’s existing exception authority. Do not propagate that class automatically to all dependents.
 - **Residual questions** required for the toolchain trial follow the same eligibility rules in the engineering session. Report other changes without dispatch.
 
-The upstream watch only emits the event.
+For CE-39 use the weekly Routine 6 detector or a minimal equivalent. Detection emits only the event. It confers no deployment or adoption authority.
 
 ### What the machinery reports about itself
 
 The comparison records and residual questions generate a report for each edition interval and each application (integration, synchronization, edition, toolchain). It shows:
 
 - how many items were settled mechanically;
-- how many needed a model, meaning residual questions dispatched and answered;
-- **for each of those, why it could not be mechanical** (the unresolved reason or the question's kind) and how it was resolved.
+- how many required a model, distinguishing dispatch, return and actual settlement, with pending items visible once per question key;
+- for each, the obstruction, specialist's account of the response and current disposition (open, settled or shown inapplicable).
 
-Recurring pairs of an obstruction resolved the same way are listed as candidate operations for engineering. They are leads, not obligations. To make this possible, a residual question records its kind, and the dispatched specialist's return records how it resolved the question, each from a short, open vocabulary. The report counts items, not tokens, workers or cost. The aim is that the environment gets cheaper to operate as its mathematics is better understood.
+Specialists label their own returns using a short open vocabulary. Include deterministic remedy, judgment-dependent, premise disputed and question reframed. Record independent discovery separately so it can coexist with any response or disposition. Missing labels are unknown. Show recurring challenges and discoveries alongside remedies. Only recurring, settled obstruction–remedy pairs with a reproducible deterministic remedy suggest an operation. Never promote a judgment, dispute, reframing or discovery on frequency alone. These counts are leads, never scores. The report counts items, not tokens, workers or cost. The aim is that the environment gets cheaper to operate as its mathematics is better understood.
 
 ### Responsibilities in edition preparation
 

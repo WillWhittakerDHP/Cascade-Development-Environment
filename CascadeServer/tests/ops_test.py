@@ -27,6 +27,52 @@ def ops(*a):
     return r.returncode, json.loads(r.stdout.strip().splitlines()[-1])
 
 
+# ---- the deploy guard and alerts (Owner, 19 Dec 2026)
+JA = Path(T) / "jobs-active.json"
+GENV = dict(ENV, CASCADE_OPS_JOBS_ACTIVE=str(JA), CASCADE_OPS_DIR=T + "/ops-guard", CASCADE_OPS_ALERTS=T + "/alerts.json")
+
+
+def gops(*a, **env):
+    r = subprocess.run([sys.executable, "-I", str(OPS), *a], capture_output=True, text=True, env=dict(GENV, **env))
+    return r.returncode, json.loads(r.stdout.strip().splitlines()[-1])
+
+
+JA.write_text(json.dumps({"running": 1, "queued": 1, "running_by_class": {"research": 1},
+                          "queued_by_class": {"research": 1}, "jobs": [{"class": "research", "commission": "B070"}]}))
+rc, r = gops("deploy", "x", "e53e24c", "60")
+check(rc != 0 and "deploy guard" in r.get("error", "") and "B070" in r["error"],
+      "guard: a gateway-restarting step is refused while research jobs run, naming their commissions", r)
+rc, r = gops("deploy", "x", "e53e24c")
+check(rc != 0 and "deploy guard" in r.get("error", ""), "guard: all steps (the default) count as restarting", r)
+rc, r = gops("deploy", "x", "e53e24c", "50")
+check(rc == 0, "guard: a step that restarts nothing goes ahead beside research", r)
+rc, r = gops("deploy", "x", "e53e24c", "--when-idle", "60")
+grec = json.loads((Path(T) / "ops-guard" / f"{r['op']}.json").read_text()) if rc == 0 else {}
+check(rc == 0 and r["when_idle"] is True and grec.get("when_idle") is True,
+      "guard: when_idle records the deploy to wait in its own unit", r)
+JA.write_text(json.dumps({"running": 0, "queued": 0, "running_by_class": {}, "queued_by_class": {}, "jobs": []}))
+rc, r = gops("deploy", "x", "e53e24c", "60", CASCADE_OPS_TEST_BUSY="1")
+check(rc != 0 and "one deploy or e2e at a time" in r.get("error", ""), "guard: refused while another deploy runs", r)
+rc, r = gops("deploy", "x", "e53e24c", "60")
+check(rc == 0, "guard: with research idle and nothing else running, the deploy goes ahead", r)
+for bad in (["--force"], ["--interrupt"]):
+    rc, r = gops("deploy", "x", "e53e24c", *bad)
+    check(rc != 0, f"guard: no override option ({bad[0]}) exists over ops", r)
+
+Path(T, "drill.json").write_text(json.dumps({"at": "2020-01-01T00:00:00Z", "ok": False,
+                                             "checks": {"offsite": {"ok": False, "detail": "remote behind"}}}))
+rc, r = gops("alerts", "--write", CASCADE_OPS_TEST_FAILED='["cascade-backup.service"]',
+             CASCADE_OPS_TEST_UNIT=json.dumps({"cascade-backup.service": {"result": "exit-code"}}))
+keys = [x["key"] for x in r.get("alerts", [])]
+check(rc == 0 and "unit-failed:cascade-backup.service" in keys and "drill-failed" in keys,
+      "alerts: a failed unit and a failed drill are reported by key", keys)
+check(json.loads(Path(T, "alerts.json").read_text())["alerts"] == r["alerts"], "alerts --write saves the snapshot")
+Path(T, "drill.json").write_text(json.dumps({"at": "2020-01-01T00:00:00Z", "ok": True, "checks": {}}))
+rc, r = gops("alerts", CASCADE_OPS_TEST_UNIT=json.dumps({"cascade-backup.service": {
+    "result": "success", "last_ended": "Wed 2020-01-01 00:00:00 UTC"}}))
+keys = [x["key"] for x in r.get("alerts", [])]
+check(keys == ["backup-stale", "drill-stale"], "alerts: an old successful backup and an old drill are stale", keys)
+
 # ---- cascade-ops: what it accepts
 rc, r = ops("deploy", "lead-engineer", "e53e24c", "60", "65")
 check(rc == 0 and r["op"].startswith("deploy-") and r["then_e2e"] is True, "deploy of a commit id and steps: recorded, e2e follows", r)
@@ -111,6 +157,35 @@ try:
 except C.Forbidden as e:
     check("ops" in str(e), "a research connection is refused ops", e)
 A.PRINCIPAL.set(C.Principal("t2", "lead-engineer-cloud", ["ops"]))
+# Step selection must be checked before starting an operation on either transport.
+from unittest.mock import AsyncMock, patch
+from cascade_gateway import ops as gateway_ops
+
+for interface, invoke in (("MCP", lambda name: tools[name].fn),
+                          ("Ops MCP", lambda name: A.ops_mcp._tool_manager._tools[name].fn),
+                          ("REST", lambda name: A.REST[name][0])):
+    for name, kwargs, selected in (("ops_deploy", {"commit": "e53e24c"}, ["65", "60"]),
+                                   ("ops_e2e", {}, ["auth", "research"])):
+        fn = invoke(name)
+        prefix = (name[4:], "lead-engineer-cloud", *kwargs.values())
+        for bad in ([], ["--no-e2e"], [""], {}, "60", [None]):
+            with patch.object(gateway_ops, "_ops", new_callable=AsyncMock) as run:
+                try:
+                    asyncio.run(fn(**kwargs, steps=bad))
+                    refused = False
+                except C.GatewayError as exc:
+                    refused = "steps" in str(exc)
+                check(refused and not run.called, f"{interface} {name} refuses {bad!r} before execution")
+        for args, tail in (({}, ()), ({"steps": None}, ()), ({"steps": selected}, tuple(selected))):
+            with patch.object(gateway_ops, "_ops", new_callable=AsyncMock) as run:
+                asyncio.run(fn(**kwargs, **args))
+                run.assert_awaited_once_with(*prefix, *tail, timeout=90)
+                check(True, f"{interface} {name} preserves selection {args}")
+    with patch.object(gateway_ops, "_ops", new_callable=AsyncMock) as run:
+        asyncio.run(invoke("ops_deploy")(commit="e53e24c", steps=["60"], then_e2e=False))
+        run.assert_awaited_once_with("deploy", "lead-engineer-cloud", "e53e24c", "--no-e2e", "60", timeout=90)
+        check(True, f"{interface} explicit then_e2e flag remains independent of steps")
+
 r = asyncio.run(call("ops_deploy", commit="e53e24c", steps=["60"]))
 check(r["op"].startswith("deploy-"), "an ops token deploys through cascade-ops", r)
 check(json.loads((Path(T) / "ops" / f"{r['op']}.json").read_text())["by"] == "lead-engineer-cloud", "the deploy log names the connection")

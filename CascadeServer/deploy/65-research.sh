@@ -12,7 +12,8 @@ python3 -I -c "import yaml" 2>/dev/null || apt-get -y -qq install python3-yaml >
 
 log "code"
 install -d -m 755 "$CASCADE_OPT/research"
-install -m 644 "$SERVER_DIR/research/cascade_research_service.py" "$SERVER_DIR/research/FORMAT.md" "$CASCADE_OPT/research/"
+install -m 644 "$SERVER_DIR/research/cascade_research_service.py" "$SERVER_DIR/research/FORMAT.md" \
+  "$SERVER_DIR/research/commissions_migrate.py" "$CASCADE_OPT/research/"
 
 log "configuration"
 cat > /etc/cascade/research.env.new <<ENV
@@ -24,7 +25,11 @@ CASCADE_RESEARCH_BASE=$CASCADE_MEMORY_BASE
 CASCADE_VERSIONS_JSON=$CASCADE_OPT/src/VERSIONS.json
 CASCADE_RESEARCH_FORMAT=$CASCADE_OPT/research/FORMAT.md
 CASCADE_RESEARCH_ORGANIZATION=1
+CASCADE_FOUNDATIONS_ROOT=$CASCADE_ROOT/shared/foundations
 ENV
+# Commissions in a store of their own (CE-37): only once step 72 has moved them (it creates ACTIVE after verifying).
+CM="${CASCADE_COMMISSIONS_ROOT:-/srv/cascade-commissions}"
+if [ -f "$CM/ACTIVE" ]; then echo "CASCADE_COMMISSIONS_ROOT=$CM" >> /etc/cascade/research.env.new; fi
 mv /etc/cascade/research.env.new /etc/cascade/research.env; chmod 644 /etc/cascade/research.env
 
 log "GitHub key (created once; public half printed for the Owner)"

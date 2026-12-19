@@ -39,23 +39,29 @@ Receipts and release records keep four outcomes distinct:
 
 This applies wherever this runbook says a check "must pass": Routine 1 step 5 (toolchain readiness, including the CascadeLab self-test) and every check in Routine 3. Report each check's outcome in these four words; never summarize a failure as "environmental" without an Owner ruling.
 
+For `ops_deploy` and `ops_e2e`, pass a non-empty list of strings for a selection. Omission or `null` selects the full default run. If no work is needed, make no call. Never pass `[]`. The repaired gateway refuses it, but an older gateway can run everything. Use `then_e2e` separately from deploy step numbers.
+
 Steps, and what triggers each:
 
 | Step | Covers | Run after a change to |
 |---|---|---|
 | 40 | toolchains | `VERSIONS.json` `toolchains` |
 | 45 | Lean Beam (for toolchains without a bundled one) | toolchains, `45-beam.sh` |
+| 46 | Loogle binary | Pinned source, toolchain or staging script changes. Install the toolchain first (40). Check for deferral while research jobs run. |
+| 47 | Loogle index | Only on an authorized `index_build_for` matching the current Mathlib shelf key. Verify the matching binary (46), shelf (52), memory and admission preflight. A pin change alone does not request a build. |
 | 50 | foundation builds | `VERSIONS.json` `cascade.builds`, `foundation_build.py`, `sources/` |
 | 52 | Mathlib shelf | a build naming a new Mathlib revision |
 | 55 | declaration index | any new verified build |
-| 60 | gateway, bank, sandbox, `cascade-job` | `CascadeServer/gateway`, `bank`, `sandbox`, `sbin`, `CascadeLab`, `scripts/` |
+| 60 | gateway, bank, sandbox and commands | Gateway, bank, sandbox, Lab, service config or installed commands (`cascade-job`, `cascade-admin`, `cascade-ops`, `cascade-native-check`). Check `60-services.sh` for affected files. |
 | 65 | research memory | `CascadeServer/research` |
 | 66 | library | `CascadeServer/library` |
 | 67 | lessons | `Lessons/`, `CascadeServer/lessons`; also after an adoption, since lessons are checked against the active release |
 | 68 | digestion pilot memory (second research-service instance, branch pilot/digest-1) | `CascadeServer/research`, when the pilot runs |
-| 70 | backups | `70-backups.sh`, backup layout |
+| 69 | one-time digestion pilot adoption | Only for the Owner-authorized merge and retirement after 65. Check retirement state first. No routine redeploy. |
+| 70 | backups | `sbin/cascade-backup`, backup units, schedule, layout or `70-backups.sh` |
+| 71 | working research editions | Edition list (`deploy/files/editions.txt`), edition setup or unit template. Verify 65 first. Removing a name stops and disables that instance. |
 
-When unsure, `git diff --stat LIVE..NEW` against `/etc/cascade/DEPLOYED_COMMIT` (from `ops_health` or the deploy log) and read each step's header. Run 65 before 60 when the gateway depends on a new memory endpoint.
+Check the full merged diff from the last verified revision of each affected component and read the step scripts. Table order is not execution order. Run 65 before 60 when the gateway depends on a new memory endpoint.
 
 ## Routine 1: Lean or Mathlib publishes a release
 
@@ -110,11 +116,11 @@ Only with a ruling quoted from the Owner. Then:
    - **Stale files reported by specialists**, via a lead, between sweeps: handle them the same way, one module set at a time, and report back to that lead's commission.
    - **Research memory.** Records carry `version_flag`. For records whose cited Lean compiles unchanged on the new release *and* whose declarations' statements are unchanged, add `checked_against` with `research_maintain`, giving that evidence as the reason. List the rest for review.
    - **Instrument contracts (the "meaning question" category for instruments).** In a workspace on the old build, `lab --foundation <old source> contract-review snapshot`; in one on the new build, `lab contract-review snapshot`; publish both under `CascadeLab/contracts/snapshots/`, then `lab contract-review compare OLD NEW --write`. Each instrument flagged `review needed` cites a module, declaration or declaration-type that changed. Don't port or edit it. List each one with its changed items for a judgment (`contract-review clear … --judgment meaning-unchanged|contract-updated`), recorded by whoever reviews it. A passing self-test never clears a flag. `lab freshness` then shows execution and contract state side by side. **Limits:** the script detects changes and guarantees nothing. typeHash covers types, not bodies. Body changes are seen only through module bytes: flagged for cited modules, advisory for modules reached through references. Mathlib changes and anything an instrument relies on without citing are invisible to it.
-   - **Library bridges.** List bridges whose `cascade` pin names the old tag (`library_status`, `library_query`). Rebuilding them needs a library commission, so name them for the Owner rather than rebuilding.
+   - **Library bridges.** List bridges whose `cascade` pin names the old tag (`library_status`, `library_query`). Rebuild them under the move's engineering commission (`library_rebuild`). A bridge whose meaning changed goes to the research as a question, like any meaning question.
    - **Experimental branches** in Cascade that import released mathematics (for example `experimental/book-iii-phase-a`): try building them on the new release in a `port/` workspace and report what breaks.
-   - **Lessons.** Tell the Owner the lesson now teaches an older version. Running `cascade-teacher` is his call.
+   - **Lessons.** Dispatch `cascade-teacher` to bring any lesson that teaches the old version up to date.
    - **Closing the transition.** As each kind of follow-through is finished, remove its line from `cascade.transition.open` (a registry PR); delete the whole block when the list is empty. `--check` refuses an empty list, a transition that doesn't lead to the active release, and a previous release left `adopted` with no transition open. The block never selects anything: `active_release` does.
-   - **Docs.** Run `python3 -I scripts/cascade_versions.py --sync-docs`: it rewrites every live-doc pointer (`LIVE_DOCS` in that script: README, `GUIDANCE/ENVIRONMENT.md`, `CascadeServer/README.md`) from the registry, and `--check` (CI) fails while any disagrees. `--pointers` lists every place the release is stated. Then update the Cascade README table by hand, and open an `owner-action` issue for anything left to the Owner. Never rewrite historical receipts.
+   - **Docs.** Run `python3 -I scripts/cascade_versions.py --sync-docs`: it rewrites every live-doc pointer (`LIVE_DOCS` in that script: README, `GUIDANCE/ENVIRONMENT.md`, `CascadeServer/README.md`) from the registry, and `--check` (CI) fails while any disagrees. `--pointers` lists every place the release is stated. Then update the Cascade README table by hand, Never rewrite historical receipts. Anything unfinished becomes an `engineering` issue; only a decision that is the Owner's (ENGINEERING.md §5) goes to him.
 
 ## Routine 3a: stale workspaces after an adoption (Owner, CE-02 Part B)
 
@@ -133,8 +139,8 @@ Run this after every adoption, under an engineering commission, with the archivi
      - **Retire** completed work whose results are published or recorded, with `workspace_retire`. Its files stay under `.retired`.
      - **Leave as historical** work that must stay reproducible on its original build. Leave the workspace in place and record the label and reason in the disposition table (step 3). There is no server-side label. An `explicit` pin with a historical purpose is the server's own marker.
      - **Commission still active:** the commission is open in `commission_status` or it was opened in the last 48 hours with no stop. Do Examine and Preserve only, leave the workspace alone, and list it for that lead. Migrate it only if the lead agrees.
-     - **Holds a subject revision** (`CascadeMemory/revisions/<name>/` in the workspace): no routine yet carries a revision across a release with its base, unsettled passages and reviews (#455). Do Examine and Preserve only. Leave the workspace in place, whatever its commission's state, and put it on the Owner list with the revision's status as the archivist read it (`memory.py revision status`).
-     - **Unclear** whether the work is continuing, completed or must stay reproducible: put the workspace on the Owner list with a one-line reason. Don't guess.
+     - **Holds a subject revision** (`CascadeMemory/revisions/<name>/` in the workspace): no routine yet carries a revision across a release with its base, unsettled passages and reviews (#455). Do Examine and Preserve only. Leave the workspace in place, whatever its commission's state, and record it in the disposition table with the revision's status as the archivist read it (`memory.py revision status`); CE-39's synchronization carries such revisions forward.
+     - **Unclear** whether the work is continuing, completed or must stay reproducible: find out from the archivist's reading, the commission's returns and the branch history. If it is still unclear, keep it live and record why in the disposition table. Don't guess, and don't hand it to the Owner.
    - **Verify and record.** Use `workspace_list` to confirm the action took effect (`retired_at` set, or the new workspace shows `current_build: true`). Confirm each preserved source with `source_read(source="exp:<commit>", path=...)` and check that its sha256 matches. Add a row to the disposition table.
 3. **Disposition table** in your return, and in `COMMISSIONS/<id>/WORKSPACES.md` on the preservation branch: workspace · commission/owner · flagged items · preserved identity (commit + path, or digest + location) · action · reason · verified.
 4. **Exit.** Every workspace on the reconciled list is migrated, retired or labelled historical, with a reason. The archivist's return is filed. Then propose removing the workspaces line from `cascade.transition.open` (a registry PR).
@@ -142,13 +148,13 @@ Run this after every adoption, under an engineering commission, with the archivi
 ## Routine 4: deploying an environment change
 
 1. `ops_deploy_log` and `ops_health`: what is live, whether a deploy or e2e is running, and whether the last one failed.
-2. Choose the steps from the table above and the merged diff. Check the affected components against logs and served state. A commit marker alone can conceal partial deployment or a changed checkout after failure. If no steps are needed, make no call. Resolve uncertainty before acting. Never pass `[]` (it can request a full deployment). Omit steps only for an explicitly intended full deployment.
+2. Select the steps using the table above. Reconcile the deploy log with served state, since a partial failure can leave the checkout and running services at different revisions. If no steps are needed or the selection is uncertain, stop before calling deploy. Omit steps only for an explicitly intended full deployment.
 3. `ops_deploy(commit, steps)`, then `ops_status` until it is done. e2e follows by default. Report the e2e counts. A failure goes to the PR that caused it, quoted exactly. Fix-forward is a new PR, and you don't roll back yourself.
 4. If `ops` is missing from your connection, say so and stop. The Owner grants it with `cascade-admin connect-code --ops` or a token.
 
 ## Routine 5: the backup drill
 
-Weekly by timer, and on demand with `ops_backup_drill` (then `ops_status`). Run it before any migration that touches data services (steps 65, 66, 67, 70) and after any change to `cascade-backup`. A failing check goes in the report with its detail. Stale archives or a broken off-server copy are engineering to fix. A missing recovery key is the Owner's to add (`/etc/cascade/owner-recovery-recipients`). Testing his offline key is also his.
+Weekly by timer, and on demand with `ops_backup_drill` (then `ops_status`). Run it before any migration that touches data services (steps 65, 66, 67, 70) and after any change to `cascade-backup`. A failing check goes in the report with its detail. Stale archives or a broken off-server copy are engineering to fix. The Owner is not asked to test his key or run any drill (decision of 19 Dec 2026): do not make one a precondition of anything.
 
 ## Routine 6: watching upstream
 
