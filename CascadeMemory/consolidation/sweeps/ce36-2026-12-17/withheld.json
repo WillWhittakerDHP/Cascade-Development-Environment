@@ -1,0 +1,786 @@
+{
+ "files": [
+  {
+   "blob": "11fbcbaf1fc3a58e5160546be502af48b4be7531",
+   "bytes": 4693,
+   "declarations": 1,
+   "holders": [
+    {
+     "blob": "11fbcbaf1fc3a58e5160546be502af48b4be7531",
+     "bytes": 4693,
+     "path": "proof-reuse/Isolated-reuse_choice_count_interval-imports.lean",
+     "workspace": "reuse-blind-chatgpt"
+    }
+   ],
+   "reason": "preregistered blind proof-reuse experiment whose own purpose line says it is never published; withheld because publication could compromise the blinded experiment, and this session cannot establish that it has ended",
+   "sha256": "03d73ec31735e21f9c8c9fda763fabc3e349052a1fd3950fc463132cee57ae29"
+  },
+  {
+   "blob": "64c630672b75cf3b7c329037cd53d2de9c76abb2",
+   "bytes": 894,
+   "declarations": 1,
+   "holders": [
+    {
+     "blob": "64c630672b75cf3b7c329037cd53d2de9c76abb2",
+     "bytes": 894,
+     "path": "proof-reuse/Isolated-witness_join_trial.lean",
+     "workspace": "reuse-blind-chatgpt"
+    }
+   ],
+   "reason": "preregistered blind proof-reuse experiment whose own purpose line says it is never published; withheld because publication could compromise the blinded experiment, and this session cannot establish that it has ended",
+   "sha256": "12b5ec63a8a0118aa6bc63cfc3e0e3e2c11fe5633e2dce5d3d8815556732de81"
+  },
+  {
+   "blob": "225b170941c77e28464b97faf3d2f83125581e63",
+   "bytes": 1411,
+   "declarations": 2,
+   "holders": [
+    {
+     "blob": "225b170941c77e28464b97faf3d2f83125581e63",
+     "bytes": 1411,
+     "path": "reuse/K2b_Revision.lean",
+     "workspace": "reuse-blind"
+    }
+   ],
+   "reason": "preregistered blind proof-reuse experiment whose own purpose line says it is never published; withheld because publication could compromise the blinded experiment, and this session cannot establish that it has ended",
+   "sha256": "137725e863937f6eb335884fadf69ec3931165270a6ec4179bc9587c602aeca7"
+  },
+  {
+   "blob": "f8c0ca0540d555f4b310805bc7111d741640249f",
+   "bytes": 954,
+   "declarations": 1,
+   "holders": [
+    {
+     "blob": "f8c0ca0540d555f4b310805bc7111d741640249f",
+     "bytes": 954,
+     "path": "proof-reuse/Isolated-matching_trial.lean",
+     "workspace": "reuse-blind-chatgpt"
+    }
+   ],
+   "reason": "preregistered blind proof-reuse experiment whose own purpose line says it is never published; withheld because publication could compromise the blinded experiment, and this session cannot establish that it has ended",
+   "sha256": "153115208462c2c7c523258023b6855adb9eab8d97de8f5207cd97565a401f77"
+  },
+  {
+   "blob": "9527cc77c9286ceb9af2edd9621b32bb773f88fd",
+   "bytes": 33763,
+   "declarations": 94,
+   "holders": [
+    {
+     "blob": "9527cc77c9286ceb9af2edd9621b32bb773f88fd",
+     "bytes": 33763,
+     "path": "proof-reuse/Goal-Organization-Lift.lean",
+     "workspace": "reuse-blind-chatgpt"
+    }
+   ],
+   "reason": "preregistered blind proof-reuse experiment whose own purpose line says it is never published; withheld because publication could compromise the blinded experiment, and this session cannot establish that it has ended",
+   "sha256": "16a10d5fdf57e8a8fdc7bde3e1fdf8f44601caef830478158949bbb64ead0f67"
+  },
+  {
+   "blob": "d3e0d6e15532676a47b93a222c7cf35e4dfbc909",
+   "bytes": 845,
+   "declarations": 1,
+   "holders": [
+    {
+     "blob": "d3e0d6e15532676a47b93a222c7cf35e4dfbc909",
+     "bytes": 845,
+     "path": "reuse/K8_Evidence.lean",
+     "workspace": "reuse-blind"
+    }
+   ],
+   "reason": "preregistered blind proof-reuse experiment whose own purpose line says it is never published; withheld because publication could compromise the blinded experiment, and this session cannot establish that it has ended",
+   "sha256": "1faad8183acd9955051e22480ab7f2d9496fe04b0c05fed11dea1335b49da369"
+  },
+  {
+   "blob": "149e092f743976924aa7d9d4aea28f6525fad630",
+   "bytes": 8191,
+   "declarations": 14,
+   "holders": [
+    {
+     "blob": "149e092f743976924aa7d9d4aea28f6525fad630",
+     "bytes": 8191,
+     "path": "proof-reuse/Goal-Inquiry-Evidence.lean",
+     "workspace": "reuse-blind-chatgpt"
+    }
+   ],
+   "reason": "preregistered blind proof-reuse experiment whose own purpose line says it is never published; withheld because publication could compromise the blinded experiment, and this session cannot establish that it has ended",
+   "sha256": "24b75f3dd13ff659ac58507e6a3bf1e0188c8563643dc8d47b5e0bc7a53c120a"
+  },
+  {
+   "blob": "22380a18aa963583c6c29eb44871d43182a8d934",
+   "bytes": 1344,
+   "declarations": 4,
+   "holders": [
+    {
+     "blob": "22380a18aa963583c6c29eb44871d43182a8d934",
+     "bytes": 1344,
+     "path": "reuse/K5_DescriptionCount.lean",
+     "workspace": "reuse-blind"
+    }
+   ],
+   "reason": "preregistered blind proof-reuse experiment whose own purpose line says it is never published; withheld because publication could compromise the blinded experiment, and this session cannot establish that it has ended",
+   "sha256": "26c408695bf1db099f5e52eff3f808f02a8ad11fdf72a0702dad08787b15b64d"
+  },
+  {
+   "blob": "1acb4a1adc08772d7994b21e7c44e3903318f20e",
+   "bytes": 1401,
+   "declarations": 1,
+   "holders": [
+    {
+     "blob": "1acb4a1adc08772d7994b21e7c44e3903318f20e",
+     "bytes": 1401,
+     "path": "proof-reuse/Isolated-accept_forgets_trial.lean",
+     "workspace": "reuse-blind-chatgpt"
+    }
+   ],
+   "reason": "preregistered blind proof-reuse experiment whose own purpose line says it is never published; withheld because publication could compromise the blinded experiment, and this session cannot establish that it has ended",
+   "sha256": "2b79300151d4ce4e67500fb3700ddf86ff7bb29ef3f3be3848fd439a2210be37"
+  },
+  {
+   "blob": "0bc547f59bd96203b05046822237fe7a55ce45e7",
+   "bytes": 1231,
+   "declarations": 1,
+   "holders": [
+    {
+     "blob": "0bc547f59bd96203b05046822237fe7a55ce45e7",
+     "bytes": 1231,
+     "path": "proof-reuse/Isolated-append_answer_trial.lean",
+     "workspace": "reuse-blind-chatgpt"
+    }
+   ],
+   "reason": "preregistered blind proof-reuse experiment whose own purpose line says it is never published; withheld because publication could compromise the blinded experiment, and this session cannot establish that it has ended",
+   "sha256": "2c9da50f139a4b20d89167c509d91bcf01fc70a36b239aa774bc638d31910dbe"
+  },
+  {
+   "blob": "4dee8752d4320bd65bcb5f446a29509d81c46702",
+   "bytes": 14997,
+   "declarations": 26,
+   "holders": [
+    {
+     "blob": "4dee8752d4320bd65bcb5f446a29509d81c46702",
+     "bytes": 14997,
+     "path": "proof-reuse/Goal-Reduce-Context.lean",
+     "workspace": "reuse-blind-chatgpt"
+    }
+   ],
+   "reason": "preregistered blind proof-reuse experiment whose own purpose line says it is never published; withheld because publication could compromise the blinded experiment, and this session cannot establish that it has ended",
+   "sha256": "307a20f833a7cd25e1051b49a92d0a192ebf40900efb2e19d5b29c1824e5de59"
+  },
+  {
+   "blob": "f8881e5942a3c1cd58ee6a4b272a269481ea36c9",
+   "bytes": 4230,
+   "declarations": 7,
+   "holders": [
+    {
+     "blob": "f8881e5942a3c1cd58ee6a4b272a269481ea36c9",
+     "bytes": 4230,
+     "path": "proof-reuse/Trial1.lean",
+     "workspace": "reuse-blind-chatgpt"
+    }
+   ],
+   "reason": "preregistered blind proof-reuse experiment whose own purpose line says it is never published; withheld because publication could compromise the blinded experiment, and this session cannot establish that it has ended",
+   "sha256": "3120190c6be5026cb6e970bc767c262e0a5aac7c473c11d5601eccf120004a7d"
+  },
+  {
+   "blob": "cb5f7d29a645fb7eea05b72b4368b7f5387dfa3c",
+   "bytes": 1740,
+   "declarations": 2,
+   "holders": [
+    {
+     "blob": "cb5f7d29a645fb7eea05b72b4368b7f5387dfa3c",
+     "bytes": 1740,
+     "path": "reuse/T2_Sufficiency.lean",
+     "workspace": "reuse-blind"
+    }
+   ],
+   "reason": "preregistered blind proof-reuse experiment whose own purpose line says it is never published; withheld because publication could compromise the blinded experiment, and this session cannot establish that it has ended",
+   "sha256": "455f52316678d00ad89c9df42f98b177d3d0fc57fc147c9f774b6fa31c82c08f"
+  },
+  {
+   "blob": "d08f39fd2ca06362cd5e4f15d53b38993b4f636d",
+   "bytes": 14490,
+   "declarations": 21,
+   "holders": [
+    {
+     "blob": "d08f39fd2ca06362cd5e4f15d53b38993b4f636d",
+     "bytes": 14490,
+     "path": "proof-reuse/Goal-Cascade-Sufficiency.lean",
+     "workspace": "reuse-blind-chatgpt"
+    }
+   ],
+   "reason": "preregistered blind proof-reuse experiment whose own purpose line says it is never published; withheld because publication could compromise the blinded experiment, and this session cannot establish that it has ended",
+   "sha256": "4b3ffd03e83084eed570ca7464d8a15280337a0c4d2912ba2fd1bcaf1e5a35d4"
+  },
+  {
+   "blob": "6e27976d17800d89c69cb79905effbc173eafae8",
+   "bytes": 5207,
+   "declarations": 7,
+   "holders": [
+    {
+     "blob": "6e27976d17800d89c69cb79905effbc173eafae8",
+     "bytes": 5207,
+     "path": "proof-reuse/Trial2.lean",
+     "workspace": "reuse-blind-chatgpt"
+    }
+   ],
+   "reason": "preregistered blind proof-reuse experiment whose own purpose line says it is never published; withheld because publication could compromise the blinded experiment, and this session cannot establish that it has ended",
+   "sha256": "56c297f1bca6ebedf80d877368d567c5029cd8f69c81a4c0cc927f5699d3e6f7"
+  },
+  {
+   "blob": "370efd08b5b9916b853caa90768e94f8319e8bdd",
+   "bytes": 26428,
+   "declarations": 51,
+   "holders": [
+    {
+     "blob": "370efd08b5b9916b853caa90768e94f8319e8bdd",
+     "bytes": 26428,
+     "path": "proof-reuse/Goal-Form-Ops-Alternatives.lean",
+     "workspace": "reuse-blind-chatgpt"
+    }
+   ],
+   "reason": "preregistered blind proof-reuse experiment whose own purpose line says it is never published; withheld because publication could compromise the blinded experiment, and this session cannot establish that it has ended",
+   "sha256": "5a3ee306ce2e81413242567c0349de00881439c08a662164d93374cae27acc40"
+  },
+  {
+   "blob": "5ba248087ca594696be3321f27dc2784fc57c55b",
+   "bytes": 964,
+   "declarations": 1,
+   "holders": [
+    {
+     "blob": "5ba248087ca594696be3321f27dc2784fc57c55b",
+     "bytes": 964,
+     "path": "proof-reuse/Isolated-same_witness_trial.lean",
+     "workspace": "reuse-blind-chatgpt"
+    }
+   ],
+   "reason": "preregistered blind proof-reuse experiment whose own purpose line says it is never published; withheld because publication could compromise the blinded experiment, and this session cannot establish that it has ended",
+   "sha256": "5c651b2c9e8340a81f01b29f3a0e85cabee64a81bb33a084338e1e4f7af6297c"
+  },
+  {
+   "blob": "02c5e6a4d0cd0b2cd6ca4e531f976713bb8394da",
+   "bytes": 37691,
+   "declarations": 60,
+   "holders": [
+    {
+     "blob": "02c5e6a4d0cd0b2cd6ca4e531f976713bb8394da",
+     "bytes": 37691,
+     "path": "proof-reuse/Goal-Cascade-Standin-Presence.lean",
+     "workspace": "reuse-blind-chatgpt"
+    }
+   ],
+   "reason": "preregistered blind proof-reuse experiment whose own purpose line says it is never published; withheld because publication could compromise the blinded experiment, and this session cannot establish that it has ended",
+   "sha256": "5d983874bbf81846ee24d4e64f00ac7624c3180a05a955d40e3012972571a2cd"
+  },
+  {
+   "blob": "62db8fbc58af576b2dba0e9519f89692b2d7f14c",
+   "bytes": 1022,
+   "declarations": 1,
+   "holders": [
+    {
+     "blob": "62db8fbc58af576b2dba0e9519f89692b2d7f14c",
+     "bytes": 1022,
+     "path": "proof-reuse/Isolated-empty_join_trial.lean",
+     "workspace": "reuse-blind-chatgpt"
+    }
+   ],
+   "reason": "preregistered blind proof-reuse experiment whose own purpose line says it is never published; withheld because publication could compromise the blinded experiment, and this session cannot establish that it has ended",
+   "sha256": "6da807d9d905cb5c69161426dc7f5d6c56b6509382d9f6d29d505c550ddd2582"
+  },
+  {
+   "blob": "765a69e846cc8a9bb212df83c8429493824c5d65",
+   "bytes": 5323,
+   "declarations": 3,
+   "holders": [
+    {
+     "blob": "765a69e846cc8a9bb212df83c8429493824c5d65",
+     "bytes": 5323,
+     "path": "proof-reuse/Trial3.lean",
+     "workspace": "reuse-blind-chatgpt"
+    }
+   ],
+   "reason": "preregistered blind proof-reuse experiment whose own purpose line says it is never published; withheld because publication could compromise the blinded experiment, and this session cannot establish that it has ended",
+   "sha256": "717148966714f2880279acc86d5cfc0941e4f7e3867909673ba84018ea8f146f"
+  },
+  {
+   "blob": "c589948749967f54eac5f77eb2a7131ba56e9902",
+   "bytes": 4235,
+   "declarations": 5,
+   "holders": [
+    {
+     "blob": "c589948749967f54eac5f77eb2a7131ba56e9902",
+     "bytes": 4235,
+     "path": "r6/Reviewer5Check.lean",
+     "workspace": "ce11-banker13-r6"
+    }
+   ],
+   "reason": "embeds the stored and draft text of bank case CB-20261209-fb9f2b: the bank's own data stays in the bank's store",
+   "sha256": "73f47acb44caa9f0550afbd0d5f8d66b7b7571db07a4181039938a0aa088faaa"
+  },
+  {
+   "blob": "921fd7a08537ff17957637bb94a698b25e2f82df",
+   "bytes": 17430,
+   "declarations": 35,
+   "holders": [
+    {
+     "blob": "921fd7a08537ff17957637bb94a698b25e2f82df",
+     "bytes": 17430,
+     "path": "proof-reuse/Goal-Cascade-Language-Identifications.lean",
+     "workspace": "reuse-blind-chatgpt"
+    }
+   ],
+   "reason": "preregistered blind proof-reuse experiment whose own purpose line says it is never published; withheld because publication could compromise the blinded experiment, and this session cannot establish that it has ended",
+   "sha256": "73f782a502b0d77ae41a0698197c5707356d36345ece7cf79af42fa01ca4f7ef"
+  },
+  {
+   "blob": "293d1a8d34dd7c30fc104ed74de13aa682dba821",
+   "bytes": 928,
+   "declarations": 1,
+   "holders": [
+    {
+     "blob": "293d1a8d34dd7c30fc104ed74de13aa682dba821",
+     "bytes": 928,
+     "path": "proof-reuse/Isolated-witness_join_trial-imports.lean",
+     "workspace": "reuse-blind-chatgpt"
+    }
+   ],
+   "reason": "preregistered blind proof-reuse experiment whose own purpose line says it is never published; withheld because publication could compromise the blinded experiment, and this session cannot establish that it has ended",
+   "sha256": "7620a9dbef77408733889745a7e0e2e901d5d77577aabdaaaa7510a8276524e8"
+  },
+  {
+   "blob": "30c41f08e79cdbbe3fda6b949847641997c09f36",
+   "bytes": 1011,
+   "declarations": 1,
+   "holders": [
+    {
+     "blob": "30c41f08e79cdbbe3fda6b949847641997c09f36",
+     "bytes": 1011,
+     "path": "proof-reuse/Isolated-ctx_trial.lean",
+     "workspace": "reuse-blind-chatgpt"
+    }
+   ],
+   "reason": "preregistered blind proof-reuse experiment whose own purpose line says it is never published; withheld because publication could compromise the blinded experiment, and this session cannot establish that it has ended",
+   "sha256": "76b8b664c8cba03ebbace6e2a40c212a153b9ba271186930b04210d86f895925"
+  },
+  {
+   "blob": "4069c9becda78c0600c9f74a95cc083883416faa",
+   "bytes": 1221,
+   "declarations": 1,
+   "holders": [
+    {
+     "blob": "4069c9becda78c0600c9f74a95cc083883416faa",
+     "bytes": 1221,
+     "path": "proof-reuse/Isolated-survivors_point_trial.lean",
+     "workspace": "reuse-blind-chatgpt"
+    }
+   ],
+   "reason": "preregistered blind proof-reuse experiment whose own purpose line says it is never published; withheld because publication could compromise the blinded experiment, and this session cannot establish that it has ended",
+   "sha256": "77a6e1eaa9d67a1ec378a7ae9709818b680c6275de961416afa6176e00df22e3"
+  },
+  {
+   "blob": "547c9b3b9c58be737d68de23ef0be837a2f38fa2",
+   "bytes": 8423,
+   "declarations": 18,
+   "holders": [
+    {
+     "blob": "547c9b3b9c58be737d68de23ef0be837a2f38fa2",
+     "bytes": 8423,
+     "path": "proof-reuse/Goal-Organization-Language-Occurrence.lean",
+     "workspace": "reuse-blind-chatgpt"
+    }
+   ],
+   "reason": "preregistered blind proof-reuse experiment whose own purpose line says it is never published; withheld because publication could compromise the blinded experiment, and this session cannot establish that it has ended",
+   "sha256": "78592a5c01b29d187a81fe7256f6993c612c9146f0df23e582611a3fd2c5954b"
+  },
+  {
+   "blob": "ddd2296319565a83649b13a48b4177f64918da90",
+   "bytes": 5123,
+   "declarations": 8,
+   "holders": [
+    {
+     "blob": "ddd2296319565a83649b13a48b4177f64918da90",
+     "bytes": 5123,
+     "path": "proof-reuse/Trial1-fixed.lean",
+     "workspace": "reuse-blind-chatgpt"
+    }
+   ],
+   "reason": "preregistered blind proof-reuse experiment whose own purpose line says it is never published; withheld because publication could compromise the blinded experiment, and this session cannot establish that it has ended",
+   "sha256": "79312134789e8cf9886593379ee75931fd04eacbceec0cd526777976c6affc33"
+  },
+  {
+   "blob": "e83fee729f2cd28803252c0a838080d61c34b00e",
+   "bytes": 908,
+   "declarations": 1,
+   "holders": [
+    {
+     "blob": "e83fee729f2cd28803252c0a838080d61c34b00e",
+     "bytes": 908,
+     "path": "proof-reuse/Isolated-mixed_trial.lean",
+     "workspace": "reuse-blind-chatgpt"
+    }
+   ],
+   "reason": "preregistered blind proof-reuse experiment whose own purpose line says it is never published; withheld because publication could compromise the blinded experiment, and this session cannot establish that it has ended",
+   "sha256": "7fa2ec7681ec5e9d67b500402c9036a927c996792d17e2b86faee143bc2b344b"
+  },
+  {
+   "blob": "aee31f197e34f45c33aac771430f1350324eb12e",
+   "bytes": 8227,
+   "declarations": 9,
+   "holders": [
+    {
+     "blob": "aee31f197e34f45c33aac771430f1350324eb12e",
+     "bytes": 8227,
+     "path": "COMMISSIONS/CE-11/banker15/SplitHash.lean",
+     "workspace": "bank-curate-ce11-b15"
+    }
+   ],
+   "reason": "embeds the full text of four bank cases (CP03-C3-017, CP03-C3-022, CP02-H1-016, CP03-R7-017): the bank's own data stays in the bank's store",
+   "sha256": "8861c9608484298044e01fdd932f065245a79e4bdb0f658fd47db91897b3eb57"
+  },
+  {
+   "blob": "99b28e0ca508818939f3c839573a7adaa1e4430b",
+   "bytes": 9216,
+   "declarations": 9,
+   "holders": [
+    {
+     "blob": "99b28e0ca508818939f3c839573a7adaa1e4430b",
+     "bytes": 9216,
+     "path": "proof-reuse/Goal-Combined-Request.lean",
+     "workspace": "reuse-blind-chatgpt"
+    }
+   ],
+   "reason": "preregistered blind proof-reuse experiment whose own purpose line says it is never published; withheld because publication could compromise the blinded experiment, and this session cannot establish that it has ended",
+   "sha256": "8aa1c49a3bf08c0a48ce95505e65d39a9377bf2c2349d4d6a1d8830a05c37369"
+  },
+  {
+   "blob": "dcb5a81c4863bce00039480970d73e0eb1933443",
+   "bytes": 1201,
+   "declarations": 1,
+   "holders": [
+    {
+     "blob": "dcb5a81c4863bce00039480970d73e0eb1933443",
+     "bytes": 1201,
+     "path": "proof-reuse/Isolated-semantic_trial.lean",
+     "workspace": "reuse-blind-chatgpt"
+    }
+   ],
+   "reason": "preregistered blind proof-reuse experiment whose own purpose line says it is never published; withheld because publication could compromise the blinded experiment, and this session cannot establish that it has ended",
+   "sha256": "8e3210a93c3afaf7d8cfc7c84ca6a22c7c0d765a2d84c6050235e7165514988b"
+  },
+  {
+   "blob": "803f1008a6f7013ae4bce31fc7b6567870f467b6",
+   "bytes": 6090,
+   "declarations": 3,
+   "holders": [
+    {
+     "blob": "803f1008a6f7013ae4bce31fc7b6567870f467b6",
+     "bytes": 6090,
+     "path": "proof-reuse/Goal-Cascade-Reference-Locality.lean",
+     "workspace": "reuse-blind-chatgpt"
+    }
+   ],
+   "reason": "preregistered blind proof-reuse experiment whose own purpose line says it is never published; withheld because publication could compromise the blinded experiment, and this session cannot establish that it has ended",
+   "sha256": "8e3ced9f1ecfa3ed35fe357819f865cad31629f1d9eb08de1fbccc91a46877f8"
+  },
+  {
+   "blob": "d1beba1419c191b0ca8c93c77e862d2ac57bfaa1",
+   "bytes": 1100,
+   "declarations": 1,
+   "holders": [
+    {
+     "blob": "d1beba1419c191b0ca8c93c77e862d2ac57bfaa1",
+     "bytes": 1100,
+     "path": "proof-reuse/Isolated-reuse_exact_functional.lean",
+     "workspace": "reuse-blind-chatgpt"
+    }
+   ],
+   "reason": "preregistered blind proof-reuse experiment whose own purpose line says it is never published; withheld because publication could compromise the blinded experiment, and this session cannot establish that it has ended",
+   "sha256": "90368be9cd918949f434f4927f63fffbe1d18d34aaac694c1255a1e6c1f2eb59"
+  },
+  {
+   "blob": "36d446c9c7932007bfd724e3cf5c6a7019f0203a",
+   "bytes": 35213,
+   "declarations": 71,
+   "holders": [
+    {
+     "blob": "36d446c9c7932007bfd724e3cf5c6a7019f0203a",
+     "bytes": 35213,
+     "path": "proof-reuse/Goal-Ops-Direct.lean",
+     "workspace": "reuse-blind-chatgpt"
+    }
+   ],
+   "reason": "preregistered blind proof-reuse experiment whose own purpose line says it is never published; withheld because publication could compromise the blinded experiment, and this session cannot establish that it has ended",
+   "sha256": "94865c2da80687f4d3fee92eedb60d4b822772dc42e1dc52ce0790bacfe35bbb"
+  },
+  {
+   "blob": "957447f6772ea3409de7ea51747e1edecce7c81d",
+   "bytes": 1308,
+   "declarations": 1,
+   "holders": [
+    {
+     "blob": "957447f6772ea3409de7ea51747e1edecce7c81d",
+     "bytes": 1308,
+     "path": "proof-reuse/Isolated-exact_functional_trial.lean",
+     "workspace": "reuse-blind-chatgpt"
+    }
+   ],
+   "reason": "preregistered blind proof-reuse experiment whose own purpose line says it is never published; withheld because publication could compromise the blinded experiment, and this session cannot establish that it has ended",
+   "sha256": "988ef0ebdb4152e8f0b4c7cc37a810e968b94af0c11d0658244c9ba80d2ed6a1"
+  },
+  {
+   "blob": "85667be55e6a2931341b38533400485be1b37fee",
+   "bytes": 18610,
+   "declarations": 26,
+   "holders": [
+    {
+     "blob": "85667be55e6a2931341b38533400485be1b37fee",
+     "bytes": 18610,
+     "path": "proof-reuse/Goal-Cascade-Language-LeafClaims.lean",
+     "workspace": "reuse-blind-chatgpt"
+    }
+   ],
+   "reason": "preregistered blind proof-reuse experiment whose own purpose line says it is never published; withheld because publication could compromise the blinded experiment, and this session cannot establish that it has ended",
+   "sha256": "98fad1560f023ed3b32cc087e76155e9aaa3b3bd9040e39adc61de3ed855c444"
+  },
+  {
+   "blob": "7d003b5553bc07e9f76f7fb4b994d8b76960140a",
+   "bytes": 1128,
+   "declarations": 1,
+   "holders": [
+    {
+     "blob": "7d003b5553bc07e9f76f7fb4b994d8b76960140a",
+     "bytes": 1128,
+     "path": "reuse/T1_LeafClaims.lean",
+     "workspace": "reuse-blind"
+    }
+   ],
+   "reason": "preregistered blind proof-reuse experiment whose own purpose line says it is never published; withheld because publication could compromise the blinded experiment, and this session cannot establish that it has ended",
+   "sha256": "a146b129d6645018bdc4aebe2b7731119cb0ce3a8a3bd059bada1f6e4c1d3394"
+  },
+  {
+   "blob": "d70fb5729a2d66dd8d6ef554399766dcc0972ae8",
+   "bytes": 1402,
+   "declarations": 4,
+   "holders": [
+    {
+     "blob": "d70fb5729a2d66dd8d6ef554399766dcc0972ae8",
+     "bytes": 1402,
+     "path": "reuse/Probe_steps.lean",
+     "workspace": "reuse-blind"
+    }
+   ],
+   "reason": "preregistered blind proof-reuse experiment whose own purpose line says it is never published; withheld because publication could compromise the blinded experiment, and this session cannot establish that it has ended",
+   "sha256": "b0bd47b654e5128c34c99837ab8e4565546ea5005daae9a31698f8eccffe17d0"
+  },
+  {
+   "blob": "4c3d786e75287e62b565aeed06171fdfc59bf75c",
+   "bytes": 5220,
+   "declarations": 7,
+   "holders": [
+    {
+     "blob": "4c3d786e75287e62b565aeed06171fdfc59bf75c",
+     "bytes": 5220,
+     "path": "proof-reuse/Trial2-fixed.lean",
+     "workspace": "reuse-blind-chatgpt"
+    }
+   ],
+   "reason": "preregistered blind proof-reuse experiment whose own purpose line says it is never published; withheld because publication could compromise the blinded experiment, and this session cannot establish that it has ended",
+   "sha256": "b2999ac3f70fbf9edb7fa4c1ba315a2bed07a8c0c7f5fb18373b14c40b54a78f"
+  },
+  {
+   "blob": "8a4ac37261ebde529364205f297ad25e53e06378",
+   "bytes": 1037,
+   "declarations": 1,
+   "holders": [
+    {
+     "blob": "8a4ac37261ebde529364205f297ad25e53e06378",
+     "bytes": 1037,
+     "path": "proof-reuse/Isolated-ctx_trial-imports.lean",
+     "workspace": "reuse-blind-chatgpt"
+    }
+   ],
+   "reason": "preregistered blind proof-reuse experiment whose own purpose line says it is never published; withheld because publication could compromise the blinded experiment, and this session cannot establish that it has ended",
+   "sha256": "b3b88af51fee0286b16d225756d54bcab07256d5ff10abef9395376655048071"
+  },
+  {
+   "blob": "0e0608a8ca1bb3db6b116831b18dadfca1c885ed",
+   "bytes": 25595,
+   "declarations": 38,
+   "holders": [
+    {
+     "blob": "0e0608a8ca1bb3db6b116831b18dadfca1c885ed",
+     "bytes": 25595,
+     "path": "proof-reuse/Goal-Cascade-DescriptionCount.lean",
+     "workspace": "reuse-blind-chatgpt"
+    }
+   ],
+   "reason": "preregistered blind proof-reuse experiment whose own purpose line says it is never published; withheld because publication could compromise the blinded experiment, and this session cannot establish that it has ended",
+   "sha256": "bba4c4856a1bec8effe707243b98a4d30a1d31b0fe5f661c42f4145a3ccad352"
+  },
+  {
+   "blob": "ac4020bc004694cfce984fa60625950e498d9c62",
+   "bytes": 1716,
+   "declarations": 2,
+   "holders": [
+    {
+     "blob": "ac4020bc004694cfce984fa60625950e498d9c62",
+     "bytes": 1716,
+     "path": "reuse/K2_Revision.lean",
+     "workspace": "reuse-blind"
+    }
+   ],
+   "reason": "preregistered blind proof-reuse experiment whose own purpose line says it is never published; withheld because publication could compromise the blinded experiment, and this session cannot establish that it has ended",
+   "sha256": "c1af384fd643c3fefa6b1b48ab08af8fa10f4cef003749fd1a0409d87b035913"
+  },
+  {
+   "blob": "c560fe435e93f94145b0e5ef35375f2b3107237b",
+   "bytes": 8996,
+   "declarations": 15,
+   "holders": [
+    {
+     "blob": "c560fe435e93f94145b0e5ef35375f2b3107237b",
+     "bytes": 8996,
+     "path": "proof-reuse/Goal-Inquiry-Revision.lean",
+     "workspace": "reuse-blind-chatgpt"
+    }
+   ],
+   "reason": "preregistered blind proof-reuse experiment whose own purpose line says it is never published; withheld because publication could compromise the blinded experiment, and this session cannot establish that it has ended",
+   "sha256": "cc6ee6c7d82133dc79b78b2b2ada2d60263b0776726611d444d51a757ce33a4d"
+  },
+  {
+   "blob": "b3ec931c74e32c9217358003f4f497c9f7d473e8",
+   "bytes": 1004,
+   "declarations": 3,
+   "holders": [
+    {
+     "blob": "b3ec931c74e32c9217358003f4f497c9f7d473e8",
+     "bytes": 1004,
+     "path": "reuse/T_probe_exact.lean",
+     "workspace": "reuse-blind"
+    }
+   ],
+   "reason": "preregistered blind proof-reuse experiment whose own purpose line says it is never published; withheld because publication could compromise the blinded experiment, and this session cannot establish that it has ended",
+   "sha256": "d3adedbb5b131fa72d667a93e1de7a228f80ef9db2fe347ed99848cc62e4e3d7"
+  },
+  {
+   "blob": "de0e4c54b3665a3539e7bd00b522161cf33ee0aa",
+   "bytes": 39131,
+   "declarations": 76,
+   "holders": [
+    {
+     "blob": "de0e4c54b3665a3539e7bd00b522161cf33ee0aa",
+     "bytes": 39131,
+     "path": "proof-reuse/Goal-Cascade-Assembly.lean",
+     "workspace": "reuse-blind-chatgpt"
+    }
+   ],
+   "reason": "preregistered blind proof-reuse experiment whose own purpose line says it is never published; withheld because publication could compromise the blinded experiment, and this session cannot establish that it has ended",
+   "sha256": "d6889b1f408edf4a499633732ec71e97065cbeefc6b3bbaa9a204c5ba0979e75"
+  },
+  {
+   "blob": "e2319fd4995e66592bbf87544bf40102b72ca951",
+   "bytes": 1208,
+   "declarations": 1,
+   "holders": [
+    {
+     "blob": "e2319fd4995e66592bbf87544bf40102b72ca951",
+     "bytes": 1208,
+     "path": "proof-reuse/Isolated-exists_image_trial.lean",
+     "workspace": "reuse-blind-chatgpt"
+    }
+   ],
+   "reason": "preregistered blind proof-reuse experiment whose own purpose line says it is never published; withheld because publication could compromise the blinded experiment, and this session cannot establish that it has ended",
+   "sha256": "dd0ccd65de54bf9752540848bf4fc340cf0e90301dbba058549125404f006eb6"
+  },
+  {
+   "blob": "9c0794bb5b0d5c58cff4597037da08e511427fd1",
+   "bytes": 11235,
+   "declarations": 22,
+   "holders": [
+    {
+     "blob": "9c0794bb5b0d5c58cff4597037da08e511427fd1",
+     "bytes": 11235,
+     "path": "proof-reuse/Goal-Cascade-Exact.lean",
+     "workspace": "reuse-blind-chatgpt"
+    }
+   ],
+   "reason": "preregistered blind proof-reuse experiment whose own purpose line says it is never published; withheld because publication could compromise the blinded experiment, and this session cannot establish that it has ended",
+   "sha256": "e8301c7918342d18de2d89bae036d5a7f33c912c9b8d7dc8ea39b9ba476d8229"
+  },
+  {
+   "blob": "4ed444f82b125783b6b1bb66043b0d3b223f6a91",
+   "bytes": 1078,
+   "declarations": 1,
+   "holders": [
+    {
+     "blob": "4ed444f82b125783b6b1bb66043b0d3b223f6a91",
+     "bytes": 1078,
+     "path": "proof-reuse/Isolated-reuse_exact_functional-imports.lean",
+     "workspace": "reuse-blind-chatgpt"
+    }
+   ],
+   "reason": "preregistered blind proof-reuse experiment whose own purpose line says it is never published; withheld because publication could compromise the blinded experiment, and this session cannot establish that it has ended",
+   "sha256": "ea8bdaea94db9ab28a01be9185aef7f558ac54ff54be92c4077cfdda28658a3b"
+  },
+  {
+   "blob": "89c688a591321e5650556f01960ccdfc87b9655d",
+   "bytes": 4639,
+   "declarations": 1,
+   "holders": [
+    {
+     "blob": "89c688a591321e5650556f01960ccdfc87b9655d",
+     "bytes": 4639,
+     "path": "proof-reuse/Isolated-reuse_choice_count_interval.lean",
+     "workspace": "reuse-blind-chatgpt"
+    }
+   ],
+   "reason": "preregistered blind proof-reuse experiment whose own purpose line says it is never published; withheld because publication could compromise the blinded experiment, and this session cannot establish that it has ended",
+   "sha256": "ea9800e9d31a676b26be926b50e9b73a9783fd7c55bd8c1a90c037d8ae24a48c"
+  },
+  {
+   "blob": "c1a17ba521f827efa3d08d8550fc1c3117614dbd",
+   "bytes": 14290,
+   "declarations": 21,
+   "holders": [
+    {
+     "blob": "c1a17ba521f827efa3d08d8550fc1c3117614dbd",
+     "bytes": 14290,
+     "path": "proof-reuse/Goal2-Cascade-Sufficiency.lean",
+     "workspace": "reuse-blind-chatgpt"
+    }
+   ],
+   "reason": "preregistered blind proof-reuse experiment whose own purpose line says it is never published; withheld because publication could compromise the blinded experiment, and this session cannot establish that it has ended",
+   "sha256": "ed1403c53a6a25107c86b242605f069277577c1e5a5962f07999e6bdd9004142"
+  },
+  {
+   "blob": "95c82c8630f3c66251f2bd16181b0212d81cbbaa",
+   "bytes": 1174,
+   "declarations": 2,
+   "holders": [
+    {
+     "blob": "95c82c8630f3c66251f2bd16181b0212d81cbbaa",
+     "bytes": 1174,
+     "path": "reuse/K5b_ExactFunctional.lean",
+     "workspace": "reuse-blind"
+    }
+   ],
+   "reason": "preregistered blind proof-reuse experiment whose own purpose line says it is never published; withheld because publication could compromise the blinded experiment, and this session cannot establish that it has ended",
+   "sha256": "efb0f1b2758f33e39888d2707920fd078219549de000d50ee01c32e0c43f720a"
+  },
+  {
+   "blob": "0b6d26e53d30ae6adabe86e8075b502e054058b9",
+   "bytes": 1162,
+   "declarations": 1,
+   "holders": [
+    {
+     "blob": "0b6d26e53d30ae6adabe86e8075b502e054058b9",
+     "bytes": 1162,
+     "path": "proof-reuse/Isolated-recognizes_trial.lean",
+     "workspace": "reuse-blind-chatgpt"
+    }
+   ],
+   "reason": "preregistered blind proof-reuse experiment whose own purpose line says it is never published; withheld because publication could compromise the blinded experiment, and this session cannot establish that it has ended",
+   "sha256": "f09589b4995f37d2037e0f74d99f5ed55aa57c24e5976dd1331fc9115b94b8fc"
+  }
+ ],
+ "note": "workspace-only Lean files of the CE-36 sweep that are not in this directory; include() uses the recorded declaration count and refuses if one of them would be placed in the tree",
+ "schema": "CASCADE-SWEEP-WITHHELD-1"
+}

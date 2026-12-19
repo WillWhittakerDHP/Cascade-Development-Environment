@@ -662,12 +662,28 @@ def include(sweep_dir=SWEEP, root=ROOT, pop_path=POPULATION, out_path=WORKSPACES
                     c["git_paths"] = sorted(paths_of.get(f["blob"], set()))
         per_ws[d["ws"]] = row
 
+    # a saved sweep may withhold a file it may not publish (withheld.json): its recorded declaration count stands in
+    # for its text, and it must not be one the tree would take
+    withheld = {w["sha256"]: w for w in (read_json(sweep_dir / "withheld.json")["files"]
+                                         if (sweep_dir / "withheld.json").is_file() else [])}
+
     def text_of(c):
+        if c["where"] == "workspace_only" and c["sha256"] in withheld:
+            w = withheld[c["sha256"]]
+            if w["blob"] != c["blob"] or w["bytes"] != c["bytes"]:
+                raise SystemExit(f"withheld sweep file {c['sha256']} does not match its receipt")
+            return None
         if c["where"] == "workspace_only":
             raw = (sweep_dir / "blobs" / f"{c['sha256']}.lean").read_bytes()
             if sha256(raw) != c["sha256"] or blob_id(raw) != c["blob"]:
                 raise SystemExit(f"sweep blob {c['sha256']} does not match its receipt")
             return raw.decode("utf-8")
+        saved = sweep_dir / "git-blobs" / c["blob"]       # Git objects the clone may lack, saved with the sweep
+        if read_blob is None and saved.is_file():
+            raw = saved.read_bytes()
+            if blob_id(raw) != c["blob"]:
+                raise SystemExit(f"saved Git blob {c['blob']} does not match its id")
+            return raw.decode("utf-8", "replace")
         return (read_blob or blob_text)(c["blob"])
 
     def recency(ws):
@@ -677,7 +693,8 @@ def include(sweep_dir=SWEEP, root=ROOT, pop_path=POPULATION, out_path=WORKSPACES
     by_target = {}
     for c in contents.values():
         c["text"] = text_of(c)
-        c["decls"] = declarations(c["text"])
+        c["decls"] = (declarations(c["text"]) if c["text"] is not None
+                      else [None] * withheld[c["sha256"]]["declarations"])
         c["holders"].sort()
         c["holders"].sort(key=lambda h: recency(h[0]), reverse=True)
         c["holders"].sort(key=lambda h: bool(engineering(meta.get(h[0], {}))))
@@ -721,6 +738,9 @@ def include(sweep_dir=SWEEP, root=ROOT, pop_path=POPULATION, out_path=WORKSPACES
                         or meta[c["ws"]].get("commission") == "CE-22":
                     entry["why_not_copied"] = eng
                     continue
+            if c["text"] is None:
+                raise SystemExit(f"withheld sweep file {c['sha256']} ({c['ws']}: {c['path']}) would be placed in the "
+                                 "tree; restore it from its source before replaying")
             if SECRET.search(c["text"]):
                 entry["why_not_copied"] = "looks like it holds a credential: not copied, listed for the Owner"
                 continue
