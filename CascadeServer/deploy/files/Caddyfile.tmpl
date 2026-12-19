@@ -1,4 +1,4 @@
-# Managed by CascadeServer/deploy/60-services.sh — do not edit here.
+# Managed by CascadeServer/deploy/60-services.sh and caddy_apply.sh — do not edit here.
 @GLOBAL@@HOSTNAME@ {
 	encode gzip
 	request_body {
@@ -18,4 +18,6 @@
 }
 
 # Other sites on this host (e.g. the lessons at the apex, deploy step 67) drop a file here.
-import /etc/caddy/sites/*.caddy
+import @SITES@/*.caddy
+# Sites of co-hosted applications on hostnames of their own, enabled only if they validate (caddy_apply.sh).
+import @APPS@/*.site.caddy

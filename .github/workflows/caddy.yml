@@ -1,0 +1,41 @@
+name: Caddy configuration
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'CascadeServer/deploy/caddy_apply.sh'
+      - 'CascadeServer/deploy/caddy_fragment_check.py'
+      - 'CascadeServer/deploy/files/Caddyfile.tmpl'
+      - 'CascadeServer/deploy/files/lessons.caddy.tmpl'
+      - 'CascadeServer/deploy/60-services.sh'
+      - 'CascadeServer/deploy/67-lessons.sh'
+      - 'CascadeServer/tests/caddy_apply_test.sh'
+      - '.github/workflows/caddy.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: caddy-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  rehearse:
+    # The server runs Ubuntu 24.04's own caddy package (deploy step 20), so rehearse against the same version.
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - name: Ubuntu's caddy
+        run: |
+          sudo apt-get update -q && sudo DEBIAN_FRONTEND=noninteractive apt-get install -y -q caddy
+          sudo systemctl disable --now caddy || true
+          caddy version
+      - name: Templates, co-hosted fragments, rollback (unprivileged)
+        run: bash CascadeServer/tests/caddy_apply_test.sh
+      # The packaged caddy.service, run as the caddy user: ownership, modes, what that user reads, reload and restart.
+      - name: The same against the packaged caddy.service (root, systemd)
+        run: sudo CADDY_TEST_SYSTEMD=1 bash CascadeServer/tests/caddy_apply_test.sh

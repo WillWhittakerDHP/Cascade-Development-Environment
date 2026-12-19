@@ -70,10 +70,8 @@ ls -1t "$R"/builds/*.check.txt 2>/dev/null | tail -n +4 | xargs -r rm -f
 log "HTTPS"
 F=/etc/caddy/sites/lessons.caddy
 if [ -n "$CASCADE_LESSONS_HOSTNAME" ]; then
-  install -d -m 755 /etc/caddy/sites
-  sed -e "s/@HOST@/$CASCADE_LESSONS_HOSTNAME/" -e "s|@SITE@|$R/site|g" "$DEPLOY_DIR/files/lessons.caddy.tmpl" > "$F"
-  caddy validate --config /etc/caddy/Caddyfile --adapter caddyfile >/dev/null || die "Caddy rejects $F"
-  systemctl reload caddy || systemctl restart caddy
+  . "$DEPLOY_DIR/caddy_apply.sh"
+  caddy_apply on                                   # validates the whole candidate before $F changes
   U="https://$CASCADE_LESSONS_HOSTNAME"; RS=(--resolve "$CASCADE_LESSONS_HOSTNAME:443:127.0.0.1")
   # The site is open (Owner, 9 Dec 2026): every section answers without an invitation.
   codes=
@@ -88,6 +86,8 @@ if [ -n "$CASCADE_LESSONS_HOSTNAME" ]; then
     log "WARNING: $U not answering as expected yet ($codes; certificate? DNS? the atlas branch?)"
   fi
 else
-  rm -f "$F"; systemctl reload caddy 2>/dev/null || true
+  . "$DEPLOY_DIR/caddy_apply.sh"
+  # Only where step 60 manages Caddy; never inside && or ||, which would switch errexit off within the apply.
+  if [ -n "$CASCADE_HOSTNAME" ] && [ -e /etc/caddy/Caddyfile ]; then caddy_apply off; else rm -f "$F"; fi
   log "CASCADE_LESSONS_HOSTNAME unset: lessons built in $R/site, not served"
 fi
