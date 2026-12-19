@@ -44,6 +44,15 @@ Services beside the gateway connect the same way. **CascadeResearch** (the resea
 
 Nothing in the gateway, OAuth or sandbox design changes to admit them.
 
+## Co-hosted applications
+
+Another project may share this host's Caddy without becoming part of Cascade. The first is the DHP scheduler's private development preview. Cascade gives it two things and nothing more:
+
+- **A reserved path, or a hostname of its own.** `lessons.caddy.tmpl` reserves `/scheduler` and everything under it on the lessons host. The reservation comes before files and invitation words, and the lessons service refuses an invitation named `scheduler`. The application supplies the body as `/etc/caddy/apps-available/scheduler.route.caddy`; without a valid one the path answers 503. A site on the application's own hostname is `/etc/caddy/apps-available/<app>.site.caddy`, and it may not name a Cascade hostname.
+- **A guarantee that it cannot stop Cascade.** Steps 60 and 67 render Cascade's configuration through `deploy/caddy_apply.sh`. That script validates the whole candidate in a staging directory before anything live changes. A fragment that fails on its own, or that breaks the whole, is left out with a warning. The enabled set sits behind the `/etc/caddy/apps-enabled` symlink. The previous configuration is kept in `/etc/caddy/.previous`; `caddy_rollback` restores it, and a failed reload restores it automatically. `CascadeServer/tests/caddy_apply_test.sh` rehearses all of this against Ubuntu 24.04's caddy (2.6.2) in CI.
+
+Write fragments for the host's Caddy version (2.6: `basicauth`, `skip_log`). Wrap a route body in `route { … }` so directives run in the order written. Never put an environment placeholder in them: deploy steps validate without the Caddy service's environment. Only root writes `apps-available`, and Cascade never writes there. Fragments are `root:caddy 0640`, because `systemctl reload caddy` runs as the `caddy` user: the application installs, replaces and removes its own fragments. It then applies them with `sudo bash -c '. /opt/cascade/src/CascadeServer/deploy/lib.sh; . /opt/cascade/src/CascadeServer/deploy/caddy_apply.sh; caddy_apply_current'`. Everything else stays the application's: its own identities, slice, database, backups, logs and recovery. Cascade's backups, drills and RECOVERY.md do not cover it. After a host rebuild the reserved path answers 503 until the application reinstalls itself.
+
 ## Operations (as `cascadeadmin`)
 
 ```sh

@@ -65,6 +65,8 @@ try:
     check(call("/reader/check", {"token": "teacher"})[0] == 200, "the word admits its reader")
     check(call("/invite/create", {"label": "x", "code": "teacher", "_caller": OWNER})[0] == 409, "a word is used once")
     check(call("/invite/create", {"label": "x", "code": "enter", "_caller": OWNER})[0] == 400, "reserved words refused")
+    check(call("/invite/create", {"label": "x", "code": "scheduler", "_caller": OWNER})[0] == 400,
+          "the path Caddy reserves for the co-hosted scheduler is refused")
     check(call("/invite/create", {"label": "x", "code": "a b", "_caller": OWNER})[0] == 400, "malformed words refused")
     call("/invite/revoke", {"id": w["id"], "_caller": OWNER})
     check(call("/invite/create", {"label": "x", "code": "teacher", "_caller": OWNER})[0] == 409,

@@ -1,4 +1,4 @@
-# Managed by CascadeServer/deploy/67-lessons.sh — do not edit here.
+# Managed by CascadeServer/deploy/67-lessons.sh and caddy_apply.sh — do not edit here.
 @HOST@ {
 	encode gzip
 	header {
@@ -24,6 +24,15 @@
 		root * @SITE@
 		rewrite * /enter.html
 		file_server
+	}
+	# Reserved for the co-hosted scheduler preview (OPERATIONS.md, "Co-hosted applications"): the exact path and
+	# everything under it, before files and invitation words. The application's own fragment, if it validates, is the
+	# body; otherwise the path answers 503. An invitation cannot be named "scheduler".
+	@reserved_scheduler path /scheduler /scheduler/*
+	handle @reserved_scheduler {
+		import @APPS@/scheduler.route*.caddy
+		header Cache-Control "no-store"
+		respond "Not available." 503
 	}
 	# Files are served as they are. Any other path may be an invitation word (cascadelab.dev/teacher): the gateway's
 	# page remembers it, so that reader's answers carry their name, and goes on to /.
