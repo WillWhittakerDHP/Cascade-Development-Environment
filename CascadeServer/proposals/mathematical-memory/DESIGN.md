@@ -383,7 +383,7 @@ The structural indexes are generated material: the compiled-declaration dump, th
 
 Keep production usable while developing the replacement. Check the boundaries for code, databases, jobs, indexes, tools, published views and credentials. Keep private evidence in its protected store. A production decision needs the actual recovery point, intervening writes in both systems and a destination for live edits.
 
-Before risking production data, use [the Owner's copy and key drill](../../RECOVERY.md#the-owners-copy-and-key-drill) and the [existing Mac script](../../../scripts/owner-recovery-check.sh) on an encrypted volume. Require `RESULT ok` within the preceding week against the expected research HEAD, Atlas and retired entries.
+Before risking production data, require what the server shows itself: the latest scheduled backup succeeded, the off-server copy is current and byte-identical, and the automated restore drill passed (`ops_backup_drill` → `ops_status`), with a restored research HEAD, atlas editions and retired-workspace entries as expected. The Owner's key drill is **not** a condition (Owner decision, 19 Dec 2026; see [DECISIONS](DECISIONS.md#backup-and-recovery-owner-decision-19-december-2026)). Do not reinstate it, or any recurring task that needs the Owner's personal participation, as a precondition of a migration or cutover.
 
 ### Order of transition
 
@@ -406,7 +406,7 @@ Before risking production data, use [the Owner's copy and key drill](../../RECOV
    7. keep operating the commission, case-bank and Laboratory infrastructure.
 
    The old population is pinned and recoverable, and the reversal path below has been demonstrated.
-3. **Freeze and pin the inherited store,** at the same transition. Card writes are refused by the server. The private memory repository is tagged at the frozen head, and its bundle is verified in the Owner drill. Subject accounts are frozen the same way.
+3. **Freeze and pin the inherited store,** at the same transition. Card writes are refused by the server. The private memory repository is tagged at the frozen head, and its bundle is verified by the server's automated drill. Subject accounts are frozen the same way.
 4. **Convert** (§12): every inherited record receives an accountable disposition.
 5. **Verify preservation of reasoning** with fresh readers on representative old questions (§12).
 6. **Remove the inherited store from the live environment.** Remove its tools, views, the `maintained` field and the indexes over cards. The frozen store, its dispositions and the conversion evidence move to recovery and audit storage. They do not follow the mathematics into its vocabulary, its views or ordinary investigation. Old public links to frozen material keep resolving where practical, to a static archive visibly marked as historical, so someone following one can see what it referred to. The archive keeps the original access boundaries: private research material stays private.

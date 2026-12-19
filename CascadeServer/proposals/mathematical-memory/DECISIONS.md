@@ -19,6 +19,15 @@ This file records what Will has settled, what remains for implementation, and wh
 | 9 | Losses | Genuinely consequential losses come to Will as grouped decisions. Dispositions account for each part of a mixed record (DESIGN §12). |
 | 10 | The inherited store | Removed from the live environment after successful conversion and verification. Old public links resolve to a static archive that keeps the original access boundaries (DESIGN §7). |
 
+## Backup and recovery (Owner decision, 19 December 2026)
+
+| Decision | Settled |
+|---|---|
+| The Owner's recovery-key drill is removed as a condition of CE-37, of host moves and of every migration. It supersedes the earlier requirement in DESIGN §7, the CE-37 brief and guidance. Cutover conditions that remain are the server's own: the latest scheduled backup succeeded, the off-server copy is current and byte-identical, the automated restore drill passed, and restoration and reversal are rehearsed. | Will, 19 Dec 2026 |
+| Backup and recovery are automatic and need no Owner participation when they work; Git history is used wherever it recovers adequately; encryption remains only for material with a confidentiality reason (bank, secrets, restricted texts, readers' data). Plan: [IMPLEMENTATION](IMPLEMENTATION.md#backup-and-recovery-simplification-owner-decision-19-december-2026). | Will, 19 Dec 2026 |
+| No private GitHub mirror of Commissions unless a recovery requirement the existing arrangement cannot satisfy is found. None is found. | Will, 19 Dec 2026 |
+| Exposure of the preservation routes and participant attribution fields (`issuer_participant`, `requested_by`) through the gateway stands as approved. | Will, 19 Dec 2026 |
+
 ## Final corrections, settled with the decisions
 
 - **`Wanted` and discharge.** A proof of P discharges a hypothesis P. A proof of ¬P discharges a hypothesis ¬P. A refutation of P leaves theorems conditional on P valid: it establishes neither their conclusions nor the negations, and those results are kept for what they show would have followed. A proof under extra conditions is a conditional result. An equivalence between open statements answers neither. Structural matches are leads, and views assert only what the mathematics establishes (DESIGN §9).

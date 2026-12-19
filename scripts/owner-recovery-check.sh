@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# OPTIONAL (Owner decision, 19 Dec 2026): not a gate, not scheduled; nothing waits for its result.
 # owner-recovery-check.sh — the Owner's own recovery copy and key drill, run on the Owner's Mac (or any machine the
 # Owner trusts). It is a COPY, never a system of record: the server and GitHub stay authoritative (ENGINEERING.md §3).
 #
