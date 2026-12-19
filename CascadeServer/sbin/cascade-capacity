@@ -1,0 +1,89 @@
+#!/usr/bin/env python3
+"""Host capacity history for `cascade-admin health` (and so `ops_health`): read-only.
+
+One line per day of sysstat history (deploy step 20 enables it), from the busiest sample of each kind:
+CPU busy and I/O wait, 1-minute load, the lowest available memory and when, swap in use and swap-in rate.
+Then the kernel's pressure-stall totals since boot and the Caddy and Node versions co-hosted
+applications must match. Never writes anything; a missing or unreadable file is reported, not fatal.
+
+    cascade-capacity [SYSSTAT_DIR]      (default /var/log/sysstat)
+"""
+import glob
+import os
+import re
+import subprocess
+import sys
+
+def day_summary(path):
+    try:
+        out = subprocess.run(["sadf", "-d", path, "--", "-u", "-q", "-r", "-S", "-W"], capture_output=True,
+                             text=True, timeout=60).stdout
+    except (OSError, subprocess.SubprocessError) as e:
+        return f"unreadable ({e.__class__.__name__})"
+    cols, s, day = [], {}, None
+    def peak(key, value, when, low=False):
+        old = s.get(key)
+        if old is None or (value < old[0] if low else value > old[0]):
+            s[key] = (value, when)
+    for line in out.splitlines():
+        if line.startswith("#"):
+            cols = line[1:].strip().split(";")
+            continue
+        f = line.split(";")
+        if len(f) != len(cols):
+            continue
+        r = dict(zip(cols, f))
+        ts = r.get("timestamp", "")
+        day = day or ts[:10]
+        try:
+            if "%idle" in r and r.get("CPU") in ("-1", "all"):
+                peak("busy", 100.0 - float(r["%idle"]), ts)
+                peak("iowait", float(r["%iowait"]), ts)
+                s["n"] = s.get("n", 0) + 1
+            if "ldavg-1" in r:
+                peak("load", float(r["ldavg-1"]), ts)
+            if "kbavail" in r:
+                peak("avail", int(r["kbavail"]) / 1048576, ts, low=True)
+            if "%swpused" in r:
+                peak("swap", float(r["%swpused"]), ts)
+            if "pswpin/s" in r:
+                peak("swapin", float(r["pswpin/s"]), ts)
+        except (KeyError, ValueError):
+            continue
+    if not s:
+        return "no samples"
+    def g(k, fmt):
+        return fmt.format(s[k][0], s[k][1][11:16]) if k in s else "-"
+    return (f"{day}: busy max {g('busy', '{:.0f}% ({})')}, iowait max {g('iowait', '{:.1f}% ({})')}, "
+            f"load1 max {g('load', '{:.1f} ({})')}, available min {g('avail', '{:.1f} GiB ({})')}, "
+            f"swap max {g('swap', '{:.0f}% ({})')}, swap-in max {g('swapin', '{:.0f}/s ({})')}; {s.get('n', 0)} samples")
+
+def main():
+    d = sys.argv[1] if len(sys.argv) > 1 else "/var/log/sysstat"
+    files = sorted((f for f in glob.glob(os.path.join(d, "sa[0-9][0-9]")) if os.path.isfile(f)), key=os.path.getmtime)
+    keep = "?"
+    try:
+        m = re.search(r"^HISTORY=(\d+)", open("/etc/sysstat/sysstat").read(), re.M)
+        keep = m[1] if m else keep
+    except OSError:
+        pass
+    print(f"capacity: sysstat history {len(files)} day(s) kept (HISTORY={keep}), busiest sample of each kind per day (UTC)")
+    for f in files:
+        print("capacity: " + day_summary(f))
+    for kind in ("memory", "cpu", "io"):
+        try:
+            for line in open(f"/proc/pressure/{kind}").read().splitlines():
+                p = dict(x.split("=") for x in line.split()[1:])
+                print(f"capacity: pressure {kind} {line.split()[0]} avg10 {p['avg10']} avg60 {p['avg60']} avg300 {p['avg300']} "
+                      f"total {int(p['total']) / 1e6:.0f}s since boot")
+        except (OSError, ValueError, KeyError):
+            pass
+    for name, cmd in (("caddy", ["caddy", "version"]), ("node", ["node", "--version"])):
+        try:
+            v = subprocess.run(cmd, capture_output=True, text=True, timeout=10).stdout.split()
+            print(f"capacity: {name} {v[0] if v else 'unknown'}")
+        except (OSError, subprocess.SubprocessError):
+            print(f"capacity: {name} not installed")
+
+if __name__ == "__main__":
+    main()
