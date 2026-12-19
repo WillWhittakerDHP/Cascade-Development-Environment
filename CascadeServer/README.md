@@ -60,7 +60,7 @@ The ordinary session:
 | Step | MCP tool | CLI |
 | --- | --- | --- |
 | See releases, builds, capacity | `lab_status` | `cascade-lab status` |
-| Open or resume a workspace | `workspace_create` / `workspace_list` | `cascade-lab ws create NAME` |
+| Open or resume a workspace | `workspace_create` / `workspace_list` | `cascade-lab ws create cascade-research` |
 | Read and write Lean | `file_read`, `file_write`, `file_list` | `cat`, `put`, `ls` |
 | Elaborate files (+ local imports, admission audit) | `lean_check` (`connected` adds importers) | `cascade-lab check NAME FILE…` |
 | Try a fragment | `lean_snippet` | `cascade-lab snippet NAME < f.lean` |

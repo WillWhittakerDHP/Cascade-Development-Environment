@@ -449,13 +449,37 @@ def new_checkout(ws, repo_url, branch, base, *host_args, fixed_base=False):
             raise
 
 
+# The installed service selects one persistent checkout. Existing labels remain
+# addressable for recovery. Never redirect a write to another workspace.
+RESEARCH_SLOT = os.environ.get("CASCADE_RESEARCH_WORKSPACE") or "cascade-research"
+TEST_SLOTS = {"e2e-pool-a": "research", "e2e-pool-b": "research", "e2e-pool-deps": "research",
+              "e2e-pool-release": "release"}
+PROBE_SLOT = "cascade-probe"
+
+
+def check_slot(principal, ws, kind, probe=False):
+    if ws in TEST_SLOTS:
+        if principal.name != "e2e-test" or TEST_SLOTS[ws] != kind:
+            raise Forbidden("reserved end-to-end test slot")
+    elif principal.name == "e2e-test" or ws.startswith("e2e-"):
+        raise GatewayError("use a fixed e2e test slot")
+    elif RESEARCH_SLOT:
+        check_ws_id(RESEARCH_SLOT)
+        if RESEARCH_SLOT in TEST_SLOTS or RESEARCH_SLOT == PROBE_SLOT or RESEARCH_SLOT.startswith("e2e-"):
+            raise GatewayError("invalid research slot configuration")
+        if probe != (ws == PROBE_SLOT):
+            raise GatewayError(f"use {PROBE_SLOT} for a probe; inspect existing work before retiring it")
+        if (ws == RESEARCH_SLOT) != (kind == "research"):
+            raise GatewayError(f"use the persistent research workspace {RESEARCH_SLOT}; "
+                               "check its status before editing, or resume an existing legacy workspace")
+
+
 def create_ws(principal: Principal, ws: str, base: str = "main", branch: str | None = None,
               release: str | None = None, build: str | None = None, purpose: str = "", bound: dict | None = None):
     if not (has(principal, "lean") or has(principal, "experiment")):
         raise Forbidden("creating a workspace needs the 'lean' or 'experiment' scope")
     check_ws_id(ws)
-    if ws_meta_path(ws).exists():
-        raise GatewayError(f"workspace {ws} already exists")
+    check_slot(principal, ws, "research")
     branch = branch or f"lab/{ws}"
     if base.startswith("exp:"):
         if not re.fullmatch(r"exp:[0-9a-f]{40}", base):
@@ -470,6 +494,13 @@ def create_ws(principal: Principal, ws: str, base: str = "main", branch: str | N
     ident = foundation_identity(fname)
     if ident["status"] != "verified-build":
         raise GatewayError(f"build {fname} did not verify on this server ({ident['status']}); choose another build")
+    if ws == RESEARCH_SLOT and ws_meta_path(ws).exists():
+        current = get_ws(ws)
+        if (current.get("system") or current.get("kind", "research") != "research"
+                or current.get("base") != base or current.get("branch") != branch
+                or current.get("build_id") != ident["build_id"]):
+            raise GatewayError(f"{ws} has a different checkout or build; inspect workspace_status before resuming")
+        return {**current, "reused": True}
     with new_checkout(ws, REPO_URL, branch, base, "ws-create", ws, ident["build_id"]) as (start, _):
         m = {"ws": ws, "branch": branch, "base": base, "release": ident.get("release"), "foundation": fname,
              "build_id": ident["build_id"],
@@ -489,9 +520,15 @@ def touch_ws(ws):
     atomic_json(p, m)
 
 
-def retire_ws(principal, ws, bound: dict | None = None):
+def retire_ws(principal, ws, bound: dict | None = None, *, reason=None):
     require(principal, "lean")
     m = get_ws(ws)
+    if ws == RESEARCH_SLOT:
+        raise GatewayError("the persistent research workspace cannot be retired")
+    if ws in TEST_SLOTS and (principal.name != "e2e-test" or m.get("created_by") != "e2e-test"):
+        raise Forbidden("reserved end-to-end test slot")
+    if any(t.ws == ws for t in (*ADMISSION.running.values(), *ADMISSION.waiting)):
+        raise GatewayError(f"{ws} has active or queued work")
     BEAM.stop(ws)
     r = subprocess.run(job_cmd("ws-retire", ws), capture_output=True, text=True, timeout=120)
     if r.returncode:
@@ -499,7 +536,16 @@ def retire_ws(principal, ws, bound: dict | None = None):
     m["retired_at"] = now(); m["retired_by"] = principal.name
     if bound:
         m["retired_under"] = {"commission": bound["commission"], "participant_id": bound["participant_id"]}
+    if reason:
+        m["retired_because"] = reason
     atomic_json(ws_meta_path(ws), m)
+    if ws in TEST_SLOTS or (RESEARCH_SLOT and ws == PROBE_SLOT and m.get("probe")):
+        # Keep both Git history and registration. Move metadata last, so a
+        # partial archive blocks reallocation. The host keeps the locked UID.
+        archive = STATE / "test-history" / ws / uuid.uuid4().hex
+        archive.mkdir(parents=True)
+        ws_gitdir(ws).rename(archive / "repo.git")
+        ws_meta_path(ws).rename(archive / "workspace.json")
     return {"retired": ws, "note": "files kept under workspaces/.retired; unpublished work is not lost"}
 
 

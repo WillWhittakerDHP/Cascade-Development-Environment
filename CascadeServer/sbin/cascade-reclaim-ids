@@ -1,0 +1,210 @@
+#!/usr/bin/python3 -I
+"""Offline Debian migration of locked, retired Cascade accounts. See RECLAIM.md."""
+import argparse
+import errno
+import hashlib
+import json
+import os
+from pathlib import Path
+import re
+import stat
+import struct
+import tempfile
+
+ACL_NAMES = ("system.posix_acl_access", "system.posix_acl_default")
+
+
+def require(ok, message):
+    if not ok:
+        raise ValueError(message)
+
+
+def plain(path, directory=False):
+    st = path.lstat()
+    require(path.resolve(strict=True) == path and
+            (stat.S_ISDIR(st.st_mode) if directory else stat.S_ISREG(st.st_mode) and st.st_nlink == 1),
+            f"unsafe path: {path}")
+    return path
+
+
+def accounts(root, name):
+    path = plain(root / "etc" / name)
+    rows = [line.split(":") for line in path.read_text().splitlines()]
+    require(all(len(r) == dict(passwd=7, group=4, shadow=9)[name] for r in rows)
+            and len({r[0] for r in rows}) == len(rows), f"unexpected {name} format")
+    return {row[0]: row for row in rows}
+
+
+def candidates(root, users, groups, shadow):
+    srv = root / "srv/cascade"
+    retired = plain(srv / "workspaces/.retired", True)
+    for pin in sorted(retired.glob("*.json")):
+        if not re.fullmatch(r"[a-z0-9][a-z0-9-]{0,30}-\d{8}T\d{6}Z", pin.stem):
+            continue
+        ws = pin.stem[:-17]
+        name = "cascade-w-" + ws
+        if len(name) > 32:
+            name = "cascade-h-" + hashlib.sha256(ws.encode()).hexdigest()[:22]
+        if name not in users:
+            continue
+        u = users[name]
+        uid, gid = map(int, u[2:4])
+        if not (100 <= uid <= 999 and 100 <= gid <= 999):
+            continue
+        meta = srv / "state/gateway/workspaces" / (ws + ".json")
+        if not meta.exists():
+            continue
+        m = json.loads(plain(meta).read_text())
+        if not m.get("retired_at"):
+            continue
+        p = json.loads(plain(pin).read_text())
+        require(m["ws"] == p["ws"] == ws and p["user"] == name and p["uid"] == uid,
+                f"inconsistent pin/metadata: {ws}")
+        require(not any(os.path.lexists(x) for x in (srv / "workspaces" / ws, srv / "mounts" / ws,
+                                                      srv / "mounts" / (ws + ".json"))), f"active path: {ws}")
+        require(u[5:] == ["/home/lab", "/usr/sbin/nologin"] and shadow[name][1].startswith(("!", "*"))
+                and shadow[name][7] == "1" and groups[name][2:] == [str(gid), ""]
+                and sum(int(v[2]) == uid for v in users.values()) == 1
+                and sum(int(v[3]) == gid for v in users.values()) == 1
+                and sum(int(v[2]) == gid for v in groups.values()) == 1, f"non-private or unlocked: {name}")
+        tree = plain(pin.with_suffix(""), True)
+        require(tree.lstat().st_uid == uid and tree.lstat().st_gid == gid, f"unexpected owner: {tree}")
+        yield name, uid, gid, tree, pin, p
+
+
+def walk(path):
+    st = path.lstat()
+    yield path, st
+    if stat.S_ISDIR(st.st_mode):
+        with os.scandir(path) as entries:
+            for entry in entries:
+                yield from walk(Path(entry.path))
+
+
+def acl(path, key):
+    try:
+        raw = os.getxattr(path, key, follow_symlinks=False)
+    except OSError as e:
+        if e.errno in (errno.ENODATA, errno.ENOTSUP):
+            return []
+        raise
+    require(raw[:4] == b"\x02\0\0\0", f"unknown ACL format: {path}")
+    return list(struct.iter_unpack("<HHI", raw[4:]))
+
+
+def encode(entries, umap, gmap):
+    # Named user and group entries must remain sorted by numeric identifier.
+    updated = [(tag, mode, (umap if tag == 2 else gmap if tag == 8 else {}).get(n, n))
+               for tag, mode, n in entries]
+    return b"\x02\0\0\0" + b"".join(struct.pack("<HHI", *item) for item in
+                                      sorted(updated, key=lambda e: (e[0], e[2])))
+
+
+def scan(root, utrees, gtrees, used):
+    for path, st in walk(root):
+        owners = [{st.st_uid}, {st.st_gid}]
+        if not stat.S_ISLNK(st.st_mode):
+            for key in ACL_NAMES:
+                for tag, _, n in acl(path, key):
+                    if tag in (2, 8):
+                        owners[tag == 8].add(n)
+        for ids, trees in zip(owners, (utrees, gtrees)):
+            used.update(ids)
+            for n in ids & trees.keys():
+                require(trees[n] is not None and path.is_relative_to(trees[n]), f"outside retired tree: {path} references {n}")
+                if st.st_uid in utrees or st.st_gid in gtrees:
+                    require(not (stat.S_ISREG(st.st_mode) and st.st_mode & 0o6000)
+                            and "security.capability" not in os.listxattr(path, follow_symlinks=False),
+                            f"privileged file: {path}")
+
+
+def migrate_tree(tree, umap, gmap):
+    for path, st in walk(tree):
+        if st.st_uid in umap or st.st_gid in gmap:
+            os.chown(path, umap.get(st.st_uid, -1), gmap.get(st.st_gid, -1), follow_symlinks=False)
+            require(path.lstat().st_mode == st.st_mode, f"mode changed: {path}")
+        if stat.S_ISLNK(st.st_mode):
+            continue
+        for key in ACL_NAMES:
+            entries = acl(path, key)
+            if any((tag == 2 and n in umap) or (tag == 8 and n in gmap) for tag, _, n in entries):
+                os.setxattr(path, key, encode(entries, umap, gmap), follow_symlinks=False)
+
+
+def replace(path, text):
+    st = plain(path).stat()
+    with tempfile.NamedTemporaryFile(dir=path.parent, delete=False) as f:
+        f.write(text.encode())
+        f.flush()
+        os.fchown(f.fileno(), st.st_uid, st.st_gid)
+        os.fchmod(f.fileno(), stat.S_IMODE(st.st_mode))
+        for key in os.listxattr(path):
+            os.setxattr(f.name, key, os.getxattr(path, key))
+        os.fsync(f.fileno())
+    os.replace(f.name, path)
+
+
+def run(root, limit, apply):
+    users, groups, shadow = (accounts(root, n) for n in ("passwd", "group", "shadow"))
+    eligible = list(candidates(root, users, groups, shadow))
+    require(len({r[0] for r in eligible}) == len(eligible), "multiple archives for a legacy account")
+    selected = eligible[:limit]
+    if not selected:
+        print("No eligible retired legacy accounts.")
+        return
+    utrees = {r[1]: r[3] for r in selected}
+    gtrees = {r[2]: r[3] for r in selected}
+    used = {int(r[2]) for r in [*users.values(), *groups.values()]} | {int(r[3]) for r in users.values()}
+    for name in ("subuid", "subgid"):
+        path = root / "etc" / name
+        if os.path.lexists(path):
+            for line in plain(path).read_text().splitlines():
+                _, start, count = line.split(":")
+                end = int(start) + int(count)
+                require(end <= 20000 or int(start) > 59999, f"{name} overlaps workspace pool")
+                require(not any(int(start) <= n < end for n in utrees.keys() | gtrees.keys()), "subid overlap")
+    scan(root, utrees, gtrees, used)
+    free = sorted(set(range(20000, 60000)) - used)
+    require(len(free) >= len(selected), "workspace range full")
+    for (name, uid, gid, tree, pin, p), new in zip(selected, free):
+        print(f"{name} uid={uid} gid={gid} -> uid=gid={new}", flush=True)
+        if apply:
+            migrate_tree(tree, {uid: new}, {gid: new})
+            replace(pin, json.dumps(dict(p, uid=new), indent=1) + "\n")
+            users[name][2:4] = [str(new)] * 2
+            groups[name][2] = str(new)
+    if apply:
+        # Reject even a single remaining reference in the corresponding namespace.
+        scan(root, dict.fromkeys(utrees), dict.fromkeys(gtrees), set())
+        for name, rows in (("group", groups), ("passwd", users)):
+            replace(root / "etc" / name, "".join(":".join(r) + "\n" for r in rows.values()))
+            require(accounts(root, name) == rows, f"failed to verify {name}")
+        os.sync()
+    print("Migrated" if apply else "Dry run only:", len(selected), "accounts")
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("root", type=Path)
+    parser.add_argument("--limit", type=int, default=5)
+    parser.add_argument("--apply", action="store_true")
+    parser.add_argument("--snapshot-verified", action="store_true")
+    args = parser.parse_args()
+    root = args.root.resolve(strict=True)
+    require(os.geteuid() == 0 and args.limit > 0, "run as root with positive limit")
+    for table in ("uid_map", "gid_map"):
+        require(Path("/proc/self", table).read_text().split() == ["0", "0", "4294967295"],
+                "run outside containers and user namespaces")
+    require(not args.apply or args.snapshot_verified, "verify full offline snapshot first")
+    require(root.is_mount() and root.stat().st_dev != Path("/").stat().st_dev
+            and not (root / "etc/passwd").samefile("/etc/passwd"), "use a separately mounted offline OS")
+    for line in Path("/proc/self/mountinfo").read_text().splitlines():
+        mount = Path(re.sub(r"\\([0-7]{3})", lambda m: chr(int(m[1], 8)), line.split()[4]))
+        if mount != root and mount.is_relative_to(root):
+            require(mount.relative_to(root).as_posix() in ("srv", "srv/cascade", "home", "var", "boot", "boot/efi", "usr")
+                    and mount.stat().st_dev != Path("/").stat().st_dev, f"unexpected submount: {mount}")
+    run(root, args.limit, args.apply)
+
+
+if __name__ == "__main__":
+    main()

@@ -205,7 +205,7 @@ r = run(A.op_bank_find("synthetic situation", purpose="what cases look like", li
 check(r[0] == "ok" and r[1].get("results") and r[1].get("excluded_from", "").startswith("history only"),
       "a reference search in conversation lists cases, kept as history", r)
 try:
-    r = run(A.op_ws_create("bind-informal-ws"))
+    r = run(A.op_ws_create(C.RESEARCH_SLOT))
 except Exception as e:  # noqa: BLE001 - no foundation in this test: getting past the binding is the point
     r = (type(e).__name__, str(e))
 check(r[0] != "Unbound", "a workspace can be created informally (stops here only for lack of a foundation)", r)
