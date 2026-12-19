@@ -162,7 +162,7 @@ Run this after every adoption, under an engineering commission, with the archivi
 
 ## Routine 5: the backup drill
 
-Weekly by timer, and on demand with `ops_backup_drill` (then `ops_status`). Run it before any migration that touches data services (steps 65, 66, 67, 70) and after any change to `cascade-backup`. A failing check goes in the report with its detail. Stale archives or a broken off-server copy are engineering to fix. A missing recovery key is the Owner's to add (`/etc/cascade/owner-recovery-recipients`). Testing his offline key is also his.
+Weekly by timer, and on demand with `ops_backup_drill` (then `ops_status`). Run it before any migration that touches data services (steps 65, 66, 67, 70) and after any change to `cascade-backup`. A failing check goes in the report with its detail. Stale archives or a broken off-server copy are engineering to fix. The Owner is not asked to test his key or run any drill (decision of 19 Dec 2026): do not make one a precondition of anything.
 
 ## Routine 6: watching upstream
 

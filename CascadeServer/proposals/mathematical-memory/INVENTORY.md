@@ -119,7 +119,7 @@ Will refined the evidential rule on 17 December 2026 (DESIGN §9; `GUIDANCE/READ
 | `cascade-integration.yml` → `scripts/research-register.py` (earlier register) | D |
 | `research-lean.yml`, `lean-smoke.yml`, `cascade-paranoid-check.yml`, `release-verify`, `foundation-publish`, `live-pointers`, `scripts/c_inventory.py`, `scripts/research-lean.py` | R |
 | `scripts/eng-state.sh`, `session-check.sh`, `provision-session.sh` | A (minor) |
-| `scripts/owner-recovery-check.sh` (REPOS includes `Cascade-Research-Memory`; REQUIRE includes `research atlas`) | A: the frozen repository stays in the drill, plus the commission store and corpus editions |
+| `scripts/owner-recovery-check.sh` (REPOS includes `Cascade-Research-Memory`; REQUIRE includes `research atlas`) | A: optional since 19 Dec 2026 (no longer a gate or an obligation); the server's automated drill covers the frozen repository, the commission store and corpus editions |
 
 ## Deploy, backup, recovery
 
