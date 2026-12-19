@@ -83,17 +83,11 @@ variable {N M : Type} (E : N → N → Prop) (f : N → M)
 /-- The fibres of `f`, as a region family. -/
 def fibres : Set (Set N) := {S | ∃ m, S = f ⁻¹' {m}}
 
-/-- A zoomed edge is a region edge between fibres. -/
-theorem zoomRel_onRegions {u v : M} (h : Cascade.Abstraction.zoomRel E f u v) :
-    onRegions (fibres f) E (f ⁻¹' {u}) (f ⁻¹' {v}) := by
-  obtain ⟨a, b, ha, hb, e⟩ := h
-  exact ⟨⟨u, rfl⟩, ⟨v, rfl⟩, a, ha, b, hb, e⟩
-
-/-- Region edges between fibres are zoomed edges. -/
-theorem onRegions_zoomRel {u v : M} (h : onRegions (fibres f) E (f ⁻¹' {u}) (f ⁻¹' {v})) :
-    Cascade.Abstraction.zoomRel E f u v := by
-  obtain ⟨-, -, a, ha, b, hb, e⟩ := h
-  exact ⟨a, b, ha, hb, e⟩
+/-- Zoomed edges are exactly the region edges between fibres. -/
+theorem zoomRel_iff_onRegions {u v : M} :
+    Cascade.Abstraction.zoomRel E f u v ↔ onRegions (fibres f) E (f ⁻¹' {u}) (f ⁻¹' {v}) :=
+  ⟨fun ⟨a, b, ha, hb, e⟩ => ⟨⟨u, rfl⟩, ⟨v, rfl⟩, a, ha, b, hb, e⟩,
+    fun ⟨_, _, a, ha, b, hb, e⟩ => ⟨a, b, ha, hb, e⟩⟩
 
 /-- Fibre connectivity is internal connectivity of the fibre family. -/
 theorem connected_fibres_iff :

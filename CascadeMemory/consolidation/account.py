@@ -131,6 +131,8 @@ def report(before, base, out_dir, base_stats=None):
     nf, nl = tree_stats(None)
     b_status = json.loads((HERE / "baseline.build.json").read_text())
     b_ok = b_status.get("counts", {}).get("ok")
+    if b_ok is not None:      # the files added later that compiled when they were added
+        b_ok += sum(len(e.get("with_declarations", [])) for e in later)
     state = collections.Counter(row.get("state", "ok" if row.get("ok") else "failed") for rel, row in status.items()
                                 if not tree.outside(rel) and (tree.ROOT / rel).is_file())
     removed_files = sorted(f for f in before["files"] if not (tree.ROOT / f).is_file())
@@ -195,6 +197,8 @@ Declarations by kind:
 {rows}
 
 Files that compiled before and do not now: {len(lost)}{(" (" + ", ".join(lost[:5]) + ")") if lost else ""}.
+Fewer files compile because fewer exist: {len(removed_files)} files that held declarations were removed once those
+declarations were merged into a survivor (`account.json`, `removed_that_held_declarations`).
 
 Names: {len(gone_names)} names declared before are declared nowhere now; {len(fewer)} more are declared in fewer
 files than before (copies under one name merged); {len(new_names)} names are new (a characterization restated
@@ -264,6 +268,10 @@ def residuals(families_path, judgment_path, out_dir):
             status, why = d["decision"] or "decided", f"{d['why']} ({d['ledger']})"
             if status == "merged":
                 status, why = "merged in part", "a ledger merged this family and the finder still reports members: " + why
+            elif status in ("blocked", "untouched") and len(live) < 2 and len(ms) >= 2:
+                # the block was against a pinned copy; pinned copies stay as history (README, the rule)
+                status, why = "pinned history", ("the other members are pinned copies of research sources (Inherited/, "
+                                                 f"bridges/), kept as history; {d['ledger']} had recorded it as {d['decision']}")
         elif len(live) < 2 and len(ms) >= 2:
             status, why = "pinned history", "the other members are pinned copies of research sources (Inherited/, bridges/), kept as history"
         elif tiers == {"foundation"}:

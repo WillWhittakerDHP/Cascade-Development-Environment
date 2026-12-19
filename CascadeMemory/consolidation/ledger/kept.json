@@ -19,6 +19,12 @@
    "same_as": "Cascade.TreeFamily.Tree.amalg_at",
    "ledger": "m1",
    "why": "An alternative proof that must stay: B002/CutTree derives the adopted statement from cut_image alone, and the file's #b002_scan and B002/CriticProbe's #critic_scan check that the derivation does not use the adopted theorem (ledger m1, S-6f31c519c2ebf723)."
+  },
+  {
+   "name": "Research.A007.TwoNode.TriangleCheck.field_e13_by_path",
+   "same_as": "Research.A007.Triangle.field_e13_J_e13",
+   "ledger": "lead",
+   "why": "An alternative proof that must stay: the derivation of the triangle's field on e13 by the path theorem, compared with the enumerated one by chain_eq_enumerated (ledger lead, S-ce46b0bf168b9d4b)."
   }
  ]
 }
