@@ -110,6 +110,35 @@ A Lab job starts with an empty environment, so in a workspace the settings are c
 beside the tools (`{"tree_root": "CascadeMemory/Corpus"}`); the environment variables serve portable runs. When
 the research Lean moves to another root, that one entry changes and the index is refreshed.
 
+## Corpus integrity
+
+`memory.py check corpus` (run by `memory.yml` on pull requests into main and pushes to main, never on a `lab/*`
+push alone) runs `integrity.py check` over the tree root above and the maintained subjects' directories:
+
+| Check | Refuses | Decided from |
+|---|---|---|
+| `sorry` | a declaration whose transitive axioms include `sorryAx` | record or dump |
+| `axioms` | an axiom outside the standard three, with one dependency path to it | record or dump |
+| `duplicates` | a declaration name with two home modules; a module name (any letter case) with two files | files; record or dump |
+| `final_names` | a corpus module or declaration whose `Cascade.` final name collides with the foundation plan's (`relocate.final_name_check`, plan `foundation-plan.json`) | record or dump |
+| `labels` | a module path or namespace component that is a registered commission label in any spelling, or one followed by a non-digit (`ci/commission-labels.json`, `COMMISSIONS`, `RECOVERIES`) | files; record or dump |
+
+`integrity.json` says which checks are enforced; a reported check never fails the run, an enforced one fails on a
+finding or when it could not run. *Could not run* covers a stale or missing record, a labels file that lacks a
+commission whose `COMMISSIONS/<ID>` directory the check can see, a missing plan and an absent
+`relocate.final_name_check`; a file that did not compile leaves the declaration checks *incomplete*. Role words
+(`role_words`) are listed as Lexicographer leads, never refused.
+
+The record (`integrity.record.json` and its shards) holds each corpus file's sha256, its declarations and the
+non-standard axioms with their paths, and the foundation's names; CI reads it without Lean. Where Lean is, after a
+build and dump of the current sources:
+
+```
+integrity.py record --dump .work/consolidation/dump          # refuses a dump that is not current; commit the result
+integrity.py check --dump .work/consolidation/dump --compare-record
+integrity.py labels [--accept-stale-labels] [--report-out FILE]   # labelled components grouped by label
+```
+
 # Changing mathematics
 
 Everything below builds or edits candidate sources. It runs in a workspace on those sources, by someone with
