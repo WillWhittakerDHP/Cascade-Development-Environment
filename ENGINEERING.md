@@ -11,6 +11,8 @@ For work on Cascade infrastructure, tools and releases. Research starts at [CLAU
 
 ## 2. How to work here
 
+**The Owner's time belongs to the mathematics.** Do not create, restore or require recurring tasks, drills, keys or checks that need the Owner's personal participation. Backups, their verification and recovery rehearsal are automatic. Ask the Owner only for a decision that is genuinely his, and alert him only when something fails that engineering cannot fix. The Owner key drill was removed on 19 Dec 2026 ([decision](CascadeServer/proposals/mathematical-memory/DECISIONS.md#backup-and-recovery-owner-decision-19-december-2026)); do not reinstate it.
+
 **Clients are disposable.** Use the [server workspace](GUIDANCE/ENVIRONMENT.md) for mathematical computation, including corpus engineering. A clean client needs no local Lean setup. Use Git for source acquisition, software editing and integration. Keep private material in durable private storage. Preserve the pinned inputs or a tested way to reproduce them. A fresh pull can change the population.
 
 **The lead owns integration.** Delegate substantial independent work early. Give workers bounded assignments, fresh contexts, separate ownership and shared acceptance criteria. Ask for durable outputs and concise returns pointing to them. Keep tightly coupled work together. Verify the combined result. If delegation is unavailable, say so and continue.
@@ -28,7 +30,7 @@ The lead chooses the approach, scale, models and reasoning effort. No worker quo
 | Thing | Where | Notes |
 | --- | --- | --- |
 | Research server | Contabo VPS, `api.cascadelab.dev` | Use `ops_health` for resources and active limits. |
-| Recovery, the Owner's copy and key drill, host moves | [CascadeServer/RECOVERY.md](CascadeServer/RECOVERY.md) | live state from `ops_backup_drill` → `ops_status`: checks, storage `inventory`, `manifest` digests |
+| Recovery, off-site copy, host moves | [CascadeServer/RECOVERY.md](CascadeServer/RECOVERY.md) | live state from `ops_backup_drill` → `ops_status`: checks, storage `inventory`, `manifest` digests |
 | Architecture, services, deploy steps, toolchains | [CascadeServer/OPERATIONS.md](CascadeServer/OPERATIONS.md) | gateway (`cascade-gw`) + bank, research, library, lessons services over Unix sockets; workspace jobs in bwrap + systemd limits |
 | Server tools and permissions | [Server guide](CascadeServer/README.md) · `lab_status` | Deployed names, scopes, parameter comparison and index coverage. |
 | Laboratory instruments | [Generated directory](CascadeLab/CAPABILITIES.md) | Use `lab` in the workspace. Check freshness for the selected build. |

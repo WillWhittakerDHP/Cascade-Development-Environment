@@ -9,8 +9,8 @@ records arrived intact. What stays true lives here. Current sizes, drill results
 
 | Data | Authoritative home | Copies | Comes back by |
 | --- | --- | --- | --- |
-| Adopted mathematics | GitHub `Cascade` (tags) | Owner's mirror (below) | clone |
-| Environment, server code, lessons source, guidance | GitHub `Cascade-Development-Environment` | Owner's mirror | clone; `apply.sh` |
+| Adopted mathematics | GitHub `Cascade` (tags) | Owner's optional mirror | clone |
+| Environment, server code, lessons source, guidance | GitHub `Cascade-Development-Environment` | Owner's optional mirror | clone; `apply.sh` |
 | Research memory (records, history) | server `/srv/cascade-research/repo`, pushed after every write to private `Cascade-Research-Memory` | sealed `research/` archive (bundle of every ref, as one consistent snapshot, plus the request journal, transcripts and key); Owner's mirror | step 65 clones GitHub; the archive adds anything unpushed |
 | Research atlas editions (historical coordinates and stable permalinks) | server `/srv/cascade-research/atlas/editions/` | sealed `atlas/` archive with SHA-256 manifest | decrypt, verify, and copy completed edition JSONs unchanged before starting the research service |
 | Case bank (ledger, protected artifacts, requests, packets, inputs) | server `/srv/cascade-bank` | sealed `bank/` archive (+ `HEAD.txt` checkpoint) | `cascadelab bank restore --trust HEAD` |
@@ -25,7 +25,7 @@ records arrived intact. What stays true lives here. Current sizes, drill results
 Every archive is age-encrypted to the server's key **and** the Owner's offline recovery key, kept on the server (60 per kind)
 and force-pushed as a snapshot (the newest 4 per kind) to the private backup repository `Cascade-Case-Bank`. The
 server's drill shows that the server's key decrypts and restores every kind, and that the remote holds byte-identical
-archives. Only the Owner can show that their own key decrypts them (next section).
+archives. The Owner's key is the way back from the loss of the whole server. Nobody is asked to test it routinely (decision of 19 Dec 2026: [plan](proposals/mathematical-memory/IMPLEMENTATION.md#backup-and-recovery-simplification-owner-decision-19-december-2026) to stop sealing the kinds that have no confidentiality reason).
 
 An archive over GitHub's 100 MB file limit (the `lab` archive is the first: 149 MB from 17 Dec 2026, when it began failing
 `cascade-backup.service`) leaves the server as numbered parts of at most 90 MB (`NAME.age.part000…`) beside a manifest
@@ -34,27 +34,13 @@ them with the local archive and the manifest with both. `owner-recovery-check.sh
 kind, naming the archive, if the manifest or any part is missing, short, extra or corrupt; it never falls back to an older
 archive when the newest one did not arrive complete.
 
-## The Owner's copy and key drill
+## The Owner's copy (optional)
 
-This is a recovery copy on the Owner's Mac or an attached drive. It is never a system of record: nothing reads from it
-while the server lives. It is worth having because it survives the loss of both the server and GitHub access.
-
-1. Once: `brew install age zstd`. The backup and memory repositories are private, so the Mac needs the Owner's own GitHub access (SSH key or `gh auth login`).
-2. Put the copy on an encrypted volume: FileVault, or an external drive formatted APFS (Encrypted). The research memory mirror is private plaintext; the archives are encrypted anyway.
-3. Run, with the offline key attached:
-   ```bash
-   scripts/owner-recovery-check.sh /Volumes/KEY/cascade-recovery.agekey /Volumes/Recovery/CascadeRecovery
-   ```
-   Both paths are examples: use wherever the key and the copy actually live. The script does three things:
-   - refreshes the encrypted snapshot, and keeps every archive it has ever seen under `archives/`;
-   - refreshes bare mirrors of `Cascade`, `Cascade-Development-Environment` and `Cascade-Research-Memory` under `git/`;
-   - decrypts the newest required archives **with the key you gave it** and verifies their contents (including retired-workspace bundles and atlas-edition checksums), then deletes the plaintext.
-4. Paste `last-check.txt` into the owner-action issue. It contains stamps, commit ids and counts, and no secrets or case text. `RESULT ok` with a `research: … HEAD <id>` line is the evidence that the Owner's key can recover Cascade.
-5. Then eject the key. Repeat monthly, and before any host move.
-
-The key file is read only by `age -d`; the script never copies or prints it. A key that is not a recipient fails with
-`does not decrypt with this key`. The archives' recipients are set on the server in
-`/etc/cascade/owner-recovery-recipients` (public halves only; step 70).
+Nothing requires the Owner to keep a copy or to run a drill: backups, their checks and the weekly restore drill are
+automatic, and nothing in a migration, cutover or host move waits for the Owner. The Owner may still keep a copy that
+survives the loss of both the server and GitHub access. [`scripts/owner-recovery-check.sh`](../scripts/owner-recovery-check.sh)
+refreshes the snapshot and bare mirrors of the repositories on a Mac and checks them. It is an optional tool, not a
+schedule. Its results never gate anything, and no issue is opened asking for them. Do not reinstate a recurring task for it.
 
 ## Restoring on a fresh host (the server is gone)
 
@@ -78,7 +64,6 @@ The disk is copied whole, so nothing is rebuilt from backups. The backups are th
 
 **Before ordering anything**
 - [ ] The latest drill passes: every check `ok`, including `atlas` with the expected historical editions, research `refs as recorded`, and offsite `byte-identical`.
-- [ ] The Owner's key drill (above) gives `RESULT ok` within the last week, including `atlas` and `retired` lines.
 - [ ] The inventory shows no unique data outside the sealed set that we have not accepted as a loss. In particular, check the retired workspaces' unpublished work.
 - [ ] Ask Contabo how the chosen upgrade is done, and write the answers in the issue:
   - Is the disk carried over byte for byte, or is the server reinstalled?
@@ -96,7 +81,7 @@ The disk is copied whole, so nothing is rebuilt from backups. The backups are th
 4. Provider move. If the disk carries over, nothing more is needed. If it is a new server, copy `/srv`, `/etc/cascade`, `/var/lib/cascade-backup`, `/opt/cascade` and `/etc/caddy` with `rsync -aHAX --numeric-ids` from the old host while it is still quiet, then run `apply.sh` on the new one.
 5. On the new host, before starting the services: run `cascade-backup manifest` and compare it section by section with the one from step 3. **Every section must match, including `atlas`.** Any difference names its section (bank, research, library, lessons, gateway_state, workspaces, etc_cascade), and that section is restored from the old host or the archives before going on.
 6. Start the services. Repoint DNS if the IP changed (`api.cascadelab.dev` and the lessons host; Caddy renews its certificates on its own). Then run `ops_e2e`, then `ops_backup_drill`. The new host's first drill must pass, and its first off-server push replaces the snapshot.
-7. Keep the old host, stopped, until the new one has run for a week and the Owner's key drill passes against it.
+7. Keep the old host, stopped, until the new one has run for a week with passing drills.
 
 Running jobs are lost at step 2, so step 1 is what protects active Lean work. Workspaces pin their build, and their
 overlays re-mount on first use.
