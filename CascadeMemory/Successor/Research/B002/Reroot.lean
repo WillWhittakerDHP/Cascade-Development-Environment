@@ -252,7 +252,7 @@ theorem amalg_own_plain (T : Tree α) {p : List ℕ} {u : Tree α} (hp : T.sub p
   have hv : (rerootAsg p s).1 = (rerootAsg p s').1 := by
     rw [valAt_rerootAsg p T u s hp hs, valAt_rerootAsg p T u s' hp hs'] at he
     exact Option.some.inj he
-  obtain ⟨s'', hs'', e1, e2⟩ := amalg_own T hp hne s hs s' hs' hv
+  obtain ⟨s'', hs'', e1, e2⟩ := (amalg_iff _).1 (amalg_own T hp hne) s hs s' hs' hv
   refine ⟨s'', hs'', ?_, e2⟩
   rw [asgAt_rerootAsg p T u s'' hne hp hs'', asgAt_rerootAsg p T u s hne hp hs]
   exact congrArg some e1

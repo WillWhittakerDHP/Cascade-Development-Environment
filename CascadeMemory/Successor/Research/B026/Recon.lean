@@ -169,7 +169,7 @@ lemma E_img {Γ : Set M} (S : PreSurgery Γ X Y I) :
 /-- **Amalgamation is closedness** of the image relative to the interface-matched carrier. -/
 theorem amalg_iff_closed {Γ : Set M} (S : PreSurgery Γ X Y I) :
     Amalg S ↔ img S = R (carrier S.ι S.κ) proj (E proj (img S)) := by
-  rw [E_img, R_sides]
+  rw [amalg_iff, E_img, R_sides]
   constructor
   · intro hA
     refine Set.Subset.antisymm ?_ ?_

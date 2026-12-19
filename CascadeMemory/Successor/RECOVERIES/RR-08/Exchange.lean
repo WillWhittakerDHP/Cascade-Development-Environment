@@ -12,6 +12,7 @@ def rectangle (X Y : Type) : PreSurgery (Set.univ : Set (X × Y)) X Y Unit :=
   ⟨Prod.fst,Prod.snd,fun _ => (),fun _ => (),fun _ _ => rfl⟩
 
 theorem rectangle_amalg : Amalg (rectangle X Y) := by
+  rw [amalg_iff]
   intro a _ b _ _
   exact ⟨(a.1,b.2),Set.mem_univ _,rfl,rfl⟩
 

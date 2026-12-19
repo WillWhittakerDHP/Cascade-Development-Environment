@@ -6,15 +6,21 @@ import Mathlib
 
 Research Lean, not adopted.  Cascade 1.0.1.
 
-* `FieldEqQ` is the field equation for a question `q : X → A` (as `RR14.FieldEqQ` /
-  the statement of `B1B91.Ladder.fieldEq_q_iff_amalg`).
+* The field equation for a question `q : X → A` is the adopted `Cascade.Assembly.FieldEqQ`
+  (the statement of `B1B91.Ladder.fieldEq_q_iff_amalg`).
 * `Forces ι κ q 𝓘`: for every family (any `M`, any `Γ`, any `PreSurgery` with these readouts),
   field locality for `q`, every inside evidence in `𝓘` and every outside evidence implies `Amalg`.
+  That hypothesis is stated as the adopted `Cascade.Assembly.LocalAmalg S q 𝓘`, the definition under
+  review.  That it is the record's hypothesis, written with the field equation
+  (`∀ i ∈ 𝓘, ∀ o, FieldEqQ S q i o`), is checked here and not taken from the reviewed file:
+  `forces_iff_fieldEq` unfolds `LocalAmalg` against this file's own unfolding of the field equation
+  (`fieldEqQ_iff`).  This file imports nothing of the reviewed development.
 * `CritRecord`: the criterion exactly as worded in item (4) of the record.
 * The corrected criterion is the same restricted to `x` whose ι-fibre has a second point; it is not a
   second definition but the right-hand side of `forces_iff`.
 
-Results: `forces_iff` (proved); `critRecord_not_necessary` (the record's wording fails:
+Results: `forces_iff` (proved), with `forces_iff_fieldEq` it is item (4) in the record's own wording;
+`critRecord_not_necessary` (the record's wording fails:
 forcing holds, the literal criterion does not); the dual criterion `forcesO_iff`
 (every inside evidence, restricted outside class 𝓞).
 -/
@@ -23,13 +29,6 @@ namespace CriticB001
 open Cascade.Assembly Cascade.Answer Cascade.Family
 
 variable {X Y I A : Type}
-
-/-- The field equation for the question `q` under inside evidence `i`, outside evidence `o`. -/
-def FieldEqQ {M : Type} {Γ : Set M} (S : PreSurgery Γ X Y I) (q : X → A)
-    (i : X → Prop) (o : Y → Prop) : Prop :=
-  Field (restrict Γ (fun m => i (S.ins m) ∧ o (S.out m))) (q ∘ S.ins) =
-    ⋃ v ∈ {v | ∃ m ∈ Γ, o (S.out m) ∧ S.κ (S.out m) = v},
-      Field (restrict Γ (fun m => i (S.ins m) ∧ S.ι (S.ins m) = v)) (q ∘ S.ins)
 
 /-- Pointwise unfolding of the field equation (item (1) of the record). -/
 theorem fieldEqQ_iff {M : Type} {Γ : Set M} (S : PreSurgery Γ X Y I) (q : X → A)
@@ -56,12 +55,34 @@ theorem fieldEqQ_iff {M : Type} {Γ : Set M} (S : PreSurgery Γ X Y I) (q : X �
 
 /-! ## Restricted inside class, every outside evidence (item (4)) -/
 
-def Loc {M : Type} {Γ : Set M} (S : PreSurgery Γ X Y I) (q : X → A)
-    (𝓘 : Set (X → Prop)) : Prop :=
-  ∀ i ∈ 𝓘, ∀ o : Y → Prop, FieldEqQ S q i o
-
+/-- Forcing: in every family with these readouts, field locality for `q` over the inside class `𝓘`
+and every outside evidence (`LocalAmalg S q 𝓘`) implies amalgamation. -/
 def Forces (ι : X → I) (κ : Y → I) (q : X → A) (𝓘 : Set (X → Prop)) : Prop :=
-  ∀ (M : Type) (Γ : Set M) (S : PreSurgery Γ X Y I), S.ι = ι → S.κ = κ → Loc S q 𝓘 → Amalg S
+  ∀ (M : Type) (Γ : Set M) (S : PreSurgery Γ X Y I), S.ι = ι → S.κ = κ → LocalAmalg S q 𝓘 → Amalg S
+
+/-- **The hypothesis of `Forces` is the record's**: forcing, stated with `LocalAmalg`, is forcing
+stated with the field equation for every inside evidence of the class and every outside evidence.
+The two hypotheses are compared here from the definition of `LocalAmalg` and `fieldEqQ_iff` above:
+an outside evidence is tested at the point evidences `· = S.out m'`. -/
+theorem forces_iff_fieldEq {ι : X → I} {κ : Y → I} {q : X → A} {𝓘 : Set (X → Prop)} :
+    Forces ι κ q 𝓘 ↔
+      ∀ (M : Type) (Γ : Set M) (S : PreSurgery Γ X Y I), S.ι = ι → S.κ = κ →
+        (∀ i ∈ 𝓘, ∀ o : Y → Prop, FieldEqQ S q i o) → Amalg S := by
+  have key : ∀ (M : Type) (Γ : Set M) (S : PreSurgery Γ X Y I),
+      (∀ i ∈ 𝓘, ∀ o : Y → Prop, FieldEqQ S q i o) ↔ LocalAmalg S q 𝓘 := by
+    intro M Γ S
+    constructor
+    · intro h m hm m' hm' he i hi hix
+      obtain ⟨m₃, hm₃, hi₃, ho₃, e⟩ :=
+        (fieldEqQ_iff S q i (fun y => y = S.out m')).1 (h i hi _) m' hm' rfl m hm hix he
+      exact ⟨m₃, hm₃, ho₃, hi₃, e⟩
+    · intro h i hi o
+      rw [fieldEqQ_iff]
+      intro m₁ hm₁ ho m₂ hm₂ hi₂ he
+      obtain ⟨m₃, hm₃, ho₃, hi₃, e⟩ := h m₂ hm₂ m₁ hm₁ he i hi hi₂
+      exact ⟨m₃, hm₃, hi₃, by rw [ho₃]; exact ho, e⟩
+  exact ⟨fun hF M Γ S hι hκ hL => hF M Γ S hι hκ ((key M Γ S).1 hL),
+    fun hF M Γ S hι hκ hL => hF M Γ S hι hκ ((key M Γ S).2 hL)⟩
 
 def Isolated (ι : X → I) (q : X → A) (𝓘 : Set (X → Prop)) (x : X) : Prop :=
   ∃ i ∈ 𝓘, i x ∧ ∀ x', ι x' = ι x → q x' = q x → i x' → x' = x
@@ -109,29 +130,27 @@ theorem forces_iff {ι : X → I} {κ : Y → I} {q : X → A} {𝓘 : Set (X �
       push_neg at h
       exact hiso ⟨i, hi, hix, fun x'' h1 h2 h3 => h x'' h1 h2 h3⟩
     have hA := hF (X × Y) (necFam ι x y y₂) (necS ι κ x y y₂ hy hy₂) rfl rfl ?_
-    · obtain ⟨m'', hm'', h1, h2⟩ := hA (x, y₂) ⟨rfl, Or.inr rfl⟩ (x', y)
+    · obtain ⟨m'', hm'', h1, h2⟩ := (amalg_iff _).1 hA (x, y₂) ⟨rfl, Or.inr rfl⟩ (x', y)
         ⟨hx'ι, Or.inl ⟨rfl, hx'ne⟩⟩ hy.symm
       change m''.1 = x at h1
       change m''.2 = y at h2
       obtain ⟨-, h3 | h3⟩ := hm''
       · exact h3.2 h1
       · exact hne (h2.symm.trans h3)
-    · intro i hi o
-      rw [fieldEqQ_iff]
-      rintro ⟨a₁, b₁⟩ ⟨h1a, h1b⟩ ho ⟨a₂, b₂⟩ ⟨h2a, h2b⟩ hi₂ he
-      change o b₁ at ho
+    · rintro ⟨a₂, b₂⟩ ⟨h2a, -⟩ ⟨a₁, b₁⟩ ⟨-, h1b⟩ - i hi hi₂
       change i a₂ at hi₂
-      change ι a₂ = κ b₁ at he
-      change ∃ m₃ ∈ necFam ι x y y₂, i m₃.1 ∧ o m₃.2 ∧ q m₃.1 = q a₂
+      change ∃ m₃ ∈ necFam ι x y y₂, m₃.2 = b₁ ∧ i m₃.1 ∧ q m₃.1 = q a₂
       rcases h1b with ⟨rfl, -⟩ | rfl
       · by_cases hax : a₂ = x
         · subst hax
           obtain ⟨x'', h1, h2, h3, h4⟩ := hni i hi hi₂
-          exact ⟨(x'', b₁), ⟨h1, Or.inl ⟨rfl, h4⟩⟩, h3, ho, h2⟩
-        · exact ⟨(a₂, b₁), ⟨h2a, Or.inl ⟨rfl, hax⟩⟩, hi₂, ho, rfl⟩
-      · exact ⟨(a₂, b₁), ⟨h2a, Or.inr rfl⟩, hi₂, ho, rfl⟩
+          exact ⟨(x'', b₁), ⟨h1, Or.inl ⟨rfl, h4⟩⟩, rfl, h3, h2⟩
+        · exact ⟨(a₂, b₁), ⟨h2a, Or.inl ⟨rfl, hax⟩⟩, rfl, hi₂, rfl⟩
+      · exact ⟨(a₂, b₁), ⟨h2a, Or.inr rfl⟩, rfl, hi₂, rfl⟩
   · intro hc
-    intro M Γ S hι hκ hL m hm m' hm' he
+    intro M Γ S hι hκ hL
+    rw [amalg_iff]
+    intro m hm m' hm' he
     subst hι hκ
     by_contra hno
     push_neg at hno
@@ -140,8 +159,7 @@ theorem forces_iff {ι : X → I} {κ : Y → I} {q : X → A} {𝓘 : Set (X �
     have hιx' : S.ι (S.ins m') = S.ι (S.ins m) := (S.compat m' hm').trans he.symm
     obtain ⟨i, hi, hix, hiso⟩ := hc (S.ins m) ⟨S.ins m', hx', hιx'⟩
       ⟨S.out m', S.out m, hy, he.symm, (S.compat m hm).symm⟩
-    obtain ⟨m₃, hm₃, hi₃, ho₃, hq₃⟩ :=
-      (fieldEqQ_iff S q i (fun y => y = S.out m')).1 (hL i hi _) m' hm' rfl m hm hix he
+    obtain ⟨m₃, hm₃, ho₃, hi₃, hq₃⟩ := hL m hm m' hm' he i hi hix
     have : S.ins m₃ = S.ins m :=
       hiso _ (by rw [S.compat m₃ hm₃, ho₃]; exact he.symm) hq₃ hi₃
     exact hno m₃ hm₃ this ho₃
@@ -234,7 +252,7 @@ theorem forcesO_iff {ι : X → I} {κ : Y → I} {q : X → A} {𝓞 : Set (Y �
       push_neg at h
       exact hiso ⟨o, ho, hoy, fun y'' h1 h2 => h y'' h1 h2⟩
     have hA := hF (X × Y) (necFamO κ y x x₂) (necSO ι κ y x x₂ hx hx₂) rfl rfl ?_
-    · obtain ⟨m'', hm'', h1, h2⟩ := hA (x, y') ⟨hy'κ, Or.inl ⟨rfl, hy'ne⟩⟩ (x₂, y)
+    · obtain ⟨m'', hm'', h1, h2⟩ := (amalg_iff _).1 hA (x, y') ⟨hy'κ, Or.inl ⟨rfl, hy'ne⟩⟩ (x₂, y)
         ⟨rfl, Or.inr rfl⟩ hx
       change m''.1 = x at h1
       change m''.2 = y at h2
@@ -256,7 +274,9 @@ theorem forcesO_iff {ι : X → I} {κ : Y → I} {q : X → A} {𝓞 : Set (Y �
         · exact ⟨(a₂, b₁), ⟨h1a, Or.inl ⟨rfl, hby⟩⟩, hi₂, hob, rfl⟩
       · exact ⟨(a₂, b₁), ⟨h1a, Or.inr rfl⟩, hi₂, hob, rfl⟩
   · intro hc
-    intro M Γ S hι hκ hL m hm m' hm' he
+    intro M Γ S hι hκ hL
+    rw [amalg_iff]
+    intro m hm m' hm' he
     subst hι hκ
     by_contra hno
     push_neg at hno

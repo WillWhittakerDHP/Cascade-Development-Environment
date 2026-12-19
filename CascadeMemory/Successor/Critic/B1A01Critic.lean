@@ -37,7 +37,6 @@ def qAttr1 : Question := ⟨.tt, .attrIs 0 (.d 1) true⟩
 def qEx0 : Question := ⟨.tt, .exists_ 0⟩
 
 def Wn : World := ⟨fun d => if d = 1 then some 0 else none, fun _ => true, fun _ _ => false⟩
-def Wm : World := ⟨fun _ => none, fun _ => false, fun _ _ => false⟩
 
 theorem C1b_other_description (A : Atoms) :
     PossibleAnsA A (K .ifDenotes) qAttr1 .no ∧ ¬ PossibleAnsA A (K .strict) qAttr1 .no := by
@@ -60,10 +59,10 @@ theorem C1b_other_description (A : Atoms) :
 theorem C1b_bearer_token (A : Atoms) :
     PossibleAnsA A (K1 .ifDenotes) qEx0 .no ∧ ¬ PossibleAnsA A (K1 .strict) qEx0 .no := by
   constructor
-  · refine ⟨Wm, ⟨fun d => ?_, fun d b _ h => by simp [Wm] at h, by simp [K1], fun r hr => ?_⟩, ?_⟩
-    · rcases d with _ | d <;> simp [Wm, K1, InputA.candOf]
-    · simp [K1] at hr; subst hr; simp [K1, InputA.policyOf, reportHolds, Wm]
-    · simp [answerOfA, qEx0, fsemA, Wm]
+  · refine ⟨World.empty, ⟨fun d => ?_, fun d b _ h => by simp [World.empty] at h, by simp [K1], fun r hr => ?_⟩, ?_⟩
+    · rcases d with _ | d <;> simp [World.empty, K1, InputA.candOf]
+    · simp [K1] at hr; subst hr; simp [K1, InputA.policyOf, reportHolds, World.empty]
+    · simp [answerOfA, qEx0, fsemA, World.empty]
   · rintro ⟨W, hW, hA⟩
     have hr := hW.rep ⟨0, 0, 0, true⟩ (by simp [K1])
     simp [K1, InputA.policyOf, reportHolds] at hr
@@ -98,31 +97,31 @@ theorem ans1 {A : Atoms} {W : World} (h : AdmissibleA A I1 W) : answerOfA A I1 q
   simp [answerOfA, qAll, fsemA, Tm.eval, I1] at this ⊢
   exact this
 
-theorem sem0 (A : Atoms) : semanticAnswerA A Ione qAll = .determined .no := by
-  rw [Examples.Supplied.verdict_of ⟨false, true, false⟩ (fun a => by
-    constructor
-    · intro ha; cases a <;> simp [Poss.has] at ha; exact ⟨Wat 0, adm_Wat A 0, ans0 (adm_Wat A 0)⟩
-    · rintro ⟨W, hW, rfl⟩; rw [ans0 hW]; rfl)]
-  rfl
+theorem sem0 (A : Atoms) : Verdict.ofPossible (PossibleAnsA A Ione qAll) = .determined .no := by
+  rw [Verdict.ofPossible_eq_ofPoss (p := ⟨false, true, false⟩)]; · rfl
+  intro a
+  constructor
+  · intro ha; cases a <;> simp [Poss.has] at ha; exact ⟨Wat 0, adm_Wat A 0, ans0 (adm_Wat A 0)⟩
+  · rintro ⟨W, hW, rfl⟩; rw [ans0 hW]; rfl
 
-theorem sem1 (A : Atoms) : semanticAnswerA A I1 qAll = .determined .yes := by
-  rw [Examples.Supplied.verdict_of ⟨true, false, false⟩ (fun a => by
-    constructor
-    · intro ha; cases a <;> simp [Poss.has] at ha; exact ⟨Wat 0, adm_I1 A, ans1 (adm_I1 A)⟩
-    · rintro ⟨W, hW, rfl⟩; rw [ans1 hW]; rfl)]
-  rfl
+theorem sem1 (A : Atoms) : Verdict.ofPossible (PossibleAnsA A I1 qAll) = .determined .yes := by
+  rw [Verdict.ofPossible_eq_ofPoss (p := ⟨true, false, false⟩)]; · rfl
+  intro a
+  constructor
+  · intro ha; cases a <;> simp [Poss.has] at ha; exact ⟨Wat 0, adm_I1 A, ans1 (adm_I1 A)⟩
+  · rintro ⟨W, hW, rfl⟩; rw [ans1 hW]; rfl
 
 /-- **The semantics, and the procedure without refusing, distinguish "never declared" from
 "declared, candidates [nothing]"**: the twin changes `nDesc`, hence every quantifier's range. -/
 theorem undeclared_vs_declared_nothing_distinguished :
-    (∀ A, semanticAnswerA A Ione qAll = .determined .no) ∧
-    (∀ A, semanticAnswerA A I1 qAll = .determined .yes) ∧
+    (∀ A, Verdict.ofPossible (PossibleAnsA A Ione qAll) = .determined .no) ∧
+    (∀ A, Verdict.ofPossible (PossibleAnsA A I1 qAll) = .determined .yes) ∧
     Supplied.run Ione D0 (.polar qAll) none = .verdict (.determined .no) ∧
     Supplied.run I1 D0 (.polar qAll) none = .verdict (.determined .yes) := by
   refine ⟨sem0, sem1, ?_, ?_⟩
-  · rw [Supplied.run_eq_semanticAnswerA Ione D0 (Decider.decides_toAtoms D0) qAll (by decide)
+  · rw [Supplied.run_eq_verdictA Ione D0 (Decider.decides_toAtoms D0) qAll (by decide)
       (by decide), sem0]
-  · rw [Supplied.run_eq_semanticAnswerA I1 D0 (Decider.decides_toAtoms D0) qAll (by decide)
+  · rw [Supplied.run_eq_verdictA I1 D0 (Decider.decides_toAtoms D0) qAll (by decide)
       (by decide), sem1]
 
 /-- A free variable; the literal it defaults to is the adopted `Cascade.qDen`
@@ -132,10 +131,10 @@ def qV : Question := ⟨.tt, .denotes (.v 0)⟩
 /-- **Third convention**: for every input and supplier, the semantics reads an unbound variable
 as description 0 — the same verdict as the literal question. -/
 theorem semantic_unbound_var (A : Atoms) (I : InputA) :
-    semanticAnswerA A I qV = semanticAnswerA A I qDen := by
+    Verdict.ofPossible (PossibleAnsA A I qV) = Verdict.ofPossible (PossibleAnsA A I qDen) := by
   have e : answerOfA A I qV = answerOfA A I qDen := funext fun W => by
     simp [answerOfA, qV, qDen, fsemA, Tm.eval]
-  unfold semanticAnswerA possSemA PossibleAnsA
+  unfold PossibleAnsA
   rw [e]
 
 theorem run_unbound_var_refused :

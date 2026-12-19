@@ -4,7 +4,7 @@ import Research.A005.SchemaWitnesses
 # A005 critic-2 checks
 
 1. Non-vacuity of the flag corollaries' hypotheses: for every `Ready` input, the release's
-   `polarSolver` without budget and the base `(semanticAnswer I q).poss` meet all hypotheses of
+   `polarSolver` without budget and the base `(semanticAnswer I q).toPoss` meet all hypotheses of
    `analysis_sound`; and `Ready` holds on the witness input (Ifree, qE, obsEF).
 2. Probe of Book II §9.2's prose "resolves it when every outcome leaves at most one answer":
    a schema on Ifree whose *computed* flags allResolve and covers are both `true`, yet admissible
@@ -21,7 +21,7 @@ open Cascade.Observation (Resolves)
 theorem flag_hyps_of_ready {I : Input} {q : Question} {m : Obs} (hr : Ready I q m) :
     ∃ base : Poss, (∀ a, base.has a = true ↔ PossibleAns I q a) ∧
       (analyzeObs polarSolver I q m none base).allComputed = true := by
-  refine ⟨(semanticAnswer I q).poss, fun a => semanticAnswer_poss_has I q a, ?_⟩
+  refine ⟨(semanticAnswer I q).toPoss, fun a => semanticAnswer_poss_has I q a, ?_⟩
   show (slices polarSolver I q m none).all (fun e => isVerdict e.2) = true
   simp only [slices, List.all_map, List.all_eq_true, List.mem_range, Function.comp_def]
   intro o _

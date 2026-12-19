@@ -3,25 +3,26 @@ import Cascade.Assembly
 /-!
 # B001: local amalgamation for one question and an inside class (experimental, not adopted)
 
-`FieldEqQ S q i o` is the field equation of `Cascade.Assembly.FieldEq` for the question
-`q ∘ S.ins` (it agrees definitionally with `FieldEq` at `q = id`: `fieldEqQ_id`).
+`Cascade.Assembly.FieldEqQ S q i o` is the field equation for the question `q ∘ S.ins`;
+`Cascade.Assembly.FieldEq` is `FieldEqQ` at `q = id` by definition.
 
-`LocalAmalg S q 𝓘` is amalgamation weakened twice: the glued member need only share the outside
-part, satisfy the inside evidence and give the same answer to `q`.  It is the general construction
-of this file: the release's `Amalg S` is its case `q = id`, `𝓘 = {True}` (T3) and its case of any
+`Cascade.Assembly.LocalAmalg S q 𝓘` is amalgamation weakened twice: the glued member need only
+share the outside part, satisfy the inside evidence and give the same answer to `q`.  It is the
+general construction: the foundation defines `Amalg S` as its case `q = id`, `𝓘 = {True}`
+(`Cascade.Assembly.amalg_iff` gives the unfolded form), and `Amalg` is also its case of any
 question with every inside point evidence in `𝓘` (T4); the constant and the identity question on
 the diagonal are two settings of it that differ (T7); the dual condition for an outside class is
-`LocalAmalg` of the exchanged pre-surgery `swapS S` at a constant question (T8).  The two are
-not merged into one definition here because the special case is the release's: `Amalg` would have
-to be restated there as `LocalAmalg` at `id` and `{True}`.  In the other direction the question
-alone can be absorbed into the pre-surgery (`LocalAmalg S q {True}` is `Amalg` of the pre-surgery
-with inside readout `m ↦ (S.ι (S.ins m), q (S.ins m))` and interface `Prod.fst`), but an inside
-class cannot be absorbed by restricting the family to the evidence: the member `m'` that supplies
-the outside part is not required to satisfy it.
+`LocalAmalg` of the exchanged pre-surgery `swapS S` at a constant question (T8).  Both definitions
+were first stated in this file and are now the foundation's; this file keeps the theorems.  In the
+other direction the question alone can be absorbed into the pre-surgery (`LocalAmalg S q {True}`
+is `Amalg` of the pre-surgery with inside readout `m ↦ (S.ι (S.ins m), q (S.ins m))` and interface
+`Prod.fst`), but an inside class cannot be absorbed by restricting the family to the evidence: the
+member `m'` that supplies the outside part is not required to satisfy it.
 
 * T1 `fieldEqQ_class_iff_localAmalg` : field locality over `𝓘 × all outsides` ↔ `LocalAmalg`.
 * T2 `fieldEqQ_points_iff_all` : outside evidences reduce to the outside points of `Γ`.
-* T3 `amalg_iff_localAmalg_id`, `amalg_of_localAmalg_fibreInj`.
+* T3 `amalg_of_localAmalg_fibreInj`, `amalg_of_localAmalg_true` (at the identity question and
+  `{True}` local amalgamation is `Amalg` by definition).
 * T4 `localAmalg_iff_amalg_of_points`, with `fieldEqQ_iff_amalg` (RR-14 `fieldEq_q_iff_amalg`)
   and `amalg_of_point_fieldEqQ` (RR-14 `amalg_of_point_fieldEq`, any question) as corollaries.
 * T5 `localAmalg_of_amalg`.
@@ -36,22 +37,10 @@ open Cascade.Assembly Cascade.Answer Cascade.Family
 
 variable {M X Y I A : Type} {Γ : Set M}
 
-/-- The field equation for the question `q ∘ ins` under evidences `i`, `o`
-(first stated as RR-14's `RR14.FieldEqQ`, and restated by the RR-13 and RR-14 critics; those files,
-`RECOVERIES/RR-14/AnyQuestion.lean`, `RECOVERIES/RR-14/Critic2.lean` and `CriticRR13/Ch10.lean`,
-now import this one). -/
-def FieldEqQ (S : PreSurgery Γ X Y I) (q : X → A) (i : X → Prop) (o : Y → Prop) : Prop :=
-  Field (restrict Γ (fun m => i (S.ins m) ∧ o (S.out m))) (q ∘ S.ins) =
-    ⋃ v ∈ {v | ∃ m ∈ Γ, o (S.out m) ∧ S.κ (S.out m) = v},
-      Field (restrict Γ (fun m => i (S.ins m) ∧ S.ι (S.ins m) = v)) (q ∘ S.ins)
-
-/-- At the identity question `FieldEqQ` is the release's `FieldEq`, definitionally. -/
-theorem fieldEqQ_id (S : PreSurgery Γ X Y I) (i : X → Prop) (o : Y → Prop) :
-    FieldEqQ S id i o = FieldEq S i o := rfl
-
-/-- Pointwise form of `FieldEqQ`: the left side is always contained in the right (by `compat`),
-so the equation says exactly that every right-side witness has a left-side witness with the same
-answer. -/
+/-- Pointwise form of `Cascade.Assembly.FieldEqQ` (the field equation for the question `q ∘ ins`
+under evidences `i`, `o`; first stated as RR-14's `RR14.FieldEqQ`): the left side is always
+contained in the right (by `compat`), so the equation says exactly that every right-side witness
+has a left-side witness with the same answer. -/
 theorem fieldEqQ_iff (S : PreSurgery Γ X Y I) (q : X → A) (i : X → Prop) (o : Y → Prop) :
     FieldEqQ S q i o ↔
       ∀ m ∈ Γ, ∀ m' ∈ Γ, i (S.ins m) → o (S.out m') → S.ι (S.ins m) = S.κ (S.out m') →
@@ -77,11 +66,6 @@ theorem fieldEqQ_iff (S : PreSurgery Γ X Y I) (q : X → A) (i : X → Prop) (o
       obtain ⟨m, ⟨hm, hi, he⟩, rfl⟩ := hmem
       obtain ⟨m'', hm'', hi'', ho'', e⟩ := h m hm m' hm' hi ho he
       exact ⟨m'', ⟨hm'', hi'', ho''⟩, e⟩
-
-/-- **Local amalgamation** for question `q` and inside class `𝓘`. -/
-def LocalAmalg (S : PreSurgery Γ X Y I) (q : X → A) (𝓘 : Set (X → Prop)) : Prop :=
-  ∀ m ∈ Γ, ∀ m' ∈ Γ, S.ι (S.ins m) = S.κ (S.out m') → ∀ i ∈ 𝓘, i (S.ins m) →
-    ∃ m'' ∈ Γ, S.out m'' = S.out m' ∧ i (S.ins m'') ∧ q (S.ins m'') = q (S.ins m)
 
 /-- Outside point evidences already give local amalgamation. -/
 theorem localAmalg_of_points (S : PreSurgery Γ X Y I) (q : X → A) (𝓘 : Set (X → Prop))
@@ -113,7 +97,7 @@ theorem fieldEqQ_points_iff_all (S : PreSurgery Γ X Y I) (q : X → A) (𝓘 : 
 theorem localAmalg_of_amalg (S : PreSurgery Γ X Y I) (hA : Amalg S) (q : X → A)
     (𝓘 : Set (X → Prop)) : LocalAmalg S q 𝓘 := by
   intro m hm m' hm' he i _ him
-  obtain ⟨m'', hm'', e1, e2⟩ := hA m hm m' hm' he
+  obtain ⟨m'', hm'', e1, e2⟩ := (amalg_iff S).1 hA m hm m' hm' he
   exact ⟨m'', hm'', e2, by rw [e1]; exact him, by rw [e1]⟩
 
 /-- **T3, general form.** If `q` separates points of each interface fibre and every member's
@@ -121,6 +105,7 @@ inside part has some evidence in `𝓘`, local amalgamation is amalgamation. -/
 theorem amalg_of_localAmalg_fibreInj (S : PreSurgery Γ X Y I) (q : X → A)
     (𝓘 : Set (X → Prop)) (hq : ∀ x x', S.ι x = S.ι x' → q x = q x' → x = x')
     (h𝓘 : ∀ m ∈ Γ, ∃ i ∈ 𝓘, i (S.ins m)) (h : LocalAmalg S q 𝓘) : Amalg S := by
+  rw [amalg_iff]
   intro m hm m' hm' he
   obtain ⟨i, hi, him⟩ := h𝓘 m hm
   obtain ⟨m'', hm'', ho, -, e⟩ := h m hm m' hm' he i hi him
@@ -133,17 +118,12 @@ theorem amalg_of_localAmalg_true (S : PreSurgery Γ X Y I) (q : X → A)
     (h : LocalAmalg S q {fun _ => True}) : Amalg S :=
   amalg_of_localAmalg_fibreInj S q _ hq (fun _ _ => ⟨_, rfl, trivial⟩) h
 
-/-- **T3.** The identity question needs no inside evidence. -/
-theorem amalg_iff_localAmalg_id (S : PreSurgery Γ X Y I) :
-    Amalg S ↔ LocalAmalg S id {fun _ => True} :=
-  ⟨fun h => localAmalg_of_amalg S h _ _,
-    amalg_of_localAmalg_true S id (fun _ _ _ e => e)⟩
-
 /-- **T4.** If `𝓘` contains every inside point evidence, local amalgamation is amalgamation,
 for every question. -/
 theorem localAmalg_iff_amalg_of_points (S : PreSurgery Γ X Y I) (q : X → A)
     (𝓘 : Set (X → Prop)) (h𝓘 : ∀ x, (· = x) ∈ 𝓘) : LocalAmalg S q 𝓘 ↔ Amalg S := by
   refine ⟨fun h => ?_, fun h => localAmalg_of_amalg S h q 𝓘⟩
+  rw [amalg_iff]
   intro m hm m' hm' he
   obtain ⟨m'', hm'', ho, hi, -⟩ := h m hm m' hm' he (· = S.ins m) (h𝓘 _) rfl
   exact ⟨m'', hm'', hi, ho⟩
@@ -158,6 +138,7 @@ theorem fieldEqQ_iff_amalg (S : PreSurgery Γ X Y I) (q : X → A) :
 /-- **T4 corollary = RR-14 `amalg_of_point_fieldEq`, for any question.** -/
 theorem amalg_of_point_fieldEqQ (S : PreSurgery Γ X Y I) (q : X → A)
     (h : ∀ m ∈ Γ, ∀ m' ∈ Γ, FieldEqQ S q (· = S.ins m) (· = S.out m')) : Amalg S := by
+  rw [amalg_iff]
   intro m hm m' hm' he
   obtain ⟨m'', hm'', hi, ho, -⟩ := (fieldEqQ_iff S q _ _).1 (h m hm m' hm') m hm m' hm' rfl rfl he
   exact ⟨m'', hm'', hi, ho⟩
@@ -203,6 +184,7 @@ theorem isolates_everywhere_iff_of_cover (ι : X → I) (κ : Y → I) (q : X �
 /-- **T6, sufficiency, for an arbitrary carrier `M`.** -/
 theorem amalg_of_isolates (S : PreSurgery Γ X Y I) (q : X → A) (𝓘 : Set (X → Prop))
     (hI : Isolates S.ι S.κ q 𝓘) (h : LocalAmalg S q 𝓘) : Amalg S := by
+  rw [amalg_iff]
   intro m hm m' hm' he
   by_cases hx : ∃ x', x' ≠ S.ins m ∧ S.ι x' = S.ι (S.ins m)
   · by_cases hy : ∃ y y₂, y ≠ y₂ ∧ S.κ y = S.ι (S.ins m) ∧ S.κ y₂ = S.ι (S.ins m)
@@ -250,7 +232,7 @@ theorem isolates_iff_forces (ι : X → I) (κ : Y → I) (q : X → A) (𝓘 : 
         rw [hmx]; exact hq
       · exact ⟨(m.1, y), ⟨hmι, Or.inl ⟨hmx, rfl⟩⟩, hm'y.symm, him, rfl⟩
     · exact ⟨(m.1, y₂), ⟨hmι, Or.inr rfl⟩, hm'y.symm, him, rfl⟩
-  obtain ⟨m'', hm'', e1, e2⟩ := h _ hc hL (x, y₂) ⟨rfl, Or.inr rfl⟩ (x₀, y)
+  obtain ⟨m'', hm'', e1, e2⟩ := (amalg_iff _).1 (h _ hc hL) (x, y₂) ⟨rfl, Or.inr rfl⟩ (x₀, y)
     ⟨hx₀ι, Or.inl ⟨hx₀, rfl⟩⟩ (show ι x = κ y from hy.symm)
   obtain ⟨-, hb⟩ := hm''
   have e1' : m''.1 = x := e1
@@ -298,7 +280,7 @@ theorem diag_const_local : LocalAmalg diagS (fun _ => ()) {fun _ => True} :=
 
 /-- ... and the identity question is not. -/
 theorem diag_id_not_local : ¬ LocalAmalg diagS id {fun _ => True} :=
-  fun h => diag_not_amalg ((amalg_iff_localAmalg_id diagS).2 h)
+  diag_not_amalg
 
 /-- The same through T6 sufficiency: `id` on `Bool` with `𝓘 = {True}` isolates. -/
 theorem diag_id_isolates :
@@ -321,6 +303,7 @@ def swapS (S : PreSurgery Γ X Y I) : PreSurgery Γ Y X I :=
   ⟨S.out, S.ins, S.κ, S.ι, fun m hm => (S.compat m hm).symm⟩
 
 theorem amalg_swapS_iff (S : PreSurgery Γ X Y I) : Amalg (swapS S) ↔ Amalg S := by
+  rw [amalg_iff, amalg_iff]
   constructor
   · intro h m hm m' hm' he
     obtain ⟨m'', hm'', e1, e2⟩ := h m' hm' m hm he.symm
@@ -370,7 +353,8 @@ theorem dual_isolates_iff_forces (ι : X → I) (κ : Y → I) (𝓞 : Set (Y �
     obtain ⟨m'', hm'', e, ho'', -⟩ :=
       hL (m'.2, m'.1) hm' (m.2, m.1) hm (show κ m'.2 = ι m.1 from he) o ho hom'
     exact ⟨(m''.2, m''.1), hm'', e, ho'', rfl⟩
-  have hA := h Γ' hc' ((fieldEqQ_dual_iff _ 𝓞).2 hD)
+  have hA := (amalg_iff _).1 (h Γ' hc' ((fieldEqQ_dual_iff _ 𝓞).2 hD))
+  rw [amalg_iff]
   intro m hm m' hm' he
   obtain ⟨c, hcΓ, e1, e2⟩ :=
     hA (m'.2, m'.1) hm' (m.2, m.1) hm (show ι m'.2 = κ m.1 from he.symm)

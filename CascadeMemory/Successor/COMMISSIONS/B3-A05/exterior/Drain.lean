@@ -334,6 +334,7 @@ theorem Γ1_sub (org : Org) : Γ1 org ⊆ Γ org := fun _ h => h.1
 
 /-- **Amalgamation holds on the untested occasions**: matching fixture values glue. -/
 theorem amalg_untested (org : Org) : Amalg (fixtureS org (Γ0 org) (Γ0_sub org)) := by
+  rw [amalg_iff]
   rintro ⟨x, y⟩ ⟨hm, -⟩ ⟨x', y'⟩ ⟨hm', ht'⟩ he
   refine ⟨(x, y'), ⟨?_, ht'⟩, rfl, rfl⟩
   simp only [fixtureS] at he ht'
@@ -341,6 +342,7 @@ theorem amalg_untested (org : Org) : Amalg (fixtureS org (Γ0 org) (Γ0_sub org)
 
 /-- **Amalgamation holds on the tested occasions**: the charge law is internal to them. -/
 theorem amalg_tested (org : Org) : Amalg (fixtureS org (Γ1 org) (Γ1_sub org)) := by
+  rw [amalg_iff]
   rintro ⟨x, y⟩ ⟨hm, ht⟩ ⟨x', y'⟩ ⟨hm', ht'⟩ he
   refine ⟨(x, y'), ⟨?_, ht'⟩, rfl, rfl⟩
   simp only [fixtureS] at he ht ht'
@@ -389,14 +391,15 @@ theorem no_single_valued_interface {I : Type}
   have he : S.ι (S.ins (xs 0 .seated .clear .quiet, (⟨false, false⟩ : Outside))) =
       S.κ (S.out (xs 2 .seated .clear .charged, (⟨true, false⟩ : Outside))) := by
     rw [hins, hout]; exact c1.trans (c2.symm.trans c3)
-  obtain ⟨m, hm, e1, e2⟩ := hA _ m1 _ m3 he
+  obtain ⟨m, hm, e1, e2⟩ := (amalg_iff S).1 hA _ m1 _ m3 he
   rw [hins] at e1; rw [hout] at e2
   have : m = (xs 0 .seated .clear .quiet, ⟨true, false⟩) := Prod.ext e1 e2
   subst this
   exact absurd hm (by decide)
 
 /-- The charge law, as a relation between the exterior act and the hidden context, is native
-`NonDifunctional.K`: no single interface value represents it (`NonDifunctional.not_eqRep`). -/
+`NonDifunctional.K`: no single interface value represents it (`NonDifunctional.not_difunctional`, by
+`difunctional_iff_readouts`). -/
 theorem charge_law_is_K (t : Bool) (s : Sewer) :
     (!t || s == .charged) = true ↔ NonDifunctional.K t (s == .charged) := by
   cases t <;> cases s <;> simp [NonDifunctional.K]

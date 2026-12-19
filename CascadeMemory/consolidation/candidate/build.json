@@ -1,0 +1,474 @@
+{
+ "what": "state of every module of CascadeMemory/Successor built against the candidate foundation",
+ "foundation": "portable-2ddee9377aa336fcd7866c4ee1d4f35a5c0d49d7bf56d42306217d668e781ba9 (WillWhittakerDHP/Cascade at 75d6f44378cd80608e25fe5ccaa418c00b6d8323)",
+ "tree": "claude/ce36-on-candidate: the second round's head 89a16354 merged with PR #463 at a83548d57ae13d3ea9997f5601fd029d7f67a269, callers moved (callers/batches3.py)",
+ "counts": {
+  "blocked": 37,
+  "failed": 6,
+  "ok": 769
+ },
+ "on_the_adopted_release": {
+  "blocked": 37,
+  "failed": 6,
+  "ok": 773
+ },
+ "compiled_on_the_adopted_release_and_not_now": [],
+ "in_the_reference_and_not_in_this_tree": [
+  "Research/CE17Lex/Named.lean",
+  "Research/EqvGenInvariant.lean",
+  "Research/RR14C3/MinimalAlways.lean",
+  "Research/Reference/NoAtoms.lean"
+ ],
+ "in_this_tree_and_not_in_the_reference": [],
+ "first_build_before_any_caller_moved": {
+  "counts": {
+   "blocked": 52,
+   "failed": 18,
+   "ok": 742
+  },
+  "newly_failed": {
+   "B1A01/Tokens.lean": {
+    "line": 55,
+    "text": "Function expected at\n  semanticAnswerA\nbut this term has type\n  ?m.1\n\nNote: Expected a function because this term is being applied to the argument\n  (Aat c)\n\nHint: The identifier `semanticAnswerA` is unknown, and Lean's `autoImplicit` option causes an unknown identifier to be treated as an implicitly bound variable with an unknown type. However, the unknown type cannot be a function, and a function is what Lean expects here. This is often the result of a typo or a missing `import` or `open` statement."
+   },
+   "COMMISSIONS/B1-A05/AlternativeSlots.lean": {
+    "line": 41,
+    "text": "Invalid field `jVerdict`: The environment does not contain `Form.Joint.JInput.jVerdict`, so it is not possible to project the field `jVerdict` from an expression\n  Jor SF.ff SF.tt\nof type `JInput`"
+   },
+   "COMMISSIONS/CE-02/preserved/formal-placed-exists/Research/PlacedExists.lean": {
+    "line": 81,
+    "text": "Function expected at\n  semanticAnswerOver\nbut this term has type\n  ?m.1\n\nNote: Expected a function because this term is being applied to the argument\n  𝒜\n\nHint: The identifier `semanticAnswerOver` is unknown, and Lean's `autoImplicit` option causes an unknown identifier to be treated as an implicitly bound variable with an unknown type. However, the unknown type cannot be a function, and a function is what Lean expects here. This is often the result of a typo or a missing `import` or `open` statement."
+   },
+   "RECOVERIES/B1-A07/Resolve.lean": {
+    "line": 52,
+    "text": "Unknown constant `Cascade.Answer.Readings.Space.verdict`"
+   },
+   "RECOVERIES/RR-09/Landing.lean": {
+    "line": 12,
+    "text": "Function expected at\n  semanticAnswerOver\nbut this term has type\n  ?m.1\n\nNote: Expected a function because this term is being applied to the argument\n  (family (laws a l b)).denote\n\nHint: The identifier `semanticAnswerOver` is unknown, and Lean's `autoImplicit` option causes an unknown identifier to be treated as an implicitly bound variable with an unknown type. However, the unknown type cannot be a function, and a function is what Lean expects here. This is often the result of a typo or a missing `import` or `open` statement."
+   },
+   "RECOVERIES/RR-93/critic-1/FidelityChecks.lean": {
+    "line": 87,
+    "text": "Invalid field `verdict`: The environment does not contain `Cascade.Answer.Readings.Space.verdict`, so it is not possible to project the field `verdict` from an expression\n  S\nof type `Space X Sig Ans`"
+   },
+   "RECOVERIES/register-recovery/lean/RegisterRecovery/Renaming.lean": {
+    "line": 272,
+    "text": "Function expected at\n  semanticAnswerA\nbut this term has type\n  ?m.1\n\nNote: Expected a function because this term is being applied to the argument\n  (Atoms.ren σ A)\n\nHint: The identifier `semanticAnswerA` is unknown, and Lean's `autoImplicit` option causes an unknown identifier to be treated as an implicitly bound variable with an unknown type. However, the unknown type cannot be a function, and a function is what Lean expects here. This is often the result of a typo or a missing `import` or `open` statement."
+   },
+   "Research/A002/CallLocality.lean": {
+    "line": 243,
+    "text": "Function expected at\n  semanticAnswerA\nbut this term has type\n  ?m.1\n\nNote: Expected a function because this term is being applied to the argument\n  A\n\nHint: The identifier `semanticAnswerA` is unknown, and Lean's `autoImplicit` option causes an unknown identifier to be treated as an implicitly bound variable with an unknown type. However, the unknown type cannot be a function, and a function is what Lean expects here. This is often the result of a typo or a missing `import` or `open` statement."
+   },
+   "Research/A003/Bipartite.lean": {
+    "line": 62,
+    "text": "Ambiguous term\n  RelSection\nPossible interpretations:\n  RelaxedSection.RelSection K : Type\n  \n  Organization.Redescription.Gen.RelSection K : Type"
+   },
+   "Research/A005/Transfer.lean": {
+    "line": 233,
+    "text": "Function expected at\n  semanticAnswerA\nbut this term has type\n  ?m.1\n\nNote: Expected a function because this term is being applied to the argument\n  A\n\nHint: The identifier `semanticAnswerA` is unknown, and Lean's `autoImplicit` option causes an unknown identifier to be treated as an implicitly bound variable with an unknown type. However, the unknown type cannot be a function, and a function is what Lean expects here. This is often the result of a typo or a missing `import` or `open` statement."
+   },
+   "Research/B1A06/ScopeInstances.lean": {
+    "line": 105,
+    "text": "Unknown identifier `semanticAnswerOver`"
+   },
+   "Research/PartialClassification/ReadProfile.lean": {
+    "line": 61,
+    "text": "Unknown identifier `semanticAnswerA_congr`"
+   }
+  },
+  "newly_blocked": {
+   "B1A01/Refusal.lean": [
+    "B1A01/Tokens.lean"
+   ],
+   "B1A01/RefusalConstraint.lean": [
+    "B1A01/Refusal.lean"
+   ],
+   "B1A01/TokensRelabel.lean": [
+    "B1A01/Tokens.lean"
+   ],
+   "COMMISSIONS/CE-02/preserved/critic-placement/Critic/Placement.lean": [
+    "COMMISSIONS/CE-02/preserved/formal-placed-exists/Research/PlacedExists.lean"
+   ],
+   "Critic/B1A01Critic.lean": [
+    "B1A01/Refusal.lean",
+    "B1A01/Tokens.lean"
+   ],
+   "RECOVERIES/register-recovery/lean/Audit.lean": [
+    "RECOVERIES/register-recovery/lean/RegisterRecovery/Renaming.lean",
+    "RECOVERIES/register-recovery/lean/RegisterRecovery/RenamingOrg.lean"
+   ],
+   "RECOVERIES/register-recovery/lean/RegisterRecovery/RenamingOrg.lean": [
+    "RECOVERIES/register-recovery/lean/RegisterRecovery/Renaming.lean"
+   ],
+   "Research/A002/Converse.lean": [
+    "Research/A002/CallLocality.lean"
+   ],
+   "Research/A002/Exact.lean": [
+    "Research/A002/Converse.lean"
+   ],
+   "Research/A002/Prefix.lean": [
+    "Research/A002/Exact.lean"
+   ],
+   "Research/A002Critic/Append.lean": [
+    "Research/A002/Converse.lean"
+   ],
+   "Research/A002Critic/Probe.lean": [
+    "Research/A002/CallLocality.lean"
+   ],
+   "Research/A003Critic/Sharp.lean": [
+    "Research/A003/Bipartite.lean"
+   ],
+   "Research/B1A06/Critic1Checks.lean": [
+    "Research/B1A06/ScopeInstances.lean"
+   ],
+   "Research/B1A06F1/RelationalConverse.lean": [
+    "Research/B1A06/ScopeInstances.lean"
+   ]
+  }
+ },
+ "not_ok": {
+  "Atlas/lean/1.0.1/BuildIndex.lean": {
+   "state": "failed",
+   "blocked_by": null,
+   "error": {
+    "line": 73,
+    "text": "no such file or directory (error code: 2)\n  file: W/graph0.txt"
+   }
+  },
+  "COMMISSIONS/B3-A01/evidence/r5_move_open_classes_INVERTED_b.lean": {
+   "state": "failed",
+   "blocked_by": null,
+   "error": {
+    "line": 69,
+    "text": "Expression\n  SM.cellScope (Iw SM 21) (inBlob 5) != CellScope.listed\ndid not evaluate to `true`"
+   }
+  },
+  "COMMISSIONS/B3-A01/repair/probes/r6_split_condition_INVERTED.lean": {
+   "state": "failed",
+   "blocked_by": null,
+   "error": {
+    "line": 141,
+    "text": "Expression\n  vs (askCellScoped SP (Iw SP 21) (inBlob 8)) == some (no, CellScope.listed)\ndid not evaluate to `true`"
+   }
+  },
+  "COMMISSIONS/B3-A01/repair/probes/r7_two_records_INVERTED.lean": {
+   "state": "failed",
+   "blocked_by": null,
+   "error": {
+    "line": 71,
+    "text": "Expression\n  vs (askCellScoped T1 (Iw 7 T1) (inBlob 3)) == some (no, CellScope.unclassifiedAlong [(0, [7])])\ndid not evaluate to `true`"
+   }
+  },
+  "COMMISSIONS/B3-A01/state/StateObservation_INVERTED.lean": {
+   "state": "failed",
+   "blocked_by": null,
+   "error": {
+    "line": 381,
+    "text": "Expression\n  stateAt allMid on 2 == stateAt allMid off 2\ndid not evaluate to `true`"
+   }
+  },
+  "RECOVERIES/gen9-recovery/historical/gen9-final-lean/Cascade.lean": {
+   "state": "failed",
+   "blocked_by": null,
+   "error": {
+    "line": 11878,
+    "text": "Application type mismatch: The argument\n  π '' F\nhas type\n  Set τ\nbut is expected to have type\n  ?m.1 → Prop\nin the application\n  Inconsistent (π '' F)"
+   }
+  },
+  "RECOVERIES/gen9-recovery/historical/gen9-final-lean/CascadeGen9/Books/I.lean": {
+   "state": "blocked",
+   "blocked_by": [
+    "RECOVERIES/gen9-recovery/historical/gen9-final-lean/CascadeGen9/Books/I/Admission.lean",
+    "RECOVERIES/gen9-recovery/historical/gen9-final-lean/CascadeGen9/Books/I/Agreement.lean",
+    "RECOVERIES/gen9-recovery/historical/gen9-final-lean/CascadeGen9/Books/I/Applicability.lean",
+    "RECOVERIES/gen9-recovery/historical/gen9-final-lean/CascadeGen9/Books/I/Attribution.lean",
+    "RECOVERIES/gen9-recovery/historical/gen9-final-lean/CascadeGen9/Books/I/Coarse.lean"
+   ],
+   "error": null
+  },
+  "RECOVERIES/gen9-recovery/historical/gen9-final-lean/CascadeGen9/Books/I/Admission.lean": {
+   "state": "blocked",
+   "blocked_by": [
+    "RECOVERIES/gen9-recovery/historical/gen9-final-lean/Cascade.lean"
+   ],
+   "error": null
+  },
+  "RECOVERIES/gen9-recovery/historical/gen9-final-lean/CascadeGen9/Books/I/Agreement.lean": {
+   "state": "blocked",
+   "blocked_by": [
+    "RECOVERIES/gen9-recovery/historical/gen9-final-lean/CascadeGen9/Books/I/Attribution.lean",
+    "RECOVERIES/gen9-recovery/historical/gen9-final-lean/CascadeGen9/Books/I/Summaries.lean"
+   ],
+   "error": null
+  },
+  "RECOVERIES/gen9-recovery/historical/gen9-final-lean/CascadeGen9/Books/I/Applicability.lean": {
+   "state": "blocked",
+   "blocked_by": [
+    "RECOVERIES/gen9-recovery/historical/gen9-final-lean/CascadeGen9/Books/I/Correspondence.lean",
+    "RECOVERIES/gen9-recovery/historical/gen9-final-lean/CascadeGen9/Books/I/Orders.lean"
+   ],
+   "error": null
+  },
+  "RECOVERIES/gen9-recovery/historical/gen9-final-lean/CascadeGen9/Books/I/Attribution.lean": {
+   "state": "blocked",
+   "blocked_by": [
+    "RECOVERIES/gen9-recovery/historical/gen9-final-lean/CascadeGen9/Books/I/Records.lean"
+   ],
+   "error": null
+  },
+  "RECOVERIES/gen9-recovery/historical/gen9-final-lean/CascadeGen9/Books/I/Coarse.lean": {
+   "state": "blocked",
+   "blocked_by": [
+    "RECOVERIES/gen9-recovery/historical/gen9-final-lean/CascadeGen9/Books/I/Attribution.lean",
+    "RECOVERIES/gen9-recovery/historical/gen9-final-lean/CascadeGen9/Books/I/Grain.lean"
+   ],
+   "error": null
+  },
+  "RECOVERIES/gen9-recovery/historical/gen9-final-lean/CascadeGen9/Books/I/Contrast.lean": {
+   "state": "blocked",
+   "blocked_by": [
+    "RECOVERIES/gen9-recovery/historical/gen9-final-lean/CascadeGen9/Books/I/Records.lean"
+   ],
+   "error": null
+  },
+  "RECOVERIES/gen9-recovery/historical/gen9-final-lean/CascadeGen9/Books/I/Correspondence.lean": {
+   "state": "blocked",
+   "blocked_by": [
+    "RECOVERIES/gen9-recovery/historical/gen9-final-lean/CascadeGen9/Books/I/Grain.lean",
+    "RECOVERIES/gen9-recovery/historical/gen9-final-lean/CascadeGen9/Books/I/Records.lean"
+   ],
+   "error": null
+  },
+  "RECOVERIES/gen9-recovery/historical/gen9-final-lean/CascadeGen9/Books/I/Determination.lean": {
+   "state": "blocked",
+   "blocked_by": [
+    "RECOVERIES/gen9-recovery/historical/gen9-final-lean/CascadeGen9/Books/I/Records.lean"
+   ],
+   "error": null
+  },
+  "RECOVERIES/gen9-recovery/historical/gen9-final-lean/CascadeGen9/Books/I/Distinctions.lean": {
+   "state": "blocked",
+   "blocked_by": [
+    "RECOVERIES/gen9-recovery/historical/gen9-final-lean/CascadeGen9/Books/I/Layers.lean",
+    "RECOVERIES/gen9-recovery/historical/gen9-final-lean/CascadeGen9/Books/I/Readings.lean"
+   ],
+   "error": null
+  },
+  "RECOVERIES/gen9-recovery/historical/gen9-final-lean/CascadeGen9/Books/I/Evidence.lean": {
+   "state": "blocked",
+   "blocked_by": [
+    "RECOVERIES/gen9-recovery/historical/gen9-final-lean/CascadeGen9/Books/I/Determination.lean"
+   ],
+   "error": null
+  },
+  "RECOVERIES/gen9-recovery/historical/gen9-final-lean/CascadeGen9/Books/I/Grain.lean": {
+   "state": "blocked",
+   "blocked_by": [
+    "RECOVERIES/gen9-recovery/historical/gen9-final-lean/CascadeGen9/Books/I/OneStep.lean"
+   ],
+   "error": null
+  },
+  "RECOVERIES/gen9-recovery/historical/gen9-final-lean/CascadeGen9/Books/I/Joins.lean": {
+   "state": "blocked",
+   "blocked_by": [
+    "RECOVERIES/gen9-recovery/historical/gen9-final-lean/CascadeGen9/Books/I/Summaries.lean"
+   ],
+   "error": null
+  },
+  "RECOVERIES/gen9-recovery/historical/gen9-final-lean/CascadeGen9/Books/I/Layers.lean": {
+   "state": "blocked",
+   "blocked_by": [
+    "RECOVERIES/gen9-recovery/historical/gen9-final-lean/CascadeGen9/Books/I/Reach.lean"
+   ],
+   "error": null
+  },
+  "RECOVERIES/gen9-recovery/historical/gen9-final-lean/CascadeGen9/Books/I/Lifting.lean": {
+   "state": "blocked",
+   "blocked_by": [
+    "RECOVERIES/gen9-recovery/historical/gen9-final-lean/CascadeGen9/Books/I/Coarse.lean",
+    "RECOVERIES/gen9-recovery/historical/gen9-final-lean/CascadeGen9/Books/I/Joins.lean"
+   ],
+   "error": null
+  },
+  "RECOVERIES/gen9-recovery/historical/gen9-final-lean/CascadeGen9/Books/I/OneStep.lean": {
+   "state": "blocked",
+   "blocked_by": [
+    "RECOVERIES/gen9-recovery/historical/gen9-final-lean/Cascade.lean"
+   ],
+   "error": null
+  },
+  "RECOVERIES/gen9-recovery/historical/gen9-final-lean/CascadeGen9/Books/I/Orders.lean": {
+   "state": "blocked",
+   "blocked_by": [
+    "RECOVERIES/gen9-recovery/historical/gen9-final-lean/CascadeGen9/Books/I/Coarse.lean",
+    "RECOVERIES/gen9-recovery/historical/gen9-final-lean/CascadeGen9/Books/I/Grain.lean",
+    "RECOVERIES/gen9-recovery/historical/gen9-final-lean/CascadeGen9/Books/I/Records.lean"
+   ],
+   "error": null
+  },
+  "RECOVERIES/gen9-recovery/historical/gen9-final-lean/CascadeGen9/Books/I/Patterns.lean": {
+   "state": "blocked",
+   "blocked_by": [
+    "RECOVERIES/gen9-recovery/historical/gen9-final-lean/CascadeGen9/Books/I/Grain.lean",
+    "RECOVERIES/gen9-recovery/historical/gen9-final-lean/CascadeGen9/Books/I/Records.lean",
+    "RECOVERIES/gen9-recovery/historical/gen9-final-lean/CascadeGen9/Books/I/Revision.lean"
+   ],
+   "error": null
+  },
+  "RECOVERIES/gen9-recovery/historical/gen9-final-lean/CascadeGen9/Books/I/Population.lean": {
+   "state": "blocked",
+   "blocked_by": [
+    "RECOVERIES/gen9-recovery/historical/gen9-final-lean/CascadeGen9/Books/I/Coarse.lean",
+    "RECOVERIES/gen9-recovery/historical/gen9-final-lean/CascadeGen9/Books/I/Evidence.lean",
+    "RECOVERIES/gen9-recovery/historical/gen9-final-lean/CascadeGen9/Books/I/Joins.lean",
+    "RECOVERIES/gen9-recovery/historical/gen9-final-lean/CascadeGen9/Books/I/Register.lean",
+    "RECOVERIES/gen9-recovery/historical/gen9-final-lean/CascadeGen9/Books/I/Revision.lean"
+   ],
+   "error": null
+  },
+  "RECOVERIES/gen9-recovery/historical/gen9-final-lean/CascadeGen9/Books/I/Reach.lean": {
+   "state": "blocked",
+   "blocked_by": [
+    "RECOVERIES/gen9-recovery/historical/gen9-final-lean/CascadeGen9/Books/I/Lifting.lean"
+   ],
+   "error": null
+  },
+  "RECOVERIES/gen9-recovery/historical/gen9-final-lean/CascadeGen9/Books/I/Readings.lean": {
+   "state": "blocked",
+   "blocked_by": [
+    "RECOVERIES/gen9-recovery/historical/gen9-final-lean/CascadeGen9/Books/I/Correspondence.lean",
+    "RECOVERIES/gen9-recovery/historical/gen9-final-lean/CascadeGen9/Books/I/Reach.lean",
+    "RECOVERIES/gen9-recovery/historical/gen9-final-lean/CascadeGen9/Books/I/Records.lean"
+   ],
+   "error": null
+  },
+  "RECOVERIES/gen9-recovery/historical/gen9-final-lean/CascadeGen9/Books/I/Records.lean": {
+   "state": "blocked",
+   "blocked_by": [
+    "RECOVERIES/gen9-recovery/historical/gen9-final-lean/Cascade.lean"
+   ],
+   "error": null
+  },
+  "RECOVERIES/gen9-recovery/historical/gen9-final-lean/CascadeGen9/Books/I/Reference.lean": {
+   "state": "blocked",
+   "blocked_by": [
+    "RECOVERIES/gen9-recovery/historical/gen9-final-lean/Cascade.lean"
+   ],
+   "error": null
+  },
+  "RECOVERIES/gen9-recovery/historical/gen9-final-lean/CascadeGen9/Books/I/Register.lean": {
+   "state": "blocked",
+   "blocked_by": [
+    "RECOVERIES/gen9-recovery/historical/gen9-final-lean/CascadeGen9/Books/I/Attribution.lean",
+    "RECOVERIES/gen9-recovery/historical/gen9-final-lean/CascadeGen9/Books/I/Summaries.lean"
+   ],
+   "error": null
+  },
+  "RECOVERIES/gen9-recovery/historical/gen9-final-lean/CascadeGen9/Books/I/Revision.lean": {
+   "state": "blocked",
+   "blocked_by": [
+    "RECOVERIES/gen9-recovery/historical/gen9-final-lean/CascadeGen9/Books/I/Attribution.lean",
+    "RECOVERIES/gen9-recovery/historical/gen9-final-lean/CascadeGen9/Books/I/Records.lean"
+   ],
+   "error": null
+  },
+  "RECOVERIES/gen9-recovery/historical/gen9-final-lean/CascadeGen9/Books/I/Steps.lean": {
+   "state": "blocked",
+   "blocked_by": [
+    "RECOVERIES/gen9-recovery/historical/gen9-final-lean/CascadeGen9/Books/I/OneStep.lean"
+   ],
+   "error": null
+  },
+  "RECOVERIES/gen9-recovery/historical/gen9-final-lean/CascadeGen9/Books/I/Summaries.lean": {
+   "state": "blocked",
+   "blocked_by": [
+    "RECOVERIES/gen9-recovery/historical/gen9-final-lean/CascadeGen9/Books/I/Grain.lean"
+   ],
+   "error": null
+  },
+  "RECOVERIES/gen9-recovery/historical/gen9-final-lean/CascadeGen9/Books/II.lean": {
+   "state": "blocked",
+   "blocked_by": [
+    "RECOVERIES/gen9-recovery/historical/gen9-final-lean/CascadeGen9/Books/II/AdjConn.lean",
+    "RECOVERIES/gen9-recovery/historical/gen9-final-lean/CascadeGen9/Books/II/Applicable.lean",
+    "RECOVERIES/gen9-recovery/historical/gen9-final-lean/CascadeGen9/Books/II/Incidence.lean",
+    "RECOVERIES/gen9-recovery/historical/gen9-final-lean/CascadeGen9/Books/II/Organization.lean",
+    "RECOVERIES/gen9-recovery/historical/gen9-final-lean/CascadeGen9/Books/II/ReadLinks.lean"
+   ],
+   "error": null
+  },
+  "RECOVERIES/gen9-recovery/historical/gen9-final-lean/CascadeGen9/Books/II/AdjConn.lean": {
+   "state": "blocked",
+   "blocked_by": [
+    "RECOVERIES/gen9-recovery/historical/gen9-final-lean/CascadeGen9/Books/I/Layers.lean",
+    "RECOVERIES/gen9-recovery/historical/gen9-final-lean/CascadeGen9/Books/II/Applicable.lean",
+    "RECOVERIES/gen9-recovery/historical/gen9-final-lean/CascadeGen9/Books/II/Incidence.lean"
+   ],
+   "error": null
+  },
+  "RECOVERIES/gen9-recovery/historical/gen9-final-lean/CascadeGen9/Books/II/Applicable.lean": {
+   "state": "blocked",
+   "blocked_by": [
+    "RECOVERIES/gen9-recovery/historical/gen9-final-lean/CascadeGen9/Books/I/Applicability.lean",
+    "RECOVERIES/gen9-recovery/historical/gen9-final-lean/CascadeGen9/Books/II/Redescription.lean"
+   ],
+   "error": null
+  },
+  "RECOVERIES/gen9-recovery/historical/gen9-final-lean/CascadeGen9/Books/II/Incidence.lean": {
+   "state": "blocked",
+   "blocked_by": [
+    "RECOVERIES/gen9-recovery/historical/gen9-final-lean/CascadeGen9/Books/I/Reach.lean",
+    "RECOVERIES/gen9-recovery/historical/gen9-final-lean/CascadeGen9/Books/II/Routes.lean"
+   ],
+   "error": null
+  },
+  "RECOVERIES/gen9-recovery/historical/gen9-final-lean/CascadeGen9/Books/II/Organization.lean": {
+   "state": "blocked",
+   "blocked_by": [
+    "RECOVERIES/gen9-recovery/historical/gen9-final-lean/CascadeGen9/Books/I.lean"
+   ],
+   "error": null
+  },
+  "RECOVERIES/gen9-recovery/historical/gen9-final-lean/CascadeGen9/Books/II/ReadLinks.lean": {
+   "state": "blocked",
+   "blocked_by": [
+    "RECOVERIES/gen9-recovery/historical/gen9-final-lean/CascadeGen9/Books/I/Readings.lean",
+    "RECOVERIES/gen9-recovery/historical/gen9-final-lean/CascadeGen9/Books/II/Organization.lean"
+   ],
+   "error": null
+  },
+  "RECOVERIES/gen9-recovery/historical/gen9-final-lean/CascadeGen9/Books/II/Redescription.lean": {
+   "state": "blocked",
+   "blocked_by": [
+    "RECOVERIES/gen9-recovery/historical/gen9-final-lean/CascadeGen9/Books/I/Correspondence.lean",
+    "RECOVERIES/gen9-recovery/historical/gen9-final-lean/CascadeGen9/Books/II/Incidence.lean"
+   ],
+   "error": null
+  },
+  "RECOVERIES/gen9-recovery/historical/gen9-final-lean/CascadeGen9/Books/II/Relations.lean": {
+   "state": "blocked",
+   "blocked_by": [
+    "RECOVERIES/gen9-recovery/historical/gen9-final-lean/CascadeGen9/Books/I.lean",
+    "RECOVERIES/gen9-recovery/historical/gen9-final-lean/CascadeGen9/Books/I/Patterns.lean",
+    "RECOVERIES/gen9-recovery/historical/gen9-final-lean/CascadeGen9/Books/II/Organization.lean"
+   ],
+   "error": null
+  },
+  "RECOVERIES/gen9-recovery/historical/gen9-final-lean/CascadeGen9/Books/II/Routes.lean": {
+   "state": "blocked",
+   "blocked_by": [
+    "RECOVERIES/gen9-recovery/historical/gen9-final-lean/CascadeGen9/Books/I/Lifting.lean",
+    "RECOVERIES/gen9-recovery/historical/gen9-final-lean/CascadeGen9/Books/II/Relations.lean"
+   ],
+   "error": null
+  },
+  "RECOVERIES/gen9-recovery/historical/gen9-final-lean/Extra/AccountsRCDA1.lean": {
+   "state": "blocked",
+   "blocked_by": [
+    "RECOVERIES/gen9-recovery/historical/gen9-final-lean/CascadeGen9/Books/I/Coarse.lean",
+    "RECOVERIES/gen9-recovery/historical/gen9-final-lean/CascadeGen9/Books/I/Distinctions.lean"
+   ],
+   "error": null
+  }
+ }
+}

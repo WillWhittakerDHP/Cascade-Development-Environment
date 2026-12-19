@@ -82,8 +82,8 @@ section Zoom
 variable {N M : Type} (E : N → N → Prop) (f : N → M)
 
 /-- Zoomed edges are exactly the region edges between fibres. -/
-theorem zoomRel_iff_onRegions {u v : M} :
-    Cascade.Abstraction.zoomRel E f u v ↔ onRegions (fibres f) E (f ⁻¹' {u}) (f ⁻¹' {v}) :=
+theorem push_iff_onRegions {u v : M} :
+    Cascade.Relational.push f E u v ↔ onRegions (fibres f) E (f ⁻¹' {u}) (f ⁻¹' {v}) :=
   ⟨fun ⟨a, b, ha, hb, e⟩ => ⟨⟨u, rfl⟩, ⟨v, rfl⟩, a, ha, b, hb, e⟩,
     fun ⟨_, _, a, ha, b, hb, e⟩ => ⟨a, b, ha, hb, e⟩⟩
 

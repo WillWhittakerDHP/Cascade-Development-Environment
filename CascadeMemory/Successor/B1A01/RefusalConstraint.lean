@@ -27,12 +27,8 @@ theorem no_admissible_I2 (A : Atoms) (W : World) : ¬ AdmissibleA A I2 W := by
 
 /-- **Semantics**: every question over `I2` is *no admissible situation*. -/
 theorem semantic_unsupplied_constraint (A : Atoms) (q : Question) :
-    semanticAnswerA A I2 q = .noAdmissible := by
-  rw [Examples.Supplied.verdict_of ⟨false, false, false⟩ (fun a => by
-    constructor
-    · intro h; cases a <;> exact absurd h (by decide)
-    · rintro ⟨W, hW, _⟩; exact absurd hW (no_admissible_I2 A W))]
-  rfl
+    Verdict.ofPossible (PossibleAnsA A I2 q) = .noAdmissible :=
+  Verdict.ofPossible_noAdmissible_iff.2 fun _ ⟨W, hW, _⟩ => no_admissible_I2 A W hW
 
 /-- **Procedure**: the input is refused as malformed. -/
 theorem run_unsupplied_constraint (q : Question) :

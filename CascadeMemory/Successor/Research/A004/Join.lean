@@ -73,6 +73,7 @@ end J1
 
 section J2
 open Organization.Integrated Organization.IntegratedLaws
+open Organization.Indispensable (sOf)
 
 abbrev Sig := Bool → Set ICl
 

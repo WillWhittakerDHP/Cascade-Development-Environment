@@ -23,7 +23,7 @@ open Classical in
 /-- The contribution of a reading at `s` to `q`: `none` if not admitted, else the answer. -/
 noncomputable def outF (J : JInput) (s : JSit) (q : JQ) (x : String × List ℕ → Prop) :
     Option Cascade.Ans :=
-  if J.ConsUnder s (cur x) then some (J.jAnsS s q (cur x)) else none
+  if J.ConsUnder s (cur x) then some (J.jAns s q (cur x)) else none
 
 variable (J : JInput) (s : JSit) (q : JQ)
 

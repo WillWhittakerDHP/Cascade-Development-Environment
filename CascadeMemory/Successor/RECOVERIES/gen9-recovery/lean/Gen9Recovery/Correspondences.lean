@@ -7,7 +7,7 @@ import Cascade.Abstraction
 
 Stated over N's `Organization.Grain.coarsen` (existential transport = Gen 9 `Orders.img`),
 `Organization.Correspondence.allT` (universal transport), `Organization.Grain.Homog`
-(= Gen 9 `PairAgree`), `Organization.Grain.comp`, and `Cascade.Family.restrict`.
+(= Gen 9 `PairAgree`), `Cascade.Relational.comp`, and `Cascade.Family.restrict`.
 
 1. `orders_eq_iff`, `exists_source_reading_iff`, `uniform_not_necessary`  (Gen 9 B1-R30, E-15/E-16):
    the single-family criterion for a commuting source reading, and that the uniform criterion is
@@ -140,7 +140,7 @@ image of the first.**  (Gen 9 B1-R32: the reviewer's unchecked remark that this 
 under partiality; here is the premise that repairs it.) -/
 theorem readable_of_readable_comp (R₁ : A → D → Prop) (R₂ : D → B → Prop) (q : A → Prop)
     (hmid : ∀ a d, R₁ a d → ∃ b, R₂ d b)
-    (h : Readable (Organization.Grain.comp R₁ R₂) q) : Readable R₁ q := by
+    (h : Readable (Cascade.Relational.comp R₁ R₂) q) : Readable R₁ q := by
   intro a a' d h1 h1'
   obtain ⟨b, h2⟩ := hmid a d h1
   exact h a a' b ⟨d, h1, h2⟩ ⟨d, h1', h2⟩
@@ -149,7 +149,7 @@ theorem readable_of_readable_comp (R₁ : A → D → Prop) (R₂ : D → B → 
 along the composite. -/
 theorem readable_comp_fails_without_mid_cover :
     ∃ (R₁ : Bool → Unit → Prop) (R₂ : Unit → Unit → Prop) (q : Bool → Prop),
-      Readable (Organization.Grain.comp R₁ R₂) q ∧ ¬ Readable R₁ q := by
+      Readable (Cascade.Relational.comp R₁ R₂) q ∧ ¬ Readable R₁ q := by
   refine ⟨fun _ _ => True, fun _ _ => False, fun a => a = true, ?_, ?_⟩
   · rintro a a' b ⟨d, -, h2⟩ -
     exact h2.elim
@@ -161,14 +161,14 @@ theorem readable_comp_fails_without_mid_cover :
 compose (N's `Organization.Grain.homog_comp`). -/
 theorem readable_comp_of_readings {R₁ : A → D → Prop} {R₂ : D → B → Prop} {q : A → Prop}
     {q₁ : D → Prop} {q₂ : B → Prop} (h₁ : Homog R₁ q q₁) (h₂ : Homog R₂ q₁ q₂) :
-    Readable (Organization.Grain.comp R₁ R₂) q :=
+    Readable (Cascade.Relational.comp R₁ R₂) q :=
   (readable_iff_homog _ _).2 ⟨q₂, homog_comp h₁ h₂⟩
 
 /-- Readability along the first leg does not give readability along the composite: the second leg
 can merge two middles the question separates. -/
 theorem readable_first_not_comp :
     ∃ (R₁ : Bool → Bool → Prop) (R₂ : Bool → Unit → Prop) (q : Bool → Prop),
-      Readable R₁ q ∧ ¬ Readable (Organization.Grain.comp R₁ R₂) q := by
+      Readable R₁ q ∧ ¬ Readable (Cascade.Relational.comp R₁ R₂) q := by
   refine ⟨fun a d => a = d, fun _ _ => True, fun a => a = true, ?_, ?_⟩
   · intro a a' b h h'
     have e : a = a' := Eq.trans h (Eq.symm h')

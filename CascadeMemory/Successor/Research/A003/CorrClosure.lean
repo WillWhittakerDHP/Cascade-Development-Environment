@@ -304,7 +304,7 @@ example (R : α → α → Prop) :
 
 
 example {E : α → α → Prop} :
-    (∀ a b, Relation.ReflTransGen (Cascade.Abstraction.zoomRel E f) (f a) (f b) →
+    (∀ a b, Relation.ReflTransGen (push f E) (f a) (f b) →
       Relation.ReflTransGen E a b) ↔ ∀ u v, f u = f v → Relation.ReflTransGen E u v :=
   zoom_exact_iff f
 

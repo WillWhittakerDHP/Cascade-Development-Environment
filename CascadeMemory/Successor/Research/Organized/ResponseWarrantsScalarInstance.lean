@@ -31,6 +31,7 @@ Scalar definitions `k`, `U`, `Balance` are verbatim copies of `RR18.FeedbackBala
 namespace B031.ResponseWarrantsScalarInstance
 
 open B031.ResponseWarrants Function
+open Organization.Incidence (wholesOf)
 
 noncomputable section
 
@@ -137,7 +138,7 @@ theorem commonAnswer_iff_robustDetermines {U' A Ans : Type*} {R : U' → A → P
 in `D`) with different answers. -/
 theorem not_robust_witness {U' A Ans : Type*} {R : U' → A → Prop} {π : A → Ans} {D : Set U'}
     (h : ¬ RobustDetermines R π D) :
-    ∃ u1 ∈ D, ∃ u2 ∈ D, ∃ x1 ∈ B R u1, ∃ x2 ∈ B R u2, π x1 ≠ π x2 := by
+    ∃ u1 ∈ D, ∃ u2 ∈ D, ∃ x1 ∈ wholesOf R u1, ∃ x2 ∈ wholesOf R u2, π x1 ≠ π x2 := by
   simp only [RobustDetermines, mem_DriveB, not_forall] at h
   obtain ⟨x1, ⟨u1, hu1, hx1⟩, x2, ⟨u2, hu2, hx2⟩, hne⟩ := h
   exact ⟨u1, hu1, u2, hu2, x1, hx1, x2, hx2, hne⟩
@@ -147,14 +148,14 @@ theorem not_robust_witness {U' A Ans : Type*} {R : U' → A → Prop} {π : A �
 /-- If the realized response `x0` is admitted by the model (soundness), determinacy alone
 settles the question and fixes its value; model existence adds nothing. -/
 theorem settles_of_realized {U' A Ans : Type*} {R : U' → A → Prop} {π : A → Ans} {u : U'}
-    {x0 : A} (hsound : x0 ∈ B R u) (hd : Determines R π u) :
-    Settles R π u ∧ ∀ x ∈ B R u, π x = π x0 :=
+    {x0 : A} (hsound : x0 ∈ wholesOf R u) (hd : Determines R π u) :
+    Settles R π u ∧ ∀ x ∈ wholesOf R u, π x = π x0 :=
   ⟨⟨⟨x0, hsound⟩, hd⟩, fun x hx => hd x hx x0 hsound⟩
 
 /-- Determinacy passes to any sub-family (the realized responses, if the model over-admits);
 existence does not: the model may admit responses the system never shows. -/
 theorem determines_mono {U' A Ans : Type*} {R R' : U' → A → Prop} {π : A → Ans} {u : U'}
-    (hsub : B R' u ⊆ B R u) (hd : Determines R π u) : Determines R' π u :=
+    (hsub : wholesOf R' u ⊆ wholesOf R u) (hd : Determines R π u) : Determines R' π u :=
   fun x hx y hy => hd x (hsub hx) y (hsub hy)
 
 end B031.ResponseWarrantsScalarInstance

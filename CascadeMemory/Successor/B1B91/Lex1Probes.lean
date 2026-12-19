@@ -115,6 +115,7 @@ In categorical terms: the square (Γ ⇉ ins''Γ, out''Γ ⇉ I) is a weak pullb
 theorem amalg_iff_image_eq_join (S : PreSurgery Γ X Y I) :
     Amalg S ↔ (fun m => (S.ins m, S.out m)) '' Γ =
       join (S.ins '' Γ) (S.out '' Γ) (fun x y => S.ι x = S.κ y) := by
+  rw [amalg_iff]
   constructor
   · intro hA
     ext ⟨x, y⟩; constructor

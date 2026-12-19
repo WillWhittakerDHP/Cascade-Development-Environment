@@ -20,7 +20,7 @@ with `extE` or `extA` there.
 * Sections vs factorizations: relative readings sit *between* `extA` and `extE`
   (`section_between`), the reverse of the record's factorization sandwich; `Pointwise` is fibre
   constancy and gives `extE → extA` on the stratum (`pointwise_extE_extA`).
-* Admissibility: the joint potential-admission stratum is `extE` of `AdmUnder`
+* Admissibility: the joint potential-admission stratum is `extE` of `JAdm` under a reading
   (`potential_iff_extE`); there is no adopted `extA` counterpart.
 * Absence / determination: `Field.Determined` is `extA` **plus realization** (`determined_iff`),
   and differs from bare `extA` exactly on the unrealized (empty) fibre (`determined_ne_extA`).
@@ -106,7 +106,7 @@ open Form.Joint
 forget the reading; every fibre is realized because readings are unrestricted). -/
 theorem potential_iff_extE (J : JInput) (s : JSit) :
     J.Potential s ↔ extE (Prod.fst : JSit × (String → List Nat → Prop) → JSit)
-      (fun p => J.AdmUnder p.1 p.2) s := by
+      (fun p => J.JAdm p.1 p.2) s := by
   constructor
   · rintro ⟨σ, h⟩
     exact ⟨(s, σ), rfl, h⟩

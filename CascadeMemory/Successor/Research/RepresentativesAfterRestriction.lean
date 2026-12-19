@@ -65,13 +65,13 @@ theorem edge_on {P : List (Fin n)} {e : GEdge} {a b : Fin n}
 /-- Record the source of each step so that retaining these slots and the last endpoint
 retains the whole walk. Applied to the tail, these are exactly the internal positions. -/
 private theorem walk_sources (p : Standin n) {a z : Fin n} {k : Nat}
-    (w : UWalk n p.hiN k a z) :
+    (w : GEdge.Walk (fun _ => True) n p.hiN k a z) :
     ∃ xs : List (Fin n), xs.length = k ∧ (∀ u ∈ xs, u ∈ p.upSlots) ∧
       ∀ P : List (Fin n), z ∈ P → (∀ u ∈ xs, u ∈ P) →
-        a ∈ P ∧ UWalk n (p.hiN.filter (onSlots P)) k a z := by
+        a ∈ P ∧ GEdge.Walk (fun _ => True) n (p.hiN.filter (onSlots P)) k a z := by
   induction w with
-  | nil a => exact ⟨[], rfl, by simp, fun _ ha _ => ⟨ha, UWalk.nil a⟩⟩
-  | @cons k a m z e he hs hd tail ih =>
+  | nil a => exact ⟨[], rfl, by simp, fun _ ha _ => ⟨ha, GEdge.Walk.nil a⟩⟩
+  | @cons k a m z e he hs hd _ tail ih =>
     obtain ⟨xs, hlen, hup, hwalk⟩ := ih
     have ok := (List.mem_filter.mp he).2
     have hp := ((edgeOK_iff p e).mp ok).1
@@ -86,28 +86,30 @@ private theorem walk_sources (p : Standin n) {a z : Fin n} {k : Nat}
     · intro P hz hall
       have ha := hall a (by simp)
       obtain ⟨hm, htail⟩ := hwalk P hz (fun v hv => hall v (by simp [hv]))
-      exact ⟨ha, UWalk.cons e (List.mem_filter.mpr ⟨he, edge_on ha hm hs hd⟩) hs hd htail⟩
+      exact ⟨ha,
+        GEdge.Walk.cons e (List.mem_filter.mpr ⟨he, edge_on ha hm hs hd⟩) hs hd trivial htail⟩
 
 /-- Over an ungated slot stand-in, take an admissible baseline completion and a bounded
 route with both endpoints on that baseline. Adding at most ℓ - 1 slots suffices. -/
 theorem member_bound (p : Standin n) {B : List (Fin n)} {baseEdges : List GEdge}
     (hB : (B, baseEdges) ∈ p.Γ) {S T : List (Fin n)} {ℓ : Nat}
     (hS : ∀ u ∈ S, u ∈ B) (hT : ∀ u ∈ T, u ∈ B)
-    (hy : ULinkQ n ℓ S T p.hiN) :
+    (hy : Ops.LinkQ (fun _ => True) n ℓ S T p.hiN) :
     ∃ xs : List (Fin n), xs.length ≤ ℓ - 1 ∧
-      ∃ es, (B ++ xs, es) ∈ p.Γ ∧ ULinkQ n ℓ S T es := by
+      ∃ es, (B ++ xs, es) ∈ p.Γ ∧ Ops.LinkQ (fun _ => True) n ℓ S T es := by
   obtain ⟨a, ha, z, hz, k, hk, hℓ, w⟩ := hy
   cases w with
   | nil => omega
-  | @cons j a m z e he hs hd tail =>
+  | @cons j a m z e he hs hd _ tail =>
     obtain ⟨xs, hlen, hup, hrest⟩ := walk_sources p tail
     let P := B ++ xs
     have inB : ∀ u ∈ B, u ∈ P := fun _ h => List.mem_append_left _ h
     have inX : ∀ u ∈ xs, u ∈ P := fun _ h => List.mem_append_right _ h
     obtain ⟨hm, wt⟩ := hrest P (inB _ (hT _ hz)) inX
     let es := p.hiN.filter (onSlots P)
-    have w' : UWalk n es (j + 1) a z :=
-      UWalk.cons e (List.mem_filter.mpr ⟨he, edge_on (inB _ (hS _ ha)) hm hs hd⟩) hs hd wt
+    have w' : GEdge.Walk (fun _ => True) n es (j + 1) a z :=
+      GEdge.Walk.cons e (List.mem_filter.mpr ⟨he, edge_on (inB _ (hS _ ha)) hm hs hd⟩) hs hd
+        trivial wt
     have hok : p.loOK = true := ((edges_family p baseEdges).mp ⟨B, hB⟩).1
     obtain ⟨hlo, hbu, hkn, _, _, hbon⟩ := hB
     refine ⟨xs, by omega, es, ⟨fun u hu => inB u (hlo _ hu), ?_, ?_, ?_, ?_, ?_⟩,
@@ -151,7 +153,8 @@ theorem capped_possible_yes_iff (p : Standin n) (hidden : Finset (Fin n))
     {S T : List (Fin n)} {ℓ cap : Nat}
     (hS : ∀ u ∈ S, u ∈ B) (hT : ∀ u ∈ T, u ∈ B)
     (budget : hiddenCount hidden B + (ℓ - 1) ≤ cap) :
-    (∃ c ∈ capped p hidden cap, ULinkQ n ℓ S T c.2) ↔ ∃ c ∈ p.Γ, ULinkQ n ℓ S T c.2 := by
+    (∃ c ∈ capped p hidden cap, Ops.LinkQ (fun _ => True) n ℓ S T c.2) ↔
+      ∃ c ∈ p.Γ, Ops.LinkQ (fun _ => True) n ℓ S T c.2 := by
   constructor
   · rintro ⟨c, ⟨hc, _⟩, hq⟩
     exact ⟨c, hc, hq⟩
@@ -165,7 +168,8 @@ theorem capped_possible_yes_iff (p : Standin n) (hidden : Finset (Fin n))
 theorem capped_possible_no_iff (p : Standin n) (hidden : Finset (Fin n))
     {B : List (Fin n)} {baseEdges : List GEdge} (hB : (B, baseEdges) ∈ p.Γ)
     (S T : List (Fin n)) (ℓ cap : Nat) (budget : hiddenCount hidden B ≤ cap) :
-    (∃ c ∈ capped p hidden cap, ¬ ULinkQ n ℓ S T c.2) ↔ ∃ c ∈ p.Γ, ¬ ULinkQ n ℓ S T c.2 := by
+    (∃ c ∈ capped p hidden cap, ¬ Ops.LinkQ (fun _ => True) n ℓ S T c.2) ↔
+      ∃ c ∈ p.Γ, ¬ Ops.LinkQ (fun _ => True) n ℓ S T c.2 := by
   constructor
   · rintro ⟨c, ⟨hc, _⟩, hq⟩
     exact ⟨c, hc, hq⟩

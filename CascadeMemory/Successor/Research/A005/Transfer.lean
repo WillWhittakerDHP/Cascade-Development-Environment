@@ -1,6 +1,5 @@
 import Research.A005.SepSupport
 import Cascade.Reference.Supplier
-import Research.Reference.NoAtoms
 
 /-!
 # A005 — gluing versus congruence: two locality statements and the lemma they share
@@ -12,7 +11,7 @@ import Research.Reference.NoAtoms
   and its inside part. One direction is inclusion. The other needs a *witness from the remainder*,
   which is the global guard. The product form is `product_image` / `product_image_eq_iff`: over
   `D_in × D_out` the field is that of `D_in` **iff** `D_out` is nonempty (when `D_in` is).
-* **Congruence** (call-locality, `Cascade.Reference.semanticAnswerA_congr`): the catalogue is fixed and
+* **Congruence** (call-locality, `Cascade.Reference.verdictA_congr`): the catalogue is fixed and
   the *meaning of the premises* changes (supplier `A` vs `A'`). The transfer is the identity, with no
   witness and no guard (`Transfers.of_congr`). In support language, two premise readings that agree
   on the background give the same families, supports, relevant and essential premises
@@ -228,14 +227,6 @@ theorem relevant_supplier
       Relevant (baseA I) (premA A' I) (answerOfA A' I q) X (catA I) c :=
   relevant_congr (premA_congr h) (answerOfA_congr h)
 
-/-- The verdict is a function of the possible answers. -/
-theorem semanticAnswerA_eq_of_poss {A A' : Atoms} {I I' : InputA} {q q' : Question}
-    (hp : ∀ a, PossibleAnsA A I q a ↔ PossibleAnsA A' I' q' a) :
-    semanticAnswerA A I q = semanticAnswerA A' I' q' := by
-  unfold semanticAnswerA possSemA
-  rw [decide_eq_decide.2 (hp .yes), decide_eq_decide.2 (hp .no),
-    decide_eq_decide.2 (hp .inapplicable)]
-
 theorem possibleAnsA_iff_mem_image (A : Atoms) (I : InputA) (q : Question) (a : Ans) :
     PossibleAnsA A I q a ↔ a ∈ answerOfA A I q '' fam (baseA I) (premA A I) (catA I) := by
   constructor
@@ -253,15 +244,15 @@ section Bearer
 candidate, no supplier admits a world, so every two suppliers give the same verdict with no agreement
 at all. The bearer-side requirement is therefore not a nonemptiness guard: candidate lists belong to
 the supplier-independent background. -/
-theorem semanticAnswerA_supplier_free {I : InputA} {d : Nat} (hd : d < I.nDesc)
+theorem verdictA_supplier_free {I : InputA} {d : Nat} (hd : d < I.nDesc)
     (he : I.cands.getD d [] = []) (A A' : Atoms) (q : Question) :
-    semanticAnswerA A I q = semanticAnswerA A' I q := by
+    Verdict.ofPossible (PossibleAnsA A I q) = Verdict.ofPossible (PossibleAnsA A' I q) := by
   have none_adm : ∀ (B : Atoms) (W : World), ¬ AdmissibleA B I W := by
     intro B W hW
     have := hW.dom d
     rw [InputA.candOf, if_pos hd, he] at this
     simp at this
-  refine semanticAnswerA_eq_of_poss fun a => ?_
+  refine Verdict.ofPossible_inj.2 fun a => ?_
   constructor
   · rintro ⟨W, hW, -⟩; exact absurd hW (none_adm A W)
   · rintro ⟨W, hW, -⟩; exact absurd hW (none_adm A' W)
@@ -281,8 +272,7 @@ def A1 : Atoms :=
   { constituent := fun X b => X = 0 ∧ b = 1, member := fun _ _ => False,
     inComponent := fun _ _ _ => False, reaches := fun _ _ _ => False }
 
-/-! The second supplier, in which nothing holds, is `CascadeResearch.Reference.noAtoms`. -/
-open CascadeResearch.Reference (noAtoms)
+/-! The second supplier, in which nothing holds, is `Cascade.Reference.Atoms.empty`. -/
 
 def W0 : World := ⟨fun d => if d = 0 then some 0 else if d = 1 then some 1 else none,
   fun _ => true, fun _ _ => false⟩
@@ -305,7 +295,7 @@ theorem body_A1 {W : World} (hW : AdmissibleA A1 I0 W) : fsemA A1 I0.nDesc W I0.
   simp only [q0, fsemA]
   exact ⟨1, by decide, trivial, 1, by simpa [Tm.eval] using ref1 hW, rfl, rfl⟩
 
-theorem body_noAtoms (W : World) : ¬ fsemA noAtoms I0.nDesc W I0.laws [] q0.body := by
+theorem body_noAtoms (W : World) : ¬ fsemA Atoms.empty I0.nDesc W I0.laws [] q0.body := by
   simp only [q0, fsemA]
   rintro ⟨_, _, _, _, _, h⟩
   exact h
@@ -314,37 +304,38 @@ theorem answer_A1 {W : World} (hW : AdmissibleA A1 I0 W) : answerOfA A1 I0 q0 W 
   unfold answerOfA
   rw [if_pos (by simp only [q0, fsemA]), if_pos (body_A1 hW)]
 
-theorem answer_noAtoms (W : World) : answerOfA noAtoms I0 q0 W = .no := by
+theorem answer_noAtoms (W : World) : answerOfA Atoms.empty I0 q0 W = .no := by
   unfold answerOfA
   rw [if_pos (by simp only [q0, fsemA]), if_neg (body_noAtoms W)]
 
 /-- The two suppliers agree at every relevant key on the candidates of description 0. -/
 theorem agree_on_d0 :
-    ∀ k ∈ relevantKeys I0 q0, ∀ b ∈ (I0.candOf 0).filterMap id, (A1.holds k b ↔ noAtoms.holds k b) := by
+    ∀ k ∈ relevantKeys I0 q0, ∀ b ∈ (I0.candOf 0).filterMap id, (A1.holds k b ↔ Atoms.empty.holds k b) := by
   intro k _ b hb
   simp [I0, InputA.candOf] at hb
   subst hb
-  cases k <;> simp [Atoms.holds, A1, noAtoms]
+  cases k <;> simp [Atoms.holds, A1, Atoms.empty]
 
 /-- **Bearer agreement cannot be restricted to the descriptions named by constants.** The question
 names none, the suppliers agree on description 0's candidates, and yet the verdicts differ: a
 quantifier reaches description 1's referent. -/
 theorem verdicts_differ :
-    semanticAnswerA A1 I0 q0 = .determined .yes ∧ semanticAnswerA noAtoms I0 q0 = .determined .no := by
+    Verdict.ofPossible (PossibleAnsA A1 I0 q0) = .determined .yes ∧
+      Verdict.ofPossible (PossibleAnsA Atoms.empty I0 q0) = .determined .no := by
   constructor
   · have hy : PossibleAnsA A1 I0 q0 .yes := ⟨W0, adm_W0 A1, answer_A1 (adm_W0 A1)⟩
     have hn : ¬ PossibleAnsA A1 I0 q0 .no := by
       rintro ⟨W, hW, he⟩; rw [answer_A1 hW] at he; cases he
     have hi : ¬ PossibleAnsA A1 I0 q0 .inapplicable := by
       rintro ⟨W, hW, he⟩; rw [answer_A1 hW] at he; cases he
-    unfold semanticAnswerA possSemA
+    unfold Verdict.ofPossible Poss.ofPossible
     simp [hy, hn, hi, Verdict.ofPoss]
-  · have hy : ¬ PossibleAnsA noAtoms I0 q0 .yes := by
+  · have hy : ¬ PossibleAnsA Atoms.empty I0 q0 .yes := by
       rintro ⟨W, -, he⟩; rw [answer_noAtoms W] at he; cases he
-    have hn : PossibleAnsA noAtoms I0 q0 .no := ⟨W0, adm_W0 noAtoms, answer_noAtoms W0⟩
-    have hi : ¬ PossibleAnsA noAtoms I0 q0 .inapplicable := by
+    have hn : PossibleAnsA Atoms.empty I0 q0 .no := ⟨W0, adm_W0 Atoms.empty, answer_noAtoms W0⟩
+    have hi : ¬ PossibleAnsA Atoms.empty I0 q0 .inapplicable := by
       rintro ⟨W, -, he⟩; rw [answer_noAtoms W] at he; cases he
-    unfold semanticAnswerA possSemA
+    unfold Verdict.ofPossible Poss.ofPossible
     simp [hy, hn, hi, Verdict.ofPoss]
 
 end Witness

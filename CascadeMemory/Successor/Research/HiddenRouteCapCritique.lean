@@ -26,23 +26,24 @@ theorem forced_exact (p : Standin n) (hok : p.loOK = true) (u : Fin n) :
 /-- Possible no answers under a cap are all served by `(forced p, p.known)`. -/
 theorem no_served_jointly (p : Standin n) (hidden : Finset (Fin n)) (cap : Nat) {m : Nat}
     (Q : Fin m → RouteQ n)
-    (h : ∀ i, ∃ c ∈ capped p hidden cap, ¬ ULinkQ n (Q i).ℓ (Q i).S (Q i).T c.2)
+    (h : ∀ i, ∃ c ∈ capped p hidden cap, ¬ Ops.LinkQ (fun _ => True) n (Q i).ℓ (Q i).S (Q i).T c.2)
     (i0 : Fin m) :
     (forced p, p.known) ∈ capped p hidden cap ∧
-      ∀ i, ¬ ULinkQ n (Q i).ℓ (Q i).S (Q i).T p.known := by
+      ∀ i, ¬ Ops.LinkQ (fun _ => True) n (Q i).ℓ (Q i).S (Q i).T p.known := by
   obtain ⟨hok, -, hcap⟩ := (capped_no_iff p hidden cap _ _ _).mp (h i0)
   exact ⟨⟨forced_completion p hok, hcap⟩,
     fun i => ((capped_no_iff p hidden cap _ _ _).mp (h i)).2.1⟩
 
 theorem leastCap_le (p : Standin n) (hidden : Finset (Fin n)) {ℓ : Nat} {S T : List (Fin n)}
-    (h : ULinkQ n ℓ S T p.hiN) {V : List (Fin n)} (hV : RouteSlots n ℓ S T p.hiN V) :
+    (h : Ops.LinkQ (fun _ => True) n ℓ S T p.hiN) {V : List (Fin n)}
+    (hV : RouteSlots n ℓ S T p.hiN V) :
     leastCap p hidden ℓ S T h ≤ hiddenCount hidden (forced p ++ V) := by
   classical
   unfold leastCap
   exact Nat.find_min' _ ⟨V, hV, le_rfl⟩
 
 theorem leastCap_attained (p : Standin n) (hidden : Finset (Fin n)) {ℓ : Nat}
-    {S T : List (Fin n)} (h : ULinkQ n ℓ S T p.hiN) :
+    {S T : List (Fin n)} (h : Ops.LinkQ (fun _ => True) n ℓ S T p.hiN) :
     ∃ V, RouteSlots n ℓ S T p.hiN V ∧
       hiddenCount hidden (forced p ++ V) = leastCap p hidden ℓ S T h := by
   classical
@@ -50,7 +51,7 @@ theorem leastCap_attained (p : Standin n) (hidden : Finset (Fin n)) {ℓ : Nat}
   exact ⟨V, hV, le_antisymm hle (leastCap_le p hidden h hV)⟩
 
 theorem zero_length (p : Standin n) (hidden : Finset (Fin n)) (cap : Nat) (S T : List (Fin n)) :
-    ¬ ∃ c ∈ capped p hidden cap, ULinkQ n 0 S T c.2 := by
+    ¬ ∃ c ∈ capped p hidden cap, Ops.LinkQ (fun _ => True) n 0 S T c.2 := by
   rintro ⟨c, -, a, -, z, -, k, h1, h2, -⟩
   omega
 
@@ -59,18 +60,18 @@ open HiddenRoute.Exact.Examples
 
 /-- A known edge that is also excluded: `loOK` fails, yet `hiN` keeps the possible edge 0 → 1. -/
 def p : Standin 2 :=
-  { ports := [0, 1], named := [], presentLo := [0, 1], maybe := [], known := [ge 1 0],
-    possible := [ge 0 1], excluded := [ge 1 0] }
+  { ports := [0, 1], named := [], presentLo := [0, 1], maybe := [], known := [GEdge.ungated 1 0],
+    possible := [GEdge.ungated 0 1], excluded := [GEdge.ungated 1 0] }
 
 theorem route : RouteSlots 2 1 [0] [1] p.hiN [0, 1] :=
   ⟨0, by simp, 1, by simp, [1], rfl, by decide, by decide,
-    VWalk.cons (ge 0 1) (by decide) rfl rfl (VWalk.nil 1)⟩
+    VWalk.cons (GEdge.ungated 0 1) (by decide) rfl rfl (VWalk.nil 1)⟩
 
 /-- The right side of `capped_yes_iff` without its `p.loOK` conjunct holds at cap 0, but no
 capped (indeed no admissible) completion exists. -/
 theorem witness :
     (∃ V, RouteSlots 2 1 [0] [1] p.hiN V ∧ hiddenCount ∅ (forced p ++ V) ≤ 0) ∧
-      ¬ ∃ c ∈ capped p ∅ 0, ULinkQ 2 1 [0] [1] c.2 := by
+      ¬ ∃ c ∈ capped p ∅ 0, Ops.LinkQ (fun _ => True) 2 1 [0] [1] c.2 := by
   refine ⟨⟨_, route, by decide⟩, ?_⟩
   rintro ⟨c, ⟨hc, -⟩, -⟩
   have := (family_empty_iff p).2 (by decide)

@@ -559,7 +559,7 @@ theorem fired_bracketed :
     rintro rfl h
     exact absurd (h (.C, .E) rfl) (by decide)
   · ext a
-    simp only [upperS, imgAdmit, Set.mem_singleton_iff, Set.mem_ofPred_eq, Set.mem_univ, true_and]
+    simp only [upperS, Set.mem_singleton_iff, Set.mem_ofPred_eq, Set.mem_univ, true_and]
     constructor
     · rintro ⟨h, -⟩; exact h
     · rintro rfl; exact ⟨rfl, (.C, .G), rfl, by decide⟩

@@ -1,5 +1,5 @@
 import Mathlib
-import Research.EqvGenInvariant
+import Cascade.Agreement
 
 /-!
 # One question under several descriptions (B052)
@@ -19,6 +19,8 @@ language are *inputs*; nothing here derives them.
 -/
 
 namespace B052
+
+open Cascade.Agreement (eq_of_eqvGen)
 
 /-! ## Component feasibility -/
 

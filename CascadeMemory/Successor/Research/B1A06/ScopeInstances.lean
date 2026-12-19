@@ -17,21 +17,8 @@ set_option linter.unusedSectionVars false
 namespace B1A06.ScopeConverse
 open Cascade Cascade.Answer Cascade.Support Cascade.Reference
 
-open Classical in
-/-- The possible-answer set of a set of answers. -/
-noncomputable def possOf (X : Set Ans) : Poss :=
-  ⟨decide (.yes ∈ X), decide (.no ∈ X), decide (.inapplicable ∈ X)⟩
-
-theorem possOf_has (X : Set Ans) (b : Ans) : (possOf X).has b = true ↔ b ∈ X := by
-  cases b <;> simp [possOf, Poss.has]
-
-/-- A verdict determines its set of possible answers. -/
-theorem ofPoss_possOf_inj (X Y : Set Ans) (h : Verdict.ofPoss (possOf X) = Verdict.ofPoss (possOf Y)) :
-    X = Y := by
-  have h' := congrArg Verdict.toPoss h
-  rw [Verdict.toPoss_ofPoss, Verdict.toPoss_ofPoss] at h'
-  ext b
-  rw [← possOf_has X b, ← possOf_has Y b, h']
+/-! The verdict of a set `X` of answers is the core's `Verdict.ofPossible (· ∈ X)`, and a verdict
+determines its set (`Verdict.ofPossible_inj`); both catalogues below encode a field by it. -/
 
 /-! ## The relational catalogue -/
 
@@ -43,8 +30,8 @@ noncomputable def relationalFamCat : FamCat Setting.relational relationalCatalog
   prem a i J := ∀ h : i < a.family.constraints.length,
     Language.sat J Language.Assign.empty a.family.constraints[i]
   ask a := a.q.answer
-  enc _ X := Verdict.ofPoss (possOf X)
-  enc_inj _ X Y h := ofPoss_possOf_inj X Y h
+  enc _ X := Verdict.ofPossible (· ∈ X)
+  enc_inj _ X Y h := Set.ext (Verdict.ofPossible_inj.1 h)
   correct a K v := by
     show RelationalCorrect (a.keepPremises K) v ↔ _
     rw [keepPremises_correct_iff]
@@ -97,19 +84,18 @@ noncomputable def suppliedFamCat : FamCat Setting.supplied suppliedCatalogue whe
   base a := {x | x.1 ∈ a.family.denote ∧ AdmissibleA x.1 (keepInputPremises a.input (fun _ => false)) x.2}
   prem a := suppliedPrem a.input
   ask a x := answerOfA x.1 a.input a.q x.2
-  enc _ X := Verdict.ofPoss (possOf X)
-  enc_inj _ X Y h := ofPoss_possOf_inj X Y h
+  enc _ X := Verdict.ofPossible (· ∈ X)
+  enc_inj _ X Y h := Set.ext (Verdict.ofPossible_inj.1 h)
   correct a K v := by
     show SuppliedCorrect (a.keepPremises K) v ↔ _
     unfold SuppliedCorrect
-    have : semanticAnswerOver (a.keepPremises K).family.denote (a.keepPremises K).input (a.keepPremises K).q =
-        Verdict.ofPoss (possOf (Field (fam {x : Atoms × World | x.1 ∈ a.family.denote ∧
+    have : Verdict.ofPossible (PossibleAnsOver (a.keepPremises K).family.denote (a.keepPremises K).input
+          (a.keepPremises K).q) =
+        Verdict.ofPossible (· ∈ Field (fam {x : Atoms × World | x.1 ∈ a.family.denote ∧
           AdmissibleA x.1 (keepInputPremises a.input (fun _ => false)) x.2} (suppliedPrem a.input)
-          {i | i < suppliedCatalogue.size a ∧ K i = true}) (fun x => answerOfA x.1 a.input a.q x.2))) := by
-      unfold semanticAnswerOver
-      apply ofPoss_eq_of_has
-      intro b
-      rw [possSemOver_has, possOf_has, Field.mem_iff]
+          {i | i < suppliedCatalogue.size a ∧ K i = true}) (fun x => answerOfA x.1 a.input a.q x.2)) := by
+      refine Verdict.ofPossible_inj.2 fun b => ?_
+      rw [Field.mem_iff]
       show PossibleAnsOver a.family.denote (keepInputPremises a.input K) a.q b ↔ _
       constructor
       · rintro ⟨A, hA, W, hW, hb⟩

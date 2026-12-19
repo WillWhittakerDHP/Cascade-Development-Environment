@@ -149,16 +149,16 @@ theorem through_eq_iff_ex_compVia (R : A → M → Prop) (S : M → C → Prop)
 /-- The witness sets are the release's three-way intersection. -/
 theorem arr_inter_dep_eq (R : A → M → Prop) (S : M → C → Prop)
     (X : Set A) (Y : Set M) (Z : Set C) :
-    Arr R X Y ∩ Dep S Y Z = exImg R X ∩ Y ∩ exImg (conv S) Z := by
+    Arr R X Y ∩ Dep S Y Z = exImg R X ∩ Y ∩ exImg (dual S) Z := by
   ext y
-  simp only [Arr, Dep, exImg, conv, Set.mem_inter_iff, Set.mem_ofPred_eq]
+  simp only [Arr, Dep, exImg, dual, Set.mem_inter_iff, Set.mem_ofPred_eq]
   tauto
 
 /-- The release's meeting theorem `Organization.Lift.ex_compVia_iff`, rederived from B1
 (a second proof of the release's statement, kept unnamed). -/
 example (R : A → M → Prop) (S : M → C → Prop)
     (X : Set A) (Y : Set M) (Z : Set C) :
-    Ex (compVia R S Y) X Z ↔ (exImg R X ∩ Y ∩ exImg (conv S) Z).Nonempty := by
+    Ex (compVia R S Y) X Z ↔ (exImg R X ∩ Y ∩ exImg (dual S) Z).Nonempty := by
   rw [← through_eq_iff_ex_compVia, through_eq_iff_meet, arr_inter_dep_eq]
 
 

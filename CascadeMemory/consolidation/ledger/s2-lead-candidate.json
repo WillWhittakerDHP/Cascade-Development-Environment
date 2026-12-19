@@ -1,0 +1,61 @@
+{
+ "schema": "CASCADE-CONSOLIDATION-LEDGER-HAND-1",
+ "engineer": "lead",
+ "branch": "claude/ce36-on-candidate",
+ "foundation": "WillWhittakerDHP/Cascade 75d6f44378cd80608e25fe5ccaa418c00b6d8323 (integration candidate, not adopted)",
+ "note": "Read only on this branch, whose tree builds against the candidate. Against release 1.0.1 the same four families read 'merged on the foundation candidate' because the callers have not moved there.",
+ "entries": [
+  {
+   "family": "E-2afe8830dd8a8689",
+   "class": "equivalence_proof",
+   "decision": "justified-difference",
+   "scope": "unconditional",
+   "survivor": null,
+   "deleted": [],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {},
+   "why": "On the candidate foundation this pair stands on purpose. The foundation ledger merged the callers (every route and proof now names the specification) and kept both definitions: Cascade.Answer.globalGuard / globalGuardFast: the specification and its single-pass table-driven evaluation, joined by the unconditional equation that the compiler substitution (csimp) rests on and that the Lean audit recognises.",
+   "commit": null
+  },
+  {
+   "family": "E-dba6ed97fa05c11d",
+   "class": "equivalence_proof",
+   "decision": "justified-difference",
+   "scope": "unconditional",
+   "survivor": null,
+   "deleted": [],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {},
+   "why": "On the candidate foundation this pair stands on purpose. The foundation ledger merged the callers (every route and proof now names the specification) and kept both definitions: Cascade.Org.atomicPairs / atomicFast: the definition and the compiled implementation behind the existing csimp replacement of wellFormed; the copy atomB was merged into atomicPairs.",
+   "commit": null
+  },
+  {
+   "family": "E-f27f38752402ceb2",
+   "class": "equivalence_proof",
+   "decision": "justified-difference",
+   "scope": "unconditional",
+   "survivor": null,
+   "deleted": [],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {},
+   "why": "On the candidate foundation this pair stands on purpose. The foundation ledger merged the callers (every route and proof now names the specification) and kept both definitions: Cascade.Input.constraintsG2 / Inquiry.constraintsFast: the same treatment as globalGuard; constraintsFast I q = I.constraintsG2 q unconditionally and stays as the compiled form.",
+   "commit": null
+  },
+  {
+   "family": "E-5fce42ecd00e0f70",
+   "class": "equivalence_proof",
+   "decision": "justified-difference",
+   "scope": "unconditional",
+   "survivor": null,
+   "deleted": [],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {},
+   "why": "On the candidate foundation this pair stands on purpose. The foundation ledger merged the callers (every route and proof now names the specification) and kept both definitions: Cascade.Relational.comp / viaValue: the copy of comp was merged (D-0d3520cb5adc72b3); viaValue is the route through a value, a different construction proved equal, which the foundation ledger already records as a justified difference.",
+   "commit": null
+  }
+ ]
+}

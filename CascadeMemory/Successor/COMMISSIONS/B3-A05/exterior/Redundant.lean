@@ -244,6 +244,7 @@ def actInside (org : Org) : PreSurgery (Γ org) (Inside × Bool) Bool Bool where
     exact hm.1.symm
 
 theorem amalg_actInside (org : Org) : Amalg (actInside org) := by
+  rw [amalg_iff]
   rintro ⟨x, y⟩ hm ⟨x', y'⟩ _ he
   refine ⟨(x, ⟨y.test, y'.odor⟩), ?_, rfl, rfl⟩
   change gasAtFixture org x = y'.odor at he
@@ -280,7 +281,7 @@ theorem no_single_valued_interface_actOutside {I : Type}
   have he : S.ι (S.ins (xs 0 .stuck .seated .clear .quiet, (⟨false, false⟩ : Outside))) =
       S.κ (S.out (xs 2 .closes .seated .clear .charged, (⟨true, false⟩ : Outside))) := by
     rw [hins, hout]; exact c1.trans (c2.symm.trans c3)
-  obtain ⟨m, hm, e1, e2⟩ := hA _ m1 _ m3 he
+  obtain ⟨m, hm, e1, e2⟩ := (amalg_iff S).1 hA _ m1 _ m3 he
   rw [hins] at e1; rw [hout] at e2
   have : m = (xs 0 .stuck .seated .clear .quiet, ⟨true, false⟩) := Prod.ext e1 e2
   subst this

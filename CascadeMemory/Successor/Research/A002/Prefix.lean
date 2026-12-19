@@ -193,7 +193,7 @@ theorem cpListed_sound {S : Spec} {I : Input} {q : Question} (h : cpListed S I q
     List.contains_iff_mem] at h
   obtain ⟨hb, hk⟩ := h
   rw [Organization.Atoms.semanticAnswer_eq, Organization.Atoms.semanticAnswer_eq]
-  refine semanticAnswerA_congrC fun k hk' b hb' => ?_
+  refine verdictA_congrC fun k hk' b hb' => ?_
   have hbS : b ∈ S.bs := by simpa using hb b hb'
   exact holds_congr_cp (CellPreserving.refl S) hS' (hk k hk')
     ⟨fun _ => hbS, fun _ => hS'.1.listed b hbS⟩ (fun _ j _ => hS'.1.cls_eq j b hbS)
@@ -339,7 +339,7 @@ theorem cpStable_iff_canonical (S : Spec) (I : Input) (q : Question)
   · intro h S' hS'
     rw [← h (assignOf S')]
     rw [Organization.Atoms.semanticAnswer_eq, Organization.Atoms.semanticAnswer_eq]
-    exact semanticAnswerA_congrC fun k hk' b hb => (cp_agree_canonical hS' I (hk k hk') hb).symm
+    exact verdictA_congrC fun k hk' b hb => (cp_agree_canonical hS' I (hk k hk') hb).symm
 
 theorem verdict_agree_cp (S : Spec) (I : Input) (q : Question)
     (hk : ∀ k ∈ relevantKeysC I.toA q, k.whole < S.n) {α β : Assign}
@@ -347,7 +347,7 @@ theorem verdict_agree_cp (S : Spec) (I : Input) (q : Question)
     semanticAnswer { I with org := (extendCP S (unlistedCands S I) α).org } q =
       semanticAnswer { I with org := (extendCP S (unlistedCands S I) β).org } q := by
   rw [Organization.Atoms.semanticAnswer_eq, Organization.Atoms.semanticAnswer_eq]
-  refine semanticAnswerA_congrC fun k hk' b hb => ?_
+  refine verdictA_congrC fun k hk' b hb => ?_
   refine (holds_congr_cp (extendCP_cp S _ α) (extendCP_cp S _ β) (hk k hk') ?_ ?_).symm
   · rw [mem_extendCP, mem_extendCP]
     by_cases hbS : b ∈ S.bs
@@ -392,7 +392,7 @@ theorem verdict_none (S : Spec) (I : Input) (q : Question)
     semanticAnswer { I with org := (extend S (unlistedCands S I) (fun _ => none)).org } q =
       semanticAnswer { I with org := S.org } q := by
   rw [Organization.Atoms.semanticAnswer_eq, Organization.Atoms.semanticAnswer_eq]
-  refine semanticAnswerA_congrC fun k hk' b _ => ?_
+  refine verdictA_congrC fun k hk' b _ => ?_
   exact holds_congr (S1 := S) (S2 := extend S (unlistedCands S I) (fun _ => none)) rfl rfl (hk k hk')
     (by simp [extend])
     (fun hb j _ => by simp [extend, hb])

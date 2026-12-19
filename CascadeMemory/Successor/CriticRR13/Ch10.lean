@@ -1,8 +1,6 @@
 import Cascade.Assembly
 import Research.ProductPreSurgery
-import Research.B001.LocalAmalg
 
-open B001.Local (FieldEqQ)
 open B1B91Lex (prodS)
 
 
@@ -37,7 +35,7 @@ theorem const_allOuts_diag :
       obtain ⟨v, hv⟩ := Set.mem_iUnion.1 hu
       obtain ⟨⟨m', hm', ho, -⟩, -⟩ := Set.mem_iUnion.1 hv
       exact ⟨m', ⟨hm', trivial, ho⟩, rfl⟩
-  · obtain ⟨m, hm, e1, e2⟩ := h (true, true) rfl (false, false) rfl rfl
+  · obtain ⟨m, hm, e1, e2⟩ := (amalg_iff _).1 h (true, true) rfl (false, false) rfl rfl
     have hm' : m.1 = m.2 := hm
     simp [diagS] at e1 e2
     rw [e1, e2] at hm'
@@ -47,8 +45,8 @@ theorem const_allOuts_diag :
 theorem id_pointOut_diag_fails :
     ¬ FieldEqQ diagS id (fun _ => True) (fun y => y = true) := by
   intro h
-  have hf : (false : Bool) ∈ ⋃ v ∈ {v | ∃ m ∈ diag, (diagS.out m = true) ∧ diagS.κ (diagS.out m) = v},
-      Field (restrict diag (fun m => True ∧ diagS.ι (diagS.ins m) = v)) (id ∘ diagS.ins) := by
+  have hf : (false : Bool) ∈ ⋃ v ∈ {v | ∃ m ∈ Set.diagonal Bool, (diagS.out m = true) ∧ diagS.κ (diagS.out m) = v},
+      Field (restrict (Set.diagonal Bool) (fun m => True ∧ diagS.ι (diagS.ins m) = v)) (id ∘ diagS.ins) := by
     refine Set.mem_iUnion.2 ⟨(), Set.mem_iUnion.2 ⟨⟨(true, true), rfl, rfl, rfl⟩, ?_⟩⟩
     exact ⟨(false, false), ⟨rfl, trivial, rfl⟩, rfl⟩
   rw [FieldEqQ] at h

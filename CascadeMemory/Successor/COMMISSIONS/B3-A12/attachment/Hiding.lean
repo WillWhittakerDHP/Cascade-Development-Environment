@@ -103,6 +103,7 @@ characterization of it. -/
 theorem bc_iff_amalg (S : PreSurgery Γ X Y I) :
     (∀ O : Set Y, S.ins '' (Γ ∩ S.out ⁻¹' O) =
       (S.ins '' Γ) ∩ S.ι ⁻¹' (S.κ '' (S.out '' Γ ∩ O))) ↔ Amalg S := by
+  rw [amalg_iff]
   constructor
   · intro hbc m hm m' hm' he
     have hx : S.ins m ∈ (S.ins '' Γ) ∩ S.ι ⁻¹' (S.κ '' (S.out '' Γ ∩ {S.out m'})) :=
@@ -137,6 +138,7 @@ def pointSquare (Γ : Set (X × Y)) : PreSurgery Γ X Y Unit where
 /-- **With nothing shared at the interface, Beck–Chevalley is rectangularity** — hiding one part
 commutes with conditioning on the other exactly when the parts are independent. -/
 theorem bc_point_iff_rect (Γ : Set (X × Y)) : Amalg (pointSquare Γ) ↔ Rect Γ := by
+  rw [amalg_iff]
   constructor
   · intro h p hp p' hp'
     obtain ⟨q, hq, h1, h2⟩ := h p hp p' hp' rfl

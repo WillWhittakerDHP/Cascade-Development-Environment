@@ -173,7 +173,8 @@ def k10 : Nat → Nat := fun o => if o = 4 ∨ o = 5 then 3 else o
 def base (P : Pres) (G : Comp) : Nat := (G.leaves ++ P.refs).foldr max 0 + 1
 
 theorem lt_base_leaf {P : Pres} {G : Comp} {a : Nat} (h : a ∈ G.leaves) : a < base P G := by
-  have := len_le_foldr_max _ _ (List.mem_append_left P.refs h); unfold base; omega
+  have : a ≤ (G.leaves ++ P.refs).foldr max 0 := List.le_max_of_le (List.mem_append_left P.refs h) le_rfl
+  unfold base; omega
 section SplitConstruction
 variable {Gc : Comp} {wc : LVal} {L0 : Nat} {hom : List Nat}
 

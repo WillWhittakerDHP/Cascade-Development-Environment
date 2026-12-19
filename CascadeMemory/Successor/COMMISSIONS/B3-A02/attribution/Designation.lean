@@ -6,7 +6,6 @@ import Cascade.Supply
 import Cascade.Assembly
 import COMMISSIONS.«B3-A01».degrees.Attribution
 
-open CascadeResearch.Reference (noAtoms)
 
 
 /-!
@@ -764,8 +763,8 @@ def reachAll : Atoms := ⟨fun _ _ => False, fun _ _ => False, fun _ _ _ => Fals
 determined while the actual-organization question is inapplicable.  Two org-cases differing in
 the intended supplier at the absent candidate share their native world and actual supplier. -/
 theorem planned_organization :
-    let c₁ : OrgCase := ⟨bothAbsent 1, reachAll, noAtoms⟩
-    let c₂ : OrgCase := ⟨bothAbsent 1, noAtoms, noAtoms⟩
+    let c₁ : OrgCase := ⟨bothAbsent 1, reachAll, Atoms.empty⟩
+    let c₂ : OrgCase := ⟨bothAbsent 1, Atoms.empty, Atoms.empty⟩
     intendedReach c₁ 0 5 1 ∧ ¬ intendedReach c₂ 0 5 1 ∧
     actualReach c₁ 0 5 1 = some none ∧ toWorld c₁.base = toWorld c₂.base ∧ c₁.actual = c₂.actual := by
   refine ⟨⟨1, by simp [bothAbsent], trivial⟩, ?_, by simp [actualReach, bothAbsent], rfl, rfl⟩

@@ -38,9 +38,9 @@ theorem routes :
 /-- **A one-slot departure is harmless, and refused**: with `T1` supplied false, the supplied verdict is
 the verdict of every completion-relative reading, and the supplied reading is not relative. -/
 theorem one_departure_conservative :
-    (Jor .ff .tt).jVerdict qAttr = .underdetermined ⟨true, true, false⟩ ∧
-    (Jor .ff .tt).CRAdequate qAttr (.underdetermined ⟨true, true, false⟩) ∧
-    ¬ (Jor .ff .tt).SuppliedRelative qAttr := by
+    Cascade.Verdict.ofPossible ((Jor .ff .tt).JPossible qAttr) = .underdetermined ⟨true, true, false⟩ ∧
+    ((Jor .ff .tt).crSpace qAttr).Adequate (.underdetermined ⟨true, true, false⟩) ∧
+    ¬ ((Jor .ff .tt).crSpace qAttr).Relative (Jor .ff .tt).slotSem := by
   have hg := (Jor .tt .tt).slotAdequacy_sound routes.2.1
   have e : (Jor .ff .tt).crSpace qAttr = (Jor .tt .tt).crSpace qAttr :=
     (Jor .tt .tt).crSpace_meanings [⟨"T1", .ff⟩, ⟨"T2", .tt⟩] qAttr
@@ -49,14 +49,14 @@ theorem one_departure_conservative :
   have hM' : ((Jor .tt .tt).crSpace qAttr).Relative M := by
     have : ((Jor .ff .tt).crSpace qAttr).Relative M := hM
     rw [e] at this; exact this
-  show ((Jor .ff .tt).crSpace qAttr).verdict M = _
+  show Cascade.Verdict.ofPossible (· ∈ ((Jor .ff .tt).crSpace qAttr).field M) = _
   rw [e]; exact hg.2.2.1 M hM'
 
 /-- **The two-slot departure is harmful**: the supplied verdict is *no admissible situation*, while
 every completion-relative reading gives *underdetermined*. -/
 theorem two_departures_harmful :
-    (Jor .ff .ff).jVerdict qAttr = .noAdmissible ∧
-    (Jor .ff .ff).CRAdequate qAttr (.underdetermined ⟨true, true, false⟩) := by
+    Cascade.Verdict.ofPossible ((Jor .ff .ff).JPossible qAttr) = .noAdmissible ∧
+    ((Jor .ff .ff).crSpace qAttr).Adequate (.underdetermined ⟨true, true, false⟩) := by
   have hg := (Jor .tt .tt).slotAdequacy_sound routes.2.1
   have e : (Jor .ff .ff).crSpace qAttr = (Jor .tt .tt).crSpace qAttr :=
     (Jor .tt .tt).crSpace_meanings [⟨"T1", .ff⟩, ⟨"T2", .ff⟩] qAttr
@@ -64,7 +64,7 @@ theorem two_departures_harmful :
   have hM' : ((Jor .tt .tt).crSpace qAttr).Relative M := by
     have : ((Jor .ff .ff).crSpace qAttr).Relative M := hM
     rw [e] at this; exact this
-  show ((Jor .ff .ff).crSpace qAttr).verdict M = _
+  show Cascade.Verdict.ofPossible (· ∈ ((Jor .ff .ff).crSpace qAttr).field M) = _
   rw [e]; exact hg.2.2.1 M hM'
 
 end B1A05.AltSlots

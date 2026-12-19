@@ -131,6 +131,7 @@ end Ordered
 /-- If the interface value determines the state on `Γ`, the pre-surgery satisfies `Amalg`. -/
 theorem amalg_of_injOn {M X Y I : Type} {Γ : Set M} (S : PreSurgery Γ X Y I)
     (h : Set.InjOn (fun m => S.ι (S.ins m)) Γ) : Amalg S := by
+  rw [amalg_iff]
   intro m hm m' hm' he
   have : m = m' := h hm hm' (he.trans (S.compat m' hm').symm)
   subst this
@@ -164,6 +165,7 @@ theorem consPS_amalg (E R g : K) : Amalg (consPS E R g) := by
 
 /-- The unbalanced amalgam also satisfies `Amalg` (it is the fibre product along `v`). -/
 theorem amalPS_amalg (E R g : K) : Amalg (amalPS E R g) := by
+  rw [amalg_iff]
   rintro ⟨v, i, j⟩ ⟨h1, h2⟩ ⟨v', i', j'⟩ ⟨h1', h2'⟩ hv
   simp only [amalPS, wport, rport, W, Rd, Set.mem_setOf_eq] at *
   subst hv

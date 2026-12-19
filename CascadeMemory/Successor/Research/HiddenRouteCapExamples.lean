@@ -14,14 +14,11 @@ import Research.HiddenRouteCap
 namespace HiddenRoute.Exact.Examples
 open Cascade Cascade.Standin Prep Reduce HiddenRoute HiddenRoute.Exact
 
-/-- An ungated edge. -/
-def ge (a b : Nat) : GEdge := ⟨a, b, .always⟩
-
 namespace Chain3
 
 def p : Standin 4 :=
   { ports := [0, 3], named := [], presentLo := [0, 3], maybe := [1, 2], known := [],
-    possible := [ge 0 1, ge 1 2, ge 2 3], excluded := [] }
+    possible := [GEdge.ungated 0 1, GEdge.ungated 1 2, GEdge.ungated 2 3], excluded := [] }
 
 def hidden : Finset (Fin 4) := {1, 2}
 
@@ -31,12 +28,12 @@ theorem hiddenCount_forced : hiddenCount hidden (forced p) = 0 := by decide
 
 theorem route : RouteSlots 4 3 [0] [3] p.hiN [0, 1, 2, 3] :=
   ⟨0, by simp, 3, by simp, [1, 2, 3], rfl, by decide, by decide,
-    VWalk.cons (ge 0 1) (by decide) rfl rfl (VWalk.cons (ge 1 2) (by decide) rfl rfl
-      (VWalk.cons (ge 2 3) (by decide) rfl rfl (VWalk.nil 3)))⟩
+    VWalk.cons (GEdge.ungated 0 1) (by decide) rfl rfl (VWalk.cons (GEdge.ungated 1 2) (by decide) rfl rfl
+      (VWalk.cons (GEdge.ungated 2 3) (by decide) rfl rfl (VWalk.nil 3)))⟩
 
 /-- **Sharpness at ℓ = 3.** Yes is possible under the cap exactly when the cap is at least 2. -/
 theorem least_cap (cap : Nat) :
-    (∃ c ∈ capped p hidden cap, ULinkQ 4 3 [0] [3] c.2) ↔ 2 ≤ cap := by
+    (∃ c ∈ capped p hidden cap, Ops.LinkQ (fun _ => True) 4 3 [0] [3] c.2) ↔ 2 ≤ cap := by
   constructor
   · rintro ⟨c, ⟨hc, hcap⟩, hq⟩
     by_contra hlt
@@ -64,7 +61,8 @@ theorem least_cap (cap : Nat) :
     omega
 
 /-- The least cap equals `hiddenCount hidden (forced p) + (ℓ - 1) = 0 + 2`. -/
-theorem leastCap_eq (h : ULinkQ 4 3 [0] [3] p.hiN) : leastCap p hidden 3 [0] [3] h = 2 := by
+theorem leastCap_eq (h : Ops.LinkQ (fun _ => True) 4 3 [0] [3] p.hiN) :
+    leastCap p hidden 3 [0] [3] h = 2 := by
   have e := fun cap =>
     (capped_yes_iff_leastCap p hidden (by decide) h cap).symm.trans (least_cap cap)
   exact le_antisymm ((e 2).mpr le_rfl) ((e _).mp le_rfl)
@@ -74,8 +72,8 @@ end Chain3
 namespace KnownForced
 
 def p : Standin 5 :=
-  { ports := [0, 3], named := [], presentLo := [0, 3], maybe := [1, 2, 4], known := [ge 0 4],
-    possible := [ge 0 1, ge 1 2, ge 2 3], excluded := [] }
+  { ports := [0, 3], named := [], presentLo := [0, 3], maybe := [1, 2, 4], known := [GEdge.ungated 0 4],
+    possible := [GEdge.ungated 0 1, GEdge.ungated 1 2, GEdge.ungated 2 3], excluded := [] }
 
 def hidden : Finset (Fin 5) := {1, 2, 4}
 
@@ -89,15 +87,15 @@ theorem four_in_every (c : List (Fin 5) × List GEdge) (hc : c ∈ p.Γ) : (4 : 
 
 theorem route : RouteSlots 5 3 [0] [3] p.hiN [0, 1, 2, 3] :=
   ⟨0, by simp, 3, by simp, [1, 2, 3], rfl, by decide, by decide,
-    VWalk.cons (ge 0 1) (by decide) rfl rfl (VWalk.cons (ge 1 2) (by decide) rfl rfl
-      (VWalk.cons (ge 2 3) (by decide) rfl rfl (VWalk.nil 3)))⟩
+    VWalk.cons (GEdge.ungated 0 1) (by decide) rfl rfl (VWalk.cons (GEdge.ungated 1 2) (by decide) rfl rfl
+      (VWalk.cons (GEdge.ungated 2 3) (by decide) rfl rfl (VWalk.nil 3)))⟩
 
 /-- The route's own internal slots carry hidden count 2 ... -/
 theorem internal_count : hiddenCount hidden ([1, 2] : List (Fin 5)) = 2 := by decide
 
 /-- ... but the least cap is 3: the forced hidden slot 4 counts too. -/
 theorem least_cap (cap : Nat) :
-    (∃ c ∈ capped p hidden cap, ULinkQ 5 3 [0] [3] c.2) ↔ 3 ≤ cap := by
+    (∃ c ∈ capped p hidden cap, Ops.LinkQ (fun _ => True) 5 3 [0] [3] c.2) ↔ 3 ≤ cap := by
   constructor
   · rintro ⟨c, ⟨hc, hcap⟩, hq⟩
     by_contra hlt
@@ -126,7 +124,8 @@ theorem least_cap (cap : Nat) :
     omega
 
 /-- In particular the internal-slot count 2 is not a sufficient cap. -/
-theorem internal_count_insufficient : ¬ ∃ c ∈ capped p hidden 2, ULinkQ 5 3 [0] [3] c.2 :=
+theorem internal_count_insufficient :
+    ¬ ∃ c ∈ capped p hidden 2, Ops.LinkQ (fun _ => True) 5 3 [0] [3] c.2 :=
   fun h => absurd ((least_cap 2).mp h) (by decide)
 
 end KnownForced
@@ -135,30 +134,31 @@ namespace TwoTargets
 
 def p : Standin 5 :=
   { ports := [0, 3, 4], named := [], presentLo := [0, 3, 4], maybe := [1, 2], known := [],
-    possible := [ge 0 1, ge 1 3, ge 0 2, ge 2 4], excluded := [] }
+    possible := [GEdge.ungated 0 1, GEdge.ungated 1 3, GEdge.ungated 0 2, GEdge.ungated 2 4], excluded := [] }
 
 def hidden : Finset (Fin 5) := {1, 2}
 
 theorem route1 : RouteSlots 5 2 [0] [3] p.hiN [0, 1, 3] :=
   ⟨0, by simp, 3, by simp, [1, 3], rfl, by decide, by decide,
-    VWalk.cons (ge 0 1) (by decide) rfl rfl (VWalk.cons (ge 1 3) (by decide) rfl rfl
+    VWalk.cons (GEdge.ungated 0 1) (by decide) rfl rfl (VWalk.cons (GEdge.ungated 1 3) (by decide) rfl rfl
       (VWalk.nil 3))⟩
 
 theorem route2 : RouteSlots 5 2 [0] [4] p.hiN [0, 2, 4] :=
   ⟨0, by simp, 4, by simp, [2, 4], rfl, by decide, by decide,
-    VWalk.cons (ge 0 2) (by decide) rfl rfl (VWalk.cons (ge 2 4) (by decide) rfl rfl
+    VWalk.cons (GEdge.ungated 0 2) (by decide) rfl rfl (VWalk.cons (GEdge.ungated 2 4) (by decide) rfl rfl
       (VWalk.nil 4))⟩
 
 /-- Each question alone is possibly yes under cap 1. -/
 theorem each_cap1 :
-    (∃ c ∈ capped p hidden 1, ULinkQ 5 2 [0] [3] c.2) ∧
-      (∃ c ∈ capped p hidden 1, ULinkQ 5 2 [0] [4] c.2) :=
+    (∃ c ∈ capped p hidden 1, Ops.LinkQ (fun _ => True) 5 2 [0] [3] c.2) ∧
+      (∃ c ∈ capped p hidden 1, Ops.LinkQ (fun _ => True) 5 2 [0] [4] c.2) :=
   ⟨(capped_yes_iff p hidden 1 2 [0] [3]).mpr ⟨by decide, _, route1, by decide⟩,
     (capped_yes_iff p hidden 1 2 [0] [4]).mpr ⟨by decide, _, route2, by decide⟩⟩
 
 /-- No single cap-1 completion answers yes to both. -/
 theorem not_shared_cap1 :
-    ¬ ∃ c ∈ capped p hidden 1, ULinkQ 5 2 [0] [3] c.2 ∧ ULinkQ 5 2 [0] [4] c.2 := by
+    ¬ ∃ c ∈ capped p hidden 1,
+      Ops.LinkQ (fun _ => True) 5 2 [0] [3] c.2 ∧ Ops.LinkQ (fun _ => True) 5 2 [0] [4] c.2 := by
   rintro ⟨c, ⟨hc, hcap⟩, hq1, hq2⟩
   have hup := hc.2.1
   have key1 : ∀ u : Fin 5, u ∈ p.upSlots → u ≠ 1 → u ∈ ([0, 2, 3, 4] : List (Fin 5)) := by
@@ -183,7 +183,8 @@ theorem not_shared_cap1 :
 
 /-- Cap 2 serves both, by the union completion of the two walks. -/
 theorem shared_cap2 :
-    ∃ c ∈ capped p hidden 2, ULinkQ 5 2 [0] [3] c.2 ∧ ULinkQ 5 2 [0] [4] c.2 := by
+    ∃ c ∈ capped p hidden 2,
+      Ops.LinkQ (fun _ => True) 5 2 [0] [3] c.2 ∧ Ops.LinkQ (fun _ => True) 5 2 [0] [4] c.2 := by
   refine ⟨slotCompletion p ([0, 1, 3] ++ [0, 2, 4]),
     ⟨slotCompletion_mem p (by decide) (by decide), by decide⟩, ?_, ?_⟩
   · exact route1.lift (P := forced p ++ ([0, 1, 3] ++ [0, 2, 4])) (by decide)
@@ -222,7 +223,7 @@ def internal (ℓ : Nat) : List (Fin (ℓ + 1)) :=
 /-- Ports `0` and `ℓ` present; internal slots of unknown existence; possible chain `i → i+1`. -/
 def p (ℓ : Nat) : Standin (ℓ + 1) :=
   { ports := [0, Fin.last ℓ], named := [], presentLo := [0, Fin.last ℓ], maybe := internal ℓ,
-    known := [], possible := (List.range ℓ).map (fun i => ge i (i + 1)), excluded := [] }
+    known := [], possible := (List.range ℓ).map (fun i => GEdge.ungated i (i + 1)), excluded := [] }
 
 /-- Hidden slots: the internal ones. -/
 def hidden (ℓ : Nat) : Finset (Fin (ℓ + 1)) := (internal ℓ).toFinset
@@ -253,7 +254,7 @@ theorem mem_upSlots {ℓ : Nat} (i : Fin (ℓ + 1)) : i ∈ (p ℓ).upSlots := b
     · exact Or.inl (Or.inr (Fin.ext (by simp [h'])))
     · exact Or.inr ⟨h, by omega⟩
 
-theorem chain_mem_hiN {ℓ i : Nat} (hi : i < ℓ) : ge i (i + 1) ∈ (p ℓ).hiN := by
+theorem chain_mem_hiN {ℓ i : Nat} (hi : i < ℓ) : GEdge.ungated i (i + 1) ∈ (p ℓ).hiN := by
   refine List.mem_filter.mpr ⟨List.mem_append_right _
     (List.mem_map.mpr ⟨i, List.mem_range.mpr hi, rfl⟩), ?_⟩
   rw [edgeOK_iff]
@@ -278,7 +279,7 @@ theorem walk_to_last {ℓ : Nat} : ∀ j, ∀ a : Fin (ℓ + 1), a.val + j = ℓ
     intro a ha
     obtain ⟨vs, hl, w⟩ := ih ⟨a.val + 1, by omega⟩ (by show a.val + 1 + j = ℓ; omega)
     exact ⟨⟨a.val + 1, by omega⟩ :: vs, by simp [hl],
-      VWalk.cons (ge a.val (a.val + 1)) (chain_mem_hiN (by omega)) rfl rfl w⟩
+      VWalk.cons (GEdge.ungated a.val (a.val + 1)) (chain_mem_hiN (by omega)) rfl rfl w⟩
 
 theorem hiddenCount_forced (ℓ : Nat) : hiddenCount (hidden ℓ) (forced (p ℓ)) = 0 := by
   unfold hiddenCount
@@ -296,7 +297,7 @@ theorem hiddenCount_forced (ℓ : Nat) : hiddenCount (hidden ℓ) (forced (p ℓ
 /-- **Sharpness for every ℓ ≥ 1.** The least cap for the route question `[0] → [ℓ]` within `ℓ`
 steps is exactly `ℓ - 1`, i.e. `hiddenCount (forced p) + (ℓ - 1)` with the forced count 0. -/
 theorem least_cap {ℓ : Nat} (hℓ : 1 ≤ ℓ) (cap : Nat) :
-    (∃ c ∈ capped (p ℓ) (hidden ℓ) cap, ULinkQ (ℓ + 1) ℓ [0] [Fin.last ℓ] c.2) ↔
+    (∃ c ∈ capped (p ℓ) (hidden ℓ) cap, Ops.LinkQ (fun _ => True) (ℓ + 1) ℓ [0] [Fin.last ℓ] c.2) ↔
       ℓ - 1 ≤ cap := by
   constructor
   · rintro ⟨c, ⟨hc, hcap⟩, hq⟩
@@ -326,7 +327,8 @@ theorem least_cap {ℓ : Nat} (hℓ : 1 ≤ ℓ) (cap : Nat) :
         by omega, w⟩, ?_⟩
     exact (Finset.card_le_card Finset.inter_subset_right).trans (by rw [card_hidden]; exact hcap)
 
-theorem leastCap_eq {ℓ : Nat} (hℓ : 1 ≤ ℓ) (h : ULinkQ (ℓ + 1) ℓ [0] [Fin.last ℓ] (p ℓ).hiN) :
+theorem leastCap_eq {ℓ : Nat} (hℓ : 1 ≤ ℓ)
+    (h : Ops.LinkQ (fun _ => True) (ℓ + 1) ℓ [0] [Fin.last ℓ] (p ℓ).hiN) :
     leastCap (p ℓ) (hidden ℓ) ℓ [0] [Fin.last ℓ] h =
       hiddenCount (hidden ℓ) (forced (p ℓ)) + (ℓ - 1) := by
   rw [hiddenCount_forced, Nat.zero_add]

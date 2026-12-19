@@ -63,13 +63,14 @@ amalgamates. -/
 theorem amalg_of_point_fieldEq (S : PreSurgery Γ X Y I)
     (h : ∀ m ∈ Γ, ∀ m' ∈ Γ, FieldEq S (fun x => x = S.ins m) (fun y => y = S.out m')) :
     Amalg S := by
+  rw [amalg_iff]
   intro m hm m' hm' he
   have key := h m hm m' hm'
   have hin : S.ins m ∈ ⋃ v ∈ {v | ∃ m₀ ∈ Γ, (S.out m₀ = S.out m') ∧ S.κ (S.out m₀) = v},
       Field (restrict Γ (fun m₀ => S.ins m₀ = S.ins m ∧ S.ι (S.ins m₀) = v)) S.ins := by
     simp only [Set.mem_iUnion, Set.mem_setOf_eq, exists_prop]
     exact ⟨S.κ (S.out m'), ⟨m', hm', rfl, rfl⟩, m, ⟨hm, rfl, he⟩, rfl⟩
-  rw [FieldEq] at key
+  rw [fieldEq_iff] at key
   rw [← key] at hin
   obtain ⟨m'', ⟨hm'', h1, h2⟩, -⟩ := hin
   exact ⟨m'', hm'', h1, h2⟩

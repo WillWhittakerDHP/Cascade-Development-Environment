@@ -1,4 +1,4 @@
-import Research.A003.RelaxedSection
+import Organization.Redescription.Joint
 import Organization.Redescription.WithoutSection
 
 /-!
@@ -26,7 +26,7 @@ Only cross-part connections are licensed at `2`'s leaves.
 
 namespace Research.A003.Bipartite
 open Form Form.Pres Organization.Redescription.Gen Organization.Redescription.Joint
-open Research.A003.RelaxedSection Cascade.Agreement
+open Cascade.Agreement
 open Organization.Redescription (cmap)
 
 /-! The coarse presentation, one open, settled holder `2`, is the release's `OneHolder.P`
@@ -68,7 +68,7 @@ theorem no_relSection : RelSection K → False := by
   rcases Pf_holder hh with h | h <;> rw [h] at this <;> exact absurd this (by decide)
 
 /-- **No section exists.** -/
-theorem no_section : Section K → False := fun Sc => no_relSection (ofSection Sc)
+theorem no_section : Section K → False := fun Sc => no_relSection (RelSection.ofSection Sc)
 
 /-! ## The bipartite double cover -/
 
@@ -184,7 +184,7 @@ theorem coarsen_up_owner {G : Comp} (hG : OneHolder.P.Completes G) {b : Nat}
   cases ho : G.owner (b / 2) with
   | none => rfl
   | some o =>
-    have := Organization.Redescription.WithoutSection.Pc_holder (hG.own _ (mem_cover_leaves.1 hb) o ho).1
+    have := Organization.Redescription.WithoutSection.coarse_holder (hG.own _ (mem_cover_leaves.1 hb) o ho).1
     subst this
     simp only [Option.map_some, Option.some.injEq]
     split_ifs <;> rfl

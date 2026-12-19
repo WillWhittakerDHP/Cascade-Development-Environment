@@ -105,7 +105,7 @@ theorem silent_charge_obstructs (org : Redundant.Org) (x : Redundant.Inside) (hc
   have e3 := S.compat _ c
   rw [hs, ho] at e1 e2 e3
   intro amalg
-  obtain ⟨m, hm, hm1, hm2⟩ := amalg _ a _ c (by rw [hs,ho]; exact e1.trans (e2.symm.trans e3))
+  obtain ⟨m, hm, hm1, hm2⟩ := (amalg_iff S).1 amalg _ a _ c (by rw [hs,ho]; exact e1.trans (e2.symm.trans e3))
   rw [hs] at hm1
   rw [ho] at hm2
   have eqm : m = (z,t) := Prod.ext hm1 hm2
@@ -136,6 +136,7 @@ theorem exterior_amalg_iff (org : Redundant.Org) :
       cases hc : x.sewer with
       | quiet => simp [Redundant.gasAtFixture, hc]
       | charged => simp [Redundant.gasAtFixture, hc, h x hc]
+    rw [amalg_iff]
     rintro ⟨x,u⟩ hu ⟨y,t⟩ ht eqv
     change Redundant.gasAtFixture org x = t.odor at eqv
     refine ⟨(x,t), ?_, rfl, rfl⟩
