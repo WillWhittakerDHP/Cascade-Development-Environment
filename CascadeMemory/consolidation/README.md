@@ -536,14 +536,13 @@ using that token and does not follow redirects. Computation stages use the Lab w
 --participant-id ID` saves one receipt per workspace and private workspace-only blobs by SHA-256. Resume with
 the same saved listing and population. Choose a new directory for a new read. The receipts describe the
 individual reads, whose source workspaces may have changed during collection. Retain the listing, input receipt,
-workspace receipts and blob directory together in protected storage. Replay `include` and `alternates` as
-Git-only assembly steps against those inputs. Keep the raw inputs and unreviewed assembled workspace contents private.
+workspace receipts and blob directory together. Replay `include` and `alternates` as
+Git-only assembly steps against those inputs. Leave out of a saved sweep only what is not Will's to publish (bank text,
+a live blinded experiment, secrets, third-party texts), listed in its `withheld.json`.
 
-The server has no store made for such inputs, so they are kept as untracked files of a Lab workspace that is
-never published: the sealed backup carries the untracked files of live workspaces, and nothing git-ignored
-(`.work/` included). The inputs of the population indexed here are in workspace `eng-do-not-publish-ce36-inputs`
-under `private-inputs/ce36-sweep/`; its `DO-NOT-PUBLISH.md` says what they are and `private-inputs/verify.py`
-checks their digest. Reassemble them into a git-ignored directory of the workspace where the tools run.
+The inputs of the population indexed here are saved in the repository at `sweeps/ce36-2026-12-17/` (the Owner's
+decision of 19 December 2026 made them publishable, #472); they are the complete archive (725 files). Its `README.md` says what they are and how
+they were verified. Replay `include` with `--sweep-dir` pointing there.
 
 For reconciliation use a saved CE-35 recovery snapshot. `sources.py citations` takes that snapshot's
 `objects.json` and saved Lab status, and `finder.py coverage --sweep FILE` reads the exact saved `sweep.jsonl`.

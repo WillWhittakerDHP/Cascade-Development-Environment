@@ -145,8 +145,8 @@ By workspace and reason; each file, with its digest, is in `population.workspace
 | no declaration but anonymous examples (scratch) | `formal-b010-check` | 1 | 1 | `Research/B010/Probe.lean` |
 | no declarations (scratch) | `ce17-lex1-detect` | 2 | 0 | `Research/CE17Lex/Probe.lean`, `Research/CE17Lex/Sweep2.lean` |
 | no declarations (scratch) | `formal-a008-obstruct-b` | 1 | 0 | `Research/A008/Tick.lean` |
-| preregistered blind proof-reuse experiment (the workspace's purpose: scratch only, no publication): tooling trial, copies of foundation modules | `reuse-blind-chatgpt` | 41 | 651 | `proof-reuse/Goal-Cascade-Assembly.lean`, `proof-reuse/Goal-Cascade-DescriptionCount.lean`, `proof-reuse/Goal-Cascade-Exact.lean` … |
-| proof-reuse experiment (the workspace's purpose: scratch, never published): tooling trial, restated foundation statements | `reuse-blind` | 9 | 21 | `reuse/K2_Revision.lean`, `reuse/K2b_Revision.lean`, `reuse/K5_DescriptionCount.lean` … |
+| preregistered blind proof-reuse experiment (ended; its known answers were published on 7 December 2026 as D3 retrieval fixtures): tooling trial, copies of foundation modules | `reuse-blind-chatgpt` | 41 | 651 | `proof-reuse/Goal-Cascade-Assembly.lean`, `proof-reuse/Goal-Cascade-DescriptionCount.lean`, `proof-reuse/Goal-Cascade-Exact.lean` … |
+| proof-reuse experiment (ended; its known answers were published on 7 December 2026 as D3 retrieval fixtures): tooling trial, restated foundation statements | `reuse-blind` | 9 | 21 | `reuse/K2_Revision.lean`, `reuse/K2b_Revision.lean`, `reuse/K5_DescriptionCount.lean` … |
 | the same bytes are the inherited source of the maintained subject `matching` (CascadeMemory/Inherited/A001/MatchingHall.lean) | `a001-incidence` | 1 | 6 | `A001/MatchingHall.lean` |
 
 ## Alternate versions in Git

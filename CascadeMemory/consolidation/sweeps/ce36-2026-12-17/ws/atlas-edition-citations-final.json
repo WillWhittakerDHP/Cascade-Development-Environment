@@ -1,0 +1,23 @@
+{
+ "branch": "lab/atlas-edition-citations-final",
+ "build_id": "1.0.1+lean4.36.0-1657eb89fad5eb75",
+ "commission": null,
+ "created_at": "2026-12-15T19:51:56Z",
+ "errors": [],
+ "files": 11,
+ "kind": "research",
+ "last_used_at": "2026-12-15T19:52:46Z",
+ "lean": [
+  {
+   "blob": "dd12d05735f2a2d10de582185d8f9f45d588c00c",
+   "bytes": 4264,
+   "path": "Atlas/lean/1.0.1/BuildIndex.lean",
+   "sha256": "6b95d47ebea4a59a0dbe69e8fe7b2f08ace2ac90c0f6b7df37ca177034969dac",
+   "state": "in_git"
+  }
+ ],
+ "purpose": "Publish versioned lessons and Lean dependency scopes backed by the immutable per-edition citation index.",
+ "skipped_dirs": {},
+ "state": "examined",
+ "ws": "atlas-edition-citations-final"
+}
