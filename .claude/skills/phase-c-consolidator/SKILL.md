@@ -45,3 +45,6 @@ The full directory (librarian, migration assistant) stays available. For a conse
 ## What C is not
 
 Not a place to settle questions by fiat, and not where conclusions are accepted: the [one firm rule](../../../GUIDANCE/README.md#conclusions-and-resolution) still asks for independent draws and review. Not a live enactment: ENACT changes the edition; bringing an edition's settled result into production is a separate decision for Will. Will also decides whether to integrate an enacted subject revision into `main`. Ordinary retrieval follows the deployed index.
+
+## Ending
+When the work is done, stop the commission (`commission_stop`, reason `done`): stopped is the ordinary end, and late specialist returns are still filed. Retire the workspaces you made for it once their Lean is published or recorded (`workspace_publish`, then `workspace_retire`), and tell your specialists to retire theirs. Nothing further is owed: no closure, no report to Will about administration.

@@ -17,7 +17,7 @@ The server is **`https://api.cascadelab.dev/mcp`**, a standard remote MCP endpoi
 | **ChatGPT** | Settings → Apps & Connectors (developer mode where required) → create a connector → URL `https://api.cascadelab.dev/mcp`, authentication **OAuth**. Approve on the Cascade Lab page. Plans limited to read/fetch see the read-only tools, including `search`/`fetch`; plans with full MCP see everything granted. |
 | Anything else | OAuth 2.1 (discovery at `/.well-known/oauth-protected-resource/mcp`), or a bearer token from an administrator. |
 
-**Approving a connection.** The approval page asks for a one-time connection code: run `ssh cascade-lab cascade-admin connect-code` on your Mac. The code is valid for 15 minutes and works once. The page also shows which permissions to grant. `cascade-admin connections` lists connected clients; `cascade-admin disconnect CLIENT_ID` ends one immediately. Access tokens last an hour, and refresh tokens 90 days with rotation.
+**Approving a connection.** The approval page asks for a one-time connection code: a Cascade Lab connection that holds `ops` can mint one with `ops_connect_code` (no SSH), or run `ssh cascade-lab cascade-admin connect-code` on the server. The code is valid for 15 minutes and works once. The page also shows which permissions to grant. `cascade-admin connections` lists connected clients; `cascade-admin disconnect CLIENT_ID` ends one immediately. Access tokens last an hour, and refresh tokens 90 days with rotation.
 
 ### Permissions
 

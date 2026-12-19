@@ -360,6 +360,16 @@ Require a concrete return or contrasting case for each recommendation. Propose s
 
 If work is warranted, reuse existing commands and decision 72. Distinguish observation from execution authority, expose incomplete coverage and route contested results to the responsible engineer under decision 85. Test direct use by Will or an engineer and specialist diagnosis separately. No change to permissions, runbooks or specialist duties follows from this list.
 
+## Administration amendments (Owner decision, 19 December 2026)
+
+These apply the [administration decisions](DECISIONS.md#administration-owner-decision-19-december-2026) to the remaining commissions. They take precedence over earlier text in this file where the two differ.
+
+- **CE-37.** Done on `main`: no Owner-only closure, and no preservation reckoning for engineering commissions (#499). Checkpoint two's preservation interfaces stay as built; nothing further is added for preservation into cards. The backup simplification below remains CE-37's follow-through after cutover.
+- **CE-39.** The session-start and Stop hooks it builds also surface inherited unfinished work to whoever starts next: an open commission with no live session, an unstopped predecessor, A/B returns outstanding while cards are live. Nothing is ever routed "to the Owner"; questions with no commission go to the next engineering session. Revise the live instruction files directly in the switch PR rather than maintaining the staged copy and regenerating `CHANGES.patch`. Do not build a destination preservation workflow: the destination reads old preservation evidence and owes none.
+- **CE-40.** Inventory historical A, B and RR returns mechanically as a conversion source, including those filed before `UNCOVERED_SINCE` and those of commissions never stopped, and report substantive losses once with the grouped conversion losses. No Archivist pass is owed for them.
+- **CE-41.** Activation copies no instructions into account settings: the Phase A and B account skills are stubs that read the repository. "Will activates the edition arrangements" is one decision; it authorizes the whole ordinary execution that follows.
+- **Step 9 (switch).** The phase skills live in `.claude/skills/` in the repository; the staged copies replace them there. The account-level copies are no longer replaced at the switch.
+
 ## Backup and recovery simplification (Owner decision, 19 December 2026)
 
 Will asked for a backup and recovery arrangement that needs none of his participation when it works. He was comfortable with Git-based recovery and a copy on his Mac, and has no independent requirement for encryption. The Owner's key drill, recovery keys and recurring administrative tasks are removed as obligations. They are not conditions of CE-37, of any host move or of any migration, and no later plan may reinstate them. Principle: the engineering environment exists to support the mathematics.

@@ -96,6 +96,10 @@ MIGRATION
 
 Count deletions as declarations actually removed. Four copies made one is three deletions. Four copies left in place with a proof connecting them is none, and that return reports the consolidation as unfinished. Keep `retained` and `blocked` apart: a missing source or a failed migration is unfinished work, never a distinction. A retained distinction without its separating example is unfinished work too.
 
+## Your workspace when you finish
+
+Before your final message, put what is worth keeping from any workspace you created where a successor can recover it: `workspace_publish` to its own `lab/*` branch (the banker, which cannot publish, cites its files in the return and leaves the workspace to the lead). Then `workspace_retire` it and name the published commit in ARTIFACTS. A citation alone is not recovery. Restricted material (sealed claims, holdout packets, bank data) is never published; leave such a workspace live and say so. Leads retire their own workspaces, and any of a finished commission's that remain, the same way (Owner, 19 Dec 2026).
+
 ## Filing and recovery
 
 File with `return_file` before your final message. Supply the commission, issued identity, `report_request_id` identifying the work and the text. Give the returned `return_id` to the lead. A filed return is immutable. A correction is a new return with a fresh ID naming the earlier return and exactly what changes.
