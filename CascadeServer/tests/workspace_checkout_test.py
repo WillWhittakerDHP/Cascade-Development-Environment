@@ -55,7 +55,7 @@ with tempfile.TemporaryDirectory() as tmp:
 
     for invalid in (name + "x", "upperCase", "/invalid", "bad\n"):
         refused(lambda: C.check_ws_id(invalid), "workspace id")
-    with patch.object(C, "foundation_identity", return_value=ident):
+    with patch.object(C, "RESEARCH_SLOT", None), patch.object(C, "foundation_identity", return_value=ident):
         refused(lambda: create("missing"), "fetch failed")
         assert not C.ws_gitdir(name).exists() and not (C.WS_ROOT / name).exists()
         # A failed checkout after allocation must release the label for the same caller.
@@ -78,3 +78,42 @@ with tempfile.TemporaryDirectory() as tmp:
         assert I.source_read(rel, source="exp:" + pin)["text"].startswith("theorem original")
         refused(lambda: create(pin), "already exists")
     print("PASS exact commit, failed allocation retry, checkout rollback, 31-character label and source access after retirement")
+
+    # Installed gateway policy. Repeated requests preserve dirty work, while
+    # test slots archive their whole checkout before returning to the pool.
+    with patch.object(C, "RESEARCH_SLOT", "cascade-research"), patch.object(C, "foundation_identity", return_value=ident):
+        old = name
+        C.MIRROR = src / ".git"
+        name = C.RESEARCH_SLOT
+        m = create(pin)
+        draft = C.WS_ROOT / name / "repo" / "draft"
+        draft.write_text("unpublished")
+        resumed = create(pin)
+        assert resumed["reused"] and resumed["created_at"] == m["created_at"]
+        refused(lambda: create("main"), "different checkout")
+        refused(lambda: create(pin, "lab/other"), "different checkout")
+        refused(lambda: C.retire_ws(who, name), "cannot be retired")
+        refused(lambda: C.create_ws(who, "another"), "persistent research")
+        refused(lambda: C.create_ws(who, "e2e-pool-a"), "reserved")
+        refused(lambda: C.check_slot(who, "probe-random", "release", True), "cascade-probe")
+        C.check_slot(who, "cascade-probe", "release", True)
+        C.check_slot(who, "candidate-work", "release")
+        tester = C.Principal("test", "e2e-test", ["lean"])
+        refused(lambda: C.create_ws(tester, "e2e-a-123"), "fixed e2e")
+        slot = "e2e-pool-a"
+        for i in range(2):
+            C.create_ws(tester, slot, base=pin, build="fixture")
+            scratch = C.WS_ROOT / slot / "repo" / "scratch-test"
+            assert not scratch.exists()
+            scratch.write_text(str(i))
+            refused(lambda: C.retire_ws(who, slot), "reserved")
+            with patch.object(C.ADMISSION, "waiting", [C.ADMISSION.ticket(slot, "lean")]):
+                refused(lambda: C.retire_ws(tester, slot), "queued work")
+            C.retire_ws(tester, slot)
+            (C.WS_ROOT / ("retired-" + slot)).rename(root / f"old-{i}")
+            assert (root / f"old-{i}/repo/scratch-test").read_text() == str(i)
+        archives = list((C.STATE / "test-history" / slot).iterdir())
+        assert len(archives) == 2 and all((a / "repo.git/HEAD").exists() and
+                                          (a / "workspace.json").exists() for a in archives)
+        assert draft.read_text() == "unpublished" and C.ws_meta_path(old).exists()
+        print("PASS persistent research, isolated test reuse, archive preservation and busy refusal")

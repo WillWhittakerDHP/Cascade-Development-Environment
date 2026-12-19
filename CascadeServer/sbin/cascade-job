@@ -484,6 +484,12 @@ def ws_retire(ws):
     stamp = time.strftime("%Y%m%dT%H%M%SZ", time.gmtime())
     dest = WS_ROOT / ".retired"
     dest.mkdir(mode=0o700, exist_ok=True)
+    # A test slot can finish twice in one second. Never merge archives.
+    if (dest / f"{ws}-{stamp}").exists() or (dest / f"{ws}-{stamp}.json").exists():
+        time.sleep(1)
+        stamp = time.strftime("%Y%m%dT%H%M%SZ", time.gmtime())
+        if (dest / f"{ws}-{stamp}").exists() or (dest / f"{ws}-{stamp}.json").exists():
+            die("retirement timestamp collision; retry next second")
     shutil.move(str(WS_ROOT / ws), str(dest / f"{ws}-{stamp}"))
     shutil.move(str(MOUNTS / f"{ws}.json"), str(dest / f"{ws}-{stamp}.json"))
     shutil.rmtree(MOUNTS / ws, ignore_errors=True)

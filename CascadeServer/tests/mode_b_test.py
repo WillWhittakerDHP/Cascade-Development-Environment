@@ -150,6 +150,10 @@ check(run()["ok"], "the slot is free again once the build ends")
 
 # ---- 14 days idle
 now = datetime.datetime(2026, 12, 30, tzinfo=datetime.timezone.utc)
+# release_check touches last_used_at using the wall clock. Anchor it to fixture time.
+checked = C.get_ws("prb-1")
+checked["last_used_at"] = "2026-12-08T00:00:00Z"
+C.atomic_json(C.ws_meta_path("prb-1"), checked)
 make_probe("prb-old", "2026-12-15T00:00:00Z")
 make_probe("prb-recent", "2026-12-17T00:00:00Z")
 make_probe("rel-old", "2026-11-01T00:00:00Z", probe=False)
@@ -157,9 +161,9 @@ make_probe("prb-c", "2026-11-01T00:00:00Z", commission="CT-01")     # a Phase C 
 RETIRED = []
 
 
-def fake_retire(principal, ws, bound=None):
+def fake_retire(principal, ws, bound=None, *, reason=None):
     RETIRED.append(ws)
-    m = C.get_ws(ws); m["retired_at"] = C.now(); C.atomic_json(C.ws_meta_path(ws), m)
+    m = C.get_ws(ws); m["retired_at"] = C.now(); m["retired_because"] = reason; C.atomic_json(C.ws_meta_path(ws), m)
     return {"retired": ws}
 C.retire_ws = fake_retire
 done = RL.retire_idle_probes(now)

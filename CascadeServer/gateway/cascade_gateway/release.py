@@ -105,6 +105,7 @@ def create(principal: C.Principal, ws: str, branch: str, base: str | None = None
     base = base or "main"
     if not (C.BRANCH_RE.match(base) or (probe and re.fullmatch(r"tag:[A-Za-z0-9][A-Za-z0-9._+-]{0,80}", base))):
         raise C.GatewayError(f"invalid base {base}")
+    C.check_slot(principal, ws, "release", probe)
     with C.new_checkout(ws, RELEASE_REPO_URL, branch, base, "ws-create-release", ws,
                         fixed_base=probe) as (start, exists):
         m = {"ws": ws, "kind": "release", "repository": RELEASE_REPO_URL, "branch": branch, "base": base,
@@ -390,10 +391,8 @@ def retire_idle_probes(now: datetime.datetime | None = None) -> list[dict]:
         if (now - last).days < PROBE_IDLE_DAYS:
             continue
         try:
-            C.retire_ws(C.Principal("probe-idle-retirement", "gateway", ["lean"]), m["ws"])
-            m2 = json.loads(C.ws_meta_path(m["ws"]).read_text())
-            m2["retired_because"] = f"unused for {PROBE_IDLE_DAYS} days (probe lifetime, #251)"
-            C.atomic_json(C.ws_meta_path(m["ws"]), m2)
+            C.retire_ws(C.Principal("probe-idle-retirement", "gateway", ["lean"]), m["ws"],
+                        reason=f"unused for {PROBE_IDLE_DAYS} days (probe lifetime, #251)")
             done.append({"ws": m["ws"], "last_used_at": m.get("last_used_at")})
         except Exception as e:  # noqa: BLE001 — one failure must not stop the sweep
             done.append({"ws": m["ws"], "error": str(e)[:300]})
@@ -479,7 +478,7 @@ def register(mcp, me, RO, bind=None):
         the toolchain is the checkout's lean-toolchain, and Mathlib comes from the server's shelf at the manifest's
         exact revisions (offline). Says `ready: false` with the fix when the server can't serve those pins.
         Informal: no commission; the pull request to Cascade is the review.
-        probe=true (Mode B, real substitution): the same release-shaped workspace on a local probe/<name> branch,
+        probe=true uses the shared cascade-probe slot (Mode B, real substitution): the same release-shaped workspace on a local probe/<name> branch,
         for replacing a declaration in Cascade itself and rebuilding to verify what `lab dir compare` predicted.
         A probe starts at the adopted release's tag (base: a branch, tag:<name> or a full commit), records the
         commission and participant given, and is retired after 14 days unused (receipts are kept); a Phase C

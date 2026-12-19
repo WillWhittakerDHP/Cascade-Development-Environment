@@ -644,8 +644,10 @@ def lab_usage(days: int = 7, since: str | None = None, until: str | None = None)
 async def workspace_create(workspace: str, commission: str | None = None, participant_id: str | None = None, base: str = "main",
                            branch: str | None = None, release: str | None = None, build: str | None = None,
                            purpose: str = "") -> dict:
-    """Create a persistent research workspace (a checkout of `branch`, default lab/<workspace>, started from `base`,
-    default main: the current Lab, guidance and tools) on a Cascade build. The workspace id is 1–31 lowercase letters,
+    """Resume the persistent research workspace (normally cascade-research), or create it once.
+    Check workspace_status before editing. Reuse preserves the working tree and original commission.
+    The workspace is a checkout of `branch`, default lab/<workspace>, started from `base`,
+    default main, on a Cascade build. The workspace id is 1–31 lowercase letters,
     digits or hyphens, starting with a letter or digit. base accepts a branch or exact Git commit (also
     exp:<full commit>); research/book-iii is frozen history. Default build: the active release's ordinary build. Ready immediately — Lean, Mathlib
     and the compiled foundation are shared, nothing is downloaded or recompiled. The workspace records the commission
