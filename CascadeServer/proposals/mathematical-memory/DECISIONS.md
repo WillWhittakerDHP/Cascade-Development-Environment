@@ -28,6 +28,23 @@ This file records what Will has settled, what remains for implementation, and wh
 | No private GitHub mirror of Commissions unless a recovery requirement the existing arrangement cannot satisfy is found. None is found. | Will, 19 Dec 2026 |
 | Exposure of the preservation routes and participant attribution fields (`issuer_participant`, `requested_by`) through the gateway stands as approved. | Will, 19 Dec 2026 |
 
+## Administration (Owner decision, 19 December 2026)
+
+Will approved the administrative reassessment of 18–19 December with these decisions, as standing authorization. [ENGINEERING.md](../../../ENGINEERING.md) §§2, 5, 6, 8 and 9 carry them for engineers.
+
+| Decision | Settled |
+|---|---|
+| Principle | Will directs the research and decides what Cascade asserts. The agents administer the environment and complete the ordinary consequences of approved decisions. Approval of an outcome authorizes its implementation, verification and ordinary follow-through. Agents finish their own administration and leave unfinished work discoverable; Will never relays, remembers outstanding tasks or ratifies an implementation choice an approved decision determines. The relay test and the encounter rule apply. |
+| Engineering authority | Implement approved designs, make ordinary engineering decisions, amend investigator-facing tools, maintain instructions, repair defects, merge verified PRs after CI and deploy merged commits through Cascade Ops, including inherited work and other agents' work. |
+| Spending | No spending threshold, no routine cost estimates, no expenditure checkpoints for ordinary commissions. Server plan, provider and other new financial commitments stay Will's. |
+| Publication | Public is the default for all Cascade material that is Will's to publish, including workspaces, returns, experimental inputs, the 46 files of #473 §3, CE-36's raw inputs and the pre-Lab archives. Safeguards remain only for credentials and secrets, third-party rights, and blinded experiments or protected evaluations, for as long as they need it. Never ask Will again whether he is comfortable with his own work being public. |
+| Commission lifecycle | `stopped` is the ordinary final state; `closed` stays for historical compatibility and exceptional immutable records. No routine closure, no Owner-only gate: leads and successors administer states. Engineering commissions owe no preservation of mathematics. The historical backlog is cleared after checking what is finished, without Will reviewing dispositions. |
+| Workspaces | Specialists and leads retire their own workspaces when finished. Engineering and successors retire inherited ones once required material is recoverable; a citation alone is not recovery. Recovery and replay workspaces stay while conversion may need them. |
+| Preservation and conversion | No retrospective mass Archivist passes into the outgoing card store. CE-40 inventories historical A/B/RR returns mechanically, including those before `UNCOVERED_SINCE`, and accounts for substantive losses through the grouped conversion-loss process. Historical preservation obligations are not carried into the destination. Freeze readiness, reversal and mathematical acceptance safeguards stay. |
+| Operations | The four Cascade Ops tools move to Always allow once their safeguards are verified. The deploy guard comes first: no interference with active research or concurrent deploys; overriding it is break-glass. Failed or stale backups and other failed scheduled operations become GitHub issues labelled `alert`, deduplicated and closed on recovery. The backup simplification is completed. |
+| Instructions and commissioning | One authoritative source for instructions: the Phase A and B skills live in the repository, and the account-level skills become stable stubs that point to them. The registered brief is canonical: no duplicated GitHub brief, no repeated verification, no routine Owner lists. The engineering launch template carries standing merge and deployment authority. |
+| Historical archives | The six pre-Lab archives' absence is a recorded coverage limitation unless they are readily obtainable. Nothing waits for them. |
+
 ## Final corrections, settled with the decisions
 
 - **`Wanted` and discharge.** A proof of P discharges a hypothesis P. A proof of ¬P discharges a hypothesis ¬P. A refutation of P leaves theorems conditional on P valid: it establishes neither their conclusions nor the negations, and those results are kept for what they show would have followed. A proof under extra conditions is a conditional result. An equivalence between open statements answers neither. Structural matches are leads, and views assert only what the mathematics establishes (DESIGN §9).
