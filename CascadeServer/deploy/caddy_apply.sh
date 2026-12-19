@@ -7,7 +7,8 @@
 #
 # Co-hosted applications (OPERATIONS.md, "Co-hosted applications") put fragments in $CADDY_ETC/apps-available, which
 # Cascade reads and never writes:
-#   <app>.site.caddy      the application's own origin, https://<app>.$CASCADE_APPS_DOMAIN, and nothing else
+#   <app>.site.caddy      the application's own origin, https://<app>.$CASCADE_APPS_DOMAIN, and nothing else, proxied
+#                         only to Unix sockets in /run/<app>/
 #   <app>.redirect.caddy  the body of /<app> on the lessons host, which lessons.caddy.tmpl reserves (only "scheduler"):
 #                         a temporary redirect to the application's origin, nothing else
 # A fragment is enabled only if it is root's, not writable by anyone else, free of environment placeholders, valid for
@@ -30,6 +31,7 @@
 : "${CADDY_FILE_OWNER:=root}"
 : "${CADDY_FRAGMENT_UID:=0}"         # who must own a fragment for Cascade to enable it
 : "${CADDY_LOCK_WAIT:=600}"
+: "${CADDY_APP_RUN:=/run}"           # a site may proxy only to Unix sockets in $CADDY_APP_RUN/<app>/
 : "${CASCADE_APPS_DOMAIN:=${CASCADE_LESSONS_HOSTNAME:-}}"
 CADDY_APP_NAME='^[a-z0-9][a-z0-9-]{0,39}$'
 CADDY_REDIRECT_APPS=" scheduler "   # applications whose /<app> path lessons.caddy.tmpl reserves
@@ -100,7 +102,7 @@ _caddy_fragment_ok() {
   fi
   _caddy_valid "$w" "$w.err" || { echo "does not validate with this Caddy ($(caddy version | cut -d' ' -f1)): $(_caddy_first "$w.err")"; return 1; }
   caddy adapt --adapter caddyfile --config "$w" > "$w.json" 2>"$w.err" || { echo "does not adapt: $(_caddy_first "$w.err")"; return 1; }
-  if [ "$kind" = site ]; then python3 -I "$CADDY_CHECK" site "$host" "$w.json"
+  if [ "$kind" = site ]; then python3 -I "$CADDY_CHECK" site "$host" "$w.json" "$CADDY_APP_RUN/$app"
   else python3 -I "$CADDY_CHECK" redirect "$host" "$w.json" "$w.base.json" "$app"; fi
 }
 

@@ -2,7 +2,7 @@
 
 Used by caddy_apply.sh (OPERATIONS.md, "Co-hosted applications"):
 
-    python3 -I caddy_fragment_check.py site HOST CANDIDATE.json
+    python3 -I caddy_fragment_check.py site HOST CANDIDATE.json SOCKET_DIR
     python3 -I caddy_fragment_check.py redirect HOST CANDIDATE.json BASELINE.json APP
 
 Both are allow-lists: anything not named here is refused.
@@ -10,8 +10,10 @@ Both are allow-lists: anything not named here is refused.
 `site`: the fragment, imported after a placeholder site on :9, serves exactly HOST and nothing else: every route of
 every server it adds is matched on that host alone (no catch-all, wildcard or second host); it listens only on the
 standard ports; it adds nothing but HTTP servers and certificate automation for HOST (no on-demand certificates, no
-global logging, storage or admin); and its handlers are those a reverse-proxied application needs. It cannot serve
-files from the host, run templates, or write logs to files.
+global logging, storage or admin); and its handlers are those a reverse-proxied application needs. It proxies only to
+fixed Unix sockets directly in SOCKET_DIR (/run/<app>), never to a TCP address, so it cannot expose Caddy's admin API,
+the gateway or anything else listening on the host. It cannot serve files from the host, run templates, or write logs
+to files.
 
 `redirect`: the fragment is a single `route { ... }` block, imported inside Cascade's reserved path between two
 sentinels. With that one block taken out, the adapted configuration must equal BASELINE (the same wrapper around an
@@ -49,7 +51,8 @@ def handlers(node):
             yield from handlers(v)
 
 
-def check_site(cfg, host):
+def check_site(cfg, host, socket_dir):
+    sock = re.compile(r"^unix/" + re.escape(socket_dir.rstrip("/")) + r"/[A-Za-z0-9_][A-Za-z0-9._-]*$")
     if set(cfg) - {"apps"}:
         fail(f"sets {', '.join(sorted(set(cfg) - {'apps'}))}; a site may only add its own server")
     apps = cfg.get("apps", {})
@@ -84,8 +87,15 @@ def check_site(cfg, host):
             kind = h["handler"]
             if kind not in SITE_HANDLERS:
                 fail(f"uses {kind}; a site may only authenticate, set headers, encode, rewrite and reverse-proxy")
-            if kind == "reverse_proxy" and (h.get("transport") or {}).get("protocol", "http") != "http":
-                fail("reverse-proxies over a transport other than http")
+            if kind == "reverse_proxy":
+                if (h.get("transport") or {}).get("protocol", "http") != "http":
+                    fail("reverse-proxies over a transport other than http")
+                if "dynamic_upstreams" in h or not h.get("upstreams"):
+                    fail("reverse-proxies to upstreams chosen at request time")
+                for u in h["upstreams"]:
+                    dial = u.get("dial", "")
+                    if set(u) - {"dial"} or not sock.match(dial) or ".." in dial:
+                        fail(f"reverse-proxies to {dial!r}; only a fixed Unix socket in {socket_dir} is allowed")
             if kind == "authentication" and set(h.get("providers") or {}) - {"http_basic"}:
                 fail("authenticates with a provider other than basic authentication")
     if not found:
@@ -146,12 +156,12 @@ def check_redirect(cfg, host, baseline, app):
 
 def main():
     a = sys.argv[1:]
-    if not ((len(a) == 3 and a[0] == "site") or (len(a) == 5 and a[0] == "redirect")):
-        fail("usage: caddy_fragment_check.py site HOST CANDIDATE.json | redirect HOST CANDIDATE.json BASELINE.json APP")
+    if not ((len(a) == 4 and a[0] == "site") or (len(a) == 5 and a[0] == "redirect")):
+        fail("usage: caddy_fragment_check.py site HOST CANDIDATE.json SOCKET_DIR | redirect HOST CANDIDATE.json BASELINE.json APP")
     try:
         cfg = json.load(open(a[2]))
         if a[0] == "site":
-            check_site(cfg, a[1])
+            check_site(cfg, a[1], a[3])
         else:
             check_redirect(cfg, a[1], json.load(open(a[3])), a[4])
     except (OSError, ValueError) as e:

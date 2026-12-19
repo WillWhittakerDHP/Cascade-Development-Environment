@@ -57,7 +57,7 @@ Another project may share this host's Caddy without becoming part of Cascade. Th
 
 | File | Content |
 | --- | --- |
-| `scheduler.site.caddy` | One site block for `scheduler.cascadelab.dev` and nothing else: no other or additional host, no wildcard, no catch-all, no port, no global options, no on-demand certificates. Inside it: `reverse_proxy` (HTTP or a Unix socket), `basicauth`, `header`, `encode`, `request_body`, `respond`, `rewrite`/`uri`, `handle`/`handle_path`/`route`, `handle_errors` and `log` without an output file. Not `file_server`, `templates`, FastCGI or a log file. Certificates come from Caddy's automatic HTTPS. |
+| `scheduler.site.caddy` | One site block for `scheduler.cascadelab.dev` and nothing else: no other or additional host, no wildcard, no catch-all, no port, no global options, no on-demand certificates. It proxies only to a fixed Unix socket directly in `/run/scheduler/` (e.g. `reverse_proxy unix//run/scheduler/app.sock`): never a TCP address, so it can't expose Caddy's admin API, the gateway or another listener. Inside it: `reverse_proxy`, `basicauth`, `header`, `encode`, `request_body`, `respond`, `rewrite`/`uri`, `handle`/`handle_path`/`route`, `handle_errors` and `log` without an output file. Not `file_server`, `templates`, FastCGI or a log file. Certificates come from Caddy's automatic HTTPS. |
 | `scheduler.redirect.caddy` | Exactly one `route { … }` block, holding at most `uri strip_prefix /scheduler` and a `redir` with status 307 (or 302) to `https://scheduler.cascadelab.dev` followed by `{uri}` or a fixed path. No other header, body, proxying or files: nothing is served on the lessons origin. |
 
 ```caddyfile
@@ -103,7 +103,7 @@ Run `check` before `apply` and fail the release if it fails. Both wait for a Cas
 
 - On loopback, a connection that does not bind a source address comes from `127.0.0.1`, whatever `127.x` address it connects to. Caddy 2.6 cannot choose its source address. So `IPAddressAllow=127.0.2.1` on the scheduler's service would block Caddy's requests, and a `pg_hba` rule for `127.0.2.1/32` alone would block a client that connects without binding.
 - `IPAddressAllow`/`IPAddressDeny` match addresses, not ports. Allowing `127.0.0.1` also allows the gateway (`127.0.0.1:8471`, authenticated) and every other loopback listener.
-- Unix sockets are outside IP filtering, and Caddy 2.6 proxies to them (`reverse_proxy unix//run/<dir>/app.sock`; rehearsed). With the application listening on a socket the `caddy` user can open (for example a `0660` socket with group `caddy` in a directory that group can traverse) and PostgreSQL reached over its own socket, the services can keep `IPAddressDeny=any`.
+- The application therefore listens on a Unix socket in `/run/scheduler/` (for example `RuntimeDirectory=scheduler` with `RuntimeDirectoryMode=0750`, group `caddy`, and a `0660` socket with group `caddy`; rehearsed). Unix sockets are outside IP filtering, so with PostgreSQL reached over its own socket too, the scheduler's services can keep `IPAddressDeny=any`.
 - The research slice may use every CPU and up to its memory limit; the scheduler's own slice limits are what keep it out of research's way.
 
 `CascadeServer/tests/caddy_apply_test.sh` rehearses this contract against Ubuntu 24.04's caddy in CI, unprivileged and through the packaged `caddy.service`.

@@ -47,8 +47,10 @@ else export CADDY_ETC="$T/etc" CADDY_SYSTEMCTL="$T/svc"; fi
 if [ "$MODE" = user ]; then
   export CADDY_FILE_OWNER="$(id -un)" CADDY_GROUP="$(id -gn)" CADDY_FRAGMENT_UID="$(id -u)"; RUNAS=
 else RUNAS=caddy; fi
-SVC_STATE="$T/svc.d"; mkdir -p "$SVC_STATE" "$T/data" "$T/run"; export SVC_STATE RUNAS
-[ "$MODE" != user ] && chown caddy:caddy "$T/data" && chown root:caddy "$T/run" && chmod 750 "$T/run"
+SVC_STATE="$T/svc.d"; mkdir -p "$SVC_STATE" "$T/data" "$T/run/scheduler"; export SVC_STATE RUNAS
+export CADDY_APP_RUN="$T/run"; SOCK="$T/run/scheduler/app.sock"; UP="unix/$SOCK"   # as /run/scheduler/app.sock
+chmod 755 "$T/run"; chmod 750 "$T/run/scheduler"
+[ "$MODE" != user ] && chown caddy:caddy "$T/data" && chown root:caddy "$T/run/scheduler"
 mkdir -p "$CASCADE_LESSONS_ROOT/site/slides" "$CASCADE_LESSONS_ROOT/site/books"
 echo lessons-index > "$CASCADE_LESSONS_ROOT/site/index.html"; echo slides > "$CASCADE_LESSONS_ROOT/site/slides/index.html"
 echo books > "$CASCADE_LESSONS_ROOT/site/books/index.html"; chmod -R a+rX "$CASCADE_LESSONS_ROOT"
@@ -106,7 +108,11 @@ else:
 s.serve_forever()
 EOF
 python3 "$T/stub.py" gateway 127.0.0.1:8471 & PIDS+=($!)
-start_app() { python3 "$T/stub.py" scheduler 127.0.2.1:18301 & APP_PID=$!; PIDS+=($APP_PID); sleep 0.4; }
+# The scheduler listens on a socket the caddy user can open: 0660, group caddy, in a directory that group can traverse.
+start_app() {
+  if [ "$MODE" = user ]; then python3 "$T/stub.py" scheduler "$SOCK" & else python3 "$T/stub.py" scheduler "$SOCK" "$(getent group caddy | cut -d: -f3)" & fi
+  APP_PID=$!; PIDS+=($APP_PID); sleep 0.4
+}
 start_app
 
 . "$REAL_DEPLOY/caddy_apply.sh"
@@ -143,7 +149,7 @@ scheduler.cascade.localhost {
 	basicauth {
 		preview $HASH
 	}
-	reverse_proxy ${1:-127.0.2.1:18301} {
+	reverse_proxy ${1:-$UP} {
 		header_up -Authorization
 	}
 }
@@ -202,7 +208,7 @@ for p in / /booking /admin /admin/booking; do
   check "$(body "${CRED[@]}" "$S$p" | field path)" "$p" "the origin serves $p with no prefix"
 done
 check "$(body "${CRED[@]}" $S/ | field authorization)" None "credentials are not forwarded to the application"
-check "$(body "${CRED[@]}" $S/ | field peer)" 127.0.0.1 "Caddy reaches a 127.0.2.1 upstream from 127.0.0.1 (no source binding in 2.6)"
+check "$(body "${CRED[@]}" $S/ | field peer)" unix "the origin is served over the scheduler's socket"
 cascade_ok "with the scheduler"
 if [ "$MODE" != user ]; then
   E="$(readlink "$CADDY_ETC/apps-enabled")"
@@ -347,11 +353,11 @@ bad_site_body "templates" "	root * $T
 bad_site_body "a log written to a file" "	log {
 		output file $T/stolen.log
 	}
-	reverse_proxy 127.0.2.1:18301"
-bad_site_body "on-demand certificates" '	tls {
+	reverse_proxy $UP"
+bad_site_body "on-demand certificates" "	tls {
 		on_demand
 	}
-	reverse_proxy 127.0.2.1:18301'
+	reverse_proxy $UP"
 bad_site_body "a FastCGI upstream" '	reverse_proxy 127.0.2.1:9000 {
 		transport fastcgi
 	}'
@@ -370,7 +376,7 @@ scheduler.cascade.localhost {
 	handle_errors {
 		respond "Scheduler unavailable" 503
 	}
-	reverse_proxy 127.0.2.1:18301 {
+	reverse_proxy $UP {
 		header_up -Authorization
 	}
 }
@@ -410,13 +416,16 @@ chmod 0775 "$A"; apply on
 check "$(said "apps-available is not root's alone")" yes "a writable apps-available leaves every fragment out"; held "open directory"
 chmod 0755 "$A"; apply on; check "$(loc /scheduler/admin)" "307 $O/admin" "restored"
 
-# --- 13. A Unix-socket upstream (no loopback address to filter): the caddy user must be able to connect.
-SOCK="$T/run/app.sock"
-if [ "$MODE" = user ]; then python3 "$T/stub.py" scheduler "$SOCK" & else python3 "$T/stub.py" scheduler "$SOCK" "$(getent group caddy | cut -d: -f3)" & fi
-PIDS+=($!); sleep 0.4
-site_fragment "unix/$SOCK"; apply on; check $? 0 "a Unix-socket upstream"
-check "$(body "${CRED[@]}" $S/admin/booking | field peer)" unix "the origin is served over the socket"
-site_fragment
+# --- 13. The site proxies only to a fixed socket of its own: never Caddy's admin API, the gateway or a TCP address.
+bad_site_body "Caddy's admin API" "	reverse_proxy localhost:20199 {
+		header_up Host localhost:20199
+	}"
+bad_site_body "the gateway" "	reverse_proxy 127.0.0.1:8471"
+bad_site_body "a loopback TCP address" "	reverse_proxy 127.0.2.1:18301"
+bad_site_body "an upstream the client chooses" "	reverse_proxy {http.request.header.X-Up}"
+bad_site_body "a socket outside its directory" "	reverse_proxy unix/$T/run/other.sock"
+bad_site_body "a path out of its directory" "	reverse_proxy unix/$T/run/scheduler/../other.sock"
+site_fragment; apply on; check "$(body "${CRED[@]}" $S/admin/booking | field path)" /admin/booking "its own socket is enabled"
 
 # --- 14. Pause and resume: the scheduler parks its fragments and re-applies.
 mkdir -p "$A/paused"; mv "$A"/scheduler.*.caddy "$A/paused/"; apply_current; check $? 0 "pause"
