@@ -53,6 +53,16 @@ def sha_file(path):
     return sha_bytes(pathlib.Path(path).read_bytes())
 
 
+def tree_sources(root=None):
+    """One digest of every Lean file under the tree root (path and content), or None when the tree is not here."""
+    root = pathlib.Path(root) if root else tree.ROOT
+    if not root.is_dir():
+        return None
+    rows = [f"{p.relative_to(root).as_posix()} {sha_file(p)}" for p in sorted(root.rglob("*.lean"))
+            if ".lake" not in p.parts]
+    return {"files": len(rows), "sha256": sha_bytes("\n".join(rows).encode())}
+
+
 def tool_hashes():
     return {name: sha_file(HERE / name) for name in DIGEST_TOOLS}
 
@@ -259,6 +269,7 @@ def build(a):
             "revision": a.source_revision,
             "revision_note": "given by whoever built the index; the tree is identified by content below",
             "tree_root": tree.TREE_PREFIX.rstrip("/"),
+            "tree_sources": tree_sources(),
             "workspace": a.workspace,
             "foundation": pop.index["foundation"], "foundation_kind": pop.index.get("foundation_kind"),
             "lean": pop.index["lean"], "tree_build": pop.index.get("build"),
@@ -398,11 +409,20 @@ def problems(index, index_only=False, data=None):
     if build_id and build_id != meta["source"]["foundation"]:
         bad.append(f"this workspace is on foundation build {build_id}; the index was built on "
                    f"{meta['source']['foundation']}")
+    compared = ["the index's files", "the digest tools"] + (["the foundation build"] if build_id else [])
     if not index_only:
+        here, then = tree_sources(), meta["source"].get("tree_sources")
+        if here and then:
+            compared.append(f"the tree's {here['files']} Lean files")
+            if here != then:
+                bad.append(f"the Lean under {tree.TREE_PREFIX} is not what the index was built from "
+                           f"({then['files']} files then, {here['files']} now, or their text changed): rebuild the "
+                           "dump, the families and the index (the README gives the sequence)")
         data = pathlib.Path(data).resolve() if data else tree.DATA
         fam = data / "families" / "families.json"
         if (data / "dump" / "INDEX.json").is_file() and fam.is_file():
             import families
+            compared.append(f"the dump, families and account under {data}")
             dump_index = read_json(data / "dump" / "INDEX.json")
             keys = [r["key"] for u, r in sorted(dump_index["units"].items()) if r["state"] == "ok"]
             if families.h(*keys) != meta["source"]["dump_digest"]:
@@ -414,6 +434,7 @@ def problems(index, index_only=False, data=None):
                 p = data / rel
                 if p.is_file() and meta["source"].get(key) and sha_file(p) != meta["source"][key]:
                     bad.append(f"{rel} under {data} changed since the index was built: rerun index.py build")
+    meta["_compared"] = compared
     return meta, bad
 
 
@@ -421,7 +442,7 @@ def check(a):
     index = pathlib.Path(a.index).resolve() if a.index else tree.INDEX
     meta, bad = problems(index, a.index_only, a.data)
     brief = {"index": str(index), "revision": meta["source"]["revision"], "foundation": meta["source"]["foundation"],
-             "generated_at": meta["generated_at"], "ok": not bad}
+             "generated_at": meta["generated_at"], "compared": meta["_compared"], "ok": not bad}
     if bad:
         brief["problems"] = bad
         print(json.dumps(brief, indent=1))
