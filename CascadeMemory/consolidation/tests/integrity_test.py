@@ -33,24 +33,26 @@ LABELS = ["A001", "A011", "B023", "B3-A13", "CE-38", "RR-14"]
 
 
 def stand_in_final_name_check(corpus, foundation, plan):
-    """TEST STAND-IN for relocate.final_name_check: not the implementation the check uses in production."""
+    """TEST STAND-IN for relocate.final_name_check (same call and result shape: rows of {name, module, own, parent,
+    private}, a document with `problems`); used only when relocate.py does not provide the function."""
     def final_module(m):
-        if m.startswith("CascadeMemory."):
-            return "Cascade." + m[len("CascadeMemory."):]
-        return m if m.startswith("Cascade.") else "Cascade." + m
+        return "Cascade" + m[len("CascadeMemory"):] if m.split(".")[0] == "CascadeMemory" else m
+    pm, pd = plan.get("modules", {}), plan.get("declarations", {})
+    mods, decls, problems = {}, {}, []
+    for side, rows in (("foundation", foundation), ("corpus", corpus)):
+        for r in rows:
+            fm = pm.get(r["module"], r["module"]) if side == "foundation" else final_module(r["module"])
+            mods.setdefault(fm, set()).add((side, r["module"]))
+            fd = pd.get(r["name"], r["name"]) if side == "foundation" else r["name"]
+            decls.setdefault(fd, set()).add((side, r["name"]))
+    for kind, table in (("module vs module", mods), ("declaration vs declaration", decls)):
+        for final, srcs in sorted(table.items()):
+            if len({s for s, _ in srcs}) > 1:
+                problems.append({"kind": kind, "final": final, "sources": sorted(srcs)})
+    return {"problems": problems, "verdict": "refused" if problems else "clean"}
 
-    def final_decl(n):
-        return n if n.startswith("Cascade.") else "Cascade." + n
-    planned_m = set(plan.get("modules", {}).values())
-    planned_d = set(plan.get("declarations", {}).values())
-    out = []
-    for m in corpus["modules"]:
-        if final_module(m["module"]) in planned_m:
-            out.append({"kind": "module", "corpus": m["module"], "final": final_module(m["module"])})
-    for d in corpus["declarations"]:
-        if final_decl(d["name"]) in planned_d:
-            out.append({"kind": "declaration", "corpus": d["name"], "final": final_decl(d["name"])})
-    return out
+
+FINAL_NAME_CHECK = integrity.final_name_check_fn() or stand_in_final_name_check
 
 
 def row(name, kind="theorem", deps=(), sorry=False, axioms=None, generated=False):
@@ -102,7 +104,7 @@ class Fixture:
         return d
 
     def run(self, **kw):
-        kw.setdefault("final_fn", stand_in_final_name_check)
+        kw.setdefault("final_fn", FINAL_NAME_CHECK)
         kw.setdefault("plan", {"modules": {}, "declarations": {}})
         kw.setdefault("check_dump", False)
         return integrity.run(repo=self.repo, cfg=self.cfg, **kw)
@@ -371,38 +373,49 @@ class RecordTest(unittest.TestCase):
 
 
 class FinalNamesTest(unittest.TestCase):
+    """Each kind of final-name collision through `relocate.final_name_check` (its stand-in where relocate.py is
+    absent): module vs module, declaration vs declaration, and a corpus declaration vs a generated child of a
+    foundation declaration."""
     FILES = [S + "Order/Chains.lean", "CascadeMemory/Corpus/Form/Typed.lean"]
 
     def setUp(self):
         self.f = Fixture(self.FILES)
         self.d = self.f.dump({
-            S + "Order/Chains.lean": ("research", "Order.Chains", "ok", [row("Order.lt_trans", axioms=[])]),
+            S + "Order/Chains.lean": ("research", "Order.Chains", "ok", [row("Cascade.Order.lt_trans", axioms=[]),
+                                                                        row("Cascade.Geo.Pt.mk", axioms=[])]),
             "CascadeMemory/Corpus/Form/Typed.lean": ("maintained", "CascadeMemory.Corpus.Form.Typed", "ok",
                                                      [row("Cascade.Corpus.sum", axioms=[])]),
-            "Cascade:NATIVE/LEAN/Form/Typed.lean": ("foundation", "Form.Typed", "ok", [row("Form.typed", axioms=[])])})
+            "Cascade:NATIVE/LEAN/Form/Typed.lean": ("foundation", "Form.Typed", "ok", [
+                row("Form.typed", axioms=[]), row("Form.Pt", kind="structure", axioms=[]),
+                dict(row("Form.Pt.mk", kind="constructor", axioms=[], generated=True), parent="Form.Pt")])})
 
     def tearDown(self):
         self.f.close()
 
-    def run_plan(self, plan):
-        return self.f.run(dump=self.d, plan=plan, enforce_all=True)["checks"]["final_names"]
+    def finals(self, plan):
+        res = self.f.run(dump=self.d, plan=plan, enforce_all=True)["checks"]["final_names"]
+        self.assertEqual(res["execution"]["state"], "completed", res["execution"])
+        return {i["final"]: i["kind"] for i in res["finding"]["items"]}
 
     def test_disjoint_names_pass(self):
-        res = self.run_plan({"modules": {"Form.Typed": "Cascade.Form.Typed"},
-                             "declarations": {"Form.typed": "Cascade.Form.typed"}})
-        self.assertEqual((res["execution"]["state"], res["finding"]["count"]), ("completed", 0))
+        self.assertEqual(self.finals({"modules": {"Form.Typed": "Cascade.Form.Typed"},
+                                      "declarations": {"Form.typed": "Cascade.Form.typed", "Form.Pt": "Cascade.Form.Pt"}}),
+                         {})
 
     def test_module_collision_is_refused(self):
-        res = self.run_plan({"modules": {"Form.Typed": "Cascade.Corpus.Form.Typed"}, "declarations": {}})
-        self.assertEqual([i["kind"] for i in res["finding"]["items"]], ["module"])
+        found = self.finals({"modules": {"Form.Typed": "Cascade.Corpus.Form.Typed"}, "declarations": {}})
+        self.assertEqual(found, {"Cascade.Corpus.Form.Typed": "module vs module"})
 
     def test_declaration_collision_is_refused(self):
-        res = self.run_plan({"modules": {}, "declarations": {"Form.typed": "Cascade.Order.lt_trans"}})
-        self.assertEqual([i["corpus"] for i in res["finding"]["items"]], ["Order.lt_trans"])
+        found = self.finals({"modules": {}, "declarations": {"Form.typed": "Cascade.Order.lt_trans"}})
+        self.assertEqual(found, {"Cascade.Order.lt_trans": "declaration vs declaration"})
 
-    def test_declaration_already_in_cascade_namespace_collision_is_refused(self):
-        res = self.run_plan({"modules": {}, "declarations": {"Form.typed": "Cascade.Corpus.sum"}})
-        self.assertEqual([i["corpus"] for i in res["finding"]["items"]], ["Cascade.Corpus.sum"])
+    def test_collision_with_a_generated_child_is_refused(self):
+        if FINAL_NAME_CHECK is stand_in_final_name_check:
+            self.skipTest("children follow their parents only in relocate.final_name_check")
+        found = self.finals({"modules": {}, "declarations": {"Form.Pt": "Cascade.Geo.Pt"}})
+        self.assertIn("Cascade.Geo.Pt.mk", found)
+        self.assertIn("generated", found["Cascade.Geo.Pt.mk"])
 
     def test_without_relocate_or_plan_could_not_run(self):
         res = integrity.check_final_names(self.f.repo, self.f.cfg, {}, {"corpus": {}, "foundation": {}}, True,
@@ -412,7 +425,7 @@ class FinalNamesTest(unittest.TestCase):
         else:
             self.assertIn("plan", res["execution"]["reason"])
         res = integrity.check_final_names(self.f.repo, self.f.cfg, {}, {"corpus": {}, "foundation": {}}, True,
-                                          fn=stand_in_final_name_check, plan=None)
+                                          fn=FINAL_NAME_CHECK, plan=None)
         self.assertIn("foundation-plan.json", res["execution"]["reason"])
 
 

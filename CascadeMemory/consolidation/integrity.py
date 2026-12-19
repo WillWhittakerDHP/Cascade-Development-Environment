@@ -72,7 +72,7 @@ DEFAULTS = {
     "enforce": {c: False for c in CHECKS},
 }
 RECORD_TOOLS = ("Dump.lean", "tree.py")     # what a record's content depends on, beside RECORD_FORMAT
-RECORD_FORMAT = 1                          # bump whenever make_record or read_dump changes what a record holds
+RECORD_FORMAT = 2                          # bump whenever make_record or read_dump changes what a record holds
 SHARD_BYTES = 1_500_000
 
 
@@ -249,11 +249,13 @@ def read_dump(dump):
                     continue
                 r = json.loads(line)
                 own = r.get("own") or {}
-                authored = (own.get("kind") != "generated") if own else not r.get("auxiliary")
+                kind = own.get("kind") or ("generated" if r.get("auxiliary") else "authored")
+                authored = kind != "generated"
                 deps = set((r.get("type") or {}).get("c") or []) | set((r.get("value") or {}).get("c") or [])
                 for b in r.get("bind") or []:
                     deps |= set((b.get("t") or {}).get("c") or [])
-                entry["decls"].append({"name": r["name"], "kind": r.get("kind"), "authored": authored,
+                entry["decls"].append({"name": r["name"], "kind": r.get("kind"), "authored": authored, "own": kind,
+                                       "parent": own.get("parent") or r.get("parent"),
                                        "axioms": r.get("axioms"), "sorry": bool(r.get("sorry")),
                                        "deps": sorted(deps - {r["name"]})})
         out[side][u["file"]] = entry
@@ -361,12 +363,12 @@ def make_record(facts, files):
             entry["decls"] = []
             for r in e["decls"]:
                 bad = sorted(set(ax.get(r["name"], ())) - STANDARD)
-                row = [r["name"], r["kind"], 1 if r["authored"] else 0]
+                row = [r["name"], r["kind"], r["own"], r["parent"]]
                 if bad:
                     row.append({x: dependency_path(rows, ax, r["name"], x) for x in bad})
                 entry["decls"].append(row)
         corpus[f] = entry
-    foundation = {f: {"module": e["module"], "names": [r["name"] for r in e["decls"]]}
+    foundation = {f: {"module": e["module"], "decls": [[r["name"], r["kind"], r["own"], r["parent"]] for r in e["decls"]]}
                   for f, e in sorted(facts["foundation"].items())}
     return {"schema": RECORD_SCHEMA, "dump": facts["identity"], "axioms_from": "dump" if have_axioms else
             "sorry flags and axiom declarations (the dump has no per-declaration axioms)",
@@ -438,19 +440,22 @@ def record_staleness(rec, files):
     return why
 
 
+def decl_of(row):
+    return {"name": row[0], "kind": row[1], "own": row[2], "parent": row[3], "authored": row[2] != "generated"}
+
+
 def facts_from_record(rec):
     facts = {"corpus": {}, "foundation": {}, "identity": rec.get("dump", {})}
     paths = {}
     for f, e in rec["corpus"].items():
         entry = {"module": e["module"], "state": e["state"], "decls": []}
         for row in e.get("decls", []):
-            entry["decls"].append({"name": row[0], "kind": row[1], "authored": bool(row[2])})
-            if len(row) > 3:
-                paths[row[0]] = row[3]
+            entry["decls"].append(decl_of(row))
+            if len(row) > 4:
+                paths[row[0]] = row[4]
         facts["corpus"][f] = entry
     for f, e in rec["foundation"].items():
-        facts["foundation"][f] = {"module": e["module"], "state": "ok",
-                                  "decls": [{"name": n, "kind": None, "authored": True} for n in e["names"]]}
+        facts["foundation"][f] = {"module": e["module"], "state": "ok", "decls": [decl_of(x) for x in e["decls"]]}
     return facts, paths
 
 
@@ -552,18 +557,14 @@ def check_final_names(repo, cfg, files, facts, enforced, fn=None, plan=None):
         if not p.is_file():
             return could_not_run(res, f"the foundation's σ plan {cfg['foundation_plan']} is missing")
         plan = json.loads(p.read_text())
-    corpus = {"modules": [{"module": m, "file": f} for f, (_, m) in sorted(files.items())],
-              "declarations": [{"name": r["name"], "module": e["module"], "file": f}
-                               for f, e in sorted(facts["corpus"].items()) for r in e["decls"]]}
-    foundation = {"modules": [{"module": e["module"], "file": f} for f, e in sorted(facts["foundation"].items())],
-                  "declarations": [{"name": r["name"], "module": e["module"], "file": f}
-                                   for f, e in sorted(facts["foundation"].items()) for r in e["decls"]]}
-    found = fn(corpus, foundation, plan)
-    if isinstance(found, dict):
-        if found.get("execution", {}).get("state") not in (None, "completed"):
-            return could_not_run(res, f"final_name_check: {found['execution']}")
-        found = found.get("collisions", [])
-    items = list(found or [])
+    def rows(side):
+        return [{"name": r["name"], "module": e["module"], "own": r.get("own") or "authored", "parent": r.get("parent"),
+                 "private": r["name"].startswith("_private."), "kind": r.get("kind"), "file": f}
+                for f, e in sorted(facts[side].items()) for r in e["decls"]]
+    found = fn(rows("corpus"), rows("foundation"), plan)
+    items = list(found.get("problems", [])) if isinstance(found, dict) else list(found or [])
+    res["coverage"] = {"corpus_declarations": sum(len(e["decls"]) for e in facts["corpus"].values()),
+                       "foundation_declarations": sum(len(e["decls"]) for e in facts["foundation"].values())}
     res["finding"] = {"count": len(items), "items": items}
     return res
 

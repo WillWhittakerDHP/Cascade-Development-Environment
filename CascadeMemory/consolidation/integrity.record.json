@@ -11,20 +11,24 @@
  "shards": [
   {
    "file": "integrity.record.000.json",
-   "sha256": "864fee418780f5b2127e3ebeaaf28e6661b5548c021a981ebb2b45495cac01e6"
+   "sha256": "542dfc81a5717aa9d3d18e215f3119988487ebd765161fad259cac327fbdef2d"
   },
   {
    "file": "integrity.record.001.json",
-   "sha256": "2b1cbe27fef1fb10ae3c42ad18b4b6f28a4e54c661bc4d7391b889269370b6fb"
+   "sha256": "d895b552a455543c0b0d32150b92bc0300b1a65b022f3cc9ec7f6fc284e93dde"
   },
   {
    "file": "integrity.record.002.json",
-   "sha256": "ad361ee35617e8d01292012dd7e76c17b51d854b8c7ea44796e67163691f0ff6"
+   "sha256": "355856480c944493c6ad37a54e235461d4f3970b5d641a462c42e1e2382c4fae"
+  },
+  {
+   "file": "integrity.record.003.json",
+   "sha256": "3cf9c4a7d590f75cdac73a304bb6fe45889379e4dfa128c42fd4055c63c6c456"
   }
  ],
  "tools": {
   "Dump.lean": "bbf1b3f2d9277a3f93367a9816bcc3b0f420029c99190195a66ba67b3081725c",
-  "record_format": 1,
+  "record_format": 2,
   "tree.py": "00f90d8f1118547373917e554ee334fad35e13c2c688be30d5b0a86e1ca383a0"
  }
 }
