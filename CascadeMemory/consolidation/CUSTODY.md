@@ -22,30 +22,32 @@ They are now the saved `--sweep-dir` at [`sweeps/ce36-2026-12-17/`](sweeps/ce36-
   - 171 workspace-only Lean files in `blobs/`.
   - No input pin (`inputs.json`) was saved by CE-36.
   - `ARCHIVE.json` gives every archived file's SHA-256, and every file kept here was checked against it.
-- **Withheld: 52 files.** They are listed with their reasons in `withheld.json`. They remain in the archive in
-  the workspace.
-  - 50 come from `reuse-blind` (9) and `reuse-blind-chatgpt` (41). These are a preregistered blind proof-reuse
-    experiment whose own purpose says no publication. Whether the experiment has ended could not be established,
-    so the files were withheld.
-  - 2 are CE-11 bank-curation files that embed bank case text:
+- **Complete.** All 725 files are saved, each checked against `ARCHIVE.json`.
+  - 52 files were first withheld and then added by the lead's decision of 19 December 2026.
+  - 50 are from `reuse-blind` (9) and `reuse-blind-chatgpt` (41). The experiment ended; its known answers were
+    published on 7 December as fixtures of the D3 retrieval evaluation
+    (`CascadeServer/proposals/deductive-analysis/D3/QUERY_SHEET.md`, `STAGE1.md`).
+  - 2 are CE-11 bank-curation files quoting case text, which is not protected (Owner, 4 December 2026). This is
+    not the bank's store, reader packets or ledger state:
     - `bank-curate-ce11-b15` `COMMISSIONS/CE-11/banker15/SplitHash.lean` holds four cases.
     - `ce11-banker13-r6` holds case `CB-20261209-fb9f2b`.
-
-    The workspace's `DO-NOT-PUBLISH.md` and `README.txt` say the archive holds no bank data. These two files show
+  - The workspace's `DO-NOT-PUBLISH.md` and `README.txt` say the archive holds no bank data. These two files show
     that statement is wrong.
+  - COVERAGE.md's two `reuse-blind` rows (and `sources.py`, `population.workspaces.json`) no longer call those
+    workspaces unpublishable.
 - **Ten Git blobs** that the receipts mark as in Git, but that no pinned population commit reaches, are saved in
   `git-blobs/`. They are CE-27/CE-28 `Research/Memory/...` files whose `lab/eng-ce2{7,8}-*` branches are gone.
   They were read from GitHub by blob id and checked against it.
 - **Replay.**
   - `sources.include(sweep_dir=sweeps/ce36-2026-12-17, write=False)` gives a result identical to the same call
-    over the full archive. `include` now honours `withheld.json` and `git-blobs/`.
+    over the full archive. `include` reads `git-blobs/`, and honours a `withheld.json` if a later sweep needs one.
   - Counts: 552 examined, 34,080 Lean files read, 0 unreadable, 187 distinct files outside the population.
   - Over today's tree it would add 63 files (the committed `population.workspaces.json` has 57). The tree has
     changed since CE-36, and its Git object set differs from CE-36's clone. It is a usable sweep source, not a
     byte reproduction of the committed output.
   - The citation input (`--cards`, CE-35 snapshot `f920226f0797`) is not part of the archive.
-- **Open:** the lead retires `eng-do-not-publish-ce36-inputs` once the withheld files have a decided home: kept in
-  the retired workspace, or released by the Owner.
+- **Retirement.** The authorized content of `eng-do-not-publish-ce36-inputs` is all in this directory. The lead
+  retires the workspace once the commit is verified on a pushed branch (ENGINEERING §5).
 
 ## 2. Workspaces
 
@@ -56,7 +58,7 @@ Live CE-36 and related engineering workspaces, as they stood on 19 December 2026
 | --- | --- | --- | --- |
 | `eng-ce36-s2b` | dirty at ee49b19a | whole-tree build of the 1.0.1 tree; staged account.py and ledgers | keep (lead: Lab call-path demonstration) |
 | `eng-ce36-s2-fresh` | dirty at 42bdec58 | uncommitted round-1 edits | keep (evidence for IMPLEMENTATION "G") |
-| `eng-do-not-publish-ce36-inputs` | dirty at d33f6c31 | the sweep archive, the 52 withheld files | keep; lead retires (§1) |
+| `eng-do-not-publish-ce36-inputs` | dirty at d33f6c31 | the sweep archive, now complete in the repository | lead retires after the push (§1) |
 | `eng-ce36-verify` | clean, `lab/eng-ce36-verify` 433e84cc | published 19 Dec with ~500 MB `.ce36-build/*.olean` | keep; lead reports to the Owner |
 | `eng-ce36-final` | clean, `lab/eng-ce36-final` 13f41489 | as above | keep; lead reports to the Owner |
 | `eng-ce36-s2c` | clean, `lab/eng-ce36-s2c` 2bc36bdd | published; git-ignored candidate foundation build `.work/candidate/75d6f44378cd` | keep for #481 (lead decides) |

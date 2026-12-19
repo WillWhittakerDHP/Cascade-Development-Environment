@@ -567,12 +567,12 @@ def blob_text(blob):
     return git("cat-file", "blob", blob, binary=True).decode("utf-8", "replace")
 
 
-# Workspaces whose own purpose line says their Lean is a tooling experiment kept out of publication.
+# Workspaces whose Lean is a tooling experiment, not research Lean (not placed in the tree).
 NOT_RESEARCH = {
-    "reuse-blind": "proof-reuse experiment (the workspace's purpose: scratch, never published): tooling trial, "
-                   "restated foundation statements",
-    "reuse-blind-chatgpt": "preregistered blind proof-reuse experiment (the workspace's purpose: scratch only, no "
-                           "publication): tooling trial, copies of foundation modules",
+    "reuse-blind": "proof-reuse experiment (ended; its known answers were published on 7 December 2026 as D3 "
+                   "retrieval fixtures): tooling trial, restated foundation statements",
+    "reuse-blind-chatgpt": "preregistered blind proof-reuse experiment (ended; its known answers were published on "
+                           "7 December 2026 as D3 retrieval fixtures): tooling trial, copies of foundation modules",
 }
 SCRATCH_STEMS = {"Ping", "Tick"}
 

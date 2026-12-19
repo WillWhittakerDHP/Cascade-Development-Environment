@@ -512,8 +512,8 @@ Git-only assembly steps against those inputs. Leave out of a saved sweep only wh
 a live blinded experiment, secrets, third-party texts), listed in its `withheld.json`.
 
 The inputs of the population indexed here are saved in the repository at `sweeps/ce36-2026-12-17/` (the Owner's
-decision of 19 December 2026 made them publishable, #472); its `README.md` says what they are, what was withheld and
-why, and how they were verified. Replay `include` with `--sweep-dir` pointing there.
+decision of 19 December 2026 made them publishable, #472); they are the complete archive (725 files). Its `README.md` says what they are and how
+they were verified. Replay `include` with `--sweep-dir` pointing there.
 
 For reconciliation use a saved CE-35 recovery snapshot. `sources.py citations` takes that snapshot's
 `objects.json` and saved Lab status, and `finder.py coverage --sweep FILE` reads the exact saved `sweep.jsonl`.

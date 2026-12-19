@@ -5,6 +5,7 @@
   "sha256": "b1c58fc3c807c8d966c32a62ab5708ab4ab280075d91cfad84c2df0a126523b0",
   "source": "Lab workspace eng-do-not-publish-ce36-inputs, private-inputs/ce36-sweep/sweep.b64.part-00..02 (base64), verified there by private-inputs/verify.py on 2026-12-19"
  },
+ "complete": true,
  "files": {
   "blobs/02fec77da3af06ff51dc4ff2dcd513ec707499d25cdfe6c732cac8f5cc9c5fbc.lean": {
    "bytes": 2595,
@@ -18,7 +19,7 @@
   },
   "blobs/03d73ec31735e21f9c8c9fda763fabc3e349052a1fd3950fc463132cee57ae29.lean": {
    "bytes": 4693,
-   "present": false,
+   "present": true,
    "sha256": "03d73ec31735e21f9c8c9fda763fabc3e349052a1fd3950fc463132cee57ae29"
   },
   "blobs/0470ded013fcc155e9beac2d68b61a435dbbde4f826a44c90c876130dd234006.lean": {
@@ -68,17 +69,17 @@
   },
   "blobs/12b5ec63a8a0118aa6bc63cfc3e0e3e2c11fe5633e2dce5d3d8815556732de81.lean": {
    "bytes": 894,
-   "present": false,
+   "present": true,
    "sha256": "12b5ec63a8a0118aa6bc63cfc3e0e3e2c11fe5633e2dce5d3d8815556732de81"
   },
   "blobs/137725e863937f6eb335884fadf69ec3931165270a6ec4179bc9587c602aeca7.lean": {
    "bytes": 1411,
-   "present": false,
+   "present": true,
    "sha256": "137725e863937f6eb335884fadf69ec3931165270a6ec4179bc9587c602aeca7"
   },
   "blobs/153115208462c2c7c523258023b6855adb9eab8d97de8f5207cd97565a401f77.lean": {
    "bytes": 954,
-   "present": false,
+   "present": true,
    "sha256": "153115208462c2c7c523258023b6855adb9eab8d97de8f5207cd97565a401f77"
   },
   "blobs/15d2e706cc0b08a1ce7a92ec2384536de6ee171b4d1d60c3eec449331a87f95f.lean": {
@@ -88,7 +89,7 @@
   },
   "blobs/16a10d5fdf57e8a8fdc7bde3e1fdf8f44601caef830478158949bbb64ead0f67.lean": {
    "bytes": 33763,
-   "present": false,
+   "present": true,
    "sha256": "16a10d5fdf57e8a8fdc7bde3e1fdf8f44601caef830478158949bbb64ead0f67"
   },
   "blobs/19adee135717d0df183f6f424b4048ee8b3f53f987396f5d025029aa14caf037.lean": {
@@ -128,7 +129,7 @@
   },
   "blobs/1faad8183acd9955051e22480ab7f2d9496fe04b0c05fed11dea1335b49da369.lean": {
    "bytes": 845,
-   "present": false,
+   "present": true,
    "sha256": "1faad8183acd9955051e22480ab7f2d9496fe04b0c05fed11dea1335b49da369"
   },
   "blobs/2457b8434ab240d2f27a8e72586ccc5c67e6ffd0afc848dc430f9539234ddad6.lean": {
@@ -138,7 +139,7 @@
   },
   "blobs/24b75f3dd13ff659ac58507e6a3bf1e0188c8563643dc8d47b5e0bc7a53c120a.lean": {
    "bytes": 8191,
-   "present": false,
+   "present": true,
    "sha256": "24b75f3dd13ff659ac58507e6a3bf1e0188c8563643dc8d47b5e0bc7a53c120a"
   },
   "blobs/258f0168da38aa0af90db4a502ac06bebd760fbd76f8e77b108202379ce127c6.lean": {
@@ -148,7 +149,7 @@
   },
   "blobs/26c408695bf1db099f5e52eff3f808f02a8ad11fdf72a0702dad08787b15b64d.lean": {
    "bytes": 1344,
-   "present": false,
+   "present": true,
    "sha256": "26c408695bf1db099f5e52eff3f808f02a8ad11fdf72a0702dad08787b15b64d"
   },
   "blobs/271df08cd4c80a5886c1424afcac958056f75405ce46257fbc5fb6a338084386.lean": {
@@ -168,12 +169,12 @@
   },
   "blobs/2b79300151d4ce4e67500fb3700ddf86ff7bb29ef3f3be3848fd439a2210be37.lean": {
    "bytes": 1401,
-   "present": false,
+   "present": true,
    "sha256": "2b79300151d4ce4e67500fb3700ddf86ff7bb29ef3f3be3848fd439a2210be37"
   },
   "blobs/2c9da50f139a4b20d89167c509d91bcf01fc70a36b239aa774bc638d31910dbe.lean": {
    "bytes": 1231,
-   "present": false,
+   "present": true,
    "sha256": "2c9da50f139a4b20d89167c509d91bcf01fc70a36b239aa774bc638d31910dbe"
   },
   "blobs/2f0f6601c4402016a92c293b6fe7e1d0bc3d8facb94298ef3959249a4c84928c.lean": {
@@ -183,12 +184,12 @@
   },
   "blobs/307a20f833a7cd25e1051b49a92d0a192ebf40900efb2e19d5b29c1824e5de59.lean": {
    "bytes": 14997,
-   "present": false,
+   "present": true,
    "sha256": "307a20f833a7cd25e1051b49a92d0a192ebf40900efb2e19d5b29c1824e5de59"
   },
   "blobs/3120190c6be5026cb6e970bc767c262e0a5aac7c473c11d5601eccf120004a7d.lean": {
    "bytes": 4230,
-   "present": false,
+   "present": true,
    "sha256": "3120190c6be5026cb6e970bc767c262e0a5aac7c473c11d5601eccf120004a7d"
   },
   "blobs/3491ff06ad7c119c7998926455171d484bad2ef49fbb57d6eeabedb00f952340.lean": {
@@ -223,7 +224,7 @@
   },
   "blobs/455f52316678d00ad89c9df42f98b177d3d0fc57fc147c9f774b6fa31c82c08f.lean": {
    "bytes": 1740,
-   "present": false,
+   "present": true,
    "sha256": "455f52316678d00ad89c9df42f98b177d3d0fc57fc147c9f774b6fa31c82c08f"
   },
   "blobs/4882c9ab37b541d1d92ae5f9e38a94406331f0d96426d018c98698b2b44b1c17.lean": {
@@ -238,7 +239,7 @@
   },
   "blobs/4b3ffd03e83084eed570ca7464d8a15280337a0c4d2912ba2fd1bcaf1e5a35d4.lean": {
    "bytes": 14490,
-   "present": false,
+   "present": true,
    "sha256": "4b3ffd03e83084eed570ca7464d8a15280337a0c4d2912ba2fd1bcaf1e5a35d4"
   },
   "blobs/4c1ca012e49cfb47c83bfa5137753a1a80dd424d1e748bd94c5bed2f771c521b.lean": {
@@ -263,7 +264,7 @@
   },
   "blobs/56c297f1bca6ebedf80d877368d567c5029cd8f69c81a4c0cc927f5699d3e6f7.lean": {
    "bytes": 5207,
-   "present": false,
+   "present": true,
    "sha256": "56c297f1bca6ebedf80d877368d567c5029cd8f69c81a4c0cc927f5699d3e6f7"
   },
   "blobs/592832dd3aa073d7a48066a844182a8bb612474fdf4c2a5e1464cb1165fad13a.lean": {
@@ -273,7 +274,7 @@
   },
   "blobs/5a3ee306ce2e81413242567c0349de00881439c08a662164d93374cae27acc40.lean": {
    "bytes": 26428,
-   "present": false,
+   "present": true,
    "sha256": "5a3ee306ce2e81413242567c0349de00881439c08a662164d93374cae27acc40"
   },
   "blobs/5a57c4137d994a110d232e3e94cbb668880a7ae8604dfc51f9c2b148d2acafb0.lean": {
@@ -288,12 +289,12 @@
   },
   "blobs/5c651b2c9e8340a81f01b29f3a0e85cabee64a81bb33a084338e1e4f7af6297c.lean": {
    "bytes": 964,
-   "present": false,
+   "present": true,
    "sha256": "5c651b2c9e8340a81f01b29f3a0e85cabee64a81bb33a084338e1e4f7af6297c"
   },
   "blobs/5d983874bbf81846ee24d4e64f00ac7624c3180a05a955d40e3012972571a2cd.lean": {
    "bytes": 37691,
-   "present": false,
+   "present": true,
    "sha256": "5d983874bbf81846ee24d4e64f00ac7624c3180a05a955d40e3012972571a2cd"
   },
   "blobs/62789686e1841b7dc5530668ada4e35e7ca0f6b12df47f5436c7c4a0a5366f6c.lean": {
@@ -318,7 +319,7 @@
   },
   "blobs/6da807d9d905cb5c69161426dc7f5d6c56b6509382d9f6d29d505c550ddd2582.lean": {
    "bytes": 1022,
-   "present": false,
+   "present": true,
    "sha256": "6da807d9d905cb5c69161426dc7f5d6c56b6509382d9f6d29d505c550ddd2582"
   },
   "blobs/6f75cfb6fd1ffeb0fc869dbdc57dfc9541cc3c086a69ec90bd5c1f67994837b4.lean": {
@@ -343,7 +344,7 @@
   },
   "blobs/717148966714f2880279acc86d5cfc0941e4f7e3867909673ba84018ea8f146f.lean": {
    "bytes": 5323,
-   "present": false,
+   "present": true,
    "sha256": "717148966714f2880279acc86d5cfc0941e4f7e3867909673ba84018ea8f146f"
   },
   "blobs/73194985e39cccb985c6169c314a335b86756704f0952c523a0e32f9aa0577b6.lean": {
@@ -353,12 +354,12 @@
   },
   "blobs/73f47acb44caa9f0550afbd0d5f8d66b7b7571db07a4181039938a0aa088faaa.lean": {
    "bytes": 4235,
-   "present": false,
+   "present": true,
    "sha256": "73f47acb44caa9f0550afbd0d5f8d66b7b7571db07a4181039938a0aa088faaa"
   },
   "blobs/73f782a502b0d77ae41a0698197c5707356d36345ece7cf79af42fa01ca4f7ef.lean": {
    "bytes": 17430,
-   "present": false,
+   "present": true,
    "sha256": "73f782a502b0d77ae41a0698197c5707356d36345ece7cf79af42fa01ca4f7ef"
   },
   "blobs/7475c919229bd036d07bbfde24760ee7633bc4b032f2196d2eda2625a6068610.lean": {
@@ -368,12 +369,12 @@
   },
   "blobs/7620a9dbef77408733889745a7e0e2e901d5d77577aabdaaaa7510a8276524e8.lean": {
    "bytes": 928,
-   "present": false,
+   "present": true,
    "sha256": "7620a9dbef77408733889745a7e0e2e901d5d77577aabdaaaa7510a8276524e8"
   },
   "blobs/76b8b664c8cba03ebbace6e2a40c212a153b9ba271186930b04210d86f895925.lean": {
    "bytes": 1011,
-   "present": false,
+   "present": true,
    "sha256": "76b8b664c8cba03ebbace6e2a40c212a153b9ba271186930b04210d86f895925"
   },
   "blobs/77918706e10bf40742905cfdf4c07ffd4286f37ba0caa66f35b1428d6f6aa40c.lean": {
@@ -383,7 +384,7 @@
   },
   "blobs/77a6e1eaa9d67a1ec378a7ae9709818b680c6275de961416afa6176e00df22e3.lean": {
    "bytes": 1221,
-   "present": false,
+   "present": true,
    "sha256": "77a6e1eaa9d67a1ec378a7ae9709818b680c6275de961416afa6176e00df22e3"
   },
   "blobs/77ab4210d8f83bd9d48e471507827063059b041a24f948a98e72f971340b95ee.lean": {
@@ -393,12 +394,12 @@
   },
   "blobs/78592a5c01b29d187a81fe7256f6993c612c9146f0df23e582611a3fd2c5954b.lean": {
    "bytes": 8423,
-   "present": false,
+   "present": true,
    "sha256": "78592a5c01b29d187a81fe7256f6993c612c9146f0df23e582611a3fd2c5954b"
   },
   "blobs/79312134789e8cf9886593379ee75931fd04eacbceec0cd526777976c6affc33.lean": {
    "bytes": 5123,
-   "present": false,
+   "present": true,
    "sha256": "79312134789e8cf9886593379ee75931fd04eacbceec0cd526777976c6affc33"
   },
   "blobs/7a3522aa918e3b4b8550d7e0016b139a533bf910ab168fcf4e7626920869f623.lean": {
@@ -408,7 +409,7 @@
   },
   "blobs/7fa2ec7681ec5e9d67b500402c9036a927c996792d17e2b86faee143bc2b344b.lean": {
    "bytes": 908,
-   "present": false,
+   "present": true,
    "sha256": "7fa2ec7681ec5e9d67b500402c9036a927c996792d17e2b86faee143bc2b344b"
   },
   "blobs/8032de3e0ae67f2b314c4702a84683885f3736a62b1eddc5342ae73fc422290f.lean": {
@@ -448,7 +449,7 @@
   },
   "blobs/8861c9608484298044e01fdd932f065245a79e4bdb0f658fd47db91897b3eb57.lean": {
    "bytes": 8227,
-   "present": false,
+   "present": true,
    "sha256": "8861c9608484298044e01fdd932f065245a79e4bdb0f658fd47db91897b3eb57"
   },
   "blobs/896fc51d405de3b414a3bb4a32c5974905133e0c8f0c155edef96e4d4eb7c4d9.lean": {
@@ -458,7 +459,7 @@
   },
   "blobs/8aa1c49a3bf08c0a48ce95505e65d39a9377bf2c2349d4d6a1d8830a05c37369.lean": {
    "bytes": 9216,
-   "present": false,
+   "present": true,
    "sha256": "8aa1c49a3bf08c0a48ce95505e65d39a9377bf2c2349d4d6a1d8830a05c37369"
   },
   "blobs/8ca278abccf941b65885941f5c9bb51c5f2230860648550407530b6c456cfc9b.lean": {
@@ -478,12 +479,12 @@
   },
   "blobs/8e3210a93c3afaf7d8cfc7c84ca6a22c7c0d765a2d84c6050235e7165514988b.lean": {
    "bytes": 1201,
-   "present": false,
+   "present": true,
    "sha256": "8e3210a93c3afaf7d8cfc7c84ca6a22c7c0d765a2d84c6050235e7165514988b"
   },
   "blobs/8e3ced9f1ecfa3ed35fe357819f865cad31629f1d9eb08de1fbccc91a46877f8.lean": {
    "bytes": 6090,
-   "present": false,
+   "present": true,
    "sha256": "8e3ced9f1ecfa3ed35fe357819f865cad31629f1d9eb08de1fbccc91a46877f8"
   },
   "blobs/8f126a0c45afa35b3e823d8231d0da90d07a1a63d7f3d5b7f12450f64a14b066.lean": {
@@ -498,7 +499,7 @@
   },
   "blobs/90368be9cd918949f434f4927f63fffbe1d18d34aaac694c1255a1e6c1f2eb59.lean": {
    "bytes": 1100,
-   "present": false,
+   "present": true,
    "sha256": "90368be9cd918949f434f4927f63fffbe1d18d34aaac694c1255a1e6c1f2eb59"
   },
   "blobs/91109f65e707bfc268ad96cf711cf6d60c511ba65104ec72a98ce0bf3bea7647.lean": {
@@ -523,7 +524,7 @@
   },
   "blobs/94865c2da80687f4d3fee92eedb60d4b822772dc42e1dc52ce0790bacfe35bbb.lean": {
    "bytes": 35213,
-   "present": false,
+   "present": true,
    "sha256": "94865c2da80687f4d3fee92eedb60d4b822772dc42e1dc52ce0790bacfe35bbb"
   },
   "blobs/96dc7ef23bae4be61a24804ff308b5f7fd81f13d1c999d9d7511762926d3e269.lean": {
@@ -533,12 +534,12 @@
   },
   "blobs/988ef0ebdb4152e8f0b4c7cc37a810e968b94af0c11d0658244c9ba80d2ed6a1.lean": {
    "bytes": 1308,
-   "present": false,
+   "present": true,
    "sha256": "988ef0ebdb4152e8f0b4c7cc37a810e968b94af0c11d0658244c9ba80d2ed6a1"
   },
   "blobs/98fad1560f023ed3b32cc087e76155e9aaa3b3bd9040e39adc61de3ed855c444.lean": {
    "bytes": 18610,
-   "present": false,
+   "present": true,
    "sha256": "98fad1560f023ed3b32cc087e76155e9aaa3b3bd9040e39adc61de3ed855c444"
   },
   "blobs/9bbeb3524f20284c7bebbdf0ea42ce7eadb69187b64dbf0564b1b6ec6f66c9d1.lean": {
@@ -558,7 +559,7 @@
   },
   "blobs/a146b129d6645018bdc4aebe2b7731119cb0ce3a8a3bd059bada1f6e4c1d3394.lean": {
    "bytes": 1128,
-   "present": false,
+   "present": true,
    "sha256": "a146b129d6645018bdc4aebe2b7731119cb0ce3a8a3bd059bada1f6e4c1d3394"
   },
   "blobs/a38cb6b018d9d59691e4e80fca7ba2b577e576e86bf4350583852d411b52c0ae.lean": {
@@ -583,12 +584,12 @@
   },
   "blobs/b0bd47b654e5128c34c99837ab8e4565546ea5005daae9a31698f8eccffe17d0.lean": {
    "bytes": 1402,
-   "present": false,
+   "present": true,
    "sha256": "b0bd47b654e5128c34c99837ab8e4565546ea5005daae9a31698f8eccffe17d0"
   },
   "blobs/b2999ac3f70fbf9edb7fa4c1ba315a2bed07a8c0c7f5fb18373b14c40b54a78f.lean": {
    "bytes": 5220,
-   "present": false,
+   "present": true,
    "sha256": "b2999ac3f70fbf9edb7fa4c1ba315a2bed07a8c0c7f5fb18373b14c40b54a78f"
   },
   "blobs/b2eb8243fdd8a18bbd68942caf0c66958f7b6ccdd0faf6a6fe9866b7a06b4f98.lean": {
@@ -603,7 +604,7 @@
   },
   "blobs/b3b88af51fee0286b16d225756d54bcab07256d5ff10abef9395376655048071.lean": {
    "bytes": 1037,
-   "present": false,
+   "present": true,
    "sha256": "b3b88af51fee0286b16d225756d54bcab07256d5ff10abef9395376655048071"
   },
   "blobs/b48b4f6a8bb25feaa85c5cb1f525f80ff50d06d1954246cdd77a5c736d6b6160.lean": {
@@ -623,7 +624,7 @@
   },
   "blobs/bba4c4856a1bec8effe707243b98a4d30a1d31b0fe5f661c42f4145a3ccad352.lean": {
    "bytes": 25595,
-   "present": false,
+   "present": true,
    "sha256": "bba4c4856a1bec8effe707243b98a4d30a1d31b0fe5f661c42f4145a3ccad352"
   },
   "blobs/bd7f026b645b3b8fd16c40869398033e40efb49a421a85579cde64ff4a8f02fc.lean": {
@@ -643,7 +644,7 @@
   },
   "blobs/c1af384fd643c3fefa6b1b48ab08af8fa10f4cef003749fd1a0409d87b035913.lean": {
    "bytes": 1716,
-   "present": false,
+   "present": true,
    "sha256": "c1af384fd643c3fefa6b1b48ab08af8fa10f4cef003749fd1a0409d87b035913"
   },
   "blobs/c5498849306b8ec4be1b09c20645832a72ecc2e531aa3b9eb1e2a7ad0c546845.lean": {
@@ -668,12 +669,12 @@
   },
   "blobs/cc6ee6c7d82133dc79b78b2b2ada2d60263b0776726611d444d51a757ce33a4d.lean": {
    "bytes": 8996,
-   "present": false,
+   "present": true,
    "sha256": "cc6ee6c7d82133dc79b78b2b2ada2d60263b0776726611d444d51a757ce33a4d"
   },
   "blobs/d3adedbb5b131fa72d667a93e1de7a228f80ef9db2fe347ed99848cc62e4e3d7.lean": {
    "bytes": 1004,
-   "present": false,
+   "present": true,
    "sha256": "d3adedbb5b131fa72d667a93e1de7a228f80ef9db2fe347ed99848cc62e4e3d7"
   },
   "blobs/d3eb931b145cfb039ac18cba7173307e982c6c8833487c4b4ca694e382198ad4.lean": {
@@ -688,7 +689,7 @@
   },
   "blobs/d6889b1f408edf4a499633732ec71e97065cbeefc6b3bbaa9a204c5ba0979e75.lean": {
    "bytes": 39131,
-   "present": false,
+   "present": true,
    "sha256": "d6889b1f408edf4a499633732ec71e97065cbeefc6b3bbaa9a204c5ba0979e75"
   },
   "blobs/d7b964c267b86a8f5ef1be59d03454bd8e79f0292ea8ea65780ef3a68eda5b5d.lean": {
@@ -703,7 +704,7 @@
   },
   "blobs/dd0ccd65de54bf9752540848bf4fc340cf0e90301dbba058549125404f006eb6.lean": {
    "bytes": 1208,
-   "present": false,
+   "present": true,
    "sha256": "dd0ccd65de54bf9752540848bf4fc340cf0e90301dbba058549125404f006eb6"
   },
   "blobs/ddf1e7b5452a8791e2819e8064138ec80190e59e86d92f45c357318e51d229f1.lean": {
@@ -758,7 +759,7 @@
   },
   "blobs/e8301c7918342d18de2d89bae036d5a7f33c912c9b8d7dc8ea39b9ba476d8229.lean": {
    "bytes": 11235,
-   "present": false,
+   "present": true,
    "sha256": "e8301c7918342d18de2d89bae036d5a7f33c912c9b8d7dc8ea39b9ba476d8229"
   },
   "blobs/e851e800e7766465948faa5ee02161b84762a0e45fbbe98ad10c976e78bc7e53.lean": {
@@ -773,12 +774,12 @@
   },
   "blobs/ea8bdaea94db9ab28a01be9185aef7f558ac54ff54be92c4077cfdda28658a3b.lean": {
    "bytes": 1078,
-   "present": false,
+   "present": true,
    "sha256": "ea8bdaea94db9ab28a01be9185aef7f558ac54ff54be92c4077cfdda28658a3b"
   },
   "blobs/ea9800e9d31a676b26be926b50e9b73a9783fd7c55bd8c1a90c037d8ae24a48c.lean": {
    "bytes": 4639,
-   "present": false,
+   "present": true,
    "sha256": "ea9800e9d31a676b26be926b50e9b73a9783fd7c55bd8c1a90c037d8ae24a48c"
   },
   "blobs/eb738d733a62b87c5f373278f5d094f2a454e224c4e8bc26d27d4becf07dff01.lean": {
@@ -793,7 +794,7 @@
   },
   "blobs/ed1403c53a6a25107c86b242605f069277577c1e5a5962f07999e6bdd9004142.lean": {
    "bytes": 14290,
-   "present": false,
+   "present": true,
    "sha256": "ed1403c53a6a25107c86b242605f069277577c1e5a5962f07999e6bdd9004142"
   },
   "blobs/edd8a6050f7ae3cd6081c4018c0ebdc988e05ea4ed8926aa13a446791c52c1e3.lean": {
@@ -803,12 +804,12 @@
   },
   "blobs/efb0f1b2758f33e39888d2707920fd078219549de000d50ee01c32e0c43f720a.lean": {
    "bytes": 1174,
-   "present": false,
+   "present": true,
    "sha256": "efb0f1b2758f33e39888d2707920fd078219549de000d50ee01c32e0c43f720a"
   },
   "blobs/f09589b4995f37d2037e0f74d99f5ed55aa57c24e5976dd1331fc9115b94b8fc.lean": {
    "bytes": 1162,
-   "present": false,
+   "present": true,
    "sha256": "f09589b4995f37d2037e0f74d99f5ed55aa57c24e5976dd1331fc9115b94b8fc"
   },
   "blobs/f4eaef4793012bc6973ec31198349304588eb475e2c9b7975a0c2c48d5862ea4.lean": {
@@ -3633,5 +3634,6 @@
   }
  },
  "listing_read_at": "2026-12-17T14:18:10Z",
+ "note": "The saved directory is the complete authorized archive: all 725 files of sweep-inputs.tar.gz, each checked against its SHA-256 here. 52 files first withheld (blind proof-reuse experiment; CE-11 bank-curation case text) were added by the lead's decision of 19 December 2026: the experiment ended with its answers published on 7 December (D3 retrieval evaluation), and case text is not protected (Owner, 4 December 2026).",
  "schema": "CASCADE-SWEEP-ARCHIVE-1"
 }
