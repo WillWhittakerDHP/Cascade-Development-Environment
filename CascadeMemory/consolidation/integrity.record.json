@@ -1,0 +1,30 @@
+{
+ "axioms_from": "sorry flags and axiom declarations (the dump has no per-declaration axioms)",
+ "dump": {
+  "build_rows": "206cd3c8978162d447cd330a61cf69cbe010f8c48d2b86ffd65195993d707464",
+  "foundation": "portable-b5e28f7f3d028ad4170cb4c30a786ea757ae7ad1a79f95a4065c2f164db3c020",
+  "maintained_sources": "1d0acd72dffea9bfda16322231e877a54645ef672a9ca28e34a49dae4573d06f",
+  "schema": "CASCADE-CONSOLIDATION-DUMP-1",
+  "tool": "5410cc287ccf10c1f57b48a4fe4652085965ae8dd71c19c9d50cc07974620adc"
+ },
+ "schema": "CASCADE-CORPUS-INTEGRITY-RECORD-1",
+ "shards": [
+  {
+   "file": "integrity.record.000.json",
+   "sha256": "864fee418780f5b2127e3ebeaaf28e6661b5548c021a981ebb2b45495cac01e6"
+  },
+  {
+   "file": "integrity.record.001.json",
+   "sha256": "2b1cbe27fef1fb10ae3c42ad18b4b6f28a4e54c661bc4d7391b889269370b6fb"
+  },
+  {
+   "file": "integrity.record.002.json",
+   "sha256": "ad361ee35617e8d01292012dd7e76c17b51d854b8c7ea44796e67163691f0ff6"
+  }
+ ],
+ "tools": {
+  "Dump.lean": "bbf1b3f2d9277a3f93367a9816bcc3b0f420029c99190195a66ba67b3081725c",
+  "record_format": 1,
+  "tree.py": "00f90d8f1118547373917e554ee334fad35e13c2c688be30d5b0a86e1ca383a0"
+ }
+}

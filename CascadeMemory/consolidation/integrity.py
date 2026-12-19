@@ -71,7 +71,8 @@ DEFAULTS = {
     "role_words": [],
     "enforce": {c: False for c in CHECKS},
 }
-RECORD_TOOLS = ("integrity.py", "Dump.lean", "tree.py")     # what a record's content depends on
+RECORD_TOOLS = ("Dump.lean", "tree.py")     # what a record's content depends on, beside RECORD_FORMAT
+RECORD_FORMAT = 1                          # bump whenever make_record or read_dump changes what a record holds
 SHARD_BYTES = 1_500_000
 
 
@@ -182,7 +183,7 @@ class Labels:
         return None
 
 
-def load_labels(repo, cfg, files):
+def load_labels(repo, cfg, files, accept_stale=False):
     """(Labels, inputs, None) or (None, inputs, reason the check could not run)."""
     path = repo / cfg["labels"]
     inputs = {"file": cfg["labels"]}
@@ -217,6 +218,9 @@ def load_labels(repo, cfg, files):
                 visible.setdefault(parts[i + 1], "/".join(parts[:i + 2]))
     unseen = sorted(x for x in visible if compact(x) not in known)
     inputs["commissions_seen"] = len(visible)
+    if unseen and accept_stale:
+        inputs["stale_accepted"] = unseen
+        return Labels(sorted(set(labels) | set(unseen)), fixed), inputs, None
     if unseen:
         return None, inputs, (f"{cfg['labels']} (generated {doc.get('generated_at')}) is older than commission "
                               + ", ".join(f"{x} ({visible[x]})" for x in unseen)
@@ -254,6 +258,32 @@ def read_dump(dump):
                                        "deps": sorted(deps - {r["name"]})})
         out[side][u["file"]] = entry
     return out
+
+
+def dump_staleness(dump, cfg, build=None):
+    """Why a dump does not describe the current sources; empty when it does: the tree's build receipt is complete
+    for these sources, the dump was made from that build, and the maintained subjects' Lean is what it read."""
+    dump = pathlib.Path(dump)
+    build = pathlib.Path(build) if build else dump.parent / "build"
+    why = []
+    try:
+        index = json.loads((dump / "INDEX.json").read_text())
+    except (OSError, ValueError):
+        return [f"{dump}/INDEX.json is missing or unreadable"]
+    try:
+        receipt, _ = tree.checked_build(REPO / cfg["tree_root"], build)
+    except SystemExit as e:
+        return [str(e)]
+    if (index.get("build") or {}).get("rows") != receipt.get("rows"):
+        why.append(f"the dump was not made from the build in {build}")
+    try:
+        import finder
+        here = tree.digest_obj(tree.source_hashes(tree.REPO, finder.maintained_files()))
+        if index.get("maintained_sources") != here:
+            why.append("the maintained subjects' Lean changed since the dump")
+    except ImportError:
+        why.append("finder.py is not here to digest the maintained subjects' Lean")
+    return why
 
 
 def axiom_closure(facts):
@@ -316,7 +346,9 @@ def dependency_path(rows, ax, start, axiom):
 
 
 def tool_digests():
-    return {n: tree.file_sha(HERE / n) for n in RECORD_TOOLS if (HERE / n).is_file()}
+    out = {n: tree.file_sha(HERE / n) for n in RECORD_TOOLS if (HERE / n).is_file()}
+    out["record_format"] = RECORD_FORMAT
+    return out
 
 
 def make_record(facts, files):
@@ -393,7 +425,7 @@ def record_staleness(rec, files):
     """Why the record does not describe these sources and tools; empty when it does."""
     why = []
     tools = tool_digests()
-    changed = sorted(n for n in RECORD_TOOLS if rec.get("tools", {}).get(n) != tools.get(n))
+    changed = sorted(n for n in tools if rec.get("tools", {}).get(n) != tools.get(n))
     if changed:
         why.append(f"made with other versions of {', '.join(changed)}")
     rc = rec.get("corpus", {})
@@ -437,10 +469,14 @@ def could_not_run(res, reason):
 def coverage(files, facts, excluded):
     """Files whose declarations the facts examined, and those they did not, with the reason."""
     examined, unexamined, skipped = 0, {}, {}
+    history = [(f.rsplit("/", 1)[0] + "/", f) for f, why in excluded.items() if why.startswith("history")]
     for f in files:
         e = facts["corpus"].get(f)
+        behind = next((h for d, h in history if f.startswith(d)), None) if e and e["state"] == "blocked" else None
         if f in excluded:
             skipped[f] = excluded[f]
+        elif behind:
+            skipped[f] = f"blocked behind {behind}, history in the negative controls list"
         elif e and e["state"] == "ok":
             examined += 1
         else:
@@ -541,7 +577,7 @@ def label_findings(labels, files, facts, cfg):
             lab = labels.match(comp)
             if lab:
                 mods.append({"label": lab, "component": comp, "file": f})
-            elif comp.casefold() in roles:
+            elif any(comp.casefold().startswith(w) for w in roles):
                 leads[comp].add(f)
     seen = set()
     for f, e in sorted((facts or {}).get("corpus", {}).items()):
@@ -555,7 +591,7 @@ def label_findings(labels, files, facts, cfg):
                 if lab and key not in seen:
                     seen.add(key)
                     spaces.append({"label": lab, "component": comp, "namespace": key[0], "file": f})
-                elif not lab and comp.casefold() in roles:
+                elif not lab and any(comp.casefold().startswith(w) for w in roles):
                     leads[comp].add(f)
     return mods, spaces, {k: sorted(v) for k, v in sorted(leads.items())}
 
@@ -583,7 +619,8 @@ ACTION = {
 }
 
 
-def run(repo=REPO, cfg=None, dump=None, record=None, enforce_all=False, final_fn=None, plan=None, compare=False):
+def run(repo=REPO, cfg=None, dump=None, record=None, enforce_all=False, final_fn=None, plan=None, compare=False,
+        check_dump=True, accept_stale_labels=False):
     cfg = cfg or settings()
     repo = pathlib.Path(repo)
     enforced = {c: enforce_all or cfg["enforce"].get(c, False) for c in CHECKS}
@@ -592,9 +629,13 @@ def run(repo=REPO, cfg=None, dump=None, record=None, enforce_all=False, final_fn
     record = pathlib.Path(record) if record else repo / cfg["record"]
     inputs = {"tree_root": cfg["tree_root"], "maintained_dirs": cfg["maintained_dirs"], "files": len(files),
               "sources_sha256": sha_bytes("\n".join(f"{f} {s}" for f, (s, _) in sorted(files.items())).encode()),
-              "tools": tool_digests()}
+              "tools": {**tool_digests(), "integrity.py": tree.file_sha(pathlib.Path(__file__))},
+              "settings_sha256": sha_bytes(json.dumps(cfg, sort_keys=True).encode())}
     facts, paths, why_facts = None, {}, None
-    if dump:
+    stale_dump = dump_staleness(dump, cfg) if dump and check_dump else []
+    if dump and stale_dump:
+        why_facts = "the dump is not current: " + "; ".join(stale_dump)
+    elif dump:
         facts = read_dump(dump)
         inputs["facts"] = {"from": "dump", "dump": str(dump), **facts["identity"]}
         rec = make_record(facts, files)
@@ -617,7 +658,7 @@ def run(repo=REPO, cfg=None, dump=None, record=None, enforce_all=False, final_fn
             else:
                 facts, paths = facts_from_record(rec)
     have = facts is not None and why_facts is None
-    labels, linputs, why_labels = load_labels(repo, cfg, files)
+    labels, linputs, why_labels = load_labels(repo, cfg, files, accept_stale_labels)
     inputs["labels"] = linputs
     out = {}
     if have:
@@ -692,14 +733,23 @@ def main(argv=None):
         p = sub.add_parser(name)
         p.add_argument("--dump"); p.add_argument("--record"); p.add_argument("--json", action="store_true")
         p.add_argument("--enforce", action="store_true"); p.add_argument("--report-out")
+        if name == "labels":
+            p.add_argument("--accept-stale-labels", action="store_true",
+                           help="list labelled components even when the labels file is stale, adding the commissions "
+                                "it lacks (a listing for the reorganization, never a check result)")
         p.add_argument("--compare-record", action="store_true",
                        help="with --dump: refuse a checked-in record that differs from what the dump gives")
     p = sub.add_parser("record")
     p.add_argument("--dump", required=True); p.add_argument("--out")
+    p.add_argument("--build", help="the tree build the dump was made from (default: beside the dump)")
     a = ap.parse_args(argv)
     cfg = settings()
     if a.cmd == "record":
         files = corpus_files(REPO, cfg)
+        stale = dump_staleness(a.dump, cfg, a.build)
+        if stale:
+            print("record not written: the dump is not current: " + "; ".join(stale), file=sys.stderr)
+            return 1
         facts = read_dump(a.dump)
         dumped = {f for f in facts["corpus"]}
         missing = sorted(set(files) - dumped - set(excluded_files(REPO, cfg)))
@@ -711,7 +761,12 @@ def main(argv=None):
         if missing:
             print(f"note: {len(missing)} corpus file(s) have no unit in the dump (first: {missing[0]})")
         return 0
-    r = run(cfg=cfg, dump=a.dump, record=a.record, enforce_all=a.enforce, compare=a.compare_record)
+    r = run(cfg=cfg, dump=a.dump, record=a.record, enforce_all=a.enforce, compare=a.compare_record,
+            accept_stale_labels=getattr(a, "accept_stale_labels", False))
+    if r["inputs"]["labels"].get("stale_accepted"):
+        r["checks"]["labels"]["execution"] = {"state": "could not run", "reason": "listing only: the labels file "
+                                              "lacks " + ", ".join(r["inputs"]["labels"]["stale_accepted"])}
+        r["failed"] = sorted(set(r["failed"]) | ({"labels"} if r["checks"]["labels"]["enforced"] else set()))
     rep = label_report(r) if a.cmd == "labels" else r
     if a.report_out:
         pathlib.Path(a.report_out).parent.mkdir(parents=True, exist_ok=True)
