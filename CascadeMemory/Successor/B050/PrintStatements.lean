@@ -1,0 +1,26 @@
+import B050.LeastReport
+import B050.Disturb
+/-! Prints the main statements of `LeastReport` and `Disturb` (no new declarations). -/
+open B050.Remedy
+open A009.Settle
+#check @exists_coarsest_iff
+#check @maxSettleableDisjoint_of_coarsest
+#check @exists_maxSettleable_superset
+#check @answer_coarsestSufficient
+#check @answer_maxSettleableDisjoint
+#check @Parity.not_maxSettleableDisjoint
+#check @withinD_empty_iff
+#check @settleableD_empty_iff
+#check @Strat.withinD_one_iff
+#check @not_settles_of_inseparable_within
+#check @Parity.not_settleableD
+#check @Parity.reportX_sufficesD
+#check @Parity.reportY_sufficesD
+#check @Parity.report_not_worth_reading
+#check @Parity.not_forall_report_worth_reading
+#check @Parity.D_not_disjoint
+#check @settleableD_succ_of_cells
+#check @cells_of_settles_ask
+#check @reportSufficesD_of_settles_ask
+#check @settleableD_succ_of_report_disjoint
+#check @settleableD_succ_of_report_diff

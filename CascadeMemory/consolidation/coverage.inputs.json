@@ -1,0 +1,1655 @@
+{
+ "archive_citations": [
+  {
+   "archive": "archive:sha256:18cebbabac4a5280984a605fd76f3ed6d9f87faa7aa2bc66bc56b1e09a4b82cf",
+   "cards": [
+    "py2fc7p9",
+    "vahjh97q",
+    "wv3xgk3t"
+   ],
+   "citations": 8,
+   "declarations": [
+    "BookIIS.Guard.fields_agree_empty",
+    "BookIIS.Guard.guard_not_keyed_by_premises",
+    "BookIIS.Guard.guard_reuse",
+    "BookIIS.Joint.jAsk_spec",
+    "BookIIS.Joint.wfB",
+    "BookIIS.Profiles.mem_symProfs",
+    "BookIIS.Profiles.sAskSym_agrees",
+    "BookIIS.Profiles.symProfs_length_le"
+   ],
+   "in_added_files": {}
+  },
+  {
+   "archive": "archive:sha256:266fb1d7927cd14dd3561f82751804486adbffa05394fa47b132e27cb70a99c7",
+   "cards": [
+    "rww24w8v"
+   ],
+   "citations": 1,
+   "declarations": [
+    "BookIIAttachment.rival_exact"
+   ],
+   "in_added_files": {}
+  },
+  {
+   "archive": "archive:sha256:462f7f79bf55004714718ecd28abb4d2eabdcec88c2ae1b2cdac048819594bbd",
+   "cards": [
+    "ky8cv852"
+   ],
+   "citations": 2,
+   "declarations": [
+    "BookIISite.compile_exact",
+    "BookIISite.siteSat_iff"
+   ],
+   "in_added_files": {}
+  },
+  {
+   "archive": "archive:sha256:5fcf8238ff0e0e3db3ae74896a8171c52c8c2a9932a176fd2e48517ba9eb8132",
+   "cards": [
+    "f8gn4cjd",
+    "h5ac44jr",
+    "wgv9jfe5"
+   ],
+   "citations": 11,
+   "declarations": [
+    "BookIIInt.Family.finite_fields_eq_iff",
+    "BookIIInt.Family.infinite_gap",
+    "BookIIInt.Family.oldField_eq",
+    "BookIIInt.cm_open_parts",
+    "BookIIInt.cm_open_source",
+    "BookIIInt.rival0_sat_iff",
+    "BookIIInt.siteAsk0_eq_siteAsk",
+    "BookIIInt.siteAsk0_spec"
+   ],
+   "in_added_files": {}
+  },
+  {
+   "archive": "archive:sha256:ac1bcd7612b20d1799ab120836e575b0f1958f6adba0ce54f9d4849016cb86dc",
+   "cards": [
+    "fyzwa83q",
+    "gn3wk7ea",
+    "hg3mph3j",
+    "kd77styf",
+    "ybx733mf"
+   ],
+   "citations": 16,
+   "declarations": [
+    "BookIIQ.cross_classification",
+    "BookIIQ.cross_evidence",
+    "BookIIQ.field_eq_split_all",
+    "BookIIQ.no_SF_alls",
+    "BookIIQ.no_SF_incl'",
+    "BookIIQ.no_SF_total'",
+    "BookIIQ.outOf_spec",
+    "BookIIQ.split_backward",
+    "BookIIQ.tAsk_spec",
+    "BookIIQ.tsat_iff",
+    "C10_strong",
+    "Pq_criterion_i",
+    "corrected_criterion_fails",
+    "excl3_downClosed",
+    "no_SF_excl3",
+    "sf_addPair"
+   ],
+   "in_added_files": {}
+  },
+  {
+   "archive": "archive:sha256:bd77e1153b0de594c4dd390c92e6cac35aef98b07a4bc4e08dcf68759e36ab40",
+   "cards": [
+    "r854aczx"
+   ],
+   "citations": 1,
+   "declarations": [
+    "BookIIA.Placed.effective_same"
+   ],
+   "in_added_files": {}
+  }
+ ],
+ "by_name_only": [
+  {
+   "card": "a83cgxg4",
+   "decl": "Choice.Allowance.Example.no_obstruction_family",
+   "status": "pinless_candidates_1"
+  },
+  {
+   "card": "a83cgxg4",
+   "decl": "Choice.Allowance.fillable_iff_splitOnRoute",
+   "status": "pinless_candidates_1"
+  },
+  {
+   "card": "a83cgxg4",
+   "decl": "Choice.Allowance.settleable_union_iff_hits",
+   "status": "pinless_candidates_1"
+  },
+  {
+   "card": "a83cgxg4",
+   "decl": "Choice.TransversalCritique.cantor_no_finite",
+   "status": "pinless_candidates_1"
+  },
+  {
+   "card": "a83cgxg4",
+   "decl": "Choice.TransversalCritique.exists_settleable_iff_sufficient",
+   "status": "pinless_candidates_1"
+  },
+  {
+   "card": "a83cgxg4",
+   "decl": "Choice.TransversalCritique.exists_settleable_union_iff",
+   "status": "pinless_candidates_1"
+  },
+  {
+   "card": "a83cgxg4",
+   "decl": "Choice.TransversalCritique.fin3bool_adaptive_two",
+   "status": "pinless_candidates_1"
+  },
+  {
+   "card": "a83cgxg4",
+   "decl": "Choice.TransversalCritique.four_depth2_not_breaker_transversal",
+   "status": "pinless_candidates_1"
+  },
+  {
+   "card": "a83cgxg4",
+   "decl": "Choice.TransversalCritique.nonempty_response_needed",
+   "status": "pinless_candidates_1"
+  },
+  {
+   "card": "cawjw6e9",
+   "decl": "Choice.Allowance.Example.no_obstruction_family",
+   "status": "pinless_candidates_1"
+  },
+  {
+   "card": "cawjw6e9",
+   "decl": "Choice.TransversalCritique.four_depth2_not_breaker_transversal",
+   "status": "pinless_candidates_1"
+  },
+  {
+   "card": "cawjw6e9",
+   "decl": "Choice.TransversalCritique.gap_depth1_breaker",
+   "status": "pinless_candidates_1"
+  },
+  {
+   "card": "cexby5x7",
+   "decl": "PlacedExists.interval_closed",
+   "status": "pinless_candidates_1"
+  },
+  {
+   "card": "cexby5x7",
+   "decl": "PlacedExists.rule_Fopen",
+   "status": "pinless_candidates_1"
+  },
+  {
+   "card": "cexby5x7",
+   "decl": "PlacedExists.rule_conservative",
+   "status": "pinless_candidates_1"
+  },
+  {
+   "card": "cexby5x7",
+   "decl": "PlacedExists.semanticAnswerRule_eq",
+   "status": "pinless_candidates_1"
+  },
+  {
+   "card": "cqt9msx9",
+   "decl": "Cascade.Research.B1A04.claim_of_nonempty",
+   "status": "pinless_candidates_1"
+  },
+  {
+   "card": "cqt9msx9",
+   "decl": "Cascade.Research.B1A04.const_counterexample",
+   "in_added_files": [
+    "Research/B1A04/DisjointUnion__alt_lab_formal_b1a04_union.lean"
+   ],
+   "status": "pinless_candidates_1"
+  },
+  {
+   "card": "cqt9msx9",
+   "decl": "Cascade.Research.B1A04.empty_counterexample",
+   "in_added_files": [
+    "Research/B1A04/DisjointUnion__alt_lab_formal_b1a04_union.lean"
+   ],
+   "status": "pinless_candidates_1"
+  },
+  {
+   "card": "cqt9msx9",
+   "decl": "Cascade.Research.B1A04.exists_of_union",
+   "status": "pinless_candidates_1"
+  },
+  {
+   "card": "cqt9msx9",
+   "decl": "Cascade.Research.B1A04.split",
+   "status": "pinless_candidates_1"
+  },
+  {
+   "card": "cqt9msx9",
+   "decl": "Cascade.Research.B1A04.union_decides_iff",
+   "status": "pinless_candidates_1"
+  },
+  {
+   "card": "f5znsyn4",
+   "decl": "PlacedExists.naive_converse_false",
+   "status": "pinless_candidates_1"
+  },
+  {
+   "card": "f5znsyn4",
+   "decl": "PlacedExists.nowhere_inadmissible",
+   "status": "pinless_candidates_1"
+  },
+  {
+   "card": "jv9b4jhz",
+   "decl": "CriticPlacement.ans_eff",
+   "status": "pinless_candidates_1"
+  },
+  {
+   "card": "jv9b4jhz",
+   "decl": "CriticPlacement.fsem_eff",
+   "status": "pinless_candidates_1"
+  },
+  {
+   "card": "jv9b4jhz",
+   "decl": "CriticPlacement.possEff_iff",
+   "status": "pinless_candidates_1"
+  },
+  {
+   "card": "jy56nftf",
+   "decl": "B012.AccessWitness.minimal_aObstruction_needs_response",
+   "status": "pinless_candidates_1"
+  },
+  {
+   "card": "jy56nftf",
+   "decl": "B012.AccessWitness.obstruction_not_certificate_under_access",
+   "status": "pinless_candidates_1"
+  },
+  {
+   "card": "jy56nftf",
+   "decl": "B012.AccessWitness.witness_bound_iff",
+   "status": "pinless_candidates_1"
+  },
+  {
+   "card": "jy56nftf",
+   "decl": "B012.AccessWitness.witness_bound_without_kWitnessed",
+   "status": "pinless_candidates_1"
+  },
+  {
+   "card": "km7mdbt4",
+   "decl": "B012.AccessWitness.blocker_minimals_eq",
+   "status": "pinless_candidates_1"
+  },
+  {
+   "card": "km7mdbt4",
+   "decl": "B012.AccessWitness.blocker_minimals_infinite",
+   "status": "pinless_candidates_1"
+  },
+  {
+   "card": "km7mdbt4",
+   "decl": "B012.AccessWitness.minimals_blocker_minimals",
+   "status": "pinless_candidates_1"
+  },
+  {
+   "card": "km7mdbt4",
+   "decl": "B012.UpperBoundary.determinesIn_interval_iff",
+   "status": "pinless_candidates_1"
+  },
+  {
+   "card": "km7mdbt4",
+   "decl": "B012.UpperBoundary.determines_iff",
+   "status": "pinless_candidates_1"
+  },
+  {
+   "card": "m7y89g78",
+   "decl": "Research.Adjacency.adj_semantic",
+   "status": "pinless_candidates_1"
+  },
+  {
+   "card": "m7y89g78",
+   "decl": "Research.Adjacency.adjacency_separation",
+   "status": "pinless_candidates_1"
+  },
+  {
+   "card": "m7y89g78",
+   "decl": "Research.Adjacency.house_run",
+   "status": "pinless_candidates_1"
+  },
+  {
+   "card": "m7y89g78",
+   "decl": "Research.Adjacency.no_org_descent",
+   "status": "pinless_candidates_1"
+  },
+  {
+   "card": "m7y89g78",
+   "decl": "Research.Adjacency.no_org_invariant_rule",
+   "status": "pinless_candidates_1"
+  },
+  {
+   "card": "m7y89g78",
+   "decl": "Research.Adjacency.non_semantic",
+   "status": "pinless_candidates_1"
+  },
+  {
+   "card": "n2c8fh2a",
+   "decl": "ThirdAssemblyRecovery.Landing.base_agrees_iff",
+   "status": "pinless_candidates_1"
+  },
+  {
+   "card": "n3vry7qg",
+   "decl": "CriticPlacement.possPE_iff_of_closed",
+   "status": "pinless_candidates_1"
+  },
+  {
+   "card": "ndm9ca9t",
+   "decl": "UpperSetCertificates.boundary",
+   "status": "pinless_candidates_1"
+  },
+  {
+   "card": "ndm9ca9t",
+   "decl": "UpperSetCertificates.eq_of_agree_on_boundary",
+   "status": "pinless_candidates_1"
+  },
+  {
+   "card": "ndm9ca9t",
+   "decl": "UpperSetCertificates.isUpperSet_diff_minimal",
+   "status": "pinless_candidates_1"
+  },
+  {
+   "card": "ndm9ca9t",
+   "decl": "UpperSetCertificates.isUpperSet_insert_maximal",
+   "status": "pinless_candidates_1"
+  },
+  {
+   "card": "ndm9ca9t",
+   "decl": "UpperSetCertificates.meets_all_iff_compl_not_mem",
+   "status": "pinless_candidates_1"
+  },
+  {
+   "card": "ndm9ca9t",
+   "decl": "UpperSetCertificates.minimalTransversal_iff",
+   "status": "pinless_candidates_1"
+  },
+  {
+   "card": "ndm9ca9t",
+   "decl": "UpperSetCertificates.teaches_iff",
+   "status": "pinless_candidates_1"
+  },
+  {
+   "card": "ndm9ca9t",
+   "decl": "UpperSetCertificates.witness_bound",
+   "status": "pinless_candidates_1"
+  },
+  {
+   "card": "ng8925gt",
+   "decl": "B012.ScopeCollisionR8.every_r8_account_realized",
+   "status": "pinless_candidates_1"
+  },
+  {
+   "card": "ng8925gt",
+   "decl": "B012.UpperBoundary.R\u2088_eq_interval",
+   "status": "pinless_candidates_1"
+  },
+  {
+   "card": "ng8925gt",
+   "decl": "B012.UpperBoundary.determinesIn_R\u2088_iff",
+   "status": "pinless_candidates_1"
+  },
+  {
+   "card": "ng8925gt",
+   "decl": "B012.UpperBoundary.determinesIn_interval_iff",
+   "status": "pinless_candidates_1"
+  },
+  {
+   "card": "ng8925gt",
+   "decl": "B012.UpperBoundary.teaching_R\u2088",
+   "status": "pinless_candidates_1"
+  },
+  {
+   "card": "nvn3r2dv",
+   "decl": "Critic.OpenAttr.Gdry_completes",
+   "status": "pinless_candidates_1"
+  },
+  {
+   "card": "nvn3r2dv",
+   "decl": "Critic.OpenAttr.P_wellDeclared",
+   "status": "pinless_candidates_1"
+  },
+  {
+   "card": "nvn3r2dv",
+   "decl": "Critic.OpenAttr.crossCut_possYes",
+   "status": "pinless_candidates_1"
+  },
+  {
+   "card": "nvn3r2dv",
+   "decl": "Critic.OpenAttr.leakToFurnace_possYes",
+   "status": "pinless_candidates_1"
+  },
+  {
+   "card": "nvn3r2dv",
+   "decl": "Critic.OpenAttr.someLeak_possNo",
+   "status": "pinless_candidates_1"
+  },
+  {
+   "card": "nvn3r2dv",
+   "decl": "Critic.OpenAttr.someLeak_possYes",
+   "status": "pinless_candidates_1"
+  },
+  {
+   "card": "pr7mxg5g",
+   "decl": "CriticPlacement.pe_no_with_none",
+   "status": "pinless_candidates_1"
+  },
+  {
+   "card": "pr7mxg5g",
+   "decl": "CriticPlacement.pe_not_no",
+   "status": "pinless_candidates_1"
+  },
+  {
+   "card": "pr7mxg5g",
+   "decl": "CriticPlacement.pot_no",
+   "status": "pinless_candidates_1"
+  },
+  {
+   "card": "pr7mxg5g",
+   "decl": "PlacedExists.release_Fsome",
+   "status": "pinless_candidates_1"
+  },
+  {
+   "card": "pr7mxg5g",
+   "decl": "PlacedExists.rule_Fsome",
+   "status": "pinless_candidates_1"
+  },
+  {
+   "card": "pr7mxg5g",
+   "decl": "PlacedExists.rule_changes_Fsome",
+   "status": "pinless_candidates_1"
+  },
+  {
+   "card": "r9v9cwcq",
+   "decl": "B012.UpperBoundary.determines_iff",
+   "status": "pinless_candidates_1"
+  },
+  {
+   "card": "r9v9cwcq",
+   "decl": "B012.UpperBoundary.eq_boundary_of_determines_of_ncard_le",
+   "status": "pinless_candidates_1"
+  },
+  {
+   "card": "r9v9cwcq",
+   "decl": "UpperSetCertificates.teaches_iff",
+   "status": "pinless_candidates_1"
+  },
+  {
+   "card": "vxe39a95",
+   "decl": "CriticPlacement.I2_iff",
+   "status": "pinless_candidates_1"
+  },
+  {
+   "card": "vxe39a95",
+   "decl": "CriticPlacement.pe_none_I1",
+   "status": "pinless_candidates_1"
+  },
+  {
+   "card": "vxe39a95",
+   "decl": "CriticPlacement.pot_yes_I1",
+   "status": "pinless_candidates_1"
+  },
+  {
+   "card": "xg6m29aw",
+   "decl": "AfterEveryFiniteHorizon.arbitraryKernel",
+   "status": "pinless_candidates_1"
+  },
+  {
+   "card": "xg6m29aw",
+   "decl": "AfterEveryFiniteHorizon.atLimit",
+   "status": "pinless_candidates_1"
+  },
+  {
+   "card": "xg6m29aw",
+   "decl": "AfterEveryFiniteHorizon.kernel",
+   "status": "pinless_candidates_1"
+  },
+  {
+   "card": "xg6m29aw",
+   "decl": "AfterEveryFiniteHorizon.recover",
+   "status": "pinless_candidates_1"
+  },
+  {
+   "card": "xg6m29aw",
+   "decl": "AfterEveryFiniteHorizon.restart",
+   "status": "pinless_candidates_1"
+  },
+  {
+   "card": "xg6m29aw",
+   "decl": "AfterEveryFiniteHorizon.stages",
+   "status": "pinless_candidates_1"
+  },
+  {
+   "card": "z29bmxvs",
+   "decl": "B012.AccessWitness.minimals_blocker_minimals",
+   "status": "pinless_candidates_1"
+  },
+  {
+   "card": "z29bmxvs",
+   "decl": "B012.UpperBoundary.determines_iff",
+   "status": "pinless_candidates_1"
+  },
+  {
+   "card": "z29bmxvs",
+   "decl": "B012.UpperBoundary.eq_boundary_of_determines_of_ncard_le",
+   "status": "pinless_candidates_1"
+  },
+  {
+   "card": "zw6xmv9q",
+   "decl": "Critic.OpenAttr.bothNaive_impossible",
+   "status": "pinless_candidates_1"
+  },
+  {
+   "card": "hg2ga9g8",
+   "decl": "A009.Settle.BlockSensitivity.Gap.certificate_incomplete",
+   "status": "pinless_candidates_2"
+  },
+  {
+   "card": "hg2ga9g8",
+   "decl": "A009.Settle.BlockSensitivity.Gap.no_blockCert_one",
+   "status": "pinless_candidates_2"
+  },
+  {
+   "card": "hg2ga9g8",
+   "decl": "A009.Settle.BlockSensitivity.not_settleable_of_blockCert",
+   "status": "pinless_candidates_2"
+  },
+  {
+   "card": "hg2ga9g8",
+   "decl": "A009.Settle.BlockSensitivity.not_settleable_of_sensitivity",
+   "status": "pinless_candidates_2"
+  },
+  {
+   "card": "jy56nftf",
+   "decl": "B012.WitnessBound.Inseparable.mono",
+   "status": "pinless_candidates_2"
+  },
+  {
+   "card": "jy56nftf",
+   "decl": "B012.WitnessBound.allBut_aObstruction_iff",
+   "status": "pinless_candidates_2"
+  },
+  {
+   "card": "jy56nftf",
+   "decl": "B012.WitnessBound.allBut_tight",
+   "status": "pinless_candidates_2"
+  },
+  {
+   "card": "jy56nftf",
+   "decl": "B012.WitnessBound.exists_small_aObstruction",
+   "status": "pinless_candidates_2"
+  },
+  {
+   "card": "jy56nftf",
+   "decl": "B012.WitnessBound.exists_small_aObstruction'",
+   "status": "pinless_candidates_2"
+  },
+  {
+   "card": "jy56nftf",
+   "decl": "B012.WitnessBound.exists_small_certificate",
+   "status": "pinless_candidates_2"
+  },
+  {
+   "card": "jy56nftf",
+   "decl": "B012.WitnessBound.isObstruction_iff_mem_minimals_compl",
+   "status": "pinless_candidates_2"
+  },
+  {
+   "card": "jy56nftf",
+   "decl": "B012.WitnessBound.minimal_aObstruction_iff",
+   "status": "pinless_candidates_2"
+  },
+  {
+   "card": "jy56nftf",
+   "decl": "B012.WitnessBound.witness_bound_needs_response",
+   "status": "pinless_candidates_2"
+  },
+  {
+   "card": "km7mdbt4",
+   "decl": "B012.WitnessBound.determines_mentionSome_iff",
+   "status": "pinless_candidates_2"
+  },
+  {
+   "card": "fr7aqp5t",
+   "decl": "Reference.admissibleA_appendLaws_iff",
+   "status": "vendored_only"
+  },
+  {
+   "card": "fr7aqp5t",
+   "decl": "Reference.fsemA_local",
+   "status": "vendored_only"
+  },
+  {
+   "card": "fr7aqp5t",
+   "decl": "Reference.unreferred_invisibleA",
+   "status": "vendored_only"
+  },
+  {
+   "card": "s6wrv7zb",
+   "decl": "Reference.callsBelow",
+   "status": "vendored_only"
+  }
+ ],
+ "citations": {
+  "by_status": {
+   "adopted": 1377,
+   "archive": 39,
+   "exp_decl_not_found_in_file": 11,
+   "exp_ok": 5621,
+   "exp_ok_suffix": 10,
+   "exp_unresolved_path": 16,
+   "not_found_anywhere": 4,
+   "pinless_candidates_1": 85,
+   "pinless_candidates_2": 14,
+   "vendored_only": 4,
+   "workspace_only": 251
+  },
+  "total": 7432
+ },
+ "experimental_index": {
+  "build": "1.0.1+lean4.36.0",
+  "failures": [
+   {
+    "error": "The expression\\n ho\\nhas type `?m.87.1 o` which does not have the necessary form.\",\"endPos\":{\"column\":87,\"line\":57},\"fileName\":\"/tmp/research-lean-6gre448z/Recovery.lean\",\"isSilent\":false,\"keepFullRange\":false,\"kind\":\"lean.invalidField._namedError\",\"pos\":{\"column\":25,\"line\":57},\"severity\":\"error\"}",
+    "excluded_group": null,
+    "local_build": "ok",
+    "path": "COMMISSIONS/B3-A11/recovery/Recovery.lean",
+    "refused_by_path": false,
+    "same_version_as_tree": false,
+    "source": "exp:1318e4debfa73ccc7a070aeebe5d008fa3d83953",
+    "state": "not_compiled",
+    "tree_path": "COMMISSIONS/B3-A11/recovery/Recovery.lean"
+   },
+   {
+    "error": "tead\\n\\nHint: Replace the deprecated name:\\n i\u0335f\u0335_\u0335t\u0335r\u0335u\u0335e\u0335i\u0332t\u0332e\u0332_\u0332t\u0332r\u0332u\u0332e\u0332\",\"endPos\":{\"column\":33,\"line\":195},\"fileName\":\"/tmp/research-lean-a463v3f7/Justification.lean\",\"isSilent\":false,\"keepFullRange\":false,\"kind\":\"Lean.Linter.deprecatedAttr\",\"pos\":{\"column\":26,\"line\":195},\"severity\":\"warning\"}",
+    "excluded_group": null,
+    "local_build": "failed",
+    "local_first_error": "Invalid projection: Projection operates on types of the form `C ...` where C is a constant. The expression hu has type `?m.85.1 u` which does not have the necessary form.",
+    "path": "COMMISSIONS/B3-A10/histories/Justification.lean",
+    "refused_by_path": false,
+    "same_version_as_tree": true,
+    "source": "exp:166b6d6fe010d55a2608a99d45c5cd3b2bdd877b",
+    "state": "not_compiled",
+    "tree_path": "COMMISSIONS/B3-A10/histories/Justification.lean"
+   },
+   {
+    "error": "to research Lean and Python (COMMISSIONS/, RECOVERIES/, Research/, Critic*/, Formal*/, Lab*/ and root modules), commission review, brief and verification files, earlier-register records (RESEARCH/records/, RESEARCH/gen9-recovery/records/), and SQL experiments (Research/SQL/<name>/\u2026, .json and .sql)",
+    "excluded_group": "sources/",
+    "path": "sources/BookIII-preparation/lean/BookIII/State/Accounts.lean",
+    "refused_by_path": true,
+    "source": "exp:166b6d6fe010d55a2608a99d45c5cd3b2bdd877b",
+    "state": "not_compiled",
+    "tree_path": null
+   },
+   {
+    "error": "to research Lean and Python (COMMISSIONS/, RECOVERIES/, Research/, Critic*/, Formal*/, Lab*/ and root modules), commission review, brief and verification files, earlier-register records (RESEARCH/records/, RESEARCH/gen9-recovery/records/), and SQL experiments (Research/SQL/<name>/\u2026, .json and .sql)",
+    "excluded_group": "sources/",
+    "path": "sources/BookIII-preparation/lean/BookIII/State/Stages.lean",
+    "refused_by_path": true,
+    "source": "exp:166b6d6fe010d55a2608a99d45c5cd3b2bdd877b",
+    "state": "not_compiled",
+    "tree_path": null
+   },
+   {
+    "error": "to research Lean and Python (COMMISSIONS/, RECOVERIES/, Research/, Critic*/, Formal*/, Lab*/ and root modules), commission review, brief and verification files, earlier-register records (RESEARCH/records/, RESEARCH/gen9-recovery/records/), and SQL experiments (Research/SQL/<name>/\u2026, .json and .sql)",
+    "excluded_group": "ce22/",
+    "path": "ce22/JointAsk.lean",
+    "refused_by_path": true,
+    "source": "exp:19a1ab5053b20a0897325344a9bca2cd97e0034b",
+    "state": "not_compiled",
+    "tree_path": null
+   },
+   {
+    "error": "to research Lean and Python (COMMISSIONS/, RECOVERIES/, Research/, Critic*/, Formal*/, Lab*/ and root modules), commission review, brief and verification files, earlier-register records (RESEARCH/records/, RESEARCH/gen9-recovery/records/), and SQL experiments (Research/SQL/<name>/\u2026, .json and .sql)",
+    "excluded_group": null,
+    "local_build": "ok",
+    "path": "RESEARCH/gen9-coverage/lean/Gen9Coverage/ChangeDescent.lean",
+    "refused_by_path": true,
+    "same_version_as_tree": true,
+    "source": "exp:1c8cc4acdbfe6d76b01153f3d2d5f59a92554c7d",
+    "state": "not_compiled",
+    "tree_path": "RECOVERIES/gen9-coverage/lean/Gen9Coverage/ChangeDescent.lean"
+   },
+   {
+    "error": "to research Lean and Python (COMMISSIONS/, RECOVERIES/, Research/, Critic*/, Formal*/, Lab*/ and root modules), commission review, brief and verification files, earlier-register records (RESEARCH/records/, RESEARCH/gen9-recovery/records/), and SQL experiments (Research/SQL/<name>/\u2026, .json and .sql)",
+    "excluded_group": null,
+    "local_build": "ok",
+    "path": "RESEARCH/gen9-coverage/lean/Gen9Coverage/Concerns.lean",
+    "refused_by_path": true,
+    "same_version_as_tree": true,
+    "source": "exp:1c8cc4acdbfe6d76b01153f3d2d5f59a92554c7d",
+    "state": "not_compiled",
+    "tree_path": "RECOVERIES/gen9-coverage/lean/Gen9Coverage/Concerns.lean"
+   },
+   {
+    "error": "to research Lean and Python (COMMISSIONS/, RECOVERIES/, Research/, Critic*/, Formal*/, Lab*/ and root modules), commission review, brief and verification files, earlier-register records (RESEARCH/records/, RESEARCH/gen9-recovery/records/), and SQL experiments (Research/SQL/<name>/\u2026, .json and .sql)",
+    "excluded_group": null,
+    "local_build": "ok",
+    "path": "RESEARCH/gen9-coverage/lean/Gen9Coverage/JointBearing.lean",
+    "refused_by_path": true,
+    "same_version_as_tree": true,
+    "source": "exp:1c8cc4acdbfe6d76b01153f3d2d5f59a92554c7d",
+    "state": "not_compiled",
+    "tree_path": "RECOVERIES/gen9-coverage/lean/Gen9Coverage/JointBearing.lean"
+   },
+   {
+    "error": "to research Lean and Python (COMMISSIONS/, RECOVERIES/, Research/, Critic*/, Formal*/, Lab*/ and root modules), commission review, brief and verification files, earlier-register records (RESEARCH/records/, RESEARCH/gen9-recovery/records/), and SQL experiments (Research/SQL/<name>/\u2026, .json and .sql)",
+    "excluded_group": null,
+    "local_build": "ok",
+    "path": "RESEARCH/gen9-coverage/lean/Gen9Coverage/KindsOfChange.lean",
+    "refused_by_path": true,
+    "same_version_as_tree": true,
+    "source": "exp:1c8cc4acdbfe6d76b01153f3d2d5f59a92554c7d",
+    "state": "not_compiled",
+    "tree_path": "RECOVERIES/gen9-coverage/lean/Gen9Coverage/KindsOfChange.lean"
+   },
+   {
+    "error": "to research Lean and Python (COMMISSIONS/, RECOVERIES/, Research/, Critic*/, Formal*/, Lab*/ and root modules), commission review, brief and verification files, earlier-register records (RESEARCH/records/, RESEARCH/gen9-recovery/records/), and SQL experiments (Research/SQL/<name>/\u2026, .json and .sql)",
+    "excluded_group": null,
+    "local_build": "ok",
+    "path": "RESEARCH/gen9-coverage/lean/Gen9Coverage/ObservationCoverage.lean",
+    "refused_by_path": true,
+    "same_version_as_tree": true,
+    "source": "exp:1c8cc4acdbfe6d76b01153f3d2d5f59a92554c7d",
+    "state": "not_compiled",
+    "tree_path": "RECOVERIES/gen9-coverage/lean/Gen9Coverage/ObservationCoverage.lean"
+   },
+   {
+    "error": "to research Lean and Python (COMMISSIONS/, RECOVERIES/, Research/, Critic*/, Formal*/, Lab*/ and root modules), commission review, brief and verification files, earlier-register records (RESEARCH/records/, RESEARCH/gen9-recovery/records/), and SQL experiments (Research/SQL/<name>/\u2026, .json and .sql)",
+    "excluded_group": null,
+    "local_build": "ok",
+    "path": "RESEARCH/gen9-coverage/lean/Gen9Coverage/Quantities.lean",
+    "refused_by_path": true,
+    "same_version_as_tree": true,
+    "source": "exp:1c8cc4acdbfe6d76b01153f3d2d5f59a92554c7d",
+    "state": "not_compiled",
+    "tree_path": "RECOVERIES/gen9-coverage/lean/Gen9Coverage/Quantities.lean"
+   },
+   {
+    "error": "to research Lean and Python (COMMISSIONS/, RECOVERIES/, Research/, Critic*/, Formal*/, Lab*/ and root modules), commission review, brief and verification files, earlier-register records (RESEARCH/records/, RESEARCH/gen9-recovery/records/), and SQL experiments (Research/SQL/<name>/\u2026, .json and .sql)",
+    "excluded_group": null,
+    "local_build": "ok",
+    "path": "RESEARCH/gen9-coverage/lean/Gen9Coverage/RegisterExpansion.lean",
+    "refused_by_path": true,
+    "same_version_as_tree": true,
+    "source": "exp:1c8cc4acdbfe6d76b01153f3d2d5f59a92554c7d",
+    "state": "not_compiled",
+    "tree_path": "RECOVERIES/gen9-coverage/lean/Gen9Coverage/RegisterExpansion.lean"
+   },
+   {
+    "error": "to research Lean and Python (COMMISSIONS/, RECOVERIES/, Research/, Critic*/, Formal*/, Lab*/ and root modules), commission review, brief and verification files, earlier-register records (RESEARCH/records/, RESEARCH/gen9-recovery/records/), and SQL experiments (Research/SQL/<name>/\u2026, .json and .sql)",
+    "excluded_group": null,
+    "local_build": "ok",
+    "path": "RESEARCH/gen9-coverage/lean/Gen9Coverage/TestContract.lean",
+    "refused_by_path": true,
+    "same_version_as_tree": true,
+    "source": "exp:1c8cc4acdbfe6d76b01153f3d2d5f59a92554c7d",
+    "state": "not_compiled",
+    "tree_path": "RECOVERIES/gen9-coverage/lean/Gen9Coverage/TestContract.lean"
+   },
+   {
+    "error": "to research Lean and Python (COMMISSIONS/, RECOVERIES/, Research/, Critic*/, Formal*/, Lab*/ and root modules), commission review, brief and verification files, earlier-register records (RESEARCH/records/, RESEARCH/gen9-recovery/records/), and SQL experiments (Research/SQL/<name>/\u2026, .json and .sql)",
+    "excluded_group": null,
+    "local_build": "ok",
+    "path": "RESEARCH/gen9-coverage/lean/Gen9Coverage/Withdrawal.lean",
+    "refused_by_path": true,
+    "same_version_as_tree": true,
+    "source": "exp:1c8cc4acdbfe6d76b01153f3d2d5f59a92554c7d",
+    "state": "not_compiled",
+    "tree_path": "RECOVERIES/gen9-coverage/lean/Gen9Coverage/Withdrawal.lean"
+   },
+   {
+    "error": "to research Lean and Python (COMMISSIONS/, RECOVERIES/, Research/, Critic*/, Formal*/, Lab*/ and root modules), commission review, brief and verification files, earlier-register records (RESEARCH/records/, RESEARCH/gen9-recovery/records/), and SQL experiments (Research/SQL/<name>/\u2026, .json and .sql)",
+    "excluded_group": "ce22/",
+    "path": "ce22/Common.lean",
+    "refused_by_path": true,
+    "source": "exp:21704a060fd5d6a6fdc4bc428a08bf2044dbbddc",
+    "state": "not_compiled",
+    "tree_path": null
+   },
+   {
+    "error": "to research Lean and Python (COMMISSIONS/, RECOVERIES/, Research/, Critic*/, Formal*/, Lab*/ and root modules), commission review, brief and verification files, earlier-register records (RESEARCH/records/, RESEARCH/gen9-recovery/records/), and SQL experiments (Research/SQL/<name>/\u2026, .json and .sql)",
+    "excluded_group": null,
+    "local_build": "ok",
+    "path": "RESEARCH/B052/CommonQuestion.lean",
+    "refused_by_path": true,
+    "same_version_as_tree": true,
+    "source": "exp:25d7da9a0191f668896ee7e033923494eaa44b5f",
+    "state": "not_compiled",
+    "tree_path": "RECOVERIES/B052/CommonQuestion.lean"
+   },
+   {
+    "error": "to research Lean and Python (COMMISSIONS/, RECOVERIES/, Research/, Critic*/, Formal*/, Lab*/ and root modules), commission review, brief and verification files, earlier-register records (RESEARCH/records/, RESEARCH/gen9-recovery/records/), and SQL experiments (Research/SQL/<name>/\u2026, .json and .sql)",
+    "excluded_group": "ce22/",
+    "path": "ce22/CommonCut.lean",
+    "refused_by_path": true,
+    "source": "exp:31ce615c3f1771956f969ccfb255007486d8769a",
+    "state": "not_compiled",
+    "tree_path": null
+   },
+   {
+    "error": "to research Lean and Python (COMMISSIONS/, RECOVERIES/, Research/, Critic*/, Formal*/, Lab*/ and root modules), commission review, brief and verification files, earlier-register records (RESEARCH/records/, RESEARCH/gen9-recovery/records/), and SQL experiments (Research/SQL/<name>/\u2026, .json and .sql)",
+    "excluded_group": "ce22/",
+    "path": "ce22/ReleaseBridges.lean",
+    "refused_by_path": true,
+    "source": "exp:37c3877afce7b1405311a6b34f9c437eac1bedb2",
+    "state": "not_compiled",
+    "tree_path": null
+   },
+   {
+    "error": "to research Lean and Python (COMMISSIONS/, RECOVERIES/, Research/, Critic*/, Formal*/, Lab*/ and root modules), commission review, brief and verification files, earlier-register records (RESEARCH/records/, RESEARCH/gen9-recovery/records/), and SQL experiments (Research/SQL/<name>/\u2026, .json and .sql)",
+    "excluded_group": "ce22/",
+    "path": "ce22/ChainHyp.lean",
+    "refused_by_path": true,
+    "source": "exp:387aab31946bba7ce71be80f45ced22206c6b656",
+    "state": "not_compiled",
+    "tree_path": null
+   },
+   {
+    "error": "to research Lean and Python (COMMISSIONS/, RECOVERIES/, Research/, Critic*/, Formal*/, Lab*/ and root modules), commission review, brief and verification files, earlier-register records (RESEARCH/records/, RESEARCH/gen9-recovery/records/), and SQL experiments (Research/SQL/<name>/\u2026, .json and .sql)",
+    "excluded_group": "ce22/",
+    "path": "ce22/CutJoin.lean",
+    "refused_by_path": true,
+    "source": "exp:4313c144af8e9ce4db19081bf83522b872ccc320",
+    "state": "not_compiled",
+    "tree_path": null
+   },
+   {
+    "error": "to research Lean and Python (COMMISSIONS/, RECOVERIES/, Research/, Critic*/, Formal*/, Lab*/ and root modules), commission review, brief and verification files, earlier-register records (RESEARCH/records/, RESEARCH/gen9-recovery/records/), and SQL experiments (Research/SQL/<name>/\u2026, .json and .sql)",
+    "excluded_group": "ce22/",
+    "path": "ce22/JointAsk.lean",
+    "refused_by_path": true,
+    "source": "exp:57689d42eb8f2a8722b67d50c97295975b0b7bea",
+    "state": "not_compiled",
+    "tree_path": null
+   },
+   {
+    "error": "to research Lean and Python (COMMISSIONS/, RECOVERIES/, Research/, Critic*/, Formal*/, Lab*/ and root modules), commission review, brief and verification files, earlier-register records (RESEARCH/records/, RESEARCH/gen9-recovery/records/), and SQL experiments (Research/SQL/<name>/\u2026, .json and .sql)",
+    "excluded_group": "ce22/",
+    "path": "ce22/ChainSound.lean",
+    "refused_by_path": true,
+    "source": "exp:5f6ebadef06546472be58728237f7d737ac62114",
+    "state": "not_compiled",
+    "tree_path": null
+   },
+   {
+    "error": "ble' because it depends on 'Set.decidableEq', which is 'noncomputable'\",\"endPos\":{\"column\":5,\"line\":204},\"fileName\":\"/tmp/research-lean-68n4qezl/Attachment.lean\",\"isSilent\":false,\"keepFullRange\":false,\"kind\":\"lean.dependsOnNoncomputable._namedError\",\"pos\":{\"column\":4,\"line\":204},\"severity\":\"error\"}",
+    "excluded_group": null,
+    "local_build": "failed",
+    "local_first_error": "failed to compile definition, consider marking it as 'noncomputable' because it depends on 'Set.decidableEq', which is 'noncomputable'",
+    "path": "COMMISSIONS/B3-A12/attachment/Attachment.lean",
+    "refused_by_path": false,
+    "same_version_as_tree": true,
+    "source": "exp:63fcec7a8a839ea02992378a6926aa83a9ddda19",
+    "state": "not_compiled",
+    "tree_path": "COMMISSIONS/B3-A12/attachment/Attachment.lean"
+   },
+   {
+    "error": "pends on 'Set.decidableEq', which is 'noncomputable'\",\"endPos\":{\"column\":5,\"line\":204},\"fileName\":\"/tmp/research-lean-1lm8mve_/B3-A12/attachment/Attachment.lean\",\"isSilent\":false,\"keepFullRange\":false,\"kind\":\"lean.dependsOnNoncomputable._namedError\",\"pos\":{\"column\":4,\"line\":204},\"severity\":\"error\"}",
+    "excluded_group": null,
+    "local_build": "blocked",
+    "path": "COMMISSIONS/B3-A12/attachment/Modes.lean",
+    "refused_by_path": false,
+    "same_version_as_tree": true,
+    "source": "exp:63fcec7a8a839ea02992378a6926aa83a9ddda19",
+    "state": "not_compiled",
+    "tree_path": "COMMISSIONS/B3-A12/attachment/Modes.lean"
+   },
+   {
+    "error": ": This notation can only be used when the expected type is an inductive type with a single constructor\",\"endPos\":{\"column\":50,\"line\":378},\"fileName\":\"/tmp/research-lean-2_dq8o5m/Core.lean\",\"isSilent\":false,\"keepFullRange\":false,\"kind\":\"[anonymous]\",\"pos\":{\"column\":41,\"line\":378},\"severity\":\"error\"}",
+    "excluded_group": null,
+    "local_build": "ok",
+    "path": "Research/Representatives/Core.lean",
+    "refused_by_path": false,
+    "same_version_as_tree": false,
+    "source": "exp:678d5f84360c6936ef13a8d612324d73a0272c05",
+    "state": "not_compiled",
+    "tree_path": "Research/Representatives/Core.lean"
+   },
+   {
+    "error": "be used when the expected type is an inductive type with a single constructor\",\"endPos\":{\"column\":50,\"line\":378},\"fileName\":\"/tmp/research-lean-dg7ms7lt/Research/Representatives/Core.lean\",\"isSilent\":false,\"keepFullRange\":false,\"kind\":\"[anonymous]\",\"pos\":{\"column\":41,\"line\":378},\"severity\":\"error\"}",
+    "excluded_group": null,
+    "local_build": "ok",
+    "path": "Research/Representatives/DisjointUnion.lean",
+    "refused_by_path": false,
+    "same_version_as_tree": true,
+    "source": "exp:678d5f84360c6936ef13a8d612324d73a0272c05",
+    "state": "not_compiled",
+    "tree_path": "Research/Representatives/DisjointUnion.lean"
+   },
+   {
+    "error": "be used when the expected type is an inductive type with a single constructor\",\"endPos\":{\"column\":50,\"line\":378},\"fileName\":\"/tmp/research-lean-5sb5egb8/Research/Representatives/Core.lean\",\"isSilent\":false,\"keepFullRange\":false,\"kind\":\"[anonymous]\",\"pos\":{\"column\":41,\"line\":378},\"severity\":\"error\"}",
+    "excluded_group": null,
+    "local_build": "ok",
+    "path": "Research/Representatives/Examples.lean",
+    "refused_by_path": false,
+    "same_version_as_tree": true,
+    "source": "exp:678d5f84360c6936ef13a8d612324d73a0272c05",
+    "state": "not_compiled",
+    "tree_path": "Research/Representatives/Examples.lean"
+   },
+   {
+    "error": "be used when the expected type is an inductive type with a single constructor\",\"endPos\":{\"column\":50,\"line\":378},\"fileName\":\"/tmp/research-lean-stas2vmg/Research/Representatives/Core.lean\",\"isSilent\":false,\"keepFullRange\":false,\"kind\":\"[anonymous]\",\"pos\":{\"column\":41,\"line\":378},\"severity\":\"error\"}",
+    "excluded_group": null,
+    "local_build": "ok",
+    "path": "Research/Representatives/Pooling.lean",
+    "refused_by_path": false,
+    "same_version_as_tree": false,
+    "source": "exp:678d5f84360c6936ef13a8d612324d73a0272c05",
+    "state": "not_compiled",
+    "tree_path": "Research/Representatives/Pooling.lean"
+   },
+   {
+    "error": "hains/leanprover--lean4---v4.36.0/lib/lean\\n/srv/cascade/shared/elan/toolchains/leanprover--lean4---v4.36.0/lib/lean\",\"endPos\":null,\"fileName\":\"/tmp/research-lean-a6y5sfrv/TokenCapacity.lean\",\"isSilent\":false,\"keepFullRange\":false,\"kind\":\"[anonymous]\",\"pos\":{\"column\":0,\"line\":1},\"severity\":\"error\"}",
+    "excluded_group": null,
+    "local_build": "failed",
+    "local_first_error": "unknown module prefix 'Identity' No directory 'Identity' or file 'Identity.olean' in the search path entries: /root/.cascade/consolidation/build /root/.cascade/lab-work/foundations/1.0.1-385de38018e0bcf0/NATIVE/LEAN/.lake/packages/Cli/.lake/build/lib/lean /root/.cascade/lab-work/foundations/1.0.1-38",
+    "path": "COMMISSIONS/CE-02/preserved/a03-recovery/COMMISSIONS/B3-A03/recovery/TokenCapacity.lean",
+    "refused_by_path": false,
+    "same_version_as_tree": true,
+    "source": "exp:68ba62871264b2ae556c28d8aef26917d633a5ca",
+    "state": "not_compiled",
+    "tree_path": "COMMISSIONS/CE-02/preserved/a03-recovery/COMMISSIONS/B3-A03/recovery/TokenCapacity.lean"
+   },
+   {
+    "error": "leanprover--lean4---v4.36.0/lib/lean\\n/srv/cascade/shared/elan/toolchains/leanprover--lean4---v4.36.0/lib/lean\",\"endPos\":null,\"fileName\":\"/tmp/research-lean-g_t93q9_/RecoveryComplements.lean\",\"isSilent\":false,\"keepFullRange\":false,\"kind\":\"[anonymous]\",\"pos\":{\"column\":0,\"line\":1},\"severity\":\"error\"}",
+    "excluded_group": null,
+    "local_build": "failed",
+    "local_first_error": "unknown module prefix 'Records' No directory 'Records' or file 'Records.olean' in the search path entries: /root/.cascade/consolidation/build /root/.cascade/lab-work/foundations/1.0.1-385de38018e0bcf0/NATIVE/LEAN/.lake/packages/Cli/.lake/build/lib/lean /root/.cascade/lab-work/foundations/1.0.1-385de",
+    "path": "COMMISSIONS/CE-02/preserved/a10-resume/COMMISSIONS/B3-A10/histories/RecoveryComplements.lean",
+    "refused_by_path": false,
+    "same_version_as_tree": true,
+    "source": "exp:68ba62871264b2ae556c28d8aef26917d633a5ca",
+    "state": "not_compiled",
+    "tree_path": "COMMISSIONS/CE-02/preserved/a10-resume/COMMISSIONS/B3-A10/histories/RecoveryComplements.lean"
+   },
+   {
+    "error": "The expression\\n ho\\nhas type `?m.87.1 o` which does not have the necessary form.\",\"endPos\":{\"column\":87,\"line\":57},\"fileName\":\"/tmp/research-lean-h_8y9hpd/Recovery.lean\",\"isSilent\":false,\"keepFullRange\":false,\"kind\":\"lean.invalidField._namedError\",\"pos\":{\"column\":25,\"line\":57},\"severity\":\"error\"}",
+    "excluded_group": null,
+    "local_build": "failed",
+    "local_first_error": "Ambiguous term Disjoint Possible interpretations: _root_.Disjoint In Face : Prop B3A11.Interfaces.Disjoint In Face : Prop",
+    "path": "COMMISSIONS/CE-02/preserved/a11-recovery-b3/COMMISSIONS/B3-A11/recovery/Recovery.lean",
+    "refused_by_path": false,
+    "same_version_as_tree": true,
+    "source": "exp:68ba62871264b2ae556c28d8aef26917d633a5ca",
+    "state": "not_compiled",
+    "tree_path": "COMMISSIONS/CE-02/preserved/a11-recovery-b3/COMMISSIONS/B3-A11/recovery/Recovery.lean"
+   },
+   {
+    "error": "n/toolchains/leanprover--lean4---v4.36.0/lib/lean\\n/srv/cascade/shared/elan/toolchains/leanprover--lean4---v4.36.0/lib/lean\",\"endPos\":null,\"fileName\":\"/tmp/research-lean-wsz13xbq/Critic.lean\",\"isSilent\":false,\"keepFullRange\":false,\"kind\":\"[anonymous]\",\"pos\":{\"column\":0,\"line\":1},\"severity\":\"error\"}",
+    "excluded_group": null,
+    "local_build": "failed",
+    "local_first_error": "unknown module prefix 'CascadeCompanion' No directory 'CascadeCompanion' or file 'CascadeCompanion.olean' in the search path entries: /root/.cascade/consolidation/build /root/.cascade/lab-work/foundations/1.0.1-385de38018e0bcf0/NATIVE/LEAN/.lake/packages/Cli/.lake/build/lib/lean /root/.cascade/lab-w",
+    "path": "COMMISSIONS/CE-02/preserved/critic-lib-p01/COMMISSIONS/LIB-P01/bridge/CascadeBridge/Critic.lean",
+    "refused_by_path": false,
+    "same_version_as_tree": true,
+    "source": "exp:68ba62871264b2ae556c28d8aef26917d633a5ca",
+    "state": "not_compiled",
+    "tree_path": "COMMISSIONS/CE-02/preserved/critic-lib-p01/COMMISSIONS/LIB-P01/bridge/CascadeBridge/Critic.lean"
+   },
+   {
+    "error": "hains/leanprover--lean4---v4.36.0/lib/lean\\n/srv/cascade/shared/elan/toolchains/leanprover--lean4---v4.36.0/lib/lean\",\"endPos\":null,\"fileName\":\"/tmp/research-lean-dloq4vi7/Critic2Checks.lean\",\"isSilent\":false,\"keepFullRange\":false,\"kind\":\"[anonymous]\",\"pos\":{\"column\":0,\"line\":1},\"severity\":\"error\"}",
+    "excluded_group": null,
+    "local_build": "failed",
+    "local_first_error": "unknown module prefix 'CascadeCompanion' No directory 'CascadeCompanion' or file 'CascadeCompanion.olean' in the search path entries: /root/.cascade/consolidation/build /root/.cascade/lab-work/foundations/1.0.1-385de38018e0bcf0/NATIVE/LEAN/.lake/packages/Cli/.lake/build/lib/lean /root/.cascade/lab-w",
+    "path": "COMMISSIONS/CE-02/preserved/critic2-frm0001/COMMISSIONS/LIB-P01/CascadeCompanion/Critic2Checks.lean",
+    "refused_by_path": false,
+    "same_version_as_tree": true,
+    "source": "exp:68ba62871264b2ae556c28d8aef26917d633a5ca",
+    "state": "not_compiled",
+    "tree_path": "COMMISSIONS/CE-02/preserved/critic2-frm0001/COMMISSIONS/LIB-P01/CascadeCompanion/Critic2Checks.lean"
+   },
+   {
+    "error": "e inspected with the `set_option trace.Meta.synthInstance true` command.\",\"endPos\":{\"column\":62,\"line\":63},\"fileName\":\"/tmp/research-lean-lvn_iuyf/LexProbeA04.lean\",\"isSilent\":false,\"keepFullRange\":false,\"kind\":\"lean.synthInstanceFailed._namedError\",\"pos\":{\"column\":61,\"line\":63},\"severity\":\"error\"}",
+    "excluded_group": null,
+    "local_build": "failed",
+    "local_first_error": "failed to synthesize instance of type class OfNat (Fin OrgOcc.n) 3 numerals are polymorphic in Lean, but the numeral `3` cannot be used in a context where the expected type is Fin OrgOcc.n due to the absence of the instance above Hint: Type class instance resolution failures can be inspected with th",
+    "path": "COMMISSIONS/CE-02/preserved/lex-a04/scratch/lex/LexProbeA04.lean",
+    "refused_by_path": false,
+    "same_version_as_tree": true,
+    "source": "exp:68ba62871264b2ae556c28d8aef26917d633a5ca",
+    "state": "not_compiled",
+    "tree_path": "COMMISSIONS/CE-02/preserved/lex-a04/scratch/lex/LexProbeA04.lean"
+   },
+   {
+    "error": "to research Lean and Python (COMMISSIONS/, RECOVERIES/, Research/, Critic*/, Formal*/, Lab*/ and root modules), commission review, brief and verification files, earlier-register records (RESEARCH/records/, RESEARCH/gen9-recovery/records/), and SQL experiments (Research/SQL/<name>/\u2026, .json and .sql)",
+    "excluded_group": "ce22/",
+    "path": "ce22/RunSound.lean",
+    "refused_by_path": true,
+    "source": "exp:695419fa2a396d024f16f778f11a446cd4fa9c19",
+    "state": "not_compiled",
+    "tree_path": null
+   },
+   {
+    "error": "to research Lean and Python (COMMISSIONS/, RECOVERIES/, Research/, Critic*/, Formal*/, Lab*/ and root modules), commission review, brief and verification files, earlier-register records (RESEARCH/records/, RESEARCH/gen9-recovery/records/), and SQL experiments (Research/SQL/<name>/\u2026, .json and .sql)",
+    "excluded_group": null,
+    "local_build": "ok",
+    "path": "RESEARCH/SecondAssemblyRecovery/SecondAssemblyCells.lean",
+    "refused_by_path": true,
+    "same_version_as_tree": true,
+    "source": "exp:7290b9d08261b05f405789bf45406fba0b2107fa",
+    "state": "not_compiled",
+    "tree_path": "RECOVERIES/SecondAssemblyRecovery/SecondAssemblyCells.lean"
+   },
+   {
+    "error": "to research Lean and Python (COMMISSIONS/, RECOVERIES/, Research/, Critic*/, Formal*/, Lab*/ and root modules), commission review, brief and verification files, earlier-register records (RESEARCH/records/, RESEARCH/gen9-recovery/records/), and SQL experiments (Research/SQL/<name>/\u2026, .json and .sql)",
+    "excluded_group": null,
+    "local_build": "ok",
+    "path": "RESEARCH/SecondAssemblyRecovery/SecondAssemblyPremises.lean",
+    "refused_by_path": true,
+    "same_version_as_tree": true,
+    "source": "exp:7290b9d08261b05f405789bf45406fba0b2107fa",
+    "state": "not_compiled",
+    "tree_path": "RECOVERIES/SecondAssemblyRecovery/SecondAssemblyPremises.lean"
+   },
+   {
+    "error": "to research Lean and Python (COMMISSIONS/, RECOVERIES/, Research/, Critic*/, Formal*/, Lab*/ and root modules), commission review, brief and verification files, earlier-register records (RESEARCH/records/, RESEARCH/gen9-recovery/records/), and SQL experiments (Research/SQL/<name>/\u2026, .json and .sql)",
+    "excluded_group": "ce22/",
+    "path": "ce22/architect/WhichLight.lean",
+    "refused_by_path": true,
+    "source": "exp:78151dba6e68f8881f8a10eb55df1e2a01fa9578",
+    "state": "not_compiled",
+    "tree_path": null
+   },
+   {
+    "error": "can only be used when the expected type is an inductive type with a single constructor\",\"endPos\":{\"column\":55,\"line\":133},\"fileName\":\"/tmp/research-lean-44evgaic/TransversalCritique.lean\",\"isSilent\":false,\"keepFullRange\":false,\"kind\":\"[anonymous]\",\"pos\":{\"column\":30,\"line\":133},\"severity\":\"error\"}",
+    "excluded_group": null,
+    "local_build": "ok",
+    "path": "Research/Choice/TransversalCritique.lean",
+    "refused_by_path": false,
+    "same_version_as_tree": false,
+    "source": "exp:79019e1d7be2541ed2071d5080c04e884e091cd6",
+    "state": "not_compiled",
+    "tree_path": "Research/Choice/TransversalCritique.lean"
+   },
+   {
+    "error": "to research Lean and Python (COMMISSIONS/, RECOVERIES/, Research/, Critic*/, Formal*/, Lab*/ and root modules), commission review, brief and verification files, earlier-register records (RESEARCH/records/, RESEARCH/gen9-recovery/records/), and SQL experiments (Research/SQL/<name>/\u2026, .json and .sql)",
+    "excluded_group": null,
+    "local_build": "ok",
+    "path": "RESEARCH/RelevancePilot/CompareRoutes.lean",
+    "refused_by_path": true,
+    "same_version_as_tree": true,
+    "source": "exp:7b4efa5960bb6d1e8694b32171da58791485f9aa",
+    "state": "not_compiled",
+    "tree_path": "RECOVERIES/RelevancePilot/CompareRoutes.lean"
+   },
+   {
+    "error": "to research Lean and Python (COMMISSIONS/, RECOVERIES/, Research/, Critic*/, Formal*/, Lab*/ and root modules), commission review, brief and verification files, earlier-register records (RESEARCH/records/, RESEARCH/gen9-recovery/records/), and SQL experiments (Research/SQL/<name>/\u2026, .json and .sql)",
+    "excluded_group": null,
+    "local_build": "ok",
+    "path": "RESEARCH/RelevancePilot/Counting.lean",
+    "refused_by_path": true,
+    "same_version_as_tree": true,
+    "source": "exp:7b4efa5960bb6d1e8694b32171da58791485f9aa",
+    "state": "not_compiled",
+    "tree_path": "RECOVERIES/RelevancePilot/Counting.lean"
+   },
+   {
+    "error": "to research Lean and Python (COMMISSIONS/, RECOVERIES/, Research/, Critic*/, Formal*/, Lab*/ and root modules), commission review, brief and verification files, earlier-register records (RESEARCH/records/, RESEARCH/gen9-recovery/records/), and SQL experiments (Research/SQL/<name>/\u2026, .json and .sql)",
+    "excluded_group": null,
+    "local_build": "ok",
+    "path": "RESEARCH/RelevancePilot/HistoricalCounting.lean",
+    "refused_by_path": true,
+    "same_version_as_tree": true,
+    "source": "exp:7b4efa5960bb6d1e8694b32171da58791485f9aa",
+    "state": "not_compiled",
+    "tree_path": "RECOVERIES/RelevancePilot/HistoricalCounting.lean"
+   },
+   {
+    "error": "to research Lean and Python (COMMISSIONS/, RECOVERIES/, Research/, Critic*/, Formal*/, Lab*/ and root modules), commission review, brief and verification files, earlier-register records (RESEARCH/records/, RESEARCH/gen9-recovery/records/), and SQL experiments (Research/SQL/<name>/\u2026, .json and .sql)",
+    "excluded_group": null,
+    "local_build": "failed",
+    "local_first_error": "Type mismatch fun x => ?m.3 has type (x : ?m.1) \u2192 ?m.4 x but is expected to have type Set (Option \u03b9)",
+    "path": "RESEARCH/RelevancePilot/Recovery.lean",
+    "refused_by_path": true,
+    "same_version_as_tree": true,
+    "source": "exp:7b4efa5960bb6d1e8694b32171da58791485f9aa",
+    "state": "not_compiled",
+    "tree_path": "RECOVERIES/RelevancePilot/Recovery.lean"
+   },
+   {
+    "error": "pends on 'Set.decidableEq', which is 'noncomputable'\",\"endPos\":{\"column\":5,\"line\":204},\"fileName\":\"/tmp/research-lean-7_pk3tsk/B3-A12/attachment/Attachment.lean\",\"isSilent\":false,\"keepFullRange\":false,\"kind\":\"lean.dependsOnNoncomputable._namedError\",\"pos\":{\"column\":4,\"line\":204},\"severity\":\"error\"}",
+    "excluded_group": null,
+    "local_build": "blocked",
+    "path": "COMMISSIONS/B3-A12/recovery/Recovery.lean",
+    "refused_by_path": false,
+    "same_version_as_tree": true,
+    "source": "exp:9530dfe65a7997152fd52589e43fc5998b9fc59f",
+    "state": "not_compiled",
+    "tree_path": "COMMISSIONS/B3-A12/recovery/Recovery.lean"
+   },
+   {
+    "error": "to research Lean and Python (COMMISSIONS/, RECOVERIES/, Research/, Critic*/, Formal*/, Lab*/ and root modules), commission review, brief and verification files, earlier-register records (RESEARCH/records/, RESEARCH/gen9-recovery/records/), and SQL experiments (Research/SQL/<name>/\u2026, .json and .sql)",
+    "excluded_group": null,
+    "local_build": "ok",
+    "path": "RESEARCH/register-recovery/lean/RegisterRecovery/RenamingOrg.lean",
+    "refused_by_path": true,
+    "same_version_as_tree": true,
+    "source": "exp:aba3ab3de51e8530b5d931f64f941f01a23e64be",
+    "state": "not_compiled",
+    "tree_path": "RECOVERIES/register-recovery/lean/RegisterRecovery/RenamingOrg.lean"
+   },
+   {
+    "error": "to research Lean and Python (COMMISSIONS/, RECOVERIES/, Research/, Critic*/, Formal*/, Lab*/ and root modules), commission review, brief and verification files, earlier-register records (RESEARCH/records/, RESEARCH/gen9-recovery/records/), and SQL experiments (Research/SQL/<name>/\u2026, .json and .sql)",
+    "excluded_group": "ce22/",
+    "path": "ce22/Obligations.lean",
+    "refused_by_path": true,
+    "source": "exp:b564238a287fc24a712798214884a3e1a2b58d05",
+    "state": "not_compiled",
+    "tree_path": null
+   },
+   {
+    "error": "\\nh : \u2200 x \u2208 \u0393, {x' | x' \u2208 \u0393 \u2227 \u2200 i \u2208 [], t i x' = t i x} \u2208 mentionSome R\\n\u22a2 Settleable R t A [].length \u0393\",\"endPos\":{\"column\":29,\"line\":69},\"fileName\":\"/tmp/research-lean-d0a6upz3/Probe.lean\",\"isSilent\":false,\"keepFullRange\":false,\"kind\":\"[anonymous]\",\"pos\":{\"column\":10,\"line\":69},\"severity\":\"error\"}",
+    "excluded_group": null,
+    "local_build": "failed",
+    "local_first_error": "Tactic `rewrite` failed: Did not find an occurrence of the pattern Settleable ?R ?t ?A 0 ?\u0393 in the target expression Settleable R t A [].length \u0393 X Y \u03b9 O : Type R : X \u2192 Y \u2192 Prop t : \u03b9 \u2192 X \u2192 O A : Set \u03b9 inst\u271d : Nonempty Y \u0393 : Set X x\u271d : \u2200 i \u2208 [], i \u2208 A h : \u2200 x \u2208 \u0393, {x' | x' \u2208 \u0393 \u2227 \u2200 i \u2208 [], t i x' = t",
+    "path": "A009/Critic/Probe.lean",
+    "refused_by_path": false,
+    "same_version_as_tree": true,
+    "source": "exp:b59ce8805e81a49c5d4d5b62a6423b041d5da65b",
+    "state": "not_compiled",
+    "tree_path": "A009/Critic/Probe.lean"
+   },
+   {
+    "error": "to research Lean and Python (COMMISSIONS/, RECOVERIES/, Research/, Critic*/, Formal*/, Lab*/ and root modules), commission review, brief and verification files, earlier-register records (RESEARCH/records/, RESEARCH/gen9-recovery/records/), and SQL experiments (Research/SQL/<name>/\u2026, .json and .sql)",
+    "excluded_group": "ce22/",
+    "path": "ce22/ChainEquivHyp.lean",
+    "refused_by_path": true,
+    "source": "exp:bf5b3b46afe5ce7921280e321c003cfa150fd2d1",
+    "state": "not_compiled",
+    "tree_path": null
+   },
+   {
+    "error": "to research Lean and Python (COMMISSIONS/, RECOVERIES/, Research/, Critic*/, Formal*/, Lab*/ and root modules), commission review, brief and verification files, earlier-register records (RESEARCH/records/, RESEARCH/gen9-recovery/records/), and SQL experiments (Research/SQL/<name>/\u2026, .json and .sql)",
+    "excluded_group": "ce22/",
+    "path": "ce22/ChainHyp.lean",
+    "refused_by_path": true,
+    "source": "exp:bf5b3b46afe5ce7921280e321c003cfa150fd2d1",
+    "state": "not_compiled",
+    "tree_path": null
+   },
+   {
+    "error": "to research Lean and Python (COMMISSIONS/, RECOVERIES/, Research/, Critic*/, Formal*/, Lab*/ and root modules), commission review, brief and verification files, earlier-register records (RESEARCH/records/, RESEARCH/gen9-recovery/records/), and SQL experiments (Research/SQL/<name>/\u2026, .json and .sql)",
+    "excluded_group": "ce22/",
+    "path": "ce22/Bridge.lean",
+    "refused_by_path": true,
+    "source": "exp:c068d04a01e1b4edaa1d178bf14a5144b850f991",
+    "state": "not_compiled",
+    "tree_path": null
+   }
+  ],
+  "failures_listed": 50,
+  "pass_finished": "2026-12-17T13:56:40Z",
+  "units": 851,
+  "units_indexed": 793,
+  "units_not_compiled": 58,
+  "units_to_retry": 0
+ },
+ "missing_evidence": [
+  {
+   "build": "exp:6a976d00673204802a2ccd1ae4ffffc21cc4149f",
+   "card": "f2r6x642",
+   "commit": "6a976d00673204802a2ccd1ae4ffffc21cc4149f",
+   "decl": "Research.B048.UnavoidableCuts.ex1_not_certainState",
+   "path": "Research/B048/ReturnGradesExamples.lean",
+   "status": "exp_decl_not_found_in_file"
+  },
+  {
+   "build": "exp:6a976d00673204802a2ccd1ae4ffffc21cc4149f",
+   "card": "f2r6x642",
+   "commit": "6a976d00673204802a2ccd1ae4ffffc21cc4149f",
+   "decl": "Research.B048.UnavoidableCuts.ex2_not_identified",
+   "path": "Research/B048/ReturnGradesExamples.lean",
+   "status": "exp_decl_not_found_in_file"
+  },
+  {
+   "build": "exp:6a976d00673204802a2ccd1ae4ffffc21cc4149f",
+   "card": "f2r6x642",
+   "commit": "6a976d00673204802a2ccd1ae4ffffc21cc4149f",
+   "decl": "Research.B048.UnavoidableCuts.ex3_not_certainReturn",
+   "path": "Research/B048/ReturnGradesExamples.lean",
+   "status": "exp_decl_not_found_in_file"
+  },
+  {
+   "build": "1.0.1+lean4.36.0",
+   "card": "g5xq3kc4",
+   "commit": "07f1037736022d18b28ea8cddc1253f20df5073c",
+   "decl": "Research.B030.JoinInterface.NoEar.not_eliminable",
+   "path": "Research/B030/ExampleNoEar.lean",
+   "status": "exp_decl_not_found_in_file"
+  },
+  {
+   "build": "1.0.1+lean4.36.0",
+   "card": "g5xq3kc4",
+   "commit": "07f1037736022d18b28ea8cddc1253f20df5073c",
+   "decl": "Research.B030.JoinInterface.NoEar.realized",
+   "path": "Research/B030/ExampleNoEar.lean",
+   "status": "exp_decl_not_found_in_file"
+  },
+  {
+   "build": "1.0.1+lean4.36.0",
+   "card": "g5xq3kc4",
+   "commit": "07f1037736022d18b28ea8cddc1253f20df5073c",
+   "decl": "Research.B030.JoinInterface.Windows.diag_join_glues",
+   "path": "Research/B030/WindowExamples.lean",
+   "status": "exp_decl_not_found_in_file"
+  },
+  {
+   "build": "1.0.1+lean4.36.0",
+   "card": "g5xq3kc4",
+   "commit": "07f1037736022d18b28ea8cddc1253f20df5073c",
+   "decl": "Research.B030.JoinInterface.Windows.eHex_not_realized",
+   "path": "Research/B030/WindowExamples.lean",
+   "status": "exp_decl_not_found_in_file"
+  },
+  {
+   "build": "1.0.1+lean4.36.0",
+   "card": "g5xq3kc4",
+   "commit": "07f1037736022d18b28ea8cddc1253f20df5073c",
+   "decl": "Research.B030.JoinInterface.Windows.eTri_not_realized",
+   "path": "Research/B030/WindowExamples.lean",
+   "status": "exp_decl_not_found_in_file"
+  },
+  {
+   "build": "1.0.1+lean4.36.0",
+   "card": "g5xq3kc4",
+   "commit": "07f1037736022d18b28ea8cddc1253f20df5073c",
+   "decl": "Research.B030.JoinInterface.Windows.hex_join_glues",
+   "path": "Research/B030/WindowExamples.lean",
+   "status": "exp_decl_not_found_in_file"
+  },
+  {
+   "build": "exp:d1bfd6a35ca2044ec0345752edb56fc77e01a107",
+   "card": "kkd2d6yr",
+   "commit": "d1bfd6a35ca2044ec0345752edb56fc77e01a107",
+   "decl": "CascadeResearch.Wholes.adjoin_pairLaw_iff",
+   "path": "Research/B022/Wholes.lean",
+   "status": "exp_decl_not_found_in_file"
+  },
+  {
+   "build": "1.0.1+lean4.36.0",
+   "card": "mq28rkmj",
+   "commit": "41d8d8bae8c43d2c8d837db565f835aa1a1389e8",
+   "decl": "WholeContainment.N4.cover_possible",
+   "path": "Research/B019/UnionContainment.lean",
+   "status": "exp_decl_not_found_in_file"
+  },
+  {
+   "build": "37730f455742def7e5718d1ffd92c29b5ad01307",
+   "card": "d8sfrv32",
+   "commit": "37730f455742def7e5718d1ffd92c29b5ad01307",
+   "decl": "Research.B023.Critic2.decomposable_not_unique",
+   "status": "exp_unresolved_path"
+  },
+  {
+   "build": "37730f455742def7e5718d1ffd92c29b5ad01307",
+   "card": "d8sfrv32",
+   "commit": "37730f455742def7e5718d1ffd92c29b5ad01307",
+   "decl": "Research.B023.Critic2.decomposable_of_unique",
+   "status": "exp_unresolved_path"
+  },
+  {
+   "build": "37730f455742def7e5718d1ffd92c29b5ad01307",
+   "card": "d8sfrv32",
+   "commit": "37730f455742def7e5718d1ffd92c29b5ad01307",
+   "decl": "Research.B023.Critic2.shadow_injOn_alt",
+   "status": "exp_unresolved_path"
+  },
+  {
+   "build": "exp:3f8258045083f1931b6e70ca8a7e4ecb22f3a6e5",
+   "card": "sqh5mj9m",
+   "commit": "3f8258045083f1931b6e70ca8a7e4ecb22f3a6e5",
+   "decl": "CascadeResearch.B055.A_same_B_differs",
+   "status": "exp_unresolved_path"
+  },
+  {
+   "build": "exp:3f8258045083f1931b6e70ca8a7e4ecb22f3a6e5",
+   "card": "sqh5mj9m",
+   "commit": "3f8258045083f1931b6e70ca8a7e4ecb22f3a6e5",
+   "decl": "CascadeResearch.B055.acceptance_records_miss",
+   "status": "exp_unresolved_path"
+  },
+  {
+   "build": "exp:3f8258045083f1931b6e70ca8a7e4ecb22f3a6e5",
+   "card": "sqh5mj9m",
+   "commit": "3f8258045083f1931b6e70ca8a7e4ecb22f3a6e5",
+   "decl": "CascadeResearch.B055.actual_readings",
+   "status": "exp_unresolved_path"
+  },
+  {
+   "build": "exp:3f8258045083f1931b6e70ca8a7e4ecb22f3a6e5",
+   "card": "sqh5mj9m",
+   "commit": "3f8258045083f1931b6e70ca8a7e4ecb22f3a6e5",
+   "decl": "CascadeResearch.B055.amendment_vs_admission",
+   "status": "exp_unresolved_path"
+  },
+  {
+   "build": "exp:3f8258045083f1931b6e70ca8a7e4ecb22f3a6e5",
+   "card": "sqh5mj9m",
+   "commit": "3f8258045083f1931b6e70ca8a7e4ecb22f3a6e5",
+   "decl": "CascadeResearch.B055.assignment_exact",
+   "status": "exp_unresolved_path"
+  },
+  {
+   "build": "exp:3f8258045083f1931b6e70ca8a7e4ecb22f3a6e5",
+   "card": "sqh5mj9m",
+   "commit": "3f8258045083f1931b6e70ca8a7e4ecb22f3a6e5",
+   "decl": "CascadeResearch.B055.breach_without_loss",
+   "status": "exp_unresolved_path"
+  },
+  {
+   "build": "exp:3f8258045083f1931b6e70ca8a7e4ecb22f3a6e5",
+   "card": "sqh5mj9m",
+   "commit": "3f8258045083f1931b6e70ca8a7e4ecb22f3a6e5",
+   "decl": "CascadeResearch.B055.drill_settles",
+   "status": "exp_unresolved_path"
+  },
+  {
+   "build": "exp:3f8258045083f1931b6e70ca8a7e4ecb22f3a6e5",
+   "card": "sqh5mj9m",
+   "commit": "3f8258045083f1931b6e70ca8a7e4ecb22f3a6e5",
+   "decl": "CascadeResearch.B055.families_separate_pivotal",
+   "status": "exp_unresolved_path"
+  },
+  {
+   "build": "exp:3f8258045083f1931b6e70ca8a7e4ecb22f3a6e5",
+   "card": "sqh5mj9m",
+   "commit": "3f8258045083f1931b6e70ca8a7e4ecb22f3a6e5",
+   "decl": "CascadeResearch.B055.no_sound_pump_local",
+   "status": "exp_unresolved_path"
+  },
+  {
+   "build": "exp:3f8258045083f1931b6e70ca8a7e4ecb22f3a6e5",
+   "card": "sqh5mj9m",
+   "commit": "3f8258045083f1931b6e70ca8a7e4ecb22f3a6e5",
+   "decl": "CascadeResearch.B055.pivotal_congr",
+   "status": "exp_unresolved_path"
+  },
+  {
+   "build": "exp:3f8258045083f1931b6e70ca8a7e4ecb22f3a6e5",
+   "card": "sqh5mj9m",
+   "commit": "3f8258045083f1931b6e70ca8a7e4ecb22f3a6e5",
+   "decl": "CascadeResearch.B055.ready_open",
+   "status": "exp_unresolved_path"
+  },
+  {
+   "build": "exp:3f8258045083f1931b6e70ca8a7e4ecb22f3a6e5",
+   "card": "sqh5mj9m",
+   "commit": "3f8258045083f1931b6e70ca8a7e4ecb22f3a6e5",
+   "decl": "CascadeResearch.B055.record_leaves_pivotal_open",
+   "status": "exp_unresolved_path"
+  },
+  {
+   "build": "166b6d6fe010d55a2608a99d45c5cd3b2bdd877b",
+   "card": "v8r62hjf",
+   "commit": "166b6d6fe010d55a2608a99d45c5cd3b2bdd877b",
+   "decl": "CascadeResearch.Revision.Inquiry.exclusion_survives_iff",
+   "status": "exp_unresolved_path"
+  },
+  {
+   "build": "1.0.1+lean4.36.0",
+   "card": "h9kbx38f",
+   "decl": "Set.image_preimage",
+   "status": "not_found_anywhere"
+  },
+  {
+   "build": "1.0.1+lean4.36.0",
+   "card": "h9kbx38f",
+   "decl": "Set.preimage_kernImage",
+   "status": "not_found_anywhere"
+  },
+  {
+   "build": "1.0.1+lean4.36.0",
+   "card": "mpvfv752",
+   "decl": "List.Pairwise.eq_of_mem_iff",
+   "status": "not_found_anywhere"
+  },
+  {
+   "build": "1.0.1+lean4.36.0",
+   "card": "x5jkg962",
+   "decl": "Set.Icc_add_Icc",
+   "status": "not_found_anywhere"
+  }
+ ],
+ "schema": "CASCADE-CONSOLIDATION-COVERAGE-INPUTS-1",
+ "snapshot": "f920226f0797d0792cd77728db08074f5898a0a7",
+ "tree_build": {
+  "blocked": 47,
+  "failed": 27,
+  "modules": 831,
+  "ok": 757
+ },
+ "workspace_citations": [
+  {
+   "cards": [
+    "qr6a3mg6",
+    "sx9vtkb3"
+   ],
+   "citations": 6,
+   "declarations": 5,
+   "path": "A001/LiftAlgebra.lean",
+   "workspace": "a001-incidence"
+  },
+  {
+   "cards": [
+    "zc5q4spz"
+   ],
+   "citations": 9,
+   "declarations": 9,
+   "path": "A001/LiftVisibility.lean",
+   "workspace": "a001-incidence"
+  },
+  {
+   "cards": [
+    "rdkntp38"
+   ],
+   "citations": 5,
+   "declarations": 5,
+   "path": "A001/MatchingHall.lean",
+   "workspace": "a001-incidence"
+  },
+  {
+   "cards": [
+    "srt7j5nf",
+    "tbsd8b56"
+   ],
+   "citations": 10,
+   "declarations": 9,
+   "path": "A001/RegionRoute.lean",
+   "workspace": "a001-incidence"
+  },
+  {
+   "cards": [
+    "xqdm3we8"
+   ],
+   "citations": 23,
+   "declarations": 23,
+   "path": "Research/A003/AssemblyOrder.lean",
+   "workspace": "a003-coparticipation-order"
+  },
+  {
+   "cards": [
+    "bfnf6c7r",
+    "em55svrt"
+   ],
+   "citations": 8,
+   "declarations": 8,
+   "path": "Research/A003/CoParticipation.lean",
+   "workspace": "a003-coparticipation-order"
+  },
+  {
+   "cards": [
+    "bfnf6c7r"
+   ],
+   "citations": 13,
+   "declarations": 13,
+   "path": "Research/A003/CorrClosure.lean",
+   "workspace": "a003-corr-closure"
+  },
+  {
+   "cards": [
+    "w723xzvw"
+   ],
+   "citations": 19,
+   "declarations": 19,
+   "path": "Research/A003/DirectionalRefinement.lean",
+   "workspace": "a003-directional-refinement"
+  },
+  {
+   "cards": [
+    "w723xzvw"
+   ],
+   "citations": 9,
+   "declarations": 9,
+   "path": "Research/A003/RefinementExamples.lean",
+   "workspace": "a003-directional-refinement"
+  },
+  {
+   "cards": [
+    "w6fbw4yk"
+   ],
+   "citations": 4,
+   "declarations": 4,
+   "path": "Research/A003/Bipartite.lean",
+   "workspace": "a003-section-sharp"
+  },
+  {
+   "cards": [
+    "w6fbw4yk"
+   ],
+   "citations": 3,
+   "declarations": 3,
+   "path": "Research/A003/RelaxedSection.lean",
+   "workspace": "a003-section-sharp"
+  },
+  {
+   "cards": [
+    "srt7j5nf",
+    "zc5q4spz"
+   ],
+   "citations": 6,
+   "declarations": 6,
+   "path": "Critic/A001Review.lean",
+   "workspace": "critic-a001-lifts"
+  },
+  {
+   "cards": [
+    "em55svrt",
+    "xqdm3we8"
+   ],
+   "citations": 6,
+   "declarations": 6,
+   "path": "Research/A003Critic/Probes.lean",
+   "workspace": "critic-a003-coparticipation"
+  },
+  {
+   "cards": [
+    "bfnf6c7r"
+   ],
+   "citations": 6,
+   "declarations": 6,
+   "path": "Research/Critic/Tests.lean",
+   "workspace": "critic-a003-corrclosure"
+  },
+  {
+   "cards": [
+    "w6fbw4yk"
+   ],
+   "citations": 5,
+   "declarations": 5,
+   "path": "Research/A003Critic/Sharp.lean",
+   "workspace": "critic-a003-sharp"
+  },
+  {
+   "cards": [
+    "n4scphf6"
+   ],
+   "citations": 7,
+   "declarations": 7,
+   "path": "Research/A002Critic2/NestedVsRelease.lean",
+   "workspace": "critic2-a002-pq"
+  },
+  {
+   "cards": [
+    "w723xzvw"
+   ],
+   "citations": 7,
+   "declarations": 7,
+   "path": "Research/Critic4/Witnesses.lean",
+   "workspace": "critic4-a003-directional"
+  },
+  {
+   "cards": [
+    "k9vd9axm"
+   ],
+   "citations": 9,
+   "declarations": 9,
+   "path": "Research/A002/CallLocality.lean",
+   "workspace": "formal-a002-listing"
+  },
+  {
+   "cards": [
+    "k9vd9axm",
+    "y7kk3nm8"
+   ],
+   "citations": 10,
+   "declarations": 9,
+   "path": "Research/A002/Converse.lean",
+   "workspace": "formal-a002-listing"
+  },
+  {
+   "cards": [
+    "k9vd9axm"
+   ],
+   "citations": 6,
+   "declarations": 6,
+   "path": "Research/A002/Exact.lean",
+   "workspace": "formal-a002-listing"
+  },
+  {
+   "cards": [
+    "k9vd9axm",
+    "y7kk3nm8"
+   ],
+   "citations": 18,
+   "declarations": 18,
+   "path": "Research/A002/Prefix.lean",
+   "workspace": "formal-a002-listing"
+  },
+  {
+   "cards": [
+    "n4scphf6"
+   ],
+   "citations": 18,
+   "declarations": 18,
+   "path": "Research/A002/NestedProduct.lean",
+   "workspace": "formal-a002-nested"
+  },
+  {
+   "cards": [
+    "wafk266j"
+   ],
+   "citations": 26,
+   "declarations": 26,
+   "path": "Research/A002/OptionalProduct.lean",
+   "workspace": "formal-a002-nested"
+  },
+  {
+   "cards": [
+    "tdtx2qd2"
+   ],
+   "citations": 14,
+   "declarations": 14,
+   "path": "Research/SpanMult.lean",
+   "workspace": "formal-span-mult"
+  },
+  {
+   "cards": [
+    "m8c9texe",
+    "nk57zfda"
+   ],
+   "citations": 4,
+   "declarations": 4,
+   "path": "Research/PortMeasurements.lean",
+   "workspace": "port-measurement-fibres"
+  }
+ ]
+}

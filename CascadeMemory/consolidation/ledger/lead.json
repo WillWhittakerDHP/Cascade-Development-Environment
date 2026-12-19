@@ -1,0 +1,192 @@
+{
+ "schema": "CASCADE-CONSOLIDATION-LEDGER-HAND-1",
+ "commission": "CE-36",
+ "participant": "lead",
+ "scope": "the lead's own merges in the research tree during integration and the closing pass",
+ "entries": [
+  {
+   "family": "S-ca17f3e5e70c4812",
+   "class": "duplicate_statement",
+   "decision": "merged",
+   "scope": "unconditional: the same statement and proof",
+   "survivor": "Research.A010.CriticProbes.repeat_without_law_match",
+   "deleted": [
+    "Research.A010.CriticSmall.repeat_without_law_match"
+   ],
+   "files_deleted": [
+    "Research/A010/CriticSmall.lean"
+   ],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": [],
+   "why": "CriticSmall.lean held only this theorem, cut out of CriticProbes.lean while that file did not compile; nothing imports it"
+  },
+  {
+   "family": "X-amalg-of-fd",
+   "class": "duplicate_statement",
+   "decision": "merged",
+   "scope": "unconditional: the same statements once `Resolves` is unfolded",
+   "survivor": "B1A03.amalg_of_fd, B1A03.amalg_without_fd (RECOVERIES/B1-A03/Lead.lean, the original)",
+   "deleted": [
+    "CriticRR13.amalg_of_fdout",
+    "CriticRR13.prod_amalg_no_fd"
+   ],
+   "files_deleted": [],
+   "bridges_deleted": [],
+   "retained": [
+    "RR14C2.prod_amalg_no_fd (RECOVERIES/RR-14/Critic2.lean): a different statement, with a third conjunct (no dependency on the inside either); RR14C2.amalg_of_fdout was already deleted by its group"
+   ],
+   "callers_rewritten": [],
+   "why": "the critic's two checks restated the lead's theorems with the dependency written out; nothing used them. The file's prose keeps the claim and names the survivors. Supersedes m3's and c3's blocked entries for this family"
+  },
+  {
+   "family": "C-dc61c46ec067a0d2",
+   "class": "converse_implications",
+   "decision": "merged",
+   "scope": "unconditional",
+   "survivor": "A001.RegionRoute.zoomRel_iff_onRegions (new: the two directions as one statement)",
+   "deleted": [
+    "A001.RegionRoute.zoomRel_onRegions",
+    "A001.RegionRoute.onRegions_zoomRel"
+   ],
+   "files_deleted": [],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": [],
+   "why": "the two theorems were the two directions of one equivalence and nothing used either; one iff now states it. The pinned copy in CascadeMemory/Inherited/A001/RegionRoute.lean keeps the two names as history"
+  },
+  {
+   "family": "O-8a02d989de67c2a7",
+   "class": "duplicate_statement_reordered",
+   "decision": "justified-difference",
+   "scope": "",
+   "survivor": null,
+   "deleted": [],
+   "files_deleted": [],
+   "bridges_deleted": [],
+   "retained": [
+    "Cascade.Relational.zoom_exact_via_exchange"
+   ],
+   "callers_rewritten": [],
+   "why": "the research member is gone from the tree (only the pinned copy in CascadeMemory/Inherited holds zoom_exact_of_regions); of the two adopted theorems, the foundation ledger (E-84f3a01ac39c1716) keeps Cascade.Relational.zoom_exact_via_exchange as the alternative proof of Cascade.Abstraction.zoom_exact through the exchange law"
+  },
+  {
+   "family": "U-741525e8a757c0d9",
+   "class": "relabelled_type",
+   "decision": "justified-difference",
+   "scope": "",
+   "survivor": null,
+   "deleted": [],
+   "files_deleted": [],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": [],
+   "why": "B3A05.Outside (test, odor) and B055.Standby.Hist (called, delivered) are two Booleans in two unrelated scenarios; a small record or tag type with the same shape in unrelated files, each with its own field names and its own functions (README, the rule: never a small shape shared by unrelated files)"
+  },
+  {
+   "family": "U-83c8cf64a7983f0b",
+   "class": "relabelled_type",
+   "decision": "justified-difference",
+   "scope": "",
+   "survivor": null,
+   "deleted": [],
+   "files_deleted": [],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": [],
+   "why": "B020.Op (accept/withdraw on a finite set), B027.HistoryRecords.Op (admit/withdraw of a ground) and EntryLedger.PoolOp (withdraw/acceptDoc on a pool) are two-constructor tags with different actions; a small record or tag type with the same shape in unrelated files, each with its own field names and its own functions (README, the rule: never a small shape shared by unrelated files)"
+  },
+  {
+   "family": "U-9f2be5c5c04b4ffb",
+   "class": "relabelled_type",
+   "decision": "justified-difference",
+   "scope": "",
+   "survivor": null,
+   "deleted": [],
+   "files_deleted": [],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": [],
+   "why": "Form.Pres.PubAcct (an adopted record of four counts) and CrossedCutsMixed.Res (four counters of one enumeration) share only being four naturals; a small record or tag type with the same shape in unrelated files, each with its own field names and its own functions (README, the rule: never a small shape shared by unrelated files)"
+  },
+  {
+   "family": "U-c658d11a6e3e0f8c",
+   "class": "relabelled_type",
+   "decision": "justified-difference",
+   "scope": "",
+   "survivor": null,
+   "deleted": [],
+   "files_deleted": [],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": [],
+   "why": "Cascade.Language.Completions.CRel (the symbols of an adopted signature) and AdaptiveChoice.Thresholds.Test (the tests of one example) share only a shape; a small record or tag type with the same shape in unrelated files, each with its own field names and its own functions (README, the rule: never a small shape shared by unrelated files)"
+  },
+  {
+   "family": "U-7c8ffe89fb95ad54",
+   "class": "relabelled_type",
+   "decision": "untouched",
+   "scope": "",
+   "survivor": null,
+   "deleted": [],
+   "files_deleted": [],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": [],
+   "why": "AdaptiveChoice.Tree (stop | ask e k) and B007.Missing.B2.Strategy (stop | run e k) are the same inductive type up to constructor names, and both mean an adaptive testing strategy. One type should survive; merging rewrites every function and theorem over the other (preset, transcript and their users) and was not attempted in this pass. Evidence: Research/AdaptiveChoice.lean:42, Research/B007/Missing.lean:668"
+  },
+  {
+   "family": "U-e43ca5b96f38dbff",
+   "class": "relabelled_type",
+   "decision": "untouched",
+   "scope": "",
+   "survivor": null,
+   "deleted": [],
+   "files_deleted": [],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": [],
+   "why": "B3A08.Formation.Sys (adm, step) and CascadeResearch.Histories.Formation (adm, edge) are the same structure up to field names: an admissible set with a labelled step relation. One structure should survive; merging rewrites one commission's development over the other's field names and was not attempted in this pass. Evidence: COMMISSIONS/B3-A08/organized/Formation.lean:73, COMMISSIONS/B3-A10/histories/Ladder.lean:344"
+  },
+  {
+   "family": [
+    "D-3d36cccda92ccd13",
+    "D-633836aa9d317c86",
+    "D-98bea51a9effa56a",
+    "D-a13b82a1138ab69e"
+   ],
+   "class": "definitional_copy",
+   "decision": "merged",
+   "scope": "unconditional: the same two inductive types and instances, in two files about the same triangle",
+   "survivor": "Research.A007.Triangle.Val, Research.A007.Triangle.Edge and their Fintype instances (Research/A007/Triangle.lean)",
+   "deleted": [
+    "Research.A008.Compose.Triangle.Val",
+    "Research.A008.Compose.Triangle.Edge",
+    "Research.A008.Compose.Triangle.instFintypeVal",
+    "Research.A008.Compose.Triangle.instFintypeEdge"
+   ],
+   "files_deleted": [],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": [
+    "Research/A008/Triangle.lean"
+   ],
+   "why": "A008's starred triangle is A007's, cut at x2; it redeclared the value and requirement types. The file now imports A007's and opens them. The family appeared on the last rescan, once Research/A007/Triangle.lean compiled; done by hand after a gateway restart interrupted engine round 5 on the server"
+  },
+  {
+   "family": "S-ce46b0bf168b9d4b",
+   "class": "duplicate_statement",
+   "decision": "justified-difference",
+   "scope": "",
+   "survivor": null,
+   "deleted": [],
+   "files_deleted": [],
+   "bridges_deleted": [],
+   "retained": [
+    "Research.A007.TwoNode.TriangleCheck.field_e13_by_path"
+   ],
+   "callers_rewritten": [],
+   "why": "an alternative proof that is the file's result: item 4 derives the triangle's field on e13 from the path theorem, where Research.A007.Triangle.field_e13_J_e13 computes it by enumeration; the next theorem, chain_eq_enumerated, compares the two. Recorded in ledger/kept.json so the engine does not merge it"
+  }
+ ]
+}

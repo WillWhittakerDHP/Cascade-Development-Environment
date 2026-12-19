@@ -1,0 +1,457 @@
+{
+ "blocked": {
+  "COMMISSIONS/B3-A10/histories/RecoveryComplements.lean": [
+   "COMMISSIONS/B3-A10/histories/Justification.lean"
+  ],
+  "COMMISSIONS/B3-A12/attachment/Modes.lean": [
+   "COMMISSIONS/B3-A12/attachment/Attachment.lean"
+  ],
+  "COMMISSIONS/B3-A12/recovery/Recovery.lean": [
+   "COMMISSIONS/B3-A12/attachment/Modes.lean"
+  ],
+  "RECOVERIES/gen9-recovery/historical/gen9-final-lean/CascadeGen9/Books/I.lean": [
+   "RECOVERIES/gen9-recovery/historical/gen9-final-lean/CascadeGen9/Books/I/Admission.lean",
+   "RECOVERIES/gen9-recovery/historical/gen9-final-lean/CascadeGen9/Books/I/Agreement.lean",
+   "RECOVERIES/gen9-recovery/historical/gen9-final-lean/CascadeGen9/Books/I/Applicability.lean",
+   "RECOVERIES/gen9-recovery/historical/gen9-final-lean/CascadeGen9/Books/I/Attribution.lean",
+   "RECOVERIES/gen9-recovery/historical/gen9-final-lean/CascadeGen9/Books/I/Coarse.lean"
+  ],
+  "RECOVERIES/gen9-recovery/historical/gen9-final-lean/CascadeGen9/Books/I/Admission.lean": [
+   "RECOVERIES/gen9-recovery/historical/gen9-final-lean/Cascade.lean"
+  ],
+  "RECOVERIES/gen9-recovery/historical/gen9-final-lean/CascadeGen9/Books/I/Agreement.lean": [
+   "RECOVERIES/gen9-recovery/historical/gen9-final-lean/CascadeGen9/Books/I/Attribution.lean",
+   "RECOVERIES/gen9-recovery/historical/gen9-final-lean/CascadeGen9/Books/I/Summaries.lean"
+  ],
+  "RECOVERIES/gen9-recovery/historical/gen9-final-lean/CascadeGen9/Books/I/Applicability.lean": [
+   "RECOVERIES/gen9-recovery/historical/gen9-final-lean/CascadeGen9/Books/I/Correspondence.lean",
+   "RECOVERIES/gen9-recovery/historical/gen9-final-lean/CascadeGen9/Books/I/Orders.lean"
+  ],
+  "RECOVERIES/gen9-recovery/historical/gen9-final-lean/CascadeGen9/Books/I/Attribution.lean": [
+   "RECOVERIES/gen9-recovery/historical/gen9-final-lean/CascadeGen9/Books/I/Records.lean"
+  ],
+  "RECOVERIES/gen9-recovery/historical/gen9-final-lean/CascadeGen9/Books/I/Coarse.lean": [
+   "RECOVERIES/gen9-recovery/historical/gen9-final-lean/CascadeGen9/Books/I/Attribution.lean",
+   "RECOVERIES/gen9-recovery/historical/gen9-final-lean/CascadeGen9/Books/I/Grain.lean"
+  ],
+  "RECOVERIES/gen9-recovery/historical/gen9-final-lean/CascadeGen9/Books/I/Contrast.lean": [
+   "RECOVERIES/gen9-recovery/historical/gen9-final-lean/CascadeGen9/Books/I/Records.lean"
+  ],
+  "RECOVERIES/gen9-recovery/historical/gen9-final-lean/CascadeGen9/Books/I/Correspondence.lean": [
+   "RECOVERIES/gen9-recovery/historical/gen9-final-lean/CascadeGen9/Books/I/Grain.lean",
+   "RECOVERIES/gen9-recovery/historical/gen9-final-lean/CascadeGen9/Books/I/Records.lean"
+  ],
+  "RECOVERIES/gen9-recovery/historical/gen9-final-lean/CascadeGen9/Books/I/Determination.lean": [
+   "RECOVERIES/gen9-recovery/historical/gen9-final-lean/CascadeGen9/Books/I/Records.lean"
+  ],
+  "RECOVERIES/gen9-recovery/historical/gen9-final-lean/CascadeGen9/Books/I/Distinctions.lean": [
+   "RECOVERIES/gen9-recovery/historical/gen9-final-lean/CascadeGen9/Books/I/Layers.lean",
+   "RECOVERIES/gen9-recovery/historical/gen9-final-lean/CascadeGen9/Books/I/Readings.lean"
+  ],
+  "RECOVERIES/gen9-recovery/historical/gen9-final-lean/CascadeGen9/Books/I/Evidence.lean": [
+   "RECOVERIES/gen9-recovery/historical/gen9-final-lean/CascadeGen9/Books/I/Determination.lean"
+  ],
+  "RECOVERIES/gen9-recovery/historical/gen9-final-lean/CascadeGen9/Books/I/Grain.lean": [
+   "RECOVERIES/gen9-recovery/historical/gen9-final-lean/CascadeGen9/Books/I/OneStep.lean"
+  ],
+  "RECOVERIES/gen9-recovery/historical/gen9-final-lean/CascadeGen9/Books/I/Joins.lean": [
+   "RECOVERIES/gen9-recovery/historical/gen9-final-lean/CascadeGen9/Books/I/Summaries.lean"
+  ],
+  "RECOVERIES/gen9-recovery/historical/gen9-final-lean/CascadeGen9/Books/I/Layers.lean": [
+   "RECOVERIES/gen9-recovery/historical/gen9-final-lean/CascadeGen9/Books/I/Reach.lean"
+  ],
+  "RECOVERIES/gen9-recovery/historical/gen9-final-lean/CascadeGen9/Books/I/Lifting.lean": [
+   "RECOVERIES/gen9-recovery/historical/gen9-final-lean/CascadeGen9/Books/I/Coarse.lean",
+   "RECOVERIES/gen9-recovery/historical/gen9-final-lean/CascadeGen9/Books/I/Joins.lean"
+  ],
+  "RECOVERIES/gen9-recovery/historical/gen9-final-lean/CascadeGen9/Books/I/OneStep.lean": [
+   "RECOVERIES/gen9-recovery/historical/gen9-final-lean/Cascade.lean"
+  ],
+  "RECOVERIES/gen9-recovery/historical/gen9-final-lean/CascadeGen9/Books/I/Orders.lean": [
+   "RECOVERIES/gen9-recovery/historical/gen9-final-lean/CascadeGen9/Books/I/Coarse.lean",
+   "RECOVERIES/gen9-recovery/historical/gen9-final-lean/CascadeGen9/Books/I/Grain.lean",
+   "RECOVERIES/gen9-recovery/historical/gen9-final-lean/CascadeGen9/Books/I/Records.lean"
+  ],
+  "RECOVERIES/gen9-recovery/historical/gen9-final-lean/CascadeGen9/Books/I/Patterns.lean": [
+   "RECOVERIES/gen9-recovery/historical/gen9-final-lean/CascadeGen9/Books/I/Grain.lean",
+   "RECOVERIES/gen9-recovery/historical/gen9-final-lean/CascadeGen9/Books/I/Records.lean",
+   "RECOVERIES/gen9-recovery/historical/gen9-final-lean/CascadeGen9/Books/I/Revision.lean"
+  ],
+  "RECOVERIES/gen9-recovery/historical/gen9-final-lean/CascadeGen9/Books/I/Population.lean": [
+   "RECOVERIES/gen9-recovery/historical/gen9-final-lean/CascadeGen9/Books/I/Coarse.lean",
+   "RECOVERIES/gen9-recovery/historical/gen9-final-lean/CascadeGen9/Books/I/Evidence.lean",
+   "RECOVERIES/gen9-recovery/historical/gen9-final-lean/CascadeGen9/Books/I/Joins.lean",
+   "RECOVERIES/gen9-recovery/historical/gen9-final-lean/CascadeGen9/Books/I/Register.lean",
+   "RECOVERIES/gen9-recovery/historical/gen9-final-lean/CascadeGen9/Books/I/Revision.lean"
+  ],
+  "RECOVERIES/gen9-recovery/historical/gen9-final-lean/CascadeGen9/Books/I/Reach.lean": [
+   "RECOVERIES/gen9-recovery/historical/gen9-final-lean/CascadeGen9/Books/I/Lifting.lean"
+  ],
+  "RECOVERIES/gen9-recovery/historical/gen9-final-lean/CascadeGen9/Books/I/Readings.lean": [
+   "RECOVERIES/gen9-recovery/historical/gen9-final-lean/CascadeGen9/Books/I/Correspondence.lean",
+   "RECOVERIES/gen9-recovery/historical/gen9-final-lean/CascadeGen9/Books/I/Reach.lean",
+   "RECOVERIES/gen9-recovery/historical/gen9-final-lean/CascadeGen9/Books/I/Records.lean"
+  ],
+  "RECOVERIES/gen9-recovery/historical/gen9-final-lean/CascadeGen9/Books/I/Records.lean": [
+   "RECOVERIES/gen9-recovery/historical/gen9-final-lean/Cascade.lean"
+  ],
+  "RECOVERIES/gen9-recovery/historical/gen9-final-lean/CascadeGen9/Books/I/Reference.lean": [
+   "RECOVERIES/gen9-recovery/historical/gen9-final-lean/Cascade.lean"
+  ],
+  "RECOVERIES/gen9-recovery/historical/gen9-final-lean/CascadeGen9/Books/I/Register.lean": [
+   "RECOVERIES/gen9-recovery/historical/gen9-final-lean/CascadeGen9/Books/I/Attribution.lean",
+   "RECOVERIES/gen9-recovery/historical/gen9-final-lean/CascadeGen9/Books/I/Summaries.lean"
+  ],
+  "RECOVERIES/gen9-recovery/historical/gen9-final-lean/CascadeGen9/Books/I/Revision.lean": [
+   "RECOVERIES/gen9-recovery/historical/gen9-final-lean/CascadeGen9/Books/I/Attribution.lean",
+   "RECOVERIES/gen9-recovery/historical/gen9-final-lean/CascadeGen9/Books/I/Records.lean"
+  ],
+  "RECOVERIES/gen9-recovery/historical/gen9-final-lean/CascadeGen9/Books/I/Steps.lean": [
+   "RECOVERIES/gen9-recovery/historical/gen9-final-lean/CascadeGen9/Books/I/OneStep.lean"
+  ],
+  "RECOVERIES/gen9-recovery/historical/gen9-final-lean/CascadeGen9/Books/I/Summaries.lean": [
+   "RECOVERIES/gen9-recovery/historical/gen9-final-lean/CascadeGen9/Books/I/Grain.lean"
+  ],
+  "RECOVERIES/gen9-recovery/historical/gen9-final-lean/CascadeGen9/Books/II.lean": [
+   "RECOVERIES/gen9-recovery/historical/gen9-final-lean/CascadeGen9/Books/II/AdjConn.lean",
+   "RECOVERIES/gen9-recovery/historical/gen9-final-lean/CascadeGen9/Books/II/Applicable.lean",
+   "RECOVERIES/gen9-recovery/historical/gen9-final-lean/CascadeGen9/Books/II/Incidence.lean",
+   "RECOVERIES/gen9-recovery/historical/gen9-final-lean/CascadeGen9/Books/II/Organization.lean",
+   "RECOVERIES/gen9-recovery/historical/gen9-final-lean/CascadeGen9/Books/II/ReadLinks.lean"
+  ],
+  "RECOVERIES/gen9-recovery/historical/gen9-final-lean/CascadeGen9/Books/II/AdjConn.lean": [
+   "RECOVERIES/gen9-recovery/historical/gen9-final-lean/CascadeGen9/Books/I/Layers.lean",
+   "RECOVERIES/gen9-recovery/historical/gen9-final-lean/CascadeGen9/Books/II/Applicable.lean",
+   "RECOVERIES/gen9-recovery/historical/gen9-final-lean/CascadeGen9/Books/II/Incidence.lean"
+  ],
+  "RECOVERIES/gen9-recovery/historical/gen9-final-lean/CascadeGen9/Books/II/Applicable.lean": [
+   "RECOVERIES/gen9-recovery/historical/gen9-final-lean/CascadeGen9/Books/I/Applicability.lean",
+   "RECOVERIES/gen9-recovery/historical/gen9-final-lean/CascadeGen9/Books/II/Redescription.lean"
+  ],
+  "RECOVERIES/gen9-recovery/historical/gen9-final-lean/CascadeGen9/Books/II/Incidence.lean": [
+   "RECOVERIES/gen9-recovery/historical/gen9-final-lean/CascadeGen9/Books/I/Reach.lean",
+   "RECOVERIES/gen9-recovery/historical/gen9-final-lean/CascadeGen9/Books/II/Routes.lean"
+  ],
+  "RECOVERIES/gen9-recovery/historical/gen9-final-lean/CascadeGen9/Books/II/Organization.lean": [
+   "RECOVERIES/gen9-recovery/historical/gen9-final-lean/CascadeGen9/Books/I.lean"
+  ],
+  "RECOVERIES/gen9-recovery/historical/gen9-final-lean/CascadeGen9/Books/II/ReadLinks.lean": [
+   "RECOVERIES/gen9-recovery/historical/gen9-final-lean/CascadeGen9/Books/I/Readings.lean",
+   "RECOVERIES/gen9-recovery/historical/gen9-final-lean/CascadeGen9/Books/II/Organization.lean"
+  ],
+  "RECOVERIES/gen9-recovery/historical/gen9-final-lean/CascadeGen9/Books/II/Redescription.lean": [
+   "RECOVERIES/gen9-recovery/historical/gen9-final-lean/CascadeGen9/Books/I/Correspondence.lean",
+   "RECOVERIES/gen9-recovery/historical/gen9-final-lean/CascadeGen9/Books/II/Incidence.lean"
+  ],
+  "RECOVERIES/gen9-recovery/historical/gen9-final-lean/CascadeGen9/Books/II/Relations.lean": [
+   "RECOVERIES/gen9-recovery/historical/gen9-final-lean/CascadeGen9/Books/I.lean",
+   "RECOVERIES/gen9-recovery/historical/gen9-final-lean/CascadeGen9/Books/I/Patterns.lean",
+   "RECOVERIES/gen9-recovery/historical/gen9-final-lean/CascadeGen9/Books/II/Organization.lean"
+  ],
+  "RECOVERIES/gen9-recovery/historical/gen9-final-lean/CascadeGen9/Books/II/Routes.lean": [
+   "RECOVERIES/gen9-recovery/historical/gen9-final-lean/CascadeGen9/Books/I/Lifting.lean",
+   "RECOVERIES/gen9-recovery/historical/gen9-final-lean/CascadeGen9/Books/II/Relations.lean"
+  ],
+  "RECOVERIES/gen9-recovery/historical/gen9-final-lean/Extra/AccountsRCDA1.lean": [
+   "RECOVERIES/gen9-recovery/historical/gen9-final-lean/CascadeGen9/Books/I/Coarse.lean",
+   "RECOVERIES/gen9-recovery/historical/gen9-final-lean/CascadeGen9/Books/I/Distinctions.lean"
+  ],
+  "RECOVERIES/gen9-recovery/lean/Audit.lean": [
+   "RECOVERIES/gen9-recovery/lean/Gen9Recovery/PortSummary.lean"
+  ],
+  "Research/A007/TwoNodeTriangle.lean": [
+   "Research/A007/Triangle.lean"
+  ],
+  "Research/DeliveryBearerLocation.lean": [
+   "Research/DutyDivision.lean"
+  ],
+  "Research/DivisionSelection.lean": [
+   "Research/DutyDivision.lean"
+  ],
+  "Research/DivisionSelectionCritique.lean": [
+   "Research/DivisionSelection.lean"
+  ],
+  "Research/DutyAssignmentBridgeCheck.lean": [
+   "Research/DutyDivision.lean"
+  ],
+  "Research/DutyDivisionCritique.lean": [
+   "Research/DutyDivision.lean"
+  ]
+ },
+ "counts": {
+  "blocked": 47,
+  "failed": 22,
+  "ok": 698
+ },
+ "cycle": [],
+ "failed": {
+  "A009/Critic/Probe.lean": {
+   "errors": 1,
+   "first_error": {
+    "data": "Tactic `rewrite` failed: Did not find an occurrence of the pattern\n  Settleable ?R ?t ?A 0 ?\u0393\nin the target expression\n  Settleable R t A [].length \u0393\n\nX Y \u03b9 O : Type\nR : X \u2192 Y \u2192 Prop\nt : \u03b9 \u2192 X \u2192 O\nA : Set \u03b9\ninst\u271d : Nonempty Y\n\u0393 : Set X\nx\u271d : \u2200 i \u2208 [], i \u2208 A\nh : \u2200 x \u2208 \u0393, {x' | x' \u2208 \u0393 \u2227 \u2200 i \u2208 [], t i x' = t i x} \u2208 mentionSome R\n\u22a2 Settleable R t A [].length \u0393",
+    "kind": "[anonymous]",
+    "pos": {
+     "column": 10,
+     "line": 69
+    },
+    "severity": "error"
+   }
+  },
+  "Atlas/lean/1.0.1/BuildIndex.lean": {
+   "errors": 1,
+   "first_error": {
+    "data": "no such file or directory (error code: 2)\n  file: W/graph0.txt",
+    "kind": "[anonymous]",
+    "pos": {
+     "column": 0,
+     "line": 73
+    },
+    "severity": "error"
+   }
+  },
+  "COMMISSIONS/B3-A01/evidence/r5_move_open_classes_INVERTED_b.lean": {
+   "errors": 1,
+   "first_error": {
+    "data": "Expression\n  SM.cellScope (Iw SM 21) (inBlob 5) != CellScope.listed\ndid not evaluate to `true`",
+    "kind": "[anonymous]",
+    "pos": {
+     "column": 0,
+     "line": 69
+    },
+    "severity": "error"
+   }
+  },
+  "COMMISSIONS/B3-A01/preparation/Accounts.lean": {
+   "errors": 1,
+   "first_error": {
+    "data": "unknown module prefix 'BookIII'\n\nNo directory 'BookIII' or file 'BookIII.olean' in the search path entries:\n/root/.cascade/consolidation/build\n/root/.cascade/lab-work/foundations/1.0.1-385de38018e0bcf0/NATIVE/LEAN/.lake/packages/Cli/.lake/build/lib/lean\n/root/.cascade/lab-work/foundations/1.0.1-385de38018e0bcf0/NATIVE/LEAN/.lake/packages/batteries/.lake/build/lib/lean\n/root/.cascade/lab-work/foundations/1.0.1-385de38018e0bcf0/NATIVE/LEAN/.lake/packages/Qq/.lake/build/lib/lean\n/root/.cascade/lab-work/foundations/1.0.1-385de38018e0bcf0/NATIVE/LEAN/.lake/packages/aesop/.lake/build/lib/lean\n/root/.cascade/lab-work/foundations/1.0.1-385de38018e0bcf0/NATIVE/LEAN/.lake/packages/proofwidgets/.lake/build/lib/lean\n/root/.cascade/lab-work/foundations/1.0.1-385de38018e0bcf0/NATIVE/LEAN/.lake/packages/importGraph/.lake/build/lib/lean\n/root/.cascade/lab-work/foundations/1.0.1-385de38018e0bcf0/NATIVE/LEAN/.lake/packages/LeanSearchClient/.lake/build/lib/lean\n/root/.cascade/lab-work/foundations/1.0.1-385de38018e0bcf0/NATIVE/LEAN/.lake/packages/plausible/.lake/build/lib/lean\n/root/.cascade/lab-work/foundations/1.0.1-385de38018e0bcf0/NATIVE/LEAN/.lake/packages/mathlib/.lake/build/lib/lean\n/root/.cascade/lab-work/foundations/1.0.1-385de38018e0bcf0/NATIVE/LEAN/.lake/build/lib/lean\n/root/.cascade/runtime-home/toolchains/lean-4.36.0-linux/lib/lean\n/root/.cascade/runtime-home/toolchains/lean-4.36.0-linux/lib/lean",
+    "kind": "[anonymous]",
+    "pos": {
+     "column": 0,
+     "line": 1
+    },
+    "severity": "error"
+   }
+  },
+  "COMMISSIONS/B3-A01/preparation/Present.lean": {
+   "errors": 1,
+   "first_error": {
+    "data": "unknown module prefix 'BookIII'\n\nNo directory 'BookIII' or file 'BookIII.olean' in the search path entries:\n/root/.cascade/consolidation/build\n/root/.cascade/lab-work/foundations/1.0.1-385de38018e0bcf0/NATIVE/LEAN/.lake/packages/Cli/.lake/build/lib/lean\n/root/.cascade/lab-work/foundations/1.0.1-385de38018e0bcf0/NATIVE/LEAN/.lake/packages/batteries/.lake/build/lib/lean\n/root/.cascade/lab-work/foundations/1.0.1-385de38018e0bcf0/NATIVE/LEAN/.lake/packages/Qq/.lake/build/lib/lean\n/root/.cascade/lab-work/foundations/1.0.1-385de38018e0bcf0/NATIVE/LEAN/.lake/packages/aesop/.lake/build/lib/lean\n/root/.cascade/lab-work/foundations/1.0.1-385de38018e0bcf0/NATIVE/LEAN/.lake/packages/proofwidgets/.lake/build/lib/lean\n/root/.cascade/lab-work/foundations/1.0.1-385de38018e0bcf0/NATIVE/LEAN/.lake/packages/importGraph/.lake/build/lib/lean\n/root/.cascade/lab-work/foundations/1.0.1-385de38018e0bcf0/NATIVE/LEAN/.lake/packages/LeanSearchClient/.lake/build/lib/lean\n/root/.cascade/lab-work/foundations/1.0.1-385de38018e0bcf0/NATIVE/LEAN/.lake/packages/plausible/.lake/build/lib/lean\n/root/.cascade/lab-work/foundations/1.0.1-385de38018e0bcf0/NATIVE/LEAN/.lake/packages/mathlib/.lake/build/lib/lean\n/root/.cascade/lab-work/foundations/1.0.1-385de38018e0bcf0/NATIVE/LEAN/.lake/build/lib/lean\n/root/.cascade/runtime-home/toolchains/lean-4.36.0-linux/lib/lean\n/root/.cascade/runtime-home/toolchains/lean-4.36.0-linux/lib/lean",
+    "kind": "[anonymous]",
+    "pos": {
+     "column": 0,
+     "line": 1
+    },
+    "severity": "error"
+   }
+  },
+  "COMMISSIONS/B3-A01/preparation/Stages.lean": {
+   "errors": 1,
+   "first_error": {
+    "data": "unknown module prefix 'BookIII'\n\nNo directory 'BookIII' or file 'BookIII.olean' in the search path entries:\n/root/.cascade/consolidation/build\n/root/.cascade/lab-work/foundations/1.0.1-385de38018e0bcf0/NATIVE/LEAN/.lake/packages/Cli/.lake/build/lib/lean\n/root/.cascade/lab-work/foundations/1.0.1-385de38018e0bcf0/NATIVE/LEAN/.lake/packages/batteries/.lake/build/lib/lean\n/root/.cascade/lab-work/foundations/1.0.1-385de38018e0bcf0/NATIVE/LEAN/.lake/packages/Qq/.lake/build/lib/lean\n/root/.cascade/lab-work/foundations/1.0.1-385de38018e0bcf0/NATIVE/LEAN/.lake/packages/aesop/.lake/build/lib/lean\n/root/.cascade/lab-work/foundations/1.0.1-385de38018e0bcf0/NATIVE/LEAN/.lake/packages/proofwidgets/.lake/build/lib/lean\n/root/.cascade/lab-work/foundations/1.0.1-385de38018e0bcf0/NATIVE/LEAN/.lake/packages/importGraph/.lake/build/lib/lean\n/root/.cascade/lab-work/foundations/1.0.1-385de38018e0bcf0/NATIVE/LEAN/.lake/packages/LeanSearchClient/.lake/build/lib/lean\n/root/.cascade/lab-work/foundations/1.0.1-385de38018e0bcf0/NATIVE/LEAN/.lake/packages/plausible/.lake/build/lib/lean\n/root/.cascade/lab-work/foundations/1.0.1-385de38018e0bcf0/NATIVE/LEAN/.lake/packages/mathlib/.lake/build/lib/lean\n/root/.cascade/lab-work/foundations/1.0.1-385de38018e0bcf0/NATIVE/LEAN/.lake/build/lib/lean\n/root/.cascade/runtime-home/toolchains/lean-4.36.0-linux/lib/lean\n/root/.cascade/runtime-home/toolchains/lean-4.36.0-linux/lib/lean",
+    "kind": "[anonymous]",
+    "pos": {
+     "column": 0,
+     "line": 1
+    },
+    "severity": "error"
+   }
+  },
+  "COMMISSIONS/B3-A01/repair/probes/r6_split_condition_INVERTED.lean": {
+   "errors": 1,
+   "first_error": {
+    "data": "Expression\n  vs (askCellScoped SP (Iw SP 21) (inBlob 8)) == some (no, CellScope.listed)\ndid not evaluate to `true`",
+    "kind": "[anonymous]",
+    "pos": {
+     "column": 0,
+     "line": 141
+    },
+    "severity": "error"
+   }
+  },
+  "COMMISSIONS/B3-A01/repair/probes/r7_two_records_INVERTED.lean": {
+   "errors": 1,
+   "first_error": {
+    "data": "Expression\n  vs (askCellScoped T1 (Iw 7 T1) (inBlob 3)) == some (no, CellScope.unclassifiedAlong [(0, [7])])\ndid not evaluate to `true`",
+    "kind": "[anonymous]",
+    "pos": {
+     "column": 0,
+     "line": 71
+    },
+    "severity": "error"
+   }
+  },
+  "COMMISSIONS/B3-A01/state/StateObservation_INVERTED.lean": {
+   "errors": 1,
+   "first_error": {
+    "data": "Expression\n  stateAt allMid on 2 == stateAt allMid off 2\ndid not evaluate to `true`",
+    "kind": "[anonymous]",
+    "pos": {
+     "column": 0,
+     "line": 381
+    },
+    "severity": "error"
+   }
+  },
+  "COMMISSIONS/B3-A10/histories/Justification.lean": {
+   "errors": 1,
+   "first_error": {
+    "data": "Invalid projection: Projection operates on types of the form `C ...` where C is a constant. The expression\n  hu\nhas type `?m.85.1 u` which does not have the necessary form.",
+    "kind": "[anonymous]",
+    "pos": {
+     "column": 56,
+     "line": 119
+    },
+    "severity": "error"
+   }
+  },
+  "COMMISSIONS/B3-A12/attachment/Attachment.lean": {
+   "errors": 1,
+   "first_error": {
+    "data": "failed to compile definition, consider marking it as 'noncomputable' because it depends on 'Set.decidableEq', which is 'noncomputable'",
+    "kind": "lean.dependsOnNoncomputable._namedError",
+    "pos": {
+     "column": 4,
+     "line": 204
+    },
+    "severity": "error"
+   }
+  },
+  "COMMISSIONS/CE-02/preserved/a03-recovery/COMMISSIONS/B3-A03/recovery/TokenCapacity.lean": {
+   "errors": 1,
+   "first_error": {
+    "data": "unknown module prefix 'Identity'\n\nNo directory 'Identity' or file 'Identity.olean' in the search path entries:\n/root/.cascade/consolidation/build\n/root/.cascade/lab-work/foundations/1.0.1-385de38018e0bcf0/NATIVE/LEAN/.lake/packages/Cli/.lake/build/lib/lean\n/root/.cascade/lab-work/foundations/1.0.1-385de38018e0bcf0/NATIVE/LEAN/.lake/packages/batteries/.lake/build/lib/lean\n/root/.cascade/lab-work/foundations/1.0.1-385de38018e0bcf0/NATIVE/LEAN/.lake/packages/Qq/.lake/build/lib/lean\n/root/.cascade/lab-work/foundations/1.0.1-385de38018e0bcf0/NATIVE/LEAN/.lake/packages/aesop/.lake/build/lib/lean\n/root/.cascade/lab-work/foundations/1.0.1-385de38018e0bcf0/NATIVE/LEAN/.lake/packages/proofwidgets/.lake/build/lib/lean\n/root/.cascade/lab-work/foundations/1.0.1-385de38018e0bcf0/NATIVE/LEAN/.lake/packages/importGraph/.lake/build/lib/lean\n/root/.cascade/lab-work/foundations/1.0.1-385de38018e0bcf0/NATIVE/LEAN/.lake/packages/LeanSearchClient/.lake/build/lib/lean\n/root/.cascade/lab-work/foundations/1.0.1-385de38018e0bcf0/NATIVE/LEAN/.lake/packages/plausible/.lake/build/lib/lean\n/root/.cascade/lab-work/foundations/1.0.1-385de38018e0bcf0/NATIVE/LEAN/.lake/packages/mathlib/.lake/build/lib/lean\n/root/.cascade/lab-work/foundations/1.0.1-385de38018e0bcf0/NATIVE/LEAN/.lake/build/lib/lean\n/root/.cascade/runtime-home/toolchains/lean-4.36.0-linux/lib/lean\n/root/.cascade/runtime-home/toolchains/lean-4.36.0-linux/lib/lean",
+    "kind": "[anonymous]",
+    "pos": {
+     "column": 0,
+     "line": 1
+    },
+    "severity": "error"
+   }
+  },
+  "COMMISSIONS/CE-02/preserved/a10-resume/COMMISSIONS/B3-A10/histories/RecoveryComplements.lean": {
+   "errors": 1,
+   "first_error": {
+    "data": "unknown module prefix 'Records'\n\nNo directory 'Records' or file 'Records.olean' in the search path entries:\n/root/.cascade/consolidation/build\n/root/.cascade/lab-work/foundations/1.0.1-385de38018e0bcf0/NATIVE/LEAN/.lake/packages/Cli/.lake/build/lib/lean\n/root/.cascade/lab-work/foundations/1.0.1-385de38018e0bcf0/NATIVE/LEAN/.lake/packages/batteries/.lake/build/lib/lean\n/root/.cascade/lab-work/foundations/1.0.1-385de38018e0bcf0/NATIVE/LEAN/.lake/packages/Qq/.lake/build/lib/lean\n/root/.cascade/lab-work/foundations/1.0.1-385de38018e0bcf0/NATIVE/LEAN/.lake/packages/aesop/.lake/build/lib/lean\n/root/.cascade/lab-work/foundations/1.0.1-385de38018e0bcf0/NATIVE/LEAN/.lake/packages/proofwidgets/.lake/build/lib/lean\n/root/.cascade/lab-work/foundations/1.0.1-385de38018e0bcf0/NATIVE/LEAN/.lake/packages/importGraph/.lake/build/lib/lean\n/root/.cascade/lab-work/foundations/1.0.1-385de38018e0bcf0/NATIVE/LEAN/.lake/packages/LeanSearchClient/.lake/build/lib/lean\n/root/.cascade/lab-work/foundations/1.0.1-385de38018e0bcf0/NATIVE/LEAN/.lake/packages/plausible/.lake/build/lib/lean\n/root/.cascade/lab-work/foundations/1.0.1-385de38018e0bcf0/NATIVE/LEAN/.lake/packages/mathlib/.lake/build/lib/lean\n/root/.cascade/lab-work/foundations/1.0.1-385de38018e0bcf0/NATIVE/LEAN/.lake/build/lib/lean\n/root/.cascade/runtime-home/toolchains/lean-4.36.0-linux/lib/lean\n/root/.cascade/runtime-home/toolchains/lean-4.36.0-linux/lib/lean",
+    "kind": "[anonymous]",
+    "pos": {
+     "column": 0,
+     "line": 1
+    },
+    "severity": "error"
+   }
+  },
+  "COMMISSIONS/CE-02/preserved/a11-recovery-b3/COMMISSIONS/B3-A11/recovery/Recovery.lean": {
+   "errors": 2,
+   "first_error": {
+    "data": "Ambiguous term\n  Disjoint\nPossible interpretations:\n  _root_.Disjoint In Face : Prop\n  \n  B3A11.Interfaces.Disjoint In Face : Prop",
+    "kind": "[anonymous]",
+    "pos": {
+     "column": 16,
+     "line": 29
+    },
+    "severity": "error"
+   }
+  },
+  "COMMISSIONS/CE-02/preserved/critic-lib-p01/COMMISSIONS/LIB-P01/bridge/CascadeBridge/Critic.lean": {
+   "errors": 1,
+   "first_error": {
+    "data": "unknown module prefix 'CascadeCompanion'\n\nNo directory 'CascadeCompanion' or file 'CascadeCompanion.olean' in the search path entries:\n/root/.cascade/consolidation/build\n/root/.cascade/lab-work/foundations/1.0.1-385de38018e0bcf0/NATIVE/LEAN/.lake/packages/Cli/.lake/build/lib/lean\n/root/.cascade/lab-work/foundations/1.0.1-385de38018e0bcf0/NATIVE/LEAN/.lake/packages/batteries/.lake/build/lib/lean\n/root/.cascade/lab-work/foundations/1.0.1-385de38018e0bcf0/NATIVE/LEAN/.lake/packages/Qq/.lake/build/lib/lean\n/root/.cascade/lab-work/foundations/1.0.1-385de38018e0bcf0/NATIVE/LEAN/.lake/packages/aesop/.lake/build/lib/lean\n/root/.cascade/lab-work/foundations/1.0.1-385de38018e0bcf0/NATIVE/LEAN/.lake/packages/proofwidgets/.lake/build/lib/lean\n/root/.cascade/lab-work/foundations/1.0.1-385de38018e0bcf0/NATIVE/LEAN/.lake/packages/importGraph/.lake/build/lib/lean\n/root/.cascade/lab-work/foundations/1.0.1-385de38018e0bcf0/NATIVE/LEAN/.lake/packages/LeanSearchClient/.lake/build/lib/lean\n/root/.cascade/lab-work/foundations/1.0.1-385de38018e0bcf0/NATIVE/LEAN/.lake/packages/plausible/.lake/build/lib/lean\n/root/.cascade/lab-work/foundations/1.0.1-385de38018e0bcf0/NATIVE/LEAN/.lake/packages/mathlib/.lake/build/lib/lean\n/root/.cascade/lab-work/foundations/1.0.1-385de38018e0bcf0/NATIVE/LEAN/.lake/build/lib/lean\n/root/.cascade/runtime-home/toolchains/lean-4.36.0-linux/lib/lean\n/root/.cascade/runtime-home/toolchains/lean-4.36.0-linux/lib/lean",
+    "kind": "[anonymous]",
+    "pos": {
+     "column": 0,
+     "line": 1
+    },
+    "severity": "error"
+   }
+  },
+  "COMMISSIONS/CE-02/preserved/critic2-frm0001/COMMISSIONS/LIB-P01/CascadeCompanion/Critic2Checks.lean": {
+   "errors": 1,
+   "first_error": {
+    "data": "unknown module prefix 'CascadeCompanion'\n\nNo directory 'CascadeCompanion' or file 'CascadeCompanion.olean' in the search path entries:\n/root/.cascade/consolidation/build\n/root/.cascade/lab-work/foundations/1.0.1-385de38018e0bcf0/NATIVE/LEAN/.lake/packages/Cli/.lake/build/lib/lean\n/root/.cascade/lab-work/foundations/1.0.1-385de38018e0bcf0/NATIVE/LEAN/.lake/packages/batteries/.lake/build/lib/lean\n/root/.cascade/lab-work/foundations/1.0.1-385de38018e0bcf0/NATIVE/LEAN/.lake/packages/Qq/.lake/build/lib/lean\n/root/.cascade/lab-work/foundations/1.0.1-385de38018e0bcf0/NATIVE/LEAN/.lake/packages/aesop/.lake/build/lib/lean\n/root/.cascade/lab-work/foundations/1.0.1-385de38018e0bcf0/NATIVE/LEAN/.lake/packages/proofwidgets/.lake/build/lib/lean\n/root/.cascade/lab-work/foundations/1.0.1-385de38018e0bcf0/NATIVE/LEAN/.lake/packages/importGraph/.lake/build/lib/lean\n/root/.cascade/lab-work/foundations/1.0.1-385de38018e0bcf0/NATIVE/LEAN/.lake/packages/LeanSearchClient/.lake/build/lib/lean\n/root/.cascade/lab-work/foundations/1.0.1-385de38018e0bcf0/NATIVE/LEAN/.lake/packages/plausible/.lake/build/lib/lean\n/root/.cascade/lab-work/foundations/1.0.1-385de38018e0bcf0/NATIVE/LEAN/.lake/packages/mathlib/.lake/build/lib/lean\n/root/.cascade/lab-work/foundations/1.0.1-385de38018e0bcf0/NATIVE/LEAN/.lake/build/lib/lean\n/root/.cascade/runtime-home/toolchains/lean-4.36.0-linux/lib/lean\n/root/.cascade/runtime-home/toolchains/lean-4.36.0-linux/lib/lean",
+    "kind": "[anonymous]",
+    "pos": {
+     "column": 0,
+     "line": 1
+    },
+    "severity": "error"
+   }
+  },
+  "COMMISSIONS/CE-02/preserved/lex-a04/scratch/lex/LexProbeA04.lean": {
+   "errors": 2,
+   "first_error": {
+    "data": "failed to synthesize instance of type class\n  OfNat (Fin OrgOcc.n) 3\nnumerals are polymorphic in Lean, but the numeral `3` cannot be used in a context where the expected type is\n  Fin OrgOcc.n\ndue to the absence of the instance above\n\nHint: Type class instance resolution failures can be inspected with the `set_option trace.Meta.synthInstance true` command.",
+    "kind": "lean.synthInstanceFailed._namedError",
+    "pos": {
+     "column": 31,
+     "line": 63
+    },
+    "severity": "error"
+   }
+  },
+  "RECOVERIES/RelevancePilot/Recovery.lean": {
+   "errors": 11,
+   "first_error": {
+    "data": "Type mismatch\n  fun x => ?m.3\nhas type\n  (x : ?m.1) \u2192 ?m.4 x\nbut is expected to have type\n  Set (Option \u03b9)",
+    "kind": "[anonymous]",
+    "pos": {
+     "column": 2,
+     "line": 26
+    },
+    "severity": "error"
+   }
+  },
+  "RECOVERIES/gen9-recovery/historical/gen9-final-lean/Cascade.lean": {
+   "errors": 101,
+   "first_error": {
+    "data": "Application type mismatch: The argument\n  \u03c0 '' F\nhas type\n  Set \u03c4\nbut is expected to have type\n  ?m.1 \u2192 Prop\nin the application\n  Inconsistent (\u03c0 '' F)",
+    "kind": "[anonymous]",
+    "pos": {
+     "column": 17,
+     "line": 11878
+    },
+    "severity": "error"
+   }
+  },
+  "RECOVERIES/gen9-recovery/lean/Gen9Recovery/PortSummary.lean": {
+   "errors": 4,
+   "first_error": {
+    "data": "Type mismatch\n  fun x => x = 0 \u2228 x = 1\nhas type\n  ?m.12 \u2192 Prop\nbut is expected to have type\n  Set (Fin 3)",
+    "kind": "[anonymous]",
+    "pos": {
+     "column": 2,
+     "line": 125
+    },
+    "severity": "error"
+   }
+  },
+  "Research/A007/Triangle.lean": {
+   "errors": 12,
+   "first_error": {
+    "data": "Function expected at\n  reduced\nbut this term has type\n  ?m.1\n\nNote: Expected a function because this term is being applied to the argument\n  Set.univ\n\nHint: The identifier `reduced` is unknown, and Lean's `autoImplicit` option causes an unknown identifier to be treated as an implicitly bound variable with an unknown type. However, the unknown type cannot be a function, and a function is what Lean expects here. This is often the result of a typo or a missing `import` or `open` statement.",
+    "kind": "[anonymous]",
+    "pos": {
+     "column": 22,
+     "line": 179
+    },
+    "severity": "error"
+   }
+  },
+  "Research/DutyDivision.lean": {
+   "errors": 31,
+   "first_error": {
+    "data": "expected token",
+    "kind": "[anonymous]",
+    "pos": {
+     "column": 72,
+     "line": 35
+    },
+    "severity": "error"
+   }
+  }
+ },
+ "sorry": {
+  "RECOVERIES/gen9-recovery/historical/gen9-final-lean/Cascade.lean": 3,
+  "Research/DutyDivision.lean": 4
+ }
+}

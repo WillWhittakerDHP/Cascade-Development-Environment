@@ -113,7 +113,7 @@ The result is provisional until the lead settles it, and you are a witness for i
 
 This routine belongs to Phase C. When C’s lead asks you to apply settled portions of a consequential replacement, apply exactly those portions on the revision’s base, and refuse a portion changed since it was settled. A plain-language instruction identifying them suffices. A jury verdict, an Architect’s message or a preparation request starts no writes. Ordinary contributions are made by their contributors and need no ENACT.
 
-If a source has changed, first see whether the intended change already stands. Where a difference needs fresh judgment, leave that portion pending and return it. Check the build and the dependents the change reaches. After a partial failure name the changes that actually landed. Return each refusal and standing dissent. ENACT never expands into DIGEST. Reaching `main` follows the existing merge authority.
+If a source has changed, first see whether the intended change already stands. Where a difference needs fresh judgment, leave that portion pending and return it. Check the build and the dependents the change reaches. After a partial failure name the changes that actually landed. Return each refusal and standing dissent. ENACT never expands into DIGEST. Reaching `main` follows the existing merge authority. Where the portions are merges of Lean declarations, [the consolidation routine](../../CascadeMemory/consolidation/README.md#the-consolidation-routine) plans them read-only and applies the ones its engine supports, under the commission you name.
 
 ### INSTRUMENTS
 

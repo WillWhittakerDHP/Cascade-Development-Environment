@@ -1,0 +1,224 @@
+import Cascade.Assembly
+import Cascade.Abstraction
+import Mathlib.Data.Fintype.Prod
+import COMMISSIONS.«B3-A05».exterior.Drain
+import COMMISSIONS.«B3-A05».exterior.Redundant
+
+open B3A05 (Inside Org allClosed ev gasAtFixture isolates lawful lawfulMis orgIn orgOut passes trapSealed xs Γ Γ1 ΓMis)
+open B3A05 (Depth Outside Plug Sewer Vent)
+
+
+/-!
+# B3-A05 critic probes (independent; nothing adopted)
+
+Self-contained: the definitions of `Drain.lean` that the probes need are copied verbatim (modules
+are elaborated standalone).  Probes:
+
+* `P1` the obstruction is relative to the chosen inside/outside split: placing the inspector's
+  act with the sewer-side context gives a single-valued interface that amalgamates the **whole**
+  family, and `field_of_amalg` then yields the tested verdict on the whole family;
+* `P2` under the supplied laws, the tested readout is exactly the negated whole condition;
+* `P3` with the supplied organizations, `isolates` is a conjunction of part predicates (`orgOut`:
+  trap and plug; `orgIn`: all three), so the all-parts rule holds for `orgIn`;
+* `P4` a series route gives a whole condition that is not a conjunction of part predicates, and a
+  settled whole with a participating part's closure open;
+* `P5` exact detection does the decisive work: with sound-but-incomplete detection the aligned
+  test no longer settles the whole;
+* `P6` the misaligned model is the untested model with an idle coordinate;
+* `P7` alignment of the evidence occasion with the question occasion is a further premise once
+  parts may change between occasions (persistence is supplied in `Drain.lean`).
+-/
+
+namespace B3A05.Critic
+
+open Cascade.Answer Cascade.Family Cascade.Assembly
+
+/-! ## Copied from `Drain.lean` -/
+
+
+/-! ## P1. The obstruction is relative to the split
+
+The smoke is introduced on the sewer side.  Read the inspector's act as a known condition of the
+hidden side (inside readout `(parts and context, test)`), and the exterior readout as the odor
+alone.  The fixture value is then a single-valued interface that amalgamates the whole family. -/
+
+/-- Alternative split of the **whole** family `Γ org`. -/
+def splitT (org : Org) : PreSurgery (Γ org) (Inside × Bool) Bool Bool where
+  ins m := (m.1, m.2.test)
+  out m := m.2.odor
+  ι p := gasAtFixture org p.1
+  κ := id
+  compat m hm := by
+    have := hm; change lawful org m = true at this
+    simp only [lawful, Bool.and_eq_true, beq_iff_eq] at this
+    exact this.1.symm
+
+theorem amalg_whole_family (org : Org) : Amalg (splitT org) := by
+  rintro ⟨x, y⟩ hm ⟨x', y'⟩ _ he
+  refine ⟨(x, ⟨y.test, y'.odor⟩), ?_, rfl, rfl⟩
+  change gasAtFixture org x = y'.odor at he
+  change lawful org (x, y) = true at hm
+  change lawful org (x, ⟨y.test, y'.odor⟩) = true
+  simp only [lawful, Bool.and_eq_true, beq_iff_eq] at hm ⊢
+  exact ⟨he.symm, hm.2⟩
+
+/-- `field_of_amalg` on the whole family: evidence "tested" is inside evidence, "no odor" is
+outside evidence; the field is computed from the hidden side alone. -/
+theorem whole_family_field (org : Org) {A : Type} (q : Inside × Bool → A) (o : Bool → Prop) :
+    Field (restrict (Γ org) (fun m => (m.2.test = true) ∧ o m.2.odor)) (q ∘ (splitT org).ins) =
+      ⋃ v ∈ {v | ∃ m ∈ Γ org, o m.2.odor ∧ m.2.odor = v},
+        Field (restrict (Γ org) (fun m => m.2.test = true ∧ gasAtFixture org m.1 = v))
+          (q ∘ (splitT org).ins) :=
+  field_of_amalg (splitT org) (amalg_whole_family org) q (fun p => p.2 = true) o
+
+/-- The investigator's decisive verdict, recovered through the interface route on the whole
+family, by reading the right-hand side of `whole_family_field` (one fixture value: `false`). -/
+theorem tested_quiet_via_interface :
+    Field.Determined
+      (restrict (Γ orgOut) (fun m => m.2.test = true ∧ gasAtFixture orgOut m.1 = false))
+      (isolates orgOut ∘ Prod.fst) true := by
+  refine ⟨⟨(xs 2 .seated .clear .charged, ⟨true, false⟩), by decide⟩, ?_⟩
+  rintro ⟨x, y⟩ ⟨hm, ht, hg⟩
+  change lawful orgOut (x, y) = true at hm
+  revert x y; decide
+
+/-! ## P2. Under the laws, the tested readout restates the whole condition -/
+
+theorem tested_odor_is_not_isolates :
+    ∀ m : Inside × Outside, m ∈ Γ1 orgOut → m.2.odor = !isolates orgOut m.1 := by
+  rintro ⟨x, y⟩ ⟨hm, ht⟩
+  change lawful orgOut (x, y) = true at hm
+  revert x y; decide
+
+/-! ## P3. The supplied organizations make `isolates` a conjunction of part predicates -/
+
+theorem isolates_orgOut_conj :
+    ∀ x, isolates orgOut x = (!passes .trap x && !passes .cleanout x) := by decide
+
+theorem isolates_orgIn_eq_allClosed : ∀ x, isolates orgIn x = allClosed x := by decide
+
+/-- So "isolates iff every part closed" fails for `orgOut` only because the vent does not
+participate in any route; for `orgIn` it holds. -/
+theorem all_closed_rule_holds_orgIn : ∀ x, isolates orgIn x = true ↔ allClosed x = true := by
+  intro x; rw [isolates_orgIn_eq_allClosed]
+
+/-! ## P4. A series route: a whole condition that is no conjunction of part predicates -/
+
+/-- One route from the sewer to the room passes through trap and cleanout in series (two
+barriers on one path, e.g. a redundant seal).  Abstract; physical fit is not asserted. -/
+def orgSeries : Org := [[.trap, .cleanout]]
+
+theorem isolates_series : ∀ x, isolates orgSeries x = (trapSealed x || x.plug == .seated) := by
+  decide
+
+/-- No conjunction of separately stated part predicates (of depth, plug, vent and context)
+equals the series whole condition. -/
+theorem series_not_conjunction :
+    ¬ ∃ (f : Depth → Bool) (g : Plug → Bool) (h : Vent → Bool) (k : Sewer → Bool),
+        ∀ x, isolates orgSeries x = (f x.depth && g x.plug && h x.vent && k x.sewer) := by
+  rintro ⟨f, g, h, k, H⟩
+  have h1 := H (xs 0 .seated .clear .quiet)
+  have h2 := H (xs 2 .loose .clear .quiet)
+  have h3 := H (xs 0 .loose .clear .quiet)
+  have e1 : isolates orgSeries (xs 0 .seated .clear .quiet) = true := by decide
+  have e2 : isolates orgSeries (xs 2 .loose .clear .quiet) = true := by decide
+  have e3 : isolates orgSeries (xs 0 .loose .clear .quiet) = false := by decide
+  rw [e1] at h1; rw [e2] at h2; rw [e3] at h3
+  have a1 : f 0 = true ∧ h .clear = true ∧ k .quiet = true := by
+    have := h1.symm; simp only [xs, Bool.and_eq_true] at this
+    exact ⟨this.1.1.1, this.1.2, this.2⟩
+  have a2 : g .loose = true := by
+    have := h2.symm; simp only [xs, Bool.and_eq_true] at this
+    exact this.1.1.2
+  have := h3.symm
+  simp only [xs, a1.1, a1.2.1, a1.2.2, a2] at this
+  exact Bool.noConfusion this
+
+/-- Tested, no odor: the series whole is settled while the participating trap's own closure and
+the plug's own closure are open (stronger than the tolerance/vent residue of `Drain.lean`, where
+every route participant's closure is settled). -/
+theorem series_whole_settled_participant_open :
+    Field.Determined (restrict (Γ orgSeries) (ev true false)) (isolates orgSeries ∘ Prod.fst) true ∧
+      Field.Underdetermined (restrict (Γ orgSeries) (ev true false)) (trapSealed ∘ Prod.fst) ∧
+      Field.Underdetermined (restrict (Γ orgSeries) (ev true false)) (fun m => m.1.plug) := by
+  refine ⟨⟨⟨(xs 2 .seated .clear .charged, ⟨true, false⟩), by decide⟩, ?_⟩,
+    ⟨(xs 0 .seated .clear .charged, ⟨true, false⟩), by decide,
+      (xs 2 .seated .clear .charged, ⟨true, false⟩), by decide, by decide⟩,
+    ⟨(xs 2 .seated .clear .charged, ⟨true, false⟩), by decide,
+      (xs 2 .loose .clear .charged, ⟨true, false⟩), by decide, by decide⟩⟩
+  rintro ⟨x, y⟩ ⟨hm, he⟩
+  change lawful orgSeries (x, y) = true at hm
+  revert x y; decide
+
+/-- In `orgOut`, by contrast, tested no-odor settles the closure of every route participant. -/
+theorem orgOut_participants_settled :
+    Field.Determined (restrict (Γ orgOut) (ev true false)) (fun m => m.1.plug) .seated := by
+  refine ⟨⟨(xs 2 .seated .clear .charged, ⟨true, false⟩), by decide⟩, ?_⟩
+  rintro ⟨x, y⟩ ⟨hm, he⟩
+  change lawful orgOut (x, y) = true at hm
+  revert x y; decide
+
+/-! ## P5. Exact detection is doing the decisive work -/
+
+
+/-- With the reading law weakened to soundness only (`B3A05.lawfulLimit`, supply `B3A05.ΓLimit`),
+the tested negative no longer settles isolation while the tested positive still settles its
+failure.  This probe's statement was the same as `B3A05.limit_negative_open_positive_settled`
+(in `Drain.lean`), which is the one statement kept; the probe's own witnesses and proof remain
+here as a second proof of it. -/
+example :
+    Field.Underdetermined (restrict (B3A05.ΓLimit orgOut) (ev true false))
+        (isolates orgOut ∘ Prod.fst) ∧
+      Field.Determined (restrict (B3A05.ΓLimit orgOut) (ev true true))
+        (isolates orgOut ∘ Prod.fst) false := by
+  refine ⟨⟨(xs 2 .seated .clear .charged, ⟨true, false⟩), by decide,
+      (xs 0 .seated .clear .charged, ⟨true, false⟩), by decide, by decide⟩,
+    ⟨⟨(xs 0 .seated .clear .charged, ⟨true, true⟩), by decide⟩, ?_⟩⟩
+  rintro ⟨x, y⟩ ⟨hm, he⟩
+  change B3A05.lawfulLimit orgOut (x, y) = true at hm
+  revert x y; decide
+
+/-! ## P6. The misaligned model is the untested model with an idle coordinate -/
+
+theorem misaligned_is_untested :
+    ∀ x : Inside, (∃ s : Sewer, (x, s, (⟨true, false⟩ : Outside)) ∈ ΓMis orgOut) ↔
+      (x, (⟨false, false⟩ : Outside)) ∈ Γ orgOut := by
+  intro x
+  constructor
+  · rintro ⟨s, hs⟩
+    change lawfulMis orgOut _ = true at hs
+    change lawful orgOut _ = true
+    revert hs; cases s <;> revert x <;> decide
+  · intro h
+    refine ⟨.charged, ?_⟩
+    change lawful orgOut _ = true at h
+    change lawfulMis orgOut _ = true
+    revert h; revert x; decide
+
+/-! ## P7. Evidence occasion versus question occasion
+
+Test and reading are aligned on occasion `a`; the question concerns the trap at a later occasion
+`b`.  If the depth may only fall between occasions (evaporation; supplied), the seal at `b` is not
+settled by the aligned test at `a`.  `Drain.lean`'s one `Inside` for parts supplies persistence. -/
+
+def lawfulB (m : Inside × Depth × Outside) : Bool :=
+  lawful orgOut (m.1, m.2.2) && decide (m.2.1 ≤ m.1.depth)
+
+def ΓB : Set (Inside × Depth × Outside) := {m | lawfulB m = true}
+
+instance (m : Inside × Depth × Outside) : Decidable (m ∈ ΓB) :=
+  inferInstanceAs (Decidable (lawfulB m = true))
+
+theorem later_seal_open :
+    Field.Underdetermined
+      (restrict ΓB (fun m => m.2.2.test = true ∧ m.2.2.odor = false))
+      (fun m => m.2.1 != 0) :=
+  ⟨(xs 2 .seated .clear .charged, 0, ⟨true, false⟩), by decide,
+    (xs 2 .seated .clear .charged, 2, ⟨true, false⟩), by decide, by decide⟩
+
+end B3A05.Critic
+
+-- Consequential definitions, printed.
+#print B3A05.isolates
+#print Cascade.Assembly.Amalg
+#check @Cascade.Assembly.field_of_amalg

@@ -477,12 +477,19 @@ class Subject:
         src = {}
         for name, (inherited, pin) in self.recovers.items():
             d = self.decls[name]
-            if self.role(d) not in ("recovers", "bridge"):
+            if self.role(d) in ("recovers", "bridge"):
+                paths = [os.path.join(ROOT, module_path(d["module"]))]
+            elif d.get("origin") == "subject":
+                # the inherited result is a theorem of the corpus itself: the claim sits on that theorem and
+                # the check is in one of the subject's `recovers` modules
+                paths = [os.path.join(ROOT, module_path(m)) for m, r in self.modules.items() if r == "recovers"]
+            else:
                 continue
-            path = os.path.join(ROOT, module_path(d["module"]))
-            src.setdefault(path, open(path, encoding="utf-8").read() if os.path.exists(path) else "")
+            for path in paths:
+                src.setdefault(path, open(path, encoding="utf-8").read() if os.path.exists(path) else "")
             short = name.split(".")[-1]
-            if not re.search(r"SameStatement\s*\(@%s\)\s*\(@%s\)" % (re.escape(short), re.escape(inherited)), src[path]):
+            if not any(re.search(r"SameStatement\s*\(@%s\)\s*\(@%s\)" % (re.escape(short), re.escape(inherited)), src[path])
+                       for path in paths):
                 E.append(f"{name} claims to recover {inherited} without a SameStatement check beside it")
         # legacy coverage
         seed_cards = set(self.seed.get("cards", {}))

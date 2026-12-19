@@ -3,7 +3,7 @@
 
 [Mathematics](mathematics.md) · [Investigation](investigation.md) · **Evidence and recovery** · [Lists](lists.md) · [explorer](index.html)
 
-<sub>Build `1.0.1+lean4.36.0` · 65 declarations elaborated · source of this text: `subjects/matching/account.md`</sub>
+<sub>Build `1.0.1+lean4.36.0` · 60 declarations elaborated · source of this text: `subjects/matching/account.md`</sub>
 
 Each statement is shown with what it rests on and what uses it. Each section ends with the inherited cards it takes up. Recovered statements, bridge checks and missing material follow at the end.
 
@@ -56,7 +56,7 @@ def Matching (U : Set A) (V : Set B) : Prop :=
 
 <sub>`Organization.Lift.Matching` · adopted · Cascade 1.0.1 · `Organization.Lift`</sub>
 
-<sub>used by: `A001.MatchingHall.inj_not_matching`, `A001.MatchingHall.matching_iff_hall_card`, `A001.MatchingHall.matching_iff_inj_card`, `Possible.remainder`, `Recovers.a001_inj_not_matching`, `Recovers.a001_matching_iff_hall_card`, `Recovers.a001_matching_iff_inj_card`, `assignment_equal_size_not_matching`, `assignment_not_matching`, `assignment_of_matching`, `composite_matching_neither_factor`, `covR_of_matching`, `exists_allowed_of_remainder`, `matching_iff_allowed_nonempty`, `matching_iff_assignment_card`, `matching_iff_edges_carrying`, `matching_iff_hall_card`, `matching_remainder_of_mem`, `necessary_iff_deletion`, `possible_iff_hall_remainder`, `possible_iff_remainder`, `possible_not_necessary`, `remainder_test_fails_under_a_law`</sub>
+<sub>used by: `A001.MatchingHall.inj_not_matching`, `A001.MatchingHall.matching_iff_hall_card`, `A001.MatchingHall.matching_iff_inj_card`, `Possible.remainder`, `assignment_equal_size_not_matching`, `assignment_not_matching`, `assignment_of_matching`, `composite_matching_neither_factor`, `covR_of_matching`, `exists_allowed_of_remainder`, `matching_iff_allowed_nonempty`, `matching_iff_assignment_card`, `matching_iff_edges_carrying`, `matching_iff_hall_card`, `matching_remainder_of_mem`, `necessary_iff_deletion`, `possible_iff_hall_remainder`, `possible_iff_remainder`, `possible_not_necessary`, `remainder_test_fails_under_a_law`</sub>
 
 The adopted `Matching` asks for a bijection of U onto V inside R. Two further conditions are named beside it: each member of U has exactly one partner in V, which strengthens coverage; and the same in both directions, which strengthens matching.
 
@@ -224,7 +224,7 @@ def restr (a : U) (b : V) : Prop := R a.1 b.1
 
 <sub>`Corpus.Matching.restr` · research corpus · elaborated on `1.0.1+lean4.36.0` · no axioms · `CascadeMemory/Corpus/Matching/Selected.lean:20`</sub>
 
-<sub>used by: `Recovers.a001_injMatching_iff_hall`, `Recovers.a001_matching_iff_hall_card`, `assignment_iff_hall`, `matching_iff_hall_card`, `possible_iff_hall_remainder`</sub>
+<sub>used by: `assignment_iff_hall`, `matching_iff_hall_card`, `possible_iff_hall_remainder`</sub>
 
 ```lean
 def Assignment : Prop := ∃ f : U → V, Function.Injective f ∧ ∀ a, R a.1 (f a).1
@@ -232,7 +232,7 @@ def Assignment : Prop := ∃ f : U → V, Function.Injective f ∧ ∀ a, R a.1 
 
 <sub>`Corpus.Matching.Assignment` · research corpus · elaborated on `1.0.1+lean4.36.0` · no axioms · `CascadeMemory/Corpus/Matching/Selected.lean:23`</sub>
 
-<sub>used by: `Recovers.a001_injMatching_iff_hall`, `Recovers.a001_inj_not_matching`, `Recovers.a001_matching_iff_inj_card`, `assignment_compVia`, `assignment_equal_size_not_matching`, `assignment_iff_hall`, `assignment_not_matching`, `assignment_of_matching`, `assignment_univ_iff`, `composite_assignment_neither_factor`, `cov_of_assignment`, `matching_iff_assignment_card`, `matching_iff_hall_card`</sub>
+<sub>used by: `assignment_compVia`, `assignment_equal_size_not_matching`, `assignment_iff_hall`, `assignment_not_matching`, `assignment_of_matching`, `assignment_univ_iff`, `composite_assignment_neither_factor`, `cov_of_assignment`, `matching_iff_assignment_card`, `matching_iff_hall_card`</sub>
 
 The second reading is the adopted `Matching`. It is the stronger one.
 
@@ -253,11 +253,9 @@ theorem assignment_not_matching :
     ¬Matching (fun x x_1 => True) Set.univ Set.univ
 ```
 
-<sub>`Corpus.Matching.assignment_not_matching` · research corpus · elaborated on `1.0.1+lean4.36.0` · standard axioms · `CascadeMemory/Corpus/Matching/Selected.lean:81`</sub>
+<sub>`Corpus.Matching.assignment_not_matching` · research corpus · elaborated on `1.0.1+lean4.36.0` · standard axioms · `CascadeMemory/Corpus/Matching/Selected.lean:87` · recovers `A001.MatchingHall.inj_not_matching` @ `ws:a001-incidence`</sub>
 
 <sub>rests on: `Assignment`, `matching_iff_assignment_card`, `Matching`</sub>
-
-<sub>used by: `Recovers.a001_inj_not_matching`</sub>
 
 > **Interpretive premise** (`say-which-reading`)
 >
@@ -291,7 +289,7 @@ def nbhd (s : Finset A) : Finset B := s.biUnion (fun a => Finset.univ.filter (R 
 
 <sub>`Organization.Lift.nbhd` · adopted · Cascade 1.0.1 · `Organization.Lift`</sub>
 
-<sub>used by: `A001.MatchingHall.injMatching_iff_hall`, `A001.MatchingHall.matching_iff_hall_card`, `Recovers.a001_injMatching_iff_hall`, `Recovers.a001_matching_iff_hall_card`, `assignment_iff_hall`, `matching_iff_hall_card`, `possible_iff_hall_remainder`</sub>
+<sub>used by: `A001.MatchingHall.injMatching_iff_hall`, `A001.MatchingHall.matching_iff_hall_card`, `assignment_iff_hall`, `matching_iff_hall_card`, `possible_iff_hall_remainder`</sub>
 
 ```lean
 theorem matching_iff_hall {A B : Type} (R : A → B → Prop) [Fintype A] [DecidableEq B]
@@ -324,11 +322,11 @@ theorem assignment_iff_hall {A B : Type} (R : A → B → Prop) (U : Set A) (V :
     ∀ (s : Finset ↑U), s.card ≤ (nbhd (restr R U V) s).card
 ```
 
-<sub>`Corpus.Matching.assignment_iff_hall` · research corpus · elaborated on `1.0.1+lean4.36.0` · standard axioms · `CascadeMemory/Corpus/Matching/Selected.lean:59`</sub>
+<sub>`Corpus.Matching.assignment_iff_hall` · research corpus · elaborated on `1.0.1+lean4.36.0` · standard axioms · `CascadeMemory/Corpus/Matching/Selected.lean:59` · recovers `A001.MatchingHall.injMatching_iff_hall` @ `ws:a001-incidence`</sub>
 
 <sub>rests on: `Assignment`, `restr`, `matching_iff_hall`, `nbhd`</sub>
 
-<sub>used by: `Recovers.a001_injMatching_iff_hall`, `matching_iff_hall_card`</sub>
+<sub>used by: `matching_iff_hall_card`</sub>
 
 So Hall's condition is the exact criterion for the first reading. It says nothing about targets left over. In the adopted example it fails; the proof takes the two sources that share their only target.
 
@@ -367,11 +365,11 @@ theorem matching_iff_assignment_card {A B : Type} (R : A → B → Prop) (U : Se
     Assignment R U V ∧ Fintype.card ↑U = Fintype.card ↑V
 ```
 
-<sub>`Corpus.Matching.matching_iff_assignment_card` · research corpus · elaborated on `1.0.1+lean4.36.0` · standard axioms · `CascadeMemory/Corpus/Matching/Selected.lean:65`</sub>
+<sub>`Corpus.Matching.matching_iff_assignment_card` · research corpus · elaborated on `1.0.1+lean4.36.0` · standard axioms · `CascadeMemory/Corpus/Matching/Selected.lean:67` · recovers `A001.MatchingHall.matching_iff_inj_card` @ `ws:a001-incidence`</sub>
 
 <sub>rests on: `Assignment`, `Matching`</sub>
 
-<sub>used by: `Recovers.a001_matching_iff_inj_card`, `assignment_not_matching`, `matching_iff_hall_card`</sub>
+<sub>used by: `assignment_not_matching`, `matching_iff_hall_card`</sub>
 
 Together, on finite selections: the selections can be matched exactly when Hall's condition holds and they have the same size.
 
@@ -383,11 +381,11 @@ theorem matching_iff_hall_card {A B : Type} (R : A → B → Prop) (U : Set A) (
       Fintype.card ↑U = Fintype.card ↑V
 ```
 
-<sub>`Corpus.Matching.matching_iff_hall_card` · research corpus · elaborated on `1.0.1+lean4.36.0` · standard axioms · `CascadeMemory/Corpus/Matching/Selected.lean:74`</sub>
+<sub>`Corpus.Matching.matching_iff_hall_card` · research corpus · elaborated on `1.0.1+lean4.36.0` · standard axioms · `CascadeMemory/Corpus/Matching/Selected.lean:78` · recovers `A001.MatchingHall.matching_iff_hall_card` @ `ws:a001-incidence`</sub>
 
 <sub>rests on: `Assignment`, `assignment_iff_hall`, `matching_iff_assignment_card`, `restr`, `Matching`, `nbhd`</sub>
 
-<sub>used by: `Recovers.a001_matching_iff_hall_card`, `possible_iff_hall_remainder`</sub>
+<sub>used by: `possible_iff_hall_remainder`</sub>
 
 The two conditions do different work. Hall's condition is about the relation: it fails when some set of sources is short of targets, and that set is the obstruction. Equal size is about the selections alone and does not mention the relation. Neither implies the other. One source with two allowed targets has an assignment, hence Hall's condition, and unequal sizes (`assignment_not_matching`, in §two-readings). Two sources allowed only the same one of two targets have equal sizes and no assignment (the first factor in `composite_assignment_neither_factor`, in §composition).
 
@@ -404,7 +402,7 @@ theorem assignment_equal_size_not_matching :
       ¬Matching (fun n m => m = n + 1) Set.univ Set.univ
 ```
 
-<sub>`Corpus.Matching.assignment_equal_size_not_matching` · research corpus · elaborated on `1.0.1+lean4.36.0` · standard axioms · `CascadeMemory/Corpus/Matching/Selected.lean:92`</sub>
+<sub>`Corpus.Matching.assignment_equal_size_not_matching` · research corpus · elaborated on `1.0.1+lean4.36.0` · standard axioms · `CascadeMemory/Corpus/Matching/Selected.lean:100`</sub>
 
 <sub>rests on: `Assignment`, `Matching`</sub>
 
@@ -887,10 +885,10 @@ theorem matching_iff_edges_carrying {A B : Type} {R : A → B → Prop} {U : Set
 The upward closure of a family of sets none of which properly contains another is a construction of the withdrawal subject, and what is known about it is stated there once: its grounds are the generating sets, every member contains one, and what is left of a stock after a withdrawal is still a member exactly when some generating set inside the stock avoids what was withdrawn.
 
 ```lean
-def Generated (𝒜 : Set (Set α)) : Set (Set α) := {T | ∃ S ∈ 𝒜, S ⊆ T}
+def Generated {α : Type*} (𝒜 : Set (Set α)) : Set (Set α) := {T | ∃ S ∈ 𝒜, S ⊆ T}
 ```
 
-<sub>`Corpus.Withdrawal.Generated` · maintained in the subject *Support, exclusion and withdrawal* (`withdrawal`) · `CascadeMemory/Corpus/Withdrawal/Generated.lean:18` · used here; its home is [*Support, exclusion and withdrawal* §criterion-sources](../../withdrawal/views/evidence.md#criterion-sources) Where completeness comes from</sub>
+<sub>`Corpus.Withdrawal.Generated` · maintained in the subject *Support, exclusion and withdrawal* (`withdrawal`) · `CascadeMemory/Corpus/Withdrawal/Generated.lean:16` · used here; its home is [*Support, exclusion and withdrawal* §criterion-sources](../../withdrawal/views/evidence.md#criterion-sources) Where completeness comes from</sub>
 
 <sub>used by: `Carrying`, `carrying_survives_iff`, `necessary_iff_in_every_allowed_ground`, `necessary_iff_single_withdrawal`, `generated_survives_iff`, `isGround_generated_iff`, `isGround_generated_of_minimal`, `isUpperSet_generated`, `minComplete_generated`, `minComplete_generated_of_finite`, `minComplete_generated_of_minimal`, `minComplete_generated_univ_iff`, `minComplete_univ_iff_generated`, `tails_eq_generated`</sub>
 
@@ -900,7 +898,7 @@ theorem isGround_generated_iff {α : Type} {𝒜 : Set (Set α)}
   IsGround (Generated 𝒜) S ↔ S ∈ 𝒜
 ```
 
-<sub>`Corpus.Withdrawal.isGround_generated_iff` · maintained in the subject *Support, exclusion and withdrawal* (`withdrawal`) · `CascadeMemory/Corpus/Withdrawal/Generated.lean:24` · used here; its home is [*Support, exclusion and withdrawal* §criterion-sources](../../withdrawal/views/evidence.md#criterion-sources) Where completeness comes from</sub>
+<sub>`Corpus.Withdrawal.isGround_generated_iff` · maintained in the subject *Support, exclusion and withdrawal* (`withdrawal`) · `CascadeMemory/Corpus/Withdrawal/Generated.lean:26` · used here; its home is [*Support, exclusion and withdrawal* §criterion-sources](../../withdrawal/views/evidence.md#criterion-sources) Where completeness comes from</sub>
 
 <sub>used by: `isGround_carrying_iff`, `generated_survives_iff`, `minComplete_generated`</sub>
 
@@ -910,7 +908,7 @@ theorem minComplete_generated {α : Type} {𝒜 : Set (Set α)}
   MinComplete (Generated 𝒜) C
 ```
 
-<sub>`Corpus.Withdrawal.minComplete_generated` · maintained in the subject *Support, exclusion and withdrawal* (`withdrawal`) · `CascadeMemory/Corpus/Withdrawal/Generated.lean:41` · used here; its home is [*Support, exclusion and withdrawal* §criterion-sources](../../withdrawal/views/evidence.md#criterion-sources) Where completeness comes from</sub>
+<sub>`Corpus.Withdrawal.minComplete_generated` · maintained in the subject *Support, exclusion and withdrawal* (`withdrawal`) · `CascadeMemory/Corpus/Withdrawal/Generated.lean:43` · used here; its home is [*Support, exclusion and withdrawal* §criterion-sources](../../withdrawal/views/evidence.md#criterion-sources) Where completeness comes from</sub>
 
 <sub>used by: `minComplete_carrying`, `generated_survives_iff`</sub>
 
@@ -920,7 +918,7 @@ theorem generated_survives_iff {α : Type} {𝒜 : Set (Set α)}
   C \ Y ∈ Generated 𝒜 ↔ ∃ S ∈ 𝒜, S ⊆ C ∧ Disjoint S Y
 ```
 
-<sub>`Corpus.Withdrawal.generated_survives_iff` · maintained in the subject *Support, exclusion and withdrawal* (`withdrawal`) · `CascadeMemory/Corpus/Withdrawal/Generated.lean:46` · used here; its home is [*Support, exclusion and withdrawal* §criterion-sources](../../withdrawal/views/evidence.md#criterion-sources) Where completeness comes from</sub>
+<sub>`Corpus.Withdrawal.generated_survives_iff` · maintained in the subject *Support, exclusion and withdrawal* (`withdrawal`) · `CascadeMemory/Corpus/Withdrawal/Generated.lean:48` · used here; its home is [*Support, exclusion and withdrawal* §criterion-sources](../../withdrawal/views/evidence.md#criterion-sources) Where completeness comes from</sub>
 
 <sub>used by: `carrying_survives_iff`</sub>
 
@@ -1234,10 +1232,10 @@ Each row is an inherited or adopted statement that the corpus proves again from 
 
 | Inherited statement | Pin | Proved here as | From |
 | --- | --- | --- | --- |
-| `A001.MatchingHall.injMatching_iff_hall` | `ws:a001-incidence` | `Recovers.a001_injMatching_iff_hall` | `Assignment`, `assignment_iff_hall`, `restr` |
-| `A001.MatchingHall.inj_not_matching` | `ws:a001-incidence` | `Recovers.a001_inj_not_matching` | `Assignment`, `assignment_not_matching` |
-| `A001.MatchingHall.matching_iff_hall_card` | `ws:a001-incidence` | `Recovers.a001_matching_iff_hall_card` | `matching_iff_hall_card`, `restr` |
-| `A001.MatchingHall.matching_iff_inj_card` | `ws:a001-incidence` | `Recovers.a001_matching_iff_inj_card` | `Assignment`, `matching_iff_assignment_card` |
+| `A001.MatchingHall.injMatching_iff_hall` | `ws:a001-incidence` | `assignment_iff_hall` | `Assignment`, `restr` |
+| `A001.MatchingHall.inj_not_matching` | `ws:a001-incidence` | `assignment_not_matching` | `Assignment`, `matching_iff_assignment_card` |
+| `A001.MatchingHall.matching_iff_hall_card` | `ws:a001-incidence` | `matching_iff_hall_card` | `Assignment`, `assignment_iff_hall`, `matching_iff_assignment_card`, `restr` |
+| `A001.MatchingHall.matching_iff_inj_card` | `ws:a001-incidence` | `matching_iff_assignment_card` | `Assignment` |
 
 ## Checks of the whole corpus
 
@@ -1253,7 +1251,7 @@ Where and when the Lean of this subject was last elaborated as a whole. The stat
 ## Material this treatment could not reach
 
 - The A001 research proof (`MatchingHall.lean`, the only Lean of card rdkntp38) existed in one place: the Lab workspace `a001-incidence` (branch `lab/a001-incidence`, build 1.0.1+lean4.36.0-1657eb89fad5eb75). It was never published at a commit, so its pin on the card (`ws:a001-incidence`) names a workspace that can be edited or retired. It is now copied byte for byte to `Inherited/A001/MatchingHall.lean` (sha256 cc096758fedcc601cb62075450fac7732a10a06ddaf6c1c3133acc3b7eda2a00) and elaborates on the current build.
-- The other three Lean files of that workspace (`RegionRoute.lean`, `LiftAlgebra.lean`, `LiftVisibility.lean`; cards srt7j5nf, zc5q4spz, sx9vtkb3 and others) are in the same position and are not copied here, because this subject does not take up their mathematics. They remain only in the workspace.
+- The other three Lean files of that workspace (`RegionRoute.lean`, `LiftAlgebra.lean`, `LiftVisibility.lean`; cards srt7j5nf, zc5q4spz, sx9vtkb3 and others) were in the same position. They are now copied unchanged to `Inherited/A001/` as well (#443), though this subject does not take up their mathematics.
 - The written proof linked from card dc49m9zp ("packet 09") is in a chat library outside the server; it was not read. The card's argument was reconstructed and proved in Lean instead.
 - `Research.SpanMult.card_matchings_eq_permanent` (card tdtx2qd2) and `Research.A008.Obstruct` (card j9ge9cfa) are research Lean in workspaces; neither was opened for this subject.
 - The adopted prose of Book II §4.1, which the objection sh79jsfg quotes, was read only as the card quotes it.

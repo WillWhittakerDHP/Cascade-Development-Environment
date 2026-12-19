@@ -1,0 +1,2949 @@
+{
+ "counts": {
+  "added_to_tree": 7,
+  "alternates": 43,
+  "build": {
+   "ok": 7
+  },
+  "divergent": 7,
+  "earlier": 19,
+  "identical": 12,
+  "identical_declarations": 5,
+  "paths": 37,
+  "workspace_versions": {
+   "divergent": 7,
+   "earlier": 4,
+   "identical": 3,
+   "identical_declarations": 3
+  }
+ },
+ "method": "declarations compared by name and comment-free, whitespace-collapsed text (sources.py `compare`): identical (same text), identical_declarations (same declarations, other text differs: imports, options), earlier (every declaration of the alternate is in the chosen file with the same statement), divergent (the alternate holds a declaration or a statement the chosen file lacks; shape `superset` when the chosen file holds nothing the alternate lacks)",
+ "paths": {
+  "COMMISSIONS/B1-A02/SeparatorBridge.lean": {
+   "alternates": [
+    {
+     "blob": "1284dce087300c1ba272509e439ed9244ba3e7ef",
+     "class": "earlier",
+     "declarations": {
+      "chosen": 8,
+      "other": 5
+     },
+     "only_in_chosen": [
+      "B1A02.SeparatorBridge.amalg_of_image_join",
+      "B1A02.SeparatorBridge.fieldEq_cut_via_image",
+      "B1A02.SeparatorBridge.separator_and_fieldEq_of_cut_image"
+     ],
+     "only_in_other": [],
+     "proof_differs": [],
+     "ref": "lab/critic-b1a02-sep",
+     "refs": [
+      "lab/critic-b1a02-laws",
+      "lab/critic-b1a02-sep"
+     ],
+     "statement_differs": [],
+     "successor": null,
+     "written": 1796616199
+    }
+   ],
+   "chosen": {
+    "blob": "04e9ff6f856b6af4ca3edcfef967f54a2671fccf",
+    "ref": "lab/b1a02-lead",
+    "successor": "COMMISSIONS/B1-A02/SeparatorBridge.lean",
+    "written": 1796616996
+   }
+  },
+  "COMMISSIONS/B1-A02/TwoErrors.lean": {
+   "alternates": [
+    {
+     "blob": "cca4d7ca0cf2ab427451e955b41c411aa237dc95",
+     "class": "identical",
+     "declarations": {
+      "chosen": 13,
+      "other": 13
+     },
+     "only_in_chosen": [],
+     "only_in_other": [],
+     "proof_differs": [],
+     "ref": "lab/critic-b1a02-sep",
+     "refs": [
+      "lab/critic-b1a02-laws",
+      "lab/critic-b1a02-sep"
+     ],
+     "statement_differs": [],
+     "successor": null,
+     "written": 1796616199
+    }
+   ],
+   "chosen": {
+    "blob": "ccfd7b9820031bb103998f002605faba03d571ab",
+    "ref": "lab/b1a02-lead",
+    "successor": "COMMISSIONS/B1-A02/TwoErrors.lean",
+    "written": 1796616996
+   }
+  },
+  "COMMISSIONS/B3-A07/attribution/Change.lean": {
+   "alternates": [
+    {
+     "blob": "51c9b56e4279c13f78c993d3c10cb2b588e6f30f",
+     "class": "earlier",
+     "declarations": {
+      "chosen": 23,
+      "other": 23
+     },
+     "only_in_chosen": [],
+     "only_in_other": [],
+     "proof_differs": [
+      "CascadeResearch.A07.field_formed_eq_iff"
+     ],
+     "ref": "lab/b005-a11-recovery-port",
+     "refs": [
+      "lab/b005-a11-recovery-port",
+      "maintenance/foundation-selection-book-iii",
+      "research/b3-a11-integrative-synthesis",
+      "research/b3-a11-investigation",
+      "research/b3-a12-investigation",
+      "research/recovery-b3-a11-complements",
+      "research/recovery-b3-a12-complements",
+      "research/recovery-bookii-relevance",
+      "refs/tags/archive/research/b3-a07-attribution-meaning-work",
+      "refs/tags/archive/research/b3-a13-investigation"
+     ],
+     "statement_differs": [],
+     "successor": null,
+     "written": 1796309088
+    }
+   ],
+   "chosen": {
+    "blob": "50bd17b8fede53a5a7ab8142a540e328391f0763",
+    "ref": "lab/rr15-a07",
+    "successor": "COMMISSIONS/B3-A07/attribution/Change.lean",
+    "written": 1796868026
+   }
+  },
+  "COMMISSIONS/B3-A10/histories/Justification.lean": {
+   "alternates": [
+    {
+     "blob": "69b767a0982627837b8a3e840cbc1c90e5ebcd1b",
+     "class": "earlier",
+     "declarations": {
+      "chosen": 22,
+      "other": 22
+     },
+     "only_in_chosen": [],
+     "only_in_other": [],
+     "proof_differs": [
+      "CascadeResearch.Revision.Labels.exclusion_survives_iff_labels"
+     ],
+     "ref": "lab/b1a01",
+     "refs": [
+      "lab/a006-directness",
+      "lab/a007-joint",
+      "lab/a007-relax",
+      "lab/a007-twonode",
+      "lab/b008-warranted-comparison",
+      "lab/b1a01",
+      "lab/b1a02-lead",
+      "lab/b1a03",
+      "lab/b1a04",
+      "lab/b1a05-relevance",
+      "lab/b1a06",
+      "lab/b1a07-ch8",
+      "lab/b1b90-ch12",
+      "lab/b1b91-lead",
+      "lab/b1b91-lex1",
+      "lab/ce03-lib101",
+      "lab/ce03-libdocs",
+      "lab/ce04-fdo",
+      "lab/ce05-fdo",
+      "lab/ce99-spec-pub-265",
+      "lab/critic-a004-elemfield",
+      "lab/critic-a005-schema",
+      "lab/critic-a005-sepsupport",
+      "lab/critic-a006-directness",
+      "lab/critic-a007-c1",
+      "lab/critic-b001-density",
+      "lab/critic-b002-cut",
+      "lab/critic-b003-refine",
+      "lab/critic-b004-overlap",
+      "lab/critic-b004-partition",
+      "lab/critic-b004-progress",
+      "lab/critic-b005-overlap",
+      "lab/critic-b005-progress",
+      "lab/critic-b006-exporder",
+      "lab/critic-b006-grounds",
+      "lab/critic-b006-obstr",
+      "lab/critic-b007-c5-reach",
+      "lab/critic-b007-c5-ref",
+      "lab/critic-b007-edittargets",
+      "lab/critic-b007-grounds",
+      "lab/critic-b007-missing",
+      "lab/critic-b007-obstr",
+      "lab/critic-b007-referent",
+      "lab/critic-b008-warranted",
+      "lab/critic-b012-witness-bound",
+      "lab/critic-b014-compactness",
+      "lab/critic-b014-describability",
+      "lab/critic-b014-redescription",
+      "lab/critic-b023-contact-passage",
+      "lab/critic-b1a01",
+      "lab/critic-b1a02-laws",
+      "lab/critic-b1a02-sep",
+      "lab/critic-b1a03-c1",
+      "lab/critic-b1a04-c1",
+      "lab/critic-b1a05",
+      "lab/critic-b1a07-ch8",
+      "lab/critic-b1b90-relevance",
+      "lab/critic-b1b91-pointdet",
+      "lab/critic-choice-transversal",
+      "lab/critic-count-connect",
+      "lab/critic-rr13-c2",
+      "lab/critic-rr14",
+      "lab/critic-rr14-c2",
+      "lab/critic-rr14-c3",
+      "lab/critic1-b1a06",
+      "lab/critic2-b005-fut",
+      "lab/critic2-b005-wd",
+      "lab/critic3-b005-compress",
+      "lab/critic3-b005-formal",
+      "lab/critic3-b005-meet",
+      "lab/formal-a004-element-field",
+      "lab/formal-a005-schema-resolves",
+      "lab/formal-a005-sepsupport",
+      "lab/formal-a008-compose",
+      "lab/formal-a008-partner",
+      "lab/formal-b001-localamalg",
+      "lab/formal-b002-cut",
+      "lab/formal-b002-reroot",
+      "lab/formal-b004-overlap",
+      "lab/formal-b004-partition",
+      "lab/formal-b004-progress",
+      "lab/formal-b005-common",
+      "lab/formal-b005-compress",
+      "lab/formal-b005-futures",
+      "lab/formal-b005-hull",
+      "lab/formal-b005-withdrawal",
+      "lab/formal-b006-exporder",
+      "lab/formal-b006-grounds",
+      "lab/formal-b006-obstr",
+      "lab/formal-b007-edit-targets",
+      "lab/formal-b007-missing",
+      "lab/formal-b007-referent",
+      "lab/formal-b011-transversal",
+      "lab/formal-b012-witness-bound",
+      "lab/formal-b013-recheck",
+      "lab/formal-b014-compactness",
+      "lab/formal-b014-describable",
+      "lab/formal-b023-contact-passage",
+      "lab/formal-b1a04-union",
+      "lab/formal-b1a06-f1c",
+      "lab/formal-b1b90-relevance",
+      "lab/formal-b1b91-fibres",
+      "lab/formal-choice-beyond",
+      "lab/formal-choice-obstruction",
+      "lab/formal-choice-redescription",
+      "lab/formal-count-connect",
+      "lab/formal-partner-sidecls",
+      "lab/formal-rr13-f1",
+      "lab/formal-rr14-one-excursion",
+      "lab/formal-scope-collision-r8",
+      "lab/formal-setting-sum",
+      "lab/rr01-joint-organization",
+      "lab/rr02-attachment",
+      "lab/rr03-sameportion",
+      "lab/rr05-orglaws",
+      "lab/rr06-history",
+      "lab/rr06-supply",
+      "lab/rr07-organizational-algebra",
+      "lab/rr08-first-draft",
+      "lab/rr09-third-assembly",
+      "lab/rr11-version-n",
+      "lab/rr13-lead",
+      "lab/rr14-lead",
+      "lab/rr92-recovery",
+      "lab/rr93-critic",
+      "recoveries/rr10-version-m",
+      "recovery/rr04-integrated",
+      "research/book-iii"
+     ],
+     "statement_differs": [],
+     "successor": null,
+     "written": 1796432329
+    }
+   ],
+   "chosen": {
+    "blob": "04f068802bc4592f4ddbbb8b3e25c8490021b5b4",
+    "ref": "research/b3-a10-histories-revision",
+    "successor": "COMMISSIONS/B3-A10/histories/Justification.lean",
+    "written": 1796480362
+   }
+  },
+  "COMMISSIONS/B3-A11/recovery/Recovery.lean": {
+   "alternates": [
+    {
+     "blob": "4173a299eb8458bf05b64b52b02a4e357ec409d3",
+     "class": "earlier",
+     "declarations": {
+      "chosen": 4,
+      "other": 4
+     },
+     "only_in_chosen": [],
+     "only_in_other": [],
+     "proof_differs": [
+      "CascadeResearch.A11Recovery.future_absorption_iff"
+     ],
+     "ref": "research/recovery-b3-a11-complements",
+     "refs": [
+      "research/recovery-b3-a11-complements"
+     ],
+     "statement_differs": [],
+     "successor": null,
+     "written": 1796436970
+    }
+   ],
+   "chosen": {
+    "blob": "01e678e98018427a2f669319630f269139259118",
+    "ref": "lab/b005-a11-recovery-port",
+    "successor": "COMMISSIONS/B3-A11/recovery/Recovery.lean",
+    "written": 1796779193
+   }
+  },
+  "COMMISSIONS/B3-A13/state/ReviewProbeRR15.lean": {
+   "alternates": [
+    {
+     "blob": "5eb714a349ddde4eb9865087441a4bbe85da07f8",
+     "build": {
+      "state": "ok"
+     },
+     "class": "divergent",
+     "declarations": {
+      "chosen": 3,
+      "other": 4
+     },
+     "imports_other_version": [],
+     "only_in_chosen": [
+      "B3A13.Views.bool_isolates_unique",
+      "B3A13.Views.bool_separates_card",
+      "B3A13.Views.intended_not_injective"
+     ],
+     "only_in_other": [
+      "B3A13.Change.Table.H\u2081_lawful",
+      "B3A13.Change.Table.H\u2082_lawful",
+      "B3A13.Change.Table.present_forgets_past_fixed_law",
+      "B3A13.Change.present_injective_iff"
+     ],
+     "proof_differs": [],
+     "ref": "lab/critic2-rr17-present-suff",
+     "refs": [
+      "lab/critic2-rr17-present-suff"
+     ],
+     "shape": "both_sides",
+     "statement_differs": [],
+     "successor": "COMMISSIONS/B3-A13/state/ReviewProbeRR15__alt_lab_critic2_rr17_present_suff.lean",
+     "successor_sha256": "ba4340908c65983e486ee37ebf3652c88f603da1f801fb508d0c5f876f4a42d5",
+     "unresolved_imports": [],
+     "written": 1796921708
+    },
+    {
+     "blob": "32f362ae3bea43969a373413c0c34c69150d1357",
+     "build": {
+      "state": "ok"
+     },
+     "class": "divergent",
+     "declarations": {
+      "chosen": 3,
+      "other": 7
+     },
+     "imports_other_version": [],
+     "only_in_chosen": [],
+     "only_in_other": [
+      "B3A13.Change.Table.H\u2081_lawful",
+      "B3A13.Change.Table.H\u2082_lawful",
+      "B3A13.Change.Table.present_forgets_past_fixed_law",
+      "B3A13.Change.present_injective_iff"
+     ],
+     "proof_differs": [],
+     "ref": "lab/critic-rr15-state-change",
+     "refs": [
+      "lab/critic-rr15-state-attribution",
+      "lab/critic-rr15-state-change"
+     ],
+     "shape": "superset",
+     "statement_differs": [],
+     "successor": "COMMISSIONS/B3-A13/state/ReviewProbeRR15__alt_lab_critic_rr15_state_change.lean",
+     "successor_sha256": "543a7a99a9eb1f75408dd2ff7360b5a184601761688d57864745ce719c8a0ae5",
+     "unresolved_imports": [],
+     "written": 1796868650
+    }
+   ],
+   "chosen": {
+    "blob": "3650ee2af36b6b2210f3c4bfef729ccec98d642f",
+    "ref": "lab/critic-rr17-b3a13-views",
+    "successor": "COMMISSIONS/B3-A13/state/ReviewProbeRR15.lean",
+    "written": 1796921769
+   }
+  },
+  "COMMISSIONS/LIB-P01/CascadeCompanion/Refinement.lean": {
+   "alternates": [
+    {
+     "blob": "483dca78e6c86f88511403f425eb77c28d541d3b",
+     "class": "identical",
+     "declarations": {
+      "chosen": 53,
+      "other": 53
+     },
+     "only_in_chosen": [],
+     "only_in_other": [],
+     "proof_differs": [],
+     "ref": "main",
+     "refs": [
+      "claude/ce35-guidance",
+      "claude/ce35-inventory",
+      "claude/ce35-investigators",
+      "claude/ce35-memory-compare",
+      "claude/ce35-names",
+      "claude/ce35-names-finish",
+      "claude/ce35-objects",
+      "claude/ce35-text",
+      "claude/ce35-view",
+      "claude/clever-babbage-jgvaf4",
+      "claude/e2e-queue-poll-1796909667",
+      "claude/exciting-cray-iwgfe3",
+      "claude/friendly-hawking-7optz9",
+      "claude/happy-carson-nd7jlx",
+      "claude/hopeful-lamport-8qghpt",
+      "claude/inspiring-johnson-of8vib",
+      "claude/lucid-babbage-fe1dbq",
+      "claude/nifty-lovelace-g10ib1",
+      "claude/practical-galileo-ac27gs",
+      "design/mathematical-memory",
+      "eng/deductive-analysis-assessment",
+      "lab/a009-settle",
+      "lab/a010-recurrence",
+      "lab/b003-refinement",
+      "lab/b013-certificates",
+      "lab/b019-wholes",
+      "lab/b022-lead",
+      "lab/b022-lead2",
+      "lab/b024-lead",
+      "lab/b025-lawtransport",
+      "lab/b026-lead",
+      "lab/b027-history-records",
+      "lab/b032-futuretests",
+      "lab/b033-lead",
+      "lab/b034-closure",
+      "lab/b034-lead",
+      "lab/b035-lead",
+      "lab/b036-lead",
+      "lab/b038-verdicts",
+      "lab/b042-lead",
+      "lab/b044-bounded-disturbance",
+      "lab/b044-readout-loading",
+      "lab/b044-sequential-disturbance",
+      "lab/b045-lead",
+      "lab/b048-lead",
+      "lab/b050-remedies",
+      "lab/b052-common-question",
+      "lab/b054-window",
+      "lab/b059-drain",
+      "lab/b059-guarantee",
+      "lab/b060-withdrawal",
+      "lab/b067-ledger",
+      "lab/b068-countdowns",
+      "lab/ce03-lib101",
+      "lab/ce18-bridges",
+      "lab/ce22-0e918e",
+      "lab/ce22-25843e",
+      "lab/ce22-32efa1",
+      "lab/ce22-3527db",
+      "lab/ce22-38bc08",
+      "lab/ce22-3a926e",
+      "lab/ce22-3e01b1",
+      "lab/ce22-3f45bb",
+      "lab/ce22-46687a",
+      "lab/ce22-495ff7",
+      "lab/ce22-67c2cb",
+      "lab/ce22-6ec62d",
+      "lab/ce22-76b08e",
+      "lab/ce22-7a420f",
+      "lab/ce22-7bc3e0",
+      "lab/ce22-830322",
+      "lab/ce22-9e71f6",
+      "lab/ce22-a4d6c7",
+      "lab/ce22-adc91c",
+      "lab/ce22-b9dfdd",
+      "lab/ce22-c1b089",
+      "lab/ce22-c531cb",
+      "lab/ce22-db7223",
+      "lab/ce22-dbfb30",
+      "lab/ce22-dd5aed",
+      "lab/ce22-e57a32",
+      "lab/ce22-ec8a35",
+      "lab/ce22-ee0ea2",
+      "lab/ce22-eea7ab",
+      "lab/ce22-f0e506",
+      "lab/ce22-f26f4e",
+      "lab/ce22-f9dd58",
+      "lab/ce22-fbaf68",
+      "lab/critic-adaptive-replacement",
+      "lab/critic-affine-boundaries",
+      "lab/critic-answer-fields",
+      "lab/critic-b009-reps",
+      "lab/critic-b010-comparisons",
+      "lab/critic-b015-gapcode-exact",
+      "lab/critic-b016-certcut",
+      "lab/critic-b016-saturation",
+      "lab/critic-b018-port-translation",
+      "lab/critic-b019-containment",
+      "lab/critic-b020-boundary-edits",
+      "lab/critic-b022-wholes",
+      "lab/critic-b023-contact-shadow",
+      "lab/critic-b025-lawtransport",
+      "lab/critic-b030-join-interface",
+      "lab/critic-b032-futuretests",
+      "lab/critic-b036-edit-causation",
+      "lab/critic-b038-verdicts",
+      "lab/critic-b041-ferrers-split",
+      "lab/critic-b042-calibration",
+      "lab/critic-b044-disturbance",
+      "lab/critic-b047-minimal-failure",
+      "lab/critic-b048-joint-returns",
+      "lab/critic-b048-return-grades",
+      "lab/critic-b050-closure",
+      "lab/critic-b050-remedy-lift",
+      "lab/critic-b058-revocation-growth",
+      "lab/critic-b059-guarantee",
+      "lab/critic-b062-repricing",
+      "lab/critic-b067-arrival-order",
+      "lab/critic-b069-reliability",
+      "lab/critic-bounded-store-balance",
+      "lab/critic-coherent-ident",
+      "lab/critic-consequence-loops",
+      "lab/critic-crossed-cuts-census",
+      "lab/critic-ct03-top-transfer",
+      "lab/critic-dated-designation",
+      "lab/critic-destructive-settling",
+      "lab/critic-directed-reach",
+      "lab/critic-division-selection",
+      "lab/critic-duty-assignment",
+      "lab/critic-duty-division",
+      "lab/critic-duty-division-bridge",
+      "lab/critic-entry-ledger",
+      "lab/critic-fault-units-b046",
+      "lab/critic-finite-witness",
+      "lab/critic-hidden-route-cap",
+      "lab/critic-horizon-simulation",
+      "lab/critic-inspection-reach",
+      "lab/critic-joint-ident-b047",
+      "lab/critic-joint-record-step",
+      "lab/critic-lamprows-bounding",
+      "lab/critic-menu-preservation",
+      "lab/critic-minfail-b047",
+      "lab/critic-pattern-congruence",
+      "lab/critic-pattern-ladder",
+      "lab/critic-penalized-field",
+      "lab/critic-pooling-certificates",
+      "lab/critic-pooling-forms",
+      "lab/critic-pump-duties",
+      "lab/critic-ranked-runs-a011",
+      "lab/critic-recon-gluing",
+      "lab/critic-relative-splits-b035",
+      "lab/critic-replacement-futures",
+      "lab/critic-response-profiles-b035",
+      "lab/critic-response-warrants",
+      "lab/critic-rr15-state-attribution",
+      "lab/critic-rr15-state-change",
+      "lab/critic-rr17-b3a13-views",
+      "lab/critic-rr17-change-replacement",
+      "lab/critic-rr17-state-triple",
+      "lab/critic-run-gap-sets",
+      "lab/critic-selector-congruence",
+      "lab/critic-supplier-realization",
+      "lab/critic-target-trace",
+      "lab/critic-two-branch-meter",
+      "lab/critic-upperset-certificates",
+      "lab/critic-warrant-collapse",
+      "lab/critic-warranted-dates",
+      "lab/critic-withdrawal-grounds",
+      "lab/critic-witness-families",
+      "lab/critic2-b005-img",
+      "lab/critic2-rr17-present-suff",
+      "lab/critic3-rr15-openings",
+      "lab/ct03-top-needs",
+      "lab/eng-b4",
+      "lab/eng-ce02-final",
+      "lab/eng-ce02-fix",
+      "lab/eng-ce02-fix3",
+      "lab/eng-ce02-fixold",
+      "lab/eng-ce02-s2",
+      "lab/eng-ce02-s2b",
+      "lab/eng-ce02-s3b",
+      "lab/eng-ce02-s6new",
+      "lab/eng-ce02-s6old",
+      "lab/eng-ce02-s7",
+      "lab/eng-ce18-lead",
+      "lab/eng-ce24-receipt",
+      "lab/eng-ce24-receipt2",
+      "lab/eng-ce24-successor",
+      "lab/eng-ce33-lifts",
+      "lab/eng-decltrace",
+      "lab/eng-deptrace",
+      "lab/eng-dup",
+      "lab/eng-dup2",
+      "lab/eng-dup3",
+      "lab/eng-refindex",
+      "lab/eng-refindex3",
+      "lab/eng-refindex4",
+      "lab/f5-allowance",
+      "lab/formal-a008-obstruct",
+      "lab/formal-a010-designation",
+      "lab/formal-a010-joint",
+      "lab/formal-adaptive-rounds",
+      "lab/formal-additivity-b046",
+      "lab/formal-affine-boundaries",
+      "lab/formal-andor-decision",
+      "lab/formal-b005-images",
+      "lab/formal-b010-comparisons",
+      "lab/formal-b011-infinite-access",
+      "lab/formal-b012-allowance-check",
+      "lab/formal-b015-gapcodes",
+      "lab/formal-b016-certcut",
+      "lab/formal-b016-saturation",
+      "lab/formal-b018-least",
+      "lab/formal-b018-ports",
+      "lab/formal-b020-boundary-edits",
+      "lab/formal-b023-contact-symmetry",
+      "lab/formal-b024-readprofile",
+      "lab/formal-b025-pipes-counts",
+      "lab/formal-b026-gluing-factor",
+      "lab/formal-b028-discrimination",
+      "lab/formal-b030-join-interface",
+      "lab/formal-b032-interface",
+      "lab/formal-b035-response-profiles",
+      "lab/formal-b040-answer-horizons",
+      "lab/formal-b041-stable-descent",
+      "lab/formal-b045-warranted",
+      "lab/formal-b047-inverse-limit-free",
+      "lab/formal-b047-joint-ident",
+      "lab/formal-b047-minimal-failure",
+      "lab/formal-b048-block-returns",
+      "lab/formal-b048-ordered-cuts",
+      "lab/formal-b048-unavoidable-cuts",
+      "lab/formal-b049-penalized-field",
+      "lab/formal-b049-report-exchange",
+      "lab/formal-b051-withdrawal-records",
+      "lab/formal-b053-menus",
+      "lab/formal-b058-acceptance",
+      "lab/formal-b062-repricing",
+      "lab/formal-b065-lamp-rows",
+      "lab/formal-b065-window-realization",
+      "lab/formal-b069-admissible",
+      "lab/formal-b069-records",
+      "lab/formal-b069-reliability",
+      "lab/formal-choice-predecessor",
+      "lab/formal-clearing-read",
+      "lab/formal-coherent-ident",
+      "lab/formal-ct03-topjudge",
+      "lab/formal-dated-log-correction",
+      "lab/formal-dated-resolution",
+      "lab/formal-destructive-settling",
+      "lab/formal-division-selection",
+      "lab/formal-duty-assignment",
+      "lab/formal-duty-division",
+      "lab/formal-edit-causation",
+      "lab/formal-entry-ledger",
+      "lab/formal-feedback-warrants",
+      "lab/formal-hidden-route-cap",
+      "lab/formal-horizon-simulation",
+      "lab/formal-inspection-reach",
+      "lab/formal-marginal-adequacy",
+      "lab/formal-meter-selfupdate",
+      "lab/formal-occupancy-attribution",
+      "lab/formal-pattern-ladder",
+      "lab/formal-pooling-cert-b032",
+      "lab/formal-pump-duties",
+      "lab/formal-ranked-runs",
+      "lab/formal-relative-splits",
+      "lab/formal-replacement-monoid",
+      "lab/formal-representatives",
+      "lab/formal-reps",
+      "lab/formal-response-warrants",
+      "lab/formal-rr15-openings",
+      "lab/formal-rr18-coverage",
+      "lab/formal-settle-certificate",
+      "lab/formal-summary-congruence",
+      "lab/formal-target-trace",
+      "lab/formal-two-branch-meter",
+      "lab/formal-unseen-recovery",
+      "lab/formal-upperset-certs",
+      "lab/formal-window-gluing",
+      "lab/formal-witness-extremes",
+      "lab/lean-verify",
+      "lab/lib-p01",
+      "lab/rr15-a06-a09",
+      "lab/rr15-a07",
+      "lab/rr15-a08",
+      "lab/rr15-a13",
+      "lab/rr21-archivist-1",
+      "main",
+      "research/records-as-instruments",
+      "temp/b064-specialists"
+     ],
+     "statement_differs": [],
+     "successor": null,
+     "written": 1796515731
+    }
+   ],
+   "chosen": {
+    "blob": "cc988e8b5828e6bb13fcf2f49f3e294988f43ce0",
+    "ref": "lab/a006-directness",
+    "successor": "COMMISSIONS/LIB-P01/CascadeCompanion/Refinement.lean",
+    "written": 1796568757
+   }
+  },
+  "COMMISSIONS/LIB-P01/bridge/CascadeBridge/AgreementStability.lean": {
+   "alternates": [
+    {
+     "blob": "69a98414687527017e002e6c50bfe3f0d14605c5",
+     "class": "identical",
+     "declarations": {
+      "chosen": 14,
+      "other": 14
+     },
+     "only_in_chosen": [],
+     "only_in_other": [],
+     "proof_differs": [],
+     "ref": "main",
+     "refs": [
+      "claude/ce35-guidance",
+      "claude/ce35-inventory",
+      "claude/ce35-investigators",
+      "claude/ce35-memory-compare",
+      "claude/ce35-names",
+      "claude/ce35-names-finish",
+      "claude/ce35-objects",
+      "claude/ce35-text",
+      "claude/ce35-view",
+      "claude/clever-babbage-jgvaf4",
+      "claude/e2e-queue-poll-1796909667",
+      "claude/exciting-cray-iwgfe3",
+      "claude/friendly-hawking-7optz9",
+      "claude/happy-carson-nd7jlx",
+      "claude/hopeful-lamport-8qghpt",
+      "claude/inspiring-johnson-of8vib",
+      "claude/lucid-babbage-fe1dbq",
+      "claude/nifty-lovelace-g10ib1",
+      "claude/practical-galileo-ac27gs",
+      "design/mathematical-memory",
+      "eng/deductive-analysis-assessment",
+      "lab/a009-settle",
+      "lab/a010-recurrence",
+      "lab/b003-refinement",
+      "lab/b013-certificates",
+      "lab/b019-wholes",
+      "lab/b022-lead",
+      "lab/b022-lead2",
+      "lab/b024-lead",
+      "lab/b025-lawtransport",
+      "lab/b026-lead",
+      "lab/b027-history-records",
+      "lab/b032-futuretests",
+      "lab/b033-lead",
+      "lab/b034-closure",
+      "lab/b034-lead",
+      "lab/b035-lead",
+      "lab/b036-lead",
+      "lab/b038-verdicts",
+      "lab/b042-lead",
+      "lab/b044-bounded-disturbance",
+      "lab/b044-readout-loading",
+      "lab/b044-sequential-disturbance",
+      "lab/b045-lead",
+      "lab/b048-lead",
+      "lab/b050-remedies",
+      "lab/b052-common-question",
+      "lab/b054-window",
+      "lab/b059-drain",
+      "lab/b059-guarantee",
+      "lab/b060-withdrawal",
+      "lab/b067-ledger",
+      "lab/b068-countdowns",
+      "lab/ce03-lib101",
+      "lab/ce18-bridges",
+      "lab/ce22-0e918e",
+      "lab/ce22-25843e",
+      "lab/ce22-32efa1",
+      "lab/ce22-3527db",
+      "lab/ce22-38bc08",
+      "lab/ce22-3a926e",
+      "lab/ce22-3e01b1",
+      "lab/ce22-3f45bb",
+      "lab/ce22-46687a",
+      "lab/ce22-495ff7",
+      "lab/ce22-67c2cb",
+      "lab/ce22-6ec62d",
+      "lab/ce22-76b08e",
+      "lab/ce22-7a420f",
+      "lab/ce22-7bc3e0",
+      "lab/ce22-830322",
+      "lab/ce22-9e71f6",
+      "lab/ce22-a4d6c7",
+      "lab/ce22-adc91c",
+      "lab/ce22-b9dfdd",
+      "lab/ce22-c1b089",
+      "lab/ce22-c531cb",
+      "lab/ce22-db7223",
+      "lab/ce22-dbfb30",
+      "lab/ce22-dd5aed",
+      "lab/ce22-e57a32",
+      "lab/ce22-ec8a35",
+      "lab/ce22-ee0ea2",
+      "lab/ce22-eea7ab",
+      "lab/ce22-f0e506",
+      "lab/ce22-f26f4e",
+      "lab/ce22-f9dd58",
+      "lab/ce22-fbaf68",
+      "lab/critic-adaptive-replacement",
+      "lab/critic-affine-boundaries",
+      "lab/critic-answer-fields",
+      "lab/critic-b009-reps",
+      "lab/critic-b010-comparisons",
+      "lab/critic-b015-gapcode-exact",
+      "lab/critic-b016-certcut",
+      "lab/critic-b016-saturation",
+      "lab/critic-b018-port-translation",
+      "lab/critic-b019-containment",
+      "lab/critic-b020-boundary-edits",
+      "lab/critic-b022-wholes",
+      "lab/critic-b023-contact-shadow",
+      "lab/critic-b025-lawtransport",
+      "lab/critic-b030-join-interface",
+      "lab/critic-b032-futuretests",
+      "lab/critic-b036-edit-causation",
+      "lab/critic-b038-verdicts",
+      "lab/critic-b041-ferrers-split",
+      "lab/critic-b042-calibration",
+      "lab/critic-b044-disturbance",
+      "lab/critic-b047-minimal-failure",
+      "lab/critic-b048-joint-returns",
+      "lab/critic-b048-return-grades",
+      "lab/critic-b050-closure",
+      "lab/critic-b050-remedy-lift",
+      "lab/critic-b058-revocation-growth",
+      "lab/critic-b059-guarantee",
+      "lab/critic-b062-repricing",
+      "lab/critic-b067-arrival-order",
+      "lab/critic-b069-reliability",
+      "lab/critic-bounded-store-balance",
+      "lab/critic-coherent-ident",
+      "lab/critic-consequence-loops",
+      "lab/critic-crossed-cuts-census",
+      "lab/critic-ct03-top-transfer",
+      "lab/critic-dated-designation",
+      "lab/critic-destructive-settling",
+      "lab/critic-directed-reach",
+      "lab/critic-division-selection",
+      "lab/critic-duty-assignment",
+      "lab/critic-duty-division",
+      "lab/critic-duty-division-bridge",
+      "lab/critic-entry-ledger",
+      "lab/critic-fault-units-b046",
+      "lab/critic-finite-witness",
+      "lab/critic-hidden-route-cap",
+      "lab/critic-horizon-simulation",
+      "lab/critic-inspection-reach",
+      "lab/critic-joint-ident-b047",
+      "lab/critic-joint-record-step",
+      "lab/critic-lamprows-bounding",
+      "lab/critic-menu-preservation",
+      "lab/critic-minfail-b047",
+      "lab/critic-pattern-congruence",
+      "lab/critic-pattern-ladder",
+      "lab/critic-penalized-field",
+      "lab/critic-pooling-certificates",
+      "lab/critic-pooling-forms",
+      "lab/critic-pump-duties",
+      "lab/critic-ranked-runs-a011",
+      "lab/critic-recon-gluing",
+      "lab/critic-relative-splits-b035",
+      "lab/critic-replacement-futures",
+      "lab/critic-response-profiles-b035",
+      "lab/critic-response-warrants",
+      "lab/critic-rr15-state-attribution",
+      "lab/critic-rr15-state-change",
+      "lab/critic-rr17-b3a13-views",
+      "lab/critic-rr17-change-replacement",
+      "lab/critic-rr17-state-triple",
+      "lab/critic-run-gap-sets",
+      "lab/critic-selector-congruence",
+      "lab/critic-supplier-realization",
+      "lab/critic-target-trace",
+      "lab/critic-two-branch-meter",
+      "lab/critic-upperset-certificates",
+      "lab/critic-warrant-collapse",
+      "lab/critic-warranted-dates",
+      "lab/critic-withdrawal-grounds",
+      "lab/critic-witness-families",
+      "lab/critic2-b005-img",
+      "lab/critic2-rr17-present-suff",
+      "lab/critic3-rr15-openings",
+      "lab/ct03-top-needs",
+      "lab/eng-b4",
+      "lab/eng-ce02-final",
+      "lab/eng-ce02-fix",
+      "lab/eng-ce02-fix3",
+      "lab/eng-ce02-fixold",
+      "lab/eng-ce02-s2",
+      "lab/eng-ce02-s2b",
+      "lab/eng-ce02-s3b",
+      "lab/eng-ce02-s6new",
+      "lab/eng-ce02-s6old",
+      "lab/eng-ce02-s7",
+      "lab/eng-ce18-lead",
+      "lab/eng-ce24-receipt",
+      "lab/eng-ce24-receipt2",
+      "lab/eng-ce24-successor",
+      "lab/eng-ce33-lifts",
+      "lab/eng-decltrace",
+      "lab/eng-deptrace",
+      "lab/eng-dup",
+      "lab/eng-dup2",
+      "lab/eng-dup3",
+      "lab/eng-refindex",
+      "lab/eng-refindex3",
+      "lab/eng-refindex4",
+      "lab/f5-allowance",
+      "lab/formal-a008-obstruct",
+      "lab/formal-a010-designation",
+      "lab/formal-a010-joint",
+      "lab/formal-adaptive-rounds",
+      "lab/formal-additivity-b046",
+      "lab/formal-affine-boundaries",
+      "lab/formal-andor-decision",
+      "lab/formal-b005-images",
+      "lab/formal-b010-comparisons",
+      "lab/formal-b011-infinite-access",
+      "lab/formal-b012-allowance-check",
+      "lab/formal-b015-gapcodes",
+      "lab/formal-b016-certcut",
+      "lab/formal-b016-saturation",
+      "lab/formal-b018-least",
+      "lab/formal-b018-ports",
+      "lab/formal-b020-boundary-edits",
+      "lab/formal-b023-contact-symmetry",
+      "lab/formal-b024-readprofile",
+      "lab/formal-b025-pipes-counts",
+      "lab/formal-b026-gluing-factor",
+      "lab/formal-b028-discrimination",
+      "lab/formal-b030-join-interface",
+      "lab/formal-b032-interface",
+      "lab/formal-b035-response-profiles",
+      "lab/formal-b040-answer-horizons",
+      "lab/formal-b041-stable-descent",
+      "lab/formal-b045-warranted",
+      "lab/formal-b047-inverse-limit-free",
+      "lab/formal-b047-joint-ident",
+      "lab/formal-b047-minimal-failure",
+      "lab/formal-b048-block-returns",
+      "lab/formal-b048-ordered-cuts",
+      "lab/formal-b048-unavoidable-cuts",
+      "lab/formal-b049-penalized-field",
+      "lab/formal-b049-report-exchange",
+      "lab/formal-b051-withdrawal-records",
+      "lab/formal-b053-menus",
+      "lab/formal-b058-acceptance",
+      "lab/formal-b062-repricing",
+      "lab/formal-b065-lamp-rows",
+      "lab/formal-b065-window-realization",
+      "lab/formal-b069-admissible",
+      "lab/formal-b069-records",
+      "lab/formal-b069-reliability",
+      "lab/formal-choice-predecessor",
+      "lab/formal-clearing-read",
+      "lab/formal-coherent-ident",
+      "lab/formal-ct03-topjudge",
+      "lab/formal-dated-log-correction",
+      "lab/formal-dated-resolution",
+      "lab/formal-destructive-settling",
+      "lab/formal-division-selection",
+      "lab/formal-duty-assignment",
+      "lab/formal-duty-division",
+      "lab/formal-edit-causation",
+      "lab/formal-entry-ledger",
+      "lab/formal-feedback-warrants",
+      "lab/formal-hidden-route-cap",
+      "lab/formal-horizon-simulation",
+      "lab/formal-inspection-reach",
+      "lab/formal-marginal-adequacy",
+      "lab/formal-meter-selfupdate",
+      "lab/formal-occupancy-attribution",
+      "lab/formal-pattern-ladder",
+      "lab/formal-pooling-cert-b032",
+      "lab/formal-pump-duties",
+      "lab/formal-ranked-runs",
+      "lab/formal-relative-splits",
+      "lab/formal-replacement-monoid",
+      "lab/formal-representatives",
+      "lab/formal-reps",
+      "lab/formal-response-warrants",
+      "lab/formal-rr15-openings",
+      "lab/formal-rr18-coverage",
+      "lab/formal-settle-certificate",
+      "lab/formal-summary-congruence",
+      "lab/formal-target-trace",
+      "lab/formal-two-branch-meter",
+      "lab/formal-unseen-recovery",
+      "lab/formal-upperset-certs",
+      "lab/formal-window-gluing",
+      "lab/formal-witness-extremes",
+      "lab/lean-verify",
+      "lab/lib-p01",
+      "lab/rr15-a06-a09",
+      "lab/rr15-a07",
+      "lab/rr15-a08",
+      "lab/rr15-a13",
+      "lab/rr21-archivist-1",
+      "main",
+      "research/records-as-instruments",
+      "temp/b064-specialists"
+     ],
+     "statement_differs": [],
+     "successor": null,
+     "written": 1796515731
+    }
+   ],
+   "chosen": {
+    "blob": "82dbc8a623f48227c8a9373bc318288e036f7ae2",
+    "ref": "lab/a006-directness",
+    "successor": "COMMISSIONS/LIB-P01/bridge/CascadeBridge/AgreementStability.lean",
+    "written": 1796568757
+   }
+  },
+  "COMMISSIONS/LIB-P01/bridge/CascadeBridge/FiniteDepthObstruction.lean": {
+   "alternates": [
+    {
+     "blob": "89b456aa7f29be5c8402ed48fdbea7a1d0ae1d9c",
+     "class": "earlier",
+     "declarations": {
+      "chosen": 28,
+      "other": 27
+     },
+     "only_in_chosen": [
+      "CascadeBridge.FiniteDepthObstruction.depthLanguage_witness"
+     ],
+     "only_in_other": [],
+     "proof_differs": [],
+     "ref": "lab/ce04-fdo",
+     "refs": [
+      "lab/ce04-fdo"
+     ],
+     "statement_differs": [],
+     "successor": null,
+     "written": 1796571129
+    },
+    {
+     "blob": "0c4b5efa2cc416e9feedaa12bd8a0e0111a3b5e9",
+     "class": "earlier",
+     "declarations": {
+      "chosen": 28,
+      "other": 11
+     },
+     "only_in_chosen": [
+      "CascadeBridge.FiniteDepthObstruction.CounterStrict.isInfQuestion",
+      "CascadeBridge.FiniteDepthObstruction.CounterStrict.node_sep",
+      "CascadeBridge.FiniteDepthObstruction.CounterStrict.omega_eq_inf",
+      "CascadeBridge.FiniteDepthObstruction.CounterStrict.s_sep",
+      "CascadeBridge.FiniteDepthObstruction.CounterStrict.sep_inf",
+      "CascadeBridge.FiniteDepthObstruction.CounterStrict.t_sep",
+      "CascadeBridge.FiniteDepthObstruction.bisimilar_omegaApprox",
+      "CascadeBridge.FiniteDepthObstruction.completeGraph",
+      "CascadeBridge.FiniteDepthObstruction.completeGraph_bisimilar",
+      "CascadeBridge.FiniteDepthObstruction.completeGraph_not_imageFinite",
+      "CascadeBridge.FiniteDepthObstruction.completeGraph_witness",
+      "CascadeBridge.FiniteDepthObstruction.counter_has_pair",
+      "CascadeBridge.FiniteDepthObstruction.depthLanguage_witness",
+      "CascadeBridge.FiniteDepthObstruction.depth_P_of_no_pair",
+      "CascadeBridge.FiniteDepthObstruction.exists_finiteDepth_P_iff_no_pair",
+      "CascadeBridge.FiniteDepthObstruction.exists_omegaCoarse_P_iff_no_pair",
+      "CascadeBridge.FiniteDepthObstruction.finiteDepth_strict_on_counter"
+     ],
+     "only_in_other": [],
+     "proof_differs": [],
+     "ref": "lab/ce03-libdocs",
+     "refs": [
+      "lab/ce03-libdocs"
+     ],
+     "statement_differs": [],
+     "successor": null,
+     "written": 1796568333
+    },
+    {
+     "blob": "d79ad9c1d7c696446f7ed2077211cd3936003c11",
+     "class": "earlier",
+     "declarations": {
+      "chosen": 28,
+      "other": 11
+     },
+     "only_in_chosen": [
+      "CascadeBridge.FiniteDepthObstruction.CounterStrict.isInfQuestion",
+      "CascadeBridge.FiniteDepthObstruction.CounterStrict.node_sep",
+      "CascadeBridge.FiniteDepthObstruction.CounterStrict.omega_eq_inf",
+      "CascadeBridge.FiniteDepthObstruction.CounterStrict.s_sep",
+      "CascadeBridge.FiniteDepthObstruction.CounterStrict.sep_inf",
+      "CascadeBridge.FiniteDepthObstruction.CounterStrict.t_sep",
+      "CascadeBridge.FiniteDepthObstruction.bisimilar_omegaApprox",
+      "CascadeBridge.FiniteDepthObstruction.completeGraph",
+      "CascadeBridge.FiniteDepthObstruction.completeGraph_bisimilar",
+      "CascadeBridge.FiniteDepthObstruction.completeGraph_not_imageFinite",
+      "CascadeBridge.FiniteDepthObstruction.completeGraph_witness",
+      "CascadeBridge.FiniteDepthObstruction.counter_has_pair",
+      "CascadeBridge.FiniteDepthObstruction.depthLanguage_witness",
+      "CascadeBridge.FiniteDepthObstruction.depth_P_of_no_pair",
+      "CascadeBridge.FiniteDepthObstruction.exists_finiteDepth_P_iff_no_pair",
+      "CascadeBridge.FiniteDepthObstruction.exists_omegaCoarse_P_iff_no_pair",
+      "CascadeBridge.FiniteDepthObstruction.finiteDepth_strict_on_counter"
+     ],
+     "only_in_other": [],
+     "proof_differs": [],
+     "ref": "main",
+     "refs": [
+      "claude/ce35-guidance",
+      "claude/ce35-inventory",
+      "claude/ce35-investigators",
+      "claude/ce35-memory-compare",
+      "claude/ce35-names",
+      "claude/ce35-names-finish",
+      "claude/ce35-objects",
+      "claude/ce35-text",
+      "claude/ce35-view",
+      "claude/clever-babbage-jgvaf4",
+      "claude/e2e-queue-poll-1796909667",
+      "claude/exciting-cray-iwgfe3",
+      "claude/friendly-hawking-7optz9",
+      "claude/happy-carson-nd7jlx",
+      "claude/hopeful-lamport-8qghpt",
+      "claude/inspiring-johnson-of8vib",
+      "claude/lucid-babbage-fe1dbq",
+      "claude/nifty-lovelace-g10ib1",
+      "claude/practical-galileo-ac27gs",
+      "design/mathematical-memory",
+      "eng/deductive-analysis-assessment",
+      "lab/a009-settle",
+      "lab/a010-recurrence",
+      "lab/b003-refinement",
+      "lab/b013-certificates",
+      "lab/b019-wholes",
+      "lab/b022-lead",
+      "lab/b022-lead2",
+      "lab/b024-lead",
+      "lab/b025-lawtransport",
+      "lab/b026-lead",
+      "lab/b027-history-records",
+      "lab/b032-futuretests",
+      "lab/b033-lead",
+      "lab/b034-closure",
+      "lab/b034-lead",
+      "lab/b035-lead",
+      "lab/b036-lead",
+      "lab/b038-verdicts",
+      "lab/b042-lead",
+      "lab/b044-bounded-disturbance",
+      "lab/b044-readout-loading",
+      "lab/b044-sequential-disturbance",
+      "lab/b045-lead",
+      "lab/b048-lead",
+      "lab/b050-remedies",
+      "lab/b052-common-question",
+      "lab/b054-window",
+      "lab/b059-drain",
+      "lab/b059-guarantee",
+      "lab/b060-withdrawal",
+      "lab/b067-ledger",
+      "lab/b068-countdowns",
+      "lab/ce03-lib101",
+      "lab/ce18-bridges",
+      "lab/ce22-0e918e",
+      "lab/ce22-25843e",
+      "lab/ce22-32efa1",
+      "lab/ce22-3527db",
+      "lab/ce22-38bc08",
+      "lab/ce22-3a926e",
+      "lab/ce22-3e01b1",
+      "lab/ce22-3f45bb",
+      "lab/ce22-46687a",
+      "lab/ce22-495ff7",
+      "lab/ce22-67c2cb",
+      "lab/ce22-6ec62d",
+      "lab/ce22-76b08e",
+      "lab/ce22-7a420f",
+      "lab/ce22-7bc3e0",
+      "lab/ce22-830322",
+      "lab/ce22-9e71f6",
+      "lab/ce22-a4d6c7",
+      "lab/ce22-adc91c",
+      "lab/ce22-b9dfdd",
+      "lab/ce22-c1b089",
+      "lab/ce22-c531cb",
+      "lab/ce22-db7223",
+      "lab/ce22-dbfb30",
+      "lab/ce22-dd5aed",
+      "lab/ce22-e57a32",
+      "lab/ce22-ec8a35",
+      "lab/ce22-ee0ea2",
+      "lab/ce22-eea7ab",
+      "lab/ce22-f0e506",
+      "lab/ce22-f26f4e",
+      "lab/ce22-f9dd58",
+      "lab/ce22-fbaf68",
+      "lab/critic-adaptive-replacement",
+      "lab/critic-affine-boundaries",
+      "lab/critic-answer-fields",
+      "lab/critic-b009-reps",
+      "lab/critic-b010-comparisons",
+      "lab/critic-b015-gapcode-exact",
+      "lab/critic-b016-certcut",
+      "lab/critic-b016-saturation",
+      "lab/critic-b018-port-translation",
+      "lab/critic-b019-containment",
+      "lab/critic-b020-boundary-edits",
+      "lab/critic-b022-wholes",
+      "lab/critic-b023-contact-shadow",
+      "lab/critic-b025-lawtransport",
+      "lab/critic-b030-join-interface",
+      "lab/critic-b032-futuretests",
+      "lab/critic-b036-edit-causation",
+      "lab/critic-b038-verdicts",
+      "lab/critic-b041-ferrers-split",
+      "lab/critic-b042-calibration",
+      "lab/critic-b044-disturbance",
+      "lab/critic-b047-minimal-failure",
+      "lab/critic-b048-joint-returns",
+      "lab/critic-b048-return-grades",
+      "lab/critic-b050-closure",
+      "lab/critic-b050-remedy-lift",
+      "lab/critic-b058-revocation-growth",
+      "lab/critic-b059-guarantee",
+      "lab/critic-b062-repricing",
+      "lab/critic-b067-arrival-order",
+      "lab/critic-b069-reliability",
+      "lab/critic-bounded-store-balance",
+      "lab/critic-coherent-ident",
+      "lab/critic-consequence-loops",
+      "lab/critic-crossed-cuts-census",
+      "lab/critic-ct03-top-transfer",
+      "lab/critic-dated-designation",
+      "lab/critic-destructive-settling",
+      "lab/critic-directed-reach",
+      "lab/critic-division-selection",
+      "lab/critic-duty-assignment",
+      "lab/critic-duty-division",
+      "lab/critic-duty-division-bridge",
+      "lab/critic-entry-ledger",
+      "lab/critic-fault-units-b046",
+      "lab/critic-finite-witness",
+      "lab/critic-hidden-route-cap",
+      "lab/critic-horizon-simulation",
+      "lab/critic-inspection-reach",
+      "lab/critic-joint-ident-b047",
+      "lab/critic-joint-record-step",
+      "lab/critic-lamprows-bounding",
+      "lab/critic-menu-preservation",
+      "lab/critic-minfail-b047",
+      "lab/critic-pattern-congruence",
+      "lab/critic-pattern-ladder",
+      "lab/critic-penalized-field",
+      "lab/critic-pooling-certificates",
+      "lab/critic-pooling-forms",
+      "lab/critic-pump-duties",
+      "lab/critic-ranked-runs-a011",
+      "lab/critic-recon-gluing",
+      "lab/critic-relative-splits-b035",
+      "lab/critic-replacement-futures",
+      "lab/critic-response-profiles-b035",
+      "lab/critic-response-warrants",
+      "lab/critic-rr15-state-attribution",
+      "lab/critic-rr15-state-change",
+      "lab/critic-rr17-b3a13-views",
+      "lab/critic-rr17-change-replacement",
+      "lab/critic-rr17-state-triple",
+      "lab/critic-run-gap-sets",
+      "lab/critic-selector-congruence",
+      "lab/critic-supplier-realization",
+      "lab/critic-target-trace",
+      "lab/critic-two-branch-meter",
+      "lab/critic-upperset-certificates",
+      "lab/critic-warrant-collapse",
+      "lab/critic-warranted-dates",
+      "lab/critic-withdrawal-grounds",
+      "lab/critic-witness-families",
+      "lab/critic2-b005-img",
+      "lab/critic2-rr17-present-suff",
+      "lab/critic3-rr15-openings",
+      "lab/ct03-top-needs",
+      "lab/eng-b4",
+      "lab/eng-ce02-final",
+      "lab/eng-ce02-fix",
+      "lab/eng-ce02-fix3",
+      "lab/eng-ce02-fixold",
+      "lab/eng-ce02-s2",
+      "lab/eng-ce02-s2b",
+      "lab/eng-ce02-s3b",
+      "lab/eng-ce02-s6new",
+      "lab/eng-ce02-s6old",
+      "lab/eng-ce02-s7",
+      "lab/eng-ce18-lead",
+      "lab/eng-ce24-receipt",
+      "lab/eng-ce24-receipt2",
+      "lab/eng-ce24-successor",
+      "lab/eng-ce33-lifts",
+      "lab/eng-decltrace",
+      "lab/eng-deptrace",
+      "lab/eng-dup",
+      "lab/eng-dup2",
+      "lab/eng-dup3",
+      "lab/eng-refindex",
+      "lab/eng-refindex3",
+      "lab/eng-refindex4",
+      "lab/f5-allowance",
+      "lab/formal-a008-obstruct",
+      "lab/formal-a010-designation",
+      "lab/formal-a010-joint",
+      "lab/formal-adaptive-rounds",
+      "lab/formal-additivity-b046",
+      "lab/formal-affine-boundaries",
+      "lab/formal-andor-decision",
+      "lab/formal-b005-images",
+      "lab/formal-b010-comparisons",
+      "lab/formal-b011-infinite-access",
+      "lab/formal-b012-allowance-check",
+      "lab/formal-b015-gapcodes",
+      "lab/formal-b016-certcut",
+      "lab/formal-b016-saturation",
+      "lab/formal-b018-least",
+      "lab/formal-b018-ports",
+      "lab/formal-b020-boundary-edits",
+      "lab/formal-b023-contact-symmetry",
+      "lab/formal-b024-readprofile",
+      "lab/formal-b025-pipes-counts",
+      "lab/formal-b026-gluing-factor",
+      "lab/formal-b028-discrimination",
+      "lab/formal-b030-join-interface",
+      "lab/formal-b032-interface",
+      "lab/formal-b035-response-profiles",
+      "lab/formal-b040-answer-horizons",
+      "lab/formal-b041-stable-descent",
+      "lab/formal-b045-warranted",
+      "lab/formal-b047-inverse-limit-free",
+      "lab/formal-b047-joint-ident",
+      "lab/formal-b047-minimal-failure",
+      "lab/formal-b048-block-returns",
+      "lab/formal-b048-ordered-cuts",
+      "lab/formal-b048-unavoidable-cuts",
+      "lab/formal-b049-penalized-field",
+      "lab/formal-b049-report-exchange",
+      "lab/formal-b051-withdrawal-records",
+      "lab/formal-b053-menus",
+      "lab/formal-b058-acceptance",
+      "lab/formal-b062-repricing",
+      "lab/formal-b065-lamp-rows",
+      "lab/formal-b065-window-realization",
+      "lab/formal-b069-admissible",
+      "lab/formal-b069-records",
+      "lab/formal-b069-reliability",
+      "lab/formal-choice-predecessor",
+      "lab/formal-clearing-read",
+      "lab/formal-coherent-ident",
+      "lab/formal-ct03-topjudge",
+      "lab/formal-dated-log-correction",
+      "lab/formal-dated-resolution",
+      "lab/formal-destructive-settling",
+      "lab/formal-division-selection",
+      "lab/formal-duty-assignment",
+      "lab/formal-duty-division",
+      "lab/formal-edit-causation",
+      "lab/formal-entry-ledger",
+      "lab/formal-feedback-warrants",
+      "lab/formal-hidden-route-cap",
+      "lab/formal-horizon-simulation",
+      "lab/formal-inspection-reach",
+      "lab/formal-marginal-adequacy",
+      "lab/formal-meter-selfupdate",
+      "lab/formal-occupancy-attribution",
+      "lab/formal-pattern-ladder",
+      "lab/formal-pooling-cert-b032",
+      "lab/formal-pump-duties",
+      "lab/formal-ranked-runs",
+      "lab/formal-relative-splits",
+      "lab/formal-replacement-monoid",
+      "lab/formal-representatives",
+      "lab/formal-reps",
+      "lab/formal-response-warrants",
+      "lab/formal-rr15-openings",
+      "lab/formal-rr18-coverage",
+      "lab/formal-settle-certificate",
+      "lab/formal-summary-congruence",
+      "lab/formal-target-trace",
+      "lab/formal-two-branch-meter",
+      "lab/formal-unseen-recovery",
+      "lab/formal-upperset-certs",
+      "lab/formal-window-gluing",
+      "lab/formal-witness-extremes",
+      "lab/lean-verify",
+      "lab/lib-p01",
+      "lab/rr15-a06-a09",
+      "lab/rr15-a07",
+      "lab/rr15-a08",
+      "lab/rr15-a13",
+      "lab/rr21-archivist-1",
+      "main",
+      "research/records-as-instruments",
+      "temp/b064-specialists"
+     ],
+     "statement_differs": [],
+     "successor": null,
+     "written": 1796515731
+    }
+   ],
+   "chosen": {
+    "blob": "b160dfa0148f58d6a15a763c8d78d08a73e479d7",
+    "ref": "lab/a006-directness",
+    "successor": "COMMISSIONS/LIB-P01/bridge/CascadeBridge/FiniteDepthObstruction.lean",
+    "written": 1796572476
+   }
+  },
+  "RECOVERIES/B1-A04/Listed.lean": {
+   "alternates": [
+    {
+     "blob": "e83b5e922df1bb6c32acfe14bbc7df221d9556ce",
+     "class": "earlier",
+     "declarations": {
+      "chosen": 2,
+      "other": 1
+     },
+     "only_in_chosen": [
+      "B1A04.Listed.bottom_posEx_iff_hull"
+     ],
+     "only_in_other": [],
+     "proof_differs": [],
+     "ref": "lab/critic-b1a04-c1",
+     "refs": [
+      "lab/critic-b1a04-c1"
+     ],
+     "statement_differs": [],
+     "successor": null,
+     "written": 1796617409
+    }
+   ],
+   "chosen": {
+    "blob": "bb96825176c7105c18561f9e61fa559d55ccc968",
+    "ref": "lab/b1a04",
+    "successor": "RECOVERIES/B1-A04/Listed.lean",
+    "written": 1796618425
+   }
+  },
+  "RECOVERIES/RR-11/CellDecisions.lean": {
+   "alternates": [
+    {
+     "blob": "ac39329084ecd3757c94d419ffc901711b6c5dbd",
+     "class": "earlier",
+     "declarations": {
+      "chosen": 6,
+      "other": 5
+     },
+     "only_in_chosen": [
+      "VersionNRecovery.signed_pair_readback"
+     ],
+     "only_in_other": [],
+     "proof_differs": [],
+     "ref": "lab/formal-scope-collision-r8",
+     "refs": [
+      "lab/formal-scope-collision-r8"
+     ],
+     "statement_differs": [],
+     "successor": null,
+     "written": 1796450855
+    }
+   ],
+   "chosen": {
+    "blob": "85c0cdbdefe9b97e05fc2058cf01e8aedc9b1b64",
+    "ref": "lab/rr11-version-n",
+    "successor": "RECOVERIES/RR-11/CellDecisions.lean",
+    "written": 1796451150
+   }
+  },
+  "Research/A004/ElementField.lean": {
+   "alternates": [
+    {
+     "blob": "fe1ee2605aefc0332983f1ae6b7037a801a02174",
+     "class": "identical",
+     "declarations": {
+      "chosen": 47,
+      "other": 47
+     },
+     "only_in_chosen": [],
+     "only_in_other": [],
+     "proof_differs": [],
+     "ref": "lab/critic-a004-elemfield",
+     "refs": [
+      "lab/critic-a004-elemfield"
+     ],
+     "statement_differs": [],
+     "successor": null,
+     "written": 1796753162
+    }
+   ],
+   "chosen": {
+    "blob": "6246d795be19cc70074c0b82fd126c99f9fb627e",
+    "ref": "lab/formal-a004-element-field",
+    "successor": "Research/A004/ElementField.lean",
+    "written": 1796753899
+   }
+  },
+  "Research/A004/SeparableLaws.lean": {
+   "alternates": [
+    {
+     "blob": "1e6ac351020adc5010959c5d16529d1470e655e8",
+     "class": "earlier",
+     "declarations": {
+      "chosen": 23,
+      "other": 22
+     },
+     "only_in_chosen": [
+      "Organization.SeparableLaws.exLaw_not_separable_general"
+     ],
+     "only_in_other": [],
+     "proof_differs": [],
+     "ref": "lab/critic-a004-elemfield",
+     "refs": [
+      "lab/critic-a004-elemfield"
+     ],
+     "statement_differs": [],
+     "successor": null,
+     "written": 1796753162
+    }
+   ],
+   "chosen": {
+    "blob": "fc2e10574a8fc008bbeafeaa8bf6ef8d782f64a6",
+    "ref": "lab/formal-a004-element-field",
+    "successor": "Research/A004/SeparableLaws.lean",
+    "written": 1796753899
+   }
+  },
+  "Research/A005/SchemaWitnesses.lean": {
+   "alternates": [
+    {
+     "blob": "b66a8a8f8f8133d4a8bfc1d35e500abe35fe2454",
+     "class": "earlier",
+     "declarations": {
+      "chosen": 10,
+      "other": 9
+     },
+     "only_in_chosen": [
+      "SchemaBridge.Witness.witness_a_reduce"
+     ],
+     "only_in_other": [],
+     "proof_differs": [],
+     "ref": "lab/critic-a005-schema",
+     "refs": [
+      "lab/critic-a005-schema"
+     ],
+     "statement_differs": [],
+     "successor": null,
+     "written": 1796753848
+    }
+   ],
+   "chosen": {
+    "blob": "ea138a1013bb88b81a25372860c58eac10d6ec63",
+    "ref": "lab/formal-a005-schema-resolves",
+    "successor": "Research/A005/SchemaWitnesses.lean",
+    "written": 1796754328
+   }
+  },
+  "Research/A007/Joint.lean": {
+   "alternates": [
+    {
+     "blob": "3348470616819fdab8e611954fbcc9bee90cc740",
+     "build": {
+      "state": "ok"
+     },
+     "class": "divergent",
+     "declarations": {
+      "chosen": 14,
+      "other": 25
+     },
+     "imports_other_version": [],
+     "only_in_chosen": [],
+     "only_in_other": [
+      "Research.A007.extends_iff_hits",
+      "Research.A007.extends_iff_hits_minimal",
+      "Research.A007.extends_iff_viol",
+      "Research.A007.isSupport_iff",
+      "Research.A007.isSupport_mono",
+      "Research.A007.mem_J_iff_viol",
+      "Research.A007.reduced",
+      "Research.A007.reduced_empty",
+      "Research.A007.reduced_sub",
+      "Research.A007.reduced_withdraw_sub",
+      "Research.A007.viol"
+     ],
+     "proof_differs": [],
+     "ref": "lab/a007-joint",
+     "refs": [
+      "lab/a007-joint",
+      "lab/a007-twonode",
+      "lab/critic-b023-contact-passage",
+      "lab/formal-a008-compose",
+      "lab/formal-a008-partner",
+      "lab/formal-b023-contact-passage",
+      "lab/formal-partner-sidecls"
+     ],
+     "shape": "superset",
+     "statement_differs": [],
+     "successor": "Research/A007/Joint__alt_lab_a007_joint.lean",
+     "successor_sha256": "23d871b99cd0c9dc920d925dbda0ba9a3a2f5e3add535d58ee88c1399bafbf2a",
+     "unresolved_imports": [],
+     "written": 1796839216
+    }
+   ],
+   "chosen": {
+    "blob": "0edfbef5ac8b14cc612ab6ef0a287fbc41a2c987",
+    "ref": "lab/critic-a007-c1",
+    "successor": "Research/A007/Joint.lean",
+    "written": 1796839509
+   }
+  },
+  "Research/A009/Characterize.lean": {
+   "alternates": [
+    {
+     "blob": "ad6a8cd80c946f554272d17195ff53d541973197",
+     "class": "identical_declarations",
+     "declarations": {
+      "chosen": 1,
+      "other": 1
+     },
+     "only_in_chosen": [],
+     "only_in_other": [],
+     "proof_differs": [],
+     "ref": "lab/formal-b011-infinite-access",
+     "refs": [
+      "lab/formal-b011-infinite-access"
+     ],
+     "statement_differs": [],
+     "successor": null,
+     "written": 1796872589
+    }
+   ],
+   "chosen": {
+    "blob": "ca34968da60213ec945a9fb90e0002600f850005",
+    "ref": "lab/f5-allowance",
+    "successor": "Research/A009/Characterize.lean",
+    "written": 1796875057
+   }
+  },
+  "Research/A009/FreeAccess.lean": {
+   "alternates": [
+    {
+     "blob": "9c07127c57ba996c69f498e3a5c0667d713bcec8",
+     "class": "identical_declarations",
+     "declarations": {
+      "chosen": 5,
+      "other": 5
+     },
+     "only_in_chosen": [],
+     "only_in_other": [],
+     "proof_differs": [],
+     "ref": "lab/formal-b011-infinite-access",
+     "refs": [
+      "lab/formal-b011-infinite-access"
+     ],
+     "statement_differs": [],
+     "successor": null,
+     "written": 1796872589
+    }
+   ],
+   "chosen": {
+    "blob": "4e00104196e415f032ad57c6af16df68d7637679",
+    "ref": "lab/f5-allowance",
+    "successor": "Research/A009/FreeAccess.lean",
+    "written": 1796875057
+   }
+  },
+  "Research/A009/Obstruct.lean": {
+   "alternates": [
+    {
+     "blob": "6d4c8f4ed4b301c90eeb24b319c22618da854a49",
+     "class": "identical_declarations",
+     "declarations": {
+      "chosen": 8,
+      "other": 8
+     },
+     "only_in_chosen": [],
+     "only_in_other": [],
+     "proof_differs": [],
+     "ref": "lab/formal-b011-infinite-access",
+     "refs": [
+      "lab/formal-b011-infinite-access"
+     ],
+     "statement_differs": [],
+     "successor": null,
+     "written": 1796872589
+    }
+   ],
+   "chosen": {
+    "blob": "5a1b3874f84e7654e82aa28d6ad100313c68c576",
+    "ref": "lab/f5-allowance",
+    "successor": "Research/A009/Obstruct.lean",
+    "written": 1796875057
+   }
+  },
+  "Research/A009/Settle.lean": {
+   "alternates": [
+    {
+     "blob": "b07fdad7646ba5b73c84e2b93a5244ea80182a8f",
+     "class": "identical",
+     "declarations": {
+      "chosen": 21,
+      "other": 21
+     },
+     "only_in_chosen": [],
+     "only_in_other": [],
+     "proof_differs": [],
+     "ref": "lab/formal-b011-infinite-access",
+     "refs": [
+      "lab/formal-b011-infinite-access"
+     ],
+     "statement_differs": [],
+     "successor": null,
+     "written": 1796872589
+    }
+   ],
+   "chosen": {
+    "blob": "5d2e8500404c59e2b774dc79fc02601f35a9251e",
+    "ref": "lab/f5-allowance",
+    "successor": "Research/A009/Settle.lean",
+    "written": 1796875057
+   }
+  },
+  "Research/B010/Comparisons.lean": {
+   "alternates": [
+    {
+     "blob": "66a7165a6914344b219ecd2770c63c9680103f78",
+     "class": "earlier",
+     "declarations": {
+      "chosen": 149,
+      "other": 107
+     },
+     "only_in_chosen": [
+      "B010.Comparisons.R\u2088S",
+      "B010.Comparisons.Ua",
+      "B010.Comparisons.Ub",
+      "B010.Comparisons.U\u2081S",
+      "B010.Comparisons.U\u2081S_mem_R\u2088S",
+      "B010.Comparisons.U\u2082S",
+      "B010.Comparisons.U\u2082S_mem_R\u2088S",
+      "B010.Comparisons.agree_preimage",
+      "B010.Comparisons.agree_topMenuS",
+      "B010.Comparisons.agree_wholeSource_UaUb",
+      "B010.Comparisons.card_R\u2088S",
+      "B010.Comparisons.card_R\u2088S_bit_in",
+      "B010.Comparisons.card_R\u2088S_bit_out",
+      "B010.Comparisons.differ_at_zeroS",
+      "B010.Comparisons.equivR\u2088S",
+      "B010.Comparisons.equivR\u2088S_in",
+      "B010.Comparisons.equivR\u2088S_out",
+      "B010.Comparisons.finSet",
+      "B010.Comparisons.finSet_apply",
+      "B010.Comparisons.finSet_symm_zero",
+      "B010.Comparisons.finSet_zero",
+      "B010.Comparisons.isUpperSet_Ua",
+      "B010.Comparisons.isUpperSet_Ub",
+      "B010.Comparisons.isUpperSet_U\u2081S",
+      "B010.Comparisons.isUpperSet_U\u2082S",
+      "B010.Comparisons.lift_UaUb",
+      "B010.Comparisons.not_agree_delMenu_one_UaUb",
+      "B010.Comparisons.not_agree_delMenu_two_U\u2081U\u2082",
+      "B010.Comparisons.not_settles_wholeSource_survives",
+      "B010.Comparisons.preimage_U\u2081S",
+      "B010.Comparisons.preimage_U\u2082S",
+      "B010.Comparisons.preimage_mem_R\u2088",
+      "B010.Comparisons.preimage_topMenuS",
+      "B010.Comparisons.retEx_A_is_pair_deletion",
+      "B010.Comparisons.retEx_pair_iff",
+      "B010.Comparisons.settles_R\u2088S_bit",
+      "B010.Comparisons.settles_delMenu_one_UaUb",
+      "B010.Comparisons.settles_pair_idS",
+      "B010.Comparisons.survives_two",
+      "B010.Comparisons.symm_preimage_mem_R\u2088S",
+      "B010.Comparisons.symm_preimage_preimage",
+      "B010.Comparisons.topMenuS"
+     ],
+     "only_in_other": [],
+     "proof_differs": [],
+     "ref": "lab/critic-b010-comparisons",
+     "refs": [
+      "lab/critic-b010-comparisons"
+     ],
+     "statement_differs": [],
+     "successor": null,
+     "written": 1796852187
+    }
+   ],
+   "chosen": {
+    "blob": "56205d17ef43481940c09e769d637780142ef3ca",
+    "ref": "lab/formal-b010-comparisons",
+    "successor": "Research/B010/Comparisons.lean",
+    "written": 1796852767
+   }
+  },
+  "Research/B012/WitnessBound.lean": {
+   "alternates": [
+    {
+     "blob": "8242baf318623193b6a45d4e890a569c86fdca55",
+     "class": "earlier",
+     "declarations": {
+      "chosen": 23,
+      "other": 23
+     },
+     "only_in_chosen": [],
+     "only_in_other": [],
+     "proof_differs": [
+      "B012.WitnessBound.witness_bound_needs_response"
+     ],
+     "ref": "lab/critic-b012-witness-bound",
+     "refs": [
+      "lab/critic-b012-witness-bound",
+      "lab/formal-b012-witness-bound"
+     ],
+     "statement_differs": [],
+     "successor": null,
+     "written": 1796907359
+    }
+   ],
+   "chosen": {
+    "blob": "4df4d117ecc637c058e0f841be293707e92c5686",
+    "ref": "lab/formal-b013-recheck",
+    "successor": "Research/B012/WitnessBound.lean",
+    "written": 1796912934
+   }
+  },
+  "Research/B022/Wholes.lean": {
+   "alternates": [
+    {
+     "blob": "98c364f3b11a6d1001007fd0c2272161547e4071",
+     "class": "identical",
+     "declarations": {
+      "chosen": 24,
+      "other": 24
+     },
+     "only_in_chosen": [],
+     "only_in_other": [],
+     "proof_differs": [],
+     "ref": "lab/b022-lead",
+     "refs": [
+      "lab/b022-lead",
+      "lab/critic-b022-wholes"
+     ],
+     "statement_differs": [],
+     "successor": null,
+     "written": 1796956896
+    }
+   ],
+   "chosen": {
+    "blob": "946bd72a5b554e1ca7b6937160aca47a25278cec",
+    "ref": "lab/b022-lead2",
+    "successor": "Research/B022/Wholes.lean",
+    "written": 1796957285
+   }
+  },
+  "Research/B026/AnswerPreservation.lean": {
+   "alternates": [
+    {
+     "blob": "2b60bef426dfcf28e3ee526d8ff4e29889fea334",
+     "class": "identical",
+     "declarations": {
+      "chosen": 21,
+      "other": 21
+     },
+     "only_in_chosen": [],
+     "only_in_other": [],
+     "proof_differs": [],
+     "ref": "lab/b026-lead",
+     "refs": [
+      "lab/b026-lead"
+     ],
+     "statement_differs": [],
+     "successor": null,
+     "written": 1796990800
+    }
+   ],
+   "chosen": {
+    "blob": "73f305e88c64eddff3cb0f4a3b8eef6d6c8b4d27",
+    "ref": "lab/critic-recon-gluing",
+    "successor": "Research/B026/AnswerPreservation.lean",
+    "written": 1796993502
+   }
+  },
+  "Research/B033/Placement.lean": {
+   "alternates": [
+    {
+     "blob": "8d7f2bd31315dabd636c678bf8362fa0244dc4b5",
+     "class": "identical",
+     "declarations": {
+      "chosen": 7,
+      "other": 7
+     },
+     "only_in_chosen": [],
+     "only_in_other": [],
+     "proof_differs": [],
+     "ref": "lab/b033-lead",
+     "refs": [
+      "lab/b033-lead"
+     ],
+     "statement_differs": [],
+     "successor": null,
+     "written": 1797013528
+    }
+   ],
+   "chosen": {
+    "blob": "c10026e8c55a2c031a90d4f9e3be8e1d5f4885e7",
+    "ref": "lab/critic-supplier-realization",
+    "successor": "Research/B033/Placement.lean",
+    "written": 1797015795
+   }
+  },
+  "Research/B041/StableDescent.lean": {
+   "alternates": [
+    {
+     "blob": "a3698ad2a0745de38e9f0b0898dc46a9af903c23",
+     "class": "earlier",
+     "declarations": {
+      "chosen": 80,
+      "other": 61
+     },
+     "only_in_chosen": [
+      "CascadeResearch.B041.StableDescent.Absorbing",
+      "CascadeResearch.B041.StableDescent.Absorbing.crossing",
+      "CascadeResearch.B041.StableDescent.Compatible.restrict",
+      "CascadeResearch.B041.StableDescent.E2_field_gap",
+      "CascadeResearch.B041.StableDescent.E2_not_fieldStable",
+      "CascadeResearch.B041.StableDescent.E2_separates",
+      "CascadeResearch.B041.StableDescent.FiberRect",
+      "CascadeResearch.B041.StableDescent.FieldAt",
+      "CascadeResearch.B041.StableDescent.FieldStable",
+      "CascadeResearch.B041.StableDescent.FieldStable.descentStable",
+      "CascadeResearch.B041.StableDescent.IfaceField",
+      "CascadeResearch.B041.StableDescent.VerdictStable",
+      "CascadeResearch.B041.StableDescent.absorbing_iff_equal_readings",
+      "CascadeResearch.B041.StableDescent.fiberRect_iff_equal_readings",
+      "CascadeResearch.B041.StableDescent.fieldAt_subset_ifaceField",
+      "CascadeResearch.B041.StableDescent.fieldStable_all_targets_iff",
+      "CascadeResearch.B041.StableDescent.fieldStable_iff",
+      "CascadeResearch.B041.StableDescent.fieldStable_iff_verdictStable",
+      "CascadeResearch.B041.StableDescent.verdictStable_iff"
+     ],
+     "only_in_other": [],
+     "proof_differs": [],
+     "ref": "lab/critic-b041-ferrers-split",
+     "refs": [
+      "lab/critic-b041-ferrers-split"
+     ],
+     "statement_differs": [],
+     "successor": null,
+     "written": 1797038562
+    }
+   ],
+   "chosen": {
+    "blob": "2c1fbd009db28ad3a7c6bc34ab355c0ebeff85d4",
+    "ref": "lab/formal-b041-stable-descent",
+    "successor": "Research/B041/StableDescent.lean",
+    "written": 1797038789
+   }
+  },
+  "Research/B046/Additivity.lean": {
+   "alternates": [
+    {
+     "blob": "a72388056da39ad51e6d08ecadd989cb1ca9f9d0",
+     "class": "earlier",
+     "declarations": {
+      "chosen": 100,
+      "other": 59
+     },
+     "only_in_chosen": [
+      "CascadeResearch.Additivity.CI",
+      "CascadeResearch.Additivity.CS",
+      "CascadeResearch.Additivity.CX",
+      "CascadeResearch.Additivity.EstablishedSound",
+      "CascadeResearch.Additivity.FaultAdditive",
+      "CascadeResearch.Additivity.FaultAdditive.reserve",
+      "CascadeResearch.Additivity.PairInconsistent",
+      "CascadeResearch.Additivity.PresentAdditive",
+      "CascadeResearch.Additivity.PresentAdditive.faultAdditive",
+      "CascadeResearch.Additivity.Reserve",
+      "CascadeResearch.Additivity.UnitInconsistent",
+      "CascadeResearch.Additivity.cI_entails_iff",
+      "CascadeResearch.Additivity.cS_entails_iff",
+      "CascadeResearch.Additivity.cX",
+      "CascadeResearch.Additivity.cX_entails_iff",
+      "CascadeResearch.Additivity.cX_pairInconsistent",
+      "CascadeResearch.Additivity.conflict_witness",
+      "CascadeResearch.Additivity.copy_one_producer_reserve_not_fault",
+      "CascadeResearch.Additivity.establishedSound_iff",
+      "CascadeResearch.Additivity.establishedSound_iff_erase",
+      "CascadeResearch.Additivity.established_erase_copy",
+      "CascadeResearch.Additivity.established_iff_both_given",
+      "CascadeResearch.Additivity.established_iff_given_of_unitInconsistent",
+      "CascadeResearch.Additivity.established_iff_sound_and_given",
+      "CascadeResearch.Additivity.established_iff_transversal",
+      "CascadeResearch.Additivity.established_iff_withdraw_of_unitInconsistent",
+      "CascadeResearch.Additivity.established_succ_iff_of_pairInconsistent",
+      "CascadeResearch.Additivity.established_succ_iff_sound_and_withdraw",
+      "CascadeResearch.Additivity.established_zero_iff",
+      "CascadeResearch.Additivity.established_zero_of_unitInconsistent",
+      "CascadeResearch.Additivity.mem_of_unitInconsistent",
+      "CascadeResearch.Additivity.mem_or_mem_of_pairInconsistent",
+      "CascadeResearch.Additivity.not_admitted_zero_of_unitInconsistent",
+      "CascadeResearch.Additivity.not_faultAdditive_of_copy",
+      "CascadeResearch.Additivity.one_report_sound",
+      "CascadeResearch.Additivity.reserve_iff",
+      "CascadeResearch.Additivity.shared_identification_additive",
+      "CascadeResearch.Additivity.shared_not_established_succ",
+      "CascadeResearch.Additivity.shared_support_reserve_not_fault",
+      "CascadeResearch.Additivity.triple_faultAdditive_not_present",
+      "CascadeResearch.Additivity.uI"
+     ],
+     "only_in_other": [],
+     "proof_differs": [],
+     "ref": "lab/critic-fault-units-b046",
+     "refs": [
+      "lab/critic-fault-units-b046"
+     ],
+     "statement_differs": [],
+     "successor": null,
+     "written": 1797079036
+    }
+   ],
+   "chosen": {
+    "blob": "85b78c31e9303fd839b977afc4410b3f47197b1a",
+    "ref": "lab/formal-additivity-b046",
+    "successor": "Research/B046/Additivity.lean",
+    "written": 1797080340
+   }
+  },
+  "Research/B1A04/DisjointUnion.lean": {
+   "alternates": [
+    {
+     "blob": "8426f8f938bdfcea32dab89afc8853684861a7f6",
+     "build": {
+      "state": "ok"
+     },
+     "class": "divergent",
+     "declarations": {
+      "chosen": 26,
+      "other": 36
+     },
+     "imports_other_version": [],
+     "only_in_chosen": [],
+     "only_in_other": [
+      "Cascade.Research.B1A04.const_counterexample",
+      "Cascade.Research.B1A04.empty_counterexample",
+      "Cascade.Research.B1A04.named",
+      "Cascade.Research.B1A04.onlyF",
+      "Cascade.Research.B1A04.onlyT",
+      "Cascade.Research.B1A04.pair_example",
+      "Cascade.Research.B1A04.sat_someR",
+      "Cascade.Research.B1A04.sig1",
+      "Cascade.Research.B1A04.sig2",
+      "Cascade.Research.B1A04.someR"
+     ],
+     "proof_differs": [],
+     "ref": "lab/formal-b1a04-union",
+     "refs": [
+      "lab/formal-b1a04-union"
+     ],
+     "shape": "superset",
+     "statement_differs": [],
+     "successor": "Research/B1A04/DisjointUnion__alt_lab_formal_b1a04_union.lean",
+     "successor_sha256": "646604da9db3cb8b191f719bc5d63620f4e793b9f09a69119cc1560f5f4960ad",
+     "unresolved_imports": [],
+     "written": 1796618289
+    }
+   ],
+   "chosen": {
+    "blob": "f8454dd4bc2df5a52cfc7d12c3b858f8b1ab69e1",
+    "ref": "lab/critic-b009-reps",
+    "successor": "Research/B1A04/DisjointUnion.lean",
+    "written": 1796851346
+   }
+  },
+  "Research/Choice/Allowance.lean": {
+   "alternates": [
+    {
+     "blob": "334b46beb0827d884d25dec2bfcd252703882ae5",
+     "class": "earlier",
+     "declarations": {
+      "chosen": 31,
+      "other": 31
+     },
+     "only_in_chosen": [],
+     "only_in_other": [],
+     "proof_differs": [
+      "Choice.Allowance.inseparable_iff_not_breaks"
+     ],
+     "ref": "lab/f5-allowance",
+     "refs": [
+      "lab/f5-allowance"
+     ],
+     "statement_differs": [],
+     "successor": null,
+     "written": 1796875057
+    }
+   ],
+   "chosen": {
+    "blob": "6dbe246e84e3f2df84e290b613b196cf3b02867b",
+    "ref": "lab/formal-b012-allowance-check",
+    "successor": "Research/Choice/Allowance.lean",
+    "written": 1796909165
+   }
+  },
+  "Research/Choice/TransversalCritique.lean": {
+   "alternates": [
+    {
+     "blob": "b3913663d422969cfdd706e9da8794c53163ad7c",
+     "class": "earlier",
+     "declarations": {
+      "chosen": 19,
+      "other": 19
+     },
+     "only_in_chosen": [],
+     "only_in_other": [],
+     "proof_differs": [
+      "Choice.TransversalCritique.pairwiseWitnessed_of_pairCriterion"
+     ],
+     "ref": "lab/critic-choice-transversal",
+     "refs": [
+      "lab/critic-choice-transversal"
+     ],
+     "statement_differs": [],
+     "successor": null,
+     "written": 1796873893
+    }
+   ],
+   "chosen": {
+    "blob": "271d806c70affa25be8b8f4cfcaea9656f9ced34",
+    "ref": "lab/critic-b014-compactness",
+    "successor": "Research/Choice/TransversalCritique.lean",
+    "written": 1796909642
+   }
+  },
+  "Research/LawTransport/Basic.lean": {
+   "alternates": [
+    {
+     "blob": "6f044ebd5a8c22ec03359501327c811abec73d6e",
+     "class": "identical",
+     "declarations": {
+      "chosen": 29,
+      "other": 29
+     },
+     "only_in_chosen": [],
+     "only_in_other": [],
+     "proof_differs": [],
+     "ref": "lab/critic-b025-lawtransport",
+     "refs": [
+      "lab/critic-b025-lawtransport",
+      "lab/formal-b025-pipes-counts"
+     ],
+     "statement_differs": [],
+     "successor": null,
+     "written": 1796990576
+    }
+   ],
+   "chosen": {
+    "blob": "994ae279aa8d9d4f568fa4f2ec189b3d327ecd69",
+    "ref": "lab/b025-lawtransport",
+    "successor": "Research/LawTransport/Basic.lean",
+    "written": 1796992094
+   }
+  },
+  "Research/Organized/FeedbackBalance.lean": {
+   "alternates": [
+    {
+     "blob": "ee612be0b8a34184505d6917b8c59ac6792107b5",
+     "build": {
+      "state": "ok"
+     },
+     "class": "divergent",
+     "declarations": {
+      "chosen": 13,
+      "other": 41
+     },
+     "imports_other_version": [],
+     "only_in_chosen": [],
+     "only_in_other": [
+      "RR18.FeedbackBalance.Contraction.contraction",
+      "RR18.FeedbackBalance.Contraction.existsUnique_balance",
+      "RR18.FeedbackBalance.Contraction.fixed_iff_balance",
+      "RR18.FeedbackBalance.Contraction.iterate_rate",
+      "RR18.FeedbackBalance.Contraction.p_pinv",
+      "RR18.FeedbackBalance.Contraction.pinv",
+      "RR18.FeedbackBalance.Contraction.pinv_lip",
+      "RR18.FeedbackBalance.Contraction.pinv_p",
+      "RR18.FeedbackBalance.Contraction.\u03a6",
+      "RR18.FeedbackBalance.Evolution.balance_iff",
+      "RR18.FeedbackBalance.Evolution.iterate_diverges",
+      "RR18.FeedbackBalance.Evolution.iterate_error",
+      "RR18.FeedbackBalance.Evolution.relax",
+      "RR18.FeedbackBalance.Evolution.relax_deriv",
+      "RR18.FeedbackBalance.Evolution.relax_tendsto",
+      "RR18.FeedbackBalance.Evolution.relax_unique",
+      "RR18.FeedbackBalance.Evolution.relax_zero",
+      "RR18.FeedbackBalance.Evolution.step",
+      "RR18.FeedbackBalance.NegMargin.balance_iff",
+      "RR18.FeedbackBalance.NegMargin.existsUnique",
+      "RR18.FeedbackBalance.NegMargin.lipschitz",
+      "RR18.FeedbackBalance.ZeroMargin.balance_iff",
+      "RR18.FeedbackBalance.ZeroMargin.existsUnique",
+      "RR18.FeedbackBalance.ZeroMargin.not_lipschitz_at_zero",
+      "RR18.FeedbackBalance.ZeroMargin.p",
+      "RR18.FeedbackBalance.ZeroMargin.p_slope",
+      "RR18.FeedbackBalance.ZeroMargin.t",
+      "RR18.FeedbackBalance.ZeroMargin.t_downward"
+     ],
+     "proof_differs": [],
+     "ref": "lab/formal-rr18-coverage",
+     "refs": [
+      "lab/formal-rr18-coverage"
+     ],
+     "shape": "superset",
+     "statement_differs": [],
+     "successor": "Research/Organized/FeedbackBalance__alt_lab_formal_rr18_coverage.lean",
+     "successor_sha256": "05f2248e9057d4c286a3c806e85e28565c8da613e52676c30158d08ebab7ea42",
+     "unresolved_imports": [],
+     "written": 1796930983
+    }
+   ],
+   "chosen": {
+    "blob": "95a9e8cd574a84de879365998d2aab42c7614144",
+    "ref": "lab/formal-feedback-warrants",
+    "successor": "Research/Organized/FeedbackBalance.lean",
+    "written": 1797010606
+   }
+  },
+  "Research/Organized/LocalHull.lean": {
+   "alternates": [
+    {
+     "blob": "4262254d8d5f9684d7f9942296a1bf628564d79a",
+     "class": "identical_declarations",
+     "declarations": {
+      "chosen": 18,
+      "other": 18
+     },
+     "only_in_chosen": [],
+     "only_in_other": [],
+     "proof_differs": [],
+     "ref": "lab/critic-duty-division",
+     "refs": [
+      "lab/critic-division-selection",
+      "lab/critic-duty-division",
+      "lab/critic-duty-division-bridge",
+      "lab/formal-division-selection",
+      "lab/formal-duty-division"
+     ],
+     "statement_differs": [],
+     "successor": null,
+     "written": 1797099298
+    },
+    {
+     "blob": "9cc906c7e6d24f4cf3b7e81c60c9c5863be6135a",
+     "class": "identical_declarations",
+     "declarations": {
+      "chosen": 18,
+      "other": 18
+     },
+     "only_in_chosen": [],
+     "only_in_other": [],
+     "proof_differs": [],
+     "ref": "lab/formal-rr18-coverage",
+     "refs": [
+      "lab/formal-rr18-coverage"
+     ],
+     "statement_differs": [],
+     "successor": null,
+     "written": 1796930983
+    }
+   ],
+   "chosen": {
+    "blob": "2205ae399c90854a3adcbd59a853cf52d8542bb7",
+    "ref": "lab/critic-duty-assignment",
+    "successor": "Research/Organized/LocalHull.lean",
+    "written": 1797106920
+   }
+  },
+  "Research/RR14/OneExcursion.lean": {
+   "alternates": [
+    {
+     "blob": "751e9be1cb5423f02cd15f9907c9d1f6d282ad5a",
+     "build": {
+      "state": "ok"
+     },
+     "class": "divergent",
+     "declarations": {
+      "chosen": 18,
+      "other": 24
+     },
+     "imports_other_version": [],
+     "only_in_chosen": [],
+     "only_in_other": [
+      "Cascade.Research.RR14.Correlated.no_pool_route_one",
+      "Cascade.Research.RR14.Correlated.one_excursion_example",
+      "Cascade.Research.RR14.empty_family_boundary",
+      "Cascade.Research.RR14.shareMsg_single_use",
+      "Cascade.Research.RR14.shareMsg_two_not_exact",
+      "Cascade.Research.RR14.shareSurvivors_iff_single"
+     ],
+     "proof_differs": [],
+     "ref": "lab/formal-rr14-one-excursion",
+     "refs": [
+      "lab/formal-rr14-one-excursion"
+     ],
+     "shape": "superset",
+     "statement_differs": [],
+     "successor": "Research/RR14/OneExcursion__alt_lab_formal_rr14_one_excursion.lean",
+     "successor_sha256": "5ec6172c20d331457778f6639d067e820a66d30da5e10d11bc0d9173a1f38438",
+     "unresolved_imports": [],
+     "written": 1796612193
+    }
+   ],
+   "chosen": {
+    "blob": "1147656ef56611a2ee25fb219321c71578f04101",
+    "ref": "lab/critic-b009-reps",
+    "successor": "Research/RR14/OneExcursion.lean",
+    "written": 1796851346
+   }
+  },
+  "Research/Representatives/Core.lean": {
+   "alternates": [
+    {
+     "blob": "a3d7493ec3cd3c2243e49eb8bec6e4721d7278a9",
+     "class": "earlier",
+     "declarations": {
+      "chosen": 31,
+      "other": 31
+     },
+     "only_in_chosen": [],
+     "only_in_other": [],
+     "proof_differs": [
+      "Cascade.Research.Representatives.member_decides_inter"
+     ],
+     "ref": "lab/formal-representatives",
+     "refs": [
+      "lab/formal-representatives"
+     ],
+     "statement_differs": [],
+     "successor": null,
+     "written": 1796851346
+    }
+   ],
+   "chosen": {
+    "blob": "948bb9931824646ae06333b037bad7a4a75f4658",
+    "ref": "lab/critic-b009-reps",
+    "successor": "Research/Representatives/Core.lean",
+    "written": 1796851736
+   }
+  },
+  "Research/Representatives/Pooling.lean": {
+   "alternates": [
+    {
+     "blob": "99a98c135a8fe5e3ecaabeef42f5cbccddc2b6d7",
+     "class": "earlier",
+     "declarations": {
+      "chosen": 35,
+      "other": 35
+     },
+     "only_in_chosen": [],
+     "only_in_other": [],
+     "proof_differs": [
+      "Cascade.Research.Representatives.Pooling.Through.viaU_not_decided"
+     ],
+     "ref": "lab/formal-representatives",
+     "refs": [
+      "lab/formal-representatives"
+     ],
+     "statement_differs": [],
+     "successor": null,
+     "written": 1796851346
+    }
+   ],
+   "chosen": {
+    "blob": "ec9cd359de5007caa6f38f26818aff5712536184",
+    "ref": "lab/critic-b009-reps",
+    "successor": "Research/Representatives/Pooling.lean",
+    "written": 1796852123
+   }
+  },
+  "Research/Representatives/Probe.lean": {
+   "alternates": [
+    {
+     "blob": "311e9c9dfa8ba237c9dd81f9970f0ceabfa64f49",
+     "build": {
+      "state": "ok"
+     },
+     "class": "divergent",
+     "declarations": {
+      "chosen": 0,
+      "other": 2
+     },
+     "imports_other_version": [],
+     "only_in_chosen": [],
+     "only_in_other": [
+      "\u00abexample 0810511486\u00bb",
+      "\u00abexample eefd7cf788\u00bb"
+     ],
+     "proof_differs": [],
+     "ref": "lab/formal-representatives",
+     "refs": [
+      "lab/formal-representatives"
+     ],
+     "shape": "superset",
+     "statement_differs": [],
+     "successor": "Research/Representatives/Probe__alt_lab_formal_representatives.lean",
+     "successor_sha256": "252925730260753097320be8793228399f2757ae09d05c96716f0e98ff4fb2e3",
+     "unresolved_imports": [],
+     "written": 1796851346
+    }
+   ],
+   "chosen": {
+    "blob": "e6e1871bdfc6c93c2be9a3db7861b42662342b85",
+    "ref": "lab/critic-b009-reps",
+    "successor": "Research/Representatives/Probe.lean",
+    "written": 1796851736
+   }
+  },
+  "Research/Scratch.lean": {
+   "alternates": [
+    {
+     "blob": "b86809f82d0234f964c28b4c34be09359c38c6dc",
+     "class": "identical",
+     "declarations": {
+      "chosen": 0,
+      "other": 0
+     },
+     "only_in_chosen": [],
+     "only_in_other": [],
+     "proof_differs": [],
+     "ref": "lab/formal-unseen-recovery",
+     "refs": [
+      "lab/formal-unseen-recovery"
+     ],
+     "statement_differs": [],
+     "successor": null,
+     "written": 1797027705
+    },
+    {
+     "blob": "ac51fab513f9760d4e18f8d27544429cd6f78afb",
+     "class": "identical",
+     "declarations": {
+      "chosen": 0,
+      "other": 0
+     },
+     "only_in_chosen": [],
+     "only_in_other": [],
+     "proof_differs": [],
+     "ref": "lab/formal-andor-decision",
+     "refs": [
+      "lab/critic-relative-splits-b035",
+      "lab/formal-andor-decision",
+      "lab/formal-relative-splits"
+     ],
+     "statement_differs": [],
+     "successor": null,
+     "written": 1797019798
+    },
+    {
+     "blob": "bc7112d6e339a113bfe8410fc1f1de4338f146b3",
+     "class": "identical",
+     "declarations": {
+      "chosen": 0,
+      "other": 0
+     },
+     "only_in_chosen": [],
+     "only_in_other": [],
+     "proof_differs": [],
+     "ref": "lab/critic-pattern-congruence",
+     "refs": [
+      "lab/critic-pattern-congruence",
+      "lab/formal-summary-congruence"
+     ],
+     "statement_differs": [],
+     "successor": null,
+     "written": 1796953995
+    }
+   ],
+   "chosen": {
+    "blob": "47514234082b9af1b8158045e4937159b39f0366",
+    "ref": "lab/critic-destructive-settling",
+    "successor": "Research/Scratch.lean",
+    "written": 1797035088
+   }
+  }
+ },
+ "schema": "CASCADE-CONSOLIDATION-ALTERNATES-1",
+ "workspace_versions": {
+  "A009/Critic/Probe.lean": [
+   {
+    "class": "identical_declarations",
+    "declarations": {
+     "chosen": 10,
+     "other": 10
+    },
+    "last_used_at": "2026-12-09T21:35:42Z",
+    "only_in_chosen": [],
+    "only_in_other": [],
+    "path": "A009/Critic/Probe.lean",
+    "proof_differs": [],
+    "sha256": "3f963d4a77df5d5ef9a3fc46467e0d8227a5e5d58abe944557ae38b9876a186b",
+    "statement_differs": [],
+    "successor": null,
+    "workspace": "critic-a009-settle"
+   }
+  ],
+  "A009/FreeAccess.lean": [
+   {
+    "class": "divergent",
+    "declarations": {
+     "chosen": 5,
+     "other": 4
+    },
+    "last_used_at": "2026-12-09T21:47:49Z",
+    "only_in_chosen": [
+     "A009.FreeAccess.pointSettleable_iff_settleable_of_card_le",
+     "A009.FreeAccess.\u00abexample 6f95d18307\u00bb"
+    ],
+    "only_in_other": [
+     "A009.FreeAccess.pointSettleable_iff_settleable_card"
+    ],
+    "path": "A009/FreeAccess.lean",
+    "proof_differs": [],
+    "sha256": "8ca278abccf941b65885941f5c9bb51c5f2230860648550407530b6c456cfc9b",
+    "shape": "both_sides",
+    "statement_differs": [
+     "A009.FreeAccess.settleable_of_pointSettleable",
+     "A009.FreeAccess.settleable_readAll",
+     "A009.FreeAccess.settlesAt_full_cell"
+    ],
+    "successor": "A009/FreeAccess__ws_formal_a009_parity.lean",
+    "workspace": "formal-a009-parity"
+   }
+  ],
+  "A009/Parity.lean": [
+   {
+    "class": "divergent",
+    "declarations": {
+     "chosen": 36,
+     "other": 35
+    },
+    "last_used_at": "2026-12-09T21:47:49Z",
+    "only_in_chosen": [
+     "A009.Parity.par_eq_xor",
+     "A009.Parity.psum_two"
+    ],
+    "only_in_other": [
+     "A009.Parity.Presentation.par_eq_xor"
+    ],
+    "path": "A009/Parity.lean",
+    "proof_differs": [
+     "A009.Parity.Dependent.settleable_zero"
+    ],
+    "sha256": "c932bb3f97bc0591582cc6b7d85933bc50a75f274818419aa3edfb4771e87bc5",
+    "shape": "both_sides",
+    "statement_differs": [],
+    "successor": "A009/Parity__ws_formal_a009_parity.lean",
+    "workspace": "formal-a009-parity"
+   }
+  ],
+  "A009/Settle.lean": [
+   {
+    "class": "divergent",
+    "declarations": {
+     "chosen": 21,
+     "other": 11
+    },
+    "last_used_at": "2026-12-09T21:35:42Z",
+    "only_in_chosen": [
+     "A009.Settle.Gap.R",
+     "A009.Settle.Gap.not_uniform",
+     "A009.Settle.Gap.point",
+     "A009.Settle.Gap.t",
+     "A009.Settle.Gap.uniform_two",
+     "A009.Settle.settleable_mono",
+     "A009.Settle.settleable_pointSettleable",
+     "A009.Settle.settles_iff_forall_settlesAt",
+     "A009.Settle.settles_mono",
+     "A009.Settle.settles_stop_iff",
+     "A009.Settle.within_mono"
+    ],
+    "only_in_other": [
+     "A009.Settle.Inseparable"
+    ],
+    "path": "A009/Settle.lean",
+    "proof_differs": [],
+    "sha256": "8f6e250783dd1ae144899488882192013cf7b049455731c62ac9b49e04bc50bb",
+    "shape": "both_sides",
+    "statement_differs": [],
+    "successor": "A009/Settle__ws_critic_a009_settle.lean",
+    "workspace": "critic-a009-settle"
+   },
+   {
+    "class": "earlier",
+    "declarations": {
+     "chosen": 21,
+     "other": 15
+    },
+    "last_used_at": "2026-12-09T21:47:49Z",
+    "only_in_chosen": [
+     "A009.Settle.Gap.R",
+     "A009.Settle.Gap.not_uniform",
+     "A009.Settle.Gap.point",
+     "A009.Settle.Gap.t",
+     "A009.Settle.Gap.uniform_two",
+     "A009.Settle.settles_stop_iff"
+    ],
+    "only_in_other": [],
+    "path": "A009/Settle.lean",
+    "proof_differs": [],
+    "sha256": "d51705ae764f5beee93557b358f50691354141f62bfefe4db9667533d23c5503",
+    "statement_differs": [],
+    "successor": null,
+    "workspace": "formal-a009-parity"
+   }
+  ],
+  "Research/A009Copy/Settle.lean": [
+   {
+    "class": "identical",
+    "declarations": {
+     "chosen": 15,
+     "other": 15
+    },
+    "last_used_at": "2026-12-10T04:19:39Z",
+    "only_in_chosen": [],
+    "only_in_other": [],
+    "path": "Research/A009Copy/Settle.lean",
+    "proof_differs": [],
+    "sha256": "b2eb8243fdd8a18bbd68942caf0c66958f7b6ccdd0faf6a6fe9866b7a06b4f98",
+    "statement_differs": [],
+    "successor": null,
+    "workspace": "critic-choice-transversal-b"
+   }
+  ],
+  "Research/A010/Courses.lean": [
+   {
+    "class": "divergent",
+    "declarations": {
+     "chosen": 48,
+     "other": 67
+    },
+    "last_used_at": "2026-12-10T00:38:16Z",
+    "only_in_chosen": [],
+    "only_in_other": [
+     "Research.A010.Courses.Branch.C",
+     "Research.A010.Courses.Branch.S",
+     "Research.A010.Courses.Branch.both_permit",
+     "Research.A010.Courses.Branch.edges",
+     "Research.A010.Courses.Branch.no_b_from_3",
+     "Research.A010.Courses.Branch.no_c_from_2",
+     "Research.A010.Courses.Branch.no_sim_0_1",
+     "Research.A010.Courses.Branch.succ_1_a",
+     "Research.A010.Courses.Branch.\u00abinstance cb5847407a\u00bb",
+     "Research.A010.Courses.FutC",
+     "Research.A010.Courses.SlowValve.E",
+     "Research.A010.Courses.SlowValve.R",
+     "Research.A010.Courses.SlowValve.mid",
+     "Research.A010.Courses.SlowValve.three_ticks_excursion",
+     "Research.A010.Courses.SlowValve.two_ticks_persists",
+     "Research.A010.Courses.SlowValve.\u00abinstance 45d8f3456d\u00bb",
+     "Research.A010.Courses.Total",
+     "Research.A010.Courses.futC_isSim",
+     "Research.A010.Courses.isSim_le_futC"
+    ],
+    "path": "Research/A010/Courses.lean",
+    "proof_differs": [],
+    "sha256": "19ccce1e06a63d4bdc1175e46168a5edd7dd5d173634bf53a7ce902e4972d5d5",
+    "shape": "superset",
+    "statement_differs": [],
+    "successor": "Research/A010/Courses__ws_a010_rec2.lean",
+    "workspace": "a010-rec2"
+   },
+   {
+    "class": "divergent",
+    "declarations": {
+     "chosen": 48,
+     "other": 60
+    },
+    "last_used_at": "2026-12-10T00:36:16Z",
+    "only_in_chosen": [],
+    "only_in_other": [
+     "Research.A010.Courses.Branch.C",
+     "Research.A010.Courses.Branch.S",
+     "Research.A010.Courses.Branch.both_permit",
+     "Research.A010.Courses.Branch.edges",
+     "Research.A010.Courses.Branch.no_b_from_3",
+     "Research.A010.Courses.Branch.no_c_from_2",
+     "Research.A010.Courses.Branch.no_sim_0_1",
+     "Research.A010.Courses.Branch.succ_1_a",
+     "Research.A010.Courses.FutC",
+     "Research.A010.Courses.Total",
+     "Research.A010.Courses.futC_isSim",
+     "Research.A010.Courses.isSim_le_futC"
+    ],
+    "path": "Research/A010/Courses.lean",
+    "proof_differs": [],
+    "sha256": "c5498849306b8ec4be1b09c20645832a72ecc2e531aa3b9eb1e2a7ad0c546845",
+    "shape": "superset",
+    "statement_differs": [],
+    "successor": null,
+    "workspace": "a010-recurrence"
+   }
+  ],
+  "Research/AfterEveryFiniteHorizon.lean": [
+   {
+    "class": "identical",
+    "declarations": {
+     "chosen": 9,
+     "other": 9
+    },
+    "last_used_at": "2026-12-12T16:40:57Z",
+    "only_in_chosen": [],
+    "only_in_other": [],
+    "path": "Research/AfterEveryFiniteHorizon.lean",
+    "proof_differs": [],
+    "sha256": "423d8d683de6492cfc7d9cd6e1721b888c32fc6cae63f748a2060a8123590a40",
+    "statement_differs": [],
+    "successor": null,
+    "workspace": "horizons-and-infinite-runs"
+   }
+  ],
+  "Research/B010/Comparisons.lean": [
+   {
+    "class": "earlier",
+    "declarations": {
+     "chosen": 149,
+     "other": 105
+    },
+    "last_used_at": "2026-12-09T21:34:13Z",
+    "only_in_chosen": [
+     "B010.Comparisons.R\u2088S",
+     "B010.Comparisons.Ua",
+     "B010.Comparisons.Ub",
+     "B010.Comparisons.U\u2081S",
+     "B010.Comparisons.U\u2081S_mem_R\u2088S",
+     "B010.Comparisons.U\u2082S",
+     "B010.Comparisons.U\u2082S_mem_R\u2088S",
+     "B010.Comparisons.agree_preimage",
+     "B010.Comparisons.agree_topMenuS",
+     "B010.Comparisons.agree_wholeSource_UaUb",
+     "B010.Comparisons.card_R\u2088S",
+     "B010.Comparisons.card_R\u2088S_bit_in",
+     "B010.Comparisons.card_R\u2088S_bit_out",
+     "B010.Comparisons.differ_at_zeroS",
+     "B010.Comparisons.equivR\u2088S",
+     "B010.Comparisons.equivR\u2088S_in",
+     "B010.Comparisons.equivR\u2088S_out",
+     "B010.Comparisons.finSet",
+     "B010.Comparisons.finSet_apply",
+     "B010.Comparisons.finSet_symm_zero",
+     "B010.Comparisons.finSet_zero",
+     "B010.Comparisons.isUpperSet_Ua",
+     "B010.Comparisons.isUpperSet_Ub",
+     "B010.Comparisons.isUpperSet_U\u2081S",
+     "B010.Comparisons.isUpperSet_U\u2082S",
+     "B010.Comparisons.lift_UaUb",
+     "B010.Comparisons.minimal_criterion_needs_upper",
+     "B010.Comparisons.minimal_iff_of_empty",
+     "B010.Comparisons.not_agree_delMenu_one_UaUb",
+     "B010.Comparisons.not_agree_delMenu_two_U\u2081U\u2082",
+     "B010.Comparisons.not_settles_wholeSource_survives",
+     "B010.Comparisons.preimage_U\u2081S",
+     "B010.Comparisons.preimage_U\u2082S",
+     "B010.Comparisons.preimage_mem_R\u2088",
+     "B010.Comparisons.preimage_topMenuS",
+     "B010.Comparisons.retEx_A_is_pair_deletion",
+     "B010.Comparisons.retEx_pair_iff",
+     "B010.Comparisons.settles_R\u2088S_bit",
+     "B010.Comparisons.settles_delMenu_one_UaUb",
+     "B010.Comparisons.settles_pair_idS",
+     "B010.Comparisons.survives_two",
+     "B010.Comparisons.symm_preimage_mem_R\u2088S",
+     "B010.Comparisons.symm_preimage_preimage",
+     "B010.Comparisons.topMenuS"
+    ],
+    "only_in_other": [],
+    "path": "Research/B010/Comparisons.lean",
+    "proof_differs": [],
+    "sha256": "b31a08430f341a8c8d132f32f4ec39c8f0ed730137560d70a1499e7c3b44b5af",
+    "statement_differs": [],
+    "successor": null,
+    "workspace": "formal-b010-check"
+   }
+  ],
+  "Research/B012/UpperBoundary.lean": [
+   {
+    "class": "divergent",
+    "declarations": {
+     "chosen": 35,
+     "other": 24
+    },
+    "last_used_at": "2026-12-10T03:37:47Z",
+    "only_in_chosen": [
+     "B012.UpperBoundary.F3",
+     "B012.UpperBoundary.H\u2088",
+     "B012.UpperBoundary.L\u2088",
+     "B012.UpperBoundary.R\u2088",
+     "B012.UpperBoundary.R\u2088_eq_interval",
+     "B012.UpperBoundary.bijOn_compl_maximalsCompl_minimals_blocker",
+     "B012.UpperBoundary.card_eq_one_of",
+     "B012.UpperBoundary.compl_image_maximalsCompl_eq_minimals_blocker",
+     "B012.UpperBoundary.determinesIn_R\u2088_iff",
+     "B012.UpperBoundary.mem_L\u2088_iff",
+     "B012.UpperBoundary.ncard_singletons3",
+     "B012.UpperBoundary.singletons3",
+     "B012.UpperBoundary.teaching_R\u2088"
+    ],
+    "only_in_other": [
+     "B012.UpperBoundary.compl_image_maximals_eq_minimals_blocker",
+     "B012.UpperBoundary.compl_injOn_maximals"
+    ],
+    "path": "Research/B012/UpperBoundary.lean",
+    "proof_differs": [
+     "B012.UpperBoundary.determinesIn_interval_iff",
+     "B012.UpperBoundary.isUpperSet_insert_maximal",
+     "B012.UpperBoundary.maximal_compl_iff_minimal_blocker"
+    ],
+    "sha256": "8dc7e701a12a87262641ed0393a98e4acb1b06e28f54881a6534f64c7438a9f2",
+    "shape": "both_sides",
+    "statement_differs": [],
+    "successor": "Research/B012/UpperBoundary__ws_formal_b012_upper_boundary.lean",
+    "workspace": "formal-b012-upper-boundary"
+   }
+  ],
+  "Research/B022/Wholes.lean": [
+   {
+    "class": "divergent",
+    "declarations": {
+     "chosen": 24,
+     "other": 32
+    },
+    "last_used_at": "2026-12-11T02:42:48Z",
+    "only_in_chosen": [],
+    "only_in_other": [
+     "CascadeResearch.Wholes.Violates",
+     "CascadeResearch.Wholes.empty_slice_blocks",
+     "CascadeResearch.Wholes.pairwise_pool_iff",
+     "CascadeResearch.Wholes.pool",
+     "CascadeResearch.Wholes.pool_violates_of_robust",
+     "CascadeResearch.Wholes.robust_violation_iff",
+     "CascadeResearch.Wholes.slice_violates_of_pool",
+     "CascadeResearch.Wholes.unary_pool_iff"
+    ],
+    "path": "Research/B022/Wholes.lean",
+    "proof_differs": [],
+    "sha256": "83a220564d5a978adbbd6f0e5e95e9d4179947cfd97b39cef131bd58bd10bf43",
+    "shape": "superset",
+    "statement_differs": [],
+    "successor": "Research/B022/Wholes__ws_b022_lead.lean",
+    "workspace": "b022-lead"
+   }
+  ],
+  "Research/B1A06F1/SuppliedNotAnalysed.lean": [
+   {
+    "class": "identical_declarations",
+    "declarations": {
+     "chosen": 10,
+     "other": 10
+    },
+    "last_used_at": "2026-12-07T04:45:02Z",
+    "only_in_chosen": [],
+    "only_in_other": [],
+    "path": "Research/B1A06F1/SuppliedNotAnalysed.lean",
+    "proof_differs": [],
+    "sha256": "3491ff06ad7c119c7998926455171d484bad2ef49fbb57d6eeabedb00f952340",
+    "statement_differs": [],
+    "successor": null,
+    "workspace": "formal-b1a06-f1"
+   }
+  ],
+  "Research/CrossedCuts.lean": [
+   {
+    "class": "identical_declarations",
+    "declarations": {
+     "chosen": 32,
+     "other": 32
+    },
+    "last_used_at": "2026-12-12T16:26:47Z",
+    "only_in_chosen": [],
+    "only_in_other": [],
+    "path": "Research/CrossedCuts.lean",
+    "proof_differs": [],
+    "sha256": "3853bbcae3da7b2566fc37a1d83c87b72193cadf9cb8e6d6d1a929bf985810cc",
+    "statement_differs": [],
+    "successor": null,
+    "workspace": "companion-crossed-cuts"
+   }
+  ],
+  "Research/RepresentativesAfterRestriction.lean": [
+   {
+    "class": "identical",
+    "declarations": {
+     "chosen": 12,
+     "other": 12
+    },
+    "last_used_at": "2026-12-10T17:11:23Z",
+    "only_in_chosen": [],
+    "only_in_other": [],
+    "path": "Research/RepresentativesAfterRestriction.lean",
+    "proof_differs": [],
+    "sha256": "86bf29f5d0fe06ecae4b24a0259969ab50180d202fddbe029565d2f2691539cb",
+    "statement_differs": [],
+    "successor": null,
+    "workspace": "representatives-after-evidence"
+   }
+  ],
+  "Research/UpperSetCertificates.lean": [
+   {
+    "class": "earlier",
+    "declarations": {
+     "chosen": 10,
+     "other": 10
+    },
+    "last_used_at": "2026-12-10T03:43:53Z",
+    "only_in_chosen": [],
+    "only_in_other": [],
+    "path": "Research/UpperSetCertificates.lean",
+    "proof_differs": [
+     "UpperSetCertificates.teaches_iff"
+    ],
+    "sha256": "29c990bab7965de09b6f78b1084f8622e0ee2135464722c2aa3517ffa043d7b3",
+    "statement_differs": [],
+    "successor": null,
+    "workspace": "formal-usc-light"
+   }
+  ],
+  "Research/WindowCofinality.lean": [
+   {
+    "class": "earlier",
+    "declarations": {
+     "chosen": 12,
+     "other": 12
+    },
+    "last_used_at": "2026-12-12T17:05:58Z",
+    "only_in_chosen": [],
+    "only_in_other": [],
+    "path": "Research/WindowCofinality.lean",
+    "proof_differs": [
+     "Research.WindowCofinality.universal_free_iff"
+    ],
+    "sha256": "f7975c2df3ae6e46dafdb529978eff290c3990a012d635422daf32ae66728405",
+    "statement_differs": [],
+    "successor": null,
+    "workspace": "cofinal-window-labels"
+   }
+  ]
+ }
+}

@@ -1,0 +1,757 @@
+{
+ "schema": "CASCADE-CONSOLIDATION-LEDGER-HAND-1",
+ "engineer": "engineer-23",
+ "branch": "claude/ce36-int-verdict",
+ "base": "cdcd895",
+ "head": "75d6f44378cd80608e25fe5ccaa418c00b6d8323",
+ "entries": [
+  {
+   "family": "E-522d66f1644ced1f",
+   "class": "equivalence_proof",
+   "decision": "merged",
+   "scope": "unconditional (the family's own theorem verdict_of_invariant is conditional and is retained)",
+   "survivor": {
+    "name": "Cascade.Verdict.ofPossible",
+    "file": "NATIVE/LEAN/Cascade/Verdict.lean",
+    "signature": "noncomputable def Verdict.ofPossible (P : Ans → Prop) : Verdict := Verdict.ofPoss (Poss.ofPossible P), with noncomputable def Poss.ofPossible (P : Ans → Prop) : Poss := ⟨decide (P .yes), decide (P .no), decide (P .inapplicable)⟩ (b37c7ff)"
+   },
+   "deleted": [
+    {
+     "name": "Cascade.Answer.Readings.Space.verdict",
+     "file": "NATIVE/LEAN/Cascade/Answer/Readings.lean",
+     "kind": "definition"
+    },
+    {
+     "name": "Cascade.Answer.Readings.Space.possibleVerdict",
+     "file": "NATIVE/LEAN/Cascade/Answer/Readings.lean",
+     "kind": "definition"
+    },
+    {
+     "name": "Cascade.Correspondence.Incomplete.ofField",
+     "file": "NATIVE/LEAN/Cascade/Correspondence/Incomplete.lean",
+     "kind": "definition"
+    },
+    {
+     "name": "Cascade.xSemanticAnswer",
+     "file": "NATIVE/LEAN/Cascade/Extension.lean",
+     "kind": "definition"
+    },
+    {
+     "name": "Cascade.Answer.standinVerdict",
+     "file": "NATIVE/LEAN/Cascade/Answer/Standins.lean",
+     "kind": "definition"
+    },
+    {
+     "name": "Cascade.Answer.standinCandidatesVerdict",
+     "file": "NATIVE/LEAN/Cascade/Answer/StandinCandidates.lean",
+     "kind": "definition"
+    },
+    {
+     "name": "Prep.rSemanticAnswer",
+     "file": "NATIVE/LEAN/Prep/Request.lean",
+     "kind": "definition"
+    },
+    {
+     "name": "Form.LeafClaim.PQ.verdict",
+     "file": "NATIVE/LEAN/Form/LeafClaim.lean",
+     "kind": "definition"
+    },
+    {
+     "name": "Form.Joint.JInput.jVerdict",
+     "file": "NATIVE/LEAN/Form/Joint.lean",
+     "kind": "definition"
+    },
+    {
+     "name": "Form.LeafClaim.lVerdict",
+     "file": "NATIVE/LEAN/Form/LeafClaimWitness.lean",
+     "kind": "definition"
+    },
+    {
+     "name": "Form.LeafClaim.JLeafClaim.jpVerdict",
+     "file": "NATIVE/LEAN/Form/LeafClaimJoint.lean",
+     "kind": "definition"
+    },
+    {
+     "name": "Form.Pres.qVerdict",
+     "file": "NATIVE/LEAN/Form/Witness.lean",
+     "kind": "definition"
+    },
+    {
+     "name": "Cascade.Answer.Readings.Space.verdict_eq_iff",
+     "file": "NATIVE/LEAN/Cascade/Answer/Readings.lean",
+     "kind": "theorem"
+    },
+    {
+     "name": "Cascade.Answer.Readings.Space.verdict_determined_iff",
+     "file": "NATIVE/LEAN/Cascade/Answer/Readings.lean",
+     "kind": "theorem"
+    },
+    {
+     "name": "Cascade.Answer.Readings.Space.AgreeOn.verdict_eq",
+     "file": "NATIVE/LEAN/Cascade/Answer/Readings.lean",
+     "kind": "theorem"
+    },
+    {
+     "name": "Form.Pres.qPoss_has",
+     "file": "NATIVE/LEAN/Form/Witness.lean",
+     "kind": "theorem"
+    },
+    {
+     "name": "Form.LeafClaim.PQ.verdict_eq_ofPoss",
+     "file": "NATIVE/LEAN/Form/LeafClaim.lean",
+     "kind": "theorem"
+    },
+    {
+     "name": "Form.LeafClaim.PQ.verdict_determined_iff",
+     "file": "NATIVE/LEAN/Form/LeafClaim.lean",
+     "kind": "theorem"
+    },
+    {
+     "name": "Form.LeafClaim.PQ.verdict_underdetermined",
+     "file": "NATIVE/LEAN/Form/LeafClaim.lean",
+     "kind": "theorem"
+    },
+    {
+     "name": "Form.LeafClaim.ofPoss_underdetermined_eq",
+     "file": "NATIVE/LEAN/Form/LeafClaim.lean",
+     "kind": "theorem"
+    },
+    {
+     "name": "Form.Joint.JInput.jVerdict_yes_iff",
+     "file": "NATIVE/LEAN/Form/Member.lean",
+     "kind": "theorem"
+    },
+    {
+     "name": "Prep.Examples.rSemanticAnswer_determined",
+     "file": "NATIVE/LEAN/Prep/Examples.lean",
+     "kind": "theorem"
+    }
+   ],
+   "bridges_deleted": [],
+   "added": [
+    "Cascade.Verdict.toPoss_ofPossible_has",
+    "Cascade.Verdict.ofPossible_eq_ofPoss",
+    "Cascade.Verdict.ofPossible_noAdmissible_iff",
+    "Cascade.Verdict.ofPossible_determined_iff",
+    "Cascade.Verdict.ofPossible_underdetermined",
+    "Cascade.Verdict.ofPossible_exists_noAdmissible_iff",
+    "Cascade.Verdict.ofPossible_exists_determined_iff",
+    "Cascade.Verdict.ofPossible_inj"
+   ],
+   "renamed": {
+    "Cascade.Correspondence.Incomplete.semanticAnswer_eq_ofField": "semanticAnswer_eq_ofPossible_field",
+    "Form.Pres.qVerdict_noAdmissible_iff": "Form.Pres.verdict_noAdmissible_iff",
+    "Form.Pres.qVerdict_determined_iff": "Form.Pres.verdict_determined_iff",
+    "Form.Pres.Open.Cut.qVerdict_route": "verdict_route",
+    "Form.Pres.Open.Cut.qVerdict_extremal": "verdict_extremal",
+    "Form.Pres.Open.Cut.qVerdict_extremal_resolved": "verdict_extremal_resolved",
+    "Form.LeafClaim.lVerdict_ofLf": "verdict_ofLf",
+    "Form.LeafClaim.askQ_eq_lVerdict": "askQ_eq_verdict_ofLf",
+    "Form.LeafClaim.JLeafClaim.jpVerdict_ofJF": "verdict_ofJF",
+    "Form.Joint.JInput.jVerdict_eq_listed": "verdict_eq_listed",
+    "Form.Joint.JInput.jVerdict_of_listedAdequate": "verdict_of_listedAdequate",
+    "Form.Joint.JInput.repackage_jVerdict": "repackage_verdict",
+    "Form.Joint.JInput.listed_verdict_eq_jVerdictM": "listed_verdict_eq",
+    "Form.Joint.JInput.jVerdict_eq": "verdict_eq",
+    "Form.Joint.JInput.jVerdict_repackage": "verdict_repackage",
+    "Form.Joint.JInput.jVerdict_of_adequate": "verdict_of_adequate",
+    "Reduce.rSemanticAnswer_simpR": "Reduce.verdict_simpR"
+   },
+   "retained": [
+    {
+     "name": "Cascade.Answer.Readings.Space.verdict_of_invariant",
+     "why": "the family's theorem: under Invariant and Relative the verdict of the field at a reading is the verdict of the possible answers. Real content (field_eq_possible), now stated with the one definition at two arguments."
+    },
+    {
+     "name": "Cascade.Answer.Readings.Space.invariant_of_verdicts, Space.verdict_noAdmissible_iff, Space.Adequate",
+     "why": "setting-specific statements; restated with Verdict.ofPossible (· ∈ S.field M)"
+    },
+    {
+     "name": "contracts and soundness theorems (Answer.JointCorrect, PresentationCorrect, SplitCorrect, RequestCorrect, LeafClaimCorrect, ask_sound_*, jointAsk_eq, Claim.ask_eq, prepare*_fidelity, standinCorrect_verdict, …)",
+     "why": "kept, each stated with Verdict.ofPossible at its possible-answer predicate (QPossible, PQ.Possible, LPossible, JPossible, JPPossible, RPossible, Standin Possible/PossibleCandidates, Space.Possible, field membership)"
+    }
+   ],
+   "callers_rewritten": {
+    "NATIVE/LEAN/Cascade/Answer/Examples.lean": 2,
+    "NATIVE/LEAN/Cascade/Answer/Joint.lean": 2,
+    "NATIVE/LEAN/Cascade/Answer/LeafClaim.lean": 2,
+    "NATIVE/LEAN/Cascade/Answer/Presentation.lean": 2,
+    "NATIVE/LEAN/Cascade/Answer/Readings.lean": 8,
+    "NATIVE/LEAN/Cascade/Answer/Request.lean": 5,
+    "NATIVE/LEAN/Cascade/Answer/Split.lean": 2,
+    "NATIVE/LEAN/Cascade/Answer/StandinCandidates.lean": 2,
+    "NATIVE/LEAN/Cascade/Answer/Standins.lean": 2,
+    "NATIVE/LEAN/Cascade/Ask.lean": 2,
+    "NATIVE/LEAN/Cascade/Correspondence/Incomplete.lean": 3,
+    "NATIVE/LEAN/Cascade/Extension.lean": 2,
+    "NATIVE/LEAN/Cascade/Standin/HandoffExec.lean": 1,
+    "NATIVE/LEAN/Combined/Public.lean": 7,
+    "NATIVE/LEAN/Form/Adequacy.lean": 4,
+    "NATIVE/LEAN/Form/Joint.lean": 5,
+    "NATIVE/LEAN/Form/JointBridge.lean": 9,
+    "NATIVE/LEAN/Form/JointDemo.lean": 6,
+    "NATIVE/LEAN/Form/JointLimits.lean": 7,
+    "NATIVE/LEAN/Form/JointPotential.lean": 14,
+    "NATIVE/LEAN/Form/JointPotentialDemo.lean": 2,
+    "NATIVE/LEAN/Form/JointSlots.lean": 15,
+    "NATIVE/LEAN/Form/JointSlotsDemo.lean": 2,
+    "NATIVE/LEAN/Form/LeafClaim.lean": 1,
+    "NATIVE/LEAN/Form/LeafClaimCases.lean": 13,
+    "NATIVE/LEAN/Form/LeafClaimJoint.lean": 4,
+    "NATIVE/LEAN/Form/LeafClaimJointCases.lean": 1,
+    "NATIVE/LEAN/Form/LeafClaimWitness.lean": 7,
+    "NATIVE/LEAN/Form/Member.lean": 2,
+    "NATIVE/LEAN/Form/OpenGlue/Extremal.lean": 5,
+    "NATIVE/LEAN/Form/OpenGlue/Local.lean": 2,
+    "NATIVE/LEAN/Form/Progress.lean": 2,
+    "NATIVE/LEAN/Form/Witness.lean": 5,
+    "NATIVE/LEAN/Ops/Certified.lean": 1,
+    "NATIVE/LEAN/Ops/Direct.lean": 2,
+    "NATIVE/LEAN/Ops/Select.lean": 4,
+    "NATIVE/LEAN/Prep/Examples.lean": 4,
+    "NATIVE/LEAN/Prep/Prepare.lean": 6,
+    "NATIVE/LEAN/Prep/Request.lean": 1,
+    "NATIVE/LEAN/Reduce/Prepare.lean": 4,
+    "NATIVE/LEAN/Reduce/Request.lean": 4
+   },
+   "why": "Twelve definitions were Verdict.ofPoss of the three decides of a predicate of answers. One definition beside Verdict.ofPoss; each use written at its predicate (174 occurrences in 41 files); the general lemmas stated once; per-copy restatements deleted.",
+   "commit": "503912d"
+  },
+  {
+   "family": "E-522d66f1644ced1f (relatives: supplier verdicts)",
+   "class": "equivalence_proof",
+   "decision": "merged",
+   "scope": "unconditional",
+   "survivor": {
+    "name": "Cascade.Verdict.ofPossible",
+    "file": "NATIVE/LEAN/Cascade/Verdict.lean"
+   },
+   "deleted": [
+    {
+     "name": "Cascade.Reference.semanticAnswerA",
+     "file": "NATIVE/LEAN/Cascade/Reference.lean",
+     "kind": "definition"
+    },
+    {
+     "name": "Cascade.Reference.possSemA",
+     "file": "NATIVE/LEAN/Cascade/Reference.lean",
+     "kind": "definition"
+    },
+    {
+     "name": "Cascade.Reference.possSemA_has",
+     "file": "NATIVE/LEAN/Cascade/Reference/Supplier.lean",
+     "kind": "theorem"
+    },
+    {
+     "name": "Cascade.Reference.semanticAnswerOver",
+     "file": "NATIVE/LEAN/Cascade/Reference/Varying.lean",
+     "kind": "definition"
+    },
+    {
+     "name": "Cascade.Reference.possSemOver",
+     "file": "NATIVE/LEAN/Cascade/Reference/Varying.lean",
+     "kind": "definition"
+    },
+    {
+     "name": "Cascade.Reference.possSemOver_has",
+     "file": "NATIVE/LEAN/Cascade/Reference/Varying.lean",
+     "kind": "theorem"
+    },
+    {
+     "name": "Cascade.Reference.semanticAnswerOver_congr",
+     "file": "NATIVE/LEAN/Cascade/Reference/Varying.lean",
+     "kind": "theorem"
+    },
+    {
+     "name": "Cascade.Examples.Supplied.verdict_of",
+     "file": "NATIVE/LEAN/Cascade/Examples/Supplied.lean",
+     "kind": "theorem"
+    },
+    {
+     "name": "Cascade.Examples.Supplied.verdictOver_of",
+     "file": "NATIVE/LEAN/Cascade/Examples/Supplied.lean",
+     "kind": "theorem"
+    }
+   ],
+   "bridges_deleted": [],
+   "renamed": {
+    "Cascade.Reference.semanticAnswerA_congr": "Cascade.Reference.verdictA_congr",
+    "Cascade.Language.Referential.semanticAnswerA_eq": "Cascade.Language.Referential.verdictA_eq",
+    "Cascade.Supplied.run_eq_semanticAnswerA": "Cascade.Supplied.run_eq_verdictA",
+    "Cascade.Supplied.runTable_eq_semanticAnswerA": "Cascade.Supplied.runTable_eq_verdictA",
+    "Cascade.Reference.semanticAnswerOver_singleton": "verdictOver_singleton",
+    "Cascade.Reference.semanticAnswerOver_empty": "verdictOver_empty",
+    "Cascade.Reference.semanticAnswerOver_noAdmissible_iff": "verdictOver_noAdmissible_iff",
+    "Cascade.Reference.semanticAnswerOver_eq": "verdictOver_eq",
+    "Cascade.Supplied.runFamily_eq_semanticAnswerOver": "Cascade.Supplied.runFamily_eq_verdictOver"
+   },
+   "retained": [
+    {
+     "name": "Cascade.Reference.ofPoss_eq_of_has",
+     "why": "general lemma about Verdict.ofPoss of two Poss records; no foundation use is left after this change, research uses it (PlacedExists.lean). Left in place; it belongs in Cascade/Verdict.lean or goes — lead's choice."
+    }
+   ],
+   "callers_rewritten": {
+    "NATIVE/LEAN/Cascade/Answer/Supplied.lean": 6,
+    "NATIVE/LEAN/Cascade/Ask.lean": 1,
+    "NATIVE/LEAN/Cascade/Examples/Supplied.lean": 18,
+    "NATIVE/LEAN/Cascade/Examples/SuppliedLanding.lean": 24,
+    "NATIVE/LEAN/Cascade/Language/Reference.lean": 1,
+    "NATIVE/LEAN/Cascade/Reference.lean": 2,
+    "NATIVE/LEAN/Cascade/Reference/Evaluator.lean": 8,
+    "NATIVE/LEAN/Cascade/Reference/Supplier.lean": 2,
+    "NATIVE/LEAN/Cascade/Reference/Varying.lean": 7,
+    "NATIVE/LEAN/Cascade/Reference/VaryingEvaluator.lean": 6,
+    "NATIVE/LEAN/Organization/Atoms.lean": 1,
+    "NATIVE/LEAN/Organization/Supplier.lean": 2,
+    "NATIVE/LEAN/tests/ExtensionProbe.lean": 5
+   },
+   "why": "semanticAnswerA / semanticAnswerOver were Verdict.ofPoss of possSemA / possSemOver, the three decides of PossibleAnsA / PossibleAnsOver. Deleted with their Poss records; 83 occurrences in 13 files written as Verdict.ofPossible (PossibleAnsA A I q) / (PossibleAnsOver 𝒜 I q).",
+   "commit": "35684e4"
+  },
+  {
+   "family": "E-522d66f1644ced1f (relatives: the core's and the general language's verdicts; lead round 2 item 2)",
+   "class": "equivalence_proof",
+   "decision": "merged (bodies); names retained by the lead's decision",
+   "scope": "unconditional",
+   "survivor": {
+    "name": "Cascade.Poss.ofPossible",
+    "file": "NATIVE/LEAN/Cascade/Verdict.lean",
+    "signature": "noncomputable def Poss.ofPossible (P : Ans → Prop) : Poss := ⟨decide (P .yes), decide (P .no), decide (P .inapplicable)⟩"
+   },
+   "deleted": [],
+   "bridges_deleted": [],
+   "added": [
+    {
+     "name": "Cascade.Poss.ofPossible",
+     "file": "NATIVE/LEAN/Cascade/Verdict.lean",
+     "kind": "definition",
+     "why": "the one place the three memberships of a set of answers are decided; Verdict.ofPossible P := Verdict.ofPoss (Poss.ofPossible P)"
+    },
+    {
+     "name": "Cascade.Poss.ofPossible_has",
+     "file": "NATIVE/LEAN/Cascade/Verdict.lean",
+     "kind": "theorem",
+     "statement": "(Poss.ofPossible P).has a = true ↔ P a"
+    }
+   ],
+   "changed_body": [
+    {
+     "name": "Cascade.Verdict.ofPossible",
+     "now": "Verdict.ofPoss (Poss.ofPossible P)"
+    },
+    {
+     "name": "Cascade.possSem",
+     "now": "Poss.ofPossible (PossibleAns I q)"
+    },
+    {
+     "name": "Cascade.Language.Question.poss",
+     "now": "Cascade.Poss.ofPossible (· ∈ q.field Γ)"
+    }
+   ],
+   "retained": [
+    {
+     "name": "Cascade.semanticAnswer",
+     "why": "name, statement and body `Verdict.ofPoss (possSem I q)` unchanged; with the new possSem it is `Verdict.ofPossible (PossibleAns I q)` by `rfl` (checked by elaboration). The body was not rewritten to the literal `Verdict.ofPossible (PossibleAns I q)` because 29 proof lines in 19 files do `rw [semanticAnswer]` / `unfold semanticAnswer` and continue with `Verdict.ofPoss_*` lemmas or facts about `possSem I q`; the literal form would break each of them for no change in meaning."
+    },
+    {
+     "name": "Cascade.Language.Question.verdict",
+     "why": "same: body `Cascade.Verdict.ofPoss (q.poss Γ)` unchanged, equal to `Cascade.Verdict.ofPossible (· ∈ q.field Γ)` by `rfl` (checked)."
+    },
+    {
+     "name": "Cascade.possSem_has, Cascade.Language.Question.poss_has_iff",
+     "why": "statements unchanged; each is now Poss.ofPossible_has at its predicate (kept: 13 and 4 uses, under the Books' names)."
+    },
+    {
+     "name": "Cascade.Language.Question.verdict_eq_ofPoss",
+     "why": "statement unchanged (6 uses); its 12-line proof, a copy of Verdict.ofPossible_eq_ofPoss, is now that lemma."
+    },
+    {
+     "name": "Cascade.Alternatives.semanticAnswerF",
+     "why": "not this body: Verdict.ofPoss of possSemF, a recursive Poss.join over the listed organizations; settled as justified-difference in E-86267c543c1a1236."
+    },
+    {
+     "name": "Cascade.Answer.Which.statusSem",
+     "why": "not this body: Verdict.ofPoss ⟨decide (∃ W, Admissible I W ∧ WhichHolds …), decide (∃ W, Admissible I W ∧ ¬ WhichHolds …), false⟩; two decides of different predicates and a constant. It is the only other definition in the foundation that builds a Poss from decides of an existential over admissible interpretations."
+    }
+   ],
+   "callers_rewritten": {
+    "proofs edited": 30,
+    "files": 19,
+    "of which outside Cascade/Verdict.lean, Cascade/Semantics.lean, Cascade/Language/Basic.lean": "22 proofs in 16 files",
+    "kind of edit": "`Poss.ofPossible` added to an unfold / simp / rw list that expected the three decides (26), or the proof replaced by the general lemma (possSem_has, Question.poss_has_iff, Question.verdict_eq_ofPoss, Verdict.toPoss_ofPossible_has)"
+   },
+   "computability": "Cascade.semanticAnswer, possSem, Language.Question.verdict and Question.poss were already `noncomputable` (classical `decide`); no `#eval`, `decide` or `native_decide` executes them (grep), so nothing executable is lost.",
+   "why": "The three-way decide body occurred in Verdict.ofPossible, possSem and Question.poss. It now occurs once, in Poss.ofPossible. The Books' specification names keep their names and statements.",
+   "commit": "b37c7ff"
+  },
+  {
+   "family": "C-4320524484632d36 (lead: Cascade.Language.subsets = List.sublists')",
+   "class": "external_duplicate",
+   "decision": "merged",
+   "scope": "unconditional",
+   "survivor": {
+    "name": "List.sublists'",
+    "file": "Mathlib/Data/List/Sublists.lean"
+   },
+   "deleted": [
+    {
+     "name": "Cascade.Language.subsets",
+     "file": "NATIVE/LEAN/Cascade/Language/Table.lean",
+     "kind": "definition"
+    },
+    {
+     "name": "Cascade.Language.mem_subsets",
+     "file": "NATIVE/LEAN/Cascade/Language/Table.lean",
+     "kind": "theorem"
+    },
+    {
+     "name": "Cascade.Language.sublist_of_mem_subsets",
+     "file": "NATIVE/LEAN/Cascade/Language/Table.lean",
+     "kind": "theorem"
+    },
+    {
+     "name": "Cascade.Language.length_subsets",
+     "file": "NATIVE/LEAN/Cascade/Language/Table.lean",
+     "kind": "theorem"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {
+    "NATIVE/LEAN/Cascade/Language/Table.lean": 7,
+    "NATIVE/LEAN/Cascade/Examples/SuppliedLanding.lean": 14,
+    "NATIVE/LEAN/Cascade/Reference/Varying.lean": 4
+   },
+   "why": "Same recursion and order (List.sublists'_cons); checked `List.sublists' [1,2,3] = subsets [1,2,3]` by decide and rfl before deleting. mem_subsets / sublist_of_mem_subsets are List.mem_sublists' .2 / .1, length_subsets is List.length_sublists'. The `decide` examples over enumVerdict still evaluate; enumeration order unchanged.",
+   "commit": "231b5bd"
+  },
+  {
+   "family": "O-40c952ca6ca14a35",
+   "class": "generalisation",
+   "decision": "merged",
+   "scope": "unconditional",
+   "survivor": {
+    "name": "Organization.Redescription.Gen.RelSection.jointConservative",
+    "file": "NATIVE/LEAN/Organization/Redescription/Joint.lean"
+   },
+   "deleted": [
+    {
+     "name": "Organization.Redescription.Joint.Section.jointConservative",
+     "file": "NATIVE/LEAN/Organization/Redescription/Joint.lean",
+     "kind": "theorem"
+    },
+    {
+     "name": "Organization.Redescription.Gen.Section.lt_fresh",
+     "file": "NATIVE/LEAN/Organization/Redescription.lean",
+     "kind": "theorem"
+    }
+   ],
+   "bridges_deleted": [],
+   "added": [
+    "Organization.Redescription.Gen.RelSection (structure)",
+    "RelSection.ofSection",
+    "RelSection.extras_point_auto",
+    "Organization.Redescription.Gen.relSectionB",
+    "RelSection.ofCheck",
+    "RelSection.pinned/shiftM/ρ/ι/G'/F/leafOf/lift",
+    "RelSection.renameOK (hypothesis hG dropped: unused)",
+    "RelSection.G'_completes",
+    "RelSection.G'_point_extra",
+    "RelSection.extras_lt_F",
+    "RelSection.G'_lt_F",
+    "RelSection.lift_owner_old",
+    "RelSection.lift_owner_extra",
+    "RelSection.lift_completes",
+    "RelSection.coarsen_lift_owner",
+    "RelSection.route_conservative",
+    "RelSection.jointConservative",
+    "Organization.Redescription.lt_fresh_of_mem",
+    "Organization.Redescription.Joint.WithoutSection.relSection",
+    "Organization.Redescription.Joint.WithoutSection.relaxed_strict"
+   ],
+   "retained": [
+    {
+     "name": "Organization.Redescription.Gen.Section and its lift (Section.lift, lift_completes, coarsen_lift_owner, route_conservative, route_fields_equal)",
+     "why": "distinct mathematics: a section's lift adds only fresh isolated leaves and renames nothing, which conservative_upto_isolated (completion-level conservativity up to isolated leaves) uses; WithoutSection.no_section with relaxed_strict shows sections are a proper special case."
+    },
+    {
+     "name": "Organization.Redescription.Joint.WithoutSection.jointConservative",
+     "why": "kept with its direct proof (the hand lift `up`); it is now also relSection.jointConservative. Not rewritten."
+    }
+   ],
+   "callers_rewritten": {
+    "NATIVE/LEAN/Organization/Redescription.lean": 1
+   },
+   "why": "The research general structure and lift moved into Organization/Redescription.lean (namespace Organization.Redescription.Gen), the joint theorem into Joint.lean. One statement that a (relaxed) section gives joint conservativity; a section is the case RelSection.ofSection.",
+   "commit": "d33897b"
+  },
+  {
+   "family": "S-11091efe224bea18",
+   "class": "same_statement",
+   "decision": "merged",
+   "scope": "unconditional",
+   "survivor": {
+    "name": "Cascade.Language.Completions.OneHolder.struct_P",
+    "file": "NATIVE/LEAN/Cascade/Language/Identifications.lean"
+   },
+   "deleted": [
+    {
+     "name": "Cascade.Language.Completions.TwoLoops.struct_P",
+     "file": "NATIVE/LEAN/Cascade/Language/Identifications.lean",
+     "kind": "theorem"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {},
+   "why": "Both state Form.Pres.OneHolder.P.struct = true; the TwoLoops copy had no use.",
+   "commit": "08e9287"
+  },
+  {
+   "family": "(lead item 2) Cascade.Reference.PossibleAnsOver vs Research PlacedExists.PossibleAnsWhere",
+   "class": "generalisation",
+   "decision": "justified-difference",
+   "scope": "unconditional",
+   "survivor": null,
+   "deleted": [],
+   "bridges_deleted": [],
+   "retained": [
+    {
+     "name": "Cascade.Reference.PossibleAnsOver",
+     "why": "unchanged"
+    }
+   ],
+   "callers_rewritten": {},
+   "why": "distinct mathematics; tried and reverted. PossibleAnsWhere R 𝒜 I q a adds a clause R A W on the situation inside the existential. I made the adopted definition the general form (trailing clause, default trivial) and built: Varying.lean and Organization/Supplier.lean needed 6 proof changes, then 13 errors in Cascade/Examples/SuppliedLanding.lean. Concrete loss: PossibleAnsOver 𝒜 I q a is definitionally ∃ A ∈ 𝒜, PossibleAnsA A I q a (possibleAnsOver_iff is Iff.rfl) and about 20 adopted proof sites, and the research files ScopeInstances.lean, CriticProbe.lean, Placement.lean, build and destructure it as ⟨A, hA, hPossA⟩; with a clause inside, that reading becomes a lemma at every site, for a parameter no adopted statement instantiates (the evaluator runFamily cannot take a clause). The research file studies the clause as a rule that changes verdicts (rule_Fsome, rule_F1) against the release semantics. What the research file can delete now: possWhere, semanticAnswerWhere, possWhere_has are Verdict.ofPossible (PossibleAnsWhere R 𝒜 I q) and Verdict.toPoss_ofPossible_has. Partial patch kept at /tmp/claude-0/s/341478765128/scratchpad/e23/item2-clause-partial.patch if the lead decides otherwise.",
+   "commit": null
+  },
+  {
+   "family": "E-160cc1426ca92d3b, E-e609d0f3bbcc0470 (lead item 4)",
+   "class": "equivalence_proof",
+   "decision": "justified-difference",
+   "scope": "unconditional",
+   "survivor": null,
+   "deleted": [],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {},
+   "why": "Lead's decision: a justified difference, not a blocked merge. The two sides are a specification (the greatest fixed point) and a bounded procedure (the iterates), joined by a conditional theorem; nothing here waits on the foundation. Restating the kernel through OrderHom.gfp is an exposition lead for the research files, recorded below as the foundation worker left it. Not in the foundation: B040.ChoicePredecessor.V / iter (Successor/Research/ChoicePredecessor/Basic.lean) and CascadeCompanion.Refinement.coarsestStableRefinement / approx / omegaApprox (Successor/COMMISSIONS/LIB-P01/CascadeCompanion/Refinement.lean) are research files, outside my checkout; grep of NATIVE/LEAN for these names and for gfp/lfp is empty. Recipe, checked against the pinned Mathlib in a scratch file (both `rfl` after rewriting the set): V M = OrderHom.gfp ⟨P M, P_mono M⟩, because {D | D ⊆ adm ∧ D ⊆ P D} = {D | D ≤ P D} by P_sub_adm; then le_V is OrderHom.le_gfp, V_fixed is OrderHom.map_gfp, V_post is its ≤ half. coarsestStableRefinement T p = OrderHom.gfp ⟨fun r => p ⊓ split T r, …⟩ by le_inf_iff, with IsBisim T r ↔ r ≤ split T r from split_le and split_eq_iff_isBisim; csr_le / csr_isBisim / coarsest follow from gfp_le / map_gfp / le_gfp. Keep both sides of the iterations: iter and approx/omegaApprox are bounded executable iterates, equal to the kernel only under a stabilisation or image-finiteness hypothesis (V_eq_iter_of_stable; counterexample Counter.omegaApprox_ne_csr), i.e. specification and procedure with a conditional connecting theorem.",
+   "commit": null
+  },
+  {
+   "family": "E-522d66f1644ced1f (merge with the common syntax: the request verdict)",
+   "class": "equivalence_proof",
+   "decision": "merged",
+   "scope": "unconditional",
+   "survivor": {
+    "name": "Cascade.Verdict.ofPossible",
+    "file": "NATIVE/LEAN/Cascade/Verdict.lean"
+   },
+   "deleted": [
+    {
+     "name": "Prep.rSemanticAnswer",
+     "file": "NATIVE/LEAN/Prep/Request.lean",
+     "kind": "definition",
+     "note": "deleted in 503912d; the integration branch still used it in the four conflicted files"
+    }
+   ],
+   "bridges_deleted": [],
+   "renamed": [
+    {
+     "from": "Prep.semanticAnswer_eq_rSemanticAnswer",
+     "to": "Prep.semanticAnswer_eq_ofPossible_rPossible",
+     "statement": "(h : ∀ W, Admissible I W → answerOf I q W = rAnswerOf σ I r W) : semanticAnswer I q = Verdict.ofPossible (RPossible σ I r)",
+     "note": "introduced by the syntax work on the integration branch with conclusion `… = rSemanticAnswer σ I r`; restated at the surviving verdict"
+    }
+   ],
+   "retained": [
+    {
+     "name": "Prep.elabRequest, Prep.elabRequest_answer, Cascade.elab_correct, Cascade.Reference.run_ext_eq",
+     "why": "the syntax side's structure, taken as it is; run_ext_eq concludes `.verdict (Verdict.ofPossible (RPossible (Vocab.interp V) I r))`"
+    }
+   ],
+   "callers_rewritten": {
+    "NATIVE/LEAN/Cascade/Extension.lean": 1,
+    "NATIVE/LEAN/Ops/Select.lean": 1,
+    "NATIVE/LEAN/Prep/Prepare.lean": 1,
+    "NATIVE/LEAN/Reduce/Prepare.lean": 1
+   },
+   "why": "Both branches had removed xSemanticAnswer; the syntax branch stated the fidelity of an elaborated request once, against rSemanticAnswer, which the verdict branch had deleted. On the merged tree the request verdict is Verdict.ofPossible (Prep.RPossible σ I r) everywhere and the one fidelity lemma concludes it.",
+   "commit": "b4212a7"
+  }
+ ],
+ "outside_consumers": {
+  "Cascade.Answer.Readings.Space.verdict": {
+   "replacement": "Verdict.ofPossible (· ∈ S.field M)",
+   "how": "write `S.verdict M` as `Verdict.ofPossible (· ∈ S.field M)`",
+   "files": [
+    "Successor/RECOVERIES/B1-A07/Resolve.lean",
+    "Successor/RECOVERIES/RR-93/critic-1/FidelityChecks.lean",
+    "Successor/COMMISSIONS/B1-A05/AlternativeSlots.lean"
+   ]
+  },
+  "Cascade.Answer.Readings.Space.possibleVerdict": {
+   "replacement": "Verdict.ofPossible S.Possible",
+   "how": "the #check line goes or names Verdict.ofPossible",
+   "files": [
+    "Successor/RECOVERIES/B1-A07/Resolve.lean"
+   ]
+  },
+  "Cascade.Answer.Readings.Space.verdict_eq_iff": {
+   "replacement": "Cascade.Verdict.ofPossible_inj (pointwise; `Set.ext` for equality of fields)",
+   "how": "`verdict_eq_iff.2 h` becomes `Verdict.ofPossible_inj.2 fun a => by rw [h]`",
+   "files": [
+    "Successor/RECOVERIES/B1-A07/Resolve.lean",
+    "Successor/RECOVERIES/RR-93/critic-1/FidelityChecks.lean"
+   ]
+  },
+  "Cascade.Answer.Readings.Space.AgreeOn.verdict_eq": {
+   "replacement": "Space.AgreeOn.field_eq (the verdicts are then equal by rewriting)",
+   "how": "the #check line names AgreeOn.field_eq",
+   "files": [
+    "Successor/RECOVERIES/B1-A07/Resolve.lean"
+   ]
+  },
+  "Form.Joint.JInput.jVerdict": {
+   "replacement": "Cascade.Verdict.ofPossible (J.JPossible q)",
+   "how": "write `J.jVerdict q` as `Cascade.Verdict.ofPossible (J.JPossible q)`",
+   "files": [
+    "Successor/COMMISSIONS/B1-A05/AlternativeSlots.lean"
+   ]
+  },
+  "Form.Joint.JInput.jVerdict_repackage / jVerdict_eq / jVerdict_of_adequate": {
+   "replacement": "Form.Joint.JInput.verdict_repackage / verdict_eq / verdict_of_adequate",
+   "how": "rename in the #check lines",
+   "files": [
+    "Successor/RECOVERIES/B1-A07/Resolve.lean"
+   ]
+  },
+  "Cascade.Reference.semanticAnswerA": {
+   "replacement": "Verdict.ofPossible (PossibleAnsA A I q)",
+   "how": "write the verdict at its predicate; `unfold semanticAnswerA` / possSemA steps become Verdict.ofPossible_eq_ofPoss, _inj, _determined_iff",
+   "files": [
+    "Successor/B1A01/Refusal.lean",
+    "Successor/B1A01/RefusalConstraint.lean",
+    "Successor/B1A01/Tokens.lean",
+    "Successor/Critic/B1A01Critic.lean",
+    "Successor/RECOVERIES/RR-09/Landing.lean",
+    "Successor/RECOVERIES/register-recovery/lean/RegisterRecovery/Renaming.lean",
+    "Successor/RECOVERIES/register-recovery/lean/RegisterRecovery/RenamingOrg.lean",
+    "Successor/Research/A002/CallLocality.lean",
+    "Successor/Research/A002/Converse.lean",
+    "Successor/Research/A005/Transfer.lean",
+    "Successor/Research/PartialClassification/ReadProfile.lean"
+   ]
+  },
+  "Cascade.Reference.possSemA, possSemA_has": {
+   "replacement": "Verdict.toPoss_ofPossible_has; Verdict.ofPossible_eq_ofPoss for a comparison with a computed Poss",
+   "how": "`(possSemA A I q).has a = true ↔ …` is `(Verdict.ofPossible (PossibleAnsA A I q)).toPoss.has a = true ↔ …`",
+   "files": [
+    "Successor/Critic/B1A01Critic.lean",
+    "Successor/RECOVERIES/register-recovery/lean/RegisterRecovery/Renaming.lean",
+    "Successor/Research/A002/CallLocality.lean",
+    "Successor/Research/A002/Converse.lean",
+    "Successor/Research/A005/Transfer.lean"
+   ]
+  },
+  "Cascade.Reference.semanticAnswerOver": {
+   "replacement": "Verdict.ofPossible (PossibleAnsOver 𝒜 I q)",
+   "how": "write the verdict at its predicate",
+   "files": [
+    "Successor/COMMISSIONS/CE-02/preserved/formal-placed-exists/Research/PlacedExists.lean",
+    "Successor/RECOVERIES/RR-09/Landing.lean",
+    "Successor/Research/B1A06/ScopeInstances.lean"
+   ]
+  },
+  "Cascade.Reference.possSemOver, possSemOver_has": {
+   "replacement": "Verdict.toPoss_ofPossible_has; Verdict.ofPossible_eq_ofPoss",
+   "how": "as for possSemA",
+   "files": [
+    "Successor/COMMISSIONS/CE-02/preserved/formal-placed-exists/Research/PlacedExists.lean",
+    "Successor/Research/B1A06/ScopeInstances.lean"
+   ]
+  },
+  "Cascade.Reference.semanticAnswerA_congr": {
+   "replacement": "Cascade.Reference.verdictA_congr",
+   "how": "rename",
+   "files": [
+    "Successor/Research/A002/CallLocality.lean",
+    "Successor/Research/A005/Transfer.lean",
+    "Successor/Research/PartialClassification/ReadProfile.lean"
+   ]
+  },
+  "Cascade.Supplied.run_eq_semanticAnswerA": {
+   "replacement": "Cascade.Supplied.run_eq_verdictA",
+   "how": "rename",
+   "files": [
+    "Successor/B1A01/Refusal.lean",
+    "Successor/Critic/B1A01Critic.lean"
+   ]
+  },
+  "Cascade.Examples.Supplied.verdict_of, verdictOver_of": {
+   "replacement": "Cascade.Verdict.ofPossible_eq_ofPoss (p := ⟨…⟩)",
+   "how": "`rw [verdict_of ⟨y, n, i⟩]` becomes `rw [Verdict.ofPossible_eq_ofPoss (p := ⟨y, n, i⟩)]`",
+   "files": [
+    "Successor/B1A01/Refusal.lean",
+    "Successor/B1A01/RefusalConstraint.lean",
+    "Successor/B1A01/Tokens.lean",
+    "Successor/Critic/B1A01Critic.lean"
+   ]
+  },
+  "Organization.Redescription.Joint.Section.jointConservative": {
+   "replacement": "(Organization.Redescription.Gen.RelSection.ofSection Sc).jointConservative",
+   "how": "Research.A003.RelaxedSection deletes RelSection, ofSection, extras_point_auto, relSectionB, RelSection.ofCheck, the lift and its lemmas, route_conservative and jointConservative (now the foundation's, under Organization.Redescription.Gen), and its WithoutSection.RS / relaxed_strict (Organization.Redescription.Joint.WithoutSection.relSection / relaxed_strict); it keeps the Settle boundary case, stated with the foundation's names. RelSection.renameOK now takes G explicitly and no completeness hypothesis. Bipartite.lean and A003Critic/Sharp.lean open the foundation namespace instead.",
+   "files": [
+    "Successor/Research/A003/RelaxedSection.lean",
+    "Successor/Research/A003/Bipartite.lean",
+    "Successor/Research/A003Critic/Sharp.lean"
+   ]
+  },
+  "(new) Cascade.Verdict.ofPossible — research copies of the construction": {
+   "replacement": "PlacedExists.possWhere R 𝒜 I q is Cascade.Poss.ofPossible (PossibleAnsWhere R 𝒜 I q); PlacedExists.semanticAnswerWhere R 𝒜 I q is Cascade.Verdict.ofPossible (PossibleAnsWhere R 𝒜 I q); PlacedExists.possWhere_has is Cascade.Poss.ofPossible_has (for the verdict's own Poss, Cascade.Verdict.toPoss_ofPossible_has)",
+   "how": "the research file may delete possWhere, semanticAnswerWhere and possWhere_has (item 2 finding: they are the construction at PossibleAnsWhere; PossibleAnsWhere itself stays in research, and the adopted PossibleAnsOver stays as it is — justified difference). `unfold semanticAnswerWhere possWhere` (lines 138, 300) becomes `unfold Verdict.ofPossible Poss.ofPossible`; `semanticAnswerWhere_rule_eq` becomes `Verdict.ofPossible_inj.2 fun a => rule_conservative hcl`. Critic/Placement.lean in the same commission uses only PossibleAnsWhere and PossibleAnsOver and is unaffected.",
+   "files": [
+    "Successor/COMMISSIONS/CE-02/preserved/formal-placed-exists/Research/PlacedExists.lean"
+   ]
+  },
+  "Prep.rSemanticAnswer": {
+   "replacement": "Cascade.Verdict.ofPossible (Prep.RPossible σ I r)",
+   "how": "write the verdict at its predicate. s2-f-syntax.json gives `Prep.rSemanticAnswer (Cascade.Vocab.interp V)` as the replacement of Cascade.xSemanticAnswer: on the merged tree read it as `Cascade.Verdict.ofPossible (Prep.RPossible (Cascade.Vocab.interp V) I q)`",
+   "files": []
+  },
+  "Prep.semanticAnswer_eq_rSemanticAnswer": {
+   "replacement": "Prep.semanticAnswer_eq_ofPossible_rPossible",
+   "how": "rename; the conclusion is `semanticAnswer I q = Verdict.ofPossible (RPossible σ I r)` (name existed only on the integration branch)",
+   "files": []
+  },
+  "Cascade.Language.subsets, mem_subsets, length_subsets, sublist_of_mem_subsets": {
+   "replacement": "List.sublists', List.mem_sublists', List.length_sublists', List.mem_sublists'.1 (Mathlib.Data.List.Sublists)",
+   "how": "rename",
+   "files": []
+  },
+  "Cascade.Language.Completions.TwoLoops.struct_P": {
+   "replacement": "Cascade.Language.Completions.OneHolder.struct_P",
+   "how": "rename (same statement)",
+   "files": []
+  },
+  "Cascade.Verdict.ofPossible, Cascade.possSem, Cascade.Language.Question.poss (bodies changed in b37c7ff)": {
+   "replacement": "add Poss.ofPossible to an `unfold`/`simp`/`rw` list that expected the three decides; or use Poss.ofPossible_has / possSem_has / Question.poss_has_iff",
+   "how": "no research or maintained file unfolds any of the three (grep): Successor/Research/RR13/ScopeBridge.lean uses `q.poss Γ` only through Question.poss_has_iff, whose statement is unchanged",
+   "files": []
+  }
+ },
+ "no_research_use": "grep of Successor, Corpus, subjects found no use of: rSemanticAnswer, qVerdict (and its theorems), qPoss_has, lVerdict, jpVerdict, xSemanticAnswer, standinVerdict, standinCandidatesVerdict, Incomplete.ofField, PQ.verdict and its lemmas, Language.subsets and its lemmas, semanticAnswerA_eq, runTable_eq_semanticAnswerA, semanticAnswerOver_* theorems, runFamily_eq_semanticAnswerOver, Section.lt_fresh, TwoLoops.struct_P (Successor/RECOVERIES/gen9-recovery/historical left out of the supplier-name grep: it is a frozen copy of an old foundation). Re-grepped on the merged state (2026-12-18): also no use of Prep.semanticAnswer_eq_rSemanticAnswer, bare Cascade.possSem, or an unfolding of Question.poss / Verdict.ofPossible. Section.lt_fresh: RelaxedSection.lean has its own lt_fresh' and does not use the adopted lemma.",
+ "merge_preview": "superseded: merged at b4212a7. Conflicts (one hunk each): NATIVE/LEAN/Cascade/Extension.lean, Ops/Select.lean, Prep/Prepare.lean, Reduce/Prepare.lean, NATIVE/BOOK/technical/05_requests_reduction_public.md; each resolved on the syntax side's text with `rSemanticAnswer σ I r` written `Verdict.ofPossible (RPossible σ I r)`; Prep/Request.lean merged without a textual conflict but referred to the deleted rSemanticAnswer and was edited in the merge commit.",
+ "merged": {
+  "integration": "ac904a063afe1d0a2a0368c5d5a9343503c33a38 (cdcd895 + shared walks + common syntax)",
+  "merge_commit": "b4212a7",
+  "note": "this ledger describes the merged state at head; walk and syntax consumers are in s2-f-walks.json and s2-f-syntax.json"
+ },
+ "generated": {
+  "commit": "75d6f44",
+  "files": "NATIVE/BOOK/INDEX.md, NATIVE/BOOK/SOURCES.sha256, generated blocks of NATIVE/BOOK/technical/{01,02,04,05,06,07}*.md, NATIVE/BOOK/GENERATED/procedures.md, NATIVE_MANIFEST.sha256",
+  "native_manifest_sha256": "fe5c03d31715f677e0af5e7fe11c97dafde242087c2349bda549818c9ae73b7d",
+  "native_files": 379
+ }
+}

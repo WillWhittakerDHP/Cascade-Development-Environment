@@ -6,7 +6,8 @@ research tree, with the ledger of what was done.
 
 Two kinds of use are kept apart. **Asking** reads a stored index and changes nothing: anyone with a research
 workspace can do it. **Changing mathematics** builds, migrates and verifies candidate sources in a workspace, by
-someone with authority over those sources.
+someone with authority over those sources. After changing a definition, a file or a module, one call says where
+it stands and another carries out what the engine can: [the consolidation routine](#the-consolidation-routine).
 
 ## Ask what already exists (read-only)
 
@@ -92,6 +93,13 @@ The tree root, the scratch directory and the index directory are settings, read 
 | `tree_root` | `CascadeMemory/Successor` | `CASCADE_CONSOLIDATION_TREE` |
 | `data` | `.work/consolidation` (git-ignored); a workspace that already holds `.work/ce36` keeps using it | `CASCADE_CONSOLIDATION_DATA` |
 | `index` | `CascadeMemory/consolidation/index` | `CASCADE_CONSOLIDATION_INDEX` |
+| `pinned` | `["Pinned/"]`: paths under the tree root (a directory ends with `/`) | `CASCADE_CONSOLIDATION_PINNED` (comma-separated) |
+
+`pinned` names material brought into the tree at a verified pin and kept as it came. The engine and the routine
+never delete a declaration from a pinned file, never rewrite one and never move a caller onto one: a pinned
+declaration takes no part in a merge, as copy or as survivor. A family whose other members are all pinned stands
+as `pinned history`, which is settled, not actionable and not blocked. A merge whose caller is in a pinned file
+is left to judgment, and `migrate.py run` stops before writing anything if a pinned file would change.
 
 A Lab job starts with an empty environment, so in a workspace the settings are changed by a `settings.json`
 beside the tools (`{"tree_root": "CascadeMemory/Corpus"}`); the environment variables serve portable runs. When
@@ -114,11 +122,171 @@ checkout without them has the tools and the read-only part above.
 | `tree.py` | `normalize`, `graph`, `build`, `status`: the tree's import graph and an incremental parallel build against the adopted foundation. |
 | `finder.py`, `Dump.lean`, `families.py`, `equivalences.py`, `coverage_report.py` | The finder: reads every compiled declaration (foundation, maintained subjects, successor tree) and groups them into families — definitional copies, duplicate statements, proved equivalences between definitions, aliases, and lower-ranked leads. Nothing is read from names or text except constructor and field labels. |
 | `migrate.py` | The engine: executes the merges that need no judgment and proves they changed nothing but names. |
+| `consolidate.py` | [The routine](#the-consolidation-routine): one call over the tools above and below, read-only by default, with a verdict. |
+| `negative_controls.json` | Optional. Tree files that are meant to fail, each with the error it must fail with; the routine counts them apart. |
 | `ledger/*.json` | What each run or engineer merged, deleted, took back or left, with reasons. |
 | `baseline.build.json`, `baseline.declarations.json` | Build status and written declarations of the tree as first assembled. |
 | `account.py`, `ACCOUNT.md`, `RESIDUALS.md`, `mapping.json`, `residuals.json` | The before/after account; every family the finder still reports with where it stands; every deleted declaration with its survivor. |
 | `index.py`, `index/` | The stored index an ordinary question reads, generated from the dump, families and account, with its provenance. |
 | `existing.py` | The reader: by name, by file being written, by family; residuals and coverage. Read-only. |
+
+## The consolidation routine
+
+`consolidate.py` is the one call to make after changing a definition, a file or a module, or for the whole tree.
+It runs the stages of [Continue a run](#continue-a-run) in order, only as far as their inputs have changed, and
+ends with one verdict. It implements none of them: the build is `tree.py`, the reading and grouping `finder.py`,
+the merges and their proof `migrate.py`, the standing of each family `account.py`, the stored index `index.py`.
+
+Run it with the Lab's `python_script` in a research workspace that holds the tree: `script` is
+`CascadeMemory/consolidation/consolidate.py`, and `args` are:
+
+| Purpose | `args` |
+|---|---|
+| **Plan** (the default; edits no tracked file): where does this stand, and what would `apply` do? | `["plan", "Research/B005/Scope.lean"]`. The target is a file or directory of the tree (with or without the tree's prefix), a module name or prefix (`"Research.B005"`), or a declaration name (`"Cascade.Observation.Resolves"`); several are allowed; `"--whole-tree"` takes everything. `"--no-build"` reports from the results already in the workspace and marks what is stale or missing. `"--json"` gives one JSON document. |
+| **Apply**: carry out the supported merges, in rounds, until none is left | `["apply", "--label", "b005-scope", "--commission", "C001", "Research/B005/Scope.lean"]` (or `"--whole-tree"`); `"--max-rounds", "N"` (default 8), `"--participant", "ID"`. In a Lab job, which has no git, add `"--source-revision", "<the workspace's base commit>"` so that the refreshed index can name the tree. |
+| Continue a label after a stop or an interruption | `["apply", "--label", "b005-scope", "--resume"]`; with `"--whole-tree"` it widens the label to the whole tree |
+| The last result and the checkpoints | `["status"]`, or `["status", "--label", "b005-scope"]` |
+
+The other options of `plan` and `apply`: `"-j", "N"` compiles N files at a time (default 4); `"--fresh"` does not
+reuse a recorded clean result. Of `apply` only: `"--out", "DIR"` writes the account and the index under DIR
+instead (never inside the live directories for a build that is not the adopted one); `"--workspace", "NAME"`
+records the Lab workspace in the index; `"--base-stats", "FILE"` gives the saved baseline figures the
+before/after account needs where there is no git; `"--include-unpublished"` is passed to `index.py build` and
+keeps in the index what the lists of [unpublished sources](#the-index-and-how-it-is-refreshed) would withhold, so
+use it only for an index that is not published.
+
+On another foundation than the adopted one, add `"--expect-build", "<build id>"`; the routine passes it to every
+stage. Against a candidate foundation it is started as `candidate.py run --commit <sha> -- consolidate.py ...
+--expect-build <candidate build id>` and runs unchanged: see
+[Building against a candidate foundation](#building-against-a-candidate-foundation).
+
+**What a plan covers.** The affected set is the target's files, every file that imports one of them, directly or
+not, and what all of those import. For that set the scratch build, the dump and the families are brought up to
+date (a file whose text and imports are unchanged is not compiled again), and the report gives: coverage (`ok`,
+`failed`, `blocked`, `stale`, `missing`), the families touching the set, the merges the engine supports, the
+families it cannot merge with the reason, and what `apply` would rewrite. A changed foundation build or a changed
+tool makes every earlier result stale. A file that compiles and that the finder could not read (its reader
+failed on it) is in no family and is compared with nothing: it is named, and the verdict is `incomplete`. A plan of part of the tree compares with the files built in this
+workspace and says how many that is; a copy held only in a file not built here is found by `existing.py file`
+(the stored index) or by `--whole-tree`.
+
+**Negative controls and declared history.** `negative_controls.json`, when present, declares two kinds of tree
+file that do not compile on purpose:
+`{"schema": "CASCADE-CONSOLIDATION-NEGATIVE-CONTROLS-1", "controls": [{"file", "reason", "expected_error"}],
+"history": [{"file", "reason"}]}`, each `file` a path under the tree root; `history` is optional.
+
+- A **control** is meant to fail. One that fails with its recorded error is expected and is counted apart from
+  the failures. One that fails otherwise is a failure. One that compiles is a failed check, and so is one that
+  is recorded and not in the tree (renamed or removed), whatever the target: the check it makes is not made.
+- **History** is a snapshot that is kept and not maintained. A listed file that fails, and every file blocked
+  only behind listed files, is *excluded*: counted as `excluded`, named in every report, and said to be **not
+  compared** in the report and in the verdict line (`... clean ...; 4 negative control(s) failing as expected; 38
+  file(s) excluded as declared history (not compared)`). Excluded files are never counted as covered. A file
+  blocked behind a listed file and behind an ordinary failure as well stays `blocked`, and the verdict
+  `incomplete`. A listed file that compiles is a notice to remove the exclusion, and is compared like any file.
+
+Anything else that fails keeps the verdict `incomplete`.
+
+**Verdicts.** The last line of `plan` and `apply` is `VERDICT <word> (exit N): <reasons>`, and the exit status is
+the verdict's. Only `clean` is a pass. `status` only reads what was recorded: it shows the last verdict line, with
+the exit that run had, and itself exits 0, so read its line and not its exit.
+
+| Verdict | Exit | Meaning |
+|---|---|---|
+| `clean` | 0 | Every file of the affected set compiles (expected negative controls and declared history aside, both named in the line), every result is current, nothing to merge, no family unsettled. After `apply`, also: the account and the index describe the tree as it is. |
+| `actionable` | 10 | The engine supports merges; `apply` would make them. |
+| `incomplete` | 11 | Results are stale or missing, a compiled file was not read by the finder, a file fails or is blocked by a failing import, or the account and index could not be refreshed. |
+| `blocked` | 12 | A family needs a merge the engine cannot carry out, and no ledger has settled it as a justified difference, as pinned history or as already done. A hand merge with its ledger, or an entry in `ledger/kept.json`, settles it. A family merged on a foundation candidate that is not adopted, or asked of the foundation, also counts, and is reported as waiting on the foundation: on the released foundation its members still stand. |
+| `stopped` | 13 | A failed check (a negative control compiles or is not in the tree, `migrate.py verify` found a changed declaration, a file that compiled no longer does, a rewritten file the finder cannot read, a control that no longer fails as recorded, a changed pinned file, a deleted name still there), an error of the routine itself, no progress, or `--max-rounds`. |
+| `refused` | 14 | `apply` did not start: no commission; uncommitted changes it cannot tell from its own; a git repository that cannot answer; without git, a checkpoint of this label that the tree no longer matches (and no `--resume`); an interrupted round of this label without `--resume`, or of another label; another apply at work in the workspace; a checkpoint from another foundation build; `--out` inside the live directories. |
+| | 2, 3 | A usage error; a tool that could not run (no tree in this checkout, no Lean environment, a stage that failed). |
+
+When several hold, the verdict is the first of: a failed check, stale or missing results, supported merges,
+failing files, unsettled families; the line names the others. Families that are only leads (something to read)
+do not block.
+
+**Who may run `apply`.** `apply` edits Lean sources and deletes declarations, so it belongs to whoever holds
+authority over those sources under a commission: the Archivist carrying out a DIGEST or an ENACT, the Phase C
+consolidator, an engineering lead. It confers no authority and refuses to start without `--commission`, which it
+records in each round's ledger (`authority`) and in the checkpoint. It starts only on a working revision whose
+state it can tell. With git, the tree and the ledgers must hold no uncommitted change that is not this label's
+own, and a repository that is there and cannot answer (damaged, or one git will not read) is a refusal, never
+taken for "no git". Without git, as in a Lab job, the first run of a label records the tree's content digest,
+and a later run of that label without `--resume` is refused when the tree or the ledgers are no longer as its
+checkpoint left them. One apply runs in a workspace at a time: it holds a lock that the tools it starts inherit,
+so an engine that outlives a killed run still holds it and the next call is refused until that engine has ended.
+No label starts or resumes while another label has an interrupted round, because that round's unverified edits
+are in the tree. It never commits, pushes or publishes: the edits stay in the working revision for the caller to
+review and to commit with their ledgers.
+
+**A round, and what stops it.** Each round plans, copies aside the files the engine can rewrite (the files
+losing a declaration and every file that imports one of them), runs `migrate.py run --label LABEL-rN`, runs
+`migrate.py verify` on the dump before and after, and then checks, in this order: every file that compiled still
+compiles; every file the finder read before the round, and every file the round could rewrite, is read after it
+(the comparison speaks only for what was read); every negative control still fails as recorded; no pinned file
+changed, and no file beyond the round's reach changed while it ran; every deleted name is gone from its file and
+from every file that could see it. Only then is the round kept and recorded. A `migrate.py verify` that does not
+finish is a tool failure, not a changed declaration, and an error of the routine itself inside a round is caught
+and reported as `stopped`, with its traceback in the logs.
+
+**What a rollback does.** A round that fails a check, is interrupted, or meets an error is undone file by file:
+only the files its engine could rewrite are put back as they were before it. No file is removed. No other file
+is touched: a file changed, added or removed elsewhere since the round began is named and left as it is. Before
+a file is put back, the text it has (the round's edits, and any edit made by hand since) is copied to
+`overwritten/` in the round's directory, so nothing written by hand is lost; the report names the files and that
+directory. The round's ledger is moved into the checkpoint. Every stop says how many verified rounds are kept,
+that their edits (and nothing else of the label) are in the working tree, and the exact command that continues.
+A round that deletes nothing, or a plan that already failed on the same tree with the same tools and ledgers,
+stops as no progress. When no supported merge is left, the account and the index are refreshed.
+
+**Checkpoints.** Everything the routine keeps is in the scratch directory, under `consolidate/`: `last.json` (the
+last result), `results/` (clean results and the inputs they were found on), `logs/` (each stage's output) and
+`apply/LABEL/` (`state.json`; per round, `pre/` with the text of every file the round changed as it was before
+the round, `overwritten/` with the text a rollback replaced, and the ledger of any round that was not kept).
+`status` reads them. A clean result is reused, without building, as long as the files of its affected set, the
+dump they were compared in (so a file elsewhere that was built since, perhaps with a copy), the maintained
+subjects, the foundation build, the tools, the settings, `negative_controls.json`, the lists that cut the index
+(`population.json`, `population.workspaces.json`, `alternates.json`) and the ledgers are what they were; an
+`apply` reuses its result only for the same index directory, the same `--include-unpublished` and `--workspace`,
+and the same revision. `--fresh` asks again.
+
+**Whose index.** Only the adopted ordinary build (`server-ordinary`) writes the committed `index/` and the
+account files beside the tools. Any other build writes them to a directory of its own, named by its build id
+under the scratch directory (`candidates/<build id>/`), a candidate foundation to the index directory
+`candidate.py` gives it, or to `--out DIR`; none of them can be the live directories. The index names a revision:
+the last commit of the tree, with a note when the routine's edits are not committed yet (run `apply` again after
+committing and the note goes). It is refreshed only when the build holds the whole tree; otherwise the routine
+says so, ends `incomplete`, and gives the `--resume --whole-tree` command that builds the rest. `index/REPORT.md`
+then carries the routine's last result, so a reader with no tools sees the verdict. Only the account files this
+run made are copied: `account.py residuals` is run again for the refresh, and `ACCOUNT.md`, `account.json` and
+`account.names.json` are copied, and given to the index, only when this run made them with `account.py report`.
+What an earlier run left in the scratch directory, which every build of the workspace shares, is moved to
+`account/not-current/` there. If the destination already holds a before/after account that this run could not
+make again, the verdict is `incomplete` and says so.
+
+**What is not automatic.** Nothing runs at session start, on a hook or as part of a question. The routine does
+not decide a family the engine leaves: a merge under another name, a justified difference and a hand migration
+remain a person's decision, recorded in a ledger. It does not commit, publish, adopt or release, does not change
+the foundation, and does not publish the refreshed index (commit `index/` as
+[the refresh steps](#the-index-and-how-it-is-refreshed) say). The before/after account needs
+`baseline.declarations.json`, and in a job without git also `--base-stats FILE`.
+
+**Its tests.** `tests/consolidate_test.py` makes a small checkout of its own in a temporary directory (the tools,
+a tree of nine files, a foundation of one module compiled on the spot, a git repository) and runs the routine
+there, one process per call: plan, apply, reuse and what ends it, a failing file, a negative control (failing,
+compiling, absent), a file the finder could not read, a blocked family, an interrupted round, each check of a
+round failing in turn (through the real engine with one planted fault), an engine that outlives the routine, a
+hand edit before a resume, two labels, a git that cannot answer, declared history, pinned material, a checkout
+without git, stale account files. It needs only `lean` on the PATH (or a Lab foundation) and git, takes ten to
+fifteen minutes, and skips that part elsewhere; its checks of where results go, of the rollback, of the pinned guard
+and of what is said without a tree or without Lean run anywhere, CI included.
+
+**Where the tree is.** The routine reads the tree named by the `tree_root` setting, a directory of the checkout
+that holds these tools. A checkout without that directory has no tree, and `plan` says so and points to
+`existing.py`. A repository that holds only Lean does not carry these tools: the routine runs on it when it is
+placed inside a checkout of this repository and named by `tree_root`. Its module names are then its paths under
+that root, and its own git answers for its state. The foundation's own Lean is not a tree in this sense; a
+candidate foundation is used through `candidate.py`.
 
 ## Continue a run
 
@@ -156,10 +324,88 @@ reuses only matching compiled rows, and reruns failed compiles. Use `--only` bat
 and output directories between jobs. Keep separate evidence directories for separately reviewed revisions or
 foundations. Archive the completed build receipt and matching output before reusing its directory for other inputs.
 
+`migrate.py plan` and `run` take `--touching-file LIST` (one tree path per line): only merges whose copy or
+research survivor is in a listed file, and the merges those are stated over, are planned, and `run` requires and
+rebuilds only the files that could be rewritten and what they import. The routine uses it for a target smaller
+than the tree.
+
 `migrate.py run --label NAME --expect-build BUILD_ID` changes the successor tree. Begin from a verified checkpoint
 and a complete current build and dump. When the sandbox has no Git metadata, confirm the working tree through
 the Lab before passing `--dirty`. Review the ledger and resulting branch as candidate evidence. Use
 `migrate.py verify DUMP_BEFORE DUMP_AFTER` to compare two saved dumps.
+
+## Building against a candidate foundation
+
+A research workspace is created on one of the server's registered builds. A foundation commit that is not adopted
+(an integration branch of Cascade, a release candidate before its build is registered) is not one of them, so
+`candidate.py` compiles it inside the workspace: Cascade's `NATIVE/LEAN` at that commit goes into the workspace's
+git-ignored scratch area and is compiled there, module by module, against the workspace build's own toolchain and
+packages. Nothing on the server changes, nothing is published, and no permission beyond an ordinary research
+workspace is used. The candidate must pin the same `lean-toolchain` and `lake-manifest.json` as the workspace's
+build (so Mathlib is exactly the one it names); otherwise it is refused, and needs a registered build.
+
+The sequence, for candidate commit `SHA` of Cascade and workspace `WS` (a research workspace created from the exact
+revision of the tree to build). Step 1 runs where a checkout of Cascade is; the rest are `python_script` calls in
+`WS`, script `CascadeMemory/consolidation/candidate.py`. Steps 1 to 4 are also one command from that machine:
+
+    python3 CascadeMemory/consolidation/candidate.py prepare --workspace WS --cascade <Cascade checkout> \
+        --commit SHA --commission C --participant-id P
+
+It sends, stages and compiles, asks again while the build runs, and prints the build ID and the arguments of step 5.
+Add `--with-tools` when the workspace's revision predates `candidate.py`: it first writes this checkout's `tree.py`,
+`candidate.py` and `index.py` into the workspace as uncommitted files. The Lab calls it makes are `file_write` and
+`python_script`, with a cloud session's own credentials or `CASCADE_LAB_TOKEN`.
+
+| Step | Where | Command or arguments |
+|---|---|---|
+| 1. Send the sources | a machine with Cascade checked out | `python3 CascadeMemory/consolidation/candidate.py upload --workspace WS --cascade <Cascade checkout> --commit SHA --commission C --participant-id P` prints the source digest and the arguments of step 2 |
+| 2. Stage them | `WS` | `["stage", "--commit", "SHA", "--tree-sha256", "<digest>"]` |
+| 3. Compile the candidate | `WS` | `["build", "--commit", "SHA", "-j", "6"]` prints `build_id` when complete |
+| 4. Read its build ID again | `WS` | `["id", "--commit", "SHA"]` |
+| 5. Run any stage against it | `WS` | `["run", "--commit", "SHA", "--", "tree.py", "build", "-j", "8", "--quiet", "--expect-build", "<candidate build id>"]`, and likewise `finder.py dump`, `tree.py status`, `finder.py families`, and the rest of the table above |
+
+- **The digest in step 2 is the content pin.** It is `release_check`'s `lean_tree_sha256` (every `.lean` file of the
+  project by content and path). `upload` computes it from the commit; when a probe workspace of the same commit has
+  a `RELEASE_CHECK.json`, compare the two, because that receipt is where the candidate's own rules (imports, books,
+  `sorry`, axioms, the Audit) are checked. Staging is refused unless the uploaded sources have the stated digest.
+- **Step 3 is the tree builder on the candidate's own files.** It compiles the libraries among the lakefile's default
+  targets (their globs, with what they import) and writes `CANDIDATE.json` only when every one compiled. It is
+  incremental; a request cut off by the gateway leaves the job running, so ask again (a second job answers
+  `the build directory is in use` while the first runs) or read the state with step 4. Executables are not linked.
+- **The build ID** is `candidate-<12 of SHA>-<16 hex>`: a digest over the declared commit, the source digest, the pins,
+  every compiled artifact, the workspace build whose packages were used and the compiler. `tree.lean_env` recomputes
+  all of it on every use and reports the kind `server-candidate`; any difference is a refusal.
+- **A candidate is never the default.** A tool sees it only when started through `run` (which sets
+  `CASCADE_CONSOLIDATION_CANDIDATE` for that one command) and given `--expect-build` with the candidate's ID. The
+  same tools started directly in the same workspace use the workspace's adopted build as before. With a candidate
+  selected the adopted Cascade is not on Lean's path at all: a module the candidate lacks is an error, not a fallback.
+- **Results stay with the candidate.** Under `run` the scratch directory is `.work/candidate/<12 of SHA>/data` and the
+  index directory `.work/candidate/<12 of SHA>/index`; `lean_env` refuses a candidate whose results would go to
+  `.work/consolidation`, `.work/ce36` or the committed `index/`. Receipts, dump and families carry the candidate's
+  build ID and kind, and `families.py` treats only `server-ordinary` as the adopted foundation.
+- **A later commit of the candidate** repeats steps 1 to 5 with the new `SHA`: it gets its own directory and build
+  ID, and the earlier candidate and its results are untouched. A candidate belongs to the workspace it was compiled
+  in, so a new revision of the tree in a new workspace prepares it again (about ten minutes for Cascade today).
+- **A changed tool is a changed build.** The tree builder's receipts carry the hash of `tree.py`; after replacing it
+  in a workspace, the tree is compiled again. A completed candidate is not: `build` checks and reports it.
+
+What this establishes: the research tree and the maintained subjects elaborate, or fail to, against the candidate's
+compiled libraries on the server. What it does not: it is not a Lake build, a native check or an adoption, and the
+committed index and the ordinary directories still describe the adopted build.
+
+Other routes, and where they stop today:
+
+- `workspace_create(build=…)` takes only a build registered in `VERSIONS.json` and installed by a deploy
+  (`build … is not present on this server`). A registered candidate build is the Owner's step; with one, a
+  workspace created on it is the existing `server-alternate` kind and needs none of this.
+- A probe workspace (`release_workspace_create(probe=true)`, `release_check`) builds the candidate with Lake and
+  checks its rules, and `python_script` runs there, but its checkout is Cascade's: the tree and tools would have to
+  be written into it file by file, would enter the source patch every later receipt keeps, and its build ID
+  (`release-<Mathlib shelf>`) names no foundation. Use the probe for the receipt, and this route for the tree.
+- `release_check` with default targets links Cascade's executable, which needs native objects of every Mathlib
+  module it imports; the shelf holds those of the adopted release only. A candidate that imports a further Mathlib
+  module passes with library targets (`["Books", "Cascade", "Organization", "Audit"]`) and fails on the executable
+  until a build for it is registered.
 
 ## Acquire inputs or replay saved ones
 

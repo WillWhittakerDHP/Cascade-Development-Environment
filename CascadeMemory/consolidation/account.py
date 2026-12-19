@@ -254,7 +254,13 @@ def load_ledgers():
 
 
 PINNED = ("CascadeMemory/Inherited/", "CascadeMemory/bridges/")
-FOUNDATION_LEDGERS = ("foundation", "p2-foundation")    # merges made on the foundation candidate branch
+# Merges made on a foundation candidate branch: Cascade#4 (the first two) and the integration candidate Cascade#5.
+FOUNDATION_LEDGERS = ("foundation", "p2-foundation", "s2-f-walks", "s2-f-syntax", "s2-f-verdict")
+
+
+def tree_pinned(path):
+    """A file of the tree that the `pinned` setting names: material brought in at a pin, kept as it came."""
+    return path.startswith(tree.TREE_PREFIX) and tree.pinned(path[len(tree.TREE_PREFIX):])
 FAMILY_ID = re.compile(r"[A-Z]-[0-9a-f]{16}\b")
 
 
@@ -271,7 +277,7 @@ def residuals(families_path, judgment_path, out_dir):
     rows = []
     for f in fams:
         ms = f["members"]
-        live = [m for m in ms if not m["file"].startswith(PINNED)]
+        live = [m for m in ms if not m["file"].startswith(PINNED) and not tree_pinned(m["file"])]
         tiers = {m["tier"] for m in ms}
         if f["id"] in decisions:
             d = decisions[f["id"]]
@@ -287,7 +293,8 @@ def residuals(families_path, judgment_path, out_dir):
                 status, why = "pinned history", ("the other members are pinned copies of research sources (Inherited/, "
                                                  f"bridges/), kept as history; {d['ledger']} had recorded it as {d['decision']}")
         elif len(live) < 2 and len(ms) >= 2:
-            status, why = "pinned history", "the other members are pinned copies of research sources (Inherited/, bridges/), kept as history"
+            status, why = "pinned history", ("the other members are pinned: copies of research sources (Inherited/, "
+                                             "bridges/) or pinned material of the tree, kept as history")
         elif tiers == {"foundation"}:
             evidence = fam_doc.get("input", {})
             kind = evidence.get("foundation_kind") or "unrecorded provenance"

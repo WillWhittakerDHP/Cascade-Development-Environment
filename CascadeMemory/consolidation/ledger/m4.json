@@ -1,0 +1,2214 @@
+{
+ "schema": "CASCADE-CONSOLIDATION-LEDGER-HAND-1",
+ "engineer": "engineer-8",
+ "group": "m4",
+ "entries": [
+  {
+   "family": "A-83465c43ebfeca6b",
+   "class": "alias_definition",
+   "decision": "merged",
+   "scope": "unconditional",
+   "survivor": {
+    "name": "Form.Pres.Ans",
+    "file": "Cascade:NATIVE/LEAN/Form/Pres.lean"
+   },
+   "deleted": [
+    {
+     "name": "FirstDraftRecovery.Cut.routes",
+     "file": "CascadeMemory/Successor/RECOVERIES/RR-08/Cut.lean",
+     "kind": "definition"
+    },
+    {
+     "name": "FirstDraftRecovery.Cut.RouteProfile",
+     "file": "CascadeMemory/Successor/RECOVERIES/RR-08/Cut.lean",
+     "kind": "abbrev"
+    }
+   ],
+   "callers_rewritten": {
+    "CascadeMemory/Successor/RECOVERIES/RR-08/Cut.lean": 2
+   },
+   "why": "routes R was R.Ans under another name; its type abbreviation had no other use",
+   "commit": "3a5852c9"
+  },
+  {
+   "family": "D-026664c71881f103",
+   "class": "definitional_copy",
+   "decision": "merged",
+   "survivor": {
+    "name": "BookIII.Research.StateObservation.Hysteresis.Heat",
+    "file": "CascadeMemory/Successor/COMMISSIONS/B3-A01/state/StateObservation.lean"
+   },
+   "deleted": [
+    {
+     "name": "BookIII.Research.StateObservation.Hysteresis.Heat",
+     "file": "CascadeMemory/Successor/COMMISSIONS/B3-A01/state/critic/StateObservation_revision1.lean",
+     "kind": "inductive"
+    }
+   ],
+   "why": "revision 1 (the critic's snapshot) now imports revision 2 and keeps only what revision 2 does not carry; this declaration is revision 2's",
+   "commit": "6396222e"
+  },
+  {
+   "family": "D-05e2b33424082abb",
+   "class": "definitional_copy",
+   "decision": "merged",
+   "survivor": {
+    "name": "CascadeResearch.WarrantedComparison.PathState.inlet",
+    "file": "CascadeMemory/Successor/Research/WarrantedComparison.lean"
+   },
+   "deleted": [
+    {
+     "name": "CascadeResearch.WarrantedComparison.PathState.inlet",
+     "file": "CascadeMemory/Successor/Research/InvestigatorCopy.lean",
+     "kind": "definition"
+    }
+   ],
+   "why": "Research/InvestigatorCopy.lean was a narrowed verbatim copy of Research/WarrantedComparison.lean (a strict subset, imported by nothing); the file is deleted",
+   "commit": "3a5852c9"
+  },
+  {
+   "family": "D-060ce07dd372b04e",
+   "class": "definitional_copy",
+   "decision": "merged",
+   "survivor": {
+    "name": "BookIII.Research.StateObservation.History.step",
+    "file": "CascadeMemory/Successor/COMMISSIONS/B3-A01/state/StateObservation.lean"
+   },
+   "deleted": [
+    {
+     "name": "BookIII.Research.StateObservation.History.step",
+     "file": "CascadeMemory/Successor/COMMISSIONS/B3-A01/state/critic/StateObservation_revision1.lean",
+     "kind": "definition"
+    }
+   ],
+   "why": "revision 1 (the critic's snapshot) now imports revision 2 and keeps only what revision 2 does not carry; this declaration is revision 2's",
+   "commit": "6396222e"
+  },
+  {
+   "family": "D-11753859b98f613d",
+   "class": "definitional_copy",
+   "decision": "merged",
+   "survivor": {
+    "name": "BookIII.Research.StateObservation.History.Case",
+    "file": "CascadeMemory/Successor/COMMISSIONS/B3-A01/state/StateObservation.lean"
+   },
+   "deleted": [
+    {
+     "name": "BookIII.Research.StateObservation.History.Case",
+     "file": "CascadeMemory/Successor/COMMISSIONS/B3-A01/state/critic/StateObservation_revision1.lean",
+     "kind": "abbrev"
+    }
+   ],
+   "why": "revision 1 (the critic's snapshot) now imports revision 2 and keeps only what revision 2 does not carry; this declaration is revision 2's",
+   "commit": "6396222e"
+  },
+  {
+   "family": "D-17b08c15a7a85cdc",
+   "class": "definitional_copy",
+   "decision": "merged",
+   "survivor": {
+    "name": "BookIII.Research.StateObservation.Hysteresis.Temp",
+    "file": "CascadeMemory/Successor/COMMISSIONS/B3-A01/state/StateObservation.lean"
+   },
+   "deleted": [
+    {
+     "name": "BookIII.Research.StateObservation.Hysteresis.Temp",
+     "file": "CascadeMemory/Successor/COMMISSIONS/B3-A01/state/critic/StateObservation_revision1.lean",
+     "kind": "inductive"
+    }
+   ],
+   "why": "revision 1 (the critic's snapshot) now imports revision 2 and keeps only what revision 2 does not carry; this declaration is revision 2's",
+   "commit": "6396222e"
+  },
+  {
+   "family": "D-1900003322de4d83",
+   "class": "definitional_copy",
+   "decision": "merged",
+   "survivor": {
+    "name": "CascadeResearch.WarrantedComparison.WarrantedViolation",
+    "file": "CascadeMemory/Successor/Research/WarrantedComparison.lean"
+   },
+   "deleted": [
+    {
+     "name": "CascadeResearch.WarrantedComparison.WarrantedViolation",
+     "file": "CascadeMemory/Successor/Research/InvestigatorCopy.lean",
+     "kind": "definition"
+    }
+   ],
+   "why": "Research/InvestigatorCopy.lean was a narrowed verbatim copy of Research/WarrantedComparison.lean (a strict subset, imported by nothing); the file is deleted",
+   "commit": "3a5852c9"
+  },
+  {
+   "family": "D-1c01b1506788bd9b",
+   "class": "definitional_copy",
+   "decision": "merged",
+   "survivor": {
+    "name": "BookIII.Research.StateObservation.Distinguishes",
+    "file": "CascadeMemory/Successor/COMMISSIONS/B3-A01/state/StateObservation.lean"
+   },
+   "deleted": [
+    {
+     "name": "BookIII.Research.StateObservation.Distinguishes",
+     "file": "CascadeMemory/Successor/COMMISSIONS/B3-A01/state/critic/StateObservation_revision1.lean",
+     "kind": "definition"
+    }
+   ],
+   "why": "revision 1 (the critic's snapshot) now imports revision 2 and keeps only what revision 2 does not carry; this declaration is revision 2's",
+   "commit": "6396222e"
+  },
+  {
+   "family": "D-2ca98ef1a142394b",
+   "class": "definitional_copy",
+   "decision": "merged",
+   "survivor": {
+    "name": "BookIII.Research.StateObservation.History.ΓH",
+    "file": "CascadeMemory/Successor/COMMISSIONS/B3-A01/state/StateObservation.lean"
+   },
+   "deleted": [
+    {
+     "name": "BookIII.Research.StateObservation.History.ΓH",
+     "file": "CascadeMemory/Successor/COMMISSIONS/B3-A01/state/critic/StateObservation_revision1.lean",
+     "kind": "definition"
+    }
+   ],
+   "why": "revision 1 (the critic's snapshot) now imports revision 2 and keeps only what revision 2 does not carry; this declaration is revision 2's",
+   "commit": "6396222e"
+  },
+  {
+   "family": "D-2ddbaee4bee07067",
+   "class": "definitional_copy",
+   "decision": "merged",
+   "survivor": {
+    "name": "BookIII.Research.StateObservation.History.Edged",
+    "file": "CascadeMemory/Successor/COMMISSIONS/B3-A01/state/StateObservation.lean"
+   },
+   "deleted": [
+    {
+     "name": "BookIII.Research.StateObservation.History.Edged",
+     "file": "CascadeMemory/Successor/COMMISSIONS/B3-A01/state/critic/StateObservation_revision1.lean",
+     "kind": "definition"
+    }
+   ],
+   "why": "revision 1 (the critic's snapshot) now imports revision 2 and keeps only what revision 2 does not carry; this declaration is revision 2's",
+   "commit": "6396222e"
+  },
+  {
+   "family": "D-42e6b25a51597f3f",
+   "class": "definitional_copy",
+   "decision": "merged",
+   "survivor": {
+    "name": "CascadeResearch.WarrantedComparison.reversedOutlet",
+    "file": "CascadeMemory/Successor/Research/WarrantedComparison.lean"
+   },
+   "deleted": [
+    {
+     "name": "CascadeResearch.WarrantedComparison.reversedOutlet",
+     "file": "CascadeMemory/Successor/Research/InvestigatorCopy.lean",
+     "kind": "definition"
+    }
+   ],
+   "why": "Research/InvestigatorCopy.lean was a narrowed verbatim copy of Research/WarrantedComparison.lean (a strict subset, imported by nothing); the file is deleted",
+   "commit": "3a5852c9"
+  },
+  {
+   "family": "D-4698561dc0a65876",
+   "class": "definitional_copy",
+   "decision": "merged",
+   "survivor": {
+    "name": "CascadeResearch.WarrantedComparison.allFilter",
+    "file": "CascadeMemory/Successor/Research/WarrantedComparison.lean"
+   },
+   "deleted": [
+    {
+     "name": "CascadeResearch.WarrantedComparison.allFilter",
+     "file": "CascadeMemory/Successor/Research/InvestigatorCopy.lean",
+     "kind": "definition"
+    }
+   ],
+   "why": "Research/InvestigatorCopy.lean was a narrowed verbatim copy of Research/WarrantedComparison.lean (a strict subset, imported by nothing); the file is deleted",
+   "commit": "3a5852c9"
+  },
+  {
+   "family": "D-653616a7ea3474a7",
+   "class": "definitional_copy",
+   "decision": "merged",
+   "survivor": {
+    "name": "BookIII.Research.StateObservation.DistinguishesR",
+    "file": "CascadeMemory/Successor/COMMISSIONS/B3-A01/state/StateObservation.lean"
+   },
+   "deleted": [
+    {
+     "name": "BookIII.Research.StateObservation.DistinguishesR",
+     "file": "CascadeMemory/Successor/COMMISSIONS/B3-A01/state/critic/StateObservation_revision1.lean",
+     "kind": "definition"
+    }
+   ],
+   "why": "revision 1 (the critic's snapshot) now imports revision 2 and keeps only what revision 2 does not carry; this declaration is revision 2's",
+   "commit": "6396222e"
+  },
+  {
+   "family": "D-6aea7a436409de1c",
+   "class": "definitional_copy",
+   "decision": "merged",
+   "survivor": {
+    "name": "BookIII.Research.StateObservation.Hysteresis.Γ'",
+    "file": "CascadeMemory/Successor/COMMISSIONS/B3-A01/state/StateObservation.lean"
+   },
+   "deleted": [
+    {
+     "name": "BookIII.Research.StateObservation.Hysteresis.Γ'",
+     "file": "CascadeMemory/Successor/COMMISSIONS/B3-A01/state/critic/StateObservation_revision1.lean",
+     "kind": "definition"
+    }
+   ],
+   "why": "revision 1 (the critic's snapshot) now imports revision 2 and keeps only what revision 2 does not carry; this declaration is revision 2's",
+   "commit": "6396222e"
+  },
+  {
+   "family": "D-6bc50ea1f34fee9e",
+   "class": "definitional_copy",
+   "decision": "merged",
+   "survivor": {
+    "name": "CascadeResearch.WarrantedComparison.endpoints",
+    "file": "CascadeMemory/Successor/Research/WarrantedComparison.lean"
+   },
+   "deleted": [
+    {
+     "name": "CascadeResearch.WarrantedComparison.endpoints",
+     "file": "CascadeMemory/Successor/Research/InvestigatorCopy.lean",
+     "kind": "definition"
+    }
+   ],
+   "why": "Research/InvestigatorCopy.lean was a narrowed verbatim copy of Research/WarrantedComparison.lean (a strict subset, imported by nothing); the file is deleted",
+   "commit": "3a5852c9"
+  },
+  {
+   "family": "D-77e9c6f47720618e",
+   "class": "definitional_copy",
+   "decision": "merged",
+   "survivor": {
+    "name": "B055.DutyDivision.Sound",
+    "file": "CascadeMemory/Successor/Research/DutyDivision.lean"
+   },
+   "deleted": [
+    {
+     "name": "B055.DutyDivision.Sound",
+     "file": "CascadeMemory/Successor/Research/DutyAssignment/DivisionBridge.lean",
+     "kind": "definition"
+    }
+   ],
+   "why": "the verbatim excerpt of B055.DutyDivision in DivisionBridge is deleted; the file imports Research/DutyDivision.lean",
+   "commit": "6396222e"
+  },
+  {
+   "family": "D-7b870fc4a0387ad1",
+   "class": "definitional_copy",
+   "decision": "merged",
+   "survivor": {
+    "name": "CascadeResearch.WarrantedComparison.allClosed",
+    "file": "CascadeMemory/Successor/Research/WarrantedComparison.lean"
+   },
+   "deleted": [
+    {
+     "name": "CascadeResearch.WarrantedComparison.allClosed",
+     "file": "CascadeMemory/Successor/Research/InvestigatorCopy.lean",
+     "kind": "definition"
+    }
+   ],
+   "why": "Research/InvestigatorCopy.lean was a narrowed verbatim copy of Research/WarrantedComparison.lean (a strict subset, imported by nothing); the file is deleted",
+   "commit": "3a5852c9"
+  },
+  {
+   "family": "D-8876ae102f584cb8",
+   "class": "definitional_copy",
+   "decision": "merged",
+   "survivor": {
+    "name": "BookIII.Research.StateObservation.History.oneEdge",
+    "file": "CascadeMemory/Successor/COMMISSIONS/B3-A01/state/StateObservation.lean"
+   },
+   "deleted": [
+    {
+     "name": "BookIII.Research.StateObservation.History.oneEdge",
+     "file": "CascadeMemory/Successor/COMMISSIONS/B3-A01/state/critic/StateObservation_revision1.lean",
+     "kind": "definition"
+    }
+   ],
+   "why": "revision 1 (the critic's snapshot) now imports revision 2 and keeps only what revision 2 does not carry; this declaration is revision 2's",
+   "commit": "6396222e"
+  },
+  {
+   "family": "D-8b27561d70dde7a7",
+   "class": "definitional_copy",
+   "decision": "merged",
+   "survivor": {
+    "name": "B055.DutyDivision.canon",
+    "file": "CascadeMemory/Successor/Research/DutyDivision.lean"
+   },
+   "deleted": [
+    {
+     "name": "B055.DutyDivision.canon",
+     "file": "CascadeMemory/Successor/Research/DutyAssignment/DivisionBridge.lean",
+     "kind": "definition"
+    }
+   ],
+   "why": "the verbatim excerpt of B055.DutyDivision in DivisionBridge is deleted; the file imports Research/DutyDivision.lean",
+   "commit": "6396222e"
+  },
+  {
+   "family": "D-91a123c8dc6285db",
+   "class": "definitional_copy",
+   "decision": "merged",
+   "survivor": {
+    "name": "BookIII.Research.StateObservation.graph",
+    "file": "CascadeMemory/Successor/COMMISSIONS/B3-A01/state/StateObservation.lean"
+   },
+   "deleted": [
+    {
+     "name": "BookIII.Research.StateObservation.graph",
+     "file": "CascadeMemory/Successor/COMMISSIONS/B3-A01/state/critic/StateObservation_revision1.lean",
+     "kind": "definition"
+    }
+   ],
+   "why": "revision 1 (the critic's snapshot) now imports revision 2 and keeps only what revision 2 does not carry; this declaration is revision 2's",
+   "commit": "6396222e"
+  },
+  {
+   "family": "D-9a3ddc89e4546b3d",
+   "class": "definitional_copy",
+   "decision": "merged",
+   "survivor": {
+    "name": "BookIII.Research.StateObservation.Hysteresis.admits",
+    "file": "CascadeMemory/Successor/COMMISSIONS/B3-A01/state/StateObservation.lean"
+   },
+   "deleted": [
+    {
+     "name": "BookIII.Research.StateObservation.Hysteresis.admits",
+     "file": "CascadeMemory/Successor/COMMISSIONS/B3-A01/state/critic/StateObservation_revision1.lean",
+     "kind": "definition"
+    }
+   ],
+   "why": "revision 1 (the critic's snapshot) now imports revision 2 and keeps only what revision 2 does not carry; this declaration is revision 2's",
+   "commit": "6396222e"
+  },
+  {
+   "family": "D-a042064c64ea4130",
+   "class": "definitional_copy",
+   "decision": "merged",
+   "survivor": {
+    "name": "CascadeResearch.WarrantedComparison.allValve",
+    "file": "CascadeMemory/Successor/Research/WarrantedComparison.lean"
+   },
+   "deleted": [
+    {
+     "name": "CascadeResearch.WarrantedComparison.allValve",
+     "file": "CascadeMemory/Successor/Research/InvestigatorCopy.lean",
+     "kind": "definition"
+    }
+   ],
+   "why": "Research/InvestigatorCopy.lean was a narrowed verbatim copy of Research/WarrantedComparison.lean (a strict subset, imported by nothing); the file is deleted",
+   "commit": "3a5852c9"
+  },
+  {
+   "family": "D-ad20d00750679ba4",
+   "class": "definitional_copy",
+   "decision": "merged",
+   "survivor": {
+    "name": "CascadeResearch.WarrantedComparison.LocatedAt",
+    "file": "CascadeMemory/Successor/Research/WarrantedComparison.lean"
+   },
+   "deleted": [
+    {
+     "name": "CascadeResearch.WarrantedComparison.LocatedAt",
+     "file": "CascadeMemory/Successor/Research/InvestigatorCopy.lean",
+     "kind": "definition"
+    }
+   ],
+   "why": "Research/InvestigatorCopy.lean was a narrowed verbatim copy of Research/WarrantedComparison.lean (a strict subset, imported by nothing); the file is deleted",
+   "commit": "3a5852c9"
+  },
+  {
+   "family": "D-b39f12c4c8ab9e21",
+   "class": "definitional_copy",
+   "decision": "merged",
+   "survivor": {
+    "name": "BookIII.Research.StateObservation.History.stateAt",
+    "file": "CascadeMemory/Successor/COMMISSIONS/B3-A01/state/StateObservation.lean"
+   },
+   "deleted": [
+    {
+     "name": "BookIII.Research.StateObservation.History.stateAt",
+     "file": "CascadeMemory/Successor/COMMISSIONS/B3-A01/state/critic/StateObservation_revision1.lean",
+     "kind": "definition"
+    }
+   ],
+   "why": "revision 1 (the critic's snapshot) now imports revision 2 and keeps only what revision 2 does not carry; this declaration is revision 2's",
+   "commit": "6396222e"
+  },
+  {
+   "family": "D-b55ad82bd496d83a",
+   "class": "definitional_copy",
+   "decision": "merged",
+   "survivor": {
+    "name": "CascadeResearch.WarrantedComparison.PathState",
+    "file": "CascadeMemory/Successor/Research/WarrantedComparison.lean"
+   },
+   "deleted": [
+    {
+     "name": "CascadeResearch.WarrantedComparison.PathState",
+     "file": "CascadeMemory/Successor/Research/InvestigatorCopy.lean",
+     "kind": "structure"
+    }
+   ],
+   "why": "Research/InvestigatorCopy.lean was a narrowed verbatim copy of Research/WarrantedComparison.lean (a strict subset, imported by nothing); the file is deleted",
+   "commit": "3a5852c9"
+  },
+  {
+   "family": "D-c4a556e42fd389a8",
+   "class": "definitional_copy",
+   "decision": "merged",
+   "survivor": {
+    "name": "B055.DutyDivision.Clears",
+    "file": "CascadeMemory/Successor/Research/DutyDivision.lean"
+   },
+   "deleted": [
+    {
+     "name": "B055.DutyDivision.Clears",
+     "file": "CascadeMemory/Successor/Research/DutyAssignment/DivisionBridge.lean",
+     "kind": "definition"
+    }
+   ],
+   "why": "the verbatim excerpt of B055.DutyDivision in DivisionBridge is deleted; the file imports Research/DutyDivision.lean",
+   "commit": "6396222e"
+  },
+  {
+   "family": "D-c5fa45fc927c6fb7",
+   "class": "definitional_copy",
+   "decision": "merged",
+   "survivor": {
+    "name": "CascadeResearch.WarrantedComparison.WarrantedConformance",
+    "file": "CascadeMemory/Successor/Research/WarrantedComparison.lean"
+   },
+   "deleted": [
+    {
+     "name": "CascadeResearch.WarrantedComparison.WarrantedConformance",
+     "file": "CascadeMemory/Successor/Research/InvestigatorCopy.lean",
+     "kind": "definition"
+    }
+   ],
+   "why": "Research/InvestigatorCopy.lean was a narrowed verbatim copy of Research/WarrantedComparison.lean (a strict subset, imported by nothing); the file is deleted",
+   "commit": "3a5852c9"
+  },
+  {
+   "family": "D-c9f48fcbd89d2557",
+   "class": "definitional_copy",
+   "decision": "merged",
+   "survivor": {
+    "name": "BookIII.Research.StateObservation.History.allMid",
+    "file": "CascadeMemory/Successor/COMMISSIONS/B3-A01/state/StateObservation.lean"
+   },
+   "deleted": [
+    {
+     "name": "BookIII.Research.StateObservation.History.allMid",
+     "file": "CascadeMemory/Successor/COMMISSIONS/B3-A01/state/critic/StateObservation_revision1.lean",
+     "kind": "definition"
+    }
+   ],
+   "why": "revision 1 (the critic's snapshot) now imports revision 2 and keeps only what revision 2 does not carry; this declaration is revision 2's",
+   "commit": "6396222e"
+  },
+  {
+   "family": "D-cb9adc7f41c9b6c8",
+   "class": "definitional_copy",
+   "decision": "merged",
+   "survivor": {
+    "name": "BookIII.Research.StateObservation.Hysteresis.I",
+    "file": "CascadeMemory/Successor/COMMISSIONS/B3-A01/state/StateObservation.lean"
+   },
+   "deleted": [
+    {
+     "name": "BookIII.Research.StateObservation.Hysteresis.I",
+     "file": "CascadeMemory/Successor/COMMISSIONS/B3-A01/state/critic/StateObservation_revision1.lean",
+     "kind": "definition"
+    }
+   ],
+   "why": "revision 1 (the critic's snapshot) now imports revision 2 and keeps only what revision 2 does not carry; this declaration is revision 2's",
+   "commit": "6396222e"
+  },
+  {
+   "family": "D-e04d9a2a98ba9b09",
+   "class": "definitional_copy",
+   "decision": "merged",
+   "survivor": {
+    "name": "CascadeResearch.WarrantedComparison.someOpen",
+    "file": "CascadeMemory/Successor/Research/WarrantedComparison.lean"
+   },
+   "deleted": [
+    {
+     "name": "CascadeResearch.WarrantedComparison.someOpen",
+     "file": "CascadeMemory/Successor/Research/InvestigatorCopy.lean",
+     "kind": "definition"
+    }
+   ],
+   "why": "Research/InvestigatorCopy.lean was a narrowed verbatim copy of Research/WarrantedComparison.lean (a strict subset, imported by nothing); the file is deleted",
+   "commit": "3a5852c9"
+  },
+  {
+   "family": "D-ee342cf9a9979e43",
+   "class": "definitional_copy",
+   "decision": "merged",
+   "survivor": {
+    "name": "B055.DutyDivision.WindowLocal",
+    "file": "CascadeMemory/Successor/Research/DutyDivision.lean"
+   },
+   "deleted": [
+    {
+     "name": "B055.DutyDivision.WindowLocal",
+     "file": "CascadeMemory/Successor/Research/DutyAssignment/DivisionBridge.lean",
+     "kind": "definition"
+    }
+   ],
+   "why": "the verbatim excerpt of B055.DutyDivision in DivisionBridge is deleted; the file imports Research/DutyDivision.lean",
+   "commit": "6396222e"
+  },
+  {
+   "family": "M-50cb52c111f55433",
+   "class": "definitional_copy_loose",
+   "decision": "justified-difference",
+   "why": "AdaptiveChoice.Pairs (pairs of states still to be separated; Type, a Std-only file) and RouteDiscussion.Graph (a directed network; Type*) are abbreviations of a binary relation type, each with its own vocabulary in an unrelated file",
+   "commit": null
+  },
+  {
+   "family": "M-c88d28b7e282c5d5",
+   "class": "definitional_copy_loose",
+   "decision": "justified-difference",
+   "why": "A07.fibre and Gen9 BookII.Compat are the one-line relation b x = b' x' in unrelated files (a B3-A07 correspondence at Type; a boundary-matching condition of the historical gen9 recovery, universe polymorphic); a small shape shared by unrelated files",
+   "commit": null
+  },
+  {
+   "family": "S-030cf2dedeeac3a6",
+   "class": "duplicate_statement",
+   "decision": "merged",
+   "survivor": {
+    "name": "Cascade.Research.B1A04.exists_of_union",
+    "file": "CascadeMemory/Successor/Research/B1A04/DisjointUnion.lean"
+   },
+   "deleted": [
+    {
+     "name": "Cascade.Research.Representatives.DisjointUnion.exists_of_union'",
+     "file": "CascadeMemory/Successor/Research/Representatives/DisjointUnion.lean",
+     "kind": "theorem"
+    }
+   ],
+   "why": "same statement under a primed name; the statement keeps B1A04's / RR14's name and the proof from the representatives criterion stays as an example",
+   "commit": "3530f3a1",
+   "retained": [
+    {
+     "name": "(example in Research/Representatives/DisjointUnion.lean)",
+     "why": "the alternative proof, as an unnamed proof of the survivor's statement"
+    }
+   ],
+   "callers_rewritten": {
+    "CascadeMemory/Successor/Research/Representatives/Axioms.lean": 1
+   }
+  },
+  {
+   "family": "S-0539136d71635554",
+   "class": "duplicate_statement",
+   "decision": "blocked",
+   "why": "blocked: owner the corpus (lead). The other members are the maintained subject's verbatim pin CascadeMemory/Inherited/RR13/Ch9Relations.lean (kept for SameStatement checks, excluded from the population by assemble.py) and its recoveries in CascadeMemory/Corpus/Withdrawal; none is a tree file and the tree build cannot import them. The tree file is byte-identical to the pin and nothing in the tree imports it, so the merge is one decision about the pin, not about this file.",
+   "commit": null
+  },
+  {
+   "family": "S-0da7640c7e1ca23f",
+   "class": "duplicate_statement",
+   "decision": "merged",
+   "survivor": {
+    "name": "BookIII.Research.StateObservation.resolves_channel_iff",
+    "file": "CascadeMemory/Successor/COMMISSIONS/B3-A01/state/StateObservation.lean"
+   },
+   "deleted": [
+    {
+     "name": "BookIII.Research.StateObservation.resolves_old_iff",
+     "file": "CascadeMemory/Successor/COMMISSIONS/B3-A01/state/critic/StateObservation_revision1.lean",
+     "kind": "theorem"
+    }
+   ],
+   "why": "revision 1 (the critic's snapshot) now imports revision 2 and keeps only what revision 2 does not carry; this declaration is revision 2's",
+   "commit": "6396222e"
+  },
+  {
+   "family": "S-0defe5e22e51df01",
+   "class": "duplicate_statement",
+   "decision": "blocked",
+   "why": "blocked: owner the corpus (lead). The other members are the maintained subject's verbatim pin CascadeMemory/Inherited/RR13/Ch9Relations.lean (kept for SameStatement checks, excluded from the population by assemble.py) and its recoveries in CascadeMemory/Corpus/Withdrawal; none is a tree file and the tree build cannot import them. The tree file is byte-identical to the pin and nothing in the tree imports it, so the merge is one decision about the pin, not about this file.",
+   "commit": null
+  },
+  {
+   "family": "S-0f2bdd890c5c4f84",
+   "class": "duplicate_statement",
+   "decision": "merged",
+   "survivor": {
+    "name": "B055.DutyDivision.clears_canon",
+    "file": "CascadeMemory/Successor/Research/DutyDivision.lean"
+   },
+   "deleted": [
+    {
+     "name": "B055.DutyDivision.clears_canon",
+     "file": "CascadeMemory/Successor/Research/DutyAssignment/DivisionBridge.lean",
+     "kind": "theorem"
+    }
+   ],
+   "why": "the verbatim excerpt of B055.DutyDivision in DivisionBridge is deleted; the file imports Research/DutyDivision.lean",
+   "commit": "6396222e"
+  },
+  {
+   "family": "S-12c52746095ded98",
+   "class": "duplicate_statement",
+   "decision": "merged",
+   "survivor": {
+    "name": "BookIII.Research.StateObservation.rect_not_distinguishes",
+    "file": "CascadeMemory/Successor/COMMISSIONS/B3-A01/state/StateObservation.lean"
+   },
+   "deleted": [
+    {
+     "name": "BookIII.Research.StateObservation.rect_not_distinguishes",
+     "file": "CascadeMemory/Successor/COMMISSIONS/B3-A01/state/critic/StateObservation_revision1.lean",
+     "kind": "theorem"
+    }
+   ],
+   "why": "revision 1 (the critic's snapshot) now imports revision 2 and keeps only what revision 2 does not carry; this declaration is revision 2's",
+   "commit": "6396222e"
+  },
+  {
+   "family": "S-1627225238c694fc",
+   "class": "duplicate_statement",
+   "decision": "merged",
+   "survivor": {
+    "name": "BookIII.Research.StateObservation.Hysteresis.conservative",
+    "file": "CascadeMemory/Successor/COMMISSIONS/B3-A01/state/StateObservation.lean"
+   },
+   "deleted": [
+    {
+     "name": "BookIII.Research.StateObservation.Hysteresis.conservative",
+     "file": "CascadeMemory/Successor/COMMISSIONS/B3-A01/state/critic/StateObservation_revision1.lean",
+     "kind": "theorem"
+    }
+   ],
+   "why": "revision 1 (the critic's snapshot) now imports revision 2 and keeps only what revision 2 does not carry; this declaration is revision 2's",
+   "commit": "6396222e"
+  },
+  {
+   "family": "S-1dce8dd44b80e32b",
+   "class": "duplicate_statement",
+   "decision": "merged",
+   "survivor": {
+    "name": "B055.DutyDivision.localConj_iInter",
+    "file": "CascadeMemory/Successor/Research/DutyDivision.lean"
+   },
+   "deleted": [
+    {
+     "name": "B055.DutyDivision.localConj_iInter",
+     "file": "CascadeMemory/Successor/Research/DutyAssignment/DivisionBridge.lean",
+     "kind": "theorem"
+    }
+   ],
+   "why": "the verbatim excerpt of B055.DutyDivision in DivisionBridge is deleted; the file imports Research/DutyDivision.lean",
+   "commit": "6396222e"
+  },
+  {
+   "family": "S-3cdc7fc6bfda9501",
+   "class": "duplicate_statement",
+   "decision": "merged",
+   "survivor": {
+    "name": "CascadeResearch.WarrantedComparison.violation_iff_each_case_breaks",
+    "file": "CascadeMemory/Successor/Research/WarrantedComparison.lean"
+   },
+   "deleted": [
+    {
+     "name": "CascadeResearch.WarrantedComparison.violation_iff_each_case_breaks",
+     "file": "CascadeMemory/Successor/Research/InvestigatorCopy.lean",
+     "kind": "theorem"
+    }
+   ],
+   "why": "Research/InvestigatorCopy.lean was a narrowed verbatim copy of Research/WarrantedComparison.lean (a strict subset, imported by nothing); the file is deleted",
+   "commit": "3a5852c9"
+  },
+  {
+   "family": "S-3eb4006f75364722",
+   "class": "duplicate_statement",
+   "decision": "merged",
+   "survivor": {
+    "name": "BookIII.Research.StateObservation.graph_of_resolves",
+    "file": "CascadeMemory/Successor/COMMISSIONS/B3-A01/state/StateObservation.lean"
+   },
+   "deleted": [
+    {
+     "name": "BookIII.Research.StateObservation.graph_of_resolves",
+     "file": "CascadeMemory/Successor/COMMISSIONS/B3-A01/state/critic/StateObservation_revision1.lean",
+     "kind": "theorem"
+    }
+   ],
+   "why": "revision 1 (the critic's snapshot) now imports revision 2 and keeps only what revision 2 does not carry; this declaration is revision 2's",
+   "commit": "6396222e"
+  },
+  {
+   "family": "S-3f1278834013b278",
+   "class": "duplicate_statement",
+   "decision": "merged",
+   "survivor": {
+    "name": "Cascade.Research.B1A04.union_decides_iff",
+    "file": "CascadeMemory/Successor/Research/B1A04/DisjointUnion.lean"
+   },
+   "deleted": [
+    {
+     "name": "Cascade.Research.Representatives.DisjointUnion.union_decides_iff'",
+     "file": "CascadeMemory/Successor/Research/Representatives/DisjointUnion.lean",
+     "kind": "theorem"
+    }
+   ],
+   "why": "same statement under a primed name; the statement keeps B1A04's / RR14's name and the proof from the representatives criterion stays as an example",
+   "commit": "3530f3a1",
+   "retained": [
+    {
+     "name": "(example in Research/Representatives/DisjointUnion.lean)",
+     "why": "the alternative proof, as an unnamed proof of the survivor's statement"
+    }
+   ],
+   "callers_rewritten": {
+    "CascadeMemory/Successor/Research/Representatives/Axioms.lean": 1
+   }
+  },
+  {
+   "family": "S-4d892e55315ee086",
+   "class": "duplicate_statement",
+   "decision": "blocked",
+   "why": "blocked: owner the corpus (lead). The other members are the maintained subject's verbatim pin CascadeMemory/Inherited/RR13/Ch9Relations.lean (kept for SameStatement checks, excluded from the population by assemble.py) and its recoveries in CascadeMemory/Corpus/Withdrawal; none is a tree file and the tree build cannot import them. The tree file is byte-identical to the pin and nothing in the tree imports it, so the merge is one decision about the pin, not about this file.",
+   "commit": null
+  },
+  {
+   "family": "S-4f1dc38f73dbcbe7",
+   "class": "duplicate_statement",
+   "decision": "merged",
+   "survivor": {
+    "name": "B055.DutyDivision.division",
+    "file": "CascadeMemory/Successor/Research/DutyDivision.lean"
+   },
+   "deleted": [
+    {
+     "name": "B055.DutyDivision.division",
+     "file": "CascadeMemory/Successor/Research/DutyAssignment/DivisionBridge.lean",
+     "kind": "theorem"
+    }
+   ],
+   "why": "the verbatim excerpt of B055.DutyDivision in DivisionBridge is deleted; the file imports Research/DutyDivision.lean",
+   "commit": "6396222e"
+  },
+  {
+   "family": "S-4fc836bb936de593",
+   "class": "duplicate_statement",
+   "decision": "merged",
+   "survivor": {
+    "name": "CascadeResearch.WarrantedComparison.midpoint_fixes_valve",
+    "file": "CascadeMemory/Successor/Research/WarrantedComparison.lean"
+   },
+   "deleted": [
+    {
+     "name": "CascadeResearch.WarrantedComparison.midpoint_fixes_valve",
+     "file": "CascadeMemory/Successor/Research/InvestigatorCopy.lean",
+     "kind": "theorem"
+    }
+   ],
+   "why": "Research/InvestigatorCopy.lean was a narrowed verbatim copy of Research/WarrantedComparison.lean (a strict subset, imported by nothing); the file is deleted",
+   "commit": "3a5852c9"
+  },
+  {
+   "family": "S-51793705a10116a0",
+   "class": "duplicate_statement",
+   "decision": "merged",
+   "survivor": {
+    "name": "B055.DutyDivision.iInter_canon",
+    "file": "CascadeMemory/Successor/Research/DutyDivision.lean"
+   },
+   "deleted": [
+    {
+     "name": "B055.DutyDivision.iInter_canon",
+     "file": "CascadeMemory/Successor/Research/DutyAssignment/DivisionBridge.lean",
+     "kind": "theorem"
+    }
+   ],
+   "why": "the verbatim excerpt of B055.DutyDivision in DivisionBridge is deleted; the file imports Research/DutyDivision.lean",
+   "commit": "6396222e"
+  },
+  {
+   "family": "S-518917ed73b4e5cf",
+   "class": "duplicate_statement",
+   "decision": "merged",
+   "survivor": {
+    "name": "CascadeResearch.WarrantedComparison.filter_share_open",
+    "file": "CascadeMemory/Successor/Research/WarrantedComparison.lean"
+   },
+   "deleted": [
+    {
+     "name": "CascadeResearch.WarrantedComparison.filter_share_open",
+     "file": "CascadeMemory/Successor/Research/InvestigatorCopy.lean",
+     "kind": "theorem"
+    }
+   ],
+   "why": "Research/InvestigatorCopy.lean was a narrowed verbatim copy of Research/WarrantedComparison.lean (a strict subset, imported by nothing); the file is deleted",
+   "commit": "3a5852c9"
+  },
+  {
+   "family": "S-5d8f25c466ce66b7",
+   "class": "duplicate_statement",
+   "decision": "merged",
+   "survivor": {
+    "name": "CascadeResearch.WarrantedComparison.someOpen_violates",
+    "file": "CascadeMemory/Successor/Research/WarrantedComparison.lean"
+   },
+   "deleted": [
+    {
+     "name": "CascadeResearch.WarrantedComparison.someOpen_violates",
+     "file": "CascadeMemory/Successor/Research/InvestigatorCopy.lean",
+     "kind": "theorem"
+    }
+   ],
+   "why": "Research/InvestigatorCopy.lean was a narrowed verbatim copy of Research/WarrantedComparison.lean (a strict subset, imported by nothing); the file is deleted",
+   "commit": "3a5852c9"
+  },
+  {
+   "family": "S-5e56a758b3439384",
+   "class": "duplicate_statement",
+   "decision": "merged",
+   "survivor": {
+    "name": "CascadeResearch.WarrantedComparison.singleton_violation_located",
+    "file": "CascadeMemory/Successor/Research/WarrantedComparison.lean"
+   },
+   "deleted": [
+    {
+     "name": "CascadeResearch.WarrantedComparison.singleton_violation_located",
+     "file": "CascadeMemory/Successor/Research/InvestigatorCopy.lean",
+     "kind": "theorem"
+    }
+   ],
+   "why": "Research/InvestigatorCopy.lean was a narrowed verbatim copy of Research/WarrantedComparison.lean (a strict subset, imported by nothing); the file is deleted",
+   "commit": "3a5852c9"
+  },
+  {
+   "family": "S-63fb4661ee770464",
+   "class": "duplicate_statement",
+   "decision": "merged",
+   "survivor": {
+    "name": "B055.DutyDivision.hull_subset_of_clears",
+    "file": "CascadeMemory/Successor/Research/DutyDivision.lean"
+   },
+   "deleted": [
+    {
+     "name": "B055.DutyDivision.hull_subset_of_clears",
+     "file": "CascadeMemory/Successor/Research/DutyAssignment/DivisionBridge.lean",
+     "kind": "theorem"
+    }
+   ],
+   "why": "the verbatim excerpt of B055.DutyDivision in DivisionBridge is deleted; the file imports Research/DutyDivision.lean",
+   "commit": "6396222e"
+  },
+  {
+   "family": "S-69322eeba17f0a6d",
+   "class": "duplicate_statement",
+   "decision": "merged",
+   "survivor": {
+    "name": "CascadeResearch.WarrantedComparison.conformance_admission_empties",
+    "file": "CascadeMemory/Successor/Research/WarrantedComparison.lean"
+   },
+   "deleted": [
+    {
+     "name": "CascadeResearch.WarrantedComparison.conformance_admission_empties",
+     "file": "CascadeMemory/Successor/Research/InvestigatorCopy.lean",
+     "kind": "theorem"
+    }
+   ],
+   "why": "Research/InvestigatorCopy.lean was a narrowed verbatim copy of Research/WarrantedComparison.lean (a strict subset, imported by nothing); the file is deleted",
+   "commit": "3a5852c9"
+  },
+  {
+   "family": "S-6bd8381b85cdfa42",
+   "class": "duplicate_statement",
+   "decision": "blocked",
+   "why": "blocked: owner the corpus (lead). The other members are the maintained subject's verbatim pin CascadeMemory/Inherited/RR13/Ch9Relations.lean (kept for SameStatement checks, excluded from the population by assemble.py) and its recoveries in CascadeMemory/Corpus/Withdrawal; none is a tree file and the tree build cannot import them. The tree file is byte-identical to the pin and nothing in the tree imports it, so the merge is one decision about the pin, not about this file.",
+   "commit": null
+  },
+  {
+   "family": "S-6ec7b38706476a24",
+   "class": "duplicate_statement",
+   "decision": "merged",
+   "survivor": {
+    "name": "CascadeResearch.WarrantedComparison.crossed_drawing_open",
+    "file": "CascadeMemory/Successor/Research/WarrantedComparison.lean"
+   },
+   "deleted": [
+    {
+     "name": "CascadeResearch.WarrantedComparison.crossed_drawing_open",
+     "file": "CascadeMemory/Successor/Research/InvestigatorCopy.lean",
+     "kind": "theorem"
+    }
+   ],
+   "why": "Research/InvestigatorCopy.lean was a narrowed verbatim copy of Research/WarrantedComparison.lean (a strict subset, imported by nothing); the file is deleted",
+   "commit": "3a5852c9"
+  },
+  {
+   "family": "S-784198531272eec6",
+   "class": "duplicate_statement",
+   "decision": "merged",
+   "survivor": {
+    "name": "BookIII.Research.StateObservation.distinguishes_graph",
+    "file": "CascadeMemory/Successor/COMMISSIONS/B3-A01/state/StateObservation.lean"
+   },
+   "deleted": [
+    {
+     "name": "BookIII.Research.StateObservation.distinguishes_graph",
+     "file": "CascadeMemory/Successor/COMMISSIONS/B3-A01/state/critic/StateObservation_revision1.lean",
+     "kind": "theorem"
+    }
+   ],
+   "why": "revision 1 (the critic's snapshot) now imports revision 2 and keeps only what revision 2 does not carry; this declaration is revision 2's",
+   "commit": "6396222e"
+  },
+  {
+   "family": "S-7d4febe849db332e",
+   "class": "duplicate_statement",
+   "decision": "merged",
+   "survivor": {
+    "name": "CascadeResearch.WarrantedComparison.violation_of_refinement",
+    "file": "CascadeMemory/Successor/Research/WarrantedComparison.lean"
+   },
+   "deleted": [
+    {
+     "name": "CascadeResearch.WarrantedComparison.violation_of_refinement",
+     "file": "CascadeMemory/Successor/Research/InvestigatorCopy.lean",
+     "kind": "theorem"
+    }
+   ],
+   "why": "Research/InvestigatorCopy.lean was a narrowed verbatim copy of Research/WarrantedComparison.lean (a strict subset, imported by nothing); the file is deleted",
+   "commit": "3a5852c9"
+  },
+  {
+   "family": "S-8091d0beb46c84f0",
+   "class": "duplicate_statement",
+   "decision": "merged",
+   "survivor": {
+    "name": "CascadeResearch.WarrantedComparison.restates_gives_correspondence",
+    "file": "CascadeMemory/Successor/Research/WarrantedComparison.lean"
+   },
+   "deleted": [
+    {
+     "name": "CascadeResearch.WarrantedComparison.restates_gives_correspondence",
+     "file": "CascadeMemory/Successor/Research/InvestigatorCopy.lean",
+     "kind": "theorem"
+    }
+   ],
+   "why": "Research/InvestigatorCopy.lean was a narrowed verbatim copy of Research/WarrantedComparison.lean (a strict subset, imported by nothing); the file is deleted",
+   "commit": "3a5852c9"
+  },
+  {
+   "family": "S-8380d2f31b227493",
+   "class": "duplicate_statement",
+   "decision": "merged",
+   "survivor": {
+    "name": "CascadeResearch.WarrantedComparison.someOpen_not_located",
+    "file": "CascadeMemory/Successor/Research/WarrantedComparison.lean"
+   },
+   "deleted": [
+    {
+     "name": "CascadeResearch.WarrantedComparison.someOpen_not_located",
+     "file": "CascadeMemory/Successor/Research/InvestigatorCopy.lean",
+     "kind": "theorem"
+    }
+   ],
+   "why": "Research/InvestigatorCopy.lean was a narrowed verbatim copy of Research/WarrantedComparison.lean (a strict subset, imported by nothing); the file is deleted",
+   "commit": "3a5852c9"
+  },
+  {
+   "family": "S-845cea24d7e71986",
+   "class": "duplicate_statement",
+   "decision": "blocked",
+   "why": "blocked: owner the corpus (lead). The other members are the maintained subject's verbatim pin CascadeMemory/Inherited/RR13/Ch9Relations.lean (kept for SameStatement checks, excluded from the population by assemble.py) and its recoveries in CascadeMemory/Corpus/Withdrawal; none is a tree file and the tree build cannot import them. The tree file is byte-identical to the pin and nothing in the tree imports it, so the merge is one decision about the pin, not about this file.",
+   "commit": null
+  },
+  {
+   "family": "S-886b4e1374889394",
+   "class": "duplicate_statement",
+   "decision": "merged",
+   "survivor": {
+    "name": "BookIII.Research.StateObservation.Hysteresis.Γ'_eq_expand",
+    "file": "CascadeMemory/Successor/COMMISSIONS/B3-A01/state/StateObservation.lean"
+   },
+   "deleted": [
+    {
+     "name": "BookIII.Research.StateObservation.Hysteresis.Γ'_eq_expand",
+     "file": "CascadeMemory/Successor/COMMISSIONS/B3-A01/state/critic/StateObservation_revision1.lean",
+     "kind": "theorem"
+    }
+   ],
+   "why": "revision 1 (the critic's snapshot) now imports revision 2 and keeps only what revision 2 does not carry; this declaration is revision 2's",
+   "commit": "6396222e"
+  },
+  {
+   "family": "S-8a1c591a5564ef1b",
+   "class": "duplicate_statement",
+   "decision": "merged",
+   "survivor": {
+    "name": "BookIII.Research.StateObservation.Hysteresis.instNonemptyHeat",
+    "file": "CascadeMemory/Successor/COMMISSIONS/B3-A01/state/StateObservation.lean"
+   },
+   "deleted": [
+    {
+     "name": "BookIII.Research.StateObservation.Hysteresis.instNonemptyHeat",
+     "file": "CascadeMemory/Successor/COMMISSIONS/B3-A01/state/critic/StateObservation_revision1.lean",
+     "kind": "theorem"
+    }
+   ],
+   "why": "revision 1 (the critic's snapshot) now imports revision 2 and keeps only what revision 2 does not carry; this declaration is revision 2's",
+   "commit": "6396222e"
+  },
+  {
+   "family": "S-8d951c03353d6250",
+   "class": "duplicate_statement",
+   "decision": "merged",
+   "survivor": {
+    "name": "CascadeResearch.WarrantedComparison.crossed_installation_open",
+    "file": "CascadeMemory/Successor/Research/WarrantedComparison.lean"
+   },
+   "deleted": [
+    {
+     "name": "CascadeResearch.WarrantedComparison.crossed_installation_open",
+     "file": "CascadeMemory/Successor/Research/InvestigatorCopy.lean",
+     "kind": "theorem"
+    }
+   ],
+   "why": "Research/InvestigatorCopy.lean was a narrowed verbatim copy of Research/WarrantedComparison.lean (a strict subset, imported by nothing); the file is deleted",
+   "commit": "3a5852c9"
+  },
+  {
+   "family": "S-8ec9008dc7660432",
+   "class": "duplicate_statement",
+   "decision": "blocked",
+   "why": "blocked: owner the corpus (lead). The other members are the maintained subject's verbatim pin CascadeMemory/Inherited/RR13/Ch9Relations.lean (kept for SameStatement checks, excluded from the population by assemble.py) and its recoveries in CascadeMemory/Corpus/Withdrawal; none is a tree file and the tree build cannot import them. The tree file is byte-identical to the pin and nothing in the tree imports it, so the merge is one decision about the pin, not about this file.",
+   "commit": null
+  },
+  {
+   "family": "S-907385885f350fce",
+   "class": "duplicate_statement",
+   "decision": "merged",
+   "survivor": {
+    "name": "BookIII.Research.StateObservation.Hysteresis.not_rect",
+    "file": "CascadeMemory/Successor/COMMISSIONS/B3-A01/state/StateObservation.lean"
+   },
+   "deleted": [
+    {
+     "name": "BookIII.Research.StateObservation.Hysteresis.not_rect",
+     "file": "CascadeMemory/Successor/COMMISSIONS/B3-A01/state/critic/StateObservation_revision1.lean",
+     "kind": "theorem"
+    }
+   ],
+   "why": "revision 1 (the critic's snapshot) now imports revision 2 and keeps only what revision 2 does not carry; this declaration is revision 2's",
+   "commit": "6396222e"
+  },
+  {
+   "family": "S-93b51d70ec7efafd",
+   "class": "duplicate_statement",
+   "decision": "merged",
+   "survivor": {
+    "name": "B055.DutyDivision.windowLocal_canon",
+    "file": "CascadeMemory/Successor/Research/DutyDivision.lean"
+   },
+   "deleted": [
+    {
+     "name": "B055.DutyDivision.windowLocal_canon",
+     "file": "CascadeMemory/Successor/Research/DutyAssignment/DivisionBridge.lean",
+     "kind": "theorem"
+    }
+   ],
+   "why": "the verbatim excerpt of B055.DutyDivision in DivisionBridge is deleted; the file imports Research/DutyDivision.lean",
+   "commit": "6396222e"
+  },
+  {
+   "family": "S-9617898bf799f84a",
+   "class": "duplicate_statement",
+   "decision": "merged",
+   "survivor": {
+    "name": "BookIII.Research.StateObservation.History.edged_forgets",
+    "file": "CascadeMemory/Successor/COMMISSIONS/B3-A01/state/StateObservation.lean"
+   },
+   "deleted": [
+    {
+     "name": "BookIII.Research.StateObservation.History.edged_forgets",
+     "file": "CascadeMemory/Successor/COMMISSIONS/B3-A01/state/critic/StateObservation_revision1.lean",
+     "kind": "theorem"
+    }
+   ],
+   "why": "revision 1 (the critic's snapshot) now imports revision 2 and keeps only what revision 2 does not carry; this declaration is revision 2's",
+   "commit": "6396222e"
+  },
+  {
+   "family": "S-a2a6f31f299d5530",
+   "class": "duplicate_statement",
+   "decision": "merged",
+   "survivor": {
+    "name": "BookIII.Research.StateObservation.distinguishes_iff_no_confounder",
+    "file": "CascadeMemory/Successor/COMMISSIONS/B3-A01/state/StateObservation.lean"
+   },
+   "deleted": [
+    {
+     "name": "BookIII.Research.StateObservation.distinguishes_iff_no_confounder",
+     "file": "CascadeMemory/Successor/COMMISSIONS/B3-A01/state/critic/StateObservation_revision1.lean",
+     "kind": "theorem"
+    }
+   ],
+   "why": "revision 1 (the critic's snapshot) now imports revision 2 and keeps only what revision 2 does not carry; this declaration is revision 2's",
+   "commit": "6396222e"
+  },
+  {
+   "family": "S-ab532c2f557d96b3",
+   "class": "duplicate_statement",
+   "decision": "merged",
+   "survivor": {
+    "name": "CascadeResearch.WarrantedComparison.ft_mem",
+    "file": "CascadeMemory/Successor/Research/WarrantedComparison.lean"
+   },
+   "deleted": [
+    {
+     "name": "CascadeResearch.WarrantedComparison.ft_mem",
+     "file": "CascadeMemory/Successor/Research/InvestigatorCopy.lean",
+     "kind": "theorem"
+    }
+   ],
+   "why": "Research/InvestigatorCopy.lean was a narrowed verbatim copy of Research/WarrantedComparison.lean (a strict subset, imported by nothing); the file is deleted",
+   "commit": "3a5852c9"
+  },
+  {
+   "family": "S-b5c173dc9eec8818",
+   "class": "duplicate_statement",
+   "decision": "merged",
+   "survivor": {
+    "name": "CascadeResearch.WarrantedComparison.coupled_neighbour_settles",
+    "file": "CascadeMemory/Successor/Research/WarrantedComparison.lean"
+   },
+   "deleted": [
+    {
+     "name": "CascadeResearch.WarrantedComparison.coupled_neighbour_settles",
+     "file": "CascadeMemory/Successor/Research/InvestigatorCopy.lean",
+     "kind": "theorem"
+    }
+   ],
+   "why": "Research/InvestigatorCopy.lean was a narrowed verbatim copy of Research/WarrantedComparison.lean (a strict subset, imported by nothing); the file is deleted",
+   "commit": "3a5852c9"
+  },
+  {
+   "family": "S-b73870f1fae414b0",
+   "class": "duplicate_statement",
+   "decision": "merged",
+   "survivor": {
+    "name": "CascadeResearch.WarrantedComparison.tf_mem",
+    "file": "CascadeMemory/Successor/Research/WarrantedComparison.lean"
+   },
+   "deleted": [
+    {
+     "name": "CascadeResearch.WarrantedComparison.tf_mem",
+     "file": "CascadeMemory/Successor/Research/InvestigatorCopy.lean",
+     "kind": "theorem"
+    }
+   ],
+   "why": "Research/InvestigatorCopy.lean was a narrowed verbatim copy of Research/WarrantedComparison.lean (a strict subset, imported by nothing); the file is deleted",
+   "commit": "3a5852c9"
+  },
+  {
+   "family": "S-b874fb9ddffef15f",
+   "class": "duplicate_statement",
+   "decision": "merged",
+   "survivor": {
+    "name": "CascadeResearch.WarrantedComparison.crossed_violation",
+    "file": "CascadeMemory/Successor/Research/WarrantedComparison.lean"
+   },
+   "deleted": [
+    {
+     "name": "CascadeResearch.WarrantedComparison.crossed_violation",
+     "file": "CascadeMemory/Successor/Research/InvestigatorCopy.lean",
+     "kind": "theorem"
+    }
+   ],
+   "why": "Research/InvestigatorCopy.lean was a narrowed verbatim copy of Research/WarrantedComparison.lean (a strict subset, imported by nothing); the file is deleted",
+   "commit": "3a5852c9"
+  },
+  {
+   "family": "S-bab4f2036dad4940",
+   "class": "duplicate_statement",
+   "decision": "merged",
+   "survivor": {
+    "name": "CascadeResearch.WarrantedComparison.conformance_admission_erases",
+    "file": "CascadeMemory/Successor/Research/WarrantedComparison.lean"
+   },
+   "deleted": [
+    {
+     "name": "CascadeResearch.WarrantedComparison.conformance_admission_erases",
+     "file": "CascadeMemory/Successor/Research/InvestigatorCopy.lean",
+     "kind": "theorem"
+    }
+   ],
+   "why": "Research/InvestigatorCopy.lean was a narrowed verbatim copy of Research/WarrantedComparison.lean (a strict subset, imported by nothing); the file is deleted",
+   "commit": "3a5852c9"
+  },
+  {
+   "family": "S-c0a0cb9a9406dce7",
+   "class": "duplicate_statement",
+   "decision": "merged",
+   "survivor": {
+    "name": "BookIII.Research.StateObservation.resolves_of_channel",
+    "file": "CascadeMemory/Successor/COMMISSIONS/B3-A01/state/StateObservation.lean"
+   },
+   "deleted": [
+    {
+     "name": "BookIII.Research.StateObservation.resolves_of_old",
+     "file": "CascadeMemory/Successor/COMMISSIONS/B3-A01/state/critic/StateObservation_revision1.lean",
+     "kind": "theorem"
+    }
+   ],
+   "why": "revision 1 (the critic's snapshot) now imports revision 2 and keeps only what revision 2 does not carry; this declaration is revision 2's",
+   "commit": "6396222e"
+  },
+  {
+   "family": "S-cb1d40c6f8ed4575",
+   "class": "duplicate_statement",
+   "decision": "merged",
+   "survivor": {
+    "name": "BookIII.Research.StateObservation.Hysteresis.present_not_resolves",
+    "file": "CascadeMemory/Successor/COMMISSIONS/B3-A01/state/StateObservation.lean"
+   },
+   "deleted": [
+    {
+     "name": "BookIII.Research.StateObservation.Hysteresis.present_not_resolves",
+     "file": "CascadeMemory/Successor/COMMISSIONS/B3-A01/state/critic/StateObservation_revision1.lean",
+     "kind": "theorem"
+    }
+   ],
+   "why": "revision 1 (the critic's snapshot) now imports revision 2 and keeps only what revision 2 does not carry; this declaration is revision 2's",
+   "commit": "6396222e"
+  },
+  {
+   "family": "S-ce2fd5cc465a9cab",
+   "class": "duplicate_statement",
+   "decision": "blocked",
+   "why": "blocked: owner the corpus (lead). The other members are the maintained subject's verbatim pin CascadeMemory/Inherited/RR13/Ch9Relations.lean (kept for SameStatement checks, excluded from the population by assemble.py) and its recoveries in CascadeMemory/Corpus/Withdrawal; none is a tree file and the tree build cannot import them. The tree file is byte-identical to the pin and nothing in the tree imports it, so the merge is one decision about the pin, not about this file.",
+   "commit": null
+  },
+  {
+   "family": "S-d1434cfc25d87fcb",
+   "class": "duplicate_statement",
+   "decision": "merged",
+   "survivor": {
+    "name": "CascadeResearch.WarrantedComparison.crossed_conforms_reversed",
+    "file": "CascadeMemory/Successor/Research/WarrantedComparison.lean"
+   },
+   "deleted": [
+    {
+     "name": "CascadeResearch.WarrantedComparison.crossed_conforms_reversed",
+     "file": "CascadeMemory/Successor/Research/InvestigatorCopy.lean",
+     "kind": "theorem"
+    }
+   ],
+   "why": "Research/InvestigatorCopy.lean was a narrowed verbatim copy of Research/WarrantedComparison.lean (a strict subset, imported by nothing); the file is deleted",
+   "commit": "3a5852c9"
+  },
+  {
+   "family": "S-d362ef84bf46d0e8",
+   "class": "duplicate_statement",
+   "decision": "merged",
+   "survivor": {
+    "name": "CascadeResearch.WarrantedComparison.anchored_target",
+    "file": "CascadeMemory/Successor/Research/WarrantedComparison.lean"
+   },
+   "deleted": [
+    {
+     "name": "CascadeResearch.WarrantedComparison.anchored_target",
+     "file": "CascadeMemory/Successor/Research/InvestigatorCopy.lean",
+     "kind": "theorem"
+    }
+   ],
+   "why": "Research/InvestigatorCopy.lean was a narrowed verbatim copy of Research/WarrantedComparison.lean (a strict subset, imported by nothing); the file is deleted",
+   "commit": "3a5852c9"
+  },
+  {
+   "family": "S-d4a2ee0dbad4cf52",
+   "class": "duplicate_statement",
+   "decision": "merged",
+   "survivor": {
+    "name": "Cascade.Research.RR14.union_exact_one",
+    "file": "CascadeMemory/Successor/Research/RR14/OneExcursion.lean"
+   },
+   "deleted": [
+    {
+     "name": "Cascade.Research.Representatives.Pooling.union_exact_one'",
+     "file": "CascadeMemory/Successor/Research/Representatives/Pooling.lean",
+     "kind": "theorem"
+    }
+   ],
+   "why": "same statement under a primed name; the statement keeps B1A04's / RR14's name and the proof from the representatives criterion stays as an example",
+   "commit": "3530f3a1",
+   "retained": [
+    {
+     "name": "(example in Research/Representatives/Pooling.lean)",
+     "why": "the alternative proof, as an unnamed proof of the survivor's statement"
+    }
+   ],
+   "callers_rewritten": {
+    "CascadeMemory/Successor/Research/Representatives/Axioms.lean": 1
+   }
+  },
+  {
+   "family": "S-d741d92066cf53ef",
+   "class": "duplicate_statement",
+   "decision": "blocked",
+   "why": "blocked: owner the corpus (lead). The other members are the maintained subject's verbatim pin CascadeMemory/Inherited/RR13/Ch9Relations.lean (kept for SameStatement checks, excluded from the population by assemble.py) and its recoveries in CascadeMemory/Corpus/Withdrawal; none is a tree file and the tree build cannot import them. The tree file is byte-identical to the pin and nothing in the tree imports it, so the merge is one decision about the pin, not about this file.",
+   "commit": null
+  },
+  {
+   "family": "S-d8b3a1773fa48183",
+   "class": "duplicate_statement",
+   "decision": "merged",
+   "survivor": {
+    "name": "BookIII.Research.StateObservation.History.allMid_is_beginning",
+    "file": "CascadeMemory/Successor/COMMISSIONS/B3-A01/state/StateObservation.lean"
+   },
+   "deleted": [
+    {
+     "name": "BookIII.Research.StateObservation.History.allMid_is_beginning",
+     "file": "CascadeMemory/Successor/COMMISSIONS/B3-A01/state/critic/StateObservation_revision1.lean",
+     "kind": "theorem"
+    }
+   ],
+   "why": "revision 1 (the critic's snapshot) now imports revision 2 and keeps only what revision 2 does not carry; this declaration is revision 2's",
+   "commit": "6396222e"
+  },
+  {
+   "family": "S-e4453e16a91909b5",
+   "class": "duplicate_statement",
+   "decision": "blocked",
+   "why": "blocked: owner the corpus (lead). The other members are the maintained subject's verbatim pin CascadeMemory/Inherited/RR13/Ch9Relations.lean (kept for SameStatement checks, excluded from the population by assemble.py) and its recoveries in CascadeMemory/Corpus/Withdrawal; none is a tree file and the tree build cannot import them. The tree file is byte-identical to the pin and nothing in the tree imports it, so the merge is one decision about the pin, not about this file.",
+   "commit": null
+  },
+  {
+   "family": "S-f37c64f8c2d1fba6",
+   "class": "duplicate_statement",
+   "decision": "merged",
+   "survivor": {
+    "name": "CascadeResearch.WarrantedComparison.shortfall_settled",
+    "file": "CascadeMemory/Successor/Research/WarrantedComparison.lean"
+   },
+   "deleted": [
+    {
+     "name": "CascadeResearch.WarrantedComparison.shortfall_settled",
+     "file": "CascadeMemory/Successor/Research/InvestigatorCopy.lean",
+     "kind": "theorem"
+    }
+   ],
+   "why": "Research/InvestigatorCopy.lean was a narrowed verbatim copy of Research/WarrantedComparison.lean (a strict subset, imported by nothing); the file is deleted",
+   "commit": "3a5852c9"
+  },
+  {
+   "family": "S-f7da8078a8d7ff4d",
+   "class": "duplicate_statement",
+   "decision": "merged",
+   "survivor": {
+    "name": "CascadeResearch.WarrantedComparison.anchored_neighbour_open",
+    "file": "CascadeMemory/Successor/Research/WarrantedComparison.lean"
+   },
+   "deleted": [
+    {
+     "name": "CascadeResearch.WarrantedComparison.anchored_neighbour_open",
+     "file": "CascadeMemory/Successor/Research/InvestigatorCopy.lean",
+     "kind": "theorem"
+    }
+   ],
+   "why": "Research/InvestigatorCopy.lean was a narrowed verbatim copy of Research/WarrantedComparison.lean (a strict subset, imported by nothing); the file is deleted",
+   "commit": "3a5852c9"
+  },
+  {
+   "family": "O-0ba3e8cfc29ea6da",
+   "class": "duplicate_statement_reordered",
+   "decision": "merged",
+   "survivor": {
+    "name": "Cascade.Research.RR14.union_exact_le",
+    "file": "CascadeMemory/Successor/Research/RR14/OneExcursion.lean"
+   },
+   "deleted": [
+    {
+     "name": "Cascade.Research.Representatives.Pooling.union_exact_le'",
+     "file": "CascadeMemory/Successor/Research/Representatives/Pooling.lean",
+     "kind": "theorem"
+    }
+   ],
+   "retained": [
+    {
+     "name": "(example in Research/Representatives/Pooling.lean)",
+     "why": "the alternative proof from the representatives criterion, kept as an unnamed proof of RR14's statement"
+    }
+   ],
+   "callers_rewritten": {
+    "CascadeMemory/Successor/Research/Representatives/Axioms.lean": 1
+   },
+   "why": "same statement as RR14.union_exact_le under a primed name; the statement has one name and the second proof is an example",
+   "commit": "3530f3a1"
+  },
+  {
+   "family": "O-90e4ea097e554ab3",
+   "class": "duplicate_statement_reordered",
+   "decision": "justified-difference",
+   "why": "wsteps_union_left and wsteps_union_right are the two inclusions F ⊆ union F G and G ⊆ union F G; they are one statement only up to commutativity of union, which is not an argument order",
+   "commit": null
+  },
+  {
+   "family": "F-615c416467eedd03",
+   "class": "duplicate_statement_swapped",
+   "decision": "merged",
+   "survivor": {
+    "name": "Organization.ElementField.Integrated.landField_eq_elementField",
+    "file": "CascadeMemory/Successor/Research/A004/ElementField.lean"
+   },
+   "deleted": [
+    {
+     "name": "Organization.ElementField.Integrated.agrees_with_release",
+     "file": "CascadeMemory/Successor/Research/A004/ElementField.lean",
+     "kind": "theorem"
+    }
+   ],
+   "why": "the same equation read right to left, with no user; its remark is now in the survivor's docstring",
+   "commit": "2c414ae4"
+  },
+  {
+   "family": "E-021f805225de6b8f",
+   "class": "equivalence_proof",
+   "decision": "justified-difference",
+   "scope": "conditional: the inside class contains every point evidence",
+   "why": "LocalAmalg S q I is amalgamation weakened twice (a question q and an inside class I); it equals Amalg only when I contains every point evidence. Separated in the tree: diag_const_local holds while diag_not_amalg (T7).",
+   "commit": null
+  },
+  {
+   "family": "E-1dfaa82ba3ffc64b",
+   "class": "equivalence_proof",
+   "decision": "merged",
+   "scope": "unconditional",
+   "survivor": {
+    "name": "B069.Records.RecordsDetermineOn",
+    "file": "CascadeMemory/Successor/Research/B069/Records.lean"
+   },
+   "deleted": [
+    {
+     "name": "B069.Records.SignedRecordsDetermineOn",
+     "file": "CascadeMemory/Successor/Research/B069/Admissible.lean",
+     "kind": "definition"
+    }
+   ],
+   "retained": [
+    {
+     "name": "B069.Records.recordsDetermineOn_iff_signed",
+     "why": "the bridge restated: the signed reading as an iff about the survivor"
+    }
+   ],
+   "callers_rewritten": {
+    "CascadeMemory/Successor/Research/B069/Admissible.lean": 1
+   },
+   "why": "signed and nonnegative determination on admissible configurations are equivalent with no hypothesis",
+   "commit": "3a5852c9"
+  },
+  {
+   "family": "E-1e83b0bf24afd813",
+   "class": "equivalence_proof",
+   "decision": "merged",
+   "scope": "unconditional",
+   "survivor": {
+    "name": "B069.Records.RecordsDetermineOn",
+    "file": "CascadeMemory/Successor/Research/B069/Records.lean"
+   },
+   "deleted": [
+    {
+     "name": "B069.Records.SignedRecordsDetermine",
+     "file": "CascadeMemory/Successor/Research/B069/Records.lean",
+     "kind": "definition"
+    },
+    {
+     "name": "B069.Records.CoeffCovered",
+     "file": "CascadeMemory/Successor/Research/B069/Records.lean",
+     "kind": "definition"
+    }
+   ],
+   "bridges_deleted": [
+    "B069.Records.signedRecordsDetermine_iff"
+   ],
+   "retained": [
+    {
+     "name": "B069.Records.recordsDetermine_iff_signed",
+     "why": "nonnegativity is irrelevant: the signed reading as a theorem about the survivor"
+    },
+    {
+     "name": "B069.Records.P_eq_of_sameRecords_of_covered",
+     "why": "the signed sufficiency both iffs rest on (was signedRecordsDetermine_of_covered); stronger than either half"
+    }
+   ],
+   "callers_rewritten": {
+    "CascadeMemory/Successor/Research/B069/Records.lean": 4
+   },
+   "why": "signed determination, nonnegative determination and the coefficient condition were three names for one property",
+   "commit": "3a5852c9"
+  },
+  {
+   "family": "E-2c940030e698a813",
+   "class": "equivalence_proof",
+   "decision": "justified-difference",
+   "scope": "conditional: ImageFinite",
+   "why": "the omega-intersection of the splitting iterates is the coarsest stable refinement only for image-finite systems; Counter.omegaApprox_ne_csr is the counterexample in the same file.",
+   "commit": null
+  },
+  {
+   "family": "E-5ef1913066609002",
+   "class": "equivalence_proof",
+   "decision": "merged",
+   "scope": "unconditional",
+   "survivor": {
+    "name": "B069.Records.RecordsDetermineOn",
+    "file": "CascadeMemory/Successor/Research/B069/Records.lean"
+   },
+   "deleted": [
+    {
+     "name": "B069.Records.CoeffCovered",
+     "file": "CascadeMemory/Successor/Research/B069/Records.lean",
+     "kind": "definition"
+    },
+    {
+     "name": "B069.Records.RecordsDetermine",
+     "file": "CascadeMemory/Successor/Research/B069/Records.lean",
+     "kind": "definition"
+    }
+   ],
+   "bridges_deleted": [
+    "B069.Records.recordsDetermineOn_univ"
+   ],
+   "retained": [
+    {
+     "name": "B069.Records.recordsDetermine_iff",
+     "why": "Target 2 itself: the characterization, now stated about the survivor with the coefficient condition written out"
+    },
+    {
+     "name": "B069.Records.covered_iff_decomp",
+     "why": "the coefficient criterion against global decomposability (was coeffCovered_iff_decomp), body written out"
+    }
+   ],
+   "callers_rewritten": {
+    "CascadeMemory/Successor/Research/B069/Records.lean": 9,
+    "CascadeMemory/Successor/Research/B069/Admissible.lean": 5
+   },
+   "why": "determination over nonnegative laws and its inclusion-exclusion criterion are one notion with one theorem; and the global notion is the admissible one at G = Set.univ (recordsDetermineOn_univ), so one definition with the case explicit",
+   "commit": "3a5852c9, 1dfc8113"
+  },
+  {
+   "family": "E-7bd25181103ee457",
+   "class": "equivalence_proof",
+   "decision": "merged",
+   "scope": "unconditional",
+   "survivor": {
+    "name": "CascadeResearch.WarrantedComparison.crossed",
+    "file": "CascadeMemory/Successor/Research/WarrantedComparison.lean"
+   },
+   "deleted": [
+    {
+     "name": "CascadeResearch.CriticWarranted.crossed",
+     "file": "CascadeMemory/Successor/Research/CriticWarranted.lean",
+     "kind": "definition"
+    },
+    {
+     "name": "CascadeResearch.CriticWarranted.sameOutlet",
+     "file": "CascadeMemory/Successor/Research/CriticWarranted.lean",
+     "kind": "definition"
+    },
+    {
+     "name": "CascadeResearch.WarrantedComparison.crossed",
+     "file": "CascadeMemory/Successor/Research/InvestigatorCopy.lean",
+     "kind": "definition"
+    },
+    {
+     "name": "CascadeResearch.WarrantedComparison.reversedOutlet",
+     "file": "CascadeMemory/Successor/Research/InvestigatorCopy.lean",
+     "kind": "definition"
+    }
+   ],
+   "retained": [
+    {
+     "name": "CascadeResearch.CriticWarranted.crossed_eq_reversed",
+     "why": "the critic's Claim 2 (the crossed evidence is the reversed permission set), now about the investigator's own crossed"
+    },
+    {
+     "name": "CascadeResearch.WarrantedComparison.reversedOutlet",
+     "why": "justified difference from crossed: permission relation C and evidence J of one worked example, closed example values in two roles; merging would state crossed_conforms_reversed as WarrantedConformance crossed crossed and erase the example the critic is answering"
+    },
+    {
+     "name": "RR18.XorRecoding.A",
+     "why": "justified difference: closed example value (the antidiagonal of Bool x Bool) in a Mathlib-only file, coinciding with the foundation example value Cascade.Agreement.Separating.anti"
+    },
+    {
+     "name": "Cascade.Agreement.Separating.anti",
+     "why": "justified difference: a closed example value of the foundation separating example; the research example sets coincide with it and are not the same notion"
+    }
+   ],
+   "callers_rewritten": {
+    "CascadeMemory/Successor/Research/CriticWarranted.lean": 1
+   },
+   "why": "the critic's restated copies and the narrowed investigator copy are deleted in favour of WarrantedComparison; crossed, reversedOutlet, XorRecoding.A and the foundation's anti are closed example values that stay",
+   "commit": "3a5852c9"
+  },
+  {
+   "family": "E-854e0346d16136dc",
+   "class": "equivalence_proof",
+   "decision": "merged",
+   "scope": "unconditional",
+   "survivor": {
+    "name": "RR18.HypercubeRecoding.Preserves",
+    "file": "CascadeMemory/Successor/Research/Organized/HypercubeRecoding.lean"
+   },
+   "deleted": [
+    {
+     "name": "RR18.HypercubeRecoding.SignedPerm",
+     "file": "CascadeMemory/Successor/Research/Organized/HypercubeRecoding.lean",
+     "kind": "definition"
+    },
+    {
+     "name": "RR18.HypercubeRecoding.preserves_of_signedPerm",
+     "file": "CascadeMemory/Successor/Research/Organized/HypercubeRecoding.lean",
+     "kind": "theorem"
+    },
+    {
+     "name": "RR18.HypercubeRecoding.signedPerm_of_preserves",
+     "file": "CascadeMemory/Successor/Research/Organized/HypercubeRecoding.lean",
+     "kind": "theorem"
+    }
+   ],
+   "retained": [
+    {
+     "name": "RR18.HypercubeRecoding.preserves_iff_signedPerm",
+     "why": "card s7r528xy: the characterization, about the survivor, carrying both proofs"
+    },
+    {
+     "name": "RR18.HypercubeRecoding.Xor.not_signedPerm",
+     "why": "the XOR witness, stated with the signed-permutation form written out"
+    }
+   ],
+   "callers_rewritten": {
+    "CascadeMemory/Successor/Research/Organized/HypercubeRecoding.lean": 2
+   },
+   "why": "a preserving bijection is a signed coordinate permutation and conversely: one definition, the other side is the theorem",
+   "commit": "3a5852c9"
+  },
+  {
+   "family": "E-8c62d9c445ff8d6d",
+   "class": "equivalence_proof",
+   "decision": "justified-difference",
+   "scope": "conditional: Sorted and consecutive indices",
+   "why": "not an equivalence between these two definitions: the finder matched the unfolded body b i = a j of Sorted.consecutive_meets_iff with the shape of A07.fibre (v x = v' x'); Meets is about closed intervals, fibre about two views onto a coarse presentation.",
+   "commit": null
+  },
+  {
+   "family": "E-910a224f67540152",
+   "class": "equivalence_proof",
+   "decision": "justified-difference",
+   "scope": "conditional: every inside point has an evidence in the class",
+   "why": "IsolatesStated is the condition as first posed, Isolates the corrected one; they agree only when every inside point has an evidence in the class. isolatesStated_not_necessary (X = Unit, empty class) is the counterexample that separates them and is the reason both are stated.",
+   "commit": null
+  },
+  {
+   "family": "E-a0b81f02c84624f1",
+   "class": "equivalence_proof",
+   "decision": "justified-difference",
+   "scope": "conditional: x ≠ 0",
+   "why": "A_noPersp is A with the Persp law deleted; the two differ exactly at bearer 0, where the field reopens (noPersp_field = {0, 1} against reach_eq = {1}). Closed example values of one worked instance.",
+   "commit": null
+  },
+  {
+   "family": "E-c47b76abe83b0f3e",
+   "class": "equivalence_proof",
+   "decision": "justified-difference",
+   "scope": "conditional: Sorted",
+   "why": "covering (a statement about the union) and local no-gap (endpoint equations) are equivalent only relative to Sorted, which is result A4 of the file; off Sorted they differ (two copies of one interval cover and have b 0 ≠ a 1).",
+   "commit": null
+  },
+  {
+   "family": "E-ca005495bf0dbfe5",
+   "class": "equivalence_proof",
+   "decision": "justified-difference",
+   "scope": "conditional: no denoting constants, nonempty family",
+   "why": "UnionDecides and Directed agree only for a nonempty family without denoting constants; the file's boundary cases empty_counterexample and const_counterexample separate them.",
+   "commit": null
+  },
+  {
+   "family": "E-cc688d6abc1ea243",
+   "class": "equivalence_proof",
+   "decision": "justified-difference",
+   "scope": "conditional: UnitInconsistent",
+   "why": "EstablishedGiven v restricts to states in which unit v is faulty and carries the extra parameter v; it equals Established only when the grounds of v are jointly inconsistent (result 5a).",
+   "commit": null
+  },
+  {
+   "family": "E-d838eb646f7377a6",
+   "class": "equivalence_proof",
+   "decision": "justified-difference",
+   "scope": "conditional: IsTiling",
+   "why": "Meets is a relation between intervals of a configuration, Adj a relation between indices; they agree on tilings (result A1) and not on sorted families with gaps (A3: not_resolves_sorted_leftOrder).",
+   "commit": null
+  },
+  {
+   "family": "E-daf837ccff0b0057",
+   "class": "equivalence_proof",
+   "decision": "justified-difference",
+   "scope": "conditional: the configuration is a tiling",
+   "why": "contact is Meets read as an observation of a configuration; it is index adjacency only on tilings (A2), not on the sorted family (A3).",
+   "commit": null
+  },
+  {
+   "family": "E-f16499fc3f8d6271",
+   "class": "equivalence_proof",
+   "decision": "justified-difference",
+   "scope": "conditional: approx (n+1) = approx n",
+   "why": "approx T p n is the n-th stage of an iteration, equal to the coarsest stable refinement only at a stage where the iteration has stopped; s_t_every_stage and s_t_not_bisimilar show no stage reaches it in the counter system.",
+   "commit": null
+  },
+  {
+   "family": "H-15d2f12e20c1cb11",
+   "class": "half_of_iff",
+   "decision": "merged",
+   "survivor": {
+    "name": "CascadeGen9.BookII.reconstructs_iff_mixingClosed",
+    "file": "CascadeMemory/Successor/RECOVERIES/gen9-recovery/historical/gen9-final-lean/CascadeGen9/Books/II/Assembly.lean"
+   },
+   "deleted": [
+    {
+     "name": "CascadeGen9.BookII.reconstructs_of_mixingClosed",
+     "file": "CascadeMemory/Successor/RECOVERIES/gen9-recovery/historical/gen9-final-lean/CascadeGen9/Books/II/Assembly.lean",
+     "kind": "theorem"
+    }
+   ],
+   "why": "the half had the hypotheses of the iff and no other user; its proof is the proof of that direction of the iff",
+   "commit": "6411b862"
+  },
+  {
+   "family": "H-165da39d0b9a2bd8",
+   "class": "half_of_iff",
+   "decision": "merged",
+   "survivor": {
+    "name": "B001.Local.fieldEqQ_class_iff_localAmalg",
+    "file": "CascadeMemory/Successor/Research/B001/LocalAmalg.lean"
+   },
+   "deleted": [
+    {
+     "name": "B001.Local.fieldEqQ_of_localAmalg",
+     "file": "CascadeMemory/Successor/Research/B001/LocalAmalg.lean",
+     "kind": "theorem"
+    }
+   ],
+   "why": "half of T1 folded into T1",
+   "commit": "2c414ae4",
+   "callers_rewritten": {
+    "CascadeMemory/Successor/Research/B001/LocalAmalg.lean": 2
+   }
+  },
+  {
+   "family": "H-17edbd7ff9023be9",
+   "class": "half_of_iff",
+   "decision": "merged",
+   "survivor": {
+    "name": "B069.Records.recordsDetermine_iff",
+    "file": "CascadeMemory/Successor/Research/B069/Records.lean"
+   },
+   "deleted": [
+    {
+     "name": "B069.Records.covered_of_recordsDetermine",
+     "file": "CascadeMemory/Successor/Research/B069/Records.lean",
+     "kind": "theorem"
+    }
+   ],
+   "why": "the parity-measure direction is now the proof of that direction of Target 2",
+   "commit": "3a5852c9",
+   "callers_rewritten": {
+    "CascadeMemory/Successor/Research/B069/Records.lean": 2
+   }
+  },
+  {
+   "family": "H-4f903970fde7157f",
+   "class": "half_of_iff",
+   "decision": "merged",
+   "survivor": {
+    "name": "B029.TargetTrace.translate_eq_iff",
+    "file": "CascadeMemory/Successor/Research/ReplacementTargetTrace.lean"
+   },
+   "deleted": [
+    {
+     "name": "B029.TargetTrace.translate_eq_of_agree",
+     "file": "CascadeMemory/Successor/Research/ReplacementTargetTrace.lean",
+     "kind": "theorem"
+    }
+   ],
+   "why": "a forwarding half ((translate_eq_iff ..).mpr) with no user",
+   "commit": "6411b862"
+  },
+  {
+   "family": "H-8511893bee71ea91",
+   "class": "half_of_iff",
+   "decision": "merged",
+   "survivor": {
+    "name": "B001.Local.isolates_iff_forces",
+    "file": "CascadeMemory/Successor/Research/B001/LocalAmalg.lean"
+   },
+   "deleted": [
+    {
+     "name": "B001.Local.isolates_of_forces",
+     "file": "CascadeMemory/Successor/Research/B001/LocalAmalg.lean",
+     "kind": "theorem"
+    }
+   ],
+   "why": "T6 necessity folded into T6",
+   "commit": "2c414ae4",
+   "callers_rewritten": {
+    "CascadeMemory/Successor/Research/B001/LocalAmalg.lean": 1
+   }
+  },
+  {
+   "family": "H-9d60a5926a75e12d",
+   "class": "half_of_iff",
+   "decision": "merged",
+   "survivor": {
+    "name": "B069.Records.recordsDetermine_iff_signed",
+    "file": "CascadeMemory/Successor/Research/B069/Records.lean"
+   },
+   "deleted": [
+    {
+     "name": "B069.Records.signedRecordsDetermine_iff",
+     "file": "CascadeMemory/Successor/Research/B069/Records.lean",
+     "kind": "theorem"
+    },
+    {
+     "name": "B069.Records.signedRecordsDetermine_of_covered",
+     "file": "CascadeMemory/Successor/Research/B069/Records.lean",
+     "kind": "theorem"
+    }
+   ],
+   "retained": [
+    {
+     "name": "B069.Records.P_eq_of_sameRecords_of_covered",
+     "why": "the statement of the old half with the deleted definitions written out; kept because both recordsDetermine_iff and recordsDetermine_iff_signed are proved from it and it is stronger than a half of either"
+    }
+   ],
+   "why": "after SignedRecordsDetermine and CoeffCovered went, the iff became recordsDetermine_iff_signed and the half became the lemma under it",
+   "commit": "3a5852c9"
+  },
+  {
+   "family": "H-ad2b8e13b792c42f",
+   "class": "half_of_iff",
+   "decision": "merged",
+   "survivor": {
+    "name": "B004.PartitionDecomposition.pairwiseWitnessed_mentionSome_iff_gilmore",
+    "file": "CascadeMemory/Successor/Research/B004/PartitionDecomposition.lean"
+   },
+   "deleted": [
+    {
+     "name": "B004.PartitionDecomposition.pairwiseWitnessed_of_gilmore",
+     "file": "CascadeMemory/Successor/Research/B004/PartitionDecomposition.lean",
+     "kind": "theorem"
+    }
+   ],
+   "why": "T3 <- folded into T3 (gilmore_of_pairwiseWitnessed stays: it needs no finiteness, so it is not a half)",
+   "commit": "2bb658b0",
+   "callers_rewritten": {
+    "CascadeMemory/Successor/Research/B004/PartitionDecomposition.lean": 1
+   }
+  },
+  {
+   "family": "H-be4caba678694be0",
+   "class": "half_of_iff",
+   "decision": "merged",
+   "survivor": {
+    "name": "B050.Remedy.exists_coarsest_iff",
+    "file": "CascadeMemory/Successor/B050/LeastReport.lean"
+   },
+   "deleted": [
+    {
+     "name": "B050.Remedy.exists_coarsest_of_maxSettleableDisjoint",
+     "file": "CascadeMemory/Successor/B050/LeastReport.lean",
+     "kind": "theorem"
+    }
+   ],
+   "why": "<- folded into the iff (the -> direction stays a theorem: it needs neither finiteness nor the singleton hypothesis)",
+   "commit": "2c414ae4",
+   "callers_rewritten": {
+    "CascadeMemory/Successor/B050/LeastReport.lean": 1,
+    "CascadeMemory/Successor/B050/PrintStatements.lean": 1
+   }
+  },
+  {
+   "family": "H-c69e03f65e26e3f6",
+   "class": "half_of_iff",
+   "decision": "merged",
+   "survivor": {
+    "name": "Cascade.Observation.resolves_iff_factor",
+    "file": "Cascade:NATIVE/LEAN/Cascade/Observation.lean"
+   },
+   "deleted": [
+    {
+     "name": "CascadeResearch.CriticWarranted.correspondence_of_resolves",
+     "file": "CascadeMemory/Successor/Research/CriticWarranted.lean",
+     "kind": "theorem"
+    },
+    {
+     "name": "CascadeResearch.CriticWarranted.correspondence_iff_resolves",
+     "file": "CascadeMemory/Successor/Research/CriticWarranted.lean",
+     "kind": "theorem"
+    }
+   ],
+   "why": "both were the adopted resolves_iff_factor (its .mp and its .symm) under research names, with no user; the critic's remark is kept as prose citing the adopted theorem",
+   "commit": "3a5852c9"
+  },
+  {
+   "family": "H-eb11753f4f6ddaa7",
+   "class": "half_of_iff",
+   "decision": "merged",
+   "survivor": {
+    "name": "B069.Records.recordsDetermineOn_iff",
+    "file": "CascadeMemory/Successor/Research/B069/Admissible.lean"
+   },
+   "deleted": [
+    {
+     "name": "B069.Records.decomp_of_recordsDetermineOn",
+     "file": "CascadeMemory/Successor/Research/B069/Admissible.lean",
+     "kind": "theorem"
+    }
+   ],
+   "why": "the converse direction is now the proof of that direction of the characterization (recordsDetermineOn_of_decomp stays: it is in the earlier file and is used there)",
+   "commit": "3a5852c9",
+   "callers_rewritten": {
+    "CascadeMemory/Successor/Research/B069/Admissible.lean": 2
+   }
+  },
+  {
+   "family": "G-7c816d4b741dee51",
+   "class": "special_case",
+   "decision": "merged",
+   "survivor": {
+    "name": "B050.Remedy.maxSettleableDisjoint_of_coarsest",
+    "file": "CascadeMemory/Successor/B050/LeastReport.lean"
+   },
+   "deleted": [
+    {
+     "name": "B050.Remedy.CriticProbe.maxSettleableDisjoint_of_coarsest'",
+     "file": "CascadeMemory/Successor/B050/LiftFactoringProbe.lean",
+     "kind": "theorem"
+    }
+   ],
+   "retained": [
+    {
+     "name": "B050.Remedy.singleton_of_reportSuffices",
+     "why": "the critic's lemma, moved beside the theorem that now uses it"
+    }
+   ],
+   "callers_rewritten": {
+    "CascadeMemory/Successor/B050/LeastReport.lean": 2
+   },
+   "why": "the critic's primed version was the more general one (the singleton hypothesis follows from sufficiency); the theorem is now stated once, without the hypothesis",
+   "commit": "2c414ae4"
+  },
+  {
+   "family": "G-abb7338c353e0cd0",
+   "class": "special_case",
+   "decision": "merged",
+   "survivor": {
+    "name": "PartialClassification.Marginals.marginalAdequate_of_mixClosed",
+    "file": "CascadeMemory/Successor/Research/PartialClassification/Marginals.lean"
+   },
+   "deleted": [],
+   "retained": [
+    {
+     "name": "PartialClassification.WarrantCollapse.adequate_of_unique",
+     "why": "a named corollary used as such (exactlyOne_adequate_bearer); its separate proof is replaced by the general theorem applied to the fact that every one-coordinate set is mix-closed"
+    }
+   ],
+   "why": "the special case is now a consequence of the general theorem, not a second proof",
+   "commit": "6411b862"
+  },
+  {
+   "family": "hand:B069.Records.recordsDetermineOn_univ",
+   "class": "equivalence_proof",
+   "decision": "merged",
+   "scope": "unconditional",
+   "survivor": {
+    "name": "B069.Records.RecordsDetermineOn",
+    "file": "CascadeMemory/Successor/Research/B069/Records.lean"
+   },
+   "deleted": [
+    {
+     "name": "B069.Records.RecordsDetermine",
+     "file": "CascadeMemory/Successor/Research/B069/Records.lean",
+     "kind": "definition"
+    }
+   ],
+   "bridges_deleted": [
+    "B069.Records.recordsDetermineOn_univ"
+   ],
+   "retained": [
+    {
+     "name": "B069.Records.recordsDetermine_iff_decomp",
+     "why": "the global form, a one-line consequence of recordsDetermineOn_iff used by two results"
+    }
+   ],
+   "callers_rewritten": {
+    "CascadeMemory/Successor/Research/B069/Records.lean": 8,
+    "CascadeMemory/Successor/Research/B069/Admissible.lean": 2
+   },
+   "why": "not in the finder (one side is a partial application): the global notion is the admissible one at G = Set.univ",
+   "commit": "1dfc8113"
+  },
+  {
+   "family": "engine_judgment:CascadeResearch.A07.Kernel",
+   "class": "definitional_copy",
+   "decision": "merged",
+   "survivor": {
+    "name": "Cascade.Relational.ker",
+    "file": "Cascade:NATIVE/LEAN/Cascade/Relational.lean"
+   },
+   "deleted": [
+    {
+     "name": "CascadeResearch.A07.Kernel",
+     "file": "CascadeMemory/Successor/COMMISSIONS/B3-A07/attribution/Correspondence.lean",
+     "kind": "definition"
+    }
+   ],
+   "callers_rewritten": {
+    "CascadeMemory/Successor/COMMISSIONS/B3-A07/attribution/Correspondence.lean": 6
+   },
+   "why": "the kernel of a map is adopted as Cascade.Relational.ker; the file already imported it",
+   "commit": "2bb658b0"
+  },
+  {
+   "family": "engine_judgment:B004.PartitionDecomposition.finIssue",
+   "class": "definitional_copy",
+   "decision": "merged",
+   "survivor": {
+    "name": "B005.RestrictionFutures.finSets",
+    "file": "CascadeMemory/Successor/Research/B005/RestrictionFutures.lean"
+   },
+   "deleted": [
+    {
+     "name": "B004.PartitionDecomposition.finIssue",
+     "file": "CascadeMemory/Successor/Research/B004/PartitionDecomposition.lean",
+     "kind": "definition"
+    },
+    {
+     "name": "B004.PartitionDecomposition.isIssue_finIssue",
+     "file": "CascadeMemory/Successor/Research/B004/PartitionDecomposition.lean",
+     "kind": "theorem"
+    }
+   ],
+   "retained": [
+    {
+     "name": "B004.PartitionDecomposition.finSets_overlapUnionClosed, finSets_not_pairwiseWitnessed",
+     "why": "theorems about the one issue, renamed after it"
+    }
+   ],
+   "callers_rewritten": {
+    "CascadeMemory/Successor/Research/B004/PartitionDecomposition.lean": 12
+   },
+   "why": "the issue of finite subsets of ℕ and the proof that it is an issue were declared twice; the more used one (three files) survives and PartitionDecomposition imports it",
+   "commit": "2bb658b0"
+  },
+  {
+   "family": "engine_judgment:B055.DutyDivision.Ewd",
+   "class": "definitional_copy",
+   "decision": "merged",
+   "survivor": {
+    "name": "B055.DutyDivision.Eunk",
+    "file": "CascadeMemory/Successor/Research/DutyDivision.lean"
+   },
+   "deleted": [
+    {
+     "name": "B055.DutyDivision.Ewd",
+     "file": "CascadeMemory/Successor/Research/DutyDivision.lean",
+     "kind": "definition"
+    }
+   ],
+   "callers_rewritten": {
+    "CascadeMemory/Successor/Research/DutyDivision.lean": 2
+   },
+   "why": "\"receipt unknown\" and \"evidence with receipt withdrawn\" are the same evidence of the same worked example, declared twice in one file",
+   "commit": "6411b862"
+  },
+  {
+   "family": "engine_judgment:Organization.ElementField.Indispensable.LicX",
+   "class": "definitional_copy",
+   "decision": "merged",
+   "survivor": {
+    "name": "Organization.ElementField.LicX",
+    "file": "CascadeMemory/Successor/Research/A004/ElementField.lean"
+   },
+   "deleted": [
+    {
+     "name": "Organization.ElementField.Integrated.LicX",
+     "file": "CascadeMemory/Successor/Research/A004/ElementField.lean",
+     "kind": "abbrev"
+    },
+    {
+     "name": "Organization.ElementField.Indispensable.LicX",
+     "file": "CascadeMemory/Successor/Research/A004/ElementField.lean",
+     "kind": "abbrev"
+    }
+   ],
+   "why": "the licence x ≠ 3 of the two released instances was declared once in each instance namespace of one file; declared once above both",
+   "commit": "2c414ae4"
+  },
+  {
+   "family": "engine_judgment:Organization.ElementField.Indispensable.agrees_with_release",
+   "class": "duplicate_statement",
+   "decision": "merged",
+   "survivor": {
+    "name": "Organization.Indispensable.landing_determined",
+    "file": "Cascade:NATIVE/LEAN/Organization/Indispensable.lean"
+   },
+   "deleted": [
+    {
+     "name": "Organization.ElementField.Indispensable.agrees_with_release",
+     "file": "CascadeMemory/Successor/Research/A004/ElementField.lean",
+     "kind": "theorem"
+    }
+   ],
+   "retained": [
+    {
+     "name": "(example in Research/A004/ElementField.lean)",
+     "why": "the recomputation through the formula, as an unnamed proof of the adopted statement"
+    }
+   ],
+   "why": "the adopted statement under a research name; the alternative proof stays as an example",
+   "commit": "2c414ae4"
+  },
+  {
+   "family": "engine_judgment:diverged versions (InvestigatorCopy, StateObservation_revision1, DivisionBridge)",
+   "class": "diverged_versions",
+   "decision": "merged",
+   "why": "see the per-family entries: InvestigatorCopy.lean deleted (strict subset of WarrantedComparison.lean); StateObservation_revision1.lean now imports revision 2 and holds law_must_couple, readout_complete, resolves_graph, accounts_agree_iff_resolves, Hysteresis.no_present_readout, the Decidable (Edged t) instance, allMid_decider_fixes_every_stage, record_not_resolves, history_resolves; where the two declared one name differently revision 2 stands (gerrymander with the sharper conclusion; low_warrants_on, mid_underdetermined, determined_iff_edged in the withReading / restrict spelling; withRecord gone with its one use; resolves_old_iff, resolves_of_old, on_off_not_distinguished, beginning_free are revision 2's resolves_channel_iff, resolves_of_channel, sensor_not_distinguishes, beginning_independent); DivisionBridge.lean imports DutyDivision.lean and keeps only Duty.DivisionBridge.",
+   "commit": "3a5852c9, 6396222e"
+  },
+  {
+   "family": "engine_judgment:closed example values",
+   "class": "definitional_copy",
+   "decision": "justified-difference",
+   "why": "small closed example values that coincide with an example value elsewhere and name different things: B050 CriticProbe.π and R0; Additivity.Report, Photo, CX, World3, Cc, cc; ElementField.Indispensable.R₁ and R₂ (records of two coordinates of one rectangular example); WarrantedComparison.sameOutlet and crossed against the foundation Separating.diag / anti; XorRecoding.A; B3A09 rObs; Pooling.Through.Ein; TargetTrace.Witness.τ' against σ' (the second members of two separate witness pairs) and Witness.σ, τ, Cfg against B3-A13 TwoRoles; Marginals.Witness.Γ₂",
+   "commit": null
+  },
+  {
+   "family": "S-9df5eb615cb4a5e4",
+   "class": "duplicate_statement",
+   "decision": "blocked",
+   "why": "blocked: owner of COMMISSIONS/B3-A01/state/critic/CriticProbe.lean. Critic.fine_grain_resolves there restates Hysteresis.relay_grain_resolves of the file it imports (mine); the copy to delete is the critic's. Appeared after the first rescan.",
+   "commit": null
+  }
+ ]
+}

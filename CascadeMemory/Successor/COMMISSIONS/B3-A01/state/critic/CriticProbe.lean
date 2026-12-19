@@ -1,0 +1,72 @@
+import Cascade.Observation
+import Cascade.Supply
+import Cascade.Assembly
+import Mathlib.Tactic.FinCases
+import COMMISSIONS.«B3-A01».state.StateObservation
+
+open BookIII.Research.StateObservation (Distinguishes)
+open BookIII.Research.StateObservation.History (allMid stateAt)
+open BookIII.Research.StateObservation.Hysteresis (Heat Temp Γ')
+open BookIII.Research.StateObservation.Hysteresis.Heat (off on)
+open BookIII.Research.StateObservation.Hysteresis.Temp (mid)
+
+
+set_option autoImplicit false
+namespace Critic
+open Cascade Cascade.Answer Cascade.Family Cascade.Observation
+variable {M S O : Type}
+
+-- The definitions under review (`Distinguishes`, the thermostat's `Heat`, `Temp`, `Γ'`) are imported from
+-- the file under review; this probe first carried verbatim copies of them.
+
+/-! (1) The bridge's right-hand side is a one-line unfolding: no readout, no σ, no quantification over observations.
+(The file under review states this as `resolves_iff_complete_distinguishes`.) -/
+
+/-! (2) Every expansion is a readout of the expanded situation (σ = Prod.snd, family Γ' itself),
+for every observation of the old situation.  The account difference is a choice of what counts as `M`.
+(The file under review states this as `expansion_is_readout`.) -/
+
+/-! (3) Thermostat at a finer Books I–II grain: the relay contact is an attribute of a part.  With the relay's
+attribute counted in the Books I–II situation (M := Temp × Relay), the state is a readout and complete
+observation resolves it: the accounts agree on the very same family.  The file under review states this as
+`Hysteresis.relay_grain_resolves`. -/
+
+/-- State-blind premises (laws that do not read the state coordinate) never decide the state at `mid`:
+an extensional non-circularity criterion that the gerrymander does not defeat. -/
+theorem stateBlind_never_decides_mid (L : Temp → Prop) :
+    ¬ ∃ a, Field.Determined (restrict Γ' (fun p => p.1 = mid ∧ L p.1)) Prod.snd a := by
+  rintro ⟨a, ⟨⟨x, h⟩, ⟨_, rfl, hL⟩⟩, hall⟩
+  have h1 := hall (mid, on) ⟨rfl, rfl, hL⟩
+  have h2 := hall (mid, off) ⟨rfl, rfl, hL⟩
+  exact absurd (h1.trans h2.symm) (by decide)
+
+/-! (4) `gerrymander`'s conclusion is `p.2 ≠ s₂`, not "decides s₁": with a third state it leaves s₁ open. -/
+inductive Three | a | b | c deriving DecidableEq
+def Γ3 : Set (Bool × Three) := Set.univ
+theorem gerrymander_not_deciding :
+    let L : Bool × Three → Prop := fun p => ¬ (id p.1 = true ∧ p.2 = Three.b)
+    ¬ ∀ p ∈ restrict Γ3 L, id p.1 = true → p.2 = Three.a := by
+  intro L h
+  exact absurd (h (true, Three.c) ⟨trivial, by simp [L]⟩ rfl) (by decide)
+
+/-! (5) History: the theorem the docstring wants.  On an all-band record any premise on cases that decides
+the stage-2 state must separate the two beginnings (it reads the beginning). -/
+theorem decider_reads_beginning (L : (Fin 3 → Temp) × Heat → Prop)
+    (hd : ∃ a, Field.Determined (restrict (restrict Set.univ (fun c => c.1 = allMid)) L)
+      (fun c => stateAt c.1 c.2 2) a) :
+    ¬ (L (allMid, on) ↔ L (allMid, off)) := by
+  rintro hiff
+  obtain ⟨a, ⟨⟨c, ⟨⟨_, hc⟩, hL⟩⟩, hall⟩⟩ := hd
+  obtain ⟨t, h⟩ := c
+  simp only at hc; subst hc
+  have hon : L (allMid, on) := by cases h <;> simp_all
+  have h1 := hall (allMid, on) ⟨⟨trivial, rfl⟩, hon⟩
+  have h2 := hall (allMid, off) ⟨⟨trivial, rfl⟩, hiff.1 hon⟩
+  exact absurd (h1.trans h2.symm) (by decide)
+
+/-- The file's `allMid_decider_fixes_every_stage` is satisfied by the stage-2 decider itself: deciding the stage-2
+state *is* fixing the heater at an occasion (stage 2).  Its gloss adds nothing unless the occasion is another one. -/
+example (t : Fin 3 → Temp) (h h' : Heat) (h2 : stateAt t h 2 = stateAt t h' 2) :
+    ∃ i : Fin 3, stateAt t h i = stateAt t h' i := ⟨2, h2⟩
+
+end Critic

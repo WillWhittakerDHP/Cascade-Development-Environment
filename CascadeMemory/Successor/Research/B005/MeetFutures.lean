@@ -1,0 +1,320 @@
+import Research.B005.RestrictionFutures
+import Research.B005.WithdrawalSurvival
+import CascadeMemory.Corpus.Withdrawal.Core
+import CascadeMemory.Corpus.Withdrawal.Exclusion
+import CascadeMemory.Corpus.Withdrawal.Infinite
+
+open Corpus.Withdrawal (Compact IsGround Grounds MinComplete minComplete_of_finite minComplete_of_compact
+  infSets isUpperSet_infSets not_isGround_infSets grounds_infSets)
+
+
+/-!
+# B005 — one theorem behind restriction futures and withdrawal futures
+
+Research Lean (not adopted), commission B005, participant formalizer-4, against Cascade 1.0.1
+(build 1.0.1+lean4.36.0).  Imports `Research/B005/RestrictionFutures.lean` (formalizer-1) and
+`Research/B005/WithdrawalSurvival.lean` (copied unchanged from commit d8c33d4a), both unchanged.
+
+On the powerset of a type `α`, take a family `U : Set (Set α)` and the operations "meet with `E`".
+
+New notions (the release lacks them):
+* `MeetFut U Γ Γ'` : every meet leaves `Γ`, `Γ'` both in `U` or both outside;
+* `IsMaxOut U M` : `M ∉ U` and every proper superset of `M` is in `U` (for the duality, G5).
+
+The minimal elements and completeness are the maintained subject's (`CascadeMemory/Corpus/Withdrawal`),
+which grew out of this file: `IsGround U S` (`S ∈ U` and no proper subset of `S` is in `U`),
+`Grounds U Γ` (the minimal elements of `U` lying inside `Γ`), `MinComplete U Γ` (every member of `U`
+inside `Γ` contains a minimal element), `Compact U` (every member of `U` contains a finite member),
+`minComplete_of_finite`, `minComplete_of_compact`, `infSets`, `not_isGround_infSets`,
+`grounds_infSets`.  This file first declared its own copies of them (`IsMinU`, `Min`, …).
+
+* G1 `le_meetFut`, `MeetFut.mem`, `MeetFut.meet`: coarsest meet-stable, membership-preserving relation.
+* G2 `min_eq_of_meetFut`: no hypothesis on `U`.
+* G3 `meetFut_iff_min_eq` (upward closed, both min-complete); sufficient conditions are the
+  Corpus's `minComplete_of_finite`, `minComplete_of_compact`; `upper_needed` and `infSets_counterexample`.
+* G4 `min_inter`.
+* G5 (duality) `mem_iff_forall_maxOut`, `not_mem_iff_forall_min`, `min_eq_iff_maxOut_eq`.
+* I1 (restriction) and I2 (withdrawal): the earlier theorems as corollaries.
+-/
+
+namespace B005.MeetFutures
+
+section General
+
+variable {α : Type}
+
+/-! ## Definitions -/
+
+/-- `Γ` and `Γ'` have the same meet-future for `U`. -/
+def MeetFut (U : Set (Set α)) (Γ Γ' : Set α) : Prop := ∀ E : Set α, (Γ ∩ E ∈ U ↔ Γ' ∩ E ∈ U)
+
+/-- `IsGround` agrees with Mathlib's `Minimal`. -/
+theorem isGround_iff_minimal (U : Set (Set α)) (S : Set α) :
+    IsGround U S ↔ Minimal (· ∈ U) S := by
+  constructor
+  · rintro ⟨hS, hmin⟩
+    refine ⟨hS, fun T hT hTS => ?_⟩
+    by_contra hST
+    exact hmin T (Set.ssubset_iff_subset_ne.2 ⟨hTS, fun e => hST (e ▸ subset_rfl)⟩) hT
+  · rintro ⟨hS, hmin⟩
+    exact ⟨hS, fun T hT hTU => hT.2 (hmin hTU hT.1)⟩
+
+/-! ## G1. Coarsest meet-stable, membership-preserving equivalence (any `U`) -/
+
+theorem meetFut_equivalence (U : Set (Set α)) : Equivalence (MeetFut U) :=
+  ⟨fun _ _ => Iff.rfl, fun h E => (h E).symm, fun h h' E => (h E).trans (h' E)⟩
+
+/-- **G1(a).** Meet-future equivalent sets agree on membership. -/
+theorem MeetFut.mem {U : Set (Set α)} {Γ Γ' : Set α} (h : MeetFut U Γ Γ') : Γ ∈ U ↔ Γ' ∈ U := by
+  simpa using h Set.univ
+
+/-- **G1(b).** Meet-future equivalence is stable under every meet. -/
+theorem MeetFut.meet {U : Set (Set α)} {Γ Γ' : Set α} (h : MeetFut U Γ Γ') (E : Set α) :
+    MeetFut U (Γ ∩ E) (Γ' ∩ E) := by
+  intro F
+  simpa only [Set.inter_assoc] using h (E ∩ F)
+
+/-- **G1, coarsest.** Every relation that preserves membership in `U` and is stable under meets is
+contained in `MeetFut U`.  No hypothesis on `U`. -/
+theorem le_meetFut {U : Set (Set α)} {R : Set α → Set α → Prop}
+    (ha : ∀ Γ Γ', R Γ Γ' → (Γ ∈ U ↔ Γ' ∈ U))
+    (hb : ∀ Γ Γ' E, R Γ Γ' → R (Γ ∩ E) (Γ' ∩ E)) :
+    ∀ Γ Γ', R Γ Γ' → MeetFut U Γ Γ' :=
+  fun _ _ h E => ha _ _ (hb _ _ E h)
+
+/-- **G1, together.** `MeetFut U` is the largest relation that preserves membership and is
+meet-stable: a relation has both properties iff it is contained in `MeetFut U`. -/
+theorem meetFut_greatest (U : Set (Set α)) (R : Set α → Set α → Prop) :
+    ((∀ Γ Γ', R Γ Γ' → (Γ ∈ U ↔ Γ' ∈ U)) ∧ (∀ Γ Γ' E, R Γ Γ' → R (Γ ∩ E) (Γ' ∩ E))) →
+      ∀ Γ Γ', R Γ Γ' → MeetFut U Γ Γ' :=
+  fun ⟨ha, hb⟩ => le_meetFut ha hb
+
+/-! ## G4. Meets act on `Grounds` by keeping what lies inside -/
+
+/-- **G4.** No hypothesis on `U`. -/
+theorem min_inter (U : Set (Set α)) (Γ E : Set α) : Grounds U (Γ ∩ E) = Grounds U Γ ∩ {S | S ⊆ E} := by
+  ext S
+  simp only [Grounds, Set.mem_inter_iff, Set.mem_ofPred_eq, Set.subset_inter_iff]
+  tauto
+
+/-! ## G2. Meet-futures determine `Grounds` (no hypothesis on `U`) -/
+
+theorem min_subset_of_meetFut {U : Set (Set α)} {Γ Γ' : Set α} (h : MeetFut U Γ Γ') :
+    Grounds U Γ ⊆ Grounds U Γ' := by
+  rintro S ⟨hSΓ, hS⟩
+  refine ⟨?_, hS⟩
+  have h1 : Γ' ∩ S ∈ U := (h S).1 (by rw [Set.inter_eq_right.2 hSΓ]; exact hS.1)
+  by_contra hsub
+  exact hS.2 _ ⟨Set.inter_subset_right, fun h => hsub (h.trans Set.inter_subset_left)⟩ h1
+
+/-- **G2.** Meet-future equivalent sets have the same minimal elements of `U` inside them.
+No hypothesis at all on `U` (not even upward closure). -/
+theorem min_eq_of_meetFut {U : Set (Set α)} {Γ Γ' : Set α} (h : MeetFut U Γ Γ') :
+    Grounds U Γ = Grounds U Γ' :=
+  Set.Subset.antisymm (min_subset_of_meetFut h)
+    (min_subset_of_meetFut ((meetFut_equivalence U).symm h))
+
+/-! ## G3. The converse -/
+
+theorem meetFut_half {U : Set (Set α)} (hup : IsUpperSet U) {Γ Γ' : Set α}
+    (hc : MinComplete U Γ) (h : Grounds U Γ ⊆ Grounds U Γ') (E : Set α) : Γ ∩ E ∈ U → Γ' ∩ E ∈ U := by
+  intro hE
+  obtain ⟨S, hS, hmin⟩ := hc _ Set.inter_subset_left hE
+  have hS' : S ∈ Grounds U Γ' := h ⟨hS.trans Set.inter_subset_left, hmin⟩
+  exact hup (Set.subset_inter hS'.1 (hS.trans Set.inter_subset_right)) hmin.1
+
+/-- **G3.** For an upward-closed `U`, and sets in which every member of `U` contains a minimal one,
+meet-future equivalence is equality of `Grounds`. -/
+theorem meetFut_iff_min_eq {U : Set (Set α)} (hup : IsUpperSet U) {Γ Γ' : Set α}
+    (hc : MinComplete U Γ) (hc' : MinComplete U Γ') :
+    MeetFut U Γ Γ' ↔ Grounds U Γ = Grounds U Γ' :=
+  ⟨min_eq_of_meetFut, fun h E =>
+    ⟨meetFut_half hup hc h.subset E, meetFut_half hup hc' h.symm.subset E⟩⟩
+
+theorem meetFut_iff_min_eq_of_finite {U : Set (Set α)} (hup : IsUpperSet U) {Γ Γ' : Set α}
+    (hΓ : Γ.Finite) (hΓ' : Γ'.Finite) : MeetFut U Γ Γ' ↔ Grounds U Γ = Grounds U Γ' :=
+  meetFut_iff_min_eq hup (minComplete_of_finite U hΓ) (minComplete_of_finite U hΓ')
+
+theorem meetFut_iff_min_eq_of_compact {U : Set (Set α)} (hup : IsUpperSet U) (hU : Compact U)
+    (Γ Γ' : Set α) : MeetFut U Γ Γ' ↔ Grounds U Γ = Grounds U Γ' :=
+  meetFut_iff_min_eq hup (minComplete_of_compact hU Γ) (minComplete_of_compact hU Γ')
+
+/-- General shape of every finiteness counterexample: if `U` has no minimal element inside `Γ` or
+`Γ'`, and `Γ ∈ U`, `Γ' ∉ U`, then `Grounds` agrees but `MeetFut` fails. -/
+theorem min_eq_not_meetFut_of_noMin {U : Set (Set α)} {Γ Γ' : Set α}
+    (h₁ : Grounds U Γ = ∅) (h₂ : Grounds U Γ' = ∅) (hΓ : Γ ∈ U) (hΓ' : Γ' ∉ U) :
+    Grounds U Γ = Grounds U Γ' ∧ ¬ MeetFut U Γ Γ' :=
+  ⟨h₁.trans h₂.symm, fun h => hΓ' (h.mem.1 hΓ)⟩
+
+end General
+
+/-! ### Boundary cases for G3 -/
+
+/-- **G3, the converse needs min-completeness.** For the upward-closed family of infinite subsets of
+`ℕ`, `univ` and `∅` have the same (empty) `Grounds` but different futures; `∅` is finite, so one finite
+side does not suffice. -/
+theorem infSets_counterexample :
+    IsUpperSet infSets ∧ Grounds infSets Set.univ = Grounds infSets ∅ ∧ (∅ : Set ℕ).Finite ∧
+      ¬ MeetFut infSets Set.univ ∅ := by
+  obtain ⟨h1, h2⟩ := min_eq_not_meetFut_of_noMin (grounds_infSets Set.univ) (grounds_infSets ∅)
+    (show (Set.univ : Set ℕ) ∈ infSets from Set.infinite_univ)
+    (show (∅ : Set ℕ) ∉ infSets from fun h => h Set.finite_empty)
+  exact ⟨isUpperSet_infSets, h1, Set.finite_empty, h2⟩
+
+/-- **G3, the converse needs upward closure** (even for finite sets): `U = {{true}}` on `Bool`.
+`{true}` and `univ` have the same `Grounds` (namely `{{true}}`) but `univ ∉ U`. -/
+theorem upper_needed :
+    ¬ IsUpperSet ({{true}} : Set (Set Bool)) ∧
+    Grounds ({{true}} : Set (Set Bool)) {true} = Grounds {{true}} Set.univ ∧
+      ¬ MeetFut ({{true}} : Set (Set Bool)) {true} Set.univ := by
+  have huniv : (Set.univ : Set Bool) ≠ {true} := fun h => by
+    have : false ∈ ({true} : Set Bool) := h ▸ Set.mem_univ false
+    simp at this
+  refine ⟨fun h => huniv (h (Set.subset_univ {true}) rfl), ?_, fun h => ?_⟩
+  · ext S
+    simp only [Grounds, Set.mem_ofPred_eq, Set.subset_univ, true_and]
+    constructor
+    · exact fun h => h.2
+    · intro h; exact ⟨(Set.mem_singleton_iff.1 h.1).le, h⟩
+  · have := (h.mem).1 rfl
+    exact huniv this
+
+/-! ## G5. Duality on a finite carrier: minimal members versus maximal non-members -/
+
+section Duality
+
+variable {α : Type}
+
+/-- `M` is a maximal non-member of `U`. -/
+def IsMaxOut (U : Set (Set α)) (M : Set α) : Prop := M ∉ U ∧ ∀ T, M ⊂ T → T ∈ U
+
+theorem exists_maxOut_ge [Finite α] (U : Set (Set α)) {T : Set α} (hT : T ∉ U) :
+    ∃ M, T ⊆ M ∧ IsMaxOut U M := by
+  obtain ⟨M, ⟨hTM, hMU⟩, hmax⟩ :=
+    (wellFounded_gt (α := Set α)).has_min {M | T ⊆ M ∧ M ∉ U} ⟨T, subset_rfl, hT⟩
+  refine ⟨M, hTM, hMU, fun V hV => ?_⟩
+  by_contra hVU
+  exact hmax V ⟨hTM.trans hV.subset, hVU⟩ hV
+
+/-- **G5(a).** On a finite carrier, an upward-closed `U` is determined by its minimal elements:
+`T ∈ U` iff `T` contains one. -/
+theorem mem_iff_exists_min [Finite α] {U : Set (Set α)} (hup : IsUpperSet U) (T : Set α) :
+    T ∈ U ↔ ∃ S, IsGround U S ∧ S ⊆ T :=
+  ⟨fun hT => let ⟨S, hS, hm⟩ := Corpus.Withdrawal.exists_ground_of_finite U (Set.toFinite T) hT; ⟨S, hm, hS⟩,
+   fun ⟨_, hS, hST⟩ => hup hST hS.1⟩
+
+/-- **G5(b).** … and by its maximal non-members: `T ∈ U` iff `T` lies in no maximal non-member,
+i.e. `T` meets the complement of every maximal non-member (blocker/transversal form). -/
+theorem mem_iff_forall_maxOut [Finite α] {U : Set (Set α)} (hup : IsUpperSet U) (T : Set α) :
+    T ∈ U ↔ ∀ M, IsMaxOut U M → (T ∩ Mᶜ).Nonempty := by
+  constructor
+  · intro hT M hM
+    by_contra hne
+    apply hM.1
+    refine hup (fun x hx => ?_) hT
+    by_contra hxM
+    exact hne ⟨x, hx, hxM⟩
+  · intro h
+    by_contra hT
+    obtain ⟨M, hTM, hM⟩ := exists_maxOut_ge U hT
+    obtain ⟨x, hx, hxM⟩ := h M hM
+    exact hxM (hTM hx)
+
+/-- **G5(c).** Dually, `T ∉ U` iff `T` contains no minimal element of `U`. -/
+theorem not_mem_iff_forall_min [Finite α] {U : Set (Set α)} (hup : IsUpperSet U) (T : Set α) :
+    T ∉ U ↔ ∀ S, IsGround U S → ¬ S ⊆ T := by
+  rw [mem_iff_exists_min hup]; push Not; rfl
+
+/-- **G5, duality.** On a finite carrier, two upward-closed families have the same minimal elements
+iff they are equal iff they have the same maximal non-members. -/
+theorem min_eq_iff_maxOut_eq [Finite α] {U V : Set (Set α)} (hU : IsUpperSet U)
+    (hV : IsUpperSet V) :
+    ((∀ S, IsGround U S ↔ IsGround V S) ↔ U = V) ∧ ((∀ M, IsMaxOut U M ↔ IsMaxOut V M) ↔ U = V) := by
+  refine ⟨⟨fun h => ?_, fun h => h ▸ fun _ => Iff.rfl⟩,
+    ⟨fun h => ?_, fun h => h ▸ fun _ => Iff.rfl⟩⟩
+  · ext T; rw [mem_iff_exists_min hU, mem_iff_exists_min hV]
+    exact exists_congr fun S => by rw [h S]
+  · ext T; rw [mem_iff_forall_maxOut hU, mem_iff_forall_maxOut hV]
+    exact forall_congr' fun M => by rw [h M]
+
+end Duality
+
+/-! ## I1. Restriction futures (B005.RestrictionFutures, on B004) -/
+
+namespace Restriction
+
+open Inquiry.Resolution B004.OverlapResolution B005.RestrictionFutures
+
+variable {W : Type}
+
+/-- A downward-closed issue has an upward-closed complement. -/
+theorem isUpperSet_compl {I : Issue W} (hdown : ∀ s t, t ⊆ s → s ∈ I → t ∈ I) :
+    IsUpperSet (Iᶜ : Set (Set W)) :=
+  fun _ _ hab ha hb => ha (hdown _ _ hab hb)
+
+/-- **I1.** Restriction futures are meet-futures of the complement (any `I`). -/
+theorem rfut_iff_meetFut (I : Issue W) (Γ Γ' : Set W) : RFut I Γ Γ' ↔ MeetFut Iᶜ Γ Γ' :=
+  forall_congr' fun _ => not_iff_not.symm
+
+/-- **I1.** Obstructions of `I` are exactly the minimal elements of `Iᶜ` (any `I`). -/
+theorem isObstruction_iff_isGround (I : Issue W) (S : Set W) :
+    IsObstruction I S ↔ IsGround Iᶜ S := by
+  simp only [IsObstruction, IsGround, Set.mem_compl_iff, not_not]
+
+theorem Obs_eq_grounds (I : Issue W) (Γ : Set W) : Obs I Γ = Grounds Iᶜ Γ := by
+  ext S; simp only [Obs, Grounds, Set.mem_ofPred_eq, isObstruction_iff_isGround]
+
+theorem obsComplete_iff (I : Issue W) (Γ : Set W) : ObsComplete I Γ ↔ MinComplete Iᶜ Γ := by
+  simp only [ObsComplete, MinComplete, isObstruction_iff_isGround, Set.mem_compl_iff]
+
+theorem finitary_iff (I : Issue W) : Finitary I ↔ Compact Iᶜ := by
+  simp only [Finitary, Compact, Set.mem_compl_iff]
+
+
+/-- `finIssue` is the complement of `infSets`. -/
+theorem finIssue_compl : (finIssue : Set (Set ℕ))ᶜ = infSets := by
+  ext s; simp [finIssue, infSets]
+
+
+end Restriction
+
+/-! ## I2. Withdrawal futures (B005.WithdrawalSurvival, on the release's `Cascade.Support`) -/
+
+namespace Withdrawal
+
+open Cascade.Support B005.WithdrawalSurvival
+
+variable {M A P : Type} {base : Set M} {prem : P → M → Prop} {q : M → A} {X : Set A}
+
+
+/-- **I2.** Withdrawal futures are meet-futures: `C \ Y = C ∩ Yᶜ`, and every `E` is `(Eᶜ)ᶜ`. -/
+theorem futureEquiv_iff_meetFut (C₁ C₂ : Set P) :
+    FutureEquiv base prem q X C₁ C₂ ↔ MeetFut (Corpus.Withdrawal.Excluding base prem q X) C₁ C₂ := by
+  constructor
+  · intro h E
+    have := h Eᶜ
+    rwa [Set.sdiff_eq, Set.sdiff_eq, compl_compl] at this
+  · intro h Y
+    rw [Set.sdiff_eq, Set.sdiff_eq]
+    exact h Yᶜ
+
+/-- **I2, general (no finiteness of the catalogues).** Under min-completeness (every excluding
+subcatalogue contains a support), withdrawal futures are equality of supports. -/
+theorem futureEquiv_iff_supports_of_minComplete {C₁ C₂ : Set P}
+    (h₁ : MinComplete (Corpus.Withdrawal.Excluding base prem q X) C₁) (h₂ : MinComplete (Corpus.Withdrawal.Excluding base prem q X) C₂) :
+    FutureEquiv base prem q X C₁ C₂ ↔
+      ∀ S, IsSupport base prem q X C₁ S ↔ IsSupport base prem q X C₂ S := by
+  rw [futureEquiv_iff_meetFut, meetFut_iff_min_eq Corpus.Withdrawal.isUpperSet_excluding h₁ h₂, Set.ext_iff]
+  rfl
+
+
+/-- `Corpus.Withdrawal.isSupport_sdiff_iff` as an instance of G4.  (The release's supports within `C`
+are `Grounds` of the excluding catalogues, `Corpus.Withdrawal.grounds_excluding_iff`.) -/
+theorem isSupport_withdraw_iff' {C Y S : Set P} :
+    IsSupport base prem q X (C \ Y) S ↔ IsSupport base prem q X C S ∧ S ⊆ Yᶜ := by
+  rw [← Corpus.Withdrawal.grounds_excluding_iff, Set.sdiff_eq, min_inter]; rfl
+
+
+end Withdrawal
+
+end B005.MeetFutures

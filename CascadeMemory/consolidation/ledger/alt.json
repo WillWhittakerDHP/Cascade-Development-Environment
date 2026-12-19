@@ -1,0 +1,1972 @@
+{
+ "schema": "CASCADE-CONSOLIDATION-LEDGER-HAND-1",
+ "engineer": "engineer-11",
+ "note": "Second versions of files (CE-36 closing pass). population.workspaces.json and alternates.json are not edited: their `successor` paths for the thirteen version files are now as each entry's `version_file` says (`now: null` = deleted, nothing of its own).",
+ "entries": [
+  {
+   "family": "alt:A009/FreeAccess (workspace formal-a009-parity)",
+   "class": "second_version_of_file",
+   "decision": "merged",
+   "scope": "unconditional",
+   "survivor": {
+    "name": "A009.FreeAccess.*",
+    "file": "CascadeMemory/Successor/A009/FreeAccess.lean"
+   },
+   "deleted": [
+    {
+     "name": "A009.FreeAccess.settlesAt_full_cell",
+     "file": "CascadeMemory/Successor/A009/FreeAccess__ws_formal_a009_parity.lean",
+     "kind": "theorem"
+    },
+    {
+     "name": "A009.FreeAccess.settleable_readAll",
+     "file": "CascadeMemory/Successor/A009/FreeAccess__ws_formal_a009_parity.lean",
+     "kind": "theorem"
+    },
+    {
+     "name": "A009.FreeAccess.settleable_of_pointSettleable",
+     "file": "CascadeMemory/Successor/A009/FreeAccess__ws_formal_a009_parity.lean",
+     "kind": "theorem"
+    },
+    {
+     "name": "A009.FreeAccess.pointSettleable_iff_settleable_card",
+     "file": "CascadeMemory/Successor/A009/FreeAccess__ws_formal_a009_parity.lean",
+     "kind": "theorem"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {},
+   "version_file": {
+    "was": "CascadeMemory/Successor/A009/FreeAccess__ws_formal_a009_parity.lean",
+    "now": null
+   },
+   "why": "All four declarations are earlier forms of the main file's: settlesAt_full_cell and settleable_readAll are the same statements proved by structural recursion instead of induction; settleable_of_pointSettleable and pointSettleable_iff_settleable_card (main: pointSettleable_iff_settleable_of_card_le) carry an unused [DecidableEq ι]. Nothing of its own; file deleted.",
+   "commit": "61b346a012710af1543049e3b377e78efb621730"
+  },
+  {
+   "family": "alt:A009/Parity (workspace formal-a009-parity)",
+   "class": "second_version_of_file",
+   "decision": "merged",
+   "scope": "unconditional",
+   "survivor": {
+    "name": "A009.Parity.*",
+    "file": "CascadeMemory/Successor/A009/Parity.lean"
+   },
+   "deleted": [
+    {
+     "name": "A009.Parity.live",
+     "file": "CascadeMemory/Successor/A009/Parity__ws_formal_a009_parity.lean",
+     "kind": "definition"
+    },
+    {
+     "name": "A009.Parity.sw",
+     "file": "CascadeMemory/Successor/A009/Parity__ws_formal_a009_parity.lean",
+     "kind": "definition"
+    },
+    {
+     "name": "A009.Parity.psum",
+     "file": "CascadeMemory/Successor/A009/Parity__ws_formal_a009_parity.lean",
+     "kind": "definition"
+    },
+    {
+     "name": "A009.Parity.par",
+     "file": "CascadeMemory/Successor/A009/Parity__ws_formal_a009_parity.lean",
+     "kind": "definition"
+    },
+    {
+     "name": "A009.Parity.R",
+     "file": "CascadeMemory/Successor/A009/Parity__ws_formal_a009_parity.lean",
+     "kind": "definition"
+    },
+    {
+     "name": "A009.Parity.mem_live",
+     "file": "CascadeMemory/Successor/A009/Parity__ws_formal_a009_parity.lean",
+     "kind": "theorem"
+    },
+    {
+     "name": "A009.Parity.mem_cell",
+     "file": "CascadeMemory/Successor/A009/Parity__ws_formal_a009_parity.lean",
+     "kind": "theorem"
+    },
+    {
+     "name": "A009.Parity.cell_live_of_mem",
+     "file": "CascadeMemory/Successor/A009/Parity__ws_formal_a009_parity.lean",
+     "kind": "theorem"
+    },
+    {
+     "name": "A009.Parity.cell_live_of_not_mem",
+     "file": "CascadeMemory/Successor/A009/Parity__ws_formal_a009_parity.lean",
+     "kind": "theorem"
+    },
+    {
+     "name": "A009.Parity.cell_live_of_not_mem_ne",
+     "file": "CascadeMemory/Successor/A009/Parity__ws_formal_a009_parity.lean",
+     "kind": "theorem"
+    },
+    {
+     "name": "A009.Parity.psum_update",
+     "file": "CascadeMemory/Successor/A009/Parity__ws_formal_a009_parity.lean",
+     "kind": "theorem"
+    },
+    {
+     "name": "A009.Parity.parity_flip",
+     "file": "CascadeMemory/Successor/A009/Parity__ws_formal_a009_parity.lean",
+     "kind": "theorem"
+    },
+    {
+     "name": "A009.Parity.not_warranted",
+     "file": "CascadeMemory/Successor/A009/Parity__ws_formal_a009_parity.lean",
+     "kind": "theorem"
+    },
+    {
+     "name": "A009.Parity.warranted_of_empty",
+     "file": "CascadeMemory/Successor/A009/Parity__ws_formal_a009_parity.lean",
+     "kind": "theorem"
+    },
+    {
+     "name": "A009.Parity.settleable_forward",
+     "file": "CascadeMemory/Successor/A009/Parity__ws_formal_a009_parity.lean",
+     "kind": "theorem"
+    },
+    {
+     "name": "A009.Parity.inter_erase_eq",
+     "file": "CascadeMemory/Successor/A009/Parity__ws_formal_a009_parity.lean",
+     "kind": "theorem"
+    },
+    {
+     "name": "A009.Parity.settleable_backward",
+     "file": "CascadeMemory/Successor/A009/Parity__ws_formal_a009_parity.lean",
+     "kind": "theorem"
+    },
+    {
+     "name": "A009.Parity.settleable_iff",
+     "file": "CascadeMemory/Successor/A009/Parity__ws_formal_a009_parity.lean",
+     "kind": "theorem"
+    },
+    {
+     "name": "A009.Parity.slack_conservation",
+     "file": "CascadeMemory/Successor/A009/Parity__ws_formal_a009_parity.lean",
+     "kind": "theorem"
+    },
+    {
+     "name": "A009.Parity.no_early_warrant",
+     "file": "CascadeMemory/Successor/A009/Parity__ws_formal_a009_parity.lean",
+     "kind": "theorem"
+    },
+    {
+     "name": "A009.Parity.OrQ.ROr",
+     "file": "CascadeMemory/Successor/A009/Parity__ws_formal_a009_parity.lean",
+     "kind": "definition"
+    },
+    {
+     "name": "A009.Parity.OrQ.not_settleable_one",
+     "file": "CascadeMemory/Successor/A009/Parity__ws_formal_a009_parity.lean",
+     "kind": "theorem"
+    },
+    {
+     "name": "A009.Parity.OrQ.lucky_branch",
+     "file": "CascadeMemory/Successor/A009/Parity__ws_formal_a009_parity.lean",
+     "kind": "theorem"
+    },
+    {
+     "name": "A009.Parity.OrQ.settleable_two",
+     "file": "CascadeMemory/Successor/A009/Parity__ws_formal_a009_parity.lean",
+     "kind": "theorem"
+    },
+    {
+     "name": "A009.Parity.OrQ.univ_eq_live",
+     "file": "CascadeMemory/Successor/A009/Parity__ws_formal_a009_parity.lean",
+     "kind": "theorem"
+    },
+    {
+     "name": "A009.Parity.OrQ.parity_no_lucky_branch",
+     "file": "CascadeMemory/Successor/A009/Parity__ws_formal_a009_parity.lean",
+     "kind": "theorem"
+    },
+    {
+     "name": "A009.Parity.Dependent.Γdep",
+     "file": "CascadeMemory/Successor/A009/Parity__ws_formal_a009_parity.lean",
+     "kind": "definition"
+    },
+    {
+     "name": "A009.Parity.Dependent.settleable_zero",
+     "file": "CascadeMemory/Successor/A009/Parity__ws_formal_a009_parity.lean",
+     "kind": "theorem"
+    },
+    {
+     "name": "A009.Parity.Dependent.criterion_rhs_fails",
+     "file": "CascadeMemory/Successor/A009/Parity__ws_formal_a009_parity.lean",
+     "kind": "theorem"
+    },
+    {
+     "name": "A009.Parity.Presentation.tP",
+     "file": "CascadeMemory/Successor/A009/Parity__ws_formal_a009_parity.lean",
+     "kind": "definition"
+    },
+    {
+     "name": "A009.Parity.Presentation.par_eq_xor",
+     "file": "CascadeMemory/Successor/A009/Parity__ws_formal_a009_parity.lean",
+     "kind": "theorem"
+    },
+    {
+     "name": "A009.Parity.Presentation.settleable_one_xor",
+     "file": "CascadeMemory/Successor/A009/Parity__ws_formal_a009_parity.lean",
+     "kind": "theorem"
+    },
+    {
+     "name": "A009.Parity.Presentation.not_settleable_one_switches",
+     "file": "CascadeMemory/Successor/A009/Parity__ws_formal_a009_parity.lean",
+     "kind": "theorem"
+    },
+    {
+     "name": "A009.Parity.Presentation.settleable_two_switches",
+     "file": "CascadeMemory/Successor/A009/Parity__ws_formal_a009_parity.lean",
+     "kind": "theorem"
+    },
+    {
+     "name": "A009.Parity.Presentation.not_settleable_one_tP_switches",
+     "file": "CascadeMemory/Successor/A009/Parity__ws_formal_a009_parity.lean",
+     "kind": "theorem"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {},
+   "version_file": {
+    "was": "CascadeMemory/Successor/A009/Parity__ws_formal_a009_parity.lean",
+    "now": null
+   },
+   "why": "34 declarations are the main file's verbatim; Presentation.par_eq_xor is the main file's A009.Parity.par_eq_xor (same statement, one namespace deeper); Dependent.settleable_zero is the same statement with the proof that failed at line 306 (the main file's proof compiles). Nothing of its own; file deleted. It did not compile at the start.",
+   "commit": "61b346a012710af1543049e3b377e78efb621730"
+  },
+  {
+   "family": "alt:A009/Settle (workspace critic-a009-settle)",
+   "class": "second_version_of_file",
+   "decision": "merged",
+   "scope": "unconditional",
+   "survivor": {
+    "name": "A009.Settle.* ; A009.Settle.Inseparable",
+    "file": "CascadeMemory/Successor/A009/Settle.lean ; CascadeMemory/Successor/A009/Obstruct.lean"
+   },
+   "deleted": [
+    {
+     "name": "A009.Settle.Strat",
+     "file": "CascadeMemory/Successor/A009/Settle__ws_critic_a009_settle.lean",
+     "kind": "inductive"
+    },
+    {
+     "name": "A009.Settle.Strat.Within",
+     "file": "CascadeMemory/Successor/A009/Settle__ws_critic_a009_settle.lean",
+     "kind": "definition"
+    },
+    {
+     "name": "A009.Settle.cell",
+     "file": "CascadeMemory/Successor/A009/Settle__ws_critic_a009_settle.lean",
+     "kind": "definition"
+    },
+    {
+     "name": "A009.Settle.settles",
+     "file": "CascadeMemory/Successor/A009/Settle__ws_critic_a009_settle.lean",
+     "kind": "definition"
+    },
+    {
+     "name": "A009.Settle.settlesAt",
+     "file": "CascadeMemory/Successor/A009/Settle__ws_critic_a009_settle.lean",
+     "kind": "definition"
+    },
+    {
+     "name": "A009.Settle.Settleable",
+     "file": "CascadeMemory/Successor/A009/Settle__ws_critic_a009_settle.lean",
+     "kind": "definition"
+    },
+    {
+     "name": "A009.Settle.PointSettleable",
+     "file": "CascadeMemory/Successor/A009/Settle__ws_critic_a009_settle.lean",
+     "kind": "definition"
+    },
+    {
+     "name": "A009.Settle.mem_mentionSome_iff",
+     "file": "CascadeMemory/Successor/A009/Settle__ws_critic_a009_settle.lean",
+     "kind": "theorem"
+    },
+    {
+     "name": "A009.Settle.settleable_zero_iff",
+     "file": "CascadeMemory/Successor/A009/Settle__ws_critic_a009_settle.lean",
+     "kind": "theorem"
+    },
+    {
+     "name": "A009.Settle.settleable_succ_iff",
+     "file": "CascadeMemory/Successor/A009/Settle__ws_critic_a009_settle.lean",
+     "kind": "theorem"
+    },
+    {
+     "name": "A009.Settle.Inseparable",
+     "file": "CascadeMemory/Successor/A009/Settle__ws_critic_a009_settle.lean",
+     "kind": "definition"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {},
+   "version_file": {
+    "was": "CascadeMemory/Successor/A009/Settle__ws_critic_a009_settle.lean",
+    "now": null
+   },
+   "why": "Ten declarations are the main file's verbatim. The one the main file lacks, Inseparable, is declared under the same name A009.Settle.Inseparable with the same body in A009/Obstruct.lean, which imports A009.Settle. Nothing of its own; file deleted.",
+   "commit": "61b346a012710af1543049e3b377e78efb621730"
+  },
+  {
+   "family": "alt:B3-A13/ReviewProbeRR15 (lab/critic-rr15-state-change and lab/critic2-rr17-present-suff)",
+   "class": "second_version_of_file",
+   "decision": "merged",
+   "scope": "unconditional",
+   "survivor": {
+    "name": "B3A13.Views.{intended_not_injective,bool_isolates_unique,bool_separates_card} ; B3A13.Change.{present_injective_iff,Table.H₁_lawful,Table.H₂_lawful,Table.present_forgets_past_fixed_law}",
+    "file": "CascadeMemory/Successor/COMMISSIONS/B3-A13/state/ReviewProbeRR15.lean ; CascadeMemory/Successor/COMMISSIONS/B3-A13/state/ReviewProbeRR15Change.lean"
+   },
+   "deleted": [
+    {
+     "name": "B3A13.Views.intended_not_injective",
+     "file": "CascadeMemory/Successor/COMMISSIONS/B3-A13/state/ReviewProbeRR15__alt_lab_critic_rr15_state_change.lean",
+     "kind": "theorem"
+    },
+    {
+     "name": "B3A13.Views.bool_isolates_unique",
+     "file": "CascadeMemory/Successor/COMMISSIONS/B3-A13/state/ReviewProbeRR15__alt_lab_critic_rr15_state_change.lean",
+     "kind": "theorem"
+    },
+    {
+     "name": "B3A13.Views.bool_separates_card",
+     "file": "CascadeMemory/Successor/COMMISSIONS/B3-A13/state/ReviewProbeRR15__alt_lab_critic_rr15_state_change.lean",
+     "kind": "theorem"
+    },
+    {
+     "name": "B3A13.Change.present_injective_iff",
+     "file": "CascadeMemory/Successor/COMMISSIONS/B3-A13/state/ReviewProbeRR15__alt_lab_critic2_rr17_present_suff.lean",
+     "kind": "theorem"
+    },
+    {
+     "name": "B3A13.Change.Table.H₁_lawful",
+     "file": "CascadeMemory/Successor/COMMISSIONS/B3-A13/state/ReviewProbeRR15__alt_lab_critic2_rr17_present_suff.lean",
+     "kind": "theorem"
+    },
+    {
+     "name": "B3A13.Change.Table.H₂_lawful",
+     "file": "CascadeMemory/Successor/COMMISSIONS/B3-A13/state/ReviewProbeRR15__alt_lab_critic2_rr17_present_suff.lean",
+     "kind": "theorem"
+    },
+    {
+     "name": "B3A13.Change.Table.present_forgets_past_fixed_law",
+     "file": "CascadeMemory/Successor/COMMISSIONS/B3-A13/state/ReviewProbeRR15__alt_lab_critic2_rr17_present_suff.lean",
+     "kind": "theorem"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [
+    {
+     "name": "B3A13.Change.present_injective_iff",
+     "file": "CascadeMemory/Successor/COMMISSIONS/B3-A13/state/ReviewProbeRR15Change.lean",
+     "why": "only the two versions held it; the main file kept the Views section alone"
+    },
+    {
+     "name": "B3A13.Change.Table.H₁_lawful",
+     "file": "CascadeMemory/Successor/COMMISSIONS/B3-A13/state/ReviewProbeRR15Change.lean",
+     "why": "only the two versions held it; the main file kept the Views section alone"
+    },
+    {
+     "name": "B3A13.Change.Table.H₂_lawful",
+     "file": "CascadeMemory/Successor/COMMISSIONS/B3-A13/state/ReviewProbeRR15Change.lean",
+     "why": "only the two versions held it; the main file kept the Views section alone"
+    },
+    {
+     "name": "B3A13.Change.Table.present_forgets_past_fixed_law",
+     "file": "CascadeMemory/Successor/COMMISSIONS/B3-A13/state/ReviewProbeRR15Change.lean",
+     "why": "only the two versions held it; the main file kept the Views section alone"
+    }
+   ],
+   "callers_rewritten": {},
+   "version_file": {
+    "was": [
+     "CascadeMemory/Successor/COMMISSIONS/B3-A13/state/ReviewProbeRR15__alt_lab_critic_rr15_state_change.lean",
+     "CascadeMemory/Successor/COMMISSIONS/B3-A13/state/ReviewProbeRR15__alt_lab_critic2_rr17_present_suff.lean"
+    ],
+    "now": "CascadeMemory/Successor/COMMISSIONS/B3-A13/state/ReviewProbeRR15Change.lean"
+   },
+   "why": "The earlier version was Change section + Views section, the later one the Change section alone; the main file is the Views section alone. After removing what the main file holds the two versions are the same four declarations, so they are one file, importing the main file. It reaches lawful/present/before by `open B027.HistoryRecords.B3A13Copy (before lawful present)`, as Change.lean and Bridge.lean beside it do (the main ReviewProbeRR15.lean itself never mentions lawful); both versions failed on Unknown identifier `lawful` at the start and the one file compiles. When lawful moves back to B3A13.Change.lawful that open line must go. to fold into COMMISSIONS/B3-A13/state/ReviewProbeRR15.lean (four declarations).",
+   "commit": "bb0b27df371ea05dac559acd75ca008c49c35655"
+  },
+  {
+   "family": "alt:Research/A007/Joint (lab/a007-joint)",
+   "class": "second_version_of_file",
+   "decision": "merged",
+   "scope": "unconditional",
+   "survivor": {
+    "name": "Research.A007.*",
+    "file": "CascadeMemory/Successor/Research/A007/Joint.lean"
+   },
+   "deleted": [
+    {
+     "name": "Research.A007.matched",
+     "file": "CascadeMemory/Successor/Research/A007/Joint__alt_lab_a007_joint.lean",
+     "kind": "definition"
+    },
+    {
+     "name": "Research.A007.rel",
+     "file": "CascadeMemory/Successor/Research/A007/Joint__alt_lab_a007_joint.lean",
+     "kind": "definition"
+    },
+    {
+     "name": "Research.A007.field",
+     "file": "CascadeMemory/Successor/Research/A007/Joint__alt_lab_a007_joint.lean",
+     "kind": "definition"
+    },
+    {
+     "name": "Research.A007.comp",
+     "file": "CascadeMemory/Successor/Research/A007/Joint__alt_lab_a007_joint.lean",
+     "kind": "definition"
+    },
+    {
+     "name": "Research.A007.field_eq_comp",
+     "file": "CascadeMemory/Successor/Research/A007/Joint__alt_lab_a007_joint.lean",
+     "kind": "theorem"
+    },
+    {
+     "name": "Research.A007.mem_comp_rel_singleton",
+     "file": "CascadeMemory/Successor/Research/A007/Joint__alt_lab_a007_joint.lean",
+     "kind": "theorem"
+    },
+    {
+     "name": "Research.A007.fields_singleton_eq_iff_rel_eq",
+     "file": "CascadeMemory/Successor/Research/A007/Joint__alt_lab_a007_joint.lean",
+     "kind": "theorem"
+    },
+    {
+     "name": "Research.A007.fields_eq_iff_rel_eq",
+     "file": "CascadeMemory/Successor/Research/A007/Joint__alt_lab_a007_joint.lean",
+     "kind": "theorem"
+    },
+    {
+     "name": "Research.A007.fields_eq_iff_rel_eq_canonical",
+     "file": "CascadeMemory/Successor/Research/A007/Joint__alt_lab_a007_joint.lean",
+     "kind": "theorem"
+    },
+    {
+     "name": "Research.A007.fields_eq_without_right_points",
+     "file": "CascadeMemory/Successor/Research/A007/Joint__alt_lab_a007_joint.lean",
+     "kind": "theorem"
+    },
+    {
+     "name": "Research.A007.coarseness",
+     "file": "CascadeMemory/Successor/Research/A007/Joint__alt_lab_a007_joint.lean",
+     "kind": "theorem"
+    },
+    {
+     "name": "Research.A007.J",
+     "file": "CascadeMemory/Successor/Research/A007/Joint__alt_lab_a007_joint.lean",
+     "kind": "definition"
+    },
+    {
+     "name": "Research.A007.J_mono",
+     "file": "CascadeMemory/Successor/Research/A007/Joint__alt_lab_a007_joint.lean",
+     "kind": "theorem"
+    },
+    {
+     "name": "Research.A007.IsSupport",
+     "file": "CascadeMemory/Successor/Research/A007/Joint__alt_lab_a007_joint.lean",
+     "kind": "definition"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [
+    {
+     "name": "Research.A007.reduced",
+     "file": "CascadeMemory/Successor/Research/A007/JointWithdrawal.lean",
+     "why": "withdrawal lemma the main file (a critic's excerpt) omits"
+    },
+    {
+     "name": "Research.A007.reduced_sub",
+     "file": "CascadeMemory/Successor/Research/A007/JointWithdrawal.lean",
+     "why": "withdrawal lemma the main file (a critic's excerpt) omits"
+    },
+    {
+     "name": "Research.A007.reduced_withdraw_sub",
+     "file": "CascadeMemory/Successor/Research/A007/JointWithdrawal.lean",
+     "why": "withdrawal lemma the main file (a critic's excerpt) omits"
+    },
+    {
+     "name": "Research.A007.reduced_empty",
+     "file": "CascadeMemory/Successor/Research/A007/JointWithdrawal.lean",
+     "why": "withdrawal lemma the main file (a critic's excerpt) omits"
+    },
+    {
+     "name": "Research.A007.viol",
+     "file": "CascadeMemory/Successor/Research/A007/JointWithdrawal.lean",
+     "why": "withdrawal lemma the main file (a critic's excerpt) omits"
+    },
+    {
+     "name": "Research.A007.mem_J_iff_viol",
+     "file": "CascadeMemory/Successor/Research/A007/JointWithdrawal.lean",
+     "why": "withdrawal lemma the main file (a critic's excerpt) omits"
+    },
+    {
+     "name": "Research.A007.extends_iff_viol",
+     "file": "CascadeMemory/Successor/Research/A007/JointWithdrawal.lean",
+     "why": "withdrawal lemma the main file (a critic's excerpt) omits"
+    },
+    {
+     "name": "Research.A007.isSupport_iff",
+     "file": "CascadeMemory/Successor/Research/A007/JointWithdrawal.lean",
+     "why": "withdrawal lemma the main file (a critic's excerpt) omits"
+    },
+    {
+     "name": "Research.A007.isSupport_mono",
+     "file": "CascadeMemory/Successor/Research/A007/JointWithdrawal.lean",
+     "why": "withdrawal lemma the main file (a critic's excerpt) omits"
+    },
+    {
+     "name": "Research.A007.extends_iff_hits",
+     "file": "CascadeMemory/Successor/Research/A007/JointWithdrawal.lean",
+     "why": "withdrawal lemma the main file (a critic's excerpt) omits"
+    },
+    {
+     "name": "Research.A007.extends_iff_hits_minimal",
+     "file": "CascadeMemory/Successor/Research/A007/JointWithdrawal.lean",
+     "why": "withdrawal lemma the main file (a critic's excerpt) omits"
+    }
+   ],
+   "callers_rewritten": {},
+   "version_file": {
+    "was": "CascadeMemory/Successor/Research/A007/Joint__alt_lab_a007_joint.lean",
+    "now": "CascadeMemory/Successor/Research/A007/JointWithdrawal.lean"
+   },
+   "why": "The main file is an excerpt of this version (section Interface, J, J_mono, IsSupport). The version now imports it and holds the eleven withdrawal declarations. to fold into Research/A007/Joint.lean: the main file's header still says 'the remaining withdrawal lemmas are omitted', and Research/A007/Triangle.lean (failing since the start on unknown `reduced`, not mine) compiles when its import is Research.A007.JointWithdrawal (tried and reverted; it unblocks Research/A007/TwoNodeTriangle.lean).",
+   "commit": "61b346a012710af1543049e3b377e78efb621730"
+  },
+  {
+   "family": "alt:Research/A010/Courses (workspace a010-rec2)",
+   "class": "second_version_of_file",
+   "decision": "merged",
+   "scope": "unconditional",
+   "survivor": {
+    "name": "Research.A010.Courses.* ; CascadeResearch.Histories.{LTS,Run,Run.append} ; Research.A010.Courses.{Total,FutC,futC_isSim,isSim_le_futC,Branch.*} ; Research.A010.CriticProbes.SlowValve.{R,two_ticks_persists,three_ticks_excursion}",
+    "file": "CascadeMemory/Successor/Research/A010/Courses.lean ; CascadeMemory/Successor/COMMISSIONS/B3-A10/histories/Runs.lean ; CascadeMemory/Successor/Research/A010/CoursesSim.lean ; CascadeMemory/Successor/Research/A010/CriticProbes.lean"
+   },
+   "deleted": [
+    {
+     "name": "Research.A010.Courses.PathIn",
+     "file": "CascadeMemory/Successor/Research/A010/Courses__ws_a010_rec2.lean",
+     "kind": "definition"
+    },
+    {
+     "name": "Research.A010.Courses.ReachIn",
+     "file": "CascadeMemory/Successor/Research/A010/Courses__ws_a010_rec2.lean",
+     "kind": "definition"
+    },
+    {
+     "name": "Research.A010.Courses.timed_between_iff",
+     "file": "CascadeMemory/Successor/Research/A010/Courses__ws_a010_rec2.lean",
+     "kind": "theorem"
+    },
+    {
+     "name": "Research.A010.Courses.Valve.R",
+     "file": "CascadeMemory/Successor/Research/A010/Courses__ws_a010_rec2.lean",
+     "kind": "definition"
+    },
+    {
+     "name": "Research.A010.Courses.Valve.one_tick_persists",
+     "file": "CascadeMemory/Successor/Research/A010/Courses__ws_a010_rec2.lean",
+     "kind": "theorem"
+    },
+    {
+     "name": "Research.A010.Courses.Valve.two_ticks_open",
+     "file": "CascadeMemory/Successor/Research/A010/Courses__ws_a010_rec2.lean",
+     "kind": "theorem"
+    },
+    {
+     "name": "Research.A010.Courses.Alternating.R",
+     "file": "CascadeMemory/Successor/Research/A010/Courses__ws_a010_rec2.lean",
+     "kind": "definition"
+    },
+    {
+     "name": "Research.A010.Courses.Alternating.one_tick_impossible",
+     "file": "CascadeMemory/Successor/Research/A010/Courses__ws_a010_rec2.lean",
+     "kind": "theorem"
+    },
+    {
+     "name": "Research.A010.Courses.Alternating.two_ticks_forced",
+     "file": "CascadeMemory/Successor/Research/A010/Courses__ws_a010_rec2.lean",
+     "kind": "theorem"
+    },
+    {
+     "name": "Research.A010.Courses.LTS",
+     "file": "CascadeMemory/Successor/Research/A010/Courses__ws_a010_rec2.lean",
+     "kind": "structure"
+    },
+    {
+     "name": "Research.A010.Courses.Run",
+     "file": "CascadeMemory/Successor/Research/A010/Courses__ws_a010_rec2.lean",
+     "kind": "inductive"
+    },
+    {
+     "name": "Research.A010.Courses.Run.append",
+     "file": "CascadeMemory/Successor/Research/A010/Courses__ws_a010_rec2.lean",
+     "kind": "theorem"
+    },
+    {
+     "name": "Research.A010.Courses.Permits",
+     "file": "CascadeMemory/Successor/Research/A010/Courses__ws_a010_rec2.lean",
+     "kind": "definition"
+    },
+    {
+     "name": "Research.A010.Courses.RunIn",
+     "file": "CascadeMemory/Successor/Research/A010/Courses__ws_a010_rec2.lean",
+     "kind": "inductive"
+    },
+    {
+     "name": "Research.A010.Courses.Forces",
+     "file": "CascadeMemory/Successor/Research/A010/Courses__ws_a010_rec2.lean",
+     "kind": "definition"
+    },
+    {
+     "name": "Research.A010.Courses.Deterministic",
+     "file": "CascadeMemory/Successor/Research/A010/Courses__ws_a010_rec2.lean",
+     "kind": "definition"
+    },
+    {
+     "name": "Research.A010.Courses.run_unique",
+     "file": "CascadeMemory/Successor/Research/A010/Courses__ws_a010_rec2.lean",
+     "kind": "theorem"
+    },
+    {
+     "name": "Research.A010.Courses.RunIn.toRun",
+     "file": "CascadeMemory/Successor/Research/A010/Courses__ws_a010_rec2.lean",
+     "kind": "theorem"
+    },
+    {
+     "name": "Research.A010.Courses.RunIn.prefix",
+     "file": "CascadeMemory/Successor/Research/A010/Courses__ws_a010_rec2.lean",
+     "kind": "theorem"
+    },
+    {
+     "name": "Research.A010.Courses.det_permits_forces",
+     "file": "CascadeMemory/Successor/Research/A010/Courses__ws_a010_rec2.lean",
+     "kind": "theorem"
+    },
+    {
+     "name": "Research.A010.Courses.IsSim",
+     "file": "CascadeMemory/Successor/Research/A010/Courses__ws_a010_rec2.lean",
+     "kind": "definition"
+    },
+    {
+     "name": "Research.A010.Courses.sim_run",
+     "file": "CascadeMemory/Successor/Research/A010/Courses__ws_a010_rec2.lean",
+     "kind": "theorem"
+    },
+    {
+     "name": "Research.A010.Courses.permits_of_sim",
+     "file": "CascadeMemory/Successor/Research/A010/Courses__ws_a010_rec2.lean",
+     "kind": "theorem"
+    },
+    {
+     "name": "Research.A010.Courses.Stiction.S",
+     "file": "CascadeMemory/Successor/Research/A010/Courses__ws_a010_rec2.lean",
+     "kind": "definition"
+    },
+    {
+     "name": "Research.A010.Courses.Stiction.permits_not_forces",
+     "file": "CascadeMemory/Successor/Research/A010/Courses__ws_a010_rec2.lean",
+     "kind": "theorem"
+    },
+    {
+     "name": "Research.A010.Courses.Wear.S",
+     "file": "CascadeMemory/Successor/Research/A010/Courses__ws_a010_rec2.lean",
+     "kind": "definition"
+    },
+    {
+     "name": "Research.A010.Courses.Wear.C",
+     "file": "CascadeMemory/Successor/Research/A010/Courses__ws_a010_rec2.lean",
+     "kind": "definition"
+    },
+    {
+     "name": "Research.A010.Courses.Wear.<anon:instance : DecidablePred C := fun x => by unfold C; infer_instance>",
+     "file": "CascadeMemory/Successor/Research/A010/Courses__ws_a010_rec2.lean",
+     "kind": "instance"
+    },
+    {
+     "name": "Research.A010.Courses.Wear.from_two",
+     "file": "CascadeMemory/Successor/Research/A010/Courses__ws_a010_rec2.lean",
+     "kind": "theorem"
+    },
+    {
+     "name": "Research.A010.Courses.Wear.class_return_blocks",
+     "file": "CascadeMemory/Successor/Research/A010/Courses__ws_a010_rec2.lean",
+     "kind": "theorem"
+    },
+    {
+     "name": "Research.A010.Courses.Log.H",
+     "file": "CascadeMemory/Successor/Research/A010/Courses__ws_a010_rec2.lean",
+     "kind": "definition"
+    },
+    {
+     "name": "Research.A010.Courses.Log.Adm",
+     "file": "CascadeMemory/Successor/Research/A010/Courses__ws_a010_rec2.lean",
+     "kind": "definition"
+    },
+    {
+     "name": "Research.A010.Courses.Log.Rep",
+     "file": "CascadeMemory/Successor/Research/A010/Courses__ws_a010_rec2.lean",
+     "kind": "inductive"
+    },
+    {
+     "name": "Research.A010.Courses.Log.Sat",
+     "file": "CascadeMemory/Successor/Research/A010/Courses__ws_a010_rec2.lean",
+     "kind": "definition"
+    },
+    {
+     "name": "Research.A010.Courses.Log.Fam",
+     "file": "CascadeMemory/Successor/Research/A010/Courses__ws_a010_rec2.lean",
+     "kind": "definition"
+    },
+    {
+     "name": "Research.A010.Courses.Log.Possible",
+     "file": "CascadeMemory/Successor/Research/A010/Courses__ws_a010_rec2.lean",
+     "kind": "definition"
+    },
+    {
+     "name": "Research.A010.Courses.Log.Warranted",
+     "file": "CascadeMemory/Successor/Research/A010/Courses__ws_a010_rec2.lean",
+     "kind": "definition"
+    },
+    {
+     "name": "Research.A010.Courses.Log.Ret",
+     "file": "CascadeMemory/Successor/Research/A010/Courses__ws_a010_rec2.lean",
+     "kind": "definition"
+    },
+    {
+     "name": "Research.A010.Courses.Log.Stayed",
+     "file": "CascadeMemory/Successor/Research/A010/Courses__ws_a010_rec2.lean",
+     "kind": "definition"
+    },
+    {
+     "name": "Research.A010.Courses.Log.<anon:instance (h : H) : Decidable (Adm h) := by unfold Adm; infer_instance>",
+     "file": "CascadeMemory/Successor/Research/A010/Courses__ws_a010_rec2.lean",
+     "kind": "instance"
+    },
+    {
+     "name": "Research.A010.Courses.Log.<anon:instance (h : H) (r : Rep) : Decidable (Sat h r) := by cases r <;> unfold Sat <;>",
+     "file": "CascadeMemory/Successor/Research/A010/Courses__ws_a010_rec2.lean",
+     "kind": "instance"
+    },
+    {
+     "name": "Research.A010.Courses.Log.<anon:instance (ev : List Rep) (h : H) : Decidable (Fam ev h) := by unfold Fam; infer_>",
+     "file": "CascadeMemory/Successor/Research/A010/Courses__ws_a010_rec2.lean",
+     "kind": "instance"
+    },
+    {
+     "name": "Research.A010.Courses.Log.<anon:instance (h : H) : Decidable (Ret h) := by unfold Ret; infer_instance>",
+     "file": "CascadeMemory/Successor/Research/A010/Courses__ws_a010_rec2.lean",
+     "kind": "instance"
+    },
+    {
+     "name": "Research.A010.Courses.Log.<anon:instance (h : H) : Decidable (Stayed h) := by unfold Stayed; infer_instance>",
+     "file": "CascadeMemory/Successor/Research/A010/Courses__ws_a010_rec2.lean",
+     "kind": "instance"
+    },
+    {
+     "name": "Research.A010.Courses.Log.readings_warrant_return",
+     "file": "CascadeMemory/Successor/Research/A010/Courses__ws_a010_rec2.lean",
+     "kind": "theorem"
+    },
+    {
+     "name": "Research.A010.Courses.Log.redesignate_removes_warrant",
+     "file": "CascadeMemory/Successor/Research/A010/Courses__ws_a010_rec2.lean",
+     "kind": "theorem"
+    },
+    {
+     "name": "Research.A010.Courses.Log.independent_ground",
+     "file": "CascadeMemory/Successor/Research/A010/Courses__ws_a010_rec2.lean",
+     "kind": "theorem"
+    },
+    {
+     "name": "Research.A010.Courses.Log.command_report_warrants_course",
+     "file": "CascadeMemory/Successor/Research/A010/Courses__ws_a010_rec2.lean",
+     "kind": "theorem"
+    },
+    {
+     "name": "Research.A010.Courses.Total",
+     "file": "CascadeMemory/Successor/Research/A010/Courses__ws_a010_rec2.lean",
+     "kind": "definition"
+    },
+    {
+     "name": "Research.A010.Courses.FutC",
+     "file": "CascadeMemory/Successor/Research/A010/Courses__ws_a010_rec2.lean",
+     "kind": "definition"
+    },
+    {
+     "name": "Research.A010.Courses.futC_isSim",
+     "file": "CascadeMemory/Successor/Research/A010/Courses__ws_a010_rec2.lean",
+     "kind": "theorem"
+    },
+    {
+     "name": "Research.A010.Courses.isSim_le_futC",
+     "file": "CascadeMemory/Successor/Research/A010/Courses__ws_a010_rec2.lean",
+     "kind": "theorem"
+    },
+    {
+     "name": "Research.A010.Courses.Branch.edges",
+     "file": "CascadeMemory/Successor/Research/A010/Courses__ws_a010_rec2.lean",
+     "kind": "definition"
+    },
+    {
+     "name": "Research.A010.Courses.Branch.S",
+     "file": "CascadeMemory/Successor/Research/A010/Courses__ws_a010_rec2.lean",
+     "kind": "definition"
+    },
+    {
+     "name": "Research.A010.Courses.Branch.C",
+     "file": "CascadeMemory/Successor/Research/A010/Courses__ws_a010_rec2.lean",
+     "kind": "definition"
+    },
+    {
+     "name": "Research.A010.Courses.Branch.<anon:instance (x : Fin 8) (l : Fin 4) (y : Fin 8) : Decidable (S.step x l y) := infer>",
+     "file": "CascadeMemory/Successor/Research/A010/Courses__ws_a010_rec2.lean",
+     "kind": "instance"
+    },
+    {
+     "name": "Research.A010.Courses.Branch.succ_1_a",
+     "file": "CascadeMemory/Successor/Research/A010/Courses__ws_a010_rec2.lean",
+     "kind": "theorem"
+    },
+    {
+     "name": "Research.A010.Courses.Branch.no_c_from_2",
+     "file": "CascadeMemory/Successor/Research/A010/Courses__ws_a010_rec2.lean",
+     "kind": "theorem"
+    },
+    {
+     "name": "Research.A010.Courses.Branch.no_b_from_3",
+     "file": "CascadeMemory/Successor/Research/A010/Courses__ws_a010_rec2.lean",
+     "kind": "theorem"
+    },
+    {
+     "name": "Research.A010.Courses.Branch.no_sim_0_1",
+     "file": "CascadeMemory/Successor/Research/A010/Courses__ws_a010_rec2.lean",
+     "kind": "theorem"
+    },
+    {
+     "name": "Research.A010.Courses.Branch.both_permit",
+     "file": "CascadeMemory/Successor/Research/A010/Courses__ws_a010_rec2.lean",
+     "kind": "theorem"
+    },
+    {
+     "name": "Research.A010.Courses.SlowValve.E",
+     "file": "CascadeMemory/Successor/Research/A010/Courses__ws_a010_rec2.lean",
+     "kind": "definition"
+    },
+    {
+     "name": "Research.A010.Courses.SlowValve.R",
+     "file": "CascadeMemory/Successor/Research/A010/Courses__ws_a010_rec2.lean",
+     "kind": "definition"
+    },
+    {
+     "name": "Research.A010.Courses.SlowValve.<anon:instance (a b : Fin 3) : Decidable (R a b) := inferInstanceAs (Decidable ((a, b)>",
+     "file": "CascadeMemory/Successor/Research/A010/Courses__ws_a010_rec2.lean",
+     "kind": "instance"
+    },
+    {
+     "name": "Research.A010.Courses.SlowValve.mid",
+     "file": "CascadeMemory/Successor/Research/A010/Courses__ws_a010_rec2.lean",
+     "kind": "theorem"
+    },
+    {
+     "name": "Research.A010.Courses.SlowValve.two_ticks_persists",
+     "file": "CascadeMemory/Successor/Research/A010/Courses__ws_a010_rec2.lean",
+     "kind": "theorem"
+    },
+    {
+     "name": "Research.A010.Courses.SlowValve.three_ticks_excursion",
+     "file": "CascadeMemory/Successor/Research/A010/Courses__ws_a010_rec2.lean",
+     "kind": "theorem"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [
+    {
+     "name": "instance : Decidable (Research.A010.Courses.Branch.S.step x l y)",
+     "file": "CascadeMemory/Successor/Research/A010/CoursesSim.lean",
+     "why": "the one declaration of the version's Branch section CoursesSim.lean lacked; moved there"
+    }
+   ],
+   "callers_rewritten": {
+    "CascadeMemory/Successor/Research/A010/CoursesSim.lean": 1
+   },
+   "version_file": {
+    "was": "CascadeMemory/Successor/Research/A010/Courses__ws_a010_rec2.lean",
+    "now": null
+   },
+   "why": "45 declarations are the main file's verbatim; LTS, Run, Run.append are CascadeResearch.Histories' (as in the main file since an earlier round). Section 4 (Total, FutC, futC_isSim, isSim_le_futC, Branch.*) is word for word the workspace-only Research/A010/CoursesSim.lean, which is the file written for it and survives. SlowValve is the critic's witness of Research/A010/CriticProbes.lean (the version says so) written with the law as list membership: one law (CriticProbes' R), two_ticks_persists once, three_ticks_excursion in the version's sharper form (s 1 = 1, which gives CriticProbes' former s 1 ≠ 0); SlowValve.E, the list-form R, its Decidable instance and the helper `mid` served only the list form and go with it; its prose is in CriticProbes. Nothing left; file deleted. (Of the 67 names listed as deleted, the anonymous Branch Decidable instance was moved to CoursesSim.lean, not deleted.)",
+   "commit": "a0b10d583cf0762a57775512f151374eda13be26"
+  },
+  {
+   "family": "workspace-only:Research/A010/CoursesSim.lean",
+   "class": "broken_by_earlier_move",
+   "decision": "merged",
+   "scope": "unconditional",
+   "survivor": {
+    "name": "Research.A010.Courses.{Total,FutC,futC_isSim,isSim_le_futC,Branch.*}",
+    "file": "CascadeMemory/Successor/Research/A010/CoursesSim.lean"
+   },
+   "deleted": [],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {
+    "CascadeMemory/Successor/Research/A010/CoursesSim.lean": 1
+   },
+   "why": "Failed with 'Research.A010.Courses.Total has already been declared' because its import had been pointed at the workspace version of Courses, which contains the same section. Now imports Research.A010.Courses, opens CascadeResearch.Histories (LTS Run Run.cons Run.nil) as Courses.lean does, and holds the single copy (plus the Branch Decidable instance from the deleted version). Compiles.",
+   "commit": "a0b10d583cf0762a57775512f151374eda13be26"
+  },
+  {
+   "family": "workspace-only:Research/A010/CriticProbes.lean",
+   "class": "broken_by_earlier_move",
+   "decision": "merged",
+   "scope": "unconditional",
+   "survivor": {
+    "name": "CascadeResearch.Histories.LTS",
+    "file": "CascadeMemory/Successor/COMMISSIONS/B3-A10/histories/Runs.lean"
+   },
+   "deleted": [],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {
+    "CascadeMemory/Successor/Research/A010/CriticProbes.lean": 1
+   },
+   "why": "Failed with Unknown identifier `LTS` (36 errors): LTS and Run had moved from Research.A010.Courses to CascadeResearch.Histories. Added `open CascadeResearch.Histories (LTS Run Run.cons Run.nil)` after the imports, as Research/A010/Courses.lean has. Compiles. SlowValve.three_ticks_excursion now concludes s 1 = 1 (see the Courses entry).",
+   "commit": "a0b10d583cf0762a57775512f151374eda13be26"
+  },
+  {
+   "family": "S-ca17f3e5e70c4812",
+   "class": "duplicate_statement",
+   "decision": "blocked",
+   "scope": "unconditional",
+   "survivor": {
+    "name": "Research.A010.CriticProbes.repeat_without_law_match",
+    "file": "CascadeMemory/Successor/Research/A010/CriticProbes.lean"
+   },
+   "deleted": [],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {},
+   "why": "blocked: needs Research/A010/CriticSmall.lean (not mine). Now that CriticProbes compiles the finder sees that CriticSmall.lean's only declaration is CriticProbes.repeat_without_law_match verbatim (same statement, same proof); nothing imports CriticSmall. The form I would write: delete Research/A010/CriticSmall.lean, survivor CriticProbes (the original).",
+   "commit": null
+  },
+  {
+   "family": "alt:Research/B012/UpperBoundary (workspace formal-b012-upper-boundary)",
+   "class": "second_version_of_file",
+   "decision": "merged",
+   "scope": "unconditional",
+   "survivor": {
+    "name": "B012.UpperBoundary.*",
+    "file": "CascadeMemory/Successor/Research/B012/UpperBoundary.lean"
+   },
+   "deleted": [
+    {
+     "name": "B012.UpperBoundary.minimals",
+     "file": "CascadeMemory/Successor/Research/B012/UpperBoundary__ws_formal_b012_upper_boundary.lean",
+     "kind": "definition"
+    },
+    {
+     "name": "B012.UpperBoundary.maximalsCompl",
+     "file": "CascadeMemory/Successor/Research/B012/UpperBoundary__ws_formal_b012_upper_boundary.lean",
+     "kind": "definition"
+    },
+    {
+     "name": "B012.UpperBoundary.boundary",
+     "file": "CascadeMemory/Successor/Research/B012/UpperBoundary__ws_formal_b012_upper_boundary.lean",
+     "kind": "definition"
+    },
+    {
+     "name": "B012.UpperBoundary.exists_minimal_le_of_mem",
+     "file": "CascadeMemory/Successor/Research/B012/UpperBoundary__ws_formal_b012_upper_boundary.lean",
+     "kind": "theorem"
+    },
+    {
+     "name": "B012.UpperBoundary.exists_le_maximal_of_not_mem",
+     "file": "CascadeMemory/Successor/Research/B012/UpperBoundary__ws_formal_b012_upper_boundary.lean",
+     "kind": "theorem"
+    },
+    {
+     "name": "B012.UpperBoundary.DeterminesIn",
+     "file": "CascadeMemory/Successor/Research/B012/UpperBoundary__ws_formal_b012_upper_boundary.lean",
+     "kind": "definition"
+    },
+    {
+     "name": "B012.UpperBoundary.Determines",
+     "file": "CascadeMemory/Successor/Research/B012/UpperBoundary__ws_formal_b012_upper_boundary.lean",
+     "kind": "definition"
+    },
+    {
+     "name": "B012.UpperBoundary.Interval",
+     "file": "CascadeMemory/Successor/Research/B012/UpperBoundary__ws_formal_b012_upper_boundary.lean",
+     "kind": "definition"
+    },
+    {
+     "name": "B012.UpperBoundary.isUpperSet_diff_minimal",
+     "file": "CascadeMemory/Successor/Research/B012/UpperBoundary__ws_formal_b012_upper_boundary.lean",
+     "kind": "theorem"
+    },
+    {
+     "name": "B012.UpperBoundary.isUpperSet_insert_maximal",
+     "file": "CascadeMemory/Successor/Research/B012/UpperBoundary__ws_formal_b012_upper_boundary.lean",
+     "kind": "theorem"
+    },
+    {
+     "name": "B012.UpperBoundary.determinesIn_interval_iff",
+     "file": "CascadeMemory/Successor/Research/B012/UpperBoundary__ws_formal_b012_upper_boundary.lean",
+     "kind": "theorem"
+    },
+    {
+     "name": "B012.UpperBoundary.interval_empty_univ",
+     "file": "CascadeMemory/Successor/Research/B012/UpperBoundary__ws_formal_b012_upper_boundary.lean",
+     "kind": "theorem"
+    },
+    {
+     "name": "B012.UpperBoundary.determines_iff",
+     "file": "CascadeMemory/Successor/Research/B012/UpperBoundary__ws_formal_b012_upper_boundary.lean",
+     "kind": "theorem"
+    },
+    {
+     "name": "B012.UpperBoundary.determines_boundary",
+     "file": "CascadeMemory/Successor/Research/B012/UpperBoundary__ws_formal_b012_upper_boundary.lean",
+     "kind": "theorem"
+    },
+    {
+     "name": "B012.UpperBoundary.boundary_subset_of_determines",
+     "file": "CascadeMemory/Successor/Research/B012/UpperBoundary__ws_formal_b012_upper_boundary.lean",
+     "kind": "theorem"
+    },
+    {
+     "name": "B012.UpperBoundary.eq_boundary_of_determines_of_ncard_le",
+     "file": "CascadeMemory/Successor/Research/B012/UpperBoundary__ws_formal_b012_upper_boundary.lean",
+     "kind": "theorem"
+    },
+    {
+     "name": "B012.UpperBoundary.blocker",
+     "file": "CascadeMemory/Successor/Research/B012/UpperBoundary__ws_formal_b012_upper_boundary.lean",
+     "kind": "definition"
+    },
+    {
+     "name": "B012.UpperBoundary.mem_blocker_iff",
+     "file": "CascadeMemory/Successor/Research/B012/UpperBoundary__ws_formal_b012_upper_boundary.lean",
+     "kind": "theorem"
+    },
+    {
+     "name": "B012.UpperBoundary.blocker_eq",
+     "file": "CascadeMemory/Successor/Research/B012/UpperBoundary__ws_formal_b012_upper_boundary.lean",
+     "kind": "theorem"
+    },
+    {
+     "name": "B012.UpperBoundary.isUpperSet_blocker",
+     "file": "CascadeMemory/Successor/Research/B012/UpperBoundary__ws_formal_b012_upper_boundary.lean",
+     "kind": "theorem"
+    },
+    {
+     "name": "B012.UpperBoundary.maximal_compl_iff_minimal_blocker",
+     "file": "CascadeMemory/Successor/Research/B012/UpperBoundary__ws_formal_b012_upper_boundary.lean",
+     "kind": "theorem"
+    },
+    {
+     "name": "B012.UpperBoundary.compl_image_maximals_eq_minimals_blocker",
+     "file": "CascadeMemory/Successor/Research/B012/UpperBoundary__ws_formal_b012_upper_boundary.lean",
+     "kind": "theorem"
+    },
+    {
+     "name": "B012.UpperBoundary.compl_injOn_maximals",
+     "file": "CascadeMemory/Successor/Research/B012/UpperBoundary__ws_formal_b012_upper_boundary.lean",
+     "kind": "theorem"
+    },
+    {
+     "name": "B012.UpperBoundary.blocker_blocker",
+     "file": "CascadeMemory/Successor/Research/B012/UpperBoundary__ws_formal_b012_upper_boundary.lean",
+     "kind": "theorem"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {},
+   "version_file": {
+    "was": "CascadeMemory/Successor/Research/B012/UpperBoundary__ws_formal_b012_upper_boundary.lean",
+    "now": null
+   },
+   "why": "The version calls itself a superseded draft. 22 declarations have the main file's statements (three with the draft proofs that no longer compile); compl_image_maximals_eq_minimals_blocker is the main file's compl_image_maximalsCompl_eq_minimals_blocker (same statement and proof); compl_injOn_maximals is the injectivity half of the main file's bijOn_compl_maximalsCompl_minimals_blocker. Nothing of its own; file deleted. It did not compile at the start.",
+   "commit": "9e04d590f3030a7d3057219ff1332c6b4c814dbe"
+  },
+  {
+   "family": "alt:Research/B022/Wholes (workspace b022-lead)",
+   "class": "second_version_of_file",
+   "decision": "merged",
+   "scope": "unconditional",
+   "survivor": {
+    "name": "CascadeResearch.Wholes.* ; CascadeResearch.Wholes.{pool,unary_pool_iff,pairwise_pool_iff,Violates,robust_violation_iff,pool_violates_of_robust,slice_violates_of_pool,empty_slice_blocks}",
+    "file": "CascadeMemory/Successor/Research/B022/Wholes.lean ; CascadeMemory/Successor/Research/B022/Readings.lean"
+   },
+   "deleted": [
+    {
+     "name": "CascadeResearch.Wholes.Stable",
+     "file": "CascadeMemory/Successor/Research/B022/Wholes__ws_b022_lead.lean",
+     "kind": "definition"
+    },
+    {
+     "name": "CascadeResearch.Wholes.StableVarying",
+     "file": "CascadeMemory/Successor/Research/B022/Wholes__ws_b022_lead.lean",
+     "kind": "definition"
+    },
+    {
+     "name": "CascadeResearch.Wholes.stableVarying_iff",
+     "file": "CascadeMemory/Successor/Research/B022/Wholes__ws_b022_lead.lean",
+     "kind": "theorem"
+    },
+    {
+     "name": "CascadeResearch.Wholes.stable_iff_suffOn",
+     "file": "CascadeMemory/Successor/Research/B022/Wholes__ws_b022_lead.lean",
+     "kind": "theorem"
+    },
+    {
+     "name": "CascadeResearch.Wholes.stable_iff_restrict",
+     "file": "CascadeMemory/Successor/Research/B022/Wholes__ws_b022_lead.lean",
+     "kind": "theorem"
+    },
+    {
+     "name": "CascadeResearch.Wholes.stable_iff_field",
+     "file": "CascadeMemory/Successor/Research/B022/Wholes__ws_b022_lead.lean",
+     "kind": "theorem"
+    },
+    {
+     "name": "CascadeResearch.Wholes.whole_family_not_stable",
+     "file": "CascadeMemory/Successor/Research/B022/Wholes__ws_b022_lead.lean",
+     "kind": "theorem"
+    },
+    {
+     "name": "CascadeResearch.Wholes.retained_supports_iff",
+     "file": "CascadeMemory/Successor/Research/B022/Wholes__ws_b022_lead.lean",
+     "kind": "theorem"
+    },
+    {
+     "name": "CascadeResearch.Wholes.C",
+     "file": "CascadeMemory/Successor/Research/B022/Wholes__ws_b022_lead.lean",
+     "kind": "definition"
+    },
+    {
+     "name": "CascadeResearch.Wholes.adjoin",
+     "file": "CascadeMemory/Successor/Research/B022/Wholes__ws_b022_lead.lean",
+     "kind": "definition"
+    },
+    {
+     "name": "CascadeResearch.Wholes.PairLaw",
+     "file": "CascadeMemory/Successor/Research/B022/Wholes__ws_b022_lead.lean",
+     "kind": "definition"
+    },
+    {
+     "name": "CascadeResearch.Wholes.PresRetraction",
+     "file": "CascadeMemory/Successor/Research/B022/Wholes__ws_b022_lead.lean",
+     "kind": "definition"
+    },
+    {
+     "name": "CascadeResearch.Wholes.ReflRetraction",
+     "file": "CascadeMemory/Successor/Research/B022/Wholes__ws_b022_lead.lean",
+     "kind": "definition"
+    },
+    {
+     "name": "CascadeResearch.Wholes.presRetraction_iff",
+     "file": "CascadeMemory/Successor/Research/B022/Wholes__ws_b022_lead.lean",
+     "kind": "theorem"
+    },
+    {
+     "name": "CascadeResearch.Wholes.reflRetraction_iff",
+     "file": "CascadeMemory/Successor/Research/B022/Wholes__ws_b022_lead.lean",
+     "kind": "theorem"
+    },
+    {
+     "name": "CascadeResearch.Wholes.retraction_not_injective",
+     "file": "CascadeMemory/Successor/Research/B022/Wholes__ws_b022_lead.lean",
+     "kind": "theorem"
+    },
+    {
+     "name": "CascadeResearch.Wholes.adjoin_pairLaw_fails",
+     "file": "CascadeMemory/Successor/Research/B022/Wholes__ws_b022_lead.lean",
+     "kind": "theorem"
+    },
+    {
+     "name": "CascadeResearch.Wholes.presRetraction_breaks_pairLaw",
+     "file": "CascadeMemory/Successor/Research/B022/Wholes__ws_b022_lead.lean",
+     "kind": "theorem"
+    },
+    {
+     "name": "CascadeResearch.Wholes.pooled",
+     "file": "CascadeMemory/Successor/Research/B022/Wholes__ws_b022_lead.lean",
+     "kind": "definition"
+    },
+    {
+     "name": "CascadeResearch.Wholes.Pres1",
+     "file": "CascadeMemory/Successor/Research/B022/Wholes__ws_b022_lead.lean",
+     "kind": "definition"
+    },
+    {
+     "name": "CascadeResearch.Wholes.Pres2",
+     "file": "CascadeMemory/Successor/Research/B022/Wholes__ws_b022_lead.lean",
+     "kind": "definition"
+    },
+    {
+     "name": "CascadeResearch.Wholes.pres1_pooled_iff",
+     "file": "CascadeMemory/Successor/Research/B022/Wholes__ws_b022_lead.lean",
+     "kind": "theorem"
+    },
+    {
+     "name": "CascadeResearch.Wholes.pres2_pooled_iff",
+     "file": "CascadeMemory/Successor/Research/B022/Wholes__ws_b022_lead.lean",
+     "kind": "theorem"
+    },
+    {
+     "name": "CascadeResearch.Wholes.swap_pooled_loses_equality",
+     "file": "CascadeMemory/Successor/Research/B022/Wholes__ws_b022_lead.lean",
+     "kind": "theorem"
+    },
+    {
+     "name": "CascadeResearch.Wholes.pool",
+     "file": "CascadeMemory/Successor/Research/B022/Wholes__ws_b022_lead.lean",
+     "kind": "definition"
+    },
+    {
+     "name": "CascadeResearch.Wholes.unary_pool_iff",
+     "file": "CascadeMemory/Successor/Research/B022/Wholes__ws_b022_lead.lean",
+     "kind": "theorem"
+    },
+    {
+     "name": "CascadeResearch.Wholes.pairwise_pool_iff",
+     "file": "CascadeMemory/Successor/Research/B022/Wholes__ws_b022_lead.lean",
+     "kind": "theorem"
+    },
+    {
+     "name": "CascadeResearch.Wholes.Violates",
+     "file": "CascadeMemory/Successor/Research/B022/Wholes__ws_b022_lead.lean",
+     "kind": "definition"
+    },
+    {
+     "name": "CascadeResearch.Wholes.robust_violation_iff",
+     "file": "CascadeMemory/Successor/Research/B022/Wholes__ws_b022_lead.lean",
+     "kind": "theorem"
+    },
+    {
+     "name": "CascadeResearch.Wholes.pool_violates_of_robust",
+     "file": "CascadeMemory/Successor/Research/B022/Wholes__ws_b022_lead.lean",
+     "kind": "theorem"
+    },
+    {
+     "name": "CascadeResearch.Wholes.slice_violates_of_pool",
+     "file": "CascadeMemory/Successor/Research/B022/Wholes__ws_b022_lead.lean",
+     "kind": "theorem"
+    },
+    {
+     "name": "CascadeResearch.Wholes.empty_slice_blocks",
+     "file": "CascadeMemory/Successor/Research/B022/Wholes__ws_b022_lead.lean",
+     "kind": "theorem"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {},
+   "version_file": {
+    "was": "CascadeMemory/Successor/Research/B022/Wholes__ws_b022_lead.lean",
+    "now": null
+   },
+   "why": "24 declarations are the main file's (two with earlier docstrings the main file has since corrected). The eight of section Readings, the part whose non-ASCII characters had been corrupted (the 'syntax error'), are declared under the same names with the same statements in Research/B022/Readings.lean, which compiles. Nothing of its own; file deleted. It did not compile at the start.",
+   "commit": "9e04d590f3030a7d3057219ff1332c6b4c814dbe"
+  },
+  {
+   "family": "alt:Research/B1A04/DisjointUnion (lab/formal-b1a04-union)",
+   "class": "second_version_of_file",
+   "decision": "merged",
+   "scope": "unconditional",
+   "survivor": {
+    "name": "Cascade.Research.B1A04.*",
+    "file": "CascadeMemory/Successor/Research/B1A04/DisjointUnion.lean"
+   },
+   "deleted": [
+    {
+     "name": "Cascade.Research.B1A04.freeT",
+     "file": "CascadeMemory/Successor/Research/B1A04/DisjointUnion__alt_lab_formal_b1a04_union.lean",
+     "kind": "definition"
+    },
+    {
+     "name": "Cascade.Research.B1A04.free",
+     "file": "CascadeMemory/Successor/Research/B1A04/DisjointUnion__alt_lab_formal_b1a04_union.lean",
+     "kind": "definition"
+    },
+    {
+     "name": "Cascade.Research.B1A04.term_eval_congr",
+     "file": "CascadeMemory/Successor/Research/B1A04/DisjointUnion__alt_lab_formal_b1a04_union.lean",
+     "kind": "theorem"
+    },
+    {
+     "name": "Cascade.Research.B1A04.evalList_congr_free",
+     "file": "CascadeMemory/Successor/Research/B1A04/DisjointUnion__alt_lab_formal_b1a04_union.lean",
+     "kind": "theorem"
+    },
+    {
+     "name": "Cascade.Research.B1A04.sat_congr_free",
+     "file": "CascadeMemory/Successor/Research/B1A04/DisjointUnion__alt_lab_formal_b1a04_union.lean",
+     "kind": "theorem"
+    },
+    {
+     "name": "Cascade.Research.B1A04.free_conj",
+     "file": "CascadeMemory/Successor/Research/B1A04/DisjointUnion__alt_lab_formal_b1a04_union.lean",
+     "kind": "theorem"
+    },
+    {
+     "name": "Cascade.Research.B1A04.union",
+     "file": "CascadeMemory/Successor/Research/B1A04/DisjointUnion__alt_lab_formal_b1a04_union.lean",
+     "kind": "definition"
+    },
+    {
+     "name": "Cascade.Research.B1A04.incl",
+     "file": "CascadeMemory/Successor/Research/B1A04/DisjointUnion__alt_lab_formal_b1a04_union.lean",
+     "kind": "definition"
+    },
+    {
+     "name": "Cascade.Research.B1A04.proj",
+     "file": "CascadeMemory/Successor/Research/B1A04/DisjointUnion__alt_lab_formal_b1a04_union.lean",
+     "kind": "definition"
+    },
+    {
+     "name": "Cascade.Research.B1A04.proj_of",
+     "file": "CascadeMemory/Successor/Research/B1A04/DisjointUnion__alt_lab_formal_b1a04_union.lean",
+     "kind": "theorem"
+    },
+    {
+     "name": "Cascade.Research.B1A04.proj_empty",
+     "file": "CascadeMemory/Successor/Research/B1A04/DisjointUnion__alt_lab_formal_b1a04_union.lean",
+     "kind": "theorem"
+    },
+    {
+     "name": "Cascade.Research.B1A04.proj_update_same",
+     "file": "CascadeMemory/Successor/Research/B1A04/DisjointUnion__alt_lab_formal_b1a04_union.lean",
+     "kind": "theorem"
+    },
+    {
+     "name": "Cascade.Research.B1A04.proj_update_ne",
+     "file": "CascadeMemory/Successor/Research/B1A04/DisjointUnion__alt_lab_formal_b1a04_union.lean",
+     "kind": "theorem"
+    },
+    {
+     "name": "Cascade.Research.B1A04.term_proj",
+     "file": "CascadeMemory/Successor/Research/B1A04/DisjointUnion__alt_lab_formal_b1a04_union.lean",
+     "kind": "theorem"
+    },
+    {
+     "name": "Cascade.Research.B1A04.list_proj",
+     "file": "CascadeMemory/Successor/Research/B1A04/DisjointUnion__alt_lab_formal_b1a04_union.lean",
+     "kind": "theorem"
+    },
+    {
+     "name": "Cascade.Research.B1A04.Good",
+     "file": "CascadeMemory/Successor/Research/B1A04/DisjointUnion__alt_lab_formal_b1a04_union.lean",
+     "kind": "definition"
+    },
+    {
+     "name": "Cascade.Research.B1A04.split",
+     "file": "CascadeMemory/Successor/Research/B1A04/DisjointUnion__alt_lab_formal_b1a04_union.lean",
+     "kind": "theorem"
+    },
+    {
+     "name": "Cascade.Research.B1A04.Directed",
+     "file": "CascadeMemory/Successor/Research/B1A04/DisjointUnion__alt_lab_formal_b1a04_union.lean",
+     "kind": "definition"
+    },
+    {
+     "name": "Cascade.Research.B1A04.UnionDecides",
+     "file": "CascadeMemory/Successor/Research/B1A04/DisjointUnion__alt_lab_formal_b1a04_union.lean",
+     "kind": "definition"
+    },
+    {
+     "name": "Cascade.Research.B1A04.joint",
+     "file": "CascadeMemory/Successor/Research/B1A04/DisjointUnion__alt_lab_formal_b1a04_union.lean",
+     "kind": "theorem"
+    },
+    {
+     "name": "Cascade.Research.B1A04.exists_of_union",
+     "file": "CascadeMemory/Successor/Research/B1A04/DisjointUnion__alt_lab_formal_b1a04_union.lean",
+     "kind": "theorem"
+    },
+    {
+     "name": "Cascade.Research.B1A04.union_of_exists",
+     "file": "CascadeMemory/Successor/Research/B1A04/DisjointUnion__alt_lab_formal_b1a04_union.lean",
+     "kind": "theorem"
+    },
+    {
+     "name": "Cascade.Research.B1A04.directed_of_decides",
+     "file": "CascadeMemory/Successor/Research/B1A04/DisjointUnion__alt_lab_formal_b1a04_union.lean",
+     "kind": "theorem"
+    },
+    {
+     "name": "Cascade.Research.B1A04.nonempty_of_decides",
+     "file": "CascadeMemory/Successor/Research/B1A04/DisjointUnion__alt_lab_formal_b1a04_union.lean",
+     "kind": "theorem"
+    },
+    {
+     "name": "Cascade.Research.B1A04.union_decides_iff",
+     "file": "CascadeMemory/Successor/Research/B1A04/DisjointUnion__alt_lab_formal_b1a04_union.lean",
+     "kind": "theorem"
+    },
+    {
+     "name": "Cascade.Research.B1A04.claim_of_nonempty",
+     "file": "CascadeMemory/Successor/Research/B1A04/DisjointUnion__alt_lab_formal_b1a04_union.lean",
+     "kind": "theorem"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [
+    {
+     "name": "Cascade.Research.B1A04.empty_counterexample",
+     "file": "CascadeMemory/Successor/Research/B1A04/DisjointUnionBoundary.lean",
+     "why": "boundary-case section the main file (an excerpt) omits"
+    },
+    {
+     "name": "Cascade.Research.B1A04.sig1",
+     "file": "CascadeMemory/Successor/Research/B1A04/DisjointUnionBoundary.lean",
+     "why": "boundary-case section the main file (an excerpt) omits"
+    },
+    {
+     "name": "Cascade.Research.B1A04.named",
+     "file": "CascadeMemory/Successor/Research/B1A04/DisjointUnionBoundary.lean",
+     "why": "boundary-case section the main file (an excerpt) omits"
+    },
+    {
+     "name": "Cascade.Research.B1A04.const_counterexample",
+     "file": "CascadeMemory/Successor/Research/B1A04/DisjointUnionBoundary.lean",
+     "why": "boundary-case section the main file (an excerpt) omits"
+    },
+    {
+     "name": "Cascade.Research.B1A04.sig2",
+     "file": "CascadeMemory/Successor/Research/B1A04/DisjointUnionBoundary.lean",
+     "why": "boundary-case section the main file (an excerpt) omits"
+    },
+    {
+     "name": "Cascade.Research.B1A04.onlyT",
+     "file": "CascadeMemory/Successor/Research/B1A04/DisjointUnionBoundary.lean",
+     "why": "boundary-case section the main file (an excerpt) omits"
+    },
+    {
+     "name": "Cascade.Research.B1A04.onlyF",
+     "file": "CascadeMemory/Successor/Research/B1A04/DisjointUnionBoundary.lean",
+     "why": "boundary-case section the main file (an excerpt) omits"
+    },
+    {
+     "name": "Cascade.Research.B1A04.someR",
+     "file": "CascadeMemory/Successor/Research/B1A04/DisjointUnionBoundary.lean",
+     "why": "boundary-case section the main file (an excerpt) omits"
+    },
+    {
+     "name": "Cascade.Research.B1A04.sat_someR",
+     "file": "CascadeMemory/Successor/Research/B1A04/DisjointUnionBoundary.lean",
+     "why": "boundary-case section the main file (an excerpt) omits"
+    },
+    {
+     "name": "Cascade.Research.B1A04.pair_example",
+     "file": "CascadeMemory/Successor/Research/B1A04/DisjointUnionBoundary.lean",
+     "why": "boundary-case section the main file (an excerpt) omits"
+    }
+   ],
+   "callers_rewritten": {},
+   "version_file": {
+    "was": "CascadeMemory/Successor/Research/B1A04/DisjointUnion__alt_lab_formal_b1a04_union.lean",
+    "now": "CascadeMemory/Successor/Research/B1A04/DisjointUnionBoundary.lean"
+   },
+   "why": "The main file is this version up to the end of section Union. The version now imports it and holds the boundary cases. Card cqt9msx9's const_counterexample and empty_counterexample keep their names (Cascade.Research.B1A04.*) and are now in DisjointUnionBoundary.lean. to fold into Research/B1A04/DisjointUnion.lean, whose header still says the section is omitted and still lists the two counterexamples.",
+   "commit": "2065a20a382ae0d686584ce03b94ab5f517f345c"
+  },
+  {
+   "family": "D-30f2e1e230ebcbf5, D-48603da0960ef947",
+   "class": "definitional_copy",
+   "decision": "justified-difference",
+   "scope": "unconditional",
+   "survivor": null,
+   "deleted": [],
+   "bridges_deleted": [],
+   "retained": [
+    {
+     "name": "Cascade.Research.B1A04.sig1",
+     "why": "closed example value"
+    },
+    {
+     "name": "Cascade.Research.B1A04.sig2",
+     "why": "closed example value"
+    }
+   ],
+   "callers_rewritten": {},
+   "why": "sig1 and sig2 are the one-sort signatures of two counterexamples and coincide with example signatures of the foundation (Cascade.Language.Ghost.sig, MixedPolarity.sig; Boundary.sig, Examples.Implication.sig), which also coincide with each other there: closed example values that happen to be equal (README rule 5).",
+   "commit": null
+  },
+  {
+   "family": "alt:Research/Organized/FeedbackBalance (lab/formal-rr18-coverage)",
+   "class": "second_version_of_file",
+   "decision": "merged",
+   "scope": "unconditional",
+   "survivor": {
+    "name": "RR18.FeedbackBalance.{SlopeAgg.bijective,SlopeAgg.abs_le,Fibre.*} ; B3A08.Feedback.SlopeAgg{,.strictMono,.injective,.surjective}",
+    "file": "CascadeMemory/Successor/Research/Organized/FeedbackBalance.lean ; CascadeMemory/Successor/COMMISSIONS/B3-A08/organized/Feedback.lean"
+   },
+   "deleted": [
+    {
+     "name": "RR18.FeedbackBalance.SlopeAgg",
+     "file": "CascadeMemory/Successor/Research/Organized/FeedbackBalance__alt_lab_formal_rr18_coverage.lean",
+     "kind": "structure"
+    },
+    {
+     "name": "RR18.FeedbackBalance.SlopeAgg.strictMono",
+     "file": "CascadeMemory/Successor/Research/Organized/FeedbackBalance__alt_lab_formal_rr18_coverage.lean",
+     "kind": "theorem"
+    },
+    {
+     "name": "RR18.FeedbackBalance.SlopeAgg.injective",
+     "file": "CascadeMemory/Successor/Research/Organized/FeedbackBalance__alt_lab_formal_rr18_coverage.lean",
+     "kind": "theorem"
+    },
+    {
+     "name": "RR18.FeedbackBalance.SlopeAgg.surjective",
+     "file": "CascadeMemory/Successor/Research/Organized/FeedbackBalance__alt_lab_formal_rr18_coverage.lean",
+     "kind": "theorem"
+    },
+    {
+     "name": "RR18.FeedbackBalance.SlopeAgg.bijective",
+     "file": "CascadeMemory/Successor/Research/Organized/FeedbackBalance__alt_lab_formal_rr18_coverage.lean",
+     "kind": "theorem"
+    },
+    {
+     "name": "RR18.FeedbackBalance.SlopeAgg.abs_le",
+     "file": "CascadeMemory/Successor/Research/Organized/FeedbackBalance__alt_lab_formal_rr18_coverage.lean",
+     "kind": "theorem"
+    },
+    {
+     "name": "RR18.FeedbackBalance.Fibre.k",
+     "file": "CascadeMemory/Successor/Research/Organized/FeedbackBalance__alt_lab_formal_rr18_coverage.lean",
+     "kind": "definition"
+    },
+    {
+     "name": "RR18.FeedbackBalance.Fibre.U",
+     "file": "CascadeMemory/Successor/Research/Organized/FeedbackBalance__alt_lab_formal_rr18_coverage.lean",
+     "kind": "definition"
+    },
+    {
+     "name": "RR18.FeedbackBalance.Fibre.Balance",
+     "file": "CascadeMemory/Successor/Research/Organized/FeedbackBalance__alt_lab_formal_rr18_coverage.lean",
+     "kind": "definition"
+    },
+    {
+     "name": "RR18.FeedbackBalance.Fibre.fibreEquiv",
+     "file": "CascadeMemory/Successor/Research/Organized/FeedbackBalance__alt_lab_formal_rr18_coverage.lean",
+     "kind": "definition"
+    },
+    {
+     "name": "RR18.FeedbackBalance.Fibre.exists_iff_surjective",
+     "file": "CascadeMemory/Successor/Research/Organized/FeedbackBalance__alt_lab_formal_rr18_coverage.lean",
+     "kind": "theorem"
+    },
+    {
+     "name": "RR18.FeedbackBalance.Fibre.atMostOne_iff_injective",
+     "file": "CascadeMemory/Successor/Research/Organized/FeedbackBalance__alt_lab_formal_rr18_coverage.lean",
+     "kind": "theorem"
+    },
+    {
+     "name": "RR18.FeedbackBalance.Fibre.existsUnique_iff_bijective",
+     "file": "CascadeMemory/Successor/Research/Organized/FeedbackBalance__alt_lab_formal_rr18_coverage.lean",
+     "kind": "theorem"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [
+    {
+     "name": "RR18.FeedbackBalance.Contraction.pinv",
+     "file": "CascadeMemory/Successor/Research/Organized/FeedbackBalanceDynamics.lean",
+     "why": "Contraction / ZeroMargin / NegMargin / Evolution section the main file (an excerpt) omits"
+    },
+    {
+     "name": "RR18.FeedbackBalance.Contraction.p_pinv",
+     "file": "CascadeMemory/Successor/Research/Organized/FeedbackBalanceDynamics.lean",
+     "why": "Contraction / ZeroMargin / NegMargin / Evolution section the main file (an excerpt) omits"
+    },
+    {
+     "name": "RR18.FeedbackBalance.Contraction.pinv_p",
+     "file": "CascadeMemory/Successor/Research/Organized/FeedbackBalanceDynamics.lean",
+     "why": "Contraction / ZeroMargin / NegMargin / Evolution section the main file (an excerpt) omits"
+    },
+    {
+     "name": "RR18.FeedbackBalance.Contraction.pinv_lip",
+     "file": "CascadeMemory/Successor/Research/Organized/FeedbackBalanceDynamics.lean",
+     "why": "Contraction / ZeroMargin / NegMargin / Evolution section the main file (an excerpt) omits"
+    },
+    {
+     "name": "RR18.FeedbackBalance.Contraction.Φ",
+     "file": "CascadeMemory/Successor/Research/Organized/FeedbackBalanceDynamics.lean",
+     "why": "Contraction / ZeroMargin / NegMargin / Evolution section the main file (an excerpt) omits"
+    },
+    {
+     "name": "RR18.FeedbackBalance.Contraction.fixed_iff_balance",
+     "file": "CascadeMemory/Successor/Research/Organized/FeedbackBalanceDynamics.lean",
+     "why": "Contraction / ZeroMargin / NegMargin / Evolution section the main file (an excerpt) omits"
+    },
+    {
+     "name": "RR18.FeedbackBalance.Contraction.contraction",
+     "file": "CascadeMemory/Successor/Research/Organized/FeedbackBalanceDynamics.lean",
+     "why": "Contraction / ZeroMargin / NegMargin / Evolution section the main file (an excerpt) omits"
+    },
+    {
+     "name": "RR18.FeedbackBalance.Contraction.iterate_rate",
+     "file": "CascadeMemory/Successor/Research/Organized/FeedbackBalanceDynamics.lean",
+     "why": "Contraction / ZeroMargin / NegMargin / Evolution section the main file (an excerpt) omits"
+    },
+    {
+     "name": "RR18.FeedbackBalance.ZeroMargin.p",
+     "file": "CascadeMemory/Successor/Research/Organized/FeedbackBalanceDynamics.lean",
+     "why": "Contraction / ZeroMargin / NegMargin / Evolution section the main file (an excerpt) omits"
+    },
+    {
+     "name": "RR18.FeedbackBalance.ZeroMargin.t",
+     "file": "CascadeMemory/Successor/Research/Organized/FeedbackBalanceDynamics.lean",
+     "why": "Contraction / ZeroMargin / NegMargin / Evolution section the main file (an excerpt) omits"
+    },
+    {
+     "name": "RR18.FeedbackBalance.ZeroMargin.p_slope",
+     "file": "CascadeMemory/Successor/Research/Organized/FeedbackBalanceDynamics.lean",
+     "why": "Contraction / ZeroMargin / NegMargin / Evolution section the main file (an excerpt) omits"
+    },
+    {
+     "name": "RR18.FeedbackBalance.ZeroMargin.t_downward",
+     "file": "CascadeMemory/Successor/Research/Organized/FeedbackBalanceDynamics.lean",
+     "why": "Contraction / ZeroMargin / NegMargin / Evolution section the main file (an excerpt) omits"
+    },
+    {
+     "name": "RR18.FeedbackBalance.ZeroMargin.balance_iff",
+     "file": "CascadeMemory/Successor/Research/Organized/FeedbackBalanceDynamics.lean",
+     "why": "Contraction / ZeroMargin / NegMargin / Evolution section the main file (an excerpt) omits"
+    },
+    {
+     "name": "RR18.FeedbackBalance.ZeroMargin.existsUnique",
+     "file": "CascadeMemory/Successor/Research/Organized/FeedbackBalanceDynamics.lean",
+     "why": "Contraction / ZeroMargin / NegMargin / Evolution section the main file (an excerpt) omits"
+    },
+    {
+     "name": "RR18.FeedbackBalance.ZeroMargin.not_lipschitz_at_zero",
+     "file": "CascadeMemory/Successor/Research/Organized/FeedbackBalanceDynamics.lean",
+     "why": "Contraction / ZeroMargin / NegMargin / Evolution section the main file (an excerpt) omits"
+    },
+    {
+     "name": "RR18.FeedbackBalance.NegMargin.balance_iff",
+     "file": "CascadeMemory/Successor/Research/Organized/FeedbackBalanceDynamics.lean",
+     "why": "Contraction / ZeroMargin / NegMargin / Evolution section the main file (an excerpt) omits"
+    },
+    {
+     "name": "RR18.FeedbackBalance.NegMargin.existsUnique",
+     "file": "CascadeMemory/Successor/Research/Organized/FeedbackBalanceDynamics.lean",
+     "why": "Contraction / ZeroMargin / NegMargin / Evolution section the main file (an excerpt) omits"
+    },
+    {
+     "name": "RR18.FeedbackBalance.NegMargin.lipschitz",
+     "file": "CascadeMemory/Successor/Research/Organized/FeedbackBalanceDynamics.lean",
+     "why": "Contraction / ZeroMargin / NegMargin / Evolution section the main file (an excerpt) omits"
+    },
+    {
+     "name": "RR18.FeedbackBalance.Evolution.balance_iff",
+     "file": "CascadeMemory/Successor/Research/Organized/FeedbackBalanceDynamics.lean",
+     "why": "Contraction / ZeroMargin / NegMargin / Evolution section the main file (an excerpt) omits"
+    },
+    {
+     "name": "RR18.FeedbackBalance.Evolution.step",
+     "file": "CascadeMemory/Successor/Research/Organized/FeedbackBalanceDynamics.lean",
+     "why": "Contraction / ZeroMargin / NegMargin / Evolution section the main file (an excerpt) omits"
+    },
+    {
+     "name": "RR18.FeedbackBalance.Evolution.iterate_error",
+     "file": "CascadeMemory/Successor/Research/Organized/FeedbackBalanceDynamics.lean",
+     "why": "Contraction / ZeroMargin / NegMargin / Evolution section the main file (an excerpt) omits"
+    },
+    {
+     "name": "RR18.FeedbackBalance.Evolution.iterate_diverges",
+     "file": "CascadeMemory/Successor/Research/Organized/FeedbackBalanceDynamics.lean",
+     "why": "Contraction / ZeroMargin / NegMargin / Evolution section the main file (an excerpt) omits"
+    },
+    {
+     "name": "RR18.FeedbackBalance.Evolution.relax",
+     "file": "CascadeMemory/Successor/Research/Organized/FeedbackBalanceDynamics.lean",
+     "why": "Contraction / ZeroMargin / NegMargin / Evolution section the main file (an excerpt) omits"
+    },
+    {
+     "name": "RR18.FeedbackBalance.Evolution.relax_deriv",
+     "file": "CascadeMemory/Successor/Research/Organized/FeedbackBalanceDynamics.lean",
+     "why": "Contraction / ZeroMargin / NegMargin / Evolution section the main file (an excerpt) omits"
+    },
+    {
+     "name": "RR18.FeedbackBalance.Evolution.relax_zero",
+     "file": "CascadeMemory/Successor/Research/Organized/FeedbackBalanceDynamics.lean",
+     "why": "Contraction / ZeroMargin / NegMargin / Evolution section the main file (an excerpt) omits"
+    },
+    {
+     "name": "RR18.FeedbackBalance.Evolution.relax_tendsto",
+     "file": "CascadeMemory/Successor/Research/Organized/FeedbackBalanceDynamics.lean",
+     "why": "Contraction / ZeroMargin / NegMargin / Evolution section the main file (an excerpt) omits"
+    },
+    {
+     "name": "RR18.FeedbackBalance.Evolution.relax_unique",
+     "file": "CascadeMemory/Successor/Research/Organized/FeedbackBalanceDynamics.lean",
+     "why": "Contraction / ZeroMargin / NegMargin / Evolution section the main file (an excerpt) omits"
+    }
+   ],
+   "callers_rewritten": {
+    "CascadeMemory/Successor/Research/Organized/FeedbackBalanceDynamics.lean": 5
+   },
+   "version_file": {
+    "was": "CascadeMemory/Successor/Research/Organized/FeedbackBalance__alt_lab_formal_rr18_coverage.lean",
+    "now": "CascadeMemory/Successor/Research/Organized/FeedbackBalanceDynamics.lean"
+   },
+   "why": "The main file is lines 1–171 of this version, with SlopeAgg already replaced by B3A08.Feedback.SlopeAgg. The version's own copy of SlopeAgg and its three lemmas go the same way; hS.bijective / hS.abs_le become SlopeAgg.bijective hS / SlopeAgg.abs_le hS (five places), because the main file declares those two lemmas in RR18.FeedbackBalance.SlopeAgg while the structure is B3A08.Feedback.SlopeAgg, so dot notation does not find them. to fold into Research/Organized/FeedbackBalance.lean; and the two lemmas belong in namespace B3A08.Feedback.SlopeAgg (needs the main file and Feedback.lean).",
+   "commit": "2065a20a382ae0d686584ce03b94ab5f517f345c"
+  },
+  {
+   "family": "G-a8b7d9d56632b087",
+   "class": "special_case",
+   "decision": "merged",
+   "scope": "unconditional",
+   "survivor": {
+    "name": "B3A08.Critic.small_gain_nonlinear_pool",
+    "file": "CascadeMemory/Successor/COMMISSIONS/B3-A08/organized/CriticProbe.lean"
+   },
+   "deleted": [
+    {
+     "name": "RR18.FeedbackBalance.Contraction.existsUnique_balance",
+     "file": "CascadeMemory/Successor/Research/Organized/FeedbackBalanceDynamics.lean",
+     "kind": "theorem"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [
+    {
+     "name": "RR18.FeedbackBalance.Contraction.{pinv,p_pinv,pinv_p,pinv_lip,Φ,fixed_iff_balance,contraction,iterate_rate}",
+     "why": "the contraction and its rate are not in CriticProbe; iterate_rate takes the balance as a hypothesis and did not use the deleted theorem"
+    }
+   ],
+   "callers_rewritten": {},
+   "why": "existsUnique_balance had small_gain_nonlinear_pool's hypotheses (same SlopeAgg, Lipschitz target, 0 ≤ h, Λ h < m) plus 0 ≤ Λ, and its conclusion. Checked by compiling it as `B3A08.Critic.small_gain_nonlinear_pool hS hL hh hsmall u` before deleting it. No caller. The header of FeedbackBalanceDynamics.lean now says where uniqueness is. The Banach proof (through ContractingWith) is in git at 2065a20a.",
+   "commit": "c848db585d9b5f1b1e3f7404eccb4a86de9721d2"
+  },
+  {
+   "family": "alt:Research/RR14/OneExcursion (lab/formal-rr14-one-excursion)",
+   "class": "second_version_of_file",
+   "decision": "merged",
+   "scope": "unconditional",
+   "survivor": {
+    "name": "Cascade.Research.RR14.*",
+    "file": "CascadeMemory/Successor/Research/RR14/OneExcursion.lean"
+   },
+   "deleted": [
+    {
+     "name": "Cascade.Research.RR14.CSteps",
+     "file": "CascadeMemory/Successor/Research/RR14/OneExcursion__alt_lab_formal_rr14_one_excursion.lean",
+     "kind": "inductive"
+    },
+    {
+     "name": "Cascade.Research.RR14.pool",
+     "file": "CascadeMemory/Successor/Research/RR14/OneExcursion__alt_lab_formal_rr14_one_excursion.lean",
+     "kind": "definition"
+    },
+    {
+     "name": "Cascade.Research.RR14.CSteps.mono",
+     "file": "CascadeMemory/Successor/Research/RR14/OneExcursion__alt_lab_formal_rr14_one_excursion.lean",
+     "kind": "theorem"
+    },
+    {
+     "name": "Cascade.Research.RR14.CSteps.zero_any",
+     "file": "CascadeMemory/Successor/Research/RR14/OneExcursion__alt_lab_formal_rr14_one_excursion.lean",
+     "kind": "theorem"
+    },
+    {
+     "name": "Cascade.Research.RR14.wsteps_iff_csteps",
+     "file": "CascadeMemory/Successor/Research/RR14/OneExcursion__alt_lab_formal_rr14_one_excursion.lean",
+     "kind": "theorem"
+    },
+    {
+     "name": "Cascade.Research.RR14.RouteC",
+     "file": "CascadeMemory/Successor/Research/RR14/OneExcursion__alt_lab_formal_rr14_one_excursion.lean",
+     "kind": "definition"
+    },
+    {
+     "name": "Cascade.Research.RR14.routeW_iff_exists_routeC",
+     "file": "CascadeMemory/Successor/Research/RR14/OneExcursion__alt_lab_formal_rr14_one_excursion.lean",
+     "kind": "theorem"
+    },
+    {
+     "name": "Cascade.Research.RR14.RouteC.mono_budget",
+     "file": "CascadeMemory/Successor/Research/RR14/OneExcursion__alt_lab_formal_rr14_one_excursion.lean",
+     "kind": "theorem"
+    },
+    {
+     "name": "Cascade.Research.RR14.RouteC.mono_exc",
+     "file": "CascadeMemory/Successor/Research/RR14/OneExcursion__alt_lab_formal_rr14_one_excursion.lean",
+     "kind": "theorem"
+    },
+    {
+     "name": "Cascade.Research.RR14.single_of_pool",
+     "file": "CascadeMemory/Successor/Research/RR14/OneExcursion__alt_lab_formal_rr14_one_excursion.lean",
+     "kind": "theorem"
+    },
+    {
+     "name": "Cascade.Research.RR14.union_exact_one",
+     "file": "CascadeMemory/Successor/Research/RR14/OneExcursion__alt_lab_formal_rr14_one_excursion.lean",
+     "kind": "theorem"
+    },
+    {
+     "name": "Cascade.Research.RR14.list_of_pool",
+     "file": "CascadeMemory/Successor/Research/RR14/OneExcursion__alt_lab_formal_rr14_one_excursion.lean",
+     "kind": "theorem"
+    },
+    {
+     "name": "Cascade.Research.RR14.union_exact_le",
+     "file": "CascadeMemory/Successor/Research/RR14/OneExcursion__alt_lab_formal_rr14_one_excursion.lean",
+     "kind": "theorem"
+    },
+    {
+     "name": "Cascade.Research.RR14.Correlated.Fm",
+     "file": "CascadeMemory/Successor/Research/RR14/OneExcursion__alt_lab_formal_rr14_one_excursion.lean",
+     "kind": "definition"
+    },
+    {
+     "name": "Cascade.Research.RR14.Correlated.no_member_route",
+     "file": "CascadeMemory/Successor/Research/RR14/OneExcursion__alt_lab_formal_rr14_one_excursion.lean",
+     "kind": "theorem"
+    },
+    {
+     "name": "Cascade.Research.RR14.Correlated.pool_route_two",
+     "file": "CascadeMemory/Successor/Research/RR14/OneExcursion__alt_lab_formal_rr14_one_excursion.lean",
+     "kind": "theorem"
+    },
+    {
+     "name": "Cascade.Research.RR14.Correlated.two_not_exact",
+     "file": "CascadeMemory/Successor/Research/RR14/OneExcursion__alt_lab_formal_rr14_one_excursion.lean",
+     "kind": "theorem"
+    },
+    {
+     "name": "Cascade.Research.RR14.Correlated.not_exact_of_two_le",
+     "file": "CascadeMemory/Successor/Research/RR14/OneExcursion__alt_lab_formal_rr14_one_excursion.lean",
+     "kind": "theorem"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [
+    {
+     "name": "Cascade.Research.RR14.empty_family_boundary",
+     "file": "CascadeMemory/Successor/Research/RR14/OneExcursionBoundary.lean",
+     "why": "boundary, hand example or §10.4 message theorem the main file (an excerpt) omits"
+    },
+    {
+     "name": "Cascade.Research.RR14.Correlated.no_pool_route_one",
+     "file": "CascadeMemory/Successor/Research/RR14/OneExcursionBoundary.lean",
+     "why": "boundary, hand example or §10.4 message theorem the main file (an excerpt) omits"
+    },
+    {
+     "name": "Cascade.Research.RR14.Correlated.one_excursion_example",
+     "file": "CascadeMemory/Successor/Research/RR14/OneExcursionBoundary.lean",
+     "why": "boundary, hand example or §10.4 message theorem the main file (an excerpt) omits"
+    },
+    {
+     "name": "Cascade.Research.RR14.shareMsg_single_use",
+     "file": "CascadeMemory/Successor/Research/RR14/OneExcursionBoundary.lean",
+     "why": "boundary, hand example or §10.4 message theorem the main file (an excerpt) omits"
+    },
+    {
+     "name": "Cascade.Research.RR14.shareSurvivors_iff_single",
+     "file": "CascadeMemory/Successor/Research/RR14/OneExcursionBoundary.lean",
+     "why": "boundary, hand example or §10.4 message theorem the main file (an excerpt) omits"
+    },
+    {
+     "name": "Cascade.Research.RR14.shareMsg_two_not_exact",
+     "file": "CascadeMemory/Successor/Research/RR14/OneExcursionBoundary.lean",
+     "why": "boundary, hand example or §10.4 message theorem the main file (an excerpt) omits"
+    }
+   ],
+   "callers_rewritten": {},
+   "version_file": {
+    "was": "CascadeMemory/Successor/Research/RR14/OneExcursion__alt_lab_formal_rr14_one_excursion.lean",
+    "now": "CascadeMemory/Successor/Research/RR14/OneExcursionBoundary.lean"
+   },
+   "why": "The main file is this version without the boundary and example theorems and the shareMsg section, and with four docstrings shortened. The version now imports it and holds those six theorems; its header keeps the version's full account of union_exact_one, union_exact_le and the sharpness family, since the main file's docstrings are the shortened ones. to fold into Research/RR14/OneExcursion.lean.",
+   "commit": "2065a20a382ae0d686584ce03b94ab5f517f345c"
+  },
+  {
+   "family": "alt:Research/Representatives/Probe (lab/formal-representatives)",
+   "class": "second_version_of_file",
+   "decision": "merged",
+   "scope": "unconditional",
+   "survivor": {
+    "name": "(no declarations: two #check lines)",
+    "file": "CascadeMemory/Successor/Research/Representatives/Probe.lean"
+   },
+   "deleted": [],
+   "bridges_deleted": [],
+   "retained": [
+    {
+     "name": "example (push_neg)",
+     "file": "CascadeMemory/Successor/Research/Representatives/ProbeTactics.lean",
+     "why": "tactic probe only the version held"
+    },
+    {
+     "name": "example (tauto)",
+     "file": "CascadeMemory/Successor/Research/Representatives/ProbeTactics.lean",
+     "why": "tactic probe only the version held"
+    },
+    {
+     "name": "#check @Set.Finite.exists_maximalFor, #check @Set.infinite_univ",
+     "file": "CascadeMemory/Successor/Research/Representatives/ProbeTactics.lean",
+     "why": "only the version held them"
+    }
+   ],
+   "callers_rewritten": {},
+   "version_file": {
+    "was": "CascadeMemory/Successor/Research/Representatives/Probe__alt_lab_formal_representatives.lean",
+    "now": "CascadeMemory/Successor/Research/Representatives/ProbeTactics.lean"
+   },
+   "why": "A scratch probe. The two #check lines the main file also has are removed; the version imports the main file and keeps its two examples and two further #checks.",
+   "commit": "61b346a012710af1543049e3b377e78efb621730"
+  },
+  {
+   "family": "workspace-only:Research/A008/CriticCompose.lean",
+   "class": "fails_on_its_own",
+   "decision": "merged",
+   "scope": "unconditional",
+   "survivor": {
+    "name": "Research.A008.Compose.Critic.joint_overadmits",
+    "file": "CascadeMemory/Successor/Research/A008/CriticCompose.lean"
+   },
+   "deleted": [],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {},
+   "why": "Not a duplicate; a proof repair. joint_overadmits failed with unsolved goals: after `cases b <;> simp … at h3` the case b = true is left with h3 : ∀ x, ¬x = Req.e23 ∧ ¬x = Req.e12. Added `exact (h3 Req.e12).2 rfl`. Statement unchanged; compiles.",
+   "commit": "9e04d590f3030a7d3057219ff1332c6b4c814dbe"
+  },
+  {
+   "family": "D-fe157af2a64f6bd7",
+   "class": "definitional_copy",
+   "decision": "justified-difference",
+   "scope": "unconditional",
+   "survivor": null,
+   "deleted": [],
+   "bridges_deleted": [],
+   "retained": [
+    {
+     "name": "Research.A010.CriticProbes.Jam.C",
+     "why": "closed example value"
+    }
+   ],
+   "callers_rewritten": {},
+   "why": "Jam.C (x ≠ 1 on Fin 3) coincides with Courses.Wear.C and Joint.Witness2.B: the conditions of three different three-state witnesses, closed example values that happen to be equal (README rule 5). Seen by the finder once CriticProbes compiled.",
+   "commit": null
+  }
+ ]
+}

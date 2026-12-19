@@ -3,7 +3,7 @@
 
 [Mathematics](mathematics.md) · [Investigation](investigation.md) · [Evidence and recovery](evidence.md) · **Lists** · [explorer](index.html)
 
-<sub>Build `1.0.1+lean4.36.0` · 188 declarations elaborated · source of this text: `subjects/withdrawal/account.md`</sub>
+<sub>Build `1.0.1+lean4.36.0` · 183 declarations elaborated · source of this text: `subjects/withdrawal/account.md`</sub>
 
 ## Open questions
 
@@ -135,9 +135,9 @@ A corpus declaration belongs to the passage that embeds it with `{{lean …}}`. 
 
 ## Inherited declarations
 
-The seed cards cite 247 declarations. 32 adopted; 18 argued in the account; no Lean for it in this corpus; 3 generalized, compared by reading; 165 not carried; 9 recovered, statement checked; 4 restated in part, compared by reading; 10 restated, compared by reading; 1 restated, statement check in a bridge file; 5 same phenomenon, different statement or witness; compared by reading.
+The seed cards cite 247 declarations. 34 adopted; 18 argued in the account; no Lean for it in this corpus; 3 generalized, compared by reading; 165 not carried; 7 recovered, statement checked; 4 restated in part, compared by reading; 10 restated, compared by reading; 1 restated, statement check in a bridge file; 5 same phenomenon, different statement or witness; compared by reading.
 
-**adopted** (32)
+**adopted** (34)
 
 - `Cascade.Approximation.added_supply_determines_not_record` → `Cascade.Approximation.added_supply_determines_not_record`
 - `Cascade.Approximation.famOf_bounds` → `Cascade.Approximation.famOf_bounds`
@@ -163,6 +163,7 @@ The seed cards cite 247 declarations. 32 adopted; 18 argued in the account; no L
 - `Cascade.Support.conflict_excludes_everything` → `conflict_excludes_everything`
 - `Cascade.Support.determined_iff_excludes` → `determined_iff_excludes`
 - `Cascade.Support.determined_of_support` → `determined_of_support`
+- `Cascade.Support.essential_iff_forall_support` → `essential_iff_forall_support`
 - `Cascade.Support.excludes_iff_field` → `excludes_iff_field`
 - `Cascade.Support.excludes_relevant` → `excludes_relevant`
 - `Cascade.Support.excludes_univ_iff` → `excludes_univ_iff`
@@ -171,6 +172,7 @@ The seed cards cite 247 declarations. 32 adopted; 18 argued in the account; no L
 - `Cascade.Support.fam_anti` → `fam_anti`
 - `Cascade.Support.field_anti` → `field_anti`
 - `Cascade.Support.isSupport_iff_single` → `isSupport_iff_single`
+- `Cascade.Support.recorded_iff_support` → `recorded_iff_support`
 
 **argued in the account; no Lean for it in this corpus** (18)
 
@@ -199,16 +201,14 @@ The seed cards cite 247 declarations. 32 adopted; 18 argued in the account; no L
 - `B006.Grounds.recovers_of_finite` → `mem_iff_ground_sub`, `minComplete_of_finite`
 - `CascadeResearch.Revision.exclusion_survives_iff` → `excludes_sub_iff`, `minComplete_of_finite`
 
-**recovered, statement checked** (9)
+**recovered, statement checked** (7)
 
-- `B005.WithdrawalSurvival.isSupport_withdraw_iff` → `Recovers.b005_isSupport_withdraw_iff`
+- `B005.WithdrawalSurvival.isSupport_withdraw_iff` → `isSupport_sdiff_iff`
 - `B005.WithdrawalSurvival.withdraw_kills_iff` → `Recovers.b005_withdraw_kills_iff`
 - `B005.WithdrawalSurvival.withdraw_survives_iff` → `Recovers.b005_withdraw_survives_iff`
-- `Cascade.Support.essential_iff_forall_support` → `Recovers.essential_iff_forall_support`
-- `Cascade.Support.recorded_iff_support` → `Recovers.recorded_iff_support`
 - `RR13.delete_keeps_iff` → `Recovers.rr13_delete_keeps_iff`
 - `RR13.delete_loses_iff` → `Recovers.rr13_delete_loses_iff`
-- `RR13.determined_sub_eq` → `Recovers.rr13_determined_sub_eq`
+- `RR13.determined_sub_eq` → `determined_sub_eq`
 - `RR13.determined_sub_iff_support` → `Recovers.rr13_determined_sub_iff_support`
 
 **restated in part, compared by reading** (4)

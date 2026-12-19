@@ -3,7 +3,7 @@
 
 [Mathematics](mathematics.md) · **Investigation** · [Evidence and recovery](evidence.md) · [Lists](lists.md) · [explorer](index.html)
 
-<sub>Build `1.0.1+lean4.36.0` · 65 declarations elaborated · source of this text: `subjects/matching/account.md`</sub>
+<sub>Build `1.0.1+lean4.36.0` · 60 declarations elaborated · source of this text: `subjects/matching/account.md`</sub>
 
 Some sources and some targets have been selected, and a relation says which source may be paired with which target. Every selected source can be given an allowed target of its own, no target used twice. Have the two selections been matched?
 
@@ -219,7 +219,7 @@ theorem assignment_not_matching :
     ¬Matching (fun x x_1 => True) Set.univ Set.univ
 ```
 
-<sub>`Corpus.Matching.assignment_not_matching` · research corpus · elaborated on `1.0.1+lean4.36.0` · standard axioms · `CascadeMemory/Corpus/Matching/Selected.lean:81`</sub>
+<sub>`Corpus.Matching.assignment_not_matching` · research corpus · elaborated on `1.0.1+lean4.36.0` · standard axioms · `CascadeMemory/Corpus/Matching/Selected.lean:87` · recovers `A001.MatchingHall.inj_not_matching` @ `ws:a001-incidence`</sub>
 
 > **Interpretive premise** (`say-which-reading`)
 >
@@ -271,7 +271,7 @@ theorem assignment_iff_hall {A B : Type} (R : A → B → Prop) (U : Set A) (V :
     ∀ (s : Finset ↑U), s.card ≤ (nbhd (restr R U V) s).card
 ```
 
-<sub>`Corpus.Matching.assignment_iff_hall` · research corpus · elaborated on `1.0.1+lean4.36.0` · standard axioms · `CascadeMemory/Corpus/Matching/Selected.lean:59`</sub>
+<sub>`Corpus.Matching.assignment_iff_hall` · research corpus · elaborated on `1.0.1+lean4.36.0` · standard axioms · `CascadeMemory/Corpus/Matching/Selected.lean:59` · recovers `A001.MatchingHall.injMatching_iff_hall` @ `ws:a001-incidence`</sub>
 
 So Hall's condition is the exact criterion for the first reading. It says nothing about targets left over. In the adopted example it fails; the proof takes the two sources that share their only target.
 
@@ -302,7 +302,7 @@ theorem matching_iff_assignment_card {A B : Type} (R : A → B → Prop) (U : Se
     Assignment R U V ∧ Fintype.card ↑U = Fintype.card ↑V
 ```
 
-<sub>`Corpus.Matching.matching_iff_assignment_card` · research corpus · elaborated on `1.0.1+lean4.36.0` · standard axioms · `CascadeMemory/Corpus/Matching/Selected.lean:65`</sub>
+<sub>`Corpus.Matching.matching_iff_assignment_card` · research corpus · elaborated on `1.0.1+lean4.36.0` · standard axioms · `CascadeMemory/Corpus/Matching/Selected.lean:67` · recovers `A001.MatchingHall.matching_iff_inj_card` @ `ws:a001-incidence`</sub>
 
 Together, on finite selections: the selections can be matched exactly when Hall's condition holds and they have the same size.
 
@@ -314,7 +314,7 @@ theorem matching_iff_hall_card {A B : Type} (R : A → B → Prop) (U : Set A) (
       Fintype.card ↑U = Fintype.card ↑V
 ```
 
-<sub>`Corpus.Matching.matching_iff_hall_card` · research corpus · elaborated on `1.0.1+lean4.36.0` · standard axioms · `CascadeMemory/Corpus/Matching/Selected.lean:74`</sub>
+<sub>`Corpus.Matching.matching_iff_hall_card` · research corpus · elaborated on `1.0.1+lean4.36.0` · standard axioms · `CascadeMemory/Corpus/Matching/Selected.lean:78` · recovers `A001.MatchingHall.matching_iff_hall_card` @ `ws:a001-incidence`</sub>
 
 The two conditions do different work. Hall's condition is about the relation: it fails when some set of sources is short of targets, and that set is the obstruction. Equal size is about the selections alone and does not mention the relation. Neither implies the other. One source with two allowed targets has an assignment, hence Hall's condition, and unequal sizes (`assignment_not_matching`, in §two-readings). Two sources allowed only the same one of two targets have equal sizes and no assignment (the first factor in `composite_assignment_neither_factor`, in §composition).
 
@@ -331,7 +331,7 @@ theorem assignment_equal_size_not_matching :
       ¬Matching (fun n m => m = n + 1) Set.univ Set.univ
 ```
 
-<sub>`Corpus.Matching.assignment_equal_size_not_matching` · research corpus · elaborated on `1.0.1+lean4.36.0` · standard axioms · `CascadeMemory/Corpus/Matching/Selected.lean:92`</sub>
+<sub>`Corpus.Matching.assignment_equal_size_not_matching` · research corpus · elaborated on `1.0.1+lean4.36.0` · standard axioms · `CascadeMemory/Corpus/Matching/Selected.lean:100`</sub>
 
 > **Argued, not formalized** (`hall-stated-for-finite-selections`)
 >
@@ -688,10 +688,10 @@ theorem matching_iff_edges_carrying {A B : Type} {R : A → B → Prop} {U : Set
 The upward closure of a family of sets none of which properly contains another is a construction of the withdrawal subject, and what is known about it is stated there once: its grounds are the generating sets, every member contains one, and what is left of a stock after a withdrawal is still a member exactly when some generating set inside the stock avoids what was withdrawn.
 
 ```lean
-def Generated (𝒜 : Set (Set α)) : Set (Set α) := {T | ∃ S ∈ 𝒜, S ⊆ T}
+def Generated {α : Type*} (𝒜 : Set (Set α)) : Set (Set α) := {T | ∃ S ∈ 𝒜, S ⊆ T}
 ```
 
-<sub>`Corpus.Withdrawal.Generated` · maintained in the subject *Support, exclusion and withdrawal* (`withdrawal`) · `CascadeMemory/Corpus/Withdrawal/Generated.lean:18` · used here; its home is [*Support, exclusion and withdrawal* §criterion-sources](../../withdrawal/views/investigation.md#criterion-sources) Where completeness comes from</sub>
+<sub>`Corpus.Withdrawal.Generated` · maintained in the subject *Support, exclusion and withdrawal* (`withdrawal`) · `CascadeMemory/Corpus/Withdrawal/Generated.lean:16` · used here; its home is [*Support, exclusion and withdrawal* §criterion-sources](../../withdrawal/views/investigation.md#criterion-sources) Where completeness comes from</sub>
 
 ```lean
 theorem isGround_generated_iff {α : Type} {𝒜 : Set (Set α)}
@@ -699,7 +699,7 @@ theorem isGround_generated_iff {α : Type} {𝒜 : Set (Set α)}
   IsGround (Generated 𝒜) S ↔ S ∈ 𝒜
 ```
 
-<sub>`Corpus.Withdrawal.isGround_generated_iff` · maintained in the subject *Support, exclusion and withdrawal* (`withdrawal`) · `CascadeMemory/Corpus/Withdrawal/Generated.lean:24` · used here; its home is [*Support, exclusion and withdrawal* §criterion-sources](../../withdrawal/views/investigation.md#criterion-sources) Where completeness comes from</sub>
+<sub>`Corpus.Withdrawal.isGround_generated_iff` · maintained in the subject *Support, exclusion and withdrawal* (`withdrawal`) · `CascadeMemory/Corpus/Withdrawal/Generated.lean:26` · used here; its home is [*Support, exclusion and withdrawal* §criterion-sources](../../withdrawal/views/investigation.md#criterion-sources) Where completeness comes from</sub>
 
 ```lean
 theorem minComplete_generated {α : Type} {𝒜 : Set (Set α)}
@@ -707,7 +707,7 @@ theorem minComplete_generated {α : Type} {𝒜 : Set (Set α)}
   MinComplete (Generated 𝒜) C
 ```
 
-<sub>`Corpus.Withdrawal.minComplete_generated` · maintained in the subject *Support, exclusion and withdrawal* (`withdrawal`) · `CascadeMemory/Corpus/Withdrawal/Generated.lean:41` · used here; its home is [*Support, exclusion and withdrawal* §criterion-sources](../../withdrawal/views/investigation.md#criterion-sources) Where completeness comes from</sub>
+<sub>`Corpus.Withdrawal.minComplete_generated` · maintained in the subject *Support, exclusion and withdrawal* (`withdrawal`) · `CascadeMemory/Corpus/Withdrawal/Generated.lean:43` · used here; its home is [*Support, exclusion and withdrawal* §criterion-sources](../../withdrawal/views/investigation.md#criterion-sources) Where completeness comes from</sub>
 
 ```lean
 theorem generated_survives_iff {α : Type} {𝒜 : Set (Set α)}
@@ -715,7 +715,7 @@ theorem generated_survives_iff {α : Type} {𝒜 : Set (Set α)}
   C \ Y ∈ Generated 𝒜 ↔ ∃ S ∈ 𝒜, S ⊆ C ∧ Disjoint S Y
 ```
 
-<sub>`Corpus.Withdrawal.generated_survives_iff` · maintained in the subject *Support, exclusion and withdrawal* (`withdrawal`) · `CascadeMemory/Corpus/Withdrawal/Generated.lean:46` · used here; its home is [*Support, exclusion and withdrawal* §criterion-sources](../../withdrawal/views/investigation.md#criterion-sources) Where completeness comes from</sub>
+<sub>`Corpus.Withdrawal.generated_survives_iff` · maintained in the subject *Support, exclusion and withdrawal* (`withdrawal`) · `CascadeMemory/Corpus/Withdrawal/Generated.lean:48` · used here; its home is [*Support, exclusion and withdrawal* §criterion-sources](../../withdrawal/views/investigation.md#criterion-sources) Where completeness comes from</sub>
 
 So the grounds of the carrying family are the graphs of the admitted matchings, and every stock of pairs is complete for it. No finiteness is used, and the family may be restricted by any law.
 

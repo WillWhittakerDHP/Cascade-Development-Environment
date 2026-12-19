@@ -1,0 +1,2867 @@
+{
+ "schema": "CASCADE-CONSOLIDATION-LEDGER-HAND-1",
+ "engineer": "engineer-5",
+ "entries": [
+  {
+   "family": "A-610bf7b8a08b66d5",
+   "class": "alias_definition",
+   "decision": "merged",
+   "scope": "unconditional",
+   "survivor": {
+    "name": "JoinTranslation.push",
+    "file": "CascadeMemory/Successor/Research/B019/JoinTranslation.lean"
+   },
+   "deleted": [
+    {
+     "name": "JoinTranslation.merge",
+     "file": "CascadeMemory/Successor/Research/B019/JoinTranslation.lean",
+     "kind": "definition"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {
+    "CascadeMemory/Successor/Research/B019/JoinTranslation.lean": 6
+   },
+   "why": "merge f I was push f I by definition; the gloss (merging wholes) moved to the docstring of pushed_le_recomputed",
+   "commit": "fb04e831"
+  },
+  {
+   "family": "A-6ec8ab3c4fcf704a",
+   "class": "alias_definition",
+   "decision": "merged",
+   "scope": "unconditional",
+   "survivor": {
+    "name": "Research.A008.Compose.AdmS",
+    "file": "CascadeMemory/Successor/Research/A008/Compose.lean"
+   },
+   "deleted": [
+    {
+     "name": "Research.A008.Compose.matR",
+     "file": "CascadeMemory/Successor/Research/A008/Compose.lean",
+     "kind": "definition"
+    },
+    {
+     "name": "Research.A008.Compose.matR_isUp",
+     "file": "CascadeMemory/Successor/Research/A008/Compose.lean",
+     "kind": "theorem"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [
+    {
+     "name": "Research.A008.Compose.admS_isUp",
+     "why": "the one up-set statement, about AdmS (was matR_isUp and matL_isUp)"
+    }
+   ],
+   "callers_rewritten": {
+    "CascadeMemory/Successor/Research/A008/Compose.lean": 6
+   },
+   "why": "matR σ q v was the eta-expansion of AdmS σ q v",
+   "commit": "fb04e831"
+  },
+  {
+   "family": "A-957a7e49a9759d1c",
+   "class": "alias_definition",
+   "decision": "merged",
+   "scope": "unconditional",
+   "survivor": {
+    "name": "Research.A008.Compose.AdmS",
+    "file": "CascadeMemory/Successor/Research/A008/Compose.lean"
+   },
+   "deleted": [
+    {
+     "name": "Research.A008.Compose.matL",
+     "file": "CascadeMemory/Successor/Research/A008/Compose.lean",
+     "kind": "definition"
+    },
+    {
+     "name": "Research.A008.Compose.matL_isUp",
+     "file": "CascadeMemory/Successor/Research/A008/Compose.lean",
+     "kind": "theorem"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [
+    {
+     "name": "Research.A008.Compose.admS_swap",
+     "why": "already said the transpose of a side is the side with separator and reading exchanged"
+    }
+   ],
+   "callers_rewritten": {
+    "CascadeMemory/Successor/Research/A008/Compose.lean": 3
+   },
+   "why": "matL σ q v was AdmS σ q v with its two index arguments flipped, i.e. AdmS q σ v up to admS_swap; compose_mat and compose_matDisj are now stated with AdmS qL σL vL and their proofs rewrite by admS_swap",
+   "commit": "fb04e831"
+  },
+  {
+   "family": "A-b9c9759ed8694d5c",
+   "class": "alias_definition",
+   "decision": "merged",
+   "scope": "unconditional",
+   "survivor": {
+    "name": "Form.Pres.OneHolder.P",
+    "file": "Cascade:NATIVE/LEAN/Form/Identity.lean"
+   },
+   "deleted": [
+    {
+     "name": "BookIIR.Pr",
+     "file": "CascadeMemory/Successor/RECOVERIES/RelevancePilot/HistoricalCounting.lean",
+     "kind": "definition"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [
+    {
+     "name": "BookIIR.oneHolder_ups",
+     "why": "was Pr_ups; renamed since Pr no longer exists"
+    }
+   ],
+   "callers_rewritten": {
+    "CascadeMemory/Successor/RECOVERIES/RelevancePilot/HistoricalCounting.lean": 13,
+    "CascadeMemory/Successor/RECOVERIES/RelevancePilot/Counting.lean": 8,
+    "CascadeMemory/Successor/RECOVERIES/RelevancePilot/CompareRoutes.lean": 7
+   },
+   "why": "the research one-holder presentation is the adopted one-holder presentation, same value and same description; the adopted one wins (HistoricalCounting now imports Form.Identity). The other two members, Form.Pres.TwoLoops.P and Organization.Redescription.WithoutSection.Pc, are foundation declarations outside the tree and not ours to edit",
+   "commit": "fb04e831"
+  },
+  {
+   "family": "A-d70d5d72c5298183",
+   "class": "alias_definition",
+   "decision": "merged",
+   "scope": "unconditional",
+   "survivor": {
+    "name": "CascadeResearch.SuppliedMeaning.reachesLeft",
+    "file": "CascadeMemory/Successor/COMMISSIONS/B3-A01/meaning/SuppliedMeaning.lean"
+   },
+   "deleted": [
+    {
+     "name": "CascadeResearch.SuppliedMeaning.drawn",
+     "file": "CascadeMemory/Successor/COMMISSIONS/B3-A01/meaning/SuppliedMeaning.lean",
+     "kind": "definition"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {
+    "CascadeMemory/Successor/COMMISSIONS/B3-A01/meaning/SuppliedMeaning.lean": 3
+   },
+   "why": "drawn world was reachesLeft world; the docstring of built now says what the drawn answer is",
+   "commit": "fb04e831"
+  },
+  {
+   "family": "E-b5521281c5edd2c6",
+   "class": "equivalence_proof",
+   "decision": "merged",
+   "scope": "unconditional",
+   "survivor": {
+    "name": "Research.A008.Compose.Triangle.admF",
+    "file": "CascadeMemory/Successor/Research/A008/Triangle.lean"
+   },
+   "deleted": [
+    {
+     "name": "Research.A008.Compose.Triangle.admComp",
+     "file": "CascadeMemory/Successor/Research/A008/Triangle.lean",
+     "kind": "definition"
+    },
+    {
+     "name": "Research.A008.Compose.Triangle.instDecidableAdmComp (anonymous instance)",
+     "file": "CascadeMemory/Successor/Research/A008/Triangle.lean",
+     "kind": "instance"
+    }
+   ],
+   "bridges_deleted": [
+    "Research.A008.Compose.Triangle.admComp_iff_admF"
+   ],
+   "retained": [
+    {
+     "name": "Research.A008.Compose.Triangle.admF_iff_composed",
+     "why": "the composed computation as a characterization of admF (the bridge restated with admComp's body inline), still by decide"
+    }
+   ],
+   "callers_rewritten": {},
+   "why": "admComp was used only by the bridge",
+   "commit": "fb04e831"
+  },
+  {
+   "family": "E-e761517bac2355b6",
+   "class": "equivalence_proof",
+   "decision": "merged",
+   "scope": "unconditional",
+   "survivor": {
+    "name": "Cascade.Answer.Readings.Space.Invariant",
+    "file": "Cascade:NATIVE/LEAN/Cascade/Answer/Readings.lean"
+   },
+   "deleted": [
+    {
+     "name": "RR92.MultiInvariant",
+     "file": "CascadeMemory/Successor/RECOVERIES/RR-92/N/ReadingsRecovery.lean",
+     "kind": "definition"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [
+    {
+     "name": "RR92.invariant_iff_multi",
+     "why": "N5 itself: now a characterization of the adopted Invariant with the multi-reading condition written out"
+    }
+   ],
+   "callers_rewritten": {
+    "CascadeMemory/Successor/RECOVERIES/RR-92/N/ReadingsRecovery.lean": 1
+   },
+   "why": "MultiInvariant was used only as the right side of the bridge; the adopted definition wins",
+   "commit": "fb04e831"
+  },
+  {
+   "family": "D-5a949da6459aa908",
+   "class": "definitional_copy",
+   "decision": "merged",
+   "scope": null,
+   "survivor": {
+    "name": "A009.Settle.settles",
+    "file": "CascadeMemory/Successor/Research/A009/Settle.lean"
+   },
+   "deleted": [
+    {
+     "name": "A009.Settle.settles",
+     "file": "CascadeMemory/Successor/A009/Settle.lean",
+     "kind": "definition"
+    },
+    {
+     "name": "B050.Remedy.settles",
+     "file": "CascadeMemory/Successor/B050/Remedy.lean",
+     "kind": "definition"
+    },
+    {
+     "name": "A009.Settle.settles",
+     "file": "CascadeMemory/Successor/Research/A009Copy/Settle.lean",
+     "kind": "definition"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {},
+   "why": "One settling framework: namespace A009.Settle in Research/A009/{Settle,Obstruct,FreeAccess,Characterize}.lean is the single home. B050/Remedy.lean imports it (its Strat/Within/cell/settles/Settleable/settles_mono/settleable_subset deleted); the byte-equal originals A009/{Settle,Obstruct,FreeAccess}.lean and the excerpt Research/A009Copy/Settle.lean were deleted as files; Choice copies deleted. Caller rewrites for the cluster are counted on D-a2a2 (commit 83c92340) and D-c8e1 (commit a945ea5f).",
+   "commit": "a945ea5f"
+  },
+  {
+   "family": "D-748f5da1bd5b7a7d",
+   "class": "definitional_copy",
+   "decision": "merged",
+   "scope": null,
+   "survivor": {
+    "name": "A009.Settle.Uncalibrated.t",
+    "file": "CascadeMemory/Successor/Research/A009/Obstruct.lean"
+   },
+   "deleted": [
+    {
+     "name": "A009.Settle.Uncalibrated.t",
+     "file": "CascadeMemory/Successor/A009/Obstruct.lean",
+     "kind": "definition"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {},
+   "why": "One settling framework: namespace A009.Settle in Research/A009/{Settle,Obstruct,FreeAccess,Characterize}.lean is the single home. B050/Remedy.lean imports it (its Strat/Within/cell/settles/Settleable/settles_mono/settleable_subset deleted); the byte-equal originals A009/{Settle,Obstruct,FreeAccess}.lean and the excerpt Research/A009Copy/Settle.lean were deleted as files; Choice copies deleted. Caller rewrites for the cluster are counted on D-a2a2 (commit 83c92340) and D-c8e1 (commit a945ea5f).",
+   "commit": "83c92340"
+  },
+  {
+   "family": "D-7bbf6e6a1336ed0a",
+   "class": "definitional_copy",
+   "decision": "merged",
+   "scope": null,
+   "survivor": {
+    "name": "A009.Settle.Gap.t",
+    "file": "CascadeMemory/Successor/Research/A009/Settle.lean"
+   },
+   "deleted": [
+    {
+     "name": "A009.Settle.Gap.t",
+     "file": "CascadeMemory/Successor/A009/Settle.lean",
+     "kind": "definition"
+    },
+    {
+     "name": "A009.Settle.Gap.t",
+     "file": "CascadeMemory/Successor/Research/A009Copy/Settle.lean",
+     "kind": "definition"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {},
+   "why": "One settling framework: namespace A009.Settle in Research/A009/{Settle,Obstruct,FreeAccess,Characterize}.lean is the single home. B050/Remedy.lean imports it (its Strat/Within/cell/settles/Settleable/settles_mono/settleable_subset deleted); the byte-equal originals A009/{Settle,Obstruct,FreeAccess}.lean and the excerpt Research/A009Copy/Settle.lean were deleted as files; Choice copies deleted. Caller rewrites for the cluster are counted on D-a2a2 (commit 83c92340) and D-c8e1 (commit a945ea5f).",
+   "commit": "a945ea5f"
+  },
+  {
+   "family": "D-7c269180f2b13a08",
+   "class": "definitional_copy",
+   "decision": "merged",
+   "scope": null,
+   "survivor": {
+    "name": "A009.Settle.settlesAt",
+    "file": "CascadeMemory/Successor/Research/A009/Settle.lean"
+   },
+   "deleted": [
+    {
+     "name": "A009.Settle.settlesAt",
+     "file": "CascadeMemory/Successor/A009/Settle.lean",
+     "kind": "definition"
+    },
+    {
+     "name": "Choice.Compactness.settlesAt",
+     "file": "CascadeMemory/Successor/Research/Choice/Compactness.lean",
+     "kind": "definition"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {},
+   "why": "One settling framework: namespace A009.Settle in Research/A009/{Settle,Obstruct,FreeAccess,Characterize}.lean is the single home. B050/Remedy.lean imports it (its Strat/Within/cell/settles/Settleable/settles_mono/settleable_subset deleted); the byte-equal originals A009/{Settle,Obstruct,FreeAccess}.lean and the excerpt Research/A009Copy/Settle.lean were deleted as files; Choice copies deleted. Caller rewrites for the cluster are counted on D-a2a2 (commit 83c92340) and D-c8e1 (commit a945ea5f).",
+   "commit": "a945ea5f"
+  },
+  {
+   "family": "D-9d49929bb108e51e",
+   "class": "definitional_copy",
+   "decision": "merged",
+   "scope": null,
+   "survivor": {
+    "name": "A009.Settle.PointSettleable",
+    "file": "CascadeMemory/Successor/Research/A009/Settle.lean"
+   },
+   "deleted": [
+    {
+     "name": "A009.Settle.PointSettleable",
+     "file": "CascadeMemory/Successor/A009/Settle.lean",
+     "kind": "definition"
+    },
+    {
+     "name": "Choice.Compactness.PointSettleable",
+     "file": "CascadeMemory/Successor/Research/Choice/Compactness.lean",
+     "kind": "definition"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {},
+   "why": "One settling framework: namespace A009.Settle in Research/A009/{Settle,Obstruct,FreeAccess,Characterize}.lean is the single home. B050/Remedy.lean imports it (its Strat/Within/cell/settles/Settleable/settles_mono/settleable_subset deleted); the byte-equal originals A009/{Settle,Obstruct,FreeAccess}.lean and the excerpt Research/A009Copy/Settle.lean were deleted as files; Choice copies deleted. Caller rewrites for the cluster are counted on D-a2a2 (commit 83c92340) and D-c8e1 (commit a945ea5f).",
+   "commit": "a945ea5f"
+  },
+  {
+   "family": "D-a2a2b012fa455ccc",
+   "class": "definitional_copy",
+   "decision": "merged",
+   "scope": null,
+   "survivor": {
+    "name": "A009.Settle.Strat",
+    "file": "CascadeMemory/Successor/Research/A009/Settle.lean"
+   },
+   "deleted": [
+    {
+     "name": "A009.Settle.Strat",
+     "file": "CascadeMemory/Successor/A009/Settle.lean",
+     "kind": "inductive"
+    },
+    {
+     "name": "B050.Remedy.Strat",
+     "file": "CascadeMemory/Successor/B050/Remedy.lean",
+     "kind": "inductive"
+    },
+    {
+     "name": "A009.Settle.Strat",
+     "file": "CascadeMemory/Successor/Research/A009Copy/Settle.lean",
+     "kind": "inductive"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {
+    "CascadeMemory/Successor/B050/Remedy.lean": 10,
+    "CascadeMemory/Successor/B050/Disturb.lean": 10,
+    "CascadeMemory/Successor/B050/AnchoredAdversary.lean": 5,
+    "CascadeMemory/Successor/B050/LeastReport.lean": 8,
+    "CascadeMemory/Successor/B050/LiftFactoringProbe.lean": 2,
+    "CascadeMemory/Successor/B050/Certificate.lean": 2,
+    "CascadeMemory/Successor/B050/Closure.lean": 1,
+    "CascadeMemory/Successor/B050/Drawer.lean": 1,
+    "CascadeMemory/Successor/B050/BranchClosure.lean": 1,
+    "CascadeMemory/Successor/B050/PrintStatements.lean": 1,
+    "CascadeMemory/Successor/A009/Parity.lean": 1,
+    "CascadeMemory/Successor/A009/Critic/Probe.lean": 1,
+    "CascadeMemory/Successor/Research/A009/Settle.lean": 4,
+    "CascadeMemory/Successor/Research/A009/BlockSensitivity.lean": 1,
+    "CascadeMemory/Successor/Research/A009/Critic/Probe.lean": 1,
+    "CascadeMemory/Successor/Research/A009/FreeAccess.lean": 1,
+    "CascadeMemory/Successor/Research/Choice/Allowance.lean": 1
+   },
+   "why": "One settling framework: namespace A009.Settle in Research/A009/{Settle,Obstruct,FreeAccess,Characterize}.lean is the single home. B050/Remedy.lean imports it (its Strat/Within/cell/settles/Settleable/settles_mono/settleable_subset deleted); the byte-equal originals A009/{Settle,Obstruct,FreeAccess}.lean and the excerpt Research/A009Copy/Settle.lean were deleted as files; Choice copies deleted. Caller rewrites for the cluster are counted on D-a2a2 (commit 83c92340) and D-c8e1 (commit a945ea5f).",
+   "commit": "a945ea5f"
+  },
+  {
+   "family": "D-bd7a22001ef3eef7",
+   "class": "definitional_copy",
+   "decision": "merged",
+   "scope": null,
+   "survivor": {
+    "name": "A009.Settle.Strat.Within",
+    "file": "CascadeMemory/Successor/Research/A009/Settle.lean"
+   },
+   "deleted": [
+    {
+     "name": "A009.Settle.Strat.Within",
+     "file": "CascadeMemory/Successor/A009/Settle.lean",
+     "kind": "definition"
+    },
+    {
+     "name": "B050.Remedy.Strat.Within",
+     "file": "CascadeMemory/Successor/B050/Remedy.lean",
+     "kind": "definition"
+    },
+    {
+     "name": "A009.Settle.Strat.Within",
+     "file": "CascadeMemory/Successor/Research/A009Copy/Settle.lean",
+     "kind": "definition"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {},
+   "why": "One settling framework: namespace A009.Settle in Research/A009/{Settle,Obstruct,FreeAccess,Characterize}.lean is the single home. B050/Remedy.lean imports it (its Strat/Within/cell/settles/Settleable/settles_mono/settleable_subset deleted); the byte-equal originals A009/{Settle,Obstruct,FreeAccess}.lean and the excerpt Research/A009Copy/Settle.lean were deleted as files; Choice copies deleted. Caller rewrites for the cluster are counted on D-a2a2 (commit 83c92340) and D-c8e1 (commit a945ea5f).",
+   "commit": "a945ea5f"
+  },
+  {
+   "family": "D-c8e1a3fddea4bc02",
+   "class": "definitional_copy",
+   "decision": "merged",
+   "scope": null,
+   "survivor": {
+    "name": "A009.Settle.Inseparable",
+    "file": "CascadeMemory/Successor/Research/A009/Obstruct.lean"
+   },
+   "deleted": [
+    {
+     "name": "A009.Settle.Inseparable",
+     "file": "CascadeMemory/Successor/A009/Obstruct.lean",
+     "kind": "definition"
+    },
+    {
+     "name": "A009.Settle.Inseparable",
+     "file": "CascadeMemory/Successor/Research/A009Copy/Settle.lean",
+     "kind": "definition"
+    },
+    {
+     "name": "Choice.Transversal.Inseparable",
+     "file": "CascadeMemory/Successor/Research/Choice/Transversal.lean",
+     "kind": "definition"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {
+    "CascadeMemory/Successor/Research/Choice/Transversal.lean": 4,
+    "CascadeMemory/Successor/Research/Choice/Beyond.lean": 1,
+    "CascadeMemory/Successor/Research/Choice/Describable.lean": 1,
+    "CascadeMemory/Successor/Research/Choice/ObstructionDescribable.lean": 2,
+    "CascadeMemory/Successor/Research/Choice/TransversalCritique.lean": 1,
+    "CascadeMemory/Successor/Research/Choice/TransversalCritiqueDepth.lean": 1,
+    "CascadeMemory/Successor/Research/Choice/Compactness.lean": 5,
+    "CascadeMemory/Successor/Research/Choice/DescribableDepth.lean": 6
+   },
+   "why": "One settling framework: namespace A009.Settle in Research/A009/{Settle,Obstruct,FreeAccess,Characterize}.lean is the single home. B050/Remedy.lean imports it (its Strat/Within/cell/settles/Settleable/settles_mono/settleable_subset deleted); the byte-equal originals A009/{Settle,Obstruct,FreeAccess}.lean and the excerpt Research/A009Copy/Settle.lean were deleted as files; Choice copies deleted. Caller rewrites for the cluster are counted on D-a2a2 (commit 83c92340) and D-c8e1 (commit a945ea5f).",
+   "commit": "a945ea5f"
+  },
+  {
+   "family": "D-edc800982e9a040d",
+   "class": "definitional_copy",
+   "decision": "merged",
+   "scope": null,
+   "survivor": {
+    "name": "A009.Settle.Settleable",
+    "file": "CascadeMemory/Successor/Research/A009/Settle.lean"
+   },
+   "deleted": [
+    {
+     "name": "A009.Settle.Settleable",
+     "file": "CascadeMemory/Successor/A009/Settle.lean",
+     "kind": "definition"
+    },
+    {
+     "name": "B050.Remedy.Settleable",
+     "file": "CascadeMemory/Successor/B050/Remedy.lean",
+     "kind": "definition"
+    },
+    {
+     "name": "A009.Settle.Settleable",
+     "file": "CascadeMemory/Successor/Research/A009Copy/Settle.lean",
+     "kind": "definition"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {},
+   "why": "One settling framework: namespace A009.Settle in Research/A009/{Settle,Obstruct,FreeAccess,Characterize}.lean is the single home. B050/Remedy.lean imports it (its Strat/Within/cell/settles/Settleable/settles_mono/settleable_subset deleted); the byte-equal originals A009/{Settle,Obstruct,FreeAccess}.lean and the excerpt Research/A009Copy/Settle.lean were deleted as files; Choice copies deleted. Caller rewrites for the cluster are counted on D-a2a2 (commit 83c92340) and D-c8e1 (commit a945ea5f).",
+   "commit": "a945ea5f"
+  },
+  {
+   "family": "D-fd3caf9f209bd06e",
+   "class": "definitional_copy",
+   "decision": "merged",
+   "scope": null,
+   "survivor": {
+    "name": "A009.Settle.cell",
+    "file": "CascadeMemory/Successor/Research/A009/Settle.lean"
+   },
+   "deleted": [
+    {
+     "name": "A009.Settle.cell",
+     "file": "CascadeMemory/Successor/A009/Settle.lean",
+     "kind": "definition"
+    },
+    {
+     "name": "B050.Remedy.cell",
+     "file": "CascadeMemory/Successor/B050/Remedy.lean",
+     "kind": "definition"
+    },
+    {
+     "name": "A009.Settle.cell",
+     "file": "CascadeMemory/Successor/Research/A009Copy/Settle.lean",
+     "kind": "definition"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {},
+   "why": "One settling framework: namespace A009.Settle in Research/A009/{Settle,Obstruct,FreeAccess,Characterize}.lean is the single home. B050/Remedy.lean imports it (its Strat/Within/cell/settles/Settleable/settles_mono/settleable_subset deleted); the byte-equal originals A009/{Settle,Obstruct,FreeAccess}.lean and the excerpt Research/A009Copy/Settle.lean were deleted as files; Choice copies deleted. Caller rewrites for the cluster are counted on D-a2a2 (commit 83c92340) and D-c8e1 (commit a945ea5f). cell: the engine had earlier chosen B050.Remedy.cell; reversed here so the framework has one home (A009.Settle.cell defined again in Research/A009/Settle.lean, B050.Remedy.cell deleted).",
+   "commit": "a945ea5f"
+  },
+  {
+   "family": "S-01d8202426bf56af",
+   "class": "duplicate_statement",
+   "decision": "merged",
+   "scope": null,
+   "survivor": {
+    "name": "Choice.Allowance.isUpperSet_settleable",
+    "file": "CascadeMemory/Successor/Research/Choice/Allowance.lean"
+   },
+   "deleted": [
+    {
+     "name": "Choice.Describability.isUpperSet_settleable'",
+     "file": "CascadeMemory/Successor/Research/Choice/DescribableDepth.lean",
+     "kind": "theorem"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {},
+   "why": "One settling framework: namespace A009.Settle in Research/A009/{Settle,Obstruct,FreeAccess,Characterize}.lean is the single home. B050/Remedy.lean imports it (its Strat/Within/cell/settles/Settleable/settles_mono/settleable_subset deleted); the byte-equal originals A009/{Settle,Obstruct,FreeAccess}.lean and the excerpt Research/A009Copy/Settle.lean were deleted as files; Choice copies deleted. Caller rewrites for the cluster are counted on D-a2a2 (commit 83c92340) and D-c8e1 (commit a945ea5f).",
+   "commit": "a945ea5f"
+  },
+  {
+   "family": "S-3540be1e1809f495",
+   "class": "duplicate_statement",
+   "decision": "merged",
+   "scope": null,
+   "survivor": {
+    "name": "A009.FreeAccess.settleable_of_pointSettleable",
+    "file": "CascadeMemory/Successor/Research/A009/FreeAccess.lean"
+   },
+   "deleted": [
+    {
+     "name": "A009.FreeAccess.settleable_of_pointSettleable",
+     "file": "CascadeMemory/Successor/A009/FreeAccess.lean",
+     "kind": "theorem"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {},
+   "why": "One settling framework: namespace A009.Settle in Research/A009/{Settle,Obstruct,FreeAccess,Characterize}.lean is the single home. B050/Remedy.lean imports it (its Strat/Within/cell/settles/Settleable/settles_mono/settleable_subset deleted); the byte-equal originals A009/{Settle,Obstruct,FreeAccess}.lean and the excerpt Research/A009Copy/Settle.lean were deleted as files; Choice copies deleted. Caller rewrites for the cluster are counted on D-a2a2 (commit 83c92340) and D-c8e1 (commit a945ea5f).",
+   "commit": "83c92340"
+  },
+  {
+   "family": "S-36373efb8499fe18",
+   "class": "duplicate_statement",
+   "decision": "merged",
+   "scope": null,
+   "survivor": {
+    "name": "A009.FreeAccess.settlesAt_full_cell",
+    "file": "CascadeMemory/Successor/Research/A009/FreeAccess.lean"
+   },
+   "deleted": [
+    {
+     "name": "A009.FreeAccess.settlesAt_full_cell",
+     "file": "CascadeMemory/Successor/A009/FreeAccess.lean",
+     "kind": "theorem"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {},
+   "why": "One settling framework: namespace A009.Settle in Research/A009/{Settle,Obstruct,FreeAccess,Characterize}.lean is the single home. B050/Remedy.lean imports it (its Strat/Within/cell/settles/Settleable/settles_mono/settleable_subset deleted); the byte-equal originals A009/{Settle,Obstruct,FreeAccess}.lean and the excerpt Research/A009Copy/Settle.lean were deleted as files; Choice copies deleted. Caller rewrites for the cluster are counted on D-a2a2 (commit 83c92340) and D-c8e1 (commit a945ea5f).",
+   "commit": "83c92340"
+  },
+  {
+   "family": "S-3feb89f055417c63",
+   "class": "duplicate_statement",
+   "decision": "merged",
+   "scope": null,
+   "survivor": {
+    "name": "A009.Settle.settleable_iff_no_obstruction",
+    "file": "CascadeMemory/Successor/Research/A009/Characterize.lean"
+   },
+   "deleted": [
+    {
+     "name": "A009.Settle.settleable_iff_no_obstruction",
+     "file": "CascadeMemory/Successor/Research/A009Copy/Settle.lean",
+     "kind": "theorem"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {},
+   "why": "One settling framework: namespace A009.Settle in Research/A009/{Settle,Obstruct,FreeAccess,Characterize}.lean is the single home. B050/Remedy.lean imports it (its Strat/Within/cell/settles/Settleable/settles_mono/settleable_subset deleted); the byte-equal originals A009/{Settle,Obstruct,FreeAccess}.lean and the excerpt Research/A009Copy/Settle.lean were deleted as files; Choice copies deleted. Caller rewrites for the cluster are counted on D-a2a2 (commit 83c92340) and D-c8e1 (commit a945ea5f).",
+   "commit": "a945ea5f"
+  },
+  {
+   "family": "S-46e37a38f5374957",
+   "class": "duplicate_statement",
+   "decision": "merged",
+   "scope": null,
+   "survivor": {
+    "name": "A009.Settle.settles_iff_forall_settlesAt",
+    "file": "CascadeMemory/Successor/Research/A009/Settle.lean"
+   },
+   "deleted": [
+    {
+     "name": "A009.Settle.settles_iff_forall_settlesAt",
+     "file": "CascadeMemory/Successor/A009/Settle.lean",
+     "kind": "theorem"
+    },
+    {
+     "name": "Choice.Compactness.settles_iff_forall_settlesAt",
+     "file": "CascadeMemory/Successor/Research/Choice/Compactness.lean",
+     "kind": "theorem"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {},
+   "why": "One settling framework: namespace A009.Settle in Research/A009/{Settle,Obstruct,FreeAccess,Characterize}.lean is the single home. B050/Remedy.lean imports it (its Strat/Within/cell/settles/Settleable/settles_mono/settleable_subset deleted); the byte-equal originals A009/{Settle,Obstruct,FreeAccess}.lean and the excerpt Research/A009Copy/Settle.lean were deleted as files; Choice copies deleted. Caller rewrites for the cluster are counted on D-a2a2 (commit 83c92340) and D-c8e1 (commit a945ea5f).",
+   "commit": "a945ea5f"
+  },
+  {
+   "family": "S-6344d33112a321d8",
+   "class": "duplicate_statement",
+   "decision": "merged",
+   "scope": null,
+   "survivor": {
+    "name": "A009.Settle.mem_mentionSome_iff",
+    "file": "CascadeMemory/Successor/Research/A009/Settle.lean"
+   },
+   "deleted": [
+    {
+     "name": "A009.Settle.mem_mentionSome_iff",
+     "file": "CascadeMemory/Successor/A009/Settle.lean",
+     "kind": "theorem"
+    },
+    {
+     "name": "A009.Settle.mem_mentionSome_iff",
+     "file": "CascadeMemory/Successor/Research/A009Copy/Settle.lean",
+     "kind": "theorem"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {},
+   "why": "One settling framework: namespace A009.Settle in Research/A009/{Settle,Obstruct,FreeAccess,Characterize}.lean is the single home. B050/Remedy.lean imports it (its Strat/Within/cell/settles/Settleable/settles_mono/settleable_subset deleted); the byte-equal originals A009/{Settle,Obstruct,FreeAccess}.lean and the excerpt Research/A009Copy/Settle.lean were deleted as files; Choice copies deleted. Caller rewrites for the cluster are counted on D-a2a2 (commit 83c92340) and D-c8e1 (commit a945ea5f).",
+   "commit": "a945ea5f"
+  },
+  {
+   "family": "S-6afdfd34bffeee88",
+   "class": "duplicate_statement",
+   "decision": "merged",
+   "scope": null,
+   "survivor": {
+    "name": "A009.Settle.within_mono",
+    "file": "CascadeMemory/Successor/Research/A009/Settle.lean"
+   },
+   "deleted": [
+    {
+     "name": "B050.Remedy.Strat.within_mono",
+     "file": "CascadeMemory/Successor/B050/Disturb.lean",
+     "kind": "theorem"
+    },
+    {
+     "name": "Choice.Describability.within_mono'",
+     "file": "CascadeMemory/Successor/Research/Choice/DescribableDepth.lean",
+     "kind": "theorem"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {},
+   "why": "One settling framework: namespace A009.Settle in Research/A009/{Settle,Obstruct,FreeAccess,Characterize}.lean is the single home. B050/Remedy.lean imports it (its Strat/Within/cell/settles/Settleable/settles_mono/settleable_subset deleted); the byte-equal originals A009/{Settle,Obstruct,FreeAccess}.lean and the excerpt Research/A009Copy/Settle.lean were deleted as files; Choice copies deleted. Caller rewrites for the cluster are counted on D-a2a2 (commit 83c92340) and D-c8e1 (commit a945ea5f).",
+   "commit": "a945ea5f"
+  },
+  {
+   "family": "S-707249e258392d78",
+   "class": "duplicate_statement",
+   "decision": "merged",
+   "scope": null,
+   "survivor": {
+    "name": "A009.Settle.Gap.uniform_two",
+    "file": "CascadeMemory/Successor/Research/A009/Settle.lean"
+   },
+   "deleted": [
+    {
+     "name": "A009.Settle.Gap.uniform_two",
+     "file": "CascadeMemory/Successor/A009/Settle.lean",
+     "kind": "theorem"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {},
+   "why": "One settling framework: namespace A009.Settle in Research/A009/{Settle,Obstruct,FreeAccess,Characterize}.lean is the single home. B050/Remedy.lean imports it (its Strat/Within/cell/settles/Settleable/settles_mono/settleable_subset deleted); the byte-equal originals A009/{Settle,Obstruct,FreeAccess}.lean and the excerpt Research/A009Copy/Settle.lean were deleted as files; Choice copies deleted. Caller rewrites for the cluster are counted on D-a2a2 (commit 83c92340) and D-c8e1 (commit a945ea5f).",
+   "commit": "83c92340"
+  },
+  {
+   "family": "S-795d4464e5517ece",
+   "class": "duplicate_statement",
+   "decision": "merged",
+   "scope": null,
+   "survivor": {
+    "name": "A009.Settle.Uncalibrated.each_behaviour_settles",
+    "file": "CascadeMemory/Successor/Research/A009/Obstruct.lean"
+   },
+   "deleted": [
+    {
+     "name": "A009.Settle.Uncalibrated.each_behaviour_settles",
+     "file": "CascadeMemory/Successor/A009/Obstruct.lean",
+     "kind": "theorem"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {},
+   "why": "One settling framework: namespace A009.Settle in Research/A009/{Settle,Obstruct,FreeAccess,Characterize}.lean is the single home. B050/Remedy.lean imports it (its Strat/Within/cell/settles/Settleable/settles_mono/settleable_subset deleted); the byte-equal originals A009/{Settle,Obstruct,FreeAccess}.lean and the excerpt Research/A009Copy/Settle.lean were deleted as files; Choice copies deleted. Caller rewrites for the cluster are counted on D-a2a2 (commit 83c92340) and D-c8e1 (commit a945ea5f).",
+   "commit": "83c92340"
+  },
+  {
+   "family": "S-7b5c2fc6c85b7274",
+   "class": "duplicate_statement",
+   "decision": "merged",
+   "scope": null,
+   "survivor": {
+    "name": "A009.Settle.settleable_succ_iff",
+    "file": "CascadeMemory/Successor/Research/A009/Settle.lean"
+   },
+   "deleted": [
+    {
+     "name": "A009.Settle.settleable_succ_iff",
+     "file": "CascadeMemory/Successor/A009/Settle.lean",
+     "kind": "theorem"
+    },
+    {
+     "name": "A009.Settle.settleable_succ_iff",
+     "file": "CascadeMemory/Successor/Research/A009Copy/Settle.lean",
+     "kind": "theorem"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {},
+   "why": "One settling framework: namespace A009.Settle in Research/A009/{Settle,Obstruct,FreeAccess,Characterize}.lean is the single home. B050/Remedy.lean imports it (its Strat/Within/cell/settles/Settleable/settles_mono/settleable_subset deleted); the byte-equal originals A009/{Settle,Obstruct,FreeAccess}.lean and the excerpt Research/A009Copy/Settle.lean were deleted as files; Choice copies deleted. Caller rewrites for the cluster are counted on D-a2a2 (commit 83c92340) and D-c8e1 (commit a945ea5f).",
+   "commit": "a945ea5f"
+  },
+  {
+   "family": "S-8038ae7c52d6a362",
+   "class": "duplicate_statement",
+   "decision": "merged",
+   "scope": null,
+   "survivor": {
+    "name": "A009.Settle.settles_stop_iff",
+    "file": "CascadeMemory/Successor/Research/A009/Settle.lean"
+   },
+   "deleted": [
+    {
+     "name": "A009.Settle.settles_stop_iff",
+     "file": "CascadeMemory/Successor/A009/Settle.lean",
+     "kind": "theorem"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {},
+   "why": "One settling framework: namespace A009.Settle in Research/A009/{Settle,Obstruct,FreeAccess,Characterize}.lean is the single home. B050/Remedy.lean imports it (its Strat/Within/cell/settles/Settleable/settles_mono/settleable_subset deleted); the byte-equal originals A009/{Settle,Obstruct,FreeAccess}.lean and the excerpt Research/A009Copy/Settle.lean were deleted as files; Choice copies deleted. Caller rewrites for the cluster are counted on D-a2a2 (commit 83c92340) and D-c8e1 (commit a945ea5f).",
+   "commit": "83c92340"
+  },
+  {
+   "family": "S-a48f241c7dd82922",
+   "class": "duplicate_statement",
+   "decision": "merged",
+   "scope": null,
+   "survivor": {
+    "name": "A009.Settle.settleable_mono",
+    "file": "CascadeMemory/Successor/Research/A009/Settle.lean"
+   },
+   "deleted": [
+    {
+     "name": "A009.Settle.settleable_mono",
+     "file": "CascadeMemory/Successor/A009/Settle.lean",
+     "kind": "theorem"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {},
+   "why": "One settling framework: namespace A009.Settle in Research/A009/{Settle,Obstruct,FreeAccess,Characterize}.lean is the single home. B050/Remedy.lean imports it (its Strat/Within/cell/settles/Settleable/settles_mono/settleable_subset deleted); the byte-equal originals A009/{Settle,Obstruct,FreeAccess}.lean and the excerpt Research/A009Copy/Settle.lean were deleted as files; Choice copies deleted. Caller rewrites for the cluster are counted on D-a2a2 (commit 83c92340) and D-c8e1 (commit a945ea5f).",
+   "commit": "83c92340"
+  },
+  {
+   "family": "S-ac5802fc03c20b7a",
+   "class": "duplicate_statement",
+   "decision": "merged",
+   "scope": null,
+   "survivor": {
+    "name": "A009.Settle.Gap.not_uniform",
+    "file": "CascadeMemory/Successor/Research/A009/Settle.lean"
+   },
+   "deleted": [
+    {
+     "name": "A009.Settle.Gap.not_uniform",
+     "file": "CascadeMemory/Successor/A009/Settle.lean",
+     "kind": "theorem"
+    },
+    {
+     "name": "B050.Remedy.Gap.not_settleable_one",
+     "file": "CascadeMemory/Successor/B050/AnchoredAdversary.lean",
+     "kind": "theorem"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {},
+   "why": "One settling framework: namespace A009.Settle in Research/A009/{Settle,Obstruct,FreeAccess,Characterize}.lean is the single home. B050/Remedy.lean imports it (its Strat/Within/cell/settles/Settleable/settles_mono/settleable_subset deleted); the byte-equal originals A009/{Settle,Obstruct,FreeAccess}.lean and the excerpt Research/A009Copy/Settle.lean were deleted as files; Choice copies deleted. Caller rewrites for the cluster are counted on D-a2a2 (commit 83c92340) and D-c8e1 (commit a945ea5f). adversary_one in B050/AnchoredAdversary.lean stays as its own theorem; its docstring records that it reproves A009.Settle.Gap.not_uniform.",
+   "commit": "83c92340"
+  },
+  {
+   "family": "S-b00072f69fb9df17",
+   "class": "duplicate_statement",
+   "decision": "merged",
+   "scope": null,
+   "survivor": {
+    "name": "A009.Settle.settleable_pointSettleable",
+    "file": "CascadeMemory/Successor/Research/A009/Settle.lean"
+   },
+   "deleted": [
+    {
+     "name": "A009.Settle.settleable_pointSettleable",
+     "file": "CascadeMemory/Successor/A009/Settle.lean",
+     "kind": "theorem"
+    },
+    {
+     "name": "Choice.Compactness.settleable_pointSettleable",
+     "file": "CascadeMemory/Successor/Research/Choice/Compactness.lean",
+     "kind": "theorem"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {},
+   "why": "One settling framework: namespace A009.Settle in Research/A009/{Settle,Obstruct,FreeAccess,Characterize}.lean is the single home. B050/Remedy.lean imports it (its Strat/Within/cell/settles/Settleable/settles_mono/settleable_subset deleted); the byte-equal originals A009/{Settle,Obstruct,FreeAccess}.lean and the excerpt Research/A009Copy/Settle.lean were deleted as files; Choice copies deleted. Caller rewrites for the cluster are counted on D-a2a2 (commit 83c92340) and D-c8e1 (commit a945ea5f).",
+   "commit": "a945ea5f"
+  },
+  {
+   "family": "S-b29f593966e4a610",
+   "class": "duplicate_statement",
+   "decision": "merged",
+   "scope": null,
+   "survivor": {
+    "name": "A009.Settle.settles_mono",
+    "file": "CascadeMemory/Successor/Research/A009/Settle.lean"
+   },
+   "deleted": [
+    {
+     "name": "A009.Settle.settles_mono",
+     "file": "CascadeMemory/Successor/A009/Settle.lean",
+     "kind": "theorem"
+    },
+    {
+     "name": "B050.Remedy.settles_mono",
+     "file": "CascadeMemory/Successor/B050/Remedy.lean",
+     "kind": "theorem"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {},
+   "why": "One settling framework: namespace A009.Settle in Research/A009/{Settle,Obstruct,FreeAccess,Characterize}.lean is the single home. B050/Remedy.lean imports it (its Strat/Within/cell/settles/Settleable/settles_mono/settleable_subset deleted); the byte-equal originals A009/{Settle,Obstruct,FreeAccess}.lean and the excerpt Research/A009Copy/Settle.lean were deleted as files; Choice copies deleted. Caller rewrites for the cluster are counted on D-a2a2 (commit 83c92340) and D-c8e1 (commit a945ea5f).",
+   "commit": "83c92340"
+  },
+  {
+   "family": "S-b4bcb9cf417cacbb",
+   "class": "duplicate_statement",
+   "decision": "merged",
+   "scope": null,
+   "survivor": {
+    "name": "A009.Settle.warrant_of_settles_inseparable",
+    "file": "CascadeMemory/Successor/Research/A009/Obstruct.lean"
+   },
+   "deleted": [
+    {
+     "name": "A009.Settle.warrant_of_settles_inseparable",
+     "file": "CascadeMemory/Successor/A009/Obstruct.lean",
+     "kind": "theorem"
+    },
+    {
+     "name": "A009.Settle.warrant_of_settles_inseparable",
+     "file": "CascadeMemory/Successor/Research/A009Copy/Settle.lean",
+     "kind": "theorem"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {},
+   "why": "One settling framework: namespace A009.Settle in Research/A009/{Settle,Obstruct,FreeAccess,Characterize}.lean is the single home. B050/Remedy.lean imports it (its Strat/Within/cell/settles/Settleable/settles_mono/settleable_subset deleted); the byte-equal originals A009/{Settle,Obstruct,FreeAccess}.lean and the excerpt Research/A009Copy/Settle.lean were deleted as files; Choice copies deleted. Caller rewrites for the cluster are counted on D-a2a2 (commit 83c92340) and D-c8e1 (commit a945ea5f).",
+   "commit": "a945ea5f"
+  },
+  {
+   "family": "S-b6718aff28c0c7ca",
+   "class": "duplicate_statement",
+   "decision": "merged",
+   "scope": null,
+   "survivor": {
+    "name": "A009.Settle.Uncalibrated.calibrated_settles",
+    "file": "CascadeMemory/Successor/Research/A009/Obstruct.lean"
+   },
+   "deleted": [
+    {
+     "name": "A009.Settle.Uncalibrated.calibrated_settles",
+     "file": "CascadeMemory/Successor/A009/Obstruct.lean",
+     "kind": "theorem"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {},
+   "why": "One settling framework: namespace A009.Settle in Research/A009/{Settle,Obstruct,FreeAccess,Characterize}.lean is the single home. B050/Remedy.lean imports it (its Strat/Within/cell/settles/Settleable/settles_mono/settleable_subset deleted); the byte-equal originals A009/{Settle,Obstruct,FreeAccess}.lean and the excerpt Research/A009Copy/Settle.lean were deleted as files; Choice copies deleted. Caller rewrites for the cluster are counted on D-a2a2 (commit 83c92340) and D-c8e1 (commit a945ea5f).",
+   "commit": "83c92340"
+  },
+  {
+   "family": "S-bd9c66be989da58f",
+   "class": "duplicate_statement",
+   "decision": "merged",
+   "scope": null,
+   "survivor": {
+    "name": "A009.Settle.settleable_zero_iff",
+    "file": "CascadeMemory/Successor/Research/A009/Settle.lean"
+   },
+   "deleted": [
+    {
+     "name": "A009.Settle.settleable_zero_iff",
+     "file": "CascadeMemory/Successor/A009/Settle.lean",
+     "kind": "theorem"
+    },
+    {
+     "name": "A009.Settle.settleable_zero_iff",
+     "file": "CascadeMemory/Successor/Research/A009Copy/Settle.lean",
+     "kind": "theorem"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {},
+   "why": "One settling framework: namespace A009.Settle in Research/A009/{Settle,Obstruct,FreeAccess,Characterize}.lean is the single home. B050/Remedy.lean imports it (its Strat/Within/cell/settles/Settleable/settles_mono/settleable_subset deleted); the byte-equal originals A009/{Settle,Obstruct,FreeAccess}.lean and the excerpt Research/A009Copy/Settle.lean were deleted as files; Choice copies deleted. Caller rewrites for the cluster are counted on D-a2a2 (commit 83c92340) and D-c8e1 (commit a945ea5f).",
+   "commit": "a945ea5f"
+  },
+  {
+   "family": "S-c4571a9ebaab0c79",
+   "class": "duplicate_statement",
+   "decision": "merged",
+   "scope": null,
+   "survivor": {
+    "name": "A009.Settle.within_mono",
+    "file": "CascadeMemory/Successor/Research/A009/Settle.lean"
+   },
+   "deleted": [
+    {
+     "name": "A009.Settle.within_mono",
+     "file": "CascadeMemory/Successor/A009/Settle.lean",
+     "kind": "theorem"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {},
+   "why": "One settling framework: namespace A009.Settle in Research/A009/{Settle,Obstruct,FreeAccess,Characterize}.lean is the single home. B050/Remedy.lean imports it (its Strat/Within/cell/settles/Settleable/settles_mono/settleable_subset deleted); the byte-equal originals A009/{Settle,Obstruct,FreeAccess}.lean and the excerpt Research/A009Copy/Settle.lean were deleted as files; Choice copies deleted. Caller rewrites for the cluster are counted on D-a2a2 (commit 83c92340) and D-c8e1 (commit a945ea5f).",
+   "commit": "83c92340"
+  },
+  {
+   "family": "S-c4ce5e4d8101fe07",
+   "class": "duplicate_statement",
+   "decision": "merged",
+   "scope": null,
+   "survivor": {
+    "name": "Choice.TransversalCritique.four_depth2_not_breaker_transversal",
+    "file": "CascadeMemory/Successor/Research/Choice/TransversalCritiqueDepth.lean"
+   },
+   "deleted": [
+    {
+     "name": "Choice.Describability.four_depth2_not_breaker_transversal'",
+     "file": "CascadeMemory/Successor/Research/Choice/DescribableDepth.lean",
+     "kind": "theorem"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {},
+   "why": "One settling framework: namespace A009.Settle in Research/A009/{Settle,Obstruct,FreeAccess,Characterize}.lean is the single home. B050/Remedy.lean imports it (its Strat/Within/cell/settles/Settleable/settles_mono/settleable_subset deleted); the byte-equal originals A009/{Settle,Obstruct,FreeAccess}.lean and the excerpt Research/A009Copy/Settle.lean were deleted as files; Choice copies deleted. Caller rewrites for the cluster are counted on D-a2a2 (commit 83c92340) and D-c8e1 (commit a945ea5f). The primed copy in DescribableDepth is deleted; its one use goes through settleable_mono and t4_bit_depth2.",
+   "commit": "a945ea5f"
+  },
+  {
+   "family": "S-c9d5869e7299b00c",
+   "class": "duplicate_statement",
+   "decision": "merged",
+   "scope": null,
+   "survivor": {
+    "name": "A009.FreeAccess.settleable_readAll",
+    "file": "CascadeMemory/Successor/Research/A009/FreeAccess.lean"
+   },
+   "deleted": [
+    {
+     "name": "A009.FreeAccess.settleable_readAll",
+     "file": "CascadeMemory/Successor/A009/FreeAccess.lean",
+     "kind": "theorem"
+    },
+    {
+     "name": "A009.Settle.settleable_readAll",
+     "file": "CascadeMemory/Successor/Research/A009Copy/Settle.lean",
+     "kind": "theorem"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {},
+   "why": "One settling framework: namespace A009.Settle in Research/A009/{Settle,Obstruct,FreeAccess,Characterize}.lean is the single home. B050/Remedy.lean imports it (its Strat/Within/cell/settles/Settleable/settles_mono/settleable_subset deleted); the byte-equal originals A009/{Settle,Obstruct,FreeAccess}.lean and the excerpt Research/A009Copy/Settle.lean were deleted as files; Choice copies deleted. Caller rewrites for the cluster are counted on D-a2a2 (commit 83c92340) and D-c8e1 (commit a945ea5f).",
+   "commit": "a945ea5f"
+  },
+  {
+   "family": "S-cda08a9927989444",
+   "class": "duplicate_statement",
+   "decision": "merged",
+   "scope": null,
+   "survivor": {
+    "name": "A009.FreeAccess.pointSettleable_iff_settleable_of_card_le",
+    "file": "CascadeMemory/Successor/Research/A009/FreeAccess.lean"
+   },
+   "deleted": [
+    {
+     "name": "A009.FreeAccess.pointSettleable_iff_settleable_of_card_le",
+     "file": "CascadeMemory/Successor/A009/FreeAccess.lean",
+     "kind": "theorem"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {},
+   "why": "One settling framework: namespace A009.Settle in Research/A009/{Settle,Obstruct,FreeAccess,Characterize}.lean is the single home. B050/Remedy.lean imports it (its Strat/Within/cell/settles/Settleable/settles_mono/settleable_subset deleted); the byte-equal originals A009/{Settle,Obstruct,FreeAccess}.lean and the excerpt Research/A009Copy/Settle.lean were deleted as files; Choice copies deleted. Caller rewrites for the cluster are counted on D-a2a2 (commit 83c92340) and D-c8e1 (commit a945ea5f).",
+   "commit": "83c92340"
+  },
+  {
+   "family": "S-dabc438513c53872",
+   "class": "duplicate_statement",
+   "decision": "merged",
+   "scope": null,
+   "survivor": {
+    "name": "A009.Settle.Gap.point",
+    "file": "CascadeMemory/Successor/Research/A009/Settle.lean"
+   },
+   "deleted": [
+    {
+     "name": "A009.Settle.Gap.point",
+     "file": "CascadeMemory/Successor/A009/Settle.lean",
+     "kind": "theorem"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {},
+   "why": "One settling framework: namespace A009.Settle in Research/A009/{Settle,Obstruct,FreeAccess,Characterize}.lean is the single home. B050/Remedy.lean imports it (its Strat/Within/cell/settles/Settleable/settles_mono/settleable_subset deleted); the byte-equal originals A009/{Settle,Obstruct,FreeAccess}.lean and the excerpt Research/A009Copy/Settle.lean were deleted as files; Choice copies deleted. Caller rewrites for the cluster are counted on D-a2a2 (commit 83c92340) and D-c8e1 (commit a945ea5f).",
+   "commit": "83c92340"
+  },
+  {
+   "family": "S-e08f9a61f7b5cc53",
+   "class": "duplicate_statement",
+   "decision": "merged",
+   "scope": null,
+   "survivor": {
+    "name": "A009.Settle.not_settleable_of_obstruction",
+    "file": "CascadeMemory/Successor/Research/A009/Obstruct.lean"
+   },
+   "deleted": [
+    {
+     "name": "A009.Settle.not_settleable_of_obstruction",
+     "file": "CascadeMemory/Successor/A009/Obstruct.lean",
+     "kind": "theorem"
+    },
+    {
+     "name": "A009.Settle.not_settleable_of_obstruction",
+     "file": "CascadeMemory/Successor/Research/A009Copy/Settle.lean",
+     "kind": "theorem"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {},
+   "why": "One settling framework: namespace A009.Settle in Research/A009/{Settle,Obstruct,FreeAccess,Characterize}.lean is the single home. B050/Remedy.lean imports it (its Strat/Within/cell/settles/Settleable/settles_mono/settleable_subset deleted); the byte-equal originals A009/{Settle,Obstruct,FreeAccess}.lean and the excerpt Research/A009Copy/Settle.lean were deleted as files; Choice copies deleted. Caller rewrites for the cluster are counted on D-a2a2 (commit 83c92340) and D-c8e1 (commit a945ea5f).",
+   "commit": "a945ea5f"
+  },
+  {
+   "family": "S-f478d45eea887181",
+   "class": "duplicate_statement",
+   "decision": "merged",
+   "scope": null,
+   "survivor": {
+    "name": "A009.Settle.Uncalibrated.instrument_alone_never",
+    "file": "CascadeMemory/Successor/Research/A009/Obstruct.lean"
+   },
+   "deleted": [
+    {
+     "name": "A009.Settle.Uncalibrated.instrument_alone_never",
+     "file": "CascadeMemory/Successor/A009/Obstruct.lean",
+     "kind": "theorem"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {},
+   "why": "One settling framework: namespace A009.Settle in Research/A009/{Settle,Obstruct,FreeAccess,Characterize}.lean is the single home. B050/Remedy.lean imports it (its Strat/Within/cell/settles/Settleable/settles_mono/settleable_subset deleted); the byte-equal originals A009/{Settle,Obstruct,FreeAccess}.lean and the excerpt Research/A009Copy/Settle.lean were deleted as files; Choice copies deleted. Caller rewrites for the cluster are counted on D-a2a2 (commit 83c92340) and D-c8e1 (commit a945ea5f).",
+   "commit": "83c92340"
+  },
+  {
+   "family": "O-dca805b961077630",
+   "class": "duplicate_statement_reordered",
+   "decision": "merged",
+   "scope": null,
+   "survivor": {
+    "name": "A009.Settle.settleable_mono",
+    "file": "CascadeMemory/Successor/Research/A009/Settle.lean"
+   },
+   "deleted": [
+    {
+     "name": "B050.Remedy.settleable_subset",
+     "file": "CascadeMemory/Successor/B050/Remedy.lean",
+     "kind": "theorem"
+    },
+    {
+     "name": "Choice.Describability.settleable_mono'",
+     "file": "CascadeMemory/Successor/Research/Choice/DescribableDepth.lean",
+     "kind": "theorem"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {},
+   "why": "One settling framework: namespace A009.Settle in Research/A009/{Settle,Obstruct,FreeAccess,Characterize}.lean is the single home. B050/Remedy.lean imports it (its Strat/Within/cell/settles/Settleable/settles_mono/settleable_subset deleted); the byte-equal originals A009/{Settle,Obstruct,FreeAccess}.lean and the excerpt Research/A009Copy/Settle.lean were deleted as files; Choice copies deleted. Caller rewrites for the cluster are counted on D-a2a2 (commit 83c92340) and D-c8e1 (commit a945ea5f).",
+   "commit": "a945ea5f"
+  },
+  {
+   "family": "G-3def6d084cf6b1d1",
+   "class": "special_case",
+   "decision": "merged",
+   "scope": null,
+   "survivor": {
+    "name": "A009.Settle.within_mono",
+    "file": "CascadeMemory/Successor/Research/A009/Settle.lean"
+   },
+   "deleted": [
+    {
+     "name": "A009.Settle.within_mono",
+     "file": "CascadeMemory/Successor/A009/Settle.lean",
+     "kind": "theorem"
+    },
+    {
+     "name": "B050.Remedy.Strat.within_mono",
+     "file": "CascadeMemory/Successor/B050/Disturb.lean",
+     "kind": "theorem"
+    },
+    {
+     "name": "Choice.Describability.within_mono'",
+     "file": "CascadeMemory/Successor/Research/Choice/DescribableDepth.lean",
+     "kind": "theorem"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {},
+   "why": "One settling framework: namespace A009.Settle in Research/A009/{Settle,Obstruct,FreeAccess,Characterize}.lean is the single home. B050/Remedy.lean imports it (its Strat/Within/cell/settles/Settleable/settles_mono/settleable_subset deleted); the byte-equal originals A009/{Settle,Obstruct,FreeAccess}.lean and the excerpt Research/A009Copy/Settle.lean were deleted as files; Choice copies deleted. Caller rewrites for the cluster are counted on D-a2a2 (commit 83c92340) and D-c8e1 (commit a945ea5f).",
+   "commit": "a945ea5f"
+  },
+  {
+   "family": "G-8ae505a4498f4d0b",
+   "class": "special_case",
+   "decision": "merged",
+   "scope": null,
+   "survivor": {
+    "name": "A009.Settle.settleable_mono",
+    "file": "CascadeMemory/Successor/Research/A009/Settle.lean"
+   },
+   "deleted": [
+    {
+     "name": "A009.Settle.settleable_mono",
+     "file": "CascadeMemory/Successor/A009/Settle.lean",
+     "kind": "theorem"
+    },
+    {
+     "name": "B050.Remedy.settleable_subset",
+     "file": "CascadeMemory/Successor/B050/Remedy.lean",
+     "kind": "theorem"
+    },
+    {
+     "name": "Choice.Describability.settleable_mono'",
+     "file": "CascadeMemory/Successor/Research/Choice/DescribableDepth.lean",
+     "kind": "theorem"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {},
+   "why": "One settling framework: namespace A009.Settle in Research/A009/{Settle,Obstruct,FreeAccess,Characterize}.lean is the single home. B050/Remedy.lean imports it (its Strat/Within/cell/settles/Settleable/settles_mono/settleable_subset deleted); the byte-equal originals A009/{Settle,Obstruct,FreeAccess}.lean and the excerpt Research/A009Copy/Settle.lean were deleted as files; Choice copies deleted. Caller rewrites for the cluster are counted on D-a2a2 (commit 83c92340) and D-c8e1 (commit a945ea5f).",
+   "commit": "a945ea5f"
+  },
+  {
+   "family": "B-cefb347308afd10b",
+   "class": "duplicate_statement_loose",
+   "decision": "merged",
+   "scope": null,
+   "survivor": {
+    "name": "Choice.Transversal.inseparable_iff_not_breaks",
+    "file": "CascadeMemory/Successor/Research/Choice/Transversal.lean"
+   },
+   "deleted": [
+    {
+     "name": "Choice.Allowance.inseparable_iff_not_breaks",
+     "file": "CascadeMemory/Successor/Research/Choice/Allowance.lean",
+     "kind": "theorem"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {},
+   "why": "One settling framework: namespace A009.Settle in Research/A009/{Settle,Obstruct,FreeAccess,Characterize}.lean is the single home. B050/Remedy.lean imports it (its Strat/Within/cell/settles/Settleable/settles_mono/settleable_subset deleted); the byte-equal originals A009/{Settle,Obstruct,FreeAccess}.lean and the excerpt Research/A009Copy/Settle.lean were deleted as files; Choice copies deleted. Caller rewrites for the cluster are counted on D-a2a2 (commit 83c92340) and D-c8e1 (commit a945ea5f).",
+   "commit": "a945ea5f"
+  },
+  {
+   "family": "D-00382398ac392ec9",
+   "class": "definitional_copy",
+   "decision": "blocked",
+   "scope": null,
+   "survivor": null,
+   "deleted": [],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {},
+   "why": "blocked: owner corpus (maintained subject). The surviving copy is in CascadeMemory/Inherited/B005/WithdrawalSurvival.lean or CascadeMemory/Corpus/Withdrawal/*; Research/B005/WithdrawalSurvival.lean is byte-identical to the Inherited file, but maintained subjects are not on the tree build LEAN_PATH, so a tree file cannot import them, and migrate.py sets these families aside \"with the corpus\". Deleting the research file needs the lead's decision on how tree files reach maintained subjects.",
+   "commit": null
+  },
+  {
+   "family": "D-10e79d23abbe7609",
+   "class": "definitional_copy",
+   "decision": "blocked",
+   "scope": null,
+   "survivor": null,
+   "deleted": [],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {},
+   "why": "blocked: owner corpus (maintained subject). The surviving copy is in CascadeMemory/Inherited/B005/WithdrawalSurvival.lean or CascadeMemory/Corpus/Withdrawal/*; Research/B005/WithdrawalSurvival.lean is byte-identical to the Inherited file, but maintained subjects are not on the tree build LEAN_PATH, so a tree file cannot import them, and migrate.py sets these families aside \"with the corpus\". Deleting the research file needs the lead's decision on how tree files reach maintained subjects.",
+   "commit": null
+  },
+  {
+   "family": "D-6103d387d4c79082",
+   "class": "definitional_copy",
+   "decision": "blocked",
+   "scope": null,
+   "survivor": null,
+   "deleted": [],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {},
+   "why": "blocked: owner corpus (maintained subject). The surviving copy is in CascadeMemory/Inherited/B005/WithdrawalSurvival.lean or CascadeMemory/Corpus/Withdrawal/*; Research/B005/WithdrawalSurvival.lean is byte-identical to the Inherited file, but maintained subjects are not on the tree build LEAN_PATH, so a tree file cannot import them, and migrate.py sets these families aside \"with the corpus\". Deleting the research file needs the lead's decision on how tree files reach maintained subjects.",
+   "commit": null
+  },
+  {
+   "family": "D-a3964d77c4a16e4b",
+   "class": "definitional_copy",
+   "decision": "blocked",
+   "scope": null,
+   "survivor": null,
+   "deleted": [],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {},
+   "why": "blocked: owner corpus (maintained subject). The surviving copy is in CascadeMemory/Inherited/B005/WithdrawalSurvival.lean or CascadeMemory/Corpus/Withdrawal/*; Research/B005/WithdrawalSurvival.lean is byte-identical to the Inherited file, but maintained subjects are not on the tree build LEAN_PATH, so a tree file cannot import them, and migrate.py sets these families aside \"with the corpus\". Deleting the research file needs the lead's decision on how tree files reach maintained subjects.",
+   "commit": null
+  },
+  {
+   "family": "D-be9d36e03a6bcb33",
+   "class": "definitional_copy",
+   "decision": "blocked",
+   "scope": null,
+   "survivor": null,
+   "deleted": [],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {},
+   "why": "blocked: owner corpus (maintained subject). The surviving copy is in CascadeMemory/Inherited/B005/WithdrawalSurvival.lean or CascadeMemory/Corpus/Withdrawal/*; Research/B005/WithdrawalSurvival.lean is byte-identical to the Inherited file, but maintained subjects are not on the tree build LEAN_PATH, so a tree file cannot import them, and migrate.py sets these families aside \"with the corpus\". Deleting the research file needs the lead's decision on how tree files reach maintained subjects.",
+   "commit": null
+  },
+  {
+   "family": "D-d5682d4336978fee",
+   "class": "definitional_copy",
+   "decision": "blocked",
+   "scope": null,
+   "survivor": null,
+   "deleted": [],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {},
+   "why": "blocked: owner corpus (maintained subject). The surviving copy is in CascadeMemory/Inherited/B005/WithdrawalSurvival.lean or CascadeMemory/Corpus/Withdrawal/*; Research/B005/WithdrawalSurvival.lean is byte-identical to the Inherited file, but maintained subjects are not on the tree build LEAN_PATH, so a tree file cannot import them, and migrate.py sets these families aside \"with the corpus\". Deleting the research file needs the lead's decision on how tree files reach maintained subjects.",
+   "commit": null
+  },
+  {
+   "family": "D-e6e5a2cac09bf106",
+   "class": "definitional_copy",
+   "decision": "blocked",
+   "scope": null,
+   "survivor": null,
+   "deleted": [],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {},
+   "why": "blocked: owner corpus (maintained subject). The surviving copy is in CascadeMemory/Inherited/B005/WithdrawalSurvival.lean or CascadeMemory/Corpus/Withdrawal/*; Research/B005/WithdrawalSurvival.lean is byte-identical to the Inherited file, but maintained subjects are not on the tree build LEAN_PATH, so a tree file cannot import them, and migrate.py sets these families aside \"with the corpus\". Deleting the research file needs the lead's decision on how tree files reach maintained subjects.",
+   "commit": null
+  },
+  {
+   "family": "D-ed9c5708fa9aecc6",
+   "class": "definitional_copy",
+   "decision": "blocked",
+   "scope": null,
+   "survivor": null,
+   "deleted": [],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {},
+   "why": "blocked: owner corpus (maintained subject). The surviving copy is in CascadeMemory/Inherited/B005/WithdrawalSurvival.lean or CascadeMemory/Corpus/Withdrawal/*; Research/B005/WithdrawalSurvival.lean is byte-identical to the Inherited file, but maintained subjects are not on the tree build LEAN_PATH, so a tree file cannot import them, and migrate.py sets these families aside \"with the corpus\". Deleting the research file needs the lead's decision on how tree files reach maintained subjects.",
+   "commit": null
+  },
+  {
+   "family": "D-f6e5965ab990aebb",
+   "class": "definitional_copy",
+   "decision": "blocked",
+   "scope": null,
+   "survivor": null,
+   "deleted": [],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {},
+   "why": "blocked: owner corpus (maintained subject). The surviving copy is in CascadeMemory/Inherited/B005/WithdrawalSurvival.lean or CascadeMemory/Corpus/Withdrawal/*; Research/B005/WithdrawalSurvival.lean is byte-identical to the Inherited file, but maintained subjects are not on the tree build LEAN_PATH, so a tree file cannot import them, and migrate.py sets these families aside \"with the corpus\". Deleting the research file needs the lead's decision on how tree files reach maintained subjects.",
+   "commit": null
+  },
+  {
+   "family": "M-e95b74f69c4e6fa7",
+   "class": "definitional_copy_loose",
+   "decision": "blocked",
+   "scope": null,
+   "survivor": null,
+   "deleted": [],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {},
+   "why": "blocked: owner corpus (maintained subject). The surviving copy is in CascadeMemory/Inherited/B005/WithdrawalSurvival.lean or CascadeMemory/Corpus/Withdrawal/*; Research/B005/WithdrawalSurvival.lean is byte-identical to the Inherited file, but maintained subjects are not on the tree build LEAN_PATH, so a tree file cannot import them, and migrate.py sets these families aside \"with the corpus\". Deleting the research file needs the lead's decision on how tree files reach maintained subjects. Research/A008/Compose.lean `up` (the same upward closure, in A008 vocabulary) waits on the same decision: its natural survivor is Corpus.Withdrawal.Generated.",
+   "commit": null
+  },
+  {
+   "family": "S-024bfc32bdcc998a",
+   "class": "duplicate_statement",
+   "decision": "blocked",
+   "scope": null,
+   "survivor": null,
+   "deleted": [],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {},
+   "why": "blocked: owner corpus (maintained subject). The surviving copy is in CascadeMemory/Inherited/B005/WithdrawalSurvival.lean or CascadeMemory/Corpus/Withdrawal/*; Research/B005/WithdrawalSurvival.lean is byte-identical to the Inherited file, but maintained subjects are not on the tree build LEAN_PATH, so a tree file cannot import them, and migrate.py sets these families aside \"with the corpus\". Deleting the research file needs the lead's decision on how tree files reach maintained subjects.",
+   "commit": null
+  },
+  {
+   "family": "S-03dff22dfc2efdf2",
+   "class": "duplicate_statement",
+   "decision": "blocked",
+   "scope": null,
+   "survivor": null,
+   "deleted": [],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {},
+   "why": "blocked: owner corpus (maintained subject). The surviving copy is in CascadeMemory/Inherited/B005/WithdrawalSurvival.lean or CascadeMemory/Corpus/Withdrawal/*; Research/B005/WithdrawalSurvival.lean is byte-identical to the Inherited file, but maintained subjects are not on the tree build LEAN_PATH, so a tree file cannot import them, and migrate.py sets these families aside \"with the corpus\". Deleting the research file needs the lead's decision on how tree files reach maintained subjects.",
+   "commit": null
+  },
+  {
+   "family": "S-09b31d028904aaa4",
+   "class": "duplicate_statement",
+   "decision": "blocked",
+   "scope": null,
+   "survivor": null,
+   "deleted": [],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {},
+   "why": "blocked: owner corpus (maintained subject). The surviving copy is in CascadeMemory/Inherited/B005/WithdrawalSurvival.lean or CascadeMemory/Corpus/Withdrawal/*; Research/B005/WithdrawalSurvival.lean is byte-identical to the Inherited file, but maintained subjects are not on the tree build LEAN_PATH, so a tree file cannot import them, and migrate.py sets these families aside \"with the corpus\". Deleting the research file needs the lead's decision on how tree files reach maintained subjects.",
+   "commit": null
+  },
+  {
+   "family": "S-0b64c72b41899261",
+   "class": "duplicate_statement",
+   "decision": "blocked",
+   "scope": null,
+   "survivor": null,
+   "deleted": [],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {},
+   "why": "blocked: owner corpus (maintained subject). The surviving copy is in CascadeMemory/Inherited/B005/WithdrawalSurvival.lean or CascadeMemory/Corpus/Withdrawal/*; Research/B005/WithdrawalSurvival.lean is byte-identical to the Inherited file, but maintained subjects are not on the tree build LEAN_PATH, so a tree file cannot import them, and migrate.py sets these families aside \"with the corpus\". Deleting the research file needs the lead's decision on how tree files reach maintained subjects.",
+   "commit": null
+  },
+  {
+   "family": "S-1140461c6056b9f5",
+   "class": "duplicate_statement",
+   "decision": "blocked",
+   "scope": null,
+   "survivor": null,
+   "deleted": [],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {},
+   "why": "blocked: owner corpus (maintained subject). The surviving copy is in CascadeMemory/Inherited/B005/WithdrawalSurvival.lean or CascadeMemory/Corpus/Withdrawal/*; Research/B005/WithdrawalSurvival.lean is byte-identical to the Inherited file, but maintained subjects are not on the tree build LEAN_PATH, so a tree file cannot import them, and migrate.py sets these families aside \"with the corpus\". Deleting the research file needs the lead's decision on how tree files reach maintained subjects.",
+   "commit": null
+  },
+  {
+   "family": "S-17de261d61cc80ce",
+   "class": "duplicate_statement",
+   "decision": "blocked",
+   "scope": null,
+   "survivor": null,
+   "deleted": [],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {},
+   "why": "blocked: owner corpus (maintained subject). The surviving copy is in CascadeMemory/Inherited/B005/WithdrawalSurvival.lean or CascadeMemory/Corpus/Withdrawal/*; Research/B005/WithdrawalSurvival.lean is byte-identical to the Inherited file, but maintained subjects are not on the tree build LEAN_PATH, so a tree file cannot import them, and migrate.py sets these families aside \"with the corpus\". Deleting the research file needs the lead's decision on how tree files reach maintained subjects.",
+   "commit": null
+  },
+  {
+   "family": "S-1ec6b4054828227e",
+   "class": "duplicate_statement",
+   "decision": "blocked",
+   "scope": null,
+   "survivor": null,
+   "deleted": [],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {},
+   "why": "blocked: owner corpus (maintained subject). The surviving copy is in CascadeMemory/Inherited/B005/WithdrawalSurvival.lean or CascadeMemory/Corpus/Withdrawal/*; Research/B005/WithdrawalSurvival.lean is byte-identical to the Inherited file, but maintained subjects are not on the tree build LEAN_PATH, so a tree file cannot import them, and migrate.py sets these families aside \"with the corpus\". Deleting the research file needs the lead's decision on how tree files reach maintained subjects.",
+   "commit": null
+  },
+  {
+   "family": "S-3063084071051640",
+   "class": "duplicate_statement",
+   "decision": "blocked",
+   "scope": null,
+   "survivor": null,
+   "deleted": [],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {},
+   "why": "blocked: owner corpus (maintained subject). The surviving copy is in CascadeMemory/Inherited/B005/WithdrawalSurvival.lean or CascadeMemory/Corpus/Withdrawal/*; Research/B005/WithdrawalSurvival.lean is byte-identical to the Inherited file, but maintained subjects are not on the tree build LEAN_PATH, so a tree file cannot import them, and migrate.py sets these families aside \"with the corpus\". Deleting the research file needs the lead's decision on how tree files reach maintained subjects.",
+   "commit": null
+  },
+  {
+   "family": "S-30f3c0c66b81147f",
+   "class": "duplicate_statement",
+   "decision": "blocked",
+   "scope": null,
+   "survivor": null,
+   "deleted": [],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {},
+   "why": "blocked: owner corpus (maintained subject). The surviving copy is in CascadeMemory/Inherited/B005/WithdrawalSurvival.lean or CascadeMemory/Corpus/Withdrawal/*; Research/B005/WithdrawalSurvival.lean is byte-identical to the Inherited file, but maintained subjects are not on the tree build LEAN_PATH, so a tree file cannot import them, and migrate.py sets these families aside \"with the corpus\". Deleting the research file needs the lead's decision on how tree files reach maintained subjects.",
+   "commit": null
+  },
+  {
+   "family": "S-31cf6adafc02f680",
+   "class": "duplicate_statement",
+   "decision": "blocked",
+   "scope": null,
+   "survivor": null,
+   "deleted": [],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {},
+   "why": "blocked: owner corpus (maintained subject). The surviving copy is in CascadeMemory/Inherited/B005/WithdrawalSurvival.lean or CascadeMemory/Corpus/Withdrawal/*; Research/B005/WithdrawalSurvival.lean is byte-identical to the Inherited file, but maintained subjects are not on the tree build LEAN_PATH, so a tree file cannot import them, and migrate.py sets these families aside \"with the corpus\". Deleting the research file needs the lead's decision on how tree files reach maintained subjects.",
+   "commit": null
+  },
+  {
+   "family": "S-37672744c53934e4",
+   "class": "duplicate_statement",
+   "decision": "blocked",
+   "scope": null,
+   "survivor": null,
+   "deleted": [],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {},
+   "why": "blocked: owner corpus (maintained subject). The surviving copy is in CascadeMemory/Inherited/B005/WithdrawalSurvival.lean or CascadeMemory/Corpus/Withdrawal/*; Research/B005/WithdrawalSurvival.lean is byte-identical to the Inherited file, but maintained subjects are not on the tree build LEAN_PATH, so a tree file cannot import them, and migrate.py sets these families aside \"with the corpus\". Deleting the research file needs the lead's decision on how tree files reach maintained subjects.",
+   "commit": null
+  },
+  {
+   "family": "S-517d2d5effd3ac18",
+   "class": "duplicate_statement",
+   "decision": "blocked",
+   "scope": null,
+   "survivor": null,
+   "deleted": [],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {},
+   "why": "blocked: owner corpus (maintained subject). The surviving copy is in CascadeMemory/Inherited/B005/WithdrawalSurvival.lean or CascadeMemory/Corpus/Withdrawal/*; Research/B005/WithdrawalSurvival.lean is byte-identical to the Inherited file, but maintained subjects are not on the tree build LEAN_PATH, so a tree file cannot import them, and migrate.py sets these families aside \"with the corpus\". Deleting the research file needs the lead's decision on how tree files reach maintained subjects.",
+   "commit": null
+  },
+  {
+   "family": "S-5e3e09f79fff834d",
+   "class": "duplicate_statement",
+   "decision": "blocked",
+   "scope": null,
+   "survivor": null,
+   "deleted": [],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {},
+   "why": "blocked: owner corpus (maintained subject). The surviving copy is in CascadeMemory/Inherited/B005/WithdrawalSurvival.lean or CascadeMemory/Corpus/Withdrawal/*; Research/B005/WithdrawalSurvival.lean is byte-identical to the Inherited file, but maintained subjects are not on the tree build LEAN_PATH, so a tree file cannot import them, and migrate.py sets these families aside \"with the corpus\". Deleting the research file needs the lead's decision on how tree files reach maintained subjects.",
+   "commit": null
+  },
+  {
+   "family": "S-606bc8e7c0e27680",
+   "class": "duplicate_statement",
+   "decision": "blocked",
+   "scope": null,
+   "survivor": null,
+   "deleted": [],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {},
+   "why": "blocked: owner corpus (maintained subject). The surviving copy is in CascadeMemory/Inherited/B005/WithdrawalSurvival.lean or CascadeMemory/Corpus/Withdrawal/*; Research/B005/WithdrawalSurvival.lean is byte-identical to the Inherited file, but maintained subjects are not on the tree build LEAN_PATH, so a tree file cannot import them, and migrate.py sets these families aside \"with the corpus\". Deleting the research file needs the lead's decision on how tree files reach maintained subjects.",
+   "commit": null
+  },
+  {
+   "family": "S-6207bd976f376dac",
+   "class": "duplicate_statement",
+   "decision": "blocked",
+   "scope": null,
+   "survivor": null,
+   "deleted": [],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {},
+   "why": "blocked: owner corpus (maintained subject). The surviving copy is in CascadeMemory/Inherited/B005/WithdrawalSurvival.lean or CascadeMemory/Corpus/Withdrawal/*; Research/B005/WithdrawalSurvival.lean is byte-identical to the Inherited file, but maintained subjects are not on the tree build LEAN_PATH, so a tree file cannot import them, and migrate.py sets these families aside \"with the corpus\". Deleting the research file needs the lead's decision on how tree files reach maintained subjects.",
+   "commit": null
+  },
+  {
+   "family": "S-6af8db828cce435e",
+   "class": "duplicate_statement",
+   "decision": "blocked",
+   "scope": null,
+   "survivor": null,
+   "deleted": [],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {},
+   "why": "blocked: owner corpus (maintained subject). The surviving copy is in CascadeMemory/Inherited/B005/WithdrawalSurvival.lean or CascadeMemory/Corpus/Withdrawal/*; Research/B005/WithdrawalSurvival.lean is byte-identical to the Inherited file, but maintained subjects are not on the tree build LEAN_PATH, so a tree file cannot import them, and migrate.py sets these families aside \"with the corpus\". Deleting the research file needs the lead's decision on how tree files reach maintained subjects.",
+   "commit": null
+  },
+  {
+   "family": "S-73d7a7767b4e2ee2",
+   "class": "duplicate_statement",
+   "decision": "blocked",
+   "scope": null,
+   "survivor": null,
+   "deleted": [],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {},
+   "why": "blocked: owner corpus (maintained subject). The surviving copy is in CascadeMemory/Inherited/B005/WithdrawalSurvival.lean or CascadeMemory/Corpus/Withdrawal/*; Research/B005/WithdrawalSurvival.lean is byte-identical to the Inherited file, but maintained subjects are not on the tree build LEAN_PATH, so a tree file cannot import them, and migrate.py sets these families aside \"with the corpus\". Deleting the research file needs the lead's decision on how tree files reach maintained subjects.",
+   "commit": null
+  },
+  {
+   "family": "S-76bdd4f534e251d7",
+   "class": "duplicate_statement",
+   "decision": "blocked",
+   "scope": null,
+   "survivor": null,
+   "deleted": [],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {},
+   "why": "blocked: owner corpus (maintained subject). The surviving copy is in CascadeMemory/Inherited/B005/WithdrawalSurvival.lean or CascadeMemory/Corpus/Withdrawal/*; Research/B005/WithdrawalSurvival.lean is byte-identical to the Inherited file, but maintained subjects are not on the tree build LEAN_PATH, so a tree file cannot import them, and migrate.py sets these families aside \"with the corpus\". Deleting the research file needs the lead's decision on how tree files reach maintained subjects.",
+   "commit": null
+  },
+  {
+   "family": "S-a22075da7e91f0df",
+   "class": "duplicate_statement",
+   "decision": "blocked",
+   "scope": null,
+   "survivor": null,
+   "deleted": [],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {},
+   "why": "blocked: owner corpus (maintained subject). The surviving copy is in CascadeMemory/Inherited/B005/WithdrawalSurvival.lean or CascadeMemory/Corpus/Withdrawal/*; Research/B005/WithdrawalSurvival.lean is byte-identical to the Inherited file, but maintained subjects are not on the tree build LEAN_PATH, so a tree file cannot import them, and migrate.py sets these families aside \"with the corpus\". Deleting the research file needs the lead's decision on how tree files reach maintained subjects.",
+   "commit": null
+  },
+  {
+   "family": "S-a25b5fc1915d1112",
+   "class": "duplicate_statement",
+   "decision": "blocked",
+   "scope": null,
+   "survivor": null,
+   "deleted": [],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {},
+   "why": "blocked: owner corpus (maintained subject). The surviving copy is in CascadeMemory/Inherited/B005/WithdrawalSurvival.lean or CascadeMemory/Corpus/Withdrawal/*; Research/B005/WithdrawalSurvival.lean is byte-identical to the Inherited file, but maintained subjects are not on the tree build LEAN_PATH, so a tree file cannot import them, and migrate.py sets these families aside \"with the corpus\". Deleting the research file needs the lead's decision on how tree files reach maintained subjects.",
+   "commit": null
+  },
+  {
+   "family": "S-a9516b534ce8baac",
+   "class": "duplicate_statement",
+   "decision": "blocked",
+   "scope": null,
+   "survivor": null,
+   "deleted": [],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {},
+   "why": "blocked: owner corpus (maintained subject). The surviving copy is in CascadeMemory/Inherited/B005/WithdrawalSurvival.lean or CascadeMemory/Corpus/Withdrawal/*; Research/B005/WithdrawalSurvival.lean is byte-identical to the Inherited file, but maintained subjects are not on the tree build LEAN_PATH, so a tree file cannot import them, and migrate.py sets these families aside \"with the corpus\". Deleting the research file needs the lead's decision on how tree files reach maintained subjects.",
+   "commit": null
+  },
+  {
+   "family": "S-ab05e1d2e2cbd8f5",
+   "class": "duplicate_statement",
+   "decision": "blocked",
+   "scope": null,
+   "survivor": null,
+   "deleted": [],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {},
+   "why": "blocked: owner corpus (maintained subject). The surviving copy is in CascadeMemory/Inherited/B005/WithdrawalSurvival.lean or CascadeMemory/Corpus/Withdrawal/*; Research/B005/WithdrawalSurvival.lean is byte-identical to the Inherited file, but maintained subjects are not on the tree build LEAN_PATH, so a tree file cannot import them, and migrate.py sets these families aside \"with the corpus\". Deleting the research file needs the lead's decision on how tree files reach maintained subjects.",
+   "commit": null
+  },
+  {
+   "family": "S-af2e25cf62804ded",
+   "class": "duplicate_statement",
+   "decision": "blocked",
+   "scope": null,
+   "survivor": null,
+   "deleted": [],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {},
+   "why": "blocked: owner corpus (maintained subject). The surviving copy is in CascadeMemory/Inherited/B005/WithdrawalSurvival.lean or CascadeMemory/Corpus/Withdrawal/*; Research/B005/WithdrawalSurvival.lean is byte-identical to the Inherited file, but maintained subjects are not on the tree build LEAN_PATH, so a tree file cannot import them, and migrate.py sets these families aside \"with the corpus\". Deleting the research file needs the lead's decision on how tree files reach maintained subjects.",
+   "commit": null
+  },
+  {
+   "family": "S-be4d8cbb59bc077c",
+   "class": "duplicate_statement",
+   "decision": "blocked",
+   "scope": null,
+   "survivor": null,
+   "deleted": [],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {},
+   "why": "blocked: owner corpus (maintained subject). The surviving copy is in CascadeMemory/Inherited/B005/WithdrawalSurvival.lean or CascadeMemory/Corpus/Withdrawal/*; Research/B005/WithdrawalSurvival.lean is byte-identical to the Inherited file, but maintained subjects are not on the tree build LEAN_PATH, so a tree file cannot import them, and migrate.py sets these families aside \"with the corpus\". Deleting the research file needs the lead's decision on how tree files reach maintained subjects.",
+   "commit": null
+  },
+  {
+   "family": "S-cd039fe75b046380",
+   "class": "duplicate_statement",
+   "decision": "blocked",
+   "scope": null,
+   "survivor": null,
+   "deleted": [],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {},
+   "why": "blocked: owner corpus (maintained subject). The surviving copy is in CascadeMemory/Inherited/B005/WithdrawalSurvival.lean or CascadeMemory/Corpus/Withdrawal/*; Research/B005/WithdrawalSurvival.lean is byte-identical to the Inherited file, but maintained subjects are not on the tree build LEAN_PATH, so a tree file cannot import them, and migrate.py sets these families aside \"with the corpus\". Deleting the research file needs the lead's decision on how tree files reach maintained subjects.",
+   "commit": null
+  },
+  {
+   "family": "S-dd35f09e5e11fe5d",
+   "class": "duplicate_statement",
+   "decision": "blocked",
+   "scope": null,
+   "survivor": null,
+   "deleted": [],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {},
+   "why": "blocked: owner corpus (maintained subject). The surviving copy is in CascadeMemory/Inherited/B005/WithdrawalSurvival.lean or CascadeMemory/Corpus/Withdrawal/*; Research/B005/WithdrawalSurvival.lean is byte-identical to the Inherited file, but maintained subjects are not on the tree build LEAN_PATH, so a tree file cannot import them, and migrate.py sets these families aside \"with the corpus\". Deleting the research file needs the lead's decision on how tree files reach maintained subjects.",
+   "commit": null
+  },
+  {
+   "family": "S-ddfc5ea3cf250381",
+   "class": "duplicate_statement",
+   "decision": "blocked",
+   "scope": null,
+   "survivor": null,
+   "deleted": [],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {},
+   "why": "blocked: owner corpus (maintained subject). The surviving copy is in CascadeMemory/Inherited/B005/WithdrawalSurvival.lean or CascadeMemory/Corpus/Withdrawal/*; Research/B005/WithdrawalSurvival.lean is byte-identical to the Inherited file, but maintained subjects are not on the tree build LEAN_PATH, so a tree file cannot import them, and migrate.py sets these families aside \"with the corpus\". Deleting the research file needs the lead's decision on how tree files reach maintained subjects.",
+   "commit": null
+  },
+  {
+   "family": "S-e054dfdb404d81c4",
+   "class": "duplicate_statement",
+   "decision": "blocked",
+   "scope": null,
+   "survivor": null,
+   "deleted": [],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {},
+   "why": "blocked: owner corpus (maintained subject). The surviving copy is in CascadeMemory/Inherited/B005/WithdrawalSurvival.lean or CascadeMemory/Corpus/Withdrawal/*; Research/B005/WithdrawalSurvival.lean is byte-identical to the Inherited file, but maintained subjects are not on the tree build LEAN_PATH, so a tree file cannot import them, and migrate.py sets these families aside \"with the corpus\". Deleting the research file needs the lead's decision on how tree files reach maintained subjects.",
+   "commit": null
+  },
+  {
+   "family": "S-e0d2fa5142dd5ad9",
+   "class": "duplicate_statement",
+   "decision": "blocked",
+   "scope": null,
+   "survivor": null,
+   "deleted": [],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {},
+   "why": "blocked: owner corpus (maintained subject). The surviving copy is in CascadeMemory/Inherited/B005/WithdrawalSurvival.lean or CascadeMemory/Corpus/Withdrawal/*; Research/B005/WithdrawalSurvival.lean is byte-identical to the Inherited file, but maintained subjects are not on the tree build LEAN_PATH, so a tree file cannot import them, and migrate.py sets these families aside \"with the corpus\". Deleting the research file needs the lead's decision on how tree files reach maintained subjects.",
+   "commit": null
+  },
+  {
+   "family": "S-e28b99da8e01212f",
+   "class": "duplicate_statement",
+   "decision": "blocked",
+   "scope": null,
+   "survivor": null,
+   "deleted": [],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {},
+   "why": "blocked: owner corpus (maintained subject). The surviving copy is in CascadeMemory/Inherited/B005/WithdrawalSurvival.lean or CascadeMemory/Corpus/Withdrawal/*; Research/B005/WithdrawalSurvival.lean is byte-identical to the Inherited file, but maintained subjects are not on the tree build LEAN_PATH, so a tree file cannot import them, and migrate.py sets these families aside \"with the corpus\". Deleting the research file needs the lead's decision on how tree files reach maintained subjects.",
+   "commit": null
+  },
+  {
+   "family": "S-f9a550d5772c988f",
+   "class": "duplicate_statement",
+   "decision": "blocked",
+   "scope": null,
+   "survivor": null,
+   "deleted": [],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {},
+   "why": "blocked: owner corpus (maintained subject). The surviving copy is in CascadeMemory/Inherited/B005/WithdrawalSurvival.lean or CascadeMemory/Corpus/Withdrawal/*; Research/B005/WithdrawalSurvival.lean is byte-identical to the Inherited file, but maintained subjects are not on the tree build LEAN_PATH, so a tree file cannot import them, and migrate.py sets these families aside \"with the corpus\". Deleting the research file needs the lead's decision on how tree files reach maintained subjects.",
+   "commit": null
+  },
+  {
+   "family": "S-fc6f3edf714a201a",
+   "class": "duplicate_statement",
+   "decision": "blocked",
+   "scope": null,
+   "survivor": null,
+   "deleted": [],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {},
+   "why": "blocked: owner corpus (maintained subject). The surviving copy is in CascadeMemory/Inherited/B005/WithdrawalSurvival.lean or CascadeMemory/Corpus/Withdrawal/*; Research/B005/WithdrawalSurvival.lean is byte-identical to the Inherited file, but maintained subjects are not on the tree build LEAN_PATH, so a tree file cannot import them, and migrate.py sets these families aside \"with the corpus\". Deleting the research file needs the lead's decision on how tree files reach maintained subjects.",
+   "commit": null
+  },
+  {
+   "family": "B-20368daadf0cbb95",
+   "class": "duplicate_statement_loose",
+   "decision": "blocked",
+   "scope": null,
+   "survivor": null,
+   "deleted": [],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {},
+   "why": "blocked: owner corpus (maintained subject). The surviving copy is in CascadeMemory/Inherited/B005/WithdrawalSurvival.lean or CascadeMemory/Corpus/Withdrawal/*; Research/B005/WithdrawalSurvival.lean is byte-identical to the Inherited file, but maintained subjects are not on the tree build LEAN_PATH, so a tree file cannot import them, and migrate.py sets these families aside \"with the corpus\". Deleting the research file needs the lead's decision on how tree files reach maintained subjects.",
+   "commit": null
+  },
+  {
+   "family": "E-2824dadaabcf97f1",
+   "class": "equivalence_proof",
+   "decision": "merged",
+   "scope": "conditional",
+   "survivor": {
+    "name": "Research.A008.Compose.GlueCond",
+    "file": "CascadeMemory/Successor/Research/A008/Compose.lean"
+   },
+   "deleted": [
+    {
+     "name": "Research.A008.Compose.GlueCondMin",
+     "file": "CascadeMemory/Successor/Research/A008/Compose.lean",
+     "kind": "definition"
+    }
+   ],
+   "bridges_deleted": [
+    "glueCond_iff_glueCondMin (restated as glueCond_iff_on_minimal)"
+   ],
+   "retained": [
+    {
+     "name": "glueCond_iff_on_minimal",
+     "why": "the minimal-elements characterization of GlueCond (was glueCond_iff_glueCondMin), now stated without a second definition"
+    }
+   ],
+   "callers_rewritten": {
+    "CascadeMemory/Successor/Research/A008/Compose.lean": 7
+   },
+   "why": "GlueCondMin was the minimal-elements form of GlueCond, equivalent unconditionally; the definition is deleted and the characterization kept as a theorem about the survivor with the condition written inline.",
+   "commit": "a945ea5f"
+  },
+  {
+   "family": "H-0c7810b9385d76e5",
+   "class": "half_of_iff",
+   "decision": "merged",
+   "scope": null,
+   "survivor": {
+    "name": "Choice.Beyond.meetAt_iff_forall_iff",
+    "file": "CascadeMemory/Successor/Research/Choice/Beyond.lean"
+   },
+   "deleted": [
+    {
+     "name": "Choice.Beyond.meetAt_of_forall_iff",
+     "file": "CascadeMemory/Successor/Research/Choice/Beyond.lean",
+     "kind": "theorem"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {},
+   "why": "meetAt_of_forall_iff was one direction of meetAt_iff_forall_iff; its proof is now inside the iff and callers take the direction from the iff.",
+   "commit": "3d256411"
+  },
+  {
+   "family": "H-24c6d5897d6d6dbf",
+   "class": "half_of_iff",
+   "decision": "merged",
+   "scope": null,
+   "survivor": {
+    "name": "WithdrawalRecords.RequestReply.exists_correct_iff",
+    "file": "CascadeMemory/Successor/Research/WithdrawalRecords/RequestReply.lean"
+   },
+   "deleted": [
+    {
+     "name": "WithdrawalRecords.RequestReply.exists_correct_of_card_le",
+     "file": "CascadeMemory/Successor/Research/WithdrawalRecords/RequestReply.lean",
+     "kind": "theorem"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {},
+   "why": "exists_correct_of_card_le was one direction of exists_correct_iff; its proof is now inside the iff and callers take the direction from the iff.",
+   "commit": "3d256411"
+  },
+  {
+   "family": "H-67627442658792aa",
+   "class": "half_of_iff",
+   "decision": "merged",
+   "scope": null,
+   "survivor": {
+    "name": "Choice.Allowance.fillable_iff_splitOnRoute",
+    "file": "CascadeMemory/Successor/Research/Choice/Allowance.lean"
+   },
+   "deleted": [
+    {
+     "name": "Choice.Allowance.fill_of_splitOnRoute",
+     "file": "CascadeMemory/Successor/Research/Choice/Allowance.lean",
+     "kind": "theorem"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {},
+   "why": "fill_of_splitOnRoute was one direction of fillable_iff_splitOnRoute; its proof is now inside the iff and callers take the direction from the iff.",
+   "commit": "3d256411"
+  },
+  {
+   "family": "H-9f0b9e7e3ce5f12b",
+   "class": "half_of_iff",
+   "decision": "merged",
+   "scope": null,
+   "survivor": {
+    "name": "Choice.Compactness.exists_finite_sufficient_iff_locallyCertified",
+    "file": "CascadeMemory/Successor/Research/Choice/Compactness.lean"
+   },
+   "deleted": [
+    {
+     "name": "Choice.Compactness.exists_finite_sufficient_of_isCompact",
+     "file": "CascadeMemory/Successor/Research/Choice/Compactness.lean",
+     "kind": "theorem"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {
+    "CascadeMemory/Successor/Research/Choice/Compactness.lean": 2
+   },
+   "why": "exists_finite_sufficient_of_isCompact was one direction of exists_finite_sufficient_iff_locallyCertified; its proof is now inside the iff and callers take the direction from the iff.",
+   "commit": "3d256411"
+  },
+  {
+   "family": "H-a1ee0c46ee4e7eaf",
+   "class": "half_of_iff",
+   "decision": "merged",
+   "scope": null,
+   "survivor": {
+    "name": "B065.LampRows.allowed_congr",
+    "file": "CascadeMemory/Successor/Research/LampRowsBounding.lean"
+   },
+   "deleted": [
+    {
+     "name": "B065.LampRows.allowed_of_agree",
+     "file": "CascadeMemory/Successor/Research/LampRowsBounding.lean",
+     "kind": "theorem"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {},
+   "why": "allowed_of_agree was one direction of allowed_congr; its proof is now inside the iff and callers take the direction from the iff.",
+   "commit": "3d256411"
+  },
+  {
+   "family": "H-f4e2f8799c979d9f",
+   "class": "half_of_iff",
+   "decision": "merged",
+   "scope": null,
+   "survivor": {
+    "name": "B012.UpperBoundary.determines_iff",
+    "file": "CascadeMemory/Successor/Research/B012/UpperBoundary.lean"
+   },
+   "deleted": [
+    {
+     "name": "B012.UpperBoundary.boundary_subset_of_determines",
+     "file": "CascadeMemory/Successor/Research/B012/UpperBoundary.lean",
+     "kind": "theorem"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {
+    "CascadeMemory/Successor/Research/B012/UpperBoundary.lean": 2,
+    "CascadeMemory/Successor/Research/B013/SpernerBoundary.lean": 1
+   },
+   "why": "boundary_subset_of_determines was one direction of determines_iff; its proof is now inside the iff and callers take the direction from the iff.",
+   "commit": "3d256411"
+  },
+  {
+   "family": "D-0259d47ce0a58ceb",
+   "class": "definitional_copy",
+   "decision": "merged",
+   "scope": null,
+   "survivor": {
+    "name": "BookIIQ.LF",
+    "file": "CascadeMemory/Successor/RECOVERIES/RelevancePilot/HistoricalCounting.lean"
+   },
+   "deleted": [
+    {
+     "name": "OrgLawsRecovery.LF",
+     "file": "CascadeMemory/Successor/RECOVERIES/RR-05/FullSplit.lean",
+     "kind": "inductive"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {
+    "CascadeMemory/Successor/RECOVERIES/RR-05/FullSplit.lean": 5
+   },
+   "why": "RR-05/FullSplit carried its own copy of the BookIIQ formula languages LF/QF and their holds; FullSplit already imports HistoricalCounting, so it now opens BookIIQ. LF.names/QF.names (only in FullSplit) moved beside the survivors.",
+   "commit": "3d256411"
+  },
+  {
+   "family": "D-29f1a6412ef2dac3",
+   "class": "definitional_copy",
+   "decision": "merged",
+   "scope": null,
+   "survivor": {
+    "name": "BookIIQ.LF.holds",
+    "file": "CascadeMemory/Successor/RECOVERIES/RelevancePilot/HistoricalCounting.lean"
+   },
+   "deleted": [
+    {
+     "name": "OrgLawsRecovery.LF.holds",
+     "file": "CascadeMemory/Successor/RECOVERIES/RR-05/FullSplit.lean",
+     "kind": "definition"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {},
+   "why": "RR-05/FullSplit carried its own copy of the BookIIQ formula languages LF/QF and their holds; FullSplit already imports HistoricalCounting, so it now opens BookIIQ. LF.names/QF.names (only in FullSplit) moved beside the survivors.",
+   "commit": "3d256411"
+  },
+  {
+   "family": "D-397006df47d2fe8c",
+   "class": "definitional_copy",
+   "decision": "merged",
+   "scope": null,
+   "survivor": {
+    "name": "BookIIQ.QF.holds",
+    "file": "CascadeMemory/Successor/RECOVERIES/RelevancePilot/HistoricalCounting.lean"
+   },
+   "deleted": [
+    {
+     "name": "OrgLawsRecovery.QF.holds",
+     "file": "CascadeMemory/Successor/RECOVERIES/RR-05/FullSplit.lean",
+     "kind": "definition"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {},
+   "why": "RR-05/FullSplit carried its own copy of the BookIIQ formula languages LF/QF and their holds; FullSplit already imports HistoricalCounting, so it now opens BookIIQ. LF.names/QF.names (only in FullSplit) moved beside the survivors.",
+   "commit": "3d256411"
+  },
+  {
+   "family": "D-5234edcc62316193",
+   "class": "definitional_copy",
+   "decision": "merged",
+   "scope": null,
+   "survivor": {
+    "name": "BookIIQ.QF",
+    "file": "CascadeMemory/Successor/RECOVERIES/RelevancePilot/HistoricalCounting.lean"
+   },
+   "deleted": [
+    {
+     "name": "OrgLawsRecovery.QF",
+     "file": "CascadeMemory/Successor/RECOVERIES/RR-05/FullSplit.lean",
+     "kind": "inductive"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {},
+   "why": "RR-05/FullSplit carried its own copy of the BookIIQ formula languages LF/QF and their holds; FullSplit already imports HistoricalCounting, so it now opens BookIIQ. LF.names/QF.names (only in FullSplit) moved beside the survivors.",
+   "commit": "3d256411"
+  },
+  {
+   "family": "O-565b627f7e71019d",
+   "class": "duplicate_statement_reordered",
+   "decision": "merged",
+   "scope": null,
+   "survivor": {
+    "name": "Form.Pres.len_le_foldr_max",
+    "file": "Cascade:NATIVE/LEAN/Form/Witness.lean"
+   },
+   "deleted": [
+    {
+     "name": "OrgLawsRecovery.le_foldr_max'",
+     "file": "CascadeMemory/Successor/RECOVERIES/RR-05/FullSplit.lean",
+     "kind": "theorem"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {
+    "CascadeMemory/Successor/RECOVERIES/RR-05/FullSplit.lean": 2
+   },
+   "why": "le_foldr_max' restated the adopted Form.Pres.len_le_foldr_max; deleted, callers use the adopted theorem. The third member (Organization/CellGen le_foldr_max) is a second foundation spelling; the foundation is read-only here.",
+   "commit": "3d256411"
+  },
+  {
+   "family": "D-3a8679ccd60d2bd4",
+   "class": "definitional_copy",
+   "decision": "merged",
+   "scope": null,
+   "survivor": {
+    "name": "B003.Refinement.Confused",
+    "file": "CascadeMemory/Successor/Research/B003/Refinement.lean"
+   },
+   "deleted": [
+    {
+     "name": "B010.Comparisons.Confused",
+     "file": "CascadeMemory/Successor/Research/B010/Comparisons.lean",
+     "kind": "definition"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {
+    "CascadeMemory/Successor/Research/B010/Comparisons.lean": 2
+   },
+   "why": "B010/Comparisons repeated B003.Refinement's definition/lemma; it now imports Research.B003.Refinement and opens the names.",
+   "commit": "3d256411"
+  },
+  {
+   "family": "O-29097ce2b4db9dcd",
+   "class": "duplicate_statement_reordered",
+   "decision": "merged",
+   "scope": null,
+   "survivor": {
+    "name": "B003.Refinement.resolves_pair_iff",
+    "file": "CascadeMemory/Successor/Research/B003/Refinement.lean"
+   },
+   "deleted": [
+    {
+     "name": "B010.Comparisons.resolves_pair_iff",
+     "file": "CascadeMemory/Successor/Research/B010/Comparisons.lean",
+     "kind": "theorem"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {},
+   "why": "B010/Comparisons repeated B003.Refinement's definition/lemma; it now imports Research.B003.Refinement and opens the names.",
+   "commit": "3d256411"
+  },
+  {
+   "family": "D-5674e9561d879c08",
+   "class": "definitional_copy",
+   "decision": "merged",
+   "scope": null,
+   "survivor": {
+    "name": "B010.Comparisons.Agree",
+    "file": "CascadeMemory/Successor/Research/B010/Comparisons.lean"
+   },
+   "deleted": [
+    {
+     "name": "Choice.Beyond.B010Copy.Agree",
+     "file": "CascadeMemory/Successor/Research/Choice/Beyond.lean",
+     "kind": "definition"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {
+    "CascadeMemory/Successor/Research/Choice/Beyond.lean": 3,
+    "CascadeMemory/Successor/Research/Choice/TransversalCritique.lean": 1,
+    "CascadeMemory/Successor/Research/UpperSetCertificatesBridge.lean": 1
+   },
+   "why": "Choice/Beyond kept a private copy (namespace B010Copy) of B010.Comparisons; it now imports Research.B010.Comparisons, the copy namespace is renamed Comparisons and only its own material remains.",
+   "commit": "3d256411"
+  },
+  {
+   "family": "D-cf3b06e35102671c",
+   "class": "definitional_copy",
+   "decision": "merged",
+   "scope": null,
+   "survivor": {
+    "name": "B010.Comparisons.Settles",
+    "file": "CascadeMemory/Successor/Research/B010/Comparisons.lean"
+   },
+   "deleted": [
+    {
+     "name": "Choice.Beyond.B010Copy.Settles",
+     "file": "CascadeMemory/Successor/Research/Choice/Beyond.lean",
+     "kind": "definition"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {},
+   "why": "Choice/Beyond kept a private copy (namespace B010Copy) of B010.Comparisons; it now imports Research.B010.Comparisons, the copy namespace is renamed Comparisons and only its own material remains.",
+   "commit": "3d256411"
+  },
+  {
+   "family": "S-ed7b811a41e80d4f",
+   "class": "duplicate_statement",
+   "decision": "merged",
+   "scope": null,
+   "survivor": {
+    "name": "B010.Comparisons.settles_iff_separates",
+    "file": "CascadeMemory/Successor/Research/B010/Comparisons.lean"
+   },
+   "deleted": [
+    {
+     "name": "Choice.Beyond.B010Copy.settles_iff_separates'",
+     "file": "CascadeMemory/Successor/Research/Choice/Beyond.lean",
+     "kind": "theorem"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {},
+   "why": "Choice/Beyond kept a private copy (namespace B010Copy) of B010.Comparisons; it now imports Research.B010.Comparisons, the copy namespace is renamed Comparisons and only its own material remains.",
+   "commit": "3d256411"
+  },
+  {
+   "family": "D-947000572d19594a",
+   "class": "definitional_copy",
+   "decision": "merged",
+   "scope": null,
+   "survivor": {
+    "name": "B010.Comparisons.R₈",
+    "file": "CascadeMemory/Successor/Research/B010/Comparisons.lean"
+   },
+   "deleted": [
+    {
+     "name": "B012.UpperBoundary.R₈",
+     "file": "CascadeMemory/Successor/Research/B012/UpperBoundary.lean",
+     "kind": "definition"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {
+    "CascadeMemory/Successor/Research/B012/UpperBoundary.lean": 2
+   },
+   "why": "B012/UpperBoundary repeated R₈ (and the abbreviation F3) of B010.Comparisons; it now imports and opens them. The engine had proposed the B012 copy as survivor; B010 is the earlier file and the source.",
+   "commit": "3d256411"
+  },
+  {
+   "family": "S-284b30a5826fd4c5",
+   "class": "duplicate_statement",
+   "decision": "merged",
+   "scope": null,
+   "survivor": {
+    "name": "B010.Comparisons.not_agree_delMenu_two_U₁U₂",
+    "file": "CascadeMemory/Successor/Research/B010/Comparisons.lean"
+   },
+   "deleted": [
+    {
+     "name": "B010.CriticComparisons.not_agree_delMenu_two",
+     "file": "CascadeMemory/Successor/Research/B010/CriticComparisons.lean",
+     "kind": "theorem"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {},
+   "why": "The critic restated the theorem; deleted, a comment points to the survivor.",
+   "commit": "3d256411"
+  },
+  {
+   "family": "M-16dbc8e5f1065680",
+   "class": "definitional_copy_loose",
+   "decision": "merged",
+   "scope": null,
+   "survivor": {
+    "name": "EntryLedger.runOps",
+    "file": "CascadeMemory/Successor/Research/EntryLedger.lean"
+   },
+   "deleted": [
+    {
+     "name": "CascadeResearch.Revision.runOps",
+     "file": "CascadeMemory/Successor/COMMISSIONS/B3-A10/histories/Revision.lean",
+     "kind": "definition"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [
+    {
+     "name": "CascadeResearch.Revision.fut_obs / fut_act / fut_equivalence / summary_suffices_iff",
+     "why": "theorems about EntryLedger.Fut that EntryLedger does not have; they stay in Revision, now stated over the survivor"
+    }
+   ],
+   "callers_rewritten": {
+    "CascadeMemory/Successor/COMMISSIONS/B3-A10/histories/Revision.lean": 7,
+    "CascadeMemory/Successor/COMMISSIONS/B3-A10/histories/CriticProbe.lean": 1,
+    "CascadeMemory/Successor/COMMISSIONS/B3-A11/recovery/Recovery.lean": 2,
+    "CascadeMemory/Successor/COMMISSIONS/B3-A11/synthesis/Interfaces.lean": 4,
+    "CascadeMemory/Successor/COMMISSIONS/B3-A11/synthesis/Retention.lean": 3,
+    "CascadeMemory/Successor/COMMISSIONS/B3-A11/synthesis/State.lean": 1,
+    "CascadeMemory/Successor/COMMISSIONS/B3-A11/synthesis/Synthesis.lean": 5,
+    "CascadeMemory/Successor/COMMISSIONS/B3-A11/synthesis/critic/Critic.lean": 1,
+    "CascadeMemory/Successor/COMMISSIONS/CE-02/preserved/a11-recovery-b3/COMMISSIONS/B3-A11/recovery/Recovery.lean": 2
+   },
+   "why": "Revision.runOps was List.foldl act, the same as EntryLedger.runOps; Revision.Fut, le_fut, fut_anti were likewise EntryLedger.Fut, le_fut, fut_mono (no family of their own) and were deleted with it. Revision now imports Research.EntryLedger. Direction: EntryLedger is the general file (Ω-relative Fut), Revision the user.",
+   "commit": "e3bbafc0"
+  },
+  {
+   "family": "S-fb5cf5df83311654",
+   "class": "duplicate_statement",
+   "decision": "merged",
+   "scope": null,
+   "survivor": {
+    "name": "EntryLedger.runOps_cons",
+    "file": "CascadeMemory/Successor/Research/EntryLedger.lean"
+   },
+   "deleted": [
+    {
+     "name": "B049.ExchangePermutation.run_cons",
+     "file": "CascadeMemory/Successor/Research/B049/ExchangePermutation.lean",
+     "kind": "theorem"
+    },
+    {
+     "name": "CascadeResearch.B015.Transfer.runOps_cons",
+     "file": "CascadeMemory/Successor/Research/GapCodes/PresentationTransfer.lean",
+     "kind": "theorem"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {
+    "CascadeMemory/Successor/Research/B049/ExchangePermutation.lean": 7
+   },
+   "why": "Both run_cons (B049) and runOps_cons (PresentationTransfer) restated EntryLedger.runOps_cons; both deleted.",
+   "commit": "e3bbafc0"
+  },
+  {
+   "family": "B-9a22e30f3b48ba50",
+   "class": "duplicate_statement_loose",
+   "decision": "merged",
+   "scope": null,
+   "survivor": {
+    "name": "EntryLedger.runOps_cons",
+    "file": "CascadeMemory/Successor/Research/EntryLedger.lean"
+   },
+   "deleted": [
+    {
+     "name": "B049.ExchangePermutation.run_cons",
+     "file": "CascadeMemory/Successor/Research/B049/ExchangePermutation.lean",
+     "kind": "theorem"
+    },
+    {
+     "name": "CascadeResearch.B015.Transfer.runOps_cons",
+     "file": "CascadeMemory/Successor/Research/GapCodes/PresentationTransfer.lean",
+     "kind": "theorem"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {},
+   "why": "Same merge as S-fb5c: one runOps_cons, in EntryLedger.",
+   "commit": "e3bbafc0"
+  },
+  {
+   "family": "B-d1f6122ecd684a01",
+   "class": "duplicate_statement_loose",
+   "decision": "merged",
+   "scope": null,
+   "survivor": {
+    "name": "EntryLedger.runOps_nil",
+    "file": "CascadeMemory/Successor/Research/EntryLedger.lean"
+   },
+   "deleted": [
+    {
+     "name": "CascadeResearch.B015.Transfer.runOps_nil",
+     "file": "CascadeMemory/Successor/Research/GapCodes/PresentationTransfer.lean",
+     "kind": "theorem"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {
+    "CascadeMemory/Successor/Research/GapCodes/PresentationTransfer.lean": 2,
+    "CascadeMemory/Successor/Research/GapCodes/Critic2Exactness.lean": 1
+   },
+   "why": "PresentationTransfer restated EntryLedger.runOps_nil; it opens the EntryLedger lemmas and keeps the simp attribute locally.",
+   "commit": "e3bbafc0"
+  },
+  {
+   "family": "B-f6d45c8c56092801",
+   "class": "duplicate_statement_loose",
+   "decision": "merged",
+   "scope": null,
+   "survivor": {
+    "name": "EntryLedger.runOps_append",
+    "file": "CascadeMemory/Successor/Research/EntryLedger.lean"
+   },
+   "deleted": [
+    {
+     "name": "CascadeResearch.B015.Transfer.runOps_append",
+     "file": "CascadeMemory/Successor/Research/GapCodes/PresentationTransfer.lean",
+     "kind": "theorem"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {},
+   "why": "PresentationTransfer restated EntryLedger.runOps_append.",
+   "commit": "e3bbafc0"
+  },
+  {
+   "family": "M-0e818dc2a1555ccb",
+   "class": "definitional_copy_loose",
+   "decision": "merged",
+   "scope": null,
+   "survivor": {
+    "name": "JoinTranslation.Exchange",
+    "file": "CascadeMemory/Successor/Research/B019/JoinTranslation.lean"
+   },
+   "deleted": [
+    {
+     "name": "B019Critic.Exchange",
+     "file": "CascadeMemory/Successor/Research/B019Critic/PairLawWitnesses.lean",
+     "kind": "definition"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {
+    "CascadeMemory/Successor/Research/B019Critic/PairLawWitnesses.lean": 2
+   },
+   "why": "The critic file copied Exchange; it now imports Research.B019.JoinTranslation and opens the name.",
+   "commit": "4afdd376"
+  },
+  {
+   "family": "M-3790cd7658ab7f0d",
+   "class": "definitional_copy_loose",
+   "decision": "merged",
+   "scope": null,
+   "survivor": {
+    "name": "B1A02.TwoErrors.hull",
+    "file": "CascadeMemory/Successor/COMMISSIONS/B1-A02/TwoErrors.lean"
+   },
+   "deleted": [
+    {
+     "name": "B059.hull",
+     "file": "CascadeMemory/Successor/Research/B059/Guarantee.lean",
+     "kind": "definition"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [
+    {
+     "name": "B059.hull_subset_of_subset_prod",
+     "why": "residue: it is the forward half of B1A02.TwoErrors.hull_least; not folded in this pass"
+    },
+    {
+     "name": "B059.fst_image_hull / snd_image_hull",
+     "why": "residue: together they are B1A02.TwoErrors.hull_marginals; not folded in this pass"
+    }
+   ],
+   "callers_rewritten": {
+    "CascadeMemory/Successor/Research/B059/Guarantee.lean": 3,
+    "CascadeMemory/Successor/Research/B059/GuaranteeCritique.lean": 1,
+    "CascadeMemory/Successor/Research/Critic/VerdictEnclosures.lean": 4,
+    "CascadeMemory/Successor/COMMISSIONS/B1-A02/TwoErrors.lean": 4
+   },
+   "why": "B059.hull (Type*) and B1A02.TwoErrors.hull (Type) were the same rectangular hull. Survivor is TwoErrors.hull, generalized to Type* so it serves both; B059.hull and B059.subset_hull deleted and B059/Guarantee imports TwoErrors. The other direction (TwoErrors importing B059/Guarantee) was tried first and reverted: Guarantee imports all of Mathlib, which made `Field` ambiguous in COMMISSIONS/B1-A02/critic-2/Probes.lean.",
+   "commit": "4afdd376"
+  },
+  {
+   "family": "B-5ad1cccf335445a4",
+   "class": "duplicate_statement_loose",
+   "decision": "merged",
+   "scope": null,
+   "survivor": {
+    "name": "RR92.uniformInvariant_const_iff",
+    "file": "CascadeMemory/Successor/RECOVERIES/RR-92/N/ReadingsRecovery.lean"
+   },
+   "deleted": [
+    {
+     "name": "RR93Critic.uniform_const_iff",
+     "file": "CascadeMemory/Successor/RECOVERIES/RR-93/critic-1/FidelityChecks.lean",
+     "kind": "theorem"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {},
+   "why": "The fidelity check restated the recovery theorem; deleted, a comment points to the survivor.",
+   "commit": "4afdd376"
+  },
+  {
+   "family": "O-02122e92fad3de96",
+   "class": "duplicate_statement_reordered",
+   "decision": "merged",
+   "scope": null,
+   "survivor": {
+    "name": "wide_univ_of_countable",
+    "file": "CascadeMemory/Successor/Research/AffineBoundaries.lean"
+   },
+   "deleted": [
+    {
+     "name": "AffineExperiments.wide_univ_of_finite",
+     "file": "CascadeMemory/Successor/Research/AffineBoundaries.lean",
+     "kind": "theorem"
+    },
+    {
+     "name": "AffineExperiments.CriticProbes.wide_univ_of_countable",
+     "file": "CascadeMemory/Successor/Research/AffineCommonPlanProbes.lean",
+     "kind": "theorem"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {
+    "CascadeMemory/Successor/Research/AffineBoundaries.lean": 15,
+    "CascadeMemory/Successor/Research/AffineCommonPlanProbes.lean": 4
+   },
+   "why": "The critic's countable statement strictly contains the finite one. One declaration remains, in AffineBoundaries, with the countable hypothesis and the critic's proof under the critic's name; the finite statement and the critic file's copy are deleted.",
+   "commit": "4afdd376"
+  },
+  {
+   "family": "O-dc50eab3bb7dba4c",
+   "class": "duplicate_statement_reordered",
+   "decision": "merged",
+   "scope": null,
+   "survivor": {
+    "name": "common_plan_countable",
+    "file": "CascadeMemory/Successor/Research/AffineBoundaries.lean"
+   },
+   "deleted": [
+    {
+     "name": "AffineExperiments.avoids_finite_union",
+     "file": "CascadeMemory/Successor/Research/AffineBoundaries.lean",
+     "kind": "theorem"
+    },
+    {
+     "name": "AffineExperiments.CriticProbes.common_plan_countable",
+     "file": "CascadeMemory/Successor/Research/AffineCommonPlanProbes.lean",
+     "kind": "theorem"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {},
+   "why": "As O-0212: avoids_finite_union is replaced by the countable statement common_plan_countable in AffineBoundaries; the critic file's copy is deleted.",
+   "commit": "4afdd376"
+  },
+  {
+   "family": "B-9159a4fd479307ef",
+   "class": "duplicate_statement_loose",
+   "decision": "merged",
+   "scope": null,
+   "survivor": {
+    "name": "Relation.EqvGen.mono + Equivalence.eqvGen_iff",
+    "file": "Mathlib/Logic/Relation.lean"
+   },
+   "deleted": [
+    {
+     "name": "ConsequenceExchange.eqvGen_le",
+     "file": "CascadeMemory/Successor/Research/ConsequenceExchange.lean",
+     "kind": "theorem"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {
+    "CascadeMemory/Successor/Research/ConsequenceExchange.lean": 10
+   },
+   "why": "ConsequenceExchange.eqvGen_le repeated the adopted Form.Pres.eqvGen_le at Type* (the adopted one is at Type, so it cannot serve these callers, and the foundation is read-only here). Both are Mathlib's Equivalence.eqvGen_iff after EqvGen.mono, so the research copy is deleted and its 6 callers use Mathlib. Deleted with it, same file, no family: eqvGen_equivalence (= Relation.EqvGen.is_equivalence), eqvGen_mono' (= Relation.EqvGen.mono), transGen_mono' (= Relation.TransGen.mono).",
+   "commit": "aae64b0c"
+  },
+  {
+   "family": "E-376ef03649080bab",
+   "class": "equivalence_proof",
+   "decision": "justified-difference",
+   "scope": "conditional",
+   "survivor": null,
+   "deleted": [],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {},
+   "why": "SufficientD and HitsD agree for every issue exactly when the family satisfies MeetAt (meetAt_iff_forall_iff is an iff with that hypothesis as one side; the file's example tEx separates them). Conditional equivalence: two definitions, the condition is the theorem.",
+   "commit": null
+  },
+  {
+   "family": "E-ac5e3a178f2a2fbc",
+   "class": "equivalence_proof",
+   "decision": "justified-difference",
+   "scope": "conditional",
+   "survivor": null,
+   "deleted": [],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {},
+   "why": "PairCriterion implies Sufficient always; the converse holds exactly under PairwiseWitnessed (pairCriterion_sufficient_iff). Conditional equivalence.",
+   "commit": null
+  },
+  {
+   "family": "E-ca08150c261060f2",
+   "class": "equivalence_proof",
+   "decision": "justified-difference",
+   "scope": "conditional",
+   "survivor": null,
+   "deleted": [],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {},
+   "why": "KCriterion agrees with Sufficient only under the hypotheses of kCriterion_sufficient_iff; kCriterion_needs_empty_mem shows the hypothesis is needed. Conditional equivalence.",
+   "commit": null
+  },
+  {
+   "family": "E-632cb6d2da096777",
+   "class": "equivalence_proof",
+   "decision": "justified-difference",
+   "scope": "conditional",
+   "survivor": null,
+   "deleted": [],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {},
+   "why": "Cascade.Support.Excludes (adopted, 239 users) and B1B90.Hits agree only under S ⊆ C: Hits C S reads S ∩ C. Hits carries the transversal vocabulary of B1B90 and Research/B006; the equivalence theorem is conditional. B1B90/* is not in group m1. Flagged to the lead as the one equivalence_proof family a different judgment could force (define Hits C S as Excludes on S ∩ C).",
+   "commit": null
+  },
+  {
+   "family": "G-b4dd1c4e558b9ea4",
+   "class": "special_case",
+   "decision": "justified-difference",
+   "scope": null,
+   "survivor": null,
+   "deleted": [],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {},
+   "why": "Field.Equiv.symm, Field.Equiv.trans and the critique's equiv_ordConnected are three different statements (symmetry, transitivity, order-connectedness); the finder grouped them by shape. Nothing duplicates.",
+   "commit": null
+  },
+  {
+   "family": "G-ef41e5326b033945",
+   "class": "special_case",
+   "decision": "justified-difference",
+   "scope": null,
+   "survivor": null,
+   "deleted": [],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {},
+   "why": "Agree.symm, Agree.trans, Agree.mono are the three standard lemmas of one relation, not instances of one another.",
+   "commit": null
+  },
+  {
+   "family": "G-d3afd49f4f05fe49",
+   "class": "special_case",
+   "decision": "justified-difference",
+   "scope": null,
+   "survivor": null,
+   "deleted": [],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {},
+   "why": "not_antiExchange and not_antiExchange_two are two counterexamples with different witnesses (the second with the smallest carrier, recorded as such in the file); neither is the other's special case in a way that removes one. Closed example values.",
+   "commit": null
+  },
+  {
+   "family": "S-6f31c519c2ebf723",
+   "class": "duplicate_statement",
+   "decision": "justified-difference",
+   "scope": null,
+   "survivor": null,
+   "deleted": [],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {},
+   "why": "B002/CutTree derives the statement of the adopted Tree.amalg_cut from cut_image alone, and the file's #b002_scan commands (and B002/CriticProbe's #critic_scan) check that the derivation does not use the adopted theorem. It is an alternative proof worth having; the survivor's statement lives in the read-only foundation, so the proof cannot be moved there. migrate.py plan still proposes merging these three into the foundation; that was not run, because it would delete the subject of the file and break both scans.",
+   "commit": null
+  },
+  {
+   "family": "S-b5ba72147d47afae",
+   "class": "duplicate_statement",
+   "decision": "justified-difference",
+   "scope": null,
+   "survivor": null,
+   "deleted": [],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {},
+   "why": "As S-6f31 (fieldEq_cut_of_cut_image: independent derivation of the adopted Tree.fieldEq_cut, checked by #b002_scan).",
+   "commit": null
+  },
+  {
+   "family": "S-c8606c7a1bede2cc",
+   "class": "duplicate_statement",
+   "decision": "justified-difference",
+   "scope": null,
+   "survivor": null,
+   "deleted": [],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {},
+   "why": "As S-6f31 (amalg_at_of_cut_image_at: independent derivation of the adopted Tree.amalg_at, checked by #b002_scan).",
+   "commit": null
+  },
+  {
+   "family": "M-94d833b01a37f0ed",
+   "class": "definitional_copy_loose",
+   "decision": "justified-difference",
+   "scope": null,
+   "survivor": null,
+   "deleted": [],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {},
+   "why": "B010.Comparisons.Down and ConsequenceExchange.Require.cl are both a lower closure, in two unrelated vocabularies (menus of comparisons; requirement under a preorder as a consequence operator), each with its own lemmas. Both should become Mathlib's lowerClosure rather than one another; not done in this pass.",
+   "commit": null
+  },
+  {
+   "family": "M-e518c3eab0bea020",
+   "class": "definitional_copy_loose",
+   "decision": "justified-difference",
+   "scope": null,
+   "survivor": null,
+   "deleted": [],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {},
+   "why": "TwoNode.cons0 and Compose.cons are small closed example values in two unrelated files that coincide in shape.",
+   "commit": null
+  },
+  {
+   "family": "M-f93728404504afd7",
+   "class": "definitional_copy_loose",
+   "decision": "justified-difference",
+   "scope": null,
+   "survivor": null,
+   "deleted": [],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {},
+   "why": "Choice.Beyond.cmp coincides in shape with B005's example prem; a closed example value in an unrelated file. (The two B005 prem copies are the blocked B005 family D-a396.)",
+   "commit": null
+  },
+  {
+   "family": "engine-04a9c67b00cb2d1b",
+   "class": "engine_judgment",
+   "decision": "justified-difference",
+   "scope": "unconditional",
+   "survivor": null,
+   "deleted": [],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {},
+   "why": "XorAxis.s is a closed example value that coincides with the foundation example Cascade.Observation.Example.q. (engine: another name, small or a closed example value; B003.Refinement.XorAxis.s)",
+   "commit": null
+  },
+  {
+   "family": "engine-54b32671dfa17a9b",
+   "class": "engine_judgment",
+   "decision": "justified-difference",
+   "scope": "unconditional",
+   "survivor": null,
+   "deleted": [],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {},
+   "why": "Gap.R (now only A009.Settle.Gap.R; the B050, A009/ and A009Copy copies went with the settling merge) coincides with B004.OverlapResolution.Idg: closed example relations in unrelated files. (engine: another name, small or a closed example value; A009.Settle.Gap.R)",
+   "commit": null
+  },
+  {
+   "family": "engine-54f674c15c8463f0",
+   "class": "engine_judgment",
+   "decision": "justified-difference",
+   "scope": "unconditional",
+   "survivor": null,
+   "deleted": [],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {},
+   "why": "B002.Example.vals coincides with B048.RunGrouping.offsets: closed example lists. (engine: another name, small or a closed example value; Research.B002.Example.vals)",
+   "commit": null
+  },
+  {
+   "family": "engine-94ad04c678ac1eeb",
+   "class": "engine_judgment",
+   "decision": "justified-difference",
+   "scope": "unconditional",
+   "survivor": null,
+   "deleted": [],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {},
+   "why": "XorAxis.o₂ and XorAxis.q are equal as terms but name two different roles of the example (an observation and a question); closed example values. (engine: another name, small or a closed example value; B003.Refinement.XorAxis.o₂)",
+   "commit": null
+  },
+  {
+   "family": "engine-9f66a9b75779190c",
+   "class": "engine_judgment",
+   "decision": "merged",
+   "scope": "unconditional",
+   "survivor": {
+    "file": "Cascade:NATIVE/LEAN/Form/Identity.lean",
+    "name": "Form.Pres.OneHolder.P"
+   },
+   "deleted": [],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {},
+   "why": "BookIIR.Pr: merged as family A-b9c9 (commit fb04e831). (engine: another name, small or a closed example value; BookIIR.Pr)",
+   "commit": "fb04e831"
+  },
+  {
+   "family": "engine-ac99d4363f63280f",
+   "class": "engine_judgment",
+   "decision": "justified-difference",
+   "scope": "unconditional",
+   "survivor": null,
+   "deleted": [],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {},
+   "why": "Revision.AsOf.H and B050.Remedy.Parity.Case are small abbreviations for a product type in unrelated examples. (engine: another name, small or a closed example value; CascadeResearch.Revision.AsOf.H)",
+   "commit": null
+  },
+  {
+   "family": "engine-e60792e3b59bbb42",
+   "class": "engine_judgment",
+   "decision": "justified-difference",
+   "scope": "unconditional",
+   "survivor": null,
+   "deleted": [],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {},
+   "why": "Polarity.Case1 is a small example abbreviation coinciding with a foundation example type. (engine: another name, small or a closed example value; B050.Remedy.Polarity.Case1)",
+   "commit": null
+  },
+  {
+   "family": "engine-f6c7b955e361a0da",
+   "class": "engine_judgment",
+   "decision": "justified-difference",
+   "scope": "unconditional",
+   "survivor": null,
+   "deleted": [],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {},
+   "why": "Uncalibrated.R (now only in Research/A009/Obstruct.lean) coincides with a foundation example relation; closed example value. (engine: another name, small or a closed example value; A009.Settle.Uncalibrated.R)",
+   "commit": null
+  },
+  {
+   "family": "engine-fd746a0071c55999",
+   "class": "engine_judgment",
+   "decision": "justified-difference",
+   "scope": "unconditional",
+   "survivor": null,
+   "deleted": [],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {},
+   "why": "CriticComparisons.Chaotic coincides with B3A08.Step.Compose.E2; closed example values in unrelated files. (engine: another name, small or a closed example value; B010.CriticComparisons.Chaotic)",
+   "commit": null
+  },
+  {
+   "family": "engine-1a0b2f4d6e381567",
+   "class": "engine_judgment",
+   "decision": "merged",
+   "scope": "unconditional",
+   "survivor": {
+    "file": "CascadeMemory/Successor/Research/B012/UpperBoundary.lean",
+    "name": "B012.UpperBoundary.F3"
+   },
+   "deleted": [],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {},
+   "why": "F3: merged with D-9470 — survivor B010.Comparisons.F3, the B012 copy deleted (commit 3d256411). (engine: small shape shared by unrelated files; B010.Comparisons.F3)",
+   "commit": "3d256411"
+  }
+ ]
+}

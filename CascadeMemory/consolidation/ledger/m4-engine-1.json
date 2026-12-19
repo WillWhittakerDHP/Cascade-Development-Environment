@@ -1,0 +1,5140 @@
+{
+ "aliases": {},
+ "ambiguous_names": {},
+ "families": [
+  {
+   "deleted": [],
+   "digest": "030cf2dedeeac3a61351edb98c43d044",
+   "kind": "theorem",
+   "size": 58,
+   "survivor": {
+    "file": "CascadeMemory/Successor/Research/B1A04/DisjointUnion.lean",
+    "name": "Cascade.Research.B1A04.exists_of_union",
+    "tier": "research"
+   },
+   "taken_back": [
+    {
+     "file": "CascadeMemory/Successor/Research/Representatives/DisjointUnion.lean",
+     "lines": [
+      93,
+      98
+     ],
+     "name": "Cascade.Research.Representatives.DisjointUnion.exists_of_union'",
+     "why": {
+      "error": "Unknown constant `DisjointUnion.exists_of_union'`",
+      "file": "Research/Representatives/Axioms.lean",
+      "line": 30
+     }
+    }
+   ]
+  },
+  {
+   "deleted": [],
+   "digest": "3f1278834013b2784beb579737b45803",
+   "kind": "theorem",
+   "size": 42,
+   "survivor": {
+    "file": "CascadeMemory/Successor/Research/B1A04/DisjointUnion.lean",
+    "name": "Cascade.Research.B1A04.union_decides_iff",
+    "tier": "research"
+   },
+   "taken_back": [
+    {
+     "file": "CascadeMemory/Successor/Research/Representatives/DisjointUnion.lean",
+     "lines": [
+      100,
+      116
+     ],
+     "name": "Cascade.Research.Representatives.DisjointUnion.union_decides_iff'",
+     "why": {
+      "error": "Unknown constant `DisjointUnion.exists_of_union'`",
+      "file": "Research/Representatives/Axioms.lean",
+      "line": 30
+     }
+    }
+   ]
+  },
+  {
+   "deleted": [],
+   "digest": "d4a2ee0dbad4cf524d736bbf6aa00b6a",
+   "kind": "theorem",
+   "size": 58,
+   "survivor": {
+    "file": "CascadeMemory/Successor/Research/RR14/OneExcursion.lean",
+    "name": "Cascade.Research.RR14.union_exact_one",
+    "tier": "research"
+   },
+   "taken_back": [
+    {
+     "file": "CascadeMemory/Successor/Research/Representatives/Pooling.lean",
+     "lines": [
+      94,
+      99
+     ],
+     "name": "Cascade.Research.Representatives.Pooling.union_exact_one'",
+     "why": {
+      "error": "Unknown constant `DisjointUnion.exists_of_union'`",
+      "file": "Research/Representatives/Axioms.lean",
+      "line": 30
+     }
+    }
+   ]
+  }
+ ],
+ "label": "m4-engine-1",
+ "left_to_judgment": [
+  {
+   "copy": {
+    "file": "CascadeMemory/Successor/Research/B035/PromiseCut.lean",
+    "name": "B035.PromiseCut.\u0393"
+   },
+   "digest": "00437334d15a99695fae5c57e81a7a9a",
+   "kind": "definition",
+   "size": 7,
+   "survivor": {
+    "file": "CascadeMemory/Successor/Research/A008/Partner.lean",
+    "name": "Research.A008.Partner.L1"
+   },
+   "why": "another name, small or a closed example value"
+  },
+  {
+   "copy": {
+    "file": "CascadeMemory/Successor/Critic/B1A01Critic.lean",
+    "name": "Critic.B1A01.adm1"
+   },
+   "digest": "01dab56f6acd9e26e2991c5411427603",
+   "kind": "theorem",
+   "size": 4,
+   "survivor": {
+    "file": "CascadeMemory/Successor/B1A01/Refusal.lean",
+    "name": "B1A01.Refusal.adm_I1"
+   },
+   "why": "another name, small or a closed example value"
+  },
+  {
+   "copy": {
+    "file": "CascadeMemory/Successor/COMMISSIONS/B3-A07/attribution/Rivals.lean",
+    "name": "CascadeResearch.A07.profile"
+   },
+   "digest": "02322088a8a333069b5fde418d1fa9de",
+   "kind": "definition",
+   "size": 18,
+   "survivor": {
+    "file": "Cascade:NATIVE/LEAN/Organization/Incidence.lean",
+    "name": "Organization.Incidence.wholesOf"
+   },
+   "why": "another name, small or a closed example value"
+  },
+  {
+   "copy": {
+    "file": "CascadeMemory/Successor/Research/WitnessFamilyExtremes.lean",
+    "name": "WitnessExtremes.WithdrawalExample.cap"
+   },
+   "digest": "034955105688388dbb3aba26b582ba57",
+   "kind": "definition",
+   "size": 25,
+   "survivor": {
+    "file": "CascadeMemory/Successor/Research/WitnessFamilyExtremes.lean",
+    "name": "WitnessExtremes.CapExample.cap"
+   },
+   "why": "another name, small or a closed example value"
+  },
+  {
+   "copy": {
+    "file": "CascadeMemory/Successor/B050/LiftFactoringProbe.lean",
+    "name": "B050.Remedy.CriticProbe.\u03c0"
+   },
+   "digest": "04a9c67b00cb2d1b829ab2d8bbddd9fa",
+   "kind": "definition",
+   "size": 5,
+   "survivor": {
+    "file": "Cascade:NATIVE/LEAN/Cascade/Observation.lean",
+    "name": "Cascade.Observation.Example.q"
+   },
+   "why": "another name, small or a closed example value"
+  },
+  {
+   "copy": {
+    "file": "CascadeMemory/Successor/Research/B003/Refinement.lean",
+    "name": "B003.Refinement.XorAxis.s"
+   },
+   "digest": "04a9c67b00cb2d1b829ab2d8bbddd9fa",
+   "kind": "definition",
+   "size": 5,
+   "survivor": {
+    "file": "Cascade:NATIVE/LEAN/Cascade/Observation.lean",
+    "name": "Cascade.Observation.Example.q"
+   },
+   "why": "another name, small or a closed example value"
+  },
+  {
+   "copy": {
+    "file": "CascadeMemory/Successor/Research/A005/CriticSepSupport.lean",
+    "name": "A005.SepSupport.Critic.vsH"
+   },
+   "digest": "057331d20774da35e98c8158faefeedf",
+   "kind": "definition",
+   "size": 12,
+   "survivor": {
+    "file": "CascadeMemory/Successor/Research/A005/SepSupport.lean",
+    "name": "A005.SepSupport.Examples.vsR"
+   },
+   "why": "another name, small or a closed example value"
+  },
+  {
+   "copy": {
+    "file": "CascadeMemory/Successor/Critic/B1A01Critic.lean",
+    "name": "Critic.B1A01.Wn"
+   },
+   "digest": "05e58e066d1094d56d7d0693def83623",
+   "kind": "definition",
+   "size": 28,
+   "survivor": {
+    "file": "CascadeMemory/Successor/Research/A005/CountConnect/FollowUp.lean",
+    "name": "A005.CountConnect.Inst.Xor.W2"
+   },
+   "why": "another name, small or a closed example value"
+  },
+  {
+   "copy": {
+    "file": "CascadeMemory/Successor/COMMISSIONS/B3-A09/inquiry/Observers.lean",
+    "name": "B3A09.Observers.Fsh"
+   },
+   "digest": "0687e06cbdc3b00df0bf6f1e4207ffa8",
+   "kind": "definition",
+   "size": 108,
+   "survivor": {
+    "file": "CascadeMemory/Successor/COMMISSIONS/B3-A06/observability/Linear.lean",
+    "name": "B3A06.Linear.F1"
+   },
+   "why": "another name, small or a closed example value"
+  },
+  {
+   "copy": {
+    "file": "CascadeMemory/Successor/Research/B007/CriticGroundsReview.lean",
+    "name": "B007.CriticGroundsReview.premN"
+   },
+   "digest": "0695cdcd44d36517c9507b2d04182571",
+   "kind": "definition",
+   "size": 12,
+   "survivor": {
+    "file": "CascadeMemory/Successor/Research/A008/Obstruct.lean",
+    "name": "Research.A008.Obstruct.NatWitness.prem"
+   },
+   "why": "another name, small or a closed example value"
+  },
+  {
+   "copy": {
+    "file": "CascadeMemory/Successor/COMMISSIONS/B3-A08/organized/CriticProbe.lean",
+    "name": "B3A08.Critic.Redundant.act"
+   },
+   "digest": "06dce451c076c3932c81e5d3de380e6c",
+   "kind": "definition",
+   "size": 21,
+   "survivor": {
+    "file": "CascadeMemory/Successor/Research/PumpDuties.lean",
+    "name": "CascadeResearch.B055.Obstructed.hObs"
+   },
+   "why": "another name, small or a closed example value"
+  },
+  {
+   "copy": {
+    "file": "CascadeMemory/Successor/Research/B067/Wall.lean",
+    "name": "B067.Wall.WWD"
+   },
+   "digest": "06dce451c076c3932c81e5d3de380e6c",
+   "kind": "definition",
+   "size": 21,
+   "survivor": {
+    "file": "CascadeMemory/Successor/Research/PumpDuties.lean",
+    "name": "CascadeResearch.B055.Obstructed.hObs"
+   },
+   "why": "another name, small or a closed example value"
+  },
+  {
+   "copy": {
+    "file": "CascadeMemory/Successor/B050/LiftFactoringProbe.lean",
+    "name": "B050.Remedy.CriticProbe.R0"
+   },
+   "digest": "078c111ccae0227a2887485027e26717",
+   "kind": "definition",
+   "size": 7,
+   "survivor": {
+    "file": "CascadeMemory/Successor/Research/B007/EditTargets.lean",
+    "name": "B007.EditTargets.CopyEx.L"
+   },
+   "why": "another name, small or a closed example value"
+  },
+  {
+   "copy": {
+    "file": "CascadeMemory/Successor/Research/B006/Critic/ObstrProbe.lean",
+    "name": "B006.Critic.premB"
+   },
+   "digest": "078c111ccae0227a2887485027e26717",
+   "kind": "definition",
+   "size": 7,
+   "survivor": {
+    "file": "CascadeMemory/Successor/Research/B007/EditTargets.lean",
+    "name": "B007.EditTargets.CopyEx.L"
+   },
+   "why": "another name, small or a closed example value"
+  },
+  {
+   "copy": {
+    "file": "CascadeMemory/Successor/Research/B007/CorrectionReach.lean",
+    "name": "B007.CorrectionReach.Alt3.lawB"
+   },
+   "digest": "078c111ccae0227a2887485027e26717",
+   "kind": "definition",
+   "size": 7,
+   "survivor": {
+    "file": "CascadeMemory/Successor/Research/B007/EditTargets.lean",
+    "name": "B007.EditTargets.CopyEx.L"
+   },
+   "why": "another name, small or a closed example value"
+  },
+  {
+   "copy": {
+    "file": "CascadeMemory/Successor/Research/B027/HistoryRecords.lean",
+    "name": "B027.HistoryRecords.Ex9.\u03c3"
+   },
+   "digest": "078c111ccae0227a2887485027e26717",
+   "kind": "definition",
+   "size": 7,
+   "survivor": {
+    "file": "CascadeMemory/Successor/Research/B007/EditTargets.lean",
+    "name": "B007.EditTargets.CopyEx.L"
+   },
+   "why": "another name, small or a closed example value"
+  },
+  {
+   "copy": {
+    "file": "CascadeMemory/Successor/Research/B027/HistoryRecords2.lean",
+    "name": "B027.HistoryRecords.ExA.\u03c3"
+   },
+   "digest": "078c111ccae0227a2887485027e26717",
+   "kind": "definition",
+   "size": 7,
+   "survivor": {
+    "file": "CascadeMemory/Successor/Research/B007/EditTargets.lean",
+    "name": "B007.EditTargets.CopyEx.L"
+   },
+   "why": "another name, small or a closed example value"
+  },
+  {
+   "copy": {
+    "file": "CascadeMemory/Successor/Research/Organized/ResponseWarrants.lean",
+    "name": "B031.ResponseWarrants.idBehaviour"
+   },
+   "digest": "078c111ccae0227a2887485027e26717",
+   "kind": "definition",
+   "size": 7,
+   "survivor": {
+    "file": "CascadeMemory/Successor/Research/B007/EditTargets.lean",
+    "name": "B007.EditTargets.CopyEx.L"
+   },
+   "why": "another name, small or a closed example value"
+  },
+  {
+   "copy": {
+    "file": "CascadeMemory/Successor/RECOVERIES/RR-02/Support.lean",
+    "name": "AttachmentRecovery.childOnly"
+   },
+   "digest": "098b5ff35677306902b3f2b08d4d1c32",
+   "kind": "definition",
+   "size": 27,
+   "survivor": {
+    "file": "Cascade:NATIVE/LEAN/Form/OpenGlue/Local.lean",
+    "name": "Form.Pres.Open.Straddle.H\u2081"
+   },
+   "why": "another name, small or a closed example value"
+  },
+  {
+   "copy": {
+    "file": "CascadeMemory/Successor/RECOVERIES/B052/CommonQuestion.lean",
+    "name": "B052.Wiring"
+   },
+   "digest": "0ba7a485797644868f34703deff86387",
+   "kind": "inductive",
+   "size": 0,
+   "survivor": {
+    "file": "CascadeMemory/Successor/Research/DivisionSelection.lean",
+    "name": "B057.DivisionSelection.TwoPumps.Pump"
+   },
+   "why": "another name, small or a closed example value"
+  },
+  {
+   "copy": {
+    "file": "CascadeMemory/Successor/Research/B046/Additivity.lean",
+    "name": "CascadeResearch.Additivity.Report"
+   },
+   "digest": "0ba7a485797644868f34703deff86387",
+   "kind": "inductive",
+   "size": 0,
+   "survivor": {
+    "file": "CascadeMemory/Successor/Research/DivisionSelection.lean",
+    "name": "B057.DivisionSelection.TwoPumps.Pump"
+   },
+   "why": "another name, small or a closed example value"
+  },
+  {
+   "copy": {
+    "file": "CascadeMemory/Successor/Research/DutyAssignment/AdvanceDesignation.lean",
+    "name": "Duty.Designation.OrService.Route"
+   },
+   "digest": "0ba7a485797644868f34703deff86387",
+   "kind": "inductive",
+   "size": 0,
+   "survivor": {
+    "file": "CascadeMemory/Successor/Research/DivisionSelection.lean",
+    "name": "B057.DivisionSelection.TwoPumps.Pump"
+   },
+   "why": "another name, small or a closed example value"
+  },
+  {
+   "copy": {
+    "file": "CascadeMemory/Successor/Research/Inspection/Reach.lean",
+    "name": "Inspection.Reach.Mark"
+   },
+   "digest": "0ba7a485797644868f34703deff86387",
+   "kind": "inductive",
+   "size": 0,
+   "survivor": {
+    "file": "CascadeMemory/Successor/Research/DivisionSelection.lean",
+    "name": "B057.DivisionSelection.TwoPumps.Pump"
+   },
+   "why": "another name, small or a closed example value"
+  },
+  {
+   "copy": {
+    "file": "CascadeMemory/Successor/COMMISSIONS/B3-A07/attribution/CriticProbe.lean",
+    "name": "CascadeResearch.A07.Critic.ia"
+   },
+   "digest": "0d774ebd37ddb3f4bc7da812a91be580",
+   "kind": "definition",
+   "size": 35,
+   "survivor": {
+    "file": "CascadeMemory/Successor/COMMISSIONS/B3-A07/attribution/Kinds.lean",
+    "name": "CascadeResearch.A07.R01"
+   },
+   "why": "another name, small or a closed example value"
+  },
+  {
+   "copy": {
+    "file": "CascadeMemory/Successor/COMMISSIONS/B3-A13/state/Openings.lean",
+    "name": "B3A13.Replacement.TwoRoles.separate"
+   },
+   "digest": "0f7c61af88bc2aef7d325554a0ee4e03",
+   "kind": "definition",
+   "size": 31,
+   "survivor": {
+    "file": "CascadeMemory/Successor/Research/ReplacementTargetTrace.lean",
+    "name": "B029.TargetTrace.Witness.\u03c3"
+   },
+   "why": "another name, small or a closed example value"
+  },
+  {
+   "copy": {
+    "file": "CascadeMemory/Successor/COMMISSIONS/B3-A10/histories/Clocks.lean",
+    "name": "CascadeResearch.Clocks.E3"
+   },
+   "digest": "1703a7208a2c3093999bfcb29c790a76",
+   "kind": "abbrev",
+   "size": 5,
+   "survivor": {
+    "file": "Cascade:NATIVE/LEAN/Organization/Indispensable.lean",
+    "name": "Organization.Indispensable.OverlappingZones.Por"
+   },
+   "why": "another name, small or a closed example value"
+  },
+  {
+   "copy": {
+    "file": "CascadeMemory/Successor/COMMISSIONS/B3-A10/histories/TransferAccounts.lean",
+    "name": "CascadeResearch.Transfer.State.Accounts.Triangle.Rc"
+   },
+   "digest": "1703a7208a2c3093999bfcb29c790a76",
+   "kind": "abbrev",
+   "size": 5,
+   "survivor": {
+    "file": "Cascade:NATIVE/LEAN/Organization/Indispensable.lean",
+    "name": "Organization.Indispensable.OverlappingZones.Por"
+   },
+   "why": "another name, small or a closed example value"
+  },
+  {
+   "copy": {
+    "file": "CascadeMemory/Successor/Research/CrossedCuts.lean",
+    "name": "CrossedCuts.Sharp.Digit"
+   },
+   "digest": "1703a7208a2c3093999bfcb29c790a76",
+   "kind": "abbrev",
+   "size": 5,
+   "survivor": {
+    "file": "Cascade:NATIVE/LEAN/Organization/Indispensable.lean",
+    "name": "Organization.Indispensable.OverlappingZones.Por"
+   },
+   "why": "another name, small or a closed example value"
+  },
+  {
+   "copy": {
+    "file": "CascadeMemory/Successor/Research/CrossedCutsCopy.lean",
+    "name": "CrossedCuts.Sharp.Digit"
+   },
+   "digest": "1703a7208a2c3093999bfcb29c790a76",
+   "kind": "abbrev",
+   "size": 5,
+   "survivor": {
+    "file": "Cascade:NATIVE/LEAN/Organization/Indispensable.lean",
+    "name": "Organization.Indispensable.OverlappingZones.Por"
+   },
+   "why": "another name, small or a closed example value"
+  },
+  {
+   "copy": {
+    "file": "CascadeMemory/Successor/Research/B048/OneSharedPartialRuns.lean",
+    "name": "Research.B048.BlockReturns.DLTSBridge.PartialWitness.Bb"
+   },
+   "digest": "1cd283f63fba1baede66cc8bf2ca1ef2",
+   "kind": "definition",
+   "size": 3,
+   "survivor": {
+    "file": "Cascade:NATIVE/LEAN/Cascade/Chain.lean",
+    "name": "Cascade.Chain.unitB"
+   },
+   "why": "another name, small or a closed example value"
+  },
+  {
+   "copy": {
+    "file": "CascadeMemory/Successor/COMMISSIONS/B3-A09/inquiry/Experiments.lean",
+    "name": "B3A09.Experiments.joint"
+   },
+   "digest": "1eaf3329106bbdbb5a7fe1ebb46f4589",
+   "kind": "definition",
+   "size": 18,
+   "survivor": {
+    "file": "Cascade:NATIVE/LEAN/Cascade/Agreement.lean",
+    "name": "Cascade.Agreement.view"
+   },
+   "why": "another name, small or a closed example value"
+  },
+  {
+   "copy": {
+    "file": "CascadeMemory/Successor/COMMISSIONS/B3-A03/identity/CriticProbe.lean",
+    "name": "CascadeResearch.IdentityCritic.couplingsH"
+   },
+   "digest": "1ec71ca0e23fbdb35586813692aab396",
+   "kind": "definition",
+   "size": 53,
+   "survivor": {
+    "file": "CascadeMemory/Successor/COMMISSIONS/B3-A03/identity/Hybrid.lean",
+    "name": "CascadeResearch.IdentityHybrid.couplings"
+   },
+   "why": "another name, small or a closed example value"
+  },
+  {
+   "copy": {
+    "file": "CascadeMemory/Successor/Research/B007/EditTargets.lean",
+    "name": "B007.EditTargets.Correct.snapshot"
+   },
+   "digest": "2075a6e4e3cec59a6bb76d63cd2c40b9",
+   "kind": "definition",
+   "size": 15,
+   "survivor": {
+    "file": "CascadeMemory/Successor/Research/B007/EditTargets.lean",
+    "name": "B007.EditTargets.Correct.stale"
+   },
+   "why": "another name, small or a closed example value"
+  },
+  {
+   "copy": {
+    "file": "CascadeMemory/Successor/Research/CT03/TopNeeds.lean",
+    "name": "Research.CT03.LicW.P"
+   },
+   "digest": "21059c4f43582fe1fbd3cfc661a6b34e",
+   "kind": "definition",
+   "size": 26,
+   "survivor": {
+    "file": "Cascade:NATIVE/LEAN/Form/OpenGlue.lean",
+    "name": "Form.Pres.Open.Isolated.R"
+   },
+   "why": "another name, small or a closed example value"
+  },
+  {
+   "copy": {
+    "file": "CascadeMemory/Successor/Research/CT03Judge/TopTransfer.lean",
+    "name": "Research.CT03Judge.LicW.P"
+   },
+   "digest": "21059c4f43582fe1fbd3cfc661a6b34e",
+   "kind": "definition",
+   "size": 26,
+   "survivor": {
+    "file": "Cascade:NATIVE/LEAN/Form/OpenGlue.lean",
+    "name": "Form.Pres.Open.Isolated.R"
+   },
+   "why": "another name, small or a closed example value"
+  },
+  {
+   "copy": {
+    "file": "CascadeMemory/Successor/COMMISSIONS/B3-A01/degrees/CriticProbe.lean",
+    "name": "CriticProbe.A0"
+   },
+   "digest": "2232478791958860c613659079cb0f5e",
+   "kind": "definition",
+   "size": 14,
+   "survivor": {
+    "file": "CascadeMemory/Successor/COMMISSIONS/B3-A01/degrees/Attribution.lean",
+    "name": "CascadeResearch.Degrees.noAtoms"
+   },
+   "why": "another name, small or a closed example value"
+  },
+  {
+   "copy": {
+    "file": "CascadeMemory/Successor/COMMISSIONS/CE-02/preserved/critic-placement/Critic/Placement.lean",
+    "name": "CriticPlacement.Anone"
+   },
+   "digest": "2232478791958860c613659079cb0f5e",
+   "kind": "definition",
+   "size": 14,
+   "survivor": {
+    "file": "CascadeMemory/Successor/COMMISSIONS/B3-A01/degrees/Attribution.lean",
+    "name": "CascadeResearch.Degrees.noAtoms"
+   },
+   "why": "another name, small or a closed example value"
+  },
+  {
+   "copy": {
+    "file": "CascadeMemory/Successor/COMMISSIONS/CE-02/preserved/lex-trial-bearer/LexTrial/VaryingPlacement.lean",
+    "name": "LexTrial.Aout"
+   },
+   "digest": "2232478791958860c613659079cb0f5e",
+   "kind": "definition",
+   "size": 14,
+   "survivor": {
+    "file": "CascadeMemory/Successor/COMMISSIONS/B3-A01/degrees/Attribution.lean",
+    "name": "CascadeResearch.Degrees.noAtoms"
+   },
+   "why": "another name, small or a closed example value"
+  },
+  {
+   "copy": {
+    "file": "CascadeMemory/Successor/Research/A005/Transfer.lean",
+    "name": "A005.Transfer.Witness.A2"
+   },
+   "digest": "2232478791958860c613659079cb0f5e",
+   "kind": "definition",
+   "size": 14,
+   "survivor": {
+    "file": "CascadeMemory/Successor/COMMISSIONS/B3-A01/degrees/Attribution.lean",
+    "name": "CascadeResearch.Degrees.noAtoms"
+   },
+   "why": "another name, small or a closed example value"
+  },
+  {
+   "copy": {
+    "file": "CascadeMemory/Successor/COMMISSIONS/B3-A08/organized/CriticProbe.lean",
+    "name": "B3A08.Critic.Infinite.Cfg"
+   },
+   "digest": "258f1fdf257628f039d55f8705e684f1",
+   "kind": "abbrev",
+   "size": 1,
+   "survivor": {
+    "file": "CascadeMemory/Successor/Research/B048/RunGrouping.lean",
+    "name": "B048.RunGrouping.History"
+   },
+   "why": "another name, small or a closed example value"
+  },
+  {
+   "copy": {
+    "file": "CascadeMemory/Successor/B050/Closure.lean",
+    "name": "B050.Closure.DrawerInstance.search_not_closed_W_via_bridge"
+   },
+   "digest": "28281c1c0017e5d51cdbb09331bab14e",
+   "kind": "theorem",
+   "size": 7,
+   "survivor": {
+    "file": "CascadeMemory/Successor/B050/Closure.lean",
+    "name": "B050.Closure.DrawerInstance.search_not_closed_W"
+   },
+   "why": "another name, small or a closed example value"
+  },
+  {
+   "copy": {
+    "file": "CascadeMemory/Successor/RECOVERIES/gen9-recovery/lean/Gen9Recovery/Correspondences.lean",
+    "name": "Gen9Recovery.E.Fex"
+   },
+   "digest": "29b09dafb5ff819badd5a5917bd9030f",
+   "kind": "definition",
+   "size": 5,
+   "survivor": {
+    "file": "CascadeMemory/Successor/Research/B048/OrderedCuts.lean",
+    "name": "Research.B048.OrderedCuts.Witness.A"
+   },
+   "why": "another name, small or a closed example value"
+  },
+  {
+   "copy": {
+    "file": "CascadeMemory/Successor/RECOVERIES/gen9-recovery/lean/Gen9Recovery/Correspondences.lean",
+    "name": "Gen9Recovery.E.qex"
+   },
+   "digest": "29b09dafb5ff819badd5a5917bd9030f",
+   "kind": "definition",
+   "size": 5,
+   "survivor": {
+    "file": "CascadeMemory/Successor/Research/B048/OrderedCuts.lean",
+    "name": "Research.B048.OrderedCuts.Witness.A"
+   },
+   "why": "another name, small or a closed example value"
+  },
+  {
+   "copy": {
+    "file": "CascadeMemory/Successor/Research/A004/ElementField.lean",
+    "name": "Organization.ElementField.Indispensable.R\u2081"
+   },
+   "digest": "29b09dafb5ff819badd5a5917bd9030f",
+   "kind": "definition",
+   "size": 5,
+   "survivor": {
+    "file": "CascadeMemory/Successor/Research/B048/OrderedCuts.lean",
+    "name": "Research.B048.OrderedCuts.Witness.A"
+   },
+   "why": "another name, small or a closed example value"
+  },
+  {
+   "copy": {
+    "file": "CascadeMemory/Successor/Research/A004/ElementField.lean",
+    "name": "Organization.ElementField.Indispensable.R\u2082"
+   },
+   "digest": "29b09dafb5ff819badd5a5917bd9030f",
+   "kind": "definition",
+   "size": 5,
+   "survivor": {
+    "file": "CascadeMemory/Successor/Research/B048/OrderedCuts.lean",
+    "name": "Research.B048.OrderedCuts.Witness.A"
+   },
+   "why": "another name, small or a closed example value"
+  },
+  {
+   "copy": {
+    "file": "CascadeMemory/Successor/Research/B020/BoundaryEdits.lean",
+    "name": "B020.ReplaceExample.\u03c6"
+   },
+   "digest": "29b09dafb5ff819badd5a5917bd9030f",
+   "kind": "definition",
+   "size": 5,
+   "survivor": {
+    "file": "CascadeMemory/Successor/Research/B048/OrderedCuts.lean",
+    "name": "Research.B048.OrderedCuts.Witness.A"
+   },
+   "why": "another name, small or a closed example value"
+  },
+  {
+   "copy": {
+    "file": "CascadeMemory/Successor/Research/Discrimination/Modalities.lean",
+    "name": "B028.Discrimination.ModalityWitness.chg"
+   },
+   "digest": "29b09dafb5ff819badd5a5917bd9030f",
+   "kind": "definition",
+   "size": 5,
+   "survivor": {
+    "file": "CascadeMemory/Successor/Research/B048/OrderedCuts.lean",
+    "name": "Research.B048.OrderedCuts.Witness.A"
+   },
+   "why": "another name, small or a closed example value"
+  },
+  {
+   "copy": {
+    "file": "CascadeMemory/Successor/COMMISSIONS/B3-A13/state/Openings.lean",
+    "name": "B3A13.Replacement.TwoRoles.shared"
+   },
+   "digest": "2a9ea608a04f3e81e351a9ab4cc3a481",
+   "kind": "definition",
+   "size": 18,
+   "survivor": {
+    "file": "CascadeMemory/Successor/Research/ReplacementTargetTrace.lean",
+    "name": "B029.TargetTrace.Witness.\u03c4"
+   },
+   "why": "another name, small or a closed example value"
+  },
+  {
+   "copy": {
+    "file": "CascadeMemory/Successor/Research/RR13/ScopeBridgeExamples.lean",
+    "name": "RR13.ScopeBridge.Examples.tW"
+   },
+   "digest": "2d4ce10d060a28e04c0e9cac8c164f53",
+   "kind": "definition",
+   "size": 7,
+   "survivor": {
+    "file": "CascadeMemory/Successor/Research/RR13/ScopeBridgeExamples.lean",
+    "name": "RR13.ScopeBridge.Examples.tE"
+   },
+   "why": "another name, small or a closed example value"
+  },
+  {
+   "copy": {
+    "file": "CascadeMemory/Successor/COMMISSIONS/CE-02/preserved/formal-placed-exists/Research/PlacedExists.lean",
+    "name": "PlacedExists.q0"
+   },
+   "digest": "2e4f34ce3a30b859ef1c2512a4d5be8d",
+   "kind": "definition",
+   "size": 7,
+   "survivor": {
+    "file": "Cascade:NATIVE/LEAN/Cascade/Answer/Examples.lean",
+    "name": "Cascade.Answer.Examples.qExists0"
+   },
+   "why": "another name, small or a closed example value"
+  },
+  {
+   "copy": {
+    "file": "CascadeMemory/Successor/Critic/B1A01Critic.lean",
+    "name": "Critic.B1A01.qEx0"
+   },
+   "digest": "2e4f34ce3a30b859ef1c2512a4d5be8d",
+   "kind": "definition",
+   "size": 7,
+   "survivor": {
+    "file": "Cascade:NATIVE/LEAN/Cascade/Answer/Examples.lean",
+    "name": "Cascade.Answer.Examples.qExists0"
+   },
+   "why": "another name, small or a closed example value"
+  },
+  {
+   "copy": {
+    "file": "CascadeMemory/Successor/Critic/B1A01Critic.lean",
+    "name": "Critic.B1A01.adm0"
+   },
+   "digest": "30d51d9f1139d5bc5eefa0b620f88408",
+   "kind": "theorem",
+   "size": 4,
+   "survivor": {
+    "file": "CascadeMemory/Successor/B1A01/Refusal.lean",
+    "name": "B1A01.Refusal.adm_I0"
+   },
+   "why": "another name, small or a closed example value"
+  },
+  {
+   "copy": {
+    "file": "CascadeMemory/Successor/Research/B007/EditTargets.lean",
+    "name": "B007.EditTargets.Valves.hN"
+   },
+   "digest": "335ff0c848adf77ca4c384216017f655",
+   "kind": "definition",
+   "size": 34,
+   "survivor": {
+    "file": "CascadeMemory/Successor/Research/B007/EditTargets.lean",
+    "name": "B007.EditTargets.Valves.hL"
+   },
+   "why": "another name, small or a closed example value"
+  },
+  {
+   "copy": {
+    "file": "CascadeMemory/Successor/RECOVERIES/RelevancePilot/CompareRoutes.lean",
+    "name": "RelevancePilot.pk"
+   },
+   "digest": "362b02081af55d7f2953d559dd701aea",
+   "kind": "definition",
+   "size": 32,
+   "survivor": {
+    "file": "Cascade:NATIVE/LEAN/Organization/Redescription.lean",
+    "name": "Organization.Redescription.Pc"
+   },
+   "why": "another name, small or a closed example value"
+  },
+  {
+   "copy": {
+    "file": "CascadeMemory/Successor/Research/HiddenRouteCapExamples.lean",
+    "name": "HiddenRoute.Exact.Examples.ge"
+   },
+   "digest": "397fb97be9918b2bc3569060050cd7b2",
+   "kind": "definition",
+   "size": 7,
+   "survivor": {
+    "file": "Cascade:NATIVE/LEAN/Cascade/Examples/Standin.lean",
+    "name": "Cascade.Examples.Standin.ed"
+   },
+   "why": "another name, small or a closed example value"
+  },
+  {
+   "copy": {
+    "file": "CascadeMemory/Successor/Research/B006/ObstructionCatalogue.lean",
+    "name": "B006.ObstructionCatalogue.Unbounded.R"
+   },
+   "digest": "3b34fd5f84e279dc3ee0cda323314888",
+   "kind": "definition",
+   "size": 8,
+   "survivor": {
+    "file": "Cascade:NATIVE/LEAN/Cascade/Support.lean",
+    "name": "Cascade.Support.Infinite.prem"
+   },
+   "why": "another name, small or a closed example value"
+  },
+  {
+   "copy": {
+    "file": "CascadeMemory/Successor/Research/B004/PartitionDecomposition.lean",
+    "name": "B004.PartitionDecomposition.isIssue_finIssue"
+   },
+   "digest": "408361541fe2988da3823e6a32356e21",
+   "kind": "theorem",
+   "size": 2,
+   "survivor": {
+    "file": "CascadeMemory/Successor/Research/B005/RestrictionFutures.lean",
+    "name": "B005.RestrictionFutures.isIssue_finSets"
+   },
+   "why": "another name, small or a closed example value"
+  },
+  {
+   "copy": {
+    "file": "CascadeMemory/Successor/Research/B006/Grounds.lean",
+    "name": "B006.Grounds.LabelLoss.Prem"
+   },
+   "digest": "43b4858fa4fbd578ead301d724cf7336",
+   "kind": "inductive",
+   "size": 0,
+   "survivor": {
+    "file": "CascadeMemory/Successor/Research/EntryLedger.lean",
+    "name": "EntryLedger.Cl"
+   },
+   "why": "another name, small or a closed example value"
+  },
+  {
+   "copy": {
+    "file": "CascadeMemory/Successor/Research/B046/Additivity.lean",
+    "name": "CascadeResearch.Additivity.Photo"
+   },
+   "digest": "43b4858fa4fbd578ead301d724cf7336",
+   "kind": "inductive",
+   "size": 0,
+   "survivor": {
+    "file": "CascadeMemory/Successor/Research/EntryLedger.lean",
+    "name": "EntryLedger.Cl"
+   },
+   "why": "another name, small or a closed example value"
+  },
+  {
+   "copy": {
+    "file": "CascadeMemory/Successor/COMMISSIONS/B3-A13/state/ComponentTracing.lean",
+    "name": "B3A13.ComponentTracing.cv"
+   },
+   "digest": "4c4f20ce82683a2eab81d30b7b261faf",
+   "kind": "definition",
+   "size": 17,
+   "survivor": {
+    "file": "CascadeMemory/Successor/Research/B026/AnswerPreservation.lean",
+    "name": "Research.B026.AnswerPreservation.Rect.r"
+   },
+   "why": "another name, small or a closed example value"
+  },
+  {
+   "copy": {
+    "file": "CascadeMemory/Successor/COMMISSIONS/B3-A13/state/Openings.lean",
+    "name": "B3A13.Views.coord"
+   },
+   "digest": "4c4f20ce82683a2eab81d30b7b261faf",
+   "kind": "definition",
+   "size": 17,
+   "survivor": {
+    "file": "CascadeMemory/Successor/Research/B026/AnswerPreservation.lean",
+    "name": "Research.B026.AnswerPreservation.Rect.r"
+   },
+   "why": "another name, small or a closed example value"
+  },
+  {
+   "copy": {
+    "file": "CascadeMemory/Successor/Research/B026/AnswerPreservation.lean",
+    "name": "Research.B026.AnswerPreservation.Rect.w"
+   },
+   "digest": "4c4f20ce82683a2eab81d30b7b261faf",
+   "kind": "definition",
+   "size": 17,
+   "survivor": {
+    "file": "CascadeMemory/Successor/Research/B026/AnswerPreservation.lean",
+    "name": "Research.B026.AnswerPreservation.Rect.r"
+   },
+   "why": "another name, small or a closed example value"
+  },
+  {
+   "copy": {
+    "file": "CascadeMemory/Successor/COMMISSIONS/B3-A07/attribution/Correspondence.lean",
+    "name": "CascadeResearch.A07.Kernel"
+   },
+   "digest": "4f90e3e6886539ea08e0903d814cdedb",
+   "kind": "definition",
+   "size": 17,
+   "survivor": {
+    "file": "Cascade:NATIVE/LEAN/Cascade/Relational.lean",
+    "name": "Cascade.Relational.ker"
+   },
+   "why": "another name, small or a closed example value"
+  },
+  {
+   "copy": {
+    "file": "CascadeMemory/Successor/A009/Settle.lean",
+    "name": "A009.Settle.Gap.R"
+   },
+   "digest": "54b32671dfa17a9bd2a6f09e44bfc1c1",
+   "kind": "definition",
+   "size": 17,
+   "survivor": {
+    "file": "CascadeMemory/Successor/Research/B004/OverlapResolution.lean",
+    "name": "B004.OverlapResolution.Idg"
+   },
+   "why": "another name, small or a closed example value"
+  },
+  {
+   "copy": {
+    "file": "CascadeMemory/Successor/B050/AnchoredAdversary.lean",
+    "name": "B050.Remedy.Gap.R"
+   },
+   "digest": "54b32671dfa17a9bd2a6f09e44bfc1c1",
+   "kind": "definition",
+   "size": 17,
+   "survivor": {
+    "file": "CascadeMemory/Successor/Research/B004/OverlapResolution.lean",
+    "name": "B004.OverlapResolution.Idg"
+   },
+   "why": "another name, small or a closed example value"
+  },
+  {
+   "copy": {
+    "file": "CascadeMemory/Successor/Research/A009/Settle.lean",
+    "name": "A009.Settle.Gap.R"
+   },
+   "digest": "54b32671dfa17a9bd2a6f09e44bfc1c1",
+   "kind": "definition",
+   "size": 17,
+   "survivor": {
+    "file": "CascadeMemory/Successor/Research/B004/OverlapResolution.lean",
+    "name": "B004.OverlapResolution.Idg"
+   },
+   "why": "another name, small or a closed example value"
+  },
+  {
+   "copy": {
+    "file": "CascadeMemory/Successor/Research/A009Copy/Settle.lean",
+    "name": "A009.Settle.Gap.R"
+   },
+   "digest": "54b32671dfa17a9bd2a6f09e44bfc1c1",
+   "kind": "definition",
+   "size": 17,
+   "survivor": {
+    "file": "CascadeMemory/Successor/Research/B004/OverlapResolution.lean",
+    "name": "B004.OverlapResolution.Idg"
+   },
+   "why": "another name, small or a closed example value"
+  },
+  {
+   "copy": {
+    "file": "CascadeMemory/Successor/Research/B002/CutTree.lean",
+    "name": "Research.B002.Example.vals"
+   },
+   "digest": "54f674c15c8463f049997990e95da42a",
+   "kind": "definition",
+   "size": 19,
+   "survivor": {
+    "file": "CascadeMemory/Successor/Research/B048/RunGrouping.lean",
+    "name": "B048.RunGrouping.offsets"
+   },
+   "why": "another name, small or a closed example value"
+  },
+  {
+   "copy": {
+    "file": "CascadeMemory/Successor/Research/SixStateReplacement.lean",
+    "name": "SixStateReplacement.tests"
+   },
+   "digest": "54f674c15c8463f049997990e95da42a",
+   "kind": "definition",
+   "size": 19,
+   "survivor": {
+    "file": "CascadeMemory/Successor/Research/B048/RunGrouping.lean",
+    "name": "B048.RunGrouping.offsets"
+   },
+   "why": "another name, small or a closed example value"
+  },
+  {
+   "copy": {
+    "file": "CascadeMemory/Successor/Research/B048/ReturnGradesExamples.lean",
+    "name": "Research.B048.UnavoidableCuts.Examples.v3"
+   },
+   "digest": "55762d759e4e1ba1b5c4c116884bf7b0",
+   "kind": "definition",
+   "size": 9,
+   "survivor": {
+    "file": "CascadeMemory/Successor/Research/B048/ReturnGradesExamples.lean",
+    "name": "Research.B048.UnavoidableCuts.Examples.v1"
+   },
+   "why": "another name, small or a closed example value"
+  },
+  {
+   "copy": {
+    "file": "CascadeMemory/Successor/Research/B026/AnswerPreservation.lean",
+    "name": "Research.B026.AnswerPreservation.Diag.A"
+   },
+   "digest": "5611e0298432a70e89072c915e602a94",
+   "kind": "definition",
+   "size": 23,
+   "survivor": {
+    "file": "CascadeMemory/Successor/Research/Organized/LocalHull.lean",
+    "name": "RR18.LocalHull.Example.D"
+   },
+   "why": "another name, small or a closed example value"
+  },
+  {
+   "copy": {
+    "file": "CascadeMemory/Successor/Research/B048/BlockReturns.lean",
+    "name": "Research.B048.BlockReturns.Witness2.sA3"
+   },
+   "digest": "58675281c90d64af8ae37ca57672036b",
+   "kind": "definition",
+   "size": 19,
+   "survivor": {
+    "file": "CascadeMemory/Successor/Research/B048/BlockReturns.lean",
+    "name": "Research.B048.BlockReturns.Witness2.sA"
+   },
+   "why": "another name, small or a closed example value"
+  },
+  {
+   "copy": {
+    "file": "CascadeMemory/Successor/Research/B048/BlockReturns.lean",
+    "name": "Research.B048.BlockReturns.Witness2.sB3"
+   },
+   "digest": "58675281c90d64af8ae37ca57672036b",
+   "kind": "definition",
+   "size": 19,
+   "survivor": {
+    "file": "CascadeMemory/Successor/Research/B048/BlockReturns.lean",
+    "name": "Research.B048.BlockReturns.Witness2.sA"
+   },
+   "why": "another name, small or a closed example value"
+  },
+  {
+   "copy": {
+    "file": "CascadeMemory/Successor/COMMISSIONS/B3-A13/state/PresentSufficiencyProbeRR17.lean",
+    "name": "B3A13.Change.fromFalse"
+   },
+   "digest": "59bfc70118a6d8a2ea2d8c4398b35d7f",
+   "kind": "definition",
+   "size": 7,
+   "survivor": {
+    "file": "CascadeMemory/Successor/Research/A008/Partner.lean",
+    "name": "Research.A008.Partner.Nisol"
+   },
+   "why": "another name, small or a closed example value"
+  },
+  {
+   "copy": {
+    "file": "CascadeMemory/Successor/COMMISSIONS/B3-A10/histories/Temporal.lean",
+    "name": "CascadeResearch.Temporal.Response"
+   },
+   "digest": "5bc2d51243efca4403efc96aa4346be8",
+   "kind": "abbrev",
+   "size": 1,
+   "survivor": {
+    "file": "CascadeMemory/Successor/B050/Drawer.lean",
+    "name": "B050.Drawer.Case"
+   },
+   "why": "another name, small or a closed example value"
+  },
+  {
+   "copy": {
+    "file": "CascadeMemory/Successor/RECOVERIES/RR-04/FixedGraph.lean",
+    "name": "IntegratedRecovery.FixedGraph.G"
+   },
+   "digest": "5da7db4a7924c9d1a0b371f362cfbd3e",
+   "kind": "definition",
+   "size": 30,
+   "survivor": {
+    "file": "CascadeMemory/Successor/RECOVERIES/RelevancePilot/HistoricalCounting.lean",
+    "name": "BookIIR.Gr"
+   },
+   "why": "another name, small or a closed example value"
+  },
+  {
+   "copy": {
+    "file": "CascadeMemory/Successor/Research/EditCausation.lean",
+    "name": "EditCausation.Separating.updatedCause_X'"
+   },
+   "digest": "604cb8f2a386c8b45f840f6b5f72d5b1",
+   "kind": "theorem",
+   "size": 8,
+   "survivor": {
+    "file": "CascadeMemory/Successor/Research/EditCausation.lean",
+    "name": "EditCausation.Separating.updatedCause_X"
+   },
+   "why": "another name, small or a closed example value"
+  },
+  {
+   "copy": {
+    "file": "CascadeMemory/Successor/Research/Inquiry/PastRecovery.lean",
+    "name": "RR18.PastRecovery.Erase.f"
+   },
+   "digest": "646390b584f5cb349a2bea97bf34d34b",
+   "kind": "definition",
+   "size": 13,
+   "survivor": {
+    "file": "CascadeMemory/Successor/Research/GapCodes/PairCode.lean",
+    "name": "CascadeResearch.B015.GapCode.withdrawRbar"
+   },
+   "why": "another name, small or a closed example value"
+  },
+  {
+   "copy": {
+    "file": "CascadeMemory/Successor/Research/B030/Critic/BooleanTriangleCensus.lean",
+    "name": "Research.B030.CriticCensus.Mat"
+   },
+   "digest": "649345effdc68553b90dee3dd0d82e52",
+   "kind": "abbrev",
+   "size": 1,
+   "survivor": {
+    "file": "Cascade:NATIVE/LEAN/Ops/Bitmap.lean",
+    "name": "Ops.BM"
+   },
+   "why": "another name, small or a closed example value"
+  },
+  {
+   "copy": {
+    "file": "CascadeMemory/Successor/Critic/B1A01Critic.lean",
+    "name": "Critic.B1A01.qD"
+   },
+   "digest": "6751585ab0a5adf0b51d2b60a748db55",
+   "kind": "definition",
+   "size": 8,
+   "survivor": {
+    "file": "Cascade:NATIVE/LEAN/Cascade/Relations.lean",
+    "name": "Cascade.qDen"
+   },
+   "why": "another name, small or a closed example value"
+  },
+  {
+   "copy": {
+    "file": "CascadeMemory/Successor/COMMISSIONS/B3-A09/inquiry/Observers.lean",
+    "name": "B3A09.Observers.Csh"
+   },
+   "digest": "6d0ce53faad82dcbcc30831b08786650",
+   "kind": "definition",
+   "size": 65,
+   "survivor": {
+    "file": "CascadeMemory/Successor/COMMISSIONS/B3-A06/observability/Linear.lean",
+    "name": "B3A06.Linear.C1"
+   },
+   "why": "another name, small or a closed example value"
+  },
+  {
+   "copy": {
+    "file": "CascadeMemory/Successor/B1A01/Refusal.lean",
+    "name": "B1A01.Refusal.I0"
+   },
+   "digest": "7001ffcee33a6c94235a742f3e55b89c",
+   "kind": "definition",
+   "size": 31,
+   "survivor": {
+    "file": "Cascade:NATIVE/LEAN/Cascade/Examples/Supplied.lean",
+    "name": "Cascade.Examples.Supplied.Ione"
+   },
+   "why": "another name, small or a closed example value"
+  },
+  {
+   "copy": {
+    "file": "CascadeMemory/Successor/Critic/B1A01Critic.lean",
+    "name": "Critic.B1A01.I0"
+   },
+   "digest": "7001ffcee33a6c94235a742f3e55b89c",
+   "kind": "definition",
+   "size": 31,
+   "survivor": {
+    "file": "Cascade:NATIVE/LEAN/Cascade/Examples/Supplied.lean",
+    "name": "Cascade.Examples.Supplied.Ione"
+   },
+   "why": "another name, small or a closed example value"
+  },
+  {
+   "copy": {
+    "file": "CascadeMemory/Successor/Research/B027/HistoryRecords.lean",
+    "name": "B027.HistoryRecords.Ex8.E\u2081cross"
+   },
+   "digest": "70756f196b38078d787e2fe0e5e383bc",
+   "kind": "definition",
+   "size": 23,
+   "survivor": {
+    "file": "CascadeMemory/Successor/Research/B027/HistoryRecords.lean",
+    "name": "B027.HistoryRecords.Ex5.Hcross"
+   },
+   "why": "another name, small or a closed example value"
+  },
+  {
+   "copy": {
+    "file": "CascadeMemory/Successor/Research/B020/BoundaryEdits.lean",
+    "name": "B020.ReplaceExample.Rest"
+   },
+   "digest": "70cec1c01d5c74677345d10b7e3f6e9f",
+   "kind": "definition",
+   "size": 2,
+   "survivor": {
+    "file": "CascadeMemory/Successor/Research/B027/HistoryRecords.lean",
+    "name": "B027.HistoryRecords.Ex10.H\u2082"
+   },
+   "why": "another name, small or a closed example value"
+  },
+  {
+   "copy": {
+    "file": "CascadeMemory/Successor/Research/B048/TwoPartReturn.lean",
+    "name": "B048.TwoPart.Ev"
+   },
+   "digest": "7306673381e03ba4d7ffdd2003cbc6be",
+   "kind": "inductive",
+   "size": 0,
+   "survivor": {
+    "file": "CascadeMemory/Successor/Research/B048/ReturnGradesExamples.lean",
+    "name": "Research.B048.UnavoidableCuts.Examples.Ltr"
+   },
+   "why": "another name, small or a closed example value"
+  },
+  {
+   "copy": {
+    "file": "CascadeMemory/Successor/Research/Representatives/Pooling.lean",
+    "name": "Cascade.Research.Representatives.Pooling.Through.Ein"
+   },
+   "digest": "740f350a9e5c61b8fc67f720461f0521",
+   "kind": "definition",
+   "size": 14,
+   "survivor": {
+    "file": "Cascade:NATIVE/LEAN/Organization/Lift.lean",
+    "name": "Organization.Lift.HarelEdge.R\u2083"
+   },
+   "why": "another name, small or a closed example value"
+  },
+  {
+   "copy": {
+    "file": "CascadeMemory/Successor/Research/B022/Wholes.lean",
+    "name": "CascadeResearch.Wholes.C"
+   },
+   "digest": "744ecc9bc04e0fc6e2249b331b62215b",
+   "kind": "definition",
+   "size": 18,
+   "survivor": {
+    "file": "Cascade:NATIVE/LEAN/Organization/Incidence.lean",
+    "name": "Organization.Incidence.fib"
+   },
+   "why": "another name, small or a closed example value"
+  },
+  {
+   "copy": {
+    "file": "CascadeMemory/Successor/Research/B006/Grounds.lean",
+    "name": "B006.Grounds.Rnone"
+   },
+   "digest": "7597d55a149c7d37d122148350e87c16",
+   "kind": "definition",
+   "size": 4,
+   "survivor": {
+    "file": "Cascade:NATIVE/LEAN/Organization/Language/Incidence.lean",
+    "name": "Organization.Language.EmptyWhole.J"
+   },
+   "why": "another name, small or a closed example value"
+  },
+  {
+   "copy": {
+    "file": "CascadeMemory/Successor/Research/B046/Additivity.lean",
+    "name": "CascadeResearch.Additivity.CX"
+   },
+   "digest": "775d823943db07253f08dc87b7a7fdca",
+   "kind": "definition",
+   "size": 14,
+   "survivor": {
+    "file": "CascadeMemory/Successor/Research/B027/HistoryRecords.lean",
+    "name": "B027.HistoryRecords.Ex5.B"
+   },
+   "why": "another name, small or a closed example value"
+  },
+  {
+   "copy": {
+    "file": "CascadeMemory/Successor/B1A01/Refusal.lean",
+    "name": "B1A01.Refusal.W0"
+   },
+   "digest": "795330e05f48f42775cb8f494351b183",
+   "kind": "definition",
+   "size": 25,
+   "survivor": {
+    "file": "Cascade:NATIVE/LEAN/Cascade/Invariance.lean",
+    "name": "Cascade.wR0"
+   },
+   "why": "another name, small or a closed example value"
+  },
+  {
+   "copy": {
+    "file": "CascadeMemory/Successor/Critic/B1A01Critic.lean",
+    "name": "Critic.B1A01.W0"
+   },
+   "digest": "795330e05f48f42775cb8f494351b183",
+   "kind": "definition",
+   "size": 25,
+   "survivor": {
+    "file": "Cascade:NATIVE/LEAN/Cascade/Invariance.lean",
+    "name": "Cascade.wR0"
+   },
+   "why": "another name, small or a closed example value"
+  },
+  {
+   "copy": {
+    "file": "CascadeMemory/Successor/Research/A005/CountConnect/FollowUp.lean",
+    "name": "A005.CountConnect.Inst.Xor.W1"
+   },
+   "digest": "795330e05f48f42775cb8f494351b183",
+   "kind": "definition",
+   "size": 25,
+   "survivor": {
+    "file": "Cascade:NATIVE/LEAN/Cascade/Invariance.lean",
+    "name": "Cascade.wR0"
+   },
+   "why": "another name, small or a closed example value"
+  },
+  {
+   "copy": {
+    "file": "CascadeMemory/Successor/RECOVERIES/RR-09/Rival.lean",
+    "name": "ThirdAssemblyRecovery.Pattern"
+   },
+   "digest": "7970223f97ce79d7bf9f051bc44bc47a",
+   "kind": "abbrev",
+   "size": 3,
+   "survivor": {
+    "file": "CascadeMemory/Successor/Research/SixStateReplacement.lean",
+    "name": "SixStateReplacement.Cell"
+   },
+   "why": "another name, small or a closed example value"
+  },
+  {
+   "copy": {
+    "file": "CascadeMemory/Successor/Research/Discrimination/Modalities.lean",
+    "name": "B028.Discrimination.ModalityWitness.instDecidablePredBoolChg"
+   },
+   "digest": "7b8ad4a5b35a8dd5bfb3bf2be81c56cf",
+   "kind": "instance",
+   "size": 4,
+   "survivor": {
+    "file": "CascadeMemory/Successor/Research/B048/OrderedCuts.lean",
+    "name": "Research.B048.OrderedCuts.Witness.instDecidablePredBoolA"
+   },
+   "why": "another name, small or a closed example value"
+  },
+  {
+   "copy": {
+    "file": "CascadeMemory/Successor/RECOVERIES/RR-11/ScopeCollision.lean",
+    "name": "VersionNRecovery.ScopeCollision.arity"
+   },
+   "digest": "7b957dabec69b474960f8854df2c99fc",
+   "kind": "definition",
+   "size": 11,
+   "survivor": {
+    "file": "Cascade:NATIVE/LEAN/Cascade/Answer/Examples.lean",
+    "name": "Cascade.Answer.Examples.relAr"
+   },
+   "why": "another name, small or a closed example value"
+  },
+  {
+   "copy": {
+    "file": "CascadeMemory/Successor/Research/B012/ScopeCollisionR8.lean",
+    "name": "B012.ScopeCollisionR8.arity"
+   },
+   "digest": "7b957dabec69b474960f8854df2c99fc",
+   "kind": "definition",
+   "size": 11,
+   "survivor": {
+    "file": "Cascade:NATIVE/LEAN/Cascade/Answer/Examples.lean",
+    "name": "Cascade.Answer.Examples.relAr"
+   },
+   "why": "another name, small or a closed example value"
+  },
+  {
+   "copy": {
+    "file": "CascadeMemory/Successor/Research/RR13/ScopeBridgeExamples.lean",
+    "name": "RR13.ScopeBridge.Examples.ar"
+   },
+   "digest": "7b957dabec69b474960f8854df2c99fc",
+   "kind": "definition",
+   "size": 11,
+   "survivor": {
+    "file": "Cascade:NATIVE/LEAN/Cascade/Answer/Examples.lean",
+    "name": "Cascade.Answer.Examples.relAr"
+   },
+   "why": "another name, small or a closed example value"
+  },
+  {
+   "copy": {
+    "file": "CascadeMemory/Successor/Research/DutyDivision.lean",
+    "name": "B055.DutyDivision.Ewd"
+   },
+   "digest": "7c5a0b5edc447fa3e9400de33eef785b",
+   "kind": "definition",
+   "size": 19,
+   "survivor": {
+    "file": "CascadeMemory/Successor/Research/DutyDivision.lean",
+    "name": "B055.DutyDivision.Eunk"
+   },
+   "why": "another name, small or a closed example value"
+  },
+  {
+   "copy": {
+    "file": "CascadeMemory/Successor/Research/B1A06F1/SuppliedNotAnalysed.lean",
+    "name": "B1A06F1.Supplied.T"
+   },
+   "digest": "7dd057a09a91d870af861203e16fefe1",
+   "kind": "definition",
+   "size": 20,
+   "survivor": {
+    "file": "Cascade:NATIVE/LEAN/Cascade/Examples/Supplied.lean",
+    "name": "Cascade.Examples.Supplied.Tqual"
+   },
+   "why": "another name, small or a closed example value"
+  },
+  {
+   "copy": {
+    "file": "CascadeMemory/Successor/Research/OperationClassComposition.lean",
+    "name": "Research.OperationClassComposition.SwapWitness.a"
+   },
+   "digest": "7eeaf039bbc9b32907663309cbef8e98",
+   "kind": "definition",
+   "size": 31,
+   "survivor": {
+    "file": "CascadeMemory/Successor/COMMISSIONS/B3-A13/state/Replacement.lean",
+    "name": "B3A13.Replacement.Pump.start"
+   },
+   "why": "another name, small or a closed example value"
+  },
+  {
+   "copy": {
+    "file": "CascadeMemory/Successor/Research/B007/ReferentMore.lean",
+    "name": "B007.Referent.Three.V"
+   },
+   "digest": "829fb1c89a9f8a1ca5bb7d05c10c6419",
+   "kind": "inductive",
+   "size": 0,
+   "survivor": {
+    "file": "CascadeMemory/Successor/Research/CoherentIdentification.lean",
+    "name": "CoherentIdentification.Triangle.Desc"
+   },
+   "why": "another name, small or a closed example value"
+  },
+  {
+   "copy": {
+    "file": "CascadeMemory/Successor/Research/DestructiveTestSettling.lean",
+    "name": "DestructiveTestSettling.Test"
+   },
+   "digest": "829fb1c89a9f8a1ca5bb7d05c10c6419",
+   "kind": "inductive",
+   "size": 0,
+   "survivor": {
+    "file": "CascadeMemory/Successor/Research/CoherentIdentification.lean",
+    "name": "CoherentIdentification.Triangle.Desc"
+   },
+   "why": "another name, small or a closed example value"
+  },
+  {
+   "copy": {
+    "file": "CascadeMemory/Successor/Research/FaultLog.lean",
+    "name": "FaultLog.Fault"
+   },
+   "digest": "829fb1c89a9f8a1ca5bb7d05c10c6419",
+   "kind": "inductive",
+   "size": 0,
+   "survivor": {
+    "file": "CascadeMemory/Successor/Research/CoherentIdentification.lean",
+    "name": "CoherentIdentification.Triangle.Desc"
+   },
+   "why": "another name, small or a closed example value"
+  },
+  {
+   "copy": {
+    "file": "CascadeMemory/Successor/Research/A004/ElementField.lean",
+    "name": "Organization.ElementField.Indispensable.agrees_with_release"
+   },
+   "digest": "8335f2fff936559e055aaa1339efbe55",
+   "kind": "theorem",
+   "size": 9,
+   "survivor": {
+    "file": "Cascade:NATIVE/LEAN/Organization/Indispensable.lean",
+    "name": "Organization.Indispensable.landing_determined"
+   },
+   "why": "another name, small or a closed example value"
+  },
+  {
+   "copy": {
+    "file": "CascadeMemory/Successor/Research/Critic/DatedDesignationProbe.lean",
+    "name": "B029.CriticDated.Meaning.occ0"
+   },
+   "digest": "843be0c32be3c43f4f09fe9afa155b01",
+   "kind": "definition",
+   "size": 6,
+   "survivor": {
+    "file": "CascadeMemory/Successor/Research/DatedResolution.lean",
+    "name": "B029.DatedResolution.Witness.hOld"
+   },
+   "why": "another name, small or a closed example value"
+  },
+  {
+   "copy": {
+    "file": "CascadeMemory/Successor/Research/A008/Obstruct.lean",
+    "name": "Research.A008.Obstruct.TwoReq.\u03c1"
+   },
+   "digest": "89a47a10d921191e06d1ab8de591b273",
+   "kind": "definition",
+   "size": 2,
+   "survivor": {
+    "file": "CascadeMemory/Successor/Research/B027/HistoryRecords.lean",
+    "name": "B027.HistoryRecords.Ex7.v"
+   },
+   "why": "another name, small or a closed example value"
+  },
+  {
+   "copy": {
+    "file": "CascadeMemory/Successor/Research/B003Critic/Probes.lean",
+    "name": "B003Critic.G1Witness.o"
+   },
+   "digest": "89a47a10d921191e06d1ab8de591b273",
+   "kind": "definition",
+   "size": 2,
+   "survivor": {
+    "file": "CascadeMemory/Successor/Research/B027/HistoryRecords.lean",
+    "name": "B027.HistoryRecords.Ex7.v"
+   },
+   "why": "another name, small or a closed example value"
+  },
+  {
+   "copy": {
+    "file": "CascadeMemory/Successor/Research/B003Critic/Probes.lean",
+    "name": "B003Critic.G2BareWitness.s"
+   },
+   "digest": "89a47a10d921191e06d1ab8de591b273",
+   "kind": "definition",
+   "size": 2,
+   "survivor": {
+    "file": "CascadeMemory/Successor/Research/B027/HistoryRecords.lean",
+    "name": "B027.HistoryRecords.Ex7.v"
+   },
+   "why": "another name, small or a closed example value"
+  },
+  {
+   "copy": {
+    "file": "CascadeMemory/Successor/Research/B027/HistoryRecords.lean",
+    "name": "B027.HistoryRecords.Ex9.w"
+   },
+   "digest": "89a47a10d921191e06d1ab8de591b273",
+   "kind": "definition",
+   "size": 2,
+   "survivor": {
+    "file": "CascadeMemory/Successor/Research/B027/HistoryRecords.lean",
+    "name": "B027.HistoryRecords.Ex7.v"
+   },
+   "why": "another name, small or a closed example value"
+  },
+  {
+   "copy": {
+    "file": "CascadeMemory/Successor/Research/B027/HistoryRecords2.lean",
+    "name": "B027.HistoryRecords.ExA.w"
+   },
+   "digest": "89a47a10d921191e06d1ab8de591b273",
+   "kind": "definition",
+   "size": 2,
+   "survivor": {
+    "file": "CascadeMemory/Successor/Research/B027/HistoryRecords.lean",
+    "name": "B027.HistoryRecords.Ex7.v"
+   },
+   "why": "another name, small or a closed example value"
+  },
+  {
+   "copy": {
+    "file": "CascadeMemory/Successor/Research/TranslatedObservationSaturation.lean",
+    "name": "TranslatedObservation.merge"
+   },
+   "digest": "89a47a10d921191e06d1ab8de591b273",
+   "kind": "definition",
+   "size": 2,
+   "survivor": {
+    "file": "CascadeMemory/Successor/Research/B027/HistoryRecords.lean",
+    "name": "B027.HistoryRecords.Ex7.v"
+   },
+   "why": "another name, small or a closed example value"
+  },
+  {
+   "copy": {
+    "file": "CascadeMemory/Successor/B1A01/TokensRelabel.lean",
+    "name": "B1A01.TokensRelabel.qRef"
+   },
+   "digest": "8ca5cdddf73de11d006faa6540a2cd32",
+   "kind": "definition",
+   "size": 9,
+   "survivor": {
+    "file": "Cascade:NATIVE/LEAN/Cascade/Examples/Inference.lean",
+    "name": "Cascade.Examples.Inference.qc0"
+   },
+   "why": "another name, small or a closed example value"
+  },
+  {
+   "copy": {
+    "file": "CascadeMemory/Successor/Research/WitnessFamilyExtremes.lean",
+    "name": "WitnessExtremes.WithdrawalExample.G"
+   },
+   "digest": "909c73759e35750dca8209bf8ef56943",
+   "kind": "definition",
+   "size": 50,
+   "survivor": {
+    "file": "CascadeMemory/Successor/Research/WitnessFamilyExtremes.lean",
+    "name": "WitnessExtremes.CapExample.G"
+   },
+   "why": "another name, small or a closed example value"
+  },
+  {
+   "copy": {
+    "file": "CascadeMemory/Successor/COMMISSIONS/B3-A03/identity/CriticProbe.lean",
+    "name": "CascadeResearch.IdentityCritic.sAh"
+   },
+   "digest": "9152d534d7310c99d8882e75849ea62c",
+   "kind": "definition",
+   "size": 14,
+   "survivor": {
+    "file": "CascadeMemory/Successor/COMMISSIONS/B3-A03/identity/Hybrid.lean",
+    "name": "CascadeResearch.IdentityHybrid.sA"
+   },
+   "why": "another name, small or a closed example value"
+  },
+  {
+   "copy": {
+    "file": "CascadeMemory/Successor/COMMISSIONS/B3-A13/state/ComponentTracing.lean",
+    "name": "B3A13.ComponentTracing.Gsame"
+   },
+   "digest": "91bd9f710994c3bb07fb756ca391ce75",
+   "kind": "definition",
+   "size": 44,
+   "survivor": {
+    "file": "CascadeMemory/Successor/Research/PartialClassification/Marginals.lean",
+    "name": "PartialClassification.Marginals.Witness.\u0393\u2082"
+   },
+   "why": "another name, small or a closed example value"
+  },
+  {
+   "copy": {
+    "file": "CascadeMemory/Successor/Research/A005/SchemaResidual.lean",
+    "name": "SchemaBridge.ResidualExample.s"
+   },
+   "digest": "9308b0578dd2f19546bcb77358e24f7a",
+   "kind": "abbrev",
+   "size": 6,
+   "survivor": {
+    "file": "CascadeMemory/Successor/Research/B027/HistoryRecords.lean",
+    "name": "B027.HistoryRecords.Ex5.v"
+   },
+   "why": "another name, small or a closed example value"
+  },
+  {
+   "copy": {
+    "file": "CascadeMemory/Successor/COMMISSIONS/B3-A03/identity/CriticProbe.lean",
+    "name": "CascadeResearch.IdentityCritic.idFh"
+   },
+   "digest": "93463645ed61de713b630b310315c60b",
+   "kind": "definition",
+   "size": 4,
+   "survivor": {
+    "file": "CascadeMemory/Successor/COMMISSIONS/B3-A03/identity/Hybrid.lean",
+    "name": "CascadeResearch.IdentityHybrid.idF"
+   },
+   "why": "another name, small or a closed example value"
+  },
+  {
+   "copy": {
+    "file": "CascadeMemory/Successor/COMMISSIONS/B3-A11/synthesis/critic/Critic.lean",
+    "name": "B3A11.Critic.Bypass.bypass_pos"
+   },
+   "digest": "93afbeb460f8e249e14a1b4f5956877f",
+   "kind": "theorem",
+   "size": 7,
+   "survivor": {
+    "file": "CascadeMemory/Successor/COMMISSIONS/B3-A11/synthesis/Interfaces.lean",
+    "name": "B3A11.Interfaces.Example.short_pos"
+   },
+   "why": "another name, small or a closed example value"
+  },
+  {
+   "copy": {
+    "file": "CascadeMemory/Successor/Research/B003/Refinement.lean",
+    "name": "B003.Refinement.XorAxis.o\u2082"
+   },
+   "digest": "94ad04c678ac1eebc158bec3450bfce8",
+   "kind": "definition",
+   "size": 14,
+   "survivor": {
+    "file": "CascadeMemory/Successor/Research/B003/Refinement.lean",
+    "name": "B003.Refinement.XorAxis.q"
+   },
+   "why": "another name, small or a closed example value"
+  },
+  {
+   "copy": {
+    "file": "CascadeMemory/Successor/Research/A004/ElementField.lean",
+    "name": "Organization.ElementField.Indispensable.LicX"
+   },
+   "digest": "95568c825835707e4ac37051e1ff9f67",
+   "kind": "abbrev",
+   "size": 9,
+   "survivor": {
+    "file": "CascadeMemory/Successor/Research/A004/ElementField.lean",
+    "name": "Organization.ElementField.Integrated.LicX"
+   },
+   "why": "another name, small or a closed example value"
+  },
+  {
+   "copy": {
+    "file": "CascadeMemory/Successor/A009/Parity.lean",
+    "name": "A009.Parity.Dependent.\u0393dep"
+   },
+   "digest": "965e6e6cd1366220f659981c0271ab5b",
+   "kind": "definition",
+   "size": 30,
+   "survivor": {
+    "file": "CascadeMemory/Successor/Research/B1B90/Relevance.lean",
+    "name": "B1B90.Relevance.Diag.DD"
+   },
+   "why": "another name, small or a closed example value"
+  },
+  {
+   "copy": {
+    "file": "CascadeMemory/Successor/COMMISSIONS/B3-A13/state/Views.lean",
+    "name": "B3A13.Views.Coupled.S"
+   },
+   "digest": "965e6e6cd1366220f659981c0271ab5b",
+   "kind": "definition",
+   "size": 30,
+   "survivor": {
+    "file": "CascadeMemory/Successor/Research/B1B90/Relevance.lean",
+    "name": "B1B90.Relevance.Diag.DD"
+   },
+   "why": "another name, small or a closed example value"
+  },
+  {
+   "copy": {
+    "file": "CascadeMemory/Successor/Research/B026/AnswerPreservation.lean",
+    "name": "Research.B026.AnswerPreservation.Rect.A"
+   },
+   "digest": "965e6e6cd1366220f659981c0271ab5b",
+   "kind": "definition",
+   "size": 30,
+   "survivor": {
+    "file": "CascadeMemory/Successor/Research/B1B90/Relevance.lean",
+    "name": "B1B90.Relevance.Diag.DD"
+   },
+   "why": "another name, small or a closed example value"
+  },
+  {
+   "copy": {
+    "file": "CascadeMemory/Successor/Research/EntryLedgerHorizon.lean",
+    "name": "EntryLedger.Critic.famT2"
+   },
+   "digest": "97841cb6b597f0a707aa0ab6afee0b18",
+   "kind": "definition",
+   "size": 13,
+   "survivor": {
+    "file": "CascadeMemory/Successor/Research/EntryLedger.lean",
+    "name": "EntryLedger.famS2"
+   },
+   "why": "another name, small or a closed example value"
+  },
+  {
+   "copy": {
+    "file": "CascadeMemory/Successor/Research/B005/RestrictionFutures.lean",
+    "name": "B005.RestrictionFutures.\u0393\u2081"
+   },
+   "digest": "9c3551accf7273546f12cd3f8a36dcfc",
+   "kind": "definition",
+   "size": 23,
+   "survivor": {
+    "file": "CascadeMemory/Successor/Research/B027/HistoryRecords.lean",
+    "name": "B027.HistoryRecords.Ex5.Hpar"
+   },
+   "why": "another name, small or a closed example value"
+  },
+  {
+   "copy": {
+    "file": "CascadeMemory/Successor/Research/B027/HistoryRecords.lean",
+    "name": "B027.HistoryRecords.Ex8.E\u2081par"
+   },
+   "digest": "9c3551accf7273546f12cd3f8a36dcfc",
+   "kind": "definition",
+   "size": 23,
+   "survivor": {
+    "file": "CascadeMemory/Successor/Research/B027/HistoryRecords.lean",
+    "name": "B027.HistoryRecords.Ex5.Hpar"
+   },
+   "why": "another name, small or a closed example value"
+  },
+  {
+   "copy": {
+    "file": "CascadeMemory/Successor/Research/B032/Critic/HullClosureGap.lean",
+    "name": "FutureTests.Critic.agree"
+   },
+   "digest": "9c3551accf7273546f12cd3f8a36dcfc",
+   "kind": "definition",
+   "size": 23,
+   "survivor": {
+    "file": "CascadeMemory/Successor/Research/B027/HistoryRecords.lean",
+    "name": "B027.HistoryRecords.Ex5.Hpar"
+   },
+   "why": "another name, small or a closed example value"
+  },
+  {
+   "copy": {
+    "file": "CascadeMemory/Successor/COMMISSIONS/B3-A01/state/critic/CriticProbe.lean",
+    "name": "Critic.fine_grain_resolves"
+   },
+   "digest": "9df5eb615cb4a5e47c6730b2736ce6fe",
+   "kind": "theorem",
+   "size": 11,
+   "survivor": {
+    "file": "CascadeMemory/Successor/COMMISSIONS/B3-A01/state/StateObservation.lean",
+    "name": "BookIII.Research.StateObservation.Hysteresis.relay_grain_resolves"
+   },
+   "why": "another name, small or a closed example value"
+  },
+  {
+   "copy": {
+    "file": "CascadeMemory/Successor/RECOVERIES/RelevancePilot/HistoricalCounting.lean",
+    "name": "BookIIR.Pr"
+   },
+   "digest": "9f66a9b75779190ccf9c88d6a931f2b4",
+   "kind": "definition",
+   "size": 20,
+   "survivor": {
+    "file": "Cascade:NATIVE/LEAN/Form/Identity.lean",
+    "name": "Form.Pres.OneHolder.P"
+   },
+   "why": "another name, small or a closed example value"
+  },
+  {
+   "copy": {
+    "file": "CascadeMemory/Successor/Research/B027/JointRecordStepExactness.lean",
+    "name": "B027.JointRecordStep.MarkovEx.\u03c8"
+   },
+   "digest": "a08b7f9edd791717058a4f6edf71757f",
+   "kind": "definition",
+   "size": 7,
+   "survivor": {
+    "file": "Cascade:NATIVE/LEAN/Cascade/Support.lean",
+    "name": "Cascade.Support.Synergy.X"
+   },
+   "why": "another name, small or a closed example value"
+  },
+  {
+   "copy": {
+    "file": "CascadeMemory/Successor/Research/B046/FaultUnitScope.lean",
+    "name": "CascadeResearch.Additivity.FaultUnitScope.Cl"
+   },
+   "digest": "a08b7f9edd791717058a4f6edf71757f",
+   "kind": "definition",
+   "size": 7,
+   "survivor": {
+    "file": "Cascade:NATIVE/LEAN/Cascade/Support.lean",
+    "name": "Cascade.Support.Synergy.X"
+   },
+   "why": "another name, small or a closed example value"
+  },
+  {
+   "copy": {
+    "file": "CascadeMemory/Successor/COMMISSIONS/B3-A07/attribution/Response.lean",
+    "name": "CascadeResearch.A07.Response.Links"
+   },
+   "digest": "a0e25bba203b2f405f105a0b025274d8",
+   "kind": "abbrev",
+   "size": 6,
+   "survivor": {
+    "file": "CascadeMemory/Successor/Research/Organized/LocalHull.lean",
+    "name": "RR18.LocalHull.Example.Cfg"
+   },
+   "why": "another name, small or a closed example value"
+  },
+  {
+   "copy": {
+    "file": "CascadeMemory/Successor/Research/A010/Designation.lean",
+    "name": "Research.A010.Designation.Traj"
+   },
+   "digest": "a0e25bba203b2f405f105a0b025274d8",
+   "kind": "abbrev",
+   "size": 6,
+   "survivor": {
+    "file": "CascadeMemory/Successor/Research/Organized/LocalHull.lean",
+    "name": "RR18.LocalHull.Example.Cfg"
+   },
+   "why": "another name, small or a closed example value"
+  },
+  {
+   "copy": {
+    "file": "CascadeMemory/Successor/Research/B046/Additivity.lean",
+    "name": "CascadeResearch.Additivity.World3"
+   },
+   "digest": "a0e25bba203b2f405f105a0b025274d8",
+   "kind": "abbrev",
+   "size": 6,
+   "survivor": {
+    "file": "CascadeMemory/Successor/Research/Organized/LocalHull.lean",
+    "name": "RR18.LocalHull.Example.Cfg"
+   },
+   "why": "another name, small or a closed example value"
+  },
+  {
+   "copy": {
+    "file": "CascadeMemory/Successor/Research/B067/Wall.lean",
+    "name": "B067.Wall.H"
+   },
+   "digest": "a0e25bba203b2f405f105a0b025274d8",
+   "kind": "abbrev",
+   "size": 6,
+   "survivor": {
+    "file": "CascadeMemory/Successor/Research/Organized/LocalHull.lean",
+    "name": "RR18.LocalHull.Example.Cfg"
+   },
+   "why": "another name, small or a closed example value"
+  },
+  {
+   "copy": {
+    "file": "CascadeMemory/Successor/Research/A010/JointReturn.lean",
+    "name": "Research.A010.Joint.Witness1.all"
+   },
+   "digest": "a1d6c7f80c5a98e05de2a73ee5821245",
+   "kind": "definition",
+   "size": 2,
+   "survivor": {
+    "file": "CascadeMemory/Successor/Research/B048/OrderedCuts.lean",
+    "name": "Research.B048.OrderedCuts.Witness.S"
+   },
+   "why": "another name, small or a closed example value"
+  },
+  {
+   "copy": {
+    "file": "CascadeMemory/Successor/COMMISSIONS/B3-A01/degrees/Attribution.lean",
+    "name": "CascadeResearch.Degrees.corefQ"
+   },
+   "digest": "a20b7bca865a5b0e1ec4ddefd7cd10f4",
+   "kind": "definition",
+   "size": 13,
+   "survivor": {
+    "file": "Cascade:NATIVE/LEAN/Cascade/Answer/Examples.lean",
+    "name": "Cascade.Answer.Examples.qCoref01"
+   },
+   "why": "another name, small or a closed example value"
+  },
+  {
+   "copy": {
+    "file": "CascadeMemory/Successor/COMMISSIONS/B3-A01/degrees/CriticProbe.lean",
+    "name": "CriticProbe.qc"
+   },
+   "digest": "a20b7bca865a5b0e1ec4ddefd7cd10f4",
+   "kind": "definition",
+   "size": 13,
+   "survivor": {
+    "file": "Cascade:NATIVE/LEAN/Cascade/Answer/Examples.lean",
+    "name": "Cascade.Answer.Examples.qCoref01"
+   },
+   "why": "another name, small or a closed example value"
+  },
+  {
+   "copy": {
+    "file": "CascadeMemory/Successor/Research/B1A06F1/SuppliedNotAnalysed.lean",
+    "name": "B1A06F1.Supplied.q"
+   },
+   "digest": "a20b7bca865a5b0e1ec4ddefd7cd10f4",
+   "kind": "definition",
+   "size": 13,
+   "survivor": {
+    "file": "Cascade:NATIVE/LEAN/Cascade/Answer/Examples.lean",
+    "name": "Cascade.Answer.Examples.qCoref01"
+   },
+   "why": "another name, small or a closed example value"
+  },
+  {
+   "copy": {
+    "file": "CascadeMemory/Successor/Research/A008/CriticPartner.lean",
+    "name": "Research.A008.Partner.Critic.R0'"
+   },
+   "digest": "a7769add4fa2adea5153fa1de53108b4",
+   "kind": "definition",
+   "size": 11,
+   "survivor": {
+    "file": "CascadeMemory/Successor/Research/A008/Partner.lean",
+    "name": "Research.A008.Partner.R0"
+   },
+   "why": "another name, small or a closed example value"
+  },
+  {
+   "copy": {
+    "file": "CascadeMemory/Successor/Research/RepresentativesAfterRestriction.lean",
+    "name": "HiddenRoute.count_additions"
+   },
+   "digest": "a8e0de4823869f047c75abd90946d8b7",
+   "kind": "theorem",
+   "size": 39,
+   "survivor": {
+    "file": "CascadeMemory/Successor/Research/HiddenRouteCap.lean",
+    "name": "HiddenRoute.Exact.hiddenCount_append_le"
+   },
+   "why": "survivor not earlier in the file order"
+  },
+  {
+   "copy": {
+    "file": "CascadeMemory/Successor/COMMISSIONS/B3-A03/identity/CriticProbe.lean",
+    "name": "CascadeResearch.IdentityCritic.eAh"
+   },
+   "digest": "aa94d640ab40111eec579d2ed51571fd",
+   "kind": "definition",
+   "size": 14,
+   "survivor": {
+    "file": "CascadeMemory/Successor/COMMISSIONS/B3-A03/identity/Hybrid.lean",
+    "name": "CascadeResearch.IdentityHybrid.eA"
+   },
+   "why": "another name, small or a closed example value"
+  },
+  {
+   "copy": {
+    "file": "CascadeMemory/Successor/COMMISSIONS/B3-A05/exterior/CriticProbe.lean",
+    "name": "B3A05.Critic.\u0393W"
+   },
+   "digest": "ac97c64f7aec95d3d82cb78d904355ff",
+   "kind": "definition",
+   "size": 15,
+   "survivor": {
+    "file": "CascadeMemory/Successor/COMMISSIONS/B3-A05/exterior/Drain.lean",
+    "name": "B3A05.\u0393Limit"
+   },
+   "why": "another name, small or a closed example value"
+  },
+  {
+   "copy": {
+    "file": "CascadeMemory/Successor/COMMISSIONS/B3-A01/meaning/StateComposition.lean",
+    "name": "CascadeResearch.StateComposition.PairState"
+   },
+   "digest": "ac99d4363f63280f417d1945abc8c3ce",
+   "kind": "abbrev",
+   "size": 2,
+   "survivor": {
+    "file": "CascadeMemory/Successor/B050/Remedy.lean",
+    "name": "B050.Remedy.Parity.Case"
+   },
+   "why": "another name, small or a closed example value"
+  },
+  {
+   "copy": {
+    "file": "CascadeMemory/Successor/COMMISSIONS/B3-A07/attribution/Kinds.lean",
+    "name": "CascadeResearch.A07.DE"
+   },
+   "digest": "ac99d4363f63280f417d1945abc8c3ce",
+   "kind": "abbrev",
+   "size": 2,
+   "survivor": {
+    "file": "CascadeMemory/Successor/B050/Remedy.lean",
+    "name": "B050.Remedy.Parity.Case"
+   },
+   "why": "another name, small or a closed example value"
+  },
+  {
+   "copy": {
+    "file": "CascadeMemory/Successor/COMMISSIONS/B3-A08/organized/Step.lean",
+    "name": "B3A08.Step.Chain.Cfg"
+   },
+   "digest": "ac99d4363f63280f417d1945abc8c3ce",
+   "kind": "abbrev",
+   "size": 2,
+   "survivor": {
+    "file": "CascadeMemory/Successor/B050/Remedy.lean",
+    "name": "B050.Remedy.Parity.Case"
+   },
+   "why": "another name, small or a closed example value"
+  },
+  {
+   "copy": {
+    "file": "CascadeMemory/Successor/COMMISSIONS/B3-A10/histories/Revision.lean",
+    "name": "CascadeResearch.Revision.AsOf.H"
+   },
+   "digest": "ac99d4363f63280f417d1945abc8c3ce",
+   "kind": "abbrev",
+   "size": 2,
+   "survivor": {
+    "file": "CascadeMemory/Successor/B050/Remedy.lean",
+    "name": "B050.Remedy.Parity.Case"
+   },
+   "why": "another name, small or a closed example value"
+  },
+  {
+   "copy": {
+    "file": "CascadeMemory/Successor/COMMISSIONS/B3-A10/histories/Transfer.lean",
+    "name": "CascadeResearch.Transfer.State.TwoReceivers"
+   },
+   "digest": "ac99d4363f63280f417d1945abc8c3ce",
+   "kind": "abbrev",
+   "size": 2,
+   "survivor": {
+    "file": "CascadeMemory/Successor/B050/Remedy.lean",
+    "name": "B050.Remedy.Parity.Case"
+   },
+   "why": "another name, small or a closed example value"
+  },
+  {
+   "copy": {
+    "file": "CascadeMemory/Successor/COMMISSIONS/B3-A11/synthesis/State.lean",
+    "name": "B3A11.State.Coord"
+   },
+   "digest": "ac99d4363f63280f417d1945abc8c3ce",
+   "kind": "abbrev",
+   "size": 2,
+   "survivor": {
+    "file": "CascadeMemory/Successor/B050/Remedy.lean",
+    "name": "B050.Remedy.Parity.Case"
+   },
+   "why": "another name, small or a closed example value"
+  },
+  {
+   "copy": {
+    "file": "CascadeMemory/Successor/COMMISSIONS/B3-A13/state/Change.lean",
+    "name": "B3A13.Change.Table.C"
+   },
+   "digest": "ac99d4363f63280f417d1945abc8c3ce",
+   "kind": "abbrev",
+   "size": 2,
+   "survivor": {
+    "file": "CascadeMemory/Successor/B050/Remedy.lean",
+    "name": "B050.Remedy.Parity.Case"
+   },
+   "why": "another name, small or a closed example value"
+  },
+  {
+   "copy": {
+    "file": "CascadeMemory/Successor/Research/ClearingRead.lean",
+    "name": "ClearingRead.St"
+   },
+   "digest": "ac99d4363f63280f417d1945abc8c3ce",
+   "kind": "abbrev",
+   "size": 2,
+   "survivor": {
+    "file": "CascadeMemory/Successor/B050/Remedy.lean",
+    "name": "B050.Remedy.Parity.Case"
+   },
+   "why": "another name, small or a closed example value"
+  },
+  {
+   "copy": {
+    "file": "CascadeMemory/Successor/Research/CoolingCounterfactual.lean",
+    "name": "CoolingCounterfactual.PX"
+   },
+   "digest": "ac99d4363f63280f417d1945abc8c3ce",
+   "kind": "abbrev",
+   "size": 2,
+   "survivor": {
+    "file": "CascadeMemory/Successor/B050/Remedy.lean",
+    "name": "B050.Remedy.Parity.Case"
+   },
+   "why": "another name, small or a closed example value"
+  },
+  {
+   "copy": {
+    "file": "CascadeMemory/Successor/Research/DisturbingSteps.lean",
+    "name": "DisturbingSteps.Panel.PX"
+   },
+   "digest": "ac99d4363f63280f417d1945abc8c3ce",
+   "kind": "abbrev",
+   "size": 2,
+   "survivor": {
+    "file": "CascadeMemory/Successor/B050/Remedy.lean",
+    "name": "B050.Remedy.Parity.Case"
+   },
+   "why": "another name, small or a closed example value"
+  },
+  {
+   "copy": {
+    "file": "CascadeMemory/Successor/Research/DutyAssignment/TwoRoutes.lean",
+    "name": "Duty.TwoRoutes.Hist"
+   },
+   "digest": "ac99d4363f63280f417d1945abc8c3ce",
+   "kind": "abbrev",
+   "size": 2,
+   "survivor": {
+    "file": "CascadeMemory/Successor/B050/Remedy.lean",
+    "name": "B050.Remedy.Parity.Case"
+   },
+   "why": "another name, small or a closed example value"
+  },
+  {
+   "copy": {
+    "file": "CascadeMemory/Successor/Research/RankedRuns/BookMagazine.lean",
+    "name": "A011.RankedRuns.BookMagazine.C"
+   },
+   "digest": "ac99d4363f63280f417d1945abc8c3ce",
+   "kind": "abbrev",
+   "size": 2,
+   "survivor": {
+    "file": "CascadeMemory/Successor/B050/Remedy.lean",
+    "name": "B050.Remedy.Parity.Case"
+   },
+   "why": "another name, small or a closed example value"
+  },
+  {
+   "copy": {
+    "file": "CascadeMemory/Successor/Research/State/JointImageMarginals.lean",
+    "name": "RR18.JointImageMarginals.St"
+   },
+   "digest": "ac99d4363f63280f417d1945abc8c3ce",
+   "kind": "abbrev",
+   "size": 2,
+   "survivor": {
+    "file": "CascadeMemory/Successor/B050/Remedy.lean",
+    "name": "B050.Remedy.Parity.Case"
+   },
+   "why": "another name, small or a closed example value"
+  },
+  {
+   "copy": {
+    "file": "CascadeMemory/Successor/COMMISSIONS/B3-A13/state/Openings.lean",
+    "name": "B3A13.Views.NonProduct.e"
+   },
+   "digest": "ad1c9532e001eee6ac587921f2d22438",
+   "kind": "definition",
+   "size": 19,
+   "survivor": {
+    "file": "CascadeMemory/Successor/Research/B046/Additivity.lean",
+    "name": "CascadeResearch.Additivity.cc"
+   },
+   "why": "another name, small or a closed example value"
+  },
+  {
+   "copy": {
+    "file": "CascadeMemory/Successor/Research/Representatives/Critic1.lean",
+    "name": "Cascade.Research.Representatives.Critic1.Pair.\u0393"
+   },
+   "digest": "b21853ac30ef5272f66d074e41c55867",
+   "kind": "definition",
+   "size": 12,
+   "survivor": {
+    "file": "Cascade:NATIVE/LEAN/Cascade/Support.lean",
+    "name": "Cascade.Support.Alternatives.C"
+   },
+   "why": "another name, small or a closed example value"
+  },
+  {
+   "copy": {
+    "file": "CascadeMemory/Successor/Research/ReplacementTargetTrace.lean",
+    "name": "B029.TargetTrace.Witness.\u03c4'"
+   },
+   "digest": "b26acf2d4eb7db22c2b8ff326fe6ce9a",
+   "kind": "definition",
+   "size": 31,
+   "survivor": {
+    "file": "CascadeMemory/Successor/Research/ReplacementTargetTrace.lean",
+    "name": "B029.TargetTrace.Witness.\u03c3'"
+   },
+   "why": "another name, small or a closed example value"
+  },
+  {
+   "copy": {
+    "file": "CascadeMemory/Successor/RECOVERIES/RR-04/FixedGraph.lean",
+    "name": "IntegratedRecovery.FixedGraph.completes"
+   },
+   "digest": "b430878b71e56f20c31643b4668de8fa",
+   "kind": "theorem",
+   "size": 2,
+   "survivor": {
+    "file": "CascadeMemory/Successor/RECOVERIES/RelevancePilot/HistoricalCounting.lean",
+    "name": "BookIIR.Gr_completes"
+   },
+   "why": "another name, small or a closed example value"
+  },
+  {
+   "copy": {
+    "file": "CascadeMemory/Successor/Research/DutyAssignment/ChainLocalization.lean",
+    "name": "Duty.Chain.Subdivision.fine"
+   },
+   "digest": "b6d6891afad5b4fa7fe612936dc1e4e1",
+   "kind": "definition",
+   "size": 9,
+   "survivor": {
+    "file": "CascadeMemory/Successor/Research/DutyAssignment/ChainLocalization.lean",
+    "name": "Duty.Chain.Subdivision.coarse"
+   },
+   "why": "another name, small or a closed example value"
+  },
+  {
+   "copy": {
+    "file": "CascadeMemory/Successor/Research/B067/Wall.lean",
+    "name": "B067.Wall.wed"
+   },
+   "digest": "ba0453c7ee4293b3cb6f1b8d18700b47",
+   "kind": "definition",
+   "size": 14,
+   "survivor": {
+    "file": "CascadeMemory/Successor/Research/PumpDuties.lean",
+    "name": "CascadeResearch.B055.Obstructed.deliver"
+   },
+   "why": "another name, small or a closed example value"
+  },
+  {
+   "copy": {
+    "file": "CascadeMemory/Successor/Research/Choice/Redescription.lean",
+    "name": "Choice.Redescription.eEx"
+   },
+   "digest": "ba2d4363a10092bcf320b08c94ad416f",
+   "kind": "definition",
+   "size": 14,
+   "survivor": {
+    "file": "CascadeMemory/Successor/Research/Choice/Redescription.lean",
+    "name": "Choice.Redescription.rEx"
+   },
+   "why": "another name, small or a closed example value"
+  },
+  {
+   "copy": {
+    "file": "CascadeMemory/Successor/Research/B004/OverlapResolution.lean",
+    "name": "B004.OverlapResolution.Tri_not_pairwiseWitnessed'"
+   },
+   "digest": "ba2ee43b59e54be3f0eff3b5c773dfcc",
+   "kind": "theorem",
+   "size": 11,
+   "survivor": {
+    "file": "CascadeMemory/Successor/Research/B004/OverlapResolution.lean",
+    "name": "B004.OverlapResolution.Tri_not_pairwiseWitnessed"
+   },
+   "why": "another name, small or a closed example value"
+  },
+  {
+   "copy": {
+    "file": "CascadeMemory/Successor/Research/A007/Critic.lean",
+    "name": "Research.A007.Critic.\u03c0N"
+   },
+   "digest": "bba6551648a4631a38e4ca3041ec0398",
+   "kind": "definition",
+   "size": 12,
+   "survivor": {
+    "file": "Cascade:NATIVE/LEAN/Cascade/TreeFamily.lean",
+    "name": "Cascade.TreeFamily.Star.below"
+   },
+   "why": "another name, small or a closed example value"
+  },
+  {
+   "copy": {
+    "file": "CascadeMemory/Successor/Critic/B1A01Critic.lean",
+    "name": "Critic.B1A01.Wm"
+   },
+   "digest": "c00edb89da598108608786f266e950b3",
+   "kind": "definition",
+   "size": 8,
+   "survivor": {
+    "file": "Cascade:NATIVE/LEAN/Combined/Provenance.lean",
+    "name": "Combined.W0"
+   },
+   "why": "another name, small or a closed example value"
+  },
+  {
+   "copy": {
+    "file": "CascadeMemory/Successor/Research/Representatives/Examples.lean",
+    "name": "Cascade.Research.Representatives.Nat.natSat"
+   },
+   "digest": "c2e41e17a4fc7b721fdebea3632e0fa3",
+   "kind": "definition",
+   "size": 8,
+   "survivor": {
+    "file": "CascadeMemory/Successor/COMMISSIONS/CE-02/preserved/lex-trial-route/LexTrial/RouteAgreement.lean",
+    "name": "LexTrial.LeC"
+   },
+   "why": "another name, small or a closed example value"
+  },
+  {
+   "copy": {
+    "file": "CascadeMemory/Successor/Research/B020/BoundaryEdits.lean",
+    "name": "B020.ReplaceExample.E"
+   },
+   "digest": "c4c8b52c1c35b36fad4735be7923b91f",
+   "kind": "definition",
+   "size": 7,
+   "survivor": {
+    "file": "Cascade:NATIVE/LEAN/Cascade/Support.lean",
+    "name": "Cascade.Support.Alternatives.X"
+   },
+   "why": "another name, small or a closed example value"
+  },
+  {
+   "copy": {
+    "file": "CascadeMemory/Successor/Research/B027/HistoryRecords.lean",
+    "name": "B027.HistoryRecords.Ex10.H\u2081"
+   },
+   "digest": "c4c8b52c1c35b36fad4735be7923b91f",
+   "kind": "definition",
+   "size": 7,
+   "survivor": {
+    "file": "Cascade:NATIVE/LEAN/Cascade/Support.lean",
+    "name": "Cascade.Support.Alternatives.X"
+   },
+   "why": "another name, small or a closed example value"
+  },
+  {
+   "copy": {
+    "file": "CascadeMemory/Successor/Research/B027/HistoryRecords.lean",
+    "name": "B027.HistoryRecords.Ex10.\u03c8"
+   },
+   "digest": "c4c8b52c1c35b36fad4735be7923b91f",
+   "kind": "definition",
+   "size": 7,
+   "survivor": {
+    "file": "Cascade:NATIVE/LEAN/Cascade/Support.lean",
+    "name": "Cascade.Support.Alternatives.X"
+   },
+   "why": "another name, small or a closed example value"
+  },
+  {
+   "copy": {
+    "file": "CascadeMemory/Successor/Research/B046/Additivity.lean",
+    "name": "CascadeResearch.Additivity.Cc"
+   },
+   "digest": "c4c8b52c1c35b36fad4735be7923b91f",
+   "kind": "definition",
+   "size": 7,
+   "survivor": {
+    "file": "Cascade:NATIVE/LEAN/Cascade/Support.lean",
+    "name": "Cascade.Support.Alternatives.X"
+   },
+   "why": "another name, small or a closed example value"
+  },
+  {
+   "copy": {
+    "file": "CascadeMemory/Successor/COMMISSIONS/B3-A01/degrees/CriticProbe.lean",
+    "name": "CriticProbe.J"
+   },
+   "digest": "c90c17bd9b5d190fa7a051d7c1d5cd47",
+   "kind": "definition",
+   "size": 40,
+   "survivor": {
+    "file": "CascadeMemory/Successor/COMMISSIONS/B3-A01/degrees/Attribution.lean",
+    "name": "CascadeResearch.Degrees.twinInput"
+   },
+   "why": "another name, small or a closed example value"
+  },
+  {
+   "copy": {
+    "file": "CascadeMemory/Successor/B1A01/Tokens.lean",
+    "name": "B1A01.Tokens.qC"
+   },
+   "digest": "c9f5a83c01c91c6a6a9e6cd3a68f0639",
+   "kind": "definition",
+   "size": 9,
+   "survivor": {
+    "file": "Cascade:NATIVE/LEAN/Cascade/Answer/Examples.lean",
+    "name": "Cascade.Answer.Examples.qHeater"
+   },
+   "why": "another name, small or a closed example value"
+  },
+  {
+   "copy": {
+    "file": "CascadeMemory/Successor/Critic/B1A01Critic.lean",
+    "name": "Critic.B1A01.qC"
+   },
+   "digest": "c9f5a83c01c91c6a6a9e6cd3a68f0639",
+   "kind": "definition",
+   "size": 9,
+   "survivor": {
+    "file": "Cascade:NATIVE/LEAN/Cascade/Answer/Examples.lean",
+    "name": "Cascade.Answer.Examples.qHeater"
+   },
+   "why": "another name, small or a closed example value"
+  },
+  {
+   "copy": {
+    "file": "CascadeMemory/Successor/RECOVERIES/gen9-coverage/lean/Gen9Coverage/KindsOfChange.lean",
+    "name": "Gen9Coverage.KindsOfChange.Correlated.\u0393"
+   },
+   "digest": "cc7b01f508831a7893ac7d100dca7541",
+   "kind": "definition",
+   "size": 17,
+   "survivor": {
+    "file": "Cascade:NATIVE/LEAN/Cascade/Agreement.lean",
+    "name": "Cascade.Agreement.Separating.diag"
+   },
+   "why": "another name, small or a closed example value"
+  },
+  {
+   "copy": {
+    "file": "CascadeMemory/Successor/Research/WarrantedComparison.lean",
+    "name": "CascadeResearch.WarrantedComparison.sameOutlet"
+   },
+   "digest": "cc7b01f508831a7893ac7d100dca7541",
+   "kind": "definition",
+   "size": 17,
+   "survivor": {
+    "file": "Cascade:NATIVE/LEAN/Cascade/Agreement.lean",
+    "name": "Cascade.Agreement.Separating.diag"
+   },
+   "why": "another name, small or a closed example value"
+  },
+  {
+   "copy": {
+    "file": "CascadeMemory/Successor/COMMISSIONS/B3-A13/state/ComponentTracing.lean",
+    "name": "B3A13.ComponentTracing.Gdiff"
+   },
+   "digest": "cccefad78736184dc2548c4613746521",
+   "kind": "definition",
+   "size": 44,
+   "survivor": {
+    "file": "CascadeMemory/Successor/Research/A005/CountConnect/Abstract.lean",
+    "name": "A005.CountConnect.antiDiag"
+   },
+   "why": "another name, small or a closed example value"
+  },
+  {
+   "copy": {
+    "file": "CascadeMemory/Successor/COMMISSIONS/B3-A01/degrees/Attribution.lean",
+    "name": "CascadeResearch.Degrees.toFirst"
+   },
+   "digest": "ce9d4d9fa9f4e7f209b566fc1d8811d3",
+   "kind": "definition",
+   "size": 19,
+   "survivor": {
+    "file": "CascadeMemory/Successor/COMMISSIONS/B3-A03/identity/Identity.lean",
+    "name": "CascadeResearch.Identity.\u03b2to\u03b1"
+   },
+   "why": "another name, small or a closed example value"
+  },
+  {
+   "copy": {
+    "file": "CascadeMemory/Successor/B036/ArrestSeparation.lean",
+    "name": "B036.ArrestSeparation.Settings"
+   },
+   "digest": "ceaadfd125d3bdcfe37819f1df5bdb0a",
+   "kind": "abbrev",
+   "size": 6,
+   "survivor": {
+    "file": "CascadeMemory/Successor/Research/B007/EditTargets.lean",
+    "name": "B007.EditTargets.Valves.VM"
+   },
+   "why": "another name, small or a closed example value"
+  },
+  {
+   "copy": {
+    "file": "CascadeMemory/Successor/COMMISSIONS/B3-A08/organized/Contribution.lean",
+    "name": "B3A08.Contribution.Over.Cfg"
+   },
+   "digest": "ceaadfd125d3bdcfe37819f1df5bdb0a",
+   "kind": "abbrev",
+   "size": 6,
+   "survivor": {
+    "file": "CascadeMemory/Successor/Research/B007/EditTargets.lean",
+    "name": "B007.EditTargets.Valves.VM"
+   },
+   "why": "another name, small or a closed example value"
+  },
+  {
+   "copy": {
+    "file": "CascadeMemory/Successor/COMMISSIONS/B3-A08/organized/CriticProbe.lean",
+    "name": "B3A08.Critic.Atoms.Cfg"
+   },
+   "digest": "ceaadfd125d3bdcfe37819f1df5bdb0a",
+   "kind": "abbrev",
+   "size": 6,
+   "survivor": {
+    "file": "CascadeMemory/Successor/Research/B007/EditTargets.lean",
+    "name": "B007.EditTargets.Valves.VM"
+   },
+   "why": "another name, small or a closed example value"
+  },
+  {
+   "copy": {
+    "file": "CascadeMemory/Successor/COMMISSIONS/B3-A10/histories/Bitemporal.lean",
+    "name": "CascadeResearch.Bitemporal.H"
+   },
+   "digest": "ceaadfd125d3bdcfe37819f1df5bdb0a",
+   "kind": "abbrev",
+   "size": 6,
+   "survivor": {
+    "file": "CascadeMemory/Successor/Research/B007/EditTargets.lean",
+    "name": "B007.EditTargets.Valves.VM"
+   },
+   "why": "another name, small or a closed example value"
+  },
+  {
+   "copy": {
+    "file": "CascadeMemory/Successor/Research/WitnessFamilyExtremes.lean",
+    "name": "WitnessExtremes.SupplierExample.Pt"
+   },
+   "digest": "ceaadfd125d3bdcfe37819f1df5bdb0a",
+   "kind": "abbrev",
+   "size": 6,
+   "survivor": {
+    "file": "CascadeMemory/Successor/Research/B007/EditTargets.lean",
+    "name": "B007.EditTargets.Valves.VM"
+   },
+   "why": "another name, small or a closed example value"
+  },
+  {
+   "copy": {
+    "file": "CascadeMemory/Successor/COMMISSIONS/B3-A03/identity/CriticProbe.lean",
+    "name": "CascadeResearch.IdentityCritic.candsH"
+   },
+   "digest": "d0c204b03e8b5e837d364ec00862dd08",
+   "kind": "definition",
+   "size": 37,
+   "survivor": {
+    "file": "CascadeMemory/Successor/COMMISSIONS/B3-A03/identity/Hybrid.lean",
+    "name": "CascadeResearch.IdentityHybrid.cands"
+   },
+   "why": "another name, small or a closed example value"
+  },
+  {
+   "copy": {
+    "file": "CascadeMemory/Successor/RECOVERIES/gen9-recovery/lean/Gen9Recovery/Correspondences.lean",
+    "name": "Gen9Recovery.E.Rex"
+   },
+   "digest": "d381009587256812489e1de276967166",
+   "kind": "definition",
+   "size": 11,
+   "survivor": {
+    "file": "CascadeMemory/Successor/Research/B007/Missing.lean",
+    "name": "B007.Missing.A4.weakK"
+   },
+   "why": "another name, small or a closed example value"
+  },
+  {
+   "copy": {
+    "file": "CascadeMemory/Successor/COMMISSIONS/B3-A11/synthesis/critic/Critic.lean",
+    "name": "B3A11.Critic.Square.W"
+   },
+   "digest": "d46006aa5288d4228f40e48a48eaf386",
+   "kind": "definition",
+   "size": 21,
+   "survivor": {
+    "file": "CascadeMemory/Successor/COMMISSIONS/B3-A08/organized/Formation.lean",
+    "name": "B3A08.Formation.Example.T\u2082"
+   },
+   "why": "another name, small or a closed example value"
+  },
+  {
+   "copy": {
+    "file": "CascadeMemory/Successor/Research/A009/Critic/Probe.lean",
+    "name": "A009.Settle.Critic.Infinite.t"
+   },
+   "digest": "d4e0f7b30abf97b9f6563dcd207f2cd4",
+   "kind": "definition",
+   "size": 11,
+   "survivor": {
+    "file": "CascadeMemory/Successor/Research/Choice/TransversalCritique.lean",
+    "name": "Choice.TransversalCritique.nT"
+   },
+   "why": "another name, small or a closed example value"
+  },
+  {
+   "copy": {
+    "file": "CascadeMemory/Successor/COMMISSIONS/B3-A10/histories/TransferAccounts.lean",
+    "name": "CascadeResearch.Transfer.State.Accounts.Body"
+   },
+   "digest": "d5a988c50d63c733a6d73fc025da2bf3",
+   "kind": "abbrev",
+   "size": 5,
+   "survivor": {
+    "file": "CascadeMemory/Successor/COMMISSIONS/B3-A07/attribution/Existence.lean",
+    "name": "CascadeResearch.A07.Cand"
+   },
+   "why": "another name, small or a closed example value"
+  },
+  {
+   "copy": {
+    "file": "CascadeMemory/Successor/Research/RepresentativesAfterRestriction.lean",
+    "name": "HiddenRoute.edge_on"
+   },
+   "digest": "d78f0d1e90ab166fcdf028b57fae214d",
+   "kind": "theorem",
+   "size": 46,
+   "survivor": {
+    "file": "CascadeMemory/Successor/Research/HiddenRouteCap.lean",
+    "name": "HiddenRoute.Exact.edge_on'"
+   },
+   "why": "survivor not earlier in the file order"
+  },
+  {
+   "copy": {
+    "file": "CascadeMemory/Successor/Research/A005/Transfer.lean",
+    "name": "A005.Transfer.Witness.W0"
+   },
+   "digest": "d877a6dc46d4dd8a28c5e6b28a8a993a",
+   "kind": "definition",
+   "size": 35,
+   "survivor": {
+    "file": "CascadeMemory/Successor/COMMISSIONS/CE-02/preserved/formal-adjacency/Research/Adjacency/Separation.lean",
+    "name": "Research.Adjacency.W01"
+   },
+   "why": "another name, small or a closed example value"
+  },
+  {
+   "copy": {
+    "file": "CascadeMemory/Successor/Research/Organized/XorRecoding.lean",
+    "name": "RR18.XorRecoding.A"
+   },
+   "digest": "d88a3a7b456c39f4d308ca9b9927bacd",
+   "kind": "definition",
+   "size": 17,
+   "survivor": {
+    "file": "Cascade:NATIVE/LEAN/Cascade/Agreement.lean",
+    "name": "Cascade.Agreement.Separating.anti"
+   },
+   "why": "another name, small or a closed example value"
+  },
+  {
+   "copy": {
+    "file": "CascadeMemory/Successor/Research/WarrantedComparison.lean",
+    "name": "CascadeResearch.WarrantedComparison.crossed"
+   },
+   "digest": "d88a3a7b456c39f4d308ca9b9927bacd",
+   "kind": "definition",
+   "size": 17,
+   "survivor": {
+    "file": "Cascade:NATIVE/LEAN/Cascade/Agreement.lean",
+    "name": "Cascade.Agreement.Separating.anti"
+   },
+   "why": "another name, small or a closed example value"
+  },
+  {
+   "copy": {
+    "file": "CascadeMemory/Successor/Research/B020/Critic1BoundaryProbes.lean",
+    "name": "B020.Critic1.\ud835\udc9c\u2080"
+   },
+   "digest": "dae190866b94e2fffbafa400cd41dbe7",
+   "kind": "definition",
+   "size": 14,
+   "survivor": {
+    "file": "CascadeMemory/Successor/Research/B027/HistoryRecords.lean",
+    "name": "B027.HistoryRecords.Ex7.\u03a8"
+   },
+   "why": "another name, small or a closed example value"
+  },
+  {
+   "copy": {
+    "file": "CascadeMemory/Successor/Research/B027/HistoryRecords.lean",
+    "name": "B027.HistoryRecords.Ex10.\u03a8"
+   },
+   "digest": "dae190866b94e2fffbafa400cd41dbe7",
+   "kind": "definition",
+   "size": 14,
+   "survivor": {
+    "file": "CascadeMemory/Successor/Research/B027/HistoryRecords.lean",
+    "name": "B027.HistoryRecords.Ex7.\u03a8"
+   },
+   "why": "another name, small or a closed example value"
+  },
+  {
+   "copy": {
+    "file": "CascadeMemory/Successor/Research/B027/HistoryRecords.lean",
+    "name": "B027.HistoryRecords.Ex8.\u03a8\u2081"
+   },
+   "digest": "dae190866b94e2fffbafa400cd41dbe7",
+   "kind": "definition",
+   "size": 14,
+   "survivor": {
+    "file": "CascadeMemory/Successor/Research/B027/HistoryRecords.lean",
+    "name": "B027.HistoryRecords.Ex7.\u03a8"
+   },
+   "why": "another name, small or a closed example value"
+  },
+  {
+   "copy": {
+    "file": "CascadeMemory/Successor/Research/B027/HistoryRecords.lean",
+    "name": "B027.HistoryRecords.Ex8.\u03a8\u2082"
+   },
+   "digest": "dae190866b94e2fffbafa400cd41dbe7",
+   "kind": "definition",
+   "size": 14,
+   "survivor": {
+    "file": "CascadeMemory/Successor/Research/B027/HistoryRecords.lean",
+    "name": "B027.HistoryRecords.Ex7.\u03a8"
+   },
+   "why": "another name, small or a closed example value"
+  },
+  {
+   "copy": {
+    "file": "CascadeMemory/Successor/Research/B032/Interface.lean",
+    "name": "InterfaceExample.Q\u2081"
+   },
+   "digest": "dae190866b94e2fffbafa400cd41dbe7",
+   "kind": "definition",
+   "size": 14,
+   "survivor": {
+    "file": "CascadeMemory/Successor/Research/B027/HistoryRecords.lean",
+    "name": "B027.HistoryRecords.Ex7.\u03a8"
+   },
+   "why": "another name, small or a closed example value"
+  },
+  {
+   "copy": {
+    "file": "CascadeMemory/Successor/Research/A010/JointReturn.lean",
+    "name": "Research.A010.Joint.Witness1.instDecidablePredBoolAll"
+   },
+   "digest": "dd4536a3e7faca3c0f4f3f5efb47d484",
+   "kind": "instance",
+   "size": 6,
+   "survivor": {
+    "file": "CascadeMemory/Successor/Research/B048/OrderedCuts.lean",
+    "name": "Research.B048.OrderedCuts.Witness.instDecidablePredBoolS"
+   },
+   "why": "another name, small or a closed example value"
+  },
+  {
+   "copy": {
+    "file": "CascadeMemory/Successor/Research/A010/Courses.lean",
+    "name": "Research.A010.Courses.Valve.R"
+   },
+   "digest": "e2c6c48b93c5edbf8792eeacaf0d55c6",
+   "kind": "definition",
+   "size": 4,
+   "survivor": {
+    "file": "CascadeMemory/Successor/Research/B020/BoundaryEdits.lean",
+    "name": "B020.ReplaceExample.r\u0393"
+   },
+   "why": "another name, small or a closed example value"
+  },
+  {
+   "copy": {
+    "file": "CascadeMemory/Successor/Research/A010/Recurrence.lean",
+    "name": "Research.A010.Lamp.tObs"
+   },
+   "digest": "e44478bdb489c1e6cfecde893d1890bb",
+   "kind": "definition",
+   "size": 2,
+   "survivor": {
+    "file": "CascadeMemory/Successor/Research/GapCodes/PresentationTransfer.lean",
+    "name": "CascadeResearch.B015.Transfer.Ex.\u03c1"
+   },
+   "why": "another name, small or a closed example value"
+  },
+  {
+   "copy": {
+    "file": "CascadeMemory/Successor/Research/B003Critic/Probes.lean",
+    "name": "B003Critic.G1Witness.q"
+   },
+   "digest": "e44478bdb489c1e6cfecde893d1890bb",
+   "kind": "definition",
+   "size": 2,
+   "survivor": {
+    "file": "CascadeMemory/Successor/Research/GapCodes/PresentationTransfer.lean",
+    "name": "CascadeResearch.B015.Transfer.Ex.\u03c1"
+   },
+   "why": "another name, small or a closed example value"
+  },
+  {
+   "copy": {
+    "file": "CascadeMemory/Successor/Research/B003Critic/Probes.lean",
+    "name": "B003Critic.G1Witness.s"
+   },
+   "digest": "e44478bdb489c1e6cfecde893d1890bb",
+   "kind": "definition",
+   "size": 2,
+   "survivor": {
+    "file": "CascadeMemory/Successor/Research/GapCodes/PresentationTransfer.lean",
+    "name": "CascadeResearch.B015.Transfer.Ex.\u03c1"
+   },
+   "why": "another name, small or a closed example value"
+  },
+  {
+   "copy": {
+    "file": "CascadeMemory/Successor/Research/B003Critic/Probes.lean",
+    "name": "B003Critic.G2BareWitness.q"
+   },
+   "digest": "e44478bdb489c1e6cfecde893d1890bb",
+   "kind": "definition",
+   "size": 2,
+   "survivor": {
+    "file": "CascadeMemory/Successor/Research/GapCodes/PresentationTransfer.lean",
+    "name": "CascadeResearch.B015.Transfer.Ex.\u03c1"
+   },
+   "why": "another name, small or a closed example value"
+  },
+  {
+   "copy": {
+    "file": "CascadeMemory/Successor/Research/B004/PartitionDecomposition.lean",
+    "name": "B004.PartitionDecomposition.finIssue"
+   },
+   "digest": "e46b9865b981f68f29d38e0bfb1accc8",
+   "kind": "definition",
+   "size": 7,
+   "survivor": {
+    "file": "CascadeMemory/Successor/Research/B005/RestrictionFutures.lean",
+    "name": "B005.RestrictionFutures.finSets"
+   },
+   "why": "another name, small or a closed example value"
+  },
+  {
+   "copy": {
+    "file": "CascadeMemory/Successor/RECOVERIES/gen9-coverage/lean/Gen9Coverage/Concerns.lean",
+    "name": "Gen9Coverage.Concerns.Radiator.Sit"
+   },
+   "digest": "e49fd25457ffbdc40d3884f177004c04",
+   "kind": "abbrev",
+   "size": 2,
+   "survivor": {
+    "file": "Cascade:NATIVE/LEAN/Cascade/Listed/Extension.lean",
+    "name": "Cascade.Listed.BWorld"
+   },
+   "why": "another name, small or a closed example value"
+  },
+  {
+   "copy": {
+    "file": "CascadeMemory/Successor/B050/Remedy.lean",
+    "name": "B050.Remedy.Polarity.Case1"
+   },
+   "digest": "e60792e3b59bbb42b96e307ca339871c",
+   "kind": "abbrev",
+   "size": 3,
+   "survivor": {
+    "file": "Cascade:NATIVE/LEAN/Cascade/Assembly.lean",
+    "name": "Cascade.Assembly.ProductGuard.Sit"
+   },
+   "why": "another name, small or a closed example value"
+  },
+  {
+   "copy": {
+    "file": "CascadeMemory/Successor/COMMISSIONS/B3-A10/histories/CriticProbe.lean",
+    "name": "CascadeResearch.Critic.RecordsProbe.FW"
+   },
+   "digest": "e60792e3b59bbb42b96e307ca339871c",
+   "kind": "abbrev",
+   "size": 3,
+   "survivor": {
+    "file": "Cascade:NATIVE/LEAN/Cascade/Assembly.lean",
+    "name": "Cascade.Assembly.ProductGuard.Sit"
+   },
+   "why": "another name, small or a closed example value"
+  },
+  {
+   "copy": {
+    "file": "CascadeMemory/Successor/Research/B032/FutureTests.lean",
+    "name": "OverwriteExample.State"
+   },
+   "digest": "e60792e3b59bbb42b96e307ca339871c",
+   "kind": "abbrev",
+   "size": 3,
+   "survivor": {
+    "file": "Cascade:NATIVE/LEAN/Cascade/Assembly.lean",
+    "name": "Cascade.Assembly.ProductGuard.Sit"
+   },
+   "why": "another name, small or a closed example value"
+  },
+  {
+   "copy": {
+    "file": "CascadeMemory/Successor/Research/DestructiveTestSettling.lean",
+    "name": "DestructiveTestSettling.X"
+   },
+   "digest": "e60792e3b59bbb42b96e307ca339871c",
+   "kind": "abbrev",
+   "size": 3,
+   "survivor": {
+    "file": "Cascade:NATIVE/LEAN/Cascade/Assembly.lean",
+    "name": "Cascade.Assembly.ProductGuard.Sit"
+   },
+   "why": "another name, small or a closed example value"
+  },
+  {
+   "copy": {
+    "file": "CascadeMemory/Successor/Research/DisturbingSteps.lean",
+    "name": "DisturbingSteps.Valves.VX"
+   },
+   "digest": "e60792e3b59bbb42b96e307ca339871c",
+   "kind": "abbrev",
+   "size": 3,
+   "survivor": {
+    "file": "Cascade:NATIVE/LEAN/Cascade/Assembly.lean",
+    "name": "Cascade.Assembly.ProductGuard.Sit"
+   },
+   "why": "another name, small or a closed example value"
+  },
+  {
+   "copy": {
+    "file": "CascadeMemory/Successor/Research/RelativeSplitThreeCoords.lean",
+    "name": "RelativeSplit.Bool3.B3"
+   },
+   "digest": "e60792e3b59bbb42b96e307ca339871c",
+   "kind": "abbrev",
+   "size": 3,
+   "survivor": {
+    "file": "Cascade:NATIVE/LEAN/Cascade/Assembly.lean",
+    "name": "Cascade.Assembly.ProductGuard.Sit"
+   },
+   "why": "another name, small or a closed example value"
+  },
+  {
+   "copy": {
+    "file": "CascadeMemory/Successor/COMMISSIONS/B3-A11/synthesis/Whole.lean",
+    "name": "B3A11.Whole.Cfg"
+   },
+   "digest": "e796768e91d6a4459e41d9b77df65588",
+   "kind": "abbrev",
+   "size": 4,
+   "survivor": {
+    "file": "CascadeMemory/Successor/B050/Remedy.lean",
+    "name": "B050.Remedy.Polarity.Case2"
+   },
+   "why": "another name, small or a closed example value"
+  },
+  {
+   "copy": {
+    "file": "CascadeMemory/Successor/Research/AndOrDecision.lean",
+    "name": "AndOrDecision.Pump.B4"
+   },
+   "digest": "e796768e91d6a4459e41d9b77df65588",
+   "kind": "abbrev",
+   "size": 4,
+   "survivor": {
+    "file": "CascadeMemory/Successor/B050/Remedy.lean",
+    "name": "B050.Remedy.Polarity.Case2"
+   },
+   "why": "another name, small or a closed example value"
+  },
+  {
+   "copy": {
+    "file": "CascadeMemory/Successor/Research/BarrierPreemptionHPFast.lean",
+    "name": "BarrierPreemptionHPFast.V4"
+   },
+   "digest": "e796768e91d6a4459e41d9b77df65588",
+   "kind": "abbrev",
+   "size": 4,
+   "survivor": {
+    "file": "CascadeMemory/Successor/B050/Remedy.lean",
+    "name": "B050.Remedy.Polarity.Case2"
+   },
+   "why": "another name, small or a closed example value"
+  },
+  {
+   "copy": {
+    "file": "CascadeMemory/Successor/COMMISSIONS/CE-02/preserved/critic-placement/Critic/Placement.lean",
+    "name": "CriticPlacement.qTT"
+   },
+   "digest": "e9a87935597bc19e3000b77c966998cd",
+   "kind": "definition",
+   "size": 2,
+   "survivor": {
+    "file": "Cascade:NATIVE/LEAN/Inquiry/Locality.lean",
+    "name": "Inquiry.guardQ"
+   },
+   "why": "another name, small or a closed example value"
+  },
+  {
+   "copy": {
+    "file": "CascadeMemory/Successor/COMMISSIONS/B3-A07/attribution/Change.lean",
+    "name": "CascadeResearch.A07.SDesig"
+   },
+   "digest": "ecdca63f7ae071ec920b479710363e96",
+   "kind": "abbrev",
+   "size": 7,
+   "survivor": {
+    "file": "CascadeMemory/Successor/COMMISSIONS/B3-A07/attribution/Change.lean",
+    "name": "CascadeResearch.A07.SWorld"
+   },
+   "why": "another name, small or a closed example value"
+  },
+  {
+   "copy": {
+    "file": "CascadeMemory/Successor/Research/PumpDutiesCritique.lean",
+    "name": "CascadeResearch.B055.Critique.Readings.dutyInstalled"
+   },
+   "digest": "ed528c51b41ee8f2bcc99c6725b86de1",
+   "kind": "definition",
+   "size": 11,
+   "survivor": {
+    "file": "CascadeMemory/Successor/Research/PumpDuties.lean",
+    "name": "CascadeResearch.B055.Readings.asClaim"
+   },
+   "why": "another name, small or a closed example value"
+  },
+  {
+   "copy": {
+    "file": "CascadeMemory/Successor/COMMISSIONS/B3-A08/organized/CriticProbe.lean",
+    "name": "B3A08.Critic.Atoms.route"
+   },
+   "digest": "ef3daf83d5a4c27f03d826a629efcf8f",
+   "kind": "definition",
+   "size": 27,
+   "survivor": {
+    "file": "CascadeMemory/Successor/COMMISSIONS/B3-A08/organized/Contribution.lean",
+    "name": "B3A08.Contribution.Over.C"
+   },
+   "why": "another name, small or a closed example value"
+  },
+  {
+   "copy": {
+    "file": "CascadeMemory/Successor/Research/PumpDuties.lean",
+    "name": "CascadeResearch.B055.UnderCapacity.Cfg"
+   },
+   "digest": "f55c17cd1c80a6f1aff446f8e13719c1",
+   "kind": "abbrev",
+   "size": 6,
+   "survivor": {
+    "file": "Cascade:NATIVE/LEAN/Cascade/Examples/Listed.lean",
+    "name": "Cascade.Examples.Listed.Pat"
+   },
+   "why": "another name, small or a closed example value"
+  },
+  {
+   "copy": {
+    "file": "CascadeMemory/Successor/COMMISSIONS/B3-A09/inquiry/InformationStates.lean",
+    "name": "B3A09.InformationStates.rObs"
+   },
+   "digest": "f65d94bdabacf4fc6b23ec9cd2852b26",
+   "kind": "definition",
+   "size": 14,
+   "survivor": {
+    "file": "Cascade:NATIVE/LEAN/Organization/Incidence.lean",
+    "name": "Organization.Incidence.CoMembership.I"
+   },
+   "why": "another name, small or a closed example value"
+  },
+  {
+   "copy": {
+    "file": "CascadeMemory/Successor/A009/Obstruct.lean",
+    "name": "A009.Settle.Uncalibrated.R"
+   },
+   "digest": "f6c7b955e361a0dabfcc36e3c568da96",
+   "kind": "definition",
+   "size": 14,
+   "survivor": {
+    "file": "Cascade:NATIVE/LEAN/Organization/Integrated.lean",
+    "name": "Organization.Integrated.K\u2080'"
+   },
+   "why": "another name, small or a closed example value"
+  },
+  {
+   "copy": {
+    "file": "CascadeMemory/Successor/COMMISSIONS/B3-A01/degrees/StateOperations.lean",
+    "name": "CascadeResearch.StateOps.mirrorK"
+   },
+   "digest": "f6c7b955e361a0dabfcc36e3c568da96",
+   "kind": "definition",
+   "size": 14,
+   "survivor": {
+    "file": "Cascade:NATIVE/LEAN/Organization/Integrated.lean",
+    "name": "Organization.Integrated.K\u2080'"
+   },
+   "why": "another name, small or a closed example value"
+  },
+  {
+   "copy": {
+    "file": "CascadeMemory/Successor/Research/A009/Obstruct.lean",
+    "name": "A009.Settle.Uncalibrated.R"
+   },
+   "digest": "f6c7b955e361a0dabfcc36e3c568da96",
+   "kind": "definition",
+   "size": 14,
+   "survivor": {
+    "file": "Cascade:NATIVE/LEAN/Organization/Integrated.lean",
+    "name": "Organization.Integrated.K\u2080'"
+   },
+   "why": "another name, small or a closed example value"
+  },
+  {
+   "copy": {
+    "file": "CascadeMemory/Successor/B1A01/TokensRelabel.lean",
+    "name": "B1A01.TokensRelabel.Iopen"
+   },
+   "digest": "f8bd3e07024d879fa7af7aea6ffa24fb",
+   "kind": "definition",
+   "size": 34,
+   "survivor": {
+    "file": "Cascade:NATIVE/LEAN/Cascade/Examples/Supplied.lean",
+    "name": "Cascade.Examples.Supplied.Iroom"
+   },
+   "why": "another name, small or a closed example value"
+  },
+  {
+   "copy": {
+    "file": "CascadeMemory/Successor/COMMISSIONS/B3-A11/synthesis/Interfaces.lean",
+    "name": "B3A11.Interfaces.Trap.passes"
+   },
+   "digest": "fb7e278dc1275ed6c4ba65c56db4e8f6",
+   "kind": "definition",
+   "size": 13,
+   "survivor": {
+    "file": "Cascade:NATIVE/LEAN/Cascade/Substitution.lean",
+    "name": "Cascade.Substitution.Cofinite.isZero"
+   },
+   "why": "another name, small or a closed example value"
+  },
+  {
+   "copy": {
+    "file": "CascadeMemory/Successor/COMMISSIONS/B3-A10/histories/Transfer.lean",
+    "name": "CascadeResearch.Transfer.State.Replaced"
+   },
+   "digest": "fd746a0071c55999741dbbf58fcb60b4",
+   "kind": "abbrev",
+   "size": 0,
+   "survivor": {
+    "file": "CascadeMemory/Successor/COMMISSIONS/B3-A08/organized/Step.lean",
+    "name": "B3A08.Step.Compose.E2"
+   },
+   "why": "another name, small or a closed example value"
+  },
+  {
+   "copy": {
+    "file": "CascadeMemory/Successor/Research/B010/CriticComparisons.lean",
+    "name": "B010.CriticComparisons.Chaotic"
+   },
+   "digest": "fd746a0071c55999741dbbf58fcb60b4",
+   "kind": "definition",
+   "size": 0,
+   "survivor": {
+    "file": "CascadeMemory/Successor/COMMISSIONS/B3-A08/organized/Step.lean",
+    "name": "B3A08.Step.Compose.E2"
+   },
+   "why": "another name, small or a closed example value"
+  },
+  {
+   "copy": {
+    "file": "CascadeMemory/Successor/Research/A005/SchemaResidual.lean",
+    "name": "SchemaBridge.ResidualExample.o\u2081"
+   },
+   "digest": "027c25e31b09e18e0f65e4b25345990d",
+   "kind": "abbrev",
+   "size": 5,
+   "survivor": {
+    "file": "CascadeMemory/Successor/Research/B003/Refinement.lean",
+    "name": "B003.Refinement.XorAxis.o\u2081"
+   },
+   "why": "small shape shared by unrelated files"
+  },
+  {
+   "copy": {
+    "file": "CascadeMemory/Successor/Research/A005/SchemaResidual.lean",
+    "name": "SchemaBridge.ResidualExample.q"
+   },
+   "digest": "04a9c67b00cb2d1b829ab2d8bbddd9fa",
+   "kind": "abbrev",
+   "size": 5,
+   "survivor": {
+    "file": "Cascade:NATIVE/LEAN/Cascade/Observation.lean",
+    "name": "Cascade.Observation.Example.q"
+   },
+   "why": "small shape shared by unrelated files"
+  },
+  {
+   "copy": {
+    "file": "CascadeMemory/Successor/Research/ClearingRead.lean",
+    "name": "ClearingRead.Pump"
+   },
+   "digest": "0ba7a485797644868f34703deff86387",
+   "kind": "inductive",
+   "size": 0,
+   "survivor": {
+    "file": "CascadeMemory/Successor/Research/DivisionSelection.lean",
+    "name": "B057.DivisionSelection.TwoPumps.Pump"
+   },
+   "why": "small shape shared by unrelated files"
+  },
+  {
+   "copy": {
+    "file": "CascadeMemory/Successor/Research/B010/Comparisons.lean",
+    "name": "B010.Comparisons.F3"
+   },
+   "digest": "1a0b2f4d6e381567220aee37c4dcb5f2",
+   "kind": "abbrev",
+   "size": 6,
+   "survivor": {
+    "file": "CascadeMemory/Successor/Research/B012/UpperBoundary.lean",
+    "name": "B012.UpperBoundary.F3"
+   },
+   "why": "small shape shared by unrelated files"
+  },
+  {
+   "copy": {
+    "file": "CascadeMemory/Successor/Research/B027/JointRecordStepExactness.lean",
+    "name": "B027.JointRecordStep.InfEx.w"
+   },
+   "digest": "26635ba31d486809b19301884ec1d99e",
+   "kind": "definition",
+   "size": 4,
+   "survivor": {
+    "file": "CascadeMemory/Successor/Research/B027/HistoryRecords2.lean",
+    "name": "B027.HistoryRecords.ExChain.w"
+   },
+   "why": "small shape shared by unrelated files"
+  },
+  {
+   "copy": {
+    "file": "CascadeMemory/Successor/Research/DisturbingSteps.lean",
+    "name": "DisturbingSteps.Valves.VExp"
+   },
+   "digest": "3b7ee518ee7c0e09c8a28066033de4dc",
+   "kind": "inductive",
+   "size": 2,
+   "survivor": {
+    "file": "CascadeMemory/Successor/COMMISSIONS/B3-A09/inquiry/Experiments.lean",
+    "name": "B3A09.Experiments.VExp"
+   },
+   "why": "small shape shared by unrelated files"
+  },
+  {
+   "copy": {
+    "file": "CascadeMemory/Successor/Research/Critic/DatedDesignationProbe.lean",
+    "name": "B029.CriticDated.Meaning.cId"
+   },
+   "digest": "460e2eb833c7367b1918dcf6f16390fe",
+   "kind": "definition",
+   "size": 6,
+   "survivor": {
+    "file": "CascadeMemory/Successor/Research/DatedResolution.lean",
+    "name": "B029.DatedResolution.Witness.cId"
+   },
+   "why": "small shape shared by unrelated files"
+  },
+  {
+   "copy": {
+    "file": "CascadeMemory/Successor/RECOVERIES/RR-04/FixedGraph.lean",
+    "name": "IntegratedRecovery.FixedGraph.LVal"
+   },
+   "digest": "4b468a135cc83da052a8effe208808f8",
+   "kind": "abbrev",
+   "size": 2,
+   "survivor": {
+    "file": "CascadeMemory/Successor/RECOVERIES/RelevancePilot/HistoricalCounting.lean",
+    "name": "BookIIAttachment.LVal"
+   },
+   "why": "small shape shared by unrelated files"
+  },
+  {
+   "copy": {
+    "file": "CascadeMemory/Successor/COMMISSIONS/B3-A13/state/Openings.lean",
+    "name": "B3A13.Replacement.TwoRoles.Cfg"
+   },
+   "digest": "4bb877d412a39046337998383b3e89e7",
+   "kind": "abbrev",
+   "size": 8,
+   "survivor": {
+    "file": "CascadeMemory/Successor/Research/ReplacementTargetTrace.lean",
+    "name": "B029.TargetTrace.Witness.Cfg"
+   },
+   "why": "small shape shared by unrelated files"
+  },
+  {
+   "copy": {
+    "file": "CascadeMemory/Successor/Research/Organized/FeedbackWarrants.lean",
+    "name": "B031.FeedbackWarrants.Multiplicity.Q_total"
+   },
+   "digest": "56a0fb581bd1da189795eea90780b74c",
+   "kind": "theorem",
+   "size": 9,
+   "survivor": {
+    "file": "CascadeMemory/Successor/COMMISSIONS/B3-A08/organized/Step.lean",
+    "name": "B3A08.Step.Compose.Q_total"
+   },
+   "why": "small shape shared by unrelated files"
+  },
+  {
+   "copy": {
+    "file": "CascadeMemory/Successor/B1A01/RefusalConstraint.lean",
+    "name": "B1A01.RefusalConstraint.D0"
+   },
+   "digest": "8753b2777a944e8d31755beb43024be8",
+   "kind": "definition",
+   "size": 8,
+   "survivor": {
+    "file": "CascadeMemory/Successor/B1A01/Refusal.lean",
+    "name": "B1A01.Refusal.D0"
+   },
+   "why": "small shape shared by unrelated files"
+  },
+  {
+   "copy": {
+    "file": "CascadeMemory/Successor/Critic/B1A01Critic.lean",
+    "name": "Critic.B1A01.D0"
+   },
+   "digest": "8753b2777a944e8d31755beb43024be8",
+   "kind": "definition",
+   "size": 8,
+   "survivor": {
+    "file": "CascadeMemory/Successor/B1A01/Refusal.lean",
+    "name": "B1A01.Refusal.D0"
+   },
+   "why": "small shape shared by unrelated files"
+  },
+  {
+   "copy": {
+    "file": "CascadeMemory/Successor/COMMISSIONS/B3-A08/organized/CriticProbe.lean",
+    "name": "B3A08.Critic.Correlated.Cfg"
+   },
+   "digest": "a0e25bba203b2f405f105a0b025274d8",
+   "kind": "abbrev",
+   "size": 6,
+   "survivor": {
+    "file": "CascadeMemory/Successor/Research/Organized/LocalHull.lean",
+    "name": "RR18.LocalHull.Example.Cfg"
+   },
+   "why": "small shape shared by unrelated files"
+  },
+  {
+   "copy": {
+    "file": "CascadeMemory/Successor/COMMISSIONS/B3-A08/organized/CriticProbe.lean",
+    "name": "B3A08.Critic.Redundant.Cfg"
+   },
+   "digest": "a0e25bba203b2f405f105a0b025274d8",
+   "kind": "abbrev",
+   "size": 6,
+   "survivor": {
+    "file": "CascadeMemory/Successor/Research/Organized/LocalHull.lean",
+    "name": "RR18.LocalHull.Example.Cfg"
+   },
+   "why": "small shape shared by unrelated files"
+  },
+  {
+   "copy": {
+    "file": "CascadeMemory/Successor/COMMISSIONS/B3-A08/organized/Grouping.lean",
+    "name": "B3A08.Grouping.Correlated.Cfg"
+   },
+   "digest": "a0e25bba203b2f405f105a0b025274d8",
+   "kind": "abbrev",
+   "size": 6,
+   "survivor": {
+    "file": "CascadeMemory/Successor/Research/Organized/LocalHull.lean",
+    "name": "RR18.LocalHull.Example.Cfg"
+   },
+   "why": "small shape shared by unrelated files"
+  },
+  {
+   "copy": {
+    "file": "CascadeMemory/Successor/COMMISSIONS/B3-A08/organized/Grouping.lean",
+    "name": "B3A08.Grouping.Route.Cfg"
+   },
+   "digest": "a0e25bba203b2f405f105a0b025274d8",
+   "kind": "abbrev",
+   "size": 6,
+   "survivor": {
+    "file": "CascadeMemory/Successor/Research/Organized/LocalHull.lean",
+    "name": "RR18.LocalHull.Example.Cfg"
+   },
+   "why": "small shape shared by unrelated files"
+  },
+  {
+   "copy": {
+    "file": "CascadeMemory/Successor/Research/B026/AnswerPreservation.lean",
+    "name": "Research.B026.AnswerPreservation.Diag.Cfg"
+   },
+   "digest": "a0e25bba203b2f405f105a0b025274d8",
+   "kind": "abbrev",
+   "size": 6,
+   "survivor": {
+    "file": "CascadeMemory/Successor/Research/Organized/LocalHull.lean",
+    "name": "RR18.LocalHull.Example.Cfg"
+   },
+   "why": "small shape shared by unrelated files"
+  },
+  {
+   "copy": {
+    "file": "CascadeMemory/Successor/Research/PumpDuties.lean",
+    "name": "CascadeResearch.B055.Obstructed.Cfg"
+   },
+   "digest": "a0e25bba203b2f405f105a0b025274d8",
+   "kind": "abbrev",
+   "size": 6,
+   "survivor": {
+    "file": "CascadeMemory/Successor/Research/Organized/LocalHull.lean",
+    "name": "RR18.LocalHull.Example.Cfg"
+   },
+   "why": "small shape shared by unrelated files"
+  },
+  {
+   "copy": {
+    "file": "CascadeMemory/Successor/COMMISSIONS/B3-A01/degrees/CriticProbe.lean",
+    "name": "CriticProbe.coref_open"
+   },
+   "digest": "c4bdf598bd6b14f94e916f66d782d068",
+   "kind": "theorem",
+   "size": 7,
+   "survivor": {
+    "file": "CascadeMemory/Successor/COMMISSIONS/B3-A01/degrees/Attribution.lean",
+    "name": "CascadeResearch.Degrees.coref_open"
+   },
+   "why": "small shape shared by unrelated files"
+  },
+  {
+   "copy": {
+    "file": "CascadeMemory/Successor/COMMISSIONS/B3-A13/state/OpeningsBoundaries.lean",
+    "name": "B3A13.Replacement.InstallOnly.Cfg"
+   },
+   "digest": "ce2091d4ed8a37a0820c058a001e0d26",
+   "kind": "abbrev",
+   "size": 8,
+   "survivor": {
+    "file": "CascadeMemory/Successor/COMMISSIONS/B3-A13/state/Replacement.lean",
+    "name": "B3A13.Replacement.Pump.Cfg"
+   },
+   "why": "small shape shared by unrelated files"
+  },
+  {
+   "copy": {
+    "file": "CascadeMemory/Successor/Research/OperationClassComposition.lean",
+    "name": "Research.OperationClassComposition.RoleWitness.Cfg"
+   },
+   "digest": "ce2091d4ed8a37a0820c058a001e0d26",
+   "kind": "abbrev",
+   "size": 8,
+   "survivor": {
+    "file": "CascadeMemory/Successor/COMMISSIONS/B3-A13/state/Replacement.lean",
+    "name": "B3A13.Replacement.Pump.Cfg"
+   },
+   "why": "small shape shared by unrelated files"
+  },
+  {
+   "copy": {
+    "file": "CascadeMemory/Successor/Research/OperationClassComposition.lean",
+    "name": "Research.OperationClassComposition.SwapWitness.Cfg"
+   },
+   "digest": "ce2091d4ed8a37a0820c058a001e0d26",
+   "kind": "abbrev",
+   "size": 8,
+   "survivor": {
+    "file": "CascadeMemory/Successor/COMMISSIONS/B3-A13/state/Replacement.lean",
+    "name": "B3A13.Replacement.Pump.Cfg"
+   },
+   "why": "small shape shared by unrelated files"
+  },
+  {
+   "copy": {
+    "file": "CascadeMemory/Successor/COMMISSIONS/B3-A01/repair/probes/r7_two_records.lean",
+    "name": "R7TwoRecords.Record"
+   },
+   "digest": "e41c6021efeb1f9a28f1b67ebd6c2867",
+   "kind": "abbrev",
+   "size": 3,
+   "survivor": {
+    "file": "CascadeMemory/Successor/COMMISSIONS/B3-A01/repair/probes/r6_split_condition.lean",
+    "name": "R6SplitCondition.Record"
+   },
+   "why": "small shape shared by unrelated files"
+  },
+  {
+   "copy": {
+    "file": "CascadeMemory/Successor/RECOVERIES/RR-11/CellDecisions.lean",
+    "name": "VersionNRecovery.Record"
+   },
+   "digest": "e41c6021efeb1f9a28f1b67ebd6c2867",
+   "kind": "abbrev",
+   "size": 3,
+   "survivor": {
+    "file": "CascadeMemory/Successor/COMMISSIONS/B3-A01/repair/probes/r6_split_condition.lean",
+    "name": "R6SplitCondition.Record"
+   },
+   "why": "small shape shared by unrelated files"
+  },
+  {
+   "copy": {
+    "file": "CascadeMemory/Successor/RECOVERIES/gen9-coverage/lean/Gen9Coverage/TestContract.lean",
+    "name": "Gen9Coverage.TestContract.Example.Sit"
+   },
+   "digest": "e60792e3b59bbb42b96e307ca339871c",
+   "kind": "abbrev",
+   "size": 3,
+   "survivor": {
+    "file": "Cascade:NATIVE/LEAN/Cascade/Assembly.lean",
+    "name": "Cascade.Assembly.ProductGuard.Sit"
+   },
+   "why": "small shape shared by unrelated files"
+  },
+  {
+   "copy": {
+    "file": "CascadeMemory/Successor/Research/BarrierPreemptionHPFast.lean",
+    "name": "BarrierPreemptionHPFast.Order"
+   },
+   "digest": "f4e7318e0c2504a542db4e33f7ee2084",
+   "kind": "inductive",
+   "size": 0,
+   "survivor": {
+    "file": "CascadeMemory/Successor/B036/ArrestSeparation.lean",
+    "name": "B036.ArrestSeparation.Order"
+   },
+   "why": "small shape shared by unrelated files"
+  },
+  {
+   "copy": {
+    "file": "CascadeMemory/Successor/Research/OperationClassComposition.lean",
+    "name": "Research.OperationClassComposition.RoleWitness.b"
+   },
+   "digest": "013b1ec217472a76c7c016846a490f4e",
+   "kind": "definition",
+   "size": 18,
+   "survivor": {
+    "file": "CascadeMemory/Successor/COMMISSIONS/B3-A13/state/OpeningsBoundaries.lean",
+    "name": "B3A13.Replacement.InstallOnly.b"
+   },
+   "why": "stated over a copy that is not merged"
+  },
+  {
+   "copy": {
+    "file": "CascadeMemory/Successor/COMMISSIONS/B3-A13/state/InstallNerodeAndRectangles.lean",
+    "name": "B3A13.Replacement.install_future_equiv_iff"
+   },
+   "digest": "0158da625fc185ddd3bf3f04165c43da",
+   "kind": "theorem",
+   "size": 57,
+   "survivor": {
+    "file": "CascadeMemory/Successor/COMMISSIONS/B3-A13/state/ChangeReplacementBoundaries.lean",
+    "name": "B3A13.Replacement.installs_future_equiv_iff"
+   },
+   "why": "the two files declare one name differently (diverged versions)"
+  },
+  {
+   "copy": {
+    "file": "CascadeMemory/Successor/Research/Choice/DescribableDepth.lean",
+    "name": "Choice.Describability.isUpperSet_settleable'"
+   },
+   "digest": "01d8202426bf56af00da36ced01e46b6",
+   "kind": "theorem",
+   "size": 30,
+   "survivor": {
+    "file": "CascadeMemory/Successor/Research/Choice/Allowance.lean",
+    "name": "Choice.Allowance.isUpperSet_settleable"
+   },
+   "why": "stated over a copy that is not merged"
+  },
+  {
+   "copy": {
+    "file": "CascadeMemory/Successor/COMMISSIONS/B3-A03/identity/CriticProbe.lean",
+    "name": "CascadeResearch.IdentityCritic.Flags"
+   },
+   "digest": "0dc4d51622610d8beb4a9140cfd786b1",
+   "kind": "structure",
+   "size": 12,
+   "survivor": {
+    "file": "CascadeMemory/Successor/COMMISSIONS/B3-A03/identity/Identity.lean",
+    "name": "CascadeResearch.Identity.Flags"
+   },
+   "why": "the two files declare one name differently (diverged versions)"
+  },
+  {
+   "copy": {
+    "file": "CascadeMemory/Successor/Research/CrossedCutsCopy.lean",
+    "name": "CrossedCuts.rowAnd"
+   },
+   "digest": "10e60976753d4f1f32bcdabff6524d4e",
+   "kind": "definition",
+   "size": 34,
+   "survivor": {
+    "file": "CascadeMemory/Successor/Research/CrossedCuts.lean",
+    "name": "CrossedCuts.rowAnd"
+   },
+   "why": "the two files declare one name differently (diverged versions)"
+  },
+  {
+   "copy": {
+    "file": "CascadeMemory/Successor/COMMISSIONS/B3-A03/identity/CriticProbe.lean",
+    "name": "CascadeResearch.IdentityCritic.hybIn"
+   },
+   "digest": "1132fd9539d06ea00d7544852abe342d",
+   "kind": "definition",
+   "size": 23,
+   "survivor": {
+    "file": "CascadeMemory/Successor/COMMISSIONS/B3-A03/identity/Hybrid.lean",
+    "name": "CascadeResearch.IdentityHybrid.hybIn"
+   },
+   "why": "the two files declare one name differently (diverged versions)"
+  },
+  {
+   "copy": {
+    "file": "CascadeMemory/Successor/Research/CrossedCutsCopy.lean",
+    "name": "CrossedCuts.Sharp.readAt"
+   },
+   "digest": "13254e654ffc4217611853ee099e9025",
+   "kind": "definition",
+   "size": 25,
+   "survivor": {
+    "file": "CascadeMemory/Successor/Research/CrossedCuts.lean",
+    "name": "CrossedCuts.Sharp.readAt"
+   },
+   "why": "the two files declare one name differently (diverged versions)"
+  },
+  {
+   "copy": {
+    "file": "CascadeMemory/Successor/Research/RankedRuns/BookMagazine.lean",
+    "name": "A011.RankedRuns.BookMagazine.bookOn"
+   },
+   "digest": "1f85510610905075c43d94dba388717e",
+   "kind": "abbrev",
+   "size": 10,
+   "survivor": {
+    "file": "CascadeMemory/Successor/COMMISSIONS/B3-A13/state/Change.lean",
+    "name": "B3A13.Change.Table.bookOn"
+   },
+   "why": "stated over a copy that is not merged"
+  },
+  {
+   "copy": {
+    "file": "CascadeMemory/Successor/Research/CrossedCutsCopy.lean",
+    "name": "CrossedCuts.Sharp.two_insufficient"
+   },
+   "digest": "2550723bc5dd56dc820ef690157031af",
+   "kind": "theorem",
+   "size": 42,
+   "survivor": {
+    "file": "CascadeMemory/Successor/Research/CrossedCuts.lean",
+    "name": "CrossedCuts.Sharp.two_insufficient"
+   },
+   "why": "the two files declare one name differently (diverged versions)"
+  },
+  {
+   "copy": {
+    "file": "CascadeMemory/Successor/Research/B010/CriticComparisons.lean",
+    "name": "B010.CriticComparisons.not_agree_delMenu_two"
+   },
+   "digest": "284b30a5826fd4c56d44474de00db013",
+   "kind": "theorem",
+   "size": 20,
+   "survivor": {
+    "file": "CascadeMemory/Successor/Research/B010/Comparisons.lean",
+    "name": "B010.Comparisons.not_agree_delMenu_two_U\u2081U\u2082"
+   },
+   "why": "stated over a copy that is not merged"
+  },
+  {
+   "copy": {
+    "file": "CascadeMemory/Successor/COMMISSIONS/B3-A08/organized/CriticProbe.lean",
+    "name": "B3A08.Critic.Correlated.g\u2082"
+   },
+   "digest": "334c8cfdb01272e74fde4a57376997e2",
+   "kind": "definition",
+   "size": 26,
+   "survivor": {
+    "file": "CascadeMemory/Successor/Research/B042/Calibration.lean",
+    "name": "B042.Calibration.P2"
+   },
+   "why": "stated over a copy that is not merged"
+  },
+  {
+   "copy": {
+    "file": "CascadeMemory/Successor/Research/DisturbingSteps.lean",
+    "name": "DisturbingSteps.Panel.cool_iterate_fst"
+   },
+   "digest": "338f69a233c42993fe31cd28b2b77827",
+   "kind": "theorem",
+   "size": 24,
+   "survivor": {
+    "file": "CascadeMemory/Successor/Research/CoolingCounterfactual.lean",
+    "name": "CoolingCounterfactual.cool_iterate_fst"
+   },
+   "why": "stated over a copy that is not merged"
+  },
+  {
+   "copy": {
+    "file": "CascadeMemory/Successor/A009/FreeAccess.lean",
+    "name": "A009.FreeAccess.settleable_of_pointSettleable"
+   },
+   "digest": "3540be1e1809f4952e9d50e7cebf14d1",
+   "kind": "theorem",
+   "size": 50,
+   "survivor": {
+    "file": "CascadeMemory/Successor/Research/A009/FreeAccess.lean",
+    "name": "A009.FreeAccess.settleable_of_pointSettleable"
+   },
+   "why": "stated over a copy that is not merged"
+  },
+  {
+   "copy": {
+    "file": "CascadeMemory/Successor/A009/FreeAccess.lean",
+    "name": "A009.FreeAccess.settlesAt_full_cell"
+   },
+   "digest": "36373efb8499fe18d5806ee4caaa5c1a",
+   "kind": "theorem",
+   "size": 62,
+   "survivor": {
+    "file": "CascadeMemory/Successor/Research/A009/FreeAccess.lean",
+    "name": "A009.FreeAccess.settlesAt_full_cell"
+   },
+   "why": "stated over a copy that is not merged"
+  },
+  {
+   "copy": {
+    "file": "CascadeMemory/Successor/Research/B007/EditTargets.lean",
+    "name": "B007.EditTargets.Valves.fam_hN"
+   },
+   "digest": "3dade55fa82ce2d0d25226e40a6ea443",
+   "kind": "theorem",
+   "size": 40,
+   "survivor": {
+    "file": "CascadeMemory/Successor/Research/B007/EditTargets.lean",
+    "name": "B007.EditTargets.Valves.fam_hL"
+   },
+   "why": "stated over a copy that is not merged"
+  },
+  {
+   "copy": {
+    "file": "CascadeMemory/Successor/Research/A009Copy/Settle.lean",
+    "name": "A009.Settle.settleable_iff_no_obstruction"
+   },
+   "digest": "3feb89f055417c633a4c7f74f0978879",
+   "kind": "theorem",
+   "size": 72,
+   "survivor": {
+    "file": "CascadeMemory/Successor/Research/A009/Characterize.lean",
+    "name": "A009.Settle.settleable_iff_no_obstruction"
+   },
+   "why": "the two files declare one name differently (diverged versions)"
+  },
+  {
+   "copy": {
+    "file": "CascadeMemory/Successor/Research/CT03Judge/TopTransfer.lean",
+    "name": "Research.CT03Judge.LicW.ans"
+   },
+   "digest": "45b0944d3ebc753b0590c7fb69203ee9",
+   "kind": "theorem",
+   "size": 18,
+   "survivor": {
+    "file": "CascadeMemory/Successor/Research/CT03/TopNeeds.lean",
+    "name": "Research.CT03.LicW.ans"
+   },
+   "why": "stated over a copy that is not merged"
+  },
+  {
+   "copy": {
+    "file": "CascadeMemory/Successor/A009/Settle.lean",
+    "name": "A009.Settle.settles_iff_forall_settlesAt"
+   },
+   "digest": "46e37a38f53749578665efd4fbc1d5dd",
+   "kind": "theorem",
+   "size": 44,
+   "survivor": {
+    "file": "CascadeMemory/Successor/Research/A009/Settle.lean",
+    "name": "A009.Settle.settles_iff_forall_settlesAt"
+   },
+   "why": "the two files declare one name differently (diverged versions)"
+  },
+  {
+   "copy": {
+    "file": "CascadeMemory/Successor/Research/Choice/Compactness.lean",
+    "name": "Choice.Compactness.settles_iff_forall_settlesAt"
+   },
+   "digest": "46e37a38f53749578665efd4fbc1d5dd",
+   "kind": "theorem",
+   "size": 44,
+   "survivor": {
+    "file": "CascadeMemory/Successor/Research/A009/Settle.lean",
+    "name": "A009.Settle.settles_iff_forall_settlesAt"
+   },
+   "why": "stated over a copy that is not merged"
+  },
+  {
+   "copy": {
+    "file": "CascadeMemory/Successor/Research/OperationClassComposition.lean",
+    "name": "Research.OperationClassComposition.RoleWitness.a"
+   },
+   "digest": "4b228ef440a3136b5eac5462db22bde2",
+   "kind": "definition",
+   "size": 18,
+   "survivor": {
+    "file": "CascadeMemory/Successor/COMMISSIONS/B3-A13/state/OpeningsBoundaries.lean",
+    "name": "B3A13.Replacement.InstallOnly.a"
+   },
+   "why": "stated over a copy that is not merged"
+  },
+  {
+   "copy": {
+    "file": "CascadeMemory/Successor/COMMISSIONS/B3-A03/identity/CriticProbe.lean",
+    "name": "CascadeResearch.IdentityCritic.satA"
+   },
+   "digest": "5447607f84df103be312f831c1532d80",
+   "kind": "definition",
+   "size": 49,
+   "survivor": {
+    "file": "CascadeMemory/Successor/COMMISSIONS/B3-A03/identity/Identity.lean",
+    "name": "CascadeResearch.Identity.satA"
+   },
+   "why": "the two files declare one name differently (diverged versions)"
+  },
+  {
+   "copy": {
+    "file": "CascadeMemory/Successor/Research/CrossedCutsCopy.lean",
+    "name": "CrossedCuts.Sharp.adaptive_two"
+   },
+   "digest": "54dee6b4b15cef6529e4b47775c484e6",
+   "kind": "theorem",
+   "size": 33,
+   "survivor": {
+    "file": "CascadeMemory/Successor/Research/CrossedCuts.lean",
+    "name": "CrossedCuts.Sharp.adaptive_two"
+   },
+   "why": "the two files declare one name differently (diverged versions)"
+  },
+  {
+   "copy": {
+    "file": "CascadeMemory/Successor/A009/Settle.lean",
+    "name": "A009.Settle.settles"
+   },
+   "digest": "5a949da6459aa908114d6059b580ddff",
+   "kind": "definition",
+   "size": 51,
+   "survivor": {
+    "file": "CascadeMemory/Successor/B050/Remedy.lean",
+    "name": "B050.Remedy.settles"
+   },
+   "why": "the two files declare one name differently (diverged versions)"
+  },
+  {
+   "copy": {
+    "file": "CascadeMemory/Successor/Research/A009Copy/Settle.lean",
+    "name": "A009.Settle.settles"
+   },
+   "digest": "5a949da6459aa908114d6059b580ddff",
+   "kind": "definition",
+   "size": 51,
+   "survivor": {
+    "file": "CascadeMemory/Successor/B050/Remedy.lean",
+    "name": "B050.Remedy.settles"
+   },
+   "why": "the two files declare one name differently (diverged versions)"
+  },
+  {
+   "copy": {
+    "file": "CascadeMemory/Successor/Research/DisturbingSteps.lean",
+    "name": "DisturbingSteps.Panel.pr"
+   },
+   "digest": "5c17f52cbc4eb525d5f6d4bb85e8ed2e",
+   "kind": "definition",
+   "size": 15,
+   "survivor": {
+    "file": "CascadeMemory/Successor/Research/CoolingCounterfactual.lean",
+    "name": "CoolingCounterfactual.pr"
+   },
+   "why": "stated over a copy that is not merged"
+  },
+  {
+   "copy": {
+    "file": "CascadeMemory/Successor/A009/Settle.lean",
+    "name": "A009.Settle.mem_mentionSome_iff"
+   },
+   "digest": "6344d33112a321d8dc7187e1a6be5d53",
+   "kind": "theorem",
+   "size": 34,
+   "survivor": {
+    "file": "CascadeMemory/Successor/Research/A009/Settle.lean",
+    "name": "A009.Settle.mem_mentionSome_iff"
+   },
+   "why": "the two files declare one name differently (diverged versions)"
+  },
+  {
+   "copy": {
+    "file": "CascadeMemory/Successor/Research/A009Copy/Settle.lean",
+    "name": "A009.Settle.mem_mentionSome_iff"
+   },
+   "digest": "6344d33112a321d8dc7187e1a6be5d53",
+   "kind": "theorem",
+   "size": 34,
+   "survivor": {
+    "file": "CascadeMemory/Successor/Research/A009/Settle.lean",
+    "name": "A009.Settle.mem_mentionSome_iff"
+   },
+   "why": "the two files declare one name differently (diverged versions)"
+  },
+  {
+   "copy": {
+    "file": "CascadeMemory/Successor/Research/B048/TwoPartReturn.lean",
+    "name": "B048.TwoPart.inB"
+   },
+   "digest": "653ca3298b6329e867e4f4a2f7a7c829",
+   "kind": "definition",
+   "size": 11,
+   "survivor": {
+    "file": "CascadeMemory/Successor/Research/B048/ReturnGradesExamples.lean",
+    "name": "Research.B048.UnavoidableCuts.Examples.inB"
+   },
+   "why": "stated over a copy that is not merged"
+  },
+  {
+   "copy": {
+    "file": "CascadeMemory/Successor/Research/Choice/DescribableDepth.lean",
+    "name": "Choice.Describability.within_mono'"
+   },
+   "digest": "6afdfd34bffeee88a334749a235de88d",
+   "kind": "theorem",
+   "size": 32,
+   "survivor": {
+    "file": "CascadeMemory/Successor/B050/Disturb.lean",
+    "name": "B050.Remedy.Strat.within_mono"
+   },
+   "why": "stated over a copy that is not merged"
+  },
+  {
+   "copy": {
+    "file": "CascadeMemory/Successor/COMMISSIONS/B3-A05/exterior/CriticProbe.lean",
+    "name": "B3A05.Critic.instDecidableMemProdInsideOutsideSet\u0393W"
+   },
+   "digest": "6b903fe6e36ba16b981adf4be5a38ef8",
+   "kind": "instance",
+   "size": 19,
+   "survivor": {
+    "file": "CascadeMemory/Successor/COMMISSIONS/B3-A05/exterior/Drain.lean",
+    "name": "B3A05.instDecidableMemProdInsideOutsideSet\u0393Limit"
+   },
+   "why": "stated over a copy that is not merged"
+  },
+  {
+   "copy": {
+    "file": "CascadeMemory/Successor/A009/Settle.lean",
+    "name": "A009.Settle.Gap.uniform_two"
+   },
+   "digest": "707249e258392d78f22e32685f2851ff",
+   "kind": "theorem",
+   "size": 18,
+   "survivor": {
+    "file": "CascadeMemory/Successor/Research/A009/Settle.lean",
+    "name": "A009.Settle.Gap.uniform_two"
+   },
+   "why": "the two files declare one name differently (diverged versions)"
+  },
+  {
+   "copy": {
+    "file": "CascadeMemory/Successor/A009/Obstruct.lean",
+    "name": "A009.Settle.Uncalibrated.t"
+   },
+   "digest": "748f5da1bd5b7a7dc2b04b9b21229102",
+   "kind": "definition",
+   "size": 43,
+   "survivor": {
+    "file": "CascadeMemory/Successor/Research/A009/Obstruct.lean",
+    "name": "A009.Settle.Uncalibrated.t"
+   },
+   "why": "the two files declare one name differently (diverged versions)"
+  },
+  {
+   "copy": {
+    "file": "CascadeMemory/Successor/Research/CrossedCutsCopy.lean",
+    "name": "CrossedCuts.Diagonal"
+   },
+   "digest": "7572252a790574e5a8e22e894979302b",
+   "kind": "definition",
+   "size": 66,
+   "survivor": {
+    "file": "CascadeMemory/Successor/Research/CrossedCuts.lean",
+    "name": "CrossedCuts.Diagonal"
+   },
+   "why": "the two files declare one name differently (diverged versions)"
+  },
+  {
+   "copy": {
+    "file": "CascadeMemory/Successor/Research/CrossedCutsCopy.lean",
+    "name": "CrossedCuts.Sharp.Row"
+   },
+   "digest": "757523e9ec3ebebb4df2ae55e4f4126b",
+   "kind": "abbrev",
+   "size": 4,
+   "survivor": {
+    "file": "CascadeMemory/Successor/Research/CrossedCuts.lean",
+    "name": "CrossedCuts.Sharp.Row"
+   },
+   "why": "the two files declare one name differently (diverged versions)"
+  },
+  {
+   "copy": {
+    "file": "CascadeMemory/Successor/Research/CrossedCutsCopy.lean",
+    "name": "CrossedCuts.Sharp.decisive"
+   },
+   "digest": "75da02bac9148678625406c6eff3b032",
+   "kind": "theorem",
+   "size": 76,
+   "survivor": {
+    "file": "CascadeMemory/Successor/Research/CrossedCuts.lean",
+    "name": "CrossedCuts.Sharp.decisive"
+   },
+   "why": "the two files declare one name differently (diverged versions)"
+  },
+  {
+   "copy": {
+    "file": "CascadeMemory/Successor/COMMISSIONS/B3-A03/identity/CriticProbe.lean",
+    "name": "CascadeResearch.IdentityCritic.Claim"
+   },
+   "digest": "7958b95f2f8ed6e00de1ba7d43864240",
+   "kind": "inductive",
+   "size": 21,
+   "survivor": {
+    "file": "CascadeMemory/Successor/COMMISSIONS/B3-A03/identity/Identity.lean",
+    "name": "CascadeResearch.Identity.Claim"
+   },
+   "why": "the two files declare one name differently (diverged versions)"
+  },
+  {
+   "copy": {
+    "file": "CascadeMemory/Successor/A009/Obstruct.lean",
+    "name": "A009.Settle.Uncalibrated.each_behaviour_settles"
+   },
+   "digest": "795d4464e5517ece40b2e0b1004f2bc7",
+   "kind": "theorem",
+   "size": 42,
+   "survivor": {
+    "file": "CascadeMemory/Successor/Research/A009/Obstruct.lean",
+    "name": "A009.Settle.Uncalibrated.each_behaviour_settles"
+   },
+   "why": "the two files declare one name differently (diverged versions)"
+  },
+  {
+   "copy": {
+    "file": "CascadeMemory/Successor/A009/Settle.lean",
+    "name": "A009.Settle.settleable_succ_iff"
+   },
+   "digest": "7b5c2fc6c85b727493264f0a27cacb14",
+   "kind": "theorem",
+   "size": 79,
+   "survivor": {
+    "file": "CascadeMemory/Successor/Research/A009/Settle.lean",
+    "name": "A009.Settle.settleable_succ_iff"
+   },
+   "why": "the two files declare one name differently (diverged versions)"
+  },
+  {
+   "copy": {
+    "file": "CascadeMemory/Successor/Research/A009Copy/Settle.lean",
+    "name": "A009.Settle.settleable_succ_iff"
+   },
+   "digest": "7b5c2fc6c85b727493264f0a27cacb14",
+   "kind": "theorem",
+   "size": 79,
+   "survivor": {
+    "file": "CascadeMemory/Successor/Research/A009/Settle.lean",
+    "name": "A009.Settle.settleable_succ_iff"
+   },
+   "why": "the two files declare one name differently (diverged versions)"
+  },
+  {
+   "copy": {
+    "file": "CascadeMemory/Successor/A009/Settle.lean",
+    "name": "A009.Settle.Gap.t"
+   },
+   "digest": "7bbf6e6a1336ed0ab465a00b11035cdc",
+   "kind": "definition",
+   "size": 22,
+   "survivor": {
+    "file": "CascadeMemory/Successor/Research/A009/Settle.lean",
+    "name": "A009.Settle.Gap.t"
+   },
+   "why": "the two files declare one name differently (diverged versions)"
+  },
+  {
+   "copy": {
+    "file": "CascadeMemory/Successor/Research/A009Copy/Settle.lean",
+    "name": "A009.Settle.Gap.t"
+   },
+   "digest": "7bbf6e6a1336ed0ab465a00b11035cdc",
+   "kind": "definition",
+   "size": 22,
+   "survivor": {
+    "file": "CascadeMemory/Successor/Research/A009/Settle.lean",
+    "name": "A009.Settle.Gap.t"
+   },
+   "why": "the two files declare one name differently (diverged versions)"
+  },
+  {
+   "copy": {
+    "file": "CascadeMemory/Successor/A009/Settle.lean",
+    "name": "A009.Settle.settlesAt"
+   },
+   "digest": "7c269180f2b13a08c16b2fac44d00e4a",
+   "kind": "definition",
+   "size": 55,
+   "survivor": {
+    "file": "CascadeMemory/Successor/Research/A009/Settle.lean",
+    "name": "A009.Settle.settlesAt"
+   },
+   "why": "the two files declare one name differently (diverged versions)"
+  },
+  {
+   "copy": {
+    "file": "CascadeMemory/Successor/Research/Choice/Compactness.lean",
+    "name": "Choice.Compactness.settlesAt"
+   },
+   "digest": "7c269180f2b13a08c16b2fac44d00e4a",
+   "kind": "definition",
+   "size": 55,
+   "survivor": {
+    "file": "CascadeMemory/Successor/Research/A009/Settle.lean",
+    "name": "A009.Settle.settlesAt"
+   },
+   "why": "stated over a copy that is not merged"
+  },
+  {
+   "copy": {
+    "file": "CascadeMemory/Successor/A009/Settle.lean",
+    "name": "A009.Settle.settles_stop_iff"
+   },
+   "digest": "8038ae7c52d6a3623d3af690c9203d9b",
+   "kind": "theorem",
+   "size": 38,
+   "survivor": {
+    "file": "CascadeMemory/Successor/Research/A009/Settle.lean",
+    "name": "A009.Settle.settles_stop_iff"
+   },
+   "why": "the two files declare one name differently (diverged versions)"
+  },
+  {
+   "copy": {
+    "file": "CascadeMemory/Successor/Research/CT03Judge/TopTransfer.lean",
+    "name": "Research.CT03Judge.LicW.own"
+   },
+   "digest": "82902b855589d58bd51a83611cc1449f",
+   "kind": "theorem",
+   "size": 35,
+   "survivor": {
+    "file": "CascadeMemory/Successor/Research/CT03/TopNeeds.lean",
+    "name": "Research.CT03.LicW.own"
+   },
+   "why": "stated over a copy that is not merged"
+  },
+  {
+   "copy": {
+    "file": "CascadeMemory/Successor/COMMISSIONS/B3-A03/identity/CriticProbe.lean",
+    "name": "CascadeResearch.IdentityCritic.imp"
+   },
+   "digest": "88e494b0e94d2dbe44a99971bcac77f5",
+   "kind": "definition",
+   "size": 7,
+   "survivor": {
+    "file": "CascadeMemory/Successor/COMMISSIONS/B3-A03/identity/Hybrid.lean",
+    "name": "CascadeResearch.IdentityHybrid.imp"
+   },
+   "why": "the two files declare one name differently (diverged versions)"
+  },
+  {
+   "copy": {
+    "file": "CascadeMemory/Successor/Research/CrossedCutsCopy.lean",
+    "name": "CrossedCuts.Sharp.Verdict"
+   },
+   "digest": "88f7315acc1353f8bcbbd15e90af86ed",
+   "kind": "abbrev",
+   "size": 4,
+   "survivor": {
+    "file": "CascadeMemory/Successor/Research/CrossedCuts.lean",
+    "name": "CrossedCuts.Sharp.Verdict"
+   },
+   "why": "the two files declare one name differently (diverged versions)"
+  },
+  {
+   "copy": {
+    "file": "CascadeMemory/Successor/Research/B010/Comparisons.lean",
+    "name": "B010.Comparisons.R\u2088"
+   },
+   "digest": "947000572d19594aeaddc2a2fae4a1c4",
+   "kind": "definition",
+   "size": 45,
+   "survivor": {
+    "file": "CascadeMemory/Successor/Research/B012/UpperBoundary.lean",
+    "name": "B012.UpperBoundary.R\u2088"
+   },
+   "why": "stated over a copy that is not merged"
+  },
+  {
+   "copy": {
+    "file": "CascadeMemory/Successor/Research/CrossedCutsCopy.lean",
+    "name": "CrossedCuts.Sharp.second"
+   },
+   "digest": "96e1193463a318d437bab72d01a19bd2",
+   "kind": "definition",
+   "size": 38,
+   "survivor": {
+    "file": "CascadeMemory/Successor/Research/CrossedCuts.lean",
+    "name": "CrossedCuts.Sharp.second"
+   },
+   "why": "the two files declare one name differently (diverged versions)"
+  },
+  {
+   "copy": {
+    "file": "CascadeMemory/Successor/A009/Settle.lean",
+    "name": "A009.Settle.PointSettleable"
+   },
+   "digest": "9d49929bb108e51eae40c3f40a2bffee",
+   "kind": "definition",
+   "size": 62,
+   "survivor": {
+    "file": "CascadeMemory/Successor/Research/A009/Settle.lean",
+    "name": "A009.Settle.PointSettleable"
+   },
+   "why": "the two files declare one name differently (diverged versions)"
+  },
+  {
+   "copy": {
+    "file": "CascadeMemory/Successor/Research/Choice/Compactness.lean",
+    "name": "Choice.Compactness.PointSettleable"
+   },
+   "digest": "9d49929bb108e51eae40c3f40a2bffee",
+   "kind": "definition",
+   "size": 62,
+   "survivor": {
+    "file": "CascadeMemory/Successor/Research/A009/Settle.lean",
+    "name": "A009.Settle.PointSettleable"
+   },
+   "why": "stated over a copy that is not merged"
+  },
+  {
+   "copy": {
+    "file": "CascadeMemory/Successor/COMMISSIONS/B3-A05/exterior/CriticProbe.lean",
+    "name": "B3A05.Critic.incomplete_detection"
+   },
+   "digest": "9f0bca83b3e63c85d7aeadc474a26a18",
+   "kind": "theorem",
+   "size": 29,
+   "survivor": {
+    "file": "CascadeMemory/Successor/COMMISSIONS/B3-A05/exterior/Drain.lean",
+    "name": "B3A05.limit_negative_open_positive_settled"
+   },
+   "why": "stated over a copy that is not merged"
+  },
+  {
+   "copy": {
+    "file": "CascadeMemory/Successor/Research/CT03Judge/TopTransfer.lean",
+    "name": "Research.CT03Judge.LicW.kn"
+   },
+   "digest": "a036455d79a566ccb7851f1d26eeb4f2",
+   "kind": "theorem",
+   "size": 34,
+   "survivor": {
+    "file": "CascadeMemory/Successor/Research/CT03/TopNeeds.lean",
+    "name": "Research.CT03.LicW.kn"
+   },
+   "why": "stated over a copy that is not merged"
+  },
+  {
+   "copy": {
+    "file": "CascadeMemory/Successor/Research/CrossedCutsCopy.lean",
+    "name": "CrossedCuts.Triple"
+   },
+   "digest": "a17b8b5acd30d8ac4745286b8f349dff",
+   "kind": "definition",
+   "size": 51,
+   "survivor": {
+    "file": "CascadeMemory/Successor/Research/CrossedCuts.lean",
+    "name": "CrossedCuts.Triple"
+   },
+   "why": "the two files declare one name differently (diverged versions)"
+  },
+  {
+   "copy": {
+    "file": "CascadeMemory/Successor/A009/Settle.lean",
+    "name": "A009.Settle.Strat"
+   },
+   "digest": "a2a2b012fa455cccaf146ad7cf5a64b0",
+   "kind": "inductive",
+   "size": 19,
+   "survivor": {
+    "file": "CascadeMemory/Successor/B050/Remedy.lean",
+    "name": "B050.Remedy.Strat"
+   },
+   "why": "the two files declare one name differently (diverged versions)"
+  },
+  {
+   "copy": {
+    "file": "CascadeMemory/Successor/Research/A009Copy/Settle.lean",
+    "name": "A009.Settle.Strat"
+   },
+   "digest": "a2a2b012fa455cccaf146ad7cf5a64b0",
+   "kind": "inductive",
+   "size": 19,
+   "survivor": {
+    "file": "CascadeMemory/Successor/B050/Remedy.lean",
+    "name": "B050.Remedy.Strat"
+   },
+   "why": "the two files declare one name differently (diverged versions)"
+  },
+  {
+   "copy": {
+    "file": "CascadeMemory/Successor/A009/Settle.lean",
+    "name": "A009.Settle.settleable_mono"
+   },
+   "digest": "a48f241c7dd829221b073e2c15c3bb28",
+   "kind": "theorem",
+   "size": 57,
+   "survivor": {
+    "file": "CascadeMemory/Successor/Research/A009/Settle.lean",
+    "name": "A009.Settle.settleable_mono"
+   },
+   "why": "the two files declare one name differently (diverged versions)"
+  },
+  {
+   "copy": {
+    "file": "CascadeMemory/Successor/Research/B007/EditTargets.lean",
+    "name": "B007.EditTargets.Correct.fam_h_snapshot"
+   },
+   "digest": "a74583121eace37e381787fe2fae01ac",
+   "kind": "theorem",
+   "size": 26,
+   "survivor": {
+    "file": "CascadeMemory/Successor/Research/B007/EditTargets.lean",
+    "name": "B007.EditTargets.Correct.fam_h_stale"
+   },
+   "why": "stated over a copy that is not merged"
+  },
+  {
+   "copy": {
+    "file": "CascadeMemory/Successor/COMMISSIONS/B3-A03/identity/CriticProbe.lean",
+    "name": "CascadeResearch.IdentityCritic.eA"
+   },
+   "digest": "aa94d640ab40111eec579d2ed51571fd",
+   "kind": "definition",
+   "size": 14,
+   "survivor": {
+    "file": "CascadeMemory/Successor/COMMISSIONS/B3-A03/identity/Hybrid.lean",
+    "name": "CascadeResearch.IdentityHybrid.eA"
+   },
+   "why": "the two files declare one name differently (diverged versions)"
+  },
+  {
+   "copy": {
+    "file": "CascadeMemory/Successor/A009/Settle.lean",
+    "name": "A009.Settle.Gap.not_uniform"
+   },
+   "digest": "ac5802fc03c20b7a5337a4fb0c04c6a8",
+   "kind": "theorem",
+   "size": 19,
+   "survivor": {
+    "file": "CascadeMemory/Successor/Research/A009/Settle.lean",
+    "name": "A009.Settle.Gap.not_uniform"
+   },
+   "why": "the two files declare one name differently (diverged versions)"
+  },
+  {
+   "copy": {
+    "file": "CascadeMemory/Successor/B050/AnchoredAdversary.lean",
+    "name": "B050.Remedy.Gap.not_settleable_one"
+   },
+   "digest": "ac5802fc03c20b7a5337a4fb0c04c6a8",
+   "kind": "theorem",
+   "size": 19,
+   "survivor": {
+    "file": "CascadeMemory/Successor/Research/A009/Settle.lean",
+    "name": "A009.Settle.Gap.not_uniform"
+   },
+   "why": "stated over a copy that is not merged"
+  },
+  {
+   "copy": {
+    "file": "CascadeMemory/Successor/A009/Settle.lean",
+    "name": "A009.Settle.settleable_pointSettleable"
+   },
+   "digest": "b00072f69fb9df172579792e276a0b88",
+   "kind": "theorem",
+   "size": 34,
+   "survivor": {
+    "file": "CascadeMemory/Successor/Research/A009/Settle.lean",
+    "name": "A009.Settle.settleable_pointSettleable"
+   },
+   "why": "the two files declare one name differently (diverged versions)"
+  },
+  {
+   "copy": {
+    "file": "CascadeMemory/Successor/Research/Choice/Compactness.lean",
+    "name": "Choice.Compactness.settleable_pointSettleable"
+   },
+   "digest": "b00072f69fb9df172579792e276a0b88",
+   "kind": "theorem",
+   "size": 34,
+   "survivor": {
+    "file": "CascadeMemory/Successor/Research/A009/Settle.lean",
+    "name": "A009.Settle.settleable_pointSettleable"
+   },
+   "why": "stated over a copy that is not merged"
+  },
+  {
+   "copy": {
+    "file": "CascadeMemory/Successor/Research/B048/TwoPartReturn.lean",
+    "name": "B048.TwoPart.inA"
+   },
+   "digest": "b079dc3e7de0e8ce9391bfee3b1b7a85",
+   "kind": "definition",
+   "size": 11,
+   "survivor": {
+    "file": "CascadeMemory/Successor/Research/B048/ReturnGradesExamples.lean",
+    "name": "Research.B048.UnavoidableCuts.Examples.inA"
+   },
+   "why": "stated over a copy that is not merged"
+  },
+  {
+   "copy": {
+    "file": "CascadeMemory/Successor/A009/Settle.lean",
+    "name": "A009.Settle.settles_mono"
+   },
+   "digest": "b29f593966e4a610492dba972a2ab1aa",
+   "kind": "theorem",
+   "size": 42,
+   "survivor": {
+    "file": "CascadeMemory/Successor/B050/Remedy.lean",
+    "name": "B050.Remedy.settles_mono"
+   },
+   "why": "the two files declare one name differently (diverged versions)"
+  },
+  {
+   "copy": {
+    "file": "CascadeMemory/Successor/Research/CrossedCutsCopy.lean",
+    "name": "CrossedCuts.Sharp.Fits"
+   },
+   "digest": "b3cbdcc26fb263c4ca24d43c940fbeac",
+   "kind": "definition",
+   "size": 59,
+   "survivor": {
+    "file": "CascadeMemory/Successor/Research/CrossedCuts.lean",
+    "name": "CrossedCuts.Sharp.Fits"
+   },
+   "why": "the two files declare one name differently (diverged versions)"
+  },
+  {
+   "copy": {
+    "file": "CascadeMemory/Successor/A009/Obstruct.lean",
+    "name": "A009.Settle.warrant_of_settles_inseparable"
+   },
+   "digest": "b4bcb9cf417cacbbaf41a7fb55397627",
+   "kind": "theorem",
+   "size": 65,
+   "survivor": {
+    "file": "CascadeMemory/Successor/Research/A009/Obstruct.lean",
+    "name": "A009.Settle.warrant_of_settles_inseparable"
+   },
+   "why": "the two files declare one name differently (diverged versions)"
+  },
+  {
+   "copy": {
+    "file": "CascadeMemory/Successor/Research/A009Copy/Settle.lean",
+    "name": "A009.Settle.warrant_of_settles_inseparable"
+   },
+   "digest": "b4bcb9cf417cacbbaf41a7fb55397627",
+   "kind": "theorem",
+   "size": 65,
+   "survivor": {
+    "file": "CascadeMemory/Successor/Research/A009/Obstruct.lean",
+    "name": "A009.Settle.warrant_of_settles_inseparable"
+   },
+   "why": "the two files declare one name differently (diverged versions)"
+  },
+  {
+   "copy": {
+    "file": "CascadeMemory/Successor/A009/Obstruct.lean",
+    "name": "A009.Settle.Uncalibrated.calibrated_settles"
+   },
+   "digest": "b6718aff28c0c7cadfd87d4198966cab",
+   "kind": "theorem",
+   "size": 18,
+   "survivor": {
+    "file": "CascadeMemory/Successor/Research/A009/Obstruct.lean",
+    "name": "A009.Settle.Uncalibrated.calibrated_settles"
+   },
+   "why": "the two files declare one name differently (diverged versions)"
+  },
+  {
+   "copy": {
+    "file": "CascadeMemory/Successor/COMMISSIONS/B3-A03/identity/CriticProbe.lean",
+    "name": "CascadeResearch.IdentityCritic.iff"
+   },
+   "digest": "b8910a772ce0d7fa8699a8e6d045fdcd",
+   "kind": "definition",
+   "size": 10,
+   "survivor": {
+    "file": "CascadeMemory/Successor/COMMISSIONS/B3-A03/identity/Hybrid.lean",
+    "name": "CascadeResearch.IdentityHybrid.iff"
+   },
+   "why": "the two files declare one name differently (diverged versions)"
+  },
+  {
+   "copy": {
+    "file": "CascadeMemory/Successor/A009/Settle.lean",
+    "name": "A009.Settle.Strat.Within"
+   },
+   "digest": "bd7a22001ef3eef7689c9c9a0eb545ba",
+   "kind": "definition",
+   "size": 36,
+   "survivor": {
+    "file": "CascadeMemory/Successor/B050/Remedy.lean",
+    "name": "B050.Remedy.Strat.Within"
+   },
+   "why": "the two files declare one name differently (diverged versions)"
+  },
+  {
+   "copy": {
+    "file": "CascadeMemory/Successor/Research/A009Copy/Settle.lean",
+    "name": "A009.Settle.Strat.Within"
+   },
+   "digest": "bd7a22001ef3eef7689c9c9a0eb545ba",
+   "kind": "definition",
+   "size": 36,
+   "survivor": {
+    "file": "CascadeMemory/Successor/B050/Remedy.lean",
+    "name": "B050.Remedy.Strat.Within"
+   },
+   "why": "the two files declare one name differently (diverged versions)"
+  },
+  {
+   "copy": {
+    "file": "CascadeMemory/Successor/A009/Settle.lean",
+    "name": "A009.Settle.settleable_zero_iff"
+   },
+   "digest": "bd9c66be989da58f3170b98f949f544f",
+   "kind": "theorem",
+   "size": 40,
+   "survivor": {
+    "file": "CascadeMemory/Successor/Research/A009/Settle.lean",
+    "name": "A009.Settle.settleable_zero_iff"
+   },
+   "why": "the two files declare one name differently (diverged versions)"
+  },
+  {
+   "copy": {
+    "file": "CascadeMemory/Successor/Research/A009Copy/Settle.lean",
+    "name": "A009.Settle.settleable_zero_iff"
+   },
+   "digest": "bd9c66be989da58f3170b98f949f544f",
+   "kind": "theorem",
+   "size": 40,
+   "survivor": {
+    "file": "CascadeMemory/Successor/Research/A009/Settle.lean",
+    "name": "A009.Settle.settleable_zero_iff"
+   },
+   "why": "the two files declare one name differently (diverged versions)"
+  },
+  {
+   "copy": {
+    "file": "CascadeMemory/Successor/Research/CT03Judge/TopTransfer.lean",
+    "name": "Research.CT03Judge.LicW.not_ans_top"
+   },
+   "digest": "bff55b5a43cbd2de0a138df97a3e50ad",
+   "kind": "theorem",
+   "size": 20,
+   "survivor": {
+    "file": "CascadeMemory/Successor/Research/CT03/TopNeeds.lean",
+    "name": "Research.CT03.LicW.not_ans_top"
+   },
+   "why": "stated over a copy that is not merged"
+  },
+  {
+   "copy": {
+    "file": "CascadeMemory/Successor/COMMISSIONS/B3-A08/organized/CriticProbe.lean",
+    "name": "B3A08.Critic.Correlated.g\u2081"
+   },
+   "digest": "c1c96c23c0a17e47a001347b7d061cd7",
+   "kind": "definition",
+   "size": 26,
+   "survivor": {
+    "file": "CascadeMemory/Successor/Research/B005/Compression.lean",
+    "name": "B005.Compression.qV"
+   },
+   "why": "stated over a copy that is not merged"
+  },
+  {
+   "copy": {
+    "file": "CascadeMemory/Successor/Research/CrossedCutsCopy.lean",
+    "name": "CrossedCuts.colOr"
+   },
+   "digest": "c28379ee95fbf95c576614f5f0b270e1",
+   "kind": "definition",
+   "size": 30,
+   "survivor": {
+    "file": "CascadeMemory/Successor/Research/CrossedCuts.lean",
+    "name": "CrossedCuts.colOr"
+   },
+   "why": "the two files declare one name differently (diverged versions)"
+  },
+  {
+   "copy": {
+    "file": "CascadeMemory/Successor/A009/Settle.lean",
+    "name": "A009.Settle.within_mono"
+   },
+   "digest": "c4571a9ebaab0c79e4c7cade5871f8a5",
+   "kind": "theorem",
+   "size": 38,
+   "survivor": {
+    "file": "CascadeMemory/Successor/Research/A009/Settle.lean",
+    "name": "A009.Settle.within_mono"
+   },
+   "why": "the two files declare one name differently (diverged versions)"
+  },
+  {
+   "copy": {
+    "file": "CascadeMemory/Successor/Research/Choice/DescribableDepth.lean",
+    "name": "Choice.Describability.four_depth2_not_breaker_transversal'"
+   },
+   "digest": "c4ce5e4d8101fe074fb3f5768829049e",
+   "kind": "theorem",
+   "size": 62,
+   "survivor": {
+    "file": "CascadeMemory/Successor/Research/Choice/TransversalCritiqueDepth.lean",
+    "name": "Choice.TransversalCritique.four_depth2_not_breaker_transversal"
+   },
+   "why": "stated over a copy that is not merged"
+  },
+  {
+   "copy": {
+    "file": "CascadeMemory/Successor/COMMISSIONS/B3-A03/identity/CriticProbe.lean",
+    "name": "CascadeResearch.IdentityCritic.flag"
+   },
+   "digest": "c561b701c9998e3cc95860ebaf3b02b4",
+   "kind": "definition",
+   "size": 10,
+   "survivor": {
+    "file": "CascadeMemory/Successor/COMMISSIONS/B3-A03/identity/Hybrid.lean",
+    "name": "CascadeResearch.IdentityHybrid.flag"
+   },
+   "why": "the two files declare one name differently (diverged versions)"
+  },
+  {
+   "copy": {
+    "file": "CascadeMemory/Successor/COMMISSIONS/B3-A01/repair/probes/r7_two_records.lean",
+    "name": "R7TwoRecords.signed"
+   },
+   "digest": "c65f97d9f7e5a6131bdd4517f7c9a04d",
+   "kind": "definition",
+   "size": 78,
+   "survivor": {
+    "file": "CascadeMemory/Successor/COMMISSIONS/B3-A01/repair/probes/r6_split_condition.lean",
+    "name": "R6SplitCondition.perClass"
+   },
+   "why": "stated over a copy that is not merged"
+  },
+  {
+   "copy": {
+    "file": "CascadeMemory/Successor/A009/Obstruct.lean",
+    "name": "A009.Settle.Inseparable"
+   },
+   "digest": "c8e1a3fddea4bc023a1b54184921cfac",
+   "kind": "definition",
+   "size": 53,
+   "survivor": {
+    "file": "CascadeMemory/Successor/Research/Choice/Transversal.lean",
+    "name": "Choice.Transversal.Inseparable"
+   },
+   "why": "the two files declare one name differently (diverged versions)"
+  },
+  {
+   "copy": {
+    "file": "CascadeMemory/Successor/Research/A009Copy/Settle.lean",
+    "name": "A009.Settle.Inseparable"
+   },
+   "digest": "c8e1a3fddea4bc023a1b54184921cfac",
+   "kind": "definition",
+   "size": 53,
+   "survivor": {
+    "file": "CascadeMemory/Successor/Research/Choice/Transversal.lean",
+    "name": "Choice.Transversal.Inseparable"
+   },
+   "why": "the two files declare one name differently (diverged versions)"
+  },
+  {
+   "copy": {
+    "file": "CascadeMemory/Successor/A009/FreeAccess.lean",
+    "name": "A009.FreeAccess.settleable_readAll"
+   },
+   "digest": "c9d5869e7299b00c65d7daf27d46161c",
+   "kind": "theorem",
+   "size": 85,
+   "survivor": {
+    "file": "CascadeMemory/Successor/Research/A009/FreeAccess.lean",
+    "name": "A009.FreeAccess.settleable_readAll"
+   },
+   "why": "stated over a copy that is not merged"
+  },
+  {
+   "copy": {
+    "file": "CascadeMemory/Successor/Research/A009Copy/Settle.lean",
+    "name": "A009.Settle.settleable_readAll"
+   },
+   "digest": "c9d5869e7299b00c65d7daf27d46161c",
+   "kind": "theorem",
+   "size": 85,
+   "survivor": {
+    "file": "CascadeMemory/Successor/Research/A009/FreeAccess.lean",
+    "name": "A009.FreeAccess.settleable_readAll"
+   },
+   "why": "the two files declare one name differently (diverged versions)"
+  },
+  {
+   "copy": {
+    "file": "CascadeMemory/Successor/A009/FreeAccess.lean",
+    "name": "A009.FreeAccess.pointSettleable_iff_settleable_of_card_le"
+   },
+   "digest": "cda08a99279894445f299eb0580f78d9",
+   "kind": "theorem",
+   "size": 50,
+   "survivor": {
+    "file": "CascadeMemory/Successor/Research/A009/FreeAccess.lean",
+    "name": "A009.FreeAccess.pointSettleable_iff_settleable_of_card_le"
+   },
+   "why": "stated over a copy that is not merged"
+  },
+  {
+   "copy": {
+    "file": "CascadeMemory/Successor/Research/CT03Judge/TopTransfer.lean",
+    "name": "Research.CT03Judge.LicW.pres"
+   },
+   "digest": "d3582c4b855f4bdc00ffcb4357df8d7f",
+   "kind": "theorem",
+   "size": 27,
+   "survivor": {
+    "file": "CascadeMemory/Successor/Research/CT03/TopNeeds.lean",
+    "name": "Research.CT03.LicW.pres"
+   },
+   "why": "stated over a copy that is not merged"
+  },
+  {
+   "copy": {
+    "file": "CascadeMemory/Successor/COMMISSIONS/B3-A03/identity/CriticProbe.lean",
+    "name": "CascadeResearch.IdentityCritic.Kind"
+   },
+   "digest": "d711ce68682ef309c02aa213f6da2621",
+   "kind": "inductive",
+   "size": 0,
+   "survivor": {
+    "file": "CascadeMemory/Successor/COMMISSIONS/B3-A03/identity/Identity.lean",
+    "name": "CascadeResearch.Identity.Kind"
+   },
+   "why": "the two files declare one name differently (diverged versions)"
+  },
+  {
+   "copy": {
+    "file": "CascadeMemory/Successor/A009/Settle.lean",
+    "name": "A009.Settle.Gap.point"
+   },
+   "digest": "dabc438513c5387273d7a7f35a531d3a",
+   "kind": "theorem",
+   "size": 18,
+   "survivor": {
+    "file": "CascadeMemory/Successor/Research/A009/Settle.lean",
+    "name": "A009.Settle.Gap.point"
+   },
+   "why": "the two files declare one name differently (diverged versions)"
+  },
+  {
+   "copy": {
+    "file": "CascadeMemory/Successor/Research/DisturbingSteps.lean",
+    "name": "DisturbingSteps.Panel.pT"
+   },
+   "digest": "de7a958c28a55ccb107bb48b119eb827",
+   "kind": "definition",
+   "size": 17,
+   "survivor": {
+    "file": "CascadeMemory/Successor/Research/CoolingCounterfactual.lean",
+    "name": "CoolingCounterfactual.pT"
+   },
+   "why": "stated over a copy that is not merged"
+  },
+  {
+   "copy": {
+    "file": "CascadeMemory/Successor/A009/Obstruct.lean",
+    "name": "A009.Settle.not_settleable_of_obstruction"
+   },
+   "digest": "e08f9a61f7b5cc53e7e12c87a223f2cf",
+   "kind": "theorem",
+   "size": 57,
+   "survivor": {
+    "file": "CascadeMemory/Successor/Research/A009/Obstruct.lean",
+    "name": "A009.Settle.not_settleable_of_obstruction"
+   },
+   "why": "the two files declare one name differently (diverged versions)"
+  },
+  {
+   "copy": {
+    "file": "CascadeMemory/Successor/Research/A009Copy/Settle.lean",
+    "name": "A009.Settle.not_settleable_of_obstruction"
+   },
+   "digest": "e08f9a61f7b5cc53e7e12c87a223f2cf",
+   "kind": "theorem",
+   "size": 57,
+   "survivor": {
+    "file": "CascadeMemory/Successor/Research/A009/Obstruct.lean",
+    "name": "A009.Settle.not_settleable_of_obstruction"
+   },
+   "why": "the two files declare one name differently (diverged versions)"
+  },
+  {
+   "copy": {
+    "file": "CascadeMemory/Successor/Research/CrossedCutsCopy.lean",
+    "name": "CrossedCuts.Sharp.Test"
+   },
+   "digest": "ea0ddf8fccc7eb660f44bb3ce12dadec",
+   "kind": "abbrev",
+   "size": 2,
+   "survivor": {
+    "file": "CascadeMemory/Successor/Research/CrossedCuts.lean",
+    "name": "CrossedCuts.Sharp.Test"
+   },
+   "why": "the two files declare one name differently (diverged versions)"
+  },
+  {
+   "copy": {
+    "file": "CascadeMemory/Successor/Research/CT03Judge/TopTransfer.lean",
+    "name": "Research.CT03Judge.LicW.not_lic"
+   },
+   "digest": "eab341e308b9f94b2ba51855e79a0a5a",
+   "kind": "theorem",
+   "size": 26,
+   "survivor": {
+    "file": "CascadeMemory/Successor/Research/CT03/TopNeeds.lean",
+    "name": "Research.CT03.LicW.not_lic"
+   },
+   "why": "stated over a copy that is not merged"
+  },
+  {
+   "copy": {
+    "file": "CascadeMemory/Successor/A009/Settle.lean",
+    "name": "A009.Settle.Settleable"
+   },
+   "digest": "edc800982e9a040da9d372bed2b7b7d1",
+   "kind": "definition",
+   "size": 52,
+   "survivor": {
+    "file": "CascadeMemory/Successor/B050/Remedy.lean",
+    "name": "B050.Remedy.Settleable"
+   },
+   "why": "the two files declare one name differently (diverged versions)"
+  },
+  {
+   "copy": {
+    "file": "CascadeMemory/Successor/Research/A009Copy/Settle.lean",
+    "name": "A009.Settle.Settleable"
+   },
+   "digest": "edc800982e9a040da9d372bed2b7b7d1",
+   "kind": "definition",
+   "size": 52,
+   "survivor": {
+    "file": "CascadeMemory/Successor/B050/Remedy.lean",
+    "name": "B050.Remedy.Settleable"
+   },
+   "why": "the two files declare one name differently (diverged versions)"
+  },
+  {
+   "copy": {
+    "file": "CascadeMemory/Successor/COMMISSIONS/B3-A08/organized/CriticProbe.lean",
+    "name": "B3A08.Critic.Correlated.\u0393"
+   },
+   "digest": "f2ac60a7c51b9449c5a2e71a08ce9757",
+   "kind": "definition",
+   "size": 23,
+   "survivor": {
+    "file": "CascadeMemory/Successor/COMMISSIONS/B3-A08/organized/Grouping.lean",
+    "name": "B3A08.Grouping.Correlated.\u0393"
+   },
+   "why": "stated over a copy that is not merged"
+  },
+  {
+   "copy": {
+    "file": "CascadeMemory/Successor/A009/Obstruct.lean",
+    "name": "A009.Settle.Uncalibrated.instrument_alone_never"
+   },
+   "digest": "f478d45eea887181eb7bab953edb9bd9",
+   "kind": "theorem",
+   "size": 35,
+   "survivor": {
+    "file": "CascadeMemory/Successor/Research/A009/Obstruct.lean",
+    "name": "A009.Settle.Uncalibrated.instrument_alone_never"
+   },
+   "why": "the two files declare one name differently (diverged versions)"
+  },
+  {
+   "copy": {
+    "file": "CascadeMemory/Successor/COMMISSIONS/B3-A01/degrees/CriticProbe.lean",
+    "name": "CriticProbe.admT"
+   },
+   "digest": "f7184bd9c5165a97ca7dd2f1463cdc85",
+   "kind": "theorem",
+   "size": 14,
+   "survivor": {
+    "file": "CascadeMemory/Successor/COMMISSIONS/B3-A01/degrees/Attribution.lean",
+    "name": "CascadeResearch.Degrees.twin_admitted"
+   },
+   "why": "stated over a copy that is not merged"
+  },
+  {
+   "copy": {
+    "file": "CascadeMemory/Successor/Research/DisturbingSteps.lean",
+    "name": "DisturbingSteps.Panel.cool"
+   },
+   "digest": "f9f7e839ba6568a3248ec94cbe9b65d6",
+   "kind": "definition",
+   "size": 12,
+   "survivor": {
+    "file": "CascadeMemory/Successor/Research/CoolingCounterfactual.lean",
+    "name": "CoolingCounterfactual.cool"
+   },
+   "why": "stated over a copy that is not merged"
+  },
+  {
+   "copy": {
+    "file": "CascadeMemory/Successor/A009/Settle.lean",
+    "name": "A009.Settle.cell"
+   },
+   "digest": "fd3caf9f209bd06eb3cf40ba469d77d6",
+   "kind": "definition",
+   "size": 38,
+   "survivor": {
+    "file": "CascadeMemory/Successor/B050/Remedy.lean",
+    "name": "B050.Remedy.cell"
+   },
+   "why": "the two files declare one name differently (diverged versions)"
+  },
+  {
+   "copy": {
+    "file": "CascadeMemory/Successor/Research/A009Copy/Settle.lean",
+    "name": "A009.Settle.cell"
+   },
+   "digest": "fd3caf9f209bd06eb3cf40ba469d77d6",
+   "kind": "definition",
+   "size": 38,
+   "survivor": {
+    "file": "CascadeMemory/Successor/B050/Remedy.lean",
+    "name": "B050.Remedy.cell"
+   },
+   "why": "the two files declare one name differently (diverged versions)"
+  },
+  {
+   "copy": {
+    "file": "CascadeMemory/Successor/Research/CrossedCutsCopy.lean",
+    "name": "CrossedCuts.three_cases"
+   },
+   "digest": "ff1375f566a8365b24b4eda61d40f3d0",
+   "kind": "theorem",
+   "size": 94,
+   "survivor": {
+    "file": "CascadeMemory/Successor/Research/CrossedCuts.lean",
+    "name": "CrossedCuts.three_cases"
+   },
+   "why": "the two files declare one name differently (diverged versions)"
+  }
+ ],
+ "log": [
+  {
+   "failing": 1,
+   "live": 3,
+   "repair": false,
+   "round": 0
+  }
+ ],
+ "plan": {
+  "by_kind": {
+   "theorem": 3
+  },
+  "files_losing_declarations": 2,
+  "groups_with_several_members": 505,
+  "inside_one_file": 0,
+  "left_to_judgment": {
+   "a maintained-subject member (with the corpus)": 66,
+   "another name, small or a closed example value": 226,
+   "outside the files asked for": 150,
+   "private in every file": 17,
+   "small shape shared by unrelated files": 26,
+   "stated over a copy that is not merged": 38,
+   "survivor not earlier in the file order": 2,
+   "the two files declare one name differently (diverged versions)": 65
+  },
+  "merges": 3,
+  "survivor_tier": {
+   "research": 3
+  },
+  "under_another_name": 3
+ },
+ "result": {
+  "build_after": {
+   "of": 758,
+   "ok": 694,
+   "removed": 0
+  },
+  "build_before": {
+   "of": 758,
+   "ok": 694
+  },
+  "declarations_changed": 0,
+  "declarations_compared": 15177,
+  "declarations_deleted": 0,
+  "deleted_names_still_declared": [],
+  "families_merged": 0,
+  "families_taken_back": 3,
+  "files_losing_declarations": 0,
+  "files_removed": [],
+  "files_with_migrated_callers": 0,
+  "merges_taken_back": 3,
+  "previously_ok_now_not": []
+ },
+ "schema": "CASCADE-CONSOLIDATION-LEDGER-2",
+ "what": "copies, versions and renamed copies merged into one declaration; callers reach the survivor by `open \u2026 (name)` or a rewritten name"
+}

@@ -1,0 +1,3 @@
+-- Superseded: content moved to Research/A005/CountConnect/Instance.lean
+-- (an entry-point file named `Cascade.lean` collides with the foundation's `Cascade` modules in
+-- the research admission audit). Intentionally empty.

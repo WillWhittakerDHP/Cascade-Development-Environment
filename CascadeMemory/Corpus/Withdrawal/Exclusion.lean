@@ -51,7 +51,9 @@ theorem excludes_sub_iff {C : Set P} (hc : MinComplete (Excluding base prem q X)
     (hT : T ⊆ C) : Excludes base prem q X T ↔ ∃ S, IsSupport base prem q X C S ∧ S ⊆ T :=
   mem_iff_ground_sub isUpperSet_excluding hc hT
 
-/-- **The supports left after a withdrawal are the supports that avoid it.**  No hypothesis. -/
+/-- recovers: B005.WithdrawalSurvival.isSupport_withdraw_iff @ exp:d8c33d4a4223b50e65f9e5caaf25bcbbe714f4e9
+
+**The supports left after a withdrawal are the supports that avoid it.**  No hypothesis. -/
 theorem isSupport_sdiff_iff (C Y S : Set P) :
     IsSupport base prem q X (C \ Y) S ↔ IsSupport base prem q X C S ∧ Disjoint S Y := by
   have h := Set.ext_iff.1 (grounds_sdiff (Excluding base prem q X) C Y) S
@@ -87,7 +89,9 @@ theorem excluding_infinite_not_minComplete :
 
 /-! ## A determined answer -/
 
-/-- **Withdrawal cannot change a determined answer.**  If the catalogue determines `a` and a part of it
+/-- recovers: RR13.determined_sub_eq @ exp:5014b89873ac318c8bf742b2ca197a08e144002b
+
+**Withdrawal cannot change a determined answer.**  If the catalogue determines `a` and a part of it
 determines `b`, then `b = a`: withdrawal can lose a determined answer, never replace it. -/
 theorem determined_sub_eq {C T : Set P} (hT : T ⊆ C) {a b : A}
     (ha : Field.Determined (fam base prem C) q a) (hb : Field.Determined (fam base prem T) q b) :

@@ -2,6 +2,7 @@
 """The stored index of the consolidated population: what an ordinary inquiry reads instead of rebuilding it.
 
     index.py build --source-revision SHA [--out DIR] [--include-unpublished] [--withhold FILE ...]
+                   [--revision-note TEXT] [--routine-result FILE]
                                     from the workspace's current dump, families and account (`finder.py dump`,
                                     `finder.py families`, `finder.py coverage`, `account.py report`,
                                     `account.py residuals`): every declaration's canonical digest, the families
@@ -311,7 +312,7 @@ def build(a):
         "generated_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
         "source": {
             "revision": a.source_revision,
-            "revision_note": "given by whoever built the index; the tree is identified by content below",
+            "revision_note": a.revision_note or "given by whoever built the index; the tree is identified by content below",
             "tree_root": tree.TREE_PREFIX.rstrip("/"),
             "tree_sources": tree_sources(),
             "workspace": a.workspace,
@@ -347,6 +348,7 @@ def build(a):
         "compression": {k: account.get(k) for k in ("base", "files", "lines", "declarations", "build", "names",
                                                      "digests_shared_by_several_declarations", "ledgers") if k in account},
         "coverage": {k: coverage.get(k) for k in ("units", "declarations") if k in coverage},
+        "routine": routine_result(a.routine_result),
         "limits": [
             "Equal canonical digest means the same construction or statement up to the names of Cascade constants; "
             "it is established by structure, not by a proof search. Proved equivalences, converses and special "
@@ -373,6 +375,24 @@ def build(a):
                       "counts": {k: v for k, v in meta["counts"].items() if not isinstance(v, dict)},
                       "left_out": {k: meta["left_out"][k] for k in ("units", "declarations", "families_dropped",
                                                                    "families_reduced", "survivor_records_dropped")}}))
+
+
+ROUTINE_KEYS = ("routine", "label", "commission", "verdict", "rounds", "declarations_deleted", "coverage",
+                "negative_controls", "excluded_history", "supported_merges_remaining", "families_blocked", "foundation",
+                "finished_at")
+
+
+def routine_result(path):
+    """The last result of the consolidation routine (`consolidate.py apply`), as it hands it over: counts and a
+    verdict only, never a path or a name, so that the report can carry it whatever the tree holds."""
+    doc = read_json(path) if path else None
+    if not isinstance(doc, dict):
+        return None
+    out = {k: doc[k] for k in ROUTINE_KEYS if k in doc}
+    if any(not isinstance(v, (str, int, type(None), dict)) for v in out.values()) or \
+            any(not isinstance(n, (int, str, type(None))) for v in out.values() if isinstance(v, dict) for n in v.values()):
+        raise SystemExit(f"{path} is not a routine result: values must be counts or short text")
+    return out or None
 
 
 def report(meta, fams):
@@ -416,6 +436,23 @@ def report(meta, fams):
           "| class | " + " | ".join(statuses) + " | all |", "|---|" + "---:|" * (len(statuses) + 1)]
     for cls, row in sorted(c["families_by_class_and_standing"].items()):
         L.append(f"| {cls} | " + " | ".join(str(row.get(k, 0)) for k in statuses) + f" | {sum(row.values())} |")
+    r = meta.get("routine")
+    if r:
+        cov = ", ".join(f"{k} {v}" for k, v in sorted((r.get("coverage") or {}).items())) or "not recorded"
+        nc = r.get("negative_controls") or {}
+        L += ["", "## The consolidation routine's last result", "",
+              f"`consolidate.py apply`, label `{r.get('label')}`, commission `{r.get('commission')}`, finished "
+              f"{r.get('finished_at')}: **{r.get('verdict')}** before this index was written and checked.", "",
+              f"- Rounds that changed the tree: {r.get('rounds')}; declarations deleted: {r.get('declarations_deleted')}.",
+              f"- Files of the tree: {cov}. Negative controls: {nc.get('failed_as_expected', 0)} fail as expected, "
+              f"{nc.get('compiled', 0)} compile (a compiling control is a failed check)."
+              + (f" Excluded as declared history and not compared: {r['excluded_history']} file(s) (`excluded` above)."
+                 if r.get("excluded_history") else ""),
+              f"- Supported merges remaining: {r.get('supported_merges_remaining')}; families it could not carry out "
+              f"or that wait on a decision: {r.get('families_blocked')}.",
+              "- Only `clean` is a pass. `incomplete` means files that do not compile or were not read, `blocked` "
+              "means families the engine cannot merge and no ledger has settled; "
+              "`CascadeMemory/consolidation/consolidate.py status` in the workspace gives the detail."]
     L += ["", "## Limits", ""] + [f"- {x}" for x in meta["limits"]]
     return "\n".join(L) + "\n"
 
@@ -449,7 +486,7 @@ def problems(index, index_only=False, data=None):
     if changed:
         bad.append(f"the digest tools changed since the index was built ({', '.join(changed)}): digests are not "
                    "comparable; rebuild the dump, the families and the index")
-    build_id = os.environ.get("CASCADE_BUILD_ID")
+    build_id = tree.selected_build()        # a candidate's own ID when `candidate.py run` started this
     if build_id and build_id != meta["source"]["foundation"]:
         bad.append(f"this workspace is on foundation build {build_id}; the index was built on "
                    f"{meta['source']['foundation']}")
@@ -512,6 +549,10 @@ def main(argv=None):
     bp.add_argument("--data", help="the directory holding dump/, families/ and account/ (default: the data directory)")
     bp.add_argument("--out", help="where to write (default: the index directory of the checkout)")
     bp.add_argument("--include-unpublished", action="store_true")
+    bp.add_argument("--revision-note", help="what --source-revision names when the tree is not exactly that commit "
+                    "(for example a working revision with edits not yet committed); recorded in META.json")
+    bp.add_argument("--routine-result", help="the consolidation routine's last result (written by consolidate.py), "
+                    "summarized in META.json and REPORT.md")
     bp.add_argument("--withhold", action="append", type=pathlib.Path,
                     help="a list of tree paths to leave out (default: the two lists beside this file)")
     for name in ("check", "show"):

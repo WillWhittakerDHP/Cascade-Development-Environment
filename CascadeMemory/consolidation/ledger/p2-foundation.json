@@ -1,0 +1,2164 @@
+{
+ "schema": "CASCADE-CONSOLIDATION-LEDGER-HAND-1",
+ "engineer": "engineer-16",
+ "branch": "claude/happy-carson-nd7jlx",
+ "base": "a10dcca",
+ "head": "5621e2c",
+ "entries": [
+  {
+   "family": "C-4320524484632d36",
+   "class": "converse_implications",
+   "decision": "justified-difference",
+   "scope": "unconditional",
+   "survivor": null,
+   "deleted": [],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {},
+   "why": "distinct mathematics. mem_subsets and sublist_of_mem_subsets are converse implications with 16 and 8 callers, each by its own recursion. Noticed while examining: Cascade.Language.subsets has the recursion equation of Mathlib's List.sublists' (mem_sublists', length_sublists' are these lemmas and length_subsets). Not merged: subsets is the structurally recursive enumeration that the interval procedures run, and Mathlib's sublists' is implemented through arrays; whether the adopted `decide` proofs survive the exchange was not tested. Listed in the return as a new lead.",
+   "commit": null
+  },
+  {
+   "family": "C-ab9d6659d7c47b6a",
+   "class": "converse_implications",
+   "decision": "merged",
+   "scope": "unconditional",
+   "survivor": {
+    "name": "Cascade.FinHigraph.acyclicCheck_iff",
+    "file": "NATIVE/LEAN/Cascade/FinHigraph.lean"
+   },
+   "deleted": [
+    {
+     "name": "Cascade.FinHigraph.acyclic_of_check",
+     "file": "NATIVE/LEAN/Cascade/FinHigraph.lean",
+     "kind": "theorem"
+    },
+    {
+     "name": "Cascade.FinHigraph.check_of_acyclic",
+     "file": "NATIVE/LEAN/Cascade/FinHigraph.lean",
+     "kind": "theorem"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {
+    "NATIVE/LEAN/Combined/OrgCheck.lean": 2,
+    "NATIVE/LEAN/Organization/CellGen.lean": 1
+   },
+   "why": "acyclic_of_check and check_of_acyclic were the two halves from which acyclicCheck_iff was assembled. They are folded into its proof; callers use acyclicCheck_iff.1 / .2.",
+   "commit": "57be125"
+  },
+  {
+   "family": "D-08a81b4a435c30f3",
+   "class": "definitional_copy",
+   "decision": "justified-difference",
+   "scope": "unconditional",
+   "survivor": null,
+   "deleted": [],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {},
+   "why": "distinct mathematics. Cascade.Answer.RequestAsk is the public ask of the request route; Prep.State is the state the preparation operators transform. Same three fields; no function or theorem passes between them, and merging would make the public interface type the internal state of a procedure.",
+   "commit": null
+  },
+  {
+   "family": "D-0a840b1b3d48724f",
+   "class": "definitional_copy",
+   "decision": "justified-difference",
+   "scope": "unconditional",
+   "survivor": null,
+   "deleted": [],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {},
+   "why": "coinciding example values. The same small literal (presentation, completion, question or predicate) written as the data of different examples in modules with no shared construction that produces both. Each is read against its own fixture; a shared name would couple unrelated examples through an import and say nothing mathematical.",
+   "commit": null
+  },
+  {
+   "family": "D-36c30453d0ec1645",
+   "class": "definitional_copy",
+   "decision": "justified-difference",
+   "scope": "unconditional",
+   "survivor": null,
+   "deleted": [],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {},
+   "why": "coinciding example values. leaksA, landsA, leaksB, landsB are the data of one countermodel whose content is which of them coincide (A's leak and landing share a site, B's do not); merging the coinciding ones erases the example.",
+   "commit": null
+  },
+  {
+   "family": "D-41ade4a3f968477b",
+   "class": "definitional_copy",
+   "decision": "justified-difference",
+   "scope": "unconditional",
+   "survivor": null,
+   "deleted": [],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {},
+   "why": "coinciding example values. The same small literal (presentation, completion, question or predicate) written as the data of different examples in modules with no shared construction that produces both. Each is read against its own fixture; a shared name would couple unrelated examples through an import and say nothing mathematical.",
+   "commit": null
+  },
+  {
+   "family": "D-5bd3babeea9b2257",
+   "class": "definitional_copy",
+   "decision": "justified-difference",
+   "scope": "unconditional",
+   "survivor": null,
+   "deleted": [],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {},
+   "why": "coinciding example values. Isolated.side classifies referents and Isolated.nm classifies leaf names; in this example both are `the number 1 is inside`. They are different arguments of the gluing construction.",
+   "commit": null
+  },
+  {
+   "family": "D-715bf27024ddabcc",
+   "class": "definitional_copy",
+   "decision": "justified-difference",
+   "scope": "unconditional",
+   "survivor": null,
+   "deleted": [],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {},
+   "why": "coinciding example values. The same small literal (presentation, completion, question or predicate) written as the data of different examples in modules with no shared construction that produces both. Each is read against its own fixture; a shared name would couple unrelated examples through an import and say nothing mathematical.",
+   "commit": null
+  },
+  {
+   "family": "D-7232377f0c47f538",
+   "class": "definitional_copy",
+   "decision": "justified-difference",
+   "scope": "unconditional",
+   "survivor": null,
+   "deleted": [],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {},
+   "why": "coinciding example values. The same small literal (presentation, completion, question or predicate) written as the data of different examples in modules with no shared construction that produces both. Each is read against its own fixture; a shared name would couple unrelated examples through an import and say nothing mathematical.",
+   "commit": null
+  },
+  {
+   "family": "D-72772db10aa0e1c0",
+   "class": "definitional_copy",
+   "decision": "justified-difference",
+   "scope": "unconditional",
+   "survivor": null,
+   "deleted": [],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {},
+   "why": "coinciding example values. The same small literal (presentation, completion, question or predicate) written as the data of different examples in modules with no shared construction that produces both. Each is read against its own fixture; a shared name would couple unrelated examples through an import and say nothing mathematical.",
+   "commit": null
+  },
+  {
+   "family": "D-7490f2c425a6cb2f",
+   "class": "definitional_copy",
+   "decision": "justified-difference",
+   "scope": "unconditional",
+   "survivor": null,
+   "deleted": [],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {},
+   "why": "coinciding example values. The same small literal (presentation, completion, question or predicate) written as the data of different examples in modules with no shared construction that produces both. Each is read against its own fixture; a shared name would couple unrelated examples through an import and say nothing mathematical.",
+   "commit": null
+  },
+  {
+   "family": "D-bb9ee14a3c9813f9",
+   "class": "definitional_copy",
+   "decision": "justified-difference",
+   "scope": "unconditional",
+   "survivor": null,
+   "deleted": [],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {},
+   "why": "coinciding example values. The same small literal (presentation, completion, question or predicate) written as the data of different examples in modules with no shared construction that produces both. Each is read against its own fixture; a shared name would couple unrelated examples through an import and say nothing mathematical.",
+   "commit": null
+  },
+  {
+   "family": "D-dc639c2b20b87557",
+   "class": "definitional_copy",
+   "decision": "justified-difference",
+   "scope": "unconditional",
+   "survivor": null,
+   "deleted": [],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {},
+   "why": "coinciding example values. The same small literal (presentation, completion, question or predicate) written as the data of different examples in modules with no shared construction that produces both. Each is read against its own fixture; a shared name would couple unrelated examples through an import and say nothing mathematical.",
+   "commit": null
+  },
+  {
+   "family": "S-9b9848c0303e6ae7",
+   "class": "duplicate_statement",
+   "decision": "justified-difference",
+   "scope": "unconditional",
+   "survivor": null,
+   "deleted": [],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {},
+   "why": "distinct mathematics. One case statement proved three times, each proof exercising a different procedure (the definition, the Boolean check, the test); the alternative proofs are the content of the example and each is the test of its procedure.",
+   "commit": null
+  },
+  {
+   "family": "S-c5a3b6b79122be40",
+   "class": "duplicate_statement",
+   "decision": "justified-difference",
+   "scope": "unconditional",
+   "survivor": null,
+   "deleted": [],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {},
+   "why": "distinct mathematics. run_eq_semanticAnswer_generic derives the pipeline's correctness through the generic supplier interface, run_eq_semanticAnswer directly; the generic derivation is the evidence that the interface suffices.",
+   "commit": null
+  },
+  {
+   "family": "S-fcaaa3b466ca6bb1",
+   "class": "duplicate_statement",
+   "decision": "justified-difference",
+   "scope": "unconditional",
+   "survivor": null,
+   "deleted": [],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {},
+   "why": "distinct mathematics. Audit.aliasAgree and Audit.opaqueAgree are the audit's planted controls: duplicates of mentioned_agree placed so that the audit's route check has something it must detect. Removing them removes the test.",
+   "commit": null
+  },
+  {
+   "family": "B-19c6ab552ed2610c",
+   "class": "duplicate_statement_loose",
+   "decision": "merged",
+   "scope": "unconditional",
+   "survivor": {
+    "name": "List.le_max_of_le",
+    "file": "Mathlib/Data/List/MinMax.lean"
+   },
+   "deleted": [
+    {
+     "name": "Form.Pres.len_le_foldr_max",
+     "file": "NATIVE/LEAN/Form/Witness.lean",
+     "kind": "theorem"
+    },
+    {
+     "name": "Organization.CellGen.le_foldr_max",
+     "file": "NATIVE/LEAN/Organization/CellGen.lean",
+     "kind": "theorem"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {
+    "NATIVE/LEAN/Form/Witness.lean": 2,
+    "NATIVE/LEAN/Organization/CellIso.lean": 1
+   },
+   "why": "Criterion 1 with the library: both lemmas are Mathlib's List.le_max_of_le at le_rfl (the list fold with max). Both local copies deleted; callers cite the library.",
+   "commit": "57be125"
+  },
+  {
+   "family": "B-699a692ce97e4091",
+   "class": "duplicate_statement_loose",
+   "decision": "merged",
+   "scope": "unconditional",
+   "survivor": {
+    "name": "Form.Pres.bot_ans",
+    "file": "NATIVE/LEAN/Form/Pres.lean"
+   },
+   "deleted": [
+    {
+     "name": "Cascade.Language.Completions.ans_of_ans_bot",
+     "file": "NATIVE/LEAN/Cascade/Language/Sandwich.lean",
+     "kind": "theorem"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {
+    "NATIVE/LEAN/Form/Pres.lean": 1,
+    "NATIVE/LEAN/Form/Types.lean": 2,
+    "NATIVE/LEAN/Form/OpenGlue/Extremal.lean": 1,
+    "NATIVE/LEAN/Cascade/Language/Sandwich.lean": 1
+   },
+   "why": "Criterion 1. Form.Pres.bot_ans proved its conclusion from P.struct and P.Completes G alone once the relation hypothesis hr was seen to be unused (bot_edges gives the restriction); ans_of_ans_bot was then the same statement by another derivation. One theorem survives; the homomorphism derivation is kept as an unnamed example in Sandwich.lean.",
+   "commit": "57be125"
+  },
+  {
+   "family": "B-b29b0f9820cb9846",
+   "class": "duplicate_statement_loose",
+   "decision": "merged",
+   "scope": "unconditional",
+   "survivor": {
+    "name": "Cascade.PriorArt.Partition.ker_le_ker_comp",
+    "file": "NATIVE/LEAN/Cascade/PriorArt/Partition.lean"
+   },
+   "deleted": [
+    {
+     "name": "Cascade.ker_le_of_factor",
+     "file": "NATIVE/LEAN/Cascade/Relations.lean",
+     "kind": "theorem"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {},
+   "why": "Criterion 1: Cascade.ker_le_of_factor was Cascade.PriorArt.Partition.ker_le_ker_comp (kernel of f below kernel of g∘f) and had no caller. Deleted.",
+   "commit": "57be125"
+  },
+  {
+   "family": "B-d8f32b55a746e916",
+   "class": "duplicate_statement_loose",
+   "decision": "merged",
+   "scope": "unconditional",
+   "survivor": {
+    "name": "Cascade.Relational.push_comp_eq_of_back",
+    "file": "NATIVE/LEAN/Cascade/Relational.lean"
+   },
+   "deleted": [
+    {
+     "name": "Organization.Correspondence.push_comp_eq_of_back_via_graph",
+     "file": "NATIVE/LEAN/Organization/Correspondence.lean",
+     "kind": "theorem"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {},
+   "why": "One statement, two proofs. The proof through the graph of the map is kept as an unnamed example beside its use; the named theorem is Cascade.Relational.push_comp_eq_of_back.",
+   "commit": "57be125"
+  },
+  {
+   "family": "O-0f623ca6521ae805",
+   "class": "duplicate_statement_reordered",
+   "decision": "justified-difference",
+   "scope": "unconditional",
+   "survivor": null,
+   "deleted": [],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {},
+   "why": "distinct mathematics (false lead). The two statements have the same shape with the roles of two arguments exchanged (left/right, source/target, monotone/stable); they are different statements and neither is the other at an argument.",
+   "commit": null
+  },
+  {
+   "family": "O-42f793845ce67111",
+   "class": "duplicate_statement_reordered",
+   "decision": "justified-difference",
+   "scope": "unconditional",
+   "survivor": null,
+   "deleted": [],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {},
+   "why": "distinct mathematics (false lead). The two statements have the same shape with the roles of two arguments exchanged (left/right, source/target, monotone/stable); they are different statements and neither is the other at an argument.",
+   "commit": null
+  },
+  {
+   "family": "O-8974c357d0074371",
+   "class": "duplicate_statement_reordered",
+   "decision": "merged",
+   "scope": "unconditional",
+   "survivor": {
+    "name": "Cascade.Listed.length_flatMap_le",
+    "file": "NATIVE/LEAN/Cascade/Listed.lean"
+   },
+   "deleted": [
+    {
+     "name": "Form.length_flatMap_le",
+     "file": "NATIVE/LEAN/Form/OpenGlue/Local.lean",
+     "kind": "theorem"
+    },
+    {
+     "name": "Prep.length_flatMap_le",
+     "file": "NATIVE/LEAN/Prep/Supply.lean",
+     "kind": "theorem"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {
+    "NATIVE/LEAN/Form/OpenGlue/Local.lean": 2,
+    "NATIVE/LEAN/Prep/Supply.lean": 2,
+    "NATIVE/LEAN/Reduce/Plan.lean": 1
+   },
+   "why": "Two identical lemmas in modules with no import path between them. One declaration in their common ancestor Cascade.Listed.",
+   "commit": "57be125"
+  },
+  {
+   "family": "O-8caec052f18b37b9",
+   "class": "duplicate_statement_reordered",
+   "decision": "merged",
+   "scope": "unconditional",
+   "survivor": {
+    "name": "List.getD_eq_getElem / List.getD_eq_default",
+    "file": "Mathlib/Data/List/GetD.lean"
+   },
+   "deleted": [
+    {
+     "name": "Form.Pres.getD_in",
+     "file": "NATIVE/LEAN/Form/Witness.lean",
+     "kind": "theorem"
+    },
+    {
+     "name": "Form.Pres.getD_out",
+     "file": "NATIVE/LEAN/Form/Witness.lean",
+     "kind": "theorem"
+    },
+    {
+     "name": "Organization.CellGen.getD_eq'",
+     "file": "NATIVE/LEAN/Organization/CellGen.lean",
+     "kind": "theorem"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {
+    "NATIVE/LEAN/Form/Witness.lean": 6,
+    "NATIVE/LEAN/Form/Joint.lean": 2,
+    "NATIVE/LEAN/Form/JointBridge.lean": 2,
+    "NATIVE/LEAN/Organization/CellGen.lean": 3
+   },
+   "why": "Criterion 1 with the library: getD at an index in range / out of range are List.getD_eq_getElem and List.getD_eq_default. Three local copies deleted.",
+   "commit": "57be125"
+  },
+  {
+   "family": "O-936499862769ff16",
+   "class": "duplicate_statement_reordered",
+   "decision": "justified-difference",
+   "scope": "unconditional",
+   "survivor": null,
+   "deleted": [],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {},
+   "why": "distinct mathematics. determined_of_bounds and determined_of_outer have different hypotheses (bounds with L.Nonempty, against the outer bound alone); both are cited in the books for different uses.",
+   "commit": null
+  },
+  {
+   "family": "E-063f87765129817c",
+   "class": "equivalence_proof",
+   "decision": "justified-difference",
+   "scope": "unconditional",
+   "survivor": null,
+   "deleted": [],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {},
+   "why": "specification/implementation. routeGCap is routeG with the reach stage capped at min ℓ n rounds; routeG_cap proves the cap changes no value and the cost statements are about the capped program. One definition with the round count an argument is possible in principle; it was not made because the cost theorems are stated about the capped program by name and nothing else would use the argument.",
+   "commit": null
+  },
+  {
+   "family": "E-0cd7a2895d5308e0",
+   "class": "equivalence_proof",
+   "decision": "merged",
+   "scope": "unconditional",
+   "survivor": {
+    "name": "Form.Joint.JInput.jVerdict",
+    "file": "NATIVE/LEAN/Form/Joint.lean"
+   },
+   "deleted": [
+    {
+     "name": "Form.Joint.JInput.jVerdictM",
+     "file": "NATIVE/LEAN/Form/Adequacy.lean",
+     "kind": "definition"
+    },
+    {
+     "name": "Form.Joint.JInput.jAnsS",
+     "file": "NATIVE/LEAN/Form/Adequacy.lean",
+     "kind": "definition"
+    }
+   ],
+   "bridges_deleted": [
+    {
+     "name": "Form.Joint.JInput.jAnsS_slotSem",
+     "file": "NATIVE/LEAN/Form/Adequacy.lean"
+    }
+   ],
+   "retained": [
+    {
+     "name": "Form.Joint.JInput.jAns_eq",
+     "why": "new: jAns at the supplied meanings unfolded over jholds, for proofs that unfolded the old definition"
+    },
+    {
+     "name": "Form.Joint.JInput.meaning_independent",
+     "why": "distinguishing theorem"
+    }
+   ],
+   "callers_rewritten": {
+    "NATIVE/LEAN/Form/Adequacy.lean": 40,
+    "NATIVE/LEAN/Form/JointSlots.lean": 20,
+    "NATIVE/LEAN/Form/JointPotential.lean": 30,
+    "NATIVE/LEAN/Form/JointLimits.lean": 6,
+    "NATIVE/LEAN/Form/JointBridge.lean": 3,
+    "NATIVE/LEAN/Form/Member.lean": 2,
+    "NATIVE/LEAN/Form/LeafClaimJoint.lean": 1,
+    "NATIVE/LEAN/Form/JointDemo.lean": 2,
+    "NATIVE/LEAN/Form/JointSlotsDemo.lean": 2,
+    "NATIVE/LEAN/Form/JointPotentialDemo.lean": 2
+   },
+   "why": "Criterion 2: jVerdictM was jVerdict under an arbitrary slot reading instead of the supplied meanings (and jAnsS likewise for jAns). One definition each of jAns, JPossible, jVerdict, with the reading an argument that defaults to the supplied meanings. meaning_independent now states `J.jVerdict q M = J.jVerdict q`, the distinguishing result.",
+   "commit": "2b9a3dd"
+  },
+  {
+   "family": "E-11e2485ed7dc8012",
+   "class": "equivalence_proof",
+   "decision": "merged",
+   "scope": "unconditional",
+   "survivor": {
+    "name": "Form.Joint.JInput.Within",
+    "file": "NATIVE/LEAN/Form/Adequacy.lean"
+   },
+   "deleted": [
+    {
+     "name": "Form.Joint.JInput.WithinAll",
+     "file": "NATIVE/LEAN/Form/JointSlots.lean",
+     "kind": "definition"
+    },
+    {
+     "name": "Form.Joint.JInput.WithinEss",
+     "file": "NATIVE/LEAN/Form/JointPotential.lean",
+     "kind": "definition"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {
+    "NATIVE/LEAN/Form/Adequacy.lean": 17,
+    "NATIVE/LEAN/Form/JointSlots.lean": 9,
+    "NATIVE/LEAN/Form/JointPotential.lean": 14,
+    "NATIVE/LEAN/Form/JointLimits.lean": 3,
+    "NATIVE/LEAN/Form/JointDemo.lean": 1,
+    "NATIVE/LEAN/Form/JointSlotsDemo.lean": 2,
+    "NATIVE/BOOK/BookI.md": 1
+   },
+   "why": "Criterion 2: Within, WithinAll and WithinEss had one body (the reading lies between the contract's bounds) over three classes of slot instances: the question's own, all those read, the essential ones. One definition Within with the class a predicate argument; the three behaviours are its instances and the comparison theorems are kept. WithinK (consistent contracts only, not in the item) has a further side hypothesis inside the quantifier and was left.",
+   "commit": "22aa873"
+  },
+  {
+   "family": "E-123b564524c9dab7",
+   "class": "equivalence_proof",
+   "decision": "justified-difference",
+   "scope": "unconditional",
+   "survivor": null,
+   "deleted": [],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {},
+   "why": "specification/implementation. The abbreviation names the value of a cost-counted program stage (`abbrev vK := (knownC I).val` and the like); the uncounted definition is its specification and the `_eq`/`_val` theorem is the value-correctness of the counted stage, which the cost statements of Combined.Public and the benchmarks are about. Deleting the counted side loses the cost theorems; deleting the specification loses the statement the semantics is proved against.",
+   "commit": null
+  },
+  {
+   "family": "E-1598e115147b8c64",
+   "class": "equivalence_proof",
+   "decision": "merged",
+   "scope": "unconditional",
+   "survivor": {
+    "name": "Cascade.Answer.Readings.Space.Adequate",
+    "file": "NATIVE/LEAN/Cascade/Answer/Readings.lean"
+   },
+   "deleted": [
+    {
+     "name": "Form.Joint.JInput.CRAdequate",
+     "file": "NATIVE/LEAN/Form/JointPotential.lean",
+     "kind": "definition"
+    },
+    {
+     "name": "Form.Joint.JInput.ListedAdequate",
+     "file": "NATIVE/LEAN/Form/JointSlots.lean",
+     "kind": "definition"
+    },
+    {
+     "name": "Form.Joint.JInput.SuppliedRelative",
+     "file": "NATIVE/LEAN/Form/JointPotential.lean",
+     "kind": "definition"
+    },
+    {
+     "name": "Form.Joint.JInput.CRInvariant",
+     "file": "NATIVE/LEAN/Form/JointPotential.lean",
+     "kind": "definition"
+    },
+    {
+     "name": "Form.Joint.JInput.ListedSuppliedRelative",
+     "file": "NATIVE/LEAN/Form/JointSlots.lean",
+     "kind": "definition"
+    },
+    {
+     "name": "Form.Joint.JInput.ListedInvariant",
+     "file": "NATIVE/LEAN/Form/JointSlots.lean",
+     "kind": "definition"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {
+    "NATIVE/LEAN/Form/JointPotential.lean": 40,
+    "NATIVE/LEAN/Form/JointSlots.lean": 28,
+    "NATIVE/LEAN/Form/JointLimits.lean": 8,
+    "NATIVE/LEAN/Form/JointPotentialDemo.lean": 6,
+    "NATIVE/LEAN/Form/JointSlotsDemo.lean": 4,
+    "NATIVE/LEAN/Cascade/Answer/Joint.lean": 6,
+    "NATIVE/BOOK/BookI.md": 2
+   },
+   "why": "Criterion 1: CRAdequate q v and ListedAdequate q v were the same predicate of a reading space at crSpace q and listedSpace q. The predicate is now Space.Adequate in Cascade.Answer.Readings and the two are written at their space. The sibling wrappers SuppliedRelative, CRInvariant, ListedSuppliedRelative, ListedInvariant were Space.Relative / Space.Invariant at the same two spaces and are deleted the same way.",
+   "commit": "22aa873"
+  },
+  {
+   "family": "E-2a0c9240954703f0",
+   "class": "equivalence_proof",
+   "decision": "justified-difference",
+   "scope": "unconditional",
+   "survivor": null,
+   "deleted": [],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {},
+   "why": "specification/implementation. The abbreviation names the value of a cost-counted program stage (`abbrev vK := (knownC I).val` and the like); the uncounted definition is its specification and the `_eq`/`_val` theorem is the value-correctness of the counted stage, which the cost statements of Combined.Public and the benchmarks are about. Deleting the counted side loses the cost theorems; deleting the specification loses the statement the semantics is proved against.",
+   "commit": null
+  },
+  {
+   "family": "E-2bc2e4a8a508ad3d",
+   "class": "equivalence_proof",
+   "decision": "merged",
+   "scope": "unconditional",
+   "survivor": {
+    "name": "Cascade.Tm.eval",
+    "file": "NATIVE/LEAN/Cascade/Syntax/Core.lean"
+   },
+   "deleted": [
+    {
+     "name": "Cascade.Answer.tmDesc",
+     "file": "NATIVE/LEAN/Cascade/Answer/View.lean",
+     "kind": "definition"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {
+    "NATIVE/LEAN/Cascade/Answer/View.lean": 9,
+    "NATIVE/LEAN/Cascade/Answer/Examples.lean": 1
+   },
+   "why": "Criterion 1: tmDesc t was Tm.eval t at the empty environment. Deleted; uses are written `t.eval []`, and tmLit_eval now states `t.eval env = t.eval []` for literal terms.",
+   "commit": "57be125"
+  },
+  {
+   "family": "E-30611e1d02bf4d54",
+   "class": "equivalence_proof",
+   "decision": "justified-difference",
+   "scope": "unconditional",
+   "survivor": null,
+   "deleted": [],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {},
+   "why": "specification/implementation. The abbreviation names the value of a cost-counted program stage (`abbrev vK := (knownC I).val` and the like); the uncounted definition is its specification and the `_eq`/`_val` theorem is the value-correctness of the counted stage, which the cost statements of Combined.Public and the benchmarks are about. Deleting the counted side loses the cost theorems; deleting the specification loses the statement the semantics is proved against.",
+   "commit": null
+  },
+  {
+   "family": "E-37a6a526f524a17d",
+   "class": "equivalence_proof",
+   "decision": "justified-difference",
+   "scope": "unconditional",
+   "survivor": null,
+   "deleted": [],
+   "bridges_deleted": [],
+   "retained": [
+    {
+     "name": "Form.Pres.dist",
+     "why": "specification"
+    },
+    {
+     "name": "Form.Pres.distB",
+     "why": "bounded executable computation"
+    },
+    {
+     "name": "Form.Pres.distB_eq",
+     "why": "the connecting proof (on completions)"
+    }
+   ],
+   "callers_rewritten": {},
+   "why": "specification/implementation. Form.Pres.dist is the mathematical distance: noncomputable, by classical Nat.find over route lengths, and its theorems (agree_route_iff_dist, pairRoute_iff_dist) hold for any two leaf structures. Form.Pres.distB is the bounded executable search over lengths 1..|E| using the Boolean route test ansB, and is what routeAgree? runs. distB_eq connects them and holds on completions only, because ansB_iff needs P.Completes G. Defining dist as distB would make the specification's theorems conditional on completion (or false off it); defining distB as dist would lose the computation. Both kept with the connecting proof distB_eq.",
+   "commit": null
+  },
+  {
+   "family": "E-41bcfc0d2122e78d",
+   "class": "equivalence_proof",
+   "decision": "justified-difference",
+   "scope": "unconditional",
+   "survivor": null,
+   "deleted": [],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {},
+   "why": "distinct mathematics. askLocal answers a route question from one side of a split and the two interface summaries; Pres.ask answers it from the whole presentation. askLocal_eq_ask is the locality theorem (the content of the open-gluing chapter), not a bridge between spellings. Unifying would delete either the local procedure or the statement that it is correct.",
+   "commit": null
+  },
+  {
+   "family": "E-434d6bd0b0dccb5d",
+   "class": "equivalence_proof",
+   "decision": "justified-difference",
+   "scope": "unconditional",
+   "survivor": null,
+   "deleted": [],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {},
+   "why": "For the lead's decision. Cascade.Answer.Field Γ q is `q '' Γ`, Mathlib's image, under the subject's central name (375 uses; the books' primary notion). Criterion 1 read literally would delete it and write Set.image everywhere. Kept: the name carries the subject's reading (the field of a question over a family) and its own API in Cascade.Answer.Field is stated in that vocabulary; removing it is a decision about the subject's notation, not a duplicate removal.",
+   "commit": null
+  },
+  {
+   "family": "E-43c931cdb4c20c2d",
+   "class": "equivalence_proof",
+   "decision": "justified-difference",
+   "scope": "unconditional",
+   "survivor": null,
+   "deleted": [],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {},
+   "why": "specification/implementation. The abbreviation names the value of a cost-counted program stage (`abbrev vK := (knownC I).val` and the like); the uncounted definition is its specification and the `_eq`/`_val` theorem is the value-correctness of the counted stage, which the cost statements of Combined.Public and the benchmarks are about. Deleting the counted side loses the cost theorems; deleting the specification loses the statement the semantics is proved against.",
+   "commit": null
+  },
+  {
+   "family": "E-4ed0f4c11c6c0e12",
+   "class": "equivalence_proof",
+   "decision": "justified-difference",
+   "scope": "unconditional",
+   "survivor": null,
+   "deleted": [],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {},
+   "why": "specification/implementation. prepareW is prepare with the polynomial counted validity check wfC in place of the definitional checkWF; wfC_val is the connecting proof. prepare is the specification the preparation theorems are about; prepareW is the program whose cost is bounded.",
+   "commit": null
+  },
+  {
+   "family": "E-522d66f1644ced1f",
+   "class": "equivalence_proof",
+   "decision": "untouched",
+   "scope": "unconditional",
+   "survivor": null,
+   "deleted": [],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {},
+   "why": "Remaining duplicate work, not done. Space.verdict M and Space.possibleVerdict are both `Verdict.ofPoss ⟨decide (yes ∈ F), decide (no ∈ F), decide (inapplicable ∈ F)⟩` for a set F of answers (the field at a reading; the possible answers). About twelve adopted definitions have this body (jVerdict, jpVerdict, Space.verdict, possibleVerdict, semantic verdicts in Cascade.Reference and Cascade.Alternatives, Correspondence.Incomplete.ofField, …). The common construction is `Verdict.ofSet (F : Set Ans)` in Cascade.Verdict with each of them written at its set; that touches every verdict proof that unfolds to the three decides and was not attempted in this pass.",
+   "commit": null
+  },
+  {
+   "family": "E-5a1d0dc79f816794",
+   "class": "equivalence_proof",
+   "decision": "justified-difference",
+   "scope": "unconditional",
+   "survivor": null,
+   "deleted": [],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {},
+   "why": "specification/implementation. The abbreviation names the value of a cost-counted program stage (`abbrev vK := (knownC I).val` and the like); the uncounted definition is its specification and the `_eq`/`_val` theorem is the value-correctness of the counted stage, which the cost statements of Combined.Public and the benchmarks are about. Deleting the counted side loses the cost theorems; deleting the specification loses the statement the semantics is proved against.",
+   "commit": null
+  },
+  {
+   "family": "E-5f2228646fc84908",
+   "class": "equivalence_proof",
+   "decision": "justified-difference",
+   "scope": "unconditional",
+   "survivor": null,
+   "deleted": [],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {},
+   "why": "distinct mathematics, already one construction: Replaceable is `Γ ⊆ Rest ∧ Γ.Nonempty ∧ FactDetermines`; FactDetermines is the bare clause it is built from, and FactDetermines.empty / .outside show the bare clause alone does not say the answer is Γ's. replaceable_iff (for a nonempty part the two agree) is a characterisation with a research user (COMMISSIONS/RR-13/Ch9Relations.lean); it was deleted as unused in 47da26f and restored in the next commit when that user was found.",
+   "commit": null
+  },
+  {
+   "family": "E-5faa0f8620bc9942",
+   "class": "equivalence_proof",
+   "decision": "justified-difference",
+   "scope": "unconditional",
+   "survivor": null,
+   "deleted": [],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {},
+   "why": "specification/implementation. The abbreviation names the value of a cost-counted program stage (`abbrev vK := (knownC I).val` and the like); the uncounted definition is its specification and the `_eq`/`_val` theorem is the value-correctness of the counted stage, which the cost statements of Combined.Public and the benchmarks are about. Deleting the counted side loses the cost theorems; deleting the specification loses the statement the semantics is proved against.",
+   "commit": null
+  },
+  {
+   "family": "E-62e45b8f0abce7ab",
+   "class": "equivalence_proof",
+   "decision": "justified-difference",
+   "scope": "unconditional",
+   "survivor": null,
+   "deleted": [],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {},
+   "why": "distinct mathematics. Replaceable asks that one entailed fact determine the question, JointlyReplaceable that the whole entailed theory do so; they agree for finite grammars closed under conjunction (replaceable_iff_jointly_of_finite) and not in general. Unifying would lose the single-fact notion or the theorem comparing them.",
+   "commit": null
+  },
+  {
+   "family": "E-79f37b4999724a22",
+   "class": "equivalence_proof",
+   "decision": "justified-difference",
+   "scope": "unconditional",
+   "survivor": null,
+   "deleted": [],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {},
+   "why": "specification/implementation. The fast version is the compiled implementation that an @[csimp] equation substitutes for the specification; the equation is the connecting proof and the Audit library checks at build that each csimp pair is registered. The specification is what the theorems are about; the fast path is what runs.",
+   "commit": null
+  },
+  {
+   "family": "E-81c28e303c26e90a",
+   "class": "equivalence_proof",
+   "decision": "untouched",
+   "scope": "unconditional",
+   "survivor": null,
+   "deleted": [],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {},
+   "why": "Remaining duplicate work, not done. See E-9c6c3be39ada9d58: ULinkQ and LinkQ are the route question over ungated and gated walks.",
+   "commit": null
+  },
+  {
+   "family": "E-849f19e37e56ef65",
+   "class": "equivalence_proof",
+   "decision": "justified-difference",
+   "scope": "unconditional",
+   "survivor": null,
+   "deleted": [],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {},
+   "why": "specification/implementation. The abbreviation names the value of a cost-counted program stage (`abbrev vK := (knownC I).val` and the like); the uncounted definition is its specification and the `_eq`/`_val` theorem is the value-correctness of the counted stage, which the cost statements of Combined.Public and the benchmarks are about. Deleting the counted side loses the cost theorems; deleting the specification loses the statement the semantics is proved against.",
+   "commit": null
+  },
+  {
+   "family": "E-86267c543c1a1236",
+   "class": "equivalence_proof",
+   "decision": "justified-difference",
+   "scope": "unconditional",
+   "survivor": null,
+   "deleted": [],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {},
+   "why": "distinct mathematics, already one construction: semanticAnswerF is defined by quantifying the single-organization construction possSem (I.withOrg O) over a family of organizations; semanticAnswer is that construction at one organization. Nothing is defined twice.",
+   "commit": null
+  },
+  {
+   "family": "E-8bab88ee1ea1b02d",
+   "class": "equivalence_proof",
+   "decision": "merged",
+   "scope": "unconditional",
+   "survivor": {
+    "name": "Form.Pres.Open.Split.askLocal",
+    "file": "NATIVE/LEAN/Form/OpenGlue/Local.lean"
+   },
+   "deleted": [
+    {
+     "name": "Form.Pres.Open.Split.askWith",
+     "file": "NATIVE/LEAN/Form/OpenGlue/Local.lean",
+     "kind": "definition"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [
+    {
+     "name": "askLocal_ne_refused, askLocal_stored, askLocal_reuse_top",
+     "why": "the theorems of askWith, restated over askLocal with explicit summaries"
+    }
+   ],
+   "callers_rewritten": {
+    "NATIVE/LEAN/Form/OpenGlue/Local.lean": 12,
+    "NATIVE/LEAN/Form/OpenGlue/LocalCases.lean": 4,
+    "NATIVE/BOOK/OPERATIONS.md": 2
+   },
+   "why": "Criterion 2: askWith was askLocal with the two summaries supplied instead of computed. One definition askLocal with the summaries as arguments that default to the computed ones; both behaviours are its instances and the reuse theorem (askLocal_reuse_top) is kept.",
+   "commit": "57be125"
+  },
+  {
+   "family": "E-8d94429932b2d204",
+   "class": "equivalence_proof",
+   "decision": "justified-difference",
+   "scope": "unconditional",
+   "survivor": null,
+   "deleted": [],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {},
+   "why": "distinct mathematics. warrantedSet and unaddedSet apply two different status tests that differ at `.unknown`; they are the two bounds of the scope report. One definition with the test an argument would be a filter by an arbitrary predicate, which List.filter already is.",
+   "commit": null
+  },
+  {
+   "family": "E-90a4020c745f6001",
+   "class": "equivalence_proof",
+   "decision": "justified-difference",
+   "scope": "unconditional",
+   "survivor": null,
+   "deleted": [],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {},
+   "why": "distinct mathematics. cOwner extends botOwner to the fresh leaves of a completion and is defined from it; it is not a second definition of the same function.",
+   "commit": null
+  },
+  {
+   "family": "E-9c6c3be39ada9d58",
+   "class": "equivalence_proof",
+   "decision": "untouched",
+   "scope": "unconditional",
+   "survivor": null,
+   "deleted": [],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {},
+   "why": "Remaining duplicate work, not done. GWalk W is UWalk with the further condition that each edge's gate holds in W; they agree on ungated edge lists (gwalk_iff_uwalk under Ungated). One inductive walk with an edge-admission predicate would give GWalk at `fun e => e.gate.Holds W` and UWalk at `fun _ => True`, and LinkQ / ULinkQ with it. Not attempted: the two are inductive types with about 180 uses of their constructors and eliminators across Prep, Reduce, Combined and Cascade.Standin.",
+   "commit": null
+  },
+  {
+   "family": "E-a8a3f2de928d3d86",
+   "class": "equivalence_proof",
+   "decision": "justified-difference",
+   "scope": "unconditional",
+   "survivor": null,
+   "deleted": [],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {},
+   "why": "specification/implementation. The abbreviation names the value of a cost-counted program stage (`abbrev vK := (knownC I).val` and the like); the uncounted definition is its specification and the `_eq`/`_val` theorem is the value-correctness of the counted stage, which the cost statements of Combined.Public and the benchmarks are about. Deleting the counted side loses the cost theorems; deleting the specification loses the statement the semantics is proved against.",
+   "commit": null
+  },
+  {
+   "family": "E-ad5fe461ea8834ad",
+   "class": "equivalence_proof",
+   "decision": "merged",
+   "scope": "unconditional",
+   "survivor": {
+    "name": "Cascade.Language.extreme",
+    "file": "NATIVE/LEAN/Cascade/Language/Polarity.lean"
+   },
+   "deleted": [
+    {
+     "name": "Cascade.Language.Implication.upper",
+     "file": "NATIVE/LEAN/Cascade/Language/Implication.lean",
+     "kind": "definition"
+    },
+    {
+     "name": "Cascade.Language.Implication.lower",
+     "file": "NATIVE/LEAN/Cascade/Language/Implication.lean",
+     "kind": "definition"
+    }
+   ],
+   "bridges_deleted": [
+    {
+     "name": "Cascade.Language.Implication.lower_holds",
+     "file": "NATIVE/LEAN/Cascade/Language/Implication.lean"
+    }
+   ],
+   "retained": [
+    {
+     "name": "Cascade.Language.Implication.upper_eq_extreme",
+     "why": "the comparison with the unconstrained interval"
+    }
+   ],
+   "callers_rewritten": {
+    "NATIVE/LEAN/Cascade/Language/Implication.lean": 19,
+    "NATIVE/LEAN/Cascade/Language/Horn.lean": 8,
+    "NATIVE/LEAN/Cascade/Language/ImplicationTable.lean": 3,
+    "NATIVE/BOOK/BookI.md": 1
+   },
+   "why": "Criterion 1: Implication.upper base lo up K pol was Language.extreme base (closure K lo) (interior K up) pol by unfolding, and Implication.lower was upper at the opposite orientation. Both definitions and lower_holds are deleted; le_upper, lower_le, lower_le_upper, upper_mem, lower_mem, exists_iff, forall_iff, verdict_eq, upper_eq_extreme, lower_eq_meet, upper_eq_meet, upperTable_eq are stated over extreme.",
+   "commit": "47da26f"
+  },
+  {
+   "family": "E-bf69778233e273d7",
+   "class": "equivalence_proof",
+   "decision": "merged",
+   "scope": "unconditional",
+   "survivor": {
+    "name": "Cascade.Standin.answerAt",
+    "file": "NATIVE/LEAN/Cascade/Standin/Presence.lean"
+   },
+   "deleted": [
+    {
+     "name": "Cascade.Standin.answerAtCandidates",
+     "file": "NATIVE/LEAN/Cascade/Standin/Candidates.lean",
+     "kind": "definition"
+    },
+    {
+     "name": "Cascade.Standin.answerAtCandidates_yes",
+     "file": "NATIVE/LEAN/Cascade/Standin/Candidates.lean",
+     "kind": "theorem"
+    },
+    {
+     "name": "Cascade.Standin.answerAtCandidates_no",
+     "file": "NATIVE/LEAN/Cascade/Standin/Candidates.lean",
+     "kind": "theorem"
+    },
+    {
+     "name": "Cascade.Standin.answerAtCandidates_inap",
+     "file": "NATIVE/LEAN/Cascade/Standin/Candidates.lean",
+     "kind": "theorem"
+    },
+    {
+     "name": "Cascade.Standin.answerAtCandidates_cases",
+     "file": "NATIVE/LEAN/Cascade/Standin/Candidates.lean",
+     "kind": "theorem"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [
+    {
+     "name": "Cascade.Standin.empty_sources_differ",
+     "why": "distinguishing theorem: with no source candidate one presupposition gives inapplicable, the other no"
+    }
+   ],
+   "callers_rewritten": {
+    "NATIVE/LEAN/Cascade/Standin/Candidates.lean": 22,
+    "NATIVE/LEAN/Cascade/Answer/StandinCandidates.lean": 9,
+    "NATIVE/LEAN/Cascade/Examples/StandinCandidates.lean": 1
+   },
+   "why": "Criterion 2: answerAtCandidates and answerAt had one body and differed in the presupposition (some source and some target candidate present, against every named endpoint present). One definition answerAt with the presupposition a predicate argument defaulting to the named reading; the candidate question is answerAt at `CandidatesPresent · S T`. The four case lemmas of each collapse to four over any presupposition; the comparison theorems (candidates_singletons, candidates_of_allPresent) and the separating one (empty_sources_differ) are kept.",
+   "commit": "22aa873"
+  },
+  {
+   "family": "E-c1e6eba1a6c7e7cf",
+   "class": "equivalence_proof",
+   "decision": "justified-difference",
+   "scope": "unconditional",
+   "survivor": null,
+   "deleted": [],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {},
+   "why": "distinct mathematics. side classifies a referent by the split alone; sside is the side sealed by the presentation's licences and takes the presentation as an argument. They agree only where the seal changes nothing; the difference is what the sealing lemmas state.",
+   "commit": null
+  },
+  {
+   "family": "E-c38c6c5496febb4b",
+   "class": "equivalence_proof",
+   "decision": "justified-difference",
+   "scope": "unconditional",
+   "survivor": null,
+   "deleted": [],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {},
+   "why": "distinct mathematics. implicationApplies and extremalApplies are the guards of two independent answering routes; the Audit library checks that the routes are independent. One guard would merge two routes whose separate soundness theorems are the content.",
+   "commit": null
+  },
+  {
+   "family": "E-c5f82fa6e2a58c38",
+   "class": "equivalence_proof",
+   "decision": "justified-difference",
+   "scope": "unconditional",
+   "survivor": null,
+   "deleted": [],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {},
+   "why": "specification/implementation. The abbreviation names the value of a cost-counted program stage (`abbrev vK := (knownC I).val` and the like); the uncounted definition is its specification and the `_eq`/`_val` theorem is the value-correctness of the counted stage, which the cost statements of Combined.Public and the benchmarks are about. Deleting the counted side loses the cost theorems; deleting the specification loses the statement the semantics is proved against.",
+   "commit": null
+  },
+  {
+   "family": "E-cce5e8d8418108e1",
+   "class": "equivalence_proof",
+   "decision": "merged",
+   "scope": "unconditional",
+   "survivor": {
+    "name": "Form.Joint.JInput.JAdm",
+    "file": "NATIVE/LEAN/Form/Joint.lean"
+   },
+   "deleted": [
+    {
+     "name": "Form.Joint.JInput.AdmUnder",
+     "file": "NATIVE/LEAN/Form/JointSlots.lean",
+     "kind": "structure"
+    }
+   ],
+   "bridges_deleted": [
+    {
+     "name": "Form.Joint.JInput.JAdm_iff_base",
+     "file": "NATIVE/LEAN/Form/JointSlots.lean"
+    },
+    {
+     "name": "Form.Joint.JInput.jAdm_admUnder",
+     "file": "NATIVE/LEAN/Form/JointPotential.lean"
+    }
+   ],
+   "retained": [
+    {
+     "name": "Form.Joint.JInput.Base",
+     "why": "distinct: the slot-free stratum"
+    },
+    {
+     "name": "Form.Joint.JInput.base_cons_iff",
+     "why": "the decomposition JAdm s σ ↔ Base s ∧ slot constraints under σ"
+    }
+   ],
+   "callers_rewritten": {
+    "NATIVE/LEAN/Form/JointSlots.lean": 30,
+    "NATIVE/LEAN/Form/JointPotential.lean": 25,
+    "NATIVE/LEAN/Form/JointLimits.lean": 5
+   },
+   "why": "Two parts. (a) Done, criterion 2: AdmUnder s σ was JAdm with the constraints read under an arbitrary slot reading; JAdm now takes the reading as an argument defaulting to the supplied meanings, and AdmUnder with its bridges JAdm_iff_base and jAdm_admUnder is deleted. (b) Kept: Base is the stratum over the slot-free constraints only (freeCons at the False reading); it is the common part of every JAdm s σ and base_cons_iff is the one decomposition theorem. Making Base a case of JAdm would need the constraint list as a further parameter that only this one instance would set, so it stays a separate definition (distinct mathematics: admission without the slot constraints; the loss would be the stratum on which the reading spaces listedSpace and crSpace are built).",
+   "commit": "2b9a3dd"
+  },
+  {
+   "family": "E-d65300c366d47417",
+   "class": "equivalence_proof",
+   "decision": "merged",
+   "scope": "unconditional",
+   "survivor": {
+    "name": "Organization.Integrated.ZΓ",
+    "file": "NATIVE/LEAN/Organization/Integrated.lean"
+   },
+   "deleted": [
+    {
+     "name": "Organization.Integrated.ZΓ'",
+     "file": "NATIVE/LEAN/Organization/Integrated.lean",
+     "kind": "definition"
+    },
+    {
+     "name": "Organization.Integrated.ZΓe",
+     "file": "NATIVE/LEAN/Organization/Integrated.lean",
+     "kind": "definition"
+    },
+    {
+     "name": "Organization.Integrated.ZΓe'",
+     "file": "NATIVE/LEAN/Organization/Integrated.lean",
+     "kind": "definition"
+    }
+   ],
+   "bridges_deleted": [
+    {
+     "name": "Organization.Integrated.alt_agrees_at_one",
+     "file": "NATIVE/LEAN/Organization/Integrated.lean"
+    }
+   ],
+   "retained": [
+    {
+     "name": "Organization.Integrated.zΓ_eq_alt",
+     "why": "distinguishing theorem (agreement at evidence 1)"
+    },
+    {
+     "name": "Organization.Integrated.alt_wrong_at_zero",
+     "why": "distinguishing theorem (difference at evidence 0)"
+    }
+   ],
+   "callers_rewritten": {
+    "NATIVE/LEAN/Organization/Integrated.lean": 6
+   },
+   "why": "Criterion 2: ZΓ, ZΓ', ZΓe and ZΓe' were one family of zone situations written four times, differing in the zone relation (the overlapping zoneK or its difunctional alternative zoneK') and in the evidence on the recorded zone. One definition ZΓ with the relation and the evidence as arguments (defaults zoneK and 1, the inference's own). zΓ_eq_alt (`ZΓ = ZΓ zoneK'`, the finding that the inference does not see the overlap) and alt_wrong_at_zero (the two relations differ at evidence 0) are kept as the distinguishing theorems; alt_agrees_at_one was zΓ_eq_alt restated and is deleted.",
+   "commit": "5621e2c"
+  },
+  {
+   "family": "E-ddfd47d478107bfe",
+   "class": "equivalence_proof",
+   "decision": "justified-difference",
+   "scope": "unconditional",
+   "survivor": null,
+   "deleted": [],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {},
+   "why": "specification/implementation. The fast version is the compiled implementation that an @[csimp] equation substitutes for the specification; the equation is the connecting proof and the Audit library checks at build that each csimp pair is registered. The specification is what the theorems are about; the fast path is what runs.",
+   "commit": null
+  },
+  {
+   "family": "E-ec63c0ce93c57cbe",
+   "class": "equivalence_proof",
+   "decision": "justified-difference",
+   "scope": "unconditional",
+   "survivor": null,
+   "deleted": [],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {},
+   "why": "specification/implementation. The fast version is the compiled implementation that an @[csimp] equation substitutes for the specification; the equation is the connecting proof and the Audit library checks at build that each csimp pair is registered. The specification is what the theorems are about; the fast path is what runs.",
+   "commit": null
+  },
+  {
+   "family": "E-f9542be68ce5479d",
+   "class": "equivalence_proof",
+   "decision": "justified-difference",
+   "scope": "unconditional",
+   "survivor": null,
+   "deleted": [],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {},
+   "why": "specification/implementation. The fast version is the compiled implementation that an @[csimp] equation substitutes for the specification; the equation is the connecting proof and the Audit library checks at build that each csimp pair is registered. The specification is what the theorems are about; the fast path is what runs.",
+   "commit": null
+  },
+  {
+   "family": "E-fb58f57b3b6674f7",
+   "class": "equivalence_proof",
+   "decision": "merged",
+   "scope": "unconditional",
+   "survivor": {
+    "name": "Form.Pres.AHolds",
+    "file": "NATIVE/LEAN/Form/Witness.lean"
+   },
+   "deleted": [
+    {
+     "name": "Form.Pres.SHolds",
+     "file": "NATIVE/LEAN/Form/Witness.lean",
+     "kind": "definition"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [
+    {
+     "name": "Form.Pres.AHolds_structural",
+     "why": "distinguishing theorem: a structural atom holds under v iff under val0"
+    },
+    {
+     "name": "Form.Pres.AHolds_val0_hom",
+     "why": "was SHolds_hom"
+    }
+   ],
+   "callers_rewritten": {
+    "NATIVE/LEAN/Form/Witness.lean": 14
+   },
+   "why": "Criterion 1: SHolds G a was AHolds G v a at the valuation val0 (structural atoms do not read the valuation). Deleted; AHolds_structural states the independence, uses are written `AHolds G val0 a`.",
+   "commit": "57be125"
+  },
+  {
+   "family": "H-026d49d8e02fe312",
+   "class": "half_of_iff",
+   "decision": "merged",
+   "scope": "unconditional",
+   "survivor": {
+    "name": "Organization.Occurrence.walk_swap_iff",
+    "file": "NATIVE/LEAN/Organization/Occurrence.lean"
+   },
+   "deleted": [
+    {
+     "name": "Organization.Occurrence.walk_swap",
+     "file": "NATIVE/LEAN/Organization/Occurrence.lean",
+     "kind": "theorem"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {
+    "NATIVE/LEAN/Organization/Occurrence.lean": 1
+   },
+   "why": "The one-directional lemma was used only to prove the equivalence (the same induction applied twice through an involution). It is now a local step inside the proof of the iff; one declaration states the result.",
+   "commit": "57be125"
+  },
+  {
+   "family": "H-332332bec8c50a64",
+   "class": "half_of_iff",
+   "decision": "merged",
+   "scope": "unconditional",
+   "survivor": {
+    "name": "Cascade.FinHigraph.acyclicCheck_iff",
+    "file": "NATIVE/LEAN/Cascade/FinHigraph.lean"
+   },
+   "deleted": [],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {},
+   "why": "Same merge as C-ab9d6659d7c47b6a (check_of_acyclic folded into acyclicCheck_iff).",
+   "commit": "57be125"
+  },
+  {
+   "family": "H-514573f1f368e39f",
+   "class": "half_of_iff",
+   "decision": "merged",
+   "scope": "unconditional",
+   "survivor": {
+    "name": "Combined.uwalk_rev_iff",
+    "file": "NATIVE/LEAN/Combined/Question.lean"
+   },
+   "deleted": [
+    {
+     "name": "Combined.uwalk_rev",
+     "file": "NATIVE/LEAN/Combined/Question.lean",
+     "kind": "theorem"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {
+    "NATIVE/LEAN/Combined/Question.lean": 1
+   },
+   "why": "The one-directional lemma was used only to prove the equivalence (the same induction applied twice through an involution). It is now a local step inside the proof of the iff; one declaration states the result.",
+   "commit": "57be125"
+  },
+  {
+   "family": "H-79e873c881832e1c",
+   "class": "half_of_iff",
+   "decision": "justified-difference",
+   "scope": "unconditional",
+   "survivor": null,
+   "deleted": [],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {},
+   "why": "distinct mathematics. prod_disjointStar is used in the proof of prod_disjointSource_iff, on which prod_disjointStar_iff rests; folding it into its iff would make the proof circular.",
+   "commit": null
+  },
+  {
+   "family": "H-7f92c2544b827c6e",
+   "class": "half_of_iff",
+   "decision": "merged",
+   "scope": "unconditional",
+   "survivor": {
+    "name": "Cascade.FinHigraph.acyclicCheck_iff",
+    "file": "NATIVE/LEAN/Cascade/FinHigraph.lean"
+   },
+   "deleted": [],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {},
+   "why": "Same merge as C-ab9d6659d7c47b6a (acyclic_of_check folded into acyclicCheck_iff).",
+   "commit": "57be125"
+  },
+  {
+   "family": "H-973361defac9548e",
+   "class": "half_of_iff",
+   "decision": "merged",
+   "scope": "unconditional",
+   "survivor": {
+    "name": "Cascade.Reversal.gwalk_rev_iff",
+    "file": "NATIVE/LEAN/Cascade/Reversal.lean"
+   },
+   "deleted": [
+    {
+     "name": "Cascade.Reversal.gwalk_rev",
+     "file": "NATIVE/LEAN/Cascade/Reversal.lean",
+     "kind": "theorem"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {
+    "NATIVE/LEAN/Cascade/Reversal.lean": 1
+   },
+   "why": "The one-directional lemma was used only to prove the equivalence (the same induction applied twice through an involution). It is now a local step inside the proof of the iff; one declaration states the result.",
+   "commit": "57be125"
+  },
+  {
+   "family": "H-eadcdcca6eb241b1",
+   "class": "half_of_iff",
+   "decision": "merged",
+   "scope": "unconditional",
+   "survivor": {
+    "name": "Cascade.Language.OddCycle.forall_iff",
+    "file": "NATIVE/LEAN/Cascade/Language/Locality.lean"
+   },
+   "deleted": [
+    {
+     "name": "Cascade.Language.OddCycle.sentence_of_forall",
+     "file": "NATIVE/LEAN/Cascade/Language/Locality.lean",
+     "kind": "theorem"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {
+    "NATIVE/LEAN/Cascade/Language/Locality.lean": 1
+   },
+   "why": "The one-directional lemma was used only to prove the equivalence (the same induction applied twice through an involution). It is now a local step inside the proof of the iff; one declaration states the result.",
+   "commit": "57be125"
+  },
+  {
+   "family": "H-f1ea85079ac12c34",
+   "class": "half_of_iff",
+   "decision": "merged",
+   "scope": "unconditional",
+   "survivor": {
+    "name": "Cascade.Language.Table.sat_canon_of_hom",
+    "file": "NATIVE/LEAN/Cascade/Language/Canonical.lean"
+   },
+   "deleted": [
+    {
+     "name": "Cascade.Language.Table.sat_canon_self",
+     "file": "NATIVE/LEAN/Cascade/Language/Canonical.lean",
+     "kind": "theorem"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {
+    "NATIVE/LEAN/Cascade/Language/Canonical.lean": 2
+   },
+   "why": "Criterion 1: sat_canon_self was sat_canon_of_hom at the identity homomorphism. Deleted; uses are written at Hom.id.",
+   "commit": "57be125"
+  },
+  {
+   "family": "U-2a0229e7a7c769ea",
+   "class": "relabelled_type",
+   "decision": "justified-difference",
+   "scope": "unconditional",
+   "survivor": null,
+   "deleted": [],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {},
+   "why": "distinct mathematics. Types with the same shape once names are erased but different vocabularies: each constructor names a different thing (which route answered in a given setting, which outcome a given procedure returned), and no function or theorem relates the members. One shared enumeration would let a value of one setting be passed where another is expected.",
+   "commit": null
+  },
+  {
+   "family": "U-2c228e9930db9d36",
+   "class": "relabelled_type",
+   "decision": "justified-difference",
+   "scope": "unconditional",
+   "survivor": null,
+   "deleted": [],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {},
+   "why": "distinct mathematics. Types with the same shape once names are erased but different vocabularies: each constructor names a different thing (which route answered in a given setting, which outcome a given procedure returned), and no function or theorem relates the members. One shared enumeration would let a value of one setting be passed where another is expected.",
+   "commit": null
+  },
+  {
+   "family": "U-437b4d8f930d4bf7",
+   "class": "relabelled_type",
+   "decision": "untouched",
+   "scope": "unconditional",
+   "survivor": null,
+   "deleted": [],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {},
+   "why": "Remaining duplicate work, not done. XFml (Cascade.Extension) and RFml (Prep.Request) are one syntax: core formulas with an indexed open atom (`ext i args` / `slot name args`) and the same connectives; XQuestion and Request (U-509b685679b635a5) are the same pair of formulas. They differ in interpretation only (elaboration against an extension vocabulary; filling from a catalogue). One formula type with two interpretations is the candidate; it changes the constructor names matched throughout Cascade.Extension and the Prep/Reduce request pipeline and was not attempted.",
+   "commit": null
+  },
+  {
+   "family": "U-4d2074a2d5385864",
+   "class": "relabelled_type",
+   "decision": "justified-difference",
+   "scope": "unconditional",
+   "survivor": null,
+   "deleted": [],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {},
+   "why": "distinct mathematics. Types with the same shape once names are erased but different vocabularies: each constructor names a different thing (which route answered in a given setting, which outcome a given procedure returned), and no function or theorem relates the members. One shared enumeration would let a value of one setting be passed where another is expected.",
+   "commit": null
+  },
+  {
+   "family": "U-509b685679b635a5",
+   "class": "relabelled_type",
+   "decision": "untouched",
+   "scope": "unconditional",
+   "survivor": null,
+   "deleted": [],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {},
+   "why": "Remaining duplicate work, not done. See U-437b4d8f930d4bf7.",
+   "commit": null
+  },
+  {
+   "family": "U-adb93d289f61114b",
+   "class": "relabelled_type",
+   "decision": "justified-difference",
+   "scope": "unconditional",
+   "survivor": null,
+   "deleted": [],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {},
+   "why": "distinct mathematics. Poss records which of the three answers are possible; Tally records yes, no and `some alternative is outside the supported class`. The third field means different things, so identifying the types would identify an answer with a refusal.",
+   "commit": null
+  },
+  {
+   "family": "U-cf20ea3ee30ec014",
+   "class": "relabelled_type",
+   "decision": "justified-difference",
+   "scope": "unconditional",
+   "survivor": null,
+   "deleted": [],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {},
+   "why": "distinct mathematics. Types with the same shape once names are erased but different vocabularies: each constructor names a different thing (which route answered in a given setting, which outcome a given procedure returned), and no function or theorem relates the members. One shared enumeration would let a value of one setting be passed where another is expected.",
+   "commit": null
+  },
+  {
+   "family": "U-e44c13451a273269",
+   "class": "relabelled_type",
+   "decision": "justified-difference",
+   "scope": "unconditional",
+   "survivor": null,
+   "deleted": [],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {},
+   "why": "distinct mathematics. Types with the same shape once names are erased but different vocabularies: each constructor names a different thing (which route answered in a given setting, which outcome a given procedure returned), and no function or theorem relates the members. One shared enumeration would let a value of one setting be passed where another is expected.",
+   "commit": null
+  },
+  {
+   "family": "G-3d5215298e69781f",
+   "class": "special_case",
+   "decision": "justified-difference",
+   "scope": "unconditional",
+   "survivor": null,
+   "deleted": [],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {},
+   "why": "distinct mathematics (false lead). Symmetry and transitivity of one relation are two different properties; the finder paired them by shape.",
+   "commit": null
+  },
+  {
+   "family": "G-3e7351dc06a027c9",
+   "class": "special_case",
+   "decision": "merged",
+   "scope": "unconditional",
+   "survivor": {
+    "name": "Form.Pres.bot_ans",
+    "file": "NATIVE/LEAN/Form/Pres.lean"
+   },
+   "deleted": [
+    {
+     "name": "Cascade.Language.Completions.ans_of_ans_bot_struct",
+     "file": "NATIVE/LEAN/Cascade/Language/Sandwich.lean",
+     "kind": "theorem"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {},
+   "why": "Criterion 1 (issue #472 §1). ans_of_ans_bot_struct was ans_of_ans_bot with the structural hypothesis; after bot_ans dropped its redundant hypothesis all three are one statement. See B-699a692ce97e4091.",
+   "commit": "57be125"
+  },
+  {
+   "family": "G-481cb79b0980a17a",
+   "class": "special_case",
+   "decision": "justified-difference",
+   "scope": "unconditional",
+   "survivor": null,
+   "deleted": [],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {},
+   "why": "distinct mathematics (stale lead). Cascade.corefIn_symm and Cascade.corefIn_trans no longer exist in the candidate; corefA_symm and corefA_trans are symmetry and transitivity of one relation.",
+   "commit": null
+  },
+  {
+   "family": "G-55a5482fa39a8263",
+   "class": "special_case",
+   "decision": "justified-difference",
+   "scope": "unconditional",
+   "survivor": null,
+   "deleted": [],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {},
+   "why": "distinct mathematics (false lead). The two statements have the same shape with the roles of two arguments exchanged (left/right, source/target, monotone/stable); they are different statements and neither is the other at an argument.",
+   "commit": null
+  },
+  {
+   "family": "G-9ce440241eeef1f7",
+   "class": "special_case",
+   "decision": "justified-difference",
+   "scope": "unconditional",
+   "survivor": null,
+   "deleted": [],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {},
+   "why": "distinct mathematics (false lead). Symmetry and transitivity of one relation are two different properties; the finder paired them by shape.",
+   "commit": null
+  },
+  {
+   "family": "G-b0bd38a07a43655a",
+   "class": "special_case",
+   "decision": "justified-difference",
+   "scope": "unconditional",
+   "survivor": null,
+   "deleted": [],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {},
+   "why": "distinct mathematics. Iso.answer_eq covers every question under an isomorphism; posEx_answer_eq_of_homEquiv covers positive existential questions under homomorphic equivalence. Neither hypothesis implies the other, so neither theorem is a case of the other.",
+   "commit": null
+  },
+  {
+   "family": "G-bdc56f365ba43f62",
+   "class": "special_case",
+   "decision": "merged",
+   "scope": "unconditional",
+   "survivor": {
+    "name": "Form.Pres.ans_top",
+    "file": "NATIVE/LEAN/Form/Pres.lean"
+   },
+   "deleted": [
+    {
+     "name": "Cascade.Language.Completions.ans_top_of_hom",
+     "file": "NATIVE/LEAN/Cascade/Language/Routes.lean",
+     "kind": "theorem"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {
+    "NATIVE/LEAN/Cascade/Language/Routes.lean": 1
+   },
+   "why": "Criterion 1 (issue #472 §1). ans_top_of_hom was Form.Pres.ans_top with an unused hypothesis. Deleted; its derivation through a homomorphism is kept as an unnamed example and inlined where possYes_iff_of_hom needs it.",
+   "commit": "57be125"
+  },
+  {
+   "family": "G-ccdfed6fbca5dbdd",
+   "class": "special_case",
+   "decision": "justified-difference",
+   "scope": "unconditional",
+   "survivor": null,
+   "deleted": [],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {},
+   "why": "distinct mathematics (false lead). Symmetry and transitivity of one relation are two different properties; the finder paired them by shape.",
+   "commit": null
+  },
+  {
+   "family": "A008 Obstruct Excludes/Supports vs Cascade.Support",
+   "class": "special_case",
+   "decision": "untouched",
+   "scope": "unconditional",
+   "survivor": null,
+   "deleted": [],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {},
+   "why": "Not mine to execute: the merge rewrites research A008.Obstruct (about 60 uses) and five dependents in the successor tree, with Cascade.Support.Excludes / IsSupport the survivor at a singleton answer set. Nothing in the foundation changes. For the engineer who owns Research/A008.",
+   "commit": null
+  },
+  {
+   "family": "E-655c46617fcef5d0",
+   "class": "equivalence_proof",
+   "decision": "justified-difference",
+   "scope": "unconditional",
+   "survivor": null,
+   "deleted": [],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {},
+   "why": "distinct mathematics (false lead). homEq_equivalence states that HomEq is an equivalence relation; it does not relate HomEq to Form.Comp.",
+   "commit": null
+  },
+  {
+   "family": "E-e1f95975a47e0fd2",
+   "class": "equivalence_proof",
+   "decision": "justified-difference",
+   "scope": "unconditional",
+   "survivor": null,
+   "deleted": [],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {},
+   "why": "distinct mathematics. The connecting theorem is a value of the theory's own equivalence (IsoLeafEquiv / ConsEquiv / BIso) between two different presentations, inputs or worlds: the isomorphism is the content of the case. The item carries no member list (ledger-only), so this is the group reading of the earlier ledger's entry; no declaration was re-read individually.",
+   "commit": null
+  },
+  {
+   "family": "E-adbf92ec2971b213",
+   "class": "equivalence_proof",
+   "decision": "justified-difference",
+   "scope": "unconditional",
+   "survivor": null,
+   "deleted": [],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {},
+   "why": "distinct mathematics. The connecting theorem is a value of the theory's own equivalence (IsoLeafEquiv / ConsEquiv / BIso) between two different presentations, inputs or worlds: the isomorphism is the content of the case. The item carries no member list (ledger-only), so this is the group reading of the earlier ledger's entry; no declaration was re-read individually.",
+   "commit": null
+  },
+  {
+   "family": "E-7464fd29c6adf373",
+   "class": "equivalence_proof",
+   "decision": "justified-difference",
+   "scope": "unconditional",
+   "survivor": null,
+   "deleted": [],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {},
+   "why": "distinct mathematics. The connecting theorem is a value of the theory's own equivalence (IsoLeafEquiv / ConsEquiv / BIso) between two different presentations, inputs or worlds: the isomorphism is the content of the case. The item carries no member list (ledger-only), so this is the group reading of the earlier ledger's entry; no declaration was re-read individually.",
+   "commit": null
+  },
+  {
+   "family": "E-1d6bac80fcc3fbe5",
+   "class": "equivalence_proof",
+   "decision": "justified-difference",
+   "scope": "unconditional",
+   "survivor": null,
+   "deleted": [],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {},
+   "why": "distinct mathematics. The connecting theorem is a value of the theory's own equivalence (IsoLeafEquiv / ConsEquiv / BIso) between two different presentations, inputs or worlds: the isomorphism is the content of the case. The item carries no member list (ledger-only), so this is the group reading of the earlier ledger's entry; no declaration was re-read individually.",
+   "commit": null
+  },
+  {
+   "family": "E-ba9183309e26e23d",
+   "class": "equivalence_proof",
+   "decision": "justified-difference",
+   "scope": "unconditional",
+   "survivor": null,
+   "deleted": [],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {},
+   "why": "distinct mathematics. The connecting theorem is a value of the theory's own equivalence (IsoLeafEquiv / ConsEquiv / BIso) between two different presentations, inputs or worlds: the isomorphism is the content of the case. The item carries no member list (ledger-only), so this is the group reading of the earlier ledger's entry; no declaration was re-read individually.",
+   "commit": null
+  },
+  {
+   "family": "E-844fee4cb0075615",
+   "class": "equivalence_proof",
+   "decision": "justified-difference",
+   "scope": "unconditional",
+   "survivor": null,
+   "deleted": [],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {},
+   "why": "distinct mathematics. The connecting theorem is a value of the theory's own equivalence (IsoLeafEquiv / ConsEquiv / BIso) between two different presentations, inputs or worlds: the isomorphism is the content of the case. The item carries no member list (ledger-only), so this is the group reading of the earlier ledger's entry; no declaration was re-read individually.",
+   "commit": null
+  },
+  {
+   "family": "E-3a870aedcba57253",
+   "class": "equivalence_proof",
+   "decision": "justified-difference",
+   "scope": "unconditional",
+   "survivor": null,
+   "deleted": [],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {},
+   "why": "distinct mathematics. The connecting theorem is a value of the theory's own equivalence (IsoLeafEquiv / ConsEquiv / BIso) between two different presentations, inputs or worlds: the isomorphism is the content of the case. The item carries no member list (ledger-only), so this is the group reading of the earlier ledger's entry; no declaration was re-read individually.",
+   "commit": null
+  },
+  {
+   "family": "E-d2a038293f1335e0",
+   "class": "equivalence_proof",
+   "decision": "justified-difference",
+   "scope": "unconditional",
+   "survivor": null,
+   "deleted": [],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {},
+   "why": "distinct mathematics. The connecting theorem is a value of the theory's own equivalence (IsoLeafEquiv / ConsEquiv / BIso) between two different presentations, inputs or worlds: the isomorphism is the content of the case. The item carries no member list (ledger-only), so this is the group reading of the earlier ledger's entry; no declaration was re-read individually.",
+   "commit": null
+  },
+  {
+   "family": "G-29ec2f9c6b27830f",
+   "class": "redundant_hypothesis",
+   "decision": "merged",
+   "scope": "unconditional",
+   "survivor": {
+    "name": "Cascade.Support.shrink_minimal",
+    "file": "NATIVE/LEAN/Cascade/Support.lean"
+   },
+   "deleted": [],
+   "bridges_deleted": [],
+   "retained": [
+    {
+     "name": "Cascade.Support.shrink_all_false",
+     "why": "new: the lemma the unconditional proof needs"
+    }
+   ],
+   "callers_rewritten": {
+    "NATIVE/LEAN/Cascade/Support.lean": 1,
+    "NATIVE/LEAN/Cascade/Language/Explain.lean": 3
+   },
+   "why": "Issue #472 §1, confirmed by the r1 engineer. shrink_minimal held without its hypothesis `test C = true` (research RR14C3.shrink_minimal_unconditional): when the test fails on C the shrunk list is empty (new lemma shrink_all_false). The adopted theorem now states the unconditional result; four callers drop the argument.",
+   "commit": "57be125"
+  },
+  {
+   "family": "X-eqvGen-invariant",
+   "class": "inappropriate_home",
+   "decision": "merged",
+   "scope": "unconditional",
+   "survivor": {
+    "name": "Cascade.Agreement.eq_of_eqvGen",
+    "file": "NATIVE/LEAN/Cascade/Agreement.lean"
+   },
+   "deleted": [
+    {
+     "name": "Form.Pres.eqvGen_invariant",
+     "file": "NATIVE/LEAN/Form/Generated.lean",
+     "kind": "theorem"
+    },
+    {
+     "name": "Form.Pres.eqvGen_le",
+     "file": "NATIVE/LEAN/Form/Generated.lean",
+     "kind": "theorem"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [
+    {
+     "name": "Cascade.Agreement.eqvGen_le",
+     "why": "the general home of the second lemma"
+    }
+   ],
+   "callers_rewritten": {
+    "NATIVE/LEAN/Form/Generated.lean": 4
+   },
+   "why": "Cleanup item. Form.Pres.eqvGen_invariant and Form.Pres.eqvGen_le were general facts about Relation.EqvGen stated in the presentation namespace. Their general statements now live in Cascade.Agreement (eq_of_eqvGen at any codomain sort, eqvGen_le), beside the other agreement lemmas and below every user; research B052.eq_of_eqvGen and CoherentIdentification.eq_of_eqvGen are the same statement.",
+   "commit": "57be125"
+  },
+  {
+   "family": "X-empty-world",
+   "class": "definitional_copy",
+   "decision": "merged",
+   "scope": "unconditional",
+   "survivor": {
+    "name": "Cascade.World.empty",
+    "file": "NATIVE/LEAN/Cascade/Reference.lean"
+   },
+   "deleted": [
+    {
+     "name": "Reduce.worldAny",
+     "file": "NATIVE/LEAN/Reduce/Improve.lean",
+     "kind": "definition"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {
+    "NATIVE/LEAN/Reduce/Improve.lean": 2,
+    "NATIVE/LEAN/Combined/Provenance.lean": 5,
+    "NATIVE/LEAN/Cascade/Standin/Presence.lean": 1
+   },
+   "why": "Lead addition (needs-foundation, p2-r3 D-c00edb89da598108). The empty world is declared once beside World as Cascade.World.empty. Reduce.worldAny is deleted and its uses moved; the local copy in Cascade.Standin.Presence uses it. Two anonymous witnesses inside proofs (DescriptionCount/Examples.lean:73, Correspondence/Partition.lean:70) keep the literal because their simp steps read its fields. At adoption research Critic.B1A01.Wm goes.",
+   "commit": "6462c39"
+  },
+  {
+   "family": "X-atoms-empty",
+   "class": "definitional_copy",
+   "decision": "merged",
+   "scope": "unconditional",
+   "survivor": {
+    "name": "Cascade.Reference.Atoms.empty",
+    "file": "NATIVE/LEAN/Cascade/Reference.lean"
+   },
+   "deleted": [],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {},
+   "why": "Lead addition (needs-foundation, p2-r4 D-2232478791958860). Cascade.Reference.Atoms.empty declared beside structure Atoms, with r4's definition. No adopted declaration was a copy of it; at adoption research CascadeResearch.Reference.noAtoms and Research/Reference/NoAtoms.lean go and their six importers use Atoms.empty.",
+   "commit": "e2b8e33"
+  },
+  {
+   "family": "X-incidence-universe",
+   "class": "special_case",
+   "decision": "merged",
+   "scope": "unconditional",
+   "survivor": {
+    "name": "Organization.Incidence.wholesOf",
+    "file": "NATIVE/LEAN/Organization/Incidence.lean"
+   },
+   "deleted": [],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {},
+   "why": "Lead addition. The General section of Organization.Incidence is universe-polymorphic (carriers in Type*; Inhabited' lands in Type _), so wholesOf serves at every universe. At adoption research B031.ResponseWarrants.B (wholesOf at Type*) goes.",
+   "commit": "7328920"
+  },
+  {
+   "family": "D-397fb97be9918b2b",
+   "class": "definitional_copy",
+   "decision": "merged",
+   "scope": "unconditional",
+   "survivor": {
+    "name": "Prep.GEdge.ungated",
+    "file": "NATIVE/LEAN/Prep/Supply.lean"
+   },
+   "deleted": [
+    {
+     "name": "Combined.ge",
+     "file": "NATIVE/LEAN/Combined/Op.lean",
+     "kind": "definition"
+    },
+    {
+     "name": "Cascade.Examples.Standin.ed",
+     "file": "NATIVE/LEAN/Cascade/Examples/Standin.lean",
+     "kind": "definition"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {
+    "NATIVE/LEAN/Combined/Op.lean": 20,
+    "NATIVE/LEAN/Combined/Provenance.lean": 6,
+    "NATIVE/LEAN/Combined/Question.lean": 5,
+    "NATIVE/LEAN/Combined/Reach.lean": 8,
+    "NATIVE/LEAN/Combined/Request.lean": 1,
+    "NATIVE/LEAN/Combined/Summary.lean": 1,
+    "NATIVE/LEAN/Cascade/Reversal.lean": 5,
+    "NATIVE/LEAN/Reduce/Settlement.lean": 4,
+    "NATIVE/LEAN/Cascade/Examples/Standin.lean": 23,
+    "NATIVE/LEAN/tests/CaseBank.lean": 2
+   },
+   "why": "Lead addition. GEdge.ungated declared beside GEdge; Combined.ge and Cascade.Examples.Standin.ed were the same constructor of an ungated edge and are deleted, uses moved. At adoption research HiddenRoute.Exact.Examples.ge (Research/HiddenRouteCapExamples.lean) goes.",
+   "commit": "823c097"
+  },
+  {
+   "family": "E-021f805225de6b8f",
+   "class": null,
+   "decision": "merged",
+   "scope": "unconditional",
+   "survivor": {
+    "name": "Cascade.Assembly.LocalAmalg",
+    "file": "NATIVE/LEAN/Cascade/Assembly.lean"
+   },
+   "deleted": [],
+   "bridges_deleted": [],
+   "retained": [
+    {
+     "name": "Cascade.Assembly.Amalg",
+     "why": "the case (id, {True}) of LocalAmalg, by definition; kept as a name at the lead's instruction with amalg_iff as its characterisation"
+    },
+    {
+     "name": "Cascade.Assembly.FieldEq",
+     "why": "FieldEqQ at id, by definition"
+    },
+    {
+     "name": "Cascade.Assembly.amalg_iff / fieldEq_iff",
+     "why": "the unfolded forms"
+    }
+   ],
+   "callers_rewritten": {
+    "NATIVE/LEAN/Cascade/Assembly.lean": 8,
+    "NATIVE/LEAN/Cascade/Assembly/JoinTree.lean": 1,
+    "NATIVE/LEAN/Form/OpenGlue.lean": 2,
+    "NATIVE/LEAN/Organization/Integrated.lean": 1
+   },
+   "why": "The Owner's example. LocalAmalg (question q, class of inside evidences 𝓘) is the general construction and is now declared in Cascade.Assembly with r2's definition; Amalg S is defined as LocalAmalg S id {fun _ => True} and amalg_iff gives its unfolded form, so every adopted theorem about Amalg stands as stated (fieldEq_iff_amalg, amalg_iff_exchange, ISurgery.amalg', field_of_amalg, amalg_without_saturation, Tree.amalg_cut, Tree.amalg_at, Open amalg). FieldEqQ (the field equation for a question q) is declared beside it and FieldEq is FieldEqQ at the identity (fieldEq_iff unfolds it). Repairs were mechanical: nine proofs pass through amalg_iff or fieldEq_iff. The separating example stays two settings of LocalAmalg in research (diag_const_local, diag_id_not_local). At adoption research B001.Local.LocalAmalg and B001.Local.FieldEqQ are deleted in favour of these, fieldEqQ_id becomes rfl-by-definition and goes, and amalg_iff_localAmalg_id is Iff.rfl.",
+   "commit": "55a396b"
+  },
+  {
+   "family": "O-40c952ca6ca14a35",
+   "class": "duplicate_statement_reordered",
+   "decision": "untouched",
+   "scope": "unconditional",
+   "survivor": null,
+   "deleted": [],
+   "bridges_deleted": [],
+   "retained": [
+    {
+     "name": "Organization.Redescription.Joint.Section.jointConservative",
+     "why": "release theorem, the special case"
+    },
+    {
+     "name": "Research.A003.RelaxedSection.RelSection.jointConservative",
+     "why": "research theorem, the general one"
+    }
+   ],
+   "callers_rewritten": {},
+   "why": "Lead addition, recorded as a proposal, not done. Making Section.jointConservative the case of RelSection.jointConservative means adopting about 290 lines of research (Research/A003/RelaxedSection.lean lines 30–316: the structure RelSection, its Boolean certificate relSectionB / ofCheck, the renaming and lifting construction and route_conservative) into Organization/Redescription/Joint.lean, with a new import of Organization.Redescription. That is a promotion of research content into the release, not a mechanical restatement, and it was not cheap. Proposal: adopt RelSection, RelSection.ofSection and RelSection.jointConservative there and restate `Section.jointConservative Sc := (RelSection.ofSection Sc).jointConservative`; research then deletes its three declarations.",
+   "commit": null
+  },
+  {
+   "family": "X-possible-ans-where",
+   "class": "special_case",
+   "decision": "untouched",
+   "scope": "unconditional",
+   "survivor": null,
+   "deleted": [],
+   "bridges_deleted": [],
+   "retained": [
+    {
+     "name": "Cascade.Reference.PossibleAnsOver",
+     "why": "release definition, the no-clause case"
+    },
+    {
+     "name": "PlacedExists.PossibleAnsWhere",
+     "why": "research definition with the clause an argument"
+    }
+   ],
+   "callers_rewritten": {},
+   "why": "Lead addition, recorded as a proposal, not done. The adopted PossibleAnsOver is research PossibleAnsWhere at the clause that always holds. Making it that case puts a conjunct `R A W` into the adopted definition's body, which the 19 adopted uses destructure, for a clause no adopted statement uses; a default-valued clause would leave a `True ∧` in every unfolding or need a characterisation lemma at each of them. Proposal if the release wants an admissibility clause: `PossibleAnsOver (𝒜) (I) (q) (a) (R : Atoms → World → Prop := fun _ _ => True)` with `possibleAnsOver_iff` for the no-clause form; research PlacedExists.PossibleAnsWhere then goes.",
+   "commit": null
+  }
+ ],
+ "outside_consumers": {
+  "Cascade.Support.shrink_minimal": {
+   "change": "hypothesis `test C = true` removed",
+   "users": [
+    "Successor/Research/RR14C3/MinimalAlways.lean"
+   ],
+   "replacement": "callers write `shrink_minimal hm C`; RR14C3.shrink_minimal_unconditional and its shrink_all_false are now the foundation's and go"
+  },
+  "Form.Pres.bot_ans": {
+   "change": "hypothesis hr removed",
+   "users": [
+    "Successor/Research/CE17Lex/Bridges.lean",
+    "Successor/Research/CE17Lex/Named.lean"
+   ],
+   "replacement": "`Form.Pres.bot_ans hs hG`"
+  },
+  "Cascade.Language.Completions.ans_of_ans_bot / ans_of_ans_bot_struct": {
+   "users": [
+    "Successor/Research/CE17Lex/Bridges.lean",
+    "Successor/Research/CE17Lex/Named.lean",
+    "Successor/Research/CT02/RouteTransfer.lean"
+   ],
+   "replacement": "`Form.Pres.bot_ans hs hG`"
+  },
+  "Cascade.Language.Completions.ans_top_of_hom": {
+   "users": [
+    "Successor/Research/CE17Lex/Bridges.lean",
+    "Successor/Research/CE17Lex/Named.lean"
+   ],
+   "replacement": "`Form.Pres.ans_top hG`"
+  },
+  "Form.Pres.len_le_foldr_max": {
+   "users": [
+    "Successor/RECOVERIES/RR-05/FullSplit.lean"
+   ],
+   "replacement": "`List.le_max_of_le h le_rfl`"
+  },
+  "Organization.CellGen.getD_eq'": {
+   "users": [
+    "Successor/RECOVERIES/SecondAssemblyRecovery/SecondAssemblyCells.lean",
+    "Successor/Research/A002/NestedProduct.lean"
+   ],
+   "replacement": "`List.getD_eq_getElem _ d h`"
+  },
+  "Cascade.FinHigraph.acyclic_of_check": {
+   "users": [
+    "Successor/Research/A003/RefinementExamples.lean"
+   ],
+   "replacement": "`acyclicCheck_iff.1`"
+  },
+  "Cascade.FinHigraph.check_of_acyclic": {
+   "users": [
+    "Successor/Research/A002/NestedProduct.lean"
+   ],
+   "replacement": "`acyclicCheck_iff.2`"
+  },
+  "Cascade.Language.Table.sat_canon_self": {
+   "users": [
+    "Successor/RECOVERIES/B1-A04/Listed.lean"
+   ],
+   "replacement": "`S.sat_canon_of_hom hT (Hom.id _)`"
+  },
+  "Cascade.Agreement.eq_of_eqvGen (new)": {
+   "users": [
+    "research B052.eq_of_eqvGen",
+    "research CoherentIdentification.eq_of_eqvGen"
+   ],
+   "replacement": "both research copies are this statement and can go at adoption"
+  },
+  "Form.Joint.JInput.jAnsS": {
+   "users": [
+    "Successor/Research/B1B90/JointBridge.lean"
+   ],
+   "replacement": "`J.jAns s q σ`; proofs that `unfold jAns` at the supplied meanings use `rw [JInput.jAns_eq]`"
+  },
+  "Form.Joint.JInput.AdmUnder": {
+   "users": [
+    "Successor/RR91/A3.lean"
+   ],
+   "replacement": "`J.JAdm s σ` (same fields; the field `cons` is now stated over `jholdsS s σ`)"
+  },
+  "Form.Joint.JInput.SuppliedRelative / CRAdequate": {
+   "users": [
+    "Successor/COMMISSIONS/B1-A05/AlternativeSlots.lean",
+    "Successor/RECOVERIES/B1-A07/Resolve.lean"
+   ],
+   "replacement": "`(J.crSpace q).Relative J.slotSem` / `(J.crSpace q).Adequate v`"
+  },
+  "Form.Joint.JInput.Within": {
+   "change": "second argument is now the class of instances",
+   "users": [
+    "not confirmed: Successor/B050/Disturb.lean and Successor/Research/A009/Settle.lean match `.Within ` textually and were not read"
+   ],
+   "replacement": "`J.Within s (· ∈ insts s.ref q) σ`; WithinAll → `(· ∈ J.readInsts s.ref q)`; WithinEss → `(J.Essential s q)`"
+  },
+  "Cascade.Assembly.Amalg / FieldEq": {
+   "change": "now defined as LocalAmalg S id {fun _ => True} / FieldEqQ S id",
+   "users": [
+    "Successor/Research/B001/LocalAmalg.lean",
+    "Successor/RECOVERIES/RR-14/AnyQuestion.lean",
+    "Successor/RECOVERIES/RR-14/Critic2.lean",
+    "Successor/CriticRR13/Ch10.lean",
+    "Successor/CriticB001/Forcing.lean"
+   ],
+   "replacement": "proofs that introduce or apply Amalg directly pass through `amalg_iff`; `rw [FieldEq]` becomes `rw [fieldEq_iff]`; research B001.Local.LocalAmalg, FieldEqQ, fieldEqQ_id go and amalg_iff_localAmalg_id is Iff.rfl"
+  },
+  "Reduce.worldAny": {
+   "users": [],
+   "replacement": "`Cascade.World.empty`; research Critic.B1A01.Wm (Successor/Critic/B1A01Critic.lean) goes at adoption"
+  },
+  "Cascade.Reference.Atoms.empty (new)": {
+   "users": [
+    "Successor/COMMISSIONS/B3-A01/degrees/Attribution.lean",
+    "Successor/COMMISSIONS/B3-A01/degrees/CriticProbe.lean",
+    "Successor/COMMISSIONS/B3-A02/attribution/Designation.lean",
+    "and the other importers of Research/Reference/NoAtoms.lean"
+   ],
+   "replacement": "research noAtoms goes; importers use Atoms.empty"
+  },
+  "Combined.ge / Cascade.Examples.Standin.ed": {
+   "users": [],
+   "replacement": "`GEdge.ungated`; research HiddenRoute.Exact.Examples.ge (Successor/Research/HiddenRouteCapExamples.lean) goes at adoption"
+  },
+  "Organization.Incidence (General section)": {
+   "change": "universe-polymorphic",
+   "users": [
+    "Successor/Research/B005/HullAccount.lean",
+    "Successor/Research/B004/OverlapResolution.lean"
+   ],
+   "replacement": "no change needed at Type; research B031.ResponseWarrants.B (wholesOf at Type*) goes at adoption"
+  },
+  "Organization.Redescription.WithoutSection.Pc_holder": {
+   "change": "renamed coarse_holder and stated over OneHolder.P by the earlier foundation ledger (A-b9c9759ed8694d5c)",
+   "users": [
+    "Successor/Research/A003/Bipartite.lean"
+   ],
+   "replacement": "per p2-r2 S-0f108133db3f23c2 research now states its theorem to match; at adoption the merge is its deletion plus `open Organization.Redescription.WithoutSection (coarse_holder)`"
+  },
+  "Cascade.Language.Implication.upper / lower / lower_holds": {
+   "users": [],
+   "replacement": "`extreme base (closure K lo) (interior K up) pol` (lower: at `fun r => !pol r`)"
+  },
+  "Cascade.Standin.answerAtCandidates": {
+   "users": [],
+   "replacement": "`answerAt S T ℓ c W (CandidatesPresent · S T)`"
+  },
+  "no outside user found": [
+   "Form.Pres.eqvGen_invariant",
+   "Form.Pres.eqvGen_le",
+   "Form.Pres.getD_in",
+   "Form.Pres.getD_out",
+   "Organization.CellGen.le_foldr_max",
+   "Cascade.ker_le_of_factor",
+   "push_comp_eq_of_back_via_graph",
+   "length_flatMap_le",
+   "Cascade.Answer.tmDesc",
+   "askWith",
+   "Form.Pres.SHolds",
+   "walk_swap",
+   "uwalk_rev",
+   "gwalk_rev",
+   "OddCycle.sentence_of_forall",
+   "jVerdictM",
+   "jAnsS_slotSem",
+   "JAdm_iff_base",
+   "jAdm_admUnder",
+   "WithinAll",
+   "WithinEss",
+   "CRInvariant",
+   "ListedSuppliedRelative",
+   "ListedInvariant",
+   "ListedAdequate"
+  ]
+ }
+}

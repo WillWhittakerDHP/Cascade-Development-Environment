@@ -1,0 +1,209 @@
+{
+ "schema": "CASCADE-CONSOLIDATION-LEDGER-HAND-1",
+ "commission": "CE-36",
+ "participant": "lead",
+ "scope": "maintained subjects (CascadeMemory/Corpus): against themselves, and research copies of what they maintain",
+ "entries": [
+  {
+   "family": "S-a10953643c5c299c",
+   "class": "duplicate_statement",
+   "decision": "merged",
+   "scope": "unconditional: the deleted theorem was the survivor applied to the same arguments",
+   "survivor": "Corpus.Matching.assignment_iff_hall",
+   "deleted": [
+    "Corpus.Matching.Recovers.a001_injMatching_iff_hall"
+   ],
+   "bridges_deleted": [],
+   "retained": [
+    "the SameStatement check of the survivor against the pinned inherited statement, in the subject's Recovers file"
+   ],
+   "callers_rewritten": [],
+   "why": "a recovery theorem that only restated the corpus theorem; the `recovers:` line now sits on the corpus theorem"
+  },
+  {
+   "family": "S-184c4a8dcbbfb6c4",
+   "class": "duplicate_statement",
+   "decision": "merged",
+   "scope": "unconditional: the deleted theorem was the survivor applied to the same arguments",
+   "survivor": "Corpus.Matching.matching_iff_assignment_card",
+   "deleted": [
+    "Corpus.Matching.Recovers.a001_matching_iff_inj_card"
+   ],
+   "bridges_deleted": [],
+   "retained": [
+    "the SameStatement check of the survivor against the pinned inherited statement, in the subject's Recovers file"
+   ],
+   "callers_rewritten": [],
+   "why": "a recovery theorem that only restated the corpus theorem; the `recovers:` line now sits on the corpus theorem"
+  },
+  {
+   "family": "S-0407bbeb7ed942ed",
+   "class": "duplicate_statement",
+   "decision": "merged",
+   "scope": "unconditional: the deleted theorem was the survivor applied to the same arguments",
+   "survivor": "Corpus.Matching.matching_iff_hall_card",
+   "deleted": [
+    "Corpus.Matching.Recovers.a001_matching_iff_hall_card"
+   ],
+   "bridges_deleted": [],
+   "retained": [
+    "the SameStatement check of the survivor against the pinned inherited statement, in the subject's Recovers file"
+   ],
+   "callers_rewritten": [],
+   "why": "a recovery theorem that only restated the corpus theorem; the `recovers:` line now sits on the corpus theorem"
+  },
+  {
+   "family": "S-28baaabca0803ae2",
+   "class": "duplicate_statement",
+   "decision": "merged",
+   "scope": "unconditional: the deleted theorem was the survivor applied to the same arguments",
+   "survivor": "Corpus.Matching.assignment_not_matching",
+   "deleted": [
+    "Corpus.Matching.Recovers.a001_inj_not_matching"
+   ],
+   "bridges_deleted": [],
+   "retained": [
+    "the SameStatement check of the survivor against the pinned inherited statement, in the subject's Recovers file"
+   ],
+   "callers_rewritten": [],
+   "why": "a recovery theorem that only restated the corpus theorem; the `recovers:` line now sits on the corpus theorem"
+  },
+  {
+   "family": "S-6bd8381b85cdfa42",
+   "class": "duplicate_statement",
+   "decision": "merged",
+   "scope": "unconditional: the deleted theorem was the survivor applied to the same arguments",
+   "survivor": "Corpus.Withdrawal.determined_sub_eq",
+   "deleted": [
+    "Corpus.Withdrawal.Recovers.rr13_determined_sub_eq"
+   ],
+   "bridges_deleted": [],
+   "retained": [
+    "the SameStatement check of the survivor against the pinned inherited statement, in the subject's Recovers file"
+   ],
+   "callers_rewritten": [],
+   "why": "a recovery theorem that only restated the corpus theorem; the `recovers:` line now sits on the corpus theorem"
+  },
+  {
+   "family": "B-20368daadf0cbb95",
+   "class": "duplicate_statement_loose",
+   "decision": "merged",
+   "scope": "unconditional: the deleted theorem was the survivor applied to the same arguments",
+   "survivor": "Corpus.Withdrawal.isSupport_sdiff_iff",
+   "deleted": [
+    "Corpus.Withdrawal.Recovers.b005_isSupport_withdraw_iff"
+   ],
+   "bridges_deleted": [],
+   "retained": [
+    "the SameStatement check of the survivor against the pinned inherited statement, in the subject's Recovers file"
+   ],
+   "callers_rewritten": [],
+   "why": "a recovery theorem that only restated the corpus theorem; the `recovers:` line now sits on the corpus theorem; the two differed only in which arguments are implicit"
+  },
+  {
+   "family": "D-a2b49f17314e1508",
+   "class": "definitional_copy",
+   "decision": "untouched",
+   "scope": "-",
+   "survivor": null,
+   "deleted": [],
+   "bridges_deleted": [],
+   "retained": [
+    "Corpus.Matching.Recovers.SameStatement",
+    "Corpus.Withdrawal.Recovers.SameStatement",
+    "Corpus.Withdrawal.Bridge.SameStatement"
+   ],
+   "callers_rewritten": [],
+   "why": "a one-line checking device (`True` when two terms have one type), not mathematics; one home needs a module shared between subjects, which the memory tool's subject.json has no role for yet"
+  },
+  {
+   "family": "S-1d50a87b6676fae3",
+   "class": "duplicate_statement",
+   "decision": "justified-difference",
+   "scope": "same statement, two proofs",
+   "survivor": "Cascade.Support.recorded_iff_support",
+   "deleted": [],
+   "bridges_deleted": [],
+   "retained": [
+    "Corpus.Withdrawal.Recovers.recorded_iff_support"
+   ],
+   "callers_rewritten": [],
+   "why": "the adopted theorem and its proof from the subject's general criterion; nothing calls the second, and it is the subject's evidence that the general development yields the adopted result. Making it the adopted proof is a foundation change that needs the general development adopted first"
+  },
+  {
+   "family": "S-1d7000d03efd643d",
+   "class": "duplicate_statement",
+   "decision": "justified-difference",
+   "scope": "same statement, two proofs",
+   "survivor": "Cascade.Support.essential_iff_forall_support",
+   "deleted": [],
+   "bridges_deleted": [],
+   "retained": [
+    "Corpus.Withdrawal.Recovers.essential_iff_forall_support"
+   ],
+   "callers_rewritten": [],
+   "why": "the adopted theorem and its proof from the subject's general criterion; nothing calls the second, and it is the subject's evidence that the general development yields the adopted result. Making it the adopted proof is a foundation change that needs the general development adopted first"
+  },
+  {
+   "family": "S-845cea24d7e71986",
+   "class": "duplicate_statement",
+   "decision": "merged",
+   "scope": "unconditional: same statement",
+   "survivor": "Corpus.Withdrawal.Recovers.rr13_delete_keeps_iff",
+   "deleted": [
+    "RR13.delete_keeps_iff (COMMISSIONS/RR-13/Ch9Relations.lean)"
+   ],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": [],
+   "why": "the research file's theorem had no caller in the tree; the maintained statement is the survivor and the pinned copy under Inherited/RR13 is unchanged; its one internal use was by delete_loses_iff, deleted with it"
+  },
+  {
+   "family": "S-ce2fd5cc465a9cab",
+   "class": "duplicate_statement",
+   "decision": "merged",
+   "scope": "unconditional: same statement",
+   "survivor": "Corpus.Withdrawal.Recovers.rr13_delete_loses_iff",
+   "deleted": [
+    "RR13.delete_loses_iff (COMMISSIONS/RR-13/Ch9Relations.lean)"
+   ],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": [],
+   "why": "the research file's theorem had no caller in the tree; the maintained statement is the survivor and the pinned copy under Inherited/RR13 is unchanged"
+  },
+  {
+   "family": "S-e4453e16a91909b5",
+   "class": "duplicate_statement",
+   "decision": "merged",
+   "scope": "unconditional: same statement",
+   "survivor": "Corpus.Withdrawal.Recovers.rr13_determined_sub_iff_support",
+   "deleted": [
+    "RR13.determined_sub_iff_support (COMMISSIONS/RR-13/Ch9Relations.lean)"
+   ],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": [
+    "Research/RR13/ScopeBridge.lean (prose)",
+    "Research/RR13/ScopeBridgeExamples.lean (prose)"
+   ],
+   "why": "the research file's theorem had no caller in the tree; the maintained statement is the survivor and the pinned copy under Inherited/RR13 is unchanged"
+  },
+  {
+   "family": "S-6bd8381b85cdfa42",
+   "class": "duplicate_statement",
+   "decision": "merged",
+   "scope": "unconditional: same statement",
+   "survivor": "Corpus.Withdrawal.determined_sub_eq",
+   "deleted": [
+    "RR13.determined_sub_eq (COMMISSIONS/RR-13/Ch9Relations.lean)"
+   ],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": [
+    "COMMISSIONS/RR-13/Ch9Relations.lean (replaceable_id uses the corpus theorem through `open Corpus.Withdrawal (determined_sub_eq)`)"
+   ],
+   "why": "the research file imports CascadeMemory.Corpus.Withdrawal.Exclusion"
+  }
+ ]
+}

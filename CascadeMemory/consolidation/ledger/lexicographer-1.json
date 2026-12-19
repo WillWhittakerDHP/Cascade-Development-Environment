@@ -1,0 +1,149 @@
+{
+ "schema": "CASCADE-CONSOLIDATION-LEDGER-HAND-1",
+ "label": "lexicographer-1",
+ "what": "three predicates of Research/B069/Reliability.lean proved equivalent, made one by hand",
+ "build": {
+  "command": "tree.py build -j 2 --quiet --only Research/B069 --dependents",
+  "modules": 4,
+  "ok": 4,
+  "sorry": 0,
+  "axioms": "propext, Classical.choice, Quot.sound only, as before",
+  "tree_status": {
+   "ok": 695,
+   "failed": 22,
+   "blocked": 42
+  },
+  "tree_status_before": {
+   "ok": 695,
+   "failed": 22,
+   "blocked": 42
+  }
+ },
+ "entries": [
+  {
+   "family": "E-a2b884b591c881a2",
+   "class": "equivalence_proof",
+   "decision": "merged",
+   "scope": "unconditional",
+   "survivor": {
+    "name": "B069.Reliability.SplitCondition",
+    "file": "CascadeMemory/Successor/Research/B069/Reliability.lean"
+   },
+   "deleted": [
+    {
+     "name": "B069.Reliability.RecordDetermined",
+     "file": "CascadeMemory/Successor/Research/B069/Reliability.lean",
+     "kind": "definition"
+    }
+   ],
+   "bridges_deleted": [
+    "B069.Reliability.recordDetermined_iff_split",
+    "B069.Reliability.recordDetermined_of_signed",
+    "B069.Reliability.Q1_recordDetermined",
+    "B069.Reliability.Q0_not_recordDetermined"
+   ],
+   "retained": [
+    {
+     "name": "B069.Reliability.split_iff_records_determine_mass",
+     "why": "the overlap coupling criterion, restated against the survivor: SplitCondition Q iff any two nonnegative laws with the same XS- and SY-marginals give Q the same mass (the statement of recordDetermined_iff_split with RecordDetermined unfolded and the sides exchanged)"
+    },
+    {
+     "name": "B069.Reliability.split_Q1",
+     "why": "what Q1_recordDetermined said, now the same statement as split_Q1"
+    },
+    {
+     "name": "B069.Reliability.not_split_Q0",
+     "why": "what Q0_not_recordDetermined said; Q0_separated keeps the explicit pair of laws"
+    }
+   ],
+   "callers_rewritten": {
+    "CascadeMemory/Successor/Research/B069/Reliability.lean": 5
+   },
+   "why": "SplitCondition is the form every proof and the example already work with, and it needs no weights, no rationals and no decidable equality; the two law-quantified forms differ only in which laws they range over, and as theorem statements each direction is visible in its stronger form",
+   "commit": "a9a3237011a0dd1f3a78bac7d7ea4ce03c5b8924"
+  },
+  {
+   "family": "E-a72665a544924194",
+   "class": "equivalence_proof",
+   "decision": "merged",
+   "scope": "unconditional",
+   "survivor": {
+    "name": "B069.Reliability.SplitCondition",
+    "file": "CascadeMemory/Successor/Research/B069/Reliability.lean"
+   },
+   "deleted": [
+    {
+     "name": "B069.Reliability.SignedRecordDetermined",
+     "file": "CascadeMemory/Successor/Research/B069/Reliability.lean",
+     "kind": "definition"
+    }
+   ],
+   "bridges_deleted": [
+    "B069.Reliability.signedRecordDetermined_iff_split",
+    "B069.Reliability.recordDetermined_of_signed"
+   ],
+   "retained": [
+    {
+     "name": "B069.Reliability.mass_eq_of_split",
+     "why": "signedRecordDetermined_of_split with SignedRecordDetermined unfolded: under SplitCondition any two weights, signed or not, with the same two marginals give Q the same mass; same proof, no decidable equality"
+    },
+    {
+     "name": "B069.Reliability.split_iff_records_determine_mass",
+     "why": "its converse direction asks for agreement on nonnegative laws only, so the signed criterion is `⟨mass_eq_of_split Q, fun h => (split_iff_records_determine_mass Q).2 fun μ ν _ _ => h μ ν⟩`; it is not kept as a third theorem because one direction would be mass_eq_of_split verbatim"
+    }
+   ],
+   "callers_rewritten": {
+    "CascadeMemory/Successor/Research/B069/Reliability.lean": 3
+   },
+   "why": "SplitCondition is the form every proof and the example already work with, and it needs no weights, no rationals and no decidable equality; the two law-quantified forms differ only in which laws they range over, and as theorem statements each direction is visible in its stronger form",
+   "commit": "a9a3237011a0dd1f3a78bac7d7ea4ce03c5b8924"
+  },
+  {
+   "family": "H-f5cacae5c04d3985",
+   "class": "half_of_iff",
+   "decision": "merged",
+   "scope": "unconditional",
+   "survivor": {
+    "name": "B069.Reliability.split_iff_records_determine_mass",
+    "file": "CascadeMemory/Successor/Research/B069/Reliability.lean"
+   },
+   "deleted": [
+    {
+     "name": "B069.Reliability.split_of_recordDetermined",
+     "file": "CascadeMemory/Successor/Research/B069/Reliability.lean",
+     "kind": "theorem"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [
+    {
+     "name": "B069.Reliability.split_iff_records_determine_mass",
+     "why": "the proof of split_of_recordDetermined (the 2 × 2 swap of unit masses) is now the proof of the criterion's converse direction; the statement is reached as `.2`"
+    }
+   ],
+   "callers_rewritten": {
+    "CascadeMemory/Successor/Research/B069/Reliability.lean": 2
+   },
+   "why": "the half was used only to prove the two criteria, so the criterion keeps its proof and the separate statement goes",
+   "commit": "a9a3237011a0dd1f3a78bac7d7ea4ce03c5b8924"
+  }
+ ],
+ "not_done": [
+  {
+   "what": "the same three-way family in the general theory",
+   "where": "CascadeMemory/Successor/Research/B069/Records.lean (RecordsDetermine, SignedRecordsDetermine, CoeffCovered; recordsDetermine_iff, signedRecordsDetermine_iff) and Research/B069/Admissible.lean (RecordsDetermineOn, SignedRecordsDetermineOn and the iffs between them and RecordsDetermine)",
+   "why": "outside the one file assigned; read but not edited. There the law-quantified notion has a relative form RecordsDetermineOn G with its own criterion (recordsDetermineOn_iff) and RecordsDetermineOn Set.univ is RecordsDetermine (recordsDetermineOn_univ), while CoeffCovered has no G; so the survivor there is a separate choice."
+  },
+  {
+   "what": "docstrings naming a declaration retired by an earlier round",
+   "where": "CascadeMemory/Successor/Research/B069/Records.lean lines 7 and 33 cite `B069.Reliability.P`, which no longer exists (Reliability.lean opens B069.Records (P))",
+   "why": "outside the one file assigned"
+  },
+  {
+   "what": "research card citing a retired name",
+   "where": "card y3d6vf68 cites `recordDetermined_iff_split` at its pinned commit exp:a58535b4",
+   "why": "a citation at a pin stays as it is; listed for the card's writer should its current text be revised"
+  }
+ ],
+ "callers_note": "every user of a deleted name was in the same file (counts are the finder's); no other file under CascadeMemory/Successor names one"
+}

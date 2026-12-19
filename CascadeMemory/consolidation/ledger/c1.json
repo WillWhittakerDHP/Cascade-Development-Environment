@@ -1,0 +1,627 @@
+{
+ "schema": "CASCADE-CONSOLIDATION-LEDGER-HAND-1",
+ "engineer": "engineer-12",
+ "entries": [
+  {
+   "family": "closed-example:RR18.CommonInformation.ThreeCorner.ins",
+   "class": "closed_example_value",
+   "decision": "justified-difference",
+   "survivor": {
+    "name": "RR18.CommonInformation.ThreeCorner.ins",
+    "file": "Research/Observability/CommonInformation.lean"
+   },
+   "deleted": [],
+   "bridges_deleted": [],
+   "retained": [
+    {
+     "name": "RR18.CommonInformation.ThreeCorner.ins",
+     "why": "restored in its own file with its docstring"
+    },
+    {
+     "name": "B3A09.InformationStates.rα",
+     "why": "the unrelated value the engine had pointed uses at; unchanged in COMMISSIONS/B3-A09/inquiry/InformationStates.lean"
+    }
+   ],
+   "callers_rewritten": {
+    "Research/Observability/CommonInformation.lean": 15
+   },
+   "why": "coinciding example values in unrelated files (rule 5); restored; imports of B3-A09 InformationStates and RelativeSplitThreeCoords dropped",
+   "commit": "587a6a2e3a7216e4708ae242b68933b2d3998437"
+  },
+  {
+   "family": "closed-example:B028.Discrimination.Readdress.lawBw",
+   "class": "closed_example_value",
+   "decision": "merged",
+   "survivor": {
+    "name": "B028.Discrimination.θF",
+    "file": "Research/Discrimination/Fields.lean"
+   },
+   "deleted": [
+    {
+     "name": "B028.Discrimination.Readdress.lawBw",
+     "file": "Research/Discrimination/SharedFaults.lean",
+     "kind": "definition"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {},
+   "why": "related files; merge by research-copies-2 stands: same subject (B028 §D): SharedFaults imported Fields before the merge; the witness's docstring now names θF as B's law",
+   "commit": "587a6a2e3a7216e4708ae242b68933b2d3998437"
+  },
+  {
+   "family": "closed-example:B028.Discrimination.Critique.κa",
+   "class": "closed_example_value",
+   "decision": "merged",
+   "survivor": {
+    "name": "B028.Discrimination.θT",
+    "file": "Research/Discrimination/Fields.lean"
+   },
+   "deleted": [
+    {
+     "name": "B028.Discrimination.Critique.κa",
+     "file": "Research/Discrimination/CopyReversalCritique.lean",
+     "kind": "definition"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {},
+   "why": "related files; merge by research-copies-2 stands: critic-1's critique of the B028 work; it imports SharedFaults, which imported Fields before the merge; prose reads correctly",
+   "commit": null
+  },
+  {
+   "family": "closed-example:B3A05.Critic.lawfulW",
+   "class": "closed_example_value",
+   "decision": "merged",
+   "survivor": {
+    "name": "B3A05.lawfulLimit",
+    "file": "COMMISSIONS/B3-A05/exterior/Drain.lean"
+   },
+   "deleted": [
+    {
+     "name": "B3A05.Critic.lawfulW",
+     "file": "COMMISSIONS/B3-A05/exterior/CriticProbe.lean",
+     "kind": "definition"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {},
+   "why": "related files; merge by research-copies-2 stands: B3-A05 critic probe of Drain.lean, which it imported before the merge; the probe's P5 prose (already rewritten by an earlier pass) names B3A05.lawfulLimit and ΓLimit",
+   "commit": null
+  },
+  {
+   "family": "closed-example:B035.GateProfiles.sel",
+   "class": "closed_example_value",
+   "decision": "justified-difference",
+   "survivor": {
+    "name": "B035.GateProfiles.sel",
+    "file": "Research/B035/GateProfiles.lean"
+   },
+   "deleted": [],
+   "bridges_deleted": [],
+   "retained": [
+    {
+     "name": "B035.GateProfiles.sel",
+     "why": "restored in its own file with its docstring"
+    },
+    {
+     "name": "B007.Missing.B1.coordObs",
+     "why": "the unrelated value the engine had pointed uses at; unchanged in Research/B007/Missing.lean"
+    }
+   ],
+   "callers_rewritten": {
+    "Research/B035/GateProfiles.lean": 8
+   },
+   "why": "coinciding example values in unrelated files (rule 5); restored; import Research.B007.Missing dropped",
+   "commit": "587a6a2e3a7216e4708ae242b68933b2d3998437"
+  },
+  {
+   "family": "closed-example:Research.B030.CriticCensus.mem4",
+   "class": "closed_example_value",
+   "decision": "justified-difference",
+   "survivor": {
+    "name": "Research.B030.CriticCensus.mem4",
+    "file": "Research/B030/Critic/BooleanTriangleCensus.lean"
+   },
+   "deleted": [],
+   "bridges_deleted": [],
+   "retained": [
+    {
+     "name": "Research.B030.CriticCensus.mem4",
+     "why": "restored in its own file with its docstring"
+    },
+    {
+     "name": "SixStateReplacement.tgt",
+     "why": "the unrelated value the engine had pointed uses at; unchanged in Research/SixStateReplacement.lean"
+    }
+   ],
+   "callers_rewritten": {
+    "Research/B030/Critic/BooleanTriangleCensus.lean": 6
+   },
+   "why": "coinciding example values in unrelated files (rule 5); restored; import Research.SixStateReplacement dropped",
+   "commit": "587a6a2e3a7216e4708ae242b68933b2d3998437"
+  },
+  {
+   "family": "closed-example:B3A13.Views.Three.intended",
+   "class": "closed_example_value",
+   "decision": "justified-difference",
+   "survivor": {
+    "name": "B3A13.Views.Three.intended",
+    "file": "COMMISSIONS/B3-A13/state/Views.lean"
+   },
+   "deleted": [],
+   "bridges_deleted": [],
+   "retained": [
+    {
+     "name": "B3A13.Views.Three.intended",
+     "why": "restored in its own file with its docstring"
+    },
+    {
+     "name": "A009.Settle.Gap.t",
+     "why": "the unrelated value the engine had pointed uses at; unchanged in Research/A009/Settle.lean"
+    }
+   ],
+   "callers_rewritten": {
+    "COMMISSIONS/B3-A13/state/Views.lean": 2
+   },
+   "why": "coinciding example values in unrelated files (rule 5); restored; import Research.A009.Settle dropped",
+   "commit": "587a6a2e3a7216e4708ae242b68933b2d3998437"
+  },
+  {
+   "family": "closed-example:B042.Mirror.unit",
+   "class": "closed_example_value",
+   "decision": "justified-difference",
+   "survivor": {
+    "name": "B042.Mirror.unit",
+    "file": "Research/B042/CarryOver.lean"
+   },
+   "deleted": [],
+   "bridges_deleted": [],
+   "retained": [
+    {
+     "name": "B042.Mirror.unit",
+     "why": "restored in its own file with its docstring"
+    },
+    {
+     "name": "A009.Settle.Gap.t",
+     "why": "the unrelated value the engine had pointed uses at; unchanged in Research/A009/Settle.lean"
+    }
+   ],
+   "callers_rewritten": {
+    "Research/B042/CarryOver.lean": 5
+   },
+   "why": "coinciding example values in unrelated files (rule 5); restored; import Research.A009.Settle dropped",
+   "commit": "587a6a2e3a7216e4708ae242b68933b2d3998437"
+  },
+  {
+   "family": "closed-example:Research.A010.Lamp.cObs",
+   "class": "closed_example_value",
+   "decision": "justified-difference",
+   "survivor": {
+    "name": "Research.A010.Lamp.cObs",
+    "file": "Research/A010/Recurrence.lean"
+   },
+   "deleted": [],
+   "bridges_deleted": [],
+   "retained": [
+    {
+     "name": "Research.A010.Lamp.cObs",
+     "why": "restored in its own file with its docstring"
+    },
+    {
+     "name": "B003.Refinement.FourPoint.q",
+     "why": "the unrelated value the engine had pointed uses at; unchanged in Research/B003/Refinement.lean"
+    }
+   ],
+   "callers_rewritten": {
+    "Research/A010/Recurrence.lean": 6
+   },
+   "why": "coinciding example values in unrelated files (rule 5); restored; import Research.B003.Refinement dropped",
+   "commit": "587a6a2e3a7216e4708ae242b68933b2d3998437"
+  },
+  {
+   "family": "closed-example:B005.Compression.qL",
+   "class": "closed_example_value",
+   "decision": "justified-difference",
+   "survivor": {
+    "name": "B005.Compression.qL",
+    "file": "Research/B005/Compression.lean"
+   },
+   "deleted": [],
+   "bridges_deleted": [],
+   "retained": [
+    {
+     "name": "B005.Compression.qL",
+     "why": "restored in its own file with its docstring"
+    },
+    {
+     "name": "B003.Refinement.FourPoint.q",
+     "why": "the unrelated value the engine had pointed uses at; unchanged in Research/B003/Refinement.lean"
+    }
+   ],
+   "callers_rewritten": {
+    "Research/B005/Compression.lean": 14
+   },
+   "why": "coinciding example values in unrelated files (rule 5); restored; import Research.B003.Refinement dropped; file is engineer-14's (Research/B005/*): only the lines of this undo were changed",
+   "commit": "587a6a2e3a7216e4708ae242b68933b2d3998437"
+  },
+  {
+   "family": "closed-example:A006.g2",
+   "class": "closed_example_value",
+   "decision": "merged",
+   "survivor": {
+    "name": "A006.f3",
+    "file": "Research/A006/Examples.lean"
+   },
+   "deleted": [
+    {
+     "name": "A006.g2",
+     "file": "Research/A006/Examples.lean",
+     "kind": "definition"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {},
+   "why": "related files; merge by research-copies-2 stands: same file: the author defined the value twice (D2's blocks {0,2},{1}); f3 carries the same docstring",
+   "commit": null
+  },
+  {
+   "family": "closed-example:Gen9Recovery.RepeatedChanges.Cycle.κ",
+   "class": "closed_example_value",
+   "decision": "justified-difference",
+   "survivor": {
+    "name": "Gen9Recovery.RepeatedChanges.Cycle.κ",
+    "file": "RECOVERIES/gen9-recovery/lean/Gen9Recovery/RepeatedChanges.lean"
+   },
+   "deleted": [],
+   "bridges_deleted": [],
+   "retained": [
+    {
+     "name": "Gen9Recovery.RepeatedChanges.Cycle.κ",
+     "why": "restored in its own file with its docstring"
+    },
+    {
+     "name": "Cascade.Abstraction.α6",
+     "why": "the unrelated value the engine had pointed uses at; unchanged in F:Cascade/Abstraction.lean"
+    }
+   ],
+   "callers_rewritten": {
+    "RECOVERIES/gen9-recovery/lean/Gen9Recovery/RepeatedChanges.lean": 5
+   },
+   "why": "coinciding example values in unrelated files (rule 5); restored; import Cascade.Abstraction (added by the engine) dropped",
+   "commit": "587a6a2e3a7216e4708ae242b68933b2d3998437"
+  },
+  {
+   "family": "closed-example:Research.B030.Windows.chHex",
+   "class": "closed_example_value",
+   "decision": "justified-difference",
+   "survivor": {
+    "name": "Research.B030.Windows.chHex",
+    "file": "Research/B030/WindowExamples.lean"
+   },
+   "deleted": [],
+   "bridges_deleted": [],
+   "retained": [
+    {
+     "name": "Research.B030.Windows.chHex",
+     "why": "restored in its own file with its docstring"
+    },
+    {
+     "name": "CascadeResearch.Additivity.uI",
+     "why": "the unrelated value the engine had pointed uses at; unchanged in Research/B046/Additivity.lean"
+    }
+   ],
+   "callers_rewritten": {
+    "Research/B030/WindowExamples.lean": 1
+   },
+   "why": "coinciding example values in unrelated files (rule 5); restored; import Research.B046.Additivity dropped",
+   "commit": "587a6a2e3a7216e4708ae242b68933b2d3998437"
+  },
+  {
+   "family": "closed-example:A006.g1",
+   "class": "closed_example_value",
+   "decision": "merged",
+   "survivor": {
+    "name": "A006.f2",
+    "file": "Research/A006/Examples.lean"
+   },
+   "deleted": [
+    {
+     "name": "A006.g1",
+     "file": "Research/A006/Examples.lean",
+     "kind": "definition"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {},
+   "why": "related files; merge by research-copies-2 stands: same file: the author defined the value twice (D1's blocks {0},{1},{2,3}); f2 carries the same docstring",
+   "commit": null
+  },
+  {
+   "family": "closed-example:B1A05.Or2.f",
+   "class": "closed_example_value",
+   "decision": "merged",
+   "survivor": {
+    "name": "B1B90.Relevance.Or2.ff",
+    "file": "Research/B1B90/Relevance.lean"
+   },
+   "deleted": [
+    {
+     "name": "B1A05.Or2.f",
+     "file": "COMMISSIONS/B1-A05/Relevance.lean",
+     "kind": "definition"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {},
+   "why": "related files; merge by research-copies-2 stands: same subject: Research/B1B90/Relevance.lean consolidates the B1-A05 question-relevance cluster; the deleted docstring is kept as a section comment in B1-A05 Or2. Direction (the B1-A05 original now imports the later B1B90 consolidation) is left for the lead",
+   "commit": "587a6a2e3a7216e4708ae242b68933b2d3998437"
+  },
+  {
+   "family": "closed-example:B007.CorrectionReach.ChainComputed.mixC",
+   "class": "closed_example_value",
+   "decision": "justified-difference",
+   "survivor": {
+    "name": "B007.CorrectionReach.ChainComputed.mixC",
+    "file": "Research/B007/CorrectionReach.lean"
+   },
+   "deleted": [],
+   "bridges_deleted": [],
+   "retained": [
+    {
+     "name": "B007.CorrectionReach.ChainComputed.mixC",
+     "why": "restored in its own file with its docstring"
+    },
+    {
+     "name": "Cascade.Support.Alternatives.q",
+     "why": "the unrelated value the engine had pointed uses at; unchanged in F:Cascade/Support.lean"
+    }
+   ],
+   "callers_rewritten": {
+    "Research/B007/CorrectionReach.lean": 2
+   },
+   "why": "coinciding example values in unrelated files (rule 5); restored; import Cascade.Support (added by the engine) dropped",
+   "commit": "587a6a2e3a7216e4708ae242b68933b2d3998437"
+  },
+  {
+   "family": "closed-example:RR13.ShrinkComplete.Example.X",
+   "class": "closed_example_value",
+   "decision": "justified-difference",
+   "survivor": {
+    "name": "RR13.ShrinkComplete.Example.X",
+    "file": "Research/RR13/ShrinkComplete.lean"
+   },
+   "deleted": [],
+   "bridges_deleted": [],
+   "retained": [
+    {
+     "name": "RR13.ShrinkComplete.Example.X",
+     "why": "restored in its own file with its docstring"
+    },
+    {
+     "name": "Cascade.Support.Alternatives.q",
+     "why": "the unrelated value the engine had pointed uses at; unchanged in F:Cascade/Support.lean"
+    }
+   ],
+   "callers_rewritten": {
+    "Research/RR13/ShrinkComplete.lean": 7
+   },
+   "why": "coinciding example values in unrelated files (rule 5); restored; foundation example; the file's own import of Cascade.Support was there before and stays",
+   "commit": "587a6a2e3a7216e4708ae242b68933b2d3998437"
+  },
+  {
+   "family": "closed-example:WitnessExtremes.Critique.BothReadings.sat'",
+   "class": "closed_example_value",
+   "decision": "merged",
+   "survivor": {
+    "name": "WitnessExtremes.CapExample.sat",
+    "file": "Research/WitnessFamilyExtremes.lean"
+   },
+   "deleted": [
+    {
+     "name": "WitnessExtremes.Critique.BothReadings.sat'",
+     "file": "Research/WitnessFamilyCritique.lean",
+     "kind": "definition"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {},
+   "why": "related files; merge by research-copies-2 stands: critic-2's critique of WitnessFamilyExtremes, which it imported before the merge; sat' had no docstring",
+   "commit": null
+  },
+  {
+   "family": "closed-example:RR18.CommonInformation.ThreeCorner.outs",
+   "class": "closed_example_value",
+   "decision": "justified-difference",
+   "survivor": {
+    "name": "RR18.CommonInformation.ThreeCorner.outs",
+    "file": "Research/Observability/CommonInformation.lean"
+   },
+   "deleted": [],
+   "bridges_deleted": [],
+   "retained": [
+    {
+     "name": "RR18.CommonInformation.ThreeCorner.outs",
+     "why": "restored in its own file with its docstring"
+    },
+    {
+     "name": "RelativeSplit.Ternary.P3",
+     "why": "the unrelated value the engine had pointed uses at; unchanged in Research/RelativeSplitThreeCoords.lean"
+    }
+   ],
+   "callers_rewritten": {
+    "Research/Observability/CommonInformation.lean": 15
+   },
+   "why": "coinciding example values in unrelated files (rule 5); restored; imports of B3-A09 InformationStates and RelativeSplitThreeCoords dropped",
+   "commit": "587a6a2e3a7216e4708ae242b68933b2d3998437"
+  },
+  {
+   "family": "closed-example:Gen9Coverage.Withdrawal.SameFamily.prem₁",
+   "class": "closed_example_value",
+   "decision": "justified-difference",
+   "survivor": {
+    "name": "Gen9Coverage.Withdrawal.SameFamily.prem₁",
+    "file": "RECOVERIES/gen9-coverage/lean/Gen9Coverage/Withdrawal.lean"
+   },
+   "deleted": [],
+   "bridges_deleted": [],
+   "retained": [
+    {
+     "name": "Gen9Coverage.Withdrawal.SameFamily.prem₁",
+     "why": "restored in its own file with its docstring"
+    },
+    {
+     "name": "Cascade.Support.Alternatives.prem",
+     "why": "the unrelated value the engine had pointed uses at; unchanged in F:Cascade/Support.lean"
+    }
+   ],
+   "callers_rewritten": {
+    "RECOVERIES/gen9-coverage/lean/Gen9Coverage/Withdrawal.lean": 2
+   },
+   "why": "coinciding example values in unrelated files (rule 5); restored; foundation example; no import had been added",
+   "commit": "587a6a2e3a7216e4708ae242b68933b2d3998437"
+  },
+  {
+   "family": "closed-example:Cascade.Research.Representatives.Subsets.bAbsent",
+   "class": "closed_example_value",
+   "decision": "justified-difference",
+   "survivor": {
+    "name": "Cascade.Research.Representatives.Subsets.bAbsent",
+    "file": "Research/Representatives/Examples.lean"
+   },
+   "deleted": [],
+   "bridges_deleted": [],
+   "retained": [
+    {
+     "name": "Cascade.Research.Representatives.Subsets.bAbsent",
+     "why": "restored in its own file with its docstring"
+    },
+    {
+     "name": "Research.PatternLadder.Congruence.Ex.lacksQ",
+     "why": "the unrelated value the engine had pointed uses at; unchanged in Research/PatternLadderCongruence.lean"
+    }
+   ],
+   "callers_rewritten": {
+    "Research/Representatives/Examples.lean": 10
+   },
+   "why": "coinciding example values in unrelated files (rule 5); restored; import Research.PatternLadderCongruence dropped (round 3 merge)",
+   "commit": "587a6a2e3a7216e4708ae242b68933b2d3998437"
+  },
+  {
+   "family": "fold:Research/A007/JointWithdrawal.lean",
+   "class": "reduced_file_fold",
+   "decision": "merged",
+   "survivor": {
+    "name": "Research.A007.Joint",
+    "file": "Research/A007/Joint.lean"
+   },
+   "deleted": [
+    {
+     "name": "Research.A007.JointWithdrawal",
+     "file": "Research/A007/JointWithdrawal.lean",
+     "kind": "module"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [
+    {
+     "name": "reduced, reduced_sub, reduced_withdraw_sub, reduced_empty, viol, mem_J_iff_viol, extends_iff_viol, isSupport_iff, isSupport_mono, extends_iff_hits, extends_iff_hits_minimal",
+     "why": "moved into Joint.lean's Withdraw section, same names, docstrings and section prose"
+    }
+   ],
+   "callers_rewritten": {},
+   "why": "one file holds A007's generic part; header rewritten. Research/A007/Triangle.lean (failing on unknown `reduced` since before CE-36) now compiles and Research/A007/TwoNodeTriangle.lean is unblocked",
+   "commit": "19c32ccf000c86808671e232dbe7a7f0cb55e5ac"
+  },
+  {
+   "family": "fold:Research/B1A04/DisjointUnionBoundary.lean",
+   "class": "reduced_file_fold",
+   "decision": "merged",
+   "survivor": {
+    "name": "Research.B1A04.DisjointUnion",
+    "file": "Research/B1A04/DisjointUnion.lean"
+   },
+   "deleted": [
+    {
+     "name": "Research.B1A04.DisjointUnionBoundary",
+     "file": "Research/B1A04/DisjointUnionBoundary.lean",
+     "kind": "module"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [
+    {
+     "name": "Cascade.Research.B1A04.empty_counterexample, const_counterexample, sig1, named, sig2, onlyT, onlyF, someR, sat_someR, pair_example",
+     "why": "moved into DisjointUnion.lean after section Union; qualified names unchanged (a card cites const_counterexample and empty_counterexample)"
+    }
+   ],
+   "callers_rewritten": {},
+   "why": "one file holds the subject; header no longer says the boundary section is omitted",
+   "commit": "cc2f6e8ae3348249ae813f3ce79c465940da4492"
+  },
+  {
+   "family": "fold:Research/RR14/OneExcursionBoundary.lean",
+   "class": "reduced_file_fold",
+   "decision": "merged",
+   "survivor": {
+    "name": "Research.RR14.OneExcursion",
+    "file": "Research/RR14/OneExcursion.lean"
+   },
+   "deleted": [
+    {
+     "name": "Research.RR14.OneExcursionBoundary",
+     "file": "Research/RR14/OneExcursionBoundary.lean",
+     "kind": "module"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [
+    {
+     "name": "empty_family_boundary, Correlated.no_pool_route_one, Correlated.one_excursion_example, shareMsg_* section",
+     "why": "moved to the end of OneExcursion.lean, same names and docstrings; the boundary file's account of the results is now the main header"
+    }
+   ],
+   "callers_rewritten": {},
+   "why": "one file holds the subject; header no longer says those sections are omitted",
+   "commit": "cc2f6e8ae3348249ae813f3ce79c465940da4492"
+  },
+  {
+   "family": "fold:Research/Organized/FeedbackBalanceDynamics.lean",
+   "class": "reduced_file_fold",
+   "decision": "merged",
+   "survivor": {
+    "name": "Research.Organized.FeedbackBalance",
+    "file": "Research/Organized/FeedbackBalance.lean"
+   },
+   "deleted": [
+    {
+     "name": "Research.Organized.FeedbackBalanceDynamics",
+     "file": "Research/Organized/FeedbackBalanceDynamics.lean",
+     "kind": "module"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [
+    {
+     "name": "RR18.FeedbackBalance.{Contraction,ZeroMargin,NegMargin,Evolution}.*",
+     "why": "moved into FeedbackBalance.lean, same names"
+    },
+    {
+     "name": "B3A08.Feedback.SlopeAgg.bijective, B3A08.Feedback.SlopeAgg.abs_le",
+     "why": "moved from RR18.FeedbackBalance.SlopeAgg into the structure's namespace so dot notation resolves"
+    }
+   ],
+   "callers_rewritten": {
+    "Research/Organized/FeedbackBalance.lean": 4
+   },
+   "why": "one file holds the subject; the four uses (3 bijective, 1 abs_le; the brief expected five, only four exist) now use hS.bijective / hS.abs_le; header rewritten",
+   "commit": "cc2f6e8ae3348249ae813f3ce79c465940da4492"
+  }
+ ]
+}
