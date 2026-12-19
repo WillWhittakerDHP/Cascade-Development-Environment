@@ -97,8 +97,8 @@ m._ccommit(C, "handoff", "history", "test")
 o2 = st()["outstanding"]
 ok(len(o2) == 1 and o2[0].startswith("1 return(s) not covered") and "lead" not in o2[0], "Phase A: old lead narrative is not outstanding", o2)
 
-# Outside Phase A and B the handoff still counts.
-E = "CE-90"
+# Outside Phase A and B (recovery commissions) the handoff still counts.
+E = "RR-90"
 ste = lambda: call("/commission/status", {"commission": E})["preservation"]  # noqa: E731
 call("/commission/open", {"commission": E, "text": "# Eng"})
 call("/commission/handoff", {"commission": E, "participant_id": "lead", "text": "# Handoff"})
@@ -106,11 +106,18 @@ call("/commission/state", {"commission": E, "state": "stopped", "reason": "lead 
 ae = call("/commission/participant", {"commission": E, "role": "archivist"})["participant_id"]
 hand = m.git("log", "-1", "--format=%H", "--", f"{m.COMS}/{E}/HANDOFF.md").stdout.strip()
 loge = call("/commission/log", {"commission": E})
-call("/commission/return", {"commission": E, "participant_id": ae, "report_request_id": "preserve-ce90-1",
+call("/commission/return", {"commission": E, "participant_id": ae, "report_request_id": "preserve-rr90-1",
                             "text": f"Done.\n\nCOVERS: returns none; handoff {hand[:12]}; research log through {loge['events'][-1]['commit'][:12]}"})
-ok(ste()["outstanding"] == [], "CE: a pass covering the handoff clears it", ste())
+ok(ste()["outstanding"] == [], "RR: a pass covering the handoff clears it", ste())
 call("/commission/handoff", {"commission": E, "participant_id": "lead", "text": "# Handoff v2"})
-ok(any("handoff changed" in x for x in ste()["outstanding"]), "CE: a changed handoff makes it outstanding", ste())
+ok(any("handoff changed" in x for x in ste()["outstanding"]), "RR: a changed handoff makes it outstanding", ste())
+
+# Engineering commissions owe no preservation (Owner, 19 Dec 2026), whatever they file.
+call("/commission/open", {"commission": "CE-89", "text": "# Eng"})
+call("/commission/return", {"commission": "CE-89", "participant_id": "lead", "report_request_id": "ce89-r1", "text": "report"})
+call("/commission/state", {"commission": "CE-89", "state": "stopped", "reason": "done"})
+p89 = call("/commission/status", {"commission": "CE-89"})["preservation"]
+ok(p89["outstanding"] == [] and "not_applicable" in p89, "CE: a stopped engineering commission owes no preservation", p89)
 
 # Successive passes, one at a time (CE-23 #423.2): a second archivist waits while the first pass is active; an
 # interrupted pass (a return without COVERS, or a lease run out) lets the next one recover it; nothing outstanding

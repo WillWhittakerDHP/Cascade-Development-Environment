@@ -40,7 +40,7 @@ Your rule: workers are identified by commission number. Specialists under a comm
 
 | Kind | Key | Written by | Mutability |
 |---|---|---|---|
-| `commission` | its ID (`B3-A14`) | Owner (`commission_close` from the Owner's `--owner` connection, or `cascade-admin`); a lead may stop it | state changes only: open, stopped, closed (close and reopen: Owner only, checked by the gateway and the research service); `continues: B3-A13` |
+| `commission` | its ID (`B3-A14`) | the lead or a successor stops it (the ordinary end) or, exceptionally, closes it (superseded 19 Dec 2026: no Owner-only closure) | state changes only: open, stopped, closed (close and reopen: Owner only, checked by the gateway and the research service); `continues: B3-A13` |
 | `handoff` | commission ID | the lead | updated in place; git keeps every version |
 | `return` | commission + specialist + request ID | a specialist or the lead | **never edited or deleted after filing**; `taken_up_by: <later commission>` may be added once |
 | `review` | the reviewed record + reviewer | a participant other than the author, from another commission | immutable; pinned to the claim's revision |
@@ -50,7 +50,7 @@ Tools (`memory` scope, every write carrying its commission):
 - `handoff_post(commission, text)`;
 - `return_file(commission, specialist, request_id, text)`, which returns a filing ID for the specialist's `ARTIFACTS`;
 - `return_take_up(return_id, by_commission)`;
-- the Owner opens and closes commissions, with `cascade-admin commission open|close`, or an Owner-only tool once §1 exists.
+- (historical) the Owner opened and closed commissions; since 19 Dec 2026 agents open them with `commission_open` and leads or successors stop or close them.
 
 **Interim import.** A one-time `cascade-admin commission import-workspace <commission>-handoff` reads `HANDOFF.md` and `returns/*.md` from the workspace the skills currently prescribe, and files them.
 
