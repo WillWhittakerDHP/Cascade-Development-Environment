@@ -522,13 +522,19 @@
   {
    "family": "S-0f108133db3f23c2",
    "class": "duplicate_statement",
-   "decision": "blocked",
+   "decision": "merged",
    "scope": "unconditional",
    "survivor": {
     "name": "Organization.Redescription.WithoutSection.Pc_holder",
     "file": "Cascade:NATIVE/LEAN/Organization/Redescription/WithoutSection.lean"
    },
-   "deleted": [],
+   "deleted": [
+    {
+     "name": "Research.A003.Bipartite.coarse_holder",
+     "file": "CascadeMemory/Successor/Research/A003/Bipartite.lean",
+     "kind": "theorem"
+    }
+   ],
    "bridges_deleted": [],
    "retained": [
     {
@@ -537,7 +543,7 @@
     }
    ],
    "callers_rewritten": {},
-   "why": "adoption-dependent. The adopted theorem is named Pc_holder and stated over WithoutSection.Pc in release 1.0.1, and coarse_holder over OneHolder.P in the foundation candidate (ledger foundation, A-b9c9759ed8694d5c): no reference builds against both. The research theorem is renamed and restated so that, once the candidate is adopted, the merge is its deletion plus `open Organization.Redescription.WithoutSection (coarse_holder)` in Bipartite.lean (one use).",
+   "why": "merged by the lead after integration (ledger p2-lead): once the research theorem was restated, it had the adopted Pc_holder's digest in release 1.0.1 (OneHolder.P and WithoutSection.Pc are the same value), so the engine deleted it and its one use cites Organization.Redescription.WithoutSection.Pc_holder. On adoption of the foundation candidate that name becomes coarse_holder (foundation ledger, A-b9c9759ed8694d5c). Earlier note: adoption-dependent. The adopted theorem is named Pc_holder and stated over WithoutSection.Pc in release 1.0.1, and coarse_holder over OneHolder.P in the foundation candidate (ledger foundation, A-b9c9759ed8694d5c): no reference builds against both. The research theorem is renamed and restated so that, once the candidate is adopted, the merge is its deletion plus `open Organization.Redescription.WithoutSection (coarse_holder)` in Bipartite.lean (one use).",
    "commit": "7aef787988b77eaa2aac7c1f107f2f10954d68b4"
   },
   {

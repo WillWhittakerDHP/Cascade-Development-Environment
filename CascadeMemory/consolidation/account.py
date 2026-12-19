@@ -229,9 +229,16 @@ def load_ledgers():
                                 "survivor_file": surv.get("file"), "ledger": p.stem, "family": fam.get("digest")})
         for e in doc.get("entries", []):
             fams = e.get("family")
-            fams = fams if isinstance(fams, list) else [fams]
+            if isinstance(fams, str):       # one entry may decide a recurring group: its ids, separated by commas
+                fams = [x for x in re.split(r"[,\s]+", fams) if x] if FAMILY_ID.match(fams) else [fams]
+            elif not isinstance(fams, list):
+                fams = [fams]
             for f in fams:
                 if f:
+                    was = decisions.get(f)
+                    if (was and was["decision"] == "merged" and was["ledger"] in FOUNDATION_LEDGERS
+                            and e.get("decision") == "needs-foundation"):
+                        continue            # asked of the foundation by a research ledger, and done on the candidate
                     decisions[f] = {"decision": e.get("decision"), "why": e.get("why"), "ledger": p.stem,
                                     "survivor": e.get("survivor")}
             surv = e.get("survivor")
@@ -241,11 +248,14 @@ def load_ledgers():
                 mapping.append({"old": name, "file": d.get("file") if isinstance(d, dict) else None,
                                 "survivor": surv, "survivor_file": None, "ledger": p.stem,
                                 "family": fams[0] if fams else None,
-                                "bridge": d in (e.get("bridges_deleted") or [])})
+                                "bridge": d in (e.get("bridges_deleted") or []),
+                                "why": (e.get("why") or "")[:700] or None})
     return mapping, decisions
 
 
 PINNED = ("CascadeMemory/Inherited/", "CascadeMemory/bridges/")
+FOUNDATION_LEDGERS = ("foundation", "p2-foundation")    # merges made on the foundation candidate branch
+FAMILY_ID = re.compile(r"[A-Z]-[0-9a-f]{16}\b")
 
 
 def residuals(families_path, judgment_path, out_dir):
@@ -266,7 +276,11 @@ def residuals(families_path, judgment_path, out_dir):
         if f["id"] in decisions:
             d = decisions[f["id"]]
             status, why = d["decision"] or "decided", f"{d['why']} ({d['ledger']})"
-            if status == "merged":
+            if status == "merged" and d["ledger"] in FOUNDATION_LEDGERS:
+                status, why = "merged on the foundation candidate", (
+                    "merged on the foundation candidate, which is not adopted; this dump reads the released foundation, "
+                    "where the members still stand: " + why)
+            elif status == "merged":
                 status, why = "merged in part", "a ledger merged this family and the finder still reports members: " + why
             elif status in ("blocked", "untouched") and len(live) < 2 and len(ms) >= 2:
                 # the block was against a pinned copy; pinned copies stay as history (README, the rule)

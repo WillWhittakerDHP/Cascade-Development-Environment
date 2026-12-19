@@ -71,6 +71,33 @@ def dumps(value):
     return json.dumps(value, indent=None, sort_keys=True, ensure_ascii=False, separators=(",", ":"))
 
 
+def earlier_digests(index, source, tools):
+    """The digests the index at `index` (the one a build replaces) holds for written research declarations, and
+    the old digests it had itself carried for deleted names: {name: [[digest, loose_digest], ...]}. Empty when that
+    index's digests are not comparable with the ones this build computes (another foundation, Lean or digest tool)."""
+    meta = read_json(index / "META.json")
+    if not meta or meta.get("schema") != SCHEMA or meta.get("tools") != tools:
+        return {}
+    if any(meta.get("source", {}).get(k) != source.get(k) for k in ("foundation", "lean", "reader")):
+        return {}
+    units = (read_json(index / "units.json") or {}).get("units", [])
+    out = {}
+    for name in sorted(meta.get("files", {})):
+        if name.startswith("declarations."):
+            for decl, rows in (read_json(index / name) or {}).items():
+                for row in rows:
+                    unit = units[row[0]] if row[0] < len(units) else None
+                    if row[6] and unit and unit["tier"] != "foundation":
+                        pair = [row[4], row[5]]
+                        if pair not in out.setdefault(decl, []):
+                            out[decl].append(pair)
+    for r in read_json(index / "survivors.json", []):
+        for pair in r.get("old_digests", []):
+            if pair not in out.setdefault(r["old"], []):
+                out[r["old"]].append(pair)
+    return out
+
+
 def read_json(path, default=None):
     path = pathlib.Path(path)
     return json.loads(path.read_text(encoding="utf-8")) if path.is_file() else default
@@ -232,8 +259,25 @@ def build(a):
 
     # deleted names and their survivors
     mapping_all = read_json(data / "account" / "mapping.json", [])
-    mapping = [r for r in mapping_all if r.get("file") not in held_files and r.get("survivor_file") not in held_files
-               and clean(dumps(r))]
+    mapping = []
+    for r in mapping_all:
+        if r.get("file") in held_files or r.get("survivor_file") in held_files:
+            continue
+        if not clean(dumps(r)):
+            r = {k: v for k, v in r.items() if k != "why"}      # the reason may name an unpublished file
+            if not clean(dumps(r)):
+                continue
+        mapping.append(r)
+
+    # what each deleted declaration last was: carried from the index this build replaces, so that a file which
+    # writes a consolidated declaration out again is answered with its survivor
+    earlier = earlier_digests(tree.INDEX, {"foundation": pop.index["foundation"], "lean": pop.index["lean"],
+                                           "reader": pop.index["tool"]}, tool_hashes())
+    carried = 0
+    for r in mapping:
+        if r["old"] not in table and r["old"] in earlier and r["old"] not in held_only:
+            r["old_digests"] = earlier[r["old"]]
+            carried += 1
 
     out = pathlib.Path(a.out).resolve() if a.out else tree.INDEX
     out.mkdir(parents=True, exist_ok=True)
@@ -286,7 +330,7 @@ def build(a):
             "units": unit_states, "units_indexed": sum(1 for u in units if u),
             "declarations": counts["declarations"], "written_declarations": counts["written"],
             "families": len(fams), "families_by_class_and_standing": by_status,
-            "deleted_names_with_survivor": len(mapping),
+            "deleted_names_with_survivor": len(mapping), "deleted_names_with_their_last_digest": carried,
         },
         "left_out": {
             "applied": not a.include_unpublished,
