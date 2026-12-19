@@ -1,0 +1,18 @@
+{
+ "branch": "probe/ct01-answers-bot-top",
+ "build_id": null,
+ "commission": "CT-01",
+ "created_at": "2026-12-15T21:01:32Z",
+ "kind": "release",
+ "last_used_at": "2026-12-15T23:13:37Z",
+ "purpose": "CT-01 candidate foundation: consolidate answers at bottom/top in Form.Pres and Language.Completions",
+ "state": "not_walked",
+ "top": [
+  "NATIVE",
+  "NATIVE_MANIFEST.sha256",
+  "README.md",
+  "RELEASE_CHECK.json"
+ ],
+ "why": "release workspace: a checkout of the foundation repository",
+ "ws": "ct01-probe"
+}

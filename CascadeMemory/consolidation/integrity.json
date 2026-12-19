@@ -1,0 +1,11 @@
+{
+ "about": "Settings of integrity.py (DESIGN §6 corpus checks). `enforce`: a check set to true fails `memory.py check corpus` when it finds something or could not run; false reports it. The lead turns each on when the corpus is clean for it (CE-38 step 6). `role_words` are reported as Lexicographer leads and never refused (DESIGN §6).",
+ "maintained_dirs": ["CascadeMemory/Corpus", "CascadeMemory/Inherited", "CascadeMemory/bridges"],
+ "labels": "ci/commission-labels.json",
+ "labels_tool": "CascadeServer/research/commission_labels.py",
+ "foundation_plan": "CascadeMemory/consolidation/foundation-plan.json",
+ "record": "CascadeMemory/consolidation/integrity.record.json",
+ "negative_controls": "CascadeMemory/consolidation/negative_controls.json",
+ "role_words": ["Critic", "Lexicographer", "Architect", "Archivist", "Banker", "Formalizer", "Librarian", "Teacher", "Copy"],
+ "enforce": {"sorry": false, "axioms": false, "duplicates": false, "final_names": false, "labels": false}
+}

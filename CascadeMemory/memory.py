@@ -472,7 +472,8 @@ class Subject:
             if "sorryAx" in ax:
                 E.append(f"{d['name']} depends on sorry")
             elif d.get("origin") == "subject" and ax - STANDARD_AXIOMS:
-                W.append(f"{d['name']} uses axioms beyond the standard three: {sorted(ax - STANDARD_AXIOMS)}")
+                E.append(f"{d['name']} depends on axioms outside propext, Classical.choice and Quot.sound: "
+                         f"{sorted(ax - STANDARD_AXIOMS)} (`memory.py check corpus` names a path to each)")
         # recovery claims carry their own statement check in the Lean source
         src = {}
         for name, (inherited, pin) in self.recovers.items():
@@ -1137,6 +1138,15 @@ def cmd_check(S, quiet=False):
               f"{len(S.recovers)} recovered statements, {len(S.blocks)} blocks, {len(S.legacy.get('cards', {}))} inherited cards, "
               f"{len(S.errors)} errors, {len(S.warnings)} warnings")
     return ok
+
+
+def cmd_check_corpus(a):
+    """DESIGN §6's integrity checks over the whole research corpus (consolidation/integrity.py): transitive sorry,
+    axioms outside the standard three, duplicate homes, final-name disjointness and commission labels."""
+    sys.path.insert(0, os.path.join(HERE, "consolidation"))
+    import integrity
+    argv = ["check"] + (["--json"] if a.json else []) + (["--dump", a.dump] if a.dump else [])
+    return integrity.main(argv)
 
 
 def cmd_build(S):
@@ -3361,6 +3371,7 @@ def main():
     ap.add_argument("--file", action="append"); ap.add_argument("--done", type=int, metavar="N")
     ap.add_argument("--all", action="store_true"); ap.add_argument("--withdraw", action="store_true")
     ap.add_argument("--accept", action="append", metavar="SUBJECT:SECTION")
+    ap.add_argument("--dump", metavar="DIR", help="check corpus: read the facts from this dump instead of the record")
     a = ap.parse_intermixed_args()        # options may come before the text of an item (Python 3.12 needs this)
     a.origin, a.grounds, a.partial, a.by = flat(a.origin), flat(a.grounds), flat(a.partial), flat(a.by)
     if a.command == "new":
@@ -3371,6 +3382,8 @@ def main():
         R = Revision(revision_names()[0])
         print(f"note: revision '{R.name}' is {R.man.get('state')} in this tree" + (": what follows describes provisional work"
               if R.man.get("state") == "open" else "") + f" (`memory.py revision status {R.name}`)")
+    if a.command == "check" and a.subject == "corpus":
+        sys.exit(cmd_check_corpus(a))
     if a.command == "verify":
         sys.exit(cmd_verify(subject_ids() if a.subject == "all" else [a.subject], a))
     if a.subject == "all":

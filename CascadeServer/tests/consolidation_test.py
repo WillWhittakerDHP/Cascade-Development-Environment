@@ -22,7 +22,8 @@ for name in meta["files"]:
 check(meta["schema"] == CO.SCHEMA and fams, "the committed index is the format the gateway reads")
 s = CO.status()
 check(s and s["revision"] == meta["source"]["revision"] and s["foundation"] == meta["source"]["foundation"]
-      and s["families"] == len(fams) and "existing.py" in s["ask"] and "read-only" in s["ask"],
+      and s["families"] == len(fams) and "existing.py" in s["ask"] and "read-only" in s["ask"]
+      and 'consolidate.py" ["plan", TARGET]' in s["ask"],
       "lab_status: revision, build, size and how to ask", s)
 check(A._structural_status().get("consolidation") == s, "lab_status carries it beside the structural index")
 some = next(f for f in fams.values() if f.get("standing") and f.get("survivor"))
@@ -57,8 +58,10 @@ C.REPO_SNAPSHOT = REPO
 check(CO.for_name(member) is not None, "the index is read again when the checkout has it")
 instr = A.mcp.instructions
 check("existing.py" in instr and "read-only" in instr, "the server instructions name the route")
+check('consolidate.py beside it (["plan", TARGET]' in instr, "and the call to make after a change")
 tools = {t.name: t.description for t in A.mcp._tool_manager.list_tools()}
-check("existing.py" in tools["python_script"] and "consolidation" in tools["search_theorems"]
+check("existing.py" in tools["python_script"] and 'consolidate.py with args ["plan", TARGET]' in tools["python_script"]
+      and "consolidation" in tools["search_theorems"]
       and "consolidation" in tools["inspect_definition"], "the tool descriptions name it")
 shutil.rmtree(T, ignore_errors=True); shutil.rmtree(empty, ignore_errors=True)
 print(f"\n{P} passed, {F} failed"); sys.exit(1 if F else 0)

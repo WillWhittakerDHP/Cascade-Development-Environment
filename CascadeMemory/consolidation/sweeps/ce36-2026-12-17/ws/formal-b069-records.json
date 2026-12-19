@@ -1,0 +1,241 @@
+{
+ "branch": "lab/formal-b069-records",
+ "build_id": "1.0.1+lean4.36.0-1657eb89fad5eb75",
+ "commission": "B069",
+ "created_at": "2026-12-15T20:31:30Z",
+ "errors": [],
+ "files": 551,
+ "kind": "research",
+ "last_used_at": "2026-12-15T20:41:13Z",
+ "lean": [
+  {
+   "blob": "14cea915893f1efe728e51cc4f452ee20080d466",
+   "bytes": 4388,
+   "path": "COMMISSIONS/B3-A01/evidence/r5_move_open_classes.lean",
+   "sha256": "a64d34491a7f7a6e7a2b34b90fbaf9ef56d1645e6127f31f3bc77b009a00acc5",
+   "state": "in_git"
+  },
+  {
+   "blob": "e00bc1cf45061b08266fe508389452390a2a0430",
+   "bytes": 4409,
+   "path": "COMMISSIONS/B3-A01/evidence/r5_move_open_classes_INVERTED_b.lean",
+   "sha256": "79388bfb00cbf4c092e0737b3691b69eaa98a4c9ba45cf4e8099753716b5950a",
+   "state": "in_git"
+  },
+  {
+   "blob": "397310cb6580732c3f99e0910c046a93f5bc8e43",
+   "bytes": 2276,
+   "path": "COMMISSIONS/B3-A01/evidence/r5_uncalled_law.lean",
+   "sha256": "5785fa6227d6003ceb93957e589e642f19290a2d29efd5d0a305ecdb08cdedb5",
+   "state": "in_git"
+  },
+  {
+   "blob": "7e11189db8f3b36d32c5923e95daf6aba84bbb7b",
+   "bytes": 21044,
+   "path": "COMMISSIONS/B3-A01/preparation/Accounts.lean",
+   "sha256": "2ac087b921eeb1ebc4839161a4f5978dc477e038434723ff43da7b00e9857754",
+   "state": "in_git"
+  },
+  {
+   "blob": "1fe8d2cd6eb05613920a36b218f811ac8fb766b5",
+   "bytes": 16547,
+   "path": "COMMISSIONS/B3-A01/preparation/Present.lean",
+   "sha256": "dcc7ae1f4112b3d7b5b91b05d287ecca5044c5fa715e2158cd035a0290b346c4",
+   "state": "in_git"
+  },
+  {
+   "blob": "06d09ed10fff70bf31ad1115ea3b608b0ac0f44a",
+   "bytes": 13796,
+   "path": "COMMISSIONS/B3-A01/preparation/Stages.lean",
+   "sha256": "f450c582923a6f0e7e21903a46896dd31b63b7de30d30033ac94b7d0dea272bf",
+   "state": "in_git"
+  },
+  {
+   "blob": "3025cf0f0d3049cafe07b38c48c1d1179aafa2a6",
+   "bytes": 540,
+   "path": "COMMISSIONS/B3-A01/repair/probes/B3Smoke.lean",
+   "sha256": "aa9706089256e9ef4fbb38508b617614f045160445cd9667c452799f8c22c988",
+   "state": "in_git"
+  },
+  {
+   "blob": "c8e0cdb44a7af4f31c602a1a51c0334fadc728d2",
+   "bytes": 7933,
+   "path": "COMMISSIONS/B3-A01/repair/probes/r6_split_condition.lean",
+   "sha256": "52e6251100178d4155765868b0c0cf67b966fd11e99b0b8fbbceafef1f5c22c5",
+   "state": "in_git"
+  },
+  {
+   "blob": "0d5bcfd950e10ab741ceacf1c3fc4633e6e5663d",
+   "bytes": 7942,
+   "path": "COMMISSIONS/B3-A01/repair/probes/r6_split_condition_INVERTED.lean",
+   "sha256": "b0ed67840e66b1b2501c5072438452664cc51fd93e361185ff9aa5e94d1ba3d3",
+   "state": "in_git"
+  },
+  {
+   "blob": "e353369ab5c27452f3c8e1b29703aa4efe09613d",
+   "bytes": 5424,
+   "path": "COMMISSIONS/B3-A01/repair/probes/r7_two_records.lean",
+   "sha256": "5872f06662b55ef0edf1ee8aefc3a41b1e1c169a8a0bd7c5759ad553d6a9a84d",
+   "state": "in_git"
+  },
+  {
+   "blob": "9331bd17f48d9c864013fd26986fafcf2784ebcc",
+   "bytes": 5478,
+   "path": "COMMISSIONS/B3-A01/repair/probes/r7_two_records_INVERTED.lean",
+   "sha256": "d216a9d810974ffb242dc0e321d33af8e7b21a23f936c5d899ec66e97ec18c20",
+   "state": "in_git"
+  },
+  {
+   "blob": "483dca78e6c86f88511403f425eb77c28d541d3b",
+   "bytes": 22884,
+   "path": "COMMISSIONS/LIB-P01/CascadeCompanion/Refinement.lean",
+   "sha256": "6b9c9cb1e4a6a83d106a77dd5a299773b55acd62bc1077db263ccebfbb1e7f52",
+   "state": "in_git"
+  },
+  {
+   "blob": "69a98414687527017e002e6c50bfe3f0d14605c5",
+   "bytes": 8861,
+   "path": "COMMISSIONS/LIB-P01/bridge/CascadeBridge/AgreementStability.lean",
+   "sha256": "ad92addb741b9d6516cff7e93dcddc7efae22565f3e665a71678595a4d05a475",
+   "state": "in_git"
+  },
+  {
+   "blob": "d79ad9c1d7c696446f7ed2077211cd3936003c11",
+   "bytes": 5716,
+   "path": "COMMISSIONS/LIB-P01/bridge/CascadeBridge/FiniteDepthObstruction.lean",
+   "sha256": "2de6d83e614328b028b4831ff59f9c98c0340294e208219951d0e01188210d2a",
+   "state": "in_git"
+  },
+  {
+   "blob": "ce0097ec8078cdccdef7c7dc98aaf2dfc28ba987",
+   "bytes": 5059,
+   "path": "RESEARCH/SecondAssemblyRecovery/SecondAssemblyCells.lean",
+   "sha256": "73ff36ac2baad7e392f1e6eb27196f6574fdacc7f8c2bd3777a0ad0d696ae543",
+   "state": "in_git"
+  },
+  {
+   "blob": "6a78ecd551f9f73f2e75472cc148179640d48064",
+   "bytes": 1814,
+   "path": "RESEARCH/SecondAssemblyRecovery/SecondAssemblyPremises.lean",
+   "sha256": "d29bfaa7a74411c5409854959f815ae5b1964b27de1df3798653bd2076bc01fb",
+   "state": "in_git"
+  },
+  {
+   "blob": "aee575d6fd696dfb5bc8c4e427c7f54c6d4df43a",
+   "bytes": 1267,
+   "path": "RESEARCH/SecondAssemblyRecovery/SecondAssemblyVerification.lean",
+   "sha256": "18b98ec1a77e69fc99b37fc6c294ca4223d3ab8c0b43c6c1e2a774fe47c40e9e",
+   "state": "in_git"
+  },
+  {
+   "blob": "68aaec6c41fb9c97229ea78a84da731bf8b2aaae",
+   "bytes": 1201,
+   "path": "RESEARCH/gen9-coverage/lean/Audit.lean",
+   "sha256": "5bccc3b3e60f6206cdd29c50ee0ef2b61e51549f4b4c0a5f8c1438409b1a7996",
+   "state": "in_git"
+  },
+  {
+   "blob": "6f3f486d6c3618c25ad22407ed600fbcf78356b5",
+   "bytes": 2960,
+   "path": "RESEARCH/gen9-coverage/lean/Gen9Coverage/ChangeDescent.lean",
+   "sha256": "ae47d2d8956c24c9eef35b153d4dad2af95a48b9f5966175611ccf729ee5ca9d",
+   "state": "in_git"
+  },
+  {
+   "blob": "1e749db414f02e041401ec92bb3616a93adc43b9",
+   "bytes": 6394,
+   "path": "RESEARCH/gen9-coverage/lean/Gen9Coverage/Concerns.lean",
+   "sha256": "f8092e669e7c91893e82c95a061f4150f6e9efb49b754078ee727b6e951918b1",
+   "state": "in_git"
+  },
+  {
+   "blob": "2266130f8aaaa3545e42239e9ca090eddedc6f3d",
+   "bytes": 6157,
+   "path": "RESEARCH/gen9-coverage/lean/Gen9Coverage/JointBearing.lean",
+   "sha256": "a790115f1bb9484b38c294b98d6c517fd9275514ca499e7c5e57cb477e8a0a08",
+   "state": "in_git"
+  },
+  {
+   "blob": "604d870d594e94633a9b0fb3a7ff18ee08826ace",
+   "bytes": 6792,
+   "path": "RESEARCH/gen9-coverage/lean/Gen9Coverage/KindsOfChange.lean",
+   "sha256": "bdefd9c863d422f61f44d6c0d6da98284e7ed258efb252059563af3860a89c55",
+   "state": "in_git"
+  },
+  {
+   "blob": "97d411954cf157ed2f88e89b9f0c672934b53c12",
+   "bytes": 6594,
+   "path": "RESEARCH/gen9-coverage/lean/Gen9Coverage/ObservationCoverage.lean",
+   "sha256": "eea9fcb25e596f4fdb4bcdafd1ef58c33235a00271535629ee775d35e4a8e4aa",
+   "state": "in_git"
+  },
+  {
+   "blob": "69a0b1deac71a099a8f5736e6579105417fb4751",
+   "bytes": 9722,
+   "path": "RESEARCH/gen9-coverage/lean/Gen9Coverage/Quantities.lean",
+   "sha256": "323363b176d4f67e88d1d8f9e449f0f6d5b6771ac6f02c3e1d8a10b1facefa7a",
+   "state": "in_git"
+  },
+  {
+   "blob": "e6a073adf9c53ec93a5b83f9f5675170c31b9b19",
+   "bytes": 4689,
+   "path": "RESEARCH/gen9-coverage/lean/Gen9Coverage/RegisterExpansion.lean",
+   "sha256": "edb06041133836d02c356682d6d517dbd945c522911e0a28e574890748d9fdb3",
+   "state": "in_git"
+  },
+  {
+   "blob": "df49df0a80287f7c9a5e25c3613cd1e969844c19",
+   "bytes": 7437,
+   "path": "RESEARCH/gen9-coverage/lean/Gen9Coverage/TestContract.lean",
+   "sha256": "dafd932e302c8dfe521dc58588a947e39b5e7c721b8b65c1ebcf93343bd74bc9",
+   "state": "in_git"
+  },
+  {
+   "blob": "8855bf24c70d7bd95a61e9b8877fe0027a7a60e8",
+   "bytes": 5277,
+   "path": "RESEARCH/gen9-coverage/lean/Gen9Coverage/Withdrawal.lean",
+   "sha256": "035e15dd7bd9595cbff5b79f0f56621ad0212a5c159bafa70b314a87e1b28de5",
+   "state": "in_git"
+  },
+  {
+   "blob": "f59288a4040916b064cd701dcdebd9a52e4bab54",
+   "bytes": 972,
+   "path": "RESEARCH/register-recovery/lean/Audit.lean",
+   "sha256": "adaf9b144b382b923e100962fd078ce9967fdfc0fad821c8ffc1a97d459fcb89",
+   "state": "in_git"
+  },
+  {
+   "blob": "b41b205077f6991bfc3b8f7a7784c8ad3f9f2bb8",
+   "bytes": 12793,
+   "path": "RESEARCH/register-recovery/lean/RegisterRecovery/Renaming.lean",
+   "sha256": "e24ac8e2fc329ed9366c91c6c2ee224ccdbf188d78ec5640f65da38c2b43ed30",
+   "state": "in_git"
+  },
+  {
+   "blob": "04dc5758d0e4f17d78e996398a2059500fd6b54e",
+   "bytes": 5009,
+   "path": "RESEARCH/register-recovery/lean/RegisterRecovery/RenamingOrg.lean",
+   "sha256": "0e9f3a3cd92bad2d72f64ef04db654adf6dc5643bdd7d821aaa1351cd4484186",
+   "state": "in_git"
+  },
+  {
+   "blob": "061f1979f90f488081afe91d78294d686dd77c71",
+   "bytes": 24915,
+   "path": "Research/B069/Records.lean",
+   "sha256": "52e80cd7ae6305413fc544481828cfca69aa7d16eeb93624d9d21e822d2df927",
+   "state": "in_git"
+  }
+ ],
+ "purpose": "B069 general record-determination theorem via inclusion-exclusion coefficients",
+ "skipped_dirs": {
+  ".claude": "excluded group .claude/",
+  "CascadeLab": "excluded group CascadeLab/",
+  "CascadeRuntime": "excluded group CascadeRuntime/",
+  "CascadeServer": "excluded group CascadeServer/",
+  "Lessons": "excluded group Lessons/",
+  "ci": "excluded group ci/",
+  "sources": "excluded group sources/"
+ },
+ "state": "examined",
+ "ws": "formal-b069-records"
+}

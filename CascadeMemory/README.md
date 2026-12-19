@@ -126,6 +126,12 @@ An enactment first keeps the whole text from before it in `provisional/`, then w
 memory.py facts withdrawal        elaborate the subject's Lean against the foundation; rewrite facts.json
 memory.py check all               every reference resolves, nothing rests on sorry, one home per statement,
                                   every inherited card has a disposition, recovery claims carry their check
+memory.py check corpus [--json] [--dump DIR]
+                                  the whole research corpus (DESIGN §6): no transitive sorry, no axiom outside
+                                  propext, Classical.choice and Quot.sound (with a path to it), one home per
+                                  declaration and per module, final names disjoint from the foundation's plan, no
+                                  commission label in a module path or namespace; consolidation/README.md, "Corpus
+                                  integrity"
 memory.py verify all              the whole verification: elaborate every subject afresh, regenerate its facts,
                                   compare with the committed facts.json, then check. Fails on a module that does
                                   not elaborate and on stale facts

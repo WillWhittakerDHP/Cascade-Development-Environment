@@ -595,7 +595,8 @@ mcp = RecordedMCP("cascade-lab", instructions=(
     "included); to learn whether a definition or statement already exists under another name, in adopted or "
     "research Lean, and where its family of equivalents stands, run python_script with "
     "CascadeMemory/consolidation/existing.py ([\"name\", DECL] or [\"file\", PATH.lean]; read-only, lab_status "
-    "says what its index covers); "
+    "says what its index covers), and after changing a definition or a file there, consolidate.py beside it "
+    "([\"plan\", TARGET]; read-only: what stands and what would merge); "
     "run CascadeLab with lab, and use the living case bank: bank_catalogue (its casebooks: collections on measurement, "
     "inquiry and more, alongside the whole bank), bank_find (search, or read a few cases at random from a casebook, "
     "to think with), bank_open, bank_draw (independent families, from the whole bank or one casebook), bank_add "
@@ -837,7 +838,9 @@ async def python_script(workspace: str, script: str, args: list[str] | None = No
     The checkout's own read-only instrument for existing mathematics is CascadeMemory/consolidation/existing.py:
     args ["name", DECLARATION] (what is equal or proved equivalent to it, the family's standing, survivor and
     callers), ["file", PATH.lean] (the same for a file you are writing: only that file is elaborated),
-    ["family", ID], ["residuals"], ["coverage"]."""
+    ["family", ID], ["residuals"], ["coverage"].  After changing a definition or a file of that tree,
+    CascadeMemory/consolidation/consolidate.py with args ["plan", TARGET] says, read-only, what stands and what
+    would merge."""
     return await op_python(workspace, script, args, timeout)
 
 
