@@ -1,0 +1,7 @@
+[Unit]
+Description=Cascade alert check (failed units, stale backups, restore drill) for GET /status/alerts
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/cascade-ops alerts --write
+Nice=10
