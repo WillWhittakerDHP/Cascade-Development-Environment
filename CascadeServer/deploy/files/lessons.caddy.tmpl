@@ -25,13 +25,14 @@
 		rewrite * /enter.html
 		file_server
 	}
-	# Reserved for the co-hosted scheduler preview (OPERATIONS.md, "Co-hosted applications"): the exact path and
-	# everything under it, before files and invitation words. The application's own fragment, if it validates, is the
-	# body; otherwise the path answers 503. An invitation cannot be named "scheduler".
+	# Reserved for the co-hosted DHP scheduler (OPERATIONS.md, "Co-hosted applications"): the exact path and everything
+	# under it, before files and invitation words. The scheduler is served on its own origin; its redirect fragment, if
+	# Cascade enabled it, sends /scheduler/<rest>?<query> there. Otherwise the path answers 503. Never cached, so a pause
+	# takes effect at once. An invitation cannot be named "scheduler".
 	@reserved_scheduler path /scheduler /scheduler/*
 	handle @reserved_scheduler {
-		import @APPS@/scheduler.route*.caddy
 		header Cache-Control "no-store"
+		import @APPS@/scheduler.redirect*.caddy
 		respond "Not available." 503
 	}
 	# Files are served as they are. Any other path may be an invitation word (cascadelab.dev/teacher): the gateway's

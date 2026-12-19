@@ -46,12 +46,67 @@ Nothing in the gateway, OAuth or sandbox design changes to admit them.
 
 ## Co-hosted applications
 
-Another project may share this host's Caddy without becoming part of Cascade. The first is the DHP scheduler's private development preview. Cascade gives it two things and nothing more:
+Another project may share this host's Caddy without becoming part of Cascade. The only one is the DHP scheduler's private development preview, served on its own origin, `https://scheduler.cascadelab.dev`. This section is the whole contract between the two repositories; the scheduler can implement against it without reading Cascade's code.
 
-- **A reserved path, or a hostname of its own.** `lessons.caddy.tmpl` reserves `/scheduler` and everything under it on the lessons host. The reservation comes before files and invitation words, and the lessons service refuses an invitation named `scheduler`. The application supplies the body as `/etc/caddy/apps-available/scheduler.route.caddy`; without a valid one the path answers 503. A site on the application's own hostname is `/etc/caddy/apps-available/<app>.site.caddy`, and it may not name a Cascade hostname.
-- **A guarantee that it cannot stop Cascade.** Steps 60 and 67 render Cascade's configuration through `deploy/caddy_apply.sh`. That script validates the whole candidate in a staging directory before anything live changes. A fragment that fails on its own, or that breaks the whole, is left out with a warning. The enabled set sits behind the `/etc/caddy/apps-enabled` symlink. The previous configuration is kept in `/etc/caddy/.previous`; `caddy_rollback` restores it, and a failed reload restores it automatically. `CascadeServer/tests/caddy_apply_test.sh` rehearses all of this against Ubuntu 24.04's caddy (2.6.2) in CI.
+**What Cascade provides, and owns.** A reservation, validation, activation and rollback, nothing more:
 
-Write fragments for the host's Caddy version (2.6: `basicauth`, `skip_log`). Wrap a route body in `route { … }` so directives run in the order written. Never put an environment placeholder in them: deploy steps validate without the Caddy service's environment. Only root writes `apps-available`, and Cascade never writes there. Fragments are `root:caddy 0640`, because `systemctl reload caddy` runs as the `caddy` user: the application installs, replaces and removes its own fragments. It then applies them with `sudo bash -c '. /opt/cascade/src/CascadeServer/deploy/lib.sh; . /opt/cascade/src/CascadeServer/deploy/caddy_apply.sh; caddy_apply_current'`. Everything else stays the application's: its own identities, slice, database, backups, logs and recovery. Cascade's backups, drills and RECOVERY.md do not cover it. After a host rebuild the reserved path answers 503 until the application reinstalls itself.
+- `lessons.caddy.tmpl` reserves `/scheduler` and everything under it on the lessons host, ahead of files and invitation words; the lessons service refuses an invitation named `scheduler`. Without an enabled redirect the path answers `503 Not available.` Its responses are never cached (`Cache-Control: no-store`), so a pause takes effect at once.
+- `deploy/caddy_apply.sh` decides what is enabled, installs it and loads it (below). Steps 60 and 67 run it on every deploy.
+
+**Fragments: names and places.** The scheduler supplies exactly two files in `/etc/caddy/apps-available/`, which Cascade reads and never writes:
+
+| File | Content |
+| --- | --- |
+| `scheduler.site.caddy` | One site block for `scheduler.cascadelab.dev` and nothing else: no other or additional host, no wildcard, no catch-all, no port, no global options. Certificates come from Caddy's automatic HTTPS. |
+| `scheduler.redirect.caddy` | A `route { … }` body for the reserved path that only redirects, with status 307 (or 302), to `https://scheduler.cascadelab.dev` followed by the request's remaining path and query. No proxying or files: nothing is served on the lessons origin. |
+
+```caddyfile
+# scheduler.redirect.caddy
+route {
+	uri strip_prefix /scheduler
+	redir * https://scheduler.cascadelab.dev{uri} 307
+}
+```
+
+This maps `/scheduler` and `/scheduler/` to `/`, `/scheduler/booking` to `/booking`, `/scheduler/admin` to `/admin`, `/scheduler/admin/booking` to `/admin/booking`, and keeps deeper paths and query strings. A subdirectory of `apps-available` (e.g. `paused/`) is ignored. A file named `<app>.route.caddy` (the abandoned path-hosted design) is left out with a warning.
+
+**Ownership, permissions and secrets.** Fragments are regular files (not symlinks), owned by root, writable by nobody else (`root:caddy 0640` recommended), under 64 KiB. `apps-available` itself must be root's and not group- or world-writable, or every fragment is left out. Cascade installs its enabled copies as `root:caddy 0640` in a `root:caddy 0750` directory behind `/etc/caddy/apps-enabled`, whatever the source's mode. Write the basic-auth bcrypt hash literally into the site fragment. Never use an environment placeholder (`{$…}`, `{env.…}`): deploy steps validate without the Caddy service's environment, and such a fragment is refused. Don't put secrets in Caddy's environment either: `caddy run --environ` writes it to the journal. Copies of the hash exist only in `apps-available`, the live enabled set and the one before it (kept for rollback; older sets are deleted). Diagnostics are printed with bcrypt hashes redacted and are not kept. `/etc/caddy` is not in Cascade's backups.
+
+**Caddy version.** The host runs Ubuntu 24.04's `caddy` package (2.6.2, deploy step 20). Write for 2.6: `basicauth` (not `basic_auth`), `skip_log` (not `log_skip`), no `local_address` in `reverse_proxy` transports. Rehearse with `apt install caddy` on Ubuntu 24.04, not a newer release.
+
+**When Cascade enables them.** On each apply, in this order. A failure leaves out that fragment, with a warning in the deploy log:
+
+1. File checks as above; the site's hostname must be `scheduler.<lessons host>`, never a Cascade hostname.
+2. Each fragment must validate alone with this Caddy, and its adapted JSON must stay within the bounds above (`deploy/caddy_fragment_check.py`).
+3. The redirect is enabled only beside an enabled site, and only once `scheduler.cascadelab.dev` resolves to this host's addresses. Otherwise it is held back and `/scheduler` answers 503, so no request is sent somewhere that cannot answer for the scheduler.
+4. If the enabled fragments break the whole configuration, all of them are left out and Cascade's own configuration is applied alone. If Cascade's own configuration fails, nothing changes.
+
+Before loading, Cascade checks that the `caddy` user sees exactly the configuration root validated. It then reloads a running Caddy, where a rejected configuration leaves the running one in place, or starts a stopped one. If loading fails, the previous files are restored and loaded. Only one apply runs at a time (`/etc/caddy/.caddy_apply.lock`, waiting up to 10 minutes).
+
+**Procedure (the scheduler, as root).**
+
+```sh
+install -m 0640 -o root -g caddy scheduler.site.caddy scheduler.redirect.caddy /etc/caddy/apps-available/
+/opt/cascade/src/CascadeServer/deploy/caddy_apply.sh check      # changes nothing; exits 1 unless both would be enabled
+/opt/cascade/src/CascadeServer/deploy/caddy_apply.sh apply      # installs and loads; the log lists what is enabled
+```
+
+Run `check` before `apply` and fail the release if it fails. After `apply`, confirm `https://scheduler.cascadelab.dev/` answers 401 without credentials and `https://cascadelab.dev/scheduler/admin` answers 307. The first certificate is issued in the background after the first apply. If a pair that passed `check` then fails `apply` (another fragment broke the whole, or the load failed), the deploy output says so, and `/scheduler` stays at 503.
+
+**Pause, removal and rollback.** To pause, move both files to `/etc/caddy/apps-available/paused/` and run `apply`: `/scheduler` answers 503 and the origin is no longer served. To resume, move them back and `apply`. To remove, delete both and `apply`. `caddy_apply.sh rollback` restores and loads the configuration from before the last apply, whoever ran it (a Cascade deploy too). To undo the scheduler's own change, prefer pausing or reinstalling the previous fragments and applying. Stopping the scheduler's service leaves the redirect in place; its origin then answers 502 until it is back or paused.
+
+**After a Cascade deploy or a host rebuild.** Every run of step 60 or 67 re-renders Cascade's configuration and re-checks the fragments in `apps-available`, so valid fragments stay enabled and fragments that have become invalid drop out with a warning. A rebuilt host has no `apps-available` (it is not backed up): `/scheduler` answers 503 until the scheduler reinstalls its fragments and runs `apply`. The DNS record `scheduler.cascadelab.dev`, pointing at the same address as `api.cascadelab.dev`, belongs to the scheduler's installation, not to Cascade.
+
+**The scheduler's alone.** Its fragments' content, its hostname's DNS record, its service identities, units and slice, its database, releases, backups, logs, monitoring and watchdog, and its recovery. Cascade's backups, drills and RECOVERY.md do not cover it, and Cascade adds no firewall rules, database machinery or service management for it.
+
+**Host facts for its isolation.**
+
+- On loopback, a connection that does not bind a source address comes from `127.0.0.1`, whatever `127.x` address it connects to. Caddy 2.6 cannot choose its source address. So `IPAddressAllow=127.0.2.1` on the scheduler's service would block Caddy's requests, and a `pg_hba` rule for `127.0.2.1/32` alone would block a client that connects without binding.
+- `IPAddressAllow`/`IPAddressDeny` match addresses, not ports. Allowing `127.0.0.1` also allows the gateway (`127.0.0.1:8471`, authenticated) and every other loopback listener.
+- Unix sockets are outside IP filtering, and Caddy 2.6 proxies to them (`reverse_proxy unix//run/<dir>/app.sock`; rehearsed). With the application listening on a socket the `caddy` user can open (for example a `0660` socket with group `caddy` in a directory that group can traverse) and PostgreSQL reached over its own socket, the services can keep `IPAddressDeny=any`.
+- The research slice may use every CPU and up to its memory limit; the scheduler's own slice limits are what keep it out of research's way.
+
+`CascadeServer/tests/caddy_apply_test.sh` rehearses this contract against Ubuntu 24.04's caddy in CI, unprivileged and through the packaged `caddy.service`.
 
 ## Operations (as `cascadeadmin`)
 

@@ -62,8 +62,7 @@ log "HTTPS"
 if [ -n "$CASCADE_HOSTNAME" ]; then
   . "$DEPLOY_DIR/caddy_apply.sh"
   systemctl enable caddy >/dev/null
-  systemctl is-active --quiet caddy || CADDY_RELOAD="systemctl restart caddy"
-  caddy_apply_current          # keeps the lessons site as step 67 left it, re-rendered from this commit's template
+  caddy_apply_current          # keeps the lessons site as step 67 left it, re-rendered from this commit's template; starts a stopped Caddy
   log "serving https://$CASCADE_HOSTNAME/mcp"
 else
   systemctl disable --now caddy >/dev/null 2>&1 || true
