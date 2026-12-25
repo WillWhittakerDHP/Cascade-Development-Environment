@@ -92,11 +92,11 @@ The lead explains the outcome to Will in the conversation. Read that alongside t
 
 ## Commissioning engineering
 
-Use [ENGINEERING.md](../ENGINEERING.md) for CE work. After Will authorizes issuance, check the number against the register and GitHub. Create a canonical GitHub issue labelled `engineering` titled `CE-nn — <title>`. Register the same brief in Cascade with its canonical issue number and URL at the top. Verify both copies before launch. If one fails, reconcile the existing record before retrying.
+Use [ENGINEERING.md](../ENGINEERING.md) for CE work. After Will authorizes issuance, check the number against the register and GitHub. Create a canonical GitHub issue labelled `engineering` titled `CE-nn — <title>`. Register the same brief in Cascade with its canonical issue number and URL at the top. Verify both copies before launch. On resumption, match the issue by commission ID, title and scope in the current repository. If the reference changed, replace the brief in place with `commission_amend` and verify both copies. Reconcile existing records before retrying.
 
 Specify the outcome, requirements and limits. Give Claude latitude over implementation and keep testing and expense proportionate. Leave the choice of workers, models and reasoning effort to the lead under [ENGINEERING.md §2](../ENGINEERING.md#2-how-to-work-here). Add no approval checkpoints, cost estimates or spending limits.
 
-Keep task details in the commission. Use the launch format below in one copyable block. For short tasks omit only the final command.
+Keep task details in the commission. Give only the authority Will granted. If Actions are excluded, replace the landing and deployment sentence with instructions to check locally or on the server and stop on an ordinary branch. Use the launch format below in one copyable block. For short tasks omit only the final command.
 
 ```text
 Commission: CE-nn

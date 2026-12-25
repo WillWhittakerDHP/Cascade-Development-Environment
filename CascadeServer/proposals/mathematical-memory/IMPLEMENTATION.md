@@ -1,6 +1,6 @@
 # Cascade engineering plan
 
-CE-41 through CE-44 can investigate and make changes in parallel while CE-40 finishes. Each commission checks its own assumptions against the live environment and starts when authorized. Coordinate shared interfaces and callers. If CE-40 is changing the same component, defer only the conflicting change. CE-40 retains the repository transition and disposition of outstanding mathematics.
+CE-41 through CE-44 can investigate and make changes in parallel while CE-40 finishes. Each commission checks its own assumptions against the live environment and starts when authorized. Coordinate shared interfaces and callers. Use fresh clones and server workspaces from the current repositories. Defer only conflicting changes. CE-40 retains recovery and disposition of outstanding mathematics.
 
 | Commission | Outcome | Dependency |
 |---|---|---|
@@ -18,7 +18,7 @@ CE-41 through CE-44 can investigate and make changes in parallel while CE-40 fin
 
 Continue exploratory research throughout, beginning with History. Investigate how observation, attribution and conditional assertion might contribute to Inquiry. Decompose each in turn. Test what Inquiry and Existence jointly supply to Organization and what else Organization requires. Examine inquiries over organizations and their states, transitions, History and Stress. Permit alternative roots, missing members and competing orders. Namespaces, locations and one proof’s dependencies cannot settle ancestry.
 
-Use ordinary mathematical briefs for research, including CE-45, with pinned Lean revisions and isolated trials. Feed B075, compression studies and matcher trials into CE-43 and CE-44. Try improvements as they become available. Develop a general capability before expanding an expensive search when it would materially improve that search.
+Use ordinary mathematical briefs for research, including CE-45, with pinned Lean revisions and isolated trials. Use B075, compression studies and matcher trials in CE-43 and CE-44. When commit identities change, verify source digests, tool versions, build and coverage before reusing evidence. Try improvements as they become available. Develop a general capability before expanding an expensive search when it would materially improve that search.
 
 **Responsibility for composition.** The lead decides which differences, reverse dependencies, apparent repetitions and failed constructions deserve further work. For a consequential objection, pursue the strongest nearby construction and identify what would make it possible. Bound the attempt by its mathematical promise and cost. If work stops, distinguish a defeated claim, an obstacle to one route, a missing instrument and an unanswered question. Apply equal scrutiny to a success that may have assumed its conclusion.
 
@@ -26,13 +26,13 @@ Use ordinary mathematical briefs for research, including CE-45, with pinned Lean
 
 ## CE-41 · Environment names
 
-Check which components survive the transition. Coordinate warranted renames across commands, repositories, connectors, services, workspaces and guidance. Generate the affected callers from the served interfaces and proposed changes. Verify resolution of callers and citations and compare usage by equivalent function across splits or combinations. Leave components being retired alone. Coordinate the mathematical package and module moves with CE-48.
+Check which components survive the transition. Coordinate warranted renames across commands, repositories, connectors, services, workspaces and guidance. Generate the affected callers from the served interfaces and proposed changes. Resolve callers and citations against the current repositories. Check the content behind issue numbers and revision references. Compare usage by equivalent function across splits or combinations. Leave components being retired alone. Coordinate the mathematical package and module moves with CE-48.
 
 ## CE-42 · Operations
 
 Compare runbooks with actual deployments, tools and server state. Where recurring work remains, share callable operations for reconciliation, deployment planning, upstream and pin checks, and candidate evidence. Derive affected callers mechanically. Reuse evidence bound to the revision and tool digests. Bind plans to inputs, reject stale applications and check authority at execution. Return the Migration Assistant’s attention to mathematics affected by change as routine work becomes reliable.
 
-Check that the integration path enforces assessment before integration and refresh afterwards. Measure archive growth during a real end-to-end run and limit retained checkouts per slot to the recent ones needed.
+Check that the landing path assesses the exact candidate against its current base, repeats checks after a base change and refreshes the server after landing. Measure archive growth during a real end-to-end run and limit retained checkouts per slot to the recent ones needed.
 
 Observe repeated steps in CE-43 and CE-44 trials. Where investigators repeatedly assemble the same calls, expose the useful operation through existing interfaces. Candidates include tracing consumers of an open proposition, comparing alternative premises and repeating a weakening experiment. CE-44 owns mathematical behavior and validation. Avoid duplicate implementations and keep CE-42 off the critical path to CE-45.
 
@@ -87,7 +87,7 @@ After review, verify links, digests, protections, registration and session suppo
 
 ## Rules for every commission
 
-- **Authority.** [ENGINEERING.md §5](../../../ENGINEERING.md#5-standing-authority). Approving a commission authorizes its implementation, verified merges and deployment. Will keeps what §5 lists: what Cascade asserts, consequential losses, edition adoption and exceptions, activating the edition arrangements, and new financial commitments. Nothing else waits for him.
+- **Authority.** [ENGINEERING.md §5](../../../ENGINEERING.md#5-standing-authority). Within the authorization given, use the [landing procedure](../../../ENGINEERING.md#landing-a-change) for verified changes and deploy only landed work. Will keeps what §5 lists: what Cascade asserts, consequential losses, edition adoption and exceptions, activating the edition arrangements, and new financial commitments. Nothing else waits for him.
 - **Proportion.** [ENGINEERING.md §2](../../../ENGINEERING.md#2-how-to-work-here): the cost of a precaution matches the realistic risk. Use fixtures and negative controls for each mechanism, and let the real work exercise it. When the question concerns the effectiveness of an investigative method, use the smallest fair comparison that can answer it. Avoid permanent test infrastructure and routine repetitions for that purpose. Reuse builds and evidence. No model calls in infrastructure that organizes, examines or exposes the mathematics.
 - **Results**. Every operation's result keeps apart whether it ran, what it established and what action is warranted under whose authority. Record inputs, revisions, tool digests, coverage and exclusions with the evidence. Bind plans to their inputs and refuse stale applications. A plan grants no authority. Retry only recoverable execution failures. A completed check that finds incompatibility has succeeded.
 
@@ -138,7 +138,7 @@ A route none of them can close is reported as remaining exposure, not covered by
 - Workspaces as `Cascade` checkouts, keeping the present provisioning (the current tree only), and provisioned from the server's refreshed build of `main` so that no workspace rebuilds the mathematics.
 - The activation step that ends the transition gate.
 
-**Timing.** Reconcile CE-40’s closing return, B075 and unresolved migrations with the actual repositories, integration path and workspace source. Keep the full candidate pass for edition preparation. Advance independent machinery after CE-40 if incompatible builds or separate trees obstruct necessary work and an isolated candidate cannot resolve it. Keep the package move, module prefix and verified σ migration together. Retain the transition gate until activation.
+**Timing.** Reconcile CE-40’s closing return, B075 and unresolved migrations against the current repositories and workspace source. Match the adopted release in VERSIONS.json to the source tree and foundation plan before applying σ. Keep the full candidate pass for edition preparation. Advance independent machinery after CE-40 if incompatible builds or separate trees obstruct necessary work and an isolated candidate cannot resolve it. Keep the package move, module prefix and verified σ migration together. Retain the transition gate until activation.
 
 ### CE-48.2 · Discovery and consolidation for every edition
 
@@ -251,14 +251,14 @@ While anything is unresolved, no number is calculated. The report gives the lowe
 
 Changes to the mathematics are assessed whatever kind of commission made them, by two observers. In CascadeDev both run now, and after the unifying edition they run in `Cascade`.
 
-- **Before integration**, a required check on every change into `main`. It runs the engine on head against merge-base and attaches the comparison record.
+- **Before integration**, a required check on every change into `main`. Compare the exact proposed commit with the main revision it would advance. Recompute on a changed base and bind the comparison record to both inputs.
 - **After integration**, the server's refresh on any of these:
   - an advance of `main`;
   - a change of the adopted edition or foundation build;
   - a Lean or Mathlib change;
   - a change to a generator, extractor or configuration.
 
-  This catches direct pushes, merges in the other repository until the unifying edition, and changes that alter elaboration with no change to mathematical source. It refreshes the comparison against the last edition and publishes the migration evidence to workspaces and dependent facilities.
+  This catches advances in either repository until the unifying edition, and changes that alter elaboration with no change to mathematical source. It refreshes the comparison against the last edition and publishes the migration evidence to workspaces and dependent facilities.
 
 Publishing a workspace to `lab/*` is not integration. Such work is examined at synchronization and on request. An addition, or an M0 or M1 change whose migration is complete inside `main`, produces a comparison record and nothing else.
 

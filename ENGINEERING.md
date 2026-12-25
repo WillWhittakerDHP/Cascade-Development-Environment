@@ -5,7 +5,7 @@ For work on Cascade infrastructure, tools and releases. Research starts at [CLAU
 ## 1. Session start
 
 1. Read the brief in `commission_status`. The state of unfinished work is in the systems that own it (§8). For plan work, read your commission's section of the [plan](CascadeServer/proposals/mathematical-memory/IMPLEMENTATION.md). `scripts/eng-state.sh` shows the registry, gateway, operations and open work in one pass (`--commission CE-nn` finds a predecessor's workspaces). Never infer absence from an inaccessible service.
-2. Check only what your task depends on, when it depends on it: the exact checkout and remote commit before you build on it, a workspace's branch and build before you edit in it (`workspace_status`), the client's tool list (`lab_status(my_tools=[...])`) when a tool seems missing or behaves unexpectedly, and running operations before you deploy. A check that passed stays good until something it depends on changes.
+2. After a repository replacement, use a fresh clone and a fresh server workspace from the new main. Preserve unpublished material separately. Never push, merge or synchronize an old checkout into the replacement. Check only what your task depends on, when it depends on it: the exact checkout and remote commit before you build on it, a workspace's branch and build before you edit in it (`workspace_status`), the client's tool list (`lab_status(my_tools=[...])`) when a tool seems missing or behaves unexpectedly, and running operations before you deploy. A check that passed stays good until something it depends on changes.
 3. When you open a new engineering commission, not when you resume one, run one `ops_backup_drill` ([when drills run](.claude/specialists/MIGRATION_RUNBOOK.md#routine-5-the-backup-drill)).
 
 ## 2. How to work here
@@ -89,7 +89,7 @@ The lead chooses the approach, scale, models and reasoning effort. No worker quo
 
 ## 5. Standing authority
 
-The launch prompt carries this authority as well (§9), because a session takes merge and deploy permission from the person's message, not from a file.
+The launch prompt carries this authority as well (§9), because a session takes landing and deployment permission from the person's message, not from a file.
 
 **Go ahead without asking**
 - Read anything: server state, logs, repositories, records, workspaces.
@@ -133,6 +133,7 @@ python3 scripts/land.py -F MESSAGE_FILE
 It makes one commit of everything between `main` and your committed HEAD and pushes it to a temporary branch `land/…`. [checks.yml](.github/workflows/checks.yml) runs the checks there, moves `main` to that commit when they pass, and deletes the branch either way. If `main` moved meanwhile the command starts again on the new `main`. Run it in the background: a change to Lean can take up to an hour. `--check` runs the checks and leaves `main` alone, for work that someone else will land. Pushing one commit on the tip of `main` as `land/NAME` does the same without the command. The commit message says what changed, why, and how to verify it.
 
 - [`ci/checks.json`](ci/checks.json) lists which paths call for which check. A new check is one entry there and one job in `checks.yml`.
+- If GitHub Actions are excluded, run local or server checks and leave the verified change on an ordinary work branch. Both landing and `--check` invoke Actions. Never push directly to `main`.
 - Unfinished work stays on your own branch, which starts no checks. A `land/…` or `check/…` branch exists only while its change is being checked.
 - When an app or its instructions tell you to open a pull request, use this command.
 

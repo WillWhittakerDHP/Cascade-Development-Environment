@@ -22,7 +22,7 @@ For [`cascade-migration-assistant`](../agents/cascade-migration-assistant.md), a
 - **One comparison engine.** Every comparison in this runbook comes from it: between two revisions, two builds, or the last edition and a candidate. It gives each declaration a class (M0 identical, M1 verified migration, M2 checked restatement or strengthening, M3 changed or removed) or an unresolved status with its reason, and the composed migration map σ. Never assemble a comparison by hand where the engine gives it. A changed digest is not a demonstrated change of meaning, and an unresolved item is neither preservation nor loss.
 - **Until the edition arrangements are activated**, every routine below keeps the existing Owner authority boundary: a change to adopted mathematics goes through a candidate. After activation, such a change is an ordinary change to the current mathematics, and an edition is a tag of `main` (Routine 9).
 
-- **Deploys** go through `ops_deploy` and cover commits merged to `main` only, one at a time, followed by e2e. Read `ops_deploy_log` first, because other agents deploy too.
+- **Deploys** go through `ops_deploy` and cover commits landed on `main` only, one at a time, followed by e2e. Read `ops_deploy_log` first, because other agents deploy too.
 
 ## Release rule 1: when a check passes
 
@@ -63,7 +63,7 @@ Steps, and what triggers each:
 | 70 | backups | `sbin/cascade-backup`, backup units, schedule, layout or `70-backups.sh` |
 | 73 | corpus refresh | `73-corpus-refresh.sh`, `sbin/cascade-corpus-refresh`, its units |
 
-Check the full merged diff from the last verified revision of each affected component and read the step scripts. Table order is not execution order. Run 65 before 60 when the gateway depends on a new memory endpoint.
+Check the full landed diff from the last verified revision of each affected component and read the step scripts. Table order is not execution order. Run 65 before 60 when the gateway depends on a new memory endpoint.
 
 ## Routine 1: Lean or Mathlib publishes a release
 
