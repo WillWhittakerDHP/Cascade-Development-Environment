@@ -151,7 +151,7 @@ CE-48 builds this into the ordinary preparation of **every candidate**, includin
 
 **Acceptance.** Exercise the normal preparation path twice, including a later edition with an unchanged duplicate pair, a new cross-module equivalent, a genuine distinction and a plausible but unproved generalization. Demonstrate discovery, caller migration, preservation and correct retention. Show that skipping the pass or changing a relevant input invalidates readiness, and that an unchanged rerun introduces no further edits. Verify the checks on the full candidate before Phase C.
 
-**Foundation-dependent families ([#516](https://github.com/WillWhittakerDHP/Cascade-Development-Environment/issues/516)).** Carry the checked `foundation-plan.json` mapping through the edition machinery. Keep the 114 families recorded there visible in residuals until Will opens a suitable foundation candidate. Recompute on that candidate, verify any consolidations and dependent migrations with the comparison, and account for remaining distinctions. Keep [#481](https://github.com/WillWhittakerDHP/Cascade-Development-Environment/pull/481) separate pending that review. No change to adopted mathematics follows from scheduling this work.
+**Foundation-dependent families ([#2](https://github.com/WillWhittakerDHP/Cascade-Development-Environment/issues/2)).** Carry the checked `foundation-plan.json` mapping through the edition machinery. Keep the families that wait on the foundation visible in residuals until a part of the foundation that they need is reopened. Recompute on that revision, verify any consolidations and dependent migrations with the comparison, and account for remaining distinctions. No change to adopted mathematics follows from scheduling this work.
 
 **Three distinct acts**
 
