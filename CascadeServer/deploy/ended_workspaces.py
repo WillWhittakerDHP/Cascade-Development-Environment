@@ -1,14 +1,20 @@
 #!/usr/bin/env python3
 """One time only: the workspaces of finished commissions.
 
-    ended_workspaces.py survey [--to DIR]     as root
+    ended_workspaces.py survey [--to DIR]                      as root
+    ended_workspaces.py list [--and COMMISSION]       as root
 
-Every Lean file in their Git stores, their checkouts, the bundles of commits held for them and the stores of workspaces
+survey: every Lean file in their Git stores, their checkouts, the bundles of commits held for them and the stores of workspaces
 handed on, whose bytes the server's copy of GitHub never held, and in which a declaration bears a name no Lean file there
 bears. Each is copied to DIR with INDEX.json: its workspaces, its paths and those names. Nothing else is written, and
 nothing is deleted.
+
+list: the checkouts, Git stores, records and held commits of every workspace whose commission is stopped or closed, live
+or retired, and of retired ones of COMMISSION; the end-to-end tests' old stores; and the marks of commits that ended
+commissions published. It writes ENDED.json beside DIR, and changes nothing else.
 """
 import argparse
+import calendar
 import collections
 import hashlib
 import json
@@ -18,12 +24,14 @@ import re
 import shutil
 import subprocess
 import tempfile
+import time
 
 ENV = os.environ
 ENV["GIT_NO_LAZY_FETCH"] = "1"
 ROOT = pathlib.Path(ENV.get("CASCADE_ROOT", "/srv/cascade"))
 STATE = pathlib.Path(ENV.get("CASCADE_GW_STATE", ROOT / "state/gateway"))
 REGISTRY = pathlib.Path(ENV.get("CASCADE_COMMISSIONS_ROOT", "/srv/cascade-commissions")) / "repo/commissions"
+MOUNTS = ROOT / "mounts"
 WORK, STORES, HELD = ROOT / "workspaces", STATE / "git", STATE / "held-commits"
 MIRROR = ROOT / "shared/mirror/repo.git"
 HERE = WORK / "cascade-research/repo/scratch/unpublished"          # a workspace of CE-40, which reads them
@@ -76,11 +84,9 @@ def lean_paths(store):
 
 
 def state(commission):
-    try:
-        m = re.search(r"^state: *(\S+)", (REGISTRY / commission / "COMMISSION.md").read_text(), re.M)
-    except OSError:
-        return None
-    return m and m[1]
+    """A commission's state in the registry, or None when the registry has none of that name."""
+    f = REGISTRY / commission / "commission.yaml"
+    return re.search(r"^state: *['\"]?(\w+)", f.read_text(), re.M)[1] if f.is_file() else None
 
 
 def survey(to):
@@ -161,9 +167,64 @@ def survey(to):
                       "files": len(found), "names": len({n for r in found.values() for n in r["new"]}), "too large": len(sizes)}, indent=1))
 
 
+def loads(p):
+    try:
+        return json.loads(p.read_text())
+    except (OSError, ValueError):
+        return {}
+
+
+def when(text):
+    """`2026-12-20T10:11:12.5+00:00` and `20261220T101112Z` as seconds."""
+    d = re.sub(r"\D", "", str(text or ""))[:14]
+    return calendar.timegm(time.strptime(d, "%Y%m%d%H%M%S")) if len(d) == 14 else 0
+
+
+def ended_list(also):
+    if not any(state(f.parent.name) == "open" for f in REGISTRY.glob("*/commission.yaml")):
+        raise SystemExit("no open commission was read in the registry")
+    metas = {f.stem: loads(f) for f in sorted((STATE / "workspaces").glob("*.json"))}
+    past = {a.parent: loads(a) for a in sorted(STATE.glob("handed-on/*/*/workspace.json"))}
+
+    def ended(m):
+        c = m.get("commission")
+        return bool(c) and (state(c) in ("stopped", "closed") or c == also and bool(m.get("retired_at")))
+    go, stay, units = [], collections.Counter(), []
+    for ws, m in metas.items():
+        if ws != m.get("ws", ws) or not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._-]*", ws):
+            raise SystemExit(f"{ws}: its record names another workspace")
+        if not ended(m):
+            stay[f"{'retired' if m.get('retired_at') else 'live'}, commission {m.get('commission') or 'none'}"] += 1; continue
+        if not m.get("retired_at"):
+            units.append(ws); go += [WORK / ws, MOUNTS / ws, MOUNTS / f"{ws}.json"]
+        go += [STORES / f"{ws}.git", HELD / ws, STATE / "workspaces" / f"{ws}.json"]
+    go += [a for a, m in past.items() if ended(m)]
+    of = [(ws, when(m.get("retired_at")), m) for ws, m in metas.items() if m.get("retired_at")]
+    of += [(a.parent.name, when(m.get("retired_at")), m) for a, m in past.items()]
+    of += [(a.parent.parent.name, when(m.get("retired_at")), {"test": True}) for a in STATE.glob("test-history/*/*/workspace.json") for m in (loads(a),)]
+    for d in sorted((WORK / ".retired").glob("*")):
+        name, _, stamp = d.name.removesuffix(".json").rpartition("-")
+        whose = [m for ws, t, m in of if ws == name and abs(t - when(stamp)) < 300]
+        if name.startswith("e2e-") or whose and all(m.get("test") or ended(m) for m in whose):
+            go.append(d)
+        else:
+            stay["retired checkout of " + ("another commission or none" if whose else "no known workspace")] += 1
+            print(f"stays: {d.name}")
+    go += sorted((STATE / "test-history").glob("*"))
+    go += [f for f in sorted((STATE / "published").glob("*.json")) if ended({**loads(f), "retired_at": "x"})]
+    go = [p for p in dict.fromkeys(go) if p.exists() or p.is_symlink()]
+    busy = [ws for ws in units if any(j.get("workspace") == ws for j in loads(STATE / "jobs-active.json").get("jobs", []))]
+    if HERE.parent.is_dir():
+        of_c = {ws: [m.get("commission"), m.get("commission") and state(m["commission"]), bool(m.get("retired_at"))] for ws, m in metas.items()}
+        (HERE.parent / "ENDED.json").write_text(json.dumps({"workspaces": of_c, "go": [str(p) for p in go]}) + "\n")
+    print(json.dumps({"live ones": len(units), "at work": busy, "places": dict(collections.Counter(str(p.parent) for p in go).most_common(12)),
+                      "stay": stay}, indent=1))
+
+
 if __name__ == "__main__":
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("what", choices=("survey",))
+    ap.add_argument("what", choices=("survey", "list"))
     ap.add_argument("--to", type=pathlib.Path, default=HERE)
+    ap.add_argument("--and", dest="also")
     a = ap.parse_args()
-    survey(a.to)
+    survey(a.to) if a.what == "survey" else ended_list(a.also)
