@@ -1,0 +1,7 @@
+# Cascade 1.0.1 · Lean dependency data
+
+The Atlas loads this public, fixed release index on demand, independently of live memory. Build 1.0.1+lean4.36.0-1657eb89fad5eb75. No card data. To reproduce in a clean CascadeLab workspace copy BuildIndex.lean and pack.py to its root. Run lake env lean W/BuildIndex.lean from the foundation and then python3 pack.py in W. Use the indicated build. Gzip compression may differ by Python or zlib version. Verify the digest before changing the page's pinned asset reference.
+
+The data is gzip-compressed JSON in base64. Module rows give a name and the indices of directly imported in-scope modules. Declaration rows give a name, owning module index, kind, and two arrays of directly referenced declaration indices (type, value). A theorem value is its proof. Uses the gateway’s Lean inspection helpers for generated auxiliary expansion and kind classification. Limited to the 281 modules in the listed namespaces reached by the five imports. Excludes Mathlib, Lean core, audit and experimental work. Two generated congruence names occur in several modules and are disambiguated by module. No recorded references target either name.
+
+Sanity check from the first Architect comparison. In the statement view inspect theorem users of Cascade.Assembly.Amalg (9) and Cascade.Assembly.join (6). Each set has users in Cascade.Assembly, Cascade.Assembly.JoinTree and Form.OpenGlue.
