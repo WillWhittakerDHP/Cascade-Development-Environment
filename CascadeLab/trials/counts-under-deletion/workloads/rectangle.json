@@ -1,0 +1,2 @@
+{"schema": "CASCADELAB-TRIAL-WORKLOAD-1", "note": "the full 2x2 rectangle of examples/sql/halves_delete.json; two deletions of present pairs",
+ "initial": [[0, 0], [0, 1], [1, 0], [1, 1]], "ops": [["delete", 0, 0], ["delete", 0, 1]]}

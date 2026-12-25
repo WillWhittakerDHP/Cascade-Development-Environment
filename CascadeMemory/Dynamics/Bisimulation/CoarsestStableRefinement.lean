@@ -1,0 +1,461 @@
+import Mathlib.Order.Setoid.Partition
+import Mathlib.Logic.Relation
+import Mathlib.Data.Fintype.Pigeonhole
+import Mathlib.Basic.Finite.Prod
+import CascadeMemory.Withdrawal.Ledgers.EntryLedgers
+
+/-!
+# Coarsest stable refinement and bisimilarity
+
+Three notions on a labelled transition system `T` over states `S` with labels
+`L`, relative to an initial partition `p : Setoid S`:
+
+* **Park–Milner bisimulation**: `IsBisim T R` is the back-and-forth condition for an arbitrary relation `R`;
+  `IsBisimWrt T p R` adds `R ⊆ p`; `Bisimilar T p` is the union of all such relations.
+* **Paige–Tarjan stability**: a partition `r` is stable when, for every label `a` and every block `C` of `r`, related
+  states either both or neither have an `a`-successor in `C`.  For a partition this is the back-and-forth condition
+  (`isBisim_iff_blocks`), so a stable partition is a setoid `r` with `IsBisim T r`.  `coarsestStableRefinement T p` is
+  the supremum of the stable partitions below `p`.
+* **The splitting iteration** `approx T p n`: `p`, then repeatedly keep only those pairs whose
+  `a`-successors meet the same blocks of the current partition (`split`, `split_iff_blocks`).
+
+## Results
+
+1. `isBisim_iff_blocks`: for an equivalence relation, the back-and-forth condition is block-form
+   stability.
+2. `isBisim_eqvGen`, `isBisim_sSup`: the equivalence closure of a bisimulation is one; the supremum
+   of stable partitions is stable.
+3. `bisimilar_iff_csr`: for every LTS, with no finiteness hypothesis, bisimilarity relative to
+   `p` is the coarsest stable refinement of `p`; so it is itself a bisimulation (`bisimilar_isBisim`).
+4. `csr_le_approx`, `approx_fixed_eq_csr`: the iteration never drops below the coarsest stable
+   refinement, and if it ever stops changing it has reached it.
+5. `omegaApprox_eq_csr`: for image-finite systems (finitely many `a`-successors of each state for
+   each `a`), on any state space, the intersection of the iterates is the coarsest stable refinement.
+6. `Examples.Counter.omegaApprox_ne_csr`: without image-finiteness the intersection of the iterates can be
+   strictly coarser: two states agree at every finite stage and are not bisimilar.  In this system the state `s` has
+   infinitely many successors (`Examples.Counter.infinitely_branching`).
+7. Deterministic systems (`Deterministic`): the coarsest stable refinement of the kernel of the
+   output is the kernel of the behaviour map `beh : S → (List L → O)` (`Deterministic.csr_iff_beh`).
+   `beh` is the unique homomorphism into the functions `List L → O`, with output `φ ↦ φ []` and `a`-transition
+   `φ ↦ fun w => φ (a :: w)` (`Deterministic.beh_unique`).
+-/
+
+namespace Cascade.Dynamics.Bisimulation
+
+universe u v w
+
+/-- A labelled transition system: for each label `a`, a step relation on states. -/
+structure LTS (S : Type u) (L : Type v) where
+  step : L → S → S → Prop
+
+section General
+
+variable {S : Type u} {L : Type v} (T : LTS S L)
+
+/-! ## Bisimulation -/
+
+/-- **Park–Milner bisimulation**: every `a`-step on either side is matched by an `a`-step on the
+other side into related states. `R` is an arbitrary relation. -/
+def IsBisim (R : S → S → Prop) : Prop :=
+  ∀ x y, R x y → ∀ a,
+    (∀ x', T.step a x x' → ∃ y', T.step a y y' ∧ R x' y') ∧
+    (∀ y', T.step a y y' → ∃ x', T.step a x x' ∧ R x' y')
+
+/-- A bisimulation that respects the initial partition `p` (relates only `p`-equivalent states). -/
+def IsBisimWrt (p : Setoid S) (R : S → S → Prop) : Prop :=
+  IsBisim T R ∧ ∀ x y, R x y → p x y
+
+/-- **Bisimilarity relative to `p`**: related by some bisimulation that respects `p`. -/
+def Bisimilar (p : Setoid S) (x y : S) : Prop :=
+  ∃ R, IsBisimWrt T p R ∧ R x y
+
+theorem isBisim_eqvGen {R : S → S → Prop} (h : IsBisim T R) : IsBisim T (Relation.EqvGen R) := by
+  intro x y hxy
+  induction hxy with
+  | rel x y hr =>
+    intro a
+    refine ⟨fun x' hx => ?_, fun y' hy => ?_⟩
+    · obtain ⟨y', hy, hr'⟩ := (h x y hr a).1 x' hx
+      exact ⟨y', hy, Relation.EqvGen.rel _ _ hr'⟩
+    · obtain ⟨x', hx, hr'⟩ := (h x y hr a).2 y' hy
+      exact ⟨x', hx, Relation.EqvGen.rel _ _ hr'⟩
+  | refl x =>
+    intro a
+    exact ⟨fun x' hx => ⟨x', hx, Relation.EqvGen.refl _⟩,
+      fun y' hy => ⟨y', hy, Relation.EqvGen.refl _⟩⟩
+  | symm x y _ ih =>
+    intro a
+    refine ⟨fun x' hx => ?_, fun y' hy => ?_⟩
+    · obtain ⟨z, hz, hr⟩ := (ih a).2 x' hx
+      exact ⟨z, hz, Relation.EqvGen.symm _ _ hr⟩
+    · obtain ⟨z, hz, hr⟩ := (ih a).1 y' hy
+      exact ⟨z, hz, Relation.EqvGen.symm _ _ hr⟩
+  | trans x y z _ _ ih1 ih2 =>
+    intro a
+    refine ⟨fun x' hx => ?_, fun z' hz => ?_⟩
+    · obtain ⟨y', hy, h1⟩ := (ih1 a).1 x' hx
+      obtain ⟨z', hz, h2⟩ := (ih2 a).1 y' hy
+      exact ⟨z', hz, Relation.EqvGen.trans _ _ _ h1 h2⟩
+    · obtain ⟨y', hy, h2⟩ := (ih2 a).2 z' hz
+      obtain ⟨x', hx, h1⟩ := (ih1 a).2 y' hy
+      exact ⟨x', hx, Relation.EqvGen.trans _ _ _ h1 h2⟩
+
+/-! ## Paige–Tarjan stability -/
+
+theorem isBisim_iff_blocks (r : Setoid S) :
+    IsBisim T r ↔ ∀ a, ∀ C ∈ r.classes, ∀ x y, r x y →
+      (∃ x' ∈ C, T.step a x x') → ∃ y' ∈ C, T.step a y y' := by
+  constructor
+  · rintro h a C ⟨c, rfl⟩ x y hxy ⟨x', hx'C, hx⟩
+    obtain ⟨y', hy, hr⟩ := (h x y hxy a).1 x' hx
+    exact ⟨y', r.trans' (r.symm' hr) hx'C, hy⟩
+  · intro h x y hxy a
+    refine ⟨fun x' hx => ?_, fun y' hy => ?_⟩
+    · obtain ⟨y', hy', hy⟩ := h a {z | r z x'} ⟨x', rfl⟩ x y hxy ⟨x', r.refl' x', hx⟩
+      exact ⟨y', hy, r.symm' hy'⟩
+    · obtain ⟨x', hx', hx⟩ := h a {z | r z y'} ⟨y', rfl⟩ y x (r.symm' hxy) ⟨y', r.refl' y', hy⟩
+      exact ⟨x', hx, hx'⟩
+
+/-- **The coarsest stable refinement** of `p`: the supremum of the stable partitions below `p`. -/
+def coarsestStableRefinement (p : Setoid S) : Setoid S :=
+  sSup {r | r ≤ p ∧ IsBisim T r}
+
+theorem isBisim_sSup (X : Set (Setoid S)) (hX : ∀ r ∈ X, IsBisim T r) :
+    IsBisim T (sSup X : Setoid S) := by
+  rw [Setoid.sSup_eq_eqvGen]
+  apply isBisim_eqvGen
+  rintro x y ⟨r, hr, hxy⟩ a
+  obtain ⟨h1, h2⟩ := hX r hr x y hxy a
+  exact ⟨fun x' hx => (h1 x' hx).imp fun y' ⟨hy, hr'⟩ => ⟨hy, r, hr, hr'⟩,
+    fun y' hy => (h2 y' hy).imp fun x' ⟨hx, hr'⟩ => ⟨hx, r, hr, hr'⟩⟩
+
+theorem csr_le (p : Setoid S) : coarsestStableRefinement T p ≤ p :=
+  sSup_le fun _ hr => hr.1
+
+theorem csr_isBisim (p : Setoid S) : IsBisim T (coarsestStableRefinement T p) :=
+  isBisim_sSup T _ fun _ hr => hr.2
+
+theorem le_csr {p r : Setoid S} (hle : r ≤ p) (hs : IsBisim T r) :
+    r ≤ coarsestStableRefinement T p :=
+  le_sSup ⟨hle, hs⟩
+
+theorem bisimilar_iff_csr (p : Setoid S) (x y : S) :
+    Bisimilar T p x y ↔ coarsestStableRefinement T p x y := by
+  constructor
+  · rintro ⟨R, ⟨hb, hp⟩, hxy⟩
+    have hle : Relation.EqvGen.setoid R ≤ p := by
+      intro a b hab
+      induction hab with
+      | rel a b h => exact hp a b h
+      | refl a => exact p.refl' a
+      | symm a b _ ih => exact p.symm' ih
+      | trans a b c _ _ ih1 ih2 => exact p.trans' ih1 ih2
+    have hs : IsBisim T (Relation.EqvGen.setoid R) := isBisim_eqvGen T hb
+    exact le_csr T hle hs (Relation.EqvGen.rel _ _ hxy)
+  · intro h
+    exact ⟨coarsestStableRefinement T p,
+      ⟨csr_isBisim T p, fun a b hab => csr_le T p hab⟩, h⟩
+
+theorem bisimilar_isBisim (p : Setoid S) : IsBisim T (Bisimilar T p) := by
+  rw [funext₂ fun x y => propext (bisimilar_iff_csr T p x y)]; exact csr_isBisim T p
+
+/-! ## The splitting iteration -/
+
+/-- The relation kept by one splitting round. -/
+def SplitRel (r : Setoid S) (x y : S) : Prop :=
+  r x y ∧ ∀ a,
+    (∀ x', T.step a x x' → ∃ y', T.step a y y' ∧ r x' y') ∧
+    (∀ y', T.step a y y' → ∃ x', T.step a x x' ∧ r x' y')
+
+/-- One splitting round: keep the pairs of `r` whose `a`-successors can be matched, in both
+directions, by `a`-successors in the same block of `r`. -/
+def split (r : Setoid S) : Setoid S where
+  r := SplitRel T r
+  iseqv := by
+    refine ⟨fun x => ⟨r.refl' x, fun a => ⟨fun x' hx => ⟨x', hx, r.refl' x'⟩,
+      fun y' hy => ⟨y', hy, r.refl' y'⟩⟩⟩, ?_, ?_⟩
+    · rintro x y ⟨hxy, h⟩
+      refine ⟨r.symm' hxy, fun a => ⟨fun y' hy => ?_, fun x' hx => ?_⟩⟩
+      · obtain ⟨x', hx, hr⟩ := (h a).2 y' hy
+        exact ⟨x', hx, r.symm' hr⟩
+      · obtain ⟨y', hy, hr⟩ := (h a).1 x' hx
+        exact ⟨y', hy, r.symm' hr⟩
+    · rintro x y z ⟨hxy, h1⟩ ⟨hyz, h2⟩
+      refine ⟨r.trans' hxy hyz, fun a => ⟨fun x' hx => ?_, fun z' hz => ?_⟩⟩
+      · obtain ⟨y', hy, hr1⟩ := (h1 a).1 x' hx
+        obtain ⟨z', hz, hr2⟩ := (h2 a).1 y' hy
+        exact ⟨z', hz, r.trans' hr1 hr2⟩
+      · obtain ⟨y', hy, hr2⟩ := (h2 a).2 z' hz
+        obtain ⟨x', hx, hr1⟩ := (h1 a).2 y' hy
+        exact ⟨x', hx, r.trans' hr1 hr2⟩
+
+theorem split_apply (r : Setoid S) (x y : S) : split T r x y ↔ SplitRel T r x y := Iff.rfl
+
+theorem split_iff_blocks (r : Setoid S) (x y : S) :
+    split T r x y ↔ r x y ∧ ∀ a, ∀ C ∈ r.classes,
+      ((∃ x' ∈ C, T.step a x x') ↔ (∃ y' ∈ C, T.step a y y')) := by
+  rw [split_apply]
+  constructor
+  · rintro ⟨hxy, h⟩
+    refine ⟨hxy, ?_⟩
+    rintro a C ⟨c, rfl⟩
+    constructor
+    · rintro ⟨x', hx'C, hx⟩
+      obtain ⟨y', hy, hr⟩ := (h a).1 x' hx
+      exact ⟨y', r.trans' (r.symm' hr) hx'C, hy⟩
+    · rintro ⟨y', hy'C, hy⟩
+      obtain ⟨x', hx, hr⟩ := (h a).2 y' hy
+      exact ⟨x', r.trans' hr hy'C, hx⟩
+  · rintro ⟨hxy, h⟩
+    refine ⟨hxy, fun a => ⟨fun x' hx => ?_, fun y' hy => ?_⟩⟩
+    · obtain ⟨y', hy'C, hy⟩ := (h a {z | r z x'} ⟨x', rfl⟩).1 ⟨x', r.refl' x', hx⟩
+      exact ⟨y', hy, r.symm' hy'C⟩
+    · obtain ⟨x', hx'C, hx⟩ := (h a {z | r z y'} ⟨y', rfl⟩).2 ⟨y', r.refl' y', hy⟩
+      exact ⟨x', hx, hx'C⟩
+
+theorem split_le (r : Setoid S) : split T r ≤ r := fun _ _ h => ((split_apply T r _ _).1 h).1
+
+theorem split_eq_iff_isBisim (r : Setoid S) : split T r = r ↔ IsBisim T r := by
+  constructor
+  · intro h x y hxy
+    have hs : split T r x y := by rw [h]; exact hxy
+    rw [split_apply] at hs
+    exact hs.2
+  · intro h
+    apply le_antisymm (split_le T r)
+    intro x y hxy
+    exact (split_apply T r x y).2 ⟨hxy, h x y hxy⟩
+
+theorem split_mono {r s : Setoid S} (h : r ≤ s) : split T r ≤ split T s := by
+  intro x y hxy
+  rw [split_apply] at hxy ⊢
+  obtain ⟨hxy, hst⟩ := hxy
+  refine ⟨h hxy, fun a => ⟨fun x' hx => ?_, fun y' hy => ?_⟩⟩
+  · obtain ⟨y', hy, hr⟩ := (hst a).1 x' hx
+    exact ⟨y', hy, h hr⟩
+  · obtain ⟨x', hx, hr⟩ := (hst a).2 y' hy
+    exact ⟨x', hx, h hr⟩
+
+/-- The iterates: `p`, `split p`, `split (split p)`, … -/
+def approx (p : Setoid S) : ℕ → Setoid S
+  | 0 => p
+  | n + 1 => split T (approx p n)
+
+@[simp] theorem approx_zero (p : Setoid S) : approx T p 0 = p := rfl
+@[simp] theorem approx_succ (p : Setoid S) (n : ℕ) :
+    approx T p (n + 1) = split T (approx T p n) := rfl
+
+theorem approx_succ_le (p : Setoid S) (n : ℕ) : approx T p (n + 1) ≤ approx T p n :=
+  split_le T _
+
+theorem approx_antitone (p : Setoid S) : Antitone (approx T p) :=
+  antitone_nat_of_succ_le (approx_succ_le T p)
+
+theorem isBisim_le_split {r s : Setoid S} (hs : IsBisim T s) (h : s ≤ r) : s ≤ split T r := by
+  rw [← (split_eq_iff_isBisim T s).2 hs]
+  exact split_mono T h
+
+theorem csr_le_approx (p : Setoid S) (n : ℕ) : coarsestStableRefinement T p ≤ approx T p n := by
+  induction n with
+  | zero => exact csr_le T p
+  | succ n ih => exact isBisim_le_split T (csr_isBisim T p) ih
+
+theorem approx_fixed_eq_csr (p : Setoid S) (n : ℕ) (h : approx T p (n + 1) = approx T p n) :
+    approx T p n = coarsestStableRefinement T p := by
+  apply le_antisymm _ (csr_le_approx T p n)
+  exact le_csr T (approx_antitone T p (Nat.zero_le n)) ((split_eq_iff_isBisim T _).1 h)
+
+/-- **Image-finite**: each state has finitely many `a`-successors for each label `a`. -/
+def ImageFinite : Prop := ∀ a x, Set.Finite {x' | T.step a x x'}
+
+/-- The intersection of all iterates. -/
+def omegaApprox (p : Setoid S) : Setoid S := sInf (Set.range (approx T p))
+
+theorem omegaApprox_iff (p : Setoid S) (x y : S) :
+    omegaApprox T p x y ↔ ∀ n, approx T p n x y := by
+  unfold omegaApprox
+  rw [Setoid.sInf_iff]
+  constructor
+  · intro h n; exact h _ ⟨n, rfl⟩
+  · rintro h _ ⟨n, rfl⟩; exact h n
+
+theorem csr_le_omegaApprox (p : Setoid S) : coarsestStableRefinement T p ≤ omegaApprox T p :=
+  fun _ _ h => (omegaApprox_iff T p _ _).2 fun n => csr_le_approx T p n h
+
+theorem omega_forth (hT : ImageFinite T) (p : Setoid S) {x y : S}
+    (h : ∀ n, approx T p n x y) (a : L) {x' : S} (hx : T.step a x x') :
+    ∃ y', T.step a y y' ∧ ∀ n, approx T p n x' y' := by
+  by_contra hne
+  simp only [not_exists, not_and, not_forall] at hne
+  have hY := hT a y
+  choose! k hk using hne
+  obtain ⟨N, hN⟩ : ∃ N, ∀ y', T.step a y y' → k y' ≤ N :=
+    ⟨hY.toFinset.sup k, fun y' hy' => Finset.le_sup (f := k) (hY.mem_toFinset.2 hy')⟩
+  have hN1 := (split_apply T _ x y).1 (h (N + 1))
+  obtain ⟨y', hy, hr⟩ := (hN1.2 a).1 x' hx
+  exact hk y' hy (approx_antitone T p (hN y' hy) hr)
+
+theorem omegaApprox_eq_csr (hT : ImageFinite T) (p : Setoid S) :
+    omegaApprox T p = coarsestStableRefinement T p := by
+  apply le_antisymm _ (csr_le_omegaApprox T p)
+  apply le_csr T
+  · intro x y h; exact (omegaApprox_iff T p x y).1 h 0
+  · intro x y hxy a
+    rw [omegaApprox_iff] at hxy
+    refine ⟨fun x' hx => ?_, fun y' hy => ?_⟩
+    · obtain ⟨y', hy, h'⟩ := omega_forth T hT p hxy a hx
+      exact ⟨y', hy, (omegaApprox_iff T p _ _).2 h'⟩
+    · have hyx : ∀ n, approx T p n y x := fun n => (approx T p n).symm' (hxy n)
+      obtain ⟨x', hx, h'⟩ := omega_forth T hT p hyx a hy
+      exact ⟨x', hx, (omegaApprox_iff T p _ _).2 fun n => (approx T p n).symm' (h' n)⟩
+
+end General
+
+/-! ## Without image-finiteness: the ω-intersection is too coarse -/
+
+namespace Examples.Counter
+
+/-- States: `s`, `t`, a chain `node n` with exactly `n` steps to deadlock, and a state `inf` with an
+infinite path. -/
+inductive St
+  | s | t | inf
+  | node (n : ℕ)
+
+/-- One label. `s` steps to every `node n`; `t` steps to every `node n` and also to `inf`;
+`node (n+1)` steps to `node n`; `inf` steps to itself. -/
+inductive Step : Unit → St → St → Prop
+  | s_node (n : ℕ) : Step () .s (.node n)
+  | t_node (n : ℕ) : Step () .t (.node n)
+  | t_inf : Step () .t .inf
+  | node_succ (n : ℕ) : Step () (.node (n + 1)) (.node n)
+  | inf_inf : Step () .inf .inf
+
+/-- The counterexample system. -/
+def CT : LTS St Unit := ⟨Step⟩
+
+theorem infinitely_branching : ¬ Set.Finite {x' | CT.step () St.s x'} := by
+  intro h
+  have hinj : Function.Injective St.node := fun a b h => by cases h; rfl
+  apply Set.infinite_range_of_injective hinj
+  apply h.subset
+  rintro _ ⟨n, rfl⟩
+  exact Step.s_node n
+
+theorem node_inf (k : ℕ) : ∀ m, k ≤ m → approx CT ⊤ k (St.node m) St.inf := by
+  induction k with
+  | zero => intro _ _; exact trivial
+  | succ k ih =>
+    intro m hm
+    obtain ⟨m, rfl⟩ : ∃ m', m = m' + 1 := ⟨m - 1, by omega⟩
+    rw [approx_succ, split_apply]
+    refine ⟨ih (m + 1) (by omega), fun a => ⟨fun x' hx => ?_, fun y' hy => ?_⟩⟩
+    · cases hx
+      exact ⟨St.inf, Step.inf_inf, ih m (by omega)⟩
+    · cases hy
+      exact ⟨St.node m, Step.node_succ m, ih m (by omega)⟩
+
+theorem s_t_every_stage (k : ℕ) : approx CT ⊤ k St.s St.t := by
+  induction k with
+  | zero => exact trivial
+  | succ k ih =>
+    rw [approx_succ, split_apply]
+    refine ⟨ih, fun a => ⟨fun x' hx => ?_, fun y' hy => ?_⟩⟩
+    · cases hx with
+      | s_node n => exact ⟨St.node n, Step.t_node n, (approx CT ⊤ k).refl' _⟩
+    · cases hy with
+      | t_node n => exact ⟨St.node n, Step.s_node n, (approx CT ⊤ k).refl' _⟩
+      | t_inf => exact ⟨St.node k, Step.s_node k, node_inf k k le_rfl⟩
+
+theorem not_bisim_node_inf {R : St → St → Prop} (hR : IsBisim CT R) :
+    ∀ n, ¬ R (St.node n) St.inf := by
+  intro n
+  induction n with
+  | zero =>
+    intro h
+    obtain ⟨x', hx, _⟩ := (hR _ _ h ()).2 St.inf Step.inf_inf
+    cases hx
+  | succ n ih =>
+    intro h
+    obtain ⟨x', hx, hr⟩ := (hR _ _ h ()).2 St.inf Step.inf_inf
+    cases hx
+    exact ih hr
+
+theorem s_t_not_bisimilar : ¬ Bisimilar CT ⊤ St.s St.t := by
+  rintro ⟨R, ⟨hR, _⟩, h⟩
+  obtain ⟨x', hx, hr⟩ := (hR _ _ h ()).2 St.inf Step.t_inf
+  cases hx with
+  | s_node n => exact not_bisim_node_inf hR n hr
+
+theorem omegaApprox_ne_csr : omegaApprox CT ⊤ ≠ coarsestStableRefinement CT ⊤ := by
+  intro h
+  have hst : omegaApprox CT ⊤ St.s St.t := (omegaApprox_iff CT ⊤ _ _).2 s_t_every_stage
+  rw [h, ← bisimilar_iff_csr] at hst
+  exact s_t_not_bisimilar hst
+
+end Examples.Counter
+
+/-! ## Deterministic systems (Moore automata) -/
+
+/-- A deterministic system with output: Rutten's deterministic automaton generalized from
+`o : S → 2` to an arbitrary output type `O`. -/
+structure Deterministic (S : Type u) (L : Type v) (O : Type w) where
+  out : S → O
+  next : L → S → S
+
+namespace Deterministic
+
+variable {S : Type u} {L : Type v} {O : Type w} (D : Deterministic S L O)
+
+/-- The deterministic system as an LTS: exactly one `a`-successor, `next a x`. -/
+def toLTS : LTS S L := ⟨fun a x x' => x' = D.next a x⟩
+
+/-- Run a word from a state. -/
+def run (w : List L) (x : S) : S := Withdrawal.Ledgers.EntryLedger.runOps (fun x a => D.next a x) x w
+
+/-- The behaviour of a state: the output after each word. -/
+def beh (x : S) : List L → O := fun w => D.out (D.run w x)
+
+theorem beh_nil (x : S) : D.beh x [] = D.out x := rfl
+theorem beh_cons (x : S) (a : L) (w : List L) : D.beh x (a :: w) = D.beh (D.next a x) w := rfl
+
+theorem beh_unique (h : S → List L → O) (h0 : ∀ x, h x [] = D.out x)
+    (h1 : ∀ x a w, h x (a :: w) = h (D.next a x) w) : h = D.beh := by
+  funext x w
+  induction w generalizing x with
+  | nil => exact h0 x
+  | cons a w ih => rw [h1, ih, beh_cons]
+
+theorem isBisim_iff (R : S → S → Prop) :
+    IsBisim D.toLTS R ↔ ∀ x y, R x y → ∀ a, R (D.next a x) (D.next a y) := by
+  constructor
+  · intro h x y hxy a
+    obtain ⟨y', hy, hr⟩ := (h x y hxy a).1 (D.next a x) rfl
+    change y' = D.next a y at hy
+    rw [hy] at hr
+    exact hr
+  · intro h x y hxy a
+    refine ⟨fun x' hx => ⟨D.next a y, rfl, ?_⟩, fun y' hy => ⟨D.next a x, rfl, ?_⟩⟩
+    · change x' = D.next a x at hx; rw [hx]; exact h x y hxy a
+    · change y' = D.next a y at hy; rw [hy]; exact h x y hxy a
+
+theorem csr_iff_beh (x y : S) :
+    coarsestStableRefinement D.toLTS (Setoid.ker D.out) x y ↔ D.beh x = D.beh y := by
+  constructor
+  · intro h
+    have hb := (D.isBisim_iff _).1 (csr_isBisim D.toLTS (Setoid.ker D.out))
+    funext w
+    induction w generalizing x y with
+    | nil => exact csr_le D.toLTS (Setoid.ker D.out) h
+    | cons a w ih => exact ih _ _ (hb x y h a)
+  · intro h
+    rw [← bisimilar_iff_csr]
+    refine ⟨fun x y => D.beh x = D.beh y, ⟨(D.isBisim_iff _).2 ?_, ?_⟩, h⟩
+    · intro x y hxy a
+      funext w
+      exact congrFun hxy (a :: w)
+    · intro x y hxy
+      exact congrFun hxy []
+
+end Deterministic
+
+end Cascade.Dynamics.Bisimulation

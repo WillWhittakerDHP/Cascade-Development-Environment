@@ -1,0 +1,19 @@
+{
+ "compare": {},
+ "controlled": true,
+ "exit": 0,
+ "expectations": {
+  "failed": [],
+  "met": 1,
+  "unperformed": []
+ },
+ "interpretations": {
+  "padding read as an unknown partner": {
+   "initial": "not_compared"
+  },
+  "unmatched = side values not realized": {
+   "initial": "agree"
+  }
+ },
+ "title": "Unmatched rows of a left join read as side values the family does not realize (under the inside identification)"
+}

@@ -1,0 +1,29 @@
+{
+ "id": "books-i-ii",
+ "title": "Cascade Books I and II: an interactive lesson",
+ "path": "/slides/",
+ "teaches": {
+  "foundation": "1.0.1",
+  "label": "Cascade 1.0.1",
+  "books": {
+   "Book I": "d36e3e5c",
+   "Book II": "cceb9088"
+  }
+ },
+ "engine": [
+  "engine/core.js",
+  "engine/ui.js",
+  "engine/feedback.js",
+  "engine/widgets1.js",
+  "engine/widgets2.js",
+  "engine/widgets3.js"
+ ],
+ "cases": "content/cases.json",
+ "content": [
+  "content/slides_a.js",
+  "content/slides2.js",
+  "content/slides_c.js"
+ ],
+ "styles": "engine/styles.css",
+ "shell": "shell.html"
+}

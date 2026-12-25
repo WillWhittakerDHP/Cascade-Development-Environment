@@ -1,0 +1,23 @@
+name: Commission service
+# The commission registry in throwaway roots, when the service, its deploy step or its tests change: identities and
+# bindings, lifecycle, reviews of declarations, and the commits apply.sh refuses over it.
+on:
+  workflow_call:
+permissions:
+  contents: read
+jobs:
+  test:
+    name: Commission service
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - run: |
+          python3 -I -c "import yaml" 2>/dev/null || sudo apt-get -y -qq install python3-yaml
+          for test in commissions declaration_reviews; do
+            echo "== $test"; python3 -B "CascadeServer/research/${test}_test.py"
+          done
+      - name: What a deploy takes and refuses
+        run: python3 -B CascadeServer/research/deploy_guard_test.py

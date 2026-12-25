@@ -1,0 +1,10 @@
+{"_comment": "N tests/ImplicationRoute.lean first case, re-expressed as a Lab spec: R(0)<->R(1), R(1)->S(2), S(2) impossible; question R(0)? expected determined no.",
+ "arity": {"0": [0], "1": [0]},
+ "const_sort": {"0": 0, "1": 0, "2": 0},
+ "family": {"interval": {"dom": {"0": [0, 1, 2]}, "const": {"0": 0, "1": 1, "2": 2}, "known": {},
+   "open": [[0, [0]], [0, [1]]],
+   "constraints": [["imp", ["rel", 0, [{"c": 0}]], ["rel", 0, [{"c": 1}]]],
+                   ["imp", ["rel", 0, [{"c": 1}]], ["rel", 0, [{"c": 0}]]],
+                   ["imp", ["rel", 0, [{"c": 1}]], ["rel", 1, [{"c": 2}]]]]}},
+ "question": {"presup": "tt", "body": ["rel", 0, [{"c": 0}]]},
+ "allowance": 16}

@@ -1,0 +1,30 @@
+{
+ "head": "4c7aa3f32c5a05eaaf9cba5d69874b0a7c58ff8814848d2e6b1a0d32398ca814",
+ "items": [
+  {
+   "kind": "case_view",
+   "path": "opened/case-SYN-30-428664d52445.json",
+   "sha256": "428664d52445e5a1ecf3174cb69a53f5dc9df3040ed1615ad113aab52390f95c",
+   "present": true
+  },
+  {
+   "kind": "case_view",
+   "path": "opened/case-SYN-3-379820d77b2f.json",
+   "sha256": "379820d77b2f466b684ec46ce55deb6252bc7f82aa02211f2a570841834cdadd",
+   "present": true
+  },
+  {
+   "kind": "case_view",
+   "path": "opened/case-SYN-7-38069fc4137a.json",
+   "sha256": "38069fc4137a319c417eef8faef873ae101d047ad73dec50a90f732649133b7a",
+   "present": true
+  },
+  {
+   "kind": "opened_stage",
+   "path": "opened/old-draw-0001.json",
+   "sha256": "7b844ddf50df4c7d7393b69660e4683abb1dcf263b1ddf413d31774e7e8407ce",
+   "present": true
+  }
+ ],
+ "added_cases": 1
+}

@@ -1,0 +1,19 @@
+{
+ "name": "Rotation read on one coordinate (complex modes, observable)",
+ "A": [
+  [
+   0,
+   1
+  ],
+  [
+   -1,
+   0
+  ]
+ ],
+ "C": [
+  [
+   "1/2",
+   0
+  ]
+ ]
+}

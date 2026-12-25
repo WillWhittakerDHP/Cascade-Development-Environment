@@ -1,0 +1,45 @@
+{
+ "lab": "CascadeLab-1.1.0",
+ "excluded_families": [
+  "syn-family-1",
+  "syn-family-14",
+  "syn-family-15",
+  "syn-family-2",
+  "syn-family-3",
+  "syn-family-4",
+  "syn-family-9"
+ ],
+ "collection_batch_families": [
+  "syn-family-14",
+  "syn-family-2",
+  "syn-family-9"
+ ],
+ "draw_families": [
+  "syn-family-9",
+  "syn-family-2",
+  "syn-family-14"
+ ],
+ "authored": {
+  "id": "SYN-30",
+  "family": "syn-family-15",
+  "kind": "new family",
+  "corrects": null,
+  "original_sha256": "141f0e80847caff819a3a9fbd49316656e490debb7e277f09a729402c164375e",
+  "ledger_seq": 1,
+  "authoring_recorded": 2
+ },
+ "events": [
+  "init_synthetic",
+  "add_case",
+  "open_case",
+  "open_case",
+  "open_case",
+  "note_use",
+  "preregister",
+  "select",
+  "open_batch",
+  "reader_packet",
+  "flag"
+ ],
+ "head": "4c7aa3f32c5a05eaaf9cba5d69874b0a7c58ff8814848d2e6b1a0d32398ca814"
+}

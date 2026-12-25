@@ -1,0 +1,33 @@
+{
+ "schema": "CASCADE-FOUNDATION-PLAN-1",
+ "about": "The adopted foundation's prospective organization (DESIGN \u00a714, transition to one source tree): every mathematical top-level area of Cascade 1.0.1 moves under `Cascade`, so `Form.X` becomes `Cascade.Form.X` and module `Form/X` becomes `Cascade/Form/X`; `Cascade.*` is unchanged. Engineering components (Audit, Main, Docs, BookI/BookII entry points, scripts, tests, controls, clients, bench) are not mathematics and are not planned. A plan, checked against 1.0.1 without editing it (relocate.py plan-check); it grants no authority and changes nothing in the foundation. Integrity's final-name check reads it.",
+ "foundation": {
+  "release": "1.0.1",
+  "repository": "WillWhittakerDHP/Cascade",
+  "commit": "d5e0bc5c51937a254a700db50cb90aa27c42a3db",
+  "build": "1.0.1+lean4.36.0"
+ },
+ "mapping": {
+  "namespaces": {
+   "Form": "Cascade.Form",
+   "Organization": "Cascade.Organization",
+   "Combined": "Cascade.Combined",
+   "Inquiry": "Cascade.Inquiry",
+   "Ops": "Cascade.Ops",
+   "Prep": "Cascade.Prep",
+   "Reduce": "Cascade.Reduce"
+  },
+  "module_prefixes": {
+   "Form": "Cascade.Form",
+   "Organization": "Cascade.Organization",
+   "Combined": "Cascade.Combined",
+   "Inquiry": "Cascade.Inquiry",
+   "Ops": "Cascade.Ops",
+   "Prep": "Cascade.Prep",
+   "Reduce": "Cascade.Reduce"
+  },
+  "declarations": {},
+  "modules": {}
+ },
+ "merges": []
+}

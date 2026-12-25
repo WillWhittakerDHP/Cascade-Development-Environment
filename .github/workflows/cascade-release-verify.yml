@@ -1,0 +1,65 @@
+name: Cascade foundation verification (manual; foundation recompiled + kernel replay)
+on:
+  push:
+    branches: ['verify/canonical/**']   # pushing such a branch runs it (dispatch needs the workflow on the default branch)
+  workflow_dispatch:
+    inputs:
+      note: {description: 'why this verification is run (recorded in the job summary)', required: false}
+      foundation: {description: 'registered foundation (empty = the active release source)', required: false, default: ''}
+permissions:
+  contents: read
+  checks: write             # only to publish the verification summary as a readable check run
+jobs:
+  release:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 240
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with: {persist-credentials: false}
+      - name: Free disk (hosted runner); bubblewrap for lake check's sandbox
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL || true; df -h / | tail -1
+          # `lake check --from-export` (the kernel gate, #220) runs the checker under bwrap, as the paranoid-check workflow does
+          sudo apt-get -qq update && sudo apt-get -qq install -y bubblewrap >/dev/null
+          sudo sysctl -q -w kernel.apparmor_restrict_unprivileged_userns=0 || true
+          bwrap --unshare-all --ro-bind / / true && echo "bwrap: ok"
+      - name: Independent verification (official pinned Lean + Mathlib cache via CascadeRuntime; foundation compiled fresh)
+        env:
+          FOUNDATION: ${{ github.event.inputs.foundation }}
+          NOTE: ${{ github.event.inputs.note }}
+        run: |
+          export CASCADE_HOME="$RUNNER_TEMP/cascade"; . scripts/env.sh
+          echo "note: $NOTE; foundation: ${FOUNDATION:-active release ($(python3 -I -B scripts/foundation.py get id))}" >> "$GITHUB_STEP_SUMMARY"
+          scripts/cascade-verify.sh release ${FOUNDATION:+--foundation "$FOUNDATION"}
+      - name: Show the self-test receipt (the release-tier receipt that makes nchecks current; Owner ruling)
+        if: always()
+        run: |
+          r="$RUNNER_TEMP/cascade/lab-work/receipts/RECEIPT.json"
+          if [ -f "$r" ]; then echo "----- BEGIN CASCADELAB RECEIPT -----"; cat "$r"; echo "----- END CASCADELAB RECEIPT -----"; else echo "no receipt written"; fi
+      - if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: verify-report-release
+          path: |
+            ${{ runner.temp }}/cascade/lab-work/VERIFY_REPORT.json
+            ${{ runner.temp }}/cascade/lab-work/logs/
+            ${{ runner.temp }}/cascade/lab-work/receipts/
+          if-no-files-found: warn
+      - name: Publish the verification summary as a check run (readable without Actions-log access)
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          r="$RUNNER_TEMP/cascade/lab-work/VERIFY_REPORT.json"
+          [ -f "$r" ] || echo '{"tier":"release","ok":false,"steps":[],"note":"no report: the run stopped before verification finished"}' > "$r"
+          python3 -I -B - "$r" > "$RUNNER_TEMP/check.json" <<'PY'
+          import json, sys
+          d = json.load(open(sys.argv[1]))
+          lines = [f"{s['step']}: exit {s['exit']} ({s['secs']} s)" for s in d.get("steps", [])]
+          print(json.dumps({"name": "cascade-verify report (release)", "head_sha": "${{ github.sha }}", "status": "completed",
+                            "conclusion": "success" if d.get("ok") else "failure",
+                            "output": {"title": ("ok" if d.get("ok") else "FAILED") + " — release tier",
+                                       "summary": "\n".join(lines) or d.get("note", ""),
+                                       "text": json.dumps(d, indent=1)[:60000]}}))
+          PY
+          gh api "repos/${{ github.repository }}/check-runs" --method POST --input "$RUNNER_TEMP/check.json" > /dev/null

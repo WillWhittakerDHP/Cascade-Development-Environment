@@ -1,0 +1,16 @@
+{
+ "schema": "CASCADE-CONSOLIDATION-NEGATIVE-CONTROLS-1",
+ "controls": [
+  {
+   "file": "CascadeMemory/Controls/FalseGuard.lean",
+   "reason": "A false guard. The file must fail to compile.",
+   "expected_error": "did not evaluate to `true`"
+  },
+  {
+   "file": "CascadeMemory/Controls/FalseProof.lean",
+   "reason": "A wrong proof. The file must fail to compile.",
+   "expected_error": "is false"
+  }
+ ],
+ "history": []
+}

@@ -1,0 +1,395 @@
+{
+ "schema": "CASCADELAB-SQL-1",
+ "title": "Storing a family of pairs whole or as its two halves: deletion, and what each realization can answer",
+ "universe": {
+  "X": [
+   0,
+   1
+  ],
+  "Y": [
+   0,
+   1
+  ],
+  "I": [
+   0
+  ]
+ },
+ "situation": {
+  "relations": {
+   "G": {
+    "sorts": [
+     "X",
+     "Y"
+    ],
+    "rows": [
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      1
+     ],
+     [
+      1,
+      0
+     ],
+     [
+      1,
+      1
+     ]
+    ]
+   }
+  },
+  "maps": {
+   "iota": {
+    "from": "X",
+    "to": "I",
+    "pairs": [
+     [
+      0,
+      0
+     ],
+     [
+      1,
+      0
+     ]
+    ]
+   },
+   "kappa": {
+    "from": "Y",
+    "to": "I",
+    "pairs": [
+     [
+      0,
+      0
+     ],
+     [
+      1,
+      0
+     ]
+    ]
+   }
+  }
+ },
+ "realizations": {
+  "whole": {
+   "ddl": "CREATE TABLE g(x INTEGER NOT NULL, y INTEGER NOT NULL, PRIMARY KEY (x, y)) STRICT;",
+   "load": [
+    {
+     "table": "g",
+     "from": "G",
+     "columns": [
+      0,
+      1
+     ]
+    }
+   ]
+  },
+  "halves-payload": {
+   "ddl": "CREATE TABLE ins(x INTEGER PRIMARY KEY, i INTEGER NOT NULL) STRICT; CREATE TABLE outs(y INTEGER PRIMARY KEY, i INTEGER NOT NULL) STRICT;",
+   "load": [
+    {
+     "table": "ins",
+     "from": "G",
+     "columns": [
+      0,
+      {
+       "map": "iota",
+       "col": 0
+      }
+     ],
+     "mode": "distinct"
+    },
+    {
+     "table": "outs",
+     "from": "G",
+     "columns": [
+      1,
+      {
+       "map": "kappa",
+       "col": 1
+      }
+     ],
+     "mode": "distinct"
+    }
+   ]
+  },
+  "halves-reread": {
+   "ddl": "CREATE TABLE ins(x INTEGER PRIMARY KEY, i INTEGER NOT NULL) STRICT; CREATE TABLE outs(y INTEGER PRIMARY KEY, i INTEGER NOT NULL) STRICT;",
+   "load": [
+    {
+     "table": "ins",
+     "from": "G",
+     "columns": [
+      0,
+      {
+       "map": "iota",
+       "col": 0
+      }
+     ],
+     "mode": "distinct"
+    },
+    {
+     "table": "outs",
+     "from": "G",
+     "columns": [
+      1,
+      {
+       "map": "kappa",
+       "col": 1
+      }
+     ],
+     "mode": "distinct"
+    }
+   ]
+  },
+  "counted-requested": {
+   "ddl": "CREATE TABLE ins(x INTEGER PRIMARY KEY, i INTEGER NOT NULL, n INTEGER NOT NULL) STRICT; CREATE TABLE outs(y INTEGER PRIMARY KEY, i INTEGER NOT NULL, n INTEGER NOT NULL) STRICT;",
+   "load": [
+    {
+     "table": "ins",
+     "from": "G",
+     "columns": [
+      0,
+      {
+       "map": "iota",
+       "col": 0
+      }
+     ],
+     "mode": "count"
+    },
+    {
+     "table": "outs",
+     "from": "G",
+     "columns": [
+      1,
+      {
+       "map": "kappa",
+       "col": 1
+      }
+     ],
+     "mode": "count"
+    }
+   ]
+  },
+  "counted-delta": {
+   "ddl": "CREATE TABLE ins(x INTEGER PRIMARY KEY, i INTEGER NOT NULL, n INTEGER NOT NULL) STRICT; CREATE TABLE outs(y INTEGER PRIMARY KEY, i INTEGER NOT NULL, n INTEGER NOT NULL) STRICT;",
+   "load": [
+    {
+     "table": "ins",
+     "from": "G",
+     "columns": [
+      0,
+      {
+       "map": "iota",
+       "col": 0
+      }
+     ],
+     "mode": "count"
+    },
+    {
+     "table": "outs",
+     "from": "G",
+     "columns": [
+      1,
+      {
+       "map": "kappa",
+       "col": 1
+      }
+     ],
+     "mode": "count"
+    }
+   ]
+  }
+ },
+ "steps": [
+  {
+   "id": "delete",
+   "for_each": {
+    "pair": [
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      1
+     ],
+     [
+      1,
+      0
+     ],
+     [
+      1,
+      1
+     ]
+    ]
+   },
+   "situation": {
+    "delete": {
+     "G": [
+      {
+       "payload": "pair"
+      }
+     ]
+    }
+   },
+   "supplies": {
+    "removed": {
+     "contains": [
+      "G",
+      {
+       "payload": "pair"
+      }
+     ]
+    }
+   },
+   "realizations": {
+    "whole": {
+     "sql": "DELETE FROM g WHERE x = :pair0 AND y = :pair1;",
+     "receives": "payload"
+    },
+    "halves-payload": {
+     "sql": "DELETE FROM ins WHERE x = :pair0; DELETE FROM outs WHERE y = :pair1;",
+     "receives": "payload"
+    },
+    "halves-reread": {
+     "sql": "DELETE FROM ins; DELETE FROM outs; INSERT INTO ins SELECT DISTINCT c0, 0 FROM source.\"G\" WHERE NOT (c0 = :pair0 AND c1 = :pair1); INSERT INTO outs SELECT DISTINCT c1, 0 FROM source.\"G\" WHERE NOT (c0 = :pair0 AND c1 = :pair1);",
+     "receives": "source"
+    },
+    "counted-requested": {
+     "sql": "UPDATE ins SET n = n - 1 WHERE x = :pair0; DELETE FROM ins WHERE n <= 0; UPDATE outs SET n = n - 1 WHERE y = :pair1; DELETE FROM outs WHERE n <= 0;",
+     "receives": "payload"
+    },
+    "counted-delta": {
+     "sql": "UPDATE ins SET n = n - :removed WHERE x = :pair0; DELETE FROM ins WHERE n <= 0; UPDATE outs SET n = n - :removed WHERE y = :pair1; DELETE FROM outs WHERE n <= 0;",
+     "receives": "payload",
+     "uses": [
+      "removed"
+     ]
+    }
+   }
+  }
+ ],
+ "script": [
+  "delete[0,0]"
+ ],
+ "observations": {
+  "inside": {
+   "sql": {
+    "whole": "SELECT DISTINCT x FROM g",
+    "halves-payload": "SELECT x FROM ins",
+    "halves-reread": "SELECT x FROM ins",
+    "counted-requested": "SELECT x FROM ins WHERE n > 0",
+    "counted-delta": "SELECT x FROM ins WHERE n > 0"
+   }
+  },
+  "counts": {
+   "sql": {
+    "whole": "SELECT x, COUNT(*) FROM g GROUP BY x",
+    "counted-requested": "SELECT x, n FROM ins WHERE n > 0",
+    "counted-delta": "SELECT x, n FROM ins WHERE n > 0"
+   }
+  },
+  "pairs": {
+   "sql": {
+    "whole": "SELECT x, y FROM g",
+    "halves-reread": "SELECT ins.x, outs.y FROM ins JOIN outs ON ins.i = outs.i",
+    "counted-delta": "SELECT ins.x, outs.y FROM ins JOIN outs ON ins.i = outs.i"
+   }
+  }
+ },
+ "compare": {
+  "inside whole~halves-payload": {
+   "observation": "inside",
+   "realizations": [
+    "whole",
+    "halves-payload"
+   ],
+   "structure": "set",
+   "equality": "typed",
+   "expect": {
+    "initial": "agree",
+    "delete[0,0]": "disagree"
+   }
+  },
+  "inside whole~halves-reread": {
+   "observation": "inside",
+   "realizations": [
+    "whole",
+    "halves-reread"
+   ],
+   "structure": "set",
+   "equality": "typed",
+   "expect": "agree"
+  },
+  "pairs whole~halves-reread": {
+   "observation": "pairs",
+   "realizations": [
+    "whole",
+    "halves-reread"
+   ],
+   "structure": "set",
+   "equality": "typed",
+   "expect": {
+    "initial": "agree",
+    "delete[0,0]": "disagree"
+   }
+  },
+  "counts whole~counted-requested": {
+   "observation": "counts",
+   "realizations": [
+    "whole",
+    "counted-requested"
+   ],
+   "structure": "bag",
+   "equality": "typed",
+   "expect": "agree"
+  },
+  "counts whole~counted-delta": {
+   "observation": "counts",
+   "realizations": [
+    "whole",
+    "counted-delta"
+   ],
+   "structure": "bag",
+   "equality": "typed",
+   "expect": "agree"
+  },
+  "pairs whole~counted-delta": {
+   "observation": "pairs",
+   "realizations": [
+    "whole",
+    "counted-delta"
+   ],
+   "structure": "set",
+   "equality": "typed",
+   "expect": {
+    "initial": "agree",
+    "delete[0,0]": "disagree"
+   }
+  }
+ },
+ "explore": {
+  "relations": {
+   "G": {
+    "candidates": "all"
+   }
+  },
+  "alphabet": [
+   "delete"
+  ],
+  "max_len": 2,
+  "targets": {
+   "counts whole~counted-requested": {},
+   "counts whole~counted-delta": {},
+   "inside whole~halves-reread": {},
+   "pairs whole~halves-reread": {
+    "select_initial": [
+     "pairs whole~halves-reread"
+    ]
+   }
+  }
+ }
+}

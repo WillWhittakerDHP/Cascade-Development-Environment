@@ -1,0 +1,6 @@
+{
+  "name": "cascade-lessons-check",
+  "private": true,
+  "description": "Headless run of a built lesson for Lessons/check.py",
+  "dependencies": { "jsdom": "24.1.3" }
+}

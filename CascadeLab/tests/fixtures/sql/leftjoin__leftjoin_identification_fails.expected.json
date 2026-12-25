@@ -1,0 +1,28 @@
+{
+ "compare": {},
+ "controlled": true,
+ "exit": 1,
+ "expectations": {
+  "failed": [
+   {
+    "at": "initial",
+    "expected": "agree",
+    "got": "assumption_failed",
+    "kind": "interpretations",
+    "name": "unmatched = side values not realized"
+   }
+  ],
+  "met": 0,
+  "unperformed": []
+ },
+ "interpretations": {
+  "padding read as an unknown partner": {
+   "initial": "agree"
+  },
+  "unmatched = side values not realized": {
+   "initial": "assumption_failed"
+  }
+ },
+ "observations": null,
+ "title": "Unmatched rows of a left join read as side values the family does not realize (under the inside identification)"
+}

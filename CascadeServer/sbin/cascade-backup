@@ -1,0 +1,651 @@
+#!/usr/bin/env bash
+# cascade-backup — encrypted off-server backups of what GitHub does not already hold, and restore verification.
+#
+#   cascade-backup run       bank snapshot (+ protected artifacts, request journal, packets), unpublished workspace
+#                            work (sources + gateway git dirs, no build caches; retired workspaces' as the kind
+#                            `retired`), gateway state and /etc/cascade,
+#                            the commission registry (its repository as a git bundle, and its request journal: the kind
+#                            `commissions`) and CascadeLibrary (registry records and restricted texts);
+#                            each archive is age-encrypted to every recipient in /etc/cascade/backup-recipients and
+#                            kept here (CASCADE_BACKUP_KEEP per kind, 14); the newest CASCADE_BACKUP_OFFSITE_KEEP (4)
+#                            of each kind, with the ledger head in plain text (HEAD.txt) as the external checkpoint,
+#                            are force-pushed as ONE fresh commit to the private backup repository
+#                            ($CASCADE_BACKUP_REPO). The off-server copy is a current snapshot, not a history: every
+#                            push is the same bounded size, and GitHub's 100 MB file and 2 GiB push limits hold (#238).
+#                            A failed push prints git's error and makes the run exit non-zero.
+#   cascade-backup verify    decrypt the latest bank archive into a scratch directory, validate the snapshot against
+#                            the recorded head and restore it into a throwaway working directory (no service touched)
+#   cascade-backup drill     the restore drill: `verify`, then every other archive kind decrypted and checked the way a
+#                            restore would use it (commissions bundle restored and its recorded HEAD and refs found, library unpacked, lessons
+#                            store integrity-checked, lab tars and bundles read), the off-server copy compared with the
+#                            local one, and each kind's newest archive checked for age (CASCADE_BACKUP_MAXAGE_H, 30);
+#                            writes /var/lib/cascade-backup/DRILL.json and exits 1 on any failure. Touches no service.
+#                            Monthly, by cascade-backup-drill.timer; on demand through ops_backup_drill.
+#   cascade-backup inventory measured storage of every data root, classified by how each part comes back (sealed,
+#                            GitHub, rebuilt by deploy, or NOT covered); /var/lib/cascade-backup/INVENTORY.json. The
+#                            drill runs it and puts it in DRILL.json (CASCADE_BACKUP_INVENTORY=0 skips it).
+#   cascade-backup manifest  read-only fingerprints of every authoritative store (bank files, commission refs,
+#                            library, lessons by content, gateway state, each workspace's refs and uncommitted sources,
+#                            /etc/cascade); MANIFEST.json. Equal at a quiet point on two hosts = the same records. The
+#                            drill embeds its section digests (CASCADE_BACKUP_MANIFEST=0 skips it).
+#
+# Adopted mathematics and published research are NOT copied here: GitHub is their durable home.
+set -euo pipefail
+[ "$(id -u)" = 0 ] || exec sudo "$0" "$@"
+. /etc/cascade/server.env 2>/dev/null || true
+BANK=/srv/cascade-bank; ROOT=/srv/cascade; KEEP=${CASCADE_BACKUP_KEEP:-14}; OKEEP=${CASCADE_BACKUP_OFFSITE_KEEP:-4}
+MAXMB=${CASCADE_BACKUP_MAX_FILE_MB:-95}            # GitHub refuses files over 100 MB
+PARTMB=${CASCADE_BACKUP_PART_MB:-90}                # parts an archive over that size leaves in
+REPO_DIR=/var/lib/cascade-backup/repo; OFF_DIR=/var/lib/cascade-backup/offsite; RCPT=/etc/cascade/backup-recipients; ID=/etc/cascade/secrets/backup-age-key
+AGE=/usr/local/bin/age; [ -x $AGE ] || AGE=age
+IDS=(-i "$ID"); [ -f "$ID-classic" ] && IDS+=(-i "$ID-classic")
+KEY=/etc/cascade/secrets/backup-deploy-key
+MEM=${CASCADE_MEMORY_ROOT:-/srv/cascade-research}; CM=${CASCADE_COMMISSIONS_ROOT:-/srv/cascade-commissions}
+DROP=" ${CASCADE_BACKUP_DROP_KINDS:-} "
+lab() { sudo -u cascade-bank env HOME=$BANK python3 -I -B /opt/cascade/bank-lab/bin/cascadelab "$@"; }
+log() { echo "[cascade-backup] $*"; }
+
+ensure_repo() {
+  # $REPO_DIR is a plain directory of archives (the local store); $OFF_DIR is the Git clone the snapshot is pushed from.
+  install -d -m 700 /var/lib/cascade-backup "$REPO_DIR"
+  [ -n "${CASCADE_BACKUP_REPO:-}" ] || { log "CASCADE_BACKUP_REPO unset: archives kept locally only"; return; }
+  export GIT_SSH_COMMAND="ssh -i $KEY -o IdentitiesOnly=yes -o StrictHostKeyChecking=accept-new -o UserKnownHostsFile=/etc/cascade/secrets/known_hosts"
+  if [ ! -d "$OFF_DIR/.git" ]; then
+    install -d -m 700 "$OFF_DIR"; git -C "$OFF_DIR" init -q -b main; git -C "$OFF_DIR" remote add origin "$CASCADE_BACKUP_REPO"
+  fi
+  git -C "$OFF_DIR" remote set-url origin "$CASCADE_BACKUP_REPO"
+}
+
+latest() { ls -1t "$REPO_DIR/$1"/*.age 2>/dev/null | head -1; }   # newest archive of a kind
+
+split_parts() {  # split_parts FILE DESTDIR → DESTDIR/NAME.partNNN and DESTDIR/NAME.parts (whole-file SHA-256, part count)
+  local f=$1 d=$2 b; b=$(basename "$f")
+  split -d -a 3 -b "${PARTMB}M" "$f" "$d/$b.part" || { log "cannot split $f"; return 1; }
+  { echo "sha256 $(sha256sum "$f" | cut -d' ' -f1)"; echo "bytes $(stat -c %s "$f")"
+    echo "parts $(ls "$d/$b".part[0-9][0-9][0-9] | wc -l)"; } > "$d/$b.parts"
+}
+
+keeps_kinds() {  # the snapshot replaces the remote's whole: refuse one without a kind the remote holds (a host half restored)
+  local ref m kinds k gone=""
+  ref=$(git -C "$OFF_DIR" ls-remote origin refs/heads/main 2>/dev/null | cut -f1) || { log "NOT pushed off-server: the backup repository cannot be read"; return 1; }
+  [ -n "$ref" ] || return 0                                        # nothing there yet
+  if git -C "$OFF_DIR" cat-file -e "$ref^{tree}" 2>/dev/null; then kinds=$(git -C "$OFF_DIR" ls-tree -d --name-only "$ref")
+  else                                                             # another host's snapshot: read its tree, not its archives
+    m=$(mktemp -d); git -C "$m" init -q
+    git -C "$m" fetch -q --depth 1 --filter=blob:none "$CASCADE_BACKUP_REPO" main 2>/dev/null \
+      || { rm -rf "$m"; log "NOT pushed off-server: the snapshot there cannot be read"; return 1; }
+    kinds=$(git -C "$m" ls-tree -d --name-only FETCH_HEAD); rm -rf "$m"
+  fi
+  for k in $kinds; do
+    [ -n "$(latest "$k")" ] || [[ "$DROP" = *" $k "* ]] || gone="$gone $k"; done
+  [ -z "$gone" ] || { log "NOT pushed off-server: the snapshot there holds kinds this host has no archive of:$gone. Restore them first (RECOVERY.md), or name the ones to give up in CASCADE_BACKUP_DROP_KINDS"; return 1; }
+}
+
+offsite() {  # one fresh commit holding the newest $OKEEP archives of each kind + HEAD.txt, force-pushed
+  [ -n "${CASCADE_BACKUP_REPO:-}" ] || return 0
+  local k f n split="" lock
+  exec {lock}>/var/lib/cascade-backup/offsite.lock; flock "$lock"      # one snapshot at a time
+  keeps_kinds || return 1
+  find "$OFF_DIR" -mindepth 1 -maxdepth 1 ! -name .git -exec rm -rf {} +
+  # The newest $OKEEP archives of each kind (hard links: same filesystem, no copy). GitHub refuses a file over 100 MB,
+  # so an archive over $MAXMB MB leaves as numbered parts of at most $PARTMB MB beside a manifest naming the whole
+  # file's SHA-256: NAME.age.part000, NAME.age.part001, … and NAME.age.parts. Joining the parts in order (cat) gives the
+  # archive byte for byte; the drill and owner-recovery-check.sh do exactly that and compare to the manifest.
+  for k in "$REPO_DIR"/*/; do
+    k=$(basename "$k"); install -d -m 700 "$OFF_DIR/$k"; n=0
+    while read -r f; do
+      [ -n "$f" ] || continue
+      if [ "$(stat -c %s "$f")" -gt $((MAXMB * 1024 * 1024)) ]; then
+        split_parts "$f" "$OFF_DIR/$k" || return 1; split="$split $k/$(basename "$f")"
+      else ln "$f" "$OFF_DIR/$k/" 2>/dev/null || cp -p "$f" "$OFF_DIR/$k/"; fi
+      n=$((n + 1)); [ $n -ge "$OKEEP" ] && break
+    done < <(ls -1t "$REPO_DIR/$k"/*.age 2>/dev/null)
+  done
+  [ -f "$REPO_DIR/HEAD.txt" ] && cp -p "$REPO_DIR/HEAD.txt" "$OFF_DIR/"
+  [ -n "$split" ] && log "sent in parts (over ${MAXMB} MB, GitHub's file limit):$split"
+  # A parentless commit of exactly this tree (plumbing: no branch juggling, nothing left half-done by a failed run).
+  git -C "$OFF_DIR" add -A
+  local tree c; tree=$(git -C "$OFF_DIR" write-tree)
+  c=$(git -C "$OFF_DIR" -c user.name="cascade-backup@$(hostname)" -c user.email=cascade-backup@localhost \
+      commit-tree "$tree" -m "backup snapshot $(date -u +%FT%TZ): newest $OKEEP per kind")
+  git -C "$OFF_DIR" update-ref refs/heads/main "$c"; git -C "$OFF_DIR" symbolic-ref HEAD refs/heads/main
+  local err; if err=$(git -C "$OFF_DIR" push -q --force origin main 2>&1); then
+    log "pushed off-server: $(git -C "$OFF_DIR" rev-parse --short HEAD), $(du -sh --exclude=.git "$OFF_DIR" | cut -f1)"
+    git -C "$OFF_DIR" reflog expire --expire=now --all; git -C "$OFF_DIR" gc -q --prune=now
+  else
+    log "NOT pushed off-server: $(printf %s "$err" | tr '\n' ' ' | cut -c1-600)"; return 1
+  fi
+}
+
+seal() {  # seal SRC_DIR NAME → $REPO_DIR/NAME/<stamp>.tar.zst.age
+  local src=$1 name=$2 stamp; stamp=$(date -u +%Y%m%dT%H%M%SZ)
+  [ -s "$RCPT" ] || { log "no recipients in $RCPT"; exit 1; }
+  install -d -m 700 "$REPO_DIR/$name"
+  tar -C "$src" -cf - . | zstd -q -19 | $AGE -R "$RCPT" > "$REPO_DIR/$name/$stamp.tar.zst.age"
+  ls -1t "$REPO_DIR/$name"/*.age | tail -n +$((KEEP + 1)) | xargs -r rm -f
+  echo "$REPO_DIR/$name/$stamp.tar.zst.age"
+}
+
+snap_repo() {  # snap_repo REPO OUT → OUT/records.bundle, OUT/HEAD, OUT/refs, consistent with each other
+  local m; m=$(mktemp -d); rm -f "$2/records.bundle" "$2/HEAD" "$2/refs"
+  # The registry belongs to cascade-research; upload-pack refuses a repository it doesn't own unless told otherwise
+  # (a -c on clone alone does not reach it).
+  if git -c safe.directory='*' clone -q --mirror --no-local --upload-pack="git -c safe.directory='*' upload-pack" \
+       "$1" "$m/m.git" 2>"$m/err" \
+     && git -C "$m/m.git" rev-parse -q --verify 'HEAD^{commit}' > "$2/HEAD" \
+     && git -C "$m/m.git" show-ref > "$2/refs" \
+     && git -C "$m/m.git" bundle create "$2/records.bundle" --all HEAD >/dev/null 2>>"$m/err" \
+     && bundle_holds "$2/records.bundle" "$2/HEAD" "$2/refs" >>"$m/err"; then rm -rf "$m"; return 0; fi
+  log "$1: no consistent bundle: $(tr '\n' ' ' < "$m/err" | cut -c1-400)"; rm -rf "$m"; return 1
+}
+
+bundle_holds() {  # bundle_holds BUNDLE HEADFILE REFSFILE: the bundle carries the recorded HEAD and every recorded ref
+  local heads want miss=""; heads=$(git bundle list-heads "$1" 2>/dev/null) || { echo "bundle unreadable"; return 1; }
+  want=$(cat "$2"); printf '%s\n' "$heads" | grep -q "^$want HEAD$" || miss=" HEAD=${want:0:12}"
+  [ -f "$3" ] && while read -r sha ref; do
+    printf '%s\n' "$heads" | grep -qx "$sha $ref" || miss="$miss $ref=${sha:0:12}"; done < "$3"
+  [ -z "$miss" ] || { echo "bundle lacks:$miss"; return 1; }
+}
+
+restores() {  # restores DIR SCRATCH.git: DIR's bundle comes back whole, at the HEAD and refs recorded beside it
+  local want; want=$(cat "$1/HEAD" 2>/dev/null)
+  git init -q --bare "$2" && git -C "$2" fetch -q "$1/records.bundle" '+refs/*:refs/*' 2>/dev/null \
+    && git -C "$2" fsck --no-dangling --no-progress --connectivity-only >/dev/null 2>&1 \
+    && [ "$(git -C "$2" rev-parse -q --verify "$want^{commit}" 2>/dev/null)" = "$want" ] \
+    && bundle_holds "$1/records.bundle" "$1/HEAD" "$1/refs"      # prints what it lacks
+}
+
+ws_work() {  # ws_work WORKTREE NAME OUT [FILECAP WSCAP]: OUT.bundle (commits not on GitHub), OUT.changed +
+  # OUT-changes.tar (edits). With caps (bytes), a changed file over FILECAP, or every file once the set passes WSCAP,
+  # is not copied but listed in OUT.uncopied ("SIZE PATH"): named, never silently dropped.
+  local w=$1 n=$2 o=$3 fcap=${4:-} wcap=${5:-} gd=$ROOT/state/gateway/git/$2.git base excl G
+  [ -d "$gd" ] || return 0
+  G="git --git-dir=$gd --work-tree=$w/repo -c core.hooksPath=/dev/null -c safe.directory=*"
+  # Commits not on GitHub: exclude the remotes and the commit the workspace started from (always on GitHub;
+  # workspaces made from an exact commit have no remote-tracking refs, and their bundles carried the whole
+  # history, ~32 MB each, until #238).
+  base=$(python3 -I -c 'import json,sys;print(json.load(open(sys.argv[1])).get("head_at_creation") or "")' \
+    "$ROOT/state/gateway/workspaces/$n.json" 2>/dev/null || true)
+  excl=(--remotes); [ -n "$base" ] && $G cat-file -e "$base^{commit}" 2>/dev/null && excl+=("$base")
+  $G bundle create "$o.bundle" --branches --not "${excl[@]}" >/dev/null 2>&1 || true
+  $G status --porcelain=v1 -z --untracked-files=all | tr '\0' '\n' | sed -n 's/^.. //p' | grep -Ev '(^|/)\.lake/' > "$o.changed" || true   # any .lake: release checkouts build in NATIVE/LEAN/.lake
+  if [ -n "$fcap" ] && [ -s "$o.changed" ]; then
+    python3 -I - "$w/repo" "$o" "$fcap" "$wcap" <<'PY'
+import os, sys
+root, o, fcap, wcap = sys.argv[1], sys.argv[2], int(sys.argv[3]), int(sys.argv[4])
+keep, out, tot = [], [], 0
+for f in open(o + ".changed").read().splitlines():
+    p = os.path.join(root, f); z = os.path.getsize(p) if os.path.isfile(p) else 0
+    if z > fcap or tot + z > wcap: out.append(f"{z} {f}")
+    else: keep.append(f); tot += z
+open(o + ".changed", "w").write("".join(k + "\n" for k in keep))
+if out: open(o + ".uncopied", "w").write("".join(x + "\n" for x in out))
+PY
+  fi
+  [ -s "$o.changed" ] && tar -C "$w/repo" --no-recursion -cf "$o-changes.tar" -T "$o.changed" 2>/dev/null || true
+}
+
+run() {
+  ensure_repo; failed=""
+  t=$(mktemp -d); trap 'rm -rf "$t"' EXIT; chmod 700 "$t"
+  if [ -e $BANK/wd/LEDGER.json ]; then
+    s=$(sudo -u cascade-bank mktemp -d)
+    lab bank export $BANK/wd "$s/snapshot.json" --protected-out "$s/protected" >/dev/null
+    head=$(python3 -I -c "import json;print(json.load(open('$s/snapshot.json'))['head'])")
+    kind=$(python3 -I -c "import json;print(json.load(open('$BANK/wd/LEDGER.json')).get('kind'))")
+    install -d "$t/bank"; cp -a "$s/." "$t/bank/"; rm -rf "$s"
+    for d in requests packets inputs; do [ -d $BANK/$d ] && cp -a $BANK/$d "$t/bank/"; done   # inputs: the exact archive a real restore needs
+    seal "$t/bank" bank >/dev/null
+    printf 'ledger_kind %s\nhead %s\nat %s\nhost %s\n' "$kind" "$head" "$(date -u +%FT%TZ)" "$(hostname)" > "$REPO_DIR/HEAD.txt"
+    log "bank head $head ($kind)"
+  fi
+  install -d "$t/lab"
+  # Unpublished work only (GitHub holds the rest): commits not on any remote branch, plus modified/untracked files.
+  for w in $ROOT/workspaces/*/; do
+    [ -d "$w/repo" ] || continue; n=$(basename "$w"); ws_work "$w" "$n" "$t/lab/ws-$n"
+  done
+  # Retired workspaces (moved to workspaces/.retired/NAME-STAMP; their git dir stays at state/gateway/git/NAME.git)
+  # keep their unpublished work on this disk only, so it is sealed too, as its own kind (#386: until then the loop
+  # above, which takes workspaces/*/ only, missed it). A name reused by a live workspace is skipped: its git dir now
+  # belongs to that workspace.
+  install -d "$t/retired"
+  for w in $ROOT/workspaces/.retired/*/; do
+    [ -d "$w/repo" ] || continue; d=$(basename "$w"); n=${d%-[0-9]*T[0-9]*Z}
+    [ -d "$ROOT/workspaces/$n" ] && { echo "$d" >> "$t/retired/skipped-name-reused"; continue; }
+    # Caps: retired engineering workspaces can hold whole build trees as untracked files (three held ~550 MB each,
+    # 12 Dec 2026); those are listed, not copied, so the archive stays under GitHub's file limit.
+    ws_work "$w" "$n" "$t/retired/ws-$d" "$((${CASCADE_BACKUP_RETIRED_FILE_MB:-1} << 20))" "$((${CASCADE_BACKUP_RETIRED_WS_MB:-5} << 20))"
+  done
+  find "$t/retired" -name '*.bundle' -size 0 -delete; find "$t/retired" -name '*.changed' -size 0 -delete
+  r=$(seal "$t/retired" retired)
+  log "retired workspaces: $(ls "$t/retired" | grep -c '\.bundle$') with unpublished commits, $(ls "$t/retired" | grep -c 'changes\.tar$') with changed files, $(ls "$t/retired" | grep -c '\.uncopied$') with files listed but not copied; $(( $(stat -c %s "$r") >> 20 )) MB"
+  # Over the limit, this archive would stop the off-server push of every kind; it is set aside instead (the previous
+  # one stays newest, the drill goes stale on it and says so) and the run fails, loudly.
+  if [ "$(stat -c %s "$r")" -gt $((MAXMB * 1024 * 1024)) ]; then
+    mv "$r" "$r.over-limit"; log "retired: archive over ${MAXMB} MB set aside ($(basename "$r").over-limit); lower CASCADE_BACKUP_RETIRED_*_MB"
+    failed="$failed retired(over ${MAXMB} MB)"
+  fi
+  # Not gateway/test-history: whole repositories of retired end-to-end slots, holding test work only (OPERATIONS.md).
+  # usage (the lab_usage history) and jobs (job logs) are this server's own records too (#386: found unsealed).
+  tar -C $ROOT/state -cf "$t/lab/gateway-state.tar" --exclude=gateway/git --exclude=gateway/test-history gateway usage jobs 2>/dev/null || true
+  tar -C /etc -cf "$t/lab/etc-cascade.tar" cascade
+  seal "$t/lab" lab >/dev/null
+  # The commission registry: one consistent point (#386). The service commits at any moment; the bundle, the recorded HEAD
+  # and the ref list are all read from one mirror clone, whose refs are fixed when it is made, so they cannot disagree.
+  if [ -e "$CM/ACTIVE" ]; then
+    c="$t/commissions"; install -d "$c"
+    snap_repo "$CM/repo" "$c" || { snap_repo "$CM/repo" "$c" || failed="$failed commissions"; }
+    [ ! -d "$MEM/requests" ] || tar -C "$MEM" -cf "$c/requests.tar" requests
+    seal "$c" commissions >/dev/null; log "commissions $(cut -c1-12 "$c/HEAD" 2>/dev/null)"
+  fi
+  # CascadeLibrary: the registry is authoritative here until exported, and restricted texts must never reach a
+  # public repository; both are sealed like everything else.
+  if [ -d /srv/cascade-library/records ]; then
+    install -d "$t/library"; tar -C /srv/cascade-library -cf "$t/library/library.tar" --exclude=./inbox .
+    seal "$t/library" library >/dev/null
+    log "library: $(find /srv/cascade-library/records -name '*.json' | wc -l) records, $(find /srv/cascade-library/restricted -mindepth 1 -maxdepth 1 -name 'SRC-*' | wc -l) texts"
+  fi
+  # Lessons: the site is rebuilt from Git; the invitations and readers' answers are not in Git.
+  if [ -f /srv/cascade-lessons/state/lessons.db ]; then
+    install -d "$t/lessons"
+    python3 -I -c 'import sqlite3,sys; d=sqlite3.connect(sys.argv[2]); sqlite3.connect(sys.argv[1]).backup(d); d.close()' \
+      /srv/cascade-lessons/state/lessons.db "$t/lessons/lessons.db"
+    seal "$t/lessons" lessons >/dev/null
+    log "lessons: readers' store"
+  fi
+  offsite || { log "the local archives are complete; the off-server copy is NOT current"; exit 1; }
+  [ -z "$failed" ] || { log "archives made, but NOT consistent:$failed"; exit 1; }
+}
+
+verify() {
+  f=$(ls -1t "$REPO_DIR"/bank/*.age | head -1); want=$(awk '/^head/{print $2}' "$REPO_DIR/HEAD.txt")
+  s=$(sudo -u cascade-bank mktemp -d); trap 'rm -rf "$s"' EXIT
+  $AGE -d "${IDS[@]}" "$f" | zstd -dq | sudo -u cascade-bank tar -C "$s" -xf -
+  arch=(); z=$(ls "$s"/inputs/*Companion*.zip 2>/dev/null | head -1); [ -n "$z" ] && arch=(--archive "$z")
+  lab bank validate-snapshot "$s/snapshot.json" --trust "$want" --protected "$s/protected" "${arch[@]}" >/dev/null
+  lab bank restore "$s/snapshot.json" "$s/restored" --trust "$want" --protected "$s/protected" "${arch[@]}" >/dev/null
+  got=$(lab bank status "$s/restored" | python3 -I -c "import json,sys;d=json.load(sys.stdin);print(d.get('head') or d.get('chain',{}).get('head',''))")
+  log "verified $(basename "$f"): snapshot validates against recorded head ${want:0:16}…; restored into a scratch reference copy (head ${got:0:16}… = that head + its reference_copy event)"
+}
+
+inventory() {  # measured storage, classified by how each part would come back (#386); writes INVENTORY.json
+  install -d -m 700 /var/lib/cascade-backup
+  timeout "${CASCADE_BACKUP_INVENTORY_S:-2400}" nice -n 19 ionice -c3 python3 -I - "$ROOT" "$BANK" \
+    "${CASCADE_MEMORY_ROOT:-/srv/cascade-research}" /var/lib/cascade-backup/INVENTORY.json "${CASCADE_BACKUP_INVENTORY_DISK:-/}" <<'PY'
+import json, os, re, shutil, subprocess, sys, time
+ROOT, BANK, MEM, OUT, DISK = sys.argv[1:6]
+FCAP = int(os.environ.get("CASCADE_BACKUP_RETIRED_FILE_MB", "1")) << 20; WCAP = int(os.environ.get("CASCADE_BACKUP_RETIRED_WS_MB", "5")) << 20
+t0 = time.time()
+def du(path, *excl):
+    if not os.path.lexists(path): return None
+    a = ["du", "-sxB1", *[f"--exclude={e}" for e in excl], path]
+    o = subprocess.run(a, capture_output=True, text=True).stdout.split()
+    return int(o[0]) if o else None
+def children(path, *excl):
+    if not os.path.isdir(path): return {}
+    return {c: du(os.path.join(path, c), *excl) for c in sorted(os.listdir(path))}
+G = lambda b: None if b is None else round(b / 2**20, 1)   # MiB
+# How each part comes back. sealed: in the encrypted archives (local + off-server); github: pushed to GitHub;
+# rebuild: made again by deploy steps from GitHub and upstream releases; unique: on this disk ONLY.
+cover = {  # data roots: child -> coverage, as `run` takes them
+  BANK: {"wd": "sealed (bank export)", "requests": "sealed", "packets": "sealed", "inputs": "sealed"},
+  MEM: {"requests": "sealed (commissions)"},
+  "/srv/cascade-library": {"inbox": "NOT sealed (inbox)", "*": "sealed"},
+  "/srv/cascade-lessons": {"state": "sealed (lessons.db only)", "builds": "rebuild (step 67)", "site": "rebuild (step 67)"},
+  f"{ROOT}/state": {"gateway": "sealed, except gateway/git (unpublished commits only, as bundles)", "usage": "sealed",
+                    "jobs": "sealed"},
+}
+roots = {}
+for r, cov in cover.items():
+    kids = children(r)
+    roots[r] = {"bytes": du(r), "children": {c: {"mib": G(b), "covered": cov.get(c, cov.get("*", "NOT sealed"))}
+                                              for c, b in kids.items()}}
+CMR = os.environ.get("CASCADE_COMMISSIONS_ROOT", "/srv/cascade-commissions")
+if os.path.isdir(CMR):
+    roots[CMR] = {"bytes": du(CMR), "children": {c: {"mib": G(b), "covered": "sealed (commissions)" if c in ("repo", "ACTIVE") else
+                                                     "not kept (what an open first reading is compared with, until it is recorded)" if c == "held-claims" else "NOT sealed"}
+                                                 for c, b in children(CMR).items()}}
+gw = f"{ROOT}/state/gateway"
+if os.path.isdir(gw):
+    roots[gw] = {"bytes": du(gw), "children": {c: {"mib": G(b), "covered": {"git": "bundles of unpublished commits only",
+                                                "test-history": "NOT sealed (retired test slots)"}.get(c, "sealed")}
+                                                for c, b in children(gw).items()}}
+# Workspaces: sources vs build output (.lake is rebuilt from the pinned foundation), active vs retired.
+W = f"{ROOT}/workspaces"; R = f"{W}/.retired"
+act = [d for d in os.listdir(W) if not d.startswith(".")] if os.path.isdir(W) else []
+ret = sorted(d for d in os.listdir(R) if os.path.isdir(os.path.join(R, d))) if os.path.isdir(R) else []
+ws = {"active": len(act), "retired": len(ret),
+      "active_mib": G((du(W, ".retired") or 0)), "active_without_lake_mib": G(du(W, ".retired", ".lake")),
+      "retired_mib": G(du(R)), "retired_without_lake_mib": G(du(R, ".lake"))}
+# Retired workspaces: how much unpublished work they hold (sealed as the kind `retired` since #386).
+unpub = []
+for d in ret:
+    n = re.sub(r"-\d{8}T\d{6}Z$", "", d); gd = f"{gw}/git/{n}.git"; wt = f"{R}/{d}/repo"
+    if not (os.path.isdir(gd) and os.path.isdir(wt)): continue
+    g = ["git", f"--git-dir={gd}", f"--work-tree={wt}", "-c", "safe.directory=*", "-c", "core.hooksPath=/dev/null"]
+    base = ""
+    try: base = json.load(open(f"{gw}/workspaces/{n}.json")).get("head_at_creation") or ""
+    except Exception: pass
+    ex = ["--remotes"] + ([base] if base and subprocess.run(g + ["cat-file", "-e", base + "^{commit}"], capture_output=True).returncode == 0 else [])
+    c = subprocess.run(g + ["rev-list", "--count", "--branches", "--not", *ex], capture_output=True, text=True).stdout.strip()
+    st = subprocess.run(g + ["status", "--porcelain=v1", "-z", "--untracked-files=all"], capture_output=True, text=True).stdout
+    files = [e[3:] for e in st.split("\0") if len(e) > 3 and not e[3:].startswith(".lake/")]
+    sizes = [os.path.getsize(os.path.join(wt, f)) if os.path.isfile(os.path.join(wt, f)) else 0 for f in files]
+    b = sum(sizes); kept = 0   # what `run` copies under its caps (the rest is listed by size and path)
+    for z in sizes:
+        if z <= FCAP and kept + z <= WCAP: kept += z
+    if (c.isdigit() and int(c)) or files:
+        unpub.append({"ws": d, "commits": int(c) if c.isdigit() else None, "changed_files": len(files), "changed_bytes": b,
+                      "copied_bytes": kept})
+ws["retired_with_unpublished_work"] = len(unpub)
+ws["retired_unpublished_commits"] = sum(u["commits"] or 0 for u in unpub)
+ws["retired_unpublished_changed_bytes"] = sum(u["changed_bytes"] for u in unpub)
+ws["retired_copied_bytes_under_caps"] = sum(u["copied_bytes"] for u in unpub)
+ws["retired_unpublished_examples"] = sorted(unpub, key=lambda u: -(u["changed_bytes"] + 10**6 * (u["commits"] or 0)))[:15]
+# The whole disk, three levels deep (one filesystem), so nothing large goes unnamed.
+o = subprocess.run(["du", "-xB1", "-d3", DISK], capture_output=True, text=True).stdout
+tree = {p: int(b) for b, p in (l.split("\t", 1) for l in o.splitlines() if "\t" in l)}
+depth = lambda p: os.path.relpath(p, DISK).count("/") + 1 if p != DISK else 0
+big = sorted(((p, b) for p, b in tree.items() if b >= 2**30 and depth(p) == 3), key=lambda x: -x[1])
+shared = children(f"{ROOT}/shared")
+rebuild = {"foundations": "rebuild (step 50; a build is re-made from Cascade + Mathlib releases)",
+           "elan": "rebuild (step 40)", "mathlib": "rebuild (step 52)", "mirror": "rebuild (git mirror of GitHub)",
+           "loogle": "rebuild (steps 46-47, corpus refresh)", "corpus": "rebuild (corpus refresh)", "directory": "rebuild (step 55)", "beam": "rebuild (step 45)"}
+total, used, free = shutil.disk_usage(DISK)
+r = {"at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "seconds": round(time.time() - t0),
+     "disk": {"total_mib": G(total), "used_mib": G(used), "free_mib": G(free)},
+     "data_roots": {k: {"mib": G(v["bytes"]), "children": v["children"]} for k, v in roots.items()},
+     "workspaces": ws,
+     "shared": {c: {"mib": G(b), "covered": rebuild.get(c, "NOT classified")} for c, b in shared.items()},
+     "etc_cascade_mib": G(du("/etc/cascade")),
+     "backups": {c: G(b) for c, b in children("/var/lib/cascade-backup").items()},
+     "newest_archive_mib": {k: G(os.path.getsize(max((os.path.join(d, f) for f in os.listdir(d) if f.endswith(".age")), key=os.path.getmtime)))
+                            for k in sorted(os.listdir("/var/lib/cascade-backup/repo")) if os.path.isdir(d := f"/var/lib/cascade-backup/repo/{k}")
+                            and any(f.endswith(".age") for f in os.listdir(d))} if os.path.isdir("/var/lib/cascade-backup/repo") else {},
+     "opt_mib": G(du("/opt")), "home": {c: G(b) for c, b in children("/home").items()}, "root_mib": G(du("/root")),
+     "largest_dirs_depth3": [{"path": p, "mib": G(b)} for p, b in big[:40]],
+     "top_level": {p: G(b) for p, b in sorted(tree.items(), key=lambda x: -x[1]) if depth(p) == 1}}
+json.dump(r, open(OUT, "w"), indent=1); print(json.dumps({"inventory": OUT, "seconds": r["seconds"]}))
+PY
+}
+
+manifest() {  # fingerprints of every authoritative store, read-only (#386). Identical on two hosts = same records.
+  # Taken at a quiet point (gateway and services stopped) before a move and again on the new host, the two must match
+  # section by section; taken live it is informative only (writes move it). Writes MANIFEST.json; the drill embeds it.
+  install -d -m 700 /var/lib/cascade-backup
+  timeout "${CASCADE_BACKUP_MANIFEST_S:-1800}" nice -n 19 ionice -c3 python3 -I - "$ROOT" "$BANK" \
+    "${CASCADE_MEMORY_ROOT:-/srv/cascade-research}" /var/lib/cascade-backup/MANIFEST.json <<'PY'
+import hashlib, json, os, re, sqlite3, subprocess, sys, time
+ROOT, BANK, MEM, OUT = sys.argv[1:5]
+t0 = time.time()
+def tree(path, skip=()):
+    """sha256 over (relative path, mode bits, content sha256) of every regular file and symlink, sorted."""
+    if not os.path.isdir(path): return None
+    h = hashlib.sha256(); n = 0; size = 0
+    for d, ds, fs in os.walk(path):
+        ds[:] = sorted(x for x in ds if os.path.relpath(os.path.join(d, x), path) not in skip)
+        for f in sorted(fs):
+            p = os.path.join(d, f); r = os.path.relpath(p, path)
+            if r in skip: continue
+            if os.path.islink(p): c = b"L" + os.readlink(p).encode()
+            elif os.path.isfile(p):
+                fh = hashlib.sha256()
+                with open(p, "rb") as fo:
+                    for b in iter(lambda: fo.read(1 << 20), b""): fh.update(b)
+                c = fh.digest(); size += os.path.getsize(p)
+            else: continue
+            h.update(r.encode() + b"\0" + c + b"\0"); n += 1
+    return {"sha256": h.hexdigest(), "files": n, "bytes": size}
+def git(gd, *a, wt=None):
+    g = ["git", f"--git-dir={gd}", "-c", "safe.directory=*", "-c", "core.hooksPath=/dev/null"] + ([f"--work-tree={wt}"] if wt else [])
+    return subprocess.run(g + list(a), capture_output=True, text=True).stdout
+m = {"at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "host": os.uname().nodename, "sections": {}}
+S = m["sections"]
+# Case bank: its files, byte for byte (read only; no bank command runs).
+S["bank"] = {d: tree(f"{BANK}/{d}") for d in ("wd", "requests", "packets", "inputs") if os.path.isdir(f"{BANK}/{d}")}
+# The commission registry: every ref, a clean checkout, and its journal.
+CM = os.environ.get("CASCADE_COMMISSIONS_ROOT", "/srv/cascade-commissions")
+if os.path.isdir(f"{CM}/repo/.git"):
+    cg = f"{CM}/repo/.git"; crefs = git(cg, "show-ref")
+    S["commissions"] = {"head": git(cg, "rev-parse", "HEAD").strip(), "refs_sha256": hashlib.sha256(crefs.encode()).hexdigest(),
+                        "clean": git(cg, "status", "--porcelain", wt=f"{CM}/repo") == "",
+                        "commissions": len(git(cg, "ls-tree", "-r", "--name-only", "HEAD", "commissions").split("commission.yaml")) - 1,
+                        "requests": tree(f"{MEM}/requests")}
+# Library: registry and restricted texts.
+S["library"] = {d: tree(f"/srv/cascade-library/{d}") for d in ("records", "restricted", "requests") if os.path.isdir(f"/srv/cascade-library/{d}")}
+# Lessons: the readers' store, by content (a file hash would differ across a consistent copy).
+db = "/srv/cascade-lessons/state/lessons.db"
+if os.path.isfile(db):
+    c = sqlite3.connect(f"file:{db}?mode=ro", uri=True); h = hashlib.sha256()
+    for line in c.iterdump(): h.update(line.encode() + b"\n")
+    S["lessons"] = {"dump_sha256": h.hexdigest(), "tables": {t: c.execute(f'select count(*) from "{t}"').fetchone()[0]
+                    for (t,) in c.execute("select name from sqlite_master where type='table' and name not like 'sqlite_%' order by name")}}
+# Gateway state (tokens, workspace metadata, receipts), without the git dirs, which are fingerprinted per workspace.
+S["gateway_state"] = tree(f"{ROOT}/state/gateway", skip=("git", "test-history", "jobs-active.json"))
+# Workspaces, active and retired: each one's commits (every ref) and its uncommitted sources (.lake excluded).
+ws = {}
+for base, retired in ((f"{ROOT}/workspaces", False), (f"{ROOT}/workspaces/.retired", True)):
+    if not os.path.isdir(base): continue
+    for d in sorted(os.listdir(base)):
+        if d.startswith(".") or not os.path.isdir(f"{base}/{d}/repo"): continue
+        n = re.sub(r"-\d{8}T\d{6}Z$", "", d) if retired else d; gd = f"{ROOT}/state/gateway/git/{n}.git"
+        if not os.path.isdir(gd): ws[("retired/" if retired else "") + d] = {"git": "missing"}; continue
+        st = git(gd, "status", "--porcelain=v1", "-z", "--untracked-files=all", wt=f"{base}/{d}/repo")
+        files = sorted(e[3:] for e in st.split("\0") if len(e) > 3 and not e[3:].startswith(".lake/"))
+        h = hashlib.sha256()
+        for f in files:
+            p = f"{base}/{d}/repo/{f}"
+            h.update(f.encode() + b"\0" + (open(p, "rb").read() if os.path.isfile(p) else b"-") + b"\0")
+        ws[("retired/" if retired else "") + d] = {"refs_sha256": hashlib.sha256(git(gd, "show-ref").encode()).hexdigest(),
+                                                   "changed": len(files), "changed_sha256": h.hexdigest()}
+S["workspaces"] = {"count": len(ws), "sha256": hashlib.sha256(json.dumps(ws, sort_keys=True).encode()).hexdigest(), "each": ws}
+S["etc_cascade"] = tree("/etc/cascade")
+m["digest"] = hashlib.sha256(json.dumps(S, sort_keys=True).encode()).hexdigest()
+m["seconds"] = round(time.time() - t0)
+json.dump(m, open(OUT, "w"), indent=1)
+print(json.dumps({"manifest": OUT, "digest": m["digest"], "seconds": m["seconds"]}))
+PY
+}
+
+drill() {
+  # Each check appends one line "NAME ok|FAIL DETAIL"; DRILL.json is written whatever happens.
+  MAXAGE=${CASCADE_BACKUP_MAXAGE_H:-30}; R=$(mktemp); D=$(mktemp -d); chmod 700 "$D"
+  trap 'rm -rf "$D" "$R"' EXIT
+  note() { printf '%s %s %s\n' "$1" "$2" "${*:3}" >> "$R"; log "$1: $2 ${*:3}"; }
+  open_() { local f; f=$(latest "$1"); [ -n "$f" ] || return 1; install -d -m 700 "$D/$1"
+            $AGE -d "${IDS[@]}" "$f" | zstd -dq | tar -C "$D/$1" -xf - && echo "$f"; }
+  fresh() { local age; age=$(( ($(date +%s) - $(stat -c %Y "$1")) / 3600 ))
+            if [ "$age" -le "$MAXAGE" ]; then echo "${age}h old"; else echo "STALE: ${age}h old, limit ${MAXAGE}h"; return 1; fi; }
+  # done_ NAME FILE DETAIL: ok if the archive is fresh, FAIL (stale) otherwise
+  done_() { local a; if a=$(fresh "$2"); then note "$1" ok "$(basename "$2") $a; $3"; else note "$1" FAIL "$(basename "$2") $a"; fi; }
+
+  ensure_repo
+  # Recovery without this server: archives must also be sealed to the Owner's offline key, or losing the server loses
+  # the means to read its backups. (Decrypting with that key is the Owner's own drill; it never comes to this host.)
+  nr=$(grep -c '^age1' "$RCPT" 2>/dev/null) || true
+  if [ "${nr:-0}" -ge 2 ]; then note recovery ok "sealed to the server's key and the Owner's recovery key"
+  else note recovery FAIL "sealed to the server's key only: add the Owner's age1pq… key to /etc/cascade/owner-recovery-recipients and run step 70"; fi
+  # Off-server: the backup repository's remote holds exactly what is here.
+  # Off-server: the remote holds the last snapshot pushed, and that snapshot holds each kind's newest local archive.
+  if [ -n "${CASCADE_BACKUP_REPO:-}" ]; then
+    if [ -d "$OFF_DIR/.git" ] && git -C "$OFF_DIR" fetch -q origin main 2>/dev/null; then
+      l=$(git -C "$OFF_DIR" rev-parse -q --verify HEAD || true); o=$(git -C "$OFF_DIR" rev-parse origin/main)
+      # Byte for byte (#386): the remote's blob for each kind's newest archive hashes to the local file, so decrypting
+      # the local archive is decrypting what GitHub holds.
+      miss=""; diff=""
+      for k in "$REPO_DIR"/*/; do k=$(basename "$k"); f=$(latest "$k"); [ -n "$f" ] || continue
+        bn=$(basename "$f")
+        if [ "$(stat -c %s "$f")" -gt $((MAXMB * 1024 * 1024)) ]; then   # sent in parts: join them, compare to the file
+          np=$(git -C "$OFF_DIR" show "origin/main:$k/$bn.parts" 2>/dev/null | sed -n 's/^parts //p' || true)   # no manifest: no count
+          case "$np" in ''|*[!0-9]*) np="";; esac
+          if [ -z "$np" ] || [ "$np" -lt 1 ]; then miss="$miss $k/$bn(parts)"
+          else
+            want=$(sha256sum "$f" | cut -d' ' -f1)
+            # the parts must rejoin to the local archive AND the manifest (what the Owner's script trusts) must say so
+            if [ "$(for i in $(seq 0 $((np - 1))); do git -C "$OFF_DIR" cat-file blob "origin/main:$k/$bn.part$(printf %03d "$i")"; done | sha256sum | cut -d' ' -f1)" != "$want" ] \
+               || [ "$(git -C "$OFF_DIR" show "origin/main:$k/$bn.parts" 2>/dev/null | sed -n 's/^sha256 //p')" != "$want" ] \
+               || [ "$(git -C "$OFF_DIR" show "origin/main:$k/$bn.parts" 2>/dev/null | sed -n 's/^bytes //p')" != "$(stat -c %s "$f")" ]; then
+              diff="$diff $k/$bn(parts)"; fi
+          fi
+          continue
+        fi
+        rb=$(git -C "$OFF_DIR" rev-parse -q --verify "origin/main:$k/$bn" 2>/dev/null || true)
+        if [ -z "$rb" ]; then miss="$miss $k/$bn"
+        elif [ "$rb" != "$(git -C "$OFF_DIR" hash-object "$f")" ]; then diff="$diff $k/$bn"; fi; done
+      if [ "$l" != "$o" ]; then note offsite FAIL "remote ${o:0:12} != last pushed ${l:0:12}"
+      elif [ -n "$miss" ]; then note offsite FAIL "remote ${o:0:12} lacks the newest:$miss"
+      elif [ -n "$diff" ]; then note offsite FAIL "remote ${o:0:12} holds different bytes for:$diff"
+      else note offsite ok "remote = last pushed ${o:0:12}, newest of every kind present, byte-identical"; fi
+    else note offsite FAIL "cannot fetch the backup repository"; fi
+  else note offsite FAIL "CASCADE_BACKUP_REPO unset: archives are on this host only"; fi
+
+  # Bank: the existing restore verification (validate against the recorded head, restore into a scratch copy).
+  if [ -e $BANK/wd/LEDGER.json ]; then
+    f=$(latest bank)
+    if [ -z "$f" ]; then note bank FAIL "no archive"
+    elif out=$("$0" verify 2>&1); then done_ bank "$f" "restored: ${out##*verified }"
+    else note bank FAIL "$(printf %s "$out" | tail -2 | tr '\n' ' ')"; fi
+  else note bank ok "no bank on this host"; fi
+
+  # The commission registry: its bundle restores into a complete repository, holds the HEAD and refs recorded beside it,
+  # that HEAD is a commit of the live store, and it is the registry the live service reads.
+  if [ -e "$CM/ACTIVE" ]; then
+    if f=$(open_ commissions); then
+      a="$D/commissions"; want=$(cat "$a/HEAD" 2>/dev/null || true); C=$D/commissions.git
+      if why=$(restores "$a" "$C") && [ "$(git -c safe.directory='*' -C "$CM/repo" cat-file -t "$want" 2>/dev/null)" = commit ]; then
+        if ! git -C "$C" cat-file -e "$want:legacy/former-ids.json" 2>/dev/null; then
+          note commissions FAIL "they restore at ${want:0:12} without legacy/former-ids.json, by which the bank recognizes an earlier use of a case"
+        else done_ commissions "$f" "HEAD ${want:0:12}, $(git -C "$C" ls-tree -r --name-only "$want" | grep -c '/commission\.yaml$' || true) commissions"; fi
+      else note commissions FAIL "$(basename "$f"): the bundle does not restore its recorded HEAD ${want:0:12} into a complete repository, or the live store does not hold it${why:+ ($why)}"; fi
+    else note commissions FAIL "no archive, or it does not decrypt"; fi
+  else note commissions ok "no commissions on this host"; fi
+
+  # Library: the registry and restricted texts unpack, with records inside.
+  if [ -d /srv/cascade-library/records ]; then
+    if f=$(open_ library) && install -d -m 700 "$D/library/x" && tar -C "$D/library/x" -xf "$D/library/library.tar"; then
+      n=$(find "$D/library/x/records" -name '*.json' 2>/dev/null | wc -l)
+      if [ "$n" -gt 0 ]; then done_ library "$f" "$n records"; else note library FAIL "$(basename "$f"): no records inside"; fi
+    else note library FAIL "no archive, or it does not decrypt or unpack"; fi
+  else note library ok "no library on this host"; fi
+
+  # Lessons: the readers' store passes SQLite's integrity check.
+  if [ -f /srv/cascade-lessons/state/lessons.db ]; then
+    ic=""
+    if f=$(open_ lessons) && ic=$(python3 -I -c 'import sqlite3,sys;print(sqlite3.connect(sys.argv[1]).execute("pragma integrity_check").fetchone()[0])' "$D/lessons/lessons.db" 2>&1) && [ "$ic" = ok ]; then
+      done_ lessons "$f" "integrity ok"
+    else note lessons FAIL "no archive, or integrity check: ${ic:-not run}"; fi
+  else note lessons ok "no lessons store on this host"; fi
+
+  # Retired workspaces' unpublished work: every tar and bundle reads back.
+  if [ -d $ROOT/workspaces/.retired ] || [ -n "$(latest retired)" ]; then
+    if f=$(open_ retired); then
+      bad=""; for t in "$D"/retired/*.tar; do [ -e "$t" ] || continue; tar -tf "$t" >/dev/null 2>&1 || bad="$bad $(basename "$t")"; done
+      git init -q "$D/ret-chk" 2>/dev/null
+      for b in "$D"/retired/*.bundle; do [ -s "$b" ] || continue; git -C "$D/ret-chk" bundle list-heads "$b" >/dev/null 2>&1 || bad="$bad $(basename "$b")"; done
+      if [ -z "$bad" ]; then done_ retired "$f" "$(ls "$D"/retired | grep -c '\.bundle$') bundles, $(ls "$D"/retired | grep -c 'changes\.tar$') change sets read back"
+      else note retired FAIL "unreadable:$bad"; fi
+    else note retired FAIL "no archive, or it does not decrypt"; fi
+  else note retired ok "no retired workspaces on this host"; fi
+
+  # Gateway state, /etc/cascade and unpublished workspace work: every tar and bundle reads back.
+  if f=$(open_ lab); then
+    bad=""
+    for t in "$D"/lab/*.tar; do [ -e "$t" ] || continue; tar -tf "$t" >/dev/null 2>&1 || bad="$bad $(basename "$t")"; done
+    git init -q "$D/lab-chk" 2>/dev/null
+    for b in "$D"/lab/*.bundle; do [ -s "$b" ] || continue; git -C "$D/lab-chk" bundle list-heads "$b" >/dev/null 2>&1 || bad="$bad $(basename "$b")"; done
+    [ -f "$D/lab/etc-cascade.tar" ] || bad="$bad etc-cascade.tar(missing)"
+    if [ -z "$bad" ]; then done_ lab "$f" "gateway state, /etc/cascade and workspace work read back"; else note lab FAIL "unreadable:$bad"; fi
+  else note lab FAIL "no archive, or it does not decrypt"; fi
+
+  # Workspaces (#422, #433): every live workspace's unpublished work comes back from the lab archive, by name: each
+  # branch head not on GitHub is in its bundle, and each uncommitted source file (.lake excluded) is in its change set,
+  # byte-identical. Work changed or made since the newest archive is reported, not failed. Per-workspace results go into DRILL.json (`workspaces`).
+  if [ -d "$D/lab" ] && [ -d "$ROOT/workspaces" ]; then
+    la=$(latest lab); la_t=$([ -n "$la" ] && stat -c %Y "$la" || echo 0)
+    if out=$(python3 -I - "$ROOT" "$D/lab" "$la_t" "$D/workspaces.json" <<'PY'
+import calendar, json, os, re, subprocess, sys, tarfile, time
+root, lab, la_t, out = sys.argv[1], sys.argv[2], int(sys.argv[3]), sys.argv[4]
+LAKE = re.compile(r"(^|/)\.lake/")
+def git(gd, wt, *a):
+    return subprocess.run(["git", f"--git-dir={gd}", f"--work-tree={wt}", "-c", "safe.directory=*",
+                           "-c", "core.hooksPath=/dev/null", *a], capture_output=True, text=True)
+each, bad, since, made_since = {}, [], [], []
+heads_n = files_n = 0
+for d in sorted(os.listdir(f"{root}/workspaces")):
+    w, gd = f"{root}/workspaces/{d}/repo", f"{root}/state/gateway/git/{d}.git"
+    if d.startswith(".") or not (os.path.isdir(w) and os.path.isdir(gd)): continue
+    try: m = json.load(open(f"{root}/state/gateway/workspaces/{d}.json"))
+    except (OSError, ValueError): m = {}
+    if m.get("retired_at"): continue
+    try: made = calendar.timegm(time.strptime(m.get("created_at") or "", "%Y-%m-%dT%H:%M:%SZ"))
+    except ValueError: made = 0
+    base = m.get("head_at_creation") or ""
+    excl = ["--remotes"] + ([base] if base and git(gd, w, "cat-file", "-e", base + "^{commit}").returncode == 0 else [])
+    live = {}
+    for line in git(gd, w, "for-each-ref", "--format=%(objectname) %(refname)", "refs/heads").stdout.splitlines():
+        sha, ref = line.split(" ", 1)
+        if git(gd, w, "rev-list", "--count", sha, "--not", *excl).stdout.strip() not in ("", "0"): live[ref] = sha
+    st = git(gd, w, "status", "--porcelain=v1", "-z", "--untracked-files=all").stdout
+    files = [e[3:] for e in st.split("\0") if len(e) > 3 and not LAKE.search(e[3:])]
+    if not live and not files: continue
+    if made > la_t: each[d] = "made since the newest archive"; made_since.append(d); continue
+    b = f"{lab}/ws-{d}.bundle"
+    have = {}
+    if os.path.isfile(b) and os.path.getsize(b):
+        for line in git(gd, w, "bundle", "list-heads", b).stdout.splitlines():
+            sha, ref = line.split(" ", 1); have[ref] = sha
+    listed = set(open(f"{lab}/ws-{d}.changed").read().splitlines()) if os.path.isfile(f"{lab}/ws-{d}.changed") else set()
+    tf = f"{lab}/ws-{d}-changes.tar"
+    tar = tarfile.open(tf) if os.path.isfile(tf) else None
+    members = {i.name.removeprefix("./"): i for i in tar.getmembers()} if tar else {}
+    h_ok = h_new = f_ok = f_new = 0; missing = []
+    for ref, sha in live.items():
+        if have.get(ref) == sha: h_ok += 1
+        elif int(git(gd, w, "log", "-1", "--format=%ct", sha).stdout.strip() or 0) > la_t: h_new += 1
+        else: missing.append(f"{ref.removeprefix('refs/heads/')}@{sha[:12]}")
+    for f in files:
+        p = f"{w}/{f}"
+        if not os.path.lexists(p): f_ok += 1   # a deletion: nothing to restore
+        elif f in members and members[f].isfile() and tar.extractfile(members[f]).read() == open(p, "rb").read(): f_ok += 1
+        elif os.path.getmtime(p) > la_t: f_new += 1
+        else: missing.append(f)
+    heads_n += h_ok; files_n += f_ok
+    r = f"{h_ok} branch head(s), {f_ok} file(s) restored identical"
+    if h_new or f_new: r += f"; {h_new} head(s), {f_new} file(s) changed since"; since.append(d)
+    if missing: r += "; MISSING from the archive: " + " ".join(missing[:5]) + (" …" if len(missing) > 5 else ""); bad.append(f"{d}({len(missing)} missing)")
+    each[d] = r
+json.dump(each, open(out, "w"), indent=1)
+msg = (f"{len(each) - len(made_since)} workspace(s) with unpublished work restored: {heads_n} branch heads, "
+       f"{files_n} files identical" + (f"; changed since the archive: {' '.join(since)}" if since else "")
+       + (f"; made since the newest archive: {' '.join(made_since)}" if made_since else ""))
+print(("FAIL " + " ".join(bad) + "; " + msg) if bad else ("ok " + msg))
+PY
+    ); then note workspaces "${out%% *}" "${out#* }"; else note workspaces FAIL "check did not run: $(printf %s "$out" | tail -1)"; fi
+  fi
+
+  install -d -m 700 /var/lib/cascade-backup
+  # The storage inventory rides along (reported in DRILL.json, through ops_status); it never fails the drill.
+  [ "${CASCADE_BACKUP_INVENTORY:-1}" = 1 ] && { inventory >/dev/null 2>&1 || log "inventory: not measured (exit $?)"; }
+  [ "${CASCADE_BACKUP_MANIFEST:-1}" = 1 ] && { manifest >/dev/null 2>&1 || log "manifest: not taken (exit $?)"; }
+  python3 -I -c '
+import json, os, sys, time
+checks = {}
+for l in open(sys.argv[1]).read().splitlines():
+    n, s, d = (l.split(" ", 2) + ["", ""])[:3]
+    if n: checks[n] = {"ok": s == "ok", "detail": d}
+r = {"at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "host": sys.argv[3],
+     "ok": bool(checks) and all(c["ok"] for c in checks.values()), "checks": checks}
+if os.path.isfile(sys.argv[4]): r["workspaces"] = json.load(open(sys.argv[4]))
+for k in ("inventory", "manifest"):
+    i = f"/var/lib/cascade-backup/{k.upper()}.json"
+    if os.path.exists(i) and time.time() - os.path.getmtime(i) < 3600:
+        try:
+            r[k] = json.load(open(i))
+            if k == "manifest":   # per-workspace lines stay in MANIFEST.json; the section digests come here
+                r[k]["sections"]["workspaces"].pop("each", None)
+        except Exception as e: r[k] = {"error": str(e)}
+open(sys.argv[2], "w").write(json.dumps(r, indent=1) + "\n"); print(json.dumps(r))' "$R" /var/lib/cascade-backup/DRILL.json "$(hostname)" "$D/workspaces.json"
+  if grep -q '^[a-z-]* FAIL ' "$R"; then exit 1; fi
+}
+
+case "${1:-run}" in run) run ;; verify) verify ;; drill) drill ;; inventory) inventory ;; manifest) manifest ;; *) sed -n 2,20p "$0"; exit 2 ;; esac

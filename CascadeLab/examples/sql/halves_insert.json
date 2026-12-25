@@ -1,0 +1,236 @@
+{
+ "schema": "CASCADELAB-SQL-1",
+ "title": "Storing a family of pairs whole or as its two halves: insertion (one-point interface)",
+ "universe": {
+  "X": [
+   0,
+   1
+  ],
+  "Y": [
+   0,
+   1
+  ],
+  "I": [
+   0
+  ]
+ },
+ "situation": {
+  "relations": {
+   "G": {
+    "sorts": [
+     "X",
+     "Y"
+    ],
+    "rows": [
+     [
+      0,
+      0
+     ]
+    ]
+   }
+  },
+  "maps": {
+   "iota": {
+    "from": "X",
+    "to": "I",
+    "pairs": [
+     [
+      0,
+      0
+     ],
+     [
+      1,
+      0
+     ]
+    ]
+   },
+   "kappa": {
+    "from": "Y",
+    "to": "I",
+    "pairs": [
+     [
+      0,
+      0
+     ],
+     [
+      1,
+      0
+     ]
+    ]
+   }
+  }
+ },
+ "realizations": {
+  "whole": {
+   "ddl": "CREATE TABLE g(x INTEGER NOT NULL, y INTEGER NOT NULL, PRIMARY KEY (x, y)) STRICT;",
+   "load": [
+    {
+     "table": "g",
+     "from": "G",
+     "columns": [
+      0,
+      1
+     ]
+    }
+   ]
+  },
+  "halves": {
+   "ddl": "CREATE TABLE ins(x INTEGER PRIMARY KEY, i INTEGER NOT NULL) STRICT; CREATE TABLE outs(y INTEGER PRIMARY KEY, i INTEGER NOT NULL) STRICT;",
+   "load": [
+    {
+     "table": "ins",
+     "from": "G",
+     "columns": [
+      0,
+      {
+       "map": "iota",
+       "col": 0
+      }
+     ],
+     "mode": "distinct"
+    },
+    {
+     "table": "outs",
+     "from": "G",
+     "columns": [
+      1,
+      {
+       "map": "kappa",
+       "col": 1
+      }
+     ],
+     "mode": "distinct"
+    }
+   ]
+  }
+ },
+ "steps": [
+  {
+   "id": "insert",
+   "for_each": {
+    "pair": [
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      1
+     ],
+     [
+      1,
+      0
+     ],
+     [
+      1,
+      1
+     ]
+    ]
+   },
+   "situation": {
+    "insert": {
+     "G": [
+      {
+       "payload": "pair"
+      }
+     ]
+    }
+   },
+   "realizations": {
+    "whole": {
+     "sql": "INSERT OR IGNORE INTO g VALUES (:pair0, :pair1);",
+     "receives": "payload"
+    },
+    "halves": {
+     "sql": "INSERT OR IGNORE INTO ins VALUES (:pair0, 0); INSERT OR IGNORE INTO outs VALUES (:pair1, 0);",
+     "receives": "payload"
+    }
+   }
+  }
+ ],
+ "script": [
+  "insert[1,1]"
+ ],
+ "observations": {
+  "pairs": {
+   "sql": {
+    "whole": "SELECT x, y FROM g",
+    "halves": "SELECT ins.x, outs.y FROM ins JOIN outs ON ins.i = outs.i"
+   }
+  }
+ },
+ "compare": {
+  "pairs whole~halves": {
+   "observation": "pairs",
+   "realizations": [
+    "whole",
+    "halves"
+   ],
+   "structure": "set",
+   "equality": "typed",
+   "expect": {
+    "initial": "agree",
+    "insert[1,1]": "disagree"
+   }
+  }
+ },
+ "interpretations": {
+  "halves read as the family": {
+   "observation": "pairs",
+   "realization": "halves",
+   "decode": {
+    "columns": [
+     0,
+     1
+    ],
+    "as": "set"
+   },
+   "reference": {
+    "ra": [
+     "rel",
+     "G"
+    ]
+   },
+   "expect": {
+    "initial": "agree",
+    "insert[1,1]": "disagree"
+   }
+  },
+  "whole read as the family": {
+   "observation": "pairs",
+   "realization": "whole",
+   "decode": {
+    "columns": [
+     0,
+     1
+    ],
+    "as": "set"
+   },
+   "reference": {
+    "ra": [
+     "rel",
+     "G"
+    ]
+   },
+   "expect": "agree"
+  }
+ },
+ "explore": {
+  "relations": {
+   "G": {
+    "candidates": "all"
+   }
+  },
+  "alphabet": [
+   "insert"
+  ],
+  "max_len": 1,
+  "targets": {
+   "pairs whole~halves": {
+    "select_initial": [
+     "pairs whole~halves"
+    ]
+   }
+  }
+ }
+}

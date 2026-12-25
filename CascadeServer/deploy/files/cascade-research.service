@@ -1,0 +1,31 @@
+[Unit]
+Description=Cascade commissions and reviews (Unix socket only)
+
+[Service]
+User=cascade-research
+Group=cascade-researchclient
+EnvironmentFile=/etc/cascade/research.env
+Environment=PYTHONDONTWRITEBYTECODE=1
+RuntimeDirectory=cascade-research
+RuntimeDirectoryMode=0750
+ExecStart=/usr/bin/python3 -I -B /opt/cascade/research/cascade_research_service.py
+Restart=always
+RestartSec=3
+UMask=0077
+ProtectSystem=strict
+ReadWritePaths=/srv/cascade-research -/srv/cascade-commissions
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+NoNewPrivileges=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+PrivateNetwork=yes
+RestrictAddressFamilies=AF_UNIX
+CapabilityBoundingSet=
+SystemCallFilter=@system-service
+MemoryMax=512M
+
+[Install]
+WantedBy=multi-user.target

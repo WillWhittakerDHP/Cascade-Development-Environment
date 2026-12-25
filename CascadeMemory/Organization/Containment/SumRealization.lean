@@ -1,0 +1,81 @@
+import CascadeMemory.Organization.Containment.Union
+import CascadeMemory.Organization.Containment.PairLaw
+
+/-!
+# Sums of realizations, and where the pair law blocks them
+
+The sum of two realizations over the same names puts their carriers side by side
+(`sumRep F₁ F₂ g = inl '' F₁ g ∪ inr '' F₂ g`). A union inclusion holds in the sum iff it holds in both
+(`sumRep_subset_iff`); the sum of faithful realizations is faithful (`sum_faithful`). So, over all
+faithful realizations, accepted inclusions and finitely many negated ones (at least one) are jointly realizable iff
+each negation is realizable with the accepted ones (`joint_negations_iff_of_sum_closed`, `SumClosedClasses.lean`).
+
+The sum identifies same-named wholes across the two carriers, so it can create a joint witness: two
+distinct wholes each sharing one member in each summand share two members in the sum
+(`sum_breaks_pairLaw`). Under the pair-identity law the family of realizations is not closed under sums.
+-/
+
+universe u
+
+namespace Cascade.Organization.Containment
+
+variable {G : Type u} [Preorder G]
+
+/-- Side-by-side sum of two realizations over the same names. -/
+def sumRep {U₁ U₂ : Type u} (F₁ : G → Set U₁) (F₂ : G → Set U₂) (g : G) : Set (U₁ ⊕ U₂) :=
+  Sum.inl '' F₁ g ∪ Sum.inr '' F₂ g
+
+theorem mem_sumRep_inl {U₁ U₂ : Type u} {F₁ : G → Set U₁} {F₂ : G → Set U₂} {g : G} {x : U₁} :
+    Sum.inl x ∈ sumRep F₁ F₂ g ↔ x ∈ F₁ g := by
+  simp [sumRep]
+
+theorem mem_sumRep_inr {U₁ U₂ : Type u} {F₁ : G → Set U₁} {F₂ : G → Set U₂} {g : G} {y : U₂} :
+    Sum.inr y ∈ sumRep F₁ F₂ g ↔ y ∈ F₂ g := by
+  simp [sumRep]
+
+theorem sumRep_subset_iff {U₁ U₂ : Type u} (F₁ : G → Set U₁) (F₂ : G → Set U₂) (A B : Set G) :
+    unionF (sumRep F₁ F₂) A ⊆ unionF (sumRep F₁ F₂) B ↔
+      unionF F₁ A ⊆ unionF F₁ B ∧ unionF F₂ A ⊆ unionF F₂ B := by
+  constructor
+  · intro h
+    refine ⟨fun x hx => ?_, fun y hy => ?_⟩
+    · obtain ⟨g, hg, hxg⟩ := mem_unionF.1 hx
+      obtain ⟨r, hr, hxr⟩ := mem_unionF.1 (h (mem_unionF.2 ⟨g, hg, mem_sumRep_inl.2 hxg⟩))
+      exact mem_unionF.2 ⟨r, hr, mem_sumRep_inl.1 hxr⟩
+    · obtain ⟨g, hg, hyg⟩ := mem_unionF.1 hy
+      obtain ⟨r, hr, hyr⟩ := mem_unionF.1 (h (mem_unionF.2 ⟨g, hg, mem_sumRep_inr.2 hyg⟩))
+      exact mem_unionF.2 ⟨r, hr, mem_sumRep_inr.1 hyr⟩
+  · rintro ⟨h₁, h₂⟩ z hz
+    obtain ⟨g, hg, hzg⟩ := mem_unionF.1 hz
+    cases z with
+    | inl x =>
+      obtain ⟨r, hr, hxr⟩ := mem_unionF.1 (h₁ (mem_unionF.2 ⟨g, hg, mem_sumRep_inl.1 hzg⟩))
+      exact mem_unionF.2 ⟨r, hr, mem_sumRep_inl.2 hxr⟩
+    | inr y =>
+      obtain ⟨r, hr, hyr⟩ := mem_unionF.1 (h₂ (mem_unionF.2 ⟨g, hg, mem_sumRep_inr.1 hzg⟩))
+      exact mem_unionF.2 ⟨r, hr, mem_sumRep_inr.2 hyr⟩
+
+theorem sumRep_single {U₁ U₂ : Type u} (F₁ : G → Set U₁) (F₂ : G → Set U₂) (g h : G) :
+    sumRep F₁ F₂ g ⊆ sumRep F₁ F₂ h ↔ F₁ g ⊆ F₁ h ∧ F₂ g ⊆ F₂ h := by
+  constructor
+  · intro hs
+    exact ⟨fun x hx => mem_sumRep_inl.1 (hs (mem_sumRep_inl.2 hx)),
+      fun y hy => mem_sumRep_inr.1 (hs (mem_sumRep_inr.2 hy))⟩
+  · rintro ⟨h₁, h₂⟩ z hz
+    cases z with
+    | inl x => exact mem_sumRep_inl.2 (h₁ (mem_sumRep_inl.1 hz))
+    | inr y => exact mem_sumRep_inr.2 (h₂ (mem_sumRep_inr.1 hz))
+
+theorem sum_faithful {U₁ U₂ : Type u} {F₁ : G → Set U₁} {F₂ : G → Set U₂}
+    (h₁ : Faithful F₁) (h₂ : Faithful F₂) : Faithful (sumRep F₁ F₂) := by
+  intro g h
+  rw [sumRep_single, ← h₁, ← h₂, and_self]
+
+theorem sum_breaks_pairLaw {U₁ U₂ : Type u} (F₁ : G → Set U₁) (F₂ : G → Set U₂) {g h : G}
+    (hne : g ≠ h) {x : U₁} {y : U₂} (hx : x ∈ F₁ g ∧ x ∈ F₁ h) (hy : y ∈ F₂ g ∧ y ∈ F₂ h) :
+    ¬ Containment.PairLaw (sumRep F₁ F₂) := by
+  intro hL
+  exact hne (hL g h (Sum.inl x) (Sum.inr y) Sum.inl_ne_inr (mem_sumRep_inl.2 hx.1)
+    (mem_sumRep_inr.2 hy.1) (mem_sumRep_inl.2 hx.2) (mem_sumRep_inr.2 hy.2))
+
+end Cascade.Organization.Containment

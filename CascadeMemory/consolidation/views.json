@@ -1,0 +1,10 @@
+{
+ "chars_per_token": 3.2,
+ "landscape_extended_central": 8,
+ "development_tokens": 8000,
+ "gloss_chars": 110,
+ "not_mathematics": [
+  "Controls",
+  "consolidation"
+ ]
+}

@@ -1,0 +1,23 @@
+# Managed by CascadeServer/deploy/60-services.sh and caddy_apply.sh — do not edit here.
+@GLOBAL@@HOSTNAME@ {
+	encode gzip
+	request_body {
+		max_size 8MB
+	}
+	reverse_proxy 127.0.0.1:8471 {
+		flush_interval -1
+		transport http {
+			read_timeout 4h
+			write_timeout 4h
+		}
+	}
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		-Server
+	}
+}
+
+# Other sites on this host (e.g. the lessons at the apex, deploy step 67) drop a file here.
+import @SITES@/*.caddy
+# Sites of co-hosted applications on hostnames of their own, enabled only if they validate (caddy_apply.sh).
+import @APPS@/*.site.caddy

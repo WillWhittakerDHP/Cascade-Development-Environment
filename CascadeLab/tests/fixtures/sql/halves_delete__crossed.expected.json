@@ -1,0 +1,223 @@
+{
+ "compare": {
+  "counts whole~counted-delta": {
+   "delete[0,0]": "agree",
+   "initial": "agree"
+  },
+  "counts whole~counted-requested": {
+   "delete[0,0]": "disagree",
+   "initial": "agree"
+  },
+  "inside whole~halves-payload": {
+   "delete[0,0]": "disagree",
+   "initial": "agree"
+  },
+  "inside whole~halves-reread": {
+   "delete[0,0]": "agree",
+   "initial": "agree"
+  },
+  "pairs whole~counted-delta": {
+   "delete[0,0]": "disagree",
+   "initial": "disagree"
+  },
+  "pairs whole~halves-reread": {
+   "delete[0,0]": "disagree",
+   "initial": "disagree"
+  }
+ },
+ "controlled": true,
+ "exit": 1,
+ "expectations": {
+  "failed": [
+   {
+    "at": "delete[0,0]",
+    "expected": "agree",
+    "got": "disagree",
+    "kind": "compare",
+    "name": "counts whole~counted-requested"
+   },
+   {
+    "at": "initial",
+    "expected": "agree",
+    "got": "disagree",
+    "kind": "compare",
+    "name": "pairs whole~counted-delta"
+   },
+   {
+    "at": "initial",
+    "expected": "agree",
+    "got": "disagree",
+    "kind": "compare",
+    "name": "pairs whole~halves-reread"
+   }
+  ],
+  "met": 9,
+  "unperformed": []
+ },
+ "interpretations": {},
+ "observations": {
+  "delete[0,0]": {
+   "counted-delta": {
+    "columns": [
+     "x",
+     "n"
+    ],
+    "rows": [
+     [
+      [
+       "integer",
+       0
+      ],
+      [
+       "integer",
+       1
+      ]
+     ],
+     [
+      [
+       "integer",
+       1
+      ],
+      [
+       "integer",
+       1
+      ]
+     ]
+    ]
+   },
+   "counted-requested": {
+    "columns": [
+     "x",
+     "n"
+    ],
+    "rows": [
+     [
+      [
+       "integer",
+       1
+      ],
+      [
+       "integer",
+       1
+      ]
+     ]
+    ]
+   },
+   "whole": {
+    "columns": [
+     "x",
+     "COUNT(*)"
+    ],
+    "rows": [
+     [
+      [
+       "integer",
+       0
+      ],
+      [
+       "integer",
+       1
+      ]
+     ],
+     [
+      [
+       "integer",
+       1
+      ],
+      [
+       "integer",
+       1
+      ]
+     ]
+    ]
+   }
+  },
+  "initial": {
+   "counted-delta": {
+    "columns": [
+     "x",
+     "n"
+    ],
+    "rows": [
+     [
+      [
+       "integer",
+       0
+      ],
+      [
+       "integer",
+       1
+      ]
+     ],
+     [
+      [
+       "integer",
+       1
+      ],
+      [
+       "integer",
+       1
+      ]
+     ]
+    ]
+   },
+   "counted-requested": {
+    "columns": [
+     "x",
+     "n"
+    ],
+    "rows": [
+     [
+      [
+       "integer",
+       0
+      ],
+      [
+       "integer",
+       1
+      ]
+     ],
+     [
+      [
+       "integer",
+       1
+      ],
+      [
+       "integer",
+       1
+      ]
+     ]
+    ]
+   },
+   "whole": {
+    "columns": [
+     "x",
+     "COUNT(*)"
+    ],
+    "rows": [
+     [
+      [
+       "integer",
+       0
+      ],
+      [
+       "integer",
+       1
+      ]
+     ],
+     [
+      [
+       "integer",
+       1
+      ],
+      [
+       "integer",
+       1
+      ]
+     ]
+    ]
+   }
+  }
+ },
+ "title": "Storing a family of pairs whole or as its two halves: deletion, and what each realization can answer"
+}

@@ -1,0 +1,12 @@
+[Unit]
+Description=Cascade corpus refresh (population, consolidation index and Loogle index of the corpus head)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+Environment=CASCADE_ROOT=/srv/cascade CASCADE_REPO_SNAPSHOT=/opt/cascade/src PYTHONDONTWRITEBYTECODE=1
+ExecStart=/usr/local/sbin/cascade-corpus-refresh
+TimeoutStartSec=5h
+TimeoutStopSec=60
+Nice=10

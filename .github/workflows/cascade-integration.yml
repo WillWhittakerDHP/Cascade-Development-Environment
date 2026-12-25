@@ -1,0 +1,78 @@
+name: Cascade integration (adopted foundation; routine, cached restore — not a fresh proof check)
+on:
+  workflow_call:
+  push:
+    branches: ['cl03/**']
+  workflow_dispatch:
+    inputs:
+      foundation:
+        description: 'Registered foundation (empty = the active release source)'
+        required: false
+        default: ''
+
+permissions:
+  contents: read
+  checks: write             # only to publish the verification summary as a readable check run            # GITHUB_TOKEN also downloads the release assets
+concurrency:
+  group: cascade-integration-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  routine:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with: {persist-credentials: false}
+      - name: Runner facts
+        run: nproc; free -g; df -h / "$RUNNER_TEMP" | tail -2; python3 --version; zstd --version || true
+      - name: The elaboration runner's own controls (no Lean)
+        run: python3 -I -B scripts/tests/research_lean_test.py
+      - name: Source-selection consistency (registry, locks, build keys; every registered foundation)
+        run: python3 -I -B scripts/foundation.py check --all
+      - name: Release and build rules (each adopted release names a verified ordinary build; status never selects)
+        run: python3 -I -B scripts/cascade_versions.py --check && python3 -I -B scripts/tests/cascade_versions_test.py
+      - name: CascadeLab capability index and VERSION match the code (CAPABILITIES.md is generated, never hand-edited)
+        run: |
+          python3 -I -B CascadeLab/bin/cascadelab capabilities | diff -u CascadeLab/CAPABILITIES.md - \
+            || { echo "::error::CascadeLab/CAPABILITIES.md differs from the generated index: run CascadeLab/bin/cascadelab capabilities > CascadeLab/CAPABILITIES.md"; exit 1; }
+          python3 -I -B -c "import sys; sys.path.insert(0, 'CascadeLab'); from cascadelab import VERSION; v = open('CascadeLab/VERSION').read().strip(); sys.exit(0 if v == f'CascadeLab {VERSION}' else f'CascadeLab/VERSION says {v!r}; the code is {VERSION}')"
+      - name: Verify (selected foundation → verified release runtime → Lab selftest --lean → directory → source integrity)
+        env:
+          FOUNDATION: ${{ github.event.inputs.foundation }}
+        run: |
+          export CASCADE_HOME="$RUNNER_TEMP/cascade"; . scripts/env.sh
+          scripts/cascade-verify.sh routine ${FOUNDATION:+--foundation "$FOUNDATION"}
+      - name: Show the self-test receipt (also uploaded; printed so it can be read without artifact access)
+        if: always()
+        run: |
+          r="$RUNNER_TEMP/cascade/lab-work/receipts/RECEIPT.json"
+          if [ -f "$r" ]; then echo "----- BEGIN CASCADELAB RECEIPT -----"; cat "$r"; echo "----- END CASCADELAB RECEIPT -----"; else echo "no receipt written"; fi
+      - if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: verify-report-routine
+          path: |
+            ${{ runner.temp }}/cascade/lab-work/VERIFY_REPORT.json
+            ${{ runner.temp }}/cascade/lab-work/logs/
+            ${{ runner.temp }}/cascade/lab-work/receipts/
+          if-no-files-found: warn
+      - name: Publish the verification summary as a check run (readable without Actions-log access)
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          r="$RUNNER_TEMP/cascade/lab-work/VERIFY_REPORT.json"
+          [ -f "$r" ] || echo '{"tier":"routine","ok":false,"steps":[],"note":"no report: the run stopped before verification finished"}' > "$r"
+          python3 -I -B - "$r" > "$RUNNER_TEMP/check.json" <<'PY'
+          import json, sys
+          d = json.load(open(sys.argv[1]))
+          lines = [f"{s['step']}: exit {s['exit']} ({s['secs']} s)" for s in d.get("steps", [])]
+          print(json.dumps({"name": "cascade-verify report (routine)", "head_sha": "${{ github.sha }}", "status": "completed",
+                            "conclusion": "success" if d.get("ok") else "failure",
+                            "output": {"title": ("ok" if d.get("ok") else "FAILED") + " — routine tier",
+                                       "summary": "\n".join(lines) or d.get("note", ""),
+                                       "text": json.dumps(d, indent=1)[:60000]}}))
+          PY
+          gh api "repos/${{ github.repository }}/check-runs" --method POST --input "$RUNNER_TEMP/check.json" > /dev/null

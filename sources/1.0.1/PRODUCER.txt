@@ -1,0 +1,6 @@
+Cascade 1.0.1 native source archive (prerelease 1.0.1-rc.2, Lean 4.36.0 / Mathlib v4.36.0).
+source: WillWhittakerDHP/Cascade main at d5e0bc5c51937a254a700db50cb90aa27c42a3db (merge of PR #2; tree identical to 7ed92154749da8391eae5104c6bcce8076e2d30a,
+        the head checked on the research server: lake build 3852/3852, lake check exit 0, 4 December 2026)
+contents: NATIVE/<every file listed in NATIVE_MANIFEST.sha256> (379) and NATIVE_MANIFEST.sha256 (sha256 385de380…), nothing else
+form: zip, deflate level 9, entries in sorted path order, timestamps 2026-12-04 00:00, mode 0644 (reproducible: rebuilt twice, same bytes)
+producer: Python 3 zipfile (lead engineer session, 4 December 2026); verified with scripts/research-lean.py verify_source

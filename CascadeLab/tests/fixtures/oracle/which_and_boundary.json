@@ -1,0 +1,79 @@
+{
+ "input": {
+  "nDesc": 3,
+  "cands": [
+   [
+    0
+   ],
+   [
+    1
+   ],
+   [
+    null
+   ]
+  ],
+  "org": {
+   "n": 3,
+   "sub": [
+    [
+     1,
+     2
+    ],
+    [],
+    []
+   ],
+   "mu": [
+    [],
+    [
+     0
+    ],
+    [
+     1
+    ]
+   ],
+   "comp": [],
+   "edges": []
+  },
+  "reports": [],
+  "policy": [],
+  "constraints": [
+   [
+    "attrIs",
+    0,
+    0,
+    true
+   ]
+  ],
+  "laws": []
+ },
+ "queries": [
+  {
+   "name": "which_leak",
+   "kind": "which",
+   "qual": "tt",
+   "body": [
+    "attrIs",
+    0,
+    {
+     "v": 0
+    },
+    true
+   ]
+  },
+  {
+   "name": "nothing_admissible_polar",
+   "presup": "tt",
+   "body": [
+    "attrIs",
+    0,
+    0,
+    false
+   ]
+  },
+  {
+   "name": "request_is_a_parser_boundary",
+   "kind": "request",
+   "body": "tt"
+  }
+ ]
+}

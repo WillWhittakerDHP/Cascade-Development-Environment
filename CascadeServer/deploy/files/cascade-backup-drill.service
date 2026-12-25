@@ -1,0 +1,8 @@
+[Unit]
+Description=Cascade backup restore drill (decrypt and check every archive kind; no service touched)
+After=network-online.target cascade-backup.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/cascade-backup drill
+Nice=15

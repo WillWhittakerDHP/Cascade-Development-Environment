@@ -1,0 +1,145 @@
+#!/usr/bin/python3 -I
+"""Fixed-target Office upgrade. Dispatched by Cascade Ops or the explicit commissioning step."""
+import fcntl
+import hashlib
+import io
+import json
+import os
+from pathlib import Path
+import re
+import subprocess
+import sys
+import tarfile
+import tempfile
+
+HOME = Path('/srv/dhp-office')
+DELIVERY = Path('/etc/dhp/delivery')
+REMOTE = 'git@github.com:WillWhittakerDHP/DHP_Differential_Scheduler.git'
+BRANCH = 'refs/heads/integrate/p01-p02-review'
+LOCK = Path('/run/cascade-deploy.lock')
+# The installer runs as root. Changing it requires a separate Cascade review.
+INSTALLER = 'b6b7699d0d4a2268d27b664a151dea2eb892e85d8ea9545ae9734190aa0097a0'
+SHA = re.compile('[0-9a-f]{40}')
+PATHS = ['client', 'server', 'shared', 'package.json', 'package-lock.json',
+         'deploy/office-admin.mjs', 'deploy/office-build.py', 'deploy/office-host', 'deploy/office-reuse.py',
+         ':!server/src/db/migrations/*_baseline_data.sql', ':!server/src/db/query.sql',
+         ':!*.dump', ':!**/.env*', ':!**/.npmrc', ':!*.pem', ':!*.key', ':!**/credentials.json', ':!**/token.json']
+
+
+def current():
+    marker = HOME / 'upgraded'
+    if not marker.exists():
+        marker = HOME / 'owner'
+    revision = marker.read_text().strip()
+    manifest = json.loads((HOME / 'release/release.json').read_text())
+    if not SHA.fullmatch(revision) or manifest['revision'] != revision:
+        raise ValueError('Office release marker and build disagree')
+    return revision
+
+
+def state():
+    return dict(revision=current(), pending=(HOME / 'upgrade-pending').exists(),
+                reader_ready=all((DELIVERY / name).is_file() for name in ('known_hosts', 'key')))
+
+
+def git(root, *args, data=None):
+    ssh = ('ssh -F /dev/null -o BatchMode=yes -o IdentitiesOnly=yes -o ConnectTimeout=15 '
+           f'-o StrictHostKeyChecking=yes -o UserKnownHostsFile={DELIVERY}/known_hosts -i {DELIVERY}/key')
+    return subprocess.run(['git', *args], cwd=root, check=True, timeout=300, input=data,
+                          env={'PATH':'/usr/bin:/bin', 'GIT_SSH_COMMAND':ssh, 'GIT_TERMINAL_PROMPT':'0'},
+                          stdout=subprocess.PIPE, stderr=subprocess.DEVNULL).stdout
+
+
+def package(root, revision, previous):
+    git(root, 'init', '--bare', '-q')
+    git(root, 'remote', 'add', 'origin', REMOTE)
+    git(root, 'config', 'remote.origin.promisor', 'true')
+    git(root, 'config', 'remote.origin.partialclonefilter', 'blob:none')
+    git(root, 'fetch', '--no-tags', '--filter=blob:none', 'origin', BRANCH)
+    if git(root, 'rev-parse', 'FETCH_HEAD').decode().strip() != revision:
+        raise ValueError('Requested commit is no longer the Scheduler integration tip')
+    print('Checking ancestry from active release', previous, flush=True)
+    git(root, 'merge-base', '--is-ancestor', previous, revision)
+    # Enumerate only allowed regular blobs. Never check out repository hooks or links.
+    listing = git(root, 'ls-tree', '-rz', revision, '--', 'client', 'server', 'shared', 'deploy',
+                  'package.json', 'package-lock.json')
+    git(root, 'read-tree', revision)
+    wanted = set(git(root, 'ls-files', '-z', '--', *PATHS).split(b'\0'))
+    entries = []
+    for row in listing.split(b'\0'):
+        if not row:
+            continue
+        info, raw = row.split(b'\t', 1)
+        if raw not in wanted:
+            continue
+        mode, kind, oid = info.split()
+        name = raw.decode()
+        if (mode not in (b'100644', b'100755') or kind != b'blob' or
+                name.startswith('/') or '..' in name.split('/') or '\n' in name):
+            raise ValueError('Unsafe release member')
+        entries.append((name, mode, oid))
+    ids = b''.join(oid+b'\n' for oid in sorted({e[2] for e in entries}))
+    print('Fetching', len(entries), 'selected release files', flush=True)
+    git(root, 'fetch', '--no-tags', '--no-write-fetch-head', '--stdin', 'origin', data=ids)
+    archive = root / 'office.tgz'
+    with tarfile.open(archive, 'w:gz') as tar:
+        for name, mode, oid in entries:
+            contents = git(root, 'cat-file', 'blob', oid.decode())
+            item = tarfile.TarInfo(name)
+            item.size = len(contents)
+            item.mode = 0o755 if mode == b'100755' else 0o644
+            tar.addfile(item, io.BytesIO(contents))
+            if name == 'deploy/office-host':
+                if hashlib.sha256(contents).hexdigest() != INSTALLER:
+                    raise ValueError('Office installer changed. Review its digest before deploying.')
+                (root / 'installer').write_bytes(contents)
+    if not (root / 'installer').is_file():
+        raise ValueError('Missing Office installer')
+    return archive
+
+
+def deploy(revision, inherited=False):
+    if not SHA.fullmatch(revision):
+        raise ValueError('Expected full Scheduler commit')
+    handle = os.fdopen(os.dup(9), 'a') if inherited else LOCK.open('a')
+    with handle as lock, tempfile.TemporaryDirectory(prefix='office-release-') as tmp:
+        if not os.path.samestat(os.fstat(lock.fileno()), LOCK.stat()):
+            raise ValueError('Expected the Cascade deployment lock')
+        fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        before = state()
+        if before['pending'] or not before['reader_ready']:
+            raise ValueError('Office upgrade pending or read-only delivery key unavailable')
+        root = Path(tmp)
+        print('Verifying Scheduler integration tip and ancestry', revision, flush=True)
+        archive = package(root, revision, before['revision'])
+        digest = hashlib.sha256(archive.read_bytes()).hexdigest()
+        if current() != before['revision'] or git(root,'ls-remote','origin',BRANCH).split()[0].decode() != revision:
+            raise ValueError('Release changed during staging')
+        print('Starting Office build and private checks', flush=True)
+        # Installer diagnostics stay private. No magic links, cookies or build output enter ops logs.
+        subprocess.run(['/bin/bash', str(root/'installer'), str(archive), digest, revision, '--upgrade'],
+                       cwd=root, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
+                       stderr=subprocess.DEVNULL, check=True)
+        if current() != revision or (HOME/'upgrade-pending').exists():
+            raise ValueError('Office activation could not be verified')
+        print('Verified active Scheduler release', revision)
+
+
+if __name__ == '__main__':
+    os.umask(0o077)
+    try:
+        if sys.argv[1:] == ['status']:
+            print(json.dumps(dict(ok=True, **state())))
+        elif len(sys.argv) == 3 and sys.argv[1] == '--commission':
+            deploy(sys.argv[2], inherited=True)
+        elif len(sys.argv) == 2:
+            deploy(sys.argv[1])
+        else:
+            raise ValueError('Invalid Scheduler command')
+    except (OSError, ValueError, KeyError, IndexError, subprocess.SubprocessError) as exc:
+        message = str(exc) if type(exc) is ValueError else 'Office check failed: ' + type(exc).__name__
+        if isinstance(exc, subprocess.CalledProcessError):
+            phase = ('git ' + exc.cmd[1]) if exc.cmd[0] == 'git' else 'Office installer'
+            message = f'{phase} exited {exc.returncode}'
+        print(json.dumps(dict(ok=False, error=message)))
+        sys.exit(1)

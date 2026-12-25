@@ -1,0 +1,128 @@
+{
+ "runtime": "CascadeRuntime",
+ "runtime_version": "1.1.0",
+ "note": "1.0.1 source profile (Lean 4.36.0, Mathlib fc4f59e5); artifact bytes built from the exact source by scripts/publish-foundation.py in release cascade-1.0.1-foundation-1.",
+ "lean": {
+  "version": "4.36.0",
+  "commit": "611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9",
+  "target": "x86_64-unknown-linux-gnu",
+  "lake_version_prefix": "Lake version 5.0.0-src+611c117 (Lean version 4.36.0)",
+  "dist_name": "lean-4.36.0-linux",
+  "official_file": "lean-4.36.0-linux.tar.zst",
+  "official_url": "https://github.com/leanprover/lean4/releases/download/v4.36.0/lean-4.36.0-linux.tar.zst",
+  "official_sha256": "2b7ab1ed8b92d2e6abfaf41344823b510064dbc9c0260cac73eb496ab2dea6eb",
+  "sha256_provenance": "VERSIONS.json toolchains.lean4.36.0.release_tarball_sha256 (recorded for the server's step 40; matched independently by the 4.36 port thread, 4 Dec 2026); the generator refuses any other bytes",
+  "official_bytes": 607649028
+ },
+ "platform": {
+  "os": "linux",
+  "arch": "x86_64",
+  "glibc_symbols_max_required": "GLIBC_2.17 (objdump of bin/lean, libleanshared.so)",
+  "observed_host_glibc": "2.39"
+ },
+ "mathlib": {
+  "rev": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
+  "cache_files": 9117
+ },
+ "packages": [
+  {
+   "name": "mathlib",
+   "url": "https://github.com/leanprover-community/mathlib4",
+   "rev": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842"
+  },
+  {
+   "name": "plausible",
+   "url": "https://github.com/leanprover-community/plausible",
+   "rev": "054b228ce0ac61d767c6e71ba73a24728f191b72"
+  },
+  {
+   "name": "LeanSearchClient",
+   "url": "https://github.com/leanprover-community/LeanSearchClient",
+   "rev": "4fb58e749ef3fc0395fe274f6cab70c2ea85f1c9"
+  },
+  {
+   "name": "importGraph",
+   "url": "https://github.com/leanprover-community/import-graph",
+   "rev": "8370c640afcd1cc3fb1cb9bf1560cc66eafee5e0"
+  },
+  {
+   "name": "proofwidgets",
+   "url": "https://github.com/leanprover-community/ProofWidgets4",
+   "rev": "2f0f3520daeac2d9310ff25b7a877a0e5cdaa203"
+  },
+  {
+   "name": "aesop",
+   "url": "https://github.com/leanprover-community/aesop",
+   "rev": "66ff77cf0c4c898799e4b94d14db55f7a02d0c5a"
+  },
+  {
+   "name": "Qq",
+   "url": "https://github.com/leanprover-community/quote4",
+   "rev": "ff055a2fcc835935e0ae607339b455a5f5896b4b"
+  },
+  {
+   "name": "batteries",
+   "url": "https://github.com/leanprover-community/batteries",
+   "rev": "b4b25a3886a16daacaf6615c2eea7170a6e8f458"
+  },
+  {
+   "name": "Cli",
+   "url": "https://github.com/leanprover/lean4-cli",
+   "rev": "50810f72af7618bee62fe9800dc26e806c188703"
+  }
+ ],
+ "n": {
+  "archive_sha256": "aef6620e96a7dbc78199450a1b856832f9192e8dc6952d851bb476fb7e968bf2",
+  "manifest_sha256": "385de38018e0bcf059cffccc200704bda87460ff3b932054d06386cabc6188e6",
+  "files": 379,
+  "lean_dir": "NATIVE/LEAN"
+ },
+ "artifacts": {
+  "deps-src": {
+   "file": "deps-src.tar.gz",
+   "sha256": "ea5324611547cb95bbe2030eaab5064b23b831792cb510fe92e6ca331b311c46",
+   "bytes": 81719819,
+   "origin": {
+    "repository": "WillWhittakerDHP/Cascade-Development-Environment",
+    "tag": "cascade-1.0.1-foundation-1"
+   }
+  },
+  "mathlib-cache": {
+   "file": "mathlib-cache.tar",
+   "sha256": "d17dc4d8e3d6130c5f84f3806ed3b5c9570c28d262796dbc9d5aaf67f80bdbf5",
+   "bytes": 477347840,
+   "origin": {
+    "repository": "WillWhittakerDHP/Cascade-Development-Environment",
+    "tag": "cascade-1.0.1-foundation-1"
+   }
+  },
+  "deps-native": {
+   "file": "deps-native.tar.gz",
+   "sha256": "2a348609c46e691ffe45f7ac4339f225f2a2ecb86f2a8986c940058d5dae37ac",
+   "bytes": 22122428,
+   "origin": {
+    "repository": "WillWhittakerDHP/Cascade-Development-Environment",
+    "tag": "cascade-1.0.1-foundation-1"
+   }
+  },
+  "closure": {
+   "file": "closure.tar.gz",
+   "sha256": "13c62e0c62560718bdd61bafee061ccba0de121b28d72eb81d2efac47cbd7a8c",
+   "bytes": 274229495,
+   "origin": {
+    "repository": "WillWhittakerDHP/Cascade-Development-Environment",
+    "tag": "cascade-1.0.1-foundation-1"
+   }
+  },
+  "n-build": {
+   "file": "n-build-4d236f2ee8f25343.tar.gz",
+   "sha256": "cbb29b816fa476efa1dab980ec138a5338e0e51abd3709220100ed4c762fbd6a",
+   "bytes": 168543943,
+   "key": "4d236f2ee8f25343e8aa28c3a62ff28853ed5ebe76327e95203d4f49c7f28907",
+   "origin": {
+    "repository": "WillWhittakerDHP/Cascade-Development-Environment",
+    "tag": "cascade-1.0.1-foundation-1"
+   }
+  }
+ }
+}

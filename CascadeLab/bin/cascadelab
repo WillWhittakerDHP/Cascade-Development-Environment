@@ -1,0 +1,11 @@
+#!/usr/bin/env python3
+"""CascadeLab entry point: `bin/cascadelab capabilities`."""
+import os, sys
+sys.dont_write_bytecode = True      # keep the Lab tree free of bytecode (verify-lab flags any .pyc)
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+from cascadelab.cli import main
+try:
+    sys.exit(main())
+except BrokenPipeError:                 # e.g. `| head`: not an error of the Lab
+    sys.stdout = None
+    sys.exit(0)

@@ -1,0 +1,12 @@
+{
+ "compiled": {},
+ "exclude": [
+  "Controls",
+  "Incoming",
+  "build",
+  "consolidation"
+ ],
+ "holding": "Incoming",
+ "module_root": ".",
+ "tree_root": "CascadeMemory"
+}

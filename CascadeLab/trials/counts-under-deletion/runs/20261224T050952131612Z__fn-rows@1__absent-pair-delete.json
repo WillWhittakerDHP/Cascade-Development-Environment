@@ -1,0 +1,133 @@
+{
+ "schema": "CASCADELAB-TRIAL-RUN-1",
+ "capability": "counts-under-deletion",
+ "alternative": "fn-rows",
+ "version": "1",
+ "demand": "counts-after-deletions",
+ "demand_text": [
+  {
+   "counts-after-deletions": {
+    "statement": "After loading a finite family G of pairs (x, y) and applying any sequence of deletion requests, answer the current counts by x: for each x with at least one pair, the number of pairs in G with that x.",
+    "lawful_inputs": "any finite set of integer pairs; any sequence of deletion requests (x, y), whether or not the pair is present",
+    "reads": "the initial family once, at load; afterwards only each deletion request (x, y), with no indication whether the pair existed; no reread of the source",
+    "operations": [
+     "delete"
+    ],
+    "continuations": "after every request, counts answers for the family as it now is, and stays answerable after any further lawful requests",
+    "query": "counts",
+    "success": {
+     "by": "equal"
+    }
+   }
+  }
+ ],
+ "workload": "regressions/absent-pair-delete.json",
+ "fixture": null,
+ "keys": {
+  "demand": "d27eeb708519192139af1e96760ce575e30129a47e1a72b3777b197d3012da61",
+  "alternative": "f5c0be18b246500be509b86252a0e3b781234a285da25e4305486497aca7d34c",
+  "reference": "d61c689d4dc180f0747fef69cd22b5bdebbe06d739796124985ad9509fe82955",
+  "workload": "6113ba850057965b4a02ded1ca9819cef6669a5ab53eb9d2400925e93703c1d7",
+  "support": "e97156da5035d38f7478646490b540304b425d1e63f745c0f22aa5a654a0d7b7",
+  "judging": "9a36df90d384d6f139baf41b617f320bfe4a0a4516ce76b8f1f99aa3a311bca8",
+  "limits": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+  "timeout": 60
+ },
+ "git_head": {
+  "commit": "0ae66ef6cc8144ed74aca7bbd40cfd6d1ab10440",
+  "trial_dir_uncommitted": true
+ },
+ "files": {
+  "alternative": "alternatives/fn-rows/v1.py",
+  "reference": "reference.py"
+ },
+ "environment": {
+  "lab": "CascadeLab-1.24.0",
+  "python": "3.13.18",
+  "sqlite": "3.55.0"
+ },
+ "access": {
+  "passed_to_alternative": "initial and limits once (make), then each operation alone (apply), then the query name (observe); never the reference, the demand, the workload file or the source after loading",
+  "enforced": [
+   "what the runner passes (separate process, request on stdin)",
+   "wall-clock timeout per run (reported as a stopped outcome, never as an obstruction)",
+   "SQL alternatives: the Lab's SQLite authorizer (no ATTACH, PRAGMA, transaction control)"
+  ],
+  "assumed": [
+   "the alternative does not read files or the network on its own (not confined beyond the research server's job sandbox)",
+   "search budgets in `limits` are honoured by the alternative itself"
+  ]
+ },
+ "limits": {},
+ "timeout_s": 60,
+ "started": "2026-12-24T05:09:52Z",
+ "applicable": true,
+ "verdict": "pass",
+ "checkpoints": [
+  {
+   "at": "initial",
+   "op": null,
+   "reference": {
+    "kind": "determination",
+    "value": [
+     [
+      0,
+      1
+     ]
+    ]
+   },
+   "got": {
+    "kind": "determination",
+    "value": [
+     [
+      0,
+      1
+     ]
+    ]
+   },
+   "verdict": "pass",
+   "why": "equal to the reference"
+  },
+  {
+   "at": "op1",
+   "op": [
+    "delete",
+    0,
+    0
+   ],
+   "reference": {
+    "kind": "determination",
+    "value": [
+     [
+      0,
+      1
+     ]
+    ]
+   },
+   "got": {
+    "kind": "determination",
+    "value": [
+     [
+      0,
+      1
+     ]
+    ]
+   },
+   "verdict": "pass",
+   "why": "equal to the reference"
+  }
+ ],
+ "first_divergence": null,
+ "error": null,
+ "traceback": null,
+ "costs": {
+  "observed": true,
+  "wall_s": 0.0223,
+  "children_max_rss_kb": 23888,
+  "state_sizes": [
+   1,
+   1
+  ],
+  "note": "observed on this machine for this workload; not a bound"
+ }
+}

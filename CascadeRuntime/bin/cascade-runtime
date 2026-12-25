@@ -1,0 +1,4 @@
+#!/bin/sh
+# CascadeRuntime entry point (relocatable: resolves its own directory; no fixed home).
+d=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
+exec python3 -I -B "$d/runtime/cascade_runtime.py" "$@"

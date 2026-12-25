@@ -1,0 +1,599 @@
+#!/usr/bin/python3 -I
+"""cascade-job — the only privileged step between the gateway and research computation.
+
+Installed root-owned at /usr/local/sbin/cascade-job; cascade-gw may run it through sudo (and nothing else).
+It never runs research code as root: it validates every argument, prepares the workspace's overlay mount,
+then starts research computation as that workspace's own system user, inside a bubblewrap sandbox
+(no network, no host filesystem beyond explicit read-only binds, all capabilities dropped), in a transient
+systemd unit with memory, CPU, task and wall-clock limits.
+
+  cascade-job ws-create  WS BUILD_ID       create workspace user, tree and foundation pin
+  cascade-job ws-create-release WS         create a release workspace (a Cascade checkout; item 0b): user and tree,
+                                           no pin until release-pin
+  cascade-job release-pin WS SEL KEY       pin a release workspace to toolchain SEL (installed, registered) and the
+                                           Mathlib shelf entry KEY (shared/mathlib/KEY, built with SEL)
+  cascade-job ws-retire  WS                unmount, lock and move aside (data kept)
+  cascade-job run JOBID  WS PROFILE [ARG…] run a sandboxed job; stdin/stdout/stderr are piped through
+  cascade-job run-with REV[,REV…] JOBID WS PROFILE [ARG…]   the same, with the corpus readings of these revisions mounted
+  cascade-job cancel JOBID                 stop a running job unit
+  cascade-job usage WS                     bytes used by the workspace
+  cascade-job id-census                    the uid/gid allocation around the workspace-user range (JSON; deploy logs it)
+
+Profiles (argv is fixed here; ARGs are passed to the fixed program, never interpreted by a shell):
+  elab     python3 /opt/sandbox/elab.py ARG…       research elaboration / builds / snippets (JSON out)
+  beam     lean-beam-mcp                            Beam MCP stdio for this workspace
+  lab      python3 /work/CascadeLab/bin/cascadelab ARG…
+  python   python3 /work/SCRIPT ARG…               a script inside the workspace
+  sync     CascadeMemory/consolidation/sync.py ARG…  over the workspace's files, with the tools of the served corpus
+                                                    (its edition's reader/) mounted read-only where the workspace keeps its own
+  lake     lake ARG…                                in /lab/foundation (the workspace's overlay)
+  loogle   KEY MAX                                  the staged Loogle binary (shared/loogle/current.json), Mathlib index
+                                                    (step 47) or, for a corpus-- KEY, Cascade's corpus index (corpus refresh)
+                                                    KEY, at most MAX hits; one query on stdin (never in argv or logs)
+"""
+import grp, hashlib, json, os, pwd, re, shutil, subprocess, sys, time
+from pathlib import Path
+
+ROOT = Path(os.environ.get("CASCADE_ROOT_OVERRIDE", "/srv/cascade"))
+WS_ROOT, MOUNTS, SHARED = ROOT / "workspaces", ROOT / "mounts", ROOT / "shared"
+FOUNDATIONS, ELAN, BEAM, SHELF = SHARED / "foundations", SHARED / "elan", SHARED / "beam", SHARED / "mathlib"
+LOOGLE = SHARED / "loogle"
+SANDBOX_CODE = Path("/opt/cascade/sandbox")
+ENV_FILE = Path("/etc/cascade/server.env")
+WS_RE = re.compile(r"^[a-z0-9][a-z0-9-]{0,30}$")
+JOB_RE = re.compile(r"^[a-z0-9][a-z0-9-]{5,63}$")
+BUILD_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9.+-]{0,90}$")
+SEL_RE = re.compile(r"^leanprover/lean4:v[0-9]+\.[0-9]+\.[0-9]+(-rc[0-9]+)?$")
+SHELF_RE = re.compile(r"^lean4\.[0-9]+\.[0-9]+(-rc[0-9]+)?--[0-9a-f]{40}$")
+LOOGLE_KEY_RE = re.compile(r"^lean4\.[0-9]+\.[0-9]+(-rc[0-9]+)?--[0-9a-f]{40}--loogle-[0-9a-f]{12}$")
+# The Cascade corpus index (corpus refresh): corpus--<build id>--<digest of its sources, 12>--loogle-<commit 12>
+LOOGLE_CORPUS_KEY_RE = re.compile(r"^corpus--[0-9A-Za-z.+_-]{1,80}-[0-9a-f]{16}--[0-9a-f]{12}--loogle-[0-9a-f]{12}$")
+PROFILES = ("elab", "beam", "lab", "python", "sync", "lake", "loogle")
+DIRECT = os.environ.get("CASCADE_JOB_DIRECT") == "1"   # tests without systemd only; refused when sudo'ed
+
+
+def die(msg, code=2):
+    print(json.dumps({"ok": False, "error": msg}), file=sys.stderr)
+    sys.exit(code)
+
+
+def limits(release=False):
+    """Per-job limits. A release workspace's jobs (release_check, lake in Cascade's own checkout) get
+    CASCADE_RELEASE_JOB_MEM instead of CASCADE_JOB_MEM: a full Cascade build peaked at 5.1 GiB on 1.0.1 and grows
+    with every Book (#185). They are rare and run one at a time; they still share the research slice's ceiling."""
+    d = {"CASCADE_JOB_MEM": "6G", "CASCADE_RELEASE_JOB_MEM": "8G", "CASCADE_JOB_CPU": "400%",
+         "CASCADE_JOB_TASKS": "512", "CASCADE_JOB_SECS": "3600"}
+    if ENV_FILE.exists():
+        for line in ENV_FILE.read_text().splitlines():
+            m = re.match(r"^(CASCADE_(?:RELEASE_)?JOB_[A-Z]+)=([0-9A-Za-z%]+)\s*$", line)
+            if m and m[1] in d:
+                d[m[1]] = m[2]
+    if release:
+        d["CASCADE_JOB_MEM"] = d["CASCADE_RELEASE_JOB_MEM"]
+    return d
+
+
+# Workspace users get uids and gids from their own range (#400). Each workspace has a system user, kept after
+# retirement because it still owns the retired files, and Debian's system range (SYS_UID_MIN..SYS_UID_MAX,
+# 100..999) holds fewer than 900: it ran out on 15 Dec 2026 (useradd exit 4). 20000..59999 lies inside the
+# login range (UID_MIN..UID_MAX, 1000..60000) far above where login users are numbered from, below Debian's
+# reserved 60000..65535 (systemd: homed 60001+, dynamic users 61184+, nobody 65534) and below the subordinate-id
+# ranges that useradd hands out from 100000. Existing users keep their ids. Allocation is refused if a subordinate-id
+# range ever overlaps it (ids_in_range_conflicts); other accounts inside it only narrow it (useradd never reuses an id).
+WS_ID_MIN, WS_ID_MAX = 20000, 59999
+WS_USER_PREFIXES = ("cascade-w-", "cascade-h-")
+SUBID_FILES = (Path("/etc/subuid"), Path("/etc/subgid"))
+
+
+def subid_ranges(path):
+    out = []
+    try:
+        lines = path.read_text().splitlines()
+    except OSError:
+        return out
+    for ln in lines:
+        f = ln.strip().split(":")
+        if len(f) == 3 and f[1].isdigit() and f[2].isdigit():
+            out.append((f[0], int(f[1]), int(f[1]) + int(f[2]) - 1))
+    return out
+
+
+def others_in_range():
+    """Accounts and groups in WS_ID_MIN..WS_ID_MAX that are not workspace users. Harmless: useradd never reuses an
+    id, so they only narrow the range. Reported by id-census."""
+    inr = lambda n: WS_ID_MIN <= n <= WS_ID_MAX
+    return ([f"uid {p.pw_uid} {p.pw_name}" for p in pwd.getpwall()
+             if inr(p.pw_uid) and not p.pw_name.startswith(WS_USER_PREFIXES)]
+            + [f"gid {g.gr_gid} {g.gr_name}" for g in grp.getgrall()
+               if inr(g.gr_gid) and not g.gr_name.startswith(WS_USER_PREFIXES)])
+
+
+def ids_in_range_conflicts():
+    """Subordinate-id ranges overlapping WS_ID_MIN..WS_ID_MAX. These refuse allocation: a container user namespace
+    could then map an id onto a workspace user's files."""
+    return [f"{f.name} {n}:{lo}-{hi}" for f in SUBID_FILES for n, lo, hi in subid_ranges(f)
+            if lo <= WS_ID_MAX and hi >= WS_ID_MIN]
+
+
+def id_census():
+    users = pwd.getpwall()
+    ws = [p for p in users if p.pw_name.startswith(WS_USER_PREFIXES)]
+    defs = {}
+    try:
+        for ln in Path("/etc/login.defs").read_text().splitlines():
+            f = ln.split()
+            if len(f) >= 2 and f[0] in ("UID_MIN", "UID_MAX", "SYS_UID_MIN", "SYS_UID_MAX",
+                                         "GID_MIN", "GID_MAX", "SYS_GID_MIN", "SYS_GID_MAX"):
+                defs[f[0]] = f[1]
+    except OSError:
+        pass
+    sys_lo, sys_hi = int(defs.get("SYS_UID_MIN", 100)), int(defs.get("SYS_UID_MAX", 999))
+    print(json.dumps({
+        "ok": True, "login_defs": defs, "workspace_range": [WS_ID_MIN, WS_ID_MAX],
+        "users": len(users), "groups": len(grp.getgrall()),
+        "system_uids_used": sum(sys_lo <= p.pw_uid <= sys_hi for p in users),
+        "system_range_size": sys_hi - sys_lo + 1,
+        "workspace_users": len(ws), "workspace_users_in_new_range": sum(WS_ID_MIN <= p.pw_uid <= WS_ID_MAX for p in ws),
+        "login_users": sorted(p.pw_name for p in users if 1000 <= p.pw_uid < WS_ID_MIN),
+        "highest_uid_below_65534": max((p.pw_uid for p in users if p.pw_uid < 65534), default=None),
+        "subordinate_ranges": {f.name: [f"{n}:{lo}-{hi}" for n, lo, hi in subid_ranges(f)] for f in SUBID_FILES},
+        "other_accounts_in_range": others_in_range(), "conflicts": ids_in_range_conflicts()}))
+
+
+def ws_user(ws):
+    legacy = f"cascade-w-{ws}"
+    if len(legacy) <= 32:
+        return legacy
+    pin_file = MOUNTS / f"{ws}.json"
+    if pin_file.is_file():
+        return json.loads(pin_file.read_text())["user"]
+    # Separate namespace for long labels. Keep the public workspace id in paths and pins.
+    return "cascade-h-" + hashlib.sha256(ws.encode("ascii")).hexdigest()[:22]
+
+
+def check_ws(ws, exist=True):
+    if not WS_RE.match(ws or ""):
+        die("invalid workspace id")
+    if exist and not (MOUNTS / f"{ws}.json").is_file():
+        die("no such workspace")
+
+
+def pin(ws):
+    p = json.loads((MOUNTS / f"{ws}.json").read_text())
+    if p.get("kind") == "release":
+        if not p.get("toolchain") or not p.get("shelf"):
+            die("this release workspace has no toolchain pin yet (release_check pins it)")
+        # a release workspace has no foundation build: its Lean project is the checkout itself
+        return p, {"build_id": f"release-{p['shelf']}", "toolchain": {"elan": p["toolchain"]}, "kind": "release"}
+    ident = json.loads((FOUNDATIONS / p["build_id"] / "identity.json").read_text())
+    return p, ident
+
+
+def sh(*argv, **kw):
+    return subprocess.run([str(a) for a in argv], check=True, **kw)
+
+
+def ws_create(ws, build_id):
+    check_ws(ws, exist=False)
+    if not BUILD_RE.match(build_id) or not (FOUNDATIONS / build_id / "identity.json").is_file():
+        die("unknown foundation build")
+    ident = json.loads((FOUNDATIONS / build_id / "identity.json").read_text())
+    if ident.get("status") != "verified-build" and os.environ.get("CASCADE_ALLOW_UNVERIFIED") != "1":
+        die(f"foundation {build_id} is not a verified build ({ident.get('status')})")
+    if (MOUNTS / f"{ws}.json").exists():
+        die("workspace exists")
+    pw = make_tree(ws)
+    rec = {"ws": ws, "user": pw.pw_name, "uid": pw.pw_uid, "build_id": build_id, "foundation": ident["name"],
+           "toolchain": ident["toolchain"]["elan"], "created_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())}
+    write_pin(ws, rec)
+    print(json.dumps({"ok": True, **rec}))
+
+
+def write_pin(ws, rec):
+    tmp = MOUNTS / f".{ws}.json.tmp"
+    tmp.write_text(json.dumps(rec, indent=1) + "\n"); tmp.chmod(0o644); os.replace(tmp, MOUNTS / f"{ws}.json")
+
+
+def ws_create_release(ws):
+    check_ws(ws, exist=False)
+    if (MOUNTS / f"{ws}.json").exists():
+        die("workspace exists")
+    pw = make_tree(ws)
+    rec = {"ws": ws, "user": pw.pw_name, "uid": pw.pw_uid, "kind": "release", "toolchain": None, "shelf": None,
+           "created_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())}
+    write_pin(ws, rec)
+    print(json.dumps({"ok": True, **rec}))
+
+
+def release_pin(ws, sel, key):
+    """Pin (or re-pin) a release workspace. The gateway reads the checkout's lean-toolchain and lake-manifest and
+    passes what they name; this checks them against the host only (installed toolchain, shelf entry built with that
+    toolchain), never by reading workspace files as root."""
+    check_ws(ws)
+    p = json.loads((MOUNTS / f"{ws}.json").read_text())
+    if p.get("kind") != "release":
+        die("not a release workspace")
+    if not SEL_RE.match(sel or "") or not SHELF_RE.match(key or ""):
+        die("invalid toolchain or shelf key")
+    if not (ELAN / "toolchains" / sel.replace("/", "--").replace(":", "---") / "bin/lean").exists():
+        die(f"toolchain {sel} is not installed here (register it in VERSIONS.json; deploy step 40)")
+    shelf = SHELF / key / "shelf.json"
+    if not shelf.is_file():
+        die(f"no Mathlib shelf entry {key} (deploy step 52 makes one for every registered build's Mathlib)")
+    if json.loads(shelf.read_text()).get("toolchain") != sel:
+        die(f"shelf entry {key} was not built with {sel}")
+    if (p.get("toolchain"), p.get("shelf")) != (sel, key):
+        merged = MOUNTS / ws / "packages"
+        if subprocess.run(["mountpoint", "-q", str(merged)]).returncode == 0:
+            sh("umount", merged)               # the next job mounts the new shelf entry
+        p.update(toolchain=sel, shelf=key, pinned_at=time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()))
+        write_pin(ws, p)
+    print(json.dumps({"ok": True, **p}))
+
+
+def make_tree(ws):
+    u = ws_user(ws)
+    try:
+        pwd.getpwnam(u)
+    except KeyError:
+        bad = ids_in_range_conflicts()
+        if bad:
+            die("workspace uid/gid range %d..%d is not free (%s); see cascade-job id-census"
+                % (WS_ID_MIN, WS_ID_MAX, "; ".join(bad[:5])))
+        rng = (f"SYS_UID_MIN={WS_ID_MIN}", f"SYS_UID_MAX={WS_ID_MAX}", f"SYS_GID_MIN={WS_ID_MIN}", f"SYS_GID_MAX={WS_ID_MAX}")
+        sh("useradd", "--system", *[x for kv in rng for x in ("-K", kv)], "--no-create-home", "--home-dir", "/home/lab",
+           "--shell", "/usr/sbin/nologin", "--user-group", "--groups", "cascade-run", u)
+    pw = pwd.getpwnam(u)
+    base = WS_ROOT / ws
+    # Workspace tree: owned by the workspace user (0770, no group/other access). The gateway gets access by ACL
+    # (and default ACLs make every new file readable/writable by exactly these two principals, whoever writes it).
+    # Other workspace users have no path in. The overlay internals are root-only.
+    for sub in ("", "repo", "home", "tmp"):
+        d = base / sub
+        d.mkdir(exist_ok=True)
+        os.chown(d, pw.pw_uid, pw.pw_gid)
+        d.chmod(0o770)
+        if sub in ("", "repo", "home"):
+            acl = f"u:cascade-gw:rwx,u:{u}:rwx,g::---,m::rwx,o::---"
+            sh("setfacl", "-m", acl, d)
+            if sub:
+                sh("setfacl", "-d", "-m", acl, d)
+    for sub, mode, (uid, gid) in (("overlay", 0o700, (0, 0)), ("overlay/upper", 0o755, (pw.pw_uid, pw.pw_gid)),
+                                  ("overlay/work", 0o700, (0, 0))):
+        d = base / sub
+        d.mkdir(exist_ok=True)
+        os.chown(d, uid, gid)
+        d.chmod(mode)
+    return pw
+
+
+def ensure_overlay(ws):
+    p, ident = pin(ws)
+    if p.get("kind") == "release":
+        # the checkout is the Lean project; only its packages come from the shelf, copy-on-write per shelf entry
+        lower = SHELF / p["shelf"] / "packages"
+        merged = MOUNTS / ws / "packages"
+        ov = WS_ROOT / ws / "overlay-packages" / p["shelf"]
+        merged.mkdir(parents=True, exist_ok=True)
+        (MOUNTS / ws).chmod(0o750)
+        import grp
+        os.chown(MOUNTS / ws, 0, grp.getgrnam(ws_user(ws)).gr_gid)
+        pw = pwd.getpwnam(ws_user(ws))
+        for sub, mode, owner in ((ov.parent, 0o700, (0, 0)), (ov, 0o700, (0, 0)), (ov / "upper", 0o755, (pw.pw_uid, pw.pw_gid)),
+                                 (ov / "work", 0o700, (0, 0))):
+            sub.mkdir(exist_ok=True); os.chown(sub, *owner); sub.chmod(mode)
+        if subprocess.run(["mountpoint", "-q", str(merged)]).returncode != 0:
+            sh("mount", "-t", "overlay", "overlay", "-o",
+               f"lowerdir={lower},upperdir={ov}/upper,workdir={ov}/work,redirect_dir=off,metacopy=off", merged)
+        return p, ident, merged
+    lower = FOUNDATIONS / p["build_id"] / "project"
+    merged = MOUNTS / ws / "foundation"
+    merged.mkdir(parents=True, exist_ok=True)
+    (MOUNTS / ws).chmod(0o750)
+    import grp
+    os.chown(MOUNTS / ws, 0, grp.getgrnam(ws_user(ws)).gr_gid)
+    if subprocess.run(["mountpoint", "-q", str(merged)]).returncode != 0:
+        ov = WS_ROOT / ws / "overlay"
+        sh("mount", "-t", "overlay", "overlay", "-o",
+           f"lowerdir={lower},upperdir={ov}/upper,workdir={ov}/work,redirect_dir=off,metacopy=off", merged)
+    return p, ident, merged
+
+
+def tc_bin(ident):
+    sel = ident["toolchain"]["elan"]                       # leanprover/lean4:v4.36.0
+    d = ELAN / "toolchains" / sel.replace("/", "--").replace(":", "---")
+    if not (d / "bin/lean").exists():
+        die("toolchain missing for this workspace")
+    return d / "bin"
+
+
+CORPUS_KEY_RE = re.compile(r"^corpus--[A-Za-z0-9._+-]{1,120}$")
+READINGS_RE = re.compile(r"^[0-9a-f]{40}(,[0-9a-f]{40}){0,3}$")
+
+
+def corpus_binds(edition=None, readings=()):
+    """What a job sees of the generated corpus: the edition served now and the one the gateway looks this check up in,
+    their reader, and the readings the gateway names for a sync. The other editions and readings are not mounted."""
+    home = SHARED / "corpus"
+    if not (home / "editions").is_dir():
+        return []
+    current = Path(os.readlink(home / "current")).name if (home / "current").is_symlink() else None
+    keys = [k for k in dict.fromkeys((current, edition)) if k and CORPUS_KEY_RE.match(k) and (home / "editions" / k).is_dir()]
+    a = ["--dir", "/lab/corpus"]
+    if (home / "tool").is_dir():
+        a += ["--ro-bind", str(home / "tool"), "/lab/corpus/tool"]
+    for k in keys:
+        a += ["--ro-bind", str(home / "editions" / k), f"/lab/corpus/editions/{k}"]
+    if current in keys:
+        a += ["--symlink", f"editions/{current}", "/lab/corpus/current"]
+    for r in readings:
+        if (home / "readings" / r).exists():
+            a += ["--ro-bind", str(home / "readings" / r), f"/lab/corpus/readings/{r}"]
+    return a
+
+
+TOOLS = "CascadeMemory/consolidation"
+
+
+def served_tools():
+    """The tools the served corpus was made with, over the workspace's copy of them: they read what the server keeps."""
+    home = SHARED / "corpus"
+    current = home / "editions" / Path(os.readlink(home / "current")).name if (home / "current").is_symlink() else None
+    if current is None or not (current / "reader" / TOOLS / "sync.py").is_file():
+        die("no corpus edition is served whose tools could be used")
+    return ["--ro-bind", str(current / "reader" / TOOLS), f"/work/{TOOLS}"]
+
+
+def bwrap_argv(ws, ident, merged, cwd, corpus=()):
+    base = WS_ROOT / ws
+    if ident.get("kind") == "release":
+        return release_bwrap_argv(ws, ident, merged, cwd)
+    directory = SHARED / "directory" / ident["build_id"]
+    a = ["bwrap", "--unshare-all", "--die-with-parent", "--new-session", "--cap-drop", "ALL", "--hostname", "lab",
+         "--ro-bind", "/usr", "/usr", "--symlink", "usr/lib", "/lib", "--symlink", "usr/lib64", "/lib64",
+         "--symlink", "usr/bin", "/bin", "--symlink", "usr/sbin", "/sbin",
+         "--ro-bind-try", "/etc/ld.so.cache", "/etc/ld.so.cache", "--ro-bind-try", "/etc/localtime", "/etc/localtime",
+         "--ro-bind-try", "/etc/alternatives", "/etc/alternatives",
+         "--proc", "/proc", "--dev", "/dev",
+         # Empty mount points Lake's own sandbox needs: `lake check` mounts tmpfs over /home, /root, /run/user, /tmp
+         # and (Lake.CLI.Check forbiddenPaths) /run and /var, and can't create them in our read-only root (5 Dec).
+         "--dir", "/root", "--dir", "/run/user", "--dir", "/var",
+         # The shared package checkouts' git trust as system config: `lake check` clears the environment (and with
+         # it GIT_CONFIG_*) for its nested sandbox, which still reads /etc/gitconfig.
+         "--ro-bind-try", str(SANDBOX_CODE / "gitconfig"), "/etc/gitconfig",
+         "--ro-bind", str(ELAN), str(ELAN),
+         "--bind", str(merged), "/lab/foundation",
+         "--bind", str(base / "repo"), "/work",
+         "--bind", str(base / "repo"), "/lab/foundation/W",   # research files inside the Lake root (Beam, lake)
+         "--bind", str(base / "home"), "/home/lab",
+         "--bind", str(base / "tmp"), "/tmp",
+         # the build's Lean source and the manifest that lists it, read-only: what CascadeLab verifies and indexes
+         "--ro-bind", str(FOUNDATIONS / ident["build_id"] / "project"), "/lab/source/NATIVE/LEAN",
+         "--ro-bind", str(FOUNDATIONS / ident["build_id"] / "NATIVE_MANIFEST.sha256"), "/lab/source/NATIVE_MANIFEST.sha256",
+         "--ro-bind", str(SANDBOX_CODE), "/opt/sandbox"]
+    if directory.is_dir():
+        a += ["--ro-bind", str(directory), "/lab/directory"]
+    if BEAM.is_dir():
+        a += ["--ro-bind", str(BEAM), str(BEAM)]
+    if LOOGLE.is_dir():
+        a += ["--ro-bind", str(LOOGLE), str(LOOGLE)]
+    a += corpus
+    a += ["--chdir", cwd, "--clearenv",
+          "--setenv", "PATH", f"{tc_bin(ident)}:{ELAN}/bin:/usr/bin:/bin", "--setenv", "ELAN_HOME", str(ELAN),
+          "--setenv", "HOME", "/home/lab", "--setenv", "TMPDIR", "/tmp", "--setenv", "LANG", "C.UTF-8",
+          "--setenv", "CASCADE_FOUNDATION", "/lab/foundation", "--setenv", "CASCADE_WORK", "/work",
+          "--setenv", "CASCADE_SOURCE", "/lab/source",
+          "--setenv", "CASCADE_BUILD_ID", ident["build_id"], "--setenv", "PYTHONDONTWRITEBYTECODE", "1",
+          # Lake runs git in the shared (cascade-lean-owned) package checkouts; trust them inside the sandbox only.
+          "--setenv", "GIT_CONFIG_COUNT", "1", "--setenv", "GIT_CONFIG_KEY_0", "safe.directory",
+          "--setenv", "GIT_CONFIG_VALUE_0", "*"]
+    return a
+
+
+def release_bwrap_argv(ws, ident, packages, cwd):
+    """A release workspace: /work is the Cascade checkout; its Lean project (NATIVE/LEAN) is /lab/foundation, so
+    lake, Beam and snippets find it where they find a foundation; .lake/packages is the shelf overlay. Lake never
+    updates or downloads (no network, MATHLIB_NO_CACHE_ON_UPDATE)."""
+    base = WS_ROOT / ws
+    proj = base / "repo" / "NATIVE" / "LEAN"
+    a = ["bwrap", "--unshare-all", "--die-with-parent", "--new-session", "--cap-drop", "ALL", "--hostname", "lab",
+         "--ro-bind", "/usr", "/usr", "--symlink", "usr/lib", "/lib", "--symlink", "usr/lib64", "/lib64",
+         "--symlink", "usr/bin", "/bin", "--symlink", "usr/sbin", "/sbin",
+         "--ro-bind-try", "/etc/ld.so.cache", "/etc/ld.so.cache", "--ro-bind-try", "/etc/localtime", "/etc/localtime",
+         "--ro-bind-try", "/etc/alternatives", "/etc/alternatives",
+         "--proc", "/proc", "--dev", "/dev",
+         # Empty mount points Lake's own sandbox needs: `lake check` mounts tmpfs over /home, /root, /run/user, /tmp
+         # and (Lake.CLI.Check forbiddenPaths) /run and /var, and can't create them in our read-only root (5 Dec).
+         "--dir", "/root", "--dir", "/run/user", "--dir", "/var",
+         # The shared package checkouts' git trust as system config: `lake check` clears the environment (and with
+         # it GIT_CONFIG_*) for its nested sandbox, which still reads /etc/gitconfig.
+         "--ro-bind-try", str(SANDBOX_CODE / "gitconfig"), "/etc/gitconfig",
+         "--ro-bind", str(ELAN), str(ELAN),
+         "--bind", str(base / "repo"), "/work",
+         "--bind", str(proj), "/lab/foundation",
+         "--bind", str(packages), "/lab/foundation/.lake/packages",
+         "--bind", str(base / "home"), "/home/lab",
+         "--bind", str(base / "tmp"), "/tmp",
+         "--ro-bind", str(SANDBOX_CODE), "/opt/sandbox"]
+    if BEAM.is_dir():
+        a += ["--ro-bind", str(BEAM), str(BEAM)]
+    a += ["--chdir", cwd, "--clearenv",
+          "--setenv", "PATH", f"{tc_bin(ident)}:{ELAN}/bin:/usr/bin:/bin", "--setenv", "ELAN_HOME", str(ELAN),
+          "--setenv", "HOME", "/home/lab", "--setenv", "TMPDIR", "/tmp", "--setenv", "LANG", "C.UTF-8",
+          "--setenv", "CASCADE_FOUNDATION", "/lab/foundation", "--setenv", "CASCADE_WORK", "/work",
+          "--setenv", "CASCADE_BUILD_ID", ident["build_id"], "--setenv", "CASCADE_WS_KIND", "release",
+          "--setenv", "MATHLIB_NO_CACHE_ON_UPDATE", "1", "--setenv", "PYTHONDONTWRITEBYTECODE", "1",
+          "--setenv", "GIT_CONFIG_COUNT", "1", "--setenv", "GIT_CONFIG_KEY_0", "safe.directory",
+          "--setenv", "GIT_CONFIG_VALUE_0", "*"]
+    return a
+
+
+def loogle_argv(ident, merged, args):
+    """The `loogle` profile: the binary staged by deploy step 46, reading the Mathlib index KEY built by step
+    47, over the workspace foundation's own package tree. Everything is fixed here; the gateway passes only the index
+    key and a result limit, and the query arrives on stdin."""
+    if ident.get("kind") == "release":
+        die("loogle runs in a foundation workspace, not a release workspace")
+    corpus = len(args) == 2 and bool(LOOGLE_CORPUS_KEY_RE.match(args[0]))
+    if len(args) != 2 or not (corpus or LOOGLE_KEY_RE.match(args[0])) or not re.match(r"^[0-9]{1,3}$", args[1]) \
+            or not 1 <= int(args[1]) <= 100:
+        die("loogle profile needs INDEX_KEY MAX_RESULTS (1-100)")
+    try:
+        cur = json.loads((LOOGLE / "current.json").read_text())
+    except (OSError, ValueError):
+        die("no staged Loogle binary (deploy step 46)")
+    binary = Path(cur.get("bin", "")).resolve()
+    if LOOGLE.resolve() not in binary.parents or not binary.is_file():
+        die("the staged Loogle binary is missing")
+    if cur.get("toolchain") != ident["toolchain"]["elan"]:
+        die(f"Loogle was built with {cur.get('toolchain')}; this build uses {ident['toolchain']['elan']}")
+    if not args[0].endswith("--loogle-" + cur.get("commit", "")[:12]):
+        die("this index was built by another Loogle version")
+    pk = merged / ".lake" / "packages"
+    libs = [f"/lab/foundation/.lake/packages/{d.name}/.lake/build/lib/lean"
+            for d in sorted(pk.iterdir()) if (d / ".lake/build/lib/lean").is_dir()] if pk.is_dir() else []
+    libs.append(str(tc_bin(ident).parent / "lib" / "lean"))
+    if corpus:
+        # Cascade's own index: the corpus's compiled modules first, then this workspace's foundation build (the
+        # build the index was made against, checked here), its packages and Lean's library
+        d = LOOGLE / "corpus" / args[0]
+        index = d / "CascadeLoogle.loogle-index"
+        try:
+            meta = json.loads((d / "index.json").read_text())
+        except (OSError, ValueError):
+            die("no Cascade corpus index " + args[0])
+        if meta.get("foundation_build") != ident["build_id"]:
+            die(f"the Cascade corpus index was built against {meta.get('foundation_build')}, not {ident['build_id']}")
+        if not index.is_file() or not (d / "lib" / "CascadeLoogle.olean").is_file():
+            die("the Cascade corpus index is incomplete " + args[0])
+        libs = [str(d / "lib"), "/lab/foundation/.lake/build/lib/lean", *libs]
+        module = "CascadeLoogle"
+    else:
+        index = LOOGLE / "index" / args[0] / "Mathlib.loogle-index"
+        if not index.is_file():
+            die("no Mathlib index " + args[0])
+        module = "Mathlib"
+    argv = [str(binary), "--json", "--interactive", "--module", module, "--index-mode", "read",
+            "--index-file", str(index), "--max-results", args[1]]
+    return argv, ["--setenv", "LEAN_PATH", ":".join(libs)]
+
+
+def run(job, ws, profile, args, readings=()):
+    if not JOB_RE.match(job or ""):
+        die("invalid job id")
+    check_ws(ws)
+    if profile not in PROFILES:
+        die("unknown profile")
+    if len(args) > 256 or any(len(x) > 4096 or "\0" in x for x in args):
+        die("arguments too long")
+    p, ident, merged = ensure_overlay(ws)
+    env, tools = [], []
+    if profile == "elab":
+        argv, cwd = ["python3", "-I", "-B", "/opt/sandbox/elab.py", *args], "/work"
+    elif profile == "beam":
+        # Lean's bundled Beam when the build's toolchain has it (4.36+); otherwise the shared Lean Beam install
+        # built for this toolchain (deploy step 45; Beam v0.2.0 validates 4.35.0).
+        bundled = tc_bin(ident) / "lean-beam-mcp"
+        argv = [str(bundled) if bundled.exists() else str(BEAM / "home/.local/bin/lean-beam-mcp")]
+        cwd = "/lab/foundation"
+    elif profile == "lab":
+        argv, cwd = ["python3", "-I", "-B", "/work/CascadeLab/bin/cascadelab", *args], "/work"
+    elif profile == "python":
+        if not args or not re.match(r"^[A-Za-z0-9_./-]+\.py$", args[0]) or ".." in args[0].split("/"):
+            die("python profile needs a workspace-relative .py path")
+        argv, cwd = ["python3", "-I", "-B", "/work/" + args[0].lstrip("/"), *args[1:]], "/work"
+    elif profile == "sync":
+        if ident.get("kind") == "release":
+            die("sync runs in a research workspace")
+        argv, cwd, tools = ["python3", "-I", "-B", f"/work/{TOOLS}/sync.py", *args], "/work", served_tools()
+    elif profile == "loogle":
+        (argv, env), cwd = loogle_argv(ident, merged, args), "/lab/foundation"
+    else:
+        argv, cwd = ["lake", *args], "/lab/foundation"
+    look = args[2] if profile == "elab" and args[1:2] == ["--corpus"] and len(args) > 2 else None
+    sandbox = bwrap_argv(ws, ident, merged, cwd, corpus_binds(look, readings) + tools) + env + ["--", *argv]
+    L = limits(release=ident.get("kind") == "release")
+    u = ws_user(ws)
+    if DIRECT:
+        if os.environ.get("SUDO_USER"):
+            die("direct mode is for tests only")
+        pw = pwd.getpwnam(u)
+        def demote():
+            os.setgid(pw.pw_gid); os.setgroups([]); os.setuid(pw.pw_uid); os.umask(0o007)
+        r = subprocess.run(sandbox, preexec_fn=demote)
+        sys.exit(r.returncode)
+    unit = f"cascade-job-{job}"
+    # e2e's own workspaces run below research on the CPU: a quarter of the default weight, and niced.
+    # Decided here from the workspace id, never from anything the gateway passes.
+    prio = (["--property=CPUWeight=25", "--property=Nice=10"] if ws.startswith("e2e-") else [])
+    cmd = ["systemd-run", "--quiet", "--collect", "--wait", "--pipe", f"--unit={unit}", *prio,
+           f"--uid={u}", f"--gid={u}", "--slice=cascade-research.slice",
+           f"--property=MemoryMax={L['CASCADE_JOB_MEM']}", "--property=MemorySwapMax=2G",
+           f"--property=CPUQuota={L['CASCADE_JOB_CPU']}", f"--property=TasksMax={L['CASCADE_JOB_TASKS']}",
+           f"--property=RuntimeMaxSec={L['CASCADE_JOB_SECS']}", "--property=UMask=0007",
+           # No PrivateDevices/ProtectKernel*/ProtectControlGroups here: they overmount /proc and /dev, and the kernel
+           # then refuses bwrap's fresh /proc in its user namespace. bwrap supplies those boundaries itself
+           # (new /proc and /dev, no host mounts, all capabilities dropped).
+           "--property=NoNewPrivileges=yes", "--property=KillMode=control-group", "--property=OOMPolicy=kill",
+           "--", *sandbox]
+    os.execvp(cmd[0], cmd)
+
+
+def cancel(job):
+    if not JOB_RE.match(job or ""):
+        die("invalid job id")
+    r = subprocess.run(["systemctl", "stop", f"cascade-job-{job}.service"], capture_output=True, text=True)
+    print(json.dumps({"ok": r.returncode == 0, "job": job}))
+
+
+def ws_retire(ws):
+    check_ws(ws)
+    user = ws_user(ws)
+    for merged in (MOUNTS / ws / "foundation", MOUNTS / ws / "packages"):
+        if subprocess.run(["mountpoint", "-q", str(merged)]).returncode == 0:
+            sh("umount", merged)
+    stamp = time.strftime("%Y%m%dT%H%M%SZ", time.gmtime())
+    dest = WS_ROOT / ".retired"
+    dest.mkdir(mode=0o700, exist_ok=True)
+    # A test slot can finish twice in one second. Never merge archives.
+    if (dest / f"{ws}-{stamp}").exists() or (dest / f"{ws}-{stamp}.json").exists():
+        time.sleep(1)
+        stamp = time.strftime("%Y%m%dT%H%M%SZ", time.gmtime())
+        if (dest / f"{ws}-{stamp}").exists() or (dest / f"{ws}-{stamp}.json").exists():
+            die("retirement timestamp collision; retry next second")
+    shutil.move(str(WS_ROOT / ws), str(dest / f"{ws}-{stamp}"))
+    shutil.move(str(MOUNTS / f"{ws}.json"), str(dest / f"{ws}-{stamp}.json"))
+    shutil.rmtree(MOUNTS / ws, ignore_errors=True)
+    subprocess.run(["usermod", "--lock", "--expiredate", "1", user], capture_output=True)
+    print(json.dumps({"ok": True, "retired": f"{ws}-{stamp}"}))
+
+
+def usage(ws):
+    check_ws(ws)
+    out = subprocess.run(["du", "-sb", str(WS_ROOT / ws)], capture_output=True, text=True).stdout.split()
+    print(json.dumps({"ok": True, "ws": ws, "bytes": int(out[0]) if out else None}))
+
+
+def main(a):
+    if os.getuid() != 0:
+        die("must run as root (via sudo)")
+    if not a:
+        die("usage: see module docstring")
+    c = a[0]
+    if c == "ws-create" and len(a) == 3: return ws_create(a[1], a[2])
+    if c == "ws-create-release" and len(a) == 2: return ws_create_release(a[1])
+    if c == "release-pin" and len(a) == 4: return release_pin(a[1], a[2], a[3])
+    if c == "ws-retire" and len(a) == 2: return ws_retire(a[1])
+    if c == "run" and len(a) >= 4: return run(a[1], a[2], a[3], a[4:])
+    if c == "run-with" and len(a) >= 5:                 # the readings a sync compares, named by the gateway
+        if not READINGS_RE.match(a[1]):
+            die("run-with takes up to four full revisions, separated by commas")
+        return run(a[2], a[3], a[4], a[5:], a[1].split(","))
+    if c == "cancel" and len(a) == 2: return cancel(a[1])
+    if c == "usage" and len(a) == 2: return usage(a[1])
+    if c == "id-census" and len(a) == 1: return id_census()
+    die("bad command")
+
+
+if __name__ == "__main__":
+    main(sys.argv[1:])

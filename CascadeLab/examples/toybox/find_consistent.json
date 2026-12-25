@@ -1,0 +1,6 @@
+{
+ "schema": "CASCADELAB-TOY-DETERMINE-1",
+ "title": "Find a family of pairs with one pair at each x and at each y (more than one is acceptable)",
+ "sorts": [[0, 1], [0, 1]],
+ "find": {"check": {"all": [{"counts_by": 0}, {"counts_by": 1}]}, "value": [[[0, 1], [1, 1]], [[0, 1], [1, 1]]]}
+}

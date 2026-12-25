@@ -1,0 +1,52 @@
+# Managed by CascadeServer/deploy/67-lessons.sh and caddy_apply.sh — do not edit here.
+@HOST@ {
+	encode gzip
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		X-Content-Type-Options nosniff
+		Referrer-Policy no-referrer
+		X-Frame-Options DENY
+		?Cache-Control "private, no-cache"
+		-Server
+	}
+	# The site is open (Owner, 9 Dec 2026): lessons, slides, books and the atlas need no invitation.
+	# Reader routes ("Did this land?" answers; invitation words) go to the gateway.
+	handle /_lesson/* {
+		reverse_proxy 127.0.0.1:8471
+	}
+	# The card atlas: the gateway serves the page (from the atlas branch) and its data
+	# (CascadeServer/gateway/cascade_gateway/atlas.py).
+	handle /atlas* {
+		reverse_proxy 127.0.0.1:8471
+	}
+	# Links made before invitation words (/enter#token) still work.
+	handle /enter {
+		root * @SITE@
+		rewrite * /enter.html
+		file_server
+	}
+	# Reserved for the co-hosted DHP scheduler (OPERATIONS.md, "Co-hosted applications"): the exact path and everything
+	# under it, before files and invitation words. The scheduler is served on its own origin; its redirect fragment, if
+	# Cascade enabled it, sends /scheduler/<rest>?<query> there. Otherwise the path answers 503. Never cached, so a pause
+	# takes effect at once. An invitation cannot be named "scheduler".
+	@reserved_scheduler path /scheduler /scheduler/*
+	handle @reserved_scheduler {
+		header Cache-Control "no-store"
+		import @APPS@/scheduler.redirect*.caddy
+		respond "Not available." 503
+	}
+	# Files are served as they are. Any other path may be an invitation word (cascadelab.dev/teacher): the gateway's
+	# page remembers it, so that reader's answers carry their name, and goes on to /.
+	handle {
+		root * @SITE@
+		@notfile {
+			not path / /slides /slides/ /books /books/
+			not file
+		}
+		handle @notfile {
+			rewrite * /_lesson/word
+			reverse_proxy 127.0.0.1:8471
+		}
+		file_server
+	}
+}

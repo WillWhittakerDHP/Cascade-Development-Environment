@@ -1,0 +1,32 @@
+[Unit]
+Description=CascadeLessons: lesson invitations and reader feedback (Unix socket only)
+After=local-fs.target
+
+[Service]
+User=cascade-lessons
+Group=cascade-lessonsclient
+Environment=CASCADE_LESSONS_STATE=/srv/cascade-lessons/state CASCADE_LESSONS_SOCKET=/run/cascade-lessons/lessons.sock PYTHONDONTWRITEBYTECODE=1
+RuntimeDirectory=cascade-lessons
+RuntimeDirectoryMode=0750
+ExecStart=/usr/bin/python3 -I -B /opt/cascade/lessons/cascade_lessons_service.py
+Restart=always
+RestartSec=3
+UMask=0077
+ProtectSystem=strict
+ReadWritePaths=/srv/cascade-lessons/state
+ProtectHome=yes
+PrivateTmp=yes
+PrivateNetwork=yes
+PrivateDevices=yes
+NoNewPrivileges=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+RestrictAddressFamilies=AF_UNIX
+CapabilityBoundingSet=
+SystemCallFilter=@system-service
+MemoryMax=256M
+TasksMax=32
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,110 @@
+{
+ "schema": "CASCADELAB-TRIAL-1",
+ "capability": "counts-under-deletion",
+ "title": "Maintain the counts by x of a finite family of pairs while pairs are deleted",
+ "demands": {
+  "counts-after-deletions": {
+   "statement": "After loading a finite family G of pairs (x, y) and applying any sequence of deletion requests, answer the current counts by x: for each x with at least one pair, the number of pairs in G with that x.",
+   "lawful_inputs": "any finite set of integer pairs; any sequence of deletion requests (x, y), whether or not the pair is present",
+   "reads": "the initial family once, at load; afterwards only each deletion request (x, y), with no indication whether the pair existed; no reread of the source",
+   "operations": [
+    "delete"
+   ],
+   "continuations": "after every request, counts answers for the family as it now is, and stays answerable after any further lawful requests",
+   "query": "counts",
+   "success": {
+    "by": "equal"
+   }
+  },
+  "counts-after-present-deletions": {
+   "statement": "As counts-after-deletions, but only for deletion requests that name a pair present at that moment.",
+   "lawful_inputs": "any finite set of integer pairs; deletion requests (x, y) only for pairs present when the request is made (the caller promises this; the updater is still not told)",
+   "reads": "the initial family once, at load; afterwards only each deletion request (x, y), with no indication whether the pair existed; no reread of the source",
+   "operations": [
+    "delete"
+   ],
+   "continuations": "after every request, counts answers for the family as it now is, and stays answerable after any further lawful requests",
+   "query": "counts",
+   "success": {
+    "by": "equal"
+   },
+   "precondition": "present",
+   "extends": "counts-after-deletions"
+  }
+ },
+ "reference": {
+  "file": "reference.py",
+  "note": "explicit finite semantics over the set of pairs (independent of every alternative's representation); lawful() states the preconditions a narrowed demand may impose"
+ },
+ "alternatives": {
+  "sql-rows": {
+   "kind": "SQL (SQLite) realization",
+   "versions": {
+    "1": {
+     "file": "alternatives/sql-rows/v1.sql.json",
+     "demand": "counts-after-deletions",
+     "note": "one row per pair; GROUP BY counts"
+    }
+   }
+  },
+  "fn-rows": {
+   "kind": "function realization",
+   "versions": {
+    "1": {
+     "file": "alternatives/fn-rows/v1.py",
+     "demand": "counts-after-deletions",
+     "note": "adjacency map x -> set of y"
+    }
+   }
+  },
+  "counts-only": {
+   "kind": "counts-only shortcut",
+   "versions": {
+    "1": {
+     "file": "alternatives/counts-only/v1.py",
+     "demand": "counts-after-deletions",
+     "note": "stores |X| counts and decrements on every request",
+     "status": "retired",
+     "failing": "witnesses/counts-only@1__crossed.json"
+    },
+    "2": {
+     "file": "alternatives/counts-only/v2.py",
+     "demand": "counts-after-present-deletions",
+     "inherits": "counts-only@1",
+     "note": "the update rule of counts-only@1, under the demand whose deletions name present pairs (the caller's promise, not information the updater receives)"
+    }
+   }
+  }
+ },
+ "workloads": [
+  "workloads/diagonal.json",
+  "workloads/crossed.json",
+  "workloads/rectangle.json"
+ ],
+ "regressions": [
+  "regressions/absent-pair-delete.json"
+ ],
+ "grounds": [
+  {
+   "id": "counts-delete-lean",
+   "file": "grounds/CountsDelete.lean",
+   "declarations": [
+    "CascadeLab.Trials.CountsUnderDeletion.shortcut_exact_of_mem",
+    "CascadeLab.Trials.CountsUnderDeletion.shortcut_wrong_without_presence"
+   ],
+   "assumptions": [
+    "the Lean model `shortcut` mirrors apply() in alternatives/counts-only/v2.py (checked by reading and by the trial's runs, not by proof)",
+    "Lean naturals stand in for the trial's integers; the model's truncated subtraction matches v2 only where the precondition holds (counts never go below zero)",
+    "general theory used: Mathlib Finset (filter_erase, card_erase_of_mem, erase_eq_of_notMem) at the ordinary build's Mathlib"
+   ],
+   "supports": [
+    "counts-only@2"
+   ],
+   "recorded": {
+    "sha256": "60ec59d234d6ee4b7646d917af83cdf1aa779391855ce8e2a9de6e3b3554a23c",
+    "build": "1.0.1+lean4.36.0 (build key 4d236f2ee8f25343)"
+   }
+  }
+ ],
+ "limits": "Integer pairs; deletion only (no insertion); one query (counts). Python alternatives run in a separate process and receive only what the runner passes, but are not otherwise confined."
+}

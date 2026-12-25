@@ -1,0 +1,129 @@
+name: The research corpus
+# Two jobs.  `memory` is cheap and runs on every change under CascadeMemory: what the files alone decide about the
+# corpus, and the consolidation tools' own behaviours.
+# `assessment` compares the whole corpus before and after the change: what vanished, changed or no longer
+# compiles, whether anything outside the corpus cites it, and what the comparison could not settle; and checks the
+# integrity of the whole corpus as it then reads.
+# checks.yml runs it on a change that is to join main, and asks for it on main when the change has landed: that run
+# keeps the reading of the corpus that the next change starts from. A push to a lab/* branch alone runs nothing.
+on:
+  workflow_call:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: memory-${{ github.ref }}
+  cancel-in-progress: true
+defaults:
+  run:
+    shell: bash                              # with pipefail: a step fails when what it pipes to `tee` does
+jobs:
+  memory:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Corpus integrity (sorry, axioms, duplicate homes, final names, commission labels, theorem docstrings)
+        # What the files alone decide (no Lean). `assessment` runs every check on the reading it makes. Each check is
+        # enforced or reported per CascadeMemory/consolidation/integrity.json.
+        run: python3 -I -B CascadeMemory/consolidation/integrity.py check
+      - name: The configuration names only what is there, and no exemption outlives its material
+        # A setting a tool still reads after the thing it names has gone is read as architecture by the next engineer.
+        run: python3 -I -B CascadeMemory/consolidation/configuration.py
+      - name: The words the change adds to the corpus, for its reviewer
+        # A step's summary holds at most 1 MiB; the log has the rest.
+        if: github.ref != 'refs/heads/main'
+        run: |
+          python3 -I -B CascadeMemory/consolidation/integrity.py prose --base "$(git merge-base HEAD origin/main)" | tee "$RUNNER_TEMP/words.md"
+          head -c 1000000 "$RUNNER_TEMP/words.md" >> "$GITHUB_STEP_SUMMARY"
+      - name: Consolidation index is the one its META describes, and the consolidation tools' own behaviours hold
+        # The Lean-dependent tests of these tools run on the research server (they skip here); see the tools' README.
+        run: |
+          python3 -I -B CascadeMemory/consolidation/index.py check --index-only
+          for test in assess configuration existing leads runtime candidate consolidate integrity population compare relocate refresh resolver sync views; do
+            python3 -I -B "CascadeMemory/consolidation/tests/${test}_test.py"
+          done
+  assessment:
+    name: What the change does to the existing mathematics
+    runs-on: ubuntu-24.04
+    timeout-minutes: 150                     # a first reading of the whole corpus; about ten minutes once one is kept
+    env:
+      GH_TOKEN: ${{ github.token }}
+      CASCADE_CONSOLIDATION_DATA: ${{ github.workspace }}/.reading
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Could the change alter any mathematics?
+        id: plan
+        run: |
+          base=$(git merge-base HEAD origin/main)
+          echo "base=$base" >> "$GITHUB_OUTPUT"
+          if [ "$GITHUB_EVENT_NAME" = workflow_dispatch ]; then     # asked for by hand or on main: read it all
+            echo "needs=true" | tee -a "$GITHUB_OUTPUT"
+          else
+            python3 -I -B CascadeMemory/consolidation/assess.py plan --base "$base" | tee -a "$GITHUB_OUTPUT"
+          fi
+          echo "reader=$(cat CascadeMemory/consolidation/{Dump.lean,tree.py,finder.py} VERSIONS.json | sha256sum | cut -c1-16)" >> "$GITHUB_OUTPUT"
+      - name: Provision the adopted foundation (verified runtime and compiled build; no compilation)
+        if: steps.plan.outputs.needs == 'true'
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL
+          export CASCADE_HOME="$RUNNER_TEMP/cascade"; . scripts/env.sh
+          scripts/provision-session.sh --full --no-directory --by "integration assessment (CI)"
+      - name: The last reading of the corpus (each file is read again only when it or something under it changed)
+        id: reading
+        if: steps.plan.outputs.needs == 'true'
+        uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
+        with:
+          path: |
+            .reading/build
+            .reading/dump
+          key: corpus-reading-${{ steps.plan.outputs.reader }}-${{ github.sha }}
+          restore-keys: corpus-reading-${{ steps.plan.outputs.reader }}-
+      - name: Compare the corpus before and after
+        if: steps.plan.outputs.needs == 'true'
+        run: |
+          export CASCADE_HOME="$RUNNER_TEMP/cascade"; . scripts/env.sh
+          export CASCADE_FOUNDATION=$(ls -d "$CASCADE_HOME"/lab-work/foundations/*/NATIVE/LEAN) CASCADE_CONSOLIDATION_PORTABLE=1
+          export PATH="$(ls -d "$CASCADE_HOME"/runtime-home/toolchains/*/bin):$PATH"
+          python3 -I -B CascadeMemory/consolidation/assess.py pair --base "${{ steps.plan.outputs.base }}" \
+            --cited-url https://api.cascadelab.dev/status/cited --out "$RUNNER_TEMP/assessment" --summary "$GITHUB_STEP_SUMMARY"
+      - name: Corpus integrity over the whole reading (sorry, axioms, duplicate homes, final names, commission labels, theorem docstrings)
+        # the comparison read the changed corpus last, so .reading/dump is it; a dump of anything else is refused
+        if: ${{ !cancelled() && steps.reading.outcome == 'success' }}
+        run: |
+          export CASCADE_HOME="$RUNNER_TEMP/cascade"; . scripts/env.sh
+          export CASCADE_FOUNDATION=$(ls -d "$CASCADE_HOME"/lab-work/foundations/*/NATIVE/LEAN) CASCADE_CONSOLIDATION_PORTABLE=1
+          export PATH="$(ls -d "$CASCADE_HOME"/runtime-home/toolchains/*/bin):$PATH"
+          python3 -I -B CascadeMemory/consolidation/integrity.py check --dump .reading/dump
+      - name: Synchronizing a workspace, and the boundary of a check (their tests need Lean)
+        if: steps.plan.outputs.needs == 'true'
+        run: |
+          export CASCADE_HOME="$RUNNER_TEMP/cascade"; . scripts/env.sh
+          export CASCADE_FOUNDATION=$(ls -d "$CASCADE_HOME"/lab-work/foundations/*/NATIVE/LEAN) CASCADE_CONSOLIDATION_PORTABLE=1
+          export PATH="$(ls -d "$CASCADE_HOME"/runtime-home/toolchains/*/bin):$PATH"
+          unset CASCADE_CONSOLIDATION_DATA
+          python3 -B CascadeMemory/consolidation/tests/sync_test.py
+          python3 -B CascadeServer/tests/boundary_test.py
+      - name: Keep the reading for the next change
+        # main's reading serves every later change; a change keeps one only when there was none
+        if: always() && steps.plan.outputs.needs == 'true' && (github.ref == 'refs/heads/main' || steps.reading.outputs.cache-matched-key == '')
+        uses: actions/cache/save@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
+        with:
+          path: |
+            .reading/build
+            .reading/dump
+          key: corpus-reading-${{ steps.plan.outputs.reader }}-${{ github.sha }}
+      - if: always() && steps.plan.outputs.needs == 'true'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: comparison-with-the-merge-base
+          path: |
+            ${{ runner.temp }}/assessment/assessment.json
+            ${{ runner.temp }}/assessment/comparison/
+          if-no-files-found: warn

@@ -1,0 +1,100 @@
+{
+ "schema": "CASCADELAB-TRIAL-RUN-1",
+ "capability": "relation-from-counts",
+ "alternative": "search-backward",
+ "version": "1",
+ "demand": "family-with-counts",
+ "demand_text": [
+  {
+   "family-with-counts": {
+    "statement": "Given finite value sets xs and ys and requested counts by x and by y, return a set of pairs from xs x ys with exactly those counts, or certify that none exists.",
+    "lawful_inputs": "finite xs, ys; counts as [[value, n], ...]; an optional search budget in limits",
+    "reads": "the request, once; limits.budget",
+    "operations": [],
+    "continuations": "none (one-shot)",
+    "query": "relation",
+    "success": {
+     "by": "check"
+    },
+    "check": "check.py:acceptable"
+   }
+  }
+ ],
+ "workload": "workloads/interrupted.json",
+ "fixture": null,
+ "keys": {
+  "demand": "6d510ffe92c5a7225c2a1eb512606665ae908d090857947d4d653e2b4ce42d66",
+  "alternative": "d2510ee40cd38d544842333f202239858f0ef691260ef2707e6170a857b21529",
+  "reference": "a27658bd66b2565fb7c70cc7cfc6ba4f627ff36e25685093ce349b5affbcfa87",
+  "workload": "8f230aec6fb9cba2812ad9bbafa577cd990633d3c946f1716e0017a1e9ac0f56",
+  "support": "5a4bd323c659da24da6068848eb6255c5a3add515d4cc0e2f33b95b8864723f8",
+  "judging": "6f3908e7601ffbcff73ebadcd3a51c96e8193652d495f082b520f04d5896a59e",
+  "limits": "8c34b74e38c8e89f3f609b0fffd6a0267f519fe5eb91d632f9c2fadcc471f2bd",
+  "timeout": 60
+ },
+ "git_head": {
+  "commit": "0dd5b3753af44b9dbdf7b0be73eb3c7834328dbd",
+  "trial_dir_uncommitted": true
+ },
+ "files": {
+  "alternative": "alternatives/search-backward/v1.py",
+  "reference": "reference.py"
+ },
+ "environment": {
+  "lab": "CascadeLab-1.23.0",
+  "python": "3.13.18",
+  "sqlite": "3.55.0"
+ },
+ "access": {
+  "passed_to_alternative": "initial and limits once (make), then each operation alone (apply), then the query name (observe); never the reference, the demand, the workload file or the source after loading",
+  "enforced": [
+   "what the runner passes (separate process, request on stdin)",
+   "wall-clock timeout per run (reported as a stopped outcome, never as an obstruction)",
+   "SQL alternatives: the Lab's SQLite authorizer (no ATTACH, PRAGMA, transaction control)"
+  ],
+  "assumed": [
+   "the alternative does not read files or the network on its own (not confined beyond the research server's job sandbox)",
+   "search budgets in `limits` are honoured by the alternative itself"
+  ]
+ },
+ "limits": {
+  "budget": 5
+ },
+ "timeout_s": 60,
+ "started": "2026-12-23T17:06:43Z",
+ "applicable": true,
+ "verdict": "inconclusive",
+ "checkpoints": [
+  {
+   "at": "initial",
+   "op": null,
+   "reference": {
+    "kind": "obstruction",
+    "certificate": {
+     "exhaustive": true,
+     "searched": 16,
+     "domain": 16,
+     "method": "every subset of xs x ys"
+    }
+   },
+   "got": {
+    "kind": "stopped",
+    "reason": "budget",
+    "searched": 5,
+    "domain": 16
+   },
+   "verdict": "inconclusive",
+   "why": "the method stopped (budget) before deciding; this is not an obstruction and not a failure"
+  }
+ ],
+ "first_divergence": null,
+ "error": null,
+ "traceback": null,
+ "costs": {
+  "observed": true,
+  "wall_s": 0.0339,
+  "children_max_rss_kb": 23868,
+  "state_sizes": null,
+  "note": "observed on this machine for this workload; not a bound"
+ }
+}

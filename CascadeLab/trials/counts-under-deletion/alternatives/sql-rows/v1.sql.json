@@ -1,0 +1,9 @@
+{
+ "schema": "CASCADELAB-TRIAL-SQL-1",
+ "note": "SQL realization: one row per pair under a primary key; counts by GROUP BY.  Deleting an absent pair deletes nothing.",
+ "ddl": "CREATE TABLE g(x INTEGER NOT NULL, y INTEGER NOT NULL, PRIMARY KEY (x, y)) STRICT;",
+ "load": {"sql": "INSERT INTO g(x, y) VALUES (?, ?)"},
+ "ops": {"delete": "DELETE FROM g WHERE x = ? AND y = ?"},
+ "observe": {"counts": "SELECT x, COUNT(*) FROM g GROUP BY x ORDER BY x"},
+ "outcome": "determination"
+}

@@ -1,0 +1,29 @@
+{
+ "about": "Settings of integrity.py. `enforce`: a check set to true fails `integrity.py check` when it finds something or could not run; false reports it. `role_words` are reported and never refused. Labels under `historical_dirs` (material brought in at a pin) are counted apart and never refused.",
+ "maintained_dirs": [],
+ "labels": "ci/commission-labels.json",
+ "labels_tool": "CascadeServer/research/commission_labels.py",
+ "foundation_plan": "CascadeMemory/consolidation/foundation-plan.json",
+ "negative_controls": "CascadeMemory/consolidation/negative_controls.json",
+ "role_words": [
+  "Critic",
+  "Lexicographer",
+  "Architect",
+  "Archivist",
+  "Banker",
+  "Formalizer",
+  "Librarian",
+  "Teacher",
+  "Copy"
+ ],
+ "historical_dirs": [
+ ],
+ "enforce": {
+  "sorry": true,
+  "axioms": true,
+  "duplicates": true,
+  "final_names": true,
+  "labels": true,
+  "theorem_docs": true
+ }
+}

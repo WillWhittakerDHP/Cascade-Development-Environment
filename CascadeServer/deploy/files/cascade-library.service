@@ -1,0 +1,34 @@
+[Unit]
+Description=CascadeLibrary registry service (records + restricted texts; Unix socket only)
+After=local-fs.target
+
+[Service]
+User=cascade-library
+Group=cascade-libraryclient
+EnvironmentFile=/etc/cascade/server.env
+Environment=CASCADE_LIBRARY_ROOT=/srv/cascade-library CASCADE_LIBRARY_SOCKET=/run/cascade-library/library.sock PYTHONDONTWRITEBYTECODE=1
+RuntimeDirectory=cascade-library
+RuntimeDirectoryMode=0750
+ExecStart=/usr/bin/python3 -I -B /opt/cascade/library/cascade_library_service.py
+Restart=always
+RestartSec=3
+UMask=0077
+ProtectSystem=strict
+ReadWritePaths=/srv/cascade-library
+ProtectHome=yes
+PrivateTmp=yes
+PrivateNetwork=yes
+PrivateDevices=yes
+NoNewPrivileges=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+RestrictAddressFamilies=AF_UNIX
+CapabilityBoundingSet=
+SystemCallFilter=@system-service
+# pdftotext runs inside this unit on owner-supplied PDFs: bounded memory and tasks.
+MemoryMax=2G
+TasksMax=64
+
+[Install]
+WantedBy=multi-user.target

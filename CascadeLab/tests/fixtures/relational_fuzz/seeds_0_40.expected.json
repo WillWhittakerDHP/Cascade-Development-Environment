@@ -1,0 +1,25 @@
+{
+ "schema": "CASCADELAB-RELATIONAL-FUZZ-1",
+ "seeds": [
+  0,
+  40
+ ],
+ "generator": "cascadelab.finite.relational_gen.gen",
+ "specs_sha256": "4ae5903d62dc870f9fb51c0a93efbf28dadf0393fcb2f1a247ea58e3e9a2b929",
+ "python_sha256": "5c09807ef7e3463f46caf51f07e787fc17f45a48eb4b1d14698d2ce5bb711df7",
+ "python": {
+  "spec_errors": 0,
+  "ill_typed": 23,
+  "resource": 0
+ },
+ "stats": {
+  "agree/relational/enumerated": 6,
+  "agree/relational/extremal": 4,
+  "agree/relational/listed": 7,
+  "refusal/invalid/well_typed=False": 23
+ },
+ "bad": [],
+ "planted": null,
+ "status": "agree",
+ "_provenance": "N run on the research server, build 1.0.1+lean4.36.0-1657eb89fad5eb75, workspace eng-216-fuzz at f052482, 2026-12-06; the full answer minus run_dir. Seeds 0-1999 on the same build: 799 agree (375 listed, 290 extremal, 134 enumerated), 1201 invalid on ill-typed, 0 bad."
+}
