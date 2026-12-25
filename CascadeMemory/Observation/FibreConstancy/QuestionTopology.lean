@@ -9,7 +9,8 @@ Read a yes/no question as the set where it holds.  The questions monotone along 
 Alexandrov topology whose closure is the down-closure (`closure_monotoneTopology`), and the classes of questions that
 arise so are those closed under arbitrary conjunction and disjunction (`monotone_class_tfae`).  In any topology a point
 `t` decides which open questions are possible over `Γ` iff `t` is a generic point of the closure of `Γ`
-(`decides_open_iff`); for the topology of monotone questions this is `tops_iff_isGenericPoint`.  For a class not closed
+(`decides_open_iff`), and it is enough to ask the questions of a basis (`basis_decides_iff`); for the topology of
+monotone questions this is `tops_iff_isGenericPoint`.  For a class not closed
 under conjunction, a point can decide possibility over `Γ` for each question, with every question possible there and no
 member of `Γ` satisfying all of them (`decider_without_joint_possibility`).
 -/
@@ -34,6 +35,15 @@ theorem decides_open_iff {Γ : Set X} {t : X} :
     (∀ U, IsOpen U → ((Γ ∩ U).Nonempty ↔ t ∈ U)) ↔ IsGenericPoint t (closure Γ) := by
   rw [isGenericPoint_def, eq_comm, ← meet_open_iff_closure_eq]
   simp
+
+theorem basis_decides_iff {B : Set (Set X)} {Γ : Set X} {t : X} (hB : TopologicalSpace.IsTopologicalBasis B) :
+    (∀ U ∈ B, (Γ ∩ U).Nonempty ↔ t ∈ U) ↔ IsGenericPoint t (closure Γ) := by
+  rw [← decides_open_iff]
+  refine ⟨fun h U hU => ⟨fun ⟨x, hx, hxU⟩ => ?_, fun ht => ?_⟩, fun h U hU => h U (hB.isOpen hU)⟩
+  · obtain ⟨V, hV, hxV, hVU⟩ := hB.exists_subset_of_mem_open hxU hU
+    exact hVU ((h V hV).1 ⟨x, hx, hxV⟩)
+  · obtain ⟨V, hV, htV, hVU⟩ := hB.exists_subset_of_mem_open ht hU
+    exact ((h V hV).2 htV).mono (Set.inter_subset_inter_right _ hVU)
 
 theorem quasiSober_iff_decides :
     QuasiSober X ↔

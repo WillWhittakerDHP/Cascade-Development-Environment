@@ -7,7 +7,8 @@ import Mathlib.Tactic
 The four premises of the integrated landing give sixteen families `ΓT T`.  Each premise can fail while the other three
 hold (`missing_witness`), and the families themselves determine which premises are selected (`family_order`).  Their
 translations do not: no readout of the translated presentation says whether the family entails its observed output
-(`no_observation_readout`).
+(`no_observation_readout`).  Every translated presentation passes the structural check `Form.Pres.struct`
+(`τ_struct`).
 -/
 namespace Cascade.Organization.Rival.PremiseFamilies
 open _root_.Organization.Rival Organization.Integrated
@@ -68,6 +69,10 @@ theorem family_order (T U : Prem) :
   · intro h s hs
     obtain ⟨hl,hc,hp⟩ := (membership _ _).1 hs
     exact (membership _ _).2 ⟨hl,hc,fun k hu => hp k (h k hu)⟩
+
+theorem τ_struct (T : Prem) : (τ T).struct = true := by
+  have h : ∀ b c, (PBv b c).struct = true := by decide
+  exact h _ _
 
 def bare : Prem := ⟨false,false,false,false⟩
 def observationOnly : Prem := ⟨true,false,false,false⟩

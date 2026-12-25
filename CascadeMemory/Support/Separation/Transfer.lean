@@ -13,7 +13,9 @@ Transfers both ways give equal answer fields (`image_eq_of_transfers`).
   factor is that of `D_in` exactly when `D_out` is nonempty (`product_image_eq_iff`).
 * **Congruence**: the catalogue is fixed and the reading of the premises changes.  The transfer is the identity
   (`Transfers.of_congr`).  Two readings of the premises that agree on the background give the same families, supports,
-  relevant and essential premises (`isSupport_congr`, `relevant_congr`, `essential_congr`).
+  relevant and essential premises (`isSupport_congr`, `relevant_congr`, `essential_congr`).  Two systems over the same
+  premises, with members and answers of any kind, have the same supports, relevant and essential premises as soon as the
+  same parts of the stock exclude (`support_congr_of_excludes`).
 * **Suppliers.**  Two suppliers that agree at the relevant keys on the candidate bearers give the same supports and the
   same relevant constraints (`isSupport_supplier`, `relevant_supplier`).  If some declared description has no candidate,
   any two suppliers give the same verdict (`semanticAnswerA_supplier_free`).  Agreement on the candidates of one of two
@@ -106,6 +108,16 @@ theorem excludes_congr (hp : ∀ p ∈ C, ∀ m ∈ base, (prem p m ↔ prem' p 
   constructor
   · intro h m hm; rw [← hq m hm.1]; exact h m hm
   · intro h m hm; rw [hq m hm.1]; exact h m hm
+
+theorem support_congr_of_excludes {M' A' : Type} {base' : Set M'} {prem₁ : P → M' → Prop} {q₁ : M' → A'} {X' : Set A'}
+(h : ∀ S ⊆ C, Excludes base prem q X S ↔ Excludes base' prem₁ q₁ X' S) :
+    (∀ S, IsSupport base prem q X C S ↔ IsSupport base' prem₁ q₁ X' C S) ∧
+    (∀ p, Relevant base prem q X C p ↔ Relevant base' prem₁ q₁ X' C p) ∧
+    (∀ p, Essential base prem q X C p ↔ Essential base' prem₁ q₁ X' C p) := by
+  have s : ∀ S, IsSupport base prem q X C S ↔ IsSupport base' prem₁ q₁ X' C S := fun S =>
+    and_congr_right fun hS => and_congr (h S hS) (forall₂_congr fun T hT => not_congr (h T (hT.subset.trans hS)))
+  refine ⟨s, fun p => exists_congr fun S => and_congr_left' (s S), fun p => and_congr_right fun _ => ?_⟩
+  rw [h C subset_rfl, h (C \ {p}) Set.sdiff_subset]
 
 theorem isSupport_congr (hp : ∀ p ∈ C, ∀ m ∈ base, (prem p m ↔ prem' p m))
     (hq : ∀ m ∈ base, q m = q' m) {S : Set P} :

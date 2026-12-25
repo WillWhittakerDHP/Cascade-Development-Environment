@@ -10,7 +10,9 @@ is a sub-record that does not fit while every one-round deletion does.
 
 For finitely many hypotheses, a minimal failure has at most as many rounds as the sum, over the
 hypotheses, of the numbers of rounds critical for each hypothesis (`card_le_sum_crit`); a Helly-type
-witness size `h p` for hypothesis `p` bounds its critical rounds by `h p` (`crit_card_le_of_helly`).
+witness size `h p` for hypothesis `p` bounds its critical rounds by `h p` (`crit_card_le_of_helly`).  If a bound `κ p`
+holds only for failures of at least `N` rounds and outside `e` of them, a minimal failure has at most
+`max (N - 1) (∑ p, κ p + e)` rounds (`card_le_max`).
 -/
 
 namespace Cascade.MinimalFailure
@@ -79,6 +81,21 @@ theorem card_le_sum_of_crit_le [Fintype P] (κ : P → ℕ)
     {S : Finset ι} (h : MinFail C S) : S.card ≤ ∑ p, κ p :=
   (card_le_sum_crit h).trans
     (Finset.sum_le_sum fun p _ => hκ p S (fun hS => h.1 ⟨p, hS⟩))
+
+theorem card_le_max [Fintype P] (N e : ℕ) (κ : P → ℕ) {S : Finset ι} (h : MinFail C S)
+    (big : N ≤ S.card → ∃ Z : Finset ι, Z.card ≤ e ∧ ∀ p, (crit C p S \ Z).card ≤ κ p) :
+    S.card ≤ max (N - 1) (∑ p, κ p + e) := by
+  by_cases hS : N ≤ S.card
+  · obtain ⟨Z, hZ, hc⟩ := big hS
+    refine le_max_of_le_right ?_
+    have sub : S \ Z ⊆ univ.biUnion fun p => crit C p S \ Z := fun r hr => by
+      obtain ⟨hr, hz⟩ := mem_sdiff.1 hr
+      obtain ⟨p, hp, hc⟩ := mem_biUnion.1 (subset_biUnion_crit h hr)
+      exact mem_biUnion.2 ⟨p, hp, mem_sdiff.2 ⟨hc, hz⟩⟩
+    have := (card_le_card sub).trans (card_biUnion_le.trans (sum_le_sum fun p _ => hc p))
+    have := le_card_sdiff Z S
+    omega
+  · exact le_max_of_le_left (by omega)
 
 theorem crit_subset_of_fail {p : P} {S T : Finset ι} (hTS : T ⊆ S)
     (hT : ¬ PFits C p T) : crit C p S ⊆ T := by

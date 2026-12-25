@@ -11,6 +11,11 @@ finite local sets is exactly realized iff on each finite set of constituents the
 with running intersection, iff the graph of constituents that share a window has no induced cycle of length at least 4
 and any finitely many, at least two, constituents that share windows in pairs lie in one window. Boolean values are
 enough for this. Directed covering windows meet the condition (`ExactRealization.exact_of_finite`).
+
+For finitely many observers, each watching some kinds of event, the same condition on the sets of kinds decides whether
+records that agree in pairs always come from one history (`possiblePairsSuffice_iff_traceAcyclic`). For infinitely
+many it is not sufficient: observers watching one kind each, all different, meet it, and if each records one event, no
+finite history gives all the records (`traceAcyclic_not_possiblePairsSuffice`).
 -/
 
 set_option autoImplicit false
@@ -165,5 +170,48 @@ theorem finite_exact_iff_traceAcyclic (hv : ∀ p, ∃ i, p ∈ U i) :
     (∀ (V : P → Type) (e : ∀ i, Set (∀ p : U i, V p)), PairwiseCompatible U e → (∀ i, (e i).Finite) →
       ExactlyRealized U e) ↔ ∀ F, TraceAcyclic U F :=
   ⟨fun h => traceAcyclic_of_realized (h fun _ => Bool), fun h _ _ hc hfin => exactlyRealized_of_traces hv h hfin hc⟩
+
+section Observers
+
+open Histories.JointReturns PossibleRecords OrderedCuts
+
+theorem possiblePairsSuffice_iff_traceAcyclic {L ι : Type} {A : ι → L → Prop} [∀ i, DecidablePred (A i)] [Finite ι] :
+    PossiblePairsSuffice A ↔ ∀ F : Finset L, TraceAcyclic (fun i => {x | A i x}) F := by
+  classical
+  rw [possiblePairsSuffice_iff_cliques, traceAcyclic_iff_cliques]
+  refine and_congr_right fun _ => ⟨fun h K hK hc => h K hK hc, fun h K hK hc => ?_⟩
+  by_contra! hn
+  choose x hx hxA using hn
+  obtain ⟨a, ha, b, hb, hab⟩ := hK
+  have hf : (insert a (insert b (Set.range x))).Finite := ((Set.finite_range x).insert b).insert a
+  have hs : insert a (insert b (Set.range x)) ⊆ K := by
+    rintro _ (rfl | rfl | ⟨i, rfl⟩); exacts [ha, hb, hx i]
+  obtain ⟨i, hi⟩ := h hf.toFinset (by simpa using ⟨a, by simp, b, by simp, hab⟩) (by simpa using hc.subset hs)
+  exact hxA i (hi (by simp))
+
+theorem traceAcyclic_not_possiblePairsSuffice : let A : ℕ → ℕ → Prop := fun i x => x = i
+    (∀ F : Finset ℕ, TraceAcyclic (fun i => {x | A i x}) F) ∧
+    ((∀ n ≥ 4, IsEmpty (SimpleGraph.cycleGraph n ↪g Together A)) ∧
+      ∀ K : Set ℕ, K.Nontrivial → (Together A).IsClique K → ∃ i, ∀ x ∈ K, A i x) ∧
+    ¬ PossiblePairsSuffice A := by
+  intro A
+  have none (x y : ℕ) : ¬ (Together A).Adj x y := fun ⟨h, i, a, b⟩ => h (a.trans b.symm)
+  have cyc : ∀ n ≥ 4, IsEmpty (SimpleGraph.cycleGraph n ↪g Together A) := fun n hn => ⟨fun f => by
+    obtain ⟨m, rfl⟩ : ∃ m, n = m + 2 := ⟨n - 2, by omega⟩
+    exact none _ _ (f.map_rel_iff.2 (show (SimpleGraph.cycleGraph (m + 2)).Adj 0 1 by
+      simp [SimpleGraph.cycleGraph_adj]))⟩
+  refine ⟨traceAcyclic_iff_cliques.2 ⟨cyc, fun K ⟨a, ha, b, hb, h⟩ hc => (none _ _ (hc ha hb h)).elim⟩,
+    ⟨cyc, fun K ⟨a, ha, b, hb, h⟩ hc => (none _ _ (hc ha hb h)).elim⟩, fun h => ?_⟩
+  obtain ⟨w, -, hw⟩ := h (fun i => {[i]}) (by rintro i _ rfl x hx; simpa [A] using hx) (by
+    rintro i j _ rfl
+    refine ⟨[j], rfl, ?_⟩
+    by_cases e : i = j
+    · subst e; rfl
+    · simp [proj, A, e, Ne.symm e]) 0 [0] rfl
+  refine Set.infinite_univ (w.toFinset.finite_toSet.subset fun i _ => ?_)
+  have : i ∈ proj (A i) w := by rw [show _ = [i] from hw i]; simp
+  simpa using ((mem_proj _).1 this).1
+
+end Observers
 
 end Cascade.Form.Glue.Windows.TraceAcyclicity

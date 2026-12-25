@@ -1,5 +1,6 @@
 import Mathlib
 import Cascade.Assembly
+import Organization.Incidence
 
 /-!
 # Extraction and reconstruction: an abstract Galois connection
@@ -11,7 +12,9 @@ Data: a carrier `S : Set X` and descriptions `r i : X → L i` (any index type `
   which is allowed).
 
 `gc`: for `A ⊆ S`, `E A ≤ e ↔ A ⊆ R e`.  Then `E (R e) ≤ e`, `A ⊆ R (E A)` for `A ⊆ S`,
-`R (E (R e)) = R e`, `E (R (E A)) = E A`.
+`R (E (R e)) = R e`, `E (R (E A)) = E A`.  With the values of all descriptions collected in `Σ i, L i`, and `x` incident
+to `⟨i, l⟩` when `r i x = l`, `E` is the existential image (`sigma_E_eq_exImg`) and `R` the universal preimage
+(`R_eq_inter_allPre`) of `Organization.Incidence.img_gc`.
 
 `recon_eq_iff`: `A = R e ↔ A = R (E A) ∧ E A = E (R e)`.  Being a reconstruction factors into
 *being closed* (a condition on `A` alone) and *showing the same as the reconstruction* (a condition
@@ -60,6 +63,16 @@ theorem gc {A : Set X} (hA : A ⊆ S) (e : ∀ i, Set (L i)) :
 theorem galoisConnection_univ :
     GaloisConnection (E r) (R (Set.univ : Set X) r) := fun A e =>
   (gc (S := Set.univ) (Set.subset_univ A) e)
+
+theorem sigma_E_eq_exImg (A : Set X) :
+    Set.univ.sigma (E r A) = Organization.Incidence.exImg (fun x (p : Σ i, L i) => r p.1 x = p.2) A := by
+  ext ⟨i, l⟩
+  simp [E, Organization.Incidence.exImg]
+
+theorem R_eq_inter_allPre (e : ∀ i, Set (L i)) :
+    R S r e = S ∩ Organization.Incidence.allPre (fun x (p : Σ i, L i) => r p.1 x = p.2) (Set.univ.sigma e) := by
+  ext x
+  simp [R, Organization.Incidence.allPre, Sigma.forall]
 
 theorem E_R_le (e : ∀ i, Set (L i)) : E r (R S r e) ≤ e :=
   (gc (R_subset e) e).mpr le_rfl

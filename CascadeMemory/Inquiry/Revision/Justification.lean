@@ -10,6 +10,8 @@ justifications is in (`In`).
 * A node is in after a withdrawal exactly when some part of the environment that avoids the withdrawn entries derives
   it (`in_diff_iff`).  If the environment is finite, it is enough to look at the minimal environments that derive the
   node, which are its label (`in_iff_minimal_environment`, `in_diff_iff_minimal_environment`).
+* The nodes that are not in form the greatest set of nodes outside the environment that meets every justification of
+  each of its members (`isGreatest_not_derives`).  So a node is out exactly when it lies in some such set.
 * When the nodes that are in form a finite set, an exclusion survives a withdrawal exactly when one of its supports
   consists of nodes still in (`exclusion_survives_iff_labels`).
 * The environment left by objections under a policy is that left by withdrawing the entries the policy does not keep
@@ -48,6 +50,17 @@ theorem Derives.mono {just : Tok → Set (Set Tok)} {E E' : Set Tok} {t : Tok} (
   induction ht with
   | asserted hm => exact .asserted (h hm)
   | derived hA _ ih => exact .derived hA ih
+
+theorem isGreatest_not_derives (just : Tok → Set (Set Tok)) (E : Set Tok) :
+    IsGreatest {D : Set Tok | Disjoint D E ∧ ∀ t ∈ D, ∀ A ∈ just t, (A ∩ D).Nonempty} {t | ¬ Derives just E t} := by
+  refine ⟨⟨Set.disjoint_left.2 fun t h hE => h (.asserted hE), fun t h A hA => ?_⟩, fun D ⟨hd, hD⟩ t ht h => ?_⟩
+  · by_contra hn
+    exact h (.derived hA fun s hs => by_contra fun k => hn ⟨s, hs, k⟩)
+  · induction h with
+    | asserted h => exact Set.disjoint_left.1 hd ht h
+    | derived hA _ ih =>
+      obtain ⟨s, hs, hsD⟩ := hD _ ht _ hA
+      exact ih s hs hsD
 
 /-- A node is in under the environment `E` of asserted entries: it is in the closure of `E` under the justifications,
 whatever the contents. -/

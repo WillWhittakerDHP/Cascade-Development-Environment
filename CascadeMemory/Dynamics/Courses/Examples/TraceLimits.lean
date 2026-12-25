@@ -14,6 +14,7 @@ import CascadeMemory.Dynamics.FutureEquivalence.Counterexamples
   respecting the condition relates (`NoSimulation.no_sim`).
 * `Examples.endpoints_not_forces`: a word can fail to force the passage although its every endpoint is in `C` and is
   reached by some run through a present outside `C`.
+* `Examples.futC_not_refl`: without determinism `FutC` can fail between a present and itself.
 -/
 
 set_option autoImplicit false
@@ -169,6 +170,11 @@ theorem Examples.endpoints_not_forces :
     cases h
     exact ⟨rfl, [false], [true], false, rfl, .cons rfl (.nil _), by simp, .cons rfl (.nil _)⟩
   · exact .cons rfl (y := true) rfl (.cons rfl (y := true) rfl (.nil rfl))
+
+theorem Examples.futC_not_refl : ∃ (S : LTS Bool Unit) (C : Bool → Prop),
+    ¬ FutC S C true true :=
+  ⟨⟨fun _ _ _ => True⟩, (· = true), fun h => by
+    simpa using h [()] true false (.cons trivial (.nil _)) (.cons trivial (.nil _))⟩
 
 end Cascade.Dynamics.Courses
 

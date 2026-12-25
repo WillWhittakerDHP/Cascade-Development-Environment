@@ -6,7 +6,9 @@ import CascadeMemory.Histories.Time.TimeInConditions
 If two sets occupy times in a window, so do their intersection and their union, and the four times satisfy the equation
 of inclusion and exclusion (`Dur.inter_union`, `Dur.sdiff`).  The time of the intersection can be any `j` with
 `0 ≤ j ≤ d, d'` and `d + d' ≤ e - s + j` (`exists_dur_inter_iff`).  So the two times settle it exactly when one of the
-sets fills the window or has time zero in it (`dur_inter_settled_iff`).
+sets fills the window or has time zero in it (`dur_inter_settled_iff`).  In any linearly ordered commutative group the
+range `[max 0 (a + b - n), min a b]` of the overlap has at most one point iff `a` or `b` is `0` or `n`
+(`subsingleton_overlap_iff`).
 
 Along a history, at an instant that is no date of a step, some visited value satisfies `P` and some satisfies `Q`
 exactly when one value satisfies both (`Hist.mem_inter_iff`).  At a step the value before it may satisfy `P` alone and
@@ -18,6 +20,17 @@ set_option autoImplicit false
 namespace Cascade.Histories.Time
 
 open Set
+
+theorem subsingleton_overlap_iff {G : Type*} [AddCommGroup G] [LinearOrder G] [IsOrderedAddMonoid G]
+    {a b n : G} (ha0 : 0 ≤ a) (ha : a ≤ n) (hb0 : 0 ≤ b) (hb : b ≤ n) :
+    (Icc (max 0 (a + b - n)) (min a b)).Subsingleton ↔ a = 0 ∨ a = n ∨ b = 0 ∨ b = n := by
+  rw [subsingleton_Icc_iff, min_le_iff, le_max_iff, le_max_iff]
+  have e1 : a ≤ a + b - n ↔ b = n := by
+    rw [le_sub_iff_add_le, add_le_add_iff_left]; exact ⟨hb.antisymm, ge_of_eq⟩
+  have e2 : b ≤ a + b - n ↔ a = n := by
+    rw [le_sub_iff_add_le, add_comm a, add_le_add_iff_left]; exact ⟨ha.antisymm, ge_of_eq⟩
+  rw [e1, e2, ha0.ge_iff_eq', hb0.ge_iff_eq']
+  tauto
 
 namespace Dur
 variable {S S' : Set ℝ} {s e d d' j : ℝ}

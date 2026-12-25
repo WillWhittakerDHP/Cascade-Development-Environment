@@ -11,7 +11,8 @@ pools (`LowerSlopeOn.loop`), and members coupled by any bounded operator `H` hav
 one contact balance (`existsUnique_contactBalance`), which is a balance wherever the residual points back into the
 domain (`ContactBalance.eq_zero`).  A discontinuous residual of positive lower slope can have no zero
 (`lowerSlopeOn_no_zero`).  `ContactBalance.rate` bounds the distance between contact balances of two residuals on the
-same domain, and relaxation along the residual approaches the balance at the rate of the lower slope
+same domain; for coupled members this makes the balance Lipschitz in the input, with constant `Λ / (m - Λ ‖H‖)`
+(`ContactBalance.coupled_rate`).  Relaxation along the residual approaches the balance at the rate of the lower slope
 (`ContactBalance.relaxation_rate`).
 -/
 
@@ -163,6 +164,16 @@ theorem existsUnique_contactBalance {L : NNReal} (hK : IsComplete K) (hc : Conve
   have := h'.rate hG h
   rw [sub_self, norm_zero] at this
   exact sub_eq_zero.1 (norm_le_zero_iff.1 (nonpos_of_mul_nonpos_right this hμ))
+
+theorem ContactBalance.coupled_rate {p : E → E} {t : F → E} {Λ' : NNReal} (H : E →L[ℝ] F)
+    (hp : LowerSlopeOn K μ p) (ht : LipschitzWith Λ' t) {u u' : F} {s s' : E}
+    (hs : ContactBalance K (fun x => p x - t (u - H x)) s)
+    (hs' : ContactBalance K (fun x => p x - t (u' - H x)) s') :
+    (μ - Λ' * ‖H‖) * ‖s - s'‖ ≤ Λ' * ‖u - u'‖ := by
+  refine (ContactBalance.rate (hp.coupled (D := univ) ht.lipschitzOnWith H fun _ _ => mem_univ _) hs hs').trans ?_
+  rw [sub_sub_sub_cancel_left]
+  have := ht.norm_sub_le (u - H s') (u' - H s')
+  rwa [sub_sub_sub_cancel_right] at this
 
 def exists_contactBalance_of_continuousOn : Cascade.Wanted :=
   ⟨∀ (E : Type) [NormedAddCommGroup E] [InnerProductSpace ℝ E] [CompleteSpace E] (K : Set E) (G : E → E) (μ : ℝ),

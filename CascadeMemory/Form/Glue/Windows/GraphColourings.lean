@@ -7,6 +7,7 @@ import Mathlib.Combinatorics.SimpleGraph.Coloring.Vertex
 The windows are the edges of a graph and each local set asks for different colours at the two ends.  With at least
 two colours this family is compatible (`differ_compatible`), its wholes are the proper colourings (`mem_wholes_iff`),
 and if the graph has an edge it is exactly realized iff a proper colouring exists (`exactlyRealized_iff_colouring`).
+The windows are directed by inclusion iff there is at most one edge (`directed_window_iff`).
 -/
 
 set_option autoImplicit false
@@ -84,5 +85,16 @@ theorem exactlyRealized_iff_colouring [Nontrivial C] (hG : G ≠ ⊥) :
     funext ⟨p, hp⟩
     obtain rfl | rfl := Sym2.mem_iff.1 hp
     exacts [h1, h2]
+
+theorem directed_window_iff : Directed (· ⊆ ·) (window G) ↔ Subsingleton G.edgeSet := by
+  have key : ∀ a b, window G a ⊆ window G b → a = b := by
+    rintro ⟨a, ha⟩ ⟨b, hb⟩ hab
+    induction a with | _ u v =>
+    exact Subtype.ext ((Sym2.mem_and_mem_iff (SimpleGraph.Adj.ne ha)).1
+      ⟨hab (by simp [window]), hab (by simp [window])⟩).symm
+  refine ⟨fun h => ⟨fun d d' => ?_⟩, fun _ d d' =>
+    ⟨d, subset_rfl, (congrArg (window G) (Subsingleton.elim d' d)).subset⟩⟩
+  obtain ⟨k, h, h'⟩ := h d d'
+  rw [key d k h, key d' k h']
 
 end Cascade.Form.Glue.Windows.GraphColourings

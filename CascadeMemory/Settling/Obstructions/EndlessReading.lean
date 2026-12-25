@@ -13,6 +13,9 @@ If it cannot, the obstructions of `Inseparability` are the only ones: with some 
 (`exists_settles_iff_of_not_endless`).  This is exact.  Reading has to come to an end iff the criterion holds for every
 part of the tests and every question (`not_endless_iff`), and iff for every part of the tests some strategy leaves,
 whatever the case, a set of cases which those tests do not split (`not_endless_iff_complete`).
+A strategy that does this with all the tests is not enough, since other tests may still be read for ever
+(`Examples.endless_and_complete`).  When each test has finitely many outcomes on `Γ`, reading has to come to an end
+iff the tests tell only finitely many classes of cases in `Γ` apart (`not_endless_iff_finite`).
 
 Where reading has to end, any choice of finitely many readings at each law can be met
 (`findsCells_of_not_endless`).  The converse fails for the sequences of bits, read bit by bit
@@ -148,6 +151,41 @@ theorem not_endless_iff_complete : ¬ Endless t A Γ ↔ ∀ A' ⊆ A, ∃ σ : 
         exact ⟨.ask i τ, ⟨hu.1, h1⟩, h2⟩
     exact key σ Γ hu hs
 
+theorem not_endless_iff_finite (hO : ∀ i ∈ A, (t i '' Γ).Finite) :
+    ¬ Endless t A Γ ↔ ((fun x (i : A) => t i x) '' Γ).Finite := by
+  constructor
+  · intro h
+    obtain ⟨σ, hu, hs⟩ := not_endless_iff_complete.1 h A subset_rfl
+    have key (σ : Tree ι O (Set X)) : ∀ W ⊆ Γ, Tree.UsesOnly A σ →
+        settles (fun x Δ => x ∈ Δ ∧ Δ ⊆ Γ ∧ Inseparable t A Δ) t σ W → ((fun x (i : A) => t i x) '' W).Finite := by
+      induction σ with
+      | done Δ =>
+        intro W _ _ h
+        refine Set.Subsingleton.finite ?_
+        rintro _ ⟨x, hx, rfl⟩ _ ⟨y, hy, rfl⟩
+        exact funext fun i => (h x hx).2.2 i i.2 x (h x hx).1 y (h y hy).1
+      | ask i τ ih =>
+        intro W hW hu h
+        have : (fun x (i : A) => t i x) '' W ⊆ ⋃ o ∈ t i '' Γ, (fun x (i : A) => t i x) '' (cell t W i o) := by
+          rintro _ ⟨x, hx, rfl⟩
+          exact Set.mem_biUnion ⟨x, hW hx, rfl⟩ ⟨x, ⟨hx, rfl⟩, rfl⟩
+        exact ((hO i hu.1).biUnion fun o _ => ih o (cell t W i o) (fun x hx => hW hx.1) (hu.2 o) (h o)).subset this
+    exact key σ Γ subset_rfl hu hs
+  · intro hf
+    rintro ⟨S, h0, hS⟩
+    have hsub k : S (k + 1) ⊆ S k := by obtain ⟨i, _, o, e, _⟩ := hS k; rw [e]; exact fun x hx => hx.1
+    have hanti : Antitone S := antitone_nat_of_succ_le hsub
+    have hG k : S k ⊆ Γ := h0 ▸ hanti (Nat.zero_le k)
+    let p := fun x (i : A) => t i x
+    have hlt k : (p '' S (k + 1)).ncard < (p '' S k).ncard := by
+      refine Set.ncard_lt_ncard ⟨Set.image_mono (hsub k), fun hle => ?_⟩ (hf.subset (Set.image_mono (hG k)))
+      obtain ⟨i, hi, o, e, hne⟩ := hS k
+      refine hne ((hsub k).antisymm fun x hx => ?_)
+      obtain ⟨y, hy, hxy⟩ := hle ⟨x, hx, rfl⟩
+      rw [e] at hy ⊢
+      exact ⟨hx, (congrFun hxy ⟨i, hi⟩).symm.trans hy.2⟩
+    exact not_strictAnti_of_wellFoundedLT (fun k => (p '' S k).ncard) (strictAnti_nat_of_succ_lt hlt)
+
 theorem findsCells_of_not_endless {Θ D Ω : Type} [Nonempty Θ] {r : Θ → D → Ω} {F : Set Θ} {A : Set D}
     (h : ¬ Endless (fun d θ => r θ d) A F) : Tree.FindsCells r F A := by
   intro S hS
@@ -165,6 +203,15 @@ theorem findsCells_of_not_endless {Θ D Ω : Type} [Nonempty Θ] {r : Θ → D �
   exact key T F hs θ hθ
 
 namespace Examples
+
+theorem endless_and_complete : ∃ (t : Option ℕ → ℕ → ℕ), Endless t Set.univ Set.univ ∧ ∃ σ : Tree _ ℕ (Set ℕ),
+    Tree.UsesOnly Set.univ σ ∧ settles (fun x Δ => x ∈ Δ ∧ Δ ⊆ Set.univ ∧ Inseparable t Set.univ Δ) t σ Set.univ := by
+  refine ⟨fun i x => i.elim x fun j => if x = j then 1 else 0, ⟨fun k => {x | k ≤ x}, by simp, fun k => ⟨some k,
+    trivial, 0, ?_, ?_⟩⟩, ?_⟩
+  · ext x; simp [cell]; omega
+  · intro e; have := (Set.ext_iff.1 e k).2 (le_refl k); simp at this
+  · refine ⟨.ask none fun o => .done {o}, ⟨trivial, fun _ => trivial⟩, fun o x hx => ⟨hx.2, Set.subset_univ _, ?_⟩⟩
+    rintro i - y rfl z rfl; rfl
 
 theorem endless_and_findsCells : Endless (fun (n : ℕ) (x : ℕ → Bool) => x n) Set.univ Set.univ ∧
     Tree.FindsCells (fun (x : ℕ → Bool) (n : ℕ) => x n) Set.univ Set.univ := by

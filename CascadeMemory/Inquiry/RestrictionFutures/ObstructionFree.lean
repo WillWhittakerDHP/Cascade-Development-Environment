@@ -7,8 +7,11 @@ import Mathlib.Order.UpperLower.Closure
 Over infinitely many situations an unresolved state may contain no obstruction.  For a downward-closed issue the
 obstructions of a family, together with the upper closure of its obstruction-free unresolved parts, determine its
 restriction futures (`rfut_iff_Obs_eq_and_freeParts`).  An issue is `k`-witnessed exactly when every unresolved state
-contains an obstruction and every obstruction has at most `k` situations.  Obstruction completeness of a family is not
-necessary for its obstructions to determine its future against every other family (`paired_univ`).
+contains an obstruction and every obstruction has at most `k` situations (`kWitnessed_iff_obsComplete`).  An obstruction of
+an issue has at least two situations (`two_le_encard_of_isObstruction`).  A family is obstruction complete exactly
+when each cell of every distinction is resolved as soon as it contains no obstruction (`obsComplete_iff_cells`).
+Obstruction completeness of a family is not necessary for its obstructions to determine its future against every other
+family (`paired_univ`).
 -/
 
 set_option autoImplicit false
@@ -64,6 +67,21 @@ theorem kWitnessed_iff_obsComplete {k : ℕ} :
   by_contra hn
   obtain ⟨S, hS, hO⟩ := h.1 Γ (Set.subset_univ _) hn
   exact hO.1 (hΓ S hS (h.2 S hO))
+
+theorem obsComplete_iff_cells (hdown : ∀ s t, t ⊆ s → s ∈ I → t ∈ I) :
+    ObsComplete I Γ ↔ ∀ C : Set W, Γ ∩ C ∈ I ↔ ¬ ∃ S ⊆ Γ ∩ C, IsObstruction I S := by
+  refine ⟨fun h C => ⟨fun hC ⟨S, hS, hO⟩ => hO.1 (hdown _ _ hS hC), fun hn => ?_⟩, fun h T hT hn => ?_⟩
+  · by_contra hC
+    exact hn (h _ Set.inter_subset_left hC)
+  · have := (h T).not.1 (by rwa [Set.inter_eq_right.2 hT])
+    rwa [not_not, Set.inter_eq_right.2 hT] at this
+
+theorem two_le_encard_of_isObstruction (hI : IsIssue I) {S : Set W} (hS : IsObstruction I S) : 2 ≤ S.encard := by
+  by_contra hlt
+  have h1 : S.encard ≤ 1 := Order.le_of_lt_add_one (by simpa [one_add_one_eq_two] using not_le.1 hlt)
+  rcases Set.encard_le_one_iff_eq.1 h1 with rfl | ⟨y, rfl⟩
+  · exact hS.1 hI.empty_mem
+  · exact hS.1 (hI.cover y)
 
 /-- The finite sets that contain no pair `{(n, false), (n, true)}`. -/
 def paired : Issue (ℕ × Bool) := {s | s.Finite ∧ ∀ n, ¬((n, false) ∈ s ∧ (n, true) ∈ s)}

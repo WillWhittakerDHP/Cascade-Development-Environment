@@ -11,7 +11,9 @@ many literals and labels they are exactly what these formulas carry (`carries_if
 formulas up to equivalence in all systems (`exists_finite_representatives`), and a set of states is defined by one of
 them iff directed rounds do not leave it (`definable_iff`).  For any sets of literals and of labels, all formulas over
 them are carried iff every number of rounds is possible over every finite part of the two sets (`carries_all_iff`).
-Finitely many literals are needed for a fixed number of rounds (`Limits.carried_without_round`).
+If each state has finitely many steps with a given label, carrying the formulas of depth at most `k` over any literals
+and labels, finitely many or not, gives `k` directed rounds (`rounds_of_carries`). Finitely many literals are needed
+for a fixed number of rounds (`Limits.carried_without_round`).
 
 Negation is a matter of the literals: with a complement for each literal, formulas are closed under negation
 (`holds_dual`), and rounds go both ways (`Rounds.symm`).  Literals for truth and for falsity that need not be
@@ -356,5 +358,38 @@ theorem carries_all_iff {F₀ : Set Λ} {B₀ : Set A} :
     exact carries_iff_rounds.1 fun φ hφ _ => h φ (hφ.mono hF₀ hB₀)
   · obtain ⟨F, hF₀, B, hB₀, hF, hB, hφ⟩ := exists_finite_over hφ
     exact (h F hF₀ B hB₀ hF hB _).holds hφ le_rfl
+
+theorem rounds_of_carries (hT : ImageFinite T) (hT' : ImageFinite T') : ∀ (k : ℕ) (s : S) (s' : S'),
+    (∀ φ : Formula Λ A, φ.Over F B → φ.depth ≤ k → φ.Holds T v s → φ.Holds T' v' s') →
+    Rounds F B T v T' v' k s s'
+  | 0, s, s', h => fun l hl hs => h (.lit l) hl le_rfl hs
+  | k+1, s, s', h => by
+    refine ⟨fun l hl hs => h (.lit l) hl (Nat.zero_le _) hs, fun a ha => ⟨fun t ht => ?_, fun t' ht' => ?_⟩⟩
+    · by_contra hn
+      push Not at hn
+      have := (hT' a s').to_subtype
+      have sep : ∀ x : {x | T'.step a s' x}, ∃ φ : Formula Λ A,
+          φ.Over F B ∧ φ.depth ≤ k ∧ φ.Holds T v t ∧ ¬ φ.Holds T' v' x := fun x => by
+        by_contra hc
+        push Not at hc
+        exact hn x x.2 (rounds_of_carries hT hT' k t x hc)
+      choose φ h1 h2 h3 h4 using sep
+      obtain ⟨t', ht', hs⟩ := h (.dia a (.all φ)) ⟨ha, Formula.over_all h1⟩
+        (Nat.succ_le_succ (Formula.depth_all h2)) ⟨t, ht, Formula.holds_all.2 h3⟩
+      exact h4 ⟨t', ht'⟩ (Formula.holds_all.1 hs ⟨t', ht'⟩)
+    · by_contra hn
+      push Not at hn
+      have := (hT a s).to_subtype
+      have sep : ∀ x : {x | T.step a s x}, ∃ φ : Formula Λ A,
+          φ.Over F B ∧ φ.depth ≤ k ∧ φ.Holds T v x ∧ ¬ φ.Holds T' v' t' := fun x => by
+        by_contra hc
+        push Not at hc
+        exact hn x x.2 (rounds_of_carries hT hT' k x t' hc)
+      choose φ h1 h2 h3 h4 using sep
+      have := h (.box a (.any φ)) ⟨ha, Formula.over_any h1⟩
+        (Nat.succ_le_succ (Formula.depth_any h2))
+        (fun t ht => Formula.holds_any.2 ⟨⟨t, ht⟩, h3 ⟨t, ht⟩⟩) t' ht'
+      obtain ⟨x, hx⟩ := Formula.holds_any.1 this
+      exact h4 x hx
 
 end Cascade.Dynamics.Bisimulation.PositiveModal

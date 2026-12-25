@@ -7,9 +7,10 @@ import CascadeMemory.Observation.Retention.MixedFixedPoints
 For operations that cannot always be performed, agreement after every word that both states can perform is the greatest
 fixed point of one step of refinement (`agreeWhereDefined_eq_gfp`).  When some report exists, a summary answers every
 word its state can perform exactly when its kernel lies below that agreement (`partial_summary_iff`).  The step for a
-union of repertoires is the meet of the two steps (`partialStep_union`), and one repertoire suffices when the other
-commutes with it and acts through the report (`agreeWhereDefined_union_of_commute`; for operations that can always be
-performed, `fut_union_of_commute`).
+union of repertoires is the meet of the two steps (`partialStep_union`), so agreement for the union is agreement for
+both exactly when every operation of either repertoire preserves the latter (`agreeWhereDefined_union_iff`).  One
+repertoire suffices when the other commutes with it and acts through the report (`agreeWhereDefined_union_of_commute`;
+for operations that can always be performed, `fut_union_of_commute`).
 
 In the example of `agreeWhereDefined_not_trans` two exact summaries, one merging `0` with `1` and the other `1` with
 `2`, update themselves wherever the operation can be performed, and no exact summary is coarser than both
@@ -54,6 +55,31 @@ theorem agreeWhereDefined_eq_gfp (Ω : Set Op) : AgreeWhereDefined act obs Ω = 
       exact ih u u' ((hfix s s' h).2 o (hw o (by simp)) u hu u' hu') (fun a ha => hw a (by simp [ha])) t ht t' ht'
 
 variable {act obs}
+
+theorem agreeWhereDefined_union_iff (Ω₁ Ω₂ : Set Op) :
+    (∀ s s', AgreeWhereDefined act obs (Ω₁ ∪ Ω₂) s s' ↔
+        AgreeWhereDefined act obs Ω₁ s s' ∧ AgreeWhereDefined act obs Ω₂ s s') ↔
+      ∀ s s' o, o ∈ Ω₁ ∪ Ω₂ → AgreeWhereDefined act obs Ω₁ s s' → AgreeWhereDefined act obs Ω₂ s s' →
+        ∀ t ∈ act s o, ∀ t' ∈ act s' o,
+          AgreeWhereDefined act obs Ω₁ t t' ∧ AgreeWhereDefined act obs Ω₂ t t' := by
+  have key := gfp_inf_eq_iff (partialStep act obs Ω₁) (partialStep act obs Ω₂)
+  rw [← partialStep_union] at key
+  simp only [← agreeWhereDefined_eq_gfp] at key
+  have l : (AgreeWhereDefined act obs (Ω₁ ∪ Ω₂) =
+      AgreeWhereDefined act obs Ω₁ ⊓ AgreeWhereDefined act obs Ω₂) ↔
+      ∀ s s', AgreeWhereDefined act obs (Ω₁ ∪ Ω₂) s s' ↔
+        AgreeWhereDefined act obs Ω₁ s s' ∧ AgreeWhereDefined act obs Ω₂ s s' := by
+    simp [funext_iff, Pi.inf_apply]
+  rw [← l, key]
+  have obsE : ∀ Ω s s', AgreeWhereDefined act obs Ω s s' → obs s = obs s' :=
+    fun Ω s s' h => h [] (by simp) s rfl s' rfl
+  constructor
+  · intro H s s' o ho h1 h2 t ht t' ht'
+    obtain ⟨p1, p2⟩ := H s s' ⟨h1, h2⟩
+    exact ho.elim (fun ho => p1.2 o ho t ht t' ht') (fun ho => p2.2 o ho t ht t' ht')
+  · intro H s s' ⟨h1, h2⟩
+    exact ⟨⟨obsE _ _ _ h1, fun o ho t ht t' ht' => H s s' o (.inl ho) h1 h2 t ht t' ht'⟩,
+      ⟨obsE _ _ _ h1, fun o ho t ht t' ht' => H s s' o (.inr ho) h1 h2 t ht t' ht'⟩⟩
 
 theorem partial_summary_iff {K : Type} [Nonempty O] (Ω : Set Op) (κ : S → K) :
     (∃ r : K → List Op → O, ∀ s w, (∀ o ∈ w, o ∈ Ω) → ∀ t ∈ w.foldlM act s, obs t = r (κ s) w) ↔

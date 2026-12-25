@@ -9,6 +9,9 @@ the question is resolved on `Δ` exactly when it is resolved on `Γ` and `Γ` re
 (`resolves_iff_pairs_subset`).  In general the outcomes that `Γ` does not realize have to be resolved by themselves
 (`resolves_iff_of_subset`); if they are, only the pairs at outcomes of `Γ` matter.
 
+The least families on which a question is not resolved are the pairs of situations with one outcome and two answers
+(`minimal_not_resolves_iff`), and every family on which it is not resolved contains one.
+
 Realizing every outcome and every answer separately is not enough.  An observation and a
 question extend by one situation, with no new outcome and no new answer, to a pair that is not resolved, iff the
 question has two answers (`exists_unresolved_extension_iff`).
@@ -79,5 +82,23 @@ theorem exists_unresolved_extension_iff (obs : M → O) (q : M → A) :
       · rintro _ ⟨x, rfl⟩
         exact ⟨some x, rfl⟩
     · exact hne (hr (some m) trivial none trivial rfl)
+
+theorem minimal_not_resolves_iff {S : Set M} :
+    Minimal (fun S => ¬ Resolves S obs q) S ↔ ∃ m n, obs m = obs n ∧ q m ≠ q n ∧ S = {m, n} := by
+  have pair {m n : M} (e : obs m = obs n) (hne : q m ≠ q n) : ¬ Resolves {m, n} obs q := fun h =>
+    hne (h m (.inl rfl) n (.inr rfl) e)
+  constructor
+  · intro h
+    have hS := h.1
+    simp only [Resolves, not_forall] at hS
+    obtain ⟨m, hm, n, hn, e, hne⟩ := hS
+    have hs : ({m, n} : Set M) ⊆ S := by rintro _ (rfl | rfl) <;> assumption
+    exact ⟨m, n, e, hne, (h.2 (pair e hne) hs).antisymm hs⟩
+  · rintro ⟨m, n, e, hne, rfl⟩
+    refine ⟨pair e hne, fun T hT hs => ?_⟩
+    simp only [Resolves, not_forall] at hT
+    obtain ⟨a, ha, b, hb, -, hab⟩ := hT
+    rintro _ (rfl | rfl) <;> rcases hs ha with rfl | rfl <;> rcases hs hb with rfl | rfl <;>
+      first | assumption | exact absurd rfl hab
 
 end Cascade.Observation.FibreConstancy

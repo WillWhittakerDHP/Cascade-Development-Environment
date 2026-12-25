@@ -18,6 +18,8 @@ import CascadeMemory.Organization.Correspondence.CoParticipation
   the three-factor one fails (`Examples.BinaryCounter.bin_not_exact3`), and the three-factor one can hold while both
   binary ones fail (`exact3_not_binX_not_binY`, `AssemblyReadings.lean`).  `exact3_of_binX_chainY`: the *chained* pair
   implies it; `exact3_iff_binX_of_univ`: with `Γ₂ = univ` it is the binary exactness at `X'`.
+* `comp_tH_le_iff`: the composite of two transported relations lies below a given relation `Y` iff `ExchangeVia` leads
+  into `Y`, with co-participation as the identification at the middle.
 * `tH_comp_exact_iff` (binary, generalizes `transR_exact_iff_via`) and `tH_comp3_exact_iff` (three factors): exactness
   of a transported composite is `ExchangeVia` with co-participation as the identification at each middle.  For assembly
   along correspondences this gives `orderC_exact_iff_via` and, spelled out, `orderC_exact_iff_explicit`; for maps it is
@@ -52,6 +54,16 @@ def Δ {X : Type} (Γ : Set X) (x x' : X) : Prop := x ∈ Γ ∧ x = x'
 
 section General
 variable {U V W Z U' V' W' Z' : Type}
+
+theorem comp_tH_le_iff (Cu : U → U' → Prop) (Cv : V → V' → Prop) (Cw : W → W' → Prop)
+    (P : U → V → Prop) (Q : V → W → Prop) (Y : U' → W' → Prop) :
+    (∀ u' w', comp (tH Cu Cv P) (tH Cv Cw Q) u' w' → Y u' w') ↔
+      ExchangeVia (LeftF Cu P) (ShareW Cv) (RightF Cw Q) Y := by
+  constructor
+  · rintro H u' w' ⟨b', ⟨b, ⟨a, ha, hp⟩, ⟨v', hb, hb'⟩⟩, ⟨c, hq, hc⟩⟩
+    exact H u' w' ⟨v', ⟨a, b, ha, hb, hp⟩, ⟨b', c, hb', hc, hq⟩⟩
+  · rintro H u' w' ⟨v', ⟨a, b, ha, hb, hp⟩, ⟨b', c, hb', hc, hq⟩⟩
+    exact H u' w' ⟨b', ⟨b, ⟨a, ha, hp⟩, ⟨v', hb, hb'⟩⟩, ⟨c, hq, hc⟩⟩
 
 theorem tH_comp_exact_iff (Cu : U → U' → Prop) (Cv : V → V' → Prop) (Cw : W → W' → Prop)
     (P : U → V → Prop) (Q : V → W → Prop) :

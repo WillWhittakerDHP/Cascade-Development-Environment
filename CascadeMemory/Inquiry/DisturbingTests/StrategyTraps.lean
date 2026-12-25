@@ -6,7 +6,13 @@ import CascadeMemory.Inquiry.DisturbingTests.PresentQuestions
 Let success of a strategy at a position obey one clause for asking: a strategy that first asks `i` succeeds at `s` iff
 `i` may be asked there and every outcome leaves a position at which the rest succeeds. Then no strategy succeeds at
 `s` iff `s` lies in a trap: a set of positions at which stopping does not succeed and in which every test that may be
-asked has an outcome that stays in the set (`forall_not_wins_iff`).
+asked has an outcome that stays in the set (`forall_not_wins_iff`). Some strategy succeeds at `s` iff stopping there
+does, or some test may be asked after each of whose outcomes some strategy succeeds (`exists_wins_iff`). A bound on the
+number of tests may be part of the position.
+
+A strategy that succeeds at a position succeeds at every position that simulates it: one at which stopping succeeds
+when it does at the first, at which every test that may be asked at the first may be asked, and whose successors
+simulate those of the first (`wins_of_simulation`).
 
 For questions about the state at the end, under tests that change it, the positions are the sets of states that are
 still possible. A reading keeps the states that give it and moves them by the effect of the test
@@ -35,6 +41,31 @@ theorem StrategyTraps.forall_not_wins_iff {S ι O A : Type*} {wins : Tree ι O A
     induction t generalizing s with
     | done a => exact (hC s hs).1 a
     | ask i k ih => exact fun h => ((hC s hs).2 i ((ha i k s).1 h).1).elim fun o ho => ih o ho (((ha i k s).1 h).2 o)
+
+theorem StrategyTraps.exists_wins_iff {S ι O A : Type*} {wins : Tree ι O A → S → Prop} {ok : S → ι → Prop}
+    {next : S → ι → O → S} (ha : ∀ i k s, wins (.ask i k) s ↔ ok s i ∧ ∀ o, wins (k o) (next s i o)) {s : S} :
+    (∃ t, wins t s) ↔ (∃ a, wins (.done a) s) ∨ ∃ i, ok s i ∧ ∀ o, ∃ t, wins t (next s i o) := by
+  constructor
+  · rintro ⟨a | ⟨i, k⟩, h⟩
+    · exact .inl ⟨a, h⟩
+    · exact .inr ⟨i, ((ha i k s).1 h).1, fun o => ⟨k o, ((ha i k s).1 h).2 o⟩⟩
+  · rintro (⟨a, h⟩ | ⟨i, hi, h⟩)
+    · exact ⟨_, h⟩
+    · choose k hk using h
+      exact ⟨.ask i k, (ha i k s).2 ⟨hi, hk⟩⟩
+
+theorem StrategyTraps.wins_of_simulation {S S' ι O A : Type*} {wins : Tree ι O A → S → Prop}
+    {wins' : Tree ι O A → S' → Prop} {ok : S → ι → Prop} {ok' : S' → ι → Prop} {next : S → ι → O → S}
+    {next' : S' → ι → O → S'} (ha : ∀ i k s, wins (.ask i k) s ↔ ok s i ∧ ∀ o, wins (k o) (next s i o))
+    (ha' : ∀ i k s, wins' (.ask i k) s ↔ ok' s i ∧ ∀ o, wins' (k o) (next' s i o)) {r : S → S' → Prop}
+    (hd : ∀ s s', r s s' → ∀ a, wins (.done a) s → wins' (.done a) s')
+    (hr : ∀ s s', r s s' → ∀ i, ok s i → ok' s' i ∧ ∀ o, r (next s i o) (next' s' i o))
+    {s : S} {s' : S'} (h : r s s') (t : Tree ι O A) (hw : wins t s) : wins' t s' := by
+  induction t generalizing s s' with
+  | done a => exact hd s s' h a hw
+  | ask i k ih =>
+    obtain ⟨hi, hk⟩ := (ha i k s).1 hw
+    exact (ha' i k s').2 ⟨(hr s s' h i hi).1, fun o => ih o ((hr s s' h i hi).2 o) (hk o)⟩
 
 namespace AdaptivePlans.Model
 

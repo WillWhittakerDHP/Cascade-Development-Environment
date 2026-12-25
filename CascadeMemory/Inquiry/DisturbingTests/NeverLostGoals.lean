@@ -16,6 +16,8 @@ earlier one.  Lists under extension are the leading case.
   is reached from `p` at cost at most `n` times the rank of `p` (`exists_rank_zero`).
 * So finitely many goals, each kept once reached and from every position reachable at cost at most `n`, are all reached
   together at cost at most `n` times their number (`exists_all_of_never_lost`).
+* Countably many such goals in any preorder lie on one increasing sequence from any position, each reached at some stage
+  and kept (`exists_monotone_seq_of_never_lost`).
 * Countably many such goals on lists lie on one infinite sequence, along which each is reached at some stage and kept
   (`exists_course_of_never_lost`).  There need be no stage by which all are reached.
 * Compactness does not replace finiteness: on the Cantor space there are goals, each an open condition on the point,
@@ -101,5 +103,16 @@ theorem compact_never_lost_fails :
   · rintro ⟨w, hw⟩
     obtain ⟨t, h, hx⟩ := hw fun i => if h : i < w.length then !(w[i] i) else true
     simpa [h] using hx t le_rfl
+
+theorem exists_monotone_seq_of_never_lost {P A : Type*} [Preorder P] {good : P → A → Prop}
+    (mono : ∀ {p q a}, p ≤ q → good p a → good q a) {S : Set A} (hS : S.Countable)
+    (h : ∀ p, ∀ a ∈ S, ∃ q, p ≤ q ∧ good q a) (p : P) :
+    ∃ s : ℕ → P, Monotone s ∧ s 0 = p ∧ ∀ a ∈ S, ∃ k, ∀ m ≥ k, good (s m) a := by
+  have := hS.to_subtype
+  have := Encodable.ofCountable S
+  let D (a : S) : Order.Cofinal P := ⟨{q | good q a}, fun p => (h p a a.2).imp fun _ h => ⟨h.2, h.1⟩⟩
+  exact ⟨Order.sequenceOfCofinals p D, Order.sequenceOfCofinals.monotone p D, rfl, fun a ha =>
+    ⟨_, fun m hm => mono (Order.sequenceOfCofinals.monotone p D hm)
+      (Order.sequenceOfCofinals.encode_mem p D ⟨a, ha⟩)⟩⟩
 
 end Cascade.Inquiry.DisturbingTests.AdaptivePlans

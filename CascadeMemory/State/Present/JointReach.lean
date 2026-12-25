@@ -56,7 +56,7 @@ theorem exists_disjoint_exchange {V : Type*} {E F G : V → V → Prop} {b c d x
 
 /-! ## Two bearers of an organization -/
 
-private theorem reaches_iff {O : Org} {E : List (Fin O.n × Fin O.n)} {b X : ℕ} (hX : X < O.n) :
+theorem reaches_iff {O : Org} {E : List (Fin O.n × Fin O.n)} {b X : ℕ} (hX : X < O.n) :
     (∃ ℓ, (inMode O E).atoms.reaches b X ℓ) ↔
       ∃ a, ConstituentOf O.H O.μ a b ∧ ReflTransGen (fun u v => (u, v) ∈ E) a ⟨X, hX⟩ := by
   have e : effective (N := Fin O.n) ⟨⟨fun u v => (u, v) ∈ E⟩, fun _ _ => true⟩ = fun u v => (u, v) ∈ E := by

@@ -12,6 +12,10 @@ inadmissibility may be one of its values.
 
 A node with infinitely many children is no obstacle between states that differ in finitely many of them
 (`blockProf_congr`); beyond that the step can fail (`InfiniteArity.not_node_profile_congr_nat`).
+
+A reflexive and transitive relation between outcomes, such as an order, holds from the outcome at `y` to the outcome at
+`y'` when `y` and `y'` differ only in finitely many disjoint blocks and the change of each block alone, whatever the
+rest is, leads to a related outcome (`rel_of_blocks`).
 -/
 
 set_option autoImplicit false
@@ -24,6 +28,35 @@ noncomputable def Cascade.Form.Splits.ProfileTrees.blockProf {J O : Type*} {Y : 
 namespace Cascade.Form.Splits.ProfileTrees
 
 variable {J O : Type*} {Y : J → Type*} {Q : (∀ j, Y j) → O}
+
+open scoped Classical in
+theorem rel_of_blocks (R : O → O → Prop) (hr : ∀ o, R o o) (ht : ∀ a b c, R a b → R b c → R a c)
+    (K : Finset (Set J)) (hd : (K : Set (Set J)).PairwiseDisjoint id) {y y' : ∀ j, Y j}
+    (out : ∀ j, (∀ T ∈ K, j ∉ T) → y j = y' j)
+    (h : ∀ T ∈ K, ∀ u : ∀ j, Y j, (∀ j ∈ T, u j = y j) → R (Q u) (Q (T.piecewise y' u))) :
+    R (Q y) (Q y') := by
+  have key : ∀ s ⊆ K, R (Q y) (Q ((⋃₀ (s : Set (Set J))).piecewise y' y)) := by
+    intro s
+    induction s using Finset.induction_on with
+    | empty => intro _; convert hr (Q y) using 2; ext j; simp [Set.piecewise]
+    | insert T s hT ih =>
+      intro sub
+      have hTK := sub (Finset.mem_insert_self _ _)
+      have sK : s ⊆ K := fun U hU => sub (Finset.mem_insert_of_mem hU)
+      refine ht _ _ _ (ih sK) ?_
+      have e : (⋃₀ ((insert T s : Finset (Set J)) : Set (Set J))).piecewise y' y =
+          T.piecewise y' ((⋃₀ (s : Set (Set J))).piecewise y' y) := by
+        ext j; by_cases hj : j ∈ T <;> simp [Set.piecewise, hj]
+      rw [e]
+      refine h T hTK _ fun j hj => Set.piecewise_eq_of_notMem _ _ _ ?_
+      rintro ⟨U, hU, hjU⟩
+      exact (hd hTK (sK hU) fun e => hT (e ▸ hU)).le_bot ⟨hj, hjU⟩
+  convert key K subset_rfl using 2
+  ext j
+  by_cases hj : j ∈ ⋃₀ (K : Set (Set J))
+  · rw [Set.piecewise_eq_of_mem _ _ _ hj]
+  · rw [Set.piecewise_eq_of_notMem _ _ _ hj]
+    exact (out j fun T hT h => hj ⟨T, hT, h⟩).symm
 
 theorem blockProf_congr {K : Set (Set J)} (hd : K.PairwiseDisjoint id) {y y' : ∀ j, Y j}
     (hf : {T ∈ K | ¬ ∀ j ∈ T, y j = y' j}.Finite) (h : ∀ T ∈ K, blockProf Q T y = blockProf Q T y') :

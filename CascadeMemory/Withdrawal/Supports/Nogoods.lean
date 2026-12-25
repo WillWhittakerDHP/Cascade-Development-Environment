@@ -19,6 +19,8 @@ within the whole catalogue `Set.univ`: the inclusion-minimal excluders (`isSuppo
   (`Examples.NaturalWitness`).  On a complete catalogue a set excludes `r` iff a label member or a nogood lies in it
   (`excludes_iff_exists_label_or_nogood`), and without completeness this can fail
   (`Examples.NaturalWitness.excludes_without_label_or_nogood_below`).
+  Label members alone do not tell a consistent excluder: with the same ones below them, one set can exclude `r`
+  consistently and another be inconsistent (`label_not_determines_consistent_exclusion`).
 * **Frozen laws.**  If a set `K` of requirements is made part of the carrier, a set excludes iff its union with `K` did
   (`frozen_excludes_iff`), and on a complete catalogue the new supports are the minimal sets among the `S \ K`, `S` an
   old support (`frozen_supports_eq`).
@@ -157,6 +159,25 @@ theorem labelCovers_of_minComplete {r : Y} (h : MinComplete (Excluding Γ prem �
   ⟨S, isLabel_iff.2 ⟨⟨S.subset_univ, hS⟩, hne.mono (fam_anti hST)⟩, hST⟩
 
 end Supports
+
+theorem label_not_determines_consistent_exclusion :
+    let prem : Bool → Bool → Prop := fun i x => x = i
+    (∀ L ∈ Label Set.univ prem id false, L ⊆ {true}) ∧
+      ((fam Set.univ prem {true}).Nonempty ∧ Excludes Set.univ prem id {false} {true}) ∧
+      ¬ (fam Set.univ prem Set.univ).Nonempty := by
+  intro prem
+  refine ⟨fun L hL i hi => ?_, ⟨⟨true, trivial, by rintro _ rfl; rfl⟩, ?_⟩, ?_⟩
+  · obtain ⟨-, ⟨x, -, hx⟩, he, -⟩ := hL
+    have hxf : x ≠ false := he x ⟨trivial, hx⟩
+    have : x = i := hx i hi
+    cases x <;> simp_all
+  · rintro x ⟨-, hx⟩ (e : x = false)
+    have : x = true := hx true rfl
+    simp_all
+  · rintro ⟨x, -, hx⟩
+    have h1 : x = true := hx true trivial
+    have h2 : x = false := hx false trivial
+    simp_all
 
 /-! ### Example: infinitely many requirements, `ι = ℕ`
 

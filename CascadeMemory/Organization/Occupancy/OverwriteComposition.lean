@@ -4,6 +4,7 @@ import CascadeMemory.Organization.Occupancy.OperationClasses
 # When overwriting operation classes compose
 
 An overwrite letter reads nothing: on each role and each constituent it keeps what is there or writes a constant.
+With at least two constituents and two conditions, different letters act differently (`Overwrite.act_inj`).
 Two configurations that agree at role level after every word of one class and after every word of another can
 still be separated by a mixed word (`Examples.overwrite_separates`).  `fut_overwrite_comp_iff` gives the exact
 condition on the letters for this not to happen.  Letters that write at most one constituent's condition always
@@ -27,6 +28,15 @@ abbrev Overwrite (R K V : Type) := (R → Option K) × (K → Option V)
 
 def Overwrite.act (a : Overwrite R K V) (σ : Config R K V) : Config R K V :=
   ⟨fun r => (a.1 r).getD (σ.occ r), fun k => (a.2 k).getD (σ.cond k)⟩
+
+theorem Overwrite.act_inj [Nontrivial K] [Nontrivial V] (a b : Overwrite R K V) :
+    a.act = b.act ↔ a = b := by
+  refine ⟨fun h => ?_, fun h => h ▸ rfl⟩
+  obtain ⟨k₀⟩ := (inferInstance : Nonempty K)
+  obtain ⟨v₀⟩ := (inferInstance : Nonempty V)
+  refine Prod.ext (funext fun r => option_eq_of_getD_eq fun k => ?_) (funext fun k => option_eq_of_getD_eq fun v => ?_)
+  · exact congrFun (congrArg Config.occ (congrFun h ⟨fun _ => k, fun _ => v₀⟩)) r
+  · exact congrFun (congrArg Config.cond (congrFun h ⟨fun _ => k₀, fun _ => v⟩)) k
 
 /-- Every letter that leaves the occupant of `r` alone writes the same at `p` as at `p'`. -/
 def Alike (f : A → Overwrite R K V) (r : R) (p p' : K) : Prop :=

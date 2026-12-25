@@ -10,7 +10,8 @@ import CascadeMemory.Excursion.Pooling.PooledReach
   pooled graph of no inhabited block leads from `s` to `t` (`exists_measurable_cert_iff`); for all blocks this needs
   `s ≠ t` or an installation (`exists_measurable_cert_iff_blocks`, `blocks_statement_false`).  Sources and targets may
   be sets that vary with the installation (`exists_measurable_cert_between_sets_iff`).  One cut for all installations
-  exists iff the pooled graph of the whole family does not lead from `s` to `t` (`fixed_cut_iff`); the
+  exists iff the pooled graph of the whole family does not lead from `s` to `t` (`fixed_cut_iff`), and for one relation
+  a closed set contains `S` and avoids `T` iff no path leads from `S` to `T` (`exists_closed_between_iff`); the
   same holds of a constant certificate when there is an installation (`exists_constant_cert_iff`,
   `constant_cert_statement_needs_nonempty`).
 * Forbidden bundles.  An installation is an edge set `Set (V × V)`.  Over a down-closed family of allowed ones,
@@ -108,6 +109,19 @@ theorem blocks_statement_false :
   have := (h Unit Empty Unit (fun σ => σ.elim) () () (fun σ => σ.elim)).1
     ⟨fun _ => ∅, ⟨fun σ => σ.elim, fun σ => σ.elim, fun σ => σ.elim⟩, fun _ σ => σ.elim⟩
   exact this () ReflTransGen.refl
+
+theorem exists_closed_between_iff (r : V → V → Prop) (S T : Set V) :
+    (∃ U : Set V, S ⊆ U ∧ (∀ y ∈ T, y ∉ U) ∧ ∀ x y, r x y → x ∈ U → y ∈ U) ↔
+      ∀ x ∈ S, ∀ y ∈ T, ¬ ReflTransGen r x y := by
+  constructor
+  · rintro ⟨U, hS, hT, hc⟩ x hx y hy h
+    refine hT y hy ?_
+    clear hy
+    induction h with
+    | refl => exact hS hx
+    | tail _ e ih => exact hc _ _ e ih
+  · exact fun h => ⟨{y | ∃ x ∈ S, ReflTransGen r x y}, fun x hx => ⟨x, hx, .refl⟩,
+      fun y hy ⟨x, hx, hr⟩ => h x hx y hy hr, fun _ _ e ⟨x, hx, hr⟩ => ⟨x, hx, hr.tail e⟩⟩
 
 theorem fixed_cut_iff (E : Sel → V → V → Prop) (s t : V) :
     (∃ S : Set V, s ∈ S ∧ t ∉ S ∧ ∀ σ x y, E σ x y → x ∈ S → y ∈ S) ↔

@@ -17,7 +17,8 @@ step leaves (`reachExact_of_entryExit`), in particular that every class is reach
 (`reachExact_of_fibreReach`); `Back f R` also suffices (`reachExact_of_back`).  Reach inside every class and `Back` do
 not imply one another (`back_fibreReach_independent`).  `Excursion.WalkLifting.WalksLift f R`, the lifting of every
 coarse route step by step, suffices too (`reachExact_of_walksLift`), and exact reach does not give it
-(`reachExact_not_walksLift`).
+(`reachExact_not_walksLift`).  Nor are the four conditions necessary together: reach can be exact where all of them
+fail (`reachExact_without_criteria`).
 
 For a composite `g ∘ f`, exact reach at both stages gives exact reach, which gives it at the second stage
 (`ReachExact.comp`, `ReachExact.of_comp`) and not at the first (`reachExact_comp_not_first`).
@@ -161,6 +162,34 @@ theorem reachExact_not_walksLift :
     obtain ⟨c, m, rfl, -, -⟩ := List.map_eq_cons_iff.1 hm
     simp only [List.isChain_cons_cons] at hc
     exact hc.2.1.1 hc.1.2
+
+theorem reachExact_without_criteria :
+    let f : Fin 4 → Fin 3 := ![0, 1, 1, 2]
+    let R : Fin 4 → Fin 4 → Prop := fun a b => (a, b) ∈ [(0, 1), (2, 3), (0, 3)]
+    ReachExact f R ∧ ¬ EntryExit f R ∧ ¬ FibreReach f R ∧ ¬ Back f R ∧ ¬ WalksLift f R := by
+  intro f R
+  have no : ¬ ReflTransGen R 1 2 := fun h => by
+    rcases h.cases_head with h | ⟨c, h, -⟩
+    · exact absurd h (by decide)
+    · exact (by decide : ∀ c, ¬ R 1 c) c h
+  refine ⟨?_, fun h => no (h 1 2 rfl ⟨0, by decide, by decide⟩ ⟨3, by decide, by decide⟩),
+    fun h => no (h 1 2 rfl), by unfold Back; decide, fun h => ?_⟩
+  · refine reachExact_iff_offDiagonal.2 ⟨by decide, fun x y hxy t => ?_⟩
+    have : x < y := by
+      clear hxy
+      have hs : ∀ x y : Fin 3, push f R x y → x < y := by unfold push; decide
+      induction t with
+      | single h => exact hs _ _ h
+      | tail _ h ih => exact ih.trans (hs _ _ h)
+    obtain ⟨a, b, ha, hb, h⟩ := (by decide : ∀ x y : Fin 3, x < y → ∃ a b, f a = x ∧ f b = y ∧ R a b) x y this
+    exact ⟨a, b, ha, hb, .single h⟩
+  · obtain ⟨m, hm, hc⟩ := h [0, 1, 2] (by
+      simp only [List.isChain_cons_cons, List.IsChain.singleton, and_true]; unfold push; decide)
+    obtain ⟨a, m, rfl, ha, hm⟩ := List.map_eq_cons_iff.1 hm
+    obtain ⟨b, m, rfl, hb, hm⟩ := List.map_eq_cons_iff.1 hm
+    obtain ⟨c, m, rfl, hc', -⟩ := List.map_eq_cons_iff.1 hm
+    simp only [List.isChain_cons_cons] at hc
+    exact (by decide : ∀ a b c, f a = 0 → f b = 1 → f c = 2 → R a b → ¬ R b c) a b c ha hb hc' hc.1 hc.2.1
 
 theorem reachExact_comp_not_first : ∃ (f : Fin 4 → Fin 3) (g : Fin 3 → Fin 2) (R : Fin 4 → Fin 4 → Prop),
     Function.Surjective f ∧ ReachExact (g ∘ f) R ∧ ¬ ReachExact f R := by

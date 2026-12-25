@@ -13,7 +13,9 @@ both values of a step, so at the instant of a step it may visit more than one va
 * Histories join at a shared value (`Hist.append`), and every history is cut at each instant of its span into two that
   have together its steps and its visits (`Hist.exists_cut`).
 * A condition that the segments and the steps carry holds at every visit; if only the steps with an operation outside
-  `P` carry it, it holds at every visit or an operation in `P` occurs (`Hist.visits_inv_or_occurs`).
+  `P` carry it, it holds at every visit or an operation in `P` occurs (`Hist.visits_inv_or_occurs`).  If the steps that
+  need not carry it are given with their times and values, it holds at a visit or one of them comes at or before that
+  visit (`Hist.inv_or_step_of_visits`).
 -/
 
 set_option autoImplicit false
@@ -203,6 +205,25 @@ theorem visits_inv_or_occurs {I : T → V → Prop} {P : O → Prop}
     · exact .inr ⟨_, List.mem_cons_self, hP⟩
     · exact (ih (hev h hP h0)).imp (fun ih t v hv => hv.elim (fun h => h.1 ▸ h.2 ▸ h0) (ih t v))
         fun ⟨e, he, hPe⟩ => ⟨e, List.mem_cons_of_mem _ he, hPe⟩
+
+theorem inv_or_step_of_visits {I : T → V → Prop} {Bad : Step T O V → Prop}
+    (hseg : ∀ {a b : T} {p : T → V}, a ≤ b → D.L.Adm a b p → I a (p a) → ∀ t, a ≤ t → t ≤ b → I t (p t))
+    (hev : ∀ {t : T} {o : O} {x z : V}, Ev o x z → ¬ Bad ⟨t, o, x, z⟩ → I t x → I t z)
+    (h : Hist D Ev a c x y) (h0 : I a x) (hv : h.Visits t v) :
+    I t v ∨ ∃ s ∈ h.stepList, s.time ≤ t ∧ Bad s := by
+  induction h with
+  | done => exact .inl (hv.1 ▸ hv.2 ▸ h0)
+  | seg p hab hp hx rest ih =>
+    have hall := hseg hab hp (hx ▸ h0)
+    rcases hv with ⟨h1, h2, rfl⟩ | hv
+    · exact .inl (hall t h1 h2)
+    · exact ih (hall _ hab le_rfl) hv
+  | @evt a _ x z _ o hE rest ih =>
+    rcases hv with ⟨rfl, rfl⟩ | hv
+    · exact .inl h0
+    by_cases hB : Bad ⟨a, o, x, z⟩
+    · exact .inr ⟨_, List.mem_cons_self, (rest.visits_time hv).1, hB⟩
+    · exact (ih (hev hE hB h0) hv).imp_right fun ⟨s, hs, k⟩ => ⟨s, List.mem_cons_of_mem _ hs, k⟩
 
 end Preorder
 

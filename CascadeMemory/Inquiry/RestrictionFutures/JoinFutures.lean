@@ -10,6 +10,10 @@ maximal one (`join_iff_maxOuts_eq`), which is automatic on a finite carrier
 (`Family.UpperSets.Boundary.exists_le_maximal_of_not_mem`) and cannot be dropped (`maxOuts_not_complete`). For an
 upward-closed `U` the minimal additions leading into it serve as well, when every addition that does contains one
 (`join_iff_minAdditions_eq`).
+
+Futures under addition for `U` are futures under restriction for the family of the sets whose complement is not in `U`,
+at the complements of the two sets (`join_iff_sameFuture_compl`).  The minimal members of that family are the
+complements of the maximal non-members of `U` (`isGround_compl_iff`).
 -/
 
 set_option autoImplicit false
@@ -17,7 +21,7 @@ set_option autoImplicit false
 namespace Cascade.Inquiry.RestrictionFutures.JoinFutures
 
 open Family.UpperSets.Boundary (maximalsCompl)
-open Cascade.Withdrawal (Grounds MinComplete mem_iff_ground_sub)
+open Cascade.Withdrawal (Grounds IsGround MinComplete SameFuture mem_iff_ground_sub)
 
 variable {α : Type} {U : Set (Set α)} {Γ Γ' : Set α}
 
@@ -49,6 +53,21 @@ theorem join_iff_minAdditions_eq (hU : IsUpperSet U) (hc : MinComplete {E | Γ �
   refine ⟨fun h => congrArg (Grounds · _) (Set.ext h), fun h E => ?_⟩
   exact (mem_iff_ground_sub (up Γ) hc E.subset_univ).trans
     (h ▸ (mem_iff_ground_sub (up Γ') hc' E.subset_univ).symm)
+
+theorem join_iff_sameFuture_compl :
+    (∀ E, Γ ∪ E ∈ U ↔ Γ' ∪ E ∈ U) ↔ SameFuture {S | Sᶜ ∉ U} Γᶜ Γ'ᶜ := by
+  have e (G E : Set α) : Gᶜ ∩ E ∈ {S | Sᶜ ∉ U} ↔ G ∪ Eᶜ ∉ U := by simp
+  simp only [SameFuture, e, not_iff_not]
+  exact ⟨fun h E => h _, fun h E => by simpa using h Eᶜ⟩
+
+theorem isGround_compl_iff {S : Set α} : IsGround {S | Sᶜ ∉ U} S ↔ Sᶜ ∈ maximalsCompl U := by
+  constructor
+  · rintro ⟨h, hm⟩
+    refine ⟨h, fun T hT hs => ?_⟩
+    by_contra hn
+    exact hm Tᶜ ⟨Set.compl_subset_comm.1 hs, fun k => hn (Set.subset_compl_comm.1 k)⟩ (by simpa using hT)
+  · rintro ⟨h, hm⟩
+    exact ⟨h, fun T hT k => hT.2 (Set.compl_subset_compl.1 (hm k (Set.compl_subset_compl.2 hT.1)))⟩
 
 theorem maxOuts_not_complete :
     let U : Set (Set ℕ) := {S | Sᶜ.Finite}

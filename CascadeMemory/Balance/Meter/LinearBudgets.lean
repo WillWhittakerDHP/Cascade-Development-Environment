@@ -8,7 +8,9 @@ reading and one residual per constraint, affine in the constant, fix the field a
 (`linearField_add_eq`). At a nonzero rate and for a nonempty field they are the least such record when each constraint
 is at some later date the only one with a positive coefficient (`linearField_continued_eq_iff`). They need not be the
 least otherwise: the residual of a constraint that another implies does not show in the field
-(`implied_constraint_residual_unseen`). The meter with one summed budget is the case of one constraint
+(`implied_constraint_residual_unseen`). If each constraint is isolated in that way among the next `M` dates, and `M` is
+at least `1`, then equal fields under all continuations of at most `M` further readings give the same record
+(`same_record_of_le`) and so equal fields under every continuation (`linearField_continued_iff_of_le`). The meter with one summed budget is the case of one constraint
 (`field_eq_linearField`).
 -/
 
@@ -130,9 +132,9 @@ theorem linearField_continued (a : ℝ) (c : J → ℕ → ℝ) (B : J → ℝ) 
     rw [forcedInput, forcedInput, continued_of_le _ _ hk, continued_of_le _ _ hk.le]
   · exact forall_congr' fun j => forall₂_congr fun n hn => by rw [linearResidual_continued a c B s σ hn]
 
-private theorem last_reading_le
-    (h : ∀ σ n, linearField a c₁ B₁ (continued s₁ t₁ σ) (t₁ + n) =
-      linearField a c₂ B₂ (continued s₂ t₂ σ) (t₂ + n))
+private theorem last_reading_le (M : ℕ)
+    (h : ∀ σ n, n ≤ M → linearField a c₁ B₁ (continued s₁ t₁ σ) (t₁ + n) =
+      linearField a c₂ B₂ (continued s₂ t₂ σ) (t₂ + n)) (hM : 1 ≤ M)
     {q : ℝ} (hq : q ∈ linearField a c₁ B₁ s₁ t₁) : a * s₂ t₂ ≤ a * s₁ t₁ := by
   have hm : q ∈ linearField a c₁ B₁ (continued s₁ t₁ fun _ => a * s₁ t₁ + (1 - a) * q) (t₁ + 1) := by
     have h0 : forcedInput a q (continued s₁ t₁ fun _ => a * s₁ t₁ + (1 - a) * q) t₁ = 0 := by
@@ -147,7 +149,7 @@ private theorem last_reading_le
       refine le_trans (le_of_eq (Finset.sum_eq_zero fun i hi => ?_)) ((mem_linearField_iff.1 hq).2.2.2 j t₁ le_rfl)
       obtain rfl : i = 0 := by have := Finset.mem_range.1 hi; omega
       rw [Nat.add_zero, h0, mul_zero]
-  rw [h, mem_linearField_add_iff] at hm
+  rw [h _ 1 hM, mem_linearField_add_iff] at hm
   have h1 := hm.2.1 0 Nat.one_pos
   have := continued_add s₂ (fun _ => a * s₁ t₁ + (1 - a) * q) t₂ 0
   rw [Nat.add_zero] at this h1
@@ -168,14 +170,14 @@ private theorem forcedInput_pulse (s : ℕ → ℝ) (t : ℕ) (q x v : ℝ) (hx 
     linarith
   | succ i =>
     rw [show t + (i + 1) = t + i + 1 from rfl, continued_add]
-    simp only [pulse, if_neg (show i ≠ m by omega), pow_succ]
+    simp only [pulse, ite_eq_right (show i ≠ m by omega), pow_succ]
     ring
 
-private theorem residual_le
+private theorem residual_le (M : ℕ)
     (hc : ∀ j k, c₁ j (t₁ + k) = c₂ j (t₂ + k))
-    (h : ∀ σ n, linearField a c₁ B₁ (continued s₁ t₁ σ) (t₁ + n) =
+    (h : ∀ σ n, n ≤ M → linearField a c₁ B₁ (continued s₁ t₁ σ) (t₁ + n) =
       linearField a c₂ B₂ (continued s₂ t₂ σ) (t₂ + n))
-    (hs : a * s₁ t₁ = a * s₂ t₂) {q : ℝ} (hq : q ∈ linearField a c₁ B₁ s₁ t₁) {j : J} {m : ℕ}
+    (hs : a * s₁ t₁ = a * s₂ t₂) {q : ℝ} (hq : q ∈ linearField a c₁ B₁ s₁ t₁) {j : J} {m : ℕ} (hmM : m + 1 ≤ M)
     (hj : 0 < c₁ j (t₁ + m)) (hi : ∀ i ≠ j, c₁ i (t₁ + m) ≤ 0) :
     linearResidual a c₁ B₁ s₁ t₁ j q ≤ linearResidual a c₂ B₂ s₂ t₂ j q := by
   set v := linearResidual a c₁ B₁ s₁ t₁ j q / c₁ j (t₁ + m) with hv
@@ -194,11 +196,28 @@ private theorem residual_le
         · rw [hij, hcv]
         · exact (mul_nonpos_of_nonpos_of_nonneg (hi i hij) hv0).trans (hr i)
       · exact hr i
-  rw [h, mem_linearField_add_iff] at hmem
+  rw [h _ (m + 1) hmM, mem_linearField_add_iff] at hmem
   have := hmem.2.2 j (m + 1) le_rfl
   rw [linearResidual_continued _ _ _ _ _ le_rfl, Finset.sum_congr rfl fun k hk => by
     rw [forcedInput_pulse s₂ t₂ q _ v hs.symm (by have := Finset.mem_range.1 hk; omega)]] at this
   simpa [← hc, hcv] using this
+
+theorem same_record_of_le (M : ℕ) (hM : 1 ≤ M) (ha : a ≠ 0) (hc : ∀ j k, c₁ j (t₁ + k) = c₂ j (t₂ + k))
+    (hne : (linearField a c₁ B₁ s₁ t₁).Nonempty)
+    (h : ∀ σ n, n ≤ M → linearField a c₁ B₁ (continued s₁ t₁ σ) (t₁ + n) =
+      linearField a c₂ B₂ (continued s₂ t₂ σ) (t₂ + n)) :
+    s₁ t₁ = s₂ t₂ ∧ linearField a c₁ B₁ s₁ t₁ = linearField a c₂ B₂ s₂ t₂ ∧
+      ∀ q ∈ linearField a c₁ B₁ s₁ t₁, ∀ j, (∃ m, m + 1 ≤ M ∧ 0 < c₁ j (t₁ + m) ∧ ∀ i ≠ j, c₁ i (t₁ + m) ≤ 0) →
+        linearResidual a c₁ B₁ s₁ t₁ j q = linearResidual a c₂ B₂ s₂ t₂ j q := by
+  have hQ : linearField a c₁ B₁ s₁ t₁ = linearField a c₂ B₂ s₂ t₂ := by
+    simpa [linearField_continued] using h 0 0 (Nat.zero_le _)
+  obtain ⟨p, hp⟩ := hne
+  have hs : a * s₁ t₁ = a * s₂ t₂ :=
+    le_antisymm (last_reading_le M (fun σ n hn => (h σ n hn).symm) hM (hQ ▸ hp)) (last_reading_le M h hM hp)
+  refine ⟨mul_left_cancel₀ ha hs, hQ, fun q hq j ⟨m, hmM, hj, hi⟩ => ?_⟩
+  refine le_antisymm (residual_le M hc h hs hq hmM hj hi) (residual_le M (fun j k => (hc j k).symm)
+    (fun σ n hn => (h σ n hn).symm) hs.symm (hQ ▸ hq) (m := m) hmM (hc j m ▸ hj) fun i hij => ?_)
+  rw [← hc]; exact hi i hij
 
 theorem linearField_continued_eq_iff (ha : a ≠ 0) (hc : ∀ j k, c₁ j (t₁ + k) = c₂ j (t₂ + k))
     (hiso : ∀ j, ∃ m, 0 < c₁ j (t₁ + m) ∧ ∀ i ≠ j, c₁ i (t₁ + m) ≤ 0)
@@ -210,16 +229,9 @@ theorem linearField_continued_eq_iff (ha : a ≠ 0) (hc : ∀ j k, c₁ j (t₁ 
         linearResidual a c₁ B₁ s₁ t₁ j q = linearResidual a c₂ B₂ s₂ t₂ j q := by
   constructor
   · intro h
-    have hQ : linearField a c₁ B₁ s₁ t₁ = linearField a c₂ B₂ s₂ t₂ := by
-      simpa [linearField_continued] using h 0 0
-    obtain ⟨p, hp⟩ := hne
-    have hs : a * s₁ t₁ = a * s₂ t₂ :=
-      le_antisymm (last_reading_le (fun σ n => (h σ n).symm) (hQ ▸ hp)) (last_reading_le h hp)
-    refine ⟨mul_left_cancel₀ ha hs, hQ, fun q hq j => ?_⟩
-    obtain ⟨m, hj, hi⟩ := hiso j
-    refine le_antisymm (residual_le hc h hs hq hj hi) (residual_le (fun j k => (hc j k).symm)
-      (fun σ n => (h σ n).symm) hs.symm (hQ ▸ hq) (m := m) (hc j m ▸ hj) fun i hij => ?_)
-    rw [← hc]; exact hi i hij
+    have h' := fun M hM => same_record_of_le M hM ha hc hne fun σ n _ => h σ n
+    exact ⟨(h' 1 le_rfl).1, (h' 1 le_rfl).2.1, fun q hq j =>
+      let ⟨m, hm⟩ := hiso j; (h' (m + 1) (by omega)).2.2 q hq j ⟨m, le_rfl, hm⟩⟩
   · rintro ⟨hs, hQ, hr⟩ σ n
     refine linearField_add_eq hc ?_ ?_ (fun q hq j => ?_) (fun k => ?_) n
     · rw [continued_of_le _ _ le_rfl, continued_of_le _ _ le_rfl, hs]
@@ -227,6 +239,18 @@ theorem linearField_continued_eq_iff (ha : a ≠ 0) (hc : ∀ j k, c₁ j (t₁ 
     · rw [linearField_continued] at hq
       rw [linearResidual_continued _ _ _ _ _ le_rfl, linearResidual_continued _ _ _ _ _ le_rfl, hr q hq]
     · rw [continued_add, continued_add]
+
+theorem linearField_continued_iff_of_le (M : ℕ) (hM : 1 ≤ M) (ha : a ≠ 0) (hc : ∀ j k, c₁ j (t₁ + k) = c₂ j (t₂ + k))
+    (hiso : ∀ j, ∃ m, m + 1 ≤ M ∧ 0 < c₁ j (t₁ + m) ∧ ∀ i ≠ j, c₁ i (t₁ + m) ≤ 0)
+    (hne : (linearField a c₁ B₁ s₁ t₁).Nonempty) :
+    (∀ σ n, n ≤ M → linearField a c₁ B₁ (continued s₁ t₁ σ) (t₁ + n) =
+      linearField a c₂ B₂ (continued s₂ t₂ σ) (t₂ + n)) ↔
+    (∀ σ n, linearField a c₁ B₁ (continued s₁ t₁ σ) (t₁ + n) =
+      linearField a c₂ B₂ (continued s₂ t₂ σ) (t₂ + n)) := by
+  refine ⟨fun h => ?_, fun h σ n _ => h σ n⟩
+  obtain ⟨h1, h2, h3⟩ := same_record_of_le M hM ha hc hne h
+  exact (linearField_continued_eq_iff ha hc (fun j => (hiso j).imp fun _ h => h.2) hne).2
+    ⟨h1, h2, fun q hq j => h3 q hq j (hiso j)⟩
 
 end Records
 

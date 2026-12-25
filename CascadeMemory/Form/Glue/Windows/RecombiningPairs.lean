@@ -14,6 +14,11 @@ If the windows have running intersection, a nonempty class closed under recombin
 whose windows all occur in it (`hull_subset_of_pairClosed`).  For finitely many windows and at least two values at every
 place this is so exactly when the windows can be ordered with running intersection
 (`hull_subset_of_pairClosed_iff`), hence exactly when they glue on the full product (`glue_univ_iff_pairClosed`).
+
+The hypotheses are needed.  Infinitely many copies of the window of all places have the closure property and no finite
+order (`pairClosed_infinite_windows`), and so have the three pairs of three places when there is one value
+(`pairClosed_one_value`).  Without windows the empty class is closed and its hull is everything
+(`pairClosed_empty_no_windows`).
 -/
 
 set_option autoImplicit false
@@ -260,5 +265,42 @@ theorem hull_subset_of_pairClosed_iff [Finite ι] [∀ p, Nontrivial (V p)] :
 theorem glue_univ_iff_pairClosed [Finite ι] [∀ p, Nontrivial (V p)] : Glue (V := V) univ U ↔
     ∀ S : Set (∀ p, V p), S.Nonempty → PairClosed U S → H U S ⊆ S :=
   AcyclicWindows.glue_univ_iff.trans hull_subset_of_pairClosed_iff.symm
+
+/-! ### The hypotheses -/
+
+theorem pairClosed_infinite_windows :
+    let U : ℕ → Set ℕ := fun _ => univ
+    (∀ S : Set (ℕ → Bool), S.Nonempty → PairClosed U S → H U S ⊆ S) ∧
+      ¬ ∃ (n : ℕ) (σ : Fin n ≃ ℕ), RunningIntersection fun k => U (σ k) := by
+  refine ⟨fun S _ _ x hx => ?_, fun ⟨n, σ, _⟩ => ?_⟩
+  · obtain ⟨d, hd, h⟩ := hx 0
+    rwa [show x = d from funext fun p => h p trivial]
+  · exact (Finite.of_equiv _ σ).false
+
+private def tri (i : Fin 3) : Set (Fin 3) := {p | p ≠ i}
+
+private theorem tri_not : ¬ ∃ (n : ℕ) (σ : Fin n ≃ Fin 3), RunningIntersection fun k => tri (σ k) := by
+  rintro ⟨n, σ, h⟩
+  have hn : n = 3 := by simpa using Fintype.card_congr σ
+  subst hn
+  obtain ⟨m, hm, h⟩ := h 2 (by decide)
+  have i1 : σ 2 ≠ σ 0 := σ.injective.ne (by decide)
+  have i2 : σ 2 ≠ σ 1 := σ.injective.ne (by decide)
+  have i3 : σ 0 ≠ σ 1 := σ.injective.ne (by decide)
+  have h0 := h (σ 0) i1.symm ⟨1, by decide, i3⟩
+  have h1 := h (σ 1) i2.symm ⟨0, by decide, i3.symm⟩
+  have : m = 0 ∨ m = 1 := by have : m.val < 2 := hm; omega
+  rcases this with rfl | rfl
+  exacts [h0 rfl, h1 rfl]
+
+theorem pairClosed_one_value :
+    let U : Fin 3 → Set (Fin 3) := fun i => {p | p ≠ i}
+    (∀ S : Set (Fin 3 → Unit), S.Nonempty → PairClosed U S → H U S ⊆ S) ∧
+      ¬ ∃ (n : ℕ) (σ : Fin n ≃ Fin 3), RunningIntersection fun k => U (σ k) :=
+  ⟨fun _ ⟨s, hs⟩ _ x _ => by rwa [Subsingleton.elim x s], tri_not⟩
+
+theorem pairClosed_empty_no_windows : PairClosed (V := fun _ : Unit => Bool) (fun i : Empty => i.elim) ∅ ∧
+    ¬ H (X := fun _ : Unit => Bool) (fun i : Empty => i.elim) ∅ ⊆ ∅ :=
+  ⟨by simp [PairClosed], fun h => h (a := fun _ => true) fun i => i.elim⟩
 
 end Cascade.Form.Glue.Windows.RecombiningPairs

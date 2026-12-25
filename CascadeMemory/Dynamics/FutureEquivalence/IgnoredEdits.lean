@@ -8,6 +8,9 @@ items edited so far with a set that says which of them were last added; the othe
 is the set present.  Every finite sequence of edits leaves such a record, the same in every case (`exists_record`), and
 once all items of an earlier record are edited again the earlier one leaves no trace (`after_after`).
 
+**What the records show.**  The sets present at all records that contain `T` determine exactly which items ignore edits,
+and the start at every item outside `T` or ignoring edits (`forall_after_eq_iff`).
+
 **The set at the start.**  Let `Q` be a monotone condition on the set at the start, and let the items of `T` have been
 edited.  Consider the two records at which all of `T` was last deleted and all of `T` last added, the items that ignore
 edits staying as they were.  If neither the start nor the items that ignore edits are known, the sets present at all
@@ -72,6 +75,33 @@ theorem exists_record (w : List (Bool × ι)) : ∃ r : Set ι × Set ι, (∀ i
       ext i
       simp only [mem_editOutside, mem_after, Set.mem_insert_iff, Set.mem_ofPred_eq]
       tauto
+
+theorem forall_after_eq_iff (T : Set ι) (x x' : Set ι × Set ι) :
+    (∀ r, T ⊆ r.1 → after r x' = after r x) ↔ x'.2 = x.2 ∧ ∀ i, (i ∈ T → i ∈ x.2) → (i ∈ x'.1 ↔ i ∈ x.1) := by
+  constructor
+  · intro h
+    have h0 (i : ι) : i ∈ x'.2 ∧ i ∈ x'.1 ↔ i ∈ x.2 ∧ i ∈ x.1 := by
+      simpa [mem_after] using Set.ext_iff.1 (h (Set.univ, ∅) (Set.subset_univ T)) i
+    have h1 (i : ι) : i ∉ x'.2 ∨ i ∈ x'.1 ↔ i ∉ x.2 ∨ i ∈ x.1 := by
+      have := Set.ext_iff.1 (h (Set.univ, Set.univ) (Set.subset_univ T)) i
+      simp only [mem_after, Set.mem_univ] at this
+      tauto
+    refine ⟨Set.ext fun i => ?_, fun i hi => ?_⟩
+    · have := h0 i
+      have := h1 i
+      tauto
+    · by_cases hx : i ∈ x.2
+      · have := h0 i
+        have := h1 i
+        tauto
+      · have h2 := Set.ext_iff.1 (h (T, ∅) subset_rfl) i
+        simpa [mem_after, mt hi hx] using h2
+  · rintro ⟨h, h'⟩ r hr
+    ext i
+    have := h' i
+    have := @hr i
+    simp only [mem_after, h]
+    tauto
 
 /-! ## The set at the start -/
 

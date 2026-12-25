@@ -5,8 +5,10 @@ import CascadeMemory.State.Present.Stages
 
 `R c` holds the links at stage `c`.  Over a nonempty preorder of stages, every family of links that persist to later
 stages has its pooled paths, or its pooled reachability, at one stage iff every two stages have a common upper bound
-(`one_stage_tfae`).  The pooled reachability of one family can be reachability at single stages although the
-reachability relations of its stages are not directed (`Excursion.Pooling.Examples.reach_exact_not_directed`).
+(`one_stage_tfae`).  The same condition is equivalent to this: for every family of answers that persist, any finite set
+of answers each given at some stage is given at one stage (`pooled_answers_iff_directed`).  The pooled reachability of
+one family can be reachability at single stages although the reachability relations of its stages are not directed
+(`Excursion.Pooling.Examples.reach_exact_not_directed`).
 
 When links need not persist, let `K c` hold the links known to be at stage `c` and `U` those known only to be at some
 stage.  Suppose every link is recorded, and a link that is not in `U` is only at the stages `c` where `K c` has it.
@@ -46,6 +48,19 @@ theorem one_stage_tfae {C : Type} [Preorder C] [Nonempty C] :
       | tail _ hs ih => rcases hs with ⟨h, rfl, rfl⟩ | ⟨h, rfl, rfl⟩ <;> simp_all
     exact ⟨c, (key 2 hc).1 (by decide), (key 2 hc).2 rfl⟩
   tfae_finish
+
+theorem pooled_answers_iff_directed {C : Type} [Preorder C] [Nonempty C] :
+    (∀ (Q : Type) (A : C → Q → Prop), Monotone A → ∀ F : Finset Q, (∀ q ∈ F, ∃ c, A c q) → ∃ c, ∀ q ∈ F, A c q) ↔
+      ∀ s t : C, ∃ u, s ≤ u ∧ t ≤ u := by
+  classical
+  constructor
+  · intro h s t
+    obtain ⟨u, hu⟩ := h C (fun c q => q ≤ c) (fun _ _ hcd _ hq => le_trans hq hcd) {s, t} fun q _ => ⟨q, le_rfl⟩
+    exact ⟨u, hu s (by simp), hu t (by simp)⟩
+  · intro h Q A hA F hF
+    choose! c hc using hF
+    obtain ⟨u, hu⟩ := Directed.finset_le (r := (· ≤ ·)) (f := id) h (F.image c)
+    exact ⟨u, fun q hq => hA (hu _ (Finset.mem_image_of_mem c hq)) q (hc q hq)⟩
 
 theorem partly_dated_links {C X : Type} (K : C → X → X → Prop) (U : X → X → Prop) (a b : X) :
     let Fits (R : C → X → X → Prop) : Prop :=

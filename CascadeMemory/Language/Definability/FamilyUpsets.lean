@@ -11,6 +11,10 @@ of a family with a bottom is compact (`isCompact_upset_of_bottoms`).
 
 `NameFamily.upset_not_definable` needs infinitely many names: over one sort and no relation symbols, the up-set of every
 family whose members use only names from one finite set is definable (`NameFamily.upset_definable_of_finite_names`).
+
+Whether some member of a family satisfies a positive existential sentence can be read off a subfamily into which every
+member maps (`exists_sat_iff_of_cofinal`), and whether all do, off a subfamily from which some member maps into each
+(`forall_sat_iff_of_coinitial`).
 -/
 
 set_option autoImplicit false
@@ -20,6 +24,20 @@ namespace Cascade.Language
 open Definability
 
 variable {σ : Signature}
+
+theorem Definability.exists_sat_iff_of_cofinal {E : Type} {F R : Set (Interp σ E)} {φ : Formula σ} (hφ : φ.PosEx)
+    (hRF : R ⊆ F) (hc : ∀ I ∈ F, ∃ J ∈ R, Nonempty (Hom I J)) :
+    (∃ I ∈ F, sat I Assign.empty φ) ↔ ∃ J ∈ R, sat J Assign.empty φ := by
+  refine ⟨fun ⟨I, hI, h⟩ => ?_, fun ⟨J, hJ, h⟩ => ⟨J, hRF hJ, h⟩⟩
+  obtain ⟨J, hJ, ⟨f⟩⟩ := hc I hI
+  exact ⟨J, hJ, f.sentence_of_posEx hφ h⟩
+
+theorem Definability.forall_sat_iff_of_coinitial {E : Type} {F R : Set (Interp σ E)} {φ : Formula σ} (hφ : φ.PosEx)
+    (hRF : R ⊆ F) (hc : ∀ I ∈ F, ∃ J ∈ R, Nonempty (Hom J I)) :
+    (∀ I ∈ F, sat I Assign.empty φ) ↔ ∀ J ∈ R, sat J Assign.empty φ := by
+  refine ⟨fun h J hJ => h J (hRF hJ), fun h I hI => ?_⟩
+  obtain ⟨J, hJ, ⟨f⟩⟩ := hc I hI
+  exact f.sentence_of_posEx hφ (h J hJ)
 
 theorem Definability.bottoms_iff_upset_eq_hull {Γ : Set (Interp σ ℕ)} {B : Table σ} (S : B.Support)
     (hB : B.toInterp.Visible)

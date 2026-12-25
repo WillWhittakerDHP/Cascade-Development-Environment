@@ -5,7 +5,8 @@ import CascadeMemory.Dynamics.Bisimulation.CoarsestStableRefinement
 
 A map between labelled transition systems is a functional bisimulation (`IsFunctional`) when it carries steps to steps
 and every step from an image comes from a step of the original state.  These are the homomorphisms of coalgebras of the
-powerset functor.
+powerset functor.  As relations, for each label the graph of the map followed by a step is a step followed by the graph
+of the map (`isFunctional_iff_comp`).
 
 Two states are bisimilar iff one state of some system is sent to them by two functional bisimulations
 (`bisimilar_iff_span`).
@@ -70,5 +71,14 @@ theorem no_final {L : Type v} [Nonempty L] :
     exact ((congrFun hid y).symm.trans e : y = z) ▸ hy
   refine Function.cantor_injective (fun A : Set Z => g fun _ => A) fun A B e => ?_
   exact congrFun ((key _).symm.trans ((congrArg d e).trans (key _))) (Classical.arbitrary L)
+
+theorem isFunctional_iff_comp {S : Type u} {S' : Type w} {L : Type v} (T : LTS S L) (T' : LTS S' L) (f : S → S') :
+    IsFunctional T T' f ↔
+      ∀ a, Relation.Comp (f · = ·) (T'.step a) = Relation.Comp (T.step a) (f · = ·) := by
+  refine ⟨fun h a => ?_, fun h a x y' => ?_⟩
+  · funext x y'
+    exact propext ⟨fun ⟨_, e, h'⟩ => (h a x y').1 (e ▸ h'), fun h' => ⟨_, rfl, (h a x y').2 h'⟩⟩
+  · have := congrFun (congrFun (h a) x) y'
+    exact ⟨fun h' => this.mp ⟨_, rfl, h'⟩, fun h' => let ⟨_, e, h''⟩ := this.mpr h'; e ▸ h''⟩
 
 end Cascade.Dynamics.Bisimulation
