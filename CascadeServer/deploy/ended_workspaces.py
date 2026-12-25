@@ -3,9 +3,10 @@
 
     ended_workspaces.py survey [--to DIR]     as root
 
-Every Lean file in their Git stores, their checkouts and the bundles of commits held for them, whose bytes the server's
-copy of GitHub never held, and in which a declaration bears a name no Lean file there bears. Each is copied to DIR with
-INDEX.json: its workspaces, its paths and those names. Nothing else is written, and nothing is deleted.
+Every Lean file in their Git stores, their checkouts, the bundles of commits held for them and the stores of workspaces
+handed on, whose bytes the server's copy of GitHub never held, and in which a declaration bears a name no Lean file there
+bears. Each is copied to DIR with INDEX.json: its workspaces, its paths and those names. Nothing else is written, and
+nothing is deleted.
 """
 import argparse
 import collections
@@ -64,12 +65,9 @@ def names(data):
 
 def lean_paths(store):
     """Where a Git store's Lean files lie, by id: every commit it holds, whether a branch reaches it or not."""
-    out, seen = collections.defaultdict(set), set()
+    out = collections.defaultdict(set)
     objects = git(store, "cat-file", "--batch-all-objects", "--batch-check=%(objecttype) %(objectname)").decode().splitlines()
-    for tree in {git(store, "rev-parse", x.split()[1] + "^{tree}").decode().strip() for x in objects if x.startswith("commit ")} - {""}:
-        if tree in seen:
-            continue
-        seen.add(tree)
+    for tree in {data[5:45].decode() for _, data in contents(store, [x.split()[1] for x in objects if x.startswith("commit ")])}:
         for row in git(store, "ls-tree", "-rz", tree).split(b"\0"):
             if row.endswith(b".lean"):
                 meta, path = row.split(b"\t", 1)
@@ -123,9 +121,10 @@ def survey(to):
             for p in mine[i]:
                 take(i, data, ws, p)
 
-    stores = [s for s in sorted(STORES.glob("*.git")) if s.name[:-4] not in open_]
-    for s in stores:
-        store(s, s.name[:-4])
+    stores = [(s, s.name[:-4]) for s in sorted(STORES.glob("*.git")) if s.name[:-4] not in open_]
+    stores += [(s, s.parent.parent.name) for s in sorted(STATE.glob("handed-on/*/*/repo.git"))]          # of a workspace handed on
+    for s, ws in stores:
+        store(s, ws)
     trees = [d for d in sorted([*WORK.glob("*"), *WORK.glob(".retired/*")]) if (d / "repo").is_dir() and not (d.parent == WORK and d.name in open_)]
     for d in trees:
         for at, dirs, files in os.walk(d / "repo"):
