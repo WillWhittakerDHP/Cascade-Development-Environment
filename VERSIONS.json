@@ -5,9 +5,9 @@
   "1.0.1": {
    "label": "Cascade 1.0.1 on Lean 4.36.0 / Mathlib v4.36.0",
    "standing": "adopted 4 Dec 2026 (active release 1.0.1); Owner, 4 December 2026, 13:58 EST (18:58 UTC), in the lead engineer's session: \"Adopt 1.0.1: `active_release` → `1.0.1`, ordinary build `1.0.1+lean4.36.0`.\"",
-   "receipt": "WillWhittakerDHP/Cascade PR #2; release cascade-1.0.1-foundation-1, FOUNDATION_RECEIPT.json",
+   "receipt": "release cascade-1.0.1-foundation-1, FOUNDATION_RECEIPT.json",
    "source_repository": "WillWhittakerDHP/Cascade",
-   "source_commit": "d5e0bc5c51937a254a700db50cb90aa27c42a3db",
+   "source_commit": "ee8084d114685a9001ce173db187620093d20034",
    "archive": "sources/1.0.1/Cascade_1.0.1_NATIVE_2026-12-04.zip",
    "archive_sha256": "aef6620e96a7dbc78199450a1b856832f9192e8dc6952d851bb476fb7e968bf2",
    "native_manifest_sha256": "385de38018e0bcf059cffccc200704bda87460ff3b932054d06386cabc6188e6",
@@ -23,8 +23,7 @@
     "bundle_json_sha256": "aba9cb9abe95c42335d012c664972f069ebcdb973ed3b23b8b283580d2dc2613",
     "generation_receipt": {
      "asset": "FOUNDATION_RECEIPT.json",
-     "sha256": "5ce7c1845c4ec7c8bb5ea1820fb99a401b79a1b9e36efbcc350ae3c4beabe39d",
-     "generating_commit": "613962e13f5bad7fad591766f18727b0d17422ed"
+     "sha256": "5ce7c1845c4ec7c8bb5ea1820fb99a401b79a1b9e36efbcc350ae3c4beabe39d"
     }
    }
   }

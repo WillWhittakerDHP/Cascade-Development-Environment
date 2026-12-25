@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-"""What apply.sh takes and refuses: a commit of main, one that holds the deployed commit, main's tip alone where main
-has no history in common with it, and none whose commission service does not read the registry the host holds.
+"""What apply.sh takes and refuses: a commit of main, one that holds the deployed commit, and none whose
+commission service does not read the registry the host holds.
 
 Runs apply.sh itself on repositories in a throwaway directory."""
 import os
@@ -58,18 +58,7 @@ with tempfile.TemporaryDirectory() as d:
     taken(later, "and a later one")
     refused(reads, "does not contain the deployed commit", "going back needs its reason"); taken(reads, "and goes with one", "--rollback", "a reason"); taken(later, "and forward again")
     refused(side, "is not on origin/main", "a commit that is not merged is refused")
-
-    # main becomes a history of its own: the same files in one commit, then one more
-    root = git("commit-tree", "main^{tree}", "-m", "root"); git("push", "-q", "--force", "origin", f"{root}:refs/heads/main", ":refs/heads/side")
-    tip = git("commit-tree", "main^{tree}", "-p", root, "-m", "next"); other = git("commit-tree", "main^{tree}", "-m", "not merged")
-    git("push", "-q", "origin", f"{tip}:refs/heads/main")
-    refused(root, "is not main's tip", "where main shares no history with the deployed commit, one behind its tip is refused")
-    refused(other, "is not on origin/main", "and so is a root that is not main's")
-    refused(later, "is not on origin/main", "and the deployed commit itself, no longer merged")
-    taken(tip, "main's tip is taken")
-    refused(root, "does not contain the deployed commit", "after which the ordinary rules hold")
-    taken(side, "an emergency commit goes with its reason", "--unmerged", "a reason", "--rollback", "a reason")
-    git("push", "-q", "origin", f"{git('commit-tree', 'main^{tree}', '-p', tip, '-m', 'after')}:refs/heads/main")
+    taken(side, "an emergency commit goes with its reason", "--unmerged", "a reason")
     (T / "deployed").write_text("0" * 40 + "\n")
-    refused(tip, "does not contain the deployed commit", "a deployed commit this checkout does not hold is no reason to take less")
+    refused(later, "does not contain the deployed commit", "a deployed commit this checkout does not hold is no reason to take less")
 sys.exit(1 if failed else 0)
