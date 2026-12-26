@@ -18,9 +18,9 @@ without him. Two things make it hold, and both are load-bearing (CascadeServer/t
                           whole family. Deleting the old token outright, as this did before, made every
                           interrupted renewal a dead connection.
 
-Consent is the Owner's: the authorization page asks for a one-time connection code that only an administrator can
-create on the server (`cascade-admin connect-code`). There is no password to leak. The Owner chooses the scopes to
-grant on that page; `admin` is never grantable here. Access tokens are ordinary gateway tokens (hashed, scoped,
+Consent is the Owner's: the Owner signs in with GitHub on the authorization page (access.py) and chooses what the connection
+gets, or, when that cannot be used, enters a one-time code that only root on the server can create (`cascade-admin
+connect-code`). There is no password to leak; `admin` is never grantable here. Access tokens are ordinary gateway tokens (hashed, scoped,
 expiring), so REST, MCP and the CLI share one authorization model.
 """
 from __future__ import annotations
@@ -31,7 +31,7 @@ from starlette.requests import Request
 from starlette.responses import HTMLResponse, JSONResponse, RedirectResponse, Response
 from starlette.routing import Route
 
-from . import core as C
+from . import access as AX, core as C
 
 HOST = os.environ.get("CASCADE_HOSTNAME", "api.cascadelab.dev")
 ISSUER = f"https://{HOST}"
@@ -149,7 +149,7 @@ def www_authenticate(error=None, scope=None, path=""):
 
 def _redirect_ok(u):
     p = urllib.parse.urlparse(u)
-    if p.fragment:
+    if p.fragment or not re.fullmatch(r"[A-Za-z0-9.-]{1,253}(:\d{1,5})?|\[::1\](:\d{1,5})?", p.netloc):    # the Owner decides by this address: nothing before an @, no look-alike letters
         return False
     if p.scheme == "https" and p.hostname:
         return True
@@ -248,17 +248,18 @@ async def _client(client_id):
 # ------------------------------------------------------------------------------------- authorize
 
 def _sign(payload: dict):
+    """What we hand to a browser and take back: `use` says for which purpose, so one kind never passes for another."""
     key = _load_key()
     raw = base64.urlsafe_b64encode(json.dumps(payload, sort_keys=True).encode()).decode()
     return raw + "." + hmac.new(key, raw.encode(), "sha256").hexdigest()
 
 
-def _unsign(token: str):
+def _unsign(token: str, use: str):
     raw, _, sig = token.rpartition(".")
     if not raw or not hmac.compare_digest(sig, hmac.new(_load_key(), raw.encode(), "sha256").hexdigest()):
         return None
     d = json.loads(base64.urlsafe_b64decode(raw))
-    return d if d.get("exp", 0) > time.time() else None
+    return d if d.get("use") == use and d.get("exp", 0) > time.time() else None
 
 
 def _load_key():
@@ -269,42 +270,40 @@ def _load_key():
     return p.read_bytes()
 
 
-PAGE = """<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
-<title>Connect to Cascade Lab</title><style>
-body{{font:16px/1.5 system-ui,sans-serif;max-width:34rem;margin:3rem auto;padding:0 1rem;color:#1c1c1c}}
-h1{{font-size:1.35rem}} .box{{border:1px solid #ddd;border-radius:8px;padding:1rem 1.2rem;margin:1rem 0}}
-label{{display:block;margin:.35rem 0}} input[type=text]{{font:1.1rem ui-monospace,monospace;padding:.4rem;width:14rem;
-letter-spacing:.08em}} button{{font-size:1rem;padding:.5rem 1.1rem;margin-top:.8rem}} small{{color:#666}}
-.err{{color:#a40000}}</style></head><body>
-<h1>Connect {client} to Cascade Lab</h1>
-<p>{client} is asking to use the Cascade research server at <b>{host}</b>. After you approve, it returns to
-<code>{redirect_host}</code>.</p>{error}
-<form method="post" action="/oauth/authorize"><input type="hidden" name="req" value="{req}">
-<div class="box">{scopes}</div>
-<div class="box"><label for="code"><b>Connection code</b></label>
-<input type="text" id="code" name="code" autocomplete="one-time-code" autofocus required>
-<br><small>On your Mac: <code>ssh cascade-lab cascade-admin connect-code</code> — valid for 15 minutes, once.</small></div>
-<button type="submit">Approve</button></form></body></html>"""
+OWNER_GRANTABLE = GRANTABLE + ["release"]          # offered only to the Owner signed in, and never ticked in advance
 
 
-OPS_BOX = ("<b>Cascade Ops connector</b><br>This connection gets <b>ops</b> (deploys, e2e, server status) and nothing "
-           "else. It needs a code made with <code>connect-code --ops</code>. In claude.ai, set its deploy and check tools "
-           "to <i>Needs approval</i>.")
-
-
-def _page(req_token, client, redirect_uri, scopes, error="", ops_only=False):
-    rows = OPS_BOX if ops_only else "<b>Permissions</b>" + "".join(
-        f'<label><input type="checkbox" name="scope" value="{s}" {"checked" if s in scopes else ""}> <b>{s}</b> — '
-        f'{html.escape(C.SCOPE_DESCRIPTIONS[s])}</label>' for s in GRANTABLE)
-    return HTMLResponse(PAGE.format(client=html.escape(client["client_name"]), host=html.escape(HOST),
-                                    redirect_host=html.escape(urllib.parse.urlparse(redirect_uri).netloc),
-                                    req=html.escape(req_token), scopes=rows,
-                                    error=f'<p class="err">{html.escape(error)}</p>' if error else ""),
-                        headers={"Cache-Control": "no-store", "X-Frame-Options": "DENY",
-                                 # Browsers apply form-action to the redirect that follows the form post, so the
-                                 # client's registered callback origin must be allowed or the approval is dropped.
-                                 "Content-Security-Policy": "default-src 'none'; style-src 'unsafe-inline'; "
-                                                            f"form-action 'self' {_origin(redirect_uri)}"})
+def _page(req_token, r, client, error=""):
+    """The approval page. Signed in, the Owner chooses permissions; otherwise the page offers signing in or a code from the server."""
+    ops_only, s, esc = bool(r.get("ops_only")), r.get("session"), html.escape
+    what = "Cascade Ops" if ops_only else "Cascade Lab"
+    top = (f"<p>{AX.who_is(client['client_name'], client['client_id'], [urllib.parse.urlparse(r['redirect_uri']).netloc])}</p>"
+           f"<p>asks to use <b>{what}</b> at {esc(HOST)}. Approve only what you started yourself just now: after you approve, it goes "
+           "to the address above.</p>" + (f'<p class="err">{esc(error)}</p>' if error else ""))
+    scopes = "<h2>Permissions</h2>" + "".join(
+        f'<label><input type="checkbox" name="scope" value="{x}" {"checked" if x in r["scopes"] else ""}> <b>{x}</b> '
+        f'<small>{esc(C.SCOPE_DESCRIPTIONS[x])}</small></label>' for x in (OWNER_GRANTABLE if s else GRANTABLE))
+    form = f'<form method="post" action="/oauth/authorize"><input type="hidden" name="req" value="{esc(req_token)}">'
+    if s:
+        picks = "<h2>What it may do</h2>" + AX.rows(AX.KEYS, default={"read": "always", "check": "always"}) if ops_only else scopes
+        body = (f'{form}<input type="hidden" name="csrf" value="{esc(s["csrf"])}"><div class="box">{picks}</div>'
+                f'<button class="go" type="submit">Approve</button></form><p class="dim">Signed in as {esc(s["login"])}. You can change '
+                f'{"any of this" if ops_only else "or end a connection"} later at {esc(HOST)}/ops/access.</p>')
+    else:
+        code = (f'{form}<div class="box">' + (
+                    f"A code made with <code>connect-code --ops</code> gives: {', '.join(AX.BASE)}." if ops_only else scopes)
+                + '<label for="code"><b>Connection code</b></label><input type="text" id="code" name="code" autocomplete="one-time-code" required>'
+                f'<p><small>Made on the server with <code>cascade-admin connect-code{" --ops" if ops_only else ""}</code>; valid for 15 minutes, '
+                'once.</small></p></div><button type="submit">Approve</button></form>')
+        if AX.login_config():
+            link = AX.signin_link("/oauth/authorize?req=" + req_token)
+            body = (f'<p><a class="button go" href="{esc(link)}">Sign in with GitHub to approve</a></p>'
+                    f'<details{" open" if error else ""}><summary>Use a code from the server instead</summary>{code}</details>')
+        else:
+            body = f'<p class="err">{esc(AX.SETUP)}</p>{code}'
+    # Browsers apply form-action to the redirect that follows the form post, so the client's registered callback origin
+    # must be allowed or the approval is dropped.
+    return AX.shell(f"Connect to {what}", top + body, form_action=_origin(r["redirect_uri"]))
 
 
 def _origin(uri):
@@ -319,11 +318,17 @@ def _redirect(uri, **params):
 
 async def authorize_get(request: Request):
     q = request.query_params
+    if "req" in q:                                  # back from signing in, with the request as it was first checked
+        r = _unsign(q["req"], "authorize")
+        client = await _client(r["client_id"]) if r else None
+        if client is None:
+            return HTMLResponse("This approval page expired; start the connection again from your client.", 400)
+        return _page(q["req"], {**r, "session": AX.session(request)}, client)
     client = await _client(q.get("client_id"))
     if client is None:
         return HTMLResponse("Unknown OAuth client.", 400)
     redirect_uri = q.get("redirect_uri") or (client["redirect_uris"][0] if len(client["redirect_uris"]) == 1 else "")
-    if redirect_uri not in client["redirect_uris"]:
+    if redirect_uri not in client["redirect_uris"] or not _redirect_ok(redirect_uri):
         return HTMLResponse("redirect_uri is not registered for this client.", 400)
     if q.get("response_type") != "code":
         return _redirect(redirect_uri, error="unsupported_response_type", state=q.get("state"), iss=ISSUER)
@@ -332,50 +337,67 @@ async def authorize_get(request: Request):
                          state=q.get("state"), iss=ISSUER)
     ops_only = is_ops_resource(q.get("resource"))
     asked = ["ops"] if ops_only else ([s for s in (q.get("scope") or "").split() if s in GRANTABLE] or list(GRANTABLE))
-    req = _sign({"client_id": client["client_id"], "redirect_uri": redirect_uri, "state": q.get("state"),
-                 "challenge": q["code_challenge"], "resource": q.get("resource"), "scopes": asked,
-                 "ops_only": ops_only, "exp": time.time() + 900})
-    return _page(req, client, redirect_uri, asked, ops_only=ops_only)
+    r = {"use": "authorize", "client_id": client["client_id"], "redirect_uri": redirect_uri, "state": q.get("state"),
+         "challenge": q["code_challenge"], "resource": q.get("resource"), "scopes": asked, "ops_only": ops_only,
+         "exp": time.time() + 900}
+    return _page(_sign(r), {**r, "session": AX.session(request)}, client)
+
+
+def _spend_code(d, changed, form, ops_only):
+    """The connection code in the form, spent; or why it was not accepted, which spends nothing."""
+    now = time.time()
+    d["failures"] = [t for t in d["failures"] if t > now - 900]
+    if len(d["failures"]) >= 8:
+        return None, "Too many attempts; wait 15 minutes."
+    rec = d["connect_codes"].get(_h(re.sub(r"[^A-Z0-9]", "", str(form.get("code", "")).upper())))
+    if not rec or rec.get("used_at") or rec["expires_at"] < now:
+        d["failures"].append(now); changed()
+        return None, "That connection code is not valid."
+    if ops_only and not rec.get("ops"):     # the Ops connector takes only a server-made --ops code; not spent
+        d["failures"].append(now); changed()
+        return None, "This is the Cascade Ops connector: it needs a code made with connect-code --ops."
+    return rec, None
 
 
 async def authorize_post(request: Request):
     form = await request.form()
-    r = _unsign(str(form.get("req", "")))
+    r = _unsign(str(form.get("req", "")), "authorize")
     if r is None:
         return HTMLResponse("This approval page expired; start the connection again from your client.", 400)
     client = await _client(r["client_id"])
     if client is None:
         return HTMLResponse("Unknown OAuth client.", 400)
-    ops_only = bool(r.get("ops_only"))
-    granted = ["ops"] if ops_only else [s for s in form.getlist("scope") if s in GRANTABLE]
-    now = time.time()
+    ops_only, now, s, by = bool(r.get("ops_only")), time.time(), None, "cascade-admin"
+    granted, grants, rec = ["ops"] if ops_only else [x for x in form.getlist("scope") if x in GRANTABLE], {}, {}
+    if "code" not in form:                          # the Owner's own approval
+        try:
+            s = AX.owner_post(request, form)
+            by = s["login"]
+            if ops_only:
+                grants = {k: AX._end(v, now) for k, v in AX.choices(form).items()}
+            else:
+                granted = [x for x in form.getlist("scope") if x in OWNER_GRANTABLE]
+            if not (grants if ops_only else granted):
+                raise C.GatewayError("Choose at least one permission.")
+        except C.GatewayError as e:
+            return _page(form["req"], {**r, "scopes": granted, "session": AX.session(request)}, client, str(e))
     with _txn() as (d, changed):
-        d["failures"] = [t for t in d["failures"] if t > now - 900]
-        if len(d["failures"]) >= 8:
-            return _page(form["req"], client, r["redirect_uri"], granted, "Too many attempts; wait 15 minutes.",
-                         ops_only)
-        code = re.sub(r"[^A-Z0-9]", "", str(form.get("code", "")).upper())
-        rec = d["connect_codes"].get(_h(code))
-        if not rec or rec.get("used_at") or rec["expires_at"] < now:
-            d["failures"].append(now); changed()
-            return _page(form["req"], client, r["redirect_uri"], granted, "That connection code is not valid.",
-                         ops_only)
-        if ops_only and not rec.get("ops"):     # the Ops connector takes only a server-made --ops code; not spent
-            d["failures"].append(now); changed()
-            return _page(form["req"], client, r["redirect_uri"], granted,
-                         "This is the Cascade Ops connector: it needs a code made with connect-code --ops.", ops_only)
-        if not granted:
-            return _page(form["req"], client, r["redirect_uri"], granted, "Choose at least one permission.", ops_only)
-        rec["used_at"] = now; rec["used_by"] = client["client_name"]
-        if rec.get("ops"):                     # added by the server-made code, never by the page (item 0a)
-            granted = sorted(set(granted) | {"ops"})
-        if rec.get("release") and not ops_only:   # likewise: only a code made with --release adds it
-            granted = sorted(set(granted) | {"release"})
+        if s is None:
+            refused = None if granted else "Choose at least one permission."
+            if not refused:
+                rec, refused = _spend_code(d, changed, form, ops_only)
+            if refused:
+                return _page(form["req"], {**r, "scopes": granted}, client, refused)
+            rec["used_at"] = now; rec["used_by"] = client["client_name"]
+            if rec.get("ops"):                     # added by the server-made code, never by the page
+                granted, grants = sorted(set(granted) | {"ops"}), dict.fromkeys(AX.BASE)
+            if rec.get("release") and not ops_only:
+                granted = sorted(set(granted) | {"release"})
         authz = secrets.token_urlsafe(32)
         d["codes"][_h(authz)] = {"client_id": r["client_id"], "redirect_uri": r["redirect_uri"],
                                  "challenge": r["challenge"], "scopes": granted, "resource": r.get("resource"),
                                  "expires_at": now + CODE_TTL, "client_name": client["client_name"],
-                                 "owner": bool(rec.get("owner"))}
+                                 "owner": bool(rec.get("owner")), "grants": grants, "by": by}
         changed()
     return _redirect(r["redirect_uri"], code=authz, state=r.get("state"), iss=ISSUER)
 
@@ -425,7 +447,9 @@ def _revoke_family(d, family, this=None):
     for v in d["refresh"].values():
         if v.get("family") == family:
             v["expires_at"] = 0
-    return C.revoke_family(family)
+    n = C.revoke_family(family)
+    AX.forget(family)
+    return n
 
 
 async def token(request: Request):
@@ -458,7 +482,10 @@ async def token(request: Request):
             if not verifier or not hmac.compare_digest(want, rec["challenge"]):
                 _refused(d, changed, "pkce_failed", client["client_name"])
                 return _err("invalid_grant", "PKCE verification failed")
-            resp = _issue(d, client, rec["scopes"], rec.get("owner", False))
+            family = "fam_" + secrets.token_urlsafe(12)
+            resp = _issue(d, client, rec["scopes"], rec.get("owner", False), family=family)
+            if rec.get("grants"):
+                AX.start(family, client["client_name"], rec["grants"], rec["by"])
             changed()
             return resp
 
@@ -486,11 +513,9 @@ async def revoke(request: Request):
     form = await request.form()
     tok = str(form.get("token", ""))
     with _txn() as (d, changed):                 # oauth lock first, then tokens: see core.store_lock
-        rec = d["refresh"].pop(_h(tok), None)
-        if rec is not None:
-            changed()
-    if rec is not None and rec.get("family"):    # revoking a refresh token ends its chain, as RFC 7009 intends
-        C.revoke_family(rec["family"])
+        rec = d["refresh"].get(_h(tok))
+        if rec is not None:                      # revoking a refresh token ends its chain, as RFC 7009 intends
+            _revoke_family(d, rec.get("family"), rec); changed()
     m = re.match(r"^cgw_(t[0-9a-f]{8})_", tok)
     if m:
         rec = C.load_tokens().get(m[1])
@@ -504,10 +529,9 @@ async def revoke(request: Request):
 def new_connect_code(minutes=15, note="", owner=False, ops=False, release=False):
     """owner=True: the connection approved with this code is the Owner's: its tokens carry Owner
     rights over MCP. Issue such a code only for the Owner's own client.
-    ops=True: the connection also gets the `ops` permission (server operations, item 0a), which the approval page
-    never offers: only a code made on the server can add it.
-    release=True: the connection also gets `release` (publishing candidate/* and port/* branches to Cascade), which
-    the approval page never offers either (Owner, 6 Dec 2026: only the connections that publish hold it)."""
+    ops=True: the connection also gets `ops`, with access.BASE as its grants.
+    release=True: the connection also gets `release` (publishing candidate/* and port/* branches to Cascade; Owner,
+    6 Dec 2026: only the connections that publish hold it)."""
     alphabet = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"
     raw = "".join(secrets.choice(alphabet) for _ in range(12))
     with _txn() as (d, changed):
@@ -518,10 +542,11 @@ def new_connect_code(minutes=15, note="", owner=False, ops=False, release=False)
 
 
 def connections():
-    d = _load()
+    d, held = _load(), AX._load()["connections"]
     now = time.time()
     live = [{"client": v["client_name"], "client_id": v["client_id"], "scopes": v["scopes"],
-             "owner": bool(v.get("owner")), "family": v.get("family"),
+             "owner": bool(v.get("owner")), "family": v.get("family"), "id": AX.short(v.get("family")),
+             "grants": {k: g.get("expires_at") for k, g in held.get(v.get("family"), {}).get("grants", {}).items()},
              "refresh_expires": time.strftime("%Y-%m-%d", time.gmtime(v["expires_at"]))}
             for v in d["refresh"].values() if v["expires_at"] > now and not v.get("superseded_at")]
     stale = [{"client": v["client_name"], "error": v.get("fetch_error"),
@@ -531,15 +556,29 @@ def connections():
             "metadata_fetch_failing": stale, "recent_refusals": d.get("refusals", [])[-20:]}
 
 
-def disconnect(client_id):
+def end(connection):
+    """End one connection, by its refresh-token family or its static token's id."""
+    if connection.startswith("fam_"):
+        with _txn() as (d, changed):
+            _revoke_family(d, connection); changed()
+    else:
+        C.revoke_token(connection)
+        AX.forget(connection)
+
+
+def disconnect(client):
+    """End every connection of a client id, or the one connection named by its family."""
+    d = _load()
+    families = {v["family"] for v in d["refresh"].values() if v.get("family") and client in (v["client_id"], v["family"])}
+    for f in families:
+        end(f)
     with _txn() as (d, changed):
-        d["refresh"] = {k: v for k, v in d["refresh"].items() if v["client_id"] != client_id}
+        d["refresh"] = {k: v for k, v in d["refresh"].items() if client not in (v["client_id"], v.get("family"))}
         changed()
-    toks = C.load_tokens()
-    for tid, v in toks.items():
-        if v.get("client_id") == client_id and not v.get("revoked_at"):
+    for tid, v in C.load_tokens().items():
+        if v.get("client_id") == client and not v.get("revoked_at"):
             C.revoke_token(tid)
-    return {"disconnected": client_id}
+    return {"disconnected": client, "connections": len(families)}
 
 
 ROUTES = [

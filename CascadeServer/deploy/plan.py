@@ -14,7 +14,7 @@ COMMIT defaults to origin/main. Changes nothing (`--fetch` updates the remote-tr
   decide      what a plan cannot settle: a change since the deployed commit to a step run only by decision, to a helper
               several steps share, or to a path steps.json does not know.
               A plan with any is applied only with its steps named by whoever settled them.
-  refusals    rules of apply.sh that this commit breaks now. apply.sh checks them itself, whatever a plan says.
+  refusals    which of apply.sh's rules on ancestry this commit breaks now. apply.sh checks these and its others itself.
 
 The deployed commit alone does not say what is live: most deploys name some steps, and a failed one leaves the checkout
 ahead of the services. So each step is judged from its own last run and, for files it copies unchanged, from the copies.
@@ -235,7 +235,7 @@ def main():
     repo = Repo(a.src)
     try:
         if a.fetch:
-            repo.git("fetch", "-q", "origin", "+refs/heads/*:refs/remotes/origin/*")
+            repo.git("fetch", "-q", "--no-tags", "origin", "+refs/heads/*:refs/remotes/origin/*")
         target = repo.commit(a.commit or "refs/remotes/origin/main")
         if not target:
             raise Problem(f"no commit {a.commit or 'origin/main'} here")

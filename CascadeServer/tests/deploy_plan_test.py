@@ -139,7 +139,7 @@ with tempfile.TemporaryDirectory() as d:
     ok({x.get("path") for x in p["decide"]} == {"CascadeServer/new/tool.py", f"{DEPLOY}/lib.sh"}, "a path nobody has placed, and a shared helper, are left to decide", p["decide"])
 
     # ---- applying one
-    env = {**os.environ, **genv, "CASCADE_OPS_TEST": "1", "CASCADE_OPS_DIR": d + "/ops", "CASCADE_OPS_SRC": str(src), "CASCADE_OPS_DEPLOYED": str(deployed),
+    env = {**os.environ, **genv, "CASCADE_OPS_TEST": "1", "CASCADE_OPS_DIR": d + "/ops", "CASCADE_OPS_SRC": str(src), "CASCADE_DEPLOYED_FILE": str(deployed),
            "CASCADE_OPS_JOBS_ACTIVE": d + "/jobs.json", "CASCADE_OPS_PLAN_ARGS": json.dumps(args)}
     (T / "jobs.json").write_text(json.dumps({"running": 0, "queued": 0}))
 
@@ -192,15 +192,23 @@ with tempfile.TemporaryDirectory() as d:
 
     # e2e evidence belongs to the commit it ran against
     git("checkout", "-q", "--detach", H)
+    whole = record(ops("e2e", "x")["op"])["argv"]
     def e2e(commit, steps="all", outcome="ok"):
         op = f"e2e-20261226T0000{next(clock)}Z-abcdef"
-        (T / "ops" / f"{op}.json").write_text(json.dumps({"op": op, "kind": "e2e", "state": "done", "outcome": outcome, "e2e_of": {"commit": commit, "steps": steps}, "e2e_result": {"passed": 5, "failed": 0 if outcome == "ok" else 1}}))
+        (T / "ops" / f"{op}.json").write_text(json.dumps({"op": op, "kind": "e2e", "state": "done", "outcome": outcome, "live": commit, "argv": whole if steps == "all" else [*whole, *steps], "finished_at": f"2026-12-26T01:{next(clock)}:00Z", "e2e_result": {"passed": 5, "failed": 0 if outcome == "ok" else 1}}))
         return op
     e2e(F); e2e(H, ["auth"])
     ok("none" in ops("deploy-plan")["e2e_of_deployed"], "e2e of another commit, or of some steps, is not evidence for this one")
     good = e2e(H); ok(ops("deploy-plan")["e2e_of_deployed"].get("op") == good, "a full run against it is")
     bad = e2e(H, outcome="e2e failed"); os.utime(T / "ops" / f"{bad}.json", (4e9, 4e9))
     ok(ops("deploy-plan")["e2e_of_deployed"]["ok"] is False, "and a later failure stands over an earlier pass")
+
+    r = ops("e2e", "x"); n = record(r["op"]); n["argv"] = ["/bin/sh", "-c", "echo '== 5 passed, 0 failed'"]
+    (T / "ops" / f"{r['op']}.json").write_text(json.dumps(n)); ops("_run", r["op"])
+    ok(record(r["op"])["live"] == H, "an end-to-end run records the commit that is live")
+    git("checkout", "-q", "--detach", G); n.update(state="starting"); (T / "ops" / f"{r['op']}.json").write_text(json.dumps(n)); ops("_run", r["op"])
+    ok(record(r["op"])["live"] is None and record(r["op"])["outcome"] == "ok", "but none after a deploy that failed part way: its pass is no evidence for the commit recorded")
+    git("checkout", "-q", "--detach", H)
 
     X = commit({f"{DEPLOY}/47-x.sh": "true # two\n"})
     ok({"47"} <= {x.get("step") for x in plan(X)["decide"]} and "47" not in plan(X)["steps"], "a change to a step run only by decision is left to decide")

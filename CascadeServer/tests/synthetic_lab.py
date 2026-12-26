@@ -47,7 +47,7 @@ RS.log = lambda *a, **k: None
 RS.Handler.log_message = lambda *a, **k: None
 threading.Thread(target=RS.Server(RS.SOCK, RS.Handler).serve_forever, daemon=True).start()
 sys.path.insert(0, str(REPO / "CascadeServer/gateway"))
-from cascade_gateway import app as A, core as C, facts as F  # noqa: E402
+from cascade_gateway import access as AX, app as A, core as C, facts as F  # noqa: E402
 
 
 class Facts:
@@ -86,10 +86,21 @@ async def call(tool, args, rest=False):
         if rest:
             r = await asyncio.wait_for(A.rest(Request(tool, args)), 60)
             return r.status_code == 200, r.body.decode()
-        r = await asyncio.wait_for(A.mcp.call_tool(tool, copy.deepcopy(args)), 60)
+        r = await asyncio.wait_for((A.ops_mcp if tool in A.OPS_REST else A.mcp).call_tool(tool, copy.deepcopy(args)), 60)
         return not getattr(r, "is_error", False), json.dumps(getattr(r, "structured_content", None), default=str) + "".join(getattr(c, "text", "") for c in r.content)
     except Exception as e:  # noqa: BLE001 — a refusal is an answer too, and is searched like one
         return False, f"{type(e).__name__}: {e}" + (f" ({e.__cause__!r})" if type(e).__name__ == "UnexpectedToolError" else "")
+
+
+async def offered():
+    """Every tool, of both connectors: Cascade Lab and Cascade Ops."""
+    return [*await A.mcp.list_tools(), *await A.ops_mcp.list_tools()]
+
+
+def operator(name="engineering", scopes=("ops", "release"), owner=False, may=None):
+    """A connection that operates the server, holding every permission (or `may`)."""
+    AX.start("t-operator", name, dict.fromkeys(AX.KEYS if may is None else may), "test")
+    return C.Principal("t-operator", name, [*SCOPES, *scopes], owner, "t-operator")
 
 
 def origin():

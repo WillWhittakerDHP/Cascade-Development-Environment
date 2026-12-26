@@ -42,10 +42,10 @@ SCOPE_DESCRIPTIONS = {
     "library": "search, read and register publications in CascadeLibrary",
     "memory": "commissions and their participants, reviews of declarations and first readings",
     "lessons": "issue and revoke lesson invitations and read readers' feedback (the Owner's)",
-    "ops": "server operations: deploy merged commits, run e2e, health, the deploy log (issued only by "
-           "cascade-admin: a token, or a connect code made with --ops; never offered on the approval page)",
-    "release": "publish Cascade branches (candidate/*, port/*) from release workspaces (issued only by cascade-admin: "
-               "a token, or a connect code made with --release; never offered on the approval page)",
+    "ops": "reach the operations tools (Cascade Ops); what each connection may do there is granted separately, by the "
+           "Owner (access.py)",
+    "release": "publish Cascade branches (candidate/*, port/*) from release workspaces (offered only to the Owner "
+               "signed in on the approval page, or by cascade-admin: a token, or a connect code made with --release)",
     "admin": "server administration (never granted through OAuth)",
 }
 MAX_FILE = 2_000_000
@@ -106,7 +106,7 @@ def store_lock(name: str, timeout: float = 15.0):
     tokens.json and oauth.json means a client's live credential vanishing from the server while the client still
     holds it. Every read-modify-write of those files takes this lock.
 
-    Lock order, where both are needed, is always oauth before tokens (see oauth._issue and oauth.revoke).
+    Lock order, where more than one is needed, is always oauth, tokens, access (see oauth._issue, oauth.revoke, access._txn).
     """
     STORE_LOCKS.mkdir(mode=0o700, parents=True, exist_ok=True)
     fd = os.open(STORE_LOCKS / f"{name}.lock", os.O_RDWR | os.O_CREAT | os.O_NOFOLLOW, 0o600)
@@ -194,6 +194,7 @@ class Principal:
     name: str
     scopes: list
     owner: bool = False
+    connection: str = ""      # what grants belong to: the OAuth family, or a static token's own id (access.py)
 
     @property
     def is_owner(self) -> bool:
@@ -213,7 +214,8 @@ def authenticate(header: str | None) -> Principal | None:
         return None
     if not hmac.compare_digest(rec["sha256"], hashlib.sha256(secret.encode()).hexdigest()):
         return None
-    return Principal(m[1], rec["name"], rec["scopes"], bool(rec.get("owner")))
+    return Principal(m[1], rec["name"], rec["scopes"], bool(rec.get("owner")),
+                     (rec.get("family") or "") if rec.get("kind") == "oauth" else m[1])
 
 
 def has(p: Principal, scope: str):
@@ -841,6 +843,34 @@ def own_branch(branch, commission):
     return any(m.get("branch") == branch and m.get("commission") == commission for m in list_ws())
 
 
+# Commissions this gateway has been asked to delete, by number: True from before a deletion looks for what depends on the
+# commission until the registry has answered it, False from then on (deletion.py). Nothing else deletes one.
+DELETIONS: dict[str, bool] = {}
+
+
+def still_registered(ws):
+    """Whether the commission in a workspace's new record is still there, asked once the record is written. A deletion that
+    looks after that finds the record and is refused; one that looked before it is in DELETIONS, and the workspace goes."""
+    cid = json.loads(ws_meta_path(ws).read_text()).get("commission")
+    if cid not in DELETIONS:
+        return
+    if DELETIONS[cid]:
+        raise GatewayError(f"commission {cid} is being deleted: {ws} was not created")
+    from . import research as R
+    try:
+        with socket.socket(socket.AF_UNIX) as s:
+            s.settimeout(30)
+            s.connect(str(R.SOCK))
+            raw = json.dumps({"commission": cid}).encode()
+            s.sendall(f"POST /commission/status HTTP/1.0\r\nContent-Length: {len(raw)}\r\n\r\n".encode() + raw)
+            with s.makefile("rb") as f:
+                answer = f.read()
+    except OSError as e:
+        raise GatewayError(f"the commission registry could not say whether {cid} still exists: {ws} was not created") from e
+    if answer.split()[1:2] != [b"200"]:
+        raise GatewayError(f"commission {cid} is not open in the commission registry: {ws} was not created")
+
+
 @contextmanager
 def new_checkout(ws, repo_url, branch, base, *host_args, fixed_base=False, as_is=False, lessons=False):
     # Both kinds of workspace reserve the same private Git directory. A failed
@@ -873,7 +903,9 @@ def new_checkout(ws, repo_url, branch, base, *host_args, fixed_base=False, as_is
                 leave_out_prose(ws, lessons, base == "atlas")
             git(ws, "checkout", "-q", "-B", branch, start)
             yield git(ws, "rev-parse", "HEAD").strip(), existed, branch, left
+            still_registered(ws)
         except Exception:
+            ws_meta_path(ws).unlink(missing_ok=True)      # a record this attempt wrote; one of another stopped it above
             if allocated:
                 rollback = subprocess.run(job_cmd("ws-retire", ws), capture_output=True, text=True, timeout=120)
                 if rollback.returncode:

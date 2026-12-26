@@ -19,7 +19,7 @@ from mcp.server.transport_security import TransportSecuritySettings
 
 from mcp.types import TextContent, ToolAnnotations
 
-from . import atlas as AT, checks, core as C, inspect as I, lessons as LS, library as L, oauth as O, ops as OPS, release as RL, research as R
+from . import access as AX, atlas as AT, checks, core as C, inspect as I, landing as LN, lessons as LS, library as L, oauth as O, ops as OPS, release as RL, research as R
 from . import candidates as CA, cited as CI, consolidation as CO, edition as ED, facts as FA, leads as LE, orientation as OR, pointofuse as PU, migrate as MG, named as NP, present as PR, questions as Q, sync as SY, reviews as RV, trials as TR, usage as U, words as W
 
 RO = ToolAnnotations(read_only_hint=True, destructive_hint=False, open_world_hint=False)
@@ -66,28 +66,22 @@ def deployed_commit():
         return None
 
 
-def capabilities(my_tools: list[str] | None = None) -> dict:
-    """What this server offers and what this connection may use. MCP clients cache the tool list (ChatGPT freezes it
-    until the connector is refreshed), so a deploy doesn't reach a client by itself: compare your own tool list."""
+HOW_TO_REFRESH = {
+    "ChatGPT": "in ChatGPT's plugin or connector settings open {0} and choose Refresh, then start a new chat (in a workspace an "
+               "admin may have to publish the new list)",
+    "Claude": "on claude.ai/customize/connectors/yours select {0}, open its three-dot menu and choose Refresh tools list, then start a "
+              "new session. Do not reconnect for this: reconnecting replaces the connection for every chat on the account"}
+
+
+def tool_list(server, connector: str, my_tools: list[str] | None = None) -> dict:
+    """What one of our MCP servers offers, compared with what the caller's client lists. MCP clients cache the tool list
+    (ChatGPT freezes it until the connector is refreshed), so a deploy doesn't reach a client by itself."""
     import hashlib
-    p = me()
-    names = sorted(t.name for t in mcp._tool_manager.list_tools())
-    need = {n: tool_scope(n) for n in names}
-    lacking = sorted(n for n, sc in need.items() if sc != "any" and not C.has(p, sc))
-    missing = {sc: [n for n in lacking if need[n] == sc] for sc in sorted({need[n] for n in lacking})}
-    if "inspect_experimental" in names and not C.has(p, "source"):
-        missing.setdefault("source", []).append("inspect_experimental")
-    out = {"server_commit": deployed_commit(), "tools": len(names),
+    offered = server._tool_manager.list_tools()
+    names = sorted(t.name for t in offered)
+    out = {"server_commit": deployed_commit(), "tools": len(names), "offered": names,
            "tools_digest": hashlib.sha256("\n".join(names).encode()).hexdigest()[:12],
-           "needs_permissions_you_lack": missing,
-           "how_to_refresh": {"ChatGPT": "Settings → Apps & Connectors → Cascade Lab → Refresh (the tool list is frozen "
-                                         "until refreshed); start a new chat afterwards",
-                              "Claude": "start a new session (tools are listed at session start). Reconnecting the "
-                                        "connector replaces its grant for every chat on the account: a connection "
-                                        "with ops keeps it only if the new code is from `cascade-admin connect-code "
-                                        "--ops`",
-                              "missing permissions": "reconnect, ticking the permissions on the approval page (ops "
-                                                     "comes only from a `connect-code --ops` code)"}}
+           "how_to_refresh": {k: v.format(connector) for k, v in HOW_TO_REFRESH.items()}}
     if my_tools is not None:
         mine, params = parse_my_tools(my_tools)
         out["missing_from_your_client"] = sorted(set(names) - set(mine))
@@ -95,7 +89,7 @@ def capabilities(my_tools: list[str] | None = None) -> dict:
         # Parameters: a client that refreshed its tool names can still hold an older parameter schema (a
         # parameter added to an existing tool changes no name, so neither the names nor `tools_digest` show it). Only
         # the client knows what it holds, so the comparison needs the client to say: entries written name(p1, p2).
-        server_params = {t.name: sorted((t.parameters or {}).get("properties", {})) for t in mcp._tool_manager.list_tools()}
+        server_params = {t.name: sorted((t.parameters or {}).get("properties", {})) for t in offered}
         stale = {}
         for n, ps in params.items():
             if n in server_params:
@@ -114,9 +108,25 @@ def capabilities(my_tools: list[str] | None = None) -> dict:
                                             "(how_to_refresh) before relying on the parameters it lacks")
     else:
         out["names"] = names
-        out["check"] = ("pass my_tools (the Cascade tool names your client lists; write a tool as name(param, ...) to "
+        out["check"] = (f"pass my_tools (the {connector} tool names your client lists; write a tool as name(param, ...) to "
                         "compare its parameters too) to compare, or compare `tools` and `tools_digest` (names only) "
                         "with your own list")
+    return out
+
+
+def capabilities(my_tools: list[str] | None = None) -> dict:
+    """What this server offers and what this connection may use, for lab_status: compare your own tool list."""
+    p = me()
+    out = tool_list(mcp, "Cascade Lab", my_tools)
+    names = out.pop("offered")
+    need = {n: tool_scope(n) for n in names}
+    lacking = sorted(n for n, sc in need.items() if sc != "any" and not C.has(p, sc))
+    missing = {sc: [n for n in lacking if need[n] == sc] for sc in sorted({need[n] for n in lacking})}
+    if "inspect_experimental" in names and not C.has(p, "source"):
+        missing.setdefault("source", []).append("inspect_experimental")
+    out["needs_permissions_you_lack"] = missing
+    out["how_to_refresh"]["missing permissions"] = ("reconnect; the Owner ticks the permissions on the approval page. Server operations "
+                                                    "are on the Cascade Ops connector")
     return out
 
 
@@ -1942,7 +1952,19 @@ LIBRARY_REST = L.register(mcp, me, RO)
 
 LESSONS_REST = LS.register(mcp, me, RO)
 ATLAS_REST = AT.register(mcp, me, RO)
-OPS_REST = OPS.register(mcp, me, RO)
+
+# The Cascade Ops connector (/ops/mcp): the ops tools alone, for a connector of its own whose OAuth grant is ops-only
+# (oauth.OPS_RESOURCE). Research connections never list them.
+ops_mcp = RecordedMCP("cascade-ops", instructions=(
+    "Cascade server operations. ops_status and ops_deploy_log before anything else (other agents deploy too), "
+    "ops_land to check a change and put it on main, ops_deploy_plan for what a commit needs, ops_deploy for a commit on main (e2e follows), ops_e2e, ops_health, "
+    "ops_backup_drill, ops_native_check. ops_diagnose reads a service's log and ops_restart restarts it; ops_branches and ops_disk "
+    "show what can be cleared and give a plan for the deletion; ops_recover goes back to the last release that passed its "
+    "checks; ops_commission_delete removes a commission opened by mistake. Each tool needs "
+    "a capability that the Owner grants to this connection: ops_access shows yours, and when a call is refused "
+    "ops_access_request gives a link for the Owner to approve on a phone. If a tool named here is not in your list, "
+    "ops_capabilities says how to refresh it. Research tools are on the Cascade Lab connector."), version="1.0.0")
+OPS_REST = OPS.register(ops_mcp, me, RO)
 RELEASE_REST = RL.register(mcp, me, RO, R.bind)
 
 
@@ -2102,13 +2124,14 @@ async def status_alerts(request: Request):
 
 
 class Auth:
-    """Bearer-token gate for everything except /healthz; sets the request's principal."""
+    """Bearer-token gate for everything but the public routes and the Owner's pages, which have a session of their own
+    (access.py) and never by a token; sets the request's principal."""
 
     def __init__(self, app):
         self.app = app
 
     async def __call__(self, scope, receive, send):
-        if scope["type"] != "http" or scope["path"] in ("/atlas", "/status/alerts", "/status/cited") or \
+        if scope["type"] != "http" or scope["path"] in ("/atlas", "/status/alerts", "/status/cited", *AX.PUBLIC_PATHS, *LN.PUBLIC_PATHS) or \
                 scope["path"].startswith(O.PUBLIC_PREFIXES + (LS.PUBLIC_PREFIX, AT.PUBLIC_PREFIX)):
             return await self.app(scope, receive, send)
         hdr = dict(scope["headers"]).get(b"authorization", b"").decode()
@@ -2130,16 +2153,6 @@ _security = TransportSecuritySettings(enable_dns_rebinding_protection=True, allo
 mcp_app = mcp.streamable_http_app(streamable_http_path="/mcp", stateless_http=True, json_response=True,
                                   transport_security=_security)
 
-# The Cascade Ops connector (/ops/mcp): the ops tools alone, for a claude.ai connector of its own whose OAuth grant is
-# ops-only (oauth.OPS_RESOURCE). Claude's per-tool permissions (Needs approval) then put each deploy in front of the
-# Owner, on any device; research connections never list these tools. ops_connect_code stays off it: minting
-# connection codes is not something to approve from a phone card.
-ops_mcp = RecordedMCP("cascade-ops", instructions=(
-    "Cascade server operations: ops_status and ops_deploy_log before anything else (other agents deploy too), "
-    "ops_deploy_plan for what a commit needs, ops_deploy for a commit on main (e2e follows), ops_e2e, ops_health, ops_backup_drill, "
-    "ops_native_check. Research tools are on the Cascade Lab connector."), version="1.0.0")
-OPS.register(ops_mcp, me, RO)
-ops_mcp.remove_tool("ops_connect_code")
 ops_app = ops_mcp.streamable_http_app(streamable_http_path="/mcp", stateless_http=True, json_response=True,
                                       transport_security=_security)
 
@@ -2187,6 +2200,11 @@ async def _warm_shapes():
 
 @contextlib.asynccontextmanager
 async def _lifespan(app):
+    try:
+        if n := AX.migrate():
+            print(f"access: {n} ops connections now hold explicit permissions", flush=True)
+    except Exception as e:  # noqa: BLE001 — without it those connections hold nothing, and the Owner can still grant
+        print(f"access: migration failed: {type(e).__name__}: {e}", flush=True)
     C.ADMISSION.start_publishing()   # only the serving gateway writes jobs-active.json (never cascade-admin or tests)
     sweeper = asyncio.create_task(_probe_sweeper())
     warming = asyncio.create_task(_warm_shapes())
@@ -2199,6 +2217,6 @@ async def _lifespan(app):
     finally:
         sweeper.cancel(); warming.cancel(); holds.cancel(); edition.cancel(); owed.cancel()
 
-inner = Starlette(routes=[Route("/healthz", healthz), Route("/status/alerts", status_alerts), Route("/status/cited", CI.route, methods=["POST"]), *O.ROUTES, *LS.ROUTES, *AT.ROUTES, Route("/api/v1/{op}", rest, methods=["GET", "POST"]),
+inner = Starlette(routes=[Route("/healthz", healthz), Route("/status/alerts", status_alerts), Route("/status/cited", CI.route, methods=["POST"]), *O.ROUTES, *AX.ROUTES, *LN.ROUTES, *LS.ROUTES, *AT.ROUTES, Route("/api/v1/{op}", rest, methods=["GET", "POST"]),
                           Mount("/ops", app=ops_app), Mount("/", app=mcp_app)], lifespan=_lifespan)
 app = Auth(inner)

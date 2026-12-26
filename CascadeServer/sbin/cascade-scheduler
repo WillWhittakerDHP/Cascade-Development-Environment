@@ -1,5 +1,16 @@
 #!/usr/bin/python3 -I
-"""Fixed-target Office upgrade. Dispatched by Cascade Ops or the explicit commissioning step."""
+"""Fixed-target Office releases, dispatched by Cascade Ops.
+
+  cascade-scheduler status            the live release, and whether an upgrade could start
+  cascade-scheduler SHA               upgrade to the tip of the Scheduler's main, which must contain the live release
+  cascade-scheduler previous          the release before the live one, and whether going back to it is sound
+  cascade-scheduler rollback SHA      put that release's code back on the present database
+
+The installer restores the old release and database by itself while the new one is still private. Once the public can write,
+the old database is never put back: that would discard bookings made since. Only the code can go back, and only when both
+releases have the same migrations, because a migration here renames, converts and drops what earlier code reads, and the
+migrator refuses to undo one outside a disposable database. Otherwise the way back is forward: land the correction and upgrade.
+"""
 import fcntl
 import hashlib
 import io
@@ -15,13 +26,14 @@ import tempfile
 HOME = Path('/srv/dhp-office')
 DELIVERY = Path('/etc/dhp/delivery')
 REMOTE = 'git@github.com:WillWhittakerDHP/DHP_Differential_Scheduler.git'
-BRANCH = 'refs/heads/integrate/p01-p02-review'
+BRANCH = 'refs/heads/main'
+MIGRATIONS = 'server/src/db/migrations'
 LOCK = Path('/run/cascade-deploy.lock')
 # The installer runs as root. Changing it requires a separate Cascade review.
 INSTALLER = 'b6b7699d0d4a2268d27b664a151dea2eb892e85d8ea9545ae9734190aa0097a0'
 SHA = re.compile('[0-9a-f]{40}')
 PATHS = ['client', 'server', 'shared', 'package.json', 'package-lock.json',
-         'deploy/office-admin.mjs', 'deploy/office-build.py', 'deploy/office-host', 'deploy/office-reuse.py',
+         'deploy/office-admin.mjs', 'deploy/office-build.py', 'deploy/office-host',
          ':!server/src/db/migrations/*_baseline_data.sql', ':!server/src/db/query.sql',
          ':!*.dump', ':!**/.env*', ':!**/.npmrc', ':!*.pem', ':!*.key', ':!**/credentials.json', ':!**/token.json']
 
@@ -50,16 +62,66 @@ def git(root, *args, data=None):
                           stdout=subprocess.PIPE, stderr=subprocess.DEVNULL).stdout
 
 
-def package(root, revision, previous):
+def previous(live):
+    """The release the live one replaced, from the installer's own record of the swap; None if it has none."""
+    for pairs in sorted(HOME.glob('upgrade.*/pairs'), key=lambda p: p.stat().st_mtime, reverse=True):
+        lines = [line.split() for line in pairs.read_text().splitlines()]
+        status = pairs.with_name('status')
+        if len(lines) == 2 and lines[1][0] == live and status.is_file() and status.read_text().strip() == 'accepted':
+            return lines[0][0] if SHA.fullmatch(lines[0][0]) else None
+    return None
+
+
+def tip(root):
+    """The commit main stands at on GitHub. ls-remote also lists refs that only end in this name, a tag among them."""
+    rows = [row.split(b'\t') for row in git(root, 'ls-remote', 'origin', BRANCH).splitlines()]
+    return next((oid.decode() for oid, name in rows if name.decode() == BRANCH), None)
+
+
+def ancestor(root, old, new):
+    try:
+        git(root, 'merge-base', '--is-ancestor', old, new)
+        return True
+    except subprocess.CalledProcessError as exc:
+        if exc.returncode != 1:
+            raise
+        return False
+
+
+def going_back(root, revision, live):
+    """Raise unless the code of `revision` can run on the database `live` has been writing."""
+    if not ancestor(root, revision, live) or not ancestor(root, live, 'FETCH_HEAD'):
+        raise ValueError('The release before this one is not an earlier commit of main. Upgrade to a corrected main instead')
+    if hashlib.sha256(git(root, 'cat-file', 'blob', f'{revision}:deploy/office-host')).hexdigest() != INSTALLER:
+        raise ValueError(f'The installer in {revision[:12]} is not the reviewed one this server runs, so that release cannot be '
+                         'installed again as it is. Land the correction on main and upgrade to it')
+    then, now = ({row for row in git(root, 'ls-tree', '-r', r, '--', MIGRATIONS).splitlines() if not row.endswith(b'.md')}
+                 for r in (revision, live))
+    if then != now:
+        names = sorted({row.split(b'/')[-1].decode() for row in then ^ now})
+        raise ValueError(f'{len(names)} migration(s) have changed the database since {revision[:12]} ({", ".join(names[:3])}'
+                         f'{", ..." if len(names) > 3 else ""}). Its code cannot read the present database, and putting the '
+                         'old database back would discard every booking and change made since. Land the correction (a revert '
+                         'that keeps the migrations, with a new migration if data must change) on main and upgrade to it')
+
+
+def copy(root):
     git(root, 'init', '--bare', '-q')
     git(root, 'remote', 'add', 'origin', REMOTE)
     git(root, 'config', 'remote.origin.promisor', 'true')
     git(root, 'config', 'remote.origin.partialclonefilter', 'blob:none')
     git(root, 'fetch', '--no-tags', '--filter=blob:none', 'origin', BRANCH)
-    if git(root, 'rev-parse', 'FETCH_HEAD').decode().strip() != revision:
-        raise ValueError('Requested commit is no longer the Scheduler integration tip')
-    print('Checking ancestry from active release', previous, flush=True)
-    git(root, 'merge-base', '--is-ancestor', previous, revision)
+
+
+def package(root, revision, live, back=False):
+    copy(root)
+    if back:
+        going_back(root, revision, live)
+    else:
+        if git(root, 'rev-parse', 'FETCH_HEAD').decode().strip() != revision:
+            raise ValueError('Requested commit is not the tip of the Scheduler main branch')
+        print('Checking ancestry from active release', live, flush=True)
+        git(root, 'merge-base', '--is-ancestor', live, revision)
     # Enumerate only allowed regular blobs. Never check out repository hooks or links.
     listing = git(root, 'ls-tree', '-rz', revision, '--', 'client', 'server', 'shared', 'deploy',
                   'package.json', 'package-lock.json')
@@ -98,22 +160,38 @@ def package(root, revision, previous):
     return archive
 
 
-def deploy(revision, inherited=False):
+def before_this():
+    """What a rollback would restore, or why there is none. Changes nothing."""
+    live = current()
+    target = previous(live)
+    if not target:
+        return dict(live=live, target=None, possible=False, why='The installer has no record of a release before this one')
+    with tempfile.TemporaryDirectory(prefix='office-look-') as tmp:
+        copy(Path(tmp))
+        try:
+            going_back(Path(tmp), target, live)
+        except ValueError as exc:
+            return dict(live=live, target=target, possible=False, why=str(exc))
+    return dict(live=live, target=target, possible=True, why='Both releases have the same migrations. The present database and '
+                'everything written to it stay. Earlier code may still not understand a value only the later code writes: '
+                'look at Admin and the Wizard afterwards')
+
+
+def deploy(revision, back=False):
     if not SHA.fullmatch(revision):
         raise ValueError('Expected full Scheduler commit')
-    handle = os.fdopen(os.dup(9), 'a') if inherited else LOCK.open('a')
-    with handle as lock, tempfile.TemporaryDirectory(prefix='office-release-') as tmp:
-        if not os.path.samestat(os.fstat(lock.fileno()), LOCK.stat()):
-            raise ValueError('Expected the Cascade deployment lock')
+    with LOCK.open('a') as lock, tempfile.TemporaryDirectory(prefix='office-release-') as tmp:
         fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
         before = state()
         if before['pending'] or not before['reader_ready']:
             raise ValueError('Office upgrade pending or read-only delivery key unavailable')
+        if back and revision != previous(before['revision']):
+            raise ValueError('A rollback goes to the release before the live one only. Ask for the preview again')
         root = Path(tmp)
-        print('Verifying Scheduler integration tip and ancestry', revision, flush=True)
-        archive = package(root, revision, before['revision'])
+        print('Verifying', 'the earlier release' if back else 'the tip of main and ancestry', revision, flush=True)
+        archive = package(root, revision, before['revision'], back)
         digest = hashlib.sha256(archive.read_bytes()).hexdigest()
-        if current() != before['revision'] or git(root,'ls-remote','origin',BRANCH).split()[0].decode() != revision:
+        if current() != before['revision'] or not back and tip(root) != revision:
             raise ValueError('Release changed during staging')
         print('Starting Office build and private checks', flush=True)
         # Installer diagnostics stay private. No magic links, cookies or build output enter ops logs.
@@ -130,8 +208,10 @@ if __name__ == '__main__':
     try:
         if sys.argv[1:] == ['status']:
             print(json.dumps(dict(ok=True, **state())))
-        elif len(sys.argv) == 3 and sys.argv[1] == '--commission':
-            deploy(sys.argv[2], inherited=True)
+        elif sys.argv[1:] == ['previous']:
+            print(json.dumps(dict(ok=True, **before_this())))
+        elif len(sys.argv) == 3 and sys.argv[1] == 'rollback':
+            deploy(sys.argv[2], back=True)
         elif len(sys.argv) == 2:
             deploy(sys.argv[1])
         else:

@@ -1,5 +1,5 @@
-"""Server operations over the gateway (handoff item 0a): the ops scope, the --ops connect code, the tools,
-and cascade-ops' argument checks.  python3 CascadeServer/tests/ops_test.py   (needs the gateway's requirements)
+"""Server operations over the gateway: the ops scope, the --ops connect code, the tools of the Cascade Ops connector
+and cascade-ops' argument checks. What each connection may do is access_test's.  python3 CascadeServer/tests/ops_test.py   (needs the gateway's requirements)
 No root, no systemd: cascade-ops runs in its test mode (CASCADE_OPS_TEST=1), which records operations but starts
 nothing; the gateway's tools are pointed at it with CASCADE_OPS_CMD.
 """
@@ -9,11 +9,11 @@ REPO = Path(__file__).resolve().parents[2]
 T = tempfile.mkdtemp(prefix="ops-test-")
 OPS = REPO / "CascadeServer/sbin/cascade-ops"
 ENV = dict(os.environ, CASCADE_OPS_TEST="1", CASCADE_OPS_DIR=T + "/ops", CASCADE_OPS_SRC=T + "/src", CASCADE_OPS_NATIVE_OUT=T + "/native",
-           CASCADE_OPS_DRILL_JSON=T + "/drill.json")
+           CASCADE_OPS_DRILL_JSON=T + "/drill.json", CASCADE_OPS_TIDY=str(OPS.with_name("cascade-tidy")))
 os.environ.update(CASCADE_ROOT=T, CASCADE_GW_STATE=T + "/gw", CASCADE_OPS_TEST="1", CASCADE_OPS_DIR=T + "/ops",
                   CASCADE_OPS_SRC=T + "/src", CASCADE_OPS_CMD=f"{sys.executable} -I {OPS}")
 sys.path.insert(0, str(REPO / "CascadeServer/gateway"))
-from cascade_gateway import app as A, core as C, oauth as O  # noqa: E402
+from cascade_gateway import access as AX, app as A, core as C, oauth as O, ops as gateway_ops  # noqa: E402
 P = F = 0
 
 
@@ -26,6 +26,25 @@ def ops(*a):
     r = subprocess.run([sys.executable, "-I", str(OPS), *a], capture_output=True, text=True, env=ENV)
     return r.returncode, json.loads(r.stdout.strip().splitlines()[-1])
 
+
+# ---- landing: one operation, its message on stdin, one at a time for a repository
+def lops(*a, message=""):
+    r = subprocess.run([sys.executable, "-I", str(OPS), "land", *a], capture_output=True, text=True, input=message, env=dict(ENV, CASCADE_OPS_DIR=T + "/ops-land", CASCADE_OPS_TEST_BUSY="1"))
+    return r.returncode, json.loads(r.stdout.strip().splitlines()[-1])
+
+
+X, Y = "a" * 40, "b" * 40
+rc, r = lops("ann", "scheduler", X, Y, message="Why; $(it) is needed")
+rec = json.loads((Path(T) / "ops-land" / f"{r['op']}.json").read_text())
+check(rc == 0 and rec["argv"] == ["/usr/local/sbin/cascade-land", "run", r["op"], "scheduler", X, Y, "land"] and rec["message"] == "Why; $(it) is needed", "land: recorded, the message apart from the command", rec)
+rc, again = lops("ann", "scheduler", X, Y, message="Why; $(it) is needed")
+check(rc == 0 and again["op"] == r["op"] and again["started"] is False, "land: the same call again follows the same operation", again)
+rc, no = lops("ann", "scheduler", Y, X)
+check(rc != 0 and r["op"] in no["error"], "land: another one waits its turn", no)
+rc, r = lops("ann", "cascade", X, Y, "--check")
+check(rc == 0 and json.loads((Path(T) / "ops-land" / f"{r['op']}.json").read_text())["asked"][3] == "check", "land: another repository does not wait", r)
+for bad in (("ann", "cascade-publication", X, Y), ("ann", "cascade", X[:7], Y), ("ann", "cascade", X, "main"), ("a b", "cascade", X, Y), ("ann", "cascade", X, Y, "--force")):
+    check(lops(*bad)[0] != 0, f"land: refused {bad[1:]}")
 
 # ---- the deploy guard and alerts (Owner, 19 Dec 2026)
 JA = Path(T) / "jobs-active.json"
@@ -195,13 +214,13 @@ Path(T, "found/1.0.1+lean4.36.0").unlink()
 check(native()["started"], "without the build's identity nothing is reused")
 
 # ---- the ops scope
-check("ops" in C.SCOPES and "ops" not in O.GRANTABLE, "ops is a permission, never offered on the approval page")
-check(all(n.startswith("ops_") and A.tool_scope(n) == "ops" for n in A.mcp._tool_manager._tools if n.startswith("ops_"))
-      and {"ops_health", "ops_deploy_log", "ops_deploy_plan", "ops_deploy", "ops_e2e", "ops_status", "ops_backup_drill",
-           "ops_native_check", "ops_connect_code"} <= set(A.mcp._tool_manager._tools), "ops tools, each needing ops")
+Path(T, "gw").mkdir(parents=True, exist_ok=True)
+check("ops" in C.SCOPES and "ops" not in O.OWNER_GRANTABLE, "ops is a permission, never a box on Cascade Lab's approval page")
+tools = A.ops_mcp._tool_manager._tools
+check(set(tools) == set(gateway_ops.NEEDS) == set(A.OPS_REST), "every ops tool says which capability it asks for, and is on REST", set(tools) ^ set(gateway_ops.NEEDS))
+check(not any(n.startswith("ops_") for n in A.mcp._tool_manager._tools), "Cascade Lab lists none of them")
 check(all(k in A.REST for k in ("ops_deploy", "ops_status", "ops_scheduler_status", "ops_scheduler_deploy")), "ops tools are REST operations too")
 
-tools = A.mcp._tool_manager._tools
 
 
 async def call(name, **k):
@@ -220,13 +239,12 @@ for name, args in (("ops_scheduler_status", {}), ("ops_scheduler_deploy", {"comm
         check(False, "research grant cannot use "+name)
     except C.Forbidden:
         check(True, "research grant cannot use "+name)
-A.PRINCIPAL.set(C.Principal("t2", "lead-engineer-cloud", ["ops"]))
+AX.start("t2", "lead-engineer-cloud", dict.fromkeys(AX.BASE), "test")
+A.PRINCIPAL.set(C.Principal("t2", "lead-engineer-cloud", ["ops"], connection="t2"))
 # Step selection must be checked before starting an operation on either transport.
 from unittest.mock import AsyncMock, patch
-from cascade_gateway import ops as gateway_ops
 
 for interface, invoke in (("MCP", lambda name: tools[name].fn),
-                          ("Ops MCP", lambda name: A.ops_mcp._tool_manager._tools[name].fn),
                           ("REST", lambda name: A.REST[name][0])):
     for name, kwargs, selected in (("ops_deploy", {"commit": "e53e24c"}, ["65", "60"]),
                                    ("ops_e2e", {}, ["auth", "commission"])):
@@ -278,14 +296,53 @@ try:
     asyncio.run(call("ops_deploy", commit="e53e24c", steps=["00"])); check(False, "step 00 refused")
 except C.GatewayError as e:
     check("steps" in str(e), "cascade-ops' refusal reaches the caller with its reason", e)
-A.PRINCIPAL.set(C.Principal("t3", "admin", ["admin"]))
-check(asyncio.run(call("ops_status"))["ok"], "admin tokens include ops")
+AX.start("t3", "admin", dict.fromkeys(AX.BASE), "test")
+A.PRINCIPAL.set(C.Principal("t3", "admin", ["admin"], connection="t3"))
+check(asyncio.run(call("ops_status"))["ok"], "admin tokens reach the ops tools, with the permissions they were given")
+# Housekeeping and going back: who may, and what reaches cascade-ops. The store of permissions is a stand-in here.
+import types  # noqa: E402
+HELD, plan = {("read", None)}, "branches-cascade-20260101T000000Z-0011aabb"
+
+
+def require(p, capability, resource=None):
+    if (capability, resource) not in HELD:
+        raise C.Forbidden(f"no {capability} {resource}")
+
+
+gateway_ops.AX, kept = types.SimpleNamespace(require=require, actor=lambda p: f"{p.name}:abcd1234"), gateway_ops.AX
+who = "admin:abcd1234"
+for name, args, sent, grant in (
+        ("ops_branches", {"repository": "cascade", "branches": ["a", "b"]}, ("branches", who, "cascade", "a", "b"), ("read", None)),
+        ("ops_branches_delete", {"plan": plan}, ("branches-delete", who, plan), ("branches", "cascade")),
+        ("ops_diagnose", {"unit": "cascade-bank", "lines": 5}, ("diagnose", "cascade-bank", "5"), ("read", None)), ("ops_diagnose", {}, ("diagnose",), ("read", None)),
+        ("ops_restart", {"unit": "cascade-gateway"}, ("restart", who, "cascade-gateway"), ("services", None)),
+        ("ops_disk", {}, ("disk", who), ("read", None)), ("ops_disk_cleanup", {"plan": "disk-x"}, ("disk-cleanup", who, "disk-x"), ("services", None)),
+        ("ops_recover", {"repository": "cascade"}, ("recover", who, "cascade"), ("read", None)),
+        ("ops_recover", {"repository": "scheduler", "commit": "a" * 40}, ("recover", who, "scheduler", "a" * 40), ("recover", "scheduler"))):
+    for interface, invoke in (("MCP", lambda name: tools[name].fn), ("REST", lambda name: A.REST[name][0])):
+        with patch.object(gateway_ops, "_ops", new_callable=AsyncMock) as run:
+            HELD.clear(); HELD.update({("read", None), ("branches", "scheduler"), ("recover", "cascade")} - {grant})
+            try:
+                asyncio.run(invoke(name)(**args)); without = True
+            except C.Forbidden:
+                without = run.called
+            HELD.add(grant); asyncio.run(invoke(name)(**args))
+            check(not without and run.await_args.args == sent, f"{interface} {name}: only with {grant[0]} {grant[1] or ''}, and exactly what was asked", run.await_args)
+HELD.update({("services", None), ("branches", "cascade")})
+for name, args in (("ops_branches", {"repository": "--x"}), ("ops_branches", {"repository": "cascade", "branches": ["--force"]}), ("ops_branches_delete", {"plan": "disk-20260101T000000Z-0011aabb"}),
+                   ("ops_branches", {"repository": "cascade", "branches": "main"}), ("ops_restart", {"unit": ""}), ("ops_restart", {"unit": "--check"}), ("ops_disk_cleanup", {"plan": None})):
+    with patch.object(gateway_ops, "_ops", new_callable=AsyncMock) as run:
+        try:
+            asyncio.run(tools[name].fn(**args)); stopped = False
+        except C.GatewayError:
+            stopped = not run.called
+        check(stopped, f"{name} refuses {args} before anything runs")
+gateway_ops.AX = kept
 
 # ---- the --ops connect code adds ops to an OAuth grant; an ordinary code doesn't; the page never offers it
 import base64, hashlib, re  # noqa: E402
 from starlette.applications import Starlette  # noqa: E402
 from starlette.testclient import TestClient  # noqa: E402
-Path(T, "gw").mkdir(parents=True, exist_ok=True)
 tc = TestClient(Starlette(routes=O.ROUTES))
 cl = tc.post("/oauth/register", json={"client_name": "Claude", "redirect_uris": ["https://claude.ai/cb"]}).json()
 
@@ -330,43 +387,12 @@ check("release" in t7["scope"].split() and "ops" not in t7["scope"].split(), "a 
 _, t8 = connect(O.new_connect_code(5), asked=("inspect", "lean", "release"))
 check("release" not in t8["scope"].split(), "an ordinary code never grants release", t8)
 
-# ---- ops_connect_code: a connect code over the gateway, no SSH; ops only if asked; never owner
-A.PRINCIPAL.set(C.Principal("t1", "oauth:Claude", ["inspect", "lean"]))
+code = O.new_connect_code(5)
+connect(code)
 try:
-    asyncio.run(call("ops_connect_code")); check(False, "ops_connect_code needs ops")
-except C.Forbidden:
-    check(True, "ops_connect_code needs ops")
-for name, args in (("ops_scheduler_status", {}), ("ops_scheduler_deploy", {"commit":"b"*40})):
-    try:
-        asyncio.run(call(name, **args))
-        check(False, "research grant cannot use "+name)
-    except C.Forbidden:
-        check(True, "research grant cannot use "+name)
-A.PRINCIPAL.set(C.Principal("t2", "lead-engineer-cloud", ["ops"]))
-cc = asyncio.run(call("ops_connect_code", minutes=10, note="reconnect Claude"))
-check(re.fullmatch(r"[A-Z2-9]{4}-[A-Z2-9]{4}-[A-Z2-9]{4}", cc["code"]) and cc["ops"] is False
-      and "lead-engineer-cloud" in cc["note"], "ops_connect_code issues a code and names who asked", cc)
-_, t5 = connect(cc["code"])
-check("ops" not in t5["scope"].split() and not C.authenticate("Bearer " + t5["access_token"]).owner,
-      "its ordinary code approves a connection without ops or owner rights", t5)
-cc2 = asyncio.run(call("ops_connect_code", ops=True))
-_, t6 = connect(cc2["code"])
-check("ops" in t6["scope"].split() and not C.authenticate("Bearer " + t6["access_token"]).owner,
-      "ops=true adds ops, still never owner", t6)
-cc3 = asyncio.run(call("ops_connect_code", release=True))
-_, t9 = connect(cc3["code"], asked=("inspect", "lean"))
-check(cc3["release"] is True and "release" in t9["scope"].split() and "ops" not in t9["scope"].split(),
-      "ops_connect_code release=true adds release, not ops", t9)
-try:
-    connect(cc2["code"]); check(False, "a code is single use")
+    connect(code); check(False, "a code is single use")
 except Exception:
     check(True, "a code is single use")
-for bad in (0, 31, "15"):
-    try:
-        asyncio.run(call("ops_connect_code", minutes=bad)); check(False, f"minutes={bad!r} refused")
-    except C.GatewayError:
-        check(True, f"minutes={bad!r} refused")
-check("owner" not in tools["ops_connect_code"].parameters.get("properties", {}), "the tool has no owner option")
 
 # ---- the Cascade Ops connector (/ops/mcp): ops tools only; its OAuth grant is ops-only and needs an --ops code
 def connect_ops(code):
@@ -387,7 +413,7 @@ def connect_ops(code):
 
 plain = O.new_connect_code(5)
 page, body, t7 = connect_ops(plain)
-check("Cascade Ops connector" in page and 'name="scope"' not in page, "the Ops approval page offers no permission boxes", page[:200])
+check("Connect to Cascade Ops" in page and 'name="scope"' not in page, "the Ops approval page offers no permission boxes", page[:200])
 check(t7 is None and "needs a code made with connect-code --ops" in body, "the Ops connector refuses an ordinary code", body[:200])
 _, _, t8 = connect_ops(O.new_connect_code(5, ops=True))
 check(t8 and t8["scope"].split() == ["ops"], "an --ops code gives the Ops connector ops and nothing else, whatever is asked", t8)
@@ -400,10 +426,6 @@ meta = tc.get("/.well-known/oauth-protected-resource/ops/mcp").json()
 check(meta["resource"] == O.OPS_RESOURCE and meta["scopes_supported"] == ["ops"], "the Ops resource metadata", meta)
 check("oauth-protected-resource/ops/mcp" in O.www_authenticate(path="/ops/mcp")
       and "oauth-protected-resource/mcp" in O.www_authenticate(path="/mcp"), "401s point each endpoint at its own metadata")
-ops_tools = {t.name for t in asyncio.run(A.ops_mcp.list_tools())}
-check(ops_tools == {"ops_scheduler_status", "ops_scheduler_deploy", "ops_deploy_plan", "ops_deploy", "ops_e2e", "ops_status", "ops_health", "ops_deploy_log",
-                    "ops_backup_drill", "ops_native_check"}, "/ops/mcp lists the ops tools and nothing else (no ops_connect_code)",
-      sorted(ops_tools))
 gw = TestClient(A.app)
 r = gw.post("/ops/mcp", json={"jsonrpc": "2.0", "id": 1, "method": "tools/list"},
             headers={"Accept": "application/json, text/event-stream", "Host": "localhost"})
