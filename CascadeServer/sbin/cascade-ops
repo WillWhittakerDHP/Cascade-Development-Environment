@@ -20,7 +20,8 @@ back to the last release that passed its checks, or the one before a failed depl
   cascade-ops disk-cleanup BY PLAN         delete what the plan lists, each checked again
   cascade-ops health                       cascade-admin health (read-only)
   cascade-ops deploy-log [N]               the last N lines of apply.sh's deploy log (default 20, at most 200)
-  cascade-ops deploy BY COMMIT [--no-e2e] [--when-idle] [STEP…]
+  cascade-ops deploy-plan [COMMIT]         what deploying COMMIT (default: main) needs: deploy/plan.py. Changes nothing
+  cascade-ops deploy BY COMMIT [--no-e2e] [--when-idle] [--plan DIGEST] [STEP…]
                                            start apply.sh --by "BY via gateway" COMMIT STEP… in its own systemd unit
                                            (a deploy restarts the gateway; the unit outlives it), then e2e unless
                                            --no-e2e; returns at once with an operation id. The deploy guard refuses
@@ -28,17 +29,21 @@ back to the last release that passed its checks, or the one before a failed depl
                                            (60 65 67, or all) while research jobs run or wait; --when-idle
                                            instead waits in the unit (up to 2 h) for the jobs to finish. Interrupting
                                            running research is break-glass (apply.sh over SSH), never an ops option.
+                                           --plan applies a plan: it is made again, now and once any waiting is over,
+                                           and refused if it is no longer the same. Without STEPs the plan's own run
   cascade-ops alerts [--write]             what has failed or gone stale (failed cascade units, backups, the
                                            restore drill); --write also saves it for GET /status/alerts
   cascade-ops e2e BY [STEP…]               start the server e2e (tests/e2e.sh) in its own unit; it takes the deploy
                                            lock, so it never runs beside a deploy
   cascade-ops backup-drill BY              start the backup restore drill (cascade-backup drill) in its own unit:
                                            every archive kind decrypted and checked, no service touched; returns an
-                                           operation id at once. `status` adds the drill's DRILL.json when it ends.
-  cascade-ops native-check BY BUILD [--include-nanoda]
+                                           operation id at once. `status` adds the result of that drill when it ends.
+  cascade-ops native-check BY BUILD [--include-nanoda] [--again]
                                            start the per-kernel native check of a registered, verified build
                                            (cascade-native-check) in its own unit; one at a time; returns an
                                            operation id at once. `status` adds the per-kernel RESULT.json when it ends.
+                                           A passing check of the same build by the same tools is named instead of
+                                           repeated, unless --again
   cascade-ops land BY REPO SOURCE MAIN [--check|--server-code]
                                            check SOURCE on this server and put it on REPO's main (cascade-land), in its own
                                            unit; the message is on stdin. One at a time per repository; the same call
@@ -50,12 +55,13 @@ back to the last release that passed its checks, or the one before a failed depl
 
 Output is one JSON object on stdout. Operation records and logs: /var/log/cascade/ops/<op>.{json,log}.
 """
-import json, os, re, subprocess, sys, time
+import hashlib, json, os, re, subprocess, sys, time
 from pathlib import Path
 
 OPS = Path(os.environ.get("CASCADE_OPS_DIR", "/var/log/cascade/ops"))
 SRC = Path(os.environ.get("CASCADE_OPS_SRC", "/opt/cascade/src"))
 APPLY = SRC / "CascadeServer/deploy/apply.sh"
+PLAN = SRC / "CascadeServer/deploy/plan.py"
 E2E = SRC / "CascadeServer/tests/e2e.sh"
 # A stuck e2e must fail and release the deploy lock (9 Dec 2026: deploy-20261209T232952Z-801f57's e2e hung on one probe
 # and held the lock for 42 minutes until stopped by hand). A full run takes 12-40 minutes. On expiry `timeout` sends
@@ -71,14 +77,16 @@ JOBS_ACTIVE = Path(os.environ.get("CASCADE_OPS_JOBS_ACTIVE", "/srv/cascade/state
 ADMIN = os.environ.get("CASCADE_OPS_ADMIN", "/usr/local/sbin/cascade-admin")
 NATIVE = os.environ.get("CASCADE_OPS_NATIVE", "/usr/local/sbin/cascade-native-check")
 NATIVE_OUT = Path(os.environ.get("CASCADE_OPS_NATIVE_OUT", "/srv/cascade/scratch/native-check"))
+FOUNDATIONS = Path(os.environ.get("CASCADE_OPS_FOUNDATIONS", "/srv/cascade/shared/foundations"))
 SELF = os.environ.get("CASCADE_OPS_SELF", "/usr/local/sbin/cascade-ops")
 TEST = os.environ.get("CASCADE_OPS_TEST") == "1"          # unit tests: no root, no systemd
 
+PLAN_RE = re.compile(r"^[0-9a-f]{20}$")
 FULL = re.compile(r"[0-9a-f]{40}")
 COMMIT_RE = re.compile(r"^[0-9a-f]{7,40}$")
 STEP_RE = re.compile(r"^[2-7][0-9]$")                       # 00 and 10 (admin access, SSH hardening) stay manual
 E2E_STEPS = ("auth", "commission", "ws", "check", "snippet", "probe", "beam", "lab", "decl", "deps", "bank",
-             "concurrency", "queue", "cleanup")
+             "release", "concurrency", "queue", "cleanup")
 BY_RE = re.compile(r"^[A-Za-z0-9._:-]{1,64}$")
 OP_RE = re.compile(r"^(land|deploy|e2e|backup|native|tidy)-\d{8}T\d{6}Z-[0-9a-f]{6}$")
 BUILD_RE = re.compile(r"^[0-9]+\.[0-9]+\.[0-9]+(-[A-Za-z0-9.]+)?\+lean[0-9]+\.[0-9]+\.[0-9]+(-rc[0-9]+)?$")
@@ -285,6 +293,53 @@ def deploy_log(n="20"):
     out({"ok": rc == 0, "log": so.splitlines(), "stderr": se[-1000:]})
 
 
+def make_plan(commit=None):
+    """plan.py's answer for a commit. CASCADE_OPS_PLAN_ARGS (tests) points it at another log and other files."""
+    rc, so, se = run([sys.executable, "-I", "-B", str(PLAN), *([commit] if commit else []), "--fetch",
+                      *json.loads(os.environ.get("CASCADE_OPS_PLAN_ARGS", "[]"))], timeout=80)
+    try:
+        return json.loads(so.strip().splitlines()[-1])
+    except (IndexError, json.JSONDecodeError):
+        return {"ok": False, "error": f"plan.py gave no plan (exit {rc}): {se.strip()[-400:]}"}
+
+
+def e2e_evidence(commit):
+    """The last whole e2e that ran while this commit was live, or that there is none: a run that recorded no commit, another
+    commit, or only some steps says nothing about it. The suite is the commit's own, so the commit names it too."""
+    for op, rec in sorted(records(("deploy", "e2e")), key=lambda r: r[1].get("e2e_finished_at") or r[1].get("finished_at") or "", reverse=True):
+        whole = "e2e_exit" in rec if rec.get("kind") == "deploy" else rec.get("argv") == e2e_argv()
+        if whole and rec.get("live") == commit and rec.get("e2e_result"):
+            return {"op": op, "at": rec.get("e2e_finished_at") or rec.get("finished_at"), **rec["e2e_result"],
+                    "ok": rec.get("outcome") == "ok"}
+    return {"none": "no whole e2e is recorded for the deployed commit"}
+
+
+def deploy_plan(commit=None):
+    if commit is not None and not COMMIT_RE.match(commit):
+        die("commit: a commit id (7-40 lowercase hex)")
+    busy = [o for o in busy_ops() if o.startswith("deploy") and load(o)["state"] != "e2e"]
+    if busy:
+        die(f"{busy[0]} is deploying: what it leaves is not known yet. Plan when it has finished (ops_status)")
+    p = make_plan(commit)
+    if not p.get("ok"):
+        die(p.get("error", "no plan"))
+    jobs = gateway_jobs()
+    out({**p, "e2e_of_deployed": e2e_evidence(p["deployed"]), "research_jobs_now": research_waiting(jobs),
+         "note": "a plan permits nothing: ops_deploy(commit, plan=...) makes it again, refuses it if anything in it "
+                 "has changed, and the deploy guard and apply.sh check the deploy as they check any other"})
+
+
+def checked_plan(commit, digest):
+    """The plan, if it is still the one the digest names; else why not."""
+    p = make_plan(commit)
+    if not p.get("ok"):
+        return None, p.get("error", "no plan")
+    if p["plan"] != digest:
+        return None, (f"stale plan: {digest} no longer holds for {p['commit'][:12]}. Now it is {p['plan']}, with steps "
+                      f"{' '.join(p['steps']) or 'none'}. Read it with ops_deploy_plan before deploying")
+    return p, None
+
+
 SCHEDULER = "/usr/local/sbin/cascade-scheduler"
 
 
@@ -446,10 +501,14 @@ def deploy(by, commit, rest, back=None):
         die("by: 1-64 of [A-Za-z0-9._:-]")
     if not COMMIT_RE.match(commit or ""):
         die("commit: a commit id (7-40 lowercase hex) on origin/main; apply.sh refuses anything unmerged")
-    e2e, when_idle = True, False
-    while rest[:1] in (["--no-e2e"], ["--when-idle"]):
+    e2e, when_idle, digest = True, False, None
+    while rest[:1] in (["--no-e2e"], ["--when-idle"], ["--plan"]):
         e2e = e2e and rest[0] != "--no-e2e"
         when_idle = when_idle or rest[0] == "--when-idle"
+        if rest[0] == "--plan":
+            digest, rest = (rest[1:2] or [""])[0], rest[1:]
+            if not PLAN_RE.match(digest):
+                die("plan: the `plan` digest ops_deploy_plan gave")
         rest = rest[1:]
     if any(not STEP_RE.match(s) for s in rest) or len(rest) > 12:
         die("steps: deploy step numbers 20-79 (e.g. 60 65); none means every step from 20 on")
@@ -457,6 +516,19 @@ def deploy(by, commit, rest, back=None):
     if busy:
         die(f"deploy guard: {busy[0]} is still running (one deploy or e2e at a time); follow it with ops_status "
             "and deploy when it has finished")
+    plan = None
+    if digest:
+        plan, why = checked_plan(commit, digest)
+        if why:
+            die(why)
+        if not rest and plan["decide"]:
+            die("this plan leaves something to decide: " + "; ".join(
+                f"{d.get('path') or 'step ' + d['step'] if 'path' in d or 'step' in d else 'deployed commit'}: {d['because']}"
+                for d in plan["decide"][:5]) + ". Settle it, then pass the steps with the plan")
+        if not rest and not plan["steps"]:
+            die("this plan has no steps: nothing on the server needs this commit deployed")
+        rest = rest or plan["steps"]
+        commit = plan["commit"]
     restarts = sorted(set(rest or RESTART_STEPS) & set(RESTART_STEPS))
     jobs = gateway_jobs()
     waiting = research_waiting(jobs)
@@ -466,15 +538,19 @@ def deploy(by, commit, rest, back=None):
             "when_idle to wait for them in the deploy's own unit, or deploy later. Interrupting research is "
             "break-glass (apply.sh over SSH), not an ops option.")
     argv = [str(APPLY), "--by", f"{by} via gateway",
-            *(["--rollback", "to the last release that passed its checks"] if back else []), commit, *rest]
+            *(["--rollback", "to the last release that passed its checks"] if back else []),
+            *(["--expect", plan["deployed"] or "none"] if plan else []), commit, *rest]
     op, rec = new_op("deploy", by, argv)
     rec["then_e2e"] = e2e
     if back:
         rec["back"] = {k: back[k] for k in ("live", "target", "steps")}
+    if plan:
+        rec.update(plan=digest, commit=commit)
     if restarts and when_idle:
         rec["when_idle"] = True
     save(op, rec); launch(op)
     out({"ok": True, "op": op, "started": True, "then_e2e": e2e, "when_idle": bool(rec.get("when_idle")),
+         **({"plan": digest, "steps": rest} if plan else {}),
          "note": "the deploy runs in its own unit; follow it with ops_status (a deploy that restarts the gateway "
                  "drops connections for a few seconds)" + ("; it first waits for running research jobs to finish"
                                                            if rec.get("when_idle") and waiting else "")})
@@ -523,18 +599,57 @@ def backup_drill(by):
     out({"ok": True, "op": op, "started": True, "note": "a few minutes; follow it with ops_status"})
 
 
+def drill_of(rec):
+    """A drill's own result. DRILL.json holds the last drill only, whoever ran it, so it is this one's only if it was
+    written while this one ran."""
+    try:
+        d = json.loads(DRILL_JSON.read_text())
+    except (OSError, json.JSONDecodeError) as e:
+        return {"error": f"no DRILL.json: {e}"}
+    at, start, end = _ts(d.get("at")), _ts(rec.get("started_at")), _ts(rec.get("finished_at"))
+    if None in (at, start, end) or not start <= at <= end:
+        return {"error": f"this drill's result was not kept: the one on the server was made at {d.get('at')}, by another run"}
+    return d
+
+
+def native_evidence(build):
+    """What a native check's verdict depends on: the build's content, the two scripts, and the toolchain's kernels
+    (its programs and the libraries they load). None if any cannot be read."""
+    def digest(p):
+        with open(p, "rb") as f:
+            return hashlib.file_digest(f, "sha256").hexdigest()
+    try:
+        real = (FOUNDATIONS / build).resolve(strict=True)
+        name = json.loads((real / "identity.json").read_text())["toolchain"]["elan"]
+        tc = FOUNDATIONS.parent / "elan/toolchains" / name.replace("/", "--").replace(":", "---")   # as cascade-native-check
+        kernels = [p for p in sorted([*(tc / "bin").iterdir(), *(tc / "lib").rglob("*.so*")]) if p.is_file()]
+        if not any(p.name == "lake" for p in kernels):
+            return None
+        return {"build_id": real.name, "tools": [digest(p) for p in (NATIVE, SRC / "scripts/native_check.py")],
+                "kernels": hashlib.sha256("".join(f"{p.relative_to(tc)} {digest(p)}\n" for p in kernels).encode()).hexdigest()}
+    except (OSError, ValueError, KeyError, TypeError):
+        return None
+
+
 def native_check(by, build, rest):
     if not BY_RE.match(by or ""):
         die("by: 1-64 of [A-Za-z0-9._:-]")
     if not BUILD_RE.match(build or ""):
         die("build: a registered build id, e.g. 1.0.1+lean4.36.0")
-    if rest not in ([], ["--include-nanoda"]):
-        die("the only option is --include-nanoda")
+    if set(rest) - {"--include-nanoda", "--again"} or len(set(rest)) != len(rest):
+        die("the options are --include-nanoda and --again")
+    again, rest = "--again" in rest, [x for x in rest if x != "--again"]
     now = running(("native",))
     if now:
         die(f"a native check is already running: {now[0][0]}")
+    of = native_evidence(build)
+    for name, old in sorted(records(("native",)), key=lambda r: r[0], reverse=True) if of and not again else []:
+        if (old.get("evidence_of") == of and old.get("state") == "done" and old.get("native_conclusion") == "success"
+                and set(rest) <= set(old["argv"]) and (Path(old["argv"][2]) / "nc/RESULT.json").is_file()):
+            out({"ok": True, "op": name, "started": False, "reused": True, "note": f"{name} passed this "
+                 "build with these tools; read it with ops_status. again=true runs it anew"})
     op, rec = new_op("native", by, [])
-    rec.update(argv=[NATIVE, build, str(NATIVE_OUT / op), *rest], build=build); save(op, rec); launch(op)
+    rec.update(argv=[NATIVE, build, str(NATIVE_OUT / op), *rest], build=build, evidence_of=of); save(op, rec); launch(op)
     out({"ok": True, "op": op, "started": True,
          "note": "export, then each kernel alone (con-leche, con-ron, Lean paranoid, lean4lean; nanoda only if asked, "
                  "and it will be OOM-killed on this host): hours; follow it with ops_status"})
@@ -601,7 +716,7 @@ def status(op=None):
     if op is None:
         recs = sorted(records(), key=lambda r: (OPS / f"{r[0]}.json").stat().st_mtime, reverse=True)[:20]
         out({"ok": True, "gateway_jobs": gateway_jobs(),
-             "ops": [{k: v for k, v in rec.items() if k not in ("argv", "result")} for _, rec in recs]})
+             "ops": [{k: v for k, v in rec.items() if k not in ("argv", "result", "drill")} for _, rec in recs]})
     if not OP_RE.match(op):
         die("op: an operation id from ops_scheduler_deploy, ops_deploy, ops_e2e, ops_backup_drill, ops_native_check, ops_recover, "
             "ops_branches, ops_branches_delete, ops_restart or ops_disk")
@@ -619,16 +734,23 @@ def status(op=None):
         except (OSError, json.JSONDecodeError, IndexError) as e:
             extra["native_check"] = {"error": f"no RESULT.json: {e}"}
     if rec["kind"] == "backup" and rec["state"] == "done":
-        try:
-            extra["drill"] = json.loads(DRILL_JSON.read_text())
-        except (OSError, json.JSONDecodeError) as e:
-            extra["drill"] = {"error": f"no DRILL.json: {e}"}
+        extra["drill"] = rec.get("drill") or drill_of(rec)
     if rec["kind"] == "land":
         try:
             extra["landing"] = json.loads(run([LAND, "result", op])[1])
         except (OSError, json.JSONDecodeError):
             extra["landing"] = {"state": "not started"}
     out({"ok": True, **rec, **extra, **({} if "result" in rec else {"log_tail": clean(tail(OPS / f"{op}.log"), "marked" if op.startswith("backup-") else "own")})})
+
+
+def live_commit():
+    """The commit that is live: the one recorded, if the checkout is at it. After a deploy that failed part way it is not, and
+    what runs then is no one commit's: an end-to-end run says nothing about the one recorded."""
+    try:
+        at = DEPLOYED.read_text().strip()
+    except OSError:
+        return None
+    return at if at and src_git("rev-parse", "HEAD") == at else None
 
 
 def _run(op):
@@ -648,6 +770,12 @@ def _run(op):
                        finished_at=time.strftime("%FT%TZ", time.gmtime()))
             log.write(b"[ops] deferred: research jobs kept running; nothing was deployed\n"); save(op, rec)
             sys.exit(0)
+    if rec.get("plan"):
+        plan, why = checked_plan(rec["commit"], rec["plan"])
+        if why:
+            rec.update(state="done", outcome=f"refused: {why}", exit=None, finished_at=time.strftime("%FT%TZ", time.gmtime()))
+            log.write(f"[ops] {rec['outcome']}; nothing was deployed\n".encode()); save(op, rec)
+            sys.exit(0)
     if rec.get("back"):
         # What this was asked on may have changed while it waited: another deploy, or another way back.
         now = going_back()
@@ -661,7 +789,7 @@ def _run(op):
     rc = subprocess.run(rec["argv"], stdout=log, stderr=subprocess.STDOUT, env=env, cwd="/", **given).returncode
     rec.update(exit=rc, finished_at=time.strftime("%FT%TZ", time.gmtime()))
     if rec["kind"] in ("deploy", "e2e") and rec.get("target") != "scheduler":
-        rec["live"] = DEPLOYED.read_text().strip() if DEPLOYED.is_file() else None
+        rec["live"] = live_commit()
     if rec["kind"] == "tidy":
         try:
             rec["result"] = json.loads(tail(OPS / f"{op}.log", 1)[0])
@@ -672,6 +800,8 @@ def _run(op):
         log.write(b"\n[ops] === e2e after deploy\n")
         erc = subprocess.run(e2e_argv(), stdout=log, stderr=subprocess.STDOUT, env=env, cwd="/").returncode
         rec.update(e2e_exit=erc, e2e_finished_at=time.strftime("%FT%TZ", time.gmtime()))
+    if rec["kind"] == "backup":
+        rec["drill"] = drill_of(rec)
     if rec["kind"] == "backup" and rc == 0 and not TEST:
         # A passing drill supersedes a failed timer run: clear the weekly unit's failed state so ops_health stops
         # showing a failure the drill has just disproved (it would otherwise stay "failed" until next Sunday).
@@ -715,6 +845,7 @@ def main(a):
     if c == "scheduler-deploy" and len(rest) == 2: return scheduler_deploy(*rest)
     if c == "health" and not rest: return health()
     if c == "deploy-log" and len(rest) <= 1: return deploy_log(*rest)
+    if c == "deploy-plan" and len(rest) <= 1: return deploy_plan(*rest)
     if c == "deploy" and len(rest) >= 2: return deploy(rest[0], rest[1], rest[2:])
     if c == "e2e" and len(rest) >= 1: return e2e(rest[0], rest[1:])
     if c == "backup-drill" and len(rest) == 1: return backup_drill(rest[0])

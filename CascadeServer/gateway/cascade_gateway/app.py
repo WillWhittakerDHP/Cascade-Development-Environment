@@ -19,7 +19,7 @@ from mcp.server.transport_security import TransportSecuritySettings
 
 from mcp.types import TextContent, ToolAnnotations
 
-from . import access as AX, atlas as AT, checks, core as C, inspect as I, landing as LN, lessons as LS, library as L, oauth as O, ops as OPS, release as RL, research as R
+from . import access as AX, atlas as AT, brief as BR, checks, core as C, inspect as I, landing as LN, lessons as LS, library as L, oauth as O, ops as OPS, release as RL, research as R
 from . import candidates as CA, cited as CI, consolidation as CO, edition as ED, facts as FA, leads as LE, orientation as OR, pointofuse as PU, migrate as MG, named as NP, present as PR, questions as Q, sync as SY, reviews as RV, trials as TR, usage as U, words as W
 
 RO = ToolAnnotations(read_only_hint=True, destructive_hint=False, open_world_hint=False)
@@ -277,8 +277,11 @@ def glossed_theorems(workspace, files):
 
 async def op_lean_check(workspace: str, files: list[str], connected: bool = False,
                         poll: bool = True, check_id: str | None = None, must_not_use: list[str] | None = None,
-                        must_not_import: list[str] | None = None):
+                        must_not_import: list[str] | None = None, detail: str = "full"):
     C.require(me(), "lean")
+    if detail not in ("brief", "full"):
+        raise C.GatewayError('detail: "brief" or "full"')
+    shown = BR.brief if detail == "brief" else (lambda r: r)      # how a finished check is given; never what is checked or kept
     if not isinstance(files, list) or not 1 <= len(files) <= 64 or not all(isinstance(f, str) for f in files):
         raise C.GatewayError("give 1-64 workspace .lean paths")
     limits = {"uses": list(must_not_use or []), "imports": list(must_not_import or [])}
@@ -289,7 +292,7 @@ async def op_lean_check(workspace: str, files: list[str], connected: bool = Fals
     release = (C.get_ws(workspace).get("kind") or "research") == "release"
     look = None if release else PU.edition()
 
-    async def elaborate(ticket=None):
+    async def elaborate(ticket):
         rec, out, err = await C.run_job(workspace, "elab", ["build" if connected else "check",
                                                             *(["--corpus", look] if look else []),
                                                             *(["--limits", json.dumps(limits)] if any(limits.values()) else []),
@@ -302,50 +305,67 @@ async def op_lean_check(workspace: str, files: list[str], connected: bool = Fals
         return C.stamp_currency(workspace, {"job": rec, "report": report, **({"corpus": notice} if notice else {}),
                                             **(glossed_theorems(workspace, files) if not release else {}), "stderr_tail": err[-2000:]})
 
-    if poll or check_id is not None:
-        h = hashlib.sha256()
-        for f in files:   # the listed files' current source; a changed file never gets the earlier run's result
-            try:
-                h.update(f.encode() + b"\0" + C.read_file(workspace, f).encode() + b"\0")
-            except (C.GatewayError, OSError):
-                h.update(f.encode() + b"\0<unreadable>\0")
-        # local imports and importers: every other workspace Lean file's size and modification time
-        h.update(C.lean_tree_stamp(workspace).encode())
-        return await checks.RUNS.poll(me().name, workspace, files, (connected, json.dumps(limits)), check_id, elaborate,
-                                      digest=h.hexdigest())
-    return await elaborate()
+    return shown(await followed("lean_check", workspace, files, (connected, json.dumps(limits), look), elaborate, check_id, poll, named=files))
 
 
-async def op_lean_verify(workspace: str, files: list[str], paranoid: bool = False):
+async def followed(tool, workspace, inputs, options, execute, check_id=None, poll=True, named=(), also=()):
+    """execute(ticket) as a run with a receipt (checks.py), or, with poll=False and no check_id, in this one call. `inputs` and
+    `options` are everything given that bears on what is done; how the answer is shown is not among them. `named`: the files
+    whose content is part of what is asked. `also`: arguments that may name a file, whose changes are only reported."""
+    if not poll and check_id is None:
+        return await execute(None)
+    p, call = me(), C.CALL.get() or (None, None, None)
+    who = (p.connection or p.token_id, R.canonical(call[2]) if R.is_commission_number(call[2]) else call[2], C.CALL_PARTICIPANT.get())
+    use, kind = await asyncio.to_thread(C.incarnation, workspace), checks.KINDS[tool]
+    return await checks.RUNS.poll(who, workspace, inputs, (options, use, ED.PIN.get()), check_id, execute, kind=kind,
+                                  look=checks.reader(workspace, use, kind, named, also))
+
+
+async def op_lean_verify(workspace: str, files: list[str], paranoid: bool = False, check_id: str | None = None, poll: bool = False):
     C.require(me(), "lean")
     if not isinstance(files, list) or not 1 <= len(files) <= 32 or not all(isinstance(f, str) for f in files):
         raise C.GatewayError("give 1-32 workspace .lean paths")
-    rec, out, err = await C.run_job(workspace, "elab", ["verify", *(["--paranoid"] if paranoid else []), *files],
-                                    timeout=3600)
-    return C.stamp_currency(workspace, {"job": rec, "report": C.parse_json_tail(out) or {"raw_stdout": out[-4000:]},
-                                        "stderr_tail": err[-2000:]})
+
+    async def verify(ticket):
+        rec, out, err = await C.run_job(workspace, "elab", ["verify", *(["--paranoid"] if paranoid else []), *files],
+                                        timeout=3600, ticket=ticket)
+        return C.stamp_currency(workspace, {"job": rec, "report": C.parse_json_tail(out) or {"raw_stdout": out[-4000:]},
+                                            "stderr_tail": err[-2000:]})
+    return await followed("lean_verify", workspace, files, bool(paranoid), verify, check_id, poll, named=files)
 
 
-async def op_lean_snippet(workspace: str, code: str):
+async def op_lean_snippet(workspace: str, code: str, check_id: str | None = None, poll: bool = False):
     C.require(me(), "lean")
-    rec, out, err = await C.run_job(workspace, "elab", ["snippet"], stdin=code, timeout=900)
-    return C.stamp_currency(workspace, {"job": rec, "report": C.parse_json_tail(out) or {"raw_stdout": out[-4000:]},
-                                        "stderr_tail": err[-2000:]})
+
+    async def snippet(ticket):
+        rec, out, err = await C.run_job(workspace, "elab", ["snippet"], stdin=code, timeout=900, ticket=ticket)
+        return C.stamp_currency(workspace, {"job": rec, "report": C.parse_json_tail(out) or {"raw_stdout": out[-4000:]},
+                                            "stderr_tail": err[-2000:]})
+    return await followed("lean_snippet", workspace, [hashlib.sha256(code.encode()).hexdigest()], None, snippet, check_id, poll)
 
 
-async def op_lab(workspace: str, args: list[str], timeout: int = 1800):
+async def op_lab(workspace: str, args: list[str], timeout: int = 1800, check_id: str | None = None, poll: bool = False):
     C.require(me(), "experiment")
-    rec, out, err = await C.run_job(workspace, "lab", list(args), timeout=min(timeout, 3600))
-    return C.stamp_currency(workspace, {"job": rec, "stdout": out[-60000:], "stderr_tail": err[-4000:]})
+    limit = min(timeout, 3600)
+
+    async def lab(ticket):
+        rec, out, err = await C.run_job(workspace, "lab", list(args), timeout=limit, ticket=ticket)
+        return C.stamp_currency(workspace, {"job": rec, "stdout": out[-60000:], "stderr_tail": err[-4000:]})
+    return await followed("lab", workspace, args, limit, lab, check_id, poll, also=args)
 
 
-async def op_python(workspace: str, script: str, args: list[str] | None = None, timeout: int = 1800):
+async def op_python(workspace: str, script: str, args: list[str] | None = None, timeout: int = 1800, check_id: str | None = None,
+                    poll: bool = False):
     C.require(me(), "experiment")
-    rec, out, err = await C.run_job(workspace, "python", [script, *(args or [])], timeout=min(timeout, 3600))
-    return {"job": rec, "stdout": out[-60000:], "stderr_tail": err[-4000:]}
+    limit = min(timeout, 3600)
+
+    async def python(ticket):
+        rec, out, err = await C.run_job(workspace, "python", [script, *(args or [])], timeout=limit, ticket=ticket)
+        return {"job": rec, "stdout": out[-60000:], "stderr_tail": err[-4000:]}
+    return await followed("python_script", workspace, [script, *(args or [])], limit, python, check_id, poll, named=[script], also=args or ())
 
 
-async def op_lake(workspace: str, args: list[str], timeout: int = 3600):
+async def op_lake(workspace: str, args: list[str], timeout: int = 3600, check_id: str | None = None, poll: bool = False):
     C.require(me(), "lean")
     if not args or args[0] not in ("build", "env", "query", "lean", "check-build", "print-paths", "check"):
         raise C.GatewayError("lake subcommands: build, env, query, lean, check-build, check")
@@ -360,8 +380,17 @@ async def op_lake(workspace: str, args: list[str], timeout: int = 3600):
         raise C.GatewayError("lake check runs only in release workspaces: each build was Lake-checked when it was "
                              "installed (deploy step 50). For your own files use lean_verify (fresh "
                              "elaboration, the admission audit and an independent kernel replay, with a receipt)")
-    rec, out, err = await C.run_job(workspace, "lake", list(args), timeout=min(timeout, 3600))
-    return C.stamp_currency(workspace, {"job": rec, "stdout": out[-60000:], "stderr_tail": err[-8000:]})
+    limit = min(timeout, 3600)
+
+    async def lake(ticket):
+        rec, out, err = await C.run_job(workspace, "lake", list(args), timeout=limit, ticket=ticket)
+        return C.stamp_currency(workspace, {"job": rec, "stdout": out[-60000:], "stderr_tail": err[-8000:]})
+    return await followed("lake", workspace, args, limit, lake, check_id, poll, also=args)
+
+
+async def op_job_cancel(job: str):
+    C.require(me(), "research")
+    return await checks.RUNS.cancel(job) or await C.cancel_job(job)
 
 
 async def op_beam(workspace: str, tool: str, arguments: dict | None = None):
@@ -890,7 +919,8 @@ def file_list(workspace: str, path: str = "", commission: str | None = None, par
 @mcp.tool()
 async def lean_check(workspace: str, files: list[str], connected: bool = False,
                      poll: bool | None = None, check_id: str | None = None, commission: str | None = None, participant_id: str | None = None,
-                     must_not_use: list[str] | None = None, must_not_import: list[str] | None = None) -> dict:
+                     must_not_use: list[str] | None = None, must_not_import: list[str] | None = None,
+                     detail: str = "brief") -> dict:
     """Freshly elaborate research Lean files (and their local imports) against the workspace's foundation, with the
     research admission audit (no sorryAx). connected=true also checks every workspace module importing them.
     Returns per-module diagnostics, axioms and timings, and, when something new to you is found, `corpus`: which of the
@@ -902,14 +932,17 @@ async def lean_check(workspace: str, files: list[str], connected: bool = False,
     poll=false waits for the result in one call, however long.
     must_not_use: modules, namespaces or declarations the files may not rest on, directly or through anything else
     (is this really proved without that?); the check fails if they do, and `boundary` gives a path. must_not_import:
-    the same for imports, whether used or not: a separate question, answered separately."""
+    the same for imports, whether used or not: a separate question, answered separately.
+    detail: "brief" (default) gives the files you named (and, with connected, those importing them), each message once,
+    any import that failed, and a count of the imported modules that passed (`left_out`). "full" gives every module; with
+    the check_id of a check already delivered it starts nothing, while that check is kept (15 minutes)."""
     if poll is None:
         poll = True
-    return await op_lean_check(workspace, files, connected, poll, check_id, must_not_use, must_not_import)
+    return await op_lean_check(workspace, files, connected, poll, check_id, must_not_use, must_not_import, detail)
 
 
 @mcp.tool()
-async def lean_verify(workspace: str, files: list[str], paranoid: bool = False, commission: str | None = None, participant_id: str | None = None) -> dict:
+async def lean_verify(workspace: str, files: list[str], paranoid: bool = False, check_id: str | None = None, commission: str | None = None, participant_id: str | None = None) -> dict:
     """lean_check plus a kernel replay, leaving a receipt: freshly elaborate the research files (and their local
     imports) with the admission audit, then replay every compiled module's declarations through Lean's kernel with
     `leanchecker` (paranoid=true adds `leanchecker-paranoid`), independently of the elaborator, which catches a
@@ -918,14 +951,14 @@ async def lean_verify(workspace: str, files: list[str], paranoid: bool = False, 
     Lean.ofReduceBool) refuses the entry point and is named in `axiom_policy.rejected`. For each entry point that passes, writes
     RECEIPTS/verify/<path>.json in the workspace (file digests, build, Lean, kernels, axioms); publish it with the
     work. A failing verify removes that entry point's older receipt. The foundation and Mathlib aren't replayed here."""
-    return await op_lean_verify(workspace, files, paranoid)
+    return await op_lean_verify(workspace, files, paranoid, check_id, poll=True)
 
 
 @mcp.tool()
-async def lean_snippet(workspace: str, code: str, commission: str | None = None, participant_id: str | None = None) -> dict:
+async def lean_snippet(workspace: str, code: str, check_id: str | None = None, commission: str | None = None, participant_id: str | None = None) -> dict:
     """Elaborate a scratch Lean module; nothing is saved. It may import the adopted foundation (`Cascade.…`) and Mathlib,
     not the research corpus: a file that imports `CascadeMemory.…` goes in a workspace, checked with lean_check."""
-    return await op_lean_snippet(workspace, code)
+    return await op_lean_snippet(workspace, code, check_id, poll=True)
 
 
 @mcp.tool()
@@ -1068,13 +1101,13 @@ async def existing(name: str | None = None, workspace: str | None = None, files:
 
 
 @mcp.tool()
-async def lab(workspace: str, args: list[str], timeout: int = 1800, commission: str | None = None, participant_id: str | None = None) -> dict:
+async def lab(workspace: str, args: list[str], timeout: int = 1800, check_id: str | None = None, commission: str | None = None, participant_id: str | None = None) -> dict:
     """Run a CascadeLab instrument from the workspace checkout (e.g. ["capabilities"], ["selftest"]), sandboxed."""
-    return await op_lab(workspace, args, timeout)
+    return await op_lab(workspace, args, timeout, check_id, poll=True)
 
 
 @mcp.tool()
-async def python_script(workspace: str, script: str, args: list[str] | None = None, timeout: int = 1800, commission: str | None = None, participant_id: str | None = None) -> dict:
+async def python_script(workspace: str, script: str, args: list[str] | None = None, timeout: int = 1800, check_id: str | None = None, commission: str | None = None, participant_id: str | None = None) -> dict:
     """Run a Python experiment script that lives in the workspace (sandboxed: no network, workspace-only).
     The checkout's own read-only instrument for existing mathematics is CascadeMemory/consolidation/existing.py:
     args ["name", DECLARATION] (what is equal or proved equivalent to it, the family's standing, survivor and
@@ -1082,16 +1115,16 @@ async def python_script(workspace: str, script: str, args: list[str] | None = No
     ["family", ID], ["residuals"], ["coverage"].  After changing a definition or a file of that tree,
     CascadeMemory/consolidation/consolidate.py with args ["plan", TARGET] says, read-only, what stands and what
     would merge."""
-    return await op_python(workspace, script, args, timeout)
+    return await op_python(workspace, script, args, timeout, check_id, poll=True)
 
 
 @mcp.tool()
-async def lake(workspace: str, args: list[str], timeout: int = 3600, commission: str | None = None, participant_id: str | None = None) -> dict:
+async def lake(workspace: str, args: list[str], timeout: int = 3600, check_id: str | None = None, commission: str | None = None, participant_id: str | None = None) -> dict:
     """Run Lake in the workspace's own copy-on-write foundation project (build, env, query, lean, check-build, check).
     `check` (release workspaces only) is Lake's standard native check of the project (build, export, replay through
     Lean's kernel, and the axiom audit), inside Lake's own sandbox nested in the job's; no options. Tens of minutes.
     In a research workspace, use lean_verify for your files; the build itself was Lake-checked when installed."""
-    return await op_lake(workspace, args, timeout)
+    return await op_lake(workspace, args, timeout, check_id, poll=True)
 
 
 @mcp.tool()
@@ -1145,8 +1178,8 @@ async def migrate(workspace: str, action: str, commission: str, participant_id: 
 
 @mcp.tool()
 async def job_cancel(job: str) -> dict:
-    """Stop a running job (its id is in every job result)."""
-    C.require(me(), "research"); return await C.cancel_job(job)
+    """Stop a job, running or still waiting its turn (`job` in a reply that is queued or running, and in every job result)."""
+    return await op_job_cancel(job)
 
 
 @mcp.tool()
@@ -1708,10 +1741,10 @@ async def inspect_proof_goals(workspace: str, path: str, line: int, character: i
 
 
 @mcp.tool()
-async def experiment_with_histories(workspace: str, args: list[str] | None = None, commission: str | None = None, participant_id: str | None = None) -> dict:
+async def experiment_with_histories(workspace: str, args: list[str] | None = None, check_id: str | None = None, commission: str | None = None, participant_id: str | None = None) -> dict:
     """CascadeLab's finite history instrument (update systems: word enumeration vs pair exploration vs descent),
     e.g. args ["--system", "…", "--seed", "3"]. Source-independent; sandboxed."""
-    return await op_lab(workspace, ["history", *(args or [])])
+    return await op_lab(workspace, ["history", *(args or [])], check_id=check_id, poll=True)
 
 
 # ---------------------------------------------------------------- case bank: earlier draws
@@ -1962,7 +1995,7 @@ ATLAS_REST = AT.register(mcp, me, RO)
 # (oauth.OPS_RESOURCE). Research connections never list them.
 ops_mcp = RecordedMCP("cascade-ops", instructions=(
     "Cascade server operations. ops_status and ops_deploy_log before anything else (other agents deploy too), "
-    "ops_land to check a change and put it on main, ops_deploy for a commit on main (e2e follows), ops_e2e, ops_health, "
+    "ops_land to check a change and put it on main, ops_deploy_plan for what a commit needs, ops_deploy for a commit on main (e2e follows), ops_e2e, ops_health, "
     "ops_backup_drill, ops_native_check. ops_diagnose reads a service's log and ops_restart restarts it; ops_branches and ops_disk "
     "show what can be cleared and give a plan for the deletion; ops_recover goes back to the last release that passed its "
     "checks; ops_commission_delete removes a commission opened by mistake. Each tool needs "
@@ -1988,6 +2021,16 @@ def document_request_ids(server):
 
 
 document_request_ids(mcp)
+
+
+def document_receipts(server):
+    """Append checks.RULE to every tool that takes a check_id. lean_check says it in its own words, with what is its alone."""
+    for t in server._tool_manager.list_tools():
+        if "check_id" in (t.parameters or {}).get("properties", {}) and "`check_id`" not in (t.description or "") and t.name != "lean_check":
+            t.description = (t.description or "").rstrip() + "\n" + checks.RULE
+
+
+document_receipts(mcp)
 
 # Commission parameters: stated once per tool, by class, with the Owner's informal-work rule.
 COMMISSION_OPTIONAL = {"workspace_create", "file_write", "file_edit", "workspace_sync", "workspace_retire", "bank_open", "bank_find", "bank_casebook", "bank_survey",
@@ -2027,7 +2070,7 @@ REST = {
     "python": (op_python, True), "lake": (op_lake, True), "beam": (op_beam, True), "beam_tools": (op_beam_tools, True),
     "decl_lookup": (lambda query, build=None, limit=20: (C.require(me(), "inspect"), I.search_theorems(query, build, None, limit))[1], False),
     "publish": (op_publish, True), "sync": (op_sync, True),
-    "job_cancel": (lambda job: (C.require(me(), "research"), C.cancel_job(job))[1], True),
+    "job_cancel": (op_job_cancel, True),
     "bank_draw": (op_bank_draw, True), "bank_status": (op_bank_status, True), "bank_close": (op_bank_close, True),
     "search_theorems": (search_theorems, True),
     "existing": (existing, True),
@@ -2128,6 +2171,14 @@ async def status_alerts(request: Request):
     return JSONResponse({"ok": True, **d})
 
 
+async def _left(receive):
+    """Whether the client of this request has gone: its next message is a disconnect, and there is one already."""
+    try:
+        return (await asyncio.wait_for(receive(), 0.01))["type"] == "http.disconnect"
+    except asyncio.TimeoutError:
+        return False
+
+
 class Auth:
     """Bearer-token gate for everything but the public routes and the Owner's pages, which have a session of their own
     (access.py) and never by a token; sets the request's principal."""
@@ -2146,9 +2197,19 @@ class Auth:
                              headers={"WWW-Authenticate": O.www_authenticate("invalid_token" if hdr else None,
                                                                              path=scope["path"])})
             return await r(scope, receive, send)
-        tok = PRINCIPAL.set(p)
+        tok, sent = PRINCIPAL.set(p), []
+        checks.ON_SENT.set(sent)
+
+        async def answer(message):
+            """An outcome counts as collected once it has gone to a client that is still there. uvicorn says nothing when it
+            sends to one that has left, and the MCP transport runs the call to its end for nobody."""
+            here = message["type"] != "http.response.body" or message.get("more_body") or not sent or not await _left(receive)
+            await send(message)
+            if here and message["type"] == "http.response.body" and not message.get("more_body"):
+                for collected in sent:
+                    collected()
         try:
-            return await self.app(scope, receive, send)
+            return await self.app(scope, receive, answer)
         finally:
             PRINCIPAL.reset(tok)
 
@@ -2205,11 +2266,6 @@ async def _warm_shapes():
 
 @contextlib.asynccontextmanager
 async def _lifespan(app):
-    try:
-        if n := AX.migrate():
-            print(f"access: {n} ops connections now hold explicit permissions", flush=True)
-    except Exception as e:  # noqa: BLE001 — without it those connections hold nothing, and the Owner can still grant
-        print(f"access: migration failed: {type(e).__name__}: {e}", flush=True)
     C.ADMISSION.start_publishing()   # only the serving gateway writes jobs-active.json (never cascade-admin or tests)
     sweeper = asyncio.create_task(_probe_sweeper())
     warming = asyncio.create_task(_warm_shapes())

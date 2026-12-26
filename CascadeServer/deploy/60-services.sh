@@ -9,9 +9,9 @@ log "python environment for the gateway (pinned)"
 [ -x "$CASCADE_OPT/venv/bin/python" ] || python3 -m venv "$CASCADE_OPT/venv"
 "$CASCADE_OPT/venv/bin/pip" install -q --disable-pip-version-check -r "$SERVER_DIR/gateway/requirements.txt"
 
-bank_sum() { { cat "$CASCADE_OPT/bank/cascade_bank_service.py" "$CASCADE_OPT/bank/cascade_resolver.py" /etc/systemd/system/cascade-bank.service 2>/dev/null
-              tar -C "$CASCADE_OPT/bank-lab" -cf - . 2>/dev/null; } | sha256sum; }
-bank_before=$(bank_sum)
+# What the bank runs from, as one digest. A new host has none of it.
+bank_sum() { { cat "$CASCADE_OPT/bank/cascade_bank_service.py" "$CASCADE_OPT/bank/cascade_resolver.py" /etc/systemd/system/cascade-bank.service 2>/dev/null || true
+              tar -C "$CASCADE_OPT/bank-lab" --sort=name -cf - . 2>/dev/null || true; } | sha256sum; }
 log "code: gateway, bank service, bank's own Lab copy, sandbox tools, cascade-job"
 rsync -a --delete "$SERVER_DIR/gateway/" "$CASCADE_OPT/gateway/"
 git -C "$REPO_DIR" rev-parse HEAD > "$CASCADE_OPT/gateway/COMMIT"      # lab_status reports the deployed commit
@@ -30,12 +30,12 @@ install -m 755 "$SERVER_DIR/sbin/cascade-job" /usr/local/sbin/cascade-job
 log "workspace uid/gid allocation: $(/usr/local/sbin/cascade-job id-census 2>&1 || true)"
 install -m 755 "$SERVER_DIR/sbin/cascade-admin" /usr/local/sbin/cascade-admin
 install -m 755 "$SERVER_DIR/sbin/cascade-scheduler" /usr/local/sbin/cascade-scheduler
+install -m 755 "$SERVER_DIR/sbin/cascade-tidy" /usr/local/sbin/cascade-tidy      # first: cascade-ops shows a log only through it
 install -m 755 "$SERVER_DIR/sbin/cascade-ops" /usr/local/sbin/cascade-ops
 install -m 755 "$SERVER_DIR/sbin/cascade-github" /usr/local/sbin/cascade-github
 install -m 755 "$SERVER_DIR/sbin/cascade-land" /usr/local/sbin/cascade-land
 ensure_user cascade-check /nonexistent                         # runs the checks of a change that asks to land; owns nothing else
 install -d -m 711 /var/lib/cascade-land
-install -m 755 "$SERVER_DIR/sbin/cascade-tidy" /usr/local/sbin/cascade-tidy
 install -m 755 "$SERVER_DIR/sbin/cascade-native-check" /usr/local/sbin/cascade-native-check
 install -m 755 "$SERVER_DIR/sbin/cascade-capacity" /usr/local/sbin/cascade-capacity
 # Alert check every 30 minutes (Owner, 19 Dec 2026): failed units and stale backups go to GET /status/alerts, which
@@ -67,10 +67,13 @@ if [ ! -e "$CASCADE_BANK_ROOT/wd/LEDGER.json" ] && [ "${CASCADE_BANK_INIT:-}" = 
   log "initializing a SYNTHETIC bank ledger for testing"
   sudo -u cascade-bank env HOME="$CASCADE_BANK_ROOT" python3 -I -B "$CASCADE_OPT/bank-lab/bin/cascadelab" bank init-synthetic "$CASCADE_BANK_ROOT/wd" --cases 60 >/dev/null
 fi
-# The bank is restarted only when its code, Lab copy or unit changed: a gateway-only deploy leaves it running.
+# The bank is restarted only when what is installed is not what it was last started from: a gateway-only deploy leaves it
+# running, and one that follows a deploy cut short before this line does not. The note goes with a reboot.
+BANK_STARTED=${CASCADE_BANK_STARTED:-/run/cascade-bank.started}
 if [ -e "$CASCADE_BANK_ROOT/wd/LEDGER.json" ]; then
   systemctl enable --now cascade-bank >/dev/null
-  if [ "$(bank_sum)" != "$bank_before" ]; then log "bank code changed: restarting bank"; systemctl restart cascade-bank
+  if [ "$(bank_sum)" != "$(cat "$BANK_STARTED" 2>/dev/null)" ]; then
+    log "the bank was not started from the code installed now: restarting it"; systemctl restart cascade-bank; bank_sum > "$BANK_STARTED"
   else log "bank code unchanged: bank left running"; fi
 fi
 gateway_jobs_note

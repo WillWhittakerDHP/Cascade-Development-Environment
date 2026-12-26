@@ -4,7 +4,7 @@ keeps GitHub's own rule: a branch moves without force only to a descendant, and 
 
     landing_test.py [--sandbox]     --sandbox also runs steps in bubblewrap (needs root and the cascade-check user)
 """
-import http.server, importlib.machinery, importlib.util, json, os, pathlib, re, subprocess, sys, tempfile, threading, time, unittest
+import ipaddress, http.server, importlib.machinery, importlib.util, json, os, pathlib, re, subprocess, sys, tempfile, threading, time, unittest, unittest.mock
 
 HERE = pathlib.Path(__file__).resolve().parent
 SERVER = HERE.parent
@@ -113,8 +113,7 @@ class World(unittest.TestCase):
         threading.Thread(target=srv.serve_forever, daemon=True).start()
         self.addCleanup(srv.server_close); self.addCleanup(srv.shutdown)
         src = self.top / "src"
-        (src / "CascadeServer/config").mkdir(parents=True); (src / "scripts").mkdir(); (src / "ci").mkdir()
-        (src / "scripts/land.py").write_text((REPO / "scripts/land.py").read_text())
+        (src / "CascadeServer/config").mkdir(parents=True); (src / "ci").mkdir()
         (src / "ci/checks.json").write_text((self.repo / "ci/checks.json").read_text())
         self.policy = {"owner": {"login": "o", "id": OWNER_ID}, "repositories": {"r": {"slug": self.slug, "id": REPO_ID, "main": "main",
                        "selection": "ci/checks.json", "always": ["base"], "history": True, "leave_out": []}},
@@ -207,6 +206,25 @@ class Landing(World):
         self.L.examine = lambda *a: 1 / 0
         c, main = self.change(); r = self.land(c, main)
         self.assertEqual((r["state"], self.at("main")), ("refused", main)); self.assertIn("could not run", r["failures"]["base"]["tail"][0])
+
+    def test_checks_side_by_side_record_their_progress(self):
+        run, replace, failed = self.L.Run("land-x"), os.replace, []
+
+        def slow(a, b):
+            time.sleep(0.002); replace(a, b)
+
+        def one(i):
+            try:
+                for _ in range(20):
+                    run.note(**{f"check{i}": "running"})
+            except OSError as e:
+                failed.append(e)
+        with unittest.mock.patch.object(self.L.os, "replace", slow):
+            threads = [threading.Thread(target=one, args=(i,)) for i in range(4)]
+            for t in threads: t.start()
+            for t in threads: t.join()
+        self.assertEqual(failed, [])
+        self.assertEqual({k for k in json.loads(run.path.read_text()) if k != "op"}, {f"check{i}" for i in range(4)})
 
     def test_a_stale_main_is_refused(self):
         c, main = self.change(); self.advance()
@@ -307,6 +325,9 @@ class Landing(World):
         a = self.L.unit("n", ["bash", "-c", 'echo "${x}"'], 5)
         self.assertLess(a.index("--expand-environment=no"), a.index("--")); self.assertNotIn("--property=Delegate=yes", a)
         self.assertIn("--property=Delegate=yes", self.L.unit("n", ["x"], 5, machine=True))
+        for deny in [x.split("=", 2)[2] for x in self.L.unit("n", ["x"], 5, network=True) if x.startswith("--property=IPAddress")]:
+            for net in deny.split():                     # systemd-run takes a list of nothing but prefixes
+                ipaddress.ip_network(net)
 
     def test_a_repeated_call_after_success_is_harmless(self):
         c, main = self.change(); first = self.land(c, main)["landed"]
@@ -491,7 +512,7 @@ class Settings(World):
 
 
 class Policy(unittest.TestCase):
-    """The server's checks and the repository's tables and workflows say the same."""
+    """Every check the repository's table names can run on the server."""
 
     def setUp(self):
         self.p = json.loads((SERVER / "config/landing.json").read_text())
@@ -499,6 +520,11 @@ class Policy(unittest.TestCase):
     def test_every_check_of_the_table_can_run_here(self):
         table = json.loads((REPO / "ci/checks.json").read_text())["workflows"]
         self.assertEqual(set(table) | {"repository", "operations"}, set(self.p["checks"]["cascade"]))
+
+    def test_every_path_of_the_table_exists(self):
+        for patterns in json.loads((REPO / "ci/checks.json").read_text())["workflows"].values():
+            for p in patterns:
+                self.assertTrue((REPO / p.removesuffix("/**")).exists(), p)
 
     def test_every_test_exists_and_every_server_test_is_run(self):
         steps = "\n".join(s["run"] for c in self.p["checks"]["cascade"].values() for s in c["steps"])

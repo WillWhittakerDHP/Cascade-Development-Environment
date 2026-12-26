@@ -350,7 +350,7 @@ and skip when Lean is absent.
 
 ### Before a change joins main (`assess.py`)
 
-Every change that touches Lean is compared with the `main` it is to join (`memory.yml`, job `assessment`). The job reads both revisions with one reader, compares them with the engine, and keeps the comparison as an artifact.
+Every change that touches Lean is compared with the `main` it is to join (check `memory` of `ops_land`). It reads both revisions with one reader and compares them with the engine.
 
 It refuses a change when:
 
@@ -485,8 +485,8 @@ the research Lean moves to another root, that one entry changes and the index is
 
 ## Corpus integrity
 
-`integrity.py check` (run by `memory.yml` on changes about to join main and pushes to main, never on a `lab/*`
-push alone) reads the tree root above:
+`integrity.py check` (run by the check `memory` on changes about to join main, never on a `lab/*`
+push) reads the tree root above:
 
 | Check | Refuses | Without Lean |
 |---|---|---|
@@ -497,8 +497,8 @@ push alone) reads the tree root above:
 | `theorem_docs` | a docstring on a theorem or lemma: its statement says what it says | what is written in the files |
 | `labels` | a module path or namespace component that is a registered commission label in any spelling, or one followed by a non-digit (`ci/commission-labels.json`, `COMMISSIONS`, `RECOVERIES`) | module paths |
 
-The checks run twice in `memory.yml`. The quick job has no Lean: it decides what the files alone can, and says the
-rest is left. The job that compares the corpus before and after a change has just read all of it, so it runs every
+The checks run twice there. The first step has no Lean: it decides what the files alone can, and says the
+rest is left. The step that compares the corpus before and after a change has just read all of it, so it runs every
 check on that reading (`integrity.py check --dump`), whenever the change touches corpus Lean, these settings, the
 labels, the foundation plan or the release. Nobody regenerates or commits anything for them.
 

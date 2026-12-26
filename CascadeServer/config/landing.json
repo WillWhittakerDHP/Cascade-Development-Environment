@@ -1,5 +1,5 @@
 {
- "about": "What cascade-land may land, and the checks it runs first. Read from the deployed commit, never from the change being checked. `selection` names the repository's table of which paths need which check (ci/checks.json, shared with scripts/land.py). A step's mode: `fetch` has the network but not this host's own services; `plain` has no network; `machine` is root of a throwaway system with its own services and no network. `lean` adds the adopted build and the toolchains, read-only; `reading` a copy of the server's reading of the corpus; `postgres` an empty database. CascadeServer/tests/landing_test.py compares these checks with the workflows they stand beside.",
+ "about": "What cascade-land may land, and the checks it runs first. Read from the deployed commit, never from the change being checked. `selection` names the repository's table of which paths need which check (ci/checks.json). A step's mode: `fetch` has the network but not this host's own services; `plain` has no network; `machine` is root of a throwaway system with its own services and no network. `lean` adds the adopted build and the toolchains, read-only; `reading` a copy of the server's reading of the corpus; `postgres` an empty database.",
  "owner": {"login": "WillWhittakerDHP", "id": 141931024},
  "app": {"permissions": {"administration": "write", "checks": "write", "contents": "write", "metadata": "read", "pull_requests": "read", "workflows": "write"}, "events": []},
  "repositories": {
@@ -11,7 +11,7 @@
   "cascade": {
    "operations": {"minutes": 10, "steps": [
     {"mode": "fetch", "run": "python3 -m venv --system-site-packages /deps/gw && /deps/gw/bin/pip install -q --disable-pip-version-check --only-binary=:all: -r CascadeServer/gateway/requirements.txt"},
-    {"mode": "plain", "run": "for test in ops access tidy commission_delete scheduler landing; do /deps/gw/bin/python -B \"CascadeServer/tests/${test}_test.py\"; done"}
+    {"mode": "plain", "run": "for test in ops deploy_plan test_archives access tidy commission_delete scheduler ws_ids landing; do /deps/gw/bin/python -B \"CascadeServer/tests/${test}_test.py\"; done"}
    ]},
    "repository": {"minutes": 5, "steps": [
     {"mode": "plain", "run": "python3 -I -B scripts/tests/check_tree_test.py && python3 -I -B scripts/check_tree.py"},
@@ -32,7 +32,7 @@
    ]},
    "gateway-retrieval": {"minutes": 20, "steps": [
     {"mode": "fetch", "run": "python3 -m venv --system-site-packages /deps/gw && /deps/gw/bin/pip install -q --disable-pip-version-check --only-binary=:all: -r CascadeServer/gateway/requirements.txt"},
-    {"mode": "plain", "run": "for test in surface kept_words lab_source admission commission_binding consolidation; do /deps/gw/bin/python \"CascadeServer/tests/${test}_test.py\"; done"},
+    {"mode": "plain", "run": "for test in surface brief checks poll_lean_check build_currency lake_check lean_verify kept_words lab_source admission commission_binding consolidation; do /deps/gw/bin/python \"CascadeServer/tests/${test}_test.py\"; done"},
     {"mode": "plain", "run": "for test in workspace_list workspace_checkout workspace_continuity workspace_sync served_tools bring_forward migrate; do /deps/gw/bin/python \"CascadeServer/tests/${test}_test.py\"; done"},
     {"mode": "plain", "run": "for test in structure ref_index population named_population corpus_refresh orientation phase_c_route cited conclusions stated publication_review atlas; do /deps/gw/bin/python \"CascadeServer/tests/${test}_test.py\"; done; python3 CascadeServer/tests/library_service_test.py CascadeServer/library/cascade_library_service.py"},
     {"mode": "plain", "run": "for test in present_gate present_routes present_stores agents_walk client_calls; do /deps/gw/bin/python \"CascadeServer/tests/${test}_test.py\"; done"},
@@ -53,7 +53,8 @@
    ]},
    "cascade-integration": {"minutes": 60, "steps": [
     {"mode": "plain", "run": "python3 -I -B scripts/tests/research_lean_test.py; python3 -I -B scripts/foundation.py check --all; python3 -I -B scripts/cascade_versions.py --check; python3 -I -B scripts/tests/cascade_versions_test.py; python3 -I -B CascadeLab/bin/cascadelab capabilities | diff -u CascadeLab/CAPABILITIES.md -; python3 -I -B -c \"import sys; sys.path.insert(0, 'CascadeLab'); from cascadelab import VERSION; v = open('CascadeLab/VERSION').read().strip(); sys.exit(0 if v == f'CascadeLab {VERSION}' else f'CascadeLab/VERSION says {v!r}; the code is {VERSION}')\""},
-    {"mode": "fetch", "run": "export CASCADE_HOME=/deps/cascade; . scripts/env.sh; scripts/cascade-verify.sh routine"}
+    {"mode": "fetch", "run": "scripts/fetch-runtime.sh --minimal /deps/bundle"},
+    {"mode": "plain", "run": "export CASCADE_HOME=/deps/cascade CASCADE_BUNDLE=/deps/bundle; . scripts/env.sh; scripts/cascade-verify.sh routine"}
    ]}
   },
   "scheduler": {

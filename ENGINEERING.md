@@ -95,8 +95,8 @@ The launch prompt carries this authority as well (§9), because a session takes 
 - Read anything: server state, logs, repositories, records, workspaces.
 - Implement approved designs and whatever an approved brief requires, including investigator-facing changes (signatures, parameters, defaults, refusals that enforce decided rules, errors, discoverability). Make ordinary engineering decisions; repair defects; refactor.
 - Branch, commit, and **land verified changes on `main`** once their checks pass ([landing a change](#landing-a-change)): your own, inherited ones and other agents' engineering work within an approved decision.
-- **Deploy landed commits** with `ops_deploy` (full SHA; e2e follows). The deploy guard decides when a restart may interrupt research; never work around it.
-- Run `ops_e2e`, `ops_health`, `ops_status`, `ops_backup_drill`, `ops_native_check`, `ops_diagnose`.
+- **Deploy landed commits** with `ops_deploy_plan`, then `ops_deploy` with the plan (full SHA; e2e follows). The deploy guard decides when a restart may interrupt research; never work around it.
+- Run `ops_e2e`, `ops_health`, `ops_deploy_plan`, `ops_status`, `ops_backup_drill`, `ops_native_check`, `ops_diagnose`.
 - With the permission for it, go back to the last release that passed its checks (`ops_recover`), restart a service, and clear branches and disk from a preview ([housekeeping](CascadeServer/OPERATIONS.md#housekeeping)).
 - Maintain instructions: guidance, runbooks, specialist definitions, tool descriptions, server instructions and hooks, keeping them in line with what exists. A change to what a specialist or phase is *for* belongs in a brief.
 - Open, comment on, label and close issues; stop, close or reopen commissions; issue participants.
@@ -125,26 +125,21 @@ Follow each change through to `main` within §5 and check the exact result there
 
 ### Landing a change
 
-There are no pull requests. One command takes a change from a checkout to `main`:
+There are no pull requests. Push the change to an ordinary branch, then call `ops_land` on the Cascade Ops connector with the repository (`cascade` or `scheduler`), the full commit, the `main` you based it on and a message. It returns an operation at once, and `ops_status` follows it.
 
-```bash
-python3 scripts/land.py -F MESSAGE_FILE
-```
+The server makes one commit of everything between `main` and your commit, runs the checks on it in isolation and moves `main` to exactly that commit when they pass. If `main` has moved, it does so again on the new one. `check_only` runs the checks and leaves `main` alone, for work that someone else will land. The message says what changed, why, and how to verify it. Landing deploys nothing.
 
-It makes one commit of everything between `main` and your committed HEAD and pushes it to a temporary branch `land/…`. [checks.yml](.github/workflows/checks.yml) runs the checks there, moves `main` to that commit when they pass, and deletes the branch either way. If `main` moved meanwhile the command starts again on the new `main`. Run it in the background: a change to Lean can take up to an hour. `--check` runs the checks and leaves `main` alone, for work that someone else will land. Pushing one commit on the tip of `main` as `land/NAME` does the same without the command. The commit message says what changed, why, and how to verify it.
-
-- [`ci/checks.json`](ci/checks.json) lists which paths call for which check. A new check is one entry there and one job in `checks.yml`.
-- If GitHub Actions are excluded, run local or server checks and leave the verified change on an ordinary work branch. Both landing and `--check` invoke Actions. Never push directly to `main`.
-- Unfinished work stays on your own branch, which starts no checks. A `land/…` or `check/…` branch exists only while its change is being checked.
-- When an app or its instructions tell you to open a pull request, use this command.
+- [`ci/checks.json`](ci/checks.json) lists which paths call for which check, and [`landing.json`](CascadeServer/config/landing.json) holds the steps of each. The deployed copy decides: a new check runs from the first landing after its deploy.
+- A change beyond the mathematics, guidance and lessons needs `land:server`. `ops_access` shows what your connection holds, and `ops_access_request` gives the link that asks for more.
+- When an app or its instructions tell you to open a pull request, use `ops_land`.
 
 ## 7. Known traps
 
-**Different revisions.** The gateway reports its step 60 commit. Check `ops_deploy_log` for other steps. Search and the views answer from the last corpus edition built, which `lab_status` names and which can trail `main` by one refresh. A workspace carries its own files, including its own version of the consolidation tools. `workspace_sync(main=…)`, `migrate(action="assess")` and the search of one workspace use the served corpus's. A session retains the tools and specialist definitions loaded at launch. Start a fresh session on the intended branch when these change.
+**Different revisions.** The gateway reports its step 60 commit. `ops_deploy_plan` says where the other steps stand. Search and the views answer from the last corpus edition built, which `lab_status` names and which can trail `main` by one refresh. A workspace carries its own files, including its own version of the consolidation tools. `workspace_sync(main=…)`, `migrate(action="assess")` and the search of one workspace use the served corpus's. A session retains the tools and specialist definitions loaded at launch. Start a fresh session on the intended branch when these change.
 
 **Continuation.** Use full commit SHAs. A research checkout can start from a deploy-refreshed mirror or resume an existing branch. An explicit pin protects the base. Sync only fast-forwards to the workspace’s own branch. Compare the result with the intended SHA. Confirm a successful push before relying on publication. Preserve unpublished changes and refer superseded builds to the Migration Assistant. Keep the corpus revision, experimental citation and release probe distinct.
 
-**Long jobs.** Batch related files with `lean_check` and use `connected` for importers in that workspace. Save the check ID for polling. Retention is limited. A Python job can end on disconnect, and only its output tail is returned. Write incremental outputs in the workspace and verify completion before reuse. Keep private inputs outside publishable trees. Sandbox jobs can replace file contents without changing ownership or mode. Use content-only copies.
+**Long jobs.** Batch related files with `lean_check` and use `connected` for importers in that workspace. Save the check ID: every tool that runs a job takes one, and a call repeated after a timeout joins its run ([how](CascadeServer/README.md)). Only the tail of a job's output is returned. When a security update needs it the server reboots at 04:30 UTC (step 20), and running jobs and check IDs are lost without a deploy in the log. Write incremental outputs in the workspace and verify completion before reuse. Keep private inputs outside publishable trees. Sandbox jobs can replace file contents without changing ownership or mode. Use content-only copies.
 
 **Compaction.** The lead hook attempts a filtered, non-forced WIP push and reports the pushed SHA. It can skip sensitive, large, ignored or nested files and fail to publish. A recognized engineering specialist worktree gets a checkpoint report, never automatic publication. A lost client may skip both hooks. Check exact remote SHAs and the unsaved paths it reports. After a failed lead save the allowed retry is `python3 -I .claude/hooks/cascade_stop.py wip-save`. Recover a verified WIP in a fresh checkout with `git fetch origin <target>` then `git switch -c <new-branch> <commit>`. Compare with the recorded base, finish and review, then land it as one commit.
 
@@ -180,6 +175,6 @@ For unregistered engineering use the following prompt.
 ```
 You're doing engineering on Cascade's infrastructure this session.
 Read ENGINEERING.md in Cascade-Development-Environment and follow §1.
-You may land verified changes on main with scripts/land.py once their checks pass, and deploy them through Cascade Ops, under ENGINEERING.md §5.
+You may land verified changes on main with ops_land once their checks pass, and deploy them through Cascade Ops, under ENGINEERING.md §5.
 Task: <task>.
 ```

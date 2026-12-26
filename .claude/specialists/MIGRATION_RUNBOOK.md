@@ -22,7 +22,7 @@ For [`cascade-migration-assistant`](../agents/cascade-migration-assistant.md), a
 - **One comparison engine.** Every comparison in this runbook comes from it: between two revisions, two builds, or the last edition and a candidate. It gives each declaration a class (M0 identical, M1 verified migration, M2 checked restatement or strengthening, M3 changed or removed) or an unresolved status with its reason, and the composed migration map σ. Never assemble a comparison by hand where the engine gives it. A changed digest is not a demonstrated change of meaning, and an unresolved item is neither preservation nor loss.
 - **Until the edition arrangements are activated**, every routine below keeps the existing Owner authority boundary: a change to adopted mathematics goes through a candidate. After activation, such a change is an ordinary change to the current mathematics, and an edition is a tag of `main` (Routine 9).
 
-- **Deploys** go through `ops_deploy` and cover commits landed on `main` only, one at a time, followed by e2e. Read `ops_deploy_log` first, because other agents deploy too.
+- **Deploys** go through `ops_deploy` and cover commits landed on `main` only, one at a time, followed by e2e. Plan first (`ops_deploy_plan`), because other agents deploy too.
 
 ## Release rule 1: when a check passes
 
@@ -45,25 +45,10 @@ This applies wherever this runbook says a check "must pass": Routine 1 step 5 (t
 
 For `ops_deploy` and `ops_e2e`, pass a non-empty list of strings for a selection. Omission or `null` selects the full default run. If no work is needed, make no call. Never pass `[]`. The repaired gateway refuses it, but an older gateway can run everything. Use `then_e2e` separately from deploy step numbers.
 
-Steps, and what triggers each:
+Which steps a commit needs is computed, not chosen by hand: `ops_deploy_plan(commit)` compares, for each step, the commit it last ran at with the commit asked for, and the files it installs with those on the host. What each step covers, reads and installs, and the order they run in, is in [`steps.json`](../../CascadeServer/deploy/steps.json); a change that gives a step a new input adds it there (`deploy_plan_test.py` checks this). Two things it leaves to you:
 
-| Step | Covers | Run after a change to |
-|---|---|---|
-| 40 | toolchains | `VERSIONS.json` `toolchains` |
-| 45 | Lean Beam (for toolchains without a bundled one) | toolchains, `45-beam.sh` |
-| 46 | Loogle binary | Pinned source, toolchain or staging script changes. Install the toolchain first (40). Check for deferral while research jobs run. |
-| 47 | Loogle index | Only on an authorized `index_build_for` matching the current Mathlib shelf key. Verify the matching binary (46), shelf (52), memory and admission preflight. A pin change alone does not request a build. |
-| 50 | foundation builds | `VERSIONS.json` `cascade.builds`, `foundation_build.py`, `sources/` |
-| 52 | Mathlib shelf | a build naming a new Mathlib revision |
-| 55 | declaration index | any new verified build |
-| 60 | gateway, bank, sandbox and commands | Gateway, bank, sandbox, Lab, service config or installed commands (`cascade-job`, `cascade-admin`, `cascade-ops`, `cascade-native-check`). Check `60-services.sh` for affected files. |
-| 65 | research service | `CascadeServer/research` |
-| 66 | library | `CascadeServer/library` |
-| 67 | lessons | `Lessons/`, `CascadeServer/lessons`; also after an adoption, since lessons are checked against the active release |
-| 70 | backups | `sbin/cascade-backup`, backup units, schedule, layout or `70-backups.sh` |
-| 73 | corpus refresh | `73-corpus-refresh.sh`, `sbin/cascade-corpus-refresh`, its units |
-
-Check the full landed diff from the last verified revision of each affected component and read the step scripts. Table order is not execution order. Run 65 before 60 when the gateway depends on a new memory endpoint.
+- **A step run only by decision.** 47 builds the Loogle index, only on an authorized `index_build_for` matching the current Mathlib shelf key: verify the matching binary (46), the shelf (52), memory and the admission preflight first. A pin change alone does not request a build.
+- **Evidence it lacks.** A step is `unverified` when the log does not hold its last run or the repository no longer holds that commit. It is neither current nor needed: say so, and run it when what it covers is in doubt.
 
 ## Routine 1: Lean or Mathlib publishes a release
 
@@ -105,7 +90,7 @@ Check the full landed diff from the last verified revision of each affected comp
 Only with a ruling quoted from the Owner. Then:
 
 0. **Nothing to bring across.** New workspaces start from `main`, so they carry the current CascadeLab, runtime and registry. Check by creating a workspace on the new build (default base) and running `lab status` (it must accept the new Lean) before the pointer moves.
-1. **Moving the pointer.** One branch, `adopt/<version>`, holding the `active_release` line and the release's `ordinary_build` (or only `ordinary_build`, for a build adoption), the release's `status: adopted`, the previous release's `status: superseded` with `superseded_by: <version>`, a `cascade.transition` block (`from`, `to`, `opened`, `deployer`, `commission`, and `open`: each kind of thing still on the old release, e.g. the corpus, pinned workspaces, generated documentation, lessons). `deployer` names the one session or connection that deploys while the move is open; no one else deploys until the block is deleted, unless the Owner changes the field. `commission` is the one engineering commission (`CE-nn`) opened for the move. Every sweep write that needs a commission goes under it, and it is stopped when the block is deleted. Quote the Owner's ruling in the commit message. Run `scripts/foundation.py check --all` and `scripts/cascade_versions.py` and paste both outputs. Under the quoted ruling, move Cascade's `main` to the release's commit, tag it, and land the pointer with `scripts/land.py`: the ruling authorizes all three (ENGINEERING.md §5).
+1. **Moving the pointer.** One branch, `adopt/<version>`, holding the `active_release` line and the release's `ordinary_build` (or only `ordinary_build`, for a build adoption), the release's `status: adopted`, the previous release's `status: superseded` with `superseded_by: <version>`, a `cascade.transition` block (`from`, `to`, `opened`, `deployer`, `commission`, and `open`: each kind of thing still on the old release, e.g. the corpus, pinned workspaces, generated documentation, lessons). `deployer` names the one session or connection that deploys while the move is open; no one else deploys until the block is deleted, unless the Owner changes the field. `commission` is the one engineering commission (`CE-nn`) opened for the move. Every sweep write that needs a commission goes under it, and it is stopped when the block is deleted. Quote the Owner's ruling in the commit message. Run `scripts/foundation.py check --all` and `scripts/cascade_versions.py` and paste both outputs. Under the quoted ruling, move Cascade's `main` to the release's commit, tag it, and land the pointer with `ops_land`: the ruling authorizes all three (ENGINEERING.md §5).
 2. **Deploy** the landed commit with steps 50 52 55 60 67 (and 40/45 if the toolchain is new), then e2e. Confirm with `get_active_foundation` and `lab_status` that the server reports the new release and build as ordinary. **e2e `deps` fixtures:** its known-answer fixtures (`CascadeServer/tests/deps_check.py`) name declarations of the adopted releases. Before this e2e, confirm each fixture's declarations still exist with the same meaning in the new release (`search_theorems`, `inspect_definition`), and rename or replace them if they don't. Step 55 builds the new build's reference index, and `deps` compares it with the probe on every verified build.
 3. **Follow-through.** Prepare each item and report it. Don't adjudicate any of them:
    - **Corpus port.** Do this first, so specialists rarely meet stale files. Build the corpus on the new ordinary build in a workspace named `sweep-<version>-<n>` and compare it with the old build's using the engine. Workspaces receive the composed σ as a synchronization plan, which their investigators apply. If every module compiles and no digest changed, the port is a build change and nothing further is owed. Otherwise sort each module into one of four groups:
@@ -135,9 +120,9 @@ After an adoption, list workspaces with `current_build: false` (`workspace_list`
 
 ## Routine 4: deploying an environment change
 
-1. `ops_deploy_log` and `ops_health`: what is live, whether a deploy or e2e is running, and whether the last one failed.
-2. Select the steps using the table above. Reconcile the deploy log with served state, since a partial failure can leave the checkout and running services at different revisions. If no steps are needed or the selection is uncertain, stop before calling deploy. Omit steps only for an explicitly intended full deployment.
-3. `ops_deploy(commit, steps)`, then `ops_status` until it is done. e2e follows by default. Report the e2e counts. Quote a failure exactly to the lead whose change caused it. Fix-forward is a new change, and you don't roll back yourself.
+1. `ops_deploy_plan(commit)`: what is live, the steps the commit needs in their order, which of them restart services, whether e2e has passed on what is deployed, and why each step is needed. A failed deploy shows as the steps it left undone. No steps means nothing to deploy.
+2. Settle what `decide` names and read `unverified`. With something to decide, pass the steps you settled on.
+3. `ops_deploy(commit, plan=…)`, with the plan's digest, then `ops_status` until it is done. e2e follows by default. Report the e2e counts. Quote a failure exactly to the lead whose change caused it. Fix-forward is a new change, and you don't roll back yourself.
 4. If a call is refused for a missing permission, ask once with `ops_access_request`, give the lead its link for the Owner, and stop. If the Cascade Ops tools are missing altogether, say so and stop.
 
 ## Routine 5: the backup drill
@@ -155,7 +140,7 @@ The weekly scheduled task looks for an open `[toolchain]` issue and does not sea
 Run this when anything looks off, and before and after every migration:
 
 - `lab_status` `registry_status` against `server_status` for every build. Any disagreement goes in the report.
-- The deployed commit against `main` head: commits not yet deployed, and which steps they need.
+- `ops_deploy_plan()`: what `main` has that the server does not, the steps that would bring it there, and installed files that differ from the commit they came from.
 - Cascade branches and tags against the README table and `VERSIONS.json` releases.
 - `foundation.py check --all`.
 

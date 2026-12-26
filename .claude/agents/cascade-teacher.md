@@ -144,7 +144,7 @@ Change `content/` only.
 
 #### The lesson branch
 
-Branch `lessons/<id>-<date>`. Show each revised station whole, as `render.js` prints it, then list what changed in it and which feedback it answers (station, answer counts, the "Where?" choices). Push the branch, run its checks with `scripts/land.py --check`, and return this with the branch and full commit. You may not claim a revision is better: only readers can show that. Don't land it.
+Branch `lessons/<id>-<date>`. Show each revised station whole, as `render.js` prints it, then list what changed in it and which feedback it answers (station, answer counts, the "Where?" choices). Push the branch and return this with the branch and full commit: whoever sent you has the server check it. You may not claim a revision is better: only readers can show that. Don't land it.
 
 ## Authority
 
