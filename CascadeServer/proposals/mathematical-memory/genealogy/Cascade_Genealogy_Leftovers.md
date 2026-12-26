@@ -29272,3 +29272,769 @@ After publishing, the lead went through the session log once more against the pu
 | A good theorem dropped as a technical failure | Rereading the first attempt |
 
 Three of the five were found only because Will asked for this retrospective.
+
+
+---
+
+# Supplement · Debris recovered on a second reading
+
+**Source.** The conversation “Cascade mathematical investigation commission”; second recovery pass, 26 December 2026, after the contribution above was published. Corpus `cf2728b3548a132bab70da8b049ad354642680a2`. New Lean named here is disposable and was not checked against later revisions.
+
+A separate Claude investigator (Sonnet) trawled the cached outputs. Two of its recommendations are carried out in this same publication: the matcher report is now in the Tools notebook, and the short-word theorem’s Lean is in the Hypothesis notebook.
+
+**Correct the held-out section below by the Tools supplement.** Its match counts come from a run whose third pass had been killed. With that pass completed, 89 facts have a library proof and not 34, 2,143 have a match record, and new reuse is still nil.
+
+**Will’s instruction for this collection,** given later in the same conversation: append and never amend; keep every byte already present; prefer preservation to tidiness; keep refutations and the strongest surviving form of each failed relationship; and do not take a namespace or directory as evidence of mathematical parentage.
+
+**Still elsewhere.** The replication study’s full text remains in its own conversation, “Logical replication elimination in Cascade”. CL4 above is a digest.
+
+### Recovery from cached outputs and unembedded files: how to read this
+"Absent" below means a grep of the three notebook copies for distinctive strings or sampled lines found nothing. A paraphrase under other words could escape that test. Nothing here was re-run except the one Lean file marked as verified in this investigation.
+
+### Missing from the notebooks: the first composition-discovery report
+**Status: finite observation (one run per arm, one reader for worth); its Lean files are missing evidence.**
+`/home/claude/inv/prior.txt` (58 KB) holds "Can the discovery of mathematical composition be made mechanical?", dated 25 December 2026, pinned corpus `2867dcac` (last revision before B075). The report is lines 453–585; the tool calls around it include the image-detector source. Its headline numbers (178,192; 36.5%/46.7%; rank 129) grep zero in all three notebooks. Tools T1–T12 condense the *later* assessment, which says it replaces this recommendation. **Recommend appending `prior.txt` verbatim.** Who: five investigators (A, B, D, E on Sonnet, C on Opus) under a Claude lead.
+
+- **Matcher.** Conclusion-to-premise composition gave 178,192 type-correct composites (363 s; whole run 1,072 s, 4.6 GB); 84% of 179,458 records only filled a data argument. Recall on 565 existing cross-development feeds: Lean 36.5%, static 46.7%; top-20 31.5% / 37.7%. Existing proofs use 0.24% of proof-premise composites; random cross-development pairs compose 1.8% of the time anyway. Iteration: 12–14 new composites per composite, no saturation by round 3.
+- **Best 200, read by C:** 116 trivial, 68 modest, 12 vacuous or mis-stated, 4 possibly worth stating, 2 defended.
+- **Out of sample on B075/B074:** 138 new theorems; 114 use a newly introduced definition or structure. Of 45 lemma feeds, 4 join old results across developments (frozen index ranks 1, 12, 12, 12; all use `Org.acyclic_of_wellFormed`). Of 37 feeds involving a new result, 18 found once it existed, 16 in the top five. So it can find reuse, not propose the theorem.
+- **B075 proof compression:** a 619-line `VisitedRecords` construction became a 66-line `UnrecordedBearers` corollary, resting on 1,099 shared lines. Reuse, not a net saving from one case.
+- **Blind arms:** ordinary tools (about 45 calls) independently proved B075's forgetting-word criterion; the matcher arm (17 calls) showed no single test run identifies a repair-and-install configuration, and said the matcher played no part. Linking `Config` to the test `Model` needs a new structure.
+- **Traps that generalize:** rank 99 looked like a one-step test for all futures, but its leftover premise holds only with no operations; ranks 163, 168, 200 have contradictory hypotheses (e.g. `Finite ℕ`); `C.two_readings` has three indispensable, jointly contradictory hypotheses; `A.viaBoth` chains two developments for a statement with a direct proof needing neither. Requiring "both sides needed" therefore passes padded and contradictory composites. Best single filter: does Q hold without P? Four cheap tests caught only 15 of 108 trivial/vacuous composites.
+- **Rank 129 (proposed theorem, Lean file lost):** if present readings determine next readings, what an adaptive inquiry settles at stage n is settled by reading everything now; C supplied the premise for deterministic dynamics (`predict`). Novelty unchecked.
+- **Skew:** one predicate, `Form.Pres.Completes`, produced 60% of static matches (E's note, in the cached chat copy).
+- **What matching cannot do:** invent the concept (`Organizational`, then `exists_org_agree`); build the structure carrying one theory's theorems to another's objects; choose the instantiation (gluing at a hull rather than the set).
+- **Uncharacterised-image origin:** 158 structure-to-structure maps, 62 used in five or more statements with no image theorem; `Cascade.Org.atoms` third (64 statements), near `CellGen.Spec.org` 101, `Input.toA` 94, `Table.toInterp` 60, `Pres.top` 53. Designed after seeing B075 (hindsight), and the criterion was tightened once. The notebooks have the later top-12 pilot; this first ranking's table (`gap2.out`) is lost.
+
+### Repeated proof steps: a local-`have` census whose output is nowhere else
+**Status: finite observation; the generating script is lost.** Cached file `…/tool-results/bq3iuqtff.txt` (45 KB). It matched 815 of 820 source `have`s to elaborated terms and grouped local steps: 79 groups with the same statement, 82 up to corpus constants, 64 same shape (step kinds counted: `have` 811, `obtain` 620, `rintro` 433, `rcases` 192, `induction` 159). Module population not recorded. Many `obtain`/theorem pairs are merely citations of that theorem, so they are not duplicates. These have no named theorem among their members and I spot-checked their source lines:
+
+| Sites (CascadeMemory, cf2728b) | Repeated step |
+|---|---|
+| `Reorganization/Refinement/Directional:200`, `AtomCorrespondence:58` | under `KeepsChildrenSet`, a child maps to a child (same proof skeleton) |
+| `Inquiry/Issues/ResidualPairs:32`, `RestrictionFutures/RestrictionFutures:247` | an obstruction of `partIssue q` is `{x,y}` with `q x ≠ q y` |
+| `Inquiry/DisturbingTests/PointwiseCourses:38,108`, `PresentQuestions:375,426` | unpack `M.Pointwise D` to one separating test per start |
+| `Withdrawal/Ledgers/EntryLedgers:284-285, 334-335` | the two probe-membership `have`s in `fut_question_iff` and `fut_withdraw_question_iff` |
+| `Organization/Supplier/ModesNotFromAtoms:28,53` | membership in the flat organization's root |
+| `Organization/Supplier/Realization:537,606` | child relation of the blob organization |
+| `Dynamics/Bisimulation/CoarsestStableRefinement:170,194,229` | the two-sided step-matching fact for `split` |
+
+### A recurring contrapositive with no name
+**Status: finite observation.** A cached grep (`bc4ylot1k.txt`) shows `FinHigraph.partitioned_false_of_sub_nil` used in about twenty places, many as `have : H.sub x ≠ [] := fun e => by simp [H.partitioned_false_of_sub_nil e] at hp` (e.g. `Reference/Placement/BearerBlobsWellFormed:178,200`, `Correspondence/Harel/LegalConfigurations:281`, `Reorganization/Refinement/MergedComponents:46`). No `sub_ne_nil…` theorem exists in the current tree (grep). A small missing lemma, not a discovery.
+
+### Two private short-word lemmas in different developments are one argument
+**Status: Lean verified in this investigation (generic lemma and the merging case); the second case is a paper deduction.** `exists_short_pairDone` (`Inquiry/DisturbingTests/PresentQuestions.lean:307`, private) and `ResetWords.exists_short_merging` (`State/Observation/ForgettingWords.lean:46`, private) each rerun "take a shortest word; the visited pairs are distinct". `ForgettingWords` imports `PresentQuestions`, but cannot call a private lemma. The notebooks list their internal steps only as raw instrument rows; I found no sentence joining them.
+
+```lean
+theorem exists_short_word {S A} [Finite S] (act : S → A → S) (s : S) (P : S → Prop)
+    (h : ∃ w : List A, P (w.foldl act s)) :
+    ∃ w : List A, w.length < Nat.card S ∧ P (w.foldl act s)
+```
+Applied to `S × S` with the diagonal as target it gives merging with length `< |S|²` (the corpus states `≤`). Elaborated with `lr`; axioms `propext`, `Classical.choice`, `Quot.sound`; scratch at `/tmp/debris/Short.lean`. For `PairDone`, take states `Option (F × F)` with `none` an absorbing "readings have differed" state; `< |F|² + 1` is exactly the corpus bound `≤ F.encard²`. That encoding is not checked. Whether Mathlib already states the generic lemma was not searched.
+
+### Definitions of "same future": a locator
+**Status: finite observation (name and body grep of the current tree; not exhaustive).**
+- `Withdrawal/Ledgers/EntryLedgers.lean:36` `Fut` (all words over Ω); `…/EntryLedgerDepth.lean:68` `FutUpTo` (bounded length).
+- `Organization/Occupancy/OperationClasses.lean:43` `Fut`, defined *through* `EntryLedger.Fut`.
+- `Dynamics/FutureEquivalence/Recurrence.lean:37` `FutEq` (autonomous iterates), bridged to `Fut` at `BoundedTests.lean:36`.
+- `Dynamics/Courses/Excursions.lean:205` `FutC` (relational transition system).
+- `Correspondence/Presentations/Transfer.lean:37` `FutR` (translated words and questions).
+- `Withdrawal/Core.lean:120` `SameFuture` (all restrictions `E` of a stock).
+- `Observation/Retention/PartialOperations.lean:34` `AgreeWhereDefined` (partial operations; agreement only where both run).
+- `Inquiry/DisturbingTests/AbsorbingTests.lean:32` `Alike`; `PresentQuestions.lean:280` `PairDone` (private; conditional on equal readings).
+The mathematical differences that matter: total vs partial vs relational action, and whether the word set depends on what was read. A theory meant to cover them has `AgreeWhereDefined` and `FutC` as the awkward cases (speculation).
+
+### Held-out instrument run (M2): data not embedded
+**Status: finite observation; unread by any reader I can identify beyond the assessment's summary.** `/home/claude/inv/M2` (28 MB) is the M instrument on 250 modules: 8,351 constants, 5,160 raw facts, 8,086 named statements, 3,018 ranked facts in `facts.jsonl` (2,645 `have`, 326 `obtain`, 46 beta, 1 `let`; 232 in the 18 held-out modules). Mining 87 s; a matching shard about 258 s at 5.4 GB.
+- 297 of 3,018 steps (about 10%) close by automation alone, 254 by `intros; simp_all`.
+- 34 have a "library proof"; the ones I looked at are mostly spurious (`Erased.nonempty_iff`, `Exists.intro`). Do not count them as reuse misses.
+- 185 share a statement elsewhere. I grouped 77 non-trivial repeats, 33 across namespaces; the ones I opened were largely **citations** of a named theorem (`mentionSome_graph`; `Supply.missing_not_union`, already documented in the docstring of `MissingA3.missing_not_union_as_pooled`; `wfC_work_le`). "Same statement elsewhere" needs a citation filter before it means duplication.
+- 37 facts match an instance of another fact. Unread leads: `JoinDependency.extends_to_join:172` and `realized_of_univ:258` against `FiniteLocalSets.exists_agree`; `Histories.Edits.Correct.fam_h_reference:559`, `fam_h_rederive:569` against `fam_h_keep`; `Balance.Meter.coarse_leave:42` against `field_subset_Icc_of_rate_lt_one`.
+- Top of the ranking, unread: `fixed_of_linked`, `agreeWhereDefined_union_of_commute`, `one_stage_tfae`, `standing_of_edit` (held out), `StarCharging.exists_iff_hall`, `iInter_fields_const_of_one_notMem_closure`, `circuit_iff_induced_cycle`, `exists_minimal_atom_le_iff`.
+
+**Regeneration:** yes, given a compiled corpus. `gen.py`, `mk.py`, `groups.py`, `src.py` are identical to the embedded `M/tool` copies and `rank.py` differs in two lines. The one thing not derivable from the notebooks is the module choice, `M2/mods.txt` (12 KB): preserve it. `match*.jsonl` cover only the restricted matching pass (`go.log` ends "Terminated").
+
+### Consolidation family counts
+**Status: finite observation.** From a cached `existing` call (index revision `f0d00339`; absent from notebooks): 56,485 declarations (34,808 written) in 2,595 units, 410 families. Not yet consolidated: `definitional_copy` 108 (46 in foundation), `equivalence_proof` 56 (47), `special_case` 31 (9), `same_after_unfolding` 15 (5), `relabelled_type` 12 (6), `duplicate_statement_reordered` 9 (6), `definitional_copy_loose` 5, and 1–2 each of three further classes. The index's own limit: every lead class is "something to read, never a finding". The call listed no family members; re-run `existing` or read `CascadeMemory/consolidation/index/families.*.json`.
+
+### Other unembedded files under /home/claude/inv
+| Files | What they are | Regenerable? |
+|---|---|---|
+| `M/tool/match0-2.jsonl` | per-step retrieval: nearest theorems, automation, library hits | yes, `run_all.sh` |
+| `M/tool/named.jsonl`, `raw.jsonl`, `FactMiner.{c,olean,ilean}`, `.so` | extraction outputs and builds | yes (`raw.jsonl` is partly embedded) |
+| `I6/mtool/{named,raw}.jsonl` | instrument run on the I6 occupancy and state files (109 named, 261 raw) | yes |
+| `I6/ovl*`, `C2/lib`, `I4/lib`, `V/lib`, `out/` | compiled `.olean` overlays and corpus subset (114 MB) | yes, `build.py` and `lr` |
+| `V/*.lean` | lead's rebuild copies; diff empty against the I4/C2 originals | nothing lost |
+| `prov.log` | runtime provisioning: foundation 1.0.1, manifest `385de380…`, Mathlib `fc4f59e5…`, Lean 4.36.0; N proofs not kernel re-checked | environment record |
+| `build.log`, `build2.log`, `go.sh`, `next.sh`, `sample.pat`, `lp.txt`, `lr` | build drivers, held-out module regex, search path | `sample.pat` is the one worth keeping |
+| `tmp/enum` | binary of the embedded `enum.c` | yes |
+
+No obstruction turned up in cached failed Lean output: the one striking case (`decide` refuting a triangle incidence at `I2.lean:80`) was an intermediate encoding, and the final `I2.lean` is embedded.
+
+### Source inventory: large cached files
+`T` = `/root/.claude/projects/-home-claude/9210068c-…/tool-results/`.
+
+| File | Content |
+|---|---|
+| T `b09xnpzpe`, `bp2173svq` | the commission; commission plus `prior.txt` |
+| T `bq3iuqtff` | repeated-step census (above) |
+| T `bc4ylot1k`, `bwx86axjx`, `b8cbk48wc` | reuse greps: nine lemma patterns; commutation/iterate/Mathlib; `Fut`/`runOps`/`spec` |
+| T `bwkox56vu` | `ReadingVerdicts` hemispaces source plus index hits |
+| T `b1y8mviuh`, `b5yrda9t9`, `bzullz61d` | entry-ledger source; restrictions/additions; I4 scratch |
+| T `b2b6fb66b`, `bt656b18w`, `byc623gqq`, `bhgkt33s4`, `bui3qqs39` | `LosingLinks`, `Supplier/Readings`, unknown-organization readings, `Realization`, `Supplier`/`Resolution` sources |
+| T `b2vjvgkad`, `boqyur7vt`, `bb1r6k04j`, `bo6oo76yf` | `Inquiry.Resolution`; `CommonHistory` and mention-some; `SamePresent`; operation monoids |
+| T `bhl5j2tbw`, `bmkbtynzw`, `b97q9vsj0`, `bc66s10bf` | records retention; retention/designation listing; response profiles and replaceability; capacitated covers and path readings |
+| T `b6g6tdvu4`, `bfizf0l3i`, `bt9jf74zu`, `bbjb63pzn` | I1, I2, I3, I5 reports or scratch (embedded) |
+| T `bsnm22pux`, `bsyqw7b1f`, `b8qlg57wq` | arm findings A1/A2/A4; C2 critique files; `LosingLinks` with imports |
+| `/tmp/claude-tool-results/…/…existing…` (125 KB) | consolidation index metadata |
+| same, `toolu_01VD2…json` | Lab elaboration of a scratch probe over 40 modules (347 s; probe failed on a bad identifier, the modules passed) |
+| same, `toolu_01VRH…`, `read_conversation-uvbk…` | earlier chat: the first and the successor composition investigations |
+| `tasks/*.output` (25) | short Lean diagnostics, axiom lists, timeouts |
+
+### Evidently existed, not recoverable from this machine
+- `/home/claude/w/` of the first investigation: matcher engine and report, top-200 and reading scores, both blind arms' `Results.lean` (the run listed 27 and 17 theorems), challenge and adversarial Lean, checklist, `gap2.out`, static-matching benchmark.
+- `Composition_Discovery_Assessment.md` and `…Evidence.tar.gz`, and the later `Mathematical_Composition_Evidence.tar.gz`: all were sent to Will as chat attachments, so **Will may still be able to download them** from that chat (not checked).
+- The Lab-only drivers `RunT.lean`, `RunU.lean` (already noted in the Tools archive).
+- This investigation's investigator transcripts, their Lab search results, and the script behind the repeated-step census.
+
+## The repeated-step census, as printed
+
+The script that produced it is lost. This output is the only copy.
+
+~~~~text
+35:        if m.group(1) in('have','haveI','suffices','replace') and not re.match(r"[^\W\d]",nm): nm='this'
+source haves 820 recovered 815
+Counter({False: 5})
+('CascadeMemory.Inquiry.DisturbingTests.BoundedDisturbance', ('haveI', 'this', 358, 1))
+('CascadeMemory.Histories.JointReturns.CommonHistory', ('have', 'this', 231, 1))
+('CascadeMemory.Organization.Supplier.Modes', ('have', 'this', 245, 1))
+('CascadeMemory.Organization.Supplier.Modes', ('have', "hr'", 402, 2))
+('CascadeMemory.Organization.Supplier.Modes', ('have', 'this', 412, 1))
+Counter({'have': 811, 'obtain': 620, 'rintro': 433, 'rcases': 192, 'induction': 159, 'suffices': 7, 'replace': 1, 'haveI': 1})
+===== same statement 79
+-- mods 1 size 158 n 2 pskels 2
+     obtain Organization.Supplier.Modes.exists_asks#1 | Organization.Supplier.Modes 508
+     theorem Organization.Supplier.Modes.exists_twins | Organization.Supplier.Modes 431
+        ∀ {I : Type} [inst : Preorder I] [inst_1 : OrderTop I]   {r : List (I × (Reference.Key × ℕ) × Bool)} {i : I} {k : Reference.Key} {b : ℕ},   (∀ (v : Bool), ¬Organization.Supplier.Modes.ConflictInModes ((i, (k, b), v) :: r)) →     ∀ (N : ℕ) (S : List (I × Refere
+-- mods 1 size 131 n 2 pskels 2
+     obtain Reorganization.Refinement.furnace_only_E1_fails#5 | Reorganization.Refinement.Directional 374
+     theorem Reorganization.Refinement.refines_not_member | Reorganization.Refinement.Directional 111
+        Reorganization.Refinement.Refines O1 O2π (keepBlobs 2 6) ∧   Reorganization.Refinement.OldBearer O1 0 ∧     O1.H.OrdMeans O1.μ ⟨1, ⋯⟩ (FinHigraph.Value.atom 0) ∧       ¬O2π.H.OrdMeans O2π.μ ⟨keepBlobs 2 6 1, ⋯⟩             (FinHigraph.Value.atom 0) ∧         ¬
+-- mods 1 size 107 n 2 pskels 2
+     obtain Inquiry.DisturbingTests.BoundedDisturbance.Tree.locallyCertified_of_answers#0 | Inquiry.DisturbingTests.BoundedDisturbance 131
+     theorem Inquiry.DisturbingTests.BoundedDisturbance.Tree.certificate_path | Inquiry.DisturbingTests.BoundedDisturbance 116
+        ∀ {Θ : Type x} {D : Type u} {Ω : Type v} {Ans : Type w} {r : Θ → D → Ω} {F : Set Θ} {q : Θ → Ans}   {A : Set D} {T : Inquiry.DisturbingTests.BoundedDisturbance.Tree D Ω Ans},   Inquiry.DisturbingTests.BoundedDisturbance.Tree.UsesOnly A T →     Inquiry.Disturbi
+-- mods 1 size 102 n 4 pskels 2
+     obtain Organization.Supplier.Realization.Blob.disjoint_strict#4 | Organization.Supplier.Realization 559
+     theorem Organization.Supplier.Realization.Blob.plus_wrap | Organization.Supplier.Realization 549
+        ∀ {M L R : ℕ} (A : Reference.Atoms) (c₁ c₂ : ℕ → ℕ → ℕ)   (a : Organization.Supplier.Realization.Blob M L R) (b : Fin R),   (Organization.Supplier.Realization.Blob.org M L R A c₁ c₂).H.SubPlus       ((Organization.Supplier.Realization.Blob.ox A c₁ c₂)         
+-- mods 2 size 86 n 2 pskels 1
+     have Reorganization.Refinement.member_back#1 | Reorganization.Refinement.Directional 200
+     have Reorganization.Refinement.memberCorrespondence_iff_atomic#0 | Reorganization.Refinement.AtomCorrespondence 58
+        ∀ {O O' : Org} {g : ℕ → ℕ} {hr : ∀ X < O.n, g X < O'.n},   Reorganization.Refinement.KeepsChildrenSet O O' g hr →     ∀ (X : Fin O.n),       ¬O.H.sub X = [] →         ∀ Z ∈ O.H.sub X,           Reorganization.Refinement.gF g hr Z ∈             O'.H.sub (Reorga
+-- mods 1 size 85 n 2 pskels 2
+     obtain Inquiry.DisturbingTests.BoundedDisturbance.Gentle.const_of_tree#0 | Inquiry.DisturbingTests.BoundedDisturbance 314
+     theorem Inquiry.DisturbingTests.BoundedDisturbance.Gentle.collapse_interval | Inquiry.DisturbingTests.BoundedDisturbance 279
+        ∀ {Ans : Type u_1} {T : Inquiry.DisturbingTests.BoundedDisturbance.Tree ℝ ℝ Ans},   Inquiry.DisturbingTests.BoundedDisturbance.Tree.UsesOnly       Inquiry.DisturbingTests.BoundedDisturbance.Gentle.gentle T →     ∃ m,       0 < m ∧         m ≤ 1 ∧           ∀ θ
+-- mods 1 size 83 n 3 pskels 1
+     have Organization.Supplier.Realization.Blob.star#3 | Organization.Supplier.Realization 606
+     have Organization.Supplier.Realization.Blob.acyclic#2 | Organization.Supplier.Realization 537
+        ∀ {M L R : ℕ} (A : Reference.Atoms) (c₁ c₂ : ℕ → ℕ → ℕ)   (x y : Organization.Supplier.Realization.Blob M L R),   (Organization.Supplier.Realization.Blob.ox A c₁ c₂) y ∈       (Organization.Supplier.Realization.Blob.org M L R A c₁ c₂).H.sub         ((Organizat
+-- mods 1 size 79 n 5 pskels 1
+     obtain Dynamics.Bisimulation.split_mono#1 | Dynamics.Bisimulation.CoarsestStableRefinement 229
+     obtain Dynamics.Bisimulation.split_iff_blocks#0 | Dynamics.Bisimulation.CoarsestStableRefinement 194
+     obtain Dynamics.Bisimulation.split._proof_1#1 | Dynamics.Bisimulation.CoarsestStableRefinement 170
+        ∀ {S : Type u} {L : Type v} (T : Dynamics.Bisimulation.LTS S L) {r : Setoid S} ⦃x y : S⦄,   (∀ (a : L),       (∀ (x' : S), T.step a x x' → ∃ y', T.step a y y' ∧ r x' y') ∧         ∀ (y' : S), T.step a y y' → ∃ x', T.step a x x' ∧ r x' y') →     ∀ (a : L) (x' :
+-- mods 1 size 78 n 5 pskels 1
+     obtain Dynamics.Bisimulation.split_mono#2 | Dynamics.Bisimulation.CoarsestStableRefinement 229
+     obtain Dynamics.Bisimulation.split_iff_blocks#1 | Dynamics.Bisimulation.CoarsestStableRefinement 194
+     obtain Dynamics.Bisimulation.split._proof_1#0 | Dynamics.Bisimulation.CoarsestStableRefinement 170
+        ∀ {S : Type u} {L : Type v} (T : Dynamics.Bisimulation.LTS S L) {r : Setoid S} ⦃x y : S⦄,   (∀ (a : L),       (∀ (x' : S), T.step a x x' → ∃ y', T.step a y y' ∧ r x' y') ∧         ∀ (y' : S), T.step a y y' → ∃ x', T.step a x x' ∧ r x' y') →     ∀ (a : L) (y' :
+-- mods 1 size 75 n 2 pskels 1
+     have Withdrawal.Ledgers.EntryLedger.fut_withdraw_question_iff#0 | Withdrawal.Ledgers.EntryLedgers 334
+     have Withdrawal.Ledgers.EntryLedger.fut_question_iff#0 | Withdrawal.Ledgers.EntryLedgers 284
+        ∀ {P : Type u_1} {D : Type u_2} [inst : DecidableEq P] [inst_1 : DecidableEq D]   (S S' : Withdrawal.Ledgers.EntryLedger.State P D) (d : D)   (e : Withdrawal.Ledgers.EntryLedger.Entry P D),   e ∈       Withdrawal.Ledgers.EntryLedger.runOps Withdrawal.Ledgers.E
+-- mods 1 size 75 n 2 pskels 1
+     have Withdrawal.Ledgers.EntryLedger.fut_withdraw_question_iff#1 | Withdrawal.Ledgers.EntryLedgers 335
+     have Withdrawal.Ledgers.EntryLedger.fut_question_iff#1 | Withdrawal.Ledgers.EntryLedgers 285
+        ∀ {P : Type u_1} {D : Type u_2} [inst : DecidableEq P] [inst_1 : DecidableEq D]   (S S' : Withdrawal.Ledgers.EntryLedger.State P D) (d : D)   (e : Withdrawal.Ledgers.EntryLedger.Entry P D),   e ∈       Withdrawal.Ledgers.EntryLedger.runOps Withdrawal.Ledgers.E
+-- mods 1 size 72 n 3 pskels 1
+     have Organization.Supplier.ModesNotFromAtoms.flat_reaches#0 | Organization.Supplier.ModesNotFromAtoms 28
+     have Organization.Supplier.ModesNotFromAtoms.flat_holds#1 | Organization.Supplier.ModesNotFromAtoms 53
+        ∀ {n : ℕ} {μ : Fin (n + 1) → List ℕ} {E : List (Fin (n + 1) × Fin (n + 1))} (b : ℕ)   (hX : 0 < (Organization.Supplier.ModesNotFromAtoms.flat (n + 1) μ E).n),   b ∈ (Organization.Supplier.ModesNotFromAtoms.flat (n + 1) μ E).μ ⟨0, hX⟩ → b ∈ μ 0
+-- mods 2 size 70 n 2 pskels 2
+     obtain Organization.CellScope.Listing.cellScopeC_listed_of_listed#1 | Organization.CellScope.CallLocality 342
+     theorem Organization.CellGen.Spec.cellScope_listed | CellScope 328
+        ∀ (S : Organization.CellGen.Spec) {I : Input} {q : Question},   S.cellScope I q = Organization.CellGen.CellScope.listed →     (∀ b ∈ I.toA.candBearers, b ∈ S.bs) ∧       ∀ k ∈ Reference.relevantKeys I.toA q, k.whole < S.classBlobBound
+-- mods 2 size 70 n 3 pskels 2
+     obtain Organization.CellScope.Listing.cellScopeC_listed_sound#0 | Organization.CellScope.CallLocality 336
+     obtain Organization.CellScope.Listing.reachListed_of_cellScopeC#0 | Organization.CellScope.ReachedDescriptions 48
+     theorem Organization.CellScope.Listing.cellScopeC_listed | Organization.CellScope.CallLocality 309
+        ∀ (S : Organization.CellGen.Spec) {I : Input} {q : Question},   Organization.CellScope.Listing.cellScopeC S I q = Organization.CellGen.CellScope.listed →     (∀ b ∈ I.toA.candBearers, b ∈ S.bs) ∧       ∀ k ∈ Organization.CellScope.Listing.relevantKeysC I.toA q
+-- mods 1 size 66 n 2 pskels 2
+     obtain Inquiry.DisturbingTests.BoundedDisturbance.Gentle.U_identify_in_limit#0 | Inquiry.DisturbingTests.BoundedDisturbance 462
+     theorem Inquiry.DisturbingTests.BoundedDisturbance.Gentle.identify_in_limit | Inquiry.DisturbingTests.BoundedDisturbance 453
+        ∀ {θ : ℝ},   θ ∈ Inquiry.DisturbingTests.BoundedDisturbance.Gentle.admitted →     ∃ N,       ∀ n ≥ N,         Inquiry.DisturbingTests.BoundedDisturbance.Gentle.decode (1 / (↑n + 1))             (Inquiry.DisturbingTests.BoundedDisturbance.Gentle.V θ (1 / (↑n + 
+-- mods 1 size 65 n 17 pskels 1
+     obtain Organization.Supplier.Realization.Blob.lt_of_mem_mu#0 | Organization.Supplier.Realization 521
+     obtain Organization.Supplier.Realization.Blob.wellFormed#0 | Organization.Supplier.Realization 578
+     obtain Organization.Supplier.Realization.Blob.disjoint_strict#0 | Organization.Supplier.Realization 559
+     obtain Organization.Supplier.Realization.Blob.reach_port#3 | Organization.Supplier.Realization 486
+        ∀ {M L R : ℕ} (A : Reference.Atoms) (c₁ c₂ : ℕ → ℕ → ℕ)   {y : Fin (Organization.Supplier.Realization.Blob.org M L R A c₁ c₂).n},   ∃ a, (Organization.Supplier.Realization.Blob.ox A c₁ c₂) a = y
+-- mods 1 size 65 n 5 pskels 1
+     obtain Organization.Supplier.Realization.componentsDisjoint_atoms#1 | Organization.Supplier.Realization 175
+     obtain Organization.Supplier.Realization.organizational_atoms#6 | Organization.Supplier.Realization 101
+        ∀ {O : Org} (X c₁ : ℕ) (hX : X < O.n),   ∀ y₁ ∈ O.H.component ⟨X, hX⟩ c₁, y₁ ∈ O.H.sub ⟨X, hX⟩ ∧ O.H.comp ⟨X, hX⟩ y₁ = c₁
+-- mods 1 size 63 n 2 pskels 2
+     obtain Inquiry.DisturbingTests.AdaptivePlans.Modes.not_fixed#0 | Inquiry.DisturbingTests.DecisionCounts 420
+     theorem Inquiry.DisturbingTests.AdaptivePlans.Modes.collapse | Inquiry.DisturbingTests.DecisionCounts 402
+        ∀ (n : ℕ) [NeZero n] (destroy : Bool)   (w : List (Inquiry.DisturbingTests.AdaptivePlans.Modes.Test n)),   ∃ i,     (Inquiry.DisturbingTests.AdaptivePlans.Modes.inst n destroy).run         (Inquiry.DisturbingTests.AdaptivePlans.preset w) (i, true) =       (Inq
+-- mods 2 size 62 n 2 pskels 1
+     obtain Inquiry.Issues.ResidualPairs.obstruction_in_cell_iff_confused#0 | Inquiry.Issues.ResidualPairs 32
+     obtain Inquiry.RestrictionFutures.Obs_partIssue_eq_image#0 | Inquiry.RestrictionFutures.RestrictionFutures 247
+        ∀ {M A : Type} [Nonempty A] (q : M → A) (S : Set M),   Inquiry.Issues.MentionSome.IsObstruction (Inquiry.Resolution.partIssue q) S →     ∃ x y, q x ≠ q y ∧ S = {x, y}
+-- mods 2 size 60 n 4 pskels 1
+     obtain Inquiry.DisturbingTests.AdaptivePlans.Model.fixed_of_pointwise_iff_greatest#14 | Inquiry.DisturbingTests.PointwiseCourses 108
+     obtain Inquiry.DisturbingTests.AdaptivePlans.Model.fixed_of_pointwise_of_read_effect#3 | Inquiry.DisturbingTests.PointwiseCourses 38
+     obtain Inquiry.DisturbingTests.AdaptivePlans.Model.exists_lost_of_not_fixed#0 | Inquiry.DisturbingTests.PresentQuestions 375
+     obtain Inquiry.DisturbingTests.AdaptivePlans.Model.fixed_iff_pointwise_of_injective#1 | Inquiry.DisturbingTests.PresentQuestions 426
+        ∀ {X E Y : Type} (M : Inquiry.DisturbingTests.AdaptivePlans.Model X E Y)   (D : Inquiry.DisturbingTests.AdaptivePlans.Pairs X),   M.Pointwise D → ∀ (x : X), ∃ t, ∀ (x' : X), D x x' → M.run t x ≠ M.run t x'
+-- mods 1 size 59 n 2 pskels 2
+     obtain Support.Comparisons.fam_bits#0 | Support.Comparisons.Menus 361
+     theorem Support.Comparisons.shape | Support.Comparisons.Menus 354
+        ∀ (K : Support.Comparisons.F3), K = ∅ ∨ (∃ i, K = {i}) ∨ ∃ P ⊆ K, Finset.card P = 2
+-- mods 1 size 58 n 2 pskels 2
+     obtain Inquiry.DisturbingTests.AdaptivePlans.Model.hereditary_iff#0 | Inquiry.DisturbingTests.AdaptivePlans 143
+     theorem Inquiry.DisturbingTests.AdaptivePlans.Model.last_choice | Inquiry.DisturbingTests.AdaptivePlans 126
+        ∀ {X : Type u_1} {E : Type u_2} {Y : Type u_3}   (M : Inquiry.DisturbingTests.AdaptivePlans.Model X E Y)   (C : Inquiry.DisturbingTests.AdaptivePlans.Pairs X),   M.adaptive C → ¬M.fixed C → ∃ C_1, M.Reached C C_1 ∧ M.fork C_1
+-- mods 1 size 58 n 2 pskels 2
+     obtain Inquiry.DisturbingTests.AdaptivePlans.Model.fixed_iff_pointwise_of_injective#0 | Inquiry.DisturbingTests.PresentQuestions 426
+     theorem Inquiry.DisturbingTests.AdaptivePlans.Model.exists_greatest_of_injective | Inquiry.DisturbingTests.PresentQuestions 411
+        ∀ {X E Y : Type} {M : Inquiry.DisturbingTests.AdaptivePlans.Model X E Y} [Finite X],   (∀ (e : E), Function.Injective (M.effect e)) →     ∃ w,       ∀ (t : Inquiry.DisturbingTests.AdaptivePlans.Tree E Y),         M.Refines (fun x => True) (Inquiry.DisturbingTe
+-- mods 1 size 57 n 2 pskels 2
+     obtain Histories.JointReturns.CommonHistory.Circuit.short_records#34 | Histories.JointReturns.CommonHistory 484
+     theorem Histories.JointReturns.CommonHistory.Circuit.linked | Histories.JointReturns.CommonHistory 74
+        ∀ {L : Type} {ι : Type u_1} {A : ι → L → Prop} {n : ℕ} {c : ZMod n → L},   Histories.JointReturns.CommonHistory.Circuit A n c →     ∀ (t : ZMod n), ∃ i, A i (c t) ∧ A i (c (t + 1))
+-- mods 1 size 57 n 2 pskels 2
+     have _private.CascadeMemory.Inquiry.DisturbingTests.PresentQuestions.0.Inquiry.DisturbingTests.AdaptivePlans.Model.presentCell_asks_subset#0 | Inquiry.DisturbingTests.PresentQuestions 179
+     theorem Inquiry.DisturbingTests.AdaptivePlans.Model.run_eq_of_run_asks | Inquiry.DisturbingTests.PresentQuestions 135
+        ∀ {X E Y : Type} {M : Inquiry.DisturbingTests.AdaptivePlans.Model X E Y}   (t : Inquiry.DisturbingTests.AdaptivePlans.Tree E Y) (x x' : X),   M.run (Inquiry.DisturbingTests.AdaptivePlans.preset (M.asks t x)) x' =       M.run (Inquiry.DisturbingTests.AdaptivePl
+-- mods 1 size 55 n 3 pskels 2
+     obtain Dynamics.Runs.potential_mono_traj#1 | Dynamics.Runs.Returns 167
+     obtain Dynamics.Runs.no_return_of_strict#1 | Dynamics.Runs.Returns 181
+     theorem Dynamics.Runs.Trajectory.lawful | Dynamics.Runs.Returns 119
+        ∀ {X L : Type} {S : Dynamics.Bisimulation.LTS X L} (T : Dynamics.Runs.Trajectory S)   (n : ℕ), ∃ a, S.step a (T.at_ n) (T.at_ (n + 1))
+-- mods 1 size 55 n 2 pskels 2
+     obtain Organization.Supplier.Realization.Blob.reach_port#5 | Organization.Supplier.Realization 486
+     theorem Organization.Supplier.Realization.Blob.exists_lvl | Organization.Supplier.Realization 468
+        ∀ {M L R : ℕ} (X : Fin M) {ℓ : ℕ}, ℓ ≤ L → ∃ x, x.lvl = some (X, ℓ)
+-- mods 2 size 54 n 2 pskels 2
+     obtain Language.sat_mono_of_reads._f#1 | Language.Polarity.TupleOrientation 38
+     theorem Language.evalList_congr | Language.Polarity 75
+        ∀ {σ : Language.Signature} {E : Type} {B : Language.Interp σ E}   (x : Language.Interp σ E),   x.const = B.const →     ∀ (ts : List Language.Term) (ρ : Language.Assign E),       Language.Term.evalList x ρ ts = Language.Term.evalList B ρ ts
+===== same up to corpus constants 82
+-- mods 1 size 158 n 2 pskels 2
+     obtain Organization.Supplier.Modes.exists_asks#1 | Organization.Supplier.Modes 508
+     theorem Organization.Supplier.Modes.exists_twins | Organization.Supplier.Modes 431
+        ∀ {I : Type} [inst : Preorder I] [inst_1 : OrderTop I]   {r : List (I × (Reference.Key × ℕ) × Bool)} {i : I} {k : Reference.Key} {b : ℕ},   (∀ (v : Bool), ¬Organization.Supplier.Modes.ConflictInModes ((i, (k, b), v) :: r)) →     ∀ (N : ℕ) (S : List (I × Refere
+-- mods 1 size 131 n 2 pskels 2
+     obtain Reorganization.Refinement.furnace_only_E1_fails#5 | Reorganization.Refinement.Directional 374
+     theorem Reorganization.Refinement.refines_not_member | Reorganization.Refinement.Directional 111
+        Reorganization.Refinement.Refines O1 O2π (keepBlobs 2 6) ∧   Reorganization.Refinement.OldBearer O1 0 ∧     O1.H.OrdMeans O1.μ ⟨1, ⋯⟩ (FinHigraph.Value.atom 0) ∧       ¬O2π.H.OrdMeans O2π.μ ⟨keepBlobs 2 6 1, ⋯⟩             (FinHigraph.Value.atom 0) ∧         ¬
+-- mods 1 size 107 n 2 pskels 2
+     obtain Inquiry.DisturbingTests.BoundedDisturbance.Tree.locallyCertified_of_answers#0 | Inquiry.DisturbingTests.BoundedDisturbance 131
+     theorem Inquiry.DisturbingTests.BoundedDisturbance.Tree.certificate_path | Inquiry.DisturbingTests.BoundedDisturbance 116
+        ∀ {Θ : Type x} {D : Type u} {Ω : Type v} {Ans : Type w} {r : Θ → D → Ω} {F : Set Θ} {q : Θ → Ans}   {A : Set D} {T : Inquiry.DisturbingTests.BoundedDisturbance.Tree D Ω Ans},   Inquiry.DisturbingTests.BoundedDisturbance.Tree.UsesOnly A T →     Inquiry.Disturbi
+-- mods 1 size 102 n 4 pskels 2
+     obtain Organization.Supplier.Realization.Blob.disjoint_strict#4 | Organization.Supplier.Realization 559
+     theorem Organization.Supplier.Realization.Blob.plus_wrap | Organization.Supplier.Realization 549
+        ∀ {M L R : ℕ} (A : Reference.Atoms) (c₁ c₂ : ℕ → ℕ → ℕ)   (a : Organization.Supplier.Realization.Blob M L R) (b : Fin R),   (Organization.Supplier.Realization.Blob.org M L R A c₁ c₂).H.SubPlus       ((Organization.Supplier.Realization.Blob.ox A c₁ c₂)         
+-- mods 2 size 86 n 2 pskels 1
+     have Reorganization.Refinement.member_back#1 | Reorganization.Refinement.Directional 200
+     have Reorganization.Refinement.memberCorrespondence_iff_atomic#0 | Reorganization.Refinement.AtomCorrespondence 58
+        ∀ {O O' : Org} {g : ℕ → ℕ} {hr : ∀ X < O.n, g X < O'.n},   Reorganization.Refinement.KeepsChildrenSet O O' g hr →     ∀ (X : Fin O.n),       ¬O.H.sub X = [] →         ∀ Z ∈ O.H.sub X,           Reorganization.Refinement.gF g hr Z ∈             O'.H.sub (Reorga
+-- mods 1 size 85 n 2 pskels 2
+     obtain Inquiry.DisturbingTests.BoundedDisturbance.Gentle.const_of_tree#0 | Inquiry.DisturbingTests.BoundedDisturbance 314
+     theorem Inquiry.DisturbingTests.BoundedDisturbance.Gentle.collapse_interval | Inquiry.DisturbingTests.BoundedDisturbance 279
+        ∀ {Ans : Type u_1} {T : Inquiry.DisturbingTests.BoundedDisturbance.Tree ℝ ℝ Ans},   Inquiry.DisturbingTests.BoundedDisturbance.Tree.UsesOnly       Inquiry.DisturbingTests.BoundedDisturbance.Gentle.gentle T →     ∃ m,       0 < m ∧         m ≤ 1 ∧           ∀ θ
+-- mods 1 size 83 n 3 pskels 1
+     have Organization.Supplier.Realization.Blob.star#3 | Organization.Supplier.Realization 606
+     have Organization.Supplier.Realization.Blob.acyclic#2 | Organization.Supplier.Realization 537
+        ∀ {M L R : ℕ} (A : Reference.Atoms) (c₁ c₂ : ℕ → ℕ → ℕ)   (x y : Organization.Supplier.Realization.Blob M L R),   (Organization.Supplier.Realization.Blob.ox A c₁ c₂) y ∈       (Organization.Supplier.Realization.Blob.org M L R A c₁ c₂).H.sub         ((Organizat
+-- mods 1 size 79 n 5 pskels 1
+     obtain Dynamics.Bisimulation.split_mono#1 | Dynamics.Bisimulation.CoarsestStableRefinement 229
+     obtain Dynamics.Bisimulation.split_iff_blocks#0 | Dynamics.Bisimulation.CoarsestStableRefinement 194
+     obtain Dynamics.Bisimulation.split._proof_1#1 | Dynamics.Bisimulation.CoarsestStableRefinement 170
+        ∀ {S : Type u} {L : Type v} (T : Dynamics.Bisimulation.LTS S L) {r : Setoid S} ⦃x y : S⦄,   (∀ (a : L),       (∀ (x' : S), T.step a x x' → ∃ y', T.step a y y' ∧ r x' y') ∧         ∀ (y' : S), T.step a y y' → ∃ x', T.step a x x' ∧ r x' y') →     ∀ (a : L) (x' :
+-- mods 1 size 78 n 5 pskels 1
+     obtain Dynamics.Bisimulation.split_mono#2 | Dynamics.Bisimulation.CoarsestStableRefinement 229
+     obtain Dynamics.Bisimulation.split_iff_blocks#1 | Dynamics.Bisimulation.CoarsestStableRefinement 194
+     obtain Dynamics.Bisimulation.split._proof_1#0 | Dynamics.Bisimulation.CoarsestStableRefinement 170
+        ∀ {S : Type u} {L : Type v} (T : Dynamics.Bisimulation.LTS S L) {r : Setoid S} ⦃x y : S⦄,   (∀ (a : L),       (∀ (x' : S), T.step a x x' → ∃ y', T.step a y y' ∧ r x' y') ∧         ∀ (y' : S), T.step a y y' → ∃ x', T.step a x x' ∧ r x' y') →     ∀ (a : L) (y' :
+-- mods 1 size 75 n 2 pskels 1
+     have Withdrawal.Ledgers.EntryLedger.fut_withdraw_question_iff#0 | Withdrawal.Ledgers.EntryLedgers 334
+     have Withdrawal.Ledgers.EntryLedger.fut_question_iff#0 | Withdrawal.Ledgers.EntryLedgers 284
+        ∀ {P : Type u_1} {D : Type u_2} [inst : DecidableEq P] [inst_1 : DecidableEq D]   (S S' : Withdrawal.Ledgers.EntryLedger.State P D) (d : D)   (e : Withdrawal.Ledgers.EntryLedger.Entry P D),   e ∈       Withdrawal.Ledgers.EntryLedger.runOps Withdrawal.Ledgers.E
+-- mods 1 size 75 n 2 pskels 1
+     have Withdrawal.Ledgers.EntryLedger.fut_withdraw_question_iff#1 | Withdrawal.Ledgers.EntryLedgers 335
+     have Withdrawal.Ledgers.EntryLedger.fut_question_iff#1 | Withdrawal.Ledgers.EntryLedgers 285
+        ∀ {P : Type u_1} {D : Type u_2} [inst : DecidableEq P] [inst_1 : DecidableEq D]   (S S' : Withdrawal.Ledgers.EntryLedger.State P D) (d : D)   (e : Withdrawal.Ledgers.EntryLedger.Entry P D),   e ∈       Withdrawal.Ledgers.EntryLedger.runOps Withdrawal.Ledgers.E
+-- mods 1 size 72 n 3 pskels 1
+     have Organization.Supplier.ModesNotFromAtoms.flat_reaches#0 | Organization.Supplier.ModesNotFromAtoms 28
+     have Organization.Supplier.ModesNotFromAtoms.flat_holds#1 | Organization.Supplier.ModesNotFromAtoms 53
+        ∀ {n : ℕ} {μ : Fin (n + 1) → List ℕ} {E : List (Fin (n + 1) × Fin (n + 1))} (b : ℕ)   (hX : 0 < (Organization.Supplier.ModesNotFromAtoms.flat (n + 1) μ E).n),   b ∈ (Organization.Supplier.ModesNotFromAtoms.flat (n + 1) μ E).μ ⟨0, hX⟩ → b ∈ μ 0
+-- mods 3 size 70 n 5 pskels 3
+     obtain Organization.CellScope.Listing.cellScopeC_listed_of_listed#1 | Organization.CellScope.CallLocality 342
+     obtain Organization.CellScope.Listing.cellScopeC_listed_sound#0 | Organization.CellScope.CallLocality 336
+     obtain Organization.CellScope.Listing.reachListed_of_cellScopeC#0 | Organization.CellScope.ReachedDescriptions 48
+     theorem Organization.CellGen.Spec.cellScope_listed | CellScope 328
+        ∀ (S : Organization.CellGen.Spec) {I : Input} {q : Question},   S.cellScope I q = Organization.CellGen.CellScope.listed →     (∀ b ∈ I.toA.candBearers, b ∈ S.bs) ∧       ∀ k ∈ Reference.relevantKeys I.toA q, k.whole < S.classBlobBound
+-- mods 1 size 66 n 2 pskels 2
+     obtain Inquiry.DisturbingTests.BoundedDisturbance.Gentle.U_identify_in_limit#0 | Inquiry.DisturbingTests.BoundedDisturbance 462
+     theorem Inquiry.DisturbingTests.BoundedDisturbance.Gentle.identify_in_limit | Inquiry.DisturbingTests.BoundedDisturbance 453
+        ∀ {θ : ℝ},   θ ∈ Inquiry.DisturbingTests.BoundedDisturbance.Gentle.admitted →     ∃ N,       ∀ n ≥ N,         Inquiry.DisturbingTests.BoundedDisturbance.Gentle.decode (1 / (↑n + 1))             (Inquiry.DisturbingTests.BoundedDisturbance.Gentle.V θ (1 / (↑n + 
+-- mods 1 size 65 n 17 pskels 1
+     obtain Organization.Supplier.Realization.Blob.lt_of_mem_mu#0 | Organization.Supplier.Realization 521
+     obtain Organization.Supplier.Realization.Blob.wellFormed#0 | Organization.Supplier.Realization 578
+     obtain Organization.Supplier.Realization.Blob.disjoint_strict#0 | Organization.Supplier.Realization 559
+     obtain Organization.Supplier.Realization.Blob.reach_port#3 | Organization.Supplier.Realization 486
+        ∀ {M L R : ℕ} (A : Reference.Atoms) (c₁ c₂ : ℕ → ℕ → ℕ)   {y : Fin (Organization.Supplier.Realization.Blob.org M L R A c₁ c₂).n},   ∃ a, (Organization.Supplier.Realization.Blob.ox A c₁ c₂) a = y
+-- mods 1 size 65 n 5 pskels 1
+     obtain Organization.Supplier.Realization.componentsDisjoint_atoms#1 | Organization.Supplier.Realization 175
+     obtain Organization.Supplier.Realization.organizational_atoms#6 | Organization.Supplier.Realization 101
+        ∀ {O : Org} (X c₁ : ℕ) (hX : X < O.n),   ∀ y₁ ∈ O.H.component ⟨X, hX⟩ c₁, y₁ ∈ O.H.sub ⟨X, hX⟩ ∧ O.H.comp ⟨X, hX⟩ y₁ = c₁
+-- mods 1 size 63 n 2 pskels 2
+     obtain Inquiry.DisturbingTests.AdaptivePlans.Modes.not_fixed#0 | Inquiry.DisturbingTests.DecisionCounts 420
+     theorem Inquiry.DisturbingTests.AdaptivePlans.Modes.collapse | Inquiry.DisturbingTests.DecisionCounts 402
+        ∀ (n : ℕ) [NeZero n] (destroy : Bool)   (w : List (Inquiry.DisturbingTests.AdaptivePlans.Modes.Test n)),   ∃ i,     (Inquiry.DisturbingTests.AdaptivePlans.Modes.inst n destroy).run         (Inquiry.DisturbingTests.AdaptivePlans.preset w) (i, true) =       (Inq
+-- mods 2 size 62 n 2 pskels 1
+     obtain Inquiry.Issues.ResidualPairs.obstruction_in_cell_iff_confused#0 | Inquiry.Issues.ResidualPairs 32
+     obtain Inquiry.RestrictionFutures.Obs_partIssue_eq_image#0 | Inquiry.RestrictionFutures.RestrictionFutures 247
+        ∀ {M A : Type} [Nonempty A] (q : M → A) (S : Set M),   Inquiry.Issues.MentionSome.IsObstruction (Inquiry.Resolution.partIssue q) S →     ∃ x y, q x ≠ q y ∧ S = {x, y}
+-- mods 2 size 60 n 4 pskels 1
+     obtain Inquiry.DisturbingTests.AdaptivePlans.Model.fixed_of_pointwise_iff_greatest#14 | Inquiry.DisturbingTests.PointwiseCourses 108
+     obtain Inquiry.DisturbingTests.AdaptivePlans.Model.fixed_of_pointwise_of_read_effect#3 | Inquiry.DisturbingTests.PointwiseCourses 38
+     obtain Inquiry.DisturbingTests.AdaptivePlans.Model.exists_lost_of_not_fixed#0 | Inquiry.DisturbingTests.PresentQuestions 375
+     obtain Inquiry.DisturbingTests.AdaptivePlans.Model.fixed_iff_pointwise_of_injective#1 | Inquiry.DisturbingTests.PresentQuestions 426
+        ∀ {X E Y : Type} (M : Inquiry.DisturbingTests.AdaptivePlans.Model X E Y)   (D : Inquiry.DisturbingTests.AdaptivePlans.Pairs X),   M.Pointwise D → ∀ (x : X), ∃ t, ∀ (x' : X), D x x' → M.run t x ≠ M.run t x'
+-- mods 1 size 59 n 2 pskels 2
+     obtain Support.Comparisons.fam_bits#0 | Support.Comparisons.Menus 361
+     theorem Support.Comparisons.shape | Support.Comparisons.Menus 354
+        ∀ (K : Support.Comparisons.F3), K = ∅ ∨ (∃ i, K = {i}) ∨ ∃ P ⊆ K, Finset.card P = 2
+-- mods 1 size 58 n 2 pskels 2
+     obtain Inquiry.DisturbingTests.AdaptivePlans.Model.hereditary_iff#0 | Inquiry.DisturbingTests.AdaptivePlans 143
+     theorem Inquiry.DisturbingTests.AdaptivePlans.Model.last_choice | Inquiry.DisturbingTests.AdaptivePlans 126
+        ∀ {X : Type u_1} {E : Type u_2} {Y : Type u_3}   (M : Inquiry.DisturbingTests.AdaptivePlans.Model X E Y)   (C : Inquiry.DisturbingTests.AdaptivePlans.Pairs X),   M.adaptive C → ¬M.fixed C → ∃ C_1, M.Reached C C_1 ∧ M.fork C_1
+-- mods 1 size 58 n 2 pskels 2
+     obtain Inquiry.DisturbingTests.AdaptivePlans.Model.fixed_iff_pointwise_of_injective#0 | Inquiry.DisturbingTests.PresentQuestions 426
+     theorem Inquiry.DisturbingTests.AdaptivePlans.Model.exists_greatest_of_injective | Inquiry.DisturbingTests.PresentQuestions 411
+        ∀ {X E Y : Type} {M : Inquiry.DisturbingTests.AdaptivePlans.Model X E Y} [Finite X],   (∀ (e : E), Function.Injective (M.effect e)) →     ∃ w,       ∀ (t : Inquiry.DisturbingTests.AdaptivePlans.Tree E Y),         M.Refines (fun x => True) (Inquiry.DisturbingTe
+-- mods 1 size 57 n 2 pskels 2
+     obtain Histories.JointReturns.CommonHistory.Circuit.short_records#34 | Histories.JointReturns.CommonHistory 484
+     theorem Histories.JointReturns.CommonHistory.Circuit.linked | Histories.JointReturns.CommonHistory 74
+        ∀ {L : Type} {ι : Type u_1} {A : ι → L → Prop} {n : ℕ} {c : ZMod n → L},   Histories.JointReturns.CommonHistory.Circuit A n c →     ∀ (t : ZMod n), ∃ i, A i (c t) ∧ A i (c (t + 1))
+-- mods 1 size 57 n 2 pskels 2
+     have _private.CascadeMemory.Inquiry.DisturbingTests.PresentQuestions.0.Inquiry.DisturbingTests.AdaptivePlans.Model.presentCell_asks_subset#0 | Inquiry.DisturbingTests.PresentQuestions 179
+     theorem Inquiry.DisturbingTests.AdaptivePlans.Model.run_eq_of_run_asks | Inquiry.DisturbingTests.PresentQuestions 135
+        ∀ {X E Y : Type} {M : Inquiry.DisturbingTests.AdaptivePlans.Model X E Y}   (t : Inquiry.DisturbingTests.AdaptivePlans.Tree E Y) (x x' : X),   M.run (Inquiry.DisturbingTests.AdaptivePlans.preset (M.asks t x)) x' =       M.run (Inquiry.DisturbingTests.AdaptivePl
+-- mods 1 size 55 n 3 pskels 2
+     obtain Dynamics.Runs.potential_mono_traj#1 | Dynamics.Runs.Returns 167
+     obtain Dynamics.Runs.no_return_of_strict#1 | Dynamics.Runs.Returns 181
+     theorem Dynamics.Runs.Trajectory.lawful | Dynamics.Runs.Returns 119
+        ∀ {X L : Type} {S : Dynamics.Bisimulation.LTS X L} (T : Dynamics.Runs.Trajectory S)   (n : ℕ), ∃ a, S.step a (T.at_ n) (T.at_ (n + 1))
+-- mods 1 size 55 n 2 pskels 2
+     obtain Organization.Supplier.Realization.Blob.reach_port#5 | Organization.Supplier.Realization 486
+     theorem Organization.Supplier.Realization.Blob.exists_lvl | Organization.Supplier.Realization 468
+        ∀ {M L R : ℕ} (X : Fin M) {ℓ : ℕ}, ℓ ≤ L → ∃ x, x.lvl = some (X, ℓ)
+-- mods 2 size 54 n 2 pskels 2
+     obtain Language.sat_mono_of_reads._f#1 | Language.Polarity.TupleOrientation 38
+     theorem Language.evalList_congr | Language.Polarity 75
+        ∀ {σ : Language.Signature} {E : Type} {B : Language.Interp σ E}   (x : Language.Interp σ E),   x.const = B.const →     ∀ (ts : List Language.Term) (ρ : Language.Assign E),       Language.Term.evalList x ρ ts = Language.Term.evalList B ρ ts
+-- mods 2 size 52 n 2 pskels 2
+     obtain Reference.Placement.possibleAnsWhere_iff_of_match#1 | Reference.Placement.ConservativeClause 76
+     theorem Organization.CellScope.Listing.admissibleA_congr_reach | Organization.CellScope.CallLocality 225
+        ∀ {I : Reference.InputA} {q : Question} (A : Reference.Atoms)   (W : World),   Reference.AdmissibleA A I W →     ∀ (A' : Reference.Atoms),       Organization.CellScope.Listing.AgreeReached A A' W           (Organization.CellScope.Listing.reached I q) →        
+===== same shape 64
+-- mods 1 size 158 n 2 pskels 2
+     obtain Organization.Supplier.Modes.exists_asks#1 | Organization.Supplier.Modes 508
+     theorem Organization.Supplier.Modes.exists_twins | Organization.Supplier.Modes 431
+        ∀ {I : Type} [inst : Preorder I] [inst_1 : OrderTop I]   {r : List (I × (Reference.Key × ℕ) × Bool)} {i : I} {k : Reference.Key} {b : ℕ},   (∀ (v : Bool), ¬Organization.Supplier.Modes.ConflictInModes ((i, (k, b), v) :: r)) →     ∀ (N : ℕ) (S : List (I × Refere
+-- mods 1 size 131 n 2 pskels 2
+     obtain Reorganization.Refinement.furnace_only_E1_fails#5 | Reorganization.Refinement.Directional 374
+     theorem Reorganization.Refinement.refines_not_member | Reorganization.Refinement.Directional 111
+        Reorganization.Refinement.Refines O1 O2π (keepBlobs 2 6) ∧   Reorganization.Refinement.OldBearer O1 0 ∧     O1.H.OrdMeans O1.μ ⟨1, ⋯⟩ (FinHigraph.Value.atom 0) ∧       ¬O2π.H.OrdMeans O2π.μ ⟨keepBlobs 2 6 1, ⋯⟩             (FinHigraph.Value.atom 0) ∧         ¬
+-- mods 1 size 107 n 2 pskels 2
+     obtain Inquiry.DisturbingTests.BoundedDisturbance.Tree.locallyCertified_of_answers#0 | Inquiry.DisturbingTests.BoundedDisturbance 131
+     theorem Inquiry.DisturbingTests.BoundedDisturbance.Tree.certificate_path | Inquiry.DisturbingTests.BoundedDisturbance 116
+        ∀ {Θ : Type x} {D : Type u} {Ω : Type v} {Ans : Type w} {r : Θ → D → Ω} {F : Set Θ} {q : Θ → Ans}   {A : Set D} {T : Inquiry.DisturbingTests.BoundedDisturbance.Tree D Ω Ans},   Inquiry.DisturbingTests.BoundedDisturbance.Tree.UsesOnly A T →     Inquiry.Disturbi
+-- mods 1 size 102 n 4 pskels 2
+     obtain Organization.Supplier.Realization.Blob.disjoint_strict#4 | Organization.Supplier.Realization 559
+     theorem Organization.Supplier.Realization.Blob.plus_wrap | Organization.Supplier.Realization 549
+        ∀ {M L R : ℕ} (A : Reference.Atoms) (c₁ c₂ : ℕ → ℕ → ℕ)   (a : Organization.Supplier.Realization.Blob M L R) (b : Fin R),   (Organization.Supplier.Realization.Blob.org M L R A c₁ c₂).H.SubPlus       ((Organization.Supplier.Realization.Blob.ox A c₁ c₂)         
+-- mods 2 size 86 n 2 pskels 1
+     have Reorganization.Refinement.member_back#1 | Reorganization.Refinement.Directional 200
+     have Reorganization.Refinement.memberCorrespondence_iff_atomic#0 | Reorganization.Refinement.AtomCorrespondence 58
+        ∀ {O O' : Org} {g : ℕ → ℕ} {hr : ∀ X < O.n, g X < O'.n},   Reorganization.Refinement.KeepsChildrenSet O O' g hr →     ∀ (X : Fin O.n),       ¬O.H.sub X = [] →         ∀ Z ∈ O.H.sub X,           Reorganization.Refinement.gF g hr Z ∈             O'.H.sub (Reorga
+-- mods 1 size 85 n 2 pskels 2
+     obtain Inquiry.DisturbingTests.BoundedDisturbance.Gentle.const_of_tree#0 | Inquiry.DisturbingTests.BoundedDisturbance 314
+     theorem Inquiry.DisturbingTests.BoundedDisturbance.Gentle.collapse_interval | Inquiry.DisturbingTests.BoundedDisturbance 279
+        ∀ {Ans : Type u_1} {T : Inquiry.DisturbingTests.BoundedDisturbance.Tree ℝ ℝ Ans},   Inquiry.DisturbingTests.BoundedDisturbance.Tree.UsesOnly       Inquiry.DisturbingTests.BoundedDisturbance.Gentle.gentle T →     ∃ m,       0 < m ∧         m ≤ 1 ∧           ∀ θ
+-- mods 1 size 83 n 3 pskels 1
+     have Organization.Supplier.Realization.Blob.star#3 | Organization.Supplier.Realization 606
+     have Organization.Supplier.Realization.Blob.acyclic#2 | Organization.Supplier.Realization 537
+        ∀ {M L R : ℕ} (A : Reference.Atoms) (c₁ c₂ : ℕ → ℕ → ℕ)   (x y : Organization.Supplier.Realization.Blob M L R),   (Organization.Supplier.Realization.Blob.ox A c₁ c₂) y ∈       (Organization.Supplier.Realization.Blob.org M L R A c₁ c₂).H.sub         ((Organizat
+-- mods 1 size 79 n 5 pskels 1
+     obtain Dynamics.Bisimulation.split_mono#1 | Dynamics.Bisimulation.CoarsestStableRefinement 229
+     obtain Dynamics.Bisimulation.split_iff_blocks#0 | Dynamics.Bisimulation.CoarsestStableRefinement 194
+     obtain Dynamics.Bisimulation.split._proof_1#1 | Dynamics.Bisimulation.CoarsestStableRefinement 170
+        ∀ {S : Type u} {L : Type v} (T : Dynamics.Bisimulation.LTS S L) {r : Setoid S} ⦃x y : S⦄,   (∀ (a : L),       (∀ (x' : S), T.step a x x' → ∃ y', T.step a y y' ∧ r x' y') ∧         ∀ (y' : S), T.step a y y' → ∃ x', T.step a x x' ∧ r x' y') →     ∀ (a : L) (x' :
+-- mods 1 size 78 n 5 pskels 1
+     obtain Dynamics.Bisimulation.split_mono#2 | Dynamics.Bisimulation.CoarsestStableRefinement 229
+     obtain Dynamics.Bisimulation.split_iff_blocks#1 | Dynamics.Bisimulation.CoarsestStableRefinement 194
+     obtain Dynamics.Bisimulation.split._proof_1#0 | Dynamics.Bisimulation.CoarsestStableRefinement 170
+        ∀ {S : Type u} {L : Type v} (T : Dynamics.Bisimulation.LTS S L) {r : Setoid S} ⦃x y : S⦄,   (∀ (a : L),       (∀ (x' : S), T.step a x x' → ∃ y', T.step a y y' ∧ r x' y') ∧         ∀ (y' : S), T.step a y y' → ∃ x', T.step a x x' ∧ r x' y') →     ∀ (a : L) (y' :
+-- mods 1 size 75 n 2 pskels 1
+     have Withdrawal.Ledgers.EntryLedger.fut_withdraw_question_iff#0 | Withdrawal.Ledgers.EntryLedgers 334
+     have Withdrawal.Ledgers.EntryLedger.fut_question_iff#0 | Withdrawal.Ledgers.EntryLedgers 284
+        ∀ {P : Type u_1} {D : Type u_2} [inst : DecidableEq P] [inst_1 : DecidableEq D]   (S S' : Withdrawal.Ledgers.EntryLedger.State P D) (d : D)   (e : Withdrawal.Ledgers.EntryLedger.Entry P D),   e ∈       Withdrawal.Ledgers.EntryLedger.runOps Withdrawal.Ledgers.E
+-- mods 1 size 75 n 2 pskels 1
+     have Withdrawal.Ledgers.EntryLedger.fut_withdraw_question_iff#1 | Withdrawal.Ledgers.EntryLedgers 335
+     have Withdrawal.Ledgers.EntryLedger.fut_question_iff#1 | Withdrawal.Ledgers.EntryLedgers 285
+        ∀ {P : Type u_1} {D : Type u_2} [inst : DecidableEq P] [inst_1 : DecidableEq D]   (S S' : Withdrawal.Ledgers.EntryLedger.State P D) (d : D)   (e : Withdrawal.Ledgers.EntryLedger.Entry P D),   e ∈       Withdrawal.Ledgers.EntryLedger.runOps Withdrawal.Ledgers.E
+-- mods 1 size 72 n 3 pskels 1
+     have Organization.Supplier.ModesNotFromAtoms.flat_reaches#0 | Organization.Supplier.ModesNotFromAtoms 28
+     have Organization.Supplier.ModesNotFromAtoms.flat_holds#1 | Organization.Supplier.ModesNotFromAtoms 53
+        ∀ {n : ℕ} {μ : Fin (n + 1) → List ℕ} {E : List (Fin (n + 1) × Fin (n + 1))} (b : ℕ)   (hX : 0 < (Organization.Supplier.ModesNotFromAtoms.flat (n + 1) μ E).n),   b ∈ (Organization.Supplier.ModesNotFromAtoms.flat (n + 1) μ E).μ ⟨0, hX⟩ → b ∈ μ 0
+-- mods 3 size 70 n 5 pskels 3
+     obtain Organization.CellScope.Listing.cellScopeC_listed_of_listed#1 | Organization.CellScope.CallLocality 342
+     obtain Organization.CellScope.Listing.cellScopeC_listed_sound#0 | Organization.CellScope.CallLocality 336
+     obtain Organization.CellScope.Listing.reachListed_of_cellScopeC#0 | Organization.CellScope.ReachedDescriptions 48
+     theorem Organization.CellGen.Spec.cellScope_listed | CellScope 328
+        ∀ (S : Organization.CellGen.Spec) {I : Input} {q : Question},   S.cellScope I q = Organization.CellGen.CellScope.listed →     (∀ b ∈ I.toA.candBearers, b ∈ S.bs) ∧       ∀ k ∈ Reference.relevantKeys I.toA q, k.whole < S.classBlobBound
+-- mods 1 size 66 n 2 pskels 2
+     obtain Inquiry.DisturbingTests.BoundedDisturbance.Gentle.U_identify_in_limit#0 | Inquiry.DisturbingTests.BoundedDisturbance 462
+     theorem Inquiry.DisturbingTests.BoundedDisturbance.Gentle.identify_in_limit | Inquiry.DisturbingTests.BoundedDisturbance 453
+        ∀ {θ : ℝ},   θ ∈ Inquiry.DisturbingTests.BoundedDisturbance.Gentle.admitted →     ∃ N,       ∀ n ≥ N,         Inquiry.DisturbingTests.BoundedDisturbance.Gentle.decode (1 / (↑n + 1))             (Inquiry.DisturbingTests.BoundedDisturbance.Gentle.V θ (1 / (↑n + 
+-- mods 1 size 65 n 17 pskels 1
+     obtain Organization.Supplier.Realization.Blob.lt_of_mem_mu#0 | Organization.Supplier.Realization 521
+     obtain Organization.Supplier.Realization.Blob.wellFormed#0 | Organization.Supplier.Realization 578
+     obtain Organization.Supplier.Realization.Blob.disjoint_strict#0 | Organization.Supplier.Realization 559
+     obtain Organization.Supplier.Realization.Blob.reach_port#3 | Organization.Supplier.Realization 486
+        ∀ {M L R : ℕ} (A : Reference.Atoms) (c₁ c₂ : ℕ → ℕ → ℕ)   {y : Fin (Organization.Supplier.Realization.Blob.org M L R A c₁ c₂).n},   ∃ a, (Organization.Supplier.Realization.Blob.ox A c₁ c₂) a = y
+-- mods 1 size 65 n 5 pskels 1
+     obtain Organization.Supplier.Realization.componentsDisjoint_atoms#1 | Organization.Supplier.Realization 175
+     obtain Organization.Supplier.Realization.organizational_atoms#6 | Organization.Supplier.Realization 101
+        ∀ {O : Org} (X c₁ : ℕ) (hX : X < O.n),   ∀ y₁ ∈ O.H.component ⟨X, hX⟩ c₁, y₁ ∈ O.H.sub ⟨X, hX⟩ ∧ O.H.comp ⟨X, hX⟩ y₁ = c₁
+-- mods 1 size 63 n 2 pskels 2
+     obtain Inquiry.DisturbingTests.AdaptivePlans.Modes.not_fixed#0 | Inquiry.DisturbingTests.DecisionCounts 420
+     theorem Inquiry.DisturbingTests.AdaptivePlans.Modes.collapse | Inquiry.DisturbingTests.DecisionCounts 402
+        ∀ (n : ℕ) [NeZero n] (destroy : Bool)   (w : List (Inquiry.DisturbingTests.AdaptivePlans.Modes.Test n)),   ∃ i,     (Inquiry.DisturbingTests.AdaptivePlans.Modes.inst n destroy).run         (Inquiry.DisturbingTests.AdaptivePlans.preset w) (i, true) =       (Inq
+-- mods 2 size 62 n 2 pskels 1
+     obtain Inquiry.Issues.ResidualPairs.obstruction_in_cell_iff_confused#0 | Inquiry.Issues.ResidualPairs 32
+     obtain Inquiry.RestrictionFutures.Obs_partIssue_eq_image#0 | Inquiry.RestrictionFutures.RestrictionFutures 247
+        ∀ {M A : Type} [Nonempty A] (q : M → A) (S : Set M),   Inquiry.Issues.MentionSome.IsObstruction (Inquiry.Resolution.partIssue q) S →     ∃ x y, q x ≠ q y ∧ S = {x, y}
+-- mods 2 size 60 n 4 pskels 1
+     obtain Inquiry.DisturbingTests.AdaptivePlans.Model.fixed_of_pointwise_iff_greatest#14 | Inquiry.DisturbingTests.PointwiseCourses 108
+     obtain Inquiry.DisturbingTests.AdaptivePlans.Model.fixed_of_pointwise_of_read_effect#3 | Inquiry.DisturbingTests.PointwiseCourses 38
+     obtain Inquiry.DisturbingTests.AdaptivePlans.Model.exists_lost_of_not_fixed#0 | Inquiry.DisturbingTests.PresentQuestions 375
+     obtain Inquiry.DisturbingTests.AdaptivePlans.Model.fixed_iff_pointwise_of_injective#1 | Inquiry.DisturbingTests.PresentQuestions 426
+        ∀ {X E Y : Type} (M : Inquiry.DisturbingTests.AdaptivePlans.Model X E Y)   (D : Inquiry.DisturbingTests.AdaptivePlans.Pairs X),   M.Pointwise D → ∀ (x : X), ∃ t, ∀ (x' : X), D x x' → M.run t x ≠ M.run t x'
+-- mods 1 size 59 n 2 pskels 2
+     obtain Support.Comparisons.fam_bits#0 | Support.Comparisons.Menus 361
+     theorem Support.Comparisons.shape | Support.Comparisons.Menus 354
+        ∀ (K : Support.Comparisons.F3), K = ∅ ∨ (∃ i, K = {i}) ∨ ∃ P ⊆ K, Finset.card P = 2
+-- mods 1 size 58 n 2 pskels 2
+     obtain Inquiry.DisturbingTests.AdaptivePlans.Model.hereditary_iff#0 | Inquiry.DisturbingTests.AdaptivePlans 143
+     theorem Inquiry.DisturbingTests.AdaptivePlans.Model.last_choice | Inquiry.DisturbingTests.AdaptivePlans 126
+        ∀ {X : Type u_1} {E : Type u_2} {Y : Type u_3}   (M : Inquiry.DisturbingTests.AdaptivePlans.Model X E Y)   (C : Inquiry.DisturbingTests.AdaptivePlans.Pairs X),   M.adaptive C → ¬M.fixed C → ∃ C_1, M.Reached C C_1 ∧ M.fork C_1
+-- mods 1 size 58 n 2 pskels 2
+     obtain Inquiry.DisturbingTests.AdaptivePlans.Model.fixed_iff_pointwise_of_injective#0 | Inquiry.DisturbingTests.PresentQuestions 426
+     theorem Inquiry.DisturbingTests.AdaptivePlans.Model.exists_greatest_of_injective | Inquiry.DisturbingTests.PresentQuestions 411
+        ∀ {X E Y : Type} {M : Inquiry.DisturbingTests.AdaptivePlans.Model X E Y} [Finite X],   (∀ (e : E), Function.Injective (M.effect e)) →     ∃ w,       ∀ (t : Inquiry.DisturbingTests.AdaptivePlans.Tree E Y),         M.Refines (fun x => True) (Inquiry.DisturbingTe
+-- mods 1 size 57 n 2 pskels 2
+     obtain Histories.JointReturns.CommonHistory.Circuit.short_records#34 | Histories.JointReturns.CommonHistory 484
+     theorem Histories.JointReturns.CommonHistory.Circuit.linked | Histories.JointReturns.CommonHistory 74
+        ∀ {L : Type} {ι : Type u_1} {A : ι → L → Prop} {n : ℕ} {c : ZMod n → L},   Histories.JointReturns.CommonHistory.Circuit A n c →     ∀ (t : ZMod n), ∃ i, A i (c t) ∧ A i (c (t + 1))
+-- mods 1 size 57 n 2 pskels 2
+     have _private.CascadeMemory.Inquiry.DisturbingTests.PresentQuestions.0.Inquiry.DisturbingTests.AdaptivePlans.Model.presentCell_asks_subset#0 | Inquiry.DisturbingTests.PresentQuestions 179
+     theorem Inquiry.DisturbingTests.AdaptivePlans.Model.run_eq_of_run_asks | Inquiry.DisturbingTests.PresentQuestions 135
+        ∀ {X E Y : Type} {M : Inquiry.DisturbingTests.AdaptivePlans.Model X E Y}   (t : Inquiry.DisturbingTests.AdaptivePlans.Tree E Y) (x x' : X),   M.run (Inquiry.DisturbingTests.AdaptivePlans.preset (M.asks t x)) x' =       M.run (Inquiry.DisturbingTests.AdaptivePl
+-- mods 1 size 55 n 3 pskels 2
+     obtain Dynamics.Runs.potential_mono_traj#1 | Dynamics.Runs.Returns 167
+     obtain Dynamics.Runs.no_return_of_strict#1 | Dynamics.Runs.Returns 181
+     theorem Dynamics.Runs.Trajectory.lawful | Dynamics.Runs.Returns 119
+        ∀ {X L : Type} {S : Dynamics.Bisimulation.LTS X L} (T : Dynamics.Runs.Trajectory S)   (n : ℕ), ∃ a, S.step a (T.at_ n) (T.at_ (n + 1))
+-- mods 1 size 55 n 2 pskels 2
+     obtain Organization.Supplier.Realization.Blob.reach_port#5 | Organization.Supplier.Realization 486
+     theorem Organization.Supplier.Realization.Blob.exists_lvl | Organization.Supplier.Realization 468
+        ∀ {M L R : ℕ} (X : Fin M) {ℓ : ℕ}, ℓ ≤ L → ∃ x, x.lvl = some (X, ℓ)
+-- mods 2 size 54 n 2 pskels 2
+     obtain Language.sat_mono_of_reads._f#1 | Language.Polarity.TupleOrientation 38
+     theorem Language.evalList_congr | Language.Polarity 75
+        ∀ {σ : Language.Signature} {E : Type} {B : Language.Interp σ E}   (x : Language.Interp σ E),   x.const = B.const →     ∀ (ts : List Language.Term) (ρ : Language.Assign E),       Language.Term.evalList x ρ ts = Language.Term.evalList B ρ ts
+-- mods 2 size 52 n 2 pskels 2
+     obtain Reference.Placement.possibleAnsWhere_iff_of_match#1 | Reference.Placement.ConservativeClause 76
+     theorem Organization.CellScope.Listing.admissibleA_congr_reach | Organization.CellScope.CallLocality 225
+        ∀ {I : Reference.InputA} {q : Question} (A : Reference.Atoms)   (W : World),   Reference.AdmissibleA A I W →     ∀ (A' : Reference.Atoms),       Organization.CellScope.Listing.AgreeReached A A' W           (Organization.CellScope.Listing.reached I q) →        
+~~~~
+
+## The 250 modules of the second mining run
+
+~~~~text
+CascadeMemory.Abstraction.Bridges.CrossingPatterns
+CascadeMemory.Abstraction.Bridges.DetourBlocks
+CascadeMemory.Abstraction.Bridges.UnmediatedSteps
+CascadeMemory.Agreement.CommonQuestion.ComponentFeasibility
+CascadeMemory.Agreement.Rejoining.Factorization
+CascadeMemory.Agreement.Rejoining.MarginalHull
+CascadeMemory.Agreement.Rejoining.Reconstruction
+CascadeMemory.Answer.Coarse.CoarseRecordFields
+CascadeMemory.Assembly.FieldLocality.Rectangles
+CascadeMemory.Assembly.Ports.Junctions
+CascadeMemory.Assembly.Ports.PathReadings
+CascadeMemory.Assembly.Ports.SeriesParallel
+CascadeMemory.Assembly.Surgery.DifunctionalReplacement
+CascadeMemory.Assembly.Surgery.SetSplitting
+CascadeMemory.Balance.Meter.Basic
+CascadeMemory.Balance.Meter.CoarseReadings
+CascadeMemory.Balance.Meter.RateAccumulation
+CascadeMemory.Choice.Transversal.Basic
+CascadeMemory.Choice.Transversal.SupplyEnumeration
+CascadeMemory.ChoiceSystem.Predecessor.Basic
+CascadeMemory.ChoiceSystem.Viability.FormedPresents
+CascadeMemory.Correspondence.Harel.Configurations
+CascadeMemory.Correspondence.Harel.Configurations.Counterexamples
+CascadeMemory.DutyAssignment.Services.Control
+CascadeMemory.DutyAssignment.Services.Division
+CascadeMemory.DutyAssignment.Services.DivisionWindowChoice
+CascadeMemory.DutyAssignment.Services.Location
+CascadeMemory.Dynamics.Bisimulation.CoarsestStableRefinement
+CascadeMemory.Dynamics.FiniteIterates
+CascadeMemory.Dynamics.Runs.Returns
+CascadeMemory.Excursion.Confinement.ConfinedRoutes
+CascadeMemory.Excursion.Pooling.PooledReach
+CascadeMemory.Family.Expansion.ConsequentialRefinement
+CascadeMemory.Family.Fibres.FibreFamily
+CascadeMemory.Family.UpperSets.Boundary
+CascadeMemory.Family.UpperSets.ObstructionDuality
+CascadeMemory.FinHigraph.AtomsOfMeanings
+CascadeMemory.FinHigraph.Descendants.Cyclic
+CascadeMemory.Form.Glue.Windows.Cofinality
+CascadeMemory.Form.Glue.Windows.DistinctLabels
+CascadeMemory.Form.Glue.Windows.ExactRealization
+CascadeMemory.Form.Glue.Windows.ExposingFamilies
+CascadeMemory.Form.Glue.Windows.FiniteLocalSets
+CascadeMemory.Form.Glue.Windows.JoinDependency
+CascadeMemory.Form.Graph.Certificates.CutsAndBundles
+CascadeMemory.Form.Graph.Certificates.CutsAndBundlesLimits
+CascadeMemory.Form.Graph.Certificates.ForbiddenBundles
+CascadeMemory.Form.Graph.Certificates.GuardConditions
+CascadeMemory.Form.Graph.Certificates.MergedInstallations
+CascadeMemory.Form.Graph.DirectedReach
+CascadeMemory.Form.Splits.FiniteChanges
+CascadeMemory.Form.Splits.Hull.LocalHull
+CascadeMemory.Form.Splits.ProfileTrees
+CascadeMemory.FutureTests.Calculus.Basic
+CascadeMemory.FutureTests.Calculus.Saturation
+CascadeMemory.Histories.Edits.CorrectionReach
+CascadeMemory.Histories.Edits.EditTargets
+CascadeMemory.Histories.Edits.MissingInformation
+CascadeMemory.Histories.Edits.PremiseRecords
+CascadeMemory.Histories.Edits.RevisionReach
+CascadeMemory.Histories.Edits.SeparateEdits
+CascadeMemory.Histories.Equivalence.SamePresent
+CascadeMemory.Histories.JointReturns.CommonHistory
+CascadeMemory.Histories.JointReturns.Examples.RecordTriangle
+CascadeMemory.Histories.JointReturns.SharedOccurrences
+CascadeMemory.Histories.Records.Retention
+CascadeMemory.Histories.Records.StepDetermination
+CascadeMemory.Histories.Time.Examples.FurnaceOrders
+CascadeMemory.Histories.Time.IntervalLaws
+CascadeMemory.Histories.Time.LoggedValues
+CascadeMemory.Histories.Time.SegmentedHistories
+CascadeMemory.Histories.Time.TimeInConditions
+CascadeMemory.Histories.Time.WindowDurations
+CascadeMemory.Inquiry.ChangeVersusRevision.Boundaries
+CascadeMemory.Inquiry.ChangeVersusRevision.Change
+CascadeMemory.Inquiry.ChangeVersusRevision.LawExplanations
+CascadeMemory.Inquiry.ChangeVersusRevision.RuleReplacement
+CascadeMemory.Inquiry.DisturbingTests.AdaptivePlans
+CascadeMemory.Inquiry.DisturbingTests.BoundedDisturbance
+CascadeMemory.Inquiry.DisturbingTests.DecisionCounts
+CascadeMemory.Inquiry.DisturbingTests.DestructiveSettling
+CascadeMemory.Inquiry.DisturbingTests.ExperimentPlans
+CascadeMemory.Inquiry.DisturbingTests.ForkExclusion
+CascadeMemory.Inquiry.DisturbingTests.HarmlessTests
+CascadeMemory.Inquiry.DisturbingTests.ListReplacement
+CascadeMemory.Inquiry.DisturbingTests.PerformedTests
+CascadeMemory.Inquiry.DisturbingTests.PointwiseCourses
+CascadeMemory.Inquiry.DisturbingTests.PresentQuestions
+CascadeMemory.Inquiry.Horizons.IntersectionImages
+CascadeMemory.Inquiry.Issues.MentionSome
+CascadeMemory.Inquiry.Issues.ObstructionBreaking
+CascadeMemory.Inquiry.Issues.ResidualPairs
+CascadeMemory.Inquiry.Menus.HellyNumber
+CascadeMemory.Inquiry.Menus.Preservation
+CascadeMemory.Inquiry.Menus.SufficientPartitions
+CascadeMemory.Inquiry.RestrictionFutures.MeetFutures
+CascadeMemory.Inquiry.RestrictionFutures.RestrictionFutures
+CascadeMemory.Inquiry.Revision.Acts
+CascadeMemory.Inquiry.Revision.Bitemporal
+CascadeMemory.Inquiry.Revision.EditRepertoires
+CascadeMemory.Inquiry.Revision.Justification
+CascadeMemory.Inquiry.Schema.OutcomeCells
+CascadeMemory.Inquiry.Schema.Residual
+CascadeMemory.Inquiry.Schema.Resolves
+CascadeMemory.Inquiry.Wanted
+CascadeMemory.JointIdentification.Trials.OneVersusTwo
+CascadeMemory.Language.GapCodes.PairCode
+CascadeMemory.Language.GapCodes.StandingReports
+CascadeMemory.Language.Identifications.GeneratedEquivalence
+CascadeMemory.Language.Polarity.TupleOrientation
+CascadeMemory.Matching.CapacitatedCovers
+CascadeMemory.Matching.Capacities
+CascadeMemory.Matching.MinimalObstructions
+CascadeMemory.Matching.StarCharging
+CascadeMemory.Observation.FibreConstancy.Limits
+CascadeMemory.Observation.FibreConstancy.Resolution
+CascadeMemory.Observation.Filtering.SetMembership
+CascadeMemory.Observation.PointDetermination.Correspondences
+CascadeMemory.Observation.ReadingVerdicts.Enclosures
+CascadeMemory.Observation.ReadingVerdicts.Settlement
+CascadeMemory.Observation.Retention.ConsumerRelativeState
+CascadeMemory.Observation.Retention.ContinuationCosts
+CascadeMemory.Observation.Retention.CountsUnderDeletion
+CascadeMemory.Observation.Retention.DeclaredCollections
+CascadeMemory.Observation.Retention.DeclaredQuestions
+CascadeMemory.Observation.Retention.EllipsoidPremises
+CascadeMemory.Observation.Retention.FiniteRecords
+CascadeMemory.Observation.Retention.HorizonCounts
+CascadeMemory.Observation.Retention.InformationStates
+CascadeMemory.Observation.Retention.MixedFixedPoints
+CascadeMemory.Observation.Retention.PartialOperations
+CascadeMemory.Observation.Retention.PastTargets
+CascadeMemory.Observation.Retention.RivalLogs
+CascadeMemory.Observation.Retention.SeparateNotJoint
+CascadeMemory.Observation.Retention.WordsBothPerform
+CascadeMemory.Ops.CountedAdmission
+CascadeMemory.Organization.CellScope.CallLocality
+CascadeMemory.Organization.CellScope.ListingStability
+CascadeMemory.Organization.CellScope.ReachedDescriptions
+CascadeMemory.Organization.Correspondence.Wholes
+CascadeMemory.Organization.Guarantees.Diagnosis
+CascadeMemory.Organization.Occupancy.Attribution
+CascadeMemory.Organization.Occupancy.ContinuityAcrossReplacement
+CascadeMemory.Organization.Occupancy.DateAndTimeCorrections
+CascadeMemory.Organization.Occupancy.DatedLogs
+CascadeMemory.Organization.Occupancy.DatedResolution
+CascadeMemory.Organization.Occupancy.DatedWords
+CascadeMemory.Organization.Occupancy.EvictingPresentation
+CascadeMemory.Organization.Occupancy.EvictingWords
+CascadeMemory.Organization.Occupancy.LosingLinks
+CascadeMemory.Organization.Occupancy.Misaddressing
+CascadeMemory.Organization.Occupancy.MixedWords
+CascadeMemory.Organization.Occupancy.OperationClasses
+CascadeMemory.Organization.Occupancy.OperationMonoids
+CascadeMemory.Organization.Occupancy.OverwriteComposition
+CascadeMemory.Organization.Occupancy.PlaceAndAnchoredReports
+CascadeMemory.Organization.Occupancy.RepairRecords
+CascadeMemory.Organization.Occupancy.Replacement
+CascadeMemory.Organization.Occupancy.Replacement.FutureEquivalence
+CascadeMemory.Organization.Occupancy.Replacement.RepairVersusReplacement
+CascadeMemory.Organization.Occupancy.RestrictedDecoding
+CascadeMemory.Organization.Occupancy.SharedPlaces
+CascadeMemory.Organization.Occupancy.TargetTraces
+CascadeMemory.Organization.Occupancy.UndefinedReadings
+CascadeMemory.Organization.Occupancy.WorldVaryingNames
+CascadeMemory.Organization.Supplier.Modes
+CascadeMemory.Organization.Supplier.ModesNotFromAtoms
+CascadeMemory.Organization.Supplier.Readings
+CascadeMemory.Organization.Supplier.Realization
+CascadeMemory.Organization.Supplier.RefusedOrganizations
+CascadeMemory.Organization.Supplier.Splicing
+CascadeMemory.Organization.Supplier.UnknownOrganization
+CascadeMemory.Reference.BearerRenaming.Input
+CascadeMemory.Reference.Designation.AttributionPreservation
+CascadeMemory.Reference.Evaluator.ClosureCost
+CascadeMemory.Reference.Identity.BearerAccounts
+CascadeMemory.Reference.Identity.ProfileLanguage
+CascadeMemory.Reference.Identity.ProfileRival
+CascadeMemory.Reference.Kinds.DegreesOfFreedom
+CascadeMemory.Reference.Kinds.PresupposedClaims
+CascadeMemory.Reference.Locality.AtomMaps
+CascadeMemory.Reference.Placement.AddedBearer
+CascadeMemory.Reference.Placement.AtomicPlacement
+CascadeMemory.Reference.Placement.BearerBlobs
+CascadeMemory.Reference.Placement.BearerBlobsWellFormed
+CascadeMemory.Reference.Placement.BearersAndBlobs
+CascadeMemory.Reference.Placement.ConservativeClause
+CascadeMemory.Reference.Placement.DatedPlacement
+CascadeMemory.Reference.Placement.EffectivePlacement
+CascadeMemory.Reference.Placement.ErasedPlacement
+CascadeMemory.Reference.Placement.ExistenceRule
+CascadeMemory.Reference.Placement.ReportedPlacement
+CascadeMemory.Reference.Presentations.DependentCarrier
+CascadeMemory.Reference.Supplier.ConstrainedIntervals
+CascadeMemory.Reference.Supplier.NoAtoms
+CascadeMemory.Reference.Tokens.Identification
+CascadeMemory.Reorganization.Refinement.AnswerPreservation
+CascadeMemory.Reorganization.Refinement.AtomCorrespondence
+CascadeMemory.Reorganization.Refinement.ComponentAtoms
+CascadeMemory.Reorganization.Refinement.Directional
+CascadeMemory.Reorganization.Refinement.Subhierarchy
+CascadeMemory.Settling.Obstructions.AccessClasses
+CascadeMemory.Settling.Obstructions.AccessWitnessBound
+CascadeMemory.Settling.Obstructions.AccessWitnessExactness
+CascadeMemory.Settling.Obstructions.CertificateSize
+CascadeMemory.Settling.Obstructions.Inseparability
+CascadeMemory.Settling.Obstructions.MonotoneHardness
+CascadeMemory.Settling.Strategies.Settleability
+CascadeMemory.State.Observation.AccountAgreement
+CascadeMemory.State.Observation.Counterexamples
+CascadeMemory.State.Observation.Distinguishability
+CascadeMemory.State.Observation.ForgettingWords
+CascadeMemory.State.Observation.ResetWords
+CascadeMemory.State.Operations.Composition
+CascadeMemory.State.Operations.FormationQualificationSuccession
+CascadeMemory.State.Operations.ObservedSuccession
+CascadeMemory.State.Present.ContinuingCondition
+CascadeMemory.State.Present.DerivedStateLifts
+CascadeMemory.State.Present.FourAccounts
+CascadeMemory.State.Present.FreeBeyondOrganization
+CascadeMemory.State.Present.LawAgainstSilence
+CascadeMemory.State.Present.OrganizationModes
+CascadeMemory.State.Present.PooledRoutes
+CascadeMemory.State.Present.RecordProfiles
+CascadeMemory.State.Present.Routes
+CascadeMemory.State.Present.Stages
+CascadeMemory.State.Present.UnrecordedBearers
+CascadeMemory.State.Present.WholeAndParts
+CascadeMemory.Sufficiency.Descent.RepeatedChanges
+CascadeMemory.Sufficiency.PointDetermination.AdditiveOperations
+CascadeMemory.Support.Additivity.ClassesOfGrounds
+CascadeMemory.Support.Comparisons.Menus
+CascadeMemory.Support.Relevance.QuestionRelevance
+CascadeMemory.Support.Resolution.Limits.ObstructionCatalogue
+CascadeMemory.Support.Resolution.ObstructionCatalogue
+CascadeMemory.Support.Transversals.ViolationFamily
+CascadeMemory.Withdrawal.Core
+CascadeMemory.Withdrawal.Exclusion
+CascadeMemory.Withdrawal.IndexedFamilies
+CascadeMemory.Withdrawal.Infinite
+CascadeMemory.Withdrawal.Ledgers.EntryLedgers
+CascadeMemory.Withdrawal.Ledgers.FutureFixedPoint
+CascadeMemory.Withdrawal.Ledgers.Operations
+CascadeMemory.Withdrawal.MinimalLosses
+CascadeMemory.Withdrawal.Partners.Equivalence
+CascadeMemory.Withdrawal.Partners.Limits
+CascadeMemory.Withdrawal.Partners.TotalSides
+CascadeMemory.Withdrawal.Records.Ties
+CascadeMemory.Withdrawal.Resolution
+CascadeMemory.Withdrawal.Windows.JointField
+~~~~
+
+## The pattern that selected the sample and its imports
+
+~~~~text
+Matching\.MinimalObstructions$|Assembly\.Surgery\.SetSplitting$|Form\.Graph\.DirectedReach$|DutyAssignment\.Services\.DivisionWindowChoice$|Form\.Splits\.ProfileTrees$|DutyAssignment\.Services\.Control$|Withdrawal\.Records\.Ties$|Assembly\.Ports\.PathReadings$|Language\.GapCodes\.StandingReports$|Support\.Resolution\.Limits\.ObstructionCatalogue$|Form\.Graph\.Certificates\.GuardConditions$|Withdrawal\.Partners\.TotalSides$|Abstraction\.Bridges\.CrossingPatterns$|Observation\.ReadingVerdicts\.Enclosures$|Ops\.CountedAdmission$|Observation\.FibreConstancy\.Limits$|Balance\.Meter\.CoarseReadings$|Form\.Glue\.Windows\.DistinctLabels$
+~~~~

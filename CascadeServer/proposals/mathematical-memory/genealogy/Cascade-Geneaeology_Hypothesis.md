@@ -38103,3 +38103,1014 @@ Nothing earlier has been altered. Read these beside it.
 2. `P/ACCOUNT.md`, section 5, gives four subjects. LR10 gives eight, and LR18 adds a ninth.
 3. `P/ACCOUNT.md`, section 6, calls "these two sets meet" a possible root. It is already in the corpus as `FutureTests.Calculus.Hit`, and LR10 proves the connection.
 4. The Tools notebook's early table lists `image_eq_join_iff` ← `recon_eq_iff` as a reuse opportunity, and the `transport_pattern` replacement as not re-elaborated. The first is a true interpretation that should not replace the proof. The second compiles.
+
+
+---
+
+# Supplement · Mathematics recovered on a second reading of the seventeen-investigator commission
+
+**Source.** The conversation “Cascade mathematical investigation commission”; second recovery pass, 26 December 2026, after the contribution above was published. Corpus `cf2728b3548a132bab70da8b049ad354642680a2`. New Lean named here is disposable and was not checked against later revisions.
+
+A separate Claude investigator (Opus) reread every report, critique and Lean file, and found results that no report had connected. The lead then re-elaborated its four new files: no `sorry`, standard axioms only.
+
+**What this changes in the contribution above.**
+- CM7’s “one organizational law behind two unrelated numbers” is now half Lean, in an abstract model of component sets: 2c + 1 findings are contradictory and each is needed (`cap_refutes`, `cap_minimal`). A finite search agrees for c = 1 and 2. Its transfer to actual organizations, and the claim that 2c + 1 always suffice, are still proposed.
+- CM7’s question, whether an organization can make all n incomparable demands necessary, now has a paper construction (4.2 below). It is not in Lean.
+- CM7’s “conditional assertion and conditional demand” was speculation. Section 4.2 gives the exact common condition, *one maximal state*, with Lean on both sides, and says where the two still differ.
+- Novelty was not checked in the Laboratory for any of it.
+
+## Mathematics of the six investigations · atlas, counterexamples, open questions and unnoticed joins
+
+25–26 December 2026. Sources are the reports, critiques, findings and Lean files under `C/` (this investigation), all at corpus revision cf2728b.
+
+**Why this entry exists.** I searched the interpretive parts of the three notebooks for the names below. Apart from `orgRep_count`, `irredundant_iff_card`, `flat_triangle`, `records_issue_org`, `most_wholes`, `fut_spare_iff`, `fut_along_iff`, `fut_move_iff`, `history_record`, `exists_state`, `state_refines` and `resolves_iff_issue`, almost none is mentioned, though many ideas appear in prose. No theorem list, no register of counterexamples and no collected list of open questions exists there. Section 4 is new mathematics.
+
+**Labels.** *Corpus* = Lean-established (corpus). *Lean* = Lean verified in this investigation. *Lean, new* = verified for this entry, files in `` (N1, N2, N3; no `sorry`; no axioms beyond the usual three). Others: paper deduction, finite observation, proposed theorem, speculation, open question, refuted, missing evidence. "Feeds" names a possible next use and is speculation unless stated.
+
+### 1 · Theorem atlas
+
+#### 1.1 Issues as set systems (C/I1/I1.lean, namespace I1; finder I1, qualified by C1)
+
+Notation: `Down I` = closed under subsets; `Covered I` = each resolving state lies in a maximal one; `maxes I` = maximal states; `mentionSome R` = sets of situations sharing a response. All Lean. No organization occurs in this group.
+
+| Theorem, line | Statement and hypotheses | Uses → feeds |
+|---|---|---|
+| `irredundant_iff_delete`:46 | No whole's situations lie within another's iff deleting any whole changes the issue. Any W, B. | → tests of whether a source or route is idle |
+| `exists_irredundant_iff`:66 | An irredundant relation represents I iff `Down I ∧ Covered I`. | Corpus `irredundant_generators_iff` gives it by complement (`from_prior`, Prior.lean:314) → infinite inquiries |
+| `unique`:80 | Two irredundant relations with one issue: exactly one bijection of responses preserving incidence. | same prior theorem → identity of responses up to use |
+| `lower`:91, `irredundant_iff_card`:96 | #maxes ≤ #responses, always; for finitely many responses equality iff irredundant. | Corpus `encard_maximal_mentionSome_le` (CertificateSize.lean:69) |
+| `cof_le`:119, `exists_cof`:125 | For `Down I` the least number of responses is the cofinality of (I, ⊆). No covering needed. | Mathlib `Order.cof` → cost of infinite records |
+| `share_iff`:158 | With `Covered I`: representable with "two responses sharing k situations are one" iff `Down I` and states sharing k situations have their union in I. | k = 2 is corpus `PairLaw` (Wholes.lean:131) |
+| `laminar_iff`:178 | With `Covered I`: nested-or-disjoint responses suffice iff `Down I` and overlapping states have union in I. | foundation `partition_iff_overlapClosed` |
+
+#### 1.2 Issues carried by organizations (same file)
+
+| Theorem, line | Statement and hypotheses | Uses → feeds |
+|---|---|---|
+| `exists_org_keys`:201 | For keys naming *distinct* wholes, every finite table is realized by a well-formed organization with at least N blobs. | `exists_org_agree` (Realization.lean:690) → shows the conflict check is vacuous here |
+| `orgRep_iff`:233 | One key per whole: representable by m designated wholes iff `mentionSome` of a relation with m responses. Any W. | → the encoding verdict |
+| `exists_orgRep_iff`:252 | Some m works iff `Down I`, `Covered I` and finitely many maxima. | |
+| `orgRep_count`:271 | With `Down I`, `Covered I`: m serves iff #maxes ≤ m and (0 < m → I nonempty). | → 1.3, 1.4 |
+| `keys_compare`:317, `colour_of_keys`:327 | Two keys of one lawful whole holding one bearer are two components, or one entails the other. Hence at most two maxima per whole per situation, one under `ComponentsDisjoint`. | the overlap law, `componentsDisjoint_atoms` (Realization.lean:175) → 4.1, 4.4 |
+| `wholes_iff`:434 | Finite W, `Down I`, I nonempty, keys free: at most m wholes iff `maxes I` has an m-colouring with each situation in at most **two** maxima of a colour. | |
+| `wholes_star_iff`:457 | The same under `disjointStar`, with **one**. | → 4.1 |
+| `one_whole`:825 | Finite W, B nonempty, R irredundant, each situation accepting at most two responses: components of one whole suffice. | |
+| `blobs_lower`:584, `exists_least_blobs`:632, `main`:739 | Member or constituent reading: at least #(maxima ∪ cells) blobs; attained for finite W with `disjointStar`, free choice of links, distinct bearers. | |
+| `rigid`:591 | Constituent reading at the least count: immediate containment is determined, cell inside a maximum that is no cell. | narrowed by C1: says nothing of matched blobs' constituents |
+| `blobs_reach_lower`:995, `blobs_reach_upper`:1044 | Finite W, keys other than components: #cells + #maxes ≤ blobs + #matching; every matching attained by atomic blobs read within one link. | → least-cost monitoring |
+| `links_free`:766 | Replacing all links changes no well-formedness, member or constituent. | → 4.3 |
+| `tree_iff`:806 | Finite W, constituent reading, no blob immediately in two: exactly `Down` and overlap-union-closed issues. | fails for reach, 2.1 |
+| `triangle`:849, `records_triangle`:920 | Triangle: three wholes read once each; one whole through components; three again under `disjointStar`. For records: always at least three *keys*. | |
+
+#### 1.3 Records (C/I2/I2.lean; finder I2)
+
+`compat A u` is the family of groups of observers whose records, through watch sets A, have a common history.
+
+| Theorem, line | Statement and hypotheses | Uses → feeds |
+|---|---|---|
+| `compat_range`:455 | Over Fin n: K is some records' compatibility family iff ∅ ∈ K and K is downward closed. Alphabet and watch sets are *chosen*. | generalizes a gadget in `Circuit.short_records` → 1.2 by `orgRep_count` |
+| `realize_within`:418 | If all singletons lie in K, records can stay within watched kinds and repeat nothing. | |
+| `compat_over_runs`:683 | Finite ι: every downward-closed K appears with one-letter records once histories are restricted to a prefix-closed language. | → content moves from records to system |
+| `circuit_of_obstruction`:630 | Fixed watch sets: a minimal incompatible group of n ≥ 3 forces a `Circuit` of length n. | `locally_common_suffices_iff_circuit` (CommonHistory.lean:564) → 4.5 |
+| `triple_of_trace_le`:469 | o, j, k pairwise compatible, and kinds of o ∩ kinds of j lie among kinds of k: all three compatible. | `exists_merge_iff` twice |
+| `card_le_of_star`:566 | If J is pairwise compatible with o, yet no triple {o, j, k} is, then #J ≤ C(d, ⌊d/2⌋), d the kinds in o's record. | the previous, and Sperner → record dimension |
+| `not_realizable_pairs`:596 | No finite records on ℕ have compatibility family {S : #S ≤ 2}, over any alphabet. | the previous |
+| `compat_finIssue`:615 | "All finite sets" is realized on ℕ by one-letter records. | |
+| `compat_reverse`:105, `compat_times`:122, `fibre_infinite`:150, `no_witness_function`:159 | Reversal and m-fold repetition (m > 0) preserve the issue; infinitely many records give the triangle issue; no function of the issue returns common histories. | `mentionSome_eq_Tri` |
+| `Joint.records_issue_org` (Joint.lean:1853), `most_wholes`:1868 | Discussed in the notebooks. The second part of `most_wholes` needs freely chosen observers. | → 4.5 |
+
+#### 1.4 Existence and placement (C/I3/I3.lean, After.lean; finder I3, `fitting_free_iff` by C1)
+
+"Free" means: requiring `PlacedExists` changes no possible polar answer.
+
+| Theorem, line | Statement and hypotheses | Uses → feeds |
+|---|---|---|
+| `holds_iff_join`:82 | Any reading of b is: b placed at some atom a, and a's own readings. No lawfulness needed. | one transport lemma → attribution to positions, 4.6 |
+| `wellFormed_mono`:140, `law_preserved`:194 | Shrinking atomic placement keeps well-formedness; each of seven clauses is kept *alone* by erasure. | `atoms_erase`, `effA` |
+| `conservative_of_closed_class`:246 (cases :256, :262, :268, :277) | Erasure-closed classes: free. Hence blob counts, fixed higraph with shrink-closed placement, all lawful suppliers. | `possibleAnsWhere_iff_of_effA_closed` |
+| `placed_iff_all_on_org`:298 | On organizations the clause covers every atom, not only members. | |
+| `singleton_conservative_iff`:308, `pool_loses`:328 | One supplier: free iff it has no member. If every supplier places someone from finite P, the input "none of P exists" has cases without the clause and none with it. | |
+| `conservative_iff_named`:567 | Finite placement, and closure under renamings fixing finite N: free iff every E ⊆ N can be unplaced while matching any finite list of other entries. | `conservative_iff` → C1: of narrow use |
+| `anonymous_conservative`:607, `full_conservative`:622 | Closed under all renamings: free. "Every atom occupied" is free. | |
+| `rules_compose_of_bounded`:482 | If all member and constituent facts lie at wholes below n, freeness of each per-bearer rule gives freeness of the clause. | → 4.7 |
+| `fitting_free_iff`:696, `lawful_fitting_free_iff`:715 | Satisfiable readings: over organizations free iff no positive reading; over lawful suppliers iff no positive **member** reading. | `exists_fits_iff_not_conflict` |
+| `exists_org_agree_tight`:350 | The realization can place only listed bearers holding listed entries. | repairs `construction_places_all`:365 |
+| `placedRep_iff`, `placedRep_count`, `placedRep_covering`, `restrict_count`, `erase_representation` (After.lean:947–1005) | Representation under the clause = `OrgRep` and every resolving state among existing situations E; a covering issue forces E = W; restriction needs no more wholes; erasure repairs a representation at no cost. | 1.2 → 4.3 |
+
+#### 1.5 Assertion and withdrawal (C/I4/Main.lean, Response.lean; C/C2/Entail.lean)
+
+Γ is the background family; bodies are arbitrary sets of assertions. `Fut` is `EntryLedger.Fut`.
+
+| Theorem, line | Future equivalence is agreement on | Conditions |
+|---|---|---|
+| `labRec_empty_iff`:87 | the admitted family | no operation |
+| `fut_along_iff`:58 | for each case, joint labels of its excluders | finitely many labellings |
+| `C2.fut_any_labels_iff` (Compose.lean:167) | those joint labels on every *finite* part | any labellings |
+| `fut_sources_iff`:117 | what each source alone admits | sets of sources |
+| `fut_contents_iff`:140 | which contents, not already true on Γ, are asserted | S nonempty |
+| `fut_both_iff`:167 | who asserted which of those | |
+| `fut_single_sources_iff`:244 | opposing sources, or both opposing sets infinite | one source per step |
+| `fut_noRetract_iff`:551, `fut_all_iff`:444 | acceptance state, blocking sources, waiting pairs; with retraction, outright excluders, dormant pairs, visible acceptances | release by name |
+| `fut_reread_iff`:757 | the whole relation and present meanings | Γ nonempty |
+| `efut_iff` (Entail.lean:39) | cases held, and the subfamilies of them each source permits | release by entailment |
+
+Further Lean theorems of consequence:
+- `family_suffices_sources_iff`:193. The present family is a state for source withdrawal iff at most one source, or every content holds on Γ.
+- `eliminable_iff`:639 (by name): no dormant claim against any case. `Entail.eliminable_iff`:79: whatever family a source permits, it permits the subfamilies. `one_eliminable_iff`:99: for one claim, no held case refutes it or its antecedent is settled.
+- `outright_iff_no_joint` (Response.lean:123). Withdrawal alone, by entailment: outright assertion suffices iff any jointly excluded case is excluded by one of those sources. → 4.2.
+- `by_name_withdrawal`:166: by name, withdrawal never needs a conditional.
+- `no_function_iff` (Main:355): the last clause of corpus `withdraw_presupposed` holds iff some case lacks the presupposition. `strict_cond_fut_iff`:339 is the sourced form.
+- `accept_eq_restrict_iff`:655: accepting equals restricting iff nothing waiting on p excludes an admitted case.
+- `sources_iff_corpus`:28, `corpus_from_sources`:48: the two-way relation to `fut_full_iff_blockingLabels` (BlockingLabels.lean:39).
+- `run_move`:211, `move_perm`:233, `removal_never_returns`:316: the two-part witness state, its order-independence, and the invariant that kills one-part representations: under pure removal an answer that returns never changed.
+
+#### 1.6 Stress and the witness theorem (C/I5/PeakExposure.lean, C/C2/Compose.lean)
+
+| Theorem, line | Statement and hypotheses | Uses → feeds |
+|---|---|---|
+| `final_eq_cutAt`:140 | Surviving links = original ∩ those at every imposed state. No order. | `final_losing` |
+| `same_in_every_family_iff`:38, `summarised_by_one_iff`:57 | Two imposed sets agree for every monotone family iff they generate the same upper set; one state summarizes iff it is an attained least element up to equivalence. | → what a proof load can certify |
+| `survives_tfae`:85 | H nonempty: least element ⟺ separately reached implies reached by common links, for all monotone families. | dual of `one_stage_tfae` (PooledRoutes.lean:25) |
+| `final_eq_iff_peak`:159 | Monotone original, attained peaks: same survivors iff the original has the same links at both peaks. | |
+| `read_iff_forall`:199, `futures_iff`:231, `C2.futures_iff'`:301 | Comparable states, monotone links, lawful: a reading after p is yes iff originally yes at all states of p and its own; equal futures = equal *present readings*. | `read_losing` (LosingLinks.lean:247) → 4.2 |
+| `indistinguishable_iff`:245 | Same hypotheses for two originals: some plan separates iff some two-test list does. | |
+| `run_rebase`:355, `separates_storedTop`:371 | The stored edge list is invisible to every plan, for `probing` too; restricting to "top = stored" changes no verdict on questions not reading it. | |
+| `finite_runs_of_table`:393, `exists_mul_of_never_lost`:486 | A finite observation table with congruence gives finitely many records; finitely many persistent reachable goals are met by one word of length ≤ n·#goals, in any monoid with subadditive length. | `finite_records`, `exists_list_of_never_lost` |
+| `threshold_after`:527, `threshold_same_iff`:533 | Limits in ℕ∞: demand d after peak p is max(d, p); two peaks agree iff no limit lies between. | → quantity in stress |
+| `C2.fut_spare_iff_rfutRep`:39 | The witness theorem is corpus `RFutRep`. | `rfutRep_range_iff` |
+| `C2.fut_of_isolating`:47, `fut_of_nested`:77, `present_of_nested`:89 | If words isolate witnesses, everything is kept; nested masks: present plus one step suffices; from one start, the present alone. | → 4.3 adds a third case |
+| `C2.fut_losing_iff`:259, `fut_history_iff`:272 | Two originals: answers now and after one test; one original: answers now. Comparable. | |
+
+#### 1.7 Last writes and eviction (C/I6/I6.lean)
+
+- `runInstalls_cell`:140, `runInstalls_action_eq_iff`:193 (V nonempty): "role r holds k" is a reset coordinate; two installation words act alike iff every cell has the same last write. Uses `ResetWords.run_eq`:25. Feeds the semantic half of `runInstalls_eq_iff_conGen` (EvictingPresentation.lean:316; I6's conjecture) and 4.6.
+- `determined_cond_iff`:314: if the *projected* initial set is nontrivial, a condition is determined iff some letter writes it.
+- `keySim_iff_resolves`:386, `graph_of_resolves`:415, `run_of_intertwine`:464: key simulation is resolution of the containment relation; factorization gives the graph; a map preserving reads and effects on a closed set preserves every plan's record.
+
+#### 1.8 Genealogy and the randomly drawn files
+
+- C/G/Genealogy.lean: `exists_state`:40 (every question on words has a system identifying exactly future-equivalent words), `sufficient_of_conserving`:65, `unoccupied`:83, `readings_never_identify`:101. C/L/Section44.lean: `past_reach_sufficient_iff`:8 and `past_reach_unknown_sufficient_iff`:18.
+- A4: `relative_futures` (S1.lean:61), directed reachability on S after additions inside S; `iff_single`:126, dependent one-coordinate theorem; `diff_determined_iff` (S5.lean:7).
+- A1: `maskOverlayFutures` (DR.lean), masks plus overlays see exactly the off-diagonal arcs; `single_suffices` (t3.lean:23), one-letter tests suffice.
+- A3: `restricted_profile_eq_iff` (t3.lean:62), profiles agree iff equal, both miss, or both cover [0,1], for 0 ≤ ε.
+- J/check: `colorable_iff` (d.lean), `sizes` (b.lean: infinite A, #A < #X, both least sizes succ #A), `no_bound` (c.lean: every odd cycle is a minimal non-replaceable middle), `hR_of_finite` (g.lean).
+
+### 2 · Counterexamples and refuted claims
+
+#### 2.1 Hypotheses that cannot be dropped
+
+| Dropped | Example (all Lean unless marked) |
+|---|---|
+| Finiteness or covering, for a minimum | Finite subsets of ℕ: no maximal state, every representation infinite (`finIssue_fails`) |
+| Constituent reading, in `tree_iff` | Three linked atomic blobs, no containment, carry the triangle by reach (`flat_triangle`, C1) |
+| Finitely many records, in `compat_range` | {S : #S ≤ 2} on ℕ (`not_realizable_pairs`) |
+| Finite placement, in the anonymity theorem | Every bearer a member of whole 0; lawful, renaming-closed, not free (`anonymity_needs_finite`) |
+| Erasure closure, as *necessary* | "Every atom occupied" is free but not closed (`full_not_closed`) |
+| Bounded wholes, for composing rules | Organizations placing 0 or 1 (`rules_do_not_compose`) |
+| Finite J, for the full joint record | Labellings indexed by ℕ, assertions as Boolean sequences: the infinite joint is strictly too fine (`infinite_joint_too_fine`) |
+| Sets of sources rather than one per step | Two infinite opposing sets become indistinguishable (`fut_single_sources_iff`) |
+| Meet preservation, for an unimposed summary | Two incomparable states on Bool × Bool (`meet_not_enough`) |
+| Comparable states | n sets where every proper subset agrees and only all n differ (`distinction_needs_all`); two routes in a lawful organization (`present_fails_org`) |
+| Projected nontriviality, for forgetting | Nontrivial I with constant projection, empty word (`whole_nontrivial_insufficient`); one constituent makes an installation invisible (`action_eq_needs_two_constituents`) |
+| `[Finite N]` in `drop_determined_iff` | N = ℕ, values (1/2)^k, evens read on one occasion, odds on another (J, a.lean) |
+| Finiteness in `tops_spec_iff_of_finite` | Option ℕ, predicates p with (∃n, p n) → p ∞ and p ∞ → eventually p (A3, t1.lean) |
+| Strictness in `drop_determined_iff_read` | Three nodes, x = 0, ends read: the middle is squeezed (A3, t4.lean) |
+| Three blocks in `forall_patterns_iff` | Two blocks, no internal links (J, d.lean) |
+| The empty word is not enough for `togetherFutures` | On Bool, the empty graph and one arc (A1, t3.lean) |
+
+#### 2.2 Structure lost or kept in unexpected places (Lean)
+
+- `emptied_product`: a constituency survives erasure while the whole's ordered meaning becomes empty.
+- `unplace_not_organizational`: unplacing a bearer leaves its reach, so it leaves the class.
+- `placedExists_misses_component`: on lawful suppliers the clause overlooks a component reading.
+- `clause_sees_realization`: under "7 is in component 0 of whole 0", organizations and lawful suppliers agree on every input until the clause is added.
+- `constituent_not_member`: an occupied component, a whole with no member.
+- `sources_contents_not_joint`: contents {0} ⊂ {0,1} on three cases; s:{0}, t:{0},{0,1} against s:{0},{0,1}, t:{0}.
+- `who_made_the_conditional`: needs s ≠ t and a held case with p and without c.
+- `withdrawal_needs_conditional`: source 1 claims a; source 2 claims c if a; one case lacks a, one has a and lacks c.
+- `full_record_too_fine`: the by-name record separates bodies with one entailment future.
+- `acceptance_not_removal`, `retraction_ordered`: accept-then-withdraw returns to the start; accept and retract do not commute.
+- `leaves_stored_top`: a losing state leaves the shape of `Modes.fitting`. `damaged_is_original`: every damaged state is a legal undamaged one, so history is not certified by condition.
+- `evict_role_not_reset`, `cond_not_reset_under_role`, `trace_not_endpoint`, `traces_resolved_not_keySim`: the naive role, the condition under role repair, the endpoints, and traces alone each fail as records.
+
+#### 2.3 Refuted or narrowed claims
+
+| Claim, claimant | Outcome |
+|---|---|
+| Overlapping responses need a blob with two parents (I1) | Refuted by C1 for reach |
+| Triangle needs six blobs (I1, I2) | Three with reach |
+| Least blobs with reach = max(#cells, #maxes) (considered by I1) | Refuted on paper: the six pairs of four situations plus {a,b},{b,c}: 7 cells, 8 maxima, matching 6, so 9 |
+| Extra blobs are arbitrary (I1) | Refuted: an extra atom with 2's bearer under the whole for {0,1} changes the issue |
+| Uniqueness and existence new (I1) | Withdrawn; corpus had them (C1) |
+| "Base plus source support per content" is least (commission) | Adequate, too fine: `merge_same_source` |
+| "What each source alone admits" as record under entailment | Fails (C2) |
+| Conditional assertion needs separate later acceptance (I4) | Only by name (C2) |
+| Rebasing loses a baseline observable (commission) | Refuted: `run_rebase` |
+| Reset factorization compresses (commission) | Refuted: 0 lines, +659 characters |
+| `getLast?` redefinition is harmless (I6 variant B) | Broke `OperationMonoids`, `EvictingPresentation` |
+| One tree obstruction per even order (A1) | J finds 3, 6, 10, 20 at orders 4, 6, 8, 10: one comb, free pendant capacities |
+| A horizon-r `Fut` is absent (A2) | `HorizonCounts.upTo`, `FutUpTo` exist (J) |
+| Least refuting size does not extend past ℕ (A4) | It does (J, `sizes`) |
+| Always two collapsed profile classes (A3) | The covering class is empty when 2ε < 1 (J) |
+| Bounded blob count, or nonemptiness, costs an answer (suggested to I3) | Both cost nothing |
+
+### 3 · Unresolved questions stated in the files
+
+Kept close to their wording. "Settled here" refers to section 4.
+
+**I1.** Least total blobs when components may also be read ("at least #cells and at most the formula above"). `rigid` and `tree_iff` beyond the constituent reading. `wholes_iff` for infinite W. Computational cost of the two-fold colouring number (C1: ⌈Δ/2⌉ for pairs by Petersen; hardness for general hypergraphs unchecked). Literature on the matching formula; ν's formula as one Lean equation.
+
+**I2.** "Which complexes a given A realizes" (bounded from below in 4.5). The star maxima 1, 2, 3, 4, 6, 9, 14, 21 for m = 1…8: general formula; whether repeated letters enlarge them. Minimum record length realizing a complex. A bearer-per-occurrence organization carrying order.
+
+**I3.** A criterion for conservativity at one input. Anonymity relative to an infinite named set. Dynamics where absent bearers later exist. Non-polar questions; evaluators. `wholes_iff` under the clause (derived, not elaborated).
+
+**I4.** Records when one question's field is observed, with conditionals. Nested conditionals; sourced acceptance; entries resting on entries. Whether `fut_fam_iff` and `fut_noRetract_iff` share a parent. Whether `assume` under entailment fits the two-part extension. Record sizes.
+
+**I5.** The conjunction formula with movement or selective loss. Necessity side of a shortest universal list. Organization realization of `distinction_needs_all` (settled on paper in 4.2). Infinite histories.
+
+**I6.** Replacing `occTrace_eq_iff`. Shortening the presentation proof by the cell criterion. GG and S2 consumers were not rebuilt.
+
+**C2.** Entailment with acceptance limited to named antecedents. Tests that move the thing or lose links selectively.
+
+**A1–A4, J.** Are combs all the tree obstructions, and what are the cyclic ones (6-cycle with two pendants)? An abstract basis lemma for unbounded minimal failures. Bounded parts for replacement with `PairLaw` middles. A step-set version of `Ties` (conjectured clamp r·max|s|+1). A shared monoid-action statement for "equal under all contexts". Novelty of J's rows, least certain for row 14.
+
+**Across.** cf2728b was not rechecked against later revisions. No literature was searched, so everything classical is unattributed.
+
+### 4 · Joins nobody drew
+
+#### 4.1 Organization cost is certificate cost
+
+**Lean, new.** I1 found an edge-colouring number. Arm A2 and the judge found that a disconnection certificate using k distinguishable conditions exists for `edgeNetwork H` iff H is k-colourable. Nobody put them together, since the arms were kept away from Organization.
+
+Let `meet F` be the graph on a family F of sets, joining distinct sets that share a point. Then `NB.cap_one_iff` (N1.lean): an m-colouring of F with each point in at most one set per colour is a proper m-colouring of `meet F`. Hence `NB.wholes_star_iff_cert` (N3.lean):
+
+> For finite W and nonempty downward-closed I: some well-formed organization with `disjointStar` represents I by keys at **at most m wholes** iff there are π : maxes I → Fin m and a disconnection certificate for `edgeNetwork (meet (maxes I))` measurable along π.
+
+It uses `wholes_star_iff`, `exists_measurable_cert_iff_admissible` and `edgeNetwork_admissible_iff` (MergedInstallations.lean:41, :119). It is a four-line composition, so the content is in the two inputs. Consequences on paper: merging installations without losing a proof of separation and packing resolving states into wholes are one problem; and by C1's remark, finding the least m is NP-hard.
+
+**Exact limit.** The two-fold version (`wholes_iff`) is not proper colouring of `meet`. Two sets may share a colour and a point; three may not. A certificate reading needs a network whose admissible merges forbid monochromatic *triples through a point*. *Open question*: is there a natural one?
+
+#### 4.2 Outright assertion and comparable demand are the same condition: one maximal state
+
+**Lean, new.** Three results look unrelated: `outright_iff_no_joint` (I4), `read_iff_forall` (I5), the count of maxima (I1). The bridge is `NB.one_max_iff` (N1.lean), for any W and downward-closed I:
+
+> I consists of the subsets of one set S iff every Γ whose singletons all lie in I lies in I.
+
+- `NB.R.outright_iff_one_max` (N2.lean). Under release by entailment, a body has an outright equivalent for withdrawals iff for each held case the issue "which sets of sources together spare this case" has one greatest member.
+- `NB.S.stress_one_max` (N2.lean). For comparable demands, monotone links, a lawful organization, and a question originally yes at its own state: the histories after which it still reads yes are exactly those inside one set of tests.
+
+Read through `orgRep_count` (paper deduction, finite index sets): **one designated whole** represents the survival issue in both. A conditional claim that matters, and a pair of parallel routes cut by incomparable demands, are each a case needing a second whole. In `present_fails_org` the two maxima are the top test with {some true} and the top test with {some false} (read from the definitions, not elaborated). This is the precise relation of conditional assertion to conditional demand: the second maximum is where "only together" lives.
+
+**Where they still differ.** A test *adds* to the set and can only move toward failure. A withdrawal *removes* from it and can only move toward admission. Also, one maximum does not make the present sufficient. That needs the greatest set to be known: fixed by the original in I5, unknown across bodies in I4, where `family_suffices_sources_iff` fails even for outright claims.
+
+**Routes, paper deduction.** Any downward-closed issue over n demands that contains ∅ is realized by a lawful organization. Take one source atom holding the bearer, one target, and one middle atom per maximal state M. Its two links are in effect at demand j iff j ∈ M, and all links at an added top state, where the question "reaches the target within two links" is asked. The demands are pairwise incomparable, so links are monotone. Every admissible path uses one middle, so the reading survives D iff some M contains D. Taking M = all but one, with and without an extra immortal route, realizes `distinction_needs_all` for every n, which I5 and H6 leave open. The number of distinct paths is at least #maxima, so by Sperner C(n, ⌊n/2⌋) paths always suffice and are sometimes needed. *Test*: elaborate it from `Apart` in Compose.lean:315, replacing two routes by a finite family.
+
+#### 4.3 Absence is cheap, damage is dear
+
+**Lean, new.** I3 studies bearers that do not exist, I5 links that are lost. Both erase something from an organization. Their effect on future questions differs by a quantifier.
+
+`NB.fut_of_questionwise` (N1.lean): if whether an operation spares a witness depends only on the *question*, then future equivalence is equality of present answers. No comparability is needed, and it holds between different starting states. `NB.fut_lose_situations` is the case at hand: losing a set D of situations kills group Γ iff Γ meets D, whichever whole supports it.
+
+So C2's two extremes (isolating, nested) gain a third:
+
+| Mask depends on | State needed | Instance |
+|---|---|---|
+| the question alone | present answers, even between originals | bearers or situations ceasing to exist |
+| witnesses, nested | present answers from one original; one further test between two | comparable stress |
+| witnesses, isolating | everything | sources with contents |
+
+This explains why `restrict_count` never needs multiplicities, while the notebooks' "any h individual losses" needs h+1 copies of every whole.
+
+**Paper deduction on order of operations.** `LosingLinks` changes only which links are in effect; `PlacedExists` reads only `member`; by `links_free` membership ignores links. So no damage of this kind can make the clause true or false. Erasure does change readings of reach, for the absent bearer only (`holds_iff_join`). A damage model that removes *blobs or placements* escapes both statements.
+
+#### 4.4 The number two behind the triangle is the number two behind the five findings
+
+`wholes_iff` caps each situation at two maxima per whole. The chain experiment's `five_needed` (M/chain/T_Dev.lean) refutes permanent loss with five findings. The first depends on `colour_of_keys`, the second on the ban on three components sharing a bearer. Both are the overlap law.
+
+**Prediction.** For a cap of c components: a refutation of size **2c + 1** under permanent loss (c components at time 0, the same c gone at time 1, still a constituent at time 2), against c + 1 for a single time.
+
+- *Lean, new* (abstract model: components as numbers, one antitone family, cap c on the first set): `NB.cap_refutes`, the 2c+1 findings are inconsistent; `NB.cap_minimal`, removing any one restores consistency, for every c.
+- *Finite observation*: enumerating all minimal refutations over three times, the largest has size 3 for c = 1 (sizes to 5, two names) and 5 for c = 2 (sizes to 7, three names).
+- *Proposed theorem*: under `disjointStar`, `five_suffice` becomes "three suffice", sharply. *Test*: tighten the component cap in T_Dev's `Shaped` from two to one, replace {p, q} by {p} in `shaped_comps`, and rerun.
+
+So `disjointStar` has the same signature in two subjects: the triangle's wholes rise from one to three, and the loss refutation shrinks from five to three. A stricter law makes representation dearer and refutation cheaper.
+
+#### 4.5 Fixed watch sets without circuits can still cost exponentially many wholes
+
+`circuit_of_obstruction` says that without circuits only pairwise incompatibility occurs. One might hope that such records are cheap to represent. They are not.
+
+**Lean, new** (N1.lean). Take observers (g, k), g < q, k < 3; observer (g, k) watches letter g only and reports k occurrences.
+- `NB.no_circuit`: these watch sets have no circuit of any length n ≥ 2.
+- `NB.uq_compat_iff`: a group is compatible iff it has at most one observer per letter.
+- `NB.three_pow_needed`: any family of wholes representing them has at least 3^q members, for 3q records.
+
+**Paper deduction.** Without circuits of length ≥ 3 the maximal compatible groups are the maximal cliques of a graph, so Moon and Moser's theorem bounds them by 3^(n/3) when 3 divides n, and the example attains it. Compare the bound with free observers:
+
+| n | No circuit: 3^(n/3) | Free observers: C(n, ⌊n/2⌋) |
+|---|---|---|
+| 3 | 3 | 3 |
+| 6 | 9 | 20 |
+| 9 | 27 | 126 |
+
+At n = 3 the two bounds coincide, so three wholes alone do not show a cyclic record: three mutually contradictory reports of one count also need three. What differs is the maxima, singletons against pairs. *Test for a given A*: the converse of `circuit_of_obstruction`, that each circuit of A carries an obstruction with suitable records, is what `locally_common_suffices_iff_circuit` should supply.
+
+#### 4.6 Eviction: neither the position nor the bearer is a unit of attribution, the pair is
+
+The notebooks ask, under "Attribution through replacement", to establish the question separately for a position, a bearer and a pair. I6's theorems answer it for installation words.
+
+- Position: `evict_role_not_reset` (Lean). What a letter does to role r depends on who was there.
+- Bearer: *paper deduction*, by transposing roles and constituents. Installing j where k sits removes k; whether k sat there is not in the letter.
+- Pair: `evict_cell` (Lean). The effect on "r holds k" is fixed by the letter.
+
+This is the shape of `sources_contents_not_joint`: two marginals, each losing what the joint keeps. **Exact divergence**: in I4 each marginal is a good state for *its own* operations and fails only for mixtures. Under eviction neither marginal is even self-updating.
+
+**Finite observation.** Counting distinct actions of installation words over R roles and K constituents:
+
+1 + p(R, K) + Σ over 0 < a < R, 0 < b < K of C(R,a)·C(K,b)·p(a, b), where p(a, b) = Σ over j ≥ 1 of C(a,j)·C(b,j)·j!.
+
+Breadth-first enumeration agrees for all R, K ≤ 3: 2, 3, 4; 3, 11, 31; 4, 31, 133. The paper reason: a class is the set of roles touched, the set of constituents touched and the nonempty partial matching left; touching every role, or every constituent, makes the touched sets invisible, which is the `full` law. *Test*: derive it from `cell_written_iff`. For attribution: which assignments survive, and what has been *disturbed*, are both observable, and the second only while something remains untouched.
+
+#### 4.7 Six failures of finiteness, of two kinds
+
+*Speculation, with a test.* These come from four investigators:
+
+- **A finite question cannot see an infinite fact.** `rules_do_not_compose` (nowhere, over unboundedly many wholes), `fut_single_sources_iff` (infinitely many opponents), `infinite_joint_too_fine`, `finIssue_fails`. Bounding the index restores the theorem each time. For the first, `rules_compose_of_bounded` proves it.
+- **An infinite family forces what no finite part does.** `drop_determined_iff` over ℕ, and `not_realizable_pairs`. Here infinity yields *more* determination: a squeeze, or an antichain with no room.
+
+Proposed common statement for the first kind: the invariant is determined by its restrictions to finite index sets, and equals the full one iff the family is of finite character. *Test*: derive `fut_any_labels_iff` and `rules_compose_of_bounded` from one lemma. If no lemma covers both, the resemblance is verbal.
+
+#### 4.8 A known placement is a public commitment
+
+*Speculation.* `fitting_free_iff` says one positive reading makes the existence clause cost. `fut_contents_iff` says an assertion matters to the future only if its content is not already true on Γ. Both say that a constraint is free iff it is idle. A joint question: give each positive reading a source, and withdraw sources. The clause becomes free again exactly when the last positive reading goes (paper deduction from `fitting_free_iff`, since readings stay satisfiable when some are dropped). So over organizations, for the property "the clause is free", the record needed is only *which sources assert some positive reading*. Over lawful suppliers it is which assert a positive member reading. This is a small, provable meeting of Existence, Organization and Assertion that mentions no State theorem but uses `Fut`.
+
+### 5 · Alternative genealogies
+
+#### 5.1 Survival issues as the root
+
+*Speculation, supported by 4.2, 4.3 and `fut_spare_iff_rfutRep`.* Inquiry's `Issue` comes early not because questions come first but because "which demands can be met together" is already an issue.
+
+```mermaid
+flowchart TD
+  I[Downward-closed issue] --> M[Maximal states]
+  M --> C1x[One maximum]
+  M --> C2x[Several maxima]
+  C1x -->|outright_iff_one_max| A[Outright assertion]
+  C1x -->|stress_one_max| D[Comparable demand]
+  C2x -->|withdrawal_needs_conditional| B[Conditional assertion]
+  C2x -->|present_fails_org| R[Parallel routes]
+  C2x -->|compat_range| H[Joint records]
+  M -->|orgRep_count| O[Wholes needed]
+  Q[Mask by question] -->|fut_lose_situations| E[Existence]
+```
+
+On this reading Conditional assertion, Stress and History are siblings under Inquiry, and Organization is the cost measure on all three. It is refuted if a central theorem of one of them cannot be put as a property of the family of maxima. Retraction (`retraction_ordered`) and `no_witness_function` already lie outside: order and content need a last-write or word structure.
+
+#### 5.2 Bounds first
+
+*Speculation, supported by 4.1, 4.4.* The laws of Organization act through one number.
+
+```mermaid
+flowchart LR
+  L[Overlap law, cap c] --> W[Wholes: c-fold colouring]
+  L --> F1[One time: c+1 findings]
+  P[Permanent loss] --> F2[Three times: 2c+1 findings]
+  L --> F2
+  W -->|c = 1| K[Colouring of meeting graph]
+  K --> G[Separation certificates]
+  G -.->|c = 2, unknown| W
+```
+
+Here Organization sits *above* part of Stress and beside Form, and Inquiry supplies only the family being coloured. It predicts that weakening the overlap law to c = 3 gives seven findings and a three-fold colouring from the same edit.
+
+#### 5.3 Finite observation as a sub-root
+
+*Speculation.* Restriction to finite words, finite inputs and finite readings recurs in State, Existence and Withdrawal (4.7) without a home. It may be an ancestor of Observation, or merely a habit of the models.
+
+### 6 · Shared ancestors and look-alikes
+
+#### Ancestors that turned out real
+
+| Descendants | Ancestor | Evidence |
+|---|---|---|
+| Withdrawal records; losing histories | `RFutRep`, corpus | Lean, C2 |
+| Irredundant representation; irredundant generators | upper closures under complement | Lean, `from_prior` |
+| Outright assertion; comparable stress | one-maximum lemma | Lean, new |
+| Wholes under `disjointStar`; k-condition certificates | proper colouring | Lean, new |
+| Source record; `blockingLabels` | same record, transposed | Lean, on finite bodies |
+| `ordMeans_filter`, `ordMeans_atom_mono`, `ordMeans_atom_ren` | one transport lemma | Lean (I3), no saving |
+| Role repair, installation, target traces, eviction cells | `ResetWords.run_eq` | Lean (I6), no saving |
+| `MarginalHull.hull`; `LocalHull.H` | two singleton windows | Lean (J) |
+| `togetherFutures`; `SameAnswers` | `Fut`; `upTo` | Lean (A3) |
+| Three wholes; five findings | overlap law | abstract Lean and finite check |
+
+#### Look-alikes, with the point of divergence
+
+| Pair | They part at |
+|---|---|
+| Release by name / by entailment | withdrawal alone: `by_name_withdrawal` against `withdrawal_needs_conditional` |
+| Strict claim / premise plus claim, one source | withdrawing a *content*, not the source |
+| Report of p / acceptance of p as antecedent | withdrawing or accepting later, unless Γ ⊆ p (`report_vs_accept`) |
+| Organizations / lawful suppliers | the first positive non-member reading, once the clause is imposed |
+| Erasing / unplacing a bearer | `reaches` survives unplacing |
+| Shared part / link, as carriers of overlap | constituent against reach reading |
+| Three designated wholes / three components | what a key names; equal under `disjointStar` |
+| Pooling / damage | least against greatest demand; both need an attained extremum |
+| Damaged state / rebased original | no reading at all; only the unread stored edges |
+| One maximum / present suffices | whether the greatest set is known (4.2) |
+| Odd-cycle replacement failures / n-circuits of records | parity. Records fail minimally at every n ≥ 3, splitting only at odd n. Both show unbounded minimal failures, by different obstructions: an order contradiction and a colouring one |
+| Combs / Fano / odd cycles | notion of part: capacities recomputed on induced parts, against omission of one edge |
+| `tree_scheme_refines_profiles` / `standing_of_edit` | the first is only congruence; no separating context (J, correcting A2) |
+| `fut_fam_iff` / `fut_noRetract_iff` | ledger acceptance does not assert the clause's antecedent (I4) |
+| Losing test / reset letter | a loss meets with another coordinate; it neither preserves nor resets |
+
+### 7 · What would change this entry
+
+- *Missing evidence*: 4.4's lift from the abstract model to `Org`, and 4.2's route construction, are not elaborated.
+- *Missing evidence*: whether any new theorem here is already in the corpus. I read names and nearby statements only; I ran no Lab search.
+- Moon–Moser, Sperner and the hardness of edge colouring are quoted from memory.
+- The Lean files are disposable. Statements sit in `N1.lean` (209 lines), `N2.lean` (135) and `N3.lean` (15); N2 copies lines 86–163 of C/I4/Response.lean and N1 copies four declarations of C/C2/Compose.lean verbatim. N3 needs `I1.lean` compiled. Runner: `lrn`.
+
+## The new Lean, in full
+
+Each needs the compiled corpus; `N3` also needs `C/I1/I1.lean`, and `N2` needs `C/I5/PeakExposure.lean` (imported as `I5Peak`) and `C/C2/Entail.lean`. `Short.lean` belongs to the last section of the debris in the Leftovers notebook.
+
+#### `N1.lean`
+
+```lean
+import CascadeMemory.Form.Graph.Certificates.MergedInstallations
+import CascadeMemory.Histories.JointReturns.CommonHistory
+import CascadeMemory.Inquiry.Issues.MentionSome
+import CascadeMemory.Withdrawal.Ledgers.EntryLedgers
+import Mathlib.Combinatorics.SimpleGraph.Coloring.Vertex
+import Mathlib.Data.Set.Card
+set_option autoImplicit false
+namespace NB
+
+/-! 1. Cap one is proper colouring of the meeting graph, hence a certificate condition. -/
+section Colour
+open Cascade.Form.Graph.Certificates.CutsAndBundles
+variable {W : Type}
+
+/-- Two states of a family meet when they are distinct and share a situation. -/
+def meet (F : Set (Set W)) : SimpleGraph F where
+  Adj S T := S ≠ T ∧ (S.1 ∩ T.1).Nonempty
+  symm := ⟨fun _ _ h => ⟨h.1.symm, by rw [Set.inter_comm]; exact h.2⟩⟩
+  loopless := ⟨fun _ h => h.1 rfl⟩
+
+theorem cap_one_iff (F : Set (Set W)) (m : ℕ) :
+    (∃ f : F → Fin m, ∀ i w, {S : F | f S = i ∧ w ∈ S.1}.encard ≤ 1) ↔ (meet F).Colorable m := by
+  constructor
+  · rintro ⟨f, h⟩
+    refine ⟨.mk f fun {S T} hST e => hST.1 ?_⟩
+    obtain ⟨w, hS, hT⟩ := hST.2
+    exact Set.encard_le_one_iff.1 (h (f T) w) S T ⟨e, hS⟩ ⟨rfl, hT⟩
+  · rintro ⟨c⟩
+    refine ⟨c, fun i w => Set.encard_le_one_iff.2 fun S T hS hT => ?_⟩
+    by_contra hne
+    exact c.valid (v := S) (w := T) ⟨hne, w, hS.2, hT.2⟩ (hS.1.trans hT.1.symm)
+
+theorem cap_one_iff_cert (F : Set (Set W)) (m : ℕ) :
+    (∃ f : F → Fin m, ∀ i w, {S : F | f S = i ∧ w ∈ S.1}.encard ≤ 1) ↔
+      ∃ π : F → Fin m, ∃ I, Cert (edgeNetwork (meet F)) none (some none) I ∧ FibreMeasurable π I := by
+  rw [cap_one_iff]
+  simp only [exists_measurable_cert_iff_admissible, edgeNetwork_admissible_iff]
+  exact ⟨fun ⟨c⟩ => ⟨c, fun _ _ h => c.valid h⟩, fun ⟨c, h⟩ => ⟨.mk c fun {a b} => h a b⟩⟩
+end Colour
+
+/-! 2. One maximal state: decided by single members. -/
+theorem one_max_iff {W : Type} {I : Set (Set W)} (hd : ∀ s t, t ⊆ s → s ∈ I → t ∈ I) :
+    (∃ S, ∀ Γ, Γ ∈ I ↔ Γ ⊆ S) ↔ ∀ Γ : Set W, (∀ w ∈ Γ, {w} ∈ I) → Γ ∈ I := by
+  constructor
+  · rintro ⟨S, h⟩ Γ hΓ
+    exact (h Γ).2 fun w hw => (h _).1 (hΓ w hw) rfl
+  · intro h
+    exact ⟨{w | ({w} : Set W) ∈ I}, fun Γ => ⟨fun hΓ w hw => hd Γ {w} (Set.singleton_subset_iff.2 hw) hΓ, h Γ⟩⟩
+
+/-! 3. Operations that look only at the question: the present suffices, with no order. -/
+section Question
+open Cascade.Withdrawal.Ledgers.EntryLedger (runOps Fut le_fut)
+variable {Op Q L : Type}
+/- verbatim from C2/Compose.lean -/
+def spare (live : Op → Set (Q × L)) (Γ : Set (Q × L)) (o : Op) : Set (Q × L) := Γ ∩ live o
+/-- The questions that still have a witness. -/
+def shown (Γ : Set (Q × L)) : Set Q := {q | ∃ l, (q, l) ∈ Γ}
+
+theorem mem_run {live : Op → Set (Q × L)} (w : List Op) (Γ : Set (Q × L)) (x : Q × L) :
+    x ∈ runOps (spare live) Γ w ↔ x ∈ Γ ∧ ∀ o ∈ w, x ∈ live o := by
+  induction w generalizing Γ with
+  | nil => simp [runOps]
+  | cons o w ih =>
+    change x ∈ runOps (spare live) (spare live Γ o) w ↔ _
+    rw [ih]; simp only [spare, Set.mem_inter_iff, List.forall_mem_cons, and_assoc]
+
+/-- What later answers depend on: which lists of operations some one witness survives. -/
+theorem fut_spare_iff {live : Op → Set (Q × L)} {Ω : Set Op} {Γ Γ' : Set (Q × L)} :
+    Fut (spare live) shown Ω Γ Γ' ↔ ∀ q, ∀ w : List Op, (∀ o ∈ w, o ∈ Ω) →
+      ((∃ l, (q, l) ∈ Γ ∧ ∀ o ∈ w, (q, l) ∈ live o) ↔ ∃ l, (q, l) ∈ Γ' ∧ ∀ o ∈ w, (q, l) ∈ live o) := by
+  simp only [Fut, Set.ext_iff, shown, Set.mem_ofPred_eq, mem_run]
+  exact ⟨fun h q w hw => h w hw q, fun h w hw q => h q w hw⟩
+
+/-- It is the corpus's restriction future (`RFutRep`), at the issues "some witness for `q`". -/
+
+theorem fut_of_questionwise {live : Op → Set (Q × L)} {Ω : Set Op} {Γ Γ' : Set (Q × L)}
+    (h : ∀ o ∈ Ω, ∀ q l l', (q, l) ∈ live o → (q, l') ∈ live o) :
+    Fut (spare live) shown Ω Γ Γ' ↔ shown Γ = shown Γ' := by
+  rw [fut_spare_iff]
+  constructor
+  · intro H; ext q; simpa [shown] using H q [] (by simp)
+  · intro e q w hw
+    have key : ∀ {Δ Δ' : Set (Q × L)}, shown Δ = shown Δ' →
+        (∃ l, (q, l) ∈ Δ ∧ ∀ o ∈ w, (q, l) ∈ live o) → ∃ l, (q, l) ∈ Δ' ∧ ∀ o ∈ w, (q, l) ∈ live o := by
+      rintro Δ Δ' e ⟨l, hl, ho⟩
+      obtain ⟨l', hl'⟩ : q ∈ shown Δ' := e ▸ ⟨l, hl⟩
+      exact ⟨l', hl', fun o hmem => h o (hw o hmem) q l l' (ho o hmem)⟩
+    exact ⟨key e, key e.symm⟩
+
+/-- Losing situations: `D` is lost, and a group of situations survives iff it avoids `D`. -/
+theorem fut_lose_situations {W : Type} (F F' : Set (Set W × L)) :
+    Fut (spare fun D : Set W => {x : Set W × L | Disjoint x.1 D}) shown Set.univ F F' ↔ shown F = shown F' :=
+  fut_of_questionwise fun _ _ _ _ _ h => h
+end Question
+
+/-! 4. The refutation 2c+1 for a cap of c, one way loss. -/
+section Cap
+/-- Which findings are used: `i` among the first `c` held at 0 (`P`), gone at 1 (`N`), something left at 2 (`e`). -/
+def Fits (c : ℕ) (P N : Set (Fin c)) (e : Prop) : Prop :=
+  ∃ F : ℕ → Set ℕ, Antitone F ∧ (F 0).encard ≤ c ∧ (∀ i ∈ P, i.1 ∈ F 0) ∧ (∀ i ∈ N, i.1 ∉ F 1) ∧ (e → (F 2).Nonempty)
+
+theorem cap_refutes (c : ℕ) : ¬ Fits c Set.univ Set.univ True := by
+  rintro ⟨F, hF, hc, hP, hN, he⟩
+  obtain ⟨x, hx⟩ := he trivial
+  have h1 : x ∈ F 1 := hF (by norm_num) hx
+  have hsub : insert x (Set.range (Fin.val : Fin c → ℕ)) ⊆ F 0 :=
+    Set.insert_subset (hF (by norm_num) hx) (by rintro _ ⟨i, rfl⟩; exact hP i trivial)
+  have hx' : x ∉ Set.range (Fin.val : Fin c → ℕ) := by rintro ⟨i, rfl⟩; exact hN i trivial h1
+  have := (Set.encard_le_encard hsub).trans hc
+  rw [Set.encard_insert_of_notMem hx', ← Set.image_univ, Fin.val_injective.encard_image, Set.encard_univ,
+    ENat.card_eq_coe_fintype_card, Fintype.card_fin] at this
+  exact absurd this (by exact_mod_cast Nat.not_succ_le_self c)
+
+theorem cap_minimal (c : ℕ) :
+    (∀ j, Fits c {i | i ≠ j} Set.univ True) ∧ (∀ j, Fits c Set.univ {i | i ≠ j} True) ∧ Fits c Set.univ Set.univ False := by
+  have hr : (Set.range (Fin.val : Fin c → ℕ)).encard = c := by
+    rw [← Set.image_univ, Fin.val_injective.encard_image, Set.encard_univ, ENat.card_eq_coe_fintype_card, Fintype.card_fin]
+  refine ⟨fun j => ?_, fun j => ?_, ?_⟩
+  · refine ⟨fun n => if n = 0 then insert c (Set.range (Fin.val : Fin c → ℕ) \ {j.1}) else {c}, ?_, ?_, ?_, ?_, ?_⟩
+    · intro a b h x hx
+      dsimp only at hx ⊢
+      split_ifs at hx ⊢ with h1 h2 <;> first | exact hx | (simp_all; done)
+    · simp only [ite_true]
+      refine (Set.encard_insert_le _ _).trans ?_
+      rw [Set.encard_sdiff_singleton_add_one (Set.mem_range_self j), hr]
+    · intro i hi; simp only [ite_true]; exact .inr ⟨⟨i, rfl⟩, fun h => hi (Fin.ext h)⟩
+    · intro i _; simp only [one_ne_zero, ite_false, Set.mem_singleton_iff]; exact i.2.ne
+    · intro _; simp
+  · refine ⟨fun n => if n = 0 then Set.range (Fin.val : Fin c → ℕ) else {j.1}, ?_, ?_, ?_, ?_, ?_⟩
+    · intro a b h x hx
+      dsimp only at hx ⊢
+      split_ifs at hx ⊢ <;> first
+        | exact hx
+        | exact (by omega : False).elim
+        | (rw [Set.mem_singleton_iff.1 hx]; exact Set.mem_range_self j)
+    · simp only [ite_true]; exact hr.le
+    · intro i _; simp
+    · intro i hi; simp only [one_ne_zero, ite_false, Set.mem_singleton_iff]; exact fun h => hi (Fin.ext h)
+    · intro _; simp
+  · refine ⟨fun n => if n = 0 then Set.range (Fin.val : Fin c → ℕ) else ∅, ?_, ?_, ?_, ?_, ?_⟩
+    · intro a b h x hx
+      dsimp only at hx ⊢
+      split_ifs at hx ⊢ with h1 h2 <;> first | exact hx | omega | exact hx.elim
+    · simp only [ite_true]; exact hr.le
+    · intro i _; simp
+    · intro i _; simp
+    · exact fun h => h.elim
+end Cap
+
+/-! 5. Records without circuits can still need exponentially many wholes. -/
+section Records
+open Cascade.Histories.JointReturns Inquiry.Resolution Cascade.Inquiry.Issues.MentionSome
+
+variable {q : ℕ}
+/-- Observer `(g, k)` watches letter `g` only and reports having seen it `k` times. -/
+def Aq (i : Fin q × Fin 3) (x : Fin q) : Prop := x = i.1
+instance (i : Fin q × Fin 3) : DecidablePred (Aq i) := fun _ => inferInstanceAs (Decidable (_ = _))
+def uq (i : Fin q × Fin 3) : List (Fin q) := List.replicate i.2 i.1
+
+theorem no_circuit (n : ℕ) (hn : 2 ≤ n) (c : ZMod n → Fin q) : ¬ CommonHistory.Circuit (Aq (q := q)) n c := fun h => by
+  obtain ⟨i, h1, h2⟩ := h.linked 0
+  have : Fact (1 < n) := ⟨hn⟩
+  exact zero_ne_one (α := ZMod n) (by simpa using h.injective (h1.trans h2.symm))
+
+theorem proj_eq (i : Fin q × Fin 3) (w : List (Fin q)) : proj (Aq i) w = List.replicate (w.count i.1) i.1 := by
+  have : proj (Aq i) w = w.filter (· == i.1) := by
+    unfold proj; exact List.filter_congr fun x _ => by by_cases e : x = i.1 <;> simp [Aq, e]
+  rw [this, List.filter_beq]
+
+theorem uq_compat_iff (S : Set (Fin q × Fin 3)) :
+    (∃ w, ∀ i ∈ S, proj (Aq i) w = uq i) ↔ ∀ a ∈ S, ∀ b ∈ S, a.1 = b.1 → a = b := by
+  have e (i : Fin q × Fin 3) (w) : proj (Aq i) w = uq i ↔ w.count i.1 = i.2.1 := by
+    rw [proj_eq, uq]; exact ⟨fun h => by simpa using congrArg List.length h, fun h => by rw [h]⟩
+  simp only [e]
+  constructor
+  · rintro ⟨w, h⟩ a ha b hb hab
+    exact Prod.ext hab (Fin.ext ((h a ha).symm.trans ((congrArg w.count hab).trans (h b hb))))
+  · intro h
+    classical
+    let f : Fin q → ℕ := fun g => if hg : ∃ k, (g, k) ∈ S then (Classical.choose hg).1 else 0
+    refine ⟨(List.finRange q).flatMap fun g => List.replicate (f g) g, fun i hi => ?_⟩
+    have hf : f i.1 = i.2.1 := by
+      have hg : ∃ k, (i.1, k) ∈ S := ⟨i.2, hi⟩
+      simp only [f, dite_eq_left hg]
+      exact congrArg (fun x => x.2.1) (h _ (Classical.choose_spec hg) i hi rfl)
+    rw [List.count_flatMap]
+    have : (List.count i.1 ∘ fun g => List.replicate (f g) g) = fun g => if g = i.1 then f i.1 else 0 := by
+      funext g; simp only [Function.comp, List.count_replicate, beq_iff_eq]; split_ifs with h1 <;> simp [h1]
+    rw [this, ← hf, ← List.ofFn_eq_map, List.sum_ofFn]; simp
+
+/-- Any family of fibres representing these `3q` records has at least `3 ^ q` members. -/
+theorem three_pow_needed {κ : Type} (F : κ → Set (Fin q × Fin 3))
+    (h : ∀ Γ : Set (Fin q × Fin 3), (∃ w, ∀ i ∈ Γ, proj (Aq i) w = uq i) ↔ ∃ k, Γ ⊆ F k) :
+    ∃ c : (Fin q → Fin 3) → κ, Function.Injective c := by
+  have g (φ : Fin q → Fin 3) : ∃ k, {i | i.2 = φ i.1} ⊆ F k :=
+    (h _).1 ((uq_compat_iff _).2 fun a ha b hb e => Prod.ext e (by rw [ha, hb, e]))
+  choose c hc using g
+  refine ⟨c, fun φ ψ e => funext fun x => ?_⟩
+  have := (uq_compat_iff (F (c φ))).1 ((h _).2 ⟨c φ, subset_rfl⟩) (x, φ x) (hc φ rfl) (x, ψ x) (e ▸ hc ψ rfl) rfl
+  exact congrArg Prod.snd this
+end Records
+end NB
+#print axioms NB.cap_one_iff_cert
+#print axioms NB.one_max_iff
+#print axioms NB.fut_lose_situations
+#print axioms NB.cap_refutes
+#print axioms NB.cap_minimal
+#print axioms NB.no_circuit
+#print axioms NB.three_pow_needed
+```
+
+#### `N2.lean`
+
+```lean
+import Entail
+import I5Peak
+set_option autoImplicit false
+namespace NB
+/-! 2. One maximal state: decided by single members. -/
+theorem one_max_iff {W : Type} {I : Set (Set W)} (hd : ∀ s t, t ⊆ s → s ∈ I → t ∈ I) :
+    (∃ S, ∀ Γ, Γ ∈ I ↔ Γ ⊆ S) ↔ ∀ Γ : Set W, (∀ w ∈ Γ, {w} ∈ I) → Γ ∈ I := by
+  constructor
+  · rintro ⟨S, h⟩ Γ hΓ
+    exact (h Γ).2 fun w hw => (h _).1 (hΓ w hw) rfl
+  · intro h
+    exact ⟨{w | ({w} : Set W) ∈ I}, fun Γ => ⟨fun hΓ w hw => hd Γ {w} (Set.singleton_subset_iff.2 hw) hΓ, h Γ⟩⟩
+
+
+end NB
+namespace NB.R
+open Cascade.Withdrawal.Ledgers.EntryLedger (runOps Fut le_fut)
+/- lines 86-163 of I4/Response.lean, verbatim -/
+section Joint
+open C2.Entail
+variable {M S P : Type} {Γ : Set M}
+
+/-- The body of the sources in `K` alone. -/
+def only (b : EBody M S) (K : Set S) : EBody M S := estep b (.withdraw Kᶜ)
+def withdrawals : Set (EOp M S) := {o | ∃ W, o = .withdraw W}
+
+theorem mem_permits_only {b : EBody M S} {K : Set S} {s : S} {F : Set M} :
+    F ∈ permits (only b K) s ↔ (s ∈ K → F ∈ permits b s) := by
+  rw [only, permits_withdraw]; simp
+
+/-- Withdrawals alone: compare the families of every set of sources. -/
+theorem efut_withdraw_iff (b b' : EBody M S) :
+    Fut estep (efam Γ) withdrawals b b' ↔ ∀ K, efam Γ (only b K) = efam Γ (only b' K) := by
+  constructor
+  · exact fun h K => h [.withdraw Kᶜ] (by simp [withdrawals])
+  · intro h
+    have cl : ∀ (b : EBody M S) W K, only (estep b (.withdraw W)) K = only b (K \ W) := by
+      intro b W K; simp only [only, estep]; congr 1; ext t
+      simp only [Set.mem_ofPred_eq, Set.mem_compl_iff, Set.mem_sdiff]; tauto
+    refine le_fut (fun b b' => ∀ K, efam Γ (only b K) = efam Γ (only b' K)) (fun b b' h => ?_) ?_ h
+    · have : ∀ b : EBody M S, only b Set.univ = b := fun b => by simp [only, estep]
+      rw [← this b, ← this b', h]
+    · rintro b b' _ ⟨W, rfl⟩ h K; rw [cl, cl, h]
+
+theorem mem_efam_outright {b : EBody M S} (ho : Outright b) {m : M} :
+    m ∈ efam Γ b ↔ m ∈ Γ ∩ b.held ∧ ∀ s, {m} ∈ permits b s := by
+  constructor
+  · intro hm
+    obtain ⟨h1, h2⟩ := efam_permitted (Γ := Γ) b
+    refine ⟨h1 hm, fun s a c hc _ => Set.singleton_subset_iff.2 (h2 s a c hc ?_ hm)⟩
+    rw [ho s a c hc]; exact Set.subset_univ _
+  · rintro ⟨h1, h2⟩; exact ⟨{m}, ⟨Set.singleton_subset_iff.2 h1, h2⟩, rfl⟩
+
+/-- **Outright assertion suffices for withdrawal exactly when no exclusion is joint**: whenever some sources
+together exclude a held case, one of them already does. -/
+theorem outright_iff_no_joint (b : EBody M S) :
+    (∃ b', Outright b' ∧ Fut estep (efam Γ) withdrawals b b') ↔
+      ∀ m ∈ Γ ∩ b.held, ∀ K, m ∉ efam Γ (only b K) → ∃ s ∈ K, m ∉ efam Γ (only b {s}) := by
+  constructor
+  · rintro ⟨b', ho, h⟩ m hm K hK
+    rw [efut_withdraw_iff] at h
+    have ho' : ∀ K, Outright (only b' K) := fun K s a c hc => ho s a c hc.1
+    have h0 : m ∈ Γ ∩ b'.held := by
+      have : m ∈ efam Γ (only b ∅) :=
+        ⟨{m}, ⟨Set.singleton_subset_iff.2 hm, fun s => mem_permits_only.2 fun h => h.elim⟩, rfl⟩
+      rw [h] at this; exact (efam_permitted (only b' ∅)).1 this
+    by_contra hn; push Not at hn
+    rw [h, mem_efam_outright (ho' K)] at hK
+    refine hK ⟨h0, fun s => mem_permits_only.2 fun hs => ?_⟩
+    have := hn s hs
+    rw [h, mem_efam_outright (ho' _)] at this
+    exact mem_permits_only.1 (this.2 s) rfl
+  · intro h
+    let b' : EBody M S := ⟨{t | t.2.1 = Set.univ ∧ t.2.2 = {m | m ∈ efam Γ (only b {t.1})}}, b.held⟩
+    have ho : ∀ K, Outright (only b' K) := fun K s a c hc => hc.1.1
+    refine ⟨b', fun s a c hc => hc.1, (efut_withdraw_iff _ _).2 fun K => ?_⟩
+    ext m
+    rw [mem_efam_outright (ho K)]
+    have hp : ∀ s, {m} ∈ permits (only b' K) s ↔ (s ∈ K → m ∈ efam Γ (only b {s})) := by
+      intro s; rw [mem_permits_only]
+      refine imp_congr_right fun _ => ⟨fun k => ?_, ?_⟩
+      · exact k Set.univ {m | m ∈ efam Γ (only b {s})} ⟨rfl, rfl⟩ (Set.subset_univ _) rfl
+      · rintro k a c ⟨-, hc⟩ -
+        replace hc : c = {m | m ∈ efam Γ (only b {s})} := hc
+        rw [hc]; exact Set.singleton_subset_iff.2 k
+    simp only [hp]
+    constructor
+    · intro hm
+      obtain ⟨h1, h2⟩ := efam_permitted (Γ := Γ) (only b K)
+      refine ⟨h1 hm, fun s hs => ?_⟩
+      refine ⟨_, ⟨h1, fun t => mem_permits_only.2 ?_⟩, hm⟩
+      rintro rfl; exact mem_permits_only.1 (h2 t) hs
+    · rintro ⟨h0, h1⟩
+      by_contra hn
+      obtain ⟨s, hs, hms⟩ := h m h0 K hn
+      exact hms (h1 s hs)
+
+/-- The sets of sources that leave the case `m` admitted. -/
+def spares (Γ : Set M) (b : EBody M S) (m : M) : Set (Set S) := {K | m ∈ efam Γ (only b K)}
+
+theorem spares_down (b : EBody M S) (m : M) (s t : Set S) (h : t ⊆ s) (hs : s ∈ spares Γ b m) : t ∈ spares Γ b m := by
+  obtain ⟨F, ⟨h1, h2⟩, hm⟩ := hs
+  exact ⟨F, ⟨h1, fun u => mem_permits_only.2 fun hu => mem_permits_only.1 (h2 u) (h hu)⟩, hm⟩
+
+/-- **Outright assertion suffices for withdrawal iff every held case is spared by one greatest set of sources**, that
+is, iff its issue "which sources together spare it" has a single maximal state. -/
+theorem outright_iff_one_max (b : EBody M S) :
+    (∃ b', Outright b' ∧ Fut estep (efam Γ) withdrawals b b') ↔
+      ∀ m ∈ Γ ∩ b.held, ∃ T, ∀ K, K ∈ spares Γ b m ↔ K ⊆ T := by
+  rw [outright_iff_no_joint]
+  refine forall₂_congr fun m _ => ?_
+  rw [NB.one_max_iff (spares_down b m)]
+  refine forall_congr' fun K => ?_
+  show (m ∉ efam Γ (only b K) → ∃ s ∈ K, m ∉ efam Γ (only b {s})) ↔ ((∀ s ∈ K, m ∈ efam Γ (only b {s})) → m ∈ efam Γ (only b K))
+  constructor
+  · intro h h'; by_contra hn; obtain ⟨s, hs, k⟩ := h hn; exact k (h' s hs)
+  · intro h hn; by_contra k; push Not at k; exact hn (h k)
+end Joint
+end NB.R
+
+namespace NB.S
+open Cascade Cascade.Reference Cascade.FinHigraph Cascade.Inquiry.DisturbingTests.AdaptivePlans
+open Cascade.Organization.Occupancy.LosingLinks I5
+variable {I ε : Type} {st : ε → I} {key : ε → Key} [Preorder I]
+
+/-- Under comparable demands the histories after which `e` still reads yes are those inside one set of tests. -/
+theorem stress_one_max (hc : ∀ e e' : ε, st e ≤ st e' ∨ st e' ≤ st e) {x : Links I × ℕ}
+    (hw : x.1.org.wellFormed = true) (hm : Monotone x.1.on) (e : ε) (h0 : orig key x e (st e)) :
+    ∃ T : Set ε, ∀ p : List ε, (losing st key).read e ((losing st key).final p x) ↔ {f | f ∈ p} ⊆ T := by
+  refine ⟨{f | orig key x e (st f)}, fun p => ?_⟩
+  rw [read_iff_forall hc hw hm, List.forall_mem_append]
+  exact ⟨fun h f hf => h.1 f hf, fun h => ⟨fun f hf => h hf, by simpa using h0⟩⟩
+end NB.S
+#print axioms NB.R.outright_iff_one_max
+#print axioms NB.S.stress_one_max
+```
+
+#### `N3.lean`
+
+```lean
+import I1
+import N1
+set_option autoImplicit false
+namespace NB
+open Inquiry.Resolution Cascade Cascade.Reference Cascade.FinHigraph Cascade.Organization.Supplier.Realization Cascade.Organization.Supplier.Readings
+open Cascade.Form.Graph.Certificates.CutsAndBundles
+open I1
+variable {W : Type}
+theorem wholes_star_iff_cert [Finite W] {I : Issue W} (hd : Down I) (hn : I.Nonempty) (m : ℕ) :
+    (∃ (O : Org) (K : Set Key) (β : W → ℕ), O.wellFormed = true ∧ O.H.disjointStar = true ∧
+        (Key.whole '' K).encard ≤ m ∧ KeyRep O.atoms K β I) ↔
+      ∃ π : maxes I → Fin m, ∃ J, Cert (edgeNetwork (meet (maxes I))) none (some none) J ∧ FibreMeasurable π J :=
+  (wholes_star_iff hd hn m).trans (cap_one_iff_cert (maxes I) m)
+#print axioms wholes_star_iff_cert
+end NB
+```
+
+#### `Short.lean`
+
+```lean
+import Mathlib
+
+theorem exists_short_word {S A : Type*} [Finite S] (act : S → A → S) (s : S) (P : S → Prop)
+    (h : ∃ w : List A, P (w.foldl act s)) :
+    ∃ w : List A, w.length < Nat.card S ∧ P (w.foldl act s) := by
+  classical
+  have h' : ∃ n, ∃ w : List A, w.length = n ∧ P (w.foldl act s) := h.elim fun w hw => ⟨_, w, rfl, hw⟩
+  obtain ⟨w, hl, hw⟩ := Nat.find_spec h'
+  have hmin (u : List A) (hu : P (u.foldl act s)) : w.length ≤ u.length :=
+    hl ▸ Nat.find_min' h' ⟨u, rfl, hu⟩
+  let g (i : Fin (w.length + 1)) : S := (w.take i).foldl act s
+  have key (i j : Fin (w.length + 1)) (hij : i < j) : g i ≠ g j := by
+    intro hg
+    have := hmin (w.take i ++ w.drop j) (by
+      rw [List.foldl_append]
+      change P ((w.drop j).foldl act (g i))
+      rw [hg]; simp only [g]; rw [← List.foldl_append, List.take_append_drop]; exact hw)
+    have hj := j.2
+    have hij : (i : ℕ) < j := hij
+    simp only [List.length_append, List.length_take, List.length_drop] at this
+    omega
+  have inj : Function.Injective g := fun i j hg => by
+    rcases lt_trichotomy i j with h | h | h
+    · exact absurd hg (key i j h)
+    · exact h
+    · exact absurd hg.symm (key j i h)
+  have := Nat.card_le_card_of_injective g inj
+  rw [Nat.card_eq_fintype_card, Fintype.card_fin] at this
+  exact ⟨w, by omega, hw⟩
+
+/-- merging two states: the pair automaton with the diagonal as target -/
+theorem short_merging {S A : Type*} [Finite S] (act : S → A → S) (s s' : S)
+    (h : ∃ w : List A, w.foldl act s = w.foldl act s') :
+    ∃ w : List A, w.length < Nat.card S * Nat.card S ∧ w.foldl act s = w.foldl act s' := by
+  have hp : ∀ (w : List A) (p : S × S),
+      w.foldl (fun p a => (act p.1 a, act p.2 a)) p = (w.foldl act p.1, w.foldl act p.2) := by
+    intro w; induction w with
+    | nil => simp
+    | cons a w ih => intro p; simp [ih]
+  obtain ⟨w, hl, hw⟩ := exists_short_word (fun p a => (act p.1 a, act p.2 a)) (s, s') (fun p => p.1 = p.2)
+    (h.imp fun w hw => by simpa [hp] using hw)
+  exact ⟨w, by simpa [Nat.card_prod] using hl, by simpa [hp] using hw⟩
+
+#print axioms exists_short_word
+#print axioms short_merging
+```
+
+## The composition study’s consolidated assessment
+
+Written in another conversation the same day (Claude lead, at the revision it states). The lead of this commission read it while working, and its evidence is in the archive under `M/`; its text was not. Reproduced so that the two studies can be compared.
+
+### Discovering, establishing and composing bodies of mathematics
+
+Consolidated assessment, 25 December 2026. It continues the matcher investigation and replaces that report's broader recommendation. The matcher results stand; the conclusion I drew from them was too wide.
+
+**Revisions.** Corpus data: edition `f0d00339`, all 2,312 files and 34,808 declarations, nothing left out. Lean source: `cf2728b3`. ChatGPT's findings were made on `2867dcac`.
+
+#### The answer today
+
+**Can coherent bodies of mathematics be established and then composed again? Yes, demonstrated on two chains.** Fresh investigators took a finished development they had not built, saw only its statements, and proved new theorems with it. In one chain, 14 theorems rest on B075's realization theorems two developments back, and none of their statements mentions it.
+
+**Can the machinery help systematically? For testing and extending a composition, yes. For discovering one, not yet.** The machinery could say what a composite really uses, and which proofs fail when a law is weakened. It could not propose the concept each step needed, and no ranking we tested beat its control.
+
+**Composition is not determined by its parts.** Two investigators composed the same constituents for the same question and built different, complementary theories. Their versions "under stress" then disagreed about what breaking means. The arrows in your diagram stand for mathematical choices.
+
+#### The successive-composition experiment
+
+| Step | What the investigator had | What it produced |
+|---|---|---|
+| 1 | (published, B075) | `Supplier.Realization`, `Supplier.Readings`: inquiry about an undescribed organization |
+| 2, route S | Step 1 and State, with `Modes` and its dependents removed | `S/Dev.lean`, 1,354 lines |
+| 2, route K (control) | Same question, with step 1 removed as well | `K/Dev.lean`, 881 lines |
+| Stress | Built blind to organizations and inquiry | `Stress.lean`, 583 lines |
+| 3, route S | Statements of S and Stress | `T/Dev.lean`, 1,119 lines |
+| 3, route K | Statements of K and Stress | `U/Dev.lean`, 897 lines |
+
+**There was no Stress development to compose with.** The corpus has one sentence about it, in `Modes.lean`: "a definition and nothing more". One had to be built first.
+
+**Step 2, route S.** An organization in several states keeps some facts and may change others.
+- `accountable_iff_three`: if findings cannot come from one organization, three of them already show it.
+- `must_ask`: an open question can be settled only by asking it, or one identical to it.
+- `change_settled_iff`: you learn whether something changed only by learning both sides.
+
+**Step 2, route K.** Without step 1, the control took a different path. It treated a state as a placement of bearers, and the question became graph colouring (`organization_k_places_iff`, `no_bounded_refutation`). It proved substantial results, so the composite was not *necessary* for good mathematics. It determined *which* mathematics.
+
+**Step 3, route S.** Neither development could say "broken stays broken". Adding irreversible loss gave:
+- `five_suffice`, `five_needed`: refuting an account now takes up to five findings, and five are sometimes needed.
+- `decided_without_asking`: the step-2 law `must_ask` fails under loss.
+- `never_learned`: after a first demand not below *e*, no later finding can newly establish what *e* alone would break.
+
+**Step 3, route K.** What was missing was a definition of a part of an organization breaking. Adding it gave:
+- `lost_and_found_iff`: when one organization under rising demands explains all findings.
+- `history_tells`: single demands on intact specimens never reveal that load passes between parts; a history can.
+- `nested_beside_cut`: cutting reveals containment that ordinary readings cannot.
+
+##### What the critic did to these results
+
+- **Much of the stress layer barely needs organizations.** `stressAccountable_iff`, `survives_iff` and `never_learned` hold for any shrinking collection of facts with enough unread ones. `lost_and_found_iff` is equivalent to a statement about anonymous places.
+- **`five_suffice` does need organizations**, through the law that a bearer lies in at most two components. It uses no Stress theorem.
+- **Vocabulary and small laws carried over more than headline theorems.** In T, 9 of 68 theorems need both constituents in one statement or step. In U, 7 of 38 do.
+- **S and the published `Modes` are different.** They agree when everything is kept and states are unordered (`kept_iff_flat_modes`). Each allows something the other refuses. The natural common generalization is S's kept facts plus an order on states.
+- **State contributed little:** two of its theorems in S and two in K. No theorem in the corpus has native types of both State and Inquiry, or of both State and the `Organization` area.
+
+#### The question-record construction
+
+It works, and it is transfer. `IQ.eval_along` supplies the law that `jointCoh_image_iff` and `jointCoh_maximal_lift` need, and the family follows.
+
+- **Organization is not distinctive in the transport.** It contributes only which cases are possible. That matters: some records are coherent over arbitrary suppliers and over no organization (`coherence_differs`).
+- **`freeBeyond_iff_fibre` does not express the conditioned-answer distinction.** The joint image of organization and answer does (`conditioned_eq_iff_joint`, `freeOf_misses`).
+- **It is a reusable pattern.** Of four other laws of the same shape, two transferred everything and two transferred part.
+- **The ignored-Bool control satisfies every transported theorem.** Successful transfer is not evidence of productive composition.
+
+#### Periodicity
+
+A *return* is a declaration that depends on its own area through another area.
+
+| ChatGPT's finding | Result on the whole corpus |
+|---|---|
+| `exImg → update → profile_update` | Confirmed. `profile_update` needs no Inquiry or Organization vocabulary |
+| `Derives → … → reliance_after_revocation` | The path exists, but the theorem uses empty justifications and needs none of that mathematics |
+| Nine Inquiry–Histories–Inquiry paths, eight endpoints | Eight endpoints confirmed; 20 paths on statement and definition edges |
+| No sustained alternation | Not so on raw areas: two pairs alternate A→B→A→B. It vanishes when only an area's own types count |
+
+**Established.** Returns are cheap to find exhaustively, in a minute or two. There are 331 on statement and definition edges, in 75 families, and 15 families cover 220.
+
+**Not established.** The count means nothing by itself: rewiring the graph at random within the same area-to-area arrows gives 313. Do not use it as a coherence score.
+
+**Useful as a place to read.** Of 20 sampled returns, 7 were actionable, 7 were weak placement notes and 6 were artifacts. There was no control sample. Following the leads produced:
+- **Settling is a general reachability game** (`winnable_succ_iff`); 94 declarations rest on its one-step law.
+- **`Support.fam`, `Withdrawal.Warrants` and join dependency share one interface**, with new results transferred both ways (`essential_window_iff`, `local_warrants`).
+- **Presentations can be compared by what is certain or possible** (`certain_contained_iff`, `possible_contained_iff`), through Form's reading in Language.
+- **"Inquiry over Histories" is thin.** Real justifications gave small results, such as `delegated_reliance`.
+
+Uncharacterised constructions were *not* found to be where developments reach back into one another.
+
+#### Interfaces and characterisations
+
+**Proved correspondences with unused families.** The corpus has 286 theorems of the form "P of x iff Q of f(x)". Often Q's theorems have never been applied through f. Report sufficiency at every depth budget came from this work (`reportFamilies_eq_blocker`, `reports_card_le`).
+
+**Blind test.** An evaluator scored 16 leads from 0 to 3 without knowing their source.
+
+| Source | Leads | Mean worth | Scored 2 or more |
+|---|---|---|---|
+| Ranked by family size | 8 | 1.50 | 4 |
+| Random proved correspondences | 4 | 1.75 | 2 |
+| Popular types, no proved link | 4 | 1.00 | 0 |
+
+The ranking added nothing. Starting from a proved correspondence may help, but the difference in worth is not significant (P = 0.115).
+
+**Withheld bridges.** With 86 bridges hidden, no signal fixed in advance clearly beat a simple popularity count. On the genuinely new pairs, nothing did. The detectors would also have missed the question-record bridge.
+
+**Uncharacterised images.** The success rule, fixed beforehand, was 2 of 12. The result was three solid characterisations and one weak one:
+- `top_image`: exactly which completions are the top of a presentation.
+- `toSource_surjective`: every finite Harel higraph is presented.
+- `run_image`: which states a history can reach.
+
+This supports the lead, with limits. The investigator had seen the earlier pilot, proved the second uses itself, and had no control maps. The wider construction-by-question grid never beat the base rate when tested against history.
+
+#### The instrument that earned its place
+
+**Weaken and replay.** Take a finished development, weaken one law, recompile, and list the proofs that break. On S, making "kept" one-directional broke 7 of 55 theorems in about eight seconds. Two of them, `glue` and `Account.carried`, are exactly what the step-3 investigator had rebuilt by hand. A third, `twins`, underlies `must_ask`, which that investigator had shown fails under loss.
+
+This speaks directly to your question: *what must be reconsidered for the next composition?* I reproduced the run. The critic chose the weakening already knowing the outcome, so it still needs a prospective trial.
+
+**Its companion, a residual-law probe,** turns a constituent's constants into variables, rechecks the later proofs, and lists the laws each one still needs. The ignored-Bool control scored 0 of 5; T scored 9 of 68. The list is worth reading. The count can be fooled.
+
+#### Your proposed tools
+
+| Candidate | Verdict |
+|---|---|
+| Development dependency analysis | Existing data suffices. Use as a reading aid; abandon counts as a score |
+| Interface discovery | Modest extension: list proved correspondences with unused families, unranked |
+| Construction characterisation | Modest extension of the leads, after a trial with control maps |
+| Common abstraction discovery | Existing comparison tools help check; finding the concept stays human |
+| **Residual-law analysis** | **Worth building: the probe plus weaken and replay** |
+| Composition exploration | Abandon as enumeration. Use fresh-investigator trials |
+| Generalization and relocation | The same probe: an empty list means the result is more general than its home |
+| Comparing composition routes | No tool. Ask for one relating theorem or one separating example |
+
+**Also abandon:** premise matching as a primary instrument, ranking by family size, and the empty-cell grid.
+
+#### What might eventually change in the corpus
+
+None of this is urgent, and nothing was changed.
+- Settling's game mathematics and `Histories.JointReturns.sync` do not depend on where they live.
+- The `Input`, `InputA` and `Supplied` readers are one construction. 8 of 21 same-named theorems follow directly from the general version.
+- Developments compose better when they export step lemmas, named witnesses and laws with a direction between states. T and U both asked for this.
+
+#### Smallest worthwhile next experiments
+
+1. **Weaken and replay, prospectively.** Weaken each law of three finished developments. Give the breakage lists to half of a set of fresh investigators asked to extend them. *Drop it if the lists do not reduce rebuilding.*
+2. **Repair, then recompose.** Build the common generalization of S and `Modes`, then have a fresh investigator repeat step 3 from it. *This tests whether improving a constituent makes the next composition easier.*
+3. **A State that matters.** Ask for one theorem whose statement needs both State and Inquiry about organizations, or an explanation of why none is natural. *State is the weakest link in the diagram as the corpus stands.*
+
+#### Limits
+
+- Two chains, one investigator per step. All were Claude models: Sonnet, with Opus for the critic.
+- No arm attempted step 3 without a step-2 composite, so I cannot say how much work the composite saved.
+- Blinding was imperfect. A setup script in the workspaces named the withheld files, and a header in `Readings` mentions one withheld theorem. The step-2 investigator reported both and did not open the files. The step-3 investigators had to copy the Stress source, so its proofs were visible to them.
+- Novelty means "not found in the corpus". Several results are classical, and the investigators say which.
+- Judgments of worth are single readings.
+
+I re-elaborated the main Lean files behind these results. There is no `sorry`. For S, K, T, U and Stress I checked every theorem: only the three standard axioms appear.
