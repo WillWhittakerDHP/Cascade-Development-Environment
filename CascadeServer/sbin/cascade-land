@@ -18,7 +18,7 @@ finishes or says that main already holds the change.
   cascade-land run OP REPOSITORY SOURCE MAIN check|land|land-server   the message is on stdin; empty: the source commit's own
   cascade-land result OP                                              what the operation recorded
 """
-import contextlib, fcntl, fnmatch, hashlib, importlib.machinery, importlib.util, json, os, pwd, re, select, shutil, subprocess, sys, time
+import contextlib, fcntl, fnmatch, hashlib, importlib.machinery, importlib.util, json, os, pwd, re, select, shutil, subprocess, sys, threading, time
 from pathlib import Path
 
 TEST = os.environ.get("CASCADE_LAND_TEST") == "1"               # unit tests: their own directories, a local remote, no systemd
@@ -443,11 +443,12 @@ def clear(name, op):
 
 class Run:
     def __init__(self, op):
-        self.path, self.rec = STATE / "results" / f"{op}.json", {"op": op}
+        self.path, self.rec, self.lock = STATE / "results" / f"{op}.json", {"op": op}, threading.Lock()
 
     def note(self, **kw):
-        self.rec.update(kw)
-        write(self.path, self.rec)
+        with self.lock:                              # checks run side by side, and each records its own progress here
+            self.rec.update(kw)
+            write(self.path, self.rec)
 
 
 def message_for(repo, source, base, given):
