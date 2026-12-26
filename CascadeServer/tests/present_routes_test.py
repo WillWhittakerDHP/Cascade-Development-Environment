@@ -40,7 +40,7 @@ STORES = {"workspaces": "records without purpose", "git": "private Git stores", 
           "oauth.json": "", "access.json": "what each connection may do, and what it asked for", "secrets": "", "release-receipts": "engineering", "alerts.json": "", "jobs-active.json": "", "admission-hold.json": "",
           "atlas": "page files", "editions": "made from the corpus", "opening-leads": "scope and independence",
           "point-of-use": "digests", "populations": "made from Lean", "questions": "generated, keys and states", "sweep": "made from Lean", "sync": "digests",
-          "handed-on": "slots", "held-commits": "bundles for recovery; no tool reads them", "expindex": "made from Lean"}
+          "handed-on": "slots", "test-history": "retired end-to-end slots; a retirement counts them, no tool reads them", "held-commits": "bundles for recovery; no tool reads them", "expindex": "made from Lean"}
 
 # Words that are kept, for the commission that wrote them alone: what an examination asks, claims and answers.
 KEPT_FOR_ITS_OWNER = {("bank_draw", "claim"), ("bank_draw", "questions"), ("bank_seal", "claim"), ("bank_answers", "answers"),
