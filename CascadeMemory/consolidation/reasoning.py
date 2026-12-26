@@ -80,6 +80,9 @@ def scratch(data=None):
     """A directory of this run's own: two runs at once must not read each other's files."""
     data = data or DATA
     data.mkdir(parents=True, exist_ok=True)
+    for old in data.glob("work-*"):                          # a run that was stopped leaves its directory behind
+        if time.time() - old.stat().st_mtime > 24 * 3600:
+            shutil.rmtree(old, ignore_errors=True)
     d = pathlib.Path(tempfile.mkdtemp(prefix="work-", dir=data))
     atexit.register(shutil.rmtree, d, ignore_errors=True)
     return d
