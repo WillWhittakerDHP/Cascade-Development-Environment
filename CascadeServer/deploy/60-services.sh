@@ -35,6 +35,7 @@ install -m 755 "$SERVER_DIR/sbin/cascade-ops" /usr/local/sbin/cascade-ops
 install -m 755 "$SERVER_DIR/sbin/cascade-github" /usr/local/sbin/cascade-github
 install -m 755 "$SERVER_DIR/sbin/cascade-watch" /usr/local/sbin/cascade-watch
 install -m 755 "$SERVER_DIR/sbin/cascade-land" /usr/local/sbin/cascade-land
+install -m 755 "$SERVER_DIR/sbin/cascade-release" /usr/local/sbin/cascade-release
 ensure_user cascade-check /nonexistent                         # runs the checks of a change that asks to land; owns nothing else
 install -d -m 711 /var/lib/cascade-land
 install -m 755 "$SERVER_DIR/sbin/cascade-native-check" /usr/local/sbin/cascade-native-check

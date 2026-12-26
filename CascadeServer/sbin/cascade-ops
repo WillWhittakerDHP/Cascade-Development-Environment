@@ -19,6 +19,9 @@ back to the last release that passed its checks, or the one before a failed depl
   cascade-ops disk BY                      what can be deleted safely, and a plan
   cascade-ops disk-cleanup BY PLAN         delete what the plan lists, each checked again
   cascade-ops health                       cascade-admin health (read-only)
+  cascade-ops release BY kernels REF | foundation ID | bundle ID COMMIT | publish OPERATION
+                                           a release checked from its sources, its runtime bundle, and that bundle's
+                                           publication (cascade-release), in its own unit
   cascade-ops deploy-log [N]               the last N lines of apply.sh's deploy log (default 20, at most 200)
   cascade-ops deploy-plan [COMMIT]         what deploying COMMIT (default: main) needs: deploy/plan.py. Changes nothing
   cascade-ops deploy BY COMMIT [--no-e2e] [--when-idle] [--plan DIGEST] [STEP…]
@@ -88,7 +91,7 @@ STEP_RE = re.compile(r"^[2-7][0-9]$")                       # 00 and 10 (admin a
 E2E_STEPS = ("auth", "commission", "ws", "check", "snippet", "probe", "beam", "lab", "decl", "deps", "bank",
              "release", "concurrency", "queue", "cleanup")
 BY_RE = re.compile(r"^[A-Za-z0-9._:-]{1,64}$")
-OP_RE = re.compile(r"^(land|deploy|e2e|backup|native|tidy)-\d{8}T\d{6}Z-[0-9a-f]{6}$")
+OP_RE = re.compile(r"^(land|deploy|e2e|backup|native|release|tidy)-\d{8}T\d{6}Z-[0-9a-f]{6}$")
 BUILD_RE = re.compile(r"^[0-9]+\.[0-9]+\.[0-9]+(-[A-Za-z0-9.]+)?\+lean[0-9]+\.[0-9]+\.[0-9]+(-rc[0-9]+)?$")
 
 
@@ -639,9 +642,9 @@ def native_check(by, build, rest):
     if set(rest) - {"--include-nanoda", "--again"} or len(set(rest)) != len(rest):
         die("the options are --include-nanoda and --again")
     again, rest = "--again" in rest, [x for x in rest if x != "--again"]
-    now = running(("native",))
+    now = running(("native", "release"))
     if now:
-        die(f"a native check is already running: {now[0][0]}")
+        die(f"{'a native check' if now[0][0].startswith('native') else 'a check of a release'} is already running: {now[0][0]}")
     of = native_evidence(build)
     for name, old in sorted(records(("native",)), key=lambda r: r[0], reverse=True) if of and not again else []:
         if (old.get("evidence_of") == of and old.get("state") == "done" and old.get("native_conclusion") == "success"
@@ -653,6 +656,26 @@ def native_check(by, build, rest):
     out({"ok": True, "op": op, "started": True,
          "note": "export, then each kernel alone (con-leche, con-ron, Lean paranoid, lean4lean; nanoda only if asked, "
                  "and it will be OOM-killed on this host): hours; follow it with ops_status"})
+
+
+RELEASE = os.environ.get("CASCADE_OPS_RELEASE", "/usr/local/sbin/cascade-release")
+RELEASE_JOBS = {"kernels": (r"[A-Za-z0-9][A-Za-z0-9._/+-]{0,199}",), "foundation": (r"[A-Za-z0-9][A-Za-z0-9.+-]{0,63}",),
+                "bundle": (r"[A-Za-z0-9][A-Za-z0-9.+-]{0,63}", r"[0-9a-f]{40}"), "publish": (r"release-\d{8}T\d{6}Z-[0-9a-f]{6}",)}
+
+
+def release(by, what, given):
+    """A release's checks, its bundle, or that bundle's publication (cascade-release), in its own unit; one at a time."""
+    if not BY_RE.fullmatch(by or ""):
+        die("by: 1-64 of [A-Za-z0-9._:-]")
+    forms = RELEASE_JOBS.get(what)
+    if not forms or len(forms) != len(given) or any(not re.fullmatch(f, g) or ".." in g for f, g in zip(forms, given)):
+        die("release kernels REF, foundation ID, bundle ID COMMIT, or publish OPERATION")
+    now = running(("release", "native"))
+    if now:
+        die(f"{now[0][0]} is running, and these take the memory of the host: follow it with ops_status")
+    op, rec = new_op("release", by, [])
+    rec.update(argv=[RELEASE, what, op, *given], did=what); save(op, rec); launch(op)
+    out({"ok": True, "op": op, "started": True, "note": "minutes to publish, hours for the others; follow it with ops_status"})
 
 
 LAND = os.environ.get("CASCADE_OPS_LAND", "/usr/local/sbin/cascade-land")
@@ -718,7 +741,7 @@ def status(op=None):
         out({"ok": True, "gateway_jobs": gateway_jobs(),
              "ops": [{k: v for k, v in rec.items() if k not in ("argv", "result", "drill")} for _, rec in recs]})
     if not OP_RE.match(op):
-        die("op: an operation id from ops_scheduler_deploy, ops_deploy, ops_e2e, ops_backup_drill, ops_native_check, ops_recover, "
+        die("op: an operation id from ops_scheduler_deploy, ops_deploy, ops_e2e, ops_backup_drill, ops_native_check, ops_release, ops_recover, "
             "ops_branches, ops_branches_delete, ops_restart or ops_disk")
     if not (OPS / f"{op}.json").is_file():
         die("no such operation")
@@ -735,6 +758,14 @@ def status(op=None):
             extra["native_check"] = {"error": f"no RESULT.json: {e}"}
     if rec["kind"] == "backup" and rec["state"] == "done":
         extra["drill"] = rec.get("drill") or drill_of(rec)
+    if rec["kind"] == "release":
+        try:
+            extra["release"] = json.loads(run([RELEASE, "result", op])[1])
+            extra["release"]["kernels"] = json.loads(Path(extra["release"]["result"]).read_text())["kernels"]
+        except KeyError:
+            pass
+        except (OSError, json.JSONDecodeError):
+            extra["release"] = extra.get("release") or {"state": "not started"}
     if rec["kind"] == "land":
         try:
             extra["landing"] = json.loads(run([LAND, "result", op])[1])
@@ -850,6 +881,7 @@ def main(a):
     if c == "e2e" and len(rest) >= 1: return e2e(rest[0], rest[1:])
     if c == "backup-drill" and len(rest) == 1: return backup_drill(rest[0])
     if c == "native-check" and len(rest) >= 2: return native_check(rest[0], rest[1], rest[2:])
+    if c == "release" and len(rest) >= 3: return release(rest[0], rest[1], rest[2:])
     if c == "status" and len(rest) <= 1: return status(*rest)
     if c == "land" and len(rest) >= 4: return land(*rest[:4], rest[4:])
     if c == "github-exchange" and not rest: return github("exchange", stdin=sys.stdin.read(400))

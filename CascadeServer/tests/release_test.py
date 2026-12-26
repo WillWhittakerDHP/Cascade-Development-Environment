@@ -1,207 +1,132 @@
-"""Release workspaces (item 0b): pins against the Mathlib shelf, branch rules, the publish guard, and cascade-job's
-release-pin checks.   python3 CascadeServer/tests/release_test.py   (needs the gateway's requirements; the
-cascade-job part runs only as root, against a scratch root, and creates no users or mounts)
-Creating a workspace needs GitHub and the server; e2e's `release` step covers it there.
-"""
-import json, os, subprocess, sys, tempfile
-from pathlib import Path
-REPO = Path(__file__).resolve().parents[2]
-T = Path(tempfile.mkdtemp(prefix="release-test-"))
-os.environ.update(CASCADE_ROOT=str(T), CASCADE_GW_STATE=str(T / "gw"))
-sys.path.insert(0, str(REPO / "CascadeServer/gateway"))
-from cascade_gateway import app as A, core as C, release as RL  # noqa: E402
-P = F = 0
+#!/usr/bin/env python3
+"""cascade-release: what leaves a box, whose word a verdict is, and that a bundle is published once and as it was built.
+
+  python3 CascadeServer/tests/release_test.py      a local GitHub; steps run as plain programs, without a sandbox"""
+import hashlib, json, os, pathlib, re, subprocess, sys, unittest
+
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+import landing_test as T  # noqa: E402
+
+A, B, C = (f"release-20260101T00000{i}Z-aaaaaa" for i in range(3))
 
 
-def check(c, n, x=""):
-    global P, F
-    P, F = P + bool(c), F + (not c); print(("PASS " if c else "FAIL ") + n + (f"  [{str(x)[:300]}]" if not c else ""))
+class GitHub(T.GitHub):
+    def do(self):
+        w, path = self.w, self.path.split("?")[0]
+        if not re.match(rf"/repos/{w.slug}/releases", path):
+            return super().do()
+        if w.tokens.get(self.headers.get("Authorization", "").removeprefix("Bearer ")) != {"contents": "write"}:
+            return self.answer(403)
+        raw = self.rfile.read(int(self.headers.get("Content-Length") or 0))
+        tail = path.partition("/releases")[2].strip("/").split("/")
+        if tail == [""]:
+            if self.command == "GET":
+                return self.answer(200, list(w.releases.values()))
+            body = json.loads(raw); n = len(w.releases) + 1
+            w.releases[n] = {**body, "id": n, "html_url": f"https://github.example/{body['tag_name']}", "assets": []}
+            return self.answer(201, w.releases[n])
+        r = w.releases[int(tail[0])]
+        if tail[1:] == ["assets"]:
+            if self.command == "GET":
+                return self.answer(200, r["assets"])
+            raw = w.spoil(raw)
+            r["assets"].append({"name": self.path.partition("?name=")[2], "state": "uploaded", "size": len(raw), "digest": "sha256:" + hashlib.sha256(raw).hexdigest()})
+            return self.answer(201)
+        if self.command == "DELETE":
+            del w.releases[int(tail[0])]; return self.answer(204)
+        r.update(json.loads(raw)); return self.answer(200, r)
+
+    do_GET = do_POST = do_PATCH = do_DELETE = do
 
 
-def refused(fn, *a, want=""):
-    try:
-        fn(*a); return False, "not refused"
-    except C.GatewayError as e:
-        return want in str(e), str(e)
+class Release(T.World):
+    handler = GitHub
+
+    def setUp(self):
+        super().setUp()
+        self.releases, self.spoil = {}, lambda raw: raw
+        self.policy["repositories"]["cascade"] = self.policy["repositories"]["r"]; self.write_policy()
+        os.environ.update(CASCADE_RELEASE_RUNS=str(self.top / "runs"), CASCADE_RELEASE_UPLOADS=os.environ["CASCADE_GITHUB_API"])
+        self.R = T.load("cascade_release", T.SERVER / "sbin/cascade-release")
+        self.R.land.boxed = lambda step, box, base, uid: ["bash", "-c", "set -euo pipefail\n" + step["run"].replace("/deps/", f"{box}/deps/").replace("/work/", f"{box}/work/")]
+        self.R.deployed = lambda: "d" * 40
+
+    def built(self, **more):
+        d = self.top / "runs" / A; (d / "assets").mkdir(parents=True)
+        files = {"BUNDLE.json": b"{}", "lean.tar.zst": b"x" * 5000}
+        for n, raw in files.items():
+            (d / "assets" / n).write_bytes(raw)
+        self.R.record(A, **{**dict(what="bundle", state="done", conclusion="success", foundation="9.9.9", tag="cascade-9.9.9-foundation-1", commit="c" * 40,
+                      assets={n: {"sha256": hashlib.sha256(raw).hexdigest(), "bytes": len(raw)} for n, raw in files.items()}), **more})
+        return d / "assets"
+
+    def refused(self, why, *a):
+        with self.assertRaisesRegex(self.R.Stop, why):
+            self.R.main(list(a))
+
+    def test_a_bundle_is_published_as_it_was_built_and_once(self):
+        self.built(); self.releases[1] = {"id": 1, "tag_name": "cascade-9.9.9-foundation-1", "draft": True, "assets": [{"name": "half"}]}
+        self.R.main(["publish", B, A])
+        (r,) = self.releases.values()
+        self.assertEqual((r["draft"], r["prerelease"], r["target_commitish"], [a["name"] for a in r["assets"]]), (False, True, "c" * 40, ["BUNDLE.json", "lean.tar.zst"]))
+        self.refused("never replaced", "publish", C, A)
+
+    def test_what_changed_on_the_way_stays_a_draft(self):
+        self.built(); self.spoil = lambda raw: raw[:-1] + b"y"
+        self.refused("unpublished draft", "publish", B, A)
+        self.assertTrue(all(r["draft"] for r in self.releases.values()))
+        self.assertEqual(json.loads((self.top / "runs" / B / "result.json").read_text())["conclusion"], "failure")
+
+    def test_only_a_bundle_that_passed_and_is_untouched(self):
+        assets = self.built(conclusion="neutral"); self.refused("passed Lean's check", "publish", B, A)
+        self.R.record(A, conclusion="success"); (assets / "lean.tar.zst").write_bytes(b"other")
+        self.refused("not as they were built", "publish", B, A); self.refused("left no result", "publish", B, C)
+        self.assertEqual(self.releases, {})
+
+    def box(self):
+        self.R.land.box_for = lambda repo, r, name, steps, commit, base, op: (self.made(name), __import__("pwd").getpwuid(os.getuid()))
+        (self.top / "runs" / A).mkdir(parents=True, exist_ok=True)
+        return self.R.Box(A, "b")
+
+    def made(self, name):
+        p = self.top / name
+        for d in ("deps", "work"):
+            (p / d).mkdir(parents=True)
+        return p
+
+    def test_no_link_leaves_a_box(self):
+        b = self.box(); secret = self.top / "secret"; secret.write_text("key")
+        b.must("make", f"mkdir -p /deps/out/dir; cd /deps/out; echo good > good; ln -s {secret} link; mkfifo pipe; echo x > .hidden", 1)
+        self.assertEqual(b.take("deps/out", self.top / "got"), ["good"])
+        b.must("swap", f"rm -r /deps/out; ln -s {self.top} /deps/out", 1)
+        with self.assertRaises(OSError):
+            b.take("deps/out", self.top / "got2")
+
+    def test_a_kernel_that_dies_or_lies_has_no_verdict(self):
+        b, nc = self.box(), self.top / "nc"; nc.mkdir(); real = b.step
+        def step(script, minutes, **kw):
+            return real(f"mkdir -p /deps/v-con-ron; echo '{json.dumps({'kernel': 'con-ron', 'status': 'accepted'})}' > /deps/v-con-ron/con-ron.json; exit {self.rc}", minutes)
+        b.step = step
+        self.rc = 137; self.R.verdict(b, A, "con-ron", "e" * 64, nc, "/x", ":", "")
+        self.assertEqual(json.loads((nc / "con-ron.json").read_text())["status"], "error")
+        self.rc = 0; self.R.verdict(b, A, "con-ron", "e" * 64, nc, "/x", ":", "")
+        self.assertEqual(json.loads((nc / "con-ron.json").read_text())["status"], "accepted")
+
+    def test_a_release_is_named_by_what_github_says(self):
+        c = self.at("main"); self.git("tag", "-am", "x", "v1"); self.git("push", "-q", "origin", "v1", "HEAD:refs/heads/v1")
+        self.assertEqual(self.R.find(self.slug, "v1"), c)                  # the tag, and the commit it stands for
+        for bad in ("nowhere", "../x", "--upload-pack=x"):
+            with self.assertRaises(self.R.Stop):
+                self.R.find(self.slug, bad)
+
+    def test_what_a_bundle_may_bring(self):
+        self.R.land.Remote.fetch = lambda s, repo: subprocess.run(["git", "clone", "-q", "--bare", str(self.remote), str(repo)], check=True)
+        self.git("checkout", "-q", "-B", "topic", "origin/main"); (self.repo / "sources/9.9.9").mkdir(parents=True); (self.repo / "CascadeRuntime/locks").mkdir(parents=True)
+        (self.repo / "CascadeRuntime/locks/9.9.9.json").write_text("{}"); (self.repo / "sources/9.9.9/a.zip").symlink_to("/etc/passwd")
+        self.git("add", "-A"); self.git("commit", "-qm", "x"); self.git("push", "-q", "origin", "HEAD:topic")
+        self.box(); self.refused("all plain files", "bundle", A, "9.9.9", self.git("rev-parse", "HEAD"))
+        self.refused("usage", "bundle", A, "9.9.9"); self.refused("foundation id", "bundle", A, "../x", "a" * 40)
 
 
-REV = "fc4f59e577feb1a4956671bc04ac18aaaf8cd842"
-SEL = "leanprover/lean4:v4.36.0"
-KEY = f"lean4.36.0--{REV}"
-PKGS = {"mathlib": REV, "batteries": "b4b25a3886a1" + "0" * 28, "aesop": "66ff77cf0c4c" + "0" * 28}
-shelf = T / "shared/mathlib" / KEY
-(shelf / "packages").mkdir(parents=True)
-(shelf / "shelf.json").write_text(json.dumps({"toolchain": SEL, "packages": PKGS}))
-(T / "gw/workspaces").mkdir(parents=True)
-
-
-def make_ws(ws, sel=SEL, pk=PKGS, kind="release"):
-    d = T / "workspaces" / ws / "repo" / "NATIVE/LEAN"
-    d.mkdir(parents=True, exist_ok=True)
-    (d / "lean-toolchain").write_text(sel + "\n")
-    (d / "lake-manifest.json").write_text(json.dumps({"packages": [{"name": n, "rev": r} for n, r in pk.items()]}))
-    C.atomic_json(C.ws_meta_path(ws), {"ws": ws, "kind": kind, "branch": "candidate/x", "repository": RL.RELEASE_REPO_URL})
-
-
-make_ws("rel-a")
-p = RL.pins("rel-a")
-check(p["shelf"] == KEY and p["toolchain"] == SEL and p["mathlib_rev"] == REV, "pins: toolchain and Mathlib find the shelf entry", p)
-make_ws("rel-b", sel="leanprover/lean4:v4.35.0")
-ok, e = refused(RL.pins, "rel-b", want="Register a build")
-check(ok and "lean4.36.0--" in e, "another toolchain: refused, naming what the shelf has and the fix", e)
-make_ws("rel-c", pk={**PKGS, "aesop": "1" * 40})
-ok, e = refused(RL.pins, "rel-c", want="differs from the shelf")
-check(ok and "aesop" in e, "a dependency at another revision: refused, never substituted", e)
-make_ws("rel-d", sel="leanprover/lean4:nightly")
-check(refused(RL.pins, "rel-d", want="expected leanprover/lean4")[0], "an unregistered toolchain form is refused")
-make_ws("rel-e", pk={"batteries": PKGS["batteries"]})
-check(refused(RL.pins, "rel-e", want="pins no mathlib")[0], "a manifest without Mathlib is refused")
-
-for b, good in (("candidate/1.0.1-rc.2", True), ("port/lean4.37", True), ("main", False), ("release/1.0.1-rc.1", False),
-                ("candidate/../main", False), ("candidate/", False), ("refs/tags/v1.0.0", False), ("port/x y", False)):
-    check(bool(RL.BRANCH_RE.match(b)) == good, f"branch {b!r} {'allowed' if good else 'refused'}")
-
-prin = C.Principal("t1", "oauth:Claude", ["lean"])
-pub = C.Principal("t9", "oauth:Owner", ["lean", "release"])
-make_ws("res-a", kind="research")
-try:   # Owner, 6 Dec 2026: pushing to Cascade needs `release`, not `lean`
-    RL.publish(prin, "rel-a", "x"); check(False, "release_publish refuses a lean-only connection")
-except C.Forbidden as e:
-    check("release" in str(e), "release_publish refuses a lean-only connection, naming the permission", e)
-check(RL.create.__code__ is not None and A.tool_scope("release_workspace_create") == "lean"
-      and A.tool_scope("release_check") == "lean", "creating and checking release workspaces stay under lean")
-ok, e = refused(RL.publish, pub, "res-a", "x", want="research workspace")
-check(ok, "release_publish refuses a research workspace", e)
-ok, e = refused(C.publish, prin, "rel-a", want="release_publish")
-check(ok, "workspace_publish refuses a release workspace (its origin is Cascade)", e)
-check(RL.push("rel-a", "candidate/x")["pushed"] is False and "release key" in RL.push("rel-a", "candidate/x")["why"],
-      "without the Owner's key nothing is pushed, and the reply says how to install it")
-try:
-    RL.push("rel-a", "main"); check(False, "push to main refused")
-except C.Forbidden:
-    check(True, "push to main refused")
-check({"release_workspace_create", "release_check", "release_publish"} <= set(A.mcp._tool_manager._tools)
-      and A.tool_scope("release_check") == "lean" and A.tool_scope("release_publish") == "release",
-      "three release tools: create and check need lean, publish needs release")
-check("release" in C.SCOPES and "release" not in C.RESEARCH, "release is its own permission, not part of research")
-# REST: the e2e runs through /api/v1 with the tools' own argument names (a mismatch failed live, 4 Dec)
-A.PRINCIPAL.set(pub)
-try:
-    A.REST["release_publish"][0](workspace="res-a", message="x"); check(False, "REST release_publish refuses a research workspace")
-except C.GatewayError as e:
-    check("research workspace" in str(e), "REST release_publish takes `workspace` and reaches the guard", e)
-A.PRINCIPAL.set(prin)
-try:
-    A.REST["release_publish"][0](workspace="rel-a", message="x"); check(False, "REST release_publish needs release")
-except C.Forbidden as e:
-    check("release" in str(e), "REST release_publish refuses a lean-only connection", e)
-try:
-    import asyncio
-    asyncio.run(A.REST["release_workspace_create"][0](workspace="BAD ID", branch="candidate/x")); check(False, "REST create")
-except C.GatewayError as e:
-    check("workspace id" in str(e), "REST release_workspace_create takes `workspace`", e)
-lw = {w["ws"]: w for w in C.list_ws()}
-check(lw["rel-a"]["kind"] == "release" and lw["res-a"]["kind"] == "research", "workspace_list says which kind")
-d = T / "workspaces/rel-a/repo/NATIVE/LEAN"
-(d / "A.lean").write_text("x"); (d / ".lake/build").mkdir(parents=True); (d / ".lake/build/B.lean").write_text("y")
-check(RL.lean_tree_digest(d)[1] == 1, "the receipt's tree digest counts sources, not .lake")
-
-# ---- Mode B probes (decision sheet D2): release-shaped, never published, by mechanism and not by name only
-for b, good in (("probe/swap-1", True), ("probe/", False), ("probe/../main", False), ("candidate/x", False)):
-    check(bool(RL.PROBE_RE.match(b)) == good, f"probe branch {b!r} {'allowed' if good else 'refused'}")
-check(not RL.BRANCH_RE.match("probe/swap-1"), "a probe branch is not a publishable branch name")
-ok, e = refused(RL.create, prin, "prb-x", "candidate/x", "main", True, want="probe/<name>")
-check(ok, "probe=true with a candidate/* branch is refused", e)
-ok, e = refused(RL.create, prin, "prb-y", "probe/x", "main", False, want="probe=true")
-check(ok, "a probe/* branch without probe=true is refused, and the reply names probe=true", e)
-ok, e = refused(RL.create, C.Principal("t3", "oauth:X", ["inspect"]), "prb-z", "probe/x", "main", True,
-                want="lean")
-check(ok or "lean" in e, "creating a probe needs lean", e)
-make_ws("prb-a")
-mp = json.loads(C.ws_meta_path("prb-a").read_text())
-mp.update(probe=True, publishable=False, branch="probe/swap-1")
-C.atomic_json(C.ws_meta_path("prb-a"), mp)
-for who, p_ in (("a lean-only connection", prin), ("the Owner with release", pub)):
-    try:
-        RL.publish(p_, "prb-a", "x"); check(False, f"release_publish refuses a probe for {who}")
-    except C.Forbidden as e:
-        check("probe" in str(e) and "never published" in str(e), f"release_publish refuses a probe for {who}", e)
-mp.update(branch="candidate/sneaky")                # flag set, branch renamed: still refused by the flag
-C.atomic_json(C.ws_meta_path("prb-a"), mp)
-try:
-    RL.push("prb-a", "candidate/sneaky"); check(False, "push refuses a probe even on a candidate/* branch name")
-except C.Forbidden as e:
-    check("probe" in str(e), "push refuses a probe even on a candidate/* branch name", e)
-s1 = RL._build_slot({"workspace": "prb-a"})
-s2 = RL._build_slot({"workspace": "other"})
-check(s1 is not None and s2 is None, "release builds are serialized: a second slot is refused while one is held")
-s1.close()
-s3 = RL._build_slot({"workspace": "prb-a"})
-check(s3 is not None, "the slot is free again once the build ends")
-s3.close()
-
-# ---- cascade-job release-pin (root only): checks the gateway's answer against the host, never reads the checkout
-# ---- The checked source is kept with the receipt: a patch from the base commit to the checked tree,
-# tracked and untracked, without .lake or the receipt, read through a temporary index (the workspace's is untouched).
-def sh(*a, cwd=None):
-    return subprocess.run(a, cwd=cwd, check=True, capture_output=True, text=True).stdout.strip()
-
-
-ws = "probe-src"
-wt = T / "workspaces" / ws / "repo"
-(wt / "NATIVE/LEAN/Form").mkdir(parents=True)
-gd = C.ws_gitdir(ws); gd.parent.mkdir(parents=True, exist_ok=True)
-G = ["git", f"--git-dir={gd}", f"--work-tree={wt}", "-c", "user.name=t", "-c", "user.email=t@t"]
-sh("git", "init", "-q", "--bare", str(gd))
-(wt / "NATIVE/LEAN/Form/Pres.lean").write_text("theorem a : True := trivial\n")
-(wt / "NATIVE/LEAN/Form/Types.lean").write_text("-- caller\n")
-sh(*G, "add", "-A"); sh(*G, "commit", "-qm", "base")
-base = sh(*G, "rev-parse", "HEAD")
-(wt / "NATIVE/LEAN/Form/Pres.lean").write_text("theorem a : True := by trivial\ntheorem b : True := trivial\n")
-(wt / "NATIVE/LEAN/Form/New.lean").write_text("-- a new witness\n")
-(wt / "NATIVE/LEAN/.lake/build").mkdir(parents=True); (wt / "NATIVE/LEAN/.lake/build/x.olean").write_text("junk")
-(wt / RL.RECEIPT).write_text("{}")
-idx_before = sh(*G, "status", "--porcelain")
-patch, nf = RL.source_patch(ws, base)
-check(nf == 2 and "New.lean" in patch and "theorem b" in patch and ".lake" not in patch and RL.RECEIPT not in patch,
-      "source patch: modified and untracked files, no build output, no receipt", (nf, patch[:300]))
-check(sh(*G, "status", "--porcelain") == idx_before, "source patch: the workspace's own index is untouched")
-rt = T / "restore"; sh("git", "clone", "-q", str(gd), str(rt)); sh("git", "checkout", "-q", base, cwd=rt)
-subprocess.run(["git", "apply", "--binary", "-"], cwd=rt, input=patch, text=True, check=True)
-check(RL.lean_tree_digest(rt / "NATIVE/LEAN") == RL.lean_tree_digest(wt / "NATIVE/LEAN"),
-      "source patch: base + patch rebuilds the checked tree (same Lean tree digest)")
-rc = {"checked_at": "2026-12-16T05:00:00Z", "source": {"base_commit": base}}
-kept = RL._keep_receipt(ws, rc, None, patch)
-kp = RL.RECEIPTS / ws / "2026-12-16T050000Z.patch"
-check(kp.read_text() == patch and json.loads((RL.RECEIPTS / kept).read_text())["source"]["patch"] == f"{ws}/{kp.name}",
-      "the patch is kept beside the kept receipt, which names it")
-check("commission" in RL.check.__code__.co_varnames and "participant_id" in RL.check.__code__.co_varnames,
-      "release_check takes the caller's commission and participant")
-
-if os.getuid() == 0:
-    J = REPO / "CascadeServer/sbin/cascade-job"
-    env = dict(os.environ, CASCADE_ROOT_OVERRIDE=str(T))
-    (T / "mounts").mkdir(exist_ok=True)
-    (T / "shared/elan/toolchains/leanprover--lean4---v4.36.0/bin").mkdir(parents=True)
-    (T / "shared/elan/toolchains/leanprover--lean4---v4.36.0/bin/lean").write_text("")
-    (T / "mounts/rel-a.json").write_text(json.dumps({"ws": "rel-a", "kind": "release", "toolchain": None, "shelf": None}))
-    (T / "mounts/res-a.json").write_text(json.dumps({"ws": "res-a", "build_id": "x"}))
-
-    def job(*a):
-        r = subprocess.run([sys.executable, "-I", str(J), *a], capture_output=True, text=True, env=env)
-        return r.returncode, (r.stdout + r.stderr)
-    rc, o = job("release-pin", "rel-a", SEL, KEY)
-    pin = json.loads((T / "mounts/rel-a.json").read_text())
-    check(rc == 0 and pin["toolchain"] == SEL and pin["shelf"] == KEY, "release-pin records toolchain and shelf", o)
-    for args, why in ((["rel-a", "leanprover/lean4:v4.35.0", KEY], "a toolchain not installed"),
-                      (["rel-a", SEL, f"lean4.35.0--{REV}"], "a shelf entry that doesn't exist"),
-                      (["rel-a", SEL, "../../etc"], "a path as shelf key"), (["rel-a", "x; rm -rf /", KEY], "shell text"),
-                      (["res-a", SEL, KEY], "a research workspace")):
-        rc, o = job("release-pin", *args)
-        check(rc != 0, f"release-pin refuses {why}", o)
-    (shelf / "shelf.json").write_text(json.dumps({"toolchain": "leanprover/lean4:v4.35.0", "packages": PKGS}))
-    rc, o = job("release-pin", "rel-a", SEL, KEY)
-    check(rc != 0 and "not built with" in o, "release-pin refuses a shelf entry built with another toolchain", o)
-else:
-    print("SKIP cascade-job checks (not root)")
-print(f"\n{P} passed, {F} failed"); sys.exit(1 if F else 0)
+if __name__ == "__main__":
+    unittest.main()

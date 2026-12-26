@@ -96,7 +96,7 @@ The launch prompt carries this authority as well (§9), because a session takes 
 - Implement approved designs and whatever an approved brief requires, including investigator-facing changes (signatures, parameters, defaults, refusals that enforce decided rules, errors, discoverability). Make ordinary engineering decisions; repair defects; refactor.
 - Branch, commit, and **land verified changes on `main`** once their checks pass ([landing a change](#landing-a-change)): your own, inherited ones and other agents' engineering work within an approved decision.
 - **Deploy landed commits** with `ops_deploy_plan`, then `ops_deploy` with the plan (full SHA; e2e follows). The deploy guard decides when a restart may interrupt research; never work around it.
-- Run `ops_e2e`, `ops_health`, `ops_deploy_plan`, `ops_status`, `ops_backup_drill`, `ops_native_check`, `ops_diagnose`.
+- Run `ops_e2e`, `ops_health`, `ops_deploy_plan`, `ops_status`, `ops_backup_drill`, `ops_native_check`, `ops_release`, `ops_diagnose`.
 - With the permission for it, go back to the last release that passed its checks (`ops_recover`), restart a service, and clear branches and disk from a preview ([housekeeping](CascadeServer/OPERATIONS.md#housekeeping)).
 - Maintain instructions: guidance, runbooks, specialist definitions, tool descriptions, server instructions and hooks, keeping them in line with what exists. A change to what a specialist or phase is *for* belongs in a brief.
 - Open, comment on, label and close issues; stop, close or reopen commissions; issue participants.

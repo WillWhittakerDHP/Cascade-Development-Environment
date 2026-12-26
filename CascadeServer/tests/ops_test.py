@@ -171,6 +171,19 @@ nrec.update(state="done", exit=0, outcome="ok")
 rc, r3 = ops("status", nrec["op"])
 check(rc == 0 and r3["native_check"]["conclusion"] == "success" and "nanoda skipped" in r3["native_check"]["title"],
       "status of a finished native check carries its RESULT.json", r3)
+def rel(*a):
+    r = subprocess.run([sys.executable, "-I", str(OPS), "release", *a], capture_output=True, text=True, env=dict(ENV, CASCADE_OPS_DIR=T + "/ops-release"))
+    return r.returncode, json.loads(r.stdout)
+
+
+for what, given in (("kernels", ["v1.0.1"]), ("foundation", ["1.0.1"]), ("bundle", ["1.0.2", "a" * 40]), ("publish", ["release-20260101T000000Z-aaaaaa"])):
+    rc, rr = rel("lead-engineer", what, *given)
+    argv = json.loads(Path(T, "ops-release", f"{rr['op']}.json").read_text())["argv"] if rc == 0 else None
+    check(rc == 0 and argv == ["/usr/local/sbin/cascade-release", what, rr["op"], *given], f"release {what} runs cascade-release with exactly that", argv or rr)
+for args, why in ((["kernels", "--upload-pack=x"], "an option as a ref"), (["kernels", "a/../b"], "a path"), (["foundation", "1.0.1;rm"], "shell text"), (["bundle", "1.0.2"], "a bundle of no commit"),
+                  (["bundle", "1.0.2", "main"], "a branch for a commit"), (["publish", "native-20260101T000000Z-aaaaaa"], "another operation's result"), (["adopt", "1.0.1"], "anything else")):
+    rc, rr = rel("x", *args)
+    check(rc != 0 and rr["ok"] is False, f"release refuses {why}", rr)
 rc, r4 = ops("native-check", "lead-engineer", "1.0.1+lean4.36.0", "--include-nanoda")
 check(rc == 0 and json.loads((Path(T) / "ops" / f"{r4['op']}.json").read_text())["argv"][-1] == "--include-nanoda",
       "--include-nanoda is passed through", r4)

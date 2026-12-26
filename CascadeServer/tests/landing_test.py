@@ -107,7 +107,7 @@ class GitHub(http.server.BaseHTTPRequestHandler):
 
 
 class World(unittest.TestCase):
-    sandbox = "none"
+    sandbox, handler = "none", GitHub
 
     def setUp(self):
         d = tempfile.TemporaryDirectory(prefix="landing-", dir="/var/tmp"); self.addCleanup(d.cleanup)
@@ -121,7 +121,7 @@ class World(unittest.TestCase):
         self.calls, self.tokens, self.checked, self.hooks = [], {}, {}, {}
         self.installed, self.expired = True, False
         self.app_permissions = {"contents": "write", "checks": "write", "metadata": "read"}
-        srv = http.server.ThreadingHTTPServer(("127.0.0.1", 0), type("G", (GitHub,), {"w": self}))
+        srv = http.server.ThreadingHTTPServer(("127.0.0.1", 0), type("G", (self.handler,), {"w": self}))
         threading.Thread(target=srv.serve_forever, daemon=True).start()
         self.addCleanup(srv.server_close); self.addCleanup(srv.shutdown)
         src = self.top / "src"
