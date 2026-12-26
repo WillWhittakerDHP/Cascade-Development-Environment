@@ -36,14 +36,14 @@ def brief(result):
     report = result.get("report") if isinstance(result, dict) else None
     if not isinstance(report, dict) or not isinstance(report.get("ok"), bool) or not isinstance(report.get("modules"), list):
         return result
-    modules, passed = [], set()
+    modules, passed = [], {}
     for m in report["modules"]:
         if not isinstance(m, dict) or not isinstance(m.get("rows"), list) or not isinstance(m.get("entry_point"), str):
             return result
         rows, failed = [], False
         for r in m["rows"]:
             if known(r) and r["ok"] and r["path"] != m["entry_point"]:
-                passed.add(r["path"])
+                passed[r["path"]] = len(once(r["warnings"]))
             elif known(r):
                 rows.append(row(r)); failed = failed or bool(r["errors"])
             elif failed and isinstance(r, dict) and set(r) == {"entry_point", "refused"}:
@@ -52,6 +52,6 @@ def brief(result):
                 rows.append(r)
         modules.append({**m, "rows": rows})
     return {**result, "report": {**report, "modules": modules, "left_out": {
-        "imported_modules_passed": len(passed),
+        "imported_modules_passed": len(passed), "warnings_in_them": sum(passed.values()),
         "what": "imported modules that passed, and repeats of a message; detail=\"full\" with this check_id gives the whole "
                 "report while the check is retained, and starts nothing"}}}

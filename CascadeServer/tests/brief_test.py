@@ -1,6 +1,6 @@
 """lean_check's brief result: what it keeps, what it counts, and what it gives untouched.
 python3 CascadeServer/tests/brief_test.py   (needs the gateway's requirements)"""
-import copy, json, sys
+import asyncio, copy, json, os, sys, tempfile
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "gateway"))
@@ -36,7 +36,7 @@ a, b = r["report"]["modules"]
 assert [x["path"] for x in a["rows"]] == ["A.lean"] and a["rows"][0]["warnings"] == [W1] and a["rows"][0]["messages"] == [I1] and a["rows"][0]["axioms"] == AX
 assert "errors" not in a["rows"][0] and a["rows"][0]["ok"] is True
 assert b["rows"][0]["errors"] == [E1] and b["rows"][1]["refused"] == "Research Lean failed: B.lean" and json.dumps(r).count("rfl tactic") == 1
-assert r["report"]["ok"] is False and r["report"]["left_out"]["imported_modules_passed"] == 20
+assert r["report"]["ok"] is False and r["report"]["left_out"]["imported_modules_passed"] == 20 and r["report"]["left_out"]["warnings_in_them"] == 20
 assert {k: r["report"][k] for k in ("boundary", "foundation_build", "targets")} == {k: full["report"][k] for k in ("boundary", "foundation_build", "targets")}
 assert {k: v for k, v in r.items() if k != "report"} == {k: v for k, v in full.items() if k != "report"}
 assert len(json.dumps(r)) < len(json.dumps(full)) / 8
@@ -59,3 +59,34 @@ for x in ({"report": {"raw_stdout": "killed"}}, {"report": {"ok": True}}, {"repo
           {"report": {"ok": True, "modules": [{"entry_point": "A.lean"}]}}):
     assert brief(x) is x
 print("PASS a report of another form, or none, is given as it is, never summarised")
+
+# through lean_check itself: brief unless asked, the whole report by the same check_id, and one job for both
+tmp = tempfile.mkdtemp()
+os.environ.update(CASCADE_ROOT=tmp, CASCADE_GW_STATE=tmp + "/gw")
+from unittest.mock import AsyncMock, patch  # noqa: E402
+from cascade_gateway import app as A, core as C  # noqa: E402
+
+
+async def calls():
+    who = C.Principal("t", "t", ["lean"])
+    job = AsyncMock(return_value=({"job": "j"}, json.dumps(full["report"]), ""))
+    with patch.object(A, "me", lambda: who), patch.object(C, "run_job", job), patch.object(C, "get_ws", lambda ws: {"kind": "research"}), \
+            patch.object(C, "read_file", lambda ws, f: "x"), patch.object(C, "lean_tree_stamp", lambda ws: ""), \
+            patch.object(C, "stamp_currency", lambda ws, r: r), patch.object(A.PU, "edition", lambda: None), \
+            patch.object(A.PU, "after_check", lambda *a: None):
+        short = await A.lean_check("w", ["A.lean", "B.lean"])
+        assert short["state"] == "complete" and "left_out" in short["report"] and short["report"]["ok"] is False
+        whole = await A.lean_check("w", ["A.lean", "B.lean"], check_id=short["check_id"], detail="full")
+        assert whole["report"] == full["report"] and whole["check_id"] == short["check_id"] and job.await_count == 1
+        assert "left_out" not in (await A.REST["lean_check"][0]("w", ["A.lean", "B.lean"]))["report"]
+        try:
+            await A.lean_check("w", ["A.lean"], detail="short")
+        except C.GatewayError as e:
+            assert "detail" in str(e)
+        else:
+            raise AssertionError("an unknown detail is refused")
+        assert job.await_count == 2
+
+
+asyncio.run(calls())
+print("PASS lean_check is brief unless asked, gives the whole report by its check_id without another job, and REST gives it as before")
