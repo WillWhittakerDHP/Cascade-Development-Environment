@@ -46,6 +46,8 @@ Continue an exchange when there is a new premise, witness, argument, revision or
 
 Disclose what you helped construct and which evidence you have seen. Where independence matters, let a fresh reader reconstruct from the statements before revealing a local proposal or the wider hypothesis. Invite a challenge to a serious obstruction and scrutiny of a promising success. Preserve the independence required for formal review.
 
+A reader can see more than your dispatch. In Claude Code a subagent may also be given the latest message from Will in your session, and it can read the commission's brief with `commission_status`. A hypothesis in either one can reach every specialist. When a reading must be free of it, keep it out of both or give the reading a session of its own. Otherwise say in your account what the reader was exposed to.
+
 For independent criticism, start with the claim, scope and necessary sources. The author’s defense and others’ verdicts are withheld. For sealed examination, follow the Banker’s blind procedure in its own run. Keep the proposal, predictions, other readings and identifying hints out of the blind materials. Share relevant findings only after the protected stage permits it. Never circulate reader packets or compacted transcripts.
 
 A review concerns declarations at the digests examined: the statement, the definitions it unfolds through and the glosses of the primitives it mentions. The supported verdicts are `stands`, `narrowed` with the surviving scope, and `fails`. The last two name their ground. If none fits, record no review and give the doubt or the rival in your answer. See [independence](CORPUS.md#independence).
