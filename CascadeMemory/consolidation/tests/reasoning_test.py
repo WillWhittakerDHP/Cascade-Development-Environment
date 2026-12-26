@@ -39,6 +39,7 @@ end T
 """,
     "T/Uses.lean": """
 import T.Base
+import Mathlib.Order.Minimal
 namespace T
 variable {α : Type}
 /-- Proves `meets_symm` again on its way, under another hypothesis and for another conclusion. -/
@@ -102,6 +103,15 @@ theorem symm_again {R : α → α → Prop} {x y : α} (h : Meets R x y) : Meets
   exact meets_of_common b a
 theorem symm_unproved {R : α → α → Prop} {x y : α} (h : Meets R x y) : Meets R y x :=
   (fun _ => sorry) (@meets_of_common α R x y)
+theorem symm_for_show {R : α → α → Prop} {x y : α} (h : Meets R x y) : Meets R y x :=
+  have _h := @meets_of_common α R x y x
+  let ⟨z, a, b⟩ := h; ⟨z, b, a⟩
+theorem from_sibling (R : Nat → Nat → Prop) (a b : Nat) (h : R a b) : Meets R a a := meets_symm (meets_of_common h h)
+theorem from_sibling_again (R : Nat → Nat → Prop) (a b : Nat) (h : R a b) : Meets R a a :=
+  meets_symm (meets_symm (meets_symm (meets_of_common h h)))
+/-- An order used whole by one step and through its `≤` by another. -/
+theorem order_twice {β : Type} [PartialOrder β] {U : β → Prop} {a b : β} (h : Minimal U a) (hb : U b) (hle : b ≤ a) : a ≤ b ∧ U a :=
+  ⟨h.2 hb hle, h.1⟩
 theorem symm_circular {R : α → α → Prop} {x y : α} (h : Meets R x y) : Meets R y x := meets_symm h
 def Lonely (_ : Nat) : Prop := False
 structure Never : Prop where
@@ -213,7 +223,13 @@ class Reasoning(unittest.TestCase):
         self.assertTrue(r["ok"], r)
         self.assertNotIn("Laws", r["statement"])
         self.assertEqual(r["premises"][0]["not_used"], ["T.Laws.left"])
-        self.assertFalse(self.ask("premises", "T.whole")["ok"])
+        r = self.ask("premises", "T.whole")
+        self.assertEqual((r["ok"], r["weaker"]), (True, False))
+        self.assertIn("nothing to weaken", r["why"])
+
+    def test_a_field_used_whole_and_in_part_is_one_premise(self):
+        r = self.ask("premises", "T.order_twice")
+        self.assertEqual((r["ok"], r["weaker"]), (True, True), r)
 
     def test_suppliers_contradictions_and_a_conclusion_handed_on(self):
         self.assertEqual(self.ask("check", "T.partly")["premises"][0]["for_example"], ["T.laws_and"])
@@ -228,9 +244,9 @@ class Reasoning(unittest.TestCase):
         rows = {x["theorem"]: x for x in r["assumed_by"]}
         self.assertEqual(set(rows), {"T.needs", "T.denies", "T.beyond"})
         self.assertEqual(r["settled_by"], [])
-        self.assertTrue(r["statement"].startswith("∀ (R : Nat → Nat → Prop)"), r["statement"])
+        self.assertTrue(r["statement"].startswith("∀ (R : ℕ → ℕ → Prop)"), r["statement"])
         self.assertEqual([x["theorem"] for x in r["equivalent"]], ["T.same_as"])
-        self.assertEqual(rows["T.needs"]["with"], ["∀ (a : Nat), R a a"])
+        self.assertEqual(rows["T.needs"]["with"], ["∀ (a : ℕ), R a a"])
         self.assertEqual(rows["T.needs"]["used_by"], ["T.beyond"])
         self.assertTrue(rows["T.denies"]["assumes"].startswith("¬"))
         self.assertTrue(rows["T.needs"]["converse_to_prove"].endswith("→ T.bounded.statement"), rows["T.needs"])
@@ -245,6 +261,10 @@ class Reasoning(unittest.TestCase):
         self.assertEqual((r["ok"], r["statement"], r["rests_on_the_original"]), (True, "the same", False))
         r = back("T.symm_unproved", "T.meets_of_common")
         self.assertEqual((r["ok"], r["axioms"]), (False, ["sorryAx"]))
+        r = back("T.symm_for_show", "T.meets_of_common")
+        self.assertEqual((r["ok"], r["does_not_rest_on"]), (False, ["T.meets_of_common"]))
+        r = back("T.from_sibling_again", "T.meets_of_common", "T.from_sibling")
+        self.assertEqual((r["ok"], r["also_rests_on_from_the_originals_proof"]), (True, ["T.meets_symm"]))
         r = back("T.symm_circular", "T.meets_of_common")
         self.assertEqual((r["ok"], r["does_not_rest_on"], r["rests_on_the_original"]), (False, ["T.meets_of_common"], True))
         self.assertIn("does not give the statement", back("T.meets_of_common", "T.Meets")["why"])

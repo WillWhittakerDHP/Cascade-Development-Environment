@@ -206,13 +206,15 @@ only the modules concerned compiled (`tree.py build --only MODULE`), it also ans
 
 | Call | Answers |
 |---|---|
-| `premises NAME` | the theorem with each assumed structure replaced by the fields this proof uses, checked |
+| `premises NAME` | the theorem with each assumed structure replaced by the fields this proof uses, checked; `weaker` says whether that changed anything |
 | `check NAME` | who supplies the structures it assumes, whether `simp_all` finds the premises contradictory, and whether a premise already says the conclusion |
 | `route WANTED` | what settles an open statement, what is proved equivalent to it (which settles nothing), every result that assumes it or its negation, the premises it needs beside it, what uses it, and the converse to prove |
 | `uses FIELD` | the theorems that use a field of a structure (after `build`) |
-| `recovers NEW ORIGINAL --by GENERAL` | whether NEW proves what ORIGINAL states, resting on GENERAL and not on ORIGINAL, with its axioms and both proof sizes |
+| `recovers NEW ORIGINAL --by GENERAL` | whether NEW proves what ORIGINAL states, resting on GENERAL and not on ORIGINAL, with its axioms and both proof sizes. A theorem named in an unused `have` does not count. Read `also_rests_on_from_the_originals_proof`: NEW may take its content from there, and `ok` cannot tell |
 
 `--file F.lean` checks a file of your own with what it imports, so a proposal is tested before anything enters the corpus.
+Compile the imports first with `tree.py build --only MODULE`. `build` takes minutes: start it with `python_script`, and if
+the client stops waiting, the job goes on; `leads` answers once it has finished.
 `route` on a definition that is a closed proposition says which theorem proves or refutes it.
 
 Whether an open statement asks for more than its consumers need is a question about both directions. `route` states the

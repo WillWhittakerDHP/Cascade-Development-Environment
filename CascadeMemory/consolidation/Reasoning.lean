@@ -385,18 +385,45 @@ structure Named where
 
 def Claim.says (c : Claim) (k : Named) : Bool := hex c.concl == k.concl && c.prem.map hex == k.prem
 
-/-- Every constant `n` rests on. -/
-partial def restsOn (env : Environment) (n target : Name) : Bool := (go n).run' {} |>.run
-where go (n : Name) : StateM NameSet Bool := do
-  if n == target then return true
-  if (← get).contains n then return false
+/-- Whether a module is the library's, whose results rest on nothing of ours. -/
+def ofLibrary (env : Environment) (n : Name) : Bool :=
+  ((env.getModuleIdxFor? n).map fun i =>
+    #[`Mathlib, `Init, `Std, `Lean, `Batteries, `Aesop].contains env.header.moduleNames[i.toNat]!.getRoot).getD false
+
+/-- `e` without each `have` or `let` that what follows it never uses. -/
+partial def usedOnly (e : Expr) : Expr := (go e).run' {} |>.run
+where
+  drop (f a : Expr) : Expr := match f with
+    | .lam _ _ b _ => if b.hasLooseBVar 0 then .app f a else b.lowerLooseBVars 1 1
+    | _ => .app f a
+  go (e : Expr) : StateM (Std.HashMap Expr Expr) Expr := do
+    match e with
+    | .app .. | .lam .. | .forallE .. | .letE .. | .mdata .. | .proj .. =>
+      if let some r := (← get)[e]? then return r
+      let r ← match e with
+        | .app f a => return ← (do let r := drop (← go f) (← go a); modify (·.insert e r); pure r)
+        | .lam n t b i => pure (.lam n (← go t) (← go b) i)
+        | .forallE n t b i => pure (.forallE n (← go t) (← go b) i)
+        | .letE n t v b d => do
+          let b ← go b
+          if b.hasLooseBVar 0 then pure (.letE n (← go t) (← go v) b d) else pure (b.lowerLooseBVars 1 1)
+        | .mdata _ b => go b
+        | .proj s i b => pure (.proj s i (← go b))
+        | _ => pure e
+      modify (·.insert e r)
+      return r
+    | _ => return e
+
+/-- Every constant `n` rests on, not looking behind `stop`. What a proof names and never uses does not count. -/
+partial def reached (env : Environment) (n : Name) (stop : Array Name := #[]) : NameSet := (go n).run {} |>.run.2
+where go (n : Name) : StateM NameSet Unit := do
+  if (← get).contains n then return
   modify (·.insert n)
-  let some ci := env.find? n | return false
-  let some i := env.getModuleIdxFor? n | return false
-  if #[`Mathlib, `Init, `Std, `Lean, `Batteries].contains env.header.moduleNames[i.toNat]!.getRoot then return false
-  for c in ci.type.getUsedConstants ++ ((ci.value? (allowOpaque := true)).map (·.getUsedConstants)).getD #[] do
-    if ← go c then return true
-  return false
+  if stop.contains n || ofLibrary env n then return
+  let some ci := env.find? n | return
+  for c in ci.type.getUsedConstants ++ ((ci.value? (allowOpaque := true)).map (usedOnly · |>.getUsedConstants)).getD #[] do go c
+
+def restsOn (env : Environment) (n target : Name) : Bool := (reached env n).contains target
 
 /-- Every goal by a hypothesis at hand; a choice that leaves a later goal unmet is taken back. -/
 partial def atHand : List MVarId → MetaM Bool
@@ -527,7 +554,8 @@ def tryPremises (ci : ConstantInfo) : MetaM (List (String × Json)) := do
         let later := xs.extract (i + 1) xs.size
         for e in #[c, v] ++ (← later.mapM (inferType ·)) do acc ← chains env x e seen acc
         if acc.contains [] then return some (none, 1)
-        let mut cs := acc.toList.toArray
+        -- a field used whole stands for what is taken from it: an order and its own `≤` are not two things
+        let mut cs := acc.toList.toArray.filter fun (l, _) => !(acc.toList.any fun (p, _) => p.length < l.length && p.isPrefixOf l)
         -- a field whose type names another field comes after it
         let tys ← cs.mapM fun (_, e) => do return ((← instantiateMVars (← inferType e)))
         let mut order : Array Nat := #[]
@@ -576,7 +604,10 @@ def tryPremises (ci : ConstantInfo) : MetaM (List (String × Json)) := do
   let changed := type != ci.type
   if changed then given ci type value
   let said ← if changed then pure [("statement", ← pretty type)] else pure []
-  return [("ok", Json.bool changed), ("premises", Json.arr rows)] ++ said
+  let failed := rows.any fun r => (r.getObjVal? "left_alone").isOk
+  let why := if changed then [] else [("why", Json.str (if failed then "this program could not write the weaker theorem; that says nothing against the theorem"
+    else "nothing to weaken: it assumes no structure, or its proof hands each one on whole"))]
+  return [("ok", Json.bool (changed || !failed)), ("weaker", Json.bool changed), ("premises", Json.arr rows)] ++ why ++ said
 
 /-- What a statement's premises rest on: who supplies each structure it assumes, and whether the premises are
 contradictory as far as the automation tried here can tell. -/
@@ -638,13 +669,33 @@ def tryRecovers (new old : ConstantInfo) (by_ : Array Name) : MetaM (List (Strin
     try forallTelescope old.type fun xs t => do mkLambdaFVars xs (← byApplying t c)
     catch _ => throwError "{new.name} does not give the statement of {old.name}: it is not the same statement, and applying it to that theorem's own premises does not close it"
   given old old.type v
-  let used := by_.filter (restsOn env new.name ·)
-  let circular := restsOn env new.name old.name
+  let all := reached env new.name
+  let used := by_.filter all.contains
+  -- a piece Lean split off the original's proof is the original's proof
+  let mine (n : Name) := proofOwner n == old.name
+  let circular := all.toList.any mine
+  -- what the original's own proof applies and NEW reaches otherwise than through `by_`
+  let apart := reached env new.name by_
+  let mut cited : NameSet := {}
+  let mut todo := [old.name]
+  let mut seen : NameSet := {}
+  while true do
+    let n :: more := todo | break
+    todo := more
+    if seen.contains n then continue
+    seen := seen.insert n
+    let some v := (env.find? n).bind (·.value? (allowOpaque := true)) | continue
+    for c in (usedOnly v).getUsedConstants do
+      if mine c then todo := c :: todo else
+      if !ofLibrary env c && (env.find? c matches some (.thmInfo _)) then cited := cited.insert c
+  let both := (cited.toList.filter fun c => apart.contains c && !by_.contains c).toArray.qsort (·.toString < ·.toString)
   let ax ← collectAxioms new.name
   return [("ok", Json.bool (!circular && used.size == by_.size && !ax.contains ``sorryAx)), ("statement", Json.str (if same then "the same" else "follows by applying it")),
     ("rests_on", Json.arr (used.map nm)), ("does_not_rest_on", Json.arr ((by_.filter (!used.contains ·)).map nm)),
     ("rests_on_the_original", Json.bool circular), ("axioms", Json.arr ((ax.qsort (·.toString < ·.toString)).map nm)),
-    ("size", Json.arr #[toJson (size ((old.value? (allowOpaque := true)).getD old.type)), toJson (size ((new.value? (allowOpaque := true)).getD new.type))])]
+    ("also_rests_on_from_the_originals_proof", Json.arr (both.map nm)),
+    ("size", J [("original", toJson (size ((old.value? (allowOpaque := true)).getD old.type))),
+      ("new", toJson (size ((new.value? (allowOpaque := true)).getD new.type)))])]
 
 /-- The results that assume `W : Wanted` or its negation, and what each direction between `W` and one of them is. -/
 def tryRoute (w : Name) : MetaM (List (String × Json)) := do
