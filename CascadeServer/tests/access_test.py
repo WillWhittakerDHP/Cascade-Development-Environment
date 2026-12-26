@@ -152,24 +152,21 @@ req = fields(page)["req"]
 r = b.post("/oauth/authorize", data={"req": req, "p:land:cascade": "always"})
 check(r.status_code == 200 and "signed out" in r.text and not O._load()["codes"], "the page's own choices are nothing without a session", r.text[:300])
 
-# ============================================================================================== the one-time migration
-print("\nConnections that held `ops` get exactly what it allowed, once")
+# ============================================================================================== connections and what they hold
+print("\nA connection holds what it was given, and nothing before")
 with O._txn() as (d, changed):
-    for name, scopes, family in (("Claude", ["ops"], "fam_old"), ("ChatGPT", ["inspect", "ops"], None), ("Claude", ["inspect"], "fam_research")):
+    for name, scopes, family in (("Claude", ["ops"], "fam_old"), ("ChatGPT", ["inspect", "ops"], "fam_late"), ("Claude", ["inspect"], "fam_research")):
         d["refresh"][O._h("crt_" + name + str(family))] = {"client_id": CID, "scopes": scopes, "owner": False, "client_name": name, "family": family,
                                                            "expires_at": time.time() + 9e5, "issued_at": C.now(), "superseded_at": None}
     changed()
 static, static_secret = C.create_token("engineer", ["ops"])
 admin, admin_secret = C.create_token("server-admin", ["admin"])
 dead, _ = C.create_token("gone", ["ops"]); C.revoke_token(dead)
-check(rest(static_secret, "ops_status")[0] == 403, "until it has run they hold nothing")
-check(AX.migrate() == 4, "two OAuth connections, an ops token and an admin token are migrated; a research connection and a revoked token are not")
-got = AX._load()["connections"]
-late = next(r["family"] for r in O._load()["refresh"].values() if r["client_name"] == "ChatGPT")
-check(set(got) == {"fam_old", late, static, admin} and all(set(c["grants"]) == {"read", "check", "deploy:cascade", "deploy:scheduler"} for c in got.values()),
-      "to read, check and deploy, and nothing else", got)
-check(late.startswith("fam_"), "one from before families is given one for its permissions to follow")
-check(rest(static_secret, "ops_status")[0] == 200, "and they go on working")
+check(rest(static_secret, "ops_status")[0] == 403, "`ops` alone allows nothing")
+late = "fam_late"
+for conn, name in (("fam_old", "Claude"), (late, "ChatGPT"), (static, "engineer"), (admin, "server-admin")):
+    AX.start(conn, name, dict.fromkeys(AX.BASE), "test")
+check(rest(static_secret, "ops_status")[0] == 200, "what it is given works at once")
 st, r = rest(admin_secret, "ops_scheduler_deploy", commit="a" * 40)
 check(st == 200, "an admin token works by its permissions", r)
 try:
@@ -177,10 +174,9 @@ try:
 except C.Forbidden:
     check(True, "and has no exemption from them")
 AX.change(static, {}, None, "test")
-check(AX.migrate() == 0 and AX._load()["connections"][static]["grants"] == {}, "a second start gives nothing back")
 kept = AX.STORE.read_text()
 AX.STORE.unlink()
-check(AX.migrate() == 0 and rest(admin_secret, "ops_status")[0] == 403, "a lost store is not refilled: without it nothing is allowed")
+check(rest(admin_secret, "ops_status")[0] == 403, "without the store nothing is allowed")
 AX.STORE.write_text("{not json")
 st, r = rest(admin_secret, "ops_status")
 check(st == 400 and "nothing is allowed" in r["error"], "nor is a damaged one read as permission", r)
@@ -481,7 +477,7 @@ check(b.get("/ops/setup", params={"nonce": "x"}).headers.get("location") == "/op
 
 log = AX._history()
 events = {x["event"] for x in log}
-check({"migrated", "asked", "granted", "denied", "revoked", "used", "refused", "given up", "signed in", "sign-in refused", "disconnected"} <= events, "every use, refusal and change is on record", events)
+check({"asked", "granted", "denied", "revoked", "used", "refused", "given up", "signed in", "sign-in refused", "disconnected"} <= events, "every use, refusal and change is on record", events)
 check(all(x["name"] for x in log if x["event"] in ("used", "refused", "granted", "revoked")) and evil[:20] not in json.dumps(log) and SECRET not in json.dumps(log),
       "with the connection's name, and none of its words or our secrets")
 check(oct(AX.STORE.stat().st_mode & 0o777) == "0o600", "the store is the gateway's alone")

@@ -69,7 +69,7 @@ Commission: [number]
 
 Claude, please begin at the Cascade repository README, load the phase skill named in commission_status("[number]"), and take up the commission recorded there.
 
-You may land the commission's finished revision on main with scripts/land.py once its checks pass.
+You may land the commission's finished revision on main with ops_land once its checks pass.
 
 /autocompact 1M
 ```
@@ -96,14 +96,14 @@ Use [ENGINEERING.md](../ENGINEERING.md) for CE work. After Will authorizes issua
 
 Specify the outcome, requirements and limits. Give Claude latitude over implementation and keep testing and expense proportionate. Leave the choice of workers, models and reasoning effort to the lead under [ENGINEERING.md §2](../ENGINEERING.md#2-how-to-work-here). Add no approval checkpoints, cost estimates or spending limits.
 
-Keep task details in the commission. Give only the authority Will granted. If Actions are excluded, replace the landing and deployment sentence with instructions to check locally or on the server and stop on an ordinary branch. Use the launch format below in one copyable block. For short tasks omit only the final command.
+Keep task details in the commission. Give only the authority Will granted. Use the launch format below in one copyable block. For short tasks omit only the final command.
 
 ```text
 Commission: CE-nn
 
 Claude, please begin at ENGINEERING.md in Cascade-Development-Environment, follow §1, and take up the commission recorded in commission_status("CE-nn") and canonical engineering issue #NNN.
 
-You may land verified changes on main with scripts/land.py once their checks pass, and deploy them through Cascade Ops, under ENGINEERING.md §5.
+You may land verified changes on main with ops_land once their checks pass, and deploy them through Cascade Ops, under ENGINEERING.md §5.
 
 /autocompact 1M
 ```

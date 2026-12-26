@@ -125,18 +125,13 @@ Follow each change through to `main` within §5 and check the exact result there
 
 ### Landing a change
 
-There are no pull requests. One command takes a change from a checkout to `main`:
+There are no pull requests. Push the change to an ordinary branch, then call `ops_land` on the Cascade Ops connector with the repository (`cascade` or `scheduler`), the full commit, the `main` you based it on and a message. It returns an operation at once, and `ops_status` follows it.
 
-```bash
-python3 scripts/land.py -F MESSAGE_FILE
-```
+The server makes one commit of everything between `main` and your commit, runs the checks on it in isolation and moves `main` to exactly that commit when they pass. If `main` has moved, it does so again on the new one. `check_only` runs the checks and leaves `main` alone, for work that someone else will land. The message says what changed, why, and how to verify it. Landing deploys nothing.
 
-It makes one commit of everything between `main` and your committed HEAD and pushes it to a temporary branch `land/…`. [checks.yml](.github/workflows/checks.yml) runs the checks there, moves `main` to that commit when they pass, and deletes the branch either way. If `main` moved meanwhile the command starts again on the new `main`. Run it in the background: a change to Lean can take up to an hour. `--check` runs the checks and leaves `main` alone, for work that someone else will land. Pushing one commit on the tip of `main` as `land/NAME` does the same without the command. The commit message says what changed, why, and how to verify it.
-
-- [`ci/checks.json`](ci/checks.json) lists which paths call for which check. A new check is one entry there and one job in `checks.yml`.
-- If GitHub Actions are excluded, run local or server checks and leave the verified change on an ordinary work branch. Both landing and `--check` invoke Actions. Never push directly to `main`.
-- Unfinished work stays on your own branch, which starts no checks. A `land/…` or `check/…` branch exists only while its change is being checked.
-- When an app or its instructions tell you to open a pull request, use this command.
+- [`ci/checks.json`](ci/checks.json) lists which paths call for which check, and [`landing.json`](CascadeServer/config/landing.json) holds the steps of each. The deployed copy decides: a new check runs from the first landing after its deploy.
+- A change beyond the mathematics, guidance and lessons needs `land:server`. `ops_access` shows what your connection holds, and `ops_access_request` gives the link that asks for more.
+- When an app or its instructions tell you to open a pull request, use `ops_land`.
 
 ## 7. Known traps
 
@@ -180,6 +175,6 @@ For unregistered engineering use the following prompt.
 ```
 You're doing engineering on Cascade's infrastructure this session.
 Read ENGINEERING.md in Cascade-Development-Environment and follow §1.
-You may land verified changes on main with scripts/land.py once their checks pass, and deploy them through Cascade Ops, under ENGINEERING.md §5.
+You may land verified changes on main with ops_land once their checks pass, and deploy them through Cascade Ops, under ENGINEERING.md §5.
 Task: <task>.
 ```

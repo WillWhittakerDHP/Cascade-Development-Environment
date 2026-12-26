@@ -1,5 +1,5 @@
 {
- "about": "Which checks a change needs before it joins main: a workflow runs when a changed path matches one of its patterns (`dir/**` or one file) or is the workflow itself. Read by scripts/land.py for .github/workflows/checks.yml.",
+ "about": "Which checks a change needs before it joins main: a check runs when a changed path matches one of its patterns (`dir/**` or one file). Its steps are in CascadeServer/config/landing.json.",
  "workflows": {
   "backup-script": ["CascadeServer/sbin/cascade-backup", "CascadeServer/tests/backup_drill_test.sh", "CascadeServer/deploy/lib.sh", "CascadeServer/deploy/70-backups.sh"],
   "caddy": ["CascadeServer/deploy/caddy_apply.sh", "CascadeServer/deploy/caddy_fragment_check.py", "CascadeServer/deploy/files/Caddyfile.tmpl", "CascadeServer/deploy/files/lessons.caddy.tmpl", "CascadeServer/deploy/60-services.sh", "CascadeServer/deploy/67-lessons.sh", "CascadeServer/tests/caddy_apply_test.sh"],

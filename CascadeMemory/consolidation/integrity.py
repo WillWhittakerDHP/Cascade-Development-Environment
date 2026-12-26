@@ -37,8 +37,8 @@ that could not run (a stale dump, a labels file older than a commission the chec
 Where the facts come from.  Module paths are read from the files themselves, so the label check on module paths and
 the module half of `duplicates` always run without Lean, as does `theorem_docs`.  Declarations, their modules and their transitive axioms
 come from a dump (`finder.py dump`), which needs Lean.  Without one, sorry, axioms, declaration homes, final names
-and namespace labels are *left to the check with Lean*: said so, and neither passed nor failed.  CI makes that dump
-whenever a change could alter the corpus (memory.yml, "What the change does to the existing mathematics") and runs
+and namespace labels are *left to the check with Lean*: said so, and neither passed nor failed.  The check `memory` makes that dump
+whenever a change about to join main could alter the corpus and runs
 every check on it, so nobody commits a record of the corpus.
 
 Registry privacy: the label check reads only the labels file and the names of directories already in this

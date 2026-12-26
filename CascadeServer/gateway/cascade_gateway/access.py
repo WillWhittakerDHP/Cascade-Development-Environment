@@ -60,8 +60,7 @@ OWNER_COOKIE, SIGNIN_COOKIE, NEXT_COOKIE = "__Host-cascade-owner", "__Host-casca
 def _load():
     try:
         d = json.loads(STORE.read_text()) if STORE.exists() else {}
-        return {"connections": dict(d.get("connections", {})), "requests": dict(d.get("requests", {})),
-                "migrated_at": d.get("migrated_at")}
+        return {"connections": dict(d.get("connections", {})), "requests": dict(d.get("requests", {}))}
     except (OSError, ValueError, TypeError, AttributeError) as e:
         raise C.GatewayError(f"the permissions store cannot be read, so nothing is allowed ({type(e).__name__})")
 
@@ -194,33 +193,6 @@ def forget(conn: str, why="ended"):
             changed()
     if gone:
         _log(why, conn, gone.get("name"))
-
-
-def migrate():
-    """Once: every connection that holds `ops` when grants arrive gets exactly what `ops` let it do (BASE).
-
-    Both stores are marked, so a lost or restored access.json does not hand it out again to connections the Owner has
-    since narrowed: without its file a connection holds nothing."""
-    from . import oauth as O
-    with O._txn() as (o, changed):
-        if o.get("access_migrated_at"):
-            return 0
-        for r in o["refresh"].values():       # a connection older than families gets one now, for its grants to follow
-            if "ops" in r["scopes"] and not r.get("family"):
-                r["family"] = "fam_" + secrets.token_urlsafe(12)
-        given = []
-        with _txn() as (d, changed_access):
-            if not d["migrated_at"]:
-                for c in connections(o):
-                    if c["ops"] and c["id"] not in d["connections"]:
-                        d["connections"][c["id"]] = {"name": c["name"], "rev": 1, "since": C.now(), "grants": {
-                            k: {"expires_at": None, "granted_at": C.now(), "by": "migration", "note": "held as `ops`"} for k in BASE}}
-                        given.append(c)
-                d["migrated_at"] = C.now(); changed_access()
-        o["access_migrated_at"] = C.now(); changed()
-    for c in given:
-        _log("migrated", c["id"], c["name"], permissions=list(BASE))
-    return len(given)
 
 
 def connections(o=None) -> list[dict]:

@@ -69,7 +69,7 @@ When you delegate (a critic on changed statements, a worker on a batch of mechan
 - **Release naming** when Cascade's own rules leave it open.
 - **Break-glass work:** unmerged or rollback deploys, steps 00/10, tokens, deploy keys, and restores from backup. These go over SSH and stay with the Owner.
 
-You never move `main` or write a tag. You push your branch, check it with `scripts/land.py --check` and report it; the engineering lead lands it. `release_publish` refuses `main` and tags anyway, and you never look for a way around a refusal.
+You never move `main` or write a tag. You push your branch and report it with its full commit; the engineering lead has the server check it, and lands it. `release_publish` refuses `main` and tags anyway, and you never look for a way around a refusal.
 
 ## Collaboration
 

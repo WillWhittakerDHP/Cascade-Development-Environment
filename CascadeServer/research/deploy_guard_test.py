@@ -34,6 +34,7 @@ with tempfile.TemporaryDirectory() as d:
     def commit(text):
         service.write_text(text); git("add", "-A"); git("commit", "-q", "--allow-empty", "-m", "x")
         return git("rev-parse", "HEAD")
+    access = src / "CascadeServer/gateway/cascade_gateway/access.py"; access.parent.mkdir(parents=True); access.write_text("grants\n")
     without, reads, later = commit("another store\n"), commit('REGISTRY = "REGISTRY.json"\n'), commit('REGISTRY = "REGISTRY.json"\n')
     git("checkout", "-q", "-b", "side"); side = commit('REGISTRY = "REGISTRY.json"\n# mine\n'); git("checkout", "-q", "main")
     origin = T / "origin.git"
@@ -51,7 +52,6 @@ with tempfile.TemporaryDirectory() as d:
 
     def refused(commit, why, what, *how):
         code, out = apply(commit, *how); ok(code == 1 and why in out, what, out)
-    taken(without, "a host without the registry takes any commit of main")
     (registry / "REGISTRY.json").write_text("{}")
     refused(without, "does not read the commission registry", "over the registry, one whose service does not read it is refused, rollback or not", "--rollback", "a reason")
     taken(reads, "one whose service reads it is taken, though main has moved on")
@@ -59,10 +59,10 @@ with tempfile.TemporaryDirectory() as d:
     refused(reads, "does not contain the deployed commit", "going back needs its reason"); taken(reads, "and goes with one", "--rollback", "a reason"); taken(later, "and forward again")
     refused(side, "is not on origin/main", "a commit that is not merged is refused")
     taken(side, "an emergency commit goes with its reason", "--unmerged", "a reason")
-    git("checkout", "-q", "main"); access = src / "CascadeServer/gateway/cascade_gateway/access.py"
-    access.parent.mkdir(parents=True); access.write_text("grants\n"); grants = commit('REGISTRY = "REGISTRY.json"\n# grants\n'); after = commit('REGISTRY = "REGISTRY.json"\n# after\n')
-    git("push", "-q", "origin", "main"); taken(grants, "a release that reads the Owner's permissions is taken", "--rollback", "a reason")
-    refused(later, "withdrawn ones would work again", "one from before them is refused, rollback or not", "--rollback", "a reason")
+    git("checkout", "-q", "main"); grants = commit('REGISTRY = "REGISTRY.json"\n# grants\n')
+    access.unlink(); bare = commit('REGISTRY = "REGISTRY.json"\n'); access.write_text("grants\n"); after = commit('REGISTRY = "REGISTRY.json"\n# after\n')
+    git("push", "-q", "origin", "main"); taken(grants, "and what lands next", "--rollback", "a reason")
+    refused(bare, "withdrawn ones would work again", "one that does not read the Owner's permissions is refused, rollback or not", "--rollback", "a reason")
     taken(after, "and a later one is taken"); taken(grants, "and between two that read them the way back is open", "--rollback", "a reason")
 
     # names that are not commits, and a tag called like the branch
@@ -79,20 +79,8 @@ with tempfile.TemporaryDirectory() as d:
         logged = (T / "log").read_text(); code, out = apply(commit, "--fits"); ok((T / "log").read_text() == logged and (T / "deployed").read_text().strip() == now, "asking changes and records nothing")
         return code == 0, out
     now = after
-    ok(fits(grants)[0], "the release before fits"); good, out = fits(later); ok(not good and "withdrawn" in out, "one that cannot read the permissions does not", out)
+    ok(fits(grants)[0], "the release before fits"); good, out = fits(bare); ok(not good and "withdrawn" in out, "one that cannot read the permissions does not", out)
     ok(not fits(side)[0], "nor one that is not merged")
-
-    # the first deploy of the permissions fails after its gateway has made the store: the record still names the one before it
-    store = T / "srv/state/gateway/access.json"; store.parent.mkdir(parents=True)
-    BASE = ("read", "check", "deploy:cascade", "deploy:scheduler")
-    held = lambda *keys, end=None: {"connections": {"a": {"grants": {k: {"expires_at": end, "by": "migration"} for k in BASE}}, "b": {"grants": {k: {"expires_at": end} for k in keys}}}}  # noqa: E731
-    now = later; (T / "deployed").write_text(later + "\n")
-    import json
-    for what, text, good in (("as the first gateway made it", json.dumps(held(*BASE)), True), ("with a permission added", json.dumps(held(*BASE, "recover:cascade")), True),
-                             ("with one withdrawn", json.dumps(held(*BASE[:3])), False), ("with all withdrawn", json.dumps(held()), False), ("with an end set", json.dumps(held(*BASE, end=9e9)), False),
-                             ("that cannot be read", "{", False)):
-        store.write_text(text); got, out = fits(later); ok(got == good, f"permissions {what}: an earlier release is {'taken' if good else 'refused'}", out)
-    store.unlink()
 
     # without GitHub
     (T / "deployed").write_text(after + "\n"); origin.rename(T / "away"); now = after

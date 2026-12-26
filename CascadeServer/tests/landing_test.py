@@ -113,8 +113,7 @@ class World(unittest.TestCase):
         threading.Thread(target=srv.serve_forever, daemon=True).start()
         self.addCleanup(srv.server_close); self.addCleanup(srv.shutdown)
         src = self.top / "src"
-        (src / "CascadeServer/config").mkdir(parents=True); (src / "scripts").mkdir(); (src / "ci").mkdir()
-        (src / "scripts/land.py").write_text((REPO / "scripts/land.py").read_text())
+        (src / "CascadeServer/config").mkdir(parents=True); (src / "ci").mkdir()
         (src / "ci/checks.json").write_text((self.repo / "ci/checks.json").read_text())
         self.policy = {"owner": {"login": "o", "id": OWNER_ID}, "repositories": {"r": {"slug": self.slug, "id": REPO_ID, "main": "main",
                        "selection": "ci/checks.json", "always": ["base"], "history": True, "leave_out": []}},
@@ -513,7 +512,7 @@ class Settings(World):
 
 
 class Policy(unittest.TestCase):
-    """The server's checks and the repository's tables and workflows say the same."""
+    """Every check the repository's table names can run on the server."""
 
     def setUp(self):
         self.p = json.loads((SERVER / "config/landing.json").read_text())
@@ -521,6 +520,11 @@ class Policy(unittest.TestCase):
     def test_every_check_of_the_table_can_run_here(self):
         table = json.loads((REPO / "ci/checks.json").read_text())["workflows"]
         self.assertEqual(set(table) | {"repository", "operations"}, set(self.p["checks"]["cascade"]))
+
+    def test_every_path_of_the_table_exists(self):
+        for patterns in json.loads((REPO / "ci/checks.json").read_text())["workflows"].values():
+            for p in patterns:
+                self.assertTrue((REPO / p.removesuffix("/**")).exists(), p)
 
     def test_every_test_exists_and_every_server_test_is_run(self):
         steps = "\n".join(s["run"] for c in self.p["checks"]["cascade"].values() for s in c["steps"])

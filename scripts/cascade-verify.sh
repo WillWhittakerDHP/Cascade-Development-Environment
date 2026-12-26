@@ -23,6 +23,7 @@ export CASCADE_FOUNDATION="$fid"     # every child (Lab, runtime) resolves the S
 PROJ="$(python3 -I -B "$here/scripts/foundation.py" get project)"
 LAB="$here/CascadeLab"; RT="$here/CascadeRuntime/bin/cascade-runtime"; CL="python3 -I -B $LAB/bin/cascadelab"
 REPORT="$CASCADELAB_WORK/VERIFY_REPORT.jsonl"; : > "$REPORT"; fail=0
+FAILED="$CASCADELAB_WORK/FAILED.txt"; : > "$FAILED"      # what failed, by name: printed last, where a kept tail shows it
 finish() {  # always leave VERIFY_REPORT.json, also after an early refusal
   local rc=$? okrc=False
   [ "$rc" -eq 0 ] && okrc=True
@@ -38,13 +39,17 @@ d = {"tier": tier, "foundation": fid, "adopted": v["cascade"]["releases"][v["cas
                 "recompiled + kernel replay; Mathlib always from its official/pinned cache"}
 json.dump(d, open(out, "w"), indent=1); print(json.dumps(d)[:2000])
 PY
+  [ ! -s "$FAILED" ] || { echo "What failed:"; cat "$FAILED"; }
 }
 trap finish EXIT
 step() {  # step NAME CMD...   (records exit and seconds; output kept in $CASCADELAB_WORK/logs/NAME.log)
   local name="$1"; shift; mkdir -p "$CASCADELAB_WORK/logs"; local t0; t0=$(date +%s)
   echo "::group::$name"; "$@" > "$CASCADELAB_WORK/logs/$name.log" 2>&1; local rc=$?; tail -25 "$CASCADELAB_WORK/logs/$name.log"; echo "::endgroup::"
   printf '{"step":"%s","exit":%d,"secs":%d}\n' "$name" "$rc" "$(( $(date +%s) - t0 ))" | tee -a "$REPORT"
-  [ $rc -eq 0 ] || fail=1; return $rc
+  if [ $rc -ne 0 ]; then
+    fail=1; echo "$name (exit $rc)" >> "$FAILED"
+    grep -aE '^(FAIL|ERROR|FAILED)\b|^[A-Za-z_.]*(Error|Exception|Failure)\b' "$CASCADELAB_WORK/logs/$name.log" | cut -c1-300 | head -30 | sed 's/^/  /' >> "$FAILED"
+  fi; return $rc
 }
 src_ok() { python3 -I -B "$here/scripts/foundation.py" check && python3 -I -B "$here/scripts/foundation.py" show; }
 step source_identity src_ok || { echo "source identity failed: stopping"; exit 1; }
