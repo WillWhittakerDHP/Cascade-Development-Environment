@@ -1,6 +1,5 @@
 """Disposable git origin, delivery key placeholders and fake Office installer. No network or sudo."""
 import fcntl
-import os
 import hashlib
 import json
 from pathlib import Path
@@ -29,7 +28,7 @@ class Scheduler(unittest.TestCase):
         env.update(HOME=home, DELIVERY=base, REMOTE=self.repo.as_uri(), LOCK=base/'lock')
         for name in ('key','known_hosts'):
             (base/name).touch()
-        self.git('init','-q','-b','integrate/p01-p02-review')
+        self.git('init','-q','-b','main')
         self.git('config','uploadpack.allowFilter','true')
         self.git('config','uploadpack.allowAnySHA1InWant','true')
         for name in ('client/app.js','server/src/db/query.sql','server/src/db/migrations/x_baseline_data.sql',
@@ -40,7 +39,7 @@ class Scheduler(unittest.TestCase):
         self.installer.write_text(f'''set -eu
 test "$4" = --upgrade
 echo "$2  $1" | sha256sum -c -
-test "$(tar tzf "$1" | sort | paste -sd,)" = client/app.js,deploy/office-build.py,deploy/office-host,package.json
+test "$(tar tzf "$1" | grep -v added.cjs | sort | paste -sd,)" = client/app.js,deploy/office-build.py,deploy/office-host,package.json
 echo "$3" > "{home}/upgraded"
 printf '{{"revision":"%s"}}' "$3" > "{home}/release/release.json"
 ''')
@@ -77,18 +76,81 @@ printf '{{"revision":"%s"}}' "$3" > "{home}/release/release.json"
         with self.assertRaisesRegex(ValueError,'Unsafe'):
             deploy(self.commit())
 
-    def test_commission(self):
-        from unittest.mock import patch
+    def test_locked(self):
         with env['LOCK'].open('a') as lock:
             fcntl.flock(lock, fcntl.LOCK_EX)
             with self.assertRaises(BlockingIOError):
                 deploy(self.tip)
-            dup = os.dup
-            with patch.object(os, 'dup', side_effect=lambda fd: dup(lock.fileno()) if fd == 9 else dup(fd)):
-                deploy(self.tip, inherited=True)
-            with self.assertRaises(BlockingIOError):
-                deploy(self.tip)
+
+    def test_side_branch(self):
+        self.git('checkout','-q','-b','integrate/other')
+        (self.repo/'client/app.js').write_text('side')
+        with self.assertRaisesRegex(ValueError,'tip'):
+            deploy(self.commit())
+
+    def accepted(self, old, new, status='accepted'):
+        """The installer's record of a swap, as deploy/office-host leaves it."""
+        work = self.home/f'upgrade.{new[:8]}'
+        work.mkdir()
+        (work/'pairs').write_text(f'{old} build.a dhp_office\n{new} build.b dhp_before\n')
+        (work/'status').write_text(status+'\n')
+
+    def test_rollback(self):
+        self.assertFalse(worker['before_this']()['possible'])
+        deploy(self.tip)
+        self.accepted(self.previous, self.tip)
+        found = worker['before_this']()
+        self.assertEqual((found['live'], found['target'], found['possible']), (self.tip, self.previous, True))
+        (self.repo/'client/app.js').write_text('later, on main and not deployed')
+        later = self.commit()
+        with self.assertRaisesRegex(ValueError,'before the live one only'):
+            deploy(later, back=True)
+        deploy(self.previous, back=True)
+        self.assertEqual(worker['state']()['revision'], self.previous)
+        deploy(later)
+        self.assertEqual(worker['state']()['revision'], later)
+
+    def test_rollback_over_migration(self):
+        for change in ('added.cjs', 'x_baseline_data.sql'):
+            (self.repo/'server/src/db/migrations'/change).write_text('changed '+change)
+            live, new = worker['state']()['revision'], self.commit()
+            deploy(new)
+            self.accepted(live, new)
+            found = worker['before_this']()
+            self.assertFalse(found['possible'])
+            self.assertIn(change, found['why'])
+            self.assertIn('discard every booking', found['why'])
+            with self.assertRaisesRegex(ValueError,'migration'):
+                deploy(live, back=True)
+            self.assertEqual((self.home/'upgraded').read_text().strip(), new)
+            self.assertEqual(worker['state']()['revision'], new)
+
+    def test_rollback_other_installer(self):
+        reviewed = self.installer.read_text()
+        self.installer.write_text('exit 0\n')
+        older = self.commit()
+        (self.home/'release/release.json').write_text(json.dumps({'revision': older}))
+        (self.home/'owner').write_text(older)
+        self.installer.write_text(reviewed)
+        deploy(live := self.commit())
+        self.accepted(older, live)
+        found = worker['before_this']()
+        self.assertEqual((found['target'], found['possible']), (older, False))
+        self.assertIn('installer', found['why'])
+
+    def test_misleading_names(self):
+        """Refs that end in, or are called like, the branch stand elsewhere."""
+        self.git('branch','a/refs/heads/main',self.previous)
+        self.git('tag','refs/heads/main',self.previous)
+        self.git('tag','main',self.previous)
+        self.git('tag',self.tip[:12],self.previous)
+        deploy(self.tip)
         self.assertEqual(worker['state']()['revision'], self.tip)
+
+    def test_rollback_unfinished_record(self):
+        deploy(self.tip)
+        self.accepted(self.previous, self.tip, status='candidate')
+        self.assertIsNone(worker['before_this']()['target'])
 
     def test_pending(self):
         (self.home/'upgrade-pending').touch()
@@ -97,7 +159,7 @@ printf '{{"revision":"%s"}}' "$3" > "{home}/release/release.json"
 
     def test_unrelated(self):
         self.git('checkout','-q','--orphan','replacement')
-        self.git('branch','-M','integrate/p01-p02-review')
+        self.git('branch','-M','main')
         with self.assertRaises(subprocess.CalledProcessError):
             deploy(self.commit())
 

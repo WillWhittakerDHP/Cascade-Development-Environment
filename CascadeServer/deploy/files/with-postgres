@@ -1,0 +1,12 @@
+#!/usr/bin/env bash
+# with-postgres COMMAND… — run a check beside an empty PostgreSQL of its own (cascade-land's `postgres` steps).
+# It listens on the sandbox's own loopback, which nothing outside can reach, and goes with the sandbox.
+set -euo pipefail
+bin=$(ls -d /usr/lib/postgresql/*/bin | sort -V | tail -1)
+export DB_HOST=127.0.0.1 DB_PORT=55432 DB_USER=postgres DB_PASSWORD=postgres DB_NAME=dhp_test_ci TEST_DB_NAME=dhp_test_ci NODE_ENV=test
+data=$(mktemp -d)
+"$bin/initdb" -D "$data" -U "$DB_USER" --pwfile=<(echo "$DB_PASSWORD") -A scram-sha-256 >/dev/null
+"$bin/pg_ctl" -D "$data" -o "-p $DB_PORT -c listen_addresses=$DB_HOST -k /tmp" -w -l "$data/log" start >/dev/null
+trap '"$bin/pg_ctl" -D "$data" -m immediate stop >/dev/null' EXIT
+PGPASSWORD=$DB_PASSWORD "$bin/createdb" -h "$DB_HOST" -p "$DB_PORT" -U "$DB_USER" "$DB_NAME"
+"$@"

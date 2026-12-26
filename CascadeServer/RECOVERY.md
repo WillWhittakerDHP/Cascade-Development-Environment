@@ -45,6 +45,14 @@ It is the only store. `apply.sh` refuses a commit whose code would write another
 `/commission/pause` (principal beginning `cutover:`) holds commission writes while reads and bindings go on. A flag file in
 the store survives a restart.
 
+A deleted commission (`ops_commission_delete`) is in no file of the store or of the request journal. What was committed of it
+stays in the repository's Git history, and so in every later archive, which neither rewrites. `deleting.json` beside `repo`
+is a deletion under way: the service carries it to its end at its next call or start, or once maintenance is over if
+`commissions-paused` stands, and holds other writes until then.
+**An archive made before a deletion restores the commission** as it was then, with the request ids that were void since.
+After restoring one, read `git log --grep '^commission delete'` in the newest copy of the registry there is, and delete
+those commissions again. If no later copy survives, nothing on the server says that they were deleted.
+
 ## A workspace whose Git store cannot be read
 
 `present_stores.py workspaces` names each live research workspace whose Git store cannot be read, and those at work. It
@@ -123,7 +131,7 @@ The disk is copied whole, so nothing is rebuilt from backups. The backups are th
 
 **The quiet point**, the only write-free window needed, about 15–30 minutes plus the provider's own downtime:
 1. Announce it. Check that `gateway_jobs` shows nothing running or queued (`a_restart_would_interrupt: 0`).
-2. Stop the gateway, which stops every outside write, then lessons, research, library and bank, then the backup timers.
+2. Stop the gateway, which stops every outside write (its watch leaves a stopped gateway alone), then lessons, research, library and bank, then the backup timers.
 3. `cascade-backup run`, then `cascade-backup manifest`, then `cascade-backup drill`. Keep `MANIFEST.json` and the last archive id.
 4. Provider move. If the disk carries over, nothing more is needed. If it is a new server, copy `/srv`, `/etc/cascade`, `/var/lib/cascade-backup`, `/opt/cascade` and `/etc/caddy` with `rsync -aHAX --numeric-ids` from the old host while it is still quiet, then run `apply.sh` on the new one.
 5. On the new host, before starting the services: run `cascade-backup manifest` and compare it section by section with the one from step 3. **Every section must match.** Any difference names its section (bank, commissions, library, lessons, gateway_state, workspaces, etc_cascade), and that section is restored from the old host or the archives before going on.

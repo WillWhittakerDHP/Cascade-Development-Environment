@@ -1,0 +1,9 @@
+[Unit]
+Description=Cascade gateway watch (restart a gateway that has stopped answering, a few times, then alert)
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/cascade-tidy watch
+TimeoutStartSec=8min
+# One JSON line a minute says nothing new: what the watch does goes to tidy.log and GET /status/alerts.
+StandardOutput=null

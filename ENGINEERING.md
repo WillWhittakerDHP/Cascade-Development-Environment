@@ -79,13 +79,13 @@ The lead chooses the approach, scale, models and reasoning effort. No worker quo
 
 ## 4. Access
 
-- **Normal route:** the Cascade Lab MCP connector for research tools, and the **Cascade Ops** connector (`https://api.cascadelab.dev/ops/mcp`) for `ops`. Deploys go through `ops_deploy`, never SSH.
-- **`ops` comes from the Cascade Ops connector.** It lists the eight ops tools and its grant is `ops` only; [OPERATIONS.md](CascadeServer/OPERATIONS.md#operations-through-the-gateway) describes it and its tool permissions. The deploy guard (one deploy or e2e at a time; no service restart while research jobs run, `when_idle` to wait) protects running research, so no per-call approval is needed for it. If a call waits for an Allow, say what you were waiting on and carry on with the rest.
-- **No Cascade Ops tools in your session?** It's switched off for that chat, or the session started before it was added. Ask the Owner to switch it on, then start a new session. Research sessions keep it off.
-- **Other routes,** for ChatGPT, command-line sessions or break-glass only: `cascade-admin token create NAME ops` (a static token: keep it out of the transcript, and revoke it yourself with `cascade-admin token revoke ID` when done), or a `connect-code --ops` code (`ops_connect_code(ops=true)` on a Cascade Lab connection that has `ops`). `scripts/eng-state.sh` reads such a token from `$CASCADE_LAB_TOKEN`, the file named by `$CASCADE_LAB_TOKEN_FILE`, or a file with "token" in its name in `~/cascade-eng/`; without one it reports what it can and tells you to use `lab_status` and `ops_status` over MCP.
-- **Trap:** claude.ai holds one grant per connector per account, shared by every chat. Reconnecting Cascade Lab with an ordinary code drops any `ops` it had; that's why `ops` lives on its own connector. To refresh a stale tool list, **start a new session; don't reconnect.**
-- **SSH from the Owner's Mac** (`ssh cascade-lab`, as `cascadeadmin`) is break-glass only: unmerged or rollback deploys, steps 00/10, token revocation when the gateway is down.
-- Release and proof-repair builds run on the server in release workspaces (`release_workspace_create`, `release_check`, `release_publish`). Publishing (`release_publish`, which pushes `candidate/*` and `port/*` to Cascade) needs the `release` permission, which only a server-made code adds (`cascade-admin connect-code --release`, or `ops_connect_code(release=true)`); only the Owner's and the migration assistant's connection hold it (Owner, 6 Dec 2026).
+- **Normal route:** the Cascade Lab connector (`https://api.cascadelab.dev/mcp`) for research tools, and the **Cascade Ops** connector (`https://api.cascadelab.dev/ops/mcp`) for server operations. Deploys go through `ops_deploy`, never SSH.
+- **What you may do on the server is granted to your connection, permission by permission.** `ops_access()` shows what yours holds and until when. When a call is refused, `ops_access_request(capabilities, resources, hours, reason)` returns a link; give it to the Owner once, say what waits on it, and carry on with the rest. He signs in with GitHub on his phone and decides, and the refused call then works as it is, with no reconnection. Ask for what the task needs and no longer than it needs it. No tool or token grants a permission; [OPERATIONS.md](CascadeServer/OPERATIONS.md#permissions-for-operations) describes them. The deploy guard (one deploy or e2e at a time; no service restart while research jobs run, `when_idle` to wait) protects running research.
+- **No Cascade Ops tools in your session?** It's switched off for that chat, or the session started before it was added. Ask the Owner to switch it on, then start a new session. Research sessions keep it off. If only a tool is missing, `ops_capabilities(my_tools=[…])` names it and says how to refresh your client's list.
+- **Other routes,** for command-line sessions or break-glass only: `cascade-admin token create NAME ops` makes a static token with read, check and deploy (keep it out of the transcript, and revoke it with `cascade-admin token revoke ID` when done), and `cascade-admin connect-code --ops` approves a connection when the Owner cannot sign in with GitHub. `scripts/eng-state.sh` reads such a token from `$CASCADE_LAB_TOKEN`, the file named by `$CASCADE_LAB_TOKEN_FILE`, or a file with "token" in its name in `~/cascade-eng/`; without one it reports what it can and tells you to use `lab_status` and `ops_status` over MCP.
+- **Trap:** claude.ai holds one connection per connector per account, shared by every chat. Reconnecting makes a new connection, with the permissions chosen while approving it. To refresh a stale tool list, use **Refresh tools list** in the connector's menu and start a new session; don't reconnect.
+- **SSH from the Owner's Mac** (`ssh cascade-lab`, as `cascadeadmin`) is break-glass only ([what stays with it](CascadeServer/OPERATIONS.md#operations-through-the-gateway)).
+- Release and proof-repair builds run on the server in release workspaces (`release_workspace_create`, `release_check`, `release_publish`). Publishing (`release_publish`, which pushes `candidate/*` and `port/*` to Cascade) needs the `release` permission, which the Owner ticks on approving a Cascade Lab connection; only the Owner's and the migration assistant's connection hold it (Owner, 6 Dec 2026).
 
 ## 5. Standing authority
 
@@ -96,7 +96,8 @@ The launch prompt carries this authority as well (§9), because a session takes 
 - Implement approved designs and whatever an approved brief requires, including investigator-facing changes (signatures, parameters, defaults, refusals that enforce decided rules, errors, discoverability). Make ordinary engineering decisions; repair defects; refactor.
 - Branch, commit, and **land verified changes on `main`** once their checks pass ([landing a change](#landing-a-change)): your own, inherited ones and other agents' engineering work within an approved decision.
 - **Deploy landed commits** with `ops_deploy` (full SHA; e2e follows). The deploy guard decides when a restart may interrupt research; never work around it.
-- Run `ops_e2e`, `ops_health`, `ops_status`, `ops_backup_drill`, `ops_native_check`.
+- Run `ops_e2e`, `ops_health`, `ops_status`, `ops_backup_drill`, `ops_native_check`, `ops_diagnose`.
+- With the permission for it, go back to the last release that passed its checks (`ops_recover`), restart a service, and clear branches and disk from a preview ([housekeeping](CascadeServer/OPERATIONS.md#housekeeping)).
 - Maintain instructions: guidance, runbooks, specialist definitions, tool descriptions, server instructions and hooks, keeping them in line with what exists. A change to what a specialist or phase is *for* belongs in a brief.
 - Open, comment on, label and close issues; stop, close or reopen commissions; issue participants.
 - Create and retire workspaces, including inherited ones, once their required material is recoverable: published to a branch, or present in a repository or the sealed backup. A citation alone is not enough. Retirement keeps the files under `.retired`.
@@ -108,7 +109,7 @@ The launch prompt carries this authority as well (§9), because a session takes 
 - Granting or widening access to credentials, the case bank, held Library texts or readers' data.
 - Server plan, provider or other new financial commitments.
 - Irreversible destruction of unique work that exists nowhere else.
-- Unmerged or rollback deploys and anything else that needs SSH (break-glass).
+- Unmerged deploys, going back to any other release, and anything else that needs SSH (break-glass).
 
 **Never**, whatever this file says: type passwords, keys or tokens into anything on the Owner's behalf; weaken the sandbox, audit logging or the protection of credentials and blinded evaluation; flag the repositories' public visibility.
 

@@ -1,6 +1,8 @@
 #!/usr/bin/env bash
 # Install the gateway, bank service, sandbox tools and job wrapper from this commit; configure systemd and Caddy.
 . "$(dirname "$0")/lib.sh"; need_root
+. "$DEPLOY_DIR/gateway_swap.sh"
+gateway_keep "$SERVER_DIR/gateway/requirements.txt"
 F="$DEPLOY_DIR/files"
 
 log "python environment for the gateway (pinned)"
@@ -29,12 +31,20 @@ log "workspace uid/gid allocation: $(/usr/local/sbin/cascade-job id-census 2>&1 
 install -m 755 "$SERVER_DIR/sbin/cascade-admin" /usr/local/sbin/cascade-admin
 install -m 755 "$SERVER_DIR/sbin/cascade-scheduler" /usr/local/sbin/cascade-scheduler
 install -m 755 "$SERVER_DIR/sbin/cascade-ops" /usr/local/sbin/cascade-ops
+install -m 755 "$SERVER_DIR/sbin/cascade-github" /usr/local/sbin/cascade-github
+install -m 755 "$SERVER_DIR/sbin/cascade-land" /usr/local/sbin/cascade-land
+ensure_user cascade-check /nonexistent                         # runs the checks of a change that asks to land; owns nothing else
+install -d -m 711 /var/lib/cascade-land
+install -m 755 "$SERVER_DIR/sbin/cascade-tidy" /usr/local/sbin/cascade-tidy
 install -m 755 "$SERVER_DIR/sbin/cascade-native-check" /usr/local/sbin/cascade-native-check
 install -m 755 "$SERVER_DIR/sbin/cascade-capacity" /usr/local/sbin/cascade-capacity
 # Alert check every 30 minutes (Owner, 19 Dec 2026): failed units and stale backups go to GET /status/alerts, which
 # the repository's alert workflow turns into GitHub issues labelled `alert`.
 install -m 644 "$F/cascade-alerts.service" "$F/cascade-alerts.timer" /etc/systemd/system/
-systemctl daemon-reload; systemctl enable --now cascade-alerts.timer >/dev/null; systemctl start --no-block cascade-alerts.service
+# The gateway's watch, every minute: it restarts a gateway that has stopped answering, a few times, then raises an alert.
+install -m 644 "$F/cascade-gateway-watch.service" "$F/cascade-gateway-watch.timer" /etc/systemd/system/
+install -d -m 700 /var/lib/cascade-tidy
+systemctl daemon-reload; systemctl enable --now cascade-alerts.timer cascade-gateway-watch.timer >/dev/null; systemctl start --no-block cascade-alerts.service
 install -d -m 750 /var/log/cascade/ops
 chown -R root:root "$CASCADE_OPT"; chmod -R go-w "$CASCADE_OPT"
 
@@ -64,7 +74,7 @@ if [ -e "$CASCADE_BANK_ROOT/wd/LEDGER.json" ]; then
   else log "bank code unchanged: bank left running"; fi
 fi
 gateway_jobs_note
-systemctl enable --now cascade-gateway >/dev/null; systemctl restart cascade-gateway
+gateway_start
 
 log "HTTPS"
 if [ -n "$CASCADE_HOSTNAME" ]; then
@@ -76,5 +86,3 @@ else
   systemctl disable --now caddy >/dev/null 2>&1 || true
   log "CASCADE_HOSTNAME unset: gateway listens on 127.0.0.1:8471 only (nothing public)"
 fi
-sleep 2
-curl -fsS http://127.0.0.1:8471/healthz >/dev/null && log "gateway healthy" || die "gateway not healthy (journalctl -u cascade-gateway)"

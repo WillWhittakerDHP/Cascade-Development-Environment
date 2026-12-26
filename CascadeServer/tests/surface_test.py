@@ -112,9 +112,9 @@ def routes_of(path):
     return out, unread + sorted(x for x in texts - out if re.fullmatch(r"/[a-z][\w-]*(/[\w-]+)*/?", x) and not x.startswith(("/srv/", "/run/", "/opt/", "/usr/")))
 
 
-tools = {t.name: t for t in asyncio.run(A.mcp.list_tools())}
-ops_tools = {t.name for t in asyncio.run(A.ops_mcp.list_tools())}
-derived = {"tools": set(tools) | ops_tools, "rest": set(A.REST) - set(tools), "gateway": {getattr(r, "path", "") or "/" for r in A.inner.routes},
+ops_tools = {t.name: t for t in asyncio.run(A.ops_mcp.list_tools())}
+tools = {**{t.name: t for t in asyncio.run(A.mcp.list_tools())}, **ops_tools}
+derived = {"tools": set(tools), "rest": set(A.REST) - set(tools), "gateway": {getattr(r, "path", "") or "/" for r in A.inner.routes},
            **{f"services/{k}": routes_of(SERVER / v)[0] for k, v in SERVICES.items()}}
 listed = {**{k: SURFACE[k] for k in ("tools", "rest", "gateway")}, **{f"services/{k}": v for k, v in SURFACE["services"].items()}}
 ok(set(SERVICES) == set(SURFACE["services"]), "every service a unit starts is in the register", sorted(set(SERVICES) ^ set(SURFACE["services"])))
@@ -257,7 +257,7 @@ async def every_tool():
         schema = t.input_schema
         for args in variants(schema.get("properties", {}), schema.get("required", [])):
             try:
-                res = await asyncio.wait_for(A.mcp.call_tool(name, args), 30)
+                res = await asyncio.wait_for((A.ops_mcp if name in ops_tools else A.mcp).call_tool(name, args), 30)
                 answers += not getattr(res, "is_error", False)
                 look(name, [getattr(c, "text", "") for c in res.content] + [getattr(res, "structured_content", "")])
             except Exception as e:  # noqa: BLE001 — a refusal's text is an answer too

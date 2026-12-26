@@ -55,7 +55,7 @@ def touches(paths, table):
 
 
 def plan(base):
-    paths = git("diff", "--name-only", "--no-renames", f"{base}...HEAD").splitlines()
+    paths = [p for p in git("diff", "-z", "--name-only", "--no-renames", f"{base}...HEAD").split("\0") if p]
     return touches(paths, json.loads((REPO / "ci/checks.json").read_text())["workflows"])
 
 

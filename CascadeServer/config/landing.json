@@ -1,0 +1,76 @@
+{
+ "about": "What cascade-land may land, and the checks it runs first. Read from the deployed commit, never from the change being checked. `selection` names the repository's table of which paths need which check (ci/checks.json, shared with scripts/land.py). A step's mode: `fetch` has the network but not this host's own services; `plain` has no network; `machine` is root of a throwaway system with its own services and no network. `lean` adds the adopted build and the toolchains, read-only; `reading` a copy of the server's reading of the corpus; `postgres` an empty database. CascadeServer/tests/landing_test.py compares these checks with the workflows they stand beside.",
+ "owner": {"login": "WillWhittakerDHP", "id": 141931024},
+ "app": {"permissions": {"administration": "write", "checks": "write", "contents": "write", "metadata": "read", "pull_requests": "read", "workflows": "write"}, "events": []},
+ "repositories": {
+  "cascade": {"slug": "WillWhittakerDHP/Cascade-Development-Environment", "id": 1511627819, "main": "main", "selection": "ci/checks.json", "always": ["repository", "operations"], "ordinary": ["CascadeMemory/[A-Z]*.lean", "CascadeMemory/README.md", "GUIDANCE/*.md", "Lessons/*/content/*", "README.md", "ledger/README.md"], "history": true, "leave_out": [], "protected": ["main", "atlas"], "release_refs": [], "in_use": "workspaces"},
+  "scheduler": {"slug": "WillWhittakerDHP/DHP_Differential_Scheduler", "id": 1131224140, "main": "main", "selection": null, "always": ["client", "server", "server-tests"], "history": false, "leave_out": ["*.dump", "/server/src/db/query.sql"], "protected": ["main", "develop", "dhp-scheduler", "scheduler-request", "scheduler-package"], "release_refs": ["integrate/p01-p02-review"], "in_use": null},
+  "cascade-publication": {"slug": "WillWhittakerDHP/Cascade", "id": 1511627868, "main": "main", "protected": ["main"], "release_refs": ["candidate/*", "port/*"], "in_use": "releases"}
+ },
+ "checks": {
+  "cascade": {
+   "operations": {"minutes": 10, "steps": [
+    {"mode": "fetch", "run": "python3 -m venv --system-site-packages /deps/gw && /deps/gw/bin/pip install -q --disable-pip-version-check --only-binary=:all: -r CascadeServer/gateway/requirements.txt"},
+    {"mode": "plain", "run": "for test in ops access tidy commission_delete scheduler landing; do /deps/gw/bin/python -B \"CascadeServer/tests/${test}_test.py\"; done"}
+   ]},
+   "repository": {"minutes": 5, "steps": [
+    {"mode": "plain", "run": "python3 -I -B scripts/tests/check_tree_test.py && python3 -I -B scripts/check_tree.py"},
+    {"mode": "plain", "run": "python3 -I -B scripts/cascade_versions.py --check && python3 -I -B scripts/tests/cascade_versions_test.py"},
+    {"mode": "plain", "run": "python3 -I -B scripts/check_guidance.py && python3 -I -B scripts/tests/check_guidance_test.py"},
+    {"mode": "plain", "run": "for test in cascade_stop toolchain_watch; do python3 -I -B \"scripts/tests/${test}_test.py\"; done"}
+   ]},
+   "backup-script": {"minutes": 15, "steps": [
+    {"mode": "machine", "run": "bash CascadeServer/tests/backup_drill_test.sh"}
+   ]},
+   "caddy": {"minutes": 20, "steps": [
+    {"mode": "plain", "run": "bash CascadeServer/tests/caddy_apply_test.sh"},
+    {"mode": "machine", "run": "CADDY_TEST_SYSTEMD=1 bash CascadeServer/tests/caddy_apply_test.sh"}
+   ]},
+   "commission-service": {"minutes": 15, "steps": [
+    {"mode": "plain", "run": "for test in commissions declaration_reviews; do python3 -B \"CascadeServer/research/${test}_test.py\"; done"},
+    {"mode": "plain", "run": "python3 -B CascadeServer/research/deploy_guard_test.py"}
+   ]},
+   "gateway-retrieval": {"minutes": 20, "steps": [
+    {"mode": "fetch", "run": "python3 -m venv --system-site-packages /deps/gw && /deps/gw/bin/pip install -q --disable-pip-version-check --only-binary=:all: -r CascadeServer/gateway/requirements.txt"},
+    {"mode": "plain", "run": "for test in surface kept_words lab_source admission commission_binding consolidation; do /deps/gw/bin/python \"CascadeServer/tests/${test}_test.py\"; done"},
+    {"mode": "plain", "run": "for test in workspace_list workspace_checkout workspace_continuity workspace_sync served_tools bring_forward migrate; do /deps/gw/bin/python \"CascadeServer/tests/${test}_test.py\"; done"},
+    {"mode": "plain", "run": "for test in structure ref_index population named_population corpus_refresh orientation phase_c_route cited conclusions stated publication_review atlas; do /deps/gw/bin/python \"CascadeServer/tests/${test}_test.py\"; done; python3 CascadeServer/tests/library_service_test.py CascadeServer/library/cascade_library_service.py"},
+    {"mode": "plain", "run": "for test in present_gate present_routes present_stores agents_walk client_calls; do /deps/gw/bin/python \"CascadeServer/tests/${test}_test.py\"; done"},
+    {"mode": "plain", "run": "/deps/gw/bin/python CascadeServer/tests/test_bank_service_1_2.py; for test in pointofuse loogle; do /deps/gw/bin/python \"CascadeServer/tests/${test}_test.py\"; done"}
+   ]},
+   "lessons": {"minutes": 15, "steps": [
+    {"mode": "fetch", "run": "cd Lessons/check && npm ci --ignore-scripts --no-audit --no-fund"},
+    {"mode": "plain", "run": "python3 Lessons/check.py --no-declarations; python3 Lessons/check/test_check.py; python3 CascadeServer/tests/lessons_service_test.py CascadeServer/lessons/cascade_lessons_service.py"}
+   ]},
+   "memory": {"minutes": 150, "steps": [
+    {"mode": "plain", "run": "python3 -I -B CascadeMemory/consolidation/integrity.py check; python3 -I -B CascadeMemory/consolidation/configuration.py; python3 -I -B CascadeMemory/consolidation/integrity.py prose --base \"$BASE\""},
+    {"mode": "plain", "run": "python3 -I -B CascadeMemory/consolidation/index.py check --index-only; for test in assess configuration existing leads runtime candidate consolidate integrity population compare relocate refresh resolver sync views; do python3 -I -B \"CascadeMemory/consolidation/tests/${test}_test.py\"; done"},
+    {"mode": "fetch", "lean": true, "reading": true, "run": "set -o pipefail; python3 -I -B CascadeMemory/consolidation/assess.py plan --base \"$BASE\" | tee /tmp/plan; if grep -qx needs=true /tmp/plan; then export CASCADE_CONSOLIDATION_DATA=/reading CASCADE_CONSOLIDATION_PORTABLE=1; python3 -I -B CascadeMemory/consolidation/assess.py pair --base \"$BASE\" --cited-url https://api.cascadelab.dev/status/cited --out /tmp/assessment; python3 -I -B CascadeMemory/consolidation/integrity.py check --dump /reading/dump; unset CASCADE_CONSOLIDATION_DATA; python3 -B CascadeMemory/consolidation/tests/sync_test.py; python3 -B CascadeServer/tests/boundary_test.py; fi"}
+   ]},
+   "oauth": {"minutes": 10, "steps": [
+    {"mode": "fetch", "run": "python3 -m venv /deps/gw && /deps/gw/bin/pip install -q --disable-pip-version-check --only-binary=:all: -r CascadeServer/gateway/requirements.txt"},
+    {"mode": "plain", "run": "/deps/gw/bin/python CascadeServer/tests/oauth_test.py"}
+   ]},
+   "cascade-integration": {"minutes": 60, "steps": [
+    {"mode": "plain", "run": "python3 -I -B scripts/tests/research_lean_test.py; python3 -I -B scripts/foundation.py check --all; python3 -I -B scripts/cascade_versions.py --check; python3 -I -B scripts/tests/cascade_versions_test.py; python3 -I -B CascadeLab/bin/cascadelab capabilities | diff -u CascadeLab/CAPABILITIES.md -; python3 -I -B -c \"import sys; sys.path.insert(0, 'CascadeLab'); from cascadelab import VERSION; v = open('CascadeLab/VERSION').read().strip(); sys.exit(0 if v == f'CascadeLab {VERSION}' else f'CascadeLab/VERSION says {v!r}; the code is {VERSION}')\""},
+    {"mode": "fetch", "run": "export CASCADE_HOME=/deps/cascade; . scripts/env.sh; scripts/cascade-verify.sh routine"}
+   ]}
+  },
+  "scheduler": {
+   "client": {"minutes": 20, "steps": [
+    {"mode": "fetch", "run": "npm ci --ignore-scripts --no-audit --no-fund --prefix client"},
+    {"mode": "plain", "run": "npm run lint --prefix client -- --no-fix"},
+    {"mode": "plain", "run": "npm run build --prefix client"},
+    {"mode": "plain", "run": "npm run test --prefix client; npm run test:architecture --prefix client"}
+   ]},
+   "server": {"minutes": 15, "steps": [
+    {"mode": "fetch", "run": "npm ci --ignore-scripts --no-audit --no-fund --prefix server"},
+    {"mode": "plain", "run": "npm run lint --prefix server; npm run type-check --prefix server"}
+   ]},
+   "server-tests": {"minutes": 30, "steps": [
+    {"mode": "fetch", "run": "npm ci --ignore-scripts --no-audit --no-fund --prefix server; npm ci --ignore-scripts --no-audit --no-fund"},
+    {"mode": "plain", "postgres": true, "run": "npm rebuild --prefix server bcrypt; node scripts/check-dev.mjs; (cd server && node --test scripts/check-migrations.mjs); npm run build --prefix server; (cd server && node scripts/check-buyer.mjs; node --test scripts/*.test.mjs); npm test --prefix server"}
+   ]}
+  }
+ }
+}

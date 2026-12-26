@@ -29,3 +29,5 @@ jobs:
           "$RUNNER_TEMP/gw/bin/pip" install -q --disable-pip-version-check -r CascadeServer/gateway/requirements.txt
       - name: Authorization, renewal, rotation, reuse detection, client metadata and concurrent writers
         run: '"$RUNNER_TEMP/gw/bin/python" CascadeServer/tests/oauth_test.py'
+      - name: The Owner's sign-in, and what each connection may do on the server
+        run: '"$RUNNER_TEMP/gw/bin/python" CascadeServer/tests/access_test.py'
