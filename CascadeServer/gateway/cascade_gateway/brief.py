@@ -51,6 +51,8 @@ def brief(result):
             else:
                 rows.append(r)
         modules.append({**m, "rows": rows})
+    if modules == report["modules"]:
+        return result                       # nothing was left out
     return {**result, "report": {**report, "modules": modules, "left_out": {
         "imported_modules_passed": len(passed), "warnings_in_them": sum(passed.values()),
         "what": "imported modules that passed, and repeats of a message; detail=\"full\" with this check_id gives the whole "
