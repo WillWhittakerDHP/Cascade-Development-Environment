@@ -19,7 +19,7 @@ from mcp.server.transport_security import TransportSecuritySettings
 
 from mcp.types import TextContent, ToolAnnotations
 
-from . import access as AX, atlas as AT, checks, core as C, inspect as I, landing as LN, lessons as LS, library as L, oauth as O, ops as OPS, release as RL, research as R
+from . import access as AX, atlas as AT, brief as BR, checks, core as C, inspect as I, landing as LN, lessons as LS, library as L, oauth as O, ops as OPS, release as RL, research as R
 from . import candidates as CA, cited as CI, consolidation as CO, edition as ED, facts as FA, leads as LE, orientation as OR, pointofuse as PU, migrate as MG, named as NP, present as PR, questions as Q, sync as SY, reviews as RV, trials as TR, usage as U, words as W
 
 RO = ToolAnnotations(read_only_hint=True, destructive_hint=False, open_world_hint=False)
@@ -277,8 +277,11 @@ def glossed_theorems(workspace, files):
 
 async def op_lean_check(workspace: str, files: list[str], connected: bool = False,
                         poll: bool = True, check_id: str | None = None, must_not_use: list[str] | None = None,
-                        must_not_import: list[str] | None = None):
+                        must_not_import: list[str] | None = None, detail: str = "full"):
     C.require(me(), "lean")
+    if detail not in ("brief", "full"):
+        raise C.GatewayError('detail: "brief" or "full"')
+    shown = BR.brief if detail == "brief" else (lambda r: r)      # how a finished check is given; never what is checked or kept
     if not isinstance(files, list) or not 1 <= len(files) <= 64 or not all(isinstance(f, str) for f in files):
         raise C.GatewayError("give 1-64 workspace .lean paths")
     limits = {"uses": list(must_not_use or []), "imports": list(must_not_import or [])}
@@ -311,9 +314,9 @@ async def op_lean_check(workspace: str, files: list[str], connected: bool = Fals
                 h.update(f.encode() + b"\0<unreadable>\0")
         # local imports and importers: every other workspace Lean file's size and modification time
         h.update(C.lean_tree_stamp(workspace).encode())
-        return await checks.RUNS.poll(me().name, workspace, files, (connected, json.dumps(limits)), check_id, elaborate,
-                                      digest=h.hexdigest())
-    return await elaborate()
+        return shown(await checks.RUNS.poll(me().name, workspace, files, (connected, json.dumps(limits)), check_id, elaborate,
+                                            digest=h.hexdigest()))
+    return shown(await elaborate())
 
 
 async def op_lean_verify(workspace: str, files: list[str], paranoid: bool = False):
@@ -890,7 +893,8 @@ def file_list(workspace: str, path: str = "", commission: str | None = None, par
 @mcp.tool()
 async def lean_check(workspace: str, files: list[str], connected: bool = False,
                      poll: bool | None = None, check_id: str | None = None, commission: str | None = None, participant_id: str | None = None,
-                     must_not_use: list[str] | None = None, must_not_import: list[str] | None = None) -> dict:
+                     must_not_use: list[str] | None = None, must_not_import: list[str] | None = None,
+                     detail: str = "brief") -> dict:
     """Freshly elaborate research Lean files (and their local imports) against the workspace's foundation, with the
     research admission audit (no sorryAx). connected=true also checks every workspace module importing them.
     Returns per-module diagnostics, axioms and timings, and, when something new to you is found, `corpus`: which of the
@@ -902,10 +906,13 @@ async def lean_check(workspace: str, files: list[str], connected: bool = False,
     poll=false waits for the result in one call, however long.
     must_not_use: modules, namespaces or declarations the files may not rest on, directly or through anything else
     (is this really proved without that?); the check fails if they do, and `boundary` gives a path. must_not_import:
-    the same for imports, whether used or not: a separate question, answered separately."""
+    the same for imports, whether used or not: a separate question, answered separately.
+    detail: "brief" (default) gives the files you named (and, with connected, those importing them), each message once,
+    any import that failed, and a count of the imported modules that passed (`left_out`). "full" gives every module; with
+    the check_id of a check already delivered it starts nothing, while that check is kept (15 minutes)."""
     if poll is None:
         poll = True
-    return await op_lean_check(workspace, files, connected, poll, check_id, must_not_use, must_not_import)
+    return await op_lean_check(workspace, files, connected, poll, check_id, must_not_use, must_not_import, detail)
 
 
 @mcp.tool()
@@ -1957,7 +1964,7 @@ ATLAS_REST = AT.register(mcp, me, RO)
 # (oauth.OPS_RESOURCE). Research connections never list them.
 ops_mcp = RecordedMCP("cascade-ops", instructions=(
     "Cascade server operations. ops_status and ops_deploy_log before anything else (other agents deploy too), "
-    "ops_land to check a change and put it on main, ops_deploy for a commit on main (e2e follows), ops_e2e, ops_health, "
+    "ops_land to check a change and put it on main, ops_deploy_plan for what a commit needs, ops_deploy for a commit on main (e2e follows), ops_e2e, ops_health, "
     "ops_backup_drill, ops_native_check. ops_diagnose reads a service's log and ops_restart restarts it; ops_branches and ops_disk "
     "show what can be cleared and give a plan for the deletion; ops_recover goes back to the last release that passed its "
     "checks; ops_commission_delete removes a commission opened by mistake. Each tool needs "

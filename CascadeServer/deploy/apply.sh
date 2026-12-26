@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Bring the host to the configuration recorded at a repository commit.
-#   sudo /opt/cascade/src/CascadeServer/deploy/apply.sh [--by NAME] [--unmerged REASON] [--rollback REASON] COMMIT [STEP ...]
+#   sudo /opt/cascade/src/CascadeServer/deploy/apply.sh [--by NAME] [--expect COMMIT] [--unmerged REASON] [--rollback REASON] COMMIT [STEP ...]
 #   sudo /opt/cascade/src/CascadeServer/deploy/apply.sh --log [N]      the last N deploys (default 20)
 #   sudo /opt/cascade/src/CascadeServer/deploy/apply.sh --fits COMMIT  whether --rollback would take COMMIT now, and why not;
 #                                                                      changes and fetches nothing
@@ -13,6 +13,7 @@
 #   * COMMIT must be on GitHub's main. Anything else needs --unmerged "REASON" (an emergency fix, a test).
 #   * COMMIT must contain the commit deployed now, so a deploy never silently removes someone else's change.
 #     Going back needs --rollback "REASON", and works without GitHub when the full COMMIT and its files are here.
+#   * With --expect, the commit deployed now must be that one (cascade-ops passes it for a planned deploy).
 #   * Every attempt is appended to /var/log/cascade/deploy.log: time, who, commit, previous commit, steps,
 #     overrides and result. /etc/cascade/DEPLOYED_COMMIT records the commit only after every step succeeded.
 set -euo pipefail
@@ -23,9 +24,10 @@ install -d -m 755 "$(dirname "$LOG")"
 
 if [ "${1:-}" = --log ]; then tail -n "${2:-20}" "$LOG" 2>/dev/null || echo "(no deploys logged yet)"; exit 0; fi
 
-by=${SUDO_USER:-root}; unmerged=""; rollback=""; fits=""
+by=${SUDO_USER:-root}; unmerged=""; rollback=""; fits=""; expect=""
 while [ $# -gt 0 ]; do case "$1" in
   --by) by="$2 (${SUDO_USER:-root})"; shift 2 ;;
+  --expect) expect=${2:?--expect needs a commit}; shift 2 ;;
   --unmerged) unmerged=${2:?--unmerged needs a reason}; shift 2 ;;
   --rollback) rollback=${2:?--rollback needs a reason}; shift 2 ;;
   --fits) fits=1; rollback="asking"; shift ;;
@@ -82,6 +84,7 @@ if [ -z "$fetched" ]; then
   echo "[apply] warning: GitHub could not be read; going back with what is here" >&2
 fi
 
+[ -z "$expect" ] || [ "$prev" = "$expect" ] || refuse "planned over $expect, but $prev is deployed now; plan again"
 if ! git -C "$src" merge-base --is-ancestor "$sha" "$main"; then
   [ -n "$unmerged" ] || refuse "$sha is not on origin/main; merge it first, or pass --unmerged \"REASON\""
 fi

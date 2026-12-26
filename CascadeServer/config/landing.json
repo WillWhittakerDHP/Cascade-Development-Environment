@@ -11,7 +11,7 @@
   "cascade": {
    "operations": {"minutes": 10, "steps": [
     {"mode": "fetch", "run": "python3 -m venv --system-site-packages /deps/gw && /deps/gw/bin/pip install -q --disable-pip-version-check --only-binary=:all: -r CascadeServer/gateway/requirements.txt"},
-    {"mode": "plain", "run": "for test in ops access tidy commission_delete scheduler ws_ids landing; do /deps/gw/bin/python -B \"CascadeServer/tests/${test}_test.py\"; done"}
+    {"mode": "plain", "run": "for test in ops deploy_plan test_archives access tidy commission_delete scheduler ws_ids landing; do /deps/gw/bin/python -B \"CascadeServer/tests/${test}_test.py\"; done"}
    ]},
    "repository": {"minutes": 5, "steps": [
     {"mode": "plain", "run": "python3 -I -B scripts/tests/check_tree_test.py && python3 -I -B scripts/check_tree.py"},
@@ -32,7 +32,7 @@
    ]},
    "gateway-retrieval": {"minutes": 20, "steps": [
     {"mode": "fetch", "run": "python3 -m venv --system-site-packages /deps/gw && /deps/gw/bin/pip install -q --disable-pip-version-check --only-binary=:all: -r CascadeServer/gateway/requirements.txt"},
-    {"mode": "plain", "run": "for test in surface kept_words lab_source admission commission_binding consolidation; do /deps/gw/bin/python \"CascadeServer/tests/${test}_test.py\"; done"},
+    {"mode": "plain", "run": "for test in surface brief kept_words lab_source admission commission_binding consolidation; do /deps/gw/bin/python \"CascadeServer/tests/${test}_test.py\"; done"},
     {"mode": "plain", "run": "for test in workspace_list workspace_checkout workspace_continuity workspace_sync served_tools bring_forward migrate; do /deps/gw/bin/python \"CascadeServer/tests/${test}_test.py\"; done"},
     {"mode": "plain", "run": "for test in structure ref_index population named_population corpus_refresh orientation phase_c_route cited conclusions stated publication_review atlas; do /deps/gw/bin/python \"CascadeServer/tests/${test}_test.py\"; done; python3 CascadeServer/tests/library_service_test.py CascadeServer/library/cascade_library_service.py"},
     {"mode": "plain", "run": "for test in present_gate present_routes present_stores agents_walk client_calls; do /deps/gw/bin/python \"CascadeServer/tests/${test}_test.py\"; done"},

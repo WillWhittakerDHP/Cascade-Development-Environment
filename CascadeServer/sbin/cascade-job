@@ -13,6 +13,8 @@ systemd unit with memory, CPU, task and wall-clock limits.
   cascade-job release-pin WS SEL KEY       pin a release workspace to toolchain SEL (installed, registered) and the
                                            Mathlib shelf entry KEY (shared/mathlib/KEY, built with SEL)
   cascade-job ws-retire  WS                unmount, lock and move aside (data kept)
+  cascade-job test-archive-drop SLOT WHEN  delete the tree an end-to-end test slot left when it was retired at WHEN;
+                                           refused for any other workspace and for a slot's newest three
   cascade-job run JOBID  WS PROFILE [ARG…] run a sandboxed job; stdin/stdout/stderr are piped through
   cascade-job run-with REV[,REV…] JOBID WS PROFILE [ARG…]   the same, with the corpus readings of these revisions mounted
   cascade-job cancel JOBID                 stop a running job unit
@@ -31,7 +33,7 @@ Profiles (argv is fixed here; ARGs are passed to the fixed program, never interp
                                                     (step 47) or, for a corpus-- KEY, Cascade's corpus index (corpus refresh)
                                                     KEY, at most MAX hits; one query on stdin (never in argv or logs)
 """
-import grp, hashlib, json, os, pwd, re, shutil, subprocess, sys, time
+import calendar, grp, hashlib, json, os, pwd, re, shutil, subprocess, sys, time
 from pathlib import Path
 
 ROOT = Path(os.environ.get("CASCADE_ROOT_OVERRIDE", "/srv/cascade"))
@@ -568,6 +570,38 @@ def ws_retire(ws):
     print(json.dumps({"ok": True, "retired": f"{ws}-{stamp}"}))
 
 
+# Trees of retired test slots are test work only, made again by every run (OPERATIONS.md, "Five test slots").
+TEST_SLOTS = ("e2e-pool-a", "e2e-pool-b", "e2e-pool-deps", "e2e-pool-release")
+TEST_ARCHIVES = 3                      # as core.TEST_ARCHIVES: the gateway chooses what goes, this never goes below it
+
+
+def test_archive_drop(ws, when):
+    if ws not in TEST_SLOTS:
+        die("only an end-to-end test slot's archives are dropped")
+    try:
+        at = calendar.timegm(time.strptime(when, "%Y-%m-%dT%H:%M:%SZ"))
+    except ValueError:
+        die("WHEN: the slot's retired_at")
+    dest = WS_ROOT / ".retired"
+    made = {}
+    for p in dest.iterdir() if dest.is_dir() else []:
+        m = re.fullmatch(re.escape(ws) + r"-(\d{8}T\d{6}Z)", p.name)
+        if m and p.is_dir() and not p.is_symlink():
+            made[calendar.timegm(time.strptime(m[1], "%Y%m%dT%H%M%SZ"))] = p
+    # The gateway records retired_at once ws-retire has returned, within its two-minute limit.
+    t = max((t for t in made if t <= at <= t + 120), default=None)
+    if t is None:
+        print(json.dumps({"ok": True, "dropped": None}))
+        return
+    if t in sorted(made)[-TEST_ARCHIVES:]:
+        die(f"{made[t].name} is one of the slot's newest {TEST_ARCHIVES}")
+    if any(str(made[t]) + "/" in line for line in Path("/proc/self/mountinfo").read_text().splitlines()):
+        die(f"{made[t].name} has something mounted in it")
+    shutil.rmtree(made[t])
+    (dest / f"{made[t].name}.json").unlink(missing_ok=True)
+    print(json.dumps({"ok": True, "dropped": made[t].name}))
+
+
 def usage(ws):
     check_ws(ws)
     out = subprocess.run(["du", "-sb", str(WS_ROOT / ws)], capture_output=True, text=True).stdout.split()
@@ -584,6 +618,7 @@ def main(a):
     if c == "ws-create-release" and len(a) == 2: return ws_create_release(a[1])
     if c == "release-pin" and len(a) == 4: return release_pin(a[1], a[2], a[3])
     if c == "ws-retire" and len(a) == 2: return ws_retire(a[1])
+    if c == "test-archive-drop" and len(a) == 3: return test_archive_drop(a[1], a[2])
     if c == "run" and len(a) >= 4: return run(a[1], a[2], a[3], a[4:])
     if c == "run-with" and len(a) >= 5:                 # the readings a sync compares, named by the gateway
         if not READINGS_RE.match(a[1]):

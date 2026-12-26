@@ -29,6 +29,7 @@ SURFACE = json.loads((REPO / "CascadeServer/config/surface.json").read_text())
 CORPUS = "reads an index of compiled Lean, which nothing makes here"
 UNANSWERED = {**dict.fromkeys(("compare_unfolded", "development", "fetch", "inspect_definition", "landscape", "trace_dependencies"), CORPUS),
               "inspect_experimental": "elaborates Lean", "library_read": "the Library here holds records and no text",
+              "ops_deploy_plan": "reads the server's deploy log and repository (deploy_plan_test.py)",
               "ops_scheduler_status": "runs the Scheduler's own command, which only the server has"}
 WIDE = operator(scopes=("ops", "release", "lessons"), owner=True, may=set(AX.KEYS) - {"land:cascade"})
 SENTENCE = re.compile(r"zqsaid(\d{5})")

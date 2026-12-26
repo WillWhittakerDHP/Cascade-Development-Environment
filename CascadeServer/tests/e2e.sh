@@ -33,11 +33,11 @@ SRC=/opt/cascade/src/CascadeServer/tests
 # foundation pin. Only retire slots successfully acquired by this run.
 WA=e2e-pool-a; WB=e2e-pool-b; MADE=""
 release_slot() {
-  api ws_retire "{\"workspace\":\"$1\",$BIND}" | jqok 'd["ok"]' || {
+  api ws_retire "{\"workspace\":\"$1\",$BIND}" > "$HD/retire-$1.json"; jqok 'd["ok"]' < "$HD/retire-$1.json" || {
     echo "could not retire $1; inspect before reuse" >&2; return 1;
   }
   MADE=${MADE/ $1/}
-  echo "retired $1"
+  echo "retired $1; its archives: $(show 'd["result"].get("archives")' 400 < "$HD/retire-$1.json")"
 }
 finish() {
   rc=$?
@@ -222,6 +222,8 @@ deps)
     msg=$($DC cross $f /tmp/e2e-deps-$f.json /tmp/e2e-lab-$f.json); ok $? "deps cross-check $f: gateway probe = CascadeLab DeclTrace" "$msg"
   done
   release_slot "$WD" || exit 1
+  jqok '(lambda a: a["kept"] <= 3 and not a.get("held"))(d["result"]["archives"])' < "$HD/retire-$WD.json"
+  ok $? "a test slot keeps only its newest retired checkouts" "$(show 'd' 400 < "$HD/retire-$WD.json")"
   # the served reference index (D1, deploy step 55) against the probe
   for f in $($DC whole); do
     api trace_dependencies "$($DC request-index $f $b)" > /tmp/e2e-idx-$f.json
