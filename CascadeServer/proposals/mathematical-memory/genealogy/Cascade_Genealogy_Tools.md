@@ -61651,3 +61651,1042 @@ print(json.dumps(sorted(out),indent=0))
 "CascadeMemory.State.Present.UnrecordedBearers"
 ]
 ~~~~
+
+
+---
+
+# Supplement to the verbatim record of the composition investigations of 24 and 25 December 2026
+
+Same source and revisions as the entry of that name above. Appended 26 December 2026 after a check for omissions.
+
+## W8 · Further raw evidence, added after a check for omissions
+
+### Unblinding the lead evaluation
+
+*Verbatim command, recorded 2026-12-25 10:15 UTC.*
+
+~~~~bash
+cd /home/claude/w2; python3 - <<'E'
+import json,statistics as st
+k=json.load(open('B/blind_key.json')); s=json.load(open('V/scores.json'))
+print(str(k)[:600])
+def src(l):
+    v=k.get(l) if isinstance(k,dict) and l in k else next((x for x in (k if isinstance(k,list) else k.get('items',k.get('key',[]))) if (x.get('id')==l)),None)
+    return v if isinstance(v,str) else (v or {}).get('origin') or (v or {}).get('source') or str(v)[:60]
+g={}
+for l in sorted(s): g.setdefault(src(l),[]).append((l,s[l]['worth'],s[l]['yield'],s[l]['fit']))
+for a,b in g.items(): print(a,len(b),'mean worth',round(st.mean(x[1] for x in b),2),'mean yield',round(st.mean(float(x[2]) if not isinstance(x[2],str) else float(str(x[2]).split('/')[0]) for x in b),2),b)
+E
+cat B/precursor.md | head -30
+~~~~
+
+### Unblinding the lead evaluation
+
+*Verbatim command, recorded 2026-12-25 10:15 UTC.*
+
+~~~~bash
+import Research.T.Dev
+open Lean
+/-- transitive constants of a declaration, statement and proof -/
+partial def reach (env : Environment) (start : Array Name) : NameSet := Id.run do
+  let mut seen : NameSet := {}
+  let mut st := start
+  while !st.isEmpty do
+    let n := st.back!; st := st.pop
+    if seen.contains n then continue
+    let r := n.getRoot
+    seen := seen.insert n
+    if let some ci := env.find? n then
+      let m := match env.getModuleIdxFor? n with | some i => env.header.moduleNames[i.toNat]!.getRoot | none => .anonymous
+      if m ∉ [`Research, `CascadeMemory, `Cascade, `Organization, `Form, `Inquiry] then continue
+      let _ := r
+      st := st ++ ci.type.getUsedConstants
+      if let some v := ci.value? (allowOpaque := true) then st := st ++ v.getUsedConstants
+  return seen
+def modOf (env : Environment) (n : Name) : String := match env.getModuleIdxFor? n with
+  | some i => toString env.header.moduleNames[i.toNat]! | none => "local"
+def isThm (env : Environment) (n : Name) : Bool := (env.find? n).any fun c => match c with | .thmInfo _ => true | _ => false
+run_cmd do
+  let env ← getEnv
+  let written (m : String) := env.constants.map₁.toList.filterMap fun (n, _) =>
+    if modOf env n == m && !n.isInternalDetail && !(`eq_1).isSuffixOf n && isThm env n && (env.find? n).isSome && !n.toString.contains "match" && !n.toString.contains "injEq" && !n.toString.contains "sizeOf" then some n else none
+  let hit (s : NameSet) (m : String) := s.toList.filter fun c => modOf env c == m
+  let report (own : String) (mods : List String) := do
+    let ts := written own
+    let mut out := s!"{own}: {ts.length} theorems\n"
+    let rows := ts.map fun t => (t, reach env #[t], reach env ((env.find? t).get!.type.getUsedConstants))
+    for m in mods do
+      let any := rows.filter fun (_, s, _) => !(hit s m).isEmpty
+      let thm := rows.filter fun (_, s, _) => (hit s m).any (isThm env)
+      let stm := rows.filter fun (_, _, s) => !(hit s m).isEmpty
+      out := out ++ s!"  {m}: rests on it {any.length}; on a THEOREM of it {thm.length}; statement mentions it {stm.length}\n"
+      let used := (rows.foldl (fun (a : NameSet) (_, s, _) => (hit s m).foldl (fun a c => if isThm env c then a.insert c else a) a) {}).toList
+      out := out ++ s!"     its theorems used: {used.length}\n"
+    if mods.length ≥ 2 then
+      let both := rows.filter fun (_, s, _) => (hit s mods[0]!).any (isThm env) && (hit s mods[1]!).any (isThm env)
+      out := out ++ s!"  theorems resting on theorems of both {mods[0]!} and {mods[1]!}: {both.length}: {(both.map fun (t,_,_) => t).take 40}\n"
+    logInfo out
+  let R := "CascadeMemory.Organization.Supplier.Realization"
+  report "Research.T.Dev" ["Research.S.Dev", "Research.Stress.Stress", R, "CascadeMemory.Organization.Supplier.Readings", "CascadeMemory.State.Observation.Distinguishability"]
+  report "Research.S.Dev" [R, "CascadeMemory.Organization.Supplier.Readings", "CascadeMemory.State.Observation.Distinguishability", "CascadeMemory.State.Operations.FormationQualificationSuccession", "CascadeMemory.Inquiry.DisturbingTests.BoundedDisturbance"]
+~~~~
+
+### The frozen ranking rule and the hash of the blind set
+
+*Verbatim output, recorded 2026-12-25 10:16 UTC.*
+
+~~~~text
+{'blind_sha256_prefix': 'a5c056644371928b', 'ranking_rule': 'Pool: cross-development proved correspondences |- P <-> / = Q(..f(x)..) (P != Q, generic family >= 8) plus corpus-law discharges at constants. Drop: a closed explicit argument of Q or a pinned syntax ', 'random_rule': 'uniform (OS entropy) over all cross-development correspondences minus ranked and compiled', 'baseline_rule': '(predicate Q, structure-typed argument) with a cross-development, non-example constructor of that structure; top 4 distinct Q by generic family size; map = most-referenced such constructor; statement ', 'columns': "['origin', 'rank_within_origin', 'family_size', 'co_used_family_theorems']", 'key': "{'L01': ['baseline', 1, 189, None], 'L02': ['random', None, 31, 1], 'L03': ['baseline', 3, 131, None], 'L04': ['random', None, 67, 5], 'L05': ['baseline', 2, 140, None], 'L06': ['ranked', 5, 67, 0], '"}
+~~~~
+
+### Testing the ranking against controls
+
+*Verbatim command, recorded 2026-12-25 10:16 UTC.*
+
+~~~~bash
+cd /home/claude/w2; python3 - <<'E'
+import json,statistics as st,itertools
+k=json.load(open('B/blind_key.json'))['key']; s=json.load(open('V/scores.json'))
+if isinstance(k,str): k=json.loads(k)
+g={}
+for l in sorted(k): g.setdefault(k[l][0],[]).append((l,s[l]['worth'],s[l]['yield'],s[l]['already'] if not isinstance(s[l]['already'],str) else s[l]['already'][:12],k[l][1:]))
+for a,b in g.items(): print(a,'worth',[x[1] for x in b],round(st.mean(x[1] for x in b),2),'\n  ',b)
+w={l:s[l]['worth'] for l in k}; R=[l for l in k if k[l][0]=='ranked']; o=st.mean(w[l] for l in R)-st.mean(w[l] for l in k if l not in R)
+c=n=0
+for t in itertools.combinations(sorted(k),len(R)):
+    n+=1; d=st.mean(w[l] for l in t)-st.mean(w[l] for l in k if l not in t); c+=d>=o-1e-9
+print('diff',round(o,2),'perm p',c/n)
+b=json.load(open('blind/blind.json')); b=b if isinstance(b,list) else b.get('items',b)
+for x in b:
+    if x['id'] in ('L02','L04','L06','L10','L12','L15'): print(x['id'],k[x['id']][0],json.dumps(x)[:420])
+E
+~~~~
+
+### Raw scores, ranking against controls
+
+*Verbatim output, recorded 2026-12-25 10:16 UTC.*
+
+~~~~text
+baseline worth [1, 1, 1, 1] 1 
+   [('L01', 1, 1, 'no for these', [1, 189, None]), ('L03', 1, 0, 'no', [3, 131, None]), ('L05', 1, 1, 'partial: rou', [2, 140, None]), ('L08', 1, 1, 'partial: pre', [4, 102, None])]
+random worth [3, 2, 1, 1] 1.75 
+   [('L02', 3, 2, 'partial: the', [None, 31, 1]), ('L04', 2, 3, 'no', [None, 67, 5]), ('L11', 1, 1, 'partial: pub', [None, 23, 0]), ('L13', 1, 2, 'partial: ans', [None, 11, 1])]
+ranked worth [2, 1, 1, 2, 2, 1, 2, 1] 1.5 
+   [('L06', 2, 2, 'partial: atL', [5, 67, 0]), ('L07', 1, 2, 'partial: fai', [4, 73, 0]), ('L09', 1, 1, 'partial: run', [6, 43, 0]), ('L10', 2, 4, 'no for these', [8, 24, 0]), ('L12', 2, 4, 'no', [2, 82, 0]), ('L14', 1, 1, 'no', [7, 25, 0]), ('L15', 2, 3, 'partial: fam', [3, 75, 0]), ('L16', 1, 2, 'partial: exc', [1, 111, 0])]
+diff 0.12 perm p 0.5
+L02 random {"id": "L02", "source": {"map": "Cascade.Records.PoolingCertificates.Case", "statement": "Cascade.Records.PoolingCertificates.same_iff_patterns"}, "target": {"theory": "Cascade.FutureTests.Calculus.Same", "representative_theorems": ["Cascade.FutureTests.Calculus.reachable_hit_iff", "Cascade.FutureTests.Calculus.same_admit_fibres_iff", "Cascade.FutureTests.Calculus.exists_subset_iff", "Cascade.Withdrawal.Partners.prof
+L04 random {"id": "L04", "source": {"map": "Reduce.frontierFml", "statement": "Reduce.frontierFml_correct"}, "target": {"theory": "Cascade.fsem", "representative_theorems": ["Cascade.DescriptionCount.no_uniform_atLeast", "Cascade.Ops.MaskedRequests.possible_iff_pinned", "Cascade.Reference.BearerRenaming.biso_iff_atoms", "Cascade.Reorganization.Refinement.fsem_org", "Cascade.Organization.Adjacency.fsem_structural"]}, "instantiat
+L06 ranked {"id": "L06", "source": {"map": "Cascade.elabX", "statement": "Cascade.elab_correct"}, "target": {"theory": "Cascade.fsem", "representative_theorems": ["Cascade.DescriptionCount.no_uniform_atLeast", "Cascade.Ops.MaskedRequests.possible_iff_pinned", "Cascade.Reference.BearerRenaming.biso_iff_atoms", "Cascade.Reorganization.Refinement.fsem_org", "Cascade.Organization.Adjacency.fsem_structural"]}, "instantiation": "In t
+L10 ranked {"id": "L10", "source": {"map": "Cascade.Assembly.Reconstruction.Lab", "statement": "Cascade.Assembly.Reconstruction.R_sides"}, "target": {"theory": "Cascade.Agreement.Rejoining.Reconstruction.R", "representative_theorems": ["Cascade.Agreement.Rejoining.AnswerPreservation.preserves_all_iff", "Cascade.Agreement.Rejoining.Reconstruction.exists_enlargement_iff", "Cascade.Approximation.Bounds.JointFields.simultaneous_iff
+L12 ranked {"id": "L12", "source": {"map": "Cascade.Histories.Edits.cond", "statement": "Cascade.Histories.Edits.fam_eq_of_sound_links"}, "target": {"theory": "Cascade.Support.fam", "representative_theorems": ["Cascade.Answer.Coarse.isLabel_union_iff", "Cascade.Withdrawal.Supports.mem_frozen_supports_iff", "Cascade.Support.Relevance.supportFam_duplicate", "Cascade.Support.Relevance.indispensable_law_iff", "Cascade.Answer.Field.
+L15 ranked {"id": "L15", "source": {"map": "Cascade.Support.fam", "statement": "Cascade.Histories.Edits.fam_relaw"}, "target": {"theory": "Cascade.Family.restrict", "representative_theorems": ["Cascade.Sufficiency.PointDetermination.Ladder.fieldEq_rhs", "Cascade.Assembly.FieldLocality.InterfaceSummary.fields_eq_iff_interface_answers", "Cascade.Observation.FibreConstancy.Limits.updated_fields_general", "Cascade.Assembly.field_of
+~~~~
+
+### Compile and axiom audit, critic and composition
+
+*Verbatim output, recorded 2026-12-25 10:31 UTC.*
+
+~~~~text
+imports ready (18) 0s
+== Final.lean: exit 1, 6s, sorry=False
+/work/Research/Final.lean:7:35: error(lean.synthInstanceFailed): failed to synthesize instance of type class
+  OfNat MessageData 0
+numerals are polymorphic in Lean, but the numeral `0` cannot be used in a context where the expected type is
+  MessageData
+due to the absence of the instance above
+
+Hint: Type class instance resolution failures can be inspected with the `set_option trace.Meta.synthInstance true` command.
+/work/Research/Final.lean:12:11: error(lean.synthInstanceFailed): failed to synthesize instance of type class
+  HAdd MessageData ℕ MessageData
+
+Hint: Type class instance resolution failures can be inspected with the `set_option trace.Meta.synthInstance true` command.
+/work/Research/Final.lean:18:0: error: elaboration function for `commandAudit_` has not been implemented
+/work/Research/Final.lean:19:0: error: elaboration function for `commandAudit_` has not been implemented
+/work/Research/Final.lean:20:0: error: elaboration function for `commandAudit_` has not been implemented
+Research.T.five_suffice : ∀ (r : List (Research.S.Finding ℕ)),
+  Research.T.LossAccountable r ↔ ∀ r' ⊆ r, r'.length ≤ 5 → Research.T.LossAccountable r'
+Research.T.five_needed : ¬Research.T.LossAccountable Research.T.five ∧
+  ∀ i < 5, Research.T.LossAccountable (Research.T.five.eraseIdx i)
+@Research.T.stressAccountable_iff : ∀ {Dm : Type u_1} [inst : Preorder Dm] (ds : ℕ → Dm)
+  (r : List (Research.S.Finding ℕ)),
+  (∀ e ∈ r, Research.S.Constitutive e.2.1.1) →
+    (Research.T.StressAccountable ds r ↔ Research.T.LossAccountable (Research.T.retime ds r))
+@Research.T.survives_iff : ∀ {Dm : Type u_1} [inst : Preorder Dm] (ds : ℕ → Dm) (r : List (Research.S.Finding ℕ)),
+  (∀ e ∈ r, Research.S.Constitutive e.2.1.1) →
+    Research.T.StressAccountable ds r →
+      ∀ (e : Dm) (p : Cascade.Reference.Key × ℕ),
+        Research.S.Constitutive p.1 →
+          ((∀ (D : Set ℕ) (A : ℕ → Cascade.Reference.Atoms) (T : Research.Stress.Bearer Dm (Cascade.Reference.Key × ℕ)),
+              Research.T.StressAccount ds D A T → Research.S.Meets A r → Research.T.After A T e p) ↔
+            ∃ j, 0 < j ∧ e ≤ ds j ∧ Research.T.Settles (Research.T.retime ds r) (Research.T.epoch ds j) p.1 p.2 true)
+@Research.T.never_learned : ∀ {Dm : Type u_1} [inst : Preorder Dm] (ds : ℕ → Dm) (r : List (Research.S.Finding ℕ)),
+  (∀ e ∈ r, Research.S.Constitutive e.2.1.1) →
+    ∀ (e : Dm) (p : Cascade.Reference.Key × ℕ),
+      Research.S.Constitutive p.1 →
+        ¬ds 1 ≤ e →
+          ((∀ (D : Set ℕ) (A : ℕ → Cascade.Reference.Atoms) (T : Research.Stress.Bearer Dm (Cascade.Reference.Key × ℕ)),
+              Research.T.StressAccount ds D A T → Research.S.Meets A r → ¬Research.T.After A T e p) ↔
+            Research.T.Settles (Research.T.retime ds r) 0 p.1 p.2 false)
+
+== TAbs.lean: exit 0, 7s, sorry=False
+/work/Research/E/TAbs.lean:24:56: warning: `Set.diff_self` has been deprecated: Use `Set.sdiff_self` instead
+
+Hint: Replace the deprecated name:
+  Set.s̲diff_self
+/work/Research/E/TAbs.lean:25:93: warning: `Set.diff_subset_diff_right` has been deprecated: Use `Set.sdiff_subset_sdiff_right` instead
+
+Hint: Replace the deprecated name:
+  Set.s̲diff_subset_s̲diff_right
+/work/Research/E/TAbs.lean:29:34: warning: `Set.diff_diff_cancel_left` has been deprecated: Use `Set.sdiff_sdiff_cancel_left` instead
+
+Hint: Replace the deprecated name:
+  Set.s̲diff_s̲diff_cancel_left
+/work/Research/E/TAbs.lean:30:30: warning: `Set.diff_diff_cancel_left` has been deprecated: Use `Set.sdiff_sdiff_cancel_left` instead
+
+Hint: Replace the deprecated name:
+  Set.s̲diff_s̲diff_cancel_left
+/work/Research/E/TAbs.lean:127:51: warning: `Set.mem_diff` has been deprecated: Use `Set.mem_sdiff` instead
+
+Hint: Replace the deprecated name:
+  Set.mem_s̲diff
+/work/Research/E/TAbs.lean:127:65: warning: `Set.mem_setOf_eq` has been deprecated: Use `Set.mem_ofPred_eq` instead
+
+Hint: Replace the deprecated name:
+  S̵e̵t̵.̵m̵e̵m̵_̵s̵e̵t̵O̵f̵_̵e̵q̵S̲e̲t̲.̲m̲e̲m̲_̲o̲f̲P̲r̲e̲d̲_̲e̲q̲
+'Research.E.partial_loss' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Research.E.T_survives_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Research.E.abs_never_learned' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Research.E.heap_room' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Research.E.no_room' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Research.E.one_state' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Research.E.lostOne_stressed' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Research.E.T_stressAccountable_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+~~~~
+
+### Compile and axiom audit, periodicity and interfaces
+
+*Verbatim output, recorded 2026-12-25 10:32 UTC.*
+
+~~~~text
+imports ready (111) 0s
+== Dev.lean: exit 0, 7s, sorry=False
+/work/Research/QR/Dev.lean:308:26: warning: `if_pos` has been deprecated: Use `ite_eq_left` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵p̵o̵s̵i̲t̲e̲_̲e̲q̲_̲l̲e̲f̲t̲
+/work/Research/QR/Dev.lean:309:26: warning: `if_neg` has been deprecated: Use `ite_eq_right` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵n̵e̵g̵i̲t̲e̲_̲e̲q̲_̲r̲i̲g̲h̲t̲
+/work/Research/QR/Dev.lean:674:24: warning: `Set.mem_setOf_eq` has been deprecated: Use `Set.mem_ofPred_eq` instead
+
+Hint: Replace the deprecated name:
+  S̵e̵t̵.̵m̵e̵m̵_̵s̵e̵t̵O̵f̵_̵e̵q̵S̲e̲t̲.̲m̲e̲m̲_̲o̲f̲P̲r̲e̲d̲_̲e̲q̲
+'Research.QR.Bridge.lifts_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Research.QR.Bridge.lossless_comp_iff' does not depend on any axioms
+'Research.QR.Bridge.recovers_comp' does not depend on any axioms
+'Research.QR.Bridge.recovers_iff_states' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Research.QR.qlifts_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Research.QR.qlossless_iff_injOn' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Research.QR.qbridge_mapComp' depends on axioms: [propext, Quot.sound]
+'Research.QR.exists_qrecovers_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Research.QR.three_not_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Research.QR.twoOne_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Research.QR.frag_coherent_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Research.QR.org_not_compact' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Research.QR.dropC_separates' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Research.QR.conditioned_eq_iff_joint' depends on axioms: [propext, Quot.sound]
+'Research.QR.freeOf_misses' depends on axioms: [propext, Quot.sound]
+'Research.QR.control_blind' depends on axioms: [propext, Quot.sound]
+'Research.QR.Bridge.lossless_iff_resolves' depends on axioms: [propext, Quot.sound]
+'Research.QR.Bridge.recovers_iff_resolves' depends on axioms: [propext, Quot.sound]
+'Research.QR.qrecovers_iff_resolves' depends on axioms: [Quot.sound]
+'Research.QR.qbridge' depends on axioms: [propext, Quot.sound]
+'Research.QR.realizable_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Research.QR.qrecovers_records' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Research.QR.frag_image_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Research.QR.control_lossy' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Research.QR.qrecovers_single_org' depends on axioms: [propext, Quot.sound]
+'Research.QR.qrecovers_comp' depends on axioms: [propext, Quot.sound]
+'Research.QR.dropC_questions' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Research.QR.coherence_differs' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Research.QR.Bridge.maximal_lift' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Research.QR.freeOf_iff_conditioned' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+== Instances.lean: exit 0, 6s, sorry=False
+'Research.QR.reductBridge' depends on axioms: [propext, Quot.sound]
+'Research.QR.modalBridge' depends on axioms: [propext, Quot.sound]
+'Research.QR.cneg_spec' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Research.QR.rename_lossless' depends on axioms: [propext, Classical.choice]
+'Research.QR.hitsBridge' does not depend on any axioms
+
+== ModesVsS.lean: exit 0, 6s, sorry=False
+'Research.E.kept_iff_flat_modes' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Research.E.modes_refuse' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Research.E.modes_cannot_move' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+== A.lean: exit 0, 6s, sorry=False
+/work/Research/V/A.lean:57:0: warning: Definition `L03_encode` is a proposition; use `theorem` instead of `def`
+
+Note: This linter can be disabled with `set_option linter.defProp false`
+/work/Research/V/A.lean:60:0: warning: Definition `L03_decode` is a proposition; use `theorem` instead of `def`
+
+Note: This linter can be disabled with `set_option linter.defProp false`
+/work/Research/V/A.lean:64:0: warning: Definition `L03_exact` is a proposition; use `theorem` instead of `def`
+
+Note: This linter can be disabled with `set_option linter.defProp false`
+/work/Research/V/A.lean:67:0: warning: Definition `L03_glue` is a proposition; use `theorem` instead of `def`
+
+Note: This linter can be disabled with `set_option linter.defProp false`
+/work/Research/V/A.lean:70:0: warning: Definition `L03_higraph` is a proposition; use `theorem` instead of `def`
+
+Note: This linter can be disabled with `set_option linter.defProp false`
+/work/Research/V/A.lean:80:0: warning: Definition `L05_exact` is a proposition; use `theorem` instead of `def`
+
+Note: This linter can be disabled with `set_option linter.defProp false`
+/work/Research/V/A.lean:82:0: warning: Definition `L05_glue` is a proposition; use `theorem` instead of `def`
+
+Note: This linter can be disabled with `set_option linter.defProp false`
+/work/Research/V/A.lean:88:0: warning: Definition `L05_attach` is a proposition; use `theorem` instead of `def`
+
+Note: This linter can be disabled with `set_option linter.defProp false`
+/work/Research/V/A.lean:91:0: warning: Definition `L05_avoid` is a proposition; use `theorem` instead of `def`
+
+Note: This linter can be disabled with `set_option linter.defProp false`
+/work/Research/V/A.lean:94:0: warning: Definition `L05_addLeaves` is a proposition; use `theorem` instead of `def`
+
+Note: This linter can be disabled with `set_option linter.defProp false`
+/work/Research/V/A.lean:118:0: warning: Definition `L13_table` is a proposition; use `theorem` instead of `def`
+
+Note: This linter can be disabled with `set_option linter.defProp false`
+/work/Research/V/A.lean:120:0: warning: Definition `L13_intervals` is a proposition; use `theorem` instead of `def`
+
+Note: This linter can be disabled with `set_option linter.defProp false`
+
+== B.lean: exit 0, 2s, sorry=False
+/work/Research/V/B.lean:55:0: warning: Definition `L04_pinned` is a proposition; use `theorem` instead of `def`
+
+Note: This linter can be disabled with `set_option linter.defProp false`
+/work/Research/V/B.lean:131:0: warning: Definition `L09_flags` is a proposition; use `theorem` instead of `def`
+
+Note: This linter can be disabled with `set_option linter.defProp false`
+/work/Research/V/B.lean:133:0: warning: Definition `L09_decode` is a proposition; use `theorem` instead of `def`
+
+Note: This linter can be disabled with `set_option linter.defProp false`
+/work/Research/V/B.lean:136:0: warning: Definition `L09_alt` is a proposition; use `theorem` instead of `def`
+
+Note: This linter can be disabled with `set_option linter.defProp false`
+/work/Research/V/B.lean:149:0: warning: Definition `L11_retain` is a proposition; use `theorem` instead of `def`
+
+Note: This linter can be disabled with `set_option linter.defProp false`
+/work/Research/V/B.lean:153:0: warning: Definition `L11_supported` is a proposition; use `theorem` instead of `def`
+
+Note: This linter can be disabled with `set_option linter.defProp false`
+/work/Research/V/B.lean:156:0: warning: Definition `L11_hidden` is a proposition; use `theorem` instead of `def`
+
+Note: This linter can be disabled with `set_option linter.defProp false`
+/work/Research/V/B.lean:159:0: warning: Definition `L11_cone` is a proposition; use `theorem` instead of `def`
+
+Note: This linter can be disabled with `set_option linter.defProp false`
+/work/Research/V/B.lean:169:0: warning: Definition `L08_enough` is a proposition; use `theorem` instead of `def`
+
+Note: This linter can be disabled with `set_option linter.defProp false`
+/work/Research/V/B.lean:171:0: warning: Definition `L08_stable` is a proposition; use `theorem` instead of `def`
+
+Note: This linter can be disabled with `set_option linter.defProp false`
+/work/Research/V/B.lean:174:0: warning: Definition `L08_tails` is a proposition; use `theorem` instead of `def`
+
+Note: This linter can be disabled with `set_option linter.defProp false`
+~~~~
+
+### Compile and axiom audit, the tested leads
+
+*Verbatim output, recorded 2026-12-25 10:33 UTC.*
+
+~~~~text
+imports ready (27) 0s
+== L1.lean: exit 0, 8s, sorry=False
+'Research.M.L1.exists_minimal_lossless' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Research.M.L1.essential_window_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Research.M.L1.realize_lossless' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Research.M.L1.Triangle.no_essential_window' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Research.M.L1.local_exclusion' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Research.M.L1.local_warrants' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Research.M.L1.local_definable_iff' depends on axioms: [propext, Quot.sound]
+'Research.M.L1.TriangleConflict.views_compatible_family_empty' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+
+== L2.lean: exit 0, 9s, sorry=False
+/work/Research/M/L2.lean:111:21: warning: This simp argument is unused:
+  Function.update_of_ne e
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [env, step, e]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+/work/Research/M/L2.lean:142:32: warning: `if_true` has been deprecated: Use `ite_true` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵t̵r̵u̵e̵i̲t̲e̲_̲t̲r̲u̲e̲
+/work/Research/M/L2.lean:180:41: warning: This simp argument is unused:
+  Function.update_apply
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [Q2reread, Q1, hist, replyOf, Warranted, hfam, run, step, St.init, Cascade.Histories.Edits.cond, leave,
+    owedG, owed, law, anyLaw, Set.subset_def]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+/work/Research/M/L2.lean:182:57: warning: This simp argument is unused:
+  Function.update_apply
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [Q2reread, Q1, hist, replyOf, Warranted, hfam, run, step, St.init, Cascade.Histories.Edits.cond, leave,
+    owedG, owed, law, anyLaw, Set.eq_empty_iff_forall_notMem]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+/work/Research/M/L2.lean:201:26: warning: `if_false` has been deprecated: Use `ite_false` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵f̵a̵l̵s̵e̵i̲t̲e̲_̲f̲a̲l̲s̲e̲
+'Research.M.L2.catalogue_iff_additive' depends on axioms: [propext, Quot.sound]
+'Research.M.L2.sustains_survives_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Research.M.L2.withdraw_invisible_of_rederivable' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Research.M.L2.delegated_reliance' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Research.M.L2.CommonSource.two_supports_one_revocation' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+== L3.lean: exit 0, 6s, sorry=False
+'Research.M.L3.winnable_succ_iff' depends on axioms: [Classical.choice]
+'Research.M.L3.wins_of_sim' does not depend on any axioms
+'Research.M.L3.settleable_eq_winnable' depends on axioms: [propext]
+'Research.M.L3.settleableFrom_iff_winnable' depends on axioms: [propext]
+'Research.M.L3.adSettleFrom_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Research.M.L3.not_adSettle_of_twins' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Research.M.L3.run_sync_iff'' depends on axioms: [propext, Quot.sound]
+
+== L4.lean: exit 0, 2s, sorry=False
+'Research.M.L4.certain_contained_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Research.M.L4.possible_contained_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Research.M.L4.claim_certain_of_hom' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+== L5.lean: exit 0, 2s, sorry=False
+'Research.M.L5.same_source' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Research.M.L5.differ_ordMeans' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Research.M.L5.ordMeans_congr' depends on axioms: [propext, Classical.choice, Quot.sound]
+~~~~
+
+### Compile and axiom audit, remaining files
+
+*Verbatim output, recorded 2026-12-25 10:33 UTC.*
+
+~~~~text
+imports ready (63) 0s
+== TopImage.lean: exit 0, 1s, sorry=False
+/work/Research/C/TopImage.lean:42:67: warning: This simp argument is unused:
+  and_assoc
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [pairs, List.mem_flatMap, List.mem_map]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+/work/Research/C/TopImage.lean:59:0: warning: automatically included section variable(s) unused in theorem `Research.C.TopImage.h_notin`:
+  hpos
+consider restructuring your `variable` declarations so that the variables are not in scope or explicitly omit them:
+  omit hpos in theorem ...
+
+Note: This linter can be disabled with `set_option linter.unusedSectionVars false`
+/work/Research/C/TopImage.lean:72:0: warning: automatically included section variable(s) unused in theorem `Research.C.TopImage.holders_real`:
+  hpos
+  hlt
+consider restructuring your `variable` declarations so that the variables are not in scope or explicitly omit them:
+  omit hpos hlt in theorem ...
+
+Note: This linter can be disabled with `set_option linter.unusedSectionVars false`
+/work/Research/C/TopImage.lean:195:25: warning: `if_true` has been deprecated: Use `ite_true` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵t̵r̵u̵e̵i̲t̲e̲_̲t̲r̲u̲e̲
+/work/Research/C/TopImage.lean:196:34: warning: `if_true` has been deprecated: Use `ite_true` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵t̵r̵u̵e̵i̲t̲e̲_̲t̲r̲u̲e̲
+/work/Research/C/TopImage.lean:196:43: warning: `if_false` has been deprecated: Use `ite_false` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵f̵a̵l̵s̵e̵i̲t̲e̲_̲f̲a̲l̲s̲e̲
+/work/Research/C/TopImage.lean:197:25: warning: `if_true` has been deprecated: Use `ite_true` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵t̵r̵u̵e̵i̲t̲e̲_̲t̲r̲u̲e̲
+/work/Research/C/TopImage.lean:197:34: warning: `if_false` has been deprecated: Use `ite_false` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵f̵a̵l̵s̵e̵i̲t̲e̲_̲f̲a̲l̲s̲e̲
+/work/Research/C/TopImage.lean:199:31: warning: `if_false` has been deprecated: Use `ite_false` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵f̵a̵l̵s̵e̵i̲t̲e̲_̲f̲a̲l̲s̲e̲
+'Research.C.TopImage.top_image' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Research.C.TopImage.no_one_way_exterior' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+== HarelImage.lean: exit 0, 2s, sorry=False
+/work/Research/C/HarelImage.lean:37:21: warning: `dif_pos` has been deprecated: Use `dite_eq_left` instead
+
+Hint: Replace the deprecated name:
+  d̵i̵f̵_̵p̵o̵s̵d̲i̲t̲e̲_̲e̲q̲_̲l̲e̲f̲t̲
+/work/Research/C/HarelImage.lean:37:34: warning: `dif_pos` has been deprecated: Use `dite_eq_left` instead
+
+Hint: Replace the deprecated name:
+  d̵i̵f̵_̵p̵o̵s̵d̲i̲t̲e̲_̲e̲q̲_̲l̲e̲f̲t̲
+'Research.C.HarelImage.finite_harel_meaning' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+== RunImage.lean: exit 0, 8s, sorry=False
+'Research.C.RunImage.run_image' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Research.C.RunImage.corrections_eliminable' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+== ViabImage.lean: exit 0, 6s, sorry=False
+'Research.C.ViabImage.V_eq_L_of_additive' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+== Extra.lean: exit 0, 6s, sorry=False
+'Research.C.Extra.env_run_finite'' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+== Twins.lean: exit 0, 13s, sorry=False
+Cascade.Input vs Cascade.Reference.InputA: namesake theorems 1, corollaries 1: [mem_bearers_of_ref]; not: []
+Cascade vs Cascade.Supplied: namesake theorems 6, corollaries 3: [refTest_iff, bearerTest_iff, mkIn_ref_allowed]; not: [compile_correct, compile_vars, allVars2_cover]
+Cascade.Input vs Cascade.Supplied: namesake theorems 14, corollaries 4: [not_aux_of_allowed, normalize_agree, existList_correct, reportG_correct]; not: [ground2_iff_semantic, body_eval, mem_cG_ans, mem_cG_exist, mem_cG_rep, mem_cG_cons, constraintsG_vars, ground_iff_semantic, restG_vars, bodyParts_vars]
+Combined.Public vs Ops: namesake theorems 1, corollaries 0: []; not: [rankRoundC_work_le]
+
+== Interfaces.lean: exit 0, 6s, sorry=False
+/work/Research/B/Interfaces.lean:37:0: warning: automatically included section variable(s) unused in theorem `Research.B.lower`:
+  [Inhabited Y]
+consider restructuring your `variable` declarations so that the variables are not in scope or explicitly omit them:
+  omit [Inhabited Y] in theorem ...
+
+Note: This linter can be disabled with `set_option linter.unusedSectionVars false`
+/work/Research/B/Interfaces.lean:116:0: warning: automatically included section variable(s) unused in theorem `Research.B.lowerPart`:
+  [Nonempty D]
+consider restructuring your `variable` declarations so that the variables are not in scope or explicitly omit them:
+  omit [Nonempty D] in theorem ...
+
+Note: This linter can be disabled with `set_option linter.unusedSectionVars false`
+'Research.B.reportFamilies_eq_blocker' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Research.B.settles_iff_separates_again' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+== RightSat.lean: exit 0, 6s, sorry=False
+'Research.B.rightSat_iff_condEntropy_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+== Control.lean: exit 0, 2s, sorry=False
+Research.B.pulledAtoms: ignores [snd]
+Research.B.pulledDecider: ignores [snd]
+Research.B.switched: ignores []
+Cascade.Org.atoms: ignores []
+Cascade.Org.decider: ignores []
+~~~~
+
+### Sharpening the uncharacterised-image detector
+
+*Verbatim command, recorded 2026-12-25 05:07 UTC.*
+
+~~~~bash
+cd /home/claude/w/F
+python3 - <<'E'
+s=open('body.lean').read()
+# sharper: theorem quantifies over some t : T, and its CONCLUSION (after binders, either side of iff / conjunct) is an existential over S mentioning f s and that t
+s=s.replace("run_meta do\n  let env ← getEnv","""def realizesSharp (S f T : Name) (ty : Expr) : MetaM Bool := do
+  forallTelescope ty fun xs c => do
+    let ts ← xs.filterM fun x => return (← inferType x).getAppFn.constName? == some T
+    if ts.isEmpty then return false
+    let parts := if c.isAppOfArity ``Iff 2 then #[c.appFn!.appArg!, c.appArg!] else #[c]
+    return parts.any fun p => p.isAppOfArity ``Exists 2 && p.appFn!.appArg!.getAppFn.constName? == some S &&
+      (p.find? fun y => y.getAppFn.constName? == some f).isSome && ts.any fun t => p.containsFVar t.fvarId!
+run_meta do
+  let env ← getEnv""")
+s=s.replace("let real := us.filter fun i => realizes S f thms[i]!.2","let real ← us.filterM fun i => try realizesSharp S f T thms[i]!.2 catch _ => pure false")
+open('body2.lean','w').write(s)
+E
+{ cat imports.txt; echo; cat body2.lean; } > Gap2.lean
+../shared/lr Gap2.lean 1500 > gap2.out 2>&1; head -3 gap2.out; awk -F'\t' '$2>0' gap2.out; grep -n 'Org.atoms' gap2.out; awk -F'\t' '$1>=5 && $2==0' gap2.out | head -12
+ls -la ../D2 ../C/round2 ../B/newout 2>/dev/null | tail -8; tail -3 ../D2/log.md | cut -c1-250
+~~~~
+
+### Result of the sharpened detector
+
+*Verbatim output, recorded 2026-12-25 05:12 UTC.*
+
+~~~~text
+theorems 13678 structure-to-structure maps 158; realized 2; used>=5 & unrealized 62
+101	0	Organization.CellGen.Spec.org	Organization.CellGen.Spec → Cascade.Org	none
+94	0	Cascade.Input.toA	Cascade.Input → Cascade.Reference.InputA	none
+25	4	Organization.Rival.J	Organization.Integrated.Sit → Form.Comp	(some Cascade.Organization.Rival.OneConnection.exists_homEquiv)
+14	2	Cascade.Reference.Identity.view	Cascade.Reference.Identity.Case → Cascade.Reference.Identity.Flags	(some Cascade.Reference.Identity.coupled_iff_view)
+4:64	0	Cascade.Org.atoms	Cascade.Org → Cascade.Reference.Atoms	none
+101	0	Organization.CellGen.Spec.org	Organization.CellGen.Spec → Cascade.Org	none
+94	0	Cascade.Input.toA	Cascade.Input → Cascade.Reference.InputA	none
+64	0	Cascade.Org.atoms	Cascade.Org → Cascade.Reference.Atoms	none
+60	0	Cascade.Language.Table.toInterp	Cascade.Language.Table → Cascade.Language.Interp	none
+53	0	Form.Pres.top	Form.Pres → Form.Comp	none
+53	0	Cascade.Language.Completions.compInterp	Form.Comp → Cascade.Language.Interp	none
+49	0	Cascade.Reference.AtomTable.toAtoms	Cascade.Reference.AtomTable → Cascade.Reference.Atoms	none
+44	0	Cascade.Organization.ProductMeaning.NestedClassification.NSpec.H	Cascade.Organization.ProductMeaning.NestedClassification.NSpec → Cascade.FinHigraph	none
+43	0	Form.Pres.Open.Cut.out	Form.Comp → Form.Pres.Open.Cut.Part	none
+41	0	Cascade.Examples.SuppliedLanding.input	Cascade.Examples.SuppliedLanding.Premises → Cascade.Reference.InputA	none
+39	0	Organization.Rival.τ	Organization.Rival.Prem → Form.Pres	none
+38	0	Cascade.Correspondence.Harel.toSource	Cascade.FinHigraph → Cascade.PriorArt.Harel.Higraph	none
+
+../D2:
+total 460
+drwxr-xr-x  2 root root   4096 Dec 24 23:54 .
+drwxr-xr-x 14 root root   4096 Dec 25 00:02 ..
+-rw-r--r--  1 root root  18541 Dec 25 00:04 Results.lean
+-rw-r--r--  1 root root 438044 Dec 24 23:12 candidates.json
+-rw-r--r--  1 root root   1051 Dec 25 00:10 log.md
+15: lr run 2 -> first proofs of R1, R1', R2b, R3, R4
+16: existing FutureEquivalence proofs -> already short. CONCEIVED R7
+17: lr run 3 -> R7 proved; all compile, standard axioms only, no sorry
+~~~~
+
+### Matcher classification counts
+
+*Verbatim output, recorded 2026-12-25 04:22 UTC.*
+
+~~~~text
+{"classify":[{"exact_dup":1567,"in":25936,"instance_of_existing":1026,"kept_new":7114,"ms":75605,"specialisation_of_Q":16026,"subsumed_by_composite":140,"trivial_assumption":63,"unclassified_time_cap":0},{"exact_dup":18,"in":2327,"instance_of_existing":6,"kept_new":1965,"ms":20614,"specialisation_of_Q":330,"subsumed_by_composite":6,"trivial_assumption":2,"unclassified_time_cap":0},{"exact_dup":2,"in":139,"instance_of_existing":0,"kept_new":35,"ms":912,"specialisation_of_Q":0,"subsumed_by_composite":102,"trivial_assumption":0,"unclassified_time_cap":0},{"exact_dup":14,"in":159,"instance_of_existing":0,"kept_new":145,"ms":1544,"specialisation_of_Q":0,"subsumed_by_composite":0,"trivial_assumption":0,"unclassified_time_cap":0}],"declarations":18075,"modules":12484,"rounds":[[{"capped":true,"composed":25936,"concl":"0","consumers_total":25488,"consumers_visited":2579,"ms":35824,"new_pairs":23526,"prem":"0","retrieved":66242,"round":1,"samedev_skipped":25849,"strategy":"direct","unify_tried":40000}],[{"capped":true,"composed":38,"concl":"1","consumers_total":25488,"consumers_visited":738,"ms":11475,"new_pairs":29,"prem":"1","retrieved":30986,"round":1,"samedev_skipped":8736,"strategy":"unfold","unify_tried":15000},{"capped":true,"composed":10,"concl":"0","consumers_total":25488,"consumers_visited":1702,"ms":17654,"new_pairs":7,"prem":"1","retrieved":47846,"round":1,"samedev_skipped":16973,"strategy":"unfold","unify_tried":15000},{"capped":true,"composed":1,"concl":"1","consumers_total":25488,"consumers_visited":2099,"ms":12347,"new_pairs":1,"prem":"0","retrieved":57280,"round":1,"samedev_skipped":20904,"strategy":"unfold","unify_tried":15000},{"capped":true,"composed":422,"concl":"2","consumers_total":25488,"consumers_visited":2627,"ms":16445,"new_pairs":355,"prem":"2","retrieved":67469,"round":1,"samedev_skipped":26146,"strategy":"norm","unify_tried":15000}],{"bridge_rules":6136,"bridge_steps":425,"composed":1856,"ms":25463,"new_pairs":1856,"round":1,"strategy":"iff-bridge","unify_tried":26769},[{"capped":true,"composed":139,"concl":"0","consumers_total":26988,"consumers_visited":43,"ms":163732,"new_pairs":139,"prem":"0","retrieved":741,"round":2,"samedev_skipped":0,"strategy":"direct","unify_tried":734}],[{"capped":true,"composed":159,"concl":"0","consumers_total":27023,"consumers_visited":7876,"ms":90164,"new_pairs":158,"prem":"0","retrieved":357,"round":3,"samedev_skipped":0,"strategy":"direct","unify_tried":298}]],"rules":25488,"treeEntries":26034}recall_cocite <class 'list'> [{'composable': None, 'eligible_premises': 0, 'ho_premises': 0, 'one_uses_other': False, 'p': 'Cascade.Reference.possSemA_has', 'pool': 0, 'q': 'Cascade.Examples.Supplied.world', 'rank': None, 'retrieved': None, 't': 'Cascade.Examples.Supplied.qual_semantic'}, {'composable': None, 'eligible_premises': 4, 'ho_premises': 0, 'one_uses_other': False, 'p': 'Cascade.Language.Referential.refInterp', 'pool': 0, 'q': 'Cascade.Reference.fsemA_key', 'rank': None, 'retrieved': None, 't': 'Cascade.Reference.PossibleAnsA.of_occ_raise'}, {'composable': None, 'eligible_premises': 2, 'ho_premises': 0, 'one_uses_other': False, 'p': 'Cascade.Language.Referential.refSig', 'pool': 0, 'q': 'Form.Pres.bot_completes', 'rank': None, 'retrieved': None, 't': 'Cascade.Reference.possibleAnsOver_completions_ends'}, {'composable': None, 'eligible_premises': 4, 'ho_premises': 0, 'one_uses_other': False, 'p': 'Form.Pres
+recall_nested <class 'list'> [{'arg': 3, 'composable': None, 'eligible_premises': 1, 'fed': {'head': '[anonymous]', 'higher_order': True, 'prop': False, 'type': 'M'}, 'fed_arg_eligible': False, 'ho_premises': 1, 'one_uses_other': False, 'p': 'Cascade.Language.Implication.lower', 'pdev': 'Language', 'pool': 0, 'q': 'Cascade.Bracket.bottoms_of_mem', 'qdev': 'Bracket', 'rank': None, 'retrieved': None, 'rewrite': False, 't': 'Cascade.Language.Implication.forall_iff', 'tdev': 'Language'}, {'arg': 5, 'composable': None, 'eligible_premises': 8, 'fed': {'head': 'Cascade.Language.Hom', 'higher_order': False, 'prop': False, 'type': 'Cascade.Language.Hom (Cascade.Language.Completions.compInterp (Organization.Rival.τ T) G)\n  (Cascade.Language.Completions.compInterp (Organization.Rival.τ T) H)'}, 'fed_arg_eligible': True, 'ho_premises': 0, 'one_uses_other': True, 'p': 'Cascade.Language.Completions.compSig', 'pdev': 'Language', 
+random <class 'dict'> {'composable': 13, 'hits': [{'composable': 'direct', 'eligible_premises': 4, 'ho_premises': 0, 'one_uses_other': False, 'p': 'Cascade.Organization.Correspondence.ClosureExactness.tc_le_iff', 'pool': 0, 'q': 'Form.Joint.JInput.possibleB_iff', 'rank': None, 'retrieved': None}, {'composable': 'unfold', 'eligible_premises': 3, 'ho_premises': 0, 'one_uses_other': False, 'p': 'Cascade.FinHigraph.Descendants.mem_reachSet', 'pool': 0, 'q': 'Cascade.Representatives.decides_of_certified_joint', 'rank': None, 'retrieved': None}, {'composable': 'unfold', 'eligible_premises': 2, 'ho_premises': 2, 'one_uses_other': False, 'p': 'Form.Pres.Open.Cut.inEdge_top_toTop', 'pool': 0, 'q': 'Organization.Grain.incl_fine_to_coarse', 'rank': None, 'retrieved': None}, {'composable': 'direct', 'eligible_premises': 2, 'ho_premises': 0, 'one_uses_other': False, 'p': 'Form.Pres.dist_le_length', 'pool': 0, 'q': 'Cascad
+~~~~
+
+### First frozen candidate list, as read
+
+*Verbatim output, recorded 2026-12-25 04:12 UTC.*
+
+~~~~text
+300 ['P', 'P_kind', 'Q', 'automation_closes_it', 'conclusion', 'developments', 'features', 'kernel_checked', 'premise_index', 'proof_term', 'rank', 'remaining_premises', 'round', 'sources', 'statement', 'via']
+[("['Form', 'Organization']", 13), ("['Form', 'Answer']", 11), ("['Withdrawal', 'Answer']", 9), ("['Organization', 'Form']", 8), ("['Ask', 'Answer']", 7), ("['Reference', 'Answer']", 6), ("['Form', 'Abstraction']", 6), ("['TreeFamily', 'Assembly']", 6), ("['Organization', 'Answer']", 6), ("['Language', 'Form']", 6), ("['Support', 'Answer']", 5), ("['FinHigraph', 'Answer']", 5), ("['Inquiry', 'Reference']", 4), ("['Answer', 'Inquiry']", 4), ("['Frontier', 'Answer']", 4), ("['Organization', 'Reference']", 4), ("['Organization', 'Agreement']", 4), ("['Form', 'Language']", 4), ("['Inquiry', 'Agreement']", 4), ("['Support', 'Withdrawal']", 4), ("['TreeFamily', 'Answer']", 4), ("['Assembly', 'TreeFamily']", 4), ("['Form', 'Excursion']", 4), ("['Examples', 'Reference']", 4), ("['Reference', 'Support']", 3)]
+1
+1 Organization.Incidence.cl_extensive → Cascade.Observation.Filtering.Counterexamples.exA_not_recognized | [] None 
+    ∀ (W : Type) (I : Fin 4 → W → Prop),   ¬Cascade.Sufficiency.Recognizes       (Organization.Incidence.cl I         (Organization.Incidence.exImg Cascade.Observation.Filtering.Counterexamples.RA           Cascade.Observation.Filtering.Counterexamples.DAB))       Cascade.Observation.Filtering.Counterexamples.αA fun m => Cascade.Obs
+2 Cascade.Standin.firstSome_some → Cascade.Supplied.mkIn_ref_allowed | ['Cascade.Standin.firstSome f (Cascade.G.mkIn (I.refDom d) (Cascade.GV.ref d) ks).vars = some b'] None 
+    ∀ (I : Cascade.Reference.InputA) (d : ℕ) (ks : List ℕ) (β : Type) (f : Cascade.GV → Option β) (b : β)   (a : Cascade.Standin.firstSome f (Cascade.G.mkIn (I.refDom d) (Cascade.GV.ref d) ks).vars = some b),   Cascade.Supplied.Allowed I (Classical.choose ⋯)
+3 Cascade.Standin.firstSome_some → Cascade.mkIn_ref_allowed | ['Cascade.Standin.firstSome f (Cascade.G.mkIn (I.refDom d) (Cascade.GV.ref d) ks).vars = some b'] None 
+    ∀ (I : Cascade.Input) (d : ℕ) (ks : List ℕ) (β : Type) (f : Cascade.GV → Option β) (b : β)   (a : Cascade.Standin.firstSome f (Cascade.G.mkIn (I.refDom d) (Cascade.GV.ref d) ks).vars = some b),   Cascade.GV.Allowed I (Classical.choose ⋯)
+4 Cascade.G.vars_mkNot → Cascade.mkIn_ref_allowed | ['u ∈ (Cascade.G.mkIn (I.refDom d) (Cascade.GV.ref d) ks).mkNot.vars'] None 
+    ∀ (I : Cascade.Input) (u : Cascade.GV) (d : ℕ) (ks : List ℕ),   u ∈ (Cascade.G.mkIn (I.refDom d) (Cascade.GV.ref d) ks).mkNot.vars → Cascade.GV.Allowed I u
+5 Inquiry.vars_fixG → Cascade.Supplied.mkIn_ref_allowed | ['u ∈ (Inquiry.fixG σ (Cascade.G.mkIn (I.refDom d) (Cascade.GV.ref d) ks)).vars'] None 
+    ∀ (I : Cascade.Reference.InputA) (u : Cascade.GV) (d : ℕ) (ks : List ℕ) (σ : Inquiry.Fixing),   u ∈ (Inquiry.fixG σ (Cascade.G.mkIn (I.refDom d) (Cascade.GV.ref d) ks)).vars → Cascade.Supplied.Allowed I u
+6 Cascade.Representatives.joint_singleton → Cascade.Reference.AtomInterval.exists_maximal_ge | ["∀ r' ∈ [r], ∃ x ∈ Cascade.Language.Clause.family Cascade.Reference.keyBase V.lo V.up Cs, satR x r'"] None 
+    ∀ (V : Cascade.Reference.AtomInterval) (Cs : Set (Cascade.Language.Clause Cascade.Reference.keySig ℕ))   (pol : Cascade.Reference.Key → Bool) (R : Type _abstMVar.0) (r : R)   (satR : Cascade.Language.Interp Cascade.Reference.keySig ℕ → R → Prop)   (h : ∀ r' ∈ [r], ∃ x ∈ Cascade.Language.Clause.family Cascade.Reference.keyBase V.
+7 Cascade.State.Present.Accounts.maximal_is_profile → Cascade.Reference.AtomInterval.exists_maximal_ge | ['Maximal\n  (fun S =>\n    (Cascade.Support.fam (Cascade.Language.Clause.family Cascade.Reference.keyBase V.lo V.up Cs) sem S).Nonempty)\n  S'] None 
+    ∀ (V : Cascade.Reference.AtomInterval) (Cs : Set (Cascade.Language.Clause Cascade.Reference.keySig ℕ))   (pol : Cascade.Reference.Key → Bool) (R : Type) (S : Set R)   (sem : R → Cascade.Language.Interp Cascade.Reference.keySig ℕ → Prop)   (hS :     Maximal       (fun S =>         (Cascade.Support.fam (Cascade.Language.Clause.fam
+8 Cascade.Inquiry.Issues.MentionSome.exImg_mono → Cascade.Observation.Filtering.Counterexamples.exA_not_recognized | ['Cascade.Observation.Filtering.Counterexamples.DAB ⊆ Δ'] None 
+    ∀ (Δ : Set (Fin 4)),   Cascade.Observation.Filtering.Counterexamples.DAB ⊆ Δ →     ¬Cascade.Sufficiency.Recognizes (Organization.Incidence.exImg Cascade.Observation.Filtering.Counterexamples.RA Δ)         Cascade.Observation.Filtering.Counterexamples.αA fun m =>         Cascade.Observation.Filtering.Counterexamples.ObsAB m ()
+9 Cascade.Representatives.joint_singleton → Organization.Integrated.fine_cowitness | ["∀ r' ∈ [r], ∃ x ∈ Cascade.Family.restrict Organization.Integrated.Γ Organization.Integrated.FineLeak, satR x r'"] None 
+    ∀ (R : Type _abstMVar.0) (r : R) (satR : Organization.Integrated.Sit → R → Prop)   (h : ∀ r' ∈ [r], ∃ x ∈ Cascade.Family.restrict Organization.Integrated.Γ Organization.Integrated.FineLeak, satR x r'),   Organization.Integrated.CoWit (Classical.choose ⋯)
+10 Cascade.State.Present.Accounts.maximal_is_profile → Organization.Integrated.fine_cowitness | ['Maximal\n  (fun S =>\n    (Cascade.Support.fam (Cascade.Family.restrict Organization.Integrated.Γ Organization.Integrated.FineLeak) sem\n        S).Nonempty)\n  S'] None 
+    ∀ (R : Type) (S : Set R) (sem : R → Organization.Integrated.Sit → Prop)   (hS :     Maximal       (fun S =>         (Cascade.Support.fam (Cascade.Family.restrict Organization.Integrated.Γ Organization.Integrated.FineLeak) sem             S).Nonempty)       S),   Organization.Integrated.CoWit (Classical.choose ⋯)
+11 Cascade.Answer.SuppliedAsk.openCount_le → Cascade.Reference.SupplierFamily.members_isSome | ['x_0.openCount ≤ allowance'] None 
+    ∀ (x_0 : Cascade.Answer.SuppliedAsk) (allowance : ℕ),   x_0.openCount ≤ allowance → ∃ Ts, x_0.family.members x_0.input x_0.q allowance = some Ts
+12 Cascade.Reference.Placement.EffectivePlacement.adm_eff → Cascade.Support.Separation.Transfer.Examples.SupplierCongruence.body_A1 | … None 
+    ∀ (W : Cascade.World),   Cascade.Reference.AdmissibleA       (Cascade.Reference.Placement.EffectivePlacement.effA         Cascade.Support.Separation.Transfer.Examples.SupplierCongruence.A1 W)       Cascade.Support.Separation.Transfer.Examples.SupplierCongruence.I0 W →     Cascade.Reference.fsemA Cascade.Support.Separation.Transf
+13 Cascade.Reference.BearerRenaming.admissibleA_ren → Cascade.Support.Separation.Transfer.Examples.SupplierCongruence.body_A1 | … None 
+    ∀ (W : Cascade.World) (σ : Equiv.Perm ℕ),   Cascade.Reference.AdmissibleA       (Cascade.Reference.BearerRenaming.Atoms.ren σ Cascade.Support.Separation.Transfer.Examples.SupplierCongruence.A1)       (Cascade.Reference.BearerRenaming.InputA.ren σ Cascade.Support.Separation.Transfer.Examples.SupplierCongruence.I0)       (Cascade.
+14 Cascade.Answer.ofWorkOutcome_answer → Cascade.Inquiry.Closure.supplied_sound | … None 
+    ∀ (v : Cascade.Verdict) (A : Cascade.Reference.Atoms) (I : Cascade.Reference.InputA) (q : Cascade.Question)   (D : Cascade.Reference.Decider),   D.Decides A →     ∀ (b w : Option ℕ) (stage : String) (n w_1 : ℕ),       Cascade.Answer.ofWorkOutcome stage n w_1             (Cascade.Inquiry.Closure.groundRunW (Cascade.Supplied.const
+IOS pairs 2
+10 Cascade.State.Present.Accounts.maximal_is_profile → Organization.Integrated.fine_cowitness
+21 Cascade.Inquiry.DisturbingTests.DisturbingSteps.reads_length → Cascade.Organization.Occurrence.ReifiedRelations.sat_reify
+4
+~~~~
+
+### Extract of the challenge audit
+
+*Verbatim output, recorded 2026-12-25 05:40 UTC.*
+
+~~~~text
+AUD 185 rebuild=ok hyps=3 left=2 closers=[] Pclosers=[] Qalone=false contra=false oddInst=false psz=912 qsz=690
+AUD 186 rebuild=ok hyps=2 left=2 closers=[] Pclosers=[] Qalone=false contra=false oddInst=false psz=447 qsz=690
+AUD 187 rebuild=ok hyps=2 left=2 closers=[] Pclosers=[] Qalone=false contra=false oddInst=false psz=516 qsz=690
+AUD 188 rebuild=ok hyps=1 left=1 closers=[] Pclosers=[ra] Qalone=true contra=false oddInst=false psz=242 qsz=129
+AUD 189 rebuild=ok hyps=4 left=4 closers=[] Pclosers=[] Qalone=false contra=false oddInst=false psz=880 qsz=239
+AUD 190 rebuild=FAIL no fit
+AUD 191 rebuild=FAIL no fit
+AUD 192 rebuild=ok hyps=1 left=1 closers=[] Pclosers=[] Qalone=false contra=false oddInst=false psz=366 qsz=420
+AUD 193 rebuild=ok hyps=0 left=0 closers=[] Pclosers=[] Qalone=false contra=false oddInst=false psz=148 qsz=43
+AUD 194 rebuild=ok hyps=0 left=0 closers=[] Pclosers=[] Qalone=false contra=false oddInst=false psz=75 qsz=43
+AUD 195 rebuild=ok hyps=0 left=0 closers=[] Pclosers=[] Qalone=false contra=false oddInst=false psz=74 qsz=43
+AUD 196 rebuild=ok hyps=1 left=1 closers=[] Pclosers=[] Qalone=false contra=false oddInst=false psz=95 qsz=357
+AUD 197 rebuild=ok hyps=5 left=5 closers=[] Pclosers=[] Qalone=false contra=false oddInst=false psz=925 qsz=712
+AUD 198 rebuild=ok hyps=5 left=5 closers=[] Pclosers=[] Qalone=false contra=false oddInst=false psz=925 qsz=712
+AUD 199 rebuild=ok hyps=1 left=1 closers=[] Pclosers=[] Qalone=false contra=false oddInst=false psz=312 qsz=49
+AUD 200 rebuild=ok hyps=1 left=1 closers=[sag] Pclosers=[] Qalone=true contra=true oddInst=false psz=549 qsz=49
+
+real	3m19.987s
+user	2m12.265s
+sys	0m22.427s
+oos
+engine.lean
+newout
+REPORT.md
+log_scoped.txt
+Audit.log
+Audit.lean
+ATest.lean
+~~~~
+
+### What the pilot kept
+
+*Verbatim output, recorded 2026-12-25 05:50 UTC.*
+
+~~~~text
+B/REPORT.md:28:Run 1 (all developments, direct pass stopped at 40,000 tries, about 10% of consumers): 25,936 composed in 36 s; 16,026 specialisations, 1,567 exact duplicates, 1,026 instances of existing theorems, 140 subsumed, 63 assumption-trivial, 7,114 kept. Its unfold/norm "new pair" figures are NOT reliable: the direct pass was capped, so they include pairs direct matching would have found.
+<class 'dict'> 4
+["k", 6]
+            (Form.Pres.rename Organization.Redescription.WithoutSection.ρ Organization.Redescription.WithoutSection.ι
+              G)).leaves →
+    10 ≤ a
+```
+
+### 10. Cascade.Inquiry.DisturbingTests.DisturbingSteps.current_eq_eff → Cascade.Answer.Coverage.Fallback.which_account_directed
+Developments Inquiry → Answer. My guess: minor corollary: an existing lemma specialised to adaptive plans.
+```
+∀ (r : Cascade.Answer.WhichRoute) (E : Type _abstMVar.0)
+  (T : E → Cascade.Answer.Setting.Account.which.Class → Cascade.Answer.Setting.Account.which.Class)
+  (Y : Type _abstMVar.1) (es : List (E × Y)) (x₀ : Cascade.Answer.Setting.Account.which.Class)
+  (q : Cascade.Answer.WhichAsk) (r_1 : E → Cascade.Answer.Setting.Account.which.Class → Y),
+  (x₀, Cascade.Answer.Setting.Account.which.classify q) ∈
+      Cascade.Inquiry.DisturbingTests.DisturbingSteps.run r_1 T es
+        Cascade.Inquiry.DisturbingTests.DisturbingSteps.diag →
+    (Cascade.Answer.Setting.Account.which.claim
+            (Cascade.Inquiry.DisturbingTests.AdaptivePlans.after T (List.map Prod.fst es) x₀)).route? =
+        some r →
+      r.info.fallback = false
+```
+
+Guess: 7 of 10 trivial, 3 minor corollaries, none I would call new mathematics. Over 200, 168 are cross-development, 107 put a corpus def into a data argument, only 2 came from the two-step construction pass.
+
+## Not verified / failures
+- Unfold and Mathlib-bridge transports have no positive control; their near-zero yield may partly be a bug.
+- Emitted statements were not re-elaborated from text (they contain ⋯ and _abstMVar universe names); checking was in-process.
+- Out-of-scope consumers only partly visited; bridge and construction passes time-capped.
+- Example/Witness exclusion is by name only; example constants still appear.
+- q "UNVERIFIED" rows are static; q leftovers are uninstantiated premise lists; its static part uses run 1's rules.json.
+- engine.lean's own `run` driver was edited after run 1 and re-elaborated but not re-executed.
+
+## What generalises
+- Retrieve statically, use Lean to verify and to state leftovers: static retrieval out-recalls the DiscrTree here.
+- The per-declaration query is more useful than a global list; global top ranks are generic lemmas instantiated at particular constants.
+- Drop data-only fills; cap per premise head; do not iterate without an outside filter.
+- Likely next gains: relax the discriminating-constant rule (up to 15% of ground truth), treat =/↔ lemmas as rewrites (17%).
+
+## Files and reproduction
+engine.lean; driver.lean.in + build_driver.py → scoped.lean; run.py; qdb.py; q; static_index.py; candidates.json (frozen first list: run 1, direct only, 300); scoped.json (200); data/iterated.json, data/pairs.tsv, data/recall_*.json, data/static_recall.json; progress.log.
+`ENG_DRIVER=scoped ENG_GT=600 python3 run.py 2400 && python3 qdb.py && python3 -I static_index.py`
+C/round2/R2.lean:0
+C/lean/All2.lean:0
+R2 0 0
+All2 0 0
+41:theorem predict {Γ : Set M} {f : M → M} {n : ℕ} {obs : E → M → O} {q : M → A}
+42-    (hs : ∀ e, ∃ e', ∀ m, obs e (f m) = obs e' m)
+43-    (σ : Tree E O) (h : Resolves ((· n) '' histories Γ (fun m => {f m}) n) ((Model.mk obs fun _ m => m).run σ) q) :
+44-    Resolves (histories Γ (fun m => {f m}) n) (fun h => view obs (h 0)) fun h => q (h n) :=
+45-  rank129 (track_of_shift hs) σ h
+46-
+47-/-- non-vacuity on a non-degenerate case: two bits that swap, one test for each, question: the first bit -/
+48-theorem witness : (∀ e : Bool, ∃ e' : Bool, ∀ m : Bool × Bool,
+--
+61:theorem same_test_now_fails : ¬ Resolves (Set.univ : Set (Bool × Bool)) (obs2 true) fun m => m.swap.1 :=
+62-  fun h => absurd (h (true, true) trivial (true, false) trivial rfl) (by decide)
+63-
+64-/-- the leftover cannot be dropped: a hidden bit replaces the visible one -/
+65:theorem needs_track : ¬ ∀ (Γ : Set (Bool × Bool)) (next : Bool × Bool → Set (Bool × Bool)) (obs : Unit → Bool × Bool → Bool)
+66-    (q : Bool × Bool → Bool), Resolves ((· 1) '' histories Γ next 1) (view obs) q →
+67-    Resolves (histories Γ next 1) (fun h => view obs (h 0)) fun h => q (h 1) := by
+68-  intro H
+69-  have h := H Set.univ (fun m => {m.swap}) (fun _ m => m.1) (·.1) (fun m _ m' _ e => show m.1 = m'.1 from congrFun e ())
+70-  have mem (m : Bool × Bool) : (fun i : ℕ => if i = 0 then m else m.swap) ∈
+71-      histories Set.univ (fun m => {m.swap}) 1 :=
+72-    ⟨trivial, fun i hi => by obtain rfl : i = 0 := by omega
+--
+82:theorem leftover_iff_empty [Nonempty P] [Nontrivial D] (Ω : Set (Op P D)) :
+83-    (∀ o ∈ Ω, ∀ s s' : State P D, inForce s = inForce s' → inForce (act s o) = inForce (act s' o)) ↔ Ω = ∅ := by
+84-  refine ⟨fun h => Set.eq_empty_of_forall_notMem fun o ho => ?_, by rintro rfl; simp⟩
+85-  cases o with
+86-  | withdraw d =>
+87-    obtain ⟨p⟩ := ‹Nonempty P›
+88-    obtain ⟨d', hd⟩ := exists_ne d
+89-    have := h _ ho [⟨p, d, true⟩] [⟨p, d', true⟩] (by simp [inForce])
+~~~~
+
+### Out-of-sample data as read
+
+*Verbatim output, recorded 2026-12-25 05:50 UTC.*
+
+~~~~text
+k int 6
+new_theorems int 138
+picks list 20
+rows list 121
+{"cocited": true, "concl": "(Cascade.Organization.Supplier.Modes.inMode O E').atoms.holds k' b", "d": "Cascade.Organization.Supplier.Modes.holds_inMode", "dir": "fwd", "nleft": 5, "other": "Cascade.Organization.Supplier.Readings.holds_of_entails", "other_new": true, "premise": "A.holds k b", "used_feed": true}
+{"cocited": true, "concl": "Cascade.Reference.semanticAnswerOver\n    (Cascade.Reference.SupplierFamily.listed x_0\n        (Cascade.Organization.Supplier.UnknownOrganization.tables x_0 I q)).denote\n    I q =\n  Cascade.Reference.s", "d": "Cascade.Organization.Supplier.UnknownOrganization.possibleAnsOver_tables", "dir": "fwd", "nleft": 0, "other": "Cascade.Reference.semanticAnswerOver_congr", "other_new": false, "premise": "\u2200 (a : Cascade.Ans), Cascade.Reference.PossibleAnsOver \ud835\udc9
+{"cocited": false, "concl": "Cascade.Withdrawal.Cuts.TwoNode.glue side\n    (fun k =>\n      Cascade.Inquiry.ChangeVersusRevision.revise Cascade.Inquiry.ChangeVersusRevision.Examples.Spread.onlyZero\n        Cascade.Inquiry.ChangeVe", "d": "Cascade.Inquiry.ChangeVersusRevision.Examples.Spread.identifies", "dir": "fwd", "nleft": 1, "other": "Cascade.Withdrawal.Cuts.TwoNode.glue_right", "other_new": false, "premise": "\u2200 (k : K), side k = Cascade.Withdrawal.Cuts.TwoNode.Side.S \u2192 xL k = xR
+~~~~
+
+### Existing sweep instrument: candidates
+
+*Verbatim output, recorded 2026-12-25 02:55 UTC.*
+
+~~~~text
+{
+  "run": "f6b2381d862d8e5c",
+  "at": "2026-12-24T18:09:26Z",
+  "inputs": {
+    "build": "1.0.1+lean4.36.0",
+    "build_id": "1.0.1+lean4.36.0-1657eb89fad5eb75",
+    "population": "current",
+    "facts": "969cb27d12a5bceb78835a45436b3443f6d7f894b0e602fe5d446426a3d94fe5",
+    "corpus_revision": "4c9f4293f5ad08dd6acc15e03eae074e841d3122",
+    "structure": "4897b3c50928e9872446e740adb10d5d49f4e78d71a1d5f33e663964fcbea466",
+    "corpus_declarations": 24302,
+    "code": "d78c3c356e5e2f26",
+    "questions": "398f178572ba482e",
+    "question_count": 61
+  },
+  "edition": {
+    "state": "served",
+    "edition": "corpus--1.0.1+lean4.36.0-1657eb89fad5eb75--55b2e021dd43",
+    "revision": "2867dcacc88687057a84e5d46fde21f67806ae72",
+    "foundation_build": "1.0.1+lean4.36.0-1657eb89fad5eb75",
+    "generated_at": "2026-12-24T21:12:37Z",
+    "current": true
+  },
+  "kind": null,
+  "total": 200,
+  "offset": 0,
+  "results": [
+    {
+      "kind": "limit_on_hypothesis",
+      "fingerprint": "d28be350f64e29e5b0ed",
+      "score": 14.7,
+      "members": [
+        {
+          "name": "Cascade.Ground.chain_sound_nil",
+          "corpus": "research",
+          "module": "CascadeMemory.Ground.LastAccumulator",
+          "type": "¬∀ (o : Bool) (w : Cascade.GV → ℕ) (gs : List Cascade.G) (i : ℕ) (prev : Cascade.G),\n    (∀ c ∈ Cascade.Chain.chain o i prev gs, Cascade.G.eval w c = Bool.true) →\n      (w (Cascade.GV.aux (i + gs.length - 1)) != 0) =\n        Cascade.Chain.accB o (Cascade.G.eval w prev) (List.map (fun x => Cascade.G.eval w x) gs)"
+        },
+        {
+          "name": "Cascade.Chain.chain_sound",
+          "corpus": "adopted:1.0.1+lean4.36.0-1657eb89fad5eb75",
+          "module": "Cascade.Chain",
+          "type": "∀ (o : Bool) (w : Cascade.GV → ℕ) (gs : List Cascade.G) (i : ℕ) (prev : Cascade.G),\n  gs ≠ [] →\n    (∀ c ∈ Cascade.Chain.chain o i prev gs, Cascade.G.eval w c = Bool.true) →\n      (w (Cascade.GV.aux (i + gs.length - 1)) != 0) =\n        Cascade.Chain.accB o (Cascade.G.eval w prev) (List.map (fun x => Cascade.G.eval w x) gs)"
+        }
+      ],
+      "detail": {
+        "limit": "Cascade.Ground.chain_sound_nil",
+        "theorem": "Cascade.Chain.chain_sound",
+        "hypotheses_of_theorem": [
+          5
+        ]
+      }
+    },
+    {
+      "kind": "duplicate",
+      "fingerprint": "bece79a123d6355e9096",
+      "score": 14.62,
+      "members": [
+        {
+          "name": "Form.Joint.JInput.jholdsS_congr_insts",
+          "corpus": "adopted:1.0.1+lean4.36.0-1657eb89fad5eb75",
+          "module": "Form.Adequacy",
+          "type": "∀ (J : Form.Joint.JInput) (s : Form.Joint.JSit) {σ σ' : String → List ℕ → Prop} (φ : Form.Joint.JF),\n  (∀ p ∈ Form.Joint.JInput.instsF s.ref φ, σ p.1 p.2 ↔ σ' p.1 p.2) → (J.jholdsS s σ φ ↔ J.jholdsS s σ' φ)"
+        },
+        {
+          "name": "Form.Joint.JInput.jholdsS_local",
+          "corpus": "adopted:1.0.1+lean4.36.0-1657eb89fad5eb75",
+          "module": "Form.JointSlots",
+          "type": "∀ (J : Form.Joint.JInput) (s : Form.Joint.JSit) {σ σ' : String → List ℕ → Prop} (φ : Form.Joint.JF),\n  (∀ p ∈ Form.Joint.JInput.instsF s.ref φ, σ p.1 p.2 ↔ σ' p.1 p.2) → (J.jholdsS s σ φ ↔ J.jholdsS s σ' φ)"
+        }
+      ],
+      "detail": {
+        "statement_key": "0911f41c91093546"
+      }
+    },
+    {
+      "kind": "generalization",
+      "fingerprint": "95535dda7277691d9fc7",
+      "score": 14.58,
+      "members": [
+        {
+          "name": "Cascade.Alternatives.runF_verdict",
+          "corpus": "research",
+          "module": "CascadeMemory.Alternatives.SharedAllowance",
+          "type": "∀ {I : Cascade.Input} {Os : List Cascade.Org} {k : ℕ} {q : Cascade.Question} {budget : Option ℕ} {v : Cascade.Verdict},\n  Cascade.Alternatives.runF I Os k q budget = Cascade.Outcome.verdict v →\n    v = Cascade.Alternatives.semanticAnswerF I Os q"
+        },
+        {
+          "name": "Cascade.Alternatives.runF_sound",
+          "corpus": "adopted:1.0.1+lean4.36.0-1657eb89fad5eb75",
+          "module": "Cascade.Alternatives",
+          "type": "∀ (I : Cascade.Input) (Os : List Cascade.Org) (k : ℕ) (q : Cascade.Question) (budget : Option ℕ),\n  ((Cascade.Alternatives.blobsIn I q).all fun x => Decidable.decide (x < k)) = Bool.true →\n    (Os.all fun O => Decidable.decide (k ≤ O.n)) = Bool.true →\n      (∀ O ∈ Os,\n          (Cascade.Alternatives.withOrg I O).checkWF = Bool.true ∧\n            (Cascade.Alternatives.withOrg I O).checkQ q = Bool.true) →\n        ∀ {v : Cascade.Verdict},\n          Cascade.Alternatives.runF I Os k q budget = Cascade.Outcome.verdict v →\n            v = Cascade.Alternatives.semanticAnswerF I Os q"
+        }
+      ],
+      "detail": {
+        "general": "Cascade.Alternatives.runF_verdict",
+        "specific": "Cascade.Alternatives.runF_sound",
+        "binding": {
+          "0": "x0",
+          "1": "x1",
+          "2": "x2",
+          "3": "x3",
+          "4": "x4",
+          "5": "x8",
+          "6": "x9"
+        },
+        "extra_binders_of_specific": [
+          5,
+          6,
+          7
+        ]
+      }
+    }
+  ],
+  "note": "Structural leads from a deterministic sweep of the one current population: the adopted build's own statements and the research corpus's (corpus research), and the corpus's open statements. A lead is something to read, never a finding: matching is syntactic on elaborated statements (modulo binder names and instances), nothing is unfolded, and an equivalence or generalization is a hypothesis until a person reads both statements."
+}
+~~~~
+
+### Existing sweep instrument: candidates
+
+*Verbatim output, recorded 2026-12-25 02:56 UTC.*
+
+~~~~text
+{
+  "run": "f6b2381d862d8e5c",
+  "at": "2026-12-24T18:09:26Z",
+  "inputs": {
+    "build": "1.0.1+lean4.36.0",
+    "build_id": "1.0.1+lean4.36.0-1657eb89fad5eb75",
+    "population": "current",
+    "facts": "969cb27d12a5bceb78835a45436b3443f6d7f894b0e602fe5d446426a3d94fe5",
+    "corpus_revision": "4c9f4293f5ad08dd6acc15e03eae074e841d3122",
+    "structure": "4897b3c50928e9872446e740adb10d5d49f4e78d71a1d5f33e663964fcbea466",
+    "corpus_declarations": 24302,
+    "code": "d78c3c356e5e2f26",
+    "questions": "398f178572ba482e",
+    "question_count": 61
+  },
+  "edition": {
+    "state": "served",
+    "edition": "corpus--1.0.1+lean4.36.0-1657eb89fad5eb75--55b2e021dd43",
+    "revision": "2867dcacc88687057a84e5d46fde21f67806ae72",
+    "foundation_build": "1.0.1+lean4.36.0-1657eb89fad5eb75",
+    "generated_at": "2026-12-24T21:12:37Z",
+    "current": true
+  },
+  "kind": "answers_question",
+  "total": 0,
+  "offset": 0,
+  "results": [],
+  "note": "Structural leads from a deterministic sweep of the one current population: the adopted build's own statements and the research corpus's (corpus research), and the corpus's open statements. A lead is something to read, never a finding: matching is syntactic on elaborated statements (modulo binder names and instances), nothing is unfolded, and an equivalence or generalization is a hypothesis until a person reads both statements."
+}
+~~~~
+
+### Working out which files to withhold
+
+*Verbatim command, recorded 2026-12-25 09:07 UTC.*
+
+~~~~bash
+cd /home/claude/w2; cat > withhold.py <<'E'
+import re,sys,pathlib,json
+R=pathlib.Path(sys.argv[1]); seeds=sys.argv[2:]
+M={'.'.join(p.relative_to(R).with_suffix('').parts):p for p in (R/'CascadeMemory').rglob('*.lean')}
+imp={m:set(re.findall(r'^(?:public )?import ([\w.]+)',p.read_text(),re.M)) for m,p in M.items()}
+out={m for m in M if any(re.fullmatch('CascadeMemory.'+s,m) for s in seeds)}
+while True:
+    n={m for m in M if m not in out and imp[m]&out}
+    if not n: break
+    out|=n
+print(json.dumps(sorted(out),indent=0))
+E
+S='Organization.Supplier.Modes Organization.Supplier.ModesNotFromAtoms State.Present.OrganizationModes State.Present.ChangeTold State.Present.Routes State.Present.UnrecordedBearers Organization.Occupancy.LosingLinks'
+python3 withhold.py corpus $S > wS.json; python3 withhold.py corpus $S Organization.Supplier.Realization Organization.Supplier.Readings Organization.Supplier.Splicing Organization.Supplier.UnknownOrganization Inquiry.ChangeVersusRevision.ConservedOrganization > wC.json
+cat wS.json; echo; cat wC.json
+grep -rlE 'Supplier\.(Modes|Readings|Realization)|exists_org_modes|inMode\b|OrganizationModes' corpus --include=* 2>/dev/null | grep -v '\.git/' | head -30
+~~~~
+
+### The withheld files
+
+*Verbatim output, recorded 2026-12-25 09:07 UTC.*
+
+~~~~text
+[
+"CascadeMemory.Inquiry.ChangeVersusRevision.ConservedOrganization",
+"CascadeMemory.Organization.Occupancy.LosingLinks",
+"CascadeMemory.Organization.Supplier.Modes",
+"CascadeMemory.Organization.Supplier.ModesNotFromAtoms",
+"CascadeMemory.State.Present.ChangeTold",
+"CascadeMemory.State.Present.OrganizationModes",
+"CascadeMemory.State.Present.Routes",
+"CascadeMemory.State.Present.UnrecordedBearers"
+]
+
+[
+"CascadeMemory.Inquiry.ChangeVersusRevision.ConservedOrganization",
+"CascadeMemory.Organization.Occupancy.LosingLinks",
+"CascadeMemory.Organization.Supplier.Modes",
+"CascadeMemory.Organization.Supplier.ModesNotFromAtoms",
+"CascadeMemory.Organization.Supplier.Readings",
+"CascadeMemory.Organization.Supplier.Realization",
+"CascadeMemory.Organization.Supplier.Splicing",
+"CascadeMemory.Organization.Supplier.UnknownOrganization",
+"CascadeMemory.State.Present.ChangeTold",
+"CascadeMemory.State.Present.OrganizationModes",
+"CascadeMemory.State.Present.Routes",
+"CascadeMemory.State.Present.UnrecordedBearers"
+]
+corpus/CascadeMemory/Organization/Supplier/UnknownOrganization.lean
+corpus/CascadeMemory/Organization/Supplier/Readings.lean
+corpus/CascadeMemory/Organization/Supplier/Splicing.lean
+corpus/CascadeMemory/Organization/Supplier/Realization.lean
+corpus/CascadeMemory/Organization/Supplier/ModesNotFromAtoms.lean
+corpus/CascadeMemory/Organization/Supplier/Modes.lean
+corpus/CascadeMemory/Organization/Occupancy/LosingLinks.lean
+corpus/CascadeMemory/State/Present/OrganizationModes.lean
+corpus/CascadeMemory/State/Present/UnrecordedBearers.lean
+~~~~
+
+### Preparing the blind corpora
+
+*Verbatim command, recorded 2026-12-25 09:07 UTC.*
+
+~~~~bash
+cd /home/claude/w2; for a in S C; do rsync -a --exclude .git corpus/ corpus_$a/ 2>/dev/null || (cp -r corpus corpus_$a && rm -rf corpus_$a/.git); python3 -c "
+import json,os
+for m in json.load(open('w$a.json')): os.remove('corpus_$a/'+m.replace('.','/')+'.lean')"; done
+ls corpus_S/CascadeMemory/Organization/Supplier corpus_C/CascadeMemory/Organization/Supplier; ls -a corpus_S | grep git; grep -rlE 'exists_org_modes|inMode\b' corpus_S | head; grep -rlE 'exists_org_agree|Organizational\b' corpus_C | head
+sed -e 's/((?:CascadeMemory|Research)\\.\[\\w.\]+)/&/' /home/claude/w/shared/run.py > run.py
+python3 - <<'E'
+s=open('run.py').read()
+s=s.replace(r"(CascadeMemory[\w.]+)", r"((?:CascadeMemory|Research)\.[\w.]+)").replace("'-o', str(o) + '.tmp', str(src(r))]","'-o', f'{o}.{os.getpid()}', str(src(r))]").replace("os.rename(str(o) + '.tmp', o)","os.rename(f'{o}.{os.getpid()}', o)").replace("done = {m for m in need if ole(m).exists()}","done = {m for m in need if ole(m).exists() and ole(m).stat().st_mtime > src(m).stat().st_mtime}")
+open('run.py','w').write(s)
+E
+sha256sum run.py
+cat > ENV.md <<'E'
+# Working environment (disposable, read-only towards production)
+- You work through the live Cascade Lab. Load its tools with ToolSearch: "select:mcp__Cascade_Lab__python_script,mcp__Cascade_Lab__file_write,mcp__Cascade_Lab__file_edit,mcp__Cascade_Lab__file_read,mcp__Cascade_Lab__file_list".
+  Your instructions give the workspace string (with its key): pass it exactly. Put ALL your files under Research/<your folder>/.
+  Only .py, .lean, .json data there (prose files are refused); keep notes in your local folder /home/claude/w2/<your folder>.
+- FIRST STEP, once: if Research/run.py is absent in your workspace, write it there with the exact content of /home/claude/w2/run.py.
+- LEAN: `python_script(workspace, "Research/run.py", args=["Research/X/File.lean"], timeout=440)`. It compiles and caches the corpus
+  modules your file imports (first time slow: repeat the call until "imports ready"), then elaborates your file in seconds.
+  A file may import your other files as `import Research.X.File` (folder names must be valid Lean identifiers).
+  Do not use lean_check (slow, very long output). Do not rebuild Mathlib or anything locally.
+- WHOLE CORPUS AS DATA (python_script only, read-only, /lab/corpus/current/, edition f0d00339, all 2,312 files):
+  facts/facts.jsonl (34,808 declarations: name, kind, module, file, line, tier, binders, roles, refs.statement, refs.proof (compiled references,
+  Cascade-owned), outside, specializes, witness_for, sig ...; for definitions see `value`/`parts`), population/structure.jsonl (elaborated type
+  trees `stree`, value_refs), facts/headers.json (each file's opening comment), views/, index/families*.json (equal/proved-equivalent
+  families), leads/. Foundation references: /lab/directory/refs/references.jsonl. Python has networkx and numpy (12 cores, be modest: ≤4 processes).
+  Scripts must print little (only the END of long output is shown): write results to Research/<X>/*.json and print summaries.
+- Source for reading/grep: /home/claude/w2/corpus (research corpus CascadeMemory/, revision cf2728b3) and /home/claude/w/casc/NATIVE/LEAN (adopted
+  foundation: Cascade, Organization, Form, Inquiry). Blind arms use the copy named in their instructions instead.
+- Never publish, commit, push, open commissions, or use any other write tool. No GitHub, no Actions. Never touch other workspaces.
+- Quote exact declaration names. Separate what Lean/graph computation established from what you argue. Report failures too.
+E
+~~~~

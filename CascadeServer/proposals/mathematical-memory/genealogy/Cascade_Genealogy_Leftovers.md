@@ -26287,3 +26287,1112 @@ open Research.Stress Research.Stress.Bearer
 - `critic/RunT.lean`, `critic/RunU.lean` and the larger second-study outputs, which stayed in Laboratory workspaces.
 - ChatGPT's own investigations, known here only through Will's second commission.
 - No early philosophical exchange took place in this conversation beyond the three commissions copied in these notebooks.
+
+
+---
+
+# Supplement to the verbatim record of the composition investigations of 24 and 25 December 2026
+
+Same source and revisions as the entry of that name above. Appended 26 December 2026 after a check for omissions.
+
+## W6 · Every shell command run by the lead investigator, in order
+
+### 89 commands
+
+*Verbatim, with keys and session identifiers removed. The investigators’ own commands are not in the transcript.*
+
+~~~~bash
+# [2026-12-25 02:53 UTC] Check local resources and tools
+pwd; nproc; free -g | head -2; df -h / | tail -1; which lean lake elan git gh; gh auth status 2>&1 | head -5; ls /mnt/user-data/uploads
+
+# [2026-12-25 02:53 UTC] Test access to the public repositories, Lean and Mathlib cache
+cd /home/claude
+for u in https://github.com/WillWhittakerDHP/Cascade https://github.com/WillWhittakerDHP/Cascade-Development-Environment; do echo "== $u"; GIT_TERMINAL_PROMPT=0 timeout 60 git ls-remote $u 2>&1 | head -40; done
+for u in https://github.com/leanprover/lean4/releases/download/v4.36.0/lean-4.36.0-linux.tar.zst https://releases.lean-lang.org/ https://mathlib4.lean-cache.cloud/ https://lakecache.blob.core.windows.net/mathlib4/ https://pypi.org/simple/lean-explore/ https://reservoir.lean-lang.org/; do echo "$u $(curl -sIL -o /dev/null -w '%{http_code}' --max-time 20 $u)"; done; cat ~/.ccr/README.md | head -60
+
+# [2026-12-25 02:55 UTC] Clone both repositories at the pre-B075 pin and survey imports
+mkdir -p /home/claude/w && cd /home/claude/w
+git clone -q --single-branch --branch main --no-tags https://github.com/WillWhittakerDHP/Cascade-Development-Environment cde 2>&1 | tail -2
+git clone -q --single-branch --branch main --no-tags https://github.com/WillWhittakerDHP/Cascade casc 2>&1 | tail -2
+cd cde && git log --format='%h %cI %s' -8 && git checkout -q 2867dcacc88687057a84e5d46fde21f67806ae72 && git log -1 --format='%h %cI %s'
+ls; ls CascadeMemory | head -80; find CascadeMemory -name '*.lean' | wc -l; ls CascadeMemory/Inquiry CascadeMemory/Organization CascadeMemory/State
+cd ../casc; git log -1 --format='%h %cI'; ls; cat lakefile* lean-toolchain lake-manifest.json | head -60; find . -name '*.lean' | wc -l
+cd ..; grep -rhoE '^(public )?import Mathlib[A-Za-z0-9_.]*' casc cde/CascadeMemory | sort | uniq -c | sort -rn | head -40
+
+# [2026-12-25 02:56 UTC] Inspect the pinned build configuration and fetch Lean 4.36.0
+cd /home/claude/w
+ls cde/CascadeRuntime cde/CascadeRuntime/* | head -60; find cde/CascadeRuntime casc -name 'lakefile*' -o -name 'lean-toolchain' -o -name 'lake-manifest.json' | head; 
+f=$(find cde casc -name lake-manifest.json | head -1); [ -n "$f" ] && cat $f | head -90
+(curl -sL -o lean.tar.zst https://github.com/leanprover/lean4/releases/download/v4.36.0/lean-4.36.0-linux.tar.zst && which zstd && mkdir -p lean && tar --zstd -xf lean.tar.zst -C lean --strip-components 1 && lean/bin/lean --version)
+
+# [2026-12-25 02:56 UTC] Read the runtime's instructions and lock
+cd /home/claude/w; cat cde/CascadeRuntime/START_HERE.md | head -80; head -c 3500 cde/CascadeRuntime/RUNTIME_LOCK.json; ls -la lean.tar.zst; which zstd; python3 --version; cat casc/NATIVE/LEAN/lakefile.toml | head -60; python3 - <<'E'
+import json,re
+m=json.load(open('casc/NATIVE/LEAN/lake-manifest.json'))
+for p in m['packages']: print(p['name'],p.get('rev'),p.get('inputRev'))
+E
+
+# [2026-12-25 02:56 UTC] Read the fetch and provisioning scripts
+cd /home/claude/w/cde; cat scripts/fetch-runtime.sh | head -70; sed -n 1,60p scripts/provision-session.sh; python3 -m json.tool VERSIONS.json | head -80; pip list 2>/dev/null | grep -i zstandard
+
+# [2026-12-25 02:56 UTC] Provision the pinned foundation with full Mathlib in the background
+cd /home/claude/w/cde; mkdir -p /home/claude/ch; rm -f ../lean.tar.zst
+(CASCADE_HOME=/home/claude/ch timeout 3000 scripts/provision-session.sh --full --no-directory > /home/claude/w/prov.log 2>&1; echo "exit $?" >> /home/claude/w/prov.log) &
+sleep 270; tail -5 /home/claude/w/prov.log; du -sh /home/claude/ch
+
+# [2026-12-25 02:56 UTC] Map the existing instrument sources
+cd /home/claude/w/cde; ls scripts CascadeLab CascadeLab/* CascadeServer CascadeMemory/consolidation| head -190; grep -rln "sweep" --include=*.py . | head -20
+
+# [2026-12-25 03:01 UTC] Locate the build and measure the corpus closure
+cd /home/claude/w; L=$(find /home/claude/ch -type d -name LEAN | head -1); echo $L; find /home/claude/ch -name lean -type f -path '*bin*' | head; rm -rf lean
+cat > build.py <<'E'
+import re,sys,os,subprocess,time,threading,pathlib,heapq,json
+SRC=pathlib.Path('/home/claude/w/cde'); OUT=pathlib.Path('/home/claude/w/out'); 
+import collections
+mods={}
+for p in (SRC/'CascadeMemory').rglob('*.lean'):
+    if 'consolidation' in p.parts: continue
+    mods['.'.join(p.relative_to(SRC).with_suffix('').parts)]=p
+imp={}
+for m,p in mods.items():
+    t=p.read_text()
+    imp[m]=[x for x in re.findall(r'^(?:public )?(?:meta )?import (?:all )?([\w.\u00ab\u00bb]+)',t,re.M)]
+def closure(roots):
+    s=set();st=list(roots)
+    while st:
+        m=st.pop()
+        if m in s: continue
+        s.add(m); st+= [i for i in imp[m] if i in mods]
+    return s
+if __name__=='__main__':
+    pats=sys.argv[1:]
+    roots=[m for m in mods if any(re.match(p,m) for p in pats)]
+    C=closure(roots)
+    print('roots',len(roots),'closure',len(C), 'wholeMathlib',sum('Mathlib' in imp[m] for m in C),flush=True)
+    if os.environ.get('DRY'): sys.exit()
+    env=dict(os.environ); LP=env['CLP']; env['LEAN_PATH']=str(OUT)+':'+LP; lean=env['CLEAN']
+    done=set(m for m in C if (OUT/(m.replace('.','/')+'.olean')).exists()); fail={}; run=set(); lock=threading.Condition()
+    users=collections.defaultdict(set)
+    for m in C:
+        for i in imp[m]:
+            if i in C: users[i].add(m)
+    t0=time.time(); times={}
+    def depth(m,memo={}):
+        if m in memo: return memo[m]
+        memo[m]=1+max([depth(u) for u in users[m]],default=0); return memo[m]
+    order=sorted(C-done,key=lambda m:-depth(m))
+    def worker():
+        while True:
+            with lock:
+                while True:
+                    todo=[m for m in order if m not in done and m not in fail and m not in run]
+                    if not todo: return
+                    bad=[m for m in todo if any(i in fail for i in imp[m])]
+                    for m in bad: fail[m]='dep'
+                    r=next((m for m in todo if m not in fail and all(i not in C or i in done for i in imp[m])),None)
+                    if r: run.add(r); break
+                    lock.wait(5)
+            o=OUT/(r.replace('.','/')); o.parent.mkdir(parents=True,exist_ok=True)
+            t=time.time()
+            q=subprocess.run([lean,'-R',str(SRC),'-o',str(o)+'.olean.tmp','-i',str(o)+'.ilean',str(mods[r])],env=env,cwd=SRC,capture_output=True,text=True)
+            with lock:
+                run.discard(r); times[r]=time.time()-t
+                if q.returncode==0: os.rename(str(o)+'.olean.tmp',str(o)+'.olean'); done.add(r)
+                else: fail[r]=(q.stdout+q.stderr)[-600:]
+                if (len(done)+len(fail))%25==0: print(len(done),len(fail),int(time.time()-t0),flush=True)
+                lock.notify_all()
+    ts=[threading.Thread(target=worker) for _ in range(int(env.get('J','2')))]
+    [t.start() for t in ts];[t.join() for t in ts]
+    print('DONE',len(done),'fail',len(fail),'secs',int(time.time()-t0))
+    json.dump({'fail':fail,'times':times},open('/home/claude/w/build-%d.json'%int(t0),'w'),indent=0)
+    for k,v in list(fail.items())[:8]: print(k,v)
+E
+python3 - <<'E'
+E
+DRY=1 python3 build.py 'CascadeMemory\.(Inquiry|Organization|State)\.'
+DRY=1 python3 build.py 'CascadeMemory\.'
+DRY=1 python3 build.py 'CascadeMemory\.(Inquiry|Organization|State|Observation|Records|Relational|Matching|Dynamics|ChoiceSystem|Sufficiency|Withdrawal|Settling)\.'
+
+# [2026-12-25 03:01 UTC] Start compiling the corpus closure in the background
+cd /home/claude/w; L=/home/claude/ch/lab-work/foundations/1.0.1-385de38018e0bcf0/NATIVE/LEAN
+CLP=$L/.lake/build/lib/lean; for d in $L/.lake/packages/*/.lake/build/lib/lean; do CLP=$CLP:$d; done
+cat > env.sh <<E
+export CLP="$CLP"
+export CLEAN=/home/claude/ch/runtime-home/toolchains/lean-4.36.0-linux/bin/lean
+export LEAN_PATH=/home/claude/w/out:$CLP
+E
+. ./env.sh; ls $L/.lake/packages; echo 'import Mathlib
+#check Nat' > t.lean; time $CLEAN t.lean
+nohup sh -c ". ./env.sh; J=2 python3 build.py 'CascadeMemory\.(Inquiry|Organization|State)\.'; J=2 python3 build.py 'CascadeMemory\.(Observation|Records|Relational|Matching|Dynamics|ChoiceSystem|Sufficiency|Withdrawal|Settling)\.'; J=2 python3 build.py 'CascadeMemory\.'" > build.log 2>&1 &
+sleep 150; cat /home/claude/w/build.log
+
+# [2026-12-25 03:01 UTC] Read the existing sweep's design
+cd /home/claude/w/cde/CascadeServer/gateway/cascade_gateway; wc -l sweep.py facts.py leads.py pointofuse.py candidates.py structure.py population.py; sed -n 1,110p sweep.py; ls ../../sandbox ../../config; wc -l ../../../CascadeMemory/consolidation/*.{py,lean}
+
+# [2026-12-25 03:05 UTC] Set up shared notes and a serialized Lean runner
+cd /home/claude/w; cat build.log; uptime; free -m | head -2
+mkdir -p shared A B C D1 D2 E
+cat > shared/lr <<'E'
+#!/bin/bash
+# lr FILE.lean [timeout_s] : elaborate one Lean file against the pinned corpus. One at a time machine-wide (waits its turn).
+. /home/claude/w/env.sh
+exec flock /home/claude/w/.leanlock timeout "${2:-240}" "$CLEAN" -R "$(dirname "$(realpath "$1")")" "$1"
+E
+chmod +x shared/lr
+cat > shared/ENV.md <<'E'
+# Local disposable environment
+- Corpus source, read-only for you: /home/claude/w/cde/CascadeMemory (research corpus, 2,292 Lean files) and
+  /home/claude/w/casc/NATIVE/LEAN (adopted foundation: Cascade, Organization, Form, Inquiry...). Pinned: 2867dcac, 24 Dec 2026.
+  The whole of the pinned Mathlib is compiled. Lean 4.36.0.
+- `/home/claude/w/shared/lr FILE.lean [timeout]` elaborates a file (e.g. `import CascadeMemory.Inquiry.Wanted`). Lean
+  metaprogramming (`run_cmd`, `#eval`, MetaM, environment traversal) is available. It takes a machine-wide lock: ONE Lean at a time,
+  so expect to wait, batch your work into few files, and never call lean directly. Import what you need, not all of Mathlib, when you can.
+- The corpus is compiling in the background (log /home/claude/w/build.log; oleans in /home/claude/w/out). If an import is
+  missing, `ls` its .olean there; Inquiry, Organization and State come first. Do not start builds or edit cde, casc, out.
+- Write only in your own directory under /home/claude/w. Nothing is committed, pushed, published, or written to the Lab.
+- The machine has 2 cores and 7 GB: no parallel heavy jobs; run Python indexes once and save them.
+- The live Lab (tools mcp__Cascade_Lab__*, load by ToolSearch) serves the same corpus revision. READ-ONLY use:
+  search_theorems (match= words|pattern|loogle|shape|related), inspect_definition, trace_dependencies, development, existing,
+  sweep_candidates, compare_unfolded, find_related_mathlib_results. Do not create workspaces, open/join commissions, or
+  use any write tool. All Lab workspaces are busy with active work; leave them alone.
+- Do not read anything about commission B075 or branches named lab/b075-*, and do not fetch from GitHub: its results are sealed
+  for this evaluation. Do not read other investigators' directories unless your instructions say so.
+E
+sleep 60; tail -2 build.log; ls out -R | grep -c olean$
+
+# [2026-12-25 03:07 UTC] Wait for the compile and the investigators
+sleep 580; tail -3 /home/claude/w/build.log
+
+# [2026-12-25 03:16 UTC] Diagnose the slow compile and look for prebuilt corpus releases
+cd /home/claude/w; uptime; ps aux --sort=-%cpu | grep -v root/.claude | head -12 | cut -c1-200; vmstat 2 4; free -m|head -2; tail -2 build.log; curl -s https://api.github.com/repos/WillWhittakerDHP/Cascade-Development-Environment/releases | python3 -c "
+import json,sys
+for r in json.load(sys.stdin): print(r['tag_name'],r['published_at'],[ (a['name'],a['size']//10**6) for a in r['assets']][:12])"
+
+# [2026-12-25 03:17 UTC] Restart the compile with light files first
+cd /home/claude/w; python3 - <<'E'
+import re
+s=open('build.py').read()
+s=s.replace("    def depth(m,memo={}):","""    heavy={}
+    def hv(m):
+        if m not in heavy:
+            heavy[m]=False; heavy[m]= 'Mathlib' in imp[m] or any(hv(i) for i in imp[m] if i in mods)
+        return heavy[m]
+    if env.get('LIGHT'):
+        C={m for m in C if not hv(m)}
+        print('light',len(C),flush=True)
+    def depth(m,memo={}):""")
+s=s.replace("done=set(m for m in C if (OUT","done=set(m for m in C if (OUT")
+open('build.py','w').write(s)
+E
+pkill -f build.py; sleep 1; pkill -f 'lean -R /home/claude/w/cde -o'; rm -f $(find out -name '*.tmp')
+nohup sh -c ". ./env.sh; export J=2; LIGHT=1 python3 build.py 'CascadeMemory\.(Inquiry|Organization|State)\.'; LIGHT=1 python3 build.py 'CascadeMemory\.(Observation|Records|Relational|Dynamics|ChoiceSystem|Sufficiency|Withdrawal|Settling|Matching|Reference|Answer)\.'; python3 build.py 'CascadeMemory\.(Inquiry|Organization|State)\.'; LIGHT=1 python3 build.py 'CascadeMemory\.'; python3 build.py 'CascadeMemory\.'" > build.log 2>&1 &
+sleep 420; cat build.log; find out -name '*.olean' | wc -l
+
+# [2026-12-25 03:24 UTC] Wait and check progress
+sleep 590; grep -E 'DONE|light|roots' /home/claude/w/build.log; tail -1 /home/claude/w/build.log; ls /home/claude/w/{A,B,C,D1,E}
+
+# [2026-12-25 03:24 UTC] Wait and check progress
+sleep 590; grep -E 'DONE|light|roots' /home/claude/w/build.log; tail -1 /home/claude/w/build.log
+
+# [2026-12-25 03:44 UTC] Wait for the remaining investigators
+sleep 595; tail -2 /home/claude/w/build.log
+
+# [2026-12-25 03:44 UTC] Wait for the remaining investigators
+sleep 595; tail -2 /home/claude/w/build.log; ls -la /home/claude/w/B /home/claude/w/B/data | tail -40; tail -3 /home/claude/w/D1/log.md | cut -c1-300
+
+# [2026-12-25 03:48 UTC] Check compile and investigator progress
+tail -2 /home/claude/w/build.log; grep DONE /home/claude/w/build.log; find /home/claude/w/out -name '*.olean' | wc -l; ls -la /home/claude/w/B; tail -2 /home/claude/w/D1/log.md | cut -c1-300
+
+# [2026-12-25 03:48 UTC] Cap the build and wait for investigators
+cd /home/claude/w; (while ! [ $(grep -c DONE build.log) -ge 4 ]; do sleep 5; done; pkill -f build.py; pkill -f 'lean -R /home/claude/w/cde -o') >/dev/null 2>&1 &
+sleep 580; grep -E 'DONE' /home/claude/w/build.log; tail -1 /home/claude/w/build.log; ls -la /home/claude/w/B/data | tail -12
+
+# [2026-12-25 03:49 UTC] See whether B075's work has merged
+cd /home/claude/w; git ls-remote https://github.com/WillWhittakerDHP/Cascade-Development-Environment refs/heads/main 'refs/heads/lab/b075*'; curl -s 'https://github.com/WillWhittakerDHP/Cascade-Development-Environment/commits/main.atom' | grep -E '<title>|<updated>' | head -14
+
+# [2026-12-25 03:50 UTC] Check the blind arm's log and which files are new on main
+cd /home/claude/w; ls -la --time-sort D1 2>/dev/null || ls -lat D1; cat D1/log.md | cut -c1-260; grep DONE build.log; tail -1 build.log; git -C cde fetch -q origin main && git -C cde diff --stat 2867dcac origin/main -- CascadeMemory | grep -v consolidation | cut -c1-120 | tail -30
+
+# [2026-12-25 03:50 UTC] Wait and check progress
+sleep 420; cd /home/claude/w; grep -E DONE build.log; tail -1 build.log; ls -lat B B/data | head -20; ps aux | grep 'bin/lean' | grep -v grep | awk '{print $10,$NF}'
+
+# [2026-12-25 03:57 UTC] See what remains uncompiled and check B's engine
+cd /home/claude/w; python3 - <<'E'
+import sys; sys.argv=['x']; sys.path.insert(0,'.')
+import build as b,re
+R=[m for m in b.mods if re.match(r'CascadeMemory\.(Inquiry|Organization|State)\.',m)]
+C=b.closure(R); miss=[m for m in C if not (b.OUT/(m.replace('.','/')+'.olean')).exists()]
+print(len(C),len(miss)); print(sorted(miss)[:70])
+E
+sleep 400; ls -lat B | head -8; tail -5 B/log_full.txt B/progress.log; tail -1 build.log
+
+# [2026-12-25 04:04 UTC] Diagnose build and engine progress
+cd /home/claude/w; cat B/progress.log; echo; tail -n 3 build.log; ps aux | grep -E 'bin/lean|build.py|flock' | grep -v grep | awk '{print $2,$3,$4,$9,$10,$NF}'; find out -name '*.olean' | wc -l; ls -la D1; for m in Organization/Supplier Organization/Lift State Organization/Views Inquiry/ChangeVersusRevision; do echo $m $(find cde/CascadeMemory/$m -name '*.lean' | wc -l) $(find out/CascadeMemory/$m -name '*.olean' | wc -l); done
+
+# [2026-12-25 04:04 UTC] Restart a targeted compile and wait
+cd /home/claude/w; pkill -f build.py; pkill -f "sh -c . ./env.sh"; sleep 1; pkill -f 'lean -R /home/claude/w/cde -o'; find out -name '*.tmp' -delete
+nohup sh -c ". ./env.sh; export J=2; python3 build.py 'CascadeMemory\.(Organization\.(Views|Lift|Supplier|Occupancy|Redescription|Symmetry)|State|Inquiry\.(ChangeVersusRevision|Revision|Issues|Resolution|Closure|Menus))\.'" > build2.log 2>&1 &
+sleep 500; cat build2.log; ps aux | grep -E 'bin/lean' | grep -v -E 'grep|flock' | awk '{print $3,$4,$10,$NF}'; cat B/progress.log | tail -4 | cut -c1-400; ls -la D1 | tail -3
+
+# [2026-12-25 04:12 UTC] Freeze and read the first mechanical candidate list
+cd /home/claude/w; mkdir -p D2; cp B/candidates.json D2/candidates.json; python3 - <<'E'
+import json,collections
+c=json.load(open('/home/claude/w/D2/candidates.json')); c=c if isinstance(c,list) else c.get('candidates',c)
+print(len(c), list(c[0].keys())); print(collections.Counter(str(x.get('developments')) for x in c).most_common(25))
+print(sum(bool(x['automation_closes_it']) for x in c))
+for x in c[:14]: print(x['rank'],x['P'],'→',x['Q'],'|',x['remaining_premises'] if len(str(x['remaining_premises']))<200 else '…',x['automation_closes_it'],'\n   ',x['statement'][:330].replace('\n',' '))
+k=[x for x in c if sum(d in str(x['developments']) for d in ('Inquiry','Organization','State'))>=2]
+print('IOS pairs',len(k))
+for x in k[:25]: print(x['rank'],x['P'],'→',x['Q'])
+E
+ps aux|grep -c D1; ls -la /proc/*/cwd 2>/dev/null | grep D1 | head -3
+
+# [2026-12-25 04:12 UTC] Wait for the scoped run and targeted compile
+sleep 540; cd /home/claude/w; cat build2.log; ls -la D1 | tail -3; ls B
+
+# [2026-12-25 04:21 UTC] Find what is blocking the compile
+cd /home/claude/w; ps aux | grep -E 'bin/lean|flock|build.py' | grep -v grep | awk '{print $2,$3,$4,$6/1e6"GB",$9,$10,$NF}'; vmstat 2 3; find out -name '*.olean' -newer build2.log | wc -l; find out -name '*.olean' -newer build2.log | head -40; grep -n "import" cde/CascadeMemory/Histories/Edits/EditTargets.lean; grep -rl "Edits.EditTargets" cde/CascadeMemory --include=*.lean | head
+
+# [2026-12-25 04:22 UTC] Save B's progress log before ending the old run
+cd /home/claude/w; cut -c1-330 B/progress.log; cp B/progress.log shared/B_run1_progress.log; ls -la B/data; ps -ef | grep 20431 | grep -v grep | head -3; ps -o ppid=,args= -p 19060
+
+# [2026-12-25 04:22 UTC] End the finished-but-lingering run and read recall output
+cd /home/claude/w; kill 19179; cat B/data/stats.json | head -c 2600; python3 - <<'E'
+import json
+for f in ('recall_cocite','recall_nested','random'):
+    d=json.load(open(f'/home/claude/w/B/data/{f}.json')); print(f,type(d),str(d)[:900])
+E
+
+# [2026-12-25 04:22 UTC] Wait for progress
+sleep 590; cd /home/claude/w; cat build2.log; find out -name '*.olean' -newer build2.log | wc -l; ls -la D1|tail -3; ls -la B | tail -8
+
+# [2026-12-25 04:22 UTC] Wait for progress
+sleep 590; cd /home/claude/w; cat build2.log; find out -name '*.olean' -newer build2.log | wc -l; ls -la D1|tail -3; ls -la B | tail -8;  ps aux | grep -E 'bin/lean|flock' | grep -v grep | awk '{print $2,$3,$9,$10,$NF}'
+
+# [2026-12-25 04:42 UTC] Work out the minimal remaining modules
+cd /home/claude/w; grep -rlE "GroundsOnOrganization|FreeBeyondOrganization|structure Change\b|def Change\b|Passage\b" cde/CascadeMemory/{Organization/Views,Organization/Lift,State/Present,Inquiry/ChangeVersusRevision} --include=*.lean | head -20
+python3 - <<'E'
+import sys; sys.argv=['x']; sys.path.insert(0,'.')
+import build as b,re
+def miss(p):
+    R=[m for m in b.mods if re.match(p,m)]
+    C=b.closure(R); return len(R),[m for m in C if not (b.OUT/(m.replace('.','/')+'.olean')).exists()]
+for p in [r'CascadeMemory\.Organization\.Views\.',r'CascadeMemory\.Organization\.Lift\.',r'CascadeMemory\.State\.',r'CascadeMemory\.Inquiry\.ChangeVersusRevision',r'CascadeMemory\.Organization\.Occupancy',r'CascadeMemory\.Dynamics',r'CascadeMemory\.Settling',r'CascadeMemory\.Inquiry\.DisturbingTests',]:
+    n,m=miss(p); print(p,n,len(m),[ (x[14:], 'M' if 'Mathlib' in b.imp[x] else '') for x in m][:16])
+E
+
+# [2026-12-25 04:42 UTC] Build the minimal remaining modules
+cd /home/claude/w; pkill -f build.py; sleep 1; pkill -f 'lean -R /home/claude/w/cde -o'; find out -name '*.tmp' -delete
+nohup sh -c ". ./env.sh; export J=2; python3 build.py 'CascadeMemory\.(Organization\.(Views|Lift|Occupancy)|State|Inquiry\.ChangeVersusRevision)\.'; J=1 python3 build.py 'CascadeMemory\.(Settling|Inquiry\.DisturbingTests|Dynamics)\.'" > build3.log 2>&1 &
+sleep 560; cat build3.log; find out -name '*.olean' -newer build3.log | wc -l; cut -c1-300 B/progress.log; ls -la B | tail -6
+
+# [2026-12-25 04:51 UTC] Wait and watch the running arms
+cd /home/claude/w; tail -3 build3.log; ls -la D1 | tail -3; for i in $(seq 1 56); do sleep 10; done; ls -la D1 D2 C/round2 2>/dev/null | tail -14; tail -1 build3.log; ps aux | grep -E 'bin/lean' | grep -v -E 'grep|flock' | awk '{print $3,$9,$10,$NF}'
+
+# [2026-12-25 05:01 UTC] Unseal: list B075's published corpus changes
+mkdir -p /home/claude/sealed && cd /home/claude/sealed && git clone -q --no-tags /home/claude/w/cde n 2>/dev/null; cd n; git fetch -q https://github.com/WillWhittakerDHP/Cascade-Development-Environment main 'refs/heads/lab/b075-*:refs/remarks/b075/*'; git checkout -q FETCH_HEAD 2>/dev/null; git fetch -q https://github.com/WillWhittakerDHP/Cascade-Development-Environment main; git checkout -q FETCH_HEAD; git log --format='%h %cI %an | %s' 2867dcac..HEAD -- CascadeMemory | head -30; git log --format='== %h %s' --stat=110 2867dcac..HEAD -- CascadeMemory | grep -v consolidation | head -70
+
+# [2026-12-25 05:01 UTC] Read B075's constructions
+cd /home/claude/sealed/n/CascadeMemory; grep -nE '^(theorem|lemma|def|abbrev|structure|noncomputable def|import|instance)' Organization/Supplier/{Realization,Modes,ModesNotFromAtoms,UnknownOrganization,Splicing}.lean State/Present/{OrganizationModes,Routes,ChangeTold,UnrecordedBearers}.lean | cut -c1-210; sed -n 1,60p Organization/Supplier/Realization.lean
+
+# [2026-12-25 05:01 UTC] Read what each B075 file claims
+cd /home/claude/sealed/n/CascadeMemory; for f in Organization/Supplier/{Readings,Modes,UnknownOrganization,Splicing} State/Present/{OrganizationModes,ChangeTold,Routes} Organization/Occupancy/LosingLinks Inquiry/ChangeVersusRevision/ConservedOrganization; do echo "#### $f"; awk '/^\/-!/{p=1} p{print} /^-\/|-\/$/{if(p)exit}' $f.lean | cut -c1-600 | head -45; done; curl -sL https://github.com/WillWhittakerDHP/Cascade-Development-Environment/pull/575 | python3 -c "
+import sys,re,html
+t=sys.stdin.read(); m=re.search(r'<meta property=\"og:description\" content=\"(.*?)\"',t,re.S); print('PR:',html.unescape(m.group(1))[:1500] if m else None)"
+git -C .. log -1 --format=%B ad20c8ec | head -60
+
+# [2026-12-25 05:01 UTC] Compare B075's forgetting theorem with the blind arm's homing theorem
+cd /home/claude/sealed/n/CascadeMemory; sed -n 1,100p State/Observation/ForgettingWords.lean; echo =======D1; grep -nE -A8 'def Settled|theorem (homing_iff|homing_short|synchronizing_iff|all_goals|homing_of_reduced|formation_succession_iff|no_uniform_horizon)' /home/claude/w/D1/Results.lean; echo; cat /home/claude/w/D2/log.md
+
+# [2026-12-25 05:02 UTC] Trace B075's branches for the independent proofs and their compression
+cd /home/claude/sealed/n; for b in critic-1 formalizer-1 formalizer-2 formalizer-2-state formalizer-3; do git fetch -q https://github.com/WillWhittakerDHP/Cascade-Development-Environment refs/heads/lab/b075-$b:refs/remarks/$b 2>/dev/null; echo "== $b"; git log --format='  %h %cI %s' 2867dcac..refs/remarks/$b | head; git diff --stat=130 2867dcac...refs/remarks/$b -- CascadeMemory | grep -v consolid; done
+git show refs/remarks/formalizer-3 --format=%B -s | head -30
+
+# [2026-12-25 05:02 UTC] Measure the independent development before and after reuse
+cd /home/claude/sealed/n; P=CascadeMemory/Organization/Occupancy
+for c in 99063d30 d16977b3 1dcaf0e5 5970fb6c; do echo "== $c"; for f in $(git ls-tree -r --name-only $c -- CascadeMemory Research 2>/dev/null | grep -E 'ProbedOrg|VisitedRec|LosingLinks|PresentQuestions|ForgettingWords|Research/'); do echo "$f $(git show $c:$f | wc -l)"; done; done
+git show 1dcaf0e5:$P/ProbedOrganizations.lean > /tmp/probed.lean; sed -n 1,60p /tmp/probed.lean; grep -nE '^(theorem|def|private theorem|structure|inductive)' /tmp/probed.lean | cut -c1-170; grep -n -A14 'theorem exists_org_iff\|theorem recorded_bearers_iff\|theorem moving_settles_iff\|theorem movement_accounts_iff' /tmp/probed.lean | cut -c1-200
+
+# [2026-12-25 05:02 UTC] Compare the replaced theorem with what replaced it
+cd /home/claude/sealed/n; git show 1dcaf0e5:CascadeMemory/Organization/Occupancy/VisitedRecords.lean 2>/dev/null | sed -n 1,40p; cat CascadeMemory/State/Present/UnrecordedBearers.lean | sed -n 1,66p; grep -n -A8 'theorem exists_fits_iff\|theorem exists_fits_iff_not_conflict\|def Fits\|def Conflict' CascadeMemory/Organization/Supplier/Readings.lean; grep -n -A4 'theorem exists_org_agree' CascadeMemory/Organization/Supplier/Realization.lean; ls -la /home/claude/w/D2 /home/claude/w/C/round2 /home/claude/w/B/newout 2>/dev/null | tail -20; tail -4 /home/claude/w/D2/log.md | cut -c1-300
+
+# [2026-12-25 05:02 UTC] Test a realization-gap detector on the pre-B075 corpus
+mkdir -p /home/claude/w/F && cd /home/claude/w/F && . ../env.sh
+python3 - <<'E'
+import sys; sys.argv=['x']; sys.path.insert(0,'/home/claude/w')
+import build as b,re,os
+ok=[m for m in b.mods if (b.OUT/(m.replace('.','/')+'.olean')).exists() and not re.search('Controls',m)]
+L='/home/claude/ch/lab-work/foundations/1.0.1-385de38018e0bcf0/NATIVE/LEAN'
+f=[]
+for lib in ('Organization','Cascade','Inquiry','Form'):
+    for r,_,fs in os.walk(f'{L}/.lake/build/lib/lean/{lib}'):
+        f+=[os.path.relpath(os.path.join(r,x),f'{L}/.lake/build/lib/lean')[:-6].replace('/','.') for x in fs if x.endswith('.olean')]
+print(len(ok),len(f))
+open('imports.txt','w').write('\n'.join('import '+m for m in f+ok))
+E
+cat > body.lean <<'E'
+open Lean Meta
+/-- corpus module? -/
+def isCorpusMod (m : Name) : Bool := m.getRoot ∈ [`CascadeMemory, `Cascade, `Organization, `Form, `Inquiry]
+def corpus (env : Environment) (n : Name) : Bool := match env.getModuleIdxFor? n with
+  | some i => isCorpusMod env.header.moduleNames[i.toNat]!
+  | none => false
+/-- does `e` contain `Exists` over type with head S whose body applies `f` to the bound variable? -/
+partial def realizes (S f : Name) (e : Expr) : Bool := (e.find? fun x =>
+  if x.isAppOfArity ``Exists 2 then
+    let t := x.appFn!.appArg!; let b := x.appArg!
+    t.getAppFn.constName? == some S && match b with
+      | .lam _ _ body _ => (body.find? fun y => y.getAppFn.constName? == some f && y.getAppArgs.any fun a => a.hasLooseBVars && (a.isBVar)).isSome
+      | _ => false
+  else (x.isAppOf ``Set.range && (x.find? fun y => y.constName? == some f).isSome) ||
+       (x.isAppOf ``Function.Surjective && (x.find? fun y => y.constName? == some f).isSome)).isSome
+run_meta do
+  let env ← getEnv
+  let mut maps : Array (Name × Name × Name) := #[]
+  let mut thms : Array (Name × Expr) := #[]
+  for (n, ci) in env.constants.map₁.toList do
+    unless corpus env n do continue
+    if n.isInternalDetail then continue
+    match ci with
+    | .thmInfo t => thms := thms.push (n, t.type)
+    | .defnInfo d =>
+      if (← isInstance n) || env.isProjectionFn n then continue
+      let r ← try forallTelescopeReducing d.type fun xs b => do
+          let some T := b.getAppFn.constName? | return none
+          unless corpus env T && isStructure env T && !(← isProp b) do return none
+          -- last explicit argument whose type is a corpus structure
+          let mut S := none
+          for x in xs do
+            if (← x.fvarId!.getBinderInfo) == .default then
+              if let some s := (← inferType x).getAppFn.constName? then
+                if corpus env s && isStructure env s && s != T then S := some s
+          return S.map fun s => (n, s, T)
+        catch _ => pure none
+      if let some m := r then maps := maps.push m
+    | _ => pure ()
+  -- inverted index: constants in theorem types
+  let mut idx : NameMap (Array Nat) := {}
+  for i in [0:thms.size] do
+    for c in thms[i]!.2.getUsedConstants do idx := idx.insert c ((idx.find? c |>.getD #[]).push i)
+  let mut out := #[]
+  for (f, S, T) in maps do
+    let us := idx.find? f |>.getD #[]
+    let real := us.filter fun i => realizes S f thms[i]!.2
+    out := out.push (us.size, real.size, f, S, T, real[0]?.map fun i => thms[i]!.1)
+  out := out.qsort fun a b => a.1 > b.1
+  IO.println s!"theorems {thms.size} structure-to-structure maps {maps.size}; realized {(out.filter (·.2.1>0)).size}; used>=5 & unrealized {(out.filter fun o => o.1>=5 && o.2.1==0).size}"
+  for (u, r, f, S, T, w) in out do
+    if u ≥ 5 then IO.println s!"{u}\t{r}\t{f}\t{S} → {T}\t{w}"
+E
+{ cat imports.txt; echo; cat body.lean; } > Gap.lean
+time ../shared/lr Gap.lean 1500 > gap.out 2>&1; head -60 gap.out
+
+# [2026-12-25 05:07 UTC] Rerun the gap detector with a sharper criterion
+cd /home/claude/w/F
+python3 - <<'E'
+s=open('body.lean').read()
+# sharper: theorem quantifies over some t : T, and its CONCLUSION (after binders, either side of iff / conjunct) is an existential over S mentioning f s and that t
+s=s.replace("run_meta do\n  let env ← getEnv","""def realizesSharp (S f T : Name) (ty : Expr) : MetaM Bool := do
+  forallTelescope ty fun xs c => do
+    let ts ← xs.filterM fun x => return (← inferType x).getAppFn.constName? == some T
+    if ts.isEmpty then return false
+    let parts := if c.isAppOfArity ``Iff 2 then #[c.appFn!.appArg!, c.appArg!] else #[c]
+    return parts.any fun p => p.isAppOfArity ``Exists 2 && p.appFn!.appArg!.getAppFn.constName? == some S &&
+      (p.find? fun y => y.getAppFn.constName? == some f).isSome && ts.any fun t => p.containsFVar t.fvarId!
+run_meta do
+  let env ← getEnv""")
+s=s.replace("let real := us.filter fun i => realizes S f thms[i]!.2","let real ← us.filterM fun i => try realizesSharp S f T thms[i]!.2 catch _ => pure false")
+open('body2.lean','w').write(s)
+E
+{ cat imports.txt; echo; cat body2.lean; } > Gap2.lean
+../shared/lr Gap2.lean 1500 > gap2.out 2>&1; head -3 gap2.out; awk -F'\t' '$2>0' gap2.out; grep -n 'Org.atoms' gap2.out; awk -F'\t' '$1>=5 && $2==0' gap2.out | head -12
+ls -la ../D2 ../C/round2 ../B/newout 2>/dev/null | tail -8; tail -3 ../D2/log.md | cut -c1-250
+
+# [2026-12-25 05:12 UTC] Independently re-elaborate both arms' results
+cd /home/claude/w; for f in D1 D2; do cp $f/Results.lean F/$f.lean; grep -nE '\bsorry\b|^axiom|native_decide|implemented_by|unsafe' $f/Results.lean; grep -oE '^(theorem|lemma) [A-Za-z_.0-9]+' $f/Results.lean | wc -l; done; grep -n '^import' D1/Results.lean D2/Results.lean; for f in D1 D2; do shared/lr F/$f.lean 900 > F/$f.out 2>&1; echo "$f exit $?"; grep -cE 'error' F/$f.out; grep -E 'axioms' F/$f.out | sort | uniq -c | cut -c1-160 | head -40; done
+
+# [2026-12-25 05:17 UTC] Wait for the cross-examinations
+sleep 560; ls -la /home/claude/w/B/newout /home/claude/w/C/round2 | tail -12; ps aux | grep -E 'bin/lean' | grep -v -E 'grep|flock' | awk '{print $3,$9,$10,$NF}'; tail -1 /home/claude/w/build3.log
+
+# [2026-12-25 05:27 UTC] Check what the new files still need
+cd /home/claude/w; python3 - <<'E'
+import sys; sys.argv=['x']; sys.path.insert(0,'.')
+import build as b,re,pathlib
+N=pathlib.Path('/home/claude/sealed/n/CascadeMemory')
+for f in ['Inquiry/DisturbingTests/PresentQuestions','Organization/Occupancy/LosingLinks','Inquiry/ChangeVersusRevision/ConservedOrganization','State/Present/ChangeTold','State/Observation/ForgettingWords']:
+    im=re.findall(r'^import (CascadeMemory[\w.]+)',(N/(f+'.lean')).read_text(),re.M)
+    C=b.closure([i for i in im if i in b.mods]); print(f,'missing',[m[14:] for m in C if not (b.OUT/(m.replace('.','/')+'.olean')).exists()])
+E
+find B/newout -name '*.olean' 2>/dev/null; sleep 420; tail -1 build3.log; find B/newout -name '*.olean' | wc -l
+
+# [2026-12-25 05:34 UTC] Stop the background build and wait
+cd /home/claude/w; pkill -f build3 ; pkill -f build.py; pkill -f 'lean -R /home/claude/w/cde -o'; tail -20 C/round2/Audit.log | cut -c1-200; sleep 400; ls -t B | head -5; ls -t C/round2 | head -3
+
+# [2026-12-25 05:40 UTC] Check that the files survived and wait for the agents
+cd /home/claude/w && ls; ls -t B/oos B/data | head -20; ls -t C/round2 | head -4; cp -r D1/Results.lean D2/Results.lean /tmp/ 2>/dev/null; sleep 480; ls -lat B/oos | head -8; ls -lat C/round2 | head -4
+
+# [2026-12-25 05:49 UTC] Recheck C's Lean and read the pilot's keepers
+cd /home/claude/w; grep -rn -iE "keep|kept" B/oos/*.py B/REPORT.md B/oos/run_oos.log 2>/dev/null | head -20; python3 - <<'E'
+import json
+d=json.load(open('B/oos/pilot.json')); print(type(d),len(d)); x=d if isinstance(d,list) else list(d.items()); print(json.dumps(x[0])[:900])
+E
+tail -40 B/REPORT.md | cut -c1-400
+grep -cE '\bsorry\b' C/round2/R2.lean C/lean/All2.lean
+shared/lr C/round2/R2.lean 900 > F/R2.out 2>&1; echo R2 $? $(grep -c error F/R2.out); shared/lr C/lean/All2.lean 900 > F/All2.out 2>&1; echo All2 $? $(grep -c 'error' F/All2.out); grep -hoE 'sorryAx|ofReduceBool' F/R2.out F/All2.out | sort | uniq -c
+grep -n -A7 'theorem predict\b\|theorem leftover_iff_empty\|theorem needs_track\|theorem same_test_now_fails' C/round2/R2.lean | cut -c1-220
+
+# [2026-12-25 05:50 UTC] List the pilot pairs that later proofs used
+cd /home/claude/w; python3 - <<'E'
+import json
+d=json.load(open('B/oos/pilot.json'))
+for k,v in d.items(): print(k,type(v).__name__,len(v) if hasattr(v,'__len__') else v)
+def walk(x,p=''):
+    if isinstance(x,dict):
+        if any('used' in k.lower() or 'feed' in k.lower() or 'keep' in k.lower() for k in x) and any(x.get(k) is True or (isinstance(x.get(k),(int,list)) and x.get(k)) for k in x if 'used' in k.lower() or 'feed' in k.lower()): print(json.dumps(x)[:500])
+        for v in x.values(): walk(v)
+    elif isinstance(x,list):
+        for v in x: walk(v)
+walk(d)
+r=d.get('rows') or []
+print(json.dumps(r[0])[:500] if r else '')
+E
+
+# [2026-12-25 05:51 UTC] Write the assessment and bundle the evidence
+mkdir -p /home/claude/deliver/evidence && cd /home/claude/deliver
+cat > Composition_Discovery_Assessment.md <<'E'
+# Can the discovery of mathematical composition be made mechanical?
+
+Consolidated assessment, 25 December 2026. Pinned corpus: `2867dcac`, the last revision before B075.
+
+## Answer
+
+**Matching conclusions to premises: yes, cheaply, and it is mostly not worth doing.** A working matcher took minutes, produced 178,192 type-correct composites, and recovered 37–47% of the cross-development lemma steps already in our proofs. Of its best 200, the mathematical investigator defended two, and one of those was a finding.
+
+**The composition B075 achieved: not by matching.** Its decisive step was a new concept (`Organizational`, five laws) and a representation theorem (`exists_org_agree`: suppliers obeying those laws are, at finitely many keys and bearers, exactly organizations). Before that concept exists there is no premise to match. After it exists, its uses are easy to find, and `search_theorems(match="pattern")` already finds many of them.
+
+**Recommendation: do not build a composition engine or a new sweep kind.** One different lead is worth a small trial: heavily used constructions whose image nobody has characterised. A crude version of it, run on the pre-B075 corpus, puts B075's starting point third of 158. I designed that test after seeing B075, so this is a hypothesis and not a result.
+
+## How it was done
+
+Five investigators worked in fresh contexts: Sonnet for A, B, D and E, Opus for C. D had two arms, both blind to B075. Then came cross-examination and an out-of-sample test on the mathematics B075 and B074 published. All Lean ran in a private copy of the pinned build. Nothing was written to the Lab, the repositories or any commission, and GitHub Actions was not used.
+
+## What existing instruments already accomplish
+
+- **Named predicate, either direction.** `pattern` marks hits as conclusion, hypothesis or subterm. `Organizational ?A → _` returned 13 declarations in 2 ms.
+- **A shape you already have in mind.** `?r ≤ ?p → ?Q ?p → ?Q ?r` returned 20 antitone lemmas across developments.
+- **Duplicates and generalizations.** The sweep and `related` do this. `related` on `exists_org_agree` returns nothing, because it compares whole statements.
+
+What they do not do is take a theorem and list what it feeds or what supplies it. The sweep has no such kind, and it reports 0 `answers_question` leads over 61 open statements. In our trials `exact?` did not chain two corpus lemmas, and it cannot see through a definition such as `MinComplete`.
+
+## What modest extensions would add
+
+B built the matcher: index conclusions, confirm by unification, type-check the composite, state the leftover premises.
+
+| Measure | Result |
+|---|---|
+| Composites, scoped to Inquiry, Organization and State | 178,192 in 363 s (whole run 1,072 s, 4.6 GB) |
+| Those that only fill a data argument | 84% of 179,458 records |
+| Recall on 565 existing cross-development feeds | Lean 36.5%, static 46.7%; in the top 20, 31.5% and 37.7% |
+| Proof-premise composites that existing proofs actually use | 0.24% |
+| Random cross-development pairs that compose anyway | 1.8% |
+| Iteration | 12–14 new composites per composite, with no saturation by round 3 |
+| Per-declaration query on a saved index | 0.08–0.19 s |
+
+Two corrections came out of cross-examination. The Mathlib bridge was broken in every earlier run; once fixed it composed 70 of 257 past misses, but retrieval still surfaced none of them. Looser pruning raised recall in the top 20 from 33% to 38%, on the 458 pairs that could be re-tested.
+
+**C's reading of the best 200:** 116 trivial, 68 modest, 12 vacuous or mis-stated, 4 possibly worth stating, 2 defended.
+
+## Test against B075
+
+**Out of sample.** 11 of B075's 14 files and 2 of B074's 10 compiled locally, giving 138 new theorems.
+
+- 114 of the 138 statements use a newly introduced definition or structure.
+- Of 45 distinct lemma feeds, 4 join old results across developments. The frozen index had all four, at ranks 1, 12, 12 and 12. All four use one utility lemma, `Org.acyclic_of_wellFormed`.
+- Of 37 feeds involving a new result, the matcher found 18 once that result existed, 16 of them in the top five.
+
+So the matcher can help with *reuse* of a new theorem. It would not have proposed the theorem.
+
+**The proof compression is real.** B075's third investigator, working independently, wrote its own 619-line gluing construction (`VisitedRecords`). The realization theorem replaced it, and what remains is a 66-line corollary (`UnrecordedBearers`). That saving rests on 1,099 lines of shared theory (`Realization`, `Readings`), so it is reuse and not a net reduction from this one case. I did not test whether a tool could have noticed the overlap.
+
+**Ordinary investigation against the matcher.** Same task; 70-call budget each.
+
+| | Ordinary tools | With the matcher |
+|---|---|---|
+| Calls used | about 45 | 17 |
+| Strongest result | One test list settles the present state from every start iff each pair of starts can be settled | No single test run identifies a repair-and-install configuration, with the exact loss for a good mixed run |
+| Overlap with B075 | Independently proved B075's forgetting-word criterion, plus a version with readings | None found |
+| Matcher's part | n/a | None: "neither suggested nor confirmed any" |
+
+Both files re-elaborate cleanly with standard axioms only. This is one run per arm, and the ordinary arm also had five early Lab searches, so it does not measure relative speed. The second arm's explanation is the useful part: linking `Config` to the test `Model` "takes building a new structure, not matching a premise."
+
+## Lean experiments
+
+**Succeeded**
+- **Rank 129.** If present readings determine the next readings, whatever an adaptive inquiry would settle at stage *n* is settled by reading everything now. The engine found the join and isolated the premise. C proved the premise cannot be dropped and supplied it for deterministic dynamics (`predict`). Novelty was not checked.
+- **Two arms' results**, above: 27 and 17 theorems.
+- **`Family` into `Withdrawal`:** `survives_iff (isUpperSet_blocker U) …` compiles, a one-line corollary.
+
+**Failed or misled**
+- **Rank 99** looked excellent: a one-step check giving equivalence for all futures. Lean shows its leftover premise holds only when there are no operations.
+- **Ranks 163, 168 and 200** have contradictory hypotheses, for example `Finite ℕ`.
+- **`C.two_readings`:** three natural hypotheses, each provably indispensable, and jointly contradictory.
+- **`A.viaBoth`:** a proof chaining two developments whose statement also has a direct proof that needs neither theorem.
+
+## What the mechanisms establish
+
+| Output | Establishes | Only suggests |
+|---|---|---|
+| Type-checked composite | The conclusion follows from the leftover hypotheses | That it is new, non-vacuous or worth having |
+| Leftover premise | It suffices, given the rest | That it is missing mathematics. C's cases were a genuine gap, a known criterion, an impossibility, an obsolete assumption and bookkeeping |
+| Proof avoiding one side | That side is unnecessary | Nothing, if the attempt fails |
+| Countermodel | The hypothesis is needed | That the theorem is good |
+| Citation graph | What this proof uses | What the mathematics depends on |
+| No search hit | Nothing | Possible novelty |
+
+**Productive or trivial?** Four cheap tests together caught 15 of 108 trivial or vacuous composites. They flagged neither of the two promising ones they could test. The best single filter was "does Q hold without P?". Requiring that both sides be needed is a trap, because contradictory and padded composites pass it. Reading is still required.
+
+## What would need new discovery machinery
+
+1. **Inventing the concept** under which a representation theorem holds.
+2. **Building the structure** that lets one development's theorems apply to another's objects.
+3. **Choosing the instantiation**, such as applying a gluing theorem at a hull rather than at the set.
+
+A matcher searches a fixed vocabulary, and these three change it. A fair benchmark would hide a proof's auxiliary definitions and ask for them back.
+
+## The one lead worth trying: uncharacterised images
+
+For each map between corpus structures, ask whether any theorem says which targets it reaches. On the pre-B075 corpus:
+
+- 158 such maps, of which 62 are used in five or more statements and have no theorem of that form.
+- `Cascade.Org.atoms` is third by use, in 64 statements. Characterising its image is what B075's realization theorem did.
+- Ranked near it: `CellGen.Spec.org` (101), `Input.toA` (94), `Table.toInterp` (60), `Pres.top` (53).
+
+Cautions: this is one success, found in hindsight. My first criterion missed `Org.atoms` because of two incidental existentials, and I tightened it once. It covers 744 of about 2,290 research modules plus the foundation. Many of the 62 will be uninteresting.
+
+## Integration and cost
+
+- **Matcher:** build nothing. If it is ever wanted, it belongs in `search_theorems(match="related")` as an on-request answer, not in the sweep or a new index. E estimates 60–100 lines. Usage argues against it: `related` has had 13 research calls since 9 December.
+- **Uncharacterised images:** if the trial succeeds, add one kind to `opening_leads`, computed from the corpus facts at each refresh. No new tool, store or authored record.
+- **Compute:** static matching over the full corpus is seconds (E's estimate). Lean confirmation is minutes. Image detection used about 45 CPU-seconds here.
+- **Model cost:** none inside either mechanism. The cost is attention spent reading leads. Each investigator here used roughly 150,000–370,000 tokens per assignment.
+
+E's rule was not to build the matcher if `pattern` would have found the good pairs anyway. In a 20-theorem trial, B judged about 8 of 121 rows worth keeping, and later proofs used 2. The rows were not individually recorded, so the `pattern` comparison was not run on them. I read the evidence as against building, not as a completed test.
+
+## Smallest worthwhile pilot
+
+Give one investigator the top 12 maps, from the script already written, and ask of each: *which targets does this reach, and does knowing that shorten or enable anything?*
+
+- **Adopt the lead** if at least 2 of the 12 yield a characterisation that a second result uses.
+- **Drop it** otherwise. Nothing will have been added to the system.
+
+## Limits
+
+- The corpus was partly compiled, so the matcher saw 18,383 declarations.
+- `LosingLinks`, `PresentQuestions` and `ForgettingWords` were compared by reading only.
+- Recall figures come from a heuristic proof-term walker.
+- Judgments of worth are one reader's.
+- The live index moved to a newer corpus at 22:32. The ordinary arm's Lab searches all came earlier.
+E
+cp /home/claude/w/D1/Results.lean evidence/ordinary_arm.lean; cp /home/claude/w/D2/Results.lean evidence/matcher_arm.lean
+cp /home/claude/w/C/round2/R2.lean evidence/challenge_round2.lean; cp /home/claude/w/C/lean/All2.lean evidence/adversarial_examples.lean; cp /home/claude/w/C/CHECKLIST.md evidence/fruitfulness_checklist.md; cp /home/claude/w/C/round2/reading.json evidence/reading_of_200.json
+cp /home/claude/w/B/engine.lean evidence/matcher_engine.lean; cp /home/claude/w/B/REPORT.md evidence/matcher_report.md; cp /home/claude/w/B/scoped.json evidence/matcher_top200.json; cp /home/claude/w/B/oos/{ranks,feeds,pilot}.json evidence/
+cp /home/claude/w/F/Gap2.lean evidence/uncharacterised_images.lean; cp /home/claude/w/F/gap2.out evidence/uncharacterised_images.txt; cp /home/claude/w/E/bench.py evidence/static_matching_bench.py; cp /home/claude/w/A/V.lean evidence/existing_tools_trials.lean
+tar czf Composition_Discovery_Evidence.tar.gz evidence; ls -la . evidence; wc -w *.md
+python3 - <<'E'
+rows=[l.rstrip('\n').split('\t') for l in open('/home/claude/w/F/gap2.out') if '\t' in l]
+print(len(rows)); print([ (r[0],r[2]) for r in rows if r[1]=='0'][:12])
+E
+
+# [2026-12-25 08:52 UTC] Check what survives of the local environment
+cd /home/claude/w 2>/dev/null && ls && find out B/newout -name '*.olean' | wc -l; ls /home/claude/sealed/n | head -3; git -C cde log -1 --format='%h %cI'; ls /home/claude/deliver; free -g | head -2; nproc; date; ps aux | grep -c 'bin/lean'; ls B/data | head -40
+
+# [2026-12-25 08:53 UTC] See how the read-only instrument locates the served index
+cd /home/claude/sealed/n; sed -n 1,80p CascadeMemory/consolidation/existing.py; ls CascadeMemory/consolidation; grep -n "os.environ\|INDEX\|EDITION" -r CascadeMemory/consolidation/*.py | head -30
+
+# [2026-12-25 08:55 UTC] See what main has gained since the earlier study
+cd /home/claude/sealed/n; git fetch -q https://github.com/WillWhittakerDHP/Cascade-Development-Environment main; git log --format='%h %cI %s' HEAD..FETCH_HEAD | head -20; git diff --stat=120 HEAD FETCH_HEAD -- CascadeMemory | grep -v consolid | tail -25
+
+# [2026-12-25 08:59 UTC] Test the local copy with the same imports
+cd /home/claude/w; . ./env.sh; ls out B/newout | head; cat > F/p.lean <<'E'
+import CascadeMemory.State.Present.DerivedStateLifts
+import CascadeMemory.State.Present.RecordProfiles
+import CascadeMemory.Reference.Presentations.PartsAndWires
+import CascadeMemory.Organization.Supplier.Readings
+import CascadeMemory.State.Present.OrganizationModes
+#check @Cascade.Organization.Supplier.Readings.exists_fits_iff_not_conflict
+E
+export LEAN_PATH=/home/claude/w/B/newout:$LEAN_PATH; time $CLEAN F/p.lean | head -20
+
+# [2026-12-25 09:03 UTC] Check the local import timing
+sleep 60; cat /tmp/claude-0/-home-claude/[session]/tasks/bw7skmmtk.output; uptime
+
+# [2026-12-25 09:04 UTC] Stop the slow local Lean and write a caching runner for the server
+pkill -f 'bin/lean' ; cat > /home/claude/w/shared/run.py <<'E'
+"""Disposable runner (nothing here is published). Args: FILE.lean [more.lean] : elaborate files against corpus modules,
+compiling and caching what they import (4 at a time). Args: --build 'regex' : cache the closure of modules matching it.
+Stops after ~200 s and says what remains: call again to go on."""
+import os, re, sys, subprocess, time, threading, pathlib
+W = pathlib.Path('/work'); F = os.environ['CASCADE_FOUNDATION']; OUT = W / 'Research' / '.cache'
+OUT.mkdir(parents=True, exist_ok=True)
+LP = [str(OUT), F + '/.lake/build/lib/lean'] + [f'{F}/.lake/packages/{d}/.lake/build/lib/lean' for d in os.listdir(F + '/.lake/packages')]
+ENV = dict(os.environ, LEAN_PATH=':'.join(LP)); T0 = time.time(); LIMIT = 200
+IMP = re.compile(r'^(?:public )?import (?:all )?(CascadeMemory[\w.]+)', re.M)
+src = lambda m: W / (m.replace('.', '/') + '.lean')
+ole = lambda m: OUT / (m.replace('.', '/') + '.olean')
+imps = {}
+def closure(ms):
+    st = list(ms)
+    while st:
+        m = st.pop()
+        if m in imps: continue
+        imps[m] = IMP.findall(src(m).read_text()); st += imps[m]
+    return set(imps)
+args = sys.argv[1:]
+if args[0] == '--build':
+    roots = ['.'.join(p.relative_to(W).with_suffix('').parts) for p in (W / 'CascadeMemory').rglob('*.lean') if 'consolidation' not in p.parts]
+    roots = [m for m in roots if re.search(args[1], m)]; files = []
+else:
+    files = [W / a for a in args]; roots = [m for f in files for m in IMP.findall(f.read_text())]
+need = closure(roots); done = {m for m in need if ole(m).exists()}; run = set(); bad = {}; cv = threading.Condition()
+def work():
+    while True:
+        with cv:
+            while True:
+                todo = [m for m in need if m not in done and m not in run and m not in bad]
+                if not todo or time.time() - T0 > LIMIT: return
+                for m in todo:
+                    if any(i in bad for i in imps[m]): bad[m] = 'import failed'
+                r = next((m for m in todo if m not in bad and all(i in done for i in imps[m])), None)
+                if r: run.add(r); break
+                cv.wait(2)
+        o = ole(r); o.parent.mkdir(parents=True, exist_ok=True)
+        q = subprocess.run(['lean', '-R', str(W), '-o', str(o) + '.tmp', str(src(r))], env=ENV, cwd=W, capture_output=True, text=True)
+        with cv:
+            run.discard(r)
+            if q.returncode: bad[r] = (q.stdout + q.stderr)[-400:]
+            else: os.rename(str(o) + '.tmp', o); done.add(r)
+            cv.notify_all()
+ts = [threading.Thread(target=work) for _ in range(4)]; [t.start() for t in ts]; [t.join() for t in ts]
+left = len(need) - len(done)
+if left: print(f'imports: {len(done)}/{len(need)} cached, bad {dict(list(bad.items())[:3])}; call again' ); sys.exit(0 if not bad else 1)
+print(f'imports ready ({len(need)}) {time.time()-T0:.0f}s', flush=True)
+for f in files:
+    t = time.time()
+    q = subprocess.run(['timeout', '210', 'lean', str(f)], env=ENV, cwd=W, capture_output=True, text=True)
+    s = q.stdout + q.stderr
+    print(f'== {f.name}: exit {q.returncode}, {time.time()-t:.0f}s, sorry={"sorryAx" in s or "uses `sorry`" in s}\n' + s[:12000])
+E
+wc -c /home/claude/w/shared/run.py
+
+# [2026-12-25 09:06 UTC] Check that Stress and the cited declarations exist
+cd /home/claude/sealed/n && git checkout -q FETCH_HEAD && git log -1 --format=%h; grep -rliE '\bstress' CascadeMemory --include=*.lean | head -20; grep -rhoiE '[^.]{0,80}\bstress[^.]{0,60}' CascadeMemory --include=*.lean | head -12; ls -d CascadeMemory/*/ | wc -l
+for n in 'def IQ.along\|along' 'eval_along'; do grep -n "$n" CascadeMemory/Reference/Presentations/PartsAndWires.lean | head -4; done
+sed -n 1,200p CascadeMemory/State/Present/DerivedStateLifts.lean; for n in decider_decides compile_eq runPolar_eq runPolarW_eq semanticAnswer_tabulate supplied_sound supplied_complete; do echo "$n: $(grep -rln "theorem .*$n\b" /home/claude/w/casc/NATIVE/LEAN CascadeMemory --include=*.lean | head -3 | tr '\n' ' ')"; done; for n in freeBeyond_iff_fibre exImg profile_update reliance_after_revocation; do echo "$n: $(grep -rlnE "(theorem|def) .*$n\b" CascadeMemory | head -3 | tr '\n' ' ')"; done
+
+# [2026-12-25 09:06 UTC] Read what the corpus says about Stress and set up folders
+sed -n 1,49p /home/claude/sealed/n/CascadeMemory/Organization/Supplier/Modes.lean; mkdir -p /home/claude/w2/{A,B,C,D,E}; rm -rf /home/claude/w2/corpus; cp -r /home/claude/sealed/n /home/claude/w2/corpus; ls /home/claude/w2/corpus
+
+# [2026-12-25 09:07 UTC] Work out exactly which files must be withheld from each arm
+cd /home/claude/w2; cat > withhold.py <<'E'
+import re,sys,pathlib,json
+R=pathlib.Path(sys.argv[1]); seeds=sys.argv[2:]
+M={'.'.join(p.relative_to(R).with_suffix('').parts):p for p in (R/'CascadeMemory').rglob('*.lean')}
+imp={m:set(re.findall(r'^(?:public )?import ([\w.]+)',p.read_text(),re.M)) for m,p in M.items()}
+out={m for m in M if any(re.fullmatch('CascadeMemory.'+s,m) for s in seeds)}
+while True:
+    n={m for m in M if m not in out and imp[m]&out}
+    if not n: break
+    out|=n
+print(json.dumps(sorted(out),indent=0))
+E
+S='Organization.Supplier.Modes Organization.Supplier.ModesNotFromAtoms State.Present.OrganizationModes State.Present.ChangeTold State.Present.Routes State.Present.UnrecordedBearers Organization.Occupancy.LosingLinks'
+python3 withhold.py corpus $S > wS.json; python3 withhold.py corpus $S Organization.Supplier.Realization Organization.Supplier.Readings Organization.Supplier.Splicing Organization.Supplier.UnknownOrganization Inquiry.ChangeVersusRevision.ConservedOrganization > wC.json
+cat wS.json; echo; cat wC.json
+grep -rlE 'Supplier\.(Modes|Readings|Realization)|exists_org_modes|inMode\b|OrganizationModes' corpus --include=* 2>/dev/null | grep -v '\.git/' | head -30
+
+# [2026-12-25 09:07 UTC] Prepare blind corpus copies and the shared environment note
+cd /home/claude/w2; for a in S C; do rsync -a --exclude .git corpus/ corpus_$a/ 2>/dev/null || (cp -r corpus corpus_$a && rm -rf corpus_$a/.git); python3 -c "
+import json,os
+for m in json.load(open('w$a.json')): os.remove('corpus_$a/'+m.replace('.','/')+'.lean')"; done
+ls corpus_S/CascadeMemory/Organization/Supplier corpus_C/CascadeMemory/Organization/Supplier; ls -a corpus_S | grep git; grep -rlE 'exists_org_modes|inMode\b' corpus_S | head; grep -rlE 'exists_org_agree|Organizational\b' corpus_C | head
+sed -e 's/((?:CascadeMemory|Research)\\.\[\\w.\]+)/&/' /home/claude/w/shared/run.py > run.py
+python3 - <<'E'
+s=open('run.py').read()
+s=s.replace(r"(CascadeMemory[\w.]+)", r"((?:CascadeMemory|Research)\.[\w.]+)").replace("'-o', str(o) + '.tmp', str(src(r))]","'-o', f'{o}.{os.getpid()}', str(src(r))]").replace("os.rename(str(o) + '.tmp', o)","os.rename(f'{o}.{os.getpid()}', o)").replace("done = {m for m in need if ole(m).exists()}","done = {m for m in need if ole(m).exists() and ole(m).stat().st_mtime > src(m).stat().st_mtime}")
+open('run.py','w').write(s)
+E
+sha256sum run.py
+cat > ENV.md <<'E'
+# Working environment (disposable, read-only towards production)
+- You work through the live Cascade Lab. Load its tools with ToolSearch: "select:mcp__Cascade_Lab__python_script,mcp__Cascade_Lab__file_write,mcp__Cascade_Lab__file_edit,mcp__Cascade_Lab__file_read,mcp__Cascade_Lab__file_list".
+  Your instructions give the workspace string (with its key): pass it exactly. Put ALL your files under Research/<your folder>/.
+  Only .py, .lean, .json data there (prose files are refused); keep notes in your local folder /home/claude/w2/<your folder>.
+- FIRST STEP, once: if Research/run.py is absent in your workspace, write it there with the exact content of /home/claude/w2/run.py.
+- LEAN: `python_script(workspace, "Research/run.py", args=["Research/X/File.lean"], timeout=440)`. It compiles and caches the corpus
+  modules your file imports (first time slow: repeat the call until "imports ready"), then elaborates your file in seconds.
+  A file may import your other files as `import Research.X.File` (folder names must be valid Lean identifiers).
+  Do not use lean_check (slow, very long output). Do not rebuild Mathlib or anything locally.
+- WHOLE CORPUS AS DATA (python_script only, read-only, /lab/corpus/current/, edition f0d00339, all 2,312 files):
+  facts/facts.jsonl (34,808 declarations: name, kind, module, file, line, tier, binders, roles, refs.statement, refs.proof (compiled references,
+  Cascade-owned), outside, specializes, witness_for, sig ...; for definitions see `value`/`parts`), population/structure.jsonl (elaborated type
+  trees `stree`, value_refs), facts/headers.json (each file's opening comment), views/, index/families*.json (equal/proved-equivalent
+  families), leads/. Foundation references: /lab/directory/refs/references.jsonl. Python has networkx and numpy (12 cores, be modest: ≤4 processes).
+  Scripts must print little (only the END of long output is shown): write results to Research/<X>/*.json and print summaries.
+- Source for reading/grep: /home/claude/w2/corpus (research corpus CascadeMemory/, revision cf2728b3) and /home/claude/w/casc/NATIVE/LEAN (adopted
+  foundation: Cascade, Organization, Form, Inquiry). Blind arms use the copy named in their instructions instead.
+- Never publish, commit, push, open commissions, or use any other write tool. No GitHub, no Actions. Never touch other workspaces.
+- Quote exact declaration names. Separate what Lean/graph computation established from what you argue. Report failures too.
+E
+
+# [2026-12-25 09:09 UTC] Wait for the investigators
+sleep 590; ls -la /home/claude/w2/*/ | head -40
+
+# [2026-12-25 09:19 UTC] Wait for the investigators
+sleep 595; ls -t /home/claude/w2/*/* | head -8
+
+# [2026-12-25 09:19 UTC] Wait for the investigators
+sleep 595; ls -t /home/claude/w2/*/* | head -8
+
+# [2026-12-25 09:19 UTC] Wait for the investigators
+sleep 595; ls -t /home/claude/w2/*/* | head -8
+
+# [2026-12-25 09:49 UTC] Size up the developments to hand over
+cd /home/claude/w2; wc -lc S/Dev.lean K/Dev.lean Stress/Stress.lean QR/Dev.lean B/Interfaces.lean; grep -nE '^(theorem|def|structure|abbrev|inductive|noncomputable def)' S/Dev.lean | wc -l; head -60 S/Dev.lean; grep -c . S/log.md; tail -5 S/log.md | cut -c1-300
+
+# [2026-12-25 09:49 UTC] Extract statement-only interfaces for the handoff
+cd /home/claude/w2; cat > strip.py <<'E'
+import re,sys
+"""statement view: drop proofs of theorems/lemmas (and private ones entirely); keep defs, structures, examples' headers"""
+t=open(sys.argv[1]).read().split('\n'); out=[]; i=0
+top=re.compile(r'^(@\[.*\]\s*)?(private |protected |noncomputable |instance|theorem|lemma|def|abbrev|structure|inductive|class|example|namespace|end|section|open|variable|set_option|import|/-|universe|local|attribute|#|omit|include|deriving)')
+blocks=[]; cur=[]; inc=False
+for l in t:
+    if not inc and top.match(l) and cur: blocks.append(cur); cur=[]
+    cur.append(l)
+    if '/-' in l and '-/' not in l: inc=True
+    if '-/' in l: inc=False
+blocks.append(cur)
+for b in blocks:
+    s='\n'.join(b).rstrip(); h=re.sub(r'^(@\[.*?\]\s*)','',s)
+    if h.startswith('private theorem') or h.startswith('private lemma') or h.startswith('omit'): continue
+    if re.match(r'(protected )?(theorem|lemma)|private theorem|example',h):
+        d=0; k=None
+        for j,c in enumerate(s):
+            if c in '([{⟨': d+=1
+            elif c in ')]}⟩': d-=1
+            elif d==0 and (s.startswith(':=',j) or (s[j]=='|' and s[j-1:j]==' ' and '\n' in s[max(0,j-4):j])): k=j; break
+        s=(s[:k].rstrip()+'  -- proved') if k else s
+    out.append(s)
+print('\n'.join(x for x in out if x.strip()))
+E
+for a in S K Stress; do mkdir -p handoff; f=$a/Dev.lean; [ $a = Stress ] && f=Stress/Stress.lean; python3 strip.py $f > handoff/$a.statements.txt; wc -lc handoff/$a.statements.txt; done; grep -c 'proved' handoff/*.txt; sed -n 60,110p handoff/S.statements.txt; grep -nE '^(import|namespace)' K/Dev.lean Stress/Stress.lean
+
+# [2026-12-25 09:50 UTC] Wait for the second wave
+sleep 540; ls -t /home/claude/w2/*/* | head -8
+
+# [2026-12-25 09:59 UTC] Wait for the second wave
+sleep 585; ls -t /home/claude/w2/*/* | head -6
+
+# [2026-12-25 09:59 UTC] Wait for the second wave
+sleep 590; ls -t /home/claude/w2/*/* | head -6
+
+# [2026-12-25 10:15 UTC] Unblind the lead evaluation
+cd /home/claude/w2; python3 - <<'E'
+import json,statistics as st
+k=json.load(open('B/blind_key.json')); s=json.load(open('V/scores.json'))
+print(str(k)[:600])
+def src(l):
+    v=k.get(l) if isinstance(k,dict) and l in k else next((x for x in (k if isinstance(k,list) else k.get('items',k.get('key',[]))) if (x.get('id')==l)),None)
+    return v if isinstance(v,str) else (v or {}).get('origin') or (v or {}).get('source') or str(v)[:60]
+g={}
+for l in sorted(s): g.setdefault(src(l),[]).append((l,s[l]['worth'],s[l]['yield'],s[l]['fit']))
+for a,b in g.items(): print(a,len(b),'mean worth',round(st.mean(x[1] for x in b),2),'mean yield',round(st.mean(float(x[2]) if not isinstance(x[2],str) else float(str(x[2]).split('/')[0]) for x in b),2),b)
+E
+cat B/precursor.md | head -30
+
+# [2026-12-25 10:16 UTC] Inspect the key's shape
+cd /home/claude/w2; python3 - <<'E'
+import json,statistics as st,itertools,random
+k=json.load(open('B/blind_key.json')); s=json.load(open('V/scores.json'))
+print({a:(str(b)[:200]) for a,b in k.items()})
+E
+
+# [2026-12-25 10:16 UTC] Unblind and test the ranking against controls
+cd /home/claude/w2; python3 - <<'E'
+import json,statistics as st,itertools
+k=json.load(open('B/blind_key.json'))['key']; s=json.load(open('V/scores.json'))
+if isinstance(k,str): k=json.loads(k)
+g={}
+for l in sorted(k): g.setdefault(k[l][0],[]).append((l,s[l]['worth'],s[l]['yield'],s[l]['already'] if not isinstance(s[l]['already'],str) else s[l]['already'][:12],k[l][1:]))
+for a,b in g.items(): print(a,'worth',[x[1] for x in b],round(st.mean(x[1] for x in b),2),'\n  ',b)
+w={l:s[l]['worth'] for l in k}; R=[l for l in k if k[l][0]=='ranked']; o=st.mean(w[l] for l in R)-st.mean(w[l] for l in k if l not in R)
+c=n=0
+for t in itertools.combinations(sorted(k),len(R)):
+    n+=1; d=st.mean(w[l] for l in t)-st.mean(w[l] for l in k if l not in t); c+=d>=o-1e-9
+print('diff',round(o,2),'perm p',c/n)
+b=json.load(open('blind/blind.json')); b=b if isinstance(b,list) else b.get('items',b)
+for x in b:
+    if x['id'] in ('L02','L04','L06','L10','L12','L15'): print(x['id'],k[x['id']][0],json.dumps(x)[:420])
+E
+
+# [2026-12-25 10:17 UTC] Write the claims sheet for the critic
+cd /home/claude/w2; cat > E/claims.md <<'E'
+# Claims to be tried (from the other investigators; files under /home/claude/w2/<X>/, Lean modules in Lab workspaces)
+CHAIN. Step 1 = published Organization/Supplier/{Realization,Readings} (B075). Step 2 = S/Dev.lean (fresh; given step 1 + State; Modes.lean, OrganizationModes etc. withheld). Control K/Dev.lean (same question, step 1 also withheld). Stress/Stress.lean written blind to all that. Step 3 = T/Dev.lean (fresh; S statements + Stress statements) and U/Dev.lean (fresh; K statements + Stress statements).
+ Kernel-level counts (transitive constants): T: 68 theorems, 51 rest on S, 16 on a theorem of S; 25 on a theorem of Stress; 14 on a theorem of Realization (two steps back), none mentions it in its statement; 15 statements use vocabulary of both S and Stress; 14 combine S's notions with a Stress theorem; only 1 (stress_five) rests on theorems of both. U: 38 theorems, 14 on a theorem of K, 17 on a theorem of Stress, 7 on theorems of both (lost_and_found_iff, history_tells, same_demands_same_account, idle_loads_see_what_contexts_miss, loads_never_tell_containment, pairs_do_not_suffice, readings_do_not_count). S: 65 theorems, 25 on a theorem of Realization, 11 of Readings, 1+1 on State theorems. K: 37 theorems, 2 on State theorems, 0 on Inquiry theorems.
+ T's claim: S and Stress do not fit until states may lose constitution irreversibly; then five readings suffice where S needs three (five_suffice, five_needed), stressAccountable_iff, survives_iff, never_learned. U's claim: need a definition of what breaking does to an Org; lost_and_found_iff; blind_below_all_sources.
+QR. Question-records: bridge works, is transfer by the satisfaction condition; Organization contributes only the family Gamma; freeBeyond_iff_fibre does not express the conditioned distinction (conditioned_eq_iff_joint, freeOf_misses).
+A. Periodicity: 331 returns on statement+body edges against 313 in an endpoint-rewired null: count carries no signal; raw areas do show A-B-A-B (contrary to ChatGPT); reliance_after_revocation needs no justification mathematics; 6/20 sampled returns artifacts, 7/20 actionable.
+M (testing A's and C's leads): L1 Warrants/fam/JoinDependency one polarity, transfers both ways; L3 Settling is a general reachability game (94 declarations over settleable_succ_iff); L4 certain_contained_iff, possible_contained_iff; L2 small; L5 toSource does not preserve OrdMeans.
+B. Correspondences with unused families; report sufficiency at every depth budget (Interfaces.lean). Blind test: 16 leads scored 0-3 by an evaluator who did not know origin: ranked mean 1.50 (8), random proved correspondences 1.75 (4), popularity baseline without a proved link 1.00 (4). Withheld-bridge benchmark: nothing beats constructor count on novel pairs.
+C. Top-12 uncharacterised maps: fixed criterion (2 of 12) met with 3 solid (top_image, toSource_surjective, run_image) + 1 weak; empty-cell grid does not beat base rate in a backtest; hub hypothesis not supported.
+E
+cp /home/claude/w/C/CHECKLIST.md E/checklist_round1.md 2>/dev/null; ls E
+
+# [2026-12-25 10:17 UTC] Wait for the critic
+sleep 590; ls -t /home/claude/w2/E | head
+
+# [2026-12-25 10:17 UTC] Wait for the critic
+sleep 590; ls -t /home/claude/w2/E | head
+
+# [2026-12-25 10:30 UTC] Read the critic's notes and compiled statements
+cd /home/claude/w2; ls E; tail -60 E/notes.md | cut -c1-500; grep -nE "^(theorem|def|structure)" E/ModesVsS.lean E/TAbs.lean E/UAbs.lean | cut -c1-170
+
+# [2026-12-25 10:33 UTC] List the local evidence copies
+cd /home/claude/w2; ls A B C QR M V T U; head -c 1500 A/results.json; sed -n 1,30p U/log.md | cut -c1-220; grep -n "theorem lost_and_found_iff" -B3 -A8 U/Dev.lean; grep -n "def LostAndFound\|def Explains" -A6 U/Dev.lean
+
+# [2026-12-25 10:34 UTC] Write the assessment and gather the evidence
+mkdir -p /home/claude/deliver2/evidence/{chain,question_records,periodicity,interfaces,characterisation,leads_tested,critic} && cd /home/claude/deliver2
+cat > Mathematical_Composition_Assessment.md <<'E'
+# Discovering, establishing and composing bodies of mathematics
+
+Consolidated assessment, 25 December 2026. It continues the matcher investigation and replaces that report's broader recommendation. The matcher results stand; the conclusion I drew from them was too wide.
+
+**Revisions.** Corpus data: edition `f0d00339`, all 2,312 files and 34,808 declarations, nothing left out. Lean source: `cf2728b3`. ChatGPT's findings were made on `2867dcac`.
+
+## The answer today
+
+**Can coherent bodies of mathematics be established and then composed again? Yes, demonstrated on two chains.** Fresh investigators took a finished development they had not built, saw only its statements, and proved new theorems with it. In one chain, 14 theorems rest on B075's realization theorems two developments back, and none of their statements mentions it.
+
+**Can the machinery help systematically? For testing and extending a composition, yes. For discovering one, not yet.** The machinery could say what a composite really uses, and which proofs fail when a law is weakened. It could not propose the concept each step needed, and no ranking we tested beat its control.
+
+**Composition is not determined by its parts.** Two investigators composed the same constituents for the same question and built different, complementary theories. Their versions "under stress" then disagreed about what breaking means. The arrows in your diagram stand for mathematical choices.
+
+## The successive-composition experiment
+
+| Step | What the investigator had | What it produced |
+|---|---|---|
+| 1 | (published, B075) | `Supplier.Realization`, `Supplier.Readings`: inquiry about an undescribed organization |
+| 2, route S | Step 1 and State, with `Modes` and its dependents removed | `S/Dev.lean`, 1,354 lines |
+| 2, route K (control) | Same question, with step 1 removed as well | `K/Dev.lean`, 881 lines |
+| Stress | Built blind to organizations and inquiry | `Stress.lean`, 583 lines |
+| 3, route S | Statements of S and Stress | `T/Dev.lean`, 1,119 lines |
+| 3, route K | Statements of K and Stress | `U/Dev.lean`, 897 lines |
+
+**There was no Stress development to compose with.** The corpus has one sentence about it, in `Modes.lean`: "a definition and nothing more". One had to be built first.
+
+**Step 2, route S.** An organization in several states keeps some facts and may change others.
+- `accountable_iff_three`: if findings cannot come from one organization, three of them already show it.
+- `must_ask`: an open question can be settled only by asking it, or one identical to it.
+- `change_settled_iff`: you learn whether something changed only by learning both sides.
+
+**Step 2, route K.** Without step 1, the control took a different path. It treated a state as a placement of bearers, and the question became graph colouring (`organization_k_places_iff`, `no_bounded_refutation`). It proved substantial results, so the composite was not *necessary* for good mathematics. It determined *which* mathematics.
+
+**Step 3, route S.** Neither development could say "broken stays broken". Adding irreversible loss gave:
+- `five_suffice`, `five_needed`: refuting an account now takes up to five findings, and five are sometimes needed.
+- `decided_without_asking`: the step-2 law `must_ask` fails under loss.
+- `never_learned`: after a first demand not below *e*, no later finding can newly establish what *e* alone would break.
+
+**Step 3, route K.** What was missing was a definition of a part of an organization breaking. Adding it gave:
+- `lost_and_found_iff`: when one organization under rising demands explains all findings.
+- `history_tells`: single demands on intact specimens never reveal that load passes between parts; a history can.
+- `nested_beside_cut`: cutting reveals containment that ordinary readings cannot.
+
+### What the critic did to these results
+
+- **Much of the stress layer barely needs organizations.** `stressAccountable_iff`, `survives_iff` and `never_learned` hold for any shrinking collection of facts with enough unread ones. `lost_and_found_iff` is equivalent to a statement about anonymous places.
+- **`five_suffice` does need organizations**, through the law that a bearer lies in at most two components. It uses no Stress theorem.
+- **Vocabulary and small laws carried over more than headline theorems.** In T, 9 of 68 theorems need both constituents in one statement or step. In U, 7 of 38 do.
+- **S and the published `Modes` are different.** They agree when everything is kept and states are unordered (`kept_iff_flat_modes`). Each allows something the other refuses. The natural common generalization is S's kept facts plus an order on states.
+- **State contributed little:** two of its theorems in S and two in K. No theorem in the corpus has native types of both State and Inquiry, or of both State and the `Organization` area.
+
+## The question-record construction
+
+It works, and it is transfer. `IQ.eval_along` supplies the law that `jointCoh_image_iff` and `jointCoh_maximal_lift` need, and the family follows.
+
+- **Organization is not distinctive in the transport.** It contributes only which cases are possible. That matters: some records are coherent over arbitrary suppliers and over no organization (`coherence_differs`).
+- **`freeBeyond_iff_fibre` does not express the conditioned-answer distinction.** The joint image of organization and answer does (`conditioned_eq_iff_joint`, `freeOf_misses`).
+- **It is a reusable pattern.** Of four other laws of the same shape, two transferred everything and two transferred part.
+- **The ignored-Bool control satisfies every transported theorem.** Successful transfer is not evidence of productive composition.
+
+## Periodicity
+
+A *return* is a declaration that depends on its own area through another area.
+
+| ChatGPT's finding | Result on the whole corpus |
+|---|---|
+| `exImg → update → profile_update` | Confirmed. `profile_update` needs no Inquiry or Organization vocabulary |
+| `Derives → … → reliance_after_revocation` | The path exists, but the theorem uses empty justifications and needs none of that mathematics |
+| Nine Inquiry–Histories–Inquiry paths, eight endpoints | Eight endpoints confirmed; 20 paths on statement and definition edges |
+| No sustained alternation | Not so on raw areas: two pairs alternate A→B→A→B. It vanishes when only an area's own types count |
+
+**Established.** Returns are cheap to find exhaustively, in a minute or two. There are 331 on statement and definition edges, in 75 families, and 15 families cover 220.
+
+**Not established.** The count means nothing by itself: rewiring the graph at random within the same area-to-area arrows gives 313. Do not use it as a coherence score.
+
+**Useful as a place to read.** Of 20 sampled returns, 7 were actionable, 7 were weak placement notes and 6 were artifacts. There was no control sample. Following the leads produced:
+- **Settling is a general reachability game** (`winnable_succ_iff`); 94 declarations rest on its one-step law.
+- **`Support.fam`, `Withdrawal.Warrants` and join dependency share one interface**, with new results transferred both ways (`essential_window_iff`, `local_warrants`).
+- **Presentations can be compared by what is certain or possible** (`certain_contained_iff`, `possible_contained_iff`), through Form's reading in Language.
+- **"Inquiry over Histories" is thin.** Real justifications gave small results, such as `delegated_reliance`.
+
+Uncharacterised constructions were *not* found to be where developments reach back into one another.
+
+## Interfaces and characterisations
+
+**Proved correspondences with unused families.** The corpus has 286 theorems of the form "P of x iff Q of f(x)". Often Q's theorems have never been applied through f. Report sufficiency at every depth budget came from this work (`reportFamilies_eq_blocker`, `reports_card_le`).
+
+**Blind test.** An evaluator scored 16 leads from 0 to 3 without knowing their source.
+
+| Source | Leads | Mean worth | Scored 2 or more |
+|---|---|---|---|
+| Ranked by family size | 8 | 1.50 | 4 |
+| Random proved correspondences | 4 | 1.75 | 2 |
+| Popular types, no proved link | 4 | 1.00 | 0 |
+
+The ranking added nothing. Starting from a proved correspondence may help, but the difference in worth is not significant (P = 0.115).
+
+**Withheld bridges.** With 86 bridges hidden, no signal fixed in advance clearly beat a simple popularity count. On the genuinely new pairs, nothing did. The detectors would also have missed the question-record bridge.
+
+**Uncharacterised images.** The success rule, fixed beforehand, was 2 of 12. The result was three solid characterisations and one weak one:
+- `top_image`: exactly which completions are the top of a presentation.
+- `toSource_surjective`: every finite Harel higraph is presented.
+- `run_image`: which states a history can reach.
+
+This supports the lead, with limits. The investigator had seen the earlier pilot, proved the second uses itself, and had no control maps. The wider construction-by-question grid never beat the base rate when tested against history.
+
+## The instrument that earned its place
+
+**Weaken and replay.** Take a finished development, weaken one law, recompile, and list the proofs that break. On S, making "kept" one-directional broke 7 of 55 theorems in about eight seconds. Two of them, `glue` and `Account.carried`, are exactly what the step-3 investigator had rebuilt by hand. A third, `twins`, underlies `must_ask`, which that investigator had shown fails under loss.
+
+This speaks directly to your question: *what must be reconsidered for the next composition?* I reproduced the run. The critic chose the weakening already knowing the outcome, so it still needs a prospective trial.
+
+**Its companion, a residual-law probe,** turns a constituent's constants into variables, rechecks the later proofs, and lists the laws each one still needs. The ignored-Bool control scored 0 of 5; T scored 9 of 68. The list is worth reading. The count can be fooled.
+
+## Your proposed tools
+
+| Candidate | Verdict |
+|---|---|
+| Development dependency analysis | Existing data suffices. Use as a reading aid; abandon counts as a score |
+| Interface discovery | Modest extension: list proved correspondences with unused families, unranked |
+| Construction characterisation | Modest extension of the leads, after a trial with control maps |
+| Common abstraction discovery | Existing comparison tools help check; finding the concept stays human |
+| **Residual-law analysis** | **Worth building: the probe plus weaken and replay** |
+| Composition exploration | Abandon as enumeration. Use fresh-investigator trials |
+| Generalization and relocation | The same probe: an empty list means the result is more general than its home |
+| Comparing composition routes | No tool. Ask for one relating theorem or one separating example |
+
+**Also abandon:** premise matching as a primary instrument, ranking by family size, and the empty-cell grid.
+
+## What might eventually change in the corpus
+
+None of this is urgent, and nothing was changed.
+- Settling's game mathematics and `Histories.JointReturns.sync` do not depend on where they live.
+- The `Input`, `InputA` and `Supplied` readers are one construction. 8 of 21 same-named theorems follow directly from the general version.
+- Developments compose better when they export step lemmas, named witnesses and laws with a direction between states. T and U both asked for this.
+
+## Smallest worthwhile next experiments
+
+1. **Weaken and replay, prospectively.** Weaken each law of three finished developments. Give the breakage lists to half of a set of fresh investigators asked to extend them. *Drop it if the lists do not reduce rebuilding.*
+2. **Repair, then recompose.** Build the common generalization of S and `Modes`, then have a fresh investigator repeat step 3 from it. *This tests whether improving a constituent makes the next composition easier.*
+3. **A State that matters.** Ask for one theorem whose statement needs both State and Inquiry about organizations, or an explanation of why none is natural. *State is the weakest link in the diagram as the corpus stands.*
+
+## Limits
+
+- Two chains, one investigator per step. All were Claude models: Sonnet, with Opus for the critic.
+- No arm attempted step 3 without a step-2 composite, so I cannot say how much work the composite saved.
+- Blinding was imperfect. A setup script in the workspaces named the withheld files, and a header in `Readings` mentions one withheld theorem. The step-2 investigator reported both and did not open the files. The step-3 investigators had to copy the Stress source, so its proofs were visible to them.
+- Novelty means "not found in the corpus". Several results are classical, and the investigators say which.
+- Judgments of worth are single readings.
+
+I re-elaborated the main Lean files behind these results. There is no `sorry`. For S, K, T, U and Stress I checked every theorem: only the three standard axioms appear.
+E
+W=/home/claude/w2; cd evidence
+cp $W/S/Dev.lean chain/S_Dev.lean; cp $W/S/log.md chain/S_log.md; cp $W/K/Dev.lean chain/K_Dev.lean; cp $W/K/log.md chain/K_log.md; cp $W/T/Dev.lean chain/T_Dev.lean; cp $W/T/log.md chain/T_log.md; cp $W/U/Dev.lean chain/U_Dev.lean; cp $W/U/log.md chain/U_log.md; cp $W/Stress/Stress.lean chain/; cp $W/handoff/*.txt $W/strip.py $W/wS.json $W/wC.json $W/run.py chain/
+cp $W/QR/*.lean question_records/; cp $W/A/* periodicity/; cp $W/B/* $W/blind/blind.json $W/V/scores.json interfaces/; cp $W/C/*.lean $W/C/rule1.json $W/C/rank.json $W/C/grid.json $W/C/*.py characterisation/; cp $W/M/*.lean leads_tested/; cp $W/E/* critic/; ls $W/V; find . -type f | wc -l; wc -w ../*.md
+
+# [2026-12-25 10:35 UTC] Correct a sentence and package the evidence
+cd /home/claude/deliver2; python3 - <<'E'
+p='Mathematical_Composition_Assessment.md'; s=open(p).read()
+a="- **State contributed little:** two of its theorems in S and two in K. No theorem in the corpus has native types of both State and Inquiry, or of both State and the `Organization` area."
+assert a in s
+s=s.replace(a,"- **State contributed little.** Two theorems in S and two in K rest on any State theorem. In the published corpus, no theorem's statement rests on native types of both State and Inquiry, or of both State and the `Organization` area. State does use both through definitions, so this is a sign of thin contact, not proof of none.")
+open(p,'w').write(s)
+E
+cat > evidence/critic/weaken.py <<'E'
+"""Weaken one law of a finished development and recompile it: which theorems stand, which proofs break, and where."""
+import os, re, subprocess, pathlib
+W = pathlib.Path('/work'); F = os.environ['CASCADE_FOUNDATION']
+LP = [str(W/'Research/.cache'), F + '/.lake/build/lib/lean'] + [f'{F}/.lake/packages/{d}/.lake/build/lib/lean' for d in os.listdir(F + '/.lake/packages')]
+s = (W/'Research/S/Dev.lean').read_text()
+i = s.index('structure Account'); j = s.index('fixed :', i); k = s.index('\n', j)
+print('old:', s[j:k])
+law = {'loss': 'fixed : ∀ s t k b, F k.whole b → Constitutive k → (t ≤ s → (A s).holds k b → (A t).holds k b)'}
+old_var = '\nvariable {σ : Type}\n'
+def names(src, errs):
+    d = [(m.start(), m.group(1)) for m in re.finditer(r'^(?:private |noncomputable )*(?:theorem|def|structure|abbrev) (\S+)', src, re.M)]
+    off = [0]
+    for l in src.split('\n'): off.append(off[-1] + len(l) + 1)
+    out = {}
+    for ln, msg in errs:
+        o = off[ln - 1]; n = [x for p, x in d if p <= o]
+        out.setdefault(n[-1] if n else '?', msg)
+    return out, sum(1 for _ in re.finditer(r'^(?:private )?theorem ', src, re.M))
+for tag, new in law.items():
+    t = s[:j] + new + s[k:]
+    assert old_var in t
+    t = t.replace(old_var, '\nvariable {σ : Type} [LE σ]\n', 1).replace('namespace Research.S\n', 'namespace Research.SWeak\n').replace('end Research.S\n', 'end Research.SWeak\n')
+    p = W/'Research/E/SWeak.lean'; p.write_text(t)
+    q = subprocess.run(['timeout', '300', 'lean', str(p)], env=dict(os.environ, LEAN_PATH=':'.join(LP)), cwd=W, capture_output=True, text=True)
+    errs = [(int(m.group(1)), m.group(2)[:110]) for m in re.finditer(r'SWeak\.lean:(\d+):\d+: error[^:]*: (.*)', q.stdout + q.stderr)]
+    bad, n = names(t, errs)
+    print(tag, 'theorems', n, 'declarations with a broken proof', len(bad))
+    for a, b in bad.items(): print('  ', a, '|', b)
+E
+cat > evidence/README.md <<'E'
+Corpus data edition f0d00339; Lean source cf2728b3; Lean 4.36.0, foundation 1.0.1+lean4.36.0-1657eb89fad5eb75.
+chain/ steps 2-3, control, Stress, the statement-only handoffs, withheld-file lists. question_records/, periodicity/ (dependency graph),
+interfaces/ (benchmark, blind leads with key and scores), characterisation/ (top 12), leads_tested/ (L1-L5), critic/ (abstractions, probe, control, weaken-and-replay).
+Later periodicity scripts, QR/Instances.lean, the evaluator's V/A-E.lean and E/RunT, RunU are in the retired Lab workspaces only.
+E
+tar czf Mathematical_Composition_Evidence.tar.gz evidence; ls -la
+
+# [2026-12-25 10:35 UTC] Read how the server decides a workspace is free
+cd /home/claude/w2/corpus/CascadeServer/gateway/cascade_gateway; grep -rn "holds other work that is not published" -B25 *.py | grep -v '^--' | tail -45
+
+# [2026-12-25 10:36 UTC] See how a workspace can be returned to a clean tree
+cd /home/claude/w2/corpus/CascadeServer/gateway/cascade_gateway; grep -n "^PUBLISHED" -A6 core.py; grep -n "def workspace_sync" -A45 *.py | cut -c1-190 | head -90; cat ../../../.gitignore
+
+# [2026-12-25 10:36 UTC] Read when the server may recycle an informal workspace
+cd /home/claude/w2/corpus/CascadeServer/gateway/cascade_gateway; sed -n 1031,1060p core.py; grep -n "hand_on(" *.py; grep -n "hand_on(" -B32 workspaces.py core.py 2>/dev/null | grep -v "def hand_on" | sed -n 1,80p | cut -c1-200; cd /home/claude/w2; python3 - <<'E'
+import json,os
+for a in 'SC':
+    L=json.load(open(f'w{a}.json')); print(a,len(L),sum(os.path.getsize('corpus/'+m.replace('.','/')+'.lean') for m in L))
+E
+
+# [2026-12-25 10:36 UTC] Wait for the evidence copies
+sleep 240; cd /home/claude/w2; ls -la V QR | head -30; ls A B | wc -l
+
+# [2026-12-25 10:40 UTC] Refresh the evidence bundle
+sleep 60; cd /home/claude/deliver2/evidence; W=/home/claude/w2; rm -f periodicity/*; cp $W/A/* periodicity/; cp $W/B/* interfaces/; mkdir -p interfaces/evaluator; cp $W/V/* interfaces/evaluator/; cp $W/QR/* question_records/; sed -i '/^Later periodicity/,$d' README.md; echo 'critic/RunT.lean and RunU.lean (drivers for Probe.lean) exist only in the Lab workspaces, which the server archives when it recycles them.' >> README.md; cd ..; tar czf Mathematical_Composition_Evidence.tar.gz evidence; ls -la *.gz; find evidence -type f | wc -l; ls $W/B | wc -l
+
+# [2026-12-25 10:40 UTC] Add the new evidence files and rebuild the bundle
+cd /home/claude/deliver2/evidence && W=/home/claude/w2 && cp $W/A/* periodicity/ && cp $W/B/* interfaces/ && mkdir -p interfaces/evaluator && cp $W/V/* interfaces/evaluator/ && cp $W/QR/* question_records/ && cat > README.md <<'E'
+Corpus data edition f0d00339; Lean source cf2728b3; Lean 4.36.0, foundation 1.0.1+lean4.36.0-1657eb89fad5eb75.
+chain/ steps 2-3, control, Stress, the statement-only handoffs, withheld-file lists. question_records/. periodicity/ (dependency graph; results.json
+has the final numbers; s14_s19_s23_key_logic.py is a superseded condensed copy). interfaces/ (benchmark, blind leads with key and scores;
+evaluator/ holds the compiled leads). characterisation/ (top 12). leads_tested/ (L1-L5). critic/ (abstractions, probe, control, weaken-and-replay).
+critic/RunT.lean and RunU.lean, the drivers for Probe.lean, exist only in the Lab workspaces, which the server archives when it recycles them.
+E
+cd .. && tar czf Mathematical_Composition_Evidence.tar.gz evidence && tar tzf Mathematical_Composition_Evidence.tar.gz | grep -cE 'evaluator/[A-E].lean|Instances.lean|TSync.lean|s14_null.py'; ls -la *.gz; ls $W/B
+~~~~

@@ -35655,3 +35655,16 @@ variable {S L : Type} (T : Cascade.Dynamics.Bisimulation.LTS S L) (p : Setoid S)
 #time example (H : Setoid S → Prop) (hm : ∀ r s, r ≤ s → H s → H r) (h : H p) : H (Cascade.Dynamics.Bisimulation.coarsestStableRefinement T p) := by exact?
 end
 ~~~~
+
+
+---
+
+# Supplement to the verbatim record of the composition investigations of 24 and 25 December 2026
+
+Same source and revisions as the entry of that name above. Appended 26 December 2026 after a check for omissions.
+
+## W5 · Where related evidence is kept
+
+### Where the tests of these theorems are kept
+
+The Tools notebook, under the same source heading, holds the axiom audits, the dependence counts, the weaken-and-replay run and the unblinded evaluation of the leads. The second study's Lean files were already in these notebooks before this appendix and were not copied again.
