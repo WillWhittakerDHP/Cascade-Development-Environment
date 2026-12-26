@@ -97,7 +97,8 @@ q = urllib.parse.urlencode({"client_id": CID, "redirect_uri": CB, "response_type
                             "code_challenge": CHALLENGE, "code_challenge_method": "S256", "state": "xyz",
                             "scope": "inspect memory"})
 page = asyncio.run(O.authorize_get(request("/oauth/authorize", None, query=q)))
-check(page.status_code == 200 and b"Connection code" in bytes(page.body), "the approval page asks for a connection code")
+check(page.status_code == 200 and b"Connection code" in bytes(page.body) and b"has not been set up" in bytes(page.body),
+      "before the GitHub App exists the approval page says so and asks for a connection code")
 req_token = bytes(page.body).split(b'name="req" value="', 1)[1].split(b'"', 1)[0].decode()
 
 code = O.new_connect_code(15, note="oauth_test")
@@ -319,7 +320,7 @@ q = urllib.parse.urlencode({"client_id": CID, "redirect_uri": CB, "response_type
                             "code_challenge": CHALLENGE, "code_challenge_method": "S256",
                             "resource": O.OPS_RESOURCE})
 page = asyncio.run(O.authorize_get(request("/oauth/authorize", None, query=q)))
-check(b"Cascade Ops connector" in bytes(page.body), "the ops connector gets its own approval page")
+check(b"Connect to Cascade Ops" in bytes(page.body), "the ops connector gets its own approval page")
 rt_ops = bytes(page.body).split(b'name="req" value="', 1)[1].split(b'"', 1)[0].decode()
 plain = O.new_connect_code(15, note="not-ops")
 r = asyncio.run(O.authorize_post(request("/oauth/authorize", {"req": rt_ops, "code": plain})))

@@ -6,9 +6,8 @@
   "cascade-integration": ["VERSIONS.json", "sources/**", "CascadeLab/**", "CascadeRuntime/**", "scripts/env.sh", "scripts/foundation.py", "scripts/cascade_versions.py", "scripts/tests/cascade_versions_test.py", "scripts/research-lean.py", "scripts/tests/research_lean_test.py", "scripts/fetch-runtime.sh", "scripts/provision-session.sh", "scripts/session-check.sh", "scripts/cascade-verify.sh", "scripts/cloud-setup.sh"],
   "commission-service": ["CascadeServer/research/**", "CascadeServer/deploy/65-research.sh", "CascadeServer/deploy/apply.sh", "CascadeServer/deploy/lib.sh"],
   "gateway-retrieval": ["CascadeServer/**", "CascadeMemory/consolidation/**", "CascadeLab/**", ".claude/agents/**", "scripts/**", "VERSIONS.json"],
-  "lean-smoke": ["ci/lean-smoke/**"],
   "lessons": ["Lessons/**", "VERSIONS.json", "CascadeServer/lessons/**"],
   "memory": ["CascadeMemory/**", "VERSIONS.json", "ci/commission-labels.json", "CascadeServer/research/commission_labels.py"],
-  "oauth": ["CascadeServer/gateway/cascade_gateway/oauth.py", "CascadeServer/gateway/cascade_gateway/core.py", "CascadeServer/gateway/requirements.txt", "CascadeServer/tests/oauth_test.py", "CascadeServer/sbin/cascade-admin"]
+  "oauth": ["CascadeServer/gateway/cascade_gateway/oauth.py", "CascadeServer/gateway/cascade_gateway/access.py", "CascadeServer/config/github.json", "CascadeServer/gateway/cascade_gateway/ops.py", "CascadeServer/gateway/cascade_gateway/core.py", "CascadeServer/gateway/requirements.txt", "CascadeServer/tests/oauth_test.py", "CascadeServer/tests/access_test.py", "CascadeServer/sbin/cascade-admin"]
  }
 }

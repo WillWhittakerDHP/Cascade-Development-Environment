@@ -83,7 +83,7 @@ async def gate(tool, args):
     ED.PIN.set(None)
     a = args if isinstance(args, dict) else {}
     cid = a.get("commission")
-    if not R.is_phase_c(cid) or tool == "commission_open":
+    if not R.is_phase_c(cid) or tool in ("commission_open", "ops_commission_delete"):
         return
     rev = store_of(R._registry().get(R.canonical(cid)))
     if rev is None:

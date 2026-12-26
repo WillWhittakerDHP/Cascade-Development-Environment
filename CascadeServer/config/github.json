@@ -1,0 +1,7 @@
+{
+  "about": "Where the gateway sends the Owner's browser and signs them in with GitHub (gateway/cascade_gateway/access.py, landing.py). Unreadable: nobody signs in.",
+  "authorize": "https://github.com/login/oauth/authorize",
+  "token": "https://github.com/login/oauth/access_token",
+  "user": "https://api.github.com/user",
+  "new_app": "https://github.com/settings/apps/new"
+}

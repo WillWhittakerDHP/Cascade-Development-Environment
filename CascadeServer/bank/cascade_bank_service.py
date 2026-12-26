@@ -819,6 +819,19 @@ def _provenance(body):
     return out
 
 
+def of_commission(body):
+    """What the ledger and the request journal hold under one commission: each event's kind and id, and nothing it says.
+    A commission is deleted only when this is empty."""
+    want = _com(name(body, "commission"))
+    mine = lambda x: _com(x.get("commission")) == want or want in map(_com, x.get("commission_line") or ())  # noqa: E731
+    L = W._ledger(WD)
+    rows = [(e.get("event"), ".".join(map(str, pos))) for pos, e in (W.positioned(L) if SE else [((e["seq"],), e) for e in L["events"]]) if mine(e)]
+    for f in sorted(REQ.glob("*.json")):
+        if mine((rec := json.loads(f.read_text())).get("params") or {}):
+            rows.append((rec.get("op", "draw") + " request", f.stem))
+    return {"count": len(rows), "records": [{"event": k, "id": i} for k, i in rows[:50]]}
+
+
 def exposure(body):
     ids = body.get("ids") or []
     if not isinstance(ids, list) or len(ids) > 200 or not all(isinstance(x, str) for x in ids):
@@ -917,6 +930,7 @@ class Handler(BaseHTTPRequestHandler):
                   "/open": lambda: open_(b), "/note": lambda: note(b), "/flag": lambda: flag(b),
                   "/retire": lambda: retire(b), "/exposure": lambda: exposure(b), "/brief": brief,
                   "/retrieve": lambda: retrieve(b), "/provenance": lambda: provenance(b),
+                  "/of-commission": lambda: of_commission(b),
                   "/checkpoint": lambda: {"head": W.head(W._ledger(WD))},
                   "/seal": lambda: seal(b), "/answers": lambda: answers(b), "/unseal": lambda: unseal(b),
                   "/apply": lambda: apply_(b), "/applications": lambda: applications(b), "/application": lambda: application(b), "/cites": cites,

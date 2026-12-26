@@ -5,7 +5,7 @@
 
 `ci/tree.json` lists the directories of this repository.  An entry is
 
-    {"path": "ci/lean-smoke/", "class": "engineering", "readers": [".github/workflows/lean-smoke.yml"], "holds": "…"}
+    {"path": "scripts/tests/", "class": "engineering", "readers": [".github/workflows/checks.yml"], "holds": "…"}
 
 A `path` ending in `/` covers what is under it, any other path that one file, and `"."` the files at the root.
 `"served": true` at the top says that investigators are served this tree: the gateway reads it from a commit before it

@@ -443,6 +443,14 @@ def read(b):
             "notice": "For consultation: restate in your own words; quotation is the justified exception (R3)."}
 
 
+def of_commission(b):
+    """The sources added or changed under one commission: their ids. A commission is deleted only when there are none."""
+    caller(b)
+    cid = s(b, "commission", 20)
+    return {"sources": [r["id"] for r in all_sources()
+                        if cid in (r.get("added_by_commission"), *(h.get("commission") for h in r.get("history") or ()))]}
+
+
 FILTERS = ("ids", "tradition", "kind", "limit", "view")
 
 
@@ -609,7 +617,7 @@ class Handler(BaseHTTPRequestHandler):
         except ValueError as e:
             return self.reply(400, {"ok": False, "error": str(e)})
         writes = {"/register": register, "/ingest": ingest, "/withdraw": withdraw}
-        reads = {"/search": search, "/read": read, "/query": query, "/texts": texts}
+        reads = {"/search": search, "/read": read, "/query": query, "/texts": texts, "/of-commission": of_commission}
         if self.path in writes:
             return self.handle_one(lambda: writes[self.path](b), write=True)
         if self.path in reads:

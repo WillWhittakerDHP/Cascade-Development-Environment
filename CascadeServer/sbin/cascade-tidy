@@ -1,0 +1,862 @@
+#!/usr/bin/python3 -I
+"""cascade-tidy — the server's housekeeping: branches, logs, restarts, disk, and a gateway that has stopped answering.
+
+Root, and run only by cascade-ops (the watch: by its timer). It adds no shell: every command below takes names from fixed lists
+or a plan this program wrote. What cannot be shown to be safe is refused and reported, and no option forces it.
+
+  cascade-tidy branches REPO BY [BRANCH…]      every branch with its tip, age, verdict and the reason for it; and a plan to delete
+                                               those that are safe to (only the ones named, when any are)
+  cascade-tidy branches-apply PLAN BY          delete what the plan lists, each looked at again first and only at the exact tip
+  cascade-tidy diagnose [UNIT] [LINES]         the units there are, or one unit's state and its latest log lines
+  cascade-tidy restart UNIT BY [--check]       restart one unit and wait until it is healthy (--check: only say if it may)
+  cascade-tidy disk BY                         what could be deleted: only what can be made again or belongs to nothing; and a plan
+  cascade-tidy disk-apply PLAN BY              delete what the plan lists and is still there, unchanged and still safe to
+  cascade-tidy watch                           the timer: restart a gateway that has stopped answering, a few times, then alert
+
+A plan is a file only root can write. It names the connection that asked, the exact things (a branch with its tip, a directory
+with its identity), and it works once, within 30 minutes, for that connection. The last line of output is one JSON object.
+What was done, for whom and why is appended to /var/log/cascade/ops/tidy.log.
+"""
+import base64, calendar, concurrent.futures, fcntl, fnmatch, http.client, importlib.machinery, importlib.util, json, os, re, shutil
+import socket, stat, subprocess, sys, time
+from pathlib import Path
+
+TEST = os.environ.get("CASCADE_TIDY_TEST") == "1"               # unit tests: their own directories, no root
+
+
+def setting(name, value):
+    """A path the tests replace. The installed program takes none of them from its environment."""
+    return os.environ.get(name, value) if TEST else value
+
+
+sys.dont_write_bytecode = True
+SBIN = Path(setting("CASCADE_TIDY_SBIN", "/usr/local/sbin"))
+STATE = Path(setting("CASCADE_TIDY_STATE", "/var/lib/cascade-tidy"))
+ROOT = Path(setting("CASCADE_TIDY_ROOT", "/srv/cascade"))
+OFFICE = Path(setting("CASCADE_TIDY_OFFICE", "/srv/dhp-office"))
+APT = Path(setting("CASCADE_TIDY_APT", "/var/cache/apt/archives"))
+RUN = Path(setting("CASCADE_TIDY_RUN", "/run"))
+LANDING = Path(setting("CASCADE_TIDY_LANDING", "/opt/cascade/src/CascadeServer/config/landing.json"))
+LOG = Path(setting("CASCADE_TIDY_LOG", "/var/log/cascade/ops/tidy.log"))
+REMOTE = setting("CASCADE_TIDY_REMOTE", "https://github.com/")
+GATEWAY = setting("CASCADE_TIDY_GATEWAY", "127.0.0.1:8471")
+PLAN_SECS, HOUR, DAY = 1800, 3600, 86400
+PLAN_RE = re.compile(r"(branches-(cascade|cascade-publication|scheduler)|disk)-\d{8}T\d{6}Z-[0-9a-f]{8}")
+BY_RE = re.compile(r"[A-Za-z0-9._:-]{1,64}")
+SHA = re.compile(r"[0-9a-f]{40}")
+
+
+class Refused(Exception):
+    """Why nothing was done."""
+
+
+def need(ok, why):
+    if not ok:
+        raise Refused(why)
+
+
+def module(name, path):
+    loader = importlib.machinery.SourceFileLoader(name, str(path))
+    m = importlib.util.module_from_spec(importlib.util.spec_from_loader(name, loader))
+    loader.exec_module(m)
+    return m
+
+
+def stamp(at=None):
+    return time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(at))
+
+
+def record(**what):
+    LOG.parent.mkdir(parents=True, exist_ok=True)
+    with open(LOG, "a") as f:
+        f.write(json.dumps({"at": stamp(), **what}) + "\n")
+
+
+def lock(path):
+    """The open, locked file, or None when someone else holds it."""
+    path.parent.mkdir(parents=True, exist_ok=True)
+    f = open(path, "a")
+    try:
+        fcntl.flock(f, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        return f
+    except OSError:
+        f.close()
+        return None
+
+
+def read(path):
+    try:
+        return json.loads(Path(path).read_text())
+    except (OSError, ValueError):
+        return None
+
+
+def write(path, doc):
+    path.parent.mkdir(parents=True, exist_ok=True, mode=0o700)
+    tmp = path.with_name(f".{path.name}.new")
+    fd = os.open(tmp, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
+    with os.fdopen(fd, "w") as f:
+        f.write(json.dumps(doc, indent=1) + "\n")
+    os.replace(tmp, path)
+
+
+# ----------------------------------------------------------------------------------------------------------- plans
+
+def make_plan(kind, by, resources, **more):
+    for old in (STATE / "plans").glob("*.json"):                    # one that has run out is of no use to anyone
+        if old.stat().st_mtime < time.time() - DAY:
+            old.unlink()
+    pid = f"{kind}-{time.strftime('%Y%m%dT%H%M%SZ', time.gmtime())}-{os.urandom(4).hex()}"
+    write(STATE / "plans" / f"{pid}.json", {"plan": pid, "kind": kind, "connection": by, "at": time.time(),
+                                            "resources": resources, **more})
+    return {"plan": pid, "expires_at": stamp(time.time() + PLAN_SECS)}
+
+
+def take_plan(pid, by, kind):
+    """The plan, spent: whatever happens next, it does not work again."""
+    need(PLAN_RE.fullmatch(pid or "") and pid.startswith(kind), f"plan: the id a {kind} preview gave")
+    f = STATE / "plans" / f"{pid}.json"
+    p = read(f)
+    need(p, "no such plan, or it was used: ask for a new preview")
+    need(p["connection"] == by, "this plan was made for another connection: ask for a preview of your own")
+    f.unlink()
+    need(0 <= time.time() - p["at"] <= PLAN_SECS, "this plan is older than 30 minutes: ask for a new preview")
+    return p
+
+
+# -------------------------------------------------------------------------------------------------------- branches
+GIT = ["git", "-c", "core.hooksPath=/dev/null", "-c", "protocol.allow=never", "-c", "protocol.https.allow=always",
+       "-c", "protocol.file.allow=" + ("always" if TEST else "never"), "-c", "core.fsmonitor=false", "-c", "gc.auto=0"]
+hub = None
+
+
+def github():
+    global hub
+    if hub is None:
+        need((SBIN / "cascade-github").is_file(), "the server has no GitHub identity yet (cascade-github)")
+        hub = module("cascade_github", SBIN / "cascade-github")
+    return hub
+
+
+def token_for(slug, permissions):
+    """A short-lived token for this one repository with these permissions only."""
+    known = {r["slug"]: r["id"] for r in (repository(n) for n in ("cascade", "cascade-publication", "scheduler"))}
+    return github().token(slug, known[slug], permissions)
+
+
+def ask(path, token):
+    """One read of GitHub's API."""
+    return github().call("GET", path, token)
+
+
+def repository(name):
+    policy = read(LANDING)
+    need(policy, "the landing policy (config/landing.json) cannot be read, so no branch can be called safe to delete")
+    r = policy["repositories"].get(name)
+    need(r, "repository: cascade, cascade-publication or scheduler")
+    need(all(k in r for k in ("slug", "id", "main", "protected", "release_refs")), f"the landing policy of {name} is incomplete")
+    return dict(r, name=name)
+
+
+def git(repo, *a, token=None, ok=(0,), input=None, timeout=900):
+    """Git with no configuration but ours. The token travels in the environment, which only root can read, never in argv."""
+    env = {"PATH": "/usr/bin:/bin", "HOME": "/nonexistent", "LANG": "C.UTF-8", "GIT_TERMINAL_PROMPT": "0",
+           "GIT_CONFIG_NOSYSTEM": "1", "GIT_CONFIG_GLOBAL": "/dev/null"}
+    if token:
+        basic = base64.b64encode(f"x-access-token:{token}".encode()).decode()
+        env.update(GIT_CONFIG_COUNT="1", GIT_CONFIG_KEY_0=f"http.{REMOTE}.extraheader",
+                   GIT_CONFIG_VALUE_0=f"Authorization: Basic {basic}")
+    r = subprocess.run([*GIT, "-C", str(repo), *a], capture_output=True, input=input, env=env, timeout=timeout)
+    if r.returncode not in ok:
+        raise Refused(f"git {a[0]}: {redact(r.stderr.decode(errors='replace').strip())[-400:]}")
+    return r.stdout.decode(errors="surrogateescape").rstrip("\n") if r.returncode == ok[0] else None
+
+
+def url(r):
+    return f"{REMOTE}{r['slug']}.git"
+
+
+def fetch(r, token):
+    """This server's own copy of the repository's branches as GitHub has them now."""
+    store = STATE / "git" / f"{r['name']}.git"
+    if not (store / "HEAD").exists():
+        store.parent.mkdir(parents=True, exist_ok=True, mode=0o700)
+        git(store.parent, "init", "-q", "--bare", str(store))
+    git(store, "fetch", "-q", "--prune", "--no-tags", url(r), "+refs/heads/*:refs/heads/*", token=token, timeout=1800)
+    return store
+
+
+def patches(store, commits):
+    """{commit: the identity of its change}, whitespace included, for ordinary commits. A commit whose change cannot be
+    compared this way (a merge, a binary file) has none."""
+    if not commits:
+        return {}
+    text = "".join(c + "\n" for c in commits)
+    raw = git(store, "diff-tree", "--stdin", "-p", "--full-index", "--root", input=text.encode()) + "\n"      # part of the last line
+    ids = dict(reversed(line.split()) for line in git(store, "patch-id", "--verbatim",
+                                                       input=raw.encode(errors="surrogateescape")).splitlines())
+    binary, at = set(), None
+    for line in raw.split("\n"):
+        at = line if SHA.fullmatch(line) else at
+        if line.startswith(("Binary files ", "GIT binary patch")):
+            binary.add(at)
+    return {c: i for c, i in ids.items() if c not in binary}
+
+
+def empty(store, commit):
+    """Whether a commit has one parent and changes nothing in it."""
+    line = git(store, "rev-list", "--parents", "-n1", commit).split()
+    return len(line) == 2 and git(store, "rev-parse", f"{line[0]}^{{tree}}") == git(store, "rev-parse", f"{line[1]}^{{tree}}")
+
+
+def left_behind(store, main, base, tip, blobs):
+    """The files whose content a branch held and gave up again, and main never had. Its landing did not carry them. An earlier
+    draft of a file that did land is not one: every squash leaves drafts behind."""
+    def held(*which):
+        rows = git(store, "rev-list", "--objects", "--filter=object:type=blob", "--filter-provided-objects", *which).split("\n")
+        return dict(r.partition(" ")[::2] for r in rows if r)
+    if not blobs:
+        blobs.update(held(main))
+    landed = set(git(store, "diff-tree", "-r", "-z", "--name-only", "--no-renames", "--diff-filter=d", base, tip).split("\0"))
+    last = {r.split()[2] for r in git(store, "ls-tree", "-r", "-z", tip).split("\0") if r}
+    return sorted({p for b, p in held(tip, "--not", main).items() if b not in blobs and b not in last and p not in landed})
+
+
+def content(store, main, tip, landed, blobs):
+    """(True, how) when everything the branch would bring is on main; (False, what is not). `landed` gives the identities of
+    the changes main has made since a commit; `blobs` keeps main's file contents from one branch to the next."""
+    if git(store, "merge-base", "--is-ancestor", tip, main, ok=(0, 1)) is not None:
+        return True, "main contains its tip"
+    ahead = git(store, "rev-list", tip, "--not", main).split()
+    n = f"{len(ahead)} commit{'s' if len(ahead) > 1 else ''} not on main"
+    base = git(store, "merge-base", main, tip, ok=(0, 1))
+    if not base:
+        return False, f"{n}, with no history in common"
+    if git(store, "diff-tree", "--quiet", base, tip, ok=(0, 1)) is not None:
+        # The commits cancel out, so main holding the sum says nothing about what is in them.
+        if all(empty(store, c) for c in ahead):
+            return True, "its commits change nothing"
+        return False, f"{n}, which undo each other: what they held is not on main"
+    merged, how = git(store, "merge-tree", "--write-tree", "--name-only", "--no-messages", main, tip, ok=(0, 1)), None
+    if merged and merged.split("\n")[0] == git(store, "rev-parse", f"{main}^{{tree}}"):
+        how = "merging it into main changes nothing: its change landed"
+    on_main = landed(base)
+    whole = git(store, "diff-tree", "-p", "--full-index", base, tip) + "\n"
+    if not how and "\nBinary files " not in whole and "\nGIT binary patch" not in whole:
+        same = git(store, "patch-id", "--verbatim", input=whole.encode(errors="surrogateescape")).split()
+        if same and same[0] in on_main:
+            how = f"its whole change is commit {on_main[same[0]][:12]} of main"
+    own = patches(store, ahead)
+    if len(own) == len(ahead) and all(i in on_main for i in own.values()):
+        return True, "each of its commits is on main as another commit"
+    lost = left_behind(store, main, base, tip, blobs) if how else []
+    if lost:
+        return False, f"its change landed, but not what it held for a time in {', '.join(lost[:5])}{f' and {len(lost) - 5} more' if len(lost) > 5 else ''}"
+    return (True, how) if how else (False, n)
+
+
+def pages(path, token):
+    out = []
+    for page in range(1, 51):
+        got = ask(f"{path}{'&' if '?' in path else '?'}per_page=100&page={page}", token)
+        out += got
+        if len(got) < 100:
+            return out
+    raise Refused(f"GitHub gave no end to {path.split('?')[0]}")
+
+
+def workspaces(r):
+    """{branch: workspace} for the branches live server workspaces stand on. Unreadable registration stops everything."""
+    where = r.get("in_use")
+    if not where:
+        return {}
+    d, out = ROOT / "state/gateway/workspaces", {}
+    need(d.is_dir(), "the gateway's workspace records cannot be read, so no branch can be called unused")
+    for f in d.glob("*.json"):
+        m = read(f)
+        need(isinstance(m, dict), f"the record of workspace {f.stem} cannot be read, so no branch can be called unused")
+        if m.get("retired_at") or (m.get("kind") == "release") != (where == "releases"):
+            continue
+        for b in (m.get("branch"), m.get("base")):
+            if b:
+                out[b] = m.get("ws") or f.stem
+    return out
+
+
+def rules(r, branch, token):
+    """What GitHub itself holds this branch to. A private repository on the free plan can have no such rules, and says so."""
+    q = branch.replace("%", "%25").replace("#", "%23").replace("?", "%3F")
+    try:
+        return sorted({x["type"] for x in ask(f"/repos/{r['slug']}/rules/branches/{q}?per_page=100", token)})
+    except Exception as e:                                          # noqa: BLE001  hub.Refused, whichever module it is from
+        if getattr(e, "code", None) == 403 and "Upgrade to GitHub" in str(e):
+            return []
+        raise
+
+
+def last_push(r, branch, token):
+    q = branch.replace("%", "%25").replace("&", "%26").replace("#", "%23").replace("+", "%2B")
+    got = ask(f"/repos/{r['slug']}/activity?ref=refs/heads/{q}&per_page=1", token)
+    return calendar.timegm(time.strptime(got[0]["timestamp"][:19], "%Y-%m-%dT%H:%M:%S")) if got else None
+
+
+def look(r, only=None):
+    """Every branch (or those in `only`) with its verdict, from GitHub and this server as they are now."""
+    token = token_for(r["slug"], {"contents": "read", "metadata": "read", "pull_requests": "read"})
+    me = ask(f"/repos/{r['slug']}", token)
+    need(me.get("id") == r["id"], f"{r['slug']} is repository {me.get('id')} on GitHub, not {r['id']}: nothing was looked at")
+    need(me.get("default_branch") == r["main"], f"the default branch of {r['slug']} is {me.get('default_branch')}, not {r['main']}")
+    store = fetch(r, token)
+    main = git(store, "rev-parse", f"refs/heads/{r['main']}^{{commit}}")
+    used = {}
+    for b in ask(f"/repos/{r['slug']}/branches?protected=true&per_page=100", token):
+        used[b["name"]] = ("protected", "GitHub protects it")
+    for pr in pages(f"/repos/{r['slug']}/pulls?state=open", token):
+        if ((pr["head"].get("repo") or {}).get("id")) == r["id"]:
+            used.setdefault(pr["head"]["ref"], ("in use", f"pull request {pr['number']} is open on it"))
+        used.setdefault(pr["base"]["ref"], ("in use", f"pull request {pr['number']} would go into it"))
+    for b, ws in workspaces(r).items():
+        used.setdefault(b, ("in use", f"server workspace {ws} stands on it"))
+    known, blobs = {}, {}
+
+    def landed(base):
+        """{the identity of a change: the commit} for what main has done since `base`; each commit is read once."""
+        since = git(store, "rev-list", "--no-merges", main, "--not", base).split()
+        new = [c for c in since if c not in known]
+        known.update({**dict.fromkeys(new), **patches(store, new)})
+        return {known[c]: c for c in since if known[c]}
+    rows = []
+    for line in git(store, "for-each-ref", "refs/heads", "--format=%(objectname) %(committerdate:unix) %(refname:strip=2)").splitlines():
+        tip, at, b = line.split(" ", 2)
+        if only is not None and b not in only:
+            continue
+        done, how = (True, "it is main") if b == r["main"] else content(store, main, tip, landed, blobs)
+        row = {"branch": b, "tip": tip, "age_days": max(0, int((time.time() - int(at)) // DAY))}
+        fixed = [p for p in r["protected"] if fnmatch.fnmatchcase(b, p)]
+        release = [p for p in r["release_refs"] if fnmatch.fnmatchcase(b, p)]
+        if b == r["main"] or fixed:
+            row.update(verdict="protected", why="kept by the server's policy")
+        elif release:
+            row.update(verdict="release", why="a release is made from it")
+        elif b in used:
+            row.update(verdict=used[b][0], why=used[b][1] + ("" if not done else "; " + how))
+        else:
+            row.update(verdict="integrated" if done else "unique work", why=how)
+        rows.append(row)
+
+    def github_says(row):
+        kept, pushed = rules(r, row["branch"], token), last_push(r, row["branch"], token)
+        if kept:
+            row.update(verdict="protected", why=f"GitHub's rules hold it ({', '.join(kept)})")
+        elif pushed is None or time.time() - pushed < DAY:
+            row.update(verdict="in use", why=("GitHub does not say when it was last pushed" if pushed is None else
+                                              "pushed within the last day") + "; " + row["why"])
+    with concurrent.futures.ThreadPoolExecutor(8) as pool:
+        list(pool.map(github_says, [x for x in rows if x["verdict"] == "integrated"]))
+    return store, main, rows
+
+
+def branches(name, by, asked):
+    need(BY_RE.fullmatch(by or ""), "by: 1-64 of [A-Za-z0-9._:-]")
+    r = repository(name)
+    need(len(asked) <= 200, "at most 200 branches at a time")
+    _, main, rows = look(r)
+    missing = sorted(set(asked) - {x["branch"] for x in rows})
+    go = [x for x in rows if x["verdict"] == "integrated" and (not asked or x["branch"] in asked)]
+    out = {"repository": name, "main": main, "count": {}, "branches": sorted(rows, key=lambda x: (x["verdict"], x["branch"]))}
+    for x in rows:
+        out["count"][x["verdict"]] = out["count"].get(x["verdict"], 0) + 1
+    if missing:
+        out["no_such_branch"] = missing
+    if asked:
+        out["not_deletable"] = [x for x in rows if x["branch"] in asked and x not in go]
+    if go:
+        out["would_delete"] = [x["branch"] for x in go]
+        out.update(make_plan(f"branches-{name}", by, [{"branch": x["branch"], "tip": x["tip"]} for x in go], repository=name))
+    return out
+
+
+def branches_apply(pid, by):
+    p = take_plan(pid, by, "branches")
+    r = repository(p["repository"])
+    held = lock(STATE / f"{r['name']}.lock")
+    need(held, "another deletion in this repository is running: ask for a new preview when it has ended")
+    asked = {x["branch"]: x["tip"] for x in p["resources"]}
+    store, main, rows = look(r, only=asked)
+    now = {x["branch"]: x for x in rows}
+    deleted, refused = [], []
+    token = token_for(r["slug"], {"contents": "write"})
+    for b, tip in asked.items():
+        x, ref = now.get(b), f"refs/heads/{b}"
+        if x is None:
+            refused.append({"branch": b, "why": "it is already gone"})
+            continue
+        if x["tip"] != tip or x["verdict"] != "integrated":
+            refused.append({"branch": b, "why": f"it moved to {x['tip'][:12]} after the preview" if x["tip"] != tip else
+                            f"{x['verdict']}: {x['why']}"})
+            continue
+        try:
+            # GitHub deletes it only if it still stands at the tip that was looked at.
+            git(store, "push", "-q", f"--force-with-lease={ref}:{tip}", url(r), f":{ref}", token=token)
+            # ls-remote also gives refs that only end in this name.
+            left = [x for x in git(store, "ls-remote", url(r), ref, token=token).splitlines() if x.split("\t")[-1] == ref]
+        except (Refused, subprocess.TimeoutExpired) as e:
+            refused.append({"branch": b, "why": f"GitHub did not delete it: {str(e)[-300:]}"})
+            continue
+        if left:
+            refused.append({"branch": b, "why": f"it is on GitHub again at {left[0][:12]}"})
+            continue
+        git(store, "update-ref", "-d", ref, tip)
+        deleted.append({"branch": b, "tip": tip, "why": x["why"]})
+        record(did="branch deleted", by=by, repository=r["slug"], branch=b, tip=tip, main=main, why=x["why"])
+    return {"repository": r["name"], "main": main, "deleted": deleted, "refused": refused}
+
+
+# ----------------------------------------------------------------------------------------------------- diagnostics
+# What each unit writes to its journal decides what may be shown. `own`: programs that report on themselves, shown with
+# credentials taken out. `forms`: services that handle case texts, held Library texts, readers' answers and briefs, whose
+# error lines can quote what they were given: only lines of a known form are shown, and an error by its kind and place alone.
+# None: state only. The Scheduler writes sign-in links to its log, and Caddy writes its environment.
+UNITS = {
+    "cascade-gateway": dict(log="forms", restart="gateway"), "cascade-bank": dict(log="forms", restart="/run/cascade-bank/bank.sock"),
+    "cascade-research": dict(log="forms", restart="/run/cascade-research/research.sock"),
+    "cascade-library": dict(log="forms", restart="/run/cascade-library/library.sock"),
+    "cascade-lessons": dict(log="forms", restart="/run/cascade-lessons/lessons.sock"),
+    "cascade-backup": dict(log="marked"), "cascade-backup-drill": dict(log="marked"),
+    "cascade-corpus-refresh": dict(log="own"), "cascade-corpus-pinned": dict(log="own"), "cascade-alerts": dict(log=None),
+    "cascade-gateway-watch": dict(log="own"), "caddy": dict(log=None),
+    "dhp-office": dict(log=None, restart="/run/scheduler/app.sock"), "dhp-office-db": dict(log=None)}
+VALUE = r"""(?:"[^"]*"?|'[^']*'?|[^\s"'&,;]+)"""
+SECRETS = [(re.compile(p, re.I if i else 0), to) for p, i, to in (
+    (r"""(\b(?:proxy-)?authorization["']?\s*[:=]\s*).*""", 1, r"\1[withheld]"), (r"""(\b(?:set-)?cookie["']?\s*[:=]\s*).*""", 1, r"\1[withheld]"),
+    (r"\b(?:bearer|basic)\s+[\w.~+/=-]{8,}", 1, "[withheld]"),
+    (r"\b(?:cgw|crt|cac)_[\w-]{6,}", 0, "[token]"), (r"\bgh[a-z]_\w{10,}", 0, "[token]"), (r"\bgithub_pat_\w{10,}", 0, "[token]"),
+    (r"\b(?:sk|pk|rk|xox[a-z])[-_][\w-]{10,}", 0, "[key]"), (r"\b(?:AKIA|ASIA|AIza)[\w-]{12,}", 0, "[key]"),
+    (r"\bAGE-SECRET-KEY-\w+", 0, "[key]"), (r"\beyJ[\w-]{8,}\.[\w-]+\.?[\w-]*", 0, "[token]"),
+    (r"\b[A-Z2-9]{4}-[A-Z2-9]{4}-[A-Z2-9]{4}\b", 0, "[code]"), (r"(\b[a-z][a-z0-9+.-]*://)[^\s/@]+@", 1, r"\1[withheld]@"),
+    (r"(\b[\w-]*(?:password|passwd|passphrase|secret|token|api_?key|private_?key|code_verifier)[\w-]*[\"']?\s*[:=]\s*)" + VALUE, 1, r"\1[withheld]"),
+    (r"(\b(?:password|passwd|passphrase)\s+(?:is\s+|was\s+)?)(?![:=\[])" + VALUE, 1, r"\1[withheld]"),
+    (r"([?&][\w.-]+=)[^\s&\"']+", 0, r"\1…"), (r"\b(?=[\w-]*[a-z])(?=[\w-]*[A-Z])(?=[\w-]*\d)[\w-]{36,}", 0, "[withheld]"))]
+FORMS = [re.compile(p) for p in (
+    r'(?:INFO:\s+)?(?:[\w.:\[\]]+ - |(?:bank|research|library|lessons) )"(?:GET|POST|HEAD|PUT|DELETE|OPTIONS) (/[\w./+%-]{0,200})(?:\?\S*)? HTTP/[\d.]+" \d{3}(?: [\w -]{0,40})?',
+    r"INFO:\s+(?:Started server process \[\d+\]|Waiting for application startup\.|Application startup complete\.|Shutting down|"
+    r"Waiting for [\w ().]+|Application shutdown complete\.|Finished server process \[\d+\]|Uvicorn running on [\w:/.]+ \([\w +]+\))",
+    r"cascade-[a-z]+ listening on [\w/.]+", r"corpus edition [\w.+-]+ loaded", r"shape index ready in [\d.]+ s",
+    r"Traceback \(most recent call last\):", r'\s*File "[\w/.<>-]+", line \d+, in [\w<>.]+')]
+ERROR = re.compile(r"(?:[a-z][\w ./-]{0,60}: )?([A-Za-z_][\w.]*(?:Error|Exception|Exit|Interrupt|Timeout|Refused|Forbidden|NotFound|Bad))(?::.*)?$")
+MARKED = re.compile(r"\[cascade-backup\] |(?:fatal|error|remote|ssh|age|tar|du|mktemp|No space left)\b")
+
+
+def redact(text):
+    for p, to in SECRETS:
+        text = p.sub(to, text)
+    return text
+
+
+def shown(kind, lines):
+    """(the lines that may be shown, how many were withheld), from (time, program, text). What `kind` lets through: see UNITS."""
+    out, held, key = [], 0, False
+    for at, name, text in lines:
+        for line in text.splitlines() or [""]:
+            line = re.sub(r"\x1b\[[0-9;]*[A-Za-z]|[\x00-\x08\x0b-\x1f\x7f]", "", line)
+            if "PRIVATE KEY-----" in line:
+                key, line = "-----BEGIN" in line and "-----END" not in line, "[private key]"
+            elif key:
+                continue
+            elif name == "systemd":
+                pass
+            elif name in ("sudo", "su", "cron") or kind is None:     # sudo writes whole command lines, arguments and all
+                held += 1
+                continue
+            elif kind == "marked" and not MARKED.match(line):
+                held += 1
+                continue
+            elif kind == "forms":
+                m = next((m for f in FORMS if (m := f.match(line))), None)
+                e = None if m else ERROR.match(line)
+                if not m and not e:
+                    held += 1
+                    continue
+                line = f"{e[1][:80]} (its message is withheld)" if e else re.sub(r"\?\S*|^INFO:\s+\S+ - ", "", m[0])
+            out.append(f"{at} {redact(line)[:400]}" if at else redact(line)[:400])
+    return out, held
+
+
+def show(unit, *props):
+    r = subprocess.run(["systemctl", "show", unit, *[x for p in props for x in ("-p", p)]], capture_output=True, text=True, timeout=30)
+    return dict(ln.split("=", 1) for ln in r.stdout.splitlines() if "=" in ln)
+
+
+def state_of(unit):
+    s = show(f"{unit}.service", "LoadState", "ActiveState", "SubState", "Result", "ExecMainStatus", "NRestarts", "ActiveEnterTimestamp",
+             "ExecMainExitTimestamp", "MemoryCurrent")
+    if s.get("LoadState") != "loaded":
+        return {"state": "not installed"}
+    mem = s.get("MemoryCurrent", "")
+    return {"state": f"{s.get('ActiveState')} ({s.get('SubState')})", "result": s.get("Result"), "exit_status": s.get("ExecMainStatus"),
+            "restarts": s.get("NRestarts"), "since": s.get("ActiveEnterTimestamp") or None, "last_ended": s.get("ExecMainExitTimestamp") or None,
+            "memory_mib": round(int(mem) / 2**20) if mem.isdigit() else None}
+
+
+def journal(unit, n):
+    """(the latest lines of a unit's journal that may be shown, how many of its latest `n` entries' lines were withheld)."""
+    r = subprocess.run(["journalctl", "-u", f"{unit}.service", "-n", str(n), "--no-pager", "-o", "json"], capture_output=True, text=True,
+                       errors="replace", timeout=60)
+    entries = []
+    for ln in r.stdout.splitlines():
+        try:
+            j = json.loads(ln)
+        except ValueError:
+            continue
+        text = j.get("MESSAGE")
+        if isinstance(text, list):                                   # journald gives bytes for a message that is not plain text
+            text = bytes(text).decode(errors="replace")
+        entries.append((stamp(int(j.get("__REALTIME_TIMESTAMP", 0)) / 1e6), j.get("SYSLOG_IDENTIFIER"), text or ""))
+    seen, held = shown(UNITS[unit]["log"], entries)
+    return seen[-n:], held
+
+
+def diagnose(unit=None, lines="60"):
+    if unit is None:
+        return {"units": {u: {**state_of(u), "log": bool(w["log"]), "can_restart": bool(w.get("restart"))} for u, w in UNITS.items()},
+                "gateway_watch": read(STATE / "watch.json")}
+    need(unit in UNITS, f"unit: one of {', '.join(UNITS)}")
+    need(lines.isdigit() and 1 <= int(lines) <= 300, "lines: 1 to 300")
+    out = {"unit": unit, **state_of(unit)}
+    if UNITS[unit]["log"] is None:
+        return {**out, "log": None, "why": "this unit's log can hold sign-in links, settings or nothing of use: its state only"}
+    seen, held = journal(unit, int(lines))
+    return {**out, "log": seen, "withheld_lines": held}
+
+
+# --------------------------------------------------------------------------------------------------------- restart
+
+def ops():
+    """cascade-ops' own reading of what is running: one definition of `busy` for deploys and for this."""
+    return module("cascade_ops", SBIN / "cascade-ops")
+
+
+def busy_landing():
+    """The repository whose landing is running (cascade-land holds a lock for each)."""
+    for f in Path(setting("CASCADE_TIDY_LAND", "/var/lib/cascade-land")).glob("*.lock"):
+        held = lock(f)
+        if held is None:
+            return f.stem
+        held.close()
+    return None
+
+
+def may_restart(unit, by, holding=False):
+    need(UNITS.get(unit, {}).get("restart"), "unit: one of " + ", ".join(u for u, w in UNITS.items() if w.get("restart")))
+    need(BY_RE.fullmatch(by or ""), "by: 1-64 of [A-Za-z0-9._:-]")
+    o = ops()
+    busy = o.busy_ops()
+    need(not busy, f"{busy[0] if busy else ''} is running and may be using this service: follow it with ops_status and restart when it has ended")
+    landing = busy_landing()
+    need(not landing, f"a landing on {landing} is running: restart when it has ended")
+    if not holding:
+        free = lock(RUN / "cascade-deploy.lock")
+        need(free, "a deploy or e2e holds the deploy lock: restart when it has ended")
+        free.close()
+    if unit.startswith("dhp-"):
+        need(not (OFFICE / "upgrade-pending").exists(), "a Scheduler upgrade is unfinished (upgrade-pending): a restart could "
+             "start the wrong release. It needs recovery first")
+        free = lock(RUN / "dhp-office-install.lock")
+        need(free, "the Scheduler's installer is running")
+        free.close()
+    elif show(f"{unit}.service", "ActiveState").get("ActiveState") == "active":
+        # One that is down interrupts nothing. The services beside the gateway answer research jobs and hold writes in flight.
+        jobs = o.gateway_jobs()
+        n = o.research_waiting(jobs)
+        need(not n, f"{n} research job(s) are running or queued (commissions: {', '.join(jobs.get('research_commissions') or []) or 'none named'}) "
+             "and a restart would interrupt them")
+
+
+def answers(where, timeout=10):
+    """Whether a service answers a request, not only whether its process exists."""
+    path = "/healthz" if where == "gateway" else "/sign-in" if where.startswith("/run/scheduler/") else "/status"
+    try:
+        if where == "gateway":
+            c = http.client.HTTPConnection(GATEWAY, timeout=timeout)
+        else:
+            c = http.client.HTTPConnection("localhost", timeout=timeout)
+            c.sock = socket.socket(socket.AF_UNIX)
+            c.sock.settimeout(timeout)
+            c.sock.connect(where)
+        c.request("GET", path, headers={"Host": "localhost", "Connection": "close", "X-Forwarded-For": "127.0.0.1"})
+        return c.getresponse().status == 200
+    except (OSError, http.client.HTTPException):
+        return False
+
+
+def wait_healthy(where, secs):
+    until = time.time() + secs
+    while True:
+        if answers(where):
+            return True
+        if time.time() >= until:
+            return False
+        time.sleep(2 if not TEST else 0.05)
+
+
+HEALTH_SECS = float(setting("CASCADE_TIDY_HEALTH_SECS", "120"))
+
+
+def restart(unit, by):
+    held = lock(RUN / "cascade-deploy.lock")                         # nothing is deployed, tested or restarted beside this
+    need(held, "a deploy or e2e holds the deploy lock: restart when it has ended")
+    may_restart(unit, by, holding=True)
+    if unit == "cascade-gateway" and not TEST:
+        time.sleep(3)                                                # the answer that names this operation leaves first
+    before = state_of(unit)
+    subprocess.run(["systemctl", "reset-failed", f"{unit}.service"], capture_output=True, timeout=30)
+    r = subprocess.run(["systemctl", "restart", f"{unit}.service"], capture_output=True, text=True, timeout=300)
+    ok = r.returncode == 0 and wait_healthy(UNITS[unit]["restart"], HEALTH_SECS)
+    record(did="restart", by=by, unit=unit, healthy=ok, was=before.get("state"))
+    after = state_of(unit)
+    need(ok, f"{unit} was restarted and does not answer: {after.get('state')}, {after.get('result')}. ops_diagnose shows its log; "
+             "ops_recover goes back to the last release that passed its checks")
+    return {"unit": unit, "healthy": True, "was": before, "now": after}
+
+
+# ------------------------------------------------------------------------------------------------------------ disk
+RETIRED = re.compile(r"([a-z0-9][a-z0-9-]{0,30})-(\d{8}T\d{6}Z)")
+TEST_SLOTS = ("e2e-pool-a", "e2e-pool-b", "e2e-pool-deps", "e2e-pool-release")     # gateway core.TEST_SLOTS: end-to-end tests only
+
+
+def mounts():
+    return {re.sub(r"\\([0-7]{3})", lambda m: chr(int(m[1], 8)), ln.split()[4]) for ln in open("/proc/self/mountinfo")}
+
+
+def identity(path):
+    """What a directory or file is, so that the thing deleted is the thing shown. None for a link or anything unusual."""
+    try:
+        s = path.lstat()
+        if path.resolve(strict=True) != path or not (stat.S_ISDIR(s.st_mode) or stat.S_ISREG(s.st_mode)):
+            return None
+        return [s.st_dev, s.st_ino, s.st_mtime_ns]
+    except OSError:
+        return None
+
+
+def size(path):
+    o = subprocess.run(["du", "-sxB1", str(path)], capture_output=True, text=True).stdout.split()
+    return int(o[0]) if o else 0
+
+
+def published(name, tree):
+    """Whether nothing in this retired workspace is unpublished: every commit is on a branch of GitHub it knew, and no file
+    differs. Build output (.lake) does not count, as it does not for the backup."""
+    gd = ROOT / "state/gateway/git" / f"{name}.git"
+    wt, meta = tree / "repo", read(ROOT / "state/gateway/workspaces" / f"{name}.json")
+    # The name may have been given out again: the record and the repository are then the newer workspace's.
+    if not meta or not meta.get("retired_at") or not gd.is_dir() or not wt.is_dir() or (ROOT / "workspaces" / name).exists():
+        return False
+    if len(list((ROOT / "workspaces/.retired").glob(f"{name}-[0-9]*T[0-9]*Z"))) != 1:
+        return False
+    g = [*GIT, f"--git-dir={gd}", f"--work-tree={wt}", "-c", "safe.directory=*"]
+    env = {"PATH": "/usr/bin:/bin", "HOME": "/nonexistent", "GIT_CONFIG_NOSYSTEM": "1", "GIT_CONFIG_GLOBAL": "/dev/null",
+           "GIT_OPTIONAL_LOCKS": "0"}
+
+    def run(*a):
+        r = subprocess.run([*g, *a], capture_output=True, text=True, errors="replace", env=env, timeout=300)
+        return r.stdout if r.returncode == 0 else None
+    links, ahead = run("ls-files", "-s"), run("rev-list", "--count", "--all", "HEAD", "--not", "--remotes")
+    if links is None or ahead is None or any(ln.startswith("160000") for ln in links.splitlines()) or ahead.strip() != "0":
+        return False
+    changed = run("status", "--porcelain=v1", "-z", "--untracked-files=all", "--ignored=no")
+    return changed is not None and all(e[3:].startswith(".lake/") for e in changed.split("\0") if len(e) > 3)
+
+
+def candidates():
+    """(path, why it may go, how it comes back). Each rule names a place where only things of one kind are kept, and a test of
+    each thing in it. Backups, the bank, registries, evidence, live workspaces, unpublished work and logs are in none of them."""
+    now = time.time()
+
+    def old(p, days):
+        try:
+            return now - p.lstat().st_mtime > days * DAY
+        except OSError:
+            return False
+    live, mounted = ops(), mounts()
+    for op in sorted((ROOT / "scratch/native-check").glob("native-*")):
+        if live.OP_RE.match(op.name) and old(op, 1) and not live.unit_active(op.name) and str(op / "merged") not in mounted:
+            for part in ("upper", "work", "merged", "home"):         # `nc` holds the result and the kernels' logs, and stays
+                yield op / part, "working files of a native check that has ended; its result stays", "the next native check"
+    for d in sorted((ROOT / "scratch/lake-check").glob("*")):
+        yield d, "working files of a `lake check` that a deploy left behind", "deploy step 50"
+    for pattern in ("shared/foundations/.stage-*", "shared/mathlib/.tmp-*", "shared/loogle/*.tmp", "shared/loogle/src-*",
+                    "shared/loogle/index/*.tmp"):
+        for d in sorted(ROOT.glob(pattern)):
+            if old(d, 1):
+                yield d, "an unfinished build that was never put in service", "deploy steps 46 to 52"
+    for slot in TEST_SLOTS:
+        for d in sorted((ROOT / "state/gateway/test-history" / slot).glob("*")):
+            if old(d, 7):
+                yield d, "the Git history of a finished end-to-end run", "never needed: test work only"
+        for d in sorted((ROOT / "workspaces/.retired").glob(f"{slot}-*")):
+            m = RETIRED.fullmatch(d.name)
+            if m and m[1] == slot and retired_for(m[2]) > 7 and read(d.with_name(d.name + ".json")):
+                yield d, "the files of a finished end-to-end run", "never needed: test work only"
+    for d in sorted((ROOT / "workspaces/.retired").glob("*")):
+        m = RETIRED.fullmatch(d.name)
+        built = [b for b in (d / "overlay/upper/.lake/build", d / "repo/.lake/build", d / "repo/NATIVE/LEAN/.lake/build") if b.is_dir()]
+        for b in built if m and m[1] not in TEST_SLOTS and retired_for(m[2]) > 14 and built and published(m[1], d) else ():
+            yield b, "build output in a workspace retired over two weeks ago, all of whose work is on GitHub", "compiled again from its sources"
+    if not (OFFICE / "upgrade-pending").exists():
+        for d in sorted(OFFICE.glob("work.*")):
+            if re.fullmatch(r"work\.\w{8}", d.name) and old(d, 1):
+                yield d, "the working directory of a Scheduler build that did not finish", "the next Scheduler release"
+    for f in sorted(f for f in APT.glob("*.deb") if old(f, 1)):
+        yield f, "a downloaded package", "apt downloads it again"
+
+
+def retired_for(when):
+    return (time.time() - calendar.timegm(time.strptime(when, "%Y%m%dT%H%M%SZ"))) / DAY
+
+
+def proposals():
+    mounted, out = mounts(), []
+    for path, why, back in candidates():
+        what = identity(path)
+        if what and not any(m == str(path) or m.startswith(f"{path}/") for m in mounted):
+            out.append({"path": str(path), "identity": what, "why": why, "comes_back": back})
+    return out
+
+
+def disk(by):
+    need(BY_RE.fullmatch(by or ""), "by: 1-64 of [A-Za-z0-9._:-]")
+    rows = [{**p, "bytes": size(p["path"])} for p in proposals()]
+    rows = sorted((r for r in rows if r["bytes"]), key=lambda r: -r["bytes"])
+    u = shutil.disk_usage(ROOT)
+    total, groups = sum(r["bytes"] for r in rows), {}
+    for r in rows:
+        g = groups.setdefault(r["why"], {"items": 0, "mib": 0, "comes_back": r["comes_back"]})
+        g["items"], g["mib"] = g["items"] + 1, round(g["mib"] + r["bytes"] / 2**20, 1)
+    out = {"disk": {"total_gib": round(u.total / 2**30, 1), "free_gib": round(u.free / 2**30, 1)}, "would_free_mib": round(total / 2**20, 1),
+           "groups": groups, "largest": [{"path": r["path"], "mib": round(r["bytes"] / 2**20, 1), "why": r["why"]} for r in rows[:40]],
+           "kept_for_the_owner": retained()}
+    if rows:
+        out.update(make_plan("disk", by, rows))
+    return out
+
+
+def retained():
+    """What also takes space and is not this program's to delete, because it is the only copy of something."""
+    old = [d for d in OFFICE.glob("build.*") if d.resolve() != (OFFICE / "release").resolve()]
+    return [{"what": "earlier Scheduler releases, each kept with the database it stopped using (dhp_before_upgrade_*)",
+             "items": len(old), "why": "the databases are the only copy of the records as they were"}] if old else []
+
+
+def disk_apply(pid, by):
+    p = take_plan(pid, by, "disk")
+    held = lock(RUN / "cascade-deploy.lock")                         # deploy steps work in the same places
+    need(held, "a deploy or e2e is running: ask for a new preview when it has ended")
+    office = lock(RUN / "dhp-office-install.lock")
+    now = {x["path"]: x for x in proposals()}
+    gone, refused, freed = 0, [], 0
+    for want in p["resources"]:
+        path, x = Path(want["path"]), now.get(want["path"])
+        why = ("it is gone, or is no longer safe to delete" if x is None else "it changed after the preview" if x["identity"] != want["identity"]
+               else "the Scheduler's installer is running" if office is None and path.is_relative_to(OFFICE) else None)
+        if not why:
+            try:
+                if path.is_dir():
+                    shutil.rmtree(path)                              # follows no link, whatever is put in its way
+                    pin = path.with_name(path.name + ".json")
+                    if path.parent.name == ".retired" and RETIRED.fullmatch(path.name):
+                        pin.unlink(missing_ok=True)                  # its registration names a directory that is gone
+                else:
+                    path.unlink()
+            except OSError as e:
+                why = f"{type(e).__name__}: {e.strerror}"
+        if why:
+            refused.append({"path": want["path"], "why": why})
+            continue
+        gone, freed = gone + 1, freed + want["bytes"]
+        record(did="deleted", by=by, path=want["path"], bytes=want["bytes"], why=want["why"])
+    return {"deleted": gone, "freed_mib": round(freed / 2**20, 1), "refused": refused[:50], "refused_count": len(refused),
+            "free_gib": round(shutil.disk_usage(ROOT).free / 2**30, 1)}
+
+
+# ----------------------------------------------------------------------------------------------------------- watch
+# systemd's Restart=always starts the gateway again when its process ends. It does nothing for one that is running and
+# answers nobody, and with RestartSec=3 a gateway that dies at every start is started for ever, never counts as failed and
+# is never reported. While the gateway is down no tool can be called, so this looks from outside, every minute.
+MISSES, TRIES, WINDOW, APART = 3, 3, 6 * HOUR, 300
+
+
+def watch():
+    f, now = STATE / "watch.json", time.time()
+    s = read(f) or {}
+    was = json.dumps(s, sort_keys=True)
+    unit = show("cascade-gateway.service", "ActiveState", "Result", "UnitFileState")
+    if answers("gateway"):
+        if s.get("misses") or s.get("alert"):
+            s.update(recovered_at=stamp(), misses=0, alert=None)
+    elif unit.get("ActiveState") == "inactive" and unit.get("Result") == "success" or unit.get("UnitFileState") in ("disabled", "masked"):
+        # Someone stopped it: a host move needs exactly that, and starting it would write to the host being left.
+        s["misses"] = s.get("misses", 0) + 1
+        if s["misses"] >= 30:
+            s["alert"] = "the gateway was stopped by hand and has been down for half an hour; the watch does not start it"
+    else:
+        held = lock(RUN / "cascade-deploy.lock")
+        if held is None or ops().busy_ops():
+            return {"gateway": "down", "watch": "a deploy or e2e is running: left to it"}       # a deploy restarts and checks it itself
+        s["misses"] = s.get("misses", 0) + 1
+        tries = [t for t in s.get("tries", []) if now - t < WINDOW]
+        if s["misses"] >= MISSES and not s.get("alert"):
+            if len(tries) >= TRIES:
+                s["alert"] = (f"the gateway does not answer and {TRIES} restarts in {WINDOW // HOUR} hours have not helped; "
+                              "the watch has stopped trying until it answers again")
+                record(did="gateway watch gave up", by="cascade-gateway-watch", state=unit.get("ActiveState"))
+            elif not tries or now - tries[-1] >= APART:
+                tries.append(now)
+                s["tries"] = tries
+                write(f, s)                                          # counted before it is done, so that a crash here is bounded too
+                subprocess.run(["systemctl", "reset-failed", "cascade-gateway.service"], capture_output=True, timeout=30)
+                subprocess.run(["systemctl", "restart", "cascade-gateway.service"], capture_output=True, timeout=300)
+                ok = wait_healthy("gateway", HEALTH_SECS / 2)
+                record(did="restart", by="cascade-gateway-watch", unit="cascade-gateway", healthy=ok, was=unit.get("ActiveState"),
+                       why=f"no answer {s['misses']} times running")
+                if ok:
+                    s.update(misses=0, recovered_at=stamp())
+    if json.dumps(s, sort_keys=True) != was:
+        write(f, s)
+    return {"gateway": "answers" if not s.get("misses") else "down", **({"alert": s["alert"]} if s.get("alert") else {})}
+
+
+def main(a):
+    need(os.getuid() == 0 or TEST, "must run as root (via cascade-ops)")
+    c, rest = (a[0], a[1:]) if a else (None, [])
+    if c == "branches" and len(rest) >= 2:
+        return branches(rest[0], rest[1], rest[2:])
+    if c == "branches-apply" and len(rest) == 2:
+        return branches_apply(*rest)
+    if c == "diagnose" and len(rest) <= 2:
+        return diagnose(*rest)
+    if c == "restart" and len(rest) == 3 and rest[2] == "--check":
+        may_restart(*rest[:2])
+        return {"unit": rest[0], "may_restart": True}
+    if c == "restart" and len(rest) == 2:
+        return restart(*rest)
+    if c == "disk" and len(rest) == 1:
+        return disk(*rest)
+    if c == "disk-apply" and len(rest) == 2:
+        return disk_apply(*rest)
+    if c == "watch" and not rest:
+        return watch()
+    raise Refused("usage: see the module docstring")
+
+
+if __name__ == "__main__":
+    os.umask(0o077)
+    try:
+        print(json.dumps({"ok": True, **main(sys.argv[1:])}))
+    except Exception as why:                                         # noqa: BLE001  one JSON line whatever happens
+        known = isinstance(why, Refused) or type(why).__name__ == "Refused"
+        at = why.__traceback__
+        while at.tb_next:
+            at = at.tb_next
+        print(json.dumps({"ok": False, "error": redact(str(why)) if known else f"{type(why).__name__} at line {at.tb_lineno} of {Path(at.tb_frame.f_code.co_filename).name}"}))
+        sys.exit(2)

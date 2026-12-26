@@ -82,6 +82,8 @@ def main():
     for lj in sorted(HERE.glob("*/lesson.json")):
         lesson, version, page = build_lesson(lj.parent, commit)
         dest = a.out / lesson["path"].strip("/")
+        if not dest.resolve().is_relative_to(a.out.resolve()):
+            raise SystemExit(f"{lj}: path leaves the site: {lesson['path']}")
         dest.mkdir(parents=True, exist_ok=True)
         (dest / "index.html").write_text(page, encoding="utf-8")
         built.append({"id": lesson["id"], "path": lesson["path"], "version": version,
