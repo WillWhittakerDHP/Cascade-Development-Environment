@@ -32,7 +32,7 @@
   "CascadeServer/proposals/mathematical-memory/IMPLEMENTATION.md",
   "CascadeServer/sandbox/gitconfig",
   "CascadeServer/sbin/cascade-admin", "CascadeServer/sbin/cascade-backup", "CascadeServer/sbin/cascade-capacity",
-  "CascadeServer/sbin/cascade-corpus-refresh", "CascadeServer/deploy/files/with-postgres", "CascadeServer/sbin/cascade-github", "CascadeServer/sbin/cascade-job", "CascadeServer/sbin/cascade-land", "CascadeServer/sbin/cascade-lessons",
+  "CascadeServer/sbin/cascade-corpus-refresh", "CascadeServer/deploy/files/with-postgres", "CascadeServer/sbin/cascade-github", "CascadeServer/sbin/cascade-watch", "CascadeServer/sbin/cascade-job", "CascadeServer/sbin/cascade-land", "CascadeServer/sbin/cascade-lessons",
   "CascadeServer/sbin/cascade-library", "CascadeServer/sbin/cascade-native-check", "CascadeServer/sbin/cascade-ops",
   "CascadeServer/sbin/cascade-reclaim-ids", "CascadeServer/sbin/cascade-scheduler", "CascadeServer/sbin/cascade-tidy",
   "Lessons/books-i-ii/content/cases.json", "Lessons/books-i-ii/content/slides2.js", "Lessons/books-i-ii/content/slides_a.js", "Lessons/books-i-ii/content/slides_c.js", "Lessons/books-i-ii/engine/core.js", "Lessons/books-i-ii/engine/feedback.js", "Lessons/books-i-ii/engine/styles.css", "Lessons/books-i-ii/engine/ui.js", "Lessons/books-i-ii/engine/widgets1.js", "Lessons/books-i-ii/engine/widgets2.js", "Lessons/books-i-ii/engine/widgets3.js", "Lessons/books-i-ii/lesson.json",

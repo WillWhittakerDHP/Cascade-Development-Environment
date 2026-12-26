@@ -2154,8 +2154,8 @@ ALERTS_FILE = C.STATE / "alerts.json"
 
 async def status_alerts(request: Request):
     """Public: what has failed or gone stale on the server (failed cascade units, backups, the restore drill), as
-    `cascade-ops alerts --write` last recorded it every 30 minutes. Read by the repository's alert workflow, which
-    opens, deduplicates and closes GitHub issues labelled `alert`. Holds no secrets."""
+    `cascade-ops alerts --write` last recorded it every 30 minutes. 200 while there is nothing, 503 while there is something,
+    so that any monitor outside this server can watch it. Holds no secrets."""
     try:
         d = json.loads(ALERTS_FILE.read_text())
     except (OSError, ValueError) as e:
@@ -2164,7 +2164,7 @@ async def status_alerts(request: Request):
     if age > 2 * 3600:
         d.setdefault("alerts", []).append({"key": "alerts-stale", "title": "the server's alert check has not run "
                                            "for over 2 hours", "detail": f"snapshot {int(age)} s old"})
-    return JSONResponse({"ok": True, **d})
+    return JSONResponse({"ok": not d.get("alerts"), **d}, 503 if d.get("alerts") else 200)
 
 
 async def _left(receive):

@@ -423,7 +423,8 @@ UNITS = {
     "cascade-library": dict(log="forms", restart="/run/cascade-library/library.sock"),
     "cascade-lessons": dict(log="forms", restart="/run/cascade-lessons/lessons.sock"),
     "cascade-backup": dict(log="marked"), "cascade-backup-drill": dict(log="marked"),
-    "cascade-corpus-refresh": dict(log="own"), "cascade-corpus-pinned": dict(log="own"), "cascade-alerts": dict(log=None),
+    "cascade-corpus-refresh": dict(log="own"), "cascade-corpus-pinned": dict(log="own"), "cascade-alerts": dict(log="own"),
+    "cascade-toolchain-watch": dict(log="own"),
     "cascade-gateway-watch": dict(log="own"), "caddy": dict(log=None),
     "dhp-office": dict(log=None, restart="/run/scheduler/app.sock"), "dhp-office-db": dict(log=None)}
 VALUE = r"""(?:"[^"]*"?|'[^']*'?|[^\s"'&,;]+)"""

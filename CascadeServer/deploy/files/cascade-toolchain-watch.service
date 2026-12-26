@@ -1,0 +1,13 @@
+[Unit]
+Description=Cascade toolchain watch (a stable Lean and Mathlib pair this repository does not have becomes one issue)
+# Upstream or GitHub may not answer for a while: tried again before the unit counts as failed
+StartLimitIntervalSec=6h
+StartLimitBurst=5
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/cascade-watch toolchain
+Restart=on-failure
+RestartSec=30min
+TimeoutStartSec=10min
+Nice=10

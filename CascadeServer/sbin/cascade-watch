@@ -1,0 +1,88 @@
+#!/usr/bin/python3 -I
+"""cascade-watch — what this server notices becomes GitHub issues, opened and closed by its own App.
+
+  cascade-watch alerts       the snapshot of `cascade-ops alerts --write`: one issue labelled `alert` for each alert key, not
+                             repeated while it is open, closed with a comment when the key is gone (cascade-alerts.timer)
+  cascade-watch toolchain    a stable Lean that Mathlib matches and VERSIONS.json does not have: one issue for each pair, open
+                             or closed (scripts/toolchain_watch.py; cascade-toolchain-watch.timer). Nothing is built or adopted
+
+Root, for the App's key. A run that cannot read its source or write its issue fails, and a failed unit is itself an alert at
+GET /status/alerts. That the server is down only something outside it can say: OPERATIONS.md, "Alerts".
+"""
+import importlib.machinery, importlib.util, json, os, sys
+from pathlib import Path
+
+TEST = os.environ.get("CASCADE_GITHUB_TEST") == "1"
+SRC = Path(os.environ.get("CASCADE_WATCH_SRC", "/opt/cascade/src") if TEST else "/opt/cascade/src")
+ALERTS = Path(os.environ.get("CASCADE_WATCH_ALERTS", "") if TEST else "/srv/cascade/state/gateway/alerts.json")
+LABEL, PREFIX = "alert", "[alert] "
+
+
+def module(name, path):
+    loader = importlib.machinery.SourceFileLoader(name, str(path))
+    m = importlib.util.module_from_spec(importlib.util.spec_from_loader(name, loader))
+    loader.exec_module(m)
+    return m
+
+
+sys.dont_write_bytecode = True
+hub = module("cascade_github", Path(__file__).resolve().parent / "cascade-github")
+
+
+def repository():
+    """GitHub's REST API for this repository, as the App with leave to write issues and nothing else."""
+    r = hub.policy()["repositories"]["cascade"]
+    tok = hub.token(r["slug"], r["id"], {"issues": "write"})
+    return lambda method, path, body=None: hub.call(method, f"/repos/{r['slug']}{path}", tok, body)
+
+
+def key_of(title):
+    return title[len(PREFIX):].split(" — ", 1)[0].strip() if title.startswith(PREFIX) else None
+
+
+def plan(alerts, issues):
+    """(alerts with no open issue, open issues whose key is no longer reported)"""
+    have = {key_of(i["title"]): i for i in issues if key_of(i["title"]) and "pull_request" not in i}
+    now = {a["key"]: a for a in alerts}
+    return [a for k, a in now.items() if k not in have], [i for k, i in have.items() if k not in now]
+
+
+def alerts(call):
+    snap = json.loads(ALERTS.read_text())
+    create, close = plan(snap["alerts"], call("GET", f"/issues?state=open&labels={LABEL}&per_page=100"))
+    for a in create:
+        call("POST", "/issues", {"title": f"{PREFIX}{a['key']} — {a['title']}", "labels": [LABEL], "body":
+             f"{a.get('detail', '')}\n\nReported by the server at {snap['at']}. An engineering session fixes it: `ops_health` shows failed "
+             "units and the backup journal. This issue closes itself when the alert clears."})
+    for i in close:
+        call("POST", f"/issues/{i['number']}/comments", {"body": f"Recovered: no longer reported by the server (snapshot {snap['at']}). Closing."})
+        call("PATCH", f"/issues/{i['number']}", {"state": "closed", "state_reason": "completed"})
+    return {"opened": [a["key"] for a in create], "closed": [key_of(i["title"]) for i in close]}
+
+
+def toolchain(call=None):
+    watch = module("toolchain_watch", SRC / "scripts/toolchain_watch.py")
+    found = watch.look(json.loads((SRC / "VERSIONS.json").read_text()))
+    if found["state"] == "unknown":
+        raise hub.Refused(f"a source could not be read: {json.dumps(found['could_not_read'])}")
+    if found["state"] == "event":
+        found["issue"] = watch.record(found, call or repository())
+    return found
+
+
+def main(a):
+    if os.getuid() != 0 and not TEST:
+        raise hub.Refused("must run as root")
+    if a == ["alerts"]:
+        return alerts(repository())
+    if a == ["toolchain"]:
+        return toolchain()
+    raise hub.Refused("usage: see the module docstring")
+
+
+if __name__ == "__main__":
+    try:
+        print(json.dumps({"ok": True, **main(sys.argv[1:])}))
+    except (hub.Refused, OSError, ValueError, KeyError) as why:
+        print(json.dumps({"ok": False, "error": str(why) if isinstance(why, hub.Refused) else f"{type(why).__name__}: {why}"}))
+        sys.exit(1)

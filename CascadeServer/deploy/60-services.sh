@@ -33,18 +33,21 @@ install -m 755 "$SERVER_DIR/sbin/cascade-scheduler" /usr/local/sbin/cascade-sche
 install -m 755 "$SERVER_DIR/sbin/cascade-tidy" /usr/local/sbin/cascade-tidy      # first: cascade-ops shows a log only through it
 install -m 755 "$SERVER_DIR/sbin/cascade-ops" /usr/local/sbin/cascade-ops
 install -m 755 "$SERVER_DIR/sbin/cascade-github" /usr/local/sbin/cascade-github
+install -m 755 "$SERVER_DIR/sbin/cascade-watch" /usr/local/sbin/cascade-watch
 install -m 755 "$SERVER_DIR/sbin/cascade-land" /usr/local/sbin/cascade-land
 ensure_user cascade-check /nonexistent                         # runs the checks of a change that asks to land; owns nothing else
 install -d -m 711 /var/lib/cascade-land
 install -m 755 "$SERVER_DIR/sbin/cascade-native-check" /usr/local/sbin/cascade-native-check
 install -m 755 "$SERVER_DIR/sbin/cascade-capacity" /usr/local/sbin/cascade-capacity
-# Alert check every 30 minutes (Owner, 19 Dec 2026): failed units and stale backups go to GET /status/alerts, which
-# the repository's alert workflow turns into GitHub issues labelled `alert`.
+# Alert check every 30 minutes (Owner, 19 Dec 2026): failed units and stale backups go to GET /status/alerts, and
+# become GitHub issues labelled `alert`.
 install -m 644 "$F/cascade-alerts.service" "$F/cascade-alerts.timer" /etc/systemd/system/
+# A new stable Lean and Mathlib pair becomes one issue.
+install -m 644 "$F/cascade-toolchain-watch.service" "$F/cascade-toolchain-watch.timer" /etc/systemd/system/
 # The gateway's watch, every minute: it restarts a gateway that has stopped answering, a few times, then raises an alert.
 install -m 644 "$F/cascade-gateway-watch.service" "$F/cascade-gateway-watch.timer" /etc/systemd/system/
 install -d -m 700 /var/lib/cascade-tidy
-systemctl daemon-reload; systemctl enable --now cascade-alerts.timer cascade-gateway-watch.timer >/dev/null; systemctl start --no-block cascade-alerts.service
+systemctl daemon-reload; systemctl enable --now cascade-alerts.timer cascade-gateway-watch.timer cascade-toolchain-watch.timer >/dev/null; systemctl start --no-block cascade-alerts.service
 install -d -m 750 /var/log/cascade/ops
 chown -R root:root "$CASCADE_OPT"; chmod -R go-w "$CASCADE_OPT"
 
