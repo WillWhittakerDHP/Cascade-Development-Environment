@@ -57,9 +57,9 @@ jobs:
         run: '"$RUNNER_TEMP/gw/bin/python" CascadeServer/tests/orientation_test.py'
       - name: Phase C and trials stay in their corpus revision
         run: '"$RUNNER_TEMP/gw/bin/python" CascadeServer/tests/phase_c_route_test.py'
-      - name: Operations (plans, their refusal, evidence) and what is kept of retired test slots; a check's brief result
+      - name: Operations (plans, their refusal, evidence) and what is kept of retired test slots; a check's brief result; receipts
         run: |
-          for test in ops deploy_plan test_archives brief; do
+          for test in ops deploy_plan test_archives brief checks poll_lean_check build_currency lake_check lean_verify; do
             "$RUNNER_TEMP/gw/bin/python" "CascadeServer/tests/${test}_test.py"
           done
       - name: Which declarations the server's records cite, for the integration check

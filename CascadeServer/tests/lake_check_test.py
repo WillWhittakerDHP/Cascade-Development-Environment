@@ -19,7 +19,7 @@ A.PRINCIPAL.set(C.Principal("t1", "oauth:Claude", ["lean"]))
 seen = {}
 
 
-async def fake_job(ws, profile, args, timeout=0):
+async def fake_job(ws, profile, args, timeout=0, ticket=None):
     seen["args"] = (profile, list(args)); return {"exit": 0}, "ok", ""
 C.run_job, C.stamp_currency = fake_job, (lambda ws, r: r)
 KIND = {"w": "release", "r": "research", "old": None}
