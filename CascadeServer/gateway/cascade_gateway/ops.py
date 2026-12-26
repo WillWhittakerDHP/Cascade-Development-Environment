@@ -63,10 +63,20 @@ def register(mcp, me, RO):
     async def op_deploy_log(lines: int = 20):
         C.require(me(), SCOPE); return await _ops("deploy-log", str(int(lines)), timeout=90)
 
-    async def op_deploy(commit: str, steps: list[str] | None = None, then_e2e: bool = True, when_idle: bool = False):
+    async def op_deploy(commit: str, steps: list[str] | None = None, then_e2e: bool = True, when_idle: bool = False,
+                        plan: str | None = None):
         p = me(); C.require(p, SCOPE)
+        if plan is not None and (not isinstance(plan, str) or not plan or plan.startswith("-")):
+            raise C.GatewayError("plan: the digest ops_deploy_plan gave; omit it to deploy without a plan")
         return await _ops("deploy", _by(p), commit, *([] if then_e2e else ["--no-e2e"]),
-                          *(["--when-idle"] if when_idle else []), *_step_args(steps), timeout=90)
+                          *(["--when-idle"] if when_idle else []), *(["--plan", plan] if plan else []),
+                          *_step_args(steps), timeout=90)
+
+    async def op_deploy_plan(commit: str | None = None):
+        C.require(me(), SCOPE)
+        if commit is not None and (not isinstance(commit, str) or not commit or commit.startswith("-")):
+            raise C.GatewayError("commit: a commit id; omit it for the head of main")
+        return await _ops("deploy-plan", *([commit] if commit else []), timeout=120)
 
     async def op_e2e(steps: list[str] | None = None):
         p = me(); C.require(p, SCOPE)
@@ -103,20 +113,22 @@ def register(mcp, me, RO):
         hand it only to the person approving the connection."""
         return await op_connect_code(minutes, ops, note, release)
 
-    async def op_native_check(build: str, include_nanoda: bool = False):
+    async def op_native_check(build: str, include_nanoda: bool = False, again: bool = False):
         p = me(); C.require(p, SCOPE)
-        return await _ops("native-check", _by(p), build, *(["--include-nanoda"] if include_nanoda else []), timeout=90)
+        return await _ops("native-check", _by(p), build, *(["--include-nanoda"] if include_nanoda else []),
+                          *(["--again"] if again else []), timeout=90)
 
     @mcp.tool()
-    async def ops_native_check(build: str, include_nanoda: bool = False) -> dict:
+    async def ops_native_check(build: str, include_nanoda: bool = False, again: bool = False) -> dict:
         """The per-kernel native check of a registered, verified foundation build (ops), e.g. "1.0.1+lean4.36.0":
         export the build once (as `lake check` does), then run each kernel Lean bundles alone on that export, in its own
         capped unit: `lake check --from-export` (Lean's kernel and the axiom audit), con-leche and con-ron (the formally
         verified kernels), Lean paranoid, lean4lean. nanoda needs more than 33 GiB and is skipped unless asked for (on
         this host it would be OOM-killed). Hours; one at a time; returns an operation id at once. ops_status gives the
         per-kernel result (`native_check`: verdict line, time, memory and swap peaks per kernel, export digest).
-        Adoption evidence, never an adoption; a kernel is accepted only with its verdict line."""
-        return await op_native_check(build, include_nanoda)
+        Adoption evidence, never an adoption; a kernel is accepted only with its verdict line. When a recorded check of
+        the same build id by the same tools passed, it is named (`reused`) and nothing starts; again=true runs it anew."""
+        return await op_native_check(build, include_nanoda, again)
 
     @mcp.tool(annotations=RO)
     async def ops_scheduler_status() -> dict:
@@ -145,9 +157,20 @@ def register(mcp, me, RO):
         steps and result. Read it before deploying or running e2e: other agents deploy too."""
         return await op_deploy_log(lines)
 
+    @mcp.tool(annotations=RO)
+    async def ops_deploy_plan(commit: str | None = None) -> dict:
+        """What deploying a commit needs (ops); omit `commit` for the head of main. Changes nothing. For each step:
+        `needed` (an input changed since that step last ran, that run failed, or an installed file is not the commit's),
+        `current`, or `unverified` (the log does not say, with what is known). `steps`: those needed, in the order to
+        run them; `restarts`: those that restart services; `decide`: what a plan cannot settle; `refusals`: apply.sh's
+        rules this commit breaks now; `e2e_of_deployed`: the last full e2e recorded against the deployed commit. With
+        main's head it also shows how the server differs from main. `plan` is a digest of all of it: pass it to
+        ops_deploy, which refuses it once anything it rests on has changed. A plan is a finding, not a permission."""
+        return await op_deploy_plan(commit)
+
     @mcp.tool()
     async def ops_deploy(commit: str, steps: list[str] | None = None, then_e2e: bool = True,
-                         when_idle: bool = False) -> dict:
+                         when_idle: bool = False, plan: str | None = None) -> dict:
         """Deploy a commit merged to main (ops), through apply.sh and its rules: merged commits only, one deployer
         at a time, never dropping the live commit, each apply.sh attempt logged under your connection's name.
         `steps`: deploy step numbers (e.g. ["60", "65"]); omit or pass null only to run every step from 20 on. An
@@ -155,15 +178,18 @@ def register(mcp, me, RO):
         restart services (60 65 67, or all) while research jobs run or wait; when_idle=true waits for them in
         the deploy's own unit (up to 2 hours, then records `deferred` and deploys nothing). Interrupting research is
         break-glass over SSH, never this tool. Runs in its own unit and returns an operation id at once. E2e follows
-        by default (then_e2e=false only for a deploy you will test some other way). Follow with ops_status."""
-        return await op_deploy(commit, steps, then_e2e, when_idle)
+        by default (then_e2e=false only for a deploy you will test some other way). Follow with ops_status.
+        `plan`: the digest from ops_deploy_plan for this commit. The plan is made again now, and again when a wait for
+        research ends, and refused if it is no longer the same. Then omit `steps` to run the plan's own; where the plan
+        has something to `decide`, settle it and name the steps."""
+        return await op_deploy(commit, steps, then_e2e, when_idle, plan)
 
     @mcp.tool()
     async def ops_e2e(steps: list[str] | None = None) -> dict:
         """Run the server's end-to-end test (ops), about 12 minutes, in its own unit; returns an operation id at once.
         It holds the deploy lock, so it never runs beside a deploy; it never draws genuine bank families. Omit steps
         or pass null for the default suite. An empty list is refused. Selectable steps: auth commission ws check
-        snippet probe beam lab decl deps bank research concurrency queue cleanup."""
+        snippet probe beam lab decl deps bank release concurrency queue cleanup."""
         return await op_e2e(steps)
 
     @mcp.tool(annotations=RO)
@@ -187,5 +213,6 @@ def register(mcp, me, RO):
             "ops_connect_code": (lambda **k: op_connect_code(**k), True),
             "ops_native_check": (lambda **k: op_native_check(**k), True),
             "ops_backup_drill": (lambda: op_backup_drill(), True), "ops_health": (lambda: op_health(), True), "ops_deploy_log": (lambda **k: op_deploy_log(**k), True),
+            "ops_deploy_plan": (lambda **k: op_deploy_plan(**k), True),
             "ops_deploy": (lambda **k: op_deploy(**k), True), "ops_e2e": (lambda **k: op_e2e(**k), True),
             "ops_status": (lambda **k: op_status(**k), True)}

@@ -1,4 +1,4 @@
-"""Server operations over the gateway (handoff item 0a): the ops scope, the --ops connect code, the six tools,
+"""Server operations over the gateway (handoff item 0a): the ops scope, the --ops connect code, the tools,
 and cascade-ops' argument checks.  python3 CascadeServer/tests/ops_test.py   (needs the gateway's requirements)
 No root, no systemd: cascade-ops runs in its test mode (CASCADE_OPS_TEST=1), which records operations but starts
 nothing; the gateway's tools are pointed at it with CASCADE_OPS_CMD.
@@ -105,11 +105,30 @@ rc, r2 = ops("backup-drill", "lead-engineer")
 check(rc != 0 and "already running" in r2.get("error", ""), "a second drill while one runs is refused", r2)
 rc, r3 = ops("backup-drill", "x", "--now")
 check(rc != 0, "backup-drill takes no options", r3)
-Path(T, "drill.json").write_text(json.dumps({"ok": False, "checks": {"offsite": {"ok": False, "detail": "remote behind"}}}))
-drec.update(state="done", exit=1, outcome="drill failed")
+def drilled(at):
+    Path(T, "drill.json").write_text(json.dumps({"at": at, "ok": False, "checks": {"offsite": {"ok": False, "detail": "remote behind"}}}))
+
+
+drilled("2026-12-25T13:15:27Z")
+drec.update(state="done", exit=1, outcome="drill failed", started_at="2026-12-25T13:04:15Z", finished_at="2026-12-25T13:15:28Z")
 (Path(T) / "ops" / f"{drec['op']}.json").write_text(json.dumps(drec))
 rc, r4 = ops("status", drec["op"])
 check(rc == 0 and r4["drill"]["checks"]["offsite"]["detail"] == "remote behind", "status of a finished drill carries DRILL.json", r4)
+drilled("2026-12-26T01:59:11Z")
+rc, r4 = ops("status", drec["op"])
+check(rc == 0 and "checks" not in r4["drill"] and "another run" in r4["drill"]["error"], "a later drill's result is not given as this one's", r4)
+script = Path(T, "drill.sh")
+script.write_text(f"""#!/bin/sh
+printf '{{"at": "%s", "ok": true, "checks": {{}}}}' "$(date -u +%FT%TZ)" > {T}/drill.json
+""")
+drec.update(state="starting", argv=["/bin/sh", str(script)]); [drec.pop(k) for k in ("started_at", "finished_at")]
+(Path(T) / "ops" / f"{drec['op']}.json").write_text(json.dumps(drec))
+subprocess.run([sys.executable, "-I", str(OPS), "_run", drec["op"]], env=ENV)
+drilled("2027-01-26T01:59:11Z")
+rc, r4 = ops("status", drec["op"])
+check(rc == 0 and r4["drill"].get("ok") is True, "a drill keeps its own result when another follows", r4)
+rc, r4 = ops("status")
+check(all("drill" not in o for o in r4["ops"]), "the list of operations leaves results out", r4)
 
 # ---- the native check: a registered build id only, one at a time, its RESULT.json attached to its status
 rc, r = ops("native-check", "lead-engineer", "1.0.1+lean4.36.0")
@@ -137,10 +156,42 @@ rc, r4 = ops("native-check", "lead-engineer", "1.0.1+lean4.36.0", "--include-nan
 check(rc == 0 and json.loads((Path(T) / "ops" / f"{r4['op']}.json").read_text())["argv"][-1] == "--include-nanoda",
       "--include-nanoda is passed through", r4)
 
+# a check that passed is named again only for the same build id and the same tools
+Path(T, "found/1.0.1+lean4.36.0-aaaa").mkdir(parents=True); Path(T, "found/1.0.1+lean4.36.0").symlink_to("1.0.1+lean4.36.0-aaaa")
+Path(T, "src/scripts").mkdir(parents=True, exist_ok=True); tool = Path(T, "src/scripts/native_check.py"); tool.write_text("1")
+Path(T, "native-tool").write_text("1")
+NENV = dict(ENV, CASCADE_OPS_DIR=T + "/ops-native", CASCADE_OPS_FOUNDATIONS=T + "/found", CASCADE_OPS_NATIVE=T + "/native-tool")
+
+
+def native(*a, finish=None):
+    r = json.loads(subprocess.run([sys.executable, "-I", str(OPS), "native-check", "x", "1.0.1+lean4.36.0", *a],
+                                  capture_output=True, text=True, env=NENV).stdout.strip().splitlines()[-1])
+    if finish and r.get("started"):
+        f = Path(T, "ops-native", r["op"] + ".json"); rec = json.loads(f.read_text())
+        rec.update(state="done", exit=0, native_conclusion=finish, outcome="x"); f.write_text(json.dumps(rec))
+        d = Path(rec["argv"][2]) / "nc"; d.mkdir(parents=True); (d / "RESULT.json").write_text("{}")
+    return r
+
+
+r = native(finish="neutral")
+r1 = native(finish="success")
+check(r["started"] and r1["started"], "an incomplete native check is not evidence: the next one runs", r1)
+r2 = native()
+check(r2.get("reused") is True and r2["op"] == r1["op"] and r2["started"] is False, "one that passed is named for the same build and tools", r2)
+check(native("--include-nanoda", finish="neutral")["started"], "but not for a kernel it did not run")
+check(native("--again", finish="neutral")["started"], "and --again runs it anew")
+tool.write_text("2")
+check(native(finish="neutral")["started"], "a changed tool asks for a new check")
+tool.write_text("1")
+Path(T, "found/1.0.1+lean4.36.0-bbbb").mkdir(); Path(T, "found/1.0.1+lean4.36.0").unlink(); Path(T, "found/1.0.1+lean4.36.0").symlink_to("1.0.1+lean4.36.0-bbbb")
+check(native(finish="neutral")["started"], "and so does another build under the same name")
+Path(T, "found/1.0.1+lean4.36.0").unlink()
+check(native()["started"], "without the build's identity nothing is reused")
+
 # ---- the ops scope
 check("ops" in C.SCOPES and "ops" not in O.GRANTABLE, "ops is a permission, never offered on the approval page")
 check(all(n.startswith("ops_") and A.tool_scope(n) == "ops" for n in A.mcp._tool_manager._tools if n.startswith("ops_"))
-      and {"ops_health", "ops_deploy_log", "ops_deploy", "ops_e2e", "ops_status", "ops_backup_drill",
+      and {"ops_health", "ops_deploy_log", "ops_deploy_plan", "ops_deploy", "ops_e2e", "ops_status", "ops_backup_drill",
            "ops_native_check", "ops_connect_code"} <= set(A.mcp._tool_manager._tools), "ops tools, each needing ops")
 check(all(k in A.REST for k in ("ops_deploy", "ops_status", "ops_scheduler_status", "ops_scheduler_deploy")), "ops tools are REST operations too")
 
@@ -156,7 +207,8 @@ try:
     asyncio.run(call("ops_status")); check(False, "a research connection is refused ops")
 except C.Forbidden as e:
     check("ops" in str(e), "a research connection is refused ops", e)
-for name, args in (("ops_scheduler_status", {}), ("ops_scheduler_deploy", {"commit":"b"*40})):
+for name, args in (("ops_scheduler_status", {}), ("ops_scheduler_deploy", {"commit":"b"*40}), ("ops_deploy_plan", {}),
+                   ("ops_deploy", {"commit": "e53e24c", "plan": "0" * 20})):
     try:
         asyncio.run(call(name, **args))
         check(False, "research grant cannot use "+name)
@@ -191,6 +243,19 @@ for interface, invoke in (("MCP", lambda name: tools[name].fn),
         asyncio.run(invoke("ops_deploy")(commit="e53e24c", steps=["60"], then_e2e=False))
         run.assert_awaited_once_with("deploy", "lead-engineer-cloud", "e53e24c", "--no-e2e", "60", timeout=90)
         check(True, f"{interface} explicit then_e2e flag remains independent of steps")
+    with patch.object(gateway_ops, "_ops", new_callable=AsyncMock) as run:
+        asyncio.run(invoke("ops_deploy")(commit="e53e24c", plan="0" * 20))
+        run.assert_awaited_once_with("deploy", "lead-engineer-cloud", "e53e24c", "--plan", "0" * 20, timeout=90)
+        run.reset_mock(); asyncio.run(invoke("ops_deploy_plan")())
+        run.assert_awaited_once_with("deploy-plan", timeout=120)
+        run.reset_mock(); refused = 0
+        for name, args in (("ops_deploy", {"commit": "e53e24c", "plan": "--no-e2e"}), ("ops_deploy", {"commit": "e53e24c", "plan": ""}),
+                           ("ops_deploy_plan", {"commit": "--fetch"})):
+            try:
+                asyncio.run(invoke(name)(**args))
+            except C.GatewayError:
+                refused += 1
+        check(refused == 3 and not run.called, f"{interface} takes a plan's digest, never an option in its place")
 
 rc, result = gops("scheduler-deploy", "agent", "a"*40, CASCADE_OPS_TEST_BUSY="1")
 check(rc != 0 and "progress" in result["error"], "Scheduler refuses an overlapping deploy", result)
@@ -330,7 +395,7 @@ check(meta["resource"] == O.OPS_RESOURCE and meta["scopes_supported"] == ["ops"]
 check("oauth-protected-resource/ops/mcp" in O.www_authenticate(path="/ops/mcp")
       and "oauth-protected-resource/mcp" in O.www_authenticate(path="/mcp"), "401s point each endpoint at its own metadata")
 ops_tools = {t.name for t in asyncio.run(A.ops_mcp.list_tools())}
-check(ops_tools == {"ops_scheduler_status", "ops_scheduler_deploy", "ops_deploy", "ops_e2e", "ops_status", "ops_health", "ops_deploy_log",
+check(ops_tools == {"ops_scheduler_status", "ops_scheduler_deploy", "ops_deploy_plan", "ops_deploy", "ops_e2e", "ops_status", "ops_health", "ops_deploy_log",
                     "ops_backup_drill", "ops_native_check"}, "/ops/mcp lists the ops tools and nothing else (no ops_connect_code)",
       sorted(ops_tools))
 gw = TestClient(A.app)

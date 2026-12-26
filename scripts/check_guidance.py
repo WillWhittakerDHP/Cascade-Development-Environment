@@ -77,7 +77,7 @@ PROGRAM = (".py", ".sh", ".lean")
 FILES = {"VERSIONS.json", ".git", ".mcp.json", "CascadeLab/VERSION", "scripts/cascade_versions.py", "scripts/foundation.py",
          ".github/workflows/cascade-integration.yml", ".github/workflows/cascade-release-verify.yml", ".github/workflows/lean-smoke.yml",
          ".github/workflows/foundation-publish.yml", "CascadeRuntime/RUNTIME_LOCK.json", "CascadeRuntime/locks/1.0.1.json",
-         "CascadeLab/bin/cascadelab", "CascadeServer/sbin/cascade-job",
+         "CascadeLab/bin/cascadelab", "CascadeServer/sbin/cascade-job", "CascadeServer/deploy/steps.json",
          *(f"CascadeLab/examples/sql/{x}.json" for x in ("cells", "crossed", "diagonal", "halves_delete", "halves_insert", "leftjoin"))}
 SNAKE = re.compile(r"(?<![\w./-])(?:mcp__Cascade_[A-Za-z]+__)?([a-z]+(?:_[a-z]+)+)\b(?![./]\w)")
 
