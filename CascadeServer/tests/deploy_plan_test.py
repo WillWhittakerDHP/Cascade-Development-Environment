@@ -210,6 +210,9 @@ with tempfile.TemporaryDirectory() as d:
     ok(record(r["op"])["live"] is None and record(r["op"])["outcome"] == "ok", "but none after a deploy that failed part way: its pass is no evidence for the commit recorded")
     git("checkout", "-q", "--detach", H)
 
+    git("checkout", "-q", "main"); (src / "CascadeServer/new/tool.py").unlink(missing_ok=True); git("commit", "-qam", "gone"); git("push", "-q", "origin", "main"); W = git("rev-parse", "HEAD"); git("checkout", "-q", "--detach", H)
+    ok(not plan(W)["decide"], "a path that the commit removes leaves nothing to decide", plan(W)["decide"])
+
     X = commit({f"{DEPLOY}/47-x.sh": "true # two\n"})
     ok({"47"} <= {x.get("step") for x in plan(X)["decide"]} and "47" not in plan(X)["steps"], "a change to a step run only by decision is left to decide")
     deployed.write_text(X); p = plan(X)

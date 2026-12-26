@@ -12,7 +12,7 @@ COMMIT defaults to origin/main. Changes nothing (`--fetch` updates the remote-tr
               current, or unverified (the log does not say which commit it last ran at, or names one this repository
               does not hold). An unverified step is not called current: what is known is in its `why`.
   decide      what a plan cannot settle: a change since the deployed commit to a step run only by decision, to a helper
-              several steps share, or to a path steps.json does not know.
+              several steps share, or to a path steps.json does not know (one the commit removes has no use left to name).
               A plan with any is applied only with its steps named by whoever settled them.
   refusals    which of apply.sh's rules on ancestry this commit breaks now. apply.sh checks these and its others itself.
 
@@ -190,11 +190,11 @@ def make(repo, target, log, deployed, root="/"):
     base, moved = live, []
     if base:
         known = [*m["checkout"], *m["corpus"], *m["none"], *(p.partition("#")[0] for v in m["steps"].values() for p in [*v.get("inputs", []), *v.get("installs", {})])]
-        changed = repo.changed(base, target)
-        for p in changed:
+        gone = set(repo.git("diff", "--name-only", "--no-renames", "--diff-filter=D", "-z", base, target).split("\0"))
+        for p in repo.changed(base, target):
             if any(under(p, x) for x in m["shared"]):
                 decide.append({"path": p, "because": "several steps use it: name those this change affects"})
-            elif not any(under(p, x) for x in known) and not any(re.match(rf"CascadeServer/deploy/{s}[-.]", p) for s in m["steps"]):
+            elif p not in gone and not any(under(p, x) for x in known) and not any(re.match(rf"CascadeServer/deploy/{s}[-.]", p) for s in m["steps"]):
                 decide.append({"path": p, "because": f"{MAP} does not say what uses it"})
     else:
         decide.append({"deployed": deployed, "because": "the deployed commit is unknown here, so the changes since it cannot be listed"})
