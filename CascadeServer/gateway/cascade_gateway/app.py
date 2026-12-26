@@ -940,6 +940,10 @@ async def sweep_candidates(kind: str | None = None, query: str | None = None, li
     further hypotheses), limit_on_hypothesis (a proved limit that may show a theorem needs one of its hypotheses),
     generalization, unused_assumption (an explicit hypothesis the proof never uses), shared_proof,
     repeated_construction, mathlib_shaped (statements mentioning no Cascade constant: Mathlib may have them).
+    From proofs: proved_inside (a proof establishes again what a theorem states) and common_part (proofs establish one
+    claim from the same premises), each with what Lean's kernel made of the reuse and the proof sizes; same_goal (one
+    conclusion reached from different premises: alternatives to compare), fewer_premises (a theorem's conclusion reached
+    from fewer of its premises), fields_unused (laws of a structure this proof does not use).
     query filters by declaration or module name; offset reads on. Each candidate has a fingerprint (its kind and its
     members' statements). A lead is never a finding."""
     C.require(me(), "inspect")

@@ -26,6 +26,9 @@ Kinds (all read off the trees and reference lists; none is a mathematical judgem
                        further hypotheses: a possible partial resolution
   mathlib_shaped       an adopted theorem whose statement mentions no Cascade constant (to check against Mathlib)
 
+Kinds the served edition brings, read from proofs and tried in Lean's kernel (CascadeMemory/consolidation/reasoning.py;
+candidates.py adds them): proved_inside, common_part, same_goal, fewer_premises, fields_unused.
+
 A candidate already settled by the code is dropped: G generalizes S but S's proof already cites G (already reused).
 Pure functions; the sweep job and the tests use this file unchanged.
 """
@@ -47,6 +50,7 @@ GENERATED = re.compile(r"\.(sizeOf_spec|inj|injEq|eq_def|eq_\d+|ofNat_ctorIdx|co
 KIND_WEIGHT = {"duplicate": 10, "equivalent": 9, "already_adopted": 9, "answers_question": 8, "limit_on_hypothesis": 8,
                "generalization": 7, "unused_assumption": 6, "shared_proof": 4, "repeated_construction": 3,
                "mathlib_shaped": 2}
+PROOF_WEIGHT = {"proved_inside": 6, "common_part": 5, "fewer_premises": 5, "same_goal": 4, "fields_unused": 3}
 MIN_NODES = 8          # statements smaller than this are too generic to report (x = x, True, ...)
 RELATION_ERASED = {"Setoid.r", "HasEquiv.Equiv"}     # which relation is meant is an instance argument, and those are erased
 MIN_BODY = 40          # a definition's body smaller than this is not a construction worth reporting as repeated

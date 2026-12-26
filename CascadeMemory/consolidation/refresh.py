@@ -13,6 +13,7 @@ DIR then holds one subdirectory per artifact and EDITION.json, which is written 
     resolver/    each declaration by its name and by its digests, for what cites one (resolver.py)
     views/       the landscape and one page per development, rendered from the facts (views.py)
     leads/       what an Architect or a Lexicographer might look at first (leads.py)
+    reasoning/   what proofs establish on the way, and what Lean's kernel made of each proposed reuse (reasoning.py)
     reader/      this code and the key of the compiled reader (`tool/`): what a Lean check uses to look up what it accepted, and
                  what brings a workspace up to this corpus (sync.py)
 
@@ -58,8 +59,10 @@ STAGES = {
     "views": (["views.py"], ["views.json"], ["facts"]),
     "leads": (["leads.py", "integrity.py", "/CascadeServer/research/commission_labels.py"],
               ["integrity.json", "/ci/commission-labels.json"], ["dump", "index", "facts"]),
+    "reasoning": (["reasoning.py", "Reasoning.lean", "finder.py", "population.py", "tree.py"], ["settings.json"], ["tree"]),
     "comparison": (["assess.py", "compare.py", "resolver.py", "families.py"], ["integrity.json", "settings.json"], ["dump"]),
 }
+SPARED = ("reasoning",)       # an edition is made without one of these if it fails, and says so
 
 
 def path_of(name):
@@ -169,12 +172,13 @@ def build(out, revision, jobs=3, foundation_build=None, log=lambda *a: print(*a,
     resolver = DATA / "resolver" / "resolver.json"
     leads = DATA / "leads" / "leads.json"
     comparison = DATA / "comparison"
+    reasoning = [DATA / "reasoning" / "out" / n for n in ("leads.json", "uses.json")]
     results = {"tree": [tree.OUT / "BUILD.json"], "dump": [DATA / "dump" / "INDEX.json"],
                "families": [DATA / "families" / "families.json"],
                "index": [index_tmp],
                "population": [pop_dir / "structure.jsonl", pop_dir / "POPULATION.json"],
                "facts": [facts_dir / n for n in FACTS], "resolver": [resolver], "views": [views_dir], "leads": [leads],
-               "comparison": [comparison]}
+               "reasoning": reasoning, "comparison": [comparison]}
 
     def build_index():
         shutil.rmtree(index_tmp, ignore_errors=True)
@@ -197,6 +201,7 @@ def build(out, revision, jobs=3, foundation_build=None, log=lambda *a: print(*a,
             "resolver": lambda: run("resolver.py", "build", "--facts", facts_dir, "--out", resolver, log=log),
             "views": lambda: run("views.py", "build", "--facts", facts_dir, "--out", views_dir, log=log),
             "leads": lambda: run("leads.py", "build", "--index", index_tmp, "--facts", facts_dir, "--out", leads, log=log),
+            "reasoning": lambda: run("reasoning.py", "build", log=log),
             "comparison": compare}
     stages, outputs = {}, {}
     began = time.time()
@@ -213,7 +218,15 @@ def build(out, revision, jobs=3, foundation_build=None, log=lambda *a: print(*a,
                  and old.get("output") == output_digest(stage, results[stage]))
         if not reuse:
             log(f"{stage}: running")
-            todo[stage]()
+            try:
+                todo[stage]()
+            except Failed as e:
+                if stage not in SPARED:
+                    raise
+                stages[stage] = {**by, "inputs": inputs, "failed": str(e)[-1500:], "secs": round(time.time() - t0, 1)}
+                memo.pop(stage, None)
+                log(f"{stage}: failed, and the edition is made without it")
+                continue
         if stage == "tree":
             bad = not_the_sources(tree.read_json(tree.OUT / "STATUS.json"))
             if bad:
@@ -243,6 +256,10 @@ def build(out, revision, jobs=3, foundation_build=None, log=lambda *a: print(*a,
     (out / "leads").mkdir()
     shutil.copyfile(leads, out / "leads" / "leads.json")
     shutil.copytree(comparison, out / "comparison")
+    if "failed" not in stages["reasoning"]:
+        (out / "reasoning").mkdir()
+        for p in reasoning:
+            shutil.copyfile(p, out / "reasoning" / p.name)
     # what a finished check needs to look its declarations up here (`existing.py compiled`): the code that made the
     # digests, and the compiled reader, whose key the server uses to keep one copy for all editions
     copy_tools(out / "reader" / TOOLS)

@@ -21,12 +21,13 @@ ROOT = C.STATE / "opening-leads"
 ROLE = re.compile(r"^(architect|lexicographer)-\d+$")
 SHOWN, PER_KIND, KEPT, PAGE = 9, 2, 20000, 50
 SWEEP = {"architect": {"duplicate": "equal", "equivalent": "equal", "already_adopted": "equal", "generalization": "general",
-                       "limit_on_hypothesis": "general", "unused_assumption": "unused", "repeated_construction": "general"},
+                       "limit_on_hypothesis": "general", "unused_assumption": "unused", "repeated_construction": "general",
+                       "proved_inside": "rebuilt", "common_part": "rebuilt"},
          "lexicographer": {"duplicate": "names", "already_adopted": "names"}}
-ORDER = {"architect": ("not_compiled", "family", "equal", "general", "unused", "import", "only_mathlib"),
+ORDER = {"architect": ("not_compiled", "family", "equal", "general", "rebuilt", "unused", "import", "only_mathlib"),
          "lexicographer": ("label", "names", "version", "dangling", "convention")}
 WHAT = {"not_compiled": "files that do not compile", "family": "families not consolidated", "equal": "statements that may be one",
-        "general": "generalizations and special cases", "unused": "hypotheses a proof never uses",
+        "general": "generalizations and special cases", "rebuilt": "reasoning one proof makes again, the reuse checked in Lean", "unused": "hypotheses a proof never uses",
         "import": "imports no term refers to", "only_mathlib": "statements Mathlib may have",
         "label": "commission or role labels",
         "names": "one thing under several names", "dangling": "comments naming what no declaration has", "version": "names that say old, new or a version",
@@ -106,6 +107,8 @@ def _rows(role):
     for c in (run or {}).get("candidates", ()):
         kind = SWEEP[role].get(c["kind"])
         names = [m["name"] for m in c["members"]]
+        if kind == "rebuilt" and (c["detail"].get("trial") or {}).get("result") != "kernel":
+            continue
         if not kind or kind == "names" and len({n.rsplit(".", 1)[-1] for n in names}) < 2:
             continue
         files = sorted({r["file"] for n in names if f and (r := f.get(n))})

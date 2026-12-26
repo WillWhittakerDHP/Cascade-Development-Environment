@@ -97,7 +97,7 @@ A match is something to read, never evidence that two statements are equivalent 
 
 **Orientation.** `landscape` and `development` are generated from the corpus. A commission's lead receives the compact landscape once, in `commission_open` or in `commission_status(participant_id="lead")`, and afterwards only the developments that changed.
 
-**Structural leads.** After each integration a deterministic sweep ranks duplicates, equivalences, instances of open statements (`Cascade.Wanted`), limits that bear on a hypothesis, generalizations, unused explicit hypotheses, shared proofs and Mathlib-shaped statements. `sweep_candidates` lists them, the same for everybody who asks. Examine the mathematics before relying on a lead.
+**Structural leads.** After each integration a deterministic sweep ranks duplicates, equivalences, instances of open statements (`Cascade.Wanted`), limits that bear on a hypothesis, generalizations, unused explicit hypotheses, shared proofs and Mathlib-shaped statements. The served edition adds what it found inside proofs, with the reuses Lean's kernel accepted or refused. `sweep_candidates` lists them, the same for everybody who asks. Examine the mathematics before relying on a lead.
 
 **Reviews and first readings.** `review_declaration` records a verdict at the statement, closure and gloss digests the reviewer read, and is refused if one has changed since. `inspect_definition` shows the reviews, and marks as outrun any whose statement, definitions or glosses changed. While a participant has a first reading open, every other tool is refused to calls naming that participant. A review that names an `application` judges what was concluded from a case; only `bank_applications` shows it, to whoever may see the application.
 

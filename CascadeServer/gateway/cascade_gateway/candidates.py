@@ -27,7 +27,8 @@ NOTE = ("Structural leads from a deterministic sweep of the one current populati
         "and the research corpus's (corpus research), and the corpus's open statements. "
         "A lead is something to read, never a finding: matching is syntactic on elaborated statements (modulo binder "
         "names and instances), nothing is unfolded, and an equivalence or generalization is a hypothesis until a "
-        "person reads both statements.")
+        "person reads both statements. A lead with a `trial` was tried in Lean: `kernel` means the changed proof was "
+        "accepted, `refused` that this replacement does not work, not that nothing relates the two.")
 _LOCK = asyncio.Lock()
 _READ_CACHE: dict = {}
 
@@ -52,7 +53,7 @@ def _cached_json(path):
 
 def _code_digest():
     h = hashlib.sha256()
-    for f in ("sweep.py", "structure.py"):
+    for f in ("sweep.py", "structure.py", "candidates.py"):
         h.update((Path(__file__).with_name(f)).read_bytes())
     return h.hexdigest()[:16]
 
@@ -90,6 +91,31 @@ def _with_facts(decls):
     return decls, f.meta["files"]["facts.jsonl"]
 
 
+def from_proofs(decls):
+    """What the served edition found in proofs (its `reasoning/`), as candidates, and what the run says of it. A reuse
+    Lean's kernel refused stays in the list, last, with the reason; one that would be circular is left out."""
+    d, doc = ED.served()
+    got = ED._read(d / "reasoning/leads.json") if d else None
+    if not got:
+        failed = (((doc or {}).get("stages") or {}).get("reasoning") or {}).get("failed")
+        return [], {"absent": failed or "the served edition has no reading of proofs"}
+    by_name = {r["name"]: r for r in decls}
+    out = []
+    for x in got["leads"]:
+        trial = (x.get("trial") or {}).get("result")
+        if trial == "circular":
+            continue
+        members = [{"name": n, "corpus": (by_name.get(n) or {}).get("corpus") or "research",
+                    "module": got["modules"].get(n) or (by_name.get(n) or {}).get("module"),
+                    "type": (by_name.get(n) or {}).get("type")} for n in x["names"]]
+        out.append({"kind": x["kind"], "fingerprint": x["id"], "members": members,
+                    "score": round((1 if trial == "refused" else SW.PROOF_WEIGHT[x["kind"]]) + min(x["score"], 2000) / 1000, 2),
+                    "detail": {k: v for k, v in x.items() if k not in ("id", "kind", "names", "score", "concl", "prem")}})
+    meta = got["meta"]
+    return out, {"digest": doc["stages"]["reasoning"]["output"], **{k: meta[k] for k in ("read", "found", "kept", "trials")},
+                 "left_out": len(meta["left_out"]), "theorems_left_out": len(meta["theorems_left_out"])}
+
+
 def _inputs(ident):
     """The sweep's declaration records and what they are: the one current population (the adopted build's own and the
     corpus's, each declaration once), or, until a corpus edition is served, the adopted build alone."""
@@ -122,10 +148,11 @@ async def run_sweep(force=False, log=print):
         bname, ident = I.resolve_build(None, None)
         questions = await asyncio.to_thread(open_questions)
         idx, decls, source = await asyncio.to_thread(_inputs, ident)
+        found, proofs = await asyncio.to_thread(from_proofs, decls)
         qd = hashlib.sha256(json.dumps(questions, sort_keys=True).encode()).hexdigest()[:16]
         inputs = {"build": bname, "build_id": ident["build_id"], **source,
                   "corpus_declarations": sum(1 for d in decls if not d["corpus"].startswith("adopted")),
-                  "code": _code_digest(), "questions": qd, "question_count": len(questions)}
+                  "proofs": proofs, "code": _code_digest(), "questions": qd, "question_count": len(questions)}
         # a revision that changed no declaration calls for no new run: the structure digest identifies the content
         rid = hashlib.sha256(json.dumps({k: v for k, v in inputs.items() if k != "corpus_revision"},
                                         sort_keys=True).encode()).hexdigest()[:16]
@@ -135,6 +162,8 @@ async def run_sweep(force=False, log=print):
             return summary(run, unchanged=True)
         roots = set(I.LIBRARY_ROOTS)
         res = await asyncio.to_thread(SW.run, decls, roots, 2000, lambda m: None, questions)
+        res["candidates"] = sorted(res["candidates"] + found, key=lambda c: (-c["score"], c["kind"], c["fingerprint"]))
+        res["counts"] = {**res["counts"], **{k: n for k, n in (proofs.get("found") or {}).items() if n}}
         run = {"schema": SW.SCHEMA, "run": rid, "at": C.now(), "inputs": inputs, **res}
         RUNS.mkdir(parents=True, exist_ok=True)
         C.atomic_json(RUNS / f"{rid}.json", run)
@@ -163,8 +192,9 @@ def list_candidates(kind=None, query=None, limit=20, offset=0):
     run = latest_run()
     if run is None:
         return {"run": None, "results": [], "note": "no sweep has run yet on this server"}
-    if kind is not None and kind not in SW.KIND_WEIGHT:
-        raise C.GatewayError(f"kind: one of {', '.join(SW.KIND_WEIGHT)}")
+    kinds = {**SW.KIND_WEIGHT, **SW.PROOF_WEIGHT}
+    if kind is not None and kind not in kinds:
+        raise C.GatewayError(f"kind: one of {', '.join(kinds)}")
     limit = max(1, min(int(limit or 20), 100))
     offset = max(0, int(offset or 0))
     rows = [c for c in run["candidates"] if (kind is None or c["kind"] == kind) and _matches(c, query)]

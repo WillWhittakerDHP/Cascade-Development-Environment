@@ -192,6 +192,31 @@ each kind. The server adds the sweep's candidates and gives a specialist the few
 ([OPERATIONS.md](../../CascadeServer/OPERATIONS.md), Notices). They are leads: an import can be there for something no
 term shows, and a statement in Mathlib's terms may still be new.
 
+### What proofs establish on the way (`reasoning.py`)
+
+Statement search compares what theorems say. `reasoning.py build` reads their proofs, in every compiled and current
+module, and lists where a proof establishes again what a theorem states, where several proofs share a part, where two
+reach one conclusion from different premises, and which laws of an assumed structure a proof never uses, pattern matching
+included. For the first two it builds the reuse and gives it to Lean's kernel, in memory only, and reports the proof
+sizes and the constants cited before and after. The kinds, what a refusal means and what is not found are in the
+module's opening text.
+
+In a workspace: `tree.py build`, `reasoning.py build`, then `reasoning.py leads --in NAME`. Without the leads, and with
+only the modules concerned compiled (`tree.py build --only FILE`), it also answers for one declaration:
+
+| Call | Answers |
+|---|---|
+| `premises NAME` | the theorem with each assumed structure replaced by the fields this proof uses, checked |
+| `check NAME` | who supplies the structures it assumes, whether `simp_all` finds the premises contradictory, and whether a premise already says the conclusion |
+| `route WANTED` | every result that assumes an open statement or its negation, the premises it needs beside it, what uses it, and the converse to prove |
+| `uses FIELD` | the theorems that use a field of a structure (after `build`) |
+
+Whether an open statement asks for more than its consumers need is a question about both directions. `route` states the
+converse and proves nothing. Finding a weaker statement that serves the same consumers, or one theorem from which two
+others follow, is left to the investigator; Lean settles what is proposed. The edition carries the leads (`reasoning/`)
+and `sweep_candidates` serves them. If this stage fails, the edition is made without it and says so.
+`tests/reasoning_test.py` (needs Lean) checks each kind, and the look-alikes that must be refused.
+
 ### Generated views (`views.py`)
 
 `views.py build` writes readable accounts of the corpus from those rows and nothing else: a landscape of every
@@ -409,6 +434,7 @@ tree build and one dump, in this order.
 | resolver | `resolver.py build` | `resolver/` |
 | views | `views.py build` | `views/` |
 | leads | `leads.py build` | `leads/` |
+| reasoning | `reasoning.py build` | `reasoning/` |
 
 `EDITION.json` is written last. It names the revision and foundation build and, for every stage, the digests of the code
 and settings that made it, of what it read and of what it wrote. The scratch directory is kept between runs: the tree
@@ -552,6 +578,7 @@ checkout without it has the tools and the read-only part above.
 | `sync.py` | [Bringing a workspace up to date with `main`](#bringing-a-workspace-up-to-date-syncpy) by name, with a plan first. |
 | `assess.py` | [What a change does to the existing mathematics](#before-a-change-joins-main-assesspy), and whether it may join `main`. |
 | `leads.py` | [Opening leads](#opening-leads-leadspy) for the Architect and the Lexicographer. |
+| `reasoning.py`, `Reasoning.lean` | [What proofs establish on the way](#what-proofs-establish-on-the-way-reasoningpy), and reuses tried in Lean's kernel. |
 | `refresh.py` | [One coherent edition](#refresh) of the index, population, facts, resolver and views from one build; what the server serves. |
 | `index.py`, `index/` | The stored index an ordinary question reads, generated from the dump and families, with its provenance. |
 | `existing.py` | The reader: by name, by file being written, by family; residuals and coverage. Read-only. |

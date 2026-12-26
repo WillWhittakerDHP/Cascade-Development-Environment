@@ -220,6 +220,33 @@ with tempfile.TemporaryDirectory() as tmp:
     check(page["results"] == l1["results"][1:2] and page["total"] == l1["total"], "sweep: offset reads on")
     check(any("Exp.G" in " ".join(x["members"]) for x in CA.for_names(["Exp.G"])) or
           not any("Exp.G" in json.dumps(c) for c in CA.latest_run()["candidates"]), "surfacing by declaration name")
+    # --- what an edition found in proofs joins the run, with what Lean made of it
+    ed = tmp / "proof-edition"
+    (ed / "reasoning").mkdir(parents=True)
+    lead = lambda i, kind, names, **k: {"id": i, "kind": kind, "score": 90, "names": names, "concl": "c", "prem": [], **k}  # noqa: E731
+    (ed / "reasoning/leads.json").write_text(json.dumps({
+        "meta": {"read": {"modules": 2, "theorems": 9}, "found": {"proved_inside": 3, "fields_unused": 1}, "kept": {}, "trials": {},
+                 "left_out": [{"file": "x.lean", "why": "failed"}], "theorems_left_out": []},
+        "modules": {"P.big": "P", "Q.small": "Q"},
+        "leads": [lead("k1", "proved_inside", ["P.big", "Q.small"], trial={"result": "kernel", "size": [90, 20]}),
+                  lead("r1", "proved_inside", ["P.big", "Q.near"], trial={"result": "refused", "why": "no premises"}),
+                  lead("z1", "proved_inside", ["P.big", "P.after"], trial={"result": "circular"}),
+                  lead("f1", "fields_unused", ["Q.small"], structures=[])]}))
+    served, stages = CA.ED.served, {"reasoning": {"output": "one"}}
+    CA.ED.served = lambda: (ed, {"stages": stages})
+    try:
+        s3 = run(CA.run_sweep())
+        got = {c["fingerprint"]: c for c in CA.latest_run()["candidates"] if c["kind"] in CA.SW.PROOF_WEIGHT}
+        check(s3["run"] != s1["run"] and set(got) == {"k1", "r1", "f1"} and s3["inputs"]["proofs"]["left_out"] == 1,
+              "proofs: an edition's leads are candidates, a circular reuse is not, and what was left out is counted")
+        check(got["r1"]["score"] < got["f1"]["score"] < got["k1"]["score"] and got["r1"]["detail"]["trial"]["why"] == "no premises",
+              "proofs: a refused reuse comes last, with the reason")
+        check(CA.list_candidates(kind="proved_inside")["total"] == 2, "proofs: listed by kind")
+        stages["reasoning"] = {"failed": "Lean stopped"}
+        (ed / "reasoning/leads.json").unlink()
+        check(run(CA.run_sweep())["inputs"]["proofs"] == {"absent": "Lean stopped"}, "proofs: an edition made without them says why")
+    finally:
+        CA.ED.served = served
     try:
         I.search_theorems("x", match="vibes")
         check(False, "unknown match refused")
