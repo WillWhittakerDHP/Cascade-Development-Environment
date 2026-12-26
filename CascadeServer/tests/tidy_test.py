@@ -550,6 +550,28 @@ step = (SERVER / "deploy/60-services.sh").read_text()
 check(0 < step.index("gateway_keep ") < step.index("pip\" install") < step.index('"$CASCADE_OPT/gateway/"\n') < step.index("cascade-gateway.service\" \"$F/cascade-bank") < step.index("\ngateway_start") and "restart cascade-gateway" not in step,
       "step 60 keeps it before it touches anything of the gateway, and starts the new one through this")
 
+# ---- the bank is restarted when it does not run what is installed (step 60's own lines)
+BANK = OPT / "bank/cascade_bank_service.py"
+BANK.parent.mkdir(parents=True, exist_ok=True); (T / "bank-root/wd").mkdir(parents=True); (T / "bank-root/wd/LEDGER.json").write_text("{}"); (T / "bank.started").unlink(missing_ok=True)
+lines = step[step.index("bank_sum() {"):step.index('log "code: gateway')] + step[step.index("BANK_STARTED="):step.index("gateway_jobs_note\n")]
+
+
+def bank_step():
+    """How often one run of the step restarts the bank."""
+    restarts()
+    q = subprocess.run(["bash", "-c", f". {SERVER}/deploy/lib.sh\n{lines}"], capture_output=True, text=True, env={**SECRET_ENV, "PATH": f"{BIN}:{os.environ['PATH']}", "CASCADE_OPT": str(OPT),
+                       "CASCADE_BANK_ROOT": str(T / "bank-root"), "CASCADE_BANK_STARTED": str(T / "bank.started")})
+    check(q.returncode == 0, "(the bank's lines of step 60 run)", q)
+    return (T / "systemctl.log").read_text().count("restart cascade-bank")
+
+
+BANK.write_text("old"); bank_step()
+check(bank_step() == 0, "a deploy that leaves the bank's code as it is leaves the bank running")
+BANK.write_text("new")                                       # installed by a deploy that then failed, before it reached these lines
+check(bank_step() == 1, "a deploy after one that was cut short restarts the bank, though it changes no file itself")
+check(bank_step() == 0, "and once")
+(T / "bank.started").unlink(); check(bank_step() == 1, "with no note of what it was started from, it is restarted")
+
 shutil.rmtree(T)
 print(f"\n{P} passed, {F} failed")
 sys.exit(1 if F else 0)
