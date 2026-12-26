@@ -120,7 +120,7 @@ for link in "$store"/*; do
 done
 
 # ------------------------------------------------------------------------------- per-declaration axiom baseline
-# Mode B (#251): `#print axioms` for every declaration of the build's own modules, by the extractor release_check runs
+# Mode B: `#print axioms` for every declaration of the build's own modules, by the extractor release_check runs
 # on a probe (sandbox/axiom_map.py), so release_check compares a substitution with the adopted build. Rebuilt when the
 # build or the extractor changes; a failure warns (release_check then reports the comparison as unchecked).
 am="$SERVER_DIR/sandbox/axiom_map.py"

@@ -1,0 +1,90 @@
+{
+ "schema": "CASCADELAB-TRIAL-RUN-1",
+ "capability": "counts-under-deletion",
+ "alternative": "counts-only",
+ "version": "2",
+ "demand": "counts-after-present-deletions",
+ "demand_text": [
+  {
+   "counts-after-present-deletions": {
+    "statement": "As counts-after-deletions, but only for deletion requests that name a pair present at that moment.",
+    "lawful_inputs": "any finite set of integer pairs; deletion requests (x, y) only for pairs present when the request is made (the caller promises this; the updater is still not told)",
+    "reads": "the initial family once, at load; afterwards only each deletion request (x, y), with no indication whether the pair existed; no reread of the source",
+    "operations": [
+     "delete"
+    ],
+    "continuations": "after every request, counts answers for the family as it now is, and stays answerable after any further lawful requests",
+    "query": "counts",
+    "success": {
+     "by": "equal"
+    },
+    "precondition": "present",
+    "extends": "counts-after-deletions"
+   }
+  },
+  {
+   "counts-after-deletions": {
+    "statement": "After loading a finite family G of pairs (x, y) and applying any sequence of deletion requests, answer the current counts by x: for each x with at least one pair, the number of pairs in G with that x.",
+    "lawful_inputs": "any finite set of integer pairs; any sequence of deletion requests (x, y), whether or not the pair is present",
+    "reads": "the initial family once, at load; afterwards only each deletion request (x, y), with no indication whether the pair existed; no reread of the source",
+    "operations": [
+     "delete"
+    ],
+    "continuations": "after every request, counts answers for the family as it now is, and stays answerable after any further lawful requests",
+    "query": "counts",
+    "success": {
+     "by": "equal"
+    }
+   }
+  }
+ ],
+ "workload": "workloads/crossed.json",
+ "fixture": {
+  "path": "CascadeLab/examples/sql/crossed.json",
+  "relation": "G",
+  "sha256": "36529243103d5622aa602e1ef2580b567e915d5e16bbeb63caab4ceea9acb398"
+ },
+ "keys": {
+  "demand": "7b63eb1d46ef28e795dbc0cb98311651c29afc86195eb2db9898f3f0f23ec1a3",
+  "alternative": "2688a161e80d0a8a57000a085fb52ec356b604dbc5d49d1fb005b66195cc8318",
+  "reference": "d61c689d4dc180f0747fef69cd22b5bdebbe06d739796124985ad9509fe82955",
+  "workload": "0653a82b86cc8e505371e9ad140bf8cc8c054de389e93fb38fad45b9412df1a0",
+  "support": "e97156da5035d38f7478646490b540304b425d1e63f745c0f22aa5a654a0d7b7",
+  "judging": "b8ed0006b879451f00683f59ee0149ed0e03b9c376eb79c1e6c80e437b9fdfbf",
+  "limits": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+  "timeout": 60,
+  "fixture": "36529243103d5622aa602e1ef2580b567e915d5e16bbeb63caab4ceea9acb398"
+ },
+ "git_head": {
+  "commit": "299adc9b4ff260824b7c6d15ccbaa9008883c760",
+  "trial_dir_uncommitted": true
+ },
+ "files": {
+  "alternative": "alternatives/counts-only/v2.py",
+  "reference": "reference.py"
+ },
+ "environment": {
+  "lab": "CascadeLab-1.25.0",
+  "python": "3.13.18",
+  "sqlite": "3.55.0"
+ },
+ "access": {
+  "passed_to_alternative": "initial and limits once (make), then each operation alone (apply), then the query name (observe); never the reference, the demand, the workload file or the source after loading",
+  "enforced": [
+   "what the runner passes (separate process, request on stdin)",
+   "wall-clock timeout per run (reported as a stopped outcome, never as an obstruction)",
+   "SQL alternatives: the Lab's SQLite authorizer (no ATTACH, PRAGMA, transaction control)"
+  ],
+  "assumed": [
+   "the alternative does not read files or the network on its own (not confined beyond the research server's job sandbox)",
+   "search budgets in `limits` are honoured by the alternative itself"
+  ]
+ },
+ "limits": {},
+ "timeout_s": 60,
+ "started": "2026-12-26T00:05:31Z",
+ "applicable": false,
+ "why": "operation 1 ['delete', 0, 0] violates the precondition 'present' (the first that does)",
+ "verdict": "not_applicable",
+ "checkpoints": []
+}

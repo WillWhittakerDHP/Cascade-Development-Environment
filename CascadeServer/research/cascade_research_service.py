@@ -193,7 +193,7 @@ def init_commissions():
         return
     (CREPO / COMS).mkdir(parents=True, exist_ok=True)
     cgit("init", "-q", "-b", "main")
-    cgit("config", "user.name", "CascadeCommissions"); cgit("config", "user.email", "cascade-research@localhost")
+    cgit("config", "user.name", "Cascade commission registry"); cgit("config", "user.email", "cascade-research@localhost")
     (CREPO / COMS / ".gitkeep").write_text("")
     (CREPO / REGISTRY).write_text(json.dumps({"schema": "cascade.commission-registry/2", "started_at": now()}, indent=1) + "\n")
     cgit("add", "-A"); cgit("commit", "-q", "-m", "Commission registry: empty")
@@ -609,7 +609,7 @@ def _paused():
 def _cload(cid):
     f = _cdir(cid) / "commission.yaml"
     if not f.exists():
-        raise Missing(f"commission {cid} is not open in the lab (commission_open first)")
+        raise Missing(f"commission {cid} is not open in the commission registry (commission_open first)")
     return yaml.safe_load(f.read_text())
 
 
@@ -633,7 +633,7 @@ def _ccommit(cid, op, title, who):
     cgit("add", "-A", COMS)
     if cgit("diff", "--cached", "--quiet", check=False).returncode == 0:
         return {"committed": False}
-    cgit("-c", f"user.name={who} via CascadeResearch", "-c", "user.email=cascade-research@users.noreply.github.com",
+    cgit("-c", f"user.name={who} via the commission registry", "-c", "user.email=cascade-research@users.noreply.github.com",
          "commit", "-q", "-m", f"commission {op}: {cid} — {title}"[:200] +
          f"\n\nCascade-Research-Op: commission_{op}\nCascade-Research-Commission: {cid}\nCascade-Research-Principal: {who}")
     return {"committed": True, "commit": cgit("rev-parse", "HEAD").stdout.strip()}
@@ -693,7 +693,7 @@ def bind(b, op):
         raise Bad("participant_id: required on every call that writes: lead, or the id the lead issued you with "
                   "participant_issue (e.g. critic-2)")
     if b.get("participant_id") == "owner":
-        if b.get("owner") is not True:          # the gateway asserts it from the connection (design #79 §1)
+        if b.get("owner") is not True:          # the gateway asserts it from the connection
             raise Bad("participant_id owner: only the Owner's own connection (issued with --owner) writes as owner")
         part, role = "owner", "owner"
     else:
@@ -766,7 +766,7 @@ def commission_open(b):
     def run():
         _paused()
         if (_cdir(cid) / "commission.yaml").exists():
-            raise Conflict(f"commission {cid} is already open in the lab")
+            raise Conflict(f"commission {cid} is already open in the commission registry")
         book, phase = ((None, m.group(6)) if m.group(6) else
                        (None, {"CE": "E", "CT": "C", "RR": None}[m.group(4)]) if m.group(4) else (int(m.group(1)), m.group(2)))
         c = {"id": cid, "book": book, "phase": phase, "phase_skill": PHASE_SKILL.get(phase), "title": title,

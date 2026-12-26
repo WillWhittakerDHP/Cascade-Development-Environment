@@ -80,7 +80,7 @@ ok([x["participant_id"] for x in r] == ["critic-1", "critic-2"] and r[0]["line"]
 r = chk("bank_draw", commission=A, participant_id="critic-1")
 ok((r["commission"], r["participant_id"], r["role"], r["state"]) == (A, "critic-1", "critic", "open"), "the check returns the binding", r)
 for what, k, says in (("without a commission", {}, "commission: required"), ("without a participant", {"commission": A}, "participant_id: required"),
-                      ("under an unregistered commission", {"commission": "B3-A99", "participant_id": "lead"}, "not open in the lab"),
+                      ("under an unregistered commission", {"commission": "B3-A99", "participant_id": "lead"}, "not open in the commission registry"),
                       ("under a free-text one", {"commission": "LIB-P01", "participant_id": "lead"}, "commission number"),
                       ("by an unissued participant", {"commission": A, "participant_id": "critic-7"}, "was not issued"),
                       ("under a name of the caller's own", {"commission": A, "participant_id": "cascade-banker-examine"}, "issued participant id"),

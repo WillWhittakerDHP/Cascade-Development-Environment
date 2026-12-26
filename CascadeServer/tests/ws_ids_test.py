@@ -1,4 +1,4 @@
-"""cascade-job's workspace uid/gid range (#400): allocation stays in WS_ID_MIN..WS_ID_MAX, and anything else found
+"""cascade-job's workspace uid/gid range: allocation stays in WS_ID_MIN..WS_ID_MAX, and anything else found
 inside that range (an account that is not a workspace user, or a subordinate-id range) refuses allocation.
 Pure: loads cascade-job as a module and replaces its account databases; changes nothing on the machine."""
 import importlib.machinery, importlib.util, sys, tempfile, types

@@ -379,7 +379,7 @@ def _complete_split(wd, out, split_of, participant_id, commission):
     cases = _cases(wd)
     ret = None
     if cases[split_of].get("use", "research") != "retired":
-        ret = retire(wd, split_of, participant_id, f"split into family {fam} as {cid} (CascadeLab split, #327); "
+        ret = retire(wd, split_of, participant_id, f"split into family {fam} as {cid} (CascadeLab split); "
                                                    f"the new family carries the exposure of {from_family}")
     return dict(out, split_of=split_of, family_from=from_family,
                 retired=(ret or {}).get("retired", _chain(cases, split_of)),

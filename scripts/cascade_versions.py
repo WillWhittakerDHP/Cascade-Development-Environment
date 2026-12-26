@@ -19,8 +19,8 @@ plain text fails CI.
 Release statuses (RELEASE_STATUSES): candidate, prerelease, adopted, superseded (with superseded_by). While a move
 between releases is open, `cascade.transition` records it: {from, to, opened, deployer, commission, open: [what is
 still on `from`]}; it selects nothing and is deleted when `open` is empty. `deployer` names the one session or
-connection that deploys while the move is open (#191); `commission` is the one engineering commission (CE-nn) its
-sweep writes go under (#190).
+connection that deploys while the move is open; `commission` is the one engineering commission (CE-nn) its
+sweep writes go under.
 
 Importable: active_release(), release(v), build(name), ordinary_build(v), check(), source_pin(source_id),
 transition(), doc_pointers(), sync_docs().

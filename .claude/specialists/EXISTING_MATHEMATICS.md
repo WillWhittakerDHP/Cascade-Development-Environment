@@ -4,7 +4,7 @@
 
 ## Asking
 
-Call the Lab tool `existing` with one of the arguments below. It is read-only and needs no workspace, except with `files`, which elaborates what you are writing in the workspace you name.
+Call the server tool `existing` with one of the arguments below. It is read-only and needs no workspace, except with `files`, which elaborates what you are writing in the workspace you name.
 
 | You wonder | `existing(…)` |
 | --- | --- |

@@ -1,6 +1,6 @@
 # CascadeLab — start here
 
-Research instruments over an **exact Cascade foundation**: in the repository, the adopted source recorded in
+**The Laboratory** (the Lab, for short): research instruments over an **exact Cascade foundation**: in the repository, the adopted source recorded in
 `../VERSIONS.json` (its `cascade.active_release`; `bin/cascadelab status` names it). `--foundation ID` selects another
 registered foundation; a standalone Lab carries no archive. The Lab is versioned
 separately and is not mathematics. The foundation's Lean definitions are authoritative. Below, "N" names that
@@ -49,11 +49,11 @@ receipt covers the new source. Receipts travel with the Lab change that made the
 
 ## 2. Find the instrument
 
-**Two tracks, told apart by purpose** (guide: [Toy Box and trials](docs/TOYBOX_AND_TRIALS.md)):
-- **Toy Box** — toys and tools for developing mathematical understanding. `cascadelab toy` shows the entrance; try a
+**Two tracks, told apart by purpose** (guide: [ToolBox and Bench](docs/TOOLBOX_AND_BENCH.md)):
+- **ToolBox** — toys and tools for developing mathematical understanding. `cascadelab toy` shows the entrance; try a
   small database (`sql run`) or function, ask what evidence determines (`toy determine`), isolate a disagreement
   (`toy witness`), and keep a run's inputs, programs and results (`toy keep`).
-- **Implementation trials** — rival, versioned working alternatives of machinery that implements mathematics, judged
+- **Bench** — trials of rival, versioned working alternatives of machinery that implements mathematics, judged
   against a stated demand and an independent reference. `cascadelab trial list`, then `trial show CAPABILITY`.
   Worked example: `trials/counts-under-deletion` (SQL and function realizations, a counts-only shortcut that fails
   and its narrowing, a minimal witness brought back as a regression, a Lean ground).
@@ -74,7 +74,7 @@ checked example, its bounds and its Lean boundary. The common ones:
 | rival observation notions on a finite update system | `bin/cascadelab history --system S.json --obs trace,final_key,each_key` |
 | run any Lean file against N (kept outside N) | `bin/cascadelab lean FILE.lean` |
 | Gen 9 case bank | `bin/cascadelab bank init WD` → `selftest` → `import-history` → `status` (see §4) |
-| what does this evidence determine (now, or after updates)? a witness by my own check, or a certified obstruction? | `bin/cascadelab toy determine SPEC.json [--budget N]` (examples: `examples/toybox/`) |
+| what does this evidence determine (now, or after updates)? a witness by my own check, or a certified obstruction? | `bin/cascadelab toy determine SPEC.json [--budget N]` (examples: `examples/toolbox/`) |
 | compare rival implementations of one capability against a demand and a reference; replay, branch, retire | `bin/cascadelab trial list` · `trial show CAP` · `trial run CAP` (trials: `trials/`, your own `Research/Trials/`) |
 | check bytes | `bin/cascadelab verify-n` · `bin/cascadelab verify-lab` |
 | find mathematics in the foundation (source-bound) | `bin/cascadelab dir build` once, then `dir find TERM` · `dir show NAME` · `dir uses/used-by NAME` · `dir same-type` |

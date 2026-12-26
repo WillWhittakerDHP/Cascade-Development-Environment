@@ -25,7 +25,7 @@ install -m 644 "$SERVER_DIR/sandbox/gitconfig" "$CASCADE_OPT/sandbox/gitconfig" 
 install -m 644 "$REPO_DIR/scripts/research-lean.py" "$CASCADE_OPT/sandbox/research_lean.py"
 install -m 644 "$REPO_DIR/scripts/foundation.py" "$CASCADE_OPT/sandbox/foundation.py"   # research_lean resolves through it
 install -m 755 "$SERVER_DIR/sbin/cascade-job" /usr/local/sbin/cascade-job
-log "workspace uid/gid allocation (#400): $(/usr/local/sbin/cascade-job id-census 2>&1 || true)"
+log "workspace uid/gid allocation: $(/usr/local/sbin/cascade-job id-census 2>&1 || true)"
 install -m 755 "$SERVER_DIR/sbin/cascade-admin" /usr/local/sbin/cascade-admin
 install -m 755 "$SERVER_DIR/sbin/cascade-scheduler" /usr/local/sbin/cascade-scheduler
 install -m 755 "$SERVER_DIR/sbin/cascade-ops" /usr/local/sbin/cascade-ops

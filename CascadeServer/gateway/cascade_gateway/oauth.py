@@ -502,7 +502,7 @@ async def revoke(request: Request):
 # ------------------------------------------------------------------------------------- admin helpers
 
 def new_connect_code(minutes=15, note="", owner=False, ops=False, release=False):
-    """owner=True: the connection approved with this code is the Owner's (design #79 §1): its tokens carry Owner
+    """owner=True: the connection approved with this code is the Owner's: its tokens carry Owner
     rights over MCP. Issue such a code only for the Owner's own client.
     ops=True: the connection also gets the `ops` permission (server operations, item 0a), which the approval page
     never offers: only a code made on the server can add it.

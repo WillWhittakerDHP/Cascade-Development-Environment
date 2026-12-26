@@ -1,4 +1,4 @@
-"""workspace_list is compact, filtered and paged (#275); a known workspace is still found past page one.
+"""workspace_list is compact, filtered and paged; a known workspace is still found past page one.
     python3 CascadeServer/tests/workspace_list_test.py   (needs the gateway's requirements; no server, no jobs run)
 
 On 7 Dec 2026 a fresh agent's workspace_list returned ~144k characters (one full block per workspace on the

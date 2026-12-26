@@ -1,4 +1,4 @@
-"""Implementation trials: competing, versioned working alternatives of one capability.
+"""The Bench: trials of competing, versioned working alternatives of one capability.
 
 A trial is a directory holding TRIAL.json (schema CASCADELAB-TRIAL-1) and the files it names.  Maintained trials
 live in `CascadeLab/trials/<capability>/`; an investigator's own in `Research/Trials/<capability>/` of a workspace.
@@ -26,7 +26,7 @@ TRIAL.json
                witness that retires a version, and keeps the files and runs.
   workloads    [file, ...]       CASCADELAB-TRIAL-WORKLOAD-1: {"initial": ..., "ops": [[name, arg, ...], ...],
                                  "limits"?: {...}, "note"?}.  "initial" may be {"situation": PATH, "relation": R}
-                                 to reuse a Lab fixture (e.g. a Toy Box or SQL example situation) by reference.
+                                 to reuse a Lab fixture (e.g. a ToolBox or SQL example situation) by reference.
   regressions  [file, ...]       workloads that came back from a witness (`trial regress`)
   grounds      [{"id", "file", "declarations": [...], "assumptions": [...], "supports": ["alt@v", ...],
                  "recorded": {"sha256", "build"}}]

@@ -1,0 +1,178 @@
+{
+ "schema": "CASCADELAB-TRIAL-RUN-1",
+ "capability": "counts-under-deletion",
+ "alternative": "fn-rows",
+ "version": "1",
+ "demand": "counts-after-deletions",
+ "demand_text": [
+  {
+   "counts-after-deletions": {
+    "statement": "After loading a finite family G of pairs (x, y) and applying any sequence of deletion requests, answer the current counts by x: for each x with at least one pair, the number of pairs in G with that x.",
+    "lawful_inputs": "any finite set of integer pairs; any sequence of deletion requests (x, y), whether or not the pair is present",
+    "reads": "the initial family once, at load; afterwards only each deletion request (x, y), with no indication whether the pair existed; no reread of the source",
+    "operations": [
+     "delete"
+    ],
+    "continuations": "after every request, counts answers for the family as it now is, and stays answerable after any further lawful requests",
+    "query": "counts",
+    "success": {
+     "by": "equal"
+    }
+   }
+  }
+ ],
+ "workload": "workloads/rectangle.json",
+ "fixture": null,
+ "keys": {
+  "demand": "d27eeb708519192139af1e96760ce575e30129a47e1a72b3777b197d3012da61",
+  "alternative": "f5c0be18b246500be509b86252a0e3b781234a285da25e4305486497aca7d34c",
+  "reference": "d61c689d4dc180f0747fef69cd22b5bdebbe06d739796124985ad9509fe82955",
+  "workload": "0adb44c1248ac587a0ecbae083fb5b0b3ba1a774f2d20541d88d9ef0b13de8aa",
+  "support": "e97156da5035d38f7478646490b540304b425d1e63f745c0f22aa5a654a0d7b7",
+  "judging": "b8ed0006b879451f00683f59ee0149ed0e03b9c376eb79c1e6c80e437b9fdfbf",
+  "limits": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+  "timeout": 60
+ },
+ "git_head": {
+  "commit": "299adc9b4ff260824b7c6d15ccbaa9008883c760",
+  "trial_dir_uncommitted": true
+ },
+ "files": {
+  "alternative": "alternatives/fn-rows/v1.py",
+  "reference": "reference.py"
+ },
+ "environment": {
+  "lab": "CascadeLab-1.25.0",
+  "python": "3.13.18",
+  "sqlite": "3.55.0"
+ },
+ "access": {
+  "passed_to_alternative": "initial and limits once (make), then each operation alone (apply), then the query name (observe); never the reference, the demand, the workload file or the source after loading",
+  "enforced": [
+   "what the runner passes (separate process, request on stdin)",
+   "wall-clock timeout per run (reported as a stopped outcome, never as an obstruction)",
+   "SQL alternatives: the Lab's SQLite authorizer (no ATTACH, PRAGMA, transaction control)"
+  ],
+  "assumed": [
+   "the alternative does not read files or the network on its own (not confined beyond the research server's job sandbox)",
+   "search budgets in `limits` are honoured by the alternative itself"
+  ]
+ },
+ "limits": {},
+ "timeout_s": 60,
+ "started": "2026-12-26T00:05:31Z",
+ "applicable": true,
+ "verdict": "pass",
+ "checkpoints": [
+  {
+   "at": "initial",
+   "op": null,
+   "reference": {
+    "kind": "determination",
+    "value": [
+     [
+      0,
+      2
+     ],
+     [
+      1,
+      2
+     ]
+    ]
+   },
+   "got": {
+    "kind": "determination",
+    "value": [
+     [
+      0,
+      2
+     ],
+     [
+      1,
+      2
+     ]
+    ]
+   },
+   "verdict": "pass",
+   "why": "equal to the reference"
+  },
+  {
+   "at": "op1",
+   "op": [
+    "delete",
+    0,
+    0
+   ],
+   "reference": {
+    "kind": "determination",
+    "value": [
+     [
+      0,
+      1
+     ],
+     [
+      1,
+      2
+     ]
+    ]
+   },
+   "got": {
+    "kind": "determination",
+    "value": [
+     [
+      0,
+      1
+     ],
+     [
+      1,
+      2
+     ]
+    ]
+   },
+   "verdict": "pass",
+   "why": "equal to the reference"
+  },
+  {
+   "at": "op2",
+   "op": [
+    "delete",
+    0,
+    1
+   ],
+   "reference": {
+    "kind": "determination",
+    "value": [
+     [
+      1,
+      2
+     ]
+    ]
+   },
+   "got": {
+    "kind": "determination",
+    "value": [
+     [
+      1,
+      2
+     ]
+    ]
+   },
+   "verdict": "pass",
+   "why": "equal to the reference"
+  }
+ ],
+ "first_divergence": null,
+ "error": null,
+ "traceback": null,
+ "costs": {
+  "observed": true,
+  "wall_s": 0.0285,
+  "children_max_rss_kb": 23904,
+  "state_sizes": [
+   4,
+   3,
+   2
+  ],
+  "note": "observed on this machine for this workload; not a bound"
+ }
+}

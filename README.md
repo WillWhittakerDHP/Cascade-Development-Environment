@@ -16,8 +16,8 @@ Read the brief with `commission_status`. See the mathematics with `landscape`, `
 | Worked inquiry into an actual situation | [Phase D · Deploying](GUIDANCE/PHASE_D.md) |
 | The maintained mathematics: corpus and foundation, searched together, and the views generated from them | `landscape`, `development`, `search_theorems` and `trace_dependencies` on the [research server](CascadeServer/README.md) · [the corpus](CascadeMemory/README.md) · [where the work lives](GUIDANCE/README.md#where-a-phase-a-b-or-c-commissions-work-lives) |
 | Adopted releases and their exact source identities | [Sources and evidence](GUIDANCE/SOURCE_AND_EVIDENCE.md) · [VERSIONS.json](VERSIONS.json) |
-| Research instruments and what they can do | [CascadeLab](CascadeLab/START_HERE.md) · [capability directory](CascadeLab/CAPABILITIES.md) |
-| A ready laboratory: workspaces, Lean, Beam, Lab and case draws over MCP | [Research server](CascadeServer/README.md) |
+| The Laboratory: research instruments and what they can do | [CascadeLab](CascadeLab/START_HERE.md) · [capability directory](CascadeLab/CAPABILITIES.md) |
+| A ready place to work: workspaces, Lean, Beam, the Laboratory and case draws over MCP | [Research server](CascadeServer/README.md) |
 | Adopted mathematics, releases and computational builds | [Cascade](https://github.com/WillWhittakerDHP/Cascade) · [environment guide](GUIDANCE/ENVIRONMENT.md) |
 | Session readiness, Lean, Mathlib, setup and verification | [Environment guide](GUIDANCE/ENVIRONMENT.md) · [CascadeRuntime](CascadeRuntime/START_HERE.md) |
 | The case bank and its casebooks: reading cases to think with, and independent draws | [Case-draw advice](GUIDANCE/PHASE_A.md#explore-with-independent-case-bank-draws) · [bank and ledger](ledger/README.md) |

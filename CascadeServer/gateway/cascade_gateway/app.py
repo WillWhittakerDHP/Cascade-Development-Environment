@@ -345,7 +345,7 @@ async def op_lake(workspace: str, args: list[str], timeout: int = 3600):
         raise C.GatewayError("lake check takes no options here (standard check: Lean's kernel and the axiom audit "
                              "over the workspace's project; the per-kernel check is ops_native_check)")
     if args[0] == "check" and (C.get_ws(workspace).get("kind") or "research") != "release":
-        # #185: the whole-project check peaked at 5,990 MiB of a research job's 6 GiB and grows with every Book. Each
+        # The whole-project check peaked at 5,990 MiB of a research job's 6 GiB and grows with every Book. Each
         # build is already checked by Lake at deploy step 50 (identity.json), and ops_native_check runs every kernel.
         raise C.GatewayError("lake check runs only in release workspaces: each build was Lake-checked when it was "
                              "installed (deploy step 50). For your own files use lean_verify (fresh "
@@ -754,7 +754,7 @@ class RecordedMCP(MCPServer):
 
 
 mcp = RecordedMCP("cascade-lab", instructions=(
-    "Cascade's persistent mathematical laboratory. landscape shows what mathematics there is, development(name) opens "
+    "Cascade's research server. landscape shows what mathematics there is, development(name) opens "
     "one part of it and inspect_definition one declaration, all from the current corpus. For work, start with "
     "lab_status, then workspace_create (or "
     "workspace_list to resume). Edit with file_write, elaborate with lean_check, interact with Lean through "
@@ -767,7 +767,7 @@ mcp = RecordedMCP("cascade-lab", instructions=(
     "transitive=true). In a workspace, migrate merges, renames and moves mathematics (a call plans, apply=true executes). "
     "After editing, migrate(action='assess') checks the workspace changes. "
     "For a question in ordinary words, search_theorems match=\"words\"; "
-    "run CascadeLab with lab, and use the living case bank: bank_catalogue (its casebooks: collections on measurement, "
+    "run the Laboratory's instruments (CascadeLab) with lab, and use the living case bank: bank_catalogue (its casebooks: collections on measurement, "
     "inquiry and more, alongside the whole bank), bank_find (search, or read a few cases at random from a casebook, "
     "to think with), bank_open, bank_draw (independent families, from the whole bank or one casebook), bank_add "
     "(call empty for the authoring brief), bank_casebook, bank_note, bank_flag, bank_retire, bank_exposure, and for "
@@ -776,7 +776,7 @@ mcp = RecordedMCP("cascade-lab", instructions=(
     "until workspace_publish. Checks are fresh elaboration against a cached, source-bound foundation build. "
     "Every result carries its "
     "Cascade version and whether it has been checked under the active release. Every call is recorded (lab_usage shows "
-    "what the Lab is used for); inside a commission, pass commission and participant_id on reads as well as writes, so the "
+    "what the server is used for); inside a commission, pass commission and participant_id on reads as well as writes, so the "
     "use is attributed. Exploring needs no "
     "commission; bank evidence, reviews, conclusions and publishing belong to one (each tool says which)."),
     version="1.0.0")
@@ -796,7 +796,7 @@ def lab_status(my_tools: list[str] | None = None, commission: str | None = None,
 @mcp.tool(annotations=RO)
 def lab_usage(days: int = 7, since: str | None = None, until: str | None = None, commission: str | None = None,
               participant_id: str | None = None) -> dict:
-    """What your `commission` has used the Lab for (without one: the calls that named none): every tool call through the gateway (recorded since CE-15) by tool,
+    """What your `commission` has used the server for (without one: the calls that named none): every tool call through the gateway (recorded since CE-15) by tool,
     commission, participant (when the call supplied one; otherwise counted as unattributed), connection and class
     (research, engineering, test), with recent failures; Lab and Python jobs by instrument back to the start of the
     job log (commissions and workspace creators taken from the workspace's own record); and the advertised Lab
@@ -1156,7 +1156,7 @@ async def bank_draw(families: int, commission: str, participant_id: str,
     Provenance shows where every bank-authored case came from, and `independent_sources`: families that share a
     source (`shared_sources`) count as one.
     Retry with the returned request id after any interruption: the same id never draws twice.
-    The provenance `label` is always `exploratory`: the Lab never certifies a draw as fresh or unseen, and
+    The provenance `label` is always `exploratory`: the server never certifies a draw as fresh or unseen, and
     claim-relative independence is established by evidence for the specific claim (`rule.lab_label` says why).
     Blind examination: pass `seal_id` (from bank_seal) instead of `claim`; the seal must belong to the same
     `commission` and must not have been unsealed. Families you opened or found for reference under this commission
@@ -1386,7 +1386,7 @@ async def bank_close(batch: str, outcome: str, commission: str, participant_id: 
     batch: the draw's request id.
     outcome: exactly one of "completed" (opened and compared), "failed" (opened, comparison could not be done) or
     "withdrawn" (abandoned; the only outcome allowed for a batch that was never opened).
-    commission: the commission the draw was made under (e.g. B001), open in the lab.
+    commission: the commission the draw was made under (e.g. B001), open in the commission registry.
     participant_id: who closes it (the drawing participant, e.g. banker-1), issued in that commission; a stopped
     commission refuses its lead.
     A batch already closed returns replayed=true and changes nothing."""
@@ -1752,7 +1752,7 @@ async def verified_evidence(request_ids) -> list:
 @mcp.tool()
 async def commission_open(commission: str, text: str, title: str | None = None, continues: str | None = None,
                           request_id: str | None = None, store: str | None = None, revisions: list[str] | None = None) -> dict:
-    """Register a commission in the lab when its work begins. commission: its number, A001, B001 or C001 (a phase
+    """Register a commission in the commission registry when its work begins. commission: its number, A001, B001 or C001 (a phase
     letter and an index; historical B3-A14 and the like still work); the letter is the phase and decides the lead's
     skill (A: phase-a-investigator, B: phase-b-synthesizer, C: phase-c-consolidator), returned as phase_skill. CT-01
     etc. is a trial of Phase C, numbered apart from live C. RR-01 etc. opens a retrospective investigation without a
@@ -1786,7 +1786,7 @@ async def commission_amend(commission: str, text: str, participant_id: str | Non
 @mcp.tool(annotations=RO)
 async def commission_status(commission: str, participant_id: str | None = None) -> dict:
     """Start here when taking up a commission: an open one's record (phase, phase_skill, revision), its brief (the
-    questions asked) and, given a participant_id of it, its participants, each with when it last called the Laboratory
+    questions asked) and, given a participant_id of it, its participants, each with when it last called the server
     and any first reading it still has open. A stopped or closed commission is its number and state. commission="list" gives the open commissions and
     the next free number of each series. participant_id="lead" adds `orientation`: the compact landscape of the corpus."""
     if commission.strip().lower() == "list":
@@ -1962,7 +1962,7 @@ def document_request_ids(server):
 
 document_request_ids(mcp)
 
-# Commission parameters: stated once per tool, by class (design #79 step 3, and the Owner's informal-work rule).
+# Commission parameters: stated once per tool, by class, with the Owner's informal-work rule.
 COMMISSION_OPTIONAL = {"workspace_create", "file_write", "file_edit", "workspace_sync", "workspace_retire", "bank_open", "bank_find", "bank_casebook", "bank_survey",
                        "bank_note", "bank_add", "bank_flag", "bank_applications", "library_register"}
 COMMISSION_REQUIRED = {"workspace_publish", "bank_draw", "bank_seal", "bank_answers", "bank_unseal", "bank_amend",
@@ -2145,7 +2145,7 @@ ops_app = ops_mcp.streamable_http_app(streamable_http_path="/mcp", stateless_htt
 
 
 async def _probe_sweeper():
-    """Mode B probes retire after 14 days unused (#251): checked at start and every six hours."""
+    """Mode B probes retire after 14 days unused: checked at start and every six hours."""
     while True:
         try:
             await asyncio.to_thread(RL.retire_idle_probes)

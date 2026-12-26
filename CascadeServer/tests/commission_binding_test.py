@@ -1,4 +1,4 @@
-"""Commission binding at the gateway (design #79, step 3), against a throwaway SYNTHETIC bank and a throwaway
+"""Commission binding at the gateway, against a throwaway SYNTHETIC bank and a throwaway
 commission registry on temporary sockets. Nothing here touches a live store.
     python3 CascadeServer/tests/commission_binding_test.py      (needs the gateway's requirements and PyYAML)
 
@@ -127,11 +127,11 @@ check(r[0] == "Unbound", "file_write with an unissued participant is refused bef
 r = run(A.op_file_write("no-such-ws", "x.md", "x", "B9-A01", "banker-1"))
 check(r[0] != "Unbound", "file_write with a valid binding reaches the workspace (which doesn't exist here)", r)
 r = run(A.op_ws_create("bind-ws", "B9-A99", "lead"))
-check(r[0] == "Unbound" and "not open in the lab" in r[1], "workspace_create under an unopened commission is refused", r)
+check(r[0] == "Unbound" and "not open in the commission registry" in r[1], "workspace_create under an unopened commission is refused", r)
 r = run(A.op_publish("no-such-ws", "B9-A01", "lead"))
 check(r[0] != "Unbound", "workspace_publish binding passes for the lead of an open commission", r)
 
-# ------------------------------------------------------------------ specialist publication (#265)
+# ------------------------------------------------------------------ specialist publication
 # A specialist publishes the workspace it created under the same commission, to its own lab/* branch; the lead's
 # route is unchanged. Workspace metadata is written directly (no foundation here) and git is a stub, so what is
 # tested is the permission, before anything is committed.

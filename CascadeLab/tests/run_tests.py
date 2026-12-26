@@ -1240,7 +1240,7 @@ class CasebookGuardsAndPooling(unittest.TestCase):
 
 class SettingsAndSplits(unittest.TestCase):
     """CascadeLab 1.16.0: a case's setting (residential or other) follows from its domains unless
-    it states one, and a draw may name a setting; a split (#327) moves a variant into a family of its own that
+    it states one, and a draw may name a setting; a split moves a variant into a family of its own that
     carries all of the old family's exposure."""
 
     def setUp(self):
@@ -1784,7 +1784,7 @@ class OracleFullAnswer(unittest.TestCase):
 
 
 class RelationalFuzz(unittest.TestCase):
-    """relational-fuzz (CascadeLab 1.9.0, issue #216): the generator and comparison without Lean; N's full answer on
+    """relational-fuzz (CascadeLab 1.9.0): the generator and comparison without Lean; N's full answer on
     the fixture seeds and the planted adverse controls with Lean."""
     FIX = ROOT / "tests" / "fixtures" / "relational_fuzz" / "seeds_0_40.expected.json"
 
@@ -1986,7 +1986,7 @@ class DirPositionDuplicates(unittest.TestCase):
 
 
 class DeclTraceCoverage(unittest.TestCase):
-    """CascadeLab 1.12.0 (issue #245): DeclTrace records private declarations and looks through matchers. Full
+    """CascadeLab 1.12.0: DeclTrace records private declarations and looks through matchers. Full
     answers on Cascade 1.0.1."""
 
     @unittest.skipUnless(lean_ready(), "Lean/N build unavailable or --lean not given: UNPERFORMED, not passed")
@@ -2352,16 +2352,16 @@ class SQLExperiments(unittest.TestCase):
             self.assertIn("compare/counts whole~counted-requested@delete[0,0]", dd["differing_verdicts"])
 
 
-class ToyBoxAndTrials(unittest.TestCase):
-    """The Toy Box (`cascadelab toy`) and implementation trials (`cascadelab trial`), on the acceptance trial:
+class ToolBoxAndBench(unittest.TestCase):
+    """The ToolBox (`cascadelab toy`) and the Bench (`cascadelab trial`), on the acceptance trial:
     the diagonal and crossed families, a counts-only shortcut that fails, its narrowing, witnesses, staleness."""
-    EX = ROOT / "examples" / "toybox"
+    EX = ROOT / "examples" / "toolbox"
     TR = ROOT / "trials"
 
     @classmethod
     def setUpClass(cls):
-        from cascadelab import toybox, trial, outcomes
-        cls.toy, cls.trial, cls.out = toybox, trial, outcomes
+        from cascadelab import toolbox, trial, outcomes
+        cls.toy, cls.trial, cls.out = toolbox, trial, outcomes
 
     def _copy(self, name):
         d = Path(tempfile.mkdtemp()) / "CascadeLab"
@@ -3607,8 +3607,8 @@ class CL03Ledger(unittest.TestCase):
             self.assertFalse(bank.status(wd)["chain_ok"])
 
     def test_real_bank_initial_state_unresolved_and_exploratory(self):
-        """Real bank (metadata only): its initial state, read from the REAL ledger the venue holds (Owner ruling on
-        issue #215, option B; the prior-draw metadata file is no longer needed): the ledger verifies against the
+        """Real bank (metadata only): its initial state, read from the REAL ledger the venue holds (Owner ruling;
+        the prior-draw metadata file is no longer needed): the ledger verifies against the
         companion; before any draw it holds the import of the supplied partial history (23 offered, 23 noted, 80
         families excluded) and the default unresolved items; an export of it carries no narratives and validates."""
         from cascadelab.bank import portable as P

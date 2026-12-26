@@ -24,7 +24,7 @@ def check(cond, name, extra=""):
     if cond: P += 1; print("PASS", name)
     else: F += 1; print("FAIL", name, extra)
 def reg(t, rec, part="lead", who=INV, id=None, rid=None, com="B3-A14", binding=True):
-    # the gateway passes the commission binding it checked (design #79 step 3): commission, participant, role
+    # the gateway passes the commission binding it checked: commission, participant, role
     role = part if part in ("lead", "owner") else part.rsplit("-", 1)[0]
     b = {"record_type": t, "record": rec, "participant_id": part, "id": id, "request_id": rid}
     if binding:

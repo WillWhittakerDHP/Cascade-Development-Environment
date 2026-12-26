@@ -1,4 +1,4 @@
-"""Runs ONE alternative of an implementation trial in its own process.  Not imported by the Lab; started as
+"""Runs ONE alternative of a trial on the Bench in its own process.  Not imported by the Lab; started as
 `python3 -I -B trial_driver.py ALTERNATIVE` by `cascadelab trial run`, which writes the request on stdin.
 
 The alternative receives exactly what the request passes: `initial` and `limits` once, through make(), then each

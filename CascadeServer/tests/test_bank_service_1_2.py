@@ -277,7 +277,7 @@ class Casebooks(unittest.TestCase):
 
 
 class Repairs(unittest.TestCase):
-    """PR #292 review: placement validated before creation; a refused request can be corrected under its id;
+    """Placement validated before creation; a refused request can be corrected under its id;
     surveys through the service."""
 
     def setUp(self):
@@ -316,7 +316,7 @@ class Repairs(unittest.TestCase):
         st = S.survey({"action": "status", "survey": "svc-survey"})
         self.assertEqual(st["covered"], 5)
 
-    def test_define_guard_and_retire_through_the_service(self):          # 1.15.0, issues #307 and #308
+    def test_define_guard_and_retire_through_the_service(self):          # 1.15.0
         S = self.S
         who = {"commission": "conversation", "participant_id": "curator"}
         with self.assertRaises((S.Bad, SystemExit)):                     # a revision that names none is refused
@@ -334,7 +334,7 @@ class Repairs(unittest.TestCase):
                          "description": "Readings, revised.", "expected_revision": rev, **who})
         self.assertEqual(r2["action"], "revise")
 
-    def test_setting_draw_and_split_through_the_service(self):           # 1.16.0 (Owner, 9 Dec 2026; #327)
+    def test_setting_draw_and_split_through_the_service(self):           # 1.16.0 (Owner, 9 Dec 2026)
         S = self.S
         with self.assertRaises(S.Bad):
             S.draw({"request_id": "set-draw-00", "families": 1, "commission": "C-1", "participant_id": "lead", "setting": "office"})

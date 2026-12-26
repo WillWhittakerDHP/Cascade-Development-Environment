@@ -1,6 +1,6 @@
 """What a method's result is, and what a comparison may conclude from it.
 
-Shared by the Toy Box (`cascadelab toy`) and implementation trials (`cascadelab trial`).  A method answers a demand
+Shared by the ToolBox (`cascadelab toy`) and the Bench (`cascadelab trial`).  A method answers a demand
 with an OUTCOME, a JSON object with a `kind` and the fields that kind needs:
 
   determination  {"kind": "determination", "value": V}        the demand has exactly this answer

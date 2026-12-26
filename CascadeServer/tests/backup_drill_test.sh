@@ -60,7 +60,7 @@ check "a newest archive missing off-server fails offsite, named" "[ $rc = 1 ] &&
 rm -f "$R/library/29990101T000000Z.tar.zst.age"
 "$T/cascade-backup" drill > /dev/null 2>&1; rc=$?
 check "the drill passes again once the snapshot is current" "[ $rc = 0 ] && offok 1 'newest of every kind'"
-# Same name, different bytes off-server (#386): the drill compares blob hashes, not names.
+# Same name, different bytes off-server: the drill compares blob hashes, not names.
 f=$(ls -1t "$R"/library/*.age | head -1); cp -p "$f" "$f.keep"; { cat "$f.keep"; echo x; } > "$f.new"; touch -r "$f.keep" "$f.new"; mv "$f.new" "$f"
 "$T/cascade-backup" drill > /dev/null 2>&1; rc=$?
 check "an off-server archive with different bytes fails offsite, named" "[ $rc = 1 ] && offok 0 'different bytes for: library/'"
@@ -143,7 +143,7 @@ git -C "$CS/repo" commit -q --amend -m rewritten && git -C "$CS/repo" reflog exp
 "$T/cascade-backup" drill > /dev/null 2>&1; rc=$?
 check "a recorded HEAD missing from the live store fails" "[ $rc = 1 ] && python3 -I -c 'import json,sys;c=json.load(open(sys.argv[1]))[\"checks\"][\"commissions\"];sys.exit(0 if not c[\"ok\"] and \"live store\" in c[\"detail\"] else 1)' $J"
 
-# #386: a commission write landing while the backup runs. The service commits at any moment; before the fix the bundle
+# A commission write landing while the backup runs. The service commits at any moment; before the fix the bundle
 # was made first and HEAD read afterwards, so a commit in between was recorded but not in the bundle (drill of
 # 12 Dec 2026: "recorded HEAD 31ab1bcd74fc: in bundle '', in live repo 'commit'"). A shim stands in for the writer:
 # the tar of the request journal commits to the registry, exactly between the two reads.
@@ -219,7 +219,7 @@ check "archives sealed to the server's key only fail recovery" "[ $rc = 1 ] && p
 cp "$T/r2" "$T/etc/cascade/backup-recipients"
 
 # Workspace bundles carry only commits not on GitHub: the starting commit (head_at_creation) and its ancestors are
-# excluded even when the workspace has no remote-tracking refs (#238: such bundles carried the whole history).
+# excluded even when the workspace has no remote-tracking refs (such bundles carried the whole history).
 W=$T/srv/cascade/workspaces; GD=$T/srv/cascade/state/gateway/git; WM=$T/srv/cascade/state/gateway/workspaces
 mkdir -p "$W/w1/repo" "$W/w2/repo" "$GD" "$WM"
 for w in w1 w2; do git --git-dir="$GD/$w.git" init -q; done
@@ -234,7 +234,7 @@ age -d -i "$T/etc/cascade/secrets/backup-age-key" "$f" | zstd -dq | tar -C "$X" 
 check "a workspace with nothing unpublished bundles nothing" "[ ! -s $X/ws-w1.bundle ]"
 check "a workspace's unpublished commit is bundled, its starting commit excluded" "[ -s $X/ws-w2.bundle ] && head -c 2000 $X/ws-w2.bundle | grep -aq -- "^-$b2" && [ \$(git --git-dir=$GD/w2.git rev-list --count $b2..HEAD) = 1 ]"
 
-# The storage inventory (#386): measured, classified, embedded in DRILL.json; retired workspaces' unpublished work is
+# The storage inventory: measured, classified, embedded in DRILL.json; retired workspaces' unpublished work is
 # counted (the backup loop takes workspaces/*/ only).
 mkdir -p "$W/.retired/w3-20261201T000000Z/repo"; git --git-dir="$GD/w3.git" init -q
 mk3() { echo "$1" > "$W/.retired/w3-20261201T000000Z/repo/f$1"; git --git-dir="$GD/w3.git" --work-tree="$W/.retired/w3-20261201T000000Z/repo" add -A; git --git-dir="$GD/w3.git" --work-tree="$W/.retired/w3-20261201T000000Z/repo" commit -qm "c$1"; }
@@ -246,7 +246,7 @@ import json,sys; i=json.load(open(sys.argv[1]))[\"inventory\"]; w=i[\"workspaces
 sys.exit(0 if w[\"active\"] == 2 and w[\"retired\"] == 1 and w[\"retired_with_unpublished_work\"] == 1 and w[\"retired_unpublished_commits\"] == 1
   and w[\"retired_unpublished_examples\"][0][\"changed_files\"] == 1 and i[\"disk\"][\"total_mib\"] > 0 and i[\"data_roots\"] and {\"commissions\",\"lab\",\"retired\"} <= set(i[\"newest_archive_mib\"]) else 1)' $J"
 
-# Retired workspaces' unpublished work is sealed as its own kind (#386), and the drill reads it back.
+# Retired workspaces' unpublished work is sealed as its own kind, and the drill reads it back.
 mkdir -p "$T/srv/cascade/state/usage" "$T/srv/cascade/state/jobs"; echo '{}' > "$T/srv/cascade/state/usage/u.jsonl"; echo j > "$T/srv/cascade/state/jobs/j.log"
 mkdir -p "$T/srv/cascade/state/gateway/test-history/e2e-pool-a/g1/repo.git"; echo pack > "$T/srv/cascade/state/gateway/test-history/e2e-pool-a/g1/repo.git/pack"
 sleep 1; "$T/cascade-backup" run > "$T/ret.log" 2>&1
@@ -269,7 +269,7 @@ sleep 1; CASCADE_BACKUP_RETIRED_FILE_MB=5 CASCADE_BACKUP_MAX_FILE_MB=1 "$T/casca
 check "a retired archive over the file limit is set aside, named, and the run fails" "[ $rc = 1 ] && ls $R/retired/*.over-limit >/dev/null 2>&1 && grep -q 'retired: archive over 1 MB set aside' $T/over.log && grep -q 'NOT consistent: retired(over 1 MB)' $T/over.log"
 rm -f "$R"/retired/*.over-limit "$W/.retired/w3-20261201T000000Z/repo/big.olean"; sleep 1; "$T/cascade-backup" run > /dev/null 2>&1
 
-# The manifest (#386): fingerprints of every authoritative store. A faithful copy on another "host" matches it
+# The manifest: fingerprints of every authoritative store. A faithful copy on another "host" matches it
 # section for section; any change to a record shows up in its section.
 MF=$T/var/lib/cascade-backup/MANIFEST.json
 "$T/cascade-backup" manifest > /dev/null 2>&1; d1=$(python3 -I -c 'import json,sys;print(json.load(open(sys.argv[1]))["digest"])' $MF)
@@ -291,7 +291,7 @@ check "a missing record and an uncommitted change are named by section" "[ \"\$(
 CASCADE_BACKUP_MANIFEST=1 "$T/cascade-backup" drill > /dev/null 2>&1
 check "the drill carries the manifest's section digests" "python3 -I -c 'import json,sys;m=json.load(open(sys.argv[1]))[\"manifest\"];sys.exit(0 if m[\"digest\"] and \"each\" not in m[\"sections\"][\"workspaces\"] and m[\"sections\"][\"workspaces\"][\"count\"]==3 else 1)' $J"
 
-# Workspaces (#422, #433): every live workspace's unpublished work (a probe's candidate files too) comes back from the
+# Workspaces: every live workspace's unpublished work (a probe's candidate files too) comes back from the
 # lab archive.
 PW="$T/srv/cascade/workspaces/probe-x/repo"; PG="$T/srv/cascade/state/gateway/git/probe-x.git"
 mkdir -p "$PW/NATIVE/LEAN" "$T/srv/cascade/state/gateway/workspaces"; git init -q --bare "$PG"

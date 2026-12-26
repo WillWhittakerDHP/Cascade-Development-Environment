@@ -26,7 +26,7 @@ KIND = {"w": "release", "r": "research", "old": None}
 C.get_ws = lambda ws, principal=None: {"ws": ws, "kind": KIND[ws]}
 asyncio.run(A.op_lake("w", ["check"]))
 check(seen["args"] == ("lake", ["check"]), "lake check runs as a lake job in a release workspace", seen)
-for ws in ("r", "old"):                                   # #185: research workspaces use lean_verify instead
+for ws in ("r", "old"):                                   # research workspaces use lean_verify instead
     seen.clear()
     try:
         asyncio.run(A.op_lake(ws, ["check"])); check(False, f"refuses lake check in a {KIND[ws] or 'legacy'} workspace")
@@ -48,7 +48,7 @@ check(src.count('str(SANDBOX_CODE / "gitconfig"), "/etc/gitconfig"') == 2
       and "directory = *" in (REPO / "CascadeServer/sandbox/gitconfig").read_text()
       and 'sandbox/gitconfig' in (REPO / "CascadeServer/deploy/60-services.sh").read_text(),
       "both job sandboxes see a system gitconfig trusting the shared checkouts (lake check clears the environment)")
-# #185: release workspaces get their own memory ceiling; research jobs keep CASCADE_JOB_MEM
+# release workspaces get their own memory ceiling; research jobs keep CASCADE_JOB_MEM
 import importlib.machinery, importlib.util  # noqa: E402
 ld = importlib.machinery.SourceFileLoader("cascade_job", str(REPO / "CascadeServer/sbin/cascade-job"))
 J = importlib.util.module_from_spec(importlib.util.spec_from_loader("cascade_job", ld)); ld.exec_module(J)

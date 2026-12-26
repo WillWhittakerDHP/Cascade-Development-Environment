@@ -136,7 +136,7 @@ for k,v in C.load_tokens().items():
     B=${CASCADE_BANK_ROOT:-/srv/cascade-bank}
     z=$(ls "$B"/inputs/*Companion*.zip 2>/dev/null | head -1)
     [ -n "$z" ] || { echo "no bank companion under $B/inputs: cannot make the protected receipt here" >&2; exit 3; }
-    # the REAL ledger the bank was started from (Owner ruling on issue #215, option B)
+    # the REAL ledger the bank was started from (Owner ruling)
     l=$(ls -t "$B"/inputs/CascadeBank_Ledger_REAL_*.json 2>/dev/null | head -1)
     [ -n "$l" ] || { echo "no REAL ledger under $B/inputs: cannot make the protected receipt here" >&2; exit 3; }
     t=$(sudo -u cascade-bank mktemp -d)

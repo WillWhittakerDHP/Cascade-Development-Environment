@@ -12,7 +12,7 @@
 # trap stops the build's unit and removes the hold once the unit has ended (if the stop fails, the hold is kept and
 # lapses when the unit ends); if this shell is killed outright, the hold lapses when the unit ends, and at the latest
 # at its ceiling. It
-# repairs the shelf's .hash files (#350), then builds under systemd with MemoryMax=index_memory_max, below research on
+# repairs the shelf's .hash files, then builds under systemd with MemoryMax=index_memory_max, below research on
 # the CPU, and records the measured time, memory peak and Mathlib depHash in index.json (the gateway compares that
 # hash with the shelf's trace and reports a stale index as unavailable). The index is versioned by shelf key and
 # Loogle commit.

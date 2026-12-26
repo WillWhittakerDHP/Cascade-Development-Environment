@@ -20,7 +20,7 @@ BRANCH_RE = re.compile(r"^(candidate|port)/[A-Za-z0-9][A-Za-z0-9._-]{0,80}$")
 PROBE_RE = re.compile(r"^probe/[A-Za-z0-9][A-Za-z0-9._-]{0,80}$")
 NO_PUSH = "no-push://probe-workspaces-are-never-published"
 BUILD_SLOTS = max(1, int(os.environ.get("CASCADE_RELEASE_BUILD_SLOTS", "1")))
-PROBE_IDLE_DAYS = 14                                  # Owner, Q2 (#251): probes retire after 14 days unused
+PROBE_IDLE_DAYS = 14                                  # Owner: probes retire after 14 days unused
 RECEIPTS = C.STATE / "release-receipts"              # every run's receipt, kept after the workspace retires
 LISTED = 200                                         # entries of each list a receipt carries; the kept copy has all
 SHELF = C.ROOT / "shared/mathlib"
@@ -283,7 +283,7 @@ def _status(r) -> dict:
 
 def _keep_receipt(ws: str, receipt: dict, axfull: dict | None, patch: str | None = None) -> str:
     """Every run's receipt, with the full axiom comparison, in the gateway's state: kept after the workspace
-    retires (#251), with the patch of the source it checked beside it (<stamp>.patch). The gateway
+    retires, with the patch of the source it checked beside it (<stamp>.patch). The gateway
     state is sealed in every backup, so a candidate checked here is recoverable from the receipt alone."""
     d = RECEIPTS / ws
     d.mkdir(parents=True, exist_ok=True)
@@ -338,7 +338,7 @@ def baseline_axioms():
 
 
 def axiom_comparison(amap):
-    """Per-declaration axiom comparison with the adopted build (#251): (summary for the receipt, full result)."""
+    """Per-declaration axiom comparison with the adopted build: (summary for the receipt, full result)."""
     if not isinstance(amap, dict) or not amap.get("checked"):
         why = amap.get("why") if isinstance(amap, dict) else "the check returned no axiom map"
         return {"checked": False, "why": why}, None
@@ -370,7 +370,7 @@ def axiom_comparison(amap):
 
 
 def retire_idle_probes(now: datetime.datetime | None = None) -> list[dict]:
-    """Retire probe workspaces unused for PROBE_IDLE_DAYS (Owner, Q2; #251). Files go under .retired as for any
+    """Retire probe workspaces unused for PROBE_IDLE_DAYS (Owner). Files go under .retired as for any
     retirement; receipts stay in RECEIPTS. Release (candidate/port) and research workspaces are not touched."""
     now = now or datetime.datetime.now(datetime.timezone.utc)
     done = []
@@ -391,7 +391,7 @@ def retire_idle_probes(now: datetime.datetime | None = None) -> list[dict]:
             continue
         try:
             C.retire_ws(C.Principal("probe-idle-retirement", "gateway", ["lean"]), m["ws"],
-                        reason=f"unused for {PROBE_IDLE_DAYS} days (probe lifetime, #251)")
+                        reason=f"unused for {PROBE_IDLE_DAYS} days (probe lifetime)")
             done.append({"ws": m["ws"], "last_used_at": m.get("last_used_at")})
         except Exception as e:  # noqa: BLE001 — one failure must not stop the sweep
             done.append({"ws": m["ws"], "error": str(e)[:300]})

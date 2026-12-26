@@ -1,8 +1,8 @@
-# The Toy Box and implementation trials
+# The ToolBox and the Bench
 
-Two Lab tracks, told apart by purpose, not size. Either can hold a five-minute experiment or years of maintained work.
+The Laboratory's two tracks, told apart by purpose, not size. Either can hold a five-minute experiment or years of maintained work. The commands name what each holds: `toy` for the ToolBox, `trial` for the Bench. A trial compares implementations against a demand; it is neither a timing benchmark nor a trial of Phase C.
 
-| | **Toy Box** (`cascadelab toy`) | **Implementation trials** (`cascadelab trial`) |
+| | **ToolBox** (`cascadelab toy`) | **Bench** (`cascadelab trial`) |
 |---|---|---|
 | for | developing mathematical understanding | developing working machinery that implements mathematics |
 | who | A, B and C investigators, D | D, and anyone building a tool |
@@ -12,12 +12,12 @@ Two Lab tracks, told apart by purpose, not size. Either can hold a five-minute e
 
 Run everything from the repository root (on the server: the `lab` tool, e.g. `lab(args=["toy"])`).
 
-## Toy Box
+## ToolBox
 
 ```sh
 cascadelab toy                                            # the entrance: what to try
 cascadelab sql run CascadeLab/examples/sql/halves_delete.json --situation CascadeLab/examples/sql/crossed.json --out crossed.json
-cascadelab toy determine CascadeLab/examples/toybox/counts_after_delete.json   # what this evidence determines
+cascadelab toy determine CascadeLab/examples/toolbox/counts_after_delete.json   # what this evidence determines
 cascadelab toy witness crossed.json --compare "counts whole~counted-requested"  # first disagreement, raw rows
 cascadelab toy keep CascadeLab/examples/sql/halves_delete.json crossed.json --name halves   # a run's inputs and results
 ```
@@ -32,7 +32,7 @@ cascadelab toy keep CascadeLab/examples/sql/halves_delete.json crossed.json --na
 - Sealed and protected material: `toy keep` refuses reader packets, bank snapshots and the bank companion (the same
   markers `workspace_publish` refuses). Cite a draw by its request id instead.
 
-## Implementation trials
+## Bench
 
 ```sh
 cascadelab trial list                                     # every trial, with active and retired versions

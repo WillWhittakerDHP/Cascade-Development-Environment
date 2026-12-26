@@ -75,7 +75,7 @@ async def op_query(p, ids: list[str] | None = None, tradition: str | None = None
 
 async def op_register(p, record_type: str, record: dict, commission: str | None = None, participant_id: str | None = None, id: str | None = None,
                       request_id: str | None = None):
-    C.require(p, "library")         # scope first, then the commission (design #79 step 3)
+    C.require(p, "library")         # scope first, then the commission
     b = await R.bind(p, commission, participant_id, f"library_register:{record_type}")
     if not b["commission"]:            # informal: a source, written under the connection
         b = dict(b, participant_id=re.sub(r"[^A-Za-z0-9 ._:/-]+", "-", p.name).strip("-")[:80] or "client")

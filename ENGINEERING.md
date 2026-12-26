@@ -5,7 +5,7 @@ For work on Cascade infrastructure, tools and releases. Research starts at [CLAU
 ## 1. Session start
 
 1. Read the brief in `commission_status`. The state of unfinished work is in the systems that own it (§8). For plan work, read your commission's section of the [plan](CascadeServer/proposals/mathematical-memory/IMPLEMENTATION.md). `scripts/eng-state.sh` shows the registry, gateway, operations and open work in one pass (`--commission CE-nn` finds a predecessor's workspaces). Never infer absence from an inaccessible service.
-2. Check only what your task depends on, when it depends on it: the exact checkout and remote commit before you build on it, a workspace's branch and build before you edit in it (`workspace_status`), the client's tool list (`lab_status(my_tools=[...])`) when a tool seems missing or behaves unexpectedly, and running operations before you deploy. A check that passed stays good until something it depends on changes.
+2. After a repository replacement, use a fresh clone and a fresh server workspace from the new main. Preserve unpublished material separately. Never push, merge or synchronize an old checkout into the replacement. Check only what your task depends on, when it depends on it: the exact checkout and remote commit before you build on it, a workspace's branch and build before you edit in it (`workspace_status`), the client's tool list (`lab_status(my_tools=[...])`) when a tool seems missing or behaves unexpectedly, and running operations before you deploy. A check that passed stays good until something it depends on changes.
 3. When you open a new engineering commission, not when you resume one, run one `ops_backup_drill` ([when drills run](.claude/specialists/MIGRATION_RUNBOOK.md#routine-5-the-backup-drill)).
 
 ## 2. How to work here
@@ -60,7 +60,7 @@ The lead chooses the approach, scale, models and reasoning effort. No worker quo
 | Recovery, off-site copy, host moves | [CascadeServer/RECOVERY.md](CascadeServer/RECOVERY.md) | live state from `ops_backup_drill` → `ops_status`: checks, storage `inventory`, `manifest` digests |
 | Architecture, services, deploy steps, toolchains | [CascadeServer/OPERATIONS.md](CascadeServer/OPERATIONS.md) | gateway (`cascade-gw`) + bank, research, library, lessons services over Unix sockets; workspace jobs in bwrap + systemd limits |
 | Server tools and permissions | [Server guide](CascadeServer/README.md) · `lab_status` | Deployed names, scopes, parameter comparison and index coverage. |
-| Laboratory instruments | [Generated directory](CascadeLab/CAPABILITIES.md) | Use `lab` in the workspace. Check freshness for the selected build. |
+| The Laboratory (`CascadeLab/`): research instruments, with the [ToolBox and the Bench](CascadeLab/docs/TOOLBOX_AND_BENCH.md) | [Generated directory](CascadeLab/CAPABILITIES.md) | Use `lab` in the workspace. The Lab is never the server. Check freshness for the selected build. |
 | Structural comparison | `landscape`, `development`, `existing`, `search_theorems`, `compare_unfolded`, `trace_dependencies`, `sweep_candidates` | Inspect the actual statement, hypotheses, callers and failed units. |
 | Corpus | [Corpus guide](CascadeMemory/README.md) · `migrate`, `workspace_sync` | The mathematics is the Lean. Views, leads and comparisons are generated after each integration; `lab_status` says which revision they serve. |
 | Population and consolidation | `CascadeMemory/consolidation/` (start at its `README.md`) | What the server's refresh and CI run, and what the tools `existing` and `migrate` call. `index/` is the committed family index; the served edition carries a current one. Tree root and data directory are settings, not constants. Liveness can retain several versions; check the actual pins and exclusions, and `index/META.json` for what the index was built from and what it leaves out. |
@@ -69,7 +69,7 @@ The lead chooses the approach, scale, models and reasoning effort. No worker quo
 | Case bank | `cascade-bank` service; encrypted backups in private `Cascade-Case-Bank` | tools `bank_*` |
 | Library | `cascade-library` service, server only | tools `library_*` |
 | Lessons | `cascade-lessons`, [Lessons/](Lessons/README.md) | open site at the root domain (lessons, `/slides/`, `/books/`); invitations only name readers |
-| Atlas | page: `Atlas/app/index.html` on branch **`atlas`** (its [README](https://github.com/WillWhittakerDHP/Cascade-Development-Environment/blob/atlas/Atlas/README.md)); serving: `gateway/cascade_gateway/atlas.py`; editions: generated with the corpus's other views | every module of the corpus on one map at `https://<lessons host>/atlas/lean/`, open to anyone. Edit the page on its branch (push; no deploy), or from a Lab workspace with `base="atlas"` + `atlas_accept` |
+| Atlas | page: `Atlas/app/index.html` on branch **`atlas`** (its [README](https://github.com/WillWhittakerDHP/Cascade-Development-Environment/blob/atlas/Atlas/README.md)); serving: `gateway/cascade_gateway/atlas.py`; editions: generated with the corpus's other views | every module of the corpus on one map at `https://<lessons host>/atlas/lean/`, open to anyone. Edit the page on its branch (push; no deploy), or from a server workspace with `base="atlas"` + `atlas_accept` |
 | Agents and hooks | `.claude/agents/`, `.claude/hooks/cascade_stop.py`, `.claude/settings.json` | hooks run only in Claude Code sessions on `main` or a branch of it |
 | Migrations and releases | [.claude/specialists/MIGRATION_RUNBOOK.md](.claude/specialists/MIGRATION_RUNBOOK.md) | the `cascade-migration-assistant` agent owns release-adjacent work |
 | Engineering plan | [IMPLEMENTATION.md](CascadeServer/proposals/mathematical-memory/IMPLEMENTATION.md) | CE-41–44 can proceed in parallel. CE-45 establishes the genealogy that CE-46 and later work use. CE-47 covers application readiness and CE-48 prepares editions. |
@@ -89,7 +89,7 @@ The lead chooses the approach, scale, models and reasoning effort. No worker quo
 
 ## 5. Standing authority
 
-The launch prompt carries this authority as well (§9), because a session takes merge and deploy permission from the person's message, not from a file.
+The launch prompt carries this authority as well (§9), because a session takes landing and deployment permission from the person's message, not from a file.
 
 **Go ahead without asking**
 - Read anything: server state, logs, repositories, records, workspaces.
@@ -133,6 +133,7 @@ python3 scripts/land.py -F MESSAGE_FILE
 It makes one commit of everything between `main` and your committed HEAD and pushes it to a temporary branch `land/…`. [checks.yml](.github/workflows/checks.yml) runs the checks there, moves `main` to that commit when they pass, and deletes the branch either way. If `main` moved meanwhile the command starts again on the new `main`. Run it in the background: a change to Lean can take up to an hour. `--check` runs the checks and leaves `main` alone, for work that someone else will land. Pushing one commit on the tip of `main` as `land/NAME` does the same without the command. The commit message says what changed, why, and how to verify it.
 
 - [`ci/checks.json`](ci/checks.json) lists which paths call for which check. A new check is one entry there and one job in `checks.yml`.
+- If GitHub Actions are excluded, run local or server checks and leave the verified change on an ordinary work branch. Both landing and `--check` invoke Actions. Never push directly to `main`.
 - Unfinished work stays on your own branch, which starts no checks. A `land/…` or `check/…` branch exists only while its change is being checked.
 - When an app or its instructions tell you to open a pull request, use this command.
 

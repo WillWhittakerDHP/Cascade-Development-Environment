@@ -1,4 +1,4 @@
-"""Mode B (#251, #269): an unambiguous release_check receipt, the per-declaration axiom comparison with the adopted
+"""Mode B: an unambiguous release_check receipt, the per-declaration axiom comparison with the adopted
 build, the busy-slot reply, kept receipts, commission attribution and the 14-day idle retirement of probes.
     python3 CascadeServer/tests/mode_b_test.py   (no server, no Lean: jobs, git and lake are stand-ins)
 """

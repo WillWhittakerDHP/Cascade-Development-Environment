@@ -313,7 +313,7 @@ c = cst()
 check(c["state"] == "available" and c["index_key"] == CKEY and c["covers_cascade"] is True
       and c["index"]["current"] is True and c["index"]["modules_indexed"] == 1031 and "Cascade" in c["corpus"]
       and c["index"]["memory_peak"]["bytes"] == 11059200000,
-      "corpus: available, labelled as covering Cascade, current, with the index build's memory peak (#518)", c)
+      "corpus: available, labelled as covering Cascade, current, with the index build's memory peak", c)
 corpus(wanted=CKEY.replace("c" * 12, "d" * 12))
 c = cst()
 check(c["state"] == "available" and c["index"]["current"] is False and c["index"]["newer_commit"] == "f" * 40,
@@ -392,7 +392,7 @@ check(refused(lambda: J.loogle_argv(IDENT, merged, [other, "7"])), "profile refu
 check(refused(lambda: J.loogle_argv(IDENT, merged, [f"lean4.36.0--{'b' * 40}--loogle-{COMMIT[:12]}", "7"])),
       "profile refuses a missing index")
 check(refused(lambda: J.loogle_argv({**IDENT, "kind": "release"}, merged, [IKEY, "7"])), "profile refuses release workspaces")
-# the memory figure in index.json is the indexing process's own (#518): a control of known size, after a larger child
+# the memory figure in index.json is the indexing process's own: a control of known size, after a larger child
 spec = importlib.util.spec_from_file_location("loogle_corpus", REPO / "CascadeMemory/consolidation/loogle_corpus.py")
 LC = importlib.util.module_from_spec(spec); spec.loader.exec_module(LC)
 hold = "import sys; b = bytearray(int(sys.argv[1]) << 20); b[::4096] = b'x' * len(b[::4096]); print('held')"

@@ -49,7 +49,7 @@ trap finish EXIT; trap 'exit 143' TERM INT HUP
 # Steps that use the pair get it even when `ws` wasn't named.
 case " $steps " in *" ws "*) ;; *" check "*|*" snippet "*|*" probe "*|*" beam "*|*" lab "*|*" decl "*|*" concurrency "*|*" queue "*) steps="ws $steps" ;; esac
 
-# Every write names an open commission and an issued participant (design #79 step 3). e2e works under its own
+# Every write names an open commission and an issued participant. e2e works under its own
 # engineering commission, CE-99 (engineering, never research), as its lead; the `commission` step opens it once.
 COM=CE-99; BIND="\"commission\":\"$COM\",\"participant_id\":\"lead\""
 
@@ -98,7 +98,7 @@ ws)
   want=$(api file_read '{"workspace":"'"$WA"'","path":"CascadeLab/VERSION"}' | show 'd["result"]["content"].split()[-1]')
   api lab '{"workspace":"'"$WA"'","args":["--version"]}' > /tmp/e2e-labv.json
   jqok 'd["ok"] and '"$want"' in d["result"]["stdout"]' < /tmp/e2e-labv.json; ok $? "the pair runs the branch's CascadeLab $want" "$(show 'd.get("result",d)' 300 < /tmp/e2e-labv.json)"
-  # The investigator listing (#275): a compact page, and a workspace past page one is still found by name.
+  # The investigator listing: a compact page, and a workspace past page one is still found by name.
   api workspace_list "{$BIND}" > /tmp/e2e-wsl.json
   jqok 'd["ok"] and len(json.dumps(d)) < 15000 and d["result"]["workspaces"] and all("purpose" not in w for w in d["result"]["workspaces"])' < /tmp/e2e-wsl.json
   ok $? "workspace_list default page is compact ($(show 'd["result"]["total"]' < /tmp/e2e-wsl.json) workspaces, $(wc -c < /tmp/e2e-wsl.json) chars)"

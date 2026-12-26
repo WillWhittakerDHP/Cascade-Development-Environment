@@ -15,6 +15,6 @@ Start: `cascadelab trial show counts-under-deletion`, then `trial status` and `t
   ground, `grounds/CountsDelete.lean`, proves the rule exact under that precondition and wrong without it, for a Lean
   model of the rule; that proof does not verify `v2.py`.
 
-The Toy Box side of the same question: `cascadelab toy determine CascadeLab/examples/toybox/counts_after_delete.json`
+The ToolBox side of the same question: `cascadelab toy determine CascadeLab/examples/toolbox/counts_after_delete.json`
 (counts by x and y fix the present counts; they leave the counts after deleting (0,0) open between the diagonal and
 crossed families).

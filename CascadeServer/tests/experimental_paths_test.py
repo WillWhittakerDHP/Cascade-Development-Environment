@@ -1,4 +1,4 @@
-"""Which research paths experimental-source reads admit (issue #261).
+"""Which research paths experimental-source reads admit.
     python3 CascadeServer/tests/experimental_paths_test.py"""
 import importlib.util, sys
 from pathlib import Path

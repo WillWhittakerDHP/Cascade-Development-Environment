@@ -446,7 +446,7 @@ def add(body):
 
 
 def brief():
-    """The Lab's authoring brief."""
+    """The authoring brief, as the Laboratory writes it."""
     return LV.brief()
 
 

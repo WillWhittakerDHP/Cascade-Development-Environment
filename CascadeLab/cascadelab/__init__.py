@@ -4,8 +4,8 @@ Authority: the selected Cascade foundation's Lean definitions (exact source, see
 authoritative for meaning.  Lab instruments call that native source, or challenge it with independently
 organized bounded methods; they never redefine its semantics. See START_HERE.md and PROCEDURE.md.
 """
-VERSION = "1.24.4"
-LAB_ID = "CascadeLab-1.24.4"
+VERSION = "1.25.0"
+LAB_ID = "CascadeLab-1.25.0"
 
 # The active release's source, for a STANDALONE Lab (no repository VERSIONS.json beside it). Inside the repository the
 # foundation comes from VERSIONS.json through foundation.py, and the tests hold these to it.

@@ -487,7 +487,7 @@ async def gate(tool, args):
     try:
         r = await state(com, part)
     except (R.Unrouted, R.Unavailable):
-        return          # nothing opens while the registry is down; an outage of it does not stop the rest of the laboratory
+        return          # nothing opens while the registry is down; an outage of it does not stop the rest of the server
     if r:
         raise C.Forbidden(f"{part} has a first reading of {r['declaration']} open: until it is recorded, only the statement "
                           "is shown. Call first_reading(declaration=…) for the statement, then first_reading(declaration=…, "

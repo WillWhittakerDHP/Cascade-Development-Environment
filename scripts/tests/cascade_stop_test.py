@@ -57,11 +57,11 @@ mk = T / "home/stopped/lead1.json"
 ok(rc == 0 and mk.exists() and json.loads(mk.read_text())["commission"] == "B3-A14", "lead compaction writes its marker")
 st = json.loads(mk.read_text())
 ok(set(st) == {"commission", "session_id", "agent_id", "participant_id", "trigger", "stopped_at", "failed"}
-   and list(st["failed"]) == ["commission_stop"], "without the lab, the stop that failed is recorded, and nothing else", st)
+   and list(st["failed"]) == ["commission_stop"], "without the server, the stop that failed is recorded, and nothing else", st)
 rc, o, _ = hook({"hook_event_name": "SessionStart", "source": "compact", "session_id": "lead1", "transcript_path": lead_t})
 ctx = (o or {}).get("hookSpecificOutput", {}).get("additionalContext", "")
-ok("CASCADE STOP" in ctx and "NOT done in the lab (commission_stop" in ctx and "You may name its workspace" in ctx,
-   "compact notice injected; what the lab did not take is said", ctx[:300])
+ok("CASCADE STOP" in ctx and "NOT done on the server (commission_stop" in ctx and "You may name its workspace" in ctx,
+   "compact notice injected; what the server did not take is said", ctx[:300])
 GONE = re.compile(r"handoff|return_|\breturns?\b|preserv|archiv|transcript|predecessor|openings|\bcards?\b|histor", re.I)
 ok(not GONE.search(ctx), "the notice asks for no report, handoff or preservation", ctx)
 for tool, want in (("Bash", "deny"), ("Edit", "deny"), ("Agent", "deny"), ("mcp__Cascade_Lab__bank_draw", "deny"),
@@ -554,12 +554,12 @@ ok(mark["participant_id"] == "engineer-1" and "Verified origin branch `checkpoin
    and spec_head in mark["checkpoint"] and "2 uncommitted" in mark["checkpoint"],
    "specialist: the correct worktree's verified SHA is kept in its stop marker", mark)
 ok((agents(), heads()) == before and "scratch.txt" not in mark["checkpoint"] and not CheckpointLab.calls,
-   "specialist: no checkout or remote mutations, no dirty filenames, and nothing sent to the lab", CheckpointLab.calls)
+   "specialist: no checkout or remote mutations, no dirty filenames, and nothing sent to the server", CheckpointLab.calls)
 rc, o, _ = hook(dict(spec, hook_event_name="SessionStart", source="compact"), env=spec_env)
 ok(spec_head in said(o) and "Tell your lead" in said(o) and not GONE.search(said(o)), "specialist: told its checkpoint, for its last message", said(o))
 hook({"hook_event_name": "PreCompact", "session_id": "stop-sends", "transcript_path": lead_t, "trigger": "auto"}, env=spec_env)
 ok(CheckpointLab.calls == [("/api/commission_stop", {"commission": "B3-A14"})] or
-   [b for _p, b in CheckpointLab.calls] == [{"commission": "B3-A14"}], "a lead's compaction sends the lab one call: stop, with no text", CheckpointLab.calls)
+   [b for _p, b in CheckpointLab.calls] == [{"commission": "B3-A14"}], "a lead's compaction sends the server one call: stop, with no text", CheckpointLab.calls)
 fresh_spec = T / "fresh-spec"
 ok(clones_cleanly(remote2, "checkpoints/engineer-1", fresh_spec)[0]
    and sh("git", "rev-parse", "HEAD", cwd=fresh_spec).strip() == spec_head,

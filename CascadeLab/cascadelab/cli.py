@@ -291,7 +291,7 @@ def cmd_relational(a):
 
 
 def cmd_relational_fuzz(a):
-    """Seeded differential test of N's relational setting against the enumeration (CascadeLab 1.9.0, issue #216).
+    """Seeded differential test of N's relational setting against the enumeration (CascadeLab 1.9.0).
     Exit 0: every compared spec agrees. 1: a disagreement (listed in `bad`). 2: N did not run or gave no reply."""
     import os
     from . import relational_fuzz as F, receipts
@@ -611,8 +611,8 @@ def cmd_dir(a):
 
 
 def cmd_toy(a):
-    """The Toy Box: `toy` alone shows the entrance.  Exit 0 ok, 4 invalid input or refused material."""
-    from . import toybox as T
+    """The ToolBox: `toy` alone shows the entrance.  Exit 0 ok, 4 invalid input or refused material."""
+    from . import toolbox as T
     try:
         if not a.action:
             _p(T.ENTRANCE); return 0
@@ -644,7 +644,7 @@ def cmd_toy(a):
 
 
 def cmd_trial(a):
-    """Implementation trials.  Exit 0 ok (run: every run passed or was not applicable), 1 any run that did not
+    """The Bench: `trial`.  Exit 0 ok (run: every run passed or was not applicable), 1 any run that did not
     (fail, error, inconclusive, not_comparable) or a replay differs, 2 execution failed, 4 invalid trial or arguments."""
     from . import trial as T
     try:
@@ -809,14 +809,14 @@ def main(argv=None):
     s.add_argument("--max-len", type=int); s.add_argument("--sample", type=int); s.add_argument("--seed", type=int, default=0)
     s.add_argument("--allow-uncontrolled", action="store_true"); s.add_argument("--ceiling", type=int)
     s.set_defaults(f=cmd_sql)
-    s = sp.add_parser("toy", help="the Toy Box: determine (what evidence determines; witnesses by your check) · "
+    s = sp.add_parser("toy", help="the ToolBox: determine (what evidence determines; witnesses by your check) · "
                                   "witness (first disagreement of a saved SQL run) · keep/show (a run's inputs and results, "
                                   "verbatim); `toy` alone shows the entrance")
     s.add_argument("action", nargs="?", choices=["determine", "witness", "keep", "show"])
     s.add_argument("args", nargs="*"); s.add_argument("--budget", type=int); s.add_argument("--compare")
     s.add_argument("--name"); s.add_argument("--dir"); s.add_argument("--out")
     s.set_defaults(f=cmd_toy)
-    s = sp.add_parser("trial", help="implementation trials: list · show CAP · status CAP · run CAP [--alt A@V] "
+    s = sp.add_parser("trial", help="the Bench, trials of rival implementations: list · show CAP · status CAP · run CAP [--alt A@V] "
                                     "[--workload W] · replay RUN · branch CAP A@V · retire CAP A@V --failing FILE · "
                                     "witness RUN · regress CAP WITNESS · grounds CAP [--check] · find TERM · new NAME")
     s.add_argument("action", choices=["list", "show", "status", "run", "replay", "branch", "retire", "witness",

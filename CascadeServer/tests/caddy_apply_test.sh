@@ -176,6 +176,8 @@ _caddy_render_main "$CADDY_ETC/Caddyfile" "$CADDY_ETC/sites" "$CADDY_ETC/apps-en
 [ "$MODE" = systemd ] && systemctl enable caddy >/dev/null 2>&1
 svc restart; check "$?" 0 "Caddy starts"
 apply on; check $? 0 "apply with no co-hosted fragment"
+# Caddy issues a new site's certificate in the background after a reload: the first handshake can come too early.
+for _ in $(seq 50); do [ "$(code $L/)" != 000 ] && break; sleep 0.1; done
 cascade_ok "no fragment"
 check "$(code $L/slides/)" 200 "slides"
 check "$(code $L/books/)" 200 "books"

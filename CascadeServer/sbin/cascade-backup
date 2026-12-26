@@ -11,7 +11,7 @@
 #                            of each kind, with the ledger head in plain text (HEAD.txt) as the external checkpoint,
 #                            are force-pushed as ONE fresh commit to the private backup repository
 #                            ($CASCADE_BACKUP_REPO). The off-server copy is a current snapshot, not a history: every
-#                            push is the same bounded size, and GitHub's 100 MB file and 2 GiB push limits hold (#238).
+#                            push is the same bounded size, and GitHub's 100 MB file and 2 GiB push limits hold.
 #                            A failed push prints git's error and makes the run exit non-zero.
 #   cascade-backup verify    decrypt the latest bank archive into a scratch directory, validate the snapshot against
 #                            the recorded head and restore it into a throwaway working directory (no service touched)
@@ -162,8 +162,8 @@ ws_work() {  # ws_work WORKTREE NAME OUT [FILECAP WSCAP]: OUT.bundle (commits no
   [ -d "$gd" ] || return 0
   G="git --git-dir=$gd --work-tree=$w/repo -c core.hooksPath=/dev/null -c safe.directory=*"
   # Commits not on GitHub: exclude the remotes and the commit the workspace started from (always on GitHub;
-  # workspaces made from an exact commit have no remote-tracking refs, and their bundles carried the whole
-  # history, ~32 MB each, until #238).
+  # workspaces made from an exact commit have no remote-tracking refs, and their bundles would otherwise carry
+  # the whole history, ~32 MB each).
   base=$(python3 -I -c 'import json,sys;print(json.load(open(sys.argv[1])).get("head_at_creation") or "")' \
     "$ROOT/state/gateway/workspaces/$n.json" 2>/dev/null || true)
   excl=(--remotes); [ -n "$base" ] && $G cat-file -e "$base^{commit}" 2>/dev/null && excl+=("$base")
@@ -205,8 +205,8 @@ run() {
     [ -d "$w/repo" ] || continue; n=$(basename "$w"); ws_work "$w" "$n" "$t/lab/ws-$n"
   done
   # Retired workspaces (moved to workspaces/.retired/NAME-STAMP; their git dir stays at state/gateway/git/NAME.git)
-  # keep their unpublished work on this disk only, so it is sealed too, as its own kind (#386: until then the loop
-  # above, which takes workspaces/*/ only, missed it). A name reused by a live workspace is skipped: its git dir now
+  # keep their unpublished work on this disk only, so it is sealed too, as its own kind (the loop above
+  # takes workspaces/*/ only). A name reused by a live workspace is skipped: its git dir now
   # belongs to that workspace.
   install -d "$t/retired"
   for w in $ROOT/workspaces/.retired/*/; do
@@ -226,11 +226,11 @@ run() {
     failed="$failed retired(over ${MAXMB} MB)"
   fi
   # Not gateway/test-history: whole repositories of retired end-to-end slots, holding test work only (OPERATIONS.md).
-  # usage (the lab_usage history) and jobs (job logs) are this server's own records too (#386: found unsealed).
+  # usage (the lab_usage history) and jobs (job logs) are this server's own records too.
   tar -C $ROOT/state -cf "$t/lab/gateway-state.tar" --exclude=gateway/git --exclude=gateway/test-history gateway usage jobs 2>/dev/null || true
   tar -C /etc -cf "$t/lab/etc-cascade.tar" cascade
   seal "$t/lab" lab >/dev/null
-  # The commission registry: one consistent point (#386). The service commits at any moment; the bundle, the recorded HEAD
+  # The commission registry: one consistent point. The service commits at any moment; the bundle, the recorded HEAD
   # and the ref list are all read from one mirror clone, whose refs are fixed when it is made, so they cannot disagree.
   if [ -e "$CM/ACTIVE" ]; then
     c="$t/commissions"; install -d "$c"
@@ -268,7 +268,7 @@ verify() {
   log "verified $(basename "$f"): snapshot validates against recorded head ${want:0:16}…; restored into a scratch reference copy (head ${got:0:16}… = that head + its reference_copy event)"
 }
 
-inventory() {  # measured storage, classified by how each part would come back (#386); writes INVENTORY.json
+inventory() {  # measured storage, classified by how each part would come back; writes INVENTORY.json
   install -d -m 700 /var/lib/cascade-backup
   timeout "${CASCADE_BACKUP_INVENTORY_S:-2400}" nice -n 19 ionice -c3 python3 -I - "$ROOT" "$BANK" \
     "${CASCADE_MEMORY_ROOT:-/srv/cascade-research}" /var/lib/cascade-backup/INVENTORY.json "${CASCADE_BACKUP_INVENTORY_DISK:-/}" <<'PY'
@@ -317,7 +317,7 @@ ret = sorted(d for d in os.listdir(R) if os.path.isdir(os.path.join(R, d))) if o
 ws = {"active": len(act), "retired": len(ret),
       "active_mib": G((du(W, ".retired") or 0)), "active_without_lake_mib": G(du(W, ".retired", ".lake")),
       "retired_mib": G(du(R)), "retired_without_lake_mib": G(du(R, ".lake"))}
-# Retired workspaces: how much unpublished work they hold (sealed as the kind `retired` since #386).
+# Retired workspaces: how much unpublished work they hold (sealed as the kind `retired`).
 unpub = []
 for d in ret:
     n = re.sub(r"-\d{8}T\d{6}Z$", "", d); gd = f"{gw}/git/{n}.git"; wt = f"{R}/{d}/repo"
@@ -369,7 +369,7 @@ json.dump(r, open(OUT, "w"), indent=1); print(json.dumps({"inventory": OUT, "sec
 PY
 }
 
-manifest() {  # fingerprints of every authoritative store, read-only (#386). Identical on two hosts = same records.
+manifest() {  # fingerprints of every authoritative store, read-only. Identical on two hosts = same records.
   # Taken at a quiet point (gateway and services stopped) before a move and again on the new host, the two must match
   # section by section; taken live it is informative only (writes move it). Writes MANIFEST.json; the drill embeds it.
   install -d -m 700 /var/lib/cascade-backup
@@ -470,7 +470,7 @@ drill() {
   if [ -n "${CASCADE_BACKUP_REPO:-}" ]; then
     if [ -d "$OFF_DIR/.git" ] && git -C "$OFF_DIR" fetch -q origin main 2>/dev/null; then
       l=$(git -C "$OFF_DIR" rev-parse -q --verify HEAD || true); o=$(git -C "$OFF_DIR" rev-parse origin/main)
-      # Byte for byte (#386): the remote's blob for each kind's newest archive hashes to the local file, so decrypting
+      # Byte for byte: the remote's blob for each kind's newest archive hashes to the local file, so decrypting
       # the local archive is decrypting what GitHub holds.
       miss=""; diff=""
       for k in "$REPO_DIR"/*/; do k=$(basename "$k"); f=$(latest "$k"); [ -n "$f" ] || continue
@@ -557,7 +557,7 @@ drill() {
     if [ -z "$bad" ]; then done_ lab "$f" "gateway state, /etc/cascade and workspace work read back"; else note lab FAIL "unreadable:$bad"; fi
   else note lab FAIL "no archive, or it does not decrypt"; fi
 
-  # Workspaces (#422, #433): every live workspace's unpublished work comes back from the lab archive, by name: each
+  # Workspaces: every live workspace's unpublished work comes back from the lab archive, by name: each
   # branch head not on GitHub is in its bundle, and each uncommitted source file (.lake excluded) is in its change set,
   # byte-identical. Work changed or made since the newest archive is reported, not failed. Per-workspace results go into DRILL.json (`workspaces`).
   if [ -d "$D/lab" ] && [ -d "$ROOT/workspaces" ]; then

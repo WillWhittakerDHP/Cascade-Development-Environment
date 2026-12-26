@@ -291,7 +291,7 @@ def idempotent(rid, params, fn):
 
 
 def binding(b, part):
-    """The commission binding the gateway checked (design #79 step 3): {commission, participant_id, role}. Without a
+    """The commission binding the gateway checked: {commission, participant_id, role}. Without a
     commission the role is `informal`: a conversation's registration of a source, or the server's own CLI."""
     x = b.get("_binding")
     if isinstance(x, dict) and x.get("role") == "informal" and not x.get("commission"):

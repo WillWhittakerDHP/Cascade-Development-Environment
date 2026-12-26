@@ -16,7 +16,7 @@ Lean is the sole maintained source of Cascade's mathematics. What you establish 
 1. Dispatch nothing new. Wait only for specialists already running. What they placed is in the revision.
 2. Tell Will that the session stopped on compaction. You may name any relevant revision and the declarations or outside results that support the answer. Then end.
 
-The mathematics you wrote through the Lab is already in the commission's workspace on the server, so nothing needs saving. This is a firm rule, not a judgment call. In Claude Code sessions, hooks enforce it: after compaction every tool except the ones these steps need is refused. Outside Claude Code (a claude.ai or ChatGPT session) there are no hooks, so call `commission_stop` yourself, then tell Will.
+The mathematics you wrote on the server is already in the commission's workspace there, so nothing needs saving. This is a firm rule, not a judgment call. In Claude Code sessions, hooks enforce it: after compaction every tool except the ones these steps need is refused. Outside Claude Code (a claude.ai or ChatGPT session) there are no hooks, so call `commission_stop` yourself, then tell Will.
 
 ## Starting
 

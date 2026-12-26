@@ -36,7 +36,7 @@ RESEARCH = {"inspect", "source", "experiment", "lean"}
 SCOPE_DESCRIPTIONS = {
     "inspect": "search and inspect Cascade and Mathlib declarations, dependencies and versions (read-only)",
     "source": "read Cascade source and exposition of registered releases and historical versions (read-only)",
-    "experiment": "run CascadeLab instruments and Python experiments in sandboxed workspaces",
+    "experiment": "run the Laboratory's instruments (CascadeLab) and Python experiments in sandboxed workspaces",
     "lean": "create workspaces, write files, elaborate Lean, use Lean Beam, publish branches",
     "bank": "draw from, open, add to and annotate the living case bank",
     "library": "search, read and register publications in CascadeLibrary",
@@ -58,7 +58,7 @@ except ImportError:  # pragma: no cover - CLI-only installs
     _ToolBase = Exception
 
 
-# One rule for every request id the lab takes (bank, library, commissions, reviews), stated once here and
+# One rule for every request id the server takes (bank, library, commissions, reviews), stated once here and
 # appended to every tool that takes one (app.document_request_ids). The services enforce the same pattern.
 REQUEST_ID_RE = re.compile(r"^[A-Za-z][A-Za-z0-9._-]{5,63}$")
 REQUEST_ID_RULE = ("Request ids (`request_id`, and a draw's id wherever one is named: `batch`, `evidence`): 6-64 characters of [A-Za-z0-9._-], starting with a letter, e.g. "
@@ -384,7 +384,7 @@ COMPACT = ("ws", "kind", "branch", "foundation", "current_build", "last_used_at"
 
 
 def list_ws_page(commission=None, name_prefix=None, current_build=None, limit=WS_LIST_LIMIT, offset=0, full=False):
-    """workspace_list for investigators (#275): filtered, paged, compact by default. Live workspaces come first,
+    """workspace_list for investigators: filtered, paged, compact by default. Live workspaces come first,
     most recently used first; retired ones follow. `full` gives each entry as list_ws() has it."""
     if not isinstance(limit, int) or isinstance(limit, bool) or not 1 <= limit <= WS_LIST_MAX:
         raise GatewayError(f"limit: 1–{WS_LIST_MAX}")
@@ -1511,7 +1511,7 @@ PUBLISHERS_OF_ANY_WORKSPACE = ("lead", "owner")
 
 
 def may_publish(m: dict, bound: dict | None):
-    """Who may publish this workspace (#265). The lead (and the Owner) publish any workspace under their commission,
+    """Who may publish this workspace. The lead (and the Owner) publish any workspace under their commission,
     as before. A specialist publishes for durable citation only the workspace it created itself under this same
     commission, and only to that workspace's own lab/* branch. Publishing is not adopting: it never writes Cascade,
     a release branch or a tag."""

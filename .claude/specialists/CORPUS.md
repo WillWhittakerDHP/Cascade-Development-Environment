@@ -9,7 +9,7 @@ The unit is the **declaration**, and its home is a **module**. Name a question�
 | What you are working on | Where it lives |
 | --- | --- |
 | The corpus as published | `main`, read at the deployed checkout, which can lag GitHub |
-| The commission’s changes to the corpus | The commission’s **revision**: a Lab workspace holding the corpus at its base, and the edits. Find it with `workspace_list(commission=…)`. |
+| The commission’s changes to the corpus | The commission’s **revision**: a server workspace holding the corpus at its base, and the edits. Find it with `workspace_list(commission=…)`. |
 | Scratch, competing constructions, unfinished proofs, `proof_wanted`, `sorry` | A workspace of your own |
 | A change to the adopted foundation | A probe. The corpus stays on the adopted release. |
 

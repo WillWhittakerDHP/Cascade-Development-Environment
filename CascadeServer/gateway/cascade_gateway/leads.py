@@ -1,6 +1,6 @@
 """Opening leads for the Architect and the Lexicographer.
 
-A specialist issued as architect-N or lexicographer-N gets, with the first Laboratory call it makes under its
+A specialist issued as architect-N or lexicographer-N gets, with the first call it makes to the server under its
 participant id, a short ranked list of what is worth looking at in its scope: rows of the served edition's
 `leads/leads.json` (CascadeMemory/consolidation/leads.py) and the sweep's candidates.  Nothing is written by hand, no
 model is called, and nobody owes a lead anything.

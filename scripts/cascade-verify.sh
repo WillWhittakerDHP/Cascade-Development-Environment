@@ -56,7 +56,7 @@ if [ "$tier" = release ]; then
 import tomllib,os,sys; L=sys.argv[1]; d=tomllib.load(open(L+'/META/modules.toml','rb'))
 print(','.join(m for m in d if os.path.exists(L+'/.lake/build/lib/lean/'+m.replace('.','/')+'.olean')))" "$PROJ")"
   # The gate is Lean's own kernel over the whole export (lake check --from-export), the check the server's native
-  # check and the paranoid-check workflow run (Owner ruling on issue #220, option a). The per-module leanchecker
+  # check and the paranoid-check workflow run (Owner ruling). The per-module leanchecker
   # replay is kept as advisory: on 1.0.1 (Lean 4.36) leanchecker segfaults on 21 modules that every export-based
   # kernel accepts; the batched replay names them, and its result never decides the tier.
   ulimit -s unlimited 2>/dev/null || ulimit -s 1048576 2>/dev/null || true

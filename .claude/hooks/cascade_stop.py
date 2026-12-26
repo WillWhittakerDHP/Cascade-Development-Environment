@@ -2,7 +2,7 @@
 """Compaction ends a Cascade lead's (or specialist's) session. Claude Code hook, one script for these events:
 
   PreCompact      write a "stopped" marker for this agent (lead: session_id; specialist: session_id + agent_id) and
-                  (lead only) stop the commission in the lab.
+                  (lead only) stop the commission on the server.
   SessionStart    matcher compact: inject the stop notice. matcher startup: name the phase skill from the commission
                   number's letter, and say whether the commission is open and what waits for a specialist.
   PreToolUse      while this agent's marker exists, refuse everything except what is needed to stop properly. In a
@@ -17,7 +17,7 @@ Engineering specialists checkpoint their own work as they go. At compaction the 
 branch tip of a recognized specialist worktree. It never publishes a specialist's files or commits.
 
 Acts ONLY in a commission session: $CASCADE_COMMISSION, or a line "Commission: B3-A14" in the session's first user
-message. Any other session (engineering, chat) is untouched. Talks to the lab over REST with $CASCADE_LAB_URL and
+message. Any other session (engineering, chat) is untouched. Talks to the server over REST with $CASCADE_LAB_URL and
 $CASCADE_LAB_TOKEN; without them the marker and the guard still work and the notice says what could not be done there.
 Specialists stop too, and only a new session clears a marker.
 """
@@ -561,7 +561,7 @@ def sessionstart(inp, event="SessionStart"):
     src = inp.get("source")
     if src == "compact" and marker(inp).exists():
         st = json.loads(marker(inp).read_text())
-        extra = "".join(f"\nNOT done in the lab ({k}: {v}): tell Will." for k, v in (st.get("failed") or {}).items())
+        extra = "".join(f"\nNOT done on the server ({k}: {v}): tell Will." for k, v in (st.get("failed") or {}).items())
         extra += wip_notice(st.get("wip"))
         if st.get("checkpoint"):
             text = (f"CASCADE STOP: this engineering specialist session was compacted ({cid}). "
@@ -584,7 +584,7 @@ def sessionstart(inp, event="SessionStart"):
                                                if cid.startswith("CT-") else "."))
         r, err = lab("commission_status", {"commission": cid})
         if r is None:
-            lines.append(f"Could not read the commission from the lab ({err}). If it is new, register it with "
+            lines.append(f"Could not read the commission from the server ({err}). If it is new, register it with "
                          f"commission_open; otherwise tell Will.")
         else:
             c = r["commission"]
@@ -606,7 +606,7 @@ def sessionstart(inp, event="SessionStart"):
 
 def brief(cid, budget=8000):
     """The questions a session is asked to send specialists for, and, for engineering, commissions left open (session_brief).
-    Says nothing when there is nothing, or when the lab does not answer: a question waits on the server."""
+    Says nothing when there is nothing, or when the server does not answer: a question waits on the server."""
     r, _err = lab("session_brief", {"commission": cid})
     lines, q = [], (r or {}).get("questions") or {}
     if q.get("unsettled"):

@@ -1,6 +1,6 @@
 # Cascade research server
 
-A persistent laboratory for Cascade mathematics. Lean, Mathlib, the compiled Cascade release, CascadeLab and the case bank are already there; an investigation opens a workspace and starts on mathematics. Researchers reach it over authenticated HTTPS, through MCP or the `cascade-lab` CLI. They never get a shell on the host.
+A persistent place to work on Cascade mathematics. Lean, Mathlib, the compiled Cascade release, the Laboratory (CascadeLab) and the case bank are already there; an investigation opens a workspace and starts on mathematics. Researchers reach it over authenticated HTTPS, through MCP or the `cascade-lab` CLI. They never get a shell on the host.
 
 [Front door](../README.md) · [Environment guide](../GUIDANCE/ENVIRONMENT.md) · [Release registry](../VERSIONS.json)
 

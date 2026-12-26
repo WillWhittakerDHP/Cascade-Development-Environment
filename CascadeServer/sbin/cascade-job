@@ -60,7 +60,7 @@ def die(msg, code=2):
 def limits(release=False):
     """Per-job limits. A release workspace's jobs (release_check, lake in Cascade's own checkout) get
     CASCADE_RELEASE_JOB_MEM instead of CASCADE_JOB_MEM: a full Cascade build peaked at 5.1 GiB on 1.0.1 and grows
-    with every Book (#185). They are rare and run one at a time; they still share the research slice's ceiling."""
+    with every Book. They are rare and run one at a time; they still share the research slice's ceiling."""
     d = {"CASCADE_JOB_MEM": "6G", "CASCADE_RELEASE_JOB_MEM": "8G", "CASCADE_JOB_CPU": "400%",
          "CASCADE_JOB_TASKS": "512", "CASCADE_JOB_SECS": "3600"}
     if ENV_FILE.exists():
@@ -73,7 +73,7 @@ def limits(release=False):
     return d
 
 
-# Workspace users get uids and gids from their own range (#400). Each workspace has a system user, kept after
+# Workspace users get uids and gids from their own range. Each workspace has a system user, kept after
 # retirement because it still owns the retired files, and Debian's system range (SYS_UID_MIN..SYS_UID_MAX,
 # 100..999) holds fewer than 900: it ran out on 15 Dec 2026 (useradd exit 4). 20000..59999 lies inside the
 # login range (UID_MIN..UID_MAX, 1000..60000) far above where login users are numbered from, below Debian's

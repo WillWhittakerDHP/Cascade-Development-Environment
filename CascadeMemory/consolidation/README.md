@@ -11,8 +11,8 @@ it stands and another carries out what the engine can: [the consolidation routin
 
 ## Ask what already exists (read-only)
 
-Run `existing.py` with the Lab's `python_script` in any research workspace: `script` is
-`CascadeMemory/consolidation/existing.py` and `args` the words below. The Lab lists the same reader in its
+Run `existing.py` with the server's `python_script` in any research workspace: `script` is
+`CascadeMemory/consolidation/existing.py` and `args` the words below. The Laboratory lists the same reader in its
 capability index as `existing`: `lab(args=["existing", ...])`, or `CascadeLab/bin/cascadelab existing ...` in a
 checkout, passes the same words to this script and returns its answer unchanged.
 
@@ -51,7 +51,7 @@ Reading an answer:
   ordinary `def` is still not unfolded.
 - An empty answer says only what the index holds. Every answer carries the tree revision, foundation build and
   date of the index, and one line when units were left out of it.
-- The Lab returns the end of what a script prints. A long `file` answer therefore ends with a `totals` block that
+- The server returns the end of what a script prints. A long `file` answer therefore ends with a `totals` block that
   repeats its counts and the indexed revision, and `file --summary` is short enough to arrive whole.
 - `organization` shows the prospective organization of all of Cascade with planned final names. The
   corpus's names are its own: declarations are already under `Cascade.` and modules take `Cascade` for their
@@ -300,10 +300,10 @@ compare.py observe --requests FILE --imports MODULE ... --out observations.jsonl
 compare.py selftest
 ```
 
-From a Lab workspace, run it through `python_script`: `script` is `CascadeMemory/consolidation/compare.py` and
+From a server workspace, run it through `python_script`: `script` is `CascadeMemory/consolidation/compare.py` and
 `args` are the words above, with dump directories under the data directory (`tree.py` settings). It uses the
 standard library only, no network and no git. The report is short and ends with the `VERDICT:` line, because the
-Lab returns the tail. `--out DIR` writes `result.json` and `records.jsonl`, and `--json` prints everything. On the
+server returns the tail. `--out DIR` writes `result.json` and `records.jsonl`, and `--json` prints everything. On the
 whole dump (63,993 declarations) a self-comparison takes about 8 s.
 
 **What it does not establish.** It cannot say that two different statements mean the same thing without a checked
@@ -447,7 +447,7 @@ compiled row leaves an `.ilean` (Lean's reference data) beside its `.olean`; a r
 again, and the artifacts, the layout and the file's module name are in its key and in `BUILD.json`. A row keeps
 every diagnostic (`messages`: errors and warnings with kind and position, up to 200, with the total when cut).
 
-A Lab job starts with an empty environment, so in a workspace the settings are changed by a `settings.json`
+A server job starts with an empty environment, so in a workspace the settings are changed by a `settings.json`
 beside the tools (`{"tree_root": "CascadeMemory"}`); the environment variables serve portable runs. When
 the research Lean moves to another root, that one entry changes and the index is refreshed.
 
@@ -497,7 +497,7 @@ or the convenience flags `--decl`, `--namespace`, `--module`, `--module-prefix`,
     relocate.py residue --namespace OLD NEW            non-Lean text that names an old name or path
     migrate.py rename plan ... / migrate.py move apply ...   the same, with the kind fixed
 
-From a Lab workspace: `python_script` with `CascadeMemory/consolidation/relocate.py` and the same arguments.
+From a server workspace: `python_script` with `CascadeMemory/consolidation/relocate.py` and the same arguments.
 
 **Plan** (default, read-only). σ is expanded over the dump to declaration level, deterministically: explicit
 entries, then generated children with their parent, then predicted names of auto-named instances, then namespace
@@ -564,20 +564,20 @@ It runs the stages of [Continue a run](#continue-a-run) in order, only as far as
 ends with one verdict. It implements none of them: the build is `tree.py`, the reading and grouping `finder.py`,
 the merges and their proof `migrate.py`, the stored index `index.py`.
 
-Run it with the Lab's `python_script` in a research workspace that holds the tree: `script` is
+Run it with the server's `python_script` in a research workspace that holds the tree: `script` is
 `CascadeMemory/consolidation/consolidate.py`, and `args` are:
 
 | Purpose | `args` |
 |---|---|
 | **Plan** (the default; edits no tracked file): where does this stand, and what would `apply` do? | `["plan", "CascadeMemory/Support/Grounds/Grounds.lean"]`. The target is a file or directory of the tree (with or without the tree's prefix), a module name or prefix (`"Research.B005"`), or a declaration name (`"Cascade.Observation.Resolves"`); several are allowed; `"--whole-tree"` takes everything. `"--no-build"` reports from the results already in the workspace and marks what is stale or missing. `"--no-widen"` does not ask the stored index about copies in files outside the built set. `"--json"` gives one JSON document. |
-| **Apply**: carry out the supported merges, in rounds, until none is left | `["apply", "--label", "grounds", "--commission", "C001", "CascadeMemory/Support/Grounds/Grounds.lean"]` (or `"--whole-tree"`); `"--max-rounds", "N"` (default 8), `"--participant", "ID"`. In a Lab job, which has no git, add `"--source-revision", "<the workspace's base commit>"` so that the refreshed index can name the tree. |
+| **Apply**: carry out the supported merges, in rounds, until none is left | `["apply", "--label", "grounds", "--commission", "C001", "CascadeMemory/Support/Grounds/Grounds.lean"]` (or `"--whole-tree"`); `"--max-rounds", "N"` (default 8), `"--participant", "ID"`. In a server job, which has no git, add `"--source-revision", "<the workspace's base commit>"` so that the refreshed index can name the tree. |
 | Continue a label after a stop or an interruption | `["apply", "--label", "b005-scope", "--resume"]`; with `"--whole-tree"` it widens the label to the whole tree |
 | What is running now, the last finished result and the checkpoints | `["status"]`, or `["status", "--label", "b005-scope"]`; `"--json"`; `"--expect-build", "<build id>"` to be sure the answer is that build's |
 
 The other options of `plan` and `apply`: `"-j", "N"` compiles N files at a time (default 4); `"--fresh"` does not
 reuse a recorded clean result. Of `apply` only: `"--out", "DIR"` writes the index under DIR
 instead (never inside the live directories for a build that is not the adopted one); `"--workspace", "NAME"`
-records the Lab workspace in the index; `"--include-unpublished"` is passed to `index.py build` and
+records the server workspace in the index; `"--include-unpublished"` is passed to `index.py build` and
 keeps in the index what the lists of [unpublished sources](#the-index-and-how-it-is-refreshed) would withhold, so
 use it only for an index that is not published.
 
@@ -654,7 +654,7 @@ and shows nothing, when the place it was asked in is not on that build.
 
 The report a person reads is short: every list of names shows the first few and says how many more there are
 (`A, B, C +35 more (--json)`), a whole-tree result stays well under 3000 characters, and the verdict is the last
-line. The Lab returns the end of
+line. The server returns the end of
 what a script prints, so a longer report would lose its beginning. `--json`, and `status --json`, list everything.
 
 | Verdict | Exit | Meaning |
@@ -681,7 +681,7 @@ the commission). It confers no authority and refuses to start without `--commiss
 records in the checkpoint. It starts only on a working revision whose
 state it can tell. With git, the tree must hold no uncommitted change that is not this label's
 own, and a repository that is there and cannot answer (damaged, or one git will not read) is a refusal, never
-taken for "no git". Without git, as in a Lab job, the first run of a label records the tree's content digest,
+taken for "no git". Without git, as in a server job, the first run of a label records the tree's content digest,
 and a later run of that label without `--resume` is refused when the tree is no longer as its
 checkpoint left it. One apply runs in a workspace at a time, and no plan beside it: a run holds a lock that the
 tools it starts inherit, so an engine that outlives a killed run still holds it and the next call is refused
@@ -762,7 +762,7 @@ on the tree (since T2)`; a second plan or apply is `refused` until it ends. *Fin
 verdict line. *Interrupted*: the run ended without a result (its process and its tools are gone), at the stage
 named; what it built is kept, a plan is simply run again, and an apply continues with `--resume`. Running is told
 from interrupted by a lock the run and its tools hold, never by a process id. What `status` prints ends with what
-matters most, because the Lab returns the end: the checkpoints come first (one line each, the most recent in
+matters most, because the server returns the end: the checkpoints come first (one line each, the most recent in
 full), then the last finished result with its verdict line, then the `RUNNING` or `INTERRUPTED` lines when there
 are any. A candidate foundation's runs keep
 their marker, results and checkpoints in the candidate's own scratch directory, so ask `status` the way the run
@@ -785,7 +785,7 @@ Any other build writes one to a directory of its own, named by its build id
 under the scratch directory (`candidates/<build id>/`), a candidate foundation to the index directory
 `candidate.py` gives it, or to `--out DIR`; none of them can be the live one. The index names a revision:
 the last commit of the tree, with a note when that commit is not the whole story: the routine's edits are not
-committed yet (run `apply` again after committing and the note goes), or, in a Lab job, the revision was named
+committed yet (run `apply` again after committing and the note goes), or, in a server job, the revision was named
 by whoever ran the routine as the workspace's base. The final lines quote the note. It is refreshed only when the build holds the whole tree; otherwise the routine
 says so, ends `incomplete`, and gives the `--resume --whole-tree` command that builds the rest.
 
@@ -804,7 +804,7 @@ hand edit before a resume, two labels, a git that cannot answer, declared histor
 without git, a plan after a round that was taken back, a copy in a file that is not built
 (found through the stored index, and what is said without one), a maintained file outside the tree that fails,
 is declared, or is broken by a round, and `status` while a run is at work. It needs only `lean` on the PATH (or a
-Lab foundation) and git, takes about twenty minutes, and skips that part elsewhere; its checks of where results
+foundation on this machine) and git, takes about twenty minutes, and skips that part elsewhere; its checks of where results
 go, of the rollback, of the maintained files' coverage, of running against interrupted, of
 the report's length and of what is said without a tree or without Lean run anywhere, CI included.
 
@@ -817,9 +817,9 @@ candidate foundation is used through `candidate.py`.
 
 ## Continue a run
 
-Use the existing Lab workspace and its pinned build, or create a workspace from the exact published revision
+Use the existing server workspace and its pinned build, or create a workspace from the exact published revision
 of the tree. Record the workspace name, current source revision and working-tree state, published branch and commit,
-and the full build ID reported by the Lab. In the examples, pass your own `commission` and `participant_id`.
+and the full build ID reported by the server. In the examples, pass your own `commission` and `participant_id`.
 The ordinary workspace already supplies Lean, the foundation, and compiled Mathlib.
 
 Run these stages in order in the same workspace. The scripts and arguments below are the `script` and `args` fields
@@ -841,7 +841,7 @@ goes on past a file that fails, records the failure and marks what imports it `b
 The default output is `.work/consolidation`, which Git ignores (an existing `.work/ce36` is used instead). `build/BUILD.json` records the exact foundation ID,
 the Lean and Lake pins, the source and tool hashes, the selected modules (including dependency closure), and
 the digest of `build/STATUS.json`. Git metadata can be outside the job sandbox. In that case the checkout field
-is empty and the receipt identifies the source by content. Keep the Lab's workspace identity alongside it.
+is empty and the receipt identifies the source by content. Keep the server's workspace identity alongside it.
 Records name files from the repository, give a machine's directories by name (`<build>`, `<foundation>`), and keep
 elapsed times out of whatever is digested. Lean too is given each file's name from its module root, because an
 `.olean` keeps that name with its linter warnings. So two builds of one revision, from any two checkouts on the same
@@ -868,7 +868,7 @@ than the tree.
 
 `migrate.py run --label NAME --expect-build BUILD_ID` changes the successor tree. Begin from a verified checkpoint
 and a complete current build and dump. When the sandbox has no Git metadata, confirm the working tree through
-the Lab before passing `--dirty`. Review its record (`migrate/runs/NAME.json` in the data directory) and the resulting branch as candidate evidence. Use
+the server before passing `--dirty`. Review its record (`migrate/runs/NAME.json` in the data directory) and the resulting branch as candidate evidence. Use
 `migrate.py verify DUMP_BEFORE DUMP_AFTER` to compare two saved dumps.
 
 ## Building against a candidate foundation
@@ -890,7 +890,7 @@ revision of the tree to build). Step 1 runs where a checkout of Cascade is; the 
 
 It sends, stages and compiles, asks again while the build runs, and prints the build ID and the arguments of step 5.
 Add `--with-tools` when the workspace's revision predates `candidate.py`: it first writes this checkout's `tree.py`,
-`candidate.py` and `index.py` into the workspace as uncommitted files. The Lab calls it makes are `file_write` and
+`candidate.py` and `index.py` into the workspace as uncommitted files. The server calls it makes are `file_write` and
 `python_script`, with a cloud session's own credentials or `CASCADE_LAB_TOKEN`.
 
 | Step | Where | Command or arguments |

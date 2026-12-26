@@ -1,4 +1,4 @@
-"""The Toy Box: small instruments for developing mathematical understanding.
+"""The ToolBox: small instruments for developing mathematical understanding.
 
 Scratch work needs no paperwork: run any Lab instrument (`sql run`, `history`, `relational`, a `python_script`, a
 `toy determine`) and throw the output away.  Two things are added here:
@@ -42,17 +42,17 @@ WITNESS_SCHEMA = "CASCADELAB-TOY-WITNESS-1"
 PROTECTED_MARKERS = (b"CASCADELAB-READER-PACKET-1", b"CASCADELAB-BANK-SNAPSHOT-1", b"Cascade_Gen9_Case_Bank_Companion")
 
 ENTRANCE = {
-    "toy_box": "toys and tools for developing mathematical understanding; scratch work needs no paperwork",
+    "toolbox": "toys and tools for developing mathematical understanding; scratch work needs no paperwork",
     "try": ["cascadelab sql run CascadeLab/examples/sql/halves_delete.json --situation "
             "CascadeLab/examples/sql/crossed.json --out /tmp/crossed.json   (a small database)",
-            "cascadelab toy determine CascadeLab/examples/toybox/counts_after_delete.json   (what evidence determines)",
-            "cascadelab toy determine CascadeLab/examples/toybox/find_consistent.json   (a witness, by your check)",
+            "cascadelab toy determine CascadeLab/examples/toolbox/counts_after_delete.json   (what evidence determines)",
+            "cascadelab toy determine CascadeLab/examples/toolbox/find_consistent.json   (a witness, by your check)",
             "python_script / `cascadelab history`, `relational`, `observability`   (functions and generators)"],
     "isolate": "cascadelab toy witness RESULT.json --compare NAME   (first disagreement, raw rows on both sides)",
     "retain": "cascadelab toy keep FILE... --name N   (a run's inputs, programs and results, to Research/Toys/N/)",
-    "to_trials": "a toy witness can become a regression of an implementation trial: `cascadelab trial regress`; "
+    "to_bench": "a toy witness can become a regression of a trial on the Bench: `cascadelab trial regress`; "
                  "a trial's witness (`cascadelab trial witness RUN`) is itself a toy-sized input",
-    "guide": "CascadeLab/docs/TOYBOX_AND_TRIALS.md",
+    "guide": "CascadeLab/docs/TOOLBOX_AND_BENCH.md",
 }
 
 

@@ -4,7 +4,7 @@ Lean is the sole maintained source of Cascade's mathematics. The corpus is the L
 
 - **Declarations.** Definitions, theorems, limits with their witnesses, and open statements as constants of type `Cascade.Wanted`. `proof_wanted` and `sorry` stay in workspaces. No declaration refers to a case: applications are bank entries that cite the Lean by name and digest.
 - **Glosses.** A docstring fixes the reference of a primitive, a modelling convention or a misleading term. Theorems carry none (`integrity.py`).
-- **Generated.** Facts, families, the index, views, leads and comparisons are computed from the Lean after each integration and served by the Lab. Nobody edits them, and when a build fails the last coherent edition stays up and says so.
+- **Generated.** Facts, families, the index, views, leads and comparisons are computed from the Lean after each integration and served by the server. Nobody edits them, and when a build fails the last coherent edition stays up and says so.
 - **Kept apart.** Reviews are keyed to declaration digests in the review store. Conclusions about the world are in the case bank.
 
 A file's module is its path (`CascadeMemory.Form.LeafClaim.PortionFormulas`), and its declarations carry their final names (`Cascade.Form.LeafClaim.PortionFormulas.LF`): `CascadeMemory.` becomes `Cascade.` on adoption.
