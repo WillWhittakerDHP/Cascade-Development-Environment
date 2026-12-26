@@ -50986,3 +50986,345 @@ Read the quantifiers before accepting a title. In U’s `one_history_reads_conta
 **Evidence to request from the next investigator.** One actual joint step, one nonvacuous interpretation, one small obstruction, one alternative route and one downstream payoff when available. A clean account of why no natural second route was found is useful. Use these as prompts, not a new mandatory return form.
 
 
+
+
+---
+
+# Contribution · Tools and experiments of the seventeen-investigator commission
+
+**Source.** Claude conversation “Cascade mathematical investigation commission”, 25 December 2026. Appended 26 December 2026. Corpus revision `cf2728b3548a132bab70da8b049ad354642680a2`; Laboratory index `f0d00339`.
+**Relation to what is already here.** Reports, scripts, compiled probes and the 138-module data of this investigation are embedded above under `C/`. Added now: how the team was run and why, every dispatch and cross-examination prompt verbatim, the held-out mining run (`M2`) that the archive omitted, reconciled experimental results with their controls, the lead’s own enumeration and its output, and tool ideas noticed and not built.
+
+## CT1 · Which instruments discovered, which tested, which only described
+
+Will’s distinction, applied to every relationship this commission established.
+
+| Relationship | How it first came to anyone | What then tested it | Discovery by an instrument? |
+|---|---|---|---|
+| Issues ↔ organizations | Suggested in the commission | Investigation 1, critic 1 | No |
+| Records → issue → organization | Half suggested (section 5.2), half found by reading | Investigations 1 and 2, separately | No |
+| Withdrawal ↔ damage, one theorem | The lead noticed “both are intersection over what has been removed” and asked critic 2 | Critic 2 found the real parent, `RFutRep`, and three places the pattern fails | No. Suggested by a person, corrected by a proof |
+| Section 4.4’s two further compositions | Suggested in the commission | The lead, two lines each | No |
+| `fut_fam_iff` as prior work for Investigation 4 | Missed by Investigation 4; found by critic 2, reading | Lean derivation both ways | **Afterwards, yes**: `words "blocking sources"` at rank 5; or four dependency calls from the near result |
+| `irredundant_generators_iff` as prior work for Investigation 1 | Missed by Investigation 1; found by critic 1, reading | Lean derivation, 69 lines | **Afterwards, yes**: `words "irredundant"` at rank 4 |
+| `low`, `tab` as independent facts | Known from the commission | Investigation 5 | Surfaced at 31st and 123rd of 1,383. Not recognized by either reader |
+| `diag_genuine_accept` ≡ `guard_conservative_diag` | The held-out miner | Read by the lead | **Yes**, the clearest unprompted hit of the investigation; two authors, two modules |
+| Five separate last-write inductions | The machinery investigator, following dependencies | Read | Partly |
+| `runInstalls_action_eq_iff` missing from its neighbours | Investigation 6, reading one interface after another | Lean | No |
+
+So: **no important composition was discovered here by an instrument acting first.** Instruments recovered prior theorems when asked the right noun, surfaced duplicated proofs, and refuted. The best relationship, between withdrawal and damage, was seen because one reader held two finished results at once.
+
+## CT2 · The guided-discovery experiment, with the arms named
+
+Hypothesis tested: guided inquiry through a genealogy raises the rate of significant relationships per unit of attention.
+
+| Judge’s label | Arm | What it had | Findings graded 2 |
+|---|---|---|---|
+| X | `arm1` | Laboratory tools only | 5 |
+| W | `arm2` | The same, plus Will’s genealogy | 4 |
+| Z | `arm3` | The same, plus genealogy and mechanically mined leads | 4 |
+| Y | `arm4` | No genealogy; asked to look for latent or missing mathematics | 5 |
+
+**Design.** Sonnet, medium effort, one run each. Eighteen files drawn with seed 20261225 from files of 90 to 320 lines, excluding Histories, Inquiry, Organization, State, Reference and every file the commission named (`C/SAMPLE.txt`). Labels and hints of guidance were stripped. The judge was Opus, had seen none of the work, and graded from 0 to 3 while trying to break each claim. It found 27 distinct findings, none graded 3; 21 were found by a single arm.
+
+**Reading.** No detectable effect. With one run per arm a difference of one is noise, so this neither supports nor refutes the hypothesis. **The experiment was also unfair to the genealogy**: the sample *excluded* the very subjects the genealogy is about, to keep leakage out. A guide to Organization, State and Inquiry cannot shine on files that are none of them. Nobody said so at the time.
+
+**The useful by-product.** 21 of 27 findings came from one arm only. Four readers together found far more than any one, so breadth came from *repetition*, not from guidance.
+
+**What a decisive version needs.** Files inside the genealogy’s subjects, pinned before some known later theorem was written; at least five runs per arm; a fixed budget of declarations read; scoring by whether the later theorem, or its missing hypothesis, was named; and a decoy genealogy of equal length whose edges are false. Without the decoy, “having a map” and “having this map” cannot be told apart.
+
+**Known flaws.** The judge’s novelty check was incomplete: its last searches were stopped by a safety check, one of them because it searched a whole filesystem. The lead later rebuilt the judge’s Lean checks.
+
+## CT3 · The proof-interior instrument, final numbers
+
+| | Built on | Held out (`M2`) |
+|---|---|---|
+| Modules | 138 | 250, chosen by the arms’ random sample and its imports |
+| Facts | 2,239 | 3,018 (2,919 distinct) |
+| Time | – | mining 87 s, about 350 s for each matching pass, 5.3 GB at peak |
+| `have` recovered | 99.1% | not measured |
+| `low` / `tab` | 31st / 123rd of 1,383 | not applicable |
+
+**The two readings disagree, and that is the result.** The builder read the top 40 and called 18 worth stating (45%). An independent reader called 4 of 40 (10%), and none of 40 taken at random. Both graded `low` incidental. After rewriting six hosts to use their surfaced facts, the total rose from 80 lines to 82.
+
+**Three measurements that look contradictory and are not:**
+- Ranking by size and shape: about 1 in 10 worth stating (here).
+- Matching against existing theorems: 33 of 57 real, after filtering 9,320 local propositions (the replication study).
+- Random choice from the size rule: no better than chance at finding *replication*, 2 of 20 each (the replication study).
+
+Ranking asks “is this interesting?”, matching asks “does this already exist?”. Only the second has an answer Lean can check. **An interior miner should match, not rank.** The ranking is worth keeping only to order what matching leaves over.
+
+**What the held-out run surfaced.** `diag_genuine_accept` and `guard_conservative_diag` prove one diagonal fact in two modules. The independent reader’s list is in `C/R`.
+
+`M2/facts.jsonl` was not in the archive. What the recovery pass read out of it is at the end of this contribution.
+
+## CT4 · Searching for prior work: which query works
+
+Held-out test on 20 cross-development uses that already exist in the corpus. Given the consumer, find the producer:
+
+| What the searcher was given | Producer found |
+|---|---|
+| L1, both theorems | 20 of 20 by dependency trace; 0 of 20 by the similarity tools |
+| L2, the consumer only | 6 of 20, over all queries together |
+| L3, a plain description only | 1 of 20 |
+
+The first line is not evidence of discovery: a trace finds an edge that is already there. The cheapest defect found: `pattern` results are cut off *alphabetically* rather than by relevance, which lost at least one hit. Protocol and queries were frozen before any search (`C/E/PROTOCOL.md`).
+
+**Practices that cost one minute and would have changed an investigation:**
+1. **Search the bare noun you have just coined.** “irredundant” and “blocking sources” each found the prior theorem within five results. Long descriptive queries did not.
+2. **Follow the users of a near result’s rarest definitions**, not of the result. Four calls from `fut_fam_iff` were enough.
+3. **Search the complement and the dual.** Investigation 1 missed `irredundant_generators_iff` because it is stated for upward-closed families.
+4. **Read files for their own headings.** Several sources state in prose a rule nobody had proved.
+
+## CT5 · Team practices that worked, and that did not
+
+- **One critic, two finished results.** Critic 2 was given Investigations 4 and 5 together and asked for the theorem they share, *or the exact point where they part*. Both halves came back. The second half is what stopped it being an analogy.
+- **Give every critic permission to fail.** Critic 1 refuted two of Investigation 1’s claims, found prior work for a third, and upheld the main theorem.
+- **Cross-examine with the other side’s result, not a question.** The most productive messages quoted a finished statement and asked for its consequence. All are reproduced below.
+- **Rebuild everything yourself.** The lead’s rebuild found no false theorem, and did find that a number had been reported over a larger scope (−37 lines, of which only −9 kept every public name).
+- **Compute in a second way first.** The lead enumerated all families on at most four situations in C before reading Investigation 1. Agreement then meant something.
+- **Show parallel workers each other’s statements.** The one real failure of reuse in the commission’s own example was two branches 46 minutes apart. Neither search nor genealogy addresses it. A feed of theorem *statements*, not files, from open branches might.
+- **Did not work:** compiling the corpus on two cores while twelve agents used the same machine. Memory thrashed, and timings from that period mean nothing.
+- **Did not work:** investigators waiting on permission prompts for server tools. Four sat idle.
+- **Cost:** about five million subagent tokens in all. Opus was used for seven of seventeen roles, and the two most consequential corrections came from Opus critics. That is not a controlled comparison.
+
+## CT6 · Tools noticed and not built
+
+All *proposed*. None was asked for.
+
+- **Search by dual.** Before a statement is searched, also search its image under complement, reversal of order, and exchange of sides. Two independent studies on the same day each lost a match to this: `irredundant_generators_iff`, and `col_eq_predicted_iff_resolves` with inside and outside exchanged.
+- **A witness-shape detector.** Look for the pattern *state ↦ ∃ w, alive w*, with operations acting by removing w. Every corpus instance is a candidate for `fut_spare_iff`. Success is one new instance outside withdrawal and damage; failure is that all matches are trivially `EntryLedger`.
+- **The part-point record.** Store with every claimed common theorem the smallest place where the two sides stop agreeing. It costs one sentence and was worth more here than the agreement.
+- **Same conclusion about a rare definition.** Group induction invariants by the rare constants in their conclusion. The replication study found 14 families this way, one of them unexpected; this study’s five last-write inductions would form a fifteenth.
+- **A decoy ancestor in every genealogy check.** The 45-line checker credits any theorem whose closure meets the anchors. Feed it a known irrelevant ancestor each time, and report whether it was credited.
+- **Mutation of definitions.** Replace a constant (“at most two components”) by a parameter and see which proofs mention it. This is weaken-and-replay applied to a definition rather than to a hypothesis. CM7 in the Hypothesis notebook gives a first target.
+- **A ledger of nulls.** The genealogy arm, the size rule and the 82-line rewrite are the kind of result that gets rerun because no one recorded it.
+
+## CT7 · The lead’s enumeration
+
+Independent of Investigation 1. It lists every downward-closed family on n situations and measures minimal incidence tables by brute force. (B(n) are Bell numbers; see CM7.)
+
+```c
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+// for each n<=4: every set of rows (subset of P(W)) -> generated down-set; min #rows == #maximal members?
+// also: laminar rows only; each bearer in <=1 row only: how many down-sets representable; and uniqueness of the minimum
+int main(){for(int n=0;n<=4;n++){int P=1<<n;long R=1L<<P;
+ static int minr[65536],cnt[65536],lam[65536],dis[65536];
+ memset(minr,-1,sizeof minr);memset(cnt,0,sizeof cnt);memset(lam,0,sizeof lam);memset(dis,0,sizeof dis);
+ for(long f=0;f<R;f++){int d=0,k=0;for(int s=0;s<P;s++)if(f>>s&1){k++;for(int t=0;t<P;t++)if((t&s)==t)d|=1<<t;}
+  if(minr[d]<0||k<minr[d]){minr[d]=k;cnt[d]=1;}else if(k==minr[d])cnt[d]++;
+  int L=1,D=1;for(int s=0;s<P;s++)if(f>>s&1)for(int t=s+1;t<P;t++)if(f>>t&1){int i=s&t;if(i){D=0;if(i!=s&&i!=t)L=0;}}
+  if(L)lam[d]=1;if(D)dis[d]=1;}
+ int down=0,bad=0,nu=0,l=0,di=0,maxmin=0;for(long d=0;d<R;d++)if(minr[d]>=0){down++;int m=0;for(int s=0;s<P;s++)if(d>>s&1){int mx=1;for(int t=0;t<P;t++)if((d>>t&1)&&t!=s&&(t&s)==s)mx=0;m+=mx;}
+  if(m!=minr[d])bad++;if(cnt[d]!=1)nu++;l+=lam[d];di+=dis[d];if(m>maxmin)maxmin=m;}
+ printf("n=%d tables=%ld downsets=%d min!=maximal:%d nonunique-min:%d laminar-representable:%d disjoint-representable:%d largest-min:%d\n",n,R,down,bad,nu,l,di,maxmin);}
+}
+```
+
+Output:
+
+```
+n=0 tables=2 downsets=2 min!=maximal:0 nonunique-min:0 laminar-representable:2 disjoint-representable:2 largest-min:1
+n=1 tables=4 downsets=3 min!=maximal:0 nonunique-min:0 laminar-representable:3 disjoint-representable:3 largest-min:1
+n=2 tables=16 downsets=6 min!=maximal:0 nonunique-min:0 laminar-representable:6 disjoint-representable:6 largest-min:2
+n=3 tables=256 downsets=20 min!=maximal:0 nonunique-min:0 laminar-representable:16 disjoint-representable:16 largest-min:3
+n=4 tables=65536 downsets=168 min!=maximal:0 nonunique-min:0 laminar-representable:53 disjoint-representable:53 largest-min:6
+```
+
+Columns: families in all 2, 3, 6, 20, 168; largest minimum 1, 1, 2, 3, 6; families whose minimum is not the number of maximal members 0; families with two different minimal tables 0; families nested or disjoint 2, 3, 6, 16, 53.
+
+## CT8 · Every prompt, verbatim
+
+In order of dispatch, with model and effort. The shared briefs are `C/BRIEF_MATH.md`, `C/BRIEF_ARCH.md` and `C/ARM.md`, embedded above. They are kept because a prompt is the part of an experiment most often lost, and because two of them (critic 2, arm 4) contain the hint that a later reader would otherwise mistake for a discovery.
+
+### inv1 · opus, medium effort
+
+~~~~text
+Read /home/claude/inv/BRIEF_MATH.md first and follow it. You are Investigation 1 (minimum designated organizational representation of a finite inquiry). Your directory: /home/claude/inv/I1.
+
+Aim for a full Lean proof of the strongest true formulation, using exists_org_agree or exists_fits_iff_not_conflict from CascadeMemory.Organization.Supplier, including (a) existence of a well-formed Org with designated wholes representing any downward-closed I over a finite W by containment of bearers, with exactly as many wholes as there are inclusion-maximal members of I, and (b) the lower bound for every designated family in every organization (does it even need an organization, or only a relation?), and (c) uniqueness of the minimal designated incidence up to the right equivalence. Decide carefully whether "contains" is member or constituent and whether it matters. Then work every bullet of the commission's challenge list: empty issue, issue {∅}, empty W, empty designated collection; designated wholes v. total blobs (try to say something sharp about total blobs, or say why not); resolution behaviour v. identity and multiplicity of responses; the infinite case (exact failure, and the exact condition replacing finiteness); other structural laws such as disjointStar, single-membership or laminar containment (which issues remain representable when each bearer may lie in at most one whole, or when wholes must nest?); and an honest verdict on whether this constructs organization from inquiry or merely encodes a set system. The last question matters most to Will, so support it with mathematics: for example, whether anything about the Org beyond the incidence is determined by I, and whether any theorem about I follows from organization theory that was not already available for relations.
+~~~~
+
+### inv2 · sonnet, high effort
+
+~~~~text
+Read /home/claude/inv/BRIEF_MATH.md first and follow it. You are Investigation 2 (historical record compatibility → Inquiry → Organization). Your directory: /home/claude/inv/I2.
+
+Establish exactly what mentionSome_eq_Tri in Histories/JointReturns/Examples/RecordTriangle.lean equates (subsets of what, resolved by what, witnessed by what), then answer each bullet. Prove what you can in Lean: that three designated wholes suffice and are necessary for that issue (do your own argument; Investigation 1 is proving the general case separately), and a precise statement of what the representation forgets, ideally two record families with the same compatibility behaviour whose common histories differ in content, order or number, so that no function of the representation recovers them. Then investigate the general question: for n records over deterministic or general runs, which downward-closed families can be compatibility behaviours of records? Is every finite one (realization theorem), or are there constraints, and what does the existing obstruction/certificate mathematics then bound? If every such family is realizable by records, say so with a construction; if not, find the obstruction. Look for whether this is already in the corpus under another name.
+~~~~
+
+### inv3 · sonnet, high effort
+
+~~~~text
+Read /home/claude/inv/BRIEF_MATH.md first and follow it. You are Investigation 3 (Inquiry, Existence and preservation under placement restrictions). Your directory: /home/claude/inv/I3.
+
+Read the definitions behind effA, atoms_erase, PlacedExists, Org.wellFormed (every clause), Organizational and conservative_iff before anything else. Then prove or refute in Lean: erasing the placements of absent bearers preserves Org.wellFormed and the number and structure of blobs; each of the five laws of Organizational is preserved by effA; the family of well-formed organizations with at least N blobs is closed under effA, hence requiring placed members to exist leaves possible polar answers unchanged there; the same for a fixed higraph with unrestricted well-formed placements. Take special care with emptied atomic blobs and with any clause of wellFormed that demands something of μ. Then find the strongest counterexample: a natural restricted family (fixed placements, a required occupant, a bounded number of blobs, a law forcing nonemptiness) where the clause loses answers or all worlds, and use conservative_iff to state the necessity side. Answer all the commission's bullets, ending with the strongest theorem and the strongest counterexample.
+~~~~
+
+### inv4 · opus, medium effort
+
+~~~~text
+Read /home/claude/inv/BRIEF_MATH.md first and follow it. You are Investigation 4 (conditional assertion and the information retained for future inquiry). Your directory: /home/claude/inv/I4.
+
+Centre: two bodies of assertions with the same admitted family that respond differently to later removal of support. Read Observation/Retention/DeclaredQuestions (futMap, view_coarsest and the rest) and ask whether instantiating it with states = bodies of sourced/conditional assertions, operations = declared withdrawals and acceptances, and questions = the admitted family or its answers DERIVES the canonical record. Prove in Lean, for the cleanest honest model you can state, what the coarsest adequate self-updating record is under: no future operations; withdrawal of a source; acceptance of an antecedent; withdrawal of a content whatever its source; mixtures. Look for a genuinely smaller canonical state than the assertion history (for example the map from sets of withdrawn sources to admitted families, or minimal supports), an exact criterion for when the present admitted family alone suffices, and a pair of operation classes whose separately adequate records are jointly inadequate. Compare with withdraw_via_support and withdraw_presupposed and say whether those become corollaries. Then settle, with mathematics rather than vocabulary, which of the commission's twelve distinctions are separated by some permitted future operation and which collapse, and whether conditional assertion is prior to Inquiry, to some kinds of it, or independently composable.
+~~~~
+
+### inv5 · sonnet, high effort
+
+~~~~text
+Read /home/claude/inv/BRIEF_MATH.md first and follow it. You are Investigation 5 (the concealed peak-exposure theorem and historical stress). Your directory: /home/claude/inv/I5.
+
+Read Organization/Occupancy/LosingLinks.lean in full. Extract `low` (inside exists_greatest_of_comparable) and `tab` (inside finite_runs) as free-standing theorems, each in the greatest honest generality: separate what is pure order/set theory (a monotone family of sets, an intersection over the imposed states) from what is organizational, and decide whether an attained minimum, a meet, or only an intersection is needed. Prove in Lean: surviving links after a nonempty history depend only on the peak when states are comparable; the exact condition for two histories to leave the same surviving links; whether the peak is recoverable from what survives; the low-then-high v. high-then-low example within the corpus's own `losing` model with a well-formed Org, checking legality including the comment that Links does not read its own edges, and how that sits with Modes.fitting. Measure whether exists_greatest_of_comparable gets shorter if the extracted theorem is used, counting everything. Test the rebasing claim: replace the organization by its surviving links and exhibit precisely what is lost. Answer the remaining bullets (amount_modes_iff, one_stage_tfae, hysteresis, forgetting, minimum pooling demand v. maximum damage demand, reconstruction of the original). Also examine the chain lasting_fixed_iff → ... → exists_list_of_never_lost and say what general theorem sits at its bottom and whether it already has other users.
+~~~~
+
+### inv6 · sonnet, high effort
+
+~~~~text
+Read /home/claude/inv/BRIEF_MATH.md first and follow it. You are Investigation 6 (elimination of logical replication through state, reset and last-write mathematics). Your directory: /home/claude/inv/I6.
+
+Do the Replacement.lean / ResetWords.lean factorization in Lean: actually replace the independently written inductions, keep the original public statements verbatim, and report original lines, new lines, all bridge lemmas and imports, and the net effect. Then test mixed operations, target traces and the eviction obstacle (installing a constituent elsewhere can empty its former role), including whether a richer projected operation repairs it. Then take each of the six additional candidates in the commission in turn and, for each, attempt the replacement in Lean and classify it: exact specialization / same up to universe or typeclass loss / shares a generalization / genuinely different / disappears under scrutiny. Preserve universe generality and the axiom footprint (note when a replacement introduces Classical.choice). Do not count moving a proof, hiding it in a tactic, or an equally long adapter as compression. A table of honest net line counts is the main deliverable.
+~~~~
+
+### genealogy · opus, medium effort
+
+~~~~text
+Read /home/claude/inv/BRIEF_MATH.md for environment and evidence rules (your report limit is 2,000 words, not 1,300). Your directory: /home/claude/inv/G. Read the commission sections 1, 2, 3, 4, 7, 8, 12; skip section 5, which others are doing.
+
+Your question: what is the actual mathematical genealogy of Inquiry, Observation, Attribution, Conditional Assertion, Existence, Organization, State, History and Stress in this corpus, compared with the intended one? Work from definitions and compiled dependencies, not names. For each of those subjects find the declaration(s) that actually carry it (there may be none, or several senses), what data its definitions need, what they demonstrably do not need, and which other subjects' results rest on it. Write small scripts if useful; CascadeMemory/consolidation/index and the Lab's trace_dependencies hold compiled references.
+
+Then decide, with evidence: (1) which intended edges are demonstrated, which are backwards, which are unnecessary, which are only anticipated; in particular test Will's proposal that Inquiry and Existence compose before Organization, keeping apart defining an organization, establishing that one exists, constructing one from inquiry, and identifying the one that underlies observations. (2) Are State and History bidirectional, and what exactly is the common construction? (3) Which intended ingredients already exist concealed inside another subject; which have several inequivalent senses under one word (check the membership/parthood/position questions in 3.4); which are missing altogether. (4) Can the fourteen relationship kinds in section 7 be derived from a smaller set of mathematical notions, and which of those are mechanically computable from compiled Lean? (5) A termination rule for recursive decomposition and a criterion for promoting an internal fact to an independent theorem. (6) What is the least useful form of an intended genealogy, given that Lean is the sole maintained source of mathematics and prose duplicates are forbidden? Write a small concrete sample of it, no longer than a page.
+
+Verify each claimed dependency chain in section 4.4 of the commission by actual references. Give a Mermaid diagram with edges marked demonstrated / anticipated / obstructed, each demonstrated edge naming its witnessing declaration.
+~~~~
+
+### machinery · sonnet, high effort
+
+~~~~text
+Read /home/claude/inv/BRIEF_ARCH.md for environment and rules, with this change: you are NOT blind. Read /home/claude/inv/COMMISSION.txt (sections 2B, 4, 5, 6, 8) and /home/claude/inv/prior.txt (the previous investigation of mechanical composition). Your directory: /home/claude/inv/E.
+
+Assess what existing Cascade machinery really does, by trying it. Cover search_theorems in every mode (words, statement, docstring, pattern, shape, loogle, related), existing, compare_unfolded, sweep_candidates and its kinds, trace_dependencies, development/landscape, and the source under /home/claude/inv/cde/CascadeMemory/consolidation and CascadeLab. Read the sweep's `shared_proof`, `repeated_construction` and `unused_assumption` implementations: what do they compare, and what can they not see (in particular `have` statements inside proofs)?
+
+Then measure discoverability at three separate levels:
+ L1 both sides supplied: does any tool confirm the relationship?
+ L2 one side supplied: do the tools bring up the other side, and at what rank?
+ L3 only a plain-language description of the needed mathematics supplied, no name.
+Use (a) the known pairs in investigation 6 and the VisitedRecords case, reported separately as retrospective, and (b) a held-out set you build: from compiled references choose at random (seeded; record the script) 20 theorems in one development whose proof uses a theorem of another development; hide the supplier; run a query protocol fixed in advance and written down before you look at any result. Report hit ranks, time and result-list length, i.e. how much an investigator has to read. Include 10 random unrelated pairs as controls for false positives where that makes sense.
+
+Also judge: how much of this is used in practice (lab_usage), what B075 and its discovery really demonstrate, and which claims in prior.txt survive or need revision. Finish with REPORT.md (at most 1,400 words, with a retain / extend / replace / drop table and the cost of each extension) and a final message of at most 350 words.
+~~~~
+
+### interior · opus, medium effort
+
+~~~~text
+Read /home/claude/inv/BRIEF_ARCH.md first and follow it; you are blind to the commission's examples. Your directory: /home/claude/inv/M.
+
+Build a disposable instrument that looks inside proofs. From compiled .olean files (theorem values are available) or from elaborated source, extract the intermediate facts established inside proof bodies (`have`/`let`/`suffices`/local lemma binders and, if feasible, induction motives), close each one over exactly the local hypotheses it depends on, and so turn it into a free-standing statement with its real hypotheses. Then:
+ 1. Rank interior facts by how likely they are to be independent theorems. Design the ranking yourself and say why: for example, the statement does not mention the host theorem's conclusion or special constants, is used more than once in the proof, has a substantial proof, needs strictly fewer hypotheses than the host, or its closure mentions definitions of only one development or only Mathlib.
+ 2. Match interior facts against the corpus: is the closed statement an instance of an existing named theorem (up to unification), or do two different proofs establish the same or a common-generalizable interior fact? Normalize sensibly (binder names, instances, universe levels, argument order where cheap).
+ 3. Look also for repeated proof shapes: inductions with the same motive skeleton over different data.
+Watch for `have` binders lost to term elaboration (Lean may beta-reduce or use `have`/`letFun` encodings); measure what fraction of source `have`s you recover.
+Run it over all corpus modules compiled so far in /home/claude/inv/out, and record how many. Read your top 40 results by hand and classify each: worth stating on its own / already exists elsewhere (name it) / genuine repetition / incidental / false positive. Report precision, run time, memory and how many lines an investigator must read. Verify at least five of the best by extracting them in scratch Lean and re-proving the host from the extracted theorem, with honest line counts. As a control, run the matcher on interior facts from random unrelated files and report the background match rate.
+Keep the full ranked output as a file (facts.jsonl with host, source line, closed statement, score) since others will query it. REPORT.md at most 1,300 words; final message at most 350 words.
+~~~~
+
+### arm1 · sonnet, medium effort
+
+~~~~text
+Read /home/claude/inv/BRIEF_ARCH.md and then /home/claude/inv/ARM.md. Your directory: /home/claude/inv/A1. Use the corpus source and the Cascade Lab's ordinary read-only tools. Study the territory as a mathematician taking it over would, and record the findings about its mathematics you consider most valuable.
+~~~~
+
+### arm2 · sonnet, medium effort
+
+~~~~text
+Read /home/claude/inv/BRIEF_ARCH.md and then /home/claude/inv/ARM.md. Your directory: /home/claude/inv/A2. You may also open /home/claude/inv/GENEALOGY.txt, a provisional account of the subjects the programme intends to develop, their possible ingredients and open questions about them; it expresses research intentions, not mathematical authority, and you should read it before the territory. Use the corpus source and the Cascade Lab's ordinary read-only tools. Study the territory as a mathematician taking it over would, and record the findings about its mathematics you consider most valuable.
+~~~~
+
+### arm4 · sonnet, medium effort
+
+~~~~text
+Read /home/claude/inv/BRIEF_ARCH.md and then /home/claude/inv/ARM.md. Your directory: /home/claude/inv/A4. Use the corpus source and the Cascade Lab's ordinary read-only tools. Look specifically for: theorems of independent interest proved inside the proof of something else; arguments that another part of the corpus or Mathlib already supplies, even though the statements look different; hypotheses a proof does not need; results that would keep their meaning if the file's subject vanished; and mathematics from two places that together give something neither states. For each file ask what in it is peculiar to its subject and what is not.
+~~~~
+
+### critic1 · opus, medium effort
+
+~~~~text
+Read /home/claude/inv/BRIEF_MATH.md for environment and evidence rules. You are an independent critic; you did none of this work and owe it nothing. Your directory: /home/claude/inv/C1 (create it). You may read /home/claude/inv/I1 and /home/claude/inv/I3 (REPORT.md and the Lean), and commission sections 5 (investigations 1 to 3), 9 and 10.
+
+Both files elaborate with standard axioms; that is settled, so do not spend time on it. Your questions are whether the statements say what the reports claim and whether they are worth anything:
+1. Read each headline theorem's statement and unfold every definition it uses. Look for vacuity, hidden hypotheses, a designated index or key that makes the result cheap, quantifier order, type-level limits (Type v. Type u), and prose stronger than Lean.
+2. I1's most surprising claim is that when one whole may be read through several keys, the number of wholes needed is a 2-per-situation colouring number of the maximal states, so the triangle fits in ONE whole. Is reading a whole through its components a fair reading of "designated whole contains the bearers", or a change of question? State precisely what the proposal should say so both facts are true. Check wholes_iff on small cases by an independent brute-force program or an independent short Lean argument, including the claim that the two arises from the overlap law and becomes one under disjointStar.
+3. Test I1's 'encoding' verdict from the other side: try to find a theorem about issues that genuinely uses organization, or confirm there is none in this construction.
+4. For I3: is conservative_iff_named's hypothesis satisfied by the families one would really use, is rules_do_not_compose dependent on something pathological, and are the 'immediate' closure results already in the corpus?
+5. Search the corpus (Lab search in several modes, and grep) for prior statements of the results reported as new: uniqueness, blob count, colouring, tree/laminar, anonymity, non-composition. Several may be classical set-system facts; name them if so.
+Try to construct counterexamples to any prose claim labelled [DERIVED]. Write CRITIQUE.md (at most 900 words): for each headline claim, upheld / narrowed (give the correct statement) / refuted (give the counterexample), then what the reports omitted. Final message: at most 350 words.
+~~~~
+
+### Cross-examination message to inv1
+
+~~~~text
+Cross-examination round. You may now read /home/claude/inv/C1/CRITIQUE.md (with C1/Tree.lean and brute.py) and /home/claude/inv/I2/REPORT.md. (1) Answer each narrowing or refutation: accept it with a corrected statement, or defend with Lean or a counterexample. In particular the reach counterexample to "overlapping responses need a blob with two parents", the refuted remark on extra blobs, and the prior result Cascade.Withdrawal.irredundant_generators_iff: verify in Lean whether your uniqueness and existence results really follow from it by complementation, and count lines. (2) Reconcile "one whole" with Investigation 2's org_three_necessary in one precise joint statement. (3) If cheap, settle the open question the critic half-answered: the least total number of blobs when reach may be read (is it just max(#cells-ish, #maximal states)? prove or give bounds). (4) Challenge Investigation 2 back: is its claim that every finite complex is a record-compatibility family compatible with your count, and what composed theorem (records → issue → organization, with exact numbers) do the two of you jointly establish? State it in Lean if it is short. Append a section "After cross-examination" to your REPORT.md with explicit revised claims; final message at most 250 words.
+~~~~
+
+### critic2 · opus, medium effort
+
+~~~~text
+Read /home/claude/inv/BRIEF_MATH.md for environment and evidence rules. You are an independent critic; you did none of this work. Your directory: /home/claude/inv/C2 (create it). You may read /home/claude/inv/I4 (REPORT.md, Main.lean, which may still be in its last edits), /home/claude/inv/I5 (REPORT.md, PeakExposure.lean), /home/claude/inv/G (Genealogy.lean, Sample.lean), and commission sections 5 (investigations 4 and 5), 9 and 10.
+
+1. For each headline theorem of I4 and I5 unfold the definitions and check that the statement says what the report says; look for vacuity, for a modelling choice that builds the conclusion in, and for prose stronger than Lean. In I4 ask especially whether "conditional assertion" as modelled (a claim released when its antecedent is accepted BY NAME) earns the conclusions about priority to Inquiry, and what changes if acceptance is by entailment (the present family already implies the antecedent). If you can, prove what the coarsest record becomes under entailment-release, or show by example that the stated record fails.
+2. Find overlaps with the corpus: does I4's joint-label record already follow from Withdrawal/Ledgers/FamilyLedgers.fut_fam_iff, ConstraintLabels.profile_eq_iff_labels or EntryLedgers? Do I5's results already exist in Withdrawal or Dynamics under other names?
+3. Test a composition nobody has claimed: the genealogy investigator found that the stress development (LosingLinks) never uses the corpus's general state construction (EntryLedger.Fut, DeclaredQuestions.futMap). Is I5's futures_iff an instance of it, and does the general theory give, for a losing history, the coarsest record for future readings? State and prove the composed theorem in Lean if you can, name precisely what the general theory contributes and what had to be supplied, and say whether anything got shorter or merely more connected. If I4's record of withdrawals and I5's record of damage are instances of ONE theorem (both are 'intersection over what has been removed or imposed'), prove that or show the exact point where they part.
+4. Challenge conflations of chronology, ordered demand, persistent damage and present state in I5, and single-bearer readings v. simultaneous capacity.
+Write CRITIQUE.md (at most 1,000 words): upheld / narrowed / refuted for each headline claim with the correct statement, the composition result, omissions. Final message: at most 350 words.
+~~~~
+
+### Cross-examination message to inv3
+
+~~~~text
+Cross-examination round. You may now read /home/claude/inv/C1/CRITIQUE.md and C1/Fit.lean, and /home/claude/inv/I1/REPORT.md. Respond to the critic's narrowings of your results (in particular fitting_free_iff: over organizations fitting a satisfiable list of readings the existence clause is free iff no reading is positive). Accept with corrected statements or refute with Lean. Then use your erasure results to challenge Investigation 1: with absent situations, state exactly what its representation theorem becomes when PlacedExists is imposed (which issues over W are representable when only some situations exist, and with how many wholes), in Lean if short. Append "After cross-examination" to your REPORT.md; final message at most 200 words.
+~~~~
+
+### reader2 · sonnet, high effort
+
+~~~~text
+Read /home/claude/inv/BRIEF_ARCH.md for environment and rules. You are an independent second reader; the builder of an instrument graded its own output and we want to know whether the grade holds. Your directory: /home/claude/inv/R (create it). Do NOT open /home/claude/inv/M/REPORT.md, M/groups.txt, or any other file in M except facts.jsonl, until you have finished step 1.
+
+/home/claude/inv/M/facts.jsonl holds facts extracted mechanically from inside proofs (fields: rank, host, module, line, name, closed = the free-standing statement). Step 1: take ranks 1 to 40, and as a comparison a seeded random 40 from ranks 200 to 1300. Shuffle the 80 together with a script that hides the rank from you (write an answer key you open only at the end). For each, read the statement and the source around the line, search the corpus and Mathlib for an existing equivalent, and grade: S = worth stating as an independent theorem (say in one line what else it would serve; without a plausible second use it is not S); E = already exists (name it); R = repeated reasoning also done elsewhere (name it); I = incidental. Be strict; the question is whether an investigator's time is well spent.
+Step 2: open the key, report the grade distribution for top-40 and for random-40, then compare with the builder's grades in M/REPORT.md, saying where you disagree and who is right.
+Step 3: read M/groups.txt and check the builder's claims that four proofs re-derive a named theorem (eq_of_eqvGen, atomic_placement_unique, subStar_atomic, constituent_of_means_atom) by reading both sides.
+REPORT.md at most 700 words; final message at most 250 words.
+~~~~
+
+### arm3 · sonnet, medium effort
+
+~~~~text
+Read /home/claude/inv/BRIEF_ARCH.md and then /home/claude/inv/ARM.md. Your directory: /home/claude/inv/A3. You may also open two more files. /home/claude/inv/GENEALOGY.txt is a provisional account of the subjects the programme intends to develop, their possible ingredients and open questions about them; it expresses research intentions, not mathematical authority; read it before the territory. /home/claude/inv/A3_LEADS.md holds mechanically recovered facts from inside the territory's proofs and cross-file matches; they are leads, not findings. All 18 territory modules are compiled, so scratch Lean may import them. Use the corpus source and the Cascade Lab's ordinary read-only tools. Study the territory as a mathematician taking it over would, and record the findings about its mathematics you consider most valuable. For each finding also say whether a mechanical lead, the genealogy, or neither, led you to it.
+~~~~
+
+### Cross-examination message to inv6
+
+~~~~text
+Cross-examination round. Two others worked near yours independently: /home/claude/inv/E/REPORT.md ("A repetition nothing reports": five separate inductions for a fold of optional overwrites, including EvictingPresentation.runRI_eq) and /home/claude/inv/M/REPORT.md with M/groups.txt (runInstalls under total and evicting occupancy, SharedPlaces.moves, lastRep_append/lastIns_append found mechanically). You may read them. (1) Do your numbers change if the shared theorem serves ALL the copies at once rather than one pair at a time? Give the honest total in one table, every copy, adapter and import counted, on whole files if you can. (2) Substitute your candidates C1 and C3 into their real home files (overlay copies) and rebuild direct consumers; does the claimed saving survive? (3) Challenge the instrument: which of your real savings (in particular the TargetTraces one, where a theorem re-proves what the same file already gives) did it miss, and why? Append "After cross-examination" to REPORT.md; final message at most 220 words.
+~~~~
+
+### Cross-examination message to inv4
+
+~~~~text
+Cross-examination round. Read /home/claude/inv/C2/CRITIQUE.md and C2/Entail.lean, C2/Compose.lean (they elaborate; I have rebuilt them). Respond: (1) accept or contest the narrowing of your priority claim, i.e. that the need for a separate notion of acceptance was built in by release-by-name, and that under release by entailment, withdrawal alone already needs conditional assertion; (2) accept or contest BlockingLabels.fut_full_iff_blockingLabels as the finite form of your source theorem, by actually deriving one from the other in Lean if short; (3) state in at most 150 words the best single account of how conditional assertion stands to Inquiry that survives both models; (4) the critic's common theorem says withdrawal and damage are two extremes of one witness-removal theorem while acceptance falls outside because it adds excluders. Is there a natural extension that includes acceptance (for example a monotone pair of what is removed and what is released)? Prove it, or say what obstructs it. Append "After cross-examination" to REPORT.md; final message at most 220 words.
+~~~~
+
+### Cross-examination message to machinery
+
+~~~~text
+Cross-examination round. You may now read every directory under /home/claude/inv (I1 to I6, G, C1, C2, M, R, A1, A2, A4). Challenge the successes: for each of these, could it have been discovered without being supplied the intended match, by which means, and what evidence do we have? (a) the witness-removal theorem in C2/Compose.lean joining assertion withdrawal to link damage, whose parent RFutRep was already in the corpus; (b) records → issue → organization with the C(n, n/2) bound in I1/Joint.lean; (c) uniqueness in I1 already being Withdrawal.irredundant_generators_iff by complementation, which I1 missed and the critic found; (d) I4 missing BlockingLabels.fut_full_iff_blockingLabels; (e) the four re-derived named theorems found by M; (f) M ranking LosingLinks' internal `low` 31st and `tab` 123rd of 1,383 while blind, and R's finding that only about 10% of the top 40 merit statement. For (a), (c) and (d) actually try the tools: which query, written only from the consumer's side, brings up the missed theorem, and at what rank? Classify each against the seven kinds of discovery in section 6 of the commission. Then revise your retain/extend/replace/drop table in light of M and R (in particular your advice on `have` statements), with costs. Append "After cross-examination" to E/REPORT.md; final message at most 300 words.
+~~~~
+
+### judge · opus, medium effort
+
+~~~~text
+Read /home/claude/inv/BRIEF_ARCH.md for environment and rules, /home/claude/inv/ARM.md and /home/claude/inv/SAMPLE.txt. Four investigators, W, X, Y and Z, studied the same 18 randomly drawn files under different conditions that you are not told. Their findings are /home/claude/inv/J/W.md, X.md, Y.md, Z.md, with scratch Lean in J/W, J/X, J/Y, J/Z. Do not open /home/claude/inv/A1 to A4, M, or any other directory, and do not try to guess the conditions. Write in /home/claude/inv/J only (new files). All 18 sample modules and their imports are compiled, so you can check claims directly with /home/claude/inv/lr.
+
+For every finding (roughly 30): (1) is it true? Verify by reading source, and in Lean for the best dozen, especially those labelled DERIVED or CONJECTURE and any where two investigators contradict each other; (2) grade its value: 3 = new mathematics or a real consolidation someone should commission; 2 = correct and useful, small; 1 = correct, trivial; 0 = wrong, already known in the corpus, or empty; (3) type: concealed theorem / replicated argument / composition across subjects / weakened or sharp hypothesis / new consequence / latent subject / other; (4) which other investigators found the same thing.
+Then report: a table of distinct findings (merged across investigators) with truth, value, type and who found it; per investigator the count at each value and false claims; the overlap; and your own ranking of the five most valuable findings overall, each stated precisely with what is verified. JUDGMENT.md at most 1,000 words; final message at most 300 words.
+~~~~

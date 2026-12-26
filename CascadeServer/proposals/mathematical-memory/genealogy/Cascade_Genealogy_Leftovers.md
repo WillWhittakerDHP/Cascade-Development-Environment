@@ -17974,3 +17974,87 @@ The copy available in this conversation is named `Mathematical_Composition_Evide
 
 These are invitations for another reader. No new corpus result or implementation is claimed.
 
+
+
+---
+
+# Contribution · Leftovers of the seventeen-investigator commission
+
+**Source.** Claude conversation “Cascade mathematical investigation commission”, 25 December 2026. Appended 26 December 2026. Corpus `cf2728b3548a132bab70da8b049ad354642680a2`.
+
+## CL1 · Circumstances a later reader may need
+
+- The commission arrived while B070, B071 and CE-40 were open. Nothing of theirs was touched. One server workspace was created, `cascade-research-6`. It holds one scratch file and was still open when the conversation ended, because the lead could not retire it.
+- The Laboratory’s index was at `f0d00339` and the source at `cf2728b3`. The Lean is the same. Dependency answers and source line numbers therefore agree, but the revisions printed beside them differ.
+- Main advanced during the work, first to `1aa5d964`. The repository was later republished with a new history. Old identifiers, including those of the B075 branches, may no longer resolve. **The dates in CL3 are the only record here of that evidence.**
+- Two cores and 7 GB served everyone. The private compile was cut to one job at a time after the machine began swapping. The session restarted once.
+- Four investigators were held at permission prompts for server tools early on.
+- The judge’s last two searches were refused by a safety check.
+
+## CL2 · Provisional statements that escaped, and what replaced them
+
+| Said first | Replaced by | Why it matters |
+|---|---|---|
+| `low` 39th and `tab` 162nd of 1,269 facts, over 101 modules | 31st and 123rd of 1,383, over 138 | Ranks are not comparable across corpora |
+| 45% of surfaced facts worth stating | 10%, by an independent reader | The builder graded its own output |
+| −37 lines in `TargetTraces` | −9 with all public names kept | The rest came from deleting names others may use |
+| Saving of 16 lines from a sort lemma | 7 | – |
+| Arm 4: sizes cannot differ beyond ℕ | False; the judge settled sizes for all infinite types, and showed `[Finite N]` necessary in `drop_determined_iff` | “I have a Lean counterexample on ℕ” |
+| Investigation 6’s inversion C1 as a harmless rewrite | Breaks `SignPassiveFlows`, through capture of `Cascade.Assembly.val` | A correct lemma can fail by name alone |
+
+## CL3 · The B075 dates
+
+| Time, 24 to 25 December, UTC | Commit | Branch | Content |
+|---|---|---|---|
+| 23:49:40 | `c2849619` | `lab/b075-formalizer-1` (also `formalizer-2-state`) | `exists_org_agree` first committed |
+| 00:32:41 | `8092d67d` | – | the readings criterion |
+| 00:35:19 | `d16977b3` | `lab/b075-formalizer-3` | `VisitedRecords`, 619 lines; the branch contained neither of the above |
+
+Two reports of the same day say “46 minutes” and “three minutes”. They measure from different theorems. The gap was one of visibility between branches.
+
+## CL4 · What other investigations of the same day said that bears on this one
+
+Two studies ran beside this one and were read by the lead. Each has its own conversation and archive, and may be adding its own account. Only the points of contact are kept.
+
+**“Discovering, establishing and composing bodies of mathematics”** (the composition study; archive `M/` in these notebooks). It called State the weakest link and held that the corpus lacks a Stress development. This investigation then proved one theorem joining State to damage. Both hold: the edge exists, and no theorem of weight yet joins State to inquiry *about* organizations.
+
+**“Logical replication in Cascade: consolidated assessment”** (25 December, at `f0d00339`; not in these notebooks when this was written). Its findings, compressed:
+- 1,137 of 2,314 files were compiled and mined: 9,320 local propositions, 367 matched something, 57 after filtering, 33 real.
+- An *amalgamation hub*: a family amalgamates iff its image is the fibre product of its two sides (`Cascade.Assembly.irect_iff` with `CutImage.amalg_iff_irect_image`). The argument is made separately at least six times. Through the hub, written proof falls from 12,445 to 8,259 terms.
+- `Walk.transport_pattern` is re-proved inside three theorems. The induction families that revealed it also linked `common_paths_lift_iff` (Organization) to `exists_lift_from` (Excursion).
+- `Hitting.col_eq_predicted_iff_resolves` is `FibreConstancy.amalg_iff_section_const` with inside and outside exchanged.
+- `graph_of_resolves` has a hand-built decoder that `resolves_iff_factor` supplies. **Investigation 6 found the same thing on its own** and compiled it with a consumer (−13 lines). Two independent routes to one replacement.
+- A missing shared law, compiled but not adopted: `Dur.affine`, a duration under any change of date t ↦ kt + l with k ≠ 0, covering scaling and reversal.
+- Of 73 anonymous examples, 70 were recovered: 24 derive a named theorem by a second route, 40 are witnesses or tests, 3 restate, 3 state an unnamed relation. *If a named theorem closes the example it is a second derivation; if it has no variables it is a witness; otherwise read it.* The rule was right on all 58 it decided.
+- “A cycle is made of dependencies that exist. A replication is a dependency that is missing.” A result is misplaced when everything it depends on lies below both places that need it, and it is declared above one of them.
+- Its blind trial recovered all five known positives. One of its three supposed blanks turned out to be a real replication. Its prospective trial (largest facts against random) gave 2 of 20 each.
+- B075 would not have been caught: what was replicated there was a construction, not a step in a proof.
+
+**Agreement worth noticing.** Three studies, by different routes, ended at the same gap: to ask, while a construction is being written, who else is proving that an object of this kind exists.
+
+## CL5 · Fragments
+
+- “Organization” in the section 4.4 chain is a bare map. The theorem would read the same if it were called *anything kept*.
+- An organization can have any number of wholes and no one in them. Vacancy is free. A name is not.
+- `low` was the example everyone cited, and it was a one-line corollary. The accumulation theorem beneath it already had a name and four users. The hidden thing was neither. It was their composite with a State.
+- Critic 1’s counterexample to “overlap needs two parents” is three blobs with links and no containment at all. The flattest organization was the one nobody drew.
+- `acceptance_not_removal` is an *obstruction by direction*: removal goes one way, and so no removal model can express gaining.
+- The machinery investigator’s phrase for the last-write inductions: the same theorem proved five times because each file has its own word for running a list of operations.
+- `maskOverlayFutures`, and a comb deficiency of 2n + 1 against 2n, were reported in arm 1’s return and not followed up.
+- Six sampled files prove for themselves that things equal under every context are those equal on one probe (arm 1). A second candidate for a shared parent, unexamined.
+- Will’s phrase, “where mathematics is discovered, belongs, and participates”, named three different relations that the corpus’s directories merge. The replication study’s placement test makes *belongs* computable. *Discovered* is in the dates. *Participates* is the reverse dependency. Nobody has yet displayed the three side by side for one theorem.
+
+## CL6 · Known to have existed, not recovered
+
+- The working transcripts of the seventeen investigators. Their files and final messages survive; their reasoning and abandoned attempts do not, except where a scratch file remains.
+- Most final messages verbatim. The genealogy investigator’s was the one message whose content existed nowhere else, and it is now in the Hypothesis notebook as CM3.
+- Results of the judge’s refused searches.
+- The Git objects behind CL3, if the republished repository dropped them.
+- The full text of the replication assessment. It is in its own conversation; only the digest above is kept here.
+- The exact text of the messages in which the investigators answered one another. The questions are kept in CT8; the answers are absorbed in their revised reports.
+
+## CL7 · Material deliberately left out
+
+- Access keys for research workspaces, wherever they appeared in commands.
+- Raw mining logs, compiled objects and the unranked `raw`, `named` and `match` data, which the scripts regenerate.
+- No protected evaluation case was opened during this work, so none is here.

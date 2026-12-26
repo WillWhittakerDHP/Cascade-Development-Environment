@@ -30182,3 +30182,2172 @@ Could one construct the mathematics of a test from the mathematics of an allowab
 The request behind these questions is to let the mathematics encountered in one development prepare the next, and then bring that later development back to simplify or correct its predecessor.
 
 
+
+
+---
+
+# Contribution · The commission on constitution, composition and organization
+
+**Source.** One Claude conversation, 25 December 2026, 05:06 to about 08:50 Eastern, titled “Cascade mathematical investigation commission”. It answered Will’s twelve-section commission on the mathematical constitution, composition, development and organization of Cascade. Appended 26 December 2026.
+**Revision.** Corpus read and compiled at `cf2728b3548a132bab70da8b049ad354642680a2` of the repository as it then stood. The Laboratory’s index was at `f0d00339`; no Lean file differs between the two. Main moved to `1aa5d964` during the work. The present repository was republished later, so those identifiers may not resolve in it.
+**People.** Seventeen Claude investigators (Opus for investigations 1 and 4, genealogy, the proof-interior instrument, both critics and the judge; Sonnet for the rest) and one lead.
+**Relation to what is already here.** The evidence archive of this same investigation is embedded above under names beginning `C/`. What was missing is added now: Will’s commission in his own words, the consolidated assessment, the genealogy investigator’s report (which the archive’s own index says was returned as a message and not filed), the disposition of questions that earlier entries still list as owed, contradictions with the two investigations that ran beside it, and ideas noticed and not pursued.
+
+**Labels.** *Corpus*: in the maintained Lean at the revision named. *Lean*: proved in a disposable file, re-elaborated by the lead, no `sorry`, only `propext`, `Classical.choice`, `Quot.sound`. *Paper*: argued only. *Finite*: computed on small cases. *Proposed*, *Speculation*, *Open*, *Refuted*, *Missing* mean what they say.
+
+**What this conversation does not contain.** Its only philosophical text from Will is the commission itself and the later request for this collection. The early speculative exchanges took place in other conversations. They are not reconstructed here.
+
+## CM1 · Correction to G11: the six investigations are no longer owed
+
+Entry G11 above, “Logical compression and the six investigations still owed”, and several G-entries that say *awaiting checks* record an earlier moment. All six were carried out. This is the disposition of each, against G11’s own test of progress.
+
+| G11 item | Disposition | Where | What G11’s wording should now yield to |
+|---|---|---|---|
+| 1. Minimum organization | Done, Lean, with all empty cases and restricted laws | `C/I1/I1.lean` `main`, `orgRep_count`, `orgRep_iff`; `Joint.lean`; `Prior.lean` | The minimum is a fact about relations. Organization changes the *cost*, which depends on which readings may be designated |
+| 2. Records to triangle to organization | Done, Lean | `C/I1/Joint.lean` `records_triangle`, `records_issue_org`, `most_wholes`; `C/I2/I2.lean` `compat_range`, `org_three_necessary` | Three *readings* always; three *wholes* only if components are not designated, or under `disjointStar` |
+| 3. Placement and existence | Done, Lean | `C/I3/I3.lean`, `After.lean`; `C/C1/Fit.lean` `fitting_free_iff` | The restricted-family failure is about *named* bearers, not about having few blobs |
+| 4. Conditional assertion | Done, Lean for the characterizations | `C/I4/Main.lean` `fut_along_iff`, `fut_noRetract_iff`, `fut_all_iff`; `Response.lean` | An adequate updatable record exists for each operation class, and mixed classes need more than the join |
+| 5. Exposure and histories | Done, Lean; not yet composed with the independent `Stress.lean` | `C/I5/PeakExposure.lean`; `C/C2/Compose.lean` | `low` is shallow. The composition with State (`Fut`) is the substantial part. The n-state incomparable example has no organization yet |
+| 6. Reset and last write | Done, Lean, rebuilt with consumers | `C/I6/` | The factorization is exact and saves nothing. The saving was in a neighbouring file |
+
+Still genuinely open from G11: composing item 5 with the independently built Stress development (`M/chain/Stress.lean`), and inspecting Settling’s and Input’s “13 remaining same-named theorems”.
+
+## CM2 · Will’s commission, in his words
+
+Kept entire because its section 3 is the fullest statement of the intended genealogy, its section 4 is the record of what the preliminary investigators had seen, and its section 12 says what he values. Later entries and all seventeen investigators worked from it.
+
+~~~~text
+I would like to commission a substantial investigation into the mathematical constitution, composition, development and organization of Cascade.
+
+This is an investigation only. NO IMPLEMENTATION YET.
+
+Please read this entire commission before dispatching investigators. There are six mathematical investigations that I want undertaken in parallel, alongside a broader investigation of the architecture of mathematical discovery. I want the investigators to work independently initially, then exchange their findings, challenge one another’s conclusions, and revise their assessments accordingly.
+
+Please use the lowest responsible model and reasoning effort for each assignment, reserving the more capable investigators for genuinely difficult mathematical and architectural questions. Use subagents extensively where independent investigation is valuable.
+
+Do not interrupt ongoing commissions or interfere with existing workspaces. Do not change the maintained corpus, introduce production machinery, merge anything, deploy anything, run GitHub Actions, or establish new administrative requirements. Disposable experiments, temporary analyses, and isolated Lean experiments are encouraged where they would materially improve the investigation. Do not publish or integrate their results into the maintained corpus.
+
+I want evidence, mathematical experiments, counterexamples, and a serious assessment of what is possible before we decide what to implement.
+
+# 1. The overarching mathematical ambition
+
+I want to begin by clarifying something fundamental about what I have been trying to accomplish with Cascade.
+
+My original ambition was something like this.
+
+We would develop mathematics about Inquiry.
+
+We would develop mathematics about Organization.
+
+We would supply the mathematics of Organization to the mathematics of Inquiry, or vice versa, and obtain mathematics about Inquiry over Organization.
+
+We would then develop mathematics about State and obtain mathematics about Inquiry over Organizational States.
+
+We would introduce Stress and obtain mathematics about Inquiry over Organizational States under Stress.
+
+We would continue composing the mathematics until increasingly sophisticated subjects became mathematically available.
+
+A very preliminary representation was:
+
+Inquiry + Organization
+    → Inquiry over Organization
+
+Inquiry over Organization + State
+    → Inquiry over Organizational States
+
+Inquiry over Organizational States + Stress
+    → Inquiry over Organizational States under Stress
+
+And so forth.
+
+I am interested in whether this sort of discovery of mathematical composition can be made mechanical, or at least substantially more systematic, through the architecture and investigative machinery of Cascade.
+
+However, further investigation has considerably expanded this ambition.
+
+The original conception is too sequential. It is also insufficiently attentive to the mathematical constitution of the subjects themselves.
+
+For example, an investigator developing Inquiry may already be developing mathematics concerning histories, transitions, persistence, recovery and distinguishability. Some of that mathematics belongs to, prepares, or participates in the development of State, even if State has not yet been independently investigated.
+
+Similarly, an investigator developing Organization may already be developing mathematics concerning capability, exposure, demand and stress.
+
+An investigator developing Inquiry may prove something that supplies an important result to the mathematics of State.
+
+And Inquiry itself requires decomposition. Observation, Attribution and Conditional Assertion are among the things I believe must be constructed to arrive at Inquiry. Inquiry and Existence must compose in our investigation of Organization. Organization must itself be decomposed into independently meaningful mathematical ingredients.
+
+I want us to investigate the possibility that mathematical subjects are recursively constituted through other mathematical developments, and that those developments can be discovered, separated, generalized, composed and returned to the subjects through which they were originally encountered.
+
+The mathematical subjects may participate in one another in several directions, even though the finished Lean dependency graph must remain acyclic.
+
+I am interested in the mathematical genealogy of the subjects.
+
+I am also interested in the extent to which our existing corpus has already realized this ambition without our having recognized it.
+
+# 2. Three overarching ambitions
+
+I would like this investigation to address all three of the following ambitions together.
+
+## A. Reconstruct the intended mathematical genealogy
+
+We need to investigate whether it would be productive to supply investigators with an explicit, provisional account of our intended mathematical landscape.
+
+This would capture the subjects we intend to develop, their anticipated ingredients, the ways in which they might compose, and developments that may already be appearing inside subjects being investigated.
+
+An investigator working on Inquiry should have some reason to recognize that a result concerning histories may be independently valuable to State, or that a result concerning the changing support of assertions may be independently valuable to Attribution, Existence or History.
+
+An investigator working on experimental strategies should have some reason to recognize an independently meaningful mathematical result concerning Stress concealed inside a proof about Inquiry.
+
+I do not want the intended genealogy treated as mathematical authority.
+
+It expresses my research ambitions and supplies directions of investigation. It must be subject to mathematical correction, including discoveries that an anticipated subject is unnecessary, that several subjects share a more general construction, that a proposed dependency is backwards, that different senses of one word require independent treatment, or that a proposed composition is impossible.
+
+Investigate what form such a genealogy should take, what information it should contain, who or what should maintain it, how investigators should encounter it, and how it could remain useful without becoming another administrative burden or an independently maintained prose duplicate of the mathematics.
+
+I want to preserve the Lean-only policy for maintained mathematics.
+
+## B. Recover the actual mathematical genealogy
+
+I want to investigate machinery capable of discovering the mathematical landscape that actually exists in Lean.
+
+This extends beyond imports, declaration references and equivalence between statements.
+
+I want to know:
+
+- What mathematics a development contains.
+- What mathematics it presupposes.
+- What independently meaningful constructions it contains.
+- What mathematical assumptions are essential to its statements.
+- What mathematical assumptions its proofs actually use.
+- What assumptions could be removed or weakened.
+- What mathematical results are concealed inside proof bodies.
+- What it independently reconstructs.
+- What generalizations and specializations are available.
+- What alternative representations are available.
+- What it supplies to apparently unrelated subjects.
+- What mathematics it anticipates.
+- What other mathematics it could compose with.
+- What intermediate constructions would make those compositions possible.
+- What obstructions prevent plausible compositions.
+- What new consequences would follow from successful composition.
+
+I am particularly interested in proof-internal reuse and the elimination of logical replication.
+
+Your earlier finding that an independently developed 619-line VisitedRecords construction could apparently be replaced with a 66-line corollary of shared realization mathematics is an excellent example of what I value.
+
+A smaller proof that exposes its real mathematical dependencies is JUST AS VALUABLE to me as the elimination of a redundant declaration.
+
+We may have two declarations with different statements, representations, domains and applications, where the proof of one independently reconstructs mathematics already established in the other.
+
+Ordinary statement equivalence will not catch this.
+
+I want the investigation to incorporate everything you have learned through B075, the periodicity investigation, the composition investigation, the proof-internal reuse investigation, the proposed discovery tools, the existing Lean search and comparison infrastructure, and any subsequent findings.
+
+Please examine the actual current state of those investigations and reconcile them with this commission. Do not assume that an earlier recommendation remains correct simply because we previously entertained it.
+
+In particular, assess the actual capabilities and limitations of Loogle, existing statement and shape searches, proof dependency analysis, proof-term inspection, generalization, matching under specialization, intermediate representations, and any machinery you have proposed.
+
+## C. Produce mathematics through comparison of the two genealogies
+
+I want the difference between our intended mathematical genealogy and our established mathematical genealogy to generate productive investigations.
+
+For example:
+
+- We intend to develop History independently, but much of its mathematics is concealed inside Inquiry.
+- We intend to compose Inquiry and Organization, and the relevant ingredients already exist without the composition having been attempted.
+- Several subjects independently implement the same underlying construction.
+- A proposed ingredient turns out to be unnecessary.
+- A proof contains a general mathematical result with applications elsewhere.
+- A theorem about one subject is unexpectedly obtainable from a development about another.
+- A proposed order of composition fails, while another succeeds.
+- Two orders of composition produce inequivalent constructions.
+- An apparent obstruction identifies an assumption that merits its own investigation.
+
+I want to judge the eventual machinery by the mathematics it makes available.
+
+A more impressive graph, a more powerful search engine, or a more comprehensive inventory would be valuable insofar as it improves mathematical development.
+
+The desired outcomes include genuinely new mathematics, shorter proofs, exposed dependencies, fewer independently reconstructed arguments, stronger general results, successful compositions, and precisely established limits.
+
+# 3. The provisional intended genealogy
+
+Please treat the following as a substantial expression of my current mathematical intentions.
+
+I want you to challenge it, refine it, expand it, identify what is missing, and investigate how much of it is already present.
+
+Do not assume that every proposed relationship is necessary, that every item merits an independent development, or that the proposed ordering is correct.
+
+## 3.1. Earlier mathematical ingredients
+
+Some of the earliest ingredients we may need to consider include:
+
+- Distinction
+- Identity
+- Difference
+- Equality
+- Possibility
+- Alternatives
+- Relations
+- Conditions
+- Dependence
+- Satisfaction
+- Compatibility
+- Realization
+- Existence
+- Reference
+- Designation
+- Predication
+- Attribution
+- Assertion
+- Conditional assertion
+- Observation
+- Information
+- Representation
+
+I do not know where decomposition should legitimately stop.
+
+I have no interest in recursively redescribing the whole of Lean or Mathlib simply to supply an artificial bottom to this genealogy.
+
+Investigate the appropriate level of independently meaningful mathematical development for Cascade.
+
+## 3.2. Inquiry
+
+Inquiry itself must be investigated as a constructed mathematical subject.
+
+Among its proposed ingredients and participating developments are:
+
+- Observation
+- Reference
+- Attribution
+- Assertion
+- Conditional assertion
+- Presupposition
+- Qualification
+- Alternatives
+- Questions
+- Acceptable responses
+- Answers
+- Evidence
+- Admission
+- Support
+- Withdrawal
+- Correction
+- Resolution
+- Revision
+- Experimental strategy
+- Termination
+- Sufficiency
+- Determination
+- Information retained for future investigations
+
+Please determine which of these can be independently developed, which are necessary for which constructions of Inquiry, which are specializations, and which have been conflated.
+
+I am especially interested in the differences between observing something, attributing something, asserting something, asserting something conditionally, hypothetically considering a condition, accepting a condition, and withdrawing support for an assertion.
+
+## 3.3. Existence
+
+Inquiry and Existence must compose in the genealogy I am contemplating.
+
+Please distinguish the use of the existential quantifier in Lean from the independent mathematics concerning:
+
+- Existence of a candidate
+- Presence and absence
+- Designation of an absent candidate
+- Realization of constraints
+- Joint realization
+- Compatibility
+- Witnesses
+- Identification
+- Nonexistence
+- Impossibility
+- Multiplicity
+- Uniqueness
+- Structural realization
+- Establishment of existence through inquiry
+
+A question concerning the existence of something must be capable of being posed without silently assuming its existence.
+
+The difference between having at most one answer and having exactly one answer is particularly important.
+
+The difference between the existence of compatible interpretations and the existence of a particular bearer is also important.
+
+## 3.4. Organization
+
+Organization must itself be decomposed.
+
+Possible ingredients include:
+
+- Existing things
+- Plurality
+- Identification
+- Collection
+- Membership
+- Incidence
+- Parts and wholes
+- Constituency
+- Containment
+- Components
+- Arrangement
+- Adjacency
+- Relations
+- Links
+- Routes
+- Position
+- Role
+- Occupancy
+- Replacement
+- Dependency
+- Constraints on simultaneous arrangement
+- Structural descriptions
+- Organizational perspectives
+- Organizational identification
+- Recovery of organization from readings
+
+Please investigate the relationships between them.
+
+Does membership constitute parthood? Does parthood require membership? Can positions exist unoccupied? Can an organization be identified without identifying its constituents? What distinguishes an arrangement from an organization? Which organizational structures can be derived from inquiry, and which can be constructed independently?
+
+I particularly want you to investigate my proposal that Inquiry and Existence compose before we arrive at Organization.
+
+I recognize the distinction between an independently definable organization, establishing the existence of an organization, constructing an organizational representation of inquiry, and identifying the organization that actually underlies available observations.
+
+I want those distinctions investigated seriously rather than used to dismiss the proposed genealogy prematurely.
+
+## 3.5. State and History
+
+State must also be decomposed.
+
+Consider:
+
+- The condition of an existing thing
+- Possible configurations
+- Determination of a condition
+- Representation of that condition
+- Observation of that condition
+- Attribution of that condition
+- Assertion that the thing is in that condition
+- Identity through change
+- Changes and transitions
+- The state of an inquiry concerning that condition
+- Information retained from a history to determine subsequent behavior
+- State constructed relative to a class of future operations and questions
+
+History may be developed through State, but some history constructions require only ordered events, conditions, projections or relations.
+
+Conversely, History may supply the construction of State.
+
+Please investigate this bidirectionality.
+
+## 3.6. Stress and subsequent developments
+
+Possible ingredients include:
+
+- Capability
+- Demand
+- Quantity
+- Comparison
+- Constraint
+- Adequacy
+- Exposure
+- Duration
+- Accumulation
+- Stress
+- Response
+- Changed state
+- Persistent effects
+- Deterioration
+- Restoration
+- Recovery
+- Failure
+- Investigation of original conditions after intervention
+
+We already appear to possess mathematics concerning ordered demands, effective links, destructive interventions, retained effects, and experimental strategies under permanent losses.
+
+Please investigate how much of this anticipated landscape has already begun.
+
+## 3.7. The wider landscape
+
+The developments above are intended as an initial genealogy.
+
+They are not an exhaustive account of Cascade.
+
+Please attend also to Form, Assembly, Language, Answer, Reference, Agreement, Support, Withdrawal, Supply, Duty, Dynamics, Reorganization, Observation, Deterioration and other actual mathematical populations.
+
+I would like investigators to discover where these participate without forcing them into a predetermined hierarchy.
+
+# 4. Evidence from our independent preliminary investigations
+
+Our own investigators examined the adopted source and CascadeMemory revision cf2728b3548a132bab70da8b049ad354642680a2.
+
+Please establish the actual current revision and identify relevant subsequent changes. Treat these findings as leads to verify from source, not as established conclusions you are obliged to accept.
+
+At that revision, we identified:
+
+- 2,317 Lean files in CascadeMemory, of which three were consolidation utilities.
+- 2,314 mathematical Lean files.
+- 164 files under Histories.
+- 2,150 mathematical files outside Histories.
+- 26 outside files directly importing Histories.
+- 146 outside files with a direct or transitive local import path to Histories.
+- Another 152 outside files mentioning history, histories or historical without such a path.
+- 649 cross-subject import statements across the original file survey.
+- 293 distinct directed subject relationships.
+- 58 subject pairs with imports in both directions.
+
+These are discovery statistics, not measurements of mathematical dependence or exhaustive recall.
+
+The Histories population consisted of:
+
+- Time: 64
+- JointReturns: 33
+- Edits: 22
+- Records: 22
+- RunGrouping: 13
+- Equivalence: 10
+
+Several especially important developments were missed by BOTH historical vocabulary and transitive import searches.
+
+Following runOps found 48 outside files missed by those searches. Following Fut found 49. Those counts overlap and require mathematical interpretation.
+
+We also found irrelevant historical vocabulary in static mathematics.
+
+This suggests that neither vocabulary nor dependency traversal is adequate by itself.
+
+## 4.1. History and its participation
+
+Please examine at least the following existing constructions and relationships where useful.
+
+ChoiceSystem/Viability/FiniteHistories.lean
+
+- IsHistory
+- mem_iter_iff_isHistory
+
+Inquiry/Horizons/LabelHistories.lean
+
+- label_history_iff
+- same_label_histories
+- same_horizons
+
+Two systems can have identical observable finite label histories while differing in indefinite viability.
+
+Histories/RunGrouping/Runs.lean
+
+- Runs as order-connected components of the set of times at which a condition holds.
+
+Histories/Time/InstantRestarts.lean
+
+- instant_restart
+- Equal duration can coexist with different numbers of uninterrupted runs.
+
+Histories/Time/QuestionScopes.lean
+
+- Before, after, some time, every time and loss are distinct questions.
+- Even endpoint information and a log may leave duration open.
+
+Histories/JointReturns/CommonHistory.lean
+
+- Three records [1,2], [2,0], [0,1] can be pairwise compatible while globally impossible.
+
+Histories/JointReturns/DeterministicRuns.lean
+
+- exists_jointReturns_iff_blocks uses the independent joint_return_iff_blocks result.
+
+Histories/JointReturns/TimedJointHistories.lean
+
+- Compatible endpoints can coexist with incompatible trajectories between them.
+
+Histories/Equivalence/SamePresent.lean
+
+- transport_iff_keySim
+- rightSat_iff_keySim
+- ThreeStates.not_keySim
+- Preserving continuation words can fail to preserve their ending keys.
+
+Histories/Time/TimedWords.lean
+
+- A real composition between timed histories and key simulation.
+- Date preservation and formation hypotheses matter.
+
+Histories/Edits/EditTargets.lean
+
+- Two histories can leave identical states and identical future state evolution while disagreeing about a recorded reply.
+
+Histories/Edits/ReadEntries.lean
+
+- existsUnique_consistent_iff is essentially a mathematical development concerning well-founded dependencies, encountered through historical correction.
+
+Histories/Records/ClockDecoders.lean
+
+- decoder_iff_answersAt permits impossible records with empty answer sets.
+- Existence and uniqueness must be kept distinct.
+
+Histories/Records/JointStep.lean
+
+- exact_on_full_but_not_constant demonstrates how restrictions on admitted families can defeat a naive necessity claim.
+
+Histories/Equivalence/WitnessesAtCut.lean
+
+- middleExchange_copies_iff shows that a least amount of information need not correspond to a least subset of available fields.
+
+Histories/Edits/SeparateEdits.lean
+
+- Withdrawal and correction can commute while separate investigation of each operation fails to preserve their mixed consequences.
+
+## 4.2. History constructing State
+
+Observation/Filtering/TemporalCoupling.lean
+
+- budget_iff_adjacent
+- same_continuations_iff
+
+A global constraint on an expenditure history can be represented by adjacent conditions using remaining budget as state.
+
+With appropriate available future expenditures and at least one future slot, two admissible pasts have identical continuations exactly when they have spent the same amount.
+
+If available future expenditures are restricted sufficiently, that necessity can disappear.
+
+Observation/Retention/DeclaredQuestions.lean
+
+- view_coarsest
+- futMap_eq_iff
+- futMap_eq_view
+- futMap_descends
+- refines_futMap
+- fut_union_iff
+
+These results appear to supply a more general mathematical account of constructing adequate self-updating state relative to future operations and questions.
+
+Observation/Retention/ConsumerRelativeState.lean
+
+- A canonical retained question can be parity rather than either coordinate.
+- Changing available operations can change which information must be preserved.
+
+Observation/Retention/DemandsAndLoads.lean
+
+- The retained information adequate under changes of demand differs from that adequate under changes of load.
+- Combining changes can require identification of the entire supply.
+
+State/Observation/ForgettingWords.lean
+
+- exists_forgetting_class_iff obtains a bound of |S|⁴ by supplying trivial immediate readings to an existing Inquiry model and invoking Model.exists_lasting_partIssue_length_le.
+
+This last example is a particularly important demonstration that Inquiry can supply quantitative mathematics to State.
+
+## 4.3. Histories of inquiries concerning histories
+
+Inquiry/Revision/Acts.lean
+
+- asOf_prefix is generic mathematics of an operation log and an observation.
+- present_forgets_past_answer distinguishes physical history, an inquiry state consisting of constraints on physical histories, and a history of changes to that inquiry state.
+
+Inquiry/Revision/Bitemporal.lean
+
+- changed_vs_wrong distinguishes physical change from correction of earlier evidence.
+- The time a condition holds and the stage at which a claim concerning it is admitted are independent coordinates.
+- The last listed entry and latest admitted entry must not silently be identified.
+
+Histories/Edits/EvaluationData.lean
+
+- readings_independent realizes all eight combinations of judgments about a fixed reply under varying evaluation data.
+- Distinguish the data available then for then, now for now, and now for then.
+- Investigate the dependence on the freedom to vary evaluation data.
+
+## 4.4. A verified historical composition through organization
+
+We identified this actual chain of proof dependencies:
+
+Histories/Records/Retention.reading_congr_iff
+
+→ Inquiry/ChangeVersusRevision/PresentSufficiency.present_sufficient_on_grounds_iff'
+
+→ Inquiry/ChangeVersusRevision/ConservedOrganization.present_sufficient_iff_not_freeOf
+
+combined with
+
+State/Present/Routes.routes_freeOf_iff
+
+→ Inquiry/ChangeVersusRevision/ConservedOrganization.past_route_sufficient_iff
+
+This appears to establish a real example of Inquiry over Organizational States with historical information.
+
+The law admits arbitrary mode changes that preserve the installed organization. The result concerns two dates and arbitrary link relations.
+
+Please preserve that qualification.
+
+Potential further compositions include:
+
+- present_sufficient_iff_not_freeOf with State/Present/OrganizationModes.reach_freeOf_iff, deriving the corresponding result for bearer-to-whole reachability.
+- The same general criterion with reach_freeOf_unknown_iff, asking about bounded reachability over unknown organizations constrained by readings.
+
+The second appears to characterize sufficiency through conflict of the readings augmented with positive reachability and negative constituency.
+
+Both proposed compositions require scrutiny of the transition law. Identity dynamics already indicate that the proposed necessity cannot simply be generalized to every conserving law.
+
+## 4.5. Inquiry, Observation, Attribution and Conditional Assertion
+
+The adopted Inquiry sources distinguish several constructions.
+
+Inquiry.Basic distinguishes hypothetical conditioning from actual accepted updates.
+
+Inquiry.Resolution distinguishes question maps, applicability, issues, partitions and mention-some resolution.
+
+Inquiry.Issue represents a finite list of formula alternatives, distinct from Inquiry.Resolution.Issue.
+
+Inquiry.Resolution.qualification_not_filter demonstrates that qualifying a question and filtering situations are different operations with different effects on unrelated questions.
+
+Inquiry/Schema/Resolves.lean
+
+- Rel.allResolve_iff_selections
+- Relations can admit several readings or none.
+- Silent situations require separate treatment.
+
+Inquiry/Attribution/InterventionEquivalence.lean
+
+- Two different barrier orders produce identical stopping outcomes under every setting yet can disagree about which barrier actually arrested the cart.
+- no_profile_attribution
+
+Organization/Occupancy/Attribution.lean
+
+- Dated attribution to an occupant differs from attribution to the position, particularly after replacement.
+
+Reference/Designation/AttributionPreservation.lean
+
+- Different absent designated candidates can collapse to identical native worlds.
+- Two inquiries with the same family, same contents and same count of sources can differ after withdrawal of a particular source.
+- Base plus source support per content suffices in the relevant construction.
+
+Reference/Kinds/PresupposedClaims.lean
+
+- strict_entails_part
+- stateQ_inapplicable_iff
+- withdraw_presupposed
+- no_withdraw_on_expansion
+- presence_reproduces
+- one_whole_reports
+- state_two_withdrawals
+
+The last three are particularly interesting.
+
+presence_reproduces appears to reproduce the withdrawal determination profile through a presence representation, but the new question embeds the original mathematics and assumes joint satisfiability.
+
+one_whole_reports supplies a triangle of possible links in advance and produces a determination profile in which any one withdrawal preserves settlement but two distinct withdrawals leave the answer open.
+
+state_two_withdrawals appears to rule out that profile for determination of a single part’s state in the specified two-part claim language.
+
+Please distinguish genuine construction, representation, expressivity and disguised restatement.
+
+## 4.6. Existence, designation and realization
+
+Reference/Kinds/Existence.lean
+
+- bool_field_cases
+- refExists_eq_denotes
+- inner_forgets_absent_designation
+- collapse_loses_fields
+- positive_neutral_agree
+- positive_answers_absent
+
+Reference/Presentations/DependentCarrier.lean
+
+- nullEncode_injective
+- mem_range_nullEncode_iff
+- supply_accept_noncommute
+- four_absences
+
+The last distinguishes missing interpretation, inapplicability, inconsistency and remaining uncertainty.
+
+Reference/Kinds/ReadingFrames.lean and RoleAdmission.lean
+
+- An intended condition, an installed condition, an observed condition and acceptance of a report have different mathematical roles.
+- Requiring success within the definition of admission can make evidence of failure inconsistent.
+
+Reference/Kinds/BearerFreeConditions.lean
+
+- Conditions can be represented using otherwise untested existence flags without changing admissibility or answers under the specified assumptions.
+- A representation of that kind does not settle what a condition fundamentally requires.
+
+Reference/Placement/EffectivePlacement.lean
+
+Reference/Placement/ErasedPlacement.lean
+
+Reference/Placement/ConservativeClause.lean
+
+Please investigate the distinction between candidate existence, structural placement, effective placement, and requiring placed members to exist.
+
+conservative_iff appears particularly interesting because the necessity direction constructs a probe to derive finite supplier matching from preservation of all relevant answers.
+
+## 4.7. Organization and its independent ingredients
+
+Organization/Incidence/LeastWholes.lean
+
+- Least wholes through closure and extensionality.
+- Pairwise uniqueness conditions need not give uniqueness of the least whole for a singleton.
+
+Organization/Containment/NestedMembership.lean
+
+- A pair law combined with inherited membership can force a parent and child to coincide where the child has two distinct members.
+
+Organization/Views/Recovery.lean
+
+- separates_iff_recovers
+- Distinguishing individual situations is insufficient for recovering all attributions.
+
+Organization/Supplier/Realization.lean
+
+- Organizational
+- exists_org_agree
+- exists_org_eq
+
+The five supplier laws connect bounded reachability at zero with constituency, monotonicity of bounded reachability, membership with constituency, component structure, and restrictions on overlap.
+
+Please examine their exact scope. The printed Org.wellFormed and stronger disjointness conditions do not express identical things.
+
+Organization/Supplier/Readings.lean
+
+- exists_fits_iff_not_conflict
+- The three structural conflicts give a realization criterion for finite readings.
+
+Organization/Supplier/UnknownOrganization.lean
+
+- semanticAnswerOver_organizations
+- semanticAnswerOver_organizations_of_injOn
+- possibleAnsOver_tables
+
+These establish an especially interesting route from a question through the finite structural constraints it actually reads, to a witnessing organization and preservation of the answer.
+
+Investigate whether this is a particular example of a more general construction.
+
+Organization/Supplier/RefusedOrganizations.lean
+
+- Distinguish semantic answers obtained from supplied relations from acceptance by a structural validator.
+
+Reference/Presentations/OrganizationExperiments.lean
+
+- A map matching experiments can prevent identification of an organization under every adaptive plan.
+
+## 4.8. Stress, historical dependence and investigative strategies
+
+Organization/Supplier/Modes.lean
+
+- amount_modes_iff characterizes nested demand modes through edge thresholds.
+- This is a restricted mathematics of stress in which the demand determines the mode.
+
+State/Present/PooledRoutes.lean
+
+- one_stage_tfae connects pooling with directedness under monotonicity.
+
+Potential composition: a nonempty collection of natural-number demands with nested effective edges has pooled edges equal to those at the least observed demand. Threshold representation is stronger than needed.
+
+Contrast State/Present/Stages, where pooling links across different dates can fabricate a route present at no one date.
+
+State/Present/OrganizationModes.lean
+
+- same_readings_different_joint shows that arbitrarily rich single-bearer readings across nested modes may fail to settle simultaneous load capability.
+
+Organization/Occupancy/LosingLinks.lean
+
+- finite_runs
+- lasting_fixed_iff
+- final_losing
+- read_losing
+- exists_greatest_of_comparable
+- original_fixed_iff
+
+These already establish substantial mathematics concerning Inquiry over Organizational States under destructive stress.
+
+An internal proof named low inside exists_greatest_of_comparable appears to establish an independently meaningful result concerning peak exposure.
+
+An internal construction named tab inside finite_runs appears to establish that an appropriate table of possible readings updates by set insertion.
+
+Please examine the chain:
+
+lasting_fixed_iff
+→ Model.settlesPresent_tfae_of_finite_records
+→ exists_settlesPresent_of_finite_records
+→ exists_list_of_never_lost
+
+The final result appears to concern a much more general combinatorial operation of accumulating gains without losing previous gains.
+
+Also examine the distinction between the following constructions:
+
+- Modes.fitting, which requires the highest state’s effective edge list to agree with the original organization’s edges.
+- LosingLinks.family, which requires monotonicity but does not impose the same equality.
+
+Permanent damage can preserve the underlying organization while changing its highest-state effective edges. Replacing the original organization with one constructed from surviving links may preserve present readings while losing the historical baseline.
+
+That potential incompatibility was discovered by the skeptical investigator and should be tested rather than silently repaired.
+
+# 5. Six parallel mathematical investigations
+
+Please dispatch six genuinely independent primary investigations addressing the following examples.
+
+Where useful, give the investigators overlapping responsibilities and independent critics. They should initially inspect the mathematics without coordinating their preferred conclusions. Once they have preliminary results, require them to exchange findings, challenge one another directly, and respond to objections.
+
+Each investigation should attempt to establish whether the proposed result is already present, genuinely new, immediate, false, more general than anticipated, or dependent on missing hypotheses.
+
+Where appropriate, test the proposed construction in disposable Lean experiments. Do not modify the maintained mathematics.
+
+## Investigation 1. The minimum designated organizational representation of a finite inquiry
+
+This is the most exciting prospective composition from our preliminary investigation.
+
+Let W be a finite collection of situations.
+
+Let I be a downward-closed collection of resolving information states, represented as a subset of Set W.
+
+We propose that there exists a well-formed Cascade organization with designated wholes and designated bearers representing the situations such that:
+
+Γ resolves I if and only if there exists a designated whole containing every bearer corresponding to a member of Γ.
+
+Moreover, the minimum number of designated wholes required is exactly the number of inclusion-maximal resolving families of I.
+
+Relevant existing mathematics:
+
+Inquiry/Issues/MentionSome.lean
+
+- mem_mentionSome_iff_up_nonempty
+- exists_mentionSome_iff_down
+- mentionSome_eq_downClosure_fib
+
+Settling/Obstructions/CertificateSize.lean
+
+- maximal_mem_mentionSome_iff
+- encard_maximal_mentionSome_le
+
+Family/UpperSets/ObstructionDuality.lean
+
+- obstruction_certificates
+
+Organization/Supplier/Readings.lean
+
+- exists_fits_iff_not_conflict
+
+Organization/Supplier/Realization.lean
+
+- exists_org_agree
+
+The proposed construction is:
+
+1. Take the inclusion-maximal resolving families of I.
+2. Assign each a distinct designated whole.
+3. Assign each situation a distinct bearer.
+4. Specify the complete positive and negative membership table.
+5. Establish that the table avoids the three structural conflicts.
+6. Invoke organizational realization.
+7. Prove preservation and reflection of resolution.
+8. Establish the sharp lower bound by showing that every maximal resolving family must be represented exactly by the membership fibre of a designated whole.
+
+Our independent disposable combinatorial enumeration examined all distinct abstract membership-table representations without duplicate rows for zero through four situations:
+
+0 situations: 2 representations, 2 downward-closed families.
+1 situation: 4 representations, 3 families.
+2 situations: 16 representations, 6 families.
+3 situations: 256 representations, 20 families.
+4 situations: 65,536 representations, 168 families.
+
+65,814 representations and 199 downward-closed families in total, with no failure of the proposed minimum.
+
+That experiment did not test Lean elaboration or the full organizational construction.
+
+Please challenge every part of this result.
+
+In particular:
+
+- Distinguish arbitrary Issue W from IsIssue, which also requires coverage and the empty state.
+- Test the empty issue, the issue containing only the empty information state, empty W, and empty designated collections.
+- Distinguish the minimum number of designated wholes from the minimum number of total structural blobs.
+- Distinguish preservation of resolution behavior from preservation of the original identities, meanings and multiplicities of responses.
+- Determine whether the minimal designated incidence representation is unique up to the appropriate equivalence.
+- Investigate whether an infinite version exists and identify the exact failure of maximal-family coverage without finiteness.
+- Investigate whether the same result survives restrictions on the organization, including other laws of membership, parthood, containment or disjointness.
+- Determine whether this is a mathematically substantive construction of organization from inquiry or primarily an encoding of a set system.
+- Determine what additional mathematics would be required to recover organizational structure beyond incidence.
+- Identify the strongest formulation actually supported by existing results.
+
+Do not inflate the novelty of a direct corollary. An immediate composition is itself valuable evidence for the discovery architecture.
+
+## Investigation 2. Historical record compatibility → Inquiry → Organization
+
+Examine the full composition from the three historical records:
+
+[1,2]
+[2,0]
+[0,1]
+
+through Histories/JointReturns/CommonHistory.lean and Histories/JointReturns/Examples/RecordTriangle.lean.
+
+The existing mentionSome_eq_Tri establishes equality of the relevant issue with the triangle issue in Inquiry.
+
+Investigate the subsequent composition with Investigation 1.
+
+The predicted result is that the compatibility behavior of those records has a minimal designated organizational representation with three wholes, corresponding to the three maximal compatible pairs.
+
+Please independently establish:
+
+- The precise object being represented.
+- Whether the existing equality concerns feasible observer subsets, common words, individual witnesses, or something else.
+- Whether the three designated wholes suffice and are necessary.
+- What would additionally be required to preserve the contents and order of actual historical records.
+- Whether the representation permits recovery of witnessing histories.
+- Whether compatibility, realization, resolution and organization are being distinguished adequately.
+- How the result generalizes to larger collections of records.
+- Whether existing obstruction and certificate mathematics supplies bounds or canonical representations.
+- Whether the composition suggests new mathematics concerning the organization of mutually compatible observations, reports or historical evidence.
+
+Challenge Investigation 1 if its representation loses information that the historical problem actually requires.
+
+## Investigation 3. Inquiry, Existence and preservation under placement restrictions
+
+Examine the proposed composition of:
+
+Reference/Placement/EffectivePlacement.possibleAnsWhere_iff_of_effA_closed
+
+Reference/Placement/ErasedPlacement.atoms_erase
+
+the well-formedness conditions of Org
+
+and the organizational supplier mathematics.
+
+The preliminary prediction is that filtering the placements of absent bearers preserves well-formedness for every well-formed organization, and preserves the structure and number of blobs.
+
+Consequently, the full family of well-formed organizations of at least N blobs should be closed under effA, and requiring that placed members exist should leave all possible polar answers unchanged over this family.
+
+The same may hold for a fixed underlying higraph with unrestricted well-formed placements.
+
+The five laws of Organizational also appear individually preserved by effA.
+
+Please verify or refute these claims.
+
+Investigate:
+
+- The exact distinction between membership, constituency, component membership and placement.
+- Whether PlacedExists applies to all the intended objects.
+- Preservation of organizational well-formedness under erasure.
+- Preservation of each of the five supplier laws.
+- The exact family-closure assumptions.
+- Cases with fixed or restricted placements.
+- Whether restricted families can lose answers or all admissible worlds.
+- The necessity results available through ConservativeClause.conservative_iff.
+- Whether the organizational realization construction from Investigation 1 interacts with designation and absence in an unexpected way.
+- Whether inquiry-induced restrictions can establish structural conditions rather than merely respond to them.
+
+Identify the strongest theorem and the strongest counterexample.
+
+## Investigation 4. Conditional assertion and the information retained for future inquiry
+
+Investigate the mathematics of conditional assertion as an independently meaningful construction and its participation in Inquiry.
+
+Use at least:
+
+- Reference/Kinds/PresupposedClaims.withdraw_presupposed
+- Reference/Designation/AttributionPreservation.withdraw_via_support
+- Inquiry.Basic
+- Inquiry.Schema
+- Inquiry.Revision
+- Inquiry.Resolution.qualification_not_filter
+- Histories/Edits/SeparateEdits
+- Observation/Retention/DeclaredQuestions
+- Observation/Retention/ConsumerRelativeState
+- Inquiry/Revision/Acts
+- Inquiry/Revision/Bitemporal
+
+Distinguish:
+
+- A condition.
+- An assertion.
+- A conditional assertion.
+- A qualification on candidates.
+- An applicability condition.
+- A hypothetical restriction.
+- Acceptance of a report.
+- Acceptance of an antecedent.
+- A strict claim carrying an existence commitment.
+- Withdrawal of a premise.
+- Withdrawal of a source.
+- Revision of the meaning under which an assertion was accepted.
+
+The proposed central result concerns two bodies of assertions that initially admit identical families but respond differently to subsequent removal of support.
+
+Please investigate whether the general future-equivalence and canonical-record mathematics supplies an independently derived account of what must be retained.
+
+Determine:
+
+- Which parts of the original syntax or provenance need to be retained.
+- Whether the current admitted family alone ever suffices.
+- Whether a substantially smaller mathematical state than a complete assertion history can suffice.
+- Whether support profiles, source assignments or equivalent summaries can be derived as canonical records.
+- How the answer depends on the permitted future operations.
+- Whether separately adequate records for different operation classes remain adequate under mixed operations.
+- Which assumptions are genuinely necessary to construct different kinds of Inquiry.
+- Whether conditional assertion is prior to all Inquiry, prior to some kinds of Inquiry, or independently composable with Inquiry.
+- Whether evidence can distinguish distinctions of assertion that current answer fields do not.
+
+I am particularly interested in reconstructing Inquiry from its ingredients without collapsing distinctions essential to future behavior.
+
+## Investigation 5. The concealed peak-exposure theorem and historical stress
+
+Examine Organization/Occupancy/LosingLinks.lean in detail, particularly:
+
+- finite_runs and its internal tab construction
+- final_losing
+- read_losing
+- exists_greatest_of_comparable and its internal low construction
+- lasting_fixed_iff
+- original_fixed_iff
+
+Investigate the claim that the internal low proof establishes an independently meaningful result about peak exposure.
+
+The proposed interpretation assumes a fixed bearer, monotone effective links, permanent loss of every link ineffective during a test, and an attained minimum in the imposed state order.
+
+Under reverse natural-number demand order, the minimum imposed state corresponds to maximum demand.
+
+The preliminary result is that a current reading can be calculated using the original organization’s effective links at the greatest demand imposed through the current test.
+
+The corresponding surviving links after a nonempty history should depend only on peak demand in this model.
+
+However, histories with the same peak demand and final condition can produce different investigative records.
+
+Our small proposed example has one link active only at low demand.
+
+Low then high gives readings true, false.
+
+High then low gives readings false, false.
+
+Both leave the link lost.
+
+Inspect the exact existing small examples and verify the legality of this interpretation. In particular, examine whether the stored organizational edges and the effective link sets satisfy the intended relationship.
+
+Investigate:
+
+- The strongest independent theorem extractable from low.
+- Whether it can be generalized from a minimum to a more general meet, intersection, attained extreme or other structure.
+- Exact hypotheses for peak exposure to suffice.
+- Whether peak exposure itself is recoverable from the surviving condition.
+- Conditions under which different peaks are observationally indistinguishable.
+- The distinction between preserving physical condition and preserving investigative evidence.
+- Whether canonical state-from-history mathematics supplies the appropriate generalization.
+- Whether the original organizational description is preserved under damage.
+- Whether rebasing the organization on its surviving links destroys historical information.
+- The relationship with Supplier.Modes.amount_modes_iff, State.Present.PooledRoutes.one_stage_tfae, hysteresis, forgetting words and recovery.
+- The relationship between the minimum demand sufficient for pooling currently effective edges and the maximum demand sufficient for describing permanent losses.
+- Whether the composition with historical inquiry yields new results concerning reconstruction of the original organization.
+
+Do not assume that ordered demand is time, that the response depends only on demand, that damage is reversible, or that a single-bearer reading establishes simultaneous carrying capacity.
+
+This example is especially important because it may demonstrate that investigators are already producing anticipated mathematics without making it independently discoverable.
+
+## Investigation 6. Elimination of logical replication through state, reset and last-write mathematics
+
+Examine:
+
+Organization/Occupancy/Replacement.lean
+
+- headRep
+- headIns
+- lastRep
+- lastIns
+- runRI_cond
+- runRI_occ
+- runRI_eq_lastWrite
+
+State/Observation/ResetWords.lean
+
+- run_eq
+- determined_iff_reset
+
+The proposed factorization is that each fixed constituent-condition coordinate and each fixed role-occupancy coordinate of the repair/install model evolves by a sequence of operations that either preserve that coordinate or reset it to a specified value.
+
+If so, the two independently written inductions may be recoverable through the existing generic reset theorem.
+
+Investigate:
+
+- The exact projection of actions.
+- The relationship between the current last-write recursion and filterMap/getLast?.
+- Whether an existing theorem already supplies the required bridge.
+- Whether one shared abstraction eliminates both inductions.
+- Whether the replacement is actually shorter after all bridge lemmas and imports are accounted for.
+- Whether the general mathematics deserves an independent upstream home.
+- Whether the result extends to mixed operations and target traces.
+- Whether eviction prevents the naive projection because installing a constituent elsewhere can empty its former role.
+- Whether a richer projected operation restores the composition.
+- Whether the nontriviality condition for forgetting concerns the projected initial coordinate rather than the whole configuration.
+
+Also independently investigate the following additional proof-reuse candidates:
+
+- Observation.PointDetermination.Correspondences.rightSat_iff_resolves_univ versus Answer.Coarse.resolves_outs_univ_iff_rightSat.
+- Histories.Equivalence.SamePresent.rightSat_iff_keySim composed with rightSat_iff_resolves_univ.
+- State.Observation.Distinguishability.graph_of_resolves versus existing observation factorization machinery.
+- Histories.Records.Retention.exists_factor_iff versus Cascade.Observation.resolves_iff_factor, preserving universe generality.
+- Inquiry.Revision.Acts.asOf_prefix and the generic operation-log machinery used elsewhere.
+- The internal tab argument in LosingLinks and existing finite-record and factorization mathematics.
+
+I want a serious assessment of which are exact specializations, which are genuinely different, which could share a generalization, and which apparent opportunities disappear under scrutiny.
+
+For successful disposable experiments, report the original proof size, proposed proof size, all newly required supporting mathematics, and net effect on logical replication.
+
+Do not count moving a proof elsewhere, hiding it in generated machinery, or adding an equally long adapter as mathematical compression.
+
+# 6. Independent architecture investigation
+
+Alongside the six examples, I would like an independent investigation into how Cascade could discover these opportunities in general.
+
+Please give this to investigators who have not simply been told which six matches to find, where practicable.
+
+I want an honest assessment of discoverability.
+
+In particular, distinguish:
+
+1. Discovering an already known match after being supplied both sides.
+2. Discovering the other side from a supplied development.
+3. Discovering a relevant mathematical construction without being supplied its name.
+4. Discovering a composition without being supplied its intended conclusion.
+5. Identifying a concealed mathematical result inside a larger proof.
+6. Discovering a repeatedly reconstructed logical argument across unrelated developments.
+7. Discovering an independently meaningful subject that has not yet been explicitly named.
+
+These are materially different achievements.
+
+Please design or undertake disposable experiments that test them separately.
+
+Compare, where possible:
+
+- Existing search alone.
+- Existing progressive-disclosure and development views.
+- Declaration and import dependencies.
+- Statement and shape search.
+- Existing proof terms and proof dependencies.
+- Search through internal proof constructions.
+- Generalization and specialization matching.
+- Mathematical interface matching.
+- An investigator supplied with the intended genealogy.
+- An investigator supplied with both the intended genealogy and mechanically recovered relationships.
+- An investigator explicitly encouraged to search for latent subjects and logical replication.
+
+Use controls and counterexamples.
+
+Do not use the known examples as both the sole source of discovery rules and the sole evidence that those rules work.
+
+Please seek additional opportunities elsewhere in the corpus that we have not supplied.
+
+I would especially value held-out discoveries, including negative results where apparently similar mathematics proves materially different.
+
+Assess computational expense, false-positive rates, navigation burden, and whether the proposed machinery could realistically be used during ordinary investigative work.
+
+Do not assume that every possible composition ought to be enumerated. The combinatorial explosion is an important engineering and mathematical concern.
+
+Investigate how we might identify promising compositions without flooding investigators with trivial specializations, vacuous matches, accidental vocabulary similarities or arbitrary encodings.
+
+# 7. Recursive decomposition as a research method
+
+Our preliminary investigators proposed the following procedure for studying a mathematical subject or declaration.
+
+1. Identify its central mathematical concern, intended observable, admissible cases and relevant questions.
+2. Examine the data required to state its definitions.
+3. Examine its actual proof ancestry.
+4. Examine local constructions, intermediate propositions and internal proof terms.
+5. Determine which assumptions its results require and which are artifacts of representation.
+6. Attempt to remove or weaken assumptions.
+7. Search for counterexamples to proposed reductions.
+8. Determine whether independently developed mathematics supplies the construction.
+9. Identify possible factorization, generalization, specialization, transport or consolidation.
+10. Reconstruct the original mathematics through its independent ingredients where possible.
+11. Follow the recovered ingredients recursively.
+12. Investigate compositions made newly available to other subjects.
+
+Please challenge this procedure.
+
+How should it terminate?
+
+How should we distinguish a valuable independent mathematical ingredient from an incidental lemma?
+
+When should an intermediate proposition be promoted to independently discoverable mathematics?
+
+When should a generic construction be separated, and when is such separation counterproductive?
+
+How should we avoid repeatedly investigating the same declaration under the same assumptions while preserving genuinely different interpretations and specializations?
+
+How do we recognize that a proposed generalization simply hides relevant structure?
+
+How do we distinguish an actual mathematical foundation from an attractive philosophical narrative?
+
+How do we handle an important mathematical subject that exists across many developments without any one declaration defining it?
+
+Please investigate at least the following relationships separately:
+
+- Constitutive dependence.
+- Proof dependence.
+- Mathematical necessity.
+- Generalization.
+- Specialization.
+- Equivalence.
+- Representation.
+- Interpretation.
+- Transport.
+- Factorization.
+- Composition.
+- Preservation.
+- Obstruction.
+- Anticipation.
+
+Determine whether this vocabulary itself is unnecessarily elaborate or whether several of these relationships can be mechanically derived from a smaller collection of mathematical notions.
+
+# 8. Investigator orientation and progressive disclosure
+
+I am concerned that investigators cannot be expected to discover all these relationships if we do not supply them with some account of the mathematical ambitions of the program.
+
+At the same time, I do not want investigators burdened with an enormous introductory document, a taxonomy that dictates mathematical conclusions, or an administrative exercise performed at the end of every commission.
+
+Please investigate how the intended genealogy and the established mathematical landscape might work together through progressive disclosure.
+
+For example, an investigator might need to know:
+
+- What earlier mathematics may constitute the subject they are investigating.
+- What independently meaningful mathematics may be encountered through it.
+- Which future subjects we anticipate developing.
+- Which existing subjects are already using its ingredients.
+- Which mathematical constructions have been implemented more than once.
+- Which results could be obtained by composition.
+- Which prospective relationships have already been challenged or disproved.
+- Which proof-internal results are candidates for independent reuse.
+- What additional mathematical consequences their work might make available.
+
+I would like investigators to naturally ask:
+
+- What am I developing that is peculiar to my assigned subject?
+- What would remain meaningful if my assigned subject disappeared?
+- What am I proving that might already follow from existing mathematics?
+- Am I encountering mathematics belonging to a subject we intend to develop later?
+- Can I reconstruct my present result by supplying it with existing mathematics?
+- Can I extract mathematics from my present proof that would benefit other investigations?
+- What new results become available if I do so?
+- What alternative orders of composition are possible?
+- Do those orders agree?
+- What important distinctions would a proposed compression destroy?
+
+I do not want these automatically converted into mandatory questionnaires or prose metadata.
+
+Investigate how the environment could make such mathematical behavior natural and productive.
+
+# 9. Cross-examination
+
+After the initial independent investigations, require the investigators to challenge one another.
+
+In particular:
+
+- Have the Inquiry investigators challenge the proposed organizational realization.
+- Have the Organization investigators challenge whether the Inquiry construction establishes anything beyond an incidence encoding.
+- Have the Existence investigators challenge assumptions of nonemptiness, designation, realization and structural admissibility.
+- Have the History investigators challenge which information the proposed representations preserve and which they discard.
+- Have the Stress investigators challenge conflations of chronology, ordered demand, persistent damage and present state.
+- Have the proof-reuse investigators challenge the true cost and generality of proposed factorizations.
+- Have the architecture investigators challenge whether any successful mathematical composition could actually have been discovered without being supplied the intended match.
+- Have independent critics look for contrary evidence, unnecessary assumptions, already established theorems, vacuity and misleading equivalences.
+
+I want explicit accounts of disagreements, counterexamples, revised conclusions and unresolved questions.
+
+Do not resolve a disagreement by consensus where a mathematical experiment can settle it.
+
+Please independently reproduce the most consequential findings before incorporating them into your final recommendations.
+
+# 10. Evidence standards
+
+Throughout the investigation, clearly distinguish:
+
+- Mathematics already established in the maintained Lean corpus.
+- Existing proof dependencies actually inspected.
+- Intermediate mathematical facts established locally inside proof bodies.
+- Results verified through disposable Lean experiments.
+- Results supported by mathematical derivation but not yet elaborated.
+- Finite experimental evidence.
+- Plausible conjectures.
+- Proposed philosophical or research relationships.
+- Counterexamples and established impossibility results.
+- Matters that remain unknown.
+
+Preserve the precise hypotheses of every significant claim.
+
+Pay special attention to:
+
+- Empty families and empty types.
+- Existence versus uniqueness.
+- Admissibility versus structural validation.
+- Missing interpretations versus failed presuppositions.
+- Relations versus functions.
+- Finite versus infinite populations.
+- Universal versus restricted questions.
+- Fixed versus varying organizations.
+- Independent versus shared witnesses.
+- Preservation of a verdict versus preservation of its witnesses.
+- Preservation of present answers versus preservation of future answers.
+- Preservation of current state versus preservation of historical evidence.
+- Equality of representations versus equivalence for a specified purpose.
+- Essential universe and typeclass generality.
+- Exact proof dependencies versus plausible conceptual relationships.
+
+Please use actual source locations, declaration names, commit identities and experiment results.
+
+If our preliminary investigators got something wrong, identify the mistake precisely.
+
+# 11. Requested final return
+
+Please return a consolidated research assessment containing:
+
+A. Executive judgment
+
+What do you now believe Cascade can accomplish in the discovery of mathematical constitution, composition and logical reuse?
+
+Which parts of our ambition are already being realized?
+
+Which parts are plausible but unestablished?
+
+Which parts should we revise or abandon?
+
+B. Reconstructed mathematical genealogy
+
+Provide an intelligible account of the proposed subjects and their ingredients, including Inquiry, Observation, Attribution, Conditional Assertion, Existence, Organization, State, History and Stress.
+
+Represent the most consequential relationships diagrammatically.
+
+Distinguish demonstrated relationships, anticipated relationships, competing decompositions and obstructions.
+
+C. The six mathematical investigations
+
+For each, explain:
+
+- What already exists.
+- What was independently discovered.
+- What was experimentally established.
+- Which hypotheses matter.
+- Which proposed claims failed.
+- What genuinely new mathematics would be available.
+- What existing proofs might be shortened or consolidated.
+- What remains unresolved.
+
+D. Additional discoveries
+
+Report promising mathematical compositions, proof reuse, independently meaningful ingredients or counterexamples that we did not supply in this commission.
+
+E. Discovery experiments
+
+Explain what an investigator or mechanical method could actually discover under different levels of supplied guidance.
+
+Include failures and false positives.
+
+F. Assessment of existing Cascade machinery
+
+Reconcile the findings with B075, the periodicity investigation, Loogle, the comparison engine, the existing proof-reuse work, the current orientation mechanisms, and other relevant developments.
+
+Identify what should be retained, extended, replaced or investigated further.
+
+G. Proposed architecture
+
+Without implementing it, propose the smallest coherent architecture capable of supporting:
+
+- Intended mathematical genealogy.
+- Mechanically recovered mathematical relationships.
+- Proof-internal discovery.
+- Logical replication detection.
+- Recursive mathematical decomposition.
+- Composition discovery.
+- Counterexample and obstruction discovery.
+- Progressive disclosure to investigators.
+- Generation of productive mathematical commissions.
+
+Explain what can be derived mechanically, what requires conjecture, what requires mathematical investigation, and what requires my input as the person directing the research.
+
+H. Recommended next commissions
+
+Propose a dependency-aware sequence of investigations, disposable pilots and eventual implementation work.
+
+Identify what can be undertaken independently, what should be attempted first, what should wait, and what evidence would justify wider adoption.
+
+Give realistic attention to computing expense, investigator time, corpus scale and maintenance costs.
+
+Please do not implement those recommendations yet.
+
+# 12. My priorities
+
+I want to emphasize the following priorities.
+
+I value discovering that a mathematical subject we intended to investigate later is already half developed inside another subject.
+
+I value discovering that an investigator has proved an important independent theorem inside a proof of something else.
+
+I value discovering that two apparently unrelated investigations have developed the same underlying mathematics.
+
+I value reducing a proof by exposing its real dependencies as much as I value reducing the number of declarations.
+
+I value discovering that a proposed mathematical composition fails, particularly when we can establish exactly why.
+
+I value discovering that a subject can be constructed from ingredients we already possess.
+
+I value discovering that two different routes through the mathematics converge, or that their failure to converge exposes something important.
+
+And I especially value discovering genuinely new mathematics by supplying independently developed mathematics to other developments.
+
+The ambition is for every investigation to have the opportunity to advance substantially more mathematics than the immediate subject it was commissioned to investigate.
+
+I want us to become progressively better at recognizing the mathematics we have already produced, understanding what that mathematics is made of, and discovering what becomes possible when we bring it together.
+
+Think ambitiously. Be mathematically demanding. Challenge my proposed genealogy and the conclusions of our preliminary investigators. Do not let the current architecture of Cascade determine the limits of what you investigate.
+
+But do not lose sight of the distinction between a promising philosophy of mathematical development and a mathematically established result.
+
+Investigate first. No implementation yet.
+~~~~
+
+## CM3 · The genealogy investigator’s report, recovered
+
+The investigator returned this as a message, and it reached no file until now. It is reproduced from the conversation. Its Lean is in `C/G/Genealogy.lean`, `Sample.lean` and `Deps.lean`. **One statement was overtaken the same morning:** where it says State → Stress is only anticipated, critic 2 then proved `C2.history_record` (see CM5). The two section 4.4 compositions it lists as unchecked were then checked (`C/L/Section44.lean`).
+
+### Verdict
+
+- **The section 4.4 chain is real, but its “organization” is a bare link relation.** No higraph, supplier or organizational law occurs among its 22 dependencies.
+- **“Inquiry + Existence before Organization” fails for defining an organization and for establishing one from finite readings.** It is reasonable for posing questions about an unknown organization. Identification is obstructed.
+- **State and History are bidirectional through one construction, future equivalence.** The corpus files it under Withdrawal.
+
+### The subjects as Lean carries them
+
+“Needs” means the definitional closure: types and definition bodies, not proofs.
+
+| Subject | Carrier | Needs | Does not need |
+|---|---|---|---|
+| Observation | `Cascade.Observation.Resolves` (327 direct corpus users) | a family and two maps | anything else in Cascade |
+| Inquiry, semantic | `Inquiry.Resolution.Issue`, `partIssue` | sets of sets | observation, attribution, assertion |
+| Inquiry, experimental | `AdaptivePlans.Model` (297 direct users) | `read`, `effect` | issues, organization |
+| Inquiry, linguistic | `Cascade.Input`, `Inquiry.cond` | formulas, reports, policies **and `Org`** | – |
+| Attribution | three senses, below | varies | – |
+| Conditional assertion | three senses, below | varies | – |
+| Existence | `World.ex`; the clause `Admissible.exist` | candidates | organization, for `World` itself |
+| Organization | `FinHigraph`/`Org`; `Reference.Atoms`; `Organization.Incidence.fib` | finite data, or relations | inquiry, `World.ex` |
+| Realizability | `Organizational` (18 direct users) | `Atoms` | inquiry, existence of bearers |
+| State | `EntryLedger.Fut` (142 direct users); `State.Present.Present` (15) | action and observation; or links and mode | organization, for `Fut` |
+| History | no single carrier: `IsHistory`, sets of pairs in `Records.Retention`, `runOps` words | a relation, or operations | state, for sets of pairs |
+| Stress | `Modes.inMode`, `LosingLinks.Links` | `Org`, and for `Links` a state-indexed link family | quantity, duration, accumulation |
+
+Evidence: compiled dependencies, from `Deps.lean` and `trace_dependencies`; the History row and the “missing” entries are from reading source.
+
+### 1. Intended edges
+
+**Section 4.4.** Every claimed link is an actual proof reference:
+- `past_route_sufficient_iff` (ConservedOrganization.lean:35) uses `present_sufficient_iff_not_freeOf` (:25) and `routes_freeOf_iff` (Routes.lean:17).
+- `present_sufficient_iff_not_freeOf` uses `present_sufficient_on_grounds_iff'` (PresentSufficiency.lean:29), which uses `Histories.Records.reading_congr_iff`.
+
+Two qualifications:
+- In `present_sufficient_iff_not_freeOf`, `org` is an arbitrary map.
+- The law used there relates any two situations with equal `org`. For any law conserving `org`, non-freedom still suffices (Lean, `sufficient_of_conserving`). Necessity fails for the identity law (Lean, `identity_law`). Both are stated for the criterion on the right of `present_sufficient_on_grounds_iff'`.
+
+Composing with `reach_freeOf_iff` should be an immediate corollary, since `org` is arbitrary (paper). That would be the first version of the chain to involve `Org`. The `reach_freeOf_unknown_iff` composition has the same shape and also needs its own mixing law (paper).
+
+**Inquiry and Existence before Organization:**
+
+| Act | Result |
+|---|---|
+| Define | Neither is needed. `Org`’s closure is itself, `FinHigraph` and their constructors. |
+| Establish existence | `exists_fits_iff_not_conflict`: 118 dependencies, none in Inquiry, Observation or `World`. It takes a finite signed list of readings. |
+| Construct from inquiry | `possibleAnsOver_tables` goes from a question, through the keys it reads, to witnessing organizations. This is where the proposed order is apt. Representing an arbitrary issue is Investigation 1. |
+| Identify | Obstructed. If `O` fits a finite list, another well-formed organization fits it and differs on some key and bearer (Lean, `readings_never_identify`; short corollary of `settles_iff`). Adaptively, see `Experiments.not_adaptive_organization`. Identification needs a prior restriction of the family, as in `valves_force_identifies_org`. |
+
+Existence of an organization is also not existence of bearers:
+- Well-formed organizations with any number of blobs and nothing in them exist (Lean, `unoccupied`).
+- A bearer placed in every listed supplier can still have open existence (`ExistenceRule.release_Fsome`).
+
+**Backwards.** The linguistic Inquiry layer is defined through Organization, because `Input` has a field `org`. This comes from the representation: `InputA` removes the field and takes a supplier separately.
+
+**Unnecessary.** Observation, Attribution and Conditional Assertion are not needed for `Issue` or `Model`. Attribution (`Fml.attrIs`), reports and policies are constitutive only of the linguistic layer. Observation and Inquiry meet in a theorem: `obs` resolves `q` iff every outcome class resolves `partIssue q`, for a nonempty answer type (Lean, `resolves_iff_issue`; immediate).
+
+**Demonstrated compositions:**
+- Inquiry + Organization + Stress: `Modes.exists_asks`, `LosingLinks.lasting_fixed_iff`. The latter reaches `exists_list_of_never_lost` as the commission says.
+- Inquiry supplies State: `exists_forgetting_class_iff` uses `exists_lasting_partIssue_length_le`.
+- State characterizes Inquiry: `mem_lasting_partIssue_iff` says a nonempty set lastingly settles a partition issue iff its members are pairwise `Fut`-equivalent.
+
+**Only anticipated.** `lasting_fixed_iff` never uses `Fut`, so the stress results and the State construction are not yet composed. *(Overtaken; see the note above.)*
+
+### 2. State and History
+
+Yes, with an asymmetry. The common construction is the kernel of the future-answer map, `Fut act obs Ω`. In Lean:
+- **History is a State.** Words under appending are a system (`run_snoc`). The corpus has the Boolean instance, `Exchange.AppendLog.run_eq`.
+- **The two equivalences agree.** Histories are future-equivalent iff the states they reach are (`fut_history_iff`).
+- **History constructs State.** Every question on histories is answered by some system that identifies exactly the future-equivalent histories (`exists_state`). Any system answering the question separates at least those (`state_refines`).
+
+This is the standard Myhill–Nerode construction, which `Acts.lean` already names. These statements were found nowhere in the corpus, but the mathematics is not new.
+
+The asymmetry: State does not return History. `present_forgets_past_answer` (Acts.lean:393) has equal present states with different past answers. The State side also needs a deterministic total action; `reading_congr_iff` needs only a relation, and is a separate root.
+
+### 3. Concealed, ambiguous, missing
+
+**Concealed:**
+- State’s main construction, in `Withdrawal/Ledgers/EntryLedgers`.
+- The change operator `ChangeVersusRevision.update`, built on `Organization.Incidence.exImg`, which is just relational image.
+- Accumulating gains without loss (`exists_list_of_never_lost`), in Inquiry; its closure is itself alone.
+- Running a word of operations, defined separately as `runOps`, `after`, `ResetWords.run` and `Withdrawal/Records/Revision.run`.
+
+**Several senses under one word:**
+- *Membership.* `Atoms.member`, `Atoms.constituent`, `Atoms.inComponent`, and an arbitrary incidence relation. Membership gives constituency (`constituent_of_member`); the converse fails (Lean, `constituent_not_member`). A whole with an occupied component has no members at all (`Organizational.components`). So in this model membership implies bearer-level parthood, and parthood does not require membership. Whole-in-whole containment (`sub`) is a third relation that no key reads.
+- *Position.* Positions can be unoccupied: `ECfg.occ : R → Option K`, and `unoccupied` above. Occupancy is a map separate from `Org`.
+- *Attribution.* Predication (`attrIs`), the bearer of a dated report (`occBearer`), and causal responsibility (`no_profile_attribution`). They share no definition.
+- *Conditional assertion.* A policy on a report (`ifDenotes`/`strict`), a conditional formula, and conditioning a family (`cond`). `withdraw_presupposed` shows why they differ: a strict and a conditional claim can admit the same family and diverge once the presupposition is withdrawn.
+
+**Missing.** No carrier was found for assertion as an act independent of a report, for quantity or duration of stress inside an organization, or for restoration. `Deterioration` has two files and no imports to or from the ten other subjects tabulated.
+
+### 4. The fourteen relationship kinds
+
+Five notions suffice (paper):
+
+| Notion | Covers | Computable from compiled Lean? |
+|---|---|---|
+| Reference in a type or definition body | constitutive dependence | Yes |
+| Reference in a proof | proof dependence; composition (one proof reaching both subjects) | Yes, for the proof that exists |
+| Derivability after substitution | generalization, specialization, equivalence | Certificates checkable; search only partial |
+| A map `f` with `Resolves Γ f q` | factorization; preservation (`q = f ∘ act`); representation (`Restates`); interpretation; transport (derivability along `f`) | Checkable once `f` is given |
+| A countermodel | necessity (dropping the hypothesis fails), obstruction | Checkable, not findable |
+
+Anticipation is not mathematical: it is an intended edge without a witness. Also, computed constitutive dependence overstates need, as `Input.org` shows. Real independence is a theorem, such as `semanticAnswerOver_organizations_of_injOn`.
+
+### 5. Termination and promotion
+
+**Stop** at a declaration when its definitional closure contains no written Cascade constant but itself (`Resolves`, `Issue`, `fib`). Also stop when the pair (declaration, hypotheses kept) has already been visited. Both sets are finite. Never descend into Mathlib.
+
+**Promote** an internal fact when all three hold after abstracting its unused context: (1) its definitional closure loses at least one of the host’s subjects; (2) a second consumer elaborates with it; (3) it is not an instance of an existing or Mathlib result, and if it is, cite that instead. `exists_list_of_never_lost` passes 1. `low` and `tab` in `LosingLinks` appear to pass 1. Tests 2 and 3 were not run on any of them.
+
+**Do not separate** when the abstract form needs a hypothesis that only the host can supply.
+
+### 6. Minimal form of an intended genealogy
+
+The smallest form that is still useful: anchors and intended edges in one Lean file, with no statuses and no prose. A renamed anchor fails elaboration. The checker is about 45 lines.
+
+```lean
+#genealogy
+  Inquiry := Inquiry.Resolution.Issue, …AdaptivePlans.Model, …BoundedDisturbance.Tree, Inquiry.cond
+  Existence := Cascade.World, Cascade.Reference.AdmissibleA
+  Organization := Cascade.FinHigraph, Cascade.Reference.Atoms, Organization.Incidence.fib
+  State := …EntryLedger.Fut
+  Stress := …Modes.inMode
+where
+  · Inquiry, Existence ⟶ Organization by …exists_fits_iff_not_conflict
+  · Inquiry, Organization ⟶ Stress by …lasting_fixed_iff
+  · State ⟶ Stress
+```
+
+Actual output, abridged:
+
+```
+defined through: Inquiry (Inquiry.cond) needs Organization (Cascade.FinHigraph)
+[Inquiry, Existence] ⟶ Organization: NOT SHOWN by …: it never uses [Inquiry, Existence]
+[Inquiry, Organization] ⟶ Stress: demonstrated by …lasting_fixed_iff
+[State] ⟶ Stress: anticipated
+```
+
+“Demonstrated” means only that the witness’s closure meets an anchor of every named subject. It does not show that the theorem is about them, and anchors remain a human choice. *(Compare the disposable test above of a convincing but irrelevant ancestor: this checker would credit it.)*
+
+### Diagram
+
+```mermaid
+graph LR
+  Obs[Observation]; Inq[Inquiry]; Ex[Existence]; Org[Organization]
+  Real[Organization realized]; Id[Organization identified]
+  St[State]; Hi[History]; Str[Stress]; Att[Attribution]; CA[Conditional assertion]; Lin[Linguistic inquiry]
+  Obs -->|"D: G.resolves_iff_issue (scratch)"| Inq
+  Org -->|"D: exists_fits_iff_not_conflict"| Real
+  Inq -->|"D: possibleAnsOver_tables"| Real
+  Org -->|"D: Input.org"| Lin
+  Att -->|"D: Fml.attrIs"| Lin
+  CA -->|"D: Input.policy"| Lin
+  Hi -->|"D: G.exists_state (scratch)"| St
+  St -->|"D: G.fut_history_iff (scratch)"| Hi
+  Hi -->|"D: present_sufficient_on_grounds_iff'"| Inq
+  Inq -->|"D: exists_forgetting_class_iff"| St
+  Org -->|"D: Modes.inMode"| Str
+  Inq -->|"D: lasting_fixed_iff"| Str
+  St -.->|anticipated| Str
+  Ex -.->|"anticipated; not used by realization"| Org
+  Inq ==x|"obstructed: not_adaptive_organization"| Id
+  St ==x|"obstructed: present_forgets_past_answer (recovering past answers)"| Hi
+```
+
+### Not checked by that investigator
+
+The section 4.2 results in `TemporalCoupling` and `DemandsAndLoads`; `Modes.fitting` against `LosingLinks.family` (investigation 5 then did this); the two further section 4.4 compositions (the lead then did these); subjects beyond the nine; the commission’s counts (the lead then reproduced every one).
+
+## CM4 · The consolidated assessment as delivered
+
+The document returned to Will on 25 December. Heading levels are lowered to fit here; nothing else is changed. Two of its statements are corrected in CM5.
+
+### The mathematical constitution, composition and genealogy of Cascade
+
+Consolidated research assessment, 25 December 2026. Investigation only: nothing was implemented, merged, published or deployed.
+
+**Revision.** Everything was read and compiled at `cf2728b3`, the revision your investigators used. Main has since moved to `1aa5d964`. I read the changes to `Supplier/Realization`, `Supplier/Modes`, `Supplier/UnknownOrganization`, `Incidence/Groupings` and `WhichCandidates`; they are additions or strengthenings and I saw nothing that contradicts a result here. I did not rebuild on the new revision.
+
+**Evidence labels.**
+
+| Label | Meaning |
+|---|---|
+| **Corpus** | already in the maintained Lean |
+| **Lean** | proved in a disposable file, no `sorry`, standard axioms; I re-elaborated each file cited |
+| **Derived** | argued, not elaborated |
+| **Finite** | computed on small cases |
+| **Read** | judged from source |
+
+"New" means our searches did not find it in the corpus. It never means new to mathematics.
+
+---
+
+#### A. Executive judgment
+
+**What Cascade can do now.** It can take two finished developments and establish exactly how they compose, where the composition fails, and what each contributes. Two compositions were carried through to theorems here: historical records to organization, and assertion withdrawal to stress. Independent critics corrected the results on both sides of each.
+
+**What it cannot yet do.** Nothing here discovered a composition mechanically. Every composition below came from a person or an investigator who had both sides in view. The tools helped to check, and sometimes to find, what was already there.
+
+**The strongest single result.** Withdrawing support from assertions and permanently losing links under stress are two extremes of one theorem about future questions. That theorem's parent was already in the corpus. This gives State and Stress a proved connection they did not have.
+
+**Already being realized**
+- State is being constructed from History, repeatedly. The construction is future equivalence, and it is filed under Withdrawal.
+- Inquiry supplies quantitative results to State, as you noticed with `exists_forgetting_class_iff`.
+- Your section 4.4 chain is real at every link, and both extensions you proposed compile.
+
+**Plausible but not established**
+- That supplying an intended genealogy improves discovery. My one test showed no benefit, and it was a weak test (section E).
+- That recursive decomposition finishes productively. I can offer a stopping rule, not evidence from running it to the end.
+
+**Revise or abandon**
+- *Inquiry and Existence compose before Organization.* False for defining an organization or for showing that one exists. Right for posing questions about an unknown organization.
+- *Extracting concealed results will shorten proofs.* Mostly it does not. Six extractions took 80 lines to 82. Exposed dependencies are the honest reason to do it.
+- *Ranking interior facts by importance.* An independent reader found about 1 in 10 of the top 40 worth stating.
+
+---
+
+#### B. The reconstructed genealogy
+
+##### Where each subject actually lives
+
+| Subject | What carries it in Lean | What it needs | What it does not need |
+|---|---|---|---|
+| Observation | `Cascade.Observation.Resolves` | a family and two maps | anything else in Cascade |
+| Inquiry, semantic | `Issue`, `partIssue` | sets of sets | observation, attribution, assertion |
+| Inquiry, experimental | `AdaptivePlans.Model` | `read`, `effect` | issues, organization |
+| Inquiry, linguistic | `Cascade.Input`, `cond` | formulas, reports, policies and `Org` | – |
+| Attribution | three unrelated senses | varies | – |
+| Conditional assertion | three senses | varies | a question |
+| Existence | `World.ex` | candidates | organization |
+| Organization | `Org`; `Reference.Atoms`; plain incidence | finite data or relations | inquiry, existence of bearers |
+| State | `EntryLedger.Fut` | operations and an observation | organization |
+| History | no single carrier | a relation, or words of operations | state, for bare relations |
+| Stress | `Modes.inMode`, `LosingLinks` | organization, and links by state | quantity, duration, accumulation |
+
+Attribution is predication (`attrIs`), the bearer of a dated report (`occBearer`) and causal responsibility (`no_profile_attribution`). They share no definition.
+
+##### Diagram
+
+Solid: demonstrated. Dotted: anticipated. Crossed: obstructed.
+
+```mermaid
+graph LR
+  Obs[Observation] -->|resolves_iff_issue*| Inq[Inquiry]
+  Hi[History] -->|exists_state*| St[State]
+  St -->|fut_history_iff*| Hi
+  Hi -->|present_sufficient_on_grounds| Inq
+  Inq -->|exists_forgetting_class_iff| St
+  Org[Organization] -->|exists_fits_iff_not_conflict| Real[Organization shown to exist]
+  Inq -->|possibleAnsOver_tables| Real
+  Inq -->|lasting_fixed_iff| Str[Stress]
+  Org -->|Modes.inMode| Str
+  St -->|history_record*| Str
+  St -->|fut_along_iff*| CA[Conditional assertion]
+  CA -.->|needed only for some futures| Inq
+  Ex[Existence] -.->|not used by realization| Org
+  Inq --x|not_adaptive_organization| Id[Organization identified]
+  St --x|present_forgets_past_answer| Hi2[Past answers recovered]
+```
+
+Starred names are scratch Lean from this investigation; the others are in the corpus.
+
+##### Inquiry, Existence, Organization
+
+You asked that four things be kept apart. They come out differently.
+
+| Act | Finding |
+|---|---|
+| **Define** an organization | Needs neither. `Org` rests only on itself and `FinHigraph`. Corpus |
+| **Show one exists** | `exists_fits_iff_not_conflict` has 118 dependencies, none in Inquiry, Observation or `World`. It takes a finite list of readings. Corpus |
+| **Construct one from inquiry** | `possibleAnsOver_tables` goes from a question, through what it reads, to a witnessing organization. Your proposed order is right here. Corpus |
+| **Identify the actual one** | Obstructed. If an organization fits finitely many readings, a different one fits them too. Lean, `readings_never_identify` |
+
+One dependency runs opposite to your intention: linguistic Inquiry is defined *through* Organization, because `Input` has a field `org`. That is a choice of representation. `InputA` removes it.
+
+##### State and History
+
+They are bidirectional, through one construction: two histories are the same state when every permitted future gives the same answers.
+- **History makes State.** Every question about histories is answered by a system that identifies exactly the future-equivalent ones, and any system answering it separates at least those. Lean, `exists_state`, `state_refines`.
+- **State does not return History.** Equal present states can carry different past answers. Corpus, `present_forgets_past_answer`.
+
+This is the classical Myhill–Nerode construction. The value is in seeing that Cascade has one subject here, scattered. Three discovery arms out of four, working blind on random files, independently reported further instances: `DirectedReach` and `Ties` rebuild it and never mention `Fut`.
+
+##### Your questions about Organization
+
+- **Does membership constitute parthood?** In this model membership implies being a constituent. The converse fails: a whole with an occupied component has no members at all.
+- **Can positions be unoccupied?** Yes. Well-formed organizations of any size with nothing in them exist (Lean, `unoccupied`).
+- **Containment between wholes** is a third relation, and no question in the present vocabulary can read it.
+
+##### What is missing
+
+I found no carrier for assertion as an act separate from a report, for quantity or duration of stress inside an organization, or for restoration. `Deterioration` has no imports to or from the ten other subjects tabulated.
+
+---
+
+#### C. The six investigations
+
+##### 1. The minimum organizational representation
+
+**Your theorem is true.** For finite W and downward-closed I, a well-formed organization represents I with exactly one designated whole per maximal resolving state. Fewer is impossible. Coverage and the empty state are not needed. Lean, `main`, `orgRep_count`.
+
+**It encodes a set system.** With each whole read once, the issues that m wholes can represent are exactly those that a plain relation with m responses can represent (Lean, `orgRep_iff`). Every table is realizable, so the three-conflicts check in your step 5 cannot fail. No theorem about *which* issues occur can use organization here.
+
+**Organization matters for cost.**
+
+| Question | Answer |
+|---|---|
+| Fewest blobs, by membership or constituency | the number of distinct sets among maximal states and cells. Lean |
+| Fewest blobs, if bounded reach may be read | cells + maximal states − the largest matching between them. Bounds in Lean, formula derived |
+| Fewest wholes, if *components* may be designated | the maximal states can share wholes, provided no situation lies in more than two states of one whole. Finite W, nonempty I. Lean, `wholes_iff` |
+| Same, under `disjointStar` | at most one instead of two. Lean |
+
+A *cell* is a class of situations lying in the same maximal states.
+
+**Edge cases**
+- The empty issue needs no whole. The issue containing only the empty state needs one empty whole.
+- With infinitely many situations, finiteness is replaced by "every resolving state lies in a maximal one". The finite subsets of ℕ fail it.
+- Single membership, nested wholes, and tree-shaped containment read by constituency all leave the same issues. Among genuine issues these are the partition questions.
+
+**Failed or withdrawn**
+- "Overlapping responses require a blob with two parents" is refuted. Three linked blobs with no containment carry the triangle by reach.
+- Uniqueness and existence of the minimal incidence are not new. They follow from `Withdrawal.irredundant_generators_iff` by complementation. The critic found this; the investigator had missed it.
+
+**Recovering more than incidence** needs questions that read more: reach for links, components for partitioning, and a new kind of question for containment between wholes.
+
+##### 2. Historical records → Inquiry → Organization
+
+**Three wholes suffice and are necessary**, when wholes are read by containment. If components are designated, three are still needed, but one whole can hold all three. Lean, `records_triangle`.
+
+**What the existing equality compares** is sets of *observers*, and whether one history could have produced all their records. It says nothing about content, order or number of histories. Reversing every record leaves the issue unchanged, and no function of the issue recovers a witnessing history (Lean).
+
+**The composed theorem** (Lean, `records_issue_org`, `most_wholes`):
+- Every downward-closed family of sets of n records that contains the empty set arises from some finite records.
+- Such records never need more than C(n, ⌊n/2⌋) designated wholes, and for every n some need exactly that many.
+
+Your triangle is the extremal case n = 3. The bound is Sperner's theorem; attaining it needs the realization result.
+
+**Where history does constrain.** With infinitely many records, "any two compatible, never three" is impossible (Lean). With fixed observers, a minimal incompatible group of n ≥ 3 forces a circuit of length n.
+
+**To preserve the histories themselves**, attach one witness word to each maximal group and keep what each observer watches.
+
+##### 3. Existence and placement
+
+**All your preliminary predictions are true**, and immediate from existing theorems: erasing absent placements preserves well-formedness, blobs and structure; each of the five laws survives; and requiring placed members to exist changes no possible polar answer over organizations with at least N blobs, or over a fixed higraph with unrestricted placements.
+
+**Strongest theorem.** Over organizations fitting a satisfiable list of readings, the existence requirement costs nothing *if and only if no reading is positive* (Lean, `fitting_free_iff`). One known placement of a named bearer makes it cost.
+
+**Strongest counterexample.** Take organizations that place bearer 0 or bearer 1. Requiring bearer 0 to exist wherever it is placed changes no answer, and likewise for bearer 1. Imposing both rules removes every admissible situation under "neither exists" (Lean, `rules_do_not_compose`). Conservative requirements need not compose. This needs unboundedly many wholes; with a bound they do compose.
+
+**A limit on realization.** Organizations and lawful suppliers give the same verdicts, but not once placed members must exist (Lean, `clause_sees_realization`).
+
+**For Investigation 1:** if even one situation is absent, no issue covering all situations is representable under the requirement.
+
+##### 4. Conditional assertion
+
+**The general theory does derive what must be retained.**
+
+| Permitted later operations | Smallest adequate record |
+|---|---|
+| none | the admitted family |
+| withdraw sources | the family each source alone admits |
+| withdraw contents | which contents not already true are asserted |
+| both | who asserted what |
+| withdraw sources, accept antecedents by name | also the claims still waiting on an antecedent |
+| reread meanings | who asserted what, with present meanings |
+
+All rows are Lean characterizations of future equivalence. For the last two, that the record is the coarsest is derived.
+
+- The present family alone suffices for source withdrawal only if there is at most one source, or every content already holds.
+- "Base plus support per content" is adequate but larger than necessary.
+- **Separately adequate, jointly inadequate:** "c if p", said by s or by t. The two agree under every withdrawal and under every acceptance. Accept p *and* withdraw s, and they differ.
+
+**Is conditional assertion prior to Inquiry? No.** It is an independent ingredient. An outright assertion excludes a case by itself; a conditional one excludes it only given something further. Whether an inquiry needs it depends on how claims are released:
+- Released by naming the antecedent: withdrawal alone never needs it.
+- Released when the antecedent *follows* from what is held: withdrawal alone needs it exactly when some sources jointly exclude a case that none excludes alone (Lean, `outright_iff_no_joint`).
+
+**The twelve distinctions.** Qualification and applicability are properties of the question, and no operation on assertions separates them. A strict claim and "premise plus claim" from one source collapse under source withdrawal. Rereading meaning is the only operation studied that makes already-true contents matter.
+
+**Prior results your leads omitted:** `FamilyLedgers.fut_fam_iff`, and `BlockingLabels.fut_full_iff_blockingLabels`, which is the finite form of the source row.
+
+##### 5. Peak exposure
+
+**`low` is a real, independent theorem, and a shallow one.** Its core is Mathlib's `Monotone.map_isLeast`. The substance is one level up (Lean):
+- With comparable demands, a reading after any history is yes iff the undamaged organization would have said yes at *every* demand imposed.
+- One demand summarizes a history, for every monotone organization, iff it is an attained extreme. Without comparability, the set of extreme demands is needed.
+- Given the original, the peak is recoverable only up to demands with identical links.
+
+**Your example is legal** and holds in a well-formed organization: low then high reads true, false; high then low reads false, false; the final condition is identical.
+
+**Corrections**
+- *Rebasing on surviving links destroys historical information.* Not observably. It changes no present or future reading. The original links are lost earlier, when the test takes effect.
+- `exists_list_of_never_lost` is not concealed. It is named and has four direct users.
+- `LosingLinks` states do leave the shape `Modes.fitting` requires, as your skeptic suspected.
+- `tab` is the hypothesis of the existing `finite_records` theorem, for an observation table.
+
+**Pooling and damage are dual.** Links pooled over states are those at the *least* demand; links surviving are those at the *greatest*. The dual of `one_stage_tfae` holds (Lean, `survives_tfae`).
+
+**Not established by anything here:** simultaneous capacity. Every reading concerns one bearer.
+
+##### The composition nobody proposed: Investigations 4 and 5 together
+
+A critic given both sets of results proved a common theorem (Lean, `fut_spare_iff`). Give each question a set of witnesses, and let operations only remove witnesses. Later answers then depend exactly on which lists of operations some *single* witness survives.
+
+- **Withdrawing sources and contents together** can isolate any one witness, so everything must be kept.
+- **Stress with comparable demands** spares nested sets, so little must be kept: for one known organization, just *which tests would read yes now* (Lean, `history_record`).
+- **Without comparable demands** that fails, in a well-formed organization (Lean, `present_fails_org`).
+- **Accepting an antecedent** lies outside, because it adds witnesses. A two-part version covers it (Lean, `fut_move_iff`). Retraction breaks that version, because order then matters.
+
+The parent, `RFutRep`, was already in the corpus. Nothing got shorter: about 200 lines against 45 for the direct route. What was gained is a dependency, and an answer to when the present suffices.
+
+##### 6. Logical replication
+
+**The proposed factorization is correct and saves nothing.** With the original statements kept verbatim, all lines counted:
+
+| Change | Net lines | Verdict |
+|---|---|---|
+| Repair/install inductions through the reset theorem | 0 | exact specialization |
+| Same inductions written tersely, no reuse | −16 | control |
+| One theorem serving four last-write files, against terse proofs | +9 | exposes the dependency, costs length |
+| A simpler theorem serving three | −2 | same, about break-even |
+| `TargetTraces` through its own `translate`, public names kept | −9 | real reuse, in a file you did not name |
+| `graph_of_resolves` from `resolves_iff_factor` | **−13, in place; its consumer builds** | adopt |
+| `resolves_outs_univ_iff_rightSat` | −8 | its import breaks a consumer; not worth it |
+| `rightSat_iff_keySim` composition | – | immediate corollary; replaces nothing |
+| `exists_factor_iff` | −8 | negligible; needs Mathlib's theorem to keep universes |
+| `asOf_prefix` | 0 | already a library rewrite |
+| `finite_runs` | −9 | marginal, partly terser writing |
+
+By your principle that exposed dependencies count, the −2 version is defensible. It should be judged on that ground, not as compression.
+
+**Eviction** does break the projection, as you suspected. The finer fact "role r holds k" restores it and gives a complete criterion: two installation words act alike iff every such cell has the same last write (Lean, `runInstalls_action_eq_iff`; conditions nonempty). **Forgetting** needs the projected coordinate to be nontrivial, not the whole configuration (Lean).
+
+---
+
+#### D. Discoveries you did not supply
+
+From the reconstruction and your own leads:
+1. **Both further compositions in your section 4.4 hold**, for the law that keeps the organization and nothing else, each with a two-line proof (Lean, `Section44.lean`):
+   - The present settles a past "b reached X" iff reaching X already implies being a constituent of it.
+   - For an unknown organization, it does so iff the readings conflict with "reaches, but is not a constituent".
+
+   As you warned, necessity fails for the law under which nothing changes (Lean, `identity_law`).
+
+From 18 files drawn at random outside your named subjects, judged blind:
+
+2. **Directed reachability is relative.** Two directed networks stay indistinguishable on a set S under every addition inside S iff they already agree on S. Symmetry was never needed. Lean
+3. **Replacement has minimal failures of unbounded size.** The set-splitting middle built from an odd cycle has no difunctional replacement, and dropping any one edge gives it one. Lean
+4. **Certificates and colouring.** A disconnection certificate using k distinguishable conditions exists for `edgeNetwork H` iff H is k-colourable. Lean
+5. **`least_sizes_injective` holds for every infinite label type** smaller than the carrier, not only ℕ. Lean
+6. **`[Finite N]` cannot be dropped** from `drop_determined_iff`. Counterexample on ℕ. Lean
+
+From looking inside proofs:
+
+7. The 11-line `key` in `organizational_atoms` is `FinHigraph.constituent_of_means_atom`, already named.
+
+The judge gave none of the random-sample findings its top grade. Its novelty searches were cut short, so treat items 2–6 as "not found", least certain for the finiteness counterexamples.
+
+---
+
+#### E. Discovery experiments
+
+##### Your seven kinds of discovery
+
+| Kind | Evidence | Result |
+|---|---|---|
+| 1. Confirm a match, both sides given | 20 held-out uses across developments | Dependency tracing 20/20, only because the citation exists; other tools 0/20 |
+| 2. Find the other side | same 20 | 6/20 |
+| 3. Find a construction from a description | same 20 | 1/20 with one query each |
+| 4. Find a composition without its conclusion | witness removal | Once, by a critic holding both results. Never by a tool |
+| 5. Find a concealed result | 138 modules, blind | `low` ranked 31st and `tab` 123rd of 1,383, but both readers passed over `low` as incidental |
+| 6. Find repeated reasoning | same run | Works for matching steps. It found the `runRI_cond`/`runRI_occ` pair unprompted |
+| 7. Find an unnamed subject | four arms | Three of four pointed at future equivalence, which has a name but no home |
+
+##### Does orientation help?
+
+Four investigators had the same 18 random files and the same budget. One judge graded them without knowing the conditions.
+
+| Condition | Useful | Trivial | Empty or known | False or overstated |
+|---|---|---|---|---|
+| Ordinary tools | 5 | 2 | 1 | 2 |
+| Plus your genealogy | 4 | 6 | 1 | 2 |
+| Plus genealogy and mechanical leads | 4 | 2 | 1 | 1 |
+| Told to seek latent mathematics and replication | 5 | 3 | 0 | 1 |
+
+**No condition stood out.** What did stand out is overlap: 21 of 27 distinct findings had a single finder. In this sample, another independent reader was worth more than another layer of orientation.
+
+This was a weak test of the genealogy. One investigator ran per condition, and I had excluded Inquiry, Organization, State, Histories and Reference from the draw to keep your examples out. Those are the subjects the genealogy is about.
+
+##### Looking inside proofs
+
+- **Extraction works.** 99% of source `have`s recovered, and every extracted fact accepted by the kernel as a standalone theorem.
+- **Ranking does not.** The builder graded 45% of the top 40 worth stating. A blind second reader found 10%, against 0 of 40 at random.
+- **Matching does better.** This morning's replication study covered 1,137 modules. After filtering, 33 of its 57 matches were real.
+- **Both miss** a bridge that no one has written yet, mirrored statements, and replicated constructions.
+
+##### Costly misses had cheap queries
+
+Two investigators missed prior theorems that a short search finds: `irredundant` (rank 4) and "blocking sources" (rank 5). Full-sentence descriptions of the same things missed.
+
+---
+
+#### F. Existing machinery, reconciled
+
+##### What earlier investigations claimed
+
+| Earlier claim | Now |
+|---|---|
+| The 619-line `VisitedRecords` shows search failing | **Revise.** The realization theorem was committed 46 minutes earlier, and the readings criterion 3 minutes earlier, on a sibling branch the author's branch did not contain. It shows parallel workers unable to see each other |
+| Do not build a composition engine | Stands. Nothing here argues for one |
+| Uses of a new theorem are easy to find with `pattern` | **Revise.** 5 of 20 on held-out cases |
+| No Stress development exists | **Qualify.** None by that name. `LosingLinks`, filed under Occupancy, is substantial mathematics of damage under ordered demand |
+| State is the weakest link | **Partly repaired.** `history_record` joins State to Stress. State and inquiry about organizations still lack a shared theorem of weight |
+| Periodicity counts measure coherence | Rejected already: 331 returns against 313 in a random rewiring |
+| Weaken a law and replay the proofs | Untested here; still the best-supported new instrument |
+
+##### Tools
+
+| Tool | Decision | Why |
+|---|---|---|
+| `search_theorems` words, statement, Loogle; `trace_dependencies`; `existing` | Retain | Loogle answers well once someone guesses the constant |
+| `pattern` | **Extend:** rank results and allow paging | It cuts alphabetically, which hid at least one supplier. Tens of lines |
+| `compare_unfolded` | Extend, low priority | Refuses research declarations without a workspace |
+| `shared_proof` sweep | Replace or demote | Demands identical citation sets, so it misses partial overlap |
+| Interior *matching* | **Extend,** on request, for new files | Real precision after filtering |
+| Interior *ranking*, and indexing every `have` | Do not build | 1 in 10 |
+| Orientation views | Retain | They show what is used, and cannot show a missing link |
+
+---
+
+#### G. Proposed architecture
+
+Your adopted plan already has places for all of this. I propose no new service, store or specialist.
+
+##### 1. Intended genealogy: one short Lean file
+
+It names each subject's anchor declarations and the edges you intend. It has no prose and no statuses, because statuses are computed. I built a working sample (`G/Sample.lean`, with a checker of about 45 lines). Abridged output, from before `history_record` was proved:
+
+```
+[Inquiry, Existence] ⟶ Organization: NOT SHOWN by …: it never uses [Inquiry, Existence]
+[Inquiry, Organization] ⟶ Stress: demonstrated by …lasting_fixed_iff
+[State] ⟶ Stress: anticipated
+```
+
+- A renamed anchor fails to compile, so the file cannot go stale silently.
+- "Demonstrated" means only that a named theorem rests on every subject in the edge. A person must still judge whether it is *about* them.
+- It holds only what Lean cannot derive, which is your intention. It is not a register of relationships.
+- Use it first to choose commissions. Whether investigators should see it is unproven.
+
+##### 2. Actual genealogy: computed, never stored
+
+Your fourteen relationships reduce to five notions (derived):
+
+| Notion | Covers | Mechanical? |
+|---|---|---|
+| Reference in a statement or definition | constitutive dependence | Yes, though it overstates need |
+| Reference in a proof | proof dependence, composition | Yes |
+| Derivability after substitution | generalization, specialization, equivalence | Checkable; search partial |
+| A map through which a question factors | factorization, representation, interpretation, transport, preservation | Checkable once the map is given |
+| A countermodel | necessity, obstruction | Checkable, not findable |
+
+Anticipation is the remainder: an intended edge with no witness.
+
+##### 3. Three working practices
+
+- **Give one critic two finished results.** This produced the best composition here, and both of the prior theorems that investigators had missed.
+- **Show parallel workers each other's new theorem statements.** This is the direct lesson of B075.
+- **Search the bare noun you just coined.** Both missed theorems were one word or phrase away.
+
+##### 4. Recursive decomposition
+
+Your twelve steps are sound as a menu. As a sequence they are too long, and they leave out search until step 8. Search should come first.
+
+- **Stop** when a definition rests on no other Cascade definition, or when the same declaration has already been examined under the same hypotheses. Both sets are finite. Never descend into Mathlib.
+- **Promote** an interior fact when, stated alone, it loses one of its host's subjects, a second real use compiles, and it is not already named. The second reader applied nearly this test, and it removed most candidates.
+- **Do not separate** when the general form needs a hypothesis only the host can supply.
+- **Foundation or narrative?** Remove the supposed ancestor and see what fails to compile. If nothing does, it is a narrative.
+- **A subject with no defining declaration** appears as the same construction rebuilt under different names. Future equivalence is the example.
+
+##### Who does what
+
+| | |
+|---|---|
+| Mechanical | dependencies, edge statuses, interior matching, replay after weakening |
+| Conjecture | which map or witness joins two subjects |
+| Investigation | proving it, and finding what it destroys |
+| You | which subjects matter, and which edges you intend |
+
+---
+
+#### H. Recommended next commissions
+
+##### Mathematics, in order
+
+1. **Future equivalence as a subject of its own.** Give it a home below State, History and Withdrawal. Bring in `DirectedReach` and `Ties`, the witness-removal theorem and `history_record`. This suits CE-45's instruction to begin with History, because it is what History and State share. *Success:* a fresh investigator extends it in a subject not used to build it.
+2. **Conditional assertion and retained records.** Include both release rules, and start from `fut_fam_iff` and `BlockingLabels`. Depends on 1.
+3. **Existence with placement.** `fitting_free_iff`, the non-composing rules, and the limit on realization. Independent.
+4. **The records-to-organization theorem.** Small. State it together with `orgRep_iff`, so that its nature as an encoding is plain. Independent.
+5. **State with inquiry about organizations.** One theorem that needs both, or a proof that none is natural. Wait for 1.
+
+##### Consolidation, any time
+
+- `graph_of_resolves`, `constituent_of_means_atom` and `TargetTraces` through `translate`.
+- The amalgamation cluster from this morning's replication assessment. It remains the best large candidate.
+
+##### Disposable pilots
+
+| Pilot | Adopt if | Otherwise |
+|---|---|---|
+| Weaken each law of a finished development, and give half the investigators the breakage list | the lists reduce rebuilding | drop it |
+| Interior matching on new files, for two or three commissions | investigators act on the matches | drop it |
+| The genealogy file, on Inquiry, Organization and State, several readers with and without | those with it find connections the others miss | keep it for commissioning only |
+
+##### Tooling that can go ahead under CE-44
+
+Ranking and paging for `pattern`; new statements visible across a commission's workspaces.
+
+##### What should wait
+
+Genealogy in the launch environment (CE-46), any index of proof interiors, and any reorganization of folders to match a genealogy.
+
+##### Cost
+
+- **Computing is cheap.** Mining 250 modules took 87 seconds. Matching took about 18 minutes on two cores for 138 modules.
+- **Compiling the corpus privately is the bottleneck.** The server already holds it compiled, so mining belongs there.
+- **Reading is the real expense.** This investigation used 17 investigators and about five million tokens. Its best results came from the critics, who were a small part of that.
+
+---
+
+#### Disagreements, and how they ended
+
+| Dispute | Outcome |
+|---|---|
+| One whole or three for the triangle | Both, for different readings. Settled by one theorem |
+| Does overlap require shared parts? | No. Settled by a counterexample |
+| Is conditional assertion needed only after acceptance? | Only if release is by name. Settled by a second model |
+| Is a shared last-write theorem worth it? | Not for length. Open as a matter of exposure |
+| Is the top of the interior ranking 45% or 10% good? | The second reader's 10%, with one correction in the builder's favour |
+| Does the refuting size extend beyond ℕ? | Yes. Settled in Lean |
+
+#### Limits
+
+- All investigators were Claude models. Judgments of worth are single readings.
+- Blindness was by instruction. The architecture arms never opened your commission, as far as their reports show.
+- Interior mining covered 138 modules, plus 112 more for the third arm's leads.
+- The held-out search test used one development and one query per method.
+- **Open:** the fewest blobs when components may be read; which compatibility patterns a fixed set of observers allows; assumption under entailment in the two-part theorem; an organization realizing the case where n incomparable demands are all needed.
+
+The evidence archive has every Lean file, report, critique and script named here.
+
+## CM5 · Corrections, contradictions and changes of conclusion
+
+Kept as a sequence, because the direction of each change is information.
+
+| First belief | Who held it | What changed it | Where it stands |
+|---|---|---|---|
+| Representing an issue needs one designated whole per maximal state | The preliminary investigators; the lead’s expectation | Investigation 1 proved it, then found that a whole read through components can hold several maximal states | True for readings by membership or constituency. For designated components the count is a colouring number (`wholes_iff`). Lean |
+| Overlapping responses force a blob with two parents | Investigation 1 | Critic 1: three linked atomic blobs, no containment, bounded reach (`C1.flat_triangle`) | Refuted for reach; survives for constituency |
+| Extra blobs, and how they nest, are arbitrary | Investigation 1 | Critic 1: an extra atom under a designated whole can change the issue | Withdrawn |
+| Uniqueness of the minimal incidence is new | Investigation 1 | Critic 1 found `Cascade.Withdrawal.irredundant_generators_iff`; Investigation 1 derived one from the other by complementation (`Prior.lean`, 69 lines against 30 direct) | Not new |
+| The least number of blobs with reach is the larger of #cells and #maximal states | The lead’s guess, put to Investigation 1 | Investigation 1 | Refuted. It is #cells + #maximal − ν, ν a largest matching of maximal states to distinct cells inside them. Bounds in Lean, formula on paper |
+| Conditional assertion becomes necessary only once antecedents can be *accepted* | Investigation 4 | Critic 2: that came from releasing a claim by the *name* of its antecedent. Under release by entailment, withdrawal alone needs it | Narrowed; then characterized exactly (`outright_iff_no_joint`) |
+| Investigation 4’s source theorem is new | Investigation 4 | Critic 2 found `BlockingLabels.fut_full_iff_blockingLabels`; both directions then derived | Only the infinite case is new |
+| `low` conceals an important theorem | The commission | Investigation 5: an immediate corollary of `Monotone.map_isLeast`. Two readers of the interior ranking, both blind to its importance, also passed over it | Real, independent, shallow. The weight is in the composite with State |
+| Rebasing on surviving links destroys information | The commission’s sceptic | Investigation 5: `effect` itself destroyed it; rebasing changes no reading, present or future | Refuted observationally. What is lost is the ability to *state* the original baseline |
+| The accumulation theorem at the bottom of the losing-links chain is concealed | The commission | Investigation 5: `exists_list_of_never_lost` is named, with 4 direct and 15 transitive users | Refuted |
+| State and Stress are unconnected | Genealogy investigator; the composition study, which called State the weakest link | Critic 2: `history_record`, `indistinguishable` | One proved edge. State with inquiry about organizations still lacks a theorem of weight |
+| The corpus has no Stress development, only a sentence in `Modes.lean` | The composition study | `Organization/Occupancy/LosingLinks.lean` holds damage under ordered demands without the word | Qualified. A name search is not evidence of absence |
+| The 619-line `VisitedRecords` shows that search failed | The commission, the matcher study | Git: `exists_org_agree` first committed 23:49 UTC (`c2849619`), the readings criterion 00:32 (`8092d67d`), `VisitedRecords` 00:35 (`d16977b3`) on a branch containing neither | Parallel workers could not see each other. The replication study says “three minutes”, this one “46”; both are right, about different theorems |
+
+**Corrections to the assessment reproduced in CM4.**
+1. It says main’s newer changes “contradict nothing”. That rests on reading five changed files at `1aa5d964`, not on a rebuild. Later commits were not read at all.
+2. It says a critic “held both results” when the common theorem was found. True, but the critic was also *asked* to look for one: “If I4’s record of withdrawals and I5’s record of damage are instances of ONE theorem … prove that or show the exact point where they part.” The lead had noticed the resemblance (“both are ‘intersection over what has been removed or imposed’”). So this was a composition suggested by a person, then tested and corrected. It was not an unprompted discovery by the critic. That lowers what the episode shows about discovery, and leaves what it shows about testing.
+
+## CM6 · The one theorem, stated for reuse
+
+*Lean, `C/C2/Compose.lean`, critic 2; parent `RFutRep` in `Inquiry/RestrictionFutures`.* Give every question a set of witnesses, each operation removing the witnesses it kills. A question reads *yes* while some witness is left. Two states have the same futures iff, for every question, the same finite lists of operations are survived by some **single** witness (`fut_spare_iff`).
+
+| Instance | Witness | Operation | What may be forgotten |
+|---|---|---|---|
+| Withdrawing sources, contents or both | a labelled exclusion | a withdrawal that spares only one exact label | Nothing: each witness can be isolated |
+| Losing links to comparable demands | a chain of links in the original | a demand, sparing the chains it keeps in effect | Nearly everything: spared sets are nested, so “which tests read yes now” suffices for one known original |
+| Losing links to incomparable demands | the same | the same | The first clause fails, in a well-formed `Org` (`present_fails_org`) |
+| Accepting an antecedent | – | adds excluders | Outside. A two-part version (in force, held back) covers it: `fut_move_iff`, Investigation 4. `acceptance_not_removal` proves removal alone cannot |
+| Retracting an acceptance | – | – | Outside even that. Accept and retract do not commute, so no set-valued record suffices |
+
+**The dimension that decides the size of a record is not the subject. It is how finely the operations can isolate a witness.** That sentence is the lead’s reading of the table, not a theorem. *Proposed test:* for a family 𝒮 of spared sets, characterize the least record by the shape of 𝒮. The two extremes are “all singletons are intersections of 𝒮” and “𝒮 is a chain”. A family with bounded width should give a record of bounded width; *Investigation 5’s n incomparable demands, all needed, fit that picture.* Earlier notebook entries (“What if a future is itself an issue?”) reach the same object from the side of minimal failures, so the two should be read together.
+
+## CM7 · Shadows and unpursued consequences
+
+Written for this collection unless attributed. None is in Lean.
+
+### One organizational law behind two unrelated numbers
+
+*Paper, with one speculative half.* The law that a bearer lies in at most two components of a whole appears twice without anyone connecting the uses.
+- In Investigation 1 it is why a whole can hold maximal states only while each situation is used at most **twice** (`wholes_iff`), and at most **once** under `disjointStar`.
+- In the successive-composition study it is why refuting an account under permanent loss takes **five** findings: two components named, both lost, and still a constituent.
+
+Write *c* for the number of components a bearer may lie in. The five findings become 2c + 1: name c components at the first date, report each lost at the second, report constituency at the third. A surviving component would be a (c+1)-th at the first date. Deleting any finding restores consistency, by the argument already recorded in “Small bridges between the larger results”. So some impossible accounts need all 2c + 1 findings: 3 under `disjointStar`, 5 now (`five_needed`). The other half, that every impossible account contains an impossible part of at most 2c + 1 findings (the analogue of `five_suffice`), is a conjecture. If it holds, one parameter of Organization governs both how cheaply it represents an inquiry and how much evidence it takes to refute a history. *Test:* replace the overlap clause by “at most c” in `T/Dev.lean` and in `wholes_iff`, and see which proofs mention 2.
+
+### Organization as a price list
+
+*Speculation.* Every issue-level result here is available to a bare relation. What differs with the vocabulary of readings is cost.
+
+| May be designated or read | Fewest blobs or wholes |
+|---|---|
+| Membership or constituency | #(maximal states ∪ cells) blobs |
+| Bounded reach as well | #cells + #maximal − ν blobs |
+| Components of a whole | wholes: a two-fold colouring number of the maximal states; the ceiling of half the greatest degree when all maximal states are pairs (critic 1, Petersen) |
+| Components, under `disjointStar` | wholes: an ordinary colouring number |
+| Components *and* reach together | Open |
+
+Perhaps Organization is best placed in the genealogy as the subject that asks what a representation *costs* once the readings are fixed, while incidence answers what is representable. That would explain why Organization keeps looking dispensable in statements and indispensable in examples.
+
+### Two counting facts
+
+*Finite, then paper.* The lead’s enumeration (`enumeration/enum.c`) also counted the downward-closed families whose maximal members can be nested or disjoint. For 0 to 4 situations: 2, 3, 6, 16, 53, the same for “nested” and “disjoint”, against 2, 3, 6, 20, 168 families in all. These are B(n+1) + 1 for Bell numbers B: such a family is empty, or is a partition of some subset of the situations. So **issues an organization can represent with each situation in one whole are counted by partial partitions**, and they thin out fast. The largest minimum number of wholes was 1, 1, 2, 3, 6: Sperner’s C(n, ⌊n/2⌋).
+
+### The triangle is where three theories first differ
+
+*Observation.* Three pairs on three points is the smallest case where records are pairwise but not jointly compatible, where nesting fails, where Sperner’s bound exceeds n − 1, where one whole read through components beats membership, and where reach beats constituency. A single worked example carrying all five would teach more than any one of the theorems.
+
+### Existence costs only when a name is used
+
+*Lean for the parts, speculation for the whole.* Over organizations, requiring placed things to exist is free until some reading is positive about a named bearer (`fitting_free_iff`). “Every atom is occupied” is positive and free, because it names no one (`full_conservative`). Two rules, each free, can jointly be fatal (`rules_do_not_compose`), and only if there are unboundedly many wholes. This looks like a boundary between *de dicto* and *de re* existence, arriving uninvited from a combinatorial theorem. It may be the natural beginning of Reference as an ancestor of Existence, rather than the reverse.
+
+### Attribution to a position, recovered from eviction
+
+*Lean for the criterion, speculation for the reading.* In the evicting model “who holds role r” is not a coordinate that later writes reset, because an installation elsewhere can empty r. “Role r holds constituent k” is (`runInstalls_action_eq_iff`, conditions nonempty). The atomic fact is the *pair*, neither the position nor the bearer. That matches the corpus’s own distinction between attribution to an occupant and to a position, and suggests Attribution’s primitive is incidence of bearer and position at a date.
+
+### A State that remembers the inquiry
+
+*Open.* `history_record` says what must be kept to predict later *readings*. It keeps nothing of what was already read. Histories low-then-high and high-then-low leave one physical state and different transcripts. The product “physical record × transcript” is adequate for both kinds of question, but no one asked for the coarsest record adequate for a *stated mixture* of questions about the future and questions about the past. `fut_union_iff` says separately adequate records may fail together. This is probably where History, State and Inquiry first need one another at once.
+
+### Conditional assertion and conditional demand
+
+*Speculation.* A claim released only when its antecedent is accepted, and a link lost only when a demand is imposed, are both “nothing happens until”. The first adds excluders, the second removes witnesses. `outright_iff_no_joint` says exactly when a conditional body can be replaced by an outright one: no *joint* exclusion. Its image under the correspondence would say when a system whose parts fail only in combination can be replaced by one whose parts fail singly. Common-mode failure would be the case where it cannot.
+
+### Orders of composition that were never compared
+
+*Open.* Will asked for two orders of one composition, with their agreement or failure. Investigations 2 and 1 give records → issue → organization. Nobody built records → organization directly (each record as a whole, dates as bearers) and compared. The first forgets order by construction; the second need not. If they agree on the issue and differ on histories, the difference is exactly the decoder that several entries ask for.
+
+### Questions named and left
+
+- The least number of blobs when both components and reach may be read. *Open.*
+- Which compatibility patterns a *fixed* set of observers allows. Any minimal incompatible group of n ≥ 3 forces an n-circuit in the watch structure. The converse is *open*.
+- The largest J such that one record clashes with every pair from J. A Lean bound C(d, ⌊d/2⌋) is not tight; the finite values are 1, 2, 3, 4, 6, 9, 14, 21 for record lengths 1 to 8.
+- Whether assumption under entailment fits the two-part theorem, since release then depends on the whole family.
+- An organization realizing the case where all n incomparable demands must be tested.
+- Whether a genealogy edge can be *refuted* mechanically. “NOT SHOWN” means only that the named witness does not use the subject.
+
+## CM8 · What the maintained corpus took up afterwards
+
+Main’s commit `5033ee0`, “Mathematics the corpus lacked: damage under demands, routable demands, changing organizations, joint sets and others” (25 December, under CE-40), adds among much else `Dynamics/Breaking/{Damage,Histories,BlindSharing,EqualSharing}`, `Matching/RoutableDemands`, organizations in several states under `Organization/Supplier`, and `State/Present/JointSets`. That is the composition study’s mathematics, not this one’s. Searches of the current tree find **none** of this investigation’s named results: no `fut_spare`, no `past_reach_sufficient_iff`, no `unoccupied`, and `graph_of_resolves` still carries its hand-built decoder. So everything labelled *Lean* in CM1 to CM7 remains disposable, at `cf2728b3`, and would need checking against today’s neighbours, `Dynamics/Breaking/Histories` above all, before anyone calls it missing.
