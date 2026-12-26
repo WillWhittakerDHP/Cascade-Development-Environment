@@ -86,6 +86,14 @@ theorem by_let (x : Nat) (p : Prop) (hp : p) :
     · exact (Nat.add_zero x).symm.trans (Nat.add_zero (x + 0)) |>.trans rfl
     · exact (Nat.add_zero x).trans (Nat.zero_add x).symm |>.trans (Nat.zero_add x)
   exact ⟨hp, key, hp⟩
+theorem let_one (x : Nat) (R : Nat → Nat → Prop) (p : Prop) (hp : p) :
+    let y := x + 1; (∀ a, R a y) → p ∧ Meets R y (y + 1) ∧ p := by
+  intro y h
+  exact ⟨hp, meets_symm ⟨y, h (y + 1), h y⟩ |> fun k => meets_symm (meets_symm k), hp⟩
+theorem let_two (x : Nat) (R : Nat → Nat → Prop) (p : Prop) (hp : p) :
+    let y := x + 1; (∀ a, R a y) → Meets R y (y + 1) ∧ p := by
+  intro y h
+  exact ⟨meets_symm ⟨y, h (y + 1), h y⟩ |> fun k => meets_symm (meets_symm k), hp⟩
 theorem empty_case {n : Nat} (h : n < 0) : n = 7 := absurd h (Nat.not_lt_zero n)
 theorem handed {p q : Prop} (h : p ∧ q) : q := h.2
 /-- `meets_symm` from another theorem, and the same with that theorem used only for show. -/
@@ -172,6 +180,11 @@ class Reasoning(unittest.TestCase):
 
     def test_a_local_definition_is_read_as_its_value(self):
         self.assertEqual(self.of("fewer_premises", "T.by_let"), [])
+
+    def test_a_part_about_a_local_definition_becomes_a_lemma(self):
+        rows = self.of("common_part", "T.let_one", "T.let_two")
+        self.assertTrue(rows)
+        self.assertEqual({x["trial"]["result"] for x in rows}, {"kernel"})
 
     def test_a_consequence_is_not_offered_to_its_own_source(self):
         (x,) = self.of("proved_inside", "T.parent", "T.child")

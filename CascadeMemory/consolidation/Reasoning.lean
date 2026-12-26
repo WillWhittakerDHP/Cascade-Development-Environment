@@ -86,6 +86,12 @@ def plain (e : Expr) : MetaM Expr := do
   let e ← instantiateMVars e
   if e.hasFVar && (← getLCtx).any (·.isLet) then zetaReduce e else return e
 
+/-- `e` with every `let` in it replaced by its value. -/
+partial def noLets (e : Expr) : Expr :=
+  e.replace fun
+    | .letE _ _ v b _ => some (noLets (b.instantiate1 v))
+    | _ => none
+
 /-- The free variables of `e` by first occurrence, each followed later by those of its type. -/
 def ordered (start : Array FVarId) (e : Expr) : MetaM (Array FVarId) := do
   let mut out := start
@@ -478,9 +484,11 @@ def tryExtract (cis : Array ConstantInfo) (k : Named) : MetaM (List (String × J
     let mut all := #[]
     for f in fs do all ← ordered all (.fvar f)
     for f in all do if (← f.getDecl).isLet then throwError "the part uses a local definition"
-    let ds := (← all.mapM (·.getDecl)).qsort (·.index < ·.index)
+    -- a premise may name a local definition: it is bound with the rest, then replaced by its value
+    let lets := (← getLCtx).foldl (init := #[]) fun a d => if d.isLet then a.push d else a
+    let ds := ((← all.mapM (·.getDecl)) ++ lets).qsort (·.index < ·.index)
     let ys := ds.map (·.toExpr)
-    if (← lem.get).isNone then lem.set (some (← mkForallFVars ys t, ← mkLambdaFVars ys e'))
+    if (← lem.get).isNone then lem.set (some (noLets (← mkForallFVars ys t), noLets (← mkLambdaFVars ys e')))
     return e
   let some (ty, val) := ← lem.get | throwError "no part of the proof has that claim"
   let name := `Reasoning.common
