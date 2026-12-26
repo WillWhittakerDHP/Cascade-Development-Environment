@@ -40,7 +40,7 @@ assert sys.argv[1] == "test-archive-drop"; J.test_archive_drop(*sys.argv[2:])
     git("-C", seed, "add", "."); git("-C", seed, "commit", "-qm", "start")
     start = git("-C", seed, "rev-parse", "HEAD")
 
-    def generation(n, *, by="e2e-test", commit=False, slot=SLOT, tree=True):
+    def generation(n, *, by="e2e-test", commit=False, slot=SLOT, tree=True, detached=False):
         """A retired checkout as ws-retire and the gateway leave it: the gateway's time is a second after the host's."""
         name = f"{slot}-{stamp(n, '%Y%m%dT%H%M%SZ')}"
         if tree:
@@ -51,7 +51,7 @@ assert sys.argv[1] == "test-archive-drop"; J.test_archive_drop(*sys.argv[2:])
         git("clone", "-q", "--bare", seed, a / "repo.git")
         if commit:
             tip = git("--git-dir", a / "repo.git", "commit-tree", "-p", start, "-m", "own", f"{start}^{{tree}}")
-            git("--git-dir", a / "repo.git", "update-ref", "refs/heads/kept", tip)
+            git("--git-dir", a / "repo.git", "update-ref", *(["--no-deref", "HEAD"] if detached else ["refs/heads/kept"]), tip)
         at = time.strftime("%FT%TZ", time.gmtime(1_800_000_000 + 600 * n + 1))
         (a / "workspace.json").write_text(json.dumps({"ws": slot, "created_by": by, "retired_by": by, "retired_at": at,
                                                        "head_at_creation": start}))
@@ -107,13 +107,21 @@ assert sys.argv[1] == "test-archive-drop"; J.test_archive_drop(*sys.argv[2:])
         generation(n)
     import shutil
     shutil.rmtree(retired / f"{SLOT}-{stamp(8, '%Y%m%dT%H%M%SZ')}")
-    real, C.JOB_CMD = C.JOB_CMD, ["sh", "-c", "echo refused >&2; exit 2"]
+    real, C.JOB_CMD = C.JOB_CMD, [str(root / "absent")]
+    r = C.drop_test_archives(SLOT)
+    assert r["dropped"] == 0 and len(r["held"]) == 5, r
+    print("PASS a host that cannot be asked is named, not raised: the slot is retired already")
+    C.JOB_CMD = ["sh", "-c", "echo refused >&2; exit 2"]
     r = C.drop_test_archives(SLOT)
     assert r["dropped"] == 0 and sum(h["why"] == "refused" for h in r["held"]) == 3, r
     C.JOB_CMD = real
     r = C.drop_test_archives(SLOT)
     assert r["dropped"] == 3 and left()[1] == ["gen11", "gen12", "gen13", "gen6", "gen7"], (r, left())
     print("PASS a refused tree keeps its repository, and the next retirement finishes the job")
+
+    generation(14, commit=True, detached=True)
+    assert any(h["archive"] == "gen14" and "of its own" in h["why"] for h in C.drop_test_archives(SLOT)["held"])
+    print("PASS a commit held only by a detached HEAD counts as one of its own")
 
     ld = importlib.machinery.SourceFileLoader("cascade_job", str(JOB))
     J = importlib.util.module_from_spec(importlib.util.spec_from_loader("cascade_job", ld)); ld.exec_module(J)

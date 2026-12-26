@@ -1094,14 +1094,15 @@ def retire_ws(principal, ws, bound: dict | None = None, *, reason=None):
 
 def drop_test_archives(ws):
     """Drop a test slot's retired checkouts beyond the newest TEST_ARCHIVES, tree first. One whose record is not plainly
-    an end-to-end test's, or that holds a commit it did not start from, is kept and named, and is not counted."""
+    an end-to-end test's, or that holds a commit it did not start from, is kept and named, and is not counted. The slot
+    is retired by now, so what cannot be dropped is named too, never raised."""
     found, held = [], []
     for a in (STATE / "test-history" / ws).iterdir():
         try:
             m = json.loads((a / "workspace.json").read_text())
             if m["ws"] != ws or m["created_by"] != "e2e-test" or m["retired_by"] != "e2e-test":
                 raise ValueError("not an end-to-end test's")
-            own = git(ws, "rev-list", "--count", "--all", "--not", m["head_at_creation"], "--remotes", bare_dir=a / "repo.git").strip()
+            own = git(ws, "rev-list", "--count", "HEAD", "--all", "--not", m["head_at_creation"], "--remotes", bare_dir=a / "repo.git").strip()
             if own != "0":
                 raise ValueError(f"{own} commit(s) of its own")
             found.append((m["retired_at"], a))
@@ -1110,12 +1111,14 @@ def drop_test_archives(ws):
     found.sort(reverse=True)
     dropped = 0
     for at, a in found[TEST_ARCHIVES:]:
-        r = subprocess.run(job_cmd("test-archive-drop", ws, at), capture_output=True, text=True, timeout=120)
-        if r.returncode:
-            held.append({"archive": a.name, "why": r.stderr.strip()[-200:]})
-            continue
-        shutil.rmtree(a)
-        dropped += 1
+        try:
+            r = subprocess.run(job_cmd("test-archive-drop", ws, at), capture_output=True, text=True, timeout=120)
+            if r.returncode:
+                raise OSError(r.stderr.strip()[-200:])
+            shutil.rmtree(a)
+            dropped += 1
+        except (OSError, subprocess.TimeoutExpired) as e:
+            held.append({"archive": a.name, "why": str(e)[-200:]})
     return {"kept": len(found) - dropped, "dropped": dropped, **({"held": held} if held else {})}
 
 
