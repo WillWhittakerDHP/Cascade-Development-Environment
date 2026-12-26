@@ -11,7 +11,7 @@
   "cascade": {
    "operations": {"minutes": 10, "steps": [
     {"mode": "fetch", "run": "python3 -m venv --system-site-packages /deps/gw && /deps/gw/bin/pip install -q --disable-pip-version-check --only-binary=:all: -r CascadeServer/gateway/requirements.txt"},
-    {"mode": "plain", "run": "for test in ops deploy_plan test_archives access tidy commission_delete scheduler landing; do /deps/gw/bin/python -B \"CascadeServer/tests/${test}_test.py\"; done"}
+    {"mode": "plain", "run": "for test in ops deploy_plan test_archives access tidy commission_delete scheduler ws_ids landing; do /deps/gw/bin/python -B \"CascadeServer/tests/${test}_test.py\"; done"}
    ]},
    "repository": {"minutes": 5, "steps": [
     {"mode": "plain", "run": "python3 -I -B scripts/tests/check_tree_test.py && python3 -I -B scripts/check_tree.py"},

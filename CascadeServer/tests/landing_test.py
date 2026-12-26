@@ -4,7 +4,7 @@ keeps GitHub's own rule: a branch moves without force only to a descendant, and 
 
     landing_test.py [--sandbox]     --sandbox also runs steps in bubblewrap (needs root and the cascade-check user)
 """
-import http.server, importlib.machinery, importlib.util, json, os, pathlib, re, subprocess, sys, tempfile, threading, time, unittest
+import ipaddress, http.server, importlib.machinery, importlib.util, json, os, pathlib, re, subprocess, sys, tempfile, threading, time, unittest
 
 HERE = pathlib.Path(__file__).resolve().parent
 SERVER = HERE.parent
@@ -307,6 +307,9 @@ class Landing(World):
         a = self.L.unit("n", ["bash", "-c", 'echo "${x}"'], 5)
         self.assertLess(a.index("--expand-environment=no"), a.index("--")); self.assertNotIn("--property=Delegate=yes", a)
         self.assertIn("--property=Delegate=yes", self.L.unit("n", ["x"], 5, machine=True))
+        for deny in [x.split("=", 2)[2] for x in self.L.unit("n", ["x"], 5, network=True) if x.startswith("--property=IPAddress")]:
+            for net in deny.split():                     # systemd-run takes a list of nothing but prefixes
+                ipaddress.ip_network(net)
 
     def test_a_repeated_call_after_success_is_harmless(self):
         c, main = self.change(); first = self.land(c, main)["landed"]

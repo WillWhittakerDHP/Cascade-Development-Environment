@@ -63,9 +63,12 @@ put() {
   install -D -m "$mode" -o "${owner%%:*}" -g "${owner##*:}" "$src" "$dst"; echo CHANGED; return 0
 }
 
-ensure_group() { getent group "$1" >/dev/null || groupadd --system "$1"; }
+# Ids for new service users and groups. Debian's system range (100-999) is full of workspace users on the research server
+# (cascade-job), so these come from the login range, just below the ids workspace users get now. Existing ones keep theirs.
+SERVICE_IDS=(-K SYS_GID_MIN=19000 -K SYS_GID_MAX=19999)
+ensure_group() { getent group "$1" >/dev/null || groupadd --system "${SERVICE_IDS[@]}" "$1"; }
 ensure_user() {  # ensure_user NAME HOME [extra groups...]
   local u=$1 h=$2; shift 2
-  id "$u" >/dev/null 2>&1 || useradd --system --home-dir "$h" --no-create-home --shell /usr/sbin/nologin --user-group "$u"
+  id "$u" >/dev/null 2>&1 || useradd --system "${SERVICE_IDS[@]}" -K SYS_UID_MIN=19000 -K SYS_UID_MAX=19999 --home-dir "$h" --no-create-home --shell /usr/sbin/nologin --user-group "$u"
   for g in "$@"; do ensure_group "$g"; usermod -aG "$g" "$u"; done
 }
