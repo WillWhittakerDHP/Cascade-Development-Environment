@@ -1,10 +1,10 @@
 # Cascade engineering plan
 
-CE-41 through CE-44 can investigate and make changes in parallel while CE-40 finishes. Each commission checks its own assumptions against the live environment and starts when authorized. Coordinate shared interfaces and callers. Use fresh clones and server workspaces from the current repositories. Defer only conflicting changes. CE-40 retains recovery and disposition of outstanding mathematics.
+CE-41 through CE-44 can proceed in parallel. Use fresh clones and workspaces from the current repositories. Coordinate changes to shared interfaces and repository names with active leads. Defer only conflicting changes.
 
 | Commission | Outcome | Dependency |
 |---|---|---|
-| [CE-41](#ce-41--environment-names) | Consistent names across the environment | Stable components can change now |
+| [CE-41](#ce-41--environment-names) | Chalkboard and Cascade Scheduler naming and repository migration | Coordinate cutovers with active users |
 | [CE-42](#ce-42--operations) | Callable operations for recurring work | Confirm the work still costs time |
 | [CE-43](#ce-43--specialists) | Independent investigation and challenge | Start with current tools |
 | [CE-44](#ce-44--mathematical-tools) | Discovery, composition and proof reuse | Use worked examples from ongoing research |
@@ -26,11 +26,21 @@ Use ordinary mathematical briefs for research, including CE-45, with pinned Lean
 
 ## CE-41 · Environment names
 
-Check which components survive the transition. Coordinate warranted renames across commands, repositories, connectors, services, workspaces and guidance. Generate the affected callers from the served interfaces and proposed changes. Resolve callers and citations against the current repositories. Check the content behind issue numbers and revision references. Compare usage by equivalent function across splits or combinations. Leave components being retired alone. Coordinate the mathematical package and module moves with CE-48.
+Name the research suite **Chalkboard** and its connectors **Chalkboard** and **Chalkboard Ops**. Rename the existing repositories in place under the same owner.
+
+| Current repository | Target | Responsibility |
+|---|---|---|
+| `Cascade-Development-Environment` | `Chalkboard` | Research tools, investigators and services |
+| `DHP_Differential_Scheduler` | `Cascade-Scheduler` | Cascade Scheduler, configured for District Home Pro |
+| `Cascade` | Unchanged | Mathematics and editions |
+
+Generate the affected callers from live interfaces and configuration. Check repository identity, grants, landing and deployment targets, connectors, remotes, citations, workspaces and release pins before and after each switch. Preserve branches and work in progress. Verify access without relying on redirects. Compare usage by equivalent function. Preserve DHP branding, customer links, office settings, data and integrations.
+
+Investigate where reusable executable realizations belong. Compare keeping them in place with a separate repository provisionally called **Cascade Implementations**. Test an example against a stated demand in the Bench. Examine database representations, competing implementations, reuse by applications, release independence and how properties and costs change under composition. Give CE-47 and CE-48 the evidence. No split, permanent parallel branch, database migration or generalization of Chalkboard to other mathematical projects is authorized.
 
 ## CE-42 · Operations
 
-Compare runbooks with actual deployments, tools and server state. Where recurring work remains, share callable operations for reconciliation, deployment planning, upstream and pin checks, and candidate evidence. Derive affected callers mechanically. Reuse evidence bound to the revision and tool digests. Bind plans to inputs, reject stale applications and check authority at execution. Return the Migration Assistant’s attention to mathematics affected by change as routine work becomes reliable.
+Check runbooks against deployed services. Coordinate repository resolution with CE-41 so server checks, landing and deployment keep selecting the intended project through each rename. Where recurring work remains, share callable operations for reconciliation, deployment planning, upstream and pin checks, and candidate evidence. Derive affected callers mechanically. Reuse evidence bound to the revision and tool digests. Bind plans to inputs, reject stale applications and check authority at execution. Return the Migration Assistant’s attention to mathematics affected by change as routine work becomes reliable.
 
 Check that the landing path assesses the exact candidate against its current base, repeats checks after a base change and refreshes the server after landing. Measure archive growth during a real end-to-end run and limit retained checkouts per slot to the recent ones needed.
 
@@ -81,7 +91,7 @@ Compare ordinary opening leads with the proposed disclosure on fresh work. Test 
 
 ## CE-47 · Phase D readiness
 
-Check ToolBox and Bench support for observations, competing implementations and reproducible trials. Trace a permitted application from case evidence through premises and unresolved questions to Lean declarations by name and digest. Keep links in the bank and preserve blind exclusions and trial isolation. Distinguish missing engineering from guidance. Recommend a specific repair or no build.
+Use CE-41’s findings to test whether the Bench can evaluate independently versioned implementations while remaining a Laboratory instrument. Trace a permitted case through evidence, premises, Lean names and digests, an executable realization and its consumer. Check observations, alternatives, unanswered questions and reproducibility. Keep application links in the case bank and preserve blind exclusions and trial isolation. Phase D is a form of inquiry. Decide repository boundaries by what must be maintained and released together. Distinguish missing engineering from guidance. Recommend a specific repair or no build.
 
 After review, verify links, digests, protections, registration and session support on the reviewed build. Only Will may open Phase D. This assessment authorizes neither launch nor inverse lookup.
 
@@ -131,7 +141,7 @@ A route none of them can close is reported as remaining exposure, not covered by
 **CE-48.1 · Package and release machinery.**
 
 - One Lake package of mathematics in `Cascade`, with the corpus moved in, and the prefix substitution and the foundation's σ plan applied as verified migrations.
-- Engineering components separated into versioned components that run against an edition.
+- Version engineering components independently against an edition. Check how a reusable implementation could pin its mathematical prerequisites and how a consumer would detect a changed premise. Use CE-41’s findings without assuming a repository split.
 - No `BOOK/` prose in the unifying edition. Generated documentation is reference views of the Lean, with no historical summary.
 - Edition production: the manifest and its closure check, a generated release table, the runtime bundle and kernel checks through existing workflows, and the Migration Assistant invoked by the machinery to prepare and check a candidate, build the migration package and compute the number. Every release check runs as a server job or CI workflow, including the protected-bank receipt, so no release step needs SSH.
 - A migration package and a release table that carry names, digests, classes and witnesses, and no account of why anything changed.
@@ -172,7 +182,7 @@ What CE-48's machinery must satisfy. One mechanical capability determines the re
 
 ### The transition to one source tree
 
-The destination is one Lake package of mathematics in `WillWhittakerDHP/Cascade`. CascadeDev remains the development environment.
+The destination is one Lake package of mathematics in `WillWhittakerDHP/Cascade`. Chalkboard remains the research environment.
 
 **Why the two bodies can't share a module root before then.** Lean 4.36.0 (`src/Lean/Util/Path.lean`) resolves an import `A.B.C` to `path/A/B/C.olean` in the **first** search-path entry that has a directory `A/`, and never tries a later entry. Lake's own builds and the editor pass explicit import artifacts and succeed. Raw `lean` with `LEAN_PATH`, `lake env lean` and programs calling `importModules` fail, and Cascade's runner (`sandbox/elab.py`), `tree.py`, the dump and finder, and kernel replay all rely on `LEAN_PATH`.
 
@@ -249,7 +259,7 @@ While anything is unresolved, no number is calculated. The report gives the lowe
 
 ### Automatic migration assessment
 
-Changes to the mathematics are assessed whatever kind of commission made them, by two observers. In CascadeDev both run now, and after the unifying edition they run in `Cascade`.
+Changes to the mathematics are assessed whatever kind of commission made them, by two observers. In Chalkboard both run now, and after the unifying edition they run in `Cascade`.
 
 - **Before integration**, a required check on every change into `main`. Compare the exact proposed commit with the main revision it would advance. Recompute on a changed base and bind the comparison record to both inputs.
 - **After integration**, the server's refresh on any of these:
@@ -338,9 +348,9 @@ A specialist answers with one label (deterministic remedy, judgment-dependent, p
 
 **An edition** is an adopted, immutable and reproducible revision of the mathematics, and **the current mathematics** is `main` at its current revision. *Foundation* and *corpus* stop naming separate bodies at the unifying edition. A declaration's standing is then computed against the last edition (in it and unchanged, in it and changed since, or added since), never encoded in its location or name. "Registry" alone names `VERSIONS.json`. The store of commissions is always called the commission registry.
 
-**Environment names.** The Laboratory (the Lab, for short) is `CascadeLab/`, the research instruments. Its two tracks are the ToolBox (`toy`) and the Bench (`trial`). The research server is not the Lab: it is reached through the Cascade Lab connector, and its operations through Cascade Ops. The commission registry holds commissions, participants, reviews of declarations and first readings.
+**Environment names.** Chalkboard is the suite. Its Laboratory (`CascadeLab/`) contains the ToolBox (`toy`) and Bench (`trial`). The Atlas, Library, commission registry and research server retain their distinct functions. Cascade Scheduler is an application. Its name makes no claim of formal verification.
 
-**Stable identifiers** keep their names, because callers, grants, stored records and usage counts depend on them: the Lake package `cascade`, the Python package and commands of `cascadelab`, and the tool, permission, service, connector, repository, workspace and agent names.
+**Stable identifiers.** Preserve the Lake package `cascade`, Python package and commands of `cascadelab`, and operational tool, permission, service, connector, workspace and agent identifiers wherever callers, grants or stored records depend on them. Change display names independently.
 
 **Generated documentation** is versioned by its inputs: the revision, the build and the generator version. An edition's documentation is regenerated from the edition. The bytes of released archives never change.
 
