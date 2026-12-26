@@ -1185,8 +1185,8 @@ def _open_dir_nofollow(base: Path, parts, create=False):
         os.close(fd); raise
 
 
-def read_file(ws, path, max_bytes=MAX_FILE):
-    get_ws(ws)
+def _open_file(ws, path):
+    """A regular file of the checkout, open for reading; no component of its path may be a link."""
     parts = _rel_parts(path)
     dfd = _open_dir_nofollow(WS_ROOT / ws / "repo", parts[:-1])
     try:
@@ -1197,9 +1197,16 @@ def read_file(ws, path, max_bytes=MAX_FILE):
         raise GatewayError(f"refused ({e.strerror})")
     finally:
         os.close(dfd)
-    with os.fdopen(fd, "rb") as f:
-        if not stat.S_ISREG(os.fstat(f.fileno()).st_mode):
-            raise GatewayError("not a regular file")
+    f = os.fdopen(fd, "rb")
+    if not stat.S_ISREG(os.fstat(fd).st_mode):
+        f.close()
+        raise GatewayError("not a regular file")
+    return f
+
+
+def read_file(ws, path, max_bytes=MAX_FILE):
+    get_ws(ws)
+    with _open_file(ws, path) as f:
         data = f.read(max_bytes + 1)
     if len(data) > max_bytes:
         raise GatewayError(f"file larger than {max_bytes} bytes")
@@ -1221,6 +1228,50 @@ def lean_tree_stamp(ws) -> str:
                     continue
                 h.update(f"{os.path.relpath(dirpath, root)}/{fn}\0{st.st_size}\0{st.st_mtime_ns}\n".encode())
     return h.hexdigest()
+
+
+def _write_mark(st):
+    """Which write of a file this is: any write moves the change time, and nothing in a workspace can set that back."""
+    return f"{st.st_size} {st.st_mtime_ns} {st.st_ctime_ns} {st.st_ino}"
+
+
+def file_mark(ws, path):
+    """(sha256, mark) of a file of the checkout; (None, why) of one that cannot be read, which is for the job to say."""
+    try:
+        with _open_file(ws, path) as f:
+            return hashlib.file_digest(f, "sha256").hexdigest(), _write_mark(os.fstat(f.fileno()))
+    except (GatewayError, OSError) as e:
+        return None, f"unreadable: {e}"
+
+
+def source_files(ws, kinds, also=(), skip=()):
+    """{path: mark} of the checkout's files with these endings or names, and of those of `also` (a command's arguments) that
+    name one. Links are not followed; .git, .lake and package checkouts are left out."""
+    root, found, out = WS_ROOT / ws / "repo", [], {}
+    for d, dirs, files in os.walk(root, followlinks=False):
+        dirs[:] = [x for x in dirs if x not in (".git", ".lake", "lake-packages", "node_modules")]
+        for f in files:
+            if f.endswith(tuple(kinds)):
+                found.append(os.path.relpath(os.path.join(d, f), root))
+    for p in (*found, *also):
+        try:
+            rel = "/".join(_rel_parts(p))
+            st = os.lstat(root / rel)
+        except (GatewayError, OSError):
+            continue
+        if stat.S_ISREG(st.st_mode) and rel not in skip:
+            out[rel] = _write_mark(st)
+    return out
+
+
+def incarnation(ws):
+    """Which use of a workspace's name this is: a name is handed on to other work, with a new checkout under it."""
+    m = get_ws(ws)
+    try:
+        at = (WS_ROOT / ws / "repo").stat().st_ino
+    except OSError:
+        at = None
+    return json.dumps([m.get(k) for k in ("created_at", "commission", "build_id", "kind", "key_sha256")] + [at])
 
 
 def may_write(ws, path, role=None):
@@ -1301,12 +1352,13 @@ def job_class(ws, tool=None, connection=None, commission=None):
 class Ticket:
     """One compute job's place in admission: queued, then running, then gone."""
     __slots__ = ("id", "ws", "profile", "klass", "connection", "commission", "tool", "seq", "queued_at",
-                 "started_at", "state", "event")
+                 "started_at", "state", "event", "begin")
 
     def __init__(self, ws, profile, klass, connection, commission, tool, seq):
         self.id, self.ws, self.profile, self.klass = f"{ws}-{uuid.uuid4().hex[:12]}", ws, profile, klass
         self.connection, self.commission, self.tool, self.seq = connection, commission, tool, seq
         self.queued_at, self.started_at, self.state, self.event = time.time(), None, "queued", asyncio.Event()
+        self.begin = None        # awaited once the job has its slot, before anything starts; what it raises, the job raises
 
     def public(self, now_=None):
         t = now_ or time.time()
@@ -1501,6 +1553,8 @@ async def run_job(ws, profile, args, stdin: str | None = None, timeout: float = 
     t0 = time.time()
     waited = round(t0 - t.queued_at, 2)
     try:
+        if t.begin is not None:
+            await t.begin()
         proc = await asyncio.create_subprocess_exec(*job_cmd(*(("run-with", ",".join(readings)) if readings else ("run",)), job, ws, profile, *args),
                                                     stdin=asyncio.subprocess.PIPE if stdin is not None else asyncio.subprocess.DEVNULL,
                                                     stdout=asyncio.subprocess.PIPE, stderr=asyncio.subprocess.PIPE)
