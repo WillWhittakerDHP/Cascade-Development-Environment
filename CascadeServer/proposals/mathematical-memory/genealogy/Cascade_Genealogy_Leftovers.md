@@ -30038,3 +30038,14 @@ CascadeMemory.Withdrawal.Windows.JointField
 ~~~~text
 Matching\.MinimalObstructions$|Assembly\.Surgery\.SetSplitting$|Form\.Graph\.DirectedReach$|DutyAssignment\.Services\.DivisionWindowChoice$|Form\.Splits\.ProfileTrees$|DutyAssignment\.Services\.Control$|Withdrawal\.Records\.Ties$|Assembly\.Ports\.PathReadings$|Language\.GapCodes\.StandingReports$|Support\.Resolution\.Limits\.ObstructionCatalogue$|Form\.Graph\.Certificates\.GuardConditions$|Withdrawal\.Partners\.TotalSides$|Abstraction\.Bridges\.CrossingPatterns$|Observation\.ReadingVerdicts\.Enclosures$|Ops\.CountedAdmission$|Observation\.FibreConstancy\.Limits$|Balance\.Meter\.CoarseReadings$|Form\.Glue\.Windows\.DistinctLabels$
 ~~~~
+
+
+---
+
+# Closing note · Omission pass of the seventeen-investigator commission
+
+**Source.** Conversation “Cascade mathematical investigation commission”, 26 December 2026.
+
+- **Now out of date above.** CL4, CL6 and the supplement say the replication assessment is not in these notebooks. Its own thread published it while this was being written. Use that text, not the digest in CL4.
+- **Coverage check.** Every report, finding, critique, script and hand-written Lean file of the investigation was compared with the notebooks line by line. The lines still missing are headings whose level was changed, machine-generated import lists, and the tool calls surrounding the matcher report.
+- **Unsettled in this pass.** None of the new theorems was searched for in the Laboratory, and none was checked against the corpus after `cf2728b3`. Main has since gained `Dynamics/Breaking/Histories`, which is the first place to look for overlap with the damage results.

@@ -39114,3 +39114,52 @@ None of this is urgent, and nothing was changed.
 - Judgments of worth are single readings.
 
 I re-elaborated the main Lean files behind these results. There is no `sorry`. For S, K, T, U and Stress I checked every theorem: only the three standard axioms appear.
+
+
+---
+
+# Closing note · Where the seventeen-investigator commission meets the blocker family
+
+**Source.** Conversation “Cascade mathematical investigation commission”, final omission pass, 26 December 2026. Written after reading LR1 to LR19 above, which another thread published while the supplement was being prepared.
+
+## The fewest wholes are counted by a blocker
+
+LR10 collects subjects whose central object is a *blocker*: the sets that meet every member of a family. Investigation 1 belongs in that table, and nobody has put it there.
+
+*Lean (disposable), one direction of the picture for any set of situations.* Let each response accept a set of situations. A set of situations fails to resolve the issue exactly when it meets the complement of every response’s set.
+
+```lean
+import Mathlib.Data.Set.Lattice
+/-- An issue given by its responses' situation sets `F`: a set fails to resolve it exactly when it meets every complement. -/
+theorem unresolved_iff_meets_complements {W : Type*} (F : Set (Set W)) (Γ : Set W) :
+    (¬ ∃ M ∈ F, Γ ⊆ M) ↔ ∀ K ∈ compl '' F, (Γ ∩ K).Nonempty := by
+  constructor
+  · rintro h _ ⟨M, hM, rfl⟩
+    by_contra hn
+    exact h ⟨M, hM, fun w hw => by_contra fun hw' => hn ⟨w, hw, hw'⟩⟩
+  · rintro h ⟨M, hM, hs⟩
+    obtain ⟨w, hw, hw'⟩ := h _ ⟨M, hM, rfl⟩
+    exact hw' (hs hw)
+#print axioms unresolved_iff_meets_complements
+```
+
+*Corpus plus paper, finitely many situations.* The unresolved sets U are closed upwards, and the maximal resolving states are the maximal sets outside U. `minimals_blocker_minimals` (`Settling/Obstructions/AccessWitnessExactness.lean:83`) says the complements of those maximal sets are the minimal members of the blocker of the minimal obstructions. With `orgRep_count` this gives:
+
+> **The fewest designated wholes that represent an inquiry is the number of minimal ways to break all of its minimal obstructions.**
+
+| Case | Minimal obstructions | Minimal ways to break them all | Wholes |
+|---|---|---|---|
+| Triangle | {a, b, c} | {a}, {b}, {c} | 3 |
+| Three contradictory reports | three pairs | three pairs | 3 |
+| Five findings under permanent loss | all five together | five single findings | 5 |
+| One maximal state S | single situations outside S | their union | 1 |
+
+The last row is the condition `one_max_iff` in the supplement: outright assertion is enough, and comparable demands behave as one, exactly when every minimal obstruction is a single thing. The second row explains why the triangle and three contradictory reports cost the same and are not the same: each is the other’s blocker.
+
+**What this suggests.** An inquiry, its obstructions, the tests that break them and the organization that represents it are one family and its dual, read four ways. *Proposed test:* state the boxed sentence in Lean from the two named theorems. If it takes a few lines, blockers are a real common ancestor of Inquiry’s obstructions and Organization’s cost. **Limit:** in the infinite case the corpus itself has the counterexample, `blocker_minimals_infinite`, and Investigation 1’s covering hypothesis is what must replace finiteness.
+
+## Agreements and one difference between the threads
+
+- LR18 lists independent convergence on blockers. This investigation reached the same family without the word, through `irredundant_generators_iff`. All threads read one corpus, so this is agreement about where to look, not independent confirmation.
+- The composition study’s and the replication study’s own texts are now also published by their own threads. Where this contribution repeats or digests them, theirs is the authority.
+- LR19 corrects a count about results filed high. Nothing here depended on it.
