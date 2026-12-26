@@ -70,7 +70,7 @@ with tempfile.TemporaryDirectory() as d:
     first |= {f"{DEPLOY}/{n}-x.sh": "true\n" for n in [*M["order"], "47"]}
     first |= {f"{DEPLOY}/{n}": (REPO / DEPLOY / n).read_text() for n in ("steps.json", "plan.py", "apply.sh")}
     first |= {"VERSIONS.json": json.dumps({"toolchains": {"a": 1}, "cascade": {"builds": {}, "active_release": "1"}, "lab": 1}),
-              "CascadeServer/research/cascade_research_service.py": "REGISTRY.json one\n", f"{DEPLOY}/lib.sh": "one\n", "README.md": "one\n"}
+              "CascadeServer/research/cascade_research_service.py": "REGISTRY.json one\n", "CascadeServer/gateway/cascade_gateway/access.py": "one\n", f"{DEPLOY}/lib.sh": "one\n", "README.md": "one\n"}
     A = commit(first)
     origin = T / "origin.git"
     subprocess.run(["git", "clone", "-q", "--bare", str(src), str(origin)], check=True, env=genv)

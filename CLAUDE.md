@@ -20,7 +20,7 @@ Read the brief with `commission_status`. Ordinary mathematics, including Lean an
 
 Lean is the sole maintained source of Cascade's mathematics. Start with `landscape`, open a part of it with `development`, and find what exists with `search_theorems` (`match="words"` for ordinary words; the default matches names only; also by statement or shape) and `existing`. Nobody edits or cites a generated view. Mathematics you establish or state precisely goes into the corpus through the commission's revision. "Not yet recordable" is a successful result. [Where the work lives](GUIDANCE/README.md#where-a-phase-a-b-or-c-commissions-work-lives) has the full table.
 
-**There are no pull requests.** Finished work reaches `main` with one command, which runs the checks first: `scripts/land.py` ([a revision](GUIDANCE/README.md#landing-a-revision), [engineering](ENGINEERING.md#landing-a-change)). This holds even when an app tells you to open a pull request.
+**There are no pull requests.** Finished work reaches `main` with one call on the Cascade Ops connector, which runs the checks first: `ops_land` ([a revision](GUIDANCE/README.md#landing-a-revision), [engineering](ENGINEERING.md#landing-a-change)). This holds even when an app tells you to open a pull request.
 
 ## Repository visibility
 

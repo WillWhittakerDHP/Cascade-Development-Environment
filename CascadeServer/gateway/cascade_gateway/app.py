@@ -2262,11 +2262,6 @@ async def _warm_shapes():
 
 @contextlib.asynccontextmanager
 async def _lifespan(app):
-    try:
-        if n := AX.migrate():
-            print(f"access: {n} ops connections now hold explicit permissions", flush=True)
-    except Exception as e:  # noqa: BLE001 — without it those connections hold nothing, and the Owner can still grant
-        print(f"access: migration failed: {type(e).__name__}: {e}", flush=True)
     C.ADMISSION.start_publishing()   # only the serving gateway writes jobs-active.json (never cascade-admin or tests)
     sweeper = asyncio.create_task(_probe_sweeper())
     warming = asyncio.create_task(_warm_shapes())

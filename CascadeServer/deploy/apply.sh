@@ -100,26 +100,10 @@ if [ -f "${CASCADE_COMMISSIONS_ROOT:-/srv/cascade-commissions}/repo/REGISTRY.jso
   refuse "the commission service of $sha does not read the commission registry this host holds"
 fi
 
-# Permissions given and withdrawn on the Owner's page are read by the gateway that keeps them (access.py). An earlier gateway
-# lets every `ops` connection read, check and deploy, withdrawn or not. While each still holds exactly that or more, with no
-# end, nothing would widen, and a first deploy that fails after step 60 can still be undone.
-narrowed() {
-  python3 -I - "${CASCADE_ROOT:-/srv/cascade}/state/gateway/access.json" <<'PY'
-import json, sys
-try:
-    held = [c["grants"] for c in json.load(open(sys.argv[1]))["connections"].values()]
-    whole = all(k in g and g[k]["expires_at"] is None for g in held for k in ("read", "check", "deploy:cascade", "deploy:scheduler"))
-except FileNotFoundError:
-    whole = True
-except Exception:
-    whole = False
-sys.exit(whole)
-PY
-}
-grants=CascadeServer/gateway/cascade_gateway/access.py
-if ! git -C "$src" cat-file -e "$sha:$grants" 2>/dev/null && { git -C "$src" cat-file -e "$prev:$grants" 2>/dev/null || narrowed; }; then
-  refuse "the gateway of $sha does not read the permissions this host holds: withdrawn ones would work again"
-fi
+# Permissions given and withdrawn on the Owner's page are read by the gateway that keeps them (access.py). One without it
+# would let every `ops` connection work, withdrawn or not.
+git -C "$src" cat-file -e "$sha:CascadeServer/gateway/cascade_gateway/access.py" 2>/dev/null \
+  || refuse "the gateway of $sha does not read the permissions this host holds: withdrawn ones would work again"
 if [ -n "$fits" ]; then echo "$sha"; exit 0; fi
 
 record started
