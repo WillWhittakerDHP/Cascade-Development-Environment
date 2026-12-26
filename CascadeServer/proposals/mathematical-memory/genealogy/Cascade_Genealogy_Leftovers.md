@@ -27396,3 +27396,1666 @@ critic/RunT.lean and RunU.lean, the drivers for Probe.lean, exist only in the La
 E
 cd .. && tar czf Mathematical_Composition_Evidence.tar.gz evidence && tar tzf Mathematical_Composition_Evidence.tar.gz | grep -cE 'evaluator/[A-E].lean|Instances.lean|TSync.lean|s14_null.py'; ls -la *.gz; ls $W/B
 ~~~~
+
+
+---
+
+# Appendix · What was left on the floor: the conversation behind the replication and periodicity work
+
+**Added 26 December 2026.** Source: Will's conversation with Claude of 25 December 2026. Investigator letters and labels are defined in the matching appendix in `Cascade-Geneaeology_Hypothesis.md`. This part holds the order of events, disputes, operational facts, removed source, open threads and an index of evidence.
+
+## LRL1 · How the conversation went
+
+| Time (New York) | What Will asked | What happened |
+|---|---|---|
+| 04:23 | Investigate logical replication as its own objective, alongside composition. No implementation | Six investigators, a blind trial, a prospective trial, a critic, one assessment |
+| 08:17 | "Was periodicity a helpful thing for finding stuff we could work on in this?" | Mostly no as a finder; yes as a diagnosis. The lead admitted it had not had a fair trial |
+| 08:19 | "Cook up a periodicity tool and try it out. Play around" | The declaration graph, the shared layer, near-twins, four new relationships |
+| 09:00 | "Yeah, it sounds like you found some other things to test? And try? And I have to say, 30% of anything is a significant signal. Hell. 5% is. Honestly any finding. Knots can be held together with a single string" | Unused bridges; new theorems about traps, and few tests |
+| 09:15 | "Did you update your periodicity zip with this account and these experiments? Also these new theorems? Are the indexes in Loogle? Are they used elsewhere? Can you say what family they belong in? You may have hit a real genealogy finding" | The account, the correction about #585, the blocker family and its prediction |
+| 09:35 | "Did you say those last things in that, too?" | Yes, with two things said only in chat, recorded in LRL3 |
+| 23:53 | Preserve everything in these three notebooks | This contribution |
+
+**Will's ideas that shaped the work**
+
+- *Smaller cards that expose their dependencies are as valuable as fewer cards.* The objective is not the fewest declarations.
+- *Euclid.* Mathematics established once and used afterwards, so that later books rest on earlier ones.
+- *Forward and backward composition* may be two directions of one investigation.
+- *An unsuccessful syntactic matcher must not count as evidence against interpretive reuse.* This turned out to matter: the probe missed every interpretive case.
+- *Extracting a hundred lines into a private helper is not an improvement.* E's cluster measure exists because of this.
+- *A single string.* It answered a figure the lead had misdescribed, and was right anyway. It reversed the lead's judgment and led to the best result.
+- *"You may have hit a real genealogy finding."* The first link between this work and the genealogy hypothesis was Will's.
+
+## LRL2 · Disputes and how they ended
+
+| Question | Positions | Outcome |
+|---|---|---|
+| Should the reconstruction theorem carry the cut-image theorems? | ChatGPT and the lead: yes. E: no. D: there is a shorter hub | E and D. The lead changed its recommendation |
+| Does gaining `Classical.choice` rule a replacement out? | E treated it as decisive. The lead noted that Cascade admits it | Report it; not a veto. **A policy question for Will** |
+| Is the gauge proof better? | ChatGPT: perhaps. Lead: illuminating. C: compiled it as a success. E: leave it | Record it, do not substitute it |
+| Is there a lemma for a list of "or"s? | B: no. P: yes, and compiled it | P |
+| Are A's decoder replacements complete? | A: all five. E: two are half-proofs | E |
+| Is every blind "blank" blank? | Lead: yes. C: one is real | C |
+| Is "filed too high" a signal? | Lead: no better than chance. Will: any finding is a signal | The lead then misstated its own figure. See LRT8 in the Tools appendix. The question is open |
+| Should `eq_of_eqvGen` be replaced by the lattice lemma? | A: possible. E: the elementary proof is more basic | E |
+
+**Review of this contribution.** A separate reader compared the drafts with the sources before publication. It found eight errors and ten omissions. All eighteen were acted on.
+
+**Agreement worth little.** D and E both reached the `irect_iff` hub, but E had read D's returns by then. Treat it as one discovery and one careful check.
+
+## LRL3 · Said only in the conversation
+
+- The lead thinks two investigations reaching the same bridge strengthens the finding. The account records the coincidence without saying so.
+- The blind test of the family is two sentences long. No brief exists. The lead offered to write one twice.
+- "The deepest alternation runs through extraction and reconstruction, the same cluster the replication work kept finding." Nobody has asked why the two methods, with nothing in common, met there.
+- The shared layer "reads like a list of the ideas your other subjects are built from. That's my interpretation, and I wouldn't move files because of it."
+- "I'd do the amalgamation consolidation first." Will has neither accepted nor declined it.
+- "Whether these theorems matter is a mathematical judgment I'd want you or an investigator to make."
+
+## LRL4 · Passing observations
+
+- **Foundation theorems without users.** None of the 37 corpus theorems about amalgamation cites the foundation's `irect_iff`, `amalg_iff_exchange` or `fieldEq_iff_amalg`. The adopted foundation proves the general form and the research corpus proves it again. *Is this true of other foundation results?* Nobody has listed foundation theorems with no users in the corpus. That is one query.
+- **Namespace and folder disagree** in nine files. The second half of `Agreement/Rejoining/Reconstruction.lean` is in `Cascade.Assembly.Reconstruction`. A subject's name in the path is weak evidence of what the mathematics is about.
+- **6,500 of 10,145 theorems** (an early run) rest on no corpus declaration outside their own file. Their place in any order of subjects is not forced by their proofs.
+- **`Wanted` is the most widely used low-level item:** 27 uses from 11 areas. It is infrastructure, and it creates two apparent ties between subjects (FinHigraph→Inquiry, Reference→Inquiry). Exclude it from genealogy graphs.
+- **Worked examples create ties.** `Boundary` imports Support for one three-premise example. `Limits.q4` and `v4` tie Sufficiency to Observation. `Harel.Configurations.Y19` ties Reference to Correspondence. A graph without examples would look different, and nobody has drawn one.
+- **A dozen most-sunk results.** Correspondence.Transfer and Withdrawal.Partners hold many general theorems filed ten levels above anything they depend on: `respects_comp`, `common_coarsening_total`, `kerCond_of_adequate`, `mem_field_iff_meets`. The last says membership in a field is *meeting*, again.
+- **Another copy of "defeats".** `ChoiceSystem.Simulation.Certificates.Q` writes out `∀ c, M.en s c → (M.resp s c ∩ W).Nonempty`, which is `Defeats M W s`.
+- **Neighbours merged after this work** that bear on the family: `Choice/Describability/Blockers.lean` (describability read off minimal blockers), `Settling/Obstructions/SettlingAsReach.lean` (settling is reaching a target in a choice system), `FutureTests/Calculus/HullsByMatching.lean` (hulls as intersections), `Dynamics/Bisimulation/TwoSystems.lean`. Their opening comments and statements were read; nothing was compiled against them. `SettlingAsReach` is a new bridge from Settling to choice systems, so the trap theorems may now reach Settling.
+- **Pairs that resemble each other for no reason:** `slopeLaw_of_hasDerivWithinAt` with `cramer_rao`; `chromaticNumber_eq` with `least_cost`. Shared analysis vocabulary, no shared idea.
+- **Near-twins that were read and set aside without a recorded reason.** The source listings the lead opened survive, so the pairs can be named, but not why they were dropped. They include `uncapped_exceeds` (Reference) with `rankRoundC_val_eq` (Ops); `exchange_of_section` with `me_imp_closure`; `confusable_radii_iff` with `target_error_bound`; and `Withdrawal.survives_iff` with `Boundary.maximal_notMem_iff_minimal_compl`. The last pair is Withdrawal beside the general family, found by vocabulary alone *before* the family was recognized. **It was passed over.** The full list of what was opened is in LRL8.
+- **Prospective, never checked:** `readable_iff_homog` as a special case of `readable_iff_cofiber_constant` (C); one coincidence lemma behind `readsOnly_of_qf`, `locality_with_coreference` and `fsemA_congr` (P); a closure lemma for `JInput.fmlOK` under and, or and lists (P).
+- **Ten repeated, unnamed propositions** are listed in B's report. The clearest is `classBlobBound_eq`, whose equality is re-proved by `simp` at least seven times although it has a name.
+
+## LRL5 · Operational facts
+
+- **The Lab.** 175 workspaces existed. The lead tried five and was refused by all, because each held unpublished work or was in use. They were left alone, and everything was compiled locally. The five refusals cost about two minutes.
+- **Revisions met along the way:** `f0d00339` (the commission's), `cf2728b3` (checkout), `1aa5d964` (Loogle index at 09:02), `99514c49` (`main` at 09:16). On 26 December `main` was `ab4b009` in a repository whose history had been restarted, with 2,423 Lean files under `CascadeMemory`.
+- **The old commits are at risk.** GitHub's branches no longer contain them. This contribution quotes what it needs. The old clone lives in a temporary workspace.
+- **Push access.** The session's git proxy refused the first dry run and allowed it once the repository was attached with push access.
+- **Shell traps.** Sending compiler output to `/dev/null` hid the reason eight files failed to build. A long control was moved to the background and lost.
+- **Deprecation warnings** in 4.36.0, harmless here: `push_neg`, `if_pos`, `if_neg`, `Set.mem_setOf_eq`, `Set.Infinite.diff`, `Set.le_eq_subset`.
+
+## LRL6 · What could not be recovered
+
+1. **The random-label control.** Stopped unfinished; its output held nothing usable.
+2. **The uncompiled half.** About 1,180 modules were never mined. Every corpus-wide count is about the lighter half.
+3. **The lead's judgments on most near-twin pairs.** About two dozen were read and four kept. The reasons for rejecting the others were not written down. The lists survive in LRT15 of the Tools appendix.
+4. **Transcripts of the six investigators.** Their reports, scripts and files survive. Their intermediate reasoning does not, apart from C's query log.
+5. **ChatGPT's own investigation files.** Only its findings, as quoted in Will's commission, were available here.
+6. **Three of the 73 examples** and the raw environment behind three elaboration errors.
+7. **Machine data not copied here because of size:** all 9,320 local propositions (`B_locals.jsonl`), the two declaration graphs (`decl.jsonl`, `decl.tsv`) and all equivalences (`iffs.jsonl`). Sizes and fingerprints are in the index below. The scripts that make them are in the Tools appendix. They were also sent to Will in the conversation as one archive.
+
+## LRL7 · Loose threads, in no order
+
+- Is a proof's *second route* the right unit of genealogical evidence? Two routes to one theorem let you compare parents.
+- Could the corpus *require* that any theorem equating two subjects' notions has a user or an example within some time? Probably not as a rule. As a list to read, yes.
+- "Agree now, and successors stay related" and "meets every member" are both about quantifiers over possibilities. Is there a statement that contains both?
+- `exists_few_targets` was the only result to pass through four subjects. Is passing through many subjects a sign of depth, or only of small steps?
+- The two best discoveries came from *disobeying a (misread) statistic* and from *answering a question about classification*. Neither came from an instrument run as designed.
+- What would it look like for the hypothesis to fail? If a fresh investigator, given only the subjects, develops each of them easily and never needs *meeting*, then blockers are a convenient summary, not a root.
+
+
+## LRL8 · Declarations whose source the lead opened while reading near-twins and bridges
+
+95 declarations, in the order they were opened. Only the ones named elsewhere in these appendices led to a recorded result.
+
+- `Form.Glue.JoinInterface.exists_gluesThrough_iff` · Form.Glue.CommutingInterfaces:60
+- `Organization.Views.coupled_gluesThrough` · Organization.Views.CoordinateViews:75
+- `FinHigraph.constituent_of_entry` · FinHigraph.AtomsOfMeanings:16
+- `Organization.ProductMeaning.exists_root_entry_iff` · Organization.ProductMeaning.RootConfigurations:15
+- `Withdrawal.survives_iff` · Withdrawal.Core:83
+- `Withdrawal.survives_of_ground` · Withdrawal.Core:57
+- `Family.UpperSets.Boundary.forall_not_disjoint_iff` · Family.UpperSets.Boundary:183
+- `Family.UpperSets.Boundary.maximal_notMem_iff_minimal_compl` · Family.UpperSets.Boundary:186
+- `Answer.Polar.Statuses.exhaustive` · Answer.Polar.Statuses:64
+- `Family.Expansion.statuses_iff_image` · Family.Expansion.IntroducedDistinction:67
+- `Organization.CellScope.Listing.semanticAnswerA_eq_iff` · Organization.CellScope.UnlistedCandidates:28
+- `Support.Separation.Transfer.semanticAnswerA_eq_of_poss` · Support.Separation.Transfer:221
+- `Organization.CellScope.Listing.semanticAnswer_congr_constituent` · Organization.CellScope.CallLocality:264
+- `Reference.Placement.semanticAnswer_place` · Reference.Placement.AddedBearer:65
+- `Withdrawal.grounds_sdiff` · Withdrawal.Core:46
+- `Family.UpperSets.Boundary.exists_minimal_atom_le_iff` · Family.UpperSets.Boundary:193
+- `Withdrawal.minComplete_iff_survives` · Withdrawal.Core:94
+- `Observation.FibreConstancy.survivor_images_eq` · Observation.FibreConstancy.Resolution:129
+- `Sufficiency.PointDetermination.Ladder.updated_fields_eq_Icc` · Sufficiency.PointDetermination.FixedImageLadder:373
+- `Assembly.FieldLocality.ExchangeChecks.me_imp_closure` · Assembly.FieldLocality.ExchangeChecks:19
+- `Relational.Realizations.exchange_of_section` · Relational.RouteLiftingLimits:36
+- `Assembly.Reroot.valAt_rerootAsg` · Assembly.FieldLocality.Reroot:195
+- `TreeFamily.valAt_rerootPath` · TreeFamily.PairFields:127
+- `Organization.Supplier.Realization.partitioned_iff` · Organization.Supplier.Realization:85
+- `Reorganization.Refinement.partitioned_false_of_merged` · Reorganization.Refinement.MergedComponents:22
+- `Representatives.Instances.Ultraproducts.exists_ultraproduct_decides_iff` · Representatives.Verdicts.Instances.Ultraproducts:21
+- `Language.DisjointUnion.exists_ultraproduct_of_directed` · Language.DisjointUnion.NamedCoproduct:167
+- `Dynamics.Reactions.Compose.whole_none` · Dynamics.Reactions.OrthogonalSteps:133
+- `Feedback.ResponseWarrants.Loops.Multiplicity.whole_two` · Feedback.ResponseWarrants.Loops:191
+- `Withdrawal.Cuts.TwoNode.tree_cut_field` · Withdrawal.Cuts.TwoNode:270
+- `Assembly.TreeCut.ins_image_cut_iff` · Assembly.FieldLocality.TreeCut:26
+- `Language.Definability.ListedFamilies.definable_iff_upClosed` · Language.Definability.ListedFamilies:19
+- `Bracket.Converse.decides_iff_bottoms_iff` · Bracket.Converse.EverywhereExact:25
+- `Reference.HeightRounds.uncapped_exceeds` · Reference.Evaluator.HeightRounds:45
+- `Ops.RankRounds.rankRoundC_val_eq` · Ops.RankRounds:17
+- `Inquiry.Revision.admissibleA_withdraw_iff` · Inquiry.Revision.WithdrawnReports:28
+- `Reference.Policies.added_reports` · Reference.Policies.PolicyReach:47
+- `Assembly.Compatibility.BeckChevalley.interface_determines_iff` · Assembly.Compatibility.BaseChange:95
+- `Observation.FibreConstancy.amalg_of_fd` · Observation.FibreConstancy.Resolution:83
+- `Reference.run_enough` · Answer.Setting.LargeAllowances:78
+- `Organization.Refused.run_eq_iff` · Organization.Supplier.RefusedOrganizations:28
+- `Supply.member_settled_iff` · Supply.MissingEvidence:40
+- `Listed.Expansion.closure_settled_iff` · Listed.Expansion.ClosurePremise:60
+- `Answer.JointAdequacy.neededSupplied_repackage` · Answer.Joint.Repackaging:34
+- `Form.Joint.kind_repackage_iff` · Form.Joint.SupplyGates:35
+- `Form.Joint.supplyNeeded_repackage` · Form.Joint.TypingEntries:269
+- `Dynamics.Reactions.sign_eq_of_monotone` · Dynamics.Reactions.InfluenceCycles:35
+- `Organization.SeparableLaws.separable_classLaw_iff` · Organization.Laws.Separable:96
+- `ChoiceSystem.Predecessor.fw_iff_compact` · ChoiceSystem.Predecessor.FiniteWitness:56
+- `Choice.Transversal.ExactConverses.ComparisonMenus.settles_iff_sufficient` · Choice.Transversal.ExactConverses:234
+- `Inquiry.Horizons.AnswerProfiles.isClosed_profiles_iff` · Inquiry.Horizons.AnswerProfiles:19
+- `Dynamics.Bisimulation.Deterministic.run` · Dynamics.Bisimulation.CoarsestStableRefinement:412
+- `Organization.Correspondence.Composites.cback_iff_beckChevalley` · Organization.Correspondence.BackConditions:25
+- `Family.UpperSets.ObstructionDuality.obstruction_certificates` · Family.UpperSets.ObstructionDuality:33
+- `Answer.Field.LawCharacterization.Counterexamples.hull_determined_iff` · Answer.Field.LawCharacterizationLimits:84
+- `Agreement.ProfileTests.hull_finite_eq_closure` · Agreement.ProfileTests.ClosedFamilies:33
+- `Dynamics.Bisimulation.Deterministic.csr_iff_beh` · Dynamics.Bisimulation.CoarsestStableRefinement:441
+- `Withdrawal.Compact` · Withdrawal.Core:41
+- `Withdrawal.MinComplete` · Withdrawal.Core:38
+- `Inspection.HiddenConditions.SealAndCheckValve.isolates_not_partwise` · Inspection.HiddenConditions.SealAndCheckValve:175
+- `Inspection.HiddenConditions.RouteCriterion.whole_not_unary_or` · Inspection.HiddenConditions.RouteCriterion:220
+- `Inspection.HiddenConditions.ObservationScope.robust_future_iff` · Inspection.HiddenConditions.ObservationScope:59
+- `Inspection.HiddenConditions.RouteCriterion.later_answer_iff` · Inspection.HiddenConditions.RouteCriterion:241
+- `Histories.Time.exists_hist_of_lifts` · Histories.Time.ReadoutLifting:51
+- `Histories.Time.Hist.exists_of_image` · Histories.Time.ReadoutHistories:72
+- `Histories.Time.hist_replay_iff_lifts` · Histories.Time.ReadoutLifting:85
+- `Histories.Time.exists_hist_iff_image` · Histories.Time.ReadoutHistories:81
+- `Organization.Correspondence.AssemblyOrder.tH_comp_exact_iff` · Organization.Correspondence.AssemblyOrder:56
+- `Organization.Correspondence.ClosureLaw.comp3_tc_exact_iff` · Organization.Correspondence.AssemblyClosure:53
+- `Observation.ReadingVerdicts.confusable_radii_iff` · Observation.ReadingVerdicts.Settlement:370
+- `Observation.Recovery.target_error_bound` · Observation.Recovery.LinearRecovery:306
+- `Observation.ReadingVerdicts.confusable_norm_iff` · Observation.ReadingVerdicts.Settlement:377
+- `Observation.Recovery.linear_recovery_bound` · Observation.Recovery.LinearRecovery:313
+- `Organization.CellScope.Listing.verdict_extend` · Organization.CellScope.ExactMarker:109
+- `Organization.CellScope.Listing.verdict_extendCP` · Organization.CellScope.PrefixExtensions:276
+- `Organization.CellScope.Listing.ext_agree_canonical` · Organization.CellScope.ExactMarker:92
+- `Organization.CellScope.Listing.cp_agree_canonical` · Organization.CellScope.PrefixExtensions:259
+- `Balance.RecordedDifferences.ListedAccount.fam_subsingleton_iff` · Balance.RecordedDifferences.ListedAccounts:67
+- `Balance.RecordedDifferences.ListedAccount.open_term_subsingleton_iff` · Balance.RecordedDifferences.ListedTotals:94
+- `Organization.ElementField.Integrated.landField_eq_elementField` · Organization.ElementField.FieldFormula:186
+- `Organization.ElementField.Integrated.persp_field` · Organization.ElementField.NamedPortions:59
+- `Answer.Readings.ExpandedSupply.relative_iff_section` · Answer.Readings.ExpandedSupply:62
+- `Answer.Readings.Space.exists_relative_iff_expand` · Answer.Readings.MeaningIdentity:24
+- `ChoiceSystem.Predecessor.P_preimage` · ChoiceSystem.Predecessor.Basic:93
+- `ChoiceSystem.Predecessor.mem_P_sUnion_iff_finite_response` · ChoiceSystem.Predecessor.DirectedUnions:20
+- `Support.Comparisons.settles_upper_mem_iff_determined` · Support.Comparisons.Menus:249
+- `Support.Comparisons.mem_iff_of_sound` · Support.Comparisons.MonotoneReports:126
+- `Organization.ProductMeaning.NestedClassification.NSpec.subPlus_cell_iff` · Organization.ProductMeaning.NestedClassification:235
+- `Organization.ProductMeaning.NestedClassification.NSpec.signed_meaning_iff` · Organization.ProductMeaning.SharedNesting:374
+- `Withdrawal.Partners.same_iff_profileEq` · Withdrawal.Partners.BoundaryEdits:492
+- `Organization.Correspondence.WalkRealization.segmented_iff_realized` · Organization.Correspondence.SegmentedRealization:29
+- `Representatives.Instances.DisjointUnion.unionDecides_iff` · Representatives.Verdicts.Instances.DisjointUnion:50
+- `Form.LeafClaim.SupportOverTime.oneSupports_iff_of_point` · Form.LeafClaim.SupportOverTime:71
+- `Correspondence.Presentations.Transfer.fut_iff_futR` · Correspondence.Presentations.Transfer:81
+- `Support.Comparisons.agree_delMenu_meeting_iff` · Support.Comparisons.Corrections:68
+
+## LRL9 · The removed development `VisitedRecords`
+
+E’s compiling copy of `CascadeMemory/Organization/Occupancy/VisitedRecords.lean`, removed from the corpus at 01:32 UTC on 25 December 2026 (B075). It is no longer reachable from GitHub’s branches. Compare the 66-line `CascadeMemory/State/Present/UnrecordedBearers.lean` on `main`.
+
+~~~~~lean
+import CascadeMemory.Reorganization.Refinement.Subhierarchy
+import Cascade.Correspondence.Harel
+import Organization.Supplier
+import Mathlib.Data.Fintype.Sigma
+import Mathlib.Data.Fintype.Sum
+import Mathlib.Data.Set.Finite.Lattice
+import Mathlib.Logic.Equiv.Fin.Basic
+import Mathlib.Basic.Countable.Basic
+
+/-!
+# When one organization accounts for what was read at several bearers
+
+At finitely many bearers some structural relations were read to hold and others to fail.  One well-formed organization
+accounts for all the readings exactly when each bearer's readings are possible by themselves and no whole that has one
+of the bearers as a member is read to have a component containing one of them (`exists_org_iff`).  So a thing followed
+through an unknown organization, at bearers not recorded, shows that the organization changed only by such a pair of
+readings, once each date's readings are possible at all (`movement_accounts_iff`).  When the bearers are recorded, the
+readings at one bearer must be possible together (`recorded_bearers_iff`).
+
+The exclusion holds because a whole with components has tuples, and no bearer, as members (`not_inComponent_of_member`).
+It relates different bearers, so tables of values chosen for each bearer separately miss it: membership of a whole at
+one date and presence in a component of it at another are each possible, and a table allows both, but no movement
+through one organization gives them (`member_then_component`).
+-/
+
+set_option autoImplicit false
+
+namespace Cascade.Organization.Occupancy.VisitedRecords
+
+open FinHigraph Reference
+
+/-- At the bearer `b` of `O` the relations in `pos` hold and those in `neg` fail. -/
+def Fits (O : Org) (b : ℕ) (pos neg : Set Key) : Prop :=
+  (∀ k ∈ pos, O.atoms.holds k b) ∧ ∀ k ∈ neg, ¬ O.atoms.holds k b
+
+theorem not_inComponent_of_member {O : Org} {X c b b' : ℕ} (h : O.atoms.holds (.member X) b) :
+    ¬ O.atoms.holds (.inComponent X c) b' :=
+  fun ⟨_, hp, _⟩ => h.elim fun _ h => not_means_atom_of_partitioned _ _ hp b h
+
+private theorem partitioned_iff {n : ℕ} (H : FinHigraph n) (x : Fin n) :
+    H.partitioned x = true ↔ ∃ y ∈ H.sub x, ∃ z ∈ H.sub x, H.comp x y ≠ H.comp x z := by
+  rw [← _root_.Cascade.Correspondence.Harel.partitioned_iff]
+  exact ⟨fun ⟨y, z, h⟩ => ⟨y.1, y.2, z.1, z.2, h⟩, fun ⟨y, hy, z, hz, h⟩ => ⟨⟨y, hy⟩, ⟨z, hz⟩, h⟩⟩
+
+private theorem path_of_means {n : ℕ} {H : FinHigraph n} {μ : Fin n → List ℕ} {b : ℕ} :
+    ∀ {x : Fin n} {v : Value ℕ}, OrdMeans H μ x v → v = .atom b →
+      ∃ a, Relation.ReflTransGen (fun x y => H.partitioned x = false ∧ y ∈ H.sub x) x a ∧ H.sub a = [] ∧ b ∈ μ a
+  | _, _, .atom hs hd, e => by cases e; exact ⟨_, .refl, hs, hd⟩
+  | _, _, .union _ h2 h3 h4, e => by
+    obtain ⟨a, h, h'⟩ := path_of_means h4 e
+    exact ⟨a, .head ⟨h2, h3⟩ h, h'⟩
+
+private theorem means_iff {n : ℕ} {H : FinHigraph n} {μ : Fin n → List ℕ} {b : ℕ} {x : Fin n} :
+    OrdMeans H μ x (.atom b) ↔
+      ∃ a, Relation.ReflTransGen (fun x y => H.partitioned x = false ∧ y ∈ H.sub x) x a ∧ H.sub a = [] ∧ b ∈ μ a := by
+  refine ⟨fun h => path_of_means h rfl, ?_⟩
+  rintro ⟨a, h, hs, hb⟩
+  induction h using Relation.ReflTransGen.head_induction_on with
+  | refl => exact .atom hs hb
+  | head h _ ih => exact .union (List.ne_nil_of_mem h.2) h.1 h.2 ih
+
+private theorem path_lift {A B : Type} {r : A → A → Prop} {s : B → B → Prop} {f : A → B}
+    (h : ∀ a w, s (f a) w ↔ ∃ a', w = f a' ∧ r a a') {a : A} {w : B} :
+    Relation.ReflTransGen s (f a) w ↔ ∃ a', w = f a' ∧ Relation.ReflTransGen r a a' := by
+  constructor
+  · intro hw
+    induction hw with
+    | refl => exact ⟨a, rfl, .refl⟩
+    | tail _ hs ih =>
+      obtain ⟨c, rfl, hc⟩ := ih
+      obtain ⟨d, rfl, hd⟩ := (h _ _).1 hs
+      exact ⟨d, rfl, hc.tail hd⟩
+  · rintro ⟨a', rfl, ha⟩
+    exact Relation.ReflTransGen.lift f (fun x y hxy => (h x _).2 ⟨y, rfl, hxy⟩) _ _ ha
+
+/-! ### Gluing the organizations of the bearers along the named wholes -/
+
+section glue
+variable {ι : Type} [Fintype ι] (O : ι → Org) (b β : ι → ℕ) (N : ℕ) (P : ℕ → Prop) (L : ℕ)
+
+/-- The wholes named below `N`, and a copy of the blobs of each organization. -/
+private abbrev Blob := Fin N ⊕ Σ i, Fin (O i).n
+
+/-- The named whole `X` is to have components, and has them in the organization of `i`. -/
+private def Opened (X : ℕ) (i : ι) : Prop := P X ∧ ∃ h : X < (O i).n, (O i).H.partitioned ⟨X, h⟩ = true
+
+open Classical in
+/-- A named whole contains, from each copy, the parts of its namesake if it is `Opened` there, and else the namesake. -/
+private noncomputable def sub : Blob O N → List (Blob O N)
+  | .inr ⟨i, x⟩ => ((O i).H.sub x).map fun y => .inr ⟨i, y⟩
+  | .inl X => (Finset.univ : Finset ι).toList.flatMap fun i =>
+      if h : X.1 < (O i).n then
+        if Opened O P X i then ((O i).H.sub ⟨X, h⟩).map fun y => .inr ⟨i, y⟩ else [.inr ⟨i, ⟨X, h⟩⟩]
+      else []
+
+open Classical in
+private noncomputable def comp : Blob O N → Blob O N → ℕ
+  | .inr ⟨i, x⟩, .inr ⟨_, y⟩ => if h : y.1 < (O i).n then (O i).H.comp x ⟨y.1, h⟩ else 0
+  | .inl X, .inr ⟨i, y⟩ => if P X then (if h : Opened O P X i then (O i).H.comp ⟨X, h.2.fst⟩ y else L) else 0
+  | _, .inl _ => 0
+
+private noncomputable def edges : List (Blob O N × Blob O N) :=
+  (Finset.univ : Finset ι).toList.flatMap fun i => (O i).H.edge.flatMap fun e =>
+    (.inr ⟨i, e.1⟩, .inr ⟨i, e.2⟩) :: if h : e.2.1 < N then [(.inr ⟨i, e.1⟩, .inl ⟨e.2.1, h⟩)] else []
+
+private def bearers : Blob O N → List ℕ
+  | .inr ⟨i, x⟩ => if b i ∈ (O i).μ x then [β i] else []
+  | .inl _ => []
+
+private noncomputable def index : Fin (N + Fintype.card (Σ i, Fin (O i).n)) ≃ Blob O N :=
+  finSumFinEquiv.symm.trans (Equiv.sumCongr (Equiv.refl _) (Fintype.equivFin _).symm)
+
+private noncomputable def glued : Org where
+  n := N + Fintype.card (Σ i, Fin (O i).n)
+  H :=
+    { sub := fun x => (sub O N P (index O N x)).map (index O N).symm
+      comp := fun x y => comp O N P L (index O N x) (index O N y)
+      edge := (edges O N).map fun p => ((index O N).symm p.1, (index O N).symm p.2) }
+  μ := fun x => bearers O b β N (index O N x)
+
+/-- What each blob of the glued organization stands for. -/
+private noncomputable def ix : Fin (glued O b β N P L).n ≃ Blob O N := index O N
+
+local notation "φ" => ix O b β N P L
+
+variable {O b β N P L}
+
+private theorem glued_comp (x y : Fin (glued O b β N P L).n) :
+    (glued O b β N P L).H.comp x y = comp O N P L (φ x) (φ y) := rfl
+
+private theorem glued_mu (x : Fin (glued O b β N P L).n) : (glued O b β N P L).μ x = bearers O b β N (φ x) := rfl
+
+private theorem index_named {X : ℕ} (h : X < N) (h' : X < (glued O b β N P L).n) : φ ⟨X, h'⟩ = .inl ⟨X, h⟩ := by
+  change Sum.map id _ (finSumFinEquiv.symm (Fin.castAdd _ ⟨X, h⟩)) = _
+  rw [finSumFinEquiv_symm_apply_castAdd]
+  rfl
+
+private theorem mem_sub_inr {i : ι} {x : Fin (O i).n} {w : Blob O N} :
+    w ∈ sub O N P (.inr ⟨i, x⟩) ↔ ∃ y, w = .inr ⟨i, y⟩ ∧ y ∈ (O i).H.sub x := by
+  simp [sub, eq_comm, and_comm]
+
+private theorem mem_sub_inl {X : Fin N} {w : Blob O N} :
+    w ∈ sub O N P (.inl X) ↔ ∃ i, ∃ h : X.1 < (O i).n,
+      (Opened O P X i ∧ ∃ y ∈ (O i).H.sub ⟨X, h⟩, w = .inr ⟨i, y⟩) ∨
+        (¬ Opened O P X i ∧ w = .inr ⟨i, ⟨X, h⟩⟩) := by
+  simp only [sub, List.mem_flatMap, Finset.mem_toList, Finset.mem_univ, true_and]
+  refine exists_congr fun i => ?_
+  by_cases h : X.1 < (O i).n
+  · by_cases ho : Opened O P X i <;> simp [h, ho, eq_comm]
+  · simp [h]
+
+private theorem mem_glued_sub {x y : Fin (glued O b β N P L).n} :
+    y ∈ (glued O b β N P L).H.sub x ↔ φ y ∈ sub O N P (φ x) := by
+  rw [show (glued O b β N P L).H.sub x = (sub O N P (φ x)).map (φ).symm from rfl, List.mem_map]
+  exact ⟨fun ⟨a, ha, h⟩ => by rw [← h, Equiv.apply_symm_apply]; exact ha, fun h => ⟨_, h, Equiv.symm_apply_apply _ _⟩⟩
+
+private theorem glued_sub_nil {x : Fin (glued O b β N P L).n} :
+    (glued O b β N P L).H.sub x = [] ↔ sub O N P (φ x) = [] := List.map_eq_nil_iff
+
+private theorem star_iff {x y : Fin (glued O b β N P L).n} : (glued O b β N P L).H.SubStar x y ↔
+    Relation.ReflTransGen (fun v w => w ∈ sub O N P v) (φ x) (φ y) := by
+  constructor
+  · exact fun h => Relation.ReflTransGen.lift (φ) (fun _ _ h => mem_glued_sub.1 h) _ _ h
+  · intro h
+    have h' : Relation.ReflTransGen (glued O b β N P L).H.SubRel ((φ).symm (φ x)) ((φ).symm (φ y)) :=
+      Relation.ReflTransGen.lift (r := fun v w => w ∈ sub O N P v) (p := (glued O b β N P L).H.SubRel)
+        (φ).symm (fun v w h => mem_glued_sub.2 (by simpa using h)) _ _ h
+    rwa [Equiv.symm_apply_apply, Equiv.symm_apply_apply] at h'
+
+private theorem star_inr {i : ι} {x : Fin (O i).n} {w : Blob O N} :
+    Relation.ReflTransGen (fun v w => w ∈ sub O N P v) (.inr ⟨i, x⟩) w ↔
+      ∃ y, w = .inr ⟨i, y⟩ ∧ (O i).H.SubStar x y :=
+  path_lift (f := fun y : Fin (O i).n => (.inr ⟨i, y⟩ : Blob O N)) fun _ _ => mem_sub_inr
+
+private theorem plus_inr {i : ι} {x : Fin (O i).n} {w : Blob O N}
+    (h : Relation.TransGen (fun v w => w ∈ sub O N P v) (.inr ⟨i, x⟩) w) :
+    ∃ y, w = .inr ⟨i, y⟩ ∧ (O i).H.SubPlus x y := by
+  obtain ⟨c, hc, hcw⟩ := Relation.TransGen.head'_iff.1 h
+  obtain ⟨d, rfl, hd⟩ := mem_sub_inr.1 hc
+  obtain ⟨y, rfl, hy⟩ := star_inr.1 hcw
+  exact ⟨y, rfl, .head' hd hy⟩
+
+private theorem plus_index {x y : Fin (glued O b β N P L).n} (h : (glued O b β N P L).H.SubPlus x y) :
+    Relation.TransGen (fun v w => w ∈ sub O N P v) (φ x) (φ y) :=
+  Relation.TransGen.lift (φ) (fun _ _ h => mem_glued_sub.1 h) _ _ h
+
+omit [Fintype ι] in
+private theorem mem_bearers {i : ι} {x : Fin (O i).n} {c : ℕ} :
+    c ∈ bearers O b β N (.inr ⟨i, x⟩) ↔ b i ∈ (O i).μ x ∧ c = β i := by
+  by_cases h : b i ∈ (O i).μ x <;> simp [bearers, h]
+
+private theorem sub_inr_nil {i : ι} {x : Fin (O i).n} :
+    sub O N P (.inr ⟨i, x⟩) = [] ↔ (O i).H.sub x = [] := List.map_eq_nil_iff
+
+/-- Constituency read on `Blob`. -/
+private def Con (O : ι → Org) (b β : ι → ℕ) (N : ℕ) (P : ℕ → Prop) (v : Blob O N) (c : ℕ) : Prop :=
+  ∃ a, Relation.ReflTransGen (fun v w => w ∈ sub O N P v) v a ∧ sub O N P a = [] ∧ c ∈ bearers O b β N a
+
+private theorem constituent_iff {x : Fin (glued O b β N P L).n} {c : ℕ} :
+    ConstituentOf (glued O b β N P L).H (glued O b β N P L).μ x c ↔ Con O b β N P (φ x) c := by
+  constructor
+  · rintro ⟨a, h, hs, hb⟩
+    exact ⟨_, star_iff.1 h, glued_sub_nil.1 hs, hb⟩
+  · rintro ⟨a, h, hs, hb⟩
+    obtain ⟨a, rfl⟩ := (φ).surjective a
+    exact ⟨a, star_iff.2 h, glued_sub_nil.2 hs, hb⟩
+
+private theorem con_inr (hβ : Function.Injective β) {i j : ι} {x : Fin (O i).n} :
+    Con O b β N P (.inr ⟨i, x⟩) (β j) ↔ i = j ∧ ConstituentOf (O i).H (O i).μ x (b i) := by
+  constructor
+  · rintro ⟨a, h, hs, hb⟩
+    obtain ⟨y, rfl, hy⟩ := star_inr.1 h
+    obtain ⟨hb, he⟩ := mem_bearers.1 hb
+    exact ⟨(hβ he).symm, y, hy, sub_inr_nil.1 hs, hb⟩
+  · rintro ⟨rfl, y, hy, hs, hb⟩
+    exact ⟨_, star_inr.2 ⟨y, rfl, hy⟩, sub_inr_nil.2 hs, mem_bearers.2 ⟨hb, rfl⟩⟩
+
+private theorem con_inl (hβ : Function.Injective β) {j : ι} {X : Fin N} :
+    Con O b β N P (.inl X) (β j) ↔
+      ∃ h : X.1 < (O j).n, ConstituentOf (O j).H (O j).μ ⟨X, h⟩ (b j) := by
+  constructor
+  · rintro ⟨a, h, hs, hb⟩
+    obtain rfl | ⟨v, hv, hva⟩ := Relation.ReflTransGen.cases_head h
+    · simp [bearers] at hb
+    obtain ⟨i, hX, ⟨-, y, hy, rfl⟩ | ⟨-, rfl⟩⟩ := mem_sub_inl.1 hv
+    · obtain ⟨rfl, z, hz, h'⟩ := (con_inr hβ).1 ⟨a, hva, hs, hb⟩
+      exact ⟨hX, z, .head hy hz, h'⟩
+    · obtain ⟨rfl, h'⟩ := (con_inr hβ).1 ⟨a, hva, hs, hb⟩
+      exact ⟨hX, h'⟩
+  · rintro ⟨hX, h'⟩
+    by_cases ho : Opened O P X j
+    · obtain ⟨a, ha, hs, hb⟩ := h'
+      obtain rfl | ⟨y, hy, hya⟩ := Relation.ReflTransGen.cases_head ha
+      · obtain ⟨y, hy, -⟩ := (partitioned_iff _ _).1 ho.2.snd
+        rw [hs] at hy; cases hy
+      · obtain ⟨c, hc, h⟩ := (con_inr (O := O) (N := N) (P := P) hβ).2 ⟨rfl, a, hya, hs, hb⟩
+        exact ⟨c, .head (mem_sub_inl.2 ⟨j, hX, .inl ⟨ho, y, hy, rfl⟩⟩) hc, h⟩
+    · obtain ⟨c, hc, h⟩ := (con_inr (O := O) (N := N) (P := P) hβ).2 ⟨rfl, h'⟩
+      exact ⟨c, .head (mem_sub_inl.2 ⟨j, hX, .inr ⟨ho, rfl⟩⟩) hc, h⟩
+
+private theorem partitioned_glued {x : Fin (glued O b β N P L).n} :
+    (glued O b β N P L).H.partitioned x = true ↔ ∃ v ∈ sub O N P (φ x), ∃ w ∈ sub O N P (φ x),
+      comp O N P L (φ x) v ≠ comp O N P L (φ x) w := by
+  rw [partitioned_iff]
+  constructor
+  · rintro ⟨y, hy, z, hz, h⟩
+    exact ⟨_, mem_glued_sub.1 hy, _, mem_glued_sub.1 hz, h⟩
+  · rintro ⟨v, hv, w, hw, h⟩
+    obtain ⟨v, rfl⟩ := (φ).surjective v
+    obtain ⟨w, rfl⟩ := (φ).surjective w
+    exact ⟨v, mem_glued_sub.2 hv, w, mem_glued_sub.2 hw, h⟩
+
+private theorem partitioned_inr {x : Fin (glued O b β N P L).n} {i : ι} {y : Fin (O i).n}
+    (hx : φ x = .inr ⟨i, y⟩) : (glued O b β N P L).H.partitioned x = (O i).H.partitioned y := by
+  rw [Bool.eq_iff_iff, partitioned_glued, hx, partitioned_iff]
+  constructor
+  · rintro ⟨v, hv, w, hw, h⟩
+    obtain ⟨v, rfl, hv'⟩ := mem_sub_inr.1 hv
+    obtain ⟨w, rfl, hw'⟩ := mem_sub_inr.1 hw
+    exact ⟨v, hv', w, hw', by simpa [comp] using h⟩
+  · rintro ⟨v, hv, w, hw, h⟩
+    exact ⟨_, mem_sub_inr.2 ⟨v, rfl, hv⟩, _, mem_sub_inr.2 ⟨w, rfl, hw⟩, by simpa [comp] using h⟩
+
+private theorem not_partitioned_inl {x : Fin (glued O b β N P L).n} {X : Fin N} (hx : φ x = .inl X)
+    (hP : ¬ P X) : (glued O b β N P L).H.partitioned x = false := by
+  rw [← Bool.not_eq_true, partitioned_glued, hx]
+  rintro ⟨v, hv, w, hw, h⟩
+  obtain ⟨i, _, ⟨_, y, _, rfl⟩ | ⟨_, rfl⟩⟩ := mem_sub_inl.1 hv <;>
+  obtain ⟨j, _, ⟨_, z, _, rfl⟩ | ⟨_, rfl⟩⟩ := mem_sub_inl.1 hw <;> simp [comp, hP] at h
+
+private theorem partitioned_inl {x : Fin (glued O b β N P L).n} {X : Fin N} (hx : φ x = .inl X) {i : ι}
+    (ho : Opened O P X i) : (glued O b β N P L).H.partitioned x = true := by
+  obtain ⟨y, hy, z, hz, h⟩ := (partitioned_iff _ _).1 ho.2.snd
+  rw [partitioned_glued, hx]
+  exact ⟨_, mem_sub_inl.2 ⟨i, ho.2.fst, .inl ⟨ho, y, hy, rfl⟩⟩, _, mem_sub_inl.2 ⟨i, ho.2.fst, .inl ⟨ho, z, hz, rfl⟩⟩,
+    by simpa [comp, ho, ho.1] using h⟩
+
+private theorem means_inr (hβ : Function.Injective β) {x : Fin (glued O b β N P L).n} {i j : ι} {y : Fin (O i).n}
+    (hx : φ x = .inr ⟨i, y⟩) : OrdMeans (glued O b β N P L).H (glued O b β N P L).μ x (.atom (β j)) ↔
+      i = j ∧ OrdMeans (O i).H (O i).μ y (.atom (b i)) := by
+  have hf : ∀ (a : Fin (O i).n) (w : Fin (glued O b β N P L).n),
+      ((glued O b β N P L).H.partitioned ((φ).symm (.inr ⟨i, a⟩)) = false ∧
+        w ∈ (glued O b β N P L).H.sub ((φ).symm (.inr ⟨i, a⟩))) ↔
+      ∃ a', w = (φ).symm (.inr ⟨i, a'⟩) ∧ (O i).H.partitioned a = false ∧ a' ∈ (O i).H.sub a := by
+    intro a w
+    rw [partitioned_inr (Equiv.apply_symm_apply _ _), mem_glued_sub, Equiv.apply_symm_apply, mem_sub_inr]
+    constructor
+    · rintro ⟨h, a', h', ha⟩
+      exact ⟨a', by rw [← h', Equiv.symm_apply_apply], h, ha⟩
+    · rintro ⟨a', rfl, h, ha⟩
+      exact ⟨h, a', Equiv.apply_symm_apply _ _, ha⟩
+  obtain rfl : x = (φ).symm (.inr ⟨i, y⟩) := by rw [← hx, Equiv.symm_apply_apply]
+  rw [means_iff, means_iff]
+  constructor
+  · rintro ⟨a, h, hs, hb⟩
+    obtain ⟨z, rfl, hz⟩ := (path_lift (f := fun a : Fin (O i).n => (φ).symm (.inr ⟨i, a⟩)) hf).1 h
+    rw [glued_sub_nil, Equiv.apply_symm_apply] at hs
+    rw [glued_mu, Equiv.apply_symm_apply] at hb
+    obtain ⟨hb, he⟩ := mem_bearers.1 hb
+    exact ⟨(hβ he).symm, z, hz, sub_inr_nil.1 hs, hb⟩
+  · rintro ⟨rfl, z, hz, hs, hb⟩
+    refine ⟨_, (path_lift (f := fun a : Fin (O i).n => (φ).symm (.inr ⟨i, a⟩)) hf).2 ⟨z, rfl, hz⟩, ?_, ?_⟩
+    · rw [glued_sub_nil, Equiv.apply_symm_apply]; exact sub_inr_nil.2 hs
+    · rw [glued_mu, Equiv.apply_symm_apply]; exact mem_bearers.2 ⟨hb, rfl⟩
+
+private theorem means_inl (hβ : Function.Injective β) {x : Fin (glued O b β N P L).n} {j : ι} {X : Fin N}
+    (hx : φ x = .inl X) (hP : ¬ P X) :
+    OrdMeans (glued O b β N P L).H (glued O b β N P L).μ x (.atom (β j)) ↔
+      ∃ h : X.1 < (O j).n, OrdMeans (O j).H (O j).μ ⟨X, h⟩ (.atom (b j)) := by
+  have hc (i : ι) : ¬ Opened O P X i := fun h => hP h.1
+  constructor
+  · intro h
+    obtain ⟨hs, d, hd, -⟩ | ⟨-, -, y, hy, h⟩ | ⟨hp, -⟩ := ordMeans_cases _ _ h
+    · simp [glued_mu, hx, bearers] at hd
+    · rw [mem_glued_sub, hx] at hy
+      obtain ⟨i, hX, ⟨ho, -⟩ | ⟨-, hy⟩⟩ := mem_sub_inl.1 hy
+      · exact (hc i ho).elim
+      · obtain ⟨rfl, h'⟩ := (means_inr hβ hy).1 h
+        exact ⟨hX, h'⟩
+    · rw [not_partitioned_inl hx hP] at hp; cases hp
+  · rintro ⟨hX, h⟩
+    have hm : (φ).symm (.inr ⟨j, ⟨X, hX⟩⟩) ∈ (glued O b β N P L).H.sub x := by
+      rw [mem_glued_sub, hx, Equiv.apply_symm_apply]
+      exact mem_sub_inl.2 ⟨j, hX, .inr ⟨hc j, rfl⟩⟩
+    exact .union (List.ne_nil_of_mem hm) (not_partitioned_inl hx hP) hm
+      ((means_inr hβ (Equiv.apply_symm_apply _ _)).2 ⟨rfl, h⟩)
+
+private theorem edge_iff {x y : Fin (glued O b β N P L).n} : (x, y) ∈ (glued O b β N P L).H.edge ↔
+    ∃ i, ∃ u v : Fin (O i).n, (u, v) ∈ (O i).H.edge ∧ φ x = .inr ⟨i, u⟩ ∧
+      (φ y = .inr ⟨i, v⟩ ∨ ∃ h : v.1 < N, φ y = .inl ⟨v, h⟩) := by
+  have hm {p : Blob O N × Blob O N} : p ∈ edges O N ↔ ∃ i, ∃ u v : Fin (O i).n, (u, v) ∈ (O i).H.edge ∧
+      p.1 = .inr ⟨i, u⟩ ∧ (p.2 = .inr ⟨i, v⟩ ∨ ∃ h : v.1 < N, p.2 = .inl ⟨v, h⟩) := by
+    simp only [edges, List.mem_flatMap, Finset.mem_toList, Finset.mem_univ, true_and, Prod.exists]
+    refine exists_congr fun i => exists_congr fun u => exists_congr fun v => and_congr_right fun _ => ?_
+    by_cases h : v.1 < N <;> simp [h, Prod.ext_iff, and_or_left]
+  rw [show (glued O b β N P L).H.edge = (edges O N).map fun p => ((φ).symm p.1, (φ).symm p.2) from rfl, List.mem_map]
+  constructor
+  · rintro ⟨p, hp, he⟩
+    obtain ⟨rfl, rfl⟩ := Prod.mk.inj he
+    rw [Equiv.apply_symm_apply, Equiv.apply_symm_apply]
+    exact hm.1 hp
+  · intro h
+    exact ⟨(φ x, φ y), hm.2 h, by rw [Equiv.symm_apply_apply, Equiv.symm_apply_apply]⟩
+
+private theorem walk_back {k : ℕ} {x y : Fin (glued O b β N P L).n} (w : (glued O b β N P L).H.Walk k x y) :
+    ∀ {i : ι} {v : Fin (O i).n}, φ y = .inr ⟨i, v⟩ →
+      ∃ u, φ x = .inr ⟨i, u⟩ ∧ (O i).H.Walk k u v := by
+  induction w with
+  | nil => exact fun h => ⟨_, h, .nil _⟩
+  | snoc _ e ih =>
+    intro i v h
+    obtain ⟨j, u, v', he, hu, hv | ⟨_, hv⟩⟩ := edge_iff.1 e
+    · rw [h, Sum.inr.injEq, Sigma.mk.injEq] at hv
+      obtain ⟨rfl, hv⟩ := hv
+      obtain rfl := eq_of_heq hv
+      obtain ⟨z, hz, w⟩ := ih hu
+      exact ⟨z, hz, .snoc w he⟩
+    · rw [h] at hv; cases hv
+
+private theorem walk_copy {k : ℕ} {i : ι} {u v : Fin (O i).n} (w : (O i).H.Walk k u v) :
+    (glued O b β N P L).H.Walk k ((φ).symm (.inr ⟨i, u⟩)) ((φ).symm (.inr ⟨i, v⟩)) := by
+  induction w with
+  | nil => exact .nil _
+  | snoc _ e ih => exact .snoc ih (edge_iff.2 ⟨i, _, _, e, Equiv.apply_symm_apply _ _, .inl (Equiv.apply_symm_apply _ _)⟩)
+
+private theorem reaches_iff (hβ : Function.Injective β) {j : ι} {X : ℕ} (hX : X < N) (ℓ : ℕ) :
+    (glued O b β N P L).atoms.reaches (β j) X ℓ ↔ (O j).atoms.reaches (b j) X ℓ := by
+  constructor
+  · rintro ⟨hY, y, a, hs, hb, ha, k, hk, w⟩
+    have hx := index_named (O := O) (b := b) (β := β) (P := P) (L := L) hX hY
+    cases w with
+    | nil =>
+      obtain ⟨h, z, hz, hs', hb'⟩ := (con_inl hβ).1 (hx ▸ constituent_iff.1 ⟨y, ha, hs, hb⟩)
+      exact ⟨h, z, _, hs', hb', hz, 0, Nat.zero_le _, .nil _⟩
+    | snoc w e =>
+      obtain ⟨i, u, v, he, hu, hv | ⟨_, hv⟩⟩ := edge_iff.1 e
+      · rw [hx] at hv; cases hv
+      rw [hx, Sum.inl.injEq, Fin.mk.injEq] at hv
+      subst hv
+      obtain ⟨z, hz, w⟩ := walk_back w hu
+      rw [star_iff, hz] at ha
+      obtain ⟨y', hy', hzy⟩ := star_inr.1 ha
+      rw [glued_sub_nil, hy', sub_inr_nil] at hs
+      rw [glued_mu, hy'] at hb
+      obtain ⟨hb, hij⟩ := mem_bearers.1 hb
+      obtain rfl := hβ hij
+      exact ⟨v.2, y', z, hs, hb, hzy, _, hk, .snoc w he⟩
+  · rintro ⟨hY, y, a, hs, hb, ha, k, hk, w⟩
+    have hY' : X < (glued O b β N P L).n := Nat.lt_add_right _ hX
+    have hx := index_named (O := O) (b := b) (β := β) (P := P) (L := L) hX hY'
+    cases w with
+    | nil =>
+      have hc : ConstituentOf (glued O b β N P L).H (glued O b β N P L).μ ⟨X, hY'⟩ (β j) := by
+        rw [constituent_iff, hx]
+        exact (con_inl hβ).2 ⟨hY, y, ha, hs, hb⟩
+      obtain ⟨z, hz, hs', hb'⟩ := hc
+      exact ⟨hY', z, _, hs', hb', hz, 0, Nat.zero_le _, .nil _⟩
+    | snoc w e =>
+      refine ⟨hY', (φ).symm (.inr ⟨j, y⟩), (φ).symm (.inr ⟨j, a⟩), ?_, ?_, ?_, _, hk,
+        .snoc (walk_copy w) (edge_iff.2 ⟨j, _, _, e, Equiv.apply_symm_apply _ _, .inr ⟨hX, hx⟩⟩)⟩
+      · rw [glued_sub_nil, Equiv.apply_symm_apply]; exact sub_inr_nil.2 hs
+      · rw [glued_mu, Equiv.apply_symm_apply]; exact mem_bearers.2 ⟨hb, rfl⟩
+      · rw [star_iff, Equiv.apply_symm_apply, Equiv.apply_symm_apply]
+        exact star_inr.2 ⟨y, rfl, ha⟩
+
+private theorem glued_wellFormed (hβ : Function.Injective β) (hw : ∀ i, (O i).wellFormed = true) :
+    (glued O b β N P L).wellFormed = true := by
+  have hw i := (Reorganization.Refinement.wellFormed_iff (O i)).1 (hw i)
+  refine (Reorganization.Refinement.wellFormed_iff _).2 ⟨fun x h => ?_, fun x y hy z hz hne a hya hza => ?_,
+    fun x y c hx hy hc hc' => ?_⟩
+  · have h := plus_index h
+    rcases hx : φ x with X | ⟨i, u⟩
+    · rw [hx] at h
+      obtain ⟨v, hv, h⟩ := Relation.TransGen.head'_iff.1 h
+      obtain ⟨i, u, rfl⟩ : ∃ i u, v = .inr ⟨i, u⟩ := by
+        obtain ⟨i, _, ⟨_, y, _, h⟩ | ⟨_, h⟩⟩ := mem_sub_inl.1 hv <;> exact ⟨_, _, h⟩
+      obtain ⟨_, h, _⟩ := star_inr.1 h
+      cases h
+    · rw [hx] at h
+      obtain ⟨y, hy, h⟩ := plus_inr h
+      cases hy
+      exact (hw i).1 _ h
+  · have hya := plus_index hya
+    have hza := plus_index hza
+    rw [mem_glued_sub] at hy hz
+    rw [glued_comp, glued_comp] at hne
+    rcases hx : φ x with X | ⟨i, u⟩ <;> rw [hx] at hy hz hne
+    · obtain ⟨i, hX, hy⟩ := mem_sub_inl.1 hy
+      obtain ⟨j, hX', hz⟩ := mem_sub_inl.1 hz
+      obtain ⟨y', hy'⟩ : ∃ u, φ y = .inr ⟨i, u⟩ := by
+        obtain ⟨_, u, _, h⟩ | ⟨_, h⟩ := hy <;> exact ⟨_, h⟩
+      obtain ⟨z', hz'⟩ : ∃ u, φ z = .inr ⟨j, u⟩ := by
+        obtain ⟨_, u, _, h⟩ | ⟨_, h⟩ := hz <;> exact ⟨_, h⟩
+      rw [hy'] at hya hy hne
+      rw [hz'] at hza hz hne
+      obtain ⟨a₁, ha₁, hya⟩ := plus_inr hya
+      obtain ⟨a₂, ha₂, hza⟩ := plus_inr hza
+      rw [ha₁, Sum.inr.injEq, Sigma.mk.injEq] at ha₂
+      obtain ⟨rfl, ha₂⟩ := ha₂
+      obtain rfl := eq_of_heq ha₂
+      by_cases ho : Opened O P X i
+      · obtain ⟨_, u, hu, h⟩ | ⟨h, _⟩ := hy
+        swap; · exact h ho
+        obtain ⟨_, v, hv, h'⟩ | ⟨h', _⟩ := hz
+        swap; · exact h' ho
+        cases h; cases h'
+        exact (hw i).2.1 _ _ hu _ hv (by simpa [comp, ho, ho.1] using hne) _ hya hza
+      · simp [comp, ho] at hne
+    · obtain ⟨y', hy', hy⟩ := mem_sub_inr.1 hy
+      obtain ⟨z', hz', hz⟩ := mem_sub_inr.1 hz
+      rw [hy'] at hya hne
+      rw [hz'] at hza hne
+      obtain ⟨a₁, ha₁, hya⟩ := plus_inr hya
+      obtain ⟨a₂, ha₂, hza⟩ := plus_inr hza
+      rw [ha₁] at ha₂
+      cases ha₂
+      exact (hw i).2.1 _ _ hy _ hz (by simpa [comp] using hne) _ hya hza
+  · apply (φ).injective
+    rw [glued_sub_nil] at hx hy
+    rw [glued_mu] at hc hc'
+    rcases hx' : φ x with X | ⟨i, u⟩ <;> rw [hx'] at hx hc
+    · simp [bearers] at hc
+    rcases hy' : φ y with Y | ⟨j, v⟩ <;> rw [hy'] at hy hc'
+    · simp [bearers] at hc'
+    obtain ⟨hu, rfl⟩ := mem_bearers.1 hc
+    obtain ⟨hv, he⟩ := mem_bearers.1 hc'
+    obtain rfl := hβ he
+    rw [(hw i).2.2 u v _ (sub_inr_nil.1 hx) (sub_inr_nil.1 hy) hu hv]
+
+private theorem glued_holds (hβ : Function.Injective β) (hP : ∀ X, P X → ∃ i, Opened O P X i) {i : ι} {k : Key}
+    (hk : k.whole < N) (hL : ∀ X c, k = .inComponent X c → c ≠ L)
+    (hm : ∀ X, k = .member X → P X → ¬ (O i).atoms.holds k (b i))
+    (hc : ∀ X c, k = .inComponent X c → ¬ P X → ¬ (O i).atoms.holds k (b i)) :
+    (glued O b β N P L).atoms.holds k (β i) ↔ (O i).atoms.holds k (b i) := by
+  have hn {X : ℕ} (hX : X < N) : X < (glued O b β N P L).n := Nat.lt_add_right _ hX
+  have hx {X : ℕ} (hX : X < N) := index_named (O := O) (b := b) (β := β) (P := P) (L := L) hX (hn hX)
+  cases k with
+  | constituent X =>
+    have hk : X < N := hk
+    have hx := hx hk
+    have hn := hn hk
+    refine Iff.trans ⟨fun ⟨_, h⟩ => h, fun h => ⟨hn, h⟩⟩ (constituent_iff.trans ?_)
+    rw [hx]
+    exact con_inl hβ
+  | member X =>
+    have hk : X < N := hk
+    have hx := hx hk
+    have hn := hn hk
+    by_cases h : P X
+    · obtain ⟨j, ho⟩ := hP X h
+      exact iff_of_false (fun ⟨_, h'⟩ => not_means_atom_of_partitioned _ _ (partitioned_inl hx ho) _ h') (hm X rfl h)
+    · exact Iff.trans ⟨fun ⟨_, h⟩ => h, fun h => ⟨hn, h⟩⟩ (means_inl hβ hx h)
+  | reaches Y ℓ => exact reaches_iff hβ hk ℓ
+  | inComponent X c =>
+    have hk : X < N := hk
+    have hx := hx hk
+    have hn := hn hk
+    by_cases h : P X
+    swap
+    · refine iff_of_false (fun ⟨_, hp, _⟩ => ?_) (hc X c rfl h)
+      rw [not_partitioned_inl hx h] at hp
+      cases hp
+    constructor
+    · rintro ⟨_, -, y, hy, h'⟩
+      obtain ⟨hy, hyc⟩ := (mem_component_iff _ _ _ _).1 hy
+      rw [mem_glued_sub, hx] at hy
+      rw [glued_comp, hx] at hyc
+      rw [constituent_iff] at h'
+      obtain ⟨j, hj, ⟨ho, z, hz, hyz⟩ | ⟨ho, hyz⟩⟩ := mem_sub_inl.1 hy <;> rw [hyz] at hyc h'
+      · obtain ⟨rfl, h''⟩ := (con_inr hβ).1 h'
+        exact ⟨hj, ho.2.snd, z, (mem_component_iff _ _ _ _).2 ⟨hz, by simpa [comp, h, ho] using hyc⟩, h''⟩
+      · exact (hL X c rfl (by simpa [comp, h, ho] using hyc.symm)).elim
+    · rintro ⟨hj, hp, z, hz, h'⟩
+      have ho : Opened O P X i := ⟨h, hj, hp⟩
+      obtain ⟨hz, hzc⟩ := (mem_component_iff _ _ _ _).1 hz
+      refine ⟨hn, partitioned_inl hx ho, (φ).symm (.inr ⟨i, z⟩), (mem_component_iff _ _ _ _).2 ⟨?_, ?_⟩, ?_⟩
+      · rw [mem_glued_sub, hx, Equiv.apply_symm_apply]
+        exact mem_sub_inl.2 ⟨i, hj, .inl ⟨ho, z, hz, rfl⟩⟩
+      · rw [glued_comp, hx, Equiv.apply_symm_apply]
+        simpa [comp, h, ho] using hzc
+      · rw [constituent_iff, Equiv.apply_symm_apply]
+        exact (con_inr hβ).2 ⟨rfl, h'⟩
+
+end glue
+
+variable {ι : Type} {pos neg : ι → Set Key}
+
+theorem exists_org_iff [Finite ι] {β : ι → ℕ} (hβ : Function.Injective β) (hf : ∀ i, (pos i ∪ neg i).Finite) :
+    (∃ O : Org, O.wellFormed = true ∧ ∀ i, Fits O (β i) (pos i) (neg i)) ↔
+      (∀ i, ∃ O : Org, O.wellFormed = true ∧ ∃ b, Fits O b (pos i) (neg i)) ∧
+        ∀ i j X c, .member X ∈ pos i → .inComponent X c ∉ pos j := by
+  constructor
+  · rintro ⟨O, hw, h⟩
+    exact ⟨fun i => ⟨O, hw, _, h i⟩, fun i j X c hi hj =>
+      not_inComponent_of_member ((h i).1 _ hi) ((h j).1 _ hj)⟩
+  · rintro ⟨h, hc⟩
+    cases nonempty_fintype ι
+    choose O hw b hfit using h
+    have hfin := Set.finite_iUnion hf
+    obtain ⟨M, hM⟩ := (hfin.image Key.whole).bddAbove
+    obtain ⟨K, hK⟩ := (hfin.image fun k => match k with | .inComponent _ c => c | _ => 0).bddAbove
+    let P (X : ℕ) : Prop := ∃ i c, .inComponent X c ∈ pos i
+    have hN {i : ι} {k : Key} (hk : k ∈ pos i ∪ neg i) : k.whole < M + 1 :=
+      Nat.lt_succ_of_le (hM ⟨k, Set.mem_iUnion.2 ⟨i, hk⟩, rfl⟩)
+    have hL {i : ι} {k : Key} (hk : k ∈ pos i ∪ neg i) (X c : ℕ) (h : k = .inComponent X c) : c ≠ K + 1 := by
+      subst h
+      have : c ≤ K := hK ⟨_, Set.mem_iUnion.2 ⟨i, hk⟩, rfl⟩
+      omega
+    have hopen (X : ℕ) (hP : P X) : ∃ i, Opened O P X i := by
+      obtain ⟨i, c, hi⟩ := hP
+      obtain ⟨h, hp, -⟩ := (hfit i).1 _ hi
+      exact ⟨i, ⟨i, c, hi⟩, h, hp⟩
+    refine ⟨glued O b β (M + 1) P (K + 1), glued_wellFormed hβ hw, fun i => ⟨fun k hk => ?_, fun k hk => ?_⟩⟩
+    · refine (glued_holds hβ hopen (hN (.inl hk)) (hL (.inl hk)) ?_ ?_).2 ((hfit i).1 k hk)
+      · rintro X rfl ⟨j, c, hj⟩
+        exact (hc i j X c hk hj).elim
+      · rintro X c rfl hP
+        exact (hP ⟨i, c, hk⟩).elim
+    · exact fun h => (hfit i).2 k hk ((glued_holds hβ hopen (hN (.inr hk)) (hL (.inr hk))
+        (fun _ _ _ => (hfit i).2 k hk) fun _ _ _ _ => (hfit i).2 k hk).1 h)
+
+theorem movement_accounts_iff [Finite ι] (hf : ∀ i, (pos i ∪ neg i).Finite) :
+    (∃ O : Org, O.wellFormed = true ∧ ∃ b : ι → ℕ, ∀ i, Fits O (b i) (pos i) (neg i)) ↔
+      (∀ i, ∃ O : Org, O.wellFormed = true ∧ ∃ b, Fits O b (pos i) (neg i)) ∧
+        ∀ i j X c, .member X ∈ pos i → .inComponent X c ∉ pos j := by
+  constructor
+  · rintro ⟨O, hw, b, h⟩
+    exact ⟨fun i => ⟨O, hw, _, h i⟩, fun i j X c hi hj =>
+      not_inComponent_of_member ((h i).1 _ hi) ((h j).1 _ hj)⟩
+  · intro h
+    obtain ⟨β, hβ⟩ := Countable.exists_injective_nat ι
+    obtain ⟨O, hw, h⟩ := (exists_org_iff hβ hf).2 h
+    exact ⟨O, hw, β, h⟩
+
+theorem recorded_bearers_iff [Finite ι] (b : ι → ℕ) (hf : ∀ i, (pos i ∪ neg i).Finite) :
+    (∃ O : Org, O.wellFormed = true ∧ ∀ i, Fits O (b i) (pos i) (neg i)) ↔
+      (∀ i, ∃ O : Org, O.wellFormed = true ∧ ∃ b', ∀ j, b j = b i → Fits O b' (pos j) (neg j)) ∧
+        ∀ i j X c, .member X ∈ pos i → .inComponent X c ∉ pos j := by
+  constructor
+  · rintro ⟨O, hw, h⟩
+    exact ⟨fun i => ⟨O, hw, b i, fun j hj => hj ▸ h j⟩, fun i j X c hi hj =>
+      not_inComponent_of_member ((h i).1 _ hi) ((h j).1 _ hj)⟩
+  · rintro ⟨h, hc⟩
+    have key := (exists_org_iff (ι := Set.range b) (β := Subtype.val) Subtype.val_injective
+      (pos := fun n => ⋃ j : {j // b j = n.1}, pos j) (neg := fun n => ⋃ j : {j // b j = n.1}, neg j) fun n =>
+        (Set.finite_iUnion fun j : {j // b j = n.1} => hf j.1).subset (by
+          rw [← Set.iUnion_union_distrib])).2 ⟨?_, ?_⟩
+    · obtain ⟨O, hw, h⟩ := key
+      exact ⟨O, hw, fun i => ⟨fun k hk => (h ⟨b i, i, rfl⟩).1 k (Set.mem_iUnion.2 ⟨⟨i, rfl⟩, hk⟩),
+        fun k hk => (h ⟨b i, i, rfl⟩).2 k (Set.mem_iUnion.2 ⟨⟨i, rfl⟩, hk⟩)⟩⟩
+    · rintro ⟨_, i, rfl⟩
+      obtain ⟨O, hw, b', h⟩ := h i
+      refine ⟨O, hw, b', fun k hk => ?_, fun k hk => ?_⟩ <;> obtain ⟨⟨j, hj⟩, hk⟩ := Set.mem_iUnion.1 hk
+      exacts [(h j hj).1 k hk, (h j hj).2 k hk]
+    · intro m n X c hm hn
+      obtain ⟨i, hi⟩ := Set.mem_iUnion.1 hm
+      obtain ⟨j, hj⟩ := Set.mem_iUnion.1 hn
+      exact hc i j X c hi hj
+
+/-- One whole holding the bearer `0`. -/
+def plain : Org := ⟨1, ⟨fun _ => [], fun _ _ => 0, []⟩, fun _ => [0]⟩
+
+/-- A whole with two components, the first holding the bearer `0`. -/
+def divided : Org :=
+  ⟨3, ⟨fun x => if x = 0 then [1, 2] else [], fun _ y => y.1 - 1, []⟩, fun x => if x = 1 then [0] else []⟩
+
+theorem member_then_component :
+    (plain.wellFormed = true ∧ plain.atoms.holds (.member 0) 0) ∧
+      (divided.wellFormed = true ∧ divided.atoms.holds (.inComponent 0 0) 0) ∧
+        (∀ (O : Org) (b b' : ℕ), ¬ (O.atoms.holds (.member 0) b ∧ O.atoms.holds (.inComponent 0 0) b')) ∧
+          ∃ A : Atoms, A.holds (.member 0) 0 ∧ A.holds (.inComponent 0 0) 1 := by
+  refine ⟨⟨by decide +kernel, ⟨Nat.one_pos, .atom rfl (by simp [plain])⟩⟩, ⟨by decide +kernel, ?_⟩,
+    fun O b b' h => not_inComponent_of_member h.1 h.2,
+    ⟨fun _ _ => True, fun _ _ => True, fun _ _ _ => True, fun _ _ _ => True⟩, trivial, trivial⟩
+  exact ⟨by decide, by decide +kernel, (1 : Fin 3),
+    (mem_component_iff _ _ _ _).2 ⟨show (1 : Fin 3) ∈ [1, 2] by decide, rfl⟩, (1 : Fin 3), .refl, rfl,
+    show 0 ∈ [0] by decide⟩
+
+end Cascade.Organization.Occupancy.VisitedRecords
+~~~~~
+
+## LRL10 · The order of the work, step by step
+
+Times are UTC on 25 December 2026. Generated from the session log. It shows the lead’s steps; the investigators worked in parallel.
+
+- 09:23 · mcp__claude_ai__conversation_search
+- 09:23 · Lab: lab_status
+- 09:23 · Lab: commission_status
+- 09:23 · Lab: workspace_list
+- 09:23 · Bash Check machine resources and clone the two public repositories
+- 09:23 · Bash Locate the pinned revision and the named files
+- 09:23 · Bash Read the reconstruction and cut-image developments
+- 09:23 · Bash Read the walk-transport files and the provisioning script
+- 09:23 · Bash Read repository guidance and list the instruments
+- 09:23 · Lab: search_theorems
+- 09:23 · Lab: search_theorems
+- 09:23 · Lab: search_theorems
+- 09:23 · Lab: trace_dependencies
+- 09:24 · Lab: workspace_create
+- 09:24 · Bash Read the sufficiency and observation files
+- 09:24 · Bash Read the factorization and holonomy examples and count anonymous examples
+- 09:24 · Bash Read how the structural facts and sweep are computed
+- 09:24 · Lab: workspace_create
+- 09:24 · Bash Read the sweep rules and the readability example
+- 09:24 · Lab: workspace_create
+- 09:24 · Bash Restore the prebuilt Lean and Mathlib bundle locally as a fallback
+- 09:26 · Lab: workspace_create
+- 09:26 · Lab: workspace_create
+- 09:26 · Bash Inspect the local runtime and the corpus import graph
+- 09:26 · Bash Compile the corpus locally in dependency order, priority files first
+- 09:27 · Bash Locate the Lean toolchain and compiled libraries
+- 09:27 · Bash Start the local corpus build with corrected paths
+- 09:30 · Bash Write replacement proofs and list every anonymous example
+- 09:31 · Bash Write the proof-interior probe and inspect the committed index
+- 09:31 · Bash Check the walk-transport replacement proof
+- 09:32 · Bash Check the reconstruction, sufficiency and factorization replacements
+- 09:38 · Bash Run the proof-interior probe against known examples
+- 09:38 · Bash Fix the probe and rerun on known examples
+- 09:41 · Bash Restart the build with light files first and check its speed
+- 09:43 · Bash Set up the shared brief, blind packet and separate working folders
+- 09:43 · Agent A: corpus discovery
+- 09:43 · Agent B: proof-interior analysis
+- 09:43 · Agent C: blind recovery trial
+- 09:44 · Agent D: mathematical architecture
+- 09:44 · SendUserMessage
+- 09:44 · Bash Queue the heavy half of the build and read the coherent-assignment file
+- 09:44 · Bash Test the prospective gauge bridge for the holonomy theorem
+- 09:45 · Bash Wait for the build and the investigators
+- 09:45 · Bash Keep waiting for the build and the investigators
+- 10:04 · Bash Read the first two investigators' returns
+- 10:04 · Agent P: prospective trial
+- 10:04 · Bash Wait and check progress
+- 10:12 · Bash Diagnose why the heavy half of the build is slow
+- 10:12 · Bash Check read-ahead and total library size, then lower read-ahead
+- 10:14 · Bash Rebuild with files containing examples first, then a random sample of the rest
+- 10:14 · Bash Wait for the investigators
+- 10:32 · Bash Look over the probe's hits and repeated local propositions
+- 10:32 · Bash Check the two remaining investigators' progress
+- 10:38 · Bash Stop the slow half of the build to free the machine for checks
+- 10:39 · Agent E: critical assessment
+- 10:39 · Bash Wait for the investigators
+- 10:48 · Bash Read the full returns from B, D and P
+- 10:48 · Bash Independently recompile B's and P's best finds
+- 10:48 · Bash Independently recompile A's, C's and D's key files
+- 10:49 · Bash Read the critic's return and recompile its better route
+- 10:49 · Bash Check the axiom claims, the B075 history and the examples that re-derive named theorems
+- 10:49 · Bash Recompile the critic's route and test a family signal over induction invariants
+- 10:49 · Bash Read the other induction families the signal surfaced
+- 10:50 · Bash Read the two path-lifting proofs and the duration pair
+- 10:50 · Bash Test the path-lifting find and the shared duration law
+- 10:51 · Bash Write the assessment, bundle the evidence and check key numbers
+- 10:51 · Bash Tighten claims that outran the evidence
+- 10:51 · SendUserFile
+- 13:19 · Bash Check the surviving data and whether the corpus has moved
+- 13:19 · Bash See whether the committed index has whole-corpus references
+- 13:19 · Bash Extract the declaration graph with statement and proof dependencies separated
+- 13:24 · Bash Measure how much of the periodicity is mathematics and how much is filing
+- 13:24 · Bash Remove the artefact, rerun, and read the deepest alternating chain
+- 13:25 · Bash List what ties each two-way area pair together
+- 13:25 · Bash Find parallel independent results and test whether alternating areas hold more of them
+- 13:25 · Bash Rerun both corrected analyses
+- 13:25 · Bash Read the first batch of paired results
+- 13:25 · Bash Read the second batch of paired results
+- 13:26 · Bash Untie the area cycle, test prediction, and start compiling the finds
+- 13:27 · Bash Compile replacements for the four new finds
+- 13:28 · Bash Describe the shared layer, run a random-label control, and bundle the tool
+- 13:38 · Bash Stop the unfinished control, read the layer summary and bundle the scripts
+- 13:38 · SendUserFile
+- 14:00 · Bash List the single-use ties and search for near-twins within areas
+- 14:00 · Bash Read the single-string bridges
+- 14:00 · Bash Read the strongest same-area twins
+- 14:01 · Bash Read both ends of the choice-system and Withdrawal string
+- 14:01 · Bash Read both ends of the settles and sufficient string
+- 14:01 · Bash Read the results that could cross each string
+- 14:01 · Bash Try carrying the theory of minimal grounds into choice systems
+- 14:01 · Lab: search_theorems
+- 14:01 · Lab: search_theorems
+- 14:01 · Lab: search_theorems
+- 14:03 · Bash Pull the second string, then extract every bridge theorem's two sides
+- 14:03 · Bash Compile the second string and list every unused bridge
+- 14:04 · Bash Diagnose the compile and read the other top bridges
+- 14:04 · Lab: trace_dependencies
+- 14:04 · Lab: trace_dependencies
+- 14:04 · Lab: trace_dependencies
+- 14:04 · Lab: trace_dependencies
+- 14:04 · Lab: trace_dependencies
+- 14:04 · Bash Rebuild one library tree, compile string two, and read the third bridge
+- 14:09 · Bash Tie the two strings together and compile the result
+- 14:09 · Lab: search_theorems
+- 14:09 · Lab: search_theorems
+- 14:10 · Lab: search_theorems
+- 14:10 · Lab: search_theorems
+- 14:10 · Lab: search_theorems
+- 14:10 · Bash Save the bridge list and proofs into the bundle
+- 14:10 · SendUserFile
+- 14:15 · Bash Find what genealogy means in the engineering plan
+- 14:15 · Bash Read the blocker and minimal-set theory the new theorems may belong to
+- 14:16 · Bash Read the newly merged files that overlap my theorems
+- 14:16 · Bash Read the neighbouring blocker results and recheck use of the bridges at main
+- 14:16 · Lab: lab_status
+- 14:16 · Bash Build the relevant part of today's main locally
+- 14:16 · Lab: search_theorems
+- 14:16 · Lab: search_theorems
+- 14:16 · Lab: search_theorems
+- 14:16 · Lab: search_theorems
+- 14:16 · Lab: existing
+- 14:16 · Lab: existing
+- 14:21 · Bash Test whether one family carries the theorems and predicts a new one
+- 14:21 · Lab: search_theorems
+- 14:21 · Lab: search_theorems
+- 14:21 · Lab: search_theorems
+- 14:21 · Lab: search_theorems
+- 14:21 · WebSearch
+- 14:22 · Bash Compile the family file and recheck the morning's theorems on today's main
+- 14:22 · Lab: search_theorems
+- 14:22 · Lab: search_theorems
+- 14:22 · Lab: search_theorems
+- 14:22 · Lab: search_theorems
+- 14:24 · Bash Write the account, rebuild the zip and check its contents
+- 14:24 · SendUserFile
+
+## LRL11 · The lead’s Lab queries
+
+Repeats at 14:10 and 14:20 are polls of one job. A query that outlasts forty seconds answers “running” and must be asked again.
+
+- 09:23 · search_theorems related · `Cascade.Sufficiency.PointDetermination.ext_descent_iff`
+- 09:23 · search_theorems loogle · `Cascade.Language.Identifications.CoherentAssignment.Walk.transport`
+- 09:23 · search_theorems loogle · `Cascade.Observation.Resolves, iSup`
+- 09:23 · trace_dependencies used_by · `Cascade.Agreement.Rejoining.Reconstruction.recon_eq_iff`
+- 14:01 · search_theorems loogle · `Cascade.Withdrawal.IsGround, Cascade.ChoiceSystem.Predecessor.P`
+- 14:01 · search_theorems loogle · `Cascade.Withdrawal.Compact, Set.Finite`
+- 14:01 · search_theorems loogle · `Cascade.Support.Comparisons.Settles`
+- 14:04 · trace_dependencies used_by · `Cascade.ChoiceSystem.Predecessor.fw_iff_compact`
+- 14:04 · trace_dependencies used_by · `Cascade.Choice.Transversal.ExactConverses.ComparisonMenus.settles_iff_sufficient`
+- 14:04 · trace_dependencies used_by · `Cascade.Withdrawal.Partners.same_iff_profileEq`
+- 14:04 · trace_dependencies used_by · `Cascade.Organization.Correspondence.WalkRealization.segmented_iff_realized`
+- 14:04 · trace_dependencies used_by · `Cascade.Representatives.Instances.DisjointUnion.unionDecides_iff`
+- 14:09 · search_theorems loogle · `Cascade.ChoiceSystem.Predecessor.P, Finset.card`
+- 14:09 · search_theorems loogle · `Cascade.ChoiceSystem.Predecessor.Defeats, Minimal`
+- 14:10 · search_theorems loogle · `Cascade.ChoiceSystem.Predecessor.P, Finset.card`
+- 14:10 · search_theorems loogle · `Cascade.ChoiceSystem.Predecessor.Defeats, Minimal`
+- 14:10 · search_theorems loogle · `Cascade.ChoiceSystem.Predecessor.Defeats`
+- 14:16 · search_theorems loogle · `Cascade.ChoiceSystem.Predecessor.P, Cascade.Withdrawal.IsGround`
+- 14:16 · search_theorems loogle · `Cascade.ChoiceSystem.Predecessor.P, Cascade.Family.UpperSets.Boundary.blocker`
+- 14:16 · search_theorems loogle · `Cascade.Support.Comparisons.Settles, Set.ncard`
+- 14:16 · search_theorems loogle · `Cascade.Family.UpperSets.Boundary.blocker`
+- 14:16 · existing  · `Cascade.ChoiceSystem.Predecessor.fw_iff_compact`
+- 14:16 · existing  · `Cascade.Withdrawal.IsGround`
+- 14:21 · search_theorems loogle · `Cascade.ChoiceSystem.Predecessor.P, Cascade.Withdrawal.IsGround`
+- 14:21 · search_theorems loogle · `Cascade.ChoiceSystem.Predecessor.P, Cascade.Family.UpperSets.Boundary.blocker`
+- 14:21 · search_theorems loogle · `Cascade.Support.Comparisons.Settles, Set.ncard`
+- 14:21 · search_theorems loogle · `Cascade.Family.UpperSets.Boundary.blocker`
+- 14:22 · search_theorems loogle · `Cascade.ChoiceSystem.Predecessor.P, Cascade.Withdrawal.IsGround`
+- 14:22 · search_theorems loogle · `Cascade.ChoiceSystem.Predecessor.P, Cascade.Family.UpperSets.Boundary.blocker`
+- 14:22 · search_theorems loogle · `Cascade.Support.Comparisons.Settles, Set.ncard`
+- 14:22 · search_theorems loogle · `Cascade.Family.UpperSets.Boundary.blocker`
+
+## LRL12 · Will’s commission of 25 December, 04:23, in full
+
+It carries ChatGPT’s findings, and Will’s distinctions between kinds of replication and levels of reuse. Headings are nested.
+
+While the investigation into mechanical discovery of mathematical composition is underway, I want to undertake a fresh, complementary investigation.
+
+ChatGPT has conducted three additional independent investigations of our actual corpus, including cross-examination of their findings. They have identified several instances of already-established mathematics being independently reconstructed inside other mathematical developments, as well as examples of mathematical compositions whose significance our current structural machinery does not fully expose.
+
+No implementation yet. I want to understand the mathematics, the opportunities, and the instruments we might develop before deciding how to proceed.
+
+1. Logical replication elimination as an independent objective
+
+I want to establish an important distinction.
+
+Our efforts at mathematical consolidation have understandably concentrated on eliminating equivalent declarations, redundant constructions, and independently developed versions of the same mathematics.
+
+But eliminating redundant declarations is only one way of improving mathematical coherence.
+
+Smaller cards that expose their mathematical dependencies are just as valuable as fewer cards.
+
+If a proof independently establishes a proposition that is already available elsewhere in our mathematics, then we have an opportunity to eliminate logical replication even if the statement of the theorem, its mathematical home, and its existence as an independent declaration remain unchanged.
+
+I want us to distinguish:
+
+* Replication of mathematical statements.
+* Replication of definitions and constructions.
+* Replication of mathematical reasoning within proofs.
+* Replication of mathematical interpretations and representations.
+* Replication of entire subsidiary mathematical developments.
+
+Our objective should not be the minimum number of cards, the minimum number of declarations, or even the minimum number of lines of Lean.
+
+It should be mathematics that is established coherently, whose established substance is available for subsequent development, and whose mathematical dependencies are exposed rather than silently reconstructed.
+
+This is central to my ambition for Cascade to progress in something like the sense in which mathematics progresses through the books of Euclid.
+
+A corpus with more meaningful named mathematical results, but less independently replicated mathematical reasoning, may be a considerable improvement.
+
+2. Connection to our overarching compositional ambition
+
+The governing ambition remains:
+
+```mermaid
+flowchart TD
+    I[Inquiry] --> IO[Inquiry over Organization]
+    O[Organization] --> IO
+    IO --> IOS[Inquiry over Organizational States]
+    S[State] --> IOS
+    IOS --> IOSS[Inquiry over Organizational States under Stress]
+    T[Stress] --> IOSS
+    IOSS --> D[Further mathematical developments]
+```
+
+Each node is a coherent mathematical development available for further composition.
+
+I now see two complementary directions of investigation.
+
+Forward composition: Take existing mathematical developments and discover constructions through which they produce further mathematics.
+
+Backward discovery of composition: Examine existing mathematics, discover where it reconstructs mathematics already established elsewhere, and determine whether it can instead be understood as a composition, interpretation, specialization, or application of those existing developments.
+
+These may turn out to be different directions of investigation of the same underlying mathematical architecture.
+
+I do not want the present investigation reduced to proof golfing, searching for shorter tactic scripts, or conventional code deduplication.
+
+A shorter proof is particularly valuable when its shortening reveals something about the mathematical structure of Cascade.
+
+3. Concrete findings from ChatGPT’s investigations
+
+The following were obtained through targeted, read-only investigations of the compiled corpus at f0d00339fa7219d8f8ae553db6344398977e2030.
+
+This edition covered 2,312 compiled corpus files, with 42,356 population records. Loogle covered 2,595 modules, including the additional indexed material.
+
+These are targeted findings, not an exhaustive corpus census. The investigators did not modify the repository or re-elaborate their proposed replacement proofs.
+
+Please independently reproduce, challenge, and extend these findings.
+
+A. General reconstruction and Assembly
+
+In:
+
+CascadeMemory/Agreement/Rejoining/Reconstruction.lean
+
+we have an abstract extraction and reconstruction development, including:
+
+* gc
+* recon_eq_iff
+* realize_iff
+
+The file also develops an interpretation of this mathematics for Assembly through the carrier of interface-matched pairs, dependent side projections, and the two side sets.
+
+In:
+
+CascadeMemory/Assembly/FieldLocality/CutImage.lean
+
+we have the named theorem:
+
+Cascade.Assembly.CutImage.image_eq_join_iff
+
+The named theorem establishes its result using four specialized helpers:
+
+* amalg_of_image_eq_join
+* ins_image_of_image_eq_join
+* out_image_of_image_eq_join
+* image_eq_join_of
+
+However, an anonymous example at the end of Reconstruction.lean already establishes exactly the same quantified proposition using the general reconstruction theorem in four proof commands.
+
+The four specialized helper proofs collectively represent approximately 60–70 lines of mathematics. The named theorem itself already has a small proof, so this is not literally a reduction of the individual theorem from 70 lines to four.
+
+The investigators also verified that the helpers have differing independent uses. Some cannot simply be removed. Their own proofs may instead become consequences of the general reconstruction mathematics.
+
+There is a further related candidate:
+
+Observation.PointDetermination.Correspondences.amalg_iff_image_eq_join
+
+appears to establish the same mathematical assertion as:
+
+Assembly.Reconstruction.amalg_iff_closed
+
+after rewriting with the relevant extraction and reconstruction characterizations.
+
+Please investigate whether there is a common mathematical development here that has not been fully expressed in our existing dependency structure.
+
+Most remarkably, the compiled facts report zero written consumers of recon_eq_iff, despite the existing anonymous example demonstrating its applicability.
+
+This exposes a limitation of our mathematical accounting: we have established and compiled a mathematical relationship that is absent from the named-declaration dependency graph.
+
+B. Literal replication within a proof
+
+In:
+
+CascadeMemory/Language/Identifications/NetworkGauges.lean
+
+the proof of:
+
+Network.exists_pattern_labelling
+
+locally establishes the proposition:
+
+∀ {i j} (w : Walk src tgt i j) (x : X i),
+  p j (w.transport σ x) = p i x
+
+It does this by induction on the walk.
+
+However, the file already imports:
+
+CascadeMemory/Language/Identifications/PatternPreservingChoices.lean
+
+which contains:
+
+Walk.transport_pattern
+
+This theorem establishes exactly the same proposition, under the same hypotheses, with essentially the identical induction. The investigators independently compared the two proofs.
+
+The local proposition is used once and appears replaceable by the established theorem. A prospective proof is:
+
+⟨fun i => (hc i).some.transport σ,
+ fun i => ((hc i).some).transport_pattern hσ⟩
+
+This replacement has not yet been re-elaborated.
+
+Furthermore, Network.exists_ident_iff_coboundary, located shortly afterwards in the same file, already employs Walk.transport_pattern directly.
+
+This is an especially valuable positive control for a proof-internal reuse instrument.
+
+There is no need to invent a definition, discover a representation theorem, reorganize the corpus, or create a new mathematical abstraction. The relevant mathematics is already available at the point of use.
+
+We simply need to discover that an existing proof is unnecessarily reconstructing it.
+
+C. Sufficiency and Observation
+
+Consider:
+
+Sufficiency.PointDetermination.ext_descent_iff
+
+in AdditiveOperations.lean, and:
+
+Observation.PointDetermination.Hitting.iSup_descent_iff
+
+in Hitting.lean.
+
+The former concerns unions of set-valued contributions. The latter establishes the corresponding mathematics for complete lattices.
+
+Again, an existing compiled anonymous example derives the former result from the latter using Correspondences.ext_eq_biUnion.
+
+A similar relationship appears between:
+
+* Sufficiency.PointDetermination.ext_eq_iff_points
+* Observation.PointDetermination.Hitting.iSup_eq_iff_points
+
+But there is an additional structural issue.
+
+Hitting.lean imports Correspondences.lean, which imports AdditiveOperations.lean.
+
+A straightforward replacement of the specialized proof with an application of the general theorem in its present home would therefore introduce an import cycle.
+
+This is directly relevant to our investigation of developmental periodicity.
+
+Perhaps the mathematics of complete-lattice-valued operations should be established independently and subsequently employed by both developments. Perhaps there is a shared mathematical foundation that our present organization does not adequately expose.
+
+Do not undertake that reorganization yet. Investigate it.
+
+I am particularly interested in whether the discovery of proof-internal reuse opportunities can itself reveal mathematical organizational problems, missing abstractions, and composite developments.
+
+D. Correspondence readability as Observation factorization
+
+Another candidate is:
+
+Correspondence.Transfer.FamilyTransfer.readable_iff_cofiber_constant
+
+The existing proof establishes the existence of a readable counterpart by direct classical choice reasoning.
+
+Our adopted mathematics already contains:
+
+Cascade.Observation.resolves_iff_factor
+
+The investigators identified an interpretation using:
+
+* The admitted relation span FamilyTransfer.span Rel Γ Δ.
+* The second projection as the observation.
+* The original question composed with the first projection as the payload.
+
+The readability condition then corresponds to factorization through the observation, and constancy on cofibres corresponds to Observation.Resolves.
+
+The underlying hypotheses are compatible, although some conversion between the respective formulations is necessary.
+
+This is a prospective replacement, not a compiled result.
+
+It is a useful contrast with the literal induction replication above, because discovery here requires recognizing a mathematical interpretation, not merely matching a local proposition verbatim.
+
+4. Other existing composite developments
+
+The investigators also found relationships that appear to go beyond isolated proof simplification.
+
+Assembly over Inspection
+
+An actual sequence of named mathematical dependencies runs through:
+
+* Assembly.eqRep_iff_difunctional
+* Assembly.Surgery.DifunctionalComponents.exists_amalg_iff_difunctional
+* Inspection.HiddenConditions.RouteCriterion.exists_exterior_iff
+* some_exterior_interface_iff
+* outside_interface_iff_empty_route
+
+This makes the mathematics of amalgamating interfaces available to Inspection and subsequently to particular configurations involving seals, valves, and routes.
+
+The qualification is that the route-list representation here is not the native mathematics of Org. Thus it supports an Assembly–Inspection composition, not necessarily the Organization composition we originally sought.
+
+Form, Agreement, and Language
+
+In Agreement.Rejoining.Factorization, the results:
+
+* exists_realized_iff_canon
+* field_subset_iff_subset_canon
+
+directly employ the general extraction and reconstruction mathematics.
+
+The subsequent mathematics establishes relationships among gluing, join dependencies, local hulls, and free realization. Further developments establish realization criteria and subsequently engage the mathematics of Language and coherent identification along networks of bijections.
+
+In particular:
+
+Agreement.Rejoining.CyclicWindows.exactlyRealized_iff_holonomy
+
+uses the existing mathematics of walks and transport, but does not directly employ the more substantial Language results:
+
+* Network.exists_ident_iff_holonomy
+* Network.exists_gauge_of_isIdent
+
+There may be an opportunity to express its proof through the already-established mathematics of coherent identification and gauges, rather than independently reconstructing path-independence reasoning.
+
+This is a prospective bridge. It has not been demonstrated that the replacement would be shorter or mathematically preferable.
+
+Assembly over Correspondence
+
+Correspondence.Transfer.PresentationTransport.beckChevalley_iff
+
+uses:
+
+Assembly.Compatibility.BeckChevalley.bc_iff_weakPullback
+
+to characterize relations between admitted cases in terms of agreement of answers.
+
+The general Beck–Chevalley theorem also has consumers in other mathematical developments.
+
+Investigate whether these consumers reveal a shared interface, a branching family of applications, or a more substantial composite development.
+
+I want these examples investigated alongside genuinely new examples found independently across the corpus.
+
+Do not limit the study to Inquiry, Organization, State, or Stress. The purpose is to discover the architecture of our actual mathematics wherever it occurs.
+
+5. What our existing tools can and cannot see
+
+ChatGPT ran a small live comparison.
+
+Querying:
+
+search_theorems(match="related", query="Cascade.Sufficiency.PointDetermination.ext_descent_iff")
+
+returned zero generalizations, despite the existing anonymous example demonstrating the generalization.
+
+But querying Loogle with:
+
+Cascade.Observation.Resolves, iSup
+
+returned precisely iSup_descent_iff.
+
+Similarly, querying Loogle for:
+
+Cascade.Language.Identifications.CoherentAssignment.Walk.transport
+
+returned Walk.transport_pattern among thirteen results.
+
+A cheaper structural pattern query also returned the desired theorem.
+
+This is important.
+
+Loogle is capable of finding the relevant mathematics once the appropriate mathematical proposition or abstraction has been identified.
+
+What we are missing is a systematic way to identify those propositions and abstractions within our own proofs and present them to the instruments.
+
+The investigators also examined our existing sweep and structural facts.
+
+Their observations include:
+
+* shared_proof groups proofs with exactly identical sets of written proof references, subject to its thresholds.
+* repeated_construction examines certain definitions with common sets of body references.
+* generalization matches whole statements structurally.
+* Our compiled facts include statement and proof sizes, references, and construction roles.
+* Loogle searches indexed statements, not the mathematical propositions silently established inside their proofs.
+* Anonymous examples are not represented as named mathematical consumers in the existing dependency graph.
+
+These mechanisms are useful. But they do not systematically investigate whether an intermediate mathematical proposition established inside a proof is already available elsewhere.
+
+Please verify the precise current behavior rather than relying exclusively on this description.
+
+6. Investigate proof-internal reuse machinery
+
+I want us to investigate the following possible mechanism.
+
+1. Identify mathematically substantial portions of existing proofs.
+2. Recover the actual elaborated propositions established by those portions.
+3. Preserve the surrounding local context, assumptions, dependent types, and relevant instances.
+4. Search the corpus and Mathlib for mathematics that already establishes those propositions.
+5. Where appropriate, investigate generalizations, unfolding, equivalences, and typed interpretations.
+6. Verify whether the existing proof can employ the discovered mathematics instead.
+7. Examine the resulting mathematical dependencies.
+8. Determine whether the opportunity reveals a wider family of replicated reasoning or an unrecognized mathematical composition.
+
+Investigate possible sources of evidence:
+
+* Explicit local have and suffices propositions.
+* Local auxiliary definitions and constructions.
+* Induction invariants.
+* Intermediate conclusions in calculational arguments.
+* Tactic proof states.
+* Elaborated proof-term subexpressions and their types.
+* Repeated existence and uniqueness constructions.
+* Recurring uses of classical choice, gluing, quotienting, reconstruction, and transport.
+
+I do not want to generate and search every subexpression or every tactic goal indiscriminately.
+
+Investigate principled ways to identify the mathematically informative portions of proofs.
+
+For example, does the size of a subproof, the novelty of its local proposition, its repeated occurrence across developments, or its relationship to known constructions provide a useful signal?
+
+Can we prioritize regions of a proof that establish a coherent intermediate mathematical result, rather than small incidental obligations?
+
+Can we use inexpensive structural matching first, followed by Loogle or Lean-based confirmation where justified?
+
+Can our existing Lean Beam machinery, proof-state inspection, compiled structural facts, and consolidation instruments already supply substantial portions of this mechanism?
+
+Investigate the need for additional instrumentation, but do not assume we need a new search engine.
+
+7. Investigate several levels of discovery
+
+Please distinguish at least the following kinds of opportunity.
+
+Level	Description
+Direct reuse	An existing theorem exactly establishes a local proposition.
+Definitional reuse	A local proposition becomes an existing result through unfolding or ordinary rewriting.
+Generalized reuse	An independently established general theorem subsumes the local mathematics.
+Interpretive reuse	A typed interpretation makes an existing mathematical development applicable.
+Shared abstraction	Several proof constructions reveal the need for a common mathematical construction or theorem.
+Developmental composition	Recognizing and establishing these relationships makes a substantial body of mathematics available for further composition.
+
+The first level may be inexpensive and straightforward. The latter levels may require substantial mathematical investigation.
+
+Do not evaluate the prospects of the entire enterprise solely by the success rate at one level.
+
+In particular, I do not want an unsuccessful syntactic matcher to become evidence against interpretive reuse or the discovery of mathematical composition.
+
+8. Anonymous examples and unrecorded mathematical relationships
+
+We now possess instances in which a relationship has been established in a compiling Lean file but is absent from the named dependency structure.
+
+Can our machinery identify anonymous examples that:
+
+* Demonstrate an existing theorem as a consequence of another development.
+* Establish an equivalence or generalization not otherwise reflected in the named declarations.
+* Demonstrate a common construction underlying individually developed results.
+* Reveal opportunities for logical replication elimination.
+
+Investigate whether these examples constitute a valuable source of existing mathematical evidence for consolidation and compositional discovery.
+
+I do not want to introduce a registry of these relationships or require investigators to author additional prose or metadata.
+
+If these relationships can be mechanically derived from Lean, we should investigate deriving them.
+
+Also distinguish examples that genuinely establish reusable general relationships from examples whose purpose is merely to provide a concrete witness, counterexample, or regression test.
+
+9. Link this investigation to developmental periodicity
+
+I am increasingly interested in whether logical replication, latent composition, and periodicity are manifestations of the same structural problem.
+
+When a new proof reuse opportunity would introduce an import cycle, investigate why.
+
+Possibilities include:
+
+* General mathematics has been developed inside a specialized subject.
+* A result belongs to a composite development rather than one of its constituents.
+* Two apparently different developments share an unrecognized foundation.
+* We have expressed a mathematical relationship through unnecessarily entangled definitions.
+* The apparent problem is simply a consequence of present file granularity.
+
+Can repeated proof-internal reuse opportunities reveal the coherent underlying mathematical developments more effectively than area-level dependency analysis alone?
+
+Conversely, can the periodicity machinery identify regions of the corpus that are especially promising places to investigate logical replication?
+
+Investigate the two approaches together.
+
+Do not presume that every apparent cycle must be eliminated or that every declaration must be moved into the earliest possible file.
+
+The objective is mathematical coherence, not an aesthetically pleasing graph.
+
+10. How we should evaluate success
+
+Please develop an assessment that does not rely exclusively on:
+
+* Number of cards removed.
+* Number of declarations removed.
+* Lines of source removed.
+* Number of theorem matches.
+* Number of new dependency edges.
+
+Those measures may be informative, but none adequately captures the objective.
+
+Consider separately:
+
+1. Mathematical reasoning no longer independently reconstructed.
+2. Established theorems and developments made explicitly available at their points of use.
+3. Families of related proofs simplified through a common result.
+4. Independent reuse of new shared mathematical constructions.
+5. Newly exposed relationships between developments.
+6. Improved ability to extend the mathematics without reconstructing its foundations.
+7. Preservation of the original mathematical substance.
+
+A proof shortened through an opaque general-purpose tactic is not necessarily an improvement in this sense.
+
+Neither is extracting a hundred lines into a private helper and replacing the original proof with a one-line call, if we have merely relocated the same reasoning.
+
+Conversely, establishing a 100-line general construction that allows several independently developed mathematical arguments to become short corollaries may be extremely valuable even before we obtain a net reduction in source size.
+
+Recall B075’s independently written VisitedRecords construction of 619 lines, subsequently replaced by a 66-line corollary of the shared realization mathematics.
+
+That is a central example of what we should be seeking, not merely an incidental consequence of the investigation.
+
+11. Independent investigations and experiments
+
+Please dispatch several independent investigators, with complementary and overlapping remits.
+
+A. Corpus discovery
+
+Find additional concrete examples of logical replication and latent mathematical composition across the actual corpus. Include both replicated local reasoning and larger independently reconstructed mathematical developments.
+
+B. Proof-internal structural analysis
+
+Investigate how to identify mathematically substantial intermediate propositions and constructions using our existing machinery. Determine which parts can be accomplished with existing capabilities and which require additional instrumentation.
+
+C. Search and reuse
+
+Test combinations of structural matching, Loogle, unfolded comparison, equivalence consolidation, theorem search, and existing Lean instruments against known and prospective reuse opportunities.
+
+D. Mathematical architecture
+
+Investigate whether the discovered opportunities reveal shared foundations, important missing abstractions, unrecognized composite developments, or problematic alternating dependencies between developments.
+
+E. Critical assessment
+
+Investigate false positives, incidental proof compression, redundant abstraction, shifted complexity, inappropriate generalization, dependency cycles, computational costs, and misleading measures of success.
+
+Have them challenge one another’s findings.
+
+Use the lowest responsible model, bounded investigative scopes, and reasonable experimental budgets.
+
+The known examples from ChatGPT’s investigations should provide positive controls, but also use blind and prospective investigations. Do not design a mechanism exclusively to recover the examples we already know.
+
+For a blind experiment, give the investigator the existing proof without identifying the earlier theorem or development that might subsume it. Determine whether the available machinery can help recover that relationship.
+
+For a prospective experiment, investigate previously unexamined parts of the corpus selected by mechanically derived structural signals.
+
+Where appropriate, check alternative proofs in disposable Lean experiments and compare their actual mathematical dependencies.
+
+12. Constraints and deliverables
+
+This is investigation only.
+
+* No implementation of new tools.
+* No production changes.
+* No systematic proof replacements or corpus reorganization.
+* No new authored metadata, mathematical registers, or parallel stores.
+* No interference with existing commissions.
+* No GitHub Actions.
+
+Disposable mathematical experiments are appropriate. Preserve their evidence and distinguish newly verified results from source-based reasoning and prospective suggestions.
+
+Return a consolidated assessment containing:
+
+* Confirmed instances of logical replication.
+* Prospective instances and outstanding mathematical obligations.
+* A classification of the kinds of reuse discovered.
+* Existing mathematical compositions newly exposed by the investigation.
+* Findings relevant to developmental periodicity and mathematical organization.
+* The effectiveness and limitations of our current tools.
+* Proposed new combinations of existing tools.
+* Any genuinely necessary additional mathematical instrumentation.
+* Concrete results of the blinded and prospective experiments.
+* A proposed means of evaluating logical replication elimination as an independent objective of Cascade.
+* Recommendations for the smallest worthwhile subsequent experiments.
+
+I want this investigation coordinated intellectually with our ongoing investigation of composition discovery, but I do not want it swallowed by that investigation or reduced to finding bridges between pairs of theorems.
+
+13. The ultimate objective
+
+I want Cascade’s mathematical developments to become increasingly available to one another.
+
+When we establish mathematics in one place, we should be able to employ that mathematics elsewhere, recognize where it has already been independently reconstructed, and discover the larger mathematical developments formed by their relationships.
+
+We should be able to establish a general result once and subsequently develop entire bodies of mathematics that avail themselves of it.
+
+We should be able to discover that we have already developed portions of the mathematics depicted in my original diagram without realizing that we had done so.
+
+And we should increasingly have instruments that expose these opportunities mechanically.
+
+The elimination of logical replication is not merely housekeeping. It may be one of our most important instruments for discovering the compositional architecture of Cascade itself.
+
+Please undertake the investigation with that ambition intact.
+
+## LRL13 · Index of this contribution’s evidence
+
+Fingerprints are the first twelve characters of the file’s SHA-256. Generated files (batches of imports, compiled objects, logs) are left out; the scripts that make them are in the Tools appendix.
+
+| File | Bytes | SHA-256 | Where |
+|---|---:|---|---|
+| `LR/Logical replication assessment.md` | 16974 | 5449f73ec62a | Hypothesis |
+| `LR/returns/A.md` | 6375 | f04071f691ae | Hypothesis |
+| `LR/returns/D.md` | 8789 | fc64bb4d9a3e | Hypothesis |
+| `LR/returns/E.md` | 9703 | 7312f4e128e2 | Hypothesis |
+| `LR/lead/Meets.lean` | 1730 | 50c6d9da5481 | Hypothesis |
+| `LR/lead/Traps.lean` | 1189 | 774a73c70bfd | Hypothesis |
+| `LR/lead/TrapsMore.lean` | 1474 | 66e8addf13c9 | Hypothesis |
+| `LR/lead/A1.lean` | 3417 | bac5554a9c20 | Hypothesis |
+| `LR/lead/B1.lean` | 1651 | 0a464b530c0d | Hypothesis |
+| `LR/lead/C1.lean` | 2267 | d3de701867b6 | Hypothesis |
+| `LR/lead/H1.lean` | 2606 | f040b8be9ef1 | Hypothesis |
+| `LR/lead/L1.lean` | 2138 | fb68e53d61e6 | Hypothesis |
+| `LR/lead/L2.lean` | 1111 | e3260a44b7eb | Hypothesis |
+| `LR/lead/Ax.lean` | 501 | 5dd246bc60fd | Hypothesis |
+| `LR/A/V1_Bisim.lean` | 18473 | 37c316ccd7b6 | Hypothesis |
+| `LR/A/V2_Comp.lean` | 780 | 9503e833dfb1 | Hypothesis |
+| `LR/A/V3_Dec.lean` | 3382 | a954583990dc | Hypothesis |
+| `LR/A/V4_Rel.lean` | 1736 | e21171eb01ac | Hypothesis |
+| `LR/A/V5_Univ.lean` | 1265 | 01a543200975 | Hypothesis |
+| `LR/B/verify.lean` | 1295 | c7294dd7ef55 | Hypothesis |
+| `LR/B/verify2.lean` | 1069 | 694107352736 | Hypothesis |
+| `LR/C/Repl.lean` | 7605 | 0dbfb10da09e | Hypothesis |
+| `LR/C/Two.lean` | 445 | 33cf1e4af30b | Hypothesis |
+| `LR/D/Hub.lean` | 3943 | 7377210769b0 | Hypothesis |
+| `LR/D/Hub2.lean` | 992 | 6cab2638de0e | Hypothesis |
+| `LR/D/Min.lean` | 1929 | 923df3891739 | Hypothesis |
+| `LR/D/Deps.lean` | 1555 | 8e846bff36e8 | Hypothesis |
+| `LR/P/R1.lean` | 1266 | cdf5076f8f38 | Hypothesis |
+| `LR/P/R2.lean` | 1604 | 5b5d7663cba9 | Hypothesis |
+| `LR/P/R3.lean` | 1039 | 55051ac74772 | Hypothesis |
+| `LR/P/R4.lean` | 108 | 1c73b8aa5188 | Hypothesis |
+| `LR/P/R5.lean` | 1978 | 1a591bb47119 | Hypothesis |
+| `LR/P/R6.lean` | 700 | 32e8bbe2a14d | Hypothesis |
+| `LR/P/R7.lean` | 80 | ed8f959ff6da | Hypothesis |
+| `LR/E/M14.lean` | 6117 | abd52bd9725a | Hypothesis |
+| `LR/returns/B.md` | 8823 | dca0450f7dcc | Tools |
+| `LR/returns/C.md` | 7794 | 1417eb1587ea | Tools |
+| `LR/returns/P.md` | 4564 | d6718a58d9cf | Tools |
+| `LR/BRIEF.md` | 3045 | c321bb1a5488 | Tools |
+| `LR/C/PACKET.md` | 965 | 7e733526f56f | Tools |
+| `LR/P/RULE.md` | 1423 | 9f922eb5b776 | Tools |
+| `LR/probe/Locals.lean` | 4339 | e9d4317a8ec4 | Tools |
+| `LR/probe/Match.lean` | 2952 | c347a536b8ef | Tools |
+| `LR/probe/probe.py` | 3054 | 336dcceb3812 | Tools |
+| `LR/probe/show.py` | 321 | ac26b27a31e5 | Tools |
+| `LR/probe/build.py` | 2541 | b5cdd3a069e2 | Tools |
+| `LR/probe/lr` | 395 | 809078b0d4ec | Tools |
+| `LR/B/Scale.lean` | 5822 | 42f90b06a150 | Tools |
+| `LR/B/Match.lean` | 3047 | 4762348706ee | Tools |
+| `LR/B/scale.py` | 1213 | 79a37b13b89a | Tools |
+| `LR/B/global.py` | 1835 | f0a4cc18e094 | Tools |
+| `LR/B/an.py` | 2797 | bb6afd87e8f7 | Tools |
+| `LR/B/an2.py` | 1415 | a583d9cab1a9 | Tools |
+| `LR/B/an3.py` | 772 | 430f5e076ff5 | Tools |
+| `LR/B/ex.py` | 5347 | 26b84f539ce2 | Tools |
+| `LR/B/exa.py` | 592 | 53d858edc9ed | Tools |
+| `LR/B/exc.py` | 2623 | 4a9ccb803392 | Tools |
+| `LR/B/exd.py` | 7228 | b6d97d7b0520 | Tools |
+| `LR/B/fin.py` | 598 | 16bf1f561da1 | Tools |
+| `LR/B/last.py` | 453 | 3cfbcd0b24a8 | Tools |
+| `LR/B/mk.py` | 475 | d609cf7bc2df | Tools |
+| `LR/D/per.py` | 4274 | b78342a21b05 | Tools |
+| `LR/D/gen.py` | 2387 | 3bd23885ca4d | Tools |
+| `LR/D/an.py` | 3565 | 77adb90abf6d | Tools |
+| `LR/D/an2.py` | 1833 | 9b82628d8b87 | Tools |
+| `LR/D/b.py` | 1261 | 210204d02712 | Tools |
+| `LR/P/select.py` | 1805 | 8e3a91e16cf5 | Tools |
+| `LR/P/mk.py` | 1986 | 1ac6aa683d04 | Tools |
+| `LR/P/src.py` | 1224 | f16030dfabde | Tools |
+| `LR/C/lrC` | 1245 | aededaec9221 | Tools |
+| `LR/E/lrE` | 476 | 79e3e8762936 | Tools |
+| `LR/E/Measure.lean` | 3672 | 34744619903b | Tools |
+| `LR/E/an.py` | 4757 | 732567f8d8cf | Tools |
+| `LR/E/build.py` | 1118 | e59d56413113 | Tools |
+| `LR/E/M1.lean` | 8983 | a3fcaae5fcd2 | Tools |
+| `LR/E/M2.lean` | 7477 | 37fe52176f2d | Tools |
+| `LR/E/M3.lean` | 5379 | a678aa96ee79 | Tools |
+| `LR/E/M4.lean` | 1321 | 3af8a1d9dac5 | Tools |
+| `LR/E/M5.lean` | 1151 | ccd14872d317 | Tools |
+| `LR/E/M6.lean` | 2091 | eebfbf3ea39f | Tools |
+| `LR/E/M7.lean` | 795 | 2864106ae0cd | Tools |
+| `LR/E/M8.lean` | 912 | bde2202591bf | Tools |
+| `LR/E/M9.lean` | 1068 | f1aad5fbf780 | Tools |
+| `LR/E/M10.lean` | 4008 | 3b379dd27353 | Tools |
+| `LR/E/M11.lean` | 1955 | 90a9c4be8082 | Tools |
+| `LR/E/M12.lean` | 382 | 514c8a465834 | Tools |
+| `LR/E/M13.lean` | 18788 | 1be45f9532fb | Tools |
+| `LR/E/M15.lean` | 382 | abcd52d6e8c6 | Tools |
+| `LR/period/src.py` | 699 | aa88a4522db7 | Tools |
+| `LR/period/cl2.py` | 1122 | fc1ef9f5c68c | Tools |
+| `LR/period/cl.sh` | 644 | 61ebe4c92a12 | Tools |
+| `LR/period/lr2` | 283 | 5fc42d24a726 | Tools |
+| `LR/period/lr3` | 284 | 7cb5463487e2 | Tools |
+| `LR/E/VR.lean` | 32994 | 0930f2d5d749 | Leftovers |
+| `LR/returns/B_locals.jsonl` | 9841483 | 49f802a86252 | not copied; tables in T |
+| `LR/returns/B_hits.jsonl` | 434356 | 69cf97056669 | T, as tables |
+| `LR/returns/B_examples.jsonl` | 77634 | a29f6109b863 | T, as a table |
+| `LR/P/key.json` | 40553 | 15ebb46d643d | T, as a table |
+| `LR/P/verdicts.json` | 1444 | ae01405783f7 | T, as a table |
+| `LR/P/blind.txt` | 16836 | de1402bd3fdb | not copied; statements are in B_locals |
+| `LR/D/decl.tsv` | 9759183 | 8956ad1dce5c | not copied |
+| `LR/period/decl.jsonl` | 10664336 | 842ba6b5c594 | not copied |
+| `LR/period/iffs.jsonl` | 2106876 | 3bc6354ba1e2 | not copied |
+| `LR/period/moved.json` | 101354 | 30d5d74597d2 | T, as a list |
+| `LR/period/twins2.json` | 294921 | 113400ff0f3d | top 70 in T |
+| `LR/C/probe.jsonl` | 81058 | e856b75aa0b9 | not copied |
+| `LR/lead/p1.jsonl` | 59337 | e1844241c1d1 | printed in T |

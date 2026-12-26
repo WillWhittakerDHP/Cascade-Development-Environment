@@ -35668,3 +35668,2380 @@ Same source and revisions as the entry of that name above. Appended 26 December 
 ### Where the tests of these theorems are kept
 
 The Tools notebook, under the same source heading, holds the axiom audits, the dependence counts, the weaken-and-replay run and the unblinded evaluation of the leads. The second study's Lean files were already in these notebooks before this appendix and were not copied again.
+
+
+---
+
+# Appendix · What the proofs already contain: logical replication, single strings, and the family of sets that meet
+
+**Added 26 December 2026.** Source: Will's conversation with Claude of 25 December 2026, which ran from 04:23 to 09:35 and resumed at 23:53 (New York time). It covers the investigation of logical replication, the periodicity tool, the unused bridges and the blocker family. A few Lean checks were made while writing this appendix. They are marked *retrospective*.
+
+**Revisions.** The logical-replication work used `f0d00339` (Lean mathematics unchanged at `cf2728b3`). The bridge and family files were rechecked at `99514c49`. These hashes belong to the repository's earlier history, which was restarted on 25 December (root `b86395c`), so GitHub's present `main` does not contain them. The retrospective checks compare against `ab4b009` and research head `94f330b`. The files the family results depend on are byte-identical at `99514c49` and `ab4b009`.
+
+**What was already in these notebooks.** Another contributor supplied the periodicity archive (listed as `P/` in the Leftovers index), so `Strings.lean`, `Family.lean`, `V2.lean`, the account and the scripts are already here. The investigation that came before it was not: the consolidated assessment, five investigators' reports, the critic's measurements, the proof-interior probe, the blind and prospective trials, and about forty Lean files. This appendix supplies those, and the reasoning that joins them to the periodicity work.
+
+**Who is who.** *Lead* is the Claude thread. *A* searched the corpus. *B* mined proof interiors. *C* ran the blind trial. *D* studied architecture. *E* was the critic. *P* ran the prospective trial. *ChatGPT* is the earlier set of investigations whose findings Will asked us to reproduce and challenge.
+
+**Status labels**
+
+| Label | Meaning |
+|---|---|
+| **Corpus** | Established in Lean in Cascade before this work |
+| **Lean** | Compiled in a disposable file during this work, and not in the corpus |
+| **Paper** | Argued here and not compiled |
+| **Observed** | A count or measurement over a finite sample |
+| **Proposed** | A theorem or construction to try |
+| **Speculative** | An idea with little evidence yet |
+| **Open** | Unanswered |
+| **Refuted** | Tried and false, or shown to be the wrong relationship |
+| **Missing** | Evidence that could not be recovered |
+
+## LR1 · How this bears on the root genealogy
+
+Will proposed two directions of one investigation. *Forward composition* starts from developments and finds constructions that yield more mathematics. *Backward discovery* starts from existing mathematics, finds where it reconstructs something already established, and asks whether it is really a composition, interpretation or specialization of that earlier thing. He wrote that eliminating logical replication "may be one of our most important instruments for discovering the compositional architecture of Cascade itself."
+
+The two directions met in this conversation without our planning it. The backward search found theorems whose proofs re-derive earlier mathematics. Following those took us to theorems that join two subjects and that nobody uses. Pulling on them produced new theorems, which is forward composition.
+
+**Where this stands against the governing diagram.** Will's intended sequence is Inquiry + Organization → inquiry over organization → + State → inquiry over organizational states → + Stress → inquiry over organizational states under stress. *Nothing here built a node of that sequence.* What this work offers it is a set of relationships near its lower end (observation, asking, meeting, choosing) and evidence about which methods find such relationships.
+
+Five distinctions came out of it, and any claim of ancestry needs all five.
+
+1. **A replication is an edge that is missing. A cycle is made of edges that exist.** A dependency graph cannot show a replication directly, because the proof that repeats the argument has no arrow to the argument it repeats.
+2. **Derivable is not ancestral.** `image_eq_join_iff` follows from the general reconstruction theorem. The element-by-element argument is not in that theorem. It sits in the two adapters that connect to it.
+3. **An instance is not a descendant.** Four subjects are instances of blockers by proof. That does not show they came from blockers or are best developed from them.
+4. **Two related results may be siblings.** E's reading of the mirror-image pair is that neither is prior. `recon_eq_iff`, `resolves_iff_factor` and `isChain_keep` were also other forms of what they were meant to explain, not more fundamental ones. So a relationship has at least three possible outcomes: ancestor, interpretation, sibling.
+5. **Shared vocabulary is not shared theory.** The extraction and reconstruction *definitions* are used in 19 modules. The main *theorem* about them, `recon_eq_iff`, has no users outside its own file.
+
+## LR2 · Results at a glance
+
+| # | Relationship | Status | Found by | Later challenge |
+|---|---|---|---|---|
+| 1 | Amalgamation is a fibre product: a family amalgamates iff its image is the join of its two sides. `irect_iff` with `CutImage.amalg_iff_irect_image` carries the cluster | Lean (`D/Hub.lean`, `D/Hub2.lean`, `E/M14.lean`) | D; E reached it again after reading D | Replaces the lead's and ChatGPT's route through `recon_eq_iff` |
+| 2 | `CutImage.image_eq_join_iff` and four helpers from `recon_eq_iff` | Lean (`lead/A1.lean`), and Corpus as an anonymous `example` | ChatGPT, lead | E: not a discovery, and should not replace the present proof |
+| 3 | `Walk.transport_pattern` replaces `key` in `exists_pattern_labelling` | Lean (`lead/B1.lean`, `C/Repl.lean`) | ChatGPT; C recovered it blind | None. E: adopt |
+| 4 | Same theorem, reading a pattern as "is the value of a given section", gives `carry` and `walk` | Lean (`lead/B1.lean`, `B/verify2.lean`) | Lead; B and C separately | None |
+| 5 | Exact realization round a cycle comes from a gauge | Lean (`lead/H1.lean`, `C/Repl.lean`) | ChatGPT proposed it; lead and C compiled it | E and lead: illuminating, longer, leave the proof |
+| 6 | Union-valued descent is the complete-lattice case at `L := Set X` | Lean (`lead/C1.lean`, `D/Min.lean`) | ChatGPT | D: the import cycle comes from file boundaries |
+| 7 | Monotone form of 6 | Lean (`mono` in `lead/C1.lean`) | Lead | E: derive descent from `mono`, not the reverse |
+| 8 | Readability is factorization through an observation, by way of a span | Lean (`d1` in `lead/C1.lean`) | ChatGPT | E: twice as long, leave |
+| 9 | `col_eq_predicted_iff_resolves` is the mirror image of `amalg_iff_section_const` | Lean (`C/Repl.lean`, `D/Hub.lean`) | C, blind, in an item the lead believed empty | None. E: adopt |
+| 10 | The coarsest stable refinement of a deterministic system is future equivalence over all operations | Lean (`A/V1_Bisim.lean`) | A | E: worth it for the visible relationship; size hardly changes |
+| 11 | Component partitions are a left adjoint | Lean (`A/V2_Comp.lean`) | A | E: adopt |
+| 12 | Lifting common paths is lifting along a pooled map | Lean (`lead/L1.lean`) | Lead, from the induction-family signal | Conversion longer than the induction |
+| 13 | A duration under any affine change of date | Lean (`Dur.affine` in `lead/L2.lean`) | Lead, same signal | Proved *from* the two special cases; a direct proof is still owed |
+| 14 | One missing lemma behind two gluing theorems | Lean (`P/V2.lean`) | Lead, near-twin search | None |
+| 15 | Minimal traps carry the one-step theory of choice systems | Lean (`P/Strings.lean`) | Lead, unused bridge | Novelty claim corrected; see LR9 |
+| 16 | Traps, sufficient tests, settling menus and losing withdrawals are blockers | Lean (`P/Family.lean`); part Corpus | Lead | The count of four subjects was too low; see LR10 |
+| 17 | A state is in a minimal trap iff it is in a minimal response | Lean (`P/Family.lean`) | Predicted by the family | Needs every response to contain a minimal one |
+| 18 | "Meets every member" is `FutureTests.Calculus.Hit` for every member; the hull is a blocker condition | Lean, *retrospective* (`LR/lead/Meets.lean`) | Lead | New here |
+| 19 | Minimal traps are Inquiry's obstructions to one definite question | Lean, *retrospective* (`LR/lead/Traps.lean`) | Lead | New here |
+| 20 | Same next step iff same traps, with no finiteness; a graph's traps are its vertex covers | Lean, *retrospective* (`LR/lead/TrapsMore.lean`) | Lead | Sharpens item 15 |
+
+## LR3 · Amalgamation: one idea proved at least six times
+
+**The idea.** A family of whole cases, cut into an inside and an outside that meet at an interface, amalgamates exactly when every inside and outside that match at the interface occur together. Said once: the image of the family is the fibre product of its two sides.
+
+**Corpus.** The foundation states this for a plain relation:
+
+```lean
+Cascade.Assembly.irect_iff :
+  IRect ι κ Γ ↔ Γ = join (Prod.fst '' Γ) (Prod.snd '' Γ) (fun x y => ι x = κ y)
+```
+
+`CutImage.amalg_iff_irect_image` says `Amalg S ↔ IRect S.ι S.κ (image of S)`. Together they give the hub (**Lean**, axioms `propext` and `Quot.sound` only):
+
+```lean
+rw [CutImage.amalg_iff_irect_image, irect_iff, Set.image_image, Set.image_image]
+```
+
+**Separate proofs of the same argument (D, read and partly compiled)**
+
+- `CutImage.amalg_iff_irect_image`
+- `Correspondences.amalg_iff_image_eq_join`
+- `Assembly.Reconstruction.amalg_iff_closed`
+- `AdditiveOperations.col_eq_predicted_iff`, arranged by the outside part
+- `FibreConstancy.amalg_iff_section_const`, arranged by the inside part
+- `BeckChevalley.bc_iff_amalg`
+- `CutImage.image_eq_join_iff`, which repeats it through four helpers
+
+**How our view changed**
+
+1. ChatGPT proposed the general reconstruction theorem `recon_eq_iff` as the ancestor. An anonymous example already derives the named theorem from it.
+2. The lead compiled that route and reported all four of ChatGPT's findings as correct.
+3. E measured it. `recon_eq_iff` has 262 terms. The adapters `amalg_iff_closed` and `idents_iff_E_eq` have 2,072 and 2,122. The repeated argument lives in the adapters. The route also gives `CutImage` `Classical.choice` and raises its Mathlib imports from 510 modules to 8,713.
+4. D, answering a different question, had already found the shorter hub. E, who had read D's report by then, checked it and built the whole cluster on it in `M14.lean`.
+5. The lead kept E's verdict and softened one reason. Cascade admits the three standard axioms, so gaining `Classical.choice` should be reported but is not a veto. The deciding reason is that `irect_iff` is more basic.
+
+**Strongest relationship that survives.** Reconstruction does apply to Assembly. It is an interpretation worth keeping visible as an example, not the origin of the Assembly theorems.
+
+**Cluster measurement (E, observed).** Written proof falls from 12,445 to 8,259 terms through the hub, with no new axioms and no new import for `CutImage`. The reconstruction route reaches 7,841 with both costs above. A version of that route with shortened adapters reaches 8,335.
+
+**One fact on two sides (Lean, D).** `beckChevalley_iff_amalg` is `bc_iff_amalg` together with `Ladder.bc_rhs_eq_ext`. `FixedImageLadder.lean` points out the identification in a comment and proves both sides separately. D also got the forward half of `bc_iff_amalg` from `fieldEq_iff_amalg` with lemmas of the Ladder, by a longer script. So Assembly's base change and Sufficiency's attainable readings meet here, and the corpus says so only in prose.
+
+**Not replications**
+
+- The `LocalAmalgamation` family has an extra parameter for the class of evidence, and really generalizes `Amalg`.
+- The difunctional chain asks whether *some* interface exists. It needs a quotient construction, not the fibre-product argument.
+- `amalg_iff_bc_attained` already states "Beck–Chevalley relative to the realized pairs is a weak pullback". D thought it was new, then found it in `BaseChange.lean`. `bc_iff_amalg` does not use it. **Open:** should it?
+
+**Open.** `adequate_iff_amalg` contains the same argument and an extra clause on the existence of partners. It was not tested. Two statements in `AmalgamationBridge` appeared in D's last run and nobody read them.
+
+## LR4 · Walks, sections and gauges
+
+**Corpus.** `Walk.transport_pattern`: if each edge map preserves a labelling, transport along any walk preserves it.
+
+**Lean.** The theorem says more than it seems to. Take the labelling "`x` is the value of the section `g` here". Then it says that a section respected by every edge is carried to itself by every walk:
+
+```lean
+theorem transport_section (hg : ∀ e, g (tgt e) = σ e (g (src e))) (w : Walk src tgt p q) :
+    transport σ w (g p) = g q
+```
+
+That is the hidden induction `carry` in `CyclicWindows.exactlyRealized_iff_holonomy`, and `walk` in `Network.holonomy_iff_fundamental`. With `key` in `exists_pattern_labelling`, one induction is written out three extra times.
+
+**The gauge reading (Lean, `H1.lean`).** A network with trivial holonomy has a coherent identification (`exists_ident_iff_holonomy`). An identification has a gauge (`exists_gauge_of_isIdent`). The gauge gives the whole directly: the value at `p` is `(g p)⁻¹ (g (src e) z)`. So *exact realization of a cyclic cover is the existence of an identification of the network*. This joins Agreement to Language, and it is the relationship to remember.
+
+As a proof it is worse: about 5,000 terms against 3,990, and 19 more modules. The lead expected this before E measured it. Take only `carry`.
+
+**Noticed later.** `exactlyRealized_iff_holonomy` is itself on the list of unused bridges, between `ExactlyRealized` and `Walk`. The gauge proof is a second string between the same two subjects. **Proposed:** carry the theory of identifications over to exact realization, as was done for traps, and see which theorems about gauges become theorems about cyclic covers. Nobody tried this.
+
+## LR5 · Sufficiency and Observation: what a cycle was hiding
+
+**Lean.** `ext_descent_iff` and `ext_eq_iff_points` are the complete-lattice theorems `iSup_descent_iff` and `iSup_eq_iff_points` at `L := Set X`, after `Correspondences.ext_eq_biUnion`.
+
+**D's explanation.** `Set Y` is the free complete join-semilattice on `Y`. Extending `f : M → L` by joins descends along a view `α` exactly when `f` is constant on the fibres of `α`. Two such extensions agree iff they agree on points.
+
+**Why there is a cycle.** `Hitting` imports `Correspondences`, which imports `AdditiveOperations`. The two lattice theorems themselves rest on *no corpus declaration*. D compiled them with only `Cascade.Observation` and Mathlib's complete lattices (`Min.lean`). The cycle comes from file boundaries, not from the mathematics. They belong beside `Resolves`.
+
+**Lean, and absent from the corpus.** The monotone form: `α '' Γ₁ ⊆ α '' Γ₂` always gives `⨆ Γ₁ f ≤ ⨆ Γ₂ f` iff `f` is constant on fibres. It generalizes `ext_mono_iff`. The lead's file derives it partly *from* the descent theorem. E's correction is that descent should come from it, by antisymmetry.
+
+**A second case of the same kind (B, matched by Lean, not rewritten).** `CoParticipation.graph_case` proves `ClosureLaw.shareW_graph` word for word, and importing it would make a cycle. That theorem also seems to belong upstream.
+
+**A test for misplacement that does not mention subjects.** A result is misplaced when everything it depends on lies below both places that need it, while it is declared above one of them. The two lattice results meet this strictly. The hub of LR3 is a milder case. *Finding the places that need it* is the hard part.
+
+**Open.** Whether the foundation's `Observation` should hold these results. That changes the foundation and was not tried.
+
+## LR6 · Futures, refinement and stability
+
+**Lean (A).**
+
+- `isBisim_eqvGen` runs a 35-line induction to show that matching successors respects equivalence closure. `split` already proves its relation is an equivalence, so monotonicity and `Setoid.eqvGen_le` finish it.
+- `Deterministic.csr_iff_beh` follows from `EntryLedger.le_fut` one way and `le_csr` the other. What becomes visible: **the coarsest stable refinement of a deterministic system is future equivalence over all operations.** Withdrawal's ledgers and Dynamics' bisimulation study the same relation here.
+- `reachableSetoid_le_iff` is a Galois connection, so `reachableSetoid_sup` is "left adjoints preserve joins".
+
+**Prospective (A): four operators that may be one.** Each says "agree now, and successors stay related".
+
+| Operator | Where |
+|---|---|
+| `EntryLedger.refineStep` | Withdrawal/Ledgers/FutureFixedPoint |
+| `partialStep` | Observation/Retention/WordsBothPerform |
+| `bisimStep` | Observation/Retention/MixedFixedPoints |
+| `split` | Dynamics/Bisimulation/CoarsestStableRefinement |
+
+- *Partial evidence, read and not compiled.* `refineStep` is `partialStep` at `some ∘ act`. `bisimilar_sum_iff` and `fut_union_iff` already share `gfp_inf_eq_iff`.
+- *Refuted.* `partialStep` is not `bisimStep`. It relates states when both results are defined, and never demands that a step be matched. They agree only for total deterministic systems.
+- *Outstanding obligation.* Reaching the greatest fixed point in countably many rounds needs cocontinuity in the image-finite case (`OrderHom.gfp_eq_sInf_iterate`). That is mathematics, not bookkeeping.
+- *Import direction.* `bisimStep` would have to move down into Dynamics.
+
+This was called the most promising candidate for a developmental composition in the whole investigation, and nobody has pursued it. The Tools notebook contains a later `partialStep`/`refineStep` fragment from another conversation. The two should be read together.
+
+## LR7 · Smaller relationships
+
+- **Decoders.** Five places build a decoder by choice where `resolves_iff_factor` (or Mathlib's `Function.factorsThrough_iff`) would do: `determines_all_iff_factors`, `graph_of_resolves`, `fun_refines_iff`, `adequate_of_kerCond`, `partial_summary_iff`. A compiled replacements for all five. E corrected this: for `fun_refines_iff` and `partial_summary_iff` only the converse half was proved. The foundation lemma is also limited to `Type`, so three of them would lose generality. Only `graph_of_resolves` is a clean adoption. A's reading survives: interface adequacy, partial summaries and response determination are one factorization fact over different families.
+- **Stable descent.** `StableDescent.comp_invariant` is `eq_of_eqvGen` (**Lean**). E: adapting it costs more than the induction.
+- **Connected components.** Four constructions look alike: `StableDescent.Comp`, `CommonInformation.Comp`/`K`, `DifunctionalReplacement.Closure` and `Zigzag.Link`. **Refuted as a find:** theorems already join them (`comp_iff_closure`, `K_eq_iff`, `K_eq_iff_insideComp`, `K_eq_iff_link`).
+- **A family built twice.** `Cofinite.no_finiteBasis` re-proves `Menus.Preservation.Antichain.antichain`. Two developments independently made the family ℕ∖{i}. The shared object matters more than the shared line.
+- **Lists of alternatives.** `fsem_atLeast` proves by hand what `Cascade.fsem_orFold` and `Inquiry.fsem_foldr_and` state. B reported that no lemma for "or" existed. P compiled it from `fsem_orFold` with `f := id`. B's claim is **refuted**.
+- **Outside the corpus.** The epsilon–delta argument in `small_gain_nonlinear_pool` is Lipschitz continuity in Mathlib, and falls from 1,709 terms to 160.
+- **Reference and Organization (B, matched by Lean, not rewritten).** `DescriptionWitnesses.ans0` and facts inside `CellScope.Listing` are instances of `Reference.Tokens.ref_of_adm`. Two theorems of `TopTransfer.EdgeHomomorphism` repeat `Open.Cut.toTop_of_owner`.
+- **Relations with no name.** Three examples state something reusable that no theorem states: that duties on window restrictions and window-local duties exist under the same condition (`DutyAssignment/Rules/Views.lean:32`); that with one view the condition is descent (`:39`); and when readings of reach alone conflict (`Organization/Supplier/Modes.lean:399`). The first joins Services, Form's local hulls and duty assignment.
+- **Invariants along closures (A).** `Respects.transGen` and `lt_of_reach_downhill` are Mathlib's `TransGen.lift` (**Lean**). `sign_eq_of_monotone` and `Step.lt` look the same and were only read.
+- **Nothing found.** `exists_int_chain` (a two-way infinite chain through a point) and `sInter_hitting_eq_forced`. For the second, C needed `blocker (upperClosure 𝒜) = blocker 𝒜` and did not find it. **It now exists:** `Withdrawal.FiniteCores.blocker_generated`, merged later that day. C's item 7 deserves another look.
+
+## LR8 · Compositions that are already in the corpus
+
+- **Assembly → Inspection is real.** `eqRep_iff_difunctional` → `exists_amalg_iff_difunctional` → `exists_exterior_iff` → `some_exterior_interface_iff` → `outside_interface_iff_empty_route`. D checked every link at the level of declarations. It is a line, with one consumer at each step. ChatGPT's qualification stands: the lists of routes there are not the native mathematics of `Org`. So this composes Assembly with Inspection. It is not the composition over *Organization* that Will was looking for.
+- **Beck–Chevalley is a branching interface.** `bc_iff_weakPullback` has five named users in Assembly, Organization and Correspondence.
+- **Reconstruction is mostly vocabulary.** Its definitions reach Agreement, Form, Organization and Approximation. `gc`, `realize_iff`, `Realized.subset_R` and `E_R_E` have users. `recon_eq_iff` has none.
+- **Form and Agreement alternate in a chain of four** (three changes of subject), the longest alternation between any two areas in the compiled half: `FiniteLocalSets.triangle_boundary` (Form) → `Factorization…univ_jd_not_free` (Agreement) → `JoinDependency.Realized` (Form) → `Reconstruction.Realized` (Agreement). It runs through the same extraction-and-reconstruction ideas that the replication work kept reaching.
+
+**The 308 (observed, with an interpretation).** Lowering 308 of 16,008 declarations into a layer beneath the subjects removes every cycle between areas in the compiled half. The layer includes grounds and minimal sets, ledger futures (`runOps`, `Fut`), extraction and reconstruction (`E`, `R`), join-dependency restriction (`res`), local hulls (`H`, `AgreeOn`), `Decides`, `Confused`, `Hit` and `minimals`. The lead read it as "a list of the ideas your other subjects are built from".
+
+This is the nearest thing in the conversation to a *candidate list of ancestors obtained mechanically*. It should not be believed yet. The list depends on a greedy choice, on which half was compiled, and on ignoring ties through the foundation. The comparison with random labels never finished. **Proposed:** read the 308 as mathematics, and for each ask whether its users would have had to invent it.
+
+## LR9 · Pulling a single string
+
+Will's objection started this. The lead had dropped "filed higher than it needs to be" as a signal, on a figure of about 30%. He wrote: "30% of anything is a significant signal. Hell. 5% is. Honestly any finding. Knots can be held together with a single string."
+
+The lead looked for theorems that say *a notion of one subject is a notion of another* and that nothing uses. There were 49 between areas. In 11, both sides are named notions.
+
+**First string.** `ChoiceSystem.Predecessor.fw_iff_compact` says a finiteness condition on choices is Withdrawal's compactness. Carrying over the theory of minimal grounds gives (**Lean**, `Strings.lean`):
+
+- A step can be kept in a target exactly when the target meets every minimal trap.
+- A state matters to the next step exactly when it lies in some minimal trap.
+- Two states have the same next step exactly when they have the same minimal traps.
+
+*Retrospective sharpening (Lean, `TrapsMore.lean`).* Two admitted states have the same next step exactly when they have the same **traps**, with no finiteness at all. The finite-witness condition is needed only to pass from the traps to the *minimal* ones. That separates the general fact from the part that really comes from compactness.
+
+**Second string.** `ComparisonMenus.settles_iff_sufficient` says settling a decision by comparisons is a sufficient choice of tests. This gives (**Lean**): if some comparisons settle a decision among *n* rivals, fewer than *n* of them do.
+
+**Tied together (Lean).** `exists_few_targets`: fewer than *n* targets tell apart the next steps of *n* admitted states. It passes through four subjects.
+
+**Third string: nothing.** `Withdrawal.Partners.same_iff_profileEq` joins two notions that `mem_unionClosure_iff_covered` already joins. A name on both sides is not enough. The bridge must be the *only* one.
+
+**A correction to a novelty claim.** The lead told Will that nobody was using the first bridge and that none of the results was in the corpus. The search index was one merge behind. `FiniteObstacles.lean` and `FiniteReasons.lean` (#585, 13:53 UTC) use `fw_iff_compact` for `compact_blocker_P`, `finite_obstacles` and `V_confine_sInter`. The theorems above are still not stated there, but the bridge is used.
+
+**A second overlap, found while writing this appendix.** `Withdrawal/FiniteCores.lean` reached `main` at 20:44 UTC on 25 December, after `Family.lean` was written (14:21 UTC). Its `exists_finite_core_choice_iff` proves inside itself, as an unnamed local fact:
+
+```lean
+have hd : {D | Defeats M D s} = blocker (Generated 𝒜 : Set (Set S))
+```
+
+This is the family's first instance, `traps_eq_blocker`. The same file proves `excluding_eq_blocker` (sets of premises that exclude an answer are the blockers of the sets of premises that fail) and `blocker_blocker_eq_generated`.
+
+This matters for three reasons.
+
+- Three separate pieces of work reached the same relationship within a day. That is evidence that something is there. It is weaker than it looks, because all three had the same corpus and the same `fw_iff_compact` in front of them.
+- Exclusion is another subject that reads as blockers.
+- **It is the phenomenon under study, happening again.** A named theorem's proof establishes a reusable relationship between two subjects and leaves it without a name.
+
+## LR10 · The family of sets that meet, and what may lie beneath it
+
+**The family.** Take a family of sets. Look at its minimal members, and at the sets that meet every member. The corpus calls the second kind its *blocker*.
+
+| Subject | The members | What meets them all | Status |
+|---|---|---|---|
+| Withdrawal | Grounds | Withdrawals that lose the conclusion | Corpus, `setOf_dies_eq_blocker` |
+| Choice | Tests that break each obstruction | Sufficient choices of tests | Corpus for finitely many tests; Lean without that |
+| Choice systems | Responses each choice allows | Traps | Lean; now also an unnamed step in Corpus |
+| Support | Points where two rivals differ | Menus that settle the decision | Lean |
+| Support, exclusion | Premises that fail at each relevant situation | Sets of premises that exclude the answer | Corpus since 25 December, `excluding_eq_blocker` |
+| Inquiry | Situations on which each response fails | Sets no single response covers; the minimal ones are the obstructions | Corpus, `isObstruction_avoid_iff` |
+| Sufficiency | Possible readings on each fibre | Attainable readings, `hitting 𝒜 U = {F ⊆ U, F ∈ blocker 𝒜}` | Corpus |
+| Graphs | Ends of each edge | Vertex covers | Corpus, inside `isObstruction_edges_iff` |
+
+**Correction.** The account and the lead's reply said four subjects are cases of the family. The account does note that blockers appear by name in Sufficiency, Settling and Inquiry, but nobody opened those files. The table should have had at least the eight rows above.
+
+**Minimal traps are obstructions (Lean, *retrospective*).** Pose the question "name an enabled choice whose response avoids where we are". A set of states is a trap exactly when no single choice answers that question throughout it. The *minimal* traps are exactly Inquiry's obstructions to it:
+
+```lean
+G ∈ minimals {U | Defeats M U s} ↔ IsObstruction (avoidIssue M s) G
+```
+
+The corpus already has `isObstruction_iff_isGround` and `isObstruction_iff_mem_minimals_compl`. So *minimal trap*, *obstruction*, *ground of the complement* and *minimal member* are four names for one notion, in Choice systems, Inquiry, Withdrawal and Family.
+
+This speaks to the root hypothesis, because it puts **Inquiry** underneath a fact about choices and dynamics. The trap theory is the obstruction theory of one definite question. It is an interpretation, proved. It is not yet evidence that Inquiry is the ancestor.
+
+**What should follow (proposed).**
+
+- `KWitnessed k` for that question is a *quantitative* form of the finite-witness condition: every trap contains one with at most `k` states. The bounds on obstruction size in Settling and Inquiry should carry over.
+- Give a choice system the edges of a graph as choices and the two ends as responses. Its traps are the vertex covers (**Lean**, `defeats_edgeSys_iff`). So asking for a large minimal trap should be as hard as `large_minimal_cover_hard` already makes it for graphs (**Paper**).
+- Without any finiteness, the blocker of the blocker is the generated family (`blocker_blocker_eq_generated`). So a state's traps should determine its responses up to enlarging them (**Paper**).
+
+**Is there something more basic?** The account guessed "the relation *these two sets meet*, with the correspondence it induces". The corpus already contains it. `FutureTests.Calculus` defines:
+
+- `Hit D T`, meaning `D` meets `T`
+- `Same 𝒮 D E`, meaning `D` and `E` meet the same tests
+- `hull 𝒮 D`, the points whose every test is met by `D`
+
+**Lean, *retrospective* (`Meets.lean`):**
+
+| Statement | Axioms |
+|---|---|
+| `D ∈ blocker 𝒮 ↔ ∀ T ∈ 𝒮, Hit D T` | none |
+| `x ∈ hull 𝒮 D ↔ D ∈ blocker {T ∈ 𝒮 : x ∈ T}` | `propext` |
+| `Same 𝒮 D E ↔ ∀ 𝒮' ⊆ 𝒮, (D ∈ blocker 𝒮' ↔ E ∈ blocker 𝒮')` | `propext`, `Quot.sound` |
+
+So the theory of blockers and the calculus of future tests are two readings of one relation. No Lean file at `cf2728b3` used both by name. **This is the strongest new lead in this appendix.** FutureTests asks which sets of present possibilities later tests can tell apart. Withdrawal asks which losses destroy a conclusion. Both rest on *meeting*.
+
+**Speculative.** "Meets" is existential attribution: *something here is one of those*. If the root is Inquiry with Existence, `Hit` may be an early place where the two come together. An observation asks whether some present possibility has a property. A test, a ground and a response are all sets one may or may not meet. This is an interpretation, with nothing proved about priority.
+
+**What does not belong.** The bounds of the form "fewer than *n*" come from telling things apart, not from blocking. For two-valued tests they are a form of Bondy's theorem (J. A. Bondy, "Induced subsets", *J. Combin. Theory B* 12, 1972, 201–202). The lead gave that attribution from general knowledge, and its search at the time returned nothing. It was confirmed on 26 December. The corpus's version lets tests have any number of outcomes and lets the family of tests be infinite.
+
+**Two words, two notions.** `Family.UpperSets.Boundary.blocker` is a family of sets. `Withdrawal.SurvivalDepth.blockers` is the finite set of *sources* whose claims fail at a case. Dynamics (`BlockingLabels`), Reference (`BlockingSupports`) and Withdrawal use the second. `MutualBlockers` meets both. A search for "blocker" mixes them.
+
+**For and against ancestry**
+
+- *For:* the general theorem carries each instance briefly. It predicted item 17, which nobody had looked for, and which compiled.
+- *For, weakly:* `Boundary.lean` holds the general theory and imports `Support.Comparisons.Menus`, one of its own instances. Its only visible use is a worked example on three premises.
+- *Against:* the instances were mostly developed without the general theory. `Withdrawal.Core` and `ChoiceSystem.Predecessor.FiniteWitness` do not import it.
+- *Against:* Withdrawal's theory of futures and restrictions was not recovered from blockers.
+- *Against:* `Hit` and its hull may be the real root, with blockers as one of its children.
+
+**The test that could refute it, revised.** The original design was to withhold blockers, give a fresh investigator only the four subjects, and include a plausible false ancestor. Three changes now seem necessary.
+
+1. Withhold `Hit`, `Same` and `hull` as well. Otherwise the investigator is handed the more basic relation.
+2. Use subjects with *no* existing blocker theorem in view. Several do have one, including Withdrawal's `MinimalLosses`.
+3. Use the separation family (Bondy) as the plausible false ancestor. It really does apply to one of the subjects, comparison menus, so it will look right. An investigator who credits it for traps or grounds has been misled.
+
+The brief for this test was offered to Will and has not been written.
+
+## LR11 · A missing law, and inductions that belong together
+
+- **The affine law of durations (Lean).** `Dur.comp_mul_add` scales a duration and `Dur.comp_sub_left` reverses it, by two separate inductions. One law covers every change of date `t ↦ k t + l` with `k ≠ 0`, dividing the duration by `|k|`. It was compiled *from* the two cases. If it were proved directly, both would become corollaries. A small, clean test of "supply the missing common ancestor".
+- **Common paths (Lean).** `common_paths_lift_iff` (Organization) asks for one fine path serving several accounts at once. Pool the accounts into one map `v ↦ (i ↦ f i v)`, keep the invariant "all accounts agree here", and it is `exists_lift_from` (Excursion). *Agreement among accounts is an invariant along a path.* The conversion is longer than the induction, so it should be recorded and not substituted.
+- **Gluing (Lean).** `exists_gluesThrough_iff` and `coupled_gluesThrough` finish with the same step: if two sides match exactly when their interface values agree, the interface glues them. The missing lemma carries both.
+- **Four near-twins (Lean, `V2.lean`).** The gluing lemma; `semanticAnswerA_eq_iff` with `semanticAnswerA_eq_of_poss`; `partitioned_false_of_merged` from `partitioned_iff`; `survivor_images_eq` with `updated_fields_eq_Icc`.
+
+## LR12 · What a real ancestor did: B075
+
+B075 is the one case where recognizing shared mathematics removed a whole development. E reconstructed the sequence from the old history.
+
+| Time (25 Dec, UTC) | Event |
+|---|---|
+| 00:32 | `Readings.exists_fits_iff_not_conflict` committed (`8092d67d`, workspace 11) |
+| 00:35 | `VisitedRecords`, 619 lines, committed from another workspace (`d16977b3`, workspace 10), with about 450 lines building its own organization |
+| 01:06 | `UnrecordedBearers`, 66 lines, derives the result from the general theorem (`61de81e8`) |
+| 01:32 | `VisitedRecords` removed (`5970fb6c`) |
+
+- What was repeated was a *construction*, "an organization that realizes these readings", not a step of an argument.
+- The replacement is stronger. It allows any lower bound on the number of bearers.
+- The two were written within minutes of each other in different workspaces. No search of published mathematics could have warned anyone.
+- **The question that would have found it is about goals, not results:** *who else is proving that an object of this kind exists?* When E looked, later the same day, only five corpus files had a conclusion of the form "there is a well-formed organization such that…".
+
+The removed file cannot be recovered from the present GitHub history. Its full text is in this contribution to the Leftovers notebook.
+
+## LR13 · Refuted, weakened or withdrawn
+
+| Claim | What happened |
+|---|---|
+| `recon_eq_iff` is the ancestor of the cut-image theorems | Refuted as ancestry (E). The interpretation survives |
+| The import cycle between Sufficiency and Observation is mathematical | Refuted (D). It is file granularity |
+| One walk induction is duplicated | Too weak. Three are |
+| `partialStep` is `bisimStep` | Refuted (A) |
+| Four areas hold unlinked component constructions | Refuted (A). Theorems join them |
+| No lemma for a list of "or"s | Refuted (P) |
+| A verified replacements for all five decoders | Weakened (E). Two are half-proofs |
+| "Beck–Chevalley relative to realized pairs" is new | Withdrawn (D). It is in `BaseChange.lean` |
+| Three of the lead's blind-trial items had nothing behind them | Refuted for one, by C |
+| The choice-system bridge was unused | Withdrawn by the lead. Used in #585 |
+| Four subjects are blockers | Too few. See the table in LR10 |
+| "Filed too high" leads somewhere in 4 cases of 13 | **Misreported by the lead, to Will and in the account.** Of 13 general results *already known* to carry a replication, 4 were filed higher than needed, against 35% of all theorems. Nobody followed misplaced results to see where they lead, so their yield is unknown |
+| The two `wsteps` summaries (`HiddenTables`, `Passage`) are one theorem | Judged different by P, since they decompose different things. Read, not tested |
+| Cycles between areas predict replication, or the reverse | Neither shown (D). The sample was small and hand-picked |
+| `compare_unfolded` might link traps to grounds | Not testable. It refuses research declarations |
+
+## LR14 · Questions left open
+
+1. Does Withdrawal's theory of futures and restrictions come from *meeting*? `FutureTests` already has futures under relations. This is the most direct next test of the root suggested in LR10.
+2. Are the four refinement operators one development (LR6)?
+3. Which of the 308 are foundations, and which are accidents of filing?
+4. What do the other eight named bridges carry? They are listed in the Tools appendix. `agree_delMenu_meeting_iff` (Support to survival depth), `R_id_eq_present` (Histories to Inquiry) and `fut_iff_futR` (Withdrawal to Correspondence) look the most substantial.
+5. Can the anonymous examples be read as *second routes*? 24 of the 70 recovered re-derive a named theorem by another route. For ancestry, two routes to one theorem are exactly the evidence needed to compare candidate parents.
+6. Does the gauge theory of identifications say anything new about cyclic covers (LR4)?
+7. Would proving `Dur.affine` directly shorten both special cases?
+8. After the replacements, is the mathematics actually easier to extend? No replacement was made in place and no downstream file was rebuilt, so this central claim is untested.
+9. Is *obstruction* the right general notion for traps, grounds and blockers together, with Inquiry supplying the question in each case? For each row of the LR10 table, state the question whose obstructions are the minimal members of the blocker.
+
+## LR15 · Reports in full
+
+Each report is reproduced as its author left it. Headings are nested. Where a report disagrees with the synthesis above, the synthesis records the later view.
+
+#### `LR/Logical replication assessment.md`
+
+The consolidated assessment, finished at 05:51 on 25 December, before the periodicity work.
+
+##### Logical replication in Cascade: consolidated assessment
+
+25 December 2026. Corpus revision `f0d00339` (mathematics unchanged at HEAD `cf2728b3`). Investigation only: nothing in the repository or on the server was changed.
+
+**How to read the grades.** *Verified* means a replacement or derivation was compiled in a disposable file against the actual corpus. *Read* means it was judged from source. *Prospective* means it is a suggestion. No replacement was tried in place, so no downstream file was rebuilt.
+
+**Coverage.** All 2,314 files were available as source. 1,137 were compiled and mined for proof interiors. The other half, mostly files importing all of Mathlib, was not mined. Counts below describe the compiled half.
+
+---
+
+###### 1. Conclusions
+
+1. **Logical replication is real, and it is a separate objective from removing duplicate declarations.** In most confirmed cases no declaration should disappear. What should disappear is a second proof of the same fact inside another theorem.
+2. **ChatGPT's four findings are mathematically correct, but only one should be adopted as proposed.** That one is `Walk.transport_pattern`. For the headline case, reconstruction and assembly, there is a better route through a more basic theorem already in the foundation.
+3. **Direct reuse can be found mechanically with what we have plus one small probe.** Interpretive reuse cannot be found by matching. A cheap grouping of induction invariants did bring interpretive cases together.
+4. **Replication and developmental periodicity are not the same problem.** A cycle is made of dependencies that exist. A replication is a dependency that is missing. They meet at one specific place, given in section 6.
+5. **No new search engine or registry is needed.** The next step I recommend is one real consolidation, the amalgamation cluster, carried through with its downstream files rebuilt.
+
+---
+
+###### 2. Confirmed instances
+
+###### Worth adopting
+
+| Mathematics | What stops being repeated | Kind | Notes |
+|---|---|---|---|
+| **Amalgamation as a fibre product.** `Cascade.Assembly.irect_iff` (foundation) with `CutImage.amalg_iff_irect_image` | The element chase showing that a family amalgamates iff its image is the fibre product of its two sides. It is proved separately at least six times. | Shared abstraction | Carries all five `CutImage` results, `amalg_iff_closed`, `idents_iff_E_eq` and `amalg_iff_image_eq_join`. `CutImage` needs no new import or axiom. |
+| **Transport along walks.** `Walk.transport_pattern` | `key` in `Network.exists_pattern_labelling`, word for word | Direct | Already imported. |
+| Same theorem, with the pattern "is the value of a given section" | `carry` in `CyclicWindows.exactlyRealized_iff_holonomy`; `walk` in `Network.holonomy_iff_fundamental` | Interpretive | So one induction is written out three extra times, not once. |
+| **Mirror images.** `FibreConstancy.amalg_iff_section_const` | The whole proof of `Hitting.col_eq_predicted_iff_resolves`, which is the same theorem with inside and outside exchanged | Interpretive | Uses the existing `swapS`. |
+| **Disjunction of a list of formulas.** foundation `fsem_orFold` and `Inquiry.fsem_foldr_and` | Two local inductions in `DescriptionCount.fsem_atLeast`; the first is proved again in `ClosureCounts` | Generalized / direct | Already available there. |
+| **Components as a left adjoint.** `reachableSetoid_le_iff` is a Galois connection | The hand induction in `reachableSetoid_sup` | Generalized | Within one file. |
+| **Resolution is factorization.** `Observation.resolves_iff_factor` | The hand-built decoder in `State.Observation…graph_of_resolves` | Direct | Its hypothesis is literally `Resolves`. |
+| **Antichain family** `Preservation.Antichain.antichain` | A local proof in `Cofinite.no_finiteBasis` | Direct | Two developments built the same family ℕ∖{i}. The shared object matters more than the shared line. |
+| `LocalAmalgamation.diag_not_amalg`; `Reference.finishRun_ops` | Local proofs in `CutImage.Diag.separation` and `Alternatives.ops_le_of_verdict` | Direct | Each needs one import. |
+| Mathlib's Lipschitz continuity | The epsilon–delta argument in `small_gain_nonlinear_pool` | Definitional | Proof size falls from 1,709 to 160 terms. |
+
+###### Correct, but needing a reorganization first
+
+- **Sufficiency and Observation.** `ext_descent_iff` and `ext_eq_iff_points` do follow from `iSup_descent_iff` and `iSup_eq_iff_points`. See section 6.
+- **Bisimulation.** In `CoarsestStableRefinement`, `isBisim_eqvGen` re-proves that matching successors respects equivalence closure, which `split` already shows. `Deterministic.csr_iff_beh` follows from `EntryLedger.le_fut` and `le_csr`: the coarsest stable refinement of a deterministic system *is* future equivalence over all operations. The file was rebuilt this way and compiles.
+
+###### True relationships that should not replace the present proof
+
+| Relationship | Why the present proof should stay |
+|---|---|
+| `CutImage.image_eq_join_iff` from `recon_eq_iff` | The element chase sits in the two adapters (about 2,100 terms each), not in `recon_eq_iff` (262). The route also imports all of Mathlib and adds `Classical.choice`. `irect_iff` is more basic. |
+| `readable_iff_cofiber_constant` from `resolves_iff_factor` | Turning the relation into a span costs twice the direct proof. |
+| `exactlyRealized_iff_holonomy` from the gauge theorems | It compiles, and it is illuminating: a coherent network has a gauge, and the gauge gives the whole directly. But it is longer (3,990 to about 5,000 terms) and adds 19 modules. Take only `carry`. |
+| `common_paths_lift_iff` (Organization) from `exists_lift_from` (Excursion) | Common paths for several accounts are lifts along the pooled map, with "all accounts agree here" as the invariant. This is a new interpretive find, but the conversion is longer than the induction. |
+
+These are knowledge about the mathematics rather than defects in it. Section 5 says where they can live.
+
+###### Suspected and refuted
+
+- `partialStep` is not `bisimStep`. It never requires a step to be matched.
+- The connected-component constructions in four areas are already linked by theorems.
+- Nothing carries `exists_int_chain` or `sInter_hitting_eq_forced`.
+- One investigator reported that no lemma exists for disjunctions of lists. Another compiled it from the foundation.
+
+---
+
+###### 3. Kinds of reuse found
+
+| Kind | How it was found | Yield |
+|---|---|---|
+| Direct | The probe, automatically | 33 real candidates among 9,320 local propositions |
+| Definitional | Reading, sometimes the probe | Several, mostly small |
+| Generalized | Loogle, once the right constant was guessed | `iSup_descent_iff`, `fsem_orFold` |
+| Interpretive | Reading, or grouping of induction invariants | Walk sections, mirror images, spans, pooled path lifting |
+| Shared abstraction | Reading a cluster as a whole | The amalgamation hub; `Dur.affine` below |
+| Developmental | Not found mechanically | Section 4 |
+
+**An example of a missing shared result.** `Dur.comp_mul_add` (scaling a duration) and `Dur.comp_sub_left` (reversing it) are separate inductions. I compiled the common law, a duration under any change of date t ↦ kt + l with k ≠ 0, from the two. No existing theorem states it. Proving it directly would make both corollaries (*prospective*).
+
+---
+
+###### 4. Compositions the investigation exposed
+
+- **Assembly to Inspection is a real composite development.** The chain from `eqRep_iff_difunctional` to `outside_interface_iff_empty_route` holds at every link. It is linear, with one consumer at each step.
+- **Beck–Chevalley is a branching interface.** `bc_iff_weakPullback` has five named users across Assembly, Organization and Correspondence.
+- **Extraction and reconstruction is mainly a shared vocabulary.** Its definitions are used in 19 modules. Its theorems are used less: `gc`, `realize_iff` and `E_R_E` have consumers, and `recon_eq_iff` has none.
+- **Coherent identification reaches Agreement.** Exact realization on a network is the existence of a gauge.
+- **Refinement operators (prospective).** `refineStep`, `partialStep`, `bisimStep` and `split` look like one construction, "agree now, and successors stay related". This is the most promising candidate for a developmental composition. It needs a commission of its own, and the image-finite case has a real outstanding obligation (cocontinuity).
+
+---
+
+###### 5. What our tools see
+
+**Confirmed behaviour**
+
+- `related` found nothing for any of the eight blind-trial theorems. It compares whole statements and unfolds nothing.
+- `shared_proof` needs identical sets of at least four cited results in different modules. `repeated_construction` needs at least five shared constants and a body of 40 or more.
+- Loogle was the most productive instrument, but someone must first guess the right constant.
+- `compare_unfolded` refused research declarations, so it could not help on the corpus.
+- Nothing recognizes a statement with two sides exchanged.
+
+**Anonymous examples are a real source of evidence.** Of the 73 examples, 70 were recovered mechanically:
+
+| What the example does | Count |
+|---|---|
+| Derives an existing named theorem by a second route | 24 |
+| Restates or applies a theorem it cites | 3 |
+| States a reusable relation that has no name | 3 |
+| Gives a witness, counterexample or regression test | 40 |
+
+A simple rule separates them. If a named theorem closes the statement, it is a second derivation. Otherwise, if it has no variables, it is a witness. Otherwise, someone should read it. The rule was right on all 58 cases it decided and left 12 for reading.
+
+This also answers where a true but longer relationship can live. An `example` deriving one theorem from another is checked by Lean, needs no registry and no prose, and can be read back mechanically.
+
+**The probe.** A throwaway script walks a compiled proof, takes each `have` and induction invariant with only the context it uses, and tries to close it with an existing theorem.
+
+- Of 9,320 local propositions, 367 matched something. 57 remained after removing already-cited and trivial matches. All 57 were read, and 33 were real.
+- Matching took about 10 minutes, or 22 including imports. The dominant costs are compiling the corpus and reading the candidates.
+- It cannot see private theorems, constructions or mirrored statements.
+
+**Which signals helped**
+
+- *Size* does not say where replication is, but it does say whether a match is real: 4 of 19 below 50 terms, and all 7 above 300.
+- *Repetition* is weak alone, because most repeated propositions are automation noise.
+- *Grouping induction invariants by what they conclude about* gave 14 families of three or more theorems. The largest, on `Walk.transport`, contained all three hidden walk inductions, including the two the matcher missed. Another family led to the path-lifting relationship. I already knew the walk case when I tried this, so it is promising, not proven.
+
+---
+
+###### 6. Developmental periodicity
+
+**The Sufficiency–Observation cycle is caused by file boundaries.** `iSup_descent_iff` and `iSup_eq_iff_points` depend on nothing in the research corpus. They sit in `Hitting.lean` beside results that do. They say that extending a contribution by joins descends along a view exactly when the contribution is constant on the view's fibres. That belongs next to `Resolves`, beneath both developments. The monotone form, which the corpus lacks, also compiles.
+
+**What the cycles show**
+
+| Level | Largest cycle | Two-way pairs |
+|---|---|---|
+| Area | 47 of 56 areas | 58 |
+| Folder | 155 of 281 folders | 82 |
+| File | none, because Lean forbids it | 0 |
+
+With 47 of 56 areas in one cycle, area-level periodicity cannot point to anything in particular. Several replications lie between files with no alternation at all.
+
+**Where the two investigations meet.** A result is misplaced when everything it depends on lies below both places that need it, but it is declared above one of them. That can be computed, and it needs no judgment about areas. Among the cases examined, the two lattice results meet it strictly. The amalgamation hub is a milder case: it belongs beside `irect_iff`.
+
+I found no evidence that either approach predicts the other in general. The sample is small and hand-picked.
+
+---
+
+###### 7. Experiments
+
+**Blind recovery.** An investigator received eight theorems with no indication of which had earlier mathematics behind them. Five were known positives. I had added three that I believed were empty.
+
+- All five positives were recovered and compiled. Two carry a caveat: for one, the investigator had already seen the anonymous example that gives it away, and one was found by text search rather than by our instruments.
+- One of my three supposed blanks was real. It is the mirror-image theorem in section 2.
+- The other two were correctly reported as having nothing.
+
+**Prospective trial.** A rule was fixed before any source was read: large local propositions taking up much of their proof. Its top 20 were compared with 20 drawn at random.
+
+| | Existing result carries it | Wants a shared result | Specific to this proof | Bookkeeping |
+|---|---|---|---|---|
+| Top 20 | 2 | 2 (weak) | 15 | 1 |
+| Random 20 | 2 | 0 | 5 | 13 |
+
+The rule removed bookkeeping but did not find more replication. Large intermediate results are mostly genuine new work. Selecting by size alone is not worth building.
+
+**B075, tested in retrospect.** The removed `VisitedRecords` was recompiled and probed with the general theorem available: 10 local propositions, no hits. The shared fact was the main theorem, stated differently, and the replicated part was a construction. The general theorem had also been committed only three minutes before `VisitedRecords`, from another workspace. **Our most valuable precedent would not have been caught by this instrument.**
+
+---
+
+###### 8. Evaluating logical replication elimination
+
+Every single measure rewards some bad change found here. Shorter proofs reward the reconstruction route. More visible dependencies reward the longer gauge proof. Counting probe matches rewards noise.
+
+I suggest judging a change over the whole affected cluster:
+
+1. **Condition:** same statements and generality, and no import cycle.
+2. **Reasoning written:** total proof size across the cluster falls, counting new shared results. This exposes reasoning that was merely moved.
+3. **Cost of reaching it:** modules added to the import closure, and any change in axioms.
+4. **Constructions retired:** definitions and subsidiary developments no longer needed. This is where B075's value shows.
+5. **Independent users** of each new shared result.
+
+For the amalgamation cluster, written proof falls from 12,445 to 8,259 terms, with no new axioms and no new import for `CutImage`.
+
+A new general result with no net saving yet can still be right, as you say. Item 5 is the test: who else uses it, and when.
+
+---
+
+###### 9. Recommendations, smallest first
+
+1. **Carry out the amalgamation consolidation as one ordinary piece of mathematics.** State the hub beside `irect_iff`, derive the cluster, and rebuild everything downstream. This is the first real test of the objective, and it would show whether extending Assembly gets easier.
+2. **In the same work, make the small direct replacements** in section 2, and move the two lattice results beneath Sufficiency.
+3. **Let the dependency view read anonymous examples,** marked as second derivations. It is a small addition to the existing extraction and yields 24 relationships already proved.
+4. **Try the probe on newly written files only,** during two or three commissions, showing matches over about 50 terms. Continue only if investigators act on them. Three defects found in the prototype must be fixed first.
+5. **Run the induction-family grouping on the uncompiled half of the corpus.** That is a genuinely blind test of the one signal that reached interpretive reuse.
+
+**Not recommended now:** a new search engine, a corpus-wide sweep of proof interiors as a routine, reorganizing areas to remove cycles, or a register of relationships.
+
+**The gap that remains.** To catch the next B075, the useful question is asked while a construction is being written: *who else, in any open workspace, is proving that an object of this kind exists?* That is about goals and constructions rather than finished proofs. It is where this investigation joins the one on composition, and I would think about it before building anything.
+
+---
+
+###### 10. Outstanding obligations
+
+- Downstream rebuilds for every adopted change.
+- Proof interiors of the roughly 1,180 unmined modules.
+- Whether the four refinement operators are one development.
+- A direct proof of the affine duration law, with its two corollaries.
+- Most of the 33 real probe candidates were matched by Lean and read, but not rewritten into their theorems.
+
+The evidence archive holds the compiled files, the five investigators' returns, the critic's measurements and the probe.
+
+#### `LR/returns/A.md`
+
+Corpus discovery. E later corrected the claims about `fun_refines_iff` and `partial_summary_iff`.
+
+##### Investigator A: corpus discovery
+Paths are under CascadeMemory/. VERIFIED files are in /home/claude/scratch/A/ (all elaborate; only a Mathlib import deprecation warning in V2/V4). No repo changes. Not checked: axiom lists of the replacements.
+
+###### VERIFIED
+
+###### 1. Bisimulation: equivalence closure and behaviour kernel (V1_Bisim.lean = the WHOLE file rebuilt and compiling)
+Dynamics/Bisimulation/CoarsestStableRefinement.lean
+- `isBisim_eqvGen` (:72, ~35-line induction over rel/refl/symm/trans). Levels 2/5. `split T r` (:~180) is already a Setoid and its `iseqv` proves refl/symm/trans of matching. R ≤ split(EqvGen R) by monotonicity, then `Setoid.eqvGen_le`. The repeated reasoning is "matching successors preserves equivalence relations". Needs `split`/`split_mono` moved above (within file).
+- `bisimilar_iff_csr` (:146-151) hand induction = `Setoid.eqvGen_le hp`. Level 1.
+- `Deterministic.csr_iff_beh` (:~440): re-runs a word induction and builds its own bisimulation. It is `Withdrawal.Ledgers.EntryLedger.le_fut` (coinduction for future equivalence; EntryLedgers.lean:49) with R := csr one way, `le_csr` with r := Setoid.ker beh the other. Level 3. Becomes visible: coarsest stable refinement of a deterministic system IS `Fut … Set.univ`. Import already present (file imports EntryLedgers); no cycle.
+- Consumers: isBisim_sSup, RefinementRounds:116, PaigeTarjan:55, AgreementStability:54, Histories/Equivalence/RefinementReadings.
+
+###### 2. Component partitions are a left adjoint (V2_Comp.lean)
+Dynamics/FutureEquivalence/ComponentPartitions.lean: `reachableSetoid_le_iff` (:34) is a GaloisConnection (G ↦ G.reachableSetoid, r ↦ fromRel r), so `reachableSetoid_sup` (:22, hand ReflTransGen induction) is `gc.l_sup`. Level 3. Drops that theorem's dependence on `EdgeDeletion.reachable_sup_iff` (which stays for AddedEdges:42 and EdgeDeletion:68). Consumer: AddedEdges:36. Requires reordering le_iff before sup.
+
+###### 3. Hand-built decoders = `Cascade.Observation.resolves_iff_factor` (V3_Dec.lean, statements restated with defs unfolded)
+All use `if h : ∃ … then … choose else Classical.arbitrary`. No import cycle (lemma imports Cascade.Family).
+Universe caveat: the foundation lemma is `Type`-only. `graph_of_resolves` and `partial_summary_iff` are `Type`, so adoptable directly. `determines_all_iff_factors`, `fun_refines_iff`, `adequate_of_kerCond` are `Type*`: use universe-polymorphic Mathlib `Function.factorsThrough_iff` instead (V5_Univ.lean, VERIFIED for determines and adequate), or generalize the foundation lemma's universes (PROSPECTIVE).
+- Feedback/ResponseWarrants/Basic.lean:259 `determines_all_iff_factors` (level 2)
+- State/Observation/Distinguishability.lean:98 `graph_of_resolves` (level 1: its hypothesis is literally `Resolves`); consumer AccountAgreement:48
+- Observation/Calibration/DeterministicTests.lean:30 `fun_refines_iff` (level 2)
+- Withdrawal/Partners/BoundaryEdits.lean:68 `adequate_of_kerCond` (level 2; Γ = admissible pairs, observation (τ x, y)). Consumers BoundaryEdits:82,117,139,163,169; Form/Joint/AdmittedReferences:86
+- Observation/Retention/WordsBothPerform.lean:58 `partial_summary_iff` converse (level 2; family = (state, word, result) triples, observation (κ s, w))
+What becomes visible: interface adequacy, partial-operation summaries and response determination are one factorisation fact over different families. Each proof still has to choose the family, so this is not only shortening.
+
+###### 4. Invariants along generated relations (V4_Rel.lean)
+- Inquiry/EvidenceRestriction/StableDescent.lean:164 `comp_invariant` = `Language.Identifications.eq_of_eqvGen` with f := P (level 1). GeneratedEquivalence imports only Mathlib.Logic.Relation: no cycle.
+- `eq_of_eqvGen` itself = `Setoid.eqvGen_le (s := Setoid.ker f)` (V_eq, Type-valued f). The consolidation index already pairs it with foundation `Form.Pres.eqvGen_invariant` (known).
+- Histories/Time/PrecedenceDelays.lean:33 `Respects.transGen`, Form/Graph/Certificates/DrivenRoutes.lean:29 `lt_of_reach_downhill` = Mathlib `TransGen.lift` + `transGen_eq_self` (level 1). Minor. Same shape READ, not compiled: InfluenceCycles:38 `sign_eq_of_monotone`, ReachabilityEmbedding:140 `Step.lt`.
+
+###### Larger candidate (READ / PROSPECTIVE): one "refinement operator" development
+Four operators on relations, "agree now, and successors stay related":
+`EntryLedger.refineStep` (Withdrawal/Ledgers/FutureFixedPoint.lean:19), `partialStep` (Observation/Retention/WordsBothPerform.lean:~32), `bisimStep` (Observation/Retention/MixedFixedPoints.lean:36), `split` (CoarsestStableRefinement, setoid version).
+- READ: `bisimilar_eq_gfp` and `bisimilar_iff_csr` give two routes to the same object; `bisimilar_sum_iff`, `fut_union_iff` already share `gfp_inf_eq_iff`, so the corpus is partway there.
+- PROSPECTIVE: if bisimStep lived upstream in Dynamics/Bisimulation, then `isBisim_sSup`, `le_csr`, `csr_isBisim` are gfp facts; `csr_le_approx`/`approx_fixed_eq_csr`/`omegaApprox_eq_csr` (:~250-320) are Kleene iteration (Mathlib `OrderHom.gfp_eq_sInf_iterate`, Order/FixedPoints.lean:282, with image-finiteness supplying cocontinuity; that still has to be proved, so gain there is structural, not length). refineStep = partialStep at `some ∘ act`.
+- Import direction today: MixedFixedPoints imports both Dynamics and FutureFixedPoint; bisimStep would have to move down.
+
+###### Suspected replications refuted or already bridged
+- `partialStep` is NOT `bisimStep`: it relates states when both results are defined (no matching demand), so definedness differs. Only the total deterministic cases coincide.
+- `StableDescent.Comp`, `CommonInformation.Comp`/`K`, `DifunctionalReplacement.Closure`, `Zigzag.Link` closure: one connected-components construction, but already bridged (`comp_iff_closure`, `K_eq_iff`, `K_eq_iff_insideComp`, `K_eq_iff_link`). Not new. Both Comps use the same `TwoSortedRoutes.Step`.
+- The `ker ⊔ ker` step in `K_eq_iff_link` and `sSup_sufficient_eq` (Inquiry/Menus/CoarsestPartitions.lean:44) already use `Setoid.eqvGen_le` / lattice API.
+- `omegaApprox_eq_csr` is not a direct instance of anything existing without a cocontinuity proof.
+- `FiniteRecords` :31 decoder `E` (Observation/Retention) is `Function.extend Subtype.val f _`, not resolves; `exists_classes_eq` (HorizonCounts:~69) is extension along list append. READ, level 1, low value.
+
+#### `LR/returns/D.md`
+
+Architecture and periodicity.
+
+##### D: architecture and periodicity (HEAD cf2728b3)
+Scratch: /home/claude/scratch/D/ (Hub.lean, Hub2.lean, Min.lean, Deps.lean, All.lean→decl.tsv, an.py, an2.py, per.py). Paths below are under CascadeMemory/.
+
+###### 1. The import cycle is file granularity, not mathematics  [VERIFIED: Deps.lean, Min.lean]
+Declaration edges:
+- `…Hitting.iSup_descent_iff`, `iSup_eq_iff_points` → no corpus declaration.
+- `Hitting.exists_descent_iff` → `Correspondences.recognizes_iff_resolves`, `iSup_descent_iff`.
+- `Hitting.col_eq_predicted_iff_resolves` → `AdditiveOperations.{col, predicted, col_eq_predicted_iff}`.
+- `Hitting.hitting_singleton_iff` → AO.{forced, hitting, sInter_hitting_eq_forced, univ_mem_hitting}; `attain*` → AO.{ext, hitting}.
+- `Correspondences`: only `ext_eq_biUnion`, `ext_eq_setRel_image` → `AO.ext`.
+So AO.ext_descent_iff → Hitting.iSup_descent_iff creates no declaration cycle. Minimal set to stand first: the two theorems above.
+Min.lean compiles both with imports `Cascade.Observation` + `Mathlib.Order.CompleteLattice.Basic` and derives both AO statements by `simp only [ext'_eq]` (on a local copy `ext'` of `ext`).
+Mathematics: Set Y is the free complete join-semilattice on Y. The sup-extension of f : M → L agrees on subsets with equal α-image iff f is constant on α-fibres (factors through the image of α), and two sup-extensions agree iff their generators do.
+Foundation's Observation (`Resolves`, imports Cascade.Family) could host them; needs only a CompleteLattice import. PROSPECTIVE (foundation change not tried). `ext_mono_iff` (monotone form) has no iSup version yet.
+
+###### 2. Amalgamation cluster
+###### Actual proof graph (compiled env, 1170 modules; 37 corpus theorems whose Iff statement mentions Amalg/BeckChevalley) [VERIFIED: an.py]
+Only edges:
+- bc_iff_weakPullback → amalg_iff_bc_attained, bc_iff_exchange (both Assembly/Compatibility/BaseChange), cback_iff_beckChevalley (Organization/Correspondence/BackConditions); PresentationTransport.beckChevalley_iff (Correspondence/Transfer/LabelAgreement)
+- StableDescent.Bridge.fiberRect_incidence_iff_amalg → fieldStable_injective_iff_amalg (Inquiry/EvidenceRestriction/AmalgamationBridge)
+- col_eq_predicted_iff → beckChevalley_iff_amalg, Hitting.col_eq_predicted_iff_resolves
+- amalg_iff_localAmalg_id → interface_determines_iff
+- localAmalg_iff_amalg_of_points → fieldEqQ_iff_amalg
+- eqRep_iff_difunctional(foundation) → exists_amalg_iff_difunctional → {exists_exterior_iff → some_exterior_interface_iff → outside_interface_iff_empty_route; exterior_amalg_iff (via not_amalg_of_corner)}
+Everything else has no dependency on another cluster theorem. The two AmalgamationBridge statements appeared in the final rerun; their content was not examined. The 6,500/10,145 support count below is from the earlier 1161-module run. None of the 37 cites foundation `irect_iff`, `amalg_iff_exchange` or `fieldEq_iff_amalg` (directly or through helpers).
+
+###### Independent re-derivations of one element chase (Amalg = image is the fibre product of its marginals)
+CutImage.amalg_iff_irect_image (:99); Correspondences.amalg_iff_image_eq_join (:104); Assembly.Reconstruction.amalg_iff_closed (Agreement/Rejoining/Reconstruction.lean:168); AO.col_eq_predicted_iff (:159, curried by outside part); FibreConstancy.amalg_iff_section_const (Resolution.lean:58, curried by inside part); BeckChevalley.bc_iff_amalg (:81). Also CutImage.image_eq_join_iff (lead's item).
+
+###### Hub: exists one line above the foundation
+`Amalg S ↔ img S = join (ins''Γ) (out''Γ) (ι·=κ·)` :=
+  `rw [CutImage.amalg_iff_irect_image, irect_iff, Set.image_image, Set.image_image]`  VERIFIED (D.hub; axioms propext, Quot.sound)
+The mathematics is foundation `irect_iff` (Cascade/Assembly.lean:125); the only missing step is `Amalg S ↔ IRect S.ι S.κ (img S)`, which belongs beside it. CutImage imports only Cascade.Assembly, so no cycle.
+Corollaries tested (all compile):
+- col_eq_predicted_iff from hub by membership rewriting (Hub.lean C1)
+- amalg_iff_closed = `rw [E_img, R_sides]; exact hub` (Hub2.lean)
+- Hitting.col_eq_predicted_iff_resolves = amalg_iff_section_const applied to `LocalAmalgamation.swapS S` (C2): two files proved mirror images; the swap (`amalg_swapS_iff`) already exists
+- beckChevalley_iff_amalg = bc_iff_amalg + `Ladder.bc_rhs_eq_ext` (C4); the corpus notes this identification in FixedImageLadder.lean:284 but proves both sides separately
+- forward half of bc_iff_amalg from fieldEq_iff_amalg + Ladder lemmas (C5; a longer script, so evidence of dependency only)
+NOT new: "bc relative = weak pullback of the restricted square" (my C3) already exists as `amalg_iff_bc_attained` (BaseChange.lean). bc_iff_amalg itself does not use it.
+Not replications: LocalAmalgamation family (evidence-class parameter; genuinely generalizes Amalg), difunctional chain (existential over I; needs eqRep construction, not element chasing), recombination_unique_iff / samePairs_treeCut_iff (assume Amalg). adequate_iff_amalg contains the chase plus a partner-existence clause; not tested.
+
+###### 3. Consumers
+- bc_iff_weakPullback: **branching family**. Users in BaseChange (x3), BackConditions, LabelAgreement (5 named users). A real shared interface.
+- Reconstruction (abstract): **shared vocabulary more than shared theorems**. E/R/Realized are used in 19 modules (Agreement, Form, Organization, Approximation). Theorem users: gc → Factorization.field_subset_iff_subset_canon; realize_iff → Factorization.exists_realized_iff_canon and Form.Glue.Attachment.realizable_iff_canon; Realized.subset_R → Attachment.realized_sub_canon; E_R_E → finite_restrictions_eq_iff, separates_iff_recovers. recon_eq_iff: no named consumer outside its file (inside: an anonymous `example`, :214). Assembly.Reconstruction.{amalg_iff_closed, idents_iff_E_eq}: 0 named consumers: a terminal instance.
+- exists_exterior_iff: **composite development**, linear, one consumer at each step. The claimed Assembly→Inspection chain is REAL (declaration-level, VERIFIED); first link is in the foundation, second in corpus Assembly/Surgery.
+
+###### 4. Periodicity
+Import graph, all 2,314 files [VERIFIED: per.py]:
+| level | nodes | nontrivial SCCs | 2-cycles |
+| area | 56 | one of 47 | 58 (of 235 adjacent pairs) |
+| folder | 281 | 155,3,3,2,2 | 82 |
+| file | 2314 | none | 0 |
+All area cycles "disappear" at file level, necessarily: Lean imports are acyclic. So that count carries no information; folder level shows the cycles persist well below area.
+Declaration use quotiented by area (1170 compiled modules, light-first hence biased): SCC 25 vs import 26, 2-cycles 26 vs 25. The cycles are not unused-import artefacts (only 7 area import edges carry no declaration use).
+In that subset 6,500 of 10,145 theorems depend, transitively, on no corpus declaration outside their own file: their position in the area order is not forced by their proofs.
+
+Candidates vs alternation (file imports, A→B / B→A):
+- Sufficiency↔Observation (item 2): 2/4, alternating; needed import would close a file cycle.
+- Observation↔Assembly (Correspondences/CutImage): 5/3, alternating; files incomparable.
+- Sufficiency/Assembly (AO vs BeckChevalley): 0/2, one-way. Observation/Agreement: 1/0. Assembly/Agreement (CutImage vs Reconstruction): 0/0. Correspondence/Observation (item 3): 0/0 (needs foundation only). Assembly/Inspection: 0/1.
+Answer: the evidence supports neither "better" in general. The two detect different things. SCCs are a function of existing edges; a replication is an edge that is absent, mostly between incomparable files, often between areas with no alternation or within one area. With 47/56 areas in one SCC, cyclicity also cannot localize anything.
+Criterion that does locate misplacement: a shared statement whose dependency support lies below both sites while its declaration sits above one of them. Among candidates examined only iSup_descent_iff/iSup_eq_iff_points meets it in the strict (file-cycle) sense; the hub in §2 is the milder case (belongs in the foundation beside irect_iff).
+Secondary signal: path/namespace mismatch: 9 files open a namespace of another area, including Agreement/Rejoining/Reconstruction.lean, whose second half is Cascade.Assembly.Reconstruction (the terminal instance above): that half reads as Assembly mathematics filed under Agreement (interpretive; moving it would need Assembly to import Agreement).
+
+###### Not tested
+Declaration graph over the remaining ~1,140 uncompiled modules; folder-level declaration SCC; automatic replication detection corpus-wide (so no base rate: candidates are a hand-picked sample, n≈6, no statistics); weighted/minimum feedback arc set (greedy heuristic only: 198/649 cross-area file imports, not optimal, not used above); foundation edits.
+
+#### `LR/returns/E.md`
+
+The critic. This report supersedes the lead’s verdict on ChatGPT’s first finding.
+
+##### E: critical assessment of the findings
+
+Grades: VERIFIED = I compiled and measured it; READ = source/git; B/D = their compile, not rerun by me.
+Scratch: /home/claude/scratch/E/ (Measure.lean, M1..M15.lean, an.py = table, *.jsonl). `E/olean` = shared tree plus ~20 modules I compiled.
+Size = distinct subterms (dsize, types included) of proof + its auxiliaries. "own" = text of the decls themselves; "new rests" =
+corpus/foundation decls the replacement uses that the original did not (they mostly ALREADY EXIST, so are not newly written).
+It is a crude measure (grind certificates and motives inflate it). Axioms: C=choice, P=propext, Q=Quot.sound.
+
+###### Headline corrections
+1. Lead A1 is not a discovery. `T.iff'` is verbatim the anonymous `example` at Agreement/Rejoining/Reconstruction.lean:214-222, and the
+   module docstring (:25-28) says it gives `CutImage.image_eq_join_iff`. READ. (B: 24 `example`s in the corpus are such second routes.)
+2. As an edit it is bad: CutImage would gain Classical.choice (via recon_eq_iff; originals are P,Q) and Reconstruction's `import Mathlib`
+   (CutImage closure: 510 -> 8713 Mathlib modules). The element chase is not in recon_eq_iff (262) but in the adapters
+   amalg_iff_closed (2072) and idents_iff_E_eq (2122), 16x the theorem.
+3. A better route exists and is VERIFIED (M14.lean; same hub as D): Amalg <-> image = join of marginals in 3 lines from foundation
+   `irect_iff` + `CutImage.amalg_iff_irect_image`; two image-of-join lemmas; all five CutImage results, amalg_iff_closed and
+   idents_iff_E_eq follow. P,Q only, no new corpus import, no cycle.
+
+###### The reconstruction cluster (8 decls: 5 CutImage, Correspondences.amalg_iff_image_eq_join, the 2 adapters), own size written
+| variant | written | change | axioms | CutImage imports |
+| today | 12445 | | P,Q | - |
+| helpers become corollaries of A1, rest untouched | 7841 | -4604 | +C | +Reconstruction (all Mathlib) |
+| A1 route + adapters shortened | 8335 | -4110 | +C | same |
+| irect_iff hub (M14) | 8259 | -4186 | same | none |
+So the saving from corollarising is real (not merely moved) only because the adapters already exist; about the same saving is
+available without the reconstruction route.
+
+###### Table (VERIFIED). own orig -> own replacement; then new rests (count/size); axioms
+| claim | own | new rests | axiom change | verdict and reason |
+| A1 five CutImage via Reconstruction | 6182->1578 | 26/6645 | +C | leave: already an example; choice + Mathlib import |
+| C2 via Correspondences | 6182->4001 | 1/2069 | +C | leave: superseded by hub; its proof still chases sides |
+| hub via irect_iff (E/D) | 6182->3422 (+2 lemmas) | existing foundation | none | ADOPT |
+| Correspondences.amalg_iff_image_eq_join := adapter or vice versa | 2069->357 | 18/3501 | none | adopt via hub: keep one of three copies |
+| B1 / C4 pattern labelling | 508->162 | transport_pattern 405 | none | ADOPT: verbatim, already imported |
+| H1 (lead) cyclic windows | 3990->5054 | 14/6261, +19 modules (with C5's import set) | none | leave: longer, detour through quotient identification |
+| C5 cyclic windows | 3990->4768 | 14/6261, +19 modules | none | leave; only `carry` = transport_pattern is worth taking (needs PatternPreservingChoices) |
+| C1 ext_descent_iff | 427->338 | 2/1034 | none | adopt only with lattice lemmas moved upstream (D: no decl cycle); small |
+| lead mono => ext_mono_iff | 889->563 | 1/882 | none | same restructuring; then derive iSup_descent FROM mono, not reverse as in C1.lean |
+| C3 / lead d1 readable | 498->1057 / 1023 | 3/555 | none | leave: converting relation to span costs twice the direct proof |
+| C8 column eq | 1991->429 | 7/2887, Hitting +7 modules | none | ADOPT: true transpose duplicate (swapS) |
+| A-bisim isBisim_eqvGen | 1049->266 | 3/1111 (split lemmas) | none -> P,Q | adopt with in-file reorder if losing axiom-freeness is acceptable |
+| A-bisim bisimilar_iff_csr | 365->273 | same | none | adopt with the above |
+| A-bisim csr_iff_beh | 520->446 | 7/1588 | none | adopt for visibility (le_fut); size barely moves |
+| A-bisim, 6-decl cluster | 3388->2439 | 4/477 | | net positive |
+| A2 reachableSetoid_sup (+le_iff) | 700->314 | 0 | none | ADOPT: tiny; drops reachable_sup_iff dependence |
+| A3 graph_of_resolves | 1001->466 | 1/449 | none | adopt |
+| A3 determines_all_iff_factors | 481->360 | 2/500 | universes Type u -> Type | leave (V3); V5 Mathlib form is cosmetic |
+| A3 adequate_of_kerCond | 698->731 | 2/500 | universes narrowed (V3) | leave: conversion costs the whole proof |
+| A3 fun_refines_iff, partial_summary_iff | n/a | | universes narrowed | NOT verified as claimed: V_refines/V_partial prove only the converse half, with unfolded statements |
+| A4 comp_invariant = eq_of_eqvGen | 268->634 | 1/124 | none | leave: adapting the `match` relation is bigger than the induction |
+| A4 eq_of_eqvGen = eqvGen_le | 124->49 | 0 | none -> P,Q | leave: elementary proof is the more basic one |
+| P1 fsem_atLeast / exactlyQ | 1654->1286, 1360->1190 | foundation fsem_orFold etc. | none | ADOPT: already in closure, general form. (B group 4 "no foldr_or exists" is wrong: fsem_orFold f:=id) |
+| P2 rtc_keep_iff from isChain_keep | 986->799 | 1/1336, +842 Mathlib thms | none -> C,P,Q | leave: introduces choice to reuse a list form |
+| P3 small_gain continuity | 1709->160 | 0 | none | ADOPT: best single-site result (Mathlib, not corpus) |
+| P4 eq_of_hull_eq_two | 6778->6155 | 0 | none | marginal |
+| B diag `hnA` = LocalAmalgamation.diag_not_amalg | ~271 | | | adopt (B verified; cheap import) |
+C6 (nothing) and C7 (not a win): agree; not measured.
+
+Is the reused result more fundamental? Yes: irect_iff, transport_pattern, iSup_descent_iff (lattice), fsem_orFold, le_fut, Galois
+connection. No, a sibling or another form: recon_eq_iff (a 4-line closure fact whose instance costs more than it saves),
+resolves_iff_factor (Type-0 wrapper of Mathlib factorsThrough_iff), exists_ident_iff_holonomy for H1/C5,
+amalg_iff_section_const vs col (mirror twins; neither is prior), isChain_keep.
+
+###### (5) B075: 619 -> 66 (READ from git; probe test VERIFIED)
+Readings.exists_fits_iff_not_conflict landed 00:32 (8092d67d, formalizer-1, ws-11). VisitedRecords was added 00:35 (d16977b3,
+formalizer-3, ws-10), three minutes later, building its own "glued organization" (~450 of 619 lines). UnrecordedBearers.lean (66
+lines, 61de81e8, formalizer-1, 01:06) derives the unrecorded-bearer criterion from the general theorem; VisitedRecords was removed
+01:32 (5970fb6c). Valuable because: a whole construction and its lemmas disappeared (not one proof), the replacement statement is
+stronger (N <= O.n), and the general theorem has other users.
+Would an instrument here have found it? I compiled the removed module and ran probe.py on it with +Readings: 10 locals, 0 hits.
+Reasons: the shared fact is the top theorem, stated differently (another `Fits`, Set pos/neg vs a list; bearers quantified
+differently); the construction is in defs and PRIVATE theorems, which the probe skips (`isInternalDetail`; B_locals has 0 private
+owners; 379 of 17,209 corpus theorem lines are private). Also the two were in different unpublished workspaces.
+PROSPECTIVE signal that would: at file-write time, list other results (all live workspaces) whose conclusion has the same
+existential goal (`exists O : Org, O.wellFormed ...`); today that pattern is in only 5 corpus files.
+
+###### (6) Measures that reward bad changes
+| measure | rewards |
+| size/lines of the replaced theorem | A1 (1004->572) despite +C and all Mathlib; P2 (+C) |
+| number of named results cited / "dependency made visible" | H1 (two Network theorems, +1064 own, +19 modules); A4 comp_invariant |
+| count of verified replacements or theorems removed | eq_of_eqvGen (+2 axioms), determines (narrower universes), C3 (doubles) |
+| probe hits | context-hypothesis transports (B: 18 of 57 candidates spurious) |
+| total dependency-closure size | penalizes P1, which only rests on foundation theorems that already exist |
+Smallest set that ranks these correctly:
+ G (gate): same statement and universes, no new axiom, no cycle.
+ S: written corpus proof size over the whole affected cluster (old decls minus new text; existing theorems cost nothing). Must be < 0.
+ I: added import closure (corpus and Mathlib modules), reported and charged.
+This gives: hub, C8, P3, B1, P1, graph, A2 adopt; A1, H1/C5, C3, A4, P2, adequate, determines leave. It does not rank B075-type value;
+for that add one reported (not optimized) item: definitions/constructions removed.
+
+###### (7) Cost of probing the corpus
+B's run: 1,137 of 2,314 modules, 9,806 theorems, 9,320 locals; 626 s walk+match, ~1,340 s wall (4 processes, imports + lock);
+367 rows with hits -> 57 candidates, all read by hand, 33 real (58%). The other half (Mathlib-heavy) is unprobed; do not
+extrapolate its time linearly. Further costs: compiling the corpus first (the shared build stopped half way; every Mathlib-importing
+module loads ~8,700 modules); three prototype bugs B found (unassigned args accepted, `let` never matched, heartbeat kills run);
+blind to private theorems, defs, whole-theorem duplicates in other forms, and `.olean`-less or unmerged work. Human triage is the
+recurring cost. My own check of ~30 claims: ~30 tool calls, mostly writing conversions.
+
+###### Concessions
+The amalgamation duplication is real (three proofs of one chase, plus curried forms per D); B1, C8, P1, P3 survive unchanged;
+the lead's C1 generalization to complete lattices is genuine; A's GaloisConnection and le_fut identifications are real structure.
+
+###### Not tested
+Downstream rebuild after any edit (all measurements are on copies); TreeCut's closure; C6/C7; B's other 30 candidates.
+
+## LR16 · Lean sources
+
+Disposable files. All compiled on Lean 4.36.0 against the corpus at the revisions stated above, unless a note says otherwise. None is in the corpus.
+
+#### `LR/lead/Meets.lean`
+
+*Retrospective, 26 December.* Blockers and the calculus of future tests.
+
+~~~~~lean
+import CascadeMemory.Family.UpperSets.Boundary
+import CascadeMemory.FutureTests.Calculus.Basic
+open Cascade.Family.UpperSets.Boundary Cascade.FutureTests.Calculus
+variable {X : Type*}
+/-- a set is a blocker of a family exactly when it meets every member, in FutureTests' own sense of meeting -/
+theorem mem_blocker_iff_hit (S : Set (Set X)) (D : Set X) : D ∈ blocker S ↔ ∀ T ∈ S, Hit D T := by
+  exact forall₂_congr fun T _ => ⟨fun ⟨x, hT, hD⟩ => ⟨x, hD, hT⟩, fun ⟨x, hD, hT⟩ => ⟨x, hT, hD⟩⟩
+/-- a point is in the hull of `D` exactly when `D` blocks the tests through that point -/
+theorem mem_hull_iff_blocker (S : Set (Set X)) (D : Set X) (x : X) :
+    x ∈ hull S D ↔ D ∈ blocker {T | T ∈ S ∧ x ∈ T} := by
+  rw [mem_blocker_iff_hit]; exact ⟨fun h T hT => h T hT.1 hT.2, fun h T hT hx => h T ⟨hT, hx⟩⟩
+/-- meeting the same tests is blocking the same subfamilies of tests -/
+theorem same_iff_same_blocked (S : Set (Set X)) (D E : Set X) :
+    Same S D E ↔ ∀ S' ⊆ S, (D ∈ blocker S' ↔ E ∈ blocker S') := by
+  constructor
+  · intro h S' hS
+    rw [mem_blocker_iff_hit, mem_blocker_iff_hit]
+    exact forall₂_congr fun T hT => h T (hS hT)
+  · intro h T hT
+    have := h {T} (Set.singleton_subset_iff.2 hT)
+    rw [mem_blocker_iff_hit, mem_blocker_iff_hit] at this
+    simpa using this
+/-- a blocker of tests passes to everything that meets the same tests -/
+theorem blocker_of_same {S : Set (Set X)} {D E : Set X} (h : Same S D E) (hD : D ∈ blocker S) : E ∈ blocker S :=
+  (same_iff_same_blocked S D E).1 h S subset_rfl |>.1 hD
+#print axioms mem_blocker_iff_hit
+#print axioms mem_hull_iff_blocker
+#print axioms same_iff_same_blocked
+#print axioms blocker_of_same
+~~~~~
+
+#### `LR/lead/Traps.lean`
+
+*Retrospective.* Minimal traps are Inquiry’s obstructions.
+
+~~~~~lean
+import CascadeMemory.Settling.Obstructions.AccessWitnessBound
+import CascadeMemory.ChoiceSystem.Predecessor.FiniteWitness
+open Cascade Cascade.Family.UpperSets.Boundary Cascade.ChoiceSystem.Predecessor
+open _root_.Inquiry.Resolution Cascade.Inquiry.Issues.MentionSome Cascade.Settling.Obstructions.AccessWitness
+variable {S C : Type} (M : ChoiceSys S C)
+/-- The set question a choice poses about its answers: name an enabled choice whose response avoids where we are. -/
+abbrev avoidIssue (s : S) : Issue S := mentionSome fun (x : S) (c : {c // M.en s c}) => x ∉ M.resp s c.1
+/-- the sets that fail to resolve that question are exactly the traps -/
+theorem traps_eq_unresolved (s : S) : {U | Defeats M U s} = ((avoidIssue M s : Set (Set S))ᶜ) := by
+  ext U
+  simp [Defeats, avoidIssue, mentionSome, Set.Nonempty, and_comm]
+/-- the minimal traps are exactly Inquiry's obstructions to that question -/
+theorem minimal_traps_eq_obstructions (s : S) (G : Set S) :
+    G ∈ minimals {U | Defeats M U s} ↔ IsObstruction (avoidIssue M s) G := by
+  rw [isObstruction_iff_mem_minimals_compl, traps_eq_unresolved]
+#print axioms traps_eq_unresolved
+#print axioms minimal_traps_eq_obstructions
+~~~~~
+
+#### `LR/lead/TrapsMore.lean`
+
+*Retrospective.* Same next step iff same traps; the traps of a graph.
+
+~~~~~lean
+import CascadeMemory.ChoiceSystem.Predecessor.FiniteWitness
+import Mathlib.Combinatorics.SimpleGraph.VertexCover
+open Cascade Cascade.ChoiceSystem.Predecessor
+/-- Two admitted states have the same next-step behaviour exactly when they have the same traps. No finiteness: the
+finite-witness condition is only needed to pass from the traps to the minimal ones. -/
+theorem same_step_iff_same_traps {S C : Type} (M : ChoiceSys S C) {s s' : S} (hs : s ∈ M.adm) (hs' : s' ∈ M.adm) :
+    (∀ D, s ∈ P M D ↔ s' ∈ P M D) ↔ ∀ U, Defeats M U s ↔ Defeats M U s' := by
+  have e (D : Set S) := mem_P_iff_not_defeats M hs (D := D)
+  have e' (D : Set S) := mem_P_iff_not_defeats M hs' (D := D)
+  simp only [e, e', not_iff_not]
+  exact ⟨fun h U => by simpa using h Uᶜ, fun h D => h Dᶜ⟩
+/-- The choice system of a graph: choose an edge; the answer is one of its ends. -/
+def edgeSys {V : Type} (G : SimpleGraph V) : ChoiceSys V (Sym2 V) :=
+  ⟨Set.univ, fun _ e => e ∈ G.edgeSet, fun _ e => {v | v ∈ e}⟩
+/-- its traps are the vertex covers, so its minimal traps are the minimal vertex covers -/
+theorem defeats_edgeSys_iff {V : Type} (G : SimpleGraph V) (s : V) (U : Set V) :
+    Defeats (edgeSys G) U s ↔ G.IsVertexCover U := by
+  simp only [Defeats, edgeSys, Sym2.forall]
+  refine forall₂_congr fun v w => imp_congr_right fun _ => ?_
+  simp [Set.Nonempty, or_and_right, exists_or]
+#print axioms same_step_iff_same_traps
+#print axioms defeats_edgeSys_iff
+~~~~~
+
+#### `LR/lead/A1.lean`
+
+Reconstruction → cut images, with the helpers as corollaries.
+
+~~~~~lean
+import CascadeMemory.Agreement.Rejoining.Reconstruction
+import CascadeMemory.Observation.PointDetermination.Hitting
+import CascadeMemory.Assembly.FieldLocality.CutImage
+namespace T
+open Cascade.Assembly Cascade.Assembly.Reconstruction
+variable {M X Y I : Type}
+-- A: named theorem from general reconstruction, one step
+theorem iff' {Γ : Set M} (S : PreSurgery Γ X Y I) (Γ₁ : Set X) (Γ₂ : Set Y) :
+    (fun m => (S.ins m, S.out m)) '' Γ = join Γ₁ Γ₂ (fun x y => S.ι x = S.κ y) ↔
+      Amalg S ∧ S.ins '' Γ = {x | x ∈ Γ₁ ∧ ∃ y ∈ Γ₂, S.ι x = S.κ y} ∧
+        S.out '' Γ = {y | y ∈ Γ₂ ∧ ∃ x ∈ Γ₁, S.ι x = S.κ y} := by
+  have key := Cascade.Agreement.Rejoining.Reconstruction.recon_eq_iff
+    (S := carrier S.ι S.κ) (r := proj) (A := img S) (sides Γ₁ Γ₂)
+  rw [R_sides] at key
+  rw [amalg_iff_closed, idents_iff_E_eq, R_sides]
+  exact key
+-- the four helpers as corollaries
+theorem h1 {Γ : Set M} (S : PreSurgery Γ X Y I) (Γ₁ : Set X) (Γ₂ : Set Y)
+    (h : (fun m => (S.ins m, S.out m)) '' Γ = join Γ₁ Γ₂ (fun x y => S.ι x = S.κ y)) : Amalg S := ((iff' S Γ₁ Γ₂).1 h).1
+theorem h2 {Γ : Set M} (S : PreSurgery Γ X Y I) (Γ₁ : Set X) (Γ₂ : Set Y)
+    (h : (fun m => (S.ins m, S.out m)) '' Γ = join Γ₁ Γ₂ (fun x y => S.ι x = S.κ y)) :
+    S.ins '' Γ = {x | x ∈ Γ₁ ∧ ∃ y ∈ Γ₂, S.ι x = S.κ y} := ((iff' S Γ₁ Γ₂).1 h).2.1
+theorem h3 {Γ : Set M} (S : PreSurgery Γ X Y I) (Γ₁ : Set X) (Γ₂ : Set Y)
+    (h : (fun m => (S.ins m, S.out m)) '' Γ = join Γ₁ Γ₂ (fun x y => S.ι x = S.κ y)) :
+    S.out '' Γ = {y | y ∈ Γ₂ ∧ ∃ x ∈ Γ₁, S.ι x = S.κ y} := ((iff' S Γ₁ Γ₂).1 h).2.2
+theorem h4 {Γ : Set M} (S : PreSurgery Γ X Y I) (Γ₁ : Set X) (Γ₂ : Set Y)
+    (hA : Amalg S) (hi : S.ins '' Γ = {x | x ∈ Γ₁ ∧ ∃ y ∈ Γ₂, S.ι x = S.κ y})
+    (ho : S.out '' Γ = {y | y ∈ Γ₂ ∧ ∃ x ∈ Γ₁, S.ι x = S.κ y}) :
+    (fun m => (S.ins m, S.out m)) '' Γ = join Γ₁ Γ₂ (fun x y => S.ι x = S.κ y) := (iff' S Γ₁ Γ₂).2 ⟨hA, hi, ho⟩
+-- Correspondences.amalg_iff_image_eq_join from amalg_iff_closed
+theorem corr {Γ : Set M} (S : PreSurgery Γ X Y I) : Amalg S ↔ (fun m => (S.ins m, S.out m)) '' Γ =
+      join (S.ins '' Γ) (S.out '' Γ) (fun x y => S.ι x = S.κ y) := by
+  rw [amalg_iff_closed, E_img, R_sides]; rfl
+-- and back
+theorem corr' {Γ : Set M} (S : PreSurgery Γ X Y I) : Amalg S ↔ img S =
+      Cascade.Agreement.Rejoining.Reconstruction.R (carrier S.ι S.κ) proj
+        (Cascade.Agreement.Rejoining.Reconstruction.E proj (img S)) := by
+  rw [E_img, R_sides]; exact Cascade.Observation.PointDetermination.Correspondences.amalg_iff_image_eq_join S
+-- is it also just the CutImage characterization at the realised sides?
+theorem corr'' {Γ : Set M} (S : PreSurgery Γ X Y I) : Amalg S ↔ (fun m => (S.ins m, S.out m)) '' Γ =
+      join (S.ins '' Γ) (S.out '' Γ) (fun x y => S.ι x = S.κ y) := by
+  rw [Cascade.Assembly.CutImage.image_eq_join_iff]
+  refine ⟨fun h => ⟨h, ?_, ?_⟩, And.left⟩
+  · ext x; exact ⟨fun ⟨m, hm, e⟩ => ⟨⟨m, hm, e⟩, S.out m, ⟨m, hm, rfl⟩, e ▸ S.compat m hm⟩, And.left⟩
+  · ext x; exact ⟨fun ⟨m, hm, e⟩ => ⟨⟨m, hm, e⟩, S.ins m, ⟨m, hm, rfl⟩, e ▸ S.compat m hm⟩, And.left⟩
+end T
+#print axioms T.iff'
+#print axioms T.h1
+#print axioms T.corr
+~~~~~
+
+#### `LR/lead/B1.lean`
+
+Pattern labelling, `carry` and `walk`.
+
+~~~~~lean
+import CascadeMemory.Language.Identifications.NetworkGauges
+namespace Cascade.Language.Identifications.CoherentAssignment.Network
+universe u v w
+variable {ι : Type u} {X : ι → Type u} {Ed : Type w} {src tgt : Ed → ι} (σ : ∀ e, X (src e) ≃ X (tgt e))
+theorem new_exists_pattern_labelling {P : Type*} {p : ∀ i, X i → P} (hσ : ∀ e x, p (tgt e) (σ e x) = p (src e) x) (r : ι)
+    (hc : ∀ i, Nonempty (Walk src tgt i r)) : ∃ h : ∀ i, X i ≃ X r, ∀ i x, p r (h i x) = p i x :=
+  ⟨fun i => (hc i).some.transport σ, fun i => ((hc i).some).transport_pattern hσ⟩
+example : type_of% @new_exists_pattern_labelling.{u,w} = type_of% @exists_pattern_labelling.{u,w} := rfl
+-- `edge`/`walk` facts of holonomy_iff_fundamental & `carry` in CyclicWindows: transport_pattern read with a section
+theorem carry {X : ι → Type u} (σ : ∀ e, X (src e) ≃ X (tgt e)) (g : ∀ p, X p) (hg : ∀ e, g (tgt e) = σ e (g (src e)))
+   {p q} (w : Walk src tgt p q) : w.transport σ (g p) = g q := by
+  have := w.transport_pattern (P := Prop) (p := fun i x => x = g i) (σ := σ)
+    (fun e x => propext (by rw [hg, (σ e).apply_eq_iff_eq])) (g p)
+  simpa using this
+theorem walkfact {r : ι} (w : ∀ i, Walk src tgt r i) (edge : ∀ e x, σ e ((w (src e)).transport σ x) = (w (tgt e)).transport σ x)
+  {i j} (c : Walk src tgt i j) x : c.transport σ ((w i).transport σ x) = (w j).transport σ x :=
+  carry σ (fun i => (w i).transport σ x) (fun e => (edge e x).symm) c
+end Cascade.Language.Identifications.CoherentAssignment.Network
+#print axioms Cascade.Language.Identifications.CoherentAssignment.Network.new_exists_pattern_labelling
+~~~~~
+
+#### `LR/lead/C1.lean`
+
+Lattice forms, the monotone form, and readability by a span.
+
+~~~~~lean
+import CascadeMemory.Observation.PointDetermination.Hitting
+import CascadeMemory.Correspondence.Transfer.FamilyTransfer
+open Cascade.Observation Cascade.Observation.PointDetermination
+open Cascade.Sufficiency.PointDetermination (ext)
+theorem c1 {M V X : Type} {D : Set M} {α : M → V} {R : M → Set X} :
+    (∀ Γ₁ ⊆ D, ∀ Γ₂ ⊆ D, α '' Γ₁ = α '' Γ₂ → ext R Γ₁ = ext R Γ₂) ↔ Resolves D α R := by
+  simp only [Correspondences.ext_eq_biUnion]; exact Hitting.iSup_descent_iff
+theorem c2 {Y X : Type} (R R' : Y → Set X) : (∀ O : Set Y, ext R O = ext R' O) ↔ ∀ y, R y = R' y := by
+  simp only [Correspondences.ext_eq_biUnion]; exact Hitting.iSup_eq_iff_points R R'
+-- monotone form in a complete lattice: generalises ext_mono_iff, and gives descent by antisymmetry
+theorem mono {M V L : Type} [CompleteLattice L] {D : Set M} {α : M → V} {f : M → L} :
+    (∀ Γ₁ ⊆ D, ∀ Γ₂ ⊆ D, α '' Γ₁ ⊆ α '' Γ₂ → (⨆ m ∈ Γ₁, f m) ≤ ⨆ m ∈ Γ₂, f m) ↔ Resolves D α f := by
+  constructor
+  · intro h
+    exact Hitting.iSup_descent_iff.1 fun a ha b hb e => le_antisymm (h a ha b hb e.le) (h b hb a ha e.ge)
+  · intro h a ha b hb e
+    refine iSup₂_le fun m hm => ?_
+    obtain ⟨m', hm', hα⟩ := e ⟨m, hm, rfl⟩
+    rw [h m (ha hm) m' (hb hm') hα.symm]; exact le_iSup₂ (f := fun m _ => f m) m' hm'
+open Cascade.Correspondence.Transfer.FamilyTransfer Cascade.Correspondence.Transfer.PresentationTransport in
+theorem d1 {M N A : Type} [Nonempty A] {Rel : M → N → Prop} {Γ : Set M} {Δ : Set N} {q : M → A} :
+    (∃ q' : N → A, Respects Rel Γ Δ q q') ↔
+      ∀ m ∈ Γ, ∀ m' ∈ Γ, ∀ n ∈ Δ, Rel m n → Rel m' n → q m = q m' := by
+  have key := resolves_iff_factor (Γ := span Rel Γ Δ) (obs := Prod.snd) (q := fun p => q p.1)
+  constructor
+  · rintro ⟨q', h⟩ m hm m' hm' n hn r r'
+    exact key.2 ⟨q', fun p hp => h p.1 hp.1 p.2 hp.2.1 hp.2.2⟩ (m, n) ⟨hm, hn, r⟩ (m', n) ⟨hm', hn, r'⟩ rfl
+  · intro h
+    obtain ⟨g, hg⟩ := key.1 (by rintro ⟨m, n⟩ ⟨hm, hn, r⟩ ⟨m', n'⟩ ⟨hm', -, r'⟩ (rfl : n = n'); exact h m hm m' hm' n hn r r')
+    exact ⟨g, fun m hm n hn r => hg (m, n) ⟨hm, hn, r⟩⟩
+#print axioms c1
+#print axioms d1
+~~~~~
+
+#### `LR/lead/H1.lean`
+
+Exact realization from a gauge.
+
+~~~~~lean
+import CascadeMemory.Agreement.Rejoining.CyclicWindows
+import CascadeMemory.Language.Identifications.NetworkGauges
+set_option autoImplicit false
+namespace T
+open Cascade Cascade.Form.Glue.Windows JoinDependency ExactRealization
+open Cascade.Language.Identifications.CoherentAssignment Walk
+universe u w
+/-- a section of the family that every edge respects is carried to itself by every walk -/
+theorem transport_section {ι : Type u} {X : ι → Type u} {Ed : Type w} {src tgt : Ed → ι} {σ : ∀ e, X (src e) ≃ X (tgt e)}
+    {g : ∀ p, X p} (hg : ∀ e, g (tgt e) = σ e (g (src e))) {p q} (w : Walk src tgt p q) : transport σ w (g p) = g q := by
+  simpa using w.transport_pattern (p := fun i x => x = g i)
+    (fun e x => propext (by rw [hg, (σ e).apply_eq_iff_eq])) (g p)
+
+theorem new {P E : Type} {X : P → Type} {src tgt : E → P} (hne : ∀ e, src e ≠ tgt e)
+    (hconn : ∀ p q, Nonempty (Walk src tgt p q)) (σ : ∀ e, X (src e) ≃ X (tgt e)) :
+    ExactlyRealized (V := X) (fun e => {src e, tgt e})
+        (fun e => {x | x ⟨tgt e, Or.inr rfl⟩ = σ e (x ⟨src e, Or.inl rfl⟩)}) ↔
+      ∀ (p : P) (w : Walk src tgt p p), transport σ w = Equiv.refl (X p) := by
+  classical
+  constructor
+  · intro h
+    have start : ∀ e (a : X (src e)), ∃ g : ∀ p, X p, (∀ e, g (tgt e) = σ e (g (src e))) ∧ g (src e) = a := by
+      intro e a
+      obtain ⟨g, hg, hgz⟩ := h e
+        (res _ (Function.update (Function.update (fun p => transport σ (hconn (src e) p).some a) (src e) a) (tgt e) (σ e a)))
+        (by simp [res, hne e])
+      exact ⟨g, hg, (congrFun hgz ⟨src e, Or.inl rfl⟩).trans (by simp [res, hne e])⟩
+    intro p w
+    ext a
+    cases w with
+    | nil => rfl
+    | fwd e w => obtain ⟨g, hg, rfl⟩ := start e a; exact transport_section hg (.fwd e w)
+    | bwd e w =>
+      obtain ⟨g, hg, hga⟩ := start e ((σ e).symm a)
+      obtain rfl : g (tgt e) = a := by rw [hg, hga, Equiv.apply_symm_apply]
+      exact transport_section hg (.bwd e w)
+  · intro h e z hz
+    obtain ⟨I, f, hf⟩ := (Network.exists_ident_iff_holonomy σ).2 h
+    obtain ⟨g, hg, -⟩ := Network.exists_gauge_of_isIdent σ hconn hf
+    refine ⟨fun p => (g p).symm (g (src e) (z ⟨src e, .inl rfl⟩)), fun e' => ?_, ?_⟩
+    · exact (g _).symm_apply_eq.2 (by simp [res, hg])
+    · funext ⟨p, hp⟩
+      obtain rfl | rfl := hp
+      · exact (g _).symm_apply_apply _
+      · exact (g _).symm_apply_eq.2 (by rw [← hg]; exact congrArg _ hz.symm)
+end T
+#print axioms T.new
+#print axioms Cascade.Agreement.Rejoining.CyclicWindows.exactlyRealized_iff_holonomy
+~~~~~
+
+#### `LR/lead/L1.lean`
+
+Common paths as pooled lifts.
+
+~~~~~lean
+import CascadeMemory.Organization.Correspondence.CommonWitnesses
+import CascadeMemory.Excursion.WalkLifting.CoarseWalks
+open Cascade.Organization.Correspondence.Wholes
+#check @Cascade.Excursion.WalkLifting.exists_lift_from
+/-- backward half of `common_paths_lift_iff`: lifting along the pooled map `v ↦ (i ↦ f i v)`, invariant "all accounts agree at `a`" -/
+theorem back {I V C : Type} {f : I → V → C} {R : I → V → V → Prop}
+    (h : ∀ a x y, (∀ i, f i a = x) → CommonStep f R x y → ∃ b, ∀ i, f i b = y ∧ R i a b)
+    (a x l) (ha : ∀ i, f i a = x) (hl : List.IsChain (CommonStep f R) (x :: l)) :
+    ∃ m : List V, ∀ i, m.map (f i) = l ∧ List.IsChain (R i) (a :: m) := by
+  let k : C → I → C := fun c _ => c
+  have hl' : List.IsChain (fun g g' => ∃ x y, g = k x ∧ g' = k y ∧ CommonStep f R x y) (k x :: l.map k) := by
+    rw [← List.map_cons, List.isChain_map]; exact hl.imp fun a b h => ⟨a, b, rfl, rfl, h⟩
+  have e : (fun i => f i a) = k x := funext ha
+  obtain ⟨m, hm, hc⟩ := Cascade.Excursion.WalkLifting.exists_lift_from (f := fun v i => f i v)
+    (R := fun a b => ∀ i, R i a b) (P := fun a => ∃ x, ∀ i, f i a = x)
+    (Q := fun g g' => ∃ x y, g = k x ∧ g' = k y ∧ CommonStep f R x y)
+    (by
+      rintro a - _ ⟨x, y, ha, rfl, hxy⟩
+      obtain ⟨b, hb⟩ := h a x y (congrFun ha) hxy
+      exact ⟨b, funext fun i => (hb i).1, fun i => (hb i).2, y, fun i => (hb i).1⟩)
+    ⟨x, ha⟩ (e ▸ hl')
+  refine ⟨m, fun i => ⟨?_, hc.imp fun _ _ h => h i⟩⟩
+  simpa [k, Function.comp_def] using congrArg (List.map fun g => g i) hm
+/-- one account / one map: `exists_lift_from` directly -/
+example {V C : Type} {f : V → C} {R : V → V → Prop} (h : ∀ a y, CommonStep (fun _ : Unit => f) (fun _ => R) (f a) y → ∃ b, f b = y ∧ R a b)
+    (a l) (hl : List.IsChain (CommonStep (fun _ : Unit => f) (fun _ => R)) (f a :: l)) : ∃ m, List.map f m = l ∧ List.IsChain R (a :: m) :=
+  Cascade.Excursion.WalkLifting.exists_lift_from (P := fun _ => True) (fun a _ y hy => (h a y hy).imp fun _ h => ⟨h.1, h.2, trivial⟩) trivial hl
+#print axioms back
+~~~~~
+
+#### `LR/lead/L2.lean`
+
+The affine law of durations.
+
+~~~~~lean
+import CascadeMemory.Histories.Time.MovedWindows
+open Cascade.Histories.Time Set
+/-- a duration under any change of date t ↦ k t + l with k ≠ 0; scaling and reversal are k > 0 and k = -1 -/
+theorem Dur.affine {S : Set ℝ} {s e d : ℝ} (h : Dur S s e d) (l : ℝ) {k : ℝ} (hk : k ≠ 0) :
+    Dur {t | k * t + l ∈ S} (min ((s - l) / k) ((e - l) / k)) (max ((s - l) / k) ((e - l) / k)) (d / |k|) := by
+  have hse : s ≤ e := by induction h with | full h _ => exact h | empty h _ => exact h | cat _ _ a b => exact a.trans b
+  rcases lt_or_gt_of_ne hk with hk | hk
+  · have := (h.comp_sub_left 0).comp_mul_add (neg_pos.2 hk) (-l)
+    rw [abs_of_neg hk, min_eq_right (div_le_div_of_nonpos_of_le hk.le (by linarith)), max_eq_left (div_le_div_of_nonpos_of_le hk.le (by linarith))]
+    convert this using 1
+    · ext t; simp only [mem_setOf_eq]; ring_nf
+    · field_simp; ring
+    · field_simp; ring
+  · rw [abs_of_pos hk, min_eq_left (div_le_div_of_nonneg_right (by linarith) hk.le), max_eq_right (div_le_div_of_nonneg_right (by linarith) hk.le)]
+    exact h.comp_mul_add hk l
+#print axioms Dur.affine
+~~~~~
+
+#### `LR/lead/Ax.lean`
+
+Axiom checks.
+
+~~~~~lean
+import CascadeMemory.Assembly.FieldLocality.CutImage
+import CascadeMemory.Agreement.Rejoining.Reconstruction
+#print axioms Cascade.Assembly.CutImage.image_eq_join_iff
+#print axioms Cascade.Assembly.CutImage.amalg_of_image_eq_join
+#print axioms Cascade.Assembly.Reconstruction.amalg_iff_closed
+#print axioms Cascade.Assembly.Reconstruction.idents_iff_E_eq
+#print axioms Cascade.Agreement.Rejoining.Reconstruction.recon_eq_iff
+#print axioms Cascade.Assembly.irect_iff
+#check @Cascade.Assembly.irect_iff
+~~~~~
+
+#### `LR/A/V1_Bisim.lean`
+
+The whole of `CoarsestStableRefinement` rebuilt.
+
+~~~~~lean
+import Mathlib.Order.Setoid.Partition
+import Mathlib.Logic.Relation
+import Mathlib.Data.Fintype.Pigeonhole
+import Mathlib.Basic.Finite.Prod
+import CascadeMemory.Withdrawal.Ledgers.EntryLedgers
+
+/-!
+# Coarsest stable refinement and bisimilarity
+
+Three notions on a labelled transition system `T` over states `S` with labels
+`L`, relative to an initial partition `p : Setoid S`:
+
+* **Park–Milner bisimulation**: `IsBisim T R` is the back-and-forth condition for an arbitrary relation `R`;
+  `IsBisimWrt T p R` adds `R ⊆ p`; `Bisimilar T p` is the union of all such relations.
+* **Paige–Tarjan stability**: a partition `r` is stable when, for every label `a` and every block `C` of `r`, related
+  states either both or neither have an `a`-successor in `C`.  For a partition this is the back-and-forth condition
+  (`isBisim_iff_blocks`), so a stable partition is a setoid `r` with `IsBisim T r`.  `coarsestStableRefinement T p` is
+  the supremum of the stable partitions below `p`.
+* **The splitting iteration** `approx T p n`: `p`, then repeatedly keep only those pairs whose
+  `a`-successors meet the same blocks of the current partition (`split`, `split_iff_blocks`).
+
+## Results
+
+1. `isBisim_iff_blocks`: for an equivalence relation, the back-and-forth condition is block-form
+   stability.
+2. `isBisim_eqvGen`, `isBisim_sSup`: the equivalence closure of a bisimulation is one; the supremum
+   of stable partitions is stable.
+3. `bisimilar_iff_csr`: for every LTS, with no finiteness hypothesis, bisimilarity relative to
+   `p` is the coarsest stable refinement of `p`; so it is itself a bisimulation (`bisimilar_isBisim`).
+4. `csr_le_approx`, `approx_fixed_eq_csr`: the iteration never drops below the coarsest stable
+   refinement, and if it ever stops changing it has reached it.
+5. `omegaApprox_eq_csr`: for image-finite systems (finitely many `a`-successors of each state for
+   each `a`), on any state space, the intersection of the iterates is the coarsest stable refinement.
+6. `Examples.Counter.omegaApprox_ne_csr`: without image-finiteness the intersection of the iterates can be
+   strictly coarser: two states agree at every finite stage and are not bisimilar.  In this system the state `s` has
+   infinitely many successors (`Examples.Counter.infinitely_branching`).
+7. Deterministic systems (`Deterministic`): the coarsest stable refinement of the kernel of the
+   output is the kernel of the behaviour map `beh : S → (List L → O)` (`Deterministic.csr_iff_beh`).
+   `beh` is the unique homomorphism into the functions `List L → O`, with output `φ ↦ φ []` and `a`-transition
+   `φ ↦ fun w => φ (a :: w)` (`Deterministic.beh_unique`).
+-/
+
+namespace Cascade.Dynamics.Bisimulation
+
+universe u v w
+
+/-- A labelled transition system: for each label `a`, a step relation on states. -/
+structure LTS (S : Type u) (L : Type v) where
+  step : L → S → S → Prop
+
+section General
+
+variable {S : Type u} {L : Type v} (T : LTS S L)
+
+/-! ## Bisimulation -/
+
+/-- **Park–Milner bisimulation**: every `a`-step on either side is matched by an `a`-step on the
+other side into related states. `R` is an arbitrary relation. -/
+def IsBisim (R : S → S → Prop) : Prop :=
+  ∀ x y, R x y → ∀ a,
+    (∀ x', T.step a x x' → ∃ y', T.step a y y' ∧ R x' y') ∧
+    (∀ y', T.step a y y' → ∃ x', T.step a x x' ∧ R x' y')
+
+/-- A bisimulation that respects the initial partition `p` (relates only `p`-equivalent states). -/
+def IsBisimWrt (p : Setoid S) (R : S → S → Prop) : Prop :=
+  IsBisim T R ∧ ∀ x y, R x y → p x y
+
+/-- **Bisimilarity relative to `p`**: related by some bisimulation that respects `p`. -/
+def Bisimilar (p : Setoid S) (x y : S) : Prop :=
+  ∃ R, IsBisimWrt T p R ∧ R x y
+
+/-! ## Paige–Tarjan stability -/
+
+theorem isBisim_iff_blocks (r : Setoid S) :
+    IsBisim T r ↔ ∀ a, ∀ C ∈ r.classes, ∀ x y, r x y →
+      (∃ x' ∈ C, T.step a x x') → ∃ y' ∈ C, T.step a y y' := by
+  constructor
+  · rintro h a C ⟨c, rfl⟩ x y hxy ⟨x', hx'C, hx⟩
+    obtain ⟨y', hy, hr⟩ := (h x y hxy a).1 x' hx
+    exact ⟨y', r.trans' (r.symm' hr) hx'C, hy⟩
+  · intro h x y hxy a
+    refine ⟨fun x' hx => ?_, fun y' hy => ?_⟩
+    · obtain ⟨y', hy', hy⟩ := h a {z | r z x'} ⟨x', rfl⟩ x y hxy ⟨x', r.refl' x', hx⟩
+      exact ⟨y', hy, r.symm' hy'⟩
+    · obtain ⟨x', hx', hx⟩ := h a {z | r z y'} ⟨y', rfl⟩ y x (r.symm' hxy) ⟨y', r.refl' y', hy⟩
+      exact ⟨x', hx, hx'⟩
+
+/-- **The coarsest stable refinement** of `p`: the supremum of the stable partitions below `p`. -/
+def coarsestStableRefinement (p : Setoid S) : Setoid S :=
+  sSup {r | r ≤ p ∧ IsBisim T r}
+
+/-! ## The splitting iteration -/
+
+/-- The relation kept by one splitting round. -/
+def SplitRel (r : Setoid S) (x y : S) : Prop :=
+  r x y ∧ ∀ a,
+    (∀ x', T.step a x x' → ∃ y', T.step a y y' ∧ r x' y') ∧
+    (∀ y', T.step a y y' → ∃ x', T.step a x x' ∧ r x' y')
+
+/-- One splitting round: keep the pairs of `r` whose `a`-successors can be matched, in both
+directions, by `a`-successors in the same block of `r`. -/
+def split (r : Setoid S) : Setoid S where
+  r := SplitRel T r
+  iseqv := by
+    refine ⟨fun x => ⟨r.refl' x, fun a => ⟨fun x' hx => ⟨x', hx, r.refl' x'⟩,
+      fun y' hy => ⟨y', hy, r.refl' y'⟩⟩⟩, ?_, ?_⟩
+    · rintro x y ⟨hxy, h⟩
+      refine ⟨r.symm' hxy, fun a => ⟨fun y' hy => ?_, fun x' hx => ?_⟩⟩
+      · obtain ⟨x', hx, hr⟩ := (h a).2 y' hy
+        exact ⟨x', hx, r.symm' hr⟩
+      · obtain ⟨y', hy, hr⟩ := (h a).1 x' hx
+        exact ⟨y', hy, r.symm' hr⟩
+    · rintro x y z ⟨hxy, h1⟩ ⟨hyz, h2⟩
+      refine ⟨r.trans' hxy hyz, fun a => ⟨fun x' hx => ?_, fun z' hz => ?_⟩⟩
+      · obtain ⟨y', hy, hr1⟩ := (h1 a).1 x' hx
+        obtain ⟨z', hz, hr2⟩ := (h2 a).1 y' hy
+        exact ⟨z', hz, r.trans' hr1 hr2⟩
+      · obtain ⟨y', hy, hr2⟩ := (h2 a).2 z' hz
+        obtain ⟨x', hx, hr1⟩ := (h1 a).2 y' hy
+        exact ⟨x', hx, r.trans' hr1 hr2⟩
+
+theorem split_apply (r : Setoid S) (x y : S) : split T r x y ↔ SplitRel T r x y := Iff.rfl
+
+theorem split_iff_blocks (r : Setoid S) (x y : S) :
+    split T r x y ↔ r x y ∧ ∀ a, ∀ C ∈ r.classes,
+      ((∃ x' ∈ C, T.step a x x') ↔ (∃ y' ∈ C, T.step a y y')) := by
+  rw [split_apply]
+  constructor
+  · rintro ⟨hxy, h⟩
+    refine ⟨hxy, ?_⟩
+    rintro a C ⟨c, rfl⟩
+    constructor
+    · rintro ⟨x', hx'C, hx⟩
+      obtain ⟨y', hy, hr⟩ := (h a).1 x' hx
+      exact ⟨y', r.trans' (r.symm' hr) hx'C, hy⟩
+    · rintro ⟨y', hy'C, hy⟩
+      obtain ⟨x', hx, hr⟩ := (h a).2 y' hy
+      exact ⟨x', r.trans' hr hy'C, hx⟩
+  · rintro ⟨hxy, h⟩
+    refine ⟨hxy, fun a => ⟨fun x' hx => ?_, fun y' hy => ?_⟩⟩
+    · obtain ⟨y', hy'C, hy⟩ := (h a {z | r z x'} ⟨x', rfl⟩).1 ⟨x', r.refl' x', hx⟩
+      exact ⟨y', hy, r.symm' hy'C⟩
+    · obtain ⟨x', hx'C, hx⟩ := (h a {z | r z y'} ⟨y', rfl⟩).2 ⟨y', r.refl' y', hy⟩
+      exact ⟨x', hx, hx'C⟩
+
+theorem split_le (r : Setoid S) : split T r ≤ r := fun _ _ h => ((split_apply T r _ _).1 h).1
+
+theorem split_eq_iff_isBisim (r : Setoid S) : split T r = r ↔ IsBisim T r := by
+  constructor
+  · intro h x y hxy
+    have hs : split T r x y := by rw [h]; exact hxy
+    rw [split_apply] at hs
+    exact hs.2
+  · intro h
+    apply le_antisymm (split_le T r)
+    intro x y hxy
+    exact (split_apply T r x y).2 ⟨hxy, h x y hxy⟩
+
+theorem split_mono {r s : Setoid S} (h : r ≤ s) : split T r ≤ split T s := by
+  intro x y hxy
+  rw [split_apply] at hxy ⊢
+  obtain ⟨hxy, hst⟩ := hxy
+  refine ⟨h hxy, fun a => ⟨fun x' hx => ?_, fun y' hy => ?_⟩⟩
+  · obtain ⟨y', hy, hr⟩ := (hst a).1 x' hx
+    exact ⟨y', hy, h hr⟩
+  · obtain ⟨x', hx, hr⟩ := (hst a).2 y' hy
+    exact ⟨x', hx, h hr⟩
+
+theorem isBisim_eqvGen {R : S → S → Prop} (h : IsBisim T R) : IsBisim T (Relation.EqvGen R) := by
+  have hle : Relation.EqvGen.setoid R ≤ split T (Relation.EqvGen.setoid R) :=
+    Setoid.eqvGen_le fun x y hxy => ⟨.rel _ _ hxy, fun a =>
+      ⟨fun x' hx => ((h x y hxy a).1 x' hx).imp fun _ => .imp_right (.rel _ _),
+       fun y' hy => ((h x y hxy a).2 y' hy).imp fun _ => .imp_right (.rel _ _)⟩⟩
+  exact fun x y hxy => (hle hxy).2
+
+theorem isBisim_sSup (X : Set (Setoid S)) (hX : ∀ r ∈ X, IsBisim T r) :
+    IsBisim T (sSup X : Setoid S) := by
+  rw [Setoid.sSup_eq_eqvGen]
+  apply isBisim_eqvGen
+  rintro x y ⟨r, hr, hxy⟩ a
+  obtain ⟨h1, h2⟩ := hX r hr x y hxy a
+  exact ⟨fun x' hx => (h1 x' hx).imp fun y' ⟨hy, hr'⟩ => ⟨hy, r, hr, hr'⟩,
+    fun y' hy => (h2 y' hy).imp fun x' ⟨hx, hr'⟩ => ⟨hx, r, hr, hr'⟩⟩
+
+theorem csr_le (p : Setoid S) : coarsestStableRefinement T p ≤ p :=
+  sSup_le fun _ hr => hr.1
+
+theorem csr_isBisim (p : Setoid S) : IsBisim T (coarsestStableRefinement T p) :=
+  isBisim_sSup T _ fun _ hr => hr.2
+
+theorem le_csr {p r : Setoid S} (hle : r ≤ p) (hs : IsBisim T r) :
+    r ≤ coarsestStableRefinement T p :=
+  le_sSup ⟨hle, hs⟩
+
+theorem bisimilar_iff_csr (p : Setoid S) (x y : S) :
+    Bisimilar T p x y ↔ coarsestStableRefinement T p x y := by
+  constructor
+  · rintro ⟨R, ⟨hb, hp⟩, hxy⟩
+    have hle : Relation.EqvGen.setoid R ≤ p := Setoid.eqvGen_le hp
+    have hs : IsBisim T (Relation.EqvGen.setoid R) := isBisim_eqvGen T hb
+    exact le_csr T hle hs (Relation.EqvGen.rel _ _ hxy)
+  · intro h
+    exact ⟨coarsestStableRefinement T p,
+      ⟨csr_isBisim T p, fun a b hab => csr_le T p hab⟩, h⟩
+
+theorem bisimilar_isBisim (p : Setoid S) : IsBisim T (Bisimilar T p) := by
+  rw [funext₂ fun x y => propext (bisimilar_iff_csr T p x y)]; exact csr_isBisim T p
+
+/-- The iterates: `p`, `split p`, `split (split p)`, … -/
+def approx (p : Setoid S) : ℕ → Setoid S
+  | 0 => p
+  | n + 1 => split T (approx p n)
+
+@[simp] theorem approx_zero (p : Setoid S) : approx T p 0 = p := rfl
+@[simp] theorem approx_succ (p : Setoid S) (n : ℕ) :
+    approx T p (n + 1) = split T (approx T p n) := rfl
+
+theorem approx_succ_le (p : Setoid S) (n : ℕ) : approx T p (n + 1) ≤ approx T p n :=
+  split_le T _
+
+theorem approx_antitone (p : Setoid S) : Antitone (approx T p) :=
+  antitone_nat_of_succ_le (approx_succ_le T p)
+
+theorem isBisim_le_split {r s : Setoid S} (hs : IsBisim T s) (h : s ≤ r) : s ≤ split T r := by
+  rw [← (split_eq_iff_isBisim T s).2 hs]
+  exact split_mono T h
+
+theorem csr_le_approx (p : Setoid S) (n : ℕ) : coarsestStableRefinement T p ≤ approx T p n := by
+  induction n with
+  | zero => exact csr_le T p
+  | succ n ih => exact isBisim_le_split T (csr_isBisim T p) ih
+
+theorem approx_fixed_eq_csr (p : Setoid S) (n : ℕ) (h : approx T p (n + 1) = approx T p n) :
+    approx T p n = coarsestStableRefinement T p := by
+  apply le_antisymm _ (csr_le_approx T p n)
+  exact le_csr T (approx_antitone T p (Nat.zero_le n)) ((split_eq_iff_isBisim T _).1 h)
+
+/-- **Image-finite**: each state has finitely many `a`-successors for each label `a`. -/
+def ImageFinite : Prop := ∀ a x, Set.Finite {x' | T.step a x x'}
+
+/-- The intersection of all iterates. -/
+def omegaApprox (p : Setoid S) : Setoid S := sInf (Set.range (approx T p))
+
+theorem omegaApprox_iff (p : Setoid S) (x y : S) :
+    omegaApprox T p x y ↔ ∀ n, approx T p n x y := by
+  unfold omegaApprox
+  rw [Setoid.sInf_iff]
+  constructor
+  · intro h n; exact h _ ⟨n, rfl⟩
+  · rintro h _ ⟨n, rfl⟩; exact h n
+
+theorem csr_le_omegaApprox (p : Setoid S) : coarsestStableRefinement T p ≤ omegaApprox T p :=
+  fun _ _ h => (omegaApprox_iff T p _ _).2 fun n => csr_le_approx T p n h
+
+theorem omega_forth (hT : ImageFinite T) (p : Setoid S) {x y : S}
+    (h : ∀ n, approx T p n x y) (a : L) {x' : S} (hx : T.step a x x') :
+    ∃ y', T.step a y y' ∧ ∀ n, approx T p n x' y' := by
+  by_contra hne
+  simp only [not_exists, not_and, not_forall] at hne
+  have hY := hT a y
+  choose! k hk using hne
+  obtain ⟨N, hN⟩ : ∃ N, ∀ y', T.step a y y' → k y' ≤ N :=
+    ⟨hY.toFinset.sup k, fun y' hy' => Finset.le_sup (f := k) (hY.mem_toFinset.2 hy')⟩
+  have hN1 := (split_apply T _ x y).1 (h (N + 1))
+  obtain ⟨y', hy, hr⟩ := (hN1.2 a).1 x' hx
+  exact hk y' hy (approx_antitone T p (hN y' hy) hr)
+
+theorem omegaApprox_eq_csr (hT : ImageFinite T) (p : Setoid S) :
+    omegaApprox T p = coarsestStableRefinement T p := by
+  apply le_antisymm _ (csr_le_omegaApprox T p)
+  apply le_csr T
+  · intro x y h; exact (omegaApprox_iff T p x y).1 h 0
+  · intro x y hxy a
+    rw [omegaApprox_iff] at hxy
+    refine ⟨fun x' hx => ?_, fun y' hy => ?_⟩
+    · obtain ⟨y', hy, h'⟩ := omega_forth T hT p hxy a hx
+      exact ⟨y', hy, (omegaApprox_iff T p _ _).2 h'⟩
+    · have hyx : ∀ n, approx T p n y x := fun n => (approx T p n).symm' (hxy n)
+      obtain ⟨x', hx, h'⟩ := omega_forth T hT p hyx a hy
+      exact ⟨x', hx, (omegaApprox_iff T p _ _).2 fun n => (approx T p n).symm' (h' n)⟩
+
+end General
+
+/-! ## Without image-finiteness: the ω-intersection is too coarse -/
+
+namespace Examples.Counter
+
+/-- States: `s`, `t`, a chain `node n` with exactly `n` steps to deadlock, and a state `inf` with an
+infinite path. -/
+inductive St
+  | s | t | inf
+  | node (n : ℕ)
+
+/-- One label. `s` steps to every `node n`; `t` steps to every `node n` and also to `inf`;
+`node (n+1)` steps to `node n`; `inf` steps to itself. -/
+inductive Step : Unit → St → St → Prop
+  | s_node (n : ℕ) : Step () .s (.node n)
+  | t_node (n : ℕ) : Step () .t (.node n)
+  | t_inf : Step () .t .inf
+  | node_succ (n : ℕ) : Step () (.node (n + 1)) (.node n)
+  | inf_inf : Step () .inf .inf
+
+/-- The counterexample system. -/
+def CT : LTS St Unit := ⟨Step⟩
+
+theorem infinitely_branching : ¬ Set.Finite {x' | CT.step () St.s x'} := by
+  intro h
+  have hinj : Function.Injective St.node := fun a b h => by cases h; rfl
+  apply Set.infinite_range_of_injective hinj
+  apply h.subset
+  rintro _ ⟨n, rfl⟩
+  exact Step.s_node n
+
+theorem node_inf (k : ℕ) : ∀ m, k ≤ m → approx CT ⊤ k (St.node m) St.inf := by
+  induction k with
+  | zero => intro _ _; exact trivial
+  | succ k ih =>
+    intro m hm
+    obtain ⟨m, rfl⟩ : ∃ m', m = m' + 1 := ⟨m - 1, by omega⟩
+    rw [approx_succ, split_apply]
+    refine ⟨ih (m + 1) (by omega), fun a => ⟨fun x' hx => ?_, fun y' hy => ?_⟩⟩
+    · cases hx
+      exact ⟨St.inf, Step.inf_inf, ih m (by omega)⟩
+    · cases hy
+      exact ⟨St.node m, Step.node_succ m, ih m (by omega)⟩
+
+theorem s_t_every_stage (k : ℕ) : approx CT ⊤ k St.s St.t := by
+  induction k with
+  | zero => exact trivial
+  | succ k ih =>
+    rw [approx_succ, split_apply]
+    refine ⟨ih, fun a => ⟨fun x' hx => ?_, fun y' hy => ?_⟩⟩
+    · cases hx with
+      | s_node n => exact ⟨St.node n, Step.t_node n, (approx CT ⊤ k).refl' _⟩
+    · cases hy with
+      | t_node n => exact ⟨St.node n, Step.s_node n, (approx CT ⊤ k).refl' _⟩
+      | t_inf => exact ⟨St.node k, Step.s_node k, node_inf k k le_rfl⟩
+
+theorem not_bisim_node_inf {R : St → St → Prop} (hR : IsBisim CT R) :
+    ∀ n, ¬ R (St.node n) St.inf := by
+  intro n
+  induction n with
+  | zero =>
+    intro h
+    obtain ⟨x', hx, _⟩ := (hR _ _ h ()).2 St.inf Step.inf_inf
+    cases hx
+  | succ n ih =>
+    intro h
+    obtain ⟨x', hx, hr⟩ := (hR _ _ h ()).2 St.inf Step.inf_inf
+    cases hx
+    exact ih hr
+
+theorem s_t_not_bisimilar : ¬ Bisimilar CT ⊤ St.s St.t := by
+  rintro ⟨R, ⟨hR, _⟩, h⟩
+  obtain ⟨x', hx, hr⟩ := (hR _ _ h ()).2 St.inf Step.t_inf
+  cases hx with
+  | s_node n => exact not_bisim_node_inf hR n hr
+
+theorem omegaApprox_ne_csr : omegaApprox CT ⊤ ≠ coarsestStableRefinement CT ⊤ := by
+  intro h
+  have hst : omegaApprox CT ⊤ St.s St.t := (omegaApprox_iff CT ⊤ _ _).2 s_t_every_stage
+  rw [h, ← bisimilar_iff_csr] at hst
+  exact s_t_not_bisimilar hst
+
+end Examples.Counter
+
+/-! ## Deterministic systems (Moore automata) -/
+
+/-- A deterministic system with output: Rutten's deterministic automaton generalized from
+`o : S → 2` to an arbitrary output type `O`. -/
+structure Deterministic (S : Type u) (L : Type v) (O : Type w) where
+  out : S → O
+  next : L → S → S
+
+namespace Deterministic
+
+variable {S : Type u} {L : Type v} {O : Type w} (D : Deterministic S L O)
+
+/-- The deterministic system as an LTS: exactly one `a`-successor, `next a x`. -/
+def toLTS : LTS S L := ⟨fun a x x' => x' = D.next a x⟩
+
+/-- Run a word from a state. -/
+def run (w : List L) (x : S) : S := Withdrawal.Ledgers.EntryLedger.runOps (fun x a => D.next a x) x w
+
+/-- The behaviour of a state: the output after each word. -/
+def beh (x : S) : List L → O := fun w => D.out (D.run w x)
+
+theorem beh_nil (x : S) : D.beh x [] = D.out x := rfl
+theorem beh_cons (x : S) (a : L) (w : List L) : D.beh x (a :: w) = D.beh (D.next a x) w := rfl
+
+theorem beh_unique (h : S → List L → O) (h0 : ∀ x, h x [] = D.out x)
+    (h1 : ∀ x a w, h x (a :: w) = h (D.next a x) w) : h = D.beh := by
+  funext x w
+  induction w generalizing x with
+  | nil => exact h0 x
+  | cons a w ih => rw [h1, ih, beh_cons]
+
+theorem isBisim_iff (R : S → S → Prop) :
+    IsBisim D.toLTS R ↔ ∀ x y, R x y → ∀ a, R (D.next a x) (D.next a y) := by
+  constructor
+  · intro h x y hxy a
+    obtain ⟨y', hy, hr⟩ := (h x y hxy a).1 (D.next a x) rfl
+    change y' = D.next a y at hy
+    rw [hy] at hr
+    exact hr
+  · intro h x y hxy a
+    refine ⟨fun x' hx => ⟨D.next a y, rfl, ?_⟩, fun y' hy => ⟨D.next a x, rfl, ?_⟩⟩
+    · change x' = D.next a x at hx; rw [hx]; exact h x y hxy a
+    · change y' = D.next a y at hy; rw [hy]; exact h x y hxy a
+
+theorem csr_iff_beh (x y : S) :
+    coarsestStableRefinement D.toLTS (Setoid.ker D.out) x y ↔ D.beh x = D.beh y := by
+  constructor
+  · intro h
+    have hfut : Withdrawal.Ledgers.EntryLedger.Fut (fun x a => D.next a x) D.out Set.univ x y :=
+      Withdrawal.Ledgers.EntryLedger.le_fut (coarsestStableRefinement D.toLTS (Setoid.ker D.out))
+        (fun _ _ h => csr_le D.toLTS (Setoid.ker D.out) h)
+        (fun s s' a _ h => (D.isBisim_iff _).1 (csr_isBisim D.toLTS (Setoid.ker D.out)) s s' h a) h
+    exact funext fun w => hfut w fun _ _ => trivial
+  · intro h
+    refine le_csr D.toLTS (r := Setoid.ker D.beh) (fun _ _ h => congrFun h [])
+      ((D.isBisim_iff _).2 fun _ _ h a => funext fun w => congrFun h (a :: w)) h
+
+end Deterministic
+
+end Cascade.Dynamics.Bisimulation
+~~~~~
+
+#### `LR/A/V2_Comp.lean`
+
+~~~~~lean
+import Mathlib.Combinatorics.SimpleGraph.Connectivity.Connected
+import Mathlib.Data.Setoid.Basic
+open SimpleGraph
+variable {V : Type*}
+theorem le_iff' (G : SimpleGraph V) (r : Setoid V) : G.reachableSetoid ≤ r ↔ G ≤ fromRel r := by
+  constructor
+  · exact fun h x y e => (fromRel_adj _ _ _).2 ⟨e.ne, .inl (h e.reachable)⟩
+  · rintro h x y ⟨p⟩
+    induction p with
+    | nil => exact r.refl' _
+    | cons e _ ih => exact r.trans' (((fromRel_adj _ _ _).1 (h e)).2.elim id r.symm') ih
+
+theorem gc_reachableSetoid : GaloisConnection (fun G : SimpleGraph V => G.reachableSetoid) (fun r => fromRel r) :=
+  le_iff'
+
+theorem reachableSetoid_sup' (G K : SimpleGraph V) :
+    (G ⊔ K).reachableSetoid = G.reachableSetoid ⊔ K.reachableSetoid :=
+  gc_reachableSetoid.l_sup
+~~~~~
+
+#### `LR/A/V3_Dec.lean`
+
+For `fun_refines_iff` and `partial_summary_iff` this proves only the converse half (E).
+
+~~~~~lean
+import Cascade.Observation
+import Mathlib.Data.Set.Basic
+import Mathlib.Logic.Relation
+open Cascade.Observation Set
+set_option autoImplicit false
+
+-- Feedback/ResponseWarrants/Basic.lean:259 determines_all_iff_factors
+theorem V_determines {U A Ans : Type} [Nonempty Ans] (W : A → U) (π : A → Ans) :
+    (∀ x y, W x = W y → π x = π y) ↔ ∃ f : U → Ans, π = f ∘ W := by
+  have h := resolves_iff_factor (Γ := Set.univ) (obs := W) (q := π)
+  simpa [Resolves, funext_iff] using h
+
+-- State/Observation/Distinguishability.lean:98 graph_of_resolves
+theorem V_graph {M S : Type} [Nonempty S] {Γ' : Set (M × S)} (h : Resolves Γ' Prod.fst Prod.snd) :
+    ∃ σ : M → S, Γ' = {p | p.1 ∈ Prod.fst '' Γ' ∧ p.2 = σ p.1} := by
+  obtain ⟨σ, hσ⟩ := resolves_iff_factor.1 h
+  refine ⟨σ, Set.ext fun p => ⟨fun hp => ⟨⟨p, hp, rfl⟩, hσ p hp⟩, ?_⟩⟩
+  rintro ⟨⟨q, hq, e⟩, ht⟩
+  have : q = p := Prod.ext e ((hσ q hq).trans ((congrArg σ e).trans ht.symm))
+  exact this ▸ hq
+
+-- Observation/Calibration/DeterministicTests.lean:30, the converse half of fun_refines_iff
+theorem V_refines {M O O' : Type} [Nonempty O'] (f : M → O) (R' : M → O' → Prop)
+    (h : ∀ o, ∃ o', ∀ m, f m = o → R' m o') : ∃ g : O → O', ∀ m, R' m (g (f m)) := by
+  classical
+  choose g hg using fun m => h (f m)
+  obtain ⟨d, hd⟩ := (resolves_iff_factor (Γ := Set.univ) (obs := f) (q := fun m => (h (f m)).choose)).1
+    (fun m _ m' _ e => by simp only [e])
+  exact ⟨d, fun m => hd m trivial ▸ (h (f m)).choose_spec m rfl⟩
+
+-- Withdrawal/Partners/BoundaryEdits.lean:68 adequate_of_kerCond
+theorem V_adequate {X Y A T : Type} [Nonempty A] (Γ : X → Y → Prop) (q : X → Y → A) (τ : X → T)
+    (h : ∀ x x', τ x = τ x' → (∀ y, Γ x y ↔ Γ x' y) ∧ (∀ y, Γ x y → q x y = q x' y)) :
+    ∃ C : T → Y → Prop, ∃ g : T → Y → A,
+      (∀ x y, Γ x y ↔ C (τ x) y) ∧ (∀ x y, Γ x y → q x y = g (τ x) y) := by
+  obtain ⟨d, hd⟩ := (resolves_iff_factor (Γ := {p : X × Y | Γ p.1 p.2}) (obs := fun p => (τ p.1, p.2))
+    (q := fun p => q p.1 p.2)).1 (fun p hp p' _ e => by
+      obtain ⟨e1, e2⟩ := Prod.mk.inj e
+      exact ((h _ _ e1).2 _ hp).trans (congrArg (q p'.1) e2))
+  exact ⟨fun t y => ∃ x, τ x = t ∧ Γ x y, fun t y => d (t, y),
+    fun x y => ⟨fun hΓ => ⟨x, rfl, hΓ⟩, fun ⟨x', hx', hΓ⟩ => ((h x' x hx').1 y).1 hΓ⟩,
+    fun x y hΓ => hd (x, y) hΓ⟩
+
+-- Observation/Retention/WordsBothPerform.lean:58 partial_summary_iff, converse half
+theorem V_partial {S Op O K : Type} [Nonempty O] (act : S → Op → Option S) (obs : S → O) (Ω : Set Op) (κ : S → K)
+    (h : ∀ s s', κ s = κ s' → ∀ w : List Op, (∀ o ∈ w, o ∈ Ω) →
+      ∀ t ∈ w.foldlM act s, ∀ t' ∈ w.foldlM act s', obs t = obs t') :
+    ∃ r : K → List Op → O, ∀ s w, (∀ o ∈ w, o ∈ Ω) → ∀ t ∈ w.foldlM act s, obs t = r (κ s) w := by
+  obtain ⟨d, hd⟩ := (resolves_iff_factor
+    (Γ := {p : S × List Op × S | (∀ o ∈ p.2.1, o ∈ Ω) ∧ p.2.2 ∈ p.2.1.foldlM act p.1})
+    (obs := fun p => (κ p.1, p.2.1)) (q := fun p => obs p.2.2)).1 (fun p hp p' hp' e => by
+      obtain ⟨e1, e2⟩ := Prod.mk.inj e
+      exact h _ _ e1 p.2.1 hp.1 _ hp.2 _ (e2 ▸ hp'.2))
+  exact ⟨fun k w => d (k, w), fun s w hw t ht => hd (s, w, t) ⟨hw, ht⟩⟩
+~~~~~
+
+#### `LR/A/V4_Rel.lean`
+
+~~~~~lean
+import CascadeMemory.Language.Identifications.GeneratedEquivalence
+import Mathlib.Data.Setoid.Basic
+import Mathlib.Logic.Relation
+open Relation Cascade.Language.Identifications
+-- Inquiry/EvidenceRestriction/StableDescent.lean:164 comp_invariant
+theorem V_comp {X Y : Type} {R : X → Y → Prop} (P : X ⊕ Y → Prop)
+    (hP : ∀ x y, R x y → (P (.inl x) ↔ P (.inr y))) {a b : X ⊕ Y}
+    (h : EqvGen (fun u v => match u, v with | .inl x, .inr y => R x y | .inr y, .inl x => R x y | _, _ => False) a b) :
+    (P a ↔ P b) :=
+  Iff.of_eq <| eq_of_eqvGen (f := P) (fun u v huv => by
+    rcases u with u | u <;> rcases v with v | v <;> simp only at huv
+    · exact propext (hP u v huv)
+    · exact propext (hP v u huv).symm) h
+-- eq_of_eqvGen is itself Mathlib's eqvGen_le at a kernel
+theorem V_eq {V : Type*} {I : Type*} {E : V → V → Prop} {f : V → I} (h : ∀ a b, E a b → f a = f b) {a b : V}
+    (hab : EqvGen E a b) : f a = f b := Setoid.eqvGen_le (s := Setoid.ker f) h hab
+-- Histories/Time/PrecedenceDelays.lean:33 and Form/Graph/Certificates/DrivenRoutes.lean:29
+theorem V_respects {E K : Type*} [Preorder K] {r : E → E → Prop} {σ : E → K} (h : ∀ x y, r x y → σ x < σ y)
+    {a b : E} (hab : TransGen r a b) : σ a < σ b :=
+  by
+  have := TransGen.lift (p := (· < ·)) σ h a b hab
+  rwa [Function.onFun, transGen_eq_self] at this
+theorem V_downhill {V R : Type*} [Preorder R] {C : V → V → Prop} {h : V → R} {s t : V}
+    (hr : ReflTransGen (fun x y => C x y ∧ h y < h x) s t) : t = s ∨ h t < h s :=
+  (reflTransGen_iff_eq_or_transGen.1 hr).imp_right fun ht => by
+    have := TransGen.lift (p := (· > ·)) h (fun _ _ e => e.2) _ _ ht
+    rwa [Function.onFun, transGen_eq_self] at this
+~~~~~
+
+#### `LR/A/V5_Univ.lean`
+
+~~~~~lean
+import Mathlib.Logic.Function.Basic
+universe u v w x
+theorem V_determines {U : Type u} {A : Type v} {Ans : Type w} [Nonempty Ans] (W : A → U) (π : A → Ans) :
+    (∀ x y, W x = W y → π x = π y) ↔ ∃ f : U → Ans, π = f ∘ W :=
+  ⟨fun h => (Function.factorsThrough_iff (f := W) π).1 fun {a b} => h a b,
+    fun ⟨_, e⟩ _ _ h => by simp [e, h]⟩
+theorem V_adequate {X : Type u} {Y : Type v} {A : Type w} {T : Type x} [Nonempty A] (Γ : X → Y → Prop)
+    (q : X → Y → A) (τ : X → T)
+    (h : ∀ x x', τ x = τ x' → (∀ y, Γ x y ↔ Γ x' y) ∧ (∀ y, Γ x y → q x y = q x' y)) :
+    ∃ C : T → Y → Prop, ∃ g : T → Y → A,
+      (∀ x y, Γ x y ↔ C (τ x) y) ∧ (∀ x y, Γ x y → q x y = g (τ x) y) := by
+  obtain ⟨d, hd⟩ := (Function.factorsThrough_iff (f := fun p : {p : X × Y // Γ p.1 p.2} => (τ p.1.1, p.1.2))
+    (fun p => q p.1.1 p.1.2)).1 (fun {p p'} e => by
+      obtain ⟨e1, e2⟩ := Prod.mk.inj e
+      exact ((h _ _ e1).2 _ p.2).trans (congrArg (q p'.1.1) e2))
+  exact ⟨fun t y => ∃ x, τ x = t ∧ Γ x y, fun t y => d (t, y),
+    fun x y => ⟨fun hΓ => ⟨x, rfl, hΓ⟩, fun ⟨x', hx', hΓ⟩ => ((h x' x hx').1 y).1 hΓ⟩,
+    fun x y hΓ => congrFun hd ⟨(x, y), hΓ⟩⟩
+~~~~~
+
+#### `LR/B/verify.lean`
+
+The best probe matches, compiled as replacements.
+
+~~~~~lean
+import CascadeMemory.Assembly.FieldLocality.LocalAmalgamation
+import CascadeMemory.Inquiry.Menus.Preservation
+import CascadeMemory.ChoiceSystem.Predecessor.FiniteWitness
+import CascadeMemory.DescriptionCount.Thresholds
+import CascadeMemory.Alternatives.SharedAllowance
+import Cascade.EndToEndCost
+import CascadeMemory.Language.Identifications.NetworkGauges
+open Cascade
+
+example : ¬ Assembly.Amalg Assembly.diagS := Assembly.LocalAmalgamation.diag_not_amalg
+example (b c : ℕ) (h : ChoiceSystem.Predecessor.Examples.Cofinite.M.resp 0 b ⊆ ChoiceSystem.Predecessor.Examples.Cofinite.M.resp 0 c) : b = c :=
+  Inquiry.Menus.Preservation.Antichain.antichain h
+example (I : Cascade.Input) (W : Cascade.World) (l : List Cascade.Fml) :
+    Cascade.fsem I W I.laws [] (List.foldr Cascade.Fml.and Cascade.Fml.tt l) ↔ ∀ ψ ∈ l, Cascade.fsem I W I.laws [] ψ :=
+  _root_.Inquiry.fsem_foldr_and I W _ _ l
+example {budget : Option ℕ} {v : Cascade.Verdict} {res} {st : ℕ → ℕ → Reference.Stats}
+    (h : (Reference.finishRun budget res st).1 = .verdict v) :
+    ∃ F S ops mx, res = .done F S ops mx ∧ (Reference.finishRun budget res st).2 = st ops mx :=
+  Reference.finishRun_ops h
+#print axioms Inquiry.Menus.Preservation.Antichain.antichain
+#print axioms _root_.Inquiry.fsem_foldr_and
+~~~~~
+
+#### `LR/B/verify2.lean`
+
+The best probe matches, compiled as replacements.
+
+~~~~~lean
+import CascadeMemory.Language.Identifications.PatternPreservingChoices
+import CascadeMemory.Organization.CellGen.ReadProfile
+import CascadeMemory.Organization.CellGen.CellNumbering
+open Cascade Cascade.Language.Identifications.CoherentAssignment
+
+-- `carry` (Agreement/Rejoining/CyclicWindows.lean:40) from `Walk.transport_pattern`, pattern = "is the section's value"
+example {P E : Type} {X : P → Type} {src tgt : E → P} (σ : (e : E) → X (src e) ≃ X (tgt e)) (g : ∀ p, X p)
+    (hg : ∀ e, g (tgt e) = σ e (g (src e))) {p q : P} (w : Walk src tgt p q) : w.transport σ (g p) = g q := by
+  have h := Walk.transport_pattern (σ := σ) (p := fun i x => x = g i)
+    (fun e x => by rw [hg e]; exact propext (σ e).apply_eq_iff_eq) w (g p)
+  exact h.mpr rfl
+
+-- the `hB` local, re-proved in CellNumbering / CellPreservation, is `classBlobBound_eq`
+example {S S' : Organization.CellGen.Spec} (h : Organization.CellGen.Spec.ListingExtension S S') :
+    S'.classBlobBound = S.classBlobBound :=
+  Organization.CellGen.ReadProfile.classBlobBound_eq h.np_eq h.ks_eq
+~~~~~
+
+#### `LR/C/Repl.lean`
+
+Compiled during the blind trial.
+
+~~~~~lean
+import CascadeMemory.Observation.PointDetermination.Hitting
+import CascadeMemory.Assembly.FieldLocality.CutImage
+import CascadeMemory.Assembly.FieldLocality.LocalAmalgamation
+import CascadeMemory.Correspondence.Transfer.FamilyTransfer
+import CascadeMemory.Agreement.Rejoining.CyclicWindows
+import CascadeMemory.Language.Identifications.NetworkGauges
+import CRes
+
+open Cascade.Observation Cascade.Assembly
+
+namespace C1
+open Cascade.Sufficiency.PointDetermination
+variable {M V X : Type}
+-- item 1
+theorem ext_descent_iff' {D : Set M} {α : M → V} {R : M → Set X} :
+    (∀ Γ₁ ⊆ D, ∀ Γ₂ ⊆ D, α '' Γ₁ = α '' Γ₂ → ext R Γ₁ = ext R Γ₂) ↔ Resolves D α R := by
+  simp only [Cascade.Observation.PointDetermination.Correspondences.ext_eq_biUnion]
+  exact Cascade.Observation.PointDetermination.Hitting.iSup_descent_iff
+end C1
+
+namespace C2
+variable {M X Y I : Type}
+-- item 2
+theorem image_eq_join_iff' {Γ : Set M} (S : PreSurgery Γ X Y I) (Γ₁ : Set X) (Γ₂ : Set Y) :
+    (fun m => (S.ins m, S.out m)) '' Γ = join Γ₁ Γ₂ (fun x y => S.ι x = S.κ y) ↔
+      Amalg S ∧ S.ins '' Γ = {x | x ∈ Γ₁ ∧ ∃ y ∈ Γ₂, S.ι x = S.κ y} ∧
+        S.out '' Γ = {y | y ∈ Γ₂ ∧ ∃ x ∈ Γ₁, S.ι x = S.κ y} := by
+  have e := Cascade.Observation.PointDetermination.Correspondences.amalg_iff_image_eq_join S
+  have p1 : Prod.fst '' join Γ₁ Γ₂ (fun x y => S.ι x = S.κ y) = {x | x ∈ Γ₁ ∧ ∃ y ∈ Γ₂, S.ι x = S.κ y} := by
+    ext x; simp [join]
+  have p2 : Prod.snd '' join Γ₁ Γ₂ (fun x y => S.ι x = S.κ y) = {y | y ∈ Γ₂ ∧ ∃ x ∈ Γ₁, S.ι x = S.κ y} := by
+    ext y; simp only [join, Set.mem_image, Set.mem_setOf_eq, Prod.exists, exists_eq_right]; grind
+  constructor
+  · intro h
+    have hi : S.ins '' Γ = {x | x ∈ Γ₁ ∧ ∃ y ∈ Γ₂, S.ι x = S.κ y} := by
+      rw [← p1, ← h, Set.image_image]
+    have ho : S.out '' Γ = {y | y ∈ Γ₂ ∧ ∃ x ∈ Γ₁, S.ι x = S.κ y} := by
+      rw [← p2, ← h, Set.image_image]
+    refine ⟨e.2 (h.trans ?_), hi, ho⟩
+    rw [hi, ho]; ext ⟨x, y⟩
+    exact ⟨fun ⟨hx, hy, he⟩ => ⟨⟨hx, y, hy, he⟩, ⟨hy, x, hx, he⟩, he⟩, fun h => ⟨h.1.1, h.2.1.1, h.2.2⟩⟩
+  · rintro ⟨hA, hi, ho⟩
+    rw [e.1 hA, hi, ho]; ext ⟨x, y⟩
+    exact ⟨fun h => ⟨h.1.1, h.2.1.1, h.2.2⟩, fun ⟨hx, hy, he⟩ => ⟨⟨hx, y, hy, he⟩, ⟨hy, x, hx, he⟩, he⟩⟩
+end C2
+
+namespace C3
+open Cascade.Correspondence.Transfer.FamilyTransfer Cascade.Correspondence.Transfer.PresentationTransport
+variable {M N A : Type}
+-- item 3
+theorem readable' [Nonempty A] {Rel : M → N → Prop} {Γ : Set M} {Δ : Set N} {q : M → A} :
+    (∃ q' : N → A, Respects Rel Γ Δ q q') ↔
+      ∀ m ∈ Γ, ∀ m' ∈ Γ, ∀ n ∈ Δ, Rel m n → Rel m' n → q m = q m' := by
+  have h := resolves_iff_factor (Γ := span Rel Γ Δ) (obs := Prod.snd) (q := q ∘ Prod.fst)
+  constructor
+  · rintro ⟨q', hq⟩ m hm m' hm' n hn r r'
+    exact h.2 ⟨q', fun p hp => hq p.1 hp.1 p.2 hp.2.1 hp.2.2⟩ (m, n) ⟨hm, hn, r⟩ (m', n) ⟨hm', hn, r'⟩ rfl
+  · intro hc
+    obtain ⟨g, hg⟩ := h.1 (by
+      rintro ⟨m, n⟩ ⟨hm, hn, r⟩ ⟨m', n'⟩ ⟨hm', _, r'⟩ (rfl : n = n')
+      exact hc m hm m' hm' n hn r r')
+    exact ⟨g, fun m hm n hn r => hg (m, n) ⟨hm, hn, r⟩⟩
+end C3
+
+open Cascade.Language.Identifications.CoherentAssignment Walk in
+-- item 4
+theorem C4 {ι : Type u} {X : ι → Type u} {Ed : Type w} {src tgt : Ed → ι} (σ : ∀ e, X (src e) ≃ X (tgt e))
+    {P : Type*} {p : ∀ i, X i → P} (hσ : ∀ e x, p (tgt e) (σ e x) = p (src e) x) (r : ι)
+    (hc : ∀ i, Nonempty (Walk src tgt i r)) : ∃ h : ∀ i, X i ≃ X r, ∀ i x, p r (h i x) = p i x :=
+  ⟨fun i => (hc i).some.transport σ, fun i => Walk.transport_pattern hσ _⟩
+
+-- item 5
+open Cascade.Form.Glue.Windows JoinDependency ExactRealization in
+open Cascade.Language.Identifications.CoherentAssignment Walk in
+theorem C5 {P E : Type} {X : P → Type} {src tgt : E → P} (hne : ∀ e, src e ≠ tgt e)
+    (hconn : ∀ p q, Nonempty (Walk src tgt p q)) (σ : ∀ e, X (src e) ≃ X (tgt e)) :
+    ExactlyRealized (V := X) (fun e => {src e, tgt e})
+        (fun e => {x | x ⟨tgt e, Or.inr rfl⟩ = σ e (x ⟨src e, Or.inl rfl⟩)}) ↔
+      ∀ (p : P) (w : Walk src tgt p p), transport σ w = Equiv.refl (X p) := by
+  classical
+  constructor
+  · intro h p w
+    have start : ∀ e (a : X (src e)), ∃ g : ∀ p, X p, (∀ e, g (tgt e) = σ e (g (src e))) ∧ g (src e) = a := by
+      intro e a
+      have r := fun p => Classical.choice (hconn (src e) p)
+      obtain ⟨g, hg, hgz⟩ := h e
+        (res _ (Function.update (Function.update (fun p => transport σ (r p) a) (src e) a) (tgt e) (σ e a)))
+        (by simp [res, hne e])
+      exact ⟨g, hg, (congrFun hgz ⟨src e, Or.inl rfl⟩).trans (by simp [res, hne e])⟩
+    have carry : ∀ g : ∀ p, X p, (∀ e, g (tgt e) = σ e (g (src e))) →
+        ∀ {p q} (w : Walk src tgt p q), transport σ w (g p) = g q := fun g hg p q w =>
+      of_eq_true ((Walk.transport_pattern (p := fun i x => x = g i) (σ := σ)
+        (fun e x => by simp [hg]) w (g p)).trans (eq_self _))
+    ext a
+    cases w with
+    | nil => rfl
+    | fwd e w =>
+      obtain ⟨g, hg, rfl⟩ := start e a
+      exact carry g hg (.fwd e w)
+    | bwd e w =>
+      obtain ⟨g, hg, hga⟩ := start e ((σ e).symm a)
+      obtain rfl : g (tgt e) = a := by rw [hg, hga, Equiv.apply_symm_apply]
+      exact carry g hg (.bwd e w)
+  · intro h e z hz
+    obtain ⟨I, f, hf⟩ := (Network.exists_ident_iff_holonomy σ).2 h
+    obtain ⟨g, hg, -⟩ := Network.exists_gauge_of_isIdent σ hconn hf
+    let v := g (src e) (z ⟨src e, Or.inl rfl⟩)
+    refine ⟨fun p => (g p).symm v, fun e' => ?_, ?_⟩
+    · apply (g (tgt e')).injective
+      show g (tgt e') ((g (tgt e')).symm v) = g (tgt e') (σ e' ((g (src e')).symm v))
+      rw [hg]; simp
+    · funext ⟨p, hp⟩
+      obtain rfl | rfl := hp
+      · simp [res, v]
+      · apply (g (tgt e)).injective
+        simp only [res, Equiv.apply_symm_apply]
+        rw [hz, hg]
+
+namespace C8
+open Cascade.Sufficiency.PointDetermination
+open Cascade.Assembly.LocalAmalgamation Cascade.Observation.FibreConstancy
+variable {M X Y I : Type} {Γ : Set M}
+-- item 8
+theorem col' (S : PreSurgery Γ X Y I) :
+    (∀ y, col S y = predicted S y) ↔ Resolves (S.out '' Γ) S.κ (col S) := by
+  have e : sect (swapS S) = col S := funext fun y => Set.ext fun x =>
+    exists_congr fun m => and_congr_right fun _ => and_comm
+  rw [col_eq_predicted_iff, ← amalg_swapS_iff, amalg_iff_section_const, e]
+  rfl
+end C8
+
+namespace C7
+open Cascade.Family.UpperSets.Boundary Cascade.Sufficiency.PointDetermination
+-- item 7 (deletion step only)
+theorem step {X : Type*} {𝒜 : Set (Set X)} {x : X} (h : ∀ A ∈ 𝒜, A.Nonempty) (hx : ({x} : Set X) ∉ 𝒜) :
+    ({x}ᶜ : Set X) ∈ blocker 𝒜 := by
+  have e : blocker (↑(upperClosure 𝒜) : Set (Set X)) = blocker 𝒜 := by
+    ext T; constructor
+    · exact fun hT A hA => hT A (subset_upperClosure hA)
+    · rintro hT B ⟨A, hA, hAB⟩
+      exact (hT A hA).mono (Set.inter_subset_inter_left _ hAB)
+  rw [← e, mem_blocker_iff (upperClosure 𝒜).upper, compl_compl]
+  rintro ⟨A, hA, hAx⟩
+  rcases Set.subset_singleton_iff_eq.1 hAx with rfl | rfl
+  · exact Set.not_nonempty_empty (h _ hA)
+  · exact hx hA
+end C7
+
+#print axioms C1.ext_descent_iff'
+#print axioms C5
+#print axioms C8.col'
+
+#print axioms C2.image_eq_join_iff'
+#print axioms C3.readable'
+#print axioms C4
+#print axioms C7.step
+~~~~~
+
+#### `LR/C/Two.lean`
+
+Compiled during the blind trial.
+
+~~~~~lean
+import CascadeMemory.Assembly.FieldLocality.CutImage
+open Cascade.Assembly
+example {M X Y I : Type} {Γ : Set M} (S : PreSurgery Γ X Y I) :
+    Amalg S ↔ (fun m => (S.ins m, S.out m)) '' Γ = join (S.ins '' Γ) (S.out '' Γ) (fun x y => S.ι x = S.κ y) := by
+  have h : IRect S.ι S.κ ((fun m => (S.ins m, S.out m)) '' Γ) ↔ _ := irect_iff _ _ _
+  rw [Cascade.Assembly.CutImage.amalg_iff_irect_image, h, Set.image_image, Set.image_image]
+~~~~~
+
+#### `LR/D/Hub.lean`
+
+~~~~~lean
+import CascadeMemory.Assembly.FieldLocality.CutImage
+import CascadeMemory.Assembly.FieldLocality.LocalAmalgamation
+import CascadeMemory.Assembly.Compatibility.BeckChevalley
+import CascadeMemory.Observation.FibreConstancy.Resolution
+import CascadeMemory.Sufficiency.PointDetermination.FixedImageLadder
+
+open Cascade.Assembly Cascade.Observation Cascade.Sufficiency.PointDetermination
+open Cascade.Assembly.LocalAmalgamation (swapS amalg_swapS_iff)
+
+namespace D
+variable {M X Y I : Type} {Γ : Set M}
+
+/-- the hub: one line each way over `irect_iff` of the foundation -/
+theorem hub (S : PreSurgery Γ X Y I) :
+    Amalg S ↔ (fun m => (S.ins m, S.out m)) '' Γ = join (S.ins '' Γ) (S.out '' Γ) (fun x y => S.ι x = S.κ y) := by
+  rw [Cascade.Assembly.CutImage.amalg_iff_irect_image, irect_iff, Set.image_image, Set.image_image]
+
+/- C1: column equation -/
+example (S : PreSurgery Γ X Y I) : (∀ y, col S y = predicted S y) ↔ Amalg S := by
+  have h1 : ∀ x y, (x, y) ∈ (fun m => (S.ins m, S.out m)) '' Γ ↔ x ∈ col S y := by
+    intro x y; simp [col, Prod.ext_iff]
+  have h2 : ∀ x y, (x, y) ∈ join (S.ins '' Γ) (S.out '' Γ) (fun x y => S.ι x = S.κ y) ↔ x ∈ predicted S y := by
+    intro x y; exact ⟨fun ⟨a, b, c⟩ => ⟨b, a, c⟩, fun ⟨b, a, c⟩ => ⟨a, b, c⟩⟩
+  simp only [hub, Set.ext_iff, Prod.forall, h1, h2]
+  exact forall_comm
+
+/- C2: the mirror: column constancy on κ-fibres is section constancy of the swapped surgery -/
+example (S : PreSurgery Γ X Y I) :
+    (∀ y, col S y = predicted S y) ↔ Resolves (S.out '' Γ) S.κ (col S) := by
+  have hc : col S = Cascade.Observation.FibreConstancy.sect (swapS S) := by
+    funext y; ext x; exact exists_congr fun m => and_congr_right fun _ => and_comm
+  rw [col_eq_predicted_iff, hc, ← amalg_swapS_iff]
+  exact Cascade.Observation.FibreConstancy.amalg_iff_section_const (swapS S)
+
+/- C3: relative base change is the weak pullback condition on the restricted square -/
+example (S : PreSurgery Γ X Y I) :
+    Cascade.Assembly.Compatibility.BeckChevalley.BeckChevalley
+      (A := Γ) (X := S.ins '' Γ) (Y := S.out '' Γ)
+      (fun m => ⟨S.ins m, m, m.2, rfl⟩) (fun m => ⟨S.out m, m, m.2, rfl⟩)
+      (fun x => S.ι x) (fun y => S.κ y) ↔ Amalg S := by
+  rw [Cascade.Assembly.Compatibility.BeckChevalley.bc_iff_weakPullback]
+  constructor
+  · intro h m hm m' hm' e
+    obtain ⟨a, a1, a2⟩ := h.2 ⟨_, m, hm, rfl⟩ ⟨_, m', hm', rfl⟩ e
+    exact ⟨a, a.2, congrArg Subtype.val a1, congrArg Subtype.val a2⟩
+  · intro h
+    refine ⟨fun a => S.compat a a.2, ?_⟩
+    rintro ⟨_, m, hm, rfl⟩ ⟨_, m', hm', rfl⟩ e
+    obtain ⟨n, hn, a, b⟩ := h m hm m' hm' e
+    exact ⟨⟨n, hn⟩, Subtype.ext a, Subtype.ext b⟩
+
+/- C4: beckChevalley_iff_amalg is bc_iff_amalg with its right side renamed -/
+example (S : PreSurgery Γ X Y I) :
+    (∀ O : Set Y, S.ins '' {m | m ∈ Γ ∧ S.out m ∈ O} = ext (predicted S) O) ↔ Amalg S := by
+  rw [← Cascade.Assembly.Compatibility.BeckChevalley.bc_iff_amalg]
+  simp only [Cascade.Sufficiency.PointDetermination.Ladder.bc_rhs_eq_ext]
+  exact Iff.rfl
+
+/- C5: bc_iff_amalg (amalg → equation) from the foundation's fieldEq_iff_amalg -/
+example (S : PreSurgery Γ X Y I) (h : Amalg S) (O : Set Y) :
+    S.ins '' (Γ ∩ S.out ⁻¹' O) = (S.ins '' Γ) ∩ S.ι ⁻¹' (S.κ '' (S.out '' Γ ∩ O)) := by
+  have := (fieldEq_iff_amalg S).2 h (fun _ => True) (· ∈ O)
+  unfold FieldEq at this
+  have l := Cascade.Sufficiency.PointDetermination.Ladder.fieldEq_lhs S id (fun _ => True) (· ∈ O)
+  have r := Cascade.Sufficiency.PointDetermination.Ladder.fieldEq_rhs S id (fun _ => True) (· ∈ O)
+  simp only [Function.id_comp] at l r
+  rw [l, r] at this
+  rw [Cascade.Sufficiency.PointDetermination.Ladder.bc_rhs_eq_ext]
+  have e : S.ins '' (Γ ∩ S.out ⁻¹' O) = ext (col S) O := by
+    rw [← ins_image_conditioned]; rfl
+  simpa [e] using this
+end D
+#print axioms D.hub
+~~~~~
+
+#### `LR/D/Hub2.lean`
+
+~~~~~lean
+import CascadeMemory.Assembly.FieldLocality.CutImage
+import CascadeMemory.Agreement.Rejoining.Reconstruction
+import CascadeMemory.Observation.FibreConstancy.Resolution
+open Cascade.Assembly Cascade.Observation
+variable {M X Y I : Type} {Γ : Set M}
+theorem D.hub (S : PreSurgery Γ X Y I) :
+    Amalg S ↔ (fun m => (S.ins m, S.out m)) '' Γ = join (S.ins '' Γ) (S.out '' Γ) (fun x y => S.ι x = S.κ y) := by
+  rw [Cascade.Assembly.CutImage.amalg_iff_irect_image, irect_iff, Set.image_image, Set.image_image]
+example (S : PreSurgery Γ X Y I) :
+    Amalg S ↔ Cascade.Assembly.Reconstruction.img S =
+      Cascade.Agreement.Rejoining.Reconstruction.R (Cascade.Assembly.Reconstruction.carrier S.ι S.κ)
+        Cascade.Assembly.Reconstruction.proj
+        (Cascade.Agreement.Rejoining.Reconstruction.E Cascade.Assembly.Reconstruction.proj (Cascade.Assembly.Reconstruction.img S)) := by
+  rw [Cascade.Assembly.Reconstruction.E_img, Cascade.Assembly.Reconstruction.R_sides]; exact D.hub S
+~~~~~
+
+#### `LR/D/Min.lean`
+
+~~~~~lean
+import Cascade.Observation
+import Mathlib.Order.CompleteLattice.Basic
+open Cascade.Observation
+section
+variable {M V L : Type} [CompleteLattice L]
+theorem iSup_descent_iff {D : Set M} {α : M → V} {f : M → L} :
+    (∀ Γ₁ ⊆ D, ∀ Γ₂ ⊆ D, α '' Γ₁ = α '' Γ₂ → (⨆ m ∈ Γ₁, f m) = ⨆ m ∈ Γ₂, f m) ↔
+      Resolves D α f := by
+  constructor
+  · intro h m hm m' hm' e
+    have := h {m} (Set.singleton_subset_iff.2 hm) {m'} (Set.singleton_subset_iff.2 hm')
+      (by rw [Set.image_singleton, Set.image_singleton, e])
+    simpa using this
+  · intro h
+    have side : ∀ Γ₁ ⊆ D, ∀ Γ₂ ⊆ D, α '' Γ₁ = α '' Γ₂ → (⨆ m ∈ Γ₁, f m) ≤ ⨆ m ∈ Γ₂, f m := by
+      intro Γ₁ h₁ Γ₂ h₂ e
+      refine iSup₂_le fun m hm => ?_
+      obtain ⟨m', hm', hα⟩ : α m ∈ α '' Γ₂ := e ▸ ⟨m, hm, rfl⟩
+      rw [h m (h₁ hm) m' (h₂ hm') hα.symm]
+      exact le_iSup₂ (f := fun m _ => f m) m' hm'
+    intro Γ₁ h₁ Γ₂ h₂ e
+    exact le_antisymm (side Γ₁ h₁ Γ₂ h₂ e) (side Γ₂ h₂ Γ₁ h₁ e.symm)
+theorem iSup_eq_iff_points {Y : Type} (R R' : Y → L) :
+    (∀ O : Set Y, (⨆ y ∈ O, R y) = ⨆ y ∈ O, R' y) ↔ ∀ y, R y = R' y :=
+  ⟨fun h y => by simpa using h {y}, fun h O => by simp only [h]⟩
+end
+variable {M V X : Type}
+def ext' (R : M → Set X) (Γ : Set M) : Set X := {x | ∃ m ∈ Γ, x ∈ R m}
+theorem ext'_eq (R : M → Set X) (Γ : Set M) : ext' R Γ = ⋃ m ∈ Γ, R m := by ext x; simp [ext']
+example {D : Set M} {α : M → V} {R : M → Set X} :
+    (∀ Γ₁ ⊆ D, ∀ Γ₂ ⊆ D, α '' Γ₁ = α '' Γ₂ → ext' R Γ₁ = ext' R Γ₂) ↔ Resolves D α R := by
+  simp only [ext'_eq]; exact iSup_descent_iff
+example (R R' : V → Set X) : (∀ O : Set V, ext' R O = ext' R' O) ↔ ∀ y, R y = R' y := by
+  simp only [ext'_eq]; exact iSup_eq_iff_points R R'
+#print axioms iSup_descent_iff
+~~~~~
+
+#### `LR/D/Deps.lean`
+
+~~~~~lean
+import CascadeMemory.Observation.PointDetermination.Hitting
+open Lean
+#eval show CoreM Unit from do
+  let env ← getEnv
+  let want := [`CascadeMemory.Observation.PointDetermination.Hitting, `CascadeMemory.Observation.PointDetermination.Correspondences, `CascadeMemory.Sufficiency.PointDetermination.AdditiveOperations]
+  let modOf (n : Name) : Option Name := (env.getModuleIdxFor? n).map fun i => env.header.moduleNames[i.toNat]!
+  -- collapse internal auxiliaries to their parents
+  let rec deps (n : Name) (seen : NameSet) (fuel : Nat) : NameSet × Array Name := Id.run do
+    let some ci := env.find? n | return (seen, #[])
+    let mut out : Array Name := #[]
+    let mut seen := seen
+    for c in ci.getUsedConstantsAsSet.toList do
+      if seen.contains c then continue
+      seen := seen.insert c
+      match modOf c with
+      | some m =>
+        if want.contains m then
+          if c.isInternalDetail then
+            match fuel with
+            | f+1 => let (s, o) := deps c seen f; seen := s; out := out ++ o
+            | 0 => pure ()
+          else out := out.push c
+      | none => pure ()
+    return (seen, out)
+  for m in want do
+    let idx := env.getModuleIdx? m |>.get!
+    for n in env.header.moduleData[idx.toNat]!.constNames do
+      if n.isInternalDetail then continue
+      let (_, o) := deps n {} 5
+      if !o.isEmpty then
+        IO.println s!"{m.components.getLast!}: {n} -> {o.toList.map fun c => s!"{(modOf c).get!.components.getLast!}:{c.components.getLast!}"}"
+      else IO.println s!"{m.components.getLast!}: {n} -> []"
+~~~~~
+
+#### `LR/P/R1.lean`
+
+From the prospective trial.
+
+~~~~~lean
+import CascadeMemory.DescriptionCount.Thresholds
+import Cascade.Extension
+import Inquiry.Which
+set_option autoImplicit false
+namespace Cascade.DescriptionCount
+open Cascade Cascade.Answer
+
+theorem fsem_atLeast' (I : Input) {φ : Fml} (hu : uf φ = true) (n : ℕ) (W : World) :
+    fsem I W I.laws [] (atLeast I φ n) ↔ n ≤ countOf I φ W := by
+  classical
+  have hor (l : List Fml) : fsem I W I.laws [] (l.foldr .or .ff) ↔ ∃ ψ ∈ l, fsem I W I.laws [] ψ := by
+    simpa using fsem_orFold I W I.laws [] id l
+  simp only [atLeast, hor, List.mem_map, exists_exists_and_eq_and, _root_.Inquiry.fsem_foldr_and, forall_exists_index, and_imp,
+    forall_apply_eq_imp_iff₂, List.mem_sublistsLen, fsem_inst I W I.laws [] _ φ hu, ← fsem_usem I W I.laws _ [] φ hu,
+    countOf, cntR]
+  constructor
+  · rintro ⟨S, ⟨hS, rfl⟩, h⟩
+    simpa [List.filter_eq_self.2 fun d hd => decide_eq_true (h d hd)] using
+      (hS.filter fun x => decide (fsem I W I.laws [x] φ)).length_le
+  · intro h
+    refine ⟨_, ⟨(List.take_sublist n _).trans List.filter_sublist, List.length_take_of_le h⟩, fun d hd => ?_⟩
+    simpa using (List.mem_filter.1 (List.mem_of_mem_take hd)).2
+#print axioms fsem_atLeast'
+#print axioms fsem_atLeast
+end Cascade.DescriptionCount
+~~~~~
+
+#### `LR/P/R2.lean`
+
+From the prospective trial.
+
+~~~~~lean
+import CascadeMemory.Family.Hull.ResponseSets
+import CascadeMemory.Excursion.Pooling.PooledReach
+import CascadeMemory.Feedback.Balance.LoopWellPosedness
+import Mathlib.Topology.MetricSpace.Lipschitz
+
+-- item 0: the four-case split is Set.subset_pair_iff_eq
+example (p : Set (Fin 2) → Prop) : (∀ S, p S) ↔ p ∅ ∧ p {0} ∧ p {1} ∧ p Set.univ := by
+  refine ⟨fun h => ⟨h _, h _, h _, h _⟩, fun ⟨h0, h1, h2, h3⟩ S => ?_⟩
+  have u : ({0, 1} : Set (Fin 2)) = Set.univ := by ext b; fin_cases b <;> simp
+  rcases Set.subset_pair_iff_eq.1 (u ▸ Set.subset_univ S) with rfl | rfl | rfl | rfl
+  exacts [h0, h1, h2, u ▸ h3]
+
+-- item 34
+example {tgt : ℝ → ℝ} {Λ : ℝ} (hL : ∀ x y, |tgt x - tgt y| ≤ Λ * |x - y|) : Continuous tgt :=
+  (LipschitzWith.of_dist_le' (K := Λ) fun x y => by simpa only [Real.dist_eq] using hL x y).continuous
+
+-- item 2: rtc_keep_iff from the chain lemma already proved just above it
+open Relation Cascade.Excursion.Pooling in
+example {C : Type*} {Y : C → Type*} {R : ∀ c, Y c → Y c → Prop} {c : C} {x : Y c} {q : Σ c, Y c} :
+    ReflTransGen (Keep R) ⟨c, x⟩ q ↔ ∃ y, q = ⟨c, y⟩ ∧ ReflTransGen (R c) x y := by
+  constructor
+  · intro h
+    obtain ⟨m, hm, hl⟩ := List.exists_isChain_cons_of_relationReflTransGen h
+    obtain ⟨l, rfl, hl'⟩ := isChain_keep hm
+    simp only [← List.map_cons (f := Sigma.mk c), List.getLast_map] at hl
+    exact ⟨_, hl.symm, List.relationReflTransGen_of_exists_isChain_cons l hl' rfl⟩
+  · rintro ⟨y, rfl, h⟩
+    exact ReflTransGen.lift (Sigma.mk c) (fun _ _ h => ⟨h⟩) _ _ h
+~~~~~
+
+#### `LR/P/R3.lean`
+
+From the prospective trial.
+
+~~~~~lean
+import CascadeMemory.DescriptionCount.ClosureCounts
+import Cascade.Extension
+set_option autoImplicit false
+namespace Cascade.DescriptionCount
+open Cascade _root_.Inquiry
+theorem fsem_exactlyQ' (I : Input) (φ : Fml) (k : ℕ) (W : World) :
+    fsem (withWhich I .tt φ) W (withWhich I .tt φ).laws [] (exactlyQ I k).body ↔ countOf I φ W = k := by
+  classical
+  have hor (J : Input) (l : List Fml) : fsem J W J.laws [] (l.foldr .or .ff) ↔ ∃ ψ ∈ l, fsem J W J.laws [] ψ := by
+    simpa using fsem_orFold J W J.laws [] id l
+  simp only [exactlyQ, hor, List.mem_map, exists_exists_and_eq_and, fsem_exactBody, List.mem_sublistsLen]
+  have e (x : ℕ) (hx : x < I.nDesc) : WhichHolds I .tt φ W x ↔ decide (fsem I W I.laws [x] φ) = true := by
+    simp [whichHolds_tt_iff, hx]
+  constructor
+  · rintro ⟨S, ⟨hS, rfl⟩, h⟩
+    exact (length_of_char hS _ fun x hx => (h x hx).trans (e x hx)).symm
+  · rintro rfl
+    exact ⟨_, ⟨List.filter_sublist, rfl⟩, fun x hx => by simp [e x hx, hx]⟩
+
+end Cascade.DescriptionCount
+~~~~~
+
+#### `LR/P/R4.lean`
+
+From the prospective trial.
+
+~~~~~lean
+import CascadeMemory.DescriptionCount.Thresholds
+#check @Cascade.fsem_orFold
+#check @Inquiry.fsem_foldr_and
+~~~~~
+
+#### `LR/P/R5.lean`
+
+From the prospective trial.
+
+~~~~~lean
+import CascadeMemory.Family.Hull.Limits.ChosenRule
+set_option autoImplicit false
+namespace Cascade.Family.Hull.Limits.ChosenRule
+open Cascade.Support ResponseSets
+theorem eq_of_hull_eq_two' {F G : Set (Set (Fin 2))} (hF : IsAntichain (· ⊆ ·) F) (hG : IsAntichain (· ⊆ ·) G)
+    (he : hull F = hull G) : F = G := by
+  have hall : ∀ p : Set (Fin 2) → Prop, (∀ S, p S) ↔ p ∅ ∧ p {0} ∧ p {1} ∧ p Set.univ := fun p => by
+    refine ⟨fun h => ⟨h _, h _, h _, h _⟩, fun ⟨h0, h1, h2, h3⟩ S => ?_⟩
+    have u : ({0, 1} : Set (Fin 2)) = Set.univ := by ext b; fin_cases b <;> simp
+    rcases Set.subset_pair_iff_eq.1 (u ▸ Set.subset_univ S) with rfl | rfl | rfl | rfl
+    exacts [h0, h1, h2, u ▸ h3]
+  have ha : ∀ {F : Set (Set (Fin 2))}, IsAntichain (· ⊆ ·) F →
+      (∅ ∈ F → {0} ∉ F ∧ {1} ∉ F ∧ Set.univ ∉ F) ∧ (Set.univ ∈ F → {0} ∉ F ∧ {1} ∉ F) := fun h =>
+    ⟨fun h0 => ⟨fun h1 => h h0 h1 (by simp) (by simp), fun h1 => h h0 h1 (by simp) (by simp),
+      fun h1 => h h0 h1 Set.empty_ne_univ (by simp)⟩,
+     fun h1 => ⟨fun h0 => h h0 h1 (fun e => by simpa using e.symm.subset (Set.mem_univ 1)) (Set.subset_univ _),
+      fun h0 => h h0 h1 (fun e => by simpa using e.symm.subset (Set.mem_univ 0)) (Set.subset_univ _)⟩⟩
+  have hI : ∀ b, (∀ S, S ∈ F → b ∈ S) ↔ ∀ S, S ∈ G → b ∈ S := Set.ext_iff.1 (congrArg Prod.fst he : ⋂₀ F = ⋂₀ G)
+  have hJ : ∀ b, (∀ S, S ∈ F → b ∉ S) ↔ ∀ S, S ∈ G → b ∉ S := fun b => by
+    have e : ⋃₀ F = ⋃₀ G := congrArg Prod.snd he
+    simpa using not_congr (Set.ext_iff.1 e b)
+  have := ha hF; have := ha hG
+  have := hI 0; have := hI 1; have := hJ 0; have := hJ 1
+  rw [Set.ext_iff, hall]
+  simp only [hall, Set.mem_univ, Set.mem_empty_iff_false, Set.mem_singleton_iff, zero_ne_one, one_ne_zero] at *
+  clear he hF hG hI hJ ha hall
+  grind
+#print axioms eq_of_hull_eq_two'
+end Cascade.Family.Hull.Limits.ChosenRule
+~~~~~
+
+#### `LR/P/R6.lean`
+
+From the prospective trial.
+
+~~~~~lean
+import CascadeMemory.Feedback.Balance.LoopWellPosedness
+set_option autoImplicit false
+namespace Cascade.Feedback.Balance
+open Filter Topology
+noncomputable section
+variable {pool tgt : ℝ → ℝ} {m Λ h : ℝ}
+theorem small_gain_nonlinear_pool' (hS : SlopeAgg pool m)
+    (hL : ∀ x y, |tgt x - tgt y| ≤ Λ * |x - y|) (hh : 0 ≤ h) (hgain : Λ * h < m) (u : ℝ) :
+    ∃! s, pool s = tgt (u - h * s) := by
+  have hc : Continuous tgt :=
+    (LipschitzWith.of_dist_le' (K := Λ) fun x y => by simpa only [Real.dist_eq] using hL x y).continuous
+  exact unified_exists_unique hS hc (downSlope_of_lipschitz hL) hh hgain u
+#print axioms small_gain_nonlinear_pool'
+end
+end Cascade.Feedback.Balance
+~~~~~
+
+#### `LR/P/R7.lean`
+
+From the prospective trial.
+
+~~~~~lean
+import CascadeMemory.DescriptionCount.ClosureCounts
+#check @Cascade.fsem_orFold
+~~~~~
+
+#### `LR/E/M14.lean`
+
+The hub route. Needs `LR/E/Measure.lean` (Tools appendix) for `#dump`. Its last check, on `readable_iff_cofiber_constant`, failed only because that module was not imported.
+
+~~~~~lean
+import Measure
+import CascadeMemory.Assembly.FieldLocality.CutImage
+import CascadeMemory.Agreement.Rejoining.Reconstruction
+import CascadeMemory.Observation.PointDetermination.Hitting
+import CascadeMemory.Assembly.FieldLocality.LocalAmalgamation
+import CascadeMemory.Observation.FibreConstancy.Resolution
+import CascadeMemory.Language.Identifications.PatternPreservingChoices
+open Cascade.Assembly Cascade.Assembly.Reconstruction
+namespace B
+variable {M X Y I : Type}
+theorem fst_join (ι : X → I) (κ : Y → I) (Γ₁ : Set X) (Γ₂ : Set Y) :
+    Prod.fst '' join Γ₁ Γ₂ (fun x y => ι x = κ y) = {x | x ∈ Γ₁ ∧ ∃ y ∈ Γ₂, ι x = κ y} :=
+  Set.ext fun x => ⟨fun ⟨⟨_, y⟩, ⟨hx, hy, he⟩, e⟩ => e ▸ ⟨hx, y, hy, he⟩, fun ⟨hx, y, hy, he⟩ => ⟨(x, y), ⟨hx, hy, he⟩, rfl⟩⟩
+theorem snd_join (ι : X → I) (κ : Y → I) (Γ₁ : Set X) (Γ₂ : Set Y) :
+    Prod.snd '' join Γ₁ Γ₂ (fun x y => ι x = κ y) = {y | y ∈ Γ₂ ∧ ∃ x ∈ Γ₁, ι x = κ y} :=
+  Set.ext fun y => ⟨fun ⟨⟨x, _⟩, ⟨hx, hy, he⟩, e⟩ => e ▸ ⟨hy, x, hx, he⟩, fun ⟨hy, x, hx, he⟩ => ⟨(x, y), ⟨hx, hy, he⟩, rfl⟩⟩
+/-- two steps from the foundation's `irect_iff` -/
+theorem amalg_iff_join {Γ : Set M} (S : PreSurgery Γ X Y I) :
+    Amalg S ↔ (fun m => (S.ins m, S.out m)) '' Γ = join (S.ins '' Γ) (S.out '' Γ) (fun x y => S.ι x = S.κ y) := by
+  have h : IRect S.ι S.κ ((fun m => (S.ins m, S.out m)) '' Γ) ↔ _ := irect_iff _ _ _
+  rw [Cascade.Assembly.CutImage.amalg_iff_irect_image, h, Set.image_image, Set.image_image]
+theorem image_eq_join_iff {Γ : Set M} (S : PreSurgery Γ X Y I) (Γ₁ : Set X) (Γ₂ : Set Y) :
+    (fun m => (S.ins m, S.out m)) '' Γ = join Γ₁ Γ₂ (fun x y => S.ι x = S.κ y) ↔
+      Amalg S ∧ S.ins '' Γ = {x | x ∈ Γ₁ ∧ ∃ y ∈ Γ₂, S.ι x = S.κ y} ∧
+        S.out '' Γ = {y | y ∈ Γ₂ ∧ ∃ x ∈ Γ₁, S.ι x = S.κ y} := by
+  have sides : ∀ {A B}, A = {x | x ∈ Γ₁ ∧ ∃ y ∈ Γ₂, S.ι x = S.κ y} → B = {y | y ∈ Γ₂ ∧ ∃ x ∈ Γ₁, S.ι x = S.κ y} →
+      join A B (fun x y => S.ι x = S.κ y) = join Γ₁ Γ₂ (fun x y => S.ι x = S.κ y) := by
+    rintro _ _ rfl rfl
+    exact Set.ext fun ⟨x, y⟩ => ⟨fun h => ⟨h.1.1, h.2.1.1, h.2.2⟩,
+      fun ⟨hx, hy, he⟩ => ⟨⟨hx, y, hy, he⟩, ⟨hy, x, hx, he⟩, he⟩⟩
+  refine ⟨fun h => ?_, fun ⟨hA, hi, ho⟩ => ((amalg_iff_join S).1 hA).trans (sides hi ho)⟩
+  have hi : S.ins '' Γ = {x | x ∈ Γ₁ ∧ ∃ y ∈ Γ₂, S.ι x = S.κ y} := by rw [← fst_join, ← h, Set.image_image]
+  have ho : S.out '' Γ = {y | y ∈ Γ₂ ∧ ∃ x ∈ Γ₁, S.ι x = S.κ y} := by rw [← snd_join, ← h, Set.image_image]
+  exact ⟨(amalg_iff_join S).2 (h.trans (sides hi ho).symm), hi, ho⟩
+theorem h1 {Γ : Set M} (S : PreSurgery Γ X Y I) (Γ₁ : Set X) (Γ₂ : Set Y)
+    (h : (fun m => (S.ins m, S.out m)) '' Γ = join Γ₁ Γ₂ (fun x y => S.ι x = S.κ y)) : Amalg S := ((image_eq_join_iff S Γ₁ Γ₂).1 h).1
+theorem h2 {Γ : Set M} (S : PreSurgery Γ X Y I) (Γ₁ : Set X) (Γ₂ : Set Y)
+    (h : (fun m => (S.ins m, S.out m)) '' Γ = join Γ₁ Γ₂ (fun x y => S.ι x = S.κ y)) :
+    S.ins '' Γ = {x | x ∈ Γ₁ ∧ ∃ y ∈ Γ₂, S.ι x = S.κ y} := ((image_eq_join_iff S Γ₁ Γ₂).1 h).2.1
+theorem h3 {Γ : Set M} (S : PreSurgery Γ X Y I) (Γ₁ : Set X) (Γ₂ : Set Y)
+    (h : (fun m => (S.ins m, S.out m)) '' Γ = join Γ₁ Γ₂ (fun x y => S.ι x = S.κ y)) :
+    S.out '' Γ = {y | y ∈ Γ₂ ∧ ∃ x ∈ Γ₁, S.ι x = S.κ y} := ((image_eq_join_iff S Γ₁ Γ₂).1 h).2.2
+theorem h4 {Γ : Set M} (S : PreSurgery Γ X Y I) (Γ₁ : Set X) (Γ₂ : Set Y)
+    (hA : Amalg S) (hi : S.ins '' Γ = {x | x ∈ Γ₁ ∧ ∃ y ∈ Γ₂, S.ι x = S.κ y})
+    (ho : S.out '' Γ = {y | y ∈ Γ₂ ∧ ∃ x ∈ Γ₁, S.ι x = S.κ y}) :
+    (fun m => (S.ins m, S.out m)) '' Γ = join Γ₁ Γ₂ (fun x y => S.ι x = S.κ y) := (image_eq_join_iff S Γ₁ Γ₂).2 ⟨hA, hi, ho⟩
+theorem amalg_iff_closed {Γ : Set M} (S : PreSurgery Γ X Y I) :
+    Amalg S ↔ img S =
+      Cascade.Agreement.Rejoining.Reconstruction.R (carrier S.ι S.κ) proj
+        (Cascade.Agreement.Rejoining.Reconstruction.E proj (img S)) := by
+  rw [E_img, R_sides]; exact amalg_iff_join S
+theorem idents_iff_E_eq {Γ : Set M} (S : PreSurgery Γ X Y I) (Γ₁ : Set X) (Γ₂ : Set Y) :
+    (S.ins '' Γ = {x | x ∈ Γ₁ ∧ ∃ y ∈ Γ₂, S.ι x = S.κ y} ∧
+      S.out '' Γ = {y | y ∈ Γ₂ ∧ ∃ x ∈ Γ₁, S.ι x = S.κ y}) ↔
+    Cascade.Agreement.Rejoining.Reconstruction.E proj (img S) =
+      Cascade.Agreement.Rejoining.Reconstruction.E proj
+        (Cascade.Agreement.Rejoining.Reconstruction.R (carrier S.ι S.κ) proj (sides Γ₁ Γ₂)) := by
+  rw [E_img, R_sides, ← fst_join, ← snd_join]
+  have := @E_eq_sides_iff X Y (join Γ₁ Γ₂ (fun x y => S.ι x = S.κ y)) (S.ins '' Γ) (S.out '' Γ)
+  exact ⟨fun ⟨a, b⟩ => (this.2 ⟨a.symm, b.symm⟩).symm,
+    fun k => ⟨(this.1 k.symm).1.symm, (this.1 k.symm).2.symm⟩⟩
+end B
+#dump "m14.jsonl" B.fst_join B.snd_join B.amalg_iff_join B.image_eq_join_iff B.h1 B.h2 B.h3 B.h4 B.amalg_iff_closed B.idents_iff_E_eq
+#closure "Hit" CascadeMemory.Observation.PointDetermination.Hitting
+#closure "Hit+C8" CascadeMemory.Observation.PointDetermination.Hitting CascadeMemory.Assembly.FieldLocality.LocalAmalgamation CascadeMemory.Observation.FibreConstancy.Resolution
+#print axioms Cascade.Agreement.Rejoining.Reconstruction.recon_eq_iff
+#print axioms Cascade.Assembly.Reconstruction.R_sides
+#print axioms Cascade.Assembly.Reconstruction.amalg_iff_closed
+#print axioms Cascade.Assembly.Reconstruction.idents_iff_E_eq
+#print axioms Cascade.Assembly.irect_iff
+set_option pp.universes true
+#check @Cascade.Correspondence.Transfer.FamilyTransfer.readable_iff_cofiber_constant
+#check @Cascade.Observation.resolves_iff_factor
+#check @Cascade.Language.Identifications.CoherentAssignment.Walk.transport_pattern
+#check @Cascade.Observation.PointDetermination.Hitting.col_eq_predicted_iff_resolves
+~~~~~
