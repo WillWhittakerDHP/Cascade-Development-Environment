@@ -31,7 +31,10 @@ MIGRATIONS = 'server/src/db/migrations'
 LOCK = Path('/run/cascade-deploy.lock')
 # The installer runs as root. Changing it requires a separate Cascade review.
 # An upgrade needs the first of these. Going back runs the earlier release's own, which must be one of them.
-INSTALLERS = ('7e81580c5bc903fe9c9f1bc1d7101ee2ccbd228ab1ada45b8a7e989f84df10c6',
+# The hosted development installer checks /demo is gone, seeds masked records
+# on the isolated upgrade copy and checks authenticated reads before cutover.
+INSTALLERS = ('1ee70db681ed28871f1508b63fc1cea857319d6fe8ab05da623a61b9b1446245',
+              '7e81580c5bc903fe9c9f1bc1d7101ee2ccbd228ab1ada45b8a7e989f84df10c6',
               'b6b7699d0d4a2268d27b664a151dea2eb892e85d8ea9545ae9734190aa0097a0')
 SHA = re.compile('[0-9a-f]{40}')
 PATHS = ['client', 'server', 'shared', 'package.json', 'package-lock.json',
