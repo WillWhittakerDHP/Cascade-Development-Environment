@@ -39163,3 +39163,17 @@ The last row is the condition `one_max_iff` in the supplement: outright assertio
 - LR18 lists independent convergence on blockers. This investigation reached the same family without the word, through `irredundant_generators_iff`. All threads read one corpus, so this is agreement about where to look, not independent confirmation.
 - The composition study’s and the replication study’s own texts are now also published by their own threads. Where this contribution repeats or digests them, theirs is the authority.
 - LR19 corrects a count about results filed high. Nothing here depended on it.
+
+
+---
+
+# Correction to the closing note on wholes and blockers
+
+**Added 26 December 2026,** same conversation. The note above says of the triangle and three contradictory reports that “each is the other’s blocker”. **That is false.** The table beside it is right.
+
+- *Triangle.* The one minimal obstruction is {a, b, c}. Its blocker’s minimal members are {a}, {b} and {c}.
+- *Three contradictory reports.* The minimal obstructions are the three pairs. The blocker’s minimal members are the same three pairs, so this family is its own blocker.
+
+They cost three wholes each because both blockers have three minimal members. No duality joins the two cases.
+
+*Finite.* The boxed sentence was also checked by enumeration for every inquiry on at most three situations: 1, 2, 5 and 19 nonempty downward-closed families for n = 0 to 3, with no exception. It is still not stated in Lean.
