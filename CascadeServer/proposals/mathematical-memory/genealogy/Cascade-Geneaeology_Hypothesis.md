@@ -32351,3 +32351,3307 @@ Perhaps Organization is best placed in the genealogy as the subject that asks wh
 ## CM8 · What the maintained corpus took up afterwards
 
 Main’s commit `5033ee0`, “Mathematics the corpus lacked: damage under demands, routable demands, changing organizations, joint sets and others” (25 December, under CE-40), adds among much else `Dynamics/Breaking/{Damage,Histories,BlindSharing,EqualSharing}`, `Matching/RoutableDemands`, organizations in several states under `Organization/Supplier`, and `State/Present/JointSets`. That is the composition study’s mathematics, not this one’s. Searches of the current tree find **none** of this investigation’s named results: no `fut_spare`, no `past_reach_sufficient_iff`, no `unoccupied`, and `graph_of_resolves` still carries its hand-built decoder. So everything labelled *Lean* in CM1 to CM7 remains disposable, at `cf2728b3`, and would need checking against today’s neighbours, `Dynamics/Breaking/Histories` above all, before anyone calls it missing.
+
+
+---
+
+# Verbatim record of the composition investigations of 24 and 25 December 2026 · the genealogy hypothesis
+
+Source: one conversation between Will and Claude containing two studies: *mechanical discovery of composition* (corpus pinned at `2867dcac`, before B075) and *discovering, establishing and composing bodies of mathematics* (corpus edition `f0d00339`, Lean source `cf2728b3`). Appended 26 December 2026. Text is copied, not summarised. Workspace keys and session identifiers are removed. Paths beginning `w/`, `w2/` or `/home/claude/` name the investigators' disposable folders.
+
+## W1 · What was asked, in Will’s words
+
+### Will’s commission for the second study
+
+*Verbatim. 25 December 2026, 03:52 EST. It contains proposals, objections and reported ChatGPT findings, not established results.*
+
+~~~~text
+Thank you. This was a valuable investigation, and I accept much of its experimental assessment. In particular, I am persuaded that indiscriminate theorem-premise matching is not a promising primary mechanism for mathematical discovery.
+
+However, I do not accept the broader recommendation against developing machinery for discovering mathematical composition. I believe we have again investigated a narrower question than the one I am asking.
+
+I have had ChatGPT undertake additional independent investigations, including investigations of our actual corpus, our existing structural machinery, the possibility of discovering mathematical interfaces, and the periodicity of developmental dependencies. I want us to bring these findings together before deciding what to build.
+
+No implementation yet. This is a continuation of the investigation.
+
+1. The governing mathematical ambition
+
+I want to reiterate the original diagram:
+
+flowchart TD
+    I[Inquiry] --> IO[Inquiry over Organization]
+    O[Organization] --> IO
+    IO --> IOS[Inquiry over Organizational States]
+    S[State] --> IOS
+    IOS --> IOSS[Inquiry over Organizational States under Stress]
+    T[Stress] --> IOSS
+    IOSS --> D[Further mathematical developments]
+
+This is not a diagram of theorem application, a research workflow, a proposed directory structure, or a sequence of increasingly specialized examples.
+
+Each node represents a coherent mathematical development that is itself available for further mathematical composition.
+
+Inquiry and Organization remain available independently. Their composition produces another body of mathematics. That body of mathematics can subsequently be composed with State, and the resulting development can subsequently be composed with Stress.
+
+Other compositions and other orders of composition should also be possible wherever the mathematics permits them.
+
+I am thinking about mathematical coherence and progression in something like the sense in which we encounter them in the books of Euclid. The later mathematics should be able to avail itself of the earlier mathematics as a coherent development. We should not have to repeatedly reconstruct its substance in slightly different terms.
+
+We have spent an enormous amount of time developing Cascade’s mathematical corpus and the machinery for mechanically understanding it. I want us to investigate whether that machinery can now help us discover, understand, develop, and verify this kind of mathematical architecture.
+
+Do not reduce this ambition to something more readily satisfied by our present tools.
+
+Equally, do not presume that every proposed composition succeeds. We need to discover what makes compositions possible, what obstructs them, what additional mathematics is necessary, and whether our existing mathematics needs to be reconsidered.
+
+2. What I accept from your investigation
+
+Your experiments provide persuasive evidence against making an exhaustive conclusion-to-premise matcher our primary instrument.
+
+In particular:
+
+* The enormous number of type-correct but mathematically uninteresting composites.
+* The predominance of data-argument matches.
+* The poor recovery of existing meaningful proof steps.
+* The proliferation of candidates under iteration.
+* The difficulty of distinguishing substantive mathematics from vacuous or trivial consequences.
+* The inability of the matcher to propose the concept that enabled B075’s realization theorem.
+
+I also accept your distinction between what Lean establishes and what mathematical significance must still be investigated.
+
+We should preserve these negative results.
+
+But they establish something important about matching individual theorems within an existing vocabulary. They do not yet establish what can be accomplished by mechanically investigating relationships between mathematical developments, or by helping discover the vocabulary through which those developments become composable.
+
+Your observation that the decisive step in B075 was the introduction of Organizational and the representation theorem exists_org_agree is particularly important.
+
+That is not evidence against the ambition. It is evidence about where the machinery needs to look.
+
+I am especially interested in your finding that the independently developed 619-line VisitedRecords construction could be replaced with a 66-line corollary of the shared realization mathematics.
+
+I recognize that the shared mathematics occupies 1,099 lines and that this single application does not establish a net reduction in corpus size. Nevertheless, this is exactly the kind of phenomenon I want to investigate: a mathematical development becoming available as a constituent of another development and eliminating the need to reconstruct the underlying mathematics.
+
+We should ask whether our machinery could have discovered that relationship, not just whether it could have found the theorem application after the relationship was established.
+
+3. Discovering interfaces between mathematical developments
+
+ChatGPT’s independent investigators identified existing mathematics that suggests a different approach.
+
+Consider the Organization supplier development, including:
+
+* Org.decider
+* Org.decider_decides
+* compile_eq
+* runPolar_eq
+* runPolarW_eq
+* run_eq
+* semanticAnswer_tabulate
+
+Alongside the generic supplied inquiry mathematics, including supplied_sound and supplied_complete, this appears to constitute something more substantial than a series of theorem matches.
+
+Organization furnishes an interpretation of objects and operations required by Inquiry, and a family of Inquiry results becomes available for organizations.
+
+The mathematical interface is the important object of investigation here.
+
+Can our machinery discover that a development contains a construction that makes a substantial family of results from another development available?
+
+Can it discover that numerous declarations are instances, transports, or consequences of a common interpretation?
+
+Can it recognize when an additional law would make an entire further family of results available?
+
+Can it discover that several independently developed constructions are actually manifestations of one underlying construction?
+
+I want us to investigate a possible family-level analysis, using our existing machinery for:
+
+* Typed structural matching.
+* Dependent binders and substitutions.
+* Statement and proof references.
+* Unfolded comparison and equivalence.
+* Constructors, projections, structure fields, and their associated laws.
+* Theorem pattern searches and Loogle.
+* Dependency tracing.
+* Compiled corpus facts.
+* Construction grouping and structural views.
+
+Instead of ranking pairs of matching theorems, consider discovering a common typed interpretation that makes a family of mathematical declarations applicable together.
+
+A candidate might take the form of a map, a construction of a structure, a correspondence between predicates or operations, or a preservation or reflection law.
+
+The machinery could then expose the mathematical obligations required to establish that interpretation.
+
+The eventual objective is not just to find an interface. It is to discover what mathematics becomes available through it, what further mathematics it produces, and whether that new development remains available for additional composition.
+
+Please investigate this as a distinct proposal rather than as an embellishment of the matcher.
+
+4. An actual prospective composition experiment
+
+One of ChatGPT’s investigators proposed an experiment using existing mathematics of presentations, inquiries, and coherent states.
+
+In Reference/Presentations/PartsAndWires.lean, a presentation map supplies a case map, and IQ.along transports questions along it. IQ.eval_along establishes the corresponding evaluation law.
+
+In State/Present/DerivedStateLifts.lean, the results jointCoh_image_iff and jointCoh_maximal_lift operate on coherent records under appropriate compatibility conditions.
+
+The proposed experiment is to construct records from questions and sets of possible statuses:
+
+* A record is a question together with a set of statuses.
+* Its semantics is membership of the evaluated status in that set.
+* Negation is given by complementation.
+* Record transport is furnished by IQ.along.
+
+The conjectured bridge would make the existing coherent-state mathematics available to these transported inquiry records, including the lifting of maximal coherent states.
+
+The existing mathematics of RecordProfiles.lean might then support a further investigation of when those lifts are unique, what information is lost, and what additional records recover it.
+
+This is a prospective construction identified by structural investigation; ChatGPT’s investigator did not compile it as a completed Lean development. Please treat it accordingly.
+
+I want an independent investigator to determine whether it works, whether it constitutes a genuine composition, and whether it suggests machinery for finding comparable constructions elsewhere.
+
+In particular, test whether Organization contributes anything mathematically distinctive to this construction, or whether the entire result is already generic presentation and State mathematics. Either finding would be valuable.
+
+A related candidate concerns the preservation of organization-indexed answers rather than merely their marginal sets of possible answers. Two families can have identical marginal sets while differing in their organization-conditioned possibilities. State’s existing fibre mathematics, including freeBeyond_iff_fibre, may expose that distinction.
+
+These experiments should not become the exclusive subject of the investigation. They are concrete opportunities to test the larger hypothesis.
+
+5. Compatibility, transfer, and productive composition
+
+We need to distinguish several phenomena that are easy to conflate:
+
+1. Two developments can coexist without contradiction.
+2. Objects from one development admit an interpretation in another.
+3. An interpretation makes a substantial family of existing results available.
+4. The interaction generates new mathematical phenomena, laws, obstructions, or constructions.
+5. The resulting mathematics constitutes a reusable development that can support further composition.
+
+All five may be valuable, but they are not equivalent.
+
+For example, we can extend organizations with an arbitrary Bool coordinate and pull every inquiry back along the first projection. The resulting mathematics may type-check perfectly while every inquiry ignores the additional coordinate.
+
+That is a useful negative control. Merely importing State, adding a parameter called a state, or mentioning a state type does not establish a productive Inquiry–Organization–State composition.
+
+On the other hand, I do not want us to insist that every theorem in a composite development must depend indispensably on both constituent developments. Generic transfer, specialization, and shared structural consequences are legitimate mathematics.
+
+We need richer ways of evaluating a development than counting imports, theorem references, or declarations.
+
+Consider:
+
+* Whether the added structure can actually affect the resulting mathematics.
+* Whether separating examples establish genuinely different behavior.
+* Whether weakening one constituent produces a mathematically meaningful change.
+* Whether whole families of laws are transferred.
+* Whether the composition exposes a new mathematical question.
+* Whether a further development can consume the result without reconstructing it.
+
+A failed attempt to prove something without a hypothesis does not establish that the hypothesis is necessary. Use positive demonstrations of generality, successful alternative constructions, and countermodels where appropriate.
+
+6. Periodicity in mathematical dependencies
+
+This is a particularly important additional thought.
+
+Suppose we develop the mathematics of Inquiry, then the mathematics of Organization, and then return to the apparent mathematics of Inquiry with results that depend on Organization.
+
+I want us to ask whether that return really belongs to Inquiry as such.
+
+There seem to be several possibilities:
+
+* We have discovered something genuinely general about Inquiry while studying organizations.
+* We have discovered something about organizations by applying Inquiry.
+* We have developed mathematics that belongs to their composition.
+* We have discovered a common underlying mathematical structure that both developments should employ.
+* We have discovered a genuine obstacle to the proposed independence of the developments.
+
+If all of the mathematics about Inquiry as such can be established independently of Organization, then an apparent return dependency from Organization to Inquiry might indicate either an opportunity for generalization or an unrecognized composite development.
+
+The phenomenon I am calling periodicity is an alternating pattern along an actual mathematical dependency chain.
+
+For example:
+
+Inquiry → Organization → Inquiry → Organization
+
+Here the arrows run from mathematical prerequisite to mathematical consumer.
+
+There need not be a circular proof. The declaration-level dependencies can be acyclic while their projection onto mathematical developments exhibits cycles or repeated alternation.
+
+I want to know whether these alternating patterns can be mechanically detected and used to investigate the coherence and composition of our mathematics.
+
+Findings from ChatGPT’s periodicity investigations
+
+Two independent investigators examined the actual corpus and challenged one another’s interpretations.
+
+They used the pinned pre-B075 revision 2867dcac. Their source was the compiled corpus index, covering 2,290 compiled files and approximately 41,682 population records. They conducted targeted dependency investigations, not an exhaustive corpus-wide graph analysis.
+
+They identified the following actual connected dependency path:
+
+Organization.Incidence.exImg → Inquiry.ChangeVersusRevision.update → Organization.Views.profile_update
+
+However, exImg is generic relational existential-image mathematics. It has 124 direct research consumers across twelve developmental areas. Furthermore, profile_update does not appear to require the substantive native structure of Organization.
+
+This example may therefore reveal shared mathematical foundations or misplaced mathematical generality rather than a substantive cycle between Inquiry and Organization.
+
+They also identified:
+
+Inquiry.Revision.Justification.Derives → Histories.Edits.In → Histories.Edits.fam → Histories.Edits.Warranted → Histories.Edits.Q2 → Inquiry.Acceptance.reliance_after_revocation
+
+This appears to be a stronger candidate for an existing composite mathematical development: Inquiry’s mathematics of justification interpreted within Histories and subsequently used in mathematics about reliance following revocation.
+
+A targeted examination found nine two-edge Inquiry–Histories–Inquiry paths with eight distinct terminal declarations. Most arose through the same shared interpretation, so they should not be counted as eight independent mathematical advances.
+
+The investigators did not establish sustained repeated periodicity beyond these returns.
+
+They also found examples where namespace labels alternate within a single mathematical file, making clear that namespace alternation alone is not sufficient evidence of a developmental problem.
+
+Finally, they found apparently opposite area-level dependency arrows that do not necessarily join into an actual connected declaration-level path.
+
+These are precisely the kinds of distinctions I want our machinery to expose.
+
+Proposed structural investigation
+
+Please investigate whether our existing compiled facts and structural machinery can provide:
+
+* The actual declaration-level dependency graph.
+* Distinctions between references in types, statements, definitions, and proofs.
+* Transitive statement dependencies, including dependencies hidden behind abstractions.
+* Projections onto mathematical developments at multiple levels of granularity.
+* Strongly connected components of those projected graphs.
+* Actual connected paths exhibiting developmental returns.
+* The number of developmental boundary crossings, independently of path length.
+* Repeated periods and patterns involving three or more developments.
+* Families of paths that arise through one common interface.
+* The ability to trace an apparent developmental dependency back to the precise Lean declarations responsible for it.
+
+Investigate the effects of unfolding aliases, recognizing equivalent constructions, and using different mathematically justified groupings.
+
+Do not assume that the current filesystem or namespace organization correctly identifies the subject matter of every declaration.
+
+Nor should the objective be to eliminate every cycle in a projected graph. A graph can be made acyclic by grouping everything together, and that would accomplish nothing.
+
+The objective is mathematical understanding.
+
+In particular, could we use these patterns to discover existing mathematics that already constitutes Inquiry over Organization, Inquiry over Histories, Inquiry over Organizational States, or some other composition that we have not yet recognized as a development in its own right?
+
+Could we discover shared foundational mathematics that we have unknowingly developed within one subject but repeatedly employed elsewhere?
+
+Could an apparent return dependency reveal a missing abstraction or an incomplete representation theorem?
+
+I want periodicity investigated both as an instrument for evaluating mathematical coherence and as an instrument for discovering new mathematics.
+
+7. Generalize the uncharacterised-images investigation
+
+I find your initial experiment with uncharacterised images very promising.
+
+The fact that the heuristic ranked Org.atoms third among 158 maps is interesting, particularly given what B075 subsequently accomplished.
+
+I recognize that this was a retrospective experiment, that you revised the criterion after seeing B075, and that its coverage was incomplete. We need prospective evidence.
+
+I support the top-twelve pilot you proposed, but I want us to consider it as one member of a larger family of structural discovery mechanisms.
+
+For important constructions, can the machinery identify mathematical questions concerning:
+
+* Their images and realizability conditions.
+* Their fibres and what those fibres distinguish.
+* Their kernels and information loss.
+* Their injectivity, inverse constructions, or reconstruction conditions.
+* Their preservation and reflection of mathematical structure.
+* Their compatibility with existing operations.
+* Their factorizations through other constructions.
+* Their induced equivalences or quotients.
+* The existence and uniqueness of lifts.
+* The laws necessary to construct objects in another mathematical development.
+
+These should not be generated indiscriminately for every function in the corpus. Look for structural evidence that the question might matter: recurrence across developments, independently reconstructed mathematics, substantial families of associated theorems, incomplete interpretations, or repeated dependencies passing through the same construction.
+
+Use the experiments to determine which of these leads actually merit further attention.
+
+In particular, consider the connection between uncharacterised images and developmental periodicity. A heavily used construction whose image is not understood may be exactly the interface through which otherwise coherent developments are repeatedly reaching into one another.
+
+8. Proposals for new tools and new uses of existing tools
+
+I want a genuine investigation of possible tools, not an immediate implementation plan.
+
+ChatGPT’s investigations suggest the following candidates.
+
+Candidate	Mathematical purpose
+Development dependency analysis	Expose coherent bodies of mathematics, their prerequisites, and alternating dependencies.
+Mathematical interface discovery	Identify typed constructions and interpretations that make families of results available across developments.
+Construction characterization leads	Identify potentially important unanswered questions about maps, fibres, realizability, preservation, and reconstruction.
+Common interpretation and abstraction discovery	Identify independently developed mathematics that may admit a common construction or representation theorem.
+Residual-law analysis	Identify the mathematical obligations whose establishment would unlock a further family of results.
+Composition exploration	Identify what further developments a newly established composite might be capable of consuming.
+Dependency generalization and mathematical relocation analysis	Investigate whether a result is genuinely general, specific to an application, shared foundational mathematics, or mathematics of a composition.
+Comparative composition analysis	Investigate whether different orders or routes of composition yield equivalent mathematics, different mathematics, or an obstruction.
+
+Some of these may be different views of one underlying mathematical mechanism.
+
+Some may be accomplished entirely with improved combinations of existing tools.
+
+Some may justify new search modes, new kinds of structural leads, or genuinely new tools.
+
+Please investigate those possibilities without prejudging the answer.
+
+We already possess considerable machinery in our compiled corpus facts, structure.py, consolidation and comparison infrastructure, structural views, sweeps, trace_dependencies, search_theorems, compare_unfolded, Loogle, and Lean-based experiments.
+
+I want us to find out how those instruments can be used together more intelligently.
+
+Prefer bounded, scoped, demand-driven structural analysis over combinatorial enumeration. Prefer deriving information from Lean over introducing authored metadata. Preserve progressive disclosure. Do not create parallel stores or registries for mathematical relationships we can establish mechanically.
+
+But do not reject a potentially important new instrument merely because we have established that a different instrument would be unhelpful.
+
+9. Better experiments for mechanical discovery
+
+Your observation that a fair benchmark might hide auxiliary definitions and ask an investigator to recover them is excellent.
+
+I want to extend that idea.
+
+Investigate whether we can test our ability to recover mathematical interfaces, constructions, and developments, not just known lemma feeds.
+
+Consider blinded experiments in which:
+
+1. An established bridge definition and its associated representation or transport theorems are withheld, including material that would inadvertently reveal them.
+2. The constituent mathematical developments remain available.
+3. Investigators attempt to discover a relationship between those developments.
+4. Different instruments expose different kinds of structural evidence.
+5. We evaluate whether the investigator reconstructs something mathematically equivalent, discovers a better construction, or encounters a genuine obstruction.
+
+Use known positive examples, negative controls, and genuinely prospective investigations.
+
+Do not tune every mechanism to recover Org.atoms or B075’s Organizational definition. Recovering something we designed the mechanism to recover would be a weak result.
+
+I am also interested in an evaluation that goes beyond recovering an existing interface:
+
+* One investigator establishes a composite mathematical development.
+* A fresh investigator receives that development as established Lean mathematics, together with another constituent development.
+* The fresh investigator attempts to produce further mathematics using the composite as a constituent.
+
+The investigator should not be required to reconstruct the first investigator’s reasoning or independently redevelop its mathematical substance.
+
+That is the decisive successive-composition experiment.
+
+It would directly investigate the diagram rather than using theorem retrieval as a proxy for it.
+
+10. Independent investigation and cross-examination
+
+Please commission complementary independent investigations covering the following, using the lowest responsible model and reasonable experimental budgets.
+
+A. Developmental structure and periodicity
+
+Reproduce and challenge ChatGPT’s findings. Determine whether our existing structural machinery can efficiently investigate actual alternating dependency paths across the corpus. Explore how to distinguish substantive mathematical relationships from artifacts of grouping, terminology, generic utilities, and proof scaffolding.
+
+B. Mathematical interface discovery
+
+Investigate whether typed structural patterns, construction families, associated laws, and common interpretations can expose relationships between entire mathematical developments. Use existing successful bridges and prospective candidates.
+
+C. Representation, abstraction, and construction discovery
+
+Extend the uncharacterised-images pilot. Investigate the prospects for mechanically exposing missing characterization theorems, interpretations, shared constructions, and residual mathematical laws.
+
+D. Successive mathematical composition
+
+Undertake concrete mathematical experiments with the established Inquiry, Organization, State, and Stress developments. Include the proposed question-record construction where appropriate. Determine what mathematics genuinely becomes available and what can be composed further.
+
+E. Critical opposition and instrument design
+
+Challenge the mathematical significance of the preceding experiments. Examine alternative explanations, vacuity, incidental dependencies, existing generality, and misleading measures of success. Examine what can be accomplished with current tools, what would require modest extensions, and what might justify genuinely new machinery.
+
+Have the investigators challenge one another’s conclusions.
+
+I particularly want the structural investigators to work with the mathematical investigators so that promising mechanical signals are tested against actual mathematical developments, and mathematically successful constructions are examined for mechanically discoverable precursors.
+
+Do not allow the critical investigator to replace the governing mathematical question with a smaller question that is easier to answer. Criticism should put the ambition to the test, not substitute for it.
+
+11. Deliverables and constraints
+
+Return a consolidated assessment that distinguishes:
+
+* What our present machinery can already discover.
+* Useful new ways of combining our present instruments.
+* Which proposed mechanical signals have actual supporting evidence.
+* Which remain speculative.
+* Concrete mathematical compositions and obstructions.
+* What the periodicity investigation establishes and what it does not establish.
+* What changes to our mathematical organization might eventually be warranted.
+* Which new tools or extensions merit further experimental investigation.
+* Which proposals should be abandoned and why.
+* The smallest worthwhile subsequent experiments.
+
+Preserve evidence, exact Lean references, pinned corpus revisions, failed experiments, and qualifications.
+
+Be aware of the limitations of the original matcher investigation: partial compilation, heuristic proof-term extraction, incomplete Mathlib retrieval, retrospective construction of the image heuristic, and limited independent judgments of mathematical fruitfulness. We should not promote preliminary results into a general conclusion.
+
+Use disposable, read-only investigations and experiments. Do not change the production tools, publish mathematics, reorganize the corpus, introduce new authored records, interfere with existing commissions, or implement any of the proposed tools. No GitHub Actions.
+
+12. The objective must remain intact
+
+I want to be very clear about why this matters.
+
+The project is not merely to accumulate formal mathematical results. It is to develop mathematics that is coherent, progressively available, and capable of substantial further development through composition.
+
+I have been pursuing this ambition for a very long time.
+
+The possibility that our compiled mathematical corpus and our structural machinery are finally becoming capable of exposing this architecture is enormously important to me.
+
+I do not expect a machine to decide mathematical significance without mathematical investigation. I do expect us to investigate how much of the work of discovering promising relationships, identifying missing mathematics, testing interpretations, revealing hidden dependencies, and making established developments available for further composition can be made mechanical.
+
+Your investigation into matching is a useful step toward understanding that problem. It is not a resolution of the problem.
+
+Let us preserve everything valuable we have learned from it, but return our attention to the full mathematical ambition.
+
+Can we discover, establish, and subsequently compose coherent bodies of mathematics—and can the machinery we have developed help us do so systematically?
+
+That is the question I want answered.
+~~~~
+
+### The brief of commission B075, the investigation both studies looked back on
+
+*Verbatim from the Laboratory’s record. Base revision d5e0bc5c51937a254a700db50cb90aa27c42a3db.*
+
+~~~~markdown
+# B075 · Can we compose mathematical developments and use the resulting mathematics again?
+
+Work on the composition of mathematical developments. It concerns Inquiry, Organization and State, including Organization.Supplier, Organization.Lift, Inquiry.ChangeVersusRevision.Change, Organization.Views.GroundsOnOrganization, Organization.Lift.Passage and State.Present.FreeBeyondOrganization.
+
+Suppose we develop the mathematics of inquiry and the mathematics of organization. What do we get when we put the questions, distinctions and results of Inquiry to work on the objects and relationships of Organization? Can we take the resulting mathematics of inquiries about organizations and use it in turn with the mathematics of State? What could we then ask and answer about organizations in different states under stress? How far can we go on in this way?
+
+The subject of the question is the mathematics we have developed. What does each development contribute that the others do not already supply? What, exactly, is available to the next development? Can someone take up the result of the first combination and use it to establish a further result without having to reconstruct the original argument? Would we get as far, or further, by approaching the same question directly?
+
+## Four independent investigations
+
+Give each investigation a fresh context. Obtain independent first judgments before exchanging conclusions. Give the third investigator only the neutral question and scope specified below, without this brief, the proposed progression or the other investigators’ findings.
+
+1. **Inquiry about organizations.** What mathematics about questioning an organization follows from the existing developments of Inquiry and Organization together? What depends on the organization being an organization? What would still hold for an arbitrary set of possibilities? Is there a construction with consequences across a family of organizations or questions that another development could use?
+
+2. **Using a composite again.** Independently work back from a question about an organization in different states. What would the mathematics of inquiries about organizations have to supply for the established mathematics of State to take us further? What changes when the organization is subjected to stress? What would distinguish a change of state, a change of organization and a change in what we know? Establish how far the existing mathematics reaches and where a further concept or law would be needed.
+
+3. **Independent reconstruction.** Give a fresh investigator the maintained mathematics of Inquiry, Organization and State on equal terms and access to the rest of the corpus. Ask only “What mathematically substantive questions arise from these developments taken together? Choose a promising one. What can you establish, and what further question can you answer using what you have established?” Leave the order, grouping and choice of questions entirely open.
+
+4. **Critical opposition.** Where would the claim that we have composed developments be misleading? Seek the strongest competing account of the same mathematics. Could one contribution be removed, replaced by a weaker assumption or recovered more naturally elsewhere? Conversely, could a short application or a change of representation already carry all the mathematical content needed? What example would decide between the accounts?
+
+## Cross-examination
+
+Have the investigators challenge one another’s actual constructions and conclusions. In particular, give the second investigator what the first actually produced and have them attempt the next step with it. Have the first answer any objection about what was missing. Compare the independent reconstruction with that chain on a common mathematical question. Let the critic challenge both, and have their authors test the critic’s alternatives. Reconsider the conclusions in light of the strongest surviving objections.
+
+For the strongest proposed chain, what precisely passes from the first combination to the second? Trace it through the Lean statements and proofs. If a different representation is needed, what justifies the passage and what does it lose? If a direct proof dispenses with the proposed intermediate mathematics, what else, if anything, does the intermediate result buy us? Where alternatives disagree, seek a distinguishing example or proof.
+
+A concrete application can decide the question if it reveals which mathematics does the work. The composition of physical components or the sequencing of tests alone leaves the question open. A precise obstruction to taking the next step is as useful as a successful construction. Do not presume a linear order, a single operation of composition, or the existence of a developed theory of stress.
+
+Work independently of B074, CE-40 and the compression investigation. Leave them uninterrupted. No changes to the commission sequence, edition machinery or corpus-wide organization are authorized.
+~~~~
+
+## W2 · The assessment of the second study
+
+### Discovering, establishing and composing bodies of mathematics
+
+*Verbatim, as delivered on 25 December 2026. It replaces the broader recommendation of the first assessment, which is kept in the Tools notebook. Corpus edition `f0d00339`, Lean source `cf2728b3`.*
+
+~~~~markdown
+# Discovering, establishing and composing bodies of mathematics
+
+Consolidated assessment, 25 December 2026. It continues the matcher investigation and replaces that report's broader recommendation. The matcher results stand; the conclusion I drew from them was too wide.
+
+**Revisions.** Corpus data: edition `f0d00339`, all 2,312 files and 34,808 declarations, nothing left out. Lean source: `cf2728b3`. ChatGPT's findings were made on `2867dcac`.
+
+## The answer today
+
+**Can coherent bodies of mathematics be established and then composed again? Yes, demonstrated on two chains.** Fresh investigators took a finished development they had not built, saw only its statements, and proved new theorems with it. In one chain, 14 theorems rest on B075's realization theorems two developments back, and none of their statements mentions it.
+
+**Can the machinery help systematically? For testing and extending a composition, yes. For discovering one, not yet.** The machinery could say what a composite really uses, and which proofs fail when a law is weakened. It could not propose the concept each step needed, and no ranking we tested beat its control.
+
+**Composition is not determined by its parts.** Two investigators composed the same constituents for the same question and built different, complementary theories. Their versions "under stress" then disagreed about what breaking means. The arrows in your diagram stand for mathematical choices.
+
+## The successive-composition experiment
+
+| Step | What the investigator had | What it produced |
+|---|---|---|
+| 1 | (published, B075) | `Supplier.Realization`, `Supplier.Readings`: inquiry about an undescribed organization |
+| 2, route S | Step 1 and State, with `Modes` and its dependents removed | `S/Dev.lean`, 1,354 lines |
+| 2, route K (control) | Same question, with step 1 removed as well | `K/Dev.lean`, 881 lines |
+| Stress | Built blind to organizations and inquiry | `Stress.lean`, 583 lines |
+| 3, route S | Statements of S and Stress | `T/Dev.lean`, 1,119 lines |
+| 3, route K | Statements of K and Stress | `U/Dev.lean`, 897 lines |
+
+**There was no Stress development to compose with.** The corpus has one sentence about it, in `Modes.lean`: "a definition and nothing more". One had to be built first.
+
+**Step 2, route S.** An organization in several states keeps some facts and may change others.
+- `accountable_iff_three`: if findings cannot come from one organization, three of them already show it.
+- `must_ask`: an open question can be settled only by asking it, or one identical to it.
+- `change_settled_iff`: you learn whether something changed only by learning both sides.
+
+**Step 2, route K.** Without step 1, the control took a different path. It treated a state as a placement of bearers, and the question became graph colouring (`organization_k_places_iff`, `no_bounded_refutation`). It proved substantial results, so the composite was not *necessary* for good mathematics. It determined *which* mathematics.
+
+**Step 3, route S.** Neither development could say "broken stays broken". Adding irreversible loss gave:
+- `five_suffice`, `five_needed`: refuting an account now takes up to five findings, and five are sometimes needed.
+- `decided_without_asking`: the step-2 law `must_ask` fails under loss.
+- `never_learned`: after a first demand not below *e*, no later finding can newly establish what *e* alone would break.
+
+**Step 3, route K.** What was missing was a definition of a part of an organization breaking. Adding it gave:
+- `lost_and_found_iff`: when one organization under rising demands explains all findings.
+- `history_tells`: single demands on intact specimens never reveal that load passes between parts; a history can.
+- `nested_beside_cut`: cutting reveals containment that ordinary readings cannot.
+
+### What the critic did to these results
+
+- **Much of the stress layer barely needs organizations.** `stressAccountable_iff`, `survives_iff` and `never_learned` hold for any shrinking collection of facts with enough unread ones. `lost_and_found_iff` is equivalent to a statement about anonymous places.
+- **`five_suffice` does need organizations**, through the law that a bearer lies in at most two components. It uses no Stress theorem.
+- **Vocabulary and small laws carried over more than headline theorems.** In T, 9 of 68 theorems need both constituents in one statement or step. In U, 7 of 38 do.
+- **S and the published `Modes` are different.** They agree when everything is kept and states are unordered (`kept_iff_flat_modes`). Each allows something the other refuses. The natural common generalization is S's kept facts plus an order on states.
+- **State contributed little.** Two theorems in S and two in K rest on any State theorem. In the published corpus, no theorem's statement rests on native types of both State and Inquiry, or of both State and the `Organization` area. State does use both through definitions, so this is a sign of thin contact, not proof of none.
+
+## The question-record construction
+
+It works, and it is transfer. `IQ.eval_along` supplies the law that `jointCoh_image_iff` and `jointCoh_maximal_lift` need, and the family follows.
+
+- **Organization is not distinctive in the transport.** It contributes only which cases are possible. That matters: some records are coherent over arbitrary suppliers and over no organization (`coherence_differs`).
+- **`freeBeyond_iff_fibre` does not express the conditioned-answer distinction.** The joint image of organization and answer does (`conditioned_eq_iff_joint`, `freeOf_misses`).
+- **It is a reusable pattern.** Of four other laws of the same shape, two transferred everything and two transferred part.
+- **The ignored-Bool control satisfies every transported theorem.** Successful transfer is not evidence of productive composition.
+
+## Periodicity
+
+A *return* is a declaration that depends on its own area through another area.
+
+| ChatGPT's finding | Result on the whole corpus |
+|---|---|
+| `exImg → update → profile_update` | Confirmed. `profile_update` needs no Inquiry or Organization vocabulary |
+| `Derives → … → reliance_after_revocation` | The path exists, but the theorem uses empty justifications and needs none of that mathematics |
+| Nine Inquiry–Histories–Inquiry paths, eight endpoints | Eight endpoints confirmed; 20 paths on statement and definition edges |
+| No sustained alternation | Not so on raw areas: two pairs alternate A→B→A→B. It vanishes when only an area's own types count |
+
+**Established.** Returns are cheap to find exhaustively, in a minute or two. There are 331 on statement and definition edges, in 75 families, and 15 families cover 220.
+
+**Not established.** The count means nothing by itself: rewiring the graph at random within the same area-to-area arrows gives 313. Do not use it as a coherence score.
+
+**Useful as a place to read.** Of 20 sampled returns, 7 were actionable, 7 were weak placement notes and 6 were artifacts. There was no control sample. Following the leads produced:
+- **Settling is a general reachability game** (`winnable_succ_iff`); 94 declarations rest on its one-step law.
+- **`Support.fam`, `Withdrawal.Warrants` and join dependency share one interface**, with new results transferred both ways (`essential_window_iff`, `local_warrants`).
+- **Presentations can be compared by what is certain or possible** (`certain_contained_iff`, `possible_contained_iff`), through Form's reading in Language.
+- **"Inquiry over Histories" is thin.** Real justifications gave small results, such as `delegated_reliance`.
+
+Uncharacterised constructions were *not* found to be where developments reach back into one another.
+
+## Interfaces and characterisations
+
+**Proved correspondences with unused families.** The corpus has 286 theorems of the form "P of x iff Q of f(x)". Often Q's theorems have never been applied through f. Report sufficiency at every depth budget came from this work (`reportFamilies_eq_blocker`, `reports_card_le`).
+
+**Blind test.** An evaluator scored 16 leads from 0 to 3 without knowing their source.
+
+| Source | Leads | Mean worth | Scored 2 or more |
+|---|---|---|---|
+| Ranked by family size | 8 | 1.50 | 4 |
+| Random proved correspondences | 4 | 1.75 | 2 |
+| Popular types, no proved link | 4 | 1.00 | 0 |
+
+The ranking added nothing. Starting from a proved correspondence may help, but the difference in worth is not significant (P = 0.115).
+
+**Withheld bridges.** With 86 bridges hidden, no signal fixed in advance clearly beat a simple popularity count. On the genuinely new pairs, nothing did. The detectors would also have missed the question-record bridge.
+
+**Uncharacterised images.** The success rule, fixed beforehand, was 2 of 12. The result was three solid characterisations and one weak one:
+- `top_image`: exactly which completions are the top of a presentation.
+- `toSource_surjective`: every finite Harel higraph is presented.
+- `run_image`: which states a history can reach.
+
+This supports the lead, with limits. The investigator had seen the earlier pilot, proved the second uses itself, and had no control maps. The wider construction-by-question grid never beat the base rate when tested against history.
+
+## The instrument that earned its place
+
+**Weaken and replay.** Take a finished development, weaken one law, recompile, and list the proofs that break. On S, making "kept" one-directional broke 7 of 55 theorems in about eight seconds. Two of them, `glue` and `Account.carried`, are exactly what the step-3 investigator had rebuilt by hand. A third, `twins`, underlies `must_ask`, which that investigator had shown fails under loss.
+
+This speaks directly to your question: *what must be reconsidered for the next composition?* I reproduced the run. The critic chose the weakening already knowing the outcome, so it still needs a prospective trial.
+
+**Its companion, a residual-law probe,** turns a constituent's constants into variables, rechecks the later proofs, and lists the laws each one still needs. The ignored-Bool control scored 0 of 5; T scored 9 of 68. The list is worth reading. The count can be fooled.
+
+## Your proposed tools
+
+| Candidate | Verdict |
+|---|---|
+| Development dependency analysis | Existing data suffices. Use as a reading aid; abandon counts as a score |
+| Interface discovery | Modest extension: list proved correspondences with unused families, unranked |
+| Construction characterisation | Modest extension of the leads, after a trial with control maps |
+| Common abstraction discovery | Existing comparison tools help check; finding the concept stays human |
+| **Residual-law analysis** | **Worth building: the probe plus weaken and replay** |
+| Composition exploration | Abandon as enumeration. Use fresh-investigator trials |
+| Generalization and relocation | The same probe: an empty list means the result is more general than its home |
+| Comparing composition routes | No tool. Ask for one relating theorem or one separating example |
+
+**Also abandon:** premise matching as a primary instrument, ranking by family size, and the empty-cell grid.
+
+## What might eventually change in the corpus
+
+None of this is urgent, and nothing was changed.
+- Settling's game mathematics and `Histories.JointReturns.sync` do not depend on where they live.
+- The `Input`, `InputA` and `Supplied` readers are one construction. 8 of 21 same-named theorems follow directly from the general version.
+- Developments compose better when they export step lemmas, named witnesses and laws with a direction between states. T and U both asked for this.
+
+## Smallest worthwhile next experiments
+
+1. **Weaken and replay, prospectively.** Weaken each law of three finished developments. Give the breakage lists to half of a set of fresh investigators asked to extend them. *Drop it if the lists do not reduce rebuilding.*
+2. **Repair, then recompose.** Build the common generalization of S and `Modes`, then have a fresh investigator repeat step 3 from it. *This tests whether improving a constituent makes the next composition easier.*
+3. **A State that matters.** Ask for one theorem whose statement needs both State and Inquiry about organizations, or an explanation of why none is natural. *State is the weakest link in the diagram as the corpus stands.*
+
+## Limits
+
+- Two chains, one investigator per step. All were Claude models: Sonnet, with Opus for the critic.
+- No arm attempted step 3 without a step-2 composite, so I cannot say how much work the composite saved.
+- Blinding was imperfect. A setup script in the workspaces named the withheld files, and a header in `Readings` mentions one withheld theorem. The step-2 investigator reported both and did not open the files. The step-3 investigators had to copy the Stress source, so its proofs were visible to them.
+- Novelty means "not found in the corpus". Several results are classical, and the investigators say which.
+- Judgments of worth are single readings.
+
+I re-elaborated the main Lean files behind these results. There is no `sorry`. For S, K, T, U and Stress I checked every theorem: only the three standard axioms appear.
+~~~~
+
+## W3 · The investigators’ reports on the mathematics
+
+### Study 1 · Investigator C (Opus, medium): mathematical fruitfulness and adversarial examples
+
+*Verbatim final report, 2026-12-24. New Lean results are those the report says compiled; estimates, judgments and conjectures are marked as such inside the report. *
+
+**Bottom line.** Mechanical tests can refute a composite as routine, subsumed, inert, padded, circular or over-hypothesized. They can also establish that a hypothesis is needed. None establishes that a composite is productive. "Both sides are needed" is the most misleading criterion: contradictory, inert, conjoined and trivialized composites all pass some form of it.
+
+All the Lean compiled with no errors or `sorry`, using standard axioms only.
+
+## Compiled adversarial examples
+
+All are in `/home/claude/w/C/lean/Ex1.body.lean` (A–I) and `Ex2.body.lean` (J–L). They use real corpus definitions. A and H include proofs copied from corpus files whose oleans were not yet built.
+
+| Example | What Lean checked | What it refutes |
+|---|---|---|
+| **A.viaBoth / A.direct** | Chaining `amalg_iff_closed` (Assembly) with `amalg_iff_image_eq_join` (Observation) proves an iff. `A.direct` proves the same statement by unfolding, without resting on `Amalg`. It still uses two small Reconstruction lemmas. | "The proof cites both, so both are needed." |
+| **B.hull_settleable_iff** | Crosses Form, Agreement and Settling. It is an instance of `B.parametric`, which holds for an arbitrary predicate Φ. The proof survives replacing `Settleable` by a variable. | Crossing developments as evidence of content. |
+| **C.two_readings** | Concludes `2 ≤ n` from three natural hypotheses. Countermodels show each is indispensable, yet `C.hyps_contradictory` derives `False` from them. | "Every hypothesis is necessary" as a sign of quality. `aesop` and `grind` missed the contradiction; the right obstruction lemma found it. |
+| **D.calibrated_by_parts** | Re-derives `calibrated_settles` from `settleable_add` and `each_behaviour_settles`. The corpus proof rests on neither. | "Not needed, so worthless": I judge the decomposition explanatory (term size 218 against 380 nodes). |
+| **E.point_iff_uniform** | A converse of `settleable_pointSettleable` on a `Subsingleton` type. The corpus's own witness shows it fails without that hypothesis. | Hypothesis necessity can be gamed by trivial specialization. |
+| **F.padLet, padAnd, padCases** | An irrelevant theorem is cited three ways. Cut reduction removes the first two, not the third. | Citation counts, and also the padding detector. |
+| **G.hull_closed_of_glue** | Gluing over a cover forces hull-closedness, but `glue_of_jd` does not rest on the hull `H`, even transitively. | "No citation, so no dependence." |
+| **H.mem_reachSet** | The foundation theorem assumes and transitively uses `acyclicCheck`; the general version does not. The old theorem is an instance of the new, not conversely. | "The graph says dependent, so the mathematics is." |
+| **K.paired** | Two unrelated theorems under one Boolean binder. No probe I ran on it flagged it. | Purely mechanical acceptance. |
+| **K.glue_of_jd_again** | Factorization plus `free_of_running` re-proves `glue_of_jd`. Both `free_of_running` and `glue_of_jd` rest on `realized_canon_of_jd`. | Counting a circular derivation as a new route. |
+| **L.factors** | `Occurrence.factors_iff` and `Incidence.factors_through_fib_iff` are both instances of it, but neither is an instance of the other. | Pairwise instance tests as a redundancy check. |
+
+**One-line but fruitful (corpus).** `exists_realized_iff_canon` is a one-line instance of `Reconstruction.realize_iff`, matching only when definitions are unfolded. A "mere unfolding" filter would discard it. Yet it lies on the path to `glue_iff_jd_and_free`, and the Lab lists 30 transitive users of `realize_iff` (my query limit was 30).
+
+**Positive control (J).** For a nonempty family of windows that covers:
+- `Glue S U ↔ H U S ⊆ S ∧ Glue (H U S) U`.
+- `FreeRealization S U ↔ Glue (H U S) U`.
+- `free_not_jd` gives free realization without the join dependency. The corpus's `univ_jd_not_free` gives the other direction.
+
+Lab pattern searches found no statement mentioning `H` with `FreeRealization` or with `Glue`. That is not proof of novelty, and its value is my judgment.
+
+## Criteria sorted
+
+**Can be established, when the test succeeds:**
+- A tactic proves it without naming corpus lemmas.
+- It is an instance of a named theorem.
+- A hypothesis is removable (by proof) or needed (by countermodel).
+- The hypotheses are jointly satisfiable (by a model) or contradictory.
+- One side is inert (by abstraction), or a side is unnecessary (by a proof forbidding it).
+- Two conditions are independent (by separating witnesses).
+- One concept entails another.
+
+**Heuristic only:**
+- Citation graphs, cross-development distance, proof length and present user counts.
+- Failure of any search or forbidden-lemma attempt. That shows only that the attempt failed.
+- Definitional equality as a sign of triviality.
+
+In the loaded modules, 32 of the 133 longest `Cascade` proofs had no direct user there. That is a partial view, not a corpus statistic.
+
+**Judgment:**
+- Whether the generality is right, and whether a bridge deserves to exist.
+- Whether two halves belong in one statement.
+- Whether an unnecessary route explains something.
+- Whether a trivializing hypothesis is the point or an evasion.
+
+## Smallest battery, cheap to expensive
+
+1. **Closers, unused hypotheses, cut-reduced citations.** Verdict: routine, over-hypothesized or padded. Misses F.padCases and H.
+2. **Instance of known theorems** (Lab and Mathlib leads). Verdict: subsumed. Misses unstated common generalizations (L).
+3. **Abstract each development to variables.** Verdict: inert side; keep only the general theorem. Survival is decisive. Failure is weak, because namespaces are not developments and proofs may unfold definitions.
+4. **Exhibit a non-degenerate model of all hypotheses.** Verdict: not vacuous. Require the witness, since a failed search for `False` means nothing (C).
+5. **Transitive check against the known direct proof.** Verdict: circular. Name-based prohibitions are evaded by copied lemmas, as my own copies show.
+6. **Weaken or drop each hypothesis, or give a countermodel.** Verdict: removable or needed. Gamed by E.
+7. **Re-prove from A alone, B alone, and neither.** Success shows the omitted side is unnecessary. To turn failure into a result, state the side's interface abstractly and find a countermodel.
+8. **Payoff.** Rewrite existing proofs with the composite. This measures reuse to date, not future value.
+
+Steps 1–5 are cheap enough for a whole list. Steps 6–8 suit survivors. A person should then read every survivor, looking first for K.paired-style conjunctions.
+
+## Reusable files
+
+- `/home/claude/w/C/CHECKLIST.md`: what each outcome does and does not license, with run instructions.
+- `/home/claude/w/C/lean/Tools.body.lean`: probes `battery`, `cites`, `rests`, `unusedHyps`, `instanceOf`, `abstractDev`, `closers`, `vacuous`.
+- `/home/claude/w/C/lean/mk.sh` and `imports1.txt`: assemble a file for `lr`.
+- `/home/claude/w/C/lean/All2.lean` and `All2.log`: the full compiled run.
+
+## Uncertain
+
+- The probes were tried on about a dozen hand-picked theorems, so I have no false-positive or false-negative rates.
+- `instanceOf` discharges premises only by assumption or instance search, so its negatives are weak.
+- `closers` does not include a library search such as `exact?`.
+- I did not run the Lab's `must_not_use`; `rests` is my local equivalent.
+- I did not test whether J shortens existing corpus proofs.
+- I know of no mechanical test that would separate D from A: both have proofs that avoid the cited theorems, and only reading distinguishes them.
+
+### Study 1 · Investigator C, second report: challenge to the engine's best 200
+
+*Verbatim final report, 2026-12-25. New Lean results are those the report says compiled; estimates, judgments and conjectures are marked as such inside the report. *
+
+Of the 200 composites, I would defend two mathematically. Only one of them is a finding, and it needed a premise the engine could not supply. The cheap mechanical tests removed little; reading did most of the work.
+
+## 1. Reading all 200
+
+This is one quick reader's classification, saved in `reading.json`.
+
+| Class | Count |
+|---|---|
+| Trivial | 116 |
+| Modest, at most a line | 68 |
+| Vacuous, empty or mis-stated | 12 |
+| Possibly worth stating | 4 (ranks 36, 100, 128, 129) |
+
+**Vacuous, empty or mis-stated:** 41, 88, 99, 110, 123, 138, 162, 163, 167, 168, 170, 200.
+- Lean confirms contradictory hypotheses in 163 (`Finite ℕ`), 168 (a real vector space structure on ℕ) and 200 (`atom = tup`).
+- 41 and 138 say only "some injection exists".
+- 110, 123 and 162 match unrelated numbers because both are ℕ.
+- 170 returns data, not a proposition.
+
+**Defended:**
+- **129** (128 is its non-adaptive form). If present readings determine the next readings at each step, then whatever an adaptive inquiry would settle at stage n is already settled by reading everything now. This turns a future adaptive plan into a present test.
+- **36.** Tabulating an organization at the relevant keys preserves which constraints are evidentially relevant.
+
+100 is plausible, but close to `fut_comp`.
+
+**Retracted: 99.** It looked excellent: a one-step check giving equivalence for all futures. Lean proves its leftover holds only when the set of operations is empty, given a nonempty `P` and at least two documents (`leftover_iff_empty`). My other cheap tests missed this.
+
+## 2. Cheap tests against my reading
+
+I independently rebuilt the composites. 153 of 200 came out in a clean form; the other 47 are failures of my rebuild, not evidence against the engine. My first run had a rebuild bug, and these are the corrected figures.
+
+| Test (153 usable) | Flagged | Trivial | Modest | Vacuous |
+|---|---|---|---|---|
+| Tactics close it | 3 | 2 | 0 | 1 |
+| Q alone suffices, P not needed | 9 | 7 | 1 | 1 |
+| Hypotheses refuted by tactics | 1 | 0 | 0 | 1 |
+| Instance binder on a closed type | 5 | 2 | 0 | 3 |
+| Any of these | 16 | 11 | 1 | 4 |
+
+- "Q alone suffices" removed the most, and the closed-type check was best at finding mis-statements. Together the tests caught 15 of 108 trivial or vacuous items.
+- They flagged neither usable "possibly worth stating" item (128, 129). Ranks 36 and 100 were not cleanly testable.
+- In the top 20, I read 13 as trivial and 7 as modest. Thirteen were usable and none was flagged.
+- **Non-vacuity of 129:** `swap_predicts` satisfies every premise on two swapping bits with one adaptive test. `same_test_now_fails` shows that the same single test, read now, does not suffice.
+
+## 3. Leftover premises
+
+| Rank | Leftover | Verdict (Lean-checked unless noted) |
+|---|---|---|
+| 129 | Present readings determine the next | **Genuine.** It cannot be dropped (`needs_track`). I supplied it for deterministic dynamics whose tests are closed under one step, giving `predict`. |
+| 185–187 | Exchange condition for transitive closure | **Genuine, but already known.** `needs_exchange` shows it cannot be dropped. By reading, `transR_tc_exact_iff_of_tgt` already characterizes it. |
+| 99 | Operations respect the in-force set | **Refuted** for every nonempty operation set. |
+| 36 | Acyclicity | **Artifact.** Removed using the corpus's cyclic `decider_decides`. |
+| 122 | The disjunction is positive existential | **Side condition**, discharged by the existing `bigOr_posEx`. |
+
+So a leftover can be a theorem, a known criterion, an impossibility, an obsolete assumption or bookkeeping. Counting leftovers does not tell these apart.
+
+## 4. Does lemma-feed recovery measure what matters?
+
+Only partly. The 36–47% is recall on steps already shaped like "conclusion of P feeds premise of Q", so it measures the matcher on its own terms. The 0.24% shows that fitting is cheap, although unused pairs are not thereby worthless.
+
+**Strongest argument:** a premise matcher searches a fixed vocabulary, while the decisive step often creates the object to which a theorem applies.
+
+- **New definition and representation.** `card_minimal_add_card_maximal_le` bounds the minimal members plus maximal non-members of an upper set using Sperner's theorem. The proof invents `lift` and `cone` into `Finset (Option α)`, then proves their union is an antichain. Lean confirms that both definitions are absent from the theorem's statement and from every corpus statement I loaded outside that file. Before they existed, no lemma could conclude the needed premise. Once they exist, applying Sperner is routine.
+- **Choice of instantiation.** My earlier `free_iff_glue_hull` applies one theorem twice, at `S` and at its hull `H U S`. The idea is choosing the hull, not matching a premise.
+- **Finding the condition.** In 129 the engine found the join. The useful part was formulating "tests closed under the dynamics".
+
+A better benchmark would hide a proof's auxiliary definitions and instantiations and ask for those.
+
+## Limits
+
+- I did not check the novelty of `predict` or of rank 36.
+- One of my commands also tried to print B's `REPORT.md`, which your message had not named. The output was cut off before it, and I used nothing from it.
+
+**Files**, in `/home/claude/w/C/round2`:
+- `R2.lean`, `R2.log`: all theorems above, no errors or `sorry`.
+- `Audit.lean`, `Audit.log`, `tab2.py`: the mechanical audit.
+- `read.txt`, `reading.json`: compact statements and my labels.
+
+### Study 1 · Investigator D1 (Sonnet, medium): blind arm with ordinary tools
+
+*Verbatim final report, 2026-12-25. New Lean results are those the report says compiled; estimates, judgments and conjectures are marked as such inside the report. *
+
+`/home/claude/w/D1/Results.lean` compiles against the pinned modules. It has no `sorry` and no added axioms (`#print axioms` shows only `propext`, `Classical.choice`, `Quot.sound`). All names below are in namespace `D1`. Novelty means "not found in the pinned corpus by my searches"; A and C are essentially classical.
+
+**A. Homing (substantive for the corpus).** `Settled M w x x'` means that equal readings from `x` and `x'` on `w` leave them in the same state.
+`homing_iff [Finite X] : (∃ w, ∀ x x', Settled M w x x') ↔ ∀ x x', ∃ w, Settled M w x x'`
+If each pair can be settled, one test list settles the present state from every start.
+- `homing_short`: such a list exists with length ≤ (n−1)·n². This is not sharp.
+- `homing_of_reduced`: pairwise distinguishability suffices.
+- `synchronizing_iff`: the no-readings case, extending the question in `State…ResetWords.determined_iff_reset` to arbitrary maps (it does not re-prove it).
+- `present_not_original`: a three-state example where no list identifies the start, but one settles the present.
+- Uses `AdaptivePlans.Model`. The classical source is Moore and Černý.
+
+**B. A shared tool (routine).** `all_goals`: finitely many goals that survive extension, each attainable after any beginning, are attainable together. It re-proves `forall_exists_separates_append_iff` (`ExcitingInputs`), restated as `…'`. That proof gets shorter, but the total does not for that one use.
+
+**C. No short horizon (moderately substantive).**
+`first_difference_at_lcm : (∀ n < univ.lcm p, law readings = evidence readings at n) ∧ they differ at univ.lcm p`
+- The readings are `h '' (lawNext step L)^[n] Γ` and the `evidenceNext` counterpart.
+- The system has 3 + Σpᵢ states (`Periods.card_states`), so the first disagreement can be superpolynomial in size, using prime periods. I did not formalise that growth claim.
+- `Periods.agree_iff`: they agree at n iff `n = 0 ∨ ∃ i, ¬ p i ∣ n`.
+- `no_uniform_horizon`: for every N>0, N+3 states agree before N and differ at N. This strengthens the point of `observed_agreement_not_two_steps`, though not all its clauses.
+- The idea is known from unary automata (Chrobak).
+
+**D. When agreement does persist (routine).**
+- `horizon_bound`: agreement for all n < 2^|X|·2^|X| implies all n.
+- `all_horizons_of_simulation`: a matching relation is sufficient.
+- `all_horizons_of_injective`: with injective `h`, one-step agreement is enough (uses `observed_readings_agree_iff`).
+
+**E. Succession and formation (routine but exact).**
+`formation_succession_iff : (∀ Γ₁ Γ₂, ext (prodStep s₁ s₂) (join Γ₁ Γ₂ K) = join (ext s₁ Γ₁) (ext s₂ Γ₂) K') ↔ ∀ x y, ∀ x' ∈ s₁ x, ∀ y' ∈ s₂ y, (K x y ↔ K' x' y')`
+The two orders agree exactly when every joint step preserves and reflects compatibility. It extends `post_prod`.
+- `…_classes`: with `K' = K`, compatibility is constant on `EqvGen` classes of joint steps.
+- `…_free`: under free transitions, it is constant.
+
+**Chains**
+- `short_word` (pigeonhole) gives both the length bound in A and `horizon_bound`.
+- `all_goals` gives `homing_iff`, which gives `homing_of_reduced` (then the example) and `synchronizing_iff`.
+- `agree_iff` gives both horizon theorems in C.
+
+Organization contributed nothing to these results; they combine Inquiry and State.
+
+**Still missing**
+- A tight horizon bound between the lcm construction and 4^|X|.
+- A necessary and sufficient structural condition for all-horizon agreement. I did not prove whether the simulation condition is necessary.
+
+**Calls** (about 45 of 70; numbers approximate, and most of the log was written at the end):
+
+| Result | Conceived | Proved |
+|---|---|---|
+| A, B | 11–14 | 19 |
+| C, D, E | 8 (C's periods construction later) | 21–25, final check at the end |
+
+`Check.lean` in the same directory is the interim check with the State source inlined, used while those modules were still building.
+
+**Lab calls after 22:32 local: none.** My five were `development("State")` (call 4) and four `search_theorems` (calls 9, 10, 11, 13). All preceded my first Lean run, about 22:10 by file times, and each reported revision `2867dcac`. So no post-switch result was named or used. I will make no further Lab calls.
+
+### Study 1 · Investigator D2 (Sonnet, medium): blind arm with the matcher
+
+*Verbatim final report, 2026-12-25. New Lean results are those the report says compiled; estimates, judgments and conjectures are marked as such inside the report. *
+
+**Results** (`/home/claude/w/D2/Results.lean`, namespace `D2`) compile with no `sorry`, using only the standard axioms. All concern the repair-and-install machine read as an adaptive test model (`read _ σ := roleState σ`, `effect o σ := o.act σ`). "One run" means one subject, tested once. The log is `/home/claude/w/D2/log.md`.
+
+`w⟨l⟩` abbreviates `machine.run (preset l)`. `ks` = `k0 :: t` lists every constituent, so K is finite wherever a list appears, and `v0 ≠ v1`.
+
+| | Statement (main hypotheses) | Meaning |
+|---|---|---|
+| R1 | `[Nonempty R] [Nontrivial K] [Nontrivial V] : ¬ machine.adaptive All` | No single adaptive run identifies the configuration. |
+| R1' | `Injective f → (∀ r, f r ≠ j') → ¬ machine.adaptive (disagreements (fun σ => Injective σ.occ) id)` | Forbidding double occupancy at the start does not help, given a spare constituent. |
+| R2a | `w⟨installs r0 ks ++ [.ins r0 k0]⟩ x = …x' → x.cond = x'.cond ∧ roleState x = roleState x'` | One install word gets everything that all install words get. |
+| R2b | `w⟨probes v0 v1 ks⟩ x = …x' → x.occ = x'.occ` | One repair word finds every occupant. |
+| R3 | `w⟨bestWord r0 v0 v1 ks⟩ x = …x' ↔ x.cond = x'.cond ∧ roleState x r0 = roleState x' r0 ∧ ∀ r ≠ r0, x.occ r = x'.occ r` | A mixed word loses only which same-condition constituent filled `r0`. |
+| R4 | `machine.Refines ⊤ (preset (bestWord …)) (.ask (.ins r0 k) next)` | That word beats every adaptive strategy that starts by installing into `r0`. |
+| R5 | `separates (disagreements (Injective ·.cond) id) w⟨installs r0 ks ++ [.ins r0 k0]⟩` | If all conditions differ, one install word identifies everything. |
+| R6 | `(∃ τ, ∀ σ, runRI σ w = τ) ↔ (∀ k, ∃ v, .rep k v ∈ w) ∧ ∀ r, ∃ k, .ins r k ∈ w` (K, V nontrivial, R nonempty) | A word fixes the final configuration exactly when it overwrites every register. |
+| R7 | `¬ ∃ s, Refines ⊤ s (preset bestWord) ∧ Refines ⊤ s (preset probes)` | No strategy is as informative as both words. |
+
+**Existing material used**
+- **Inquiry, definitions only:** `AdaptivePlans.Model`, `preset`, `run`, `adaptive`, `separates`, `Refines`.
+- **Organization, definitions only:** `Config`, `RIOp`, `runRI`, `roleState`.
+- **State, one theorem:** `ResetWords.determined_iff_reset`, used in R6.
+
+**Assessment**
+- **Substantive, though elementary:** R1 with R2 and R3. `repairInstall_future_equiv_iff` says all words together determine the configuration. No single run can, although each repertoire alone is exhausted by one word. R3 gives the exact loss for a good mixed word.
+- **Modest:** R4 and R7 turn this into "there are best runs of a given kind, but no best run overall".
+- **Routine:** R1', R5 and R6. R5 does strengthen the hypothesis-to-conclusion step of `install_future_equiv_eq_of_injective` from all words to one, for finite K.
+
+**Chains**
+- R2a's reading lemma and R2b give R3.
+- R3 gives R4.
+- R1, R2b and R3 give R7.
+
+R1 rests on a general lemma, `not_adaptive_of_first_merges`: if every first test merges two cases that still need separating, no strategy exists. It is a special case of the trap criterion `no_adaptive_iff`.
+
+**Still missing**
+- A classification of the maximal one-run quotients. Strategies that repair first seem to trade lost conditions against lost occupancy, depending on which constituents are repaired. I have not proved this.
+- A criterion for general `Overwrite` families saying when one run attains the future-equivalence quotient.
+
+I only grepped `DisturbingTests` for prior versions, so novelty across the whole corpus is unchecked. `Inquiry.Revision` played no part, and State contributes only to R6.
+
+**Proofs shortened:** none. The relevant proofs in `FutureEquivalence.lean` are already short, and my one attempted replacement was longer, so I removed it.
+
+**Call numbers** (17 tool calls used)
+
+| Result | Conceived | First proved |
+|---|---|---|
+| R2a | 12 | 14 |
+| R1, R2b, R3 | 12 | 15 |
+| R5, R6 | 13 | 14 |
+| R1', R4 | 13 | 15 |
+| R7 | 16 | 17 |
+
+**The finder** was irrelevant to every result; it neither suggested nor confirmed any. The `scoped.json` cross-development composites I looked at by name were interface coincidences. `q` on `repairInstall_future_equiv_iff` and `no_adaptive_iff` offered only unrelated consumers. It did not connect `Config` to `Model`, because that takes building a new structure, not matching a premise. The results came from reading the Occupancy and AdaptivePlans sources. It did not actively mislead, but following its ranking would have cost time.
+
+### Study 2 · Stress built blind to organizations and inquiry (Sonnet, high)
+
+*Verbatim final report, 2026-12-25. New Lean results are those the report says compiled; estimates, judgments and conjectures are marked as such inside the report. *
+
+`Stress.lean` elaborates with no errors (linter warnings only) and no `sorry`. The 19 main theorems use only `propext`, `Classical.choice` and `Quot.sound`. Both copies are identical: `/home/claude/w2/Stress/Stress.lean` and Lab `Research/Stress/Stress.lean`; the axiom check is `Axioms.lean` beside each.
+
+**Core** (`Research.Stress.Bearer`):
+```lean
+structure Bearer (D P) [Preorder D] where
+  breaks : D → Set P → Set P      -- demand, parts already gone
+  mono_demand : d ≤ e → breaks d F ⊆ breaks e F
+  mono_loss : F ⊆ G → breaks d F ⊆ G ∪ breaks d G
+def Stable d F := T.breaks d F ⊆ F   -- nothing more gives way
+def damage d : ClosureOperator (Set P)      -- least stable state above F
+def joint (Δ : Set D) : ClosureOperator (Set P)  -- stable under each demand of Δ
+def history F (l : List D)   -- demands applied in turn
+```
+`ofLoad` builds one from loads and capacities.
+
+- `run_order_irrelevant`: a one-at-a-time collapse `IsRun d F l` ending stably ends at `damage d F`; `exists_run` gives one (finite parts).
+- `relief_order_matters`: if loss can relieve another part, order matters.
+- `damage_absorbs`: `d ≤ e → damage e (damage d F) = damage e F` (lighter demands leave no trace).
+- `history_subset_damage`: `(∀ d∈l, d ≤ e) → history F l ⊆ damage e F`.
+- `repeated_limit`: endlessly recurring demands settle at `joint Δ F`.
+- `joint_subset_damage`: that stays within any common upper bound.
+- `Triad.separations`: separate, alternating and simultaneous damage differ; order matters; a harmless demand can harm after a history.
+
+**Pools** (`pool c` shares `W : ℚ≥0` equally):
+- `pool_survives_iff`: `damage W ∅ ≠ univ ↔ ∃ S.Nonempty, ∀ p∈S, W ≤ |S|·c p`.
+- `pool_uniform_damage`: equal parts give `if W ≤ |Fᶜ|·κ then F else univ`.
+- `apart_damage`: independent parts give `F ∪ {p | c p < d p}`.
+- `pool_blind_sharing`: equal sharing can waste an unbounded factor of total strength.
+
+**Networks** (`Routable N cap w`: demand can be freely routed along wiring `N`):
+- `routable_iff`: `↔ ∀ s, ∑_s w ≤ ∑_{s.biUnion N} cap`.
+- `worst_sets_closed`: the most overdrawn source sets are closed under ∪ and ∩.
+- `routable_same_iff`: two networks bear the same demands iff reachable capacity agrees on every source set.
+- `no_bounded_test`: for any number of sources, two networks agree whenever one source is idle, yet differ.
+- `no_fixed_split`: no split fixed in advance matches rearrangement.
+
+**Equal sharing on networks** (`sharing`, `surviving`, `share`):
+- `sharing_routable`: a stable state stranding no source is routable on the survivors.
+- `sharing_margin`: `Stable (w+v) ∅ ↔ ∀ b, share v ∅ b ≤ cap b - share w ∅ b`.
+
+**Provenance:** `routable_iff` is the corpus's `Cascade.Matching.Transportation.transport_iff_hall`. Classical: Daniels' bundle, Hall/Gale, Ore's deficiency lattice, inclusion–exclusion (behind `no_bounded_test`), and order independence for monotone threshold systems. I claim no novelty for the rest.
+
+**What failed:** only Lean issues. Mismatched decidability instances in `sharing` led me to add `surviving`.
+
+**Still missing:**
+- **Fatigue:** repeating a demand does nothing new, so history matters only across incomparable demands. Capacities never degrade.
+- Repair, timing and overshoot.
+- A theory of load relief or shedding beyond the counterexample.
+- Cascades under optimal rerouting: `Routable` has no damage or history.
+- Which wirings make cascades large, and tolerance to losing k parts in networks.
+- Composing bearers from smaller ones.
+- A minimum-shortfall theorem.
+- `sharing_margin` covers only the intact state.
+
+### Study 2 · QR (Sonnet, high): the question-record construction
+
+*Verbatim final report, 2026-12-25. New Lean results are those the report says compiled; estimates, judgments and conjectures are marked as such inside the report. *
+
+**Verdicts**
+
+1. **It works, and the proof is immediate.** `IQ.eval_along` is the compatibility law and set complement gives contraries. `jointCoh_image_iff`, `jointCoh_maximal_lift`, `maximal_is_profile` and `profile_maximal_of_negations` all apply. Files compile without `sorry`, on standard axioms only.
+
+2. **Mostly transfer.** If `A` is nonempty, question records express *every* set of cases (`qsem_every_set`). So maximal states are just cases, and lifts are just fibres of `φ.case`. What goes slightly further is how few questions recover the loss, and the composition laws.
+
+3. **The transport is generic.** It is parametric in the family Γ and uses no `Org`. Organization contributes which Γ, hence which maps lose nothing, and a representation theorem that settles this on finite fragments.
+
+4. **No.** `freeBeyond_iff_fibre` does not express the distinction. The joint image of (organization, answer) does.
+
+5. **The transported theorems do not distinguish the control.** The ignored Bool satisfies all of them.
+
+6. **A reusable pattern, not one bridge.** I tested four other laws; how much transfers depends on whether contraries exist.
+
+**Main statements** (namespace `Research.QR`)
+
+```lean
+structure Bridge (sem : R → W → Prop) (sem' : R' → W' → Prop) where
+  ρ : R' → R;  π : W → W';  sat : ∀ r w, sem' r (π w) ↔ sem (ρ r) w
+-- hn : HasNeg sem neg (contraries on the fine side only)
+Bridge.maximal_lift : MaxCoh sem' (B.π '' Γ) S' → ∃ S, MaxCoh sem Γ S ∧ S' = B.ρ ⁻¹' S
+Bridge.lifts_eq : B.Lifts Γ (fib sem' (B.π w))
+   = fib sem '' {x | x ∈ Γ ∧ Indist sem' (B.π x) (B.π w)}
+Bridge.lossless_comp_iff : (B.comp C).Lossless Γ ↔ B.Lossless Γ ∧ C.Lossless (B.π '' Γ)
+Bridge.recovers_comp : B.Recovers Γ E → C.Recovers (B.π '' Γ) F →
+   (B.comp C).Recovers Γ (E ∪ B.ρ '' F)
+qbridge (φ : P.Map P') : Bridge qsem qsem'          -- ρ = IQ.along, π = φ.case
+qlossless_iff_injOn [Nonempty A] : (qbridge φ).Lossless Γ ↔ Set.InjOn φ.case Γ
+exists_qrecovers_iff : (∃ Q : Fin k → IQ P A, QRecovers φ Γ Q) ↔
+   ∃ s, Realizable s ∧ Set.InjOn (fun x => (φ.case x, s x)) Γ
+qrecovers_single_org [Subsingleton P.O] : (∃ Q, QRecovers φ Γ Q) ↔
+   ∃ c : P.Case → Fin k → Option A, Set.InjOn (fun x => (φ.case x, c x)) Γ
+```
+
+Also `qbridge_mapComp` and `qrecovers_comp` (composite questions are the first step's plus the second's pulled back).
+
+**Question counts.** `uninterpreted` is all-or-nothing on each presentation organization. With `A = Unit`, three cases in one organization cannot be separated by one question (`three_not_one`), despite three statuses existing. Split 2+1 across two organizations, one question suffices (`twoOne_one`). These are `Pres.O` organizations, not `Cascade.Org`.
+
+Loss and recovery are exactly `Cascade.Observation.Resolves` (`lossless_iff_resolves`, `recovers_iff_resolves`). So "minimal added questions" belongs to existing observation mathematics (`Observation.Necessity`), which I did not connect further.
+
+**Organization** (suppliers encoded as a presentation `SP` that I built)
+
+- `frag_image_eq`: on finitely many keys and bearers, `orgCases` and `lawCases` (the `Organizational` suppliers) have the same image. This uses `exists_org_agree`. Hence `frag_coherent_iff`.
+- `org_not_compact`: "b is a constituent of whole 0", for all b, is finitely coherent over organizations but not jointly coherent. It is coherent over the five laws.
+- `dropC_separates`, `dropC_questions`: forgetting the constituent keys loses nothing over organizations, because of `reaches_zero`. Over arbitrary suppliers it is lossy, and no finite number of `Unit`-valued questions recovers it.
+- `coherence_differs`: some record set is coherent over arbitrary suppliers and over no organization.
+
+This is definability in a theory: generic logic, with Organization supplying the theory.
+
+**Conditioned possibilities**
+
+`conditioned_eq_iff_joint`: all fibre fields agree iff `Field Γ (org, q)` agrees. `freeOf_misses`: two families have equal marginals and different conditioned fields, yet `FreeOf` is false of both. The example is abstract `Bool × Bool`, not built from actual organizations.
+
+**Negative control**
+
+With all padded questions the Bool is lost like any coordinate (`control_lossy`). With only pulled-back questions nothing is lost (`control_blind`). Being ignored is a property of the fine record language, not of the map. Nothing here certifies that a composition is productive.
+
+**Finding the bridge by program**
+
+- The signal is a conclusion-shaped law (`eval_along`) matching a hypothesis-shaped law (`hsem`). The two theorems' statement references share no Cascade declaration.
+- I scanned 25,406 theorems: 251 raw shape hits, 92 after filtering. Many are commutation or associativity noise, and I did not classify them all.
+- Only 11 theorems take such a law as hypothesis, including both targets.
+- A valued law always yields records `(q, S)`. Contraries must be checked separately.
+
+Tested in `Instances.lean`:
+
+| Law | What transfers |
+|---|---|
+| `Language.sat_map` | everything |
+| `Reference.Identity.satD_rename` | everything; surjective renaming is lossless |
+| `Language.BoundedRounds.sat_ofModal` | maximal lift, although positive modal formulas have no contraries |
+| `Withdrawal.Partners.hits_restrict` | coherence transport only |
+
+As far as I know, `Bridge` is the standard Chu-transform or institution satisfaction condition; I did not check the literature or Mathlib.
+
+**Unproved or not done**
+
+- No closed counting formula for several organizations, only the criterion and examples.
+- The bound |fibre| ≤ (|A|+1)^k is not stated as a theorem.
+- `IQ` allows arbitrary functions, so nothing covers Cascade's actual `Input` question language.
+- I did not examine pairwise coherence (`UnrealizedTriangle`) under transport.
+
+### Study 2 · S (Sonnet, high): step 2 of the chain, given step 1 and State
+
+*Verbatim final report, 2026-12-25. New Lean results are those the report says compiled; estimates, judgments and conjectures are marked as such inside the report. *
+
+**Result.** `Research/S/Dev.lean` compiles without `sorry` or warnings, 1354 lines. A separate `Check.lean` shows only `propext`, `Classical.choice` and `Quot.sound`.
+
+**Model (my choice).** A state is an `Atoms`. States share a form `D` (which wholes are divided into components). `F X b` says `b`'s constituency, membership and components in `X` are kept across states. Routes longer than zero steps always vary.
+
+```lean
+structure Account (F) (D : Set ℕ) (A : σ → Atoms) : Prop   -- shaped : ∀ s, Shaped D (A s);  fixed: kept cells agree
+def Accountable F r : Prop := ∃ D A, Account F D A ∧ Meets A r
+```
+
+**Theorems** (hypotheses abbreviated), each with the given results it uses.
+
+1. `accountable_iff : Fresh f β r → (Accountable F r ↔ ∀ s, ¬Conflict (ledger F f β r s))`
+   - One organization accounts iff no state's ledger conflicts. A ledger holds the state's own readings, what kept cells carry over, and form marks at an unused bearer.
+   - Uses `exists_fits_iff_not_conflict`, `not_conflict_of_fits`, `organizational_atoms`, `reaches_mono`. Without them I would rebuild the model construction.
+2. `accountable_iff_three : Accountable F r ↔ ∀ r' ⊆ r, r'.length ≤ 3 → Accountable F r'`
+   - Three readings suffice to refute. Uses the shape of `Conflict`.
+3. `forms_iff : (∃ A, Account F D A ∧ Meets A r) ↔ (∀ X, SeenMember r X → X ∉ D) ∧ ∀ X, SeenDivided r X → X ∈ D`
+   - Given an accountable `r`, the form of an unseen whole stays free.
+4. `settles_true_iff : Settles F r s k b true ↔ ∃ k', Known F r s ((k',b),true) ∧ Entails k' k`, and `settles_false_iff` (entailment, exclusion from any state, or crowding)
+   - Everything findings settle about a state.
+   - Uses `Readings.settles_iff`, `settles_true_iff`, `settles_false_iff`; otherwise those case analyses again.
+5. `must_ask`: if `(s,k,b)` is open, every adaptive plan that settles it asks, on some account, `Same F (s,k,b)`.
+   - That means the same question, or for kept constitution the same one in another state. `answer_same` is the converse.
+   - Uses `exists_list_path` and `Tree`.
+6. `change_settled_iff : s ≠ t → ¬(F k.whole b ∧ Constitutive k) → (change settled ↔ (∃ v, Settles F r s k b v) ∧ ∃ w, Settles F r t k b w)`
+   - You learn whether something changed only by learning both sides. `change_must_ask` says what to ask.
+7. `other_state_never_distinguishes`: no function of state `s` distinguishes values of an unkept cell in state `t`.
+8. `carries_iff`: a contingent reading works as law exactly as it does as evidence iff `F k.whole b ∧ Constitutive k`.
+9. `accountable_iff_seated : Accountable ∅ r ↔ ∃ O wellFormed, ∃ injective seat, ∀ e ∈ r, O reads e at seat e.1 bearer`
+   - Here `∅` means nothing is kept, and `σ` is countable. One organization's bearers are places, and states seat bearers in them.
+   - So readings cannot tell reorganizing from reseating. This is cheap, since every state and bearer gets its own place.
+   - Uses `exists_org_agree`; without it I would rebuild the construction in `Realization`.
+
+**State's contribution** is small: `rect_not_distinguishes` (7) and `readings_agree_iff` (8). Nothing from `State/Present` is used. No result from `Splicing` or `UnknownOrganization` is used directly.
+
+**Not specific to organizations,** and proved generically: `run_eq_of_path`, `must_ask_of_twins`, `rect_of_splice`.
+
+**Separating examples.**
+- `three_states_move` / `three_states_not_one`: one bearer in three components works across states, not in one.
+- `three_states_not_kept`: the same readings fail if the cell is kept.
+- `form_is_shared_alone` / `form_is_shared`: each reading is fine alone, but not both together.
+
+**What was missing.** The given laws concern one state. I added a shared form, kept cells, carrying and the ledger. Sharing the form is an assumption of the model, not a finding.
+
+**Limits.**
+- `must_ask` relies on unlimited component labels and route lengths. With a known finite label set, asking every component could settle constituency.
+- Containment between wholes and which links are in effect are not modelled.
+- `accountable_iff_three` is not proved sharp.
+
+**Failures and access.**
+- A few compile errors, all fixed, and one call to a script that didn't exist.
+- **I read outside the allowed source once.** A search for definitions also covered `/home/claude/w/casc/NATIVE/LEAN` and returned where `Rect`, `Atoms`, `Resolves` and `Key` are declared.
+- A second search there was blocked by the automatic permission check. I wanted the definitions of those types, and got them by `#print` on the imported modules instead.
+- `Research/setup.py` in the workspace names withheld modules and deletes them. I read it but did not run it or open those modules.
+- The `Readings` header mentions a withheld theorem on what must be asked; I saw only that description.
+- The 12 corpus files imported in the Lab hash the same as in `corpus_S`.
+
+### Study 2 · K (Sonnet, high): control for step 2, without the composite
+
+*Verbatim final report, 2026-12-25. New Lean results are those the report says compiled; estimates, judgments and conjectures are marked as such inside the report. *
+
+`Research/K/Dev.lean`, 881 lines. `Research/K/Check.lean` imports it: 37 theorems, no `sorry`, only `propext`, `Classical.choice`, `Quot.sound`. The log is `/home/claude/w2/K/log.md`; its early call numbers are approximate.
+
+**Choices.** A state of a `Cascade.Org` keeps blobs, containment and links, and says which blob holds each bearer (`place O B σ`). A reading is the set of answers got in one state (`Set (Q × Bool)`). An account is the set of answer profiles `P` (`Accounts P r := (fam P Holds r).Nonempty`).
+
+## Generic: nothing here uses organizations
+Signatures are abbreviated. "Own" means no corpus theorem.
+
+```lean
+states_are_maximal_readings : Maximal (Accounts P) S ↔ ∃ p ∈ P, S = fib Holds p
+  -- uses maximal_is_profile, profile_maximal_of_negations
+told_iff_closure : (∀ finite r, Accounts P r → Accounts P' r) ↔ P ⊆ closure P'
+  -- readings tell P only up to closure (exactly, for finite Q: told_iff); own
+pairs_suffice : states all named, except a shared blank, + same pairwise answers → P = P'
+  -- naming questions make pairs enough; own
+few_states_few_questions, small_accounts_settled : ≤ n states need contexts of ≤ n questions; own
+k_states_iff_colorable : k states account for ρ ↔ (clashGraph ρ).Colorable k   -- own
+every_graph_is_clash : clashGraph (dartReading G) = G
+  -- every graph occurs, so this is graph colouring; own
+no_bounded_refutation : odd cycle: no 2 states, but dropping any reading gives 2
+  -- refutations have unbounded size; own (Mathlib odd-cycle colouring)
+pooled_yes_iff_directed : persisting yes-answers pool into one state ↔ states directed; own
+all_states_seen : k distinct states seen, at most k exist → P is exactly those; own
+```
+
+## Organizations
+```lean
+answers_are_occupancy : O.decider.test k b = true ↔
+   ∃ x, ((O.H.sub x).isEmpty ∧ b ∈ O.μ x) ∧ region O k x
+  -- for ANY Org, every answer is about which atomic blob holds b; own
+accounts_of_organizations : (T is the account of a well-formed O on "in blob X q?")
+   ↔ all-no ∈ T ∧ ∀ q, ∃ p ∈ T, p q
+  -- the only law is that every blob can be occupied
+  -- uses check_of_acyclic, subStar_iff_mem_desc
+organization_k_places_iff : some O with ≤ k atomic blobs accounts for ρ ↔
+   clash graph of the yes-containing readings is k-colourable
+  -- assumes each question gets a yes somewhere; same two, via build
+organizations_need_joint_questions : K places vs K+1 agree on every context short of all K
+  -- same two
+some_organization_accounts : self-consistent readings always have an organization; same two
+bearers_free : two bearers' answers combine arbitrarily; own
+member_le_constituent : "member" implies "constituent"; subStar_iff_mem_desc
+components_exclusive : Separated O → a bearer is in at most one component; own
+containment_never_told : profiles nested = profiles beside, containment differs; own
+pooled_route_in_one_state : directed states, persisting links → pooled route exists in one
+  -- one_stage_tfae
+```
+
+**Developed from scratch.** The generic part needed only the definitions above. For organizations, I found no notion of state for `Org`, so `place`, `region` and the occupancy theorem (about 180 lines) came first.
+
+**State's contribution** was small. `RecordProfiles` recovers states from readings. `one_stage_tfae` handles composed routes, but my corollary only restates it on blob indices. I used no Inquiry theorem (I read `HellyNumber` but did not apply it), and from Organization only the definition `fib`.
+
+**Separating examples.**
+- Pairs versus joint questions: `organizations_need_joint_questions`.
+- Local versus global consistency: the odd cycles.
+- Finite readings versus the account: `finite_readings_miss_a_limit`.
+- Containment versus shared places: `nested` / `beside`.
+
+**What was missing.**
+- **Component separation.** `wellFormed` does not give it: `disjointSource` compares only strict descendants. In `shared`, a well-formed `Org`, one bearer is in two components (`wellFormed_not_separated`). `Separated` supplies the law.
+- **Containment.** It cannot be read from these questions.
+- **Absences.** With unbounded places, adding states never breaks an account (`Accounts.mono`), so readings cannot establish that a state is impossible.
+
+**Limits.**
+- The full set of laws for member, component and reach questions is not characterized.
+- That colouring makes the `k ≥ 3` question NP-hard is my argument, not proved in Lean.
+- Only occupancy varies between states, apart from the route corollary.
+- The foundation is not in `corpus_C`, so I inspected it only through Lean `#print`. I used no Lab search and read no `/lab/corpus` data.
+
+**Failures along the way.** One Mathlib module was not built in the Lab. Several rounds of instance-mismatch repairs were needed. Twice I ran a script before writing it.
+
+### Study 2 · T (Sonnet, high): step 3, S composed with Stress from statements only
+
+*Verbatim final report, 2026-12-25. New Lean results are those the report says compiled; estimates, judgments and conjectures are marked as such inside the report. *
+
+**The two developments do not compose as stated, and one small addition fixes that.** `S.Account` keeps a cell the same between all states or not at all, so it cannot say "broken stays broken". `Stress.Bearer` knows nothing of organizations. I added states that only lose constitution, and took the bearer's parts to be constitutive facts `Key × ℕ`.
+
+`Dev.lean` (1119 lines, namespace `Research.T`) compiles with no `sorry`. `#print axioms` on 21 main theorems shows only `propext, Classical.choice, Quot.sound`. The workspace and local copies have matching hashes.
+
+## Results
+Below, `acc` means every `StressAccount ds D A T` meeting `r`. §4 assumes all readings are constitutive (not routes).
+
+**1. When one organization that only loses accounts for findings**
+```lean
+lossAccountable_iff r : LossAccountable r ↔ LossOK r
+five_suffice r : LossAccountable r ↔ ∀ r' ⊆ r, r'.length ≤ 5 → LossAccountable r'
+five_needed : ¬LossAccountable five ∧ ∀ i < 5, LossAccountable (five.eraseIdx i)
+```
+`LossOK`: the form is consistent, each time's directed ledger has an S account, and no bearer is seen in a whole after two read components were both lost. Five readings are needed where S needs three.
+- S: `exists_fresh`, `carry_spec`, `Shaped.organizational`, `accountable_iff_three`.
+- Stress: only irreversibility.
+
+**2. What is settled and asked**
+```lean
+settles_component_iff : Settles r t (.inComponent X c) b true ↔
+  (∃ T ≥ t, c read true at T) ∨ Survivor r t X c b
+```
+S's clause plus one more: a bearer still present, having lost its other component, must be in this one. `ruin` infers absence from losing both. `decided_without_asking` gives an open question decided by asking a different one, so the analogue of `S.must_ask` fails.
+- S: `carry_spec`, `exists_fresh`, `holds_upd`, `shaped_upd`, `answer`, `Same`, `answer_eq_iff`.
+- Stress: none.
+
+**3. One history of demands** (needs both)
+```lean
+stressAccountable_iff : StressAccountable ds r ↔ LossAccountable (retime ds r)
+stress_five  -- five still suffice under any schedule
+```
+Demands matter only through `epoch`: a demand no greater than the last effective one does nothing.
+
+**4. Other demands** (needs both)
+```lean
+survives_iff (accountable): (acc → After A T e p) ↔ ∃ j>0, e ≤ ds j ∧ Settles .. (epoch ds j) .. true
+gone_iff_run: (acc → ¬After A T e p) ↔ ∃ j, (∀ i ∈ (0,j], ds i ≤ e) ∧ Settles .. (epoch ds j) .. false
+never_learned: ¬ds 1 ≤ e → ((acc → ¬After A T e p) ↔ Settles .. 0 .. false)
+nothing_untested: readings all before the first demand never settle survival
+```
+`After` means fact `p` is still there when `e` alone hits the intact organization. So survival needs a demand at least `e`, and after a first demand not below `e`, no new loss under `e` can ever be established.
+- S: results 3–4 use results 1–2 and `Shaped`.
+- Stress: `history`, `damage_subset`, `stable_damage`, `subset_damage`, `damage_eq_self`, `Stable.of_le`, `damage_mono_demand`, `history_subset_damage`.
+
+## Generic results and separating examples
+- **Stress alone:** `realizable_iff` (a broken-set chain has a bearer iff no demand at most one already withstood breaks something new), extreme bearers `lo`/`hi`, `hi_damage`, `history_epoch`.
+- **Allow repair:** `five_with_repair` and `three_times` (S's `three_states_move`) have S accounts but no loss account.
+- **Drop S's two-component law:** `five_without_two` satisfies the five readings.
+- **Change only the schedule:** `schedule_matters`.
+
+## What did not fit
+- `S.glue`, `ledger` and `accountable_iff` are symmetric across states, so I built the sufficiency construction and directed ledger (`now`) myself.
+- Route readings can differ between idle times, hence the constitutive-only restriction.
+- Stress's network half is unused. Neither side links constitution to load, and that law is not supplied.
+
+## Changes to suggest
+- **S authors:** let `Account`, `ledger` and `glue` take a direction between states per cell. Export "a constitutive fact implies constituency" (my `shaped_con`).
+- **Stress authors:** export a history step lemma and history realizability. Offer a bearer that must keep some invariant (here, lawful cells).
+
+## Open and failures
+- Every existence proof uses unlimited unread bearers. With a closed roster, the epoch criterion may fail; I have no example.
+- Damage is only required to leave lawful states along the observed history. I believe the extreme witnesses also stay lawful after `e`, but did not prove it.
+- There is no positive must-ask theorem under loss, no full settled-false characterization, and no branching histories.
+- The first two compile runs failed on proof errors, as did one later run; all are fixed.
+
+### Study 2 · U (Sonnet, high): step 3, K composed with Stress from statements only
+
+*Verbatim final report, 2026-12-25. New Lean results are those the report says compiled; estimates, judgments and conjectures are marked as such inside the report. *
+
+**The two developments compose only after one definition is added: what it means for part of an `Org` to break.** `Stress` breaks abstract parts, and `K`'s `Org` cannot mark a blob as gone. I added two meanings: `answer` (bearers at broken places are lost and answer all-no) and `cut`/`lesioned` (the blob leaves containment). `Dev.lean` compiles with no sorry, and its 115 constants use only the standard axioms.
+
+## Main results
+Stress names below omit the `Bearer.` prefix.
+
+**1. Loads tell how much of each kind; readings tell only which kinds exist.**
+```lean
+same_demands_iff_same_weights : (∀ w, Routable N cap w ↔ Routable N' cap' w) ↔
+  ∀ S, S.Nonempty → weight N cap S = weight N' cap' S
+```
+Also `same_demands_same_account` (positive capacities, every source connected) and `readings_do_not_count` (the converse fails). Uses `routable_same_iff`, `routable_iff`; `account_build`.
+
+**2. Blindness to loads below all sources is exponentially expensive.**
+```lean
+blind_below_all_sources : (equal on every w with an idle source) → ¬(equal on all w) →
+  ∃ Δ ≠ 0, (∀ S nonempty, weight N cap S - weight N' cap' S = (-1)^(#S+1) * Δ) ∧
+    2^(#A-1) ≤ #B+1 ∧ 2^(#A-1) ≤ #B'+1
+idle_loads_see_what_contexts_miss (4 ≤ K)
+```
+The second says `K`'s pair with K and K+1 places, invisible to every proper set of questions, is exposed by a load with an idle source. Uses `exists_filling`, `routable_iff`, `routable_same_iff`, `no_bounded_test` (non-vacuity, `blind_pairs_exist`); `organizations_need_joint_questions`, `account_build`.
+
+**3. When one organization under demands accounts for all findings.**
+```lean
+lost_and_found_iff : Explains k ρ ↔ ∃ c : (things that ever said yes) → Fin k,
+  no a,b,d from one colour with LostAndFound a b d
+```
+"Lost-and-found": `a` says no to what `b` says yes to, yet `d` says yes no earlier than `a`. The condition is on triples, and `pairs_do_not_suffice` shows pairs are not enough, although `K`'s criterion finds one unconstrained state. Demands may be any preorder; over ℕ it is one history (`history_is_damage`). Uses `damage_mono_demand`, `damage_subset`, `stable_damage`, `damage_absorbs`; `region_build`, `region_atomic`, `build_wellFormed`.
+
+**4. Single demands on intact specimens never show that anything is passed between parts.**
+- `single_demands_blind`: every `Stress.Bearer` has an independent double with the same `damage d ∅`.
+- `history_tells`: on a three-place organization, `Triad` and its double answer differently after one history.
+- `recurring_demands_forget_order`: under recurring demands, the order eventually stops mattering.
+
+Uses `Triad.separations`, `history_subset_of_stable`, `repeated_limit`; `region_build`, `build_wellFormed`.
+
+**5. Containment is told only by cutting.**
+- `carried_damage_never_tells` and `loads_never_tell_containment`: `nested` and `beside` stay identical under lost bearers and under loads.
+- `nested_beside_cut : lesioned nested F = lesioned beside F ↔ ¬(2 ∉ F ∧ (0 ∈ F ↔ 1 ∉ F))`
+- `one_history_reads_containment`: for acyclic `O`, some bearer on the blobs, giving way bottom-up, exposes everything containing each blob. It shows such a history exists, not that an observer can force it.
+
+Uses `containment_never_told`, `region_atomic`; `damage_subset`, `stable_damage`.
+
+**Smaller:** `routable_iff_org_state` (a load is borne iff some state holds that many distinct bearers), `yes_under_heavy_settles` (`history_subset_damage`), `after_only_is_intact` (`Accounts.mono`), `blind_survivors_still_hold` (`sharing_routable`).
+
+## What really needs both
+- **Stress or generic mathematics only:** result 1's iff, result 2's bound, `single_demands_blind`, `yes_under_heavy_settles`.
+- **`K` only, plus my `cut`:** `nested_beside_cut`.
+- **Both:** `same_demands_same_account`, `idle_loads_see_what_contexts_miss`, `history_tells`. Result 3 too, though its law is generic; `K` supplies the unrestricted place profiles.
+
+## Changes I would ask for
+- **`K`:** let `Org` mark blobs as absent, so an emptied or removed blob need not count as a place. Expose "region of a constituent key = atomic and contained". Give `organizations_need_joint_questions` its witnesses by name.
+- **`Stress`:** give `no_bounded_test` named witnesses. State `routable_iff`'s placement form with distinct units. Provide an independent-parts bearer over any demand preorder (`apart` needs demands `Q → ℚ`). Rename `Bearer`, since `K` uses "bearer" for the thing tracked.
+
+## Open points and failures
+- I did not show the bound in result 2 is attained, or settle result 2's comparison for K = 2 or 3.
+- My first pairs counterexample was false: a thing that only says no can be nowhere.
+- Copying `Stress.lean` meant reading its whole source, proofs included; the copy's hash matches the original.
+
+### Study 2 · Investigator C (Sonnet, high): characterisation leads and shared constructions
+
+*Verbatim final report, 2026-12-25. New Lean results are those the report says compiled; estimates, judgments and conjectures are marked as such inside the report. *
+
+**Verdict: the fixed criterion (at least 2 of 12) is met: 3 solid and 1 weak.** This shows the lead yields provable theorems. It does not show the corpus needs them, since I wrote the second results myself.
+
+The structural empty-cell grid failed its backtest, and the dependency-hub hypothesis was not supported.
+
+**Rule and coverage**
+- The rule is in `Research/C/rule1.json`, written before computing. I had already seen the old `gap2.out`, so it is not fully blind.
+- `structure.jsonl` has **no foundation declarations**, so analyses built on it alone silently drop them. I dumped their types with Lean (`Dump.lean`).
+- Result: 209 maps, 185 counted as uncharacterised.
+- The rule's "characterised" test is loose (any `∃` over the source applying the map), so it hides some real leads.
+
+**The top 12 (all theorems below compile without `sorry`, namespace `Research.C.*`)**
+
+| # | Map | Outcome |
+|---|---|---|
+| 1 | `Cascade.Input.toA` | Forgets `org`; trivial |
+| 2 | `Form.Pres.top` | **Proved** |
+| 3 | `FormedPresents.viabChoice` | **Proved, weak** |
+| 4 | `Histories.Edits.run` | **Proved** |
+| 5 | `NSpec.H` | Open; no consumer found |
+| 6 | `SuppliedLanding.input` | Finite source; trivial |
+| 7 | `Setting.askScoped` | Interesting; open |
+| 8 | `Rival.τ` | Finite source; trivial |
+| 9 | `Harel.toSource` | **Proved** |
+| 10 | `CellGen.Spec.H` | Factorization partly exists (`NestedComparison.toN`); image open |
+| 11 | `Realization.Blob.org` | Known as a section (`exists_org_agree`) |
+| 12 | `JInput.crSpace` | Image question ill-posed; fibre lemmas exist |
+
+- **`TopImage.top_image`:** a completion is some `P.top` exactly when it has holders plus one hub, arbitrary edges among holders, a hub loop, and symmetric holder–hub edges.
+  - `no_one_way_exterior`: no presentation (passing `presOK` and `knownOK`) can admit exit to the exterior while excluding entry. This needs only the necessity half.
+  - `every_graph_is_a_top` uses the realization half.
+- **`HarelImage.toSource_surjective`:** every Harel higraph on `Fin n` is presented. `toSource_eq_iff` gives the fibres. The corpus had only the per-blob partition case (`pi_presentation_complete`).
+  - `finite_harel_cycleFree` and `finite_harel_meaning` use surjectivity. The second extends the meaning correspondence to every finite Harel model with finite values.
+- **`RunImage.run_image`:** reachable states are exactly those differing from the initial state at finitely many entries.
+  - `corrections_eliminable`: corrections and replies add no reachable state, under any setup or policy.
+  - `Extra.env_run_finite'` recovers the existing `env_run_finite` in one step.
+- **`ViabImage.viabChoice_image`, `viabChoice_P_image`:** up to the predecessor operator, these are the union-preserving systems.
+  - `V_eq_L_of_additive` uses this, but it is standard mathematics and probably already follows from `V_eq_L_of_fw` (not checked).
+
+**Grid and backtest**
+- Of 209 maps, statement-shape detection finds these cells answered: image 6, fibre 11, inverse 5, preservation 51, reflection 64, compatibility 4. Lift existence and uniqueness were not detected separately.
+- Labels are cells empty at a snapshot and filled by today. Detection uses today's compiled statements; theorem age comes from crude source-text matching.
+- Scores: use count; base rate (how often that question gets answered at all); grid (log use × log developments × sibling-cell rate).
+
+| Snapshot, age matched by | Later filled / empty | AUC: use | AUC: base rate | AUC: grid |
+|---|---|---|---|---|
+| Dec 22, full name | 9/710 | .69 | .78 | .78 |
+| Dec 22, short name | 14/811 | .55 | .82 | .61 |
+| Dec 19, short name | 16/835 | .50 | .78 | .56 |
+| Statement text (same at both) | 7/563 | .69 | .76 | .72 |
+
+- The grid never beats the base rate. Its precision in the top 30 is .03, against .10–.17 for use × base rate.
+- The evidence is thin: a few days of history, mass renaming, and few positives. Full-name runs at Dec 17 and 19 are invalid, since almost no names survive.
+
+**Shared constructions**
+Text-shape grouping gave 69 cross-development groups not already in one consolidation family, 13 with shared law shapes. Many are artifacts because field names were blanked. Of the best five:
+1. **`Input` / `InputA` / `Supplied` readers: literal.** `candOf` and `InDom` equal the `InputA` versions at `toA` by `rfl`. `JInput.candOf` has the same formula. **8 of 21** same-named theorems follow by instantiation (`Twins.lean`). The other 13 did not by direct application. This is a known generalization left unconsolidated, not independent discovery.
+2. **`Excursion.Route` / `Form.RouteP`: literal instance** (equivalence compiled). No corollaries counted.
+3. `Combined.Public` / `Ops` twins: `rfl` failed; not established.
+4. `translateQ` / `Question.ren`: argued only, and slight.
+5. `DescendingChains.M` / `LabelHistories.ascending`: argued only (opposite edge relations).
+
+**Dependency hubs**
+I counted two-step returns (home development → other → home).
+- Only 12 maps have any at top-level grouping, and 7 at two-level.
+- Controlling for use, being uncharacterised does not predict returns. Partial r ranges from −.18 to +.08. The one nominal hit (p=.02) has the opposite sign, among several tests.
+- Top 20 by use captures 7 of 18 returns, against 11 of 18 when restricted to maps lacking image, fibre or inverse theorems. At two-level it is 20 against 21 of 25. This is too sparse to rely on.
+
+**Best open leads**
+1. Are Cascade's label-ordered meanings (`OrdMeans`) invariant on the fibres of `toSource`? I expect not, since label order matters while Harel keeps only the kernel. Which extra datum on a Harel higraph restores them?
+2. Which scope reports are realizable? With exactly one unwarranted premise, ablation and scope come from the same question (`single_unwarranted_same_question`, compiled). Is that, with index bookkeeping, the only extra law?
+3. For which pairs `(B, T)` of completions is there a `P` with `P.bot = B` and `P.top = T`?
+4. Do the other 13 reader theorems follow via `fsem_iff_fsemA` at `I.org.atoms`?
+5. Which finite higraphs are isomorphic to a nested-product presentation (`NSpec.H`)?
+
+### Study 2 · M (Sonnet, high): the structural leads tested as mathematics
+
+*Verbatim final report, 2026-12-25. New Lean results are those the report says compiled; estimates, judgments and conjectures are marked as such inside the report. *
+
+**Verdicts.** All theorems named below compile.
+
+| Lead | Verdict | Did the signal point to the right place? |
+|---|---|---|
+| L1 | **Productive, modestly**: one interface, real transfers both ways, no new foundation | Near: only the join-dependency edge was missing |
+| L2 | Existing chain is **organizational only**; real justifications give **small new results** | Near |
+| L3 | Settling over `Tree`: **productive** generalization. `sync`: **organizational only** | Right for `Tree` |
+| L4 | **Productive** | Right |
+| L5 | **Obstruction**: `OrdMeans` is not invariant under `toSource` | Right place, wrong cause |
+
+No lead yielded a composite development that a further development already consumes. Counts below are transitive compiled consumers (edition f0d00339).
+
+**L1. One polarity** (`L1.lean`)
+- `fam_eq_lowerPolar`, `fam_eq_down`: `Support.fam` is `base ∩` Mathlib's `lowerPolar`, also the corpus's `Organization.Incidence.down`.
+- `Warrants … a S` is `fam … S ⊆ {m | R m a}`.
+- `recon_eq_fam`: `Reconstruction.R`, which `JoinDependency.canon` uses, is `fam` at the full catalogue.
+- `lossless_iff_jd`: on a covering set of windows, `JD` is a `Support.Excludes` statement.
+- `Resolution.lean` and `Withdrawal/Windows/JointField.lean` already build on `Support`.
+
+New in the join-dependency setting:
+- `exists_minimal_lossless`, `essential_window_iff`, `drop_irrelevant_windows`, `lossless_survives_iff`.
+- `Triangle.no_essential_window` (with `one_fails`): three minimal lossless subjoins, no essential window.
+- `realize_lossless`: every upward-closed family of window sets occurs. The construction is essentially set cover.
+
+New on the Support side, for premises that each read one window:
+- `local_exclusion`, `local_warrants`: with running intersection and compatible views, a window-local answer needs only that window's premises.
+- `local_definable_iff`: the definable families are exactly the recombination-closed ones.
+- `TriangleConflict.views_compatible_family_empty`: without running intersection this fails.
+
+This is classical acyclic-schema consistency made available to `Support`, not new mathematics.
+
+**L2. Revocation** (`L2.lean`)
+
+`reliance_after_revocation` uses `Derives` only to collapse it (`in_iff_of_flat`). From file headers, the consumers with non-empty justifications prove survival under alternative support, correction reach, copy versus independent report, and objection behaviour.
+
+- `delegated_reliance`: if a standing authority also justifies the grant, withdrawing the grant leaves the reread warrant at `J ∩ D ⊆ K`. The flat theorem gives `J ∩ D = ∅`, which here needs both withdrawn.
+- `catalogue_iff_additive`: environment-to-cases is a premise catalogue for all contents exactly when there is no conjunctive support.
+- `sustains_survives_iff`: survival by minimal environments holds regardless.
+- `withdraw_invisible_of_rederivable`: withdrawing a re-derivable entry, asserted at most once, changes no case.
+- `CommonSource.two_supports_one_revocation`: two entry-level supports, one revocation defeats both.
+
+The content is Horn closure plus premise families; Histories supplies only the environment. I would not call this "Inquiry over Histories".
+
+**L3. Games** (`L3.lean`)
+
+Settling is a finite-depth AND-OR reachability game: `Game`, `winnable_succ_iff`, `wins_of_sim`, `not_winnable_of_trap`.
+- Instances: `settleable_eq_winnable`, `settleableFrom_iff_winnable`, `adSettleFrom_iff`.
+- Transfer: destructive settling gets the depth-wise equation, and `not_adSettle_of_twins` follows from the trap certificate.
+- A name search of Mathlib for attractors and reachability games found nothing.
+- 279 declarations sit over `settles`/`Settleable`, and 94 over `settleable_succ_iff`. They would rest on the general form only after a migration, which I did not do.
+
+`sync` is the product of two stutter extensions (`sync_eq_prod_cyl`, `run_sync_iff'`), with 45 consumers. A second `DLTS` `sync` in `DeterministicComposition.lean` refuses unshared labels instead; I did not unify them.
+
+**L4. Comparing presentations** (`L4.lean`)
+- `certain_contained_iff`: everything positive-existential certain under P is certain under Q iff `bot P` maps homomorphically into `bot Q`. Both need sound structure and resolved connections.
+- `possible_contained_iff`: the same for possibility, using the tops; both need a completion.
+- `claim_certain_of_hom`: the forward direction for Form's own `Claim`. The converse would need the canonical query written as a `Claim`; not done.
+
+The ingredients (`Table.hom_iff_posEx`, `bot_maps`, `top_maps`) already existed. My searches found no comparison of two presentations.
+
+**L5. Higraphs** (`L5.lean`)
+- `same_source`, `differ_ordMeans`: subblob lists `[1,2]` and `[2,1]` have equal `toSource` but different `OrdMeans`.
+- The cause is list order, not label values: `labels` follows first occurrence in `sub`.
+- `ordMeans_congr`: with equal `sub` lists and the same component partition, `OrdMeans` is preserved.
+
+**Checks.** No `sorry`; axioms are at most `propext`, `Classical.choice`, `Quot.sound`. The duplicate checker found no existing copy of any declaration in L1–L3. It compares digests only, so equivalents could still exist, and I did not run it on L4 or L5.
+
+### Study 2 · Investigator E (Opus, medium): critical opposition and instrument design
+
+*Verbatim final report, 2026-12-25. New Lean results are those the report says compiled; estimates, judgments and conjectures are marked as such inside the report. *
+
+**Verdicts.** T and U are real mathematics. Their "stress" halves need far less of an organization than their types suggest. Step 3 took notation and small lemmas from step 2, not its main theorems. The strongest signal of the investigation is this: weakening one law of S and recompiling names the two proofs T had to rebuild.
+
+All theorems named below compile without `sorry` on the three standard axioms. I did not re-run the experiments of A, B, C, M or QR.
+
+## 1. The chain
+
+**(a) Idle constituents**
+
+| Result | Finding |
+|---|---|
+| T `stressAccountable_iff`, `survives_iff`, `never_learned` | Hold for any family of shrinking fact-sets satisfying one law, `Room`: unread facts can always record each effective demand (`abs_accountable`, `abs_survives`, `abs_never_learned`). I re-derived T's first two from these. An infinite heap of unrelated facts satisfies the law (`heap_room`). With one fact the first equivalence fails (`no_room`). The organization enters only through `Settles`. |
+| T `lossAccountable_iff`, `five_suffice` | Here the organization matters and Stress is absent. The five comes from the at-most-two-components law (T's own `five_without_two`). |
+| U `lost_and_found_iff` | Equivalent to k anonymous places dying monotonically (`explains_iff_bare`). Stress contributes only "damage grows with demand" (`monotone_is_damage`). The organization contributes only "every blob can be occupied" (`org_needs_a_place`), which U's hypothesis already assumes. |
+| U `history_tells`, `same_demands_same_account` | By reading and by my probe, not by abstraction: a Stress separation and a capacity theorem, transferred through `build`. |
+
+Strongest positive reading: irreversible loss over S's cells is new mathematics (`five_suffice`, `settles_component_iff`, `decided_without_asking`). `nested_beside_cut` is real organization mathematics, though it uses no Stress.
+
+**(b) What step 3 took**
+- **S to T, saved work:** cells, `carry_spec`, `exists_fresh`.
+- **S to T, in the way:** `glue` and `accountable_iff`, which fix a symmetric relation between states.
+- T uses `accountable_iff_three` only over one state, where it is step 1's `Conflict` (`one_state`). Going straight from step 1 was feasible for the five-reading theorem. I have not measured whether it is cheaper.
+- **K to U, saved work:** `organizations_need_joint_questions` (used in `idle_loads_see_what_contexts_miss`), `account_build`, `region_build`, `containment_never_told`.
+
+**(c) S against Modes.** Neither is an instance of the other.
+- They coincide when S keeps all constitution and Modes' states are unordered (`kept_iff_flat_modes`).
+- Modes adds ordered reach, which S lacks (`modes_refuse`).
+- S adds moving constitution, which Modes refuses (`modes_cannot_move`).
+- The natural common generalization is S's kept cells plus a preorder on states. T needed that order.
+
+**(d) S against K.** They are complementary, and their steps 3 are incompatible.
+- K's placings are S-style seatings of one organization (`placings_are_seatings`). S asks which laws hold; K asks how many places.
+- T allows losing one component while staying in the whole (`partial_loss`). In U a broken place answers no to everything (`broken_is_total`).
+- So the diagram's arrows are not functions of their nodes. "Under Stress" needs a stated choice of what a part is.
+
+**(e) Vacuity.** Checked on `lostOne_stressed` and `three_explained`. Neither is vacuous.
+
+## 2. The signals
+
+- **Blind test.** On worth, ranked and random leads do not differ (P = 0.42 for random scoring at least this much higher). Proved links against the popularity baseline is not significant on worth (P = 0.115), but is on yield (P = 0.011).
+  - It licenses this: a proved correspondence may be worth a look, and the ranking adds nothing.
+  - Alternative explanations: one evaluator, baseline statements chosen afterwards, two leads sharing one target, two outcomes tested.
+- **A.** The null result on counts stands. 7 of 20 actionable returns has no control sample.
+- **B.** `Interfaces.lean` is mathematics by a capable investigator, not evidence for the detector. B's own note says its detectors would have missed the question-record bridge.
+- **C.** The criterion was fixed in advance and met. However, the investigator had seen the pilot, there was no comparison set of maps, and "a second result uses it" is a low bar. Investigator effort is the easiest rival explanation.
+- **M.** The theorems stand as mathematics. They show that experts can profit from leads, not that these leads beat others.
+- **QR.** The strongest negative: organization contributes only a family of cases.
+
+## 3. Misleading measures
+
+- **Overcounting:** in my ignored-Bool control (`Ctl.lean`) all five theorems rest on an S theorem and all mention both vocabularies. One cites the Bool development and discards it.
+- **Undercounting:** "only `stress_five` rests on theorems of both" misses laws that enter through structure fields and definitions.
+
+**The test I defend** (`Probe.lean`): turn every non-abbreviation constant of a constituent into a variable, recheck the later development in the kernel, and list the laws and definitions each theorem still needs. A theorem passes if one conjunct needs both constituents.
+
+| Development | Pass | One constituent only | Neither |
+|---|---|---|---|
+| Ignored-Bool control | 0 of 5 | 4, plus 1 needing both only in separate conjuncts | 0 |
+| T over S and Stress | 9 of 68 | 24 S, 15 Stress | 20 |
+| U over K and Stress | 7 of 38 | 9 K, 10 Stress, plus 1 separately | 11 |
+
+It judges the given proof, not necessity. It passes `lost_and_found_iff`, which `explains_iff_bare` then deflates. Defend the residual list, not the count.
+
+## 4. Instruments
+
+| Candidate | Decision |
+|---|---|
+| Dependency analysis | Now: `trace_dependencies` and `facts.jsonl`. Abandon return counts as a score. |
+| Interface discovery | Modest: B's proved-correspondence filter as one `sweep_candidates` kind, unranked. Abandon ranking by family size. |
+| Characterization leads | Modest: C's rule as one kind in `leads.py`, after a trial with control maps. Abandon the empty-cell grid. |
+| Common abstraction | Now: `existing.py`, `compare_unfolded`. Finding the concept stays human. |
+| Residual laws | **New, small:** the probe plus weaken-and-replay. |
+| Composition exploration | Abandon as enumeration. Use fresh-investigator trials. |
+| Generalization and relocation | The same probe; an empty residual means the result is more general than its home. |
+| Comparing routes | No tool. Ask for one relating theorem or separating example, as in 1(c). |
+
+**The one instrument that would have helped most is weaken-and-replay.** I made S's `Account.fixed` one-directional and recompiled, in about ten seconds.
+- Of 55 theorem declarations, 7 broke: `glue`, `Account.carried`, `answer_same`, `twins`, `carries_iff`, `three_states_not_kept`, `form_is_shared_alone`.
+- T rebuilt exactly the first two, as `account_of_ok` and `holds_now`, and refuted the analogue of S's `must_ask`, which rests on `twins`.
+- The other 48 compile only by assuming those seven statements, some of which may be false under loss.
+- I chose the weakening knowing T, so it needs a prospective trial.
+
+It would not have helped U, whose gap was a missing definition of breaking. A statement-only view needs no new store: `strip.py` did it here, and the probe shows where that view is insufficient.
+
+**Smallest next experiment:** weaken each structure field of three finished developments. Give fresh investigators the breakage lists for half of them.
+
+## 5. Honest answer today
+
+1. Yes, coherent bodies of mathematics can be established and then used by a fresh investigator who did not build them; this happened twice.
+2. What carried over was vocabulary, constructions and small laws more than headline theorems, and much of the "stress" layer needs almost nothing of organizations.
+3. Composition is not determined by its constituents: each step needed a new concept (irreversible loss, what breaking does), and different choices gave incompatible theories.
+4. The machinery cannot yet propose that concept, and no ranking tested here beat chance, but it can say what a composite really uses and which proofs a changed law breaks.
+5. So systematic help is demonstrated for testing and extending compositions, is unproven for discovering them, and two chains are too few to generalize.
+
+## W4 · Lean from the first study
+
+### Ordinary-tools arm: homing, horizons, succession and formation (`w/D1/Results.lean`)
+
+*New Lean, compiled during the first study without `sorry` (V.lean keeps its intended `exact?` failures).* SHA-256 `8763d809b62f8346723e25156646c9ee506778ddeb98accd750107b848c0b1e6`.
+
+~~~~lean
+import CascadeMemory.Inquiry.DisturbingTests.AdaptivePlans
+import CascadeMemory.State.Operations.ObservedSuccession
+import Mathlib.Tactic
+
+set_option autoImplicit false
+
+namespace D1
+
+open Cascade.Inquiry.DisturbingTests AdaptivePlans
+open Cascade.Assembly Cascade.Sufficiency Cascade.State.Operations
+
+/-! ## A. Two tools -/
+
+/-- Goals that survive extension, each attainable after every beginning, are attainable together. -/
+theorem all_goals {ι E : Type*} (G : ι → List E → Prop) (mono : ∀ i w v, G i w → G i (w ++ v))
+    (s : Set ι) (hs : s.Finite) (h : ∀ i ∈ s, ∀ p, ∃ w, G i (p ++ w)) (p : List E) :
+    ∃ w, ∀ i ∈ s, G i (p ++ w) := by
+  induction s, hs using Set.Finite.induction_on generalizing p with
+  | empty => exact ⟨[], by simp⟩
+  | @insert a s _ _ ih =>
+    obtain ⟨w, hw⟩ := ih (fun i hi => h i (Set.mem_insert_of_mem _ hi)) p
+    obtain ⟨w', hw'⟩ := h a (Set.mem_insert _ _) (p ++ w)
+    refine ⟨w ++ w', fun i hi => ?_⟩
+    rw [← List.append_assoc]
+    rcases hi with rfl | hi
+    · exact hw'
+    · exact mono _ _ _ (hw i hi)
+
+/-- In a finite deterministic system a reachable condition is reached in fewer steps than there are states. -/
+theorem short_word {Q E : Type*} [Fintype Q] (δ : Q → E → Q) (good : Q → Prop) (q : Q)
+    (h : ∃ w : List E, good (w.foldl δ q)) :
+    ∃ w : List E, w.length < Fintype.card Q ∧ good (w.foldl δ q) := by
+  classical
+  have hex : ∃ n, ∃ w : List E, w.length = n ∧ good (w.foldl δ q) := by
+    obtain ⟨w, hw⟩ := h; exact ⟨_, w, rfl, hw⟩
+  obtain ⟨w, hlen, hw⟩ := Nat.find_spec hex
+  refine ⟨w, ?_, hw⟩
+  by_contra hc
+  obtain ⟨a, b, hab, he⟩ := Fintype.exists_ne_map_eq_of_card_lt
+    (fun i : Fin (w.length + 1) => (w.take i).foldl δ q) (by simp; omega)
+  have key : ∀ i j : ℕ, i < j → j ≤ w.length → (w.take i).foldl δ q = (w.take j).foldl δ q → False := by
+    intro i j hij hj e
+    have hg : good ((w.take i ++ w.drop j).foldl δ q) := by
+      rw [List.foldl_append, e, ← List.foldl_append, List.take_append_drop]; exact hw
+    refine Nat.find_min hex (m := (w.take i ++ w.drop j).length) ?_ ⟨_, rfl, hg⟩
+    rw [← hlen]; simp; omega
+  rcases lt_or_gt_of_ne (Fin.val_ne_of_ne hab) with hlt | hlt
+  · exact key a b hlt (by omega) he
+  · exact key b a hlt (by omega) he.symm
+
+/-! ## B. The present state can always be settled if every pair can -/
+
+variable {X E Y : Type*} (M : Model X E Y)
+
+theorem run_app (w w' : List E) (x : X) :
+    M.run (preset (w ++ w')) x = M.run (preset w) x ++ M.run (preset w') (M.final w x) := by
+  induction w generalizing x with
+  | nil => rfl
+  | cons e w ih => simp only [List.cons_append, preset, Model.run, Model.final_cons, ih]
+
+theorem len_run (w : List E) (x : X) : (M.run (preset w) x).length = w.length := by
+  induction w generalizing x with
+  | nil => rfl
+  | cons e w ih => simp only [preset, Model.run, List.length_cons, ih]
+
+/-- After the list `w`, equal readings from `x` and `x'` leave them in one state. -/
+def Settled (w : List E) (x x' : X) : Prop :=
+  M.run (preset w) x = M.run (preset w) x' → M.final w x = M.final w x'
+
+theorem settled_append (w v : List E) (x x' : X) (h : Settled M w x x') : Settled M (w ++ v) x x' := by
+  intro he
+  rw [run_app M, run_app M] at he
+  obtain ⟨h1, _⟩ := List.append_inj he (by simp only [len_run])
+  rw [M.final_append, M.final_append, h h1]
+
+theorem settled_after (p w : List E) (x x' : X) (h : Settled M w (M.final p x) (M.final p x')) :
+    Settled M (p ++ w) x x' := by
+  intro he
+  rw [run_app M, run_app M] at he
+  obtain ⟨_, h2⟩ := List.append_inj he (by simp only [len_run])
+  rw [M.final_append, M.final_append, h h2]
+
+/-- **Homing.**  One list settles the present state from every beginning iff each pair of beginnings has such a list. -/
+theorem homing_iff [Finite X] :
+    (∃ w, ∀ x x', Settled M w x x') ↔ ∀ x x', ∃ w, Settled M w x x' := by
+  refine ⟨fun ⟨w, hw⟩ x x' => ⟨w, hw x x'⟩, fun h => ?_⟩
+  obtain ⟨w, hw⟩ := all_goals (fun q : X × X => fun w => Settled M w q.1 q.2)
+    (fun _ w v => settled_append M w v _ _) Set.univ Set.finite_univ
+    (fun q _ p => (h (M.final p q.1) (M.final p q.2)).imp fun w => settled_after M p w _ _) []
+  exact ⟨w, fun x x' => hw (x, x') trivial⟩
+
+/-- The pair of states while no reading has differed. -/
+noncomputable def pairStep (q : Option (X × X)) (e : E) : Option (X × X) :=
+  open Classical in q.bind fun r =>
+    if M.read e r.1 = M.read e r.2 then some (M.effect e r.1, M.effect e r.2) else none
+
+theorem foldl_pairStep_none (w : List E) : w.foldl (pairStep M) none = none := by
+  induction w with
+  | nil => rfl
+  | cons e w ih => simpa [pairStep] using ih
+
+theorem settled_iff_pair (w : List E) (x x' : X) :
+    Settled M w x x' ↔ ∀ r ∈ w.foldl (pairStep M) (some (x, x')), r.1 = r.2 := by
+  induction w generalizing x x' with
+  | nil => simp [Settled, preset, Model.run, Model.final]
+  | cons e w ih =>
+    by_cases hr : M.read e x = M.read e x'
+    · have : Settled M (e :: w) x x' ↔ Settled M w (M.effect e x) (M.effect e x') := by
+        simp only [Settled, preset, Model.run, Model.final_cons, hr, List.cons.injEq, true_and]
+      rw [this, ih]
+      simp [pairStep, hr]
+    · have : Settled M (e :: w) x x' := by
+        intro he
+        simp only [preset, Model.run, List.cons.injEq] at he
+        exact absurd he.1 hr
+      simp [this, pairStep, hr, foldl_pairStep_none]
+
+theorem short_settling [Fintype X] (x x' : X) (h : ∃ w, Settled M w x x') :
+    ∃ w, w.length ≤ Fintype.card X * Fintype.card X ∧ Settled M w x x' := by
+  simp only [settled_iff_pair] at h ⊢
+  obtain ⟨w, hl, hw⟩ := short_word (pairStep M) (fun o => ∀ r ∈ o, r.1 = r.2) (some (x, x')) h
+  simp only [Fintype.card_option, Fintype.card_prod] at hl
+  exact ⟨w, by omega, hw⟩
+
+/-- **Homing with a length bound.** -/
+theorem homing_short [Fintype X] (h : ∀ x x', ∃ w, Settled M w x x') :
+    ∃ w : List E, w.length ≤ (Fintype.card X - 1) * (Fintype.card X * Fintype.card X) ∧
+      ∀ x x', Settled M w x x' := by
+  classical
+  set n := Fintype.card X with hn
+  let S (w : List E) := Finset.univ.image fun x => (M.run (preset w) x, M.final w x)
+  let T (w : List E) := Finset.univ.image fun x => M.run (preset w) x
+  have hTS : ∀ w, T w = (S w).image Prod.fst := fun w => by
+    simp only [T, S, Finset.image_image]; rfl
+  have done : ∀ w, (S w).card ≤ (T w).card → ∀ x x', Settled M w x x' := by
+    intro w hc x x' he
+    have hinj : Set.InjOn Prod.fst (S w : Set (List Y × X)) := by
+      rw [← Finset.card_image_iff, ← hTS]
+      exact le_antisymm (hTS w ▸ Finset.card_image_le) hc
+    have m : ∀ z, (M.run (preset w) z, M.final w z) ∈ (S w : Set (List Y × X)) := fun z =>
+      Finset.mem_coe.2 (Finset.mem_image_of_mem _ (Finset.mem_univ z))
+    exact congrArg Prod.snd (hinj (m x) (m x') he)
+  have key : ∀ k, ∃ w : List E, w.length ≤ k * (n * n) ∧
+      ((∀ x x', Settled M w x x') ∨ (S w).card + (T []).card + k ≤ (T w).card + (S []).card) := by
+    intro k
+    induction k with
+    | zero => exact ⟨[], by simp, Or.inr (by omega)⟩
+    | succ k ih =>
+      obtain ⟨w, hl, hw⟩ := ih
+      rcases hw with hw | hw
+      · exact ⟨w, hl.trans (Nat.mul_le_mul_right _ k.le_succ), Or.inl hw⟩
+      by_cases hall : ∀ x x', Settled M w x x'
+      · exact ⟨w, hl.trans (Nat.mul_le_mul_right _ k.le_succ), Or.inl hall⟩
+      push Not at hall
+      obtain ⟨x, x', hu⟩ := hall
+      obtain ⟨v, hv, hs⟩ := short_settling M (M.final w x) (M.final w x') (h _ _)
+      rw [← hn] at hv
+      refine ⟨w ++ v, by rw [List.length_append, Nat.succ_mul]; exact add_le_add hl hv, Or.inr ?_⟩
+      have hsettled := settled_after M w v x x' hs
+      let f : List Y × X → List Y × X := fun r => (r.1 ++ M.run (preset v) r.2, M.final v r.2)
+      have hS : S (w ++ v) = (S w).image f := by
+        simp only [S, Finset.image_image]
+        refine Finset.image_congr fun z _ => ?_
+        simp [f, run_app M, M.final_append]
+      have hT : T w = (T (w ++ v)).image (List.take w.length) := by
+        simp only [T, Finset.image_image]
+        refine Finset.image_congr fun z _ => ?_
+        simp [run_app M, len_run]
+      have h1 : (S (w ++ v)).card ≤ (S w).card := hS ▸ Finset.card_image_le
+      have h2 : (T w).card ≤ (T (w ++ v)).card := hT ▸ Finset.card_image_le
+      have h3 : (S (w ++ v)).card < (S w).card ∨ (T w).card < (T (w ++ v)).card := by
+        by_contra hc
+        push Not at hc
+        have i1 : Set.InjOn f (S w : Set (List Y × X)) := by
+          rw [← Finset.card_image_iff, ← hS]; omega
+        have i2 : Set.InjOn (List.take w.length) (T (w ++ v) : Set (List Y)) := by
+          rw [← Finset.card_image_iff, ← hT]; omega
+        have hrun : M.run (preset w) x = M.run (preset w) x' := by
+          by_contra hne
+          exact hu fun he => absurd he hne
+        have hfin : M.final w x ≠ M.final w x' := fun e => hu fun _ => e
+        by_cases hr : M.run (preset (w ++ v)) x = M.run (preset (w ++ v)) x'
+        · have hf := hsettled hr
+          have m : ∀ z, (M.run (preset w) z, M.final w z) ∈ (S w : Set (List Y × X)) := fun z =>
+            Finset.mem_coe.2 (Finset.mem_image_of_mem _ (Finset.mem_univ z))
+          have e : f (M.run (preset w) x, M.final w x) = f (M.run (preset w) x', M.final w x') := by
+            simp only [f, ← M.final_append, ← run_app M, hr, hf]
+          exact hfin (congrArg Prod.snd (i1 (m x) (m x') e))
+        · have m : ∀ z, M.run (preset (w ++ v)) z ∈ (T (w ++ v) : Set (List Y)) := fun z =>
+            Finset.mem_coe.2 (Finset.mem_image_of_mem _ (Finset.mem_univ z))
+          refine hr (i2 (m x) (m x') ?_)
+          simp [run_app M, len_run, hrun]
+      omega
+  obtain ⟨w, hl, hw⟩ := key (n - 1)
+  refine ⟨w, hl, ?_⟩
+  rcases hw with hw | hw
+  · exact hw
+  intro x x'
+  have hT0 : (T []).card = 1 := by
+    have : T [] = {[]} := by
+      ext t
+      simp only [T, preset, Model.run, Finset.mem_image, Finset.mem_univ, true_and,
+        Finset.mem_singleton]
+      exact ⟨fun ⟨_, h⟩ => h.symm, fun h => ⟨x, h.symm⟩⟩
+    simp [this]
+  have hS0 : (S []).card = n := by
+    refine Finset.card_image_of_injective _ fun a b e => ?_
+    exact congrArg Prod.snd e
+  have hpos : 0 < n := Fintype.card_pos_iff.2 ⟨x⟩
+  exact done w (by omega) x x'
+
+/-- If every two states can be told apart by some list, one list makes the readings determine the present state. -/
+theorem homing_of_reduced [Finite X] (h : ∀ x x', x ≠ x' → ∃ w, M.run (preset w) x ≠ M.run (preset w) x') :
+    ∃ w, ∀ x x', M.run (preset w) x = M.run (preset w) x' → M.final w x = M.final w x' := by
+  refine (homing_iff M).2 fun x x' => ?_
+  by_cases hx : x = x'
+  · exact ⟨[], fun _ => by rw [hx]⟩
+  · exact (h x x' hx).imp fun w hw he => absurd he hw
+
+/-- **Synchronization**: the case of no readings. -/
+theorem synchronizing_iff {S A : Type*} [Finite S] (eff : A → S → S) :
+    (∃ w : List A, ∀ s t, after eff w s = after eff w t) ↔
+      ∀ s t, ∃ w : List A, after eff w s = after eff w t := by
+  have key : ∀ w s t, Settled (⟨fun _ _ => (), eff⟩ : Model S A Unit) w s t ↔
+      after eff w s = after eff w t := by
+    intro w s t
+    have hr : ∀ w : List A, ∀ s t : S, (⟨fun _ _ => (), eff⟩ : Model S A Unit).run (preset w) s =
+        (⟨fun _ _ => (), eff⟩ : Model S A Unit).run (preset w) t := by
+      intro w
+      induction w with
+      | nil => intros; rfl
+      | cons a w ih => intro s t; simp only [preset, Model.run]; rw [ih]
+    exact ⟨fun h => h (hr w s t), fun h _ => h⟩
+  have := homing_iff (⟨fun _ _ => (), eff⟩ : Model S A Unit)
+  simpa only [key] using this
+
+/-! ## C. A corpus lemma from tool A -/
+
+theorem forall_exists_separates_append_iff' {D : Pairs X} (hD : {q : X × X | D q.1 q.2}.Finite) :
+    (∀ p : List E, ∃ w, separates D (M.run (preset (p ++ w)))) ↔
+      ∀ (p : List E) x x', D x x' → ∃ w, M.run (preset (p ++ w)) x ≠ M.run (preset (p ++ w)) x' := by
+  refine ⟨fun h p x x' hd => (h p).imp fun w hw => hw x x' hd, fun h p => ?_⟩
+  refine (all_goals (fun q : X × X => fun w => M.run (preset w) q.1 ≠ M.run (preset w) q.2)
+    (fun q w v hw he => hw ?_) _ hD (fun q hq p => h p q.1 q.2 hq) p).imp
+    fun w hw x x' hd => hw (x, x') hd
+  rw [run_app M, run_app M] at he
+  exact (List.append_inj he (by simp only [len_run])).1
+
+/-! ## D. A law and its evidence reading at every horizon -/
+
+section Horizon
+variable {X O : Type} (step : X → Set X) (L : Set X) (h : X → O)
+
+/-- Agreement below the number of pairs of families is agreement for ever. -/
+theorem horizon_bound [Fintype X] (Γ : Set X)
+    (H : ∀ n < 2 ^ Fintype.card X * 2 ^ Fintype.card X,
+      h '' (lawNext step L)^[n] Γ = h '' (evidenceNext step L)^[n] Γ) (n : ℕ) :
+    h '' (lawNext step L)^[n] Γ = h '' (evidenceNext step L)^[n] Γ := by
+  classical
+  let δ : Set X × Set X → Unit → Set X × Set X := fun q _ => (lawNext step L q.1, evidenceNext step L q.2)
+  have iter : ∀ w : List Unit, w.foldl δ (Γ, Γ) =
+      ((lawNext step L)^[w.length] Γ, (evidenceNext step L)^[w.length] Γ) := by
+    intro w
+    induction w using List.reverseRecOn with
+    | nil => rfl
+    | append_singleton w a ih =>
+      simp only [List.foldl_append, ih, List.foldl_cons, List.foldl_nil, List.length_append,
+        List.length_singleton, Function.iterate_succ_apply', δ]
+  by_contra hne
+  obtain ⟨w, hl, hw⟩ := short_word δ (fun q => h '' q.1 ≠ h '' q.2) (Γ, Γ)
+    ⟨List.replicate n (), by rw [iter]; simpa using hne⟩
+  rw [iter] at hw
+  exact hw (H _ (by simpa [Fintype.card_prod, Fintype.card_set] using hl))
+
+/-- A sufficient condition for all horizons: every step is matched, for ever after, by a lawful one. -/
+theorem all_horizons_of_simulation (S : X → X → Prop) (hrefl : ∀ x ∈ L, S x x)
+    (hread : ∀ x z, S x z → h x = h z)
+    (hstep : ∀ x z, S x z → ∀ y ∈ step x, ∃ y' ∈ step z ∩ L, S y y')
+    (Γ : Set X) (hΓ : Γ ⊆ L) (n : ℕ) :
+    h '' (lawNext step L)^[n] Γ = h '' (evidenceNext step L)^[n] Γ := by
+  have sub : ∀ n, (lawNext step L)^[n] Γ ⊆ (evidenceNext step L)^[n] Γ := by
+    intro n
+    induction n with
+    | zero => exact subset_rfl
+    | succ n ih =>
+      rw [Function.iterate_succ_apply', Function.iterate_succ_apply']
+      rintro y ⟨⟨x, hx, hy⟩, _⟩
+      exact ⟨x, ih hx, hy⟩
+  have sim : ∀ n, ∀ y ∈ (evidenceNext step L)^[n] Γ, ∃ y' ∈ (lawNext step L)^[n] Γ, S y y' := by
+    intro n
+    induction n with
+    | zero => exact fun y hy => ⟨y, hy, hrefl y (hΓ hy)⟩
+    | succ n ih =>
+      rw [Function.iterate_succ_apply', Function.iterate_succ_apply']
+      rintro y ⟨x, hx, hy⟩
+      obtain ⟨z, hz, hS⟩ := ih x hx
+      obtain ⟨y', ⟨hy', hL⟩, hS'⟩ := hstep x z hS y hy
+      exact ⟨y', ⟨⟨z, hz, hy'⟩, hL⟩, hS'⟩
+  refine (Set.image_mono (sub n)).antisymm ?_
+  rintro _ ⟨y, hy, rfl⟩
+  obtain ⟨y', hy', hS⟩ := sim n y hy
+  exact ⟨y', hy', (hread _ _ hS).symm⟩
+
+/-- Under an injective observation one step of agreement is agreement for ever. -/
+theorem all_horizons_of_injective (inj : Function.Injective h)
+    (one : ∀ Γ ⊆ L, h '' lawNext step L Γ = h '' evidenceNext step L Γ)
+    (Γ : Set X) (hΓ : Γ ⊆ L) (n : ℕ) :
+    h '' (lawNext step L)^[n] Γ = h '' (evidenceNext step L)^[n] Γ := by
+  have H := (observed_readings_agree_iff step L h).1 one
+  refine all_horizons_of_simulation step L h (fun x z => x = z ∧ x ∈ L) (fun x hx => ⟨rfl, hx⟩)
+    (fun _ _ e => by rw [e.1]) ?_ Γ hΓ n
+  rintro x _ ⟨rfl, hx⟩ y hy
+  obtain ⟨z, ⟨hz, hL⟩, e⟩ := H x hx y hy
+  obtain rfl := inj e
+  exact ⟨z, ⟨hz, hL⟩, rfl, hL⟩
+
+end Horizon
+
+/-! ### No horizon short of the periods suffices -/
+
+namespace Periods
+variable {k : ℕ} (p : Fin k → ℕ) [∀ i, NeZero (p i)]
+
+abbrev St := Fin 3 ⊕ (Σ i : Fin k, Fin (p i))
+
+def next : St p → Set (St p) := fun x => match x with
+  | .inl a => if a = 0 then {y | y = .inl 1 ∨ y = .inl 2 ∨ ∃ i, y = .inr ⟨i, 0⟩} else {.inl a}
+  | .inr ⟨i, j⟩ => {.inr ⟨i, j + 1⟩}
+
+def law : Set (St p) := {x | x ≠ .inl 2}
+
+def read : St p → Bool := fun x => match x with
+  | .inl a => decide (a = 2)
+  | .inr ⟨i, j⟩ => decide ((j : ℕ) + 1 < p i)
+
+def cyc (n : ℕ) : Set (St p) := {y | ∃ i, y = .inr ⟨i, Fin.ofNat (p i) n⟩}
+
+theorem law_iter (n : ℕ) :
+    (lawNext (next p) (law p))^[n + 1] {.inl 0} = insert (.inl 1) (cyc p n) := by
+  induction n with
+  | zero =>
+    ext y
+    simp only [zero_add, Function.iterate_one, lawNext, PointDetermination.ext, Set.mem_singleton_iff,
+      exists_eq_left, next, if_true, Set.mem_inter_iff, Set.mem_ofPred_eq, law, cyc, Set.mem_insert_iff,
+      Fin.ofNat_zero]
+    constructor
+    · rintro ⟨h | h | h, hy⟩
+      exacts [Or.inl h, absurd h hy, Or.inr h]
+    · rintro (rfl | ⟨i, rfl⟩)
+      · exact ⟨Or.inl rfl, by simp⟩
+      · exact ⟨Or.inr (Or.inr ⟨i, rfl⟩), by simp⟩
+  | succ n ih =>
+    rw [Function.iterate_succ_apply', ih]
+    have hs : ∀ i, (Fin.ofNat (p i) n) + 1 = Fin.ofNat (p i) (n + 1) := fun i => by
+      apply Fin.ext; simp [Fin.val_add, Fin.val_ofNat, Nat.add_mod]
+    ext y
+    constructor
+    · rintro ⟨⟨x, rfl | ⟨i, rfl⟩, hy⟩, _⟩
+      · simp [next] at hy; exact Or.inl hy
+      · simp only [next, Set.mem_singleton_iff, hs] at hy; exact Or.inr ⟨i, hy⟩
+    · rintro (rfl | ⟨i, rfl⟩)
+      · exact ⟨⟨.inl 1, Or.inl rfl, by simp [next]⟩, by simp [law]⟩
+      · exact ⟨⟨_, Or.inr ⟨i, rfl⟩, by simp only [next, Set.mem_singleton_iff, hs]⟩, by simp [law]⟩
+
+theorem evidence_iter (n : ℕ) :
+    (evidenceNext (next p) (law p))^[n + 1] {.inl 0} = insert (.inl 2) (insert (.inl 1) (cyc p n)) := by
+  induction n with
+  | zero =>
+    ext y
+    simp [evidenceNext, PointDetermination.ext, next, cyc]
+    tauto
+  | succ n ih =>
+    rw [Function.iterate_succ_apply', ih]
+    have hs : ∀ i, (Fin.ofNat (p i) n) + 1 = Fin.ofNat (p i) (n + 1) := fun i => by
+      apply Fin.ext; simp [Fin.val_add, Fin.val_ofNat, Nat.add_mod]
+    ext y
+    constructor
+    · rintro ⟨x, rfl | rfl | ⟨i, rfl⟩, hy⟩
+      · simp [next] at hy; exact Or.inl hy
+      · simp [next] at hy; exact Or.inr (Or.inl hy)
+      · simp only [next, Set.mem_singleton_iff, hs] at hy; exact Or.inr (Or.inr ⟨i, hy⟩)
+    · rintro (rfl | rfl | ⟨i, rfl⟩)
+      · exact ⟨.inl 2, Or.inl rfl, by simp [next]⟩
+      · exact ⟨.inl 1, Or.inr (Or.inl rfl), by simp [next]⟩
+      · exact ⟨_, Or.inr (Or.inr ⟨i, rfl⟩), by simp only [next, Set.mem_singleton_iff, hs]⟩
+
+/-- The two readings differ exactly at the positive common multiples of the periods. -/
+theorem agree_iff (n : ℕ) :
+    read p '' (lawNext (next p) (law p))^[n] {.inl 0} =
+        read p '' (evidenceNext (next p) (law p))^[n] {.inl 0} ↔ n = 0 ∨ ∃ i, ¬ p i ∣ n := by
+  cases n with
+  | zero => simp
+  | succ n =>
+    have key : ∀ i, read p (.inr ⟨i, Fin.ofNat (p i) n⟩) = true ↔ ¬ p i ∣ n + 1 := by
+      intro i
+      have hp : 0 < p i := Nat.pos_of_ne_zero (NeZero.ne _)
+      have hm := Nat.mod_lt n hp
+      have : p i ∣ n + 1 ↔ n % p i + 1 = p i := by
+        rw [Nat.dvd_iff_mod_eq_zero, Nat.add_mod]
+        rcases Nat.lt_or_ge (p i) 2 with h2 | h2
+        · have : p i = 1 := by omega
+          simp [this, Nat.mod_one]
+        · rw [Nat.mod_eq_of_lt (show 1 < p i by omega)]
+          rcases Nat.lt_or_ge (n % p i + 1) (p i) with h | h
+          · rw [Nat.mod_eq_of_lt h]; omega
+          · rw [show n % p i + 1 = p i by omega, Nat.mod_self]; simp
+      simp only [read, Fin.val_ofNat, decide_eq_true_eq, this]
+      omega
+    rw [law_iter, evidence_iter]
+    simp only [Nat.succ_ne_zero, false_or]
+    constructor
+    · intro H
+      have : true ∈ read p '' insert (.inl 1) (cyc p n) := by
+        rw [H]; exact ⟨.inl 2, Set.mem_insert _ _, by simp [read]⟩
+      obtain ⟨y, rfl | ⟨i, rfl⟩, hy⟩ := this
+      · simp [read] at hy
+      · exact ⟨i, (key i).1 hy⟩
+    · rintro ⟨i, hi⟩
+      rw [Set.image_insert_eq (a := Sum.inl 2)]
+      refine (Set.insert_eq_of_mem ?_).symm
+      exact ⟨_, Or.inr ⟨i, rfl⟩, by rw [(key i).2 hi]; simp [read]⟩
+
+theorem card_states : Fintype.card (St p) = 3 + ∑ i, p i := by
+  simp [St]
+
+end Periods
+
+/-- For every `N` there is a system on `N + 3` states whose readings agree before `N` and differ at `N`. -/
+theorem no_uniform_horizon (N : ℕ) (hN : 0 < N) :
+    ∃ (X : Type) (_ : Fintype X) (step : X → Set X) (L : Set X) (h : X → Bool) (x : X),
+      Fintype.card X = N + 3 ∧ x ∈ L ∧
+      (∀ n < N, h '' (lawNext step L)^[n] {x} = h '' (evidenceNext step L)^[n] {x}) ∧
+      h '' (lawNext step L)^[N] {x} ≠ h '' (evidenceNext step L)^[N] {x} := by
+  obtain ⟨p, hp⟩ : ∃ p : Fin 1 → ℕ, p = fun _ => N := ⟨_, rfl⟩
+  have : ∀ i, NeZero (p i) := fun i => ⟨by rw [hp]; exact hN.ne'⟩
+  refine ⟨Periods.St p, inferInstance, Periods.next p, Periods.law p, Periods.read p, .inl 0,
+    ?_, by simp [Periods.law], fun n hn => (Periods.agree_iff p n).2 ?_, fun H => ?_⟩
+  · rw [Periods.card_states]; simp [hp, add_comm]
+  · rcases Nat.eq_zero_or_pos n with h | h
+    · exact Or.inl h
+    · exact Or.inr ⟨0, fun hd => absurd (Nat.le_of_dvd h (by simpa [hp] using hd)) (not_le.2 hn)⟩
+  · rcases (Periods.agree_iff p N).1 H with h | ⟨_, h⟩
+    · omega
+    · exact h (by simp [hp])
+
+/-- The first horizon at which the readings differ is the least common multiple of the periods. -/
+theorem first_difference_at_lcm {k : ℕ} (p : Fin k → ℕ) [∀ i, NeZero (p i)] :
+    (∀ n < Finset.univ.lcm p, Periods.read p '' (lawNext (Periods.next p) (Periods.law p))^[n] {.inl 0} =
+        Periods.read p '' (evidenceNext (Periods.next p) (Periods.law p))^[n] {.inl 0}) ∧
+      Periods.read p '' (lawNext (Periods.next p) (Periods.law p))^[Finset.univ.lcm p] {.inl 0} ≠
+        Periods.read p '' (evidenceNext (Periods.next p) (Periods.law p))^[Finset.univ.lcm p] {.inl 0} := by
+  have pos : Finset.univ.lcm p ≠ 0 := by
+    rw [Ne, Finset.lcm_eq_zero_iff]; rintro ⟨i, _, hi⟩; exact NeZero.ne (p i) hi
+  refine ⟨fun n hn => (Periods.agree_iff p n).2 ?_, fun H => ?_⟩
+  · by_contra hc
+    push Not at hc
+    have : Finset.univ.lcm p ∣ n := Finset.lcm_dvd fun i _ => hc.2 i
+    exact absurd (Nat.le_of_dvd (Nat.pos_of_ne_zero hc.1) this) (not_le.2 hn)
+  · rcases (Periods.agree_iff p _).1 H with h | ⟨i, h⟩
+    · exact pos h
+    · exact h (Finset.dvd_lcm (Finset.mem_univ i))
+
+/-! ## E. When succession commutes with formation -/
+
+section Formation
+variable {X Y : Type} (s₁ : X → Set X) (s₂ : Y → Set Y)
+
+theorem formation_succession_iff (K K' : X → Y → Prop) :
+    (∀ Γ₁ Γ₂, PointDetermination.ext (prodStep s₁ s₂) (join Γ₁ Γ₂ K) =
+        join (PointDetermination.ext s₁ Γ₁) (PointDetermination.ext s₂ Γ₂) K') ↔
+      ∀ x y, ∀ x' ∈ s₁ x, ∀ y' ∈ s₂ y, (K x y ↔ K' x' y') := by
+  constructor
+  · intro H x y x' hx y' hy
+    have e := Set.ext_iff.1 (H {x} {y}) (x', y')
+    constructor
+    · intro hK
+      exact (e.1 ⟨(x, y), ⟨rfl, rfl, hK⟩, hx, hy⟩).2.2
+    · intro hK
+      obtain ⟨⟨a, b⟩, ⟨rfl, rfl, hk⟩, _⟩ := e.2 ⟨⟨x, rfl, hx⟩, ⟨y, rfl, hy⟩, hK⟩
+      exact hk
+  · intro H Γ₁ Γ₂
+    ext ⟨x', y'⟩
+    constructor
+    · rintro ⟨⟨x, y⟩, ⟨h1, h2, hK⟩, hx, hy⟩
+      exact ⟨⟨x, h1, hx⟩, ⟨y, h2, hy⟩, (H x y x' hx y' hy).1 hK⟩
+    · rintro ⟨⟨x, h1, hx⟩, ⟨y, h2, hy⟩, hK⟩
+      exact ⟨(x, y), ⟨h1, h2, (H x y x' hx y' hy).2 hK⟩, hx, hy⟩
+
+/-- With one compatibility throughout: it must be constant on the classes of joint succession. -/
+theorem formation_succession_iff_classes (K : X → Y → Prop) :
+    (∀ Γ₁ Γ₂, PointDetermination.ext (prodStep s₁ s₂) (join Γ₁ Γ₂ K) =
+        join (PointDetermination.ext s₁ Γ₁) (PointDetermination.ext s₂ Γ₂) K) ↔
+      ∀ a b, Relation.EqvGen (fun a b => b ∈ prodStep s₁ s₂ a) a b → (K a.1 a.2 ↔ K b.1 b.2) := by
+  rw [formation_succession_iff]
+  constructor
+  · intro H a b hab
+    induction hab with
+    | rel a b h => exact H _ _ _ h.1 _ h.2
+    | refl => exact Iff.rfl
+    | symm _ _ _ ih => exact ih.symm
+    | trans _ _ _ _ _ i j => exact i.trans j
+  · intro H x y x' hx y' hy
+    exact H (x, y) (x', y') (.rel _ _ ⟨hx, hy⟩)
+
+theorem formation_succession_free (K : Bool → Bool → Prop) :
+    (∀ Γ₁ Γ₂, PointDetermination.ext (prodStep free free) (join Γ₁ Γ₂ K) =
+        join (PointDetermination.ext free Γ₁) (PointDetermination.ext free Γ₂) K) ↔
+      ∀ a b c d, (K a b ↔ K c d) := by
+  rw [formation_succession_iff]
+  exact ⟨fun H a b c d => H a b c trivial d trivial, fun H x y x' _ y' _ => H x y x' y'⟩
+
+end Formation
+
+/-! ## F. A witness: the present is settled although the original never is -/
+
+def threeTests : Model (Fin 3) (Fin 3) Bool where
+  read e x := decide (x = e)
+  effect e x := if x = e then x else e + 1
+
+theorem present_not_original :
+    (∀ x x', x ≠ x' → ∃ w, threeTests.run (preset w) x ≠ threeTests.run (preset w) x') ∧
+    (¬ ∃ w : List (Fin 3), ∀ x x', threeTests.run (preset w) x = threeTests.run (preset w) x' → x = x') ∧
+    ∃ w : List (Fin 3), ∀ x x', threeTests.run (preset w) x = threeTests.run (preset w) x' →
+      threeTests.final w x = threeTests.final w x' := by
+  have sep : ∀ x x', x ≠ x' → ∃ w, threeTests.run (preset w) x ≠ threeTests.run (preset w) x' := by
+    intro x x' hx
+    refine ⟨[x], ?_⟩
+    simp only [preset, Model.run, threeTests, ne_eq, List.cons.injEq, and_true]
+    simp [Ne.symm hx]
+  refine ⟨sep, ?_, homing_of_reduced threeTests sep⟩
+  rintro ⟨w, hw⟩
+  cases w with
+  | nil => exact absurd (hw 0 1 rfl) (by decide)
+  | cons e w =>
+    have key : ∀ a b : Fin 3, a ≠ e → b ≠ e → a = b := by
+      intro a b ha hb
+      apply hw
+      simp only [preset, Model.run, threeTests, ha, hb, if_false, decide_false]
+    have h12 : ∀ e : Fin 3, ∃ a b : Fin 3, a ≠ e ∧ b ≠ e ∧ a ≠ b := by decide
+    obtain ⟨a, b, ha, hb, hab⟩ := h12 e
+    exact hab (key a b ha hb)
+
+#print axioms homing_iff
+#print axioms homing_short
+#print axioms homing_of_reduced
+#print axioms synchronizing_iff
+#print axioms forall_exists_separates_append_iff'
+#print axioms short_word
+#print axioms all_goals
+#print axioms horizon_bound
+#print axioms all_horizons_of_simulation
+#print axioms all_horizons_of_injective
+#print axioms Periods.agree_iff
+#print axioms no_uniform_horizon
+#print axioms first_difference_at_lcm
+#print axioms formation_succession_iff
+#print axioms formation_succession_iff_classes
+#print axioms formation_succession_free
+#print axioms present_not_original
+end D1
+~~~~
+
+### Matcher arm: one run of the repair-and-install machine (`w/D2/Results.lean`)
+
+*New Lean, compiled during the first study without `sorry` (V.lean keeps its intended `exact?` failures).* SHA-256 `54b33e1c158a314b2819c06028887bb82ff1028e2795aec6d1b86c40ae381907`.
+
+~~~~lean
+import CascadeMemory.Inquiry.DisturbingTests.AdaptivePlans
+import CascadeMemory.Organization.Occupancy.Replacement.FutureEquivalence
+import CascadeMemory.State.Observation.ResetWords
+
+set_option autoImplicit false
+
+namespace D2
+
+open Cascade.Inquiry.DisturbingTests.AdaptivePlans
+open Cascade.Organization.Occupancy.Replacement
+open Cascade.State.Observation
+
+/-! ## General: a test menu each of whose tests merges a pair has no identifying strategy -/
+section General
+variable {X E Y : Type*} (M : Model X E Y)
+
+theorem not_adaptive_of_first_merges (D : Pairs X) (hD : Model.occupied D)
+    (h : ∀ e, ∃ x x', D x x' ∧ M.read e x = M.read e x' ∧ M.effect e x = M.effect e x') :
+    ¬ M.adaptive D := by
+  rintro ⟨t, ht⟩
+  cases t with
+  | done a => obtain ⟨x, x', hx⟩ := hD; exact ht x x' hx rfl
+  | ask e k =>
+    obtain ⟨x, x', hd, hr, he⟩ := h e
+    exact ht x x' hd (by simp only [Model.run, hr, he])
+
+theorem read_of_run_eq (p s : List E) (e : E) : ∀ x x' : X,
+    M.run (preset (p ++ e :: s)) x = M.run (preset (p ++ e :: s)) x' →
+    M.read e (M.final p x) = M.read e (M.final p x') := by
+  induction p with
+  | nil => intro x x' h; exact (List.cons.inj h).1
+  | cons a p ih => intro x x' h; exact ih _ _ (List.cons.inj h).2
+
+theorem run_suffix (p s : List E) : ∀ x x' : X,
+    M.run (preset (p ++ s)) x = M.run (preset (p ++ s)) x' →
+    M.run (preset s) (M.final p x) = M.run (preset s) (M.final p x') := by
+  induction p with
+  | nil => intro x x' h; exact h
+  | cons a p ih => intro x x' h; exact ih _ _ (List.cons.inj h).2
+
+end General
+
+/-! ## The repair-and-install machine as a test model -/
+variable {R K V : Type} [DecidableEq R] [DecidableEq K]
+
+def machine : Model (Config R K V) (RIOp R K V) (R → V) where
+  read _ σ := roleState σ
+  effect o σ := o.act σ
+
+abbrev All : Pairs (Config R K V) := disagreements (fun _ => True) id
+
+theorem final_eq_runRI (w : List (RIOp R K V)) (σ : Config R K V) :
+    (machine (R := R) (K := K) (V := V)).final w σ = runRI σ w := rfl
+
+/-- R1. No adaptive strategy identifies the configuration. -/
+theorem no_single_run [Nonempty R] [Nontrivial K] [Nontrivial V] :
+    ¬ (machine (R := R) (K := K) (V := V)).adaptive All := by
+  obtain ⟨r0⟩ := ‹Nonempty R›
+  obtain ⟨j, j', hj⟩ := exists_pair_ne K
+  obtain ⟨v, v', hv⟩ := exists_pair_ne V
+  apply not_adaptive_of_first_merges
+  · exact ⟨⟨fun _ => j, fun _ => v⟩, ⟨fun _ => j, fun _ => v'⟩, trivial, trivial,
+      fun h => hv (congrFun (congrArg Config.cond h) j)⟩
+  rintro (⟨k, w⟩ | ⟨r, k⟩)
+  · obtain ⟨i, hi⟩ := exists_ne k
+    refine ⟨⟨fun _ => i, fun _ => v⟩, ⟨fun _ => i, Function.update (fun _ => v) k v'⟩,
+      ⟨trivial, trivial, fun h => hv ?_⟩, ?_, ?_⟩
+    · have := congrFun (congrArg Config.cond h) k
+      simpa using this
+    · funext r
+      simp [machine, roleState, hi]
+    · simp [machine, RIOp.act, repair]
+  · refine ⟨⟨fun _ => j, fun _ => v⟩, ⟨Function.update (fun _ => j) r j', fun _ => v⟩,
+      ⟨trivial, trivial, fun h => hj ?_⟩, rfl, ?_⟩
+    · have := congrFun (congrArg Config.occ h) r
+      simpa using this
+    · simp [machine, RIOp.act, install]
+
+/-- R1'. The same when no constituent may start in two roles. -/
+theorem no_single_run_injective [Nonempty R] [Nontrivial V] (f : R → K) (hf : Function.Injective f)
+    (j' : K) (hj' : ∀ r, f r ≠ j') :
+    ¬ (machine (R := R) (K := K) (V := V)).adaptive
+      (disagreements (fun σ => Function.Injective σ.occ) id) := by
+  obtain ⟨r0⟩ := ‹Nonempty R›
+  obtain ⟨v, v', hv⟩ := exists_pair_ne V
+  have upd : ∀ s, Function.Injective (Function.update f s j') := by
+    intro s a b h
+    by_cases ha : a = s <;> by_cases hb : b = s
+    · rw [ha, hb]
+    · subst ha; rw [Function.update_self, Function.update_of_ne hb] at h; exact absurd h.symm (hj' b)
+    · subst hb; rw [Function.update_self, Function.update_of_ne ha] at h; exact absurd h (hj' a)
+    · rw [Function.update_of_ne ha, Function.update_of_ne hb] at h; exact hf h
+  apply not_adaptive_of_first_merges
+  · exact ⟨⟨f, fun _ => v⟩, ⟨f, fun _ => v'⟩, hf, hf,
+      fun h => hv (congrFun (congrArg Config.cond h) j')⟩
+  rintro (⟨k, w⟩ | ⟨r, k⟩)
+  · obtain ⟨g, hg, hk⟩ : ∃ g : R → K, Function.Injective g ∧ ∀ r, g r ≠ k := by
+      by_cases h : ∃ s, f s = k
+      · obtain ⟨s, hs⟩ := h
+        refine ⟨Function.update f s j', upd s, fun r => ?_⟩
+        by_cases hr : r = s
+        · subst hr; rw [Function.update_self, ← hs]; exact (hj' r).symm
+        · rw [Function.update_of_ne hr, ← hs]; exact fun e => hr (hf e)
+      · exact ⟨f, hf, fun r e => h ⟨r, e⟩⟩
+    refine ⟨⟨g, fun _ => v⟩, ⟨g, Function.update (fun _ => v) k v'⟩, ⟨hg, hg, fun h => hv ?_⟩, ?_, ?_⟩
+    · have := congrFun (congrArg Config.cond h) k
+      simpa using this
+    · funext r
+      simp [machine, roleState, hk r]
+    · simp [machine, RIOp.act, repair]
+  · refine ⟨⟨f, fun _ => v⟩, ⟨Function.update f r j', fun _ => v⟩,
+      ⟨hf, upd r, fun h => hj' r ?_⟩, rfl, ?_⟩
+    · have := congrFun (congrArg Config.occ h) r
+      simpa using this
+    · simp [machine, RIOp.act, install]
+
+/-! ## Each phase as one fixed word -/
+
+/-- Install every listed constituent into `r0`, once each. -/
+def installs (r0 : R) (ks : List K) : List (RIOp R K V) := ks.map (RIOp.ins r0)
+
+/-- For every listed constituent: two repairs with different values, and one further step to read the second. -/
+def probes (v0 v1 : V) (ks : List K) : List (RIOp R K V) :=
+  ks.flatMap fun k => [.rep k v0, .rep k v1, .rep k v1]
+
+theorem cond_runRI_installs (r0 : R) (ks : List K) : ∀ σ : Config R K V,
+    (runRI σ (installs r0 ks)).cond = σ.cond ∧ ∀ r, r ≠ r0 → (runRI σ (installs r0 ks)).occ r = σ.occ r := by
+  induction ks with
+  | nil => intro σ; exact ⟨rfl, fun _ _ => rfl⟩
+  | cons k ks ih =>
+    intro σ
+    obtain ⟨h1, h2⟩ := ih (install r0 k σ)
+    refine ⟨h1, fun r hr => (h2 r hr).trans ?_⟩
+    exact Function.update_of_ne hr _ _
+
+/-- The install word reads the condition of every listed constituent. -/
+theorem cond_of_installs_run (r0 : R) (ks : List K) (s : List (RIOp R K V)) (hs : s ≠ [])
+    (x x' : Config R K V)
+    (h : machine.run (preset (installs r0 ks ++ s)) x = machine.run (preset (installs r0 ks ++ s)) x') :
+    ∀ k ∈ ks, x.cond k = x'.cond k := by
+  intro k hk
+  obtain ⟨a, b, rfl⟩ := List.append_of_mem hk
+  obtain ⟨e, t, he⟩ : ∃ e t, installs (V := V) r0 b ++ s = e :: t := by
+    cases hb : installs (V := V) r0 b ++ s with
+    | nil => exact absurd (List.append_eq_nil_iff.1 hb).2 hs
+    | cons e t => exact ⟨e, t, rfl⟩
+  have hw : installs (V := V) r0 (a ++ k :: b) ++ s = (installs r0 a ++ [.ins r0 k]) ++ e :: t := by
+    rw [← he]; simp [installs]
+  rw [hw] at h
+  have key := congrFun (read_of_run_eq machine _ _ _ _ _ h) r0
+  have val : ∀ σ : Config R K V,
+      roleState (machine.final (installs r0 a ++ [.ins r0 k]) σ) r0 = σ.cond k := by
+    intro σ
+    rw [final_eq_runRI, runRI, List.foldl_append]
+    change (runRI σ (installs r0 a)).cond (Function.update (runRI σ (installs r0 a)).occ r0 k r0) = _
+    rw [Function.update_self, (cond_runRI_installs r0 a σ).1]
+  exact (val x).symm.trans (key.trans (val x'))
+
+/-- The probe word reads which roles each listed constituent fills. -/
+theorem occ_of_probes_run {v0 v1 : V} (hv : v0 ≠ v1) (ks : List K) (x x' : Config R K V)
+    (h : machine.run (preset (probes v0 v1 ks)) x = machine.run (preset (probes v0 v1 ks)) x') :
+    ∀ k ∈ ks, ∀ r, (x.occ r = k ↔ x'.occ r = k) := by
+  induction ks generalizing x x' with
+  | nil => simp
+  | cons k0 ks ih =>
+    have h' : machine.run (preset ([.rep k0 v0, .rep k0 v1, .rep k0 v1] ++ probes v0 v1 ks)) x
+        = machine.run (preset ([.rep k0 v0, .rep k0 v1, .rep k0 v1] ++ probes v0 v1 ks)) x' := h
+    intro k hk r
+    rcases List.mem_cons.1 hk with rfl | hk
+    · have a := congrFun (read_of_run_eq machine [.rep k v0] (.rep k v1 :: probes v0 v1 ks)
+        (.rep k v1) x x' h') r
+      have b := congrFun (read_of_run_eq machine [.rep k v0, .rep k v1] (probes v0 v1 ks)
+        (.rep k v1) x x' h') r
+      have A : ∀ σ : Config R K V, roleState (repair k v0 σ) r
+          = if σ.occ r = k then v0 else σ.cond (σ.occ r) := fun σ => by
+        simp [roleState, repair, Function.update_apply]
+      have B : ∀ σ : Config R K V, roleState (repair k v1 (repair k v0 σ)) r
+          = if σ.occ r = k then v1 else σ.cond (σ.occ r) := fun σ => by
+        by_cases p : σ.occ r = k <;> simp [roleState, repair, p]
+      change roleState (repair k v0 x) r = roleState (repair k v0 x') r at a
+      change roleState (repair k v1 (repair k v0 x)) r = roleState (repair k v1 (repair k v0 x')) r at b
+      rw [A, A] at a
+      rw [B, B] at b
+      by_cases p : x.occ r = k <;> by_cases q : x'.occ r = k
+      · exact iff_of_true p q
+      · rw [ite_eq_left p, ite_eq_right q] at a b
+        exact absurd (a.trans b.symm) hv
+      · rw [ite_eq_right p, ite_eq_left q] at a b
+        exact absurd (a.symm.trans b) hv
+      · exact iff_of_false p q
+    · have := ih _ _ (run_suffix machine [.rep k0 v0, .rep k0 v1, .rep k0 v1] _ x x' h') k hk r
+      exact this
+
+/-- R2a. Installations alone: one fixed word attains the whole future-equivalence quotient. -/
+theorem installs_one_run (r0 : R) (ks : List K) (hks : ∀ k, k ∈ ks) (k0 : K) (x x' : Config R K V)
+    (h : machine.run (preset (installs r0 ks ++ [.ins r0 k0])) x
+       = machine.run (preset (installs r0 ks ++ [.ins r0 k0])) x') :
+    x.cond = x'.cond ∧ roleState x = roleState x' := by
+  refine ⟨funext fun k => cond_of_installs_run r0 ks _ (by simp) x x' h k (hks k), ?_⟩
+  cases ks with
+  | nil => exact absurd (hks k0) List.not_mem_nil
+  | cons a t => exact (List.cons.inj h).1
+
+/-- R2b. Constituent repairs alone: one fixed word attains the occupancies. -/
+theorem repairs_one_run {v0 v1 : V} (hv : v0 ≠ v1) (ks : List K) (hks : ∀ k, k ∈ ks)
+    (x x' : Config R K V)
+    (h : machine.run (preset (probes v0 v1 ks)) x = machine.run (preset (probes v0 v1 ks)) x') :
+    x.occ = x'.occ := by
+  funext r
+  exact ((occ_of_probes_run hv ks x x' h (x.occ r) (hks _) r).1 rfl).symm
+
+/-- Read all conditions through `r0`, then probe all constituents. -/
+def bestWord (r0 : R) (v0 v1 : V) (ks : List K) : List (RIOp R K V) :=
+  installs r0 ks ++ probes v0 v1 ks
+
+/-- R3. Exactly what the word leaves unknown: which constituent, among those in the same condition, filled `r0`. -/
+theorem bestWord_eq_iff (r0 : R) {v0 v1 : V} (hv : v0 ≠ v1) (k0 : K) (t : List K)
+    (hks : ∀ k, k ∈ k0 :: t) (x x' : Config R K V) :
+    machine.run (preset (bestWord r0 v0 v1 (k0 :: t))) x
+        = machine.run (preset (bestWord r0 v0 v1 (k0 :: t))) x' ↔
+      x.cond = x'.cond ∧ roleState x r0 = roleState x' r0 ∧ ∀ r, r ≠ r0 → x.occ r = x'.occ r := by
+  constructor
+  · intro h
+    have hc : x.cond = x'.cond := funext fun k =>
+      cond_of_installs_run r0 (k0 :: t) _ (by simp [probes]) x x' h k (hks k)
+    refine ⟨hc, congrFun (List.cons.inj h).1 r0, fun r hr => ?_⟩
+    have := repairs_one_run hv (k0 :: t) hks _ _ (run_suffix machine _ _ x x' h)
+    have := congrFun this r
+    rw [final_eq_runRI, final_eq_runRI, (cond_runRI_installs r0 _ x).2 r hr,
+      (cond_runRI_installs r0 _ x').2 r hr] at this
+    exact this
+  · rintro ⟨hc, h0, ho⟩
+    have hrs : roleState x = roleState x' := by
+      funext r
+      by_cases hr : r = r0
+      · subst hr; exact h0
+      · simp only [roleState, Function.comp_apply, ho r hr, hc]
+    have he : install r0 k0 x = install r0 k0 x' := by
+      have : Function.update x.occ r0 k0 = Function.update x'.occ r0 k0 := by
+        funext r
+        by_cases hr : r = r0
+        · subst hr; simp
+        · simp [hr, ho r hr]
+      simp [install, this, hc]
+    show roleState x :: _ = roleState x' :: _
+    rw [hrs]
+    exact congrArg _ (congrArg _ he)
+
+/-- R4. That one fixed word is at least as informative as every adaptive strategy that begins by installing into
+`r0`. -/
+theorem bestWord_refines (r0 : R) {v0 v1 : V} (hv : v0 ≠ v1) (k0 : K) (t : List K)
+    (hks : ∀ k, k ∈ k0 :: t) (k : K) (next : (R → V) → Tree (RIOp R K V) (R → V)) :
+    machine.Refines (fun _ => True) (preset (bestWord r0 v0 v1 (k0 :: t)))
+      (.ask (.ins r0 k) next) := by
+  intro x x' _ _ h
+  have hh := (List.cons.inj h).1
+  obtain ⟨hc, _, ho⟩ := (bestWord_eq_iff r0 hv k0 t hks x x').1 h
+  have he : install r0 k x = install r0 k x' := by
+    have : Function.update x.occ r0 k = Function.update x'.occ r0 k := by
+      funext r
+      by_cases hr : r = r0
+      · subst hr; simp
+      · simp [hr, ho r hr]
+    simp [install, this, hc]
+  change roleState x = roleState x' at hh
+  show roleState x :: machine.run (next (roleState x)) (install r0 k x)
+    = roleState x' :: machine.run (next (roleState x')) (install r0 k x')
+  rw [hh, he]
+
+/-- R5. Where conditions are pairwise different, one fixed word of installations identifies the configuration. -/
+theorem injective_one_run (r0 : R) (ks : List K) (hks : ∀ k, k ∈ ks) (k0 : K) :
+    separates (disagreements (fun σ : Config R K V => Function.Injective σ.cond) id)
+      (machine.run (preset (installs r0 ks ++ [.ins r0 k0]))) := by
+  rintro ⟨o, c⟩ ⟨o', c'⟩ ⟨hi, _, hne⟩ h
+  obtain ⟨hc, hr⟩ := installs_one_run r0 ks hks k0 _ _ h
+  simp only at hc
+  subst hc
+  have : o = o' := funext fun r => hi (congrFun hr r)
+  exact hne (by simp [this])
+
+/-! ## The current configuration, by contrast, needs no reading at all -/
+
+theorem coordinate_run {S : Type*} (f : Config R K V → S) (c : RIOp R K V → Option S)
+    (hf : ∀ o σ, f (o.act σ) = (c o).getD (f σ)) (w : List (RIOp R K V)) : ∀ σ,
+    f (runRI σ w) = ResetWords.run c w (f σ) := by
+  induction w with
+  | nil => intro σ; rfl
+  | cons o w ih =>
+    intro σ
+    exact (ih (o.act σ)).trans (congrArg (ResetWords.run c w) (hf o σ))
+
+/-- R6. A word forgets the whole beginning iff it repairs every constituent and installs into every role. -/
+theorem synchronizes_iff [Nontrivial K] [Nontrivial V] [Nonempty R] (w : List (RIOp R K V)) :
+    (∃ τ, ∀ σ : Config R K V, runRI σ w = τ) ↔
+      (∀ k, ∃ v, RIOp.rep k v ∈ w) ∧ ∀ r, ∃ k, RIOp.ins r k ∈ w := by
+  let cc : K → RIOp R K V → Option V := fun k o => match o with
+    | .rep k' v => if k = k' then some v else none
+    | .ins _ _ => none
+  let co : R → RIOp R K V → Option K := fun r o => match o with
+    | .rep _ _ => none
+    | .ins r' k => if r = r' then some k else none
+  have hc : ∀ k (σ : Config R K V), (runRI σ w).cond k = ResetWords.run (cc k) w (σ.cond k) := by
+    intro k σ
+    refine coordinate_run (fun σ => σ.cond k) (cc k) (fun o σ => ?_) w σ
+    cases o with
+    | rep k' v =>
+      by_cases h : k = k'
+      · subst h; simp [cc, RIOp.act, repair]
+      · simp [cc, RIOp.act, repair, h]
+    | ins r k' => rfl
+  have ho : ∀ r (σ : Config R K V), (runRI σ w).occ r = ResetWords.run (co r) w (σ.occ r) := by
+    intro r σ
+    refine coordinate_run (fun σ => σ.occ r) (co r) (fun o σ => ?_) w σ
+    cases o with
+    | rep k' v => rfl
+    | ins r' k =>
+      by_cases h : r = r'
+      · subst h; simp [co, RIOp.act, install]
+      · simp [co, RIOp.act, install, h]
+  have hccs : ∀ k, (∃ a ∈ w, (cc k a).isSome) ↔ ∃ v, RIOp.rep k v ∈ w := by
+    intro k
+    constructor
+    · rintro ⟨(⟨k', v⟩ | ⟨r, k'⟩), ha, h⟩
+      · by_cases e : k = k'
+        · exact ⟨v, e ▸ ha⟩
+        · simp [cc, e] at h
+      · simp [cc] at h
+    · rintro ⟨v, h⟩; exact ⟨_, h, by simp [cc]⟩
+  have hcos : ∀ r, (∃ a ∈ w, (co r a).isSome) ↔ ∃ k, RIOp.ins r k ∈ w := by
+    intro r
+    constructor
+    · rintro ⟨(⟨k', v⟩ | ⟨r', k⟩), ha, h⟩
+      · simp [co] at h
+      · by_cases e : r = r'
+        · exact ⟨k, e ▸ ha⟩
+        · simp [co, e] at h
+    · rintro ⟨k, h⟩; exact ⟨_, h, by simp [co]⟩
+  have dc := fun k => ResetWords.determined_iff_reset (cc k) w (I := Set.univ) Set.nontrivial_univ
+  have do' := fun r => ResetWords.determined_iff_reset (co r) w (I := Set.univ) Set.nontrivial_univ
+  obtain ⟨r0⟩ := ‹Nonempty R›
+  obtain ⟨j⟩ : Nonempty K := inferInstance
+  obtain ⟨u⟩ : Nonempty V := inferInstance
+  constructor
+  · rintro ⟨τ, hτ⟩
+    refine ⟨fun k => (hccs k).1 ((dc k).1 ⟨τ.cond k, fun s _ => ?_⟩),
+      fun r => (hcos r).1 ((do' r).1 ⟨τ.occ r, fun s _ => ?_⟩)⟩
+    · have := hc k ⟨fun _ => j, fun _ => s⟩
+      rw [hτ] at this; exact this.symm
+    · have := ho r ⟨fun _ => s, fun _ => u⟩
+      rw [hτ] at this; exact this.symm
+  · rintro ⟨h1, h2⟩
+    refine ⟨runRI ⟨fun _ => j, fun _ => u⟩ w, fun σ => ?_⟩
+    have ec : (runRI σ w).cond = (runRI ⟨fun _ => j, fun _ => u⟩ w).cond := by
+      funext k
+      obtain ⟨v, hv⟩ := (dc k).2 ((hccs k).2 (h1 k))
+      rw [hc, hc, hv _ trivial, hv _ trivial]
+    have eo : (runRI σ w).occ = (runRI ⟨fun _ => j, fun _ => u⟩ w).occ := by
+      funext r
+      obtain ⟨v, hv⟩ := (do' r).2 ((hcos r).2 (h2 r))
+      rw [ho, ho, hv _ trivial, hv _ trivial]
+    generalize runRI σ w = a at ec eo ⊢
+    generalize runRI (⟨fun _ => j, fun _ => u⟩ : Config R K V) w = b at ec eo ⊢
+    cases a; cases b; simp_all
+
+/-- R7. No adaptive strategy is as informative as both fixed words (uses R1, R2b, R3). -/
+theorem no_common_refinement [Nontrivial K] [Nontrivial V] (r0 : R) {v0 v1 : V} (hv : v0 ≠ v1)
+    (k0 : K) (t : List K) (hks : ∀ k, k ∈ k0 :: t) :
+    ¬ ∃ s : Tree (RIOp R K V) (R → V),
+      machine.Refines (fun _ => True) s (preset (bestWord r0 v0 v1 (k0 :: t))) ∧
+      machine.Refines (fun _ => True) s (preset (probes v0 v1 (k0 :: t))) := by
+  rintro ⟨s, h1, h2⟩
+  have : Nonempty R := ⟨r0⟩
+  refine no_single_run (R := R) (K := K) (V := V) ⟨s, fun x x' hd h => hd.2.2 ?_⟩
+  have hc := ((bestWord_eq_iff r0 hv k0 t hks x x').1 (h1 x x' trivial trivial h)).1
+  have ho := repairs_one_run hv (k0 :: t) hks x x' (h2 x x' trivial trivial h)
+  cases x; cases x'; simp_all
+
+end D2
+
+#print axioms D2.no_single_run
+#print axioms D2.no_single_run_injective
+#print axioms D2.installs_one_run
+#print axioms D2.repairs_one_run
+#print axioms D2.bestWord_eq_iff
+#print axioms D2.bestWord_refines
+#print axioms D2.injective_one_run
+#print axioms D2.synchronizes_iff
+#print axioms D2.no_common_refinement
+~~~~
+
+### Adversarial examples A to L, and the positive control J (`w/C/lean/All2.lean`)
+
+*New Lean, compiled during the first study without `sorry` (V.lean keeps its intended `exact?` failures).* SHA-256 `f2d176b3f506ff1bd93c7879c1640cb18fdd342db87b7f305a95572a3356a9cf`.
+
+~~~~lean
+import Mathlib
+import Organization.Occurrence
+import Organization.Incidence
+import CascadeMemory.Family.Expansion.ConsequentialRefinement
+import Organization.Supplier
+import CascadeMemory.Agreement.Rejoining.Factorization
+import CascadeMemory.Settling.Obstructions.Inseparability
+/-! Mechanical probes for a composite theorem `T`.  None of them says that `T` is worth having. -/
+namespace Probe
+open Lean Meta Elab Command Term
+
+def corpusHeads : List Name := [`Cascade, `Organization, `Form, `Inquiry, `Combined, `Ops, `Composite]
+def isCorpus (n : Name) : Bool := corpusHeads.any (·.isPrefixOf n)
+
+def valueOf (e : Environment) (n : Name) : Option Expr :=
+  match e.find? n with
+  | some (.thmInfo v) => some v.value
+  | some (.defnInfo v) => some v.value
+  | some (.opaqueInfo v) => some v.value
+  | _ => none
+
+/-- beta, zeta and projection normal form of a proof term (delta only for `Lean`-generated proofs is not done). -/
+partial def reduceCuts (e : Expr) : MetaM Expr :=
+  Meta.transform e (pre := fun e => do
+    let e' := e.headBeta
+    match e' with
+    | .letE _ _ v b _ => return .visit (b.instantiate1 v)
+    | .proj _ i s =>
+        let s' := s.headBeta
+        if s'.isAppOf ``And.intro then return .visit (s'.getAppArgs[2 + i]!) else return .continue
+    | _ =>
+      if e'.isAppOfArity ``And.left 3 || e'.isAppOfArity ``And.right 3 then
+        let s := e'.appArg!.headBeta
+        if s.isAppOfArity ``And.intro 4 then
+          return .visit (if e'.isAppOf ``And.left then s.getAppArgs[2]! else s.getAppArgs[3]!)
+      if e' == e then return .continue else return .visit e')
+
+def corpusConsts (e : Expr) : Array Name := e.getUsedConstants.filter isCorpus
+
+partial def closure (env : Environment) (todo : List Name) (seen : NameSet := {}) : NameSet :=
+  match todo with
+  | [] => seen
+  | n :: ns =>
+    if seen.contains n then closure env ns seen else
+    let v := ((valueOf env n).map (·.getUsedConstants.toList)).getD []
+    let t := ((env.find? n).map (·.type.getUsedConstants.toList)).getD []
+    closure env ((v ++ t).filter (fun m => isCorpus m && !seen.contains m) ++ ns) (seen.insert n)
+
+/-- theorem T1: citations before and after cut reduction; what vanished was padding. -/
+def cites (n : Name) : MetaM Unit := do
+  let env ← getEnv
+  let some v := valueOf env n | throwError "no value"
+  let isThm (m : Name) := (env.find? m).any fun | .thmInfo _ => true | _ => false
+  let raw := (corpusConsts v).filter isThm
+  let red := (corpusConsts (← reduceCuts v)).filter isThm
+  logInfo m!"CITES {n}\n  raw: {raw}\n  after cut reduction: {red}\n  padding: {raw.filter (!red.contains ·)}"
+
+/-- Does the proof of `n` rest, transitively, on `m`? (the `must_not_use` question) -/
+def rests (n m : Name) : MetaM Unit := do
+  logInfo m!"RESTS {n} on {m}: {(closure (← getEnv) [n]).contains m}"
+
+/-- Unused hypotheses of the proof term, after cut reduction. -/
+def unusedHyps (n : Name) : MetaM Unit := do
+  let some v := valueOf (← getEnv) n | throwError "no value"
+  lambdaTelescope (← reduceCuts v) fun xs b => do
+    let mut out := #[]
+    for x in xs do
+      if ← isProp (← inferType x) then
+        let used := b.containsFVar x.fvarId! || (← xs.anyM fun y => do return (← inferType y).containsFVar x.fvarId!)
+        unless used do out := out.push (← x.fvarId!.getUserName)
+    logInfo m!"UNUSED {n}: {out}"
+
+/-- Is `c` an instance of `g`?  Hypotheses of `g` must be found among those of `c`. -/
+def instanceAt (c g : Name) (tr : TransparencyMode) : MetaM Bool := do
+  let ct ← mkConstWithLevelParams c
+  forallTelescope (← inferType ct) fun xs goal => withoutModifyingState do
+    try
+      withTransparency tr do
+        let m ← mkFreshExprMVar goal
+        let mut gs := []
+        try gs ← m.mvarId!.apply (← mkConstWithFreshMVarLevels g)
+        catch _ =>
+          let e ← mkConstWithFreshMVarLevels g
+          let (ms, _, ty) ← forallMetaTelescope (← inferType e)
+          let some (a, b) := ty.iff? | throwError "no"
+          gs ← m.mvarId!.apply (mkApp3 (mkConst ``Iff.symm) a b (mkAppN e ms))
+          gs := gs ++ (ms.toList.map (·.mvarId!))
+        for h in gs do
+          unless ← h.isAssigned do
+            h.withContext do
+              let t ← instantiateMVars (← h.getType)
+              if (← isClass? t).isSome then h.assign (← synthInstance t) else h.assumption
+        let _ := xs
+        return true
+    catch _ => return false
+
+def instanceOf (c g : Name) : MetaM Unit := do
+  logInfo m!"INSTANCE {c} of {g}: reducible={← instanceAt c g .reducible} instances={← instanceAt c g .instances} default={← instanceAt c g .default}"
+
+/-- Parametricity: replace every constant under `pre` in the statement and proof of `n` by a variable of the same
+type.  If this typechecks with no abstracted *theorem*, the composite says nothing particular about `pre`. -/
+def abstractDev (n pre : Name) : MetaM Unit := do
+  let env ← getEnv
+  let some ci := env.find? n | throwError "?"
+  let v ← reduceCuts (ci.value! (allowOpaque := true))
+  let cs := ((ci.type.getUsedConstants ++ v.getUsedConstants).toList.eraseDups).filter (pre.isPrefixOf ·)
+  let thms := cs.filter fun m => (env.find? m).any fun | .thmInfo _ => true | _ => false
+  let rec go (l : List Name) (t v : Expr) : MetaM Bool :=
+    match l with
+    | [] => do
+      try
+        Meta.check v
+        isDefEq (← inferType v) t
+      catch _ => return false
+    | c :: cs => do
+      let info ← getConstInfo c
+      let sub (x : Expr) (e : Expr) := e.replace fun | .const m _ => if m == c then some x else none | _ => none
+      withLocalDeclD (c.updatePrefix .anonymous) info.type fun x => go cs (sub x t) (sub x v)
+  let datas := cs.filter (!thms.contains ·)
+  let onlyData ← if thms.isEmpty then go datas ci.type v else pure false
+  logInfo m!"PARAMETRIC {n} in {pre}: data={datas} theorems={thms}; proof survives abstraction={onlyData}"
+
+/-- which cheap tactics prove the statement of `n` with no corpus lemma named -/
+def closers (n : Name) : TermElabM Unit := do
+  let ty := (← getConstInfo n).type
+  let mut ok : Array String := #[]
+  for (s, stx) in ([("rfl", ← `(term| by intros; rfl)), ("simp_all", ← `(term| by intros; simp_all)),
+      ("tauto", ← `(term| by intros; tauto)), ("aesop", ← `(term| by intros; aesop)),
+      ("grind", ← `(term| by intros; grind)), ("decide", ← `(term| by decide))] : List (String × TSyntax `term)) do
+    let st ← saveState
+    try
+      let e ← withoutErrToSorry <| elabTermEnsuringType stx ty
+      Term.synthesizeSyntheticMVarsNoPostponing
+      let e ← instantiateMVars e
+      unless e.hasSorry || e.hasExprMVar do ok := ok.push s
+    catch _ => pure ()
+    st.restore
+  logInfo m!"CLOSERS {n}: {ok}"
+
+/-- try to derive False from the hypotheses alone -/
+def vacuous (n : Name) (extra : TSyntax `term) : TermElabM Unit := do
+  forallTelescope (← getConstInfo n).type fun xs _ => do
+    let goal ← mkForallFVars xs (mkConst ``False)
+    let st ← saveState
+    let r ← try
+        let e ← withoutErrToSorry <| elabTermEnsuringType extra goal
+        Term.synthesizeSyntheticMVarsNoPostponing
+        pure !(← instantiateMVars e).hasSorry
+      catch _ => pure false
+    st.restore
+    logInfo m!"VACUOUS {n}: {r}"
+
+/-- size of a proof term (shared nodes counted once) and how many corpus declarations cite each theorem -/
+def shortAndUsed (pre : Name) (maxSize k : Nat) : MetaM Unit := do
+  let env ← getEnv
+  let mut users : NameMap Nat := {}
+  let mut size : Array (Name × Nat) := #[]
+  for (n, ci) in env.constants.toList do
+    unless isCorpus n do continue
+    let v := (valueOf env n).getD ci.type
+    for m in v.getUsedConstants do
+      if isCorpus m && m != n then users := users.insert m ((users.find? m).getD 0 + 1)
+    if pre.isPrefixOf n && !n.isInternalDetail && !(env.isProjectionFn n) && !(`eq_).isPrefixOf (.mkSimple (n.getString!.take 3).toString) then
+      if let .thmInfo t := ci then size := size.push (n, ← t.value.numObjs)
+  let short := size.filter (·.2 ≤ maxSize) |>.map fun (n, s) => (n, s, (users.find? n).getD 0)
+  let long := size.map (fun (n, s) => (n, s, (users.find? n).getD 0)) |>.qsort (fun a b => a.2.1 > b.2.1)
+  logInfo m!"SHORT AND USED ({short.size} of {size.size} have ≤ {maxSize} nodes): {(short.qsort fun a b => a.2.2 > b.2.2).toList.take k}"
+  logInfo m!"LONGEST, with users: {long.toList.take k}\nof the longest tenth, unused: {((long.toList.take (long.size/10)).filter (·.2.2 == 0)).length} of {long.size/10}"
+
+def sizeOf' (n : Name) : MetaM Unit := do
+  let some v := valueOf (← getEnv) n | throwError "no value"
+  logInfo m!"SIZE {n}: {← v.numObjs}"
+
+/-- The whole cheap battery on one candidate `n`, against its two developments and a list of known theorems. -/
+def battery (n : Name) (devs : List Name) (known : List Name) : TermElabM Unit := do
+  closers n
+  unusedHyps n
+  cites n
+  for g in known do instanceOf n g
+  for d in devs do abstractDev n d
+  let (t, l) := ((← getConstInfo n).type, ``And)
+  let conj ← forallTelescope t fun _ b => pure (b.isAppOf l)
+  if conj then logInfo m!"CONJUNCTION {n}: test the parts separately"
+end Probe
+set_option autoImplicit false
+open Cascade.Answer Cascade.Assembly
+
+/-! ## A. Both sides cited and each indispensable to this proof; the statement needs neither. -/
+namespace Composite.A
+/-- copied from Observation/PointDetermination/Correspondences.lean (not yet compiled) -/
+theorem amalg_iff_image_eq_join {M X Y I : Type} {Γ : Set M} (S : PreSurgery Γ X Y I) :
+    Amalg S ↔ (fun m => (S.ins m, S.out m)) '' Γ =
+      join (S.ins '' Γ) (S.out '' Γ) (fun x y => S.ι x = S.κ y) := by
+  constructor
+  · intro hA
+    ext ⟨x, y⟩; constructor
+    · rintro ⟨m, hm, he⟩
+      simp only [Prod.mk.injEq] at he
+      obtain ⟨rfl, rfl⟩ := he
+      exact ⟨⟨m, hm, rfl⟩, ⟨m, hm, rfl⟩, S.compat m hm⟩
+    · rintro ⟨⟨m, hm, rfl⟩, ⟨m', hm', rfl⟩, e⟩
+      obtain ⟨m'', hm'', e1, e2⟩ := hA m hm m' hm' e
+      refine ⟨m'', hm'', ?_⟩
+      show (S.ins m'', S.out m'') = (S.ins m, S.out m')
+      rw [e1, e2]
+  · intro h m hm m' hm' e
+    have : (S.ins m, S.out m') ∈ join (S.ins '' Γ) (S.out '' Γ) (fun x y => S.ι x = S.κ y) :=
+      ⟨⟨m, hm, rfl⟩, ⟨m', hm', rfl⟩, e⟩
+    rw [← h] at this
+    obtain ⟨m'', hm'', he⟩ := this
+    simp only [Prod.mk.injEq] at he
+    exact ⟨m'', hm'', he.1, he.2⟩
+
+open Cascade.Assembly.Reconstruction Cascade.Agreement.Rejoining.Reconstruction in
+/-- composite of an Agreement/Assembly theorem with an Observation theorem -/
+theorem viaBoth {M X Y I : Type} {Γ : Set M} (S : PreSurgery Γ X Y I) :
+    img S = R (carrier S.ι S.κ) proj (E proj (img S)) ↔
+      (fun m => (S.ins m, S.out m)) '' Γ = join (S.ins '' Γ) (S.out '' Γ) (fun x y => S.ι x = S.κ y) :=
+  (amalg_iff_closed S).symm.trans (amalg_iff_image_eq_join S)
+
+open Cascade.Assembly.Reconstruction Cascade.Agreement.Rejoining.Reconstruction in
+/-- the same statement by unfolding: no amalgamation -/
+theorem direct {M X Y I : Type} {Γ : Set M} (S : PreSurgery Γ X Y I) :
+    img S = R (carrier S.ι S.κ) proj (E proj (img S)) ↔
+      (fun m => (S.ins m, S.out m)) '' Γ = join (S.ins '' Γ) (S.out '' Γ) (fun x y => S.ι x = S.κ y) := by
+  rw [E_img, R_sides]; rfl
+end Composite.A
+
+/-! ## B. Parametric padding: crosses three developments; the Settling side is inert. -/
+namespace Composite.B
+open Cascade.Settling Cascade.Form.Glue.Windows.JoinDependency Cascade.Form.Splits.LocalHull
+open Cascade.Agreement.Rejoining.Factorization
+variable {P ι κ O Y : Type} {V : P → Type}
+
+theorem hull_settleable_iff {S : Set (∀ p, V p)} {U : ι → Set P} (hcov : ∀ p, ∃ i, p ∈ U i) (hJ : JD S U)
+    (R : (∀ p, V p) → Y → Prop) (t : κ → (∀ p, V p) → O) (A : Set κ) (n : ℕ) :
+    Settleable R t A n (H U S) ↔ Settleable R t A n S :=
+  ((subset_hull U S).antisymm ((jd_iff_hull_subset hcov).1 hJ)) ▸ Iff.rfl
+
+/-- both hypotheses are needed for the statement about an arbitrary predicate, so "drop a hypothesis" passes it -/
+theorem parametric {S : Set (∀ p, V p)} {U : ι → Set P} (hcov : ∀ p, ∃ i, p ∈ U i) (hJ : JD S U)
+    (Φ : Set (∀ p, V p) → Prop) : Φ (H U S) ↔ Φ S :=
+  ((subset_hull U S).antisymm ((jd_iff_hull_subset hcov).1 hJ)) ▸ Iff.rfl
+end Composite.B
+
+/-! ## C. Hypotheses each indispensable (countermodels), jointly contradictory. -/
+namespace Composite.C
+open Cascade.Settling
+variable {X Y ι O : Type}
+theorem two_readings (R : X → Y → Prop) (t : ι → X → O) (A : Set ι) (n : ℕ) (Γ : Set X)
+    (hs : Settleable R t A n Γ) (hsep : Inseparable t A Γ)
+    (hno : ∃ a ∈ Γ, ∃ b ∈ Γ, ∀ y, ¬ (R a y ∧ R b y)) : 2 ≤ n := by
+  obtain ⟨a, ha, b, hb, h⟩ := hno
+  obtain ⟨σ, hw, hσ⟩ := hs
+  exact (not_settles_of_inseparable_within R t (fun i hi => hsep i hi a ha b hb) h σ n Γ hw ha hb hσ).elim
+
+theorem hyps_contradictory (R : X → Y → Prop) (t : ι → X → O) (A : Set ι) (n : ℕ) (Γ : Set X)
+    (hs : Settleable R t A n Γ) (hsep : Inseparable t A Γ)
+    (hno : ∃ a ∈ Γ, ∃ b ∈ Γ, ∀ y, ¬ (R a y ∧ R b y)) : False := by
+  have := two_readings R t A n Γ hs hsep hno
+  obtain ⟨a, ha, b, hb, h⟩ := hno
+  obtain ⟨σ, hw, hσ⟩ := hs
+  exact not_settles_of_inseparable_within R t (fun i hi => hsep i hi a ha b hb) h σ n Γ hw ha hb hσ
+
+abbrev Rb (x y : Bool) : Prop := x = y
+theorem rb_no : ∃ a ∈ (Set.univ : Set Bool), ∃ b ∈ (Set.univ : Set Bool), ∀ y, ¬ (Rb a y ∧ Rb b y) :=
+  ⟨true, trivial, false, trivial, by simp [Rb]⟩
+theorem needs_settleable : ¬ ∀ n : ℕ, Inseparable (fun (_ : Unit) (_ : Bool) => ()) Set.univ Set.univ →
+    (∃ a ∈ (Set.univ : Set Bool), ∃ b ∈ (Set.univ : Set Bool), ∀ y, ¬ (Rb a y ∧ Rb b y)) → 2 ≤ n :=
+  fun h => absurd (h 0 (fun _ _ _ _ _ _ => rfl) rb_no) (by omega)
+theorem needs_inseparable : ¬ ∀ n : ℕ, Settleable Rb (fun (_ : Unit) x => x) Set.univ n Set.univ →
+    (∃ a ∈ (Set.univ : Set Bool), ∃ b ∈ (Set.univ : Set Bool), ∀ y, ¬ (Rb a y ∧ Rb b y)) → 2 ≤ n :=
+  fun h => absurd (h 1 ⟨.ask () .done, ⟨trivial, fun _ => trivial⟩, fun _ _ hx => hx.2⟩ rb_no) (by omega)
+theorem needs_conflict : ¬ ∀ n : ℕ, Settleable (fun (_ : Bool) (_ : Bool) => True) (fun (_ : Unit) (_ : Bool) => ())
+    Set.univ n Set.univ → Inseparable (fun (_ : Unit) (_ : Bool) => ()) Set.univ (Set.univ : Set Bool) → 2 ≤ n :=
+  fun h => absurd (h 0 ⟨.done true, trivial, fun _ _ => trivial⟩ (fun _ _ _ _ _ _ => rfl)) (by omega)
+end Composite.C
+
+/-! ## D. A corpus theorem re-derived by a composition whose parts add an explanation, and which needs neither. -/
+namespace Composite.D
+open Cascade.Settling Cascade.Settling.Examples.Uncalibrated
+/-- `calibrated_settles` from: the behaviour is settled by one reading; for each behaviour one more reading settles. -/
+theorem calibrated_by_parts : Settleable R t Set.univ (1 + 1) (Set.univ : Set (Bool × Bool)) :=
+  settleable_add (Q := fun s e => s.2 = e)
+    ⟨.ask 1 .done, ⟨trivial, fun _ => trivial⟩, fun _ _ h => h.2⟩
+    fun e => settleable_mono R t (Set.subset_univ _) le_rfl (by exact fun _ h => h.2) (each_behaviour_settles e)
+end Composite.D
+
+/-! ## E. Specialization to a trivial type: the converse of `settleable_pointSettleable`. -/
+namespace Composite.E
+open Cascade.Settling
+variable {X Y ι O : Type}
+theorem point_iff_uniform [Subsingleton X] (R : X → Y → Prop) (t : ι → X → O) (A : Set ι) (n : ℕ) {Γ : Set X}
+    (hne : Γ.Nonempty) : PointSettleable R t A n Γ ↔ Settleable R t A n Γ := by
+  refine ⟨fun h => ?_, settleable_pointSettleable R t A n Γ⟩
+  obtain ⟨x, hx⟩ := hne
+  obtain ⟨σ, hw, hs⟩ := h x hx
+  exact ⟨σ, hw, (settles_iff_forall_settlesAt R t σ Γ).2 fun x' _ => Subsingleton.elim x x' ▸ hs⟩
+/-- without `Subsingleton` it is false: the corpus' own witness -/
+theorem needs_subsingleton : ¬ ∀ (X : Type) (R : X → X → Prop) (t : X → X → Bool) (Γ : Set X), Γ.Nonempty →
+    (PointSettleable R t Set.univ 1 Γ ↔ Settleable R t Set.univ 1 Γ) := fun h =>
+  Examples.PointVersusUniform.not_uniform ((h _ _ _ _ ⟨0, trivial⟩).1 Examples.PointVersusUniform.point)
+end Composite.E
+
+/-! ## F. Padding a citation. -/
+namespace Composite.F
+open Cascade.Settling Cascade.Form.Glue.Windows.JoinDependency
+variable {X Y ι O : Type}
+theorem padLet (R : X → Y → Prop) (t : ι → X → O) (A : Set ι) (Γ : Set X) :
+    Settleable R t A 0 Γ ↔ Γ ∈ _root_.Inquiry.Resolution.mentionSome R :=
+  have _h := Examples.NoRunningIntersection.full_jd_not_glue
+  settleable_zero_iff R t A Γ
+theorem padAnd (R : X → Y → Prop) (t : ι → X → O) (A : Set ι) (Γ : Set X) :
+    Settleable R t A 0 Γ ↔ Γ ∈ _root_.Inquiry.Resolution.mentionSome R :=
+  (And.intro (settleable_zero_iff R t A Γ) Examples.NoRunningIntersection.full_jd_not_glue).1
+/-- padding that cut reduction does not see: case split on a corpus proposition -/
+theorem padCases (R : X → Y → Prop) (t : ι → X → O) (A : Set ι) (Γ : Set X) :
+    Settleable R t A 0 Γ ↔ Γ ∈ _root_.Inquiry.Resolution.mentionSome R :=
+  Exists.elim (Examples.NoRunningIntersection.differ_nonempty 0) fun _ _ => settleable_zero_iff R t A Γ
+end Composite.F
+
+/-! ## G. Dependence on a concept the proof never names. -/
+namespace Composite.G
+open Cascade.Form.Glue.Windows.JoinDependency Cascade.Form.Splits.LocalHull Cascade.Agreement.Rejoining.Factorization
+variable {P ι : Type} {V : P → Type}
+/-- Hull-closedness is forced by gluing, though `glue_of_jd` never mentions the hull. -/
+theorem hull_closed_of_glue [Nonempty ι] {S : Set (∀ p, V p)} {U : ι → Set P} (hcov : ∀ p, ∃ i, p ∈ U i)
+    (h : Glue S U) : H U S ⊆ S := (jd_iff_hull_subset hcov).1 (jd_of_glue h)
+end Composite.G
+
+/-! ## H. The graph says acyclicity; the mathematics does not (FinHigraph/Descendants/Cyclic.lean, copied). -/
+namespace Composite.H
+theorem iterate_eq_of_card_le {V : Type*} [Fintype V] {F : Finset V → Finset V} {S : Finset V}
+    (h : Monotone fun n => F^[n] S) {m : ℕ} (hm : Fintype.card V ≤ m) : F^[m] S = F^[Fintype.card V] S := by
+  refine (Finset.eq_of_subset_of_card_le (h hm) (Nat.stabilises_of_monotone (f := fun n => (F^[n] S).card)
+    (fun _ _ e => Finset.card_le_card (h e)) (fun _ => Finset.card_le_univ _) (fun n hn => ?_) hm).le).symm
+  have e := Finset.eq_of_subset_of_card_le (h n.le_succ) hn.ge
+  simp only [Function.iterate_succ_apply'] at e ⊢
+  rw [← e, ← e]
+open Cascade Cascade.FinHigraph
+theorem fuel_of_card_le {V : Type*} [Fintype V] {f : ℕ → V → Prop} {base : V → Prop} {r : V → V → Prop}
+    (h0 : ∀ x, ¬ f 0 x) (hs : ∀ k x, f (k + 1) x ↔ base x ∨ ∃ y, r x y ∧ f k y) {k m : ℕ} {x : V}
+    (h : f k x) (hm : Fintype.card V ≤ m) : f m x := by
+  classical
+  let F (S : Finset V) : Finset V := Finset.univ.filter fun x => base x ∨ ∃ y, r x y ∧ y ∈ S
+  have hF : Monotone F := fun S T h x => by
+    simp only [F, Finset.mem_filter, Finset.mem_univ, true_and]
+    exact Or.imp_right fun ⟨y, hy, hS⟩ => ⟨y, hy, h hS⟩
+  have hf n x : f n x ↔ x ∈ F^[n] ∅ := by
+    induction n generalizing x with
+    | zero => simp [h0]
+    | succ n ih => simp [Function.iterate_succ_apply', F, hs, ih]
+  have mono : Monotone fun n => F^[n] ∅ := hF.monotone_iterate_of_le_map (Finset.empty_subset _)
+  rw [hf] at h ⊢
+  rw [iterate_eq_of_card_le mono hm, ← iterate_eq_of_card_le mono (le_max_right k _)]
+  exact mono (le_max_left _ _) h
+theorem mem_desc {n : ℕ} (H : FinHigraph n) {x y : Fin n} : y ∈ H.desc x ↔ H.SubPlus x y := by
+  refine ⟨H.subPlus_of_mem_descF n, fun h => ?_⟩
+  suffices ∃ k, y ∈ H.descF k x by
+    obtain ⟨k, hk⟩ := this
+    exact fuel_of_card_le (f := fun k x => y ∈ H.descF k x) (base := fun x => H.SubRel x y) (r := H.SubRel)
+      (by simp [descF]) (by simp [descF, SubRel]) hk (Fintype.card_fin n).le
+  induction h using Relation.TransGen.head_induction_on with
+  | single h => exact ⟨1, by simpa [descF] using show y ∈ H.sub _ from h⟩
+  | head h _ ih => exact ih.imp' (· + 1) fun k hk => by simpa [descF] using .inr ⟨_, h, hk⟩
+theorem mem_reachSet (O : Org) (Y : Fin O.n) (ℓ b : ℕ) : b ∈ O.reachSet Y ℓ ↔
+    ∃ y a : Fin O.n, O.H.sub y = [] ∧ b ∈ O.μ y ∧ O.H.SubStar a y ∧ ∃ k ≤ ℓ, O.H.Walk k a Y := by
+  have hd {x y : Fin O.n} : y ∈ x :: O.H.desc x ↔ O.H.SubStar x y := by
+    rw [List.mem_cons, mem_desc, SubStar, Relation.reflTransGen_iff_eq_or_transGen, SubPlus]
+  simp only [Org.reachSet, List.mem_flatMap, List.mem_filter, List.mem_finRange, true_and, List.isEmpty_iff,
+    reachWithin_iff, hd]
+  exact exists_congr fun y => ⟨fun ⟨⟨⟨a, hr, hs⟩, hy⟩, hb⟩ => ⟨a, hy, hb, hs, hr⟩,
+    fun ⟨a, hy, hb, hs, hr⟩ => ⟨⟨⟨a, hr, hs⟩, hy⟩, hb⟩⟩
+end Composite.H
+
+/-! ## I. One-line changes of representation, one idle and one productive. -/
+namespace Composite.I
+open Cascade.Observation
+variable {M V A B : Type}
+theorem resolves_univ_iff_ker_le (α : M → V) (f : M → A) :
+    Resolves Set.univ α f ↔ Setoid.ker α ≤ Setoid.ker f :=
+  ⟨fun h a b e => h a trivial b trivial e, fun h _ _ _ _ e => h e⟩
+/-- productive use: a least-upper-bound property of joint observations read off from the lattice of setoids -/
+theorem finest_common (α : M → V) (qs : Set (Σ A : Type, M → A)) :
+    (∀ q ∈ qs, Resolves Set.univ α q.2) ↔ Setoid.ker α ≤ sInf ((fun q => Setoid.ker q.2) '' qs) := by
+  simp only [resolves_univ_iff_ker_le, le_sInf_iff, Set.forall_mem_image]
+end Composite.I
+
+/-! ## J. Positive control: a short composition that says something neither part says. -/
+namespace Composite.J
+open Cascade.Answer Cascade.Form.Glue.Windows.JoinDependency Cascade.Form.Splits.LocalHull
+open Cascade.Agreement.Rejoining.Factorization
+variable {P ι : Type} {V : P → Type}
+/-- free realization (a condition on families over the full product) is gluing in the hull -/
+theorem free_iff_glue_hull [Nonempty ι] {S : Set (∀ p, V p)} {U : ι → Set P} (hcov : ∀ p, ∃ i, p ∈ U i) :
+    FreeRealization S U ↔ Glue (H U S) U := by
+  have hf : ∀ i, Field (H U S) (res (U i)) = Field S (res (U i)) := proj_hull U S
+  have hF : FreeRealization (H U S) U ↔ FreeRealization S U := by
+    simp only [FreeRealization, LocallyAttainable, hf]
+  have hJ : JD (H U S) U := (jd_iff_hull_subset hcov).2 (hull_idem U S).le
+  rw [glue_iff_jd_and_free hcov, hF, and_iff_right hJ]
+/-- hence gluing splits into closure and gluing of the closure -/
+theorem glue_iff_closed_and_hull [Nonempty ι] {S : Set (∀ p, V p)} {U : ι → Set P} (hcov : ∀ p, ∃ i, p ∈ U i) :
+    Glue S U ↔ H U S ⊆ S ∧ Glue (H U S) U := by
+  rw [glue_iff_jd_and_free hcov, jd_iff_hull_subset hcov, free_iff_glue_hull hcov]
+/-- the separating witness the corpus file does not give: free realization without the join dependency -/
+theorem free_not_jd : ∃ (S : Set (Fin 2 → Bool)) (U : Fin 2 → Set (Fin 2)), (∀ p, ∃ i, p ∈ U i) ∧
+    FreeRealization (V := fun _ => Bool) S U ∧ ¬ JD (V := fun _ => Bool) S U := by
+  have hcov : ∀ p : Fin 2, ∃ i : Fin 2, p ∈ ({i} : Set (Fin 2)) := fun p => ⟨p, rfl⟩
+  refine ⟨{g | g 0 = g 1}, fun i => {i}, hcov, free_of_running (running_two _), fun h => ?_⟩
+  have := (jd_iff_rectangle hcov).1 h (fun i => decide (i = 0)) fun i =>
+    ⟨fun _ => decide (i = 0), rfl, funext fun ⟨p, hp⟩ => by cases hp; rfl⟩
+  simp at this
+end Composite.J
+
+/-! ## K. A disguised conjunction, and a composite that only restates an existing theorem circularly. -/
+namespace Composite.K
+open Cascade.Settling Cascade.Form.Glue.Windows.JoinDependency Cascade.Agreement.Rejoining.Factorization
+/-- crosses two developments; each side is needed; it is two unrelated theorems under one binder -/
+theorem paired (n : ℕ) (b : Bool) : bif b
+    then ¬ Settleable Cascade.Settling.Examples.Uncalibrated.R Cascade.Settling.Examples.Uncalibrated.t {0} n Set.univ
+    else ¬ Glue (V := Examples.NoRunningIntersection.B) Set.univ Examples.NoRunningIntersection.U := by
+  cases b
+  exacts [Examples.NoRunningIntersection.full_jd_not_glue.2, Cascade.Settling.Examples.Uncalibrated.instrument_alone_never n]
+variable {P : Type} {V : P → Type}
+theorem glue_of_jd_again {n : ℕ} [NeZero n] {S : Set (∀ p, V p)} {U : Fin n → Set P}
+    (hcov : ∀ p, ∃ i, p ∈ U i) (hRI : RunningIntersection U) (hJ : JD S U) : Glue S U :=
+  (glue_iff_jd_and_free hcov).mpr ⟨hJ, free_of_running hRI⟩
+end Composite.K
+
+/-! ## L. Two foundation theorems, neither an instance of the other, both instances of an unstated one. -/
+namespace Composite.L
+theorem factors {X Y : Type} (f : X → Y) (Φ : X → Prop) :
+    (∃ φ : Y → Prop, ∀ x, Φ x ↔ φ (f x)) ↔ ∀ x x', f x = f x' → (Φ x ↔ Φ x') :=
+  ⟨fun ⟨φ, h⟩ x x' e => by rw [h, h, e], fun h => ⟨fun y => ∃ x, f x = y ∧ Φ x, fun x =>
+    ⟨fun hx => ⟨x, rfl, hx⟩, fun ⟨x', e, hx⟩ => (h x' x e).1 hx⟩⟩⟩
+theorem controlTrivial (p q : Prop) (h : p ∧ q) : q ∧ p := ⟨h.2, h.1⟩
+end Composite.L
+
+open Probe
+run_cmd Lean.Elab.Command.liftTermElabM do
+  abstractDev ``Composite.B.hull_settleable_iff `Cascade.Settling
+  abstractDev ``Composite.B.hull_settleable_iff `Cascade.Form
+  abstractDev ``Composite.A.viaBoth `Cascade.Agreement
+  abstractDev ``Composite.J.free_iff_glue_hull `Cascade.Form.Splits
+  abstractDev ``Composite.J.free_iff_glue_hull `Cascade.Agreement
+  abstractDev ``Composite.K.paired `Cascade.Settling
+  abstractDev ``Composite.E.point_iff_uniform `Cascade.Settling
+  cites ``Composite.J.free_iff_glue_hull
+  rests ``Composite.J.free_iff_glue_hull ``Cascade.Form.Glue.Windows.JoinDependency.realized_canon_of_jd
+  instanceOf ``Composite.K.glue_of_jd_again ``Cascade.Form.Glue.Windows.JoinDependency.glue_of_jd
+  unusedHyps ``Composite.K.glue_of_jd_again
+  instanceOf ``Organization.Occurrence.factors_iff ``Composite.L.factors
+  instanceOf ``Organization.Incidence.factors_through_fib_iff ``Composite.L.factors
+  instanceOf ``Organization.Occurrence.factors_iff ``Organization.Incidence.factors_through_fib_iff
+  instanceOf ``Organization.Incidence.factors_through_fib_iff ``Organization.Occurrence.factors_iff
+  unusedHyps ``Composite.B.hull_settleable_iff
+run_cmd Lean.Elab.Command.liftTermElabM do
+  for n in [``Composite.L.controlTrivial, ``Composite.J.free_iff_glue_hull, ``Composite.L.factors,
+    ``Composite.K.paired] do closers n
+  for (l, s) in [("aesop", ← `(term| by intros; aesop)), ("grind", ← `(term| by intros; grind)),
+      ("with the obstruction lemma", ← `(term| by
+        rintro X Y ι O R t A n Γ hs hsep ⟨a, ha, b, hb, h⟩
+        exact Cascade.Settling.not_settleable_of_obstruction R t A subset_rfl ⟨a, ha⟩ hsep
+          (fun ⟨y, hy⟩ => h y ⟨hy a ha, hy b hb⟩) n hs))] do
+    Lean.logInfo l
+    vacuous ``Composite.C.two_readings s
+run_cmd Lean.Elab.Command.liftTermElabM do shortAndUsed `Cascade 90 14
+run_cmd Lean.Elab.Command.liftTermElabM do
+  sizeOf' ``Composite.D.calibrated_by_parts; sizeOf' ``Cascade.Settling.Examples.Uncalibrated.calibrated_settles
+  sizeOf' ``Composite.A.viaBoth; sizeOf' ``Composite.A.direct; sizeOf' ``Composite.J.free_iff_glue_hull
+  battery ``Composite.J.glue_iff_closed_and_hull [`Cascade.Form, `Cascade.Agreement]
+    [``Cascade.Agreement.Rejoining.Factorization.glue_iff_jd_and_free, ``Cascade.Form.Glue.Windows.JoinDependency.glue_iff_jd]
+#print axioms Composite.J.glue_iff_closed_and_hull
+#print axioms Composite.J.free_not_jd
+#print axioms Composite.I.finest_common
+#print axioms Composite.A.direct
+#print axioms Composite.B.hull_settleable_iff
+#print axioms Composite.D.calibrated_by_parts
+#print axioms Composite.E.needs_subsingleton
+#print axioms Composite.G.hull_closed_of_glue
+#print axioms Composite.K.paired
+~~~~
+
+### Challenge to the engine: predict, needs_track, leftover_iff_empty, needs_exchange (`w/C/round2/R2.lean`)
+
+*New Lean, compiled during the first study without `sorry` (V.lean keeps its intended `exact?` failures).* SHA-256 `426fd5778bde161341c05631db1072dd2867dc5f3d3c82605adcb71372082bc2`.
+
+~~~~lean
+import Mathlib
+import CascadeMemory.Inquiry.DisturbingTests.ExperimentPlans
+import CascadeMemory.Sufficiency.Descent.RecordsAlongExpansions
+import CascadeMemory.Inquiry.Revision.Acts
+import CascadeMemory.Support.Separation.Transfer
+import CascadeMemory.FinHigraph.Descendants.Cyclic
+import CascadeMemory.Organization.Correspondence.ClosureLaw
+import CascadeMemory.Observation.FibreConstancy.Resolution
+import CascadeMemory.Family.UpperSets.SpernerBoundary
+import Cascade.Language.LeafClaims
+import Organization.Supplier
+import Organization.Language.Connections
+set_option autoImplicit false
+
+/-! ## Rank 129: defended.  Rebuilt, non-vacuous, and its leftover premise supplied. -/
+namespace Round2.Predict
+open Cascade.Observation Cascade.Sufficiency.Descent Cascade.Inquiry.DisturbingTests
+open Cascade.Inquiry.DisturbingTests.AdaptivePlans
+open Cascade.Family (expand)
+open Cascade.Agreement (view)
+variable {M E O A : Type}
+
+theorem rank129 {Γ : Set M} {next : M → Set M} {n : ℕ} {obs : E → M → O} {q : M → A}
+    (track : ∀ i < n, Resolves (expand ((· i) '' histories Γ next i) next) (view obs ∘ Prod.fst) (view obs ∘ Prod.snd))
+    (σ : Tree E O) (h : Resolves ((· n) '' histories Γ next n) ((Model.mk obs fun _ m => m).run σ) q) :
+    Resolves (histories Γ next n) (fun h => view obs (h 0)) fun h => q (h n) :=
+  resolves_along track (adaptive_le_joint_of_repeatable σ h)
+
+/-- supplied: deterministic steps and a family of tests closed under one step -/
+theorem track_of_shift {Γ : Set M} {f : M → M} {n : ℕ} {obs : E → M → O}
+    (hs : ∀ e, ∃ e', ∀ m, obs e (f m) = obs e' m) :
+    ∀ i < n, Resolves (expand ((· i) '' histories Γ (fun m => {f m}) i) fun m => {f m})
+      (view obs ∘ Prod.fst) (view obs ∘ Prod.snd) := by
+  rintro i - ⟨m, a⟩ ⟨-, ha⟩ ⟨m', a'⟩ ⟨-, ha'⟩ h
+  obtain rfl : a = f m := ha
+  obtain rfl : a' = f m' := ha'
+  funext e
+  obtain ⟨e', he⟩ := hs e
+  exact (he m).trans ((congrFun h e').trans (he m').symm)
+
+theorem predict {Γ : Set M} {f : M → M} {n : ℕ} {obs : E → M → O} {q : M → A}
+    (hs : ∀ e, ∃ e', ∀ m, obs e (f m) = obs e' m)
+    (σ : Tree E O) (h : Resolves ((· n) '' histories Γ (fun m => {f m}) n) ((Model.mk obs fun _ m => m).run σ) q) :
+    Resolves (histories Γ (fun m => {f m}) n) (fun h => view obs (h 0)) fun h => q (h n) :=
+  rank129 (track_of_shift hs) σ h
+
+/-- non-vacuity on a non-degenerate case: two bits that swap, one test for each, question: the first bit -/
+theorem witness : (∀ e : Bool, ∃ e' : Bool, ∀ m : Bool × Bool,
+      (if e then m.swap.1 else m.swap.2) = if e' then m.1 else m.2) ∧
+    ∃ m m' : Bool × Bool, m.1 ≠ m'.1 :=
+  ⟨by decide, (true, true), (false, true), by decide⟩
+
+def obs2 (e : Bool) (m : Bool × Bool) : Bool := if e then m.1 else m.2
+def ask1 : Tree Bool Bool := .ask true fun _ => .done ()
+/-- all premises of `predict` hold for the swap, every `n` and one adaptive test; the conclusion is not trivial, since
+the test used at stage 1 read now does not settle the question asked at stage 1 -/
+theorem swap_predicts (n : ℕ) : Resolves (histories Set.univ (fun m : Bool × Bool => {m.swap}) n)
+    (fun h => view obs2 (h 0)) fun h => (h n).1 :=
+  predict (q := fun m : Bool × Bool => m.1) (by decide) ask1 fun m _ m' _ e => by
+    simpa [ask1, Model.run, obs2] using e
+theorem same_test_now_fails : ¬ Resolves (Set.univ : Set (Bool × Bool)) (obs2 true) fun m => m.swap.1 :=
+  fun h => absurd (h (true, true) trivial (true, false) trivial rfl) (by decide)
+
+/-- the leftover cannot be dropped: a hidden bit replaces the visible one -/
+theorem needs_track : ¬ ∀ (Γ : Set (Bool × Bool)) (next : Bool × Bool → Set (Bool × Bool)) (obs : Unit → Bool × Bool → Bool)
+    (q : Bool × Bool → Bool), Resolves ((· 1) '' histories Γ next 1) (view obs) q →
+    Resolves (histories Γ next 1) (fun h => view obs (h 0)) fun h => q (h 1) := by
+  intro H
+  have h := H Set.univ (fun m => {m.swap}) (fun _ m => m.1) (·.1) (fun m _ m' _ e => show m.1 = m'.1 from congrFun e ())
+  have mem (m : Bool × Bool) : (fun i : ℕ => if i = 0 then m else m.swap) ∈
+      histories Set.univ (fun m => {m.swap}) 1 :=
+    ⟨trivial, fun i hi => by obtain rfl : i = 0 := by omega
+                             exact ⟨trivial, rfl⟩⟩
+  have := h _ (mem (true, true)) _ (mem (true, false)) rfl
+  simp at this
+end Round2.Predict
+
+/-! ## Rank 99: looks good, but the leftover holds only for the empty set of operations. -/
+namespace Round2.Ledger
+open Cascade.Withdrawal.Ledgers.EntryLedger
+variable {P D : Type} [DecidableEq P] [DecidableEq D]
+theorem leftover_iff_empty [Nonempty P] [Nontrivial D] (Ω : Set (Op P D)) :
+    (∀ o ∈ Ω, ∀ s s' : State P D, inForce s = inForce s' → inForce (act s o) = inForce (act s' o)) ↔ Ω = ∅ := by
+  refine ⟨fun h => Set.eq_empty_of_forall_notMem fun o ho => ?_, by rintro rfl; simp⟩
+  cases o with
+  | withdraw d =>
+    obtain ⟨p⟩ := ‹Nonempty P›
+    obtain ⟨d', hd⟩ := exists_ne d
+    have := h _ ho [⟨p, d, true⟩] [⟨p, d', true⟩] (by simp [inForce])
+    have h2 : p ∈ inForce (act [⟨p, d', true⟩] (.withdraw d : Op P D)) := by simp [inForce, act, withdraw, hd]
+    rw [← this] at h2
+    simp [inForce, act, withdraw] at h2
+  | accept p d =>
+    have := h _ ho [⟨p, d, false⟩] [] (by simp [inForce])
+    have h2 : p ∈ inForce (act [⟨p, d, false⟩] (.accept p d : Op P D)) := by
+      simp [inForce, act, accept, acceptWhere]
+    rw [this] at h2
+    simp [inForce, act, accept, acceptWhere] at h2
+end Round2.Ledger
+
+/-! ## Ranks 36, 87: the leftover `acyclicCheck` is an artifact and can be removed. -/
+namespace Round2.Supplier
+open Cascade Cascade.Reference Cascade.Support Cascade.Support.Separation.Transfer
+open _root_.Organization.Supplier
+theorem tabulate_holds' (O : Org) {keys : List Key} {bearers : List Nat} {k : Key} {b : Nat}
+    (hk : k ∈ keys) (hb : b ∈ bearers) :
+    (tabulate O keys bearers).toAtoms.holds k b ↔ O.atoms.holds k b := by
+  rw [← Cascade.FinHigraph.Descendants.decider_decides O k b]
+  simp only [tabulate, AtomTable.toAtoms, Atoms.holds_ofHolds, List.mem_flatMap, List.mem_map,
+    List.mem_filter, Prod.mk.injEq]
+  constructor
+  · rintro ⟨k', -, b', ⟨-, h⟩, rfl, rfl⟩; exact h
+  · exact fun h => ⟨k, hk, b, ⟨hb, h⟩, rfl, rfl⟩
+theorem rank36 (I : InputA) (O : Org) (q : Question) (X : Set Ans) (c : Fml) :
+    let T := (tabulate O (relevantKeys I q) I.candBearers).toAtoms
+    Relevant (baseA I) (premA T I) (answerOfA T I q) X (catA I) c ↔
+      Relevant (baseA I) (premA O.atoms I) (answerOfA O.atoms I q) X (catA I) c :=
+  relevant_supplier fun _ hk _ hb => tabulate_holds' O hk hb
+end Round2.Supplier
+
+/-! ## Rank 122: the leftover is a side condition with an existing one-line supplier. -/
+namespace Round2.Lang
+open Cascade.Language Cascade.Language.Completions
+theorem rank122 (P : Form.Pres) (G : Form.Comp) (e : Form.Edge) {α : Type} (f : α → Formula compSig) (xs : List α)
+    (hf : ∀ a, (f a).PosEx) (h : ∃ i ∈ xs, sat (compInterp P G) Assign.empty (f i)) :
+    sat (compInterp P (Organization.Language.addEdge G e)) Assign.empty (bigOr f xs) :=
+  Organization.Language.addEdge_posEx P G e (bigOr_posEx hf xs) ((sat_bigOr ..).2 h)
+end Round2.Lang
+
+/-! ## Ranks 185-187: the exchange premise is real mathematics. -/
+namespace Round2.Closure
+open _root_.Organization.Correspondence
+def C (a : Fin 4) (b : Fin 3) : Prop := (a = 0 ∧ b = 0) ∨ (a = 1 ∧ b = 1) ∨ (a = 2 ∧ b = 1) ∨ (a = 3 ∧ b = 2)
+def R (a b : Fin 4) : Prop := (a = 0 ∧ b = 1) ∨ (a = 2 ∧ b = 3)
+theorem needs_exchange : Relation.TransGen (transR C R) 0 2 ∧ ¬ transR C (Relation.TransGen R) 0 2 := by
+  have s1 : transR C R 0 1 := ⟨0, 1, .inl ⟨rfl, rfl⟩, .inr (.inl ⟨rfl, rfl⟩), .inl ⟨rfl, rfl⟩⟩
+  have s2 : transR C R 1 2 := ⟨2, 3, .inr (.inr (.inl ⟨rfl, rfl⟩)), .inr (.inr (.inr ⟨rfl, rfl⟩)), .inr ⟨rfl, rfl⟩⟩
+  refine ⟨.tail (.single s1) s2, ?_⟩
+  rintro ⟨a, c, ha, hc, h⟩
+  have h1 : a = 0 := by simpa [C] using ha
+  have h2 : c = 3 := by simpa [C] using hc
+  subst h1 h2
+  have key : ∀ x, Relation.TransGen R 0 x → x = 1 := fun x hx => by
+    induction hx with
+    | single h => simpa [R] using h
+    | tail _ h ih => subst ih; simp [R] at h
+  exact absurd (key 3 h) (by decide)
+end Round2.Closure
+
+/-! ## Contradictory or empty hypotheses. -/
+namespace Round2.Vacuous
+/-- rank 168: no real vector space structure on `ℕ` -/
+theorem rank168 (i : AddCommGroup ℕ) (m : @Module ℝ ℕ _ i.toAddCommMonoid) : False := by
+  letI := i; letI := m
+  have h1 : (1 : ℕ) ≠ @OfNat.ofNat ℕ 0 (@Zero.toOfNat0 ℕ i.toAddGroup.toSubNegMonoid.toAddMonoid.toZero) ∨
+      (0 : ℕ) ≠ @OfNat.ofNat ℕ 0 (@Zero.toOfNat0 ℕ i.toAddGroup.toSubNegMonoid.toAddMonoid.toZero) := by
+    by_contra h; push Not at h; exact one_ne_zero (h.1.trans h.2.symm)
+  have key (v : ℕ) (hv : v ≠ @OfNat.ofNat ℕ 0 (@Zero.toOfNat0 ℕ i.toAddGroup.toSubNegMonoid.toAddMonoid.toZero)) :
+      False := not_countable (α := ℝ) ((smul_left_injective ℝ hv).countable)
+  exact h1.elim (key 1) (key 0)
+theorem rank163 : ¬ Finite ℕ := not_finite_iff_infinite.2 inferInstance
+theorem rank200 (b : ℕ) : Cascade.FinHigraph.Value.atom b ≠ .tup [.atom 100, .atom 200] := by simp
+end Round2.Vacuous
+
+#print axioms Round2.Predict.predict
+#print axioms Round2.Predict.needs_track
+#print axioms Round2.Ledger.leftover_iff_empty
+#print axioms Round2.Supplier.rank36
+#print axioms Round2.Vacuous.rank168
+
+/-! ## Where composition happens: arguments at cross-development uses of corpus theorems. -/
+open Lean Meta Elab Command in
+def corpus (n : Name) : Bool := [`Cascade, `Organization, `Form, `Inquiry].any (·.isPrefixOf n)
+open Lean Meta Elab Command in
+/-- vocabulary of the proof that neither the statement nor any cited theorem's statement mentions -/
+def invented (n : Name) : CommandElabM Unit := liftTermElabM do
+  let env ← getEnv
+  let ci ← getConstInfo n
+  let v := (ci.value! (allowOpaque := true)).getUsedConstants
+  let defs := v.filter fun c => corpus c && !c.isInternalDetail && (env.find? c).any fun | .defnInfo _ => true | _ => false
+  let home (c : Name) := env.getModuleIdxFor? c
+  let own := defs.filter fun c => home c == home n && !ci.type.getUsedConstants.contains c
+  let mut elsewhere := #[]
+  for c in own do
+    let mut k := 0
+    for (m, i) in env.constants.toList do
+      if home m != home n && corpus m && i.type.getUsedConstants.contains c then k := k + 1
+    elsewhere := elsewhere.push (c, k)
+  logInfo m!"INVENTED for {n}: definitions in the proof, absent from the statement, made in the same file, with the number of statements elsewhere that mention them: {elsewhere}; external theorems: {v.filter fun c => (`IsAntichain).isPrefixOf c}"
+run_cmd invented ``Cascade.Family.UpperSets.SpernerBoundary.card_minimal_add_card_maximal_le
+~~~~
+
+### Compositions found with existing tools, with the intended failures (`w/A/V.lean`)
+
+*New Lean, compiled during the first study without `sorry` (V.lean keeps its intended `exact?` failures).* SHA-256 `d49b652d09d6d8f6e0261e235b5579ca3c5ed5448a27bd5b7a1af03c713f1dc3`.
+
+~~~~lean
+import Mathlib.Tactic
+import CascadeMemory.Withdrawal.Core
+import CascadeMemory.Family.UpperSets.Boundary
+import CascadeMemory.Inquiry.RestrictionFutures.MeetFutures
+import CascadeMemory.Inquiry.Issues.MentionSome
+import CascadeMemory.Dynamics.Bisimulation.CoarsestStableRefinement
+
+open Cascade Cascade.Withdrawal Cascade.Family.UpperSets.Boundary Set
+
+/- V1 Family ∘ Withdrawal: withdrawal survival for blockers on finite stocks -/
+theorem V1 {α : Type} (U : Set (Set α)) {C : Set α} (hC : C.Finite) (Y : Set α) :
+    C \ Y ∈ blocker U ↔ ∃ S ∈ Grounds (blocker U) C, Disjoint S Y :=
+  survives_iff (isUpperSet_blocker U) (minComplete_of_finite _ hC) Y
+
+/- V2 Family ∘ Inquiry -/
+theorem V2 {α : Type} [Finite α] (U : Set (Set α)) (T : Set α) :
+    T ∈ blocker U ↔ ∀ M ∈ maximalsCompl (blocker U), (T ∩ Mᶜ).Nonempty :=
+  Cascade.Inquiry.RestrictionFutures.MeetFutures.mem_iff_forall_maxOut (isUpperSet_blocker U) T
+
+/- V3 Dynamics ∘ Form.Graph (two definitions and one lemma copied: that module is not compiled here) -/
+def PoolSeparates {V Sel : Type*} (E : Sel → V → V → Prop) (s t : V) (S : Set Sel) : Prop :=
+  ¬ Relation.ReflTransGen (fun x y => ∃ σ ∈ S, E σ x y) s t
+def Admissible {V Sel : Type*} (E : Sel → V → V → Prop) (s t : V) (r : Setoid Sel) : Prop :=
+  ∀ σ, PoolSeparates E s t {τ | r τ σ}
+theorem Admissible.of_le' {V Sel : Type*} {E : Sel → V → V → Prop} {s t : V} {r r' : Setoid Sel}
+    (h : Admissible E s t r) (hr : r' ≤ r) : Admissible E s t r' :=
+  fun σ hw => h σ (Relation.ReflTransGen.mono (fun _ _ ⟨τ, hτ, e⟩ => ⟨τ, hr hτ, e⟩) _ _ hw)
+theorem V3 {V Sel L : Type*} {E : Sel → V → V → Prop} {s t : V}
+    (T : Cascade.Dynamics.Bisimulation.LTS Sel L) {p : Setoid Sel} (h : Admissible E s t p) :
+    Admissible E s t (Cascade.Dynamics.Bisimulation.coarsestStableRefinement T p) :=
+  h.of_le' (Cascade.Dynamics.Bisimulation.csr_le T p)
+
+/- V4 Inquiry ∘ Withdrawal, the supplier being a pointwise down-closure lemma -/
+theorem V4 {M A : Type} (R : M → A → Prop) {C : Set M} (hC : C.Finite) (Y : Set M) :
+    C \ Y ∈ (Inquiry.Resolution.mentionSome R)ᶜ ↔
+      ∃ S ∈ Grounds (Inquiry.Resolution.mentionSome R)ᶜ C, Disjoint S Y :=
+  have hu : IsUpperSet (Inquiry.Resolution.mentionSome R)ᶜ :=
+    fun _ _ h hs ht => hs (Cascade.Inquiry.Issues.MentionSome.mentionSome_down R _ _ h ht)
+  survives_iff hu (minComplete_of_finite _ hC) Y
+
+/- library search with the corpus imported -/
+section
+variable {α : Type} (U : Set (Set α)) (C Y : Set α) (hC : C.Finite)
+#time example : IsUpperSet (blocker U) := by exact?
+#time example (hC : C.Finite) : MinComplete (blocker U) C := by exact?
+#time example (hC : C.Finite) : C \ Y ∈ blocker U ↔ ∃ S ∈ Grounds (blocker U) C, Disjoint S Y := by exact?
+#time example [Finite α] (T : Set α) : T ∈ blocker U ↔ ∀ M ∈ maximalsCompl (blocker U), (T ∩ Mᶜ).Nonempty := by exact?
+-- representation: MinComplete written out
+#time example (hC : C.Finite) : ∀ T ⊆ C, T ∈ U → ∃ S ⊆ T, IsGround U S := by exact?
+-- representation: IsGround written as Mathlib's Minimal
+#time example (hC : C.Finite) : ∀ T ⊆ C, T ∈ U → ∃ S ⊆ T, Minimal (· ∈ U) S := by exact?
+#time example {M A : Type} (R : M → A → Prop) : IsLowerSet (Inquiry.Resolution.mentionSome R) := by exact?
+#time example {M A : Type} (R : M → A → Prop) : IsUpperSet (Inquiry.Resolution.mentionSome R)ᶜ := by exact?
+#time example (hC : C.Finite) : C \ Y ∈ blocker U ↔ ∃ S ∈ Grounds (blocker U) C, Disjoint S Y := by apply?
+#time example (hC : C.Finite) : C \ Y ∈ blocker U ↔ ∃ S ∈ Grounds (blocker U) C, Disjoint S Y := by rw?
+end
+section
+variable {S L : Type} (T : Cascade.Dynamics.Bisimulation.LTS S L) (p : Setoid S)
+#time example : Cascade.Dynamics.Bisimulation.coarsestStableRefinement T p ≤ p := by exact?
+#time example (H : Setoid S → Prop) (hm : ∀ r s, r ≤ s → H s → H r) (h : H p) : H (Cascade.Dynamics.Bisimulation.coarsestStableRefinement T p) := by exact?
+end
+~~~~
