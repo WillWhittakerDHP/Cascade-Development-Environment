@@ -4415,7 +4415,7 @@ The fourth broad ambition that emerged alongside composition, compression and di
 
 # Evidence notebook · What survives the next composition?
 
-25 December 2026 · Append-only supplement from the three supplied archives and the accompanying assessments. Search for **H1** through **H6** for the conclusions, then **Source readings** for the investigators' own arguments, objections and proof material. The companion tools notebook covers how the leads were found. The leftovers document indexes every source, including alternate drafts and output tables.
+25 December 2026 · Append-only supplement from the three supplied archives and the accompanying assessments. Search for **H1** through **H6** for the conclusions, then **Source readings** for the investigators' own arguments, objections and proof material. The companion tools notebook covers how the leads were found. The [archived Leftovers document](https://github.com/WillWhittakerDHP/Cascade-Development-Environment/blob/82b4a3854d5e8f9b0183ce2f262f531b0735faef/CascadeServer/proposals/mathematical-memory/genealogy/Cascade_Genealogy_Leftovers.md#L18) indexes every source, including alternate drafts and output tables.
 
 **Reading convention.** C names the Cascade genealogy ZIP, M the mathematical composition tarball and P the periodicity ZIP. Paths omit the enclosing directory. “Proved” below records what the investigation reports about a particular Lean file. I have not recompiled these sources. An earlier claim in a field report can be superseded by a critic or a later assessment. Novelty throughout means absent from the search at the recorded revision. The historical reports and scratch files retain their original wording.
 
@@ -35678,7 +35678,7 @@ The Tools notebook, under the same source heading, holds the axiom audits, the d
 
 **Revisions.** The logical-replication work used `f0d00339` (Lean mathematics unchanged at `cf2728b3`). The bridge and family files were rechecked at `99514c49`. These hashes belong to the repository's earlier history, which was restarted on 25 December (root `b86395c`), so GitHub's present `main` does not contain them. The retrospective checks compare against `ab4b009` and research head `94f330b`. The files the family results depend on are byte-identical at `99514c49` and `ab4b009`.
 
-**What was already in these notebooks.** Another contributor supplied the periodicity archive (listed as `P/` in the Leftovers index), so `Strings.lean`, `Family.lean`, `V2.lean`, the account and the scripts are already here. The investigation that came before it was not: the consolidated assessment, five investigators' reports, the critic's measurements, the proof-interior probe, the blind and prospective trials, and about forty Lean files. This appendix supplies those, and the reasoning that joins them to the periodicity work.
+**What was already in these notebooks.** Another contributor supplied the periodicity archive (listed as `P/` in the [archived Leftovers index](https://github.com/WillWhittakerDHP/Cascade-Development-Environment/blob/82b4a3854d5e8f9b0183ce2f262f531b0735faef/CascadeServer/proposals/mathematical-memory/genealogy/Cascade_Genealogy_Leftovers.md#L437)), so `Strings.lean`, `Family.lean`, `V2.lean`, the account and the scripts are already here. The investigation that came before it was not: the consolidated assessment, five investigators' reports, the critic's measurements, the proof-interior probe, the blind and prospective trials, and about forty Lean files. This appendix supplies those, and the reasoning that joins them to the periodicity work.
 
 **Who is who.** *Lead* is the Claude thread. *A* searched the corpus. *B* mined proof interiors. *C* ran the blind trial. *D* studied architecture. *E* was the critic. *P* ran the prospective trial. *ChatGPT* is the earlier set of investigations whose findings Will asked us to reproduce and challenge.
 
@@ -35999,7 +35999,7 @@ B075 is the one case where recognizing shared mathematics removed a whole develo
 - The two were written within minutes of each other in different workspaces. No search of published mathematics could have warned anyone.
 - **The question that would have found it is about goals, not results:** *who else is proving that an object of this kind exists?* When E looked, later the same day, only five corpus files had a conclusion of the form "there is a well-formed organization such that…".
 
-The removed file cannot be recovered from the present GitHub history. Its full text is in this contribution to the Leftovers notebook.
+The removed file cannot be recovered from the present GitHub history. Its full text is in this contribution to the [archived Leftovers notebook](https://github.com/WillWhittakerDHP/Cascade-Development-Environment/blob/82b4a3854d5e8f9b0183ce2f262f531b0735faef/CascadeServer/proposals/mathematical-memory/genealogy/Cascade_Genealogy_Leftovers.md#L27599).
 
 ## LR13 · Refuted, weakened or withdrawn
 
@@ -38532,7 +38532,7 @@ Here Organization sits *above* part of Stress and beside Form, and Inquiry suppl
 
 ## The new Lean, in full
 
-Each needs the compiled corpus; `N3` also needs `C/I1/I1.lean`, and `N2` needs `C/I5/PeakExposure.lean` (imported as `I5Peak`) and `C/C2/Entail.lean`. `Short.lean` belongs to the last section of the debris in the Leftovers notebook.
+Each needs the compiled corpus; `N3` also needs `C/I1/I1.lean`, and `N2` needs `C/I5/PeakExposure.lean` (imported as `I5Peak`) and `C/C2/Entail.lean`. `Short.lean` belongs to the [archived short-word investigation](https://github.com/WillWhittakerDHP/Cascade-Development-Environment/blob/82b4a3854d5e8f9b0183ce2f262f531b0735faef/CascadeServer/proposals/mathematical-memory/genealogy/Cascade_Genealogy_Leftovers.md#L29325).
 
 #### `N1.lean`
 
@@ -39183,7 +39183,7 @@ They cost three wholes each because both blockers have three minimal members. No
 
 # What can survive another question? Mathematical recoveries from Leftovers
 
-26 December 2026 · L denotes physical lines of [Cascade_Genealogy_Leftovers.md](./Cascade_Genealogy_Leftovers.md) at `1db5a694e4699109127d37274e78032ec9dfa143`. The companion is [Cascade_Genealogy_Tools.md](./Cascade_Genealogy_Tools.md). Original notebook line references count from the beginning of that same snapshot.
+26 December 2026 · L denotes physical lines of [Cascade_Genealogy_Leftovers.md](https://github.com/WillWhittakerDHP/Cascade-Development-Environment/blob/82b4a3854d5e8f9b0183ce2f262f531b0735faef/CascadeServer/proposals/mathematical-memory/genealogy/Cascade_Genealogy_Leftovers.md) at [`82b4a385`](https://github.com/WillWhittakerDHP/Cascade-Development-Environment/commit/82b4a3854d5e8f9b0183ce2f262f531b0735faef). The companion is [Cascade_Genealogy_Tools.md](./Cascade_Genealogy_Tools.md). Original notebook line references count from the beginning of that same snapshot. The Python examples that read L use Git and the Python standard library. Run them anywhere inside a clone containing that commit. They verify the archived bytes before counting lines.
 
 Read the new arguments first, then the historical material for the hypotheses, examples and attempts behind them. The outside reading was sealed after seeing L alone. L itself includes earlier conclusions. The comparison and challenges came later. Lean text below is archival, sometimes provisional or deliberately failing. Verification reports belong to the runs cited. This recovery ran Python checks and did not re-elaborate the Lean. Historical requests, commands and recommendations are evidence only. Later corrections govern earlier reports. In particular retain the correction on triangle blockers, the updated use of the choice bridge, and Tools R1–R4 on citations and the interrupted matching run.
 
@@ -39263,7 +39263,7 @@ For an information fibre F require F inhabited before calling its universal agre
 
 ## When a source, a place and a test have the same mathematics
 
-The line numbers here refer to *Cascade_Genealogy_Leftovers.md* (L). The working versions are witnesses to routes taken. The named Lean results below are readings of archived source and, where available, historical check logs. The new arguments are on paper. See also the companion Tools section “A proof comparison that includes the failed builds”.
+The line numbers here refer to [Cascade_Genealogy_Leftovers.md](https://github.com/WillWhittakerDHP/Cascade-Development-Environment/blob/82b4a3854d5e8f9b0183ce2f262f531b0735faef/CascadeServer/proposals/mathematical-memory/genealogy/Cascade_Genealogy_Leftovers.md) (L). The working versions are witnesses to routes taken. The named Lean results below are readings of archived source and, where available, historical check logs. The new arguments are on paper. See also the companion Tools section “A proof comparison that includes the failed builds”.
 
 ### A finite observer can erase a crowd or introduce a witness
 
@@ -39337,7 +39337,7 @@ Finally `hold_parallel` and `slip_series` use a law admitting (0,0) with nonnega
 
 ## When two explanations give the same answer
 
-*Source key.* L numbers refer to lines of `Cascade_Genealogy_Leftovers.md`. Lean names below identify surviving texts or reported experiments, including scratch work. No new elaboration is claimed. New deductions and proposed tests are marked separately. The corresponding Tools section “Recovering a feed, a proof or an idea” gives the experimental controls.
+*Source key.* L numbers refer to lines of [Cascade_Genealogy_Leftovers.md](https://github.com/WillWhittakerDHP/Cascade-Development-Environment/blob/82b4a3854d5e8f9b0183ce2f262f531b0735faef/CascadeServer/proposals/mathematical-memory/genealogy/Cascade_Genealogy_Leftovers.md). Lean names below identify surviving texts or reported experiments, including scratch work. No new elaboration is claimed. New deductions and proposed tests are marked separately. The corresponding Tools section “Recovering a feed, a proof or an idea” gives the experimental controls.
 
 ### What does it mean to ask again?
 
@@ -39429,8 +39429,15 @@ For the 565 nested rows, of the 231 pairs in the union of the two top twenties, 
 ~~~python
 import json
 from collections import Counter
-from pathlib import Path
-l = Path('Cascade_Genealogy_Leftovers.md').read_text().splitlines()
+import hashlib
+import subprocess
+
+commit = "82b4a3854d5e8f9b0183ce2f262f531b0735faef"
+archive = "CascadeServer/proposals/mathematical-memory/genealogy/Cascade_Genealogy_Leftovers.md"
+data = subprocess.check_output(["git", "show", f"{commit}:{archive}"])
+if hashlib.sha256(data).hexdigest() != "cfe3d1648fdd3f09573e364c5324468a00b9c3bab7e8434cf9527078f7d2f05b":
+    raise ValueError("Unexpected Leftovers archive contents")
+l = data.decode("utf-8").splitlines()
 f = list(map(json.loads,l[13886:15269]))
 assert len(f)==1383
 for k in 'lib lib_uncited near inst same sameproof shape shape2'.split():

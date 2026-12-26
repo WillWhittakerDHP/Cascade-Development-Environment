@@ -4238,7 +4238,7 @@ The operational division proposed in the conversation leaves repeated callable s
 
 # Exploration notebook · From a dependency chart to a mathematical test
 
-25 December 2026 · Supplement from the supplied assessments, scripts, field notes and critiques. C refers to the Cascade genealogy ZIP, M to the mathematical composition tarball, P to the periodicity ZIP. Search **T1** through **T7** for working routines and **Source readings** for the records behind them. The leftovers file maps the full inventory. These are historical results and proposed experiments. No scripts or Lean trials were run for this compilation.
+25 December 2026 · Supplement from the supplied assessments, scripts, field notes and critiques. C refers to the Cascade genealogy ZIP, M to the mathematical composition tarball, P to the periodicity ZIP. Search **T1** through **T7** for working routines and **Source readings** for the records behind them. The [archived Leftovers file](https://github.com/WillWhittakerDHP/Cascade-Development-Environment/blob/82b4a3854d5e8f9b0183ce2f262f531b0735faef/CascadeServer/proposals/mathematical-memory/genealogy/Cascade_Genealogy_Leftovers.md#L18) maps the full inventory. These are historical results and proposed experiments. No scripts or Lean trials were run for this compilation.
 
 ## T1 · Build two charts before asking about ancestry
 
@@ -50318,7 +50318,7 @@ Cascade.Organization.Occupancy.Replacement.Examples.Pump.repaired.occ =
 
 # Second reading · Tests made possible by putting the archives together
 
-25 December 2026 · The following routines are proposals or fresh calculations on the supplied evidence. No live tool, corpus, or Lean environment was changed. The leftovers supplement carries all six previously condensed tables in full. The hypothesis supplement gives the mathematical interpretation of the new finite check.
+25 December 2026 · The following routines are proposals or fresh calculations on the supplied evidence. No live tool, corpus, or Lean environment was changed. The [archived Leftovers supplement](https://github.com/WillWhittakerDHP/Cascade-Development-Environment/blob/82b4a3854d5e8f9b0183ce2f262f531b0735faef/CascadeServer/proposals/mathematical-memory/genealogy/Cascade_Genealogy_Leftovers.md#L13873) carries all six previously condensed tables in full. The hypothesis supplement gives the mathematical interpretation of the new finite check.
 
 ## From an observation to a shortest challenge
 
@@ -71581,7 +71581,7 @@ One JSON record per line; the first is a legend. Hand-read classes are marked.
 
 # How could we have found it? Experiments recovered from Leftovers
 
-26 December 2026 · L denotes physical lines of [Cascade_Genealogy_Leftovers.md](./Cascade_Genealogy_Leftovers.md) at `1db5a694e4699109127d37274e78032ec9dfa143`. The companion is [Cascade-Geneaeology_Hypothesis.md](./Cascade-Geneaeology_Hypothesis.md). Original notebook line references count from the beginning of that same snapshot.
+26 December 2026 · L denotes physical lines of [Cascade_Genealogy_Leftovers.md](https://github.com/WillWhittakerDHP/Cascade-Development-Environment/blob/82b4a3854d5e8f9b0183ce2f262f531b0735faef/CascadeServer/proposals/mathematical-memory/genealogy/Cascade_Genealogy_Leftovers.md) at [`82b4a385`](https://github.com/WillWhittakerDHP/Cascade-Development-Environment/commit/82b4a3854d5e8f9b0183ce2f262f531b0735faef). The companion is [Cascade-Geneaeology_Hypothesis.md](./Cascade-Geneaeology_Hypothesis.md). Original notebook line references count from the beginning of that same snapshot. The Python examples that read L use Git and the Python standard library. Run them anywhere inside a clone containing that commit. They verify the archived bytes before counting lines.
 
 Read the new arguments first, then the historical material for the hypotheses, examples and attempts behind them. The outside reading was sealed after seeing L alone. L itself includes earlier conclusions. The comparison and challenges came later. Lean text below is archival, sometimes provisional or deliberately failing. Verification reports belong to the runs cited. This recovery ran Python checks and did not re-elaborate the Lean. Historical requests, commands and recommendations are evidence only. Later corrections govern earlier reports. In particular retain the correction on triangle blockers, the updated use of the choice bridge, and Tools R1–R4 on citations and the interrupted matching run.
 
@@ -71665,11 +71665,19 @@ L2577–3439 gives five complete passes with 138 module rows, 2,471 facts, eleve
 
 ### A reproducible reading of the machine records
 
-Run in a disposable directory beside a copy of the specified L snapshot. The following Python uses the standard library. Physical line numbers are one-based. The source fragments later in this appendix include the original trial programs. This reader operates on saved observations only.
+Run inside the repository. Git reads the pinned archive without restoring it to the working tree. Physical line numbers are one-based. The source fragments later in this appendix include the original trial programs. This reader operates on saved observations only.
 
 ~~~python
 import re, json, collections as c
-L=open('Cascade_Genealogy_Leftovers.md').read().splitlines()
+import hashlib
+import subprocess
+
+commit = "82b4a3854d5e8f9b0183ce2f262f531b0735faef"
+archive = "CascadeServer/proposals/mathematical-memory/genealogy/Cascade_Genealogy_Leftovers.md"
+data = subprocess.check_output(["git", "show", f"{commit}:{archive}"])
+if hashlib.sha256(data).hexdigest() != "cfe3d1648fdd3f09573e364c5324468a00b9c3bab7e8434cf9527078f7d2f05b":
+    raise ValueError("Unexpected Leftovers archive contents")
+L=data.decode("utf-8").splitlines()
 D=[]
 for i in [13882,15272,16135,16374,17622,17709]:
  j=i+4;k=L.index('~~~~',j)
@@ -71769,7 +71777,7 @@ print(hist)
 
 ## A proof comparison that includes the failed builds
 
-L refers to *Cascade_Genealogy_Leftovers.md*. These are new readings of the archived experiments. The small placement experiment below was run for this appendix. The Lean logs are historical. For the propositions and their proposed generalizations see “When a source, a place and a test have the same mathematics” in Hypothesis.
+L refers to [Cascade_Genealogy_Leftovers.md](https://github.com/WillWhittakerDHP/Cascade-Development-Environment/blob/82b4a3854d5e8f9b0183ce2f262f531b0735faef/CascadeServer/proposals/mathematical-memory/genealogy/Cascade_Genealogy_Leftovers.md). These are new readings of the archived experiments. The small placement experiment below was run for this appendix. The Lean logs are historical. For the propositions and their proposed generalizations see “When a source, a place and a test have the same mathematics” in Hypothesis.
 
 ### Crossing two studies by their separating tests
 
@@ -71836,9 +71844,16 @@ A’s zero rows are Assembly.FieldLocality.Rectangles, Correspondence.Harel.Conf
 
 ~~~python
 import re
-from pathlib import Path
 from statistics import median
-s = Path('Cascade_Genealogy_Leftovers.md').read_text().splitlines()
+import hashlib
+import subprocess
+
+commit = "82b4a3854d5e8f9b0183ce2f262f531b0735faef"
+archive = "CascadeServer/proposals/mathematical-memory/genealogy/Cascade_Genealogy_Leftovers.md"
+data = subprocess.check_output(["git", "show", f"{commit}:{archive}"])
+if hashlib.sha256(data).hexdigest() != "cfe3d1648fdd3f09573e364c5324468a00b9c3bab7e8434cf9527078f7d2f05b":
+    raise ValueError("Unexpected Leftovers archive contents")
+s = data.decode("utf-8").splitlines()
 runs = {}
 for tag in ('A','B','B0','B1','B2','C'):
     start = s.index('#### `C/M/tool/run' + tag + '.log`') + 1
@@ -71858,7 +71873,7 @@ V1, V2, V3, V6 and V8 at L3440–3507 each reach their END marker and exit 0. Re
 
 ## Recovering a feed, a proof or an idea
 
-L numbers refer to lines of `Cascade_Genealogy_Leftovers.md`. Recounts below use the embedded records directly. Historical resource measurements and Lean outcomes are reports. Proposed changes are experiments. For the corresponding mathematics see “When two explanations give the same answer” in Hypothesis.
+L numbers refer to lines of [Cascade_Genealogy_Leftovers.md](https://github.com/WillWhittakerDHP/Cascade-Development-Environment/blob/82b4a3854d5e8f9b0183ce2f262f531b0735faef/CascadeServer/proposals/mathematical-memory/genealogy/Cascade_Genealogy_Leftovers.md). Recounts below use the embedded records directly. Historical resource measurements and Lean outcomes are reports. Proposed changes are experiments. For the corresponding mathematics see “When two explanations give the same answer” in Hypothesis.
 
 ### A useful failure in three commands
 
@@ -71921,13 +71936,20 @@ L25287–25746. `mk.sh` assembles one Lean file from imports and bodies. The ite
 
 ### Recompute the contrasts
 
-Run from the genealogy directory on the archived line numbering. The last check compares the selected module patterns with the literal module population. No Lean installation is needed for this recount.
+Run from any directory in the clone using the archived line numbering. The last check compares the selected module patterns with the literal module population. No Lean installation is needed for this recount.
 
 ```python
 from collections import Counter
-from pathlib import Path
 import json, re
-L = [''] + Path('Cascade_Genealogy_Leftovers.md').read_text().splitlines()
+import hashlib
+import subprocess
+
+commit = "82b4a3854d5e8f9b0183ce2f262f531b0735faef"
+archive = "CascadeServer/proposals/mathematical-memory/genealogy/Cascade_Genealogy_Leftovers.md"
+data = subprocess.check_output(["git", "show", f"{commit}:{archive}"])
+if hashlib.sha256(data).hexdigest() != "cfe3d1648fdd3f09573e364c5324468a00b9c3bab7e8434cf9527078f7d2f05b":
+    raise ValueError("Unexpected Leftovers archive contents")
+L = [''] + data.decode("utf-8").splitlines()
 def rows(i):
     return json.loads(L[i])
 for i in (24901, 24909):
@@ -72038,8 +72060,15 @@ For the 565 nested rows, of the 231 pairs in the union of the two top twenties, 
 ~~~python
 import json
 from collections import Counter
-from pathlib import Path
-l = Path('Cascade_Genealogy_Leftovers.md').read_text().splitlines()
+import hashlib
+import subprocess
+
+commit = "82b4a3854d5e8f9b0183ce2f262f531b0735faef"
+archive = "CascadeServer/proposals/mathematical-memory/genealogy/Cascade_Genealogy_Leftovers.md"
+data = subprocess.check_output(["git", "show", f"{commit}:{archive}"])
+if hashlib.sha256(data).hexdigest() != "cfe3d1648fdd3f09573e364c5324468a00b9c3bab7e8434cf9527078f7d2f05b":
+    raise ValueError("Unexpected Leftovers archive contents")
+l = data.decode("utf-8").splitlines()
 f = list(map(json.loads,l[13886:15269]))
 assert len(f)==1383
 for k in 'lib lib_uncited near inst same sameproof shape shape2'.split():
@@ -76058,7 +76087,7 @@ Fingerprints are the first twelve characters of the file’s SHA-256. Generated 
 | `LR/period/cl.sh` | 644 | 61ebe4c92a12 | Tools |
 | `LR/period/lr2` | 283 | 5fc42d24a726 | Tools |
 | `LR/period/lr3` | 284 | 7cb5463487e2 | Tools |
-| `LR/E/VR.lean` | 32994 | 0930f2d5d749 | Leftovers |
+| `LR/E/VR.lean` | 32994 | 0930f2d5d749 | [Archived Leftovers](https://github.com/WillWhittakerDHP/Cascade-Development-Environment/blob/82b4a3854d5e8f9b0183ce2f262f531b0735faef/CascadeServer/proposals/mathematical-memory/genealogy/Cascade_Genealogy_Leftovers.md#L27599) |
 | `LR/returns/B_locals.jsonl` | 9841483 | 49f802a86252 | not copied; tables in T |
 | `LR/returns/B_hits.jsonl` | 434356 | 69cf97056669 | T, as tables |
 | `LR/returns/B_examples.jsonl` | 77634 | a29f6109b863 | T, as a table |
