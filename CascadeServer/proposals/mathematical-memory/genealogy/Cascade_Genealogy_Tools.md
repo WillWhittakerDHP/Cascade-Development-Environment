@@ -71575,3 +71575,9884 @@ One JSON record per line; the first is a legend. Hand-read classes are marked.
 {"scope":"foundation-only group","g":147,"members":[["Reference.corefA_refl_iff","FND:Cascade/Reference/Consequences.lean:41"],["corefIn_refl_iff","FND:Cascade/Relations.lean:56"]],"same_proof_skeleton":false,"class":"unread"}
 {"scope":"foundation-only group","g":148,"members":[["Reference.reportHolds_ifDenotes_not_strict","FND:Cascade/Reference/Consequences.lean:69"],["ifDenotes_not_strict","FND:Cascade/Relations.lean:215"]],"same_proof_skeleton":false,"class":"unread"}
 ~~~~
+
+
+---
+
+# How could we have found it? Experiments recovered from Leftovers
+
+26 December 2026 · L denotes physical lines of [Cascade_Genealogy_Leftovers.md](./Cascade_Genealogy_Leftovers.md) at `1db5a694e4699109127d37274e78032ec9dfa143`. The companion is [Cascade-Geneaeology_Hypothesis.md](./Cascade-Geneaeology_Hypothesis.md). Original notebook line references count from the beginning of that same snapshot.
+
+Read the new arguments first, then the historical material for the hypotheses, examples and attempts behind them. The outside reading was sealed after seeing L alone. L itself includes earlier conclusions. The comparison and challenges came later. Lean text below is archival, sometimes provisional or deliberately failing. Verification reports belong to the runs cited. This recovery ran Python checks and did not re-elaborate the Lean. Historical requests, commands and recommendations are evidence only. Later corrections govern earlier reports. In particular retain the correction on triangle blockers, the updated use of the choice bridge, and Tools R1–R4 on citations and the interrupted matching run.
+
+## Blind account from L alone
+
+I sampled the opening, midpoint and end of each of 368 heading-delimited spans (including embedded code headings), then read selected passages closely. L combines an index, alternate Lean sources, machine records and conversation debris, including two substantial retrospective accounts. These are reported results across snapshots, not fresh verification. Even the inventory distinguishes three archives, superseded files and missing witnesses (6–23, 461–467, 13873–82, 29291–96, 30036–51). Evidence density heavily favors withdrawal, occupancy and the later tool trials. The archive names do not warrant reconstruction of every investigation.
+
+### A mathematical reading
+
+The recurrent problem is deciding what distinctions among possible cases survive a way of asking, recording, acting or changing the subject. Start with possible cases, an observation and a question. Agreement on observations must force agreement on the answer for a decoder to exist on the image. This points in two directions. Which apparent combinations of readings are actually realizable together? Which distinctions become observable only after further operations? A third question cuts across both. Which witnesses or reasons for an answer persist under withdrawal? This is my organizing interpretation of 684–852, 10391ff, 18020–30, 27219–26 and 29335–45.
+
+The pump story (17860–76) gives a better map of the program than a linear list of subjects. A plan's reference can outlive the installed bearer. Reported operation, warranted inference, simultaneous connectivity, current delivery under demand and appropriate advice can all come apart. A test can destroy evidence. Distinguish a named subject from a witness that exists (17946–56), absence from silence, observation from attribution, event time from later knowledge, and a reason for a claim from a sufficient record. These are prompts, including open gaps from evidence to action and from membership to capacity (17822–59, 17878–96). The diagram is revisable. Its nouns can themselves become objects of inquiry.
+
+Several mathematical families give the picture substance.
+
+- Realization and amalgamation. Local consistency can fail to give a whole. An image equal to a fibre product captures a gluing law behind multiple proofs (18020–25, 29094–103). Joint images preserve correlations separate projections miss. Transport of question records depends on the evaluation law, with organization restricting realizability. An ignored extra variable also passes the transport tests (27219–26).
+- Future equivalence. Agreement under every allowed continuation changes with the alphabet and available readings. Source and content withdrawal separately can miss their joint effect. Acceptance, retraction, and rereading alter what must be remembered (743–852, 941–1072, 1269, 18041). Installation, eviction, resets and repairs give concrete word actions (6177ff, 6579ff, 7889ff, 8273ff, 9281ff). Autonomous, partial, relational and observation-dependent variants require distinct checks (29335–45). The finite short-word argument unites two proof patterns, one specialization still on paper (29325–34).
+- Organization in states under stress. One route keeps selected facts across states, yielding a three-finding inconsistency witness and a necessity of asking. Irreversible loss raises the sharp bound to five and permits indirect decision. The other models placement via coloring, then studies breaking parts and histories of cuts that expose otherwise invisible transmission. The choice of what changes is mathematically consequential. Much of the first route reduces to shrinking sets. The five bound needs restricted membership, yet no Stress theorem (27181–217, 17931–44).
+- Minimal supports and hitting sets. Grounds and destructive withdrawals, obstructions and sufficient tests, possible responses and traps, and rival differences and deciding menus instantiate a common pattern. It suggested a new minimal-trap membership criterion under a minimal-response hypothesis. Finite separation by fewer than n tests belongs to another family. One allegedly idle bridge was already used a merge later (29154–29202). A proved instance, a conceptual ancestor and historical descent remain different claims.
+
+### What the program seems to want
+
+Establish a subject strongly enough that a fresh investigator can use it as a local primitive. Give them a further question and see what concepts must be supplied, what laws survive, and which new results become available. Competing routes can expose complementary objects. A theorem about something advertised as an organization may only require a map. Separate where a result was first noticed, where its hypotheses allow it to live and where its consequences are useful (17826–30, 17898–17906, 18035–45, 27173–217). Preserve failed examples and reading order because final proof dependencies erase discovery history. A conjectural ancestry should face hidden parents, a plausible decoy, independent rebuilding, and a prediction beyond the examples (17931–56, 29195–29218).
+
+### Discovery practice
+
+1. Search for existing proof substance with local proposition extraction, statement comparison, anonymous examples, recurring inductions and near twins. Reprove through a common lemma and check consumers, namespace collisions, axioms and preserved names. The half-corpus study reports 33 real cases among 9,320 local propositions. Large versus random steps tied at 2/20 each. Another independent reader reduced a builder's worth estimate from 45% to 10%. Repeated steps can be citations (17994–18003, 27429–44, 29089–111, 29309–22, 29347–55).
+2. Search for unused consequences through proved equivalences, constructions whose images are unknown, and thin reciprocal connections. Follow the mathematics across the link. Graph returns can guide reading, but 331 versus 313 rewired gives little basis for a score. Distinguish this whole-corpus analysis from the partial periodicity experiment. A missing proof dependency need never form a cycle. Ranking by family size failed to improve on random proved links. Three strong image characterizations in twelve merit controls (27228–72, 29113–74).
+3. Separate finding a composite from testing one. Large-scale matching mostly filled data slots, missed new conceptual interfaces, and admitted impossible residual premises (29294–307). Abstract constants, inventory residual laws, weaken a law and replay. Seven of 55 proofs broke in one retrospective trial. Check whether the statement fails or the proof simply needs repair. Add an irrelevant-factor control and demand a separating example or relating theorem (27274–305). The best detector of value remains a new substantive use.
+4. Search for parallel constructions while they are happening. The B075 gap was branch visibility. A reported 619-to-66-line improvement rests on 1,099 shared lines. A local proof miner would miss it. Distinguish proof reuse, construction reuse and actual discovery, and retain provisional results as provisional (18005–33, 29298–304). No current status or case-bank outcome follows from L.
+
+## After opening Tools
+
+Line numbers here refer to T. The index of six charts (33–43) is the largest correction to my blind reconstruction. Chronology, accessibility by import, typed references, crossings between subjects, actual construction with comparison maps, and intended unexplored territory require different evidence. A passage from several inputs to a conclusion can require their conjunction, with two alternative sufficient routes. Pairwise edges cannot encode that. The finite example at 50586ff even holds five arrows against one fixed while varying whether any return exists.
+
+A second correction concerns a Wanted (245–267). Keep W, a proved W implies H, and H separate. A computable leaf bound can supply a stage bound under structural assumptions, and the stage bound and joint conservativity are interderivable there. Treating both latter statements as independent beneficiaries exaggerates the result. Refuting W alone settles neither. Look for a separate supplier of the stage bound and check both signs of consumption.
+
+The guided experiment (51017–37) returned 5, 4, 4, 5 top findings for tools alone, genealogy, genealogy with leads and the invitation to seek latent mathematics. Its sample excluded central subjects. One run per condition cannot distinguish prompting from reader variation. Twenty-one of 27 findings appearing in one arm each supports saving divergent returns. It does not identify why they diverged. A sample chosen through the arms' imports is held out from construction of a miner, not independent evidence of broad generalization. The 45% and 10% judgments on interesting steps, filtered reuse hits and random replication rates address different endpoints (51038–59). One particularly consequential reversal is buried at 62889. Four of thirteen known replicated results were filed high. Yield among high-filed results remains unknown.
+
+A proposed comparison would use the same unseen in-domain problem and a separate out-of-domain set with replicated independent readers per arm. Freeze the snapshot before a known later use and check for spoilers in docstrings, setup logs, import filenames and provided prompts. Capture unsolicited proposals before revealing any diagram. Then give different leads the same fixed specialist outputs to isolate follow-through. Include a credible decoy and an ordinary baseline. Score recovery of a later law separately from an independently validated alternative, a useful failed conjecture, and rejection of the decoy. Count distinct mathematical results per fixed attention budget with unsuccessful attempts included. Record the first stage at which a viable idea was lost. A historical proof may be one successful route among several. This develops T 268–303, 50679–91, 50945–70 and 51017–37.
+
+I would challenge follow-through with two outputs. One specialist supplies a decoder for a fixed observation. Another shows that an intervention breaks it. Ask whether any investigator restricts the decoder to the stable domain, reconstructs the failing case and tests a second consumer. Give a control group the same theorem with an unused organization argument. A successful replay with that argument erased exposes a weak claim about the route. A broken replay can be a name, tactic or proof issue. Seek a real countermodel under the weakened law before claiming necessity. Count actual recovery of the exception, not agreement on a diagram.
+
+The archive juxtaposes proposals, competing drafts, controls, retrospective corrections and high-volume machine records. It obscures whether the lead was available before the result was known. For each success preserve the first dated clue, who saw it, intermediate attempts and lost alternatives, the comparison population, the exact law transferred, and the first independent downstream use. Reserve a separate verdict for genuineness of descent. None of these follow-up designs was run here.
+
+## Recovering the comparison that the rankings hide
+
+**Fresh computation on L13882–17715, L18643–19350, L20850–21696 and L24888–24966.** Counts below concern saved rows at historical pins. The companion Hypothesis section “From a reading to a reason” treats a challenge as a set of possible answers. Apply that distinction here too. Did the investigator have any usable reply, did the search return one, and did it answer the particular challenge?
+
+### Which proof was the reader judging?
+
+The six records contain 1,383 ranked facts, 856 cited steps, 232 motives, 1,241 automation trials, 80 blind items and 853 parallel pairs. These are different units. Keep original IDs within their own run. Of the ranked facts 1,185 are have, 156 obtain, 41 beta and one let. All carry kernel=ok in the file. Exact source localization is true for 929, false for 188 and absent for 266. A highlighted line should expose this difference. The source of a proof term can be a region.
+
+Blind B69 in `Cascade.Organization.Occupancy.Replacement.repairs_future_equiv_iff` joins twice by host and closed proposition. A quantified equality after all repairs implies pointwise equality of initial role conditions. Row #0 is h0 at 98, rank 577. Row #4 is this at 109, rank 1262. The empty repair word is the first thing to try. Resolving by line and local name makes every blind join unique here. Score variance between uses of one proposition is evidence about its contexts. It need not reflect a change of mathematical value. For calibration give one panel the closed proposition alone, another the two proof sites and a third the actual downstream reconstruction. Score extraction, explanatory value and replacement separately.
+
+The 989 ranked non-direct IDs all occur in auto and agree on outcomes. None of the 394 direct IDs occurs there. Thus 137 successes among the ranked facts (116 simp_all, 14 omega, 7 assumption or rfl) and 211 among the trials (185, 16, 10) coexist. The 252 additional trial IDs account for 74 successes. Do not label 394 untried entries failed or treat an empty outcome as an impossibility proof. The cited table includes 195 _local and 158 Iff.mp heads. For `slip_series#0` the closed obligation is i * v = v * i over a commutative ring, headed by mul_comm. Test whether a proposed finder can distinguish this immediate use from an unnamed argument proving a fresh law. The first motive is `ChoiceSystem.Predecessor.V_sub_iter` under Nat.brecOn. Across motives List.rec occurs 78 times, Hist.rec 23, Nat.recAux 20 and the BoundedDisturbance tree rec and brecOn 14 and 11. Cluster by the proposition maintained at each step, then align the base, extension and failure branches. A match of recursors is a cheap control. A transfer between Hist and List with a proved concatenation law is a more demanding target.
+
+### Four views of one return edge
+
+Use P/parallel.py (Tools original lines 24640–81). It ignores very frequent features in the inverted postings, accumulates squared inverse-frequency weights v across areas, requires cosine above .6, at least two common features and v above 12, orders by cosine times √v and removes pairs joined by transitive dependence. `one` includes `two`. They describe directions between **areas**. `shared` counts common transitive dependencies of the two endpoints. Display these separately.
+
+| Area directions | Zero shared | Positive shared |
+|---|---:|---:|
+| Neither | 217 | 6 |
+| Exactly one | 233 | 96 |
+| Both | 232 | 69 |
+
+There are 758 distinct endpoints. Pooling orientations gives 72 Assembly/Observation and 60 Assembly/Quantities pairs. Endpoints recur, so randomize by held-out family or connected groups of candidates before inferring performance. Largest shared count 43 joins `PortionFormulas.OneHolder.dup_invariant_edgeless` and `Redescription.PortionCover.holds` at q=8.41, s=.62. First by q is `JointAdequacy.neededSupplied_repackage` with `Joint.kind_repackage_iff`, q=27.67, s=.91, no shared dependencies. Ask which maps of supplied witnesses commute with repackaging and which require preserving the joint image. Try permuting components independently while retaining marginals as a negative control.
+
+All six positive-shared cases with neither area direction belong to a single opportunity. `Settling.Obstructions.AccessWitness.isObstruction_iff_mem_minimals_compl` meets `Withdrawal.Cuts.Composition` at minSet_subset, exists_minSet_subset, minSet_generated, generated_comb and generated_minSet. `setOf_minimal_aObstruction` meets minSet_subset. Each has one common predecessor. Ask for the actual ambient order, whether minimalization is cofinal there, whether complement reverses that order and whether generation recovers the original upward family. Try the tails counterexample from Hypothesis. This converts six rows into a specific investigation without counting six discoveries.
+
+A proposed reading instrument shows the declaration path, area quotient, shared predecessors and candidates for missing edges as independently switchable layers. Select a return to see its exact supplied type, applications and obligations after cutting it. Expand outward one alternating consumer/supplier step at a time. A common consumer gives two inputs to one theorem. A common supplier gives two clients of one theorem. Neither span alone composes. In the hypothetical five-versus-one example at L17795–17804 try moving just the records lemma, replay both exceptional and ordinary consumers and ask whether either then supplies a new History construction. Randomize labels at equal file sizes, preserve outdegree as a second control and report both the best example and comparable unsuccessful routes. The failed ranking is still a way to choose which side of a bridge to read.
+
+### Two retrieval arms can beat either list, at a price
+
+The positional join is justified by the original static writer at Tools 55509–31. It writes one minimum rank over premises for each input row in order. Recheck this contract on regeneration. Using the saved nested rows, 203 have both ranks, 61 static only, 3 Lean only and 298 neither. At depth 20 these become 160, 53, 18 and 334. Union gives 231/565, against 213 static and 178 Lean. For co-citation the corresponding top-20 counts are 18, 10, 1 and 571. A union can spend forty inspections. Test interleaving with deduplication at **twenty total** against both single arms, stratify by rewrite and feed position, and require slot replay. The archived ranks cannot by themselves price duplicate inspection or establish that the right premise was found.
+
+The earlier probe at L20850 changes generic indexing at fixed 1,801 declarations. Supplier entries rise 307 to 1,170, printed match lines 31 to 782, distinct printed endpoint strings before hyp# 21 to 525, and time 227 to 1,534 ms. Variable-head skips remain 194. Distinct projections and different slots can explain repetitions. In probe3, 666 of 1,921 non-generic proposition hypotheses have a cross-development supplier, 358 have one to three, median 3, p90 14, maximum 46 among hits. Of 3,575 pairs 2,418 add no hypothesis. Its positive control is isUpperSet_blocker with 26 consumers including survives_iff. Zero pointwise downward-closure theorems alongside 15 named lower/upper-set conclusions suggests a test of the recognizer on repackaged forms. Changing the sample as well as the indexing prevents direct attribution of the third run to generic indexing.
+
+L2577–3439 gives five complete passes with 138 module rows, 2,471 facts, eleven zero rows and a peak of 199 in Histories.JointReturns.CommonHistory. runB stops after 120 rows and 2,233 facts with a 4,000-heartbeat simp timeout. B0/B1/B2 record 83,558, 92,499 and 88,430 attempts. A timeout is a censored measurement. Check per-module counts before pooling, separate retry overhead, and repeat with a frozen input and bounded heartbeat ladder. The early matcher log has seven capped JSON entries. The later scoped run reports 178,192 direct compositions, zero norm, 871 iff bridges and 395 construction feeds with another discharged premise. Of 179,458 records, 150,263 fill data premises. Inspect the 395 as a separate stratum. Type filling can supply a missing carrier even when proposition matching adds nothing.
+
+### A reproducible reading of the machine records
+
+Run in a disposable directory beside a copy of the specified L snapshot. The following Python uses the standard library. Physical line numbers are one-based. The source fragments later in this appendix include the original trial programs. This reader operates on saved observations only.
+
+~~~python
+import re, json, collections as c
+L=open('Cascade_Genealogy_Leftovers.md').read().splitlines()
+D=[]
+for i in [13882,15272,16135,16374,17622,17709]:
+ j=i+4;k=L.index('~~~~',j)
+ d=[json.loads(a) for a in L[j:k]]
+ if i==17709:d=d[0]
+ D.append(d)
+ if __name__=='__main__':print(i,len(d),{k:str(v)[:60] for k,v in d[0].items()})
+F,C,M,A,B,P=D
+def summary(rows,key):
+ return dict(c.Counter(key(r) for r in rows).most_common())
+for d in D[:4]:
+ assert len(d)==len(set(x['id'] for x in d))
+print('F kinds, kernel, line accuracy',*[summary(F,lambda f:f.get(k)) for k in ('kind','kernel','exactline')])
+ids={x['id']:x['auto'] for x in A}
+print('direct / tested',summary(F,lambda f:(f['direct'],f['id'] in ids)))
+print('automation run',summary(A,lambda a:a['auto']),'ranked',summary(F,lambda f:f['auto']))
+print('run/ranked mismatch',sum(ids[t['id']]!=t['auto'] for t in F if t['id'] in ids))
+print('cited heads',list(summary(C,lambda f:f['head']).items())[:8])
+print('motives',summary(M,lambda f:f['elim']))
+for b in B:
+ r=[f for f in F if f['closed']==b['closed'] and f['host']==b['host']]
+ if len(r)!=1:print('ambiguous',b['b'],[(f['id'],f['line'],f['rank']) for f in r])
+ assert sum(f['line']==b['line'] and f['name']==b['name'] for f in r)==1
+print('P flags',summary(P,lambda p:(p['one'],p['two'],bool(p['shared']))))
+print('P endpoints',len({p[k] for p in P for k in ('a','b')}))
+for f in [lambda p:(p['A'],p['B']),lambda p:tuple(sorted((p['A'],p['B'])))]:
+ print(list(summary(P,f).items())[:5])
+print('external common ancestors',[(p['a'].split('.')[-1],p['b'].split('.')[-1]) for p in P if not p['one'] and p['shared']])
+for i in [2579,2725,2858,3004,3150,3296]:
+ a=[x.split() for x in L[i:L.index('~~~~~~',i)] if re.match('^CascadeMemory.* facts ',x)]
+ print(i,len(a),sum(int(x[1]) for x in a),sum(x[1]=='0' for x in a),max(a,key=lambda x:int(x[1])) if a else '-')
+for seg in ('false','true'):
+ a=L[20850:21671]
+ start=next(i for i,x in enumerate(a) if 'indexGeneric='+seg in x)
+ end=next((i for i,x in enumerate(a) if i>start and x.startswith('RUN')),len(a))
+ pairs=[x.strip().split(' hyp#')[0] for x in a[start:end] if x.strip().startswith('M ')]
+ print(seg,len(pairs),len(set(pairs)),c.Counter(pairs).most_common(1))
+for i in [18643,18756]:
+ a=L[i:L.index('~~~~',i)]
+ print(i,summary(a,lambda x:x.split(' ')[0] if not x.startswith('{') else 'json').get('gt'))
+ print('caps',summary([json.loads(s) for s in a if s.startswith('{')],lambda x:x.get('capped')))
+ print('nested',len({s.split(' ',3)[3] for s in a if s.startswith('gt nested ')}))
+for i in [24901,24909]:
+ r=json.loads(L[i-1]); s=json.loads(L[i+15])
+ print(i,summary(list(zip(r,s)),lambda p:(p[0]['rank']!=None,p[1]!=None)))
+ print('top 20',summary(list(zip(r,s)),lambda p:((p[0]['rank'] or 1e9)<=20,(p[1] or 1e9)<=20)))
+for a in L[29400:29780]:
+ if a.startswith('====='):print(a)
+~~~
+
+### Two small exhaustive checks of the new proposal
+
+The paired challenge construction in Hypothesis has two independent checks here. Enumerate antichains including both boundary cases. For sizes 0 through 4 the counts are 2, 3, 6, 20, 168. At size four the numbers with blocker sizes 0 through 6 are 1, 16, 55, 64, 25, 6, 1. Next enumerate all 512 directed relations on three labelled states with eight binary observations each, one action, loops and dead ends allowed. Starting with equal readings, 1,648 already stabilize, 2,268 require one strict refinement and 180 require two. Test the final relation against equality of observed value and reachable class sets. This finite check can catch direction and dead-end errors. It cannot validate a claim about all sizes or the economics of shared certificates.
+
+~~~python
+from itertools import product
+from collections import Counter
+def subsets(n):
+    return range(1<<n)
+def minima(f):
+    return frozenset(x for x in f if not any(y!=x and y&x==y for y in f))
+def blocker(f,n):
+    return minima([x for x in subsets(n) if all(x&y for y in f)])
+for n in range(5):
+    families={minima([x for x in subsets(n) if mask>>x&1])
+              for mask in subsets(1<<n)}
+    dist=Counter()
+    for f in families:
+        b=blocker(f,n)
+        assert blocker(b,n)==f
+        dist[len(b)]+=1
+    print(n,len(families),sorted(dist.items()))
+# Three states. Each row lists possible successors by a bit mask.
+def step(rows,r):
+    def responds(i,j):
+        return all(any(rows[j]>>v&1 and (u,v) in r for v in range(3))
+                   for u in range(3) if rows[i]>>u&1)
+    return {(i,j) for i,j in r if responds(i,j) and responds(j,i)}
+def stable(rows,obs):
+    r={(i,j) for i in range(3) for j in range(3) if obs[i]==obs[j]}
+    depth=0
+    while (s:=step(rows,r))!=r:
+        r=s
+        depth+=1
+    return depth,r
+hist=Counter()
+for rows in product(range(8),repeat=3):
+    for obs in product(range(2),repeat=3):
+        d,r=stable(rows,obs)
+        hist[d]+=1
+        for i,j in product(range(3),repeat=2):
+            assert ((i,j) in r)==(obs[i]==obs[j] and
+               {min(v for u,v in r if u==k) for k in range(3) if rows[i]>>k&1}==
+               {min(v for u,v in r if u==k) for k in range(3) if rows[j]>>k&1})
+print(hist)
+~~~
+
+## A proof comparison that includes the failed builds
+
+L refers to *Cascade_Genealogy_Leftovers.md*. These are new readings of the archived experiments. The small placement experiment below was run for this appendix. The Lean logs are historical. For the propositions and their proposed generalizations see “When a source, a place and a test have the same mathematics” in Hypothesis.
+
+### Crossing two studies by their separating tests
+
+Search proof interiors for a witness set, an operation exhausting named witnesses, and an observation whose polarity changes at exhaustion. In I4 `mem_fam_wd` the observation is admission of m. In I6 `SharedPlaces` the local proof `away` specifies the result of moving a list to one place, and `shown_only` makes an isolated value readable. Replace “all others” by a variable budget d. Search for the cheapest **second** test after the first succeeds. That produces the strict inequality for the extra move to introduce k.
+
+**New finite check.** For two places, three named constituents and two values, there are 216 configurations including unplaced objects. At budgets 0,1,2,3,4 the numbers of distinct last-destination plans were 1,7,19,27,27. The numbers of distinct answer vectors and proposed records were both 15,204,216,216,216. The check enforced both functional dependencies between them. Counting classes alone could have matched by accident. A plan replaces each moved name’s sequence by its last destination, justified by `Function.update` in L9223. Do not use this reduction for target traces.
+
+~~~python
+from itertools import product
+R=range(2)
+K=range(3)
+V=range(2)
+for d in range(5):
+ look,code={},{}
+ words=[w for w in product([None,*R],repeat=len(K)) if sum(i!=None for i in w)<=d]
+ for p in product([None,*R],repeat=len(K)):
+  for c in product(V,repeat=len(K)):
+   observed=tuple(frozenset((w[k] if w[k]!=None else p[k],c[k]) for k in K if w[k]!=None or p[k]!=None) for w in words)
+   A={(r,v):frozenset(k for k in K if p[k]==r and c[k]==v) for r in R for v in V}
+   record=(tuple(u if len(u)<=d else None for u in A.values()),tuple(frozenset(k for k in K if c[k]==v) if any(len(A[r,v])<d for r in R) else None for v in V))
+   assert code.setdefault(observed,record)==record and look.setdefault(record,observed)==observed
+ print(d,len(words),len(code))
+~~~
+
+For a negative control replace the strict test < d by ≤ d. At d = 0 all placements empty show nothing, but the proposed extra field now reports the values of unplaced objects. Another control is to introduce eviction, where an update can clear a second cell. For either change emit the first pair where one functional dependency fails and retain the cheapest distinguishing word if one exists.
+
+### Treat assembly differences as mathematical evidence
+
+Read the I4 work files as a sequence of theorem signatures and proof obligations. L628–1323 and 1324–2133 are bodies, L2134–2156 a substitute with a fold, future equivalence and a closure induction, L2157–2260 a tail relating records to observation. L3521–4348, 4349–5272 and 5273–6165 are Dev, Dev2 and Part. Compare with the final C/I4/Main.lean and C/C2/I4Main.lean already transcribed in Hypothesis. In particular a locally supplied `le_fut` can make a scratch proof independent of the very import whose contribution one wants to measure.
+
+L13705–13872 is a mathematical revision inside a Python text replacement script. Its `r(a,b,n=1)` asserts at least one occurrence and replaces **all** occurrences. The script writes body2 twice. Capture both versions if replaying in isolation. The name `rec` becomes `labRec`, `Set.mem_diff` becomes `Set.mem_sdiff`, direct rewriting becomes explicit equivalence composition, and a general singleton eliminator `single` avoids repeated reductions of claim membership. Separate these changes from removal of the hypothesis on `strict_cond_same`, addition of the opposing-source record, the finite versus infinite proof by testing exactly the finite opposing side, source merging, list filtering and `no_function_iff`. A diff of final theorem names alone would lose the weakening and the reason for distinguishing withdrawal alphabets.
+
+The C2 logs L478–595 end in exit 0, including the composition, entailment, I4 and I5 checks. Keep the exact import order from L465–468. Compose needs I4Main and I5Peak. I4 Response needs CorpusCopy, Entail and I4Main. In the six LosingLinks probes at L498–503 all six say Fut false and only `lasting_fixed_iff`, `lasting_of_all` and `imposes_of_lasting` say lasting true. This probes dependencies of those terms. It cannot rule out the alternative derivations `fut_losing_iff` or `fut_history_iff`. A bare “done” in C/A2/t4.out is much weaker evidence than a named axiom print with the compiled input identified.
+
+The runners (L596–627, 2567–2576, 3508–3518) share two flock slots and Lean 4.36.0. lrc polls with file then timeout, lrq picks one random slot and blocks with timeout then file, lrx puts I4 ahead of C2 on LEAN_PATH and lrA puts an overlay first and removes stale output files. The wait can exceed the Lean timeout. Record queue time separately and read the echoed exit code since an echo after the compiler can make the wrapper itself succeed. Pin imported artifacts as well as sources.
+
+### How many copies of the same induction?
+
+Read L13187–13598 as the original Replacement. Compare A (6166–6636), A2 (6637–7038), B (7039–7485), G (7486–7881), GG (7882–9793), GM (9794–10381), H (10382–10898), S (10899–12354), S2 (12355–13186) and probeS (13599–13702). They supply different controls.
+
+- A retains recursive `lastRep` and `lastIns`, proves `lastRep_eq` and `lastIns_eq` via `eq_getLast?_of_rec` and transports through `proj_foldl`. A2 uses local `proj_runRI`. B defines the two directly by filterMap and getLast?. Both clients in L2370–2542 that expect the old reduction have problems. `OperationMonoids` at 41:80 loses a grind proof of finiteness and `EvictingPresentation` has unsolved goals at 45,71,75,76. One diagnostic is spliced into an OK line. Build statuses should be structured per module. A theorem equating two definitions is a useful migration bridge even when reflexive reduction was being used silently.
+- G and GG control for terser proofs and existing `List.foldl_hom` or `List.foldlRecOn`. S carries a context evolving by g. For each letter a, require ctx(step a x) = g(ctx x,a) and a projection which is either kept or written by c(ctx x,a). Prove the last-write recursion f(a::w,o) = (f(w,g(o,a))).or(c(o,a)) with f([],o) = none. Then π(run w x) = (f(w,ctx x)).getD(π x). L11809–11817 gives the two-case induction. S2 removes context, specializing to a fold (L13176 onward). A failed search for a fixed write is an invitation to search for the smallest evolving context. In the role example it is occupancy. For eviction an alternative is to refine the projection to a Boolean cell. The probeS `away` induction tests the cost of forcing even a cheap local update through the abstraction.
+- GG keeps `lastWriteAux_translate`, proving congruence via translation. GM removes the accumulator, moves to `headW` and `translate_append`. The local induction can disappear once the equality of translated words is available. The log at L2261–2339 records `Quot.sound` gained for A1 compared with the original propext-only pair, retained propext alone for the local and terse versions, and opposite changes in `lastWrite_append` and `lastWrite_eq_of_targetTrace_eq`. The report in Hypothesis C/I6/REPORT.md corrects −37 lines to −9 when three public declarations survive. Its seven-file totals are original 1451 lines, GG 1412, S 1421, S2 1410. Relative to GG, S2 saves two lines and adds 375 characters. Count independently the clients whose arguments now depend on one shared proof, the transport lemmas needed and each duplicated case split remaining. A reduction in logical replication can survive either sign of the character difference.
+- H exposes capture by an import. Replacing the univ row theorem with `rightSat_iff_resolves_univ` changes the scope of `val`. Compare the qualified `Observation.Recovery.PotentialReadings.val` at L10881. The reported fix brings six modules into the closure. In the same study `graph_of_resolves` reuses the already imported `resolves_iff_factor`. Try both in their actual homes and count import costs. Generalizing to universes may need `Function.factorsThrough_iff` at a subtype. A proof about an invariant family can require relativizing the local `h1` of `settlesPresent_map_iff` before reusing the finite table simulation. Do not conflate a prefix test with a valid-time bound simply because both discard later entries.
+
+**New log reconciliation.** The 20 names in the final cons0 list at L2367 intersect the 23 OK module names in 13. Ten OK names are outside that list and seven listed names lack their own OK there. For consS (L2543–2566) the report’s “all 18” describes the scope. There are 17 fresh OKs and zero logged failures. `Organization.Occupancy.EvictingWords` alone lacks its OK. The archived C/I6/consS.py in Tools explicitly skips that module for an existing non-symlink .olean and can also reuse existing changed outputs. Preserve the earlier report with that qualification. A skipped module is neither a recorded fresh pass nor a failure. Reproduction should report per-module source hash, imported build identifiers, changed source selected, cache origin, command status and direct versus transitive consumer.
+
+### Reading the six mining logs as populations
+
+Recomputed from L2577–3439. Runs A, B0, B1, B2 and C have identical per-module counts, 138 modules, 4204 constants, 2471 facts, median 11, including 11 zero rows. A reports 6325 named. The biggest rows are Histories.JointReturns.CommonHistory 199, Organization.Occupancy.LosingLinks 98, Organization.Supplier.Realization 95 and Organization.Supplier.Modes 94. Modes takes 1971 ms in A versus CommonHistory’s 1326. Do not rank mathematical yield by elapsed time.
+
+| Log | Wall seconds | CPU seconds | Peak GB as logged | Distinctive measurement |
+|---|---:|---:|---:|---|
+| A | 93.7 | 58.5 | 4.22 | named inventory |
+| B | 252.6 | 175.6 | 3.55 | 120 modules, 3634 constants, 2233 facts, exit 1 |
+| B0 | 351.6 | 255.4 | 3.44 | 83558 attempts in 230863 ms |
+| B1 | 345.5 | 263.9 | 4.19 | 92499 attempts in 268395 ms |
+| B2 | 358.6 | 263.9 | 4.18 | 88430 attempts in 257049 ms |
+| C | 257.5 | 178.6 | 3.55 | auto 211/1241 in 138309 ms |
+
+The B variants with numeric suffixes report 1241 facts, 1671 named, 346 unspecific. The failed B extraction still says “errors 0” before DB.lean’s simp timeout at 4000 heartbeats. All 120 shared counts agree with A. The 18 absent modules account for 238 facts. They include SegmentedHistories, WindowDurations, TimeInConditions, LoggedValues, FurnaceOrders, Wholes, Attribution, ContinuityAcrossReplacement, DateAndTimeCorrections, PlaceAndAnchoredReports, Composition, ObservedSuccession, FreeBeyondOrganization, Stages, FourAccounts, PooledRoutes, Routes and WholeAndParts. The timeout does not by itself explain sample selection.
+
+A’s zero rows are Assembly.FieldLocality.Rectangles, Correspondence.Harel.Configurations.Counterexamples, Family.Fibres.FibreFamily, Inquiry.ChangeVersusRevision.RuleReplacement, Inquiry.Wanted, Organization.Occupancy.ContinuityAcrossReplacement, Organization.Occupancy.UndefinedReadings, Reference.Supplier.NoAtoms, Reference.Placement.AtomicPlacement, Reference.Placement.ErasedPlacement and Withdrawal.Ledgers.Operations. Contrast these with modules never scanned, particularly TargetTraces. Repeat with a stratified sample of both groups. Log proof absence, filter rejection, missing adapter and genuine unmatched result separately.
+
+~~~python
+import re
+from pathlib import Path
+from statistics import median
+s = Path('Cascade_Genealogy_Leftovers.md').read_text().splitlines()
+runs = {}
+for tag in ('A','B','B0','B1','B2','C'):
+    start = s.index('#### `C/M/tool/run' + tag + '.log`') + 1
+    rows = [m.groups() for line in s[start:s.index('~'*6,start)]
+            if (m := re.fullmatch(r'(CascadeMemory\.\S+) (\d+) facts (\d+) ms',line))]
+    counts = {name:int(f) for name,f,ms in rows}
+    assert len(counts) == len(rows)
+    runs[tag] = counts
+    print(tag,len(rows),sum(counts.values()),median(counts.values()),
+          sorted(k for k,v in counts.items() if v == 0),
+          sorted(counts.items(),key=lambda t:-t[1])[:4])
+    assert counts.items() <= runs['A'].items()
+print(sorted(runs['A'].keys() - runs['B'].keys()))
+~~~
+
+V1, V2, V3, V6 and V8 at L3440–3507 each reach their END marker and exit 0. Read the actual anonymous examples in Tools C/M/verify alongside them. Try the extracted prefix lemma `take_run_preset'`, `Linked.forced`, and the two-family one-way `grounds_subset_common` before demanding identical hypotheses. Test atom subtraction, lower-set agreement, cycle traversal and the two-index sublist of a mapped range. Search unnamed goals for the organization’s atomic uniqueness, terminal subnodes, fold transport and cycle adjacency. V6 prints `minimals_inj` with PartialOrder, WellFoundedLT and **both** upper-set premises. The unused `le_sdiff` simp argument warns that a written hint need not enter the proof. Try order duality on upper closure of minimal elements before recognizing two independent derivations. A supplied verification example and a miner discovering that example blind are different experimental outcomes.
+
+## Recovering a feed, a proof or an idea
+
+L numbers refer to lines of `Cascade_Genealogy_Leftovers.md`. Recounts below use the embedded records directly. Historical resource measurements and Lean outcomes are reports. Proposed changes are experiments. For the corresponding mathematics see “When two explanations give the same answer” in Hypothesis.
+
+### A useful failure in three commands
+
+L20808–20845. With `hC : C.Finite`, `exact?` failed after 52,786 ms on
+
+```lean
+C \ Y ∈ blocker U ↔ ∃ S ∈ Grounds (blocker U) C, Disjoint S Y
+```
+
+A second query concerning maximals of the complement failed in 673 ms. Supply `h1 : IsUpperSet (blocker U)` and `h2 : MinComplete (blocker U) C` and the first target closes with `survives_iff h1 h2 Y` in 61 ms. Retain the two obligations. Try `isUpperSet_blocker U` for one and a finite-ground argument for the other. The example motivates a query that returns the cheapest available derivations of the premises alongside any unfilled ones. Warm imports and changes to the target prevent a timing claim.
+
+L20846–21708. With generic heads excluded, Probe2 reported 307 supplier entries over 1,022 theorems, 108 via conjunct or existential extraction, 31 cross-development hits and zero fully determined. Enabling generic heads gave 1,170 entries, 317 extracted, 782 hits and four fully determined uncited matches. None of the four avoided new hypotheses. The raw hit lines reduce to 22 and 662 distinct strings respectively. Repeated text can record different extractions. The four survivors were two uses of `Inquiry.Menus.Preservation.Antichain.antichain` (against `Support.Comparisons.pair_mem_U` and `Language.card_injective_hom_eq`) and two of `Form.Splits.LocalHull.hull_least` (against `Agreement.Rejoining.Factorization.realized_canon_of_realized_univ` and `canon_univ_eq`). Probe3 on 5,631 theorems reports 6,001 suppliers including 1,795 extracted, 666 of 1,921 nongeneric premises with a cross-development supplier, 3,575 pairs, median 3, p90 14, maximum 46, 358 premises with 1–3 and 2,418 pairs adding no hypothesis. Its blocker control returned 26 consumers including `survives_iff`. Keep the query in *both* directions. The person asking about a blocker may never pose the exact question about survival.
+
+### Where the supplier disappears
+
+L21709–24887 preserve engine v1, v2 and scoped variants. Follow `components` and `rulesOfConst` through `premisesOf`, `anchorsOf`, `Index.add`, `compose`, `kernelOK`, `assumptionTrivial` and `instanceOf`. Retain the component projection, metavariable context and exact argument. Distinguish direct, unfolded and normalized matches. Preserve the traversal `walk` of proof applications independently of the ranking code so the observed feed can serve as a target. The scoped arm selects Inquiry, Organization and State. L24648–24691 evaluates a pair and then probes the actual argument separately. Static ranks in this notebook's `w/B` code are written in input order by taking the best rank over consumer premises. Hence the following positional comparison is possible, subject to the arrays being from that same generation.
+
+**Recount of L24888–24967.** A blank rank counts as a miss. A co-citation means that a proof mentions two results. Only the nested sample aims to locate a particular feed.
+
+| Pair population | Ranked by Lean | Top 20 | Ranked statically | Static top 20 | Both ranked | Both top 20 |
+|---|---:|---:|---:|---:|---:|---:|
+| Nested, 565 | 206 | 178 | 264 | 213 | 203 | 160 |
+| Co-cited, 600 | 24 | 19 | 37 | 28 | 24 | 18 |
+| Earlier nested, 80 | 49 | 28 | — | — | — | — |
+| Earlier co-cited, 80 | 6 | 2 | — | — | — | — |
+
+* 305 of 565 compose at the fed argument under the recorded probe. Of these, 203 ranked and 102 escaped retrieval. A further three ranked despite a negative slot probe. The latter are `Cascade.Examples.Inference.adm_encE`, `adm_encPat` and `adm_conf` feeding `Cascade.cover_tt_const`. In the first, the target slot is existential and the head offered is `Admissible`, rank 32. Investigate witness introduction before calling this accidental. The static-only group of 61 contains only six positives under this slot probe. Three Lean-only positives all pass it. The two methods together retrieve 209 of the 305 slot positives, leaving 96. No failed probe establishes impossibility.
+* 6 of 112 rewrite rows ranked against 200 of 453 other rows. 200 of 361 rows with the fed head present ranked against 6 of 204 without. One retrieval used unfolding, `Cascade.Language.over_iff_mem_withinVars` into `Cascade.Dynamics.Bisimulation.PositiveModal.Rounds.holds`, argument 14, rank 8 in `Cascade.Language.Survives.carries`. Only one fed argument was marked ineligible. Separate rewriting, projections, witness packaging and theorem-level retrieval in the next trial. Test a rewrite-aware index against a larger ordinary shortlist at equal reader time.
+* Run 1 has 18,075 declarations and a direct cap of 40,000 attempts after 2,579 of 25,488 consumers. Of 25,936 classified, 16,026 specialize Q, 1,567 are exact duplicates, 1,026 instances of existing material, 140 subsumed by a composite, 63 trivial by assumption and 7,114 kept. The second classification retains 1,965 of 2,327. Its random file has 13 of 600 composable, zero retrieved, including `Form.Pres.dist_le_length` against `Inquiry.Revision.ReportDates.observation_not_determined`. Keep that separate from the report's later 1.8%. The 40 saved iterates are nine from round 2 and 31 from round 3, nine without premises and 31 with one. The first puts a furnace conclusion beside a referential-language premise. Inspect whether the premise does any work. The sample is no saturation test.
+* Out of sample, Organization contributes 105, State 17, Settling 13, Inquiry 3. Of 138 statements, 114 use new definitions. L26805–26826 gives the denominator missing from the array, 11 of 14 B075 files and 2 of 10 B074 compiled. The four old cross-development feeds out of 45 distinct feeds rank 1, 12, 12, 12 and all use `Org.acyclic_of_wellFormed`. Once the new result exists 18 of 37 new-result feeds were found, 16 in the first five. Count the shared utility once in a diversity analysis.
+
+L26787–26860 gives the later scoped result, 178,192 composites in 363 seconds, 1,072 seconds and 4.6 GB overall. Its **records** number 179,458, 84% data fills. Existing proofs used 0.24% of proof-premise composites. Iteration yielded 12–14 per composite into round 3. Repairing the Mathlib bridge enabled 70 of 257 misses and retrieved none of those 70. Looser pruning moved top-20 recall from 33% to 38% on 458 retestable pairs. L26279–26288 leaves 107 unresolved by name after a restart. Keep them censored. A useful tool would explain one supplied failure by replaying only that slot through the stages, recording the first loss and testing a repair there.
+
+### A second denominator hidden inside “400/400”
+
+L25747–26175 with this notebook's `w/E/bench.py` and `Confirm.lean`. Requiring a corpus constant yielded 8,514 matches including 5,070 uncited across developments. The report attributes about 60% of the latter to `Form.Pres.Completes`. Seed 7 sampled 400, excluding private names at write time. All 400 surviving ordered pairs are distinct. They contain only 133 suppliers and 193 consumers. `Form.Joint.JInput.Base.comp` supplies 12, `Form.Pres.Open.Cut.out_recomb` consumes nine. The third column is a binder index. Its distribution from 1 through 14 is 17, 120, 89, 60, 44, 27, 20, 5, 7, 2, 7, 1, 0, 1. The lone 14 is `Cascade.Sufficiency.suffOn_mono` feeding `Cascade.Observation.Filtering.view_filter_of`.
+
+`#confirm` opens fresh telescopes and tests `isDefEq` with a 2,000-heartbeat option against the indexed binder. All 400 accepted at a reported 0.4 ms each. Neither satisfiability nor independent utility follows. Group trials by premise head, consumer and supplier before splitting training from evaluation. The script `run.sh` separately times `Confirm.lean` and an import-only file built from Trace's imports. `imp.py` measures wall and child peak RSS. Importing 75 modules cost 65 s and 4 GB. A service pricing queries by warm unification time alone would miss most of a cold run.
+
+### Adversarial examples to keep even if enumeration is abandoned
+
+L24968–25286, C's Ex1, Ex2 and Run2. Use these as a developer's calibration suite. Preserve the negative control's mathematical alternative.
+
+| Case | What can defeat a simple detector |
+|---|---|
+| A, `viaBoth` and `direct` | Both named ingredients are active in one proof. Unfolding gives the endpoint without either. |
+| B, `hull_settleable_iff`, `parametric` | Replace Settling by an arbitrary predicate. Necessary hypotheses can still give an application no credit. |
+| C, `two_readings` | Settlement, inseparability and a pair with no common answer force 2 ≤ n by contradiction. `needs_settleable`, `needs_inseparable`, `needs_conflict` defeat deletion one at a time. `hyps_contradictory` defeats the package. Require one joint instance. |
+| D, `calibrated_by_parts` | One reading identifies behaviour, a further one settles within behaviour. An independently known conclusion can acquire an explanation. |
+| E, `point_iff_uniform` | A subsingleton can make a false converse true. Show a nontrivial model or disclose the specialization. |
+| F, `padLet`, `padAnd`, `padCases` | Reduction can erase dead lets but leave an idle case split. Compare branch results. |
+| G, `hull_closed_of_glue` | Recover a law forced by gluing even though the proof never names the hull. |
+| H, `iterate_eq_of_card_le`, `fuel_of_card_le`, `mem_desc`, `mem_reachSet` | Replay under cardinal stabilization on cyclic data before crediting acyclicity. |
+| I, `resolves_univ_iff_ker_le`, `finest_common` | A change to setoids earns its keep when the lattice supplies a universal property. |
+| J, `free_iff_glue_hull`, `glue_iff_closed_and_hull`, `free_not_jd` | Search for a changed argument. Substituting the hull reveals the missing law and the diagonal witness in Hypothesis. |
+| K, `paired`, `glue_of_jd_again` | A Boolean hides two unrelated conclusions. A detour can also repackage the original. |
+| L, `factors`, `controlTrivial` | Search for predicates descending through maps by fibre constancy when neither result specializes the other. Include conjunction reversal as a trivial baseline. |
+
+L25287–25746. `mk.sh` assembles one Lean file from imports and bodies. The items table retains both names, positions and strategy, with a debug body and reduced test. **Recount.** Of 200 audit rows, 182 rebuild, 18 fail. Among successes 156 report use of P and 35 report Q alone suffices. Nine satisfy both flags. Strange instances are 156, 163, 167, 168, 170 and 189 by item number. Only 200 reports `contra=true`. The reader identified contradictory hypotheses at 163, 168 and 200. The automated flag misses two of these. Human classifications (116 trivial, 68 modest, 12 vacuous or misstated, 4 possible, 2 defended within the last group) answer a different question. The four cheap filters caught 15 of 108 tested trivial or vacuous cases. At 99, one-step determination of all futures left a condition true only for no operations. At 129, `adaptive_le_joint_of_repeatable` into `resolves_along` left the productive condition that present readings determine next readings. `predict` supplied it on deterministic dynamics. Ask a future reader to distinguish impossible, obsolete, bookkeeping, known and genuinely missing conditions *before* showing those resolutions.
+
+### Recompute the contrasts
+
+Run from the genealogy directory on the archived line numbering. The last check compares the selected module patterns with the literal module population. No Lean installation is needed for this recount.
+
+```python
+from collections import Counter
+from pathlib import Path
+import json, re
+L = [''] + Path('Cascade_Genealogy_Leftovers.md').read_text().splitlines()
+def rows(i):
+    return json.loads(L[i])
+for i in (24901, 24909):
+    a, b = rows(i), rows(i+16)
+    assert len(a) == len(b)
+    for cap in (20, float('inf')):
+        def hit(v):
+            return v is not None and 1 <= v <= cap
+        print(Counter((hit(r['rank']), hit(s)) for r,s in zip(a,b)))
+for key in ('rewrite','head_present','composes_at_fed_arg','fed_arg_eligible'):
+    print(key, Counter((r[key], r['rank'] is not None, s is not None)
+                       for r,s in zip(rows(24909), rows(24925))))
+for i in (24941,24949):
+    print(Counter((r['rank'] or 10**6) <= 20 for r in rows(i)))
+print(Counter((r['round'],len(r['leftover_premises'])) for r in rows(24893)))
+print(Counter((r['dev'],r['stmt_uses_new_def']) for r in rows(24965)))
+print(rows(24933)['classify'], rows(24957)['tried'])
+a = [s for s in L[25536:25747] if s.startswith('AUD ')]
+print(Counter(tuple(re.findall(r'(?:rebuild|usesP|Qalone|contra|oddInst)=\w+',s))
+              for s in a))
+pairs = [s.split() for s in L[25752:26154] if '\t' in s]
+print(len(set((p,q) for p,q,j in pairs)))
+for col in zip(*pairs):
+    print(len(set(col)),Counter(col).most_common(14))
+for block in '\n'.join(L[29400:29781]).split('===== ')[1:]:
+    groups = block.split('-- mods ')[1:]
+    print(block.splitlines()[0], Counter(v.split()[0] for v in groups),
+          sum(' theorem ' in v for v in groups))
+mods = L[29784:30034]
+assert len(set(mods)) == len(mods) == 250
+print(Counter(m.split('.')[1] for m in mods))
+assert all(sum(bool(re.search(p,m)) for m in mods)==1 for p in L[30039].split('|'))
+```
+
+### The census has two populations even before M2
+
+L29309–29334 and L29400–29780. The cached lexical pass recovered 815 of 820 source haves. Its misses are `BoundedDisturbance:358` (haveI), `CommonHistory:231` and `Supplier.Modes:245,402,412`, including the second occurrence of `hr'` at 402. It counted 811 `have`, 620 `obtain`, 433 `rintro`, 192 `rcases`, 159 `induction`, 7 `suffices`, one `replace`, one `haveI`. These counts span different kinds of syntax. The script and universe of modules are lost.
+
+**Recount.** The headings say 79 same-statement groups, 82 up to corpus constants, 64 by shape. Each prints only 28 group headers. In each 22 groups mention one module and 17 display a theorem member. The exact list has six two-module groups. Both weaker lists have five two-module and one three-module group. Each includes a size-17 group in `Supplier.Realization` involving `Blob.lt_of_mem_mu` and `Blob.wellFormed`. Some groups also omit members. The three-module size-five group prints four entries, including `CellScope.Listing` obtains at `CallLocality:342,336`, `ReachedDescriptions:48` and `CellGen.Spec.cellScope_listed` at `CellScope:328`. First test for an application of the named fact. Do not add the three header totals as disjoint classes.
+
+**Worklist for a reader who gets only local steps.** In `Directional:200` and `AtomCorrespondence:58` isolate the child map under `KeepsChildrenSet`. In `ResidualPairs:32` and `RestrictionFutures:247` test the two-point obstruction to `partIssue q`. Compare the separating test per start in `PointwiseCourses:38,108` with `PresentQuestions:375,426`. Abstract the two membership steps at `EntryLedgers:284–285,334–335`. Look for root membership in `ModesNotFromAtoms:28,53`, child characterization in `Realization:537,606`, two-sided step matching in `CoarsestStableRefinement:170,194,229`. For `FinHigraph.partitioned_false_of_sub_nil`, seek the contrapositive from partitioned to nonempty children at `BearerBlobsWellFormed:178,200`, `LegalConfigurations:281`, `MergedComponents:46`. A frequently reconstructed direction can deserve a name even if it is one line.
+
+### Read the surviving M2 files against the completed pass
+
+L29347–29373, L29781–30043 and this notebook's earlier R2–R4. The 250 listed module names are distinct across 30 second-level names. Organization 36, Inquiry 32, Reference 24, Observation 21 and State 20 together contribute 133. Each of the 18 alternatives in the archived regex matches exactly one module. The selector alone cannot reproduce the 250. R2 records 138 old modules, 112 new, and 97 in the sample import closure with 25 already in M. Preserve separate outcomes for the 232 facts in the 18 and 1,635 in the 112.
+
+The cached description has 8,351 constants, 5,160 raw, 8,086 named and 3,018 ranked (2,645 haves, 326 obtains, 46 beta, one let). It reports 297 automation closures including 254 by `intros; simp_all`, 34 “library proof” hits under its counting convention, 185 statement repeats, 77 retained groups, 33 crossing namespaces, 37 instances. Generic `Erased.nonempty_iff` or `Exists.intro` may swamp useful reuse. `mentionSome_graph`, `Supply.missing_not_union` and `wfC_work_le` warn that repetitions can be citations.
+
+R2–R4 distinguish an automation pass at 258 seconds from matching passes of 361, 517 and a later 568 seconds. Third pass termination originally concealed both known uncited hits. Rerun counts change 1,416 to 2,143 facts with match records, 59 to 89 with library proofs under R2's counting, 37 to 56 instances and 751 to 1,170 near-matches. The 34 in the cached account has no demonstrated crosswalk to 59. Preserve the discrepancy. The two uncited successes, `coref_two_blobs#2` from `subStar_atomic` and `organizational_atoms#4` from `atomic_placement_unique`, were already known in M. The ranking reached arm 3 before any matching output. Calling this a trial of matching on genuinely new material would obscure the failure to deliver that treatment.
+
+Keep as unverified candidates `JoinDependency.extends_to_join:172` and `realized_of_univ:258` against `FiniteLocalSets.exists_agree`, `Histories.Edits.Correct.fam_h_reference:559` and `fam_h_rederive:569` against `fam_h_keep`, `Balance.Meter.coarse_leave:42` against `field_subset_Icc_of_rate_lt_one`. Read both unranked and high-ranked steps. The cached leaders include `fixed_of_linked`, `agreeWhereDefined_union_of_commute`, `one_stage_tfae`, `standing_of_edit`, `StarCharging.exists_iff_hall`, `iInter_fields_const_of_one_notMem_closure`, `circuit_iff_induced_cycle` and `exists_minimal_atom_le_iff`. A fresh scoring trial should separate identifying the proposition, recognizing why it matters and actually building its next application.
+
+### Replication as a missing application
+
+L17985–18056, L27429–27598, L29066–29278. First ask which branch could see the supplier. On 24–25 December UTC, `c2849619` at 23:49:40 supplied `exists_org_agree`, `8092d67d` at 00:32:41 the readings criterion, `d16977b3` at 00:35:19 the 619-line construction with neither in its branch. Both “46 minutes” and “three minutes” fit. This is a visibility experiment. The later 66 lines depend on 1,099 shared lines. Record witness structure lost, names preserved and independent later consumers. An early warning could index proposed existential targets across concurrent investigations with the construction's inputs, observed output, permitted renamings and joint constraints. Test recall again with the auxiliary definition hidden.
+
+The old digest reports 9,320 local propositions in 1,137 of 2,314 files, 367 matches, 57 after filtering and 33 real. L30045–30051 supersedes its claim that the assessment is absent. The prospective largest-vs-random comparison yielded two of twenty each from a 2,676-proposition snapshot with exclusions. The five blind positives were all recovered and one of three blanks was real. The anonymous examples had 70 recoveries of 73, with 24 alternate derivations, 40 witnesses/tests, three restatements and three unnamed relations. The reported rule decided 58 correctly. For the rest inspect `DutyAssignment/Rules/Views.lean:32,39` and `Organization/Supplier/Modes.lean:399`. Test whether an announced alternate proof in a docstring predicts a useful internal construction.
+
+* Try the short hub `Cascade.Assembly.irect_iff` with `CutImage.amalg_iff_irect_image` before the proposed reconstruction detour. The reported 12,445 to 8,259 terms concern written proof. D supplied the route, E read D. A separate successful check does not create a second discovery. The ladder comparison `beckChevalley_iff_amalg` via `bc_iff_amalg` and `Ladder.bc_rhs_eq_ext` was reported compiled. Test `fieldEq_iff_amalg` for the forward direction.
+* A shared decoder in `graph_of_resolves` via `resolves_iff_factor` reportedly saved 13 lines with a consumer. Test each remaining direction, since two of five decoder claims were half-proofs. For `Hitting.col_eq_predicted_iff_resolves` versus `FibreConstancy.amalg_iff_section_const`, reverse inside and outside. The two can be mirror forms without a preferred ancestor. Preserve the elementary route to `eq_of_eqvGen`, the explanatory gauge proof and any changes in reliance on `Classical.choice`.
+* Try `Walk.transport_pattern` on the three repeated inductions, compare `common_paths_lift_iff` with `exists_lift_from`, and route `Respects.transGen` and `lt_of_reach_downhill` through `TransGen.lift`. The analogous `sign_eq_of_monotone` and `Step.lt` remain leads. A common date change t ↦ kt + l for k ≠ 0 (`Dur.affine`) combines scaling and reversal within one subject. A separate investigation should test if `refineStep` arises from `partialStep` at `some ∘ act`. Its status here is source reading.
+* If `CoParticipation.graph_case` cannot cite `ClosureLaw.shareW_graph` for local hk because of a cycle, compute the joint lower import region. Check the theorem's own support and replay both consumers from that region. Keep the uncompiled status visible. A symbol capture of `Cascade.Assembly.val` broke `SignPassiveFlows` even though the inversion itself looked harmless. Keep public names fixed for the first measured comparison. This changes the reported `TargetTraces` saving from 37 to 9 lines.
+
+### Read the return, then challenge it
+
+L27228–27315 and L29113–29278. Keep the whole-corpus statement/definition graph (331 returns in 75 families, 220 in 15, rewiring 313) apart from the partial declaration graph excluding foundation ties (25 areas in a large cycle, 18 of 26 reciprocal ties with at most six thinner-direction uses, 308 of 16,008 declarations in a cycle-breaking layer). A separate area graph puts 47 of 56 in one component. The Form–Agreement a/b/a/b chain has three switches. The random-label comparison did not finish. The 7 actionable, 7 placement and 6 artifact readings of 20 returns lacked a control. The near-twin figures are 55.5 for two-way, 45.2 one-way and 15.3 disconnected. Four of thirteen **known replication carriers** had filing slack against 35.2% overall. The reverse yield remains unmeasured.
+
+Build separate views with and without worked examples (`Boundary`, `Limits.q4`, `v4`, `Harel.Configurations.Y19`) and infrastructure (`Wanted`, 27 uses from 11 areas). Show the path, which types occur in the theorem and the first client on the far side. Follow `winnable_succ_iff` through its reported 94 dependents, then compare `essential_window_iff`, `local_warrants`, `certain_contained_iff`, `possible_contained_iff`, `delegated_reliance`. Set beside them the empty justifications of `reliance_after_revocation`. A rare return can expose a whole transportable family or disappear on weakening.
+
+The lead considered 49 unused cross-subject links, 11 between independently named concepts and tried three. One was redundant, two fed the trap and menu results in Hypothesis. A later merge had already used the choice-system link. Save the revision with every negative reverse-dependency claim. Compare the 95 opened declarations L27499–27598 with the omissions at L27455–27468. The early pairing of `Withdrawal.survives_iff` and `Boundary.maximal_notMem_iff_minimal_compl` was passed over before the family became legible. Reopen discarded matches after learning a new interface. Preserve `uncapped_exceeds` versus `rankRoundC_val_eq`, `exchange_of_section` versus `me_imp_closure`, and `confusable_radii_iff` versus `target_error_bound` as unexplained dismissals. Use the spurious `slopeLaw_of_hasDerivWithinAt` and `cramer_rao` association as a vocabulary control.
+
+### Give the next investigator less, and measure what that costs
+
+L17720–17817, L17919–17945, L18392–19487, L26206–26298 and L27173–27315. Separate disclosure of destination, intermediate questions, constituent statements and proposed route. Ask an archivist for the nearest result and first difference, a constructor for the strongest viable route, an opponent for an instance that defeats it and a fresh successor for a downstream use. Give a consequential failure to someone trying to overcome it. Run the symmetric challenge to a success. Record the strongest surviving claim found, any missing law W, what follows given W and what follows given its negation. An absent formulation may itself be the result. Denied access, unavailable builds, undispatched questions and a specialist's lost scratch work are censored opportunities.
+
+The local scheduler computed import closure, optionally removed transitive whole-Mathlib users, prioritized deep reverse chains and renamed successful temporary oleans. The one-slot runner placed the timeout **inside** the lock. This controls memory but changes which routes receive a trial. The 08:55 laboratory inventory reports no discovered oleans under the queried path yet a compiled edition at `f0d00339` covering 2,312 files, 42,356 population records and 34,808 written facts including 61 open Wanteds. Inspect `refs.statement`, `refs.proof`, `stree`, `value_refs`, tier and revision independently. Rebuilding everything can distort sampling before any mathematics is read. Check current availability independently. The old commands and tool names are historical evidence.
+
+On the S/K comparison, the setup named removals, a header named `Modes.exists_asks`, and K changed coloring library after a missing compiled import. Record precisely what was seen. No third-step arm lacked the intermediate composite. For the next trial compare a fresh extension alone with one supplied the replay failures. One-directional keeping in S broke 7 of 55 in roughly eight seconds including `glue`, `Account.carried` and `twins`. The first two had been rebuilt and the third supports the failed asking law. The weakening was selected retrospectively. Preselect weakenings, distinguish broken proof from false theorem and charge the time to repair. Include the ignored-Bool control (0 of 5 by residual probe versus T's 9 of 68), a genuinely interchangeable ingredient and an unavailable witness. Ask whether subsequent investigators rebuild less and discover a new use, separately.
+
+Finally, retain previously unsuccessful rankings as reading lists. Of 286 proved correspondences, the blind comparison scored eight ranked leads at mean 1.50, four random proved links at 1.75 and four popular unlinked types at 1.00. Four, two and zero respectively scored at least two. With 86 bridges withheld no preset signal clearly beat popularity. The image pilot met its two-of-twelve rule with `top_image`, `toSource_surjective` and `run_image` plus a weak fourth. The investigator had seen the earlier work, supplied subsequent uses and had no control maps. Compare equally popular maps selected without the missing-image criterion, hide prior examples and ask a second reader to invent the use. This tests whether recognizing a gap helps someone else make mathematics.
+
+## When a search hit changes the mathematical question
+
+**New comparison of original records.** Keep the distinction between proof steps, endpoints and constructions even after a match. The three can disagree in either direction.
+
+### A repeated introduction, two different separating witnesses
+
+Among L13887–15269 the nonempty rows and total entries for each ranking field are lib 36/54, lib_uncited 26/44, near 530/1422, inst 27/46, same 81/116, sameproof 94/244, shape 47/165 and shape2 2/2. Only two uncited strings begin with Cascade. At rank 368 `Reference.Placement.coref_two_blobs#2` meets `Reorganization.Refinement.subStar_atomic`. With O : Cascade.Org and x,a : Fin O.n, no children at x and SubStar x a imply x = a. At 601 `Organization.Supplier.Realization.organizational_atoms#4` meets `Reference.Placement.atomic_placement_unique`. Under O.wellFormed = true, two childless nodes whose μ sets both contain b : ℕ coincide. One statement collapses reachability out of a leaf, the other separates labels across leaves. Try their composite. Two walks starting at leaves and ending at nodes bearing b have equal starts under these assumptions. Substitution after collapse proves it. Without leaf disjointness use two distinct leaves bearing b. Without the leaf-start restriction use two distinct parents reaching a common labelled descendant, subject to checking which organizations allow that shape.
+
+The two shape2 entries are reciprocal. At ranks 961 and 1110 the local goals of `Cascade.Family.Expansion.Examples.XorAxis.q_not_through_o₁#0` and `o₁_not_through_q#1` both specialize an assumed factorization through a Boolean function at one point, respectively (false,false) and (true,true). The match alone finds universal elimination. The **useful** shared statement would say that g(x)=g(y) and h(x)≠h(y) rule out every f with h=f∘g, by substitution. A separate witness is required in reverse. In the illustrative model q(a,b)=a XOR b and o(a,b)=a, use 00 and 01 in one direction, 00 and 11 in the other. Yet the pair (q,o) recovers both bits because b=q XOR o. Two failures of descent can accompany exact joint reconstruction. Ask a new investigator to recover the decoder and test whether retaining either coordinate after a disturbance still suffices. This is a model calculation, independent of how the archived example defines its names.
+
+### A repeated conclusion can expose two routes
+
+L24893 has nine second-round and 31 third-round attempts, 39 distinct printed statements. Rows 30 and 31 both conclude `Inquiry.partOf cs u = true`. Set G to Shares cs with y → ans added. The premise says that for **every** overlay K, adding ans → u to G before overlay leaves allConnected unchanged. One route supplies `DirectedReach.redundant_iff_reach`, the other `oneBitFutures` and `reach_add_eq_iff`. Both pass through `noNewFromTarget` and `Inquiry.Closure.partOf_of_linked`. Inspect the two proof terms before merging. Ask which restricted overlays suffice to recover reachability and whether the one-bit experiment already provides them. These are candidate records, with no new validation of the generated terms.
+
+Fifteen records cite furnaceWorld_admissible. Transport through renaming and report translation may change the available evidence while leaving the final admissibility conclusion unchanged. Test necessity by reconstructing the conclusion from the unrenamed report, then demand a witness that the renamed report refers to the same bearer. Nine records each cite resolves_channel_iff, resolves_pair_iff_cells and amalg_of_fd. In the first such example Φ must recover an exterior observation from a projected image for **every subset** of a graph. Test singletons for functional determination, then ask whether Φ on nonsingletons is fixed by union or a new law is needed. Five conclusions begin with Organization.Lift.CovR, including two empty right arguments. Before celebrating transfer across Withdrawal, Rejoining and Choice, try an inhabited right side and insist that the transported witness use an element of it. See the forty statements in Hypothesis and the historical engines in Tools.
+
+### The test that a shape detector skips
+
+L26619–26709 contains two different notions of an unrealized image. The first indexes constants in statement types, excludes projections and instances, takes the last explicit distinct structure argument and looks for Exists with a bound occurrence, Set.range or Function.Surjective. The sharper `realizesSharp` opens the telescope and searches a conclusion or either side of a top-level Iff for an existential over the source mentioning f and a target variable. The comment also suggests conjuncts. The displayed code splits only Iff. Worse, the occurrence of f need not connect the existential witness to the target.
+
+**Paper controls.** For fixed s₀, the formula ∀t, ∃s, f(s₀)=f(s₀) ∧ t=t ∧ s=s can pass a mention test for a nonsurjective constant f. Conversely a real characterization hidden under a conjunction or a named predicate can evade it. Distinguish a section, surjectivity, an exact predicate P(t) ↔ ∃s, f(s)=t, a necessary invariant and a relative image on admissible inputs. For a composite g∘f, existence over u is equivalent to ∃t, g(t)=u ∧ P(t), by taking t=f(s) and conversely unpacking P. Replacing t by an arbitrary representative of a g-fibre requires P constant there. Two inputs mapped to one output with only one lying in the image defeat arbitrary choice. A weaker sufficient choice is a section that lands in P whenever that fibre meets P. This gives an explicit next investigation after a gap is found, even before anyone knows how to decide P.
+
+### What survived the slot check
+
+For the 565 nested rows, of the 231 pairs in the union of the two top twenties, 187 pass the recorded composition test at the actual argument. All 178 in the Lean top twenty pass. Of 213 static, 169 pass. The 53 additional static suggestions contribute nine passes and 44 negatives. A positive archived probe is still separate from proof that a rank was earned using that very slot. Test projection and rewrite recovery before discarding the 44. These calculations use only saved rows.
+
+~~~python
+import json
+from collections import Counter
+from pathlib import Path
+l = Path('Cascade_Genealogy_Leftovers.md').read_text().splitlines()
+f = list(map(json.loads,l[13886:15269]))
+assert len(f)==1383
+for k in 'lib lib_uncited near inst same sameproof shape shape2'.split():
+    print(k,sum(bool(t[k]) for t in f),sum(len(t[k]) for t in f))
+print([(t['rank'],t['id'],s) for t in f for s in t['lib_uncited'] if s.startswith('Cascade.')])
+d=json.loads(l[24892])
+print(Counter(t['round'] for t in d),len(set(t['statement'] for t in d)))
+print(Counter(s for t in d for s in t['sources']).most_common(15))
+print(Counter((t['composes_at_fed_arg'], (t['rank'] or 99999)<=20, (v or 99999)<=20)
+              for t,v in zip(json.loads(l[24908]),json.loads(l[24924]),strict=True)))
+~~~
+
+## Challenge the method with the mathematics
+
+The following exchange concerns the constructions in the companion Hypothesis appendix. Use the countermodels as prospective controls. A successful repair has to explain why the example failed as well as recover the restricted law.
+
+## Six challenges from the outside reading
+
+These are paper arguments and experiments, extending the matching, placement and bounded word discussions.
+
+1. **Dismissed too quickly.** A two-sided matching rule does have a restrictive rectangular form. This does not restrict what it can express after adding permanent helpers and projecting. Let E be any finite family of subsets of V. Introduce a label for each edge e. For that label, the left root has successors u and d and the right root has the distinct successors vⱼ for j in e. All successors are terminal, all readings equal. Permit the root pair and every (d,vⱼ) permanently. Permit (u,vⱼ) just when j belongs to stock K. Every right successor has a mate. For e nonempty d has a mate and u has one precisely when K meets e. An empty e defeats the root and no labels make it vacuously successful. Thus the root belongs to a working relation iff K hits E. Minimal projected stocks are the minimal blockers. Take E itself to be the family of minimal blockers of any finite antichain to realize that antichain as the minimal stocks. This argument concerns variable stocks with helpers free. It says nothing about minimizing the number of paid pairs when helpers also cost something.
+
+2. **Too narrow.** Symmetry improves the ordered pair argument in the short-word study because reversal preserves success. More generally, on a deterministic finite system, any equivalence preserving the target and compatible with each letter permits the shortest-successful-word argument on its quotient. Count only reachable non-target classes before the first hit. If a class recurred before the hit, deleting the intervening segment would preserve success. A quotient preserving the current target alone fails when equivalent non-target states have different next-step abilities. This also gives a way to test a proposed coarsening of the three-status-per-state subset bound.
+
+3. **Too ready.** The intersection of the passing affordable withdrawal sets is the *largest* candidate with that test profile. Uniqueness requires more. In the universe {a,b} with tests ∅ and {a,b}, the candidate {a,b} is that intersection yet {a} passes the very same tests. For unrestricted candidates and at least one passing test, recoverability is equivalent to both the intersection condition and this clause for each a in A. Some affordable test contains A minus a while omitting a. Necessity follows by comparing with A minus a. For sufficiency any competitor lies inside the intersection, and a proper subset would pass the extra test for any missing element.
+
+4. **Opportunity in the objection.** With no passing test uniqueness is still possible. The full universe also has no passing test. Thus A must be the full universe and each deletion of a single element must pass some test. This suffices by downward closure of the family of candidates that pass at least one test. Uniform recovery of *every* candidate is particularly simple. Each complement of a singleton must be affordable by comparing it to the universe, and those tests alone read every membership bit by failure. So cardinal budgets require n−1 deletions on a nonempty n-element universe. This is an independent route to the same numerical threshold as bounded moves, with a different witness of necessity.
+
+5. **Composing two findings.** Treat a minimal working relation as a possible justification for a fixed root. A challenge removes a group of pairs. Let B be the family of minimal label sets defeating the root. With fixed masks, any set D of at most d deleted labels defeats the root iff it contains a member of B of size at most d. Hence equality of all bounded survival observations is equivalent to equality of the truncated minimal destructive families. Necessity takes the inclusion-minimal failures among the actual tests. This composes recursive step matching with finite-budget source withdrawal. Arbitrary available tests lose this argument unless all subsets of a tested deletion are also available.
+
+6. **Missed by all in the drafts I read.** One may require a justification chosen *before* hearing which challenge arrives. If the root can be justified with either single resource a or b, deletion of either alone still leaves a justification, but no fixed one survives both alternatives. In general with finite stocks and a nonempty menu of allowed deletions, a single robust relation exists iff the root survives deletion of their union, even if that union is unaffordable. Adaptive reselection succeeds iff no menu item contains a minimal defeat. Under resource substitution this difference measures the value of being able to revise one's explanation. Operationally it matters whether one must commit to a single supplier in advance or may use whichever remains. The result assumes the relation is the commitment and its validity is independent of which other pairs are available. It would need modification for state-changing tests or endogenous availability.
+
+### What survived a second reading of the competing accounts?
+
+These are new paper deductions across the accounts, including the outsider’s control, the assembly study and the challenge relation.
+
+1. **Dismissed too quickly.** The outsider’s parity example makes pair images agree. Allow successive readings of different pairs on the *same undisturbed case* and two tests recover the triple. Reading two fresh cases need not do so. Even with the triple, seeing an even tuple does not identify the model, since the models overlap. Preserve joint identity, reset and resampling as different experiments.
+2. **Too narrow.** Singleton restrictions in the assembly study identify a one-sided implication even without equality. Holding both predicates fixed, the inclusion in `order_exact_of_factor` for all rectangles says exactly that coarse compatibility implies fine compatibility at every pair. Reverse inclusion supplies the reverse implication. Recomputing coarse compatibility separately on each rectangle ruins the test.
+3. **Too readily accepted.** A sufficient witness found by an intervention does not show that observation alone identified the original case. A move can set a target and conceal its old occupant. Also a classification of local challenges as hitting questions is not a count of questions one can actually ask from one changing state.
+4. **Opportunity in the objection.** Can arbitrary threat families really arise from the rectangular matching challenges? With labels, auxiliary states and a fixed set of free matches, yes. For each edge e give x two successors u and d under label e, and y the successors vᵢ for i in e under that same label. Use the same u,d,vᵢ across labels, all terminal with equal readings. Let x and y agree now. Make (d,vᵢ) freely available, and allow (u,vᵢ) exactly for retained indices i in S. All reverse challenges are covered by d. The forward challenge at u asks exactly whether S meets e. The d challenge is automatic for nonempty e and empty e defeats everything as required. Since successors are terminal this also settles the indefinite test. With no edges the root survives automatically. Thus **every finite hitting predicate** is realized after projection onto paid matches in this model. This leaves the single-label question for the next construction, and the no-free-matches or physically prescribed cases open.
+5. **Composition.** Apply the priced-match construction to the minimal forbidden bearer blocks in the assembly study. Paying for an index now means discarding its reading. Hitting all minimal forbidden blocks recovers consistency of the remainder whenever consistency is hereditary on finite data. It need not preserve positive evidence of existence. Require a surviving positive witness separately. That extra requirement can destroy monotonicity in the discarded set and so cannot in general be expressed by a pure hitting predicate on discards.
+6. **Common omission.** The distinction between eliminability of a record and uniqueness of its reconstruction needs both larger and smaller rivals tested. The outsider caught this in the initial affordable-withdrawals deduction. A least affordable superset rules out added members, yet deletions can be invisible. Include one-deletion checks before claiming reconstruction and require a rival with the same recorded evidence when claiming impossibility.
+
+**Further paper deduction after comparing the two helper constructions.** One action label suffices with a fixed stock of permitted free matches and one extra level. For universe V and edge family E give x the successors d and xₑ for e in E, and y the successors y₀ and yᵢ for i in V, with 0 here a fresh dummy index. Give d the sole successor a, each xₑ the sole successor u, and each yⱼ the sole successor vⱼ. These last states are all terminal. Keep all readings equal. Permit the root, all (d,yⱼ), all (a,vⱼ), and (xₑ,yᵢ) for i in e as free pairs. The only further permitted pairs are (u,vᵢ) for paid i in S. Every right successor and d can always be matched. Matching xₑ requires some permitted yᵢ and, one step later, (u,vᵢ). This is equivalent to S meeting e. Empty edges fail, while an empty family succeeds even for empty V. The extra step makes one paid pair serve many different edges. Here the incidence information sits in the admissible stock. Removing that mask, or requiring admissibility to arise solely from agreement of ordinary readings, is still a genuine restriction.
+
+## Second challenge to the recovered constructions
+
+These are further paper deductions and proposed controls, prompted by the outsider's histories, the matching construction, and the investigation of bounded moves.
+
+1. **Dismissed too quickly.** The outsider is right to withhold a diagnosis when even-parity and unrestricted triples each admit the observed pair. But a second reading of an overlapping pair on the *same surviving triple* can expose 111. On a freshly resampled triple the second reading cannot do this. Freeze the hidden witness across one arm and resample in another. An apparent gain in observational power can come entirely from identity through time.
+2. **Read too narrowly.** The common-reason intersection over histories can be studied even when empty. Among possible reasons take a menu hitting every history's acceptable set. The minimum size measures how many alternatives one would need to retain. Implementing that menu with observations additionally requires each observational fibre to admit one common reason in it. The three sets {a,b}, {b,c}, {a,c} have a menu of two but defeat a policy on the single undivided fibre.
+3. **Accepted too readily.** A deletion of a shared supply and a deletion of a matched pair are different experiments. Removing a transition can remove an obligation as well as an answer. Two equally observed dead ends match, adding a left-only successor destroys the match, and deleting that transition restores it. Blockers of fixed supports model disabling witnesses with the challenge family fixed. Recompute the family if the action changes the challenges.
+4. **Opportunity in the objection.** For a fixed finite master list of potential challenges, give each an activation predicate on the remaining stock. If more stock only *deactivates* challenges and expands the set of usable answers, the operator is pointwise monotone in stock. Every old postfixed certificate still works when stock is increased. Minimal winning stocks then exist for successful finite instances even with variable challenge families. They can be computed from the resulting monotone truth table. Claims about blockers of the old supports still need proof.
+5. **Compose two findings.** In bounded moves, testing A(r,v) ⊆ D can use every affordable D whose members can actually be sent elsewhere. In the matching formulation, make each alternative destination a resource with capacity one. With fixed independent eligibility lists, clearing D by one simultaneous batch now requires every subset B of D to have at least |B| distinct eligible destinations in total. This is the finite marriage condition. Test the affordable-set reconstruction theorem on that family. Collisions or eviction during sequential movement require a new operational proof.
+6. **A shared omission.** Allow a control reading to fail silently. If an unreported failure can produce every same negative trace as genuine absence, no number of repeated negatives witnesses absence. With at most f failed readings, a deterministic repeatable test guaranteed positive under presence and negative under absence can exclude presence by f+1 negatives when failures only suppress positives. The argument needs persistence and repeatability. A destructive first test invalidates it. Vary the failure budget independently of the movement budget before claiming a bound on inquiry.
+
+## Questions and corrections in the investigators’ own words
+
+Historical extracts follow. Their original first-person voices, dates, unresolved prompts and changes of mind are preserved. References such as “above” inside an extract refer to its original setting. The commissioning language is included to distinguish supplied clues from discoveries.
+
+### From negative answers to conditional constructions · L17720–17817
+
+### Loose leaves · The investigation of the investigation
+
+Second pass through the conversation on securing a serious hearing for the root hypothesis. These fragments preserve the reasons for asking, proposals that were subsequently narrowed, reviewer instructions, loose operational details and unanswered questions. This is an archive of the discussion outside the maintained Lean corpus. It confers no standing authority and starts no commission.
+
+#### Phrases to keep available when commissioning someone
+
+Will’s original complaint turned on the words “so we won’t”. A special use, an inconvenient dependency or an inherited name had been allowed to decide whether an investigation should even be attempted. His counterproposal included “exposing a ‘Wanted.something’”, “We may need to expose our hypothesis progressively too” and “we even have baby tools for that”. The last fragment is a reason to look at the existing instruments before designing another one.
+
+From the first discussion, retained as working language rather than an adopted rule.
+
+> A negative finding must identify the precise mathematical claim that has been defeated, the evidence defeating it, the strongest nearby claim that survives, and the additional mathematics that would be sufficient to overcome the obstruction, where such mathematics can be identified.
+
+The later review qualified “strongest”. Ask for the strongest construction found within the investigation. A proof that no stronger formulation exists is a separate problem. An unsuccessful search need not have defeated any mathematical claim at all.
+
+> Every substantial negative conclusion should be assigned to another investigator whose explicit job is to overcome it.
+
+This was the deliberately ambitious starting proposal. The later recommendation restricted duplicated effort to consequential findings. Preserve the original as a possible experimental arm. Its most interesting comparison may be with an equally serious attempt to undermine every attractive success.
+
+> Discovery order would cease to dictate mathematical architecture.
+
+Earlier shorthand described “Mailing the genealogy forward into every subsequent investigation.” The useful question is what a future investigator should be able to reconstruct from the current mathematics even if nobody who discovered it is present.
+
+#### The posture we were trying to elicit
+
+An investigator can be extraordinarily willing to attempt a construction and extraordinarily exacting about its success. One reviewer can help the proposal by making it stronger. Another can help by reducing its scope until it is actually true. An unfavorable answer can advance the project considerably if it distinguishes a real obstruction from an inherited accident.
+
+Three risks can coexist. Provide the whole genealogy and an investigator may manufacture agreement. Withhold it and an investigator may reproduce the present directory structure. Hide every organizational cue and an investigator may lose the one clue that would have made a faraway connection visible. The right amount of disclosure can depend on whether the assignment is discovery, faithful reconstruction, challenge or use.
+
+The earlier conversation entertained an independent commission on how genealogy should be investigated alongside the mathematical investigation itself. Later readings found existing homes in CE-43 and CE-44. Retain the independence of the question even if it needs no separate number. A good result on History is evidence about one mathematical example. Showing that a method improves future investigations requires another comparison.
+
+#### Draft assignment fragments worth preserving
+
+- Ask the Archivist for the nearest declaration and the first difference. Ask the next investigator what can be constructed despite that difference.
+- Ask a fresh reader to find an earlier result in a proof that never names it. Then give the same material to someone who already knows the proposed result. Which discovery did the clue make possible?
+- Ask the constructor of an alternative route to identify its most vulnerable assumption. Ask the opponent of the route to produce its strongest viable version.
+- Hand a critic a claim, its scope and the relevant declarations. Withhold the defense until the independent reading is complete.
+- Give a reviewer a successful-looking proof with an irrelevant prerequisite and another with an interchangeable but genuinely useful prerequisite. Ask what deserves genealogical credit in each.
+- Ask an investigator to try both “what follows if this law holds?” and “what follows if it fails?” before undertaking a very expensive attempt to settle it.
+- Give a fresh investigator a finished development with statements only. Ask for an objective the authors did not anticipate. If the only available examples are ones the investigator helped construct, call that a rehearsal.
+- Ask for the earliest point where the extra distinction buys something. If nobody has found a use, find a model in which the distinction is visible before deciding it has no significance.
+- Ask “what would make this a good next question even if the answer were no?” This is especially useful when a proposed Wanted has no consumers yet.
+
+#### Small operational observations that can masquerade as mathematical findings
+
+The earlier Phase A instructions distinguished a lead working inside a commission from an independent specialist receiving a scoped assignment. The dispatch included a commission identifier and a participant identifier issued by participant_issue. The lead identifier and the specialist’s identifier were different. If a task was refused for lack of authorization, that was evidence about the assignment or access. It supplied no counterexample.
+
+The guidance allowed a one-off independent investigator when no named role fit. An awkward question need not be forced into a specialist’s normal request vocabulary. An assignment could produce no artifact and still explain a real obstruction. A specialist’s answer was evidence for the lead. It did not itself settle a revision, retire a case or determine the research question.
+
+Other tiny distinctions from the instruction review deserve preservation.
+
+- A specialist’s private scratch work and routes abandoned during exploration may never reach the lead. The final answer must identify the particular surviving opportunity if someone else is to pursue it.
+- A disconnected session and an adverse mathematical review can both look like a missing deliverable. Recover the answer before interpreting silence.
+- An eligible question left undispatched remains a question. A lead shown an opening suggestion need not act on every suggestion. An observed non-use can be a wise choice.
+- Existing migration comparisons and build currency can affect what compiles. An old workspace, a renamed module and a false proposition require different repairs. Hold statements fixed during mechanical porting and return meaning changes for mathematical judgment.
+- An independent examiner should not first have been the reader who selected the examples or the author who wrote them. Distinguish a useful source of examples from a protected test.
+- Earlier advice distinguished computation on inputs, finite checking on a specified domain, a Lean proof, interpretation and an untested lead. A finite witness can defeat a universal assertion when it satisfies the exact premises. An exhaustive small search can also leave the original assertion open.
+- A verified equivalence was intended to lead to consolidation at the proved scope. A useful alternative proof can deserve preservation because of the additional construction inside it. Recover that construction before removing a redundant endpoint.
+
+These fragments describe instructions examined in that conversation. Recheck live names, access and workflow before operational use. They are included here because an investigator’s apparent caution may arise from the mechanics of the assignment.
+
+#### Open disputes and discarded versions of good ideas
+
+| Earlier idea | Why it was narrowed | What might still be worth testing |
+|---|---|---|
+| Add a discovery specialist. | Existing roles collectively have much of the remit. | Whether anybody reliably takes responsibility for an opportunity spanning two completed assignments. |
+| Restore the Architect to Phase A. | The later pinned revision already listed the role. | Whether it can actually be dispatched and whether its finding reaches the person able to try it. |
+| Finish every comparison before History. | The comparative design could be more expensive than the first worked example. | Which failures really require a method change before broader searching becomes worthwhile. |
+| Demand removal of every unnecessary prerequisite. | Minimizing all proofs could become its own research program. | Challenge disputed credit and especially attractive explanations first. |
+| Require every negative answer to create a Wanted. | A question may lack a formulation. A checked separation may already settle the exact point. | Whether a precise conditional target is being missed merely because nobody is responsible for stating it. |
+| Keep all possible ancestry in one graph. | One drawing can confuse proposed constructions, references, necessities and alternatives. | Several views derived from common evidence, with the original application always recoverable. |
+| Automatically advertise unchallenged findings. | The current Lean population cannot establish that nobody has ever challenged something. | Advertise a currently visible gap with a reproducible next test. |
+
+#### Source fragments from the earlier amendment
+
+The following extracts preserve the earlier commissioning language as historical material for the working notebooks. The current plan has moved on. Keep these questions separate from any instruction to act.
+
+> Suppose five uses run from Organization into History and one runs back. The apparent reverse use supplies a lemma about records. A second History proof handles an exceptional case absent from the first. This example is hypothetical.
+> 
+> 1. Recover the exact statement and proof of the records lemma. Try deriving it from earlier operations alone. Check definitions and instances for concealed assumptions about History.
+> 2. Extract the argument common to both proofs. Recover the exceptional case as a specialization, an additional premise or a separate construction. Verify both original uses.
+> 3. If a missing compatibility law would suffice, state it precisely and prove what follows assuming it. Seek a weaker law and an alternative route that avoids it.
+> 4. If a counterexample defeats the law, identify which route loses its premise. Try recovering the surviving cases and ask what follows under the law’s negation.
+> 5. Give a fresh investigator the resulting statements and a new objective. See whether the extracted mathematics supports a further construction.
+> 
+> The five uses do not outvote the sixth. One failed route cannot settle all possible constructions. A useful result could be a shared lemma, a precise separation, a shorter proof or a defensible reason to retain mutually dependent structures.
+
+> Please review the proposal before seeing other reviewers’ conclusions. Identify the strongest objection to your own recommendation. For each material change you recommend, give replacement wording or a small experiment capable of deciding it.
+> 
+> 1. **Investigator behavior** — Where could every specialist comply yet leave the best construction unattempted? Would a change in dispatch alone fix it?
+> 2. **Mathematical warrant** — Find a formally valid but circular or uninformative ancestry this proposal would accept. What check would expose it without rejecting useful conditional mathematics?
+> 3. **Wanted and tooling** — Which proposed capabilities already work end to end? Demonstrate one route from an open statement to its consumers. Where does mathematical judgment first become necessary?
+> 4. **Experimental design** — What is the smallest fair comparison that separates increased discovery from increased agreement with the hypothesis? How would prior exposure distort it?
+> 5. **Scope and sequencing** — Which requirement would consume the most effort for the least gain? What can be removed or deferred while still equipping the History investigation?
+> 
+> After the independent readings, exchange the most consequential disagreements. Try to defeat one adverse conclusion and one favorable conclusion. Return the surviving recommendation, remaining uncertainty and the first trial worth running. No implementation is requested.
+
+---
+
+### The second pump, seventeen reversals and seventeen missing steps · L17818–17918
+
+### Conversation supplement · Marginalia, missing pictures and questions with no settled home
+
+These are fragments from the conversation and speculative continuations. Some are philosophical prompts, some are possible experiments, and some are reminders about how to read the earlier material. The two main documents carry the mathematical arguments and repeatable routines. Search for “Conversation supplement” in all three.
+
+#### 1 · Things the diagram made easy to overlook
+
+**The noun changes while the sentence remains grammatical.** An inquiry can have a state, an organization, a history, a subject, a source, a condition of applicability and a consequence. A history can itself be investigated, revised, supported, withdrawn, observed through several channels or compressed into a state. An organization can be the thing investigated, the structure of the investigation, or an arrangement generated by agreement among possible responses. Each reading suggests a different carrier and different arrows.
+
+**The small prepositions were doing work.** Preserve “of”, “over”, “under”, “about”, “through”, “within”, “by”, “after”, “as of”, “given”, “provided that”, “despite” and “on behalf of”. In “Inquiry over Organizational States under Stress”, stress might affect the organization, an individual constituent, the person or apparatus conducting the inquiry, the reliability of a reading, or the feasibility of the investigation itself. Which meaning did the author actually use?
+
+**Two natural levels of primitive.** Something could be primitive for a local investigation because it is supplied by a completed development. The same thing can be the central construction of an upstream investigation. “Primitive here” must not terminate the upstream search.
+
+**A question with three dates.** Keep event date, date information became available and date of evaluation distinct. Add the date on which the governing rule was in force and the date on which its historical applicability was learned. Collapse clocks only after identifying what the collapse preserves. Does a correction change the event, the record, what was warranted, or the description of what was warranted?
+
+**Nothing observed.** The thing might be absent, hidden, outside the observation domain, present and silent, observed but unrecorded, recorded without a usable referent, or rejected by policy. On what evidence can “nothing observed” become “absence established”? Keep the negative observation itself as an event if it can be questioned later.
+
+**What does the second occurrence of a thing mean?** The same source repeating a report, independent confirmation, an identical question asked a second time, a second intervention, a duplicate reference to one object, a second object of the same kind and a second sufficient witness have different consequences. Repetition can convey no new proposition while still changing confidence, availability, physical condition or the evidence about the act of asking.
+
+#### 2 · A loose catalogue of paired constructions
+
+Read each pair in both directions. These are prompts for someone looking for a subject, not asserted equivalences.
+
+| One reading | Another reading | What might separate them? |
+|---|---|---|
+| Existence of a subject of inquiry | Inquiry into whether its subject exists | Description supplied by a plan |
+| Attribution of an observation | Observation of an attribution | Reported speech or a copied reading |
+| Assertion of a condition | Condition of an assertion | Applicability and release |
+| A question about a presupposition | A presupposition of a question | Absence or undefinedness |
+| A claim about an answer | An answer to a claim about an answer | Evaluation and provenance |
+| Organization of an inquiry | Inquiry into an organization | Roles of agents versus roles of constituents |
+| History of an assertion | Assertion about a history | Retrospective correction |
+| State of an observation device | Observation of a state | Calibration, failure, common causes |
+| Condition of the whole | Whole collection of conditions | Interaction and connectivity |
+| Effect of a test | Test of an effect | Intervention versus detection |
+| Capacity to withstand a test | Capacity remaining after a test | Destructive diagnosis |
+| Damage to a record | Record of damage | Erasure and inability to reconstruct |
+| Persistence of a reading | Reading of persistence | Intermittent faults |
+| Recovery of a state | Recovery of information about it | Repair can erase evidence |
+| Failure of an inquiry | Inquiry into failure | Termination, silence, inconsistency |
+| A common answer | A common reason for an answer | Different supports in different cases |
+| A lowest-cost representation | A lowest-cost way to learn it | Construction versus interrogation |
+
+#### 3 · A single inspection story that could travel through the whole genealogy
+
+A plan shows a second pump. A maintenance report says it ran. A present test produces no flow at an outlet. The label on the pump position has stayed fixed while equipment may have been exchanged. A breaker may have tripped during an earlier test. A valve can isolate the outlet. Two apparently independent routes may rely on one supply.
+
+- **Reference.** What does “the second pump” pick out on the plan, on the nameplate and in the report?
+- **Existence.** Was it specified, installed, still present, or simply assigned a position? Is the answer inapplicable or unknown?
+- **Attribution.** Did the report follow the position, the serial number, the whole system or an inference from flow?
+- **Assertion.** Did the inspector assert operation, or operation conditional on installation and supply? What survives withdrawal of the installation report?
+- **Inquiry.** Which conclusion is sought? That something ran, that this pump ran, that it could run now, or that the outlet would receive adequate flow?
+- **Organization.** Separate bearer, position, component, membership, route, controls and dependencies. Is there a shared source hidden by the drawing?
+- **State.** Installed valve versus open valve. Powered motor versus rotating motor. Rotation versus delivery. Delivery versus adequate delivery.
+- **History.** Reconcile event time with report time. The open upstream valve on Monday and open downstream valve on Tuesday do not establish a simultaneous route.
+- **Stress.** Decide what demand was imposed, for how long, whether starting mattered, and which readings preceded the first persistent loss.
+- **Intervention.** Would the next test make the question easier to answer, erase the distinction, or create the failure attributed to the earlier condition?
+- **Downstream.** Can a justified recommendation be determined when diagnosis remains underdetermined? Could diagnosis be determinate while the recommendation still depends on value, urgency or scope?
+
+This is a synthetic teaching and search example. Avoid treating the physical details as established laws or instructions to test real equipment. The intent is to carry the same referents through successive mathematical abstractions and observe exactly where an interpretation changes.
+
+#### 4 · Blanks that deserve to stay visible
+
+- _____ between a possible object and an object about which a true or false assertion can be made.
+- _____ between reference to the same bearer and permission to transfer a predicate across time.
+- _____ between a reading and evidence. Is the missing ingredient interpretation, trust, calibration, a source, a causal relation or the question itself?
+- _____ between information sufficient to settle a question and grounds sufficient to warrant the settlement.
+- _____ between accepting an answer and committing oneself to an action.
+- _____ between several occurrences and several independent witnesses.
+- _____ between a boundary drawn by a question and a boundary belonging to the thing investigated.
+- _____ between a configuration of relationships and an organization considered as a single thing.
+- _____ between the membership of a whole and what it can do.
+- _____ between permissible transitions and what can actually be brought about by an investigator.
+- _____ between time order, duration, magnitude, intensity and rate.
+- _____ between unavailability, inadequate capacity, malfunction, deterioration, permanent failure and loss of purpose.
+- _____ between restoration of a reading, restoration of a capability and restoration of the original organization.
+- _____ between a necessary precaution and a warranted recommendation.
+- _____ between losing the last witness and losing the ability to establish that any witness remains.
+- _____ between a true mathematical dependence and something a person needs to see in order to discover it.
+- _____ between an elegant common construction and a useful new discipline that continues to generate questions.
+
+#### 5 · Keep the originating tensions in view
+
+The fear was that an investigator could give a technically accurate negative answer to an impoverished question. Examples were a specialized exception treated as grounds to abandon a common proof, five dependencies in one direction used to discount one important return, and an Inquiry namespace used to exclude participation in History or Existence. Keep the objection and ask what narrower or differently represented claim it leaves open. A real obstruction remains valuable even when it survives every attempted repair.
+
+The opposite danger is equally consequential. A supplied graph can make a familiar subject name appear to explain a theorem merely because a witness was packaged in that vocabulary. A diagram should be able to lose an arrow, gain an unanticipated parent, or split into several routes. Ask a fresh reader what they would construct if the proposed subject name were unavailable.
+
+The repeated preference was for a smaller proof exposing inherited mathematics even when the declaration count stays fixed. Keep the complementary possibility that a more explanatory proof can be longer. An irrelevant ancestor can also make a proof longer. Compare the mathematics supplied and the new uses enabled.
+
+The project may need a short opening map for an investigator and a very long research archive for someone testing the map itself. A blank on the former can lead to pages of unsuccessful attempts on the latter. The two have different audiences and purposes. An automatically generated opening should preserve the possibility of finding something the supplied hypothesis did not predict.
+
+#### 6 · Source-reading reminders
+
+- Early descriptions of a missing Claude assessment are part of the chronology. Later G10, G14–G16, T13–T19 and the C, M and P extracts materially extend the evidence. Do not stop at the first “unverified” or the last confident summary. Follow the actual claim and scope.
+- The request to collect even “big shadows” warrants retaining questions without immediate homes. It does not turn them into findings. The paired constructions, expanded pump story and most blanks here are exploratory continuations.
+- A raw investigator report, a critic's rerun, a compilation log, a copied script, and an anonymous Lean example can each answer different questions. A local source path in an archive records where work once happened. It does not establish the current presence of that workspace.
+- Preserve the old spelling of the hypothesis filename for continuity. “Leftover”, “leftovers” and the existing source index refer to this same working collection in this pass.
+
+
+
+---
+
+### The chronology of S, K, T and U as evidence about discovery · L17919–17980
+
+### Loose leaves · The order in which the investigators noticed things
+
+25 December 2026 · A return to the conversation about supplying the genealogy to investigators. These are marginal notes for the reader trying to reconstruct how the ideas arose. Call numbers below belong to each investigator separately. They give a partial chronology of the work. They cannot measure elapsed thinking time or establish the causal influence of a reading.
+
+#### An experimental distinction buried in the request
+
+“I’m afraid we need to supply it to investigators to get the results we want.” There are at least four things one could supply. A person can be given a destination, a sequence of intermediate questions, a library of already established mathematics, or a particular account of the connective idea. Those interventions can come apart. Supplying the word *history* might be enough to send a reader toward State. Supplying the distinction between a record and what could have produced it might instead lead to a realization problem. Supplying a realization theorem might make one mathematical route cheap enough to notice. Supplying irreversibility would give away one of the very discoveries the trial was meant to observe.
+
+The initial five investigations, the later six investigations, the request for six examples in parallel and the chains in Claude’s consolidated assessment are separate landmarks. Preserve the changes in the question even when a later report offers a more convenient organization. A sixth investigator need not correspond to a sixth primitive. The sequence of requests also reveals a shift in what counts as a satisfactory reconstruction. A proposed ancestry of Inquiry has to explain how one could have come to ask the question in the first place.
+
+The fragment “And organization must decompose” ends right there. There is value in leaving that sentence unfinished in the record. Finding a Lean structure with several fields answers one possible reading of it. An investigator could still ask how one earns the right to treat several observations as reports about one thing, how a whole acquires identifiable parts, or when two ways of keeping track of those parts are equivalent. Those questions need not get the same answer.
+
+#### Little events that drop out of a dependency graph
+
+| Notebook | Event | Why keep it |
+|---|---|---|
+| M, S, calls 4–10 and final table | Read UnknownOrganization, Readings, Splicing, Realization, Operations, Stages, ResetWords and Distinguishability among other material. S reports no direct constant from Splicing or UnknownOrganization. | A reading list can contain a productive analogy, a rejected route or mere orientation. The final dependency list cannot discriminate among them. |
+| S, 11–16 | A search outside the intended cut returned locations for Rect, Atoms, Resolves and Key. A second search was denied and not retried. The setup file disclosed removals. The Readings header had named `Modes.exists_asks`. | Preserve the actual exposure alongside the investigator’s report of leaving withheld modules unopened. Knowing there is an existence theorem about asks is different from seeing its proof. |
+| S, 13–20, 26–27, 31–34 | The ledger, twins, carrying and seating were grouped early. The carrying result was restated. Change and the need to ask about change came later through twins. | There is an internal succession even within a single commissioned step. “What changed?” may be a descendant of a particular indistinguishability witness. |
+| K, 8–24 | Probing found no given notion of state of an Org. The investigator singled out `maximal_is_profile` and `one_stage_tfae` as decisive readings. The plan at 24 already included placement, named pairs, colouring, odd cycles, realization and blindness to containment. | The author's account of the importance of State and the critic's small State theorem count can both be right. |
+| K, 25–43 | A missing compiled ConcreteColorings module prompted a switch to Coloring.Constructions. Instance problems led to reducible definitions for placements, constructions and examples. | Some routes visible in an import graph reflect contingent library availability or elaboration choices. |
+| K, 44–51 | The broader occupancy claim, universality, a tight questions bound, sufficiency of pairs and a limit example came after the first clean compile. | The first success may have made a stronger formulation imaginable. This is a reason to keep a second reading of a finished family. |
+| T, 9–19 | Copied Stress, probed the signatures, then recorded the five-reading bound, epochs, extreme bearers, survivor inference and failure of the asking law before the first round of repairs. | The five was a design conjecture early in this record. The retrospective weakening experiment had the benefit of knowing how that conjecture ended. |
+| T, 20–26 | The run formulation of disappearance, untested cases, rising demands and the relaxed-bound witness followed. A local axiom check covered 21 main theorems. | A log of selected checks and the later assessor’s report of checking every theorem refer to different scopes. |
+| U, 17–20 | Multiplicity and Möbius recovery, a parity cost, a ternary lost-and-found law, blindness to transmission and a history of cuts were sketched together. | This is a list of questions available from one handoff. Some disappear almost entirely from the shorter account of the experiment. |
+| U, 42–54 | Added the single-moment comparison, blind pairs, recurring demands and a containment limit. Strengthened two weak statements after the first clean run and a usage scan. | The time of first compilation is a poor stopping rule for reading the evidence. |
+
+#### The failed example may be the most useful scrap
+
+U, call 18. A thing that has only ever answered **no** can be nowhere. The corrected example `three` includes a **yes** on 2. That is a tiny model of the original concern about Inquiry and Existence. A grammatical subject in a list of questions gives us a name. The negative answers can leave us without the positive occupancy the argument silently requires. A positive answer can force a witness. It would be interesting to ask a reader unfamiliar with the genealogy where they first felt that obligation arise.
+
+U, calls 51–54. The investigator made `idle_loads` say the accounts differ and reported a vacuous bound in `blind_pairs_exist`. Three separate questions are hiding here.
+
+- Did either proposed explanation actually have an instance?
+- Did the proposed alternatives differ in the respect the question was about?
+- Was there an available experiment of the purportedly inadequate size?
+
+There is a philosophical distinction worth preserving even if it never earns a declaration. Being unable to tell two things apart, being unable to establish that there are two things, and being unable to establish that there is even one are different failures. A history might address just one of them.
+
+#### Source identification scraps
+
+The copy available in this conversation is named `Mathematical_Composition_Evidence.tar.gz`. Its SHA-256 is `c8abbb126548dba05c63d1cd758fe7b2d93f640d6589c3e66ee0c1e2fb6511ca`. All 122 extracted file paths, byte lengths and first 12 hexadecimal SHA-256 characters matched the 122 M entries in this document’s index. This compares the contents at the precision of the index. It does not identify the compressed bytes of another download with a parenthesized suffix or settle which earlier incomplete copy someone saw.
+
+- The U log contains two digest fragments. The extracted U begins `3102f5b6`, the final entry after the wording of the single-moment comparison was made more exact. The earlier `79be063f` belongs to an intermediate copy. Stress begins `877ccafd`, consistent with the copies recorded by T and U.
+- The M README specifies Lean 4.36.0 and `foundation 1.0.1+lean4.36.0-1657eb89fad5eb75`. This is a historical environment identifier. It makes no recommendation for current project naming.
+- For M periodicity the README points to `results.json` for the final figures and calls `s14_s19_s23_key_logic.py` a superseded condensed copy. The README places the Probe drivers `critic/RunT.lean` and `RunU.lean` in laboratory workspaces. The package alone cannot establish their continued availability. A deliberately failing weakened file also serves a different purpose from a finished theorem file.
+
+#### Big shadows left in question form
+
+- Could the same item be an observation relative to one investigation and an attribution relative to another? What data would be lost in changing the role?
+- When I say “again”, have I asserted the identity of an object, the identity of a question, the comparability of two answers, or only the repetition of an operation?
+- Can two histories be equivalent for every question currently askable and become distinguishable when a new operation is admitted? Does that change the history, the inquiry or our criterion of identity?
+- Could the history of inquiry itself be the first organization whose states we understand well enough to study? What would count as a part breaking there?
+- If an investigator invented a good intermediate body and the next investigator used only a small witness from it, what should we have published so the third investigator could find the same opportunity?
+- What did the failed route teach us that disappears when the final proof is shortened? Preserve the question externally even where logical replication should disappear from the mathematics.
+
+These are invitations for another reader. No new corpus result or implementation is claimed.
+
+
+
+---
+
+### Provisional judgments, visibility across branches and unused leads · L17981–18064
+
+### Contribution · Leftovers of the seventeen-investigator commission
+
+**Source.** Claude conversation “Cascade mathematical investigation commission”, 25 December 2026. Appended 26 December 2026. Corpus `cf2728b3548a132bab70da8b049ad354642680a2`.
+
+#### CL1 · Circumstances a later reader may need
+
+- The commission arrived while B070, B071 and CE-40 were open. Nothing of theirs was touched. One server workspace was created, `cascade-research-6`. It holds one scratch file and was still open when the conversation ended, because the lead could not retire it.
+- The Laboratory’s index was at `f0d00339` and the source at `cf2728b3`. The Lean is the same. Dependency answers and source line numbers therefore agree, but the revisions printed beside them differ.
+- Main advanced during the work, first to `1aa5d964`. The repository was later republished with a new history. Old identifiers, including those of the B075 branches, may no longer resolve. **The dates in CL3 are the only record here of that evidence.**
+- Two cores and 7 GB served everyone. The private compile was cut to one job at a time after the machine began swapping. The session restarted once.
+- Four investigators were held at permission prompts for server tools early on.
+- The judge’s last two searches were refused by a safety check.
+
+#### CL2 · Provisional statements that escaped, and what replaced them
+
+| Said first | Replaced by | Why it matters |
+|---|---|---|
+| `low` 39th and `tab` 162nd of 1,269 facts, over 101 modules | 31st and 123rd of 1,383, over 138 | Ranks are not comparable across corpora |
+| 45% of surfaced facts worth stating | 10%, by an independent reader | The builder graded its own output |
+| −37 lines in `TargetTraces` | −9 with all public names kept | The rest came from deleting names others may use |
+| Saving of 16 lines from a sort lemma | 7 | – |
+| Arm 4: sizes cannot differ beyond ℕ | False; the judge settled sizes for all infinite types, and showed `[Finite N]` necessary in `drop_determined_iff` | “I have a Lean counterexample on ℕ” |
+| Investigation 6’s inversion C1 as a harmless rewrite | Breaks `SignPassiveFlows`, through capture of `Cascade.Assembly.val` | A correct lemma can fail by name alone |
+
+#### CL3 · The B075 dates
+
+| Time, 24 to 25 December, UTC | Commit | Branch | Content |
+|---|---|---|---|
+| 23:49:40 | `c2849619` | `lab/b075-formalizer-1` (also `formalizer-2-state`) | `exists_org_agree` first committed |
+| 00:32:41 | `8092d67d` | – | the readings criterion |
+| 00:35:19 | `d16977b3` | `lab/b075-formalizer-3` | `VisitedRecords`, 619 lines; the branch contained neither of the above |
+
+Two reports of the same day say “46 minutes” and “three minutes”. They measure from different theorems. The gap was one of visibility between branches.
+
+#### CL4 · What other investigations of the same day said that bears on this one
+
+Two studies ran beside this one and were read by the lead. Each has its own conversation and archive, and may be adding its own account. Only the points of contact are kept.
+
+**“Discovering, establishing and composing bodies of mathematics”** (the composition study; archive `M/` in these notebooks). It called State the weakest link and held that the corpus lacks a Stress development. This investigation then proved one theorem joining State to damage. Both hold: the edge exists, and no theorem of weight yet joins State to inquiry *about* organizations.
+
+**“Logical replication in Cascade: consolidated assessment”** (25 December, at `f0d00339`; not in these notebooks when this was written). Its findings, compressed:
+- 1,137 of 2,314 files were compiled and mined: 9,320 local propositions, 367 matched something, 57 after filtering, 33 real.
+- An *amalgamation hub*: a family amalgamates iff its image is the fibre product of its two sides (`Cascade.Assembly.irect_iff` with `CutImage.amalg_iff_irect_image`). The argument is made separately at least six times. Through the hub, written proof falls from 12,445 to 8,259 terms.
+- `Walk.transport_pattern` is re-proved inside three theorems. The induction families that revealed it also linked `common_paths_lift_iff` (Organization) to `exists_lift_from` (Excursion).
+- `Hitting.col_eq_predicted_iff_resolves` is `FibreConstancy.amalg_iff_section_const` with inside and outside exchanged.
+- `graph_of_resolves` has a hand-built decoder that `resolves_iff_factor` supplies. **Investigation 6 found the same thing on its own** and compiled it with a consumer (−13 lines). Two independent routes to one replacement.
+- A missing shared law, compiled but not adopted: `Dur.affine`, a duration under any change of date t ↦ kt + l with k ≠ 0, covering scaling and reversal.
+- Of 73 anonymous examples, 70 were recovered: 24 derive a named theorem by a second route, 40 are witnesses or tests, 3 restate, 3 state an unnamed relation. *If a named theorem closes the example it is a second derivation; if it has no variables it is a witness; otherwise read it.* The rule was right on all 58 it decided.
+- “A cycle is made of dependencies that exist. A replication is a dependency that is missing.” A result is misplaced when everything it depends on lies below both places that need it, and it is declared above one of them.
+- Its blind trial recovered all five known positives. One of its three supposed blanks turned out to be a real replication. Its prospective trial (largest facts against random) gave 2 of 20 each.
+- B075 would not have been caught: what was replicated there was a construction, not a step in a proof.
+
+**Agreement worth noticing.** Three studies, by different routes, ended at the same gap: to ask, while a construction is being written, who else is proving that an object of this kind exists.
+
+#### CL5 · Fragments
+
+- “Organization” in the section 4.4 chain is a bare map. The theorem would read the same if it were called *anything kept*.
+- An organization can have any number of wholes and no one in them. Vacancy is free. A name is not.
+- `low` was the example everyone cited, and it was a one-line corollary. The accumulation theorem beneath it already had a name and four users. The hidden thing was neither. It was their composite with a State.
+- Critic 1’s counterexample to “overlap needs two parents” is three blobs with links and no containment at all. The flattest organization was the one nobody drew.
+- `acceptance_not_removal` is an *obstruction by direction*: removal goes one way, and so no removal model can express gaining.
+- The machinery investigator’s phrase for the last-write inductions: the same theorem proved five times because each file has its own word for running a list of operations.
+- `maskOverlayFutures`, and a comb deficiency of 2n + 1 against 2n, were reported in arm 1’s return and not followed up.
+- Six sampled files prove for themselves that things equal under every context are those equal on one probe (arm 1). A second candidate for a shared parent, unexamined.
+- Will’s phrase, “where mathematics is discovered, belongs, and participates”, named three different relations that the corpus’s directories merge. The replication study’s placement test makes *belongs* computable. *Discovered* is in the dates. *Participates* is the reverse dependency. Nobody has yet displayed the three side by side for one theorem.
+
+#### CL6 · Known to have existed, not recovered
+
+- The working transcripts of the seventeen investigators. Their files and final messages survive; their reasoning and abandoned attempts do not, except where a scratch file remains.
+- Most final messages verbatim. The genealogy investigator’s was the one message whose content existed nowhere else, and it is now in the Hypothesis notebook as CM3.
+- Results of the judge’s refused searches.
+- The Git objects behind CL3, if the republished repository dropped them.
+- The full text of the replication assessment. It is in its own conversation; only the digest above is kept here.
+- The exact text of the messages in which the investigators answered one another. The questions are kept in CT8; the answers are absorbed in their revised reports.
+
+#### CL7 · Material deliberately left out
+
+- Access keys for research workspaces, wherever they appeared in commands.
+- Raw mining logs, compiled objects and the unranked `raw`, `named` and `match` data, which the scripts regenerate.
+- No protected evaluation case was opened during this work, so none is here.
+
+
+---
+
+### Why the single return was pursued · L27403–27498
+
+### Appendix · What was left on the floor: the conversation behind the replication and periodicity work
+
+**Added 26 December 2026.** Source: Will's conversation with Claude of 25 December 2026. Investigator letters and labels are defined in the matching appendix in `Cascade-Geneaeology_Hypothesis.md`. This part holds the order of events, disputes, operational facts, removed source, open threads and an index of evidence.
+
+#### LRL1 · How the conversation went
+
+| Time (New York) | What Will asked | What happened |
+|---|---|---|
+| 04:23 | Investigate logical replication as its own objective, alongside composition. No implementation | Six investigators, a blind trial, a prospective trial, a critic, one assessment |
+| 08:17 | "Was periodicity a helpful thing for finding stuff we could work on in this?" | Mostly no as a finder; yes as a diagnosis. The lead admitted it had not had a fair trial |
+| 08:19 | "Cook up a periodicity tool and try it out. Play around" | The declaration graph, the shared layer, near-twins, four new relationships |
+| 09:00 | "Yeah, it sounds like you found some other things to test? And try? And I have to say, 30% of anything is a significant signal. Hell. 5% is. Honestly any finding. Knots can be held together with a single string" | Unused bridges; new theorems about traps, and few tests |
+| 09:15 | "Did you update your periodicity zip with this account and these experiments? Also these new theorems? Are the indexes in Loogle? Are they used elsewhere? Can you say what family they belong in? You may have hit a real genealogy finding" | The account, the correction about #585, the blocker family and its prediction |
+| 09:35 | "Did you say those last things in that, too?" | Yes, with two things said only in chat, recorded in LRL3 |
+| 23:53 | Preserve everything in these three notebooks | This contribution |
+
+**Will's ideas that shaped the work**
+
+- *Smaller cards that expose their dependencies are as valuable as fewer cards.* The objective is not the fewest declarations.
+- *Euclid.* Mathematics established once and used afterwards, so that later books rest on earlier ones.
+- *Forward and backward composition* may be two directions of one investigation.
+- *An unsuccessful syntactic matcher must not count as evidence against interpretive reuse.* This turned out to matter: the probe missed every interpretive case.
+- *Extracting a hundred lines into a private helper is not an improvement.* E's cluster measure exists because of this.
+- *A single string.* It answered a figure the lead had misdescribed, and was right anyway. It reversed the lead's judgment and led to the best result.
+- *"You may have hit a real genealogy finding."* The first link between this work and the genealogy hypothesis was Will's.
+
+#### LRL2 · Disputes and how they ended
+
+| Question | Positions | Outcome |
+|---|---|---|
+| Should the reconstruction theorem carry the cut-image theorems? | ChatGPT and the lead: yes. E: no. D: there is a shorter hub | E and D. The lead changed its recommendation |
+| Does gaining `Classical.choice` rule a replacement out? | E treated it as decisive. The lead noted that Cascade admits it | Report it; not a veto. **A policy question for Will** |
+| Is the gauge proof better? | ChatGPT: perhaps. Lead: illuminating. C: compiled it as a success. E: leave it | Record it, do not substitute it |
+| Is there a lemma for a list of "or"s? | B: no. P: yes, and compiled it | P |
+| Are A's decoder replacements complete? | A: all five. E: two are half-proofs | E |
+| Is every blind "blank" blank? | Lead: yes. C: one is real | C |
+| Is "filed too high" a signal? | Lead: no better than chance. Will: any finding is a signal | The lead then misstated its own figure. See LRT8 in the Tools appendix. The question is open |
+| Should `eq_of_eqvGen` be replaced by the lattice lemma? | A: possible. E: the elementary proof is more basic | E |
+
+**Review of this contribution.** A separate reader compared the drafts with the sources before publication. It found eight errors and ten omissions. All eighteen were acted on.
+
+**Agreement worth little.** D and E both reached the `irect_iff` hub, but E had read D's returns by then. Treat it as one discovery and one careful check.
+
+#### LRL3 · Said only in the conversation
+
+- The lead thinks two investigations reaching the same bridge strengthens the finding. The account records the coincidence without saying so.
+- The blind test of the family is two sentences long. No brief exists. The lead offered to write one twice.
+- "The deepest alternation runs through extraction and reconstruction, the same cluster the replication work kept finding." Nobody has asked why the two methods, with nothing in common, met there.
+- The shared layer "reads like a list of the ideas your other subjects are built from. That's my interpretation, and I wouldn't move files because of it."
+- "I'd do the amalgamation consolidation first." Will has neither accepted nor declined it.
+- "Whether these theorems matter is a mathematical judgment I'd want you or an investigator to make."
+
+#### LRL4 · Passing observations
+
+- **Foundation theorems without users.** None of the 37 corpus theorems about amalgamation cites the foundation's `irect_iff`, `amalg_iff_exchange` or `fieldEq_iff_amalg`. The adopted foundation proves the general form and the research corpus proves it again. *Is this true of other foundation results?* Nobody has listed foundation theorems with no users in the corpus. That is one query.
+- **Namespace and folder disagree** in nine files. The second half of `Agreement/Rejoining/Reconstruction.lean` is in `Cascade.Assembly.Reconstruction`. A subject's name in the path is weak evidence of what the mathematics is about.
+- **6,500 of 10,145 theorems** (an early run) rest on no corpus declaration outside their own file. Their place in any order of subjects is not forced by their proofs.
+- **`Wanted` is the most widely used low-level item:** 27 uses from 11 areas. It is infrastructure, and it creates two apparent ties between subjects (FinHigraph→Inquiry, Reference→Inquiry). Exclude it from genealogy graphs.
+- **Worked examples create ties.** `Boundary` imports Support for one three-premise example. `Limits.q4` and `v4` tie Sufficiency to Observation. `Harel.Configurations.Y19` ties Reference to Correspondence. A graph without examples would look different, and nobody has drawn one.
+- **A dozen most-sunk results.** Correspondence.Transfer and Withdrawal.Partners hold many general theorems filed ten levels above anything they depend on: `respects_comp`, `common_coarsening_total`, `kerCond_of_adequate`, `mem_field_iff_meets`. The last says membership in a field is *meeting*, again.
+- **Another copy of "defeats".** `ChoiceSystem.Simulation.Certificates.Q` writes out `∀ c, M.en s c → (M.resp s c ∩ W).Nonempty`, which is `Defeats M W s`.
+- **Neighbours merged after this work** that bear on the family: `Choice/Describability/Blockers.lean` (describability read off minimal blockers), `Settling/Obstructions/SettlingAsReach.lean` (settling is reaching a target in a choice system), `FutureTests/Calculus/HullsByMatching.lean` (hulls as intersections), `Dynamics/Bisimulation/TwoSystems.lean`. Their opening comments and statements were read; nothing was compiled against them. `SettlingAsReach` is a new bridge from Settling to choice systems, so the trap theorems may now reach Settling.
+- **Pairs that resemble each other for no reason:** `slopeLaw_of_hasDerivWithinAt` with `cramer_rao`; `chromaticNumber_eq` with `least_cost`. Shared analysis vocabulary, no shared idea.
+- **Near-twins that were read and set aside without a recorded reason.** The source listings the lead opened survive, so the pairs can be named, but not why they were dropped. They include `uncapped_exceeds` (Reference) with `rankRoundC_val_eq` (Ops); `exchange_of_section` with `me_imp_closure`; `confusable_radii_iff` with `target_error_bound`; and `Withdrawal.survives_iff` with `Boundary.maximal_notMem_iff_minimal_compl`. The last pair is Withdrawal beside the general family, found by vocabulary alone *before* the family was recognized. **It was passed over.** The full list of what was opened is in LRL8.
+- **Prospective, never checked:** `readable_iff_homog` as a special case of `readable_iff_cofiber_constant` (C); one coincidence lemma behind `readsOnly_of_qf`, `locality_with_coreference` and `fsemA_congr` (P); a closure lemma for `JInput.fmlOK` under and, or and lists (P).
+- **Ten repeated, unnamed propositions** are listed in B's report. The clearest is `classBlobBound_eq`, whose equality is re-proved by `simp` at least seven times although it has a name.
+
+#### LRL5 · Operational facts
+
+- **The Lab.** 175 workspaces existed. The lead tried five and was refused by all, because each held unpublished work or was in use. They were left alone, and everything was compiled locally. The five refusals cost about two minutes.
+- **Revisions met along the way:** `f0d00339` (the commission's), `cf2728b3` (checkout), `1aa5d964` (Loogle index at 09:02), `99514c49` (`main` at 09:16). On 26 December `main` was `ab4b009` in a repository whose history had been restarted, with 2,423 Lean files under `CascadeMemory`.
+- **The old commits are at risk.** GitHub's branches no longer contain them. This contribution quotes what it needs. The old clone lives in a temporary workspace.
+- **Push access.** The session's git proxy refused the first dry run and allowed it once the repository was attached with push access.
+- **Shell traps.** Sending compiler output to `/dev/null` hid the reason eight files failed to build. A long control was moved to the background and lost.
+- **Deprecation warnings** in 4.36.0, harmless here: `push_neg`, `if_pos`, `if_neg`, `Set.mem_setOf_eq`, `Set.Infinite.diff`, `Set.le_eq_subset`.
+
+#### LRL6 · What could not be recovered
+
+1. **The random-label control.** Stopped unfinished; its output held nothing usable.
+2. **The uncompiled half.** About 1,180 modules were never mined. Every corpus-wide count is about the lighter half.
+3. **The lead's judgments on most near-twin pairs.** About two dozen were read and four kept. The reasons for rejecting the others were not written down. The lists survive in LRT15 of the Tools appendix.
+4. **Transcripts of the six investigators.** Their reports, scripts and files survive. Their intermediate reasoning does not, apart from C's query log.
+5. **ChatGPT's own investigation files.** Only its findings, as quoted in Will's commission, were available here.
+6. **Three of the 73 examples** and the raw environment behind three elaboration errors.
+7. **Machine data not copied here because of size:** all 9,320 local propositions (`B_locals.jsonl`), the two declaration graphs (`decl.jsonl`, `decl.tsv`) and all equivalences (`iffs.jsonl`). Sizes and fingerprints are in the index below. The scripts that make them are in the Tools appendix. They were also sent to Will in the conversation as one archive.
+
+#### LRL7 · Loose threads, in no order
+
+- Is a proof's *second route* the right unit of genealogical evidence? Two routes to one theorem let you compare parents.
+- Could the corpus *require* that any theorem equating two subjects' notions has a user or an example within some time? Probably not as a rule. As a list to read, yes.
+- "Agree now, and successors stay related" and "meets every member" are both about quantifiers over possibilities. Is there a statement that contains both?
+- `exists_few_targets` was the only result to pass through four subjects. Is passing through many subjects a sign of depth, or only of small steps?
+- The two best discoveries came from *disobeying a (misread) statistic* and from *answering a question about classification*. Neither came from an instrument run as designed.
+- What would it look like for the hypothesis to fail? If a fresh investigator, given only the subjects, develops each of them easily and never needs *meeting*, then blockers are a convenient summary, not a root.
+
+### The 95 declarations opened, including the unproductive neighbours · L27499–27598
+
+#### LRL8 · Declarations whose source the lead opened while reading near-twins and bridges
+
+95 declarations, in the order they were opened. Only the ones named elsewhere in these appendices led to a recorded result.
+
+- `Form.Glue.JoinInterface.exists_gluesThrough_iff` · Form.Glue.CommutingInterfaces:60
+- `Organization.Views.coupled_gluesThrough` · Organization.Views.CoordinateViews:75
+- `FinHigraph.constituent_of_entry` · FinHigraph.AtomsOfMeanings:16
+- `Organization.ProductMeaning.exists_root_entry_iff` · Organization.ProductMeaning.RootConfigurations:15
+- `Withdrawal.survives_iff` · Withdrawal.Core:83
+- `Withdrawal.survives_of_ground` · Withdrawal.Core:57
+- `Family.UpperSets.Boundary.forall_not_disjoint_iff` · Family.UpperSets.Boundary:183
+- `Family.UpperSets.Boundary.maximal_notMem_iff_minimal_compl` · Family.UpperSets.Boundary:186
+- `Answer.Polar.Statuses.exhaustive` · Answer.Polar.Statuses:64
+- `Family.Expansion.statuses_iff_image` · Family.Expansion.IntroducedDistinction:67
+- `Organization.CellScope.Listing.semanticAnswerA_eq_iff` · Organization.CellScope.UnlistedCandidates:28
+- `Support.Separation.Transfer.semanticAnswerA_eq_of_poss` · Support.Separation.Transfer:221
+- `Organization.CellScope.Listing.semanticAnswer_congr_constituent` · Organization.CellScope.CallLocality:264
+- `Reference.Placement.semanticAnswer_place` · Reference.Placement.AddedBearer:65
+- `Withdrawal.grounds_sdiff` · Withdrawal.Core:46
+- `Family.UpperSets.Boundary.exists_minimal_atom_le_iff` · Family.UpperSets.Boundary:193
+- `Withdrawal.minComplete_iff_survives` · Withdrawal.Core:94
+- `Observation.FibreConstancy.survivor_images_eq` · Observation.FibreConstancy.Resolution:129
+- `Sufficiency.PointDetermination.Ladder.updated_fields_eq_Icc` · Sufficiency.PointDetermination.FixedImageLadder:373
+- `Assembly.FieldLocality.ExchangeChecks.me_imp_closure` · Assembly.FieldLocality.ExchangeChecks:19
+- `Relational.Realizations.exchange_of_section` · Relational.RouteLiftingLimits:36
+- `Assembly.Reroot.valAt_rerootAsg` · Assembly.FieldLocality.Reroot:195
+- `TreeFamily.valAt_rerootPath` · TreeFamily.PairFields:127
+- `Organization.Supplier.Realization.partitioned_iff` · Organization.Supplier.Realization:85
+- `Reorganization.Refinement.partitioned_false_of_merged` · Reorganization.Refinement.MergedComponents:22
+- `Representatives.Instances.Ultraproducts.exists_ultraproduct_decides_iff` · Representatives.Verdicts.Instances.Ultraproducts:21
+- `Language.DisjointUnion.exists_ultraproduct_of_directed` · Language.DisjointUnion.NamedCoproduct:167
+- `Dynamics.Reactions.Compose.whole_none` · Dynamics.Reactions.OrthogonalSteps:133
+- `Feedback.ResponseWarrants.Loops.Multiplicity.whole_two` · Feedback.ResponseWarrants.Loops:191
+- `Withdrawal.Cuts.TwoNode.tree_cut_field` · Withdrawal.Cuts.TwoNode:270
+- `Assembly.TreeCut.ins_image_cut_iff` · Assembly.FieldLocality.TreeCut:26
+- `Language.Definability.ListedFamilies.definable_iff_upClosed` · Language.Definability.ListedFamilies:19
+- `Bracket.Converse.decides_iff_bottoms_iff` · Bracket.Converse.EverywhereExact:25
+- `Reference.HeightRounds.uncapped_exceeds` · Reference.Evaluator.HeightRounds:45
+- `Ops.RankRounds.rankRoundC_val_eq` · Ops.RankRounds:17
+- `Inquiry.Revision.admissibleA_withdraw_iff` · Inquiry.Revision.WithdrawnReports:28
+- `Reference.Policies.added_reports` · Reference.Policies.PolicyReach:47
+- `Assembly.Compatibility.BeckChevalley.interface_determines_iff` · Assembly.Compatibility.BaseChange:95
+- `Observation.FibreConstancy.amalg_of_fd` · Observation.FibreConstancy.Resolution:83
+- `Reference.run_enough` · Answer.Setting.LargeAllowances:78
+- `Organization.Refused.run_eq_iff` · Organization.Supplier.RefusedOrganizations:28
+- `Supply.member_settled_iff` · Supply.MissingEvidence:40
+- `Listed.Expansion.closure_settled_iff` · Listed.Expansion.ClosurePremise:60
+- `Answer.JointAdequacy.neededSupplied_repackage` · Answer.Joint.Repackaging:34
+- `Form.Joint.kind_repackage_iff` · Form.Joint.SupplyGates:35
+- `Form.Joint.supplyNeeded_repackage` · Form.Joint.TypingEntries:269
+- `Dynamics.Reactions.sign_eq_of_monotone` · Dynamics.Reactions.InfluenceCycles:35
+- `Organization.SeparableLaws.separable_classLaw_iff` · Organization.Laws.Separable:96
+- `ChoiceSystem.Predecessor.fw_iff_compact` · ChoiceSystem.Predecessor.FiniteWitness:56
+- `Choice.Transversal.ExactConverses.ComparisonMenus.settles_iff_sufficient` · Choice.Transversal.ExactConverses:234
+- `Inquiry.Horizons.AnswerProfiles.isClosed_profiles_iff` · Inquiry.Horizons.AnswerProfiles:19
+- `Dynamics.Bisimulation.Deterministic.run` · Dynamics.Bisimulation.CoarsestStableRefinement:412
+- `Organization.Correspondence.Composites.cback_iff_beckChevalley` · Organization.Correspondence.BackConditions:25
+- `Family.UpperSets.ObstructionDuality.obstruction_certificates` · Family.UpperSets.ObstructionDuality:33
+- `Answer.Field.LawCharacterization.Counterexamples.hull_determined_iff` · Answer.Field.LawCharacterizationLimits:84
+- `Agreement.ProfileTests.hull_finite_eq_closure` · Agreement.ProfileTests.ClosedFamilies:33
+- `Dynamics.Bisimulation.Deterministic.csr_iff_beh` · Dynamics.Bisimulation.CoarsestStableRefinement:441
+- `Withdrawal.Compact` · Withdrawal.Core:41
+- `Withdrawal.MinComplete` · Withdrawal.Core:38
+- `Inspection.HiddenConditions.SealAndCheckValve.isolates_not_partwise` · Inspection.HiddenConditions.SealAndCheckValve:175
+- `Inspection.HiddenConditions.RouteCriterion.whole_not_unary_or` · Inspection.HiddenConditions.RouteCriterion:220
+- `Inspection.HiddenConditions.ObservationScope.robust_future_iff` · Inspection.HiddenConditions.ObservationScope:59
+- `Inspection.HiddenConditions.RouteCriterion.later_answer_iff` · Inspection.HiddenConditions.RouteCriterion:241
+- `Histories.Time.exists_hist_of_lifts` · Histories.Time.ReadoutLifting:51
+- `Histories.Time.Hist.exists_of_image` · Histories.Time.ReadoutHistories:72
+- `Histories.Time.hist_replay_iff_lifts` · Histories.Time.ReadoutLifting:85
+- `Histories.Time.exists_hist_iff_image` · Histories.Time.ReadoutHistories:81
+- `Organization.Correspondence.AssemblyOrder.tH_comp_exact_iff` · Organization.Correspondence.AssemblyOrder:56
+- `Organization.Correspondence.ClosureLaw.comp3_tc_exact_iff` · Organization.Correspondence.AssemblyClosure:53
+- `Observation.ReadingVerdicts.confusable_radii_iff` · Observation.ReadingVerdicts.Settlement:370
+- `Observation.Recovery.target_error_bound` · Observation.Recovery.LinearRecovery:306
+- `Observation.ReadingVerdicts.confusable_norm_iff` · Observation.ReadingVerdicts.Settlement:377
+- `Observation.Recovery.linear_recovery_bound` · Observation.Recovery.LinearRecovery:313
+- `Organization.CellScope.Listing.verdict_extend` · Organization.CellScope.ExactMarker:109
+- `Organization.CellScope.Listing.verdict_extendCP` · Organization.CellScope.PrefixExtensions:276
+- `Organization.CellScope.Listing.ext_agree_canonical` · Organization.CellScope.ExactMarker:92
+- `Organization.CellScope.Listing.cp_agree_canonical` · Organization.CellScope.PrefixExtensions:259
+- `Balance.RecordedDifferences.ListedAccount.fam_subsingleton_iff` · Balance.RecordedDifferences.ListedAccounts:67
+- `Balance.RecordedDifferences.ListedAccount.open_term_subsingleton_iff` · Balance.RecordedDifferences.ListedTotals:94
+- `Organization.ElementField.Integrated.landField_eq_elementField` · Organization.ElementField.FieldFormula:186
+- `Organization.ElementField.Integrated.persp_field` · Organization.ElementField.NamedPortions:59
+- `Answer.Readings.ExpandedSupply.relative_iff_section` · Answer.Readings.ExpandedSupply:62
+- `Answer.Readings.Space.exists_relative_iff_expand` · Answer.Readings.MeaningIdentity:24
+- `ChoiceSystem.Predecessor.P_preimage` · ChoiceSystem.Predecessor.Basic:93
+- `ChoiceSystem.Predecessor.mem_P_sUnion_iff_finite_response` · ChoiceSystem.Predecessor.DirectedUnions:20
+- `Support.Comparisons.settles_upper_mem_iff_determined` · Support.Comparisons.Menus:249
+- `Support.Comparisons.mem_iff_of_sound` · Support.Comparisons.MonotoneReports:126
+- `Organization.ProductMeaning.NestedClassification.NSpec.subPlus_cell_iff` · Organization.ProductMeaning.NestedClassification:235
+- `Organization.ProductMeaning.NestedClassification.NSpec.signed_meaning_iff` · Organization.ProductMeaning.SharedNesting:374
+- `Withdrawal.Partners.same_iff_profileEq` · Withdrawal.Partners.BoundaryEdits:492
+- `Organization.Correspondence.WalkRealization.segmented_iff_realized` · Organization.Correspondence.SegmentedRealization:29
+- `Representatives.Instances.DisjointUnion.unionDecides_iff` · Representatives.Verdicts.Instances.DisjointUnion:50
+- `Form.LeafClaim.SupportOverTime.oneSupports_iff_of_point` · Form.LeafClaim.SupportOverTime:71
+- `Correspondence.Presentations.Transfer.fut_iff_futR` · Correspondence.Presentations.Transfer:81
+- `Support.Comparisons.agree_delMenu_meeting_iff` · Support.Comparisons.Corrections:68
+
+### How the diagnosis of periodicity changed under challenge · L29066–29278
+
+### Supplement · Replies, review and the last omission pass (logical replication, periodicity and blockers)
+
+**Added 26 December 2026.** This supplements the appendix *What was left on the floor* above (sections LRL1–LRL13).
+
+#### LRL14 · What the lead told Will, as it was said
+
+Kept because later reports smoothed over the order in which conclusions changed. **Two statements below are false.** “4 in 13 did” lead somewhere: that was never measured. And “theorems nobody was using” in the reply on strings, which the next reply corrects.
+
+##### Interim report
+
+Interim results. I checked these by compiling them locally against revision f0d00339, and I haven't changed anything in the repo or on the server.
+
+**ChatGPT's four findings hold up:**
+
+- **A, reconstruction:** `image_eq_join_iff` and all four of its helpers follow from `recon_eq_iff`. `amalg_iff_image_eq_join` and `amalg_iff_closed` each follow from the other by rewriting.
+- **B, walk transport:** the two-line proof of `exists_pattern_labelling` compiles. The problem is wider than reported, though. `Walk.transport_pattern` also gives the hidden inductions `walk` in `holonomy_iff_fundamental` and `carry` in `exactlyRealized_iff_holonomy`, so the same induction is rebuilt three times.
+- **C, sufficiency and observation:** both specialized theorems follow from the complete-lattice ones. The import cycle is real as the files stand now.
+- **D, readability:** `readable_iff_cofiber_constant` does follow from `resolves_iff_factor`, so this is now a compiled result.
+
+**Finding these mechanically also looks feasible.** I wrote a throwaway probe that pulls the propositions a compiled proof establishes along the way and tests each one against existing theorems. On three files it extracted 88 local propositions and gave two hits, both the known `transport_pattern` case, with no false alarms. It didn't find the other two walk inductions, because those need a reinterpretation rather than a direct match.
+
+Four investigators are now working: corpus discovery, proof interiors at scale, a blind trial, and mathematical architecture. The prospective trial and the critic come next.
+
+##### After the investigation
+
+Will, the investigation is done: the assessment is written, with an archive of the compiled files behind it. I changed nothing in the repository or on the server.
+
+**Logical replication is real, and it is a separate objective from removing duplicate declarations.** Usually no declaration should disappear, only a second proof hidden inside another theorem.
+
+**ChatGPT's findings**
+- **Correctness:** all four are mathematically correct, and I compiled each one.
+- **Walk transport:** this is the only one to adopt as proposed. The same induction is written out three extra times, not once.
+- **Reconstruction and Assembly:** I'd argue against the proposed route. The foundation's `irect_iff` is more basic and carries the whole amalgamation cluster. Written proof there falls by about a third, with no new axioms.
+- **Sufficiency and Observation:** the import cycle comes from where the files are cut, not from the mathematics. Two lattice theorems belong beneath both developments.
+
+**Finding replication mechanically**
+- **Direct reuse:** a small throwaway probe found 33 real cases among 9,320 propositions inside proofs. It covered only the half of the corpus I could compile here.
+- **Blind trial:** all five known cases were recovered, though one was not cleanly blind. One theorem I had added as a supposed blank turned out to be a real replication.
+- **Prospective trial:** choosing large intermediate results did no better than choosing at random (2 of 20 each).
+- **B075:** the probe would have missed it. What was replicated there was a construction, not a step in a proof.
+
+**Anonymous examples:** 24 of the 70 we could recover are second derivations of named theorems. Lean already checks them, so the dependency view could read them without any registry.
+
+**Periodicity:** I don't think it is the same problem as replication. A cycle is made of dependencies that exist, while a replication is one that is missing. The assessment gives a computable test for the place where they meet.
+
+**Next step:** I recommend carrying out the amalgamation consolidation as ordinary mathematics and rebuilding everything downstream. I tested every replacement on copies only, so that would be the first real test of the objective.
+
+##### To “Was periodicity a helpful thing…?”
+
+Mostly no, at least not as a way of finding work. None of the replications we confirmed was found by following a cycle. They came from reading, from searching, and from looking inside proofs.
+
+At the area level, periodicity is too blunt to point anywhere: 47 of the 56 areas sit in one big cycle. It is also looking for a different thing. A cycle shows dependencies that exist, while a replication is a dependency that's missing, often between files that have no connection at all.
+
+It did help as a **diagnosis**. Once we knew the Sufficiency theorems followed from the Observation ones, asking why the import would be circular showed that two general lattice theorems were filed too high up. The replication found the spot, and the cycle told us what was wrong there.
+
+I didn't give periodicity a full trial as a search tool, though. I never took regions it flagged and compared how much replication they held against other regions. So "it didn't help here" is what we saw, and "it can't help" would be claiming too much.
+
+The version I think is worth trying is narrower: look for results whose own dependencies all sit low down, but which are declared above a place that could use them. That can be computed for each theorem without mentioning areas. The two lattice theorems fit it exactly, but they are also the case that suggested it, so it still needs a test on the rest of the corpus. The hard part is "could use them", because that still takes something like the probe to detect.
+
+I'd do the amalgamation consolidation first and keep this as a small experiment afterwards. I wouldn't reorganize anything just to remove cycles.
+
+##### To “Cook up a periodicity tool…”
+
+I built one and played with it, Will. It turned out poor at finding replication but good at something I hadn't expected: showing how little actually holds the tangle together.
+
+It works on individual theorems and definitions rather than areas. It covers the half of the corpus I have compiled, at the same revision as before, and ignores ties that run through the adopted foundation.
+
+**The tangle is wide but shallow**
+- 92% of declarations rest on no research area but their own.
+- The longest back-and-forth between any two areas is four steps, between Form and Agreement. It runs through extraction and reconstruction, the same cluster the replication work kept finding.
+- 25 areas sit in one big cycle, but 18 of the 26 two-way ties rest on six uses or fewer in the thinner direction.
+- Moving 308 of 16,008 declarations (about 2%) into a shared layer underneath removes every cycle. I tried to check that against randomly labelled areas, but the run didn't finish, so I can't say how unusual 2% is.
+
+**That shared layer is the interesting part.** It includes grounds and minimal sets, ledger futures, extraction and reconstruction, and local hulls. It reads like a list of the ideas your other subjects are built from. That's my interpretation, and I wouldn't move files because of it.
+
+**As a way to find replication**
+- Results filed higher than they need to be were no more likely to be the ones getting re-proved (31% against 35% overall, though only 13 cases).
+- Looking for near-twin theorems in different areas worked better. I read about two dozen pairs and found four new relationships, and all four compile. It also turned up the amalgamation cluster without being pointed at it.
+- Near-twins are 3.6 times as common between areas that depend on each other both ways. The four finds didn't follow that pattern: two came from such areas and two from areas with no connection.
+
+The best new find is a missing lemma. `exists_gluesThrough_iff` and `coupled_gluesThrough` both work out the same last step: if two sides match exactly when their interface values agree, that interface glues them. Stated once, it carries both.
+
+I'd keep the shared-layer list and the near-twin search, and drop "filed too high" as a signal. Next I'd read those 308 as mathematics and ask which are real foundations and which are just accidents of filing.
+
+##### To “30% of anything is a significant signal…”
+
+Fair, and I'll take the correction. I was grading "filed too high" as a predictor, when what matters is whether it leads somewhere, and 4 in 13 did. So it goes back in. I'll pull on the single strings, keep reading the near-twins (including pairs inside one area, which I skipped), and look properly at what's filed too high.
+
+##### After pulling the strings
+
+You were right about the single string, Will. Pulling on them gave the best result of the day: new theorems, not just tidier old ones.
+
+**What I looked for:** theorems that say an idea in one subject *is* an idea in another, and that nothing else uses. In the compiled half there are 49 of these between subjects. In 11 of them, both sides are named ideas in their own right. I tried three of those.
+
+1. **Choice systems to Withdrawal: new mathematics.** One unused theorem says a finiteness condition on choices is exactly Withdrawal's compactness. Choice systems never used the theory of minimal grounds that comes with it. Under that condition:
+   - A step can be kept safe exactly when the target meets every minimal trap, meaning every smallest set of states that no choice can be sure of avoiding.
+   - A state matters to the next step exactly when it lies in some minimal trap. That is your question-relevance idea, turning up in a subject that didn't have it.
+   - Two states have the same next-step behaviour exactly when they have the same minimal traps.
+2. **Support to Choice: also new.** If some set of comparisons settles a decision among *n* rivals, fewer than *n* of those comparisons are enough.
+3. **Withdrawal to Future tests: nothing.** Those two were already joined by another theorem.
+
+**Then I tied the first two together.** For any *n* admitted states, fewer than *n* targets are enough to tell apart their next-step behaviour. That runs through four subjects and rests on two theorems nobody was using.
+
+All of it compiles, and I found none of it in the current corpus. The proofs are short, because the work had already been done on the far side of each bridge. Whether these theorems matter is a mathematical judgment I'd want you or an investigator to make.
+
+**On the 30%:** as a place to look, yes, and I was wrong to drop it. What the number can't do is tell you to look there *rather than* elsewhere, because everything else scored 35%.
+
+This is the forward composition in your original diagram, and a short script finds the candidates. Next I'd pull the other eight strings, then run the list on the half of the corpus I haven't compiled.
+
+##### To “Did you update your periodicity zip…?”
+
+Will, the zip had the theorems and the experiments but no written account. It has one now, and I've also sent the account separately.
+
+**A correction first.** I told you nobody was using the choice-systems bridge. That was wrong: work merged at 8:53 this morning uses it, and my search index was one merge behind. So two investigations reached the same bridge separately, which I think makes the finding stronger.
+
+**Are the new theorems in Loogle?** No. They exist only in my scratch files, and Loogle only covers what's merged. I rechecked them against this morning's main: they compile, and searches of the current index don't find them.
+
+**Are they used elsewhere?** No, nothing can use them until they're merged. This morning's new file, `FiniteObstacles.lean`, is their closest neighbour.
+
+**What family are they in?** Nearly all belong to one: *minimal sets, and the sets that meet every one of them*. Your corpus calls the second kind "blockers". Four subjects turn out to be cases of it:
+
+| Subject | The sets | What meets them all |
+|---|---|---|
+| Withdrawal | grounds | withdrawals that destroy the conclusion |
+| Choice | tests that break each obstruction | sufficient sets of tests |
+| Choice systems | responses each choice allows | traps |
+| Support | points where two rivals differ | menus that settle the decision |
+
+The first two were already recorded; the last two are new. The "fewer than *n*" results belong to a second family, about telling things apart. They are a form of a known result, Bondy's theorem from 1972.
+
+**Is it a genealogy finding?** It's real evidence, but not yet an established ancestry:
+
+- **For:** the family predicted a theorem I hadn't looked for, and it compiled. When every response contains a minimal one, a state lies in a minimal trap exactly when it lies in a minimal response.
+- **For:** the general theory is filed *above* one of its own descendants. It imports Support's comparison menus, apparently just for one worked example.
+- **Against:** being a case of something isn't the same as descending from it. A more basic root may sit underneath.
+
+The test that could sink it fits your CE-45 plan: hide blockers from a fresh investigator, give them only the four subjects, and see whether they reinvent the idea. I'd include a plausible false ancestor as a control. Shall I write that up as a brief you can hand to an agent?
+
+##### To “Did you say those last things in that, too?”
+
+Yes, section 6 of the account, "Is it genealogy?", covers all of it, and the same account is in the zip as `ACCOUNT.md`:
+
+- **For:** the four subjects are cases of the family by proof, and the family predicted a new theorem that compiled.
+- **Filing:** the general theory imports one of its own descendants, apparently only for a worked example.
+- **Against:** being a case isn't descent, and a more basic root is possible.
+- **The test that could sink it:** hide blockers from a fresh investigator, see whether they rebuild the idea, and include a plausible false ancestor as a control.
+
+The correction about the bridge, the table of four subjects and the Bondy connection are in there too.
+
+Two things I said only here:
+
+- I think two investigations reaching the same bridge makes the finding stronger. The account records that it happened, but doesn't draw that conclusion.
+- The blind test is only described in a couple of sentences. It isn't yet a brief you could hand to an agent.
+
+The earlier file, `Logical replication assessment.md`, has none of this, because it was finished before the periodicity work.
+
+Do you want me to write the brief next?
+
+#### LRL15 · The omission review, in full
+
+Written by a separate reader who compared the drafts with the sources before publication. All eighteen points were acted on, so the quotations no longer match the published text.
+
+###### Review of H.md, T.md, L.md
+
+###### A. Errors and overclaims (most important first)
+
+1. **"4 of 13" is read backwards.** H LR9: "a signal that led somewhere in 4 cases of 13"; H LR13: "4 of 13 led somewhere. It is no *better* than elsewhere (35%)"; T LRT8: "*Does this lead anywhere?* Yes"; L LRL2 "Is 4 in 13 a signal?". Source: items/0191: "carriers of real replications in corpus 13 >=1 0.308", against 0.352 of all theorems. So 4 of the 13 results *already known* to carry a replication were filed high; nobody followed misplaced results to see where they lead. The lead's reply at step 0205 made this slip and the drafts repeat it. Correct: "4 of 13 known carriers had slack, against 35% of all theorems". T's table row is right; Will's point that one instance matters still stands.
+2. **Near-twin ratio is missing its middle term.** T LRT8: two-way pairs "hold 3.6 times as many near-twins ... as unconnected areas (55.5 against 15.3)". Items/0184 also gives **one-way pairs 45.2**. Two-way barely differs from one-way, so the figure shows that connected areas resemble each other, not that periodicity matters.
+3. **H LR2 #1 "D and E, separately"** contradicts L LRL2 ("E had read D's returns by then. Treat it as one discovery and one careful check"). Use L's wording.
+4. **T LRT1: "Every success in *discovery* came from an instrument that puts two subjects side by side... Every instrument that looked at one proof at a time found reuse, never composition."** Too strong. `isBisim_eqvGen`, `reachableSetoid_sup` and `rtc_keep_iff` are within one file, `Dur.affine` within one subject, and the family's predicted theorem (H item 17) came from applying a general theorem. The probe also surfaced a shared construction (Cofinite/Antichain).
+5. **T LRT5 limits omit the sample.** P drew from a snapshot of **2,676** of the 9,320 local propositions (returns/P.md; RULE.md), with listed areas excluded (RULE.md). This limits the "no better than random" result.
+6. **H LR12: "At the time only five corpus files..."** E says "**today** that pattern is in only 5 corpus files". Nobody measured it as of B075.
+7. **H LR6 "*Partial evidence.*"** (`refineStep` is `partialStep` at `some ∘ act`; shared `gfp_inf_eq_iff`): A marks the block READ/PROSPECTIVE. Say "read from source, not compiled".
+8. **H LR8 "alternate four times"**: the source says a chain of four steps (a/b/a/b, three switches).
+
+Checked and fine: the probe, cluster, E and periodicity counts I spot-checked. The retrospective `Meets`, `Traps` and `TrapsMore` files recompile here (period/lr3) with no errors; Meets' axioms match the table.
+
+###### B. Omissions from the prose (ranked for "how bodies of mathematics descend and compose")
+
+1. **ChatGPT's qualification on Assembly→Inspection** (Will's commission, §4): the route lists are not the native mathematics of `Org`, so this is not the Organization composition originally sought. H LR8 says "is real" without it.
+2. **Will's composition diagram** (Inquiry + Organization → ... → State → Stress; commission §2) is absent. LR1 and LR10's "Inquiry underneath" are unreadable as progress or non-progress without it. H could say that nothing here built any node of it.
+3. **A verbatim replication blocked by a cycle** (B): `CoParticipation.graph_case` `hk` is `ClosureLaw.shareW_graph`, but importing it is a cycle, so the theorem belongs upstream. This is a second concrete case, besides Sufficiency/Observation, of order of development being wrong. Not compiled.
+4. **Assembly's Beck–Chevalley and Sufficiency's ladder are one fact proved twice** (D C4/C5, compiled): `beckChevalley_iff_amalg` = `bc_iff_amalg` + `Ladder.bc_rhs_eq_ext`; the forward half of `bc_iff_amalg` follows from `fieldEq_iff_amalg` + Ladder lemmas. FixedImageLadder.lean:284 notes the identification but proves both sides. Missing from LR3 and LR8.
+5. **Neither of two twins need be the ancestor** (E): `col` and `amalg_iff_section_const` are "mirror twins; neither is prior"; `recon_eq_iff`, `resolves_iff_factor` and `isChain_keep` are siblings or other forms, not more fundamental. This is a third outcome besides ancestor and interpretation.
+6. **The conclusion on periodicity against replication**: no evidence that either predicts the other (assessment §6; D). Also the computable misplacement criterion: a statement whose support lies below both sites while it is declared above one. The drafts have neither as stated.
+7. **B's further level-3 finds**: `DescriptionWitnesses.ans0` and `CellScope.Listing` locals are instances of `Reference.Tokens.ref_of_adm`; `TopTransfer.EdgeHomomorphism` (two owners) repeats `Open.Cut.toTop_of_owner`. These are Reference and Organization descent candidates.
+8. **The three nameless reusable relations in examples** (DutyAssignment/Rules/Views.lean:32, :39; Organization/Supplier/Modes.lean:399) are only counted. Second routes are also "usually announced in the docstring" (B), which is a cheap discovery signal.
+9. **P's recorded non-replication**: `wsteps_iff_through` against `HiddenTables`/`Passage` (different decompositions; untested). Add to LR13.
+10. **A's minor relation-closure cases**: `Respects.transGen` and `lt_of_reach_downhill` are `TransGen.lift`; the same shape, read only, in `sign_eq_of_monotone` and `Step.lt`. Low priority.
+
+#### LRL16 · The last omission pass
+
+After publishing, the lead went through the session log once more against the published text. It found:
+
+- a theorem dropped on the morning of 25 December and never mentioned. It now compiles (LR17 in the Hypothesis notebook);
+- convergence with another thread on bridges and blockers (LR18);
+- the replies above.
+
+**How the lead’s own errors were found**, since the pattern may repeat:
+
+| Error | Caught by |
+|---|---|
+| A better route existed than the one recommended | A critic told to attack |
+| “New” and “unused” were wrong | Checking against a newer `main`, after Will asked a plain question about use |
+| “4 in 13 led somewhere” | A reader comparing prose with raw output, about fifteen hours later |
+| “Four subjects” | Searching the corpus for the word while writing this up |
+| A good theorem dropped as a technical failure | Rereading the first attempt |
+
+Three of the five were found only because Will asked for this retrospective.
+
+
+---
+
+### The missing report, short words and the interrupted replication run · L29279–29399
+
+### Supplement · Debris recovered on a second reading
+
+**Source.** The conversation “Cascade mathematical investigation commission”; second recovery pass, 26 December 2026, after the contribution above was published. Corpus `cf2728b3548a132bab70da8b049ad354642680a2`. New Lean named here is disposable and was not checked against later revisions.
+
+A separate Claude investigator (Sonnet) trawled the cached outputs. Two of its recommendations are carried out in this same publication: the matcher report is now in the Tools notebook, and the short-word theorem’s Lean is in the Hypothesis notebook.
+
+**Correct the held-out section below by the Tools supplement.** Its match counts come from a run whose third pass had been killed. With that pass completed, 89 facts have a library proof and not 34, 2,143 have a match record, and new reuse is still nil.
+
+**Will’s instruction for this collection,** given later in the same conversation: append and never amend; keep every byte already present; prefer preservation to tidiness; keep refutations and the strongest surviving form of each failed relationship; and do not take a namespace or directory as evidence of mathematical parentage.
+
+**Still elsewhere.** The replication study’s full text remains in its own conversation, “Logical replication elimination in Cascade”. CL4 above is a digest.
+
+##### Recovery from cached outputs and unembedded files: how to read this
+"Absent" below means a grep of the three notebook copies for distinctive strings or sampled lines found nothing. A paraphrase under other words could escape that test. Nothing here was re-run except the one Lean file marked as verified in this investigation.
+
+##### Missing from the notebooks: the first composition-discovery report
+**Status: finite observation (one run per arm, one reader for worth); its Lean files are missing evidence.**
+`/home/claude/inv/prior.txt` (58 KB) holds "Can the discovery of mathematical composition be made mechanical?", dated 25 December 2026, pinned corpus `2867dcac` (last revision before B075). The report is lines 453–585; the tool calls around it include the image-detector source. Its headline numbers (178,192; 36.5%/46.7%; rank 129) grep zero in all three notebooks. Tools T1–T12 condense the *later* assessment, which says it replaces this recommendation. **Recommend appending `prior.txt` verbatim.** Who: five investigators (A, B, D, E on Sonnet, C on Opus) under a Claude lead.
+
+- **Matcher.** Conclusion-to-premise composition gave 178,192 type-correct composites (363 s; whole run 1,072 s, 4.6 GB); 84% of 179,458 records only filled a data argument. Recall on 565 existing cross-development feeds: Lean 36.5%, static 46.7%; top-20 31.5% / 37.7%. Existing proofs use 0.24% of proof-premise composites; random cross-development pairs compose 1.8% of the time anyway. Iteration: 12–14 new composites per composite, no saturation by round 3.
+- **Best 200, read by C:** 116 trivial, 68 modest, 12 vacuous or mis-stated, 4 possibly worth stating, 2 defended.
+- **Out of sample on B075/B074:** 138 new theorems; 114 use a newly introduced definition or structure. Of 45 lemma feeds, 4 join old results across developments (frozen index ranks 1, 12, 12, 12; all use `Org.acyclic_of_wellFormed`). Of 37 feeds involving a new result, 18 found once it existed, 16 in the top five. So it can find reuse, not propose the theorem.
+- **B075 proof compression:** a 619-line `VisitedRecords` construction became a 66-line `UnrecordedBearers` corollary, resting on 1,099 shared lines. Reuse, not a net saving from one case.
+- **Blind arms:** ordinary tools (about 45 calls) independently proved B075's forgetting-word criterion; the matcher arm (17 calls) showed no single test run identifies a repair-and-install configuration, and said the matcher played no part. Linking `Config` to the test `Model` needs a new structure.
+- **Traps that generalize:** rank 99 looked like a one-step test for all futures, but its leftover premise holds only with no operations; ranks 163, 168, 200 have contradictory hypotheses (e.g. `Finite ℕ`); `C.two_readings` has three indispensable, jointly contradictory hypotheses; `A.viaBoth` chains two developments for a statement with a direct proof needing neither. Requiring "both sides needed" therefore passes padded and contradictory composites. Best single filter: does Q hold without P? Four cheap tests caught only 15 of 108 trivial/vacuous composites.
+- **Rank 129 (proposed theorem, Lean file lost):** if present readings determine next readings, what an adaptive inquiry settles at stage n is settled by reading everything now; C supplied the premise for deterministic dynamics (`predict`). Novelty unchecked.
+- **Skew:** one predicate, `Form.Pres.Completes`, produced 60% of static matches (E's note, in the cached chat copy).
+- **What matching cannot do:** invent the concept (`Organizational`, then `exists_org_agree`); build the structure carrying one theory's theorems to another's objects; choose the instantiation (gluing at a hull rather than the set).
+- **Uncharacterised-image origin:** 158 structure-to-structure maps, 62 used in five or more statements with no image theorem; `Cascade.Org.atoms` third (64 statements), near `CellGen.Spec.org` 101, `Input.toA` 94, `Table.toInterp` 60, `Pres.top` 53. Designed after seeing B075 (hindsight), and the criterion was tightened once. The notebooks have the later top-12 pilot; this first ranking's table (`gap2.out`) is lost.
+
+##### Repeated proof steps: a local-`have` census whose output is nowhere else
+**Status: finite observation; the generating script is lost.** Cached file `…/tool-results/bq3iuqtff.txt` (45 KB). It matched 815 of 820 source `have`s to elaborated terms and grouped local steps: 79 groups with the same statement, 82 up to corpus constants, 64 same shape (step kinds counted: `have` 811, `obtain` 620, `rintro` 433, `rcases` 192, `induction` 159). Module population not recorded. Many `obtain`/theorem pairs are merely citations of that theorem, so they are not duplicates. These have no named theorem among their members and I spot-checked their source lines:
+
+| Sites (CascadeMemory, cf2728b) | Repeated step |
+|---|---|
+| `Reorganization/Refinement/Directional:200`, `AtomCorrespondence:58` | under `KeepsChildrenSet`, a child maps to a child (same proof skeleton) |
+| `Inquiry/Issues/ResidualPairs:32`, `RestrictionFutures/RestrictionFutures:247` | an obstruction of `partIssue q` is `{x,y}` with `q x ≠ q y` |
+| `Inquiry/DisturbingTests/PointwiseCourses:38,108`, `PresentQuestions:375,426` | unpack `M.Pointwise D` to one separating test per start |
+| `Withdrawal/Ledgers/EntryLedgers:284-285, 334-335` | the two probe-membership `have`s in `fut_question_iff` and `fut_withdraw_question_iff` |
+| `Organization/Supplier/ModesNotFromAtoms:28,53` | membership in the flat organization's root |
+| `Organization/Supplier/Realization:537,606` | child relation of the blob organization |
+| `Dynamics/Bisimulation/CoarsestStableRefinement:170,194,229` | the two-sided step-matching fact for `split` |
+
+##### A recurring contrapositive with no name
+**Status: finite observation.** A cached grep (`bc4ylot1k.txt`) shows `FinHigraph.partitioned_false_of_sub_nil` used in about twenty places, many as `have : H.sub x ≠ [] := fun e => by simp [H.partitioned_false_of_sub_nil e] at hp` (e.g. `Reference/Placement/BearerBlobsWellFormed:178,200`, `Correspondence/Harel/LegalConfigurations:281`, `Reorganization/Refinement/MergedComponents:46`). No `sub_ne_nil…` theorem exists in the current tree (grep). A small missing lemma, not a discovery.
+
+##### Two private short-word lemmas in different developments are one argument
+**Status: Lean verified in this investigation (generic lemma and the merging case); the second case is a paper deduction.** `exists_short_pairDone` (`Inquiry/DisturbingTests/PresentQuestions.lean:307`, private) and `ResetWords.exists_short_merging` (`State/Observation/ForgettingWords.lean:46`, private) each rerun "take a shortest word; the visited pairs are distinct". `ForgettingWords` imports `PresentQuestions`, but cannot call a private lemma. The notebooks list their internal steps only as raw instrument rows; I found no sentence joining them.
+
+```lean
+theorem exists_short_word {S A} [Finite S] (act : S → A → S) (s : S) (P : S → Prop)
+    (h : ∃ w : List A, P (w.foldl act s)) :
+    ∃ w : List A, w.length < Nat.card S ∧ P (w.foldl act s)
+```
+Applied to `S × S` with the diagonal as target it gives merging with length `< |S|²` (the corpus states `≤`). Elaborated with `lr`; axioms `propext`, `Classical.choice`, `Quot.sound`; scratch at `/tmp/debris/Short.lean`. For `PairDone`, take states `Option (F × F)` with `none` an absorbing "readings have differed" state; `< |F|² + 1` is exactly the corpus bound `≤ F.encard²`. That encoding is not checked. Whether Mathlib already states the generic lemma was not searched.
+
+##### Definitions of "same future": a locator
+**Status: finite observation (name and body grep of the current tree; not exhaustive).**
+- `Withdrawal/Ledgers/EntryLedgers.lean:36` `Fut` (all words over Ω); `…/EntryLedgerDepth.lean:68` `FutUpTo` (bounded length).
+- `Organization/Occupancy/OperationClasses.lean:43` `Fut`, defined *through* `EntryLedger.Fut`.
+- `Dynamics/FutureEquivalence/Recurrence.lean:37` `FutEq` (autonomous iterates), bridged to `Fut` at `BoundedTests.lean:36`.
+- `Dynamics/Courses/Excursions.lean:205` `FutC` (relational transition system).
+- `Correspondence/Presentations/Transfer.lean:37` `FutR` (translated words and questions).
+- `Withdrawal/Core.lean:120` `SameFuture` (all restrictions `E` of a stock).
+- `Observation/Retention/PartialOperations.lean:34` `AgreeWhereDefined` (partial operations; agreement only where both run).
+- `Inquiry/DisturbingTests/AbsorbingTests.lean:32` `Alike`; `PresentQuestions.lean:280` `PairDone` (private; conditional on equal readings).
+The mathematical differences that matter: total vs partial vs relational action, and whether the word set depends on what was read. A theory meant to cover them has `AgreeWhereDefined` and `FutC` as the awkward cases (speculation).
+
+##### Held-out instrument run (M2): data not embedded
+**Status: finite observation; unread by any reader I can identify beyond the assessment's summary.** `/home/claude/inv/M2` (28 MB) is the M instrument on 250 modules: 8,351 constants, 5,160 raw facts, 8,086 named statements, 3,018 ranked facts in `facts.jsonl` (2,645 `have`, 326 `obtain`, 46 beta, 1 `let`; 232 in the 18 held-out modules). Mining 87 s; a matching shard about 258 s at 5.4 GB.
+- 297 of 3,018 steps (about 10%) close by automation alone, 254 by `intros; simp_all`.
+- 34 have a "library proof"; the ones I looked at are mostly spurious (`Erased.nonempty_iff`, `Exists.intro`). Do not count them as reuse misses.
+- 185 share a statement elsewhere. I grouped 77 non-trivial repeats, 33 across namespaces; the ones I opened were largely **citations** of a named theorem (`mentionSome_graph`; `Supply.missing_not_union`, already documented in the docstring of `MissingA3.missing_not_union_as_pooled`; `wfC_work_le`). "Same statement elsewhere" needs a citation filter before it means duplication.
+- 37 facts match an instance of another fact. Unread leads: `JoinDependency.extends_to_join:172` and `realized_of_univ:258` against `FiniteLocalSets.exists_agree`; `Histories.Edits.Correct.fam_h_reference:559`, `fam_h_rederive:569` against `fam_h_keep`; `Balance.Meter.coarse_leave:42` against `field_subset_Icc_of_rate_lt_one`.
+- Top of the ranking, unread: `fixed_of_linked`, `agreeWhereDefined_union_of_commute`, `one_stage_tfae`, `standing_of_edit` (held out), `StarCharging.exists_iff_hall`, `iInter_fields_const_of_one_notMem_closure`, `circuit_iff_induced_cycle`, `exists_minimal_atom_le_iff`.
+
+**Regeneration:** yes, given a compiled corpus. `gen.py`, `mk.py`, `groups.py`, `src.py` are identical to the embedded `M/tool` copies and `rank.py` differs in two lines. The one thing not derivable from the notebooks is the module choice, `M2/mods.txt` (12 KB): preserve it. `match*.jsonl` cover only the restricted matching pass (`go.log` ends "Terminated").
+
+##### Consolidation family counts
+**Status: finite observation.** From a cached `existing` call (index revision `f0d00339`; absent from notebooks): 56,485 declarations (34,808 written) in 2,595 units, 410 families. Not yet consolidated: `definitional_copy` 108 (46 in foundation), `equivalence_proof` 56 (47), `special_case` 31 (9), `same_after_unfolding` 15 (5), `relabelled_type` 12 (6), `duplicate_statement_reordered` 9 (6), `definitional_copy_loose` 5, and 1–2 each of three further classes. The index's own limit: every lead class is "something to read, never a finding". The call listed no family members; re-run `existing` or read `CascadeMemory/consolidation/index/families.*.json`.
+
+##### Other unembedded files under /home/claude/inv
+| Files | What they are | Regenerable? |
+|---|---|---|
+| `M/tool/match0-2.jsonl` | per-step retrieval: nearest theorems, automation, library hits | yes, `run_all.sh` |
+| `M/tool/named.jsonl`, `raw.jsonl`, `FactMiner.{c,olean,ilean}`, `.so` | extraction outputs and builds | yes (`raw.jsonl` is partly embedded) |
+| `I6/mtool/{named,raw}.jsonl` | instrument run on the I6 occupancy and state files (109 named, 261 raw) | yes |
+| `I6/ovl*`, `C2/lib`, `I4/lib`, `V/lib`, `out/` | compiled `.olean` overlays and corpus subset (114 MB) | yes, `build.py` and `lr` |
+| `V/*.lean` | lead's rebuild copies; diff empty against the I4/C2 originals | nothing lost |
+| `prov.log` | runtime provisioning: foundation 1.0.1, manifest `385de380…`, Mathlib `fc4f59e5…`, Lean 4.36.0; N proofs not kernel re-checked | environment record |
+| `build.log`, `build2.log`, `go.sh`, `next.sh`, `sample.pat`, `lp.txt`, `lr` | build drivers, held-out module regex, search path | `sample.pat` is the one worth keeping |
+| `tmp/enum` | binary of the embedded `enum.c` | yes |
+
+No obstruction turned up in cached failed Lean output: the one striking case (`decide` refuting a triangle incidence at `I2.lean:80`) was an intermediate encoding, and the final `I2.lean` is embedded.
+
+##### Source inventory: large cached files
+`T` = `/root/.claude/projects/-home-claude/9210068c-…/tool-results/`.
+
+| File | Content |
+|---|---|
+| T `b09xnpzpe`, `bp2173svq` | the commission; commission plus `prior.txt` |
+| T `bq3iuqtff` | repeated-step census (above) |
+| T `bc4ylot1k`, `bwx86axjx`, `b8cbk48wc` | reuse greps: nine lemma patterns; commutation/iterate/Mathlib; `Fut`/`runOps`/`spec` |
+| T `bwkox56vu` | `ReadingVerdicts` hemispaces source plus index hits |
+| T `b1y8mviuh`, `b5yrda9t9`, `bzullz61d` | entry-ledger source; restrictions/additions; I4 scratch |
+| T `b2b6fb66b`, `bt656b18w`, `byc623gqq`, `bhgkt33s4`, `bui3qqs39` | `LosingLinks`, `Supplier/Readings`, unknown-organization readings, `Realization`, `Supplier`/`Resolution` sources |
+| T `b2vjvgkad`, `boqyur7vt`, `bb1r6k04j`, `bo6oo76yf` | `Inquiry.Resolution`; `CommonHistory` and mention-some; `SamePresent`; operation monoids |
+| T `bhl5j2tbw`, `bmkbtynzw`, `b97q9vsj0`, `bc66s10bf` | records retention; retention/designation listing; response profiles and replaceability; capacitated covers and path readings |
+| T `b6g6tdvu4`, `bfizf0l3i`, `bt9jf74zu`, `bbjb63pzn` | I1, I2, I3, I5 reports or scratch (embedded) |
+| T `bsnm22pux`, `bsyqw7b1f`, `b8qlg57wq` | arm findings A1/A2/A4; C2 critique files; `LosingLinks` with imports |
+| `/tmp/claude-tool-results/…/…existing…` (125 KB) | consolidation index metadata |
+| same, `toolu_01VD2…json` | Lab elaboration of a scratch probe over 40 modules (347 s; probe failed on a bad identifier, the modules passed) |
+| same, `toolu_01VRH…`, `read_conversation-uvbk…` | earlier chat: the first and the successor composition investigations |
+| `tasks/*.output` (25) | short Lean diagnostics, axiom lists, timeouts |
+
+##### Evidently existed, not recoverable from this machine
+- `/home/claude/w/` of the first investigation: matcher engine and report, top-200 and reading scores, both blind arms' `Results.lean` (the run listed 27 and 17 theorems), challenge and adversarial Lean, checklist, `gap2.out`, static-matching benchmark.
+- `Composition_Discovery_Assessment.md` and `…Evidence.tar.gz`, and the later `Mathematical_Composition_Evidence.tar.gz`: all were sent to Will as chat attachments, so **Will may still be able to download them** from that chat (not checked).
+- The Lab-only drivers `RunT.lean`, `RunU.lean` (already noted in the Tools archive).
+- This investigation's investigator transcripts, their Lab search results, and the script behind the repeated-step census.
+
+### What a later publication changed · L30045–30051
+
+### Closing note · Omission pass of the seventeen-investigator commission
+
+**Source.** Conversation “Cascade mathematical investigation commission”, 26 December 2026.
+
+- **Now out of date above.** CL4, CL6 and the supplement say the replication assessment is not in these notebooks. Its own thread published it while this was being written. Use that text, not the digest in CL4.
+- **Coverage check.** Every report, finding, critique, script and hand-written Lean file of the investigation was compared with the notebooks line by line. The lines still missing are headings whose level was changed, machine-generated import lists, and the tool calls surrounding the matcher report.
+- **Unsettled in this pass.** None of the new theorems was searched for in the Laboratory, and none was checked against the corpus after `cf2728b3`. Main has since gained `Dynamics/Breaking/Histories`, which is the first place to look for overlap with the damage results.
+
+## Experimental sources and reproducibility notes
+
+Historical fragments below preserve the mechanics of preparation, discovery, compilation and criticism. Fenced commands refer to the original machines. Do not run the transcript as a script. Read engine changes against the named base and replay only in a disposable environment with fresh paths.
+
+### What the archive names and pins mean · L1–21
+
+### Cascade genealogy · Leftovers and source index
+
+25 December 2026 · Three supplied archives and the accompanying chat
+
+#### What remains outside the two arguments
+
+**Operational history.** The composition investigation reported using six of twelve Lab workspaces after B075, a read-only /lab/corpus mount and a compiled fact base. Seven investigators began in parallel, followed by fresh readers and a critic. The blinded key was reportedly sealed. The session expected recycling after six idle hours. The later assessment mentions cascade-research-6 and one test file it could not retire. These are historical remarks. They establish no present workspace status.
+
+**Cost and replication.** The later study reports 17 investigators and about five million tokens. Mining 250 modules took 87 seconds. Matching on 138 took about 18 minutes on two cores. These measure different jobs. Critic time was a small share. Sonnet and Opus were involved in the earlier chain, with one investigator per step. The reports describe standard axioms and no sorry in the main checked results. Those assurances do not cover every scratch source or intentionally broken experiment. This compilation checked files and routing only.
+
+**Versions.** The supplied composition file is named Mathematical_Composition_Evidence.tar(1).gz. The message warns of two incomplete earlier copies. Only one composition tarball was supplied here. Its README includes the expected strands, but no checksum identifying the last export was supplied. M/critic/RunT.lean and RunU.lean were workspace-only according to that README. The M condensed periodicity script is explicitly superseded. The C genealogy investigator reported by message. The pasted assessment supplies its substance. The earlier logical replication assessment, the original matcher report and the historical workspaces are not additional attachments here.
+
+**Revisions.** Keep the ChatGPT comparison at 2867dcac, edition f0d00339, source cf2728b3, later main 1aa5d964 and the P recheck at 99514c49 separate. The author read selected changes on the later main without rebuilding. In P the recheck concerns Strings and Family. No freshness claim about today's server follows. No repository changes, live checks, commissions or deployments were requested for this filing.
+
+**What stays in the originals.** Raw output streams, transcripts of compiler diagnostics, generated import lists, runners, repeated work files, alternate assembly fragments and large machine tables are indexed below. The alternate sources and logs follow the inventory as a separate appendix. The tools notebook includes a compact reading of the mined facts and candidate pairs. Exact machine fields remain in the supplied archives. Historical shell paths depend on their authors' workspaces. Source extracts are for inspection. They are not an installer.
+
+#### How to find every member
+
+C = Cascade genealogy evidence.zip under Cascade genealogy evidence/. M = Mathematical_Composition_Evidence.tar(1).gz under evidence/. P = Periodicity tool.zip at its root. The index counts regular files. Each row gives the original byte count, a short SHA-256 fingerprint and where to read it. H and T refer to the hypothesis and tools supplements. A repeated source points to its first occurrence. “Original” means the full bytes remain in that archive. Search by the path in backticks. Earlier notebook material is preserved byte for byte.
+
+### Compilation prerequisites and handoffs · L459–471
+
+##### Reports and working notes
+
+###### `C/READ_ME_FIRST.md`
+
+###### Evidence archive
+
+Lean files import the research corpus at `cf2728b3`; `lr` is the runner used here (paths inside it are this session's).
+I1–I6: the six investigations. G: genealogy. C1, C2: critics. E: machinery audit. M: proof-interior instrument (`tool/`) and its ranked facts. R: second reader. A1–A4: discovery arms (ordinary; genealogy; genealogy and leads; told to seek latent mathematics). J: blind judge (X=A1, W=A2, Z=A3, Y=A4). L: the two section 4.4 compositions. enumeration: independent check of the 65,814 tables.
+C2/Compose.lean needs I4Main and I5Peak compiled first; I4/Response.lean needs CorpusCopy, Entail and I4Main. The genealogy investigator returned its report as a message; its substance is in section B of the assessment.
+
+
+##### Results and handoff material
+
+### How six compact tables were restored · L13873–13881
+
+### Second reading · Completeness check and full machine records
+
+I reopened the three uploaded archives and checked each regular member against its extracted bytes and the path, byte count and fingerprint in the first index. I compared the three saved notebooks with the copies used in that first pass. All three matched. Across the 421 files, 380 bodies occurred literally after trimming outer whitespace, 24 matched after nesting Markdown headings, nine matched after formatting JSON, two were empty and six had been condensed. These are text coverage measures. They do not certify the meaning of a proof or the completeness of an upstream export.
+
+The six missing full representations follow. They restore the field names, module identities, ranking contributions, shape and proof signatures, matching candidates, source locations, tactic outcomes, blind labels and dependency flags. Some earlier compact views numbered entries by file order. Use the original identifiers below for joins. Each fenced block starts with the first source row. The byte length and full SHA-256 digest refer to the archive member before Markdown wrapping. The P array is one long line as supplied.
+
+The new finite experiment is in the tools notebook. Neither that calculation nor the new arguments in the hypothesis supplement are historical claims by the investigators. No unprovided earlier exports, current server state or missing workspace drivers were reconstructed.
+
+### Reconstruct a historical sample before measuring discovery
+
+The C, M and P member lists at L23–457 have 282, 122 and 17 entries. Of these 114 point to Hypothesis, 203 to Tools, 63 to L, 39 name an identical member and two are empty (C/A2/t3.out and C/M/tool/build2.log). Treat identical bodies as one mathematical witness with several uses. Preserve branch-specific imports and downstream clients separately. Rebuild the sample from the cited module list before interpreting a missing declaration. The later W5 and LRL13 inventories below describe different collections, with overlap. Their counts must not be added to estimate independent discoveries.
+
+### `C/A2/t4.out` · L475–475
+
+~~~~~~~~text
+done
+~~~~~~~~
+
+### `C/C2/c.log` · L481–504
+
+~~~~~~~~text
+Compose.lean:194:12: warning: `if_pos` has been deprecated: Use `ite_eq_left` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵p̵o̵s̵i̲t̲e̲_̲e̲q̲_̲l̲e̲f̲t̲
+'C2.fut_spare_iff_rfutRep' depends on axioms: [propext, Classical.choice, Quot.sound]
+'C2.fut_of_isolating' depends on axioms: [propext, Quot.sound]
+'C2.fut_of_nested' depends on axioms: [propext, Classical.choice, Quot.sound]
+'C2.present_of_nested' depends on axioms: [propext, Classical.choice, Quot.sound]
+'C2.present_fails' depends on axioms: [propext, Classical.choice, Quot.sound]
+'C2.fut_along_iff'' depends on axioms: [propext, Classical.choice, Quot.sound]
+'C2.fut_losing_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'C2.fut_history_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'C2.history_record' depends on axioms: [propext, Classical.choice, Quot.sound]
+'C2.futures_iff'' depends on axioms: [propext, Classical.choice, Quot.sound]
+'C2.Apart.present_fails_org' depends on axioms: [propext, Classical.choice, Quot.sound]
+'C2.fut_any_labels_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'C2.infinite_joint_too_fine' depends on axioms: [propext, Classical.choice, Quot.sound]
+Cascade.Organization.Occupancy.LosingLinks.lasting_fixed_iff: Fut false, lasting true
+Cascade.Organization.Occupancy.LosingLinks.finite_runs: Fut false, lasting false
+Cascade.Organization.Occupancy.LosingLinks.exists_greatest_of_comparable: Fut false, lasting false
+Cascade.Organization.Occupancy.LosingLinks.original_fixed_iff: Fut false, lasting false
+Cascade.Organization.Occupancy.LosingLinks.lasting_of_all: Fut false, lasting true
+Cascade.Organization.Occupancy.LosingLinks.imposes_of_lasting: Fut false, lasting true
+exit 0
+~~~~~~~~
+
+### `C/C2/e.log` · L510–517
+
+~~~~~~~~text
+'C2.Entail.efut_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'C2.Entail.eliminable_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'C2.Entail.one_eliminable_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'C2.Entail.entail_eq_name_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'C2.Entail.full_record_adequate' depends on axioms: [propext, Classical.choice, Quot.sound]
+'C2.Entail.full_record_too_fine' depends on axioms: [propext, Classical.choice, Quot.sound]
+'C2.Entail.withdrawal_needs_conditional' depends on axioms: [propext, Classical.choice, Quot.sound]
+exit 0
+~~~~~~~~
+
+### `C/C2/i4.log` · L523–546
+
+~~~~~~~~text
+'I4.fut_along_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'I4.labRec_empty_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'I4.labRec_canonical' depends on axioms: [propext, Classical.choice, Quot.sound]
+'I4.fut_sources_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'I4.admits_canonical' depends on axioms: [propext, Classical.choice, Quot.sound]
+'I4.fut_contents_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'I4.fut_both_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'I4.family_suffices_sources_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'I4.fut_single_sources_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'I4.merge_same_source' depends on axioms: [propext, Classical.choice, Quot.sound]
+'I4.sources_contents_not_joint' depends on axioms: [propext, Classical.choice, Quot.sound]
+'I4.strict_cond_fut_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'I4.no_function_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'I4.withdraw_presupposed_last' depends on axioms: [propext, Classical.choice, Quot.sound]
+'I4.fut_all_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'I4.fut_noRetract_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'I4.eliminable_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'I4.accept_eq_restrict_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'I4.consequent_inside' depends on axioms: [propext, Classical.choice, Quot.sound]
+'I4.who_made_the_conditional' depends on axioms: [propext, Classical.choice, Quot.sound]
+'I4.material_vs_conditional' depends on axioms: [propext, Classical.choice, Quot.sound]
+'I4.report_vs_accept' depends on axioms: [propext, Classical.choice, Quot.sound]
+'I4.fut_reread_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+exit 0
+~~~~~~~~
+
+### `C/C2/i5.log` · L552–593
+
+~~~~~~~~text
+I5Peak.lean:292:13: warning: Variable name `i` is not explicitly referenced.
+
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _i
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+I5Peak.lean:292:15: warning: Variable name `j` is not explicitly referenced.
+
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _j
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+I5Peak.lean:292:19: warning: Variable name `a` is not explicitly referenced.
+
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _a
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+'I5.iInter_eq_of_isLeast' depends on axioms: [propext, Classical.choice, Quot.sound]
+'I5.same_in_every_family_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'I5.summarised_by_one_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'I5.iInter_eq_of_preserves_inf' depends on axioms: [propext, Classical.choice, Quot.sound]
+'I5.meet_not_enough' depends on axioms: [propext, Classical.choice, Quot.sound]
+'I5.survives_tfae' depends on axioms: [propext, Classical.choice, Quot.sound]
+'I5.distinction_needs_all' depends on axioms: [propext, Classical.choice, Quot.sound]
+'I5.final_eq_iff_peak' depends on axioms: [propext, Classical.choice, Quot.sound]
+'I5.read_iff_forall' depends on axioms: [propext, Classical.choice, Quot.sound]
+'I5.futures_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'I5.indistinguishable_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'I5.Example.records' depends on axioms: [propext, Classical.choice, Quot.sound]
+'I5.Example.leaves_stored_top' depends on axioms: [propext, Classical.choice, Quot.sound]
+'I5.run_rebase' depends on axioms: [propext, Classical.choice, Quot.sound]
+'I5.separates_storedTop' depends on axioms: [propext, Classical.choice, Quot.sound]
+'I5.finite_runs_of_table' depends on axioms: [propext, Classical.choice, Quot.sound]
+'I5.finite_runs'' depends on axioms: [propext, Classical.choice, Quot.sound]
+'I5.exists_greatest_of_comparable'' depends on axioms: [propext, Classical.choice, Quot.sound]
+'I5.exists_mul_of_never_lost' depends on axioms: [propext, Classical.choice, Quot.sound]
+'I5.low'' depends on axioms: [propext, Classical.choice, Quot.sound]
+'I5.exists_lowest'' depends on axioms: [propext, Classical.choice, Quot.sound]
+'I5.iUnion_eq_of_isGreatest' depends on axioms: [propext, Classical.choice, Quot.sound]
+'I5.threshold_same_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+exit 0
+~~~~~~~~
+
+### `C/C2/lrc` · L599–604
+
+~~~~~~~~text
+#!/bin/bash
+# lrc FILE.lean timeout [olean]
+export PATH=/home/claude/ch/runtime-home/toolchains/lean-4.36.0-linux/bin:$PATH
+export LEAN_PATH=/home/claude/inv/C2/lib:/home/claude/inv/out:$(cat /home/claude/inv/lp.txt)
+F=$(realpath "$1"); T=${2:-300}; O=${3:+-o $3}
+while :; do for i in 1 2; do exec 9>/tmp/lr.$i; if flock -n 9; then timeout $T lean $O "$F"; r=$?; [ $r = 124 ] && echo TIMEOUT; echo "exit $r"; exit $r; fi; done; sleep 1; done
+~~~~~~~~
+
+### `C/C2/lrq` · L610–615
+
+~~~~~~~~text
+#!/bin/bash
+# lrq timeout FILE [olean] : same two-slot lock as ../lr, waiting in the kernel queue instead of polling
+export PATH=/home/claude/ch/runtime-home/toolchains/lean-4.36.0-linux/bin:$PATH
+export LEAN_PATH=/home/claude/inv/C2/lib:/home/claude/inv/out:$(cat /home/claude/inv/lp.txt)
+exec 9>/tmp/lr.$((RANDOM%2+1)); flock 9
+timeout $1 lean ${3:+-o $3} "$2"; echo "exit $?"
+~~~~~~~~
+
+### `C/I4/lrx` · L621–625
+
+~~~~~~~~text
+#!/bin/bash
+export PATH=/home/claude/ch/runtime-home/toolchains/lean-4.36.0-linux/bin:$PATH
+export LEAN_PATH=/home/claude/inv/I4/lib:/home/claude/inv/C2/lib:/home/claude/inv/out:$(cat /home/claude/inv/lp.txt)
+F=$(realpath "$1"); T=${2:-300}; O=${3:+-o $3}
+while :; do for i in 1 2; do exec 9>/tmp/lr.$i; if flock -n 9; then timeout $T lean $O "$F"; r=$?; [ $r = 124 ] && echo TIMEOUT; echo "exit $r"; exit $r; fi; done; sleep 1; done
+~~~~~~~~
+
+### `C/I6/I6.out` · L2264–2328
+
+~~~~~~~~text
+'I6.A1.runRI_cond' depends on axioms: [propext, Quot.sound]
+'I6.A1.runRI_occ' depends on axioms: [propext, Quot.sound]
+'Cascade.Organization.Occupancy.Replacement.runRI_cond' depends on axioms: [propext]
+'Cascade.Organization.Occupancy.Replacement.runRI_occ' depends on axioms: [propext]
+'I6.runRI_cond2' depends on axioms: [propext]
+'I6.runRI_occ2' depends on axioms: [propext]
+'I6.runRI_cond_golf' depends on axioms: [propext]
+'I6.runRI_occ_golf' depends on axioms: [propext]
+'I6.evict_role_not_reset' depends on axioms: [propext, Quot.sound]
+'I6.runInstalls_cell' depends on axioms: [propext, Classical.choice, Quot.sound]
+'I6.runInstalls_occ_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'I6.runInstalls_action_eq_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'I6.cell_written_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'I6.full_words_forget' depends on axioms: [propext, Classical.choice, Quot.sound]
+I6.lean:251:7: warning: Unused tactic linter: `try` can be removed.
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+I6.lean:253:0: warning: automatically included section variable(s) unused in theorem `I6.translate_append`:
+  [DecidableEq K]
+consider restructuring your `variable` declarations so that the variables are not in scope or explicitly omit them:
+  omit [DecidableEq K] in theorem ...
+
+Note: This linter can be disabled with `set_option linter.unusedSectionVars false`
+'I6.run_cond_eq'' depends on axioms: [propext]
+'I6.lastWrite_append'' depends on axioms: [propext]
+'I6.lastWrite_eq_of_targetTrace_eq'' depends on axioms: [propext, Quot.sound]
+'I6.trace_not_endpoint' depends on axioms: [propext, Quot.sound]
+'I6.cond_not_reset_under_role' depends on axioms: [propext, Quot.sound]
+I6.lean:304:0: warning: automatically included section variable(s) unused in theorem `I6.lastRep_eq'`:
+  [DecidableEq R]
+consider restructuring your `variable` declarations so that the variables are not in scope or explicitly omit them:
+  omit [DecidableEq R] in theorem ...
+
+Note: This linter can be disabled with `set_option linter.unusedSectionVars false`
+'I6.determined_cond_iff' depends on axioms: [propext, Quot.sound]
+'I6.whole_nontrivial_insufficient' depends on axioms: [propext, Quot.sound]
+'I6.action_eq_needs_two_constituents' depends on axioms: [propext, Quot.sound]
+'Cascade.Answer.Coarse.resolves_outs_univ_iff_rightSat' depends on axioms: [propext, Quot.sound]
+'I6.C1.resolves_outs_univ_iff_rightSat' depends on axioms: [propext, Quot.sound]
+'Cascade.Answer.Coarse.resolves_outs_iff' depends on axioms: [propext, Quot.sound]
+'I6.C1.resolves_outs_iff' depends on axioms: [propext, Quot.sound]
+'Cascade.Observation.PointDetermination.Correspondences.rightSat_iff_resolves_univ' depends on axioms: [propext,
+ Quot.sound]
+'I6.C1.rightSat_iff_resolves_univ'' depends on axioms: [propext, Quot.sound]
+'I6.C2.keySim_iff_resolves' depends on axioms: [propext, Quot.sound]
+'I6.C2.traces_resolved_not_keySim' depends on axioms: [propext, Quot.sound]
+'Cascade.State.Observation.graph_of_resolves' depends on axioms: [propext, Classical.choice, Quot.sound]
+'I6.graph_of_resolves' depends on axioms: [propext, Classical.choice, Quot.sound]
+'I6.graph_of_resolves_mathlib' depends on axioms: [propext, Classical.choice, Quot.sound]
+'I6.C4.exists_factor_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'I6.C4.resolves_iff_factor'' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Cascade.Organization.Occupancy.LosingLinks.I6.finite_runs' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Cascade.Organization.Occupancy.LosingLinks.I6.run_of_intertwine' depends on axioms: [propext]
+'Cascade.Organization.Occupancy.LosingLinks.finite_runs' depends on axioms: [propext, Classical.choice, Quot.sound]
+'I6.C5.asOf_prefix' depends on axioms: [propext, Quot.sound]
+'Cascade.Inquiry.Revision.asOf_prefix' depends on axioms: [propext, Quot.sound]
+'I6.C5.foldl_evictHist_of_later' depends on axioms: [propext]
+'Cascade.Organization.Occupancy.DatedLogs.foldl_evictHist_of_later' depends on axioms: [propext]
+'Cascade.Organization.Occupancy.Replacement.Evicting.runInstalls_occ_iff' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Cascade.Organization.Occupancy.TargetTraces.run_cond_eq' depends on axioms: [propext]
+'Cascade.Organization.Occupancy.TargetTraces.lastWrite_append' depends on axioms: [propext, Quot.sound]
+'Cascade.Organization.Occupancy.TargetTraces.lastWrite_eq_of_targetTrace_eq' depends on axioms: [propext]
+exit 0
+~~~~~~~~
+
+### `C/I6/P5.out` · L2334–2337
+
+~~~~~~~~text
+'I6.runInstalls_action_eq_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'I6.cell_written_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'I6.full_words_forget' depends on axioms: [propext, Classical.choice, Quot.sound]
+exit 0
+~~~~~~~~
+
+### `C/I6/cons0.log` · L2343–2367
+
+~~~~~~~~text
+consumers 20
+OK CascadeMemory.Agreement.CommonQuestion.ComponentFeasibility
+OK CascadeMemory.Agreement.CommonQuestion.ActsAsWords
+OK CascadeMemory.Correspondence.Presentations.Transfer
+OK CascadeMemory.Correspondence.Presentations.StateDependentWords
+OK CascadeMemory.Correspondence.Presentations.UnsuppliedTranslations
+OK CascadeMemory.Histories.Records.Retention
+OK CascadeMemory.Histories.Records.StepDetermination
+OK CascadeMemory.FutureTests.Calculus.Basic
+OK CascadeMemory.FutureTests.Calculus.Saturation
+OK CascadeMemory.FutureTests.Calculus.Interface
+OK CascadeMemory.Inquiry.Revision.Acts
+OK CascadeMemory.Organization.Correspondence.CoParticipation
+OK CascadeMemory.Organization.Correspondence.MapLike
+OK CascadeMemory.Organization.Occupancy.DatedResolution
+OK CascadeMemory.Organization.Occupancy.DatedLogs
+OK CascadeMemory.Organization.Occupancy.DatedWords
+OK CascadeMemory.Organization.Occupancy.EvictingWords
+OK CascadeMemory.Organization.Occupancy.EvictingPresentation
+OK CascadeMemory.Organization.Occupancy.RepairRecords
+OK CascadeMemory.Organization.Occupancy.RestrictedDecoding
+OK CascadeMemory.Organization.Occupancy.RoleInterface
+OK CascadeMemory.Organization.Occupancy.WorldVaryingNames
+OK CascadeMemory.Reference.DatedDesignation.Probes
+DONE ok 23 fail 0 consumers ['Correspondence.Presentations.StateDependentWords', 'Correspondence.Presentations.UnsuppliedTranslations', 'Organization.Correspondence.MapLike', 'Organization.Occupancy.DatedLogs', 'Organization.Occupancy.DatedResolution', 'Organization.Occupancy.DatedWords', 'Organization.Occupancy.EvictingPresentation', 'Organization.Occupancy.EvictingWords', 'Organization.Occupancy.OperationClasses', 'Organization.Occupancy.OperationMonoids', 'Organization.Occupancy.OverwriteComposition', 'Organization.Occupancy.RepairRecords', 'Organization.Occupancy.RestrictedDecoding', 'Organization.Occupancy.RoleInterface', 'Organization.Occupancy.SharedPlaces', 'Organization.Occupancy.WorldVaryingNames', 'Reference.DatedDesignation.Probes', 'State.Observation.AccountAgreement', 'State.Observation.Distinguishability', 'State.Observation.ForgettingWords']
+~~~~~~~~
+
+### `C/I6/consB.log` · L2373–2540
+
+~~~~~~~~text
+FAIL Organization/Occupancy/OperationMonoids
+/home/claude/inv/cde/CascadeMemory/Organization/Occupancy/OperationMonoids.lean:41:80: error: `grind` failed
+case grind.1.1.2.2.1.1.2.2.1.2.1.1.1.1.2.1.2.2.1.1.1.1.1.1.2
+R K V : Type
+inst : DecidableEq R
+inst_1 : DecidableEq K
+p : K → Option V
+q : R → Option K
+w : List (RIOp R K V)
+ih : {k | lastRep k w ≠ none}.Finite ∧ {r | lastIns r w ≠ none}.Finite
+j : K
+v : V
+k : K
+h_1 : k ∈ {k | ¬(List.filterMap (headRep k) (RIOp.rep j v :: w)).getLast? = none}
+h_2 : k ∉ insert j {k | ¬(List.filterMap (headRep k) w).getLast? = none}
+w_1 : RIOp R K V
+left : w_1 ∈ (RIOp.rep j v :: w).reverse
+right : ¬headRep k w_1 = none
+w_2 : RIOp R K V
+left_1 : w_2 ∈ [RIOp.rep j v]
+right_1 : ¬headRep k w_2 = none
+w_3 : List (RIOp R K V)
+left_2 : ∀ (k : K), lastRep k w_3 = p k
+right_2 : ∀ (r : R), lastIns r w_3 = q r
+h_8 : -1 * ↑(List.filterMap (headRep k) (RIOp.rep j v :: w)).length + 1 ≤ 0
+h_9 : (fun k => ¬(List.filterMap (headRep k) w).getLast? = none) = fun k => ¬lastRep k w = none
+h_10 :
+  ¬(fun k => ¬(List.filterMap (headRep k) w).getLast? = none) = fun k =>
+      ¬(List.filterMap (headRep k) (RIOp.rep j v :: w)).getLast? = none
+h_11 : ¬-1 * ↑(List.filterMap (headRep k) w).length + 1 ≤ 0
+w_4 : K
+h_12 :
+  (¬(List.filterMap (headRep w_4) w).getLast? = none) =
+    ((List.filterMap (headRep w_4) (RIOp.rep j v :: w)).getLast? = none)
+w_5 : K
+h_13 : (¬(List.filterMap (headRep w_5) (RIOp.rep j v :: w)).getLast? = none) = (lastRep w_5 w = none)
+h_14 : -1 * ↑(List.filterMap (headRep w_5) (RIOp.rep j v :: w)).length + 1 ≤ 0
+w_6 : RIOp R K V
+left_3 : w_6 ∈ (RIOp.rep j v :: w).reverse
+right_3 : ¬headRep w_5 w_6 = none
+h_17 : -1 * ↑(List.filterMap (headRep w_4) (RIOp.rep j v :: w)).length + 1 ≤ 0
+w_7 : RIOp R K V
+left_4 : w_7 ∈ (RIOp.rep j v :: w).reverse
+right_4 : ¬headRep w_4 w_7 = none
+w_8 : RIOp R K V
+left_5 : w_8 ∈ [RIOp.rep j v]
+right_5 : ¬headRep w_4 w_8 = none
+h_22 : ¬-1 * ↑(List.filterMap (headRep w_4) w).length + 1 ≤ 0
+h_23 : ¬(fun _a => False) = fun k => ¬(List.filterMap (headRep k) (RIOp.rep j v :: w)).getLast? = none
+h_24 : (fun _a => False) = fun k => ¬(List.filterMap (headRep k) w).getLast? = none
+h_25 : ¬(fun _a => False) = fun _x => True
+h_26 : (fun _x => True) = fun r => ¬lastIns r w = none
+h_27 : (fun _x => True) = fun k => ¬(List.filterMap (headRep k) (RIOp.rep j v :: w)).getLast? = none
+h_28 : (fun _a => False) = fun r => ¬lastIns r w = none
+w_9 : K
+h_29 : False = ((List.filterMap (headRep w_9) (RIOp.rep j v :: w)).getLast? = none)
+w_10 : RIOp R K V
+left_6 : w_10 ∈ (RIOp.rep j v :: w).reverse
+right_6 : ¬headRep w_9 w_10 = none
+w_11 : K
+h_32 : True = (lastRep w_11 w = none)
+w_12 : K
+h_33 : True = ((List.filterMap (headRep w_12) w).getLast? = none)
+w_13 : K
+h_35 : -1 * ↑(List.filterMap (headRep w_9) (RIOp.rep j v :: w)).length + 1 ≤ 0
+h_36 : ¬-1 * ↑(List.filterMap (headRep w_12) w).length + 1 ≤ 0
+h_37 : headRep w_5 (RIOp.rep j v) = none
+w_14 : RIOp R K V
+left_7 : w_14 ∈ w.reverse
+OK Organization/Occupancy/TargetTraces
+OK Organization/Occupancy/MixedWords
+OK Organization/Occupancy/EvictingWords
+FAIL Organization/Occupancy/EvictingPresentation
+/home/claude/inv/cde/CascadeMemory/Organization/Occupancy/EvictingPresentation.lean:45:4: error: unsolved goals
+case pos.none
+R K V : Type
+inst✝¹ : DecidableEq R
+inst✝ : DecidableEq K
+occ : ∀ (σ σ' : ECfg R K V), σ.occ = σ'.occ → ∀ (w : List (R × K)), (runInstalls σ w).occ = (runInstalls σ' w).occ
+w : List (RIOp R K V)
+σ : ECfg R K V
+j : K
+v : V
+k : K
+ih :
+  ∀ (σ : ECfg R K V),
+    (runRI σ w).occ = (runInstalls σ (installs w)).occ ∧
+      (runRI σ w).cond = fun k => (List.findSome? (headRep k) w.reverse).getD (σ.cond k)
+hk : k = j
+h :
+  ∀ x ∈ w,
+    (match x with
+      | RIOp.rep k' v => if j = k' then some v else none
+      | RIOp.ins r k => none) =
+      none
+⊢ v = (v :: List.filterMap (headRep j) w).getLast?.getD (σ.cond j)
+
+case pos.some
+R K V : Type
+inst✝¹ : DecidableEq R
+inst✝ : DecidableEq K
+occ : ∀ (σ σ' : ECfg R K V), σ.occ = σ'.occ → ∀ (w : List (R × K)), (runInstalls σ w).occ = (runInstalls σ' w).occ
+w : List (RIOp R K V)
+σ : ECfg R K V
+j : K
+v : V
+k : K
+val✝ : V
+ih :
+  ∀ (σ : ECfg R K V),
+    (runRI σ w).occ = (runInstalls σ (installs w)).occ ∧
+      (runRI σ w).cond = fun k => (List.findSome? (headRep k) w.reverse).getD (σ.cond k)
+hk : k = j
+h : List.findSome? (headRep j) w.reverse = some val✝
+⊢ val✝ = (v :: List.filterMap (headRep j) w).getLast?.getD (σ.cond j)
+
+case neg.none
+R K V : Type
+inst✝¹ : DecidableEq R
+inst✝ : DecidableEq K
+occ : ∀ (σ σ' : ECfg R K V), σ.occ = σ'.occ → ∀ (w : List (R × K)), (runInstalls σ w).occ = (runInstalls σ' w).occ
+w : List (RIOp R K V)
+σ : ECfg R K V
+j : K
+v : V
+k : K
+ih :
+  ∀ (σ : ECfg R K V),
+    (runRI σ w).occ = (runInstalls σ (installs w)).occ ∧
+      (runRI σ w).cond = fun k => (List.findSome? (headRep k) w.reverse).getD (σ.cond k)
+hk : ¬k = j
+h :
+  ∀ x ∈ w,
+    (match x with
+      | RIOp.rep k' v => if k = k' then some v else none
+      | RIOp.ins r k => none) =
+      none
+⊢ σ.cond k = (List.findSome? (headRep k) w.reverse).getD (σ.cond k)
+/home/claude/inv/cde/CascadeMemory/Organization/Occupancy/EvictingPresentation.lean:71:30: error: unsolved goals
+R K V : Type
+inst✝ : DecidableEq K
+u' w : List (RIOp R K V)
+h : ∀ (k : K), lastRep k w = lastRep k []
+h' : installs w = installs u'
+r : R
+k : K
+⊢ ∀ (k : K),
+    ∀ x ∈ w,
+      (match x with
+        | RIOp.rep k' v => if k = k' then some v else none
+        | RIOp.ins r k => none) =
+        none
+/home/claude/inv/cde/CascadeMemory/Organization/Occupancy/EvictingPresentation.lean:75:28: error: unsolved goals
+R K V : Type
+inst✝ : DecidableEq K
+u' u w : List (RIOp R K V)
+h : ∀ (k : K), lastRep k w = lastRep k u
+h' : installs w = installs u'
+k : K
+v : V
+⊢ ∀ (k_1 : K),
+    (List.findSome? (headRep k_1) w.reverse).or (headRep k_1 (RIOp.rep k v)) =
+      (List.findSome? (headRep k_1) u.reverse).or (headRep k_1 (RIOp.rep k v))
+/home/claude/inv/cde/CascadeMemory/Organization/Occupancy/EvictingPresentation.lean:76:16: error: unsolveOK Organization/Occupancy/DatedResolution
+OK Organization/Occupancy/DatedLogs
+OK Organization/Occupancy/DatedWords
+OK Correspondence/Presentations/StateDependentWords
+DONE
+~~~~~~~~
+
+### `C/I6/consS.log` · L2546–2564
+
+~~~~~~~~text
+consumers 18
+OK CascadeMemory.Correspondence.Presentations.StateDependentWords
+OK CascadeMemory.Correspondence.Presentations.UnsuppliedTranslations
+OK CascadeMemory.Organization.Correspondence.MapLike
+OK CascadeMemory.Organization.Occupancy.DatedResolution
+OK CascadeMemory.Organization.Occupancy.DatedLogs
+OK CascadeMemory.Organization.Occupancy.DatedWords
+OK CascadeMemory.Organization.Occupancy.OperationClasses
+OK CascadeMemory.Organization.Occupancy.OperationMonoids
+OK CascadeMemory.Organization.Occupancy.OverwriteComposition
+OK CascadeMemory.Organization.Occupancy.RepairRecords
+OK CascadeMemory.Organization.Occupancy.RestrictedDecoding
+OK CascadeMemory.Organization.Occupancy.RoleInterface
+OK CascadeMemory.Organization.Occupancy.WorldVaryingNames
+OK CascadeMemory.Reference.DatedDesignation.Probes
+OK CascadeMemory.State.Observation.Distinguishability
+OK CascadeMemory.State.Observation.AccountAgreement
+OK CascadeMemory.State.Observation.ForgettingWords
+DONE ok 17 fail 0 consumers ['Correspondence.Presentations.StateDependentWords', 'Correspondence.Presentations.UnsuppliedTranslations', 'Organization.Correspondence.MapLike', 'Organization.Occupancy.DatedLogs', 'Organization.Occupancy.DatedResolution', 'Organization.Occupancy.DatedWords', 'Organization.Occupancy.EvictingWords', 'Organization.Occupancy.OperationClasses', 'Organization.Occupancy.OperationMonoids', 'Organization.Occupancy.OverwriteComposition', 'Organization.Occupancy.RepairRecords', 'Organization.Occupancy.RestrictedDecoding', 'Organization.Occupancy.RoleInterface', 'Organization.Occupancy.WorldVaryingNames', 'Reference.DatedDesignation.Probes', 'State.Observation.AccountAgreement', 'State.Observation.Distinguishability', 'State.Observation.ForgettingWords']
+~~~~~~~~
+
+### `C/I6/lrA` · L2570–2574
+
+~~~~~~~~text
+#!/bin/bash
+# lrA OVLDIR SRCFILE OUTMODPATH(without ext)  — compile into an overlay, using the same 2-slot lock as lr
+export PATH=/home/claude/ch/runtime-home/toolchains/lean-4.36.0-linux/bin:$PATH
+export LEAN_PATH=$1:$(cat /home/claude/inv/lp.txt)
+while :; do for i in 1 2; do exec 9>/tmp/lr.$i; if flock -n 9; then rm -f $3.olean $3.ilean; R=$(dirname $2); case $2 in /home/claude/inv/cde/*) R=/home/claude/inv/cde;; esac; timeout 600 lean -R $R -o $3.olean $2; r=$?; exit $r; fi; done; sleep 1; done
+~~~~~~~~
+
+### `C/M/verify/V1.out` · L3443–3456
+
+~~~~~~~~text
+/home/claude/inv/M/verify/V1.lean:34:46: warning: Variable name `x'` is not explicitly referenced.
+
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _x'
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+/home/claude/inv/M/verify/V1.lean:34:64: warning: Variable name `v` is not explicitly referenced.
+
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _v
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+"END-V1"
+exit 0
+~~~~~~~~
+
+### `C/M/verify/V2.out` · L3462–3475
+
+~~~~~~~~text
+/home/claude/inv/M/verify/V2.lean:47:9: warning: Variable name `K` is not explicitly referenced.
+
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _K
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+/home/claude/inv/M/verify/V2.lean:47:70: warning: Variable name `K` is not explicitly referenced.
+
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _K
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+"END-V2"
+exit 0
+~~~~~~~~
+
+### `C/M/verify/V3.out` · L3481–3482
+
+~~~~~~~~text
+"END-V3"
+exit 0
+~~~~~~~~
+
+### `C/M/verify/V6.out` · L3488–3498
+
+~~~~~~~~text
+/home/claude/inv/M/verify/V6.lean:4:8: warning: This simp argument is unused:
+  le_sdiff
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [ha.1]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+@minimals_inj : ∀ {α : Type u_1} [inst : PartialOrder α] [WellFoundedLT α] {U V : Set α},
+  IsUpperSet U → IsUpperSet V → (minimals U = minimals V ↔ U = V)
+"END-V6"
+exit 0
+~~~~~~~~
+
+### `C/M/verify/V8.out` · L3504–3505
+
+~~~~~~~~text
+"END-V8"
+exit 0
+~~~~~~~~
+
+### `C/lr` · L3511–3516
+
+~~~~~~~~text
+#!/bin/bash
+# lr FILE.lean [timeout s]  — elaborate a scratch file against foundation + compiled corpus; at most 2 at once
+export PATH=/home/claude/ch/runtime-home/toolchains/lean-4.36.0-linux/bin:$PATH
+export LEAN_PATH=/home/claude/inv/out:$(cat /home/claude/inv/lp.txt)
+F=$(realpath "$1"); T=${2:-300}
+while :; do for i in 1 2; do exec 9>/tmp/lr.$i; if flock -n 9; then timeout $T lean "$F"; r=$?; [ $r = 124 ] && echo TIMEOUT; exit $r; fi; done; sleep 1; done
+~~~~~~~~
+
+### `C/I4/scratch/fix.py` · L13708–13868
+
+~~~~~~~~python
+import re
+t=open('body.txt').read()
+def r(a,b,n=1):
+    global t
+    assert t.count(a)>=1,a
+    t=t.replace(a,b)
+t=re.sub(r'\brec\b','labRec',t)
+r('Set.mem_setOf_eq','Set.mem_ofPred_eq'); r('Set.mem_diff','Set.mem_sdiff')
+r("""    have := (key B ⟨m, hm⟩ l).symm.trans ((by rw [h]) |>.trans (key B' ⟨m, hm⟩ l))
+    exact ⟨fun h => (this.1 ⟨hmc, h⟩).2, fun h => (this.2 ⟨hmc, h⟩).2⟩""",
+"""    have e := Set.ext_iff.1 (congrFun h ⟨m, hm⟩) l
+    rw [key, key] at e
+    exact ⟨fun h => (e.1 ⟨hmc, h⟩).2, fun h => (e.2 ⟨hmc, h⟩).2⟩""")
+r("""    exact fun hm => ⟨fun h _ => h, fun h' => h' (h hm)⟩""","""    exact fun hm => .inl (h hm)""")
+r("""theorem strict_cond_same (hL : ∀ m ∈ Γ, m ∈ L → m ∈ p) :""","""theorem strict_cond_same :""")
+r("""  ext x; simp only [dorm, out_withdraw, step, Set.mem_ofPred_eq, Set.mem_sdiff]; tauto""",
+"""  ext x; simp only [dorm, out_withdraw]
+  simp only [step, Set.mem_ofPred_eq, Set.mem_sdiff]
+  constructor
+  · rintro ⟨h1, h2, c, ⟨h3, h4⟩, h5⟩; exact ⟨⟨h1, fun h => h2 ⟨h, h4⟩, c, h3, h5⟩, h4⟩
+  · rintro ⟨⟨h1, h2, c, h3, h5⟩, h4⟩; exact ⟨h1, fun h => h2 h.1, c, ⟨h3, h4⟩, h5⟩""")
+r("""/-- **Conditional assertion is not assertion""","""theorem single {s₀ : S} {a₀ : Option P} {c₀ : Set M} {Q : Option P → Set M → Prop} :
+    (∀ s a c, (s, a, c) ∈ ({(s₀, a₀, c₀)} : Set (S × Option P × Set M)) → Q a c) ↔ Q a₀ c₀ :=
+  ⟨fun h => h s₀ a₀ c₀ rfl, by rintro h _ _ _ ⟨⟩; exact h⟩
+
+/-- **Conditional assertion is not assertion""")
+r("""    ext m; simp [cfam, b]
+""","""    ext m; simp only [cfam, b, single (Q := fun a c => (∀ p, a = some p → p ∈ (∅ : Set P)) → m ∈ c), Set.mem_ofPred_eq]
+    simp
+""")
+r("""    ext m; simp [cfam, b']
+""","""    ext m; simp only [cfam, b', single (Q := fun a c => (∀ p, a = some p → p ∈ (∅ : Set P)) → m ∈ c), Set.mem_ofPred_eq]
+    simp
+""")
+r("""  · ext m; simp [cfam, step, b, b']; tauto
+""","""  · ext m; simp only [cfam, step, b, b',
+      single (Q := fun a c => (∀ q, a = some q → q ∈ (insert p ∅ : Set P)) → m ∈ c), Set.mem_ofPred_eq]
+    simp; tauto
+""")
+r("""end Sourced
+""","""/-- Sources one of whose contents excludes `m`. -/
+def against (ext : C → Set M) (B : Set (S × C)) (m : M) : Set S := {s | ∃ c, (s, c) ∈ B ∧ m ∉ ext c}
+
+theorem mem_fam_wd {B : Set (S × C)} {w : List (Σ b, Set (Lb S C b))} {l : List S}
+    (hw : w = l.map fun s => ⟨true, {s}⟩) {m : M} (hm : m ∈ Γ) :
+    m ∈ famS Γ ext (runOps act B w) ↔ ∀ s ∈ against ext B m, s ∈ l := by
+  subst hw
+  simp only [famS, fam, Set.mem_ofPred_eq, mem_run_wd, List.mem_map, hm, true_and, against]
+  constructor
+  · rintro H s ⟨c, hc, hmc⟩
+    by_contra hs
+    refine hmc (H (s, c) ⟨hc, ?_⟩)
+    rintro _ ⟨t, ht, rfl⟩ h
+    have h : s = t := h
+    exact hs (h ▸ ht)
+  · rintro H ⟨s, c⟩ ⟨hc, h⟩
+    by_contra hmc
+    exact h _ ⟨s, H s ⟨c, hc, hmc⟩, rfl⟩ rfl
+
+/-- **One source at a time**: two infinite sets of opposing sources cannot be told apart. -/
+theorem fut_single_sources_iff (B B' : Set (S × C)) :
+    Fut act (famS Γ ext) {o | ∃ s, o = ⟨true, {s}⟩} B B' ↔ ∀ m ∈ Γ,
+      against ext B m = against ext B' m ∨ (against ext B m).Infinite ∧ (against ext B' m).Infinite := by
+  have side : ∀ B B' : Set (S × C), Fut act (famS Γ ext) {o | ∃ s, o = ⟨true, {s}⟩} B B' → ∀ m ∈ Γ,
+      (against ext B m).Finite → against ext B' m ⊆ against ext B m := by
+    intro B B' h m hm hf s hs
+    have := Set.ext_iff.1 (h (hf.toFinset.toList.map fun s => ⟨true, {s}⟩) (by
+      intro o ho; obtain ⟨s, -, rfl⟩ := List.mem_map.1 ho; exact ⟨s, rfl⟩)) m
+    rw [mem_fam_wd rfl hm, mem_fam_wd rfl hm] at this
+    simpa using this.1 (by simp) s hs
+  constructor
+  · intro h m hm
+    have h' : Fut act (famS Γ ext) {o | ∃ s, o = ⟨true, {s}⟩} B' B := fun w hw => (h w hw).symm
+    by_cases h1 : (against ext B m).Finite
+    · have h2 := side B B' h m hm h1
+      exact .inl ((side B' B h' m hm (h1.subset h2)).antisymm h2)
+    · by_cases h2 : (against ext B' m).Finite
+      · exact absurd (h2.subset (side B' B h' m hm h2)) h1
+      · exact .inr ⟨h1, h2⟩
+  · intro h w hw
+    obtain ⟨l, rfl⟩ : ∃ l : List S, w = l.map fun s => (⟨true, {s}⟩ : Σ b, Set (Lb S C b)) := by
+      induction w with
+      | nil => exact ⟨[], rfl⟩
+      | cons o w ih =>
+        obtain ⟨s, rfl⟩ := hw o (by simp)
+        obtain ⟨l, rfl⟩ := ih fun o ho => hw o (by simp [ho])
+        exact ⟨s :: l, rfl⟩
+    ext m
+    by_cases hm : m ∈ Γ
+    · rw [mem_fam_wd rfl hm, mem_fam_wd rfl hm]
+      rcases h m hm with e | ⟨h1, h2⟩
+      · rw [e]
+      · have no : ∀ A : Set S, A.Infinite → ¬ ∀ s ∈ A, s ∈ l := fun A hA H =>
+          hA ((List.finite_toSet l).subset H)
+        exact iff_of_false (no _ h1) (no _ h2)
+    · exact ⟨fun h => absurd h.1 hm, fun h => absurd h.1 hm⟩
+
+/-- One source's claims may be merged or split without changing any withdrawal of sources; in
+particular the strict claim "`p`, and `c`" and the two claims `p`, `c`. -/
+theorem merge_same_source (s : S) (p c : Set M) :
+    Fut act (famS Γ (id : Set M → Set M)) (along {true}) {(s, p ∩ c)} {(s, p), (s, c)} := by
+  rw [fut_sources_iff]; funext t; ext m
+  by_cases h : t = s <;> simp [admits, h]
+
+/-- The list form: `withdraw_via_support` for claims of any type `X`. -/
+theorem list_withdraw {X : Type} (base : Set M) (src : X → ℕ) (holds : X → M → Prop) (s : ℕ) (xs : List X) :
+    {m | m ∈ base ∧ ∀ x ∈ xs.filter (fun x => src x != s), holds x m} =
+      famS base (id : Set M → Set M) (act {t | ∃ x ∈ xs, t = (src x, {m | holds x m})} ⟨true, {s}⟩) := by
+  ext m
+  simp only [famS, fam, wd, Set.mem_ofPred_eq, List.mem_filter, bne_iff_ne, ne_eq]
+  constructor
+  · rintro ⟨hb, h⟩; refine ⟨hb, ?_⟩
+    rintro _ ⟨⟨x, hx, rfl⟩, hs⟩; exact h x ⟨hx, hs⟩
+  · rintro ⟨hb, h⟩; exact ⟨hb, fun x ⟨hx, hs⟩ => h _ ⟨⟨x, hx, rfl⟩, hs⟩⟩
+
+end Sourced
+""")
+r("""end Presupposed
+""","""open Cascade.Family (restrict) in
+/-- The last clause of `withdraw_presupposed` with its hypothesis shown necessary. -/
+theorem no_function_iff {Γ : Set M} {p L : M → Prop} (hL : ∀ m ∈ Γ, L m → p m) :
+    (¬ ∃ W : Set M → Set M, W (restrict (restrict Γ p) L) = restrict Γ L ∧
+        W (restrict (restrict Γ p) fun m => p m → L m) = restrict Γ fun m => p m → L m) ↔
+      ∃ m ∈ Γ, ¬ p m := by
+  have e : restrict (restrict Γ p) L = restrict (restrict Γ p) fun m => p m → L m := by
+    ext m; simp only [restrict, Set.mem_ofPred_eq]; tauto
+  constructor
+  · intro h; by_contra hn; push Not at hn
+    refine h ⟨fun _ => restrict Γ L, rfl, ?_⟩
+    ext m; simp only [restrict, Set.mem_ofPred_eq]
+    exact ⟨fun h => ⟨h.1, fun _ => h.2⟩, fun h => ⟨h.1, h.2 (hn m h.1)⟩⟩
+  · rintro ⟨m, hm, hp⟩ ⟨W, h1, h2⟩
+    rw [← e, h1] at h2
+    have : m ∈ restrict Γ L := h2 ▸ ⟨hm, fun h => absurd h hp⟩
+    exact hp (hL m hm this.2)
+
+end Presupposed
+""")
+open('body2.txt','w').write(t)
+r("""    rw [mem_fam_wd rfl hm, mem_fam_wd rfl hm] at this
+    simpa using this.1 (by simp) s hs""","""    have := (mem_fam_wd rfl hm).symm.trans (this.trans (mem_fam_wd rfl hm))
+    simpa using this.1 (by simp) s hs""")
+r("""    · rw [mem_fam_wd rfl hm, mem_fam_wd rfl hm]
+      rcases h m hm""","""    · refine (mem_fam_wd rfl hm).trans (Iff.trans ?_ (mem_fam_wd rfl hm).symm)
+      rcases h m hm""")
+r("""      by_cases h1 : s ∈ out b m <;> by_cases h2 : s ∈ out b' m <;> simp_all
+""","""      constructor <;> intro hs <;> by_contra hn
+      · exact this.2 (fun t ht e => hn (e ▸ ht)) s hs rfl
+      · exact this.1 (fun t ht e => hn (e ▸ ht)) s hs rfl
+""")
+r("""      simp_all
+      exact not_iff_not.1 this
+""","""      have t : (∀ t, (t, p) ∈ dorm ext b m → ¬ t = s) ↔ ∀ t, (t, p) ∈ dorm ext b' m → ¬ t = s := by
+        constructor <;> intro k
+        · exact fun t ht => (this.1 ⟨e1, fun t ht => k t ht⟩).2 t ht
+        · exact fun t ht => (this.2 ⟨e2, fun t ht => k t ht⟩).2 t ht
+      constructor <;> intro hs <;> by_contra hn
+      · exact t.2 (fun t ht e => hn (e ▸ ht)) s hs rfl
+      · exact t.1 (fun t ht e => hn (e ▸ ht)) s hs rfl
+""")
+open('body2.txt','w').write(t)
+~~~~~~~~
+
+## Selected machine witnesses with original keys
+
+These rows preserve the fields needed to reproduce the distinctions above. Compare direct use with discovery, unknown localization with a known line, blind duplicates with one another and high similarity with shared ancestors. The scripts above read the entire population.
+
+### Ranked facts and the two B69 matches
+
+~~~~~~~~jsonl
+{"rank": 1, "score": 9.849, "host": "Cascade.Inquiry.DisturbingTests.AdaptivePlans.fixed_of_linked", "module": "CascadeMemory.Inquiry.DisturbingTests.ForkExclusion", "line": 195, "nlines": 10, "closed": "∀ {X E : Type} {eff : E → X → X} {w : List E} (x x' : List E → X) (e : E) (b c : X ⊕ X),\n  Cascade.Inquiry.DisturbingTests.AdaptivePlans.Linked eff w e (x w) (x' w) b c →\n    Cascade.Inquiry.DisturbingTests.AdaptivePlans.Forced eff x x' e (Sum.elim id id b)\n      (Sum.elim id id c)", "branch": 0, "const": "Cascade.Inquiry.DisturbingTests.AdaptivePlans.fixed_of_linked", "corpC": ["Cascade.Inquiry.DisturbingTests.AdaptivePlans.Linked", "Cascade.Inquiry.DisturbingTests.AdaptivePlans.Forced"], "devs": ["CascadeMemory.Inquiry.DisturbingTests.ForkExclusion"], "direct": false, "esk": "∀∀∀(s0(v0,v1,#2,v2(v1,),v3(v1,),#1,#0,)→s1(v0,v2,v3,#3,s2(s3(),s3(),#2,),s2(s3(),s3(),#1,),))", "factdeps": 0, "hash": "484625296", "head": "_lam", "hend": 205, "hline": 191, "hostNHyps": 2, "hosthyps": 0, "id": "Cascade.Inquiry.DisturbingTests.AdaptivePlans.fixed_of_linked#1", "idx": 1, "ih": false, "isHost": false, "kernel": "ok", "kind": "have", "local": "∀ (e : E) (b c : X ⊕ X),\n  Cascade.Inquiry.DisturbingTests.AdaptivePlans.Linked eff w e (x w) (x' w) b c →\n    Cascade.Inquiry.DisturbingTests.AdaptivePlans.Forced eff x x' e (Sum.elim id id b)\n      (Sum.elim id id c)", "name": "key", "nhyps": 0, "nprims": 6, "pcorpus": [], "psize": 483, "pskel": "402281076", "pthms": 1, "s1": "3609191783", "s2": "2159259287", "shared": [], "size": 64, "uses": 2, "exactline": true, "near": [], "auto": "", "lib": [], "inst": [], "same": [], "shape": [], "shape2": [], "sameproof": [], "lib_uncited": [], "parts": {"proof": 2.92, "len": 2, "uses": 1, "forall": 1, "fewer": 1, "indep": 1.0, "home": 1.0, "long": -0.07}}
+{"rank": 31, "score": 7.124, "host": "Cascade.Organization.Occupancy.LosingLinks.exists_greatest_of_comparable", "module": "CascadeMemory.Organization.Occupancy.LosingLinks", "line": 308, "nlines": 12, "closed": "∀ {I ε : Type} {st : ε → I} {key : ε → Cascade.Reference.Key} [inst : Preorder I] (b : ℕ)\n  (p : List ε) (e m : ε),\n  m ∈ p ++ [e] →\n    (∀ e' ∈ p ++ [e], st m ≤ st e') →\n      ∀ {x : Cascade.Organization.Occupancy.LosingLinks.Links I × ℕ},\n        x ∈ Cascade.Organization.Occupancy.LosingLinks.family I {b} →\n          (Cascade.Organization.Occupancy.LosingLinks.losing st key).read e\n              ((Cascade.Organization.Occupancy.LosingLinks.losing st key).final p x) =\n            (Cascade.Organization.Occupancy.LosingLinks.inEffect x.1.org (x.1.on (st m))).holds\n              (key e) b", "branch": 0, "const": "Cascade.Organization.Occupancy.LosingLinks.exists_greatest_of_comparable", "corpC": ["Cascade.Reference.Key", "Cascade.Organization.Occupancy.LosingLinks.Links", "Cascade.Organization.Occupancy.LosingLinks.family", "Cascade.Inquiry.DisturbingTests.AdaptivePlans.Model.read", "Cascade.Organization.Occupancy.LosingLinks.losing", "Cascade.Inquiry.DisturbingTests.AdaptivePlans.Model.final", "Cascade.Reference.Atoms.holds", "Cascade.Organization.Occupancy.LosingLinks.inEffect", "Cascade.Organization.Occupancy.LosingLinks.Links.org", "Cascade.Organization.Occupancy.LosingLinks.Links.on"], "devs": ["CascadeMemory.Inquiry.DisturbingTests.AdaptivePlans", "Cascade.Reference.Supplier", "CascadeMemory.Organization.Occupancy.LosingLinks"], "direct": false, "esk": "∀∀∀(Membership.mem(s0(#2,s1(#1,s2(),),),#0,)→(∀(Membership.mem(s0(#4,s1(#3,s2(),),),#0,)→LE.le(v0(#3,),v0(#1,),))→∀(Membership.mem(s3(v1,s4(v2,),),#0,)→Eq(s5(s6(v0,v3,),#5,s7(s6(v0,v3,),#6,#1,),),s8(s9(s10(s11(#1,),),s12(s11(#1,),v0(#4,),),),v3(#5,),v2,),))))", "factdeps": 0, "hash": "1152434041", "head": "_lam", "hend": 353, "hline": 302, "hostNHyps": 2, "hosthyps": 0, "id": "Cascade.Organization.Occupancy.LosingLinks.exists_greatest_of_comparable#4", "idx": 4, "ih": false, "isHost": false, "kernel": "ok", "kind": "have", "local": "∀ (p : List ε) (e m : ε),\n  m ∈ p ++ [e] →\n    (∀ e' ∈ p ++ [e], st m ≤ st e') →\n      ∀ {x : Cascade.Organization.Occupancy.LosingLinks.Links I × ℕ},\n        x ∈ Cascade.Organization.Occupancy.LosingLinks.family I {b} →\n          (Cascade.Organization.Occupancy.LosingLinks.losing st key).read e\n              ((Cascade.Organization.Occupancy.LosingLinks.losing st key).final p x) =\n            (Cascade.Organization.Occupancy.LosingLinks.inEffect x.1.org (x.1.on (st m))).holds\n              (key e) b", "name": "low", "nhyps": 0, "nprims": 6, "pcorpus": ["Cascade.Organization.Occupancy.LosingLinks.read_losing"], "psize": 878, "pskel": "3704161786", "pthms": 19, "s1": "3220526700", "s2": "690301212", "shared": ["Cascade.Organization.Occupancy.LosingLinks.Links", "Cascade.Organization.Occupancy.LosingLinks.family", "Cascade.Organization.Occupancy.LosingLinks.losing"], "size": 136, "uses": 4, "exactline": true, "near": [], "auto": "", "lib": [], "inst": [], "same": [], "shape": [], "shape2": [], "sameproof": [], "lib_uncited": [], "parts": {"proof": 2.69, "len": 2, "uses": 1, "forall": 1, "fewer": 1, "indep": 0.7, "long": -1.27}}
+{"rank": 123, "score": 5.337, "host": "Cascade.Organization.Occupancy.LosingLinks.finite_runs", "module": "CascadeMemory.Organization.Occupancy.LosingLinks", "line": 104, "nlines": 11, "closed": "∀ {I ε : Type} {st : ε → I} {key : ε → Cascade.Reference.Key} {move : ε → Prop → ℕ → ℕ}\n  {loses : ε → Prop} {B : Set ℕ} (e : ε)\n  (z : Cascade.Organization.Occupancy.LosingLinks.Links I × ℕ) (S : Set ε) (e' : ε) (c : ↑B),\n  ((fun x =>\n            (x.2, fun S e c =>\n              (Cascade.Organization.Occupancy.LosingLinks.inEffect x.1.org\n                    (x.1.on (st e) ∩ {a | ∀ e' ∈ S, loses e' → a ∈ x.1.on (st e')})).holds\n                (key e) ↑c))\n          ((Cascade.Organization.Occupancy.LosingLinks.probing st key move loses).effect e z)).2\n      S e' c =\n    ((fun x =>\n            (x.2, fun S e c =>\n              (Cascade.Organization.Occupancy.LosingLinks.inEffect x.1.org\n                    (x.1.on (st e) ∩ {a | ∀ e' ∈ S, loses e' → a ∈ x.1.on (st e')})).holds\n                (key e) ↑c))\n          z).2\n      (insert e S) e' c", "branch": 0, "const": "Cascade.Organization.Occupancy.LosingLinks.finite_runs", "corpC": ["Cascade.Reference.Key", "Cascade.Organization.Occupancy.LosingLinks.Links", "Cascade.Reference.Atoms.holds", "Cascade.Organization.Occupancy.LosingLinks.inEffect", "Cascade.Organization.Occupancy.LosingLinks.Links.org", "Cascade.Org.n", "Cascade.Organization.Occupancy.LosingLinks.Links.on", "Cascade.Inquiry.DisturbingTests.AdaptivePlans.Model.effect", "Cascade.Organization.Occupancy.LosingLinks.probing"], "devs": ["CascadeMemory.Inquiry.DisturbingTests.AdaptivePlans", "Cascade.Reference.Supplier", "CascadeMemory.Organization.Occupancy.LosingLinks", "Cascade.Syntax"], "direct": false, "esk": "∀∀∀∀Eq(s0(s1(s0(s2(s3(v0,v1,v2,v3,),v4,#3,),),λλλs4(s5(s6(s7(s2(s3(v0,v1,v2,v3,),v4,#6,),),),s8(s9(s7(s2(s3(v0,v1,v2,v3,),v4,#6,),),v0(#1,),),s10(λ∀(Membership.mem(#4,#0,)→(v3(#1,)→Membership.mem(s9(s7(s2(s3(v0,v1,v2,v3,),v4,#10,),),v0(#2,),),#3,))),),),),v1(#1,),s11(#0,),),),#2,#1,#0,),s0(s1(s0(#3,),λλλs4(s5(s6(s7(#6,),),s8(s9(s7(#6,),v0(#1,),),s10(λ∀(Membership.mem(#4,#0,)→(v3(#1,)→Membership.mem(s9(s7(#10,),v0(#2,),),#3,))),),),),v1(#1,),s11(#0,),),),s12(v4,#2,),#1,#0,),)", "factdeps": 0, "hash": "4271258253", "head": "_lam", "hend": 121, "hline": 83, "hostNHyps": 3, "hosthyps": 0, "id": "Cascade.Organization.Occupancy.LosingLinks.finite_runs#6", "idx": 6, "ih": false, "isHost": false, "kernel": "ok", "kind": "have", "local": "∀ (z : Cascade.Organization.Occupancy.LosingLinks.Links I × ℕ) (S : Set ε) (e' : ε) (c : ↑B),\n  ((fun x =>\n            (x.2, fun S e c =>\n              (Cascade.Organization.Occupancy.LosingLinks.inEffect x.1.org\n                    (x.1.on (st e) ∩ {a | ∀ e' ∈ S, loses e' → a ∈ x.1.on (st e')})).holds\n                (key e) ↑c))\n          ((Cascade.Organization.Occupancy.LosingLinks.probing st key move loses).effect e z)).2\n      S e' c =\n    ((fun x =>\n            (x.2, fun S e c =>\n              (Cascade.Organization.Occupancy.LosingLinks.inEffect x.1.org\n                    (x.1.on (st e) ∩ {a | ∀ e' ∈ S, loses e' → a ∈ x.1.on (st e')})).holds\n                (key e) ↑c))\n          z).2\n      (insert e S) e' c", "name": "tab", "nhyps": 0, "nprims": 8, "pcorpus": ["Cascade.Organization.Occupancy.LosingLinks.finite_runs._simp_1_2", "Cascade.Organization.Occupancy.LosingLinks.finite_runs._simp_1_3"], "psize": 1013, "pskel": "1294171788", "pthms": 8, "s1": "882401844", "s2": "3393870454", "shared": ["Cascade.Organization.Occupancy.LosingLinks.Links", "Cascade.Organization.Occupancy.LosingLinks.probing"], "size": 219, "uses": 2, "exactline": true, "near": [], "auto": "", "lib": [], "inst": [], "same": [], "shape": [], "shape2": [], "sameproof": [], "lib_uncited": [], "parts": {"proof": 2.21, "len": 2, "uses": 1, "forall": 1, "fewer": 1, "indep": 0.78, "long": -2.65}}
+{"rank": 577, "score": 1.667, "host": "Cascade.Organization.Occupancy.Replacement.repairs_future_equiv_iff", "module": "CascadeMemory.Organization.Occupancy.Replacement.FutureEquivalence", "line": 98, "nlines": 1, "closed": "∀ {R K V : Type} [inst : DecidableEq K]\n  (σ σ' : Cascade.Organization.Occupancy.Replacement.Config R K V),\n  (∀ (w : List (K × V)),\n      Cascade.Organization.Occupancy.Replacement.roleState\n          (Cascade.Organization.Occupancy.Replacement.runRepairs σ w) =\n        Cascade.Organization.Occupancy.Replacement.roleState\n          (Cascade.Organization.Occupancy.Replacement.runRepairs σ' w)) →\n    ∀ (r : R), σ.cond (σ.occ r) = σ'.cond (σ'.occ r)", "branch": 1, "const": "Cascade.Organization.Occupancy.Replacement.repairs_future_equiv_iff", "corpC": ["Cascade.Organization.Occupancy.Replacement.Config", "Cascade.Organization.Occupancy.Replacement.roleState", "Cascade.Organization.Occupancy.Replacement.runRepairs", "Cascade.Organization.Occupancy.Replacement.Config.cond", "Cascade.Organization.Occupancy.Replacement.Config.occ"], "devs": ["CascadeMemory.Organization.Occupancy.Replacement.FutureEquivalence", "CascadeMemory.Organization.Occupancy.Replacement.RepairVersusReplacement"], "direct": false, "esk": "∀Eq(s0(v0,s1(v0,#0,),),s0(v1,s1(v1,#0,),),) ⊣ ∀Eq(s2(s3(v0,#0,),),s2(s3(v1,#0,),),)", "factdeps": 0, "hash": "1754480907", "head": "_lam", "hend": 111, "hline": 93, "hostNHyps": 1, "hosthyps": 0, "id": "Cascade.Organization.Occupancy.Replacement.repairs_future_equiv_iff#0", "idx": 0, "ih": false, "isHost": false, "kernel": "ok", "kind": "have", "local": "∀ (r : R), σ.cond (σ.occ r) = σ'.cond (σ'.occ r)", "name": "h0", "nhyps": 1, "nprims": 7, "pcorpus": [], "psize": 38, "pskel": "830166246", "pthms": 1, "s1": "2768702694", "s2": "2221940752", "shared": ["Cascade.Organization.Occupancy.Replacement.roleState", "Cascade.Organization.Occupancy.Replacement.runRepairs", "Cascade.Organization.Occupancy.Replacement.Config.cond", "Cascade.Organization.Occupancy.Replacement.Config.occ"], "size": 68, "uses": 2, "exactline": true, "near": ["Cascade.Organization.Occupancy.OperationClasses.fut_overwrite_iff._proof_1_11#0", "Cascade.Organization.Occupancy.OperationClasses.fut_overwrite_iff._proof_1_12#0"], "auto": "", "lib": [], "inst": [], "same": [], "shape": [], "shape2": [], "sameproof": [], "lib_uncited": [], "parts": {"len": 0.2, "uses": 1, "forall": 1, "branch": -0.6, "indep": 0.2, "long": -0.13}}
+{"rank": 1262, "score": -2.35, "host": "Cascade.Organization.Occupancy.Replacement.repairs_future_equiv_iff", "module": "CascadeMemory.Organization.Occupancy.Replacement.FutureEquivalence", "line": 109, "nlines": 1, "closed": "∀ {R K V : Type} [inst : DecidableEq K]\n  (σ σ' : Cascade.Organization.Occupancy.Replacement.Config R K V),\n  (∀ (w : List (K × V)),\n      Cascade.Organization.Occupancy.Replacement.roleState\n          (Cascade.Organization.Occupancy.Replacement.runRepairs σ w) =\n        Cascade.Organization.Occupancy.Replacement.roleState\n          (Cascade.Organization.Occupancy.Replacement.runRepairs σ' w)) →\n    ∀ (r : R), σ.cond (σ.occ r) = σ'.cond (σ'.occ r)", "branch": 1, "const": "Cascade.Organization.Occupancy.Replacement.repairs_future_equiv_iff", "corpC": ["Cascade.Organization.Occupancy.Replacement.Config", "Cascade.Organization.Occupancy.Replacement.roleState", "Cascade.Organization.Occupancy.Replacement.runRepairs", "Cascade.Organization.Occupancy.Replacement.Config.cond", "Cascade.Organization.Occupancy.Replacement.Config.occ"], "devs": ["CascadeMemory.Organization.Occupancy.Replacement.FutureEquivalence", "CascadeMemory.Organization.Occupancy.Replacement.RepairVersusReplacement"], "direct": true, "esk": "Eq(s0(v0,s1(v0,v1,),),s0(v2,s1(v2,v1,),),) ⊣ ∀Eq(s2(s3(v0,#0,),),s2(s3(v2,#0,),),)", "factdeps": 1, "hash": "2591710741", "head": "_local", "hend": 111, "hline": 93, "hostNHyps": 1, "hosthyps": 0, "id": "Cascade.Organization.Occupancy.Replacement.repairs_future_equiv_iff#4", "idx": 4, "ih": false, "isHost": false, "kernel": "ok", "kind": "have", "local": "σ.cond (σ.occ r) = σ'.cond (σ'.occ r)", "name": "this", "nhyps": 1, "nprims": 8, "pcorpus": [], "psize": 3, "pskel": "3998495823", "pthms": 0, "s1": "4037020475", "s2": "2234499432", "shared": ["Cascade.Organization.Occupancy.Replacement.roleState", "Cascade.Organization.Occupancy.Replacement.runRepairs", "Cascade.Organization.Occupancy.Replacement.Config.cond", "Cascade.Organization.Occupancy.Replacement.Config.occ"], "size": 69, "uses": 1, "exactline": true, "near": [], "auto": "", "lib": [], "inst": [], "same": [], "shape": [], "shape2": [], "sameproof": [], "lib_uncited": [], "parts": {"proof": -2, "len": 0.2, "branch": -0.6, "indep": 0.2, "long": -0.15}}
+~~~~~~~~
+
+### Cited commutation
+
+~~~~~~~~jsonl
+{"branch": 0, "closed": "∀ {K : Type} [inst : CommRing K] (v i : K), i * v = v * i", "const": "Cascade.Answer.Coarse.slip_series", "corpC": [], "devs": [], "direct": true, "esk": "Eq(s0(v0,v1,),s0(v1,v0,),)", "factdeps": 0, "hash": "3569859053", "head": "mul_comm", "hend": 146, "hline": 143, "host": "Cascade.Answer.Coarse.slip_series", "hostNHyps": 3, "hosthyps": 0, "id": "Cascade.Answer.Coarse.slip_series#0", "idx": 0, "ih": false, "isHost": false, "k1": [], "k2": ["HMul.hMul"], "kernel": "ok", "kind": "obtain", "local": "i * v = v * i", "mod": "CascadeMemory.Answer.Coarse.CoarseRecordFields", "name": "_", "nhyps": 0, "nprims": 4, "pcorpus": [], "psize": 21, "pskel": "4000820882", "pthms": 1, "s1": "3569859053", "s2": "2431324964", "shared": [], "size": 25, "uses": 1}
+~~~~~~~~
+
+### Predecessor motive
+
+~~~~~~~~jsonl
+{"closed": "∀ {S C : Type} (M : Cascade.ChoiceSystem.Predecessor.ChoiceSys S C) (x : ℕ),\n  Cascade.ChoiceSystem.Predecessor.V M ⊆ Cascade.ChoiceSystem.Predecessor.iter M x", "const": "Cascade.ChoiceSystem.Predecessor.V_sub_iter", "corpC": ["Cascade.ChoiceSystem.Predecessor.ChoiceSys", "Cascade.ChoiceSystem.Predecessor.V", "Cascade.ChoiceSystem.Predecessor.iter"], "elim": "Nat.brecOn", "esk": "LE.le(s0(v0,),s1(v0,T,),)", "factdeps": 0, "hash": "3971096839", "hend": 77, "hline": 75, "host": "Cascade.ChoiceSystem.Predecessor.V_sub_iter", "id": "Cascade.ChoiceSystem.Predecessor.V_sub_iter#0", "idx": 0, "isHost": false, "k1": ["Cascade.ChoiceSystem.Predecessor.V", "Cascade.ChoiceSystem.Predecessor.iter", "Cascade.ChoiceSystem.Predecessor.ChoiceSys"], "k2": ["Set", "Cascade.ChoiceSystem.Predecessor.V", "Cascade.ChoiceSystem.Predecessor.iter", "Cascade.ChoiceSystem.Predecessor.ChoiceSys"], "kind": "motive", "local": "fun x => Cascade.ChoiceSystem.Predecessor.V M ⊆ Cascade.ChoiceSystem.Predecessor.iter M x", "mod": "CascadeMemory.ChoiceSystem.Predecessor.Basic", "name": "Nat.brecOn", "nminor": 3, "nprims": 3, "s1": "3843822845", "s2": "3196349151", "size": 32}
+~~~~~~~~
+
+### Automation outcomes
+
+~~~~~~~~jsonl
+{"auto": "", "id": "Cascade.Answer.Coarse.resolves_outs_iff#1"}
+{"auto": "(intros; simp_all; done)", "id": "Cascade.Correspondence.Harel.Configurations.entries_injective#0"}
+~~~~~~~~
+
+### Blind site
+
+~~~~~~~~jsonl
+{"b": "B69", "host": "Cascade.Organization.Occupancy.Replacement.repairs_future_equiv_iff", "module": "CascadeMemory.Organization.Occupancy.Replacement.FutureEquivalence", "line": 98, "name": "h0", "closed": "∀ {R K V : Type} [inst : DecidableEq K]\n  (σ σ' : Cascade.Organization.Occupancy.Replacement.Config R K V),\n  (∀ (w : List (K × V)),\n      Cascade.Organization.Occupancy.Replacement.roleState\n          (Cascade.Organization.Occupancy.Replacement.runRepairs σ w) =\n        Cascade.Organization.Occupancy.Replacement.roleState\n          (Cascade.Organization.Occupancy.Replacement.runRepairs σ' w)) →\n    ∀ (r : R), σ.cond (σ.occ r) = σ'.cond (σ'.occ r)", "hline": 93, "hend": 111, "kind": "have", "nlines": 1}
+~~~~~~~~
+
+### Parallel pairs and exceptional returns
+
+~~~~~~~~jsonl
+{"q": 27.67, "s": 0.91, "a": "Cascade.Answer.JointAdequacy.neededSupplied_repackage", "b": "Cascade.Form.Joint.kind_repackage_iff", "A": "Answer", "B": "Form", "two": false, "one": false, "shared": 0, "sa": 1834, "sb": 410}
+{"q": 8.41, "s": 0.62, "a": "Cascade.Form.LeafClaim.PortionFormulas.OneHolder.dup_invariant_edgeless", "b": "Cascade.Organization.Redescription.PortionCover.holds", "A": "Form", "B": "Organization", "two": true, "one": true, "shared": 43, "sa": 671, "sb": 1987}
+{"q": 8.3, "s": 0.79, "a": "Cascade.Settling.Obstructions.AccessWitness.isObstruction_iff_mem_minimals_compl", "b": "Cascade.Withdrawal.Cuts.Composition.minSet_subset", "A": "Settling", "B": "Withdrawal", "two": false, "one": false, "shared": 1, "sa": 404, "sb": 110}
+{"q": 7.67, "s": 0.73, "a": "Cascade.Settling.Obstructions.AccessWitness.isObstruction_iff_mem_minimals_compl", "b": "Cascade.Withdrawal.Cuts.Composition.exists_minSet_subset", "A": "Settling", "B": "Withdrawal", "two": false, "one": false, "shared": 1, "sa": 404, "sb": 573}
+{"q": 7.28, "s": 0.69, "a": "Cascade.Settling.Obstructions.AccessWitness.isObstruction_iff_mem_minimals_compl", "b": "Cascade.Withdrawal.Cuts.Composition.minSet_generated", "A": "Settling", "B": "Withdrawal", "two": false, "one": false, "shared": 1, "sa": 404, "sb": 716}
+{"q": 7.13, "s": 0.68, "a": "Cascade.Settling.Obstructions.AccessWitness.isObstruction_iff_mem_minimals_compl", "b": "Cascade.Withdrawal.Cuts.Composition.generated_comb", "A": "Settling", "B": "Withdrawal", "two": false, "one": false, "shared": 1, "sa": 404, "sb": 2770}
+{"q": 6.85, "s": 0.65, "a": "Cascade.Settling.Obstructions.AccessWitness.isObstruction_iff_mem_minimals_compl", "b": "Cascade.Withdrawal.Cuts.Composition.generated_minSet", "A": "Settling", "B": "Withdrawal", "two": false, "one": false, "shared": 1, "sa": 404, "sb": 559}
+{"q": 6.82, "s": 0.65, "a": "Cascade.Settling.Obstructions.AccessWitness.setOf_minimal_aObstruction", "b": "Cascade.Withdrawal.Cuts.Composition.minSet_subset", "A": "Settling", "B": "Withdrawal", "two": false, "one": false, "shared": 1, "sa": 362, "sb": 110}
+~~~~~~~~
+
+### The original preservation request and scope · L18065–18249
+
+### Verbatim record of the composition investigations of 24 and 25 December 2026 · leftovers
+
+Source: one conversation between Will and Claude containing two studies: *mechanical discovery of composition* (corpus pinned at `2867dcac`, before B075) and *discovering, establishing and composing bodies of mathematics* (corpus edition `f0d00339`, Lean source `cf2728b3`). Appended 26 December 2026. Text is copied, not summarised. Workspace keys and session identifiers are removed. Paths beginning `w/`, `w2/` or `/home/claude/` name the investigators' disposable folders.
+
+#### W1 · The request that produced these appendices
+
+##### Will’s request for this retrospective
+
+*Verbatim. 25 December 2026, 23:58 EST.* With it came one line: “Do not recall any memory or explain any reasoning. Just make you additions from verbatim transcripts”.
+
+~~~~text
+Will is consolidating everything we have learned, contemplated, attempted, discovered, rejected, overlooked or left unfinished concerning Cascade's mathematical genealogy, composition and discovery machinery.
+
+I want you to undertake an exceptionally thorough retrospective of THIS ENTIRE CONVERSATION and the investigations associated with it.
+
+The objective is preservation and recovery. We will consolidate, adjudicate and organize the material later.
+
+Three working documents are already on GitHub.
+
+Repository:
+WillWhittakerDHP/Cascade-Development-Environment
+
+Branch:
+research/genealogy-notebooks
+
+Directory:
+CascadeServer/proposals/mathematical-memory/genealogy/
+
+Documents:
+1. Cascade-Geneaeology_Hypothesis.md
+2. Cascade_Genealogy_Tools.md
+3. Cascade_Genealogy_Leftovers.md
+
+Preserve those exact filenames, including the accidental spelling.
+
+Use the current replacement repository and a fresh checkout or worktree. Work directly on the specified research branch. Other Claude threads may be contributing simultaneously.
+
+APPEND, NOT AMEND.
+
+Do not replace, reorganize, summarize away, correct in place, deduplicate or delete existing material. If a previous conclusion needs correction, append the correction and explain what changed.
+
+First, inspect the existing documents sufficiently to understand their contents and identify what your particular conversation and investigations can contribute. They are large. Use structural inspection, searches, bounded reads and independent subagents where useful. Do not rely on reading only the beginning or end.
+
+Then scrape this conversation HARD.
+
+Recover everything available from:
+
+- Our exchanges, including early philosophical speculation.
+- My original proposals, objections, corrections and intuitions.
+- Your own hypotheses and subsequent revisions.
+- Independent investigator and subagent reports.
+- Disagreements between investigators.
+- Experimental evidence, controls and counterexamples.
+- Disposable Lean experiments and mathematical arguments.
+- Previously generated reports, archives, scripts, source files and investigation workspaces that remain available.
+- Questions we mentioned but never pursued.
+- Approaches that failed and the specific reasons they failed.
+- Ideas we abandoned prematurely.
+- Consequences we noticed in passing.
+- Opportunities we encountered while investigating something else.
+- Even fragments whose eventual importance is unclear.
+
+Recover the reasoning and evidence behind conclusions wherever available. Preserve exact theorem and declaration names, source paths, mathematical statements, relevant hypotheses, revisions, measurements, experimental designs and qualifications.
+
+Be generous with our ideas. Even big shadows can help.
+
+DOCUMENT 1 — THE GENEALOGY HYPOTHESIS
+
+Append everything bearing on the mathematical constitution, development and composition of Cascade.
+
+This includes, without limitation:
+
+- The root genealogical hypothesis.
+- Recursive decomposition of mathematical subjects.
+- Observation, attribution, assertion, conditional assertion and the ingredients of Inquiry.
+- Existence, realization, witnesses, identification and compatibility.
+- The composition of Inquiry and Existence in constructing Organization.
+- The independent decomposition of Organization.
+- State, History, Stress and subsequent developments.
+- The construction of State from History relative to questions and future operations.
+- The distinction between where mathematics is discovered, where it belongs mathematically and where it subsequently participates.
+- Hidden mathematical ingredients and anticipated future subjects.
+- Alternative genealogies and competing orders of construction.
+- Whole-development composition, successive composition and the recovery of existing developments from independent ingredients.
+- Generalization, specialization, transport, factorization, representation and equivalence.
+- Cases where apparently different developments share a mathematical ancestor.
+- Cases where superficially similar developments require genuinely different mathematics.
+- Missing assumptions, residual laws, exceptional cases and Wanted propositions.
+- Mathematical discoveries produced through the investigation itself.
+- Unresolved questions, possible missing members of the genealogy and entirely speculative branches.
+
+Include diagrams, proposed mathematical relationships and worked examples wherever useful.
+
+Do not privilege an existing namespace or directory structure as evidence of mathematical parentage.
+
+DOCUMENT 2 — THE GENEALOGY TOOLS
+
+Append everything bearing on how investigators or machinery might discover, investigate, test, establish, reproduce or exploit the mathematical genealogy.
+
+Include, without limitation:
+
+- Periodicity, alternation, return paths and development-level cycles.
+- Dependency diagrams and charts.
+- Declaration, statement, definition and proof dependencies.
+- Reverse dependencies and asymmetric relationships.
+- Proof-internal discovery and reuse.
+- Anonymous examples, local lemmas, intermediate propositions and hidden model constructions.
+- Logical replication, including opportunities that shorten proofs without reducing declaration counts.
+- Loogle, structural search, comparison engines, matching and existing Cascade tools.
+- Residual-law analysis, removal of assumptions, weakening and replay.
+- Alternative constructions, counterexample generation and converse investigations.
+- Wanted propositions, their consumers and the propagation of outstanding mathematics.
+- Candidate-generation methods and controlled discovery experiments.
+- Progressive disclosure of the intended genealogy.
+- Mechanical reconstruction of the relevant genealogy at the beginning of an investigation.
+- Investigator guidance, specialist assignments, independent reconstruction, adversarial review and follow-through.
+- All experimental results, including disappointing results, failed ranking methods, controls, false positives and methodological limitations.
+- Proposed instruments that might become useful even if their original justification failed.
+
+Preserve actual routines, algorithms, pseudocode, scripts and reproducible experimental details where available.
+
+Distinguish discovering a composition from testing a composition somebody has already suggested. Preserve evidence about both.
+
+DOCUMENT 3 — LEFTOVERS
+
+Anything potentially useful that does not comfortably belong in the other two documents goes here.
+
+Include philosophical fragments, unclassified observations, speculative connections, alternative terminology, source inventories, experimental debris, unresolved disputes, abandoned approaches, unusual examples, partial results, operational circumstances affecting the evidence and potentially useful material whose significance we do not yet understand.
+
+Do not discard something merely because you cannot presently explain its importance.
+
+INVESTIGATIVE POSTURE
+
+Our ambition is Euclidean in scope. We want to establish coherent bodies of mathematics that can be composed with independently established bodies of mathematics, with the resulting developments themselves becoming ingredients in further mathematics.
+
+Take that ambition seriously.
+
+When a proposed relationship fails, preserve the strongest surviving relationship. If two proofs diverge at a subtle exception, investigate their common construction and the additional mathematics required by the exception. If five dependencies travel one way and one travels back, investigate what the single return supplies. If a missing hypothesis prevents an unconditional result, identify the precise missing mathematics and what follows conditionally.
+
+Do not turn these instructions into a presumption that our hypothesis is correct. Preserve genuine refutations and alternative explanations with equal care.
+
+Distinguish clearly among:
+
+- Existing Lean-established mathematics.
+- New Lean results verified during prior investigations.
+- Mathematical deductions made on paper.
+- Finite experimental observations.
+- Proposed theorems.
+- Speculative hypotheses.
+- Unresolved questions.
+- Refuted claims.
+- Missing or inaccessible evidence.
+
+Where possible, identify which investigator or experiment supplied a finding and what subsequently challenged or qualified it.
+
+You may dispatch independent subagents to recover different portions of the material and challenge omissions in one another's inventories. Have them return their findings to a single integrating agent so they do not overwrite one another's work.
+
+PUBLICATION
+
+Append your contributions under clearly identifiable headings giving the source investigation or conversation, date and relevant revision information.
+
+Preserve every existing byte of the three documents. Before committing, verify that the previous contents remain an exact prefix of each updated document.
+
+Other agents are appending concurrently. Fetch the latest research branch immediately before publication. If it has advanced, preserve the other agents' contributions and reapply only your own appendices to the latest files. Never force-push.
+
+Commit and push the additions to research/genealogy-notebooks. Verify the published versions and provide the commit and links.
+
+No GitHub Actions. No pull requests. Do not land on main, deploy, change the operative commissions, modify the Lean corpus or implement new tooling as part of this assignment.
+
+Do not include credentials, protected evaluation material or third-party texts we do not have the right to publish.
+
+Finally, report:
+
+1. What you recovered for each document.
+2. Important findings that were previously absent or inadequately represented.
+3. Particularly promising mathematical or methodological ideas that deserve renewed investigation.
+4. Contradictions and changes of conclusion worth preserving.
+5. Material you believe existed but could not recover.
+6. The verified GitHub commit.
+
+Then perform one final omission pass over this conversation before declaring the assignment complete.
+
+Err generously on the side of preservation. We can make the documents smaller later. We cannot necessarily recover these conversations, investigations and ideas once they disappear.
+~~~~
+
+### What was known at each progress report · L18250–18391
+
+#### W2 · The conversation in order: every message shown to Will, and his replies
+
+##### Will’s messages during the first study
+
+*Verbatim, one word removed.*
+
+~~~~text
+[2026-12-24 22:47 EST] Why are you [...] around so hard with MathLib. It’s live on the server
+
+[2026-12-24 22:49 EST] B075 is done. That workspace should be free
+~~~~
+
+##### Claude’s messages, in order
+
+*Verbatim. Statements made mid-investigation were sometimes corrected later in the same record.*
+
+~~~~text
+[2026-12-25 02:52 UTC] I'll start by checking the Lab's live state and what B075 has published. That lets me set a clean pre-B075 pin and keep the results sealed from the investigators before I dispatch them.
+
+[2026-12-25 02:56 UTC] Most files import small slices of Mathlib. I'll compute the actual closure to see how much would need compiling.
+
+[2026-12-25 02:56 UTC] The repo has a portable CascadeRuntime with locks, which may already ship a compiled Mathlib closure. I'll check that before building anything.
+
+[2026-12-25 02:56 UTC] The project ships exactly this: a pinned bundle with the full compiled Mathlib. I'll provision a private copy of the foundation from it.
+
+[2026-12-25 03:01 UTC] The private build is complete, with the full pinned Mathlib. Next I'll compile the research corpus at the pre-B075 pin into it, starting with the Inquiry, Organization and State closure.
+
+[2026-12-25 03:04 UTC] The corpus is compiling. While it does, I'll write a shared environment note and a single-slot Lean runner, so parallel investigators don't exhaust this two-core machine.
+
+[2026-12-25 03:17 UTC] Files that import the whole of Mathlib are thrashing memory. I'll reorder the build so the lighter files go first.
+
+[2026-12-25 03:43 UTC] C's adversarial study is back, and it's sharp: tests that both sides of a composition are needed can be gamed. I'm still waiting on the others.
+
+[2026-12-25 03:48 UTC, message sent while working] You're right that it's live, and I'm using it for every search. What I couldn't get there was somewhere to run Lean. The candidate generator needs a workspace, and the server refused me all 12: some are in use, some were used in the last 6 hours, and two hold unpublished work. I didn't want to bump B075 or CE-40, so I set up a private copy here. I should have told you that then.
+
+Mathlib itself took under five minutes, because I restored it from your own prebuilt bundle. The slow part has been compiling the Cascade research corpus on this small machine, which the server already has compiled.
+
+I'm checking again now for a free workspace. If there is one, the remaining Lean work moves to the server.
+
+So far, one of the five investigators has reported back and four are still working.
+
+[2026-12-25 03:49 UTC] Good, I'll take it. If B075's results have been merged, the live search index will soon include them, so I'm also checking that the blind arms stay blind.
+
+[2026-12-25 03:50 UTC, message sent while working] The server still lists B075 as **open**, so it's holding five workspaces (8–12) and refusing to hand them over. They free up when B075 is closed, or once each has been idle for 6 hours. The first would be at about 12:45 AM. I haven't closed B075 myself, since that's your commission.
+
+I don't need the space any more, though: the Inquiry, Organization and State part of the corpus has essentially finished compiling here, so nothing is waiting on the server.
+
+B075 finishing does affect the test. The live search index moved to a newer corpus at 22:32, and it may now contain B075's results. I'm cutting the blind investigator off from the live server so it can't find the answers there. It keeps working from the pinned copy.
+
+[2026-12-25 04:04 UTC] B's engine works: 23,526 unproposed composite pairs in the first round. I'm narrowing the compile to the modules B075 was actually about, because heavy unrelated files are blocking them.
+
+[2026-12-25 04:22 UTC] The data is intact, including the iteration rounds and a raw recall sample. That should free the queue.
+
+[2026-12-25 04:42 UTC] Only about 30 small modules are missing for the core three developments. I'll build exactly those and drop the file that was hogging memory.
+
+[2026-12-25 05:01 UTC] The control arm is done: solid results, found with no use of the post-switch index. Both blind designs are now fixed, so I can unseal B075.
+
+[2026-12-25 05:17 UTC] Both compile clean. Now the final two reports.
+
+[2026-12-25 05:40 UTC] The session restarted. Both agents are resuming from their saved state, so I'll check that the files survived and wait for them.
+
+[2026-12-25 05:50 UTC] C's Lean checks out. Now a quick test of the pattern-search alternative on the pilot's pairs that were actually used.
+
+[2026-12-25 05:51 UTC] The investigation is finished. Matching one theorem's conclusion to another's premise can be made mechanical, and cheaply, but it's mostly not worth doing. It also would not have found what B075 found, so I recommend against building a composition engine.
+
+**The matcher**
+- It produced 178,192 type-correct combinations in about six minutes.
+- It recovered 37–47% of the cross-development lemma steps already in your proofs.
+- Of its best 200 combinations, the mathematical investigator judged 116 trivial and defended only two, one of them a real finding.
+
+**B075**
+- Its key step was a new concept (`Organizational`) and a theorem that suppliers obeying its five laws match real organizations at any finite set of keys and bearers. Until that concept exists, there is no premise to match.
+- Once it exists, the matcher finds some of its uses, but your existing `pattern` search already does much of that.
+- The proof compression is real: a 619-line construction became a 66-line corollary. It relies on 1,099 lines of shared theory.
+
+**Blind comparison**
+- With ordinary tools, one investigator independently proved B075's forgetting-word criterion.
+- The investigator given the matcher said it played no part in any of its results. This was one run each, so it says nothing reliable about speed.
+
+**One lead worth a small trial:** look for heavily used constructions where no theorem says what they can reach. Run on the corpus as it stood before B075, a simple version puts B075's starting point (`Org.atoms`) third of 158. I designed that test after seeing B075, so treat it as a hypothesis.
+
+The trial would be one investigator reading the top 12. Adopt the lead if at least two yield a characterisation that a second result uses; otherwise drop it. It needs no production changes.
+
+**Limits:** only part of the corpus was compiled for this, three B075 files were compared by reading only, and the judgments of worth are one reader's.
+
+I changed nothing in the Lab, the repositories or any commission. B075 was still listed as open when I last checked, at about 10:50 PM, so close it if you want its workspaces back.
+
+[2026-12-25 08:52 UTC] I'll take the full question this time: whether whole developments can be discovered, established and composed again, not whether individual lemmas match. First I'm checking whether the server will give me a workspace, so the Lean runs against the compiled corpus there rather than being rebuilt here.
+
+[2026-12-25 08:55 UTC] Useful discovery: Lab scripts see a read-only `/lab/corpus` mount. That may be the entire compiled fact base, with no rebuilding needed.
+
+[2026-12-25 08:59 UTC] Facts are already split into statement references and proof references, for all 34,808 declarations. I'll pick up the pending Lean check and see if the server caches the corpus imports.
+
+[2026-12-25 09:07 UTC] Six workspaces are ready, one per strand. I'll physically remove the withheld files from the blind arms' workspaces and local copies.
+
+[2026-12-25 09:09 UTC, message sent while working] Seven independent investigators are now running, this time on your server against the whole compiled corpus, with nothing left out. B075 closing freed the workspaces.
+
+- **Periodicity:** the full declaration-level dependency graph, checking ChatGPT's findings exhaustively.
+- **Interfaces:** families of results unlocked by one interpretation, not pairs of theorems.
+- **Characterisation:** the top-12 pilot, with its success rule fixed in advance.
+- **Question-records:** whether that construction works, and whether Organization adds anything to it.
+- **Successive composition:** one investigator receives the established Inquiry-over-Organization mathematics and composes it with State. `Modes` and everything built on it are removed from its copy. A control gets the same question without the composite.
+- **Stress:** your corpus has no Stress development, only one sentence in `Modes.lean` saying so. Someone is building a standalone one, so the last arrow of your diagram can be tested.
+
+After that, a fresh investigator composes the State result with Stress, and a critic goes after all of it. I'm using six of the twelve research workspaces and will retire them when this is done.
+
+[2026-12-25 09:59 UTC] The blinded lead set is ready and the key is sealed. A fresh evaluator starts now and won't know which leads came from the program and which are random.
+
+[2026-12-25 10:33 UTC] Everything reproduces: the seven breakages, the dependency table, and clean axioms across all the developments. Last checks are B's and C's Lean, then I'll collect the evidence.
+
+[2026-12-25 10:34 UTC] All checks pass, so I'm writing the assessment.
+
+[2026-12-25 10:40 UTC] **Coherent bodies of mathematics can be established and then composed again.** It happened on two chains. Your machinery can already help test and extend a composition, but it can't yet discover one. You were right that my earlier recommendation was too broad, and this assessment replaces it.
+
+**The successive-composition test**
+- A fresh investigator took B075's finished mathematics and composed it with State.
+- Another saw only that result's statements and composed it with Stress. Fourteen of the new theorems rest on B075's realization theorems, two developments back, without mentioning them.
+- Stress had to be built first. Your corpus has only one sentence on it.
+- A control without B075's composite also did good work, but arrived at a different theory. The two then disagreed about what "breaking" means, so the arrows in your diagram are mathematical choices.
+- The critic showed that much of the Stress layer barely needs organizations.
+- State contributed little, and is the weakest link as the corpus stands.
+
+**ChatGPT's proposals**
+- **Question-records:** the construction works, but it is generic transfer. Organization contributes only which cases are possible.
+- **Periodicity:** the returns are real and useful as places to read. Their number means nothing: 331, against 313 by chance. The `reliance_after_revocation` path uses none of the justification mathematics.
+
+**Top-twelve pilot:** it met its preset criterion, with three solid characterisations against the two required. There was no comparison group.
+
+**The tool most worth pursuing** is one the critic built: weaken one law in a finished development, recompile, and see which proofs break. In about eight seconds it named two constructions the next investigator had rebuilt by hand. The critic already knew the outcome, so it needs a fair trial.
+
+**Next experiments I'd run**
+1. Give those breakage lists to half of a group of fresh investigators, and see whether they rebuild less.
+2. Repair the State composite, then repeat the Stress step from it.
+3. Ask for one theorem that needs both State and inquiry about organizations, or an explanation of why none is natural.
+
+**Limits:** this is two chains, with one Claude investigator per step. Nobody tried the Stress step without a composite, so I can't say how much work the composite saved. Blinding was also imperfect; the report gives details.
+
+I published nothing and changed no production tools. The six Lab workspaces I used should free themselves around midday, after six idle hours.
+
+Everything is in `Mathematical_Composition_Assessment.md`. For the evidence, use the last copy of `Mathematical_Composition_Evidence.tar.gz`; the two earlier ones are incomplete.
+~~~~
+
+### Build order, locks, provisioning and partial completion · L18392–18638
+
+#### W3 · Operational circumstances that affected the evidence
+
+##### Local compiler scheduler for the corpus (`w/build.py`)
+
+*Operational record, verbatim.* SHA-256 `f259528b942c570dd314558f9c088295b0bf47006f6b24f76e54179dfa350622`.
+
+~~~~python
+import re,sys,os,subprocess,time,threading,pathlib,heapq,json
+SRC=pathlib.Path('/home/claude/w/cde'); OUT=pathlib.Path('/home/claude/w/out'); 
+import collections
+mods={}
+for p in (SRC/'CascadeMemory').rglob('*.lean'):
+    if 'consolidation' in p.parts: continue
+    mods['.'.join(p.relative_to(SRC).with_suffix('').parts)]=p
+imp={}
+for m,p in mods.items():
+    t=p.read_text()
+    imp[m]=[x for x in re.findall(r'^(?:public )?(?:meta )?import (?:all )?([\w.\u00ab\u00bb]+)',t,re.M)]
+def closure(roots):
+    s=set();st=list(roots)
+    while st:
+        m=st.pop()
+        if m in s: continue
+        s.add(m); st+= [i for i in imp[m] if i in mods]
+    return s
+if __name__=='__main__':
+    pats=sys.argv[1:]
+    roots=[m for m in mods if any(re.match(p,m) for p in pats)]
+    C=closure(roots)
+    print('roots',len(roots),'closure',len(C), 'wholeMathlib',sum('Mathlib' in imp[m] for m in C),flush=True)
+    if os.environ.get('DRY'): sys.exit()
+    env=dict(os.environ); LP=env['CLP']; env['LEAN_PATH']=str(OUT)+':'+LP; lean=env['CLEAN']
+    done=set(m for m in C if (OUT/(m.replace('.','/')+'.olean')).exists()); fail={}; run=set(); lock=threading.Condition()
+    users=collections.defaultdict(set)
+    for m in C:
+        for i in imp[m]:
+            if i in C: users[i].add(m)
+    t0=time.time(); times={}
+    heavy={}
+    def hv(m):
+        if m not in heavy:
+            heavy[m]=False; heavy[m]= 'Mathlib' in imp[m] or any(hv(i) for i in imp[m] if i in mods)
+        return heavy[m]
+    if env.get('LIGHT'):
+        C={m for m in C if not hv(m)}
+        print('light',len(C),flush=True)
+    def depth(m,memo={}):
+        if m in memo: return memo[m]
+        memo[m]=1+max([depth(u) for u in users[m]],default=0); return memo[m]
+    order=sorted(C-done,key=lambda m:-depth(m))
+    def worker():
+        while True:
+            with lock:
+                while True:
+                    todo=[m for m in order if m not in done and m not in fail and m not in run]
+                    if not todo: return
+                    bad=[m for m in todo if any(i in fail for i in imp[m])]
+                    for m in bad: fail[m]='dep'
+                    r=next((m for m in todo if m not in fail and all(i not in C or i in done for i in imp[m])),None)
+                    if r: run.add(r); break
+                    lock.wait(5)
+            o=OUT/(r.replace('.','/')); o.parent.mkdir(parents=True,exist_ok=True)
+            t=time.time()
+            q=subprocess.run([lean,'-R',str(SRC),'-o',str(o)+'.olean.tmp','-i',str(o)+'.ilean',str(mods[r])],env=env,cwd=SRC,capture_output=True,text=True)
+            with lock:
+                run.discard(r); times[r]=time.time()-t
+                if q.returncode==0: os.rename(str(o)+'.olean.tmp',str(o)+'.olean'); done.add(r)
+                else: fail[r]=(q.stdout+q.stderr)[-600:]
+                if (len(done)+len(fail))%25==0: print(len(done),len(fail),int(time.time()-t0),flush=True)
+                lock.notify_all()
+    ts=[threading.Thread(target=worker) for _ in range(int(env.get('J','2')))]
+    [t.start() for t in ts];[t.join() for t in ts]
+    print('DONE',len(done),'fail',len(fail),'secs',int(time.time()-t0))
+    json.dump({'fail':fail,'times':times},open('/home/claude/w/build-%d.json'%int(t0),'w'),indent=0)
+    for k,v in list(fail.items())[:8]: print(k,v)
+~~~~
+
+##### Build log (`w/build.log`)
+
+*Operational record, verbatim.* SHA-256 `10ecef9adbac9622471f1729d1bd4e446371fec0a81c9c1158083ce04e82f79d`.
+
+~~~~text
+roots 497 closure 674 wholeMathlib 50
+light 327
+100 0 59
+125 0 105
+150 0 146
+175 0 201
+200 0 236
+225 0 288
+250 0 329
+275 0 398
+300 0 460
+325 0 497
+350 0 531
+DONE 365 fail 0 secs 550
+roots 634 closure 795 wholeMathlib 73
+light 372
+125 0 19
+150 0 70
+175 0 113
+200 0 167
+225 0 217
+250 0 270
+275 0 330
+300 0 372
+325 0 409
+350 0 453
+375 0 494
+400 0 531
+DONE 405 fail 0 secs 548
+roots 497 closure 674 wholeMathlib 50
+375 0 589
+~~~~
+
+##### Build log (`w/build2.log`)
+
+*Operational record, verbatim.* SHA-256 `64e1f93cc4ff32ae9fb7d4e5b777c064d6ada0d292fd9742ccddee0e8fe8728e`.
+
+~~~~text
+roots 178 closure 303 wholeMathlib 18
+~~~~
+
+##### Build log (`w/build3.log`)
+
+*Operational record, verbatim.* SHA-256 `4648800812756c3176d5fac8b20b35ad606feffc3729e1cae8da3579b674cb09`.
+
+~~~~text
+roots 77 closure 145 wholeMathlib 10
+125 0 573
+DONE 145 fail 0 secs 865
+roots 139 closure 217 wholeMathlib 23
+100 0 371
+125 0 1381
+150 0 2224
+~~~~
+
+##### Single-slot Lean runner (`w/shared/lr`)
+
+*Operational record, verbatim.* SHA-256 `d2341e68c98ae473ff5859068b53f95f8e53eafb210a19e25d4bbe65cacbb05e`.
+
+~~~~text
+#!/bin/bash
+# lr FILE.lean [timeout_s] : elaborate one Lean file against the pinned corpus. One at a time machine-wide (waits its turn).
+. /home/claude/w/env.sh
+exec flock /home/claude/w/.leanlock timeout "${2:-240}" "$CLEAN" -R "$(dirname "$(realpath "$1")")" "$1"
+~~~~
+
+##### Provisioning log (`w/prov.log`)
+
+*Operational record, verbatim.* SHA-256 `f4bbe04a7c329ba572a21b78784dd41d4c7576500655e4763bb5a409886224f2`.
+
+~~~~text
+[provision] 1.0.1 (--full): fetching verified runtime artifacts → /home/claude/ch/bundle/1.0.1-aba9cb9abe95c423
+OK  lean          2b7ab1ed8b92d2e6… 607649028 bytes  (release cascade-1.0.1-foundation-1)
+OK  deps-src      ea5324611547cb95… 81719819 bytes  (release cascade-1.0.1-foundation-1)
+OK  deps-native   2a348609c46e691f… 22122428 bytes  (release cascade-1.0.1-foundation-1)
+OK  n-build       cbb29b816fa476ef… 168543943 bytes  (release cascade-1.0.1-foundation-1)
+OK  mathlib-cache d17dc4d8e3d6130c… 477347840 bytes  (release cascade-1.0.1-foundation-1)
+fetched 1.0.1 full runtime (lean deps-src deps-native n-build mathlib-cache) in 8 s → /home/claude/ch/bundle/1.0.1-aba9cb9abe95c423
+[provision] 1.0.1: restoring source, toolchain and compiled foundation (no compilation expected)
+{
+ "lab": "CascadeLab-1.24.1",
+ "foundation": {
+  "foundation": "1.0.1",
+  "archive_sha256": "aef6620e96a7dbc78199450a1b856832f9192e8dc6952d851bb476fb7e968bf2",
+  "manifest_sha256": "385de38018e0bcf059cffccc200704bda87460ff3b932054d06386cabc6188e6",
+  "selected_by": "VERSIONS.json active_release",
+  "adopted": "1.0.1"
+ },
+ "steps": [
+  {
+   "setup": {
+    "archive_ok": true,
+    "members_ok": true,
+    "n_verified": true,
+    "n_root": "/home/claude/ch/lab-work/foundations/1.0.1-385de38018e0bcf0"
+   }
+  },
+  {
+   "runtime": {
+    "cmd": [
+     "/home/claude/w/cde/CascadeRuntime/bin/cascade-runtime",
+     "--lock",
+     "/home/claude/w/cde/CascadeRuntime/locks/1.0.1.json",
+     "--bundle",
+     "/home/claude/ch/bundle/1.0.1-aba9cb9abe95c423",
+     "provision",
+     "--project",
+     "/home/claude/ch/lab-work/foundations/1.0.1-385de38018e0bcf0/NATIVE/LEAN"
+    ],
+    "exit": 0,
+    "status": "ok",
+    "why": null,
+    "verification_kind": "cached: N oleans restored/kept and accepted by Lake's trace check; N's proofs were NOT re-checked by the kernel in this run, and N's compiled `cascade` executable came from the n-build artifact (bytes pinned by RUNTIME_LOCK.json) \u2014 use --fresh or `verify --replay` for fresh checking",
+    "secs": 83.0
+   }
+  }
+ ],
+ "status_now": {
+  "lab": "CascadeLab-1.24.1",
+  "foundation": {
+   "id": "1.0.1",
+   "label": "Cascade 1.0.1 (prerelease 1.0.1-rc.2): Cascade 1.0.0 (= N-r2) on Lean 4.36.0 / Mathlib v4.36.0",
+   "standing": "adopted 4 Dec 2026 (active release 1.0.1); Owner, 4 December 2026, 13:58 EST (18:58 UTC), in the lead engineer's session: \"Adopt 1.0.1: `active_release` \u2192 `1.0.1`, ordinary build `1.0.1+lean4.36.0`.\"",
+   "selected_by": "VERSIONS.json active_release",
+   "adopted": "1.0.1",
+   "archive_sha256": "aef6620e96a7dbc78199450a1b856832f9192e8dc6952d851bb476fb7e968bf2",
+   "native_manifest_sha256": "385de38018e0bcf059cffccc200704bda87460ff3b932054d06386cabc6188e6",
+   "runtime_lock": "/home/claude/w/cde/CascadeRuntime/locks/1.0.1.json",
+   "build_key": "4d236f2ee8f25343e8aa28c3a62ff28853ed5ebe76327e95203d4f49c7f28907"
+  },
+  "lab_root": "/home/claude/w/cde/CascadeLab",
+  "work": "/home/claude/ch/lab-work",
+  "n_root": "/home/claude/ch/lab-work/foundations/1.0.1-385de38018e0bcf0",
+  "n_present": true,
+  "lean_project": "/home/claude/ch/lab-work/foundations/1.0.1-385de38018e0bcf0/NATIVE/LEAN",
+  "server_build": null,
+  "n_built_cli": true,
+  "lean_bin": "/home/claude/ch/runtime-home/toolchains/lean-4.36.0-linux/bin",
+  "lean_version": "Lean (version 4.36.0, x86_64-unknown-linux-gnu, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)",
+  "expected_lean": "4.36.0",
+  "expected_lean_commit": "611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9",
+  "expected_lean_from": "runtime lock of 1.0.1",
+  "expected_mathlib": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
+  "python": "3.13.18"
+ },
+ "ready": true,
+ "next": [
+  "bin/cascadelab capabilities",
+  "bin/cascadelab selftest --lean"
+ ]
+}
+[provision] done in 92 s
+CASCADE SESSION NOT READY for 1.0.1
+  foundation: 1.0.1 (adopted 4 Dec 2026 (active release 1.0.1); Owner, 4 December 2026, 13:58 EST (18:58 UTC), in the lead engineer's session: "Adopt 1.0.1: `active_release` → `1.0.1`, ordinary build `1.0.1+lean4.36.0`."); selected by VERSIONS.json active_release
+  source_identity: ok: archive, runtime lock and build key agree
+  last_setup: {"foundation": "1.0.1", "provision": "ok", "directory": "skipped", "by": "provision-session (in-session)", "at": "2026-12-25T02:58:08Z"}
+  lab_sources: ok
+  scratch_source: 1.0.1 at /home/claude/ch/lab-work/foundations/1.0.1-385de38018e0bcf0
+  runtime: ok: Lean 611c117bfaf7, pins ok, build key 4d236f2ee8f25343, dependency profile full
+  directory: stale or missing: `cascadelab dir build`
+  case_bank: on the research server (bank_* tools) if a commission wants draws; nothing requires them. Exploration, composition and provisional results proceed without the bank
+  next: python3 -I -B CascadeLab/bin/cascadelab dir build
+exit 0
+~~~~
+
+### The compiled evidence that the first study missed · L19352–19489
+
+##### What Laboratory scripts can see, recorded 08:55 UTC
+
+*Verbatim machine output. The compiled facts were readable all along; the first study did not find them.*
+
+~~~~text
+3.12.3 (main, Dec 15 2026, 18:28:39) [GCC 13.3.0] /work 12
+CASCADE_BUILD_ID 1.0.1+lean4.36.0-1657eb89fad5eb75
+CASCADE_FOUNDATION /lab/foundation
+CASCADE_SOURCE /lab/source
+CASCADE_WORK /work
+ELAN_HOME /srv/cascade/shared/elan
+HOME /home/lab
+PATH /srv/cascade/shared/elan/toolchains/leanprover--lean4---v4.36.0/bin:/srv/cascade/shared/elan/bin:/usr/bin:/bin
+['GUIDANCE', 'ci', 'README.md', 'CascadeLab', 'CascadeMemory', 'Research', '.gitignore', 'scripts', 'CLAUDE.md', '.mcp.json', 'ENGINEERING.md', '.github', 'ledger', 'CascadeRuntime', 'CascadeServer', '.claude', 'AGENTS.md', 'sources', 'VERSIONS.json']
+/srv/cascade/shared/elan/toolchains/leanprover--lean4---v4.36.0/bin/lean /srv/cascade/shared/elan/toolchains/leanprover--lean4---v4.36.0/bin/lake
+/ ['opt', 'tmp', 'home', 'work', 'lab', 'srv', 'var', 'run', 'root', 'dev', 'proc', 'etc', 'sbin', 'bin', 'lib64', 'lib', 'usr']
+/srv ['cascade']
+/srv/cascade ['shared']
+/var/lib/cascade FileNotFoundError
+/opt ['sandbox']
+/opt/cascade FileNotFoundError
+/data FileNotFoundError
+/corpus FileNotFoundError
+/foundation FileNotFoundError
+/lab ['corpus', 'directory', 'source', 'foundation']
+/work ['GUIDANCE', 'ci', 'README.md', 'CascadeLab', 'CascadeMemory', 'Research', '.gitignore', 'scripts', 'CLAUDE.md', '.mcp.json', 'ENGINEERING.md', '.github', 'ledger', 'CascadeRuntime', 'CascadeServer', '.claude', 'AGENTS.md', 'sources', 'VERSIONS.json']
+~~~~
+
+##### What Laboratory scripts can see, recorded 08:55 UTC
+
+*Verbatim machine output. The compiled facts were readable all along; the first study did not find them.*
+
+~~~~text
+== /lab/corpus
+/lab/corpus/current/EDITION.json 6736
+/lab/corpus/current/comparison/reading.json.gz 17080656
+/lab/corpus/current/comparison/edition.json 116515
+/lab/corpus/current/comparison/since.json 230389
+/lab/corpus/current/views/landscape.md 7637
+/lab/corpus/current/views/landscape-extended.md 140917
+/lab/corpus/current/views/VIEWS.json 38126
+/lab/corpus/current/views/atlas.json 1208770
+/lab/corpus/current/views/open.md 28287
+/lab/corpus/current/views/landscape.json 13616
+/lab/corpus/current/views/developments/PartialClassification.full.md 15333
+/lab/corpus/current/views/developments/Combinatorics.groups.json 3520
+/lab/corpus/current/views/developments/Balance.md 27206
+/lab/corpus/current/views/developments/MinimalFailure.md 11450
+/lab/corpus/current/views/developments/Organization.full.md 830200
+/lab/corpus/current/views/developments/Support.full.md 157605
+/lab/corpus/current/views/developments/Abstraction.md 27206
+/lab/corpus/current/views/developments/Deterioration.groups.json 4398
+/lab/corpus/current/views/developments/Histories.full.md 404609
+/lab/corpus/current/views/developments/RankedRuns.groups.json 178927
+/lab/corpus/current/views/developments/Relations.full.md 6828
+/lab/corpus/current/views/developments/Feedback.groups.json 53234
+/lab/corpus/current/views/developments ... 246 files
+/lab/corpus/current/facts/wanted.json 197359
+/lab/corpus/current/facts/FACTS.json 7166
+/lab/corpus/current/facts/headers.json 2190314
+/lab/corpus/current/facts/facts.jsonl 41760062
+/lab/corpus/current/reader/TOOL 65
+/lab/corpus/current/reader/VERSIONS.json 5736
+/lab/corpus/current/resolver/resolver.json 8414726
+/lab/corpus/current/population/structure.jsonl 95457721
+/lab/corpus/current/population/POPULATION.json 1497
+/lab/corpus/current/index/declarations.001.json 1499861
+/lab/corpus/current/index/declarations.002.json 1499946
+/lab/corpus/current/index/families.001.json 765280
+/lab/corpus/current/index/declarations.004.json 1452194
+/lab/corpus/current/index/REPORT.md 2294
+/lab/corpus/current/index/META.json 106730
+/lab/corpus/current/index/families.000.json 1414625
+/lab/corpus/current/index/declarations.000.json 1499949
+/lab/corpus/current/index/declarations.003.json 1499945
+/lab/corpus/current/index/units.json 377746
+/lab/corpus/current/leads/leads.json 532102
+/lab/corpus/editions/corpus--1.0.1+lean4.36.0-1657eb89fad5eb75--a7a075785c00/EDITION.json 6736
+/lab/corpus/editions/corpus--1.0.1+lean4.36.0-1657eb89fad5eb75--a7a075785c00/comparison/reading.json.gz 17080656
+/lab/corpus/editions/corpus--1.0.1+lean4.36.0-1657eb89fad5eb75--a7a075785c00/comparison/edition.json 116515
+/lab/corpus/editions/corpus--1.0.1+lean4.36.0-1657eb89fad5eb75--a7a075785c00/comparison/since.json 230389
+/lab/corpus/editions/corpus--1.0.1+lean4.36.0-1657eb89fad5eb75--a7a075785c00/views/landscape.md 7637
+/lab/corpus/editions/corpus--1.0.1+lean4.36.0-1657eb89fad5eb75--a7a075785c00/views/landscape-extended.md 140917
+/lab/corpus/editions/corpus--1.0.1+lean4.36.0-1657eb89fad5eb75--a7a075785c00/views/VIEWS.json 38126
+/lab/corpus/editions/corpus--1.0.1+lean4.36.0-1657eb89fad5eb75--a7a075785c00/views/atlas.json 1208770
+/lab/corpus/editions/corpus--1.0.1+lean4.36.0-1657eb89fad5eb75--a7a075785c00/views/open.md 28287
+/lab/corpus/editions/corpus--1.0.1+lean4.36.0-1657eb89fad5eb75--a7a075785c00/views/landscape.json 13616
+/lab/corpus/editions/corpus--1.0.1+lean4.36.0-1657eb89fad5eb75--a7a075785c00/facts/wanted.json 197359
+/lab/corpus/editions/corpus--1.0.1+lean4.36.0-1657eb89fad5eb75--a7a075785c00/facts/FACTS.json 7166
+/lab/corpus/editions/corpus--1.0.1+lean4.36.0-1657eb89fad5eb75--a7a075785c00/facts/headers.json 2190314
+/lab/corpus/editions/corpus--1.0.1+lean4.36.0-1657eb89fad5eb75--a7a075785c00/facts/facts.jsonl 41760062
+/lab/corpus/editions/corpus--1.0.1+lean4.36.0-1657eb89fad5eb75--a7a075785c00/reader/TOOL 65
+/lab/corpus/editions/corpus--1.0.1+lean4.36.0-1657eb89fad5eb75--a7a075785c00/reader/VERSIONS.json 5736
+/lab/corpus/editions/corpus--1.0.1+lean4.36.0-1657eb89fad5eb75--a7a075785c00/resolver/resolver.json 8414726
+/lab/corpus/editions/corpus--1.0.1+lean4.36.0-1657eb89fad5eb75--a7a075785c00/population/structure.jsonl 95457721
+/lab/corpus/editions/corpus--1.0.1+lean4.36.0-1657eb89fad5eb75--a7a075785c00/population/POPULATION.json 1497
+/lab/corpus/editions/corpus--1.0.1+lean4.36.0-1657eb89fad5eb75--a7a075785c00/index/declarations.001.json 1499861
+/lab/corpus/editions/corpus--1.0.1+lean4.36.0-1657eb89fad5eb75--a7a075785c00/index/declarations.002.json 1499946
+/lab/corpus/editions/corpus--1.0.1+lean4.36.0-1657eb89fad5eb75--a7a075785c00/index/families.001.json 765280
+/lab/corpus/editions/corpus--1.0.1+lean4.36.0-1657eb89fad5eb75--a7a075785c00/index/declarations.004.json 1452194
+/lab/corpus/editions/corpus--1.0.1+lean4.36.0-1657eb89fad5eb75--a7a075785c00/index/REPORT.md 2294
+/lab/corpus/editions/corpus--1.0.1+lean4.36.0-1657eb89fad5eb75--a7a075785c00/index/META.json 106730
+/lab/corpus/editions/corpus--1.0.1+lean4.36.0-1657eb89fad5eb75--a7a075785c00/index/families.000.json 1414625
+/lab/corpus/editions/corpus--1.0.1+lean4.36.0-1657eb89fad5eb75--a7a075785c00/index/declarations.000.json 1499949
+/lab/corpus/editions/corpus--1.0.1+lean4.36.0-1657eb89fad5eb75--a7a075785c00/index/declarations.003.json 1499945
+/lab/corpus/editions/corpus--1.0.1+lean4.36.0-1657eb89fad5eb75--a7a075785c00/index/units.json 377746
+/lab/corpus/editions/corpus--1.0.1+lean4.36.0-1657eb89fad5eb75--a7a075785c00/leads/leads.json 532102
+/lab/corpus/tool/a7a0fbdfb9d15e5e13518892ca345bd814b026098b53343547818e6f182096e9/dump 239092880
+== /lab/directory
+/lab/directory/declarations.jsonl 69418655
+/lab/directory/META.json 809
+/lab/directory/refs/structure.jsonl 12261628
+/lab/directory/refs/modules.json 79045
+/lab/directory/refs/META.json 1596
+/lab/directory/refs/references.jsonl 26669056
+/lab/directory/axioms/axioms.tsv 738378
+/lab/directory/axioms/META.json 632
+CompletedProcess(args="find /lab/corpus/ -name '*.olean' | head -3; find /lab/corpus/ -name '*.olean' | wc -l; free -g | head -2; nproc; which gcc g++ cc; python3 -c 'import numpy,networkx,scipy;print(networkx.__version__,scipy.__version__)'", returncode=1, stdout='0\n               total        used        free      shared  buff/cache   available\nMem:              47           2          35           0           8          44\n12\n/usr/bin/gcc\n/usr/bin/g++\n/usr/bin/cc\n', stderr='Traceback (most recent call last):\n  File "<string>", line 1, in <module>\nModuleNotFoundError: No module named \'scipy\'\n')
+~~~~
+
+##### What Laboratory scripts can see, recorded 08:55 UTC
+
+*Verbatim machine output. The compiled facts were readable all along; the first study did not find them.*
+
+~~~~text
+{"built_at": "2026-12-25T05:39:03Z", "coverage": {"compiled": 2312, "files": 2312, "left_out": 0, "not_compiled": [], "population_records": 42356, "population_units": 2312}, "foundation": "portable-6476e1ce867184b2a67df68cb6b7e1b8d72bc4054665076f76c01b0a4c3958a2", "foundation_build": "1.0.1+lean4.36.0-1657eb89fad5eb75", "lean": "Lean (version 4.36.0, x86_64-unknown-linux-gnu, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)", "outputs": "201a1fdff97c9327cf89fa9dbdaef854690576724cab850d687b7cf6fd691301", "revision": "f0d00339fa7219d8f8ae553db6344398977e2030", "schema": "CASCADE-CORPUS-EDITION-1", "secs": 551.5, "sources": "8f323abbe00b50aef063edd08a5425888ecfdc3b875e58f9c67ecd85db723a4e", "stages": {"comparison": {"code": {"assess.py": "c8b31b78225d4c495f57c20843b3f18bd458c60911efa14266593b628e6f181c", "compare.py": "35e7574135430f8741b0c07615cb1d953513e88682a8c8e2d37fff45ed4a5529", "families.py": "6d159a3a24c78f79ce57faaecfc5ca9b9a63191488dc37139db4047bd13f8a2f", "resolver.py": "edb663f733b2e7abeace11b5c9e12a1e2afb3a128f4d6d78e0cca9c48a1d00f5"}, "config": {"integrity.json": "331a9fa7ba482ddc504385f442d69dfb17db6116e42d41f82d6b0b4a10328884", "settings.json": "6ed9b58f003d80abfa2fe45a944cb9c629189f10b34e9957abc5d88e8e656f9e"}, "inputs": {"dump": "c2ed03f97967c541d0220fcb581e8229c3170a22799e5ac2867df4866e7c8b49"}, "output": "a6e8acdd951a600cc284c3cc78d572ebe6c364632e40b54e4c4c49e499048f4a", "reused": false, "secs": 97.6}, "dump": {"code": {"Dump.lean": "e467f590f0f3853f
+FACTS {"counts": {"kind:abbrev": 486, "kind:definition": 10155, "kind:inductive": 401, "kind:instance": 215, "kind:opaque": 2, "kind:structure": 336, "kind:theorem": 23152, "kind:wanted": 61, "role:bridge": 1032, "role:characterization": 2171, "role:equivalence": 469, "role:limit": 1167, "role:obstruction": 376, "role:separation": 255, "role:specialization": 536, "role:witness": 584, "tier:foundation": 10256, "tier:research": 24552}, "declarations": 34808, "files": {"facts.jsonl": "2e7872ce509e7a0ddd7be16215b5f67f919ffc0bb74032a52a68a125c7983d95", "headers.json": "2c16743e4d559d15b897697b36b324ccda521bab34a46751507831a7c23dcff1", "wanted.json": "7b37ab81538c2cfd2cf093150457872b55a7a84e26c6de27c17cb8392432f041"}, "foundation": "portable-6476e1ce867184b2a67df68cb6b7e1b8d72bc4054665076f76c01b0a4c3958a2", "glossed_primitives": 612, "schema": "CASCADE-FACTS-1", "unglossed_primitives": ["Cascade.Agreement.CommonQuestion.Pos", "Cascade.Agreement.CommonQuestion.Wiring", "Cascade.Agreement.ProfileTests.Test", "Cascade.Ans", "...135"], "wanted": {"open": 61, "proved": 0, "refuted": 0, "undecided": 0}}
+facts/facts.jsonl keys ['binders', 'body_key', 'denies', 'digests', 'doc', 'end', 'established', 'file', 'form', 'kind', 'line', 'module', 'name', 'outside', 'parts', 'refs', 'roles', 'sig', 'size', 'specializes', 'tier', 'value', 'witness_for']
+{"binders": [["d", 0], ["d", 0], ["d", 0], ["d", 1], "...5"], "digests": {"closure": "fcaaa3b466ca6bb1a1af27951a29c3d8", "gloss": "6b6cf81cf0cd436c24977c86477971b5", "statement": "18192a476005700c3ea58bed51d74e0e"}, "doc": "Negative control: an agreement proof that reuses another route's agreement theorem.", "end": 310, "established": "proved", "file": "Cascade:NATIVE/LEAN/Audit.lean", "kind": "theorem", "line": 306, "module": "Audit", "name": "Audit.aliasAgree", "outside": ["Nat", "And", "Eq", "Bool", "...5"], "refs": {"proof": ["Cascade.Answer.mentioned_agree"], "statement": ["Cascade.Answer.PolarAsk", "Cascade.Verdict", "Cascade.Answer.freeFamily", "Cascade.Answer.qfQ", "...7"]}, "roles": ["specialization"], "sig": "Audit.aliasAgree (n : \u2115) (a : Cascade.Answer.PolarAsk) (v : Cascade.Verdict)\n  (hp : Cascade.Answer.freeFamily a.I = true \u2227 Cascade.Answer.qfQ a.q = true)\n  (h ", "size": [26, 29], "specializes": "Cascade.Answer.mentioned_agree", "tier": "foundation"}
+population/structure.jsonl keys ['doc', 'end_line', 'file', 'kind', 'line', 'module', 'name', 'private', 'stree', 'tier', 'type', 'unit', 'unused', 'user_name', 'value_refs']
+{"doc": "", "end_line": 62, "file": "CascadeMemory/Language/Horn/MeetClosure.lean", "kind": "theorem", "line": 54, "module": "CascadeMemory.Language.Horn.MeetClosure", "name": "Cascade.Language.Clause.polInf_mem", "stree": ["A", "i", "Cascade.Language.Signature", ["A", "i", ["T"], ["A", "i", ["A", "d", "[3]", "Bool"], ["A", "i", "[4]", "[4]"]]]], "tier": "research", "type": "\u2200 {\u03c3 : Cascade.Language.Signature} {E : Type} {pol : \u03c3.rel \u2192 Bool} {base I J : Cascade.Language.Interp \u03c3 E}\n  {lo up : \u03c3.rel \u2192 List E \u2192 Prop} {Cs : Set (Cascade", "unit": "research:CascadeMemory/Language/Horn/MeetClosure", "unused": [], "value_refs": ["And", "And.intro", "And.left", "And.right", "...46"]}
+/lab/directory/refs/references.jsonl {"name": "Audit.agreementTheorems", "kind": "def", "module": "Audit", "line": 76, "end_line": 79, "prop": false, "typeHash": "3499826834", "type": "List Lean.Name", "doc": "The agreement theorems of the routes and of the description-count procedures.", "type_refs": ["Lean.Name", "List"], "value_refs": ["Audit.routeEntries", "Cascade.Answer.RouteInfo", "Cascade.Answer.RouteInfo.agreement", "HAppend.hAppend", "Lean.Name", "Lean.Name.mkStr3", "List", "List.cons", "List.instAppend", "List.map", "List.nil", "Prod", "Prod.snd", "String", "instHAppendOfAppend"], "unsafe": false, "partial": false, "aux": false, "layer": "verification", "book": null}
+
+headers {"CascadeMemory/Abstraction/Bridges/AdmittedIntermediates.lean": "# Unmediated steps and the elements admitted between them\n\nAn unmediated step stays unmediated when fewer elements are admitted (`AdjUnmediated.restrict`).  Adm", "CascadeMemory/Abstraction/Bridges/BoundedMediation.lean": "# Mediation within a bound\n\n`MediatedLe R l x y` bounds the length of the mediating route by `l`; `x \u2192 y` is mediated iff it is mediated within some\nbound (`med", "CascadeMemory/Abstraction/Bridges/Cro
+~~~~
+
+#### W4 · Debris and partial results kept whole
+
+### Before and after supplying the missing premises · L20808–20845
+
+##### Debris (`w/A/E.lean`)
+
+*Verbatim; superseded, partial or generated.* SHA-256 `349821cd7cb569bba9078d270772f12b160f6685231fc0d14083195f5dd2ae0f`.
+
+~~~~lean
+import Mathlib.Tactic
+import CascadeMemory.Withdrawal.Core
+import CascadeMemory.Family.UpperSets.Boundary
+import CascadeMemory.Inquiry.RestrictionFutures.MeetFutures
+import CascadeMemory.Inquiry.Issues.MentionSome
+import CascadeMemory.Dynamics.Bisimulation.CoarsestStableRefinement
+
+open Cascade Cascade.Withdrawal Cascade.Family.UpperSets.Boundary Set
+
+section
+variable {α : Type} (U : Set (Set α)) (C Y : Set α) (hC : C.Finite)
+include hC in
+#time example : C \ Y ∈ blocker U ↔ ∃ S ∈ Grounds (blocker U) C, Disjoint S Y := by exact?
+#time example [Finite α] (T : Set α) : T ∈ blocker U ↔ ∀ M ∈ maximalsCompl (blocker U), (T ∩ Mᶜ).Nonempty := by exact?
+include hC in
+#time example (h1 : IsUpperSet (blocker U)) (h2 : MinComplete (blocker U) C) : C \ Y ∈ blocker U ↔ ∃ S ∈ Grounds (blocker U) C, Disjoint S Y := by exact?
+end
+~~~~
+
+##### Debris (`w/A/E.log`)
+
+*Verbatim; superseded, partial or generated.* SHA-256 `5def23b7b8f86c8130246126897b70fa89178d28d25ee45e244b94f88ab86ac6`.
+
+~~~~text
+E.lean:13:84: error: `exact?` could not close the goal. Try `apply?` to see partial suggestions.
+time: 52786ms
+E.lean:14:112: error: `exact?` could not close the goal. Try `apply?` to see partial suggestions.
+time: 673ms
+Try this:
+  [apply] exact survives_iff h1 h2 Y
+time: 61ms
+~~~~
+
+### The narrower probe and its four pairs · L21674–21708
+
+##### Debris (`w/A/probe3.log`)
+
+*Verbatim; superseded, partial or generated.* SHA-256 `5e63d0b5f7b514eb3c3f58396f2c14f5cb77833468dca40b4da0267ee19970d7`.
+
+~~~~text
+mods-decls=9863 thms=5631 supplierEntries=6001 viaConjunctOrExists=1795 matchMs=2873
+nonGenericPropHyps=1921 skippedOver300Cands=0 hypsWithCrossDevSupplier=666 pairs=3575 median=3 p90=14 max=46
+hypsWith1to3=358 pairsNoNewHyp=2418
+thmsConcludingIsLower/UpperSet=15 pointwiseDownClosureThms=0
+control isUpperSet_blocker consumers=26 includes_survives_iff=true e.g. [Cascade.Withdrawal.grounds_eq_minimals_blocker, Cascade.Withdrawal.future_iff_grounds_eq, Cascade.Withdrawal.future_iff_grounds_eq, Cascade.Inquiry.RestrictionFutures.MeetFutures.mem_iff_forall_maxOut, Cascade.Withdrawal.mem_iff_ground_sub, Cascade.Withdrawal.future_le_iff_grounds_subset, Cascade.Withdrawal.sameFuture_iff_of_left_complete, Cascade.Withdrawal.minComplete_univ_iff_generated]
+Probe3.lean:794:10: warning: Variable name `nGen` is not explicitly referenced.
+
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _nGen
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+Probe3.lean:798:10: warning: Variable name `ctl` is not explicitly referenced.
+
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _ctl
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+~~~~
+
+##### Debris (`w/A/pairs_gen_def.tsv`)
+
+*Verbatim; superseded, partial or generated.* SHA-256 `29d588ac2b9bcd86492aad925e3a4f6d195f8a723a769c418b402ba588bd78b4`.
+
+~~~~text
+Cascade.Inquiry.Menus.Preservation.Antichain.antichain	Inquiry	Cascade.Support.Comparisons.pair_mem_U	Support	1	1
+Cascade.Inquiry.Menus.Preservation.Antichain.antichain	Inquiry	Cascade.Language.card_injective_hom_eq	Language	15	1
+Cascade.Form.Splits.LocalHull.hull_least	Form	Cascade.Agreement.Rejoining.Factorization.realized_canon_of_realized_univ	Agreement	7	2
+Cascade.Form.Splits.LocalHull.hull_least	Form	Cascade.Agreement.Rejoining.Factorization.canon_univ_eq	Agreement	7	2
+~~~~
+
+### Generating and challenging 200 ranked candidates · L25287–25746
+
+##### Debris (`w/C/lean/mk.sh`)
+
+*Verbatim; superseded, partial or generated.* SHA-256 `57524b398bfba0512842b97b21c52d1f44c55a1adf8530636d34e2f768483cb7`.
+
+~~~~bash
+#!/bin/bash
+# mk.sh OUT IMPORTS_FILE BODY... : concatenate into one Lean file (no local oleans needed)
+o=$1; i=$2; shift 2; { cat "$i"; for b in "$@"; do cat "$b.body.lean"; done; } > "$o.lean"
+~~~~
+
+##### Debris (`w/C/round2/items.body.lean`)
+
+*Verbatim; superseded, partial or generated.* SHA-256 `7b8ebcad93991ca7b499855eb286deeb346ee0e744d877393c867f0566d5baf4`.
+
+~~~~lean
+def items : Array (Nat × Lean.Name × Lean.Name × Nat × Nat × String) := #[
+(1, `Cascade.Frontier.Problem.maxL_mem, `Organization.Redescription.WithoutSection.ge10, 2, 1, "direct"),
+(2, `Cascade.Observation.resolves_self, `Cascade.Inquiry.DisturbingTests.adaptive_le_joint_of_repeatable, 8, 0, "direct"),
+(3, `Cascade.Reference.Atoms.holds_ofHolds, `Cascade.Organization.CellScope.Listing.semanticAnswerA_congrC, 4, 0, "direct"),
+(4, `Cascade.Reference.Atoms.holds_ofHolds, `Cascade.Organization.CellScope.Listing.possibleAnsA_congrC, 4, 0, "direct"),
+(5, `Inquiry.vars_fixG, `Cascade.mkIn_ref_allowed, 4, 1, "direct"),
+(6, `Inquiry.vars_fixG, `Cascade.Supplied.mkIn_ref_allowed, 4, 1, "direct"),
+(7, `Cascade.Organization.Symmetry.labelFree_coInSome, `Cascade.Organization.Symmetry.bath_cannot_select, 1, 0, "direct"),
+(8, `Cascade.Language.Completions.coreReal_spec, `Organization.Redescription.WithoutSection.ge10, 2, 2, "direct"),
+(9, `Form.Pres.Open.Cut.leaf_iff_parts, `Organization.Redescription.WithoutSection.ge10, 2, 1, "direct"),
+(10, `Cascade.Inquiry.DisturbingTests.DisturbingSteps.current_eq_eff, `Cascade.Answer.Coverage.Fallback.which_account_directed, 2, 2, "direct"),
+(11, `Cascade.Organization.Symmetry.labelFree_coInSome, `Cascade.Organization.Symmetry.floorOnly_no_row_wsx, 1, 0, "direct"),
+(12, `Organization.Redescription.Gen.Coarsening.coarsen_completes, `Form.ContractChecks.refuted_yet_criterion_holds, 1, 1, "direct"),
+(13, `Organization.Redescription.Gen.Section.lift_completes, `Form.ContractChecks.refuted_yet_criterion_holds, 1, 1, "direct"),
+(14, `Cascade.Answer.Coarse.resolves_outs_iff, `Cascade.Inquiry.DisturbingTests.adaptive_le_joint_of_repeatable, 8, 1, "direct"),
+(15, `Cascade.Answer.Coarse.resolves_outs_univ_iff_rightSat, `Cascade.Inquiry.DisturbingTests.adaptive_le_joint_of_repeatable, 8, 1, "direct"),
+(16, `Cascade.Organization.Occurrence.SpanBicategory.ends_hom, `Cascade.Reference.finishRun_verdict, 5, 0, "direct"),
+(17, `Cascade.Inquiry.DisturbingTests.DisturbingSteps.current_eq_eff, `Cascade.Answer.Coverage.Fallback.polar_account_directed, 2, 2, "direct"),
+(18, `Organization.Perspectives.allow_not_partitioned, `Cascade.PriorArt.Harel.setMeans_atom_iff_of_unpartitioned, 6, 0, "direct"),
+(19, `Organization.Perspectives.cell_not_partitioned, `Cascade.PriorArt.Harel.setMeans_atom_iff_of_unpartitioned, 6, 0, "direct"),
+(20, `Cascade.Inquiry.DisturbingTests.DisturbingSteps.Damage.strong_settles_original, `Cascade.Inquiry.DisturbingTests.DisturbingSteps.now_of_original_after_run, 8, 0, "direct"),
+(21, `Cascade.Organization.Adjacency.adm_W01, `Cascade.Organization.Adjacency.adjBody_holds, 2, 0, "direct"),
+(22, `Cascade.Inquiry.CommonExperiment.Affine.Follows.commands_mem, `Cascade.Withdrawal.Ledgers.EntryLedger.pooled_no_split, 9, 2, "direct"),
+(23, `Inquiry.checkQ_guard, `Cascade.Organization.Refused.cycle_refused_and_answered, 1, 0, "direct"),
+(24, `Cascade.Agreement.Rejoining.Reconstruction.R_subset, `Cascade.Inquiry.ChangeVersusRevision.Table.present_sufficient_on_A, 2, 2, "direct"),
+(25, `Cascade.Agreement.Rejoining.Reconstruction.R_subset, `Cascade.Inquiry.ChangeVersusRevision.Table.present_sufficient_on_A, 3, 2, "direct"),
+(26, `Cascade.Withdrawal.Windows.reduced_sub, `Cascade.Inquiry.ChangeVersusRevision.Table.present_sufficient_on_A, 3, 2, "direct"),
+(27, `Cascade.Reference.Policies.fsemA_reportFml, `Cascade.Organization.Occupancy.Attribution.furnaceWorld_admissible, 6, 1, "direct"),
+(28, `Cascade.Reference.Policies.reportHolds_iff_accepted, `Cascade.Organization.Occupancy.Attribution.furnaceWorld_admissible, 6, 1, "direct"),
+(29, `Cascade.Reference.BearerRenaming.reportHolds_ren, `Cascade.Organization.Occupancy.Attribution.furnaceWorld_admissible, 6, 1, "direct"),
+(30, `Inquiry.answerOf_condAll, `Cascade.Organization.Occupancy.Attribution.admittedOcc_congr, 6, 0, "direct"),
+(31, `Cascade.FinHigraph.acyclicFast_eq, `Cascade.Organization.Occupancy.Attribution.admittedOcc_congr, 6, 0, "direct"),
+(32, `Cascade.FinHigraph.disjointSourceFast_eq, `Cascade.Organization.Occupancy.Attribution.admittedOcc_congr, 6, 0, "direct"),
+(33, `Cascade.Correspondence.Harel.setMeans_iff_exists_ordMeans, `Organization.CellGen.Spec.source_meaning_listed, 3, 1, "direct"),
+(34, `Cascade.Answer.ofOutcome_answer, `Inquiry.inspect_verdict_sound, 6, 1, "direct"),
+(35, `Cascade.Inquiry.Schema.Bridge.Residual.resolves_pair_iff_cells, `Cascade.Observation.FibreConstancy.amalg_of_fd, 6, 1, "direct"),
+(36, `Organization.Supplier.tabulate_holds, `Cascade.Support.Separation.Transfer.relevant_supplier, 4, 1, "direct"),
+(37, `Cascade.Reference.Enumeration.decode_solution, `Cascade.Organization.Adjacency.adjBody_holds, 2, 2, "direct"),
+(38, `Inquiry.accept_subset, `Cascade.Organization.Adjacency.adjBody_holds, 2, 1, "direct"),
+(39, `Cascade.Organization.Symmetry.labelFree_coIn, `Cascade.Organization.Symmetry.bath_cannot_select, 1, 0, "direct"),
+(40, `Cascade.Observation.FibreConstancy.AdequateClosures.exists_determined_iff, `Cascade.State.Observation.History.decider_reads_beginning, 3, 2, "direct"),
+(41, `Cascade.Form.Glue.Attachment.matched_upper, `Cascade.Organization.Views.BooleanReadings.matched_modes_injective, 3, 0, "direct"),
+(42, `Inquiry.condAll_subset, `Cascade.Organization.Occupancy.Attribution.ref_occupant, 6, 1, "direct"),
+(43, `Inquiry.accept_subset, `Cascade.Organization.Occupancy.Attribution.ref_occupant, 6, 1, "direct"),
+(44, `Cascade.Reference.Enumeration.decode_solution, `Cascade.Organization.Occupancy.Attribution.ref_occupant, 6, 2, "direct"),
+(45, `Cascade.Form.Graph.DirectedReach.noNewFromTarget, `Organization.Perspectives.rtg_from_acls, 6, 1, "direct"),
+(46, `Cascade.Form.Graph.DirectedReach.returnLink, `Organization.Perspectives.rtg_from_acls, 6, 1, "direct"),
+(47, `Cascade.Form.Graph.DirectedReach.oneBit, `Organization.Perspectives.rtg_from_acls, 6, 1, "direct"),
+(48, `Cascade.Form.Graph.DirectedReach.reach_add_eq_iff, `Organization.Perspectives.rtg_from_cls, 7, 1, "direct"),
+(49, `Cascade.Form.Graph.DirectedReach.returnLink, `Organization.Perspectives.rtg_from_cls, 7, 1, "direct"),
+(50, `Cascade.PriorArt.Harel.mem_sigmaStar_iff, `Organization.Perspectives.rtg_from_cls, 7, 1, "direct"),
+(51, `Cascade.Organization.Symmetry.labelFree_coIn, `Cascade.Organization.Symmetry.floorOnly_no_row_wsx, 1, 0, "direct"),
+(52, `Cascade.Organization.Redescription.MultiSection.lift_completes, `Form.ContractChecks.refuted_yet_criterion_holds, 1, 2, "direct"),
+(53, `Cascade.Correspondence.Harel.mem_sigmaStar_iff, `Organization.CellGen.Spec.subStar_root, 2, 1, "direct"),
+(54, `Cascade.FinHigraph.Descendants.mem_cons_desc, `Organization.CellGen.Spec.subStar_root, 2, 1, "direct"),
+(55, `Cascade.Form.Graph.DirectedReach.reach_add_eq_iff, `Cascade.Inquiry.Closure.partOf_of_linked, 2, 1, "direct"),
+(56, `Cascade.Form.Graph.DirectedReach.noNewFromTarget, `Cascade.Inquiry.Closure.partOf_of_linked, 2, 1, "direct"),
+(57, `Organization.Redescription.coarsen_G1_routeEquiv_Gone, `Form.Pres.ans_of_entailsReq, 5, 2, "direct"),
+(58, `Organization.Redescription.Joint.Atomic.top_ans, `Form.Pres.ans_of_entailsReq, 5, 2, "direct"),
+(59, `Organization.Redescription.Joint.Atomic.ans_eq, `Form.Pres.ans_of_entailsReq, 5, 2, "direct"),
+(60, `Cascade.Organization.Correspondence.Composites.class_agreement_iff, `Cascade.Withdrawal.Ledgers.EntryLedger.pooled_no_split, 9, 3, "direct"),
+(61, `Cascade.Organization.Perspectives.JointPlacement.effective_image_iff_erase_closed, `Cascade.Withdrawal.Ledgers.EntryLedger.pooled_no_split, 9, 3, "direct"),
+(62, `Cascade.Correspondence.Harel.mem_sigmaStar_iff, `Cascade.Organization.ProductMeaning.NestedClassification.NSpec.subStar_le, 3, 1, "direct"),
+(63, `Cascade.FinHigraph.Descendants.mem_cons_desc, `Cascade.Organization.ProductMeaning.NestedClassification.NSpec.subStar_le, 3, 1, "direct"),
+(64, `Cascade.Language.Table.canonOf_posEx, `Organization.Language.ParallelOccurrences.posEx_iff, 1, 0, "direct"),
+(65, `Cascade.Language.memSort_posEx, `Organization.Language.ParallelOccurrences.posEx_iff, 1, 0, "direct"),
+(66, `Cascade.Language.Table.canon_posEx, `Organization.Language.ParallelOccurrences.posEx_iff, 1, 0, "direct"),
+(67, `Cascade.FinHigraph.constituent_of_means_atom, `Organization.Perspectives.merge_transports, 2, 1, "direct"),
+(68, `Cascade.Reference.BearerRenaming.constituentOf_ren, `Organization.Perspectives.merge_transports, 2, 1, "direct"),
+(69, `Cascade.Reference.Placement.constituentOf_iff_istar, `Organization.Perspectives.merge_transports, 2, 1, "direct"),
+(70, `Cascade.Language.DisjointUnion.nonempty_of_decides, `Cascade.Organization.Occupancy.DatedLogs.constituent_final_iff_rigid, 14, 2, "direct"),
+(71, `Cascade.PriorArt.Harel.mem_sigmaPlus_iff, `Organization.Perspectives.rank_tc, 6, 1, "direct"),
+(72, `Cascade.PriorArt.Harel.transGen_of_mem_sigmaPow_succ, `Organization.Perspectives.rank_tc, 6, 1, "direct"),
+(73, `Organization.Perspectives.allow_not_partitioned, `Cascade.PriorArt.Harel.setMeans_atom_of_unpartitioned, 7, 1, "direct"),
+(74, `Organization.Perspectives.cell_not_partitioned, `Cascade.PriorArt.Harel.setMeans_atom_of_unpartitioned, 7, 1, "direct"),
+(75, `Cascade.Language.memSort_posEx, `Cascade.Organization.Correspondence.AdjoinedWholeQuestions.uniqueness_not_posEx, 1, 0, "direct"),
+(76, `Cascade.Language.Table.canonOf_posEx, `Cascade.Organization.Correspondence.AdjoinedWholeQuestions.uniqueness_not_posEx, 1, 0, "direct"),
+(77, `Cascade.Language.memSort_posEx, `Organization.Language.addWhole_posEx_iff, 5, 0, "direct"),
+(78, `Cascade.Language.Table.canonOf_posEx, `Organization.Language.addWhole_posEx_iff, 5, 0, "direct"),
+(79, `Cascade.Language.Table.canon_posEx, `Organization.Language.addWhole_posEx_iff, 5, 0, "direct"),
+(80, `Organization.CellGen.Spec.source_setMeans_iff_cellOrg, `Organization.CellGen.Spec.source_meaning_listed, 3, 1, "direct"),
+(81, `Cascade.Correspondence.Harel.ordMeans_atom_iff_setMeans_of_unpartitioned, `Organization.CellGen.Spec.source_meaning_listed, 3, 2, "direct"),
+(82, `Cascade.TreeFamily.Tree.mem_map_joint, `Organization.IntegratedLaws.famL_congr, 2, 0, "direct"),
+(83, `Cascade.Assembly.route_eq_shareRoute, `Organization.IntegratedLaws.famL_congr, 2, 0, "direct"),
+(84, `Cascade.Decomposition.mem_map_atPos_iff, `Organization.IntegratedLaws.famL_congr, 2, 0, "direct"),
+(85, `Cascade.Organization.Correspondence.Wholes.resolves_iff_restrict, `Cascade.Observation.FibreConstancy.amalg_of_fd, 6, 1, "direct"),
+(86, `Cascade.Inquiry.DisturbingTests.more_informative_iff, `Cascade.Observation.FibreConstancy.amalg_of_fd, 6, 1, "direct"),
+(87, `Organization.Supplier.tabulate_holds, `Cascade.Support.Separation.Transfer.answerOfA_congr, 4, 2, "direct"),
+(88, `Organization.Language.ParallelOccurrences.posEx_iff, `Cascade.Language.exists_hom_of_posEx, 12, 2, "direct"),
+(89, `Cascade.Standin.worldNo_iff, `Inquiry.accept_possible_mono, 5, 1, "direct"),
+(90, `Cascade.Standin.worldYes_iff, `Inquiry.accept_possible_mono, 5, 1, "direct"),
+(91, `Cascade.FinHigraph.subPlus_of_mem_descF, `Organization.CellGen.Spec.subPlus_persp, 4, 2, "direct"),
+(92, `Cascade.Correspondence.Harel.mem_sigmaPlus_iff, `Organization.CellGen.Spec.subPlus_persp, 4, 2, "direct"),
+(93, `Cascade.FinHigraph.Descendants.mem_desc, `Organization.CellGen.Spec.subPlus_persp, 4, 2, "direct"),
+(94, `Form.Pres.ans_iff_pairRoute, `Organization.Rival.Gl_reach, 6, 2, "direct"),
+(95, `Form.Pres.ans_iff_dist, `Organization.Rival.Gl_reach, 6, 2, "direct"),
+(96, `Form.Pres.pairRoute_iff_ans, `Organization.Rival.Gl_reach, 6, 2, "direct"),
+(97, `Cascade.Correspondence.Harel.mem_sigmaStar_iff, `Organization.CellGen.Spec.subStar_persp_ne_root, 4, 2, "direct"),
+(98, `Cascade.FinHigraph.Descendants.mem_cons_desc, `Organization.CellGen.Spec.subStar_persp_ne_root, 4, 2, "direct"),
+(99, `Cascade.Inquiry.Revision.family_suffices_iff, `Cascade.Withdrawal.Ledgers.EntryLedger.fut_fam_of_fut, 9, 2, "direct"),
+(100, `Cascade.Inquiry.Revision.summary_suffices_iff, `Cascade.Withdrawal.Ledgers.EntryLedger.fut_fam_of_fut, 9, 2, "direct"),
+(101, `Cascade.Answer.noAdmissible_of_globalGuard_false, `Cascade.Inquiry.Revision.noAdmissible_of_constraints, 1, 1, "direct"),
+(102, `Cascade.Choice.Transversal.jointCell_subset, `Cascade.Organization.ElementField.Integrated.field_selection, 7, 1, "direct"),
+(103, `Cascade.Withdrawal.Windows.reduced_sub, `Cascade.Organization.ElementField.Integrated.field_selection, 7, 1, "direct"),
+(104, `Cascade.Agreement.Rejoining.Reconstruction.R_subset, `Cascade.Organization.ElementField.Integrated.field_selection, 7, 1, "direct"),
+(105, `Form.LeafClaim.topOn_edges, `Cascade.Organization.Redescription.BipartiteSplit.cover_edges, 1, 1, "direct"),
+(106, `Cascade.Organization.Redescription.BipartiteSplit.cover_edges, `Form.LeafClaim.Claim.eval_iff, 2, 1, "direct"),
+(107, `Form.LeafClaim.topOn_edges, `Cascade.Organization.Rival.PossibleAnswers.sat_iff_pattern, 2, 1, "direct"),
+(108, `Cascade.Choice.Transversal.jointCell_subset, `Cascade.Inquiry.ChangeVersusRevision.present_ground_fixed, 6, 1, "direct"),
+(109, `Cascade.Withdrawal.Windows.reduced_sub, `Cascade.Inquiry.ChangeVersusRevision.present_ground_fixed, 6, 1, "direct"),
+(110, `Cascade.Organization.ProductMeaning.NestedClassification.NSpec.par_lt, `Inquiry.issue_alt_possible_iff, 3, 1, "direct"),
+(111, `Cascade.Organization.SeparableLaws.excludes_onPairs_pointwise, `Cascade.Organization.SeparableLaws.pointwise_of_onPairs, 3, 0, "direct"),
+(112, `Cascade.Observation.Retention.ind_eq_zero, `Cascade.Organization.ElementField.Join.lawFamily_field_eq_element, 5, 0, "direct"),
+(113, `Cascade.PriorArt.Harel.mem_sigmaPlus_iff, `Organization.Lift.HarelEdge.no_tc, 2, 1, "direct"),
+(114, `Cascade.PriorArt.Harel.transGen_of_mem_sigmaPow_succ, `Organization.Lift.HarelEdge.no_tc, 2, 1, "direct"),
+(115, `Cascade.Inquiry.DisturbingTests.DestructiveSettling.slices_of_lateSettle, `Cascade.Inquiry.DisturbingTests.DestructiveSettling.fixPlan_ok_all, 1, 1, "direct"),
+(116, `Cascade.Inquiry.DisturbingTests.DestructiveSettling.slices_of_fixSettle, `Cascade.Inquiry.DisturbingTests.DestructiveSettling.fixPlan_ok_all, 1, 1, "direct"),
+(117, `Cascade.PriorArt.Harel.CounterEM.not_partitioned, `Organization.CellIso.HigraphIso.setMeans_atom_iff, 13, 2, "direct"),
+(118, `Cascade.Organization.Correspondence.Wholes.resolves_iff_restrict, `Cascade.State.Observation.History.decider_reads_beginning, 3, 4, "direct"),
+(119, `Cascade.Reference.Kinds.ReadingFrames.conformance_law_settles, `Cascade.State.Observation.History.decider_reads_beginning, 3, 4, "direct"),
+(120, `Cascade.Language.sat_disj, `Organization.Language.addEdge_posEx, 5, 2, "direct"),
+(121, `Cascade.Language.Question.answer_eq_iff_cond, `Organization.Language.addEdge_posEx, 5, 2, "direct"),
+(122, `Cascade.Language.Completions.sat_bigOr, `Organization.Language.addEdge_posEx, 5, 2, "direct"),
+(123, `Cascade.Organization.ProductMeaning.NestedClassification.NSpec.par_lt, `Inquiry.field_iff_cond, 5, 1, "direct"),
+(124, `Cascade.Organization.CellScope.Listing.Unsatisfiability.question_classBlobs, `Cascade.Organization.CellScope.Listing.stable_iff_constant, 3, 1, "direct"),
+(125, `Cascade.Organization.CellScope.Listing.Unsatisfiability.question_classBlobs, `Cascade.Organization.CellScope.Listing.completion_stable_iff, 4, 1, "direct"),
+(126, `Cascade.Organization.CellScope.Listing.Unsatisfiability.question_classBlobs, `Cascade.Organization.CellScope.Listing.mem_completionVerdicts_iff, 4, 1, "direct"),
+(127, `Organization.Language.RivalTranslation.sat_lift, `Cascade.Language.exists_of_sat_exs, 6, 1, "direct"),
+(128, `Cascade.Inquiry.DisturbingTests.joint_resolves_iff, `Cascade.Sufficiency.Descent.resolves_along, 9, 2, "direct"),
+(129, `Cascade.Inquiry.DisturbingTests.adaptive_le_joint_of_repeatable, `Cascade.Sufficiency.Descent.resolves_along, 9, 2, "direct"),
+(130, `Inquiry.partOf_sep, `Cascade.Inquiry.Locality.exists_minimal, 4, 1, "direct"),
+(131, `Inquiry.partOf_sep, `Cascade.Inquiry.Locality.separated_part, 5, 1, "direct"),
+(132, `Organization.Redescription.Gen.Coarsening.coarsen_completes, `Form.Pres.withdrawPossible_sub, 3, 1, "direct"),
+(133, `Organization.Redescription.Gen.Section.lift_completes, `Form.Pres.closeB_sub, 3, 1, "direct"),
+(134, `Organization.Redescription.Gen.Coarsening.coarsen_completes, `Form.Pres.Open.CutPremises.settled_forces_face, 1, 1, "direct"),
+(135, `Organization.Redescription.Gen.Section.lift_completes, `Form.Pres.Open.CutPremises.settled_forces_face, 1, 1, "direct"),
+(136, `Cascade.Answer.fsem_tt, `Cascade.Inquiry.Schema.Flags.taut_no_split, 5, 1, "direct"),
+(137, `Cascade.FinHigraph.subStar_iff_mem_desc, `Organization.CellGen.Spec.subStar_persp_ne_root, 4, 3, "direct"),
+(138, `Cascade.Organization.Views.BooleanReadings.represents_points, `Cascade.Organization.Views.BooleanReadings.matched_modes_injective, 3, 0, "direct"),
+(139, `Cascade.constraint_monotone, `Inquiry.accept_possible_mono, 5, 1, "direct"),
+(140, `Cascade.FinHigraph.subStar_iff_mem_desc, `Organization.CellGen.Spec.subStar_cls, 4, 3, "direct"),
+(141, `Cascade.Organization.Adjacency.fsem_qAdj, `Cascade.Reference.Placement.coref_transfers_placement, 7, 1, "direct"),
+(142, `Cascade.Correspondence.Incomplete.semanticAnswer_noAdmissible_iff_certVal, `Cascade.Inquiry.Revision.noAdmissible_of_constraints, 1, 1, "iff"),
+(143, `Organization.CellGen.Spec.cellSig_injective, `Cascade.Organization.CellIso.ListedClassification.const_number_iff, 1, 1, "direct"),
+(144, `Organization.Lift.covR_iff_cov_conv, `Cascade.Matching.covR_of_compVia, 8, 1, "direct"),
+(145, `Cascade.Organization.Redescription.BipartiteSplit.cover_edges, `Cascade.Language.Completions.translate_correct, 3, 2, "direct"),
+(146, `Cascade.Organization.Redescription.BipartiteSplit.cover_edges, `Form.LeafClaim.PF.evalB_iff, 4, 2, "direct"),
+(147, `Form.LeafClaim.topOn_edges, `Cascade.Organization.Redescription.PortionCover.holds, 7, 2, "direct"),
+(148, `Organization.Language.RivalTranslation.J_atMostOne, `Cascade.Language.readingsQuestion_answer, 5, 0, "direct"),
+(149, `Cascade.Organization.Rival.PossibleAnswers.looped_satisfies, `Cascade.Language.readingsQuestion_answer, 5, 0, "direct"),
+(150, `Form.Pres.ask_underdetermined, `Organization.Redescription.Gen.PartScope.no_fine_route, 1, 1, "direct"),
+(151, `Cascade.Organization.SeparableLaws.pointwise_of_unique, `Cascade.Organization.SeparableLaws.pointwise_of_onPairs, 3, 0, "direct"),
+(152, `Cascade.Inquiry.ChangeVersusRevision.change_explains_iff, `Cascade.Organization.Lift.CoverChains.cov_comp_of_cov_cov, 8, 1, "iff"),
+(153, `Form.Pres.Open.Cut.code_lt, `Organization.CellGen.Spec.perspB_lt, 0, 0, "construction"),
+(154, `Cascade.Organization.ProductMeaning.NestedClassification.NSpec.signed_meaning_iff, `Cascade.FinHigraph.constituent_of_means_atom, 6, 1, "direct"),
+(155, `Cascade.Reference.AgreeAt.mono, `Cascade.Organization.CellScope.Listing.fsemA_congrC, 7, 2, "direct"),
+(156, `Cascade.Organization.Occupancy.DatedLogs.logged_target_wrong_iff, `Cascade.Withdrawal.Cuts.TwoNode.glue_left, 6, 3, "direct"),
+(157, `Organization.Atoms.admissible_iff, `Inquiry.accept_subset, 4, 1, "direct"),
+(158, `Cascade.Reference.Enumeration.decode_solution, `Inquiry.accept_subset, 4, 2, "direct"),
+(159, `Organization.CellIso.HigraphIso.child_iff, `Organization.Perspectives.rank_child, 6, 1, "direct"),
+(160, `Organization.CellIso.HigraphIso.transGen_iff, `Organization.Perspectives.rank_tc, 6, 1, "direct"),
+(161, `Organization.CellIso.HigraphIso.child_symm_iff, `Organization.Perspectives.rank_child, 6, 1, "direct"),
+(162, `Cascade.Organization.ProductMeaning.NestedClassification.NSpec.par_lt, `Form.Pres.kE_glue_lt, 3, 1, "direct"),
+(163, `Organization.Language.addEdge_posEx, `Cascade.Language.exists_hom_of_posEx, 12, 4, "direct"),
+(164, `Cascade.Inquiry.DisturbingTests.BoundedDisturbance.Tree.usesOnly_ofList, `Cascade.Inquiry.DisturbingTests.BoundedDisturbance.Gentle.collapse_interval, 2, 1, "direct"),
+(165, `Organization.Atoms.admissible_iff, `Cascade.Reference.Refusal.poss_qDrain, 3, 2, "direct"),
+(166, `Cascade.Inquiry.CommonExperiment.Affine.readings_last, `Organization.Integrated.K₀_image, 2, 0, "direct"),
+(167, `Cascade.Inquiry.DisturbingTests.BoundedDisturbance.Affine.reading_at_zero, `Organization.Integrated.K₀_image, 2, 0, "direct"),
+(168, `Cascade.Inquiry.CommonExperiment.Affine.mixReading_self, `Organization.Integrated.K₀_image, 2, 0, "direct"),
+(169, `Cascade.Inquiry.Schema.Bridge.predicts_cond_iff, `Cascade.Inquiry.Schema.Bridge.Limits.predicts_free, 3, 2, "direct"),
+(170, `Cascade.Organization.Occupancy.DatedLogs.logged_target_wrong_iff, `Cascade.Inquiry.DisturbingTests.DestructiveSettling.eStrat, 1, 3, "direct"),
+(171, `Cascade.Organization.CellScope.Listing.cellScopeC_listed, `Cascade.Organization.CellScope.Listing.stable_iff_constant, 3, 1, "direct"),
+(172, `Cascade.Withdrawal.sameFuture_iff_sdiff, `Cascade.Inquiry.RestrictionFutures.Delta_subset_of_rfut, 5, 1, "direct"),
+(173, `Cascade.Withdrawal.sameFuture_compl, `Cascade.Inquiry.RestrictionFutures.Delta_subset_of_rfut, 5, 1, "direct"),
+(174, `Cascade.Withdrawal.SameFuture.inter, `Cascade.Inquiry.RestrictionFutures.Delta_subset_of_rfut, 5, 1, "direct"),
+(175, `Cascade.Reference.Placement.finerOrg_ordMeans_iff, `Cascade.Organization.ProductMeaning.RepeatedEntries.not_three_entries, 5, 3, "direct"),
+(176, `Cascade.FinHigraph.mem_ordMeaning, `Cascade.Organization.ProductMeaning.RepeatedEntries.not_three_entries, 5, 3, "direct"),
+(177, `Organization.CellGen.Nx.nested_meaning, `Cascade.Organization.ProductMeaning.RepeatedEntries.not_three_entries, 5, 2, "direct"),
+(178, `Inquiry.fixingOf_ok, `Inquiry.reduce_iff, 3, 1, "direct"),
+(179, `Inquiry.fsem_withWhich, `Cascade.Reference.Placement.coref_transfers_placement, 7, 1, "direct"),
+(180, `Organization.Atoms.fsem_iff_fsemA, `Cascade.Reference.Placement.coref_transfers_placement, 7, 1, "direct"),
+(181, `Inquiry.guard_noAdmissible_iff, `Cascade.Inquiry.Revision.noAdmissible_of_constraints, 1, 1, "direct"),
+(182, `Cascade.Organization.CellScope.Listing.fsemA_congr_reach, `Cascade.Reference.Identity.AnchorFlags.coref_forces_existence, 9, 4, "direct"),
+(183, `Cascade.Organization.CellScope.Listing.fsemA_congrC, `Cascade.Reference.Identity.AnchorFlags.coref_forces_existence, 9, 4, "direct"),
+(184, `Cascade.Correspondence.Harel.Configurations.means_root_iff, `Cascade.Organization.ProductMeaning.OptionalComponents.ordMeans_embed, 7, 2, "direct"),
+(185, `Cascade.Organization.Correspondence.ClosureExactness.exch_iff_comp, `Cascade.Organization.Correspondence.ClosureLaw.tc_exact_of_exchange, 4, 2, "direct"),
+(186, `Cascade.Organization.Correspondence.ClosureLaw.exchange_of_conn, `Cascade.Organization.Correspondence.ClosureLaw.tc_exact_of_exchange, 4, 2, "direct"),
+(187, `Cascade.Organization.Correspondence.ClosureLaw.exchange_of_cback, `Cascade.Organization.Correspondence.ClosureLaw.tc_exact_of_exchange, 4, 2, "direct"),
+(188, `Organization.Correspondence.transR_graph, `Cascade.Relational.push_comp_le, 7, 1, "direct"),
+(189, `Cascade.Organization.Occupancy.DatedLogs.logged_target_wrong_iff, `Cascade.Withdrawal.Cuts.TwoNode.glue_right, 7, 4, "direct"),
+(190, `Cascade.Reference.AtomTable.decides, `Cascade.Inquiry.Closure.supplied_sound, 1, 1, "construction"),
+(191, `Cascade.Organization.CellScope.Listing.admissibleA_congr_reach, `Cascade.Reference.Designation.absence_becomes_nondenotation, 2, 2, "direct"),
+(192, `Cascade.Organization.Views.BooleanReadings.represents_iff_boxes, `Cascade.Organization.Views.BooleanReadings.matched_modes_injective, 3, 1, "direct"),
+(193, `Cascade.Organization.ProductMeaning.NestedClassification.NSpec.rankOK, `Cascade.FinHigraph.acyclic_of_rank, 3, 0, "direct"),
+(194, `Organization.CellGen.Spec.rankOK, `Cascade.FinHigraph.acyclic_of_rank, 3, 0, "direct"),
+(195, `Organization.CellGen.Spec.prod_rankOK, `Cascade.FinHigraph.acyclic_of_rank, 3, 0, "direct"),
+(196, `Cascade.Withdrawal.infinite_of_mem_tails, `Cascade.Organization.Perspectives.OpenInteriorZones.second_record_not_listed, 2, 1, "direct"),
+(197, `Cascade.Reference.BearerRenaming.ordMeans_atom_ren, `Organization.CellGen.Spec.root_entries_injective, 6, 5, "direct"),
+(198, `Cascade.Reference.BearerRenaming.ordMeans_atom_ren, `Organization.CellGen.Spec.root_entries_injective, 5, 5, "direct"),
+(199, `Organization.CellIso.HigraphIso.transGen_iff, `Organization.Lift.HarelEdge.no_tc, 2, 1, "direct"),
+(200, `Organization.CellGen.Px.root_meaning, `Cascade.FinHigraph.constituent_of_means_atom, 6, 1, "direct")]
+~~~~
+
+##### Debris (`w/C/round2/dbg.body.lean`)
+
+*Verbatim; superseded, partial or generated.* SHA-256 `ba45f1cc79bd21b1290e1d0708618cf6c3e8fae6eaf5c12814df1bb24fe9c309`.
+
+~~~~lean
+open Lean Meta Elab Term Command in
+run_cmd liftTermElabM do
+  for (r, p, q, i, _, _) in items do
+    if r ∈ [36, 87, 122, 152, 155] then
+      let e ← rebuild p q i false
+      let ty ← Core.betaReduce (← instantiateMVars (← inferType e))
+      let qi := mkCIdent q
+      for (s, stx) in ([("assumption", ← `(term| by intros; apply $qi <;> assumption)), ("rfl", ← `(term| by intros; apply $qi <;> rfl)),
+          ("trivial", ← `(term| by intros; apply $qi <;> trivial)), ("id", ← `(term| by intros; apply $qi <;> exact fun _ h => h))] : List (String × TSyntax `term)) do
+        logInfo m!"DBG {r} {s} {← tryTac ty stx}"
+      if r == 36 then
+        let e ← withoutErrToSorry <| elabTermEnsuringType (← `(term| by intros; apply $qi <;> first | assumption | rfl | trivial | exact fun _ h => h)) ty
+        Term.synthesizeSyntheticMVarsNoPostponing
+        logInfo m!"{← instantiateMVars e}"
+~~~~
+
+##### Debris (`w/C/round2/runtest.body.lean`)
+
+*Verbatim; superseded, partial or generated.* SHA-256 `e849c92e1bded310b999f1e27b9cf246d70ce22afe4ee6a69c3472408e3a2c42`.
+
+~~~~lean
+run_cmd auditRange 36 36
+run_cmd auditRange 87 87
+run_cmd auditRange 128 129
+~~~~
+
+##### Debris (`w/C/round2/Audit.log`)
+
+*Verbatim; superseded, partial or generated.* SHA-256 `f66116f67209d969af450ca7bf04eb4ce0e95877b96440d3e3dbe7079ffbdfe7`.
+
+~~~~text
+AUD 1 rebuild=ok usesP=true hyps=1 left=1 closers=[] Pclosers=[] Qalone=false contra=false oddInst=false psz=32 qsz=131
+AUD 2 rebuild=ok usesP=true hyps=0 left=0 closers=[] Pclosers=[] Qalone=false contra=false oddInst=false psz=42 qsz=102
+AUD 3 rebuild=ok usesP=false hyps=1 left=0 closers=[ra] Pclosers=[sa] Qalone=true contra=false oddInst=false psz=139 qsz=298
+AUD 4 rebuild=ok usesP=false hyps=1 left=0 closers=[ra] Pclosers=[sa] Qalone=true contra=false oddInst=false psz=139 qsz=424
+AUD 5 rebuild=FAIL no fit
+AUD 6 rebuild=FAIL no fit
+AUD 7 rebuild=ok usesP=true hyps=0 left=0 closers=[] Pclosers=[] Qalone=false contra=false oddInst=false psz=376 qsz=68
+AUD 8 rebuild=FAIL no fit
+AUD 9 rebuild=ok usesP=true hyps=1 left=1 closers=[] Pclosers=[] Qalone=false contra=false oddInst=false psz=271 qsz=131
+AUD 10 rebuild=ok usesP=true hyps=2 left=2 closers=[] Pclosers=[] Qalone=false contra=false oddInst=false psz=144 qsz=67
+AUD 11 rebuild=ok usesP=true hyps=0 left=0 closers=[] Pclosers=[] Qalone=false contra=false oddInst=false psz=376 qsz=67
+AUD 12 rebuild=ok usesP=true hyps=1 left=1 closers=[] Pclosers=[] Qalone=false contra=false oddInst=false psz=1188 qsz=116
+AUD 13 rebuild=ok usesP=true hyps=1 left=1 closers=[] Pclosers=[] Qalone=false contra=false oddInst=false psz=2909 qsz=116
+AUD 14 rebuild=ok usesP=true hyps=1 left=1 closers=[] Pclosers=[] Qalone=false contra=false oddInst=false psz=525 qsz=102
+AUD 15 rebuild=ok usesP=true hyps=1 left=1 closers=[] Pclosers=[] Qalone=false contra=false oddInst=false psz=210 qsz=102
+AUD 16 rebuild=ok usesP=true hyps=0 left=0 closers=[] Pclosers=[] Qalone=false contra=false oddInst=false psz=439 qsz=574
+AUD 17 rebuild=ok usesP=true hyps=2 left=2 closers=[] Pclosers=[] Qalone=false contra=false oddInst=false psz=144 qsz=67
+AUD 18 rebuild=ok usesP=false hyps=1 left=0 closers=[] Pclosers=[] Qalone=true contra=false oddInst=false psz=98 qsz=1462
+AUD 19 rebuild=ok usesP=false hyps=1 left=0 closers=[] Pclosers=[] Qalone=true contra=false oddInst=false psz=110 qsz=1462
+AUD 20 rebuild=ok usesP=true hyps=0 left=0 closers=[] Pclosers=[] Qalone=false contra=false oddInst=false psz=243 qsz=422
+AUD 21 rebuild=ok usesP=true hyps=0 left=0 closers=[] Pclosers=[] Qalone=false contra=false oddInst=false psz=718 qsz=480
+AUD 22 rebuild=ok usesP=true hyps=2 left=2 closers=[] Pclosers=[] Qalone=false contra=false oddInst=false psz=515 qsz=264
+AUD 23 rebuild=ok usesP=true hyps=0 left=0 closers=[] Pclosers=[ra] Qalone=true contra=false oddInst=false psz=11 qsz=113
+AUD 24 rebuild=ok usesP=true hyps=2 left=2 closers=[] Pclosers=[] Qalone=false contra=false oddInst=false psz=64 qsz=91
+AUD 25 rebuild=ok usesP=true hyps=2 left=2 closers=[] Pclosers=[] Qalone=false contra=false oddInst=false psz=64 qsz=91
+AUD 26 rebuild=ok usesP=true hyps=2 left=2 closers=[] Pclosers=[] Qalone=false contra=false oddInst=false psz=234 qsz=91
+AUD 27 rebuild=ok usesP=true hyps=1 left=1 closers=[] Pclosers=[] Qalone=false contra=false oddInst=false psz=1055 qsz=1883
+AUD 28 rebuild=ok usesP=true hyps=1 left=1 closers=[] Pclosers=[] Qalone=false contra=false oddInst=false psz=1122 qsz=1883
+AUD 29 rebuild=ok usesP=true hyps=1 left=1 closers=[] Pclosers=[] Qalone=false contra=false oddInst=false psz=467 qsz=1883
+AUD 30 rebuild=ok usesP=false hyps=1 left=0 closers=[] Pclosers=[] Qalone=true contra=false oddInst=false psz=33 qsz=213
+AUD 31 rebuild=ok usesP=false hyps=1 left=0 closers=[] Pclosers=[] Qalone=true contra=false oddInst=false psz=1180 qsz=213
+AUD 32 rebuild=ok usesP=false hyps=1 left=0 closers=[] Pclosers=[] Qalone=true contra=false oddInst=false psz=1275 qsz=213
+AUD 33 rebuild=ok usesP=true hyps=1 left=1 closers=[] Pclosers=[] Qalone=false contra=false oddInst=false psz=232 qsz=685
+AUD 34 rebuild=ok usesP=true hyps=1 left=1 closers=[] Pclosers=[] Qalone=false contra=false oddInst=false psz=389 qsz=424
+AUD 35 rebuild=ok usesP=true hyps=1 left=1 closers=[] Pclosers=[] Qalone=false contra=false oddInst=false psz=339 qsz=307
+AUD 36 rebuild=ok usesP=false hyps=1 left=1 closers=[] Pclosers=[] Qalone=true contra=false oddInst=false psz=730 qsz=103
+AUD 37 rebuild=FAIL no fit
+AUD 38 rebuild=ok usesP=true hyps=1 left=1 closers=[] Pclosers=[] Qalone=false contra=false oddInst=false psz=57 qsz=480
+AUD 39 rebuild=ok usesP=true hyps=0 left=0 closers=[] Pclosers=[] Qalone=false contra=false oddInst=false psz=331 qsz=68
+AUD 40 rebuild=ok usesP=true hyps=2 left=2 closers=[] Pclosers=[] Qalone=false contra=false oddInst=false psz=249 qsz=595
+AUD 41 rebuild=ok usesP=true hyps=0 left=0 closers=[] Pclosers=[] Qalone=false contra=false oddInst=false psz=185 qsz=420
+AUD 42 rebuild=ok usesP=true hyps=1 left=1 closers=[] Pclosers=[] Qalone=false contra=false oddInst=false psz=63 qsz=385
+AUD 43 rebuild=ok usesP=true hyps=1 left=1 closers=[] Pclosers=[] Qalone=false contra=false oddInst=false psz=57 qsz=385
+AUD 44 rebuild=FAIL no fit
+AUD 45 rebuild=ok usesP=true hyps=1 left=1 closers=[] Pclosers=[] Qalone=false contra=false oddInst=false psz=198 qsz=928
+AUD 46 rebuild=ok usesP=true hyps=1 left=1 closers=[] Pclosers=[] Qalone=false contra=false oddInst=false psz=118 qsz=928
+AUD 47 rebuild=ok usesP=true hyps=1 left=1 closers=[] Pclosers=[] Qalone=false contra=false oddInst=false psz=189 qsz=928
+AUD 48 rebuild=ok usesP=true hyps=1 left=1 closers=[] Pclosers=[] Qalone=false contra=false oddInst=false psz=322 qsz=1039
+AUD 49 rebuild=ok usesP=true hyps=1 left=1 closers=[] Pclosers=[] Qalone=false contra=false oddInst=false psz=118 qsz=1039
+AUD 50 rebuild=ok usesP=true hyps=1 left=1 closers=[] Pclosers=[] Qalone=false contra=false oddInst=false psz=383 qsz=1039
+AUD 51 rebuild=ok usesP=true hyps=0 left=0 closers=[] Pclosers=[] Qalone=false contra=false oddInst=false psz=331 qsz=67
+AUD 52 rebuild=ok usesP=true hyps=2 left=2 closers=[] Pclosers=[] Qalone=false contra=false oddInst=false psz=472 qsz=116
+AUD 53 rebuild=ok usesP=true hyps=1 left=1 closers=[] Pclosers=[] Qalone=false contra=false oddInst=false psz=23 qsz=542
+AUD 54 rebuild=ok usesP=true hyps=1 left=1 closers=[] Pclosers=[] Qalone=false contra=false oddInst=false psz=222 qsz=542
+AUD 55 rebuild=ok usesP=true hyps=1 left=1 closers=[] Pclosers=[] Qalone=false contra=false oddInst=false psz=322 qsz=260
+AUD 56 rebuild=ok usesP=true hyps=1 left=1 closers=[] Pclosers=[] Qalone=false contra=false oddInst=false psz=198 qsz=260
+AUD 57 rebuild=ok usesP=true hyps=2 left=2 closers=[] Pclosers=[] Qalone=false contra=false oddInst=false psz=530 qsz=554
+AUD 58 rebuild=ok usesP=true hyps=2 left=2 closers=[] Pclosers=[ra] Qalone=true contra=false oddInst=false psz=487 qsz=554
+AUD 59 rebuild=ok usesP=true hyps=2 left=2 closers=[] Pclosers=[ra] Qalone=true contra=false oddInst=false psz=367 qsz=554
+AUD 60 rebuild=ok usesP=true hyps=3 left=3 closers=[] Pclosers=[] Qalone=false contra=false oddInst=false psz=371 qsz=264
+AUD 61 rebuild=ok usesP=true hyps=3 left=3 closers=[] Pclosers=[] Qalone=false contra=false oddInst=false psz=681 qsz=264
+AUD 62 rebuild=ok usesP=true hyps=1 left=1 closers=[] Pclosers=[] Qalone=false contra=false oddInst=false psz=23 qsz=168
+AUD 63 rebuild=ok usesP=true hyps=1 left=1 closers=[] Pclosers=[] Qalone=false contra=false oddInst=false psz=222 qsz=168
+AUD 64 rebuild=ok usesP=true hyps=0 left=0 closers=[] Pclosers=[] Qalone=false contra=false oddInst=false psz=127 qsz=54
+AUD 65 rebuild=ok usesP=true hyps=0 left=0 closers=[] Pclosers=[] Qalone=true contra=false oddInst=false psz=9 qsz=54
+AUD 66 rebuild=ok usesP=true hyps=0 left=0 closers=[] Pclosers=[] Qalone=false contra=false oddInst=false psz=36 qsz=54
+AUD 67 rebuild=ok usesP=true hyps=1 left=1 closers=[] Pclosers=[] Qalone=false contra=false oddInst=false psz=49 qsz=108
+AUD 68 rebuild=ok usesP=true hyps=1 left=1 closers=[] Pclosers=[] Qalone=false contra=false oddInst=false psz=193 qsz=108
+AUD 69 rebuild=ok usesP=true hyps=1 left=1 closers=[] Pclosers=[] Qalone=false contra=false oddInst=false psz=337 qsz=108
+AUD 70 rebuild=ok usesP=true hyps=2 left=2 closers=[] Pclosers=[] Qalone=false contra=false oddInst=false psz=146 qsz=568
+AUD 71 rebuild=ok usesP=true hyps=1 left=1 closers=[] Pclosers=[] Qalone=false contra=false oddInst=false psz=323 qsz=175
+AUD 72 rebuild=ok usesP=true hyps=1 left=1 closers=[] Pclosers=[] Qalone=false contra=false oddInst=false psz=86 qsz=175
+AUD 73 rebuild=ok usesP=false hyps=2 left=1 closers=[] Pclosers=[] Qalone=true contra=false oddInst=false psz=98 qsz=439
+AUD 74 rebuild=ok usesP=false hyps=2 left=1 closers=[] Pclosers=[] Qalone=true contra=false oddInst=false psz=110 qsz=439
+AUD 75 rebuild=ok usesP=true hyps=0 left=0 closers=[] Pclosers=[] Qalone=true contra=false oddInst=false psz=9 qsz=328
+AUD 76 rebuild=ok usesP=true hyps=0 left=0 closers=[] Pclosers=[] Qalone=false contra=false oddInst=false psz=127 qsz=328
+AUD 77 rebuild=ok usesP=true hyps=0 left=0 closers=[] Pclosers=[] Qalone=true contra=false oddInst=false psz=9 qsz=52
+AUD 78 rebuild=ok usesP=true hyps=0 left=0 closers=[] Pclosers=[] Qalone=false contra=false oddInst=false psz=127 qsz=52
+AUD 79 rebuild=ok usesP=true hyps=0 left=0 closers=[] Pclosers=[] Qalone=false contra=false oddInst=false psz=36 qsz=52
+AUD 80 rebuild=ok usesP=true hyps=1 left=1 closers=[] Pclosers=[] Qalone=false contra=false oddInst=false psz=313 qsz=685
+AUD 81 rebuild=ok usesP=true hyps=2 left=2 closers=[] Pclosers=[] Qalone=false contra=false oddInst=false psz=1005 qsz=685
+AUD 82 rebuild=ok usesP=false hyps=1 left=0 closers=[] Pclosers=[] Qalone=true contra=false oddInst=false psz=431 qsz=224
+AUD 83 rebuild=FAIL Tactic `apply` failed: could not unify the conclusion of the
+AUD 84 rebuild=ok usesP=false hyps=1 left=0 closers=[] Pclosers=[] Qalone=true contra=false oddInst=false psz=2381 qsz=224
+AUD 85 rebuild=ok usesP=true hyps=1 left=1 closers=[] Pclosers=[] Qalone=false contra=false oddInst=false psz=689 qsz=307
+AUD 86 rebuild=ok usesP=true hyps=2 left=1 closers=[] Pclosers=[] Qalone=false contra=false oddInst=false psz=79 qsz=307
+AUD 87 rebuild=ok usesP=false hyps=2 left=2 closers=[] Pclosers=[] Qalone=true contra=false oddInst=false psz=730 qsz=633
+AUD 88 rebuild=FAIL Tactic `apply` failed: could not unify the conclusion of the
+AUD 89 rebuild=ok usesP=true hyps=1 left=1 closers=[] Pclosers=[] Qalone=false contra=false oddInst=false psz=977 qsz=175
+AUD 90 rebuild=ok usesP=true hyps=1 left=1 closers=[] Pclosers=[] Qalone=false contra=false oddInst=false psz=951 qsz=175
+AUD 91 rebuild=ok usesP=true hyps=2 left=2 closers=[] Pclosers=[] Qalone=false contra=false oddInst=false psz=71 qsz=1264
+AUD 92 rebuild=ok usesP=true hyps=2 left=2 closers=[] Pclosers=[] Qalone=false contra=false oddInst=false psz=23 qsz=1264
+AUD 93 rebuild=ok usesP=true hyps=2 left=2 closers=[] Pclosers=[] Qalone=false contra=false oddInst=false psz=679 qsz=1264
+AUD 94 rebuild=ok usesP=true hyps=2 left=2 closers=[] Pclosers=[] Qalone=false contra=false oddInst=false psz=1780 qsz=2531
+AUD 95 rebuild=ok usesP=true hyps=2 left=2 closers=[] Pclosers=[] Qalone=false contra=false oddInst=false psz=166 qsz=2531
+AUD 96 rebuild=ok usesP=true hyps=2 left=2 closers=[] Pclosers=[] Qalone=false contra=false oddInst=false psz=234 qsz=2531
+AUD 97 rebuild=ok usesP=true hyps=2 left=2 closers=[] Pclosers=[] Qalone=false contra=false oddInst=false psz=23 qsz=334
+AUD 98 rebuild=ok usesP=true hyps=2 left=2 closers=[] Pclosers=[] Qalone=false contra=false oddInst=false psz=222 qsz=334
+AUD 99 rebuild=ok usesP=true hyps=2 left=2 closers=[] Pclosers=[] Qalone=false contra=false oddInst=false psz=248 qsz=110
+AUD 100 rebuild=ok usesP=true hyps=3 left=2 closers=[] Pclosers=[] Qalone=false contra=false oddInst=false psz=537 qsz=110
+AUD 101 rebuild=ok usesP=true hyps=1 left=1 closers=[] Pclosers=[] Qalone=false contra=false oddInst=false psz=211 qsz=490
+AUD 102 rebuild=ok usesP=true hyps=1 left=1 closers=[] Pclosers=[] Qalone=false contra=false oddInst=false psz=63 qsz=1117
+AUD 103 rebuild=ok usesP=true hyps=1 left=1 closers=[] Pclosers=[] Qalone=false contra=false oddInst=false psz=234 qsz=1117
+AUD 104 rebuild=ok usesP=true hyps=1 left=1 closers=[] Pclosers=[] Qalone=false contra=false oddInst=false psz=64 qsz=1117
+AUD 105 rebuild=ok usesP=false hyps=2 left=1 closers=[] Pclosers=[] Qalone=true contra=false oddInst=false psz=101 qsz=565
+AUD 106 rebuild=ok usesP=false hyps=1 left=1 closers=[] Pclosers=[] Qalone=true contra=false oddInst=false psz=565 qsz=84
+AUD 107 rebuild=ok usesP=false hyps=2 left=1 closers=[] Pclosers=[] Qalone=true contra=false oddInst=false psz=101 qsz=1357
+AUD 108 rebuild=ok usesP=true hyps=1 left=1 closers=[] Pclosers=[] Qalone=false contra=false oddInst=false psz=63 qsz=618
+AUD 109 rebuild=ok usesP=true hyps=1 left=1 closers=[] Pclosers=[] Qalone=false contra=false oddInst=false psz=234 qsz=618
+AUD 110 rebuild=ok usesP=true hyps=1 left=1 closers=[] Pclosers=[] Qalone=false contra=false oddInst=false psz=139 qsz=606
+AUD 111 rebuild=ok usesP=true hyps=0 left=0 closers=[] Pclosers=[] Qalone=false contra=false oddInst=false psz=128 qsz=259
+AUD 112 rebuild=ok usesP=false hyps=1 left=0 closers=[] Pclosers=[] Qalone=true contra=false oddInst=false psz=198 qsz=504
+AUD 113 rebuild=ok usesP=true hyps=1 left=1 closers=[] Pclosers=[] Qalone=false contra=false oddInst=false psz=323 qsz=49
+AUD 114 rebuild=ok usesP=true hyps=1 left=1 closers=[] Pclosers=[] Qalone=false contra=false oddInst=false psz=86 qsz=49
+AUD 115 rebuild=ok usesP=true hyps=1 left=1 closers=[] Pclosers=[] Qalone=false contra=false oddInst=false psz=967 qsz=1
+AUD 116 rebuild=ok usesP=true hyps=1 left=1 closers=[] Pclosers=[] Qalone=false contra=false oddInst=false psz=320 qsz=1
+AUD 117 rebuild=ok usesP=true hyps=2 left=2 closers=[] Pclosers=[] Qalone=false contra=false oddInst=false psz=81 qsz=612
+AUD 118 rebuild=ok usesP=true hyps=4 left=4 closers=[] Pclosers=[] Qalone=false contra=false oddInst=false psz=689 qsz=595
+AUD 119 rebuild=ok usesP=true hyps=4 left=4 closers=[] Pclosers=[] Qalone=false contra=false oddInst=false psz=386 qsz=595
+AUD 120 rebuild=ok usesP=true hyps=2 left=2 closers=[] Pclosers=[] Qalone=false contra=false oddInst=false psz=71 qsz=53
+AUD 121 rebuild=FAIL no fit
+AUD 122 rebuild=ok usesP=true hyps=2 left=2 closers=[] Pclosers=[] Qalone=false contra=false oddInst=false psz=70 qsz=53
+AUD 123 rebuild=ok usesP=true hyps=1 left=1 closers=[] Pclosers=[] Qalone=false contra=false oddInst=false psz=139 qsz=485
+AUD 124 rebuild=ok usesP=false hyps=1 left=1 closers=[] Pclosers=[] Qalone=true contra=false oddInst=false psz=1659 qsz=474
+AUD 125 rebuild=ok usesP=false hyps=1 left=1 closers=[] Pclosers=[] Qalone=true contra=false oddInst=false psz=1659 qsz=1083
+AUD 126 rebuild=ok usesP=false hyps=1 left=1 closers=[] Pclosers=[] Qalone=true contra=false oddInst=false psz=1659 qsz=8253
+AUD 127 rebuild=ok usesP=true hyps=1 left=1 closers=[] Pclosers=[] Qalone=false contra=false oddInst=false psz=59 qsz=82
+AUD 128 rebuild=ok usesP=true hyps=2 left=2 closers=[] Pclosers=[] Qalone=false contra=false oddInst=false psz=155 qsz=562
+AUD 129 rebuild=ok usesP=true hyps=2 left=2 closers=[] Pclosers=[] Qalone=false contra=false oddInst=false psz=102 qsz=562
+AUD 130 rebuild=FAIL no fit
+AUD 131 rebuild=FAIL no fit
+AUD 132 rebuild=ok usesP=true hyps=1 left=1 closers=[] Pclosers=[] Qalone=false contra=false oddInst=false psz=1188 qsz=152
+AUD 133 rebuild=ok usesP=true hyps=1 left=1 closers=[] Pclosers=[] Qalone=false contra=false oddInst=false psz=2909 qsz=142
+AUD 134 rebuild=ok usesP=true hyps=1 left=1 closers=[] Pclosers=[] Qalone=false contra=false oddInst=false psz=1188 qsz=406
+AUD 135 rebuild=ok usesP=true hyps=1 left=1 closers=[] Pclosers=[] Qalone=false contra=false oddInst=false psz=2909 qsz=406
+AUD 136 rebuild=ok usesP=false hyps=2 left=1 closers=[] Pclosers=[] Qalone=true contra=false oddInst=false psz=50 qsz=716
+AUD 137 rebuild=ok usesP=true hyps=3 left=3 closers=[] Pclosers=[] Qalone=false contra=false oddInst=false psz=241 qsz=334
+AUD 138 rebuild=ok usesP=true hyps=0 left=0 closers=[] Pclosers=[] Qalone=false contra=false oddInst=false psz=207 qsz=420
+AUD 139 rebuild=ok usesP=true hyps=1 left=1 closers=[] Pclosers=[] Qalone=false contra=false oddInst=false psz=337 qsz=175
+AUD 140 rebuild=ok usesP=true hyps=3 left=3 closers=[] Pclosers=[] Qalone=false contra=false oddInst=false psz=241 qsz=1029
+AUD 141 rebuild=ok usesP=true hyps=1 left=1 closers=[] Pclosers=[] Qalone=false contra=false oddInst=false psz=181 qsz=183
+AUD 142 rebuild=FAIL Tactic `apply` failed: could not unify the type of the term
+AUD 143 rebuild=ok usesP=true hyps=1 left=1 closers=[] Pclosers=[] Qalone=false contra=false oddInst=false psz=432 qsz=5740
+AUD 144 rebuild=ok usesP=true hyps=1 left=1 closers=[] Pclosers=[ra] Qalone=true contra=false oddInst=false psz=24 qsz=145
+AUD 145 rebuild=ok usesP=false hyps=2 left=2 closers=[] Pclosers=[] Qalone=true contra=false oddInst=false psz=565 qsz=108
+AUD 146 rebuild=ok usesP=false hyps=2 left=2 closers=[] Pclosers=[] Qalone=true contra=false oddInst=false psz=565 qsz=121
+AUD 147 rebuild=ok usesP=false hyps=3 left=2 closers=[] Pclosers=[] Qalone=true contra=false oddInst=false psz=101 qsz=2008
+AUD 148 rebuild=FAIL no fit
+AUD 149 rebuild=ok usesP=false hyps=1 left=0 closers=[] Pclosers=[] Qalone=true contra=false oddInst=false psz=458 qsz=615
+AUD 150 rebuild=FAIL no fit
+AUD 151 rebuild=ok usesP=true hyps=0 left=0 closers=[] Pclosers=[] Qalone=false contra=false oddInst=false psz=340 qsz=259
+AUD 152 rebuild=ok usesP=true hyps=1 left=1 closers=[] Pclosers=[] Qalone=false contra=false oddInst=false psz=145 qsz=470
+AUD 153 rebuild=FAIL no fit
+AUD 154 rebuild=ok usesP=true hyps=1 left=1 closers=[] Pclosers=[] Qalone=false contra=false oddInst=false psz=2491 qsz=49
+AUD 155 rebuild=ok usesP=true hyps=2 left=2 closers=[] Pclosers=[] Qalone=false contra=false oddInst=false psz=42 qsz=97
+AUD 156 rebuild=ok usesP=true hyps=3 left=3 closers=[] Pclosers=[] Qalone=false contra=false oddInst=true psz=880 qsz=87
+AUD 157 rebuild=ok usesP=true hyps=1 left=1 closers=[] Pclosers=[] Qalone=false contra=false oddInst=false psz=275 qsz=57
+AUD 158 rebuild=FAIL no fit
+AUD 159 rebuild=ok usesP=true hyps=1 left=1 closers=[] Pclosers=[] Qalone=false contra=false oddInst=false psz=30 qsz=707
+AUD 160 rebuild=ok usesP=true hyps=1 left=1 closers=[] Pclosers=[] Qalone=false contra=false oddInst=false psz=312 qsz=175
+AUD 161 rebuild=ok usesP=true hyps=1 left=1 closers=[] Pclosers=[] Qalone=false contra=false oddInst=false psz=172 qsz=707
+AUD 162 rebuild=ok usesP=true hyps=1 left=1 closers=[] Pclosers=[] Qalone=false contra=false oddInst=false psz=139 qsz=167
+AUD 163 rebuild=ok usesP=false hyps=5 left=4 closers=[] Pclosers=[] Qalone=true contra=false oddInst=true psz=53 qsz=332
+AUD 164 rebuild=ok usesP=true hyps=1 left=1 closers=[] Pclosers=[] Qalone=false contra=false oddInst=false psz=92 qsz=345
+AUD 165 rebuild=ok usesP=true hyps=2 left=2 closers=[] Pclosers=[] Qalone=false contra=false oddInst=false psz=275 qsz=190
+AUD 166 rebuild=ok usesP=true hyps=0 left=0 closers=[a] Pclosers=[sa] Qalone=false contra=false oddInst=false psz=49 qsz=43
+AUD 167 rebuild=ok usesP=true hyps=0 left=0 closers=[] Pclosers=[] Qalone=false contra=false oddInst=true psz=153 qsz=43
+AUD 168 rebuild=ok usesP=true hyps=0 left=0 closers=[] Pclosers=[] Qalone=false contra=false oddInst=true psz=350 qsz=43
+AUD 169 rebuild=ok usesP=true hyps=2 left=2 closers=[] Pclosers=[] Qalone=false contra=false oddInst=false psz=94 qsz=579
+AUD 170 rebuild=ok usesP=true hyps=3 left=3 closers=[] Pclosers=[] Qalone=false contra=false oddInst=true psz=880 qsz=23
+AUD 171 rebuild=FAIL no fit
+AUD 172 rebuild=ok usesP=true hyps=1 left=1 closers=[] Pclosers=[] Qalone=false contra=false oddInst=false psz=149 qsz=1108
+AUD 173 rebuild=ok usesP=true hyps=1 left=1 closers=[] Pclosers=[] Qalone=false contra=false oddInst=false psz=61 qsz=1108
+AUD 174 rebuild=ok usesP=true hyps=1 left=1 closers=[] Pclosers=[] Qalone=false contra=false oddInst=false psz=111 qsz=1108
+AUD 175 rebuild=ok usesP=true hyps=3 left=3 closers=[] Pclosers=[] Qalone=false contra=false oddInst=false psz=3164 qsz=5115
+AUD 176 rebuild=ok usesP=true hyps=3 left=3 closers=[] Pclosers=[] Qalone=false contra=false oddInst=false psz=116 qsz=5115
+AUD 177 rebuild=ok usesP=true hyps=2 left=2 closers=[g] Pclosers=[] Qalone=false contra=false oddInst=false psz=1222 qsz=5115
+AUD 178 rebuild=ok usesP=true hyps=1 left=1 closers=[] Pclosers=[] Qalone=false contra=false oddInst=false psz=1529 qsz=238
+AUD 179 rebuild=ok usesP=true hyps=1 left=1 closers=[] Pclosers=[] Qalone=false contra=false oddInst=false psz=45 qsz=183
+AUD 180 rebuild=ok usesP=true hyps=1 left=1 closers=[] Pclosers=[] Qalone=false contra=false oddInst=false psz=36 qsz=183
+AUD 181 rebuild=ok usesP=true hyps=1 left=1 closers=[] Pclosers=[] Qalone=false contra=false oddInst=false psz=7 qsz=490
+AUD 182 rebuild=ok usesP=true hyps=4 left=4 closers=[] Pclosers=[] Qalone=false contra=false oddInst=false psz=6691 qsz=230
+AUD 183 rebuild=ok usesP=true hyps=4 left=4 closers=[] Pclosers=[] Qalone=false contra=false oddInst=false psz=97 qsz=230
+AUD 184 rebuild=ok usesP=true hyps=2 left=2 closers=[] Pclosers=[] Qalone=false contra=false oddInst=false psz=1471 qsz=188
+AUD 185 rebuild=ok usesP=true hyps=3 left=2 closers=[] Pclosers=[] Qalone=false contra=false oddInst=false psz=912 qsz=690
+AUD 186 rebuild=ok usesP=true hyps=2 left=2 closers=[] Pclosers=[] Qalone=false contra=false oddInst=false psz=447 qsz=690
+AUD 187 rebuild=ok usesP=true hyps=2 left=2 closers=[] Pclosers=[] Qalone=false contra=false oddInst=false psz=516 qsz=690
+AUD 188 rebuild=ok usesP=true hyps=1 left=1 closers=[] Pclosers=[ra] Qalone=true contra=false oddInst=false psz=242 qsz=129
+AUD 189 rebuild=ok usesP=true hyps=4 left=4 closers=[] Pclosers=[] Qalone=false contra=false oddInst=true psz=880 qsz=239
+AUD 190 rebuild=FAIL no fit
+AUD 191 rebuild=FAIL no fit
+AUD 192 rebuild=ok usesP=true hyps=1 left=1 closers=[] Pclosers=[] Qalone=false contra=false oddInst=false psz=366 qsz=420
+AUD 193 rebuild=ok usesP=true hyps=0 left=0 closers=[] Pclosers=[] Qalone=false contra=false oddInst=false psz=148 qsz=43
+AUD 194 rebuild=ok usesP=true hyps=0 left=0 closers=[] Pclosers=[] Qalone=false contra=false oddInst=false psz=75 qsz=43
+AUD 195 rebuild=ok usesP=true hyps=0 left=0 closers=[] Pclosers=[] Qalone=false contra=false oddInst=false psz=74 qsz=43
+AUD 196 rebuild=ok usesP=true hyps=1 left=1 closers=[] Pclosers=[] Qalone=false contra=false oddInst=false psz=95 qsz=357
+AUD 197 rebuild=ok usesP=true hyps=5 left=5 closers=[] Pclosers=[] Qalone=false contra=false oddInst=false psz=925 qsz=712
+AUD 198 rebuild=ok usesP=true hyps=5 left=5 closers=[] Pclosers=[] Qalone=false contra=false oddInst=false psz=925 qsz=712
+AUD 199 rebuild=ok usesP=true hyps=1 left=1 closers=[] Pclosers=[] Qalone=false contra=false oddInst=false psz=312 qsz=49
+AUD 200 rebuild=ok usesP=true hyps=1 left=1 closers=[sag] Pclosers=[] Qalone=true contra=true oddInst=false psz=549 qsz=49
+
+real	2m19.287s
+user	2m0.452s
+sys	0m10.170s
+~~~~
+
+### Import assembly and stress axiom audit · L26154–26205
+
+##### Debris (`w/E/run.sh`)
+
+*Verbatim; superseded, partial or generated.* SHA-256 `cbad94f0b2ade7e3d4748e44d4caa02e6b7390601f671a8bdcb6c3f320557ce5`.
+
+~~~~bash
+cd /home/claude/w/E
+date +%s.%N > t0
+../shared/lr /home/claude/w/E/Confirm.lean 420 > confirm.out 2>&1; echo "exit $?" >> confirm.out
+printf 'import Lean\n%s\n' "$(grep '^import ' Trace.lean | grep -v '^import Lean$')" > Imp.lean
+. /home/claude/w/env.sh; flock /home/claude/w/.leanlock /usr/bin/time -v timeout 300 "$CLEAN" /home/claude/w/E/Imp.lean > imp.out 2>&1
+~~~~
+
+##### Debris (`w/E/imp.py`)
+
+*Verbatim; superseded, partial or generated.* SHA-256 `b60751fb092ce7e874f7e5bd794a7309a9de98e7e9cdfe07287bebdc1aca11c6`.
+
+~~~~python
+import subprocess,time,resource,sys
+t=time.time(); r=subprocess.run(["timeout","300",sys.argv[1],"/home/claude/w/E/Imp.lean"],capture_output=True,text=True)
+print("exit",r.returncode,"wall %.1fs"%(time.time()-t),"maxrss %dMB"%(resource.getrusage(resource.RUSAGE_CHILDREN).ru_maxrss//1024))
+~~~~
+
+##### Debris (`w2/Stress/Axioms.lean`)
+
+*Verbatim; superseded, partial or generated.* SHA-256 `42061dcbca59cda1200dc8afcc965d4f7c43dc40a7c13a0019a8069624155700`.
+
+~~~~lean
+import Research.Stress.Stress
+
+open Research.Stress Research.Stress.Bearer
+
+#print axioms run_order_irrelevant
+#print axioms exists_run
+#print axioms damage_absorbs
+#print axioms history_subset_damage
+#print axioms joint_subset_damage
+#print axioms repeated_limit
+#print axioms relief_order_matters
+#print axioms Triad.separations
+#print axioms pool_survives_iff
+#print axioms pool_uniform_damage
+#print axioms apart_damage
+#print axioms pool_blind_sharing
+#print axioms routable_iff
+#print axioms worst_sets_closed
+#print axioms routable_same_iff
+#print axioms no_bounded_test
+#print axioms no_fixed_split
+#print axioms sharing_margin
+#print axioms sharing_routable
+~~~~
+
+### Provenance of explicitly omitted files and inaccessible runs · L26206–26293
+
+#### W5 · What was not copied, and what could not be recovered
+
+##### Surviving files left out
+
+*These are large generated dumps, import lists, exact duplicates and empty files.*
+
+| File | Bytes | SHA-256 begins |
+|---|---|---|
+| `w/A/Probe3.lean` | 45754 | `2530e5a4c6224ff7` |
+| `w/A/pairs2.tsv` | 482443 | `6a237c337742325b` |
+| `w/A/pairs_spec_def.tsv` | 0 | `e3b0c44298fc1c14` |
+| `w/A/pairs_spec_red.tsv` | 0 | `e3b0c44298fc1c14` |
+| `w/B/candidates.json` | 438044 | `6f969c113961015e` |
+| `w/B/data/all_pairs.json` | 3351595 | `9a84157971108f97` |
+| `w/B/data/candidates.first.json` | 438044 | `6f969c113961015e` |
+| `w/B/data/candidates.json` | 470923 | `ffeda9e9b61072c8` |
+| `w/B/data/gt_all.json` | 2858383 | `24ced28e45f28cd8` |
+| `w/B/data/pairs.tsv` | 32525319 | `b106c5208cc62532` |
+| `w/B/data/pp.jsonl` | 2176662 | `252b55cec870d190` |
+| `w/B/data/rules.json` | 14314284 | `148bf0254b559ed3` |
+| `w/B/data/run1/all_pairs.json` | 3328964 | `3f23f6c9a7a4d1ba` |
+| `w/B/data/run1/candidates.first.json` | 438044 | `6f969c113961015e` |
+| `w/B/data/run1/candidates.json` | 438044 | `6f969c113961015e` |
+| `w/B/data/run1/gt_all.json` | 2854085 | `11851886c0072596` |
+| `w/B/data/run1/rules.json` | 14314284 | `148bf0254b559ed3` |
+| `w/B/gen/Run.lean` | 144325 | `7cbfa388abae0671` |
+| `w/B/gen/modules.txt` | 37930 | `e2f4dcc713e474d8` |
+| `w/B/log_full.txt` | 88 | `e27358f85ea2418e` |
+| `w/B/log_scoped.txt` | 425 | `ac24e0e81f53f24c` |
+| `w/B/log_small.txt` | 84 | `72ea0093ac8f3367` |
+| `w/B/log_t.txt` | 419 | `aa426438a4fa1456` |
+| `w/B/oos/added_mods.txt` | 567 | `5fbc87fac69738be` |
+| `w/B/oos/compile.log` | 2487 | `13b44b82518b3d5f` |
+| `w/B/oos/compile2.log` | 1895 | `1473bf8999822ac0` |
+| `w/B/oos/fix.log` | 0 | `e3b0c44298fc1c14` |
+| `w/B/oos/frozen_mods.txt` | 37930 | `e2f4dcc713e474d8` |
+| `w/B/oos/gen/Dbg.lean` | 63393 | `b29e524546ac2f52` |
+| `w/B/oos/gen/Oos.lean` | 119539 | `94f5019ed9159f28` |
+| `w/B/oos/modified_mods.txt` | 46 | `9162f53ed7a5988e` |
+| `w/B/oos/modified_new_names.txt` | 132 | `f0b121b3e067014b` |
+| `w/B/oos/run_fix.log` | 0 | `e3b0c44298fc1c14` |
+| `w/B/oos/run_oos.log` | 46 | `dcae10edc80ffee2` |
+| `w/B/q.sqlite` | 70209536 | `7b1e02da24369250` |
+| `w/C/lean/imports1.txt` | 280 | `eab227a2aa27c5ad` |
+| `w/C/round2/ATest.lean` | 29916 | `cafbc0e8cca6c14a` |
+| `w/C/round2/Audit.lean` | 77915 | `1e8c5d77369e1ddc` |
+| `w/C/round2/Dbg.lean` | 30176 | `b3137391af5456bf` |
+| `w/C/round2/R2.body.lean` | 10375 | `ba0eef5b371cb42c` |
+| `w/C/round2/imports2.txt` | 561 | `89cd181688086581` |
+| `w/C/round2/imports_all.txt` | 48612 | `e186a388febbb6a9` |
+| `w/C/round2/runaudit.body.lean` | 25 | `eb9728ca7456278a` |
+| `w/D1/check.out` | 2698 | `085ef988bf58c0af` |
+| `w/D1/res.out` | 2708 | `1ba171350d7622c0` |
+| `w/D2/candidates.json` | 438044 | `6f969c113961015e` |
+| `w/E/Imp.lean` | 4186 | `916ee6221aa921df` |
+| `w/E/confirm.out` | 97 | `4294810be56bf8fa` |
+| `w/E/decls.jsonl` | 29445745 | `dbdad74659f28cdb` |
+| `w/E/imp.out` | 66 | `6e911eaf62c9e303` |
+| `w/E/t0` | 21 | `e0bd6cce07d1ce4a` |
+| `w/F/All2.out` | 7272 | `ea088059b843a56e` |
+| `w/F/D1.lean` | 26972 | `8763d809b62f8346` |
+| `w/F/D1.out` | 2603 | `4eda58e79526bc88` |
+| `w/F/D2.lean` | 18541 | `54b33e1c158a314b` |
+| `w/F/D2.out` | 682 | `e22a5c3e64a5e49a` |
+| `w/F/Gap.lean` | 51644 | `57be95aa0f90d0bb` |
+| `w/F/Gap2.lean` | 52211 | `43ec0e63eaa47b44` |
+| `w/F/R2.out` | 1461 | `b3af2925d15cc3c0` |
+| `w/F/imports.txt` | 48792 | `c68618f8c59ea51a` |
+| `w/F/p.lean` | 343 | `9156fd51d5feaad1` |
+| `w/shared/B_run1_progress.log` | 0 | `e3b0c44298fc1c14` |
+| `w/shared/run.py` | 3125 | `2c89590075462e1f` |
+| `w2/A/null_G1-generic.json` | 1142 | `af341d5a3f6734aa` |
+
+##### Not recovered
+
+*Missing or inaccessible evidence.*
+
+- The investigators' own working transcripts: only their briefs, final reports, logs and files survive here. The session transcript holds their reports as empty stubs, so the reports above were copied from the conversation itself.
+- Closing housekeeping lines in several reports ("nothing to save", workspace strings, checksum confirmations) were left out.
+- Clear answers to the cause of 107 recall pairs that did not resolve by name: the diagnostic was cut off by a restart.
+- The original bytes of `blind_make.py`: its Laboratory copy was a stub, and the version kept was retyped by its author.
+- `critic/RunT.lean`, `critic/RunU.lean` and the larger second-study outputs, which stayed in Laboratory workspaces.
+- ChatGPT's own investigations, known here only through Will's second commission.
+- No early philosophical exchange took place in this conversation beyond the three commissions copied in these notebooks.
+
+
+---
+
+### Search order, polls and the exact queries · L28225–28400
+
+#### LRL10 · The order of the work, step by step
+
+Times are UTC on 25 December 2026. Generated from the session log. It shows the lead’s steps; the investigators worked in parallel.
+
+- 09:23 · mcp__claude_ai__conversation_search
+- 09:23 · Lab: lab_status
+- 09:23 · Lab: commission_status
+- 09:23 · Lab: workspace_list
+- 09:23 · Bash Check machine resources and clone the two public repositories
+- 09:23 · Bash Locate the pinned revision and the named files
+- 09:23 · Bash Read the reconstruction and cut-image developments
+- 09:23 · Bash Read the walk-transport files and the provisioning script
+- 09:23 · Bash Read repository guidance and list the instruments
+- 09:23 · Lab: search_theorems
+- 09:23 · Lab: search_theorems
+- 09:23 · Lab: search_theorems
+- 09:23 · Lab: trace_dependencies
+- 09:24 · Lab: workspace_create
+- 09:24 · Bash Read the sufficiency and observation files
+- 09:24 · Bash Read the factorization and holonomy examples and count anonymous examples
+- 09:24 · Bash Read how the structural facts and sweep are computed
+- 09:24 · Lab: workspace_create
+- 09:24 · Bash Read the sweep rules and the readability example
+- 09:24 · Lab: workspace_create
+- 09:24 · Bash Restore the prebuilt Lean and Mathlib bundle locally as a fallback
+- 09:26 · Lab: workspace_create
+- 09:26 · Lab: workspace_create
+- 09:26 · Bash Inspect the local runtime and the corpus import graph
+- 09:26 · Bash Compile the corpus locally in dependency order, priority files first
+- 09:27 · Bash Locate the Lean toolchain and compiled libraries
+- 09:27 · Bash Start the local corpus build with corrected paths
+- 09:30 · Bash Write replacement proofs and list every anonymous example
+- 09:31 · Bash Write the proof-interior probe and inspect the committed index
+- 09:31 · Bash Check the walk-transport replacement proof
+- 09:32 · Bash Check the reconstruction, sufficiency and factorization replacements
+- 09:38 · Bash Run the proof-interior probe against known examples
+- 09:38 · Bash Fix the probe and rerun on known examples
+- 09:41 · Bash Restart the build with light files first and check its speed
+- 09:43 · Bash Set up the shared brief, blind packet and separate working folders
+- 09:43 · Agent A: corpus discovery
+- 09:43 · Agent B: proof-interior analysis
+- 09:43 · Agent C: blind recovery trial
+- 09:44 · Agent D: mathematical architecture
+- 09:44 · SendUserMessage
+- 09:44 · Bash Queue the heavy half of the build and read the coherent-assignment file
+- 09:44 · Bash Test the prospective gauge bridge for the holonomy theorem
+- 09:45 · Bash Wait for the build and the investigators
+- 09:45 · Bash Keep waiting for the build and the investigators
+- 10:04 · Bash Read the first two investigators' returns
+- 10:04 · Agent P: prospective trial
+- 10:04 · Bash Wait and check progress
+- 10:12 · Bash Diagnose why the heavy half of the build is slow
+- 10:12 · Bash Check read-ahead and total library size, then lower read-ahead
+- 10:14 · Bash Rebuild with files containing examples first, then a random sample of the rest
+- 10:14 · Bash Wait for the investigators
+- 10:32 · Bash Look over the probe's hits and repeated local propositions
+- 10:32 · Bash Check the two remaining investigators' progress
+- 10:38 · Bash Stop the slow half of the build to free the machine for checks
+- 10:39 · Agent E: critical assessment
+- 10:39 · Bash Wait for the investigators
+- 10:48 · Bash Read the full returns from B, D and P
+- 10:48 · Bash Independently recompile B's and P's best finds
+- 10:48 · Bash Independently recompile A's, C's and D's key files
+- 10:49 · Bash Read the critic's return and recompile its better route
+- 10:49 · Bash Check the axiom claims, the B075 history and the examples that re-derive named theorems
+- 10:49 · Bash Recompile the critic's route and test a family signal over induction invariants
+- 10:49 · Bash Read the other induction families the signal surfaced
+- 10:50 · Bash Read the two path-lifting proofs and the duration pair
+- 10:50 · Bash Test the path-lifting find and the shared duration law
+- 10:51 · Bash Write the assessment, bundle the evidence and check key numbers
+- 10:51 · Bash Tighten claims that outran the evidence
+- 10:51 · SendUserFile
+- 13:19 · Bash Check the surviving data and whether the corpus has moved
+- 13:19 · Bash See whether the committed index has whole-corpus references
+- 13:19 · Bash Extract the declaration graph with statement and proof dependencies separated
+- 13:24 · Bash Measure how much of the periodicity is mathematics and how much is filing
+- 13:24 · Bash Remove the artefact, rerun, and read the deepest alternating chain
+- 13:25 · Bash List what ties each two-way area pair together
+- 13:25 · Bash Find parallel independent results and test whether alternating areas hold more of them
+- 13:25 · Bash Rerun both corrected analyses
+- 13:25 · Bash Read the first batch of paired results
+- 13:25 · Bash Read the second batch of paired results
+- 13:26 · Bash Untie the area cycle, test prediction, and start compiling the finds
+- 13:27 · Bash Compile replacements for the four new finds
+- 13:28 · Bash Describe the shared layer, run a random-label control, and bundle the tool
+- 13:38 · Bash Stop the unfinished control, read the layer summary and bundle the scripts
+- 13:38 · SendUserFile
+- 14:00 · Bash List the single-use ties and search for near-twins within areas
+- 14:00 · Bash Read the single-string bridges
+- 14:00 · Bash Read the strongest same-area twins
+- 14:01 · Bash Read both ends of the choice-system and Withdrawal string
+- 14:01 · Bash Read both ends of the settles and sufficient string
+- 14:01 · Bash Read the results that could cross each string
+- 14:01 · Bash Try carrying the theory of minimal grounds into choice systems
+- 14:01 · Lab: search_theorems
+- 14:01 · Lab: search_theorems
+- 14:01 · Lab: search_theorems
+- 14:03 · Bash Pull the second string, then extract every bridge theorem's two sides
+- 14:03 · Bash Compile the second string and list every unused bridge
+- 14:04 · Bash Diagnose the compile and read the other top bridges
+- 14:04 · Lab: trace_dependencies
+- 14:04 · Lab: trace_dependencies
+- 14:04 · Lab: trace_dependencies
+- 14:04 · Lab: trace_dependencies
+- 14:04 · Lab: trace_dependencies
+- 14:04 · Bash Rebuild one library tree, compile string two, and read the third bridge
+- 14:09 · Bash Tie the two strings together and compile the result
+- 14:09 · Lab: search_theorems
+- 14:09 · Lab: search_theorems
+- 14:10 · Lab: search_theorems
+- 14:10 · Lab: search_theorems
+- 14:10 · Lab: search_theorems
+- 14:10 · Bash Save the bridge list and proofs into the bundle
+- 14:10 · SendUserFile
+- 14:15 · Bash Find what genealogy means in the engineering plan
+- 14:15 · Bash Read the blocker and minimal-set theory the new theorems may belong to
+- 14:16 · Bash Read the newly merged files that overlap my theorems
+- 14:16 · Bash Read the neighbouring blocker results and recheck use of the bridges at main
+- 14:16 · Lab: lab_status
+- 14:16 · Bash Build the relevant part of today's main locally
+- 14:16 · Lab: search_theorems
+- 14:16 · Lab: search_theorems
+- 14:16 · Lab: search_theorems
+- 14:16 · Lab: search_theorems
+- 14:16 · Lab: existing
+- 14:16 · Lab: existing
+- 14:21 · Bash Test whether one family carries the theorems and predicts a new one
+- 14:21 · Lab: search_theorems
+- 14:21 · Lab: search_theorems
+- 14:21 · Lab: search_theorems
+- 14:21 · Lab: search_theorems
+- 14:21 · WebSearch
+- 14:22 · Bash Compile the family file and recheck the morning's theorems on today's main
+- 14:22 · Lab: search_theorems
+- 14:22 · Lab: search_theorems
+- 14:22 · Lab: search_theorems
+- 14:22 · Lab: search_theorems
+- 14:24 · Bash Write the account, rebuild the zip and check its contents
+- 14:24 · SendUserFile
+
+#### LRL11 · The lead’s Lab queries
+
+Repeats at 14:10 and 14:20 are polls of one job. A query that outlasts forty seconds answers “running” and must be asked again.
+
+- 09:23 · search_theorems related · `Cascade.Sufficiency.PointDetermination.ext_descent_iff`
+- 09:23 · search_theorems loogle · `Cascade.Language.Identifications.CoherentAssignment.Walk.transport`
+- 09:23 · search_theorems loogle · `Cascade.Observation.Resolves, iSup`
+- 09:23 · trace_dependencies used_by · `Cascade.Agreement.Rejoining.Reconstruction.recon_eq_iff`
+- 14:01 · search_theorems loogle · `Cascade.Withdrawal.IsGround, Cascade.ChoiceSystem.Predecessor.P`
+- 14:01 · search_theorems loogle · `Cascade.Withdrawal.Compact, Set.Finite`
+- 14:01 · search_theorems loogle · `Cascade.Support.Comparisons.Settles`
+- 14:04 · trace_dependencies used_by · `Cascade.ChoiceSystem.Predecessor.fw_iff_compact`
+- 14:04 · trace_dependencies used_by · `Cascade.Choice.Transversal.ExactConverses.ComparisonMenus.settles_iff_sufficient`
+- 14:04 · trace_dependencies used_by · `Cascade.Withdrawal.Partners.same_iff_profileEq`
+- 14:04 · trace_dependencies used_by · `Cascade.Organization.Correspondence.WalkRealization.segmented_iff_realized`
+- 14:04 · trace_dependencies used_by · `Cascade.Representatives.Instances.DisjointUnion.unionDecides_iff`
+- 14:09 · search_theorems loogle · `Cascade.ChoiceSystem.Predecessor.P, Finset.card`
+- 14:09 · search_theorems loogle · `Cascade.ChoiceSystem.Predecessor.Defeats, Minimal`
+- 14:10 · search_theorems loogle · `Cascade.ChoiceSystem.Predecessor.P, Finset.card`
+- 14:10 · search_theorems loogle · `Cascade.ChoiceSystem.Predecessor.Defeats, Minimal`
+- 14:10 · search_theorems loogle · `Cascade.ChoiceSystem.Predecessor.Defeats`
+- 14:16 · search_theorems loogle · `Cascade.ChoiceSystem.Predecessor.P, Cascade.Withdrawal.IsGround`
+- 14:16 · search_theorems loogle · `Cascade.ChoiceSystem.Predecessor.P, Cascade.Family.UpperSets.Boundary.blocker`
+- 14:16 · search_theorems loogle · `Cascade.Support.Comparisons.Settles, Set.ncard`
+- 14:16 · search_theorems loogle · `Cascade.Family.UpperSets.Boundary.blocker`
+- 14:16 · existing  · `Cascade.ChoiceSystem.Predecessor.fw_iff_compact`
+- 14:16 · existing  · `Cascade.Withdrawal.IsGround`
+- 14:21 · search_theorems loogle · `Cascade.ChoiceSystem.Predecessor.P, Cascade.Withdrawal.IsGround`
+- 14:21 · search_theorems loogle · `Cascade.ChoiceSystem.Predecessor.P, Cascade.Family.UpperSets.Boundary.blocker`
+- 14:21 · search_theorems loogle · `Cascade.Support.Comparisons.Settles, Set.ncard`
+- 14:21 · search_theorems loogle · `Cascade.Family.UpperSets.Boundary.blocker`
+- 14:22 · search_theorems loogle · `Cascade.ChoiceSystem.Predecessor.P, Cascade.Withdrawal.IsGround`
+- 14:22 · search_theorems loogle · `Cascade.ChoiceSystem.Predecessor.P, Cascade.Family.UpperSets.Boundary.blocker`
+- 14:22 · search_theorems loogle · `Cascade.Support.Comparisons.Settles, Set.ncard`
+- 14:22 · search_theorems loogle · `Cascade.Family.UpperSets.Boundary.blocker`
+
+### The independent objective of eliminating logical replication · L28401–28948
+
+~~~~~~~~text
+## LRL12 · Will’s commission of 25 December, 04:23, in full
+
+It carries ChatGPT’s findings, and Will’s distinctions between kinds of replication and levels of reuse. Headings are nested.
+
+While the investigation into mechanical discovery of mathematical composition is underway, I want to undertake a fresh, complementary investigation.
+
+ChatGPT has conducted three additional independent investigations of our actual corpus, including cross-examination of their findings. They have identified several instances of already-established mathematics being independently reconstructed inside other mathematical developments, as well as examples of mathematical compositions whose significance our current structural machinery does not fully expose.
+
+No implementation yet. I want to understand the mathematics, the opportunities, and the instruments we might develop before deciding how to proceed.
+
+1. Logical replication elimination as an independent objective
+
+I want to establish an important distinction.
+
+Our efforts at mathematical consolidation have understandably concentrated on eliminating equivalent declarations, redundant constructions, and independently developed versions of the same mathematics.
+
+But eliminating redundant declarations is only one way of improving mathematical coherence.
+
+Smaller cards that expose their mathematical dependencies are just as valuable as fewer cards.
+
+If a proof independently establishes a proposition that is already available elsewhere in our mathematics, then we have an opportunity to eliminate logical replication even if the statement of the theorem, its mathematical home, and its existence as an independent declaration remain unchanged.
+
+I want us to distinguish:
+
+* Replication of mathematical statements.
+* Replication of definitions and constructions.
+* Replication of mathematical reasoning within proofs.
+* Replication of mathematical interpretations and representations.
+* Replication of entire subsidiary mathematical developments.
+
+Our objective should not be the minimum number of cards, the minimum number of declarations, or even the minimum number of lines of Lean.
+
+It should be mathematics that is established coherently, whose established substance is available for subsequent development, and whose mathematical dependencies are exposed rather than silently reconstructed.
+
+This is central to my ambition for Cascade to progress in something like the sense in which mathematics progresses through the books of Euclid.
+
+A corpus with more meaningful named mathematical results, but less independently replicated mathematical reasoning, may be a considerable improvement.
+
+2. Connection to our overarching compositional ambition
+
+The governing ambition remains:
+
+```mermaid
+flowchart TD
+    I[Inquiry] --> IO[Inquiry over Organization]
+    O[Organization] --> IO
+    IO --> IOS[Inquiry over Organizational States]
+    S[State] --> IOS
+    IOS --> IOSS[Inquiry over Organizational States under Stress]
+    T[Stress] --> IOSS
+    IOSS --> D[Further mathematical developments]
+```
+
+Each node is a coherent mathematical development available for further composition.
+
+I now see two complementary directions of investigation.
+
+Forward composition: Take existing mathematical developments and discover constructions through which they produce further mathematics.
+
+Backward discovery of composition: Examine existing mathematics, discover where it reconstructs mathematics already established elsewhere, and determine whether it can instead be understood as a composition, interpretation, specialization, or application of those existing developments.
+
+These may turn out to be different directions of investigation of the same underlying mathematical architecture.
+
+I do not want the present investigation reduced to proof golfing, searching for shorter tactic scripts, or conventional code deduplication.
+
+A shorter proof is particularly valuable when its shortening reveals something about the mathematical structure of Cascade.
+
+3. Concrete findings from ChatGPT’s investigations
+
+The following were obtained through targeted, read-only investigations of the compiled corpus at f0d00339fa7219d8f8ae553db6344398977e2030.
+
+This edition covered 2,312 compiled corpus files, with 42,356 population records. Loogle covered 2,595 modules, including the additional indexed material.
+
+These are targeted findings, not an exhaustive corpus census. The investigators did not modify the repository or re-elaborate their proposed replacement proofs.
+
+Please independently reproduce, challenge, and extend these findings.
+
+A. General reconstruction and Assembly
+
+In:
+
+CascadeMemory/Agreement/Rejoining/Reconstruction.lean
+
+we have an abstract extraction and reconstruction development, including:
+
+* gc
+* recon_eq_iff
+* realize_iff
+
+The file also develops an interpretation of this mathematics for Assembly through the carrier of interface-matched pairs, dependent side projections, and the two side sets.
+
+In:
+
+CascadeMemory/Assembly/FieldLocality/CutImage.lean
+
+we have the named theorem:
+
+Cascade.Assembly.CutImage.image_eq_join_iff
+
+The named theorem establishes its result using four specialized helpers:
+
+* amalg_of_image_eq_join
+* ins_image_of_image_eq_join
+* out_image_of_image_eq_join
+* image_eq_join_of
+
+However, an anonymous example at the end of Reconstruction.lean already establishes exactly the same quantified proposition using the general reconstruction theorem in four proof commands.
+
+The four specialized helper proofs collectively represent approximately 60–70 lines of mathematics. The named theorem itself already has a small proof, so this is not literally a reduction of the individual theorem from 70 lines to four.
+
+The investigators also verified that the helpers have differing independent uses. Some cannot simply be removed. Their own proofs may instead become consequences of the general reconstruction mathematics.
+
+There is a further related candidate:
+
+Observation.PointDetermination.Correspondences.amalg_iff_image_eq_join
+
+appears to establish the same mathematical assertion as:
+
+Assembly.Reconstruction.amalg_iff_closed
+
+after rewriting with the relevant extraction and reconstruction characterizations.
+
+Please investigate whether there is a common mathematical development here that has not been fully expressed in our existing dependency structure.
+
+Most remarkably, the compiled facts report zero written consumers of recon_eq_iff, despite the existing anonymous example demonstrating its applicability.
+
+This exposes a limitation of our mathematical accounting: we have established and compiled a mathematical relationship that is absent from the named-declaration dependency graph.
+
+B. Literal replication within a proof
+
+In:
+
+CascadeMemory/Language/Identifications/NetworkGauges.lean
+
+the proof of:
+
+Network.exists_pattern_labelling
+
+locally establishes the proposition:
+
+∀ {i j} (w : Walk src tgt i j) (x : X i),
+  p j (w.transport σ x) = p i x
+
+It does this by induction on the walk.
+
+However, the file already imports:
+
+CascadeMemory/Language/Identifications/PatternPreservingChoices.lean
+
+which contains:
+
+Walk.transport_pattern
+
+This theorem establishes exactly the same proposition, under the same hypotheses, with essentially the identical induction. The investigators independently compared the two proofs.
+
+The local proposition is used once and appears replaceable by the established theorem. A prospective proof is:
+
+⟨fun i => (hc i).some.transport σ,
+ fun i => ((hc i).some).transport_pattern hσ⟩
+
+This replacement has not yet been re-elaborated.
+
+Furthermore, Network.exists_ident_iff_coboundary, located shortly afterwards in the same file, already employs Walk.transport_pattern directly.
+
+This is an especially valuable positive control for a proof-internal reuse instrument.
+
+There is no need to invent a definition, discover a representation theorem, reorganize the corpus, or create a new mathematical abstraction. The relevant mathematics is already available at the point of use.
+
+We simply need to discover that an existing proof is unnecessarily reconstructing it.
+
+C. Sufficiency and Observation
+
+Consider:
+
+Sufficiency.PointDetermination.ext_descent_iff
+
+in AdditiveOperations.lean, and:
+
+Observation.PointDetermination.Hitting.iSup_descent_iff
+
+in Hitting.lean.
+
+The former concerns unions of set-valued contributions. The latter establishes the corresponding mathematics for complete lattices.
+
+Again, an existing compiled anonymous example derives the former result from the latter using Correspondences.ext_eq_biUnion.
+
+A similar relationship appears between:
+
+* Sufficiency.PointDetermination.ext_eq_iff_points
+* Observation.PointDetermination.Hitting.iSup_eq_iff_points
+
+But there is an additional structural issue.
+
+Hitting.lean imports Correspondences.lean, which imports AdditiveOperations.lean.
+
+A straightforward replacement of the specialized proof with an application of the general theorem in its present home would therefore introduce an import cycle.
+
+This is directly relevant to our investigation of developmental periodicity.
+
+Perhaps the mathematics of complete-lattice-valued operations should be established independently and subsequently employed by both developments. Perhaps there is a shared mathematical foundation that our present organization does not adequately expose.
+
+Do not undertake that reorganization yet. Investigate it.
+
+I am particularly interested in whether the discovery of proof-internal reuse opportunities can itself reveal mathematical organizational problems, missing abstractions, and composite developments.
+
+D. Correspondence readability as Observation factorization
+
+Another candidate is:
+
+Correspondence.Transfer.FamilyTransfer.readable_iff_cofiber_constant
+
+The existing proof establishes the existence of a readable counterpart by direct classical choice reasoning.
+
+Our adopted mathematics already contains:
+
+Cascade.Observation.resolves_iff_factor
+
+The investigators identified an interpretation using:
+
+* The admitted relation span FamilyTransfer.span Rel Γ Δ.
+* The second projection as the observation.
+* The original question composed with the first projection as the payload.
+
+The readability condition then corresponds to factorization through the observation, and constancy on cofibres corresponds to Observation.Resolves.
+
+The underlying hypotheses are compatible, although some conversion between the respective formulations is necessary.
+
+This is a prospective replacement, not a compiled result.
+
+It is a useful contrast with the literal induction replication above, because discovery here requires recognizing a mathematical interpretation, not merely matching a local proposition verbatim.
+
+4. Other existing composite developments
+
+The investigators also found relationships that appear to go beyond isolated proof simplification.
+
+Assembly over Inspection
+
+An actual sequence of named mathematical dependencies runs through:
+
+* Assembly.eqRep_iff_difunctional
+* Assembly.Surgery.DifunctionalComponents.exists_amalg_iff_difunctional
+* Inspection.HiddenConditions.RouteCriterion.exists_exterior_iff
+* some_exterior_interface_iff
+* outside_interface_iff_empty_route
+
+This makes the mathematics of amalgamating interfaces available to Inspection and subsequently to particular configurations involving seals, valves, and routes.
+
+The qualification is that the route-list representation here is not the native mathematics of Org. Thus it supports an Assembly–Inspection composition, not necessarily the Organization composition we originally sought.
+
+Form, Agreement, and Language
+
+In Agreement.Rejoining.Factorization, the results:
+
+* exists_realized_iff_canon
+* field_subset_iff_subset_canon
+
+directly employ the general extraction and reconstruction mathematics.
+
+The subsequent mathematics establishes relationships among gluing, join dependencies, local hulls, and free realization. Further developments establish realization criteria and subsequently engage the mathematics of Language and coherent identification along networks of bijections.
+
+In particular:
+
+Agreement.Rejoining.CyclicWindows.exactlyRealized_iff_holonomy
+
+uses the existing mathematics of walks and transport, but does not directly employ the more substantial Language results:
+
+* Network.exists_ident_iff_holonomy
+* Network.exists_gauge_of_isIdent
+
+There may be an opportunity to express its proof through the already-established mathematics of coherent identification and gauges, rather than independently reconstructing path-independence reasoning.
+
+This is a prospective bridge. It has not been demonstrated that the replacement would be shorter or mathematically preferable.
+
+Assembly over Correspondence
+
+Correspondence.Transfer.PresentationTransport.beckChevalley_iff
+
+uses:
+
+Assembly.Compatibility.BeckChevalley.bc_iff_weakPullback
+
+to characterize relations between admitted cases in terms of agreement of answers.
+
+The general Beck–Chevalley theorem also has consumers in other mathematical developments.
+
+Investigate whether these consumers reveal a shared interface, a branching family of applications, or a more substantial composite development.
+
+I want these examples investigated alongside genuinely new examples found independently across the corpus.
+
+Do not limit the study to Inquiry, Organization, State, or Stress. The purpose is to discover the architecture of our actual mathematics wherever it occurs.
+
+5. What our existing tools can and cannot see
+
+ChatGPT ran a small live comparison.
+
+Querying:
+
+search_theorems(match="related", query="Cascade.Sufficiency.PointDetermination.ext_descent_iff")
+
+returned zero generalizations, despite the existing anonymous example demonstrating the generalization.
+
+But querying Loogle with:
+
+Cascade.Observation.Resolves, iSup
+
+returned precisely iSup_descent_iff.
+
+Similarly, querying Loogle for:
+
+Cascade.Language.Identifications.CoherentAssignment.Walk.transport
+
+returned Walk.transport_pattern among thirteen results.
+
+A cheaper structural pattern query also returned the desired theorem.
+
+This is important.
+
+Loogle is capable of finding the relevant mathematics once the appropriate mathematical proposition or abstraction has been identified.
+
+What we are missing is a systematic way to identify those propositions and abstractions within our own proofs and present them to the instruments.
+
+The investigators also examined our existing sweep and structural facts.
+
+Their observations include:
+
+* shared_proof groups proofs with exactly identical sets of written proof references, subject to its thresholds.
+* repeated_construction examines certain definitions with common sets of body references.
+* generalization matches whole statements structurally.
+* Our compiled facts include statement and proof sizes, references, and construction roles.
+* Loogle searches indexed statements, not the mathematical propositions silently established inside their proofs.
+* Anonymous examples are not represented as named mathematical consumers in the existing dependency graph.
+
+These mechanisms are useful. But they do not systematically investigate whether an intermediate mathematical proposition established inside a proof is already available elsewhere.
+
+Please verify the precise current behavior rather than relying exclusively on this description.
+
+6. Investigate proof-internal reuse machinery
+
+I want us to investigate the following possible mechanism.
+
+1. Identify mathematically substantial portions of existing proofs.
+2. Recover the actual elaborated propositions established by those portions.
+3. Preserve the surrounding local context, assumptions, dependent types, and relevant instances.
+4. Search the corpus and Mathlib for mathematics that already establishes those propositions.
+5. Where appropriate, investigate generalizations, unfolding, equivalences, and typed interpretations.
+6. Verify whether the existing proof can employ the discovered mathematics instead.
+7. Examine the resulting mathematical dependencies.
+8. Determine whether the opportunity reveals a wider family of replicated reasoning or an unrecognized mathematical composition.
+
+Investigate possible sources of evidence:
+
+* Explicit local have and suffices propositions.
+* Local auxiliary definitions and constructions.
+* Induction invariants.
+* Intermediate conclusions in calculational arguments.
+* Tactic proof states.
+* Elaborated proof-term subexpressions and their types.
+* Repeated existence and uniqueness constructions.
+* Recurring uses of classical choice, gluing, quotienting, reconstruction, and transport.
+
+I do not want to generate and search every subexpression or every tactic goal indiscriminately.
+
+Investigate principled ways to identify the mathematically informative portions of proofs.
+
+For example, does the size of a subproof, the novelty of its local proposition, its repeated occurrence across developments, or its relationship to known constructions provide a useful signal?
+
+Can we prioritize regions of a proof that establish a coherent intermediate mathematical result, rather than small incidental obligations?
+
+Can we use inexpensive structural matching first, followed by Loogle or Lean-based confirmation where justified?
+
+Can our existing Lean Beam machinery, proof-state inspection, compiled structural facts, and consolidation instruments already supply substantial portions of this mechanism?
+
+Investigate the need for additional instrumentation, but do not assume we need a new search engine.
+
+7. Investigate several levels of discovery
+
+Please distinguish at least the following kinds of opportunity.
+
+Level	Description
+Direct reuse	An existing theorem exactly establishes a local proposition.
+Definitional reuse	A local proposition becomes an existing result through unfolding or ordinary rewriting.
+Generalized reuse	An independently established general theorem subsumes the local mathematics.
+Interpretive reuse	A typed interpretation makes an existing mathematical development applicable.
+Shared abstraction	Several proof constructions reveal the need for a common mathematical construction or theorem.
+Developmental composition	Recognizing and establishing these relationships makes a substantial body of mathematics available for further composition.
+
+The first level may be inexpensive and straightforward. The latter levels may require substantial mathematical investigation.
+
+Do not evaluate the prospects of the entire enterprise solely by the success rate at one level.
+
+In particular, I do not want an unsuccessful syntactic matcher to become evidence against interpretive reuse or the discovery of mathematical composition.
+
+8. Anonymous examples and unrecorded mathematical relationships
+
+We now possess instances in which a relationship has been established in a compiling Lean file but is absent from the named dependency structure.
+
+Can our machinery identify anonymous examples that:
+
+* Demonstrate an existing theorem as a consequence of another development.
+* Establish an equivalence or generalization not otherwise reflected in the named declarations.
+* Demonstrate a common construction underlying individually developed results.
+* Reveal opportunities for logical replication elimination.
+
+Investigate whether these examples constitute a valuable source of existing mathematical evidence for consolidation and compositional discovery.
+
+I do not want to introduce a registry of these relationships or require investigators to author additional prose or metadata.
+
+If these relationships can be mechanically derived from Lean, we should investigate deriving them.
+
+Also distinguish examples that genuinely establish reusable general relationships from examples whose purpose is merely to provide a concrete witness, counterexample, or regression test.
+
+9. Link this investigation to developmental periodicity
+
+I am increasingly interested in whether logical replication, latent composition, and periodicity are manifestations of the same structural problem.
+
+When a new proof reuse opportunity would introduce an import cycle, investigate why.
+
+Possibilities include:
+
+* General mathematics has been developed inside a specialized subject.
+* A result belongs to a composite development rather than one of its constituents.
+* Two apparently different developments share an unrecognized foundation.
+* We have expressed a mathematical relationship through unnecessarily entangled definitions.
+* The apparent problem is simply a consequence of present file granularity.
+
+Can repeated proof-internal reuse opportunities reveal the coherent underlying mathematical developments more effectively than area-level dependency analysis alone?
+
+Conversely, can the periodicity machinery identify regions of the corpus that are especially promising places to investigate logical replication?
+
+Investigate the two approaches together.
+
+Do not presume that every apparent cycle must be eliminated or that every declaration must be moved into the earliest possible file.
+
+The objective is mathematical coherence, not an aesthetically pleasing graph.
+
+10. How we should evaluate success
+
+Please develop an assessment that does not rely exclusively on:
+
+* Number of cards removed.
+* Number of declarations removed.
+* Lines of source removed.
+* Number of theorem matches.
+* Number of new dependency edges.
+
+Those measures may be informative, but none adequately captures the objective.
+
+Consider separately:
+
+1. Mathematical reasoning no longer independently reconstructed.
+2. Established theorems and developments made explicitly available at their points of use.
+3. Families of related proofs simplified through a common result.
+4. Independent reuse of new shared mathematical constructions.
+5. Newly exposed relationships between developments.
+6. Improved ability to extend the mathematics without reconstructing its foundations.
+7. Preservation of the original mathematical substance.
+
+A proof shortened through an opaque general-purpose tactic is not necessarily an improvement in this sense.
+
+Neither is extracting a hundred lines into a private helper and replacing the original proof with a one-line call, if we have merely relocated the same reasoning.
+
+Conversely, establishing a 100-line general construction that allows several independently developed mathematical arguments to become short corollaries may be extremely valuable even before we obtain a net reduction in source size.
+
+Recall B075’s independently written VisitedRecords construction of 619 lines, subsequently replaced by a 66-line corollary of the shared realization mathematics.
+
+That is a central example of what we should be seeking, not merely an incidental consequence of the investigation.
+
+11. Independent investigations and experiments
+
+Please dispatch several independent investigators, with complementary and overlapping remits.
+
+A. Corpus discovery
+
+Find additional concrete examples of logical replication and latent mathematical composition across the actual corpus. Include both replicated local reasoning and larger independently reconstructed mathematical developments.
+
+B. Proof-internal structural analysis
+
+Investigate how to identify mathematically substantial intermediate propositions and constructions using our existing machinery. Determine which parts can be accomplished with existing capabilities and which require additional instrumentation.
+
+C. Search and reuse
+
+Test combinations of structural matching, Loogle, unfolded comparison, equivalence consolidation, theorem search, and existing Lean instruments against known and prospective reuse opportunities.
+
+D. Mathematical architecture
+
+Investigate whether the discovered opportunities reveal shared foundations, important missing abstractions, unrecognized composite developments, or problematic alternating dependencies between developments.
+
+E. Critical assessment
+
+Investigate false positives, incidental proof compression, redundant abstraction, shifted complexity, inappropriate generalization, dependency cycles, computational costs, and misleading measures of success.
+
+Have them challenge one another’s findings.
+
+Use the lowest responsible model, bounded investigative scopes, and reasonable experimental budgets.
+
+The known examples from ChatGPT’s investigations should provide positive controls, but also use blind and prospective investigations. Do not design a mechanism exclusively to recover the examples we already know.
+
+For a blind experiment, give the investigator the existing proof without identifying the earlier theorem or development that might subsume it. Determine whether the available machinery can help recover that relationship.
+
+For a prospective experiment, investigate previously unexamined parts of the corpus selected by mechanically derived structural signals.
+
+Where appropriate, check alternative proofs in disposable Lean experiments and compare their actual mathematical dependencies.
+
+12. Constraints and deliverables
+
+This is investigation only.
+
+* No implementation of new tools.
+* No production changes.
+* No systematic proof replacements or corpus reorganization.
+* No new authored metadata, mathematical registers, or parallel stores.
+* No interference with existing commissions.
+* No GitHub Actions.
+
+Disposable mathematical experiments are appropriate. Preserve their evidence and distinguish newly verified results from source-based reasoning and prospective suggestions.
+
+Return a consolidated assessment containing:
+
+* Confirmed instances of logical replication.
+* Prospective instances and outstanding mathematical obligations.
+* A classification of the kinds of reuse discovered.
+* Existing mathematical compositions newly exposed by the investigation.
+* Findings relevant to developmental periodicity and mathematical organization.
+* The effectiveness and limitations of our current tools.
+* Proposed new combinations of existing tools.
+* Any genuinely necessary additional mathematical instrumentation.
+* Concrete results of the blinded and prospective experiments.
+* A proposed means of evaluating logical replication elimination as an independent objective of Cascade.
+* Recommendations for the smallest worthwhile subsequent experiments.
+
+I want this investigation coordinated intellectually with our ongoing investigation of composition discovery, but I do not want it swallowed by that investigation or reduced to finding bridges between pairs of theorems.
+
+13. The ultimate objective
+
+I want Cascade’s mathematical developments to become increasingly available to one another.
+
+When we establish mathematics in one place, we should be able to employ that mathematics elsewhere, recognize where it has already been independently reconstructed, and discover the larger mathematical developments formed by their relationships.
+
+We should be able to establish a general result once and subsequently develop entire bodies of mathematics that avail themselves of it.
+
+We should be able to discover that we have already developed portions of the mathematics depicted in my original diagram without realizing that we had done so.
+
+And we should increasingly have instruments that expose these opportunities mechanically.
+
+The elimination of logical replication is not merely housekeeping. It may be one of our most important instruments for discovering the compositional architecture of Cascade itself.
+
+Please undertake the investigation with that ambition intact.
+~~~~~~~~
+
+### What the replication sample actually included · L28949–29065
+
+#### LRL13 · Index of this contribution’s evidence
+
+Fingerprints are the first twelve characters of the file’s SHA-256. Generated files (batches of imports, compiled objects, logs) are left out; the scripts that make them are in the Tools appendix.
+
+| File | Bytes | SHA-256 | Where |
+|---|---:|---|---|
+| `LR/Logical replication assessment.md` | 16974 | 5449f73ec62a | Hypothesis |
+| `LR/returns/A.md` | 6375 | f04071f691ae | Hypothesis |
+| `LR/returns/D.md` | 8789 | fc64bb4d9a3e | Hypothesis |
+| `LR/returns/E.md` | 9703 | 7312f4e128e2 | Hypothesis |
+| `LR/lead/Meets.lean` | 1730 | 50c6d9da5481 | Hypothesis |
+| `LR/lead/Traps.lean` | 1189 | 774a73c70bfd | Hypothesis |
+| `LR/lead/TrapsMore.lean` | 1474 | 66e8addf13c9 | Hypothesis |
+| `LR/lead/A1.lean` | 3417 | bac5554a9c20 | Hypothesis |
+| `LR/lead/B1.lean` | 1651 | 0a464b530c0d | Hypothesis |
+| `LR/lead/C1.lean` | 2267 | d3de701867b6 | Hypothesis |
+| `LR/lead/H1.lean` | 2606 | f040b8be9ef1 | Hypothesis |
+| `LR/lead/L1.lean` | 2138 | fb68e53d61e6 | Hypothesis |
+| `LR/lead/L2.lean` | 1111 | e3260a44b7eb | Hypothesis |
+| `LR/lead/Ax.lean` | 501 | 5dd246bc60fd | Hypothesis |
+| `LR/A/V1_Bisim.lean` | 18473 | 37c316ccd7b6 | Hypothesis |
+| `LR/A/V2_Comp.lean` | 780 | 9503e833dfb1 | Hypothesis |
+| `LR/A/V3_Dec.lean` | 3382 | a954583990dc | Hypothesis |
+| `LR/A/V4_Rel.lean` | 1736 | e21171eb01ac | Hypothesis |
+| `LR/A/V5_Univ.lean` | 1265 | 01a543200975 | Hypothesis |
+| `LR/B/verify.lean` | 1295 | c7294dd7ef55 | Hypothesis |
+| `LR/B/verify2.lean` | 1069 | 694107352736 | Hypothesis |
+| `LR/C/Repl.lean` | 7605 | 0dbfb10da09e | Hypothesis |
+| `LR/C/Two.lean` | 445 | 33cf1e4af30b | Hypothesis |
+| `LR/D/Hub.lean` | 3943 | 7377210769b0 | Hypothesis |
+| `LR/D/Hub2.lean` | 992 | 6cab2638de0e | Hypothesis |
+| `LR/D/Min.lean` | 1929 | 923df3891739 | Hypothesis |
+| `LR/D/Deps.lean` | 1555 | 8e846bff36e8 | Hypothesis |
+| `LR/P/R1.lean` | 1266 | cdf5076f8f38 | Hypothesis |
+| `LR/P/R2.lean` | 1604 | 5b5d7663cba9 | Hypothesis |
+| `LR/P/R3.lean` | 1039 | 55051ac74772 | Hypothesis |
+| `LR/P/R4.lean` | 108 | 1c73b8aa5188 | Hypothesis |
+| `LR/P/R5.lean` | 1978 | 1a591bb47119 | Hypothesis |
+| `LR/P/R6.lean` | 700 | 32e8bbe2a14d | Hypothesis |
+| `LR/P/R7.lean` | 80 | ed8f959ff6da | Hypothesis |
+| `LR/E/M14.lean` | 6117 | abd52bd9725a | Hypothesis |
+| `LR/returns/B.md` | 8823 | dca0450f7dcc | Tools |
+| `LR/returns/C.md` | 7794 | 1417eb1587ea | Tools |
+| `LR/returns/P.md` | 4564 | d6718a58d9cf | Tools |
+| `LR/BRIEF.md` | 3045 | c321bb1a5488 | Tools |
+| `LR/C/PACKET.md` | 965 | 7e733526f56f | Tools |
+| `LR/P/RULE.md` | 1423 | 9f922eb5b776 | Tools |
+| `LR/probe/Locals.lean` | 4339 | e9d4317a8ec4 | Tools |
+| `LR/probe/Match.lean` | 2952 | c347a536b8ef | Tools |
+| `LR/probe/probe.py` | 3054 | 336dcceb3812 | Tools |
+| `LR/probe/show.py` | 321 | ac26b27a31e5 | Tools |
+| `LR/probe/build.py` | 2541 | b5cdd3a069e2 | Tools |
+| `LR/probe/lr` | 395 | 809078b0d4ec | Tools |
+| `LR/B/Scale.lean` | 5822 | 42f90b06a150 | Tools |
+| `LR/B/Match.lean` | 3047 | 4762348706ee | Tools |
+| `LR/B/scale.py` | 1213 | 79a37b13b89a | Tools |
+| `LR/B/global.py` | 1835 | f0a4cc18e094 | Tools |
+| `LR/B/an.py` | 2797 | bb6afd87e8f7 | Tools |
+| `LR/B/an2.py` | 1415 | a583d9cab1a9 | Tools |
+| `LR/B/an3.py` | 772 | 430f5e076ff5 | Tools |
+| `LR/B/ex.py` | 5347 | 26b84f539ce2 | Tools |
+| `LR/B/exa.py` | 592 | 53d858edc9ed | Tools |
+| `LR/B/exc.py` | 2623 | 4a9ccb803392 | Tools |
+| `LR/B/exd.py` | 7228 | b6d97d7b0520 | Tools |
+| `LR/B/fin.py` | 598 | 16bf1f561da1 | Tools |
+| `LR/B/last.py` | 453 | 3cfbcd0b24a8 | Tools |
+| `LR/B/mk.py` | 475 | d609cf7bc2df | Tools |
+| `LR/D/per.py` | 4274 | b78342a21b05 | Tools |
+| `LR/D/gen.py` | 2387 | 3bd23885ca4d | Tools |
+| `LR/D/an.py` | 3565 | 77adb90abf6d | Tools |
+| `LR/D/an2.py` | 1833 | 9b82628d8b87 | Tools |
+| `LR/D/b.py` | 1261 | 210204d02712 | Tools |
+| `LR/P/select.py` | 1805 | 8e3a91e16cf5 | Tools |
+| `LR/P/mk.py` | 1986 | 1ac6aa683d04 | Tools |
+| `LR/P/src.py` | 1224 | f16030dfabde | Tools |
+| `LR/C/lrC` | 1245 | aededaec9221 | Tools |
+| `LR/E/lrE` | 476 | 79e3e8762936 | Tools |
+| `LR/E/Measure.lean` | 3672 | 34744619903b | Tools |
+| `LR/E/an.py` | 4757 | 732567f8d8cf | Tools |
+| `LR/E/build.py` | 1118 | e59d56413113 | Tools |
+| `LR/E/M1.lean` | 8983 | a3fcaae5fcd2 | Tools |
+| `LR/E/M2.lean` | 7477 | 37fe52176f2d | Tools |
+| `LR/E/M3.lean` | 5379 | a678aa96ee79 | Tools |
+| `LR/E/M4.lean` | 1321 | 3af8a1d9dac5 | Tools |
+| `LR/E/M5.lean` | 1151 | ccd14872d317 | Tools |
+| `LR/E/M6.lean` | 2091 | eebfbf3ea39f | Tools |
+| `LR/E/M7.lean` | 795 | 2864106ae0cd | Tools |
+| `LR/E/M8.lean` | 912 | bde2202591bf | Tools |
+| `LR/E/M9.lean` | 1068 | f1aad5fbf780 | Tools |
+| `LR/E/M10.lean` | 4008 | 3b379dd27353 | Tools |
+| `LR/E/M11.lean` | 1955 | 90a9c4be8082 | Tools |
+| `LR/E/M12.lean` | 382 | 514c8a465834 | Tools |
+| `LR/E/M13.lean` | 18788 | 1be45f9532fb | Tools |
+| `LR/E/M15.lean` | 382 | abcd52d6e8c6 | Tools |
+| `LR/period/src.py` | 699 | aa88a4522db7 | Tools |
+| `LR/period/cl2.py` | 1122 | fc1ef9f5c68c | Tools |
+| `LR/period/cl.sh` | 644 | 61ebe4c92a12 | Tools |
+| `LR/period/lr2` | 283 | 5fc42d24a726 | Tools |
+| `LR/period/lr3` | 284 | 7cb5463487e2 | Tools |
+| `LR/E/VR.lean` | 32994 | 0930f2d5d749 | Leftovers |
+| `LR/returns/B_locals.jsonl` | 9841483 | 49f802a86252 | not copied; tables in T |
+| `LR/returns/B_hits.jsonl` | 434356 | 69cf97056669 | T, as tables |
+| `LR/returns/B_examples.jsonl` | 77634 | a29f6109b863 | T, as a table |
+| `LR/P/key.json` | 40553 | 15ebb46d643d | T, as a table |
+| `LR/P/verdicts.json` | 1444 | ae01405783f7 | T, as a table |
+| `LR/P/blind.txt` | 16836 | de1402bd3fdb | not copied; statements are in B_locals |
+| `LR/D/decl.tsv` | 9759183 | 8956ad1dce5c | not copied |
+| `LR/period/decl.jsonl` | 10664336 | 842ba6b5c594 | not copied |
+| `LR/period/iffs.jsonl` | 2106876 | 3bc6354ba1e2 | not copied |
+| `LR/period/moved.json` | 101354 | 30d5d74597d2 | T, as a list |
+| `LR/period/twins2.json` | 294921 | 113400ff0f3d | top 70 in T |
+| `LR/C/probe.jsonl` | 81058 | e856b75aa0b9 | not copied |
+| `LR/lead/p1.jsonl` | 59337 | e1844241c1d1 | printed in T |
+
+
+---
+
+### All printed step groups, including the five unmatched sites · L29400–29780
+
+#### The repeated-step census, as printed
+
+The script that produced it is lost. This output is the only copy.
+
+~~~~text
+35:        if m.group(1) in('have','haveI','suffices','replace') and not re.match(r"[^\W\d]",nm): nm='this'
+source haves 820 recovered 815
+Counter({False: 5})
+('CascadeMemory.Inquiry.DisturbingTests.BoundedDisturbance', ('haveI', 'this', 358, 1))
+('CascadeMemory.Histories.JointReturns.CommonHistory', ('have', 'this', 231, 1))
+('CascadeMemory.Organization.Supplier.Modes', ('have', 'this', 245, 1))
+('CascadeMemory.Organization.Supplier.Modes', ('have', "hr'", 402, 2))
+('CascadeMemory.Organization.Supplier.Modes', ('have', 'this', 412, 1))
+Counter({'have': 811, 'obtain': 620, 'rintro': 433, 'rcases': 192, 'induction': 159, 'suffices': 7, 'replace': 1, 'haveI': 1})
+===== same statement 79
+-- mods 1 size 158 n 2 pskels 2
+     obtain Organization.Supplier.Modes.exists_asks#1 | Organization.Supplier.Modes 508
+     theorem Organization.Supplier.Modes.exists_twins | Organization.Supplier.Modes 431
+        ∀ {I : Type} [inst : Preorder I] [inst_1 : OrderTop I]   {r : List (I × (Reference.Key × ℕ) × Bool)} {i : I} {k : Reference.Key} {b : ℕ},   (∀ (v : Bool), ¬Organization.Supplier.Modes.ConflictInModes ((i, (k, b), v) :: r)) →     ∀ (N : ℕ) (S : List (I × Refere
+-- mods 1 size 131 n 2 pskels 2
+     obtain Reorganization.Refinement.furnace_only_E1_fails#5 | Reorganization.Refinement.Directional 374
+     theorem Reorganization.Refinement.refines_not_member | Reorganization.Refinement.Directional 111
+        Reorganization.Refinement.Refines O1 O2π (keepBlobs 2 6) ∧   Reorganization.Refinement.OldBearer O1 0 ∧     O1.H.OrdMeans O1.μ ⟨1, ⋯⟩ (FinHigraph.Value.atom 0) ∧       ¬O2π.H.OrdMeans O2π.μ ⟨keepBlobs 2 6 1, ⋯⟩             (FinHigraph.Value.atom 0) ∧         ¬
+-- mods 1 size 107 n 2 pskels 2
+     obtain Inquiry.DisturbingTests.BoundedDisturbance.Tree.locallyCertified_of_answers#0 | Inquiry.DisturbingTests.BoundedDisturbance 131
+     theorem Inquiry.DisturbingTests.BoundedDisturbance.Tree.certificate_path | Inquiry.DisturbingTests.BoundedDisturbance 116
+        ∀ {Θ : Type x} {D : Type u} {Ω : Type v} {Ans : Type w} {r : Θ → D → Ω} {F : Set Θ} {q : Θ → Ans}   {A : Set D} {T : Inquiry.DisturbingTests.BoundedDisturbance.Tree D Ω Ans},   Inquiry.DisturbingTests.BoundedDisturbance.Tree.UsesOnly A T →     Inquiry.Disturbi
+-- mods 1 size 102 n 4 pskels 2
+     obtain Organization.Supplier.Realization.Blob.disjoint_strict#4 | Organization.Supplier.Realization 559
+     theorem Organization.Supplier.Realization.Blob.plus_wrap | Organization.Supplier.Realization 549
+        ∀ {M L R : ℕ} (A : Reference.Atoms) (c₁ c₂ : ℕ → ℕ → ℕ)   (a : Organization.Supplier.Realization.Blob M L R) (b : Fin R),   (Organization.Supplier.Realization.Blob.org M L R A c₁ c₂).H.SubPlus       ((Organization.Supplier.Realization.Blob.ox A c₁ c₂)         
+-- mods 2 size 86 n 2 pskels 1
+     have Reorganization.Refinement.member_back#1 | Reorganization.Refinement.Directional 200
+     have Reorganization.Refinement.memberCorrespondence_iff_atomic#0 | Reorganization.Refinement.AtomCorrespondence 58
+        ∀ {O O' : Org} {g : ℕ → ℕ} {hr : ∀ X < O.n, g X < O'.n},   Reorganization.Refinement.KeepsChildrenSet O O' g hr →     ∀ (X : Fin O.n),       ¬O.H.sub X = [] →         ∀ Z ∈ O.H.sub X,           Reorganization.Refinement.gF g hr Z ∈             O'.H.sub (Reorga
+-- mods 1 size 85 n 2 pskels 2
+     obtain Inquiry.DisturbingTests.BoundedDisturbance.Gentle.const_of_tree#0 | Inquiry.DisturbingTests.BoundedDisturbance 314
+     theorem Inquiry.DisturbingTests.BoundedDisturbance.Gentle.collapse_interval | Inquiry.DisturbingTests.BoundedDisturbance 279
+        ∀ {Ans : Type u_1} {T : Inquiry.DisturbingTests.BoundedDisturbance.Tree ℝ ℝ Ans},   Inquiry.DisturbingTests.BoundedDisturbance.Tree.UsesOnly       Inquiry.DisturbingTests.BoundedDisturbance.Gentle.gentle T →     ∃ m,       0 < m ∧         m ≤ 1 ∧           ∀ θ
+-- mods 1 size 83 n 3 pskels 1
+     have Organization.Supplier.Realization.Blob.star#3 | Organization.Supplier.Realization 606
+     have Organization.Supplier.Realization.Blob.acyclic#2 | Organization.Supplier.Realization 537
+        ∀ {M L R : ℕ} (A : Reference.Atoms) (c₁ c₂ : ℕ → ℕ → ℕ)   (x y : Organization.Supplier.Realization.Blob M L R),   (Organization.Supplier.Realization.Blob.ox A c₁ c₂) y ∈       (Organization.Supplier.Realization.Blob.org M L R A c₁ c₂).H.sub         ((Organizat
+-- mods 1 size 79 n 5 pskels 1
+     obtain Dynamics.Bisimulation.split_mono#1 | Dynamics.Bisimulation.CoarsestStableRefinement 229
+     obtain Dynamics.Bisimulation.split_iff_blocks#0 | Dynamics.Bisimulation.CoarsestStableRefinement 194
+     obtain Dynamics.Bisimulation.split._proof_1#1 | Dynamics.Bisimulation.CoarsestStableRefinement 170
+        ∀ {S : Type u} {L : Type v} (T : Dynamics.Bisimulation.LTS S L) {r : Setoid S} ⦃x y : S⦄,   (∀ (a : L),       (∀ (x' : S), T.step a x x' → ∃ y', T.step a y y' ∧ r x' y') ∧         ∀ (y' : S), T.step a y y' → ∃ x', T.step a x x' ∧ r x' y') →     ∀ (a : L) (x' :
+-- mods 1 size 78 n 5 pskels 1
+     obtain Dynamics.Bisimulation.split_mono#2 | Dynamics.Bisimulation.CoarsestStableRefinement 229
+     obtain Dynamics.Bisimulation.split_iff_blocks#1 | Dynamics.Bisimulation.CoarsestStableRefinement 194
+     obtain Dynamics.Bisimulation.split._proof_1#0 | Dynamics.Bisimulation.CoarsestStableRefinement 170
+        ∀ {S : Type u} {L : Type v} (T : Dynamics.Bisimulation.LTS S L) {r : Setoid S} ⦃x y : S⦄,   (∀ (a : L),       (∀ (x' : S), T.step a x x' → ∃ y', T.step a y y' ∧ r x' y') ∧         ∀ (y' : S), T.step a y y' → ∃ x', T.step a x x' ∧ r x' y') →     ∀ (a : L) (y' :
+-- mods 1 size 75 n 2 pskels 1
+     have Withdrawal.Ledgers.EntryLedger.fut_withdraw_question_iff#0 | Withdrawal.Ledgers.EntryLedgers 334
+     have Withdrawal.Ledgers.EntryLedger.fut_question_iff#0 | Withdrawal.Ledgers.EntryLedgers 284
+        ∀ {P : Type u_1} {D : Type u_2} [inst : DecidableEq P] [inst_1 : DecidableEq D]   (S S' : Withdrawal.Ledgers.EntryLedger.State P D) (d : D)   (e : Withdrawal.Ledgers.EntryLedger.Entry P D),   e ∈       Withdrawal.Ledgers.EntryLedger.runOps Withdrawal.Ledgers.E
+-- mods 1 size 75 n 2 pskels 1
+     have Withdrawal.Ledgers.EntryLedger.fut_withdraw_question_iff#1 | Withdrawal.Ledgers.EntryLedgers 335
+     have Withdrawal.Ledgers.EntryLedger.fut_question_iff#1 | Withdrawal.Ledgers.EntryLedgers 285
+        ∀ {P : Type u_1} {D : Type u_2} [inst : DecidableEq P] [inst_1 : DecidableEq D]   (S S' : Withdrawal.Ledgers.EntryLedger.State P D) (d : D)   (e : Withdrawal.Ledgers.EntryLedger.Entry P D),   e ∈       Withdrawal.Ledgers.EntryLedger.runOps Withdrawal.Ledgers.E
+-- mods 1 size 72 n 3 pskels 1
+     have Organization.Supplier.ModesNotFromAtoms.flat_reaches#0 | Organization.Supplier.ModesNotFromAtoms 28
+     have Organization.Supplier.ModesNotFromAtoms.flat_holds#1 | Organization.Supplier.ModesNotFromAtoms 53
+        ∀ {n : ℕ} {μ : Fin (n + 1) → List ℕ} {E : List (Fin (n + 1) × Fin (n + 1))} (b : ℕ)   (hX : 0 < (Organization.Supplier.ModesNotFromAtoms.flat (n + 1) μ E).n),   b ∈ (Organization.Supplier.ModesNotFromAtoms.flat (n + 1) μ E).μ ⟨0, hX⟩ → b ∈ μ 0
+-- mods 2 size 70 n 2 pskels 2
+     obtain Organization.CellScope.Listing.cellScopeC_listed_of_listed#1 | Organization.CellScope.CallLocality 342
+     theorem Organization.CellGen.Spec.cellScope_listed | CellScope 328
+        ∀ (S : Organization.CellGen.Spec) {I : Input} {q : Question},   S.cellScope I q = Organization.CellGen.CellScope.listed →     (∀ b ∈ I.toA.candBearers, b ∈ S.bs) ∧       ∀ k ∈ Reference.relevantKeys I.toA q, k.whole < S.classBlobBound
+-- mods 2 size 70 n 3 pskels 2
+     obtain Organization.CellScope.Listing.cellScopeC_listed_sound#0 | Organization.CellScope.CallLocality 336
+     obtain Organization.CellScope.Listing.reachListed_of_cellScopeC#0 | Organization.CellScope.ReachedDescriptions 48
+     theorem Organization.CellScope.Listing.cellScopeC_listed | Organization.CellScope.CallLocality 309
+        ∀ (S : Organization.CellGen.Spec) {I : Input} {q : Question},   Organization.CellScope.Listing.cellScopeC S I q = Organization.CellGen.CellScope.listed →     (∀ b ∈ I.toA.candBearers, b ∈ S.bs) ∧       ∀ k ∈ Organization.CellScope.Listing.relevantKeysC I.toA q
+-- mods 1 size 66 n 2 pskels 2
+     obtain Inquiry.DisturbingTests.BoundedDisturbance.Gentle.U_identify_in_limit#0 | Inquiry.DisturbingTests.BoundedDisturbance 462
+     theorem Inquiry.DisturbingTests.BoundedDisturbance.Gentle.identify_in_limit | Inquiry.DisturbingTests.BoundedDisturbance 453
+        ∀ {θ : ℝ},   θ ∈ Inquiry.DisturbingTests.BoundedDisturbance.Gentle.admitted →     ∃ N,       ∀ n ≥ N,         Inquiry.DisturbingTests.BoundedDisturbance.Gentle.decode (1 / (↑n + 1))             (Inquiry.DisturbingTests.BoundedDisturbance.Gentle.V θ (1 / (↑n + 
+-- mods 1 size 65 n 17 pskels 1
+     obtain Organization.Supplier.Realization.Blob.lt_of_mem_mu#0 | Organization.Supplier.Realization 521
+     obtain Organization.Supplier.Realization.Blob.wellFormed#0 | Organization.Supplier.Realization 578
+     obtain Organization.Supplier.Realization.Blob.disjoint_strict#0 | Organization.Supplier.Realization 559
+     obtain Organization.Supplier.Realization.Blob.reach_port#3 | Organization.Supplier.Realization 486
+        ∀ {M L R : ℕ} (A : Reference.Atoms) (c₁ c₂ : ℕ → ℕ → ℕ)   {y : Fin (Organization.Supplier.Realization.Blob.org M L R A c₁ c₂).n},   ∃ a, (Organization.Supplier.Realization.Blob.ox A c₁ c₂) a = y
+-- mods 1 size 65 n 5 pskels 1
+     obtain Organization.Supplier.Realization.componentsDisjoint_atoms#1 | Organization.Supplier.Realization 175
+     obtain Organization.Supplier.Realization.organizational_atoms#6 | Organization.Supplier.Realization 101
+        ∀ {O : Org} (X c₁ : ℕ) (hX : X < O.n),   ∀ y₁ ∈ O.H.component ⟨X, hX⟩ c₁, y₁ ∈ O.H.sub ⟨X, hX⟩ ∧ O.H.comp ⟨X, hX⟩ y₁ = c₁
+-- mods 1 size 63 n 2 pskels 2
+     obtain Inquiry.DisturbingTests.AdaptivePlans.Modes.not_fixed#0 | Inquiry.DisturbingTests.DecisionCounts 420
+     theorem Inquiry.DisturbingTests.AdaptivePlans.Modes.collapse | Inquiry.DisturbingTests.DecisionCounts 402
+        ∀ (n : ℕ) [NeZero n] (destroy : Bool)   (w : List (Inquiry.DisturbingTests.AdaptivePlans.Modes.Test n)),   ∃ i,     (Inquiry.DisturbingTests.AdaptivePlans.Modes.inst n destroy).run         (Inquiry.DisturbingTests.AdaptivePlans.preset w) (i, true) =       (Inq
+-- mods 2 size 62 n 2 pskels 1
+     obtain Inquiry.Issues.ResidualPairs.obstruction_in_cell_iff_confused#0 | Inquiry.Issues.ResidualPairs 32
+     obtain Inquiry.RestrictionFutures.Obs_partIssue_eq_image#0 | Inquiry.RestrictionFutures.RestrictionFutures 247
+        ∀ {M A : Type} [Nonempty A] (q : M → A) (S : Set M),   Inquiry.Issues.MentionSome.IsObstruction (Inquiry.Resolution.partIssue q) S →     ∃ x y, q x ≠ q y ∧ S = {x, y}
+-- mods 2 size 60 n 4 pskels 1
+     obtain Inquiry.DisturbingTests.AdaptivePlans.Model.fixed_of_pointwise_iff_greatest#14 | Inquiry.DisturbingTests.PointwiseCourses 108
+     obtain Inquiry.DisturbingTests.AdaptivePlans.Model.fixed_of_pointwise_of_read_effect#3 | Inquiry.DisturbingTests.PointwiseCourses 38
+     obtain Inquiry.DisturbingTests.AdaptivePlans.Model.exists_lost_of_not_fixed#0 | Inquiry.DisturbingTests.PresentQuestions 375
+     obtain Inquiry.DisturbingTests.AdaptivePlans.Model.fixed_iff_pointwise_of_injective#1 | Inquiry.DisturbingTests.PresentQuestions 426
+        ∀ {X E Y : Type} (M : Inquiry.DisturbingTests.AdaptivePlans.Model X E Y)   (D : Inquiry.DisturbingTests.AdaptivePlans.Pairs X),   M.Pointwise D → ∀ (x : X), ∃ t, ∀ (x' : X), D x x' → M.run t x ≠ M.run t x'
+-- mods 1 size 59 n 2 pskels 2
+     obtain Support.Comparisons.fam_bits#0 | Support.Comparisons.Menus 361
+     theorem Support.Comparisons.shape | Support.Comparisons.Menus 354
+        ∀ (K : Support.Comparisons.F3), K = ∅ ∨ (∃ i, K = {i}) ∨ ∃ P ⊆ K, Finset.card P = 2
+-- mods 1 size 58 n 2 pskels 2
+     obtain Inquiry.DisturbingTests.AdaptivePlans.Model.hereditary_iff#0 | Inquiry.DisturbingTests.AdaptivePlans 143
+     theorem Inquiry.DisturbingTests.AdaptivePlans.Model.last_choice | Inquiry.DisturbingTests.AdaptivePlans 126
+        ∀ {X : Type u_1} {E : Type u_2} {Y : Type u_3}   (M : Inquiry.DisturbingTests.AdaptivePlans.Model X E Y)   (C : Inquiry.DisturbingTests.AdaptivePlans.Pairs X),   M.adaptive C → ¬M.fixed C → ∃ C_1, M.Reached C C_1 ∧ M.fork C_1
+-- mods 1 size 58 n 2 pskels 2
+     obtain Inquiry.DisturbingTests.AdaptivePlans.Model.fixed_iff_pointwise_of_injective#0 | Inquiry.DisturbingTests.PresentQuestions 426
+     theorem Inquiry.DisturbingTests.AdaptivePlans.Model.exists_greatest_of_injective | Inquiry.DisturbingTests.PresentQuestions 411
+        ∀ {X E Y : Type} {M : Inquiry.DisturbingTests.AdaptivePlans.Model X E Y} [Finite X],   (∀ (e : E), Function.Injective (M.effect e)) →     ∃ w,       ∀ (t : Inquiry.DisturbingTests.AdaptivePlans.Tree E Y),         M.Refines (fun x => True) (Inquiry.DisturbingTe
+-- mods 1 size 57 n 2 pskels 2
+     obtain Histories.JointReturns.CommonHistory.Circuit.short_records#34 | Histories.JointReturns.CommonHistory 484
+     theorem Histories.JointReturns.CommonHistory.Circuit.linked | Histories.JointReturns.CommonHistory 74
+        ∀ {L : Type} {ι : Type u_1} {A : ι → L → Prop} {n : ℕ} {c : ZMod n → L},   Histories.JointReturns.CommonHistory.Circuit A n c →     ∀ (t : ZMod n), ∃ i, A i (c t) ∧ A i (c (t + 1))
+-- mods 1 size 57 n 2 pskels 2
+     have _private.CascadeMemory.Inquiry.DisturbingTests.PresentQuestions.0.Inquiry.DisturbingTests.AdaptivePlans.Model.presentCell_asks_subset#0 | Inquiry.DisturbingTests.PresentQuestions 179
+     theorem Inquiry.DisturbingTests.AdaptivePlans.Model.run_eq_of_run_asks | Inquiry.DisturbingTests.PresentQuestions 135
+        ∀ {X E Y : Type} {M : Inquiry.DisturbingTests.AdaptivePlans.Model X E Y}   (t : Inquiry.DisturbingTests.AdaptivePlans.Tree E Y) (x x' : X),   M.run (Inquiry.DisturbingTests.AdaptivePlans.preset (M.asks t x)) x' =       M.run (Inquiry.DisturbingTests.AdaptivePl
+-- mods 1 size 55 n 3 pskels 2
+     obtain Dynamics.Runs.potential_mono_traj#1 | Dynamics.Runs.Returns 167
+     obtain Dynamics.Runs.no_return_of_strict#1 | Dynamics.Runs.Returns 181
+     theorem Dynamics.Runs.Trajectory.lawful | Dynamics.Runs.Returns 119
+        ∀ {X L : Type} {S : Dynamics.Bisimulation.LTS X L} (T : Dynamics.Runs.Trajectory S)   (n : ℕ), ∃ a, S.step a (T.at_ n) (T.at_ (n + 1))
+-- mods 1 size 55 n 2 pskels 2
+     obtain Organization.Supplier.Realization.Blob.reach_port#5 | Organization.Supplier.Realization 486
+     theorem Organization.Supplier.Realization.Blob.exists_lvl | Organization.Supplier.Realization 468
+        ∀ {M L R : ℕ} (X : Fin M) {ℓ : ℕ}, ℓ ≤ L → ∃ x, x.lvl = some (X, ℓ)
+-- mods 2 size 54 n 2 pskels 2
+     obtain Language.sat_mono_of_reads._f#1 | Language.Polarity.TupleOrientation 38
+     theorem Language.evalList_congr | Language.Polarity 75
+        ∀ {σ : Language.Signature} {E : Type} {B : Language.Interp σ E}   (x : Language.Interp σ E),   x.const = B.const →     ∀ (ts : List Language.Term) (ρ : Language.Assign E),       Language.Term.evalList x ρ ts = Language.Term.evalList B ρ ts
+===== same up to corpus constants 82
+-- mods 1 size 158 n 2 pskels 2
+     obtain Organization.Supplier.Modes.exists_asks#1 | Organization.Supplier.Modes 508
+     theorem Organization.Supplier.Modes.exists_twins | Organization.Supplier.Modes 431
+        ∀ {I : Type} [inst : Preorder I] [inst_1 : OrderTop I]   {r : List (I × (Reference.Key × ℕ) × Bool)} {i : I} {k : Reference.Key} {b : ℕ},   (∀ (v : Bool), ¬Organization.Supplier.Modes.ConflictInModes ((i, (k, b), v) :: r)) →     ∀ (N : ℕ) (S : List (I × Refere
+-- mods 1 size 131 n 2 pskels 2
+     obtain Reorganization.Refinement.furnace_only_E1_fails#5 | Reorganization.Refinement.Directional 374
+     theorem Reorganization.Refinement.refines_not_member | Reorganization.Refinement.Directional 111
+        Reorganization.Refinement.Refines O1 O2π (keepBlobs 2 6) ∧   Reorganization.Refinement.OldBearer O1 0 ∧     O1.H.OrdMeans O1.μ ⟨1, ⋯⟩ (FinHigraph.Value.atom 0) ∧       ¬O2π.H.OrdMeans O2π.μ ⟨keepBlobs 2 6 1, ⋯⟩             (FinHigraph.Value.atom 0) ∧         ¬
+-- mods 1 size 107 n 2 pskels 2
+     obtain Inquiry.DisturbingTests.BoundedDisturbance.Tree.locallyCertified_of_answers#0 | Inquiry.DisturbingTests.BoundedDisturbance 131
+     theorem Inquiry.DisturbingTests.BoundedDisturbance.Tree.certificate_path | Inquiry.DisturbingTests.BoundedDisturbance 116
+        ∀ {Θ : Type x} {D : Type u} {Ω : Type v} {Ans : Type w} {r : Θ → D → Ω} {F : Set Θ} {q : Θ → Ans}   {A : Set D} {T : Inquiry.DisturbingTests.BoundedDisturbance.Tree D Ω Ans},   Inquiry.DisturbingTests.BoundedDisturbance.Tree.UsesOnly A T →     Inquiry.Disturbi
+-- mods 1 size 102 n 4 pskels 2
+     obtain Organization.Supplier.Realization.Blob.disjoint_strict#4 | Organization.Supplier.Realization 559
+     theorem Organization.Supplier.Realization.Blob.plus_wrap | Organization.Supplier.Realization 549
+        ∀ {M L R : ℕ} (A : Reference.Atoms) (c₁ c₂ : ℕ → ℕ → ℕ)   (a : Organization.Supplier.Realization.Blob M L R) (b : Fin R),   (Organization.Supplier.Realization.Blob.org M L R A c₁ c₂).H.SubPlus       ((Organization.Supplier.Realization.Blob.ox A c₁ c₂)         
+-- mods 2 size 86 n 2 pskels 1
+     have Reorganization.Refinement.member_back#1 | Reorganization.Refinement.Directional 200
+     have Reorganization.Refinement.memberCorrespondence_iff_atomic#0 | Reorganization.Refinement.AtomCorrespondence 58
+        ∀ {O O' : Org} {g : ℕ → ℕ} {hr : ∀ X < O.n, g X < O'.n},   Reorganization.Refinement.KeepsChildrenSet O O' g hr →     ∀ (X : Fin O.n),       ¬O.H.sub X = [] →         ∀ Z ∈ O.H.sub X,           Reorganization.Refinement.gF g hr Z ∈             O'.H.sub (Reorga
+-- mods 1 size 85 n 2 pskels 2
+     obtain Inquiry.DisturbingTests.BoundedDisturbance.Gentle.const_of_tree#0 | Inquiry.DisturbingTests.BoundedDisturbance 314
+     theorem Inquiry.DisturbingTests.BoundedDisturbance.Gentle.collapse_interval | Inquiry.DisturbingTests.BoundedDisturbance 279
+        ∀ {Ans : Type u_1} {T : Inquiry.DisturbingTests.BoundedDisturbance.Tree ℝ ℝ Ans},   Inquiry.DisturbingTests.BoundedDisturbance.Tree.UsesOnly       Inquiry.DisturbingTests.BoundedDisturbance.Gentle.gentle T →     ∃ m,       0 < m ∧         m ≤ 1 ∧           ∀ θ
+-- mods 1 size 83 n 3 pskels 1
+     have Organization.Supplier.Realization.Blob.star#3 | Organization.Supplier.Realization 606
+     have Organization.Supplier.Realization.Blob.acyclic#2 | Organization.Supplier.Realization 537
+        ∀ {M L R : ℕ} (A : Reference.Atoms) (c₁ c₂ : ℕ → ℕ → ℕ)   (x y : Organization.Supplier.Realization.Blob M L R),   (Organization.Supplier.Realization.Blob.ox A c₁ c₂) y ∈       (Organization.Supplier.Realization.Blob.org M L R A c₁ c₂).H.sub         ((Organizat
+-- mods 1 size 79 n 5 pskels 1
+     obtain Dynamics.Bisimulation.split_mono#1 | Dynamics.Bisimulation.CoarsestStableRefinement 229
+     obtain Dynamics.Bisimulation.split_iff_blocks#0 | Dynamics.Bisimulation.CoarsestStableRefinement 194
+     obtain Dynamics.Bisimulation.split._proof_1#1 | Dynamics.Bisimulation.CoarsestStableRefinement 170
+        ∀ {S : Type u} {L : Type v} (T : Dynamics.Bisimulation.LTS S L) {r : Setoid S} ⦃x y : S⦄,   (∀ (a : L),       (∀ (x' : S), T.step a x x' → ∃ y', T.step a y y' ∧ r x' y') ∧         ∀ (y' : S), T.step a y y' → ∃ x', T.step a x x' ∧ r x' y') →     ∀ (a : L) (x' :
+-- mods 1 size 78 n 5 pskels 1
+     obtain Dynamics.Bisimulation.split_mono#2 | Dynamics.Bisimulation.CoarsestStableRefinement 229
+     obtain Dynamics.Bisimulation.split_iff_blocks#1 | Dynamics.Bisimulation.CoarsestStableRefinement 194
+     obtain Dynamics.Bisimulation.split._proof_1#0 | Dynamics.Bisimulation.CoarsestStableRefinement 170
+        ∀ {S : Type u} {L : Type v} (T : Dynamics.Bisimulation.LTS S L) {r : Setoid S} ⦃x y : S⦄,   (∀ (a : L),       (∀ (x' : S), T.step a x x' → ∃ y', T.step a y y' ∧ r x' y') ∧         ∀ (y' : S), T.step a y y' → ∃ x', T.step a x x' ∧ r x' y') →     ∀ (a : L) (y' :
+-- mods 1 size 75 n 2 pskels 1
+     have Withdrawal.Ledgers.EntryLedger.fut_withdraw_question_iff#0 | Withdrawal.Ledgers.EntryLedgers 334
+     have Withdrawal.Ledgers.EntryLedger.fut_question_iff#0 | Withdrawal.Ledgers.EntryLedgers 284
+        ∀ {P : Type u_1} {D : Type u_2} [inst : DecidableEq P] [inst_1 : DecidableEq D]   (S S' : Withdrawal.Ledgers.EntryLedger.State P D) (d : D)   (e : Withdrawal.Ledgers.EntryLedger.Entry P D),   e ∈       Withdrawal.Ledgers.EntryLedger.runOps Withdrawal.Ledgers.E
+-- mods 1 size 75 n 2 pskels 1
+     have Withdrawal.Ledgers.EntryLedger.fut_withdraw_question_iff#1 | Withdrawal.Ledgers.EntryLedgers 335
+     have Withdrawal.Ledgers.EntryLedger.fut_question_iff#1 | Withdrawal.Ledgers.EntryLedgers 285
+        ∀ {P : Type u_1} {D : Type u_2} [inst : DecidableEq P] [inst_1 : DecidableEq D]   (S S' : Withdrawal.Ledgers.EntryLedger.State P D) (d : D)   (e : Withdrawal.Ledgers.EntryLedger.Entry P D),   e ∈       Withdrawal.Ledgers.EntryLedger.runOps Withdrawal.Ledgers.E
+-- mods 1 size 72 n 3 pskels 1
+     have Organization.Supplier.ModesNotFromAtoms.flat_reaches#0 | Organization.Supplier.ModesNotFromAtoms 28
+     have Organization.Supplier.ModesNotFromAtoms.flat_holds#1 | Organization.Supplier.ModesNotFromAtoms 53
+        ∀ {n : ℕ} {μ : Fin (n + 1) → List ℕ} {E : List (Fin (n + 1) × Fin (n + 1))} (b : ℕ)   (hX : 0 < (Organization.Supplier.ModesNotFromAtoms.flat (n + 1) μ E).n),   b ∈ (Organization.Supplier.ModesNotFromAtoms.flat (n + 1) μ E).μ ⟨0, hX⟩ → b ∈ μ 0
+-- mods 3 size 70 n 5 pskels 3
+     obtain Organization.CellScope.Listing.cellScopeC_listed_of_listed#1 | Organization.CellScope.CallLocality 342
+     obtain Organization.CellScope.Listing.cellScopeC_listed_sound#0 | Organization.CellScope.CallLocality 336
+     obtain Organization.CellScope.Listing.reachListed_of_cellScopeC#0 | Organization.CellScope.ReachedDescriptions 48
+     theorem Organization.CellGen.Spec.cellScope_listed | CellScope 328
+        ∀ (S : Organization.CellGen.Spec) {I : Input} {q : Question},   S.cellScope I q = Organization.CellGen.CellScope.listed →     (∀ b ∈ I.toA.candBearers, b ∈ S.bs) ∧       ∀ k ∈ Reference.relevantKeys I.toA q, k.whole < S.classBlobBound
+-- mods 1 size 66 n 2 pskels 2
+     obtain Inquiry.DisturbingTests.BoundedDisturbance.Gentle.U_identify_in_limit#0 | Inquiry.DisturbingTests.BoundedDisturbance 462
+     theorem Inquiry.DisturbingTests.BoundedDisturbance.Gentle.identify_in_limit | Inquiry.DisturbingTests.BoundedDisturbance 453
+        ∀ {θ : ℝ},   θ ∈ Inquiry.DisturbingTests.BoundedDisturbance.Gentle.admitted →     ∃ N,       ∀ n ≥ N,         Inquiry.DisturbingTests.BoundedDisturbance.Gentle.decode (1 / (↑n + 1))             (Inquiry.DisturbingTests.BoundedDisturbance.Gentle.V θ (1 / (↑n + 
+-- mods 1 size 65 n 17 pskels 1
+     obtain Organization.Supplier.Realization.Blob.lt_of_mem_mu#0 | Organization.Supplier.Realization 521
+     obtain Organization.Supplier.Realization.Blob.wellFormed#0 | Organization.Supplier.Realization 578
+     obtain Organization.Supplier.Realization.Blob.disjoint_strict#0 | Organization.Supplier.Realization 559
+     obtain Organization.Supplier.Realization.Blob.reach_port#3 | Organization.Supplier.Realization 486
+        ∀ {M L R : ℕ} (A : Reference.Atoms) (c₁ c₂ : ℕ → ℕ → ℕ)   {y : Fin (Organization.Supplier.Realization.Blob.org M L R A c₁ c₂).n},   ∃ a, (Organization.Supplier.Realization.Blob.ox A c₁ c₂) a = y
+-- mods 1 size 65 n 5 pskels 1
+     obtain Organization.Supplier.Realization.componentsDisjoint_atoms#1 | Organization.Supplier.Realization 175
+     obtain Organization.Supplier.Realization.organizational_atoms#6 | Organization.Supplier.Realization 101
+        ∀ {O : Org} (X c₁ : ℕ) (hX : X < O.n),   ∀ y₁ ∈ O.H.component ⟨X, hX⟩ c₁, y₁ ∈ O.H.sub ⟨X, hX⟩ ∧ O.H.comp ⟨X, hX⟩ y₁ = c₁
+-- mods 1 size 63 n 2 pskels 2
+     obtain Inquiry.DisturbingTests.AdaptivePlans.Modes.not_fixed#0 | Inquiry.DisturbingTests.DecisionCounts 420
+     theorem Inquiry.DisturbingTests.AdaptivePlans.Modes.collapse | Inquiry.DisturbingTests.DecisionCounts 402
+        ∀ (n : ℕ) [NeZero n] (destroy : Bool)   (w : List (Inquiry.DisturbingTests.AdaptivePlans.Modes.Test n)),   ∃ i,     (Inquiry.DisturbingTests.AdaptivePlans.Modes.inst n destroy).run         (Inquiry.DisturbingTests.AdaptivePlans.preset w) (i, true) =       (Inq
+-- mods 2 size 62 n 2 pskels 1
+     obtain Inquiry.Issues.ResidualPairs.obstruction_in_cell_iff_confused#0 | Inquiry.Issues.ResidualPairs 32
+     obtain Inquiry.RestrictionFutures.Obs_partIssue_eq_image#0 | Inquiry.RestrictionFutures.RestrictionFutures 247
+        ∀ {M A : Type} [Nonempty A] (q : M → A) (S : Set M),   Inquiry.Issues.MentionSome.IsObstruction (Inquiry.Resolution.partIssue q) S →     ∃ x y, q x ≠ q y ∧ S = {x, y}
+-- mods 2 size 60 n 4 pskels 1
+     obtain Inquiry.DisturbingTests.AdaptivePlans.Model.fixed_of_pointwise_iff_greatest#14 | Inquiry.DisturbingTests.PointwiseCourses 108
+     obtain Inquiry.DisturbingTests.AdaptivePlans.Model.fixed_of_pointwise_of_read_effect#3 | Inquiry.DisturbingTests.PointwiseCourses 38
+     obtain Inquiry.DisturbingTests.AdaptivePlans.Model.exists_lost_of_not_fixed#0 | Inquiry.DisturbingTests.PresentQuestions 375
+     obtain Inquiry.DisturbingTests.AdaptivePlans.Model.fixed_iff_pointwise_of_injective#1 | Inquiry.DisturbingTests.PresentQuestions 426
+        ∀ {X E Y : Type} (M : Inquiry.DisturbingTests.AdaptivePlans.Model X E Y)   (D : Inquiry.DisturbingTests.AdaptivePlans.Pairs X),   M.Pointwise D → ∀ (x : X), ∃ t, ∀ (x' : X), D x x' → M.run t x ≠ M.run t x'
+-- mods 1 size 59 n 2 pskels 2
+     obtain Support.Comparisons.fam_bits#0 | Support.Comparisons.Menus 361
+     theorem Support.Comparisons.shape | Support.Comparisons.Menus 354
+        ∀ (K : Support.Comparisons.F3), K = ∅ ∨ (∃ i, K = {i}) ∨ ∃ P ⊆ K, Finset.card P = 2
+-- mods 1 size 58 n 2 pskels 2
+     obtain Inquiry.DisturbingTests.AdaptivePlans.Model.hereditary_iff#0 | Inquiry.DisturbingTests.AdaptivePlans 143
+     theorem Inquiry.DisturbingTests.AdaptivePlans.Model.last_choice | Inquiry.DisturbingTests.AdaptivePlans 126
+        ∀ {X : Type u_1} {E : Type u_2} {Y : Type u_3}   (M : Inquiry.DisturbingTests.AdaptivePlans.Model X E Y)   (C : Inquiry.DisturbingTests.AdaptivePlans.Pairs X),   M.adaptive C → ¬M.fixed C → ∃ C_1, M.Reached C C_1 ∧ M.fork C_1
+-- mods 1 size 58 n 2 pskels 2
+     obtain Inquiry.DisturbingTests.AdaptivePlans.Model.fixed_iff_pointwise_of_injective#0 | Inquiry.DisturbingTests.PresentQuestions 426
+     theorem Inquiry.DisturbingTests.AdaptivePlans.Model.exists_greatest_of_injective | Inquiry.DisturbingTests.PresentQuestions 411
+        ∀ {X E Y : Type} {M : Inquiry.DisturbingTests.AdaptivePlans.Model X E Y} [Finite X],   (∀ (e : E), Function.Injective (M.effect e)) →     ∃ w,       ∀ (t : Inquiry.DisturbingTests.AdaptivePlans.Tree E Y),         M.Refines (fun x => True) (Inquiry.DisturbingTe
+-- mods 1 size 57 n 2 pskels 2
+     obtain Histories.JointReturns.CommonHistory.Circuit.short_records#34 | Histories.JointReturns.CommonHistory 484
+     theorem Histories.JointReturns.CommonHistory.Circuit.linked | Histories.JointReturns.CommonHistory 74
+        ∀ {L : Type} {ι : Type u_1} {A : ι → L → Prop} {n : ℕ} {c : ZMod n → L},   Histories.JointReturns.CommonHistory.Circuit A n c →     ∀ (t : ZMod n), ∃ i, A i (c t) ∧ A i (c (t + 1))
+-- mods 1 size 57 n 2 pskels 2
+     have _private.CascadeMemory.Inquiry.DisturbingTests.PresentQuestions.0.Inquiry.DisturbingTests.AdaptivePlans.Model.presentCell_asks_subset#0 | Inquiry.DisturbingTests.PresentQuestions 179
+     theorem Inquiry.DisturbingTests.AdaptivePlans.Model.run_eq_of_run_asks | Inquiry.DisturbingTests.PresentQuestions 135
+        ∀ {X E Y : Type} {M : Inquiry.DisturbingTests.AdaptivePlans.Model X E Y}   (t : Inquiry.DisturbingTests.AdaptivePlans.Tree E Y) (x x' : X),   M.run (Inquiry.DisturbingTests.AdaptivePlans.preset (M.asks t x)) x' =       M.run (Inquiry.DisturbingTests.AdaptivePl
+-- mods 1 size 55 n 3 pskels 2
+     obtain Dynamics.Runs.potential_mono_traj#1 | Dynamics.Runs.Returns 167
+     obtain Dynamics.Runs.no_return_of_strict#1 | Dynamics.Runs.Returns 181
+     theorem Dynamics.Runs.Trajectory.lawful | Dynamics.Runs.Returns 119
+        ∀ {X L : Type} {S : Dynamics.Bisimulation.LTS X L} (T : Dynamics.Runs.Trajectory S)   (n : ℕ), ∃ a, S.step a (T.at_ n) (T.at_ (n + 1))
+-- mods 1 size 55 n 2 pskels 2
+     obtain Organization.Supplier.Realization.Blob.reach_port#5 | Organization.Supplier.Realization 486
+     theorem Organization.Supplier.Realization.Blob.exists_lvl | Organization.Supplier.Realization 468
+        ∀ {M L R : ℕ} (X : Fin M) {ℓ : ℕ}, ℓ ≤ L → ∃ x, x.lvl = some (X, ℓ)
+-- mods 2 size 54 n 2 pskels 2
+     obtain Language.sat_mono_of_reads._f#1 | Language.Polarity.TupleOrientation 38
+     theorem Language.evalList_congr | Language.Polarity 75
+        ∀ {σ : Language.Signature} {E : Type} {B : Language.Interp σ E}   (x : Language.Interp σ E),   x.const = B.const →     ∀ (ts : List Language.Term) (ρ : Language.Assign E),       Language.Term.evalList x ρ ts = Language.Term.evalList B ρ ts
+-- mods 2 size 52 n 2 pskels 2
+     obtain Reference.Placement.possibleAnsWhere_iff_of_match#1 | Reference.Placement.ConservativeClause 76
+     theorem Organization.CellScope.Listing.admissibleA_congr_reach | Organization.CellScope.CallLocality 225
+        ∀ {I : Reference.InputA} {q : Question} (A : Reference.Atoms)   (W : World),   Reference.AdmissibleA A I W →     ∀ (A' : Reference.Atoms),       Organization.CellScope.Listing.AgreeReached A A' W           (Organization.CellScope.Listing.reached I q) →        
+===== same shape 64
+-- mods 1 size 158 n 2 pskels 2
+     obtain Organization.Supplier.Modes.exists_asks#1 | Organization.Supplier.Modes 508
+     theorem Organization.Supplier.Modes.exists_twins | Organization.Supplier.Modes 431
+        ∀ {I : Type} [inst : Preorder I] [inst_1 : OrderTop I]   {r : List (I × (Reference.Key × ℕ) × Bool)} {i : I} {k : Reference.Key} {b : ℕ},   (∀ (v : Bool), ¬Organization.Supplier.Modes.ConflictInModes ((i, (k, b), v) :: r)) →     ∀ (N : ℕ) (S : List (I × Refere
+-- mods 1 size 131 n 2 pskels 2
+     obtain Reorganization.Refinement.furnace_only_E1_fails#5 | Reorganization.Refinement.Directional 374
+     theorem Reorganization.Refinement.refines_not_member | Reorganization.Refinement.Directional 111
+        Reorganization.Refinement.Refines O1 O2π (keepBlobs 2 6) ∧   Reorganization.Refinement.OldBearer O1 0 ∧     O1.H.OrdMeans O1.μ ⟨1, ⋯⟩ (FinHigraph.Value.atom 0) ∧       ¬O2π.H.OrdMeans O2π.μ ⟨keepBlobs 2 6 1, ⋯⟩             (FinHigraph.Value.atom 0) ∧         ¬
+-- mods 1 size 107 n 2 pskels 2
+     obtain Inquiry.DisturbingTests.BoundedDisturbance.Tree.locallyCertified_of_answers#0 | Inquiry.DisturbingTests.BoundedDisturbance 131
+     theorem Inquiry.DisturbingTests.BoundedDisturbance.Tree.certificate_path | Inquiry.DisturbingTests.BoundedDisturbance 116
+        ∀ {Θ : Type x} {D : Type u} {Ω : Type v} {Ans : Type w} {r : Θ → D → Ω} {F : Set Θ} {q : Θ → Ans}   {A : Set D} {T : Inquiry.DisturbingTests.BoundedDisturbance.Tree D Ω Ans},   Inquiry.DisturbingTests.BoundedDisturbance.Tree.UsesOnly A T →     Inquiry.Disturbi
+-- mods 1 size 102 n 4 pskels 2
+     obtain Organization.Supplier.Realization.Blob.disjoint_strict#4 | Organization.Supplier.Realization 559
+     theorem Organization.Supplier.Realization.Blob.plus_wrap | Organization.Supplier.Realization 549
+        ∀ {M L R : ℕ} (A : Reference.Atoms) (c₁ c₂ : ℕ → ℕ → ℕ)   (a : Organization.Supplier.Realization.Blob M L R) (b : Fin R),   (Organization.Supplier.Realization.Blob.org M L R A c₁ c₂).H.SubPlus       ((Organization.Supplier.Realization.Blob.ox A c₁ c₂)         
+-- mods 2 size 86 n 2 pskels 1
+     have Reorganization.Refinement.member_back#1 | Reorganization.Refinement.Directional 200
+     have Reorganization.Refinement.memberCorrespondence_iff_atomic#0 | Reorganization.Refinement.AtomCorrespondence 58
+        ∀ {O O' : Org} {g : ℕ → ℕ} {hr : ∀ X < O.n, g X < O'.n},   Reorganization.Refinement.KeepsChildrenSet O O' g hr →     ∀ (X : Fin O.n),       ¬O.H.sub X = [] →         ∀ Z ∈ O.H.sub X,           Reorganization.Refinement.gF g hr Z ∈             O'.H.sub (Reorga
+-- mods 1 size 85 n 2 pskels 2
+     obtain Inquiry.DisturbingTests.BoundedDisturbance.Gentle.const_of_tree#0 | Inquiry.DisturbingTests.BoundedDisturbance 314
+     theorem Inquiry.DisturbingTests.BoundedDisturbance.Gentle.collapse_interval | Inquiry.DisturbingTests.BoundedDisturbance 279
+        ∀ {Ans : Type u_1} {T : Inquiry.DisturbingTests.BoundedDisturbance.Tree ℝ ℝ Ans},   Inquiry.DisturbingTests.BoundedDisturbance.Tree.UsesOnly       Inquiry.DisturbingTests.BoundedDisturbance.Gentle.gentle T →     ∃ m,       0 < m ∧         m ≤ 1 ∧           ∀ θ
+-- mods 1 size 83 n 3 pskels 1
+     have Organization.Supplier.Realization.Blob.star#3 | Organization.Supplier.Realization 606
+     have Organization.Supplier.Realization.Blob.acyclic#2 | Organization.Supplier.Realization 537
+        ∀ {M L R : ℕ} (A : Reference.Atoms) (c₁ c₂ : ℕ → ℕ → ℕ)   (x y : Organization.Supplier.Realization.Blob M L R),   (Organization.Supplier.Realization.Blob.ox A c₁ c₂) y ∈       (Organization.Supplier.Realization.Blob.org M L R A c₁ c₂).H.sub         ((Organizat
+-- mods 1 size 79 n 5 pskels 1
+     obtain Dynamics.Bisimulation.split_mono#1 | Dynamics.Bisimulation.CoarsestStableRefinement 229
+     obtain Dynamics.Bisimulation.split_iff_blocks#0 | Dynamics.Bisimulation.CoarsestStableRefinement 194
+     obtain Dynamics.Bisimulation.split._proof_1#1 | Dynamics.Bisimulation.CoarsestStableRefinement 170
+        ∀ {S : Type u} {L : Type v} (T : Dynamics.Bisimulation.LTS S L) {r : Setoid S} ⦃x y : S⦄,   (∀ (a : L),       (∀ (x' : S), T.step a x x' → ∃ y', T.step a y y' ∧ r x' y') ∧         ∀ (y' : S), T.step a y y' → ∃ x', T.step a x x' ∧ r x' y') →     ∀ (a : L) (x' :
+-- mods 1 size 78 n 5 pskels 1
+     obtain Dynamics.Bisimulation.split_mono#2 | Dynamics.Bisimulation.CoarsestStableRefinement 229
+     obtain Dynamics.Bisimulation.split_iff_blocks#1 | Dynamics.Bisimulation.CoarsestStableRefinement 194
+     obtain Dynamics.Bisimulation.split._proof_1#0 | Dynamics.Bisimulation.CoarsestStableRefinement 170
+        ∀ {S : Type u} {L : Type v} (T : Dynamics.Bisimulation.LTS S L) {r : Setoid S} ⦃x y : S⦄,   (∀ (a : L),       (∀ (x' : S), T.step a x x' → ∃ y', T.step a y y' ∧ r x' y') ∧         ∀ (y' : S), T.step a y y' → ∃ x', T.step a x x' ∧ r x' y') →     ∀ (a : L) (y' :
+-- mods 1 size 75 n 2 pskels 1
+     have Withdrawal.Ledgers.EntryLedger.fut_withdraw_question_iff#0 | Withdrawal.Ledgers.EntryLedgers 334
+     have Withdrawal.Ledgers.EntryLedger.fut_question_iff#0 | Withdrawal.Ledgers.EntryLedgers 284
+        ∀ {P : Type u_1} {D : Type u_2} [inst : DecidableEq P] [inst_1 : DecidableEq D]   (S S' : Withdrawal.Ledgers.EntryLedger.State P D) (d : D)   (e : Withdrawal.Ledgers.EntryLedger.Entry P D),   e ∈       Withdrawal.Ledgers.EntryLedger.runOps Withdrawal.Ledgers.E
+-- mods 1 size 75 n 2 pskels 1
+     have Withdrawal.Ledgers.EntryLedger.fut_withdraw_question_iff#1 | Withdrawal.Ledgers.EntryLedgers 335
+     have Withdrawal.Ledgers.EntryLedger.fut_question_iff#1 | Withdrawal.Ledgers.EntryLedgers 285
+        ∀ {P : Type u_1} {D : Type u_2} [inst : DecidableEq P] [inst_1 : DecidableEq D]   (S S' : Withdrawal.Ledgers.EntryLedger.State P D) (d : D)   (e : Withdrawal.Ledgers.EntryLedger.Entry P D),   e ∈       Withdrawal.Ledgers.EntryLedger.runOps Withdrawal.Ledgers.E
+-- mods 1 size 72 n 3 pskels 1
+     have Organization.Supplier.ModesNotFromAtoms.flat_reaches#0 | Organization.Supplier.ModesNotFromAtoms 28
+     have Organization.Supplier.ModesNotFromAtoms.flat_holds#1 | Organization.Supplier.ModesNotFromAtoms 53
+        ∀ {n : ℕ} {μ : Fin (n + 1) → List ℕ} {E : List (Fin (n + 1) × Fin (n + 1))} (b : ℕ)   (hX : 0 < (Organization.Supplier.ModesNotFromAtoms.flat (n + 1) μ E).n),   b ∈ (Organization.Supplier.ModesNotFromAtoms.flat (n + 1) μ E).μ ⟨0, hX⟩ → b ∈ μ 0
+-- mods 3 size 70 n 5 pskels 3
+     obtain Organization.CellScope.Listing.cellScopeC_listed_of_listed#1 | Organization.CellScope.CallLocality 342
+     obtain Organization.CellScope.Listing.cellScopeC_listed_sound#0 | Organization.CellScope.CallLocality 336
+     obtain Organization.CellScope.Listing.reachListed_of_cellScopeC#0 | Organization.CellScope.ReachedDescriptions 48
+     theorem Organization.CellGen.Spec.cellScope_listed | CellScope 328
+        ∀ (S : Organization.CellGen.Spec) {I : Input} {q : Question},   S.cellScope I q = Organization.CellGen.CellScope.listed →     (∀ b ∈ I.toA.candBearers, b ∈ S.bs) ∧       ∀ k ∈ Reference.relevantKeys I.toA q, k.whole < S.classBlobBound
+-- mods 1 size 66 n 2 pskels 2
+     obtain Inquiry.DisturbingTests.BoundedDisturbance.Gentle.U_identify_in_limit#0 | Inquiry.DisturbingTests.BoundedDisturbance 462
+     theorem Inquiry.DisturbingTests.BoundedDisturbance.Gentle.identify_in_limit | Inquiry.DisturbingTests.BoundedDisturbance 453
+        ∀ {θ : ℝ},   θ ∈ Inquiry.DisturbingTests.BoundedDisturbance.Gentle.admitted →     ∃ N,       ∀ n ≥ N,         Inquiry.DisturbingTests.BoundedDisturbance.Gentle.decode (1 / (↑n + 1))             (Inquiry.DisturbingTests.BoundedDisturbance.Gentle.V θ (1 / (↑n + 
+-- mods 1 size 65 n 17 pskels 1
+     obtain Organization.Supplier.Realization.Blob.lt_of_mem_mu#0 | Organization.Supplier.Realization 521
+     obtain Organization.Supplier.Realization.Blob.wellFormed#0 | Organization.Supplier.Realization 578
+     obtain Organization.Supplier.Realization.Blob.disjoint_strict#0 | Organization.Supplier.Realization 559
+     obtain Organization.Supplier.Realization.Blob.reach_port#3 | Organization.Supplier.Realization 486
+        ∀ {M L R : ℕ} (A : Reference.Atoms) (c₁ c₂ : ℕ → ℕ → ℕ)   {y : Fin (Organization.Supplier.Realization.Blob.org M L R A c₁ c₂).n},   ∃ a, (Organization.Supplier.Realization.Blob.ox A c₁ c₂) a = y
+-- mods 1 size 65 n 5 pskels 1
+     obtain Organization.Supplier.Realization.componentsDisjoint_atoms#1 | Organization.Supplier.Realization 175
+     obtain Organization.Supplier.Realization.organizational_atoms#6 | Organization.Supplier.Realization 101
+        ∀ {O : Org} (X c₁ : ℕ) (hX : X < O.n),   ∀ y₁ ∈ O.H.component ⟨X, hX⟩ c₁, y₁ ∈ O.H.sub ⟨X, hX⟩ ∧ O.H.comp ⟨X, hX⟩ y₁ = c₁
+-- mods 1 size 63 n 2 pskels 2
+     obtain Inquiry.DisturbingTests.AdaptivePlans.Modes.not_fixed#0 | Inquiry.DisturbingTests.DecisionCounts 420
+     theorem Inquiry.DisturbingTests.AdaptivePlans.Modes.collapse | Inquiry.DisturbingTests.DecisionCounts 402
+        ∀ (n : ℕ) [NeZero n] (destroy : Bool)   (w : List (Inquiry.DisturbingTests.AdaptivePlans.Modes.Test n)),   ∃ i,     (Inquiry.DisturbingTests.AdaptivePlans.Modes.inst n destroy).run         (Inquiry.DisturbingTests.AdaptivePlans.preset w) (i, true) =       (Inq
+-- mods 2 size 62 n 2 pskels 1
+     obtain Inquiry.Issues.ResidualPairs.obstruction_in_cell_iff_confused#0 | Inquiry.Issues.ResidualPairs 32
+     obtain Inquiry.RestrictionFutures.Obs_partIssue_eq_image#0 | Inquiry.RestrictionFutures.RestrictionFutures 247
+        ∀ {M A : Type} [Nonempty A] (q : M → A) (S : Set M),   Inquiry.Issues.MentionSome.IsObstruction (Inquiry.Resolution.partIssue q) S →     ∃ x y, q x ≠ q y ∧ S = {x, y}
+-- mods 2 size 60 n 4 pskels 1
+     obtain Inquiry.DisturbingTests.AdaptivePlans.Model.fixed_of_pointwise_iff_greatest#14 | Inquiry.DisturbingTests.PointwiseCourses 108
+     obtain Inquiry.DisturbingTests.AdaptivePlans.Model.fixed_of_pointwise_of_read_effect#3 | Inquiry.DisturbingTests.PointwiseCourses 38
+     obtain Inquiry.DisturbingTests.AdaptivePlans.Model.exists_lost_of_not_fixed#0 | Inquiry.DisturbingTests.PresentQuestions 375
+     obtain Inquiry.DisturbingTests.AdaptivePlans.Model.fixed_iff_pointwise_of_injective#1 | Inquiry.DisturbingTests.PresentQuestions 426
+        ∀ {X E Y : Type} (M : Inquiry.DisturbingTests.AdaptivePlans.Model X E Y)   (D : Inquiry.DisturbingTests.AdaptivePlans.Pairs X),   M.Pointwise D → ∀ (x : X), ∃ t, ∀ (x' : X), D x x' → M.run t x ≠ M.run t x'
+-- mods 1 size 59 n 2 pskels 2
+     obtain Support.Comparisons.fam_bits#0 | Support.Comparisons.Menus 361
+     theorem Support.Comparisons.shape | Support.Comparisons.Menus 354
+        ∀ (K : Support.Comparisons.F3), K = ∅ ∨ (∃ i, K = {i}) ∨ ∃ P ⊆ K, Finset.card P = 2
+-- mods 1 size 58 n 2 pskels 2
+     obtain Inquiry.DisturbingTests.AdaptivePlans.Model.hereditary_iff#0 | Inquiry.DisturbingTests.AdaptivePlans 143
+     theorem Inquiry.DisturbingTests.AdaptivePlans.Model.last_choice | Inquiry.DisturbingTests.AdaptivePlans 126
+        ∀ {X : Type u_1} {E : Type u_2} {Y : Type u_3}   (M : Inquiry.DisturbingTests.AdaptivePlans.Model X E Y)   (C : Inquiry.DisturbingTests.AdaptivePlans.Pairs X),   M.adaptive C → ¬M.fixed C → ∃ C_1, M.Reached C C_1 ∧ M.fork C_1
+-- mods 1 size 58 n 2 pskels 2
+     obtain Inquiry.DisturbingTests.AdaptivePlans.Model.fixed_iff_pointwise_of_injective#0 | Inquiry.DisturbingTests.PresentQuestions 426
+     theorem Inquiry.DisturbingTests.AdaptivePlans.Model.exists_greatest_of_injective | Inquiry.DisturbingTests.PresentQuestions 411
+        ∀ {X E Y : Type} {M : Inquiry.DisturbingTests.AdaptivePlans.Model X E Y} [Finite X],   (∀ (e : E), Function.Injective (M.effect e)) →     ∃ w,       ∀ (t : Inquiry.DisturbingTests.AdaptivePlans.Tree E Y),         M.Refines (fun x => True) (Inquiry.DisturbingTe
+-- mods 1 size 57 n 2 pskels 2
+     obtain Histories.JointReturns.CommonHistory.Circuit.short_records#34 | Histories.JointReturns.CommonHistory 484
+     theorem Histories.JointReturns.CommonHistory.Circuit.linked | Histories.JointReturns.CommonHistory 74
+        ∀ {L : Type} {ι : Type u_1} {A : ι → L → Prop} {n : ℕ} {c : ZMod n → L},   Histories.JointReturns.CommonHistory.Circuit A n c →     ∀ (t : ZMod n), ∃ i, A i (c t) ∧ A i (c (t + 1))
+-- mods 1 size 57 n 2 pskels 2
+     have _private.CascadeMemory.Inquiry.DisturbingTests.PresentQuestions.0.Inquiry.DisturbingTests.AdaptivePlans.Model.presentCell_asks_subset#0 | Inquiry.DisturbingTests.PresentQuestions 179
+     theorem Inquiry.DisturbingTests.AdaptivePlans.Model.run_eq_of_run_asks | Inquiry.DisturbingTests.PresentQuestions 135
+        ∀ {X E Y : Type} {M : Inquiry.DisturbingTests.AdaptivePlans.Model X E Y}   (t : Inquiry.DisturbingTests.AdaptivePlans.Tree E Y) (x x' : X),   M.run (Inquiry.DisturbingTests.AdaptivePlans.preset (M.asks t x)) x' =       M.run (Inquiry.DisturbingTests.AdaptivePl
+-- mods 1 size 55 n 3 pskels 2
+     obtain Dynamics.Runs.potential_mono_traj#1 | Dynamics.Runs.Returns 167
+     obtain Dynamics.Runs.no_return_of_strict#1 | Dynamics.Runs.Returns 181
+     theorem Dynamics.Runs.Trajectory.lawful | Dynamics.Runs.Returns 119
+        ∀ {X L : Type} {S : Dynamics.Bisimulation.LTS X L} (T : Dynamics.Runs.Trajectory S)   (n : ℕ), ∃ a, S.step a (T.at_ n) (T.at_ (n + 1))
+-- mods 1 size 55 n 2 pskels 2
+     obtain Organization.Supplier.Realization.Blob.reach_port#5 | Organization.Supplier.Realization 486
+     theorem Organization.Supplier.Realization.Blob.exists_lvl | Organization.Supplier.Realization 468
+        ∀ {M L R : ℕ} (X : Fin M) {ℓ : ℕ}, ℓ ≤ L → ∃ x, x.lvl = some (X, ℓ)
+-- mods 2 size 54 n 2 pskels 2
+     obtain Language.sat_mono_of_reads._f#1 | Language.Polarity.TupleOrientation 38
+     theorem Language.evalList_congr | Language.Polarity 75
+        ∀ {σ : Language.Signature} {E : Type} {B : Language.Interp σ E}   (x : Language.Interp σ E),   x.const = B.const →     ∀ (ts : List Language.Term) (ρ : Language.Assign E),       Language.Term.evalList x ρ ts = Language.Term.evalList B ρ ts
+-- mods 2 size 52 n 2 pskels 2
+     obtain Reference.Placement.possibleAnsWhere_iff_of_match#1 | Reference.Placement.ConservativeClause 76
+     theorem Organization.CellScope.Listing.admissibleA_congr_reach | Organization.CellScope.CallLocality 225
+        ∀ {I : Reference.InputA} {q : Question} (A : Reference.Atoms)   (W : World),   Reference.AdmissibleA A I W →     ∀ (A' : Reference.Atoms),       Organization.CellScope.Listing.AgreeReached A A' W           (Organization.CellScope.Listing.reached I q) →        
+~~~~
+
+### The second mining population and its selection expression · L29781–30044
+
+#### The 250 modules of the second mining run
+
+~~~~text
+CascadeMemory.Abstraction.Bridges.CrossingPatterns
+CascadeMemory.Abstraction.Bridges.DetourBlocks
+CascadeMemory.Abstraction.Bridges.UnmediatedSteps
+CascadeMemory.Agreement.CommonQuestion.ComponentFeasibility
+CascadeMemory.Agreement.Rejoining.Factorization
+CascadeMemory.Agreement.Rejoining.MarginalHull
+CascadeMemory.Agreement.Rejoining.Reconstruction
+CascadeMemory.Answer.Coarse.CoarseRecordFields
+CascadeMemory.Assembly.FieldLocality.Rectangles
+CascadeMemory.Assembly.Ports.Junctions
+CascadeMemory.Assembly.Ports.PathReadings
+CascadeMemory.Assembly.Ports.SeriesParallel
+CascadeMemory.Assembly.Surgery.DifunctionalReplacement
+CascadeMemory.Assembly.Surgery.SetSplitting
+CascadeMemory.Balance.Meter.Basic
+CascadeMemory.Balance.Meter.CoarseReadings
+CascadeMemory.Balance.Meter.RateAccumulation
+CascadeMemory.Choice.Transversal.Basic
+CascadeMemory.Choice.Transversal.SupplyEnumeration
+CascadeMemory.ChoiceSystem.Predecessor.Basic
+CascadeMemory.ChoiceSystem.Viability.FormedPresents
+CascadeMemory.Correspondence.Harel.Configurations
+CascadeMemory.Correspondence.Harel.Configurations.Counterexamples
+CascadeMemory.DutyAssignment.Services.Control
+CascadeMemory.DutyAssignment.Services.Division
+CascadeMemory.DutyAssignment.Services.DivisionWindowChoice
+CascadeMemory.DutyAssignment.Services.Location
+CascadeMemory.Dynamics.Bisimulation.CoarsestStableRefinement
+CascadeMemory.Dynamics.FiniteIterates
+CascadeMemory.Dynamics.Runs.Returns
+CascadeMemory.Excursion.Confinement.ConfinedRoutes
+CascadeMemory.Excursion.Pooling.PooledReach
+CascadeMemory.Family.Expansion.ConsequentialRefinement
+CascadeMemory.Family.Fibres.FibreFamily
+CascadeMemory.Family.UpperSets.Boundary
+CascadeMemory.Family.UpperSets.ObstructionDuality
+CascadeMemory.FinHigraph.AtomsOfMeanings
+CascadeMemory.FinHigraph.Descendants.Cyclic
+CascadeMemory.Form.Glue.Windows.Cofinality
+CascadeMemory.Form.Glue.Windows.DistinctLabels
+CascadeMemory.Form.Glue.Windows.ExactRealization
+CascadeMemory.Form.Glue.Windows.ExposingFamilies
+CascadeMemory.Form.Glue.Windows.FiniteLocalSets
+CascadeMemory.Form.Glue.Windows.JoinDependency
+CascadeMemory.Form.Graph.Certificates.CutsAndBundles
+CascadeMemory.Form.Graph.Certificates.CutsAndBundlesLimits
+CascadeMemory.Form.Graph.Certificates.ForbiddenBundles
+CascadeMemory.Form.Graph.Certificates.GuardConditions
+CascadeMemory.Form.Graph.Certificates.MergedInstallations
+CascadeMemory.Form.Graph.DirectedReach
+CascadeMemory.Form.Splits.FiniteChanges
+CascadeMemory.Form.Splits.Hull.LocalHull
+CascadeMemory.Form.Splits.ProfileTrees
+CascadeMemory.FutureTests.Calculus.Basic
+CascadeMemory.FutureTests.Calculus.Saturation
+CascadeMemory.Histories.Edits.CorrectionReach
+CascadeMemory.Histories.Edits.EditTargets
+CascadeMemory.Histories.Edits.MissingInformation
+CascadeMemory.Histories.Edits.PremiseRecords
+CascadeMemory.Histories.Edits.RevisionReach
+CascadeMemory.Histories.Edits.SeparateEdits
+CascadeMemory.Histories.Equivalence.SamePresent
+CascadeMemory.Histories.JointReturns.CommonHistory
+CascadeMemory.Histories.JointReturns.Examples.RecordTriangle
+CascadeMemory.Histories.JointReturns.SharedOccurrences
+CascadeMemory.Histories.Records.Retention
+CascadeMemory.Histories.Records.StepDetermination
+CascadeMemory.Histories.Time.Examples.FurnaceOrders
+CascadeMemory.Histories.Time.IntervalLaws
+CascadeMemory.Histories.Time.LoggedValues
+CascadeMemory.Histories.Time.SegmentedHistories
+CascadeMemory.Histories.Time.TimeInConditions
+CascadeMemory.Histories.Time.WindowDurations
+CascadeMemory.Inquiry.ChangeVersusRevision.Boundaries
+CascadeMemory.Inquiry.ChangeVersusRevision.Change
+CascadeMemory.Inquiry.ChangeVersusRevision.LawExplanations
+CascadeMemory.Inquiry.ChangeVersusRevision.RuleReplacement
+CascadeMemory.Inquiry.DisturbingTests.AdaptivePlans
+CascadeMemory.Inquiry.DisturbingTests.BoundedDisturbance
+CascadeMemory.Inquiry.DisturbingTests.DecisionCounts
+CascadeMemory.Inquiry.DisturbingTests.DestructiveSettling
+CascadeMemory.Inquiry.DisturbingTests.ExperimentPlans
+CascadeMemory.Inquiry.DisturbingTests.ForkExclusion
+CascadeMemory.Inquiry.DisturbingTests.HarmlessTests
+CascadeMemory.Inquiry.DisturbingTests.ListReplacement
+CascadeMemory.Inquiry.DisturbingTests.PerformedTests
+CascadeMemory.Inquiry.DisturbingTests.PointwiseCourses
+CascadeMemory.Inquiry.DisturbingTests.PresentQuestions
+CascadeMemory.Inquiry.Horizons.IntersectionImages
+CascadeMemory.Inquiry.Issues.MentionSome
+CascadeMemory.Inquiry.Issues.ObstructionBreaking
+CascadeMemory.Inquiry.Issues.ResidualPairs
+CascadeMemory.Inquiry.Menus.HellyNumber
+CascadeMemory.Inquiry.Menus.Preservation
+CascadeMemory.Inquiry.Menus.SufficientPartitions
+CascadeMemory.Inquiry.RestrictionFutures.MeetFutures
+CascadeMemory.Inquiry.RestrictionFutures.RestrictionFutures
+CascadeMemory.Inquiry.Revision.Acts
+CascadeMemory.Inquiry.Revision.Bitemporal
+CascadeMemory.Inquiry.Revision.EditRepertoires
+CascadeMemory.Inquiry.Revision.Justification
+CascadeMemory.Inquiry.Schema.OutcomeCells
+CascadeMemory.Inquiry.Schema.Residual
+CascadeMemory.Inquiry.Schema.Resolves
+CascadeMemory.Inquiry.Wanted
+CascadeMemory.JointIdentification.Trials.OneVersusTwo
+CascadeMemory.Language.GapCodes.PairCode
+CascadeMemory.Language.GapCodes.StandingReports
+CascadeMemory.Language.Identifications.GeneratedEquivalence
+CascadeMemory.Language.Polarity.TupleOrientation
+CascadeMemory.Matching.CapacitatedCovers
+CascadeMemory.Matching.Capacities
+CascadeMemory.Matching.MinimalObstructions
+CascadeMemory.Matching.StarCharging
+CascadeMemory.Observation.FibreConstancy.Limits
+CascadeMemory.Observation.FibreConstancy.Resolution
+CascadeMemory.Observation.Filtering.SetMembership
+CascadeMemory.Observation.PointDetermination.Correspondences
+CascadeMemory.Observation.ReadingVerdicts.Enclosures
+CascadeMemory.Observation.ReadingVerdicts.Settlement
+CascadeMemory.Observation.Retention.ConsumerRelativeState
+CascadeMemory.Observation.Retention.ContinuationCosts
+CascadeMemory.Observation.Retention.CountsUnderDeletion
+CascadeMemory.Observation.Retention.DeclaredCollections
+CascadeMemory.Observation.Retention.DeclaredQuestions
+CascadeMemory.Observation.Retention.EllipsoidPremises
+CascadeMemory.Observation.Retention.FiniteRecords
+CascadeMemory.Observation.Retention.HorizonCounts
+CascadeMemory.Observation.Retention.InformationStates
+CascadeMemory.Observation.Retention.MixedFixedPoints
+CascadeMemory.Observation.Retention.PartialOperations
+CascadeMemory.Observation.Retention.PastTargets
+CascadeMemory.Observation.Retention.RivalLogs
+CascadeMemory.Observation.Retention.SeparateNotJoint
+CascadeMemory.Observation.Retention.WordsBothPerform
+CascadeMemory.Ops.CountedAdmission
+CascadeMemory.Organization.CellScope.CallLocality
+CascadeMemory.Organization.CellScope.ListingStability
+CascadeMemory.Organization.CellScope.ReachedDescriptions
+CascadeMemory.Organization.Correspondence.Wholes
+CascadeMemory.Organization.Guarantees.Diagnosis
+CascadeMemory.Organization.Occupancy.Attribution
+CascadeMemory.Organization.Occupancy.ContinuityAcrossReplacement
+CascadeMemory.Organization.Occupancy.DateAndTimeCorrections
+CascadeMemory.Organization.Occupancy.DatedLogs
+CascadeMemory.Organization.Occupancy.DatedResolution
+CascadeMemory.Organization.Occupancy.DatedWords
+CascadeMemory.Organization.Occupancy.EvictingPresentation
+CascadeMemory.Organization.Occupancy.EvictingWords
+CascadeMemory.Organization.Occupancy.LosingLinks
+CascadeMemory.Organization.Occupancy.Misaddressing
+CascadeMemory.Organization.Occupancy.MixedWords
+CascadeMemory.Organization.Occupancy.OperationClasses
+CascadeMemory.Organization.Occupancy.OperationMonoids
+CascadeMemory.Organization.Occupancy.OverwriteComposition
+CascadeMemory.Organization.Occupancy.PlaceAndAnchoredReports
+CascadeMemory.Organization.Occupancy.RepairRecords
+CascadeMemory.Organization.Occupancy.Replacement
+CascadeMemory.Organization.Occupancy.Replacement.FutureEquivalence
+CascadeMemory.Organization.Occupancy.Replacement.RepairVersusReplacement
+CascadeMemory.Organization.Occupancy.RestrictedDecoding
+CascadeMemory.Organization.Occupancy.SharedPlaces
+CascadeMemory.Organization.Occupancy.TargetTraces
+CascadeMemory.Organization.Occupancy.UndefinedReadings
+CascadeMemory.Organization.Occupancy.WorldVaryingNames
+CascadeMemory.Organization.Supplier.Modes
+CascadeMemory.Organization.Supplier.ModesNotFromAtoms
+CascadeMemory.Organization.Supplier.Readings
+CascadeMemory.Organization.Supplier.Realization
+CascadeMemory.Organization.Supplier.RefusedOrganizations
+CascadeMemory.Organization.Supplier.Splicing
+CascadeMemory.Organization.Supplier.UnknownOrganization
+CascadeMemory.Reference.BearerRenaming.Input
+CascadeMemory.Reference.Designation.AttributionPreservation
+CascadeMemory.Reference.Evaluator.ClosureCost
+CascadeMemory.Reference.Identity.BearerAccounts
+CascadeMemory.Reference.Identity.ProfileLanguage
+CascadeMemory.Reference.Identity.ProfileRival
+CascadeMemory.Reference.Kinds.DegreesOfFreedom
+CascadeMemory.Reference.Kinds.PresupposedClaims
+CascadeMemory.Reference.Locality.AtomMaps
+CascadeMemory.Reference.Placement.AddedBearer
+CascadeMemory.Reference.Placement.AtomicPlacement
+CascadeMemory.Reference.Placement.BearerBlobs
+CascadeMemory.Reference.Placement.BearerBlobsWellFormed
+CascadeMemory.Reference.Placement.BearersAndBlobs
+CascadeMemory.Reference.Placement.ConservativeClause
+CascadeMemory.Reference.Placement.DatedPlacement
+CascadeMemory.Reference.Placement.EffectivePlacement
+CascadeMemory.Reference.Placement.ErasedPlacement
+CascadeMemory.Reference.Placement.ExistenceRule
+CascadeMemory.Reference.Placement.ReportedPlacement
+CascadeMemory.Reference.Presentations.DependentCarrier
+CascadeMemory.Reference.Supplier.ConstrainedIntervals
+CascadeMemory.Reference.Supplier.NoAtoms
+CascadeMemory.Reference.Tokens.Identification
+CascadeMemory.Reorganization.Refinement.AnswerPreservation
+CascadeMemory.Reorganization.Refinement.AtomCorrespondence
+CascadeMemory.Reorganization.Refinement.ComponentAtoms
+CascadeMemory.Reorganization.Refinement.Directional
+CascadeMemory.Reorganization.Refinement.Subhierarchy
+CascadeMemory.Settling.Obstructions.AccessClasses
+CascadeMemory.Settling.Obstructions.AccessWitnessBound
+CascadeMemory.Settling.Obstructions.AccessWitnessExactness
+CascadeMemory.Settling.Obstructions.CertificateSize
+CascadeMemory.Settling.Obstructions.Inseparability
+CascadeMemory.Settling.Obstructions.MonotoneHardness
+CascadeMemory.Settling.Strategies.Settleability
+CascadeMemory.State.Observation.AccountAgreement
+CascadeMemory.State.Observation.Counterexamples
+CascadeMemory.State.Observation.Distinguishability
+CascadeMemory.State.Observation.ForgettingWords
+CascadeMemory.State.Observation.ResetWords
+CascadeMemory.State.Operations.Composition
+CascadeMemory.State.Operations.FormationQualificationSuccession
+CascadeMemory.State.Operations.ObservedSuccession
+CascadeMemory.State.Present.ContinuingCondition
+CascadeMemory.State.Present.DerivedStateLifts
+CascadeMemory.State.Present.FourAccounts
+CascadeMemory.State.Present.FreeBeyondOrganization
+CascadeMemory.State.Present.LawAgainstSilence
+CascadeMemory.State.Present.OrganizationModes
+CascadeMemory.State.Present.PooledRoutes
+CascadeMemory.State.Present.RecordProfiles
+CascadeMemory.State.Present.Routes
+CascadeMemory.State.Present.Stages
+CascadeMemory.State.Present.UnrecordedBearers
+CascadeMemory.State.Present.WholeAndParts
+CascadeMemory.Sufficiency.Descent.RepeatedChanges
+CascadeMemory.Sufficiency.PointDetermination.AdditiveOperations
+CascadeMemory.Support.Additivity.ClassesOfGrounds
+CascadeMemory.Support.Comparisons.Menus
+CascadeMemory.Support.Relevance.QuestionRelevance
+CascadeMemory.Support.Resolution.Limits.ObstructionCatalogue
+CascadeMemory.Support.Resolution.ObstructionCatalogue
+CascadeMemory.Support.Transversals.ViolationFamily
+CascadeMemory.Withdrawal.Core
+CascadeMemory.Withdrawal.Exclusion
+CascadeMemory.Withdrawal.IndexedFamilies
+CascadeMemory.Withdrawal.Infinite
+CascadeMemory.Withdrawal.Ledgers.EntryLedgers
+CascadeMemory.Withdrawal.Ledgers.FutureFixedPoint
+CascadeMemory.Withdrawal.Ledgers.Operations
+CascadeMemory.Withdrawal.MinimalLosses
+CascadeMemory.Withdrawal.Partners.Equivalence
+CascadeMemory.Withdrawal.Partners.Limits
+CascadeMemory.Withdrawal.Partners.TotalSides
+CascadeMemory.Withdrawal.Records.Ties
+CascadeMemory.Withdrawal.Resolution
+CascadeMemory.Withdrawal.Windows.JointField
+~~~~
+
+#### The pattern that selected the sample and its imports
+
+~~~~text
+Matching\.MinimalObstructions$|Assembly\.Surgery\.SetSplitting$|Form\.Graph\.DirectedReach$|DutyAssignment\.Services\.DivisionWindowChoice$|Form\.Splits\.ProfileTrees$|DutyAssignment\.Services\.Control$|Withdrawal\.Records\.Ties$|Assembly\.Ports\.PathReadings$|Language\.GapCodes\.StandingReports$|Support\.Resolution\.Limits\.ObstructionCatalogue$|Form\.Graph\.Certificates\.GuardConditions$|Withdrawal\.Partners\.TotalSides$|Abstraction\.Bridges\.CrossingPatterns$|Observation\.ReadingVerdicts\.Enclosures$|Ops\.CountedAdmission$|Observation\.FibreConstancy\.Limits$|Balance\.Meter\.CoarseReadings$|Form\.Glue\.Windows\.DistinctLabels$
+~~~~
+
+
+---
+
+### `w/B/engine.v1.lean` · L21714–22895
+
+*Verbatim; superseded, partial or generated.* SHA-256 `487fb082af1cf062365416ef3ddbb46aa588d9fcefd16012f22d4522f4c8ad46`.
+
+~~~~~~~~lean
+/- Disposable composition-discovery engine.  `run.py` prepends `import` lines for every compiled corpus module. -/
+open Lean Meta Elab Term
+
+set_option maxHeartbeats 0
+set_option maxRecDepth 8000
+set_option Elab.async false
+
+namespace Eng
+
+/-! ## developments and ownership -/
+
+def devOfMod (m : Name) : Option String :=
+  match m.components.map (·.toString) with
+  | "CascadeMemory" :: d :: _ => some d
+  | "Cascade" :: d :: _ => some d
+  | r :: _ => if ["Organization", "Inquiry", "Form"].contains r then some r else none
+  | _ => none
+
+def modOf (env : Environment) (n : Name) : Option Name :=
+  (env.getModuleIdxFor? n).map (fun i => env.header.moduleNames[i.toNat]!)
+
+def devOf (env : Environment) (n : Name) : Option String := (modOf env n).bind devOfMod
+def owned (env : Environment) (n : Name) : Bool := (devOf env n).isSome
+
+def badSuffix : List String :=
+  ["injEq", "sizeOf_spec", "inj", "noConfusion", "noConfusionType", "ctorIdx", "eq_def", "congr_simp", "toCtorIdx"]
+
+def isWritten (n : Name) : MetaM Bool := do
+  let env ← getEnv
+  if !owned env n then return false
+  if n.isInternalDetail then return false
+  if isAuxRecursor env n || isNoConfusion env n then return false
+  if ← isMatcher n then return false
+  if ← Meta.isInstance n then return false
+  if env.isProjectionFn n then return false
+  if isReservedName env n then return false
+  match n with
+  | .str _ s => if badSuffix.contains s then return false
+  | _ => pure ()
+  return (← findDeclarationRanges? n).isSome
+
+/-! ## rules -/
+
+structure Rule where
+  base : Name
+  kind : String
+  devs : List String
+  levels : List Name
+  type : Expr
+  proof : Expr
+  uses : List Name := []     -- source declarations (for composites)
+  round : Nat := 0
+  deriving Inhabited
+
+structure Prem where
+  idx : Nat
+  data : Bool
+  anchors : List Name
+  head : Name          -- head of the premise body, `anonymous` if higher order
+  isForall : Bool
+  unfolded : Bool := false
+  deriving Inhabited
+
+def ms : IO Nat := IO.monoMsNow
+
+def bounded (hb : Nat) (x : MetaM α) (d : α) : MetaM α :=
+  tryCatchRuntimeEx
+    (withCurrHeartbeats <| withTheReader Core.Context (fun c => { c with maxHeartbeats := hb * 1000 }) x)
+    (fun _ => pure d)
+
+/-! ## transports: unfolding corpus definitions, and Mathlib bridge definitions -/
+
+def isCorpusPredDef (n : Name) : MetaM Bool := do
+  let env ← getEnv
+  if !owned env n then return false
+  match env.find? n with
+  | some (.defnInfo _) => return !env.isProjectionFn n && !(← Meta.isInstance n)
+  | _ => return false
+
+/-- delta-unfold a corpus-owned head of the body (under binders), up to `fuel` times -/
+partial def unfoldCorpus (e : Expr) (fuel : Nat := 3) : MetaM Expr := do
+  if fuel == 0 then return e
+  forallTelescope e fun zs b => do
+    let b' ← match b.getAppFn.constName? with
+      | some n =>
+        if ← isCorpusPredDef n then
+          match ← unfoldDefinition? b with
+          | some u => pure u.headBeta
+          | none => pure b
+        else pure b
+      | none =>
+        if b.isAppOfArity ``Not 1 then pure b else pure b
+    if b' == b then return e
+    else unfoldCorpus (← mkForallFVars zs b') (fuel - 1)
+
+def bridgeDefs : List Name :=
+  [``Function.FactorsThrough, ``Function.Injective, ``Function.Surjective, ``Set.InjOn, ``Set.MapsTo,
+   ``Monotone, ``Antitone, ``StrictMono, `Reflexive, `Symmetric, `Transitive, ``Set.Subset,
+   ``Function.LeftInverse, ``Function.RightInverse, ``Set.EqOn]
+
+/-- unfold the Mathlib vocabulary that hides `∀`s: FactorsThrough, Setoid order and kernel, ⊆ -/
+def normBridge (e : Expr) : MetaM Expr :=
+  Meta.transform e (post := fun x => do
+    if x.isAppOfArity ``LE.le 4 then
+      let α := x.getAppArgs[0]!
+      if α.isAppOf ``Setoid || α.isAppOf ``Set then
+        match ← unfoldDefinition? x with
+        | some u =>
+          let u ← whnfCore u
+          return .visit u
+        | none => return .continue
+    if let some n := x.getAppFn.constName? then
+      if bridgeDefs.contains n || n == ``Setoid.ker then
+        if let some u ← unfoldDefinition? x then return .visit u.headBeta
+    if x.isApp then
+      if x.getAppFn.isProj then return .visit (← whnfCore x)
+    return .continue)
+
+/-! ## constants and anchors -/
+
+def genericNames : NameSet :=
+  [``Eq, ``Ne, ``Not, ``And, ``Or, ``Iff, ``Exists, ``LE.le, ``LT.lt, ``GE.ge, ``GT.gt, ``Membership.mem,
+   ``Finite, ``Fintype, ``Nonempty, ``DecidableEq, ``DecidableRel, ``DecidablePred, ``Decidable, ``OfNat.ofNat,
+   ``Set, ``Finset, ``Nat, ``Int, ``List, ``Prod, ``Sum, ``Option, ``Bool, ``Unit, ``True, ``False, ``HasSubset.Subset,
+   ``HAdd.hAdd, ``HMul.hMul, ``HSub.hSub, `Set.instMembership, `Set.instHasSubset, ``Function.comp, ``id,
+   ``Prod.fst, ``Prod.snd, ``Prod.mk, ``Subtype, ``Subtype.val, ``setOf, ``List.cons, ``List.nil, ``Option.some,
+   ``Option.none, ``Bool.true, ``Bool.false, ``Nat.succ, `Finset.instMembership, `List.instMembership,
+   ``Set.univ, ``EmptyCollection.emptyCollection, ``Insert.insert, ``Singleton.singleton, ``outParam].foldl
+    (fun s n => s.insert n) {}
+
+def anchorsOf (e : Expr) : MetaM (List Name) := do
+  let env ← getEnv
+  let mut out : List Name := []
+  for c in e.getUsedConstants do
+    if genericNames.contains c then continue
+    if ← Meta.isInstance c then continue
+    if let .str _ s := c then
+      if s.startsWith "inst" || s.startsWith "to" then continue
+    if env.isProjectionFn c && !owned env c then continue
+    out := c :: out
+  return out
+
+structure Stats where
+  df : NameMap Nat := {}
+  n : Nat := 1
+  deriving Inhabited
+
+def Stats.idf (s : Stats) (c : Name) : Float :=
+  Float.log ((s.n.toFloat + 1) / (((s.df.find? c).getD 0).toFloat + 1))
+
+/-- a premise or conclusion is discriminating if it mentions a corpus constant or a rare one -/
+def discriminating (st : Stats) (cs : List Name) : MetaM Bool := do
+  let env ← getEnv
+  return cs.any fun c => owned env c || (st.df.find? c).getD 0 ≤ 40
+
+/-! ## the index -/
+
+structure Entry where
+  rule : Nat
+  unfolded : Bool       -- conclusion variant obtained by a transport
+  norm : Bool := false
+  deriving BEq, Inhabited
+
+structure Index where
+  rules : Array Rule := #[]
+  tree : DiscrTree Entry := {}
+  prems : Array (Array Prem) := #[]
+  treeSize : Nat := 0
+
+def bodyHead (e : Expr) : Name :=
+  match e.getForallBody.getAppFn with
+  | .const n _ => n
+  | _ => .anonymous
+
+/-- eligible premises of a statement -/
+def premisesOf (st : Stats) (ty : Expr) : MetaM (Array Prem) :=
+  forallTelescope ty fun ys _ => do
+    let env ← getEnv
+    let mut out := #[]
+    for h : i in [0:ys.size] do
+      let d ← ys[i].fvarId!.getDecl
+      if d.binderInfo.isInstImplicit then continue
+      let T ← instantiateMVars d.type
+      if (← isClass? T).isSome then continue
+      let head := bodyHead T
+      if ← isProp T then
+        out := out.push { idx := i, data := false, anchors := ← anchorsOf T, head, isForall := T.isForall }
+      else
+        match env.find? head with
+        | some (.inductInfo _) =>
+          if owned env head then
+            out := out.push { idx := i, data := true, anchors := ← anchorsOf T, head, isForall := T.isForall }
+        | _ => pure ()
+    return out
+
+def conclKeys (ty : Expr) (tr : Expr → MetaM Expr) : MetaM (Option (Array DiscrTree.Key × Expr)) :=
+  withNewMCtxDepth do
+    let (_, _, C) ← forallMetaTelescope ty
+    let C' ← tr C
+    match C'.getAppFn with
+    | .const .. =>
+      let ks ← DiscrTree.mkPath C'
+      if ks.size == 0 || ks[0]! == DiscrTree.Key.star then return none
+      return some (ks, C')
+    | _ => return none
+
+def Index.add (ix : Index) (st : Stats) (r : Rule) : MetaM Index := do
+  let id := ix.rules.size
+  let mut tree := ix.tree
+  let mut size := ix.treeSize
+  let mut seen : List Expr := []
+  for (tr, unf, nrm) in [((fun e => pure e : Expr → MetaM Expr), false, false),
+                    (fun e => unfoldCorpus e, true, false), (normBridge, false, true)] do
+    if let some (ks, C) ← bounded 4000 (conclKeys r.type tr) none then
+      let tag := C.getAppFn.constName
+      let abst := Expr.const tag []
+      let _ := abst
+      let keyE := (Expr.const (.str .anonymous (toString (hash ks))) [])
+      if seen.contains keyE then continue
+      seen := keyE :: seen
+      if ← discriminating st (← anchorsOf C) then
+        tree := tree.insertKeyValue ks { rule := id, unfolded := unf, norm := nrm }
+        size := size + 1
+  let ps ← premisesOf st r.type
+  return { rules := ix.rules.push r, tree, prems := ix.prems.push ps, treeSize := size }
+
+/-! ## composition -/
+
+structure Composite where
+  stmt : Expr
+  proof : Expr
+  levels : List Name
+  hyps : Nat            -- propositional hypotheses remaining
+  marked : Option Nat   -- binder position of a tracked argument of P
+  transparency : String
+  deriving Inhabited
+
+inductive Tr where | none | unfold | norm
+  deriving BEq, Inhabited
+def Tr.run : Tr → Expr → MetaM Expr
+  | .none, e => pure e
+  | .unfold, e => unfoldCorpus e
+  | .norm, e => normBridge e
+
+def defEqB (a b : Expr) : MetaM Bool := do
+  if ← bounded 600 (withReducible (isDefEq a b)) false then return true
+  bounded 2500 (isDefEq a b) false
+
+partial def reparent (lctx : LocalContext) (insts : LocalInstances) (zs : Array Expr) (m : MVarId) : MetaM Bool := do
+  if ← m.isAssigned then
+    for n in ← getMVars (.mvar m) do
+      unless ← reparent lctx insts zs n do return false
+    return true
+  if ← m.isDelayedAssigned then return false
+  let d ← m.getDecl
+  if zs.all (fun z => !d.lctx.contains z.fvarId!) then return true
+  let t ← instantiateMVars d.type
+  for n in ← getMVars t do
+    unless ← reparent lctx insts zs n do return false
+  let t ← instantiateMVars t
+  if t.hasAnyFVar (fun f => zs.any (·.fvarId! == f)) then return false
+  let n ← mkFreshExprMVarAt lctx insts t .natural d.userName
+  m.assign n
+  return true
+
+/-- supply premise `i` of `Q` with `P`.  `mark` = index of an argument of `P` whose position we want back. -/
+def compose (P Q : Rule) (i : Nat) (trP trC : Tr) (mark : Option Nat := none) : MetaM (Option Composite) :=
+  bounded 20000 (withNewMCtxDepth do
+    let usP ← P.levels.mapM fun _ => mkFreshLevelMVar
+    let usQ ← Q.levels.mapM fun _ => mkFreshLevelMVar
+    let tyP := P.type.instantiateLevelParams P.levels usP
+    let tyQ := Q.type.instantiateLevelParams Q.levels usQ
+    let prP := P.proof.instantiateLevelParams P.levels usP
+    let prQ := Q.proof.instantiateLevelParams Q.levels usQ
+    let (ys, ybis, D) ← forallMetaTelescope tyQ
+    if i ≥ ys.size then return none
+    let y := ys[i]!
+    let Ti ← instantiateMVars (← inferType y)
+    let Ti' ← trP.run Ti
+    let lctx ← getLCtx
+    let insts ← getLocalInstances
+    let res ← forallTelescope Ti' fun zs B => do
+      let (xs, xbis, C) ← forallMetaTelescope tyP
+      let C' ← trC.run C
+      unless ← defEqB C' B do return none
+      for x in xs do
+        unless ← x.mvarId!.isAssigned do
+          let t ← instantiateMVars (← x.mvarId!.getType)
+          if ← isProp t then
+            for z in zs do
+              if ← bounded 300 (withReducible (isDefEq t (← inferType z))) false then
+                let _ ← isDefEq x z
+                break
+      let app := (mkAppN prP xs).headBeta
+      unless zs.isEmpty do
+        for n in ← getMVars app do
+          unless ← reparent lctx insts zs n do return none
+        for x in xs do
+          unless ← reparent lctx insts zs x.mvarId! do return none
+      let val ← instantiateMVars (← mkLambdaFVars zs (← instantiateMVars app))
+      return some (val, xs, xbis)
+    let some (val, xs, xbis) := res | return none
+    unless ← bounded 5000 (isDefEq y val) false do return none
+    for (a, bi) in (xs ++ ys).zip (xbis ++ ybis) do
+      if bi.isInstImplicit then
+        let a' ← instantiateMVars a
+        if let .mvar m := a' then
+          if let .some v ← bounded 1000 (trySynthInstance (← instantiateMVars (← m.getType))) .undef then
+            let _ ← isDefEq a' v
+    let term ← instantiateMVars (mkAppN prQ ys).headBeta
+    let D ← instantiateMVars D
+    let u ← getLevel D
+    let packed := mkApp2 (.const ``id [u]) D term
+    -- the tracked argument
+    let tracked ← match mark with
+      | some j => match xs[j]? with
+        | some x => pure (some (← instantiateMVars x))
+        | none => pure none
+      | none => pure none
+    let r ← abstractMVars packed
+    if r.expr.hasMVar || r.expr.hasFVar then return none
+    let pos : Option Nat := match tracked with
+      | some (.mvar m) => r.mvars.findIdx? (fun e => e == .mvar m)
+      | _ => none
+    lambdaBoundedTelescope r.expr r.mvars.size fun hs body => do
+      let #[stmtD, pf] := body.getAppArgs | return none
+      let stmt ← mkForallFVars hs stmtD
+      let proof ← mkLambdaFVars hs pf
+      let stmt ← Core.betaReduce stmt
+      let mut k : Nat := 0
+      for h in hs do
+        if ← isProp (← inferType h) then k := k + 1
+      unless ← bounded 8000 (do Meta.check proof; isDefEq (← inferType proof) stmt) false do return none
+      return some { stmt, proof, levels := r.paramNames.toList, hyps := k, marked := pos, transparency := "default" })
+    none
+
+def kernelOK (c : Composite) : MetaM Bool := do
+  let env ← getEnv
+  let name ← mkFreshUserName `_eng.cand
+  try
+    let d : Declaration ← if ← isProp c.stmt then
+        pure (.thmDecl { name, levelParams := c.levels, type := c.stmt, value := c.proof })
+      else
+        pure (.defnDecl { name, levelParams := c.levels, type := c.stmt, value := c.proof, hints := .opaque, safety := .safe })
+    addDecl d
+    let ok := !(← MonadLog.hasErrors)
+    setEnv env
+    return ok
+  catch _ =>
+    setEnv env
+    return false
+
+/-! ## is the statement already known? -/
+
+def instanceOf (ix : Index) (stmt : Expr) (levels : List Name) (skip : Nat → Bool) : MetaM (Option Name) := do
+  let _ := levels
+  bounded 12000 (forallTelescope stmt fun hs D => do
+    let cands ← ix.tree.getUnify D
+    let mut tried : Nat := 0
+    for e in cands do
+      if e.unfolded || e.norm then continue
+      if skip e.rule then continue
+      tried := tried + 1
+      if tried > 150 then break
+      let R := ix.rules[e.rule]!
+      let ok ← bounded 1500 (withNewMCtxDepth do
+        let us ← R.levels.mapM fun _ => mkFreshLevelMVar
+        let (rs, bis, C) ← forallMetaTelescope (R.type.instantiateLevelParams R.levels us)
+        unless ← withReducible (isDefEq C D) do return false
+        for (r, bi) in rs.zip bis do
+          let r' ← instantiateMVars r
+          if let .mvar m := r' then
+            let t ← instantiateMVars (← m.getType)
+            if bi.isInstImplicit then
+              let .some v ← trySynthInstance t | return false
+              unless ← isDefEq r' v do return false
+            else
+              unless ← isProp t do return false
+              let mut found := false
+              for h in hs do
+                if ← withReducible (isDefEq t (← inferType h)) then
+                  let _ ← isDefEq r' h
+                  found := true
+                  break
+              unless found do return false
+        return true) false
+      if ok then return some R.base
+    return none) none
+
+/-- mechanical triviality: conclusion among the hypotheses, or closed by generic automation -/
+def assumptionTrivial (stmt : Expr) : MetaM Bool :=
+  bounded 3000 (forallTelescope stmt fun hs D => do
+    for h in hs do
+      if ← withReducible (isDefEq (← inferType h) D) then return true
+    if D.isAppOfArity ``Eq 3 then
+      if ← withReducible (isDefEq D.appFn!.appArg! D.appArg!) then return true
+    return D.isConstOf ``True) false
+
+def automation (stmt : Expr) : TermElabM (Option String) := do
+  let tacs : List (String × TSyntax `tactic) := [
+    ("simp_all", ← `(tactic| (intros; simp_all; done))),
+    ("grind", ← `(tactic| (intros; grind))),
+    ("aesop", ← `(tactic| (intros; aesop (config := { terminal := true }))))]
+  for (nm, t) in tacs do
+    let s ← saveState
+    let ok ← tryCatchRuntimeEx (withCurrHeartbeats <|
+        withTheReader Core.Context (fun c => { c with maxHeartbeats := 8000 * 1000 }) do
+          let m ← mkFreshExprMVar stmt
+          let rem ← Tactic.run m.mvarId! (do Tactic.evalTactic t)
+          let v ← instantiateMVars m
+          return rem.isEmpty && !v.hasSorry && !v.hasExprMVar)
+      (fun _ => pure false)
+    s.restore
+    if ok then return some nm
+  return none
+
+/-! ## building the rules from the corpus -/
+
+partial def components (nm : Name) (ty pf : Expr) (xs : Array Expr) (depth : Nat) (isDef : Bool) :
+    MetaM (Array (String × Expr × Expr)) := do
+  if depth == 0 then return #[]
+  let env ← getEnv
+  let mk (k : String) (b p : Expr) (extra : Array Expr) : MetaM (String × Expr × Expr) := do
+    return (k, ← mkForallFVars (xs ++ extra) b, ← mkLambdaFVars (xs ++ extra) p)
+  let mut out := #[]
+  match ty.getAppFnArgs with
+  | (``And, #[a, b]) =>
+    for (c, p) in [(a, ← mkAppM ``And.left #[pf]), (b, ← mkAppM ``And.right #[pf])] do
+      out := out.push (← mk "conj" c p #[])
+      out := out ++ (← components nm c p xs (depth - 1) isDef)
+  | (``Iff, #[a, b]) =>
+    out := out.push (← withLocalDeclD `h a fun h => do mk "iffmp" b (← mkAppM ``Iff.mp #[pf, h]) #[h])
+    out := out.push (← withLocalDeclD `h b fun h => do mk "iffmpr" a (← mkAppM ``Iff.mpr #[pf, h]) #[h])
+  | (``Exists, #[_, p]) =>
+    let w ← mkAppM ``Classical.choose #[pf]
+    let s ← mkAppM ``Classical.choose_spec #[pf]
+    let b := (p.beta #[w])
+    out := out.push (← mk "exists" b s #[])
+    out := out ++ (← components nm b s xs (depth - 1) isDef)
+  | _ =>
+    if isDef then
+      if let .const sn _ := ty.getAppFn then
+        if owned env sn && isStructure env sn && !(isClass env sn) then
+          for f in getStructureFields env sn do
+            let p ← mkProjection pf f
+            let t ← inferType p
+            if ← isProp t then
+              let t ← Core.betaReduce t
+              out := out.push (← mk "defField" t p #[])
+  return out
+
+def rulesOfConst (n : Name) : MetaM (Array Rule) := do
+  let env ← getEnv
+  let some ci := env.find? n | return #[]
+  let some d := devOf env n | return #[]
+  let levels := ci.levelParams
+  let pfC : Expr := .const n (levels.map .param)
+  let mk (kind : String) (t p : Expr) : Rule := { base := n, kind, devs := [d], levels, type := t, proof := p }
+  match ci with
+  | .thmInfo v =>
+    forallTelescope v.type fun xs b => do
+      let cs ← components n b (mkAppN pfC xs) xs 4 false
+      return #[mk "thm" v.type pfC] ++ cs.map (fun (k, t, p) => mk k t p)
+  | .defnInfo v =>
+    forallTelescope v.type fun xs b => do
+      if ← isProp v.type then
+        let cs ← components n b (mkAppN pfC xs) xs 4 false
+        return #[mk "thm" v.type pfC] ++ cs.map (fun (k, t, p) => mk k t p)
+      match b.getAppFn with
+      | .const sn _ =>
+        match env.find? sn with
+        | some (.inductInfo _) =>
+          if owned env sn && !(isClass env sn) then
+            let cs ← components n b (mkAppN pfC xs) xs 2 true
+            return #[mk "def" v.type pfC] ++ cs.map (fun (k, t, p) => mk k t p)
+          else return #[]
+        | _ => return #[]
+      | _ => return #[]
+  | .inductInfo _ =>
+    if isStructure env n && !(isClass env n) then
+      let mut out := #[]
+      for f in getStructureFields env n do
+        let some pn := getProjFnForField? env n f | continue
+        let some pc := env.find? pn | continue
+        unless ← forallTelescope pc.type (fun _ b => isProp b) do continue
+        out := out.push { base := pn, kind := "field", devs := [d], levels := pc.levelParams, type := pc.type,
+                          proof := .const pn (pc.levelParams.map .param) }
+      return out
+    else return #[]
+  | _ => return #[]
+
+/-! ## use closure -/
+
+def usedBy (env : Environment) (n : Name) : Array Name :=
+  match env.find? n with
+  | some ci =>
+    let a := ci.type.getUsedConstants
+    let b := match ci.value? (allowOpaque := true) with | some v => v.getUsedConstants | none => #[]
+    (a ++ b).filter (owned env)
+  | none => #[]
+
+partial def closure (memo : IO.Ref (NameMap NameSet)) (n : Name) : MetaM NameSet := do
+  if let some s := (← memo.get).find? n then return s
+  memo.modify (·.insert n {})
+  let env ← getEnv
+  let mut s : NameSet := {}
+  for c in usedBy env n do
+    if c == n then continue
+    s := s.insert c
+    for d in (← closure memo c).toList do s := s.insert d
+  memo.modify (·.insert n s)
+  return s
+
+/-! ## ground truth: which corpus theorems feed which, inside existing proofs -/
+
+structure Edge where
+  t : Name
+  p : Name
+  q : Name
+  arg : Nat
+  rewrite : Bool
+  deriving Inhabited
+
+def passThrough : List Name :=
+  [``Iff.mp, ``Iff.mpr, ``And.left, ``And.right, ``Eq.symm, ``Eq.trans, ``Eq.mpr, ``Eq.mp, ``propext, ``Iff.symm,
+   ``Classical.choose, ``Classical.choose_spec, ``id, ``congrArg, ``Eq.ndrec, ``Eq.subst, ``Iff.trans, ``And.intro,
+   ``Exists.choose, ``Exists.choose_spec, ``of_eq_true, ``Eq.rec, ``funext, ``forall_congr, ``implies_congr]
+
+structure WalkSt where
+  edges : Array (Name × Name × Nat × Bool) := #[]
+  cites : NameSet := {}
+  visited : Nat := 0
+
+abbrev Org := List (Name × Bool)
+
+/-- walk a proof term; return the set of corpus lemmas at the head of the value of `e` -/
+partial def walk (isRule : Name → Bool) (tname : Name) (st : IO.Ref WalkSt)
+    (cache : IO.Ref (Std.HashMap Expr Org)) (e : Expr) (env : List Org) (fuel : Nat) : MetaM Org := do
+  if fuel == 0 then return []
+  if (← st.get).visited > 60000 then return []
+  st.modify fun s => { s with visited := s.visited + 1 }
+  let closed := !e.hasLooseBVars
+  if closed then
+    if let some o := (← cache.get)[e]? then return o
+  let res ← match e with
+    | .bvar i => pure (env.getD i [])
+    | .lam _ _ b _ => walk isRule tname st cache b ([] :: env) (fuel - 1)
+    | .letE _ _ v b _ =>
+      let o ← walk isRule tname st cache v env (fuel - 1)
+      walk isRule tname st cache b (o :: env) (fuel - 1)
+    | .mdata _ b => walk isRule tname st cache b env (fuel - 1)
+    | .proj _ _ b => walk isRule tname st cache b env (fuel - 1)
+    | .forallE .. => pure []
+    | .app .. | .const .. =>
+      let f := e.getAppFn
+      let args := e.getAppArgs
+      match f with
+      | .lam .. =>
+        -- beta redex (`have`): bind argument origins to the lambda binders
+        let mut body := f
+        let mut env' := env
+        for a in args do
+          match body with
+          | .lam _ _ b _ =>
+            let o ← walk isRule tname st cache a env (fuel - 1)
+            body := b
+            env' := o :: env'
+          | _ =>
+            let _ ← walk isRule tname st cache a env (fuel - 1)
+        walk isRule tname st cache body env' (fuel - 1)
+      | .const c _ =>
+        let g ← getEnv
+        -- auxiliary declarations of `tname` are inlined
+        if c != tname && c.isInternalDetail && (privateToUserName c).getPrefix != .anonymous
+            && tname.isPrefixOf c && !(← isMatcher c) then
+          if let some v := (g.find? c).bind (·.value? (allowOpaque := true)) then
+            let _ ← walk isRule tname st cache v [] (fuel - 1)
+        let elimLike := c.isStr && (c.getString! == "casesOn" || c.getString! == "rec" || c.getString! == "recOn"
+            || c.getString! == "elim") || (← isMatcher c)
+        let mut argO : Array Org := #[]
+        let mut major : Org := []
+        for a in args do
+          if elimLike && a.isLambda then
+            argO := argO.push []
+          else
+            let o ← walk isRule tname st cache a env (fuel - 1)
+            major := major ++ o
+            argO := argO.push o
+        if elimLike then
+          let mut out : Org := []
+          for a in args do
+            if a.isLambda then
+              let mut b := a
+              let mut env' := env
+              while b.isLambda do
+                env' := major :: env'
+                b := b.bindingBody!
+              out := out ++ (← walk isRule tname st cache b env' (fuel - 1))
+          pure out.eraseDups
+        else if isRule c && c != tname then
+          st.modify fun s => { s with cites := s.cites.insert c }
+          for h : i in [0:argO.size] do
+            for (p, rw) in argO[i] do
+              st.modify fun s => { s with edges := s.edges.push (p, c, i, rw) }
+          pure [(c, false)]
+        else if passThrough.contains c then
+          let rw := c == ``Eq.mpr || c == ``Eq.mp || c == ``Eq.ndrec || c == ``Eq.subst || c == ``Eq.rec
+          let out := argO.foldl (fun a o => a ++ o) []
+          pure ((if rw then out.map (fun (p, _) => (p, true)) else out).eraseDups)
+        else
+          -- another constant: a wrapper; its arguments' origins propagate (constructors etc.)
+          let isCtor := match g.find? c with | some (.ctorInfo _) => true | _ => false
+          pure (if isCtor then (argO.foldl (fun a o => a ++ o) []).eraseDups else [])
+      | _ =>
+        let fo ← walk isRule tname st cache f env (fuel - 1)
+        for a in args do
+          let _ ← walk isRule tname st cache a env (fuel - 1)
+        pure fo
+    | _ => pure []
+  if closed then cache.modify (·.insert e res)
+  return res
+
+/-! ## pretty printing -/
+
+def pp (e : Expr) : MetaM String := do
+  return toString (← withOptions (fun o => o.setBool `pp.proofs false) (ppExpr e))
+
+def stmtParts (stmt : Expr) : MetaM (List String × String) :=
+  forallTelescope stmt fun hs D => do
+    let mut l := []
+    for h in hs do
+      let t ← inferType h
+      if ← isProp t then l := l ++ [← pp t]
+    return (l, ← pp D)
+
+/-! ## the pipeline -/
+
+structure Cand where
+  p : Nat
+  q : Nat
+  prem : Nat
+  via : String
+  c : Composite
+  score : Float
+  data : Bool
+  spec : Float
+  anchors : List Name
+  round : Nat := 1
+  status : String := "new"   -- new | trivial:assumption | instance:<name>
+  deriving Inhabited
+
+def viaWeight : String → Float
+  | "direct" => 1.0 | "forall" => 1.0 | "unfold" => 0.8 | "norm" => 0.7 | "iff" => 0.7 | _ => 0.6
+
+def specOf (st : Stats) (env : Environment) (cs : List Name) : Float :=
+  let xs := (cs.filter (owned env ·)).map st.idf
+  let ys := (cs.filter (fun c => !owned env c)).map (fun c => 0.3 * st.idf c)
+  let s := (xs ++ ys).toArray.qsort (· > ·)
+  (s.toList.take 3).foldl (· + ·) 0
+
+def score (spec : Float) (hyps : Nat) (via : String) (data : Bool) (pkind : String) : Float :=
+  spec / (1.0 + 0.25 * hyps.toFloat) * viaWeight via * (if data then 0.4 else 1.0)
+    * (if pkind == "field" || pkind == "def" || pkind == "defField" then 0.6 else 1.0)
+
+def writeJson (path : String) (j : Json) : IO Unit := IO.FS.writeFile path j.compress
+def jn (n : Name) : Json := Json.str n.toString
+def jl (l : List String) : Json := Json.arr (l.toArray.map Json.str)
+def jnl (l : List Name) : Json := Json.arr (l.toArray.map jn)
+def jf (f : Float) : Json := Json.str (toString f)
+
+def env! (k d : String) : IO String := return (← IO.getEnv k).getD d
+def log (s : String) : IO Unit := do
+  IO.println s
+  (← IO.getStdout).flush
+
+def run : TermElabM Unit := do
+  let outdir ← env! "ENG_OUT" "/home/claude/w/B/data"
+  let rounds := (← env! "ENG_ROUNDS" "3").toNat!
+  let gtN := (← env! "ENG_GT" "120").toNat!
+  IO.FS.createDirAll outdir
+  let env ← getEnv
+  let t0 ← ms
+  -- 1. declarations
+  let mut names : Array Name := #[]
+  for (n, _) in env.constants.map₁.toList do
+    if owned env n then
+      if ← isWritten n then names := names.push n
+  names := names.qsort (fun a b => a.toString < b.toString)
+  log s!"written declarations: {names.size} ({(← ms) - t0} ms)"
+  let t1 ← ms
+  let mut rules : Array Rule := #[]
+  for n in names do
+    rules := rules ++ (← bounded 4000 (rulesOfConst n) #[])
+  log s!"rules (with components): {rules.size} ({(← ms) - t1} ms)"
+  -- 2. statistics
+  let t2 ← ms
+  let mut df : NameMap Nat := {}
+  let mut nbase : Nat := 0
+  for r in rules do
+    if r.kind == "thm" || r.kind == "def" || r.kind == "field" then
+      nbase := nbase + 1
+      for c in r.type.getUsedConstants do
+        df := df.insert c ((df.find? c).getD 0 + 1)
+  let st : Stats := { df, n := nbase }
+  -- 3. index
+  let mut ix : Index := {}
+  for r in rules do
+    ix ← ix.add st r
+  log s!"index: {ix.treeSize} conclusion entries, {ix.prems.foldl (fun a p => a + p.size) 0} eligible premises ({(← ms) - t2} ms)"
+  let memo ← IO.mkRef ({} : NameMap NameSet)
+  let t3 ← ms
+  for r in ix.rules do
+    let _ ← closure memo r.base
+  log s!"use closure ({(← ms) - t3} ms)"
+  let dev (i : Nat) : List String := ix.rules[i]!.devs
+  -- retrieval for premise `pr` of rule `q`: (entry, premise transport, label)
+  let retrieve (ix : Index) (q : Nat) (pr : Prem) (tr : Tr) : MetaM (Array Entry) :=
+    bounded 6000 (withNewMCtxDepth do
+      let Q := ix.rules[q]!
+      let us ← Q.levels.mapM fun _ => mkFreshLevelMVar
+      let (ys, _, _) ← forallMetaTelescope (Q.type.instantiateLevelParams Q.levels us)
+      let T ← instantiateMVars (← inferType ys[pr.idx]!)
+      let T' ← tr.run T
+      if tr != .none && T' == T && tr == .unfold then
+        -- premise unchanged: only conclusion variants can be new
+        pure ()
+      forallTelescope T' fun _ B => do
+        match B.getAppFn with
+        | .const .. =>
+          unless ← discriminating st (← anchorsOf B) do return #[]
+          ix.tree.getUnify B
+        | _ => return #[]) #[]
+  let allowedPair (ix : Index) (p q : Nat) : MetaM Bool := do
+    let P := ix.rules[p]!
+    let Q := ix.rules[q]!
+    if P.round == 0 && Q.round == 0 then
+      if P.base == Q.base then return false
+      if (← closure memo P.base).contains Q.base then return false
+      if (← closure memo Q.base).contains P.base then return false
+    else
+      -- composite involved: no source of one may be a source of, or used by, the other
+      let ps := if P.round == 0 then [P.base] else P.uses
+      let qs := if Q.round == 0 then [Q.base] else Q.uses
+      for a in ps do
+        for b in qs do
+          if a == b then return false
+          if (← closure memo a).contains b || (← closure memo b).contains a then return false
+    return true
+  /- one round of matching. `lo` = first rule that is new in this round (0 in round 1). -/
+  let matchRound (ix : Index) (lo : Nat) (rnd : Nat) (strategies : List (String × Tr × Tr)) (cap : Nat) :
+      MetaM (Array Cand × Json) := do
+    let mut cands : Array Cand := #[]
+    let mut done : Std.HashSet (Name × Name × Nat) := {}
+    let mut pairDone : Std.HashSet (Name × Name) := {}
+    let mut rows : Array Json := #[]
+    for (label, trPrem, trConcl) in strategies do
+      let tS ← ms
+      let mut retrieved : Nat := 0
+      let mut samedev : Nat := 0
+      let mut tried : Nat := 0
+      let mut ok : Nat := 0
+      let mut newPairs : Nat := 0
+      for q in [0:ix.rules.size] do
+        if tried ≥ cap then break
+        let Q := ix.rules[q]!
+        unless Q.kind == "thm" || Q.kind == "def" || Q.round > 0 do continue
+        for pr in ix.prems[q]! do
+          if pr.head == .anonymous then continue
+          let es ← retrieve ix q pr trPrem
+          for e in es do
+            let p := e.rule
+            if rnd > 1 && p < lo && q < lo then continue
+            let P := ix.rules[p]!
+            let wantUnf := trConcl == .unfold
+            let wantNorm := trConcl == .norm
+            if e.unfolded && !wantUnf then continue
+            if e.norm && !wantNorm then continue
+            retrieved := retrieved + 1
+            if (dev p).any (fun d => (dev q).contains d) then
+              samedev := samedev + 1
+              continue
+            let key := (P.base, Q.base, pr.idx)
+            if done.contains key then continue
+            unless ← allowedPair ix p q do continue
+            if tried ≥ cap then break
+            tried := tried + 1
+            let trC' : Tr := if e.unfolded then .unfold else if e.norm then .norm else .none
+            let some c ← compose P Q pr.idx trPrem trC' | continue
+            done := done.insert key
+            ok := ok + 1
+            unless pairDone.contains (P.base, Q.base) do
+              pairDone := pairDone.insert (P.base, Q.base)
+              newPairs := newPairs + 1
+            let via := if label == "direct" && pr.isForall then "forall" else label
+            let spec := specOf st env pr.anchors
+            cands := cands.push { p, q, prem := pr.idx, via, c, data := pr.data, spec, anchors := pr.anchors, round := rnd,
+                                  score := score spec c.hyps via pr.data P.kind }
+      let row := Json.mkObj [("round", rnd), ("strategy", label), ("retrieved", retrieved), ("samedev_skipped", samedev),
+        ("unify_tried", tried), ("composed", ok), ("new_pairs", newPairs), ("ms", (← ms) - tS), ("capped", Json.bool (decide (tried ≥ cap)))]
+      log row.compress
+      rows := rows.push row
+    return (cands, Json.arr rows)
+  -- 4. round 1 with transports
+  let (c1, rows1) ← matchRound ix 0 1
+    [("direct", .none, .none), ("unfold", .unfold, .unfold), ("unfold", .unfold, .none), ("unfold", .none, .unfold),
+     ("norm", .norm, .norm)] 40000
+  -- iff bridges: P → bridge → Q for pairs not found otherwise
+  let tB ← ms
+  let mut bridged : Array Cand := #[]
+  let mut bridgeRules : Array Nat := #[]
+  for h : i in [0:ix.rules.size] do
+    if ix.rules[i].kind == "iffmp" || ix.rules[i].kind == "iffmpr" then bridgeRules := bridgeRules.push i
+  let have1 : Std.HashSet (Name × Name) :=
+    c1.foldl (fun s c => s.insert (ix.rules[c.p]!.base, ix.rules[c.q]!.base)) {}
+  let mut pairB : Std.HashSet (Name × Name) := {}
+  let mut tried : Nat := 0
+  let mut bsteps : Nat := 0
+  for q in [0:ix.rules.size] do
+    if tried > 25000 then break
+    unless ix.rules[q]!.kind == "thm" do continue
+    let Q := ix.rules[q]!
+    for pr in ix.prems[q]! do
+      if pr.head == .anonymous || pr.data then continue
+      let es ← retrieve ix q pr .none
+      let mut nb : Nat := 0
+      for e in es do
+        if e.unfolded || e.norm then continue
+        let b := e.rule
+        let Br := ix.rules[b]!
+        unless Br.kind == "iffmp" || Br.kind == "iffmpr" do continue
+        unless ← allowedPair ix b q do continue
+        if nb ≥ 6 then break
+        let arity := Br.type.getForallArity
+        -- the bridge's hypothesis is its last binder
+        let some q' ← compose Br Q pr.idx .none .none (some (arity - 1)) | continue
+        nb := nb + 1
+        bsteps := bsteps + 1
+        let some j := q'.marked | continue
+        let Q' : Rule := { base := Q.base, kind := "thm", devs := Q.devs, levels := q'.levels, type := q'.stmt,
+                           proof := q'.proof, uses := [Br.base, Q.base] }
+        let prs ← premisesOf st Q'.type
+        let some pr' := prs.find? (·.idx == j) | continue
+        if pr'.head == .anonymous then continue
+        let es' ← bounded 6000 (withNewMCtxDepth do
+          let us ← Q'.levels.mapM fun _ => mkFreshLevelMVar
+          let (ys, _, _) ← forallMetaTelescope (Q'.type.instantiateLevelParams Q'.levels us)
+          forallTelescope (← instantiateMVars (← inferType ys[j]!)) fun _ B => do
+            unless ← discriminating st (← anchorsOf B) do return #[]
+            ix.tree.getUnify B) #[]
+        for e' in es' do
+          if e'.unfolded || e'.norm then continue
+          let p := e'.rule
+          let P := ix.rules[p]!
+          if P.base == Br.base then continue
+          if (dev p).any (fun d => (dev q).contains d) then continue
+          if have1.contains (P.base, Q.base) || pairB.contains (P.base, Q.base) then continue
+          unless ← allowedPair ix p q do continue
+          tried := tried + 1
+          let some c ← compose P Q' j .none .none | continue
+          pairB := pairB.insert (P.base, Q.base)
+          let spec := specOf st env pr'.anchors
+          bridged := bridged.push { p, q, prem := pr.idx, via := "iff", c, data := false, spec, anchors := Br.base :: pr'.anchors,
+                                    score := score spec c.hyps "iff" false P.kind }
+  let rowB := Json.mkObj [("round", 1), ("strategy", "iff-bridge"), ("bridge_rules", bridgeRules.size), ("bridge_steps", bsteps),
+    ("unify_tried", tried), ("composed", bridged.size), ("new_pairs", pairB.size), ("ms", (← ms) - tB)]
+  log rowB.compress
+  -- 5. classify and de-duplicate
+  let classify (ix : Index) (known : Index) (cs : Array Cand) : MetaM (Array Cand × Index × Json) := do
+    let tC ← ms
+    let sorted := cs.qsort (fun a b => a.score > b.score)
+    let mut out : Array Cand := #[]
+    let mut kn := known
+    let mut seen : Std.HashSet Expr := {}
+    let mut nDup : Nat := 0
+    let mut nTriv : Nat := 0
+    let mut nInst : Nat := 0
+    let mut nSpec : Nat := 0
+    let mut nComp : Nat := 0
+    let mut nNew : Nat := 0
+    for c in sorted do
+      if seen.contains c.c.stmt then
+        nDup := nDup + 1
+        continue
+      seen := seen.insert c.c.stmt
+      let Q := ix.rules[c.q]!
+      let mut status := "new"
+      if ← assumptionTrivial c.c.stmt then
+        status := "trivial:assumption"; nTriv := nTriv + 1
+      else
+        match ← instanceOf kn c.c.stmt c.c.levels (fun i => c.data && kn.rules[i]!.base == Q.base) with
+        | some r =>
+          if r.toString.startsWith "_composite" then
+            status := "duplicate"; nComp := nComp + 1
+          else status := s!"instance:{r}"; nInst := nInst + 1
+        | none =>
+          if c.data then
+            if (← instanceOf kn c.c.stmt c.c.levels (fun i => kn.rules[i]!.base != Q.base)).isSome then
+              status := "specialisation"; nSpec := nSpec + 1
+      if status == "new" then
+        nNew := nNew + 1
+        let nm := Name.mkSimple s!"_composite{kn.rules.size}"
+        kn ← kn.add st { base := nm, kind := "thm", devs := [], levels := c.c.levels, type := c.c.stmt, proof := c.c.proof }
+      out := out.push { c with status }
+    let j := Json.mkObj [("in", cs.size), ("exact_dup", nDup), ("trivial_assumption", nTriv), ("instance_of_existing", nInst),
+      ("subsumed_by_composite", nComp), ("specialisation_of_Q", nSpec), ("kept_new", nNew), ("ms", (← ms) - tC)]
+    log j.compress
+    return (out, kn, j)
+  let (k1, known1, cj1) ← classify ix ix (c1 ++ bridged)
+  let mut all : Array Cand := k1
+  let mut allIx := ix
+  let mut known := known1
+  let mut growth : Array Json := #[cj1]
+  let mut rowsAll : Array Json := #[rows1, rowB]
+  let mut frontier : Array Cand := k1
+  -- 6. iteration
+  for rnd in [2:rounds+1] do
+    let lo := allIx.rules.size
+    let fresh := (frontier.filter (fun c => c.status == "new" && c.c.hyps ≤ 6)).qsort (fun a b => a.score > b.score)
+    let beam := fresh.toList.take 1500
+    let tI ← ms
+    for c in beam do
+      let P := allIx.rules[c.p]!
+      let Q := allIx.rules[c.q]!
+      let src := (if P.round == 0 then [P.base] else P.uses) ++ (if Q.round == 0 then [Q.base] else Q.uses)
+      let newName := Name.mkSimple ("c" ++ toString allIx.rules.size)
+      let newRule : Rule := {
+        base := newName
+        kind := "thm"
+        devs := (P.devs ++ Q.devs).eraseDups
+        levels := c.c.levels
+        type := c.c.stmt
+        proof := c.c.proof
+        uses := src.eraseDups
+        round := rnd - 1 }
+      allIx ← allIx.add st newRule
+    log s!"round {rnd}: {fresh.size} fresh composites, {beam.length} indexed ({(← ms) - tI} ms)"
+    if beam.isEmpty then break
+    let (cr, rows) ← matchRound allIx lo rnd [("direct", .none, .none)] 8000
+    let (kr, knr, cj) ← classify allIx known cr
+    known := knr
+    all := all ++ kr
+    frontier := kr
+    growth := growth.push cj
+    rowsAll := rowsAll.push rows
+  writeJson s!"{outdir}/stats.json" (Json.mkObj [("declarations", (names.size : Json)), ("rules", (rules.size : Json)),
+    ("treeEntries", (ix.treeSize : Json)), ("rounds", Json.arr rowsAll), ("classify", Json.arr growth),
+    ("modules", (env.header.moduleNames.size : Json))])
+  -- 7. emit candidates (kernel check + automation on the top ones)
+  let tE ← ms
+  let news := (all.filter (·.status == "new")).qsort (fun a b => a.score > b.score)
+  let mut perP : NameMap Nat := {}
+  let mut perQ : NameMap Nat := {}
+  let mut top : Array Cand := #[]
+  for c in news do
+    let P := allIx.rules[c.p]!
+    let Q := allIx.rules[c.q]!
+    if (perP.find? P.base).getD 0 ≥ 2 || (perQ.find? Q.base).getD 0 ≥ 2 then continue
+    perP := perP.insert P.base ((perP.find? P.base).getD 0 + 1)
+    perQ := perQ.insert Q.base ((perQ.find? Q.base).getD 0 + 1)
+    top := top.push c
+    if top.size ≥ 250 then break
+  -- add a sample of later rounds so they can be judged too
+  let later := news.filter (fun c => c.round > 1)
+  top := top ++ (later.toList.take 30).toArray.filter (fun c => !top.any (fun d => d.c.stmt == c.c.stmt))
+  let mut out : Array Json := #[]
+  let mut kOK : Nat := 0
+  let mut autoN : Nat := 0
+  let mut autoHit : Nat := 0
+  let nm (i : Nat) : Name := allIx.rules[i]!.base
+  let srcs (i : Nat) : List Name := let r := allIx.rules[i]!; if r.round == 0 then [r.base] else r.uses
+  let mut rank : Nat := 0
+  for c in top do
+    let P := allIx.rules[c.p]!
+    let Q := allIx.rules[c.q]!
+    let k ← kernelOK c.c
+    if k then kOK := kOK + 1
+    let mut auto : Option String := none
+    if autoN < 150 then
+      autoN := autoN + 1
+      auto ← automation c.c.stmt
+      if auto.isSome then autoHit := autoHit + 1
+    rank := rank + 1
+    let (hyps, concl) ← stmtParts c.c.stmt
+    let pf ← pp c.c.proof
+    out := out.push (Json.mkObj [("rank", rank), ("P", jn (nm c.p)), ("Q", jn (nm c.q)), ("sources", jnl (srcs c.p ++ srcs c.q)),
+      ("P_kind", P.kind), ("premise_index", c.prem), ("via", c.via), ("round", c.round),
+      ("developments", jl (P.devs ++ Q.devs).eraseDups), ("statement", ← pp c.c.stmt), ("remaining_premises", jl hyps),
+      ("conclusion", concl), ("proof_term", (pf.take 600).toString), ("kernel_checked", k),
+      ("automation_closes_it", match auto with | some a => Json.str a | none => Json.null),
+      ("features", Json.mkObj [("score", jf c.score), ("interface_specificity", jf c.spec), ("n_hyps", c.c.hyps),
+        ("data_premise", c.data), ("interface_constants", jnl c.anchors)])])
+  writeJson s!"{outdir}/candidates.json" (Json.arr out)
+  log s!"emitted {out.size}; kernel ok {kOK}; automation closed {autoHit}/{autoN} ({(← ms) - tE} ms)"
+  -- all new composites, compact
+  let mut lines : Array Json := #[]
+  for c in all do
+    lines := lines.push (Json.arr #[jn (nm c.p), jn (nm c.q), c.prem, c.via, c.round, c.status, c.c.hyps, jf c.score])
+  writeJson s!"{outdir}/all_pairs.json" (Json.arr lines)
+  -- 8. static dump of rules (for the Python static index)
+  let mut dump : Array Json := #[]
+  for h : i in [0:ix.rules.size] do
+    let r := ix.rules[i]
+    let concl := r.type.getForallBody
+    dump := dump.push (Json.mkObj [("name", jn r.base), ("kind", r.kind), ("dev", r.devs.head!),
+      ("chead", jn (bodyHead r.type)), ("cconsts", jnl concl.getUsedConstants.toList),
+      ("prems", Json.arr (ix.prems[i]!.map fun p => Json.mkObj [("i", p.idx), ("head", jn p.head),
+        ("anchors", jnl p.anchors), ("data", p.data), ("forall", p.isForall)]))])
+  writeJson s!"{outdir}/rules.json" (Json.mkObj [("rules", Json.arr dump),
+    ("owned", jnl (names.toList)), ("df", Json.mkObj (df.toList.map fun (n, k) => (n.toString, (k : Json))))])
+  -- 9. ground truth from existing proofs
+  let tG ← ms
+  let ruleNames : NameSet := rules.foldl (fun s r => s.insert r.base) {}
+  let mut edges : Array Edge := #[]
+  let mut cocite : Array (Name × Name × Name) := #[]
+  for t in names do
+    let some ci := env.find? t | continue
+    let some v := ci.value? (allowOpaque := true) | continue
+    let ws ← IO.mkRef ({} : WalkSt)
+    let cache ← IO.mkRef ({} : Std.HashMap Expr Org)
+    let _ ← walk (ruleNames.contains ·) t ws cache v [] 400
+    let s ← ws.get
+    let mut seenE : Std.HashSet (Name × Name × Nat) := {}
+    for (p, q, i, rw) in s.edges do
+      if p == q || seenE.contains (p, q, i) then continue
+      seenE := seenE.insert (p, q, i)
+      if devOf env p != devOf env q then edges := edges.push { t, p, q, arg := i, rewrite := rw }
+    let cs := s.cites.toList
+    let td := devOf env t
+    for p in cs do
+      if devOf env p == td then continue
+      for q in cs do
+        if devOf env p != devOf env q then cocite := cocite.push (t, p, q)
+  log s!"ground truth: {edges.size} cross-development feeding edges, {cocite.size} co-citation triples ({(← ms) - tG} ms)"
+  writeJson s!"{outdir}/gt_all.json" (Json.mkObj [
+    ("edges", Json.arr (edges.map fun e => Json.arr #[jn e.t, jn e.p, jn e.q, e.arg, e.rewrite])),
+    ("cocite", Json.arr (cocite.map fun (t, p, q) => Json.arr #[jn t, jn p, jn q]))])
+  -- 10. recall on a sample
+  let tR ← ms
+  let byName : Std.HashMap Name (Array Nat) := Id.run do
+    let mut m : Std.HashMap Name (Array Nat) := {}
+    for h : i in [0:ix.rules.size] do
+      let n := ix.rules[i].base
+      m := m.insert n ((m.getD n #[]).push i)
+    return m
+  let primary (n : Name) : Option Nat := (byName.getD n #[])[0]?
+  let shuffle (n i : Nat) : Nat := (i * 7919 + 104729) % (max n 1)
+  -- unique (p,q) pairs, deterministic pseudo-random order
+  let uniq (l : Array (Name × Name × Name × Option Nat × Bool)) : Array (Name × Name × Name × Option Nat × Bool) :=
+    Id.run do
+      let mut s : Std.HashSet (Name × Name) := {}
+      let mut o := #[]
+      for x in l do
+        let (_, p, q, _, _) := x
+        if !s.contains (p, q) then
+          s := s.insert (p, q)
+          o := o.push x
+      return o.qsort (fun a b =>
+        hash (a.2.1.toString ++ "|" ++ a.2.2.1.toString) < hash (b.2.1.toString ++ "|" ++ b.2.2.1.toString))
+  let _ := shuffle
+  let nestedU := uniq (edges.map fun e => (e.t, e.p, e.q, some e.arg, e.rewrite))
+  let cociteU := uniq (cocite.map fun (t, p, q) => (t, p, q, none, false))
+  log s!"unique nested pairs {nestedU.size}, unique co-cited ordered pairs {cociteU.size}"
+  let strategies : List (String × Tr × Tr) :=
+    [("direct", .none, .none), ("unfold", .unfold, .unfold), ("unfold", .unfold, .none), ("unfold", .none, .unfold),
+     ("norm", .norm, .norm)]
+  -- evaluate one (p,q): composable at all (exhaustive), retrieved by the index, rank among confirmed suppliers
+  let evalPair (p q : Name) (wantRank : Bool) : MetaM (List (String × Json)) := do
+    let ps := byName.getD p #[]
+    let qs := (byName.getD q #[]).filter fun i => ix.rules[i]!.kind == "thm" || ix.rules[i]!.kind == "def"
+    let mut composable : Option String := none
+    let mut retrievedVia : Option String := none
+    let mut hitQ : Option (Nat × Prem × String × Tr) := none
+    let mut eligible : Nat := 0
+    let mut hoPrem : Nat := 0
+    for qi in qs do
+      for pr in ix.prems[qi]! do
+        if pr.head == .anonymous then
+          hoPrem := hoPrem + 1
+          continue
+        eligible := eligible + 1
+        for (label, trP, trC) in strategies do
+          if retrievedVia.isSome then break
+          let es ← retrieve ix qi pr trP
+          for pid in ps do
+            let present := es.any fun e => e.rule == pid && (e.unfolded == (trC == .unfold) || !e.unfolded) && (e.norm == (trC == .norm) || !e.norm)
+            let c ← compose ix.rules[pid]! ix.rules[qi]! pr.idx trP trC
+            if c.isSome then
+              if composable.isNone then composable := some label
+              if present then
+                retrievedVia := some label
+                hitQ := some (qi, pr, label, trP)
+                break
+    let mut rank : Option Nat := none
+    let mut pool : Nat := 0
+    if wantRank then
+      if let some (qi, pr, _, trP) := hitQ then
+        let es ← retrieve ix qi pr trP
+        let mut scored : Array (Float × Name) := #[]
+        let mut names : NameSet := {}
+        for e in es do
+          let cand := ix.rules[e.rule]!
+          if names.contains cand.base then continue
+          if cand.base == q then continue
+          if e.unfolded && trP != .unfold then continue
+          if e.norm && trP != .norm then continue
+          if scored.size ≥ 400 then break
+          let trC : Tr := if e.unfolded then .unfold else if e.norm then .norm else .none
+          if let some c ← compose cand ix.rules[qi]! pr.idx trP trC then
+            names := names.insert cand.base
+            -- supplier ranking features: shared corpus constants between its conclusion and the premise, fewer hypotheses
+            let cc := cand.type.getForallBody.getUsedConstants
+            let shared := pr.anchors.filter (fun a => cc.contains a)
+            let sh := specOf st env shared
+            let extra := cc.filter (fun a => owned env a && !pr.anchors.contains a)
+            let sc := (sh + 1.0) / (1.0 + 0.3 * c.hyps.toFloat) / (1.0 + 0.3 * extra.size.toFloat)
+            scored := scored.push (sc, cand.base)
+        let sorted := scored.qsort (fun a b => a.1 > b.1 || (a.1 == b.1 && a.2.toString < b.2.toString))
+        pool := sorted.size
+        rank := (sorted.findIdx? (fun x => x.2 == p)).map (· + 1)
+    let usedRel := (← closure memo p).contains q || (← closure memo q).contains p
+    return [("composable", match composable with | some s => Json.str s | none => Json.null),
+            ("retrieved", match retrievedVia with | some s => Json.str s | none => Json.null),
+            ("rank", match rank with | some r => (r : Json) | none => Json.null), ("pool", pool),
+            ("eligible_premises", eligible), ("ho_premises", hoPrem), ("one_uses_other", usedRel)]
+  let mut recNested : Array Json := #[]
+  let nestedOk := nestedU.filter fun (_, p, q, _, _) => (primary p).isSome && (primary q).isSome
+  for (t, p, q, arg, rw) in nestedOk.toList.take gtN do
+    let base ← evalPair p q true
+    -- reason features for the premise actually fed
+    let mut why : List (String × Json) := []
+    if let (some qi, some a) := (primary q, arg) then
+      let elig := ix.prems[qi]!.find? (·.idx == a)
+      let fed ← forallTelescope ix.rules[qi]!.type fun ys _ => do
+        match ys[a]? with
+        | some y =>
+          let T ← inferType y
+          pure (some ((← isProp T), bodyHead T == .anonymous, (bodyHead T).toString, ← pp T))
+        | none => pure none
+      let fed' := match fed with
+        | some (isP, ho, hd, s) => Json.mkObj [("prop", isP), ("higher_order", ho), ("head", hd), ("type", (s.take 200).toString)]
+        | none => Json.null
+      why := [("fed_arg_eligible", elig.isSome), ("fed", fed')]
+    recNested := recNested.push (Json.mkObj ([("t", jn t), ("p", jn p), ("q", jn q), ("arg", match arg with | some a => (a : Json) | none => Json.null), ("rewrite", rw),
+      ("pdev", Json.str ((devOf env p).getD "")), ("qdev", Json.str ((devOf env q).getD "")), ("tdev", Json.str ((devOf env t).getD ""))] ++ base ++ why))
+  writeJson s!"{outdir}/recall_nested.json" (Json.arr recNested)
+  log s!"recall nested done: {recNested.size} ({(← ms) - tR} ms)"
+  let tR2 ← ms
+  let mut recCo : Array Json := #[]
+  let coOk := cociteU.filter fun (_, p, q, _, _) => (primary p).isSome && (primary q).isSome
+  for (t, p, q, _, _) in coOk.toList.take gtN do
+    let base ← evalPair p q true
+    recCo := recCo.push (Json.mkObj ([("t", jn t), ("p", jn p), ("q", jn q)] ++ base))
+  writeJson s!"{outdir}/recall_cocite.json" (Json.arr recCo)
+  log s!"recall co-cite done: {recCo.size} ({(← ms) - tR2} ms)"
+  -- 11. random-pair baseline
+  let tX ← ms
+  let thms := (Array.range ix.rules.size).filter fun i => ix.rules[i]!.kind == "thm"
+  let mut rnd : Array Json := #[]
+  let mut seed : Nat := 12345
+  let mut n : Nat := 0
+  let mut hits : Nat := 0
+  let mut hitsIdx : Nat := 0
+  while decide (n < 600) && decide (thms.size > 1) do
+    seed := (seed * 1103515245 + 12345) % 2147483648
+    let p := thms[(seed / 65536) % thms.size]!
+    seed := (seed * 1103515245 + 12345) % 2147483648
+    let q := thms[(seed / 65536) % thms.size]!
+    if (dev p) == (dev q) || ix.prems[q]!.isEmpty then continue
+    n := n + 1
+    let base ← evalPair ix.rules[p]!.base ix.rules[q]!.base false
+    let j := Json.mkObj base
+    if (j.getObjValD "composable") != Json.null then
+      hits := hits + 1
+      rnd := rnd.push (Json.mkObj ([("p", jn ix.rules[p]!.base), ("q", jn ix.rules[q]!.base)] ++ base))
+    if (j.getObjValD "retrieved") != Json.null then hitsIdx := hitsIdx + 1
+  writeJson s!"{outdir}/random.json" (Json.mkObj [("tried", n), ("composable", hits), ("retrieved", hitsIdx), ("hits", Json.arr rnd)])
+  log s!"random baseline: {hits}/{n} composable, {hitsIdx} retrieved ({(← ms) - tX} ms)"
+  log s!"TOTAL {(← ms) - t0} ms"
+
+end Eng
+
+#eval Eng.run
+~~~~~~~~
+
+### `w/B/engine.v2.lean` · L22903–24131
+
+*Verbatim; superseded, partial or generated.* SHA-256 `5fe5f4d2569fa8a4fd1a167cc8708d07bf4bb214cd949e910ae3ed9f1bdf314b`.
+
+Changes from `w/B/engine.v1.lean`.
+
+~~~~~~~~diff
+--- w/B/engine.v1.lean
++++ w/B/engine.v2.lean
+@@ -101,20 +101,22 @@
+ /-- unfold the Mathlib vocabulary that hides `∀`s: FactorsThrough, Setoid order and kernel, ⊆ -/
+ def normBridge (e : Expr) : MetaM Expr :=
+   Meta.transform e (post := fun x => do
+     if x.isAppOfArity ``LE.le 4 then
+-      let α := x.getAppArgs[0]!
+-      if α.isAppOf ``Setoid || α.isAppOf ``Set then
+-        match ← unfoldDefinition? x with
+-        | some u =>
++      if x.getAppArgs[0]!.isAppOf ``Setoid then
++        if let some u ← unfoldDefinition? x then
+           let u ← whnfCore u
+-          return .visit u
+-        | none => return .continue
++          if u != x then return .visit u
++    if x.isAppOfArity `Setoid.r 4 then
++      let as := x.getAppArgs
++      let st := as[1]!
++      if st.isAppOfArity ``Setoid.ker 3 then
++        let f := st.appArg!
++        return .done (← mkEq (mkApp f as[2]!).headBeta (mkApp f as[3]!).headBeta)
+     if let some n := x.getAppFn.constName? then
+-      if bridgeDefs.contains n || n == ``Setoid.ker then
+-        if let some u ← unfoldDefinition? x then return .visit u.headBeta
+-    if x.isApp then
+-      if x.getAppFn.isProj then return .visit (← whnfCore x)
++      if bridgeDefs.contains n then
++        if let some u ← unfoldDefinition? x then
++          if u.headBeta != x then return .visit u.headBeta
+     return .continue)
+ 
+ /-! ## constants and anchors -/
+ 
+@@ -236,16 +238,18 @@
+   deriving Inhabited
+ 
+ inductive Tr where | none | unfold | norm
+   deriving BEq, Inhabited
++def Tr.toNat : Tr → Nat
++  | .none => 0 | .unfold => 1 | .norm => 2
+ def Tr.run : Tr → Expr → MetaM Expr
+   | .none, e => pure e
+   | .unfold, e => unfoldCorpus e
+   | .norm, e => normBridge e
+ 
+ def defEqB (a b : Expr) : MetaM Bool := do
+-  if ← bounded 600 (withReducible (isDefEq a b)) false then return true
+-  bounded 2500 (isDefEq a b) false
++  if ← bounded 200 (withReducible (isDefEq a b)) false then return true
++  bounded 600 (isDefEq a b) false
+ 
+ partial def reparent (lctx : LocalContext) (insts : LocalInstances) (zs : Array Expr) (m : MVarId) : MetaM Bool := do
+   if ← m.isAssigned then
+     for n in ← getMVars (.mvar m) do
+@@ -264,9 +268,9 @@
+   return true
+ 
+ /-- supply premise `i` of `Q` with `P`.  `mark` = index of an argument of `P` whose position we want back. -/
+ def compose (P Q : Rule) (i : Nat) (trP trC : Tr) (mark : Option Nat := none) : MetaM (Option Composite) :=
+-  bounded 20000 (withNewMCtxDepth do
++  bounded 3000 (withNewMCtxDepth do
+     let usP ← P.levels.mapM fun _ => mkFreshLevelMVar
+     let usQ ← Q.levels.mapM fun _ => mkFreshLevelMVar
+     let tyP := P.type.instantiateLevelParams P.levels usP
+     let tyQ := Q.type.instantiateLevelParams Q.levels usQ
+@@ -329,9 +333,9 @@
+       let stmt ← Core.betaReduce stmt
+       let mut k : Nat := 0
+       for h in hs do
+         if ← isProp (← inferType h) then k := k + 1
+-      unless ← bounded 8000 (do Meta.check proof; isDefEq (← inferType proof) stmt) false do return none
++      unless ← bounded 2000 (do Meta.check proof; isDefEq (← inferType proof) stmt) false do return none
+       return some { stmt, proof, levels := r.paramNames.toList, hyps := k, marked := pos, transparency := "default" })
+     none
+ 
+ def kernelOK (c : Composite) : MetaM Bool := do
+@@ -353,18 +357,18 @@
+ /-! ## is the statement already known? -/
+ 
+ def instanceOf (ix : Index) (stmt : Expr) (levels : List Name) (skip : Nat → Bool) : MetaM (Option Name) := do
+   let _ := levels
+-  bounded 12000 (forallTelescope stmt fun hs D => do
++  bounded 3000 (forallTelescope stmt fun hs D => do
+     let cands ← ix.tree.getUnify D
+     let mut tried : Nat := 0
+     for e in cands do
+       if e.unfolded || e.norm then continue
+       if skip e.rule then continue
+       tried := tried + 1
+-      if tried > 150 then break
++      if tried > 60 then break
+       let R := ix.rules[e.rule]!
+-      let ok ← bounded 1500 (withNewMCtxDepth do
++      let ok ← bounded 400 (withNewMCtxDepth do
+         let us ← R.levels.mapM fun _ => mkFreshLevelMVar
+         let (rs, bis, C) ← forallMetaTelescope (R.type.instantiateLevelParams R.levels us)
+         unless ← withReducible (isDefEq C D) do return false
+         for (r, bi) in rs.zip bis do
+@@ -403,9 +407,9 @@
+     ("aesop", ← `(tactic| (intros; aesop (config := { terminal := true }))))]
+   for (nm, t) in tacs do
+     let s ← saveState
+     let ok ← tryCatchRuntimeEx (withCurrHeartbeats <|
+-        withTheReader Core.Context (fun c => { c with maxHeartbeats := 8000 * 1000 }) do
++        withTheReader Core.Context (fun c => { c with maxHeartbeats := 1500 * 1000 }) do
+           let m ← mkFreshExprMVar stmt
+           let rem ← Tactic.run m.mvarId! (do Tactic.evalTactic t)
+           let v ← instantiateMVars m
+           return rem.isEmpty && !v.hasSorry && !v.hasExprMVar)
+@@ -536,9 +540,9 @@
+ /-- walk a proof term; return the set of corpus lemmas at the head of the value of `e` -/
+ partial def walk (isRule : Name → Bool) (tname : Name) (st : IO.Ref WalkSt)
+     (cache : IO.Ref (Std.HashMap Expr Org)) (e : Expr) (env : List Org) (fuel : Nat) : MetaM Org := do
+   if fuel == 0 then return []
+-  if (← st.get).visited > 60000 then return []
++  if (← st.get).visited > 6000 then return []
+   st.modify fun s => { s with visited := s.visited + 1 }
+   let closed := !e.hasLooseBVars
+   if closed then
+     if let some o := (← cache.get)[e]? then return o
+@@ -668,11 +672,13 @@
+ def jnl (l : List Name) : Json := Json.arr (l.toArray.map jn)
+ def jf (f : Float) : Json := Json.str (toString f)
+ 
+ def env! (k d : String) : IO String := return (← IO.getEnv k).getD d
++def logPath : String := "/home/claude/w/B/progress.log"
+ def log (s : String) : IO Unit := do
+-  IO.println s
+-  (← IO.getStdout).flush
++  let h ← IO.FS.Handle.mk logPath .append
++  h.putStrLn s
++  h.flush
+ 
+ def run : TermElabM Unit := do
+   let outdir ← env! "ENG_OUT" "/home/claude/w/B/data"
+   let rounds := (← env! "ENG_ROUNDS" "3").toNat!
+@@ -746,23 +752,33 @@
+           if a == b then return false
+           if (← closure memo a).contains b || (← closure memo b).contains a then return false
+     return true
+   /- one round of matching. `lo` = first rule that is new in this round (0 in round 1). -/
+-  let matchRound (ix : Index) (lo : Nat) (rnd : Nat) (strategies : List (String × Tr × Tr)) (cap : Nat) :
+-      MetaM (Array Cand × Json) := do
++  let matchRound (ix : Index) (lo : Nat) (rnd : Nat) (strategies : List (String × Tr × Tr)) (cap : Nat)
++      (budget : Nat) (prior : Array Cand) : MetaM (Array Cand × Json) := do
+     let mut cands : Array Cand := #[]
+     let mut done : Std.HashSet (Name × Name × Nat) := {}
+     let mut pairDone : Std.HashSet (Name × Name) := {}
++    for c in prior do
++      done := done.insert (ix.rules[c.p]!.base, ix.rules[c.q]!.base, c.prem)
++      pairDone := pairDone.insert (ix.rules[c.p]!.base, ix.rules[c.q]!.base)
++    let order := (Array.range ix.rules.size).qsort (fun a b =>
++      let ha := hash ix.rules[a]!.base
++      let hb := hash ix.rules[b]!.base
++      ha < hb || (ha == hb && a < b))
+     let mut rows : Array Json := #[]
+     for (label, trPrem, trConcl) in strategies do
+       let tS ← ms
+       let mut retrieved : Nat := 0
+       let mut samedev : Nat := 0
+       let mut tried : Nat := 0
+       let mut ok : Nat := 0
+       let mut newPairs : Nat := 0
+-      for q in [0:ix.rules.size] do
++      let mut visitedQ : Nat := 0
++      for q in order do
+         if tried ≥ cap then break
++        if (← ms) - tS > budget then break
++        visitedQ := visitedQ + 1
+         let Q := ix.rules[q]!
+         unless Q.kind == "thm" || Q.kind == "def" || Q.round > 0 do continue
+         for pr in ix.prems[q]! do
+           if pr.head == .anonymous then continue
+@@ -795,16 +811,133 @@
+             let spec := specOf st env pr.anchors
+             cands := cands.push { p, q, prem := pr.idx, via, c, data := pr.data, spec, anchors := pr.anchors, round := rnd,
+                                   score := score spec c.hyps via pr.data P.kind }
+       let row := Json.mkObj [("round", rnd), ("strategy", label), ("retrieved", retrieved), ("samedev_skipped", samedev),
+-        ("unify_tried", tried), ("composed", ok), ("new_pairs", newPairs), ("ms", (← ms) - tS), ("capped", Json.bool (decide (tried ≥ cap)))]
++        ("unify_tried", tried), ("composed", ok), ("new_pairs", newPairs), ("ms", (← ms) - tS), ("capped", Json.bool (decide (tried ≥ cap) || decide (visitedQ < ix.rules.size))), ("consumers_visited", (visitedQ : Json)), ("consumers_total", (ix.rules.size : Json)), ("prem", toString (repr trPrem.toNat)), ("concl", toString (repr trConcl.toNat))]
+       log row.compress
+       rows := rows.push row
+     return (cands, Json.arr rows)
+-  -- 4. round 1 with transports
+-  let (c1, rows1) ← matchRound ix 0 1
+-    [("direct", .none, .none), ("unfold", .unfold, .unfold), ("unfold", .unfold, .none), ("unfold", .none, .unfold),
+-     ("norm", .norm, .norm)] 40000
++  -- 8. static dump of rules (for the Python static index)
++  let mut dump : Array Json := #[]
++  for h : i in [0:ix.rules.size] do
++    let r := ix.rules[i]
++    let concl := r.type.getForallBody
++    dump := dump.push (Json.mkObj [("name", jn r.base), ("kind", r.kind), ("dev", r.devs.head!),
++      ("chead", jn (bodyHead r.type)), ("cconsts", jnl concl.getUsedConstants.toList),
++      ("prems", Json.arr (ix.prems[i]!.map fun p => Json.mkObj [("i", p.idx), ("head", jn p.head),
++        ("anchors", jnl p.anchors), ("data", p.data), ("forall", p.isForall)]))])
++  writeJson s!"{outdir}/rules.json" (Json.mkObj [("rules", Json.arr dump),
++    ("owned", jnl (names.toList)), ("df", Json.mkObj (df.toList.map fun (n, k) => (n.toString, (k : Json))))])
++  let emit (allIx : Index) (all : Array Cand) (tag : String) (autoCap : Nat) : TermElabM Unit := do
++    let tE ← ms
++    let news := (all.filter (·.status == "new")).qsort (fun a b => a.score > b.score)
++    let mut perP : NameMap Nat := {}
++    let mut perQ : NameMap Nat := {}
++    let mut top : Array Cand := #[]
++    for c in news do
++      let P := allIx.rules[c.p]!
++      let Q := allIx.rules[c.q]!
++      if (perP.find? P.base).getD 0 ≥ 2 || (perQ.find? Q.base).getD 0 ≥ 2 then continue
++      perP := perP.insert P.base ((perP.find? P.base).getD 0 + 1)
++      perQ := perQ.insert Q.base ((perQ.find? Q.base).getD 0 + 1)
++      top := top.push c
++      if top.size ≥ 300 then break
++    -- add a sample of later rounds so they can be judged too
++    let later := news.filter (fun c => c.round > 1)
++    top := top ++ (later.toList.take 30).toArray.filter (fun c => !top.any (fun d => d.c.stmt == c.c.stmt))
++    let mut out : Array Json := #[]
++    let mut kOK : Nat := 0
++    let mut autoN : Nat := 0
++    let mut autoHit : Nat := 0
++    let nm (i : Nat) : Name := allIx.rules[i]!.base
++    let srcs (i : Nat) : List Name := let r := allIx.rules[i]!; if r.round == 0 then [r.base] else r.uses
++    let mut rank : Nat := 0
++    for c in top do
++      let P := allIx.rules[c.p]!
++      let Q := allIx.rules[c.q]!
++      let k ← kernelOK c.c
++      if k then kOK := kOK + 1
++      let mut auto : Option String := none
++      if autoN < autoCap && decide ((← ms) - tE < 120000) then
++        autoN := autoN + 1
++        auto ← automation c.c.stmt
++        if auto.isSome then autoHit := autoHit + 1
++      rank := rank + 1
++      let (hyps, concl) ← stmtParts c.c.stmt
++      let pf ← pp c.c.proof
++      out := out.push (Json.mkObj [("rank", rank), ("P", jn (nm c.p)), ("Q", jn (nm c.q)), ("sources", jnl (srcs c.p ++ srcs c.q)),
++        ("P_kind", P.kind), ("premise_index", c.prem), ("via", c.via), ("round", c.round),
++        ("developments", jl (P.devs ++ Q.devs).eraseDups), ("statement", ← pp c.c.stmt), ("remaining_premises", jl hyps),
++        ("conclusion", concl), ("proof_term", (pf.take 1200).toString), ("kernel_checked", k),
++        ("automation_closes_it", match auto with | some a => Json.str a | none => Json.null),
++        ("features", Json.mkObj [("score", jf c.score), ("interface_specificity", jf c.spec), ("n_hyps", c.c.hyps),
++          ("data_premise", c.data), ("interface_constants", jnl c.anchors)])])
++    writeJson s!"{outdir}/candidates.json" (Json.arr out)
++    log s!"{tag}: emitted {out.size}; kernel ok {kOK}; automation closed {autoHit}/{autoN} ({(← ms) - tE} ms)"
++    -- all new composites, compact
++    let mut lines : Array Json := #[]
++    for c in all do
++      lines := lines.push (Json.arr #[jn (nm c.p), jn (nm c.q), c.prem, c.via, c.round, c.status, c.c.hyps, jf c.score])
++    writeJson s!"{outdir}/all_pairs.json" (Json.arr lines)
++  -- 5. classify and de-duplicate
++  let classify (ix : Index) (known : Index) (cs : Array Cand) : MetaM (Array Cand × Index × Json) := do
++    let tC ← ms
++    let sorted := cs.qsort (fun a b => a.score > b.score)
++    let mut out : Array Cand := #[]
++    let mut kn := known
++    let mut seen : Std.HashSet Expr := {}
++    let mut nDup : Nat := 0
++    let mut nTriv : Nat := 0
++    let mut nInst : Nat := 0
++    let mut nSpec : Nat := 0
++    let mut nComp : Nat := 0
++    let mut nNew : Nat := 0
++    let mut nUncl : Nat := 0
++    for c in sorted do
++      if (← ms) - tC > 150000 then
++        nUncl := nUncl + 1
++        continue
++      if seen.contains c.c.stmt then
++        nDup := nDup + 1
++        continue
++      seen := seen.insert c.c.stmt
++      let Q := ix.rules[c.q]!
++      let mut status := "new"
++      if ← assumptionTrivial c.c.stmt then
++        status := "trivial:assumption"; nTriv := nTriv + 1
++      else
++        match ← instanceOf kn c.c.stmt c.c.levels (fun i => c.data && kn.rules[i]!.base == Q.base) with
++        | some r =>
++          if r.toString.startsWith "_composite" then
++            status := "duplicate"; nComp := nComp + 1
++          else status := s!"instance:{r}"; nInst := nInst + 1
++        | none =>
++          if c.data then
++            if (← instanceOf kn c.c.stmt c.c.levels (fun i => kn.rules[i]!.base != Q.base)).isSome then
++              status := "specialisation"; nSpec := nSpec + 1
++      if status == "new" then
++        nNew := nNew + 1
++        let nm := Name.mkSimple s!"_composite{kn.rules.size}"
++        kn ← kn.add st { base := nm, kind := "thm", devs := [], levels := c.c.levels, type := c.c.stmt, proof := c.c.proof }
++      out := out.push { c with status }
++    let j := Json.mkObj [("in", cs.size), ("exact_dup", nDup), ("trivial_assumption", nTriv), ("instance_of_existing", nInst),
++      ("subsumed_by_composite", nComp), ("specialisation_of_Q", nSpec), ("kept_new", nNew), ("unclassified_time_cap", nUncl), ("ms", (← ms) - tC)]
++    log j.compress
++    return (out, kn, j)
++  let statsJson (growth rowsAll : Array Json) : IO Unit :=
++    writeJson s!"{outdir}/stats.json" (Json.mkObj [("declarations", (names.size : Json)), ("rules", (rules.size : Json)),
++      ("treeEntries", (ix.treeSize : Json)), ("rounds", Json.arr rowsAll), ("classify", Json.arr growth),
++      ("modules", (env.header.moduleNames.size : Json))])
++  -- 4. round 1, direct
++  let (cd, rowsD) ← matchRound ix 0 1 [("direct", .none, .none)] 40000 240000 #[]
++  let (kd, knownD, cj0) ← classify ix ix cd
++  statsJson #[cj0] #[rowsD]
++  emit ix kd "FIRST LIST (direct)" 80
++  -- transports
++  let (ct, rows1) ← matchRound ix 0 1
++    [("unfold", .unfold, .unfold), ("unfold", .unfold, .none), ("unfold", .none, .unfold), ("norm", .norm, .norm)]
++    15000 60000 cd
++  let c1 := cd ++ ct
+   -- iff bridges: P → bridge → Q for pairs not found otherwise
+   let tB ← ms
+   let mut bridged : Array Cand := #[]
+   let mut bridgeRules : Array Nat := #[]
+@@ -815,9 +948,9 @@
+   let mut pairB : Std.HashSet (Name × Name) := {}
+   let mut tried : Nat := 0
+   let mut bsteps : Nat := 0
+   for q in [0:ix.rules.size] do
+-    if tried > 25000 then break
++    if tried > 25000 || decide ((← ms) - tB > 60000) then break
+     unless ix.rules[q]!.kind == "thm" do continue
+     let Q := ix.rules[q]!
+     for pr in ix.prems[q]! do
+       if pr.head == .anonymous || pr.data then continue
+@@ -863,159 +996,32 @@
+                                     score := score spec c.hyps "iff" false P.kind }
+   let rowB := Json.mkObj [("round", 1), ("strategy", "iff-bridge"), ("bridge_rules", bridgeRules.size), ("bridge_steps", bsteps),
+     ("unify_tried", tried), ("composed", bridged.size), ("new_pairs", pairB.size), ("ms", (← ms) - tB)]
+   log rowB.compress
+-  -- 5. classify and de-duplicate
+-  let classify (ix : Index) (known : Index) (cs : Array Cand) : MetaM (Array Cand × Index × Json) := do
+-    let tC ← ms
+-    let sorted := cs.qsort (fun a b => a.score > b.score)
+-    let mut out : Array Cand := #[]
+-    let mut kn := known
+-    let mut seen : Std.HashSet Expr := {}
+-    let mut nDup : Nat := 0
+-    let mut nTriv : Nat := 0
+-    let mut nInst : Nat := 0
+-    let mut nSpec : Nat := 0
+-    let mut nComp : Nat := 0
+-    let mut nNew : Nat := 0
+-    for c in sorted do
+-      if seen.contains c.c.stmt then
+-        nDup := nDup + 1
+-        continue
+-      seen := seen.insert c.c.stmt
+-      let Q := ix.rules[c.q]!
+-      let mut status := "new"
+-      if ← assumptionTrivial c.c.stmt then
+-        status := "trivial:assumption"; nTriv := nTriv + 1
+-      else
+-        match ← instanceOf kn c.c.stmt c.c.levels (fun i => c.data && kn.rules[i]!.base == Q.base) with
+-        | some r =>
+-          if r.toString.startsWith "_composite" then
+-            status := "duplicate"; nComp := nComp + 1
+-          else status := s!"instance:{r}"; nInst := nInst + 1
+-        | none =>
+-          if c.data then
+-            if (← instanceOf kn c.c.stmt c.c.levels (fun i => kn.rules[i]!.base != Q.base)).isSome then
+-              status := "specialisation"; nSpec := nSpec + 1
+-      if status == "new" then
+-        nNew := nNew + 1
+-        let nm := Name.mkSimple s!"_composite{kn.rules.size}"
+-        kn ← kn.add st { base := nm, kind := "thm", devs := [], levels := c.c.levels, type := c.c.stmt, proof := c.c.proof }
+-      out := out.push { c with status }
+-    let j := Json.mkObj [("in", cs.size), ("exact_dup", nDup), ("trivial_assumption", nTriv), ("instance_of_existing", nInst),
+-      ("subsumed_by_composite", nComp), ("specialisation_of_Q", nSpec), ("kept_new", nNew), ("ms", (← ms) - tC)]
+-    log j.compress
+-    return (out, kn, j)
+-  let (k1, known1, cj1) ← classify ix ix (c1 ++ bridged)
++  let (kt, known1, cj1) ← classify ix knownD (ct ++ bridged)
++  let k1 := kd ++ kt
+   let mut all : Array Cand := k1
+   let mut allIx := ix
+   let mut known := known1
+-  let mut growth : Array Json := #[cj1]
+-  let mut rowsAll : Array Json := #[rows1, rowB]
++  let mut growth : Array Json := #[cj0, cj1]
++  let mut rowsAll : Array Json := #[rowsD, rows1, rowB]
+   let mut frontier : Array Cand := k1
+-  -- 6. iteration
+-  for rnd in [2:rounds+1] do
+-    let lo := allIx.rules.size
+-    let fresh := (frontier.filter (fun c => c.status == "new" && c.c.hyps ≤ 6)).qsort (fun a b => a.score > b.score)
+-    let beam := fresh.toList.take 1500
+-    let tI ← ms
+-    for c in beam do
+-      let P := allIx.rules[c.p]!
+-      let Q := allIx.rules[c.q]!
+-      let src := (if P.round == 0 then [P.base] else P.uses) ++ (if Q.round == 0 then [Q.base] else Q.uses)
+-      let newName := Name.mkSimple ("c" ++ toString allIx.rules.size)
+-      let newRule : Rule := {
+-        base := newName
+-        kind := "thm"
+-        devs := (P.devs ++ Q.devs).eraseDups
+-        levels := c.c.levels
+-        type := c.c.stmt
+-        proof := c.c.proof
+-        uses := src.eraseDups
+-        round := rnd - 1 }
+-      allIx ← allIx.add st newRule
+-    log s!"round {rnd}: {fresh.size} fresh composites, {beam.length} indexed ({(← ms) - tI} ms)"
+-    if beam.isEmpty then break
+-    let (cr, rows) ← matchRound allIx lo rnd [("direct", .none, .none)] 8000
+-    let (kr, knr, cj) ← classify allIx known cr
+-    known := knr
+-    all := all ++ kr
+-    frontier := kr
+-    growth := growth.push cj
+-    rowsAll := rowsAll.push rows
+-  writeJson s!"{outdir}/stats.json" (Json.mkObj [("declarations", (names.size : Json)), ("rules", (rules.size : Json)),
+-    ("treeEntries", (ix.treeSize : Json)), ("rounds", Json.arr rowsAll), ("classify", Json.arr growth),
+-    ("modules", (env.header.moduleNames.size : Json))])
+-  -- 7. emit candidates (kernel check + automation on the top ones)
+-  let tE ← ms
+-  let news := (all.filter (·.status == "new")).qsort (fun a b => a.score > b.score)
+-  let mut perP : NameMap Nat := {}
+-  let mut perQ : NameMap Nat := {}
+-  let mut top : Array Cand := #[]
+-  for c in news do
+-    let P := allIx.rules[c.p]!
+-    let Q := allIx.rules[c.q]!
+-    if (perP.find? P.base).getD 0 ≥ 2 || (perQ.find? Q.base).getD 0 ≥ 2 then continue
+-    perP := perP.insert P.base ((perP.find? P.base).getD 0 + 1)
+-    perQ := perQ.insert Q.base ((perQ.find? Q.base).getD 0 + 1)
+-    top := top.push c
+-    if top.size ≥ 250 then break
+-  -- add a sample of later rounds so they can be judged too
+-  let later := news.filter (fun c => c.round > 1)
+-  top := top ++ (later.toList.take 30).toArray.filter (fun c => !top.any (fun d => d.c.stmt == c.c.stmt))
+-  let mut out : Array Json := #[]
+-  let mut kOK : Nat := 0
+-  let mut autoN : Nat := 0
+-  let mut autoHit : Nat := 0
+-  let nm (i : Nat) : Name := allIx.rules[i]!.base
+-  let srcs (i : Nat) : List Name := let r := allIx.rules[i]!; if r.round == 0 then [r.base] else r.uses
+-  let mut rank : Nat := 0
+-  for c in top do
+-    let P := allIx.rules[c.p]!
+-    let Q := allIx.rules[c.q]!
+-    let k ← kernelOK c.c
+-    if k then kOK := kOK + 1
+-    let mut auto : Option String := none
+-    if autoN < 150 then
+-      autoN := autoN + 1
+-      auto ← automation c.c.stmt
+-      if auto.isSome then autoHit := autoHit + 1
+-    rank := rank + 1
+-    let (hyps, concl) ← stmtParts c.c.stmt
+-    let pf ← pp c.c.proof
+-    out := out.push (Json.mkObj [("rank", rank), ("P", jn (nm c.p)), ("Q", jn (nm c.q)), ("sources", jnl (srcs c.p ++ srcs c.q)),
+-      ("P_kind", P.kind), ("premise_index", c.prem), ("via", c.via), ("round", c.round),
+-      ("developments", jl (P.devs ++ Q.devs).eraseDups), ("statement", ← pp c.c.stmt), ("remaining_premises", jl hyps),
+-      ("conclusion", concl), ("proof_term", (pf.take 600).toString), ("kernel_checked", k),
+-      ("automation_closes_it", match auto with | some a => Json.str a | none => Json.null),
+-      ("features", Json.mkObj [("score", jf c.score), ("interface_specificity", jf c.spec), ("n_hyps", c.c.hyps),
+-        ("data_premise", c.data), ("interface_constants", jnl c.anchors)])])
+-  writeJson s!"{outdir}/candidates.json" (Json.arr out)
+-  log s!"emitted {out.size}; kernel ok {kOK}; automation closed {autoHit}/{autoN} ({(← ms) - tE} ms)"
+-  -- all new composites, compact
+-  let mut lines : Array Json := #[]
+-  for c in all do
+-    lines := lines.push (Json.arr #[jn (nm c.p), jn (nm c.q), c.prem, c.via, c.round, c.status, c.c.hyps, jf c.score])
+-  writeJson s!"{outdir}/all_pairs.json" (Json.arr lines)
+-  -- 8. static dump of rules (for the Python static index)
+-  let mut dump : Array Json := #[]
+-  for h : i in [0:ix.rules.size] do
+-    let r := ix.rules[i]
+-    let concl := r.type.getForallBody
+-    dump := dump.push (Json.mkObj [("name", jn r.base), ("kind", r.kind), ("dev", r.devs.head!),
+-      ("chead", jn (bodyHead r.type)), ("cconsts", jnl concl.getUsedConstants.toList),
+-      ("prems", Json.arr (ix.prems[i]!.map fun p => Json.mkObj [("i", p.idx), ("head", jn p.head),
+-        ("anchors", jnl p.anchors), ("data", p.data), ("forall", p.isForall)]))])
+-  writeJson s!"{outdir}/rules.json" (Json.mkObj [("rules", Json.arr dump),
+-    ("owned", jnl (names.toList)), ("df", Json.mkObj (df.toList.map fun (n, k) => (n.toString, (k : Json))))])
++  statsJson growth rowsAll
++  emit ix all "SECOND LIST (transports)" 100
+   -- 9. ground truth from existing proofs
+   let tG ← ms
+   let ruleNames : NameSet := rules.foldl (fun s r => s.insert r.base) {}
+   let mut edges : Array Edge := #[]
+   let mut cocite : Array (Name × Name × Name) := #[]
+-  for t in names do
++  let mut gtWalked : Nat := 0
++  let order := names.qsort (fun a b => hash a < hash b)
++  for t in order do
+     let some ci := env.find? t | continue
+     let some v := ci.value? (allowOpaque := true) | continue
++    let used := v.getUsedConstants.filter (ruleNames.contains ·)
++    unless used.any (fun a => used.any (fun b => devOf env a != devOf env b)) || t.isStr && used.size == 0 do continue
++    if (← ms) - tG > 90000 then break
++    gtWalked := gtWalked + 1
+     let ws ← IO.mkRef ({} : WalkSt)
+     let cache ← IO.mkRef ({} : Std.HashMap Expr Org)
+     let _ ← walk (ruleNames.contains ·) t ws cache v [] 400
+     let s ← ws.get
+@@ -1029,9 +1035,9 @@
+     for p in cs do
+       if devOf env p == td then continue
+       for q in cs do
+         if devOf env p != devOf env q then cocite := cocite.push (t, p, q)
+-  log s!"ground truth: {edges.size} cross-development feeding edges, {cocite.size} co-citation triples ({(← ms) - tG} ms)"
++  log s!"ground truth: {edges.size} cross-development feeding edges, {cocite.size} co-citation triples, {gtWalked} theorems walked ({(← ms) - tG} ms)"
+   writeJson s!"{outdir}/gt_all.json" (Json.mkObj [
+     ("edges", Json.arr (edges.map fun e => Json.arr #[jn e.t, jn e.p, jn e.q, e.arg, e.rewrite])),
+     ("cocite", Json.arr (cocite.map fun (t, p, q) => Json.arr #[jn t, jn p, jn q]))])
+   -- 10. recall on a sample
+@@ -1102,9 +1108,9 @@
+           if names.contains cand.base then continue
+           if cand.base == q then continue
+           if e.unfolded && trP != .unfold then continue
+           if e.norm && trP != .norm then continue
+-          if scored.size ≥ 400 then break
++          if scored.size ≥ 150 then break
+           let trC : Tr := if e.unfolded then .unfold else if e.norm then .norm else .none
+           if let some c ← compose cand ix.rules[qi]! pr.idx trP trC then
+             names := names.insert cand.base
+             -- supplier ranking features: shared corpus constants between its conclusion and the premise, fewer hypotheses
+@@ -1124,8 +1130,9 @@
+             ("eligible_premises", eligible), ("ho_premises", hoPrem), ("one_uses_other", usedRel)]
+   let mut recNested : Array Json := #[]
+   let nestedOk := nestedU.filter fun (_, p, q, _, _) => (primary p).isSome && (primary q).isSome
+   for (t, p, q, arg, rw) in nestedOk.toList.take gtN do
++    if (← ms) - tR > 150000 then break
+     let base ← evalPair p q true
+     -- reason features for the premise actually fed
+     let mut why : List (String × Json) := []
+     if let (some qi, some a) := (primary q, arg) then
+@@ -1139,29 +1146,31 @@
+       let fed' := match fed with
+         | some (isP, ho, hd, s) => Json.mkObj [("prop", isP), ("higher_order", ho), ("head", hd), ("type", (s.take 200).toString)]
+         | none => Json.null
+       why := [("fed_arg_eligible", elig.isSome), ("fed", fed')]
++    log s!"gt nested {recNested.size} {p} -> {q}"
+     recNested := recNested.push (Json.mkObj ([("t", jn t), ("p", jn p), ("q", jn q), ("arg", match arg with | some a => (a : Json) | none => Json.null), ("rewrite", rw),
+       ("pdev", Json.str ((devOf env p).getD "")), ("qdev", Json.str ((devOf env q).getD "")), ("tdev", Json.str ((devOf env t).getD ""))] ++ base ++ why))
+   writeJson s!"{outdir}/recall_nested.json" (Json.arr recNested)
+   log s!"recall nested done: {recNested.size} ({(← ms) - tR} ms)"
+   let tR2 ← ms
+   let mut recCo : Array Json := #[]
+   let coOk := cociteU.filter fun (_, p, q, _, _) => (primary p).isSome && (primary q).isSome
+   for (t, p, q, _, _) in coOk.toList.take gtN do
++    if (← ms) - tR2 > 90000 then break
+     let base ← evalPair p q true
+     recCo := recCo.push (Json.mkObj ([("t", jn t), ("p", jn p), ("q", jn q)] ++ base))
+   writeJson s!"{outdir}/recall_cocite.json" (Json.arr recCo)
+   log s!"recall co-cite done: {recCo.size} ({(← ms) - tR2} ms)"
+   -- 11. random-pair baseline
+   let tX ← ms
+   let thms := (Array.range ix.rules.size).filter fun i => ix.rules[i]!.kind == "thm"
+-  let mut rnd : Array Json := #[]
++  let mut rndHits : Array Json := #[]
+   let mut seed : Nat := 12345
+   let mut n : Nat := 0
+   let mut hits : Nat := 0
+   let mut hitsIdx : Nat := 0
+-  while decide (n < 600) && decide (thms.size > 1) do
++  while decide (n < 600) && decide (thms.size > 1) && decide ((← ms) - tX < 90000) do
+     seed := (seed * 1103515245 + 12345) % 2147483648
+     let p := thms[(seed / 65536) % thms.size]!
+     seed := (seed * 1103515245 + 12345) % 2147483648
+     let q := thms[(seed / 65536) % thms.size]!
+@@ -1170,12 +1179,50 @@
+     let base ← evalPair ix.rules[p]!.base ix.rules[q]!.base false
+     let j := Json.mkObj base
+     if (j.getObjValD "composable") != Json.null then
+       hits := hits + 1
+-      rnd := rnd.push (Json.mkObj ([("p", jn ix.rules[p]!.base), ("q", jn ix.rules[q]!.base)] ++ base))
++      rndHits := rndHits.push (Json.mkObj ([("p", jn ix.rules[p]!.base), ("q", jn ix.rules[q]!.base)] ++ base))
+     if (j.getObjValD "retrieved") != Json.null then hitsIdx := hitsIdx + 1
+-  writeJson s!"{outdir}/random.json" (Json.mkObj [("tried", n), ("composable", hits), ("retrieved", hitsIdx), ("hits", Json.arr rnd)])
++  writeJson s!"{outdir}/random.json" (Json.mkObj [("tried", n), ("composable", hits), ("retrieved", hitsIdx), ("hits", Json.arr rndHits)])
+   log s!"random baseline: {hits}/{n} composable, {hitsIdx} retrieved ({(← ms) - tX} ms)"
++
++  -- 6. iteration
++  for rnd in [2:rounds+1] do
++    log s!"round {rnd} start"
++    let lo := allIx.rules.size
++    let fresh := (frontier.filter (fun c => c.status == "new" && c.c.hyps ≤ 6)).qsort (fun a b => a.score > b.score)
++    let beam := fresh.toList.take 1500
++    let tI ← ms
++    for c in beam do
++      let P := allIx.rules[c.p]!
++      let Q := allIx.rules[c.q]!
++      let src := (if P.round == 0 then [P.base] else P.uses) ++ (if Q.round == 0 then [Q.base] else Q.uses)
++      let newName := Name.mkSimple ("c" ++ toString allIx.rules.size)
++      let newRule : Rule := {
++        base := newName
++        kind := "thm"
++        devs := (P.devs ++ Q.devs).eraseDups
++        levels := c.c.levels
++        type := c.c.stmt
++        proof := c.c.proof
++        uses := src.eraseDups
++        round := rnd - 1 }
++      allIx ← allIx.add st newRule
++    log s!"round {rnd}: {fresh.size} fresh composites, {beam.length} indexed ({(← ms) - tI} ms)"
++    if beam.isEmpty then break
++    let (cr, rows) ← matchRound allIx lo rnd [("direct", .none, .none)] 8000 90000 #[]
++    let (kr, knr, cj) ← classify allIx known cr
++    known := knr
++    all := all ++ kr
++    frontier := kr
++    growth := growth.push cj
++    rowsAll := rowsAll.push rows
++  statsJson growth rowsAll
++  emit allIx all "FINAL LIST (iterated)" 150
++  let mut lines : Array Json := #[]
++  for c in all do
++    lines := lines.push (Json.arr #[jn allIx.rules[c.p]!.base, jn allIx.rules[c.q]!.base, c.prem, c.via, c.round, c.status, c.c.hyps, jf c.score])
++  writeJson s!"{outdir}/all_pairs.json" (Json.arr lines)
+   log s!"TOTAL {(← ms) - t0} ms"
+ 
+ end Eng
+ 
+~~~~~~~~
+
+### `w/B/scoped.lean` · L24139–24885
+
+*Verbatim; superseded, partial or generated.* SHA-256 `6ed2002d3f4889039d964e941c682ad4ed1f52cbb0b00fa755a6e3b3073dead0`.
+
+~~~~~~~~lean
+namespace Eng
+
+def scopeDevs : List String := ["Inquiry", "Organization", "State"]
+
+def exampleName (env : Environment) (n : Name) : Bool :=
+  let cs := ((modOf env n).map (·.components)).getD [] ++ n.components.dropLast
+  cs.any fun c =>
+    let s := c.toString
+    (s.splitOn "Example").length > 1 || (s.splitOn "Counterexample").length > 1 || (s.splitOn "Witness").length > 1
+
+structure Rec where
+  p : Nat
+  q : Nat
+  prem : Nat
+  via : String
+  score : Float
+  hyps : Nat
+  data : Bool
+  head : Name
+  flags : List String
+  constr : List Name
+  trP : Tr := .none
+  trC : Tr := .none
+  bridge : Option Nat := none
+  deriving Inhabited
+
+def recLine (ix : Array Rule) (r : Rec) : String :=
+  let P := ix[r.p]!
+  let Q := ix[r.q]!
+  "\t".intercalate [toString r.p, P.base.toString, P.kind, P.devs.head!, toString r.q, Q.base.toString, Q.devs.head!,
+    toString r.prem, r.via, toString r.score, toString r.hyps, if r.data then "1" else "0", r.head.toString,
+    ",".intercalate r.flags, ",".intercalate (r.constr.map (·.toString))]
+
+def runScoped : TermElabM Unit := do
+  let outdir ← env! "ENG_OUT" "/home/claude/w/B/data"
+  let rounds := (← env! "ENG_ROUNDS" "3").toNat!
+  let gtN := (← env! "ENG_GT" "600").toNat!
+  IO.FS.createDirAll outdir
+  let env ← getEnv
+  let t0 ← ms
+  let mut names : Array Name := #[]
+  for (n, _) in env.constants.map₁.toList do
+    if owned env n then
+      if ← isWritten n then names := names.push n
+  names := names.qsort (fun a b => a.toString < b.toString)
+  log s!"written declarations: {names.size} ({(← ms) - t0} ms)"
+  let t1 ← ms
+  let mut rules : Array Rule := #[]
+  for n in names do
+    rules := rules ++ (← bounded 4000 (rulesOfConst n) #[])
+  log s!"rules (with components): {rules.size} ({(← ms) - t1} ms)"
+  let t2 ← ms
+  let mut df : NameMap Nat := {}
+  let mut nbase : Nat := 0
+  for r in rules do
+    if r.kind == "thm" || r.kind == "def" || r.kind == "field" then
+      nbase := nbase + 1
+      for c in r.type.getUsedConstants do
+        df := df.insert c ((df.find? c).getD 0 + 1)
+  let st : Stats := { df, n := nbase }
+  let mut ix : Index := {}
+  for r in rules do
+    ix ← ix.add st r
+  log s!"index: {ix.treeSize} conclusion entries, {ix.prems.foldl (fun a p => a + p.size) 0} eligible premises ({(← ms) - t2} ms)"
+  let memo ← IO.mkRef ({} : NameMap NameSet)
+  let t3 ← ms
+  for r in ix.rules do
+    let _ ← closure memo r.base
+  log s!"use closure ({(← ms) - t3} ms)"
+  let dev (i : Nat) : List String := ix.rules[i]!.devs
+  -- retrieval for premise `pr` of rule `q`: (entry, premise transport, label)
+  let retrieve (ix : Index) (q : Nat) (pr : Prem) (tr : Tr) : MetaM (Array Entry) :=
+    bounded 6000 (withNewMCtxDepth do
+      let Q := ix.rules[q]!
+      let us ← Q.levels.mapM fun _ => mkFreshLevelMVar
+      let (ys, _, _) ← forallMetaTelescope (Q.type.instantiateLevelParams Q.levels us)
+      let T ← instantiateMVars (← inferType ys[pr.idx]!)
+      let T' ← tr.run T
+      if tr != .none && T' == T && tr == .unfold then
+        -- premise unchanged: only conclusion variants can be new
+        pure ()
+      forallTelescope T' fun _ B => do
+        match B.getAppFn with
+        | .const .. =>
+          unless ← discriminating st (← anchorsOf B) do return #[]
+          ix.tree.getUnify B
+        | _ => return #[]) #[]
+  let allowedPair (ix : Index) (p q : Nat) : MetaM Bool := do
+    let P := ix.rules[p]!
+    let Q := ix.rules[q]!
+    if P.round == 0 && Q.round == 0 then
+      if P.base == Q.base then return false
+      if (← closure memo P.base).contains Q.base then return false
+      if (← closure memo Q.base).contains P.base then return false
+    else
+      -- composite involved: no source of one may be a source of, or used by, the other
+      let ps := if P.round == 0 then [P.base] else P.uses
+      let qs := if Q.round == 0 then [Q.base] else Q.uses
+      for a in ps do
+        for b in qs do
+          if a == b then return false
+          if (← closure memo a).contains b || (← closure memo b).contains a then return false
+    return true
+  -- per-rule mechanical features
+  let inScope : Array Bool := ix.rules.map fun r => r.devs.any (scopeDevs.contains ·)
+  let exN : Array Bool := ix.rules.map fun r => exampleName env r.base
+  let pClosed : Array Bool := ix.rules.map fun r => !r.type.getForallBody.hasLooseBVars
+  let pChoose : Array Bool := ix.rules.map fun r => (r.proof.find? (·.isConstOf ``Classical.choose_spec)).isSome
+  log s!"in scope rules: {(inScope.filter id).size}; example-namespace rules {(exN.filter id).size}; closed conclusions {(pClosed.filter id).size}; choose-derived {(pChoose.filter id).size}"
+  let premClosed (q i : Nat) : Bool := Id.run do
+    let mut t := ix.rules[q]!.type
+    for _ in [0:i] do
+      match t with
+      | .forallE _ _ b _ => t := b
+      | _ => return false
+    match t with
+    | .forallE _ d _ _ => return !d.hasLooseBVars && !d.hasFVar
+    | _ => return false
+  let flagsOf (p q i : Nat) : List String := Id.run do
+    let mut f := []
+    if exN[p]! || exN[q]! then f := "example" :: f
+    if pClosed[p]! then f := "closedP" :: f
+    if premClosed q i then f := "closedPrem" :: f
+    if pChoose[p]! then f := "choose" :: f
+    if ((dev p).any fun d => (dev q).contains d) then f := "samedev" :: f
+    return f
+  let mut recs : Array Rec := #[]
+  let mut seen : Std.HashSet (Name × Name × Nat) := {}
+  let mkRec (p q : Nat) (pr : Prem) (via : String) (c : Composite) (trP trC : Tr) (anch : List Name) : Rec :=
+    let fl := flagsOf p q pr.idx
+    let sc := score (specOf st env anch) c.hyps via pr.data ix.rules[p]!.kind * (if fl.contains "samedev" then 0.7 else 1.0)
+      * (if c.constr.isEmpty then 1.0 else 1.2)
+    { p, q, prem := pr.idx, via, score := sc, hyps := c.hyps, data := pr.data, head := pr.head, flags := fl, constr := c.constr, trP, trC }
+  let dumpRecs (recs : Array Rec) : IO Unit := do
+    IO.FS.writeFile s!"{outdir}/pairs.tsv" ("\n".intercalate (recs.toList.map (recLine ix.rules)))
+  let order := (Array.range ix.rules.size).qsort (fun a b =>
+    let sa := inScope[a]!; let sb := inScope[b]!
+    (sa && !sb) || (sa == sb && hash ix.rules[a]!.base < hash ix.rules[b]!.base))
+  -- A. direct and norm matching, scoped, no consumer cap
+  for (label, trP, trC, budget) in [("direct", Tr.none, Tr.none, 360000), ("norm", Tr.norm, Tr.norm, 30000)] do
+    let tS ← ms
+    let mut retrieved : Nat := 0
+    let mut tried : Nat := 0
+    let mut visited : Nat := 0
+    let n0 := recs.size
+    for q in order do
+      if (← ms) - tS > budget then break
+      visited := visited + 1
+      let Q := ix.rules[q]!
+      unless Q.kind == "thm" || Q.kind == "def" do continue
+      for pr in ix.prems[q]! do
+        if pr.head == .anonymous then continue
+        for e in (← retrieve ix q pr trP) do
+          let p := e.rule
+          unless inScope[q]! || inScope[p]! do continue
+          if e.unfolded && trC != .unfold then continue
+          if e.norm && trC != .norm then continue
+          let P := ix.rules[p]!
+          let key := (P.base, Q.base, pr.idx)
+          if seen.contains key then continue
+          retrieved := retrieved + 1
+          unless ← allowedPair ix p q do continue
+          tried := tried + 1
+          let trC' : Tr := if e.norm then .norm else .none
+          let some c ← compose P Q pr.idx trP trC' | continue
+          seen := seen.insert key
+          recs := recs.push (mkRec p q pr label c trP trC' pr.anchors)
+    log s!"scoped {label}: retrieved {retrieved}, unify tried {tried}, composed {recs.size - n0}, consumers visited {visited}/{ix.rules.size} ({(← ms) - tS} ms)"
+    dumpRecs recs
+  -- B. iff bridges, consumers in scope
+  let tB ← ms
+  let mut have1 : Std.HashSet (Name × Name) := {}
+  for r in recs do have1 := have1.insert (ix.rules[r.p]!.base, ix.rules[r.q]!.base)
+  let n0 := recs.size
+  for q in order do
+    if (← ms) - tB > 40000 then break
+    unless ix.rules[q]!.kind == "thm" && inScope[q]! do continue
+    let Q := ix.rules[q]!
+    for pr in ix.prems[q]! do
+      if pr.head == .anonymous || pr.data then continue
+      let mut nb : Nat := 0
+      for e in (← retrieve ix q pr .none) do
+        if e.unfolded || e.norm then continue
+        let b := e.rule
+        let Br := ix.rules[b]!
+        unless Br.kind == "iffmp" || Br.kind == "iffmpr" do continue
+        if nb ≥ 4 then break
+        unless ← allowedPair ix b q do continue
+        let some q' ← compose Br Q pr.idx .none .none (some (Br.type.getForallArity - 1)) | continue
+        nb := nb + 1
+        let some j := q'.marked | continue
+        let Q' : Rule := { base := Q.base, kind := "thm", devs := Q.devs, levels := q'.levels, type := q'.stmt,
+                           proof := q'.proof, uses := [Br.base, Q.base] }
+        let some pr' := (← premisesOf st Q'.type).find? (·.idx == j) | continue
+        if pr'.head == .anonymous then continue
+        let es' ← bounded 2000 (withNewMCtxDepth do
+          let us ← Q'.levels.mapM fun _ => mkFreshLevelMVar
+          let (ys, _, _) ← forallMetaTelescope (Q'.type.instantiateLevelParams Q'.levels us)
+          forallTelescope (← instantiateMVars (← inferType ys[j]!)) fun _ B => do
+            unless ← discriminating st (← anchorsOf B) do return #[]
+            ix.tree.getUnify B) #[]
+        for e' in es' do
+          if e'.unfolded || e'.norm then continue
+          let p := e'.rule
+          let P := ix.rules[p]!
+          if P.base == Br.base || have1.contains (P.base, Q.base) then continue
+          unless ← allowedPair ix p q do continue
+          let some c ← compose P Q' j .none .none | continue
+          have1 := have1.insert (P.base, Q.base)
+          let r := mkRec p q pr "iff" c .none .none pr'.anchors
+          recs := recs.push { r with bridge := some b, constr := c.constr }
+  log s!"scoped iff-bridge: composed {recs.size - n0} ({(← ms) - tB} ms)"
+  dumpRecs recs
+  -- C. constructions: fill a structure-valued data premise with a corpus def, then discharge a premise about it
+  let tK ← ms
+  let mut ctor : Std.HashMap Name (Array Nat) := {}
+  for h : i in [0:ix.rules.size] do
+    if ix.rules[i].kind == "def" then
+      let hd := bodyHead ix.rules[i].type
+      ctor := ctor.insert hd ((ctor.getD hd #[]).push i)
+  let n1 := recs.size
+  let mut combos : Nat := 0
+  let mut filled : Nat := 0
+  for q in order do
+    if (← ms) - tK > 60000 then break
+    let Q := ix.rules[q]!
+    unless Q.kind == "thm" do continue
+    for pr in ix.prems[q]! do
+      unless pr.data do continue
+      let cs := ctor.getD pr.head #[]
+      for d in cs.toList.take 25 do
+        unless inScope[q]! || inScope[d]! do continue
+        unless ← allowedPair ix d q do continue
+        combos := combos + 1
+        let some q' ← compose ix.rules[d]! Q pr.idx .none .none | continue
+        filled := filled + 1
+        let D := ix.rules[d]!
+        let Q' : Rule := { base := Q.base, kind := "thm", devs := Q.devs, levels := q'.levels, type := q'.stmt,
+                           proof := q'.proof, uses := [D.base, Q.base] }
+        for pr' in ← premisesOf st Q'.type do
+          if pr'.data || pr'.head == .anonymous then continue
+          -- premise must actually mention the construction
+          let T ← forallTelescope Q'.type fun ys _ => do
+            match ys[pr'.idx]? with
+            | some y => inferType y
+            | none => pure (.sort .zero)
+          unless (T.find? (·.isConstOf D.base)).isSome do continue
+          let es ← bounded 2000 (withNewMCtxDepth do
+            let us ← Q'.levels.mapM fun _ => mkFreshLevelMVar
+            let (ys, _, _) ← forallMetaTelescope (Q'.type.instantiateLevelParams Q'.levels us)
+            let T ← reduceCtorProj (← instantiateMVars (← inferType ys[pr'.idx]!))
+            forallTelescope T fun _ B => do
+              match B.getAppFn with
+              | .const .. => ix.tree.getUnify B
+              | _ => return #[]) #[]
+          let mut k : Nat := 0
+          for e in es do
+            if e.unfolded || e.norm then continue
+            let p := e.rule
+            let P := ix.rules[p]!
+            if k ≥ 8 then break
+            unless ← allowedPair ix p q do continue
+            if P.base == D.base then continue
+            k := k + 1
+            let some c ← compose P Q' pr'.idx .proj .none | continue
+            let key := (P.base, Q.base, pr.idx * 1000 + pr'.idx + 1000)
+            if seen.contains key then continue
+            seen := seen.insert key
+            let r := mkRec p q { pr' with idx := pr.idx } "construction" c .none .none pr'.anchors
+            recs := recs.push { r with constr := [D.base], flags := r.flags.filter (· != "closedPrem") }
+  log s!"scoped constructions: {combos} (def, consumer) combos, {filled} type-fill ok, {recs.size - n1} with a further premise discharged ({(← ms) - tK} ms)"
+  dumpRecs recs
+  -- D. select the ranked list
+  let tD ← ms
+  let excl := ["example", "closedP", "closedPrem", "choose"]
+  let mut nEx : Std.HashMap String Nat := {}
+  for r in recs do
+    for f in r.flags do nEx := nEx.insert f (nEx.getD f 0 + 1)
+  let pool := (recs.filter fun r => !r.data && !r.flags.any (excl.contains ·)).qsort (fun a b => a.score > b.score)
+  log s!"records {recs.size}; flags {nEx.toList}; data-premise records {(recs.filter (·.data)).size}; eligible after filters {pool.size}"
+  let mut perP : NameMap Nat := {}
+  let mut perQ : NameMap Nat := {}
+  let mut perH : NameMap Nat := {}
+  let mut kn := ix
+  let mut out : Array Json := #[]
+  let mut frontierS : Array Cand := #[]
+  let mut known : Index := ix
+  let mut drop : Std.HashMap String Nat := {}
+  let note (m : Std.HashMap String Nat) (k : String) := m.insert k (m.getD k 0 + 1)
+  let mut examined : Nat := 0
+  for r in pool do
+    if out.size ≥ 200 || (← ms) - tD > 170000 then break
+    let P := ix.rules[r.p]!
+    let Q := ix.rules[r.q]!
+    if (perP.find? P.base).getD 0 ≥ 3 || (perQ.find? Q.base).getD 0 ≥ 3 || (perH.find? r.head).getD 0 ≥ 8 then continue
+    examined := examined + 1
+    -- recompose
+    let c? ← match r.via, r.bridge with
+      | "iff", some b => do
+        let some q' ← compose ix.rules[b]! Q r.prem .none .none (some (ix.rules[b]!.type.getForallArity - 1)) | pure none
+        let some j := q'.marked | pure none
+        compose P { base := Q.base, kind := "thm", devs := Q.devs, levels := q'.levels, type := q'.stmt, proof := q'.proof } j .none .none
+      | "construction", _ => do
+        let some d := r.constr.head? | pure none
+        let some di := ix.rules.findIdx? (fun x => x.base == d && x.kind == "def") | pure none
+        let some q' ← compose ix.rules[di]! Q r.prem .none .none | pure none
+        let Q' : Rule := { base := Q.base, kind := "thm", devs := Q.devs, levels := q'.levels, type := q'.stmt, proof := q'.proof }
+        let mut res : Option Composite := none
+        for pr' in ← premisesOf st Q'.type do
+          if pr'.data || pr'.head == .anonymous then continue
+          if res.isSome then break
+          res ← compose P Q' pr'.idx .proj .none
+        pure res
+      | _, _ => compose P Q r.prem r.trP r.trC
+    if c?.isNone then
+      drop := note drop "recompose-failed"
+      continue
+    let c := c?.get!
+    if ← assumptionTrivial c.stmt then
+      drop := note drop "trivial"
+      continue
+    if let some nm ← instanceOf kn c.stmt c.levels (fun _ => false) then
+      drop := note drop (if nm.toString.startsWith "_composite" then "duplicate" else "instance-of-existing")
+      continue
+    unless ← kernelOK c do
+      drop := note drop "kernel-rejected"
+      continue
+    perP := perP.insert P.base ((perP.find? P.base).getD 0 + 1)
+    perQ := perQ.insert Q.base ((perQ.find? Q.base).getD 0 + 1)
+    perH := perH.insert r.head ((perH.find? r.head).getD 0 + 1)
+    kn ← kn.add st { base := Name.mkSimple s!"_composite{kn.rules.size}", kind := "thm", devs := [], levels := c.levels, type := c.stmt, proof := c.proof }
+    let auto ← if out.size < 100 then automation c.stmt else pure none
+    let (hyps, concl) ← stmtParts c.stmt
+    let pf ← pp c.proof
+    out := out.push (Json.mkObj [("rank", (out.size + 1 : Nat)), ("P", jn P.base), ("Q", jn Q.base), ("P_dev", P.devs.head!),
+      ("Q_dev", Q.devs.head!), ("P_kind", P.kind), ("premise_index", (r.prem : Json)), ("premise_head", jn r.head), ("via", r.via),
+      ("constructions", jnl r.constr), ("cross_dev", Json.bool (!r.flags.contains "samedev")),
+      ("statement", ← pp c.stmt), ("leftover_premises", jl hyps), ("conclusion", concl), ("proof_term", (pf.take 1200).toString),
+      ("kernel_checked", Json.bool true), ("automation_closes_it", match auto with | some a => Json.str a | none => Json.null),
+      ("features", Json.mkObj [("score", jf r.score), ("n_hyps", (c.hyps : Json))])])
+    frontierS := frontierS.push { p := r.p, q := r.q, prem := r.prem, via := r.via, c, score := r.score, data := false, spec := 0, anchors := [] }
+    if out.size % 25 == 0 then writeJson "/home/claude/w/B/scoped.json" (Json.arr out)
+  writeJson "/home/claude/w/B/scoped.json" (Json.arr out)
+  log s!"SCOPED LIST READY: {out.size} emitted, {examined} examined, dropped {drop.toList} ({(← ms) - tD} ms)"
+  -- E. pretty premises for the query tool
+  let tP ← ms
+  let mut usedR : Std.HashSet Nat := {}
+  let mut orderU : Array Nat := #[]
+  for r in recs do
+    for i in [r.p, r.q] do
+      unless usedR.contains i do
+        usedR := usedR.insert i
+        orderU := orderU.push i
+  orderU := orderU.qsort (fun a b => (inScope[a]! && !inScope[b]!) || (inScope[a]! == inScope[b]! && a < b))
+  let h ← IO.FS.Handle.mk s!"{outdir}/pp.jsonl" .write
+  let mut nP : Nat := 0
+  for i in orderU do
+    if (← ms) - tP > 110000 then break
+    let R := ix.rules[i]!
+    let j ← bounded 1500 (forallTelescope R.type fun ys C => do
+      let mut ps : Array Json := #[]
+      for hh : k in [0:ys.size] do
+        let d ← ys[k].fvarId!.getDecl
+        if d.binderInfo.isInstImplicit then continue
+        if ← isProp d.type then
+          ps := ps.push (Json.arr #[(k : Json), Json.str s!"{d.userName} : {((← pp d.type).take 300)}"])
+        else if d.binderInfo.isExplicit && ix.prems[i]!.any (·.idx == k) then
+          ps := ps.push (Json.arr #[(k : Json), Json.str s!"[data] {d.userName} : {((← pp d.type).take 200)}"])
+      return some (Json.mkObj [("i", (i : Json)), ("name", jn R.base), ("kind", R.kind), ("dev", R.devs.head!),
+        ("prems", Json.arr ps), ("concl", ((← pp C).take 300).toString)])) none
+    if let some j := j then
+      h.putStrLn j.compress
+      nP := nP + 1
+  h.flush
+  log s!"PP READY: {nP}/{orderU.size} rules ({(← ms) - tP} ms)"
+  -- F. recall
+  -- 9. ground truth from existing proofs
+  let tG ← ms
+  let ruleNames : NameSet := rules.foldl (fun s r => s.insert r.base) {}
+  let mut edges : Array Edge := #[]
+  let mut cocite : Array (Name × Name × Name) := #[]
+  let mut gtWalked : Nat := 0
+  let order := names.qsort (fun a b => hash a < hash b)
+  for t in order do
+    let some ci := env.find? t | continue
+    let some v := ci.value? (allowOpaque := true) | continue
+    let used := v.getUsedConstants.filter (ruleNames.contains ·)
+    unless used.any (fun a => used.any (fun b => devOf env a != devOf env b)) || t.isStr && used.size == 0 do continue
+    if (← ms) - tG > 90000 then break
+    gtWalked := gtWalked + 1
+    let ws ← IO.mkRef ({} : WalkSt)
+    let cache ← IO.mkRef ({} : Std.HashMap Expr Org)
+    let _ ← walk (ruleNames.contains ·) t ws cache v [] 400
+    let s ← ws.get
+    let mut seenE : Std.HashSet (Name × Name × Nat) := {}
+    for (p, q, i, rw) in s.edges do
+      if p == q || seenE.contains (p, q, i) then continue
+      seenE := seenE.insert (p, q, i)
+      if devOf env p != devOf env q then edges := edges.push { t, p, q, arg := i, rewrite := rw }
+    let cs := s.cites.toList
+    let td := devOf env t
+    for p in cs do
+      if devOf env p == td then continue
+      for q in cs do
+        if devOf env p != devOf env q then cocite := cocite.push (t, p, q)
+  log s!"ground truth: {edges.size} cross-development feeding edges, {cocite.size} co-citation triples, {gtWalked} theorems walked ({(← ms) - tG} ms)"
+  writeJson s!"{outdir}/gt_all.json" (Json.mkObj [
+    ("edges", Json.arr (edges.map fun e => Json.arr #[jn e.t, jn e.p, jn e.q, e.arg, e.rewrite])),
+    ("cocite", Json.arr (cocite.map fun (t, p, q) => Json.arr #[jn t, jn p, jn q]))])
+  -- 10. recall on a sample
+  let tR ← ms
+  let byName : Std.HashMap Name (Array Nat) := Id.run do
+    let mut m : Std.HashMap Name (Array Nat) := {}
+    for h : i in [0:ix.rules.size] do
+      let n := ix.rules[i].base
+      m := m.insert n ((m.getD n #[]).push i)
+    return m
+  let primary (n : Name) : Option Nat := (byName.getD n #[])[0]?
+  let shuffle (n i : Nat) : Nat := (i * 7919 + 104729) % (max n 1)
+  -- unique (p,q) pairs, deterministic pseudo-random order
+  let uniq (l : Array (Name × Name × Name × Option Nat × Bool)) : Array (Name × Name × Name × Option Nat × Bool) :=
+    Id.run do
+      let mut s : Std.HashSet (Name × Name) := {}
+      let mut o := #[]
+      for x in l do
+        let (_, p, q, _, _) := x
+        if !s.contains (p, q) then
+          s := s.insert (p, q)
+          o := o.push x
+      return o.qsort (fun a b =>
+        hash (a.2.1.toString ++ "|" ++ a.2.2.1.toString) < hash (b.2.1.toString ++ "|" ++ b.2.2.1.toString))
+  let _ := shuffle
+  let isThm (n : Name) : Bool := match env.find? n with | some (.thmInfo _) => true | _ => false
+  let mut thmEdges : Array Edge := #[]
+  let propArgs ← IO.mkRef ({} : Std.HashMap (Name × Nat) Bool)
+  for e in edges do
+    unless isThm e.p && isThm e.q do continue
+    let k := (e.q, e.arg)
+    if (← propArgs.get)[k]?.isNone then
+      let mut v := false
+      if let some ci := env.find? e.q then
+        v ← bounded 1000 (forallTelescope ci.type fun ys _ => do
+          match ys[e.arg]? with
+          | some y => isProp (← inferType y)
+          | none => pure false) false
+      propArgs.modify (·.insert k v)
+    let b := ((← propArgs.get)[k]?).getD false
+    if b then thmEdges := thmEdges.push e
+  log s!"theorem-into-theorem-proof-argument edges {thmEdges.size}"
+  let nestedU := uniq (thmEdges.map fun e => (e.t, e.p, e.q, some e.arg, e.rewrite))
+  let cociteU := uniq ((cocite.filter fun (_, p, q) => isThm p && isThm q).map fun (t, p, q) => (t, p, q, none, false))
+  log s!"unique nested pairs {nestedU.size}, unique co-cited ordered pairs {cociteU.size}"
+  let strategies : List (String × Tr × Tr) :=
+    [("direct", .none, .none), ("unfold", .unfold, .unfold), ("unfold", .unfold, .none), ("unfold", .none, .unfold),
+     ("norm", .norm, .norm)]
+  -- evaluate one (p,q): composable at all (exhaustive), retrieved by the index, rank among confirmed suppliers
+  let evalPair (p q : Name) (wantRank : Bool) : MetaM (List (String × Json)) := do
+    let ps := byName.getD p #[]
+    let qs := (byName.getD q #[]).filter fun i => ix.rules[i]!.kind == "thm" || ix.rules[i]!.kind == "def"
+    let mut composable : Option String := none
+    let mut retrievedVia : Option String := none
+    let mut hitQ : Option (Nat × Prem × String × Tr) := none
+    let mut eligible : Nat := 0
+    let mut hoPrem : Nat := 0
+    for qi in qs do
+      for pr in ix.prems[qi]! do
+        if pr.head == .anonymous then
+          hoPrem := hoPrem + 1
+          continue
+        eligible := eligible + 1
+        for (label, trP, trC) in strategies do
+          if retrievedVia.isSome then break
+          let es ← retrieve ix qi pr trP
+          for pid in ps do
+            let present := es.any fun e => e.rule == pid && (e.unfolded == (trC == .unfold) || !e.unfolded) && (e.norm == (trC == .norm) || !e.norm)
+            let c ← compose ix.rules[pid]! ix.rules[qi]! pr.idx trP trC
+            if c.isSome then
+              if composable.isNone then composable := some label
+              if present then
+                retrievedVia := some label
+                hitQ := some (qi, pr, label, trP)
+                break
+    let mut rank : Option Nat := none
+    let mut pool : Nat := 0
+    if wantRank then
+      if let some (qi, pr, _, trP) := hitQ then
+        let es ← retrieve ix qi pr trP
+        let mut scored : Array (Float × Name) := #[]
+        let mut names : NameSet := {}
+        for e in es do
+          let cand := ix.rules[e.rule]!
+          if names.contains cand.base then continue
+          if cand.base == q then continue
+          if e.unfolded && trP != .unfold then continue
+          if e.norm && trP != .norm then continue
+          if scored.size ≥ 150 then break
+          let trC : Tr := if e.unfolded then .unfold else if e.norm then .norm else .none
+          if let some c ← compose cand ix.rules[qi]! pr.idx trP trC then
+            names := names.insert cand.base
+            -- supplier ranking features: shared corpus constants between its conclusion and the premise, fewer hypotheses
+            let cc := cand.type.getForallBody.getUsedConstants
+            let shared := pr.anchors.filter (fun a => cc.contains a)
+            let sh := specOf st env shared
+            let extra := cc.filter (fun a => owned env a && !pr.anchors.contains a)
+            let sc := (sh + 1.0) / (1.0 + 0.3 * c.hyps.toFloat) / (1.0 + 0.3 * extra.size.toFloat)
+            scored := scored.push (sc, cand.base)
+        let sorted := scored.qsort (fun a b => a.1 > b.1 || (a.1 == b.1 && a.2.toString < b.2.toString))
+        pool := sorted.size
+        rank := (sorted.findIdx? (fun x => x.2 == p)).map (· + 1)
+    let usedRel := (← closure memo p).contains q || (← closure memo q).contains p
+    return [("composable", match composable with | some s => Json.str s | none => Json.null),
+            ("retrieved", match retrievedVia with | some s => Json.str s | none => Json.null),
+            ("rank", match rank with | some r => (r : Json) | none => Json.null), ("pool", pool),
+            ("eligible_premises", eligible), ("ho_premises", hoPrem), ("one_uses_other", usedRel)]
+  let mut recNested : Array Json := #[]
+  let nestedOk := nestedU.filter fun (_, p, q, _, _) => (primary p).isSome && (primary q).isSome
+  for (t, p, q, arg, rw) in nestedOk.toList.take gtN do
+    if (← ms) - tR > 90000 then break
+    let base ← evalPair p q true
+    -- reason features for the premise actually fed
+    let mut why : List (String × Json) := []
+    if let (some qi, some a) := (primary q, arg) then
+      let elig := ix.prems[qi]!.find? (·.idx == a)
+      let fed ← forallTelescope ix.rules[qi]!.type fun ys _ => do
+        match ys[a]? with
+        | some y =>
+          let T ← inferType y
+          pure (some ((← isProp T), bodyHead T == .anonymous, (bodyHead T).toString, ← pp T))
+        | none => pure none
+      let fed' := match fed with
+        | some (isP, ho, hd, s) => Json.mkObj [("prop", isP), ("higher_order", ho), ("head", hd), ("type", (s.take 200).toString)]
+        | none => Json.null
+      -- why a miss: compare the fed premise head with the heads of the supplier's conclusions
+      let premHead := match fed with | some (_, _, hd, _) => hd | none => ""
+      let conclHeads := (byName.getD p #[]).toList.map (fun r => (bodyHead ix.rules[r]!.type).toString)
+      let mut atFed : Bool := false
+      for pid in byName.getD p #[] do
+        for (_, trP, trC) in strategies do
+          if atFed then break
+          if (← compose ix.rules[pid]! ix.rules[qi]! a trP trC).isSome then atFed := true
+      why := [("fed_arg_eligible", elig.isSome), ("fed", fed'), ("concl_heads", jl conclHeads.eraseDups),
+        ("head_present", Json.bool (conclHeads.contains premHead)), ("composes_at_fed_arg", Json.bool atFed),
+        ("anchors", jnl (match elig with | some pr => pr.anchors | none => []))]
+    log s!"gt nested {recNested.size} {p} -> {q}"
+    recNested := recNested.push (Json.mkObj ([("t", jn t), ("p", jn p), ("q", jn q), ("arg", match arg with | some a => (a : Json) | none => Json.null), ("rewrite", rw),
+      ("pdev", Json.str ((devOf env p).getD "")), ("qdev", Json.str ((devOf env q).getD "")), ("tdev", Json.str ((devOf env t).getD ""))] ++ base ++ why))
+  writeJson s!"{outdir}/recall_nested.json" (Json.arr recNested)
+  log s!"recall nested done: {recNested.size} ({(← ms) - tR} ms)"
+  let tR2 ← ms
+  let mut recCo : Array Json := #[]
+  let coOk := cociteU.filter fun (_, p, q, _, _) => (primary p).isSome && (primary q).isSome
+  for (t, p, q, _, _) in coOk.toList.take gtN do
+    if (← ms) - tR2 > 90000 then break
+    let base ← evalPair p q true
+    recCo := recCo.push (Json.mkObj ([("t", jn t), ("p", jn p), ("q", jn q)] ++ base))
+  writeJson s!"{outdir}/recall_cocite.json" (Json.arr recCo)
+  log s!"recall co-cite done: {recCo.size} ({(← ms) - tR2} ms)"
+  -- 11. random-pair baseline
+  let tX ← ms
+  let thms := (Array.range ix.rules.size).filter fun i => ix.rules[i]!.kind == "thm"
+  let mut rndHits : Array Json := #[]
+  let mut seed : Nat := 12345
+  let mut n : Nat := 0
+  let mut hits : Nat := 0
+  let mut hitsIdx : Nat := 0
+  while decide (n < 600) && decide (thms.size > 1) && decide ((← ms) - tX < 90000) do
+    seed := (seed * 1103515245 + 12345) % 2147483648
+    let p := thms[(seed / 65536) % thms.size]!
+    seed := (seed * 1103515245 + 12345) % 2147483648
+    let q := thms[(seed / 65536) % thms.size]!
+    if (dev p) == (dev q) || ix.prems[q]!.isEmpty then continue
+    n := n + 1
+    let base ← evalPair ix.rules[p]!.base ix.rules[q]!.base false
+    let j := Json.mkObj base
+    if (j.getObjValD "composable") != Json.null then
+      hits := hits + 1
+      rndHits := rndHits.push (Json.mkObj ([("p", jn ix.rules[p]!.base), ("q", jn ix.rules[q]!.base)] ++ base))
+    if (j.getObjValD "retrieved") != Json.null then hitsIdx := hitsIdx + 1
+  writeJson s!"{outdir}/random.json" (Json.mkObj [("tried", n), ("composable", hits), ("retrieved", hitsIdx), ("hits", Json.arr rndHits)])
+  log s!"random baseline: {hits}/{n} composable, {hitsIdx} retrieved ({(← ms) - tX} ms)"
+
+  -- G. iteration on the scoped set
+  let classify (ix : Index) (known : Index) (cs : Array Cand) : MetaM (Array Cand × Index × Json) := do
+    let tC ← ms
+    let sorted := cs.qsort (fun a b => a.score > b.score)
+    let mut out : Array Cand := #[]
+    let mut kn := known
+    let mut seen : Std.HashSet Expr := {}
+    let mut nDup : Nat := 0
+    let mut nTriv : Nat := 0
+    let mut nInst : Nat := 0
+    let mut nSpec : Nat := 0
+    let mut nComp : Nat := 0
+    let mut nNew : Nat := 0
+    let mut nUncl : Nat := 0
+    for c in sorted do
+      if (← ms) - tC > 150000 then
+        nUncl := nUncl + 1
+        continue
+      if seen.contains c.c.stmt then
+        nDup := nDup + 1
+        continue
+      seen := seen.insert c.c.stmt
+      let Q := ix.rules[c.q]!
+      let mut status := "new"
+      if ← assumptionTrivial c.c.stmt then
+        status := "trivial:assumption"; nTriv := nTriv + 1
+      else
+        match ← instanceOf kn c.c.stmt c.c.levels (fun i => c.data && kn.rules[i]!.base == Q.base) with
+        | some r =>
+          if r.toString.startsWith "_composite" then
+            status := "duplicate"; nComp := nComp + 1
+          else status := s!"instance:{r}"; nInst := nInst + 1
+        | none =>
+          if c.data then
+            if (← instanceOf kn c.c.stmt c.c.levels (fun i => kn.rules[i]!.base != Q.base)).isSome then
+              status := "specialisation"; nSpec := nSpec + 1
+      if status == "new" then
+        nNew := nNew + 1
+        let nm := Name.mkSimple s!"_composite{kn.rules.size}"
+        kn ← kn.add st { base := nm, kind := "thm", devs := [], levels := c.c.levels, type := c.c.stmt, proof := c.c.proof }
+      out := out.push { c with status }
+    let j := Json.mkObj [("in", cs.size), ("exact_dup", nDup), ("trivial_assumption", nTriv), ("instance_of_existing", nInst),
+      ("subsumed_by_composite", nComp), ("specialisation_of_Q", nSpec), ("kept_new", nNew), ("unclassified_time_cap", nUncl), ("ms", (← ms) - tC)]
+    log j.compress
+    return (out, kn, j)
+  let mut all : Array Cand := frontierS
+  let mut allIx := ix
+  known := kn
+  let mut growth : Array Json := #[]
+  let mut rowsAll : Array Json := #[]
+  let mut frontier := frontierS
+  -- 6. iteration: only pairs with a composite on one side; consumers found through a premise tree
+  let tP ← ms
+  let mut premTree : DiscrTree (Nat × Nat) := {}
+  let addPrems (tree : DiscrTree (Nat × Nat)) (ixx : Index) (q : Nat) : MetaM (DiscrTree (Nat × Nat)) := do
+    let mut tree := tree
+    let Q := ixx.rules[q]!
+    for pr in ixx.prems[q]! do
+      if pr.head == .anonymous then continue
+      unless ← discriminating st pr.anchors do continue
+      let ks ← bounded 500 (withNewMCtxDepth do
+        let us ← Q.levels.mapM fun _ => mkFreshLevelMVar
+        let (ys, _, _) ← forallMetaTelescope (Q.type.instantiateLevelParams Q.levels us)
+        let T ← instantiateMVars (← inferType ys[pr.idx]!)
+        forallTelescope T fun _ B => do
+          match B.getAppFn with
+          | .const .. => return some (← DiscrTree.mkPath B)
+          | _ => return none) none
+      if let some ks := ks then
+        if ks.size > 0 && ks[0]! != DiscrTree.Key.star then
+          tree := tree.insertKeyValue ks (q, pr.idx)
+    return tree
+  for q in [0:ix.rules.size] do
+    if ix.rules[q]!.kind == "thm" || ix.rules[q]!.kind == "def" then
+      premTree ← addPrems premTree ix q
+  log s!"premise tree built ({(← ms) - tP} ms)"
+  let mut seenPair : Std.HashSet (Nat × Nat × Nat) := {}
+  for rnd in [2:rounds+1] do
+    log s!"round {rnd} start"
+    let lo := allIx.rules.size
+    let fresh := (frontier.filter (fun c => c.status == "new" && c.c.hyps ≤ 6)).qsort (fun a b => a.score > b.score)
+    let beam := fresh.toList.take 600
+    let tI ← ms
+    for c in beam do
+      let P := allIx.rules[c.p]!
+      let Q := allIx.rules[c.q]!
+      let src := (if P.round == 0 then [P.base] else P.uses) ++ (if Q.round == 0 then [Q.base] else Q.uses)
+      let newName := Name.mkSimple ("c" ++ toString allIx.rules.size)
+      let newRule : Rule := {
+        base := newName
+        kind := "thm"
+        devs := (P.devs ++ Q.devs).eraseDups
+        levels := c.c.levels
+        type := c.c.stmt
+        proof := c.c.proof
+        uses := src.eraseDups
+        round := rnd - 1 }
+      allIx ← allIx.add st newRule
+    for q in [lo:allIx.rules.size] do
+      premTree ← addPrems premTree allIx q
+    log s!"round {rnd}: {fresh.size} fresh composites, {beam.length} indexed ({(← ms) - tI} ms)"
+    if beam.isEmpty then break
+    let tR0 ← ms
+    let mut cr : Array Cand := #[]
+    let mut retrievedI : Nat := 0
+    let mut triedI : Nat := 0
+    let mut doneI : Nat := 0
+    for ni in [lo:allIx.rules.size] do
+      if (← ms) - tR0 > 100000 then break
+      doneI := doneI + 1
+      let N := allIx.rules[ni]!
+      let mut triples : Array (Nat × Nat × Nat) := #[]
+      for pr in allIx.prems[ni]! do
+        if pr.head == .anonymous then continue
+        for e in (← retrieve allIx ni pr .none) do
+          unless e.unfolded || e.norm do triples := triples.push (e.rule, ni, pr.idx)
+      let asP ← bounded 1000 (withNewMCtxDepth do
+        let us ← N.levels.mapM fun _ => mkFreshLevelMVar
+        let (_, _, C) ← forallMetaTelescope (N.type.instantiateLevelParams N.levels us)
+        match C.getAppFn with
+        | .const .. =>
+          unless ← discriminating st (← anchorsOf C) do return #[]
+          premTree.getUnify C
+        | _ => return #[]) #[]
+      for (q, i) in asP do triples := triples.push (ni, q, i)
+      let mut perN : Nat := 0
+      for (p, q, i) in triples do
+        if seenPair.contains (p, q, i) then continue
+        seenPair := seenPair.insert (p, q, i)
+        retrievedI := retrievedI + 1
+        let P := allIx.rules[p]!
+        let Q := allIx.rules[q]!
+        if P.round == 0 && Q.devs.length == 1 && P.devs == Q.devs then continue
+        unless ← allowedPair allIx p q do continue
+        if perN ≥ 40 then continue
+        perN := perN + 1
+        triedI := triedI + 1
+        let some pr := allIx.prems[q]!.find? (·.idx == i) | continue
+        let some c ← bounded 1000 (compose P Q i .none .none) none | continue
+        let spec := specOf st env pr.anchors
+        cr := cr.push { p, q, prem := i, via := "direct", c, data := pr.data, spec, anchors := pr.anchors, round := rnd,
+                        score := score spec c.hyps "direct" pr.data P.kind * exWeight P.base Q.base }
+    let row := Json.mkObj [("round", rnd), ("strategy", "direct-incremental"), ("new_rules_processed", (doneI : Json)),
+      ("new_rules_total", (beam.length : Json)), ("retrieved", (retrievedI : Json)), ("unify_tried", (triedI : Json)),
+      ("composed", (cr.size : Json)), ("ms", (← ms) - tR0)]
+    log row.compress
+    let (kr, knr, cj) ← classify allIx known cr
+    known := knr
+    all := all ++ kr
+    frontier := kr
+    growth := growth.push cj
+    rowsAll := rowsAll.push (Json.arr #[row])
+  writeJson s!"{outdir}/stats_scoped.json" (Json.mkObj [("rounds", Json.arr rowsAll), ("classify", Json.arr growth),
+    ("declarations", (names.size : Json)), ("rules", (rules.size : Json)), ("modules", (env.header.moduleNames.size : Json))])
+  let extra := all.filter (fun c => c.round > 1 && c.status == "new")
+  let mut ej : Array Json := #[]
+  for c in (extra.qsort (fun a b => a.score > b.score)).toList.take 40 do
+    let (hyps, concl) ← stmtParts c.c.stmt
+    ej := ej.push (Json.mkObj [("round", (c.round : Json)), ("sources", jnl ((allIx.rules[c.p]!.uses ++ [allIx.rules[c.p]!.base]) ++ (allIx.rules[c.q]!.uses ++ [allIx.rules[c.q]!.base]))),
+      ("statement", ← pp c.c.stmt), ("leftover_premises", jl hyps), ("conclusion", concl)])
+  writeJson s!"{outdir}/iterated.json" (Json.arr ej)
+  log s!"TOTAL {(← ms) - t0} ms"
+
+end Eng
+
+#eval Eng.runScoped
+~~~~~~~~
+
+### `w/C/lean/Ex1.body.lean` · L24973–25175
+
+*Verbatim; superseded, partial or generated.* SHA-256 `b678962ac16a6a85e0557f5e21f81ac76aa18a59fe0c2f5e413f41494d8a60d5`.
+
+~~~~~~~~lean
+set_option autoImplicit false
+open Cascade.Answer Cascade.Assembly
+
+/-! ## A. Both sides cited and each indispensable to this proof; the statement needs neither. -/
+namespace Composite.A
+/-- copied from Observation/PointDetermination/Correspondences.lean (not yet compiled) -/
+theorem amalg_iff_image_eq_join {M X Y I : Type} {Γ : Set M} (S : PreSurgery Γ X Y I) :
+    Amalg S ↔ (fun m => (S.ins m, S.out m)) '' Γ =
+      join (S.ins '' Γ) (S.out '' Γ) (fun x y => S.ι x = S.κ y) := by
+  constructor
+  · intro hA
+    ext ⟨x, y⟩; constructor
+    · rintro ⟨m, hm, he⟩
+      simp only [Prod.mk.injEq] at he
+      obtain ⟨rfl, rfl⟩ := he
+      exact ⟨⟨m, hm, rfl⟩, ⟨m, hm, rfl⟩, S.compat m hm⟩
+    · rintro ⟨⟨m, hm, rfl⟩, ⟨m', hm', rfl⟩, e⟩
+      obtain ⟨m'', hm'', e1, e2⟩ := hA m hm m' hm' e
+      refine ⟨m'', hm'', ?_⟩
+      show (S.ins m'', S.out m'') = (S.ins m, S.out m')
+      rw [e1, e2]
+  · intro h m hm m' hm' e
+    have : (S.ins m, S.out m') ∈ join (S.ins '' Γ) (S.out '' Γ) (fun x y => S.ι x = S.κ y) :=
+      ⟨⟨m, hm, rfl⟩, ⟨m', hm', rfl⟩, e⟩
+    rw [← h] at this
+    obtain ⟨m'', hm'', he⟩ := this
+    simp only [Prod.mk.injEq] at he
+    exact ⟨m'', hm'', he.1, he.2⟩
+
+open Cascade.Assembly.Reconstruction Cascade.Agreement.Rejoining.Reconstruction in
+/-- composite of an Agreement/Assembly theorem with an Observation theorem -/
+theorem viaBoth {M X Y I : Type} {Γ : Set M} (S : PreSurgery Γ X Y I) :
+    img S = R (carrier S.ι S.κ) proj (E proj (img S)) ↔
+      (fun m => (S.ins m, S.out m)) '' Γ = join (S.ins '' Γ) (S.out '' Γ) (fun x y => S.ι x = S.κ y) :=
+  (amalg_iff_closed S).symm.trans (amalg_iff_image_eq_join S)
+
+open Cascade.Assembly.Reconstruction Cascade.Agreement.Rejoining.Reconstruction in
+/-- the same statement by unfolding: no amalgamation -/
+theorem direct {M X Y I : Type} {Γ : Set M} (S : PreSurgery Γ X Y I) :
+    img S = R (carrier S.ι S.κ) proj (E proj (img S)) ↔
+      (fun m => (S.ins m, S.out m)) '' Γ = join (S.ins '' Γ) (S.out '' Γ) (fun x y => S.ι x = S.κ y) := by
+  rw [E_img, R_sides]; rfl
+end Composite.A
+
+/-! ## B. Parametric padding: crosses three developments; the Settling side is inert. -/
+namespace Composite.B
+open Cascade.Settling Cascade.Form.Glue.Windows.JoinDependency Cascade.Form.Splits.LocalHull
+open Cascade.Agreement.Rejoining.Factorization
+variable {P ι κ O Y : Type} {V : P → Type}
+
+theorem hull_settleable_iff {S : Set (∀ p, V p)} {U : ι → Set P} (hcov : ∀ p, ∃ i, p ∈ U i) (hJ : JD S U)
+    (R : (∀ p, V p) → Y → Prop) (t : κ → (∀ p, V p) → O) (A : Set κ) (n : ℕ) :
+    Settleable R t A n (H U S) ↔ Settleable R t A n S :=
+  ((subset_hull U S).antisymm ((jd_iff_hull_subset hcov).1 hJ)) ▸ Iff.rfl
+
+/-- both hypotheses are needed for the statement about an arbitrary predicate, so "drop a hypothesis" passes it -/
+theorem parametric {S : Set (∀ p, V p)} {U : ι → Set P} (hcov : ∀ p, ∃ i, p ∈ U i) (hJ : JD S U)
+    (Φ : Set (∀ p, V p) → Prop) : Φ (H U S) ↔ Φ S :=
+  ((subset_hull U S).antisymm ((jd_iff_hull_subset hcov).1 hJ)) ▸ Iff.rfl
+end Composite.B
+
+/-! ## C. Hypotheses each indispensable (countermodels), jointly contradictory. -/
+namespace Composite.C
+open Cascade.Settling
+variable {X Y ι O : Type}
+theorem two_readings (R : X → Y → Prop) (t : ι → X → O) (A : Set ι) (n : ℕ) (Γ : Set X)
+    (hs : Settleable R t A n Γ) (hsep : Inseparable t A Γ)
+    (hno : ∃ a ∈ Γ, ∃ b ∈ Γ, ∀ y, ¬ (R a y ∧ R b y)) : 2 ≤ n := by
+  obtain ⟨a, ha, b, hb, h⟩ := hno
+  obtain ⟨σ, hw, hσ⟩ := hs
+  exact (not_settles_of_inseparable_within R t (fun i hi => hsep i hi a ha b hb) h σ n Γ hw ha hb hσ).elim
+
+theorem hyps_contradictory (R : X → Y → Prop) (t : ι → X → O) (A : Set ι) (n : ℕ) (Γ : Set X)
+    (hs : Settleable R t A n Γ) (hsep : Inseparable t A Γ)
+    (hno : ∃ a ∈ Γ, ∃ b ∈ Γ, ∀ y, ¬ (R a y ∧ R b y)) : False := by
+  have := two_readings R t A n Γ hs hsep hno
+  obtain ⟨a, ha, b, hb, h⟩ := hno
+  obtain ⟨σ, hw, hσ⟩ := hs
+  exact not_settles_of_inseparable_within R t (fun i hi => hsep i hi a ha b hb) h σ n Γ hw ha hb hσ
+
+abbrev Rb (x y : Bool) : Prop := x = y
+theorem rb_no : ∃ a ∈ (Set.univ : Set Bool), ∃ b ∈ (Set.univ : Set Bool), ∀ y, ¬ (Rb a y ∧ Rb b y) :=
+  ⟨true, trivial, false, trivial, by simp [Rb]⟩
+theorem needs_settleable : ¬ ∀ n : ℕ, Inseparable (fun (_ : Unit) (_ : Bool) => ()) Set.univ Set.univ →
+    (∃ a ∈ (Set.univ : Set Bool), ∃ b ∈ (Set.univ : Set Bool), ∀ y, ¬ (Rb a y ∧ Rb b y)) → 2 ≤ n :=
+  fun h => absurd (h 0 (fun _ _ _ _ _ _ => rfl) rb_no) (by omega)
+theorem needs_inseparable : ¬ ∀ n : ℕ, Settleable Rb (fun (_ : Unit) x => x) Set.univ n Set.univ →
+    (∃ a ∈ (Set.univ : Set Bool), ∃ b ∈ (Set.univ : Set Bool), ∀ y, ¬ (Rb a y ∧ Rb b y)) → 2 ≤ n :=
+  fun h => absurd (h 1 ⟨.ask () .done, ⟨trivial, fun _ => trivial⟩, fun _ _ hx => hx.2⟩ rb_no) (by omega)
+theorem needs_conflict : ¬ ∀ n : ℕ, Settleable (fun (_ : Bool) (_ : Bool) => True) (fun (_ : Unit) (_ : Bool) => ())
+    Set.univ n Set.univ → Inseparable (fun (_ : Unit) (_ : Bool) => ()) Set.univ (Set.univ : Set Bool) → 2 ≤ n :=
+  fun h => absurd (h 0 ⟨.done true, trivial, fun _ _ => trivial⟩ (fun _ _ _ _ _ _ => rfl)) (by omega)
+end Composite.C
+
+/-! ## D. A corpus theorem re-derived by a composition whose parts add an explanation, and which needs neither. -/
+namespace Composite.D
+open Cascade.Settling Cascade.Settling.Examples.Uncalibrated
+/-- `calibrated_settles` from: the behaviour is settled by one reading; for each behaviour one more reading settles. -/
+theorem calibrated_by_parts : Settleable R t Set.univ (1 + 1) (Set.univ : Set (Bool × Bool)) :=
+  settleable_add (Q := fun s e => s.2 = e)
+    ⟨.ask 1 .done, ⟨trivial, fun _ => trivial⟩, fun _ _ h => h.2⟩
+    fun e => settleable_mono R t (Set.subset_univ _) le_rfl (by exact fun _ h => h.2) (each_behaviour_settles e)
+end Composite.D
+
+/-! ## E. Specialization to a trivial type: the converse of `settleable_pointSettleable`. -/
+namespace Composite.E
+open Cascade.Settling
+variable {X Y ι O : Type}
+theorem point_iff_uniform [Subsingleton X] (R : X → Y → Prop) (t : ι → X → O) (A : Set ι) (n : ℕ) {Γ : Set X}
+    (hne : Γ.Nonempty) : PointSettleable R t A n Γ ↔ Settleable R t A n Γ := by
+  refine ⟨fun h => ?_, settleable_pointSettleable R t A n Γ⟩
+  obtain ⟨x, hx⟩ := hne
+  obtain ⟨σ, hw, hs⟩ := h x hx
+  exact ⟨σ, hw, (settles_iff_forall_settlesAt R t σ Γ).2 fun x' _ => Subsingleton.elim x x' ▸ hs⟩
+/-- without `Subsingleton` it is false: the corpus' own witness -/
+theorem needs_subsingleton : ¬ ∀ (X : Type) (R : X → X → Prop) (t : X → X → Bool) (Γ : Set X), Γ.Nonempty →
+    (PointSettleable R t Set.univ 1 Γ ↔ Settleable R t Set.univ 1 Γ) := fun h =>
+  Examples.PointVersusUniform.not_uniform ((h _ _ _ _ ⟨0, trivial⟩).1 Examples.PointVersusUniform.point)
+end Composite.E
+
+/-! ## F. Padding a citation. -/
+namespace Composite.F
+open Cascade.Settling Cascade.Form.Glue.Windows.JoinDependency
+variable {X Y ι O : Type}
+theorem padLet (R : X → Y → Prop) (t : ι → X → O) (A : Set ι) (Γ : Set X) :
+    Settleable R t A 0 Γ ↔ Γ ∈ _root_.Inquiry.Resolution.mentionSome R :=
+  have _h := Examples.NoRunningIntersection.full_jd_not_glue
+  settleable_zero_iff R t A Γ
+theorem padAnd (R : X → Y → Prop) (t : ι → X → O) (A : Set ι) (Γ : Set X) :
+    Settleable R t A 0 Γ ↔ Γ ∈ _root_.Inquiry.Resolution.mentionSome R :=
+  (And.intro (settleable_zero_iff R t A Γ) Examples.NoRunningIntersection.full_jd_not_glue).1
+/-- padding that cut reduction does not see: case split on a corpus proposition -/
+theorem padCases (R : X → Y → Prop) (t : ι → X → O) (A : Set ι) (Γ : Set X) :
+    Settleable R t A 0 Γ ↔ Γ ∈ _root_.Inquiry.Resolution.mentionSome R :=
+  Exists.elim (Examples.NoRunningIntersection.differ_nonempty 0) fun _ _ => settleable_zero_iff R t A Γ
+end Composite.F
+
+/-! ## G. Dependence on a concept the proof never names. -/
+namespace Composite.G
+open Cascade.Form.Glue.Windows.JoinDependency Cascade.Form.Splits.LocalHull Cascade.Agreement.Rejoining.Factorization
+variable {P ι : Type} {V : P → Type}
+/-- Hull-closedness is forced by gluing, though `glue_of_jd` never mentions the hull. -/
+theorem hull_closed_of_glue [Nonempty ι] {S : Set (∀ p, V p)} {U : ι → Set P} (hcov : ∀ p, ∃ i, p ∈ U i)
+    (h : Glue S U) : H U S ⊆ S := (jd_iff_hull_subset hcov).1 (jd_of_glue h)
+end Composite.G
+
+/-! ## H. The graph says acyclicity; the mathematics does not (FinHigraph/Descendants/Cyclic.lean, copied). -/
+namespace Composite.H
+theorem iterate_eq_of_card_le {V : Type*} [Fintype V] {F : Finset V → Finset V} {S : Finset V}
+    (h : Monotone fun n => F^[n] S) {m : ℕ} (hm : Fintype.card V ≤ m) : F^[m] S = F^[Fintype.card V] S := by
+  refine (Finset.eq_of_subset_of_card_le (h hm) (Nat.stabilises_of_monotone (f := fun n => (F^[n] S).card)
+    (fun _ _ e => Finset.card_le_card (h e)) (fun _ => Finset.card_le_univ _) (fun n hn => ?_) hm).le).symm
+  have e := Finset.eq_of_subset_of_card_le (h n.le_succ) hn.ge
+  simp only [Function.iterate_succ_apply'] at e ⊢
+  rw [← e, ← e]
+open Cascade Cascade.FinHigraph
+theorem fuel_of_card_le {V : Type*} [Fintype V] {f : ℕ → V → Prop} {base : V → Prop} {r : V → V → Prop}
+    (h0 : ∀ x, ¬ f 0 x) (hs : ∀ k x, f (k + 1) x ↔ base x ∨ ∃ y, r x y ∧ f k y) {k m : ℕ} {x : V}
+    (h : f k x) (hm : Fintype.card V ≤ m) : f m x := by
+  classical
+  let F (S : Finset V) : Finset V := Finset.univ.filter fun x => base x ∨ ∃ y, r x y ∧ y ∈ S
+  have hF : Monotone F := fun S T h x => by
+    simp only [F, Finset.mem_filter, Finset.mem_univ, true_and]
+    exact Or.imp_right fun ⟨y, hy, hS⟩ => ⟨y, hy, h hS⟩
+  have hf n x : f n x ↔ x ∈ F^[n] ∅ := by
+    induction n generalizing x with
+    | zero => simp [h0]
+    | succ n ih => simp [Function.iterate_succ_apply', F, hs, ih]
+  have mono : Monotone fun n => F^[n] ∅ := hF.monotone_iterate_of_le_map (Finset.empty_subset _)
+  rw [hf] at h ⊢
+  rw [iterate_eq_of_card_le mono hm, ← iterate_eq_of_card_le mono (le_max_right k _)]
+  exact mono (le_max_left _ _) h
+theorem mem_desc {n : ℕ} (H : FinHigraph n) {x y : Fin n} : y ∈ H.desc x ↔ H.SubPlus x y := by
+  refine ⟨H.subPlus_of_mem_descF n, fun h => ?_⟩
+  suffices ∃ k, y ∈ H.descF k x by
+    obtain ⟨k, hk⟩ := this
+    exact fuel_of_card_le (f := fun k x => y ∈ H.descF k x) (base := fun x => H.SubRel x y) (r := H.SubRel)
+      (by simp [descF]) (by simp [descF, SubRel]) hk (Fintype.card_fin n).le
+  induction h using Relation.TransGen.head_induction_on with
+  | single h => exact ⟨1, by simpa [descF] using show y ∈ H.sub _ from h⟩
+  | head h _ ih => exact ih.imp' (· + 1) fun k hk => by simpa [descF] using .inr ⟨_, h, hk⟩
+theorem mem_reachSet (O : Org) (Y : Fin O.n) (ℓ b : ℕ) : b ∈ O.reachSet Y ℓ ↔
+    ∃ y a : Fin O.n, O.H.sub y = [] ∧ b ∈ O.μ y ∧ O.H.SubStar a y ∧ ∃ k ≤ ℓ, O.H.Walk k a Y := by
+  have hd {x y : Fin O.n} : y ∈ x :: O.H.desc x ↔ O.H.SubStar x y := by
+    rw [List.mem_cons, mem_desc, SubStar, Relation.reflTransGen_iff_eq_or_transGen, SubPlus]
+  simp only [Org.reachSet, List.mem_flatMap, List.mem_filter, List.mem_finRange, true_and, List.isEmpty_iff,
+    reachWithin_iff, hd]
+  exact exists_congr fun y => ⟨fun ⟨⟨⟨a, hr, hs⟩, hy⟩, hb⟩ => ⟨a, hy, hb, hs, hr⟩,
+    fun ⟨a, hy, hb, hs, hr⟩ => ⟨⟨⟨a, hr, hs⟩, hy⟩, hb⟩⟩
+end Composite.H
+
+/-! ## I. One-line changes of representation, one idle and one productive. -/
+namespace Composite.I
+open Cascade.Observation
+variable {M V A B : Type}
+theorem resolves_univ_iff_ker_le (α : M → V) (f : M → A) :
+    Resolves Set.univ α f ↔ Setoid.ker α ≤ Setoid.ker f :=
+  ⟨fun h a b e => h a trivial b trivial e, fun h _ _ _ _ e => h e⟩
+/-- productive use: a least-upper-bound property of joint observations read off from the lattice of setoids -/
+theorem finest_common (α : M → V) (qs : Set (Σ A : Type, M → A)) :
+    (∀ q ∈ qs, Resolves Set.univ α q.2) ↔ Setoid.ker α ≤ sInf ((fun q => Setoid.ker q.2) '' qs) := by
+  simp only [resolves_univ_iff_ker_le, le_sInf_iff, Set.forall_mem_image]
+end Composite.I
+~~~~~~~~
+
+### `w/C/lean/Ex2.body.lean` · L25183–25233
+
+*Verbatim; superseded, partial or generated.* SHA-256 `aea2a2e5378578e6915b13ca9cf9770db84822f5eb66a71eb8bf2c65b6c10862`.
+
+~~~~~~~~lean
+
+/-! ## J. Positive control: a short composition that says something neither part says. -/
+namespace Composite.J
+open Cascade.Answer Cascade.Form.Glue.Windows.JoinDependency Cascade.Form.Splits.LocalHull
+open Cascade.Agreement.Rejoining.Factorization
+variable {P ι : Type} {V : P → Type}
+/-- free realization (a condition on families over the full product) is gluing in the hull -/
+theorem free_iff_glue_hull [Nonempty ι] {S : Set (∀ p, V p)} {U : ι → Set P} (hcov : ∀ p, ∃ i, p ∈ U i) :
+    FreeRealization S U ↔ Glue (H U S) U := by
+  have hf : ∀ i, Field (H U S) (res (U i)) = Field S (res (U i)) := proj_hull U S
+  have hF : FreeRealization (H U S) U ↔ FreeRealization S U := by
+    simp only [FreeRealization, LocallyAttainable, hf]
+  have hJ : JD (H U S) U := (jd_iff_hull_subset hcov).2 (hull_idem U S).le
+  rw [glue_iff_jd_and_free hcov, hF, and_iff_right hJ]
+/-- hence gluing splits into closure and gluing of the closure -/
+theorem glue_iff_closed_and_hull [Nonempty ι] {S : Set (∀ p, V p)} {U : ι → Set P} (hcov : ∀ p, ∃ i, p ∈ U i) :
+    Glue S U ↔ H U S ⊆ S ∧ Glue (H U S) U := by
+  rw [glue_iff_jd_and_free hcov, jd_iff_hull_subset hcov, free_iff_glue_hull hcov]
+/-- the separating witness the corpus file does not give: free realization without the join dependency -/
+theorem free_not_jd : ∃ (S : Set (Fin 2 → Bool)) (U : Fin 2 → Set (Fin 2)), (∀ p, ∃ i, p ∈ U i) ∧
+    FreeRealization (V := fun _ => Bool) S U ∧ ¬ JD (V := fun _ => Bool) S U := by
+  have hcov : ∀ p : Fin 2, ∃ i : Fin 2, p ∈ ({i} : Set (Fin 2)) := fun p => ⟨p, rfl⟩
+  refine ⟨{g | g 0 = g 1}, fun i => {i}, hcov, free_of_running (running_two _), fun h => ?_⟩
+  have := (jd_iff_rectangle hcov).1 h (fun i => decide (i = 0)) fun i =>
+    ⟨fun _ => decide (i = 0), rfl, funext fun ⟨p, hp⟩ => by cases hp; rfl⟩
+  simp at this
+end Composite.J
+
+/-! ## K. A disguised conjunction, and a composite that only restates an existing theorem circularly. -/
+namespace Composite.K
+open Cascade.Settling Cascade.Form.Glue.Windows.JoinDependency Cascade.Agreement.Rejoining.Factorization
+/-- crosses two developments; each side is needed; it is two unrelated theorems under one binder -/
+theorem paired (n : ℕ) (b : Bool) : bif b
+    then ¬ Settleable Cascade.Settling.Examples.Uncalibrated.R Cascade.Settling.Examples.Uncalibrated.t {0} n Set.univ
+    else ¬ Glue (V := Examples.NoRunningIntersection.B) Set.univ Examples.NoRunningIntersection.U := by
+  cases b
+  exacts [Examples.NoRunningIntersection.full_jd_not_glue.2, Cascade.Settling.Examples.Uncalibrated.instrument_alone_never n]
+variable {P : Type} {V : P → Type}
+theorem glue_of_jd_again {n : ℕ} [NeZero n] {S : Set (∀ p, V p)} {U : Fin n → Set P}
+    (hcov : ∀ p, ∃ i, p ∈ U i) (hRI : RunningIntersection U) (hJ : JD S U) : Glue S U :=
+  (glue_iff_jd_and_free hcov).mpr ⟨hJ, free_of_running hRI⟩
+end Composite.K
+
+/-! ## L. Two foundation theorems, neither an instance of the other, both instances of an unstated one. -/
+namespace Composite.L
+theorem factors {X Y : Type} (f : X → Y) (Φ : X → Prop) :
+    (∃ φ : Y → Prop, ∀ x, Φ x ↔ φ (f x)) ↔ ∀ x x', f x = f x' → (Φ x ↔ Φ x') :=
+  ⟨fun ⟨φ, h⟩ x x' e => by rw [h, h, e], fun h => ⟨fun y => ∃ x, f x = y ∧ Φ x, fun x =>
+    ⟨fun hx => ⟨x, rfl, hx⟩, fun ⟨x', e, hx⟩ => (h x' x e).1 hx⟩⟩⟩
+theorem controlTrivial (p q : Prop) (h : p ∧ q) : q ∧ p := ⟨h.2, h.1⟩
+end Composite.L
+~~~~~~~~
+
+### `w/C/lean/Run2.body.lean` · L25241–25284
+
+*Verbatim; superseded, partial or generated.* SHA-256 `4e67ba74ab6bfb9698857e156d3c9dc5d8d2bf37d0d88e269ed4f782101d7ddc`.
+
+~~~~~~~~lean
+
+open Probe
+run_cmd Lean.Elab.Command.liftTermElabM do
+  abstractDev ``Composite.B.hull_settleable_iff `Cascade.Settling
+  abstractDev ``Composite.B.hull_settleable_iff `Cascade.Form
+  abstractDev ``Composite.A.viaBoth `Cascade.Agreement
+  abstractDev ``Composite.J.free_iff_glue_hull `Cascade.Form.Splits
+  abstractDev ``Composite.J.free_iff_glue_hull `Cascade.Agreement
+  abstractDev ``Composite.K.paired `Cascade.Settling
+  abstractDev ``Composite.E.point_iff_uniform `Cascade.Settling
+  cites ``Composite.J.free_iff_glue_hull
+  rests ``Composite.J.free_iff_glue_hull ``Cascade.Form.Glue.Windows.JoinDependency.realized_canon_of_jd
+  instanceOf ``Composite.K.glue_of_jd_again ``Cascade.Form.Glue.Windows.JoinDependency.glue_of_jd
+  unusedHyps ``Composite.K.glue_of_jd_again
+  instanceOf ``Organization.Occurrence.factors_iff ``Composite.L.factors
+  instanceOf ``Organization.Incidence.factors_through_fib_iff ``Composite.L.factors
+  instanceOf ``Organization.Occurrence.factors_iff ``Organization.Incidence.factors_through_fib_iff
+  instanceOf ``Organization.Incidence.factors_through_fib_iff ``Organization.Occurrence.factors_iff
+  unusedHyps ``Composite.B.hull_settleable_iff
+run_cmd Lean.Elab.Command.liftTermElabM do
+  for n in [``Composite.L.controlTrivial, ``Composite.J.free_iff_glue_hull, ``Composite.L.factors,
+    ``Composite.K.paired] do closers n
+  for (l, s) in [("aesop", ← `(term| by intros; aesop)), ("grind", ← `(term| by intros; grind)),
+      ("with the obstruction lemma", ← `(term| by
+        rintro X Y ι O R t A n Γ hs hsep ⟨a, ha, b, hb, h⟩
+        exact Cascade.Settling.not_settleable_of_obstruction R t A subset_rfl ⟨a, ha⟩ hsep
+          (fun ⟨y, hy⟩ => h y ⟨hy a ha, hy b hb⟩) n hs))] do
+    Lean.logInfo l
+    vacuous ``Composite.C.two_readings s
+run_cmd Lean.Elab.Command.liftTermElabM do shortAndUsed `Cascade 90 14
+run_cmd Lean.Elab.Command.liftTermElabM do
+  sizeOf' ``Composite.D.calibrated_by_parts; sizeOf' ``Cascade.Settling.Examples.Uncalibrated.calibrated_settles
+  sizeOf' ``Composite.A.viaBoth; sizeOf' ``Composite.A.direct; sizeOf' ``Composite.J.free_iff_glue_hull
+  battery ``Composite.J.glue_iff_closed_and_hull [`Cascade.Form, `Cascade.Agreement]
+    [``Cascade.Agreement.Rejoining.Factorization.glue_iff_jd_and_free, ``Cascade.Form.Glue.Windows.JoinDependency.glue_iff_jd]
+#print axioms Composite.J.glue_iff_closed_and_hull
+#print axioms Composite.J.free_not_jd
+#print axioms Composite.I.finest_common
+#print axioms Composite.A.direct
+#print axioms Composite.B.hull_settleable_iff
+#print axioms Composite.D.calibrated_by_parts
+#print axioms Composite.E.needs_subsingleton
+#print axioms Composite.G.hull_closed_of_glue
+#print axioms Composite.K.paired
+~~~~~~~~
+
+### The 89-command reconstruction · L26294–27402
+
+The commands include two historical reports and the correction at L27324. The claimed State comparison is about statement dependence on native types. Check the later revision before using any absence claim. The 89 timestamped commands are those of the lead alone.
+
+~~~~~~~~text
+# Supplement to the verbatim record of the composition investigations of 24 and 25 December 2026
+
+Same source and revisions as the entry of that name above. Appended 26 December 2026 after a check for omissions.
+
+## W6 · Every shell command run by the lead investigator, in order
+
+### 89 commands
+
+*Verbatim, with keys and session identifiers removed. The investigators’ own commands are not in the transcript.*
+
+~~~~bash
+# [2026-12-25 02:53 UTC] Check local resources and tools
+pwd; nproc; free -g | head -2; df -h / | tail -1; which lean lake elan git gh; gh auth status 2>&1 | head -5; ls /mnt/user-data/uploads
+
+# [2026-12-25 02:53 UTC] Test access to the public repositories, Lean and Mathlib cache
+cd /home/claude
+for u in https://github.com/WillWhittakerDHP/Cascade https://github.com/WillWhittakerDHP/Cascade-Development-Environment; do echo "== $u"; GIT_TERMINAL_PROMPT=0 timeout 60 git ls-remote $u 2>&1 | head -40; done
+for u in https://github.com/leanprover/lean4/releases/download/v4.36.0/lean-4.36.0-linux.tar.zst https://releases.lean-lang.org/ https://mathlib4.lean-cache.cloud/ https://lakecache.blob.core.windows.net/mathlib4/ https://pypi.org/simple/lean-explore/ https://reservoir.lean-lang.org/; do echo "$u $(curl -sIL -o /dev/null -w '%{http_code}' --max-time 20 $u)"; done; cat ~/.ccr/README.md | head -60
+
+# [2026-12-25 02:55 UTC] Clone both repositories at the pre-B075 pin and survey imports
+mkdir -p /home/claude/w && cd /home/claude/w
+git clone -q --single-branch --branch main --no-tags https://github.com/WillWhittakerDHP/Cascade-Development-Environment cde 2>&1 | tail -2
+git clone -q --single-branch --branch main --no-tags https://github.com/WillWhittakerDHP/Cascade casc 2>&1 | tail -2
+cd cde && git log --format='%h %cI %s' -8 && git checkout -q 2867dcacc88687057a84e5d46fde21f67806ae72 && git log -1 --format='%h %cI %s'
+ls; ls CascadeMemory | head -80; find CascadeMemory -name '*.lean' | wc -l; ls CascadeMemory/Inquiry CascadeMemory/Organization CascadeMemory/State
+cd ../casc; git log -1 --format='%h %cI'; ls; cat lakefile* lean-toolchain lake-manifest.json | head -60; find . -name '*.lean' | wc -l
+cd ..; grep -rhoE '^(public )?import Mathlib[A-Za-z0-9_.]*' casc cde/CascadeMemory | sort | uniq -c | sort -rn | head -40
+
+# [2026-12-25 02:56 UTC] Inspect the pinned build configuration and fetch Lean 4.36.0
+cd /home/claude/w
+ls cde/CascadeRuntime cde/CascadeRuntime/* | head -60; find cde/CascadeRuntime casc -name 'lakefile*' -o -name 'lean-toolchain' -o -name 'lake-manifest.json' | head; 
+f=$(find cde casc -name lake-manifest.json | head -1); [ -n "$f" ] && cat $f | head -90
+(curl -sL -o lean.tar.zst https://github.com/leanprover/lean4/releases/download/v4.36.0/lean-4.36.0-linux.tar.zst && which zstd && mkdir -p lean && tar --zstd -xf lean.tar.zst -C lean --strip-components 1 && lean/bin/lean --version)
+
+# [2026-12-25 02:56 UTC] Read the runtime's instructions and lock
+cd /home/claude/w; cat cde/CascadeRuntime/START_HERE.md | head -80; head -c 3500 cde/CascadeRuntime/RUNTIME_LOCK.json; ls -la lean.tar.zst; which zstd; python3 --version; cat casc/NATIVE/LEAN/lakefile.toml | head -60; python3 - <<'E'
+import json,re
+m=json.load(open('casc/NATIVE/LEAN/lake-manifest.json'))
+for p in m['packages']: print(p['name'],p.get('rev'),p.get('inputRev'))
+E
+
+# [2026-12-25 02:56 UTC] Read the fetch and provisioning scripts
+cd /home/claude/w/cde; cat scripts/fetch-runtime.sh | head -70; sed -n 1,60p scripts/provision-session.sh; python3 -m json.tool VERSIONS.json | head -80; pip list 2>/dev/null | grep -i zstandard
+
+# [2026-12-25 02:56 UTC] Provision the pinned foundation with full Mathlib in the background
+cd /home/claude/w/cde; mkdir -p /home/claude/ch; rm -f ../lean.tar.zst
+(CASCADE_HOME=/home/claude/ch timeout 3000 scripts/provision-session.sh --full --no-directory > /home/claude/w/prov.log 2>&1; echo "exit $?" >> /home/claude/w/prov.log) &
+sleep 270; tail -5 /home/claude/w/prov.log; du -sh /home/claude/ch
+
+# [2026-12-25 02:56 UTC] Map the existing instrument sources
+cd /home/claude/w/cde; ls scripts CascadeLab CascadeLab/* CascadeServer CascadeMemory/consolidation| head -190; grep -rln "sweep" --include=*.py . | head -20
+
+# [2026-12-25 03:01 UTC] Locate the build and measure the corpus closure
+cd /home/claude/w; L=$(find /home/claude/ch -type d -name LEAN | head -1); echo $L; find /home/claude/ch -name lean -type f -path '*bin*' | head; rm -rf lean
+cat > build.py <<'E'
+import re,sys,os,subprocess,time,threading,pathlib,heapq,json
+SRC=pathlib.Path('/home/claude/w/cde'); OUT=pathlib.Path('/home/claude/w/out'); 
+import collections
+mods={}
+for p in (SRC/'CascadeMemory').rglob('*.lean'):
+    if 'consolidation' in p.parts: continue
+    mods['.'.join(p.relative_to(SRC).with_suffix('').parts)]=p
+imp={}
+for m,p in mods.items():
+    t=p.read_text()
+    imp[m]=[x for x in re.findall(r'^(?:public )?(?:meta )?import (?:all )?([\w.\u00ab\u00bb]+)',t,re.M)]
+def closure(roots):
+    s=set();st=list(roots)
+    while st:
+        m=st.pop()
+        if m in s: continue
+        s.add(m); st+= [i for i in imp[m] if i in mods]
+    return s
+if __name__=='__main__':
+    pats=sys.argv[1:]
+    roots=[m for m in mods if any(re.match(p,m) for p in pats)]
+    C=closure(roots)
+    print('roots',len(roots),'closure',len(C), 'wholeMathlib',sum('Mathlib' in imp[m] for m in C),flush=True)
+    if os.environ.get('DRY'): sys.exit()
+    env=dict(os.environ); LP=env['CLP']; env['LEAN_PATH']=str(OUT)+':'+LP; lean=env['CLEAN']
+    done=set(m for m in C if (OUT/(m.replace('.','/')+'.olean')).exists()); fail={}; run=set(); lock=threading.Condition()
+    users=collections.defaultdict(set)
+    for m in C:
+        for i in imp[m]:
+            if i in C: users[i].add(m)
+    t0=time.time(); times={}
+    def depth(m,memo={}):
+        if m in memo: return memo[m]
+        memo[m]=1+max([depth(u) for u in users[m]],default=0); return memo[m]
+    order=sorted(C-done,key=lambda m:-depth(m))
+    def worker():
+        while True:
+            with lock:
+                while True:
+                    todo=[m for m in order if m not in done and m not in fail and m not in run]
+                    if not todo: return
+                    bad=[m for m in todo if any(i in fail for i in imp[m])]
+                    for m in bad: fail[m]='dep'
+                    r=next((m for m in todo if m not in fail and all(i not in C or i in done for i in imp[m])),None)
+                    if r: run.add(r); break
+                    lock.wait(5)
+            o=OUT/(r.replace('.','/')); o.parent.mkdir(parents=True,exist_ok=True)
+            t=time.time()
+            q=subprocess.run([lean,'-R',str(SRC),'-o',str(o)+'.olean.tmp','-i',str(o)+'.ilean',str(mods[r])],env=env,cwd=SRC,capture_output=True,text=True)
+            with lock:
+                run.discard(r); times[r]=time.time()-t
+                if q.returncode==0: os.rename(str(o)+'.olean.tmp',str(o)+'.olean'); done.add(r)
+                else: fail[r]=(q.stdout+q.stderr)[-600:]
+                if (len(done)+len(fail))%25==0: print(len(done),len(fail),int(time.time()-t0),flush=True)
+                lock.notify_all()
+    ts=[threading.Thread(target=worker) for _ in range(int(env.get('J','2')))]
+    [t.start() for t in ts];[t.join() for t in ts]
+    print('DONE',len(done),'fail',len(fail),'secs',int(time.time()-t0))
+    json.dump({'fail':fail,'times':times},open('/home/claude/w/build-%d.json'%int(t0),'w'),indent=0)
+    for k,v in list(fail.items())[:8]: print(k,v)
+E
+python3 - <<'E'
+E
+DRY=1 python3 build.py 'CascadeMemory\.(Inquiry|Organization|State)\.'
+DRY=1 python3 build.py 'CascadeMemory\.'
+DRY=1 python3 build.py 'CascadeMemory\.(Inquiry|Organization|State|Observation|Records|Relational|Matching|Dynamics|ChoiceSystem|Sufficiency|Withdrawal|Settling)\.'
+
+# [2026-12-25 03:01 UTC] Start compiling the corpus closure in the background
+cd /home/claude/w; L=/home/claude/ch/lab-work/foundations/1.0.1-385de38018e0bcf0/NATIVE/LEAN
+CLP=$L/.lake/build/lib/lean; for d in $L/.lake/packages/*/.lake/build/lib/lean; do CLP=$CLP:$d; done
+cat > env.sh <<E
+export CLP="$CLP"
+export CLEAN=/home/claude/ch/runtime-home/toolchains/lean-4.36.0-linux/bin/lean
+export LEAN_PATH=/home/claude/w/out:$CLP
+E
+. ./env.sh; ls $L/.lake/packages; echo 'import Mathlib
+#check Nat' > t.lean; time $CLEAN t.lean
+nohup sh -c ". ./env.sh; J=2 python3 build.py 'CascadeMemory\.(Inquiry|Organization|State)\.'; J=2 python3 build.py 'CascadeMemory\.(Observation|Records|Relational|Matching|Dynamics|ChoiceSystem|Sufficiency|Withdrawal|Settling)\.'; J=2 python3 build.py 'CascadeMemory\.'" > build.log 2>&1 &
+sleep 150; cat /home/claude/w/build.log
+
+# [2026-12-25 03:01 UTC] Read the existing sweep's design
+cd /home/claude/w/cde/CascadeServer/gateway/cascade_gateway; wc -l sweep.py facts.py leads.py pointofuse.py candidates.py structure.py population.py; sed -n 1,110p sweep.py; ls ../../sandbox ../../config; wc -l ../../../CascadeMemory/consolidation/*.{py,lean}
+
+# [2026-12-25 03:05 UTC] Set up shared notes and a serialized Lean runner
+cd /home/claude/w; cat build.log; uptime; free -m | head -2
+mkdir -p shared A B C D1 D2 E
+cat > shared/lr <<'E'
+#!/bin/bash
+# lr FILE.lean [timeout_s] : elaborate one Lean file against the pinned corpus. One at a time machine-wide (waits its turn).
+. /home/claude/w/env.sh
+exec flock /home/claude/w/.leanlock timeout "${2:-240}" "$CLEAN" -R "$(dirname "$(realpath "$1")")" "$1"
+E
+chmod +x shared/lr
+cat > shared/ENV.md <<'E'
+# Local disposable environment
+- Corpus source, read-only for you: /home/claude/w/cde/CascadeMemory (research corpus, 2,292 Lean files) and
+  /home/claude/w/casc/NATIVE/LEAN (adopted foundation: Cascade, Organization, Form, Inquiry...). Pinned: 2867dcac, 24 Dec 2026.
+  The whole of the pinned Mathlib is compiled. Lean 4.36.0.
+- `/home/claude/w/shared/lr FILE.lean [timeout]` elaborates a file (e.g. `import CascadeMemory.Inquiry.Wanted`). Lean
+  metaprogramming (`run_cmd`, `#eval`, MetaM, environment traversal) is available. It takes a machine-wide lock: ONE Lean at a time,
+  so expect to wait, batch your work into few files, and never call lean directly. Import what you need, not all of Mathlib, when you can.
+- The corpus is compiling in the background (log /home/claude/w/build.log; oleans in /home/claude/w/out). If an import is
+  missing, `ls` its .olean there; Inquiry, Organization and State come first. Do not start builds or edit cde, casc, out.
+- Write only in your own directory under /home/claude/w. Nothing is committed, pushed, published, or written to the Lab.
+- The machine has 2 cores and 7 GB: no parallel heavy jobs; run Python indexes once and save them.
+- The live Lab (tools mcp__Cascade_Lab__*, load by ToolSearch) serves the same corpus revision. READ-ONLY use:
+  search_theorems (match= words|pattern|loogle|shape|related), inspect_definition, trace_dependencies, development, existing,
+  sweep_candidates, compare_unfolded, find_related_mathlib_results. Do not create workspaces, open/join commissions, or
+  use any write tool. All Lab workspaces are busy with active work; leave them alone.
+- Do not read anything about commission B075 or branches named lab/b075-*, and do not fetch from GitHub: its results are sealed
+  for this evaluation. Do not read other investigators' directories unless your instructions say so.
+E
+sleep 60; tail -2 build.log; ls out -R | grep -c olean$
+
+# [2026-12-25 03:07 UTC] Wait for the compile and the investigators
+sleep 580; tail -3 /home/claude/w/build.log
+
+# [2026-12-25 03:16 UTC] Diagnose the slow compile and look for prebuilt corpus releases
+cd /home/claude/w; uptime; ps aux --sort=-%cpu | grep -v root/.claude | head -12 | cut -c1-200; vmstat 2 4; free -m|head -2; tail -2 build.log; curl -s https://api.github.com/repos/WillWhittakerDHP/Cascade-Development-Environment/releases | python3 -c "
+import json,sys
+for r in json.load(sys.stdin): print(r['tag_name'],r['published_at'],[ (a['name'],a['size']//10**6) for a in r['assets']][:12])"
+
+# [2026-12-25 03:17 UTC] Restart the compile with light files first
+cd /home/claude/w; python3 - <<'E'
+import re
+s=open('build.py').read()
+s=s.replace("    def depth(m,memo={}):","""    heavy={}
+    def hv(m):
+        if m not in heavy:
+            heavy[m]=False; heavy[m]= 'Mathlib' in imp[m] or any(hv(i) for i in imp[m] if i in mods)
+        return heavy[m]
+    if env.get('LIGHT'):
+        C={m for m in C if not hv(m)}
+        print('light',len(C),flush=True)
+    def depth(m,memo={}):""")
+s=s.replace("done=set(m for m in C if (OUT","done=set(m for m in C if (OUT")
+open('build.py','w').write(s)
+E
+pkill -f build.py; sleep 1; pkill -f 'lean -R /home/claude/w/cde -o'; rm -f $(find out -name '*.tmp')
+nohup sh -c ". ./env.sh; export J=2; LIGHT=1 python3 build.py 'CascadeMemory\.(Inquiry|Organization|State)\.'; LIGHT=1 python3 build.py 'CascadeMemory\.(Observation|Records|Relational|Dynamics|ChoiceSystem|Sufficiency|Withdrawal|Settling|Matching|Reference|Answer)\.'; python3 build.py 'CascadeMemory\.(Inquiry|Organization|State)\.'; LIGHT=1 python3 build.py 'CascadeMemory\.'; python3 build.py 'CascadeMemory\.'" > build.log 2>&1 &
+sleep 420; cat build.log; find out -name '*.olean' | wc -l
+
+# [2026-12-25 03:24 UTC] Wait and check progress
+sleep 590; grep -E 'DONE|light|roots' /home/claude/w/build.log; tail -1 /home/claude/w/build.log; ls /home/claude/w/{A,B,C,D1,E}
+
+# [2026-12-25 03:24 UTC] Wait and check progress
+sleep 590; grep -E 'DONE|light|roots' /home/claude/w/build.log; tail -1 /home/claude/w/build.log
+
+# [2026-12-25 03:44 UTC] Wait for the remaining investigators
+sleep 595; tail -2 /home/claude/w/build.log
+
+# [2026-12-25 03:44 UTC] Wait for the remaining investigators
+sleep 595; tail -2 /home/claude/w/build.log; ls -la /home/claude/w/B /home/claude/w/B/data | tail -40; tail -3 /home/claude/w/D1/log.md | cut -c1-300
+
+# [2026-12-25 03:48 UTC] Check compile and investigator progress
+tail -2 /home/claude/w/build.log; grep DONE /home/claude/w/build.log; find /home/claude/w/out -name '*.olean' | wc -l; ls -la /home/claude/w/B; tail -2 /home/claude/w/D1/log.md | cut -c1-300
+
+# [2026-12-25 03:48 UTC] Cap the build and wait for investigators
+cd /home/claude/w; (while ! [ $(grep -c DONE build.log) -ge 4 ]; do sleep 5; done; pkill -f build.py; pkill -f 'lean -R /home/claude/w/cde -o') >/dev/null 2>&1 &
+sleep 580; grep -E 'DONE' /home/claude/w/build.log; tail -1 /home/claude/w/build.log; ls -la /home/claude/w/B/data | tail -12
+
+# [2026-12-25 03:49 UTC] See whether B075's work has merged
+cd /home/claude/w; git ls-remote https://github.com/WillWhittakerDHP/Cascade-Development-Environment refs/heads/main 'refs/heads/lab/b075*'; curl -s 'https://github.com/WillWhittakerDHP/Cascade-Development-Environment/commits/main.atom' | grep -E '<title>|<updated>' | head -14
+
+# [2026-12-25 03:50 UTC] Check the blind arm's log and which files are new on main
+cd /home/claude/w; ls -la --time-sort D1 2>/dev/null || ls -lat D1; cat D1/log.md | cut -c1-260; grep DONE build.log; tail -1 build.log; git -C cde fetch -q origin main && git -C cde diff --stat 2867dcac origin/main -- CascadeMemory | grep -v consolidation | cut -c1-120 | tail -30
+
+# [2026-12-25 03:50 UTC] Wait and check progress
+sleep 420; cd /home/claude/w; grep -E DONE build.log; tail -1 build.log; ls -lat B B/data | head -20; ps aux | grep 'bin/lean' | grep -v grep | awk '{print $10,$NF}'
+
+# [2026-12-25 03:57 UTC] See what remains uncompiled and check B's engine
+cd /home/claude/w; python3 - <<'E'
+import sys; sys.argv=['x']; sys.path.insert(0,'.')
+import build as b,re
+R=[m for m in b.mods if re.match(r'CascadeMemory\.(Inquiry|Organization|State)\.',m)]
+C=b.closure(R); miss=[m for m in C if not (b.OUT/(m.replace('.','/')+'.olean')).exists()]
+print(len(C),len(miss)); print(sorted(miss)[:70])
+E
+sleep 400; ls -lat B | head -8; tail -5 B/log_full.txt B/progress.log; tail -1 build.log
+
+# [2026-12-25 04:04 UTC] Diagnose build and engine progress
+cd /home/claude/w; cat B/progress.log; echo; tail -n 3 build.log; ps aux | grep -E 'bin/lean|build.py|flock' | grep -v grep | awk '{print $2,$3,$4,$9,$10,$NF}'; find out -name '*.olean' | wc -l; ls -la D1; for m in Organization/Supplier Organization/Lift State Organization/Views Inquiry/ChangeVersusRevision; do echo $m $(find cde/CascadeMemory/$m -name '*.lean' | wc -l) $(find out/CascadeMemory/$m -name '*.olean' | wc -l); done
+
+# [2026-12-25 04:04 UTC] Restart a targeted compile and wait
+cd /home/claude/w; pkill -f build.py; pkill -f "sh -c . ./env.sh"; sleep 1; pkill -f 'lean -R /home/claude/w/cde -o'; find out -name '*.tmp' -delete
+nohup sh -c ". ./env.sh; export J=2; python3 build.py 'CascadeMemory\.(Organization\.(Views|Lift|Supplier|Occupancy|Redescription|Symmetry)|State|Inquiry\.(ChangeVersusRevision|Revision|Issues|Resolution|Closure|Menus))\.'" > build2.log 2>&1 &
+sleep 500; cat build2.log; ps aux | grep -E 'bin/lean' | grep -v -E 'grep|flock' | awk '{print $3,$4,$10,$NF}'; cat B/progress.log | tail -4 | cut -c1-400; ls -la D1 | tail -3
+
+# [2026-12-25 04:12 UTC] Freeze and read the first mechanical candidate list
+cd /home/claude/w; mkdir -p D2; cp B/candidates.json D2/candidates.json; python3 - <<'E'
+import json,collections
+c=json.load(open('/home/claude/w/D2/candidates.json')); c=c if isinstance(c,list) else c.get('candidates',c)
+print(len(c), list(c[0].keys())); print(collections.Counter(str(x.get('developments')) for x in c).most_common(25))
+print(sum(bool(x['automation_closes_it']) for x in c))
+for x in c[:14]: print(x['rank'],x['P'],'→',x['Q'],'|',x['remaining_premises'] if len(str(x['remaining_premises']))<200 else '…',x['automation_closes_it'],'\n   ',x['statement'][:330].replace('\n',' '))
+k=[x for x in c if sum(d in str(x['developments']) for d in ('Inquiry','Organization','State'))>=2]
+print('IOS pairs',len(k))
+for x in k[:25]: print(x['rank'],x['P'],'→',x['Q'])
+E
+ps aux|grep -c D1; ls -la /proc/*/cwd 2>/dev/null | grep D1 | head -3
+
+# [2026-12-25 04:12 UTC] Wait for the scoped run and targeted compile
+sleep 540; cd /home/claude/w; cat build2.log; ls -la D1 | tail -3; ls B
+
+# [2026-12-25 04:21 UTC] Find what is blocking the compile
+cd /home/claude/w; ps aux | grep -E 'bin/lean|flock|build.py' | grep -v grep | awk '{print $2,$3,$4,$6/1e6"GB",$9,$10,$NF}'; vmstat 2 3; find out -name '*.olean' -newer build2.log | wc -l; find out -name '*.olean' -newer build2.log | head -40; grep -n "import" cde/CascadeMemory/Histories/Edits/EditTargets.lean; grep -rl "Edits.EditTargets" cde/CascadeMemory --include=*.lean | head
+
+# [2026-12-25 04:22 UTC] Save B's progress log before ending the old run
+cd /home/claude/w; cut -c1-330 B/progress.log; cp B/progress.log shared/B_run1_progress.log; ls -la B/data; ps -ef | grep 20431 | grep -v grep | head -3; ps -o ppid=,args= -p 19060
+
+# [2026-12-25 04:22 UTC] End the finished-but-lingering run and read recall output
+cd /home/claude/w; kill 19179; cat B/data/stats.json | head -c 2600; python3 - <<'E'
+import json
+for f in ('recall_cocite','recall_nested','random'):
+    d=json.load(open(f'/home/claude/w/B/data/{f}.json')); print(f,type(d),str(d)[:900])
+E
+
+# [2026-12-25 04:22 UTC] Wait for progress
+sleep 590; cd /home/claude/w; cat build2.log; find out -name '*.olean' -newer build2.log | wc -l; ls -la D1|tail -3; ls -la B | tail -8
+
+# [2026-12-25 04:22 UTC] Wait for progress
+sleep 590; cd /home/claude/w; cat build2.log; find out -name '*.olean' -newer build2.log | wc -l; ls -la D1|tail -3; ls -la B | tail -8;  ps aux | grep -E 'bin/lean|flock' | grep -v grep | awk '{print $2,$3,$9,$10,$NF}'
+
+# [2026-12-25 04:42 UTC] Work out the minimal remaining modules
+cd /home/claude/w; grep -rlE "GroundsOnOrganization|FreeBeyondOrganization|structure Change\b|def Change\b|Passage\b" cde/CascadeMemory/{Organization/Views,Organization/Lift,State/Present,Inquiry/ChangeVersusRevision} --include=*.lean | head -20
+python3 - <<'E'
+import sys; sys.argv=['x']; sys.path.insert(0,'.')
+import build as b,re
+def miss(p):
+    R=[m for m in b.mods if re.match(p,m)]
+    C=b.closure(R); return len(R),[m for m in C if not (b.OUT/(m.replace('.','/')+'.olean')).exists()]
+for p in [r'CascadeMemory\.Organization\.Views\.',r'CascadeMemory\.Organization\.Lift\.',r'CascadeMemory\.State\.',r'CascadeMemory\.Inquiry\.ChangeVersusRevision',r'CascadeMemory\.Organization\.Occupancy',r'CascadeMemory\.Dynamics',r'CascadeMemory\.Settling',r'CascadeMemory\.Inquiry\.DisturbingTests',]:
+    n,m=miss(p); print(p,n,len(m),[ (x[14:], 'M' if 'Mathlib' in b.imp[x] else '') for x in m][:16])
+E
+
+# [2026-12-25 04:42 UTC] Build the minimal remaining modules
+cd /home/claude/w; pkill -f build.py; sleep 1; pkill -f 'lean -R /home/claude/w/cde -o'; find out -name '*.tmp' -delete
+nohup sh -c ". ./env.sh; export J=2; python3 build.py 'CascadeMemory\.(Organization\.(Views|Lift|Occupancy)|State|Inquiry\.ChangeVersusRevision)\.'; J=1 python3 build.py 'CascadeMemory\.(Settling|Inquiry\.DisturbingTests|Dynamics)\.'" > build3.log 2>&1 &
+sleep 560; cat build3.log; find out -name '*.olean' -newer build3.log | wc -l; cut -c1-300 B/progress.log; ls -la B | tail -6
+
+# [2026-12-25 04:51 UTC] Wait and watch the running arms
+cd /home/claude/w; tail -3 build3.log; ls -la D1 | tail -3; for i in $(seq 1 56); do sleep 10; done; ls -la D1 D2 C/round2 2>/dev/null | tail -14; tail -1 build3.log; ps aux | grep -E 'bin/lean' | grep -v -E 'grep|flock' | awk '{print $3,$9,$10,$NF}'
+
+# [2026-12-25 05:01 UTC] Unseal: list B075's published corpus changes
+mkdir -p /home/claude/sealed && cd /home/claude/sealed && git clone -q --no-tags /home/claude/w/cde n 2>/dev/null; cd n; git fetch -q https://github.com/WillWhittakerDHP/Cascade-Development-Environment main 'refs/heads/lab/b075-*:refs/remarks/b075/*'; git checkout -q FETCH_HEAD 2>/dev/null; git fetch -q https://github.com/WillWhittakerDHP/Cascade-Development-Environment main; git checkout -q FETCH_HEAD; git log --format='%h %cI %an | %s' 2867dcac..HEAD -- CascadeMemory | head -30; git log --format='== %h %s' --stat=110 2867dcac..HEAD -- CascadeMemory | grep -v consolidation | head -70
+
+# [2026-12-25 05:01 UTC] Read B075's constructions
+cd /home/claude/sealed/n/CascadeMemory; grep -nE '^(theorem|lemma|def|abbrev|structure|noncomputable def|import|instance)' Organization/Supplier/{Realization,Modes,ModesNotFromAtoms,UnknownOrganization,Splicing}.lean State/Present/{OrganizationModes,Routes,ChangeTold,UnrecordedBearers}.lean | cut -c1-210; sed -n 1,60p Organization/Supplier/Realization.lean
+
+# [2026-12-25 05:01 UTC] Read what each B075 file claims
+cd /home/claude/sealed/n/CascadeMemory; for f in Organization/Supplier/{Readings,Modes,UnknownOrganization,Splicing} State/Present/{OrganizationModes,ChangeTold,Routes} Organization/Occupancy/LosingLinks Inquiry/ChangeVersusRevision/ConservedOrganization; do echo "#### $f"; awk '/^\/-!/{p=1} p{print} /^-\/|-\/$/{if(p)exit}' $f.lean | cut -c1-600 | head -45; done; curl -sL https://github.com/WillWhittakerDHP/Cascade-Development-Environment/pull/575 | python3 -c "
+import sys,re,html
+t=sys.stdin.read(); m=re.search(r'<meta property=\"og:description\" content=\"(.*?)\"',t,re.S); print('PR:',html.unescape(m.group(1))[:1500] if m else None)"
+git -C .. log -1 --format=%B ad20c8ec | head -60
+
+# [2026-12-25 05:01 UTC] Compare B075's forgetting theorem with the blind arm's homing theorem
+cd /home/claude/sealed/n/CascadeMemory; sed -n 1,100p State/Observation/ForgettingWords.lean; echo =======D1; grep -nE -A8 'def Settled|theorem (homing_iff|homing_short|synchronizing_iff|all_goals|homing_of_reduced|formation_succession_iff|no_uniform_horizon)' /home/claude/w/D1/Results.lean; echo; cat /home/claude/w/D2/log.md
+
+# [2026-12-25 05:02 UTC] Trace B075's branches for the independent proofs and their compression
+cd /home/claude/sealed/n; for b in critic-1 formalizer-1 formalizer-2 formalizer-2-state formalizer-3; do git fetch -q https://github.com/WillWhittakerDHP/Cascade-Development-Environment refs/heads/lab/b075-$b:refs/remarks/$b 2>/dev/null; echo "== $b"; git log --format='  %h %cI %s' 2867dcac..refs/remarks/$b | head; git diff --stat=130 2867dcac...refs/remarks/$b -- CascadeMemory | grep -v consolid; done
+git show refs/remarks/formalizer-3 --format=%B -s | head -30
+
+# [2026-12-25 05:02 UTC] Measure the independent development before and after reuse
+cd /home/claude/sealed/n; P=CascadeMemory/Organization/Occupancy
+for c in 99063d30 d16977b3 1dcaf0e5 5970fb6c; do echo "== $c"; for f in $(git ls-tree -r --name-only $c -- CascadeMemory Research 2>/dev/null | grep -E 'ProbedOrg|VisitedRec|LosingLinks|PresentQuestions|ForgettingWords|Research/'); do echo "$f $(git show $c:$f | wc -l)"; done; done
+git show 1dcaf0e5:$P/ProbedOrganizations.lean > /tmp/probed.lean; sed -n 1,60p /tmp/probed.lean; grep -nE '^(theorem|def|private theorem|structure|inductive)' /tmp/probed.lean | cut -c1-170; grep -n -A14 'theorem exists_org_iff\|theorem recorded_bearers_iff\|theorem moving_settles_iff\|theorem movement_accounts_iff' /tmp/probed.lean | cut -c1-200
+
+# [2026-12-25 05:02 UTC] Compare the replaced theorem with what replaced it
+cd /home/claude/sealed/n; git show 1dcaf0e5:CascadeMemory/Organization/Occupancy/VisitedRecords.lean 2>/dev/null | sed -n 1,40p; cat CascadeMemory/State/Present/UnrecordedBearers.lean | sed -n 1,66p; grep -n -A8 'theorem exists_fits_iff\|theorem exists_fits_iff_not_conflict\|def Fits\|def Conflict' CascadeMemory/Organization/Supplier/Readings.lean; grep -n -A4 'theorem exists_org_agree' CascadeMemory/Organization/Supplier/Realization.lean; ls -la /home/claude/w/D2 /home/claude/w/C/round2 /home/claude/w/B/newout 2>/dev/null | tail -20; tail -4 /home/claude/w/D2/log.md | cut -c1-300
+
+# [2026-12-25 05:02 UTC] Test a realization-gap detector on the pre-B075 corpus
+mkdir -p /home/claude/w/F && cd /home/claude/w/F && . ../env.sh
+python3 - <<'E'
+import sys; sys.argv=['x']; sys.path.insert(0,'/home/claude/w')
+import build as b,re,os
+ok=[m for m in b.mods if (b.OUT/(m.replace('.','/')+'.olean')).exists() and not re.search('Controls',m)]
+L='/home/claude/ch/lab-work/foundations/1.0.1-385de38018e0bcf0/NATIVE/LEAN'
+f=[]
+for lib in ('Organization','Cascade','Inquiry','Form'):
+    for r,_,fs in os.walk(f'{L}/.lake/build/lib/lean/{lib}'):
+        f+=[os.path.relpath(os.path.join(r,x),f'{L}/.lake/build/lib/lean')[:-6].replace('/','.') for x in fs if x.endswith('.olean')]
+print(len(ok),len(f))
+open('imports.txt','w').write('\n'.join('import '+m for m in f+ok))
+E
+cat > body.lean <<'E'
+open Lean Meta
+/-- corpus module? -/
+def isCorpusMod (m : Name) : Bool := m.getRoot ∈ [`CascadeMemory, `Cascade, `Organization, `Form, `Inquiry]
+def corpus (env : Environment) (n : Name) : Bool := match env.getModuleIdxFor? n with
+  | some i => isCorpusMod env.header.moduleNames[i.toNat]!
+  | none => false
+/-- does `e` contain `Exists` over type with head S whose body applies `f` to the bound variable? -/
+partial def realizes (S f : Name) (e : Expr) : Bool := (e.find? fun x =>
+  if x.isAppOfArity ``Exists 2 then
+    let t := x.appFn!.appArg!; let b := x.appArg!
+    t.getAppFn.constName? == some S && match b with
+      | .lam _ _ body _ => (body.find? fun y => y.getAppFn.constName? == some f && y.getAppArgs.any fun a => a.hasLooseBVars && (a.isBVar)).isSome
+      | _ => false
+  else (x.isAppOf ``Set.range && (x.find? fun y => y.constName? == some f).isSome) ||
+       (x.isAppOf ``Function.Surjective && (x.find? fun y => y.constName? == some f).isSome)).isSome
+run_meta do
+  let env ← getEnv
+  let mut maps : Array (Name × Name × Name) := #[]
+  let mut thms : Array (Name × Expr) := #[]
+  for (n, ci) in env.constants.map₁.toList do
+    unless corpus env n do continue
+    if n.isInternalDetail then continue
+    match ci with
+    | .thmInfo t => thms := thms.push (n, t.type)
+    | .defnInfo d =>
+      if (← isInstance n) || env.isProjectionFn n then continue
+      let r ← try forallTelescopeReducing d.type fun xs b => do
+          let some T := b.getAppFn.constName? | return none
+          unless corpus env T && isStructure env T && !(← isProp b) do return none
+          -- last explicit argument whose type is a corpus structure
+          let mut S := none
+          for x in xs do
+            if (← x.fvarId!.getBinderInfo) == .default then
+              if let some s := (← inferType x).getAppFn.constName? then
+                if corpus env s && isStructure env s && s != T then S := some s
+          return S.map fun s => (n, s, T)
+        catch _ => pure none
+      if let some m := r then maps := maps.push m
+    | _ => pure ()
+  -- inverted index: constants in theorem types
+  let mut idx : NameMap (Array Nat) := {}
+  for i in [0:thms.size] do
+    for c in thms[i]!.2.getUsedConstants do idx := idx.insert c ((idx.find? c |>.getD #[]).push i)
+  let mut out := #[]
+  for (f, S, T) in maps do
+    let us := idx.find? f |>.getD #[]
+    let real := us.filter fun i => realizes S f thms[i]!.2
+    out := out.push (us.size, real.size, f, S, T, real[0]?.map fun i => thms[i]!.1)
+  out := out.qsort fun a b => a.1 > b.1
+  IO.println s!"theorems {thms.size} structure-to-structure maps {maps.size}; realized {(out.filter (·.2.1>0)).size}; used>=5 & unrealized {(out.filter fun o => o.1>=5 && o.2.1==0).size}"
+  for (u, r, f, S, T, w) in out do
+    if u ≥ 5 then IO.println s!"{u}\t{r}\t{f}\t{S} → {T}\t{w}"
+E
+{ cat imports.txt; echo; cat body.lean; } > Gap.lean
+time ../shared/lr Gap.lean 1500 > gap.out 2>&1; head -60 gap.out
+
+# [2026-12-25 05:07 UTC] Rerun the gap detector with a sharper criterion
+cd /home/claude/w/F
+python3 - <<'E'
+s=open('body.lean').read()
+# sharper: theorem quantifies over some t : T, and its CONCLUSION (after binders, either side of iff / conjunct) is an existential over S mentioning f s and that t
+s=s.replace("run_meta do\n  let env ← getEnv","""def realizesSharp (S f T : Name) (ty : Expr) : MetaM Bool := do
+  forallTelescope ty fun xs c => do
+    let ts ← xs.filterM fun x => return (← inferType x).getAppFn.constName? == some T
+    if ts.isEmpty then return false
+    let parts := if c.isAppOfArity ``Iff 2 then #[c.appFn!.appArg!, c.appArg!] else #[c]
+    return parts.any fun p => p.isAppOfArity ``Exists 2 && p.appFn!.appArg!.getAppFn.constName? == some S &&
+      (p.find? fun y => y.getAppFn.constName? == some f).isSome && ts.any fun t => p.containsFVar t.fvarId!
+run_meta do
+  let env ← getEnv""")
+s=s.replace("let real := us.filter fun i => realizes S f thms[i]!.2","let real ← us.filterM fun i => try realizesSharp S f T thms[i]!.2 catch _ => pure false")
+open('body2.lean','w').write(s)
+E
+{ cat imports.txt; echo; cat body2.lean; } > Gap2.lean
+../shared/lr Gap2.lean 1500 > gap2.out 2>&1; head -3 gap2.out; awk -F'\t' '$2>0' gap2.out; grep -n 'Org.atoms' gap2.out; awk -F'\t' '$1>=5 && $2==0' gap2.out | head -12
+ls -la ../D2 ../C/round2 ../B/newout 2>/dev/null | tail -8; tail -3 ../D2/log.md | cut -c1-250
+
+# [2026-12-25 05:12 UTC] Independently re-elaborate both arms' results
+cd /home/claude/w; for f in D1 D2; do cp $f/Results.lean F/$f.lean; grep -nE '\bsorry\b|^axiom|native_decide|implemented_by|unsafe' $f/Results.lean; grep -oE '^(theorem|lemma) [A-Za-z_.0-9]+' $f/Results.lean | wc -l; done; grep -n '^import' D1/Results.lean D2/Results.lean; for f in D1 D2; do shared/lr F/$f.lean 900 > F/$f.out 2>&1; echo "$f exit $?"; grep -cE 'error' F/$f.out; grep -E 'axioms' F/$f.out | sort | uniq -c | cut -c1-160 | head -40; done
+
+# [2026-12-25 05:17 UTC] Wait for the cross-examinations
+sleep 560; ls -la /home/claude/w/B/newout /home/claude/w/C/round2 | tail -12; ps aux | grep -E 'bin/lean' | grep -v -E 'grep|flock' | awk '{print $3,$9,$10,$NF}'; tail -1 /home/claude/w/build3.log
+
+# [2026-12-25 05:27 UTC] Check what the new files still need
+cd /home/claude/w; python3 - <<'E'
+import sys; sys.argv=['x']; sys.path.insert(0,'.')
+import build as b,re,pathlib
+N=pathlib.Path('/home/claude/sealed/n/CascadeMemory')
+for f in ['Inquiry/DisturbingTests/PresentQuestions','Organization/Occupancy/LosingLinks','Inquiry/ChangeVersusRevision/ConservedOrganization','State/Present/ChangeTold','State/Observation/ForgettingWords']:
+    im=re.findall(r'^import (CascadeMemory[\w.]+)',(N/(f+'.lean')).read_text(),re.M)
+    C=b.closure([i for i in im if i in b.mods]); print(f,'missing',[m[14:] for m in C if not (b.OUT/(m.replace('.','/')+'.olean')).exists()])
+E
+find B/newout -name '*.olean' 2>/dev/null; sleep 420; tail -1 build3.log; find B/newout -name '*.olean' | wc -l
+
+# [2026-12-25 05:34 UTC] Stop the background build and wait
+cd /home/claude/w; pkill -f build3 ; pkill -f build.py; pkill -f 'lean -R /home/claude/w/cde -o'; tail -20 C/round2/Audit.log | cut -c1-200; sleep 400; ls -t B | head -5; ls -t C/round2 | head -3
+
+# [2026-12-25 05:40 UTC] Check that the files survived and wait for the agents
+cd /home/claude/w && ls; ls -t B/oos B/data | head -20; ls -t C/round2 | head -4; cp -r D1/Results.lean D2/Results.lean /tmp/ 2>/dev/null; sleep 480; ls -lat B/oos | head -8; ls -lat C/round2 | head -4
+
+# [2026-12-25 05:49 UTC] Recheck C's Lean and read the pilot's keepers
+cd /home/claude/w; grep -rn -iE "keep|kept" B/oos/*.py B/REPORT.md B/oos/run_oos.log 2>/dev/null | head -20; python3 - <<'E'
+import json
+d=json.load(open('B/oos/pilot.json')); print(type(d),len(d)); x=d if isinstance(d,list) else list(d.items()); print(json.dumps(x[0])[:900])
+E
+tail -40 B/REPORT.md | cut -c1-400
+grep -cE '\bsorry\b' C/round2/R2.lean C/lean/All2.lean
+shared/lr C/round2/R2.lean 900 > F/R2.out 2>&1; echo R2 $? $(grep -c error F/R2.out); shared/lr C/lean/All2.lean 900 > F/All2.out 2>&1; echo All2 $? $(grep -c 'error' F/All2.out); grep -hoE 'sorryAx|ofReduceBool' F/R2.out F/All2.out | sort | uniq -c
+grep -n -A7 'theorem predict\b\|theorem leftover_iff_empty\|theorem needs_track\|theorem same_test_now_fails' C/round2/R2.lean | cut -c1-220
+
+# [2026-12-25 05:50 UTC] List the pilot pairs that later proofs used
+cd /home/claude/w; python3 - <<'E'
+import json
+d=json.load(open('B/oos/pilot.json'))
+for k,v in d.items(): print(k,type(v).__name__,len(v) if hasattr(v,'__len__') else v)
+def walk(x,p=''):
+    if isinstance(x,dict):
+        if any('used' in k.lower() or 'feed' in k.lower() or 'keep' in k.lower() for k in x) and any(x.get(k) is True or (isinstance(x.get(k),(int,list)) and x.get(k)) for k in x if 'used' in k.lower() or 'feed' in k.lower()): print(json.dumps(x)[:500])
+        for v in x.values(): walk(v)
+    elif isinstance(x,list):
+        for v in x: walk(v)
+walk(d)
+r=d.get('rows') or []
+print(json.dumps(r[0])[:500] if r else '')
+E
+
+# [2026-12-25 05:51 UTC] Write the assessment and bundle the evidence
+mkdir -p /home/claude/deliver/evidence && cd /home/claude/deliver
+cat > Composition_Discovery_Assessment.md <<'E'
+# Can the discovery of mathematical composition be made mechanical?
+
+Consolidated assessment, 25 December 2026. Pinned corpus: `2867dcac`, the last revision before B075.
+
+## Answer
+
+**Matching conclusions to premises: yes, cheaply, and it is mostly not worth doing.** A working matcher took minutes, produced 178,192 type-correct composites, and recovered 37–47% of the cross-development lemma steps already in our proofs. Of its best 200, the mathematical investigator defended two, and one of those was a finding.
+
+**The composition B075 achieved: not by matching.** Its decisive step was a new concept (`Organizational`, five laws) and a representation theorem (`exists_org_agree`: suppliers obeying those laws are, at finitely many keys and bearers, exactly organizations). Before that concept exists there is no premise to match. After it exists, its uses are easy to find, and `search_theorems(match="pattern")` already finds many of them.
+
+**Recommendation: do not build a composition engine or a new sweep kind.** One different lead is worth a small trial: heavily used constructions whose image nobody has characterised. A crude version of it, run on the pre-B075 corpus, puts B075's starting point third of 158. I designed that test after seeing B075, so this is a hypothesis and not a result.
+
+## How it was done
+
+Five investigators worked in fresh contexts: Sonnet for A, B, D and E, Opus for C. D had two arms, both blind to B075. Then came cross-examination and an out-of-sample test on the mathematics B075 and B074 published. All Lean ran in a private copy of the pinned build. Nothing was written to the Lab, the repositories or any commission, and GitHub Actions was not used.
+
+## What existing instruments already accomplish
+
+- **Named predicate, either direction.** `pattern` marks hits as conclusion, hypothesis or subterm. `Organizational ?A → _` returned 13 declarations in 2 ms.
+- **A shape you already have in mind.** `?r ≤ ?p → ?Q ?p → ?Q ?r` returned 20 antitone lemmas across developments.
+- **Duplicates and generalizations.** The sweep and `related` do this. `related` on `exists_org_agree` returns nothing, because it compares whole statements.
+
+What they do not do is take a theorem and list what it feeds or what supplies it. The sweep has no such kind, and it reports 0 `answers_question` leads over 61 open statements. In our trials `exact?` did not chain two corpus lemmas, and it cannot see through a definition such as `MinComplete`.
+
+## What modest extensions would add
+
+B built the matcher: index conclusions, confirm by unification, type-check the composite, state the leftover premises.
+
+| Measure | Result |
+|---|---|
+| Composites, scoped to Inquiry, Organization and State | 178,192 in 363 s (whole run 1,072 s, 4.6 GB) |
+| Those that only fill a data argument | 84% of 179,458 records |
+| Recall on 565 existing cross-development feeds | Lean 36.5%, static 46.7%; in the top 20, 31.5% and 37.7% |
+| Proof-premise composites that existing proofs actually use | 0.24% |
+| Random cross-development pairs that compose anyway | 1.8% |
+| Iteration | 12–14 new composites per composite, with no saturation by round 3 |
+| Per-declaration query on a saved index | 0.08–0.19 s |
+
+Two corrections came out of cross-examination. The Mathlib bridge was broken in every earlier run; once fixed it composed 70 of 257 past misses, but retrieval still surfaced none of them. Looser pruning raised recall in the top 20 from 33% to 38%, on the 458 pairs that could be re-tested.
+
+**C's reading of the best 200:** 116 trivial, 68 modest, 12 vacuous or mis-stated, 4 possibly worth stating, 2 defended.
+
+## Test against B075
+
+**Out of sample.** 11 of B075's 14 files and 2 of B074's 10 compiled locally, giving 138 new theorems.
+
+- 114 of the 138 statements use a newly introduced definition or structure.
+- Of 45 distinct lemma feeds, 4 join old results across developments. The frozen index had all four, at ranks 1, 12, 12 and 12. All four use one utility lemma, `Org.acyclic_of_wellFormed`.
+- Of 37 feeds involving a new result, the matcher found 18 once that result existed, 16 of them in the top five.
+
+So the matcher can help with *reuse* of a new theorem. It would not have proposed the theorem.
+
+**The proof compression is real.** B075's third investigator, working independently, wrote its own 619-line gluing construction (`VisitedRecords`). The realization theorem replaced it, and what remains is a 66-line corollary (`UnrecordedBearers`). That saving rests on 1,099 lines of shared theory (`Realization`, `Readings`), so it is reuse and not a net reduction from this one case. I did not test whether a tool could have noticed the overlap.
+
+**Ordinary investigation against the matcher.** Same task; 70-call budget each.
+
+| | Ordinary tools | With the matcher |
+|---|---|---|
+| Calls used | about 45 | 17 |
+| Strongest result | One test list settles the present state from every start iff each pair of starts can be settled | No single test run identifies a repair-and-install configuration, with the exact loss for a good mixed run |
+| Overlap with B075 | Independently proved B075's forgetting-word criterion, plus a version with readings | None found |
+| Matcher's part | n/a | None: "neither suggested nor confirmed any" |
+
+Both files re-elaborate cleanly with standard axioms only. This is one run per arm, and the ordinary arm also had five early Lab searches, so it does not measure relative speed. The second arm's explanation is the useful part: linking `Config` to the test `Model` "takes building a new structure, not matching a premise."
+
+## Lean experiments
+
+**Succeeded**
+- **Rank 129.** If present readings determine the next readings, whatever an adaptive inquiry would settle at stage *n* is settled by reading everything now. The engine found the join and isolated the premise. C proved the premise cannot be dropped and supplied it for deterministic dynamics (`predict`). Novelty was not checked.
+- **Two arms' results**, above: 27 and 17 theorems.
+- **`Family` into `Withdrawal`:** `survives_iff (isUpperSet_blocker U) …` compiles, a one-line corollary.
+
+**Failed or misled**
+- **Rank 99** looked excellent: a one-step check giving equivalence for all futures. Lean shows its leftover premise holds only when there are no operations.
+- **Ranks 163, 168 and 200** have contradictory hypotheses, for example `Finite ℕ`.
+- **`C.two_readings`:** three natural hypotheses, each provably indispensable, and jointly contradictory.
+- **`A.viaBoth`:** a proof chaining two developments whose statement also has a direct proof that needs neither theorem.
+
+## What the mechanisms establish
+
+| Output | Establishes | Only suggests |
+|---|---|---|
+| Type-checked composite | The conclusion follows from the leftover hypotheses | That it is new, non-vacuous or worth having |
+| Leftover premise | It suffices, given the rest | That it is missing mathematics. C's cases were a genuine gap, a known criterion, an impossibility, an obsolete assumption and bookkeeping |
+| Proof avoiding one side | That side is unnecessary | Nothing, if the attempt fails |
+| Countermodel | The hypothesis is needed | That the theorem is good |
+| Citation graph | What this proof uses | What the mathematics depends on |
+| No search hit | Nothing | Possible novelty |
+
+**Productive or trivial?** Four cheap tests together caught 15 of 108 trivial or vacuous composites. They flagged neither of the two promising ones they could test. The best single filter was "does Q hold without P?". Requiring that both sides be needed is a trap, because contradictory and padded composites pass it. Reading is still required.
+
+## What would need new discovery machinery
+
+1. **Inventing the concept** under which a representation theorem holds.
+2. **Building the structure** that lets one development's theorems apply to another's objects.
+3. **Choosing the instantiation**, such as applying a gluing theorem at a hull rather than at the set.
+
+A matcher searches a fixed vocabulary, and these three change it. A fair benchmark would hide a proof's auxiliary definitions and ask for them back.
+
+## The one lead worth trying: uncharacterised images
+
+For each map between corpus structures, ask whether any theorem says which targets it reaches. On the pre-B075 corpus:
+
+- 158 such maps, of which 62 are used in five or more statements and have no theorem of that form.
+- `Cascade.Org.atoms` is third by use, in 64 statements. Characterising its image is what B075's realization theorem did.
+- Ranked near it: `CellGen.Spec.org` (101), `Input.toA` (94), `Table.toInterp` (60), `Pres.top` (53).
+
+Cautions: this is one success, found in hindsight. My first criterion missed `Org.atoms` because of two incidental existentials, and I tightened it once. It covers 744 of about 2,290 research modules plus the foundation. Many of the 62 will be uninteresting.
+
+## Integration and cost
+
+- **Matcher:** build nothing. If it is ever wanted, it belongs in `search_theorems(match="related")` as an on-request answer, not in the sweep or a new index. E estimates 60–100 lines. Usage argues against it: `related` has had 13 research calls since 9 December.
+- **Uncharacterised images:** if the trial succeeds, add one kind to `opening_leads`, computed from the corpus facts at each refresh. No new tool, store or authored record.
+- **Compute:** static matching over the full corpus is seconds (E's estimate). Lean confirmation is minutes. Image detection used about 45 CPU-seconds here.
+- **Model cost:** none inside either mechanism. The cost is attention spent reading leads. Each investigator here used roughly 150,000–370,000 tokens per assignment.
+
+E's rule was not to build the matcher if `pattern` would have found the good pairs anyway. In a 20-theorem trial, B judged about 8 of 121 rows worth keeping, and later proofs used 2. The rows were not individually recorded, so the `pattern` comparison was not run on them. I read the evidence as against building, not as a completed test.
+
+## Smallest worthwhile pilot
+
+Give one investigator the top 12 maps, from the script already written, and ask of each: *which targets does this reach, and does knowing that shorten or enable anything?*
+
+- **Adopt the lead** if at least 2 of the 12 yield a characterisation that a second result uses.
+- **Drop it** otherwise. Nothing will have been added to the system.
+
+## Limits
+
+- The corpus was partly compiled, so the matcher saw 18,383 declarations.
+- `LosingLinks`, `PresentQuestions` and `ForgettingWords` were compared by reading only.
+- Recall figures come from a heuristic proof-term walker.
+- Judgments of worth are one reader's.
+- The live index moved to a newer corpus at 22:32. The ordinary arm's Lab searches all came earlier.
+E
+cp /home/claude/w/D1/Results.lean evidence/ordinary_arm.lean; cp /home/claude/w/D2/Results.lean evidence/matcher_arm.lean
+cp /home/claude/w/C/round2/R2.lean evidence/challenge_round2.lean; cp /home/claude/w/C/lean/All2.lean evidence/adversarial_examples.lean; cp /home/claude/w/C/CHECKLIST.md evidence/fruitfulness_checklist.md; cp /home/claude/w/C/round2/reading.json evidence/reading_of_200.json
+cp /home/claude/w/B/engine.lean evidence/matcher_engine.lean; cp /home/claude/w/B/REPORT.md evidence/matcher_report.md; cp /home/claude/w/B/scoped.json evidence/matcher_top200.json; cp /home/claude/w/B/oos/{ranks,feeds,pilot}.json evidence/
+cp /home/claude/w/F/Gap2.lean evidence/uncharacterised_images.lean; cp /home/claude/w/F/gap2.out evidence/uncharacterised_images.txt; cp /home/claude/w/E/bench.py evidence/static_matching_bench.py; cp /home/claude/w/A/V.lean evidence/existing_tools_trials.lean
+tar czf Composition_Discovery_Evidence.tar.gz evidence; ls -la . evidence; wc -w *.md
+python3 - <<'E'
+rows=[l.rstrip('\n').split('\t') for l in open('/home/claude/w/F/gap2.out') if '\t' in l]
+print(len(rows)); print([ (r[0],r[2]) for r in rows if r[1]=='0'][:12])
+E
+
+# [2026-12-25 08:52 UTC] Check what survives of the local environment
+cd /home/claude/w 2>/dev/null && ls && find out B/newout -name '*.olean' | wc -l; ls /home/claude/sealed/n | head -3; git -C cde log -1 --format='%h %cI'; ls /home/claude/deliver; free -g | head -2; nproc; date; ps aux | grep -c 'bin/lean'; ls B/data | head -40
+
+# [2026-12-25 08:53 UTC] See how the read-only instrument locates the served index
+cd /home/claude/sealed/n; sed -n 1,80p CascadeMemory/consolidation/existing.py; ls CascadeMemory/consolidation; grep -n "os.environ\|INDEX\|EDITION" -r CascadeMemory/consolidation/*.py | head -30
+
+# [2026-12-25 08:55 UTC] See what main has gained since the earlier study
+cd /home/claude/sealed/n; git fetch -q https://github.com/WillWhittakerDHP/Cascade-Development-Environment main; git log --format='%h %cI %s' HEAD..FETCH_HEAD | head -20; git diff --stat=120 HEAD FETCH_HEAD -- CascadeMemory | grep -v consolid | tail -25
+
+# [2026-12-25 08:59 UTC] Test the local copy with the same imports
+cd /home/claude/w; . ./env.sh; ls out B/newout | head; cat > F/p.lean <<'E'
+import CascadeMemory.State.Present.DerivedStateLifts
+import CascadeMemory.State.Present.RecordProfiles
+import CascadeMemory.Reference.Presentations.PartsAndWires
+import CascadeMemory.Organization.Supplier.Readings
+import CascadeMemory.State.Present.OrganizationModes
+#check @Cascade.Organization.Supplier.Readings.exists_fits_iff_not_conflict
+E
+export LEAN_PATH=/home/claude/w/B/newout:$LEAN_PATH; time $CLEAN F/p.lean | head -20
+
+# [2026-12-25 09:03 UTC] Check the local import timing
+sleep 60; cat /tmp/claude-0/-home-claude/[session]/tasks/bw7skmmtk.output; uptime
+
+# [2026-12-25 09:04 UTC] Stop the slow local Lean and write a caching runner for the server
+pkill -f 'bin/lean' ; cat > /home/claude/w/shared/run.py <<'E'
+"""Disposable runner (nothing here is published). Args: FILE.lean [more.lean] : elaborate files against corpus modules,
+compiling and caching what they import (4 at a time). Args: --build 'regex' : cache the closure of modules matching it.
+Stops after ~200 s and says what remains: call again to go on."""
+import os, re, sys, subprocess, time, threading, pathlib
+W = pathlib.Path('/work'); F = os.environ['CASCADE_FOUNDATION']; OUT = W / 'Research' / '.cache'
+OUT.mkdir(parents=True, exist_ok=True)
+LP = [str(OUT), F + '/.lake/build/lib/lean'] + [f'{F}/.lake/packages/{d}/.lake/build/lib/lean' for d in os.listdir(F + '/.lake/packages')]
+ENV = dict(os.environ, LEAN_PATH=':'.join(LP)); T0 = time.time(); LIMIT = 200
+IMP = re.compile(r'^(?:public )?import (?:all )?(CascadeMemory[\w.]+)', re.M)
+src = lambda m: W / (m.replace('.', '/') + '.lean')
+ole = lambda m: OUT / (m.replace('.', '/') + '.olean')
+imps = {}
+def closure(ms):
+    st = list(ms)
+    while st:
+        m = st.pop()
+        if m in imps: continue
+        imps[m] = IMP.findall(src(m).read_text()); st += imps[m]
+    return set(imps)
+args = sys.argv[1:]
+if args[0] == '--build':
+    roots = ['.'.join(p.relative_to(W).with_suffix('').parts) for p in (W / 'CascadeMemory').rglob('*.lean') if 'consolidation' not in p.parts]
+    roots = [m for m in roots if re.search(args[1], m)]; files = []
+else:
+    files = [W / a for a in args]; roots = [m for f in files for m in IMP.findall(f.read_text())]
+need = closure(roots); done = {m for m in need if ole(m).exists()}; run = set(); bad = {}; cv = threading.Condition()
+def work():
+    while True:
+        with cv:
+            while True:
+                todo = [m for m in need if m not in done and m not in run and m not in bad]
+                if not todo or time.time() - T0 > LIMIT: return
+                for m in todo:
+                    if any(i in bad for i in imps[m]): bad[m] = 'import failed'
+                r = next((m for m in todo if m not in bad and all(i in done for i in imps[m])), None)
+                if r: run.add(r); break
+                cv.wait(2)
+        o = ole(r); o.parent.mkdir(parents=True, exist_ok=True)
+        q = subprocess.run(['lean', '-R', str(W), '-o', str(o) + '.tmp', str(src(r))], env=ENV, cwd=W, capture_output=True, text=True)
+        with cv:
+            run.discard(r)
+            if q.returncode: bad[r] = (q.stdout + q.stderr)[-400:]
+            else: os.rename(str(o) + '.tmp', o); done.add(r)
+            cv.notify_all()
+ts = [threading.Thread(target=work) for _ in range(4)]; [t.start() for t in ts]; [t.join() for t in ts]
+left = len(need) - len(done)
+if left: print(f'imports: {len(done)}/{len(need)} cached, bad {dict(list(bad.items())[:3])}; call again' ); sys.exit(0 if not bad else 1)
+print(f'imports ready ({len(need)}) {time.time()-T0:.0f}s', flush=True)
+for f in files:
+    t = time.time()
+    q = subprocess.run(['timeout', '210', 'lean', str(f)], env=ENV, cwd=W, capture_output=True, text=True)
+    s = q.stdout + q.stderr
+    print(f'== {f.name}: exit {q.returncode}, {time.time()-t:.0f}s, sorry={"sorryAx" in s or "uses `sorry`" in s}\n' + s[:12000])
+E
+wc -c /home/claude/w/shared/run.py
+
+# [2026-12-25 09:06 UTC] Check that Stress and the cited declarations exist
+cd /home/claude/sealed/n && git checkout -q FETCH_HEAD && git log -1 --format=%h; grep -rliE '\bstress' CascadeMemory --include=*.lean | head -20; grep -rhoiE '[^.]{0,80}\bstress[^.]{0,60}' CascadeMemory --include=*.lean | head -12; ls -d CascadeMemory/*/ | wc -l
+for n in 'def IQ.along\|along' 'eval_along'; do grep -n "$n" CascadeMemory/Reference/Presentations/PartsAndWires.lean | head -4; done
+sed -n 1,200p CascadeMemory/State/Present/DerivedStateLifts.lean; for n in decider_decides compile_eq runPolar_eq runPolarW_eq semanticAnswer_tabulate supplied_sound supplied_complete; do echo "$n: $(grep -rln "theorem .*$n\b" /home/claude/w/casc/NATIVE/LEAN CascadeMemory --include=*.lean | head -3 | tr '\n' ' ')"; done; for n in freeBeyond_iff_fibre exImg profile_update reliance_after_revocation; do echo "$n: $(grep -rlnE "(theorem|def) .*$n\b" CascadeMemory | head -3 | tr '\n' ' ')"; done
+
+# [2026-12-25 09:06 UTC] Read what the corpus says about Stress and set up folders
+sed -n 1,49p /home/claude/sealed/n/CascadeMemory/Organization/Supplier/Modes.lean; mkdir -p /home/claude/w2/{A,B,C,D,E}; rm -rf /home/claude/w2/corpus; cp -r /home/claude/sealed/n /home/claude/w2/corpus; ls /home/claude/w2/corpus
+
+# [2026-12-25 09:07 UTC] Work out exactly which files must be withheld from each arm
+cd /home/claude/w2; cat > withhold.py <<'E'
+import re,sys,pathlib,json
+R=pathlib.Path(sys.argv[1]); seeds=sys.argv[2:]
+M={'.'.join(p.relative_to(R).with_suffix('').parts):p for p in (R/'CascadeMemory').rglob('*.lean')}
+imp={m:set(re.findall(r'^(?:public )?import ([\w.]+)',p.read_text(),re.M)) for m,p in M.items()}
+out={m for m in M if any(re.fullmatch('CascadeMemory.'+s,m) for s in seeds)}
+while True:
+    n={m for m in M if m not in out and imp[m]&out}
+    if not n: break
+    out|=n
+print(json.dumps(sorted(out),indent=0))
+E
+S='Organization.Supplier.Modes Organization.Supplier.ModesNotFromAtoms State.Present.OrganizationModes State.Present.ChangeTold State.Present.Routes State.Present.UnrecordedBearers Organization.Occupancy.LosingLinks'
+python3 withhold.py corpus $S > wS.json; python3 withhold.py corpus $S Organization.Supplier.Realization Organization.Supplier.Readings Organization.Supplier.Splicing Organization.Supplier.UnknownOrganization Inquiry.ChangeVersusRevision.ConservedOrganization > wC.json
+cat wS.json; echo; cat wC.json
+grep -rlE 'Supplier\.(Modes|Readings|Realization)|exists_org_modes|inMode\b|OrganizationModes' corpus --include=* 2>/dev/null | grep -v '\.git/' | head -30
+
+# [2026-12-25 09:07 UTC] Prepare blind corpus copies and the shared environment note
+cd /home/claude/w2; for a in S C; do rsync -a --exclude .git corpus/ corpus_$a/ 2>/dev/null || (cp -r corpus corpus_$a && rm -rf corpus_$a/.git); python3 -c "
+import json,os
+for m in json.load(open('w$a.json')): os.remove('corpus_$a/'+m.replace('.','/')+'.lean')"; done
+ls corpus_S/CascadeMemory/Organization/Supplier corpus_C/CascadeMemory/Organization/Supplier; ls -a corpus_S | grep git; grep -rlE 'exists_org_modes|inMode\b' corpus_S | head; grep -rlE 'exists_org_agree|Organizational\b' corpus_C | head
+sed -e 's/((?:CascadeMemory|Research)\\.\[\\w.\]+)/&/' /home/claude/w/shared/run.py > run.py
+python3 - <<'E'
+s=open('run.py').read()
+s=s.replace(r"(CascadeMemory[\w.]+)", r"((?:CascadeMemory|Research)\.[\w.]+)").replace("'-o', str(o) + '.tmp', str(src(r))]","'-o', f'{o}.{os.getpid()}', str(src(r))]").replace("os.rename(str(o) + '.tmp', o)","os.rename(f'{o}.{os.getpid()}', o)").replace("done = {m for m in need if ole(m).exists()}","done = {m for m in need if ole(m).exists() and ole(m).stat().st_mtime > src(m).stat().st_mtime}")
+open('run.py','w').write(s)
+E
+sha256sum run.py
+cat > ENV.md <<'E'
+# Working environment (disposable, read-only towards production)
+- You work through the live Cascade Lab. Load its tools with ToolSearch: "select:mcp__Cascade_Lab__python_script,mcp__Cascade_Lab__file_write,mcp__Cascade_Lab__file_edit,mcp__Cascade_Lab__file_read,mcp__Cascade_Lab__file_list".
+  Your instructions give the workspace string (with its key): pass it exactly. Put ALL your files under Research/<your folder>/.
+  Only .py, .lean, .json data there (prose files are refused); keep notes in your local folder /home/claude/w2/<your folder>.
+- FIRST STEP, once: if Research/run.py is absent in your workspace, write it there with the exact content of /home/claude/w2/run.py.
+- LEAN: `python_script(workspace, "Research/run.py", args=["Research/X/File.lean"], timeout=440)`. It compiles and caches the corpus
+  modules your file imports (first time slow: repeat the call until "imports ready"), then elaborates your file in seconds.
+  A file may import your other files as `import Research.X.File` (folder names must be valid Lean identifiers).
+  Do not use lean_check (slow, very long output). Do not rebuild Mathlib or anything locally.
+- WHOLE CORPUS AS DATA (python_script only, read-only, /lab/corpus/current/, edition f0d00339, all 2,312 files):
+  facts/facts.jsonl (34,808 declarations: name, kind, module, file, line, tier, binders, roles, refs.statement, refs.proof (compiled references,
+  Cascade-owned), outside, specializes, witness_for, sig ...; for definitions see `value`/`parts`), population/structure.jsonl (elaborated type
+  trees `stree`, value_refs), facts/headers.json (each file's opening comment), views/, index/families*.json (equal/proved-equivalent
+  families), leads/. Foundation references: /lab/directory/refs/references.jsonl. Python has networkx and numpy (12 cores, be modest: ≤4 processes).
+  Scripts must print little (only the END of long output is shown): write results to Research/<X>/*.json and print summaries.
+- Source for reading/grep: /home/claude/w2/corpus (research corpus CascadeMemory/, revision cf2728b3) and /home/claude/w/casc/NATIVE/LEAN (adopted
+  foundation: Cascade, Organization, Form, Inquiry). Blind arms use the copy named in their instructions instead.
+- Never publish, commit, push, open commissions, or use any other write tool. No GitHub, no Actions. Never touch other workspaces.
+- Quote exact declaration names. Separate what Lean/graph computation established from what you argue. Report failures too.
+E
+
+# [2026-12-25 09:09 UTC] Wait for the investigators
+sleep 590; ls -la /home/claude/w2/*/ | head -40
+
+# [2026-12-25 09:19 UTC] Wait for the investigators
+sleep 595; ls -t /home/claude/w2/*/* | head -8
+
+# [2026-12-25 09:19 UTC] Wait for the investigators
+sleep 595; ls -t /home/claude/w2/*/* | head -8
+
+# [2026-12-25 09:19 UTC] Wait for the investigators
+sleep 595; ls -t /home/claude/w2/*/* | head -8
+
+# [2026-12-25 09:49 UTC] Size up the developments to hand over
+cd /home/claude/w2; wc -lc S/Dev.lean K/Dev.lean Stress/Stress.lean QR/Dev.lean B/Interfaces.lean; grep -nE '^(theorem|def|structure|abbrev|inductive|noncomputable def)' S/Dev.lean | wc -l; head -60 S/Dev.lean; grep -c . S/log.md; tail -5 S/log.md | cut -c1-300
+
+# [2026-12-25 09:49 UTC] Extract statement-only interfaces for the handoff
+cd /home/claude/w2; cat > strip.py <<'E'
+import re,sys
+"""statement view: drop proofs of theorems/lemmas (and private ones entirely); keep defs, structures, examples' headers"""
+t=open(sys.argv[1]).read().split('\n'); out=[]; i=0
+top=re.compile(r'^(@\[.*\]\s*)?(private |protected |noncomputable |instance|theorem|lemma|def|abbrev|structure|inductive|class|example|namespace|end|section|open|variable|set_option|import|/-|universe|local|attribute|#|omit|include|deriving)')
+blocks=[]; cur=[]; inc=False
+for l in t:
+    if not inc and top.match(l) and cur: blocks.append(cur); cur=[]
+    cur.append(l)
+    if '/-' in l and '-/' not in l: inc=True
+    if '-/' in l: inc=False
+blocks.append(cur)
+for b in blocks:
+    s='\n'.join(b).rstrip(); h=re.sub(r'^(@\[.*?\]\s*)','',s)
+    if h.startswith('private theorem') or h.startswith('private lemma') or h.startswith('omit'): continue
+    if re.match(r'(protected )?(theorem|lemma)|private theorem|example',h):
+        d=0; k=None
+        for j,c in enumerate(s):
+            if c in '([{⟨': d+=1
+            elif c in ')]}⟩': d-=1
+            elif d==0 and (s.startswith(':=',j) or (s[j]=='|' and s[j-1:j]==' ' and '\n' in s[max(0,j-4):j])): k=j; break
+        s=(s[:k].rstrip()+'  -- proved') if k else s
+    out.append(s)
+print('\n'.join(x for x in out if x.strip()))
+E
+for a in S K Stress; do mkdir -p handoff; f=$a/Dev.lean; [ $a = Stress ] && f=Stress/Stress.lean; python3 strip.py $f > handoff/$a.statements.txt; wc -lc handoff/$a.statements.txt; done; grep -c 'proved' handoff/*.txt; sed -n 60,110p handoff/S.statements.txt; grep -nE '^(import|namespace)' K/Dev.lean Stress/Stress.lean
+
+# [2026-12-25 09:50 UTC] Wait for the second wave
+sleep 540; ls -t /home/claude/w2/*/* | head -8
+
+# [2026-12-25 09:59 UTC] Wait for the second wave
+sleep 585; ls -t /home/claude/w2/*/* | head -6
+
+# [2026-12-25 09:59 UTC] Wait for the second wave
+sleep 590; ls -t /home/claude/w2/*/* | head -6
+
+# [2026-12-25 10:15 UTC] Unblind the lead evaluation
+cd /home/claude/w2; python3 - <<'E'
+import json,statistics as st
+k=json.load(open('B/blind_key.json')); s=json.load(open('V/scores.json'))
+print(str(k)[:600])
+def src(l):
+    v=k.get(l) if isinstance(k,dict) and l in k else next((x for x in (k if isinstance(k,list) else k.get('items',k.get('key',[]))) if (x.get('id')==l)),None)
+    return v if isinstance(v,str) else (v or {}).get('origin') or (v or {}).get('source') or str(v)[:60]
+g={}
+for l in sorted(s): g.setdefault(src(l),[]).append((l,s[l]['worth'],s[l]['yield'],s[l]['fit']))
+for a,b in g.items(): print(a,len(b),'mean worth',round(st.mean(x[1] for x in b),2),'mean yield',round(st.mean(float(x[2]) if not isinstance(x[2],str) else float(str(x[2]).split('/')[0]) for x in b),2),b)
+E
+cat B/precursor.md | head -30
+
+# [2026-12-25 10:16 UTC] Inspect the key's shape
+cd /home/claude/w2; python3 - <<'E'
+import json,statistics as st,itertools,random
+k=json.load(open('B/blind_key.json')); s=json.load(open('V/scores.json'))
+print({a:(str(b)[:200]) for a,b in k.items()})
+E
+
+# [2026-12-25 10:16 UTC] Unblind and test the ranking against controls
+cd /home/claude/w2; python3 - <<'E'
+import json,statistics as st,itertools
+k=json.load(open('B/blind_key.json'))['key']; s=json.load(open('V/scores.json'))
+if isinstance(k,str): k=json.loads(k)
+g={}
+for l in sorted(k): g.setdefault(k[l][0],[]).append((l,s[l]['worth'],s[l]['yield'],s[l]['already'] if not isinstance(s[l]['already'],str) else s[l]['already'][:12],k[l][1:]))
+for a,b in g.items(): print(a,'worth',[x[1] for x in b],round(st.mean(x[1] for x in b),2),'\n  ',b)
+w={l:s[l]['worth'] for l in k}; R=[l for l in k if k[l][0]=='ranked']; o=st.mean(w[l] for l in R)-st.mean(w[l] for l in k if l not in R)
+c=n=0
+for t in itertools.combinations(sorted(k),len(R)):
+    n+=1; d=st.mean(w[l] for l in t)-st.mean(w[l] for l in k if l not in t); c+=d>=o-1e-9
+print('diff',round(o,2),'perm p',c/n)
+b=json.load(open('blind/blind.json')); b=b if isinstance(b,list) else b.get('items',b)
+for x in b:
+    if x['id'] in ('L02','L04','L06','L10','L12','L15'): print(x['id'],k[x['id']][0],json.dumps(x)[:420])
+E
+
+# [2026-12-25 10:17 UTC] Write the claims sheet for the critic
+cd /home/claude/w2; cat > E/claims.md <<'E'
+# Claims to be tried (from the other investigators; files under /home/claude/w2/<X>/, Lean modules in Lab workspaces)
+CHAIN. Step 1 = published Organization/Supplier/{Realization,Readings} (B075). Step 2 = S/Dev.lean (fresh; given step 1 + State; Modes.lean, OrganizationModes etc. withheld). Control K/Dev.lean (same question, step 1 also withheld). Stress/Stress.lean written blind to all that. Step 3 = T/Dev.lean (fresh; S statements + Stress statements) and U/Dev.lean (fresh; K statements + Stress statements).
+ Kernel-level counts (transitive constants): T: 68 theorems, 51 rest on S, 16 on a theorem of S; 25 on a theorem of Stress; 14 on a theorem of Realization (two steps back), none mentions it in its statement; 15 statements use vocabulary of both S and Stress; 14 combine S's notions with a Stress theorem; only 1 (stress_five) rests on theorems of both. U: 38 theorems, 14 on a theorem of K, 17 on a theorem of Stress, 7 on theorems of both (lost_and_found_iff, history_tells, same_demands_same_account, idle_loads_see_what_contexts_miss, loads_never_tell_containment, pairs_do_not_suffice, readings_do_not_count). S: 65 theorems, 25 on a theorem of Realization, 11 of Readings, 1+1 on State theorems. K: 37 theorems, 2 on State theorems, 0 on Inquiry theorems.
+ T's claim: S and Stress do not fit until states may lose constitution irreversibly; then five readings suffice where S needs three (five_suffice, five_needed), stressAccountable_iff, survives_iff, never_learned. U's claim: need a definition of what breaking does to an Org; lost_and_found_iff; blind_below_all_sources.
+QR. Question-records: bridge works, is transfer by the satisfaction condition; Organization contributes only the family Gamma; freeBeyond_iff_fibre does not express the conditioned distinction (conditioned_eq_iff_joint, freeOf_misses).
+A. Periodicity: 331 returns on statement+body edges against 313 in an endpoint-rewired null: count carries no signal; raw areas do show A-B-A-B (contrary to ChatGPT); reliance_after_revocation needs no justification mathematics; 6/20 sampled returns artifacts, 7/20 actionable.
+M (testing A's and C's leads): L1 Warrants/fam/JoinDependency one polarity, transfers both ways; L3 Settling is a general reachability game (94 declarations over settleable_succ_iff); L4 certain_contained_iff, possible_contained_iff; L2 small; L5 toSource does not preserve OrdMeans.
+B. Correspondences with unused families; report sufficiency at every depth budget (Interfaces.lean). Blind test: 16 leads scored 0-3 by an evaluator who did not know origin: ranked mean 1.50 (8), random proved correspondences 1.75 (4), popularity baseline without a proved link 1.00 (4). Withheld-bridge benchmark: nothing beats constructor count on novel pairs.
+C. Top-12 uncharacterised maps: fixed criterion (2 of 12) met with 3 solid (top_image, toSource_surjective, run_image) + 1 weak; empty-cell grid does not beat base rate in a backtest; hub hypothesis not supported.
+E
+cp /home/claude/w/C/CHECKLIST.md E/checklist_round1.md 2>/dev/null; ls E
+
+# [2026-12-25 10:17 UTC] Wait for the critic
+sleep 590; ls -t /home/claude/w2/E | head
+
+# [2026-12-25 10:17 UTC] Wait for the critic
+sleep 590; ls -t /home/claude/w2/E | head
+
+# [2026-12-25 10:30 UTC] Read the critic's notes and compiled statements
+cd /home/claude/w2; ls E; tail -60 E/notes.md | cut -c1-500; grep -nE "^(theorem|def|structure)" E/ModesVsS.lean E/TAbs.lean E/UAbs.lean | cut -c1-170
+
+# [2026-12-25 10:33 UTC] List the local evidence copies
+cd /home/claude/w2; ls A B C QR M V T U; head -c 1500 A/results.json; sed -n 1,30p U/log.md | cut -c1-220; grep -n "theorem lost_and_found_iff" -B3 -A8 U/Dev.lean; grep -n "def LostAndFound\|def Explains" -A6 U/Dev.lean
+
+# [2026-12-25 10:34 UTC] Write the assessment and gather the evidence
+mkdir -p /home/claude/deliver2/evidence/{chain,question_records,periodicity,interfaces,characterisation,leads_tested,critic} && cd /home/claude/deliver2
+cat > Mathematical_Composition_Assessment.md <<'E'
+# Discovering, establishing and composing bodies of mathematics
+
+Consolidated assessment, 25 December 2026. It continues the matcher investigation and replaces that report's broader recommendation. The matcher results stand; the conclusion I drew from them was too wide.
+
+**Revisions.** Corpus data: edition `f0d00339`, all 2,312 files and 34,808 declarations, nothing left out. Lean source: `cf2728b3`. ChatGPT's findings were made on `2867dcac`.
+
+## The answer today
+
+**Can coherent bodies of mathematics be established and then composed again? Yes, demonstrated on two chains.** Fresh investigators took a finished development they had not built, saw only its statements, and proved new theorems with it. In one chain, 14 theorems rest on B075's realization theorems two developments back, and none of their statements mentions it.
+
+**Can the machinery help systematically? For testing and extending a composition, yes. For discovering one, not yet.** The machinery could say what a composite really uses, and which proofs fail when a law is weakened. It could not propose the concept each step needed, and no ranking we tested beat its control.
+
+**Composition is not determined by its parts.** Two investigators composed the same constituents for the same question and built different, complementary theories. Their versions "under stress" then disagreed about what breaking means. The arrows in your diagram stand for mathematical choices.
+
+## The successive-composition experiment
+
+| Step | What the investigator had | What it produced |
+|---|---|---|
+| 1 | (published, B075) | `Supplier.Realization`, `Supplier.Readings`: inquiry about an undescribed organization |
+| 2, route S | Step 1 and State, with `Modes` and its dependents removed | `S/Dev.lean`, 1,354 lines |
+| 2, route K (control) | Same question, with step 1 removed as well | `K/Dev.lean`, 881 lines |
+| Stress | Built blind to organizations and inquiry | `Stress.lean`, 583 lines |
+| 3, route S | Statements of S and Stress | `T/Dev.lean`, 1,119 lines |
+| 3, route K | Statements of K and Stress | `U/Dev.lean`, 897 lines |
+
+**There was no Stress development to compose with.** The corpus has one sentence about it, in `Modes.lean`: "a definition and nothing more". One had to be built first.
+
+**Step 2, route S.** An organization in several states keeps some facts and may change others.
+- `accountable_iff_three`: if findings cannot come from one organization, three of them already show it.
+- `must_ask`: an open question can be settled only by asking it, or one identical to it.
+- `change_settled_iff`: you learn whether something changed only by learning both sides.
+
+**Step 2, route K.** Without step 1, the control took a different path. It treated a state as a placement of bearers, and the question became graph colouring (`organization_k_places_iff`, `no_bounded_refutation`). It proved substantial results, so the composite was not *necessary* for good mathematics. It determined *which* mathematics.
+
+**Step 3, route S.** Neither development could say "broken stays broken". Adding irreversible loss gave:
+- `five_suffice`, `five_needed`: refuting an account now takes up to five findings, and five are sometimes needed.
+- `decided_without_asking`: the step-2 law `must_ask` fails under loss.
+- `never_learned`: after a first demand not below *e*, no later finding can newly establish what *e* alone would break.
+
+**Step 3, route K.** What was missing was a definition of a part of an organization breaking. Adding it gave:
+- `lost_and_found_iff`: when one organization under rising demands explains all findings.
+- `history_tells`: single demands on intact specimens never reveal that load passes between parts; a history can.
+- `nested_beside_cut`: cutting reveals containment that ordinary readings cannot.
+
+### What the critic did to these results
+
+- **Much of the stress layer barely needs organizations.** `stressAccountable_iff`, `survives_iff` and `never_learned` hold for any shrinking collection of facts with enough unread ones. `lost_and_found_iff` is equivalent to a statement about anonymous places.
+- **`five_suffice` does need organizations**, through the law that a bearer lies in at most two components. It uses no Stress theorem.
+- **Vocabulary and small laws carried over more than headline theorems.** In T, 9 of 68 theorems need both constituents in one statement or step. In U, 7 of 38 do.
+- **S and the published `Modes` are different.** They agree when everything is kept and states are unordered (`kept_iff_flat_modes`). Each allows something the other refuses. The natural common generalization is S's kept facts plus an order on states.
+- **State contributed little:** two of its theorems in S and two in K. No theorem in the corpus has native types of both State and Inquiry, or of both State and the `Organization` area.
+
+## The question-record construction
+
+It works, and it is transfer. `IQ.eval_along` supplies the law that `jointCoh_image_iff` and `jointCoh_maximal_lift` need, and the family follows.
+
+- **Organization is not distinctive in the transport.** It contributes only which cases are possible. That matters: some records are coherent over arbitrary suppliers and over no organization (`coherence_differs`).
+- **`freeBeyond_iff_fibre` does not express the conditioned-answer distinction.** The joint image of organization and answer does (`conditioned_eq_iff_joint`, `freeOf_misses`).
+- **It is a reusable pattern.** Of four other laws of the same shape, two transferred everything and two transferred part.
+- **The ignored-Bool control satisfies every transported theorem.** Successful transfer is not evidence of productive composition.
+
+## Periodicity
+
+A *return* is a declaration that depends on its own area through another area.
+
+| ChatGPT's finding | Result on the whole corpus |
+|---|---|
+| `exImg → update → profile_update` | Confirmed. `profile_update` needs no Inquiry or Organization vocabulary |
+| `Derives → … → reliance_after_revocation` | The path exists, but the theorem uses empty justifications and needs none of that mathematics |
+| Nine Inquiry–Histories–Inquiry paths, eight endpoints | Eight endpoints confirmed; 20 paths on statement and definition edges |
+| No sustained alternation | Not so on raw areas: two pairs alternate A→B→A→B. It vanishes when only an area's own types count |
+
+**Established.** Returns are cheap to find exhaustively, in a minute or two. There are 331 on statement and definition edges, in 75 families, and 15 families cover 220.
+
+**Not established.** The count means nothing by itself: rewiring the graph at random within the same area-to-area arrows gives 313. Do not use it as a coherence score.
+
+**Useful as a place to read.** Of 20 sampled returns, 7 were actionable, 7 were weak placement notes and 6 were artifacts. There was no control sample. Following the leads produced:
+- **Settling is a general reachability game** (`winnable_succ_iff`); 94 declarations rest on its one-step law.
+- **`Support.fam`, `Withdrawal.Warrants` and join dependency share one interface**, with new results transferred both ways (`essential_window_iff`, `local_warrants`).
+- **Presentations can be compared by what is certain or possible** (`certain_contained_iff`, `possible_contained_iff`), through Form's reading in Language.
+- **"Inquiry over Histories" is thin.** Real justifications gave small results, such as `delegated_reliance`.
+
+Uncharacterised constructions were *not* found to be where developments reach back into one another.
+
+## Interfaces and characterisations
+
+**Proved correspondences with unused families.** The corpus has 286 theorems of the form "P of x iff Q of f(x)". Often Q's theorems have never been applied through f. Report sufficiency at every depth budget came from this work (`reportFamilies_eq_blocker`, `reports_card_le`).
+
+**Blind test.** An evaluator scored 16 leads from 0 to 3 without knowing their source.
+
+| Source | Leads | Mean worth | Scored 2 or more |
+|---|---|---|---|
+| Ranked by family size | 8 | 1.50 | 4 |
+| Random proved correspondences | 4 | 1.75 | 2 |
+| Popular types, no proved link | 4 | 1.00 | 0 |
+
+The ranking added nothing. Starting from a proved correspondence may help, but the difference in worth is not significant (P = 0.115).
+
+**Withheld bridges.** With 86 bridges hidden, no signal fixed in advance clearly beat a simple popularity count. On the genuinely new pairs, nothing did. The detectors would also have missed the question-record bridge.
+
+**Uncharacterised images.** The success rule, fixed beforehand, was 2 of 12. The result was three solid characterisations and one weak one:
+- `top_image`: exactly which completions are the top of a presentation.
+- `toSource_surjective`: every finite Harel higraph is presented.
+- `run_image`: which states a history can reach.
+
+This supports the lead, with limits. The investigator had seen the earlier pilot, proved the second uses itself, and had no control maps. The wider construction-by-question grid never beat the base rate when tested against history.
+
+## The instrument that earned its place
+
+**Weaken and replay.** Take a finished development, weaken one law, recompile, and list the proofs that break. On S, making "kept" one-directional broke 7 of 55 theorems in about eight seconds. Two of them, `glue` and `Account.carried`, are exactly what the step-3 investigator had rebuilt by hand. A third, `twins`, underlies `must_ask`, which that investigator had shown fails under loss.
+
+This speaks directly to your question: *what must be reconsidered for the next composition?* I reproduced the run. The critic chose the weakening already knowing the outcome, so it still needs a prospective trial.
+
+**Its companion, a residual-law probe,** turns a constituent's constants into variables, rechecks the later proofs, and lists the laws each one still needs. The ignored-Bool control scored 0 of 5; T scored 9 of 68. The list is worth reading. The count can be fooled.
+
+## Your proposed tools
+
+| Candidate | Verdict |
+|---|---|
+| Development dependency analysis | Existing data suffices. Use as a reading aid; abandon counts as a score |
+| Interface discovery | Modest extension: list proved correspondences with unused families, unranked |
+| Construction characterisation | Modest extension of the leads, after a trial with control maps |
+| Common abstraction discovery | Existing comparison tools help check; finding the concept stays human |
+| **Residual-law analysis** | **Worth building: the probe plus weaken and replay** |
+| Composition exploration | Abandon as enumeration. Use fresh-investigator trials |
+| Generalization and relocation | The same probe: an empty list means the result is more general than its home |
+| Comparing composition routes | No tool. Ask for one relating theorem or one separating example |
+
+**Also abandon:** premise matching as a primary instrument, ranking by family size, and the empty-cell grid.
+
+## What might eventually change in the corpus
+
+None of this is urgent, and nothing was changed.
+- Settling's game mathematics and `Histories.JointReturns.sync` do not depend on where they live.
+- The `Input`, `InputA` and `Supplied` readers are one construction. 8 of 21 same-named theorems follow directly from the general version.
+- Developments compose better when they export step lemmas, named witnesses and laws with a direction between states. T and U both asked for this.
+
+## Smallest worthwhile next experiments
+
+1. **Weaken and replay, prospectively.** Weaken each law of three finished developments. Give the breakage lists to half of a set of fresh investigators asked to extend them. *Drop it if the lists do not reduce rebuilding.*
+2. **Repair, then recompose.** Build the common generalization of S and `Modes`, then have a fresh investigator repeat step 3 from it. *This tests whether improving a constituent makes the next composition easier.*
+3. **A State that matters.** Ask for one theorem whose statement needs both State and Inquiry about organizations, or an explanation of why none is natural. *State is the weakest link in the diagram as the corpus stands.*
+
+## Limits
+
+- Two chains, one investigator per step. All were Claude models: Sonnet, with Opus for the critic.
+- No arm attempted step 3 without a step-2 composite, so I cannot say how much work the composite saved.
+- Blinding was imperfect. A setup script in the workspaces named the withheld files, and a header in `Readings` mentions one withheld theorem. The step-2 investigator reported both and did not open the files. The step-3 investigators had to copy the Stress source, so its proofs were visible to them.
+- Novelty means "not found in the corpus". Several results are classical, and the investigators say which.
+- Judgments of worth are single readings.
+
+I re-elaborated the main Lean files behind these results. There is no `sorry`. For S, K, T, U and Stress I checked every theorem: only the three standard axioms appear.
+E
+W=/home/claude/w2; cd evidence
+cp $W/S/Dev.lean chain/S_Dev.lean; cp $W/S/log.md chain/S_log.md; cp $W/K/Dev.lean chain/K_Dev.lean; cp $W/K/log.md chain/K_log.md; cp $W/T/Dev.lean chain/T_Dev.lean; cp $W/T/log.md chain/T_log.md; cp $W/U/Dev.lean chain/U_Dev.lean; cp $W/U/log.md chain/U_log.md; cp $W/Stress/Stress.lean chain/; cp $W/handoff/*.txt $W/strip.py $W/wS.json $W/wC.json $W/run.py chain/
+cp $W/QR/*.lean question_records/; cp $W/A/* periodicity/; cp $W/B/* $W/blind/blind.json $W/V/scores.json interfaces/; cp $W/C/*.lean $W/C/rule1.json $W/C/rank.json $W/C/grid.json $W/C/*.py characterisation/; cp $W/M/*.lean leads_tested/; cp $W/E/* critic/; ls $W/V; find . -type f | wc -l; wc -w ../*.md
+
+# [2026-12-25 10:35 UTC] Correct a sentence and package the evidence
+cd /home/claude/deliver2; python3 - <<'E'
+p='Mathematical_Composition_Assessment.md'; s=open(p).read()
+a="- **State contributed little:** two of its theorems in S and two in K. No theorem in the corpus has native types of both State and Inquiry, or of both State and the `Organization` area."
+assert a in s
+s=s.replace(a,"- **State contributed little.** Two theorems in S and two in K rest on any State theorem. In the published corpus, no theorem's statement rests on native types of both State and Inquiry, or of both State and the `Organization` area. State does use both through definitions, so this is a sign of thin contact, not proof of none.")
+open(p,'w').write(s)
+E
+cat > evidence/critic/weaken.py <<'E'
+"""Weaken one law of a finished development and recompile it: which theorems stand, which proofs break, and where."""
+import os, re, subprocess, pathlib
+W = pathlib.Path('/work'); F = os.environ['CASCADE_FOUNDATION']
+LP = [str(W/'Research/.cache'), F + '/.lake/build/lib/lean'] + [f'{F}/.lake/packages/{d}/.lake/build/lib/lean' for d in os.listdir(F + '/.lake/packages')]
+s = (W/'Research/S/Dev.lean').read_text()
+i = s.index('structure Account'); j = s.index('fixed :', i); k = s.index('\n', j)
+print('old:', s[j:k])
+law = {'loss': 'fixed : ∀ s t k b, F k.whole b → Constitutive k → (t ≤ s → (A s).holds k b → (A t).holds k b)'}
+old_var = '\nvariable {σ : Type}\n'
+def names(src, errs):
+    d = [(m.start(), m.group(1)) for m in re.finditer(r'^(?:private |noncomputable )*(?:theorem|def|structure|abbrev) (\S+)', src, re.M)]
+    off = [0]
+    for l in src.split('\n'): off.append(off[-1] + len(l) + 1)
+    out = {}
+    for ln, msg in errs:
+        o = off[ln - 1]; n = [x for p, x in d if p <= o]
+        out.setdefault(n[-1] if n else '?', msg)
+    return out, sum(1 for _ in re.finditer(r'^(?:private )?theorem ', src, re.M))
+for tag, new in law.items():
+    t = s[:j] + new + s[k:]
+    assert old_var in t
+    t = t.replace(old_var, '\nvariable {σ : Type} [LE σ]\n', 1).replace('namespace Research.S\n', 'namespace Research.SWeak\n').replace('end Research.S\n', 'end Research.SWeak\n')
+    p = W/'Research/E/SWeak.lean'; p.write_text(t)
+    q = subprocess.run(['timeout', '300', 'lean', str(p)], env=dict(os.environ, LEAN_PATH=':'.join(LP)), cwd=W, capture_output=True, text=True)
+    errs = [(int(m.group(1)), m.group(2)[:110]) for m in re.finditer(r'SWeak\.lean:(\d+):\d+: error[^:]*: (.*)', q.stdout + q.stderr)]
+    bad, n = names(t, errs)
+    print(tag, 'theorems', n, 'declarations with a broken proof', len(bad))
+    for a, b in bad.items(): print('  ', a, '|', b)
+E
+cat > evidence/README.md <<'E'
+Corpus data edition f0d00339; Lean source cf2728b3; Lean 4.36.0, foundation 1.0.1+lean4.36.0-1657eb89fad5eb75.
+chain/ steps 2-3, control, Stress, the statement-only handoffs, withheld-file lists. question_records/, periodicity/ (dependency graph),
+interfaces/ (benchmark, blind leads with key and scores), characterisation/ (top 12), leads_tested/ (L1-L5), critic/ (abstractions, probe, control, weaken-and-replay).
+Later periodicity scripts, QR/Instances.lean, the evaluator's V/A-E.lean and E/RunT, RunU are in the retired Lab workspaces only.
+E
+tar czf Mathematical_Composition_Evidence.tar.gz evidence; ls -la
+
+# [2026-12-25 10:35 UTC] Read how the server decides a workspace is free
+cd /home/claude/w2/corpus/CascadeServer/gateway/cascade_gateway; grep -rn "holds other work that is not published" -B25 *.py | grep -v '^--' | tail -45
+
+# [2026-12-25 10:36 UTC] See how a workspace can be returned to a clean tree
+cd /home/claude/w2/corpus/CascadeServer/gateway/cascade_gateway; grep -n "^PUBLISHED" -A6 core.py; grep -n "def workspace_sync" -A45 *.py | cut -c1-190 | head -90; cat ../../../.gitignore
+
+# [2026-12-25 10:36 UTC] Read when the server may recycle an informal workspace
+cd /home/claude/w2/corpus/CascadeServer/gateway/cascade_gateway; sed -n 1031,1060p core.py; grep -n "hand_on(" *.py; grep -n "hand_on(" -B32 workspaces.py core.py 2>/dev/null | grep -v "def hand_on" | sed -n 1,80p | cut -c1-200; cd /home/claude/w2; python3 - <<'E'
+import json,os
+for a in 'SC':
+    L=json.load(open(f'w{a}.json')); print(a,len(L),sum(os.path.getsize('corpus/'+m.replace('.','/')+'.lean') for m in L))
+E
+
+# [2026-12-25 10:36 UTC] Wait for the evidence copies
+sleep 240; cd /home/claude/w2; ls -la V QR | head -30; ls A B | wc -l
+
+# [2026-12-25 10:40 UTC] Refresh the evidence bundle
+sleep 60; cd /home/claude/deliver2/evidence; W=/home/claude/w2; rm -f periodicity/*; cp $W/A/* periodicity/; cp $W/B/* interfaces/; mkdir -p interfaces/evaluator; cp $W/V/* interfaces/evaluator/; cp $W/QR/* question_records/; sed -i '/^Later periodicity/,$d' README.md; echo 'critic/RunT.lean and RunU.lean (drivers for Probe.lean) exist only in the Lab workspaces, which the server archives when it recycles them.' >> README.md; cd ..; tar czf Mathematical_Composition_Evidence.tar.gz evidence; ls -la *.gz; find evidence -type f | wc -l; ls $W/B | wc -l
+
+# [2026-12-25 10:40 UTC] Add the new evidence files and rebuild the bundle
+cd /home/claude/deliver2/evidence && W=/home/claude/w2 && cp $W/A/* periodicity/ && cp $W/B/* interfaces/ && mkdir -p interfaces/evaluator && cp $W/V/* interfaces/evaluator/ && cp $W/QR/* question_records/ && cat > README.md <<'E'
+Corpus data edition f0d00339; Lean source cf2728b3; Lean 4.36.0, foundation 1.0.1+lean4.36.0-1657eb89fad5eb75.
+chain/ steps 2-3, control, Stress, the statement-only handoffs, withheld-file lists. question_records/. periodicity/ (dependency graph; results.json
+has the final numbers; s14_s19_s23_key_logic.py is a superseded condensed copy). interfaces/ (benchmark, blind leads with key and scores;
+evaluator/ holds the compiled leads). characterisation/ (top 12). leads_tested/ (L1-L5). critic/ (abstractions, probe, control, weaken-and-replay).
+critic/RunT.lean and RunU.lean, the drivers for Probe.lean, exist only in the Lab workspaces, which the server archives when it recycles them.
+E
+cd .. && tar czf Mathematical_Composition_Evidence.tar.gz evidence && tar tzf Mathematical_Composition_Evidence.tar.gz | grep -cE 'evaluator/[A-E].lean|Instances.lean|TSync.lean|s14_null.py'; ls -la *.gz; ls $W/B
+~~~~
+
+
+---
+~~~~~~~~
+
+### Early capped trial · L18639–18751
+
+Selected raw rows with L numbers. See the full-population calculations above.
+
+~~~~~~~~text
+18639 ### Matcher run 1 progress (`w/B/data/run1/progress.log`)
+18641 *Operational record, verbatim.* SHA-256 `ee31dffe5aaf14a34c2024f4514e20290ba8cfbc5843e74a6408fb113d7d86c7`.
+18644 written declarations: 18075 (86632 ms)
+18645 rules (with components): 25488 (3252 ms)
+18646 index: 26034 conclusion entries, 47183 eligible premises (13933 ms)
+18647 use closure (10359 ms)
+18648 {"capped":true,"composed":25936,"concl":"0","consumers_total":25488,"consumers_visited":2579,"ms":35824,"new_pairs":23526,"prem":"0","retrieved":66242,"round":1,"samedev_skipped":25849,"strategy":"direct","unify_tried":40000}
+18649 {"exact_dup":1567,"in":25936,"instance_of_existing":1026,"kept_new":7114,"ms":75605,"specialisation_of_Q":16026,"subsumed_by_composite":140,"trivial_assumption":63,"unclassified_time_cap":0}
+18651 {"capped":true,"composed":38,"concl":"1","consumers_total":25488,"consumers_visited":738,"ms":11475,"new_pairs":29,"prem":"1","retrieved":30986,"round":1,"samedev_skipped":8736,"strategy":"unfold","unify_tried":15000}
+18652 {"capped":true,"composed":10,"concl":"0","consumers_total":25488,"consumers_visited":1702,"ms":17654,"new_pairs":7,"prem":"1","retrieved":47846,"round":1,"samedev_skipped":16973,"strategy":"unfold","unify_tried":15000}
+18653 {"capped":true,"composed":1,"concl":"1","consumers_total":25488,"consumers_visited":2099,"ms":12347,"new_pairs":1,"prem":"0","retrieved":57280,"round":1,"samedev_skipped":20904,"strategy":"unfold","unify_tried":15000}
+18654 {"capped":true,"composed":422,"concl":"2","consumers_total":25488,"consumers_visited":2627,"ms":16445,"new_pairs":355,"prem":"2","retrieved":67469,"round":1,"samedev_skipped":26146,"strategy":"norm","unify_tried":15000}
+18655 {"bridge_rules":6136,"bridge_steps":425,"composed":1856,"ms":25463,"new_pairs":1856,"round":1,"strategy":"iff-bridge","unify_tried":26769}
+18656 {"exact_dup":18,"in":2327,"instance_of_existing":6,"kept_new":1965,"ms":20614,"specialisation_of_Q":330,"subsumed_by_composite":6,"trivial_assumption":2,"unclassified_time_cap":0}
+18740 recall nested done: 80 (4174 ms)
+18741 recall co-cite done: 80 (543 ms)
+18742 random baseline: 13/600 composable, 0 retrieved (8402 ms)
+18743 round 2 start
+18744 round 2: 8210 fresh composites, 1500 indexed (1671 ms)
+18745 {"capped":true,"composed":139,"concl":"0","consumers_total":26988,"consumers_visited":43,"ms":163732,"new_pairs":139,"prem":"0","retrieved":741,"round":2,"samedev_skipped":0,"strategy":"direct","unify_tried":734}
+18746 {"exact_dup":2,"in":139,"instance_of_existing":0,"kept_new":35,"ms":912,"specialisation_of_Q":0,"subsumed_by_composite":102,"trivial_assumption":0,"unclassified_time_cap":0}
+18747 round 3 start
+18748 round 3: 35 fresh composites, 35 indexed (48 ms)
+18749 {"capped":true,"composed":159,"concl":"0","consumers_total":27023,"consumers_visited":7876,"ms":90164,"new_pairs":158,"prem":"0","retrieved":357,"round":3,"samedev_skipped":0,"strategy":"direct","unify_tried":298}
+~~~~~~~~
+
+### Scoped run and the nested feeds · L18752–19351
+
+Selected raw rows with L numbers. See the full-population calculations above.
+
+~~~~~~~~text
+18752 ### Matcher later progress (`w/B/progress.log`)
+18754 *Operational record, verbatim.* SHA-256 `06daad3bc9ad494d8615785942f3b0ff9b1c9d03e4e63843fcd1ec08d499ab6c`.
+18757 written declarations: 18383 (100990 ms)
+18758 rules (with components): 25904 (3065 ms)
+18759 index: 26415 conclusion entries, 47995 eligible premises (11822 ms)
+18760 use closure (10375 ms)
+18761 in scope rules: 7823; example-namespace rules 2935; closed conclusions 7149; choose-derived 2414
+18762 scoped direct: retrieved 239507, unify tried 237778, composed 178192, consumers visited 19912/25904 (363318 ms)
+18763 scoped norm: retrieved 9590, unify tried 8877, composed 0, consumers visited 3739/25904 (32424 ms)
+18764 scoped iff-bridge: composed 871 (44894 ms)
+18765 scoped constructions: 1841 (def, consumer) combos, 1814 type-fill ok, 395 with a further premise discharged (90771 ms)
+19337 recall nested done: 565 (19400 ms)
+19338 recall co-cite done: 600 (4893 ms)
+19339 random baseline: 11/600 composable, 1 retrieved (5675 ms)
+19341 round 2 start
+19342 round 2: 200 fresh composites, 200 indexed (203 ms)
+19343 {"composed":4108,"ms":9846,"new_rules_processed":200,"new_rules_total":200,"retrieved":25486,"round":2,"strategy":"direct-incremental","unify_tried":5685}
+19344 {"exact_dup":9,"in":4108,"instance_of_existing":9,"kept_new":2311,"ms":16577,"specialisation_of_Q":0,"subsumed_by_composite":1776,"trivial_assumption":3,"unclassified_time_cap":0}
+19345 round 3 start
+19346 round 3: 2297 fresh composites, 600 indexed (941 ms)
+19347 {"composed":8939,"ms":64742,"new_rules_processed":600,"new_rules_total":600,"retrieved":123998,"round":3,"strategy":"direct-incremental","unify_tried":19372}
+19348 {"exact_dup":114,"in":8939,"instance_of_existing":4,"kept_new":8230,"ms":137104,"specialisation_of_Q":0,"subsumed_by_composite":590,"trivial_assumption":1,"unclassified_time_cap":0}
+19349 TOTAL 1072159 ms
+~~~~~~~~
+
+### Generic indexing ablation · L20846–21673
+
+Selected raw rows with L numbers. See the full-population calculations above.
+
+~~~~~~~~text
+20846 ### Debris (`w/A/probe2.log`)
+20848 *Verbatim; superseded, partial or generated.* SHA-256 `2266c9ace64a8cad26d26caf6cf92edaf162ca3e08231309c24f0d6718533617`.
+20851 RUN tr=Lean.Meta.TransparencyMode.default indexGeneric=false decls=1801 thms=1022 supplierEntries=307 fromConjunctOrExists=108 thmConclGenericHead=814 thmConclVarHead=9
+20852   propHyps=909 skippedGeneric=306 skippedVarHead=194 matchMs=227
+20853     M Cascade.Dynamics.Bisimulation.PositiveModal.Formula.exists_finite_over [Dynamics] -> Cascade.Withdrawal.grounds_eq_minimals_blocker [Withdrawal] hyp#4 cited=false ua=5 nh=1
+20854     M Cascade.Dynamics.Bisimulation.PositiveModal.Formula.exists_finite_over [Dynamics] -> Cascade.Withdrawal.grounds_eq_minimals_blocker [Withdrawal] hyp#4 cited=false ua=5 nh=1
+20855     M Cascade.Agreement.Rejoining.Factorization.locallyAttainable_univ [Agreement] -> Cascade.Form.Glue.Windows.JoinDependency.realized_canon_univ [Form] hyp#6 cited=false ua=1 nh=1
+20886 RUN tr=Lean.Meta.TransparencyMode.default indexGeneric=true decls=1801 thms=1022 supplierEntries=1170 fromConjunctOrExists=317 thmConclGenericHead=814 thmConclVarHead=9
+20887   propHyps=909 skippedGeneric=0 skippedVarHead=194 matchMs=1534
+21668     M Cascade.Excursion.Confinement.NoExit.mem [Excursion] -> Cascade.Settling.not_settles_of_inseparable_within [Settling] hyp#16 cited=false ua=2 nh=3
+21669     M Cascade.Excursion.Confinement.reach_decompose [Excursion] -> Cascade.Settling.not_settles_of_inseparable_within [Settling] hyp#16 cited=false ua=3 nh=2
+21670   crossDevMatches=782 fullyDetermined=4 notAlreadyCited=4 noNewHyps=0
+21671   distinctConsumers=4 distinctSuppliers=2
+~~~~~~~~
+
+### Confirmation sample · L25747–26153
+
+Selected raw rows with L numbers. See the full-population calculations above.
+
+~~~~~~~~text
+25747 ### Debris (`w/E/pairs.txt`)
+25749 *Verbatim; superseded, partial or generated.* SHA-256 `ba99257595b3886934164266a3842a71d2fdfa41e7670112a526fc67b7361d58`.
+25752 Form.Pres.walk_leaves	Form.Pres.RenameOK.inv	6
+25753 Form.Pres.resolveAlts_resolved	Form.Pres.Open.Split.botSet_inner	2
+25754 Form.Joint.JInput.Frame.comp	Cascade.Language.Completions.ans_iff_of_homEquiv	4
+25755 Cascade.AnswerExact.adm	Cascade.admissible_val_local	4
+25756 Form.Pres.sub_of_frame	Form.Pres.ansB_iff	2
+26148 Inquiry.retractSource_superset	Cascade.cover_tt_const	7
+26149 Cascade.Language.Completions.NonTransitive.G_completes	Form.Pres.extract	2
+26150 Form.Joint.JInput.JAdm.comp	Form.Pres.Open.Cut.exc_iff	3
+26151 Form.Pres.Open.Straddle.H₂_completes	Form.Pres.ans_of_entailsUp	3
+~~~~~~~~
+
+### w/B/data/iterated.json · L24893
+
+~~~~~~~~json
+[
+ {
+  "conclusion": "Cascade.Admissible (Cascade.Ifur (Cascade.Organization.Occupancy.Attribution.furnaceAt d t) desc)\n  (Cascade.Organization.Occupancy.Attribution.furnaceWorld d t c)",
+  "leftover_premises": [
+   "Cascade.Language.sat\n  (Cascade.Language.Referential.refInterp (Cascade.Reference.BearerRenaming.Atoms.ren σ A)\n    (Cascade.Reference.BearerRenaming.World.ren σ (Cascade.Organization.Occupancy.Attribution.furnaceWorld d t c)) n)\n  Cascade.Language.Assign.empty\n  (Cascade.Language.Referential.translate (List.map (Cascade.Reference.BearerRenaming.Law.ren σ) L)\n    (Cascade.Reference.BearerRenaming.Fml.ren σ\n      (Cascade.Reference.Policies.reportFml { source := 0, desc := desc, attr := 0, claim := true }\n        Cascade.Policy.strict)))"
+  ],
+  "round": 3,
+  "sources": [
+   "Cascade.Language.Referential.fsemA_iff_sat",
+   "Cascade.Reference.BearerRenaming.fsemA_ren",
+   "Cascade.Reference.Policies.fsemA_reportFml",
+   "Cascade.Organization.Occupancy.Attribution.furnaceWorld_admissible",
+   "c26105"
+  ],
+  "statement": "∀ (T : Type _abstMVar.0) (inst : LinearOrder T) (d t : T) (desc : ℕ) (c : ℕ → Bool) (A : Cascade.Reference.Atoms)\n  (n : ℕ) (L : List Cascade.Law) (σ : Equiv.Perm ℕ),\n  Cascade.Language.sat\n      (Cascade.Language.Referential.refInterp (Cascade.Reference.BearerRenaming.Atoms.ren σ A)\n        (Cascade.Reference.BearerRenaming.World.ren σ (Cascade.Organization.Occupancy.Attribution.furnaceWorld d t c))\n        n)\n      Cascade.Language.Assign.empty\n      (Cascade.Language.Referential.translate (List.map (Cascade.Reference.BearerRenaming.Law.ren σ) L)\n        (Cascade.Reference.BearerRenaming.Fml.ren σ\n          (Cascade.Reference.Policies.reportFml { source := 0, desc := desc, attr := 0, claim := true }\n            Cascade.Policy.strict))) →\n    Cascade.Admissible (Cascade.Ifur (Cascade.Organization.Occupancy.Attribution.furnaceAt d t) desc)\n      (Cascade.Organization.Occupancy.Attribution.furnaceWorld d t c)"
+ },
+ {
+  "conclusion": "Cascade.Assembly.Amalg S",
+  "leftover_premises": [
+   "∀ (o : B × I),\n  (Cascade.Answer.Field\n      (Cascade.Family.restrict (Cascade.State.Observation.graph Γ S.out) fun m =>\n        ((fun m => (s m, Cascade.Assembly.val S m)) ∘ Prod.fst) m = o)\n      Prod.snd).Subsingleton"
+  ],
+  "round": 3,
+  "sources": [
+   "Cascade.Observation.resolves_iff_outcomes",
+   "Cascade.State.Observation.resolves_channel_iff",
+   "Cascade.Inquiry.Schema.Bridge.Residual.resolves_pair_iff_cells",
+   "Cascade.Observation.FibreConstancy.amalg_of_fd",
+   "c26134"
+  ],
+  "statement": "∀ (X Y M I B : Type) (Γ : Set M) (s : M → B) (b : B)\n  (S : Cascade.Assembly.PreSurgery (Cascade.Inquiry.Schema.OutcomeCells.cell Γ s b) X Y I),\n  (∀ (o : B × I),\n      (Cascade.Answer.Field\n          (Cascade.Family.restrict (Cascade.State.Observation.graph Γ S.out) fun m =>\n            ((fun m => (s m, Cascade.Assembly.val S m)) ∘ Prod.fst) m = o)\n          Prod.snd).Subsingleton) →\n    Cascade.Assembly.Amalg S"
+ }
+]
+~~~~~~~~
+
+### w/B/data/recall_cocite.json · L24901
+
+~~~~~~~~json
+[
+ {
+  "composable": null,
+  "eligible_premises": 4,
+  "ho_premises": 0,
+  "one_uses_other": false,
+  "p": "Form.Pres.Completes.own",
+  "pool": 0,
+  "q": "Cascade.Form.Pres.label_of_subPlus",
+  "rank": null,
+  "retrieved": null,
+  "t": "Cascade.Form.Pres.subPlus_leaf_iff"
+ },
+ {
+  "composable": "direct",
+  "eligible_premises": 7,
+  "ho_premises": 0,
+  "one_uses_other": false,
+  "p": "Form.Pres.rename_completes",
+  "pool": 149,
+  "q": "Organization.Redescription.Gen.Coarsening.ans_coarsen",
+  "rank": 75,
+  "retrieved": "direct",
+  "t": "Organization.Redescription.WithoutSection.route_fields_equal"
+ },
+ {
+  "composable": null,
+  "eligible_premises": 7,
+  "ho_premises": 0,
+  "one_uses_other": false,
+  "p": "Form.Pres.ans_rename",
+  "pool": 0,
+  "q": "Organization.Redescription.Gen.Coarsening.ans_coarsen",
+  "rank": null,
+  "retrieved": null,
+  "t": "Organization.Redescription.WithoutSection.route_fields_equal"
+ }
+]
+~~~~~~~~
+
+### w/B/data/recall_nested.json · L24909
+
+~~~~~~~~json
+[
+ {
+  "anchors": [
+   "Form.Pres.holders"
+  ],
+  "arg": 7,
+  "composable": null,
+  "composes_at_fed_arg": false,
+  "concl_heads": [
+   "And"
+  ],
+  "eligible_premises": 0,
+  "fed": {
+   "head": "Membership.mem",
+   "higher_order": false,
+   "prop": true,
+   "type": "o ∈ Pc.holders"
+  },
+  "fed_arg_eligible": true,
+  "head_present": false,
+  "ho_premises": 0,
+  "one_uses_other": false,
+  "p": "Form.Pres.Completes.own",
+  "pdev": "Form",
+  "pool": 0,
+  "q": "Cascade.Organization.Redescription.MultiSection.chosen",
+  "qdev": "Organization",
+  "rank": null,
+  "retrieved": null,
+  "rewrite": false,
+  "t": "Cascade.Organization.Redescription.MultiSection.over_ne",
+  "tdev": "Organization"
+ },
+ {
+  "anchors": [
+   "Cascade.Org.H",
+   "Cascade.Input.org",
+   "Cascade.Org.n",
+   "Cascade.FinHigraph.acyclicCheck"
+  ],
+  "arg": 2,
+  "composable": "direct",
+  "composes_at_fed_arg": true,
+  "concl_heads": [
+   "Eq"
+  ],
+  "eligible_premises": 3,
+  "fed": {
+   "head": "Eq",
+   "higher_order": false,
+   "prop": true,
+   "type": "I.org.H.acyclicCheck = true"
+  },
+  "fed_arg_eligible": true,
+  "head_present": true,
+  "ho_premises": 0,
+  "one_uses_other": false,
+  "p": "Cascade.checkWF_acyclic",
+  "pdev": "Pipeline",
+  "pool": 6,
+  "q": "Organization.Supplier.semanticAnswer_tabulate",
+  "qdev": "Organization",
+  "rank": 1,
+  "retrieved": "direct",
+  "rewrite": false,
+  "t": "Organization.Supplier.runTable_tabulate",
+  "tdev": "Organization"
+ },
+ {
+  "anchors": [
+   "Cascade.Dynamics.Bisimulation.PositiveModal.Formula.Over"
+  ],
+  "arg": 14,
+  "composable": "direct",
+  "composes_at_fed_arg": true,
+  "concl_heads": [
+   "Iff",
+   "Membership.mem",
+   "Cascade.Language.BoundedRounds.Over"
+  ],
+  "eligible_premises": 7,
+  "fed": {
+   "head": "Cascade.Dynamics.Bisimulation.PositiveModal.Formula.Over",
+   "higher_order": false,
+   "prop": true,
+   "type": "Cascade.Dynamics.Bisimulation.PositiveModal.Formula.Over F B φ"
+  },
+  "fed_arg_eligible": true,
+  "head_present": false,
+  "ho_premises": 0,
+  "one_uses_other": false,
+  "p": "Cascade.Language.over_iff_mem_withinVars",
+  "pdev": "Language",
+  "pool": 8,
+  "q": "Cascade.Dynamics.Bisimulation.PositiveModal.Rounds.holds",
+  "qdev": "Dynamics",
+  "rank": 8,
+  "retrieved": "unfold",
+  "rewrite": false,
+  "t": "Cascade.Language.Survives.carries",
+  "tdev": "Language"
+ }
+]
+~~~~~~~~
+
+### w/B/data/static_ranks_cocite.json · L24917
+
+~~~~~~~~json
+[
+ null,
+ 91,
+ null
+]
+~~~~~~~~
+
+### w/B/data/static_ranks_nested.json · L24925
+
+~~~~~~~~json
+[
+ null,
+ 6,
+ null
+]
+~~~~~~~~
+
+### w/B/data/run1/stats.json · L24933
+
+~~~~~~~~json
+{
+ "classify": [
+  {
+   "exact_dup": 1567,
+   "in": 25936,
+   "instance_of_existing": 1026,
+   "kept_new": 7114,
+   "ms": 75605,
+   "specialisation_of_Q": 16026,
+   "subsumed_by_composite": 140,
+   "trivial_assumption": 63,
+   "unclassified_time_cap": 0
+  },
+  {
+   "exact_dup": 18,
+   "in": 2327,
+   "instance_of_existing": 6,
+   "kept_new": 1965,
+   "ms": 20614,
+   "specialisation_of_Q": 330,
+   "subsumed_by_composite": 6,
+   "trivial_assumption": 2,
+   "unclassified_time_cap": 0
+  }
+ ],
+ "declarations": 18075,
+ "modules": 12484,
+ "rounds": [
+  [
+   {
+    "capped": true,
+    "composed": 25936,
+    "concl": "0",
+    "consumers_total": 25488,
+    "consumers_visited": 2579,
+    "ms": 35824,
+    "new_pairs": 23526,
+    "prem": "0",
+    "retrieved": 66242,
+    "round": 1,
+    "samedev_skipped": 25849,
+    "strategy": "direct",
+    "unify_tried": 40000
+   }
+  ],
+  [
+   {
+    "capped": true,
+    "composed": 38,
+    "concl": "1",
+    "consumers_total": 25488,
+    "consumers_visited": 738,
+    "ms": 11475,
+    "new_pairs": 29,
+    "prem": "1",
+    "retrieved": 30986,
+    "round": 1,
+    "samedev_skipped": 8736,
+    "strategy": "unfold",
+    "unify_tried": 15000
+   },
+   {
+    "capped": true,
+    "composed": 10,
+    "concl": "0",
+    "consumers_total": 25488,
+    "consumers_visited": 1702,
+    "ms": 17654,
+    "new_pairs": 7,
+    "prem": "1",
+    "retrieved": 47846,
+    "round": 1,
+    "samedev_skipped": 16973,
+    "strategy": "unfold",
+    "unify_tried": 15000
+   },
+   {
+    "capped": true,
+    "composed": 1,
+    "concl": "1",
+    "consumers_total": 25488,
+    "consumers_visited": 2099,
+    "ms": 12347,
+    "new_pairs": 1,
+    "prem": "0",
+    "retrieved": 57280,
+    "round": 1,
+    "samedev_skipped": 20904,
+    "strategy": "unfold",
+    "unify_tried": 15000
+   },
+   {
+    "capped": true,
+    "composed": 422,
+    "concl": "2",
+    "consumers_total": 25488,
+    "consumers_visited": 2627,
+    "ms": 16445,
+    "new_pairs": 355,
+    "prem": "2",
+    "retrieved": 67469,
+    "round": 1,
+    "samedev_skipped": 26146,
+    "strategy": "norm",
+    "unify_tried": 15000
+   }
+  ],
+  {
+   "bridge_rules": 6136,
+   "bridge_steps": 425,
+   "composed": 1856,
+   "ms": 25463,
+   "new_pairs": 1856,
+   "round": 1,
+   "strategy": "iff-bridge",
+   "unify_tried": 26769
+  }
+ ],
+ "rules": 25488,
+ "treeEntries": 26034
+}
+~~~~~~~~
+
+### w/B/data/run1/recall_cocite.json · L24941
+
+~~~~~~~~json
+[
+ {
+  "composable": null,
+  "eligible_premises": 0,
+  "ho_premises": 0,
+  "one_uses_other": false,
+  "p": "Cascade.Reference.possSemA_has",
+  "pool": 0,
+  "q": "Cascade.Examples.Supplied.world",
+  "rank": null,
+  "retrieved": null,
+  "t": "Cascade.Examples.Supplied.qual_semantic"
+ },
+ {
+  "composable": "direct",
+  "eligible_premises": 3,
+  "ho_premises": 0,
+  "one_uses_other": false,
+  "p": "Form.Pres.bot",
+  "pool": 82,
+  "q": "Cascade.Language.Completions.ans_iff_sat",
+  "rank": 58,
+  "retrieved": "direct",
+  "t": "Cascade.Language.Completions.sandwich"
+ },
+ {
+  "composable": null,
+  "eligible_premises": 6,
+  "ho_premises": 0,
+  "one_uses_other": true,
+  "p": "Cascade.Frontier.Problem.run",
+  "pool": 0,
+  "q": "Cascade.Reference.possOf_has",
+  "rank": null,
+  "retrieved": null,
+  "t": "Inquiry.closureCore_sound"
+ }
+]
+~~~~~~~~
+
+### w/B/data/run1/recall_nested.json · L24949
+
+~~~~~~~~json
+[
+ {
+  "arg": 3,
+  "composable": null,
+  "eligible_premises": 1,
+  "fed": {
+   "head": "[anonymous]",
+   "higher_order": true,
+   "prop": false,
+   "type": "M"
+  },
+  "fed_arg_eligible": false,
+  "ho_premises": 1,
+  "one_uses_other": false,
+  "p": "Cascade.Language.Implication.lower",
+  "pdev": "Language",
+  "pool": 0,
+  "q": "Cascade.Bracket.bottoms_of_mem",
+  "qdev": "Bracket",
+  "rank": null,
+  "retrieved": null,
+  "rewrite": false,
+  "t": "Cascade.Language.Implication.forall_iff",
+  "tdev": "Language"
+ },
+ {
+  "arg": 1,
+  "composable": "direct",
+  "eligible_premises": 3,
+  "fed": {
+   "head": "Form.Comp",
+   "higher_order": false,
+   "prop": false,
+   "type": "Form.Comp"
+  },
+  "fed_arg_eligible": true,
+  "ho_premises": 0,
+  "one_uses_other": false,
+  "p": "Form.Pres.bot",
+  "pdev": "Form",
+  "pool": 82,
+  "q": "Cascade.Language.Completions.ans_iff_sat",
+  "qdev": "Language",
+  "rank": 58,
+  "retrieved": "direct",
+  "rewrite": false,
+  "t": "Cascade.Language.Completions.sandwich",
+  "tdev": "Language"
+ },
+ {
+  "arg": 3,
+  "composable": "direct",
+  "eligible_premises": 4,
+  "fed": {
+   "head": "Eq",
+   "higher_order": false,
+   "prop": true,
+   "type": "Cascade.Standin.gatesSupplied a.ps a.worlds = true"
+  },
+  "fed_arg_eligible": true,
+  "ho_premises": 0,
+  "one_uses_other": false,
+  "p": "Cascade.Standin.askUnion_answered_supplied",
+  "pdev": "Standin",
+  "pool": 3,
+  "q": "Cascade.Answer.ofWitnesses_correct",
+  "qdev": "Answer",
+  "rank": 3,
+  "retrieved": "direct",
+  "rewrite": false,
+  "t": "Cascade.Answer.standinUnion_agree",
+  "tdev": "Answer"
+ }
+]
+~~~~~~~~
+
+### w/B/data/run1/random.json · L24957
+
+~~~~~~~~json
+{
+ "composable": 13,
+ "hits": [
+  {
+   "composable": "direct",
+   "eligible_premises": 4,
+   "ho_premises": 0,
+   "one_uses_other": false,
+   "p": "Cascade.Organization.Correspondence.ClosureExactness.tc_le_iff",
+   "pool": 0,
+   "q": "Form.Joint.JInput.possibleB_iff",
+   "rank": null,
+   "retrieved": null
+  },
+  {
+   "composable": "unfold",
+   "eligible_premises": 3,
+   "ho_premises": 0,
+   "one_uses_other": false,
+   "p": "Cascade.FinHigraph.Descendants.mem_reachSet",
+   "pool": 0,
+   "q": "Cascade.Representatives.decides_of_certified_joint",
+   "rank": null,
+   "retrieved": null
+  },
+  {
+   "composable": "unfold",
+   "eligible_premises": 2,
+   "ho_premises": 2,
+   "one_uses_other": false,
+   "p": "Form.Pres.Open.Cut.inEdge_top_toTop",
+   "pool": 0,
+   "q": "Organization.Grain.incl_fine_to_coarse",
+   "rank": null,
+   "retrieved": null
+  },
+  {
+   "composable": "direct",
+   "eligible_premises": 2,
+   "ho_premises": 0,
+   "one_uses_other": false,
+   "p": "Form.Pres.dist_le_length",
+   "pool": 0,
+   "q": "Cascade.Inquiry.Revision.ReportDates.observation_not_determined",
+   "rank": null,
+   "retrieved": null
+  },
+  {
+   "composable": "direct",
+   "eligible_premises": 2,
+   "ho_premises": 0,
+   "one_uses_other": false,
+   "p": "Cascade.Answer.default_relational_routes",
+   "pool": 0,
+   "q": "Cascade.FinHigraph.ordMean_mu_congr",
+   "rank": null,
+   "retrieved": null
+  },
+  {
+   "composable": "unfold",
+   "eligible_premises": 6,
+   "ho_premises": 0,
+   "one_uses_other": false,
+   "p": "Cascade.Reference.Kinds.ReadingFrames.failure_askable_iff",
+   "pool": 0,
+   "q": "Cascade.Language.Implication.forall_iff",
+   "rank": null,
+   "retrieved": null
+  },
+  {
+   "composable": "direct",
+   "eligible_premises": 1,
+   "ho_premises": 0,
+   "one_uses_other": false,
+   "p": "Cascade.Organization.Correspondence.ClosureExactness.exch_iff_comp",
+   "pool": 0,
+   "q": "Cascade.Inquiry.DisturbingTests.adaptive_le_joint_of_repeatable",
+   "rank": null,
+   "retrieved": null
+  },
+  {
+   "composable": "unfold",
+   "eligible_premises": 10,
+   "ho_premises": 0,
+   "one_uses_other": false,
+   "p": "Organization.Indispensable.OverlappingZones.no_single_valued_for_overlap",
+   "pool": 0,
+   "q": "Cascade.Language.Implication.verdict_eq_of_homogeneous",
+   "rank": null,
+   "retrieved": null
+  },
+  {
+   "composable": "unfold",
+   "eligible_premises": 6,
+   "ho_premises": 0,
+   "one_uses_other": false,
+   "p": "Cascade.Choice.Transversal.jointCell_eq_preimage",
+   "pool": 0,
+   "q": "Cascade.Language.Implication.forall_iff",
+   "rank": null,
+   "retrieved": null
+  },
+  {
+   "composable": "direct",
+   "eligible_premises": 9,
+   "ho_premises": 0,
+   "one_uses_other": false,
+   "p": "Cascade.Excursion.Steps.ends",
+   "pool": 0,
+   "q": "Cascade.Organization.CellScope.Listing.holds_congr_cp",
+   "rank": null,
+   "retrieved": null
+  },
+  {
+   "composable": "unfold",
+   "eligible_premises": 4,
+   "ho_premises": 0,
+   "one_uses_other": false,
+   "p": "Cascade.Withdrawal.sameFuture_compl",
+   "pool": 0,
+   "q": "Cascade.Language.Implication.upper_mem",
+   "rank": null,
+   "retrieved": null
+  },
+  {
+   "composable": "unfold",
+   "eligible_premises": 2,
+   "ho_premises": 1,
+   "one_uses_other": false,
+   "p": "Cascade.Substitution.Cofinite.and_mem",
+   "pool": 0,
+   "q": "Cascade.Bracket.not_of_exists_not",
+   "rank": null,
+   "retrieved": null
+  },
+  {
+   "composable": "unfold",
+   "eligible_premises": 1,
+   "ho_premises": 0,
+   "one_uses_other": false,
+   "p": "Cascade.Bracket.bottoms_iff'",
+   "pool": 0,
+   "q": "Cascade.Relational.me_of_rightSat",
+   "rank": null,
+   "retrieved": null
+  }
+ ],
+ "retrieved": 0,
+ "tried": 600
+}
+~~~~~~~~
+
+### w/B/oos/thms.json · L24965
+
+~~~~~~~~json
+[
+ {
+  "dev": "Inquiry",
+  "refs": [],
+  "stmt_uses_new_def": true,
+  "t": "Cascade.Inquiry.ChangeVersusRevision.Examples.Spread.identifies"
+ },
+ {
+  "dev": "State",
+  "refs": [],
+  "stmt_uses_new_def": false,
+  "t": "Cascade.State.Present.routes_freeOf_iff"
+ }
+]
+~~~~~~~~

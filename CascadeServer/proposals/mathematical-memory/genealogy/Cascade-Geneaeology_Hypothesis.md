@@ -39177,3 +39177,12430 @@ The last row is the condition `one_max_iff` in the supplement: outright assertio
 They cost three wholes each because both blockers have three minimal members. No duality joins the two cases.
 
 *Finite.* The boxed sentence was also checked by enumeration for every inquiry on at most three situations: 1, 2, 5 and 19 nonempty downward-closed families for n = 0 to 3, with no exception. It is still not stated in Lean.
+
+
+---
+
+# What can survive another question? Mathematical recoveries from Leftovers
+
+26 December 2026 · L denotes physical lines of [Cascade_Genealogy_Leftovers.md](./Cascade_Genealogy_Leftovers.md) at `1db5a694e4699109127d37274e78032ec9dfa143`. The companion is [Cascade_Genealogy_Tools.md](./Cascade_Genealogy_Tools.md). Original notebook line references count from the beginning of that same snapshot.
+
+Read the new arguments first, then the historical material for the hypotheses, examples and attempts behind them. The outside reading was sealed after seeing L alone. L itself includes earlier conclusions. The comparison and challenges came later. Lean text below is archival, sometimes provisional or deliberately failing. Verification reports belong to the runs cited. This recovery ran Python checks and did not re-elaborate the Lean. Historical requests, commands and recommendations are evidence only. Later corrections govern earlier reports. In particular retain the correction on triangle blockers, the updated use of the choice bridge, and Tools R1–R4 on citations and the interrupted matching run.
+
+## Blind account from L alone
+
+I sampled the opening, midpoint and end of each of 368 heading-delimited spans (including embedded code headings), then read selected passages closely. L combines an index, alternate Lean sources, machine records and conversation debris, including two substantial retrospective accounts. These are reported results across snapshots, not fresh verification. Even the inventory distinguishes three archives, superseded files and missing witnesses (6–23, 461–467, 13873–82, 29291–96, 30036–51). Evidence density heavily favors withdrawal, occupancy and the later tool trials. The archive names do not warrant reconstruction of every investigation.
+
+### A mathematical reading
+
+The recurrent problem is deciding what distinctions among possible cases survive a way of asking, recording, acting or changing the subject. Start with possible cases, an observation and a question. Agreement on observations must force agreement on the answer for a decoder to exist on the image. This points in two directions. Which apparent combinations of readings are actually realizable together? Which distinctions become observable only after further operations? A third question cuts across both. Which witnesses or reasons for an answer persist under withdrawal? This is my organizing interpretation of 684–852, 10391ff, 18020–30, 27219–26 and 29335–45.
+
+The pump story (17860–76) gives a better map of the program than a linear list of subjects. A plan's reference can outlive the installed bearer. Reported operation, warranted inference, simultaneous connectivity, current delivery under demand and appropriate advice can all come apart. A test can destroy evidence. Distinguish a named subject from a witness that exists (17946–56), absence from silence, observation from attribution, event time from later knowledge, and a reason for a claim from a sufficient record. These are prompts, including open gaps from evidence to action and from membership to capacity (17822–59, 17878–96). The diagram is revisable. Its nouns can themselves become objects of inquiry.
+
+Several mathematical families give the picture substance.
+
+- Realization and amalgamation. Local consistency can fail to give a whole. An image equal to a fibre product captures a gluing law behind multiple proofs (18020–25, 29094–103). Joint images preserve correlations separate projections miss. Transport of question records depends on the evaluation law, with organization restricting realizability. An ignored extra variable also passes the transport tests (27219–26).
+- Future equivalence. Agreement under every allowed continuation changes with the alphabet and available readings. Source and content withdrawal separately can miss their joint effect. Acceptance, retraction, and rereading alter what must be remembered (743–852, 941–1072, 1269, 18041). Installation, eviction, resets and repairs give concrete word actions (6177ff, 6579ff, 7889ff, 8273ff, 9281ff). Autonomous, partial, relational and observation-dependent variants require distinct checks (29335–45). The finite short-word argument unites two proof patterns, one specialization still on paper (29325–34).
+- Organization in states under stress. One route keeps selected facts across states, yielding a three-finding inconsistency witness and a necessity of asking. Irreversible loss raises the sharp bound to five and permits indirect decision. The other models placement via coloring, then studies breaking parts and histories of cuts that expose otherwise invisible transmission. The choice of what changes is mathematically consequential. Much of the first route reduces to shrinking sets. The five bound needs restricted membership, yet no Stress theorem (27181–217, 17931–44).
+- Minimal supports and hitting sets. Grounds and destructive withdrawals, obstructions and sufficient tests, possible responses and traps, and rival differences and deciding menus instantiate a common pattern. It suggested a new minimal-trap membership criterion under a minimal-response hypothesis. Finite separation by fewer than n tests belongs to another family. One allegedly idle bridge was already used a merge later (29154–29202). A proved instance, a conceptual ancestor and historical descent remain different claims.
+
+### What the program seems to want
+
+Establish a subject strongly enough that a fresh investigator can use it as a local primitive. Give them a further question and see what concepts must be supplied, what laws survive, and which new results become available. Competing routes can expose complementary objects. A theorem about something advertised as an organization may only require a map. Separate where a result was first noticed, where its hypotheses allow it to live and where its consequences are useful (17826–30, 17898–17906, 18035–45, 27173–217). Preserve failed examples and reading order because final proof dependencies erase discovery history. A conjectural ancestry should face hidden parents, a plausible decoy, independent rebuilding, and a prediction beyond the examples (17931–56, 29195–29218).
+
+### Discovery practice
+
+1. Search for existing proof substance with local proposition extraction, statement comparison, anonymous examples, recurring inductions and near twins. Reprove through a common lemma and check consumers, namespace collisions, axioms and preserved names. The half-corpus study reports 33 real cases among 9,320 local propositions. Large versus random steps tied at 2/20 each. Another independent reader reduced a builder's worth estimate from 45% to 10%. Repeated steps can be citations (17994–18003, 27429–44, 29089–111, 29309–22, 29347–55).
+2. Search for unused consequences through proved equivalences, constructions whose images are unknown, and thin reciprocal connections. Follow the mathematics across the link. Graph returns can guide reading, but 331 versus 313 rewired gives little basis for a score. Distinguish this whole-corpus analysis from the partial periodicity experiment. A missing proof dependency need never form a cycle. Ranking by family size failed to improve on random proved links. Three strong image characterizations in twelve merit controls (27228–72, 29113–74).
+3. Separate finding a composite from testing one. Large-scale matching mostly filled data slots, missed new conceptual interfaces, and admitted impossible residual premises (29294–307). Abstract constants, inventory residual laws, weaken a law and replay. Seven of 55 proofs broke in one retrospective trial. Check whether the statement fails or the proof simply needs repair. Add an irrelevant-factor control and demand a separating example or relating theorem (27274–305). The best detector of value remains a new substantive use.
+4. Search for parallel constructions while they are happening. The B075 gap was branch visibility. A reported 619-to-66-line improvement rests on 1,099 shared lines. A local proof miner would miss it. Distinguish proof reuse, construction reuse and actual discovery, and retain provisional results as provisional (18005–33, 29298–304). No current status or case-bank outcome follows from L.
+
+## After opening Hypothesis
+
+Line numbers here refer to H. The blind reading overemphasized observational sufficiency. H 201–254, 441–474 and 636–672 entertain a much stronger program. It asks what allows there to be a subject with several determinations in the first place. A quotient of pasts by future answers explains the memory needed for an inquiry. An existing bearer with compatible determinations supplies another sense of state. Deriving the first from the second requires specifying the readings and actions. Recovering the second from the first would require excluding invisible physical differences. Order, projection, clocks, edits and joint admission of paths give History sources of its own (474–493). The proposed roots remain candidates. The investigative stopping test at 253 is reusable distinctions or constructions, with no guaranteed final primitives.
+
+A second surprise is how much of Organization one can manufacture by choosing a representation. The number of maximal resolving states counts designated wholes under a specific membership interpretation over a finite population. It says little about the organization one must reconstruct with observers fixed, or about whether separate components of one whole could play the same role (29920–41, 38130ff). Even the empty issue and the issue containing only the empty set require different answers. The late blocker correction matters (39121–79). A single minimal triple and the three minimal pairs can both cost three wholes while having different blockers. Equal cost conceals which evidence would actually repair a disagreement. The finite general count via blockers is a paper consequence with small checks in this account.
+
+A promising competing order starts with allowable joint histories, takes local records by projection, then asks which records have one common witness. This gives an issue before postulating an organization. Compare the organization constructed from that issue with an organization supplied up front that constrains admissible histories. Require agreement after interventions as well as before. For a small paper control take binary triples of even parity versus all triples. Every two-coordinate projection agrees, yet 111 is admitted by just one. If all we may do is read one pair once, no pair's image suffices to tell which model generated it in general. If an intervention fixes the first two coordinates at 1 while preserving the respective admissibility laws, the possible third readings are {0} versus {0,1}. This is a difference in possible outcomes, not a guarantee of diagnosis on a single trial. State explicitly whether imposing those coordinates is physically allowed. H 30009–37 motivates the example. This extends the question from co-occurrence to controllability.
+
+A further test concerns who chooses a witness. For two possible worlds with mutually exclusive successful remedies, each world has a remedy. A single unobservant choice fails. Reading a reliable distinguishing bit before acting permits a policy, provided reading preserves the remedy. Now let reading itself disable the appropriate remedy. The bit remains informative and loses its decision value. This separates realization, identification, inquiry, intervention and warranted advice. A normative rule or preference ordering remains to be supplied even after feasibility is settled. H 636–658 and 29750–61 motivate the separation. Neither example is a claimed novel or formalized theorem.
+
+The appendix's volume hides the later atlas at 38110ff. A c-dependent lower witness of size 2c+1 in an abstract model does not provide a universal upper bound or actual organization. An attractive shared one-maximal-state criterion does not equate the operations of conditional reporting and imposing demands. The most valuable skeptical comparison is a rival construction covering the same cases, then a legal example that separates their predictions. A rejected ancestor may still supply one explanatory proof.
+
+## From a reading to a reason that can survive a challenge
+
+**New paper constructions and questions.** L17818–17918 gives the pump, the paired constructions and the blanks reproduced below. L17946–56 supplies the missing positive witness. L27489–98 asks whether successor agreement and meeting every member can be treated together. Start with that question. It yields a second route into the genealogy.
+
+### Meeting every challenge, then asking again
+
+Let X be a set of states, o a reading and Sₐ(x) a set of possible successors under a. For a pair (x,y), build a family H(x,y) of subsets of X × X. For every a and every u in Sₐ(x) include {u} × Sₐ(y). For every v in Sₐ(y) include Sₐ(x) × {v}. Keep the two coordinates in that order. If the observations differ, include the empty set too. A relation R answers all challenges to (x,y) exactly when R hits every member of H(x,y). Write Φ(R) for the set of such pairs.
+
+This is the two directions of step matching by expansion of quantifiers. It explains why *one* blocker calculation can supply alternative local certificates and why it cannot by itself settle indefinite agreement. Each pair selected as an answer incurs its own obligations. A relation works indefinitely when R ⊆ Φ(R). The union U of all such relations works by monotonicity. Then Φ(U) works too, hence Φ(U) = U. This proof needs neither minimal transversals nor finite branching. On a finite state space start with equal readings and repeatedly intersect with Φ. Every working relation survives by induction and the stationary result is itself working. Compare the two-sided split steps in L29309–21 with the traps of L29154–29203. The derivation here makes no claim of historical influence.
+
+**Where the proposed identification breaks.** With matching readings and no moves on either side the family is empty and the empty certificate suffices. With a move on just one side there is an empty edge and no certificate. With x → u, y → v, equal readings at x,y and unequal readings at u,v, {(u,v)} is a minimal local certificate and can belong to no working relation. If u,v agree now but only u can move, even filtering successor pairs by today's reading misses the difference. A matched pair of loops gives a cyclic certificate without a terminal proof tree. A request for a well-founded derivation silently loses it.
+
+**A second composition.** Suppose E is already a stable equivalence and answers are restricted to E. The test for (x,y) becomes equality of sets of reachable E-classes for each label, together with equality now. Indeed each successor needs a mate in its class and conversely. Quotienting away repeated successors preserves this test. It need not preserve the price of exhibiting mates. With m and n positive successors in one class and all pairs available, any certificate covers every vertex, hence uses at least max(m,n) pairs. Pair the smaller list injectively into the larger and attach the leftovers to one opposite vertex. This attains the bound. Two identical quotient pictures can therefore have arbitrarily different witness budgets. If mates may be used only once, equal cardinalities become necessary in each finite class. If compatibility is finer still, count neighbours of **each subset**, since two left vertices can both have the same lone eligible mate. This gives an alternative route from observation through organization to scarce capacity. The capacity constraint changes the relation being tested.
+
+**Wanted, with qualifications.** For finite H and finite X compare (i) least cost local cover, (ii) least cost postfixed relation containing a designated pair and (iii) least worst-case cost along one adaptive play. For (ii) charge each pair once. Introduce a Boolean zₚ for each pair, force the root, and for each edge e of H(p) impose zₚ ⇒ ⋁_{q∈e} z_q. This is exact by the previous expansion. A shared descendant can pay for two parents. For (iii) specify horizon and revisit cost first. On a self-loop the finite support costs one and unbounded repeated payment diverges. Can identifying reusable obligations explain when proof sharing gives a gain even as all theorem names survive? That last application is speculation. Recursive proof use would additionally require a legitimate induction or coinduction principle.
+
+### Removal experiments as a probe of the matching relation
+
+New deduction from L18035–45, L29178–202 and the correction immediately above this appendix. In a finite eligible stock K a pair remains locally defensible after deleting D exactly if no edge e has e ∩ K ⊆ D. The minimal destructive withdrawals are therefore the minimal restricted edges. Minimal sufficient retained stocks are their minimal hitting sets. The two operations run in opposite directions. Restrict each edge before minimizing and retain the empty edge. Discarding edges that no longer have a representative makes deprivation look like success.
+
+A stronger version concerns the fixed point. Declare some pairs unavailable and require R to be contained in the remaining stock. Enumerate **all inclusion-minimal working relations containing the root** once. Root survival after withdrawal is equivalent to some such relation remaining intact, by finite descent. Thus minimal global attacks are blockers of these supports, even though the local calculation may be misleading. In an abstract obligation system with root p requiring q or r, and each of q,r requiring t, let t require itself. Local withdrawal of t changes neither alternative at p directly. Globally {t} alone defeats both. Exclude p from allowed attacks to remove the trivial answer. If only whole groups can be removed, transform each support to the set of group labels whose deletion touches it, then hit those images. This permits a shared supply to undo two apparently independent routes. For infinite stocks retain all supports unless cofinality of minimal ones has been supplied. Tails of the natural numbers, closed upward, have no minimal member.
+
+**Evidence check.** The triangle and contradictory reports in the previous correction yield equal counts but different minimal witnesses. The companion Tools experiment on all 168 antichains of a labelled four-element set gives **64** with exactly three minimal blockers. It includes the empty family and the family containing the empty set. The experiment tests blocker involution and multiplicities. It says nothing by itself about realization by organizations. A useful reverse question is which of these families occur as H(x,y), which as global supports, and which only after auxiliary states and projection. Single-label local challenges have a strong rectangular restriction. Arbitrary threat families should not be assumed realizable.
+
+### A report is an event, its subject a further question
+
+New interpretation of the pump and 'three' in L17822–17956. Use possible histories h, a position p, and a partial occupant b(h,p,t). Keep a separate event e with speaker, wording, event time, availability time and decision time. 'The second pump ran' can quantify over the occupant at the reported time, refer rigidly to a serial number, or assert a property of a functioning route. Two histories can agree on every position reading yet exchange serial numbers between readings. A predicate of the old occupant transfers only with identity and a persistence or transition law for that predicate. Identity alone permits failure overnight. With no occupant, a universally conditional claim about occupants may hold vacuously. A recorded assertion of that claim is still a real event. It supplies neither an occupant nor endorsement by the present investigator.
+
+For an information fibre F require F inhabited before calling its universal agreement a settlement here. Distinguish ∀h∈F ∃b P(h,b) from ∃b ∀h∈F P(h,b). Two histories with distinct sole occupants force the first and defeat the second. A decoder of the occupant from a finer reading requires constancy on the finer fibres in the unique-occupant case. A common reason similarly asks for a point in the intersection of admissible reasons over F. Pairwise agreement need not suffice, as the three reason sets {a,b}, {b,c}, {a,c} show. If an answer is warranted in every history for different reasons, can an investigator license the answer without identifying a common ground? Keeping the question open avoids building one philosophy of assertion into the definition of inquiry.
+
+**Silence and calibration.** Let A(h) mean present, E(h) mean enabled and in scope, and Y(h) mean a positive reading actually delivered to this investigator. A ∧ E ⇒ Y and knowledge of E license ¬Y ⇒ ¬A on the current fibre. An isolated valve defeats E. A lost log defeats the implication from detection to delivery. A repeated copy of a report can add availability under deletion of one storage site while doing nothing under withdrawal of its one source. This gives two distinguishable futures with the same present answer. One can have independent storage, dependent origin and a common physical cause all at once. The subject of independence has to be named.
+
+**From capacity to advice, still open.** Fix a demand and the controls the investigator may actually operate. Compare some trajectory delivers, one policy guarantees delivery against all allowed disturbances, and every possible trajectory delivers. A hidden valve requiring opposite settings in two indistinguishable histories permits separate successes and defeats a uniform first move. A diagnostic action that reveals the setting but spends the remaining reserve can settle the question and prevent delivery. To move from necessary precaution to warranted recommendation one still needs a criterion for comparing harms, costs, permissions and delay. Can two policies with identical answers be separated by the options they leave available? Try taking those options as the next observation and repeating the construction. This is one answer to how an inquiry can itself have a state, a history and a stress limit.
+
+## When a source, a place and a test have the same mathematics
+
+The line numbers here refer to *Cascade_Genealogy_Leftovers.md* (L). The working versions are witnesses to routes taken. The named Lean results below are readings of archived source and, where available, historical check logs. The new arguments are on paper. See also the companion Tools section “A proof comparison that includes the failed builds”.
+
+### A finite observer can erase a crowd or introduce a witness
+
+**New deduction from two different experiments.** Compare I4’s `mem_fam_wd` and `fut_single_sources_iff` (L4611–4668) with I6’s `Placement.moves_future_equiv_iff` (L9212–9270). For a case m in the base, the first question is whether the set of sources against m is contained in the finite list removed. For a place r and value v, the second question is whether some constituent with value v remains there or arrives there. In both experiments an observer tries to exhaust a set of witnesses by naming them. Moving also makes new evidence. This extra power has an exact cost.
+
+Take at least two places R, arbitrary constituents K, conditions V, a placement p from K to optional R and a fixed value map c from K to V. Read only the **set** of values shown at each place. Any constituent can be moved by name to any place, including one already occupied. No eviction. Let
+
+- A(r,v) = {k | p(k) = some r and c(k) = v},
+- C(v) = {k | c(k) = v}, including unplaced constituents.
+
+**Wanted, with paper proof.** Two configurations give identical readings after every word of at most d moves iff they have the same following record.
+
+1. For each r,v give A(r,v) exactly if it has at most d elements. Use a single overflow symbol otherwise.
+2. For each v give C(v) exactly if **some** r has fewer than d elements in A(r,v). Use a hidden symbol otherwise.
+
+For necessity move an arbitrary set D of at most d names to another place s distinct from r. Absence of v at r tests precisely A(r,v) ⊆ D. The passing sets are empty in number for overflow, otherwise they have least member A. Now if that least member has size strictly below d, move all its members away and move k to r. The final test for v reads c(k) = v even if k was among those moved away. One remaining move makes the difference.
+
+For sufficiency let D be the names moved, with last destination function f. Value v shows at r exactly if A(r,v) has a member outside D or some k in D with f(k) = r lies in C(v). Overflow makes the first clause true. If A is known and exhausted but C is hidden, A has size at least d. Thus A = D, so every moved name already carried v. The second clause needs only f. This proves the two directions including d = 0. Observing all intermediate readings makes no difference to equivalence because all prefixes are tests too.
+
+**Consequences.**
+
+- For unrestricted finite words replace overflow by “infinite” and expose C(v) whenever some A(r,v) is finite. This follows by taking all finite budgets. It extends the reported finite-support theorem. Finite support can be weakened to finiteness of every place/value fibre, even for infinitely many placed constituents. Infinite support alone says little about identifiability.
+- Two places with infinitely many constituents of the same value at each can hide the relocation of one of them forever. If each of two values occurs infinitely often at every place, even changing the value of a single constituent is invisible. A name can denote an actual, movable object and still carry no recoverable information about these differences.
+- For n finite constituents with n ≥ 2 and V inhabited, the worst-case pair separation depth is **n − 1**. At this budget overflow can only be the whole of K, so every A is recovered. An unplaced constituent leaves at most n − 1 placed. For each v at least one of two disjoint rows has size below n − 1, hence the unplaced values are revealed. Conversely take all n at r with one common value versus the same configuration with one left unplaced. Up to n − 2 moves the two large rows overflow and all value maps agree. For n = 1, unplaced alternatives of different values still require one move. This bound concerns a distinguishing word for a given pair. Identifying an unknown configuration by a single strategy is a separate problem.
+- The proof separates depletion, a spare operation, and the ability to redirect to a different place. With only one place, no clearing move is available. With counting observations, overflow can distinguish finite sizes immediately. With evictions the untouched members can be affected. Each change attacks a different step of the argument.
+
+**A further question.** Give withdrawals and moves costs, or permit only batches from a family of subsets. For pure withdrawals, the observable of A is its collection of affordable supersets. If A lies in no affordable set, all such A collapse. Otherwise, for arbitrary candidate sets, A is uniquely recoverable exactly when the intersection of its affordable supersets is A **and** for every a in A some affordable set covers A minus a while omitting a. The intersection has the same passing tests, so the first condition is necessary and limits competitors to subsets. The second separates every proper subset and is necessary by testing against each single deletion. The outside review supplied the trap. With only the empty set and {a,b} affordable, {a,b} equals its intersection but {a} also passes only the full test. For relocation one must additionally record which introductions can be made jointly with a successful clearance. Characterize the equivalence induced by the feasible pairs (removed names, returning names). This connects budgets of inquiry with organization before assigning a numerical price to an answer.
+
+### What exactly was asserted, and who could change it?
+
+**Archived constructions.** L628–2260, 3521–6165 and 13705–13872 contain I4 working bodies, a substitute interface, the tail and a revision script. Compare the checked names in C/C2/i4.log at L520–548 against the particular variant used. A body B of tokens admits m in Γ if every token in B holds there. A withdrawal on label i deletes tokens whose i-label lies in W. For each m, `labRec` is the cylinder of complete label tuples agreeing on J with some token excluding m. Its emptiness means admission. Removal intersects this cylinder with the surviving coordinate condition (`rec_wd`). To read membership of tuple l, withdraw the complement of {l i} on every i in finite J. Exclusion now witnesses a **single** token with all the requested coordinates (`fut_along_iff`, L4444–4472). With J empty only the family remains. For arbitrary J a finite word can inspect finitely many coordinates. C2’s `fut_any_labels_iff` and `infinite_joint_too_fine` (log L496–497 vicinity, Hypothesis C/C2/Compose.lean) prompt a second genealogy through finite projections. For example every finite restriction of the all-ones function on natural numbers has a finite-support extension, although the function itself has infinite support. Give every token the same excluding content and add that limit token. No finite label test separates the bodies.
+
+`le_fut` needs agreement now and preservation of the proposed relation under every permitted letter. `refines_futMap` restricts the argument to a closed family, carrying both membership proofs through the induction. `labRec_canonical` (L5210) therefore says that every self-updating sufficient record refines this one. It says nothing about cheapest coding, cheapest acquisition or uniqueness of a generating body. A code can even carry enough information in principle and lack an affordable update.
+
+For source-only operations `admits` gives the family by source. `merge_same_source` replaces two contents by their intersection and `list_withdraw` pushes source filtering of arbitrary claims with natural-number sources down to sets of source/extension pairs. Order and repetition disappear at this interface. `family_suffices_sources_iff` requires a subsingleton source type or every content true throughout Γ for present-family sufficiency **uniformly over bodies**. In `sources_contents_not_joint` the true content admits {0}, the false content {0,1} in Fin 3. Both sources assert true. Only false in the first body and only true in the second assert the false content. Each marginal policy agrees. Retain just the false source and the false content to query case 2. One survivor excludes it in the first body, none in the second. The asymmetry belongs to incidence.
+
+`strict_cond_same` needs no premise for p ∧ L versus p ∧ (p → L). Under L → p on Γ, removing the separate p report distinguishes them iff some m in Γ lacks p (`strict_cond_fut_iff`, `no_function_iff`, `withdraw_presupposed_last`). **New weakening.** Without L → p the obstruction is exactly a case lacking both p and L. These are exactly the points on which the two required output sets differ. If they agree the constant output works for this pair. This accounts for a hidden dependency in the attempted impossibility theorem.
+
+The richer `Body` at L4765–5131 has claims (source, optional antecedent, consequent set) and a separate acceptance set. A case must satisfy all accepted premises. An outright failure contributes its source to `out`. A failed consequent contributes (s,p) to `dorm` only where p holds and s does not already exclude outright. With retraction, `fut_all_iff` needs out and dorm on Γ and acceptance bits for visible p, those excluding a case themselves or represented in dorm. Retract everything and retain one source to test out, then accept one p to expose dorm. Without retraction compare the accepted-premise test everywhere and only on its successes compare `blk` (out or an activated dormant failure) and `wait` (dorm outside blocked sources). This is `fut_noRetract_iff`. An unreachable case can become relevant when a policy changes.
+
+- `eliminable_iff` needs dorm empty across Γ. `accept_eq_restrict_iff` tests only the accepted p and only currently admitted cases. `consequent_inside` permits changing a single consequent outside Γ ∩ ext p.
+- `who_made_the_conditional` requires distinct sources and a case satisfying p but failing c. Put the conditional at one source or the other, initially unaccepted. Acceptance alone and withdrawal alone agree. In combination withdraw just the first and accept p. **New deduction.** The operations commute on bodies. Their commuting square still exposes the difference. Looking only for failed commutation would miss this interaction.
+- `material_vs_conditional` compares an unactivated conditional with an outright material implication. They agree after accepting p, initially iff Γ ∩ ext p ⊆ c. `report_vs_accept` compares a report of p with its acceptance. They agree now and have equal no-retraction futures iff Γ ⊆ ext p. `fut_reread_iff` requires Γ nonempty. Holding the source fixed, reread exactly c as empty and every other content as universal to test incidence. Then preserve c’s reading and neutralize the others to recover its extension inside Γ. An always true report becomes visible once its meaning may change.
+- Compare release by name with release when a surviving family entails the antecedent. C2’s `efut_iff` compares the held base and per-source permission on **all subfamilies** thereof. A single (s,a,c) over held K is eliminable iff Γ ∩ K ∩ a ⊆ c or Γ ∩ K ⊆ a (`one_eliminable_iff`). The name-based answer already agrees with the entailment answer exactly when it satisfies every consequent whose antecedent it entails (`entail_eq_name_iff`, L507–519 and Hypothesis C/C2/Entail.lean). Ask separately who reported a premise, who accepted it, and which family entails it.
+
+### Roles, histories and the cost of recovering a target
+
+L8267–9113 and 9272–10381 give a family of experiments with the same visible role readings. Total occupancy maps each role to a constituent and allows sharing. Conditions live on constituents, including those on the shelf. With two different possible values, repairs by constituent reveal occupant names and occupied conditions (`repairs_future_equiv_iff`). Repairs by role reveal present readings and the equality relation on occupants (`roleRepairs_future_equiv_iff`). A changed role exposes who else shares its bearer. Installations alone with an inhabited role type recover the condition function and current readings. Combine either repair family with installations and a specified role and two values suffice to recover the configuration (`roleInstall_future_equiv_iff`, `repairInstall_future_equiv_iff`). For the latter `one_step_separates` needs only empty and one-letter tests. Shelf invisibility, the repaired versus replaced pump, and `install_double_occupancy` warn against transferring these results to injective occupancy.
+
+Evicting occupancy is a partial injection. With a second role, move k there and watch the first role become empty exactly when it held k, checking its original presence first. Thus installation alone recovers identity even with no contrasting condition values (`evictOcc_future_equiv_iff`). With one role the test disappears. Compare a single role holding 0 or 1, both constituents always false (L9025–9044). Conversely in `SharedPlaces`, a constituent has at most one place and a place can hold many. `exists_place_iff` isolates uniqueness per constituent, `atomicPairs_iff` obtains the partial function on natural-number blobs at nodes with no subnodes. These three orientations of incidence have different experimental powers.
+
+**Words as objects of inquiry.** Separate equality of states under all words from equality of words on all states. In L7882–8266 `runRI_eq` projects an evicting mixed word onto its installations and per-constituent last repair. `exists_word` recombines the repairs of u with the installations of u′. `runRI_action_eq_iff` uses nontrivial V to recover optional writes. For installations, a cell (r,k) is set by that pair, cleared by a different pair in the same row or column and untouched otherwise. An empty matching and a singleton matching distinguish keep from either constant when a condition map can be supplied. This gives the semantic criterion of I6’s `runInstalls_action_eq_iff` under Nonempty V. A suffix touching every row or every column erases prior occupancy. Conversely if it misses both a row and a column, their intersection witnesses memory. Forgetting occupancy does not erase the condition map.
+
+The separate syntactic problem `runInstalls_eq_iff_conGen` uses `idem`, `comm`, `absorb`, `role`, `constituent`, `emptied`, `moved` and `full` (L7965–7974). A semantic table does not by itself derive these equations. The bridge can use `live` pairs surviving all later conflicts and `touched` row and column names. **Paper deduction.** The set of unwritten cells is the product of untouched rows and untouched columns. If nonempty, projection recovers each factor. If empty, it loses which side was covered. This is exactly where a proof by reconstructing both touch sets must branch. Test the proposed replacement of the semantic half against `prod_congr` and the full-suffix case separately.
+
+For a fixed mixed word let S be roles repaired by role before their first installation, U the roles never installed. `mem_S_iff` extracts the prefix witness. Equality of target traces reads agreement on S, final occupancy on U and every extension’s trace on S ∪ U (`targetTrace_eq_iff`, `occAfter_eq_iff`, `targetTrace_future_iff`). Translation replaces each role repair by a constituent repair at the then occupant. Equality of translations exactly tracks trace equality. Equal last writes can forget different target orders, and agreement on the one actual final condition map can forget even a write that simply repeated the initial value (L9737–9789). **New synthesis.** For a prefix w and a restricted suffix language D, the additional roles needed are U(w) intersected with the union of S(u) over u in D, provided D is nonempty and the entire concatenated trace is read. This follows by taking the union of S(w ++ u) = S(w) ∪ (U(w) ∩ S(u)). For empty D there are no tests. Apply this to feasible, safe tests in the second-pump story (L17860 onward). State-dependent admissibility would also require observing or matching which suffixes are available.
+
+### From histories to stress without losing the hypotheses
+
+L10382–10898 hides a second route. `field_coarse_iff` takes the union of fine answer fields over a coarse fibre. `resolves_outs_iff` asks, for x and x′ in Γ with the same record, that each reachable y′ from x′ have a reachable y from x with the same answer. Symmetry supplies reverse inclusion. Constant sets of possible answers can be empty or plural. `resolves_iff_complete_distinguishes` separates every distinct state pair for the full situation reading. `graph_of_resolves` uses an inhabited target for total extension off the realized domain. A rectangular family with both states lets either occur in the same situation. `gerrymander` can preserve both globally while forbidding exactly (reading y, state two). With two exhaustive states and a witness for state one there, y now decides. A situation-only restriction retaining a confounded situation cannot do that (`stateBlind_cannot_decide`).
+
+For a dead-band thermostat, low warrants on and mid admits both. At three readings the last non-mid edge determines final heat. A history entirely in the band preserves the beginning. `stateAt_two` transports the question to `ResetWords.run`, `determined_iff_edged` supplies both initial heats, and `decider_reads_beginning` forces any successful restriction on the all-mid fibre to separate those beginnings. In general nontriviality must hold on the projected initial set. The nonconstant map [0,0,1] on Fin 3 has constant square (`constant_square_of_nonconstant`). Forgetting by arbitrary dynamics is wider than occurrence of a reset letter.
+
+**New composition.** Coarsen a temperature history into a set of possible words. If initial heat is independently free for each word and the set is nonempty, the final heat is determined iff every word has an edge and their last edges prescribe the same heat. One all-mid word supplies two answers. Opposite final edges supply two even if every word separately decides. With correlated beginnings replace each all-mid word by its own possible initial heats and take the union. This is also the difference between one answer and one common reason for it.
+
+I5’s `same_in_every_family_iff` (L549–595, Hypothesis C/C2/I5Peak.lean) compares intersections for every monotone set family by mutual lower coverage of index sets. For necessity test the upper closure of each index set using Unit. `meet_not_enough` uses the two incomparable Boolean pairs (true,false), (false,true) and the predicate “either coordinate true”. Both pass, their meet fails. `threshold_same_iff` says the threshold sets at p ≤ q agree exactly when no lifetime lies in [p,q). **New question.** Which coarse histories have a common final answer for every monotone exposure model? Group words by the upper closures of their exposure sets, then distinguish equality across all monotone models from equality under a fixed observed lifetime table. A thermostat with opposite last edges in the two orders of the same letters defeats unordered exposure as a universal history model.
+
+Finally `hold_parallel` and `slip_series` use a law admitting (0,0) with nonnegative drop times flow. At nonzero common drop, opposing flows summing to zero have nonnegative products summing to zero, hence each flow vanishes (`split_zero`). At zero drop use the admitted origin. Swap the coordinates for series slip. `circulating_hold` exhibits 1 and −1 at drop 1. **Sharper paper controls.** Add the origin to each of these two laws to retain the origin axiom while violating sign. Conversely allow only (0,1) in one and (0,−1) in the other to retain sign while losing origin. Neither hypothesis alone assures the uniform theorem. For a given pair the exact obstruction is a common drop admitting opposite flows with at least one branch lacking zero there.
+
+`flow_eq_zero_of_balanced` uses finite graph divergence zero and strictly positive drop times current whenever current is nonzero. The sum by parts vanishes. Each nonnegative term must vanish. With weak sign alone a constant potential around a directed cycle allows equal nonzero circulation. `step_iff` needs positive d,x,y and i(x+y) ≤ d to keep d − i(x+y) between 0 and d and gives strict decrease iff i ≠ 0. **New weakening.** Only positivity of x+y enters the strict decrease proof. The cap prevents overshoot and can be dropped for strict decrease alone. A loss of measured drop, a loss of transport capacity and the absence of internal motion are three different questions for a stressed assembly.
+
+## When two explanations give the same answer
+
+*Source key.* L numbers refer to lines of `Cascade_Genealogy_Leftovers.md`. Lean names below identify surviving texts or reported experiments, including scratch work. No new elaboration is claimed. New deductions and proposed tests are marked separately. The corresponding Tools section “Recovering a feed, a proof or an idea” gives the experimental controls.
+
+### What does it mean to ask again?
+
+L17822–17917 and L17946–17978 leave four separate identities in “again”. One can repeat an operation, address the same object, pose the same question, or compare answers using a common scale. The plan, nameplate, maintenance report and present no-flow reading in the second-pump story permit all four identities to come apart. The nameplate may have stayed at a position while a bearer moved. A report can itself be observed while its content remains an attribution. A cited run at one time and two valves open on different dates supply no simultaneous delivery witness. Two routes can share a supply. Two reports may copy a single test. Testing may itself trip the breaker. Preserve each of those alternatives in the set of histories before trying to infer a failure.
+
+**Proposed formalization.** For a history set H let r record the accessible evidence, d a diagnosis, and A(h) the set of warranted acts at h. A recommendation on one nonempty fibre F of r can be uniform precisely when the intersection of A(h) over F is nonempty. The additional property that d is constant there is independent. Use two histories with distinct diagnoses and the same singleton act set, then two with equal diagnoses and disjoint singleton act sets. Choosing a rule on *all* fibres may require a selection principle. On an empty fibre every universal permission test passes vacuously. Require realizability first. Test whether adding source identity splits a fibre even when the reported values stay unchanged. Distinguish an actual loss of the last witness from a loss of access to surviving witnesses.
+
+Now replace “act” by a request for one more test. Equal outputs and equal remaining capacities are different postconditions. Compare **damage to the record** with **record of damage**, and restoration of output with restoration of capability and restoration of the original organization. An inquiry can stop without an answer, deliver inconsistent answers, or destroy the very evidence it required. Which of these mechanisms also describes failure of a research program to reconstruct its own history? A declaration might survive while the experiment that supplied its meaning disappears.
+
+L17946–17956 supplies a model check. In U's `three`, the subject with only negative responses could be nowhere. A positive response on 2 forced the missing witness. `idle_loads` needed distinct accounts, and the proposed inadequate test size in `blind_pairs_exist` needed an available test. Existence of one explanation, existence of two differing explanations, and failure of an admissible observation to separate them are three different targets. A condition on an assertion can encode a release rule even where an assertion of that condition conveys no release.
+
+### The same shortest path beneath resetting, asking and seeing a law fail
+
+L29325–29345 calls the `PairDone` application a paper deduction. Read it beside L19732–19824 (`w/D1/Check.lean`), the earlier `short_word` and `pairStep` experiment in this notebook, and the later `exists_short_word` experiment. The latter is reported elaborated with `propext`, `Classical.choice`, `Quot.sound`. Its premise is reachability, even if the alphabet is infinite.
+
+```lean
+theorem exists_short_word {S A : Type*} [Finite S] (act : S → A → S) (s : S) (P : S → Prop)
+    (h : ∃ w : List A, P (w.foldl act s)) :
+    ∃ w : List A, w.length < Nat.card S ∧ P (w.foldl act s)
+```
+
+Choose a shortest successful word. A repeated prefix state permits deletion of the intervening subword by determinism, including when the later occurrence is the endpoint. All length-plus-one prefix states are distinct. The descendants change the state, the target, or both.
+
+* `State/Observation/ForgettingWords.lean:46`, private `ResetWords.exists_short_merging`. Take the componentwise action on pairs, target the diagonal. The strict bound is below n². In the reset special case L6579–6615, `determined_iff_reset` requires a nontrivial initial set. Singleton knowledge alone could otherwise masquerade as a reset.
+* `Inquiry/DisturbingTests/PresentQuestions.lean:307`, private `exists_short_pairDone`. While readings agree, apply both effects. At the first different reading enter absorbing `none`. The target is `none` or an equal pair. L19794–19824 actually gives `foldl_pairStep_none`, `settled_iff_pair` and `short_settling` for the experimental model. This goes further than the later suggestion. The remaining obligation is a correspondence to the exact private predicate, including when readings occur relative to effects, and conversion between finite cardinal conventions. A bound below n²+1 yields at most n². Settling can come from erasure as well as discrimination.
+* `horizon_bound` in D1 uses pairs of subsets, starting at (Γ, Γ). Move the first by relational image intersected with L, the second by unrestricted image. The bad states have unequal h-images. Checking all lengths below 2ⁿ·2ⁿ suffices. This is a shortest *counterexample* result. `all_horizons_of_injective` instead assumes an injective readout and one-step agreement for every Γ ⊆ L. `all_horizons_of_simulation` allows a relation reflexive on L, preserving reads and matching every unrestricted successor by a related legal successor. The reverse inclusion already follows from restriction.
+* `Periods.agree_iff` with nonzero periods p indexed by `Fin k` gives equality at time t exactly when t = 0 or some pᵢ does not divide t. `first_difference_at_lcm` therefore waits for their least common multiple in only 3 + Σ pᵢ states. Testing the first few horizons can miss the entire effect. This is temporal recurrence. The similarly named alternation of research areas uses different objects and warrants no such bound.
+
+**New deductions.** In the subset experiment the legal set always lies in the unrestricted one by induction, so at most 3ⁿ ordered subset pairs occur. For the same start this reduces the sufficient horizon to lengths below 3ⁿ. For deterministic pair settling, every unsuccessful prefix occupies an unordered pair of distinct states. Repetition even in reverse order allows deletion because the suffix target is symmetric. This bounds the shortest successful length by n(n−1)/2. The potential in `homing_short` (L19826 onward) counts distinct (trace, final state) pairs minus distinct traces. Extending a word never increases the former or decreases the latter. Settling one still unresolved pair either merges two records or splits a trace. Thus for nonempty X the old (n−1)n² bound suggests (n−1)n(n−1)/2 by substitution. This argument requires access to a settling word for every current pair. It fails for irreversible loss of admissible actions unless feasibility is part of the state and the corresponding reachability hypothesis survives each prefix.
+
+**A separate ancestor.** `all_goals` requires a finite family of extension-persistent goals and a way to attain each after *every* prefix. Finite induction concatenates the repairs. Merely witnessing each from the empty prefix fails for goals “starts with 0” and “starts with 1”. Apply this distinction to histories of interventions. For `AgreeWhereDefined` (L29342) one run may disappear. Two partial functions disagreeing on a common input can each agree with the nowhere-defined function. Hence agreement on the overlap need not be transitive. For `FutC` one must also choose between matching possible outputs and matching branches. Retain separate experiments for `FutUpTo`, autonomous `FutEq`, translated `FutR`, restriction `SameFuture` and conditional `Alike`. Enlarging the vocabulary of actions can refine future equality even on identical historical data.
+
+### Which distinctions survive assembly?
+
+L19490–19665, L20265–20807. In `mirrorK`, C equals A, while the observable of (A,B) counts true coordinates. At count one the pairs (true,false) and (false,true) demand opposite values of C. `mirror_case_not_factor` excludes factorization, yet `mirror_family_order_exact` works on the full sets because a compatible representative exists. `order_exact_of_factor` is a sufficient law for arbitrary restrictions. **New deduction.** With fixed fine and coarse predicates and *equality* of the two outputs for all restricted domains, testing both domains on singletons gives factorization back. The query “can this be assembled?” needs one witness per fibre. The query “does this very pair assemble?” needs the truth on the chosen representatives.
+
+`formation_succession_iff` quantifies over every pair of input sets. With independent transitions s₁,s₂, formation then succession agrees with succession then formation exactly when K(x,y) ↔ K′(x′,y′) on every product edge. For K′ = K, `formation_succession_iff_classes` gives constancy on the equivalence closure. Under free Boolean transitions only constant compatibilities survive. In `compatibility_not_preserved` the one-active pair (true,false) can reach (true,true). **New question.** When may a new K′ be chosen? At every target all predecessors must agree on K, which is also sufficient by taking existence of a K-predecessor. Values at targets without predecessors are free. Iterate this descent and look for the first stage at which incoming histories disagree. This supplies a mathematical use for an incoming-edge display.
+
+L25182–25211, `Composite.J`. For nonempty window index and cover hcov, `proj_hull` preserves every local field. Idempotence and `jd_iff_hull_subset` give JD on H U S. Then `free_iff_glue_hull` identifies free realization on S with gluing on H U S, and `glue_iff_closed_and_hull` splits gluing on S into H U S ⊆ S and gluing on H U S. In `free_not_jd` use two singleton windows on two bits constrained equal. Each local bit value is attainable, the mixed tuple is absent. **New composition.** For transition F compare H(F(S)) with F(H(S)). The latter may keep a historical coupling invisible to the new windows. Start with all pairs and a transition copying the first bit onto both outputs. Then F(H(S)) is diagonal and H(F(S)) is full for singleton windows. Test independent transitions separately, and replace equality by equality of all future readings. This asks when losing a constraint today is detectable tomorrow.
+
+### An organization assembled twice
+
+L27599–28224 preserves the removed `Cascade.Organization.Occupancy.VisitedRecords`. For finite ι and finite pos i ∪ neg i, `Fits` requires all positive keys and forbids all negative keys. `exists_org_iff` uses injective β into ℕ. Realization by one well-formed organization at the prescribed β i is equivalent to individual realizability together with the cross-record law
+
+```lean
+∀ i j X c, .member X ∈ pos i → .inComponent X c ∉ pos j
+```
+
+`movement_accounts_iff` instead existentially quantifies the placement. `recorded_bearers_iff` for arbitrary b requires joint realizability at one bearer within each equal-b fibre. The prohibition applies across *all* fibres. In `member_then_component`, `plain` has one whole holding 0, `divided` has three nodes with children 1 and 2 at 0 and bearer 0 at 1. Each reading is possible by itself. The all-true `Atoms` table realizes both across positions. `not_inComponent_of_member` forbids any one organization from doing so.
+
+Keep the discarded proof as a construction question. `Blob` reserves `Fin N` for names and uses a dependent sum of local nodes for the copies. `Opened`, `con_inr`, `con_inl`, `partitioned_inl`, `means_inr` and `means_inl` police the named boundary. `walk_back` and `walk_copy` compare paths, `reaches_iff` transfers reachability, `glued_wellFormed` and `glued_holds` discharge the obligations. The 66-line replacement by shared realization answers existence. **Open** whether one can extract a stronger theorem from the old proof specifying which embeddings and labelled walks the chosen witness preserves, and compare its witness size with realization. Check for additional cross-copy paths before claiming fullness.
+
+**New bridge to the two routes through State** (L17931–17957, L27181–27226). Supply only a partial record of bearer identity. Seek a partition extending the forced equalities and avoiding the forced differences. Each block must be jointly realizable and the global cross-record law must hold. By `recorded_bearers_iff` on finite data this is sufficient as soon as distinct blocks can be assigned distinct numbers, and necessary by taking the kernel of a placement. If at most k positions are available, label blocks injectively into them. When simultaneous local impossibility has higher-arity minimal witnesses, the conflict object is a hypergraph. A pair graph is exact only if every minimal bad block has size at most two (handling bad singletons separately). Ask which readings in route S's `accountable_iff_three` survive restriction to one bearer, then compare with route K's `organization_k_places_iff` and `no_bounded_refutation`. This makes the intermediate choice of identity data explicit.
+
+### What the single return can generate
+
+L27181–27281, L27455–27468, L29150–29222. Under irreversible loss T's `five_suffice` uses the at-most-two-components constraint, with `five_needed` supplying sharpness in its setting. The critic found no Stress theorem needed there. `never_learned` survived on shrinking families with enough unread facts, while `decided_without_asking` defeats a transfer of `must_ask`. U's `history_tells` and `nested_beside_cut` distinguish load transmission and containment through interventions. The two “breaking” operations therefore merit separate theories. Does there exist an ordered version of kept facts extending `kept_iff_flat_modes` whose forgetful maps commute with damage? Test first on the repaired `three` and `idle_loads`, then ask whether recorded-bearer fibres are preserved by cutting. A State–damage theorem alone leaves the stronger State–inquiry-about-organization target open.
+
+In the other direction, the family of minimal sets and the sets meeting all of them unites grounds and destructive withdrawals, obstruction-breaking test sets and sufficient tests, responses and traps, disagreement sets and decision menus. At state s, `ChoiceSystem.Simulation.Certificates.Q` writes `∀ c, M.en s c → (M.resp s c ∩ W).Nonempty`. This is the `Defeats` predicate. Under the reported compactness conditions the minimal traps suffice to determine safe targets and next-step equivalence. When every response contains a minimal response the reported prediction identifies membership in some minimal trap with membership in some minimal response. Keep the separate finite discrimination bound. Fewer than n targets separate the distinguishable behaviours of n admitted states for positive n. A direct argument starts with one block, repeatedly takes a distinguishing target inside a nonsingle-behaviour block and strictly increases the block count. L29175–29203 connects this to Bondy's theorem. The reduction counts **questions**, independently of their execution cost or joint feasibility.
+
+**Next test.** Through `Settling/Obstructions/SettlingAsReach.lean`, pull minimal traps back to the one-step winning operator for settling. Construct two states indistinguishable on the particular horizon targets actually generated but separable by an arbitrary target. If this succeeds, replace unrestricted trap equality by equality on the generated family. Ask whether the family is closed under the operation needed for the next induction step. Through `Dynamics/Bisimulation/TwoSystems.lean`, compare that quotient with branching equivalence. These are proposals based on the neighbouring files reported at L27455–27468. A special case, a historical route and an independently recoverable ancestor remain different claims.
+
+## When a search hit changes the mathematical question
+
+**New comparison of original records.** Keep the distinction between proof steps, endpoints and constructions even after a match. The three can disagree in either direction.
+
+### A repeated introduction, two different separating witnesses
+
+Among L13887–15269 the nonempty rows and total entries for each ranking field are lib 36/54, lib_uncited 26/44, near 530/1422, inst 27/46, same 81/116, sameproof 94/244, shape 47/165 and shape2 2/2. Only two uncited strings begin with Cascade. At rank 368 `Reference.Placement.coref_two_blobs#2` meets `Reorganization.Refinement.subStar_atomic`. With O : Cascade.Org and x,a : Fin O.n, no children at x and SubStar x a imply x = a. At 601 `Organization.Supplier.Realization.organizational_atoms#4` meets `Reference.Placement.atomic_placement_unique`. Under O.wellFormed = true, two childless nodes whose μ sets both contain b : ℕ coincide. One statement collapses reachability out of a leaf, the other separates labels across leaves. Try their composite. Two walks starting at leaves and ending at nodes bearing b have equal starts under these assumptions. Substitution after collapse proves it. Without leaf disjointness use two distinct leaves bearing b. Without the leaf-start restriction use two distinct parents reaching a common labelled descendant, subject to checking which organizations allow that shape.
+
+The two shape2 entries are reciprocal. At ranks 961 and 1110 the local goals of `Cascade.Family.Expansion.Examples.XorAxis.q_not_through_o₁#0` and `o₁_not_through_q#1` both specialize an assumed factorization through a Boolean function at one point, respectively (false,false) and (true,true). The match alone finds universal elimination. The **useful** shared statement would say that g(x)=g(y) and h(x)≠h(y) rule out every f with h=f∘g, by substitution. A separate witness is required in reverse. In the illustrative model q(a,b)=a XOR b and o(a,b)=a, use 00 and 01 in one direction, 00 and 11 in the other. Yet the pair (q,o) recovers both bits because b=q XOR o. Two failures of descent can accompany exact joint reconstruction. Ask a new investigator to recover the decoder and test whether retaining either coordinate after a disturbance still suffices. This is a model calculation, independent of how the archived example defines its names.
+
+### A repeated conclusion can expose two routes
+
+L24893 has nine second-round and 31 third-round attempts, 39 distinct printed statements. Rows 30 and 31 both conclude `Inquiry.partOf cs u = true`. Set G to Shares cs with y → ans added. The premise says that for **every** overlay K, adding ans → u to G before overlay leaves allConnected unchanged. One route supplies `DirectedReach.redundant_iff_reach`, the other `oneBitFutures` and `reach_add_eq_iff`. Both pass through `noNewFromTarget` and `Inquiry.Closure.partOf_of_linked`. Inspect the two proof terms before merging. Ask which restricted overlays suffice to recover reachability and whether the one-bit experiment already provides them. These are candidate records, with no new validation of the generated terms.
+
+Fifteen records cite furnaceWorld_admissible. Transport through renaming and report translation may change the available evidence while leaving the final admissibility conclusion unchanged. Test necessity by reconstructing the conclusion from the unrenamed report, then demand a witness that the renamed report refers to the same bearer. Nine records each cite resolves_channel_iff, resolves_pair_iff_cells and amalg_of_fd. In the first such example Φ must recover an exterior observation from a projected image for **every subset** of a graph. Test singletons for functional determination, then ask whether Φ on nonsingletons is fixed by union or a new law is needed. Five conclusions begin with Organization.Lift.CovR, including two empty right arguments. Before celebrating transfer across Withdrawal, Rejoining and Choice, try an inhabited right side and insist that the transported witness use an element of it. See the forty statements in Hypothesis and the historical engines in Tools.
+
+### The test that a shape detector skips
+
+L26619–26709 contains two different notions of an unrealized image. The first indexes constants in statement types, excludes projections and instances, takes the last explicit distinct structure argument and looks for Exists with a bound occurrence, Set.range or Function.Surjective. The sharper `realizesSharp` opens the telescope and searches a conclusion or either side of a top-level Iff for an existential over the source mentioning f and a target variable. The comment also suggests conjuncts. The displayed code splits only Iff. Worse, the occurrence of f need not connect the existential witness to the target.
+
+**Paper controls.** For fixed s₀, the formula ∀t, ∃s, f(s₀)=f(s₀) ∧ t=t ∧ s=s can pass a mention test for a nonsurjective constant f. Conversely a real characterization hidden under a conjunction or a named predicate can evade it. Distinguish a section, surjectivity, an exact predicate P(t) ↔ ∃s, f(s)=t, a necessary invariant and a relative image on admissible inputs. For a composite g∘f, existence over u is equivalent to ∃t, g(t)=u ∧ P(t), by taking t=f(s) and conversely unpacking P. Replacing t by an arbitrary representative of a g-fibre requires P constant there. Two inputs mapped to one output with only one lying in the image defeat arbitrary choice. A weaker sufficient choice is a section that lands in P whenever that fibre meets P. This gives an explicit next investigation after a gap is found, even before anyone knows how to decide P.
+
+### What survived the slot check
+
+For the 565 nested rows, of the 231 pairs in the union of the two top twenties, 187 pass the recorded composition test at the actual argument. All 178 in the Lean top twenty pass. Of 213 static, 169 pass. The 53 additional static suggestions contribute nine passes and 44 negatives. A positive archived probe is still separate from proof that a rank was earned using that very slot. Test projection and rewrite recovery before discarding the 44. These calculations use only saved rows.
+
+~~~python
+import json
+from collections import Counter
+from pathlib import Path
+l = Path('Cascade_Genealogy_Leftovers.md').read_text().splitlines()
+f = list(map(json.loads,l[13886:15269]))
+assert len(f)==1383
+for k in 'lib lib_uncited near inst same sameproof shape shape2'.split():
+    print(k,sum(bool(t[k]) for t in f),sum(len(t[k]) for t in f))
+print([(t['rank'],t['id'],s) for t in f for s in t['lib_uncited'] if s.startswith('Cascade.')])
+d=json.loads(l[24892])
+print(Counter(t['round'] for t in d),len(set(t['statement'] for t in d)))
+print(Counter(s for t in d for s in t['sources']).most_common(15))
+print(Counter((t['composes_at_fed_arg'], (t['rank'] or 99999)<=20, (v or 99999)<=20)
+              for t,v in zip(json.loads(l[24908]),json.loads(l[24924]),strict=True)))
+~~~
+
+## Six challenges from the outside reading
+
+These are paper arguments and experiments, extending the matching, placement and bounded word discussions.
+
+1. **Dismissed too quickly.** A two-sided matching rule does have a restrictive rectangular form. This does not restrict what it can express after adding permanent helpers and projecting. Let E be any finite family of subsets of V. Introduce a label for each edge e. For that label, the left root has successors u and d and the right root has the distinct successors vⱼ for j in e. All successors are terminal, all readings equal. Permit the root pair and every (d,vⱼ) permanently. Permit (u,vⱼ) just when j belongs to stock K. Every right successor has a mate. For e nonempty d has a mate and u has one precisely when K meets e. An empty e defeats the root and no labels make it vacuously successful. Thus the root belongs to a working relation iff K hits E. Minimal projected stocks are the minimal blockers. Take E itself to be the family of minimal blockers of any finite antichain to realize that antichain as the minimal stocks. This argument concerns variable stocks with helpers free. It says nothing about minimizing the number of paid pairs when helpers also cost something.
+
+2. **Too narrow.** Symmetry improves the ordered pair argument in the short-word study because reversal preserves success. More generally, on a deterministic finite system, any equivalence preserving the target and compatible with each letter permits the shortest-successful-word argument on its quotient. Count only reachable non-target classes before the first hit. If a class recurred before the hit, deleting the intervening segment would preserve success. A quotient preserving the current target alone fails when equivalent non-target states have different next-step abilities. This also gives a way to test a proposed coarsening of the three-status-per-state subset bound.
+
+3. **Too ready.** The intersection of the passing affordable withdrawal sets is the *largest* candidate with that test profile. Uniqueness requires more. In the universe {a,b} with tests ∅ and {a,b}, the candidate {a,b} is that intersection yet {a} passes the very same tests. For unrestricted candidates and at least one passing test, recoverability is equivalent to both the intersection condition and this clause for each a in A. Some affordable test contains A minus a while omitting a. Necessity follows by comparing with A minus a. For sufficiency any competitor lies inside the intersection, and a proper subset would pass the extra test for any missing element.
+
+4. **Opportunity in the objection.** With no passing test uniqueness is still possible. The full universe also has no passing test. Thus A must be the full universe and each deletion of a single element must pass some test. This suffices by downward closure of the family of candidates that pass at least one test. Uniform recovery of *every* candidate is particularly simple. Each complement of a singleton must be affordable by comparing it to the universe, and those tests alone read every membership bit by failure. So cardinal budgets require n−1 deletions on a nonempty n-element universe. This is an independent route to the same numerical threshold as bounded moves, with a different witness of necessity.
+
+5. **Composing two findings.** Treat a minimal working relation as a possible justification for a fixed root. A challenge removes a group of pairs. Let B be the family of minimal label sets defeating the root. With fixed masks, any set D of at most d deleted labels defeats the root iff it contains a member of B of size at most d. Hence equality of all bounded survival observations is equivalent to equality of the truncated minimal destructive families. Necessity takes the inclusion-minimal failures among the actual tests. This composes recursive step matching with finite-budget source withdrawal. Arbitrary available tests lose this argument unless all subsets of a tested deletion are also available.
+
+6. **Missed by all in the drafts I read.** One may require a justification chosen *before* hearing which challenge arrives. If the root can be justified with either single resource a or b, deletion of either alone still leaves a justification, but no fixed one survives both alternatives. In general with finite stocks and a nonempty menu of allowed deletions, a single robust relation exists iff the root survives deletion of their union, even if that union is unaffordable. Adaptive reselection succeeds iff no menu item contains a minimal defeat. Under resource substitution this difference measures the value of being able to revise one's explanation. Operationally it matters whether one must commit to a single supplier in advance or may use whichever remains. The result assumes the relation is the commitment and its validity is independent of which other pairs are available. It would need modification for state-changing tests or endogenous availability.
+
+### What survived a second reading of the competing accounts?
+
+These are new paper deductions across the accounts, including the outsider’s control, the assembly study and the challenge relation.
+
+1. **Dismissed too quickly.** The outsider’s parity example makes pair images agree. Allow successive readings of different pairs on the *same undisturbed case* and two tests recover the triple. Reading two fresh cases need not do so. Even with the triple, seeing an even tuple does not identify the model, since the models overlap. Preserve joint identity, reset and resampling as different experiments.
+2. **Too narrow.** Singleton restrictions in the assembly study identify a one-sided implication even without equality. Holding both predicates fixed, the inclusion in `order_exact_of_factor` for all rectangles says exactly that coarse compatibility implies fine compatibility at every pair. Reverse inclusion supplies the reverse implication. Recomputing coarse compatibility separately on each rectangle ruins the test.
+3. **Too readily accepted.** A sufficient witness found by an intervention does not show that observation alone identified the original case. A move can set a target and conceal its old occupant. Also a classification of local challenges as hitting questions is not a count of questions one can actually ask from one changing state.
+4. **Opportunity in the objection.** Can arbitrary threat families really arise from the rectangular matching challenges? With labels, auxiliary states and a fixed set of free matches, yes. For each edge e give x two successors u and d under label e, and y the successors vᵢ for i in e under that same label. Use the same u,d,vᵢ across labels, all terminal with equal readings. Let x and y agree now. Make (d,vᵢ) freely available, and allow (u,vᵢ) exactly for retained indices i in S. All reverse challenges are covered by d. The forward challenge at u asks exactly whether S meets e. The d challenge is automatic for nonempty e and empty e defeats everything as required. Since successors are terminal this also settles the indefinite test. With no edges the root survives automatically. Thus **every finite hitting predicate** is realized after projection onto paid matches in this model. This leaves the single-label question for the next construction, and the no-free-matches or physically prescribed cases open.
+5. **Composition.** Apply the priced-match construction to the minimal forbidden bearer blocks in the assembly study. Paying for an index now means discarding its reading. Hitting all minimal forbidden blocks recovers consistency of the remainder whenever consistency is hereditary on finite data. It need not preserve positive evidence of existence. Require a surviving positive witness separately. That extra requirement can destroy monotonicity in the discarded set and so cannot in general be expressed by a pure hitting predicate on discards.
+6. **Common omission.** The distinction between eliminability of a record and uniqueness of its reconstruction needs both larger and smaller rivals tested. The outsider caught this in the initial affordable-withdrawals deduction. A least affordable superset rules out added members, yet deletions can be invisible. Include one-deletion checks before claiming reconstruction and require a rival with the same recorded evidence when claiming impossibility.
+
+**Further paper deduction after comparing the two helper constructions.** One action label suffices with a fixed stock of permitted free matches and one extra level. For universe V and edge family E give x the successors d and xₑ for e in E, and y the successors y₀ and yᵢ for i in V, with 0 here a fresh dummy index. Give d the sole successor a, each xₑ the sole successor u, and each yⱼ the sole successor vⱼ. These last states are all terminal. Keep all readings equal. Permit the root, all (d,yⱼ), all (a,vⱼ), and (xₑ,yᵢ) for i in e as free pairs. The only further permitted pairs are (u,vᵢ) for paid i in S. Every right successor and d can always be matched. Matching xₑ requires some permitted yᵢ and, one step later, (u,vᵢ). This is equivalent to S meeting e. Empty edges fail, while an empty family succeeds even for empty V. The extra step makes one paid pair serve many different edges. Here the incidence information sits in the admissible stock. Removing that mask, or requiring admissibility to arise solely from agreement of ordinary readings, is still a genuine restriction.
+
+## Second challenge to the recovered constructions
+
+These are further paper deductions and proposed controls, prompted by the outsider's histories, the matching construction, and the investigation of bounded moves.
+
+1. **Dismissed too quickly.** The outsider is right to withhold a diagnosis when even-parity and unrestricted triples each admit the observed pair. But a second reading of an overlapping pair on the *same surviving triple* can expose 111. On a freshly resampled triple the second reading cannot do this. Freeze the hidden witness across one arm and resample in another. An apparent gain in observational power can come entirely from identity through time.
+2. **Read too narrowly.** The common-reason intersection over histories can be studied even when empty. Among possible reasons take a menu hitting every history's acceptable set. The minimum size measures how many alternatives one would need to retain. Implementing that menu with observations additionally requires each observational fibre to admit one common reason in it. The three sets {a,b}, {b,c}, {a,c} have a menu of two but defeat a policy on the single undivided fibre.
+3. **Accepted too readily.** A deletion of a shared supply and a deletion of a matched pair are different experiments. Removing a transition can remove an obligation as well as an answer. Two equally observed dead ends match, adding a left-only successor destroys the match, and deleting that transition restores it. Blockers of fixed supports model disabling witnesses with the challenge family fixed. Recompute the family if the action changes the challenges.
+4. **Opportunity in the objection.** For a fixed finite master list of potential challenges, give each an activation predicate on the remaining stock. If more stock only *deactivates* challenges and expands the set of usable answers, the operator is pointwise monotone in stock. Every old postfixed certificate still works when stock is increased. Minimal winning stocks then exist for successful finite instances even with variable challenge families. They can be computed from the resulting monotone truth table. Claims about blockers of the old supports still need proof.
+5. **Compose two findings.** In bounded moves, testing A(r,v) ⊆ D can use every affordable D whose members can actually be sent elsewhere. In the matching formulation, make each alternative destination a resource with capacity one. With fixed independent eligibility lists, clearing D by one simultaneous batch now requires every subset B of D to have at least |B| distinct eligible destinations in total. This is the finite marriage condition. Test the affordable-set reconstruction theorem on that family. Collisions or eviction during sequential movement require a new operational proof.
+6. **A shared omission.** Allow a control reading to fail silently. If an unreported failure can produce every same negative trace as genuine absence, no number of repeated negatives witnesses absence. With at most f failed readings, a deterministic repeatable test guaranteed positive under presence and negative under absence can exclude presence by f+1 negatives when failures only suppress positives. The argument needs persistence and repeatability. A destructive first test invalidates it. Vary the failure budget independently of the movement budget before claiming a bound on inquiry.
+
+## Questions and corrections in the investigators’ own words
+
+Historical extracts follow. Their original first-person voices, dates, unresolved prompts and changes of mind are preserved. References such as “above” inside an extract refer to its original setting. The commissioning language is included to distinguish supplied clues from discoveries.
+
+### From negative answers to conditional constructions · L17720–17817
+
+### Loose leaves · The investigation of the investigation
+
+Second pass through the conversation on securing a serious hearing for the root hypothesis. These fragments preserve the reasons for asking, proposals that were subsequently narrowed, reviewer instructions, loose operational details and unanswered questions. This is an archive of the discussion outside the maintained Lean corpus. It confers no standing authority and starts no commission.
+
+#### Phrases to keep available when commissioning someone
+
+Will’s original complaint turned on the words “so we won’t”. A special use, an inconvenient dependency or an inherited name had been allowed to decide whether an investigation should even be attempted. His counterproposal included “exposing a ‘Wanted.something’”, “We may need to expose our hypothesis progressively too” and “we even have baby tools for that”. The last fragment is a reason to look at the existing instruments before designing another one.
+
+From the first discussion, retained as working language rather than an adopted rule.
+
+> A negative finding must identify the precise mathematical claim that has been defeated, the evidence defeating it, the strongest nearby claim that survives, and the additional mathematics that would be sufficient to overcome the obstruction, where such mathematics can be identified.
+
+The later review qualified “strongest”. Ask for the strongest construction found within the investigation. A proof that no stronger formulation exists is a separate problem. An unsuccessful search need not have defeated any mathematical claim at all.
+
+> Every substantial negative conclusion should be assigned to another investigator whose explicit job is to overcome it.
+
+This was the deliberately ambitious starting proposal. The later recommendation restricted duplicated effort to consequential findings. Preserve the original as a possible experimental arm. Its most interesting comparison may be with an equally serious attempt to undermine every attractive success.
+
+> Discovery order would cease to dictate mathematical architecture.
+
+Earlier shorthand described “Mailing the genealogy forward into every subsequent investigation.” The useful question is what a future investigator should be able to reconstruct from the current mathematics even if nobody who discovered it is present.
+
+#### The posture we were trying to elicit
+
+An investigator can be extraordinarily willing to attempt a construction and extraordinarily exacting about its success. One reviewer can help the proposal by making it stronger. Another can help by reducing its scope until it is actually true. An unfavorable answer can advance the project considerably if it distinguishes a real obstruction from an inherited accident.
+
+Three risks can coexist. Provide the whole genealogy and an investigator may manufacture agreement. Withhold it and an investigator may reproduce the present directory structure. Hide every organizational cue and an investigator may lose the one clue that would have made a faraway connection visible. The right amount of disclosure can depend on whether the assignment is discovery, faithful reconstruction, challenge or use.
+
+The earlier conversation entertained an independent commission on how genealogy should be investigated alongside the mathematical investigation itself. Later readings found existing homes in CE-43 and CE-44. Retain the independence of the question even if it needs no separate number. A good result on History is evidence about one mathematical example. Showing that a method improves future investigations requires another comparison.
+
+#### Draft assignment fragments worth preserving
+
+- Ask the Archivist for the nearest declaration and the first difference. Ask the next investigator what can be constructed despite that difference.
+- Ask a fresh reader to find an earlier result in a proof that never names it. Then give the same material to someone who already knows the proposed result. Which discovery did the clue make possible?
+- Ask the constructor of an alternative route to identify its most vulnerable assumption. Ask the opponent of the route to produce its strongest viable version.
+- Hand a critic a claim, its scope and the relevant declarations. Withhold the defense until the independent reading is complete.
+- Give a reviewer a successful-looking proof with an irrelevant prerequisite and another with an interchangeable but genuinely useful prerequisite. Ask what deserves genealogical credit in each.
+- Ask an investigator to try both “what follows if this law holds?” and “what follows if it fails?” before undertaking a very expensive attempt to settle it.
+- Give a fresh investigator a finished development with statements only. Ask for an objective the authors did not anticipate. If the only available examples are ones the investigator helped construct, call that a rehearsal.
+- Ask for the earliest point where the extra distinction buys something. If nobody has found a use, find a model in which the distinction is visible before deciding it has no significance.
+- Ask “what would make this a good next question even if the answer were no?” This is especially useful when a proposed Wanted has no consumers yet.
+
+#### Small operational observations that can masquerade as mathematical findings
+
+The earlier Phase A instructions distinguished a lead working inside a commission from an independent specialist receiving a scoped assignment. The dispatch included a commission identifier and a participant identifier issued by participant_issue. The lead identifier and the specialist’s identifier were different. If a task was refused for lack of authorization, that was evidence about the assignment or access. It supplied no counterexample.
+
+The guidance allowed a one-off independent investigator when no named role fit. An awkward question need not be forced into a specialist’s normal request vocabulary. An assignment could produce no artifact and still explain a real obstruction. A specialist’s answer was evidence for the lead. It did not itself settle a revision, retire a case or determine the research question.
+
+Other tiny distinctions from the instruction review deserve preservation.
+
+- A specialist’s private scratch work and routes abandoned during exploration may never reach the lead. The final answer must identify the particular surviving opportunity if someone else is to pursue it.
+- A disconnected session and an adverse mathematical review can both look like a missing deliverable. Recover the answer before interpreting silence.
+- An eligible question left undispatched remains a question. A lead shown an opening suggestion need not act on every suggestion. An observed non-use can be a wise choice.
+- Existing migration comparisons and build currency can affect what compiles. An old workspace, a renamed module and a false proposition require different repairs. Hold statements fixed during mechanical porting and return meaning changes for mathematical judgment.
+- An independent examiner should not first have been the reader who selected the examples or the author who wrote them. Distinguish a useful source of examples from a protected test.
+- Earlier advice distinguished computation on inputs, finite checking on a specified domain, a Lean proof, interpretation and an untested lead. A finite witness can defeat a universal assertion when it satisfies the exact premises. An exhaustive small search can also leave the original assertion open.
+- A verified equivalence was intended to lead to consolidation at the proved scope. A useful alternative proof can deserve preservation because of the additional construction inside it. Recover that construction before removing a redundant endpoint.
+
+These fragments describe instructions examined in that conversation. Recheck live names, access and workflow before operational use. They are included here because an investigator’s apparent caution may arise from the mechanics of the assignment.
+
+#### Open disputes and discarded versions of good ideas
+
+| Earlier idea | Why it was narrowed | What might still be worth testing |
+|---|---|---|
+| Add a discovery specialist. | Existing roles collectively have much of the remit. | Whether anybody reliably takes responsibility for an opportunity spanning two completed assignments. |
+| Restore the Architect to Phase A. | The later pinned revision already listed the role. | Whether it can actually be dispatched and whether its finding reaches the person able to try it. |
+| Finish every comparison before History. | The comparative design could be more expensive than the first worked example. | Which failures really require a method change before broader searching becomes worthwhile. |
+| Demand removal of every unnecessary prerequisite. | Minimizing all proofs could become its own research program. | Challenge disputed credit and especially attractive explanations first. |
+| Require every negative answer to create a Wanted. | A question may lack a formulation. A checked separation may already settle the exact point. | Whether a precise conditional target is being missed merely because nobody is responsible for stating it. |
+| Keep all possible ancestry in one graph. | One drawing can confuse proposed constructions, references, necessities and alternatives. | Several views derived from common evidence, with the original application always recoverable. |
+| Automatically advertise unchallenged findings. | The current Lean population cannot establish that nobody has ever challenged something. | Advertise a currently visible gap with a reproducible next test. |
+
+#### Source fragments from the earlier amendment
+
+The following extracts preserve the earlier commissioning language as historical material for the working notebooks. The current plan has moved on. Keep these questions separate from any instruction to act.
+
+> Suppose five uses run from Organization into History and one runs back. The apparent reverse use supplies a lemma about records. A second History proof handles an exceptional case absent from the first. This example is hypothetical.
+> 
+> 1. Recover the exact statement and proof of the records lemma. Try deriving it from earlier operations alone. Check definitions and instances for concealed assumptions about History.
+> 2. Extract the argument common to both proofs. Recover the exceptional case as a specialization, an additional premise or a separate construction. Verify both original uses.
+> 3. If a missing compatibility law would suffice, state it precisely and prove what follows assuming it. Seek a weaker law and an alternative route that avoids it.
+> 4. If a counterexample defeats the law, identify which route loses its premise. Try recovering the surviving cases and ask what follows under the law’s negation.
+> 5. Give a fresh investigator the resulting statements and a new objective. See whether the extracted mathematics supports a further construction.
+> 
+> The five uses do not outvote the sixth. One failed route cannot settle all possible constructions. A useful result could be a shared lemma, a precise separation, a shorter proof or a defensible reason to retain mutually dependent structures.
+
+> Please review the proposal before seeing other reviewers’ conclusions. Identify the strongest objection to your own recommendation. For each material change you recommend, give replacement wording or a small experiment capable of deciding it.
+> 
+> 1. **Investigator behavior** — Where could every specialist comply yet leave the best construction unattempted? Would a change in dispatch alone fix it?
+> 2. **Mathematical warrant** — Find a formally valid but circular or uninformative ancestry this proposal would accept. What check would expose it without rejecting useful conditional mathematics?
+> 3. **Wanted and tooling** — Which proposed capabilities already work end to end? Demonstrate one route from an open statement to its consumers. Where does mathematical judgment first become necessary?
+> 4. **Experimental design** — What is the smallest fair comparison that separates increased discovery from increased agreement with the hypothesis? How would prior exposure distort it?
+> 5. **Scope and sequencing** — Which requirement would consume the most effort for the least gain? What can be removed or deferred while still equipping the History investigation?
+> 
+> After the independent readings, exchange the most consequential disagreements. Try to defeat one adverse conclusion and one favorable conclusion. Return the surviving recommendation, remaining uncertainty and the first trial worth running. No implementation is requested.
+
+---
+
+### The second pump, seventeen reversals and seventeen missing steps · L17818–17918
+
+### Conversation supplement · Marginalia, missing pictures and questions with no settled home
+
+These are fragments from the conversation and speculative continuations. Some are philosophical prompts, some are possible experiments, and some are reminders about how to read the earlier material. The two main documents carry the mathematical arguments and repeatable routines. Search for “Conversation supplement” in all three.
+
+#### 1 · Things the diagram made easy to overlook
+
+**The noun changes while the sentence remains grammatical.** An inquiry can have a state, an organization, a history, a subject, a source, a condition of applicability and a consequence. A history can itself be investigated, revised, supported, withdrawn, observed through several channels or compressed into a state. An organization can be the thing investigated, the structure of the investigation, or an arrangement generated by agreement among possible responses. Each reading suggests a different carrier and different arrows.
+
+**The small prepositions were doing work.** Preserve “of”, “over”, “under”, “about”, “through”, “within”, “by”, “after”, “as of”, “given”, “provided that”, “despite” and “on behalf of”. In “Inquiry over Organizational States under Stress”, stress might affect the organization, an individual constituent, the person or apparatus conducting the inquiry, the reliability of a reading, or the feasibility of the investigation itself. Which meaning did the author actually use?
+
+**Two natural levels of primitive.** Something could be primitive for a local investigation because it is supplied by a completed development. The same thing can be the central construction of an upstream investigation. “Primitive here” must not terminate the upstream search.
+
+**A question with three dates.** Keep event date, date information became available and date of evaluation distinct. Add the date on which the governing rule was in force and the date on which its historical applicability was learned. Collapse clocks only after identifying what the collapse preserves. Does a correction change the event, the record, what was warranted, or the description of what was warranted?
+
+**Nothing observed.** The thing might be absent, hidden, outside the observation domain, present and silent, observed but unrecorded, recorded without a usable referent, or rejected by policy. On what evidence can “nothing observed” become “absence established”? Keep the negative observation itself as an event if it can be questioned later.
+
+**What does the second occurrence of a thing mean?** The same source repeating a report, independent confirmation, an identical question asked a second time, a second intervention, a duplicate reference to one object, a second object of the same kind and a second sufficient witness have different consequences. Repetition can convey no new proposition while still changing confidence, availability, physical condition or the evidence about the act of asking.
+
+#### 2 · A loose catalogue of paired constructions
+
+Read each pair in both directions. These are prompts for someone looking for a subject, not asserted equivalences.
+
+| One reading | Another reading | What might separate them? |
+|---|---|---|
+| Existence of a subject of inquiry | Inquiry into whether its subject exists | Description supplied by a plan |
+| Attribution of an observation | Observation of an attribution | Reported speech or a copied reading |
+| Assertion of a condition | Condition of an assertion | Applicability and release |
+| A question about a presupposition | A presupposition of a question | Absence or undefinedness |
+| A claim about an answer | An answer to a claim about an answer | Evaluation and provenance |
+| Organization of an inquiry | Inquiry into an organization | Roles of agents versus roles of constituents |
+| History of an assertion | Assertion about a history | Retrospective correction |
+| State of an observation device | Observation of a state | Calibration, failure, common causes |
+| Condition of the whole | Whole collection of conditions | Interaction and connectivity |
+| Effect of a test | Test of an effect | Intervention versus detection |
+| Capacity to withstand a test | Capacity remaining after a test | Destructive diagnosis |
+| Damage to a record | Record of damage | Erasure and inability to reconstruct |
+| Persistence of a reading | Reading of persistence | Intermittent faults |
+| Recovery of a state | Recovery of information about it | Repair can erase evidence |
+| Failure of an inquiry | Inquiry into failure | Termination, silence, inconsistency |
+| A common answer | A common reason for an answer | Different supports in different cases |
+| A lowest-cost representation | A lowest-cost way to learn it | Construction versus interrogation |
+
+#### 3 · A single inspection story that could travel through the whole genealogy
+
+A plan shows a second pump. A maintenance report says it ran. A present test produces no flow at an outlet. The label on the pump position has stayed fixed while equipment may have been exchanged. A breaker may have tripped during an earlier test. A valve can isolate the outlet. Two apparently independent routes may rely on one supply.
+
+- **Reference.** What does “the second pump” pick out on the plan, on the nameplate and in the report?
+- **Existence.** Was it specified, installed, still present, or simply assigned a position? Is the answer inapplicable or unknown?
+- **Attribution.** Did the report follow the position, the serial number, the whole system or an inference from flow?
+- **Assertion.** Did the inspector assert operation, or operation conditional on installation and supply? What survives withdrawal of the installation report?
+- **Inquiry.** Which conclusion is sought? That something ran, that this pump ran, that it could run now, or that the outlet would receive adequate flow?
+- **Organization.** Separate bearer, position, component, membership, route, controls and dependencies. Is there a shared source hidden by the drawing?
+- **State.** Installed valve versus open valve. Powered motor versus rotating motor. Rotation versus delivery. Delivery versus adequate delivery.
+- **History.** Reconcile event time with report time. The open upstream valve on Monday and open downstream valve on Tuesday do not establish a simultaneous route.
+- **Stress.** Decide what demand was imposed, for how long, whether starting mattered, and which readings preceded the first persistent loss.
+- **Intervention.** Would the next test make the question easier to answer, erase the distinction, or create the failure attributed to the earlier condition?
+- **Downstream.** Can a justified recommendation be determined when diagnosis remains underdetermined? Could diagnosis be determinate while the recommendation still depends on value, urgency or scope?
+
+This is a synthetic teaching and search example. Avoid treating the physical details as established laws or instructions to test real equipment. The intent is to carry the same referents through successive mathematical abstractions and observe exactly where an interpretation changes.
+
+#### 4 · Blanks that deserve to stay visible
+
+- _____ between a possible object and an object about which a true or false assertion can be made.
+- _____ between reference to the same bearer and permission to transfer a predicate across time.
+- _____ between a reading and evidence. Is the missing ingredient interpretation, trust, calibration, a source, a causal relation or the question itself?
+- _____ between information sufficient to settle a question and grounds sufficient to warrant the settlement.
+- _____ between accepting an answer and committing oneself to an action.
+- _____ between several occurrences and several independent witnesses.
+- _____ between a boundary drawn by a question and a boundary belonging to the thing investigated.
+- _____ between a configuration of relationships and an organization considered as a single thing.
+- _____ between the membership of a whole and what it can do.
+- _____ between permissible transitions and what can actually be brought about by an investigator.
+- _____ between time order, duration, magnitude, intensity and rate.
+- _____ between unavailability, inadequate capacity, malfunction, deterioration, permanent failure and loss of purpose.
+- _____ between restoration of a reading, restoration of a capability and restoration of the original organization.
+- _____ between a necessary precaution and a warranted recommendation.
+- _____ between losing the last witness and losing the ability to establish that any witness remains.
+- _____ between a true mathematical dependence and something a person needs to see in order to discover it.
+- _____ between an elegant common construction and a useful new discipline that continues to generate questions.
+
+#### 5 · Keep the originating tensions in view
+
+The fear was that an investigator could give a technically accurate negative answer to an impoverished question. Examples were a specialized exception treated as grounds to abandon a common proof, five dependencies in one direction used to discount one important return, and an Inquiry namespace used to exclude participation in History or Existence. Keep the objection and ask what narrower or differently represented claim it leaves open. A real obstruction remains valuable even when it survives every attempted repair.
+
+The opposite danger is equally consequential. A supplied graph can make a familiar subject name appear to explain a theorem merely because a witness was packaged in that vocabulary. A diagram should be able to lose an arrow, gain an unanticipated parent, or split into several routes. Ask a fresh reader what they would construct if the proposed subject name were unavailable.
+
+The repeated preference was for a smaller proof exposing inherited mathematics even when the declaration count stays fixed. Keep the complementary possibility that a more explanatory proof can be longer. An irrelevant ancestor can also make a proof longer. Compare the mathematics supplied and the new uses enabled.
+
+The project may need a short opening map for an investigator and a very long research archive for someone testing the map itself. A blank on the former can lead to pages of unsuccessful attempts on the latter. The two have different audiences and purposes. An automatically generated opening should preserve the possibility of finding something the supplied hypothesis did not predict.
+
+#### 6 · Source-reading reminders
+
+- Early descriptions of a missing Claude assessment are part of the chronology. Later G10, G14–G16, T13–T19 and the C, M and P extracts materially extend the evidence. Do not stop at the first “unverified” or the last confident summary. Follow the actual claim and scope.
+- The request to collect even “big shadows” warrants retaining questions without immediate homes. It does not turn them into findings. The paired constructions, expanded pump story and most blanks here are exploratory continuations.
+- A raw investigator report, a critic's rerun, a compilation log, a copied script, and an anonymous Lean example can each answer different questions. A local source path in an archive records where work once happened. It does not establish the current presence of that workspace.
+- Preserve the old spelling of the hypothesis filename for continuity. “Leftover”, “leftovers” and the existing source index refer to this same working collection in this pass.
+
+
+
+---
+
+### The chronology of S, K, T and U as evidence about discovery · L17919–17980
+
+### Loose leaves · The order in which the investigators noticed things
+
+25 December 2026 · A return to the conversation about supplying the genealogy to investigators. These are marginal notes for the reader trying to reconstruct how the ideas arose. Call numbers below belong to each investigator separately. They give a partial chronology of the work. They cannot measure elapsed thinking time or establish the causal influence of a reading.
+
+#### An experimental distinction buried in the request
+
+“I’m afraid we need to supply it to investigators to get the results we want.” There are at least four things one could supply. A person can be given a destination, a sequence of intermediate questions, a library of already established mathematics, or a particular account of the connective idea. Those interventions can come apart. Supplying the word *history* might be enough to send a reader toward State. Supplying the distinction between a record and what could have produced it might instead lead to a realization problem. Supplying a realization theorem might make one mathematical route cheap enough to notice. Supplying irreversibility would give away one of the very discoveries the trial was meant to observe.
+
+The initial five investigations, the later six investigations, the request for six examples in parallel and the chains in Claude’s consolidated assessment are separate landmarks. Preserve the changes in the question even when a later report offers a more convenient organization. A sixth investigator need not correspond to a sixth primitive. The sequence of requests also reveals a shift in what counts as a satisfactory reconstruction. A proposed ancestry of Inquiry has to explain how one could have come to ask the question in the first place.
+
+The fragment “And organization must decompose” ends right there. There is value in leaving that sentence unfinished in the record. Finding a Lean structure with several fields answers one possible reading of it. An investigator could still ask how one earns the right to treat several observations as reports about one thing, how a whole acquires identifiable parts, or when two ways of keeping track of those parts are equivalent. Those questions need not get the same answer.
+
+#### Little events that drop out of a dependency graph
+
+| Notebook | Event | Why keep it |
+|---|---|---|
+| M, S, calls 4–10 and final table | Read UnknownOrganization, Readings, Splicing, Realization, Operations, Stages, ResetWords and Distinguishability among other material. S reports no direct constant from Splicing or UnknownOrganization. | A reading list can contain a productive analogy, a rejected route or mere orientation. The final dependency list cannot discriminate among them. |
+| S, 11–16 | A search outside the intended cut returned locations for Rect, Atoms, Resolves and Key. A second search was denied and not retried. The setup file disclosed removals. The Readings header had named `Modes.exists_asks`. | Preserve the actual exposure alongside the investigator’s report of leaving withheld modules unopened. Knowing there is an existence theorem about asks is different from seeing its proof. |
+| S, 13–20, 26–27, 31–34 | The ledger, twins, carrying and seating were grouped early. The carrying result was restated. Change and the need to ask about change came later through twins. | There is an internal succession even within a single commissioned step. “What changed?” may be a descendant of a particular indistinguishability witness. |
+| K, 8–24 | Probing found no given notion of state of an Org. The investigator singled out `maximal_is_profile` and `one_stage_tfae` as decisive readings. The plan at 24 already included placement, named pairs, colouring, odd cycles, realization and blindness to containment. | The author's account of the importance of State and the critic's small State theorem count can both be right. |
+| K, 25–43 | A missing compiled ConcreteColorings module prompted a switch to Coloring.Constructions. Instance problems led to reducible definitions for placements, constructions and examples. | Some routes visible in an import graph reflect contingent library availability or elaboration choices. |
+| K, 44–51 | The broader occupancy claim, universality, a tight questions bound, sufficiency of pairs and a limit example came after the first clean compile. | The first success may have made a stronger formulation imaginable. This is a reason to keep a second reading of a finished family. |
+| T, 9–19 | Copied Stress, probed the signatures, then recorded the five-reading bound, epochs, extreme bearers, survivor inference and failure of the asking law before the first round of repairs. | The five was a design conjecture early in this record. The retrospective weakening experiment had the benefit of knowing how that conjecture ended. |
+| T, 20–26 | The run formulation of disappearance, untested cases, rising demands and the relaxed-bound witness followed. A local axiom check covered 21 main theorems. | A log of selected checks and the later assessor’s report of checking every theorem refer to different scopes. |
+| U, 17–20 | Multiplicity and Möbius recovery, a parity cost, a ternary lost-and-found law, blindness to transmission and a history of cuts were sketched together. | This is a list of questions available from one handoff. Some disappear almost entirely from the shorter account of the experiment. |
+| U, 42–54 | Added the single-moment comparison, blind pairs, recurring demands and a containment limit. Strengthened two weak statements after the first clean run and a usage scan. | The time of first compilation is a poor stopping rule for reading the evidence. |
+
+#### The failed example may be the most useful scrap
+
+U, call 18. A thing that has only ever answered **no** can be nowhere. The corrected example `three` includes a **yes** on 2. That is a tiny model of the original concern about Inquiry and Existence. A grammatical subject in a list of questions gives us a name. The negative answers can leave us without the positive occupancy the argument silently requires. A positive answer can force a witness. It would be interesting to ask a reader unfamiliar with the genealogy where they first felt that obligation arise.
+
+U, calls 51–54. The investigator made `idle_loads` say the accounts differ and reported a vacuous bound in `blind_pairs_exist`. Three separate questions are hiding here.
+
+- Did either proposed explanation actually have an instance?
+- Did the proposed alternatives differ in the respect the question was about?
+- Was there an available experiment of the purportedly inadequate size?
+
+There is a philosophical distinction worth preserving even if it never earns a declaration. Being unable to tell two things apart, being unable to establish that there are two things, and being unable to establish that there is even one are different failures. A history might address just one of them.
+
+#### Source identification scraps
+
+The copy available in this conversation is named `Mathematical_Composition_Evidence.tar.gz`. Its SHA-256 is `c8abbb126548dba05c63d1cd758fe7b2d93f640d6589c3e66ee0c1e2fb6511ca`. All 122 extracted file paths, byte lengths and first 12 hexadecimal SHA-256 characters matched the 122 M entries in this document’s index. This compares the contents at the precision of the index. It does not identify the compressed bytes of another download with a parenthesized suffix or settle which earlier incomplete copy someone saw.
+
+- The U log contains two digest fragments. The extracted U begins `3102f5b6`, the final entry after the wording of the single-moment comparison was made more exact. The earlier `79be063f` belongs to an intermediate copy. Stress begins `877ccafd`, consistent with the copies recorded by T and U.
+- The M README specifies Lean 4.36.0 and `foundation 1.0.1+lean4.36.0-1657eb89fad5eb75`. This is a historical environment identifier. It makes no recommendation for current project naming.
+- For M periodicity the README points to `results.json` for the final figures and calls `s14_s19_s23_key_logic.py` a superseded condensed copy. The README places the Probe drivers `critic/RunT.lean` and `RunU.lean` in laboratory workspaces. The package alone cannot establish their continued availability. A deliberately failing weakened file also serves a different purpose from a finished theorem file.
+
+#### Big shadows left in question form
+
+- Could the same item be an observation relative to one investigation and an attribution relative to another? What data would be lost in changing the role?
+- When I say “again”, have I asserted the identity of an object, the identity of a question, the comparability of two answers, or only the repetition of an operation?
+- Can two histories be equivalent for every question currently askable and become distinguishable when a new operation is admitted? Does that change the history, the inquiry or our criterion of identity?
+- Could the history of inquiry itself be the first organization whose states we understand well enough to study? What would count as a part breaking there?
+- If an investigator invented a good intermediate body and the next investigator used only a small witness from it, what should we have published so the third investigator could find the same opportunity?
+- What did the failed route teach us that disappears when the final proof is shortened? Preserve the question externally even where logical replication should disappear from the mathematics.
+
+These are invitations for another reader. No new corpus result or implementation is claimed.
+
+
+
+---
+
+### Provisional judgments, visibility across branches and unused leads · L17981–18064
+
+### Contribution · Leftovers of the seventeen-investigator commission
+
+**Source.** Claude conversation “Cascade mathematical investigation commission”, 25 December 2026. Appended 26 December 2026. Corpus `cf2728b3548a132bab70da8b049ad354642680a2`.
+
+#### CL1 · Circumstances a later reader may need
+
+- The commission arrived while B070, B071 and CE-40 were open. Nothing of theirs was touched. One server workspace was created, `cascade-research-6`. It holds one scratch file and was still open when the conversation ended, because the lead could not retire it.
+- The Laboratory’s index was at `f0d00339` and the source at `cf2728b3`. The Lean is the same. Dependency answers and source line numbers therefore agree, but the revisions printed beside them differ.
+- Main advanced during the work, first to `1aa5d964`. The repository was later republished with a new history. Old identifiers, including those of the B075 branches, may no longer resolve. **The dates in CL3 are the only record here of that evidence.**
+- Two cores and 7 GB served everyone. The private compile was cut to one job at a time after the machine began swapping. The session restarted once.
+- Four investigators were held at permission prompts for server tools early on.
+- The judge’s last two searches were refused by a safety check.
+
+#### CL2 · Provisional statements that escaped, and what replaced them
+
+| Said first | Replaced by | Why it matters |
+|---|---|---|
+| `low` 39th and `tab` 162nd of 1,269 facts, over 101 modules | 31st and 123rd of 1,383, over 138 | Ranks are not comparable across corpora |
+| 45% of surfaced facts worth stating | 10%, by an independent reader | The builder graded its own output |
+| −37 lines in `TargetTraces` | −9 with all public names kept | The rest came from deleting names others may use |
+| Saving of 16 lines from a sort lemma | 7 | – |
+| Arm 4: sizes cannot differ beyond ℕ | False; the judge settled sizes for all infinite types, and showed `[Finite N]` necessary in `drop_determined_iff` | “I have a Lean counterexample on ℕ” |
+| Investigation 6’s inversion C1 as a harmless rewrite | Breaks `SignPassiveFlows`, through capture of `Cascade.Assembly.val` | A correct lemma can fail by name alone |
+
+#### CL3 · The B075 dates
+
+| Time, 24 to 25 December, UTC | Commit | Branch | Content |
+|---|---|---|---|
+| 23:49:40 | `c2849619` | `lab/b075-formalizer-1` (also `formalizer-2-state`) | `exists_org_agree` first committed |
+| 00:32:41 | `8092d67d` | – | the readings criterion |
+| 00:35:19 | `d16977b3` | `lab/b075-formalizer-3` | `VisitedRecords`, 619 lines; the branch contained neither of the above |
+
+Two reports of the same day say “46 minutes” and “three minutes”. They measure from different theorems. The gap was one of visibility between branches.
+
+#### CL4 · What other investigations of the same day said that bears on this one
+
+Two studies ran beside this one and were read by the lead. Each has its own conversation and archive, and may be adding its own account. Only the points of contact are kept.
+
+**“Discovering, establishing and composing bodies of mathematics”** (the composition study; archive `M/` in these notebooks). It called State the weakest link and held that the corpus lacks a Stress development. This investigation then proved one theorem joining State to damage. Both hold: the edge exists, and no theorem of weight yet joins State to inquiry *about* organizations.
+
+**“Logical replication in Cascade: consolidated assessment”** (25 December, at `f0d00339`; not in these notebooks when this was written). Its findings, compressed:
+- 1,137 of 2,314 files were compiled and mined: 9,320 local propositions, 367 matched something, 57 after filtering, 33 real.
+- An *amalgamation hub*: a family amalgamates iff its image is the fibre product of its two sides (`Cascade.Assembly.irect_iff` with `CutImage.amalg_iff_irect_image`). The argument is made separately at least six times. Through the hub, written proof falls from 12,445 to 8,259 terms.
+- `Walk.transport_pattern` is re-proved inside three theorems. The induction families that revealed it also linked `common_paths_lift_iff` (Organization) to `exists_lift_from` (Excursion).
+- `Hitting.col_eq_predicted_iff_resolves` is `FibreConstancy.amalg_iff_section_const` with inside and outside exchanged.
+- `graph_of_resolves` has a hand-built decoder that `resolves_iff_factor` supplies. **Investigation 6 found the same thing on its own** and compiled it with a consumer (−13 lines). Two independent routes to one replacement.
+- A missing shared law, compiled but not adopted: `Dur.affine`, a duration under any change of date t ↦ kt + l with k ≠ 0, covering scaling and reversal.
+- Of 73 anonymous examples, 70 were recovered: 24 derive a named theorem by a second route, 40 are witnesses or tests, 3 restate, 3 state an unnamed relation. *If a named theorem closes the example it is a second derivation; if it has no variables it is a witness; otherwise read it.* The rule was right on all 58 it decided.
+- “A cycle is made of dependencies that exist. A replication is a dependency that is missing.” A result is misplaced when everything it depends on lies below both places that need it, and it is declared above one of them.
+- Its blind trial recovered all five known positives. One of its three supposed blanks turned out to be a real replication. Its prospective trial (largest facts against random) gave 2 of 20 each.
+- B075 would not have been caught: what was replicated there was a construction, not a step in a proof.
+
+**Agreement worth noticing.** Three studies, by different routes, ended at the same gap: to ask, while a construction is being written, who else is proving that an object of this kind exists.
+
+#### CL5 · Fragments
+
+- “Organization” in the section 4.4 chain is a bare map. The theorem would read the same if it were called *anything kept*.
+- An organization can have any number of wholes and no one in them. Vacancy is free. A name is not.
+- `low` was the example everyone cited, and it was a one-line corollary. The accumulation theorem beneath it already had a name and four users. The hidden thing was neither. It was their composite with a State.
+- Critic 1’s counterexample to “overlap needs two parents” is three blobs with links and no containment at all. The flattest organization was the one nobody drew.
+- `acceptance_not_removal` is an *obstruction by direction*: removal goes one way, and so no removal model can express gaining.
+- The machinery investigator’s phrase for the last-write inductions: the same theorem proved five times because each file has its own word for running a list of operations.
+- `maskOverlayFutures`, and a comb deficiency of 2n + 1 against 2n, were reported in arm 1’s return and not followed up.
+- Six sampled files prove for themselves that things equal under every context are those equal on one probe (arm 1). A second candidate for a shared parent, unexamined.
+- Will’s phrase, “where mathematics is discovered, belongs, and participates”, named three different relations that the corpus’s directories merge. The replication study’s placement test makes *belongs* computable. *Discovered* is in the dates. *Participates* is the reverse dependency. Nobody has yet displayed the three side by side for one theorem.
+
+#### CL6 · Known to have existed, not recovered
+
+- The working transcripts of the seventeen investigators. Their files and final messages survive; their reasoning and abandoned attempts do not, except where a scratch file remains.
+- Most final messages verbatim. The genealogy investigator’s was the one message whose content existed nowhere else, and it is now in the Hypothesis notebook as CM3.
+- Results of the judge’s refused searches.
+- The Git objects behind CL3, if the republished repository dropped them.
+- The full text of the replication assessment. It is in its own conversation; only the digest above is kept here.
+- The exact text of the messages in which the investigators answered one another. The questions are kept in CT8; the answers are absorbed in their revised reports.
+
+#### CL7 · Material deliberately left out
+
+- Access keys for research workspaces, wherever they appeared in commands.
+- Raw mining logs, compiled objects and the unranked `raw`, `named` and `match` data, which the scripts regenerate.
+- No protected evaluation case was opened during this work, so none is here.
+
+
+---
+
+### Why the single return was pursued · L27403–27498
+
+### Appendix · What was left on the floor: the conversation behind the replication and periodicity work
+
+**Added 26 December 2026.** Source: Will's conversation with Claude of 25 December 2026. Investigator letters and labels are defined in the matching appendix in `Cascade-Geneaeology_Hypothesis.md`. This part holds the order of events, disputes, operational facts, removed source, open threads and an index of evidence.
+
+#### LRL1 · How the conversation went
+
+| Time (New York) | What Will asked | What happened |
+|---|---|---|
+| 04:23 | Investigate logical replication as its own objective, alongside composition. No implementation | Six investigators, a blind trial, a prospective trial, a critic, one assessment |
+| 08:17 | "Was periodicity a helpful thing for finding stuff we could work on in this?" | Mostly no as a finder; yes as a diagnosis. The lead admitted it had not had a fair trial |
+| 08:19 | "Cook up a periodicity tool and try it out. Play around" | The declaration graph, the shared layer, near-twins, four new relationships |
+| 09:00 | "Yeah, it sounds like you found some other things to test? And try? And I have to say, 30% of anything is a significant signal. Hell. 5% is. Honestly any finding. Knots can be held together with a single string" | Unused bridges; new theorems about traps, and few tests |
+| 09:15 | "Did you update your periodicity zip with this account and these experiments? Also these new theorems? Are the indexes in Loogle? Are they used elsewhere? Can you say what family they belong in? You may have hit a real genealogy finding" | The account, the correction about #585, the blocker family and its prediction |
+| 09:35 | "Did you say those last things in that, too?" | Yes, with two things said only in chat, recorded in LRL3 |
+| 23:53 | Preserve everything in these three notebooks | This contribution |
+
+**Will's ideas that shaped the work**
+
+- *Smaller cards that expose their dependencies are as valuable as fewer cards.* The objective is not the fewest declarations.
+- *Euclid.* Mathematics established once and used afterwards, so that later books rest on earlier ones.
+- *Forward and backward composition* may be two directions of one investigation.
+- *An unsuccessful syntactic matcher must not count as evidence against interpretive reuse.* This turned out to matter: the probe missed every interpretive case.
+- *Extracting a hundred lines into a private helper is not an improvement.* E's cluster measure exists because of this.
+- *A single string.* It answered a figure the lead had misdescribed, and was right anyway. It reversed the lead's judgment and led to the best result.
+- *"You may have hit a real genealogy finding."* The first link between this work and the genealogy hypothesis was Will's.
+
+#### LRL2 · Disputes and how they ended
+
+| Question | Positions | Outcome |
+|---|---|---|
+| Should the reconstruction theorem carry the cut-image theorems? | ChatGPT and the lead: yes. E: no. D: there is a shorter hub | E and D. The lead changed its recommendation |
+| Does gaining `Classical.choice` rule a replacement out? | E treated it as decisive. The lead noted that Cascade admits it | Report it; not a veto. **A policy question for Will** |
+| Is the gauge proof better? | ChatGPT: perhaps. Lead: illuminating. C: compiled it as a success. E: leave it | Record it, do not substitute it |
+| Is there a lemma for a list of "or"s? | B: no. P: yes, and compiled it | P |
+| Are A's decoder replacements complete? | A: all five. E: two are half-proofs | E |
+| Is every blind "blank" blank? | Lead: yes. C: one is real | C |
+| Is "filed too high" a signal? | Lead: no better than chance. Will: any finding is a signal | The lead then misstated its own figure. See LRT8 in the Tools appendix. The question is open |
+| Should `eq_of_eqvGen` be replaced by the lattice lemma? | A: possible. E: the elementary proof is more basic | E |
+
+**Review of this contribution.** A separate reader compared the drafts with the sources before publication. It found eight errors and ten omissions. All eighteen were acted on.
+
+**Agreement worth little.** D and E both reached the `irect_iff` hub, but E had read D's returns by then. Treat it as one discovery and one careful check.
+
+#### LRL3 · Said only in the conversation
+
+- The lead thinks two investigations reaching the same bridge strengthens the finding. The account records the coincidence without saying so.
+- The blind test of the family is two sentences long. No brief exists. The lead offered to write one twice.
+- "The deepest alternation runs through extraction and reconstruction, the same cluster the replication work kept finding." Nobody has asked why the two methods, with nothing in common, met there.
+- The shared layer "reads like a list of the ideas your other subjects are built from. That's my interpretation, and I wouldn't move files because of it."
+- "I'd do the amalgamation consolidation first." Will has neither accepted nor declined it.
+- "Whether these theorems matter is a mathematical judgment I'd want you or an investigator to make."
+
+#### LRL4 · Passing observations
+
+- **Foundation theorems without users.** None of the 37 corpus theorems about amalgamation cites the foundation's `irect_iff`, `amalg_iff_exchange` or `fieldEq_iff_amalg`. The adopted foundation proves the general form and the research corpus proves it again. *Is this true of other foundation results?* Nobody has listed foundation theorems with no users in the corpus. That is one query.
+- **Namespace and folder disagree** in nine files. The second half of `Agreement/Rejoining/Reconstruction.lean` is in `Cascade.Assembly.Reconstruction`. A subject's name in the path is weak evidence of what the mathematics is about.
+- **6,500 of 10,145 theorems** (an early run) rest on no corpus declaration outside their own file. Their place in any order of subjects is not forced by their proofs.
+- **`Wanted` is the most widely used low-level item:** 27 uses from 11 areas. It is infrastructure, and it creates two apparent ties between subjects (FinHigraph→Inquiry, Reference→Inquiry). Exclude it from genealogy graphs.
+- **Worked examples create ties.** `Boundary` imports Support for one three-premise example. `Limits.q4` and `v4` tie Sufficiency to Observation. `Harel.Configurations.Y19` ties Reference to Correspondence. A graph without examples would look different, and nobody has drawn one.
+- **A dozen most-sunk results.** Correspondence.Transfer and Withdrawal.Partners hold many general theorems filed ten levels above anything they depend on: `respects_comp`, `common_coarsening_total`, `kerCond_of_adequate`, `mem_field_iff_meets`. The last says membership in a field is *meeting*, again.
+- **Another copy of "defeats".** `ChoiceSystem.Simulation.Certificates.Q` writes out `∀ c, M.en s c → (M.resp s c ∩ W).Nonempty`, which is `Defeats M W s`.
+- **Neighbours merged after this work** that bear on the family: `Choice/Describability/Blockers.lean` (describability read off minimal blockers), `Settling/Obstructions/SettlingAsReach.lean` (settling is reaching a target in a choice system), `FutureTests/Calculus/HullsByMatching.lean` (hulls as intersections), `Dynamics/Bisimulation/TwoSystems.lean`. Their opening comments and statements were read; nothing was compiled against them. `SettlingAsReach` is a new bridge from Settling to choice systems, so the trap theorems may now reach Settling.
+- **Pairs that resemble each other for no reason:** `slopeLaw_of_hasDerivWithinAt` with `cramer_rao`; `chromaticNumber_eq` with `least_cost`. Shared analysis vocabulary, no shared idea.
+- **Near-twins that were read and set aside without a recorded reason.** The source listings the lead opened survive, so the pairs can be named, but not why they were dropped. They include `uncapped_exceeds` (Reference) with `rankRoundC_val_eq` (Ops); `exchange_of_section` with `me_imp_closure`; `confusable_radii_iff` with `target_error_bound`; and `Withdrawal.survives_iff` with `Boundary.maximal_notMem_iff_minimal_compl`. The last pair is Withdrawal beside the general family, found by vocabulary alone *before* the family was recognized. **It was passed over.** The full list of what was opened is in LRL8.
+- **Prospective, never checked:** `readable_iff_homog` as a special case of `readable_iff_cofiber_constant` (C); one coincidence lemma behind `readsOnly_of_qf`, `locality_with_coreference` and `fsemA_congr` (P); a closure lemma for `JInput.fmlOK` under and, or and lists (P).
+- **Ten repeated, unnamed propositions** are listed in B's report. The clearest is `classBlobBound_eq`, whose equality is re-proved by `simp` at least seven times although it has a name.
+
+#### LRL5 · Operational facts
+
+- **The Lab.** 175 workspaces existed. The lead tried five and was refused by all, because each held unpublished work or was in use. They were left alone, and everything was compiled locally. The five refusals cost about two minutes.
+- **Revisions met along the way:** `f0d00339` (the commission's), `cf2728b3` (checkout), `1aa5d964` (Loogle index at 09:02), `99514c49` (`main` at 09:16). On 26 December `main` was `ab4b009` in a repository whose history had been restarted, with 2,423 Lean files under `CascadeMemory`.
+- **The old commits are at risk.** GitHub's branches no longer contain them. This contribution quotes what it needs. The old clone lives in a temporary workspace.
+- **Push access.** The session's git proxy refused the first dry run and allowed it once the repository was attached with push access.
+- **Shell traps.** Sending compiler output to `/dev/null` hid the reason eight files failed to build. A long control was moved to the background and lost.
+- **Deprecation warnings** in 4.36.0, harmless here: `push_neg`, `if_pos`, `if_neg`, `Set.mem_setOf_eq`, `Set.Infinite.diff`, `Set.le_eq_subset`.
+
+#### LRL6 · What could not be recovered
+
+1. **The random-label control.** Stopped unfinished; its output held nothing usable.
+2. **The uncompiled half.** About 1,180 modules were never mined. Every corpus-wide count is about the lighter half.
+3. **The lead's judgments on most near-twin pairs.** About two dozen were read and four kept. The reasons for rejecting the others were not written down. The lists survive in LRT15 of the Tools appendix.
+4. **Transcripts of the six investigators.** Their reports, scripts and files survive. Their intermediate reasoning does not, apart from C's query log.
+5. **ChatGPT's own investigation files.** Only its findings, as quoted in Will's commission, were available here.
+6. **Three of the 73 examples** and the raw environment behind three elaboration errors.
+7. **Machine data not copied here because of size:** all 9,320 local propositions (`B_locals.jsonl`), the two declaration graphs (`decl.jsonl`, `decl.tsv`) and all equivalences (`iffs.jsonl`). Sizes and fingerprints are in the index below. The scripts that make them are in the Tools appendix. They were also sent to Will in the conversation as one archive.
+
+#### LRL7 · Loose threads, in no order
+
+- Is a proof's *second route* the right unit of genealogical evidence? Two routes to one theorem let you compare parents.
+- Could the corpus *require* that any theorem equating two subjects' notions has a user or an example within some time? Probably not as a rule. As a list to read, yes.
+- "Agree now, and successors stay related" and "meets every member" are both about quantifiers over possibilities. Is there a statement that contains both?
+- `exists_few_targets` was the only result to pass through four subjects. Is passing through many subjects a sign of depth, or only of small steps?
+- The two best discoveries came from *disobeying a (misread) statistic* and from *answering a question about classification*. Neither came from an instrument run as designed.
+- What would it look like for the hypothesis to fail? If a fresh investigator, given only the subjects, develops each of them easily and never needs *meeting*, then blockers are a convenient summary, not a root.
+
+### The 95 declarations opened, including the unproductive neighbours · L27499–27598
+
+#### LRL8 · Declarations whose source the lead opened while reading near-twins and bridges
+
+95 declarations, in the order they were opened. Only the ones named elsewhere in these appendices led to a recorded result.
+
+- `Form.Glue.JoinInterface.exists_gluesThrough_iff` · Form.Glue.CommutingInterfaces:60
+- `Organization.Views.coupled_gluesThrough` · Organization.Views.CoordinateViews:75
+- `FinHigraph.constituent_of_entry` · FinHigraph.AtomsOfMeanings:16
+- `Organization.ProductMeaning.exists_root_entry_iff` · Organization.ProductMeaning.RootConfigurations:15
+- `Withdrawal.survives_iff` · Withdrawal.Core:83
+- `Withdrawal.survives_of_ground` · Withdrawal.Core:57
+- `Family.UpperSets.Boundary.forall_not_disjoint_iff` · Family.UpperSets.Boundary:183
+- `Family.UpperSets.Boundary.maximal_notMem_iff_minimal_compl` · Family.UpperSets.Boundary:186
+- `Answer.Polar.Statuses.exhaustive` · Answer.Polar.Statuses:64
+- `Family.Expansion.statuses_iff_image` · Family.Expansion.IntroducedDistinction:67
+- `Organization.CellScope.Listing.semanticAnswerA_eq_iff` · Organization.CellScope.UnlistedCandidates:28
+- `Support.Separation.Transfer.semanticAnswerA_eq_of_poss` · Support.Separation.Transfer:221
+- `Organization.CellScope.Listing.semanticAnswer_congr_constituent` · Organization.CellScope.CallLocality:264
+- `Reference.Placement.semanticAnswer_place` · Reference.Placement.AddedBearer:65
+- `Withdrawal.grounds_sdiff` · Withdrawal.Core:46
+- `Family.UpperSets.Boundary.exists_minimal_atom_le_iff` · Family.UpperSets.Boundary:193
+- `Withdrawal.minComplete_iff_survives` · Withdrawal.Core:94
+- `Observation.FibreConstancy.survivor_images_eq` · Observation.FibreConstancy.Resolution:129
+- `Sufficiency.PointDetermination.Ladder.updated_fields_eq_Icc` · Sufficiency.PointDetermination.FixedImageLadder:373
+- `Assembly.FieldLocality.ExchangeChecks.me_imp_closure` · Assembly.FieldLocality.ExchangeChecks:19
+- `Relational.Realizations.exchange_of_section` · Relational.RouteLiftingLimits:36
+- `Assembly.Reroot.valAt_rerootAsg` · Assembly.FieldLocality.Reroot:195
+- `TreeFamily.valAt_rerootPath` · TreeFamily.PairFields:127
+- `Organization.Supplier.Realization.partitioned_iff` · Organization.Supplier.Realization:85
+- `Reorganization.Refinement.partitioned_false_of_merged` · Reorganization.Refinement.MergedComponents:22
+- `Representatives.Instances.Ultraproducts.exists_ultraproduct_decides_iff` · Representatives.Verdicts.Instances.Ultraproducts:21
+- `Language.DisjointUnion.exists_ultraproduct_of_directed` · Language.DisjointUnion.NamedCoproduct:167
+- `Dynamics.Reactions.Compose.whole_none` · Dynamics.Reactions.OrthogonalSteps:133
+- `Feedback.ResponseWarrants.Loops.Multiplicity.whole_two` · Feedback.ResponseWarrants.Loops:191
+- `Withdrawal.Cuts.TwoNode.tree_cut_field` · Withdrawal.Cuts.TwoNode:270
+- `Assembly.TreeCut.ins_image_cut_iff` · Assembly.FieldLocality.TreeCut:26
+- `Language.Definability.ListedFamilies.definable_iff_upClosed` · Language.Definability.ListedFamilies:19
+- `Bracket.Converse.decides_iff_bottoms_iff` · Bracket.Converse.EverywhereExact:25
+- `Reference.HeightRounds.uncapped_exceeds` · Reference.Evaluator.HeightRounds:45
+- `Ops.RankRounds.rankRoundC_val_eq` · Ops.RankRounds:17
+- `Inquiry.Revision.admissibleA_withdraw_iff` · Inquiry.Revision.WithdrawnReports:28
+- `Reference.Policies.added_reports` · Reference.Policies.PolicyReach:47
+- `Assembly.Compatibility.BeckChevalley.interface_determines_iff` · Assembly.Compatibility.BaseChange:95
+- `Observation.FibreConstancy.amalg_of_fd` · Observation.FibreConstancy.Resolution:83
+- `Reference.run_enough` · Answer.Setting.LargeAllowances:78
+- `Organization.Refused.run_eq_iff` · Organization.Supplier.RefusedOrganizations:28
+- `Supply.member_settled_iff` · Supply.MissingEvidence:40
+- `Listed.Expansion.closure_settled_iff` · Listed.Expansion.ClosurePremise:60
+- `Answer.JointAdequacy.neededSupplied_repackage` · Answer.Joint.Repackaging:34
+- `Form.Joint.kind_repackage_iff` · Form.Joint.SupplyGates:35
+- `Form.Joint.supplyNeeded_repackage` · Form.Joint.TypingEntries:269
+- `Dynamics.Reactions.sign_eq_of_monotone` · Dynamics.Reactions.InfluenceCycles:35
+- `Organization.SeparableLaws.separable_classLaw_iff` · Organization.Laws.Separable:96
+- `ChoiceSystem.Predecessor.fw_iff_compact` · ChoiceSystem.Predecessor.FiniteWitness:56
+- `Choice.Transversal.ExactConverses.ComparisonMenus.settles_iff_sufficient` · Choice.Transversal.ExactConverses:234
+- `Inquiry.Horizons.AnswerProfiles.isClosed_profiles_iff` · Inquiry.Horizons.AnswerProfiles:19
+- `Dynamics.Bisimulation.Deterministic.run` · Dynamics.Bisimulation.CoarsestStableRefinement:412
+- `Organization.Correspondence.Composites.cback_iff_beckChevalley` · Organization.Correspondence.BackConditions:25
+- `Family.UpperSets.ObstructionDuality.obstruction_certificates` · Family.UpperSets.ObstructionDuality:33
+- `Answer.Field.LawCharacterization.Counterexamples.hull_determined_iff` · Answer.Field.LawCharacterizationLimits:84
+- `Agreement.ProfileTests.hull_finite_eq_closure` · Agreement.ProfileTests.ClosedFamilies:33
+- `Dynamics.Bisimulation.Deterministic.csr_iff_beh` · Dynamics.Bisimulation.CoarsestStableRefinement:441
+- `Withdrawal.Compact` · Withdrawal.Core:41
+- `Withdrawal.MinComplete` · Withdrawal.Core:38
+- `Inspection.HiddenConditions.SealAndCheckValve.isolates_not_partwise` · Inspection.HiddenConditions.SealAndCheckValve:175
+- `Inspection.HiddenConditions.RouteCriterion.whole_not_unary_or` · Inspection.HiddenConditions.RouteCriterion:220
+- `Inspection.HiddenConditions.ObservationScope.robust_future_iff` · Inspection.HiddenConditions.ObservationScope:59
+- `Inspection.HiddenConditions.RouteCriterion.later_answer_iff` · Inspection.HiddenConditions.RouteCriterion:241
+- `Histories.Time.exists_hist_of_lifts` · Histories.Time.ReadoutLifting:51
+- `Histories.Time.Hist.exists_of_image` · Histories.Time.ReadoutHistories:72
+- `Histories.Time.hist_replay_iff_lifts` · Histories.Time.ReadoutLifting:85
+- `Histories.Time.exists_hist_iff_image` · Histories.Time.ReadoutHistories:81
+- `Organization.Correspondence.AssemblyOrder.tH_comp_exact_iff` · Organization.Correspondence.AssemblyOrder:56
+- `Organization.Correspondence.ClosureLaw.comp3_tc_exact_iff` · Organization.Correspondence.AssemblyClosure:53
+- `Observation.ReadingVerdicts.confusable_radii_iff` · Observation.ReadingVerdicts.Settlement:370
+- `Observation.Recovery.target_error_bound` · Observation.Recovery.LinearRecovery:306
+- `Observation.ReadingVerdicts.confusable_norm_iff` · Observation.ReadingVerdicts.Settlement:377
+- `Observation.Recovery.linear_recovery_bound` · Observation.Recovery.LinearRecovery:313
+- `Organization.CellScope.Listing.verdict_extend` · Organization.CellScope.ExactMarker:109
+- `Organization.CellScope.Listing.verdict_extendCP` · Organization.CellScope.PrefixExtensions:276
+- `Organization.CellScope.Listing.ext_agree_canonical` · Organization.CellScope.ExactMarker:92
+- `Organization.CellScope.Listing.cp_agree_canonical` · Organization.CellScope.PrefixExtensions:259
+- `Balance.RecordedDifferences.ListedAccount.fam_subsingleton_iff` · Balance.RecordedDifferences.ListedAccounts:67
+- `Balance.RecordedDifferences.ListedAccount.open_term_subsingleton_iff` · Balance.RecordedDifferences.ListedTotals:94
+- `Organization.ElementField.Integrated.landField_eq_elementField` · Organization.ElementField.FieldFormula:186
+- `Organization.ElementField.Integrated.persp_field` · Organization.ElementField.NamedPortions:59
+- `Answer.Readings.ExpandedSupply.relative_iff_section` · Answer.Readings.ExpandedSupply:62
+- `Answer.Readings.Space.exists_relative_iff_expand` · Answer.Readings.MeaningIdentity:24
+- `ChoiceSystem.Predecessor.P_preimage` · ChoiceSystem.Predecessor.Basic:93
+- `ChoiceSystem.Predecessor.mem_P_sUnion_iff_finite_response` · ChoiceSystem.Predecessor.DirectedUnions:20
+- `Support.Comparisons.settles_upper_mem_iff_determined` · Support.Comparisons.Menus:249
+- `Support.Comparisons.mem_iff_of_sound` · Support.Comparisons.MonotoneReports:126
+- `Organization.ProductMeaning.NestedClassification.NSpec.subPlus_cell_iff` · Organization.ProductMeaning.NestedClassification:235
+- `Organization.ProductMeaning.NestedClassification.NSpec.signed_meaning_iff` · Organization.ProductMeaning.SharedNesting:374
+- `Withdrawal.Partners.same_iff_profileEq` · Withdrawal.Partners.BoundaryEdits:492
+- `Organization.Correspondence.WalkRealization.segmented_iff_realized` · Organization.Correspondence.SegmentedRealization:29
+- `Representatives.Instances.DisjointUnion.unionDecides_iff` · Representatives.Verdicts.Instances.DisjointUnion:50
+- `Form.LeafClaim.SupportOverTime.oneSupports_iff_of_point` · Form.LeafClaim.SupportOverTime:71
+- `Correspondence.Presentations.Transfer.fut_iff_futR` · Correspondence.Presentations.Transfer:81
+- `Support.Comparisons.agree_delMenu_meeting_iff` · Support.Comparisons.Corrections:68
+
+### How the diagnosis of periodicity changed under challenge · L29066–29278
+
+### Supplement · Replies, review and the last omission pass (logical replication, periodicity and blockers)
+
+**Added 26 December 2026.** This supplements the appendix *What was left on the floor* above (sections LRL1–LRL13).
+
+#### LRL14 · What the lead told Will, as it was said
+
+Kept because later reports smoothed over the order in which conclusions changed. **Two statements below are false.** “4 in 13 did” lead somewhere: that was never measured. And “theorems nobody was using” in the reply on strings, which the next reply corrects.
+
+##### Interim report
+
+Interim results. I checked these by compiling them locally against revision f0d00339, and I haven't changed anything in the repo or on the server.
+
+**ChatGPT's four findings hold up:**
+
+- **A, reconstruction:** `image_eq_join_iff` and all four of its helpers follow from `recon_eq_iff`. `amalg_iff_image_eq_join` and `amalg_iff_closed` each follow from the other by rewriting.
+- **B, walk transport:** the two-line proof of `exists_pattern_labelling` compiles. The problem is wider than reported, though. `Walk.transport_pattern` also gives the hidden inductions `walk` in `holonomy_iff_fundamental` and `carry` in `exactlyRealized_iff_holonomy`, so the same induction is rebuilt three times.
+- **C, sufficiency and observation:** both specialized theorems follow from the complete-lattice ones. The import cycle is real as the files stand now.
+- **D, readability:** `readable_iff_cofiber_constant` does follow from `resolves_iff_factor`, so this is now a compiled result.
+
+**Finding these mechanically also looks feasible.** I wrote a throwaway probe that pulls the propositions a compiled proof establishes along the way and tests each one against existing theorems. On three files it extracted 88 local propositions and gave two hits, both the known `transport_pattern` case, with no false alarms. It didn't find the other two walk inductions, because those need a reinterpretation rather than a direct match.
+
+Four investigators are now working: corpus discovery, proof interiors at scale, a blind trial, and mathematical architecture. The prospective trial and the critic come next.
+
+##### After the investigation
+
+Will, the investigation is done: the assessment is written, with an archive of the compiled files behind it. I changed nothing in the repository or on the server.
+
+**Logical replication is real, and it is a separate objective from removing duplicate declarations.** Usually no declaration should disappear, only a second proof hidden inside another theorem.
+
+**ChatGPT's findings**
+- **Correctness:** all four are mathematically correct, and I compiled each one.
+- **Walk transport:** this is the only one to adopt as proposed. The same induction is written out three extra times, not once.
+- **Reconstruction and Assembly:** I'd argue against the proposed route. The foundation's `irect_iff` is more basic and carries the whole amalgamation cluster. Written proof there falls by about a third, with no new axioms.
+- **Sufficiency and Observation:** the import cycle comes from where the files are cut, not from the mathematics. Two lattice theorems belong beneath both developments.
+
+**Finding replication mechanically**
+- **Direct reuse:** a small throwaway probe found 33 real cases among 9,320 propositions inside proofs. It covered only the half of the corpus I could compile here.
+- **Blind trial:** all five known cases were recovered, though one was not cleanly blind. One theorem I had added as a supposed blank turned out to be a real replication.
+- **Prospective trial:** choosing large intermediate results did no better than choosing at random (2 of 20 each).
+- **B075:** the probe would have missed it. What was replicated there was a construction, not a step in a proof.
+
+**Anonymous examples:** 24 of the 70 we could recover are second derivations of named theorems. Lean already checks them, so the dependency view could read them without any registry.
+
+**Periodicity:** I don't think it is the same problem as replication. A cycle is made of dependencies that exist, while a replication is one that is missing. The assessment gives a computable test for the place where they meet.
+
+**Next step:** I recommend carrying out the amalgamation consolidation as ordinary mathematics and rebuilding everything downstream. I tested every replacement on copies only, so that would be the first real test of the objective.
+
+##### To “Was periodicity a helpful thing…?”
+
+Mostly no, at least not as a way of finding work. None of the replications we confirmed was found by following a cycle. They came from reading, from searching, and from looking inside proofs.
+
+At the area level, periodicity is too blunt to point anywhere: 47 of the 56 areas sit in one big cycle. It is also looking for a different thing. A cycle shows dependencies that exist, while a replication is a dependency that's missing, often between files that have no connection at all.
+
+It did help as a **diagnosis**. Once we knew the Sufficiency theorems followed from the Observation ones, asking why the import would be circular showed that two general lattice theorems were filed too high up. The replication found the spot, and the cycle told us what was wrong there.
+
+I didn't give periodicity a full trial as a search tool, though. I never took regions it flagged and compared how much replication they held against other regions. So "it didn't help here" is what we saw, and "it can't help" would be claiming too much.
+
+The version I think is worth trying is narrower: look for results whose own dependencies all sit low down, but which are declared above a place that could use them. That can be computed for each theorem without mentioning areas. The two lattice theorems fit it exactly, but they are also the case that suggested it, so it still needs a test on the rest of the corpus. The hard part is "could use them", because that still takes something like the probe to detect.
+
+I'd do the amalgamation consolidation first and keep this as a small experiment afterwards. I wouldn't reorganize anything just to remove cycles.
+
+##### To “Cook up a periodicity tool…”
+
+I built one and played with it, Will. It turned out poor at finding replication but good at something I hadn't expected: showing how little actually holds the tangle together.
+
+It works on individual theorems and definitions rather than areas. It covers the half of the corpus I have compiled, at the same revision as before, and ignores ties that run through the adopted foundation.
+
+**The tangle is wide but shallow**
+- 92% of declarations rest on no research area but their own.
+- The longest back-and-forth between any two areas is four steps, between Form and Agreement. It runs through extraction and reconstruction, the same cluster the replication work kept finding.
+- 25 areas sit in one big cycle, but 18 of the 26 two-way ties rest on six uses or fewer in the thinner direction.
+- Moving 308 of 16,008 declarations (about 2%) into a shared layer underneath removes every cycle. I tried to check that against randomly labelled areas, but the run didn't finish, so I can't say how unusual 2% is.
+
+**That shared layer is the interesting part.** It includes grounds and minimal sets, ledger futures, extraction and reconstruction, and local hulls. It reads like a list of the ideas your other subjects are built from. That's my interpretation, and I wouldn't move files because of it.
+
+**As a way to find replication**
+- Results filed higher than they need to be were no more likely to be the ones getting re-proved (31% against 35% overall, though only 13 cases).
+- Looking for near-twin theorems in different areas worked better. I read about two dozen pairs and found four new relationships, and all four compile. It also turned up the amalgamation cluster without being pointed at it.
+- Near-twins are 3.6 times as common between areas that depend on each other both ways. The four finds didn't follow that pattern: two came from such areas and two from areas with no connection.
+
+The best new find is a missing lemma. `exists_gluesThrough_iff` and `coupled_gluesThrough` both work out the same last step: if two sides match exactly when their interface values agree, that interface glues them. Stated once, it carries both.
+
+I'd keep the shared-layer list and the near-twin search, and drop "filed too high" as a signal. Next I'd read those 308 as mathematics and ask which are real foundations and which are just accidents of filing.
+
+##### To “30% of anything is a significant signal…”
+
+Fair, and I'll take the correction. I was grading "filed too high" as a predictor, when what matters is whether it leads somewhere, and 4 in 13 did. So it goes back in. I'll pull on the single strings, keep reading the near-twins (including pairs inside one area, which I skipped), and look properly at what's filed too high.
+
+##### After pulling the strings
+
+You were right about the single string, Will. Pulling on them gave the best result of the day: new theorems, not just tidier old ones.
+
+**What I looked for:** theorems that say an idea in one subject *is* an idea in another, and that nothing else uses. In the compiled half there are 49 of these between subjects. In 11 of them, both sides are named ideas in their own right. I tried three of those.
+
+1. **Choice systems to Withdrawal: new mathematics.** One unused theorem says a finiteness condition on choices is exactly Withdrawal's compactness. Choice systems never used the theory of minimal grounds that comes with it. Under that condition:
+   - A step can be kept safe exactly when the target meets every minimal trap, meaning every smallest set of states that no choice can be sure of avoiding.
+   - A state matters to the next step exactly when it lies in some minimal trap. That is your question-relevance idea, turning up in a subject that didn't have it.
+   - Two states have the same next-step behaviour exactly when they have the same minimal traps.
+2. **Support to Choice: also new.** If some set of comparisons settles a decision among *n* rivals, fewer than *n* of those comparisons are enough.
+3. **Withdrawal to Future tests: nothing.** Those two were already joined by another theorem.
+
+**Then I tied the first two together.** For any *n* admitted states, fewer than *n* targets are enough to tell apart their next-step behaviour. That runs through four subjects and rests on two theorems nobody was using.
+
+All of it compiles, and I found none of it in the current corpus. The proofs are short, because the work had already been done on the far side of each bridge. Whether these theorems matter is a mathematical judgment I'd want you or an investigator to make.
+
+**On the 30%:** as a place to look, yes, and I was wrong to drop it. What the number can't do is tell you to look there *rather than* elsewhere, because everything else scored 35%.
+
+This is the forward composition in your original diagram, and a short script finds the candidates. Next I'd pull the other eight strings, then run the list on the half of the corpus I haven't compiled.
+
+##### To “Did you update your periodicity zip…?”
+
+Will, the zip had the theorems and the experiments but no written account. It has one now, and I've also sent the account separately.
+
+**A correction first.** I told you nobody was using the choice-systems bridge. That was wrong: work merged at 8:53 this morning uses it, and my search index was one merge behind. So two investigations reached the same bridge separately, which I think makes the finding stronger.
+
+**Are the new theorems in Loogle?** No. They exist only in my scratch files, and Loogle only covers what's merged. I rechecked them against this morning's main: they compile, and searches of the current index don't find them.
+
+**Are they used elsewhere?** No, nothing can use them until they're merged. This morning's new file, `FiniteObstacles.lean`, is their closest neighbour.
+
+**What family are they in?** Nearly all belong to one: *minimal sets, and the sets that meet every one of them*. Your corpus calls the second kind "blockers". Four subjects turn out to be cases of it:
+
+| Subject | The sets | What meets them all |
+|---|---|---|
+| Withdrawal | grounds | withdrawals that destroy the conclusion |
+| Choice | tests that break each obstruction | sufficient sets of tests |
+| Choice systems | responses each choice allows | traps |
+| Support | points where two rivals differ | menus that settle the decision |
+
+The first two were already recorded; the last two are new. The "fewer than *n*" results belong to a second family, about telling things apart. They are a form of a known result, Bondy's theorem from 1972.
+
+**Is it a genealogy finding?** It's real evidence, but not yet an established ancestry:
+
+- **For:** the family predicted a theorem I hadn't looked for, and it compiled. When every response contains a minimal one, a state lies in a minimal trap exactly when it lies in a minimal response.
+- **For:** the general theory is filed *above* one of its own descendants. It imports Support's comparison menus, apparently just for one worked example.
+- **Against:** being a case of something isn't the same as descending from it. A more basic root may sit underneath.
+
+The test that could sink it fits your CE-45 plan: hide blockers from a fresh investigator, give them only the four subjects, and see whether they reinvent the idea. I'd include a plausible false ancestor as a control. Shall I write that up as a brief you can hand to an agent?
+
+##### To “Did you say those last things in that, too?”
+
+Yes, section 6 of the account, "Is it genealogy?", covers all of it, and the same account is in the zip as `ACCOUNT.md`:
+
+- **For:** the four subjects are cases of the family by proof, and the family predicted a new theorem that compiled.
+- **Filing:** the general theory imports one of its own descendants, apparently only for a worked example.
+- **Against:** being a case isn't descent, and a more basic root is possible.
+- **The test that could sink it:** hide blockers from a fresh investigator, see whether they rebuild the idea, and include a plausible false ancestor as a control.
+
+The correction about the bridge, the table of four subjects and the Bondy connection are in there too.
+
+Two things I said only here:
+
+- I think two investigations reaching the same bridge makes the finding stronger. The account records that it happened, but doesn't draw that conclusion.
+- The blind test is only described in a couple of sentences. It isn't yet a brief you could hand to an agent.
+
+The earlier file, `Logical replication assessment.md`, has none of this, because it was finished before the periodicity work.
+
+Do you want me to write the brief next?
+
+#### LRL15 · The omission review, in full
+
+Written by a separate reader who compared the drafts with the sources before publication. All eighteen points were acted on, so the quotations no longer match the published text.
+
+###### Review of H.md, T.md, L.md
+
+###### A. Errors and overclaims (most important first)
+
+1. **"4 of 13" is read backwards.** H LR9: "a signal that led somewhere in 4 cases of 13"; H LR13: "4 of 13 led somewhere. It is no *better* than elsewhere (35%)"; T LRT8: "*Does this lead anywhere?* Yes"; L LRL2 "Is 4 in 13 a signal?". Source: items/0191: "carriers of real replications in corpus 13 >=1 0.308", against 0.352 of all theorems. So 4 of the 13 results *already known* to carry a replication were filed high; nobody followed misplaced results to see where they lead. The lead's reply at step 0205 made this slip and the drafts repeat it. Correct: "4 of 13 known carriers had slack, against 35% of all theorems". T's table row is right; Will's point that one instance matters still stands.
+2. **Near-twin ratio is missing its middle term.** T LRT8: two-way pairs "hold 3.6 times as many near-twins ... as unconnected areas (55.5 against 15.3)". Items/0184 also gives **one-way pairs 45.2**. Two-way barely differs from one-way, so the figure shows that connected areas resemble each other, not that periodicity matters.
+3. **H LR2 #1 "D and E, separately"** contradicts L LRL2 ("E had read D's returns by then. Treat it as one discovery and one careful check"). Use L's wording.
+4. **T LRT1: "Every success in *discovery* came from an instrument that puts two subjects side by side... Every instrument that looked at one proof at a time found reuse, never composition."** Too strong. `isBisim_eqvGen`, `reachableSetoid_sup` and `rtc_keep_iff` are within one file, `Dur.affine` within one subject, and the family's predicted theorem (H item 17) came from applying a general theorem. The probe also surfaced a shared construction (Cofinite/Antichain).
+5. **T LRT5 limits omit the sample.** P drew from a snapshot of **2,676** of the 9,320 local propositions (returns/P.md; RULE.md), with listed areas excluded (RULE.md). This limits the "no better than random" result.
+6. **H LR12: "At the time only five corpus files..."** E says "**today** that pattern is in only 5 corpus files". Nobody measured it as of B075.
+7. **H LR6 "*Partial evidence.*"** (`refineStep` is `partialStep` at `some ∘ act`; shared `gfp_inf_eq_iff`): A marks the block READ/PROSPECTIVE. Say "read from source, not compiled".
+8. **H LR8 "alternate four times"**: the source says a chain of four steps (a/b/a/b, three switches).
+
+Checked and fine: the probe, cluster, E and periodicity counts I spot-checked. The retrospective `Meets`, `Traps` and `TrapsMore` files recompile here (period/lr3) with no errors; Meets' axioms match the table.
+
+###### B. Omissions from the prose (ranked for "how bodies of mathematics descend and compose")
+
+1. **ChatGPT's qualification on Assembly→Inspection** (Will's commission, §4): the route lists are not the native mathematics of `Org`, so this is not the Organization composition originally sought. H LR8 says "is real" without it.
+2. **Will's composition diagram** (Inquiry + Organization → ... → State → Stress; commission §2) is absent. LR1 and LR10's "Inquiry underneath" are unreadable as progress or non-progress without it. H could say that nothing here built any node of it.
+3. **A verbatim replication blocked by a cycle** (B): `CoParticipation.graph_case` `hk` is `ClosureLaw.shareW_graph`, but importing it is a cycle, so the theorem belongs upstream. This is a second concrete case, besides Sufficiency/Observation, of order of development being wrong. Not compiled.
+4. **Assembly's Beck–Chevalley and Sufficiency's ladder are one fact proved twice** (D C4/C5, compiled): `beckChevalley_iff_amalg` = `bc_iff_amalg` + `Ladder.bc_rhs_eq_ext`; the forward half of `bc_iff_amalg` follows from `fieldEq_iff_amalg` + Ladder lemmas. FixedImageLadder.lean:284 notes the identification but proves both sides. Missing from LR3 and LR8.
+5. **Neither of two twins need be the ancestor** (E): `col` and `amalg_iff_section_const` are "mirror twins; neither is prior"; `recon_eq_iff`, `resolves_iff_factor` and `isChain_keep` are siblings or other forms, not more fundamental. This is a third outcome besides ancestor and interpretation.
+6. **The conclusion on periodicity against replication**: no evidence that either predicts the other (assessment §6; D). Also the computable misplacement criterion: a statement whose support lies below both sites while it is declared above one. The drafts have neither as stated.
+7. **B's further level-3 finds**: `DescriptionWitnesses.ans0` and `CellScope.Listing` locals are instances of `Reference.Tokens.ref_of_adm`; `TopTransfer.EdgeHomomorphism` (two owners) repeats `Open.Cut.toTop_of_owner`. These are Reference and Organization descent candidates.
+8. **The three nameless reusable relations in examples** (DutyAssignment/Rules/Views.lean:32, :39; Organization/Supplier/Modes.lean:399) are only counted. Second routes are also "usually announced in the docstring" (B), which is a cheap discovery signal.
+9. **P's recorded non-replication**: `wsteps_iff_through` against `HiddenTables`/`Passage` (different decompositions; untested). Add to LR13.
+10. **A's minor relation-closure cases**: `Respects.transGen` and `lt_of_reach_downhill` are `TransGen.lift`; the same shape, read only, in `sign_eq_of_monotone` and `Step.lt`. Low priority.
+
+#### LRL16 · The last omission pass
+
+After publishing, the lead went through the session log once more against the published text. It found:
+
+- a theorem dropped on the morning of 25 December and never mentioned. It now compiles (LR17 in the Hypothesis notebook);
+- convergence with another thread on bridges and blockers (LR18);
+- the replies above.
+
+**How the lead’s own errors were found**, since the pattern may repeat:
+
+| Error | Caught by |
+|---|---|
+| A better route existed than the one recommended | A critic told to attack |
+| “New” and “unused” were wrong | Checking against a newer `main`, after Will asked a plain question about use |
+| “4 in 13 led somewhere” | A reader comparing prose with raw output, about fifteen hours later |
+| “Four subjects” | Searching the corpus for the word while writing this up |
+| A good theorem dropped as a technical failure | Rereading the first attempt |
+
+Three of the five were found only because Will asked for this retrospective.
+
+
+---
+
+### The missing report, short words and the interrupted replication run · L29279–29399
+
+### Supplement · Debris recovered on a second reading
+
+**Source.** The conversation “Cascade mathematical investigation commission”; second recovery pass, 26 December 2026, after the contribution above was published. Corpus `cf2728b3548a132bab70da8b049ad354642680a2`. New Lean named here is disposable and was not checked against later revisions.
+
+A separate Claude investigator (Sonnet) trawled the cached outputs. Two of its recommendations are carried out in this same publication: the matcher report is now in the Tools notebook, and the short-word theorem’s Lean is in the Hypothesis notebook.
+
+**Correct the held-out section below by the Tools supplement.** Its match counts come from a run whose third pass had been killed. With that pass completed, 89 facts have a library proof and not 34, 2,143 have a match record, and new reuse is still nil.
+
+**Will’s instruction for this collection,** given later in the same conversation: append and never amend; keep every byte already present; prefer preservation to tidiness; keep refutations and the strongest surviving form of each failed relationship; and do not take a namespace or directory as evidence of mathematical parentage.
+
+**Still elsewhere.** The replication study’s full text remains in its own conversation, “Logical replication elimination in Cascade”. CL4 above is a digest.
+
+##### Recovery from cached outputs and unembedded files: how to read this
+"Absent" below means a grep of the three notebook copies for distinctive strings or sampled lines found nothing. A paraphrase under other words could escape that test. Nothing here was re-run except the one Lean file marked as verified in this investigation.
+
+##### Missing from the notebooks: the first composition-discovery report
+**Status: finite observation (one run per arm, one reader for worth); its Lean files are missing evidence.**
+`/home/claude/inv/prior.txt` (58 KB) holds "Can the discovery of mathematical composition be made mechanical?", dated 25 December 2026, pinned corpus `2867dcac` (last revision before B075). The report is lines 453–585; the tool calls around it include the image-detector source. Its headline numbers (178,192; 36.5%/46.7%; rank 129) grep zero in all three notebooks. Tools T1–T12 condense the *later* assessment, which says it replaces this recommendation. **Recommend appending `prior.txt` verbatim.** Who: five investigators (A, B, D, E on Sonnet, C on Opus) under a Claude lead.
+
+- **Matcher.** Conclusion-to-premise composition gave 178,192 type-correct composites (363 s; whole run 1,072 s, 4.6 GB); 84% of 179,458 records only filled a data argument. Recall on 565 existing cross-development feeds: Lean 36.5%, static 46.7%; top-20 31.5% / 37.7%. Existing proofs use 0.24% of proof-premise composites; random cross-development pairs compose 1.8% of the time anyway. Iteration: 12–14 new composites per composite, no saturation by round 3.
+- **Best 200, read by C:** 116 trivial, 68 modest, 12 vacuous or mis-stated, 4 possibly worth stating, 2 defended.
+- **Out of sample on B075/B074:** 138 new theorems; 114 use a newly introduced definition or structure. Of 45 lemma feeds, 4 join old results across developments (frozen index ranks 1, 12, 12, 12; all use `Org.acyclic_of_wellFormed`). Of 37 feeds involving a new result, 18 found once it existed, 16 in the top five. So it can find reuse, not propose the theorem.
+- **B075 proof compression:** a 619-line `VisitedRecords` construction became a 66-line `UnrecordedBearers` corollary, resting on 1,099 shared lines. Reuse, not a net saving from one case.
+- **Blind arms:** ordinary tools (about 45 calls) independently proved B075's forgetting-word criterion; the matcher arm (17 calls) showed no single test run identifies a repair-and-install configuration, and said the matcher played no part. Linking `Config` to the test `Model` needs a new structure.
+- **Traps that generalize:** rank 99 looked like a one-step test for all futures, but its leftover premise holds only with no operations; ranks 163, 168, 200 have contradictory hypotheses (e.g. `Finite ℕ`); `C.two_readings` has three indispensable, jointly contradictory hypotheses; `A.viaBoth` chains two developments for a statement with a direct proof needing neither. Requiring "both sides needed" therefore passes padded and contradictory composites. Best single filter: does Q hold without P? Four cheap tests caught only 15 of 108 trivial/vacuous composites.
+- **Rank 129 (proposed theorem, Lean file lost):** if present readings determine next readings, what an adaptive inquiry settles at stage n is settled by reading everything now; C supplied the premise for deterministic dynamics (`predict`). Novelty unchecked.
+- **Skew:** one predicate, `Form.Pres.Completes`, produced 60% of static matches (E's note, in the cached chat copy).
+- **What matching cannot do:** invent the concept (`Organizational`, then `exists_org_agree`); build the structure carrying one theory's theorems to another's objects; choose the instantiation (gluing at a hull rather than the set).
+- **Uncharacterised-image origin:** 158 structure-to-structure maps, 62 used in five or more statements with no image theorem; `Cascade.Org.atoms` third (64 statements), near `CellGen.Spec.org` 101, `Input.toA` 94, `Table.toInterp` 60, `Pres.top` 53. Designed after seeing B075 (hindsight), and the criterion was tightened once. The notebooks have the later top-12 pilot; this first ranking's table (`gap2.out`) is lost.
+
+##### Repeated proof steps: a local-`have` census whose output is nowhere else
+**Status: finite observation; the generating script is lost.** Cached file `…/tool-results/bq3iuqtff.txt` (45 KB). It matched 815 of 820 source `have`s to elaborated terms and grouped local steps: 79 groups with the same statement, 82 up to corpus constants, 64 same shape (step kinds counted: `have` 811, `obtain` 620, `rintro` 433, `rcases` 192, `induction` 159). Module population not recorded. Many `obtain`/theorem pairs are merely citations of that theorem, so they are not duplicates. These have no named theorem among their members and I spot-checked their source lines:
+
+| Sites (CascadeMemory, cf2728b) | Repeated step |
+|---|---|
+| `Reorganization/Refinement/Directional:200`, `AtomCorrespondence:58` | under `KeepsChildrenSet`, a child maps to a child (same proof skeleton) |
+| `Inquiry/Issues/ResidualPairs:32`, `RestrictionFutures/RestrictionFutures:247` | an obstruction of `partIssue q` is `{x,y}` with `q x ≠ q y` |
+| `Inquiry/DisturbingTests/PointwiseCourses:38,108`, `PresentQuestions:375,426` | unpack `M.Pointwise D` to one separating test per start |
+| `Withdrawal/Ledgers/EntryLedgers:284-285, 334-335` | the two probe-membership `have`s in `fut_question_iff` and `fut_withdraw_question_iff` |
+| `Organization/Supplier/ModesNotFromAtoms:28,53` | membership in the flat organization's root |
+| `Organization/Supplier/Realization:537,606` | child relation of the blob organization |
+| `Dynamics/Bisimulation/CoarsestStableRefinement:170,194,229` | the two-sided step-matching fact for `split` |
+
+##### A recurring contrapositive with no name
+**Status: finite observation.** A cached grep (`bc4ylot1k.txt`) shows `FinHigraph.partitioned_false_of_sub_nil` used in about twenty places, many as `have : H.sub x ≠ [] := fun e => by simp [H.partitioned_false_of_sub_nil e] at hp` (e.g. `Reference/Placement/BearerBlobsWellFormed:178,200`, `Correspondence/Harel/LegalConfigurations:281`, `Reorganization/Refinement/MergedComponents:46`). No `sub_ne_nil…` theorem exists in the current tree (grep). A small missing lemma, not a discovery.
+
+##### Two private short-word lemmas in different developments are one argument
+**Status: Lean verified in this investigation (generic lemma and the merging case); the second case is a paper deduction.** `exists_short_pairDone` (`Inquiry/DisturbingTests/PresentQuestions.lean:307`, private) and `ResetWords.exists_short_merging` (`State/Observation/ForgettingWords.lean:46`, private) each rerun "take a shortest word; the visited pairs are distinct". `ForgettingWords` imports `PresentQuestions`, but cannot call a private lemma. The notebooks list their internal steps only as raw instrument rows; I found no sentence joining them.
+
+```lean
+theorem exists_short_word {S A} [Finite S] (act : S → A → S) (s : S) (P : S → Prop)
+    (h : ∃ w : List A, P (w.foldl act s)) :
+    ∃ w : List A, w.length < Nat.card S ∧ P (w.foldl act s)
+```
+Applied to `S × S` with the diagonal as target it gives merging with length `< |S|²` (the corpus states `≤`). Elaborated with `lr`; axioms `propext`, `Classical.choice`, `Quot.sound`; scratch at `/tmp/debris/Short.lean`. For `PairDone`, take states `Option (F × F)` with `none` an absorbing "readings have differed" state; `< |F|² + 1` is exactly the corpus bound `≤ F.encard²`. That encoding is not checked. Whether Mathlib already states the generic lemma was not searched.
+
+##### Definitions of "same future": a locator
+**Status: finite observation (name and body grep of the current tree; not exhaustive).**
+- `Withdrawal/Ledgers/EntryLedgers.lean:36` `Fut` (all words over Ω); `…/EntryLedgerDepth.lean:68` `FutUpTo` (bounded length).
+- `Organization/Occupancy/OperationClasses.lean:43` `Fut`, defined *through* `EntryLedger.Fut`.
+- `Dynamics/FutureEquivalence/Recurrence.lean:37` `FutEq` (autonomous iterates), bridged to `Fut` at `BoundedTests.lean:36`.
+- `Dynamics/Courses/Excursions.lean:205` `FutC` (relational transition system).
+- `Correspondence/Presentations/Transfer.lean:37` `FutR` (translated words and questions).
+- `Withdrawal/Core.lean:120` `SameFuture` (all restrictions `E` of a stock).
+- `Observation/Retention/PartialOperations.lean:34` `AgreeWhereDefined` (partial operations; agreement only where both run).
+- `Inquiry/DisturbingTests/AbsorbingTests.lean:32` `Alike`; `PresentQuestions.lean:280` `PairDone` (private; conditional on equal readings).
+The mathematical differences that matter: total vs partial vs relational action, and whether the word set depends on what was read. A theory meant to cover them has `AgreeWhereDefined` and `FutC` as the awkward cases (speculation).
+
+##### Held-out instrument run (M2): data not embedded
+**Status: finite observation; unread by any reader I can identify beyond the assessment's summary.** `/home/claude/inv/M2` (28 MB) is the M instrument on 250 modules: 8,351 constants, 5,160 raw facts, 8,086 named statements, 3,018 ranked facts in `facts.jsonl` (2,645 `have`, 326 `obtain`, 46 beta, 1 `let`; 232 in the 18 held-out modules). Mining 87 s; a matching shard about 258 s at 5.4 GB.
+- 297 of 3,018 steps (about 10%) close by automation alone, 254 by `intros; simp_all`.
+- 34 have a "library proof"; the ones I looked at are mostly spurious (`Erased.nonempty_iff`, `Exists.intro`). Do not count them as reuse misses.
+- 185 share a statement elsewhere. I grouped 77 non-trivial repeats, 33 across namespaces; the ones I opened were largely **citations** of a named theorem (`mentionSome_graph`; `Supply.missing_not_union`, already documented in the docstring of `MissingA3.missing_not_union_as_pooled`; `wfC_work_le`). "Same statement elsewhere" needs a citation filter before it means duplication.
+- 37 facts match an instance of another fact. Unread leads: `JoinDependency.extends_to_join:172` and `realized_of_univ:258` against `FiniteLocalSets.exists_agree`; `Histories.Edits.Correct.fam_h_reference:559`, `fam_h_rederive:569` against `fam_h_keep`; `Balance.Meter.coarse_leave:42` against `field_subset_Icc_of_rate_lt_one`.
+- Top of the ranking, unread: `fixed_of_linked`, `agreeWhereDefined_union_of_commute`, `one_stage_tfae`, `standing_of_edit` (held out), `StarCharging.exists_iff_hall`, `iInter_fields_const_of_one_notMem_closure`, `circuit_iff_induced_cycle`, `exists_minimal_atom_le_iff`.
+
+**Regeneration:** yes, given a compiled corpus. `gen.py`, `mk.py`, `groups.py`, `src.py` are identical to the embedded `M/tool` copies and `rank.py` differs in two lines. The one thing not derivable from the notebooks is the module choice, `M2/mods.txt` (12 KB): preserve it. `match*.jsonl` cover only the restricted matching pass (`go.log` ends "Terminated").
+
+##### Consolidation family counts
+**Status: finite observation.** From a cached `existing` call (index revision `f0d00339`; absent from notebooks): 56,485 declarations (34,808 written) in 2,595 units, 410 families. Not yet consolidated: `definitional_copy` 108 (46 in foundation), `equivalence_proof` 56 (47), `special_case` 31 (9), `same_after_unfolding` 15 (5), `relabelled_type` 12 (6), `duplicate_statement_reordered` 9 (6), `definitional_copy_loose` 5, and 1–2 each of three further classes. The index's own limit: every lead class is "something to read, never a finding". The call listed no family members; re-run `existing` or read `CascadeMemory/consolidation/index/families.*.json`.
+
+##### Other unembedded files under /home/claude/inv
+| Files | What they are | Regenerable? |
+|---|---|---|
+| `M/tool/match0-2.jsonl` | per-step retrieval: nearest theorems, automation, library hits | yes, `run_all.sh` |
+| `M/tool/named.jsonl`, `raw.jsonl`, `FactMiner.{c,olean,ilean}`, `.so` | extraction outputs and builds | yes (`raw.jsonl` is partly embedded) |
+| `I6/mtool/{named,raw}.jsonl` | instrument run on the I6 occupancy and state files (109 named, 261 raw) | yes |
+| `I6/ovl*`, `C2/lib`, `I4/lib`, `V/lib`, `out/` | compiled `.olean` overlays and corpus subset (114 MB) | yes, `build.py` and `lr` |
+| `V/*.lean` | lead's rebuild copies; diff empty against the I4/C2 originals | nothing lost |
+| `prov.log` | runtime provisioning: foundation 1.0.1, manifest `385de380…`, Mathlib `fc4f59e5…`, Lean 4.36.0; N proofs not kernel re-checked | environment record |
+| `build.log`, `build2.log`, `go.sh`, `next.sh`, `sample.pat`, `lp.txt`, `lr` | build drivers, held-out module regex, search path | `sample.pat` is the one worth keeping |
+| `tmp/enum` | binary of the embedded `enum.c` | yes |
+
+No obstruction turned up in cached failed Lean output: the one striking case (`decide` refuting a triangle incidence at `I2.lean:80`) was an intermediate encoding, and the final `I2.lean` is embedded.
+
+##### Source inventory: large cached files
+`T` = `/root/.claude/projects/-home-claude/9210068c-…/tool-results/`.
+
+| File | Content |
+|---|---|
+| T `b09xnpzpe`, `bp2173svq` | the commission; commission plus `prior.txt` |
+| T `bq3iuqtff` | repeated-step census (above) |
+| T `bc4ylot1k`, `bwx86axjx`, `b8cbk48wc` | reuse greps: nine lemma patterns; commutation/iterate/Mathlib; `Fut`/`runOps`/`spec` |
+| T `bwkox56vu` | `ReadingVerdicts` hemispaces source plus index hits |
+| T `b1y8mviuh`, `b5yrda9t9`, `bzullz61d` | entry-ledger source; restrictions/additions; I4 scratch |
+| T `b2b6fb66b`, `bt656b18w`, `byc623gqq`, `bhgkt33s4`, `bui3qqs39` | `LosingLinks`, `Supplier/Readings`, unknown-organization readings, `Realization`, `Supplier`/`Resolution` sources |
+| T `b2vjvgkad`, `boqyur7vt`, `bb1r6k04j`, `bo6oo76yf` | `Inquiry.Resolution`; `CommonHistory` and mention-some; `SamePresent`; operation monoids |
+| T `bhl5j2tbw`, `bmkbtynzw`, `b97q9vsj0`, `bc66s10bf` | records retention; retention/designation listing; response profiles and replaceability; capacitated covers and path readings |
+| T `b6g6tdvu4`, `bfizf0l3i`, `bt9jf74zu`, `bbjb63pzn` | I1, I2, I3, I5 reports or scratch (embedded) |
+| T `bsnm22pux`, `bsyqw7b1f`, `b8qlg57wq` | arm findings A1/A2/A4; C2 critique files; `LosingLinks` with imports |
+| `/tmp/claude-tool-results/…/…existing…` (125 KB) | consolidation index metadata |
+| same, `toolu_01VD2…json` | Lab elaboration of a scratch probe over 40 modules (347 s; probe failed on a bad identifier, the modules passed) |
+| same, `toolu_01VRH…`, `read_conversation-uvbk…` | earlier chat: the first and the successor composition investigations |
+| `tasks/*.output` (25) | short Lean diagnostics, axiom lists, timeouts |
+
+##### Evidently existed, not recoverable from this machine
+- `/home/claude/w/` of the first investigation: matcher engine and report, top-200 and reading scores, both blind arms' `Results.lean` (the run listed 27 and 17 theorems), challenge and adversarial Lean, checklist, `gap2.out`, static-matching benchmark.
+- `Composition_Discovery_Assessment.md` and `…Evidence.tar.gz`, and the later `Mathematical_Composition_Evidence.tar.gz`: all were sent to Will as chat attachments, so **Will may still be able to download them** from that chat (not checked).
+- The Lab-only drivers `RunT.lean`, `RunU.lean` (already noted in the Tools archive).
+- This investigation's investigator transcripts, their Lab search results, and the script behind the repeated-step census.
+
+### What a later publication changed · L30045–30051
+
+### Closing note · Omission pass of the seventeen-investigator commission
+
+**Source.** Conversation “Cascade mathematical investigation commission”, 26 December 2026.
+
+- **Now out of date above.** CL4, CL6 and the supplement say the replication assessment is not in these notebooks. Its own thread published it while this was being written. Use that text, not the digest in CL4.
+- **Coverage check.** Every report, finding, critique, script and hand-written Lean file of the investigation was compared with the notebooks line by line. The lines still missing are headings whose level was changed, machine-generated import lists, and the tool calls surrounding the matcher report.
+- **Unsettled in this pass.** None of the new theorems was searched for in the Laboratory, and none was checked against the corpus after `cf2728b3`. Main has since gained `Dynamics/Breaking/Histories`, which is the first place to look for overlap with the damage results.
+
+## Mathematical working copies and alternative derivations
+
+The following sources retain the intermediate proofs. For alternate files with the same basename the first text is followed by unified differences relative to the indicated earlier text. Apply a difference only to its named base. Identical variants identify their base explicitly. A minus line can contain a valuable discarded argument. Sequence here follows the archive, without assuming an order of invention.
+
+### `C/I4/scratch/body.txt` · L631–1321
+
+~~~~~~~~lean
+
+set_option autoImplicit false
+
+namespace I4
+open Cascade.Withdrawal.Ledgers.EntryLedger (runOps Fut le_fut)
+
+/-! ## 1. Assertions carrying labels; withdrawal along labels -/
+section Labels
+variable {M T I : Type} {L : I → Type} (Γ : Set M) (ext : T → Set M) (lab : ∀ i, T → L i)
+
+/-- Admitted family of a body `B` of assertions. -/
+def fam (B : Set T) : Set M := {m | m ∈ Γ ∧ ∀ t ∈ B, m ∈ ext t}
+
+/-- Withdraw every assertion whose `i`-label lies in `W`. -/
+def wd (B : Set T) (o : Σ i, Set (L i)) : Set T := {t | t ∈ B ∧ lab o.1 t ∉ o.2}
+
+/-- The record for withdrawal along the labels in `J`: for each case, the joint `J`-labels of the
+assertions that exclude it (as a cylinder, so that `J = ∅` needs no separate treatment). -/
+def rec (J : Finset I) (B : Set T) (m : Γ) : Set (∀ i, L i) :=
+  {l | ∃ t ∈ B, (m : M) ∉ ext t ∧ ∀ i ∈ J, lab i t = l i}
+
+/-- Withdrawals along the labels in `J`. -/
+def along (J : Finset I) : Set (Σ i, Set (L i)) := {o | o.1 ∈ J}
+
+variable {Γ ext lab}
+
+theorem mem_fam_iff_rec {J : Finset I} {B : Set T} (m : Γ) :
+    (m : M) ∈ fam Γ ext B ↔ rec Γ ext lab J B m = ∅ := by
+  constructor
+  · rintro h; ext l
+    simp only [rec, Set.mem_setOf_eq, Set.mem_empty_iff_false, iff_false]
+    rintro ⟨t, ht, hm, -⟩; exact hm (h.2 t ht)
+  · intro h
+    refine ⟨m.2, fun t ht => by_contra fun hm => ?_⟩
+    have : (fun i => lab i t) ∈ rec Γ ext lab J B m := ⟨t, ht, hm, fun _ _ => rfl⟩
+    rw [h] at this; exact this
+
+theorem rec_wd {J : Finset I} {B : Set T} {o : Σ i, Set (L i)} (ho : o ∈ along J) (m : Γ) :
+    rec Γ ext lab J (wd lab B o) m = rec Γ ext lab J B m ∩ {l | l o.1 ∉ o.2} := by
+  ext l
+  constructor
+  · rintro ⟨t, ⟨ht, hw⟩, hm, hl⟩; exact ⟨⟨t, ht, hm, hl⟩, by simpa [← hl _ ho] using hw⟩
+  · rintro ⟨⟨t, ht, hm, hl⟩, hw⟩; exact ⟨t, ⟨ht, by simpa [hl _ ho] using hw⟩, hm, hl⟩
+
+theorem mem_run_wd (w : List (Σ i, Set (L i))) (B : Set T) (t : T) :
+    t ∈ runOps (wd lab) B w ↔ t ∈ B ∧ ∀ o ∈ w, lab o.1 t ∉ o.2 := by
+  induction w generalizing B with
+  | nil => simp [runOps]
+  | cons o w ih =>
+    change t ∈ runOps (wd lab) (wd lab B o) w ↔ _
+    rw [ih]; simp only [wd, Set.mem_setOf_eq, List.mem_cons, forall_eq_or_imp, and_assoc]
+
+/-- **The canonical record for withdrawal along any finite set of labels.** -/
+theorem fut_along_iff (J : Finset I) (B B' : Set T) :
+    Fut (wd lab) (fam Γ ext) (along J) B B' ↔ rec Γ ext lab J B = rec Γ ext lab J B' := by
+  constructor
+  · intro h
+    have key : ∀ (C : Set T) (m : Γ) (l : ∀ i, L i),
+        (m : M) ∈ fam Γ ext (runOps (wd lab) C (J.toList.map fun i => ⟨i, {l i}ᶜ⟩)) ↔
+          l ∉ rec Γ ext lab J C m := by
+      intro C m l
+      simp only [fam, Set.mem_setOf_eq, mem_run_wd, List.mem_map, Finset.mem_toList, rec]
+      constructor
+      · rintro ⟨-, H⟩ ⟨t, ht, hm, hl⟩
+        exact hm (H t ⟨ht, by rintro _ ⟨i, hi, rfl⟩; simp [hl i hi]⟩)
+      · intro H
+        refine ⟨m.2, fun t ⟨ht, hw⟩ => by_contra fun hm => H ⟨t, ht, hm, fun i hi => ?_⟩⟩
+        simpa using hw _ ⟨i, hi, rfl⟩
+    funext m; ext l
+    have := h (J.toList.map fun i => ⟨i, {l i}ᶜ⟩) (by
+      intro o ho; simp only [List.mem_map, Finset.mem_toList] at ho
+      obtain ⟨i, hi, rfl⟩ := ho; exact hi)
+    exact not_iff_not.1 ((key B m l).symm.trans ((Set.ext_iff.1 this m).trans (key B' m l)))
+  · refine le_fut (fun B B' => rec Γ ext lab J B = rec Γ ext lab J B') (fun C C' h => ?_)
+      (fun C C' o ho h => ?_)
+    · ext m
+      by_cases hm : m ∈ Γ
+      · rw [mem_fam_iff_rec (lab := lab) (J := J) ⟨m, hm⟩, h, ← mem_fam_iff_rec]
+      · exact ⟨fun h => absurd h.1 hm, fun h => absurd h.1 hm⟩
+    · funext m; rw [rec_wd ho, rec_wd ho, h]
+
+/-- No operations: the record is the family itself. -/
+theorem labRec_empty_iff (B B' : Set T) :
+    rec Γ ext lab ∅ B = rec Γ ext lab ∅ B' ↔ fam Γ ext B = fam Γ ext B' := by
+  rw [← fut_along_iff]
+  constructor
+  · intro h; exact h [] (by simp)
+  · intro h w hw
+    have : w = [] := List.eq_nil_iff_forall_not_mem.2 fun o ho => by simpa [along] using hw o ho
+    subst this; exact h
+
+end Labels
+
+/-! ## 2. Sourced contents -/
+section Sourced
+variable {M S C : Type} (Γ : Set M) (ext : C → Set M)
+
+/-- `B` is a set of pairs (source, content).  Label `true` is the source, `false` the content. -/
+abbrev Lb (S C : Type) : Bool → Type := fun b => bif b then S else C
+def lb : ∀ b, S × C → Lb S C b
+  | true, t => t.1
+  | false, t => t.2
+
+abbrev act : Set (S × C) → (Σ b, Set (Lb S C b)) → Set (S × C) := wd lb
+abbrev famS (B : Set (S × C)) : Set M := fam Γ (fun t : S × C => ext t.2) B
+
+/-- What source `s` alone admits. -/
+def admits (B : Set (S × C)) (s : S) : Set M := {m | m ∈ Γ ∧ ∀ c, (s, c) ∈ B → m ∈ ext c}
+
+variable {Γ ext}
+
+/-- **Withdrawal of sources**: the record is what each source alone admits. -/
+theorem fut_sources_iff (B B' : Set (S × C)) :
+    Fut act (famS Γ ext) (along {true}) B B' ↔ admits Γ ext B = admits Γ ext B' := by
+  classical
+  rw [fut_along_iff]
+  have key : ∀ (B : Set (S × C)) (m : Γ) (l : ∀ b, Lb S C b),
+      l ∈ rec Γ (fun t : S × C => ext t.2) lb {true} B m ↔ (m : M) ∉ admits Γ ext B (l true) := by
+    intro B m l
+    simp only [rec, admits, Set.mem_setOf_eq, Finset.mem_singleton, forall_eq, m.2, true_and, not_forall]
+    constructor
+    · rintro ⟨⟨s, c⟩, ht, hm, rfl⟩; exact ⟨c, ht, hm⟩
+    · rintro ⟨c, hc, hm⟩; exact ⟨(l true, c), hc, hm, rfl⟩
+  constructor
+  · intro h; funext s; ext m
+    by_cases hm : m ∈ Γ
+    · by_cases hC : Nonempty C
+      · obtain ⟨c⟩ := hC
+        let l : ∀ b, Lb S C b := fun b => match b with | true => s | false => c
+        exact not_iff_not.1 (((key B ⟨m, hm⟩ l).symm.trans (by rw [h])).trans (key B' ⟨m, hm⟩ l))
+      · exact ⟨fun _ => ⟨hm, fun c => (hC ⟨c⟩).elim⟩, fun _ => ⟨hm, fun c => (hC ⟨c⟩).elim⟩⟩
+    · exact ⟨fun h => absurd h.1 hm, fun h => absurd h.1 hm⟩
+  · intro h; funext m; ext l; rw [key, key, h]
+
+/-- **Withdrawal of contents**: the record is which contents, not already true on `Γ`, are asserted. -/
+theorem fut_contents_iff [Nonempty S] (B B' : Set (S × C)) :
+    Fut act (famS Γ ext) (along {false}) B B' ↔
+      ∀ c, ¬ Γ ⊆ ext c → ((∃ s, (s, c) ∈ B) ↔ ∃ s, (s, c) ∈ B') := by
+  rw [fut_along_iff]
+  have key : ∀ (B : Set (S × C)) (m : Γ) (l : ∀ b, Lb S C b),
+      l ∈ rec Γ (fun t : S × C => ext t.2) lb {false} B m ↔
+        (m : M) ∉ ext (l false) ∧ ∃ s, (s, l false) ∈ B := by
+    intro B m l
+    simp only [rec, Set.mem_setOf_eq, Finset.mem_singleton, forall_eq]
+    constructor
+    · rintro ⟨⟨s, c⟩, ht, hm, hl⟩
+      have hl : c = l false := hl
+      subst hl; exact ⟨hm, s, ht⟩
+    · rintro ⟨hm, s, hs⟩; exact ⟨(s, l false), hs, hm, rfl⟩
+  constructor
+  · intro h c hc
+    obtain ⟨m, hm, hmc⟩ := Set.not_subset.1 hc
+    obtain ⟨s⟩ := ‹Nonempty S›
+    let l : ∀ b, Lb S C b := fun b => match b with | true => s | false => c
+    have := (key B ⟨m, hm⟩ l).symm.trans ((by rw [h]) |>.trans (key B' ⟨m, hm⟩ l))
+    exact ⟨fun h => (this.1 ⟨hmc, h⟩).2, fun h => (this.2 ⟨hmc, h⟩).2⟩
+  · intro h; funext m; ext l; rw [key, key]
+    exact and_congr_right fun hm => h _ fun hs => hm (hs m.2)
+
+/-- **Withdrawal of sources and of contents**: the record is the incidence relation itself, on the
+contents not already true on `Γ`. -/
+theorem fut_both_iff (B B' : Set (S × C)) :
+    Fut act (famS Γ ext) (along {true, false}) B B' ↔
+      ∀ s c, ¬ Γ ⊆ ext c → ((s, c) ∈ B ↔ (s, c) ∈ B') := by
+  rw [fut_along_iff]
+  have key : ∀ (B : Set (S × C)) (m : Γ) (l : ∀ b, Lb S C b),
+      l ∈ rec Γ (fun t : S × C => ext t.2) lb {true, false} B m ↔
+        (m : M) ∉ ext (l false) ∧ (l true, l false) ∈ B := by
+    intro B m l
+    simp only [rec, Set.mem_setOf_eq, Finset.mem_insert, Finset.mem_singleton, forall_eq_or_imp, forall_eq]
+    constructor
+    · rintro ⟨⟨s, c⟩, ht, hm, hl, hl'⟩
+      have hl : s = l true := hl
+      have hl' : c = l false := hl'
+      subst hl; subst hl'; exact ⟨hm, ht⟩
+    · rintro ⟨hm, hs⟩; exact ⟨(l true, l false), hs, hm, rfl, rfl⟩
+  constructor
+  · intro h s c hc
+    obtain ⟨m, hm, hmc⟩ := Set.not_subset.1 hc
+    let l : ∀ b, Lb S C b := fun b => match b with | true => s | false => c
+    have := (key B ⟨m, hm⟩ l).symm.trans ((by rw [h]) |>.trans (key B' ⟨m, hm⟩ l))
+    exact ⟨fun h => (this.1 ⟨hmc, h⟩).2, fun h => (this.2 ⟨hmc, h⟩).2⟩
+  · intro h; funext m; ext l; rw [key, key]
+    exact and_congr_right fun hm => h _ _ fun hs => hm (hs m.2)
+
+/-- **When the present family suffices for withdrawal of sources**, over all bodies. -/
+theorem family_suffices_sources_iff :
+    (∀ B B' : Set (S × C), famS Γ ext B = famS Γ ext B' → Fut act (famS Γ ext) (along {true}) B B') ↔
+      Subsingleton S ∨ ∀ c, Γ ⊆ ext c := by
+  simp only [fut_sources_iff]
+  constructor
+  · intro h
+    refine or_iff_not_imp_left.2 fun hS c m hm => by_contra fun hc => ?_
+    rw [not_subsingleton_iff_nontrivial] at hS
+    obtain ⟨s, t, hst⟩ := hS
+    have := congrFun (h {(s, c)} {(t, c)} (by simp [famS, fam])) s
+    have h1 : m ∈ admits Γ ext {(t, c)} s := ⟨hm, fun c' h' => by simp [hst] at h'⟩
+    rw [← this] at h1
+    exact hc (h1.2 c rfl)
+  · rintro (hS | hc) B B' h
+    · funext s; ext m
+      have := Set.ext_iff.1 h m
+      simp only [famS, fam, Set.mem_setOf_eq, Prod.forall] at this
+      constructor <;> rintro ⟨hm, H⟩ <;> refine ⟨hm, fun c hc => ?_⟩
+      · exact (this.1 ⟨hm, fun s' c' h' => H c' (Subsingleton.elim s' s ▸ h')⟩).2 s c hc
+      · exact (this.2 ⟨hm, fun s' c' h' => H c' (Subsingleton.elim s' s ▸ h')⟩).2 s c hc
+    · funext s; ext m
+      exact ⟨fun h => ⟨h.1, fun c _ => hc c h.1⟩, fun h => ⟨h.1, fun c _ => hc c h.1⟩⟩
+
+/-- `withdraw_via_support`, as the record's own reading. -/
+theorem fam_withdraw (B : Set (S × C)) (W : Set S) :
+    famS Γ ext (act B ⟨true, W⟩) = {m | m ∈ Γ ∧ ∀ s ∉ W, m ∈ admits Γ ext B s} := by
+  ext m
+  constructor
+  · rintro ⟨hm, h⟩; exact ⟨hm, fun s hs => ⟨hm, fun c hc => h (s, c) ⟨hc, hs⟩⟩⟩
+  · rintro ⟨hm, h⟩; exact ⟨hm, fun ⟨s, c⟩ ⟨hc, hs⟩ => (h s hs).2 c hc⟩
+
+end Sourced
+
+/-- **Separately adequate, jointly inadequate**, for plain assertions with different extensions:
+contents `true ⊂ false` (`{0} ⊂ {0,1}` in three cases), sources `true`, `false`. -/
+theorem sources_contents_not_joint :
+    let ext : Bool → Set (Fin 3) := fun c => bif c then {0} else {0, 1}
+    let B : Set (Bool × Bool) := {(true, true), (false, true), (false, false)}
+    let B' : Set (Bool × Bool) := {(true, true), (true, false), (false, true)}
+    Fut act (famS Set.univ ext) (along {true}) B B' ∧ Fut act (famS Set.univ ext) (along {false}) B B' ∧
+      ¬ Fut act (famS Set.univ ext) (along {true, false}) B B' := by
+  intro ext B B'
+  refine ⟨(fut_sources_iff _ _).2 ?_, (fut_contents_iff _ _).2 ?_, fun h => ?_⟩
+  · funext s; ext m
+    cases s <;> simp only [admits, B, B', ext, Set.mem_setOf_eq, Set.mem_univ, true_and, Bool.forall_bool] <;>
+      simp <;> tauto
+  · intro c _; cases c <;> simp [B, B']
+  · have := (fut_both_iff _ _).1 h false false (by
+      intro h; have := h (Set.mem_univ (2 : Fin 3)); simp [ext] at this)
+    simp [B, B'] at this
+
+/-! ## 3. Strict claim and conditional claim, after the premise's source is withdrawn -/
+section Presupposed
+variable {M : Type} {Γ : Set M} {p L : Set M}
+
+/-- Contents: `none` the premise, `some true` the strict claim, `some false` the conditional. -/
+def pc (p L : Set M) : Option Bool → Set M
+  | none => p
+  | some true => L
+  | some false => {m | m ∈ p → m ∈ L}
+
+/-- Source `true` asserts the premise and `false` the claim. -/
+def strictB : Set (Bool × Option Bool) := {(true, none), (false, some true)}
+def condB : Set (Bool × Option Bool) := {(true, none), (false, some false)}
+
+theorem strict_cond_same (hL : ∀ m ∈ Γ, m ∈ L → m ∈ p) :
+    famS Γ (pc p L) strictB = famS Γ (pc p L) condB := by
+  ext m; simp only [famS, fam, strictB, condB, pc, Set.mem_setOf_eq, Set.mem_insert_iff,
+    Set.mem_singleton_iff, forall_eq_or_imp, forall_eq]; tauto
+
+/-- **Exact form of `withdraw_presupposed`**: the two have one future exactly when no case lacks `p`. -/
+theorem strict_cond_fut_iff (hL : ∀ m ∈ Γ, m ∈ L → m ∈ p) :
+    Fut act (famS Γ (pc p L)) (along {true}) strictB condB ↔ Γ ⊆ p := by
+  rw [fut_sources_iff]
+  constructor
+  · intro h m hm
+    by_contra hp
+    have h1 : m ∈ admits Γ (pc p L) condB false :=
+      ⟨hm, fun c hc => by simp [condB] at hc; subst hc; exact fun h => absurd h hp⟩
+    rw [← h] at h1
+    exact hp (hL m hm (h1.2 (some true) (by simp [strictB])))
+  · intro h; funext s; ext m
+    cases s <;> simp only [admits, strictB, condB, Set.mem_setOf_eq] <;> simp [pc]
+    exact fun hm => ⟨fun h _ => h, fun h' => h' (h hm)⟩
+
+end Presupposed
+
+/-! ## 4. Conditional assertion proper: nothing is claimed until the antecedent is accepted -/
+section Conditional
+variable {M S P : Type}
+
+/-- `claims (s, a, c)`: source `s` asserts `c`, outright (`a = none`) or on condition `a = some p`.
+`acc` is the set of accepted antecedents. -/
+structure Body (M S P : Type) where
+  claims : Set (S × Option P × Set M)
+  acc : Set P
+
+inductive COp (S P : Type)
+  | withdraw (W : Set S)
+  | accept (p : P)
+  | retract (R : Set P)
+
+def step (b : Body M S P) : COp S P → Body M S P
+  | .withdraw W => ⟨{t | t ∈ b.claims ∧ t.1 ∉ W}, b.acc⟩
+  | .accept p => ⟨b.claims, insert p b.acc⟩
+  | .retract R => ⟨b.claims, b.acc \ R⟩
+
+variable (Γ : Set M) (ext : P → Set M)
+
+/-- Accepted antecedents hold, and so do the claims made outright or on accepted antecedents. -/
+def cfam (b : Body M S P) : Set M :=
+  {m | m ∈ Γ ∧ (∀ p ∈ b.acc, m ∈ ext p) ∧
+    ∀ s a c, (s, a, c) ∈ b.claims → (∀ p, a = some p → p ∈ b.acc) → m ∈ c}
+
+/-- Sources that exclude `m` outright. -/
+def out (b : Body M S P) (m : M) : Set S := {s | ∃ c, (s, none, c) ∈ b.claims ∧ m ∉ c}
+
+/-- Conditional claims that would exclude `m`: the antecedent holds at `m`, the source does not already
+exclude `m` outright, and the consequent fails. -/
+def dorm (b : Body M S P) (m : M) : Set (S × P) :=
+  {x | m ∈ ext x.2 ∧ x.1 ∉ out b m ∧ ∃ c, (x.1, some x.2, c) ∈ b.claims ∧ m ∉ c}
+
+variable {Γ ext}
+
+theorem mem_cfam {b : Body M S P} {m : M} : m ∈ cfam Γ ext b ↔
+    m ∈ Γ ∧ (∀ p ∈ b.acc, m ∈ ext p) ∧ (∀ s, s ∉ out b m) ∧ ∀ s, ∀ p ∈ b.acc, (s, p) ∉ dorm ext b m := by
+  constructor
+  · rintro ⟨h1, h2, h3⟩
+    refine ⟨h1, h2, ?_, ?_⟩
+    · rintro s ⟨c, hc, hm⟩; exact hm (h3 s none c hc (by simp))
+    · rintro s p hp ⟨-, -, c, hc, hm⟩; exact hm (h3 s (some p) c hc (by rintro _ ⟨⟩; exact hp))
+  · rintro ⟨h1, h2, h3, h4⟩
+    refine ⟨h1, h2, fun s a c hc ha => by_contra fun hm => ?_⟩
+    cases a with
+    | none => exact h3 s ⟨c, hc, hm⟩
+    | some p => exact h4 s p (ha p rfl) ⟨h2 p (ha p rfl), h3 s, c, hc, hm⟩
+
+theorem out_withdraw (b : Body M S P) (W : Set S) (m : M) : out (step b (.withdraw W)) m = out b m \ W := by
+  ext s; simp only [out, step, Set.mem_setOf_eq, Set.mem_diff]; tauto
+
+theorem dorm_withdraw (b : Body M S P) (W : Set S) (m : M) :
+    dorm ext (step b (.withdraw W)) m = {x | x ∈ dorm ext b m ∧ x.1 ∉ W} := by
+  ext x; simp only [dorm, out_withdraw, step, Set.mem_setOf_eq, Set.mem_diff]; tauto
+
+theorem out_accept (b : Body M S P) (p : P) : out (step b (.accept p)) = out b := rfl
+theorem dorm_accept (b : Body M S P) (p : P) : dorm ext (step b (.accept p)) = dorm ext b := rfl
+theorem out_retract (b : Body M S P) (R : Set P) : out (step b (.retract R)) = out b := rfl
+theorem dorm_retract (b : Body M S P) (R : Set P) : dorm ext (step b (.retract R)) = dorm ext b := rfl
+
+/-- Acceptance of `p` can be seen: `p` excludes a case, or some conditional on `p` would. -/
+def Vis (Γ : Set M) (ext : P → Set M) (b : Body M S P) (p : P) : Prop :=
+  ∃ m ∈ Γ, m ∉ ext p ∨ ∃ s, (s, p) ∈ dorm ext b m
+
+/-- **Canonical record under all three operations** (withdraw sources, accept, retract). -/
+theorem fut_all_iff (b b' : Body M S P) :
+    Fut step (cfam Γ ext) Set.univ b b' ↔
+      (∀ m ∈ Γ, out b m = out b' m ∧ dorm ext b m = dorm ext b' m) ∧
+        ∀ p, Vis Γ ext b p → (p ∈ b.acc ↔ p ∈ b'.acc) := by
+  constructor
+  · intro h
+    have ho : ∀ m ∈ Γ, out b m = out b' m := by
+      intro m hm; ext s
+      have := Set.ext_iff.1 (h [.retract Set.univ, .withdraw {s}ᶜ] (by simp)) m
+      simp only [runOps, List.foldl, mem_cfam, out_withdraw, dorm_withdraw, out_retract, dorm_retract] at this
+      simp [step, hm] at this
+      by_cases h1 : s ∈ out b m <;> by_cases h2 : s ∈ out b' m <;> simp_all
+    refine ⟨fun m hm => ⟨ho m hm, ?_⟩, ?_⟩
+    · ext ⟨s, p⟩
+      by_cases hp : m ∈ ext p
+      swap; · exact ⟨fun h => absurd h.1 hp, fun h => absurd h.1 hp⟩
+      by_cases hs : s ∈ out b m
+      · exact ⟨fun h => absurd hs h.2.1, fun h => absurd (ho m hm ▸ hs) h.2.1⟩
+      have hs' : s ∉ out b' m := ho m hm ▸ hs
+      have := Set.ext_iff.1 (h [.retract Set.univ, .withdraw {s}ᶜ, .accept p] (by simp)) m
+      simp only [runOps, List.foldl, mem_cfam, out_withdraw, dorm_withdraw, out_retract, dorm_retract,
+        out_accept, dorm_accept] at this
+      simp [step, hm, hp] at this
+      have e1 : ∀ t, t ∈ out b m → ¬ t = s := by rintro t ht rfl; exact hs ht
+      have e2 : ∀ t, t ∈ out b' m → ¬ t = s := by rintro t ht rfl; exact hs' ht
+      simp_all
+      exact not_iff_not.1 this
+    · rintro p ⟨m, hm, hp⟩
+      by_cases hmp : m ∈ ext p
+      · obtain ⟨s, hs⟩ := hp.resolve_left (fun h => h hmp)
+        have hs1 := hs.2.1
+        have := Set.ext_iff.1 (h [.retract {p}ᶜ, .withdraw {s}ᶜ] (by simp)) m
+        simp only [runOps, List.foldl, mem_cfam, out_withdraw, dorm_withdraw, out_retract, dorm_retract] at this
+        have hd : (s, p) ∈ dorm ext b' m := by
+          -- already known for this case
+          by_contra hn
+          have h2 := Set.ext_iff.1 (h [.retract Set.univ, .withdraw {s}ᶜ, .accept p] (by simp)) m
+          simp only [runOps, List.foldl, mem_cfam, out_withdraw, dorm_withdraw, out_retract, dorm_retract,
+            out_accept, dorm_accept] at h2
+          simp [step, hm, hmp] at h2
+          have e2 : ∀ t, t ∈ out b' m → ¬ t = s := by rintro t ht rfl; exact hs1 (ho m hm ▸ ht)
+          exact (h2.2 ⟨e2, fun t ht hts => hn (hts ▸ ht)⟩).2 s hs rfl
+        have e1 : ∀ t, t ∈ out b m → ¬ t = s := by rintro t ht rfl; exact hs1 ht
+        have e2 : ∀ t, t ∈ out b' m → ¬ t = s := by rintro t ht rfl; exact hs1 (ho m hm ▸ ht)
+        constructor <;> intro hpa <;> by_contra hn
+        · refine (this.2 ⟨hm, ?_, ?_, ?_⟩).2.2.2 s p ⟨hpa, by simp⟩ ⟨hs, by simp⟩
+          · rintro q ⟨hq, hq'⟩; simp at hq'; subst hq'; exact absurd hq hn
+          · rintro t ⟨ht, ht'⟩; simp at ht'; exact e2 t ht ht'
+          · rintro t q ⟨hq, hq'⟩; simp at hq'; subst hq'; exact absurd hq hn
+        · refine (this.1 ⟨hm, ?_, ?_, ?_⟩).2.2.2 s p ⟨hpa, by simp⟩ ⟨hd, by simp⟩
+          · rintro q ⟨hq, hq'⟩; simp at hq'; subst hq'; exact absurd hq hn
+          · rintro t ⟨ht, ht'⟩; simp at ht'; exact e1 t ht ht'
+          · rintro t q ⟨hq, hq'⟩; simp at hq'; subst hq'; exact absurd hq hn
+      · have := Set.ext_iff.1 (h [.retract {p}ᶜ, .withdraw Set.univ] (by simp)) m
+        simp only [runOps, List.foldl, mem_cfam, out_withdraw, dorm_withdraw, out_retract, dorm_retract] at this
+        simp [step, hm] at this
+        constructor <;> intro hpa <;> by_contra hn
+        · exact hmp (this.2 (fun q hq hqp => absurd (hqp ▸ hq) hn) p hpa rfl)
+        · exact hmp (this.1 (fun q hq hqp => absurd (hqp ▸ hq) hn) p hpa rfl)
+  · refine le_fut (fun b b' : Body M S P => (∀ m ∈ Γ, out b m = out b' m ∧ dorm ext b m = dorm ext b' m) ∧
+      ∀ p, Vis Γ ext b p → (p ∈ b.acc ↔ p ∈ b'.acc)) ?_ ?_
+    · rintro b b' ⟨h1, h2⟩
+      ext m
+      rw [mem_cfam, mem_cfam]
+      refine and_congr_right fun hm => ?_
+      obtain ⟨ho, hd⟩ := h1 m hm
+      rw [ho, hd]
+      constructor
+      · rintro ⟨a1, a2, a3⟩
+        refine ⟨fun p hp => by_contra fun hn => hn (a1 p ((h2 p ⟨m, hm, .inl hn⟩).2 hp)), a2,
+          fun s p hp hs => a3 s p ((h2 p ⟨m, hm, .inr ⟨s, hd ▸ hs⟩⟩).2 hp) hs⟩
+      · rintro ⟨a1, a2, a3⟩
+        refine ⟨fun p hp => by_contra fun hn => hn (a1 p ((h2 p ⟨m, hm, .inl hn⟩).1 hp)), a2,
+          fun s p hp hs => a3 s p ((h2 p ⟨m, hm, .inr ⟨s, hd ▸ hs⟩⟩).1 hp) hs⟩
+    · rintro b b' (W | p | R) - ⟨h1, h2⟩
+      · refine ⟨fun m hm => ?_, fun p ⟨m, hm, hp⟩ => h2 p ⟨m, hm, hp.imp_right fun ⟨s, hs⟩ => ⟨s, ?_⟩⟩⟩
+        · rw [out_withdraw, out_withdraw, dorm_withdraw, dorm_withdraw, (h1 m hm).1, (h1 m hm).2]
+          exact ⟨rfl, rfl⟩
+        · rw [dorm_withdraw] at hs; exact hs.1
+      · refine ⟨h1, fun q hq => ?_⟩
+        simp only [step, Set.mem_insert_iff]; rw [h2 q hq]
+      · refine ⟨h1, fun q hq => ?_⟩
+        simp only [step, Set.mem_diff]; rw [h2 q hq]
+
+/-- Sources whose claims in force exclude `m`. -/
+def blk (ext : P → Set M) (b : Body M S P) (m : M) : Set S :=
+  {s | s ∈ out b m ∨ ∃ p ∈ b.acc, (s, p) ∈ dorm ext b m}
+
+/-- Conditional claims still waiting at `m`. -/
+def wait (ext : P → Set M) (b : Body M S P) (m : M) : Set (S × P) :=
+  {x | x ∈ dorm ext b m ∧ x.1 ∉ blk ext b m}
+
+def noRetract : Set (COp S P) := {o | ∀ R, o ≠ .retract R}
+
+theorem mem_cfam' {b : Body M S P} {m : M} :
+    m ∈ cfam Γ ext b ↔ m ∈ Γ ∧ (∀ p ∈ b.acc, m ∈ ext p) ∧ blk ext b m = ∅ := by
+  rw [mem_cfam, Set.eq_empty_iff_forall_notMem]
+  simp only [blk, Set.mem_setOf_eq, not_or, not_exists, not_and, forall_and]
+
+/-- **Canonical record for withdrawing sources and accepting antecedents.** -/
+theorem fut_noRetract_iff (b b' : Body M S P) :
+    Fut step (cfam Γ ext) noRetract b b' ↔ ∀ m ∈ Γ,
+      ((∀ p ∈ b.acc, m ∈ ext p) ↔ ∀ p ∈ b'.acc, m ∈ ext p) ∧
+        ((∀ p ∈ b.acc, m ∈ ext p) → blk ext b m = blk ext b' m ∧ wait ext b m = wait ext b' m) := by
+  have bw : ∀ (b : Body M S P) W m, blk ext (step b (.withdraw W)) m = blk ext b m \ W := by
+    intro b W m; ext s
+    simp only [blk, out_withdraw, dorm_withdraw, Set.mem_setOf_eq, Set.mem_diff]
+    simp only [step]
+    constructor
+    · rintro (⟨h, hW⟩ | ⟨p, hp, h, hW⟩); exacts [⟨.inl h, hW⟩, ⟨.inr ⟨p, hp, h⟩, hW⟩]
+    · rintro ⟨h | ⟨p, hp, h⟩, hW⟩; exacts [.inl ⟨h, hW⟩, .inr ⟨p, hp, h, hW⟩]
+  have ww : ∀ (b : Body M S P) W m, wait ext (step b (.withdraw W)) m = {x | x ∈ wait ext b m ∧ x.1 ∉ W} := by
+    intro b W m; ext x
+    simp only [wait, bw, dorm_withdraw, Set.mem_setOf_eq, Set.mem_diff]; tauto
+  have ba : ∀ (b : Body M S P) p m, blk ext (step b (.accept p)) m = blk ext b m ∪ {s | (s, p) ∈ wait ext b m} := by
+    intro b p m; ext s
+    simp only [wait, Set.mem_union, Set.mem_setOf_eq]
+    by_cases hs : s ∈ blk ext b m
+    · simp only [hs, true_or, iff_true]
+      exact hs.imp id fun ⟨q, hq, h⟩ => ⟨q, .inr hq, h⟩
+    · simp only [hs, false_or, not_false_eq_true, and_true]
+      constructor
+      · rintro (h | ⟨q, rfl | hq, h⟩); exacts [absurd (.inl h) hs, h, absurd (.inr ⟨q, hq, h⟩) hs]
+      · exact fun h => .inr ⟨p, .inl rfl, h⟩
+  have wa : ∀ (b : Body M S P) p m,
+      wait ext (step b (.accept p)) m = {x | x ∈ wait ext b m ∧ (x.1, p) ∉ wait ext b m} := by
+    intro b p m; ext x
+    have : x ∈ wait ext (step b (.accept p)) m ↔
+      x ∈ dorm ext b m ∧ x.1 ∉ blk ext (step b (.accept p)) m := Iff.rfl
+    rw [this, ba]
+    simp only [Set.mem_union, Set.mem_setOf_eq, not_or]
+    simp only [wait, Set.mem_setOf_eq]; tauto
+  constructor
+  · intro h m hm
+    have h0 : (∀ p ∈ b.acc, m ∈ ext p) ↔ ∀ p ∈ b'.acc, m ∈ ext p := by
+      have := Set.ext_iff.1 (h [.withdraw Set.univ] (by simp [noRetract])) m
+      simp only [runOps, List.foldl, mem_cfam', bw] at this
+      simpa [step, hm] using this
+    refine ⟨h0, fun hb => ?_⟩
+    have hb' := h0.1 hb
+    have h1 : blk ext b m = blk ext b' m := by
+      ext s
+      have := Set.ext_iff.1 (h [.withdraw {s}ᶜ] (by simp [noRetract])) m
+      simp only [runOps, List.foldl, mem_cfam', bw] at this
+      simp only [step, hm, true_and, Set.eq_empty_iff_forall_notMem, Set.mem_diff, Set.mem_compl_iff,
+        Set.mem_singleton_iff, not_and, not_not] at this
+      have t1 : (∀ x ∈ blk ext b m, ¬ x = s) ↔ ∀ x ∈ blk ext b' m, ¬ x = s :=
+        ⟨fun k => (this.1 ⟨hb, k⟩).2, fun k => (this.2 ⟨hb', k⟩).2⟩
+      constructor <;> intro hs <;> by_contra hn
+      · exact t1.2 (fun x hx e => hn (e ▸ hx)) s hs rfl
+      · exact t1.1 (fun x hx e => hn (e ▸ hx)) s hs rfl
+    refine ⟨h1, ?_⟩
+    ext ⟨s, p⟩
+    by_cases hp : m ∈ ext p
+    swap; · exact ⟨fun h => absurd h.1.1 hp, fun h => absurd h.1.1 hp⟩
+    by_cases hs : s ∈ blk ext b m
+    · exact ⟨fun h => absurd hs h.2, fun h => absurd (h1 ▸ hs) h.2⟩
+    have hs' : s ∉ blk ext b' m := h1 ▸ hs
+    have := Set.ext_iff.1 (h [.withdraw {s}ᶜ, .accept p] (by simp [noRetract])) m
+    simp only [runOps, List.foldl, mem_cfam', ba, bw, ww] at this
+    simp only [step, hm, true_and, Set.mem_insert_iff, forall_eq_or_imp, hp,
+      Set.eq_empty_iff_forall_notMem, Set.mem_union, Set.mem_diff, Set.mem_compl_iff,
+      Set.mem_singleton_iff, Set.mem_setOf_eq, not_or, not_and, not_not] at this
+    constructor <;> intro hw <;> by_contra hn
+    · exact ((this.2 ⟨hb', fun x => ⟨fun hx e => hs' (e ▸ hx), fun hx e => hn (e ▸ hx)⟩⟩).2 s).2 hw rfl
+    · exact ((this.1 ⟨hb, fun x => ⟨fun hx e => hs (e ▸ hx), fun hx e => hn (e ▸ hx)⟩⟩).2 s).2 hw rfl
+  · refine le_fut (fun b b' : Body M S P => ∀ m ∈ Γ,
+      ((∀ p ∈ b.acc, m ∈ ext p) ↔ ∀ p ∈ b'.acc, m ∈ ext p) ∧
+        ((∀ p ∈ b.acc, m ∈ ext p) → blk ext b m = blk ext b' m ∧ wait ext b m = wait ext b' m)) ?_ ?_
+    · intro b b' h; ext m; rw [mem_cfam', mem_cfam']
+      refine and_congr_right fun hm => ?_
+      obtain ⟨h0, h1⟩ := h m hm
+      constructor
+      · rintro ⟨a, e⟩; exact ⟨h0.1 a, (h1 a).1 ▸ e⟩
+      · rintro ⟨a, e⟩; exact ⟨h0.2 a, (h1 (h0.2 a)).1 ▸ e⟩
+    · rintro b b' (W | p | R) ho h m hm
+      · obtain ⟨h0, h1⟩ := h m hm
+        exact ⟨h0, fun a => by rw [bw, bw, ww, ww, (h1 a).1, (h1 a).2]; exact ⟨rfl, rfl⟩⟩
+      · obtain ⟨h0, h1⟩ := h m hm
+        have e : ∀ b : Body M S P, (∀ q ∈ (step b (.accept p)).acc, m ∈ ext q) ↔
+          m ∈ ext p ∧ ∀ q ∈ b.acc, m ∈ ext q := fun b => by simp [step]
+        rw [e, e]
+        exact ⟨and_congr_right fun _ => h0, fun a => by
+          rw [ba, ba, wa, wa, (h1 a.2).1, (h1 a.2).2]; exact ⟨rfl, rfl⟩⟩
+      · exact absurd rfl (ho R)
+
+/-- **Conditional assertion is eliminable** (without loss for any later withdrawal, acceptance or
+retraction) exactly when no conditional claim could ever exclude a case. -/
+theorem eliminable_iff (b : Body M S P) :
+    (∃ b' : Body M S P, (∀ s p c, (s, some p, c) ∉ b'.claims) ∧ Fut step (cfam Γ ext) Set.univ b b') ↔
+      ∀ m ∈ Γ, dorm ext b m = ∅ := by
+  constructor
+  · rintro ⟨b', hn, h⟩ m hm
+    rw [(((fut_all_iff b b').1 h).1 m hm).2]
+    ext ⟨s, p⟩; simp only [Set.mem_empty_iff_false, iff_false]
+    rintro ⟨-, -, c, hc, -⟩; exact hn s p c hc
+  · intro h
+    refine ⟨⟨{t | t ∈ b.claims ∧ t.2.1 = none}, b.acc⟩, fun s p c hc => by simp at hc, ?_⟩
+    have ho : ∀ m, out b m = out (⟨{t | t ∈ b.claims ∧ t.2.1 = none}, b.acc⟩ : Body M S P) m := by
+      intro m; ext s; simp [out]
+    refine (fut_all_iff _ _).2 ⟨fun m hm => ⟨ho m, ?_⟩, fun p _ => Iff.rfl⟩
+    rw [h m hm]; ext ⟨s, p⟩; simp [dorm]
+
+/-- **Accepting an antecedent restricts by it exactly when no waiting claim is released.** -/
+theorem accept_eq_restrict_iff (b : Body M S P) (p : P) :
+    cfam Γ ext (step b (.accept p)) = Cascade.Family.restrict (cfam Γ ext b) (· ∈ ext p) ↔
+      ∀ m ∈ cfam Γ ext b, ∀ s, (s, p) ∉ dorm ext b m := by
+  constructor
+  · intro h m hm s hs
+    have : m ∈ cfam Γ ext (step b (.accept p)) := h ▸ ⟨hm, hs.1⟩
+    exact (mem_cfam.1 this).2.2.2 s p (.inl rfl) hs
+  · intro h; ext m
+    simp only [Cascade.Family.restrict, Set.mem_setOf_eq]
+    rw [mem_cfam, mem_cfam, out_accept, dorm_accept]
+    constructor
+    · rintro ⟨h1, h2, h3, h4⟩
+      exact ⟨⟨h1, fun q hq => h2 q (.inr hq), h3, fun s q hq => h4 s q (.inr hq)⟩, h2 p (.inl rfl)⟩
+    · rintro ⟨⟨h1, h2, h3, h4⟩, hp⟩
+      refine ⟨h1, ?_, h3, ?_⟩
+      · rintro q (rfl | hq); exacts [hp, h2 q hq]
+      · rintro s q (rfl | hq); exacts [h m (mem_cfam.2 ⟨h1, h2, h3, h4⟩) s, h4 s q hq]
+
+/-- The consequent matters only where the antecedent holds. -/
+theorem consequent_inside (s : S) (p : P) (c c' : Set M) (A : Set P)
+    (h : ∀ m ∈ Γ, m ∈ ext p → (m ∈ c ↔ m ∈ c')) :
+    Fut step (cfam Γ ext) Set.univ (⟨{(s, some p, c)}, A⟩ : Body M S P) ⟨{(s, some p, c')}, A⟩ := by
+  refine (fut_all_iff _ _).2 ⟨fun m hm => ⟨by simp [out], ?_⟩, fun _ _ => Iff.rfl⟩
+  ext ⟨t, q⟩; simp only [dorm, out, Set.mem_setOf_eq, Set.mem_singleton_iff, Prod.mk.injEq]
+  constructor <;> rintro ⟨h1, h2, d, ⟨rfl, hq, rfl⟩, hd⟩ <;> cases hq <;>
+    refine ⟨h1, by simp, _, ⟨rfl, rfl, rfl⟩, ?_⟩
+  · exact fun k => hd ((h m hm h1).2 k)
+  · exact fun k => hd ((h m hm h1).1 k)
+
+/-- **Who made the conditional**: two bodies with one family, alike under every withdrawal of sources
+and alike under every acceptance, unlike when an antecedent is accepted and a source withdrawn. -/
+theorem who_made_the_conditional {s t : S} (hst : s ≠ t) (p : P) (c : Set M) {m : M} (hm : m ∈ Γ)
+    (hp : m ∈ ext p) (hc : m ∉ c) :
+    let b : Body M S P := ⟨{(s, some p, c)}, ∅⟩
+    let b' : Body M S P := ⟨{(t, some p, c)}, ∅⟩
+    Fut step (cfam Γ ext) {o | ∃ W, o = .withdraw W} b b' ∧
+      Fut step (cfam Γ ext) {o | ∃ q, o = .accept q} b b' ∧
+      ¬ Fut step (cfam Γ ext) ({o | ∃ W, o = .withdraw W} ∪ {o | ∃ q, o = .accept q}) b b' := by
+  intro b b'
+  refine ⟨?_, ?_, fun h => ?_⟩
+  · refine le_fut (fun x y : Body M S P => x.acc = ∅ ∧ y.acc = ∅ ∧ (∀ m, out x m = ∅) ∧ ∀ m, out y m = ∅)
+      ?_ ?_ ⟨rfl, rfl, fun m => by simp [out, b], fun m => by simp [out, b']⟩
+    · rintro x y ⟨h1, h2, h3, h4⟩; ext m; rw [mem_cfam, mem_cfam]; simp [h1, h2, h3, h4]
+    · rintro x y _ ⟨W, rfl⟩ ⟨h1, h2, h3, h4⟩
+      exact ⟨h1, h2, fun m => by simp [out_withdraw, h3], fun m => by simp [out_withdraw, h4]⟩
+  · refine le_fut (fun x y : Body M S P => x.acc = y.acc ∧ x.claims = b.claims ∧ y.claims = b'.claims)
+      ?_ ?_ ⟨rfl, rfl, rfl⟩
+    · rintro x y ⟨h1, h2, h3⟩; ext m
+      simp only [cfam, h1, h2, h3, b, b', Set.mem_setOf_eq, Set.mem_singleton_iff, Prod.mk.injEq]
+      refine and_congr_right fun _ => and_congr_right fun _ => ⟨fun H u a d hu ha => ?_, fun H u a d hu ha => ?_⟩
+      · exact H s a d ⟨rfl, hu.2⟩ ha
+      · exact H t a d ⟨rfl, hu.2⟩ ha
+    · rintro x y _ ⟨q, rfl⟩ ⟨h1, h2, h3⟩; exact ⟨by simp [step, h1], h2, h3⟩
+  · have := Set.ext_iff.1 (h [.withdraw {s}, .accept p] (by simp)) m
+    simp only [cfam, runOps, List.foldl, step, b, b', Set.mem_setOf_eq] at this
+    refine hc ((this.1 ⟨hm, by simp [hp], ?_⟩).2.2 t (some p) c ⟨rfl, by simpa using hst.symm⟩ (by simp))
+    rintro u a d ⟨hu, hu'⟩ -
+    simp only [Set.mem_singleton_iff, Prod.mk.injEq] at hu hu'
+    exact absurd hu.1 hu'
+
+/-- **Conditional assertion is not assertion of the material conditional**: they agree at present only if
+the conditional already holds throughout `Γ`, and always agree once `p` is accepted. -/
+theorem material_vs_conditional (s : S) (p : P) (c : Set M) :
+    let b : Body M S P := ⟨{(s, some p, c)}, ∅⟩
+    let b' : Body M S P := ⟨{(s, none, {m | m ∈ ext p → m ∈ c})}, ∅⟩
+    (cfam Γ ext b = cfam Γ ext b' ↔ ∀ m ∈ Γ, m ∈ ext p → m ∈ c) ∧
+      cfam Γ ext (step b (.accept p)) = cfam Γ ext (step b' (.accept p)) := by
+  intro b b'
+  have e : cfam Γ ext b = Γ := by
+    ext m; simp [cfam, b]
+  have e' : cfam Γ ext b' = {m | m ∈ Γ ∧ (m ∈ ext p → m ∈ c)} := by
+    ext m; simp [cfam, b']
+  refine ⟨?_, ?_⟩
+  · rw [e, e']; exact ⟨fun h m hm => (h ▸ hm : m ∈ {m | m ∈ Γ ∧ (m ∈ ext p → m ∈ c)}).2,
+      fun h => Set.ext fun m => ⟨fun hm => ⟨hm, h m hm⟩, And.left⟩⟩
+  · ext m; simp [cfam, step, b, b']; tauto
+
+end Conditional
+
+/-! ## 5. Revision of meaning needs the whole incidence relation -/
+section Meaning
+variable {M S C : Type} {Γ : Set M}
+
+/-- A body of (source, content) pairs with the meaning under which contents are read. -/
+abbrev Read (M S C : Type) := Set (S × C) × (C → Set M)
+
+inductive ROp (M S C : Type)
+  | withdraw (W : Set S)
+  | reread (f : C → Option (Set M))
+
+def rstep (b : Read M S C) : ROp M S C → Read M S C
+  | .withdraw W => ({t | t ∈ b.1 ∧ t.1 ∉ W}, b.2)
+  | .reread f => (b.1, fun c => (f c).getD (b.2 c))
+
+theorem fut_reread_iff (hΓ : Γ.Nonempty) (b b' : Read M S C) :
+    Fut rstep (fun b => famS Γ b.2 b.1) Set.univ b b' ↔
+      b.1 = b'.1 ∧ ∀ s c, (s, c) ∈ b.1 → Γ ∩ b.2 c = Γ ∩ b'.2 c := by
+  classical
+  constructor
+  · intro h
+    have h1 : b.1 = b'.1 := by
+      obtain ⟨m, hm⟩ := hΓ
+      ext ⟨s, c⟩
+      have := Set.ext_iff.1 (h [.withdraw {s}ᶜ, .reread fun d => some (if d = c then ∅ else Set.univ)] (by simp)) m
+      simp only [runOps, List.foldl, rstep, famS, fam, Set.mem_setOf_eq, hm, true_and, Option.getD_some,
+        Prod.forall] at this
+      have k : ∀ B : Set (S × C), (∀ t d, (t, d) ∈ B ∧ t ∉ ({s}ᶜ : Set S) →
+          m ∈ (if d = c then ∅ else Set.univ : Set M)) ↔ (s, c) ∉ B := by
+        intro B
+        constructor
+        · intro H hs; have := H s c ⟨hs, by simp⟩; simp at this
+        · rintro H t d ⟨ht, hts⟩
+          have : t = s := by simpa using hts
+          subst this
+          by_cases hd : d = c
+          · subst hd; exact absurd ht H
+          · simp [hd]
+      exact not_iff_not.1 ((k _).symm.trans (this.trans (k _)))
+    refine ⟨h1, fun s c hc => ?_⟩
+    ext m
+    simp only [Set.mem_inter_iff]
+    refine and_congr_right fun hm => ?_
+    have := Set.ext_iff.1 (h [.reread fun d => if d = c then none else some Set.univ] (by simp)) m
+    simp only [runOps, List.foldl, rstep, famS, fam, Set.mem_setOf_eq, hm, true_and, Prod.forall, ← h1] at this
+    have k : ∀ e : C → Set M, (∀ t d, (t, d) ∈ b.1 →
+        m ∈ (if d = c then none else some Set.univ : Option (Set M)).getD (e d)) ↔ m ∈ e c := by
+      intro e
+      constructor
+      · intro H; simpa using H s c hc
+      · intro H t d _
+        by_cases hd : d = c
+        · subst hd; simpa using H
+        · simp [hd]
+    exact (k _).symm.trans (this.trans (k _))
+  · refine le_fut (fun b b' : Read M S C => b.1 = b'.1 ∧ ∀ s c, (s, c) ∈ b.1 → Γ ∩ b.2 c = Γ ∩ b'.2 c) ?_ ?_
+    · rintro b b' ⟨h1, h2⟩
+      ext m
+      simp only [famS, fam, Set.mem_setOf_eq, Prod.forall, ← h1]
+      refine and_congr_right fun hm => forall_congr' fun s => forall_congr' fun c => imp_congr_right fun hc => ?_
+      simpa [hm] using Set.ext_iff.1 (h2 s c hc) m
+    · rintro b b' (W | f) - ⟨h1, h2⟩
+      · exact ⟨by simp [rstep, h1], fun s c hc => h2 s c hc.1⟩
+      · refine ⟨h1, fun s c hc => ?_⟩
+        simp only [rstep]; cases f c <;> simp [h2 s c hc]
+
+end Meaning
+end I4
+~~~~~~~~
+
+### `C/I4/scratch/body2.txt` · L1327–2131
+
+~~~~~~~~lean
+
+set_option autoImplicit false
+
+namespace I4
+open Cascade.Withdrawal.Ledgers.EntryLedger (runOps Fut le_fut)
+
+/-! ## 1. Assertions carrying labels; withdrawal along labels -/
+section Labels
+variable {M T I : Type} {L : I → Type} (Γ : Set M) (ext : T → Set M) (lab : ∀ i, T → L i)
+
+/-- Admitted family of a body `B` of assertions. -/
+def fam (B : Set T) : Set M := {m | m ∈ Γ ∧ ∀ t ∈ B, m ∈ ext t}
+
+/-- Withdraw every assertion whose `i`-label lies in `W`. -/
+def wd (B : Set T) (o : Σ i, Set (L i)) : Set T := {t | t ∈ B ∧ lab o.1 t ∉ o.2}
+
+/-- The record for withdrawal along the labels in `J`: for each case, the joint `J`-labels of the
+assertions that exclude it (as a cylinder, so that `J = ∅` needs no separate treatment). -/
+def labRec (J : Finset I) (B : Set T) (m : Γ) : Set (∀ i, L i) :=
+  {l | ∃ t ∈ B, (m : M) ∉ ext t ∧ ∀ i ∈ J, lab i t = l i}
+
+/-- Withdrawals along the labels in `J`. -/
+def along (J : Finset I) : Set (Σ i, Set (L i)) := {o | o.1 ∈ J}
+
+variable {Γ ext lab}
+
+theorem mem_fam_iff_rec {J : Finset I} {B : Set T} (m : Γ) :
+    (m : M) ∈ fam Γ ext B ↔ labRec Γ ext lab J B m = ∅ := by
+  constructor
+  · rintro h; ext l
+    simp only [labRec, Set.mem_ofPred_eq, Set.mem_empty_iff_false, iff_false]
+    rintro ⟨t, ht, hm, -⟩; exact hm (h.2 t ht)
+  · intro h
+    refine ⟨m.2, fun t ht => by_contra fun hm => ?_⟩
+    have : (fun i => lab i t) ∈ labRec Γ ext lab J B m := ⟨t, ht, hm, fun _ _ => rfl⟩
+    rw [h] at this; exact this
+
+theorem rec_wd {J : Finset I} {B : Set T} {o : Σ i, Set (L i)} (ho : o ∈ along J) (m : Γ) :
+    labRec Γ ext lab J (wd lab B o) m = labRec Γ ext lab J B m ∩ {l | l o.1 ∉ o.2} := by
+  ext l
+  constructor
+  · rintro ⟨t, ⟨ht, hw⟩, hm, hl⟩; exact ⟨⟨t, ht, hm, hl⟩, by simpa [← hl _ ho] using hw⟩
+  · rintro ⟨⟨t, ht, hm, hl⟩, hw⟩; exact ⟨t, ⟨ht, by simpa [hl _ ho] using hw⟩, hm, hl⟩
+
+theorem mem_run_wd (w : List (Σ i, Set (L i))) (B : Set T) (t : T) :
+    t ∈ runOps (wd lab) B w ↔ t ∈ B ∧ ∀ o ∈ w, lab o.1 t ∉ o.2 := by
+  induction w generalizing B with
+  | nil => simp [runOps]
+  | cons o w ih =>
+    change t ∈ runOps (wd lab) (wd lab B o) w ↔ _
+    rw [ih]; simp only [wd, Set.mem_ofPred_eq, List.mem_cons, forall_eq_or_imp, and_assoc]
+
+/-- **The canonical record for withdrawal along any finite set of labels.** -/
+theorem fut_along_iff (J : Finset I) (B B' : Set T) :
+    Fut (wd lab) (fam Γ ext) (along J) B B' ↔ labRec Γ ext lab J B = labRec Γ ext lab J B' := by
+  constructor
+  · intro h
+    have key : ∀ (C : Set T) (m : Γ) (l : ∀ i, L i),
+        (m : M) ∈ fam Γ ext (runOps (wd lab) C (J.toList.map fun i => ⟨i, {l i}ᶜ⟩)) ↔
+          l ∉ labRec Γ ext lab J C m := by
+      intro C m l
+      simp only [fam, Set.mem_ofPred_eq, mem_run_wd, List.mem_map, Finset.mem_toList, labRec]
+      constructor
+      · rintro ⟨-, H⟩ ⟨t, ht, hm, hl⟩
+        exact hm (H t ⟨ht, by rintro _ ⟨i, hi, rfl⟩; simp [hl i hi]⟩)
+      · intro H
+        refine ⟨m.2, fun t ⟨ht, hw⟩ => by_contra fun hm => H ⟨t, ht, hm, fun i hi => ?_⟩⟩
+        simpa using hw _ ⟨i, hi, rfl⟩
+    funext m; ext l
+    have := h (J.toList.map fun i => ⟨i, {l i}ᶜ⟩) (by
+      intro o ho; simp only [List.mem_map, Finset.mem_toList] at ho
+      obtain ⟨i, hi, rfl⟩ := ho; exact hi)
+    exact not_iff_not.1 ((key B m l).symm.trans ((Set.ext_iff.1 this m).trans (key B' m l)))
+  · refine le_fut (fun B B' => labRec Γ ext lab J B = labRec Γ ext lab J B') (fun C C' h => ?_)
+      (fun C C' o ho h => ?_)
+    · ext m
+      by_cases hm : m ∈ Γ
+      · rw [mem_fam_iff_rec (lab := lab) (J := J) ⟨m, hm⟩, h, ← mem_fam_iff_rec]
+      · exact ⟨fun h => absurd h.1 hm, fun h => absurd h.1 hm⟩
+    · funext m; rw [rec_wd ho, rec_wd ho, h]
+
+/-- No operations: the record is the family itself. -/
+theorem labRec_empty_iff (B B' : Set T) :
+    labRec Γ ext lab ∅ B = labRec Γ ext lab ∅ B' ↔ fam Γ ext B = fam Γ ext B' := by
+  rw [← fut_along_iff]
+  constructor
+  · intro h; exact h [] (by simp)
+  · intro h w hw
+    have : w = [] := List.eq_nil_iff_forall_not_mem.2 fun o ho => by simpa [along] using hw o ho
+    subst this; exact h
+
+end Labels
+
+/-! ## 2. Sourced contents -/
+section Sourced
+variable {M S C : Type} (Γ : Set M) (ext : C → Set M)
+
+/-- `B` is a set of pairs (source, content).  Label `true` is the source, `false` the content. -/
+abbrev Lb (S C : Type) : Bool → Type := fun b => bif b then S else C
+def lb : ∀ b, S × C → Lb S C b
+  | true, t => t.1
+  | false, t => t.2
+
+abbrev act : Set (S × C) → (Σ b, Set (Lb S C b)) → Set (S × C) := wd lb
+abbrev famS (B : Set (S × C)) : Set M := fam Γ (fun t : S × C => ext t.2) B
+
+/-- What source `s` alone admits. -/
+def admits (B : Set (S × C)) (s : S) : Set M := {m | m ∈ Γ ∧ ∀ c, (s, c) ∈ B → m ∈ ext c}
+
+variable {Γ ext}
+
+/-- **Withdrawal of sources**: the record is what each source alone admits. -/
+theorem fut_sources_iff (B B' : Set (S × C)) :
+    Fut act (famS Γ ext) (along {true}) B B' ↔ admits Γ ext B = admits Γ ext B' := by
+  classical
+  rw [fut_along_iff]
+  have key : ∀ (B : Set (S × C)) (m : Γ) (l : ∀ b, Lb S C b),
+      l ∈ labRec Γ (fun t : S × C => ext t.2) lb {true} B m ↔ (m : M) ∉ admits Γ ext B (l true) := by
+    intro B m l
+    simp only [labRec, admits, Set.mem_ofPred_eq, Finset.mem_singleton, forall_eq, m.2, true_and, not_forall]
+    constructor
+    · rintro ⟨⟨s, c⟩, ht, hm, rfl⟩; exact ⟨c, ht, hm⟩
+    · rintro ⟨c, hc, hm⟩; exact ⟨(l true, c), hc, hm, rfl⟩
+  constructor
+  · intro h; funext s; ext m
+    by_cases hm : m ∈ Γ
+    · by_cases hC : Nonempty C
+      · obtain ⟨c⟩ := hC
+        let l : ∀ b, Lb S C b := fun b => match b with | true => s | false => c
+        exact not_iff_not.1 (((key B ⟨m, hm⟩ l).symm.trans (by rw [h])).trans (key B' ⟨m, hm⟩ l))
+      · exact ⟨fun _ => ⟨hm, fun c => (hC ⟨c⟩).elim⟩, fun _ => ⟨hm, fun c => (hC ⟨c⟩).elim⟩⟩
+    · exact ⟨fun h => absurd h.1 hm, fun h => absurd h.1 hm⟩
+  · intro h; funext m; ext l; rw [key, key, h]
+
+/-- **Withdrawal of contents**: the record is which contents, not already true on `Γ`, are asserted. -/
+theorem fut_contents_iff [Nonempty S] (B B' : Set (S × C)) :
+    Fut act (famS Γ ext) (along {false}) B B' ↔
+      ∀ c, ¬ Γ ⊆ ext c → ((∃ s, (s, c) ∈ B) ↔ ∃ s, (s, c) ∈ B') := by
+  rw [fut_along_iff]
+  have key : ∀ (B : Set (S × C)) (m : Γ) (l : ∀ b, Lb S C b),
+      l ∈ labRec Γ (fun t : S × C => ext t.2) lb {false} B m ↔
+        (m : M) ∉ ext (l false) ∧ ∃ s, (s, l false) ∈ B := by
+    intro B m l
+    simp only [labRec, Set.mem_ofPred_eq, Finset.mem_singleton, forall_eq]
+    constructor
+    · rintro ⟨⟨s, c⟩, ht, hm, hl⟩
+      have hl : c = l false := hl
+      subst hl; exact ⟨hm, s, ht⟩
+    · rintro ⟨hm, s, hs⟩; exact ⟨(s, l false), hs, hm, rfl⟩
+  constructor
+  · intro h c hc
+    obtain ⟨m, hm, hmc⟩ := Set.not_subset.1 hc
+    obtain ⟨s⟩ := ‹Nonempty S›
+    let l : ∀ b, Lb S C b := fun b => match b with | true => s | false => c
+    have e := Set.ext_iff.1 (congrFun h ⟨m, hm⟩) l
+    rw [key, key] at e
+    exact ⟨fun h => (e.1 ⟨hmc, h⟩).2, fun h => (e.2 ⟨hmc, h⟩).2⟩
+  · intro h; funext m; ext l; rw [key, key]
+    exact and_congr_right fun hm => h _ fun hs => hm (hs m.2)
+
+/-- **Withdrawal of sources and of contents**: the record is the incidence relation itself, on the
+contents not already true on `Γ`. -/
+theorem fut_both_iff (B B' : Set (S × C)) :
+    Fut act (famS Γ ext) (along {true, false}) B B' ↔
+      ∀ s c, ¬ Γ ⊆ ext c → ((s, c) ∈ B ↔ (s, c) ∈ B') := by
+  rw [fut_along_iff]
+  have key : ∀ (B : Set (S × C)) (m : Γ) (l : ∀ b, Lb S C b),
+      l ∈ labRec Γ (fun t : S × C => ext t.2) lb {true, false} B m ↔
+        (m : M) ∉ ext (l false) ∧ (l true, l false) ∈ B := by
+    intro B m l
+    simp only [labRec, Set.mem_ofPred_eq, Finset.mem_insert, Finset.mem_singleton, forall_eq_or_imp, forall_eq]
+    constructor
+    · rintro ⟨⟨s, c⟩, ht, hm, hl, hl'⟩
+      have hl : s = l true := hl
+      have hl' : c = l false := hl'
+      subst hl; subst hl'; exact ⟨hm, ht⟩
+    · rintro ⟨hm, hs⟩; exact ⟨(l true, l false), hs, hm, rfl, rfl⟩
+  constructor
+  · intro h s c hc
+    obtain ⟨m, hm, hmc⟩ := Set.not_subset.1 hc
+    let l : ∀ b, Lb S C b := fun b => match b with | true => s | false => c
+    have e := Set.ext_iff.1 (congrFun h ⟨m, hm⟩) l
+    rw [key, key] at e
+    exact ⟨fun h => (e.1 ⟨hmc, h⟩).2, fun h => (e.2 ⟨hmc, h⟩).2⟩
+  · intro h; funext m; ext l; rw [key, key]
+    exact and_congr_right fun hm => h _ _ fun hs => hm (hs m.2)
+
+/-- **When the present family suffices for withdrawal of sources**, over all bodies. -/
+theorem family_suffices_sources_iff :
+    (∀ B B' : Set (S × C), famS Γ ext B = famS Γ ext B' → Fut act (famS Γ ext) (along {true}) B B') ↔
+      Subsingleton S ∨ ∀ c, Γ ⊆ ext c := by
+  simp only [fut_sources_iff]
+  constructor
+  · intro h
+    refine or_iff_not_imp_left.2 fun hS c m hm => by_contra fun hc => ?_
+    rw [not_subsingleton_iff_nontrivial] at hS
+    obtain ⟨s, t, hst⟩ := hS
+    have := congrFun (h {(s, c)} {(t, c)} (by simp [famS, fam])) s
+    have h1 : m ∈ admits Γ ext {(t, c)} s := ⟨hm, fun c' h' => by simp [hst] at h'⟩
+    rw [← this] at h1
+    exact hc (h1.2 c rfl)
+  · rintro (hS | hc) B B' h
+    · funext s; ext m
+      have := Set.ext_iff.1 h m
+      simp only [famS, fam, Set.mem_ofPred_eq, Prod.forall] at this
+      constructor <;> rintro ⟨hm, H⟩ <;> refine ⟨hm, fun c hc => ?_⟩
+      · exact (this.1 ⟨hm, fun s' c' h' => H c' (Subsingleton.elim s' s ▸ h')⟩).2 s c hc
+      · exact (this.2 ⟨hm, fun s' c' h' => H c' (Subsingleton.elim s' s ▸ h')⟩).2 s c hc
+    · funext s; ext m
+      exact ⟨fun h => ⟨h.1, fun c _ => hc c h.1⟩, fun h => ⟨h.1, fun c _ => hc c h.1⟩⟩
+
+/-- `withdraw_via_support`, as the record's own reading. -/
+theorem fam_withdraw (B : Set (S × C)) (W : Set S) :
+    famS Γ ext (act B ⟨true, W⟩) = {m | m ∈ Γ ∧ ∀ s ∉ W, m ∈ admits Γ ext B s} := by
+  ext m
+  constructor
+  · rintro ⟨hm, h⟩; exact ⟨hm, fun s hs => ⟨hm, fun c hc => h (s, c) ⟨hc, hs⟩⟩⟩
+  · rintro ⟨hm, h⟩; exact ⟨hm, fun ⟨s, c⟩ ⟨hc, hs⟩ => (h s hs).2 c hc⟩
+
+/-- Sources one of whose contents excludes `m`. -/
+def against (ext : C → Set M) (B : Set (S × C)) (m : M) : Set S := {s | ∃ c, (s, c) ∈ B ∧ m ∉ ext c}
+
+theorem mem_fam_wd {B : Set (S × C)} {w : List (Σ b, Set (Lb S C b))} {l : List S}
+    (hw : w = l.map fun s => ⟨true, {s}⟩) {m : M} (hm : m ∈ Γ) :
+    m ∈ famS Γ ext (runOps act B w) ↔ ∀ s ∈ against ext B m, s ∈ l := by
+  subst hw
+  simp only [famS, fam, Set.mem_ofPred_eq, mem_run_wd, List.mem_map, hm, true_and, against]
+  constructor
+  · rintro H s ⟨c, hc, hmc⟩
+    by_contra hs
+    refine hmc (H (s, c) ⟨hc, ?_⟩)
+    rintro _ ⟨t, ht, rfl⟩ h
+    have h : s = t := h
+    exact hs (h ▸ ht)
+  · rintro H ⟨s, c⟩ ⟨hc, h⟩
+    by_contra hmc
+    exact h _ ⟨s, H s ⟨c, hc, hmc⟩, rfl⟩ rfl
+
+/-- **One source at a time**: two infinite sets of opposing sources cannot be told apart. -/
+theorem fut_single_sources_iff (B B' : Set (S × C)) :
+    Fut act (famS Γ ext) {o | ∃ s, o = ⟨true, {s}⟩} B B' ↔ ∀ m ∈ Γ,
+      against ext B m = against ext B' m ∨ (against ext B m).Infinite ∧ (against ext B' m).Infinite := by
+  have side : ∀ B B' : Set (S × C), Fut act (famS Γ ext) {o | ∃ s, o = ⟨true, {s}⟩} B B' → ∀ m ∈ Γ,
+      (against ext B m).Finite → against ext B' m ⊆ against ext B m := by
+    intro B B' h m hm hf s hs
+    have := Set.ext_iff.1 (h (hf.toFinset.toList.map fun s => ⟨true, {s}⟩) (by
+      intro o ho; obtain ⟨s, -, rfl⟩ := List.mem_map.1 ho; exact ⟨s, rfl⟩)) m
+    have := (mem_fam_wd rfl hm).symm.trans (this.trans (mem_fam_wd rfl hm))
+    simpa using this.1 (by simp) s hs
+  constructor
+  · intro h m hm
+    have h' : Fut act (famS Γ ext) {o | ∃ s, o = ⟨true, {s}⟩} B' B := fun w hw => (h w hw).symm
+    by_cases h1 : (against ext B m).Finite
+    · have h2 := side B B' h m hm h1
+      exact .inl ((side B' B h' m hm (h1.subset h2)).antisymm h2)
+    · by_cases h2 : (against ext B' m).Finite
+      · exact absurd (h2.subset (side B' B h' m hm h2)) h1
+      · exact .inr ⟨h1, h2⟩
+  · intro h w hw
+    obtain ⟨l, rfl⟩ : ∃ l : List S, w = l.map fun s => (⟨true, {s}⟩ : Σ b, Set (Lb S C b)) := by
+      induction w with
+      | nil => exact ⟨[], rfl⟩
+      | cons o w ih =>
+        obtain ⟨s, rfl⟩ := hw o (by simp)
+        obtain ⟨l, rfl⟩ := ih fun o ho => hw o (by simp [ho])
+        exact ⟨s :: l, rfl⟩
+    ext m
+    by_cases hm : m ∈ Γ
+    · refine (mem_fam_wd rfl hm).trans (Iff.trans ?_ (mem_fam_wd rfl hm).symm)
+      rcases h m hm with e | ⟨h1, h2⟩
+      · rw [e]
+      · have no : ∀ A : Set S, A.Infinite → ¬ ∀ s ∈ A, s ∈ l := fun A hA H =>
+          hA ((List.finite_toSet l).subset H)
+        exact iff_of_false (no _ h1) (no _ h2)
+    · exact ⟨fun h => absurd h.1 hm, fun h => absurd h.1 hm⟩
+
+/-- One source's claims may be merged or split without changing any withdrawal of sources; in
+particular the strict claim "`p`, and `c`" and the two claims `p`, `c`. -/
+theorem merge_same_source (s : S) (p c : Set M) :
+    Fut act (famS Γ (id : Set M → Set M)) (along {true}) {(s, p ∩ c)} {(s, p), (s, c)} := by
+  rw [fut_sources_iff]; funext t; ext m
+  by_cases h : t = s <;> simp [admits, h]
+
+/-- The list form: `withdraw_via_support` for claims of any type `X`. -/
+theorem list_withdraw {X : Type} (base : Set M) (src : X → ℕ) (holds : X → M → Prop) (s : ℕ) (xs : List X) :
+    {m | m ∈ base ∧ ∀ x ∈ xs.filter (fun x => src x != s), holds x m} =
+      famS base (id : Set M → Set M) (act {t | ∃ x ∈ xs, t = (src x, {m | holds x m})} ⟨true, {s}⟩) := by
+  ext m
+  simp only [famS, fam, wd, Set.mem_ofPred_eq, List.mem_filter, bne_iff_ne, ne_eq]
+  constructor
+  · rintro ⟨hb, h⟩; refine ⟨hb, ?_⟩
+    rintro _ ⟨⟨x, hx, rfl⟩, hs⟩; exact h x ⟨hx, hs⟩
+  · rintro ⟨hb, h⟩; exact ⟨hb, fun x ⟨hx, hs⟩ => h _ ⟨⟨x, hx, rfl⟩, hs⟩⟩
+
+end Sourced
+
+/-- **Separately adequate, jointly inadequate**, for plain assertions with different extensions:
+contents `true ⊂ false` (`{0} ⊂ {0,1}` in three cases), sources `true`, `false`. -/
+theorem sources_contents_not_joint :
+    let ext : Bool → Set (Fin 3) := fun c => bif c then {0} else {0, 1}
+    let B : Set (Bool × Bool) := {(true, true), (false, true), (false, false)}
+    let B' : Set (Bool × Bool) := {(true, true), (true, false), (false, true)}
+    Fut act (famS Set.univ ext) (along {true}) B B' ∧ Fut act (famS Set.univ ext) (along {false}) B B' ∧
+      ¬ Fut act (famS Set.univ ext) (along {true, false}) B B' := by
+  intro ext B B'
+  refine ⟨(fut_sources_iff _ _).2 ?_, (fut_contents_iff _ _).2 ?_, fun h => ?_⟩
+  · funext s; ext m
+    cases s <;> simp only [admits, B, B', ext, Set.mem_ofPred_eq, Set.mem_univ, true_and, Bool.forall_bool] <;>
+      simp <;> tauto
+  · intro c _; cases c <;> simp [B, B']
+  · have := (fut_both_iff _ _).1 h false false (by
+      intro h; have := h (Set.mem_univ (2 : Fin 3)); simp [ext] at this)
+    simp [B, B'] at this
+
+/-! ## 3. Strict claim and conditional claim, after the premise's source is withdrawn -/
+section Presupposed
+variable {M : Type} {Γ : Set M} {p L : Set M}
+
+/-- Contents: `none` the premise, `some true` the strict claim, `some false` the conditional. -/
+def pc (p L : Set M) : Option Bool → Set M
+  | none => p
+  | some true => L
+  | some false => {m | m ∈ p → m ∈ L}
+
+/-- Source `true` asserts the premise and `false` the claim. -/
+def strictB : Set (Bool × Option Bool) := {(true, none), (false, some true)}
+def condB : Set (Bool × Option Bool) := {(true, none), (false, some false)}
+
+theorem strict_cond_same :
+    famS Γ (pc p L) strictB = famS Γ (pc p L) condB := by
+  ext m; simp only [famS, fam, strictB, condB, pc, Set.mem_ofPred_eq, Set.mem_insert_iff,
+    Set.mem_singleton_iff, forall_eq_or_imp, forall_eq]; tauto
+
+/-- **Exact form of `withdraw_presupposed`**: the two have one future exactly when no case lacks `p`. -/
+theorem strict_cond_fut_iff (hL : ∀ m ∈ Γ, m ∈ L → m ∈ p) :
+    Fut act (famS Γ (pc p L)) (along {true}) strictB condB ↔ Γ ⊆ p := by
+  rw [fut_sources_iff]
+  constructor
+  · intro h m hm
+    by_contra hp
+    have h1 : m ∈ admits Γ (pc p L) condB false :=
+      ⟨hm, fun c hc => by simp [condB] at hc; subst hc; exact fun h => absurd h hp⟩
+    rw [← h] at h1
+    exact hp (hL m hm (h1.2 (some true) (by simp [strictB])))
+  · intro h; funext s; ext m
+    cases s <;> simp only [admits, strictB, condB, Set.mem_ofPred_eq] <;> simp [pc]
+    exact fun hm => .inl (h hm)
+
+open Cascade.Family (restrict) in
+/-- The last clause of `withdraw_presupposed` with its hypothesis shown necessary. -/
+theorem no_function_iff {Γ : Set M} {p L : M → Prop} (hL : ∀ m ∈ Γ, L m → p m) :
+    (¬ ∃ W : Set M → Set M, W (restrict (restrict Γ p) L) = restrict Γ L ∧
+        W (restrict (restrict Γ p) fun m => p m → L m) = restrict Γ fun m => p m → L m) ↔
+      ∃ m ∈ Γ, ¬ p m := by
+  have e : restrict (restrict Γ p) L = restrict (restrict Γ p) fun m => p m → L m := by
+    ext m; simp only [restrict, Set.mem_ofPred_eq]; tauto
+  constructor
+  · intro h; by_contra hn; push Not at hn
+    refine h ⟨fun _ => restrict Γ L, rfl, ?_⟩
+    ext m; simp only [restrict, Set.mem_ofPred_eq]
+    exact ⟨fun h => ⟨h.1, fun _ => h.2⟩, fun h => ⟨h.1, h.2 (hn m h.1)⟩⟩
+  · rintro ⟨m, hm, hp⟩ ⟨W, h1, h2⟩
+    rw [← e, h1] at h2
+    have : m ∈ restrict Γ L := h2 ▸ ⟨hm, fun h => absurd h hp⟩
+    exact hp (hL m hm this.2)
+
+end Presupposed
+
+/-! ## 4. Conditional assertion proper: nothing is claimed until the antecedent is accepted -/
+section Conditional
+variable {M S P : Type}
+
+/-- `claims (s, a, c)`: source `s` asserts `c`, outright (`a = none`) or on condition `a = some p`.
+`acc` is the set of accepted antecedents. -/
+structure Body (M S P : Type) where
+  claims : Set (S × Option P × Set M)
+  acc : Set P
+
+inductive COp (S P : Type)
+  | withdraw (W : Set S)
+  | accept (p : P)
+  | retract (R : Set P)
+
+def step (b : Body M S P) : COp S P → Body M S P
+  | .withdraw W => ⟨{t | t ∈ b.claims ∧ t.1 ∉ W}, b.acc⟩
+  | .accept p => ⟨b.claims, insert p b.acc⟩
+  | .retract R => ⟨b.claims, b.acc \ R⟩
+
+variable (Γ : Set M) (ext : P → Set M)
+
+/-- Accepted antecedents hold, and so do the claims made outright or on accepted antecedents. -/
+def cfam (b : Body M S P) : Set M :=
+  {m | m ∈ Γ ∧ (∀ p ∈ b.acc, m ∈ ext p) ∧
+    ∀ s a c, (s, a, c) ∈ b.claims → (∀ p, a = some p → p ∈ b.acc) → m ∈ c}
+
+/-- Sources that exclude `m` outright. -/
+def out (b : Body M S P) (m : M) : Set S := {s | ∃ c, (s, none, c) ∈ b.claims ∧ m ∉ c}
+
+/-- Conditional claims that would exclude `m`: the antecedent holds at `m`, the source does not already
+exclude `m` outright, and the consequent fails. -/
+def dorm (b : Body M S P) (m : M) : Set (S × P) :=
+  {x | m ∈ ext x.2 ∧ x.1 ∉ out b m ∧ ∃ c, (x.1, some x.2, c) ∈ b.claims ∧ m ∉ c}
+
+variable {Γ ext}
+
+theorem mem_cfam {b : Body M S P} {m : M} : m ∈ cfam Γ ext b ↔
+    m ∈ Γ ∧ (∀ p ∈ b.acc, m ∈ ext p) ∧ (∀ s, s ∉ out b m) ∧ ∀ s, ∀ p ∈ b.acc, (s, p) ∉ dorm ext b m := by
+  constructor
+  · rintro ⟨h1, h2, h3⟩
+    refine ⟨h1, h2, ?_, ?_⟩
+    · rintro s ⟨c, hc, hm⟩; exact hm (h3 s none c hc (by simp))
+    · rintro s p hp ⟨-, -, c, hc, hm⟩; exact hm (h3 s (some p) c hc (by rintro _ ⟨⟩; exact hp))
+  · rintro ⟨h1, h2, h3, h4⟩
+    refine ⟨h1, h2, fun s a c hc ha => by_contra fun hm => ?_⟩
+    cases a with
+    | none => exact h3 s ⟨c, hc, hm⟩
+    | some p => exact h4 s p (ha p rfl) ⟨h2 p (ha p rfl), h3 s, c, hc, hm⟩
+
+theorem out_withdraw (b : Body M S P) (W : Set S) (m : M) : out (step b (.withdraw W)) m = out b m \ W := by
+  ext s; simp only [out, step, Set.mem_ofPred_eq, Set.mem_sdiff]; tauto
+
+theorem dorm_withdraw (b : Body M S P) (W : Set S) (m : M) :
+    dorm ext (step b (.withdraw W)) m = {x | x ∈ dorm ext b m ∧ x.1 ∉ W} := by
+  ext x; simp only [dorm, out_withdraw]
+  simp only [step, Set.mem_ofPred_eq, Set.mem_sdiff]
+  constructor
+  · rintro ⟨h1, h2, c, ⟨h3, h4⟩, h5⟩; exact ⟨⟨h1, fun h => h2 ⟨h, h4⟩, c, h3, h5⟩, h4⟩
+  · rintro ⟨⟨h1, h2, c, h3, h5⟩, h4⟩; exact ⟨h1, fun h => h2 h.1, c, ⟨h3, h4⟩, h5⟩
+
+theorem out_accept (b : Body M S P) (p : P) : out (step b (.accept p)) = out b := rfl
+theorem dorm_accept (b : Body M S P) (p : P) : dorm ext (step b (.accept p)) = dorm ext b := rfl
+theorem out_retract (b : Body M S P) (R : Set P) : out (step b (.retract R)) = out b := rfl
+theorem dorm_retract (b : Body M S P) (R : Set P) : dorm ext (step b (.retract R)) = dorm ext b := rfl
+
+/-- Acceptance of `p` can be seen: `p` excludes a case, or some conditional on `p` would. -/
+def Vis (Γ : Set M) (ext : P → Set M) (b : Body M S P) (p : P) : Prop :=
+  ∃ m ∈ Γ, m ∉ ext p ∨ ∃ s, (s, p) ∈ dorm ext b m
+
+/-- **Canonical record under all three operations** (withdraw sources, accept, retract). -/
+theorem fut_all_iff (b b' : Body M S P) :
+    Fut step (cfam Γ ext) Set.univ b b' ↔
+      (∀ m ∈ Γ, out b m = out b' m ∧ dorm ext b m = dorm ext b' m) ∧
+        ∀ p, Vis Γ ext b p → (p ∈ b.acc ↔ p ∈ b'.acc) := by
+  constructor
+  · intro h
+    have ho : ∀ m ∈ Γ, out b m = out b' m := by
+      intro m hm; ext s
+      have := Set.ext_iff.1 (h [.retract Set.univ, .withdraw {s}ᶜ] (by simp)) m
+      simp only [runOps, List.foldl, mem_cfam, out_withdraw, dorm_withdraw, out_retract, dorm_retract] at this
+      simp [step, hm] at this
+      constructor <;> intro hs <;> by_contra hn
+      · exact this.2 (fun t ht e => hn (e ▸ ht)) s hs rfl
+      · exact this.1 (fun t ht e => hn (e ▸ ht)) s hs rfl
+    refine ⟨fun m hm => ⟨ho m hm, ?_⟩, ?_⟩
+    · ext ⟨s, p⟩
+      by_cases hp : m ∈ ext p
+      swap; · exact ⟨fun h => absurd h.1 hp, fun h => absurd h.1 hp⟩
+      by_cases hs : s ∈ out b m
+      · exact ⟨fun h => absurd hs h.2.1, fun h => absurd (ho m hm ▸ hs) h.2.1⟩
+      have hs' : s ∉ out b' m := ho m hm ▸ hs
+      have := Set.ext_iff.1 (h [.retract Set.univ, .withdraw {s}ᶜ, .accept p] (by simp)) m
+      simp only [runOps, List.foldl, mem_cfam, out_withdraw, dorm_withdraw, out_retract, dorm_retract,
+        out_accept, dorm_accept] at this
+      simp [step, hm, hp] at this
+      have e1 : ∀ t, t ∈ out b m → ¬ t = s := by rintro t ht rfl; exact hs ht
+      have e2 : ∀ t, t ∈ out b' m → ¬ t = s := by rintro t ht rfl; exact hs' ht
+      have t : (∀ t, (t, p) ∈ dorm ext b m → ¬ t = s) ↔ ∀ t, (t, p) ∈ dorm ext b' m → ¬ t = s := by
+        constructor <;> intro k
+        · exact fun t ht => (this.1 ⟨e1, fun t ht => k t ht⟩).2 t ht
+        · exact fun t ht => (this.2 ⟨e2, fun t ht => k t ht⟩).2 t ht
+      constructor <;> intro hs <;> by_contra hn
+      · exact t.2 (fun t ht e => hn (e ▸ ht)) s hs rfl
+      · exact t.1 (fun t ht e => hn (e ▸ ht)) s hs rfl
+    · rintro p ⟨m, hm, hp⟩
+      by_cases hmp : m ∈ ext p
+      · obtain ⟨s, hs⟩ := hp.resolve_left (fun h => h hmp)
+        have hs1 := hs.2.1
+        have := Set.ext_iff.1 (h [.retract {p}ᶜ, .withdraw {s}ᶜ] (by simp)) m
+        simp only [runOps, List.foldl, mem_cfam, out_withdraw, dorm_withdraw, out_retract, dorm_retract] at this
+        have hd : (s, p) ∈ dorm ext b' m := by
+          -- already known for this case
+          by_contra hn
+          have h2 := Set.ext_iff.1 (h [.retract Set.univ, .withdraw {s}ᶜ, .accept p] (by simp)) m
+          simp only [runOps, List.foldl, mem_cfam, out_withdraw, dorm_withdraw, out_retract, dorm_retract,
+            out_accept, dorm_accept] at h2
+          simp [step, hm, hmp] at h2
+          have e2 : ∀ t, t ∈ out b' m → ¬ t = s := by rintro t ht rfl; exact hs1 (ho m hm ▸ ht)
+          exact (h2.2 ⟨e2, fun t ht hts => hn (hts ▸ ht)⟩).2 s hs rfl
+        have e1 : ∀ t, t ∈ out b m → ¬ t = s := by rintro t ht rfl; exact hs1 ht
+        have e2 : ∀ t, t ∈ out b' m → ¬ t = s := by rintro t ht rfl; exact hs1 (ho m hm ▸ ht)
+        constructor <;> intro hpa <;> by_contra hn
+        · refine (this.2 ⟨hm, ?_, ?_, ?_⟩).2.2.2 s p ⟨hpa, by simp⟩ ⟨hs, by simp⟩
+          · rintro q ⟨hq, hq'⟩; simp at hq'; subst hq'; exact absurd hq hn
+          · rintro t ⟨ht, ht'⟩; simp at ht'; exact e2 t ht ht'
+          · rintro t q ⟨hq, hq'⟩; simp at hq'; subst hq'; exact absurd hq hn
+        · refine (this.1 ⟨hm, ?_, ?_, ?_⟩).2.2.2 s p ⟨hpa, by simp⟩ ⟨hd, by simp⟩
+          · rintro q ⟨hq, hq'⟩; simp at hq'; subst hq'; exact absurd hq hn
+          · rintro t ⟨ht, ht'⟩; simp at ht'; exact e1 t ht ht'
+          · rintro t q ⟨hq, hq'⟩; simp at hq'; subst hq'; exact absurd hq hn
+      · have := Set.ext_iff.1 (h [.retract {p}ᶜ, .withdraw Set.univ] (by simp)) m
+        simp only [runOps, List.foldl, mem_cfam, out_withdraw, dorm_withdraw, out_retract, dorm_retract] at this
+        simp [step, hm] at this
+        constructor <;> intro hpa <;> by_contra hn
+        · exact hmp (this.2 (fun q hq hqp => absurd (hqp ▸ hq) hn) p hpa rfl)
+        · exact hmp (this.1 (fun q hq hqp => absurd (hqp ▸ hq) hn) p hpa rfl)
+  · refine le_fut (fun b b' : Body M S P => (∀ m ∈ Γ, out b m = out b' m ∧ dorm ext b m = dorm ext b' m) ∧
+      ∀ p, Vis Γ ext b p → (p ∈ b.acc ↔ p ∈ b'.acc)) ?_ ?_
+    · rintro b b' ⟨h1, h2⟩
+      ext m
+      rw [mem_cfam, mem_cfam]
+      refine and_congr_right fun hm => ?_
+      obtain ⟨ho, hd⟩ := h1 m hm
+      rw [ho, hd]
+      constructor
+      · rintro ⟨a1, a2, a3⟩
+        refine ⟨fun p hp => by_contra fun hn => hn (a1 p ((h2 p ⟨m, hm, .inl hn⟩).2 hp)), a2,
+          fun s p hp hs => a3 s p ((h2 p ⟨m, hm, .inr ⟨s, hd ▸ hs⟩⟩).2 hp) hs⟩
+      · rintro ⟨a1, a2, a3⟩
+        refine ⟨fun p hp => by_contra fun hn => hn (a1 p ((h2 p ⟨m, hm, .inl hn⟩).1 hp)), a2,
+          fun s p hp hs => a3 s p ((h2 p ⟨m, hm, .inr ⟨s, hd ▸ hs⟩⟩).1 hp) hs⟩
+    · rintro b b' (W | p | R) - ⟨h1, h2⟩
+      · refine ⟨fun m hm => ?_, fun p ⟨m, hm, hp⟩ => h2 p ⟨m, hm, hp.imp_right fun ⟨s, hs⟩ => ⟨s, ?_⟩⟩⟩
+        · rw [out_withdraw, out_withdraw, dorm_withdraw, dorm_withdraw, (h1 m hm).1, (h1 m hm).2]
+          exact ⟨rfl, rfl⟩
+        · rw [dorm_withdraw] at hs; exact hs.1
+      · refine ⟨h1, fun q hq => ?_⟩
+        simp only [step, Set.mem_insert_iff]; rw [h2 q hq]
+      · refine ⟨h1, fun q hq => ?_⟩
+        simp only [step, Set.mem_sdiff]; rw [h2 q hq]
+
+/-- Sources whose claims in force exclude `m`. -/
+def blk (ext : P → Set M) (b : Body M S P) (m : M) : Set S :=
+  {s | s ∈ out b m ∨ ∃ p ∈ b.acc, (s, p) ∈ dorm ext b m}
+
+/-- Conditional claims still waiting at `m`. -/
+def wait (ext : P → Set M) (b : Body M S P) (m : M) : Set (S × P) :=
+  {x | x ∈ dorm ext b m ∧ x.1 ∉ blk ext b m}
+
+def noRetract : Set (COp S P) := {o | ∀ R, o ≠ .retract R}
+
+theorem mem_cfam' {b : Body M S P} {m : M} :
+    m ∈ cfam Γ ext b ↔ m ∈ Γ ∧ (∀ p ∈ b.acc, m ∈ ext p) ∧ blk ext b m = ∅ := by
+  rw [mem_cfam, Set.eq_empty_iff_forall_notMem]
+  simp only [blk, Set.mem_ofPred_eq, not_or, not_exists, not_and, forall_and]
+
+/-- **Canonical record for withdrawing sources and accepting antecedents.** -/
+theorem fut_noRetract_iff (b b' : Body M S P) :
+    Fut step (cfam Γ ext) noRetract b b' ↔ ∀ m ∈ Γ,
+      ((∀ p ∈ b.acc, m ∈ ext p) ↔ ∀ p ∈ b'.acc, m ∈ ext p) ∧
+        ((∀ p ∈ b.acc, m ∈ ext p) → blk ext b m = blk ext b' m ∧ wait ext b m = wait ext b' m) := by
+  have bw : ∀ (b : Body M S P) W m, blk ext (step b (.withdraw W)) m = blk ext b m \ W := by
+    intro b W m; ext s
+    simp only [blk, out_withdraw, dorm_withdraw, Set.mem_ofPred_eq, Set.mem_sdiff]
+    simp only [step]
+    constructor
+    · rintro (⟨h, hW⟩ | ⟨p, hp, h, hW⟩); exacts [⟨.inl h, hW⟩, ⟨.inr ⟨p, hp, h⟩, hW⟩]
+    · rintro ⟨h | ⟨p, hp, h⟩, hW⟩; exacts [.inl ⟨h, hW⟩, .inr ⟨p, hp, h, hW⟩]
+  have ww : ∀ (b : Body M S P) W m, wait ext (step b (.withdraw W)) m = {x | x ∈ wait ext b m ∧ x.1 ∉ W} := by
+    intro b W m; ext x
+    simp only [wait, bw, dorm_withdraw, Set.mem_ofPred_eq, Set.mem_sdiff]; tauto
+  have ba : ∀ (b : Body M S P) p m, blk ext (step b (.accept p)) m = blk ext b m ∪ {s | (s, p) ∈ wait ext b m} := by
+    intro b p m; ext s
+    simp only [wait, Set.mem_union, Set.mem_ofPred_eq]
+    by_cases hs : s ∈ blk ext b m
+    · simp only [hs, true_or, iff_true]
+      exact hs.imp id fun ⟨q, hq, h⟩ => ⟨q, .inr hq, h⟩
+    · simp only [hs, false_or, not_false_eq_true, and_true]
+      constructor
+      · rintro (h | ⟨q, rfl | hq, h⟩); exacts [absurd (.inl h) hs, h, absurd (.inr ⟨q, hq, h⟩) hs]
+      · exact fun h => .inr ⟨p, .inl rfl, h⟩
+  have wa : ∀ (b : Body M S P) p m,
+      wait ext (step b (.accept p)) m = {x | x ∈ wait ext b m ∧ (x.1, p) ∉ wait ext b m} := by
+    intro b p m; ext x
+    have : x ∈ wait ext (step b (.accept p)) m ↔
+      x ∈ dorm ext b m ∧ x.1 ∉ blk ext (step b (.accept p)) m := Iff.rfl
+    rw [this, ba]
+    simp only [Set.mem_union, Set.mem_ofPred_eq, not_or]
+    simp only [wait, Set.mem_ofPred_eq]; tauto
+  constructor
+  · intro h m hm
+    have h0 : (∀ p ∈ b.acc, m ∈ ext p) ↔ ∀ p ∈ b'.acc, m ∈ ext p := by
+      have := Set.ext_iff.1 (h [.withdraw Set.univ] (by simp [noRetract])) m
+      simp only [runOps, List.foldl, mem_cfam', bw] at this
+      simpa [step, hm] using this
+    refine ⟨h0, fun hb => ?_⟩
+    have hb' := h0.1 hb
+    have h1 : blk ext b m = blk ext b' m := by
+      ext s
+      have := Set.ext_iff.1 (h [.withdraw {s}ᶜ] (by simp [noRetract])) m
+      simp only [runOps, List.foldl, mem_cfam', bw] at this
+      simp only [step, hm, true_and, Set.eq_empty_iff_forall_notMem, Set.mem_sdiff, Set.mem_compl_iff,
+        Set.mem_singleton_iff, not_and, not_not] at this
+      have t1 : (∀ x ∈ blk ext b m, ¬ x = s) ↔ ∀ x ∈ blk ext b' m, ¬ x = s :=
+        ⟨fun k => (this.1 ⟨hb, k⟩).2, fun k => (this.2 ⟨hb', k⟩).2⟩
+      constructor <;> intro hs <;> by_contra hn
+      · exact t1.2 (fun x hx e => hn (e ▸ hx)) s hs rfl
+      · exact t1.1 (fun x hx e => hn (e ▸ hx)) s hs rfl
+    refine ⟨h1, ?_⟩
+    ext ⟨s, p⟩
+    by_cases hp : m ∈ ext p
+    swap; · exact ⟨fun h => absurd h.1.1 hp, fun h => absurd h.1.1 hp⟩
+    by_cases hs : s ∈ blk ext b m
+    · exact ⟨fun h => absurd hs h.2, fun h => absurd (h1 ▸ hs) h.2⟩
+    have hs' : s ∉ blk ext b' m := h1 ▸ hs
+    have := Set.ext_iff.1 (h [.withdraw {s}ᶜ, .accept p] (by simp [noRetract])) m
+    simp only [runOps, List.foldl, mem_cfam', ba, bw, ww] at this
+    simp only [step, hm, true_and, Set.mem_insert_iff, forall_eq_or_imp, hp,
+      Set.eq_empty_iff_forall_notMem, Set.mem_union, Set.mem_sdiff, Set.mem_compl_iff,
+      Set.mem_singleton_iff, Set.mem_ofPred_eq, not_or, not_and, not_not] at this
+    constructor <;> intro hw <;> by_contra hn
+    · exact ((this.2 ⟨hb', fun x => ⟨fun hx e => hs' (e ▸ hx), fun hx e => hn (e ▸ hx)⟩⟩).2 s).2 hw rfl
+    · exact ((this.1 ⟨hb, fun x => ⟨fun hx e => hs (e ▸ hx), fun hx e => hn (e ▸ hx)⟩⟩).2 s).2 hw rfl
+  · refine le_fut (fun b b' : Body M S P => ∀ m ∈ Γ,
+      ((∀ p ∈ b.acc, m ∈ ext p) ↔ ∀ p ∈ b'.acc, m ∈ ext p) ∧
+        ((∀ p ∈ b.acc, m ∈ ext p) → blk ext b m = blk ext b' m ∧ wait ext b m = wait ext b' m)) ?_ ?_
+    · intro b b' h; ext m; rw [mem_cfam', mem_cfam']
+      refine and_congr_right fun hm => ?_
+      obtain ⟨h0, h1⟩ := h m hm
+      constructor
+      · rintro ⟨a, e⟩; exact ⟨h0.1 a, (h1 a).1 ▸ e⟩
+      · rintro ⟨a, e⟩; exact ⟨h0.2 a, (h1 (h0.2 a)).1 ▸ e⟩
+    · rintro b b' (W | p | R) ho h m hm
+      · obtain ⟨h0, h1⟩ := h m hm
+        exact ⟨h0, fun a => by rw [bw, bw, ww, ww, (h1 a).1, (h1 a).2]; exact ⟨rfl, rfl⟩⟩
+      · obtain ⟨h0, h1⟩ := h m hm
+        have e : ∀ b : Body M S P, (∀ q ∈ (step b (.accept p)).acc, m ∈ ext q) ↔
+          m ∈ ext p ∧ ∀ q ∈ b.acc, m ∈ ext q := fun b => by simp [step]
+        rw [e, e]
+        exact ⟨and_congr_right fun _ => h0, fun a => by
+          rw [ba, ba, wa, wa, (h1 a.2).1, (h1 a.2).2]; exact ⟨rfl, rfl⟩⟩
+      · exact absurd rfl (ho R)
+
+/-- **Conditional assertion is eliminable** (without loss for any later withdrawal, acceptance or
+retraction) exactly when no conditional claim could ever exclude a case. -/
+theorem eliminable_iff (b : Body M S P) :
+    (∃ b' : Body M S P, (∀ s p c, (s, some p, c) ∉ b'.claims) ∧ Fut step (cfam Γ ext) Set.univ b b') ↔
+      ∀ m ∈ Γ, dorm ext b m = ∅ := by
+  constructor
+  · rintro ⟨b', hn, h⟩ m hm
+    rw [(((fut_all_iff b b').1 h).1 m hm).2]
+    ext ⟨s, p⟩; simp only [Set.mem_empty_iff_false, iff_false]
+    rintro ⟨-, -, c, hc, -⟩; exact hn s p c hc
+  · intro h
+    refine ⟨⟨{t | t ∈ b.claims ∧ t.2.1 = none}, b.acc⟩, fun s p c hc => by simp at hc, ?_⟩
+    have ho : ∀ m, out b m = out (⟨{t | t ∈ b.claims ∧ t.2.1 = none}, b.acc⟩ : Body M S P) m := by
+      intro m; ext s; simp [out]
+    refine (fut_all_iff _ _).2 ⟨fun m hm => ⟨ho m, ?_⟩, fun p _ => Iff.rfl⟩
+    rw [h m hm]; ext ⟨s, p⟩; simp [dorm]
+
+/-- **Accepting an antecedent restricts by it exactly when no waiting claim is released.** -/
+theorem accept_eq_restrict_iff (b : Body M S P) (p : P) :
+    cfam Γ ext (step b (.accept p)) = Cascade.Family.restrict (cfam Γ ext b) (· ∈ ext p) ↔
+      ∀ m ∈ cfam Γ ext b, ∀ s, (s, p) ∉ dorm ext b m := by
+  constructor
+  · intro h m hm s hs
+    have : m ∈ cfam Γ ext (step b (.accept p)) := h ▸ ⟨hm, hs.1⟩
+    exact (mem_cfam.1 this).2.2.2 s p (.inl rfl) hs
+  · intro h; ext m
+    simp only [Cascade.Family.restrict, Set.mem_ofPred_eq]
+    rw [mem_cfam, mem_cfam, out_accept, dorm_accept]
+    constructor
+    · rintro ⟨h1, h2, h3, h4⟩
+      exact ⟨⟨h1, fun q hq => h2 q (.inr hq), h3, fun s q hq => h4 s q (.inr hq)⟩, h2 p (.inl rfl)⟩
+    · rintro ⟨⟨h1, h2, h3, h4⟩, hp⟩
+      refine ⟨h1, ?_, h3, ?_⟩
+      · rintro q (rfl | hq); exacts [hp, h2 q hq]
+      · rintro s q (rfl | hq); exacts [h m (mem_cfam.2 ⟨h1, h2, h3, h4⟩) s, h4 s q hq]
+
+/-- The consequent matters only where the antecedent holds. -/
+theorem consequent_inside (s : S) (p : P) (c c' : Set M) (A : Set P)
+    (h : ∀ m ∈ Γ, m ∈ ext p → (m ∈ c ↔ m ∈ c')) :
+    Fut step (cfam Γ ext) Set.univ (⟨{(s, some p, c)}, A⟩ : Body M S P) ⟨{(s, some p, c')}, A⟩ := by
+  refine (fut_all_iff _ _).2 ⟨fun m hm => ⟨by simp [out], ?_⟩, fun _ _ => Iff.rfl⟩
+  ext ⟨t, q⟩; simp only [dorm, out, Set.mem_ofPred_eq, Set.mem_singleton_iff, Prod.mk.injEq]
+  constructor <;> rintro ⟨h1, h2, d, ⟨rfl, hq, rfl⟩, hd⟩ <;> cases hq <;>
+    refine ⟨h1, by simp, _, ⟨rfl, rfl, rfl⟩, ?_⟩
+  · exact fun k => hd ((h m hm h1).2 k)
+  · exact fun k => hd ((h m hm h1).1 k)
+
+/-- **Who made the conditional**: two bodies with one family, alike under every withdrawal of sources
+and alike under every acceptance, unlike when an antecedent is accepted and a source withdrawn. -/
+theorem who_made_the_conditional {s t : S} (hst : s ≠ t) (p : P) (c : Set M) {m : M} (hm : m ∈ Γ)
+    (hp : m ∈ ext p) (hc : m ∉ c) :
+    let b : Body M S P := ⟨{(s, some p, c)}, ∅⟩
+    let b' : Body M S P := ⟨{(t, some p, c)}, ∅⟩
+    Fut step (cfam Γ ext) {o | ∃ W, o = .withdraw W} b b' ∧
+      Fut step (cfam Γ ext) {o | ∃ q, o = .accept q} b b' ∧
+      ¬ Fut step (cfam Γ ext) ({o | ∃ W, o = .withdraw W} ∪ {o | ∃ q, o = .accept q}) b b' := by
+  intro b b'
+  refine ⟨?_, ?_, fun h => ?_⟩
+  · refine le_fut (fun x y : Body M S P => x.acc = ∅ ∧ y.acc = ∅ ∧ (∀ m, out x m = ∅) ∧ ∀ m, out y m = ∅)
+      ?_ ?_ ⟨rfl, rfl, fun m => by simp [out, b], fun m => by simp [out, b']⟩
+    · rintro x y ⟨h1, h2, h3, h4⟩; ext m; rw [mem_cfam, mem_cfam]; simp [h1, h2, h3, h4]
+    · rintro x y _ ⟨W, rfl⟩ ⟨h1, h2, h3, h4⟩
+      exact ⟨h1, h2, fun m => by simp [out_withdraw, h3], fun m => by simp [out_withdraw, h4]⟩
+  · refine le_fut (fun x y : Body M S P => x.acc = y.acc ∧ x.claims = b.claims ∧ y.claims = b'.claims)
+      ?_ ?_ ⟨rfl, rfl, rfl⟩
+    · rintro x y ⟨h1, h2, h3⟩; ext m
+      simp only [cfam, h1, h2, h3, b, b', Set.mem_ofPred_eq, Set.mem_singleton_iff, Prod.mk.injEq]
+      refine and_congr_right fun _ => and_congr_right fun _ => ⟨fun H u a d hu ha => ?_, fun H u a d hu ha => ?_⟩
+      · exact H s a d ⟨rfl, hu.2⟩ ha
+      · exact H t a d ⟨rfl, hu.2⟩ ha
+    · rintro x y _ ⟨q, rfl⟩ ⟨h1, h2, h3⟩; exact ⟨by simp [step, h1], h2, h3⟩
+  · have := Set.ext_iff.1 (h [.withdraw {s}, .accept p] (by simp)) m
+    simp only [cfam, runOps, List.foldl, step, b, b', Set.mem_ofPred_eq] at this
+    refine hc ((this.1 ⟨hm, by simp [hp], ?_⟩).2.2 t (some p) c ⟨rfl, by simpa using hst.symm⟩ (by simp))
+    rintro u a d ⟨hu, hu'⟩ -
+    simp only [Set.mem_singleton_iff, Prod.mk.injEq] at hu hu'
+    exact absurd hu.1 hu'
+
+theorem single {s₀ : S} {a₀ : Option P} {c₀ : Set M} {Q : Option P → Set M → Prop} :
+    (∀ s a c, (s, a, c) ∈ ({(s₀, a₀, c₀)} : Set (S × Option P × Set M)) → Q a c) ↔ Q a₀ c₀ :=
+  ⟨fun h => h s₀ a₀ c₀ rfl, by rintro h _ _ _ ⟨⟩; exact h⟩
+
+/-- **Conditional assertion is not assertion of the material conditional**: they agree at present only if
+the conditional already holds throughout `Γ`, and always agree once `p` is accepted. -/
+theorem material_vs_conditional (s : S) (p : P) (c : Set M) :
+    let b : Body M S P := ⟨{(s, some p, c)}, ∅⟩
+    let b' : Body M S P := ⟨{(s, none, {m | m ∈ ext p → m ∈ c})}, ∅⟩
+    (cfam Γ ext b = cfam Γ ext b' ↔ ∀ m ∈ Γ, m ∈ ext p → m ∈ c) ∧
+      cfam Γ ext (step b (.accept p)) = cfam Γ ext (step b' (.accept p)) := by
+  intro b b'
+  have e : cfam Γ ext b = Γ := by
+    ext m; simp only [cfam, b, single (Q := fun a c => (∀ p, a = some p → p ∈ (∅ : Set P)) → m ∈ c), Set.mem_ofPred_eq]
+    simp
+  have e' : cfam Γ ext b' = {m | m ∈ Γ ∧ (m ∈ ext p → m ∈ c)} := by
+    ext m; simp only [cfam, b', single (Q := fun a c => (∀ p, a = some p → p ∈ (∅ : Set P)) → m ∈ c), Set.mem_ofPred_eq]
+    simp
+  refine ⟨?_, ?_⟩
+  · rw [e, e']; exact ⟨fun h m hm => (h ▸ hm : m ∈ {m | m ∈ Γ ∧ (m ∈ ext p → m ∈ c)}).2,
+      fun h => Set.ext fun m => ⟨fun hm => ⟨hm, h m hm⟩, And.left⟩⟩
+  · ext m; simp only [cfam, step, b, b',
+      single (Q := fun a c => (∀ q, a = some q → q ∈ (insert p ∅ : Set P)) → m ∈ c), Set.mem_ofPred_eq]
+    simp; tauto
+
+end Conditional
+
+/-! ## 5. Revision of meaning needs the whole incidence relation -/
+section Meaning
+variable {M S C : Type} {Γ : Set M}
+
+/-- A body of (source, content) pairs with the meaning under which contents are read. -/
+abbrev Read (M S C : Type) := Set (S × C) × (C → Set M)
+
+inductive ROp (M S C : Type)
+  | withdraw (W : Set S)
+  | reread (f : C → Option (Set M))
+
+def rstep (b : Read M S C) : ROp M S C → Read M S C
+  | .withdraw W => ({t | t ∈ b.1 ∧ t.1 ∉ W}, b.2)
+  | .reread f => (b.1, fun c => (f c).getD (b.2 c))
+
+theorem fut_reread_iff (hΓ : Γ.Nonempty) (b b' : Read M S C) :
+    Fut rstep (fun b => famS Γ b.2 b.1) Set.univ b b' ↔
+      b.1 = b'.1 ∧ ∀ s c, (s, c) ∈ b.1 → Γ ∩ b.2 c = Γ ∩ b'.2 c := by
+  classical
+  constructor
+  · intro h
+    have h1 : b.1 = b'.1 := by
+      obtain ⟨m, hm⟩ := hΓ
+      ext ⟨s, c⟩
+      have := Set.ext_iff.1 (h [.withdraw {s}ᶜ, .reread fun d => some (if d = c then ∅ else Set.univ)] (by simp)) m
+      simp only [runOps, List.foldl, rstep, famS, fam, Set.mem_ofPred_eq, hm, true_and, Option.getD_some,
+        Prod.forall] at this
+      have k : ∀ B : Set (S × C), (∀ t d, (t, d) ∈ B ∧ t ∉ ({s}ᶜ : Set S) →
+          m ∈ (if d = c then ∅ else Set.univ : Set M)) ↔ (s, c) ∉ B := by
+        intro B
+        constructor
+        · intro H hs; have := H s c ⟨hs, by simp⟩; simp at this
+        · rintro H t d ⟨ht, hts⟩
+          have : t = s := by simpa using hts
+          subst this
+          by_cases hd : d = c
+          · subst hd; exact absurd ht H
+          · simp [hd]
+      exact not_iff_not.1 ((k _).symm.trans (this.trans (k _)))
+    refine ⟨h1, fun s c hc => ?_⟩
+    ext m
+    simp only [Set.mem_inter_iff]
+    refine and_congr_right fun hm => ?_
+    have := Set.ext_iff.1 (h [.reread fun d => if d = c then none else some Set.univ] (by simp)) m
+    simp only [runOps, List.foldl, rstep, famS, fam, Set.mem_ofPred_eq, hm, true_and, Prod.forall, ← h1] at this
+    have k : ∀ e : C → Set M, (∀ t d, (t, d) ∈ b.1 →
+        m ∈ (if d = c then none else some Set.univ : Option (Set M)).getD (e d)) ↔ m ∈ e c := by
+      intro e
+      constructor
+      · intro H; simpa using H s c hc
+      · intro H t d _
+        by_cases hd : d = c
+        · subst hd; simpa using H
+        · simp [hd]
+    exact (k _).symm.trans (this.trans (k _))
+  · refine le_fut (fun b b' : Read M S C => b.1 = b'.1 ∧ ∀ s c, (s, c) ∈ b.1 → Γ ∩ b.2 c = Γ ∩ b'.2 c) ?_ ?_
+    · rintro b b' ⟨h1, h2⟩
+      ext m
+      simp only [famS, fam, Set.mem_ofPred_eq, Prod.forall, ← h1]
+      refine and_congr_right fun hm => forall_congr' fun s => forall_congr' fun c => imp_congr_right fun hc => ?_
+      simpa [hm] using Set.ext_iff.1 (h2 s c hc) m
+    · rintro b b' (W | f) - ⟨h1, h2⟩
+      · exact ⟨by simp [rstep, h1], fun s c hc => h2 s c hc.1⟩
+      · refine ⟨h1, fun s c hc => ?_⟩
+        simp only [rstep]; cases f c <;> simp [h2 s c hc]
+
+end Meaning
+end I4
+~~~~~~~~
+
+### `C/I4/scratch/shim.txt` · L2137–2154
+
+~~~~~~~~lean
+import Cascade.Observation
+import Mathlib.Tactic
+namespace Cascade.Withdrawal.Ledgers.EntryLedger
+variable {S Op O : Type*} (act : S → Op → S) (obs : S → O)
+def runOps (s : S) (w : List Op) : S := w.foldl act s
+def Fut (Ω : Set Op) (s s' : S) : Prop :=
+  ∀ w : List Op, (∀ o ∈ w, o ∈ Ω) → obs (runOps act s w) = obs (runOps act s' w)
+variable {act obs}
+theorem le_fut {Ω : Set Op} (R : S → S → Prop) (hobs : ∀ s s', R s s' → obs s = obs s')
+    (hact : ∀ s s' o, o ∈ Ω → R s s' → R (act s o) (act s' o)) {s s' : S} (h : R s s') :
+    Fut act obs Ω s s' := by
+  intro w hw
+  induction w generalizing s s' with
+  | nil => exact hobs s s' h
+  | cons o w ih =>
+    simp only [List.mem_cons, forall_eq_or_imp] at hw
+    exact ih (hact s s' o hw.1 h) hw.2
+end Cascade.Withdrawal.Ledgers.EntryLedger
+~~~~~~~~
+
+### `C/I4/scratch/tail.txt` · L2160–2258
+
+~~~~~~~~lean
+
+/-! ## 6. The records are the canonical ones of `Observation/Retention/DeclaredQuestions` -/
+namespace I4
+open Cascade.Withdrawal.Ledgers.EntryLedger (Fut le_fut runOps)
+open Cascade.Observation Cascade.Observation.Retention
+
+/-- Whatever characterizes `Fut` restates the canonical record. -/
+theorem restates_of_fut_iff {S Op O K : Type} {act : S → Op → S} {obs : S → O} {Ω : Set Op} {κ : S → K}
+    (h : ∀ s s', Fut act obs Ω s s' ↔ κ s = κ s') : Restates Set.univ κ (futMap act obs Ω) :=
+  restates_iff.2 fun s _ s' _ => (h s s').symm.trans futMap_eq_iff.symm
+
+/-- `labRec J` restates the future-answer map, and every self-updating record of the present family is
+at least as fine. -/
+theorem labRec_canonical {M T I : Type} {L : I → Type} (Γ : Set M) (ext : T → Set M) (lab : ∀ i, T → L i)
+    (J : Finset I) :
+    Restates Set.univ (labRec Γ ext lab J) (futMap (wd lab) (fam Γ ext) (along J)) ∧
+      ∀ (K : Type) (σ : Set T → K), Resolves Set.univ σ (fam Γ ext) →
+        (∀ o ∈ along J, Resolves Set.univ σ (σ ∘ fun B => wd lab B o)) →
+        Resolves Set.univ σ (labRec Γ ext lab J) := by
+  have h := restates_of_fut_iff (fut_along_iff (Γ := Γ) (ext := ext) (lab := lab) J)
+  exact ⟨h, fun K σ hq hs => (refines_futMap (fun _ _ _ _ => trivial) hq hs).trans h.2⟩
+
+theorem admits_canonical {M S C : Type} (Γ : Set M) (ext : C → Set M) :
+    Restates Set.univ (admits (S := S) Γ ext) (futMap act (famS Γ ext) (along {true})) :=
+  restates_of_fut_iff fut_sources_iff
+
+/-- Accepting an antecedent and accepting a report of it: one family; one future only if it holds anyway. -/
+theorem report_vs_accept {M S P : Type} {Γ : Set M} {ext : P → Set M} (r : S) (p : P) :
+    let b : Body M S P := ⟨{(r, none, ext p)}, ∅⟩
+    let b' : Body M S P := ⟨∅, {p}⟩
+    cfam Γ ext b = cfam Γ ext b' ∧ (Fut step (cfam Γ ext) noRetract b b' ↔ Γ ⊆ ext p) := by
+  intro b b'
+  refine ⟨?_, fun h m hm => ?_, fun h => (fut_noRetract_iff b b').2 fun m hm => ?_⟩
+  · ext m
+    simp only [cfam, b, b', single (Q := fun a c => (∀ q, a = some q → q ∈ (∅ : Set P)) → m ∈ c),
+      Set.mem_ofPred_eq]
+    simp
+  · simpa [b, b'] using ((fut_noRetract_iff b b').1 h m hm).1
+  · have := h hm
+    refine ⟨by simp [b, b', this], fun _ => ⟨?_, ?_⟩⟩
+    · ext s; simp only [blk, out, dorm, b, b']; simp; exact fun _ => this
+    · ext x; simp [wait, dorm, b, b']
+
+/-- `withdraw_via_support` (corpus statement), from the source record. -/
+theorem withdraw_via_support' (base : Set Cascade.Reference.Designation.Case) (s : ℕ)
+    (xs : List Cascade.Reference.Designation.ExClaim) :
+    Cascade.Reference.Designation.famC base Cascade.Reference.Designation.ExClaim.holds
+        (Cascade.Reference.Designation.withdraw s xs) =
+      {c | c ∈ base ∧ ∀ p : Cascade.Reference.Designation.Case → Prop,
+        (∃ s' ∈ Cascade.Reference.Designation.support xs p, s' ≠ s) → p c} := by
+  refine (list_withdraw base (fun x => x.src) (fun x c => x.holds c) s xs).trans ?_
+  rw [fam_withdraw]
+  ext c
+  constructor
+  · rintro ⟨hb, h⟩; refine ⟨hb, ?_⟩
+    rintro p ⟨s', ⟨x, hx, rfl, rfl⟩, hne⟩
+    exact (h x.src (by simpa using hne)).2 _ ⟨x, hx, rfl⟩
+  · rintro ⟨hb, h⟩; refine ⟨hb, fun s' hs => ⟨hb, ?_⟩⟩
+    rintro _ ⟨x, hx, he⟩
+    cases he
+    exact h (fun c => x.holds c) ⟨x.src, ⟨x, hx, rfl, rfl⟩, by simpa using hs⟩
+
+/-- The last clause of the corpus `withdraw_presupposed`, from `no_function_iff`. -/
+theorem withdraw_presupposed_last {M : Type} {Γ : Set M} {p L : M → Prop} (hL : ∀ m ∈ Γ, L m → p m) :
+    ((∃ m ∈ Γ, ¬ p m) → ¬ ∃ W : Set M → Set M,
+      W (Cascade.Family.restrict (Cascade.Family.restrict Γ p) L) = Cascade.Family.restrict Γ L ∧
+      W (Cascade.Family.restrict (Cascade.Family.restrict Γ p) fun m => p m → L m) =
+        Cascade.Family.restrict Γ fun m => p m → L m) := (no_function_iff hL).2
+
+/-- The same type as in the corpus. -/
+example {M : Type} {Γ : Set M} {p L : M → Prop} (hL : ∀ m ∈ Γ, L m → p m) :=
+  (show type_of% (Cascade.Reference.Kinds.SourcedOrganization.withdraw_presupposed hL).2.2.2 from
+    withdraw_presupposed_last hL)
+
+end I4
+
+#print axioms I4.fut_along_iff
+#print axioms I4.labRec_empty_iff
+#print axioms I4.labRec_canonical
+#print axioms I4.fut_sources_iff
+#print axioms I4.admits_canonical
+#print axioms I4.fut_contents_iff
+#print axioms I4.fut_both_iff
+#print axioms I4.family_suffices_sources_iff
+#print axioms I4.fut_single_sources_iff
+#print axioms I4.merge_same_source
+#print axioms I4.sources_contents_not_joint
+#print axioms I4.strict_cond_fut_iff
+#print axioms I4.no_function_iff
+#print axioms I4.withdraw_via_support'
+#print axioms I4.fut_all_iff
+#print axioms I4.fut_noRetract_iff
+#print axioms I4.eliminable_iff
+#print axioms I4.accept_eq_restrict_iff
+#print axioms I4.consequent_inside
+#print axioms I4.who_made_the_conditional
+#print axioms I4.material_vs_conditional
+#print axioms I4.report_vs_accept
+#print axioms I4.fut_reread_iff
+~~~~~~~~
+
+### `C/I4/scratch/Dev.lean` · L3524–4346
+
+~~~~~~~~lean
+import Cascade.Observation
+import Mathlib.Tactic
+namespace Cascade.Withdrawal.Ledgers.EntryLedger
+variable {S Op O : Type*} (act : S → Op → S) (obs : S → O)
+def runOps (s : S) (w : List Op) : S := w.foldl act s
+def Fut (Ω : Set Op) (s s' : S) : Prop :=
+  ∀ w : List Op, (∀ o ∈ w, o ∈ Ω) → obs (runOps act s w) = obs (runOps act s' w)
+variable {act obs}
+theorem le_fut {Ω : Set Op} (R : S → S → Prop) (hobs : ∀ s s', R s s' → obs s = obs s')
+    (hact : ∀ s s' o, o ∈ Ω → R s s' → R (act s o) (act s' o)) {s s' : S} (h : R s s') :
+    Fut act obs Ω s s' := by
+  intro w hw
+  induction w generalizing s s' with
+  | nil => exact hobs s s' h
+  | cons o w ih =>
+    simp only [List.mem_cons, forall_eq_or_imp] at hw
+    exact ih (hact s s' o hw.1 h) hw.2
+end Cascade.Withdrawal.Ledgers.EntryLedger
+
+set_option autoImplicit false
+
+namespace I4
+open Cascade.Withdrawal.Ledgers.EntryLedger (runOps Fut le_fut)
+
+/-! ## 1. Assertions carrying labels; withdrawal along labels -/
+section Labels
+variable {M T I : Type} {L : I → Type} (Γ : Set M) (ext : T → Set M) (lab : ∀ i, T → L i)
+
+/-- Admitted family of a body `B` of assertions. -/
+def fam (B : Set T) : Set M := {m | m ∈ Γ ∧ ∀ t ∈ B, m ∈ ext t}
+
+/-- Withdraw every assertion whose `i`-label lies in `W`. -/
+def wd (B : Set T) (o : Σ i, Set (L i)) : Set T := {t | t ∈ B ∧ lab o.1 t ∉ o.2}
+
+/-- The record for withdrawal along the labels in `J`: for each case, the joint `J`-labels of the
+assertions that exclude it (as a cylinder, so that `J = ∅` needs no separate treatment). -/
+def labRec (J : Finset I) (B : Set T) (m : Γ) : Set (∀ i, L i) :=
+  {l | ∃ t ∈ B, (m : M) ∉ ext t ∧ ∀ i ∈ J, lab i t = l i}
+
+/-- Withdrawals along the labels in `J`. -/
+def along (J : Finset I) : Set (Σ i, Set (L i)) := {o | o.1 ∈ J}
+
+variable {Γ ext lab}
+
+theorem mem_fam_iff_rec {J : Finset I} {B : Set T} (m : Γ) :
+    (m : M) ∈ fam Γ ext B ↔ labRec Γ ext lab J B m = ∅ := by
+  constructor
+  · rintro h; ext l
+    simp only [labRec, Set.mem_ofPred_eq, Set.mem_empty_iff_false, iff_false]
+    rintro ⟨t, ht, hm, -⟩; exact hm (h.2 t ht)
+  · intro h
+    refine ⟨m.2, fun t ht => by_contra fun hm => ?_⟩
+    have : (fun i => lab i t) ∈ labRec Γ ext lab J B m := ⟨t, ht, hm, fun _ _ => rfl⟩
+    rw [h] at this; exact this
+
+theorem rec_wd {J : Finset I} {B : Set T} {o : Σ i, Set (L i)} (ho : o ∈ along J) (m : Γ) :
+    labRec Γ ext lab J (wd lab B o) m = labRec Γ ext lab J B m ∩ {l | l o.1 ∉ o.2} := by
+  ext l
+  constructor
+  · rintro ⟨t, ⟨ht, hw⟩, hm, hl⟩; exact ⟨⟨t, ht, hm, hl⟩, by simpa [← hl _ ho] using hw⟩
+  · rintro ⟨⟨t, ht, hm, hl⟩, hw⟩; exact ⟨t, ⟨ht, by simpa [hl _ ho] using hw⟩, hm, hl⟩
+
+theorem mem_run_wd (w : List (Σ i, Set (L i))) (B : Set T) (t : T) :
+    t ∈ runOps (wd lab) B w ↔ t ∈ B ∧ ∀ o ∈ w, lab o.1 t ∉ o.2 := by
+  induction w generalizing B with
+  | nil => simp [runOps]
+  | cons o w ih =>
+    change t ∈ runOps (wd lab) (wd lab B o) w ↔ _
+    rw [ih]; simp only [wd, Set.mem_ofPred_eq, List.mem_cons, forall_eq_or_imp, and_assoc]
+
+/-- **The canonical record for withdrawal along any finite set of labels.** -/
+theorem fut_along_iff (J : Finset I) (B B' : Set T) :
+    Fut (wd lab) (fam Γ ext) (along J) B B' ↔ labRec Γ ext lab J B = labRec Γ ext lab J B' := by
+  constructor
+  · intro h
+    have key : ∀ (C : Set T) (m : Γ) (l : ∀ i, L i),
+        (m : M) ∈ fam Γ ext (runOps (wd lab) C (J.toList.map fun i => ⟨i, {l i}ᶜ⟩)) ↔
+          l ∉ labRec Γ ext lab J C m := by
+      intro C m l
+      simp only [fam, Set.mem_ofPred_eq, mem_run_wd, List.mem_map, Finset.mem_toList, labRec]
+      constructor
+      · rintro ⟨-, H⟩ ⟨t, ht, hm, hl⟩
+        exact hm (H t ⟨ht, by rintro _ ⟨i, hi, rfl⟩; simp [hl i hi]⟩)
+      · intro H
+        refine ⟨m.2, fun t ⟨ht, hw⟩ => by_contra fun hm => H ⟨t, ht, hm, fun i hi => ?_⟩⟩
+        simpa using hw _ ⟨i, hi, rfl⟩
+    funext m; ext l
+    have := h (J.toList.map fun i => ⟨i, {l i}ᶜ⟩) (by
+      intro o ho; simp only [List.mem_map, Finset.mem_toList] at ho
+      obtain ⟨i, hi, rfl⟩ := ho; exact hi)
+    exact not_iff_not.1 ((key B m l).symm.trans ((Set.ext_iff.1 this m).trans (key B' m l)))
+  · refine le_fut (fun B B' => labRec Γ ext lab J B = labRec Γ ext lab J B') (fun C C' h => ?_)
+      (fun C C' o ho h => ?_)
+    · ext m
+      by_cases hm : m ∈ Γ
+      · rw [mem_fam_iff_rec (lab := lab) (J := J) ⟨m, hm⟩, h, ← mem_fam_iff_rec]
+      · exact ⟨fun h => absurd h.1 hm, fun h => absurd h.1 hm⟩
+    · funext m; rw [rec_wd ho, rec_wd ho, h]
+
+/-- No operations: the record is the family itself. -/
+theorem rec_empty_iff (B B' : Set T) :
+    labRec Γ ext lab ∅ B = labRec Γ ext lab ∅ B' ↔ fam Γ ext B = fam Γ ext B' := by
+  rw [← fut_along_iff]
+  constructor
+  · intro h; exact h [] (by simp)
+  · intro h w hw
+    have : w = [] := List.eq_nil_iff_forall_not_mem.2 fun o ho => by simpa [along] using hw o ho
+    subst this; exact h
+
+end Labels
+
+/-! ## 2. Sourced contents -/
+section Sourced
+variable {M S C : Type} (Γ : Set M) (ext : C → Set M)
+
+/-- `B` is a set of pairs (source, content).  Label `true` is the source, `false` the content. -/
+abbrev Lb (S C : Type) : Bool → Type := fun b => bif b then S else C
+def lb : ∀ b, S × C → Lb S C b
+  | true, t => t.1
+  | false, t => t.2
+
+abbrev act : Set (S × C) → (Σ b, Set (Lb S C b)) → Set (S × C) := wd lb
+abbrev famS (B : Set (S × C)) : Set M := fam Γ (fun t : S × C => ext t.2) B
+
+/-- What source `s` alone admits. -/
+def admits (B : Set (S × C)) (s : S) : Set M := {m | m ∈ Γ ∧ ∀ c, (s, c) ∈ B → m ∈ ext c}
+
+variable {Γ ext}
+
+/-- **Withdrawal of sources**: the record is what each source alone admits. -/
+theorem fut_sources_iff (B B' : Set (S × C)) :
+    Fut act (famS Γ ext) (along {true}) B B' ↔ admits Γ ext B = admits Γ ext B' := by
+  classical
+  rw [fut_along_iff]
+  have key : ∀ (B : Set (S × C)) (m : Γ) (l : ∀ b, Lb S C b),
+      l ∈ labRec Γ (fun t : S × C => ext t.2) lb {true} B m ↔ (m : M) ∉ admits Γ ext B (l true) := by
+    intro B m l
+    simp only [labRec, admits, Set.mem_ofPred_eq, Finset.mem_singleton, forall_eq, m.2, true_and, not_forall]
+    constructor
+    · rintro ⟨⟨s, c⟩, ht, hm, rfl⟩; exact ⟨c, ht, hm⟩
+    · rintro ⟨c, hc, hm⟩; exact ⟨(l true, c), hc, hm, rfl⟩
+  constructor
+  · intro h; funext s; ext m
+    by_cases hm : m ∈ Γ
+    · by_cases hC : Nonempty C
+      · obtain ⟨c⟩ := hC
+        let l : ∀ b, Lb S C b := fun b => match b with | true => s | false => c
+        exact not_iff_not.1 (((key B ⟨m, hm⟩ l).symm.trans (by rw [h])).trans (key B' ⟨m, hm⟩ l))
+      · exact ⟨fun _ => ⟨hm, fun c => (hC ⟨c⟩).elim⟩, fun _ => ⟨hm, fun c => (hC ⟨c⟩).elim⟩⟩
+    · exact ⟨fun h => absurd h.1 hm, fun h => absurd h.1 hm⟩
+  · intro h; funext m; ext l; rw [key, key, h]
+
+/-- **Withdrawal of contents**: the record is which contents, not already true on `Γ`, are asserted. -/
+theorem fut_contents_iff [Nonempty S] (B B' : Set (S × C)) :
+    Fut act (famS Γ ext) (along {false}) B B' ↔
+      ∀ c, ¬ Γ ⊆ ext c → ((∃ s, (s, c) ∈ B) ↔ ∃ s, (s, c) ∈ B') := by
+  rw [fut_along_iff]
+  have key : ∀ (B : Set (S × C)) (m : Γ) (l : ∀ b, Lb S C b),
+      l ∈ labRec Γ (fun t : S × C => ext t.2) lb {false} B m ↔
+        (m : M) ∉ ext (l false) ∧ ∃ s, (s, l false) ∈ B := by
+    intro B m l
+    simp only [labRec, Set.mem_ofPred_eq, Finset.mem_singleton, forall_eq]
+    constructor
+    · rintro ⟨⟨s, c⟩, ht, hm, hl⟩
+      have hl : c = l false := hl
+      subst hl; exact ⟨hm, s, ht⟩
+    · rintro ⟨hm, s, hs⟩; exact ⟨(s, l false), hs, hm, rfl⟩
+  constructor
+  · intro h c hc
+    obtain ⟨m, hm, hmc⟩ := Set.not_subset.1 hc
+    obtain ⟨s⟩ := ‹Nonempty S›
+    let l : ∀ b, Lb S C b := fun b => match b with | true => s | false => c
+    have e := Set.ext_iff.1 (congrFun h ⟨m, hm⟩) l
+    rw [key, key] at e
+    exact ⟨fun h => (e.1 ⟨hmc, h⟩).2, fun h => (e.2 ⟨hmc, h⟩).2⟩
+  · intro h; funext m; ext l; rw [key, key]
+    exact and_congr_right fun hm => h _ fun hs => hm (hs m.2)
+
+/-- **Withdrawal of sources and of contents**: the record is the incidence relation itself, on the
+contents not already true on `Γ`. -/
+theorem fut_both_iff (B B' : Set (S × C)) :
+    Fut act (famS Γ ext) (along {true, false}) B B' ↔
+      ∀ s c, ¬ Γ ⊆ ext c → ((s, c) ∈ B ↔ (s, c) ∈ B') := by
+  rw [fut_along_iff]
+  have key : ∀ (B : Set (S × C)) (m : Γ) (l : ∀ b, Lb S C b),
+      l ∈ labRec Γ (fun t : S × C => ext t.2) lb {true, false} B m ↔
+        (m : M) ∉ ext (l false) ∧ (l true, l false) ∈ B := by
+    intro B m l
+    simp only [labRec, Set.mem_ofPred_eq, Finset.mem_insert, Finset.mem_singleton, forall_eq_or_imp, forall_eq]
+    constructor
+    · rintro ⟨⟨s, c⟩, ht, hm, hl, hl'⟩
+      have hl : s = l true := hl
+      have hl' : c = l false := hl'
+      subst hl; subst hl'; exact ⟨hm, ht⟩
+    · rintro ⟨hm, hs⟩; exact ⟨(l true, l false), hs, hm, rfl, rfl⟩
+  constructor
+  · intro h s c hc
+    obtain ⟨m, hm, hmc⟩ := Set.not_subset.1 hc
+    let l : ∀ b, Lb S C b := fun b => match b with | true => s | false => c
+    have e := Set.ext_iff.1 (congrFun h ⟨m, hm⟩) l
+    rw [key, key] at e
+    exact ⟨fun h => (e.1 ⟨hmc, h⟩).2, fun h => (e.2 ⟨hmc, h⟩).2⟩
+  · intro h; funext m; ext l; rw [key, key]
+    exact and_congr_right fun hm => h _ _ fun hs => hm (hs m.2)
+
+/-- **When the present family suffices for withdrawal of sources**, over all bodies. -/
+theorem family_suffices_sources_iff :
+    (∀ B B' : Set (S × C), famS Γ ext B = famS Γ ext B' → Fut act (famS Γ ext) (along {true}) B B') ↔
+      Subsingleton S ∨ ∀ c, Γ ⊆ ext c := by
+  simp only [fut_sources_iff]
+  constructor
+  · intro h
+    refine or_iff_not_imp_left.2 fun hS c m hm => by_contra fun hc => ?_
+    rw [not_subsingleton_iff_nontrivial] at hS
+    obtain ⟨s, t, hst⟩ := hS
+    have := congrFun (h {(s, c)} {(t, c)} (by simp [famS, fam])) s
+    have h1 : m ∈ admits Γ ext {(t, c)} s := ⟨hm, fun c' h' => by simp [hst] at h'⟩
+    rw [← this] at h1
+    exact hc (h1.2 c rfl)
+  · rintro (hS | hc) B B' h
+    · funext s; ext m
+      have := Set.ext_iff.1 h m
+      simp only [famS, fam, Set.mem_ofPred_eq, Prod.forall] at this
+      constructor <;> rintro ⟨hm, H⟩ <;> refine ⟨hm, fun c hc => ?_⟩
+      · exact (this.1 ⟨hm, fun s' c' h' => H c' (Subsingleton.elim s' s ▸ h')⟩).2 s c hc
+      · exact (this.2 ⟨hm, fun s' c' h' => H c' (Subsingleton.elim s' s ▸ h')⟩).2 s c hc
+    · funext s; ext m
+      exact ⟨fun h => ⟨h.1, fun c _ => hc c h.1⟩, fun h => ⟨h.1, fun c _ => hc c h.1⟩⟩
+
+/-- `withdraw_via_support`, as the record's own reading. -/
+theorem fam_withdraw (B : Set (S × C)) (W : Set S) :
+    famS Γ ext (act B ⟨true, W⟩) = {m | m ∈ Γ ∧ ∀ s ∉ W, m ∈ admits Γ ext B s} := by
+  ext m
+  constructor
+  · rintro ⟨hm, h⟩; exact ⟨hm, fun s hs => ⟨hm, fun c hc => h (s, c) ⟨hc, hs⟩⟩⟩
+  · rintro ⟨hm, h⟩; exact ⟨hm, fun ⟨s, c⟩ ⟨hc, hs⟩ => (h s hs).2 c hc⟩
+
+/-- Sources one of whose contents excludes `m`. -/
+def against (ext : C → Set M) (B : Set (S × C)) (m : M) : Set S := {s | ∃ c, (s, c) ∈ B ∧ m ∉ ext c}
+
+theorem mem_fam_wd {B : Set (S × C)} {w : List (Σ b, Set (Lb S C b))} {l : List S}
+    (hw : w = l.map fun s => ⟨true, {s}⟩) {m : M} (hm : m ∈ Γ) :
+    m ∈ famS Γ ext (runOps act B w) ↔ ∀ s ∈ against ext B m, s ∈ l := by
+  subst hw
+  simp only [famS, fam, Set.mem_ofPred_eq, mem_run_wd, List.mem_map, hm, true_and, against]
+  constructor
+  · rintro H s ⟨c, hc, hmc⟩
+    by_contra hs
+    refine hmc (H (s, c) ⟨hc, ?_⟩)
+    rintro _ ⟨t, ht, rfl⟩ h
+    have h : s = t := h
+    exact hs (h ▸ ht)
+  · rintro H ⟨s, c⟩ ⟨hc, h⟩
+    by_contra hmc
+    exact h _ ⟨s, H s ⟨c, hc, hmc⟩, rfl⟩ rfl
+
+/-- **One source at a time**: two infinite sets of opposing sources cannot be told apart. -/
+theorem fut_single_sources_iff (B B' : Set (S × C)) :
+    Fut act (famS Γ ext) {o | ∃ s, o = ⟨true, {s}⟩} B B' ↔ ∀ m ∈ Γ,
+      against ext B m = against ext B' m ∨ (against ext B m).Infinite ∧ (against ext B' m).Infinite := by
+  have side : ∀ B B' : Set (S × C), Fut act (famS Γ ext) {o | ∃ s, o = ⟨true, {s}⟩} B B' → ∀ m ∈ Γ,
+      (against ext B m).Finite → against ext B' m ⊆ against ext B m := by
+    intro B B' h m hm hf s hs
+    have := Set.ext_iff.1 (h (hf.toFinset.toList.map fun s => ⟨true, {s}⟩) (by
+      intro o ho; obtain ⟨s, -, rfl⟩ := List.mem_map.1 ho; exact ⟨s, rfl⟩)) m
+    have := (mem_fam_wd rfl hm).symm.trans (this.trans (mem_fam_wd rfl hm))
+    simpa using this.1 (by simp) s hs
+  constructor
+  · intro h m hm
+    have h' : Fut act (famS Γ ext) {o | ∃ s, o = ⟨true, {s}⟩} B' B := fun w hw => (h w hw).symm
+    by_cases h1 : (against ext B m).Finite
+    · have h2 := side B B' h m hm h1
+      exact .inl ((side B' B h' m hm (h1.subset h2)).antisymm h2)
+    · by_cases h2 : (against ext B' m).Finite
+      · exact absurd (h2.subset (side B' B h' m hm h2)) h1
+      · exact .inr ⟨h1, h2⟩
+  · intro h w hw
+    obtain ⟨l, rfl⟩ : ∃ l : List S, w = l.map fun s => (⟨true, {s}⟩ : Σ b, Set (Lb S C b)) := by
+      induction w with
+      | nil => exact ⟨[], rfl⟩
+      | cons o w ih =>
+        obtain ⟨s, rfl⟩ := hw o (by simp)
+        obtain ⟨l, rfl⟩ := ih fun o ho => hw o (by simp [ho])
+        exact ⟨s :: l, rfl⟩
+    ext m
+    by_cases hm : m ∈ Γ
+    · refine (mem_fam_wd rfl hm).trans (Iff.trans ?_ (mem_fam_wd rfl hm).symm)
+      rcases h m hm with e | ⟨h1, h2⟩
+      · rw [e]
+      · have no : ∀ A : Set S, A.Infinite → ¬ ∀ s ∈ A, s ∈ l := fun A hA H =>
+          hA ((List.finite_toSet l).subset H)
+        exact iff_of_false (no _ h1) (no _ h2)
+    · exact ⟨fun h => absurd h.1 hm, fun h => absurd h.1 hm⟩
+
+/-- One source's claims may be merged or split without changing any withdrawal of sources; in
+particular the strict claim "`p`, and `c`" and the two claims `p`, `c`. -/
+theorem merge_same_source (s : S) (p c : Set M) :
+    Fut act (famS Γ (id : Set M → Set M)) (along {true}) {(s, p ∩ c)} {(s, p), (s, c)} := by
+  rw [fut_sources_iff]; funext t; ext m
+  by_cases h : t = s <;> simp [admits, h]
+
+/-- The list form: `withdraw_via_support` for claims of any type `X`. -/
+theorem list_withdraw {X : Type} (base : Set M) (src : X → ℕ) (holds : X → M → Prop) (s : ℕ) (xs : List X) :
+    {m | m ∈ base ∧ ∀ x ∈ xs.filter (fun x => src x != s), holds x m} =
+      famS base (id : Set M → Set M) (act {t | ∃ x ∈ xs, t = (src x, {m | holds x m})} ⟨true, {s}⟩) := by
+  ext m
+  simp only [famS, fam, wd, Set.mem_ofPred_eq, List.mem_filter, bne_iff_ne, ne_eq]
+  constructor
+  · rintro ⟨hb, h⟩; refine ⟨hb, ?_⟩
+    rintro _ ⟨⟨x, hx, rfl⟩, hs⟩; exact h x ⟨hx, hs⟩
+  · rintro ⟨hb, h⟩; exact ⟨hb, fun x ⟨hx, hs⟩ => h _ ⟨⟨x, hx, rfl⟩, hs⟩⟩
+
+end Sourced
+
+/-- **Separately adequate, jointly inadequate**, for plain assertions with different extensions:
+contents `true ⊂ false` (`{0} ⊂ {0,1}` in three cases), sources `true`, `false`. -/
+theorem sources_contents_not_joint :
+    let ext : Bool → Set (Fin 3) := fun c => bif c then {0} else {0, 1}
+    let B : Set (Bool × Bool) := {(true, true), (false, true), (false, false)}
+    let B' : Set (Bool × Bool) := {(true, true), (true, false), (false, true)}
+    Fut act (famS Set.univ ext) (along {true}) B B' ∧ Fut act (famS Set.univ ext) (along {false}) B B' ∧
+      ¬ Fut act (famS Set.univ ext) (along {true, false}) B B' := by
+  intro ext B B'
+  refine ⟨(fut_sources_iff _ _).2 ?_, (fut_contents_iff _ _).2 ?_, fun h => ?_⟩
+  · funext s; ext m
+    cases s <;> simp only [admits, B, B', ext, Set.mem_ofPred_eq, Set.mem_univ, true_and, Bool.forall_bool] <;>
+      simp <;> tauto
+  · intro c _; cases c <;> simp [B, B']
+  · have := (fut_both_iff _ _).1 h false false (by
+      intro h; have := h (Set.mem_univ (2 : Fin 3)); simp [ext] at this)
+    simp [B, B'] at this
+
+/-! ## 3. Strict claim and conditional claim, after the premise's source is withdrawn -/
+section Presupposed
+variable {M : Type} {Γ : Set M} {p L : Set M}
+
+/-- Contents: `none` the premise, `some true` the strict claim, `some false` the conditional. -/
+def pc (p L : Set M) : Option Bool → Set M
+  | none => p
+  | some true => L
+  | some false => {m | m ∈ p → m ∈ L}
+
+/-- Source `true` asserts the premise and `false` the claim. -/
+def strictB : Set (Bool × Option Bool) := {(true, none), (false, some true)}
+def condB : Set (Bool × Option Bool) := {(true, none), (false, some false)}
+
+theorem strict_cond_same :
+    famS Γ (pc p L) strictB = famS Γ (pc p L) condB := by
+  ext m; simp only [famS, fam, strictB, condB, pc, Set.mem_ofPred_eq, Set.mem_insert_iff,
+    Set.mem_singleton_iff, forall_eq_or_imp, forall_eq]; tauto
+
+/-- **Exact form of `withdraw_presupposed`**: the two have one future exactly when no case lacks `p`. -/
+theorem strict_cond_fut_iff (hL : ∀ m ∈ Γ, m ∈ L → m ∈ p) :
+    Fut act (famS Γ (pc p L)) (along {true}) strictB condB ↔ Γ ⊆ p := by
+  rw [fut_sources_iff]
+  constructor
+  · intro h m hm
+    by_contra hp
+    have h1 : m ∈ admits Γ (pc p L) condB false :=
+      ⟨hm, fun c hc => by simp [condB] at hc; subst hc; exact fun h => absurd h hp⟩
+    rw [← h] at h1
+    exact hp (hL m hm (h1.2 (some true) (by simp [strictB])))
+  · intro h; funext s; ext m
+    cases s <;> simp only [admits, strictB, condB, Set.mem_ofPred_eq] <;> simp [pc]
+    exact fun hm => .inl (h hm)
+
+open Cascade.Family (restrict) in
+/-- The last clause of `withdraw_presupposed` with its hypothesis shown necessary. -/
+theorem no_function_iff {Γ : Set M} {p L : M → Prop} (hL : ∀ m ∈ Γ, L m → p m) :
+    (¬ ∃ W : Set M → Set M, W (restrict (restrict Γ p) L) = restrict Γ L ∧
+        W (restrict (restrict Γ p) fun m => p m → L m) = restrict Γ fun m => p m → L m) ↔
+      ∃ m ∈ Γ, ¬ p m := by
+  have e : restrict (restrict Γ p) L = restrict (restrict Γ p) fun m => p m → L m := by
+    ext m; simp only [restrict, Set.mem_ofPred_eq]; tauto
+  constructor
+  · intro h; by_contra hn; push Not at hn
+    refine h ⟨fun _ => restrict Γ L, rfl, ?_⟩
+    ext m; simp only [restrict, Set.mem_ofPred_eq]
+    exact ⟨fun h => ⟨h.1, fun _ => h.2⟩, fun h => ⟨h.1, h.2 (hn m h.1)⟩⟩
+  · rintro ⟨m, hm, hp⟩ ⟨W, h1, h2⟩
+    rw [← e, h1] at h2
+    have : m ∈ restrict Γ L := h2 ▸ ⟨hm, fun h => absurd h hp⟩
+    exact hp (hL m hm this.2)
+
+end Presupposed
+
+/-! ## 4. Conditional assertion proper: nothing is claimed until the antecedent is accepted -/
+section Conditional
+variable {M S P : Type}
+
+/-- `claims (s, a, c)`: source `s` asserts `c`, outright (`a = none`) or on condition `a = some p`.
+`acc` is the set of accepted antecedents. -/
+structure Body (M S P : Type) where
+  claims : Set (S × Option P × Set M)
+  acc : Set P
+
+inductive COp (S P : Type)
+  | withdraw (W : Set S)
+  | accept (p : P)
+  | retract (R : Set P)
+
+def step (b : Body M S P) : COp S P → Body M S P
+  | .withdraw W => ⟨{t | t ∈ b.claims ∧ t.1 ∉ W}, b.acc⟩
+  | .accept p => ⟨b.claims, insert p b.acc⟩
+  | .retract R => ⟨b.claims, b.acc \ R⟩
+
+variable (Γ : Set M) (ext : P → Set M)
+
+/-- Accepted antecedents hold, and so do the claims made outright or on accepted antecedents. -/
+def cfam (b : Body M S P) : Set M :=
+  {m | m ∈ Γ ∧ (∀ p ∈ b.acc, m ∈ ext p) ∧
+    ∀ s a c, (s, a, c) ∈ b.claims → (∀ p, a = some p → p ∈ b.acc) → m ∈ c}
+
+/-- Sources that exclude `m` outright. -/
+def out (b : Body M S P) (m : M) : Set S := {s | ∃ c, (s, none, c) ∈ b.claims ∧ m ∉ c}
+
+/-- Conditional claims that would exclude `m`: the antecedent holds at `m`, the source does not already
+exclude `m` outright, and the consequent fails. -/
+def dorm (b : Body M S P) (m : M) : Set (S × P) :=
+  {x | m ∈ ext x.2 ∧ x.1 ∉ out b m ∧ ∃ c, (x.1, some x.2, c) ∈ b.claims ∧ m ∉ c}
+
+variable {Γ ext}
+
+theorem mem_cfam {b : Body M S P} {m : M} : m ∈ cfam Γ ext b ↔
+    m ∈ Γ ∧ (∀ p ∈ b.acc, m ∈ ext p) ∧ (∀ s, s ∉ out b m) ∧ ∀ s, ∀ p ∈ b.acc, (s, p) ∉ dorm ext b m := by
+  constructor
+  · rintro ⟨h1, h2, h3⟩
+    refine ⟨h1, h2, ?_, ?_⟩
+    · rintro s ⟨c, hc, hm⟩; exact hm (h3 s none c hc (by simp))
+    · rintro s p hp ⟨-, -, c, hc, hm⟩; exact hm (h3 s (some p) c hc (by rintro _ ⟨⟩; exact hp))
+  · rintro ⟨h1, h2, h3, h4⟩
+    refine ⟨h1, h2, fun s a c hc ha => by_contra fun hm => ?_⟩
+    cases a with
+    | none => exact h3 s ⟨c, hc, hm⟩
+    | some p => exact h4 s p (ha p rfl) ⟨h2 p (ha p rfl), h3 s, c, hc, hm⟩
+
+theorem out_withdraw (b : Body M S P) (W : Set S) (m : M) : out (step b (.withdraw W)) m = out b m \ W := by
+  ext s; simp only [out, step, Set.mem_ofPred_eq, Set.mem_sdiff]; tauto
+
+theorem dorm_withdraw (b : Body M S P) (W : Set S) (m : M) :
+    dorm ext (step b (.withdraw W)) m = {x | x ∈ dorm ext b m ∧ x.1 ∉ W} := by
+  ext x; simp only [dorm, out_withdraw]
+  simp only [step, Set.mem_ofPred_eq, Set.mem_sdiff]
+  constructor
+  · rintro ⟨h1, h2, c, ⟨h3, h4⟩, h5⟩; exact ⟨⟨h1, fun h => h2 ⟨h, h4⟩, c, h3, h5⟩, h4⟩
+  · rintro ⟨⟨h1, h2, c, h3, h5⟩, h4⟩; exact ⟨h1, fun h => h2 h.1, c, ⟨h3, h4⟩, h5⟩
+
+theorem out_accept (b : Body M S P) (p : P) : out (step b (.accept p)) = out b := rfl
+theorem dorm_accept (b : Body M S P) (p : P) : dorm ext (step b (.accept p)) = dorm ext b := rfl
+theorem out_retract (b : Body M S P) (R : Set P) : out (step b (.retract R)) = out b := rfl
+theorem dorm_retract (b : Body M S P) (R : Set P) : dorm ext (step b (.retract R)) = dorm ext b := rfl
+
+/-- Acceptance of `p` can be seen: `p` excludes a case, or some conditional on `p` would. -/
+def Vis (Γ : Set M) (ext : P → Set M) (b : Body M S P) (p : P) : Prop :=
+  ∃ m ∈ Γ, m ∉ ext p ∨ ∃ s, (s, p) ∈ dorm ext b m
+
+/-- **Canonical record under all three operations** (withdraw sources, accept, retract). -/
+theorem fut_all_iff (b b' : Body M S P) :
+    Fut step (cfam Γ ext) Set.univ b b' ↔
+      (∀ m ∈ Γ, out b m = out b' m ∧ dorm ext b m = dorm ext b' m) ∧
+        ∀ p, Vis Γ ext b p → (p ∈ b.acc ↔ p ∈ b'.acc) := by
+  constructor
+  · intro h
+    have ho : ∀ m ∈ Γ, out b m = out b' m := by
+      intro m hm; ext s
+      have := Set.ext_iff.1 (h [.retract Set.univ, .withdraw {s}ᶜ] (by simp)) m
+      simp only [runOps, List.foldl, mem_cfam, out_withdraw, dorm_withdraw, out_retract, dorm_retract] at this
+      simp [step, hm] at this
+      constructor <;> intro hs <;> by_contra hn
+      · exact this.2 (fun t ht e => hn (e ▸ ht)) s hs rfl
+      · exact this.1 (fun t ht e => hn (e ▸ ht)) s hs rfl
+    refine ⟨fun m hm => ⟨ho m hm, ?_⟩, ?_⟩
+    · ext ⟨s, p⟩
+      by_cases hp : m ∈ ext p
+      swap; · exact ⟨fun h => absurd h.1 hp, fun h => absurd h.1 hp⟩
+      by_cases hs : s ∈ out b m
+      · exact ⟨fun h => absurd hs h.2.1, fun h => absurd (ho m hm ▸ hs) h.2.1⟩
+      have hs' : s ∉ out b' m := ho m hm ▸ hs
+      have := Set.ext_iff.1 (h [.retract Set.univ, .withdraw {s}ᶜ, .accept p] (by simp)) m
+      simp only [runOps, List.foldl, mem_cfam, out_withdraw, dorm_withdraw, out_retract, dorm_retract,
+        out_accept, dorm_accept] at this
+      simp [step, hm, hp] at this
+      have e1 : ∀ t, t ∈ out b m → ¬ t = s := by rintro t ht rfl; exact hs ht
+      have e2 : ∀ t, t ∈ out b' m → ¬ t = s := by rintro t ht rfl; exact hs' ht
+      have t : (∀ t, (t, p) ∈ dorm ext b m → ¬ t = s) ↔ ∀ t, (t, p) ∈ dorm ext b' m → ¬ t = s := by
+        constructor <;> intro k
+        · exact fun t ht => (this.1 ⟨e1, fun t ht => k t ht⟩).2 t ht
+        · exact fun t ht => (this.2 ⟨e2, fun t ht => k t ht⟩).2 t ht
+      constructor <;> intro hs <;> by_contra hn
+      · exact t.2 (fun t ht e => hn (e ▸ ht)) s hs rfl
+      · exact t.1 (fun t ht e => hn (e ▸ ht)) s hs rfl
+    · rintro p ⟨m, hm, hp⟩
+      by_cases hmp : m ∈ ext p
+      · obtain ⟨s, hs⟩ := hp.resolve_left (fun h => h hmp)
+        have hs1 := hs.2.1
+        have := Set.ext_iff.1 (h [.retract {p}ᶜ, .withdraw {s}ᶜ] (by simp)) m
+        simp only [runOps, List.foldl, mem_cfam, out_withdraw, dorm_withdraw, out_retract, dorm_retract] at this
+        have hd : (s, p) ∈ dorm ext b' m := by
+          -- already known for this case
+          by_contra hn
+          have h2 := Set.ext_iff.1 (h [.retract Set.univ, .withdraw {s}ᶜ, .accept p] (by simp)) m
+          simp only [runOps, List.foldl, mem_cfam, out_withdraw, dorm_withdraw, out_retract, dorm_retract,
+            out_accept, dorm_accept] at h2
+          simp [step, hm, hmp] at h2
+          have e2 : ∀ t, t ∈ out b' m → ¬ t = s := by rintro t ht rfl; exact hs1 (ho m hm ▸ ht)
+          exact (h2.2 ⟨e2, fun t ht hts => hn (hts ▸ ht)⟩).2 s hs rfl
+        have e1 : ∀ t, t ∈ out b m → ¬ t = s := by rintro t ht rfl; exact hs1 ht
+        have e2 : ∀ t, t ∈ out b' m → ¬ t = s := by rintro t ht rfl; exact hs1 (ho m hm ▸ ht)
+        constructor <;> intro hpa <;> by_contra hn
+        · refine (this.2 ⟨hm, ?_, ?_, ?_⟩).2.2.2 s p ⟨hpa, by simp⟩ ⟨hs, by simp⟩
+          · rintro q ⟨hq, hq'⟩; simp at hq'; subst hq'; exact absurd hq hn
+          · rintro t ⟨ht, ht'⟩; simp at ht'; exact e2 t ht ht'
+          · rintro t q ⟨hq, hq'⟩; simp at hq'; subst hq'; exact absurd hq hn
+        · refine (this.1 ⟨hm, ?_, ?_, ?_⟩).2.2.2 s p ⟨hpa, by simp⟩ ⟨hd, by simp⟩
+          · rintro q ⟨hq, hq'⟩; simp at hq'; subst hq'; exact absurd hq hn
+          · rintro t ⟨ht, ht'⟩; simp at ht'; exact e1 t ht ht'
+          · rintro t q ⟨hq, hq'⟩; simp at hq'; subst hq'; exact absurd hq hn
+      · have := Set.ext_iff.1 (h [.retract {p}ᶜ, .withdraw Set.univ] (by simp)) m
+        simp only [runOps, List.foldl, mem_cfam, out_withdraw, dorm_withdraw, out_retract, dorm_retract] at this
+        simp [step, hm] at this
+        constructor <;> intro hpa <;> by_contra hn
+        · exact hmp (this.2 (fun q hq hqp => absurd (hqp ▸ hq) hn) p hpa rfl)
+        · exact hmp (this.1 (fun q hq hqp => absurd (hqp ▸ hq) hn) p hpa rfl)
+  · refine le_fut (fun b b' : Body M S P => (∀ m ∈ Γ, out b m = out b' m ∧ dorm ext b m = dorm ext b' m) ∧
+      ∀ p, Vis Γ ext b p → (p ∈ b.acc ↔ p ∈ b'.acc)) ?_ ?_
+    · rintro b b' ⟨h1, h2⟩
+      ext m
+      rw [mem_cfam, mem_cfam]
+      refine and_congr_right fun hm => ?_
+      obtain ⟨ho, hd⟩ := h1 m hm
+      rw [ho, hd]
+      constructor
+      · rintro ⟨a1, a2, a3⟩
+        refine ⟨fun p hp => by_contra fun hn => hn (a1 p ((h2 p ⟨m, hm, .inl hn⟩).2 hp)), a2,
+          fun s p hp hs => a3 s p ((h2 p ⟨m, hm, .inr ⟨s, hd ▸ hs⟩⟩).2 hp) hs⟩
+      · rintro ⟨a1, a2, a3⟩
+        refine ⟨fun p hp => by_contra fun hn => hn (a1 p ((h2 p ⟨m, hm, .inl hn⟩).1 hp)), a2,
+          fun s p hp hs => a3 s p ((h2 p ⟨m, hm, .inr ⟨s, hd ▸ hs⟩⟩).1 hp) hs⟩
+    · rintro b b' (W | p | R) - ⟨h1, h2⟩
+      · refine ⟨fun m hm => ?_, fun p ⟨m, hm, hp⟩ => h2 p ⟨m, hm, hp.imp_right fun ⟨s, hs⟩ => ⟨s, ?_⟩⟩⟩
+        · rw [out_withdraw, out_withdraw, dorm_withdraw, dorm_withdraw, (h1 m hm).1, (h1 m hm).2]
+          exact ⟨rfl, rfl⟩
+        · rw [dorm_withdraw] at hs; exact hs.1
+      · refine ⟨h1, fun q hq => ?_⟩
+        simp only [step, Set.mem_insert_iff]; rw [h2 q hq]
+      · refine ⟨h1, fun q hq => ?_⟩
+        simp only [step, Set.mem_sdiff]; rw [h2 q hq]
+
+/-- Sources whose claims in force exclude `m`. -/
+def blk (ext : P → Set M) (b : Body M S P) (m : M) : Set S :=
+  {s | s ∈ out b m ∨ ∃ p ∈ b.acc, (s, p) ∈ dorm ext b m}
+
+/-- Conditional claims still waiting at `m`. -/
+def wait (ext : P → Set M) (b : Body M S P) (m : M) : Set (S × P) :=
+  {x | x ∈ dorm ext b m ∧ x.1 ∉ blk ext b m}
+
+def noRetract : Set (COp S P) := {o | ∀ R, o ≠ .retract R}
+
+theorem mem_cfam' {b : Body M S P} {m : M} :
+    m ∈ cfam Γ ext b ↔ m ∈ Γ ∧ (∀ p ∈ b.acc, m ∈ ext p) ∧ blk ext b m = ∅ := by
+  rw [mem_cfam, Set.eq_empty_iff_forall_notMem]
+  simp only [blk, Set.mem_ofPred_eq, not_or, not_exists, not_and, forall_and]
+
+/-- **Canonical record for withdrawing sources and accepting antecedents.** -/
+theorem fut_noRetract_iff (b b' : Body M S P) :
+    Fut step (cfam Γ ext) noRetract b b' ↔ ∀ m ∈ Γ,
+      ((∀ p ∈ b.acc, m ∈ ext p) ↔ ∀ p ∈ b'.acc, m ∈ ext p) ∧
+        ((∀ p ∈ b.acc, m ∈ ext p) → blk ext b m = blk ext b' m ∧ wait ext b m = wait ext b' m) := by
+  have bw : ∀ (b : Body M S P) W m, blk ext (step b (.withdraw W)) m = blk ext b m \ W := by
+    intro b W m; ext s
+    simp only [blk, out_withdraw, dorm_withdraw, Set.mem_ofPred_eq, Set.mem_sdiff]
+    simp only [step]
+    constructor
+    · rintro (⟨h, hW⟩ | ⟨p, hp, h, hW⟩); exacts [⟨.inl h, hW⟩, ⟨.inr ⟨p, hp, h⟩, hW⟩]
+    · rintro ⟨h | ⟨p, hp, h⟩, hW⟩; exacts [.inl ⟨h, hW⟩, .inr ⟨p, hp, h, hW⟩]
+  have ww : ∀ (b : Body M S P) W m, wait ext (step b (.withdraw W)) m = {x | x ∈ wait ext b m ∧ x.1 ∉ W} := by
+    intro b W m; ext x
+    simp only [wait, bw, dorm_withdraw, Set.mem_ofPred_eq, Set.mem_sdiff]; tauto
+  have ba : ∀ (b : Body M S P) p m, blk ext (step b (.accept p)) m = blk ext b m ∪ {s | (s, p) ∈ wait ext b m} := by
+    intro b p m; ext s
+    simp only [wait, Set.mem_union, Set.mem_ofPred_eq]
+    by_cases hs : s ∈ blk ext b m
+    · simp only [hs, true_or, iff_true]
+      exact hs.imp id fun ⟨q, hq, h⟩ => ⟨q, .inr hq, h⟩
+    · simp only [hs, false_or, not_false_eq_true, and_true]
+      constructor
+      · rintro (h | ⟨q, rfl | hq, h⟩); exacts [absurd (.inl h) hs, h, absurd (.inr ⟨q, hq, h⟩) hs]
+      · exact fun h => .inr ⟨p, .inl rfl, h⟩
+  have wa : ∀ (b : Body M S P) p m,
+      wait ext (step b (.accept p)) m = {x | x ∈ wait ext b m ∧ (x.1, p) ∉ wait ext b m} := by
+    intro b p m; ext x
+    have : x ∈ wait ext (step b (.accept p)) m ↔
+      x ∈ dorm ext b m ∧ x.1 ∉ blk ext (step b (.accept p)) m := Iff.rfl
+    rw [this, ba]
+    simp only [Set.mem_union, Set.mem_ofPred_eq, not_or]
+    simp only [wait, Set.mem_ofPred_eq]; tauto
+  constructor
+  · intro h m hm
+    have h0 : (∀ p ∈ b.acc, m ∈ ext p) ↔ ∀ p ∈ b'.acc, m ∈ ext p := by
+      have := Set.ext_iff.1 (h [.withdraw Set.univ] (by simp [noRetract])) m
+      simp only [runOps, List.foldl, mem_cfam', bw] at this
+      simpa [step, hm] using this
+    refine ⟨h0, fun hb => ?_⟩
+    have hb' := h0.1 hb
+    have h1 : blk ext b m = blk ext b' m := by
+      ext s
+      have := Set.ext_iff.1 (h [.withdraw {s}ᶜ] (by simp [noRetract])) m
+      simp only [runOps, List.foldl, mem_cfam', bw] at this
+      simp only [step, hm, true_and, Set.eq_empty_iff_forall_notMem, Set.mem_sdiff, Set.mem_compl_iff,
+        Set.mem_singleton_iff, not_and, not_not] at this
+      have t1 : (∀ x ∈ blk ext b m, ¬ x = s) ↔ ∀ x ∈ blk ext b' m, ¬ x = s :=
+        ⟨fun k => (this.1 ⟨hb, k⟩).2, fun k => (this.2 ⟨hb', k⟩).2⟩
+      constructor <;> intro hs <;> by_contra hn
+      · exact t1.2 (fun x hx e => hn (e ▸ hx)) s hs rfl
+      · exact t1.1 (fun x hx e => hn (e ▸ hx)) s hs rfl
+    refine ⟨h1, ?_⟩
+    ext ⟨s, p⟩
+    by_cases hp : m ∈ ext p
+    swap; · exact ⟨fun h => absurd h.1.1 hp, fun h => absurd h.1.1 hp⟩
+    by_cases hs : s ∈ blk ext b m
+    · exact ⟨fun h => absurd hs h.2, fun h => absurd (h1 ▸ hs) h.2⟩
+    have hs' : s ∉ blk ext b' m := h1 ▸ hs
+    have := Set.ext_iff.1 (h [.withdraw {s}ᶜ, .accept p] (by simp [noRetract])) m
+    simp only [runOps, List.foldl, mem_cfam', ba, bw, ww] at this
+    simp only [step, hm, true_and, Set.mem_insert_iff, forall_eq_or_imp, hp,
+      Set.eq_empty_iff_forall_notMem, Set.mem_union, Set.mem_sdiff, Set.mem_compl_iff,
+      Set.mem_singleton_iff, Set.mem_ofPred_eq, not_or, not_and, not_not] at this
+    constructor <;> intro hw <;> by_contra hn
+    · exact ((this.2 ⟨hb', fun x => ⟨fun hx e => hs' (e ▸ hx), fun hx e => hn (e ▸ hx)⟩⟩).2 s).2 hw rfl
+    · exact ((this.1 ⟨hb, fun x => ⟨fun hx e => hs (e ▸ hx), fun hx e => hn (e ▸ hx)⟩⟩).2 s).2 hw rfl
+  · refine le_fut (fun b b' : Body M S P => ∀ m ∈ Γ,
+      ((∀ p ∈ b.acc, m ∈ ext p) ↔ ∀ p ∈ b'.acc, m ∈ ext p) ∧
+        ((∀ p ∈ b.acc, m ∈ ext p) → blk ext b m = blk ext b' m ∧ wait ext b m = wait ext b' m)) ?_ ?_
+    · intro b b' h; ext m; rw [mem_cfam', mem_cfam']
+      refine and_congr_right fun hm => ?_
+      obtain ⟨h0, h1⟩ := h m hm
+      constructor
+      · rintro ⟨a, e⟩; exact ⟨h0.1 a, (h1 a).1 ▸ e⟩
+      · rintro ⟨a, e⟩; exact ⟨h0.2 a, (h1 (h0.2 a)).1 ▸ e⟩
+    · rintro b b' (W | p | R) ho h m hm
+      · obtain ⟨h0, h1⟩ := h m hm
+        exact ⟨h0, fun a => by rw [bw, bw, ww, ww, (h1 a).1, (h1 a).2]; exact ⟨rfl, rfl⟩⟩
+      · obtain ⟨h0, h1⟩ := h m hm
+        have e : ∀ b : Body M S P, (∀ q ∈ (step b (.accept p)).acc, m ∈ ext q) ↔
+          m ∈ ext p ∧ ∀ q ∈ b.acc, m ∈ ext q := fun b => by simp [step]
+        rw [e, e]
+        exact ⟨and_congr_right fun _ => h0, fun a => by
+          rw [ba, ba, wa, wa, (h1 a.2).1, (h1 a.2).2]; exact ⟨rfl, rfl⟩⟩
+      · exact absurd rfl (ho R)
+
+/-- **Conditional assertion is eliminable** (without loss for any later withdrawal, acceptance or
+retraction) exactly when no conditional claim could ever exclude a case. -/
+theorem eliminable_iff (b : Body M S P) :
+    (∃ b' : Body M S P, (∀ s p c, (s, some p, c) ∉ b'.claims) ∧ Fut step (cfam Γ ext) Set.univ b b') ↔
+      ∀ m ∈ Γ, dorm ext b m = ∅ := by
+  constructor
+  · rintro ⟨b', hn, h⟩ m hm
+    rw [(((fut_all_iff b b').1 h).1 m hm).2]
+    ext ⟨s, p⟩; simp only [Set.mem_empty_iff_false, iff_false]
+    rintro ⟨-, -, c, hc, -⟩; exact hn s p c hc
+  · intro h
+    refine ⟨⟨{t | t ∈ b.claims ∧ t.2.1 = none}, b.acc⟩, fun s p c hc => by simp at hc, ?_⟩
+    have ho : ∀ m, out b m = out (⟨{t | t ∈ b.claims ∧ t.2.1 = none}, b.acc⟩ : Body M S P) m := by
+      intro m; ext s; simp [out]
+    refine (fut_all_iff _ _).2 ⟨fun m hm => ⟨ho m, ?_⟩, fun p _ => Iff.rfl⟩
+    rw [h m hm]; ext ⟨s, p⟩; simp [dorm]
+
+/-- **Accepting an antecedent restricts by it exactly when no waiting claim is released.** -/
+theorem accept_eq_restrict_iff (b : Body M S P) (p : P) :
+    cfam Γ ext (step b (.accept p)) = Cascade.Family.restrict (cfam Γ ext b) (· ∈ ext p) ↔
+      ∀ m ∈ cfam Γ ext b, ∀ s, (s, p) ∉ dorm ext b m := by
+  constructor
+  · intro h m hm s hs
+    have : m ∈ cfam Γ ext (step b (.accept p)) := h ▸ ⟨hm, hs.1⟩
+    exact (mem_cfam.1 this).2.2.2 s p (.inl rfl) hs
+  · intro h; ext m
+    simp only [Cascade.Family.restrict, Set.mem_ofPred_eq]
+    rw [mem_cfam, mem_cfam, out_accept, dorm_accept]
+    constructor
+    · rintro ⟨h1, h2, h3, h4⟩
+      exact ⟨⟨h1, fun q hq => h2 q (.inr hq), h3, fun s q hq => h4 s q (.inr hq)⟩, h2 p (.inl rfl)⟩
+    · rintro ⟨⟨h1, h2, h3, h4⟩, hp⟩
+      refine ⟨h1, ?_, h3, ?_⟩
+      · rintro q (rfl | hq); exacts [hp, h2 q hq]
+      · rintro s q (rfl | hq); exacts [h m (mem_cfam.2 ⟨h1, h2, h3, h4⟩) s, h4 s q hq]
+
+/-- The consequent matters only where the antecedent holds. -/
+theorem consequent_inside (s : S) (p : P) (c c' : Set M) (A : Set P)
+    (h : ∀ m ∈ Γ, m ∈ ext p → (m ∈ c ↔ m ∈ c')) :
+    Fut step (cfam Γ ext) Set.univ (⟨{(s, some p, c)}, A⟩ : Body M S P) ⟨{(s, some p, c')}, A⟩ := by
+  refine (fut_all_iff _ _).2 ⟨fun m hm => ⟨by simp [out], ?_⟩, fun _ _ => Iff.rfl⟩
+  ext ⟨t, q⟩; simp only [dorm, out, Set.mem_ofPred_eq, Set.mem_singleton_iff, Prod.mk.injEq]
+  constructor <;> rintro ⟨h1, h2, d, ⟨rfl, hq, rfl⟩, hd⟩ <;> cases hq <;>
+    refine ⟨h1, by simp, _, ⟨rfl, rfl, rfl⟩, ?_⟩
+  · exact fun k => hd ((h m hm h1).2 k)
+  · exact fun k => hd ((h m hm h1).1 k)
+
+/-- **Who made the conditional**: two bodies with one family, alike under every withdrawal of sources
+and alike under every acceptance, unlike when an antecedent is accepted and a source withdrawn. -/
+theorem who_made_the_conditional {s t : S} (hst : s ≠ t) (p : P) (c : Set M) {m : M} (hm : m ∈ Γ)
+    (hp : m ∈ ext p) (hc : m ∉ c) :
+    let b : Body M S P := ⟨{(s, some p, c)}, ∅⟩
+    let b' : Body M S P := ⟨{(t, some p, c)}, ∅⟩
+    Fut step (cfam Γ ext) {o | ∃ W, o = .withdraw W} b b' ∧
+      Fut step (cfam Γ ext) {o | ∃ q, o = .accept q} b b' ∧
+      ¬ Fut step (cfam Γ ext) ({o | ∃ W, o = .withdraw W} ∪ {o | ∃ q, o = .accept q}) b b' := by
+  intro b b'
+  refine ⟨?_, ?_, fun h => ?_⟩
+  · refine le_fut (fun x y : Body M S P => x.acc = ∅ ∧ y.acc = ∅ ∧ (∀ m, out x m = ∅) ∧ ∀ m, out y m = ∅)
+      ?_ ?_ ⟨rfl, rfl, fun m => by simp [out, b], fun m => by simp [out, b']⟩
+    · rintro x y ⟨h1, h2, h3, h4⟩; ext m; rw [mem_cfam, mem_cfam]; simp [h1, h2, h3, h4]
+    · rintro x y _ ⟨W, rfl⟩ ⟨h1, h2, h3, h4⟩
+      exact ⟨h1, h2, fun m => by simp [out_withdraw, h3], fun m => by simp [out_withdraw, h4]⟩
+  · refine le_fut (fun x y : Body M S P => x.acc = y.acc ∧ x.claims = b.claims ∧ y.claims = b'.claims)
+      ?_ ?_ ⟨rfl, rfl, rfl⟩
+    · rintro x y ⟨h1, h2, h3⟩; ext m
+      simp only [cfam, h1, h2, h3, b, b', Set.mem_ofPred_eq, Set.mem_singleton_iff, Prod.mk.injEq]
+      refine and_congr_right fun _ => and_congr_right fun _ => ⟨fun H u a d hu ha => ?_, fun H u a d hu ha => ?_⟩
+      · exact H s a d ⟨rfl, hu.2⟩ ha
+      · exact H t a d ⟨rfl, hu.2⟩ ha
+    · rintro x y _ ⟨q, rfl⟩ ⟨h1, h2, h3⟩; exact ⟨by simp [step, h1], h2, h3⟩
+  · have := Set.ext_iff.1 (h [.withdraw {s}, .accept p] (by simp)) m
+    simp only [cfam, runOps, List.foldl, step, b, b', Set.mem_ofPred_eq] at this
+    refine hc ((this.1 ⟨hm, by simp [hp], ?_⟩).2.2 t (some p) c ⟨rfl, by simpa using hst.symm⟩ (by simp))
+    rintro u a d ⟨hu, hu'⟩ -
+    simp only [Set.mem_singleton_iff, Prod.mk.injEq] at hu hu'
+    exact absurd hu.1 hu'
+
+theorem single {s₀ : S} {a₀ : Option P} {c₀ : Set M} {Q : Option P → Set M → Prop} :
+    (∀ s a c, (s, a, c) ∈ ({(s₀, a₀, c₀)} : Set (S × Option P × Set M)) → Q a c) ↔ Q a₀ c₀ :=
+  ⟨fun h => h s₀ a₀ c₀ rfl, by rintro h _ _ _ ⟨⟩; exact h⟩
+
+/-- **Conditional assertion is not assertion of the material conditional**: they agree at present only if
+the conditional already holds throughout `Γ`, and always agree once `p` is accepted. -/
+theorem material_vs_conditional (s : S) (p : P) (c : Set M) :
+    let b : Body M S P := ⟨{(s, some p, c)}, ∅⟩
+    let b' : Body M S P := ⟨{(s, none, {m | m ∈ ext p → m ∈ c})}, ∅⟩
+    (cfam Γ ext b = cfam Γ ext b' ↔ ∀ m ∈ Γ, m ∈ ext p → m ∈ c) ∧
+      cfam Γ ext (step b (.accept p)) = cfam Γ ext (step b' (.accept p)) := by
+  intro b b'
+  have e : cfam Γ ext b = Γ := by
+    ext m; simp only [cfam, b, single (Q := fun a c => (∀ p, a = some p → p ∈ (∅ : Set P)) → m ∈ c), Set.mem_ofPred_eq]
+    simp
+  have e' : cfam Γ ext b' = {m | m ∈ Γ ∧ (m ∈ ext p → m ∈ c)} := by
+    ext m; simp only [cfam, b', single (Q := fun a c => (∀ p, a = some p → p ∈ (∅ : Set P)) → m ∈ c), Set.mem_ofPred_eq]
+    simp
+  refine ⟨?_, ?_⟩
+  · rw [e, e']; exact ⟨fun h m hm => (h ▸ hm : m ∈ {m | m ∈ Γ ∧ (m ∈ ext p → m ∈ c)}).2,
+      fun h => Set.ext fun m => ⟨fun hm => ⟨hm, h m hm⟩, And.left⟩⟩
+  · ext m; simp only [cfam, step, b, b',
+      single (Q := fun a c => (∀ q, a = some q → q ∈ (insert p ∅ : Set P)) → m ∈ c), Set.mem_ofPred_eq]
+    simp; tauto
+
+end Conditional
+
+/-! ## 5. Revision of meaning needs the whole incidence relation -/
+section Meaning
+variable {M S C : Type} {Γ : Set M}
+
+/-- A body of (source, content) pairs with the meaning under which contents are read. -/
+abbrev Read (M S C : Type) := Set (S × C) × (C → Set M)
+
+inductive ROp (M S C : Type)
+  | withdraw (W : Set S)
+  | reread (f : C → Option (Set M))
+
+def rstep (b : Read M S C) : ROp M S C → Read M S C
+  | .withdraw W => ({t | t ∈ b.1 ∧ t.1 ∉ W}, b.2)
+  | .reread f => (b.1, fun c => (f c).getD (b.2 c))
+
+theorem fut_reread_iff (hΓ : Γ.Nonempty) (b b' : Read M S C) :
+    Fut rstep (fun b => famS Γ b.2 b.1) Set.univ b b' ↔
+      b.1 = b'.1 ∧ ∀ s c, (s, c) ∈ b.1 → Γ ∩ b.2 c = Γ ∩ b'.2 c := by
+  classical
+  constructor
+  · intro h
+    have h1 : b.1 = b'.1 := by
+      obtain ⟨m, hm⟩ := hΓ
+      ext ⟨s, c⟩
+      have := Set.ext_iff.1 (h [.withdraw {s}ᶜ, .reread fun d => some (if d = c then ∅ else Set.univ)] (by simp)) m
+      simp only [runOps, List.foldl, rstep, famS, fam, Set.mem_ofPred_eq, hm, true_and, Option.getD_some,
+        Prod.forall] at this
+      have k : ∀ B : Set (S × C), (∀ t d, (t, d) ∈ B ∧ t ∉ ({s}ᶜ : Set S) →
+          m ∈ (if d = c then ∅ else Set.univ : Set M)) ↔ (s, c) ∉ B := by
+        intro B
+        constructor
+        · intro H hs; have := H s c ⟨hs, by simp⟩; simp at this
+        · rintro H t d ⟨ht, hts⟩
+          have : t = s := by simpa using hts
+          subst this
+          by_cases hd : d = c
+          · subst hd; exact absurd ht H
+          · simp [hd]
+      exact not_iff_not.1 ((k _).symm.trans (this.trans (k _)))
+    refine ⟨h1, fun s c hc => ?_⟩
+    ext m
+    simp only [Set.mem_inter_iff]
+    refine and_congr_right fun hm => ?_
+    have := Set.ext_iff.1 (h [.reread fun d => if d = c then none else some Set.univ] (by simp)) m
+    simp only [runOps, List.foldl, rstep, famS, fam, Set.mem_ofPred_eq, hm, true_and, Prod.forall, ← h1] at this
+    have k : ∀ e : C → Set M, (∀ t d, (t, d) ∈ b.1 →
+        m ∈ (if d = c then none else some Set.univ : Option (Set M)).getD (e d)) ↔ m ∈ e c := by
+      intro e
+      constructor
+      · intro H; simpa using H s c hc
+      · intro H t d _
+        by_cases hd : d = c
+        · subst hd; simpa using H
+        · simp [hd]
+    exact (k _).symm.trans (this.trans (k _))
+  · refine le_fut (fun b b' : Read M S C => b.1 = b'.1 ∧ ∀ s c, (s, c) ∈ b.1 → Γ ∩ b.2 c = Γ ∩ b'.2 c) ?_ ?_
+    · rintro b b' ⟨h1, h2⟩
+      ext m
+      simp only [famS, fam, Set.mem_ofPred_eq, Prod.forall, ← h1]
+      refine and_congr_right fun hm => forall_congr' fun s => forall_congr' fun c => imp_congr_right fun hc => ?_
+      simpa [hm] using Set.ext_iff.1 (h2 s c hc) m
+    · rintro b b' (W | f) - ⟨h1, h2⟩
+      · exact ⟨by simp [rstep, h1], fun s c hc => h2 s c hc.1⟩
+      · refine ⟨h1, fun s c hc => ?_⟩
+        simp only [rstep]; cases f c <;> simp [h2 s c hc]
+
+end Meaning
+end I4
+~~~~~~~~
+
+### `C/I4/scratch/Dev2.lean` · L4352–5270
+
+~~~~~~~~lean
+import Cascade.Observation
+import Mathlib.Tactic
+namespace Cascade.Withdrawal.Ledgers.EntryLedger
+variable {S Op O : Type*} (act : S → Op → S) (obs : S → O)
+def runOps (s : S) (w : List Op) : S := w.foldl act s
+def Fut (Ω : Set Op) (s s' : S) : Prop :=
+  ∀ w : List Op, (∀ o ∈ w, o ∈ Ω) → obs (runOps act s w) = obs (runOps act s' w)
+variable {act obs}
+theorem le_fut {Ω : Set Op} (R : S → S → Prop) (hobs : ∀ s s', R s s' → obs s = obs s')
+    (hact : ∀ s s' o, o ∈ Ω → R s s' → R (act s o) (act s' o)) {s s' : S} (h : R s s') :
+    Fut act obs Ω s s' := by
+  intro w hw
+  induction w generalizing s s' with
+  | nil => exact hobs s s' h
+  | cons o w ih =>
+    simp only [List.mem_cons, forall_eq_or_imp] at hw
+    exact ih (hact s s' o hw.1 h) hw.2
+end Cascade.Withdrawal.Ledgers.EntryLedger
+
+namespace Cascade.Observation.Retention
+open Cascade.Observation
+open Cascade.Withdrawal.Ledgers.EntryLedger (runOps Fut le_fut)
+variable {S Op O : Type} {act : S → Op → S} {obs : S → O}
+abbrev Words (Ω : Set Op) := {w : List Op // ∀ o ∈ w, o ∈ Ω}
+def futMap (act : S → Op → S) (obs : S → O) (Ω : Set Op) (s : S) : Words Ω → O :=
+  fun w => obs (runOps act s w.1)
+theorem futMap_eq_iff {Ω : Set Op} {s s' : S} :
+    futMap act obs Ω s = futMap act obs Ω s' ↔ Fut act obs Ω s s' :=
+  ⟨fun h w hw => congrFun h ⟨w, hw⟩, fun h => funext fun w => h w.1 w.2⟩
+theorem refines_futMap {Γ : Set S} {Ω : Set Op} {T : Type} {σ : S → T}
+    (hclosed : ∀ o ∈ Ω, ∀ s ∈ Γ, act s o ∈ Γ) (hq : Resolves Γ σ obs)
+    (hself : ∀ o ∈ Ω, Resolves Γ σ (σ ∘ fun s => act s o)) :
+    Resolves Γ σ (futMap act obs Ω) := by
+  intro s hs s' hs' he
+  apply futMap_eq_iff.2
+  exact le_fut (fun s s' => s ∈ Γ ∧ s' ∈ Γ ∧ σ s = σ s') (fun s s' ⟨h1, h2, h3⟩ => hq s h1 s' h2 h3)
+    (fun s s' o ho ⟨h1, h2, h3⟩ => ⟨hclosed o ho s h1, hclosed o ho s' h2, hself o ho s h1 s' h2 h3⟩)
+    ⟨hs, hs', he⟩
+end Cascade.Observation.Retention
+
+set_option autoImplicit false
+
+namespace I4
+open Cascade.Withdrawal.Ledgers.EntryLedger (runOps Fut le_fut)
+
+/-! ## 1. Assertions carrying labels; withdrawal along labels -/
+section Labels
+variable {M T I : Type} {L : I → Type} (Γ : Set M) (ext : T → Set M) (lab : ∀ i, T → L i)
+
+/-- Admitted family of a body `B` of assertions. -/
+def fam (B : Set T) : Set M := {m | m ∈ Γ ∧ ∀ t ∈ B, m ∈ ext t}
+
+/-- Withdraw every assertion whose `i`-label lies in `W`. -/
+def wd (B : Set T) (o : Σ i, Set (L i)) : Set T := {t | t ∈ B ∧ lab o.1 t ∉ o.2}
+
+/-- The record for withdrawal along the labels in `J`: for each case, the joint `J`-labels of the
+assertions that exclude it (as a cylinder, so that `J = ∅` needs no separate treatment). -/
+def labRec (J : Finset I) (B : Set T) (m : Γ) : Set (∀ i, L i) :=
+  {l | ∃ t ∈ B, (m : M) ∉ ext t ∧ ∀ i ∈ J, lab i t = l i}
+
+/-- Withdrawals along the labels in `J`. -/
+def along (J : Finset I) : Set (Σ i, Set (L i)) := {o | o.1 ∈ J}
+
+variable {Γ ext lab}
+
+theorem mem_fam_iff_rec {J : Finset I} {B : Set T} (m : Γ) :
+    (m : M) ∈ fam Γ ext B ↔ labRec Γ ext lab J B m = ∅ := by
+  constructor
+  · rintro h; ext l
+    simp only [labRec, Set.mem_ofPred_eq, Set.mem_empty_iff_false, iff_false]
+    rintro ⟨t, ht, hm, -⟩; exact hm (h.2 t ht)
+  · intro h
+    refine ⟨m.2, fun t ht => by_contra fun hm => ?_⟩
+    have : (fun i => lab i t) ∈ labRec Γ ext lab J B m := ⟨t, ht, hm, fun _ _ => rfl⟩
+    rw [h] at this; exact this
+
+theorem rec_wd {J : Finset I} {B : Set T} {o : Σ i, Set (L i)} (ho : o ∈ along J) (m : Γ) :
+    labRec Γ ext lab J (wd lab B o) m = labRec Γ ext lab J B m ∩ {l | l o.1 ∉ o.2} := by
+  ext l
+  constructor
+  · rintro ⟨t, ⟨ht, hw⟩, hm, hl⟩; exact ⟨⟨t, ht, hm, hl⟩, by simpa [← hl _ ho] using hw⟩
+  · rintro ⟨⟨t, ht, hm, hl⟩, hw⟩; exact ⟨t, ⟨ht, by simpa [hl _ ho] using hw⟩, hm, hl⟩
+
+theorem mem_run_wd (w : List (Σ i, Set (L i))) (B : Set T) (t : T) :
+    t ∈ runOps (wd lab) B w ↔ t ∈ B ∧ ∀ o ∈ w, lab o.1 t ∉ o.2 := by
+  induction w generalizing B with
+  | nil => simp [runOps]
+  | cons o w ih =>
+    change t ∈ runOps (wd lab) (wd lab B o) w ↔ _
+    rw [ih]; simp only [wd, Set.mem_ofPred_eq, List.mem_cons, forall_eq_or_imp, and_assoc]
+
+/-- **The canonical record for withdrawal along any finite set of labels.** -/
+theorem fut_along_iff (J : Finset I) (B B' : Set T) :
+    Fut (wd lab) (fam Γ ext) (along J) B B' ↔ labRec Γ ext lab J B = labRec Γ ext lab J B' := by
+  constructor
+  · intro h
+    have key : ∀ (C : Set T) (m : Γ) (l : ∀ i, L i),
+        (m : M) ∈ fam Γ ext (runOps (wd lab) C (J.toList.map fun i => ⟨i, {l i}ᶜ⟩)) ↔
+          l ∉ labRec Γ ext lab J C m := by
+      intro C m l
+      simp only [fam, Set.mem_ofPred_eq, mem_run_wd, List.mem_map, Finset.mem_toList, labRec]
+      constructor
+      · rintro ⟨-, H⟩ ⟨t, ht, hm, hl⟩
+        exact hm (H t ⟨ht, by rintro _ ⟨i, hi, rfl⟩; simp [hl i hi]⟩)
+      · intro H
+        refine ⟨m.2, fun t ⟨ht, hw⟩ => by_contra fun hm => H ⟨t, ht, hm, fun i hi => ?_⟩⟩
+        simpa using hw _ ⟨i, hi, rfl⟩
+    funext m; ext l
+    have := h (J.toList.map fun i => ⟨i, {l i}ᶜ⟩) (by
+      intro o ho; simp only [List.mem_map, Finset.mem_toList] at ho
+      obtain ⟨i, hi, rfl⟩ := ho; exact hi)
+    exact not_iff_not.1 ((key B m l).symm.trans ((Set.ext_iff.1 this m).trans (key B' m l)))
+  · refine le_fut (fun B B' => labRec Γ ext lab J B = labRec Γ ext lab J B') (fun C C' h => ?_)
+      (fun C C' o ho h => ?_)
+    · ext m
+      by_cases hm : m ∈ Γ
+      · rw [mem_fam_iff_rec (lab := lab) (J := J) ⟨m, hm⟩, h, ← mem_fam_iff_rec]
+      · exact ⟨fun h => absurd h.1 hm, fun h => absurd h.1 hm⟩
+    · funext m; rw [rec_wd ho, rec_wd ho, h]
+
+/-- No operations: the record is the family itself. -/
+theorem labRec_empty_iff (B B' : Set T) :
+    labRec Γ ext lab ∅ B = labRec Γ ext lab ∅ B' ↔ fam Γ ext B = fam Γ ext B' := by
+  rw [← fut_along_iff]
+  constructor
+  · intro h; exact h [] (by simp)
+  · intro h w hw
+    have : w = [] := List.eq_nil_iff_forall_not_mem.2 fun o ho => by simpa [along] using hw o ho
+    subst this; exact h
+
+end Labels
+
+/-! ## 2. Sourced contents -/
+section Sourced
+variable {M S C : Type} (Γ : Set M) (ext : C → Set M)
+
+/-- `B` is a set of pairs (source, content).  Label `true` is the source, `false` the content. -/
+abbrev Lb (S C : Type) : Bool → Type := fun b => bif b then S else C
+def lb : ∀ b, S × C → Lb S C b
+  | true, t => t.1
+  | false, t => t.2
+
+abbrev act : Set (S × C) → (Σ b, Set (Lb S C b)) → Set (S × C) := wd lb
+abbrev famS (B : Set (S × C)) : Set M := fam Γ (fun t : S × C => ext t.2) B
+
+/-- What source `s` alone admits. -/
+def admits (B : Set (S × C)) (s : S) : Set M := {m | m ∈ Γ ∧ ∀ c, (s, c) ∈ B → m ∈ ext c}
+
+variable {Γ ext}
+
+/-- **Withdrawal of sources**: the record is what each source alone admits. -/
+theorem fut_sources_iff (B B' : Set (S × C)) :
+    Fut act (famS Γ ext) (along {true}) B B' ↔ admits Γ ext B = admits Γ ext B' := by
+  classical
+  rw [fut_along_iff]
+  have key : ∀ (B : Set (S × C)) (m : Γ) (l : ∀ b, Lb S C b),
+      l ∈ labRec Γ (fun t : S × C => ext t.2) lb {true} B m ↔ (m : M) ∉ admits Γ ext B (l true) := by
+    intro B m l
+    simp only [labRec, admits, Set.mem_ofPred_eq, Finset.mem_singleton, forall_eq, m.2, true_and, not_forall]
+    constructor
+    · rintro ⟨⟨s, c⟩, ht, hm, rfl⟩; exact ⟨c, ht, hm⟩
+    · rintro ⟨c, hc, hm⟩; exact ⟨(l true, c), hc, hm, rfl⟩
+  constructor
+  · intro h; funext s; ext m
+    by_cases hm : m ∈ Γ
+    · by_cases hC : Nonempty C
+      · obtain ⟨c⟩ := hC
+        let l : ∀ b, Lb S C b := fun b => match b with | true => s | false => c
+        exact not_iff_not.1 (((key B ⟨m, hm⟩ l).symm.trans (by rw [h])).trans (key B' ⟨m, hm⟩ l))
+      · exact ⟨fun _ => ⟨hm, fun c => (hC ⟨c⟩).elim⟩, fun _ => ⟨hm, fun c => (hC ⟨c⟩).elim⟩⟩
+    · exact ⟨fun h => absurd h.1 hm, fun h => absurd h.1 hm⟩
+  · intro h; funext m; ext l; rw [key, key, h]
+
+/-- **Withdrawal of contents**: the record is which contents, not already true on `Γ`, are asserted. -/
+theorem fut_contents_iff [Nonempty S] (B B' : Set (S × C)) :
+    Fut act (famS Γ ext) (along {false}) B B' ↔
+      ∀ c, ¬ Γ ⊆ ext c → ((∃ s, (s, c) ∈ B) ↔ ∃ s, (s, c) ∈ B') := by
+  rw [fut_along_iff]
+  have key : ∀ (B : Set (S × C)) (m : Γ) (l : ∀ b, Lb S C b),
+      l ∈ labRec Γ (fun t : S × C => ext t.2) lb {false} B m ↔
+        (m : M) ∉ ext (l false) ∧ ∃ s, (s, l false) ∈ B := by
+    intro B m l
+    simp only [labRec, Set.mem_ofPred_eq, Finset.mem_singleton, forall_eq]
+    constructor
+    · rintro ⟨⟨s, c⟩, ht, hm, hl⟩
+      have hl : c = l false := hl
+      subst hl; exact ⟨hm, s, ht⟩
+    · rintro ⟨hm, s, hs⟩; exact ⟨(s, l false), hs, hm, rfl⟩
+  constructor
+  · intro h c hc
+    obtain ⟨m, hm, hmc⟩ := Set.not_subset.1 hc
+    obtain ⟨s⟩ := ‹Nonempty S›
+    let l : ∀ b, Lb S C b := fun b => match b with | true => s | false => c
+    have e := Set.ext_iff.1 (congrFun h ⟨m, hm⟩) l
+    rw [key, key] at e
+    exact ⟨fun h => (e.1 ⟨hmc, h⟩).2, fun h => (e.2 ⟨hmc, h⟩).2⟩
+  · intro h; funext m; ext l; rw [key, key]
+    exact and_congr_right fun hm => h _ fun hs => hm (hs m.2)
+
+/-- **Withdrawal of sources and of contents**: the record is the incidence relation itself, on the
+contents not already true on `Γ`. -/
+theorem fut_both_iff (B B' : Set (S × C)) :
+    Fut act (famS Γ ext) (along {true, false}) B B' ↔
+      ∀ s c, ¬ Γ ⊆ ext c → ((s, c) ∈ B ↔ (s, c) ∈ B') := by
+  rw [fut_along_iff]
+  have key : ∀ (B : Set (S × C)) (m : Γ) (l : ∀ b, Lb S C b),
+      l ∈ labRec Γ (fun t : S × C => ext t.2) lb {true, false} B m ↔
+        (m : M) ∉ ext (l false) ∧ (l true, l false) ∈ B := by
+    intro B m l
+    simp only [labRec, Set.mem_ofPred_eq, Finset.mem_insert, Finset.mem_singleton, forall_eq_or_imp, forall_eq]
+    constructor
+    · rintro ⟨⟨s, c⟩, ht, hm, hl, hl'⟩
+      have hl : s = l true := hl
+      have hl' : c = l false := hl'
+      subst hl; subst hl'; exact ⟨hm, ht⟩
+    · rintro ⟨hm, hs⟩; exact ⟨(l true, l false), hs, hm, rfl, rfl⟩
+  constructor
+  · intro h s c hc
+    obtain ⟨m, hm, hmc⟩ := Set.not_subset.1 hc
+    let l : ∀ b, Lb S C b := fun b => match b with | true => s | false => c
+    have e := Set.ext_iff.1 (congrFun h ⟨m, hm⟩) l
+    rw [key, key] at e
+    exact ⟨fun h => (e.1 ⟨hmc, h⟩).2, fun h => (e.2 ⟨hmc, h⟩).2⟩
+  · intro h; funext m; ext l; rw [key, key]
+    exact and_congr_right fun hm => h _ _ fun hs => hm (hs m.2)
+
+/-- **When the present family suffices for withdrawal of sources**, over all bodies. -/
+theorem family_suffices_sources_iff :
+    (∀ B B' : Set (S × C), famS Γ ext B = famS Γ ext B' → Fut act (famS Γ ext) (along {true}) B B') ↔
+      Subsingleton S ∨ ∀ c, Γ ⊆ ext c := by
+  simp only [fut_sources_iff]
+  constructor
+  · intro h
+    refine or_iff_not_imp_left.2 fun hS c m hm => by_contra fun hc => ?_
+    rw [not_subsingleton_iff_nontrivial] at hS
+    obtain ⟨s, t, hst⟩ := hS
+    have := congrFun (h {(s, c)} {(t, c)} (by simp [famS, fam])) s
+    have h1 : m ∈ admits Γ ext {(t, c)} s := ⟨hm, fun c' h' => by simp [hst] at h'⟩
+    rw [← this] at h1
+    exact hc (h1.2 c rfl)
+  · rintro (hS | hc) B B' h
+    · funext s; ext m
+      have := Set.ext_iff.1 h m
+      simp only [famS, fam, Set.mem_ofPred_eq, Prod.forall] at this
+      constructor <;> rintro ⟨hm, H⟩ <;> refine ⟨hm, fun c hc => ?_⟩
+      · exact (this.1 ⟨hm, fun s' c' h' => H c' (Subsingleton.elim s' s ▸ h')⟩).2 s c hc
+      · exact (this.2 ⟨hm, fun s' c' h' => H c' (Subsingleton.elim s' s ▸ h')⟩).2 s c hc
+    · funext s; ext m
+      exact ⟨fun h => ⟨h.1, fun c _ => hc c h.1⟩, fun h => ⟨h.1, fun c _ => hc c h.1⟩⟩
+
+/-- `withdraw_via_support`, as the record's own reading. -/
+theorem fam_withdraw (B : Set (S × C)) (W : Set S) :
+    famS Γ ext (act B ⟨true, W⟩) = {m | m ∈ Γ ∧ ∀ s ∉ W, m ∈ admits Γ ext B s} := by
+  ext m
+  constructor
+  · rintro ⟨hm, h⟩; exact ⟨hm, fun s hs => ⟨hm, fun c hc => h (s, c) ⟨hc, hs⟩⟩⟩
+  · rintro ⟨hm, h⟩; exact ⟨hm, fun ⟨s, c⟩ ⟨hc, hs⟩ => (h s hs).2 c hc⟩
+
+/-- Sources one of whose contents excludes `m`. -/
+def against (ext : C → Set M) (B : Set (S × C)) (m : M) : Set S := {s | ∃ c, (s, c) ∈ B ∧ m ∉ ext c}
+
+theorem mem_fam_wd {B : Set (S × C)} {w : List (Σ b, Set (Lb S C b))} {l : List S}
+    (hw : w = l.map fun s => ⟨true, {s}⟩) {m : M} (hm : m ∈ Γ) :
+    m ∈ famS Γ ext (runOps act B w) ↔ ∀ s ∈ against ext B m, s ∈ l := by
+  subst hw
+  simp only [famS, fam, Set.mem_ofPred_eq, mem_run_wd, List.mem_map, hm, true_and, against]
+  constructor
+  · rintro H s ⟨c, hc, hmc⟩
+    by_contra hs
+    refine hmc (H (s, c) ⟨hc, ?_⟩)
+    rintro _ ⟨t, ht, rfl⟩ h
+    have h : s = t := h
+    exact hs (h ▸ ht)
+  · rintro H ⟨s, c⟩ ⟨hc, h⟩
+    by_contra hmc
+    exact h _ ⟨s, H s ⟨c, hc, hmc⟩, rfl⟩ rfl
+
+/-- **One source at a time**: two infinite sets of opposing sources cannot be told apart. -/
+theorem fut_single_sources_iff (B B' : Set (S × C)) :
+    Fut act (famS Γ ext) {o | ∃ s, o = ⟨true, {s}⟩} B B' ↔ ∀ m ∈ Γ,
+      against ext B m = against ext B' m ∨ (against ext B m).Infinite ∧ (against ext B' m).Infinite := by
+  have side : ∀ B B' : Set (S × C), Fut act (famS Γ ext) {o | ∃ s, o = ⟨true, {s}⟩} B B' → ∀ m ∈ Γ,
+      (against ext B m).Finite → against ext B' m ⊆ against ext B m := by
+    intro B B' h m hm hf s hs
+    have := Set.ext_iff.1 (h (hf.toFinset.toList.map fun s => ⟨true, {s}⟩) (by
+      intro o ho; obtain ⟨s, -, rfl⟩ := List.mem_map.1 ho; exact ⟨s, rfl⟩)) m
+    have := (mem_fam_wd rfl hm).symm.trans (this.trans (mem_fam_wd rfl hm))
+    simpa using this.1 (by simp) s hs
+  constructor
+  · intro h m hm
+    have h' : Fut act (famS Γ ext) {o | ∃ s, o = ⟨true, {s}⟩} B' B := fun w hw => (h w hw).symm
+    by_cases h1 : (against ext B m).Finite
+    · have h2 := side B B' h m hm h1
+      exact .inl ((side B' B h' m hm (h1.subset h2)).antisymm h2)
+    · by_cases h2 : (against ext B' m).Finite
+      · exact absurd (h2.subset (side B' B h' m hm h2)) h1
+      · exact .inr ⟨h1, h2⟩
+  · intro h w hw
+    obtain ⟨l, rfl⟩ : ∃ l : List S, w = l.map fun s => (⟨true, {s}⟩ : Σ b, Set (Lb S C b)) := by
+      induction w with
+      | nil => exact ⟨[], rfl⟩
+      | cons o w ih =>
+        obtain ⟨s, rfl⟩ := hw o (by simp)
+        obtain ⟨l, rfl⟩ := ih fun o ho => hw o (by simp [ho])
+        exact ⟨s :: l, rfl⟩
+    ext m
+    by_cases hm : m ∈ Γ
+    · refine (mem_fam_wd rfl hm).trans (Iff.trans ?_ (mem_fam_wd rfl hm).symm)
+      rcases h m hm with e | ⟨h1, h2⟩
+      · rw [e]
+      · have no : ∀ A : Set S, A.Infinite → ¬ ∀ s ∈ A, s ∈ l := fun A hA H =>
+          hA ((List.finite_toSet l).subset H)
+        exact iff_of_false (no _ h1) (no _ h2)
+    · exact ⟨fun h => absurd h.1 hm, fun h => absurd h.1 hm⟩
+
+/-- One source's claims may be merged or split without changing any withdrawal of sources; in
+particular the strict claim "`p`, and `c`" and the two claims `p`, `c`. -/
+theorem merge_same_source (s : S) (p c : Set M) :
+    Fut act (famS Γ (id : Set M → Set M)) (along {true}) {(s, p ∩ c)} {(s, p), (s, c)} := by
+  rw [fut_sources_iff]; funext t; ext m
+  by_cases h : t = s <;> simp [admits, h]
+
+/-- The list form: `withdraw_via_support` for claims of any type `X`. -/
+theorem list_withdraw {X : Type} (base : Set M) (src : X → ℕ) (holds : X → M → Prop) (s : ℕ) (xs : List X) :
+    {m | m ∈ base ∧ ∀ x ∈ xs.filter (fun x => src x != s), holds x m} =
+      famS base (id : Set M → Set M) (act {t | ∃ x ∈ xs, t = (src x, {m | holds x m})} ⟨true, {s}⟩) := by
+  ext m
+  simp only [famS, fam, wd, Set.mem_ofPred_eq, List.mem_filter, bne_iff_ne, ne_eq]
+  constructor
+  · rintro ⟨hb, h⟩; refine ⟨hb, ?_⟩
+    rintro _ ⟨⟨x, hx, rfl⟩, hs⟩; exact h x ⟨hx, hs⟩
+  · rintro ⟨hb, h⟩; exact ⟨hb, fun x ⟨hx, hs⟩ => h _ ⟨⟨x, hx, rfl⟩, hs⟩⟩
+
+end Sourced
+
+/-- **Separately adequate, jointly inadequate**, for plain assertions with different extensions:
+contents `true ⊂ false` (`{0} ⊂ {0,1}` in three cases), sources `true`, `false`. -/
+theorem sources_contents_not_joint :
+    let ext : Bool → Set (Fin 3) := fun c => bif c then {0} else {0, 1}
+    let B : Set (Bool × Bool) := {(true, true), (false, true), (false, false)}
+    let B' : Set (Bool × Bool) := {(true, true), (true, false), (false, true)}
+    Fut act (famS Set.univ ext) (along {true}) B B' ∧ Fut act (famS Set.univ ext) (along {false}) B B' ∧
+      ¬ Fut act (famS Set.univ ext) (along {true, false}) B B' := by
+  intro ext B B'
+  refine ⟨(fut_sources_iff _ _).2 ?_, (fut_contents_iff _ _).2 ?_, fun h => ?_⟩
+  · funext s; ext m
+    cases s <;> simp only [admits, B, B', ext, Set.mem_ofPred_eq, Set.mem_univ, true_and, Bool.forall_bool] <;>
+      simp <;> tauto
+  · intro c _; cases c <;> simp [B, B']
+  · have := (fut_both_iff _ _).1 h false false (by
+      intro h; have := h (Set.mem_univ (2 : Fin 3)); simp [ext] at this)
+    simp [B, B'] at this
+
+/-! ## 3. Strict claim and conditional claim, after the premise's source is withdrawn -/
+section Presupposed
+variable {M : Type} {Γ : Set M} {p L : Set M}
+
+/-- Contents: `none` the premise, `some true` the strict claim, `some false` the conditional. -/
+def pc (p L : Set M) : Option Bool → Set M
+  | none => p
+  | some true => L
+  | some false => {m | m ∈ p → m ∈ L}
+
+/-- Source `true` asserts the premise and `false` the claim. -/
+def strictB : Set (Bool × Option Bool) := {(true, none), (false, some true)}
+def condB : Set (Bool × Option Bool) := {(true, none), (false, some false)}
+
+theorem strict_cond_same :
+    famS Γ (pc p L) strictB = famS Γ (pc p L) condB := by
+  ext m; simp only [famS, fam, strictB, condB, pc, Set.mem_ofPred_eq, Set.mem_insert_iff,
+    Set.mem_singleton_iff, forall_eq_or_imp, forall_eq]; tauto
+
+/-- **Exact form of `withdraw_presupposed`**: the two have one future exactly when no case lacks `p`. -/
+theorem strict_cond_fut_iff (hL : ∀ m ∈ Γ, m ∈ L → m ∈ p) :
+    Fut act (famS Γ (pc p L)) (along {true}) strictB condB ↔ Γ ⊆ p := by
+  rw [fut_sources_iff]
+  constructor
+  · intro h m hm
+    by_contra hp
+    have h1 : m ∈ admits Γ (pc p L) condB false :=
+      ⟨hm, fun c hc => by simp [condB] at hc; subst hc; exact fun h => absurd h hp⟩
+    rw [← h] at h1
+    exact hp (hL m hm (h1.2 (some true) (by simp [strictB])))
+  · intro h; funext s; ext m
+    cases s <;> simp only [admits, strictB, condB, Set.mem_ofPred_eq] <;> simp [pc]
+    exact fun hm => .inl (h hm)
+
+open Cascade.Family (restrict) in
+/-- The last clause of `withdraw_presupposed` with its hypothesis shown necessary. -/
+theorem no_function_iff {Γ : Set M} {p L : M → Prop} (hL : ∀ m ∈ Γ, L m → p m) :
+    (¬ ∃ W : Set M → Set M, W (restrict (restrict Γ p) L) = restrict Γ L ∧
+        W (restrict (restrict Γ p) fun m => p m → L m) = restrict Γ fun m => p m → L m) ↔
+      ∃ m ∈ Γ, ¬ p m := by
+  have e : restrict (restrict Γ p) L = restrict (restrict Γ p) fun m => p m → L m := by
+    ext m; simp only [restrict, Set.mem_ofPred_eq]; tauto
+  constructor
+  · intro h; by_contra hn; push Not at hn
+    refine h ⟨fun _ => restrict Γ L, rfl, ?_⟩
+    ext m; simp only [restrict, Set.mem_ofPred_eq]
+    exact ⟨fun h => ⟨h.1, fun _ => h.2⟩, fun h => ⟨h.1, h.2 (hn m h.1)⟩⟩
+  · rintro ⟨m, hm, hp⟩ ⟨W, h1, h2⟩
+    rw [← e, h1] at h2
+    have : m ∈ restrict Γ L := h2 ▸ ⟨hm, fun h => absurd h hp⟩
+    exact hp (hL m hm this.2)
+
+end Presupposed
+
+/-! ## 4. Conditional assertion proper: nothing is claimed until the antecedent is accepted -/
+section Conditional
+variable {M S P : Type}
+
+/-- `claims (s, a, c)`: source `s` asserts `c`, outright (`a = none`) or on condition `a = some p`.
+`acc` is the set of accepted antecedents. -/
+structure Body (M S P : Type) where
+  claims : Set (S × Option P × Set M)
+  acc : Set P
+
+inductive COp (S P : Type)
+  | withdraw (W : Set S)
+  | accept (p : P)
+  | retract (R : Set P)
+
+def step (b : Body M S P) : COp S P → Body M S P
+  | .withdraw W => ⟨{t | t ∈ b.claims ∧ t.1 ∉ W}, b.acc⟩
+  | .accept p => ⟨b.claims, insert p b.acc⟩
+  | .retract R => ⟨b.claims, b.acc \ R⟩
+
+variable (Γ : Set M) (ext : P → Set M)
+
+/-- Accepted antecedents hold, and so do the claims made outright or on accepted antecedents. -/
+def cfam (b : Body M S P) : Set M :=
+  {m | m ∈ Γ ∧ (∀ p ∈ b.acc, m ∈ ext p) ∧
+    ∀ s a c, (s, a, c) ∈ b.claims → (∀ p, a = some p → p ∈ b.acc) → m ∈ c}
+
+/-- Sources that exclude `m` outright. -/
+def out (b : Body M S P) (m : M) : Set S := {s | ∃ c, (s, none, c) ∈ b.claims ∧ m ∉ c}
+
+/-- Conditional claims that would exclude `m`: the antecedent holds at `m`, the source does not already
+exclude `m` outright, and the consequent fails. -/
+def dorm (b : Body M S P) (m : M) : Set (S × P) :=
+  {x | m ∈ ext x.2 ∧ x.1 ∉ out b m ∧ ∃ c, (x.1, some x.2, c) ∈ b.claims ∧ m ∉ c}
+
+variable {Γ ext}
+
+theorem mem_cfam {b : Body M S P} {m : M} : m ∈ cfam Γ ext b ↔
+    m ∈ Γ ∧ (∀ p ∈ b.acc, m ∈ ext p) ∧ (∀ s, s ∉ out b m) ∧ ∀ s, ∀ p ∈ b.acc, (s, p) ∉ dorm ext b m := by
+  constructor
+  · rintro ⟨h1, h2, h3⟩
+    refine ⟨h1, h2, ?_, ?_⟩
+    · rintro s ⟨c, hc, hm⟩; exact hm (h3 s none c hc (by simp))
+    · rintro s p hp ⟨-, -, c, hc, hm⟩; exact hm (h3 s (some p) c hc (by rintro _ ⟨⟩; exact hp))
+  · rintro ⟨h1, h2, h3, h4⟩
+    refine ⟨h1, h2, fun s a c hc ha => by_contra fun hm => ?_⟩
+    cases a with
+    | none => exact h3 s ⟨c, hc, hm⟩
+    | some p => exact h4 s p (ha p rfl) ⟨h2 p (ha p rfl), h3 s, c, hc, hm⟩
+
+theorem out_withdraw (b : Body M S P) (W : Set S) (m : M) : out (step b (.withdraw W)) m = out b m \ W := by
+  ext s; simp only [out, step, Set.mem_ofPred_eq, Set.mem_sdiff]; tauto
+
+theorem dorm_withdraw (b : Body M S P) (W : Set S) (m : M) :
+    dorm ext (step b (.withdraw W)) m = {x | x ∈ dorm ext b m ∧ x.1 ∉ W} := by
+  ext x; simp only [dorm, out_withdraw]
+  simp only [step, Set.mem_ofPred_eq, Set.mem_sdiff]
+  constructor
+  · rintro ⟨h1, h2, c, ⟨h3, h4⟩, h5⟩; exact ⟨⟨h1, fun h => h2 ⟨h, h4⟩, c, h3, h5⟩, h4⟩
+  · rintro ⟨⟨h1, h2, c, h3, h5⟩, h4⟩; exact ⟨h1, fun h => h2 h.1, c, ⟨h3, h4⟩, h5⟩
+
+theorem out_accept (b : Body M S P) (p : P) : out (step b (.accept p)) = out b := rfl
+theorem dorm_accept (b : Body M S P) (p : P) : dorm ext (step b (.accept p)) = dorm ext b := rfl
+theorem out_retract (b : Body M S P) (R : Set P) : out (step b (.retract R)) = out b := rfl
+theorem dorm_retract (b : Body M S P) (R : Set P) : dorm ext (step b (.retract R)) = dorm ext b := rfl
+
+/-- Acceptance of `p` can be seen: `p` excludes a case, or some conditional on `p` would. -/
+def Vis (Γ : Set M) (ext : P → Set M) (b : Body M S P) (p : P) : Prop :=
+  ∃ m ∈ Γ, m ∉ ext p ∨ ∃ s, (s, p) ∈ dorm ext b m
+
+/-- **Canonical record under all three operations** (withdraw sources, accept, retract). -/
+theorem fut_all_iff (b b' : Body M S P) :
+    Fut step (cfam Γ ext) Set.univ b b' ↔
+      (∀ m ∈ Γ, out b m = out b' m ∧ dorm ext b m = dorm ext b' m) ∧
+        ∀ p, Vis Γ ext b p → (p ∈ b.acc ↔ p ∈ b'.acc) := by
+  constructor
+  · intro h
+    have ho : ∀ m ∈ Γ, out b m = out b' m := by
+      intro m hm; ext s
+      have := Set.ext_iff.1 (h [.retract Set.univ, .withdraw {s}ᶜ] (by simp)) m
+      simp only [runOps, List.foldl, mem_cfam, out_withdraw, dorm_withdraw, out_retract, dorm_retract] at this
+      simp [step, hm] at this
+      constructor <;> intro hs <;> by_contra hn
+      · exact this.2 (fun t ht e => hn (e ▸ ht)) s hs rfl
+      · exact this.1 (fun t ht e => hn (e ▸ ht)) s hs rfl
+    refine ⟨fun m hm => ⟨ho m hm, ?_⟩, ?_⟩
+    · ext ⟨s, p⟩
+      by_cases hp : m ∈ ext p
+      swap; · exact ⟨fun h => absurd h.1 hp, fun h => absurd h.1 hp⟩
+      by_cases hs : s ∈ out b m
+      · exact ⟨fun h => absurd hs h.2.1, fun h => absurd (ho m hm ▸ hs) h.2.1⟩
+      have hs' : s ∉ out b' m := ho m hm ▸ hs
+      have := Set.ext_iff.1 (h [.retract Set.univ, .withdraw {s}ᶜ, .accept p] (by simp)) m
+      simp only [runOps, List.foldl, mem_cfam, out_withdraw, dorm_withdraw, out_retract, dorm_retract,
+        out_accept, dorm_accept] at this
+      simp [step, hm, hp] at this
+      have e1 : ∀ t, t ∈ out b m → ¬ t = s := by rintro t ht rfl; exact hs ht
+      have e2 : ∀ t, t ∈ out b' m → ¬ t = s := by rintro t ht rfl; exact hs' ht
+      have t : (∀ t, (t, p) ∈ dorm ext b m → ¬ t = s) ↔ ∀ t, (t, p) ∈ dorm ext b' m → ¬ t = s := by
+        constructor <;> intro k
+        · exact fun t ht => (this.1 ⟨e1, fun t ht => k t ht⟩).2 t ht
+        · exact fun t ht => (this.2 ⟨e2, fun t ht => k t ht⟩).2 t ht
+      constructor <;> intro hs <;> by_contra hn
+      · exact t.2 (fun t ht e => hn (e ▸ ht)) s hs rfl
+      · exact t.1 (fun t ht e => hn (e ▸ ht)) s hs rfl
+    · rintro p ⟨m, hm, hp⟩
+      by_cases hmp : m ∈ ext p
+      · obtain ⟨s, hs⟩ := hp.resolve_left (fun h => h hmp)
+        have hs1 := hs.2.1
+        have := Set.ext_iff.1 (h [.retract {p}ᶜ, .withdraw {s}ᶜ] (by simp)) m
+        simp only [runOps, List.foldl, mem_cfam, out_withdraw, dorm_withdraw, out_retract, dorm_retract] at this
+        have hd : (s, p) ∈ dorm ext b' m := by
+          -- already known for this case
+          by_contra hn
+          have h2 := Set.ext_iff.1 (h [.retract Set.univ, .withdraw {s}ᶜ, .accept p] (by simp)) m
+          simp only [runOps, List.foldl, mem_cfam, out_withdraw, dorm_withdraw, out_retract, dorm_retract,
+            out_accept, dorm_accept] at h2
+          simp [step, hm, hmp] at h2
+          have e2 : ∀ t, t ∈ out b' m → ¬ t = s := by rintro t ht rfl; exact hs1 (ho m hm ▸ ht)
+          exact (h2.2 ⟨e2, fun t ht hts => hn (hts ▸ ht)⟩).2 s hs rfl
+        have e1 : ∀ t, t ∈ out b m → ¬ t = s := by rintro t ht rfl; exact hs1 ht
+        have e2 : ∀ t, t ∈ out b' m → ¬ t = s := by rintro t ht rfl; exact hs1 (ho m hm ▸ ht)
+        constructor <;> intro hpa <;> by_contra hn
+        · refine (this.2 ⟨hm, ?_, ?_, ?_⟩).2.2.2 s p ⟨hpa, by simp⟩ ⟨hs, by simp⟩
+          · rintro q ⟨hq, hq'⟩; simp at hq'; subst hq'; exact absurd hq hn
+          · rintro t ⟨ht, ht'⟩; simp at ht'; exact e2 t ht ht'
+          · rintro t q ⟨hq, hq'⟩; simp at hq'; subst hq'; exact absurd hq hn
+        · refine (this.1 ⟨hm, ?_, ?_, ?_⟩).2.2.2 s p ⟨hpa, by simp⟩ ⟨hd, by simp⟩
+          · rintro q ⟨hq, hq'⟩; simp at hq'; subst hq'; exact absurd hq hn
+          · rintro t ⟨ht, ht'⟩; simp at ht'; exact e1 t ht ht'
+          · rintro t q ⟨hq, hq'⟩; simp at hq'; subst hq'; exact absurd hq hn
+      · have := Set.ext_iff.1 (h [.retract {p}ᶜ, .withdraw Set.univ] (by simp)) m
+        simp only [runOps, List.foldl, mem_cfam, out_withdraw, dorm_withdraw, out_retract, dorm_retract] at this
+        simp [step, hm] at this
+        constructor <;> intro hpa <;> by_contra hn
+        · exact hmp (this.2 (fun q hq hqp => absurd (hqp ▸ hq) hn) p hpa rfl)
+        · exact hmp (this.1 (fun q hq hqp => absurd (hqp ▸ hq) hn) p hpa rfl)
+  · refine le_fut (fun b b' : Body M S P => (∀ m ∈ Γ, out b m = out b' m ∧ dorm ext b m = dorm ext b' m) ∧
+      ∀ p, Vis Γ ext b p → (p ∈ b.acc ↔ p ∈ b'.acc)) ?_ ?_
+    · rintro b b' ⟨h1, h2⟩
+      ext m
+      rw [mem_cfam, mem_cfam]
+      refine and_congr_right fun hm => ?_
+      obtain ⟨ho, hd⟩ := h1 m hm
+      rw [ho, hd]
+      constructor
+      · rintro ⟨a1, a2, a3⟩
+        refine ⟨fun p hp => by_contra fun hn => hn (a1 p ((h2 p ⟨m, hm, .inl hn⟩).2 hp)), a2,
+          fun s p hp hs => a3 s p ((h2 p ⟨m, hm, .inr ⟨s, hd ▸ hs⟩⟩).2 hp) hs⟩
+      · rintro ⟨a1, a2, a3⟩
+        refine ⟨fun p hp => by_contra fun hn => hn (a1 p ((h2 p ⟨m, hm, .inl hn⟩).1 hp)), a2,
+          fun s p hp hs => a3 s p ((h2 p ⟨m, hm, .inr ⟨s, hd ▸ hs⟩⟩).1 hp) hs⟩
+    · rintro b b' (W | p | R) - ⟨h1, h2⟩
+      · refine ⟨fun m hm => ?_, fun p ⟨m, hm, hp⟩ => h2 p ⟨m, hm, hp.imp_right fun ⟨s, hs⟩ => ⟨s, ?_⟩⟩⟩
+        · rw [out_withdraw, out_withdraw, dorm_withdraw, dorm_withdraw, (h1 m hm).1, (h1 m hm).2]
+          exact ⟨rfl, rfl⟩
+        · rw [dorm_withdraw] at hs; exact hs.1
+      · refine ⟨h1, fun q hq => ?_⟩
+        simp only [step, Set.mem_insert_iff]; rw [h2 q hq]
+      · refine ⟨h1, fun q hq => ?_⟩
+        simp only [step, Set.mem_sdiff]; rw [h2 q hq]
+
+/-- Sources whose claims in force exclude `m`. -/
+def blk (ext : P → Set M) (b : Body M S P) (m : M) : Set S :=
+  {s | s ∈ out b m ∨ ∃ p ∈ b.acc, (s, p) ∈ dorm ext b m}
+
+/-- Conditional claims still waiting at `m`. -/
+def wait (ext : P → Set M) (b : Body M S P) (m : M) : Set (S × P) :=
+  {x | x ∈ dorm ext b m ∧ x.1 ∉ blk ext b m}
+
+def noRetract : Set (COp S P) := {o | ∀ R, o ≠ .retract R}
+
+theorem mem_cfam' {b : Body M S P} {m : M} :
+    m ∈ cfam Γ ext b ↔ m ∈ Γ ∧ (∀ p ∈ b.acc, m ∈ ext p) ∧ blk ext b m = ∅ := by
+  rw [mem_cfam, Set.eq_empty_iff_forall_notMem]
+  simp only [blk, Set.mem_ofPred_eq, not_or, not_exists, not_and, forall_and]
+
+/-- **Canonical record for withdrawing sources and accepting antecedents.** -/
+theorem fut_noRetract_iff (b b' : Body M S P) :
+    Fut step (cfam Γ ext) noRetract b b' ↔ ∀ m ∈ Γ,
+      ((∀ p ∈ b.acc, m ∈ ext p) ↔ ∀ p ∈ b'.acc, m ∈ ext p) ∧
+        ((∀ p ∈ b.acc, m ∈ ext p) → blk ext b m = blk ext b' m ∧ wait ext b m = wait ext b' m) := by
+  have bw : ∀ (b : Body M S P) W m, blk ext (step b (.withdraw W)) m = blk ext b m \ W := by
+    intro b W m; ext s
+    simp only [blk, out_withdraw, dorm_withdraw, Set.mem_ofPred_eq, Set.mem_sdiff]
+    simp only [step]
+    constructor
+    · rintro (⟨h, hW⟩ | ⟨p, hp, h, hW⟩); exacts [⟨.inl h, hW⟩, ⟨.inr ⟨p, hp, h⟩, hW⟩]
+    · rintro ⟨h | ⟨p, hp, h⟩, hW⟩; exacts [.inl ⟨h, hW⟩, .inr ⟨p, hp, h, hW⟩]
+  have ww : ∀ (b : Body M S P) W m, wait ext (step b (.withdraw W)) m = {x | x ∈ wait ext b m ∧ x.1 ∉ W} := by
+    intro b W m; ext x
+    simp only [wait, bw, dorm_withdraw, Set.mem_ofPred_eq, Set.mem_sdiff]; tauto
+  have ba : ∀ (b : Body M S P) p m, blk ext (step b (.accept p)) m = blk ext b m ∪ {s | (s, p) ∈ wait ext b m} := by
+    intro b p m; ext s
+    simp only [wait, Set.mem_union, Set.mem_ofPred_eq]
+    by_cases hs : s ∈ blk ext b m
+    · simp only [hs, true_or, iff_true]
+      exact hs.imp id fun ⟨q, hq, h⟩ => ⟨q, .inr hq, h⟩
+    · simp only [hs, false_or, not_false_eq_true, and_true]
+      constructor
+      · rintro (h | ⟨q, rfl | hq, h⟩); exacts [absurd (.inl h) hs, h, absurd (.inr ⟨q, hq, h⟩) hs]
+      · exact fun h => .inr ⟨p, .inl rfl, h⟩
+  have wa : ∀ (b : Body M S P) p m,
+      wait ext (step b (.accept p)) m = {x | x ∈ wait ext b m ∧ (x.1, p) ∉ wait ext b m} := by
+    intro b p m; ext x
+    have : x ∈ wait ext (step b (.accept p)) m ↔
+      x ∈ dorm ext b m ∧ x.1 ∉ blk ext (step b (.accept p)) m := Iff.rfl
+    rw [this, ba]
+    simp only [Set.mem_union, Set.mem_ofPred_eq, not_or]
+    simp only [wait, Set.mem_ofPred_eq]; tauto
+  constructor
+  · intro h m hm
+    have h0 : (∀ p ∈ b.acc, m ∈ ext p) ↔ ∀ p ∈ b'.acc, m ∈ ext p := by
+      have := Set.ext_iff.1 (h [.withdraw Set.univ] (by simp [noRetract])) m
+      simp only [runOps, List.foldl, mem_cfam', bw] at this
+      simpa [step, hm] using this
+    refine ⟨h0, fun hb => ?_⟩
+    have hb' := h0.1 hb
+    have h1 : blk ext b m = blk ext b' m := by
+      ext s
+      have := Set.ext_iff.1 (h [.withdraw {s}ᶜ] (by simp [noRetract])) m
+      simp only [runOps, List.foldl, mem_cfam', bw] at this
+      simp only [step, hm, true_and, Set.eq_empty_iff_forall_notMem, Set.mem_sdiff, Set.mem_compl_iff,
+        Set.mem_singleton_iff, not_and, not_not] at this
+      have t1 : (∀ x ∈ blk ext b m, ¬ x = s) ↔ ∀ x ∈ blk ext b' m, ¬ x = s :=
+        ⟨fun k => (this.1 ⟨hb, k⟩).2, fun k => (this.2 ⟨hb', k⟩).2⟩
+      constructor <;> intro hs <;> by_contra hn
+      · exact t1.2 (fun x hx e => hn (e ▸ hx)) s hs rfl
+      · exact t1.1 (fun x hx e => hn (e ▸ hx)) s hs rfl
+    refine ⟨h1, ?_⟩
+    ext ⟨s, p⟩
+    by_cases hp : m ∈ ext p
+    swap; · exact ⟨fun h => absurd h.1.1 hp, fun h => absurd h.1.1 hp⟩
+    by_cases hs : s ∈ blk ext b m
+    · exact ⟨fun h => absurd hs h.2, fun h => absurd (h1 ▸ hs) h.2⟩
+    have hs' : s ∉ blk ext b' m := h1 ▸ hs
+    have := Set.ext_iff.1 (h [.withdraw {s}ᶜ, .accept p] (by simp [noRetract])) m
+    simp only [runOps, List.foldl, mem_cfam', ba, bw, ww] at this
+    simp only [step, hm, true_and, Set.mem_insert_iff, forall_eq_or_imp, hp,
+      Set.eq_empty_iff_forall_notMem, Set.mem_union, Set.mem_sdiff, Set.mem_compl_iff,
+      Set.mem_singleton_iff, Set.mem_ofPred_eq, not_or, not_and, not_not] at this
+    constructor <;> intro hw <;> by_contra hn
+    · exact ((this.2 ⟨hb', fun x => ⟨fun hx e => hs' (e ▸ hx), fun hx e => hn (e ▸ hx)⟩⟩).2 s).2 hw rfl
+    · exact ((this.1 ⟨hb, fun x => ⟨fun hx e => hs (e ▸ hx), fun hx e => hn (e ▸ hx)⟩⟩).2 s).2 hw rfl
+  · refine le_fut (fun b b' : Body M S P => ∀ m ∈ Γ,
+      ((∀ p ∈ b.acc, m ∈ ext p) ↔ ∀ p ∈ b'.acc, m ∈ ext p) ∧
+        ((∀ p ∈ b.acc, m ∈ ext p) → blk ext b m = blk ext b' m ∧ wait ext b m = wait ext b' m)) ?_ ?_
+    · intro b b' h; ext m; rw [mem_cfam', mem_cfam']
+      refine and_congr_right fun hm => ?_
+      obtain ⟨h0, h1⟩ := h m hm
+      constructor
+      · rintro ⟨a, e⟩; exact ⟨h0.1 a, (h1 a).1 ▸ e⟩
+      · rintro ⟨a, e⟩; exact ⟨h0.2 a, (h1 (h0.2 a)).1 ▸ e⟩
+    · rintro b b' (W | p | R) ho h m hm
+      · obtain ⟨h0, h1⟩ := h m hm
+        exact ⟨h0, fun a => by rw [bw, bw, ww, ww, (h1 a).1, (h1 a).2]; exact ⟨rfl, rfl⟩⟩
+      · obtain ⟨h0, h1⟩ := h m hm
+        have e : ∀ b : Body M S P, (∀ q ∈ (step b (.accept p)).acc, m ∈ ext q) ↔
+          m ∈ ext p ∧ ∀ q ∈ b.acc, m ∈ ext q := fun b => by simp [step]
+        rw [e, e]
+        exact ⟨and_congr_right fun _ => h0, fun a => by
+          rw [ba, ba, wa, wa, (h1 a.2).1, (h1 a.2).2]; exact ⟨rfl, rfl⟩⟩
+      · exact absurd rfl (ho R)
+
+/-- **Conditional assertion is eliminable** (without loss for any later withdrawal, acceptance or
+retraction) exactly when no conditional claim could ever exclude a case. -/
+theorem eliminable_iff (b : Body M S P) :
+    (∃ b' : Body M S P, (∀ s p c, (s, some p, c) ∉ b'.claims) ∧ Fut step (cfam Γ ext) Set.univ b b') ↔
+      ∀ m ∈ Γ, dorm ext b m = ∅ := by
+  constructor
+  · rintro ⟨b', hn, h⟩ m hm
+    rw [(((fut_all_iff b b').1 h).1 m hm).2]
+    ext ⟨s, p⟩; simp only [Set.mem_empty_iff_false, iff_false]
+    rintro ⟨-, -, c, hc, -⟩; exact hn s p c hc
+  · intro h
+    refine ⟨⟨{t | t ∈ b.claims ∧ t.2.1 = none}, b.acc⟩, fun s p c hc => by simp at hc, ?_⟩
+    have ho : ∀ m, out b m = out (⟨{t | t ∈ b.claims ∧ t.2.1 = none}, b.acc⟩ : Body M S P) m := by
+      intro m; ext s; simp [out]
+    refine (fut_all_iff _ _).2 ⟨fun m hm => ⟨ho m, ?_⟩, fun p _ => Iff.rfl⟩
+    rw [h m hm]; ext ⟨s, p⟩; simp [dorm]
+
+/-- **Accepting an antecedent restricts by it exactly when no waiting claim is released.** -/
+theorem accept_eq_restrict_iff (b : Body M S P) (p : P) :
+    cfam Γ ext (step b (.accept p)) = Cascade.Family.restrict (cfam Γ ext b) (· ∈ ext p) ↔
+      ∀ m ∈ cfam Γ ext b, ∀ s, (s, p) ∉ dorm ext b m := by
+  constructor
+  · intro h m hm s hs
+    have : m ∈ cfam Γ ext (step b (.accept p)) := h ▸ ⟨hm, hs.1⟩
+    exact (mem_cfam.1 this).2.2.2 s p (.inl rfl) hs
+  · intro h; ext m
+    simp only [Cascade.Family.restrict, Set.mem_ofPred_eq]
+    rw [mem_cfam, mem_cfam, out_accept, dorm_accept]
+    constructor
+    · rintro ⟨h1, h2, h3, h4⟩
+      exact ⟨⟨h1, fun q hq => h2 q (.inr hq), h3, fun s q hq => h4 s q (.inr hq)⟩, h2 p (.inl rfl)⟩
+    · rintro ⟨⟨h1, h2, h3, h4⟩, hp⟩
+      refine ⟨h1, ?_, h3, ?_⟩
+      · rintro q (rfl | hq); exacts [hp, h2 q hq]
+      · rintro s q (rfl | hq); exacts [h m (mem_cfam.2 ⟨h1, h2, h3, h4⟩) s, h4 s q hq]
+
+/-- The consequent matters only where the antecedent holds. -/
+theorem consequent_inside (s : S) (p : P) (c c' : Set M) (A : Set P)
+    (h : ∀ m ∈ Γ, m ∈ ext p → (m ∈ c ↔ m ∈ c')) :
+    Fut step (cfam Γ ext) Set.univ (⟨{(s, some p, c)}, A⟩ : Body M S P) ⟨{(s, some p, c')}, A⟩ := by
+  refine (fut_all_iff _ _).2 ⟨fun m hm => ⟨by simp [out], ?_⟩, fun _ _ => Iff.rfl⟩
+  ext ⟨t, q⟩; simp only [dorm, out, Set.mem_ofPred_eq, Set.mem_singleton_iff, Prod.mk.injEq]
+  constructor <;> rintro ⟨h1, h2, d, ⟨rfl, hq, rfl⟩, hd⟩ <;> cases hq <;>
+    refine ⟨h1, by simp, _, ⟨rfl, rfl, rfl⟩, ?_⟩
+  · exact fun k => hd ((h m hm h1).2 k)
+  · exact fun k => hd ((h m hm h1).1 k)
+
+/-- **Who made the conditional**: two bodies with one family, alike under every withdrawal of sources
+and alike under every acceptance, unlike when an antecedent is accepted and a source withdrawn. -/
+theorem who_made_the_conditional {s t : S} (hst : s ≠ t) (p : P) (c : Set M) {m : M} (hm : m ∈ Γ)
+    (hp : m ∈ ext p) (hc : m ∉ c) :
+    let b : Body M S P := ⟨{(s, some p, c)}, ∅⟩
+    let b' : Body M S P := ⟨{(t, some p, c)}, ∅⟩
+    Fut step (cfam Γ ext) {o | ∃ W, o = .withdraw W} b b' ∧
+      Fut step (cfam Γ ext) {o | ∃ q, o = .accept q} b b' ∧
+      ¬ Fut step (cfam Γ ext) ({o | ∃ W, o = .withdraw W} ∪ {o | ∃ q, o = .accept q}) b b' := by
+  intro b b'
+  refine ⟨?_, ?_, fun h => ?_⟩
+  · refine le_fut (fun x y : Body M S P => x.acc = ∅ ∧ y.acc = ∅ ∧ (∀ m, out x m = ∅) ∧ ∀ m, out y m = ∅)
+      ?_ ?_ ⟨rfl, rfl, fun m => by simp [out, b], fun m => by simp [out, b']⟩
+    · rintro x y ⟨h1, h2, h3, h4⟩; ext m; rw [mem_cfam, mem_cfam]; simp [h1, h2, h3, h4]
+    · rintro x y _ ⟨W, rfl⟩ ⟨h1, h2, h3, h4⟩
+      exact ⟨h1, h2, fun m => by simp [out_withdraw, h3], fun m => by simp [out_withdraw, h4]⟩
+  · refine le_fut (fun x y : Body M S P => x.acc = y.acc ∧ x.claims = b.claims ∧ y.claims = b'.claims)
+      ?_ ?_ ⟨rfl, rfl, rfl⟩
+    · rintro x y ⟨h1, h2, h3⟩; ext m
+      simp only [cfam, h1, h2, h3, b, b', Set.mem_ofPred_eq, Set.mem_singleton_iff, Prod.mk.injEq]
+      refine and_congr_right fun _ => and_congr_right fun _ => ⟨fun H u a d hu ha => ?_, fun H u a d hu ha => ?_⟩
+      · exact H s a d ⟨rfl, hu.2⟩ ha
+      · exact H t a d ⟨rfl, hu.2⟩ ha
+    · rintro x y _ ⟨q, rfl⟩ ⟨h1, h2, h3⟩; exact ⟨by simp [step, h1], h2, h3⟩
+  · have := Set.ext_iff.1 (h [.withdraw {s}, .accept p] (by simp)) m
+    simp only [cfam, runOps, List.foldl, step, b, b', Set.mem_ofPred_eq] at this
+    refine hc ((this.1 ⟨hm, by simp [hp], ?_⟩).2.2 t (some p) c ⟨rfl, by simpa using hst.symm⟩ (by simp))
+    rintro u a d ⟨hu, hu'⟩ -
+    simp only [Set.mem_singleton_iff, Prod.mk.injEq] at hu hu'
+    exact absurd hu.1 hu'
+
+theorem single {s₀ : S} {a₀ : Option P} {c₀ : Set M} {Q : Option P → Set M → Prop} :
+    (∀ s a c, (s, a, c) ∈ ({(s₀, a₀, c₀)} : Set (S × Option P × Set M)) → Q a c) ↔ Q a₀ c₀ :=
+  ⟨fun h => h s₀ a₀ c₀ rfl, by rintro h _ _ _ ⟨⟩; exact h⟩
+
+/-- **Conditional assertion is not assertion of the material conditional**: they agree at present only if
+the conditional already holds throughout `Γ`, and always agree once `p` is accepted. -/
+theorem material_vs_conditional (s : S) (p : P) (c : Set M) :
+    let b : Body M S P := ⟨{(s, some p, c)}, ∅⟩
+    let b' : Body M S P := ⟨{(s, none, {m | m ∈ ext p → m ∈ c})}, ∅⟩
+    (cfam Γ ext b = cfam Γ ext b' ↔ ∀ m ∈ Γ, m ∈ ext p → m ∈ c) ∧
+      cfam Γ ext (step b (.accept p)) = cfam Γ ext (step b' (.accept p)) := by
+  intro b b'
+  have e : cfam Γ ext b = Γ := by
+    ext m; simp only [cfam, b, single (Q := fun a c => (∀ p, a = some p → p ∈ (∅ : Set P)) → m ∈ c), Set.mem_ofPred_eq]
+    simp
+  have e' : cfam Γ ext b' = {m | m ∈ Γ ∧ (m ∈ ext p → m ∈ c)} := by
+    ext m; simp only [cfam, b', single (Q := fun a c => (∀ p, a = some p → p ∈ (∅ : Set P)) → m ∈ c), Set.mem_ofPred_eq]
+    simp
+  refine ⟨?_, ?_⟩
+  · rw [e, e']; exact ⟨fun h m hm => (h ▸ hm : m ∈ {m | m ∈ Γ ∧ (m ∈ ext p → m ∈ c)}).2,
+      fun h => Set.ext fun m => ⟨fun hm => ⟨hm, h m hm⟩, And.left⟩⟩
+  · ext m; simp only [cfam, step, b, b',
+      single (Q := fun a c => (∀ q, a = some q → q ∈ (insert p ∅ : Set P)) → m ∈ c), Set.mem_ofPred_eq]
+    simp; tauto
+
+end Conditional
+
+/-! ## 5. Revision of meaning needs the whole incidence relation -/
+section Meaning
+variable {M S C : Type} {Γ : Set M}
+
+/-- A body of (source, content) pairs with the meaning under which contents are read. -/
+abbrev Read (M S C : Type) := Set (S × C) × (C → Set M)
+
+inductive ROp (M S C : Type)
+  | withdraw (W : Set S)
+  | reread (f : C → Option (Set M))
+
+def rstep (b : Read M S C) : ROp M S C → Read M S C
+  | .withdraw W => ({t | t ∈ b.1 ∧ t.1 ∉ W}, b.2)
+  | .reread f => (b.1, fun c => (f c).getD (b.2 c))
+
+theorem fut_reread_iff (hΓ : Γ.Nonempty) (b b' : Read M S C) :
+    Fut rstep (fun b => famS Γ b.2 b.1) Set.univ b b' ↔
+      b.1 = b'.1 ∧ ∀ s c, (s, c) ∈ b.1 → Γ ∩ b.2 c = Γ ∩ b'.2 c := by
+  classical
+  constructor
+  · intro h
+    have h1 : b.1 = b'.1 := by
+      obtain ⟨m, hm⟩ := hΓ
+      ext ⟨s, c⟩
+      have := Set.ext_iff.1 (h [.withdraw {s}ᶜ, .reread fun d => some (if d = c then ∅ else Set.univ)] (by simp)) m
+      simp only [runOps, List.foldl, rstep, famS, fam, Set.mem_ofPred_eq, hm, true_and, Option.getD_some,
+        Prod.forall] at this
+      have k : ∀ B : Set (S × C), (∀ t d, (t, d) ∈ B ∧ t ∉ ({s}ᶜ : Set S) →
+          m ∈ (if d = c then ∅ else Set.univ : Set M)) ↔ (s, c) ∉ B := by
+        intro B
+        constructor
+        · intro H hs; have := H s c ⟨hs, by simp⟩; simp at this
+        · rintro H t d ⟨ht, hts⟩
+          have : t = s := by simpa using hts
+          subst this
+          by_cases hd : d = c
+          · subst hd; exact absurd ht H
+          · simp [hd]
+      exact not_iff_not.1 ((k _).symm.trans (this.trans (k _)))
+    refine ⟨h1, fun s c hc => ?_⟩
+    ext m
+    simp only [Set.mem_inter_iff]
+    refine and_congr_right fun hm => ?_
+    have := Set.ext_iff.1 (h [.reread fun d => if d = c then none else some Set.univ] (by simp)) m
+    simp only [runOps, List.foldl, rstep, famS, fam, Set.mem_ofPred_eq, hm, true_and, Prod.forall, ← h1] at this
+    have k : ∀ e : C → Set M, (∀ t d, (t, d) ∈ b.1 →
+        m ∈ (if d = c then none else some Set.univ : Option (Set M)).getD (e d)) ↔ m ∈ e c := by
+      intro e
+      constructor
+      · intro H; simpa using H s c hc
+      · intro H t d _
+        by_cases hd : d = c
+        · subst hd; simpa using H
+        · simp [hd]
+    exact (k _).symm.trans (this.trans (k _))
+  · refine le_fut (fun b b' : Read M S C => b.1 = b'.1 ∧ ∀ s c, (s, c) ∈ b.1 → Γ ∩ b.2 c = Γ ∩ b'.2 c) ?_ ?_
+    · rintro b b' ⟨h1, h2⟩
+      ext m
+      simp only [famS, fam, Set.mem_ofPred_eq, Prod.forall, ← h1]
+      refine and_congr_right fun hm => forall_congr' fun s => forall_congr' fun c => imp_congr_right fun hc => ?_
+      simpa [hm] using Set.ext_iff.1 (h2 s c hc) m
+    · rintro b b' (W | f) - ⟨h1, h2⟩
+      · exact ⟨by simp [rstep, h1], fun s c hc => h2 s c hc.1⟩
+      · refine ⟨h1, fun s c hc => ?_⟩
+        simp only [rstep]; cases f c <;> simp [h2 s c hc]
+
+end Meaning
+end I4
+
+
+/-! ## 6. The records are the canonical ones of `Observation/Retention/DeclaredQuestions` -/
+namespace I4
+open Cascade.Withdrawal.Ledgers.EntryLedger (Fut le_fut runOps)
+open Cascade.Observation Cascade.Observation.Retention
+
+/-- Whatever characterizes `Fut` restates the canonical record. -/
+theorem restates_of_fut_iff {S Op O K : Type} {act : S → Op → S} {obs : S → O} {Ω : Set Op} {κ : S → K}
+    (h : ∀ s s', Fut act obs Ω s s' ↔ κ s = κ s') : Restates Set.univ κ (futMap act obs Ω) :=
+  restates_iff.2 fun s _ s' _ => (h s s').symm.trans futMap_eq_iff.symm
+
+/-- `labRec J` restates the future-answer map, and every self-updating record of the present family is
+at least as fine. -/
+theorem labRec_canonical {M T I : Type} {L : I → Type} (Γ : Set M) (ext : T → Set M) (lab : ∀ i, T → L i)
+    (J : Finset I) :
+    Restates Set.univ (labRec Γ ext lab J) (futMap (wd lab) (fam Γ ext) (along J)) ∧
+      ∀ (K : Type) (σ : Set T → K), Resolves Set.univ σ (fam Γ ext) →
+        (∀ o ∈ along J, Resolves Set.univ σ (σ ∘ fun B => wd lab B o)) →
+        Resolves Set.univ σ (labRec Γ ext lab J) := by
+  have h := restates_of_fut_iff (fut_along_iff (Γ := Γ) (ext := ext) (lab := lab) J)
+  exact ⟨h, fun K σ hq hs => (refines_futMap (fun _ _ _ _ => trivial) hq hs).trans h.2⟩
+
+theorem admits_canonical {M S C : Type} (Γ : Set M) (ext : C → Set M) :
+    Restates Set.univ (admits (S := S) Γ ext) (futMap act (famS Γ ext) (along {true})) :=
+  restates_of_fut_iff fut_sources_iff
+
+/-- Accepting an antecedent and accepting a report of it: one family; one future only if it holds anyway. -/
+theorem report_vs_accept {M S P : Type} {Γ : Set M} {ext : P → Set M} (r : S) (p : P) :
+    let b : Body M S P := ⟨{(r, none, ext p)}, ∅⟩
+    let b' : Body M S P := ⟨∅, {p}⟩
+    cfam Γ ext b = cfam Γ ext b' ∧ (Fut step (cfam Γ ext) noRetract b b' ↔ Γ ⊆ ext p) := by
+  intro b b'
+  refine ⟨?_, fun h m hm => ?_, fun h => (fut_noRetract_iff b b').2 fun m hm => ?_⟩
+  · ext m
+    simp only [cfam, b, b', single (Q := fun a c => (∀ q, a = some q → q ∈ (∅ : Set P)) → m ∈ c),
+      Set.mem_ofPred_eq]
+    simp
+  · simpa [b, b'] using ((fut_noRetract_iff b b').1 h m hm).1
+  · have := h hm
+    refine ⟨by simp [b, b', this], fun _ => ⟨?_, ?_⟩⟩
+    · ext s; simp only [blk, out, dorm, b, b']; simp; exact fun _ => this
+    · ext x; simp [wait, dorm, b, b']
+
+/-- The last clause of the corpus `withdraw_presupposed`, from `no_function_iff`. -/
+theorem withdraw_presupposed_last {M : Type} {Γ : Set M} {p L : M → Prop} (hL : ∀ m ∈ Γ, L m → p m) :
+    ((∃ m ∈ Γ, ¬ p m) → ¬ ∃ W : Set M → Set M,
+      W (Cascade.Family.restrict (Cascade.Family.restrict Γ p) L) = Cascade.Family.restrict Γ L ∧
+      W (Cascade.Family.restrict (Cascade.Family.restrict Γ p) fun m => p m → L m) =
+        Cascade.Family.restrict Γ fun m => p m → L m) := (no_function_iff hL).2
+
+end I4
+
+#print axioms I4.fut_along_iff
+#print axioms I4.labRec_empty_iff
+#print axioms I4.labRec_canonical
+#print axioms I4.fut_sources_iff
+#print axioms I4.admits_canonical
+#print axioms I4.fut_contents_iff
+#print axioms I4.fut_both_iff
+#print axioms I4.family_suffices_sources_iff
+#print axioms I4.fut_single_sources_iff
+#print axioms I4.merge_same_source
+#print axioms I4.sources_contents_not_joint
+#print axioms I4.strict_cond_fut_iff
+#print axioms I4.no_function_iff
+#print axioms I4.fut_all_iff
+#print axioms I4.fut_noRetract_iff
+#print axioms I4.eliminable_iff
+#print axioms I4.accept_eq_restrict_iff
+#print axioms I4.consequent_inside
+#print axioms I4.who_made_the_conditional
+#print axioms I4.material_vs_conditional
+#print axioms I4.report_vs_accept
+#print axioms I4.fut_reread_iff
+~~~~~~~~
+
+### `C/I4/scratch/Part.lean` · L5276–6163
+
+~~~~~~~~lean
+import CascadeMemory.Observation.Retention.DeclaredQuestions
+import CascadeMemory.Reference.Kinds.PresupposedClaims
+import Mathlib.Tactic
+
+set_option autoImplicit false
+
+namespace I4
+open Cascade.Withdrawal.Ledgers.EntryLedger (runOps Fut le_fut)
+
+/-! ## 1. Assertions carrying labels; withdrawal along labels -/
+section Labels
+variable {M T I : Type} {L : I → Type} (Γ : Set M) (ext : T → Set M) (lab : ∀ i, T → L i)
+
+/-- Admitted family of a body `B` of assertions. -/
+def fam (B : Set T) : Set M := {m | m ∈ Γ ∧ ∀ t ∈ B, m ∈ ext t}
+
+/-- Withdraw every assertion whose `i`-label lies in `W`. -/
+def wd (B : Set T) (o : Σ i, Set (L i)) : Set T := {t | t ∈ B ∧ lab o.1 t ∉ o.2}
+
+/-- The record for withdrawal along the labels in `J`: for each case, the joint `J`-labels of the
+assertions that exclude it (as a cylinder, so that `J = ∅` needs no separate treatment). -/
+def labRec (J : Finset I) (B : Set T) (m : Γ) : Set (∀ i, L i) :=
+  {l | ∃ t ∈ B, (m : M) ∉ ext t ∧ ∀ i ∈ J, lab i t = l i}
+
+/-- Withdrawals along the labels in `J`. -/
+def along (J : Finset I) : Set (Σ i, Set (L i)) := {o | o.1 ∈ J}
+
+variable {Γ ext lab}
+
+theorem mem_fam_iff_rec {J : Finset I} {B : Set T} (m : Γ) :
+    (m : M) ∈ fam Γ ext B ↔ labRec Γ ext lab J B m = ∅ := by
+  constructor
+  · rintro h; ext l
+    simp only [labRec, Set.mem_ofPred_eq, Set.mem_empty_iff_false, iff_false]
+    rintro ⟨t, ht, hm, -⟩; exact hm (h.2 t ht)
+  · intro h
+    refine ⟨m.2, fun t ht => by_contra fun hm => ?_⟩
+    have : (fun i => lab i t) ∈ labRec Γ ext lab J B m := ⟨t, ht, hm, fun _ _ => rfl⟩
+    rw [h] at this; exact this
+
+theorem rec_wd {J : Finset I} {B : Set T} {o : Σ i, Set (L i)} (ho : o ∈ along J) (m : Γ) :
+    labRec Γ ext lab J (wd lab B o) m = labRec Γ ext lab J B m ∩ {l | l o.1 ∉ o.2} := by
+  ext l
+  constructor
+  · rintro ⟨t, ⟨ht, hw⟩, hm, hl⟩; exact ⟨⟨t, ht, hm, hl⟩, by simpa [← hl _ ho] using hw⟩
+  · rintro ⟨⟨t, ht, hm, hl⟩, hw⟩; exact ⟨t, ⟨ht, by simpa [hl _ ho] using hw⟩, hm, hl⟩
+
+theorem mem_run_wd (w : List (Σ i, Set (L i))) (B : Set T) (t : T) :
+    t ∈ runOps (wd lab) B w ↔ t ∈ B ∧ ∀ o ∈ w, lab o.1 t ∉ o.2 := by
+  induction w generalizing B with
+  | nil => simp [runOps]
+  | cons o w ih =>
+    change t ∈ runOps (wd lab) (wd lab B o) w ↔ _
+    rw [ih]; simp only [wd, Set.mem_ofPred_eq, List.mem_cons, forall_eq_or_imp, and_assoc]
+
+/-- **The canonical record for withdrawal along any finite set of labels.** -/
+theorem fut_along_iff (J : Finset I) (B B' : Set T) :
+    Fut (wd lab) (fam Γ ext) (along J) B B' ↔ labRec Γ ext lab J B = labRec Γ ext lab J B' := by
+  constructor
+  · intro h
+    have key : ∀ (C : Set T) (m : Γ) (l : ∀ i, L i),
+        (m : M) ∈ fam Γ ext (runOps (wd lab) C (J.toList.map fun i => ⟨i, {l i}ᶜ⟩)) ↔
+          l ∉ labRec Γ ext lab J C m := by
+      intro C m l
+      simp only [fam, Set.mem_ofPred_eq, mem_run_wd, List.mem_map, Finset.mem_toList, labRec]
+      constructor
+      · rintro ⟨-, H⟩ ⟨t, ht, hm, hl⟩
+        exact hm (H t ⟨ht, by rintro _ ⟨i, hi, rfl⟩; simp [hl i hi]⟩)
+      · intro H
+        refine ⟨m.2, fun t ⟨ht, hw⟩ => by_contra fun hm => H ⟨t, ht, hm, fun i hi => ?_⟩⟩
+        simpa using hw _ ⟨i, hi, rfl⟩
+    funext m; ext l
+    have := h (J.toList.map fun i => ⟨i, {l i}ᶜ⟩) (by
+      intro o ho; simp only [List.mem_map, Finset.mem_toList] at ho
+      obtain ⟨i, hi, rfl⟩ := ho; exact hi)
+    exact not_iff_not.1 ((key B m l).symm.trans ((Set.ext_iff.1 this m).trans (key B' m l)))
+  · refine le_fut (fun B B' => labRec Γ ext lab J B = labRec Γ ext lab J B') (fun C C' h => ?_)
+      (fun C C' o ho h => ?_)
+    · ext m
+      by_cases hm : m ∈ Γ
+      · rw [mem_fam_iff_rec (lab := lab) (J := J) ⟨m, hm⟩, h, ← mem_fam_iff_rec]
+      · exact ⟨fun h => absurd h.1 hm, fun h => absurd h.1 hm⟩
+    · funext m; rw [rec_wd ho, rec_wd ho, h]
+
+/-- No operations: the record is the family itself. -/
+theorem labRec_empty_iff (B B' : Set T) :
+    labRec Γ ext lab ∅ B = labRec Γ ext lab ∅ B' ↔ fam Γ ext B = fam Γ ext B' := by
+  rw [← fut_along_iff]
+  constructor
+  · intro h; exact h [] (by simp)
+  · intro h w hw
+    have : w = [] := List.eq_nil_iff_forall_not_mem.2 fun o ho => by simpa [along] using hw o ho
+    subst this; exact h
+
+end Labels
+
+/-! ## 2. Sourced contents -/
+section Sourced
+variable {M S C : Type} (Γ : Set M) (ext : C → Set M)
+
+/-- `B` is a set of pairs (source, content).  Label `true` is the source, `false` the content. -/
+abbrev Lb (S C : Type) : Bool → Type := fun b => bif b then S else C
+def lb : ∀ b, S × C → Lb S C b
+  | true, t => t.1
+  | false, t => t.2
+
+abbrev act : Set (S × C) → (Σ b, Set (Lb S C b)) → Set (S × C) := wd lb
+abbrev famS (B : Set (S × C)) : Set M := fam Γ (fun t : S × C => ext t.2) B
+
+/-- What source `s` alone admits. -/
+def admits (B : Set (S × C)) (s : S) : Set M := {m | m ∈ Γ ∧ ∀ c, (s, c) ∈ B → m ∈ ext c}
+
+variable {Γ ext}
+
+/-- **Withdrawal of sources**: the record is what each source alone admits. -/
+theorem fut_sources_iff (B B' : Set (S × C)) :
+    Fut act (famS Γ ext) (along {true}) B B' ↔ admits Γ ext B = admits Γ ext B' := by
+  classical
+  rw [fut_along_iff]
+  have key : ∀ (B : Set (S × C)) (m : Γ) (l : ∀ b, Lb S C b),
+      l ∈ labRec Γ (fun t : S × C => ext t.2) lb {true} B m ↔ (m : M) ∉ admits Γ ext B (l true) := by
+    intro B m l
+    simp only [labRec, admits, Set.mem_ofPred_eq, Finset.mem_singleton, forall_eq, m.2, true_and, not_forall]
+    constructor
+    · rintro ⟨⟨s, c⟩, ht, hm, rfl⟩; exact ⟨c, ht, hm⟩
+    · rintro ⟨c, hc, hm⟩; exact ⟨(l true, c), hc, hm, rfl⟩
+  constructor
+  · intro h; funext s; ext m
+    by_cases hm : m ∈ Γ
+    · by_cases hC : Nonempty C
+      · obtain ⟨c⟩ := hC
+        let l : ∀ b, Lb S C b := fun b => match b with | true => s | false => c
+        exact not_iff_not.1 (((key B ⟨m, hm⟩ l).symm.trans (by rw [h])).trans (key B' ⟨m, hm⟩ l))
+      · exact ⟨fun _ => ⟨hm, fun c => (hC ⟨c⟩).elim⟩, fun _ => ⟨hm, fun c => (hC ⟨c⟩).elim⟩⟩
+    · exact ⟨fun h => absurd h.1 hm, fun h => absurd h.1 hm⟩
+  · intro h; funext m; ext l; rw [key, key, h]
+
+/-- **Withdrawal of contents**: the record is which contents, not already true on `Γ`, are asserted. -/
+theorem fut_contents_iff [Nonempty S] (B B' : Set (S × C)) :
+    Fut act (famS Γ ext) (along {false}) B B' ↔
+      ∀ c, ¬ Γ ⊆ ext c → ((∃ s, (s, c) ∈ B) ↔ ∃ s, (s, c) ∈ B') := by
+  rw [fut_along_iff]
+  have key : ∀ (B : Set (S × C)) (m : Γ) (l : ∀ b, Lb S C b),
+      l ∈ labRec Γ (fun t : S × C => ext t.2) lb {false} B m ↔
+        (m : M) ∉ ext (l false) ∧ ∃ s, (s, l false) ∈ B := by
+    intro B m l
+    simp only [labRec, Set.mem_ofPred_eq, Finset.mem_singleton, forall_eq]
+    constructor
+    · rintro ⟨⟨s, c⟩, ht, hm, hl⟩
+      have hl : c = l false := hl
+      subst hl; exact ⟨hm, s, ht⟩
+    · rintro ⟨hm, s, hs⟩; exact ⟨(s, l false), hs, hm, rfl⟩
+  constructor
+  · intro h c hc
+    obtain ⟨m, hm, hmc⟩ := Set.not_subset.1 hc
+    obtain ⟨s⟩ := ‹Nonempty S›
+    let l : ∀ b, Lb S C b := fun b => match b with | true => s | false => c
+    have e := Set.ext_iff.1 (congrFun h ⟨m, hm⟩) l
+    rw [key, key] at e
+    exact ⟨fun h => (e.1 ⟨hmc, h⟩).2, fun h => (e.2 ⟨hmc, h⟩).2⟩
+  · intro h; funext m; ext l; rw [key, key]
+    exact and_congr_right fun hm => h _ fun hs => hm (hs m.2)
+
+/-- **Withdrawal of sources and of contents**: the record is the incidence relation itself, on the
+contents not already true on `Γ`. -/
+theorem fut_both_iff (B B' : Set (S × C)) :
+    Fut act (famS Γ ext) (along {true, false}) B B' ↔
+      ∀ s c, ¬ Γ ⊆ ext c → ((s, c) ∈ B ↔ (s, c) ∈ B') := by
+  rw [fut_along_iff]
+  have key : ∀ (B : Set (S × C)) (m : Γ) (l : ∀ b, Lb S C b),
+      l ∈ labRec Γ (fun t : S × C => ext t.2) lb {true, false} B m ↔
+        (m : M) ∉ ext (l false) ∧ (l true, l false) ∈ B := by
+    intro B m l
+    simp only [labRec, Set.mem_ofPred_eq, Finset.mem_insert, Finset.mem_singleton, forall_eq_or_imp, forall_eq]
+    constructor
+    · rintro ⟨⟨s, c⟩, ht, hm, hl, hl'⟩
+      have hl : s = l true := hl
+      have hl' : c = l false := hl'
+      subst hl; subst hl'; exact ⟨hm, ht⟩
+    · rintro ⟨hm, hs⟩; exact ⟨(l true, l false), hs, hm, rfl, rfl⟩
+  constructor
+  · intro h s c hc
+    obtain ⟨m, hm, hmc⟩ := Set.not_subset.1 hc
+    let l : ∀ b, Lb S C b := fun b => match b with | true => s | false => c
+    have e := Set.ext_iff.1 (congrFun h ⟨m, hm⟩) l
+    rw [key, key] at e
+    exact ⟨fun h => (e.1 ⟨hmc, h⟩).2, fun h => (e.2 ⟨hmc, h⟩).2⟩
+  · intro h; funext m; ext l; rw [key, key]
+    exact and_congr_right fun hm => h _ _ fun hs => hm (hs m.2)
+
+/-- **When the present family suffices for withdrawal of sources**, over all bodies. -/
+theorem family_suffices_sources_iff :
+    (∀ B B' : Set (S × C), famS Γ ext B = famS Γ ext B' → Fut act (famS Γ ext) (along {true}) B B') ↔
+      Subsingleton S ∨ ∀ c, Γ ⊆ ext c := by
+  simp only [fut_sources_iff]
+  constructor
+  · intro h
+    refine or_iff_not_imp_left.2 fun hS c m hm => by_contra fun hc => ?_
+    rw [not_subsingleton_iff_nontrivial] at hS
+    obtain ⟨s, t, hst⟩ := hS
+    have := congrFun (h {(s, c)} {(t, c)} (by simp [famS, fam])) s
+    have h1 : m ∈ admits Γ ext {(t, c)} s := ⟨hm, fun c' h' => by simp [hst] at h'⟩
+    rw [← this] at h1
+    exact hc (h1.2 c rfl)
+  · rintro (hS | hc) B B' h
+    · funext s; ext m
+      have := Set.ext_iff.1 h m
+      simp only [famS, fam, Set.mem_ofPred_eq, Prod.forall] at this
+      constructor <;> rintro ⟨hm, H⟩ <;> refine ⟨hm, fun c hc => ?_⟩
+      · exact (this.1 ⟨hm, fun s' c' h' => H c' (Subsingleton.elim s' s ▸ h')⟩).2 s c hc
+      · exact (this.2 ⟨hm, fun s' c' h' => H c' (Subsingleton.elim s' s ▸ h')⟩).2 s c hc
+    · funext s; ext m
+      exact ⟨fun h => ⟨h.1, fun c _ => hc c h.1⟩, fun h => ⟨h.1, fun c _ => hc c h.1⟩⟩
+
+/-- `withdraw_via_support`, as the record's own reading. -/
+theorem fam_withdraw (B : Set (S × C)) (W : Set S) :
+    famS Γ ext (act B ⟨true, W⟩) = {m | m ∈ Γ ∧ ∀ s ∉ W, m ∈ admits Γ ext B s} := by
+  ext m
+  constructor
+  · rintro ⟨hm, h⟩; exact ⟨hm, fun s hs => ⟨hm, fun c hc => h (s, c) ⟨hc, hs⟩⟩⟩
+  · rintro ⟨hm, h⟩; exact ⟨hm, fun ⟨s, c⟩ ⟨hc, hs⟩ => (h s hs).2 c hc⟩
+
+/-- Sources one of whose contents excludes `m`. -/
+def against (ext : C → Set M) (B : Set (S × C)) (m : M) : Set S := {s | ∃ c, (s, c) ∈ B ∧ m ∉ ext c}
+
+theorem mem_fam_wd {B : Set (S × C)} {w : List (Σ b, Set (Lb S C b))} {l : List S}
+    (hw : w = l.map fun s => ⟨true, {s}⟩) {m : M} (hm : m ∈ Γ) :
+    m ∈ famS Γ ext (runOps act B w) ↔ ∀ s ∈ against ext B m, s ∈ l := by
+  subst hw
+  simp only [famS, fam, Set.mem_ofPred_eq, mem_run_wd, List.mem_map, hm, true_and, against]
+  constructor
+  · rintro H s ⟨c, hc, hmc⟩
+    by_contra hs
+    refine hmc (H (s, c) ⟨hc, ?_⟩)
+    rintro _ ⟨t, ht, rfl⟩ h
+    have h : s = t := h
+    exact hs (h ▸ ht)
+  · rintro H ⟨s, c⟩ ⟨hc, h⟩
+    by_contra hmc
+    exact h _ ⟨s, H s ⟨c, hc, hmc⟩, rfl⟩ rfl
+
+/-- **One source at a time**: two infinite sets of opposing sources cannot be told apart. -/
+theorem fut_single_sources_iff (B B' : Set (S × C)) :
+    Fut act (famS Γ ext) {o | ∃ s, o = ⟨true, {s}⟩} B B' ↔ ∀ m ∈ Γ,
+      against ext B m = against ext B' m ∨ (against ext B m).Infinite ∧ (against ext B' m).Infinite := by
+  have side : ∀ B B' : Set (S × C), Fut act (famS Γ ext) {o | ∃ s, o = ⟨true, {s}⟩} B B' → ∀ m ∈ Γ,
+      (against ext B m).Finite → against ext B' m ⊆ against ext B m := by
+    intro B B' h m hm hf s hs
+    have := Set.ext_iff.1 (h (hf.toFinset.toList.map fun s => ⟨true, {s}⟩) (by
+      intro o ho; obtain ⟨s, -, rfl⟩ := List.mem_map.1 ho; exact ⟨s, rfl⟩)) m
+    have := (mem_fam_wd rfl hm).symm.trans (this.trans (mem_fam_wd rfl hm))
+    simpa using this.1 (by simp) s hs
+  constructor
+  · intro h m hm
+    have h' : Fut act (famS Γ ext) {o | ∃ s, o = ⟨true, {s}⟩} B' B := fun w hw => (h w hw).symm
+    by_cases h1 : (against ext B m).Finite
+    · have h2 := side B B' h m hm h1
+      exact .inl ((side B' B h' m hm (h1.subset h2)).antisymm h2)
+    · by_cases h2 : (against ext B' m).Finite
+      · exact absurd (h2.subset (side B' B h' m hm h2)) h1
+      · exact .inr ⟨h1, h2⟩
+  · intro h w hw
+    obtain ⟨l, rfl⟩ : ∃ l : List S, w = l.map fun s => (⟨true, {s}⟩ : Σ b, Set (Lb S C b)) := by
+      induction w with
+      | nil => exact ⟨[], rfl⟩
+      | cons o w ih =>
+        obtain ⟨s, rfl⟩ := hw o (by simp)
+        obtain ⟨l, rfl⟩ := ih fun o ho => hw o (by simp [ho])
+        exact ⟨s :: l, rfl⟩
+    ext m
+    by_cases hm : m ∈ Γ
+    · refine (mem_fam_wd rfl hm).trans (Iff.trans ?_ (mem_fam_wd rfl hm).symm)
+      rcases h m hm with e | ⟨h1, h2⟩
+      · rw [e]
+      · have no : ∀ A : Set S, A.Infinite → ¬ ∀ s ∈ A, s ∈ l := fun A hA H =>
+          hA ((List.finite_toSet l).subset H)
+        exact iff_of_false (no _ h1) (no _ h2)
+    · exact ⟨fun h => absurd h.1 hm, fun h => absurd h.1 hm⟩
+
+/-- One source's claims may be merged or split without changing any withdrawal of sources; in
+particular the strict claim "`p`, and `c`" and the two claims `p`, `c`. -/
+theorem merge_same_source (s : S) (p c : Set M) :
+    Fut act (famS Γ (id : Set M → Set M)) (along {true}) {(s, p ∩ c)} {(s, p), (s, c)} := by
+  rw [fut_sources_iff]; funext t; ext m
+  by_cases h : t = s <;> simp [admits, h]
+
+/-- The list form: `withdraw_via_support` for claims of any type `X`. -/
+theorem list_withdraw {X : Type} (base : Set M) (src : X → ℕ) (holds : X → M → Prop) (s : ℕ) (xs : List X) :
+    {m | m ∈ base ∧ ∀ x ∈ xs.filter (fun x => src x != s), holds x m} =
+      famS base (id : Set M → Set M) (act {t | ∃ x ∈ xs, t = (src x, {m | holds x m})} ⟨true, {s}⟩) := by
+  ext m
+  simp only [famS, fam, wd, Set.mem_ofPred_eq, List.mem_filter, bne_iff_ne, ne_eq]
+  constructor
+  · rintro ⟨hb, h⟩; refine ⟨hb, ?_⟩
+    rintro _ ⟨⟨x, hx, rfl⟩, hs⟩; exact h x ⟨hx, hs⟩
+  · rintro ⟨hb, h⟩; exact ⟨hb, fun x ⟨hx, hs⟩ => h _ ⟨⟨x, hx, rfl⟩, hs⟩⟩
+
+end Sourced
+
+/-- **Separately adequate, jointly inadequate**, for plain assertions with different extensions:
+contents `true ⊂ false` (`{0} ⊂ {0,1}` in three cases), sources `true`, `false`. -/
+theorem sources_contents_not_joint :
+    let ext : Bool → Set (Fin 3) := fun c => bif c then {0} else {0, 1}
+    let B : Set (Bool × Bool) := {(true, true), (false, true), (false, false)}
+    let B' : Set (Bool × Bool) := {(true, true), (true, false), (false, true)}
+    Fut act (famS Set.univ ext) (along {true}) B B' ∧ Fut act (famS Set.univ ext) (along {false}) B B' ∧
+      ¬ Fut act (famS Set.univ ext) (along {true, false}) B B' := by
+  intro ext B B'
+  refine ⟨(fut_sources_iff _ _).2 ?_, (fut_contents_iff _ _).2 ?_, fun h => ?_⟩
+  · funext s; ext m
+    cases s <;> simp only [admits, B, B', ext, Set.mem_ofPred_eq, Set.mem_univ, true_and, Bool.forall_bool] <;>
+      simp <;> tauto
+  · intro c _; cases c <;> simp [B, B']
+  · have := (fut_both_iff _ _).1 h false false (by
+      intro h; have := h (Set.mem_univ (2 : Fin 3)); simp [ext] at this)
+    simp [B, B'] at this
+
+/-! ## 3. Strict claim and conditional claim, after the premise's source is withdrawn -/
+section Presupposed
+variable {M : Type} {Γ : Set M} {p L : Set M}
+
+/-- Contents: `none` the premise, `some true` the strict claim, `some false` the conditional. -/
+def pc (p L : Set M) : Option Bool → Set M
+  | none => p
+  | some true => L
+  | some false => {m | m ∈ p → m ∈ L}
+
+/-- Source `true` asserts the premise and `false` the claim. -/
+def strictB : Set (Bool × Option Bool) := {(true, none), (false, some true)}
+def condB : Set (Bool × Option Bool) := {(true, none), (false, some false)}
+
+theorem strict_cond_same :
+    famS Γ (pc p L) strictB = famS Γ (pc p L) condB := by
+  ext m; simp only [famS, fam, strictB, condB, pc, Set.mem_ofPred_eq, Set.mem_insert_iff,
+    Set.mem_singleton_iff, forall_eq_or_imp, forall_eq]; tauto
+
+/-- **Exact form of `withdraw_presupposed`**: the two have one future exactly when no case lacks `p`. -/
+theorem strict_cond_fut_iff (hL : ∀ m ∈ Γ, m ∈ L → m ∈ p) :
+    Fut act (famS Γ (pc p L)) (along {true}) strictB condB ↔ Γ ⊆ p := by
+  rw [fut_sources_iff]
+  constructor
+  · intro h m hm
+    by_contra hp
+    have h1 : m ∈ admits Γ (pc p L) condB false :=
+      ⟨hm, fun c hc => by simp [condB] at hc; subst hc; exact fun h => absurd h hp⟩
+    rw [← h] at h1
+    exact hp (hL m hm (h1.2 (some true) (by simp [strictB])))
+  · intro h; funext s; ext m
+    cases s <;> simp only [admits, strictB, condB, Set.mem_ofPred_eq] <;> simp [pc]
+    exact fun hm => .inl (h hm)
+
+open Cascade.Family (restrict) in
+/-- The last clause of `withdraw_presupposed` with its hypothesis shown necessary. -/
+theorem no_function_iff {Γ : Set M} {p L : M → Prop} (hL : ∀ m ∈ Γ, L m → p m) :
+    (¬ ∃ W : Set M → Set M, W (restrict (restrict Γ p) L) = restrict Γ L ∧
+        W (restrict (restrict Γ p) fun m => p m → L m) = restrict Γ fun m => p m → L m) ↔
+      ∃ m ∈ Γ, ¬ p m := by
+  have e : restrict (restrict Γ p) L = restrict (restrict Γ p) fun m => p m → L m := by
+    ext m; simp only [restrict, Set.mem_ofPred_eq]; tauto
+  constructor
+  · intro h; by_contra hn; push Not at hn
+    refine h ⟨fun _ => restrict Γ L, rfl, ?_⟩
+    ext m; simp only [restrict, Set.mem_ofPred_eq]
+    exact ⟨fun h => ⟨h.1, fun _ => h.2⟩, fun h => ⟨h.1, h.2 (hn m h.1)⟩⟩
+  · rintro ⟨m, hm, hp⟩ ⟨W, h1, h2⟩
+    rw [← e, h1] at h2
+    have : m ∈ restrict Γ L := h2 ▸ ⟨hm, fun h => absurd h hp⟩
+    exact hp (hL m hm this.2)
+
+end Presupposed
+
+/-! ## 4. Conditional assertion proper: nothing is claimed until the antecedent is accepted -/
+section Conditional
+variable {M S P : Type}
+
+/-- `claims (s, a, c)`: source `s` asserts `c`, outright (`a = none`) or on condition `a = some p`.
+`acc` is the set of accepted antecedents. -/
+structure Body (M S P : Type) where
+  claims : Set (S × Option P × Set M)
+  acc : Set P
+
+inductive COp (S P : Type)
+  | withdraw (W : Set S)
+  | accept (p : P)
+  | retract (R : Set P)
+
+def step (b : Body M S P) : COp S P → Body M S P
+  | .withdraw W => ⟨{t | t ∈ b.claims ∧ t.1 ∉ W}, b.acc⟩
+  | .accept p => ⟨b.claims, insert p b.acc⟩
+  | .retract R => ⟨b.claims, b.acc \ R⟩
+
+variable (Γ : Set M) (ext : P → Set M)
+
+/-- Accepted antecedents hold, and so do the claims made outright or on accepted antecedents. -/
+def cfam (b : Body M S P) : Set M :=
+  {m | m ∈ Γ ∧ (∀ p ∈ b.acc, m ∈ ext p) ∧
+    ∀ s a c, (s, a, c) ∈ b.claims → (∀ p, a = some p → p ∈ b.acc) → m ∈ c}
+
+/-- Sources that exclude `m` outright. -/
+def out (b : Body M S P) (m : M) : Set S := {s | ∃ c, (s, none, c) ∈ b.claims ∧ m ∉ c}
+
+/-- Conditional claims that would exclude `m`: the antecedent holds at `m`, the source does not already
+exclude `m` outright, and the consequent fails. -/
+def dorm (b : Body M S P) (m : M) : Set (S × P) :=
+  {x | m ∈ ext x.2 ∧ x.1 ∉ out b m ∧ ∃ c, (x.1, some x.2, c) ∈ b.claims ∧ m ∉ c}
+
+variable {Γ ext}
+
+theorem mem_cfam {b : Body M S P} {m : M} : m ∈ cfam Γ ext b ↔
+    m ∈ Γ ∧ (∀ p ∈ b.acc, m ∈ ext p) ∧ (∀ s, s ∉ out b m) ∧ ∀ s, ∀ p ∈ b.acc, (s, p) ∉ dorm ext b m := by
+  constructor
+  · rintro ⟨h1, h2, h3⟩
+    refine ⟨h1, h2, ?_, ?_⟩
+    · rintro s ⟨c, hc, hm⟩; exact hm (h3 s none c hc (by simp))
+    · rintro s p hp ⟨-, -, c, hc, hm⟩; exact hm (h3 s (some p) c hc (by rintro _ ⟨⟩; exact hp))
+  · rintro ⟨h1, h2, h3, h4⟩
+    refine ⟨h1, h2, fun s a c hc ha => by_contra fun hm => ?_⟩
+    cases a with
+    | none => exact h3 s ⟨c, hc, hm⟩
+    | some p => exact h4 s p (ha p rfl) ⟨h2 p (ha p rfl), h3 s, c, hc, hm⟩
+
+theorem out_withdraw (b : Body M S P) (W : Set S) (m : M) : out (step b (.withdraw W)) m = out b m \ W := by
+  ext s; simp only [out, step, Set.mem_ofPred_eq, Set.mem_sdiff]; tauto
+
+theorem dorm_withdraw (b : Body M S P) (W : Set S) (m : M) :
+    dorm ext (step b (.withdraw W)) m = {x | x ∈ dorm ext b m ∧ x.1 ∉ W} := by
+  ext x; simp only [dorm, out_withdraw]
+  simp only [step, Set.mem_ofPred_eq, Set.mem_sdiff]
+  constructor
+  · rintro ⟨h1, h2, c, ⟨h3, h4⟩, h5⟩; exact ⟨⟨h1, fun h => h2 ⟨h, h4⟩, c, h3, h5⟩, h4⟩
+  · rintro ⟨⟨h1, h2, c, h3, h5⟩, h4⟩; exact ⟨h1, fun h => h2 h.1, c, ⟨h3, h4⟩, h5⟩
+
+theorem out_accept (b : Body M S P) (p : P) : out (step b (.accept p)) = out b := rfl
+theorem dorm_accept (b : Body M S P) (p : P) : dorm ext (step b (.accept p)) = dorm ext b := rfl
+theorem out_retract (b : Body M S P) (R : Set P) : out (step b (.retract R)) = out b := rfl
+theorem dorm_retract (b : Body M S P) (R : Set P) : dorm ext (step b (.retract R)) = dorm ext b := rfl
+
+/-- Acceptance of `p` can be seen: `p` excludes a case, or some conditional on `p` would. -/
+def Vis (Γ : Set M) (ext : P → Set M) (b : Body M S P) (p : P) : Prop :=
+  ∃ m ∈ Γ, m ∉ ext p ∨ ∃ s, (s, p) ∈ dorm ext b m
+
+/-- **Canonical record under all three operations** (withdraw sources, accept, retract). -/
+theorem fut_all_iff (b b' : Body M S P) :
+    Fut step (cfam Γ ext) Set.univ b b' ↔
+      (∀ m ∈ Γ, out b m = out b' m ∧ dorm ext b m = dorm ext b' m) ∧
+        ∀ p, Vis Γ ext b p → (p ∈ b.acc ↔ p ∈ b'.acc) := by
+  constructor
+  · intro h
+    have ho : ∀ m ∈ Γ, out b m = out b' m := by
+      intro m hm; ext s
+      have := Set.ext_iff.1 (h [.retract Set.univ, .withdraw {s}ᶜ] (by simp)) m
+      simp only [runOps, List.foldl, mem_cfam, out_withdraw, dorm_withdraw, out_retract, dorm_retract] at this
+      simp [step, hm] at this
+      constructor <;> intro hs <;> by_contra hn
+      · exact this.2 (fun t ht e => hn (e ▸ ht)) s hs rfl
+      · exact this.1 (fun t ht e => hn (e ▸ ht)) s hs rfl
+    refine ⟨fun m hm => ⟨ho m hm, ?_⟩, ?_⟩
+    · ext ⟨s, p⟩
+      by_cases hp : m ∈ ext p
+      swap; · exact ⟨fun h => absurd h.1 hp, fun h => absurd h.1 hp⟩
+      by_cases hs : s ∈ out b m
+      · exact ⟨fun h => absurd hs h.2.1, fun h => absurd (ho m hm ▸ hs) h.2.1⟩
+      have hs' : s ∉ out b' m := ho m hm ▸ hs
+      have := Set.ext_iff.1 (h [.retract Set.univ, .withdraw {s}ᶜ, .accept p] (by simp)) m
+      simp only [runOps, List.foldl, mem_cfam, out_withdraw, dorm_withdraw, out_retract, dorm_retract,
+        out_accept, dorm_accept] at this
+      simp [step, hm, hp] at this
+      have e1 : ∀ t, t ∈ out b m → ¬ t = s := by rintro t ht rfl; exact hs ht
+      have e2 : ∀ t, t ∈ out b' m → ¬ t = s := by rintro t ht rfl; exact hs' ht
+      have t : (∀ t, (t, p) ∈ dorm ext b m → ¬ t = s) ↔ ∀ t, (t, p) ∈ dorm ext b' m → ¬ t = s := by
+        constructor <;> intro k
+        · exact fun t ht => (this.1 ⟨e1, fun t ht => k t ht⟩).2 t ht
+        · exact fun t ht => (this.2 ⟨e2, fun t ht => k t ht⟩).2 t ht
+      constructor <;> intro hs <;> by_contra hn
+      · exact t.2 (fun t ht e => hn (e ▸ ht)) s hs rfl
+      · exact t.1 (fun t ht e => hn (e ▸ ht)) s hs rfl
+    · rintro p ⟨m, hm, hp⟩
+      by_cases hmp : m ∈ ext p
+      · obtain ⟨s, hs⟩ := hp.resolve_left (fun h => h hmp)
+        have hs1 := hs.2.1
+        have := Set.ext_iff.1 (h [.retract {p}ᶜ, .withdraw {s}ᶜ] (by simp)) m
+        simp only [runOps, List.foldl, mem_cfam, out_withdraw, dorm_withdraw, out_retract, dorm_retract] at this
+        have hd : (s, p) ∈ dorm ext b' m := by
+          -- already known for this case
+          by_contra hn
+          have h2 := Set.ext_iff.1 (h [.retract Set.univ, .withdraw {s}ᶜ, .accept p] (by simp)) m
+          simp only [runOps, List.foldl, mem_cfam, out_withdraw, dorm_withdraw, out_retract, dorm_retract,
+            out_accept, dorm_accept] at h2
+          simp [step, hm, hmp] at h2
+          have e2 : ∀ t, t ∈ out b' m → ¬ t = s := by rintro t ht rfl; exact hs1 (ho m hm ▸ ht)
+          exact (h2.2 ⟨e2, fun t ht hts => hn (hts ▸ ht)⟩).2 s hs rfl
+        have e1 : ∀ t, t ∈ out b m → ¬ t = s := by rintro t ht rfl; exact hs1 ht
+        have e2 : ∀ t, t ∈ out b' m → ¬ t = s := by rintro t ht rfl; exact hs1 (ho m hm ▸ ht)
+        constructor <;> intro hpa <;> by_contra hn
+        · refine (this.2 ⟨hm, ?_, ?_, ?_⟩).2.2.2 s p ⟨hpa, by simp⟩ ⟨hs, by simp⟩
+          · rintro q ⟨hq, hq'⟩; simp at hq'; subst hq'; exact absurd hq hn
+          · rintro t ⟨ht, ht'⟩; simp at ht'; exact e2 t ht ht'
+          · rintro t q ⟨hq, hq'⟩; simp at hq'; subst hq'; exact absurd hq hn
+        · refine (this.1 ⟨hm, ?_, ?_, ?_⟩).2.2.2 s p ⟨hpa, by simp⟩ ⟨hd, by simp⟩
+          · rintro q ⟨hq, hq'⟩; simp at hq'; subst hq'; exact absurd hq hn
+          · rintro t ⟨ht, ht'⟩; simp at ht'; exact e1 t ht ht'
+          · rintro t q ⟨hq, hq'⟩; simp at hq'; subst hq'; exact absurd hq hn
+      · have := Set.ext_iff.1 (h [.retract {p}ᶜ, .withdraw Set.univ] (by simp)) m
+        simp only [runOps, List.foldl, mem_cfam, out_withdraw, dorm_withdraw, out_retract, dorm_retract] at this
+        simp [step, hm] at this
+        constructor <;> intro hpa <;> by_contra hn
+        · exact hmp (this.2 (fun q hq hqp => absurd (hqp ▸ hq) hn) p hpa rfl)
+        · exact hmp (this.1 (fun q hq hqp => absurd (hqp ▸ hq) hn) p hpa rfl)
+  · refine le_fut (fun b b' : Body M S P => (∀ m ∈ Γ, out b m = out b' m ∧ dorm ext b m = dorm ext b' m) ∧
+      ∀ p, Vis Γ ext b p → (p ∈ b.acc ↔ p ∈ b'.acc)) ?_ ?_
+    · rintro b b' ⟨h1, h2⟩
+      ext m
+      rw [mem_cfam, mem_cfam]
+      refine and_congr_right fun hm => ?_
+      obtain ⟨ho, hd⟩ := h1 m hm
+      rw [ho, hd]
+      constructor
+      · rintro ⟨a1, a2, a3⟩
+        refine ⟨fun p hp => by_contra fun hn => hn (a1 p ((h2 p ⟨m, hm, .inl hn⟩).2 hp)), a2,
+          fun s p hp hs => a3 s p ((h2 p ⟨m, hm, .inr ⟨s, hd ▸ hs⟩⟩).2 hp) hs⟩
+      · rintro ⟨a1, a2, a3⟩
+        refine ⟨fun p hp => by_contra fun hn => hn (a1 p ((h2 p ⟨m, hm, .inl hn⟩).1 hp)), a2,
+          fun s p hp hs => a3 s p ((h2 p ⟨m, hm, .inr ⟨s, hd ▸ hs⟩⟩).1 hp) hs⟩
+    · rintro b b' (W | p | R) - ⟨h1, h2⟩
+      · refine ⟨fun m hm => ?_, fun p ⟨m, hm, hp⟩ => h2 p ⟨m, hm, hp.imp_right fun ⟨s, hs⟩ => ⟨s, ?_⟩⟩⟩
+        · rw [out_withdraw, out_withdraw, dorm_withdraw, dorm_withdraw, (h1 m hm).1, (h1 m hm).2]
+          exact ⟨rfl, rfl⟩
+        · rw [dorm_withdraw] at hs; exact hs.1
+      · refine ⟨h1, fun q hq => ?_⟩
+        simp only [step, Set.mem_insert_iff]; rw [h2 q hq]
+      · refine ⟨h1, fun q hq => ?_⟩
+        simp only [step, Set.mem_sdiff]; rw [h2 q hq]
+
+/-- Sources whose claims in force exclude `m`. -/
+def blk (ext : P → Set M) (b : Body M S P) (m : M) : Set S :=
+  {s | s ∈ out b m ∨ ∃ p ∈ b.acc, (s, p) ∈ dorm ext b m}
+
+/-- Conditional claims still waiting at `m`. -/
+def wait (ext : P → Set M) (b : Body M S P) (m : M) : Set (S × P) :=
+  {x | x ∈ dorm ext b m ∧ x.1 ∉ blk ext b m}
+
+def noRetract : Set (COp S P) := {o | ∀ R, o ≠ .retract R}
+
+theorem mem_cfam' {b : Body M S P} {m : M} :
+    m ∈ cfam Γ ext b ↔ m ∈ Γ ∧ (∀ p ∈ b.acc, m ∈ ext p) ∧ blk ext b m = ∅ := by
+  rw [mem_cfam, Set.eq_empty_iff_forall_notMem]
+  simp only [blk, Set.mem_ofPred_eq, not_or, not_exists, not_and, forall_and]
+
+/-- **Canonical record for withdrawing sources and accepting antecedents.** -/
+theorem fut_noRetract_iff (b b' : Body M S P) :
+    Fut step (cfam Γ ext) noRetract b b' ↔ ∀ m ∈ Γ,
+      ((∀ p ∈ b.acc, m ∈ ext p) ↔ ∀ p ∈ b'.acc, m ∈ ext p) ∧
+        ((∀ p ∈ b.acc, m ∈ ext p) → blk ext b m = blk ext b' m ∧ wait ext b m = wait ext b' m) := by
+  have bw : ∀ (b : Body M S P) W m, blk ext (step b (.withdraw W)) m = blk ext b m \ W := by
+    intro b W m; ext s
+    simp only [blk, out_withdraw, dorm_withdraw, Set.mem_ofPred_eq, Set.mem_sdiff]
+    simp only [step]
+    constructor
+    · rintro (⟨h, hW⟩ | ⟨p, hp, h, hW⟩); exacts [⟨.inl h, hW⟩, ⟨.inr ⟨p, hp, h⟩, hW⟩]
+    · rintro ⟨h | ⟨p, hp, h⟩, hW⟩; exacts [.inl ⟨h, hW⟩, .inr ⟨p, hp, h, hW⟩]
+  have ww : ∀ (b : Body M S P) W m, wait ext (step b (.withdraw W)) m = {x | x ∈ wait ext b m ∧ x.1 ∉ W} := by
+    intro b W m; ext x
+    simp only [wait, bw, dorm_withdraw, Set.mem_ofPred_eq, Set.mem_sdiff]; tauto
+  have ba : ∀ (b : Body M S P) p m, blk ext (step b (.accept p)) m = blk ext b m ∪ {s | (s, p) ∈ wait ext b m} := by
+    intro b p m; ext s
+    simp only [wait, Set.mem_union, Set.mem_ofPred_eq]
+    by_cases hs : s ∈ blk ext b m
+    · simp only [hs, true_or, iff_true]
+      exact hs.imp id fun ⟨q, hq, h⟩ => ⟨q, .inr hq, h⟩
+    · simp only [hs, false_or, not_false_eq_true, and_true]
+      constructor
+      · rintro (h | ⟨q, rfl | hq, h⟩); exacts [absurd (.inl h) hs, h, absurd (.inr ⟨q, hq, h⟩) hs]
+      · exact fun h => .inr ⟨p, .inl rfl, h⟩
+  have wa : ∀ (b : Body M S P) p m,
+      wait ext (step b (.accept p)) m = {x | x ∈ wait ext b m ∧ (x.1, p) ∉ wait ext b m} := by
+    intro b p m; ext x
+    have : x ∈ wait ext (step b (.accept p)) m ↔
+      x ∈ dorm ext b m ∧ x.1 ∉ blk ext (step b (.accept p)) m := Iff.rfl
+    rw [this, ba]
+    simp only [Set.mem_union, Set.mem_ofPred_eq, not_or]
+    simp only [wait, Set.mem_ofPred_eq]; tauto
+  constructor
+  · intro h m hm
+    have h0 : (∀ p ∈ b.acc, m ∈ ext p) ↔ ∀ p ∈ b'.acc, m ∈ ext p := by
+      have := Set.ext_iff.1 (h [.withdraw Set.univ] (by simp [noRetract])) m
+      simp only [runOps, List.foldl, mem_cfam', bw] at this
+      simpa [step, hm] using this
+    refine ⟨h0, fun hb => ?_⟩
+    have hb' := h0.1 hb
+    have h1 : blk ext b m = blk ext b' m := by
+      ext s
+      have := Set.ext_iff.1 (h [.withdraw {s}ᶜ] (by simp [noRetract])) m
+      simp only [runOps, List.foldl, mem_cfam', bw] at this
+      simp only [step, hm, true_and, Set.eq_empty_iff_forall_notMem, Set.mem_sdiff, Set.mem_compl_iff,
+        Set.mem_singleton_iff, not_and, not_not] at this
+      have t1 : (∀ x ∈ blk ext b m, ¬ x = s) ↔ ∀ x ∈ blk ext b' m, ¬ x = s :=
+        ⟨fun k => (this.1 ⟨hb, k⟩).2, fun k => (this.2 ⟨hb', k⟩).2⟩
+      constructor <;> intro hs <;> by_contra hn
+      · exact t1.2 (fun x hx e => hn (e ▸ hx)) s hs rfl
+      · exact t1.1 (fun x hx e => hn (e ▸ hx)) s hs rfl
+    refine ⟨h1, ?_⟩
+    ext ⟨s, p⟩
+    by_cases hp : m ∈ ext p
+    swap; · exact ⟨fun h => absurd h.1.1 hp, fun h => absurd h.1.1 hp⟩
+    by_cases hs : s ∈ blk ext b m
+    · exact ⟨fun h => absurd hs h.2, fun h => absurd (h1 ▸ hs) h.2⟩
+    have hs' : s ∉ blk ext b' m := h1 ▸ hs
+    have := Set.ext_iff.1 (h [.withdraw {s}ᶜ, .accept p] (by simp [noRetract])) m
+    simp only [runOps, List.foldl, mem_cfam', ba, bw, ww] at this
+    simp only [step, hm, true_and, Set.mem_insert_iff, forall_eq_or_imp, hp,
+      Set.eq_empty_iff_forall_notMem, Set.mem_union, Set.mem_sdiff, Set.mem_compl_iff,
+      Set.mem_singleton_iff, Set.mem_ofPred_eq, not_or, not_and, not_not] at this
+    constructor <;> intro hw <;> by_contra hn
+    · exact ((this.2 ⟨hb', fun x => ⟨fun hx e => hs' (e ▸ hx), fun hx e => hn (e ▸ hx)⟩⟩).2 s).2 hw rfl
+    · exact ((this.1 ⟨hb, fun x => ⟨fun hx e => hs (e ▸ hx), fun hx e => hn (e ▸ hx)⟩⟩).2 s).2 hw rfl
+  · refine le_fut (fun b b' : Body M S P => ∀ m ∈ Γ,
+      ((∀ p ∈ b.acc, m ∈ ext p) ↔ ∀ p ∈ b'.acc, m ∈ ext p) ∧
+        ((∀ p ∈ b.acc, m ∈ ext p) → blk ext b m = blk ext b' m ∧ wait ext b m = wait ext b' m)) ?_ ?_
+    · intro b b' h; ext m; rw [mem_cfam', mem_cfam']
+      refine and_congr_right fun hm => ?_
+      obtain ⟨h0, h1⟩ := h m hm
+      constructor
+      · rintro ⟨a, e⟩; exact ⟨h0.1 a, (h1 a).1 ▸ e⟩
+      · rintro ⟨a, e⟩; exact ⟨h0.2 a, (h1 (h0.2 a)).1 ▸ e⟩
+    · rintro b b' (W | p | R) ho h m hm
+      · obtain ⟨h0, h1⟩ := h m hm
+        exact ⟨h0, fun a => by rw [bw, bw, ww, ww, (h1 a).1, (h1 a).2]; exact ⟨rfl, rfl⟩⟩
+      · obtain ⟨h0, h1⟩ := h m hm
+        have e : ∀ b : Body M S P, (∀ q ∈ (step b (.accept p)).acc, m ∈ ext q) ↔
+          m ∈ ext p ∧ ∀ q ∈ b.acc, m ∈ ext q := fun b => by simp [step]
+        rw [e, e]
+        exact ⟨and_congr_right fun _ => h0, fun a => by
+          rw [ba, ba, wa, wa, (h1 a.2).1, (h1 a.2).2]; exact ⟨rfl, rfl⟩⟩
+      · exact absurd rfl (ho R)
+
+/-- **Conditional assertion is eliminable** (without loss for any later withdrawal, acceptance or
+retraction) exactly when no conditional claim could ever exclude a case. -/
+theorem eliminable_iff (b : Body M S P) :
+    (∃ b' : Body M S P, (∀ s p c, (s, some p, c) ∉ b'.claims) ∧ Fut step (cfam Γ ext) Set.univ b b') ↔
+      ∀ m ∈ Γ, dorm ext b m = ∅ := by
+  constructor
+  · rintro ⟨b', hn, h⟩ m hm
+    rw [(((fut_all_iff b b').1 h).1 m hm).2]
+    ext ⟨s, p⟩; simp only [Set.mem_empty_iff_false, iff_false]
+    rintro ⟨-, -, c, hc, -⟩; exact hn s p c hc
+  · intro h
+    refine ⟨⟨{t | t ∈ b.claims ∧ t.2.1 = none}, b.acc⟩, fun s p c hc => by simp at hc, ?_⟩
+    have ho : ∀ m, out b m = out (⟨{t | t ∈ b.claims ∧ t.2.1 = none}, b.acc⟩ : Body M S P) m := by
+      intro m; ext s; simp [out]
+    refine (fut_all_iff _ _).2 ⟨fun m hm => ⟨ho m, ?_⟩, fun p _ => Iff.rfl⟩
+    rw [h m hm]; ext ⟨s, p⟩; simp [dorm]
+
+/-- **Accepting an antecedent restricts by it exactly when no waiting claim is released.** -/
+theorem accept_eq_restrict_iff (b : Body M S P) (p : P) :
+    cfam Γ ext (step b (.accept p)) = Cascade.Family.restrict (cfam Γ ext b) (· ∈ ext p) ↔
+      ∀ m ∈ cfam Γ ext b, ∀ s, (s, p) ∉ dorm ext b m := by
+  constructor
+  · intro h m hm s hs
+    have : m ∈ cfam Γ ext (step b (.accept p)) := h ▸ ⟨hm, hs.1⟩
+    exact (mem_cfam.1 this).2.2.2 s p (.inl rfl) hs
+  · intro h; ext m
+    simp only [Cascade.Family.restrict, Set.mem_ofPred_eq]
+    rw [mem_cfam, mem_cfam, out_accept, dorm_accept]
+    constructor
+    · rintro ⟨h1, h2, h3, h4⟩
+      exact ⟨⟨h1, fun q hq => h2 q (.inr hq), h3, fun s q hq => h4 s q (.inr hq)⟩, h2 p (.inl rfl)⟩
+    · rintro ⟨⟨h1, h2, h3, h4⟩, hp⟩
+      refine ⟨h1, ?_, h3, ?_⟩
+      · rintro q (rfl | hq); exacts [hp, h2 q hq]
+      · rintro s q (rfl | hq); exacts [h m (mem_cfam.2 ⟨h1, h2, h3, h4⟩) s, h4 s q hq]
+
+/-- The consequent matters only where the antecedent holds. -/
+theorem consequent_inside (s : S) (p : P) (c c' : Set M) (A : Set P)
+    (h : ∀ m ∈ Γ, m ∈ ext p → (m ∈ c ↔ m ∈ c')) :
+    Fut step (cfam Γ ext) Set.univ (⟨{(s, some p, c)}, A⟩ : Body M S P) ⟨{(s, some p, c')}, A⟩ := by
+  refine (fut_all_iff _ _).2 ⟨fun m hm => ⟨by simp [out], ?_⟩, fun _ _ => Iff.rfl⟩
+  ext ⟨t, q⟩; simp only [dorm, out, Set.mem_ofPred_eq, Set.mem_singleton_iff, Prod.mk.injEq]
+  constructor <;> rintro ⟨h1, h2, d, ⟨rfl, hq, rfl⟩, hd⟩ <;> cases hq <;>
+    refine ⟨h1, by simp, _, ⟨rfl, rfl, rfl⟩, ?_⟩
+  · exact fun k => hd ((h m hm h1).2 k)
+  · exact fun k => hd ((h m hm h1).1 k)
+
+/-- **Who made the conditional**: two bodies with one family, alike under every withdrawal of sources
+and alike under every acceptance, unlike when an antecedent is accepted and a source withdrawn. -/
+theorem who_made_the_conditional {s t : S} (hst : s ≠ t) (p : P) (c : Set M) {m : M} (hm : m ∈ Γ)
+    (hp : m ∈ ext p) (hc : m ∉ c) :
+    let b : Body M S P := ⟨{(s, some p, c)}, ∅⟩
+    let b' : Body M S P := ⟨{(t, some p, c)}, ∅⟩
+    Fut step (cfam Γ ext) {o | ∃ W, o = .withdraw W} b b' ∧
+      Fut step (cfam Γ ext) {o | ∃ q, o = .accept q} b b' ∧
+      ¬ Fut step (cfam Γ ext) ({o | ∃ W, o = .withdraw W} ∪ {o | ∃ q, o = .accept q}) b b' := by
+  intro b b'
+  refine ⟨?_, ?_, fun h => ?_⟩
+  · refine le_fut (fun x y : Body M S P => x.acc = ∅ ∧ y.acc = ∅ ∧ (∀ m, out x m = ∅) ∧ ∀ m, out y m = ∅)
+      ?_ ?_ ⟨rfl, rfl, fun m => by simp [out, b], fun m => by simp [out, b']⟩
+    · rintro x y ⟨h1, h2, h3, h4⟩; ext m; rw [mem_cfam, mem_cfam]; simp [h1, h2, h3, h4]
+    · rintro x y _ ⟨W, rfl⟩ ⟨h1, h2, h3, h4⟩
+      exact ⟨h1, h2, fun m => by simp [out_withdraw, h3], fun m => by simp [out_withdraw, h4]⟩
+  · refine le_fut (fun x y : Body M S P => x.acc = y.acc ∧ x.claims = b.claims ∧ y.claims = b'.claims)
+      ?_ ?_ ⟨rfl, rfl, rfl⟩
+    · rintro x y ⟨h1, h2, h3⟩; ext m
+      simp only [cfam, h1, h2, h3, b, b', Set.mem_ofPred_eq, Set.mem_singleton_iff, Prod.mk.injEq]
+      refine and_congr_right fun _ => and_congr_right fun _ => ⟨fun H u a d hu ha => ?_, fun H u a d hu ha => ?_⟩
+      · exact H s a d ⟨rfl, hu.2⟩ ha
+      · exact H t a d ⟨rfl, hu.2⟩ ha
+    · rintro x y _ ⟨q, rfl⟩ ⟨h1, h2, h3⟩; exact ⟨by simp [step, h1], h2, h3⟩
+  · have := Set.ext_iff.1 (h [.withdraw {s}, .accept p] (by simp)) m
+    simp only [cfam, runOps, List.foldl, step, b, b', Set.mem_ofPred_eq] at this
+    refine hc ((this.1 ⟨hm, by simp [hp], ?_⟩).2.2 t (some p) c ⟨rfl, by simpa using hst.symm⟩ (by simp))
+    rintro u a d ⟨hu, hu'⟩ -
+    simp only [Set.mem_singleton_iff, Prod.mk.injEq] at hu hu'
+    exact absurd hu.1 hu'
+
+theorem single {s₀ : S} {a₀ : Option P} {c₀ : Set M} {Q : Option P → Set M → Prop} :
+    (∀ s a c, (s, a, c) ∈ ({(s₀, a₀, c₀)} : Set (S × Option P × Set M)) → Q a c) ↔ Q a₀ c₀ :=
+  ⟨fun h => h s₀ a₀ c₀ rfl, by rintro h _ _ _ ⟨⟩; exact h⟩
+
+/-- **Conditional assertion is not assertion of the material conditional**: they agree at present only if
+the conditional already holds throughout `Γ`, and always agree once `p` is accepted. -/
+theorem material_vs_conditional (s : S) (p : P) (c : Set M) :
+    let b : Body M S P := ⟨{(s, some p, c)}, ∅⟩
+    let b' : Body M S P := ⟨{(s, none, {m | m ∈ ext p → m ∈ c})}, ∅⟩
+    (cfam Γ ext b = cfam Γ ext b' ↔ ∀ m ∈ Γ, m ∈ ext p → m ∈ c) ∧
+      cfam Γ ext (step b (.accept p)) = cfam Γ ext (step b' (.accept p)) := by
+  intro b b'
+  have e : cfam Γ ext b = Γ := by
+    ext m; simp only [cfam, b, single (Q := fun a c => (∀ p, a = some p → p ∈ (∅ : Set P)) → m ∈ c), Set.mem_ofPred_eq]
+    simp
+  have e' : cfam Γ ext b' = {m | m ∈ Γ ∧ (m ∈ ext p → m ∈ c)} := by
+    ext m; simp only [cfam, b', single (Q := fun a c => (∀ p, a = some p → p ∈ (∅ : Set P)) → m ∈ c), Set.mem_ofPred_eq]
+    simp
+  refine ⟨?_, ?_⟩
+  · rw [e, e']; exact ⟨fun h m hm => (h ▸ hm : m ∈ {m | m ∈ Γ ∧ (m ∈ ext p → m ∈ c)}).2,
+      fun h => Set.ext fun m => ⟨fun hm => ⟨hm, h m hm⟩, And.left⟩⟩
+  · ext m; simp only [cfam, step, b, b',
+      single (Q := fun a c => (∀ q, a = some q → q ∈ (insert p ∅ : Set P)) → m ∈ c), Set.mem_ofPred_eq]
+    simp; tauto
+
+end Conditional
+
+/-! ## 5. Revision of meaning needs the whole incidence relation -/
+section Meaning
+variable {M S C : Type} {Γ : Set M}
+
+/-- A body of (source, content) pairs with the meaning under which contents are read. -/
+abbrev Read (M S C : Type) := Set (S × C) × (C → Set M)
+
+inductive ROp (M S C : Type)
+  | withdraw (W : Set S)
+  | reread (f : C → Option (Set M))
+
+def rstep (b : Read M S C) : ROp M S C → Read M S C
+  | .withdraw W => ({t | t ∈ b.1 ∧ t.1 ∉ W}, b.2)
+  | .reread f => (b.1, fun c => (f c).getD (b.2 c))
+
+theorem fut_reread_iff (hΓ : Γ.Nonempty) (b b' : Read M S C) :
+    Fut rstep (fun b => famS Γ b.2 b.1) Set.univ b b' ↔
+      b.1 = b'.1 ∧ ∀ s c, (s, c) ∈ b.1 → Γ ∩ b.2 c = Γ ∩ b'.2 c := by
+  classical
+  constructor
+  · intro h
+    have h1 : b.1 = b'.1 := by
+      obtain ⟨m, hm⟩ := hΓ
+      ext ⟨s, c⟩
+      have := Set.ext_iff.1 (h [.withdraw {s}ᶜ, .reread fun d => some (if d = c then ∅ else Set.univ)] (by simp)) m
+      simp only [runOps, List.foldl, rstep, famS, fam, Set.mem_ofPred_eq, hm, true_and, Option.getD_some,
+        Prod.forall] at this
+      have k : ∀ B : Set (S × C), (∀ t d, (t, d) ∈ B ∧ t ∉ ({s}ᶜ : Set S) →
+          m ∈ (if d = c then ∅ else Set.univ : Set M)) ↔ (s, c) ∉ B := by
+        intro B
+        constructor
+        · intro H hs; have := H s c ⟨hs, by simp⟩; simp at this
+        · rintro H t d ⟨ht, hts⟩
+          have : t = s := by simpa using hts
+          subst this
+          by_cases hd : d = c
+          · subst hd; exact absurd ht H
+          · simp [hd]
+      exact not_iff_not.1 ((k _).symm.trans (this.trans (k _)))
+    refine ⟨h1, fun s c hc => ?_⟩
+    ext m
+    simp only [Set.mem_inter_iff]
+    refine and_congr_right fun hm => ?_
+    have := Set.ext_iff.1 (h [.reread fun d => if d = c then none else some Set.univ] (by simp)) m
+    simp only [runOps, List.foldl, rstep, famS, fam, Set.mem_ofPred_eq, hm, true_and, Prod.forall, ← h1] at this
+    have k : ∀ e : C → Set M, (∀ t d, (t, d) ∈ b.1 →
+        m ∈ (if d = c then none else some Set.univ : Option (Set M)).getD (e d)) ↔ m ∈ e c := by
+      intro e
+      constructor
+      · intro H; simpa using H s c hc
+      · intro H t d _
+        by_cases hd : d = c
+        · subst hd; simpa using H
+        · simp [hd]
+    exact (k _).symm.trans (this.trans (k _))
+  · refine le_fut (fun b b' : Read M S C => b.1 = b'.1 ∧ ∀ s c, (s, c) ∈ b.1 → Γ ∩ b.2 c = Γ ∩ b'.2 c) ?_ ?_
+    · rintro b b' ⟨h1, h2⟩
+      ext m
+      simp only [famS, fam, Set.mem_ofPred_eq, Prod.forall, ← h1]
+      refine and_congr_right fun hm => forall_congr' fun s => forall_congr' fun c => imp_congr_right fun hc => ?_
+      simpa [hm] using Set.ext_iff.1 (h2 s c hc) m
+    · rintro b b' (W | f) - ⟨h1, h2⟩
+      · exact ⟨by simp [rstep, h1], fun s c hc => h2 s c hc.1⟩
+      · refine ⟨h1, fun s c hc => ?_⟩
+        simp only [rstep]; cases f c <;> simp [h2 s c hc]
+
+end Meaning
+end I4
+
+
+/-! ## 6. The records are the canonical ones of `Observation/Retention/DeclaredQuestions` -/
+namespace I4
+open Cascade.Withdrawal.Ledgers.EntryLedger (Fut le_fut runOps)
+open Cascade.Observation Cascade.Observation.Retention
+
+/-- Whatever characterizes `Fut` restates the canonical record. -/
+theorem restates_of_fut_iff {S Op O K : Type} {act : S → Op → S} {obs : S → O} {Ω : Set Op} {κ : S → K}
+    (h : ∀ s s', Fut act obs Ω s s' ↔ κ s = κ s') : Restates Set.univ κ (futMap act obs Ω) :=
+  restates_iff.2 fun s _ s' _ => (h s s').symm.trans futMap_eq_iff.symm
+
+/-- `labRec J` restates the future-answer map, and every self-updating record of the present family is
+at least as fine. -/
+theorem labRec_canonical {M T I : Type} {L : I → Type} (Γ : Set M) (ext : T → Set M) (lab : ∀ i, T → L i)
+    (J : Finset I) :
+    Restates Set.univ (labRec Γ ext lab J) (futMap (wd lab) (fam Γ ext) (along J)) ∧
+      ∀ (K : Type) (σ : Set T → K), Resolves Set.univ σ (fam Γ ext) →
+        (∀ o ∈ along J, Resolves Set.univ σ (σ ∘ fun B => wd lab B o)) →
+        Resolves Set.univ σ (labRec Γ ext lab J) := by
+  have h := restates_of_fut_iff (fut_along_iff (Γ := Γ) (ext := ext) (lab := lab) J)
+  exact ⟨h, fun K σ hq hs => (refines_futMap (fun _ _ _ _ => trivial) hq hs).trans h.2⟩
+
+theorem admits_canonical {M S C : Type} (Γ : Set M) (ext : C → Set M) :
+    Restates Set.univ (admits (S := S) Γ ext) (futMap act (famS Γ ext) (along {true})) :=
+  restates_of_fut_iff fut_sources_iff
+
+/-- Accepting an antecedent and accepting a report of it: one family; one future only if it holds anyway. -/
+theorem report_vs_accept {M S P : Type} {Γ : Set M} {ext : P → Set M} (r : S) (p : P) :
+    let b : Body M S P := ⟨{(r, none, ext p)}, ∅⟩
+    let b' : Body M S P := ⟨∅, {p}⟩
+    cfam Γ ext b = cfam Γ ext b' ∧ (Fut step (cfam Γ ext) noRetract b b' ↔ Γ ⊆ ext p) := by
+  intro b b'
+  refine ⟨?_, fun h m hm => ?_, fun h => (fut_noRetract_iff b b').2 fun m hm => ?_⟩
+  · ext m
+    simp only [cfam, b, b', single (Q := fun a c => (∀ q, a = some q → q ∈ (∅ : Set P)) → m ∈ c),
+      Set.mem_ofPred_eq]
+    simp
+  · simpa [b, b'] using ((fut_noRetract_iff b b').1 h m hm).1
+  · have := h hm
+    refine ⟨by simp [b, b', this], fun _ => ⟨?_, ?_⟩⟩
+    · ext s; simp only [blk, out, dorm, b, b']; simp; exact fun _ => this
+    · ext x; simp [wait, dorm, b, b']
+
+/-- The last clause of the corpus `withdraw_presupposed`, from `no_function_iff`. -/
+theorem withdraw_presupposed_last {M : Type} {Γ : Set M} {p L : M → Prop} (hL : ∀ m ∈ Γ, L m → p m) :
+    ((∃ m ∈ Γ, ¬ p m) → ¬ ∃ W : Set M → Set M,
+      W (Cascade.Family.restrict (Cascade.Family.restrict Γ p) L) = Cascade.Family.restrict Γ L ∧
+      W (Cascade.Family.restrict (Cascade.Family.restrict Γ p) fun m => p m → L m) =
+        Cascade.Family.restrict Γ fun m => p m → L m) := (no_function_iff hL).2
+
+/-- The same type as in the corpus. -/
+example {M : Type} {Γ : Set M} {p L : M → Prop} (hL : ∀ m ∈ Γ, L m → p m) :=
+  (show type_of% (Cascade.Reference.Kinds.SourcedOrganization.withdraw_presupposed hL).2.2.2 from
+    withdraw_presupposed_last hL)
+
+end I4
+
+#print axioms I4.fut_along_iff
+#print axioms I4.labRec_empty_iff
+#print axioms I4.labRec_canonical
+#print axioms I4.fut_sources_iff
+#print axioms I4.admits_canonical
+#print axioms I4.fut_contents_iff
+#print axioms I4.fut_both_iff
+#print axioms I4.family_suffices_sources_iff
+#print axioms I4.fut_single_sources_iff
+#print axioms I4.merge_same_source
+#print axioms I4.sources_contents_not_joint
+#print axioms I4.strict_cond_fut_iff
+#print axioms I4.no_function_iff
+#print axioms I4.fut_all_iff
+#print axioms I4.fut_noRetract_iff
+#print axioms I4.eliminable_iff
+#print axioms I4.accept_eq_restrict_iff
+#print axioms I4.consequent_inside
+#print axioms I4.who_made_the_conditional
+#print axioms I4.material_vs_conditional
+#print axioms I4.report_vs_accept
+#print axioms I4.fut_reread_iff
+~~~~~~~~
+
+### `C/I6/A/Replacement.lean` · L6169–6568
+
+~~~~~~~~lean
+import Mathlib.Data.Fin.Basic
+import Mathlib.Tactic
+import CascadeMemory.Organization.Occupancy.Replacement.FutureEquivalence
+import CascadeMemory.State.Observation.ResetWords
+
+open Cascade.Organization.Occupancy.Replacement (Config install repair repairRole roleState)
+
+/-!
+# Installation futures, evicting occupancy, and the operation monoids
+
+The configurations and operations `Config`, `roleState`, `repair`, `install`, `repairRole` are those of
+`Organization/Occupancy/Replacement/RepairVersusReplacement.lean`; `runInstalls`, `RIOp`, `RIOp.act` and
+`runRI` are in `Organization/Occupancy/Replacement/FutureEquivalence.lean`.
+
+**Future equivalence** for an alphabet: agreement of `roleState` after every word.
+
+**Word convention.**  A word `[a₁, …, aₙ]` acts left to right (`List.foldl`): first `a₁`, last
+`aₙ`.  As functions, the sequence "`f` then `g`" is `g ∘ f`.
+
+1. Total occupancy, installations alone, with a role: two configurations are future-equivalent iff they
+   have the same conditions and the same role state, so occupancy beyond what the role state shows is
+   forgotten (`installs_future_equiv_iff`).
+2. Evicting partial occupancy (`Evicting.ECfg`):
+   (a) with two roles, future equivalence under installations is equality (`Evicting.installs_future_equiv_iff`),
+       also when a constituent may start at several roles (`Evicting.evictOcc_future_equiv_iff`);
+   (b) with one role it is equality of conditions and of role state
+       (`Evicting.one_role_installs_future_equiv_iff`), which is not equality
+       (`OneRole.not_equal_but_equiv`);
+   (c) under role-addressed repairs it is equality of role state, with no hypothesis on `V`
+       (`Evicting.roleRepairs_future_equiv_iff`).
+3. Monoid identities (total occupancy): `repairRole_absorb`, `repairRole_last_write`; two role repairs commute
+   at a configuration iff they write the same value or address roles with different occupants
+   (`repairRole_comm_iff`); normal form `runRI_eq_lastWrite`, `runRI_action_eq_iff`,
+   homomorphism laws `lastRep_append`, `lastIns_append`.
+4. Contrast: when two constituents have the same condition, installations forget which of them is in
+   which of two roles under total occupancy, and separate the two orders under eviction
+   (`Contrast.total_forgets_evicting_reveals`, with both conditions `false`).
+-/
+
+set_option autoImplicit false
+
+namespace Cascade.Organization.Occupancy.Replacement
+
+variable {R K V : Type}
+
+theorem Config.ext' {σ σ' : Config R K V} (ho : σ.occ = σ'.occ) (hc : σ.cond = σ'.cond) :
+    σ = σ' := by
+  cases σ; cases σ'; simp only at ho hc; subst ho; subst hc; rfl
+
+/-! ## Monoid identities under total occupancy
+
+As functions `Config → Config`; "`f` then `g`" is `g ∘ f`. -/
+
+theorem repairRole_absorb [DecidableEq K] (r r' : R) (v v' : V) :
+    (repairRole r' v' ∘ repairRole r v ∘ repairRole r' v' : Config R K V → Config R K V) =
+      repairRole r' v' ∘ repairRole r v := by
+  funext σ
+  refine Config.ext' rfl (funext fun k => ?_)
+  simp only [Function.comp_apply, repairRole, repair, Function.update_apply]
+  split_ifs <;> simp_all
+
+theorem repairRole_last_write [DecidableEq K] (r : R) (v v' : V) :
+    (repairRole r v' ∘ repairRole r v : Config R K V → Config R K V) = repairRole r v' := by
+  funext σ
+  refine Config.ext' rfl (funext fun k => ?_)
+  simp only [Function.comp_apply, repairRole, repair, Function.update_apply]
+  split_ifs <;> simp_all
+
+theorem repairRole_comm_iff [DecidableEq K] (σ : Config R K V) (r r' : R) (v v' : V) :
+    repairRole r v (repairRole r' v' σ) = repairRole r' v' (repairRole r v σ) ↔
+      (σ.occ r = σ.occ r' → v = v') := by
+  constructor
+  · intro h e
+    simpa [repairRole, repair, e] using congrFun (congrArg Config.cond h) (σ.occ r)
+  · intro h
+    refine Config.ext' rfl (funext fun k => ?_)
+    simp only [repairRole, repair, Function.update_apply]
+    split_ifs <;> simp_all
+
+/-! ### Normal form for the constituent-addressed monoid {repair, install} -/
+
+/-- The condition written at `k` by one letter, if any. -/
+def headRep [DecidableEq K] (k : K) : RIOp R K V → Option V
+  | .rep k' v => if k = k' then some v else none
+  | .ins _ _ => none
+
+/-- The last repair at `k` in a word, if any. -/
+def lastRep [DecidableEq K] (k : K) : List (RIOp R K V) → Option V
+  | [] => none
+  | o :: w => (lastRep k w).or (headRep k o)
+
+/-- The constituent installed at `r` by one letter, if any. -/
+def headIns [DecidableEq R] (r : R) : RIOp R K V → Option K
+  | .rep _ _ => none
+  | .ins r' k => if r = r' then some k else none
+
+/-- The last installation at `r` in a word, if any. -/
+def lastIns [DecidableEq R] (r : R) : List (RIOp R K V) → Option K
+  | [] => none
+  | o :: w => (lastIns r w).or (headIns r o)
+
+theorem runRI_cons [DecidableEq R] [DecidableEq K] (σ : Config R K V) (o : RIOp R K V)
+    (w : List (RIOp R K V)) : runRI σ (o :: w) = runRI (o.act σ) w := rfl
+
+theorem lastRep_eq [DecidableEq K] (k : K) (w : List (RIOp R K V)) :
+    lastRep k w = (w.filterMap (headRep k)).getLast? :=
+  State.Observation.ResetWords.eq_getLast?_of_rec _ (lastRep k) rfl (fun _ _ => rfl) w
+
+theorem lastIns_eq [DecidableEq R] (r : R) (w : List (RIOp R K V)) :
+    lastIns r w = (w.filterMap (headIns r)).getLast? :=
+  State.Observation.ResetWords.eq_getLast?_of_rec _ (lastIns r) rfl (fun _ _ => rfl) w
+
+theorem runRI_cond [DecidableEq R] [DecidableEq K] (σ : Config R K V) (w : List (RIOp R K V))
+    (k : K) : (runRI σ w).cond k = (lastRep k w).getD (σ.cond k) := by
+  rw [lastRep_eq]
+  refine State.Observation.ResetWords.proj_foldl (·.cond k) _ _ (fun σ o => ?_) w σ
+  cases o with
+  | rep k' v =>
+    simp only [RIOp.act, repair, headRep, Function.update_apply]
+    split_ifs <;> rfl
+  | ins r k' => rfl
+
+theorem runRI_occ [DecidableEq R] [DecidableEq K] (σ : Config R K V) (w : List (RIOp R K V))
+    (r : R) : (runRI σ w).occ r = (lastIns r w).getD (σ.occ r) := by
+  rw [lastIns_eq]
+  refine State.Observation.ResetWords.proj_foldl (·.occ r) _ _ (fun σ o => ?_) w σ
+  cases o with
+  | rep k' v => rfl
+  | ins r' k =>
+    simp only [RIOp.act, install, headIns, Function.update_apply]
+    split_ifs <;> rfl
+
+theorem runRI_eq_lastWrite [DecidableEq R] [DecidableEq K] (σ : Config R K V)
+    (w : List (RIOp R K V)) :
+    runRI σ w = ⟨fun r => (lastIns r w).getD (σ.occ r), fun k => (lastRep k w).getD (σ.cond k)⟩ :=
+  Config.ext' (funext (runRI_occ σ w)) (funext (runRI_cond σ w))
+
+theorem option_eq_of_getD_eq {α : Type} [Nontrivial α] {o o' : Option α}
+    (h : ∀ x, o.getD x = o'.getD x) : o = o' := by
+  cases o with
+  | none =>
+    cases o' with
+    | none => rfl
+    | some b =>
+      obtain ⟨x, hx⟩ := exists_ne b
+      exact absurd (h x) (by simpa using hx)
+  | some a =>
+    cases o' with
+    | none =>
+      obtain ⟨x, hx⟩ := exists_ne a
+      exact absurd (h x) (by simpa using hx.symm)
+    | some b => simpa using h a
+
+theorem runRI_action_eq_iff [DecidableEq R] [DecidableEq K] [Nontrivial K] [Nontrivial V]
+    (w w' : List (RIOp R K V)) :
+    ((fun σ : Config R K V => runRI σ w) = fun σ => runRI σ w') ↔
+      (∀ k, lastRep k w = lastRep k w') ∧ (∀ r, lastIns r w = lastIns r w') := by
+  constructor
+  · intro h
+    obtain ⟨k₀⟩ := (inferInstance : Nonempty K)
+    obtain ⟨v₀⟩ := (inferInstance : Nonempty V)
+    refine ⟨fun k => option_eq_of_getD_eq fun x => ?_, fun r => option_eq_of_getD_eq fun y => ?_⟩
+    · have := congrArg (fun τ : Config R K V => τ.cond k)
+        (congrFun h ⟨fun _ => k₀, fun _ => x⟩)
+      simpa only [runRI_cond] using this
+    · have := congrArg (fun τ : Config R K V => τ.occ r)
+        (congrFun h ⟨fun _ => y, fun _ => v₀⟩)
+      simpa only [runRI_occ] using this
+  · rintro ⟨hk, hr⟩
+    funext σ
+    rw [runRI_eq_lastWrite, runRI_eq_lastWrite]
+    simp only [hk, hr]
+
+theorem lastRep_append [DecidableEq K] (k : K) (w w' : List (RIOp R K V)) :
+    lastRep k (w ++ w') = (lastRep k w').or (lastRep k w) := by
+  simp only [lastRep_eq, List.filterMap_append, List.getLast?_append]
+
+theorem lastIns_append [DecidableEq R] (r : R) (w w' : List (RIOp R K V)) :
+    lastIns r (w ++ w') = (lastIns r w').or (lastIns r w) := by
+  simp only [lastIns_eq, List.filterMap_append, List.getLast?_append]
+
+/-! ## Evicting partial occupancy
+
+A role may be empty (`occ r = none`); a constituent fills at most one role (`inj`); installing `k` at `r`
+sets `occ r := some k` and empties every other role that held `k`.  The role state of an empty role is
+`none`.  Role-addressed repair of an empty role does nothing.
+`SharedPlaces.Placement` allows several constituents at one place. -/
+
+namespace Evicting
+
+/-- Partial, injective occupancy and constituent conditions. -/
+structure ECfg (R K V : Type) where
+  occ : R → Option K
+  cond : K → V
+  inj : ∀ (r r' : R) (k : K), occ r = some k → occ r' = some k → r = r'
+
+/-- Role-level state; `none` for an empty role. -/
+def roleState (σ : ECfg R K V) (r : R) : Option V := (σ.occ r).map σ.cond
+
+/-- Occupancy after putting `k` into `r`, evicting `k` from any other role. -/
+def evictOcc [DecidableEq R] [DecidableEq K] (occ : R → Option K) (r : R) (k : K) :
+    R → Option K :=
+  fun r' => if r' = r then some k else if occ r' = some k then none else occ r'
+
+theorem evictOcc_inj [DecidableEq R] [DecidableEq K] (occ : R → Option K)
+    (hinj : ∀ (r r' : R) (k : K), occ r = some k → occ r' = some k → r = r') (r : R) (k : K) :
+    ∀ (r₁ r₂ : R) (k₀ : K), evictOcc occ r k r₁ = some k₀ → evictOcc occ r k r₂ = some k₀ →
+      r₁ = r₂ := by
+  intro r₁ r₂ k₀ h₁ h₂
+  simp only [evictOcc] at h₁ h₂
+  -- the four cases in which neither side was evicted (eviction cases close as `none ≠ some _`)
+  split_ifs at h₁ h₂ with e₁ a e₂ b c d
+  · rw [e₁, a]
+  · rw [← h₁] at h₂; exact absurd h₂ e₂
+  · rw [← h₂] at h₁; exact absurd h₁ b
+  · exact hinj r₁ r₂ k₀ h₁ h₂
+
+/-- Put `k` into `r`, emptying any other role `k` held. -/
+def install [DecidableEq R] [DecidableEq K] (r : R) (k : K) (σ : ECfg R K V) : ECfg R K V where
+  occ := evictOcc σ.occ r k
+  cond := σ.cond
+  inj := evictOcc_inj σ.occ σ.inj r k
+
+/-- Change the condition of constituent `k`. -/
+def repair [DecidableEq K] (k : K) (v : V) (σ : ECfg R K V) : ECfg R K V :=
+  ⟨σ.occ, Function.update σ.cond k v, σ.inj⟩
+
+/-- Repair whatever fills `r`; nothing if `r` is empty. -/
+def repairRole [DecidableEq K] (r : R) (v : V) (σ : ECfg R K V) : ECfg R K V :=
+  match σ.occ r with
+  | none => σ
+  | some k => Evicting.repair k v σ
+
+def runInstalls [DecidableEq R] [DecidableEq K] (σ : ECfg R K V) (w : List (R × K)) :
+    ECfg R K V :=
+  w.foldl (fun s rk => Evicting.install rk.1 rk.2 s) σ
+
+def runRoleRepairs [DecidableEq K] (σ : ECfg R K V) (w : List (R × V)) : ECfg R K V :=
+  w.foldl (fun s rv => Evicting.repairRole rv.1 rv.2 s) σ
+
+theorem ext' {σ σ' : ECfg R K V} (ho : σ.occ = σ'.occ) (hc : σ.cond = σ'.cond) : σ = σ' := by
+  cases σ; cases σ'; simp only at ho hc; subst ho; subst hc; rfl
+
+theorem runInstalls_cond [DecidableEq R] [DecidableEq K] (σ : ECfg R K V) (w : List (R × K)) :
+    (runInstalls σ w).cond = σ.cond := by
+  induction w generalizing σ with
+  | nil => rfl
+  | cons a w ih => exact ih _
+
+theorem runInstalls_occ [DecidableEq R] [DecidableEq K] (σ : ECfg R K V) (w : List (R × K)) :
+    (runInstalls σ w).occ = w.foldl (fun o x => evictOcc o x.1 x.2) σ.occ := by
+  induction w generalizing σ with
+  | nil => rfl
+  | cons a w ih => exact ih (install a.1 a.2 σ)
+
+theorem evictOcc_future_equiv_iff [DecidableEq R] [DecidableEq K] [Nontrivial R] (occ occ' : R → Option K)
+    (cond cond' : K → V) :
+    (∀ (w : List (R × K)) (r : R), (w.foldl (fun o x => evictOcc o x.1 x.2) occ r).map cond =
+      (w.foldl (fun o x => evictOcc o x.1 x.2) occ' r).map cond') ↔ occ = occ' ∧ cond = cond' := by
+  refine ⟨fun h => ⟨funext fun r => ?_, funext fun k => ?_⟩, by rintro ⟨rfl, rfl⟩ _ _; rfl⟩
+  · obtain ⟨s, hs⟩ := exists_ne r
+    have h0 := h [] r
+    have h1 (k) := h [(s, k)] r
+    simp only [List.foldl, evictOcc, hs.symm, if_false] at h0 h1
+    rcases e : occ r with _ | k <;> rcases e' : occ' r with _ | k' <;> simp only [e, e'] at h0 h1
+    · rfl
+    · cases h0
+    · cases h0
+    · by_contra hk
+      simpa [show k' ≠ k from fun h => hk (h ▸ rfl)] using h1 k
+  · obtain ⟨r⟩ := (inferInstance : Nonempty R)
+    simpa [evictOcc] using h [(r, k)] r
+
+theorem installs_future_equiv_iff [DecidableEq R] [DecidableEq K] [Nontrivial R]
+    (σ σ' : ECfg R K V) :
+    (∀ w : List (R × K), Evicting.roleState (Evicting.runInstalls σ w) =
+        Evicting.roleState (Evicting.runInstalls σ' w)) ↔
+      σ = σ' := by
+  refine ⟨fun h => ?_, by rintro rfl w; rfl⟩
+  have := (evictOcc_future_equiv_iff σ.occ σ'.occ σ.cond σ'.cond).1 fun w r => by
+    simpa only [Evicting.roleState, runInstalls_occ, runInstalls_cond] using congrFun (h w) r
+  exact ext' this.1 this.2
+
+theorem one_role_install_preserves [DecidableEq R] [DecidableEq K] [Subsingleton R]
+    (σ σ' : ECfg R K V) (hc : σ.cond = σ'.cond) (r : R) (k : K) :
+    Evicting.roleState (Evicting.install r k σ) = Evicting.roleState (Evicting.install r k σ') := by
+  funext r'
+  obtain rfl := Subsingleton.elim r' r
+  simp [Evicting.roleState, Evicting.install, evictOcc, hc]
+
+theorem one_role_installs_future_equiv_iff [DecidableEq R] [DecidableEq K] [Subsingleton R]
+    [Nonempty R] (σ σ' : ECfg R K V) :
+    (∀ w : List (R × K), Evicting.roleState (Evicting.runInstalls σ w) =
+        Evicting.roleState (Evicting.runInstalls σ' w)) ↔
+      σ.cond = σ'.cond ∧ Evicting.roleState σ = Evicting.roleState σ' := by
+  constructor
+  · intro h
+    obtain ⟨r₀⟩ := (inferInstance : Nonempty R)
+    refine ⟨funext fun k => ?_, h []⟩
+    have := congrFun (h [(r₀, k)]) r₀
+    simpa [Evicting.runInstalls, Evicting.roleState, Evicting.install, evictOcc] using this
+  · rintro ⟨hc, hs⟩ w
+    induction w generalizing σ σ' with
+    | nil => exact hs
+    | cons rk w ih =>
+      exact ih (Evicting.install rk.1 rk.2 σ) (Evicting.install rk.1 rk.2 σ') hc
+        (one_role_install_preserves σ σ' hc rk.1 rk.2)
+
+end Evicting
+end Cascade.Organization.Occupancy.Replacement
+namespace Cascade.Organization.Occupancy.Replacement.OneRole
+variable {R K V : Type}
+
+abbrev Cfg := Evicting.ECfg Unit (Fin 2) Bool
+
+/-- Pump 0 installed; both pumps failed. -/
+def a : Cfg := ⟨fun _ => some 0, fun _ => false, fun r r' _ _ _ => Subsingleton.elim r r'⟩
+/-- Pump 1 installed; both pumps failed. -/
+def b : Cfg := ⟨fun _ => some 1, fun _ => false, fun r r' _ _ _ => Subsingleton.elim r r'⟩
+
+theorem not_equal_but_equiv :
+    a ≠ b ∧ ∀ w : List (Unit × Fin 2), Evicting.roleState (Evicting.runInstalls a w) =
+      Evicting.roleState (Evicting.runInstalls b w) := by
+  refine ⟨fun h => ?_, (Evicting.one_role_installs_future_equiv_iff a b).mpr ⟨rfl, ?_⟩⟩
+  · have := congrArg (fun σ : Cfg => σ.occ ()) h
+    simp [a, b] at this
+  · funext r; rfl
+
+end Cascade.Organization.Occupancy.Replacement.OneRole
+namespace Cascade.Organization.Occupancy.Replacement
+variable {R K V : Type}
+namespace Evicting
+
+theorem roleState_repairRole [DecidableEq R] [DecidableEq K] (r : R) (v : V) (σ : ECfg R K V) :
+    Evicting.roleState (Evicting.repairRole r v σ) =
+      match Evicting.roleState σ r with
+      | none => Evicting.roleState σ
+      | some _ => Function.update (Evicting.roleState σ) r (some v) := by
+  unfold Evicting.repairRole
+  cases ho : σ.occ r with
+  | none =>
+    simp [Evicting.roleState, ho]
+  | some k =>
+    simp only [Evicting.roleState, ho, Option.map_some]
+    funext r'
+    by_cases e : r' = r
+    · subst e; simp [Evicting.roleState, Evicting.repair, ho]
+    · rw [Function.update_of_ne e]
+      simp only [Evicting.repair]
+      cases ho' : σ.occ r' with
+      | none => simp [Evicting.roleState, ho']
+      | some k' =>
+        have hk : k' ≠ k := fun hk => e (σ.inj r' r k (hk ▸ ho') ho)
+        simp [Evicting.roleState, ho', Function.update_of_ne hk]
+
+theorem roleRepairs_future_equiv_iff [DecidableEq R] [DecidableEq K] (σ σ' : ECfg R K V) :
+    (∀ w : List (R × V), Evicting.roleState (Evicting.runRoleRepairs σ w) =
+        Evicting.roleState (Evicting.runRoleRepairs σ' w)) ↔
+      Evicting.roleState σ = Evicting.roleState σ' := by
+  constructor
+  · intro h; exact h []
+  · intro hs w
+    induction w generalizing σ σ' with
+    | nil => exact hs
+    | cons rv w ih =>
+      apply ih (Evicting.repairRole rv.1 rv.2 σ) (Evicting.repairRole rv.1 rv.2 σ')
+      rw [Evicting.roleState_repairRole, Evicting.roleState_repairRole, hs]
+
+end Evicting
+
+/-! ## Contrast of total and evicting occupancy -/
+
+namespace Contrast
+
+open Examples.TwoRoles (separate swapped)
+
+/-- The two orders of occupants, `TwoRoles.separate` and `TwoRoles.swapped`, under evicting occupancy. -/
+def ea : Evicting.ECfg Bool (Fin 2) Bool :=
+  ⟨fun r => some (separate.occ r), fun _ => false, by
+    intro r r' k h h'; rw [← h'] at h; cases r <;> cases r' <;> simp [separate] at h ⊢⟩
+def eb : Evicting.ECfg Bool (Fin 2) Bool :=
+  ⟨fun r => some (swapped.occ r), fun _ => false, by
+    intro r r' k h h'; rw [← h'] at h; cases r <;> cases r' <;> simp [swapped] at h ⊢⟩
+
+theorem total_forgets_evicting_reveals :
+    separate ≠ swapped ∧
+      (∀ w : List (Bool × Fin 2), roleState (runInstalls separate w) = roleState (runInstalls swapped w)) ∧
+      Evicting.roleState (Evicting.runInstalls ea [(false, 1)]) ≠
+        Evicting.roleState (Evicting.runInstalls eb [(false, 1)]) := by
+  refine ⟨fun h => ?_, (installs_future_equiv_iff separate swapped).mpr ⟨rfl, ?_⟩, fun h => ?_⟩
+  · have := congrArg (fun σ : Config Bool (Fin 2) Bool => σ.occ true) h
+    simp [separate, swapped] at this
+  · funext r; cases r <;> rfl
+  · have := congrFun h true
+    simp [Evicting.roleState, Evicting.runInstalls, Evicting.install, Evicting.evictOcc, ea, eb,
+      separate, swapped] at this
+
+end Contrast
+
+end Cascade.Organization.Occupancy.Replacement
+~~~~~~~~
+
+### `C/I6/A/ResetWords.lean` · L6574–6634
+
+~~~~~~~~lean
+import Mathlib.Data.List.Induction
+import Mathlib.Data.Fin.VecNotation
+import Mathlib.Data.Set.Subsingleton
+
+/-!
+# When a word of resets forgets the beginning
+
+Each letter either keeps the state or resets it to a fixed value.  The state after a finite word is the value of the
+last reset in it, and the beginning if there is none (`run_eq`), so over at least two possible beginnings the word
+determines the final state exactly when it contains a reset (`determined_iff_reset`).  The thermostat of
+`History.determined_iff_edged` is the case of words of length three.  For letters that act by other maps the criterion
+fails: a map that is not constant can have a constant square (`constant_square_of_nonconstant`).
+-/
+
+set_option autoImplicit false
+
+namespace Cascade.State.Observation.ResetWords
+
+variable {S A : Type*}
+
+/-- The state after the word `w` from the state `s`.  Letter `a` resets the state to `v` if `c a = some v` and keeps
+it if `c a = none`. -/
+def run (c : A → Option S) (w : List A) (s : S) : S := w.foldl (fun x a => (c a).getD x) s
+
+theorem run_eq (c : A → Option S) (w : List A) (s : S) : run c w s = (w.filterMap c).getLast?.getD s := by
+  induction w using List.reverseRecOn with
+  | nil => rfl
+  | append_singleton w a ih =>
+    have : run c (w ++ [a]) s = (c a).getD (run c w s) := by simp [run]
+    rw [this, ih, List.filterMap_append]
+    cases h : c a <;> simp [h]
+
+theorem determined_iff_reset (c : A → Option S) (w : List A) {I : Set S} (hI : I.Nontrivial) :
+    (∃ v, ∀ s ∈ I, run c w s = v) ↔ ∃ a ∈ w, (c a).isSome := by
+  simp only [run_eq]
+  cases h : (w.filterMap c).getLast? with
+  | none =>
+    obtain ⟨s, hs, t, ht, hne⟩ := hI
+    rw [List.getLast?_eq_none_iff, List.filterMap_eq_nil_iff] at h
+    refine iff_of_false (fun ⟨v, hv⟩ => hne ((hv s hs).trans (hv t ht).symm)) fun ⟨a, ha, hs⟩ => ?_
+    simp [h a ha] at hs
+  | some v =>
+    obtain ⟨a, ha, hv⟩ := List.mem_filterMap.1 (List.mem_of_getLast? h)
+    exact iff_of_true ⟨v, fun _ _ => rfl⟩ ⟨a, ha, by simp [hv]⟩
+
+theorem proj_foldl {X : Type*} (π : X → S) (step : X → A → X) (c : A → Option S)
+    (h : ∀ x a, π (step x a) = (c a).getD (π x)) (w : List A) (x : X) :
+    π (w.foldl step x) = (w.filterMap c).getLast?.getD (π x) := by
+  rw [← run_eq]; exact (List.foldl_hom π fun x a => (h x a).symm).symm
+
+theorem eq_getLast?_of_rec (c : A → Option S) (f : List A → Option S) (h0 : f [] = none)
+    (h1 : ∀ a w, f (a :: w) = (f w).or (c a)) (w : List A) : f w = (w.filterMap c).getLast? := by
+  induction w with
+  | nil => exact h0
+  | cons a w ih => rw [h1, ih]; cases h : c a <;> simp [h, List.getLast?_cons]
+
+theorem constant_square_of_nonconstant :
+    let f : Fin 3 → Fin 3 := ![0, 0, 1]
+    (∃ s, f s ≠ s) ∧ (¬ ∃ v, ∀ s, f s = v) ∧ ∀ s, f (f s) = 0 := by decide
+
+end Cascade.State.Observation.ResetWords
+~~~~~~~~
+
+### `C/I6/A2/Replacement.lean` · L6640–7036
+
+Changes from `C/I6/A/Replacement.lean`.
+
+~~~~~~~~diff
+--- C/I6/A/Replacement.lean
++++ C/I6/A2/Replacement.lean
+@@ -1,8 +1,7 @@
+ import Mathlib.Data.Fin.Basic
+ import Mathlib.Tactic
+ import CascadeMemory.Organization.Occupancy.Replacement.FutureEquivalence
+-import CascadeMemory.State.Observation.ResetWords
+ 
+ open Cascade.Organization.Occupancy.Replacement (Config install repair repairRole roleState)
+ 
+ /-!
+@@ -101,35 +100,29 @@
+ 
+ theorem runRI_cons [DecidableEq R] [DecidableEq K] (σ : Config R K V) (o : RIOp R K V)
+     (w : List (RIOp R K V)) : runRI σ (o :: w) = runRI (o.act σ) w := rfl
+ 
+-theorem lastRep_eq [DecidableEq K] (k : K) (w : List (RIOp R K V)) :
+-    lastRep k w = (w.filterMap (headRep k)).getLast? :=
+-  State.Observation.ResetWords.eq_getLast?_of_rec _ (lastRep k) rfl (fun _ _ => rfl) w
+-
+-theorem lastIns_eq [DecidableEq R] (r : R) (w : List (RIOp R K V)) :
+-    lastIns r w = (w.filterMap (headIns r)).getLast? :=
+-  State.Observation.ResetWords.eq_getLast?_of_rec _ (lastIns r) rfl (fun _ _ => rfl) w
++theorem proj_runRI [DecidableEq R] [DecidableEq K] {S : Type} (π : Config R K V → S) (c : RIOp R K V → Option S)
++    (f : List (RIOp R K V) → Option S) (h0 : f [] = none) (h1 : ∀ o w, f (o :: w) = (f w).or (c o))
++    (h : ∀ σ o, π (o.act σ) = (c o).getD (π σ)) (σ : Config R K V) (w : List (RIOp R K V)) :
++    π (runRI σ w) = (f w).getD (π σ) := by
++  induction w generalizing σ with
++  | nil => rw [h0]; rfl
++  | cons o w ih => rw [runRI_cons, ih, h1, h]; cases f w <;> rfl
+ 
+ theorem runRI_cond [DecidableEq R] [DecidableEq K] (σ : Config R K V) (w : List (RIOp R K V))
+     (k : K) : (runRI σ w).cond k = (lastRep k w).getD (σ.cond k) := by
+-  rw [lastRep_eq]
+-  refine State.Observation.ResetWords.proj_foldl (·.cond k) _ _ (fun σ o => ?_) w σ
++  refine proj_runRI (·.cond k) _ (lastRep k) rfl (fun _ _ => rfl) (fun σ o => ?_) σ w
+   cases o with
+-  | rep k' v =>
+-    simp only [RIOp.act, repair, headRep, Function.update_apply]
+-    split_ifs <;> rfl
++  | rep k' v => simp only [RIOp.act, repair, headRep, Function.update_apply]; split_ifs <;> rfl
+   | ins r k' => rfl
+ 
+ theorem runRI_occ [DecidableEq R] [DecidableEq K] (σ : Config R K V) (w : List (RIOp R K V))
+     (r : R) : (runRI σ w).occ r = (lastIns r w).getD (σ.occ r) := by
+-  rw [lastIns_eq]
+-  refine State.Observation.ResetWords.proj_foldl (·.occ r) _ _ (fun σ o => ?_) w σ
++  refine proj_runRI (·.occ r) _ (lastIns r) rfl (fun _ _ => rfl) (fun σ o => ?_) σ w
+   cases o with
+   | rep k' v => rfl
+-  | ins r' k =>
+-    simp only [RIOp.act, install, headIns, Function.update_apply]
+-    split_ifs <;> rfl
++  | ins r' k => simp only [RIOp.act, install, headIns, Function.update_apply]; split_ifs <;> rfl
+ 
+ theorem runRI_eq_lastWrite [DecidableEq R] [DecidableEq K] (σ : Config R K V)
+     (w : List (RIOp R K V)) :
+     runRI σ w = ⟨fun r => (lastIns r w).getD (σ.occ r), fun k => (lastRep k w).getD (σ.cond k)⟩ :=
+@@ -172,13 +165,17 @@
+     simp only [hk, hr]
+ 
+ theorem lastRep_append [DecidableEq K] (k : K) (w w' : List (RIOp R K V)) :
+     lastRep k (w ++ w') = (lastRep k w').or (lastRep k w) := by
+-  simp only [lastRep_eq, List.filterMap_append, List.getLast?_append]
++  induction w with
++  | nil => simp [lastRep]
++  | cons o w ih => simp only [List.cons_append, lastRep, ih, Option.or_assoc]
+ 
+ theorem lastIns_append [DecidableEq R] (r : R) (w w' : List (RIOp R K V)) :
+     lastIns r (w ++ w') = (lastIns r w').or (lastIns r w) := by
+-  simp only [lastIns_eq, List.filterMap_append, List.getLast?_append]
++  induction w with
++  | nil => simp [lastIns]
++  | cons o w ih => simp only [List.cons_append, lastIns, ih, Option.or_assoc]
+ 
+ /-! ## Evicting partial occupancy
+ 
+ A role may be empty (`occ r = none`); a constituent fills at most one role (`inj`); installing `k` at `r`
+~~~~~~~~
+
+### `C/I6/B/Replacement.lean` · L7042–7423
+
+Changes from `C/I6/A/Replacement.lean`.
+
+~~~~~~~~diff
+--- C/I6/A/Replacement.lean
++++ C/I6/B/Replacement.lean
+@@ -84,52 +84,34 @@
+   | .rep k' v => if k = k' then some v else none
+   | .ins _ _ => none
+ 
+ /-- The last repair at `k` in a word, if any. -/
+-def lastRep [DecidableEq K] (k : K) : List (RIOp R K V) → Option V
+-  | [] => none
+-  | o :: w => (lastRep k w).or (headRep k o)
++def lastRep [DecidableEq K] (k : K) (w : List (RIOp R K V)) : Option V := (w.filterMap (headRep k)).getLast?
+ 
+ /-- The constituent installed at `r` by one letter, if any. -/
+ def headIns [DecidableEq R] (r : R) : RIOp R K V → Option K
+   | .rep _ _ => none
+   | .ins r' k => if r = r' then some k else none
+ 
+ /-- The last installation at `r` in a word, if any. -/
+-def lastIns [DecidableEq R] (r : R) : List (RIOp R K V) → Option K
+-  | [] => none
+-  | o :: w => (lastIns r w).or (headIns r o)
++def lastIns [DecidableEq R] (r : R) (w : List (RIOp R K V)) : Option K := (w.filterMap (headIns r)).getLast?
+ 
+ theorem runRI_cons [DecidableEq R] [DecidableEq K] (σ : Config R K V) (o : RIOp R K V)
+     (w : List (RIOp R K V)) : runRI σ (o :: w) = runRI (o.act σ) w := rfl
+ 
+-theorem lastRep_eq [DecidableEq K] (k : K) (w : List (RIOp R K V)) :
+-    lastRep k w = (w.filterMap (headRep k)).getLast? :=
+-  State.Observation.ResetWords.eq_getLast?_of_rec _ (lastRep k) rfl (fun _ _ => rfl) w
+-
+-theorem lastIns_eq [DecidableEq R] (r : R) (w : List (RIOp R K V)) :
+-    lastIns r w = (w.filterMap (headIns r)).getLast? :=
+-  State.Observation.ResetWords.eq_getLast?_of_rec _ (lastIns r) rfl (fun _ _ => rfl) w
+-
+ theorem runRI_cond [DecidableEq R] [DecidableEq K] (σ : Config R K V) (w : List (RIOp R K V))
+     (k : K) : (runRI σ w).cond k = (lastRep k w).getD (σ.cond k) := by
+-  rw [lastRep_eq]
+   refine State.Observation.ResetWords.proj_foldl (·.cond k) _ _ (fun σ o => ?_) w σ
+   cases o with
+-  | rep k' v =>
+-    simp only [RIOp.act, repair, headRep, Function.update_apply]
+-    split_ifs <;> rfl
++  | rep k' v => simp only [RIOp.act, repair, headRep, Function.update_apply]; split_ifs <;> rfl
+   | ins r k' => rfl
+ 
+ theorem runRI_occ [DecidableEq R] [DecidableEq K] (σ : Config R K V) (w : List (RIOp R K V))
+     (r : R) : (runRI σ w).occ r = (lastIns r w).getD (σ.occ r) := by
+-  rw [lastIns_eq]
+   refine State.Observation.ResetWords.proj_foldl (·.occ r) _ _ (fun σ o => ?_) w σ
+   cases o with
+   | rep k' v => rfl
+-  | ins r' k =>
+-    simp only [RIOp.act, install, headIns, Function.update_apply]
+-    split_ifs <;> rfl
++  | ins r' k => simp only [RIOp.act, install, headIns, Function.update_apply]; split_ifs <;> rfl
+ 
+ theorem runRI_eq_lastWrite [DecidableEq R] [DecidableEq K] (σ : Config R K V)
+     (w : List (RIOp R K V)) :
+     runRI σ w = ⟨fun r => (lastIns r w).getD (σ.occ r), fun k => (lastRep k w).getD (σ.cond k)⟩ :=
+@@ -172,13 +154,13 @@
+     simp only [hk, hr]
+ 
+ theorem lastRep_append [DecidableEq K] (k : K) (w w' : List (RIOp R K V)) :
+     lastRep k (w ++ w') = (lastRep k w').or (lastRep k w) := by
+-  simp only [lastRep_eq, List.filterMap_append, List.getLast?_append]
++  simp only [lastRep, List.filterMap_append, List.getLast?_append]
+ 
+ theorem lastIns_append [DecidableEq R] (r : R) (w w' : List (RIOp R K V)) :
+     lastIns r (w ++ w') = (lastIns r w').or (lastIns r w) := by
+-  simp only [lastIns_eq, List.filterMap_append, List.getLast?_append]
++  simp only [lastIns, List.filterMap_append, List.getLast?_append]
+ 
+ /-! ## Evicting partial occupancy
+ 
+ A role may be empty (`occ r = none`); a constituent fills at most one role (`inj`); installing `k` at `r`
+~~~~~~~~
+
+### `C/I6/B/ResetWords.lean` · L7429–7483
+
+Changes from `C/I6/A/ResetWords.lean`.
+
+~~~~~~~~diff
+--- C/I6/A/ResetWords.lean
++++ C/I6/B/ResetWords.lean
+@@ -47,14 +47,8 @@
+     (h : ∀ x a, π (step x a) = (c a).getD (π x)) (w : List A) (x : X) :
+     π (w.foldl step x) = (w.filterMap c).getLast?.getD (π x) := by
+   rw [← run_eq]; exact (List.foldl_hom π fun x a => (h x a).symm).symm
+ 
+-theorem eq_getLast?_of_rec (c : A → Option S) (f : List A → Option S) (h0 : f [] = none)
+-    (h1 : ∀ a w, f (a :: w) = (f w).or (c a)) (w : List A) : f w = (w.filterMap c).getLast? := by
+-  induction w with
+-  | nil => exact h0
+-  | cons a w ih => rw [h1, ih]; cases h : c a <;> simp [h, List.getLast?_cons]
+-
+ theorem constant_square_of_nonconstant :
+     let f : Fin 3 → Fin 3 := ![0, 0, 1]
+     (∃ s, f s ≠ s) ∧ (¬ ∃ v, ∀ s, f s = v) ∧ ∀ s, f (f s) = 0 := by decide
+ 
+~~~~~~~~
+
+### `C/I6/G/Replacement.lean` · L7489–7879
+
+Changes from `C/I6/A/Replacement.lean`.
+
+~~~~~~~~diff
+--- C/I6/A/Replacement.lean
++++ C/I6/G/Replacement.lean
+@@ -1,8 +1,7 @@
+ import Mathlib.Data.Fin.Basic
+ import Mathlib.Tactic
+ import CascadeMemory.Organization.Occupancy.Replacement.FutureEquivalence
+-import CascadeMemory.State.Observation.ResetWords
+ 
+ open Cascade.Organization.Occupancy.Replacement (Config install repair repairRole roleState)
+ 
+ /-!
+@@ -101,35 +100,23 @@
+ 
+ theorem runRI_cons [DecidableEq R] [DecidableEq K] (σ : Config R K V) (o : RIOp R K V)
+     (w : List (RIOp R K V)) : runRI σ (o :: w) = runRI (o.act σ) w := rfl
+ 
+-theorem lastRep_eq [DecidableEq K] (k : K) (w : List (RIOp R K V)) :
+-    lastRep k w = (w.filterMap (headRep k)).getLast? :=
+-  State.Observation.ResetWords.eq_getLast?_of_rec _ (lastRep k) rfl (fun _ _ => rfl) w
+-
+-theorem lastIns_eq [DecidableEq R] (r : R) (w : List (RIOp R K V)) :
+-    lastIns r w = (w.filterMap (headIns r)).getLast? :=
+-  State.Observation.ResetWords.eq_getLast?_of_rec _ (lastIns r) rfl (fun _ _ => rfl) w
+-
+ theorem runRI_cond [DecidableEq R] [DecidableEq K] (σ : Config R K V) (w : List (RIOp R K V))
+     (k : K) : (runRI σ w).cond k = (lastRep k w).getD (σ.cond k) := by
+-  rw [lastRep_eq]
+-  refine State.Observation.ResetWords.proj_foldl (·.cond k) _ _ (fun σ o => ?_) w σ
+-  cases o with
+-  | rep k' v =>
+-    simp only [RIOp.act, repair, headRep, Function.update_apply]
+-    split_ifs <;> rfl
+-  | ins r k' => rfl
++  induction w generalizing σ with
++  | nil => rfl
++  | cons o w ih =>
++    rw [runRI_cons, ih, lastRep]
++    cases lastRep k w <;> cases o <;> simp [RIOp.act, repair, headRep, Function.update_apply] <;> (try split_ifs) <;> rfl
+ 
+ theorem runRI_occ [DecidableEq R] [DecidableEq K] (σ : Config R K V) (w : List (RIOp R K V))
+     (r : R) : (runRI σ w).occ r = (lastIns r w).getD (σ.occ r) := by
+-  rw [lastIns_eq]
+-  refine State.Observation.ResetWords.proj_foldl (·.occ r) _ _ (fun σ o => ?_) w σ
+-  cases o with
+-  | rep k' v => rfl
+-  | ins r' k =>
+-    simp only [RIOp.act, install, headIns, Function.update_apply]
+-    split_ifs <;> rfl
++  induction w generalizing σ with
++  | nil => rfl
++  | cons o w ih =>
++    rw [runRI_cons, ih, lastIns]
++    cases lastIns r w <;> cases o <;> simp [RIOp.act, install, headIns, Function.update_apply] <;> (try split_ifs) <;> rfl
+ 
+ theorem runRI_eq_lastWrite [DecidableEq R] [DecidableEq K] (σ : Config R K V)
+     (w : List (RIOp R K V)) :
+     runRI σ w = ⟨fun r => (lastIns r w).getD (σ.occ r), fun k => (lastRep k w).getD (σ.cond k)⟩ :=
+@@ -172,13 +159,17 @@
+     simp only [hk, hr]
+ 
+ theorem lastRep_append [DecidableEq K] (k : K) (w w' : List (RIOp R K V)) :
+     lastRep k (w ++ w') = (lastRep k w').or (lastRep k w) := by
+-  simp only [lastRep_eq, List.filterMap_append, List.getLast?_append]
++  induction w with
++  | nil => simp [lastRep]
++  | cons o w ih => simp only [List.cons_append, lastRep, ih, Option.or_assoc]
+ 
+ theorem lastIns_append [DecidableEq R] (r : R) (w w' : List (RIOp R K V)) :
+     lastIns r (w ++ w') = (lastIns r w').or (lastIns r w) := by
+-  simp only [lastIns_eq, List.filterMap_append, List.getLast?_append]
++  induction w with
++  | nil => simp [lastIns]
++  | cons o w ih => simp only [List.cons_append, lastIns, ih, Option.or_assoc]
+ 
+ /-! ## Evicting partial occupancy
+ 
+ A role may be empty (`occ r = none`); a constituent fills at most one role (`inj`); installing `k` at `r`
+~~~~~~~~
+
+### `C/I6/GG/EvictingPresentation.lean` · L7885–8264
+
+~~~~~~~~lean
+import CascadeMemory.Organization.Occupancy.EvictingWords
+import Mathlib.GroupTheory.Congruence.Basic
+
+/-!
+# The monoid of repairs and installations under evicting occupancy
+
+*It is a direct product.*  Constituent repairs and installations write and read different components, so words of
+them act equally iff, given two conditions, they have the same last repairs and their installations act equally
+(`runRI_action_eq_iff`); every pair of the two occurs (`exists_word`).
+
+*Presentation of the installations.*  Given a condition, two words of installations act equally iff the equations `Law`
+lead from one to the other (`runInstalls_eq_iff_conGen`).  All but one of them are between words of at most three
+letters and hold for all types of roles and constituents.  The last says that a word that installs at every role,
+or installs every constituent, loses what came before it.
+
+A word that ends in `s` has a normal form: `s` preceded by one letter for each role and each constituent touched, then
+the installations that nothing later undoes (`prod_eq_normal`).
+-/
+
+set_option autoImplicit false
+
+namespace Cascade.Organization.Occupancy.Replacement.Evicting
+
+variable {R K V : Type} [DecidableEq R] [DecidableEq K]
+
+/-! ## The direct product -/
+
+/-- Run a word of constituent repairs and installations. -/
+def runRI (σ : ECfg R K V) (w : List (RIOp R K V)) : ECfg R K V :=
+  w.foldl (fun σ => fun | .rep k v => repair k v σ | .ins r k => install r k σ) σ
+
+/-- The installations of a word. -/
+def installs (w : List (RIOp R K V)) : List (R × K) :=
+  w.filterMap fun | .rep _ _ => none | .ins r k => some (r, k)
+
+theorem runRI_eq (σ : ECfg R K V) (w : List (RIOp R K V)) :
+    (runRI σ w).occ = (runInstalls σ (installs w)).occ ∧
+      (runRI σ w).cond = fun k => (lastRep k w).getD (σ.cond k) := by
+  refine ⟨?_, funext fun k => ?_⟩
+  · rw [runInstalls_occ, installs, List.foldl_filterMap]
+    exact (List.foldl_hom ECfg.occ fun _ a => by cases a <;> rfl).symm
+  · induction w generalizing σ with
+    | nil => rfl
+    | cons a w ih =>
+      refine (ih (runRI σ [a])).trans ?_
+      rcases a with ⟨j, v⟩ | ⟨r, j⟩ <;> cases h : lastRep k w <;> by_cases hk : k = j <;>
+        simp_all [lastRep, headRep, runRI, repair, install]
+
+theorem runRI_action_eq_iff [Nontrivial V] (w w' : List (RIOp R K V)) :
+    (∀ σ : ECfg R K V, runRI σ w = runRI σ w') ↔ (∀ k, lastRep k w = lastRep k w') ∧
+      ∀ σ : ECfg R K V, runInstalls σ (installs w) = runInstalls σ (installs w') := by
+  refine ⟨fun h => ⟨fun k => option_eq_of_getD_eq fun v => ?_, fun σ => ext' ?_ ?_⟩, fun ⟨h, h'⟩ σ => ext' ?_ ?_⟩
+  · have := congrFun (congrArg ECfg.cond (h ⟨fun _ => none, fun _ => v, by simp⟩)) k
+    simpa only [runRI_eq] using this
+  · rw [← (runRI_eq σ w).1, h, (runRI_eq σ w').1]
+  · rw [runInstalls_cond, runInstalls_cond]
+  · rw [(runRI_eq σ w).1, h', (runRI_eq σ w').1]
+  · simp only [(runRI_eq _ _).2, h]
+
+omit [DecidableEq R] in
+theorem exists_word (u u' : List (RIOp R K V)) :
+    ∃ w : List (RIOp R K V), (∀ k, lastRep k w = lastRep k u) ∧ installs w = installs u' := by
+  induction u with
+  | nil =>
+    induction u' with
+    | nil => exact ⟨[], fun _ => rfl, rfl⟩
+    | cons a u' ih =>
+      obtain ⟨w, h, h'⟩ := ih
+      rcases a with ⟨k, v⟩ | ⟨r, k⟩
+      · exact ⟨w, h, h'⟩
+      · exact ⟨.ins r k :: w, by simp [lastRep, headRep, h], congrArg ((r, k) :: ·) h'⟩
+  | cons a u ih =>
+    obtain ⟨w, h, h'⟩ := ih
+    rcases a with ⟨k, v⟩ | ⟨r, k⟩
+    · exact ⟨.rep k v :: w, by simp [lastRep, h], h'⟩
+    · exact ⟨w, by simp [lastRep, headRep, h], h'⟩
+
+/-! ## The presentation -/
+
+/-- The equations of the monoid of evicting installations; the letter `(r, k)` puts `k` into `r`. -/
+inductive Law : List (R × K) → List (R × K) → Prop
+  | idem (r k) : Law [(r, k), (r, k)] [(r, k)]
+  | comm {r r' k k'} : r ≠ r' → k ≠ k' → Law [(r, k), (r', k')] [(r', k'), (r, k)]
+  | absorb {r r' k k'} : r ≠ r' → k ≠ k' → Law [(r, k), (r, k'), (r', k)] [(r, k'), (r', k)]
+  | role (r k k' j) : Law [(r, k), (r, k'), (r, j)] [(r, k'), (r, k), (r, j)]
+  | constituent (k r r' s) : Law [(r, k), (r', k), (s, k)] [(r', k), (r, k), (s, k)]
+  | emptied {r s k j} : r ≠ s → k ≠ j → Law [(r, k), (r, j), (s, j)] [(s, k), (r, j), (s, j)]
+  | moved {r s k j} : r ≠ s → k ≠ j → Law [(r, k), (s, k), (s, j)] [(r, j), (s, k), (s, j)]
+  | full (x) {w} : (∀ r, ∃ k, (r, k) ∈ w) ∨ (∀ k, ∃ r, (r, k) ∈ w) → Law (x :: w) w
+
+theorem runInstalls_full {w : List (R × K)} (h : (∀ r, ∃ k, (r, k) ∈ w) ∨ (∀ k, ∃ r, (r, k) ∈ w))
+    (σ σ' : ECfg R K V) (hc : σ.cond = σ'.cond) : runInstalls σ w = runInstalls σ' w := by
+  refine ext' (funext fun r => Option.ext fun k => ?_) (by simp only [runInstalls_cond, hc])
+  have : ¬ ∀ x ∈ w, x.1 ≠ r ∧ x.2 ≠ k := fun hw => by
+    rcases h with h | h
+    · obtain ⟨j, hj⟩ := h r; exact (hw _ hj).1 rfl
+    · obtain ⟨s, hs⟩ := h k; exact (hw _ hs).2 rfl
+  simp only [runInstalls_occ_iff, this, and_false]
+
+theorem Law.sound {w w' : List (R × K)} (h : Law w w') (σ : ECfg R K V) : runInstalls σ w = runInstalls σ w' := by
+  cases h
+  case full h => exact runInstalls_full h _ _ rfl
+  all_goals
+    refine ext' (funext fun t => ?_) rfl
+    simp only [runInstalls, List.foldl, install, evictOcc]
+    grind
+
+/-- The installations of a word that nothing later in it undoes. -/
+def live : List (R × K) → List (R × K)
+  | [] => []
+  | x :: w => if ∀ y ∈ w, y.1 ≠ x.1 ∧ y.2 ≠ x.2 then x :: live w else live w
+
+theorem live_subset (w : List (R × K)) : live w ⊆ w := by
+  induction w with
+  | nil => simp [live]
+  | cons x w ih => rw [live]; split_ifs <;> grind
+
+theorem live_pairwise (w : List (R × K)) : (live w).Pairwise fun x y => y.1 ≠ x.1 ∧ y.2 ≠ x.2 := by
+  induction w with
+  | nil => exact .nil
+  | cons x w ih =>
+    rw [live]; split_ifs with h
+    exacts [.cons (fun y hy => h y (live_subset w hy)) ih, ih]
+
+theorem mem_live_iff (x : R × K) (w : List (R × K)) :
+    x ∈ live w ↔ ∃ p q, w = p ++ x :: q ∧ ∀ y ∈ q, y.1 ≠ x.1 ∧ y.2 ≠ x.2 := by
+  induction w with
+  | nil => simp [live]
+  | cons a w ih =>
+    have : x ∈ live (a :: w) ↔ (a = x ∧ ∀ y ∈ w, y.1 ≠ x.1 ∧ y.2 ≠ x.2) ∨ x ∈ live w := by
+      rw [live]; split_ifs <;> grind
+    rw [this, ih]
+    constructor
+    · rintro (⟨rfl, h⟩ | ⟨p, q, rfl, h⟩)
+      exacts [⟨[], w, rfl, h⟩, ⟨a :: p, q, rfl, h⟩]
+    · rintro ⟨_ | ⟨b, p⟩, q, e, h⟩ <;> obtain ⟨rfl, rfl⟩ := List.cons.inj e
+      exacts [.inl ⟨rfl, h⟩, .inr ⟨p, q, rfl, h⟩]
+
+theorem mem_live_append (x : R × K) (u w : List (R × K)) :
+    x ∈ live (u ++ w) ↔ x ∈ live w ∨ x ∈ live u ∧ ∀ y ∈ w, y.1 ≠ x.1 ∧ y.2 ≠ x.2 := by
+  induction u with
+  | nil => simp [live]
+  | cons a u ih => simp only [List.cons_append, live, List.forall_mem_append]; split_ifs <;> grind
+
+/-- The roles and the constituents of the letters of a word. -/
+def touched (w : List (R × K)) : List (R ⊕ K) := w.flatMap fun x => [.inl x.1, .inr x.2]
+
+omit [DecidableEq R] [DecidableEq K] in
+theorem mem_touched (w : List (R × K)) :
+    (∀ r, .inl r ∈ touched w ↔ ∃ k, (r, k) ∈ w) ∧ ∀ k, .inr k ∈ touched w ↔ ∃ r, (r, k) ∈ w := by
+  simp [touched, eq_comm]
+
+section
+variable {M : Type} [Monoid M] {f : R × K → M}
+
+/-- The letter that touches a role or a constituent and is undone by `s`. -/
+def touch (f : R × K → M) (s : R × K) : R ⊕ K → M := Sum.elim (fun r => f (r, s.2)) fun k => f (s.1, k)
+
+/-- The letter `s` after letters that it undoes. -/
+def normal (f : R × K → M) (s : R × K) (l : List (R ⊕ K)) : M := (l.map (touch f s)).prod * f s
+
+variable (hf : ∀ {w w'}, Law w w' → (w.map f).prod = (w'.map f).prod)
+include hf
+
+theorem touch_comm (s : R × K) (i j : R ⊕ K) (z : M) :
+    touch f s i * (touch f s j * (f s * z)) = touch f s j * (touch f s i * (f s * z)) := by
+  obtain ⟨a, b⟩ := s
+  have mix (r k) : f (r, b) * (f (a, k) * f (a, b)) = f (a, k) * (f (r, b) * f (a, b)) := by
+    by_cases hr : r = a
+    · subst hr; simpa using hf (.role r b k b)
+    by_cases hk : k = b
+    · subst hk; simpa using hf (.constituent k r a a)
+    have := hf (.comm (r := r) (r' := a) (k := b) (k' := k) hr (Ne.symm hk))
+    simpa [mul_assoc] using congrArg (· * f (a, b)) this
+  have key : touch f (a, b) i * (touch f (a, b) j * f (a, b)) = touch f (a, b) j * (touch f (a, b) i * f (a, b)) := by
+    rcases i with r | k <;> rcases j with r' | k'
+    · simpa [touch] using hf (.constituent b r r' a)
+    · exact mix r k'
+    · exact (mix r' k).symm
+    · simpa [touch] using hf (.role a k k' b)
+  simpa [mul_assoc] using congrArg (· * z) key
+
+theorem mul_normal (s : R × K) (l : List (R ⊕ K)) : f s * normal f s l = normal f s l := by
+  have hs (z) : f s * (f s * z) = f s * z := by
+    simpa [mul_assoc] using congrArg (· * z) (hf (.idem s.1 s.2))
+  induction l with
+  | nil => simpa [normal] using hs 1
+  | cons i l ih =>
+    have := touch_comm hf s (.inl s.1) i (normal f s l)
+    rw [show touch f s (.inl s.1) = f s from rfl, hs, ih] at this
+    simpa [normal, mul_assoc] using this
+
+theorem touch_mul_normal (s : R × K) {i : R ⊕ K} {l : List (R ⊕ K)} (h : i ∈ l) :
+    touch f s i * normal f s l = normal f s l := by
+  have cons (j l) : normal f s (j :: l) = touch f s j * (f s * normal f s l) := by
+    rw [mul_normal hf]; simp [normal, mul_assoc]
+  induction l with
+  | nil => cases h
+  | cons j l ih =>
+    rw [cons]
+    rcases List.mem_cons.1 h with rfl | h
+    · have : touch f s i * touch f s i = touch f s i := by
+        rcases i with r | k <;> simpa [touch] using hf (.idem _ _)
+      rw [← mul_assoc, this]
+    · rw [touch_comm hf, mul_normal hf, ih h]
+
+theorem normal_congr (s : R × K) {l l' : List (R ⊕ K)} (h : ∀ i, i ∈ l ↔ i ∈ l') : normal f s l = normal f s l' := by
+  have perm {l l'} (h : l.Perm l') : normal f s l = normal f s l' := by
+    induction h with
+    | nil => rfl
+    | cons i _ ih => simpa [normal, mul_assoc] using congrArg (touch f s i * ·) ih
+    | swap i j l =>
+      have := touch_comm hf s j i (normal f s l)
+      rw [mul_normal hf] at this
+      simpa [normal, mul_assoc] using this
+    | trans _ _ h h' => exact h.trans h'
+  have absorb {l l' : List (R ⊕ K)} (h : ∀ i ∈ l, i ∈ l') : normal f s (l ++ l') = normal f s l' := by
+    induction l with
+    | nil => rfl
+    | cons i l ih =>
+      have := touch_mul_normal hf s (List.mem_append_right l (h i (by simp)))
+      rw [ih fun i hi => h i (by simp [hi])] at this
+      rw [← this, ← ih fun i hi => h i (by simp [hi])]
+      simp [normal, mul_assoc]
+  rw [← absorb fun i => (h i).2, perm List.perm_append_comm, absorb fun i => (h i).1]
+
+theorem prod_eq_normal (w : List (R × K)) (s : R × K) :
+    ((w ++ [s]).map f).prod = normal f s (touched (w ++ [s])) * ((live (w ++ [s])).map f).prod := by
+  obtain ⟨a, b⟩ := s
+  have hs := hf (.idem a b)
+  induction w with
+  | nil => simp_all [touched, normal, live, touch]
+  | cons y w ih =>
+    obtain ⟨r, k⟩ := y
+    set u := w ++ [(a, b)]
+    have hn := mul_normal hf (a, b) (touched u)
+    have hc : normal f (a, b) (touched ((r, k) :: u)) = f (r, b) * (f (a, k) * normal f (a, b) (touched u)) := by
+      simp [normal, touched, touch, mul_assoc]
+    have hm := touch_comm hf (a, b) (.inl r) (.inr k) (normal f (a, b) (touched u))
+    simp only [touch, Sum.elim_inl, Sum.elim_inr, hn] at hm
+    have law {w w'} (h : Law w w') := congrArg (· * normal f (a, b) (touched u)) (hf h)
+    rw [List.cons_append, List.map_cons, List.prod_cons, ih, live, hc]
+    split_ifs with h
+    · have hab : a ≠ r ∧ b ≠ k := h (a, b) (by simp)
+      have key : ∀ l ⊆ touched u, f (r, k) * normal f (a, b) l = normal f (a, b) l * f (r, k) := by
+        intro l hl
+        induction l with
+        | nil => simpa [normal] using hf (.comm hab.1.symm hab.2.symm)
+        | cons i l ih =>
+          have hi : f (r, k) * touch f (a, b) i = touch f (a, b) i * f (r, k) := by
+            have hi := hl List.mem_cons_self
+            rcases i with r' | k'
+            · obtain ⟨j, hj⟩ := ((mem_touched u).1 r').1 hi
+              simpa [touch] using hf (.comm (h _ hj).1.symm hab.2.symm)
+            · obtain ⟨j, hj⟩ := ((mem_touched u).2 k').1 hi
+              simpa [touch] using hf (.comm hab.1.symm (h _ hj).2.symm)
+          have ih := ih fun _ h => hl (List.mem_cons_of_mem _ h)
+          simp only [normal, List.map_cons, List.prod_cons, mul_assoc] at ih ⊢
+          rw [← ih, ← mul_assoc, hi, mul_assoc]
+      have h1 := law (.comm hab.1 hab.2)
+      have h2 := law (.absorb (r := a) (r' := r) (k := k) (k' := b) hab.1 hab.2.symm)
+      have h3 := law (.absorb (r := r) (r' := a) (k := b) (k' := k) hab.1.symm hab.2)
+      simp only [List.map_cons, List.map_nil, List.prod_cons, List.prod_nil, mul_one, mul_assoc, hn] at h1 h2 h3
+      rw [List.map_cons, List.prod_cons, ← mul_assoc, ← mul_assoc, mul_assoc (f (r, b)), mul_assoc (f (a, k)),
+        ← key _ (List.Subset.refl _), ← h1, h2, h1, h3]
+    · rw [← mul_assoc]
+      congr 1
+      by_cases hr : r = a
+      · subst hr; rw [hm, hn]
+      by_cases hk : k = b
+      · subst hk; rw [hn]
+      have : .inl r ∈ touched u ∨ .inr k ∈ touched u := by
+        rw [(mem_touched u).1, (mem_touched u).2]
+        grind
+      rcases this with h | h
+      · have h1 := law (.emptied hr hk)
+        have h2 := touch_mul_normal hf (a, b) h
+        simp only [touch, Sum.elim_inl, List.map_cons, List.map_nil, List.prod_cons, List.prod_nil, mul_one, mul_assoc,
+          hn] at h1 h2
+        rw [hm, ← h1, h2]
+      · have h1 := law (.moved hr hk)
+        have h2 := touch_mul_normal hf (a, b) h
+        simp only [touch, Sum.elim_inr, List.map_cons, List.map_nil, List.prod_cons, List.prod_nil, mul_one, mul_assoc,
+          hn] at h1 h2
+        rw [← h1, h2]
+
+theorem prod_congr {w w' : List (R × K)} (ht : ∀ i, i ∈ touched w ↔ i ∈ touched w')
+    (hl : ∀ x, x ∈ live w ↔ x ∈ live w') : (w.map f).prod = (w'.map f).prod := by
+  rcases w.eq_nil_or_concat' with rfl | ⟨u, s, rfl⟩
+  · cases w' with
+    | nil => rfl
+    | cons x w' => simpa [touched] using ht (.inl x.1)
+  obtain ⟨p, q, rfl, hq⟩ := (mem_live_iff s w').1 ((hl s).1 ((mem_live_iff s _).2 ⟨u, [], rfl, by simp⟩))
+  have hs : (((p ++ q) ++ [s]).map f).prod = ((p ++ s :: q).map f).prod := by
+    have : f s * (q.map f).prod = (q.map f).prod * f s := by
+      refine (Commute.list_prod_right _ _ fun x hx => ?_).eq
+      obtain ⟨y, hy, rfl⟩ := List.mem_map.1 hx
+      simpa [Commute, SemiconjBy] using hf (.comm (hq y hy).1.symm (hq y hy).2.symm)
+    simp [this]
+  have hl' x : x ∈ live (p ++ q ++ [s]) ↔ x ∈ live (p ++ s :: q) := by
+    have : live (s :: q) = s :: live q := if_pos hq
+    have hs : live [s] = [s] := rfl
+    have hx : x ∈ live q → s.1 ≠ x.1 ∧ s.2 ≠ x.2 := fun h => (hq x (live_subset q h)).imp Ne.symm Ne.symm
+    simp only [mem_live_append, this, hs, List.mem_cons, List.not_mem_nil]
+    grind
+  have nd (w : List (R × K)) : (live w).Nodup := (live_pairwise w).imp fun h e => h.1 (by rw [e])
+  rw [← hs, prod_eq_normal hf, prod_eq_normal hf,
+    normal_congr hf s fun i => (ht i).trans (show _ ↔ i ∈ touched (p ++ q ++ [s]) by
+      simp [touched, or_assoc, or_left_comm, or_comm])]
+  congr 1
+  refine (((List.perm_ext_iff_of_nodup (nd _) (nd _)).2 fun x => (hl x).trans (hl' x).symm).map f).prod_eq' ?_
+  refine List.pairwise_map.2 ((live_pairwise _).imp fun {x y} h => ?_)
+  simpa [Commute, SemiconjBy] using hf (.comm h.1.symm h.2.symm)
+end
+
+theorem runInstalls_eq_iff_conGen [Nonempty V] (w w' : FreeMonoid (R × K)) :
+    (∀ σ : ECfg R K V, runInstalls σ w.toList = runInstalls σ w'.toList) ↔
+      conGen (fun u u' : FreeMonoid (R × K) => Law u.toList u'.toList) w w' := by
+  let c : Con (FreeMonoid (R × K)) :=
+    { r := fun u u' => ∀ σ : ECfg R K V, runInstalls σ u.toList = runInstalls σ u'.toList
+      iseqv := ⟨fun _ _ => rfl, fun h σ => (h σ).symm, fun h h' σ => (h σ).trans (h' σ)⟩
+      mul' := fun {u u' w w'} h h' σ => by
+        simp only [runInstalls, FreeMonoid.toList_mul, List.foldl_append] at h h' ⊢
+        rw [h, h'] }
+  refine ⟨fun h => ?_, fun h => (Con.conGen_le (c := c)).2 (fun u u' h σ => h.sound σ) h⟩
+  set d := conGen fun u u' : FreeMonoid (R × K) => Law u.toList u'.toList
+  let f (x : R × K) : d.Quotient := (FreeMonoid.of x : FreeMonoid (R × K))
+  have hd (u : FreeMonoid (R × K)) : (u.toList.map f).prod = (u : d.Quotient) := by
+    induction u using FreeMonoid.inductionOn' with
+    | one => rfl
+    | of_mul x u ih => simp [ih, f]
+  have hf {u u' : List (R × K)} (h : Law u u') : (u.map f).prod = (u'.map f).prod :=
+    (hd (.ofList u)).trans (((Con.eq d).2 (ConGen.Rel.of _ _ h)).trans (hd (.ofList u')).symm)
+  refine (Con.eq d).1 ((hd w).symm.trans (Eq.trans ?_ (hd w')))
+  generalize w.toList = w, w'.toList = w' at h
+  obtain ⟨v⟩ := ‹Nonempty V›
+  let e : ECfg R K V := ⟨fun _ => none, fun _ => v, by simp⟩
+  have occ (σ : ECfg R K V) (w) (x : R × K) : (runInstalls σ w).occ x.1 = some x.2 ↔
+      x ∈ live w ∨ σ.occ x.1 = some x.2 ∧ ∀ y ∈ w, y.1 ≠ x.1 ∧ y.2 ≠ x.2 := by
+    rw [runInstalls_occ_iff, mem_live_iff]
+  have h0 w x : (runInstalls e w).occ x.1 = some x.2 ↔ x ∈ live w := (occ e w x).trans (by simp [e])
+  have hl x : x ∈ live w ↔ x ∈ live w' := by rw [← h0, h, h0]
+  have hu {w w'} (h : ∀ σ : ECfg R K V, runInstalls σ w = runInstalls σ w') (hl : ∀ x, x ∈ live w → x ∈ live w')
+      (x : R × K) (hx : ∀ y ∈ w', y.1 ≠ x.1 ∧ y.2 ≠ x.2) : ∀ y ∈ w, y.1 ≠ x.1 ∧ y.2 ≠ x.2 := by
+    let σ : ECfg R K V := ⟨fun r => if r = x.1 then some x.2 else none, fun _ => v, by grind⟩
+    have := (occ σ w x).1 (h σ ▸ (occ σ w' x).2 (.inr ⟨by simp [σ], hx⟩))
+    exact this.elim (fun h => ((hx x (live_subset w' (hl x h))).1 rfl).elim) And.right
+  by_cases hx : ∃ x : R × K, ∀ y ∈ w, y.1 ≠ x.1 ∧ y.2 ≠ x.2
+  · obtain ⟨x, hx⟩ := hx
+    have hx' := hu (fun σ => (h σ).symm) (fun x => (hl x).2) x hx
+    refine prod_congr hf (fun i => ?_) hl
+    have key (y : R × K) : (∀ z ∈ w, z.1 ≠ y.1 ∧ z.2 ≠ y.2) ↔ ∀ z ∈ w', z.1 ≠ y.1 ∧ z.2 ≠ y.2 :=
+      ⟨hu (fun σ => (h σ).symm) (fun x => (hl x).2) y, hu h (fun x => (hl x).1) y⟩
+    rcases i with r | k
+    · have := key (r, x.2)
+      simp only [mem_touched]
+      grind
+    · have := key (x.1, k)
+      simp only [mem_touched]
+      grind
+  · have full {w : List (R × K)} (hw : ¬ ∃ x : R × K, ∀ y ∈ w, y.1 ≠ x.1 ∧ y.2 ≠ x.2) (u : List (R × K)) :
+        ((u ++ w).map f).prod = (w.map f).prod := by
+      induction u with
+      | nil => rfl
+      | cons x u ih =>
+        refine (hf (.full x ?_)).trans ih
+        by_contra hn
+        simp only [not_or, not_forall, not_exists] at hn
+        obtain ⟨⟨r, hr⟩, k, hk⟩ := hn
+        have hr j (h : (r, j) ∈ w) := hr j (List.mem_append_right u h)
+        have hk s (h : (s, k) ∈ w) := hk s (List.mem_append_right u h)
+        refine hw ⟨(r, k), fun y hy => ⟨?_, ?_⟩⟩ <;> rintro rfl
+        exacts [hr _ hy, hk _ hy]
+    have hx' : ¬ ∃ x : R × K, ∀ y ∈ w', y.1 ≠ x.1 ∧ y.2 ≠ x.2 := fun ⟨x, h'⟩ => hx ⟨x, hu h (fun x => (hl x).1) x h'⟩
+    rw [← full hx w', ← full hx' w]
+    refine prod_congr hf (fun i => by simp [touched, or_comm]) fun x => ?_
+    rw [mem_live_append, mem_live_append, hl]
+    exact or_congr_right (iff_of_false (fun h => hx ⟨x, h.2⟩) fun h => hx' ⟨x, h.2⟩)
+
+end Cascade.Organization.Occupancy.Replacement.Evicting
+~~~~~~~~
+
+### `C/I6/GG/FutureEquivalence.lean` · L8270–8629
+
+~~~~~~~~lean
+import CascadeMemory.Organization.Occupancy.Replacement.RepairVersusReplacement
+
+/-!
+# Which words of repairs and installations tell configurations apart
+
+Two configurations are future-equivalent for a class of operations if they show the same role state after every word
+of them.
+
+* Constituent repairs, with nontrivial conditions: the occupancies and the conditions of the occupied constituents
+  agree (`repairs_future_equiv_iff`).  A constituent in no role is invisible (`shelf_invisible_under_repairs`), and
+  with trivial conditions so is the occupancy (`repairs_needs_nontrivial`).
+* Role-addressed repairs, with nontrivial conditions: the role states agree, and the same roles share an occupant
+  (`roleRepairs_future_equiv_iff`).  With one role the role states suffice (`one_role_roleRepairs_iff`),
+  so role repairs do not tell a repaired pump from a replaced one (`Pump.roleRepairs_never_distinguish`).
+* Installations, with a role: the conditions and the role states agree (`installs_future_equiv_iff`).  The occupancies
+  can differ (`Examples.InstallOnly.not_equal_but_equiv`), but not if the conditions of the constituents are pairwise
+  different (`install_future_equiv_eq_of_injective`).  Without a role all configurations are equivalent,
+  also for installations together with constituent repairs (`repairInstall_needs_role`).
+* Installations together with constituent repairs (`repairInstall_future_equiv_iff`) or with role-addressed repairs
+  (`roleInstall_future_equiv_iff`), with a role and nontrivial conditions: the configurations are equal.  For
+  constituent repairs one operation is enough (`one_step_separates`); a role (`repairInstall_needs_role`) and
+  nontrivial conditions (`repairInstall_needs_nontrivial`) are needed.
+
+Role-addressed repair does not commute with installation (`repairRole_install_not_comm`), and an installation can put
+one constituent into two roles (`install_double_occupancy`).
+-/
+
+set_option autoImplicit false
+
+namespace Cascade.Organization.Occupancy.Replacement
+
+variable {R K V : Type}
+
+/-! ## One operation, and constituent repairs -/
+
+theorem repairRole_install_not_comm :
+    repairRole () true (install () 1 Examples.Pump.start) ≠ install () 1 (repairRole () true Examples.Pump.start) := by
+  intro h
+  have := congrArg (fun σ : Examples.Pump.Cfg => σ.cond 0) h
+  simp [repairRole, repair, install, Examples.Pump.start] at this
+
+theorem one_step_separates [DecidableEq R] [DecidableEq K] [Nontrivial V] (r₀ : R)
+    (σ σ' : Config R K V) (h0 : roleState σ = roleState σ')
+    (hrep : ∀ k v, roleState (repair k v σ) = roleState (repair k v σ'))
+    (hins : ∀ r k, roleState (install r k σ) = roleState (install r k σ')) : σ = σ' := by
+  have hc : σ.cond = σ'.cond := by
+    funext k
+    have := congrFun (hins r₀ k) r₀
+    simpa [roleState, install] using this
+  have ho : σ.occ = σ'.occ := by
+    funext r
+    by_contra hne
+    obtain ⟨v, hv⟩ := exists_ne (σ.cond (σ.occ r))
+    have h1 := congrFun (hrep (σ.occ r) v) r
+    have h2 := congrFun h0 r
+    simp only [roleState, repair, Function.comp, Function.update_self] at h1 h2
+    rw [Function.update_of_ne (Ne.symm hne), ← hc] at h1
+    rw [← hc] at h2
+    exact hv (h2.trans h1.symm).symm
+  cases σ; cases σ'; simp_all
+
+/-- Run a sequence of constituent repairs. -/
+def runRepairs [DecidableEq K] (σ : Config R K V) (w : List (K × V)) : Config R K V :=
+  w.foldl (fun s kv => repair kv.1 kv.2 s) σ
+
+theorem shelf_invisible_under_repairs [DecidableEq K] (σ σ' : Config R K V)
+    (ho : σ.occ = σ'.occ) (hc : ∀ r, σ.cond (σ.occ r) = σ'.cond (σ.occ r))
+    (w : List (K × V)) : roleState (runRepairs σ w) = roleState (runRepairs σ' w) := by
+  induction w generalizing σ σ' with
+  | nil =>
+    funext r; have := hc r
+    simp only [runRepairs, roleState, List.foldl, Function.comp]; rw [← ho]; exact this
+  | cons kv w ih =>
+    apply ih (repair kv.1 kv.2 σ) (repair kv.1 kv.2 σ') (by simp [repair, ho])
+    intro r
+    simp only [repair]
+    by_cases h : σ.occ r = kv.1
+    · rw [h, Function.update_self, Function.update_self]
+    · rw [Function.update_of_ne h, Function.update_of_ne h]; exact hc r
+
+theorem Pump.repaired_replaced_occ_ne : Examples.Pump.repaired.occ ≠ Examples.Pump.replaced.occ := by
+  intro h
+  have := congrFun h ()
+  simp [Examples.Pump.repaired, Examples.Pump.replaced, repair, install, Examples.Pump.start] at this
+
+theorem install_double_occupancy :
+    let σ : Config Bool (Fin 2) Bool := ⟨fun r => if r then 1 else 0, fun _ => true⟩
+    Function.Injective σ.occ ∧ ¬ Function.Injective (install true 0 σ).occ := by
+  refine ⟨fun a b h => ?_, fun h => ?_⟩
+  · cases a <;> cases b <;> simp_all
+  · exact absurd (h (a₁ := true) (a₂ := false) (by simp [install])) (by decide)
+
+theorem repairs_future_equiv_iff [DecidableEq K] [Nontrivial V] (σ σ' : Config R K V) :
+    (∀ w : List (K × V), roleState (runRepairs σ w) = roleState (runRepairs σ' w)) ↔
+      σ.occ = σ'.occ ∧ ∀ r, σ.cond (σ.occ r) = σ'.cond (σ.occ r) := by
+  constructor
+  · intro h
+    have h0 : ∀ r, σ.cond (σ.occ r) = σ'.cond (σ'.occ r) := fun r => congrFun (h []) r
+    have ho : σ.occ = σ'.occ := by
+      funext r
+      by_contra hne
+      obtain ⟨v, hv⟩ := exists_ne (σ.cond (σ.occ r))
+      have h1 := congrFun (h [(σ.occ r, v)]) r
+      simp only [runRepairs, List.foldl, roleState, repair, Function.comp_apply,
+        Function.update_self] at h1
+      rw [Function.update_of_ne (Ne.symm hne), ← h0] at h1
+      exact hv h1
+    refine ⟨ho, fun r => ?_⟩
+    have := h0 r; rw [← ho] at this; exact this
+  · rintro ⟨ho, hc⟩ w
+    exact shelf_invisible_under_repairs σ σ' ho hc w
+
+/-! ### Role-addressed repairs alone -/
+
+/-- Run a sequence of role-addressed repairs. -/
+def runRoleRepairs [DecidableEq K] (σ : Config R K V) (w : List (R × V)) : Config R K V :=
+  w.foldl (fun s rv => repairRole rv.1 rv.2 s) σ
+
+theorem runRoleRepairs_eq_runRepairs [DecidableEq K] (σ : Config R K V) (w : List (R × V)) :
+    runRoleRepairs σ w = runRepairs σ (w.map fun rv => (σ.occ rv.1, rv.2)) := by
+  induction w generalizing σ with
+  | nil => rfl
+  | cons rv w ih => exact ih (repairRole rv.1 rv.2 σ)
+
+theorem roleState_repairRole [DecidableEq K] (r : R) (v : V) (σ : Config R K V) (r' : R) :
+    roleState (repairRole r v σ) r' = if σ.occ r' = σ.occ r then v else roleState σ r' := by
+  simp only [roleState, repairRole, repair, Function.comp_apply, Function.update_apply]
+
+theorem roleRepairs_sufficient [DecidableEq K] (σ σ' : Config R K V)
+    (h0 : roleState σ = roleState σ') (hk : ∀ r r', (σ.occ r = σ.occ r' ↔ σ'.occ r = σ'.occ r'))
+    (w : List (R × V)) : roleState (runRoleRepairs σ w) = roleState (runRoleRepairs σ' w) := by
+  induction w generalizing σ σ' with
+  | nil => exact h0
+  | cons rv w ih =>
+    apply ih (repairRole rv.1 rv.2 σ) (repairRole rv.1 rv.2 σ')
+    · funext r'
+      rw [roleState_repairRole, roleState_repairRole]
+      by_cases he : σ.occ r' = σ.occ rv.1
+      · rw [ite_eq_left_of_eq_true _ _ (eq_true he),
+          ite_eq_left_of_eq_true _ _ (eq_true ((hk r' rv.1).mp he))]
+      · rw [ite_eq_right_of_eq_false _ _ (eq_false he),
+          ite_eq_right_of_eq_false _ _ (eq_false (fun h => he ((hk r' rv.1).mpr h))), h0]
+    · exact hk
+
+theorem roleRepairs_future_equiv_iff [DecidableEq K] [Nontrivial V] (σ σ' : Config R K V) :
+    (∀ w : List (R × V), roleState (runRoleRepairs σ w) = roleState (runRoleRepairs σ' w)) ↔
+      roleState σ = roleState σ' ∧ ∀ r r', (σ.occ r = σ.occ r' ↔ σ'.occ r = σ'.occ r') := by
+  constructor
+  · intro h
+    have h0 : roleState σ = roleState σ' := h []
+    have one : ∀ (σ σ' : Config R K V), roleState σ = roleState σ' →
+        (∀ r v, roleState (repairRole r v σ) = roleState (repairRole r v σ')) →
+        ∀ r r', σ.occ r = σ.occ r' → σ'.occ r = σ'.occ r' := by
+      intro σ σ' h0 h1 r r' he
+      by_contra hne
+      obtain ⟨v, hv⟩ := exists_ne (roleState σ r')
+      have := congrFun (h1 r v) r'
+      rw [roleState_repairRole, roleState_repairRole, ite_eq_left_of_eq_true _ _ (eq_true he.symm),
+        ite_eq_right_of_eq_false _ _ (eq_false (Ne.symm hne)), ← h0] at this
+      exact hv this
+    have h1 : ∀ r v, roleState (repairRole r v σ) = roleState (repairRole r v σ') :=
+      fun r v => h [(r, v)]
+    exact ⟨h0, fun r r' => ⟨one σ σ' h0 h1 r r',
+      one σ' σ h0.symm (fun r v => (h1 r v).symm) r r'⟩⟩
+  · rintro ⟨h0, hk⟩ w
+    exact roleRepairs_sufficient σ σ' h0 hk w
+
+theorem one_role_roleRepairs_iff [DecidableEq K] [Subsingleton R] (σ σ' : Config R K V) :
+    (∀ w : List (R × V), roleState (runRoleRepairs σ w) = roleState (runRoleRepairs σ' w)) ↔
+      roleState σ = roleState σ' := by
+  refine ⟨fun h => h [], fun h0 w => roleRepairs_sufficient σ σ' h0 (fun r r' => ?_) w⟩
+  obtain rfl := Subsingleton.elim r r'
+  exact ⟨fun _ => rfl, fun _ => rfl⟩
+
+theorem Pump.roleRepairs_never_distinguish :
+    Examples.Pump.repaired.occ ≠ Examples.Pump.replaced.occ ∧
+      ∀ w : List (Unit × Bool),
+        roleState (runRoleRepairs Examples.Pump.repaired w) = roleState (runRoleRepairs Examples.Pump.replaced w) :=
+  ⟨Pump.repaired_replaced_occ_ne,
+    (one_role_roleRepairs_iff _ _).2 Examples.Pump.role_state_insufficient.1⟩
+
+namespace Examples.TwoRoles
+
+/-! The two-role configurations `Cfg`, `shared` and `separate` are declared in
+`Organization/Occupancy/Replacement/RepairVersusReplacement.lean`. -/
+
+theorem same_roleState : roleState shared = roleState separate := by
+  funext r; cases r <;> rfl
+
+theorem roleRepair_exposes_sharing :
+    roleState (repairRole true true shared) false ≠
+      roleState (repairRole true true separate) «false» := by
+  simp [roleState, repairRole, repair, shared, separate]
+
+end Examples.TwoRoles
+
+/-! ### Role-addressed repair together with installation -/
+
+/-- The alphabet {repairRole, install}. -/
+inductive Op (R K V : Type) where
+  | role (r : R) (v : V)
+  | ins (r : R) (k : K)
+
+/-- The action of an operation. -/
+def Op.act [DecidableEq R] [DecidableEq K] : Op R K V → Config R K V → Config R K V
+  | .role r v, σ => repairRole r v σ
+  | .ins r k, σ => install r k σ
+
+/-- Run a sequence of operations. -/
+def runOps [DecidableEq R] [DecidableEq K] (σ : Config R K V) (w : List (Op R K V)) :
+    Config R K V :=
+  w.foldl (fun s o => o.act s) σ
+
+theorem roleInstall_future_equiv_iff [DecidableEq R] [DecidableEq K] [Nontrivial V] (r₀ : R)
+    (σ σ' : Config R K V) :
+    (∀ w : List (Op R K V), roleState (runOps σ w) = roleState (runOps σ' w)) ↔ σ = σ' := by
+  constructor
+  · intro h
+    have hc : σ.cond = σ'.cond := by
+      funext k
+      have := congrFun (h [Op.ins r₀ k]) r₀
+      simpa [runOps, Op.act, roleState, install] using this
+    have ho : σ.occ = σ'.occ := by
+      funext r
+      by_contra hne
+      obtain ⟨v, hv⟩ := exists_ne (σ.cond (σ.occ r))
+      have := congrFun (h [Op.role r v, Op.ins r₀ (σ.occ r)]) r₀
+      simp only [runOps, List.foldl, Op.act, roleState, repairRole, repair, install,
+        Function.comp_apply, Function.update_self] at this
+      rw [Function.update_of_ne hne, ← hc] at this
+      exact hv this
+    cases σ; cases σ'; simp_all
+  · rintro rfl w; rfl
+
+theorem repairRole_install_self [DecidableEq R] [DecidableEq K] (r : R) (k : K) (v : V)
+    (σ : Config R K V) : repairRole r v (install r k σ) = install r k (repair k v σ) := by
+  simp only [repairRole, install, Function.update_self]
+  rfl
+
+/-! ### Constituent repairs together with installations -/
+
+/-- The alphabet {repair, install}. -/
+inductive RIOp (R K V : Type) where
+  | rep (k : K) (v : V)
+  | ins (r : R) (k : K)
+
+def RIOp.act [DecidableEq R] [DecidableEq K] : RIOp R K V → Config R K V → Config R K V
+  | .rep k v, σ => repair k v σ
+  | .ins r k, σ => install r k σ
+
+def runRI [DecidableEq R] [DecidableEq K] (σ : Config R K V) (w : List (RIOp R K V)) :
+    Config R K V :=
+  w.foldl (fun s o => o.act s) σ
+
+theorem repairInstall_future_equiv_iff [DecidableEq R] [DecidableEq K] [Nontrivial V] (r₀ : R)
+    (σ σ' : Config R K V) :
+    (∀ w : List (RIOp R K V), roleState (runRI σ w) = roleState (runRI σ' w)) ↔ σ = σ' := by
+  constructor
+  · intro h
+    exact one_step_separates r₀ σ σ' (h []) (fun k v => h [RIOp.rep k v])
+      (fun r k => h [RIOp.ins r k])
+  · rintro rfl w; rfl
+
+/-! ### Installations alone -/
+
+/-- Run installations only. -/
+def runInstalls [DecidableEq R] (σ : Config R K V) (w : List (R × K)) : Config R K V :=
+  w.foldl (fun s rk => install rk.1 rk.2 s) σ
+
+theorem runInstalls_cond [DecidableEq R] (σ : Config R K V) (w : List (R × K)) :
+    (runInstalls σ w).cond = σ.cond :=
+  List.foldlRecOn w _ (motive := fun s : Config R K V => s.cond = σ.cond) rfl fun _ h _ _ => h
+
+namespace Examples.InstallOnly
+
+/-! Configurations of the pump model: `Pump.Cfg` (one role, two pumps, working or not). -/
+
+/-- Pump 0 installed; both pumps failed. -/
+def a : Pump.Cfg := ⟨fun _ => 0, fun _ => false⟩
+/-- Pump 1 installed; both pumps failed. -/
+def b : Pump.Cfg := ⟨fun _ => 1, fun _ => false⟩
+
+theorem not_equal_but_equiv :
+    a ≠ b ∧ ∀ w : List (Unit × Fin 2), roleState (runInstalls a w) = roleState (runInstalls b w) := by
+  refine ⟨fun h => ?_, fun w => ?_⟩
+  · have := congrArg (fun σ : Pump.Cfg => σ.occ ()) h
+    simp [a, b] at this
+  · funext r
+    simp only [roleState, Function.comp_apply, runInstalls_cond]
+    rfl
+
+end Examples.InstallOnly
+
+theorem installs_future_equiv_iff [DecidableEq R] [Nonempty R] (σ σ' : Config R K V) :
+    (∀ w : List (R × K), roleState (runInstalls σ w) = roleState (runInstalls σ' w)) ↔
+      σ.cond = σ'.cond ∧ roleState σ = roleState σ' := by
+  constructor
+  · intro h
+    obtain ⟨r₀⟩ := (inferInstance : Nonempty R)
+    refine ⟨?_, h []⟩
+    funext k
+    have := congrFun (h [(r₀, k)]) r₀
+    simpa [runInstalls, roleState, install] using this
+  · rintro ⟨hc, h0⟩ w
+    induction w generalizing σ σ' with
+    | nil => exact h0
+    | cons rk w ih =>
+      apply ih (install rk.1 rk.2 σ) (install rk.1 rk.2 σ') hc
+      funext r
+      simp only [roleState, install, Function.comp_apply, Function.update_apply]
+      split_ifs
+      · rw [hc]
+      · exact congrFun h0 r
+
+theorem repairInstall_needs_role :
+    let σ : Config Empty Bool Bool := ⟨Empty.elim, fun _ => false⟩
+    let σ' : Config Empty Bool Bool := ⟨Empty.elim, fun _ => true⟩
+    σ ≠ σ' ∧ ∀ w : List (RIOp Empty Bool Bool), roleState (runRI σ w) = roleState (runRI σ' w) := by
+  intro σ σ'
+  refine ⟨fun h => ?_, fun w => funext fun r => r.elim⟩
+  have := congrArg (fun s : Config Empty Bool Bool => s.cond true) h
+  simp [σ, σ'] at this
+
+theorem repairs_needs_nontrivial :
+    let σ : Config Unit Bool Unit := ⟨fun _ => false, fun _ => ()⟩
+    let σ' : Config Unit Bool Unit := ⟨fun _ => true, fun _ => ()⟩
+    σ.occ ≠ σ'.occ ∧ ∀ w : List (Bool × Unit), roleState (runRepairs σ w) = roleState (runRepairs σ' w) := by
+  intro σ σ'
+  refine ⟨fun h => ?_, fun w => funext fun _ => rfl⟩
+  have := congrFun h ()
+  simp [σ, σ'] at this
+
+theorem roleState_install [DecidableEq R] (r : R) (k : K) (σ : Config R K V) (r' : R) :
+    roleState (install r k σ) r' = if r' = r then σ.cond k else roleState σ r' := by
+  simp only [roleState, install, Function.comp_apply, Function.update_apply]
+  split_ifs <;> rfl
+
+theorem install_future_equiv_eq_of_injective [DecidableEq R] (r₀ : R) (σ σ' : Config R K V)
+    (hinj : Function.Injective σ.cond)
+    (h : ∀ w : List (R × K), roleState (runInstalls σ w) = roleState (runInstalls σ' w)) :
+    σ = σ' := by
+  have : Nonempty R := ⟨r₀⟩
+  obtain ⟨hc, h0⟩ := (installs_future_equiv_iff σ σ').mp h
+  have ho : σ.occ = σ'.occ := by
+    funext r
+    apply hinj
+    have := congrFun h0 r
+    simp only [roleState, Function.comp_apply] at this
+    rw [this, hc]
+  cases σ; cases σ'; simp_all
+
+theorem repairInstall_needs_nontrivial :
+    Examples.InstallOnly.a.occ ≠ Examples.InstallOnly.b.occ ∧
+      ∀ (σ σ' : Config Unit (Fin 2) Unit) (w : List (RIOp Unit (Fin 2) Unit)),
+        roleState (runRI σ w) = roleState (runRI σ' w) := by
+  refine ⟨fun h => ?_, fun _ _ _ => funext fun _ => rfl⟩
+  have := congrFun h ()
+  simp [Examples.InstallOnly.a, Examples.InstallOnly.b] at this
+
+end Cascade.Organization.Occupancy.Replacement
+~~~~~~~~
+
+### `C/I6/GG/MixedWords.lean` · L8635–8719
+
+~~~~~~~~lean
+import CascadeMemory.Organization.Occupancy.Replacement
+import CascadeMemory.Organization.Occupancy.TargetTraces
+
+/-!
+# Mixed words of repairs and installations: occupancy upstream of conditions
+
+Under total occupancy a word changes the occupancy without reading the conditions, and what it writes on the conditions
+depends on the occupancy it starts from.  So it acts by a pair: a map `occAfter w` of occupancies and, for each
+occupancy, the last writes `lastWrite w o`.  Pairs compose as in a wreath (cascade) product (`occAfter_append`,
+`lastWrite_append`), and with two conditions words act equally iff their pairs are equal (`run_eq_iff`): the monoid
+of actions embeds in the wreath product.  Without constituent repairs this is the monoid of role repairs and
+installations.
+
+Translating a word into constituent repairs and installations keeps the target of every letter
+(`targetTrace_translate`).  Role states and targets are different observations: after a known word neither the role
+states of all continuations nor the targets of all continuations determine the other
+(`roleState_targetTrace_independent`).
+-/
+
+set_option autoImplicit false
+
+namespace Cascade.Organization.Occupancy.TargetTraces
+
+open Replacement (Config roleState)
+open Letter
+
+variable {R K V : Type} [DecidableEq R] [DecidableEq K]
+
+omit [DecidableEq K] in
+theorem occAfter_append (w w' : List (Letter R K V)) (o : R → K) :
+    occAfter (w ++ w') o = occAfter w' (occAfter w o) := by
+  induction w generalizing o with
+  | nil => rfl
+  | cons a w ih => exact ih _
+
+theorem lastWriteAux_eq (w : List (Letter R K V)) (o : R → K) (m : K → Option V) (k : K) :
+    lastWriteAux w o m k = (lastWrite w o k).or (m k) := by
+  induction w generalizing o m with
+  | nil => rfl
+  | cons a w ih =>
+    rcases a with ⟨j, v⟩ | ⟨r, j⟩ | ⟨r, v⟩ <;> simp only [lastWrite, lastWriteAux]
+    · rw [ih, ih _ (Function.update _ _ _), Option.or_assoc]
+      by_cases h : k = j <;> simp [h]
+    · exact ih _ _
+    · rw [ih, ih _ (Function.update _ _ _), Option.or_assoc]
+      by_cases h : k = o r <;> simp [h]
+
+theorem lastWrite_append (w w' : List (Letter R K V)) (o : R → K) (k : K) :
+    lastWrite (w ++ w') o k = (lastWrite w' (occAfter w o) k).or (lastWrite w o k) := by
+  have (m : K → Option V) : lastWriteAux (w ++ w') o m = lastWriteAux w' (occAfter w o) (lastWriteAux w o m) := by
+    induction w generalizing o m with
+    | nil => rfl
+    | cons a w ih => cases a <;> exact ih _ _
+  rw [lastWrite, this, lastWriteAux_eq]; rfl
+
+theorem run_eq_iff [Nontrivial V] (w w' : List (Letter R K V)) :
+    (∀ σ : Config R K V, run w σ = run w' σ) ↔ occAfter w = occAfter w' ∧ lastWrite w = lastWrite w' := by
+  refine ⟨fun h => ⟨funext fun o => ?_, funext fun o => funext fun k => Replacement.option_eq_of_getD_eq fun v => ?_⟩,
+    fun ⟨h, h'⟩ σ => Replacement.Config.ext' (by rw [run_occ, run_occ, h]) (funext fun k => ?_)⟩
+  · obtain ⟨v⟩ := (inferInstance : Nonempty V)
+    simpa only [run_occ] using congrArg Config.occ (h ⟨o, fun _ => v⟩)
+  · simpa only [run_cond_eq] using congrFun (congrArg Config.cond (h ⟨o, fun _ => v⟩)) k
+  · rw [run_cond_eq, run_cond_eq, h']
+
+theorem targetTrace_translate (w : List (Letter R K V)) (σ : Config R K V) :
+    targetTrace (translate w σ.occ) σ = targetTrace w σ := by
+  induction w generalizing σ with
+  | nil => rfl
+  | cons a w ih =>
+    rcases a with ⟨k, v⟩ | ⟨r, k⟩ | ⟨r, v⟩
+    exacts [congrArg _ (ih (Letter.act (rep k v) σ)), congrArg _ (ih (Letter.act (ins r k) σ)),
+      congrArg _ (ih (Letter.act (role r v) σ))]
+
+omit [DecidableEq R] [DecidableEq K] in
+theorem Examples.roleState_targetTrace_independent :
+    (∃ (w : List (Letter Unit Bool Bool)) (σ σ' : Config Unit Bool Bool),
+      (∀ u, targetTrace (w ++ u) σ = targetTrace (w ++ u) σ') ∧ roleState (run w σ) ≠ roleState (run w σ')) ∧
+    ∃ (w : List (Letter Unit Bool Bool)) (σ σ' : Config Unit Bool Bool),
+      run w σ = run w σ' ∧ targetTrace w σ ≠ targetTrace w σ' :=
+  ⟨⟨[], ⟨fun _ => true, fun _ => true⟩, ⟨fun _ => true, fun _ => false⟩, fun _ => targetTrace_cond_indep _ _ _ rfl,
+      by decide⟩,
+    [role () true, ins () true], ⟨fun _ => true, fun _ => true⟩, ⟨fun _ => false, fun _ => true⟩,
+    Replacement.Config.ext' rfl (by decide), by decide⟩
+
+end Cascade.Organization.Occupancy.TargetTraces
+~~~~~~~~
+
+### `C/I6/GG/Replacement.lean` · L8725–9111
+
+Changes from `C/I6/A/Replacement.lean`.
+
+~~~~~~~~diff
+--- C/I6/A/Replacement.lean
++++ C/I6/GG/Replacement.lean
+@@ -1,8 +1,7 @@
+ import Mathlib.Data.Fin.Basic
+ import Mathlib.Tactic
+ import CascadeMemory.Organization.Occupancy.Replacement.FutureEquivalence
+-import CascadeMemory.State.Observation.ResetWords
+ 
+ open Cascade.Organization.Occupancy.Replacement (Config install repair repairRole roleState)
+ 
+ /-!
+@@ -101,35 +100,23 @@
+ 
+ theorem runRI_cons [DecidableEq R] [DecidableEq K] (σ : Config R K V) (o : RIOp R K V)
+     (w : List (RIOp R K V)) : runRI σ (o :: w) = runRI (o.act σ) w := rfl
+ 
+-theorem lastRep_eq [DecidableEq K] (k : K) (w : List (RIOp R K V)) :
+-    lastRep k w = (w.filterMap (headRep k)).getLast? :=
+-  State.Observation.ResetWords.eq_getLast?_of_rec _ (lastRep k) rfl (fun _ _ => rfl) w
+-
+-theorem lastIns_eq [DecidableEq R] (r : R) (w : List (RIOp R K V)) :
+-    lastIns r w = (w.filterMap (headIns r)).getLast? :=
+-  State.Observation.ResetWords.eq_getLast?_of_rec _ (lastIns r) rfl (fun _ _ => rfl) w
+-
+ theorem runRI_cond [DecidableEq R] [DecidableEq K] (σ : Config R K V) (w : List (RIOp R K V))
+     (k : K) : (runRI σ w).cond k = (lastRep k w).getD (σ.cond k) := by
+-  rw [lastRep_eq]
+-  refine State.Observation.ResetWords.proj_foldl (·.cond k) _ _ (fun σ o => ?_) w σ
+-  cases o with
+-  | rep k' v =>
+-    simp only [RIOp.act, repair, headRep, Function.update_apply]
+-    split_ifs <;> rfl
+-  | ins r k' => rfl
++  induction w generalizing σ with
++  | nil => rfl
++  | cons o w ih =>
++    rw [runRI_cons, ih, lastRep]
++    cases lastRep k w <;> cases o <;> simp [RIOp.act, repair, headRep, Function.update_apply] <;> (try split_ifs) <;> rfl
+ 
+ theorem runRI_occ [DecidableEq R] [DecidableEq K] (σ : Config R K V) (w : List (RIOp R K V))
+     (r : R) : (runRI σ w).occ r = (lastIns r w).getD (σ.occ r) := by
+-  rw [lastIns_eq]
+-  refine State.Observation.ResetWords.proj_foldl (·.occ r) _ _ (fun σ o => ?_) w σ
+-  cases o with
+-  | rep k' v => rfl
+-  | ins r' k =>
+-    simp only [RIOp.act, install, headIns, Function.update_apply]
+-    split_ifs <;> rfl
++  induction w generalizing σ with
++  | nil => rfl
++  | cons o w ih =>
++    rw [runRI_cons, ih, lastIns]
++    cases lastIns r w <;> cases o <;> simp [RIOp.act, install, headIns, Function.update_apply] <;> (try split_ifs) <;> rfl
+ 
+ theorem runRI_eq_lastWrite [DecidableEq R] [DecidableEq K] (σ : Config R K V)
+     (w : List (RIOp R K V)) :
+     runRI σ w = ⟨fun r => (lastIns r w).getD (σ.occ r), fun k => (lastRep k w).getD (σ.cond k)⟩ :=
+@@ -172,13 +159,17 @@
+     simp only [hk, hr]
+ 
+ theorem lastRep_append [DecidableEq K] (k : K) (w w' : List (RIOp R K V)) :
+     lastRep k (w ++ w') = (lastRep k w').or (lastRep k w) := by
+-  simp only [lastRep_eq, List.filterMap_append, List.getLast?_append]
++  induction w with
++  | nil => simp [lastRep]
++  | cons o w ih => simp only [List.cons_append, lastRep, ih, Option.or_assoc]
+ 
+ theorem lastIns_append [DecidableEq R] (r : R) (w w' : List (RIOp R K V)) :
+     lastIns r (w ++ w') = (lastIns r w').or (lastIns r w) := by
+-  simp only [lastIns_eq, List.filterMap_append, List.getLast?_append]
++  induction w with
++  | nil => simp [lastIns]
++  | cons o w ih => simp only [List.cons_append, lastIns, ih, Option.or_assoc]
+ 
+ /-! ## Evicting partial occupancy
+ 
+ A role may be empty (`occ r = none`); a constituent fills at most one role (`inj`); installing `k` at `r`
+@@ -241,18 +232,14 @@
+ theorem ext' {σ σ' : ECfg R K V} (ho : σ.occ = σ'.occ) (hc : σ.cond = σ'.cond) : σ = σ' := by
+   cases σ; cases σ'; simp only at ho hc; subst ho; subst hc; rfl
+ 
+ theorem runInstalls_cond [DecidableEq R] [DecidableEq K] (σ : ECfg R K V) (w : List (R × K)) :
+-    (runInstalls σ w).cond = σ.cond := by
+-  induction w generalizing σ with
+-  | nil => rfl
+-  | cons a w ih => exact ih _
++    (runInstalls σ w).cond = σ.cond :=
++  List.foldlRecOn w _ (motive := fun s : ECfg R K V => s.cond = σ.cond) rfl fun _ h _ _ => h
+ 
+ theorem runInstalls_occ [DecidableEq R] [DecidableEq K] (σ : ECfg R K V) (w : List (R × K)) :
+-    (runInstalls σ w).occ = w.foldl (fun o x => evictOcc o x.1 x.2) σ.occ := by
+-  induction w generalizing σ with
+-  | nil => rfl
+-  | cons a w ih => exact ih (install a.1 a.2 σ)
++    (runInstalls σ w).occ = w.foldl (fun o x => evictOcc o x.1 x.2) σ.occ :=
++  (List.foldl_hom ECfg.occ fun _ _ => rfl).symm
+ 
+ theorem evictOcc_future_equiv_iff [DecidableEq R] [DecidableEq K] [Nontrivial R] (occ occ' : R → Option K)
+     (cond cond' : K → V) :
+     (∀ (w : List (R × K)) (r : R), (w.foldl (fun o x => evictOcc o x.1 x.2) occ r).map cond =
+~~~~~~~~
+
+### `C/I6/GG/ResetWords.lean` · L9117–9166
+
+Changes from `C/I6/A/ResetWords.lean`.
+
+~~~~~~~~diff
+--- C/I6/A/ResetWords.lean
++++ C/I6/GG/ResetWords.lean
+@@ -42,19 +42,8 @@
+   | some v =>
+     obtain ⟨a, ha, hv⟩ := List.mem_filterMap.1 (List.mem_of_getLast? h)
+     exact iff_of_true ⟨v, fun _ _ => rfl⟩ ⟨a, ha, by simp [hv]⟩
+ 
+-theorem proj_foldl {X : Type*} (π : X → S) (step : X → A → X) (c : A → Option S)
+-    (h : ∀ x a, π (step x a) = (c a).getD (π x)) (w : List A) (x : X) :
+-    π (w.foldl step x) = (w.filterMap c).getLast?.getD (π x) := by
+-  rw [← run_eq]; exact (List.foldl_hom π fun x a => (h x a).symm).symm
+-
+-theorem eq_getLast?_of_rec (c : A → Option S) (f : List A → Option S) (h0 : f [] = none)
+-    (h1 : ∀ a w, f (a :: w) = (f w).or (c a)) (w : List A) : f w = (w.filterMap c).getLast? := by
+-  induction w with
+-  | nil => exact h0
+-  | cons a w ih => rw [h1, ih]; cases h : c a <;> simp [h, List.getLast?_cons]
+-
+ theorem constant_square_of_nonconstant :
+     let f : Fin 3 → Fin 3 := ![0, 0, 1]
+     (∃ s, f s ≠ s) ∧ (¬ ∃ v, ∀ s, f s = v) ∧ ∀ s, f (f s) = 0 := by decide
+ 
+~~~~~~~~
+
+### `C/I6/GG/SharedPlaces.lean` · L9172–9269
+
+~~~~~~~~lean
+import Cascade.Org
+import CascadeMemory.Organization.Occupancy.Replacement
+
+/-!
+# Occupancy of roles compared with placement at atomic blobs
+
+An occupancy says which constituent fills a role, a model `μ` which bearers stand at a blob.  A relation between places
+and bearers puts each bearer at one place at most exactly when it is a partial function from bearers to places
+(`exists_place_iff`).  Atomic disjointness says this of the atomic blobs of an organization (`atomicPairs_iff`), and the
+field `inj` of `Replacement.Evicting.ECfg` says it of evicting occupancy, which also allows at most one bearer at a
+place. Total occupancy (`Replacement.Config`) satisfies it only when `occ` is injective: a constituent filling two
+roles is no placement at atomic blobs of a well-formed organization.
+
+The result for evicting occupancy carries over to places that hold several bearers.  With two places or more and
+finitely many bearers placed, two placements that show the same conditions after every sequence of moves are equal
+(`moves_future_equiv_iff`, beside `Replacement.Evicting.installs_future_equiv_iff`).  Under total occupancy
+installations forget all of the occupancy that the role state does not show (`Replacement.installs_future_equiv_iff`).
+-/
+
+set_option autoImplicit false
+
+namespace Cascade.Organization.Occupancy.SharedPlaces
+
+theorem exists_place_iff {R K : Type*} {At : R → K → Prop} :
+    (∃ place : K → Option R, ∀ r k, At r k ↔ place k = some r) ↔ ∀ r r' k, At r k → At r' k → r = r' := by
+  classical
+  refine ⟨fun ⟨p, h⟩ r r' k hr hr' => Option.some_inj.1 (((h r k).1 hr).symm.trans ((h r' k).1 hr')), fun h =>
+    ⟨fun k => if e : ∃ r, At r k then some e.choose else none, fun r k => ?_⟩⟩
+  by_cases e : ∃ r, At r k <;> simp only [e, dite_true, dite_false]
+  · exact ⟨fun hr => congrArg some (h _ _ k e.choose_spec hr), fun hr => Option.some_inj.1 hr ▸ e.choose_spec⟩
+  · simpa using fun hr => e ⟨r, hr⟩
+
+theorem atomicPairs_iff {O : Org} : O.atomicPairs = true ↔
+    ∃ place : ℕ → Option (Fin O.n), ∀ x b, (O.H.sub x = [] ∧ b ∈ O.μ x) ↔ place b = some x := by
+  rw [exists_place_iff]
+  simp only [Org.atomicPairs, List.all_eq_true, List.mem_finRange, true_imp_iff, Bool.or_eq_true, beq_iff_eq,
+    Bool.not_eq_true', List.isEmpty_eq_false_iff, List.contains_eq_mem, decide_eq_false_iff_not]
+  exact forall₂_congr fun x y => ⟨by grind, by grind⟩
+
+/-- Each constituent stands at one place or at none, and a place may hold several. -/
+structure Placement (R K V : Type*) where
+  place : K → Option R
+  cond : K → V
+
+namespace Placement
+variable {R K V : Type*} [DecidableEq K]
+
+/-- The conditions found at a place. -/
+def shown (σ : Placement R K V) (r : R) : Set V := σ.cond '' {k | σ.place k = some r}
+
+/-- Move each listed constituent in turn to the place listed with it.  Nothing else moves. -/
+def moves (σ : Placement R K V) (w : List (R × K)) : Placement R K V :=
+  w.foldl (fun σ m => { σ with place := Function.update σ.place m.2 (some m.1) }) σ
+
+theorem moves_future_equiv_iff [Nontrivial R] {σ σ' : Placement R K V} (hσ : {k | σ.place k ≠ none}.Finite)
+    (hσ' : {k | σ'.place k ≠ none}.Finite) : (∀ w, (σ.moves w).shown = (σ'.moves w).shown) ↔ σ = σ' := by
+  refine ⟨fun h => ?_, fun h _ => h ▸ rfl⟩
+  have cond (σ : Placement R K V) w : (σ.moves w).cond = σ.cond :=
+    List.foldlRecOn w _ (motive := fun τ : Placement R K V => τ.cond = σ.cond) rfl fun _ h _ _ => h
+  have away (σ : Placement R K V) (r : R) (l : List K) (k : K) :
+      (σ.moves (l.map (r, ·))).place k = if k ∈ l then some r else σ.place k := by
+    induction l generalizing σ with
+    | nil => simp [moves]
+    | cons j l ih =>
+      refine (ih _).trans ?_
+      by_cases hk : k ∈ l <;> by_cases hj : k = j <;> simp [hk, hj]
+  have shown_only {τ : Placement R K V} {s : R} {k : K} (h : ∀ j ≠ k, τ.place j ≠ some s) :
+      τ.shown s = {v | τ.place k = some s ∧ τ.cond k = v} := by
+    ext v
+    exact ⟨fun ⟨j, hj, e⟩ => by obtain rfl : j = k := not_not.1 (h j · hj); exact ⟨hj, e⟩, fun ⟨hk, e⟩ => ⟨k, hk, e⟩⟩
+  -- with every other placed constituent moved to `r`, another place shows `k` alone
+  have key (k : K) {r s : R} (hrs : r ≠ s) : ∃ l : List K, k ∉ l ∧ ∀ τ ∈ ({σ, σ'} : Set (Placement R K V)),
+      ∀ j ≠ k, (τ.moves (l.map (r, ·))).place j ≠ some s := by
+    refine ⟨((hσ.toFinset ∪ hσ'.toFinset).erase k).toList, by simp, ?_⟩
+    rintro τ (rfl | rfl) j hj <;> rw [away] <;> split_ifs with hl <;> simp_all
+  have hc k : σ.cond k = σ'.cond k := by
+    obtain ⟨r, s, hrs⟩ := exists_pair_ne R
+    obtain ⟨l, -, hl⟩ := key k hrs
+    have e := congrFun (h (l.map (r, ·) ++ [(s, k)])) s
+    have app (τ : Placement R K V) (hτ : τ ∈ ({σ, σ'} : Set (Placement R K V))) :
+        (τ.moves (l.map (r, ·) ++ [(s, k)])).shown s = {τ.cond k} := by
+      rw [shown_only (k := k) fun j hj => ?_, cond]
+      · ext; simp [moves, eq_comm]
+      · simpa [moves, hj] using hl τ hτ j hj
+    simpa [app] using e
+  have hp k s : σ.place k = some s ↔ σ'.place k = some s := by
+    obtain ⟨r, hrs⟩ := exists_ne s
+    obtain ⟨l, hk, hl⟩ := key k hrs
+    have e := congrFun (h (l.map (r, ·))) s
+    rw [shown_only (hl σ (by simp)), shown_only (hl σ' (by simp))] at e
+    simpa [away, hk, cond, hc] using Set.ext_iff.1 e (σ.cond k)
+  obtain ⟨p, c⟩ := σ
+  obtain ⟨p', c'⟩ := σ'
+  congr
+  exacts [funext fun k => Option.ext (hp k), funext hc]
+
+end Placement
+end Cascade.Organization.Occupancy.SharedPlaces
+~~~~~~~~
+
+### `C/I6/GG/TargetTraces.lean` · L9275–9791
+
+~~~~~~~~lean
+import Mathlib.Tactic
+import CascadeMemory.Organization.Occupancy.Replacement
+
+open Cascade.Organization.Occupancy.Replacement (Config install repair repairRole)
+
+/-!
+# Target traces of mixed repair / install / role-repair words
+
+The configurations and operations are `Config`, `repair`, `install` and `repairRole` of
+`Organization/Occupancy/Replacement/RepairVersusReplacement.lean`.
+
+* `Letter`: the three letters `rep k v` (constituent repair), `ins r k` (install), `role r v`
+  (role repair, which repairs `σ.occ r` at the time it runs).
+* `targetTrace w σ : List (Option K)`: position-aligned with `w`; `rep k v ↦ some k`,
+  `ins ↦ none`, `role r v ↦ some (occupant of r at that moment)`.
+* `S w`: roles role-repaired at some position before any install of that role
+  (`mem_S_iff` gives the positional reading).
+* `U w`: roles never installed in `w`.
+
+The target trace of a known word depends on the occupancy of the roles in `S w` (`targetTrace_eq_iff`),
+as does its translation into a word without role repairs (`translate_eq_iff`); those of all its continuations
+depend on the occupancy of the roles in `S w ∪ U w` (`targetTrace_future_iff`).  When it is only known that a
+word consists of role repairs, the whole occupancy is needed (`roleOnly_targetTrace_iff`).
+The final conditions depend on less than the target trace does (`final_cond_eq_of_targetTrace_eq`,
+`Examples.Witnesses.final_cond_coarser`): over all initial conditions, with at least two values, they depend on
+the last write to each constituent (`final_cond_all_eq_iff`; one condition is not enough,
+`Hypotheses.final_cond_all_eq_iff_needs_nontrivial`).  For a single initial condition they can agree although the last
+writes differ (`Examples.Witnesses.final_cond_not_lastWrite`).
+-/
+
+set_option autoImplicit false
+set_option linter.unusedSectionVars false
+
+namespace Cascade.Organization.Occupancy.TargetTraces
+
+variable {R K V : Type}
+
+
+/-- The three letters. -/
+inductive Letter (R K V : Type) where
+  | rep (k : K) (v : V)
+  | ins (r : R) (k : K)
+  | role (r : R) (v : V)
+
+open Letter
+
+section Run
+
+variable [DecidableEq R] [DecidableEq K]
+
+/-- Action of one letter. -/
+def Letter.act : Letter R K V → Config R K V → Config R K V
+  | rep k v, σ => repair k v σ
+  | ins r k, σ => install r k σ
+  | role r v, σ => repairRole r v σ
+
+/-- Run a word from left to right. -/
+def run : List (Letter R K V) → Config R K V → Config R K V
+  | [], σ => σ
+  | a :: w, σ => run w (a.act σ)
+
+/-- The constituent a letter acts on, in configuration `σ` (`none` for an install). -/
+def Letter.target : Letter R K V → Config R K V → Option K
+  | rep k _, _ => some k
+  | ins _ _, _ => none
+  | role r _, σ => some (σ.occ r)
+
+/-- **Target trace**: the constituent each letter acts on as `w` runs from `σ`. -/
+def targetTrace : List (Letter R K V) → Config R K V → List (Option K)
+  | [], _ => []
+  | a :: w, σ => a.target σ :: targetTrace w (a.act σ)
+
+/-- Occupancy-level action (only installs move occupancy). -/
+def Letter.actOcc : Letter R K V → (R → K) → (R → K)
+  | ins r k, o => Function.update o r k
+  | _, o => o
+
+/-- Occupancy after a word. -/
+def occAfter : List (Letter R K V) → (R → K) → (R → K)
+  | [], o => o
+  | a :: w, o => occAfter w (a.actOcc o)
+
+/-- Target trace computed from occupancy alone. -/
+def occTrace : List (Letter R K V) → (R → K) → List (Option K)
+  | [], _ => []
+  | rep k _ :: w, o => some k :: occTrace w o
+  | ins r k :: w, o => none :: occTrace w (Function.update o r k)
+  | role r _ :: w, o => some (o r) :: occTrace w o
+
+theorem act_occ (a : Letter R K V) (σ : Config R K V) : (a.act σ).occ = a.actOcc σ.occ := by
+  cases a <;> rfl
+
+theorem run_occ (w : List (Letter R K V)) (σ : Config R K V) :
+    (run w σ).occ = occAfter w σ.occ := by
+  induction w generalizing σ with
+  | nil => rfl
+  | cons a w ih => simp only [run, occAfter, ih, act_occ]
+
+theorem targetTrace_eq_occTrace (w : List (Letter R K V)) (σ : Config R K V) :
+    targetTrace w σ = occTrace w σ.occ := by
+  induction w generalizing σ with
+  | nil => rfl
+  | cons a w ih =>
+    cases a <;> simp only [targetTrace, occTrace, Letter.target, ih, Letter.act] <;> rfl
+
+theorem targetTrace_cond_indep (w : List (Letter R K V)) (σ σ' : Config R K V)
+    (h : σ.occ = σ'.occ) : targetTrace w σ = targetTrace w σ' := by
+  rw [targetTrace_eq_occTrace, targetTrace_eq_occTrace, h]
+
+end Run
+
+/-! ## The sets `S w` and `U w` -/
+
+/-- Roles role-repaired at some position before any install of that role. -/
+def S : List (Letter R K V) → Set R
+  | [] => ∅
+  | rep _ _ :: w => S w
+  | ins r _ :: w => S w \ {r}
+  | role r _ :: w => insert r (S w)
+
+/-- Roles never installed in `w`. -/
+def U (w : List (Letter R K V)) : Set R := {r | ∀ k, ins r k ∉ w}
+
+theorem mem_S_iff (w : List (Letter R K V)) (r : R) :
+    r ∈ S w ↔ ∃ p q v, w = p ++ role r v :: q ∧ ∀ k, ins r k ∉ p := by
+  induction w with
+  | nil => simp [S]
+  | cons a w ih =>
+    cases a with
+    | rep k v =>
+      simp only [S, ih]
+      constructor
+      · rintro ⟨p, q, x, rfl, hp⟩
+        exact ⟨rep k v :: p, q, x, rfl, by simpa using hp⟩
+      · rintro ⟨p, q, x, he, hp⟩
+        cases p with
+        | nil => simp at he
+        | cons b p =>
+          simp only [List.cons_append, List.cons.injEq] at he
+          obtain ⟨-, rfl⟩ := he
+          exact ⟨p, q, x, rfl, fun k hk => hp k (List.mem_cons_of_mem _ hk)⟩
+    | ins s k =>
+      simp only [S, Set.mem_sdiff, Set.mem_singleton_iff, ih]
+      constructor
+      · rintro ⟨⟨p, q, x, rfl, hp⟩, hrs⟩
+        refine ⟨ins s k :: p, q, x, rfl, fun k' hk => ?_⟩
+        rcases List.mem_cons.mp hk with h | h
+        · cases h; exact hrs rfl
+        · exact hp k' h
+      · rintro ⟨p, q, x, he, hp⟩
+        cases p with
+        | nil => simp at he
+        | cons b p =>
+          simp only [List.cons_append, List.cons.injEq] at he
+          obtain ⟨rfl, rfl⟩ := he
+          refine ⟨⟨p, q, x, rfl, fun k' hk => hp k' (List.mem_cons_of_mem _ hk)⟩, ?_⟩
+          rintro rfl
+          exact hp k List.mem_cons_self
+    | role s v =>
+      simp only [S, Set.mem_insert_iff, ih]
+      constructor
+      · rintro (rfl | ⟨p, q, x, rfl, hp⟩)
+        · exact ⟨[], w, v, rfl, by simp⟩
+        · exact ⟨role s v :: p, q, x, rfl, by simpa using hp⟩
+      · rintro ⟨p, q, x, he, hp⟩
+        cases p with
+        | nil =>
+          simp only [List.nil_append, List.cons.injEq, Letter.role.injEq] at he
+          exact Or.inl he.1.1.symm
+        | cons b p =>
+          simp only [List.cons_append, List.cons.injEq] at he
+          obtain ⟨-, rfl⟩ := he
+          exact Or.inr ⟨p, q, x, rfl, fun k hk => hp k (List.mem_cons_of_mem _ hk)⟩
+
+section Main
+
+variable [DecidableEq R] [DecidableEq K]
+
+/-! ## The target trace determines, and is determined by, the occupancy on `S w` -/
+
+theorem occTrace_eq_iff (w : List (Letter R K V)) (o o' : R → K) :
+    occTrace w o = occTrace w o' ↔ ∀ r ∈ S w, o r = o' r := by
+  induction w generalizing o o' with
+  | nil => simp [occTrace, S]
+  | cons a w ih =>
+    cases a with
+    | rep k v => simp only [occTrace, S, List.cons.injEq, true_and, ih]
+    | ins s k =>
+      simp only [occTrace, S, List.cons.injEq, true_and, ih, Set.mem_sdiff,
+        Set.mem_singleton_iff]
+      refine forall_congr' fun r => ?_
+      by_cases h : r = s
+      · subst h; simp
+      · simp [h]
+    | role s v =>
+      simp only [occTrace, S, List.cons.injEq, Option.some.injEq, ih, Set.mem_insert_iff,
+        forall_eq_or_imp]
+
+theorem targetTrace_eq_iff (w : List (Letter R K V)) (σ σ' : Config R K V) :
+    targetTrace w σ = targetTrace w σ' ↔ ∀ r ∈ S w, σ.occ r = σ'.occ r := by
+  rw [targetTrace_eq_occTrace, targetTrace_eq_occTrace, occTrace_eq_iff]
+
+theorem length_occTrace (w : List (Letter R K V)) (o : R → K) :
+    (occTrace w o).length = w.length := by
+  induction w generalizing o with
+  | nil => rfl
+  | cons a w ih => cases a <;> simp [occTrace, ih]
+
+theorem occTrace_append (w u : List (Letter R K V)) (o : R → K) :
+    occTrace (w ++ u) o = occTrace w o ++ occTrace u (occAfter w o) := by
+  induction w generalizing o with
+  | nil => rfl
+  | cons a w ih => cases a <;> simp [occTrace, occAfter, Letter.actOcc, ih]
+
+/-! ## Translation into a word without role repairs -/
+
+/-- Replace each role repair by a constituent repair of the current occupant, tracking
+installs, starting from occupancy `o`. -/
+def translate : List (Letter R K V) → (R → K) → List (Letter R K V)
+  | [], _ => []
+  | rep k v :: w, o => rep k v :: translate w o
+  | ins r k :: w, o => ins r k :: translate w (Function.update o r k)
+  | role r v :: w, o => rep (o r) v :: translate w o
+
+/-- A letter is a role repair. -/
+def Letter.isRole : Letter R K V → Bool
+  | role _ _ => true
+  | _ => false
+
+theorem translate_no_role (w : List (Letter R K V)) (o : R → K) :
+    ∀ a ∈ translate w o, a.isRole = «false» := by
+  induction w generalizing o with
+  | nil => simp [translate]
+  | cons a w ih =>
+    cases a <;> simp only [translate, List.mem_cons, forall_eq_or_imp] <;>
+      exact ⟨rfl, ih _⟩
+
+theorem run_translate (w : List (Letter R K V)) (σ : Config R K V) :
+    run (translate w σ.occ) σ = run w σ := by
+  induction w generalizing σ with
+  | nil => rfl
+  | cons a w ih =>
+    cases a with
+    | rep k v => exact ih (repair k v σ)
+    | ins r k => exact ih (install r k σ)
+    | role r v => exact ih (repair (σ.occ r) v σ)
+
+theorem translate_eq_iff (w : List (Letter R K V)) (o o' : R → K) :
+    translate w o = translate w o' ↔ ∀ r ∈ S w, o r = o' r := by
+  induction w generalizing o o' with
+  | nil => simp [translate, S]
+  | cons a w ih =>
+    cases a with
+    | rep k v => simp only [translate, S, List.cons.injEq, true_and, ih]
+    | ins s k =>
+      simp only [translate, S, List.cons.injEq, true_and, ih, Set.mem_sdiff,
+        Set.mem_singleton_iff]
+      refine forall_congr' fun r => ?_
+      by_cases h : r = s
+      · subst h; simp
+      · simp [h]
+    | role s v =>
+      simp only [translate, S, List.cons.injEq, Letter.rep.injEq, and_true, ih,
+        Set.mem_insert_iff, forall_eq_or_imp]
+
+theorem translate_eq_iff_targetTrace_eq (w : List (Letter R K V)) (σ σ' : Config R K V) :
+    translate w σ.occ = translate w σ'.occ ↔ targetTrace w σ = targetTrace w σ' := by
+  rw [translate_eq_iff, targetTrace_eq_iff]
+
+/-! ## Unknown future words -/
+
+theorem occAfter_of_mem_U (w : List (Letter R K V)) (o : R → K) (r : R) (hr : r ∈ U w) :
+    occAfter w o r = o r := by
+  induction w generalizing o with
+  | nil => rfl
+  | cons a w ih =>
+    have hr' : r ∈ U w := fun k hk => hr k (List.mem_cons_of_mem _ hk)
+    cases a with
+    | ins s k =>
+      simp only [occAfter, Letter.actOcc]
+      rw [ih _ hr']
+      have : r ≠ s := by
+        rintro rfl; exact hr k List.mem_cons_self
+      exact Function.update_of_ne this _ _
+    | rep k v => exact ih _ hr'
+    | role s v => exact ih _ hr'
+
+theorem occAfter_of_not_mem_U (w : List (Letter R K V)) (o o' : R → K) (r : R) (hr : r ∉ U w) :
+    occAfter w o r = occAfter w o' r := by
+  induction w generalizing o o' with
+  | nil => exact absurd (fun k hk => by simp at hk) hr
+  | cons a w ih =>
+    cases a with
+    | ins s k =>
+      simp only [occAfter, Letter.actOcc]
+      by_cases hw : r ∈ U w
+      · rw [occAfter_of_mem_U w _ r hw, occAfter_of_mem_U w _ r hw]
+        by_cases hs : r = s
+        · subst hs; simp
+        · exfalso; apply hr
+          intro k' hk
+          rcases List.mem_cons.mp hk with h | h
+          · cases h; exact hs rfl
+          · exact hw k' h
+      · exact ih _ _ hw
+    | rep k v =>
+      have hw : r ∉ U w := fun hw => hr fun k' hk => by
+        rcases List.mem_cons.mp hk with h | h
+        · cases h
+        · exact hw k' h
+      exact ih _ _ hw
+    | role s v =>
+      have hw : r ∉ U w := fun hw => hr fun k' hk => by
+        rcases List.mem_cons.mp hk with h | h
+        · cases h
+        · exact hw k' h
+      exact ih _ _ hw
+
+theorem occAfter_eq_iff (w : List (Letter R K V)) (o o' : R → K) :
+    occAfter w o = occAfter w o' ↔ ∀ r ∈ U w, o r = o' r := by
+  constructor
+  · intro h r hr
+    rw [← occAfter_of_mem_U w o r hr, ← occAfter_of_mem_U w o' r hr, h]
+  · intro h
+    funext r
+    by_cases hr : r ∈ U w
+    · rw [occAfter_of_mem_U w o r hr, occAfter_of_mem_U w o' r hr, h r hr]
+    · exact occAfter_of_not_mem_U w o o' r hr
+
+theorem occTrace_all_eq_iff [Nonempty V] (p p' : R → K) :
+    (∀ u : List (Letter R K V), occTrace u p = occTrace u p') ↔ p = p' := by
+  constructor
+  · intro h
+    funext r
+    obtain ⟨v⟩ := ‹Nonempty V›
+    have := h [role r v]
+    simpa [occTrace] using this
+  · rintro rfl u; rfl
+
+theorem targetTrace_future_iff (w : List (Letter R K V)) (σ σ' : Config R K V) :
+    (∀ u, targetTrace (w ++ u) σ = targetTrace (w ++ u) σ') ↔
+      ∀ r ∈ S w ∪ U w, σ.occ r = σ'.occ r := by
+  rcases isEmpty_or_nonempty V with _ | _
+  · have h : σ.occ = σ'.occ := funext fun r => isEmptyElim (σ.cond (σ.occ r))
+    exact iff_of_true (fun _ => targetTrace_cond_indep _ σ σ' h) fun r _ => congrFun h r
+  simp only [targetTrace_eq_occTrace, occTrace_append]
+  have key : (∀ u : List (Letter R K V), occTrace w σ.occ ++ occTrace u (occAfter w σ.occ) =
+      occTrace w σ'.occ ++ occTrace u (occAfter w σ'.occ)) ↔
+      occTrace w σ.occ = occTrace w σ'.occ ∧
+        ∀ u : List (Letter R K V), occTrace u (occAfter w σ.occ) = occTrace u (occAfter w σ'.occ) := by
+    constructor
+    · intro h
+      have hl : (occTrace w σ.occ).length = (occTrace w σ'.occ).length := by
+        rw [length_occTrace, length_occTrace]
+      refine ⟨(List.append_inj (h []) hl).1, fun u => (List.append_inj (h u) hl).2⟩
+    · rintro ⟨h1, h2⟩ u; rw [h1, h2 u]
+  rw [key, occTrace_eq_iff, occTrace_all_eq_iff, occAfter_eq_iff]
+  constructor
+  · rintro ⟨h1, h2⟩ r (hr | hr)
+    · exact h1 r hr
+    · exact h2 r hr
+  · intro h
+    exact ⟨fun r hr => h r (Or.inl hr), fun r hr => h r (Or.inr hr)⟩
+
+/-! ## Final conditions only -/
+
+/-- Action of a letter on the conditions, at occupancy `o`. -/
+def Letter.actCond (o : R → K) : Letter R K V → (K → V) → (K → V)
+  | rep k v, c => Function.update c k v
+  | ins _ _, c => c
+  | role r v, c => Function.update c (o r) v
+
+theorem run_cond_of_no_role (u : List (Letter R K V)) (hu : ∀ a ∈ u, a.isRole = false)
+    (σ σ' : Config R K V) (hc : σ.cond = σ'.cond) : (run u σ).cond = (run u σ').cond := by
+  induction u generalizing σ σ' with
+  | nil => exact hc
+  | cons a u ih =>
+    have hu' : ∀ b ∈ u, b.isRole = «false» := fun b hb => hu b (List.mem_cons_of_mem _ hb)
+    apply ih hu'
+    cases a with
+    | rep k v => simp only [Letter.act, repair, hc]
+    | ins r k => exact hc
+    | role r v => simp [Letter.isRole] at hu
+
+theorem final_cond_eq_of_targetTrace_eq (w : List (Letter R K V)) (σ σ' : Config R K V)
+    (hc : σ.cond = σ'.cond) (ht : targetTrace w σ = targetTrace w σ') :
+    (run w σ).cond = (run w σ').cond := by
+  rw [← run_translate w σ, ← run_translate w σ',
+    (translate_eq_iff_targetTrace_eq w σ σ').mpr ht]
+  exact run_cond_of_no_role _ (translate_no_role _ _) σ σ' hc
+
+/-- Last write per constituent, with an accumulator (`none`: not written). -/
+def lastWriteAux : List (Letter R K V) → (R → K) → (K → Option V) → (K → Option V)
+  | [], _, m => m
+  | rep k v :: w, o, m => lastWriteAux w o (Function.update m k (some v))
+  | ins r k :: w, o, m => lastWriteAux w (Function.update o r k) m
+  | role r v :: w, o, m => lastWriteAux w o (Function.update m (o r) (some v))
+
+/-- The last-write map of `w` from occupancy `o`. -/
+def lastWrite (w : List (Letter R K V)) (o : R → K) : K → Option V :=
+  lastWriteAux w o fun _ => none
+
+theorem run_cond_lastWriteAux (w : List (Letter R K V)) (σ : Config R K V) (m : K → Option V)
+    (c₀ : K → V) (h : ∀ k, σ.cond k = (m k).getD (c₀ k)) :
+    ∀ k, (run w σ).cond k = (lastWriteAux w σ.occ m k).getD (c₀ k) := by
+  induction w generalizing σ m with
+  | nil => exact h
+  | cons a w ih =>
+    rcases a with ⟨j, v⟩ | ⟨r, j⟩ | ⟨r, v⟩
+    on_goal 2 => exact ih (install r j σ) m h
+    all_goals
+      refine ih _ _ fun k' => ?_
+      simp only [Letter.act, repairRole, repair, Function.update_apply]
+      split_ifs <;> simp [h]
+
+theorem run_cond_eq (w : List (Letter R K V)) (σ : Config R K V) (k : K) :
+    (run w σ).cond k = (lastWrite w σ.occ k).getD (σ.cond k) :=
+  run_cond_lastWriteAux w σ _ σ.cond (fun _ => rfl) k
+
+theorem lastWrite_eq_final_cond (w : List (Letter R K V)) (o o' : R → K) (c : K → V)
+    (h : lastWrite w o = lastWrite w o') : (run w ⟨o, c⟩).cond = (run w ⟨o', c⟩).cond := by
+  funext k; rw [run_cond_eq, run_cond_eq]; simp only [h]
+
+theorem final_cond_all_eq_iff [Nontrivial V] (w : List (Letter R K V)) (o o' : R → K) :
+    (∀ c : K → V, (run w ⟨o, c⟩).cond = (run w ⟨o', c⟩).cond) ↔
+      lastWrite w o = lastWrite w o' :=
+  ⟨fun h => funext fun k => Replacement.option_eq_of_getD_eq fun v => by
+      simpa only [run_cond_eq] using congrFun (h fun _ => v) k,
+    fun h c => lastWrite_eq_final_cond w o o' c h⟩
+
+theorem lastWriteAux_translate (w : List (Letter R K V)) (o o' : R → K) (m : K → Option V) :
+    lastWriteAux (translate w o) o' m = lastWriteAux w o m := by
+  induction w generalizing o o' m with
+  | nil => rfl
+  | cons a w ih => cases a <;> exact ih _ _ _
+
+theorem lastWrite_eq_of_targetTrace_eq (w : List (Letter R K V))
+    (o o' : R → K) (h : ∀ r ∈ S w, o r = o' r) : lastWrite w o = lastWrite w o' := by
+  unfold lastWrite
+  rw [← lastWriteAux_translate w o o, ← lastWriteAux_translate w o' o, (translate_eq_iff w o o').2 h]
+
+/-! ## Only the letter class is known -/
+
+theorem roleOnly_targetTrace_iff (σ σ' : Config R K V) :
+    (∀ w : List (Letter R K V), (∀ a ∈ w, a.isRole = true) →
+        targetTrace w σ = targetTrace w σ') ↔ σ.occ = σ'.occ := by
+  constructor
+  · intro h
+    funext r
+    have := h [role r (σ.cond (σ.occ r))] (by simp [Letter.isRole])
+    simpa [targetTrace, Letter.target] using this
+  · intro h w _; exact targetTrace_cond_indep w σ σ' h
+
+end Main
+
+/-! ## Witnesses -/
+
+namespace Examples.Witnesses
+
+open Replacement.Examples.TwoRoles (Cfg shared separate swapped)
+
+/-- Repair role `false`, then role `true`, both to `true`. -/
+def w : List (Letter Bool (Fin 2) Bool) := [role false true, role true true]
+
+theorem final_cond_coarser :
+    separate.cond = swapped.cond ∧ (run w separate).cond = (run w swapped).cond ∧
+      lastWrite w separate.occ = lastWrite w swapped.occ ∧
+      targetTrace w separate ≠ targetTrace w swapped := by
+  refine ⟨rfl, ?_, ?_, ?_⟩
+  · funext k; fin_cases k <;> rfl
+  · funext k; fin_cases k <;> rfl
+  · decide
+
+theorem final_cond_not_lastWrite :
+    let ρ : Cfg := ⟨fun r => if r then 1 else 0, fun _ => true⟩
+    let ρ' : Cfg := ⟨fun r => if r then 0 else 1, fun _ => true⟩
+    (run [role false true] ρ).cond = (run [role false true] ρ').cond ∧
+      lastWrite [role false true] ρ.occ ≠ lastWrite [role false true] ρ'.occ := by
+  refine ⟨?_, ?_⟩
+  · funext k; fin_cases k <;> rfl
+  · intro h
+    have := congrFun h 0
+    simp [lastWrite, lastWriteAux] at this
+
+/-! In `TwoRoles.shared` both roles are held by `0`; it is compared with `swapped` (role `true` by `0`,
+role `false` by `1`), which agrees with it on role `true` only. -/
+
+/-- A word role-repairing `true` only: `S = {true}`, `U = {false, true}`. -/
+def w₁ : List (Letter Bool (Fin 2) Bool) := [role true true]
+
+theorem S_w₁ : S w₁ = {true} := by simp [S, w₁]
+theorem U_w₁ : U w₁ = Set.univ := by
+  ext r; simp [U, w₁]
+
+theorem future_needs_more :
+    targetTrace w₁ shared = targetTrace w₁ swapped ∧
+      targetTrace (w₁ ++ [role false true]) shared ≠ targetTrace (w₁ ++ [role false true]) swapped := by
+  refine ⟨rfl, ?_⟩
+  decide
+
+end Examples.Witnesses
+
+namespace Hypotheses
+
+theorem final_cond_all_eq_iff_needs_nontrivial :
+    (∀ c : Fin 2 → Unit,
+        (run [role () ()] (⟨fun _ => 0, c⟩ : Config Unit (Fin 2) Unit)).cond =
+        (run [role () ()] (⟨fun _ => 1, c⟩ : Config Unit (Fin 2) Unit)).cond) ∧
+      lastWrite ([role () ()] : List (Letter Unit (Fin 2) Unit)) (fun _ => 0) ≠
+        lastWrite [role () ()] (fun _ => 1) := by
+  refine ⟨fun c => funext fun _ => rfl, fun h => ?_⟩
+  have := congrFun h 1
+  simp [lastWrite, lastWriteAux] at this
+
+end Hypotheses
+
+end Cascade.Organization.Occupancy.TargetTraces
+~~~~~~~~
+
+### `C/I6/GM/MixedWords.lean` · L9797–9872
+
+Changes from `C/I6/GG/MixedWords.lean`.
+
+~~~~~~~~diff
+--- C/I6/GG/MixedWords.lean
++++ C/I6/GM/MixedWords.lean
+@@ -32,27 +32,18 @@
+   induction w generalizing o with
+   | nil => rfl
+   | cons a w ih => exact ih _
+ 
+-theorem lastWriteAux_eq (w : List (Letter R K V)) (o : R → K) (m : K → Option V) (k : K) :
+-    lastWriteAux w o m k = (lastWrite w o k).or (m k) := by
+-  induction w generalizing o m with
++omit [DecidableEq K] in
++theorem translate_append (w w' : List (Letter R K V)) (o : R → K) :
++    translate (w ++ w') o = translate w o ++ translate w' (occAfter w o) := by
++  induction w generalizing o with
+   | nil => rfl
+-  | cons a w ih =>
+-    rcases a with ⟨j, v⟩ | ⟨r, j⟩ | ⟨r, v⟩ <;> simp only [lastWrite, lastWriteAux]
+-    · rw [ih, ih _ (Function.update _ _ _), Option.or_assoc]
+-      by_cases h : k = j <;> simp [h]
+-    · exact ih _ _
+-    · rw [ih, ih _ (Function.update _ _ _), Option.or_assoc]
+-      by_cases h : k = o r <;> simp [h]
++  | cons a w ih => cases a <;> exact congrArg _ (ih _)
+ 
+ theorem lastWrite_append (w w' : List (Letter R K V)) (o : R → K) (k : K) :
+     lastWrite (w ++ w') o k = (lastWrite w' (occAfter w o) k).or (lastWrite w o k) := by
+-  have (m : K → Option V) : lastWriteAux (w ++ w') o m = lastWriteAux w' (occAfter w o) (lastWriteAux w o m) := by
+-    induction w generalizing o m with
+-    | nil => rfl
+-    | cons a w ih => cases a <;> exact ih _ _
+-  rw [lastWrite, this, lastWriteAux_eq]; rfl
++  simp only [lastWrite, translate_append, List.filterMap_append, List.getLast?_append]
+ 
+ theorem run_eq_iff [Nontrivial V] (w w' : List (Letter R K V)) :
+     (∀ σ : Config R K V, run w σ = run w' σ) ↔ occAfter w = occAfter w' ∧ lastWrite w = lastWrite w' := by
+   refine ⟨fun h => ⟨funext fun o => ?_, funext fun o => funext fun k => Replacement.option_eq_of_getD_eq fun v => ?_⟩,
+~~~~~~~~
+
+### `C/I6/GM/TargetTraces.lean` · L9878–10379
+
+Changes from `C/I6/GG/TargetTraces.lean`.
+
+~~~~~~~~diff
+--- C/I6/GG/TargetTraces.lean
++++ C/I6/GM/TargetTraces.lean
+@@ -388,35 +388,27 @@
+   rw [← run_translate w σ, ← run_translate w σ',
+     (translate_eq_iff_targetTrace_eq w σ σ').mpr ht]
+   exact run_cond_of_no_role _ (translate_no_role _ _) σ σ' hc
+ 
+-/-- Last write per constituent, with an accumulator (`none`: not written). -/
+-def lastWriteAux : List (Letter R K V) → (R → K) → (K → Option V) → (K → Option V)
+-  | [], _, m => m
+-  | rep k v :: w, o, m => lastWriteAux w o (Function.update m k (some v))
+-  | ins r k :: w, o, m => lastWriteAux w (Function.update o r k) m
+-  | role r v :: w, o, m => lastWriteAux w o (Function.update m (o r) (some v))
++/-- The condition a letter of a translated word writes at `k`. -/
++def headW (k : K) : Letter R K V → Option V
++  | rep k' v => if k = k' then some v else none
++  | _ => none
+ 
+ /-- The last-write map of `w` from occupancy `o`. -/
+-def lastWrite (w : List (Letter R K V)) (o : R → K) : K → Option V :=
+-  lastWriteAux w o fun _ => none
+-
+-theorem run_cond_lastWriteAux (w : List (Letter R K V)) (σ : Config R K V) (m : K → Option V)
+-    (c₀ : K → V) (h : ∀ k, σ.cond k = (m k).getD (c₀ k)) :
+-    ∀ k, (run w σ).cond k = (lastWriteAux w σ.occ m k).getD (c₀ k) := by
+-  induction w generalizing σ m with
+-  | nil => exact h
+-  | cons a w ih =>
+-    rcases a with ⟨j, v⟩ | ⟨r, j⟩ | ⟨r, v⟩
+-    on_goal 2 => exact ih (install r j σ) m h
+-    all_goals
+-      refine ih _ _ fun k' => ?_
+-      simp only [Letter.act, repairRole, repair, Function.update_apply]
+-      split_ifs <;> simp [h]
++def lastWrite (w : List (Letter R K V)) (o : R → K) (k : K) : Option V :=
++  ((translate w o).filterMap (headW k)).getLast?
+ 
+ theorem run_cond_eq (w : List (Letter R K V)) (σ : Config R K V) (k : K) :
+-    (run w σ).cond k = (lastWrite w σ.occ k).getD (σ.cond k) :=
+-  run_cond_lastWriteAux w σ _ σ.cond (fun _ => rfl) k
++    (run w σ).cond k = (lastWrite w σ.occ k).getD (σ.cond k) := by
++  induction w generalizing σ with
++  | nil => rfl
++  | cons a w ih =>
++    rw [run, ih, act_occ]
++    rcases a with ⟨j, v⟩ | ⟨r, j⟩ | ⟨r, v⟩ <;>
++      simp only [lastWrite, translate, Letter.actOcc, Letter.act, repair, repairRole, install, headW,
++        List.filterMap_cons, Function.update_apply] <;>
++      (try split_ifs) <;> simp [List.getLast?_cons]
+ 
+ theorem lastWrite_eq_final_cond (w : List (Letter R K V)) (o o' : R → K) (c : K → V)
+     (h : lastWrite w o = lastWrite w o') : (run w ⟨o, c⟩).cond = (run w ⟨o', c⟩).cond := by
+   funext k; rw [run_cond_eq, run_cond_eq]; simp only [h]
+@@ -427,18 +419,11 @@
+   ⟨fun h => funext fun k => Replacement.option_eq_of_getD_eq fun v => by
+       simpa only [run_cond_eq] using congrFun (h fun _ => v) k,
+     fun h c => lastWrite_eq_final_cond w o o' c h⟩
+ 
+-theorem lastWriteAux_translate (w : List (Letter R K V)) (o o' : R → K) (m : K → Option V) :
+-    lastWriteAux (translate w o) o' m = lastWriteAux w o m := by
+-  induction w generalizing o o' m with
+-  | nil => rfl
+-  | cons a w ih => cases a <;> exact ih _ _ _
+-
+ theorem lastWrite_eq_of_targetTrace_eq (w : List (Letter R K V))
+     (o o' : R → K) (h : ∀ r ∈ S w, o r = o' r) : lastWrite w o = lastWrite w o' := by
+-  unfold lastWrite
+-  rw [← lastWriteAux_translate w o o, ← lastWriteAux_translate w o' o, (translate_eq_iff w o o').2 h]
++  funext k; simp only [lastWrite, (translate_eq_iff w o o').2 h]
+ 
+ /-! ## Only the letter class is known -/
+ 
+ theorem roleOnly_targetTrace_iff (σ σ' : Config R K V) :
+@@ -479,9 +464,9 @@
+   refine ⟨?_, ?_⟩
+   · funext k; fin_cases k <;> rfl
+   · intro h
+     have := congrFun h 0
+-    simp [lastWrite, lastWriteAux] at this
++    simp [lastWrite, translate, headW] at this
+ 
+ /-! In `TwoRoles.shared` both roles are held by `0`; it is compared with `swapped` (role `true` by `0`,
+ role `false` by `1`), which agrees with it on role `true` only. -/
+ 
+@@ -509,9 +494,9 @@
+       lastWrite ([role () ()] : List (Letter Unit (Fin 2) Unit)) (fun _ => 0) ≠
+         lastWrite [role () ()] (fun _ => 1) := by
+   refine ⟨fun c => funext fun _ => rfl, fun h => ?_⟩
+   have := congrFun h 1
+-  simp [lastWrite, lastWriteAux] at this
++  simp [lastWrite, translate, headW] at this
+ 
+ end Hypotheses
+ 
+ end Cascade.Organization.Occupancy.TargetTraces
+~~~~~~~~
+
+### `C/I6/H/CoarseRecordFields.lean` · L10385–10533
+
+~~~~~~~~lean
+import BookI.Families
+import CascadeMemory.Observation.PointDetermination.Correspondences
+import Cascade.Relational
+import Mathlib.Tactic
+
+/-!
+# Coarse records, reachable readings, exclusions, and hold and slip sets
+
+1. The answers at a coarse record value are the union of the answers at the fine values over it (`field_coarse_iff`).
+2. A record resolves the set-valued question "which output readings are reachable" iff the back condition holds
+   *between members of the family* (`resolves_outs_iff`); on the whole carrier this is `Cascade.Relational.RightSat`.
+3. Exclusion of a union of answer sets is the conjunction of the exclusions (`excludes_union_iff`).
+4. Hold and slip sets of series and parallel port relations.  The hold set of a series pair and the slip set of a
+   parallel pair are Minkowski sums, by the definitions of `series` and `parallel`; if the second member of
+   a series pair holds only `0`, the pair holds what the first does (`hold_series_of_zero`).  The hold set of a
+   parallel pair and the slip set of a series pair are intersections if both relations are sign-passive over a linearly
+   ordered commutative ring (`hold_parallel`, `slip_series`), as proportionality, no flow and no drop are
+   (`signPassive_basic`), and a circulating flow shows that this can fail otherwise (`circulating_hold`).
+-/
+
+namespace Cascade.Answer.Coarse
+open Cascade.Answer Cascade.Family
+
+/-! ## 1. Answers at a record value -/
+section Fibres
+variable {M O O' A : Type}
+
+theorem field_coarse_iff (Γ : Set M) (fine : M → O) (π : O → O') (q : M → A) (b : O') (a : A) :
+    a ∈ Field (restrict Γ fun m => π (fine m) = b) q ↔
+      ∃ o, π o = b ∧ a ∈ Field (restrict Γ fun m => fine m = o) q := by
+  constructor
+  · rintro ⟨m, ⟨hm, hb⟩, rfl⟩
+    exact ⟨fine m, hb, m, ⟨hm, rfl⟩, rfl⟩
+  · rintro ⟨o, ho, m, ⟨hm, rfl⟩, rfl⟩
+    exact ⟨m, ⟨hm, ho⟩, rfl⟩
+
+end Fibres
+
+/-! ## 2. Reachable output readings and the back condition -/
+section Middle
+variable {X Y B A : Type}
+
+/-- The output readings reachable from `x`. -/
+def outs (R : X → Y → Prop) (q : Y → A) (x : X) : Set A := {a | ∃ y, R x y ∧ q y = a}
+
+theorem resolves_outs_iff (Γ : Set X) (R : X → Y → Prop) (r : X → B) (q : Y → A) :
+    Cascade.Observation.Resolves Γ r (outs R q) ↔
+      ∀ x ∈ Γ, ∀ x' ∈ Γ, r x = r x' → ∀ y', R x' y' → ∃ y, R x y ∧ q y = q y' := by
+  constructor
+  · intro h x hx x' hx' he y' hy'
+    have e : outs R q x = outs R q x' := h x hx x' hx' he
+    have h2 : q y' ∈ outs R q x' := ⟨y', hy', rfl⟩
+    rw [← e] at h2
+    exact h2
+  · intro h x hx x' hx' he
+    apply Set.ext
+    intro a
+    constructor
+    · rintro ⟨y, hy, rfl⟩
+      obtain ⟨y2, hy2, e⟩ := h x' hx' x hx he.symm y hy
+      exact ⟨y2, hy2, e⟩
+    · rintro ⟨y, hy, rfl⟩
+      obtain ⟨y2, hy2, e⟩ := h x hx x' hx' he y hy
+      exact ⟨y2, hy2, e⟩
+
+theorem resolves_outs_univ_iff_rightSat (R : X → Y → Prop) (r : X → B) (q : Y → A) :
+    Cascade.Observation.Resolves Set.univ r (outs R q) ↔
+      Cascade.Relational.RightSat r (fun x a => a ∈ outs R q x) :=
+  (Cascade.Observation.PointDetermination.Correspondences.rightSat_iff_resolves_univ r _).symm
+
+end Middle
+
+/-! ## 3. Exclusion of a union -/
+section Labels
+open Cascade.Support
+variable {M A P : Type} (base : Set M) (prem : P → M → Prop) (q : M → A) (X : Set A)
+
+theorem excludes_union_iff (X' : Set A) (T : Set P) :
+    Excludes base prem q (X ∪ X') T ↔ Excludes base prem q X T ∧ Excludes base prem q X' T := by
+  constructor
+  · intro h
+    exact ⟨fun m hm hx => h m hm (Or.inl hx), fun m hm hx => h m hm (Or.inr hx)⟩
+  · rintro ⟨h1, h2⟩ m hm hx
+    rcases hx with hx | hx
+    · exact h1 m hm hx
+    · exact h2 m hm hx
+
+end Labels
+
+/-! ## 4. Hold and slip sets -/
+section Sums
+variable {K : Type}
+
+def series [Add K] (L₁ L₂ : K → K → Prop) (v i : K) : Prop := ∃ v₁ v₂, v = v₁ + v₂ ∧ L₁ v₁ i ∧ L₂ v₂ i
+def parallel [Add K] (L₁ L₂ : K → K → Prop) (v i : K) : Prop := ∃ i₁ i₂, i = i₁ + i₂ ∧ L₁ v i₁ ∧ L₂ v i₂
+
+theorem hold_series_of_zero [AddZeroClass K] {L₁ L₂ : K → K → Prop} (h : ∀ v, L₂ v 0 ↔ v = 0) (v : K) :
+    series L₁ L₂ v 0 ↔ L₁ v 0 := by
+  simp [series, h]
+
+end Sums
+
+section HoldSlip
+variable {K : Type} [CommRing K] [LinearOrder K] [IsStrictOrderedRing K]
+
+/-- `L v i`: the port relation allows drop `v` with flow `i`.  Hold set `{v | L v 0}`, slip set `{i | L 0 i}`.
+Sign-passive: the state `(0, 0)` is allowed, and no allowed drop and flow have opposite signs. -/
+def SignPassive (L : K → K → Prop) : Prop := L 0 0 ∧ ∀ v i, L v i → 0 ≤ v * i
+
+theorem signPassive_basic :
+    SignPassive (fun v i : K => i = v) ∧ SignPassive (fun _ i : K => i = 0) ∧ SignPassive fun v _ : K => v = 0 :=
+  ⟨⟨rfl, fun v _ h => h ▸ mul_self_nonneg v⟩, ⟨rfl, fun v _ h => by simp [h]⟩, ⟨rfl, fun _ i h => by simp [h]⟩⟩
+
+private theorem split_zero {a b c : K} (hc : c ≠ 0) (e : 0 = a + b) (pa : 0 ≤ c * a) (pb : 0 ≤ c * b) :
+    a = 0 ∧ b = 0 := by
+  have hb : b = -a := by linear_combination (-1 : K) * e
+  have hz : c * a = 0 := by
+    apply le_antisymm _ pa
+    have h3 : c * b = -(c * a) := by rw [hb]; ring
+    rw [h3] at pb
+    exact neg_nonneg.mp pb
+  have ha : a = 0 := (mul_eq_zero.mp hz).resolve_left hc
+  exact ⟨ha, by rw [hb, ha, neg_zero]⟩
+
+theorem hold_parallel {L₁ L₂ : K → K → Prop} (h₁ : SignPassive L₁) (h₂ : SignPassive L₂) (v : K) :
+    parallel L₁ L₂ v 0 ↔ L₁ v 0 ∧ L₂ v 0 := by
+  constructor
+  · rintro ⟨i₁, i₂, e, a₁, a₂⟩
+    by_cases hv : v = 0
+    · subst hv; exact ⟨h₁.1, h₂.1⟩
+    · obtain ⟨z₁, z₂⟩ := split_zero hv e (h₁.2 v i₁ a₁) (h₂.2 v i₂ a₂)
+      subst z₁; subst z₂; exact ⟨a₁, a₂⟩
+  · rintro ⟨a₁, a₂⟩; exact ⟨0, 0, (add_zero 0).symm, a₁, a₂⟩
+
+theorem slip_series {L₁ L₂ : K → K → Prop} (h₁ : SignPassive L₁) (h₂ : SignPassive L₂) (i : K) :
+    series L₁ L₂ 0 i ↔ L₁ 0 i ∧ L₂ 0 i :=
+  hold_parallel (L₁ := flip L₁) (L₂ := flip L₂) ⟨h₁.1, fun v i h => mul_comm i v ▸ h₁.2 i v h⟩
+    ⟨h₂.1, fun v i h => mul_comm i v ▸ h₂.2 i v h⟩ i
+
+end HoldSlip
+
+theorem circulating_hold :
+    parallel (fun v i : ℤ => v = 1 ∧ i = 1) (fun v i : ℤ => v = 1 ∧ i = -1) 1 0 ∧
+      ¬ (fun v i : ℤ => v = 1 ∧ i = 1) 1 0 ∧ ¬ (fun v i : ℤ => v = 1 ∧ i = -1) 1 0 := by
+  refine ⟨⟨1, -1, by norm_num, ⟨rfl, rfl⟩, ⟨rfl, rfl⟩⟩, ?_, ?_⟩
+  · rintro ⟨_, h⟩; exact absurd h (by norm_num)
+  · rintro ⟨_, h⟩; exact absurd h (by norm_num)
+
+end Cascade.Answer.Coarse
+~~~~~~~~
+
+### `C/I6/H/Distinguishability.lean` · L10539–10851
+
+~~~~~~~~lean
+import Cascade.Observation
+import Cascade.Supply
+import Cascade.Assembly
+import CascadeMemory.State.Observation.ResetWords
+import Mathlib.Data.List.OfFn
+import Mathlib.Tactic.FinCases
+
+/-!
+# When observations distinguish two states of one bearer
+
+`M` is a type of situations (the *cut*), `S` a type of proposed states, and `Γ' ⊆ M × S` the admissible family.  An
+*available observation* is a channel `f : M → O` that reads the situation.  A *readout* is a state given as a function
+`σ m` of the situation.
+
+1. A channel distinguishes two states of a readout `σ` exactly when it does so on the family that `σ` determines, its
+   `graph` (`distinguishes_graph`).
+2. The state supervenes on the situation, `Resolves Γ' Prod.fst Prod.snd`, iff complete observation distinguishes every
+   two distinct states (`resolves_iff_complete_distinguishes`).  A family on which it supervenes is the graph of a
+   readout, for nonempty `S` (`graph_of_resolves`).
+3. If a channel of the cut resolves the state, the state supervenes on the cut (`resolves_of_channel`); on the graph of
+   `σ` a channel resolves the state iff it resolves `σ` (`resolves_channel_iff`).  Without supervenience a single
+   reading can still determine the state (`Hysteresis.low_warrants_on`).
+4. Under independence (`Cascade.Assembly.Rect`) every inhabited state is compatible with every admitted situation
+   (`rect_every_situation_every_state`), and no channel of the cut distinguishes two inhabited states
+   (`rect_not_distinguishes`).  Failure of supervenience does not give independence (`Hysteresis.not_rect`,
+   `Hysteresis.present_not_resolves`).
+5. Let `s₁` occur at the reading `y`, and `s₂ ≠ s₁` at another reading.  The law "not (reading `y` and state `s₂`)"
+   leaves both states admitted, and excludes `s₂` at `y` (`gerrymander`).  If `s₁` and `s₂` are the only states it
+   determines `s₁` at `y` (`gerrymander_decides_of_two`); with a third state it need not
+   (`Counterexamples.gerrymander_not_deciding`).  A law on the cut alone cannot decide between two states admitted in
+   one situation that it keeps (`stateBlind_cannot_decide`).
+6. A thermostat with a dead band.  With the sensor as the cut the state does not supervene
+   (`Hysteresis.present_not_resolves`) and the expansion is conservative (`Hysteresis.conservative`); inside the band
+   the state is underdetermined (`Hysteresis.mid_underdetermined`), also under any law on the sensor reading that keeps
+   the band (`Hysteresis.sensorBlind_never_decides_mid`).
+7. The thermostat over three stages with an unknown beginning.  The stage-2 state is determined by the temperature
+   record iff the record leaves the band somewhere (`History.determined_iff_edged`), since below and above the band the
+   transition is a reset (`ResetWords.determined_iff_reset`, with `History.stateAt_two`).  On an all-band record a
+   premise that determines it separates the two beginnings (`History.decider_reads_beginning`).
+-/
+
+set_option autoImplicit false
+
+namespace Cascade.State.Observation
+
+open Cascade Cascade.Answer Cascade.Family Cascade.Observation
+
+variable {M S O : Type}
+
+/-! ## Distinguishing two states -/
+
+/-- The channel `f` distinguishes the proposed states `s₁`, `s₂` on `Γ'`: no reading is compatible
+with both.  Vacuously true if either state is uninhabited.  The state is the readout `Prod.snd` on `Γ'`, and this is
+`DistinguishesR Γ' Prod.snd (f ∘ Prod.fst) s₁ s₂` unfolded. -/
+def Distinguishes (Γ' : Set (M × S)) (f : M → O) (s₁ s₂ : S) : Prop :=
+  ∀ p ∈ Γ', ∀ p' ∈ Γ', p.2 = s₁ → p'.2 = s₂ → f p.1 ≠ f p'.1
+
+/-- The cases with reading `y`. -/
+def withReading (Γ' : Set (M × S)) (f : M → O) (y : O) : Set (M × S) := restrict Γ' (fun p => f p.1 = y)
+
+/-- The channel `f` distinguishes the states `s₁`, `s₂` of the readout `σ` on the situations `Γ`. -/
+def DistinguishesR (Γ : Set M) (σ : M → S) (f : M → O) (s₁ s₂ : S) : Prop :=
+  ∀ m ∈ Γ, ∀ m' ∈ Γ, σ m = s₁ → σ m' = s₂ → f m ≠ f m'
+
+/-- The expanded family a readout determines. -/
+def graph (Γ : Set M) (σ : M → S) : Set (M × S) := {p | p.1 ∈ Γ ∧ p.2 = σ p.1}
+
+theorem distinguishes_iff_no_confounder {Γ' : Set (M × S)} {f : M → O} {s₁ s₂ : S} :
+    Distinguishes Γ' f s₁ s₂ ↔ ¬ ∃ m₁ m₂, (m₁, s₁) ∈ Γ' ∧ (m₂, s₂) ∈ Γ' ∧ f m₁ = f m₂ := by
+  constructor
+  · rintro h ⟨m₁, m₂, h₁, h₂, he⟩
+    exact h _ h₁ _ h₂ rfl rfl he
+  · rintro h ⟨m₁, t₁⟩ hp ⟨m₂, t₂⟩ hp' rfl rfl he
+    exact h ⟨m₁, m₂, hp, hp', he⟩
+
+/-! ## 1. The family of a readout -/
+
+theorem distinguishes_graph {Γ : Set M} {σ : M → S} {f : M → O} {s₁ s₂ : S} :
+    Distinguishes (graph Γ σ) f s₁ s₂ ↔ DistinguishesR Γ σ f s₁ s₂ := by
+  constructor
+  · intro h m hm m' hm' h₁ h₂
+    exact h (m, σ m) ⟨hm, rfl⟩ (m', σ m') ⟨hm', rfl⟩ h₁ h₂
+  · rintro h ⟨m, t⟩ ⟨hm, ht⟩ ⟨m', t'⟩ ⟨hm', ht'⟩ h₁ h₂
+    simp only at ht ht' h₁ h₂
+    exact h m hm m' hm' (ht ▸ h₁) (ht' ▸ h₂)
+
+/-! ## 2. Supervenience -/
+
+theorem resolves_iff_complete_distinguishes (Γ' : Set (M × S)) :
+    Resolves Γ' Prod.fst Prod.snd ↔ ∀ s₁ s₂, s₁ ≠ s₂ → Distinguishes Γ' id s₁ s₂ := by
+  constructor
+  · intro h s₁ s₂ hne p hp p' hp' h1 h2 he
+    exact hne (h1 ▸ h2 ▸ h p hp p' hp' he)
+  · intro h p hp p' hp' he
+    by_contra hne
+    exact h _ _ hne p hp p' hp' rfl rfl he
+
+theorem graph_of_resolves [Nonempty S] {Γ' : Set (M × S)} (h : Resolves Γ' Prod.fst Prod.snd) :
+    ∃ σ : M → S, Γ' = graph (Prod.fst '' Γ') σ := by
+  obtain ⟨σ, hσ⟩ := resolves_iff_factor.1 h
+  refine ⟨σ, Set.ext fun p => ⟨fun hp => ⟨⟨p, hp, rfl⟩, hσ p hp⟩, fun ⟨⟨q, hq, e⟩, hp⟩ => ?_⟩⟩
+  rwa [show p = q from Prod.ext e.symm (by rw [hp, ← e, hσ q hq])]
+
+/-! ## 3. Channels of the cut -/
+
+theorem resolves_of_channel {Γ' : Set (M × S)} {f : M → O} (h : Resolves Γ' (f ∘ Prod.fst) Prod.snd) :
+    Resolves Γ' Prod.fst Prod.snd := by
+  intro p hp p' hp' he
+  exact h p hp p' hp' (by simp only [Function.comp, he])
+
+theorem resolves_channel_iff (Γ : Set M) (σ : M → S) (f : M → O) :
+    Resolves (graph Γ σ) (f ∘ Prod.fst) Prod.snd ↔ Resolves Γ f σ := by
+  constructor
+  · intro h m hm m' hm' he
+    exact h (m, σ m) ⟨hm, rfl⟩ (m', σ m') ⟨hm', rfl⟩ he
+  · rintro h ⟨m, t⟩ ⟨hm, ht⟩ ⟨m', t'⟩ ⟨hm', ht'⟩ he
+    simp only [Function.comp] at ht ht' he ⊢
+    rw [ht, ht']
+    exact h m hm m' hm' he
+
+/-! ## 4. Independence -/
+
+theorem rect_every_situation_every_state {Γ' : Set (M × S)} (hR : Assembly.Rect Γ') {m : M} {s : S}
+    (hm : ∃ t, (m, t) ∈ Γ') (hs : ∃ m', (m', s) ∈ Γ') : (m, s) ∈ Γ' := by
+  obtain ⟨t, ht⟩ := hm
+  obtain ⟨m', hm'⟩ := hs
+  exact hR (m, t) ht (m', s) hm'
+
+theorem rect_not_distinguishes {Γ' : Set (M × S)} (hR : Assembly.Rect Γ') {s₁ s₂ : S}
+    (h₁ : ∃ p ∈ Γ', p.2 = s₁) (h₂ : ∃ p ∈ Γ', p.2 = s₂) (f : M → O) : ¬ Distinguishes Γ' f s₁ s₂ := by
+  obtain ⟨p, hp, rfl⟩ := h₁
+  obtain ⟨p', hp', rfl⟩ := h₂
+  intro hd
+  exact hd p hp (p.1, p'.2) (hR p hp p' hp') rfl rfl rfl
+
+/-! ## 5. Laws that read the state, and laws on the cut alone -/
+
+theorem gerrymander {Γ' : Set (M × S)} {f : M → O} {y : O} {s₁ s₂ : S} (hne : s₁ ≠ s₂)
+    (h₁ : ∃ m, (m, s₁) ∈ Γ' ∧ f m = y) (h₂ : ∃ m, (m, s₂) ∈ Γ' ∧ f m ≠ y) :
+    let L : M × S → Prop := fun p => ¬ (f p.1 = y ∧ p.2 = s₂)
+    (∃ p ∈ restrict Γ' L, p.2 = s₁) ∧ (∃ p ∈ restrict Γ' L, p.2 = s₂) ∧
+      ∀ p ∈ restrict Γ' L, f p.1 = y → p.2 ≠ s₂ := by
+  intro L
+  obtain ⟨m₁, hm₁, -⟩ := h₁
+  obtain ⟨m₂, hm₂, hy₂⟩ := h₂
+  refine ⟨⟨(m₁, s₁), ⟨hm₁, fun h => hne h.2⟩, rfl⟩, ⟨(m₂, s₂), ⟨hm₂, fun h => hy₂ h.1⟩, rfl⟩, ?_⟩
+  rintro ⟨m, t⟩ ⟨_, hL⟩ hfy ht
+  exact hL ⟨hfy, ht⟩
+
+theorem gerrymander_decides_of_two {Γ' : Set (M × S)} {f : M → O} {y : O} {s₁ s₂ : S} (hne : s₁ ≠ s₂)
+    (hS : ∀ s : S, s = s₁ ∨ s = s₂) (h₁ : ∃ m, (m, s₁) ∈ Γ' ∧ f m = y) :
+    Field.Determined (withReading (restrict Γ' (fun p => ¬ (f p.1 = y ∧ p.2 = s₂))) f y) Prod.snd s₁ := by
+  obtain ⟨m₁, hm₁, hy⟩ := h₁
+  refine ⟨⟨(m₁, s₁), ⟨hm₁, fun h => hne h.2⟩, hy⟩, ?_⟩
+  rintro ⟨m, t⟩ ⟨⟨_, hL⟩, hfy⟩
+  rcases hS t with h | h
+  · exact h
+  · exact absurd ⟨hfy, h⟩ hL
+
+theorem stateBlind_cannot_decide {Γ' : Set (M × S)} (L : M → Prop) (f : M → O) {m : M} {s₁ s₂ : S} (hne : s₁ ≠ s₂)
+    (h₁ : (m, s₁) ∈ Γ') (h₂ : (m, s₂) ∈ Γ') (hL : L m) :
+    ¬ ∃ a, Field.Determined (withReading (restrict Γ' (fun p => L p.1)) f (f m)) Prod.snd a := by
+  rintro ⟨a, -, hall⟩
+  have e₁ := hall (m, s₁) ⟨⟨h₁, hL⟩, rfl⟩
+  have e₂ := hall (m, s₂) ⟨⟨h₂, hL⟩, rfl⟩
+  exact hne (e₁.trans e₂.symm)
+
+/-! ## 6. A thermostat with a dead band -/
+
+namespace Hysteresis
+
+/-- The sensor's reading: below, inside or above the band. -/
+inductive Temp where
+  | low | mid | high
+  deriving DecidableEq
+
+/-- The proposed states of the thermostat: heating or not. -/
+inductive Heat where
+  | on | off
+  deriving DecidableEq
+
+instance : Nonempty Heat := ⟨Heat.on⟩
+
+open Temp Heat
+
+/-- The dead band: below the band on, above it off, inside it either. -/
+def admits : Temp → Heat → Bool
+  | low, on => true
+  | low, off => false
+  | mid, _ => true
+  | high, on => false
+  | high, off => true
+
+/-- The admissible family with the sensor reading as the cut and the heater state as the proposed coordinate. -/
+def Γ' : Set (Temp × Heat) := {p | admits p.1 p.2 = true}
+
+/-- The candidate states at each reading, as an expansion of the reading family. -/
+def I : Temp → Set Heat := fun x => {h | admits x h = true}
+
+theorem Γ'_eq_expand : Γ' = expand Set.univ I := by
+  ext ⟨x, h⟩
+  exact ⟨fun hp => ⟨trivial, hp⟩, fun hp => hp.2⟩
+
+theorem conservative : Cascade.Supply.Conservative Set.univ Γ' Prod.fst := by
+  rw [Γ'_eq_expand, Cascade.Supply.expand_conservative_iff]
+  intro x _
+  cases x
+  · exact ⟨on, rfl⟩
+  · exact ⟨on, rfl⟩
+  · exact ⟨off, rfl⟩
+
+theorem not_rect : ¬ Assembly.Rect Γ' := by
+  intro h
+  have : admits low off = true := h (low, on) rfl (high, off) rfl
+  exact absurd this (by decide)
+
+theorem present_not_resolves : ¬ Resolves Γ' Prod.fst Prod.snd := by
+  intro h
+  exact absurd (h (mid, on) rfl (mid, off) rfl rfl) (by decide)
+
+theorem low_warrants_on : Field.Determined (withReading Γ' id low) Prod.snd on := by
+  refine ⟨⟨(low, on), rfl, rfl⟩, ?_⟩
+  rintro ⟨t, h⟩ ⟨hp, rfl⟩
+  cases h
+  · rfl
+  · exact absurd (show admits low off = true from hp) (by decide)
+
+theorem mid_underdetermined : Field.Underdetermined (withReading Γ' id mid) Prod.snd :=
+  ⟨(mid, on), ⟨rfl, rfl⟩, (mid, off), ⟨rfl, rfl⟩, by decide⟩
+
+theorem sensorBlind_never_decides_mid (L : Temp → Prop) (hL : L mid) (f : Temp → Temp) :
+    ¬ ∃ a, Field.Determined (withReading (restrict Γ' (fun p => L p.1)) f (f mid)) Prod.snd a :=
+  stateBlind_cannot_decide (s₁ := on) (s₂ := off) L f (by decide) rfl rfl hL
+
+theorem sensor_not_distinguishes : ¬ Distinguishes Γ' id on off :=
+  distinguishes_iff_no_confounder.not_left.2 ⟨mid, mid, rfl, rfl, rfl⟩
+
+end Hysteresis
+
+/-! ## 7. The thermostat over three stages, with an unknown beginning -/
+
+namespace History
+
+open Hysteresis Temp Heat
+
+/-- The dead band as a transition: below the band switch on, above it switch off, inside it keep the state. -/
+def step (s : Heat) : Temp → Heat
+  | low => Heat.on
+  | mid => s
+  | high => Heat.off
+
+/-- The state after the reading at stage `i`, from the record `t` and the state `h₀` before stage 0. -/
+def stateAt (t : Fin 3 → Temp) (h₀ : Heat) : Fin 3 → Heat
+  | 0 => step h₀ (t 0)
+  | 1 => step (step h₀ (t 0)) (t 1)
+  | 2 => step (step (step h₀ (t 0)) (t 1)) (t 2)
+
+/-- A case: the sensor record and the heater state at the (unrecorded) beginning.  Every pair is admitted: the
+beginning is unknown and independent of the record. -/
+abbrev Case := (Fin 3 → Temp) × Heat
+
+def ΓH : Set Case := Set.univ
+
+/-- A record that touches an edge of the band somewhere. -/
+def Edged (t : Fin 3 → Temp) : Prop := ∃ i, t i ≠ Temp.mid
+
+theorem allMid_is_beginning (t : Fin 3 → Temp) (h : Heat) (i : Fin 3) (hE : ¬ Edged t) : stateAt t h i = h := by
+  have hm : ∀ j, t j = Temp.mid := fun j => by by_contra hj; exact hE ⟨j, hj⟩
+  fin_cases i <;> simp [stateAt, step, hm]
+
+/-- The value to which a reading resets the state, if it leaves the band. -/
+def reset : Temp → Option Heat
+  | low => some Heat.on
+  | mid => none
+  | high => some Heat.off
+
+theorem stateAt_two (t : Fin 3 → Temp) (h : Heat) : stateAt t h 2 = ResetWords.run reset (List.ofFn t) h := by
+  have step_eq (s : Heat) (a : Temp) : step s a = (reset a).getD s := by cases a <;> rfl
+  simp [stateAt, step_eq, ResetWords.run, List.ofFn_succ]
+
+theorem determined_iff_edged (t : Fin 3 → Temp) :
+    (∃ a, Field.Determined (restrict ΓH (fun c => c.1 = t)) (fun c => stateAt c.1 c.2 2) a) ↔ Edged t := by
+  have h := ResetWords.determined_iff_reset reset (List.ofFn t) (I := Set.univ)
+    ⟨Heat.on, trivial, Heat.off, trivial, by decide⟩
+  simp only [← stateAt_two, List.mem_ofFn, exists_exists_eq_and] at h
+  refine Iff.trans ⟨fun ⟨a, _, ha⟩ => ⟨a, fun s _ => ha (t, s) ⟨trivial, rfl⟩⟩, fun ⟨a, ha⟩ =>
+    ⟨a, ⟨(t, Heat.on), trivial, rfl⟩, by rintro ⟨_, s⟩ ⟨-, rfl⟩; exact ha s trivial⟩⟩ (h.trans ?_)
+  exact exists_congr fun i => by cases t i <;> simp [reset]
+
+theorem decider_reads_beginning (t : Fin 3 → Temp) (hE : ¬ Edged t) (L : Case → Prop)
+    (hd : ∃ a, Field.Determined (restrict (restrict ΓH (fun c => c.1 = t)) L) (fun c => stateAt c.1 c.2 2) a) :
+    ¬ (L (t, Heat.on) ↔ L (t, Heat.off)) := by
+  rintro hiff
+  obtain ⟨a, ⟨⟨t', h⟩, ⟨⟨_, hc⟩, hL⟩⟩, hall⟩ := hd
+  have hc' : t' = t := hc
+  subst hc'
+  have hon : L (t', Heat.on) := by cases h <;> simp_all
+  have h₁ := hall (t', Heat.on) ⟨⟨trivial, rfl⟩, hon⟩
+  have h₂ := hall (t', Heat.off) ⟨⟨trivial, rfl⟩, hiff.1 hon⟩
+  simp only [allMid_is_beginning t' _ 2 hE] at h₁ h₂
+  exact absurd (h₁.trans h₂.symm) (by decide)
+
+
+end History
+
+end Cascade.State.Observation
+
+#print axioms Cascade.State.Observation.resolves_iff_complete_distinguishes
+#print axioms Cascade.State.Observation.rect_every_situation_every_state
+#print axioms Cascade.State.Observation.stateBlind_cannot_decide
+#print axioms Cascade.State.Observation.gerrymander_decides_of_two
+#print axioms Cascade.State.Observation.History.determined_iff_edged
+#print axioms Cascade.State.Observation.History.decider_reads_beginning
+~~~~~~~~
+
+### `C/I6/H/SignPassiveFlows.lean` · L10857–10896
+
+~~~~~~~~lean
+import CascadeMemory.Answer.Coarse.CoarseRecordFields
+import CascadeMemory.Observation.Recovery.PotentialReadings
+
+/-!
+# The sign of drop times flow on a graph and over a step
+
+On a finite directed graph with node potentials, if the flows balance at every node, and drop times flow is positive in
+each part that carries flow, no part carries any (`flow_eq_zero_of_balanced`).
+
+In a conserving step a difference `d` between two stores falls by the amount transferred times `x + y`, their level
+changes per unit.  Under a sign-passive law, a step that takes no more than the stored difference does not reverse it,
+and lowers it exactly when something flows (`step_iff`).
+-/
+
+set_option autoImplicit false
+
+namespace Cascade.Assembly.Ports
+
+open Answer.Coarse Observation.Recovery.PotentialReadings
+
+theorem flow_eq_zero_of_balanced {R V E : Type*} [CommRing R] [PartialOrder R] [IsOrderedRing R] [Fintype V] [Fintype E]
+    [DecidableEq V] {src tgt : E → V} {σ : V → R} {i : E → R} (hb : ∀ x, div src tgt i x = 0)
+    (hi : ∀ e, i e ≠ 0 → 0 < (σ (src e) - σ (tgt e)) * i e) (e : E) : i e = 0 := by
+  have h0 := val_eq_sum_div src tgt i σ
+  simp only [hb, zero_mul, Finset.sum_const_zero, Observation.Recovery.PotentialReadings.val, mul_comm (i _)] at h0
+  by_contra h
+  refine (hi e h).ne' ((Finset.sum_eq_zero_iff_of_nonneg fun e _ => ?_).1 h0 e (Finset.mem_univ e))
+  by_cases h : i e = 0
+  · simp [h]
+  · exact (hi e h).le
+
+theorem step_iff {K : Type} [CommRing K] [LinearOrder K] [IsStrictOrderedRing K] {L : K → K → Prop} (hL : SignPassive L)
+    {d i x y : K} (hd : 0 < d) (h : L d i) (hx : 0 < x) (hy : 0 < y) (hstep : i * (x + y) ≤ d) :
+    0 ≤ d - i * (x + y) ∧ d - i * (x + y) ≤ d ∧ (d - i * (x + y) < d ↔ i ≠ 0) := by
+  have hi : 0 ≤ i := nonneg_of_mul_nonneg_right (hL.2 d i h) hd
+  have hxy := add_pos hx hy
+  refine ⟨sub_nonneg.2 hstep, sub_le_self _ (mul_nonneg hi hxy.le), ?_⟩
+  rw [sub_lt_self_iff, mul_pos_iff_of_pos_right hxy, hi.lt_iff_ne']
+
+end Cascade.Assembly.Ports
+~~~~~~~~
+
+### `C/I6/S/EvictingPresentation.lean` · L10902–11279
+
+Changes from `C/I6/GG/EvictingPresentation.lean`.
+
+~~~~~~~~diff
+--- C/I6/GG/EvictingPresentation.lean
++++ C/I6/S/EvictingPresentation.lean
+@@ -38,14 +38,12 @@
+       (runRI σ w).cond = fun k => (lastRep k w).getD (σ.cond k) := by
+   refine ⟨?_, funext fun k => ?_⟩
+   · rw [runInstalls_occ, installs, List.foldl_filterMap]
+     exact (List.foldl_hom ECfg.occ fun _ a => by cases a <;> rfl).symm
+-  · induction w generalizing σ with
+-    | nil => rfl
+-    | cons a w ih =>
+-      refine (ih (runRI σ [a])).trans ?_
+-      rcases a with ⟨j, v⟩ | ⟨r, j⟩ <;> cases h : lastRep k w <;> by_cases hk : k = j <;>
+-        simp_all [lastRep, headRep, runRI, repair, install]
++  · refine State.Observation.ResetWords.proj_run (fun w σ => runRI σ w) (fun a σ => runRI σ [a]) (·.cond k)
++      (fun _ => ()) (fun _ _ => ()) (fun _ => headRep k) (fun w _ => lastRep k w) (fun _ => rfl) (fun _ _ _ => rfl)
++      (fun _ => rfl) (fun _ _ _ => rfl) (fun _ _ => rfl) (fun σ a => ?_) w σ
++    cases a <;> simp only [runRI, List.foldl, repair, install, headRep, Function.update_apply] <;> (try split_ifs) <;> rfl
+ 
+ theorem runRI_action_eq_iff [Nontrivial V] (w w' : List (RIOp R K V)) :
+     (∀ σ : ECfg R K V, runRI σ w = runRI σ w') ↔ (∀ k, lastRep k w = lastRep k w') ∧
+       ∀ σ : ECfg R K V, runInstalls σ (installs w) = runInstalls σ (installs w') := by
+~~~~~~~~
+
+### `C/I6/S/MixedWords.lean` · L11285–11357
+
+Changes from `C/I6/GG/MixedWords.lean`.
+
+~~~~~~~~diff
+--- C/I6/GG/MixedWords.lean
++++ C/I6/S/MixedWords.lean
+@@ -31,20 +31,8 @@
+     occAfter (w ++ w') o = occAfter w' (occAfter w o) := by
+   induction w generalizing o with
+   | nil => rfl
+   | cons a w ih => exact ih _
+-
+-theorem lastWriteAux_eq (w : List (Letter R K V)) (o : R → K) (m : K → Option V) (k : K) :
+-    lastWriteAux w o m k = (lastWrite w o k).or (m k) := by
+-  induction w generalizing o m with
+-  | nil => rfl
+-  | cons a w ih =>
+-    rcases a with ⟨j, v⟩ | ⟨r, j⟩ | ⟨r, v⟩ <;> simp only [lastWrite, lastWriteAux]
+-    · rw [ih, ih _ (Function.update _ _ _), Option.or_assoc]
+-      by_cases h : k = j <;> simp [h]
+-    · exact ih _ _
+-    · rw [ih, ih _ (Function.update _ _ _), Option.or_assoc]
+-      by_cases h : k = o r <;> simp [h]
+ 
+ theorem lastWrite_append (w w' : List (Letter R K V)) (o : R → K) (k : K) :
+     lastWrite (w ++ w') o k = (lastWrite w' (occAfter w o) k).or (lastWrite w o k) := by
+   have (m : K → Option V) : lastWriteAux (w ++ w') o m = lastWriteAux w' (occAfter w o) (lastWriteAux w o m) := by
+~~~~~~~~
+
+### `C/I6/S/Replacement.lean` · L11363–11752
+
+Changes from `C/I6/A/Replacement.lean`.
+
+~~~~~~~~diff
+--- C/I6/A/Replacement.lean
++++ C/I6/S/Replacement.lean
+@@ -101,35 +101,25 @@
+ 
+ theorem runRI_cons [DecidableEq R] [DecidableEq K] (σ : Config R K V) (o : RIOp R K V)
+     (w : List (RIOp R K V)) : runRI σ (o :: w) = runRI (o.act σ) w := rfl
+ 
+-theorem lastRep_eq [DecidableEq K] (k : K) (w : List (RIOp R K V)) :
+-    lastRep k w = (w.filterMap (headRep k)).getLast? :=
+-  State.Observation.ResetWords.eq_getLast?_of_rec _ (lastRep k) rfl (fun _ _ => rfl) w
+-
+-theorem lastIns_eq [DecidableEq R] (r : R) (w : List (RIOp R K V)) :
+-    lastIns r w = (w.filterMap (headIns r)).getLast? :=
+-  State.Observation.ResetWords.eq_getLast?_of_rec _ (lastIns r) rfl (fun _ _ => rfl) w
+-
+ theorem runRI_cond [DecidableEq R] [DecidableEq K] (σ : Config R K V) (w : List (RIOp R K V))
+     (k : K) : (runRI σ w).cond k = (lastRep k w).getD (σ.cond k) := by
+-  rw [lastRep_eq]
+-  refine State.Observation.ResetWords.proj_foldl (·.cond k) _ _ (fun σ o => ?_) w σ
++  refine State.Observation.ResetWords.proj_run (fun w σ => runRI σ w) RIOp.act (·.cond k) (fun _ => ()) (fun _ _ => ())
++    (fun _ => headRep k) (fun w _ => lastRep k w) (fun _ => rfl) (fun _ _ _ => rfl) (fun _ => rfl) (fun _ _ _ => rfl)
++    (fun _ _ => rfl) (fun σ o => ?_) w σ
+   cases o with
+-  | rep k' v =>
+-    simp only [RIOp.act, repair, headRep, Function.update_apply]
+-    split_ifs <;> rfl
++  | rep k' v => simp only [RIOp.act, repair, headRep, Function.update_apply]; split_ifs <;> rfl
+   | ins r k' => rfl
+ 
+ theorem runRI_occ [DecidableEq R] [DecidableEq K] (σ : Config R K V) (w : List (RIOp R K V))
+     (r : R) : (runRI σ w).occ r = (lastIns r w).getD (σ.occ r) := by
+-  rw [lastIns_eq]
+-  refine State.Observation.ResetWords.proj_foldl (·.occ r) _ _ (fun σ o => ?_) w σ
++  refine State.Observation.ResetWords.proj_run (fun w σ => runRI σ w) RIOp.act (·.occ r) (fun _ => ()) (fun _ _ => ())
++    (fun _ => headIns r) (fun w _ => lastIns r w) (fun _ => rfl) (fun _ _ _ => rfl) (fun _ => rfl) (fun _ _ _ => rfl)
++    (fun _ _ => rfl) (fun σ o => ?_) w σ
+   cases o with
+   | rep k' v => rfl
+-  | ins r' k =>
+-    simp only [RIOp.act, install, headIns, Function.update_apply]
+-    split_ifs <;> rfl
++  | ins r' k => simp only [RIOp.act, install, headIns, Function.update_apply]; split_ifs <;> rfl
+ 
+ theorem runRI_eq_lastWrite [DecidableEq R] [DecidableEq K] (σ : Config R K V)
+     (w : List (RIOp R K V)) :
+     runRI σ w = ⟨fun r => (lastIns r w).getD (σ.occ r), fun k => (lastRep k w).getD (σ.cond k)⟩ :=
+@@ -172,13 +162,17 @@
+     simp only [hk, hr]
+ 
+ theorem lastRep_append [DecidableEq K] (k : K) (w w' : List (RIOp R K V)) :
+     lastRep k (w ++ w') = (lastRep k w').or (lastRep k w) := by
+-  simp only [lastRep_eq, List.filterMap_append, List.getLast?_append]
++  induction w with
++  | nil => simp [lastRep]
++  | cons o w ih => simp only [List.cons_append, lastRep, ih, Option.or_assoc]
+ 
+ theorem lastIns_append [DecidableEq R] (r : R) (w w' : List (RIOp R K V)) :
+     lastIns r (w ++ w') = (lastIns r w').or (lastIns r w) := by
+-  simp only [lastIns_eq, List.filterMap_append, List.getLast?_append]
++  induction w with
++  | nil => simp [lastIns]
++  | cons o w ih => simp only [List.cons_append, lastIns, ih, Option.or_assoc]
+ 
+ /-! ## Evicting partial occupancy
+ 
+ A role may be empty (`occ r = none`); a constituent fills at most one role (`inj`); installing `k` at `r`
+@@ -241,18 +235,14 @@
+ theorem ext' {σ σ' : ECfg R K V} (ho : σ.occ = σ'.occ) (hc : σ.cond = σ'.cond) : σ = σ' := by
+   cases σ; cases σ'; simp only at ho hc; subst ho; subst hc; rfl
+ 
+ theorem runInstalls_cond [DecidableEq R] [DecidableEq K] (σ : ECfg R K V) (w : List (R × K)) :
+-    (runInstalls σ w).cond = σ.cond := by
+-  induction w generalizing σ with
+-  | nil => rfl
+-  | cons a w ih => exact ih _
++    (runInstalls σ w).cond = σ.cond :=
++  List.foldlRecOn w _ (motive := fun s : ECfg R K V => s.cond = σ.cond) rfl fun _ h _ _ => h
+ 
+ theorem runInstalls_occ [DecidableEq R] [DecidableEq K] (σ : ECfg R K V) (w : List (R × K)) :
+-    (runInstalls σ w).occ = w.foldl (fun o x => evictOcc o x.1 x.2) σ.occ := by
+-  induction w generalizing σ with
+-  | nil => rfl
+-  | cons a w ih => exact ih (install a.1 a.2 σ)
++    (runInstalls σ w).occ = w.foldl (fun o x => evictOcc o x.1 x.2) σ.occ :=
++  (List.foldl_hom ECfg.occ fun _ _ => rfl).symm
+ 
+ theorem evictOcc_future_equiv_iff [DecidableEq R] [DecidableEq K] [Nontrivial R] (occ occ' : R → Option K)
+     (cond cond' : K → V) :
+     (∀ (w : List (R × K)) (r : R), (w.foldl (fun o x => evictOcc o x.1 x.2) occ r).map cond =
+~~~~~~~~
+
+### `C/I6/S/ResetWords.lean` · L11758–11819
+
+Changes from `C/I6/A/ResetWords.lean`.
+
+~~~~~~~~diff
+--- C/I6/A/ResetWords.lean
++++ C/I6/S/ResetWords.lean
+@@ -42,20 +42,21 @@
+   | some v =>
+     obtain ⟨a, ha, hv⟩ := List.mem_filterMap.1 (List.mem_of_getLast? h)
+     exact iff_of_true ⟨v, fun _ _ => rfl⟩ ⟨a, ha, by simp [hv]⟩
+ 
+-theorem proj_foldl {X : Type*} (π : X → S) (step : X → A → X) (c : A → Option S)
+-    (h : ∀ x a, π (step x a) = (c a).getD (π x)) (w : List A) (x : X) :
+-    π (w.foldl step x) = (w.filterMap c).getLast?.getD (π x) := by
+-  rw [← run_eq]; exact (List.foldl_hom π fun x a => (h x a).symm).symm
+-
+-theorem eq_getLast?_of_rec (c : A → Option S) (f : List A → Option S) (h0 : f [] = none)
+-    (h1 : ∀ a w, f (a :: w) = (f w).or (c a)) (w : List A) : f w = (w.filterMap c).getLast? := by
+-  induction w with
+-  | nil => exact h0
+-  | cons a w ih => rw [h1, ih]; cases h : c a <;> simp [h, List.getLast?_cons]
+-
+ theorem constant_square_of_nonconstant :
+     let f : Fin 3 → Fin 3 := ![0, 0, 1]
+     (∃ s, f s ≠ s) ∧ (¬ ∃ v, ∀ s, f s = v) ∧ ∀ s, f (f s) = 0 := by decide
+ 
++/-- A coordinate `π` which every letter resets or keeps, as told by a context `ctx` that evolves by itself: after a
++word it holds the last write `f`, else its old value. -/
++theorem proj_run {X C : Type*} (run : List A → X → X) (step : A → X → X) (π : X → S) (ctx : X → C)
++    (g : C → A → C) (c : C → A → Option S) (f : List A → C → Option S)
++    (r0 : ∀ x, run [] x = x) (r1 : ∀ a w x, run (a :: w) x = run w (step a x))
++    (h0 : ∀ o, f [] o = none) (h1 : ∀ a w o, f (a :: w) o = (f w (g o a)).or (c o a))
++    (hg : ∀ x a, ctx (step a x) = g (ctx x) a) (h : ∀ x a, π (step a x) = (c (ctx x) a).getD (π x))
++    (w : List A) (x : X) : π (run w x) = (f w (ctx x)).getD (π x) := by
++  induction w generalizing x with
++  | nil => simp [r0, h0]
++  | cons a w ih => rw [r1, ih, h1, hg, h]; cases f w (g (ctx x) a) <;> rfl
++
+ end Cascade.State.Observation.ResetWords
+~~~~~~~~
+
+### `C/I6/S/TargetTraces.lean` · L11825–12352
+
+Changes from `C/I6/GG/TargetTraces.lean`.
+
+~~~~~~~~diff
+--- C/I6/GG/TargetTraces.lean
++++ C/I6/S/TargetTraces.lean
+@@ -1,6 +1,7 @@
+ import Mathlib.Tactic
+ import CascadeMemory.Organization.Occupancy.Replacement
++import CascadeMemory.State.Observation.ResetWords
+ 
+ open Cascade.Organization.Occupancy.Replacement (Config install repair repairRole)
+ 
+ /-!
+@@ -399,20 +400,30 @@
+ /-- The last-write map of `w` from occupancy `o`. -/
+ def lastWrite (w : List (Letter R K V)) (o : R → K) : K → Option V :=
+   lastWriteAux w o fun _ => none
+ 
++theorem lastWriteAux_eq (w : List (Letter R K V)) (o : R → K) (m : K → Option V) (k : K) :
++    lastWriteAux w o m k = (lastWrite w o k).or (m k) := by
++  induction w generalizing o m with
++  | nil => rfl
++  | cons a w ih =>
++    rcases a with ⟨j, v⟩ | ⟨r, j⟩ | ⟨r, v⟩ <;> simp only [lastWrite, lastWriteAux]
++    · rw [ih, ih _ (Function.update _ _ _), Option.or_assoc]
++      by_cases h : k = j <;> simp [h]
++    · exact ih _ _
++    · rw [ih, ih _ (Function.update _ _ _), Option.or_assoc]
++      by_cases h : k = o r <;> simp [h]
++
+ theorem run_cond_lastWriteAux (w : List (Letter R K V)) (σ : Config R K V) (m : K → Option V)
+     (c₀ : K → V) (h : ∀ k, σ.cond k = (m k).getD (c₀ k)) :
+     ∀ k, (run w σ).cond k = (lastWriteAux w σ.occ m k).getD (c₀ k) := by
+-  induction w generalizing σ m with
+-  | nil => exact h
+-  | cons a w ih =>
+-    rcases a with ⟨j, v⟩ | ⟨r, j⟩ | ⟨r, v⟩
+-    on_goal 2 => exact ih (install r j σ) m h
+-    all_goals
+-      refine ih _ _ fun k' => ?_
+-      simp only [Letter.act, repairRole, repair, Function.update_apply]
+-      split_ifs <;> simp [h]
++  intro k
++  rw [lastWriteAux_eq, Option.getD_or, ← h]
++  refine State.Observation.ResetWords.proj_run run Letter.act (·.cond k) (·.occ) (fun o a => a.actOcc o)
++    (fun o a => lastWrite [a] o k) (fun w o => lastWrite w o k) (fun _ => rfl) (fun _ _ _ => rfl) (fun _ => rfl)
++    (fun a w o => by cases a <;> exact lastWriteAux_eq w _ _ k) (fun σ a => act_occ a σ) (fun σ a => ?_) w σ
++  cases a <;> simp only [lastWrite, lastWriteAux, Letter.act, repairRole, repair, install, Function.update_apply] <;>
++    (try split_ifs) <;> rfl
+ 
+ theorem run_cond_eq (w : List (Letter R K V)) (σ : Config R K V) (k : K) :
+     (run w σ).cond k = (lastWrite w σ.occ k).getD (σ.cond k) :=
+   run_cond_lastWriteAux w σ _ σ.cond (fun _ => rfl) k
+~~~~~~~~
+
+### `C/I6/S2/EvictingPresentation.lean` · L12358–12734
+
+Changes from `C/I6/GG/EvictingPresentation.lean`.
+
+~~~~~~~~diff
+--- C/I6/GG/EvictingPresentation.lean
++++ C/I6/S2/EvictingPresentation.lean
+@@ -38,14 +38,11 @@
+       (runRI σ w).cond = fun k => (lastRep k w).getD (σ.cond k) := by
+   refine ⟨?_, funext fun k => ?_⟩
+   · rw [runInstalls_occ, installs, List.foldl_filterMap]
+     exact (List.foldl_hom ECfg.occ fun _ a => by cases a <;> rfl).symm
+-  · induction w generalizing σ with
+-    | nil => rfl
+-    | cons a w ih =>
+-      refine (ih (runRI σ [a])).trans ?_
+-      rcases a with ⟨j, v⟩ | ⟨r, j⟩ <;> cases h : lastRep k w <;> by_cases hk : k = j <;>
+-        simp_all [lastRep, headRep, runRI, repair, install]
++  · refine State.Observation.ResetWords.proj_run (·.cond k) (headRep k) (f := lastRep k) rfl (fun _ _ => rfl)
++      (fun σ a => ?_) w σ
++    cases a <;> simp only [repair, install, headRep, Function.update_apply] <;> (try split_ifs) <;> rfl
+ 
+ theorem runRI_action_eq_iff [Nontrivial V] (w w' : List (RIOp R K V)) :
+     (∀ σ : ECfg R K V, runRI σ w = runRI σ w') ↔ (∀ k, lastRep k w = lastRep k w') ∧
+       ∀ σ : ECfg R K V, runInstalls σ (installs w) = runInstalls σ (installs w') := by
+~~~~~~~~
+
+### `C/I6/S2/Replacement.lean` · L12740–13121
+
+Changes from `C/I6/A/Replacement.lean`.
+
+~~~~~~~~diff
+--- C/I6/A/Replacement.lean
++++ C/I6/S2/Replacement.lean
+@@ -101,35 +101,17 @@
+ 
+ theorem runRI_cons [DecidableEq R] [DecidableEq K] (σ : Config R K V) (o : RIOp R K V)
+     (w : List (RIOp R K V)) : runRI σ (o :: w) = runRI (o.act σ) w := rfl
+ 
+-theorem lastRep_eq [DecidableEq K] (k : K) (w : List (RIOp R K V)) :
+-    lastRep k w = (w.filterMap (headRep k)).getLast? :=
+-  State.Observation.ResetWords.eq_getLast?_of_rec _ (lastRep k) rfl (fun _ _ => rfl) w
+-
+-theorem lastIns_eq [DecidableEq R] (r : R) (w : List (RIOp R K V)) :
+-    lastIns r w = (w.filterMap (headIns r)).getLast? :=
+-  State.Observation.ResetWords.eq_getLast?_of_rec _ (lastIns r) rfl (fun _ _ => rfl) w
+-
+ theorem runRI_cond [DecidableEq R] [DecidableEq K] (σ : Config R K V) (w : List (RIOp R K V))
+     (k : K) : (runRI σ w).cond k = (lastRep k w).getD (σ.cond k) := by
+-  rw [lastRep_eq]
+-  refine State.Observation.ResetWords.proj_foldl (·.cond k) _ _ (fun σ o => ?_) w σ
+-  cases o with
+-  | rep k' v =>
+-    simp only [RIOp.act, repair, headRep, Function.update_apply]
+-    split_ifs <;> rfl
+-  | ins r k' => rfl
++  refine State.Observation.ResetWords.proj_run (·.cond k) (headRep k) (f := lastRep k) rfl (fun _ _ => rfl) (fun σ o => ?_) w σ
++  cases o <;> simp only [RIOp.act, repair, headRep, Function.update_apply] <;> (try split_ifs) <;> rfl
+ 
+ theorem runRI_occ [DecidableEq R] [DecidableEq K] (σ : Config R K V) (w : List (RIOp R K V))
+     (r : R) : (runRI σ w).occ r = (lastIns r w).getD (σ.occ r) := by
+-  rw [lastIns_eq]
+-  refine State.Observation.ResetWords.proj_foldl (·.occ r) _ _ (fun σ o => ?_) w σ
+-  cases o with
+-  | rep k' v => rfl
+-  | ins r' k =>
+-    simp only [RIOp.act, install, headIns, Function.update_apply]
+-    split_ifs <;> rfl
++  refine State.Observation.ResetWords.proj_run (·.occ r) (headIns r) (f := lastIns r) rfl (fun _ _ => rfl) (fun σ o => ?_) w σ
++  cases o <;> simp only [RIOp.act, install, headIns, Function.update_apply] <;> (try split_ifs) <;> rfl
+ 
+ theorem runRI_eq_lastWrite [DecidableEq R] [DecidableEq K] (σ : Config R K V)
+     (w : List (RIOp R K V)) :
+     runRI σ w = ⟨fun r => (lastIns r w).getD (σ.occ r), fun k => (lastRep k w).getD (σ.cond k)⟩ :=
+@@ -172,13 +154,17 @@
+     simp only [hk, hr]
+ 
+ theorem lastRep_append [DecidableEq K] (k : K) (w w' : List (RIOp R K V)) :
+     lastRep k (w ++ w') = (lastRep k w').or (lastRep k w) := by
+-  simp only [lastRep_eq, List.filterMap_append, List.getLast?_append]
++  induction w with
++  | nil => simp [lastRep]
++  | cons o w ih => simp only [List.cons_append, lastRep, ih, Option.or_assoc]
+ 
+ theorem lastIns_append [DecidableEq R] (r : R) (w w' : List (RIOp R K V)) :
+     lastIns r (w ++ w') = (lastIns r w').or (lastIns r w) := by
+-  simp only [lastIns_eq, List.filterMap_append, List.getLast?_append]
++  induction w with
++  | nil => simp [lastIns]
++  | cons o w ih => simp only [List.cons_append, lastIns, ih, Option.or_assoc]
+ 
+ /-! ## Evicting partial occupancy
+ 
+ A role may be empty (`occ r = none`); a constituent fills at most one role (`inj`); installing `k` at `r`
+@@ -241,18 +227,14 @@
+ theorem ext' {σ σ' : ECfg R K V} (ho : σ.occ = σ'.occ) (hc : σ.cond = σ'.cond) : σ = σ' := by
+   cases σ; cases σ'; simp only at ho hc; subst ho; subst hc; rfl
+ 
+ theorem runInstalls_cond [DecidableEq R] [DecidableEq K] (σ : ECfg R K V) (w : List (R × K)) :
+-    (runInstalls σ w).cond = σ.cond := by
+-  induction w generalizing σ with
+-  | nil => rfl
+-  | cons a w ih => exact ih _
++    (runInstalls σ w).cond = σ.cond :=
++  List.foldlRecOn w _ (motive := fun s : ECfg R K V => s.cond = σ.cond) rfl fun _ h _ _ => h
+ 
+ theorem runInstalls_occ [DecidableEq R] [DecidableEq K] (σ : ECfg R K V) (w : List (R × K)) :
+-    (runInstalls σ w).occ = w.foldl (fun o x => evictOcc o x.1 x.2) σ.occ := by
+-  induction w generalizing σ with
+-  | nil => rfl
+-  | cons a w ih => exact ih (install a.1 a.2 σ)
++    (runInstalls σ w).occ = w.foldl (fun o x => evictOcc o x.1 x.2) σ.occ :=
++  (List.foldl_hom ECfg.occ fun _ _ => rfl).symm
+ 
+ theorem evictOcc_future_equiv_iff [DecidableEq R] [DecidableEq K] [Nontrivial R] (occ occ' : R → Option K)
+     (cond cond' : K → V) :
+     (∀ (w : List (R × K)) (r : R), (w.foldl (fun o x => evictOcc o x.1 x.2) occ r).map cond =
+~~~~~~~~
+
+### `C/I6/S2/ResetWords.lean` · L13127–13184
+
+Changes from `C/I6/A/ResetWords.lean`.
+
+~~~~~~~~diff
+--- C/I6/A/ResetWords.lean
++++ C/I6/S2/ResetWords.lean
+@@ -42,20 +42,17 @@
+   | some v =>
+     obtain ⟨a, ha, hv⟩ := List.mem_filterMap.1 (List.mem_of_getLast? h)
+     exact iff_of_true ⟨v, fun _ _ => rfl⟩ ⟨a, ha, by simp [hv]⟩
+ 
+-theorem proj_foldl {X : Type*} (π : X → S) (step : X → A → X) (c : A → Option S)
+-    (h : ∀ x a, π (step x a) = (c a).getD (π x)) (w : List A) (x : X) :
+-    π (w.foldl step x) = (w.filterMap c).getLast?.getD (π x) := by
+-  rw [← run_eq]; exact (List.foldl_hom π fun x a => (h x a).symm).symm
+-
+-theorem eq_getLast?_of_rec (c : A → Option S) (f : List A → Option S) (h0 : f [] = none)
+-    (h1 : ∀ a w, f (a :: w) = (f w).or (c a)) (w : List A) : f w = (w.filterMap c).getLast? := by
+-  induction w with
+-  | nil => exact h0
+-  | cons a w ih => rw [h1, ih]; cases h : c a <;> simp [h, List.getLast?_cons]
+-
+ theorem constant_square_of_nonconstant :
+     let f : Fin 3 → Fin 3 := ![0, 0, 1]
+     (∃ s, f s ≠ s) ∧ (¬ ∃ v, ∀ s, f s = v) ∧ ∀ s, f (f s) = 0 := by decide
+ 
++/-- A coordinate which every letter resets or keeps holds after a word the last write, else its old value. -/
++theorem proj_run {X : Type*} (π : X → S) {step : X → A → X} (c : A → Option S) {f : List A → Option S}
++    (h0 : f [] = none) (h1 : ∀ a w, f (a :: w) = (f w).or (c a)) (h : ∀ x a, π (step x a) = (c a).getD (π x))
++    (w : List A) (x : X) : π (w.foldl step x) = (f w).getD (π x) := by
++  induction w generalizing x with
++  | nil => simp [h0]
++  | cons a w ih => rw [List.foldl_cons, ih, h1, h]; cases f w <;> rfl
++
+ end Cascade.State.Observation.ResetWords
+~~~~~~~~
+
+### `C/I6/orig/Replacement.lean` · L13190–13596
+
+Changes from `C/I6/A/Replacement.lean`.
+
+~~~~~~~~diff
+--- C/I6/A/Replacement.lean
++++ C/I6/orig/Replacement.lean
+@@ -1,8 +1,7 @@
+ import Mathlib.Data.Fin.Basic
+ import Mathlib.Tactic
+ import CascadeMemory.Organization.Occupancy.Replacement.FutureEquivalence
+-import CascadeMemory.State.Observation.ResetWords
+ 
+ open Cascade.Organization.Occupancy.Replacement (Config install repair repairRole roleState)
+ 
+ /-!
+@@ -101,35 +100,39 @@
+ 
+ theorem runRI_cons [DecidableEq R] [DecidableEq K] (σ : Config R K V) (o : RIOp R K V)
+     (w : List (RIOp R K V)) : runRI σ (o :: w) = runRI (o.act σ) w := rfl
+ 
+-theorem lastRep_eq [DecidableEq K] (k : K) (w : List (RIOp R K V)) :
+-    lastRep k w = (w.filterMap (headRep k)).getLast? :=
+-  State.Observation.ResetWords.eq_getLast?_of_rec _ (lastRep k) rfl (fun _ _ => rfl) w
+-
+-theorem lastIns_eq [DecidableEq R] (r : R) (w : List (RIOp R K V)) :
+-    lastIns r w = (w.filterMap (headIns r)).getLast? :=
+-  State.Observation.ResetWords.eq_getLast?_of_rec _ (lastIns r) rfl (fun _ _ => rfl) w
+-
+ theorem runRI_cond [DecidableEq R] [DecidableEq K] (σ : Config R K V) (w : List (RIOp R K V))
+     (k : K) : (runRI σ w).cond k = (lastRep k w).getD (σ.cond k) := by
+-  rw [lastRep_eq]
+-  refine State.Observation.ResetWords.proj_foldl (·.cond k) _ _ (fun σ o => ?_) w σ
+-  cases o with
+-  | rep k' v =>
+-    simp only [RIOp.act, repair, headRep, Function.update_apply]
+-    split_ifs <;> rfl
+-  | ins r k' => rfl
++  induction w generalizing σ with
++  | nil => rfl
++  | cons o w ih =>
++    rw [runRI_cons, ih]
++    simp only [lastRep]
++    cases lastRep k w with
++    | some a => rfl
++    | none =>
++      cases o with
++      | rep k' v =>
++        simp only [Option.none_or, RIOp.act, repair, headRep, Function.update_apply]
++        split_ifs <;> rfl
++      | ins r k' => rfl
+ 
+ theorem runRI_occ [DecidableEq R] [DecidableEq K] (σ : Config R K V) (w : List (RIOp R K V))
+     (r : R) : (runRI σ w).occ r = (lastIns r w).getD (σ.occ r) := by
+-  rw [lastIns_eq]
+-  refine State.Observation.ResetWords.proj_foldl (·.occ r) _ _ (fun σ o => ?_) w σ
+-  cases o with
+-  | rep k' v => rfl
+-  | ins r' k =>
+-    simp only [RIOp.act, install, headIns, Function.update_apply]
+-    split_ifs <;> rfl
++  induction w generalizing σ with
++  | nil => rfl
++  | cons o w ih =>
++    rw [runRI_cons, ih]
++    simp only [lastIns]
++    cases lastIns r w with
++    | some a => rfl
++    | none =>
++      cases o with
++      | rep k' v => rfl
++      | ins r' k =>
++        simp only [Option.none_or, RIOp.act, install, headIns, Function.update_apply]
++        split_ifs <;> rfl
+ 
+ theorem runRI_eq_lastWrite [DecidableEq R] [DecidableEq K] (σ : Config R K V)
+     (w : List (RIOp R K V)) :
+     runRI σ w = ⟨fun r => (lastIns r w).getD (σ.occ r), fun k => (lastRep k w).getD (σ.cond k)⟩ :=
+@@ -172,13 +175,17 @@
+     simp only [hk, hr]
+ 
+ theorem lastRep_append [DecidableEq K] (k : K) (w w' : List (RIOp R K V)) :
+     lastRep k (w ++ w') = (lastRep k w').or (lastRep k w) := by
+-  simp only [lastRep_eq, List.filterMap_append, List.getLast?_append]
++  induction w with
++  | nil => simp [lastRep]
++  | cons o w ih => simp only [List.cons_append, lastRep, ih, Option.or_assoc]
+ 
+ theorem lastIns_append [DecidableEq R] (r : R) (w w' : List (RIOp R K V)) :
+     lastIns r (w ++ w') = (lastIns r w').or (lastIns r w) := by
+-  simp only [lastIns_eq, List.filterMap_append, List.getLast?_append]
++  induction w with
++  | nil => simp [lastIns]
++  | cons o w ih => simp only [List.cons_append, lastIns, ih, Option.or_assoc]
+ 
+ /-! ## Evicting partial occupancy
+ 
+ A role may be empty (`occ r = none`); a constituent fills at most one role (`inj`); installing `k` at `r`
+~~~~~~~~
+
+### `C/I6/probeS/SharedPlaces.lean` · L13602–13700
+
+Changes from `C/I6/GG/SharedPlaces.lean`.
+
+~~~~~~~~diff
+--- C/I6/GG/SharedPlaces.lean
++++ C/I6/probeS/SharedPlaces.lean
+@@ -58,13 +58,14 @@
+   have cond (σ : Placement R K V) w : (σ.moves w).cond = σ.cond :=
+     List.foldlRecOn w _ (motive := fun τ : Placement R K V => τ.cond = σ.cond) rfl fun _ h _ _ => h
+   have away (σ : Placement R K V) (r : R) (l : List K) (k : K) :
+       (σ.moves (l.map (r, ·))).place k = if k ∈ l then some r else σ.place k := by
+-    induction l generalizing σ with
+-    | nil => simp [moves]
+-    | cons j l ih =>
+-      refine (ih _).trans ?_
+-      by_cases hk : k ∈ l <;> by_cases hj : k = j <;> simp [hk, hj]
++    refine (State.Observation.ResetWords.proj_run (fun l σ => σ.moves (l.map (r, ·))) (fun j σ => σ.moves [(r, j)])
++      (·.place k) (fun _ => ()) (fun _ _ => ()) (fun _ j => if k = j then some (some r) else none)
++      (fun l _ => if k ∈ l then some (some r) else none) (fun _ => rfl) (fun _ _ _ => rfl) (fun _ => rfl)
++      (fun _ _ _ => by simp only [List.mem_cons]; split_ifs <;> simp_all) (fun _ _ => rfl)
++      (fun σ j => by simp only [moves, List.map, List.foldl, Function.update_apply]; split_ifs <;> rfl) l σ).trans ?_
++    by_cases h : k ∈ l <;> simp [h]
+   have shown_only {τ : Placement R K V} {s : R} {k : K} (h : ∀ j ≠ k, τ.place j ≠ some s) :
+       τ.shown s = {v | τ.place k = some s ∧ τ.cond k = v} := by
+     ext v
+     exact ⟨fun ⟨j, hj, e⟩ => by obtain rfl : j = k := not_not.1 (h j · hj); exact ⟨hj, e⟩, fun ⟨hk, e⟩ => ⟨k, hk, e⟩⟩
+~~~~~~~~
+
+### `C/I4/scratch/fix.py` · L13708–13868
+
+~~~~~~~~python
+import re
+t=open('body.txt').read()
+def r(a,b,n=1):
+    global t
+    assert t.count(a)>=1,a
+    t=t.replace(a,b)
+t=re.sub(r'\brec\b','labRec',t)
+r('Set.mem_setOf_eq','Set.mem_ofPred_eq'); r('Set.mem_diff','Set.mem_sdiff')
+r("""    have := (key B ⟨m, hm⟩ l).symm.trans ((by rw [h]) |>.trans (key B' ⟨m, hm⟩ l))
+    exact ⟨fun h => (this.1 ⟨hmc, h⟩).2, fun h => (this.2 ⟨hmc, h⟩).2⟩""",
+"""    have e := Set.ext_iff.1 (congrFun h ⟨m, hm⟩) l
+    rw [key, key] at e
+    exact ⟨fun h => (e.1 ⟨hmc, h⟩).2, fun h => (e.2 ⟨hmc, h⟩).2⟩""")
+r("""    exact fun hm => ⟨fun h _ => h, fun h' => h' (h hm)⟩""","""    exact fun hm => .inl (h hm)""")
+r("""theorem strict_cond_same (hL : ∀ m ∈ Γ, m ∈ L → m ∈ p) :""","""theorem strict_cond_same :""")
+r("""  ext x; simp only [dorm, out_withdraw, step, Set.mem_ofPred_eq, Set.mem_sdiff]; tauto""",
+"""  ext x; simp only [dorm, out_withdraw]
+  simp only [step, Set.mem_ofPred_eq, Set.mem_sdiff]
+  constructor
+  · rintro ⟨h1, h2, c, ⟨h3, h4⟩, h5⟩; exact ⟨⟨h1, fun h => h2 ⟨h, h4⟩, c, h3, h5⟩, h4⟩
+  · rintro ⟨⟨h1, h2, c, h3, h5⟩, h4⟩; exact ⟨h1, fun h => h2 h.1, c, ⟨h3, h4⟩, h5⟩""")
+r("""/-- **Conditional assertion is not assertion""","""theorem single {s₀ : S} {a₀ : Option P} {c₀ : Set M} {Q : Option P → Set M → Prop} :
+    (∀ s a c, (s, a, c) ∈ ({(s₀, a₀, c₀)} : Set (S × Option P × Set M)) → Q a c) ↔ Q a₀ c₀ :=
+  ⟨fun h => h s₀ a₀ c₀ rfl, by rintro h _ _ _ ⟨⟩; exact h⟩
+
+/-- **Conditional assertion is not assertion""")
+r("""    ext m; simp [cfam, b]
+""","""    ext m; simp only [cfam, b, single (Q := fun a c => (∀ p, a = some p → p ∈ (∅ : Set P)) → m ∈ c), Set.mem_ofPred_eq]
+    simp
+""")
+r("""    ext m; simp [cfam, b']
+""","""    ext m; simp only [cfam, b', single (Q := fun a c => (∀ p, a = some p → p ∈ (∅ : Set P)) → m ∈ c), Set.mem_ofPred_eq]
+    simp
+""")
+r("""  · ext m; simp [cfam, step, b, b']; tauto
+""","""  · ext m; simp only [cfam, step, b, b',
+      single (Q := fun a c => (∀ q, a = some q → q ∈ (insert p ∅ : Set P)) → m ∈ c), Set.mem_ofPred_eq]
+    simp; tauto
+""")
+r("""end Sourced
+""","""/-- Sources one of whose contents excludes `m`. -/
+def against (ext : C → Set M) (B : Set (S × C)) (m : M) : Set S := {s | ∃ c, (s, c) ∈ B ∧ m ∉ ext c}
+
+theorem mem_fam_wd {B : Set (S × C)} {w : List (Σ b, Set (Lb S C b))} {l : List S}
+    (hw : w = l.map fun s => ⟨true, {s}⟩) {m : M} (hm : m ∈ Γ) :
+    m ∈ famS Γ ext (runOps act B w) ↔ ∀ s ∈ against ext B m, s ∈ l := by
+  subst hw
+  simp only [famS, fam, Set.mem_ofPred_eq, mem_run_wd, List.mem_map, hm, true_and, against]
+  constructor
+  · rintro H s ⟨c, hc, hmc⟩
+    by_contra hs
+    refine hmc (H (s, c) ⟨hc, ?_⟩)
+    rintro _ ⟨t, ht, rfl⟩ h
+    have h : s = t := h
+    exact hs (h ▸ ht)
+  · rintro H ⟨s, c⟩ ⟨hc, h⟩
+    by_contra hmc
+    exact h _ ⟨s, H s ⟨c, hc, hmc⟩, rfl⟩ rfl
+
+/-- **One source at a time**: two infinite sets of opposing sources cannot be told apart. -/
+theorem fut_single_sources_iff (B B' : Set (S × C)) :
+    Fut act (famS Γ ext) {o | ∃ s, o = ⟨true, {s}⟩} B B' ↔ ∀ m ∈ Γ,
+      against ext B m = against ext B' m ∨ (against ext B m).Infinite ∧ (against ext B' m).Infinite := by
+  have side : ∀ B B' : Set (S × C), Fut act (famS Γ ext) {o | ∃ s, o = ⟨true, {s}⟩} B B' → ∀ m ∈ Γ,
+      (against ext B m).Finite → against ext B' m ⊆ against ext B m := by
+    intro B B' h m hm hf s hs
+    have := Set.ext_iff.1 (h (hf.toFinset.toList.map fun s => ⟨true, {s}⟩) (by
+      intro o ho; obtain ⟨s, -, rfl⟩ := List.mem_map.1 ho; exact ⟨s, rfl⟩)) m
+    rw [mem_fam_wd rfl hm, mem_fam_wd rfl hm] at this
+    simpa using this.1 (by simp) s hs
+  constructor
+  · intro h m hm
+    have h' : Fut act (famS Γ ext) {o | ∃ s, o = ⟨true, {s}⟩} B' B := fun w hw => (h w hw).symm
+    by_cases h1 : (against ext B m).Finite
+    · have h2 := side B B' h m hm h1
+      exact .inl ((side B' B h' m hm (h1.subset h2)).antisymm h2)
+    · by_cases h2 : (against ext B' m).Finite
+      · exact absurd (h2.subset (side B' B h' m hm h2)) h1
+      · exact .inr ⟨h1, h2⟩
+  · intro h w hw
+    obtain ⟨l, rfl⟩ : ∃ l : List S, w = l.map fun s => (⟨true, {s}⟩ : Σ b, Set (Lb S C b)) := by
+      induction w with
+      | nil => exact ⟨[], rfl⟩
+      | cons o w ih =>
+        obtain ⟨s, rfl⟩ := hw o (by simp)
+        obtain ⟨l, rfl⟩ := ih fun o ho => hw o (by simp [ho])
+        exact ⟨s :: l, rfl⟩
+    ext m
+    by_cases hm : m ∈ Γ
+    · rw [mem_fam_wd rfl hm, mem_fam_wd rfl hm]
+      rcases h m hm with e | ⟨h1, h2⟩
+      · rw [e]
+      · have no : ∀ A : Set S, A.Infinite → ¬ ∀ s ∈ A, s ∈ l := fun A hA H =>
+          hA ((List.finite_toSet l).subset H)
+        exact iff_of_false (no _ h1) (no _ h2)
+    · exact ⟨fun h => absurd h.1 hm, fun h => absurd h.1 hm⟩
+
+/-- One source's claims may be merged or split without changing any withdrawal of sources; in
+particular the strict claim "`p`, and `c`" and the two claims `p`, `c`. -/
+theorem merge_same_source (s : S) (p c : Set M) :
+    Fut act (famS Γ (id : Set M → Set M)) (along {true}) {(s, p ∩ c)} {(s, p), (s, c)} := by
+  rw [fut_sources_iff]; funext t; ext m
+  by_cases h : t = s <;> simp [admits, h]
+
+/-- The list form: `withdraw_via_support` for claims of any type `X`. -/
+theorem list_withdraw {X : Type} (base : Set M) (src : X → ℕ) (holds : X → M → Prop) (s : ℕ) (xs : List X) :
+    {m | m ∈ base ∧ ∀ x ∈ xs.filter (fun x => src x != s), holds x m} =
+      famS base (id : Set M → Set M) (act {t | ∃ x ∈ xs, t = (src x, {m | holds x m})} ⟨true, {s}⟩) := by
+  ext m
+  simp only [famS, fam, wd, Set.mem_ofPred_eq, List.mem_filter, bne_iff_ne, ne_eq]
+  constructor
+  · rintro ⟨hb, h⟩; refine ⟨hb, ?_⟩
+    rintro _ ⟨⟨x, hx, rfl⟩, hs⟩; exact h x ⟨hx, hs⟩
+  · rintro ⟨hb, h⟩; exact ⟨hb, fun x ⟨hx, hs⟩ => h _ ⟨⟨x, hx, rfl⟩, hs⟩⟩
+
+end Sourced
+""")
+r("""end Presupposed
+""","""open Cascade.Family (restrict) in
+/-- The last clause of `withdraw_presupposed` with its hypothesis shown necessary. -/
+theorem no_function_iff {Γ : Set M} {p L : M → Prop} (hL : ∀ m ∈ Γ, L m → p m) :
+    (¬ ∃ W : Set M → Set M, W (restrict (restrict Γ p) L) = restrict Γ L ∧
+        W (restrict (restrict Γ p) fun m => p m → L m) = restrict Γ fun m => p m → L m) ↔
+      ∃ m ∈ Γ, ¬ p m := by
+  have e : restrict (restrict Γ p) L = restrict (restrict Γ p) fun m => p m → L m := by
+    ext m; simp only [restrict, Set.mem_ofPred_eq]; tauto
+  constructor
+  · intro h; by_contra hn; push Not at hn
+    refine h ⟨fun _ => restrict Γ L, rfl, ?_⟩
+    ext m; simp only [restrict, Set.mem_ofPred_eq]
+    exact ⟨fun h => ⟨h.1, fun _ => h.2⟩, fun h => ⟨h.1, h.2 (hn m h.1)⟩⟩
+  · rintro ⟨m, hm, hp⟩ ⟨W, h1, h2⟩
+    rw [← e, h1] at h2
+    have : m ∈ restrict Γ L := h2 ▸ ⟨hm, fun h => absurd h hp⟩
+    exact hp (hL m hm this.2)
+
+end Presupposed
+""")
+open('body2.txt','w').write(t)
+r("""    rw [mem_fam_wd rfl hm, mem_fam_wd rfl hm] at this
+    simpa using this.1 (by simp) s hs""","""    have := (mem_fam_wd rfl hm).symm.trans (this.trans (mem_fam_wd rfl hm))
+    simpa using this.1 (by simp) s hs""")
+r("""    · rw [mem_fam_wd rfl hm, mem_fam_wd rfl hm]
+      rcases h m hm""","""    · refine (mem_fam_wd rfl hm).trans (Iff.trans ?_ (mem_fam_wd rfl hm).symm)
+      rcases h m hm""")
+r("""      by_cases h1 : s ∈ out b m <;> by_cases h2 : s ∈ out b' m <;> simp_all
+""","""      constructor <;> intro hs <;> by_contra hn
+      · exact this.2 (fun t ht e => hn (e ▸ ht)) s hs rfl
+      · exact this.1 (fun t ht e => hn (e ▸ ht)) s hs rfl
+""")
+r("""      simp_all
+      exact not_iff_not.1 this
+""","""      have t : (∀ t, (t, p) ∈ dorm ext b m → ¬ t = s) ↔ ∀ t, (t, p) ∈ dorm ext b' m → ¬ t = s := by
+        constructor <;> intro k
+        · exact fun t ht => (this.1 ⟨e1, fun t ht => k t ht⟩).2 t ht
+        · exact fun t ht => (this.2 ⟨e2, fun t ht => k t ht⟩).2 t ht
+      constructor <;> intro hs <;> by_contra hn
+      · exact t.2 (fun t ht e => hn (e ▸ ht)) s hs rfl
+      · exact t.1 (fun t ht e => hn (e ▸ ht)) s hs rfl
+""")
+open('body2.txt','w').write(t)
+~~~~~~~~
+
+### The first mechanical composition verdict · L26763–26894
+
+### Can the discovery of mathematical composition be made mechanical?
+
+Consolidated assessment, 25 December 2026. Pinned corpus: `2867dcac`, the last revision before B075.
+
+#### Answer
+
+**Matching conclusions to premises: yes, cheaply, and it is mostly not worth doing.** A working matcher took minutes, produced 178,192 type-correct composites, and recovered 37–47% of the cross-development lemma steps already in our proofs. Of its best 200, the mathematical investigator defended two, and one of those was a finding.
+
+**The composition B075 achieved: not by matching.** Its decisive step was a new concept (`Organizational`, five laws) and a representation theorem (`exists_org_agree`: suppliers obeying those laws are, at finitely many keys and bearers, exactly organizations). Before that concept exists there is no premise to match. After it exists, its uses are easy to find, and `search_theorems(match="pattern")` already finds many of them.
+
+**Recommendation: do not build a composition engine or a new sweep kind.** One different lead is worth a small trial: heavily used constructions whose image nobody has characterised. A crude version of it, run on the pre-B075 corpus, puts B075's starting point third of 158. I designed that test after seeing B075, so this is a hypothesis and not a result.
+
+#### How it was done
+
+Five investigators worked in fresh contexts: Sonnet for A, B, D and E, Opus for C. D had two arms, both blind to B075. Then came cross-examination and an out-of-sample test on the mathematics B075 and B074 published. All Lean ran in a private copy of the pinned build. Nothing was written to the Lab, the repositories or any commission, and GitHub Actions was not used.
+
+#### What existing instruments already accomplish
+
+- **Named predicate, either direction.** `pattern` marks hits as conclusion, hypothesis or subterm. `Organizational ?A → _` returned 13 declarations in 2 ms.
+- **A shape you already have in mind.** `?r ≤ ?p → ?Q ?p → ?Q ?r` returned 20 antitone lemmas across developments.
+- **Duplicates and generalizations.** The sweep and `related` do this. `related` on `exists_org_agree` returns nothing, because it compares whole statements.
+
+What they do not do is take a theorem and list what it feeds or what supplies it. The sweep has no such kind, and it reports 0 `answers_question` leads over 61 open statements. In our trials `exact?` did not chain two corpus lemmas, and it cannot see through a definition such as `MinComplete`.
+
+#### What modest extensions would add
+
+B built the matcher: index conclusions, confirm by unification, type-check the composite, state the leftover premises.
+
+| Measure | Result |
+|---|---|
+| Composites, scoped to Inquiry, Organization and State | 178,192 in 363 s (whole run 1,072 s, 4.6 GB) |
+| Those that only fill a data argument | 84% of 179,458 records |
+| Recall on 565 existing cross-development feeds | Lean 36.5%, static 46.7%; in the top 20, 31.5% and 37.7% |
+| Proof-premise composites that existing proofs actually use | 0.24% |
+| Random cross-development pairs that compose anyway | 1.8% |
+| Iteration | 12–14 new composites per composite, with no saturation by round 3 |
+| Per-declaration query on a saved index | 0.08–0.19 s |
+
+Two corrections came out of cross-examination. The Mathlib bridge was broken in every earlier run; once fixed it composed 70 of 257 past misses, but retrieval still surfaced none of them. Looser pruning raised recall in the top 20 from 33% to 38%, on the 458 pairs that could be re-tested.
+
+**C's reading of the best 200:** 116 trivial, 68 modest, 12 vacuous or mis-stated, 4 possibly worth stating, 2 defended.
+
+#### Test against B075
+
+**Out of sample.** 11 of B075's 14 files and 2 of B074's 10 compiled locally, giving 138 new theorems.
+
+- 114 of the 138 statements use a newly introduced definition or structure.
+- Of 45 distinct lemma feeds, 4 join old results across developments. The frozen index had all four, at ranks 1, 12, 12 and 12. All four use one utility lemma, `Org.acyclic_of_wellFormed`.
+- Of 37 feeds involving a new result, the matcher found 18 once that result existed, 16 of them in the top five.
+
+So the matcher can help with *reuse* of a new theorem. It would not have proposed the theorem.
+
+**The proof compression is real.** B075's third investigator, working independently, wrote its own 619-line gluing construction (`VisitedRecords`). The realization theorem replaced it, and what remains is a 66-line corollary (`UnrecordedBearers`). That saving rests on 1,099 lines of shared theory (`Realization`, `Readings`), so it is reuse and not a net reduction from this one case. I did not test whether a tool could have noticed the overlap.
+
+**Ordinary investigation against the matcher.** Same task; 70-call budget each.
+
+| | Ordinary tools | With the matcher |
+|---|---|---|
+| Calls used | about 45 | 17 |
+| Strongest result | One test list settles the present state from every start iff each pair of starts can be settled | No single test run identifies a repair-and-install configuration, with the exact loss for a good mixed run |
+| Overlap with B075 | Independently proved B075's forgetting-word criterion, plus a version with readings | None found |
+| Matcher's part | n/a | None: "neither suggested nor confirmed any" |
+
+Both files re-elaborate cleanly with standard axioms only. This is one run per arm, and the ordinary arm also had five early Lab searches, so it does not measure relative speed. The second arm's explanation is the useful part: linking `Config` to the test `Model` "takes building a new structure, not matching a premise."
+
+#### Lean experiments
+
+**Succeeded**
+- **Rank 129.** If present readings determine the next readings, whatever an adaptive inquiry would settle at stage *n* is settled by reading everything now. The engine found the join and isolated the premise. C proved the premise cannot be dropped and supplied it for deterministic dynamics (`predict`). Novelty was not checked.
+- **Two arms' results**, above: 27 and 17 theorems.
+- **`Family` into `Withdrawal`:** `survives_iff (isUpperSet_blocker U) …` compiles, a one-line corollary.
+
+**Failed or misled**
+- **Rank 99** looked excellent: a one-step check giving equivalence for all futures. Lean shows its leftover premise holds only when there are no operations.
+- **Ranks 163, 168 and 200** have contradictory hypotheses, for example `Finite ℕ`.
+- **`C.two_readings`:** three natural hypotheses, each provably indispensable, and jointly contradictory.
+- **`A.viaBoth`:** a proof chaining two developments whose statement also has a direct proof that needs neither theorem.
+
+#### What the mechanisms establish
+
+| Output | Establishes | Only suggests |
+|---|---|---|
+| Type-checked composite | The conclusion follows from the leftover hypotheses | That it is new, non-vacuous or worth having |
+| Leftover premise | It suffices, given the rest | That it is missing mathematics. C's cases were a genuine gap, a known criterion, an impossibility, an obsolete assumption and bookkeeping |
+| Proof avoiding one side | That side is unnecessary | Nothing, if the attempt fails |
+| Countermodel | The hypothesis is needed | That the theorem is good |
+| Citation graph | What this proof uses | What the mathematics depends on |
+| No search hit | Nothing | Possible novelty |
+
+**Productive or trivial?** Four cheap tests together caught 15 of 108 trivial or vacuous composites. They flagged neither of the two promising ones they could test. The best single filter was "does Q hold without P?". Requiring that both sides be needed is a trap, because contradictory and padded composites pass it. Reading is still required.
+
+#### What would need new discovery machinery
+
+1. **Inventing the concept** under which a representation theorem holds.
+2. **Building the structure** that lets one development's theorems apply to another's objects.
+3. **Choosing the instantiation**, such as applying a gluing theorem at a hull rather than at the set.
+
+A matcher searches a fixed vocabulary, and these three change it. A fair benchmark would hide a proof's auxiliary definitions and ask for them back.
+
+#### The one lead worth trying: uncharacterised images
+
+For each map between corpus structures, ask whether any theorem says which targets it reaches. On the pre-B075 corpus:
+
+- 158 such maps, of which 62 are used in five or more statements and have no theorem of that form.
+- `Cascade.Org.atoms` is third by use, in 64 statements. Characterising its image is what B075's realization theorem did.
+- Ranked near it: `CellGen.Spec.org` (101), `Input.toA` (94), `Table.toInterp` (60), `Pres.top` (53).
+
+Cautions: this is one success, found in hindsight. My first criterion missed `Org.atoms` because of two incidental existentials, and I tightened it once. It covers 744 of about 2,290 research modules plus the foundation. Many of the 62 will be uninteresting.
+
+#### Integration and cost
+
+- **Matcher:** build nothing. If it is ever wanted, it belongs in `search_theorems(match="related")` as an on-request answer, not in the sweep or a new index. E estimates 60–100 lines. Usage argues against it: `related` has had 13 research calls since 9 December.
+- **Uncharacterised images:** if the trial succeeds, add one kind to `opening_leads`, computed from the corpus facts at each refresh. No new tool, store or authored record.
+- **Compute:** static matching over the full corpus is seconds (E's estimate). Lean confirmation is minutes. Image detection used about 45 CPU-seconds here.
+- **Model cost:** none inside either mechanism. The cost is attention spent reading leads. Each investigator here used roughly 150,000–370,000 tokens per assignment.
+
+E's rule was not to build the matcher if `pattern` would have found the good pairs anyway. In a 20-theorem trial, B judged about 8 of 121 rows worth keeping, and later proofs used 2. The rows were not individually recorded, so the `pattern` comparison was not run on them. I read the evidence as against building, not as a completed test.
+
+#### Smallest worthwhile pilot
+
+Give one investigator the top 12 maps, from the script already written, and ask of each: *which targets does this reach, and does knowing that shorten or enable anything?*
+
+- **Adopt the lead** if at least 2 of the 12 yield a characterisation that a second result uses.
+- **Drop it** otherwise. Nothing will have been added to the system.
+
+#### Limits
+
+- The corpus was partly compiled, so the matcher saw 18,383 declarations.
+- `LosingLinks`, `PresentQuestions` and `ForgettingWords` were compared by reading only.
+- Recall figures come from a heuristic proof-term walker.
+- Judgments of worth are one reader's.
+- The live index moved to a newer corpus at 22:32. The ordinary arm's Lab searches all came earlier.
+
+### The successive composition and question-record verdicts · L27167–27318
+
+### Discovering, establishing and composing bodies of mathematics
+
+Consolidated assessment, 25 December 2026. It continues the matcher investigation and replaces that report's broader recommendation. The matcher results stand; the conclusion I drew from them was too wide.
+
+**Revisions.** Corpus data: edition `f0d00339`, all 2,312 files and 34,808 declarations, nothing left out. Lean source: `cf2728b3`. ChatGPT's findings were made on `2867dcac`.
+
+#### The answer today
+
+**Can coherent bodies of mathematics be established and then composed again? Yes, demonstrated on two chains.** Fresh investigators took a finished development they had not built, saw only its statements, and proved new theorems with it. In one chain, 14 theorems rest on B075's realization theorems two developments back, and none of their statements mentions it.
+
+**Can the machinery help systematically? For testing and extending a composition, yes. For discovering one, not yet.** The machinery could say what a composite really uses, and which proofs fail when a law is weakened. It could not propose the concept each step needed, and no ranking we tested beat its control.
+
+**Composition is not determined by its parts.** Two investigators composed the same constituents for the same question and built different, complementary theories. Their versions "under stress" then disagreed about what breaking means. The arrows in your diagram stand for mathematical choices.
+
+#### The successive-composition experiment
+
+| Step | What the investigator had | What it produced |
+|---|---|---|
+| 1 | (published, B075) | `Supplier.Realization`, `Supplier.Readings`: inquiry about an undescribed organization |
+| 2, route S | Step 1 and State, with `Modes` and its dependents removed | `S/Dev.lean`, 1,354 lines |
+| 2, route K (control) | Same question, with step 1 removed as well | `K/Dev.lean`, 881 lines |
+| Stress | Built blind to organizations and inquiry | `Stress.lean`, 583 lines |
+| 3, route S | Statements of S and Stress | `T/Dev.lean`, 1,119 lines |
+| 3, route K | Statements of K and Stress | `U/Dev.lean`, 897 lines |
+
+**There was no Stress development to compose with.** The corpus has one sentence about it, in `Modes.lean`: "a definition and nothing more". One had to be built first.
+
+**Step 2, route S.** An organization in several states keeps some facts and may change others.
+- `accountable_iff_three`: if findings cannot come from one organization, three of them already show it.
+- `must_ask`: an open question can be settled only by asking it, or one identical to it.
+- `change_settled_iff`: you learn whether something changed only by learning both sides.
+
+**Step 2, route K.** Without step 1, the control took a different path. It treated a state as a placement of bearers, and the question became graph colouring (`organization_k_places_iff`, `no_bounded_refutation`). It proved substantial results, so the composite was not *necessary* for good mathematics. It determined *which* mathematics.
+
+**Step 3, route S.** Neither development could say "broken stays broken". Adding irreversible loss gave:
+- `five_suffice`, `five_needed`: refuting an account now takes up to five findings, and five are sometimes needed.
+- `decided_without_asking`: the step-2 law `must_ask` fails under loss.
+- `never_learned`: after a first demand not below *e*, no later finding can newly establish what *e* alone would break.
+
+**Step 3, route K.** What was missing was a definition of a part of an organization breaking. Adding it gave:
+- `lost_and_found_iff`: when one organization under rising demands explains all findings.
+- `history_tells`: single demands on intact specimens never reveal that load passes between parts; a history can.
+- `nested_beside_cut`: cutting reveals containment that ordinary readings cannot.
+
+##### What the critic did to these results
+
+- **Much of the stress layer barely needs organizations.** `stressAccountable_iff`, `survives_iff` and `never_learned` hold for any shrinking collection of facts with enough unread ones. `lost_and_found_iff` is equivalent to a statement about anonymous places.
+- **`five_suffice` does need organizations**, through the law that a bearer lies in at most two components. It uses no Stress theorem.
+- **Vocabulary and small laws carried over more than headline theorems.** In T, 9 of 68 theorems need both constituents in one statement or step. In U, 7 of 38 do.
+- **S and the published `Modes` are different.** They agree when everything is kept and states are unordered (`kept_iff_flat_modes`). Each allows something the other refuses. The natural common generalization is S's kept facts plus an order on states.
+- **State contributed little:** two of its theorems in S and two in K. No theorem in the corpus has native types of both State and Inquiry, or of both State and the `Organization` area.
+
+#### The question-record construction
+
+It works, and it is transfer. `IQ.eval_along` supplies the law that `jointCoh_image_iff` and `jointCoh_maximal_lift` need, and the family follows.
+
+- **Organization is not distinctive in the transport.** It contributes only which cases are possible. That matters: some records are coherent over arbitrary suppliers and over no organization (`coherence_differs`).
+- **`freeBeyond_iff_fibre` does not express the conditioned-answer distinction.** The joint image of organization and answer does (`conditioned_eq_iff_joint`, `freeOf_misses`).
+- **It is a reusable pattern.** Of four other laws of the same shape, two transferred everything and two transferred part.
+- **The ignored-Bool control satisfies every transported theorem.** Successful transfer is not evidence of productive composition.
+
+#### Periodicity
+
+A *return* is a declaration that depends on its own area through another area.
+
+| ChatGPT's finding | Result on the whole corpus |
+|---|---|
+| `exImg → update → profile_update` | Confirmed. `profile_update` needs no Inquiry or Organization vocabulary |
+| `Derives → … → reliance_after_revocation` | The path exists, but the theorem uses empty justifications and needs none of that mathematics |
+| Nine Inquiry–Histories–Inquiry paths, eight endpoints | Eight endpoints confirmed; 20 paths on statement and definition edges |
+| No sustained alternation | Not so on raw areas: two pairs alternate A→B→A→B. It vanishes when only an area's own types count |
+
+**Established.** Returns are cheap to find exhaustively, in a minute or two. There are 331 on statement and definition edges, in 75 families, and 15 families cover 220.
+
+**Not established.** The count means nothing by itself: rewiring the graph at random within the same area-to-area arrows gives 313. Do not use it as a coherence score.
+
+**Useful as a place to read.** Of 20 sampled returns, 7 were actionable, 7 were weak placement notes and 6 were artifacts. There was no control sample. Following the leads produced:
+- **Settling is a general reachability game** (`winnable_succ_iff`); 94 declarations rest on its one-step law.
+- **`Support.fam`, `Withdrawal.Warrants` and join dependency share one interface**, with new results transferred both ways (`essential_window_iff`, `local_warrants`).
+- **Presentations can be compared by what is certain or possible** (`certain_contained_iff`, `possible_contained_iff`), through Form's reading in Language.
+- **"Inquiry over Histories" is thin.** Real justifications gave small results, such as `delegated_reliance`.
+
+Uncharacterised constructions were *not* found to be where developments reach back into one another.
+
+#### Interfaces and characterisations
+
+**Proved correspondences with unused families.** The corpus has 286 theorems of the form "P of x iff Q of f(x)". Often Q's theorems have never been applied through f. Report sufficiency at every depth budget came from this work (`reportFamilies_eq_blocker`, `reports_card_le`).
+
+**Blind test.** An evaluator scored 16 leads from 0 to 3 without knowing their source.
+
+| Source | Leads | Mean worth | Scored 2 or more |
+|---|---|---|---|
+| Ranked by family size | 8 | 1.50 | 4 |
+| Random proved correspondences | 4 | 1.75 | 2 |
+| Popular types, no proved link | 4 | 1.00 | 0 |
+
+The ranking added nothing. Starting from a proved correspondence may help, but the difference in worth is not significant (P = 0.115).
+
+**Withheld bridges.** With 86 bridges hidden, no signal fixed in advance clearly beat a simple popularity count. On the genuinely new pairs, nothing did. The detectors would also have missed the question-record bridge.
+
+**Uncharacterised images.** The success rule, fixed beforehand, was 2 of 12. The result was three solid characterisations and one weak one:
+- `top_image`: exactly which completions are the top of a presentation.
+- `toSource_surjective`: every finite Harel higraph is presented.
+- `run_image`: which states a history can reach.
+
+This supports the lead, with limits. The investigator had seen the earlier pilot, proved the second uses itself, and had no control maps. The wider construction-by-question grid never beat the base rate when tested against history.
+
+#### The instrument that earned its place
+
+**Weaken and replay.** Take a finished development, weaken one law, recompile, and list the proofs that break. On S, making "kept" one-directional broke 7 of 55 theorems in about eight seconds. Two of them, `glue` and `Account.carried`, are exactly what the step-3 investigator had rebuilt by hand. A third, `twins`, underlies `must_ask`, which that investigator had shown fails under loss.
+
+This speaks directly to your question: *what must be reconsidered for the next composition?* I reproduced the run. The critic chose the weakening already knowing the outcome, so it still needs a prospective trial.
+
+**Its companion, a residual-law probe,** turns a constituent's constants into variables, rechecks the later proofs, and lists the laws each one still needs. The ignored-Bool control scored 0 of 5; T scored 9 of 68. The list is worth reading. The count can be fooled.
+
+#### Your proposed tools
+
+| Candidate | Verdict |
+|---|---|
+| Development dependency analysis | Existing data suffices. Use as a reading aid; abandon counts as a score |
+| Interface discovery | Modest extension: list proved correspondences with unused families, unranked |
+| Construction characterisation | Modest extension of the leads, after a trial with control maps |
+| Common abstraction discovery | Existing comparison tools help check; finding the concept stays human |
+| **Residual-law analysis** | **Worth building: the probe plus weaken and replay** |
+| Composition exploration | Abandon as enumeration. Use fresh-investigator trials |
+| Generalization and relocation | The same probe: an empty list means the result is more general than its home |
+| Comparing composition routes | No tool. Ask for one relating theorem or one separating example |
+
+**Also abandon:** premise matching as a primary instrument, ranking by family size, and the empty-cell grid.
+
+#### What might eventually change in the corpus
+
+None of this is urgent, and nothing was changed.
+- Settling's game mathematics and `Histories.JointReturns.sync` do not depend on where they live.
+- The `Input`, `InputA` and `Supplied` readers are one construction. 8 of 21 same-named theorems follow directly from the general version.
+- Developments compose better when they export step lemmas, named witnesses and laws with a direction between states. T and U both asked for this.
+
+#### Smallest worthwhile next experiments
+
+1. **Weaken and replay, prospectively.** Weaken each law of three finished developments. Give the breakage lists to half of a set of fresh investigators asked to extend them. *Drop it if the lists do not reduce rebuilding.*
+2. **Repair, then recompose.** Build the common generalization of S and `Modes`, then have a fresh investigator repeat step 3 from it. *This tests whether improving a constituent makes the next composition easier.*
+3. **A State that matters.** Ask for one theorem whose statement needs both State and Inquiry about organizations, or an explanation of why none is natural. *State is the weakest link in the diagram as the corpus stands.*
+
+#### Limits
+
+- Two chains, one investigator per step. All were Claude models: Sonnet, with Opus for the critic.
+- No arm attempted step 3 without a step-2 composite, so I cannot say how much work the composite saved.
+- Blinding was imperfect. A setup script in the workspaces named the withheld files, and a header in `Readings` mentions one withheld theorem. The step-2 investigator reported both and did not open the files. The step-3 investigators had to copy the Stress source, so its proofs were visible to them.
+- Novelty means "not found in the corpus". Several results are classical, and the investigators say which.
+- Judgments of worth are single readings.
+
+I re-elaborated the main Lean files behind these results. There is no `sorry`. For S, K, T, U and Stress I checked every theorem: only the three standard axioms appear.
+
+### Correction to the scope of the State claim · L27324–27330
+
+~~~~~~~~text
+# [2026-12-25 10:35 UTC] Correct a sentence and package the evidence
+cd /home/claude/deliver2; python3 - <<'E'
+p='Mathematical_Composition_Assessment.md'; s=open(p).read()
+a="- **State contributed little:** two of its theorems in S and two in K. No theorem in the corpus has native types of both State and Inquiry, or of both State and the `Organization` area."
+assert a in s
+s=s.replace(a,"- **State contributed little.** Two theorems in S and two in K rest on any State theorem. In the published corpus, no theorem's statement rests on native types of both State and Inquiry, or of both State and the `Organization` area. State does use both through definitions, so this is a sign of thin contact, not proof of none.")
+open(p,'w').write(s)
+~~~~~~~~
+
+### What counts as an independently reconstructed mathematical result · L28401–28948
+
+~~~~~~~~text
+## LRL12 · Will’s commission of 25 December, 04:23, in full
+
+It carries ChatGPT’s findings, and Will’s distinctions between kinds of replication and levels of reuse. Headings are nested.
+
+While the investigation into mechanical discovery of mathematical composition is underway, I want to undertake a fresh, complementary investigation.
+
+ChatGPT has conducted three additional independent investigations of our actual corpus, including cross-examination of their findings. They have identified several instances of already-established mathematics being independently reconstructed inside other mathematical developments, as well as examples of mathematical compositions whose significance our current structural machinery does not fully expose.
+
+No implementation yet. I want to understand the mathematics, the opportunities, and the instruments we might develop before deciding how to proceed.
+
+1. Logical replication elimination as an independent objective
+
+I want to establish an important distinction.
+
+Our efforts at mathematical consolidation have understandably concentrated on eliminating equivalent declarations, redundant constructions, and independently developed versions of the same mathematics.
+
+But eliminating redundant declarations is only one way of improving mathematical coherence.
+
+Smaller cards that expose their mathematical dependencies are just as valuable as fewer cards.
+
+If a proof independently establishes a proposition that is already available elsewhere in our mathematics, then we have an opportunity to eliminate logical replication even if the statement of the theorem, its mathematical home, and its existence as an independent declaration remain unchanged.
+
+I want us to distinguish:
+
+* Replication of mathematical statements.
+* Replication of definitions and constructions.
+* Replication of mathematical reasoning within proofs.
+* Replication of mathematical interpretations and representations.
+* Replication of entire subsidiary mathematical developments.
+
+Our objective should not be the minimum number of cards, the minimum number of declarations, or even the minimum number of lines of Lean.
+
+It should be mathematics that is established coherently, whose established substance is available for subsequent development, and whose mathematical dependencies are exposed rather than silently reconstructed.
+
+This is central to my ambition for Cascade to progress in something like the sense in which mathematics progresses through the books of Euclid.
+
+A corpus with more meaningful named mathematical results, but less independently replicated mathematical reasoning, may be a considerable improvement.
+
+2. Connection to our overarching compositional ambition
+
+The governing ambition remains:
+
+```mermaid
+flowchart TD
+    I[Inquiry] --> IO[Inquiry over Organization]
+    O[Organization] --> IO
+    IO --> IOS[Inquiry over Organizational States]
+    S[State] --> IOS
+    IOS --> IOSS[Inquiry over Organizational States under Stress]
+    T[Stress] --> IOSS
+    IOSS --> D[Further mathematical developments]
+```
+
+Each node is a coherent mathematical development available for further composition.
+
+I now see two complementary directions of investigation.
+
+Forward composition: Take existing mathematical developments and discover constructions through which they produce further mathematics.
+
+Backward discovery of composition: Examine existing mathematics, discover where it reconstructs mathematics already established elsewhere, and determine whether it can instead be understood as a composition, interpretation, specialization, or application of those existing developments.
+
+These may turn out to be different directions of investigation of the same underlying mathematical architecture.
+
+I do not want the present investigation reduced to proof golfing, searching for shorter tactic scripts, or conventional code deduplication.
+
+A shorter proof is particularly valuable when its shortening reveals something about the mathematical structure of Cascade.
+
+3. Concrete findings from ChatGPT’s investigations
+
+The following were obtained through targeted, read-only investigations of the compiled corpus at f0d00339fa7219d8f8ae553db6344398977e2030.
+
+This edition covered 2,312 compiled corpus files, with 42,356 population records. Loogle covered 2,595 modules, including the additional indexed material.
+
+These are targeted findings, not an exhaustive corpus census. The investigators did not modify the repository or re-elaborate their proposed replacement proofs.
+
+Please independently reproduce, challenge, and extend these findings.
+
+A. General reconstruction and Assembly
+
+In:
+
+CascadeMemory/Agreement/Rejoining/Reconstruction.lean
+
+we have an abstract extraction and reconstruction development, including:
+
+* gc
+* recon_eq_iff
+* realize_iff
+
+The file also develops an interpretation of this mathematics for Assembly through the carrier of interface-matched pairs, dependent side projections, and the two side sets.
+
+In:
+
+CascadeMemory/Assembly/FieldLocality/CutImage.lean
+
+we have the named theorem:
+
+Cascade.Assembly.CutImage.image_eq_join_iff
+
+The named theorem establishes its result using four specialized helpers:
+
+* amalg_of_image_eq_join
+* ins_image_of_image_eq_join
+* out_image_of_image_eq_join
+* image_eq_join_of
+
+However, an anonymous example at the end of Reconstruction.lean already establishes exactly the same quantified proposition using the general reconstruction theorem in four proof commands.
+
+The four specialized helper proofs collectively represent approximately 60–70 lines of mathematics. The named theorem itself already has a small proof, so this is not literally a reduction of the individual theorem from 70 lines to four.
+
+The investigators also verified that the helpers have differing independent uses. Some cannot simply be removed. Their own proofs may instead become consequences of the general reconstruction mathematics.
+
+There is a further related candidate:
+
+Observation.PointDetermination.Correspondences.amalg_iff_image_eq_join
+
+appears to establish the same mathematical assertion as:
+
+Assembly.Reconstruction.amalg_iff_closed
+
+after rewriting with the relevant extraction and reconstruction characterizations.
+
+Please investigate whether there is a common mathematical development here that has not been fully expressed in our existing dependency structure.
+
+Most remarkably, the compiled facts report zero written consumers of recon_eq_iff, despite the existing anonymous example demonstrating its applicability.
+
+This exposes a limitation of our mathematical accounting: we have established and compiled a mathematical relationship that is absent from the named-declaration dependency graph.
+
+B. Literal replication within a proof
+
+In:
+
+CascadeMemory/Language/Identifications/NetworkGauges.lean
+
+the proof of:
+
+Network.exists_pattern_labelling
+
+locally establishes the proposition:
+
+∀ {i j} (w : Walk src tgt i j) (x : X i),
+  p j (w.transport σ x) = p i x
+
+It does this by induction on the walk.
+
+However, the file already imports:
+
+CascadeMemory/Language/Identifications/PatternPreservingChoices.lean
+
+which contains:
+
+Walk.transport_pattern
+
+This theorem establishes exactly the same proposition, under the same hypotheses, with essentially the identical induction. The investigators independently compared the two proofs.
+
+The local proposition is used once and appears replaceable by the established theorem. A prospective proof is:
+
+⟨fun i => (hc i).some.transport σ,
+ fun i => ((hc i).some).transport_pattern hσ⟩
+
+This replacement has not yet been re-elaborated.
+
+Furthermore, Network.exists_ident_iff_coboundary, located shortly afterwards in the same file, already employs Walk.transport_pattern directly.
+
+This is an especially valuable positive control for a proof-internal reuse instrument.
+
+There is no need to invent a definition, discover a representation theorem, reorganize the corpus, or create a new mathematical abstraction. The relevant mathematics is already available at the point of use.
+
+We simply need to discover that an existing proof is unnecessarily reconstructing it.
+
+C. Sufficiency and Observation
+
+Consider:
+
+Sufficiency.PointDetermination.ext_descent_iff
+
+in AdditiveOperations.lean, and:
+
+Observation.PointDetermination.Hitting.iSup_descent_iff
+
+in Hitting.lean.
+
+The former concerns unions of set-valued contributions. The latter establishes the corresponding mathematics for complete lattices.
+
+Again, an existing compiled anonymous example derives the former result from the latter using Correspondences.ext_eq_biUnion.
+
+A similar relationship appears between:
+
+* Sufficiency.PointDetermination.ext_eq_iff_points
+* Observation.PointDetermination.Hitting.iSup_eq_iff_points
+
+But there is an additional structural issue.
+
+Hitting.lean imports Correspondences.lean, which imports AdditiveOperations.lean.
+
+A straightforward replacement of the specialized proof with an application of the general theorem in its present home would therefore introduce an import cycle.
+
+This is directly relevant to our investigation of developmental periodicity.
+
+Perhaps the mathematics of complete-lattice-valued operations should be established independently and subsequently employed by both developments. Perhaps there is a shared mathematical foundation that our present organization does not adequately expose.
+
+Do not undertake that reorganization yet. Investigate it.
+
+I am particularly interested in whether the discovery of proof-internal reuse opportunities can itself reveal mathematical organizational problems, missing abstractions, and composite developments.
+
+D. Correspondence readability as Observation factorization
+
+Another candidate is:
+
+Correspondence.Transfer.FamilyTransfer.readable_iff_cofiber_constant
+
+The existing proof establishes the existence of a readable counterpart by direct classical choice reasoning.
+
+Our adopted mathematics already contains:
+
+Cascade.Observation.resolves_iff_factor
+
+The investigators identified an interpretation using:
+
+* The admitted relation span FamilyTransfer.span Rel Γ Δ.
+* The second projection as the observation.
+* The original question composed with the first projection as the payload.
+
+The readability condition then corresponds to factorization through the observation, and constancy on cofibres corresponds to Observation.Resolves.
+
+The underlying hypotheses are compatible, although some conversion between the respective formulations is necessary.
+
+This is a prospective replacement, not a compiled result.
+
+It is a useful contrast with the literal induction replication above, because discovery here requires recognizing a mathematical interpretation, not merely matching a local proposition verbatim.
+
+4. Other existing composite developments
+
+The investigators also found relationships that appear to go beyond isolated proof simplification.
+
+Assembly over Inspection
+
+An actual sequence of named mathematical dependencies runs through:
+
+* Assembly.eqRep_iff_difunctional
+* Assembly.Surgery.DifunctionalComponents.exists_amalg_iff_difunctional
+* Inspection.HiddenConditions.RouteCriterion.exists_exterior_iff
+* some_exterior_interface_iff
+* outside_interface_iff_empty_route
+
+This makes the mathematics of amalgamating interfaces available to Inspection and subsequently to particular configurations involving seals, valves, and routes.
+
+The qualification is that the route-list representation here is not the native mathematics of Org. Thus it supports an Assembly–Inspection composition, not necessarily the Organization composition we originally sought.
+
+Form, Agreement, and Language
+
+In Agreement.Rejoining.Factorization, the results:
+
+* exists_realized_iff_canon
+* field_subset_iff_subset_canon
+
+directly employ the general extraction and reconstruction mathematics.
+
+The subsequent mathematics establishes relationships among gluing, join dependencies, local hulls, and free realization. Further developments establish realization criteria and subsequently engage the mathematics of Language and coherent identification along networks of bijections.
+
+In particular:
+
+Agreement.Rejoining.CyclicWindows.exactlyRealized_iff_holonomy
+
+uses the existing mathematics of walks and transport, but does not directly employ the more substantial Language results:
+
+* Network.exists_ident_iff_holonomy
+* Network.exists_gauge_of_isIdent
+
+There may be an opportunity to express its proof through the already-established mathematics of coherent identification and gauges, rather than independently reconstructing path-independence reasoning.
+
+This is a prospective bridge. It has not been demonstrated that the replacement would be shorter or mathematically preferable.
+
+Assembly over Correspondence
+
+Correspondence.Transfer.PresentationTransport.beckChevalley_iff
+
+uses:
+
+Assembly.Compatibility.BeckChevalley.bc_iff_weakPullback
+
+to characterize relations between admitted cases in terms of agreement of answers.
+
+The general Beck–Chevalley theorem also has consumers in other mathematical developments.
+
+Investigate whether these consumers reveal a shared interface, a branching family of applications, or a more substantial composite development.
+
+I want these examples investigated alongside genuinely new examples found independently across the corpus.
+
+Do not limit the study to Inquiry, Organization, State, or Stress. The purpose is to discover the architecture of our actual mathematics wherever it occurs.
+
+5. What our existing tools can and cannot see
+
+ChatGPT ran a small live comparison.
+
+Querying:
+
+search_theorems(match="related", query="Cascade.Sufficiency.PointDetermination.ext_descent_iff")
+
+returned zero generalizations, despite the existing anonymous example demonstrating the generalization.
+
+But querying Loogle with:
+
+Cascade.Observation.Resolves, iSup
+
+returned precisely iSup_descent_iff.
+
+Similarly, querying Loogle for:
+
+Cascade.Language.Identifications.CoherentAssignment.Walk.transport
+
+returned Walk.transport_pattern among thirteen results.
+
+A cheaper structural pattern query also returned the desired theorem.
+
+This is important.
+
+Loogle is capable of finding the relevant mathematics once the appropriate mathematical proposition or abstraction has been identified.
+
+What we are missing is a systematic way to identify those propositions and abstractions within our own proofs and present them to the instruments.
+
+The investigators also examined our existing sweep and structural facts.
+
+Their observations include:
+
+* shared_proof groups proofs with exactly identical sets of written proof references, subject to its thresholds.
+* repeated_construction examines certain definitions with common sets of body references.
+* generalization matches whole statements structurally.
+* Our compiled facts include statement and proof sizes, references, and construction roles.
+* Loogle searches indexed statements, not the mathematical propositions silently established inside their proofs.
+* Anonymous examples are not represented as named mathematical consumers in the existing dependency graph.
+
+These mechanisms are useful. But they do not systematically investigate whether an intermediate mathematical proposition established inside a proof is already available elsewhere.
+
+Please verify the precise current behavior rather than relying exclusively on this description.
+
+6. Investigate proof-internal reuse machinery
+
+I want us to investigate the following possible mechanism.
+
+1. Identify mathematically substantial portions of existing proofs.
+2. Recover the actual elaborated propositions established by those portions.
+3. Preserve the surrounding local context, assumptions, dependent types, and relevant instances.
+4. Search the corpus and Mathlib for mathematics that already establishes those propositions.
+5. Where appropriate, investigate generalizations, unfolding, equivalences, and typed interpretations.
+6. Verify whether the existing proof can employ the discovered mathematics instead.
+7. Examine the resulting mathematical dependencies.
+8. Determine whether the opportunity reveals a wider family of replicated reasoning or an unrecognized mathematical composition.
+
+Investigate possible sources of evidence:
+
+* Explicit local have and suffices propositions.
+* Local auxiliary definitions and constructions.
+* Induction invariants.
+* Intermediate conclusions in calculational arguments.
+* Tactic proof states.
+* Elaborated proof-term subexpressions and their types.
+* Repeated existence and uniqueness constructions.
+* Recurring uses of classical choice, gluing, quotienting, reconstruction, and transport.
+
+I do not want to generate and search every subexpression or every tactic goal indiscriminately.
+
+Investigate principled ways to identify the mathematically informative portions of proofs.
+
+For example, does the size of a subproof, the novelty of its local proposition, its repeated occurrence across developments, or its relationship to known constructions provide a useful signal?
+
+Can we prioritize regions of a proof that establish a coherent intermediate mathematical result, rather than small incidental obligations?
+
+Can we use inexpensive structural matching first, followed by Loogle or Lean-based confirmation where justified?
+
+Can our existing Lean Beam machinery, proof-state inspection, compiled structural facts, and consolidation instruments already supply substantial portions of this mechanism?
+
+Investigate the need for additional instrumentation, but do not assume we need a new search engine.
+
+7. Investigate several levels of discovery
+
+Please distinguish at least the following kinds of opportunity.
+
+Level	Description
+Direct reuse	An existing theorem exactly establishes a local proposition.
+Definitional reuse	A local proposition becomes an existing result through unfolding or ordinary rewriting.
+Generalized reuse	An independently established general theorem subsumes the local mathematics.
+Interpretive reuse	A typed interpretation makes an existing mathematical development applicable.
+Shared abstraction	Several proof constructions reveal the need for a common mathematical construction or theorem.
+Developmental composition	Recognizing and establishing these relationships makes a substantial body of mathematics available for further composition.
+
+The first level may be inexpensive and straightforward. The latter levels may require substantial mathematical investigation.
+
+Do not evaluate the prospects of the entire enterprise solely by the success rate at one level.
+
+In particular, I do not want an unsuccessful syntactic matcher to become evidence against interpretive reuse or the discovery of mathematical composition.
+
+8. Anonymous examples and unrecorded mathematical relationships
+
+We now possess instances in which a relationship has been established in a compiling Lean file but is absent from the named dependency structure.
+
+Can our machinery identify anonymous examples that:
+
+* Demonstrate an existing theorem as a consequence of another development.
+* Establish an equivalence or generalization not otherwise reflected in the named declarations.
+* Demonstrate a common construction underlying individually developed results.
+* Reveal opportunities for logical replication elimination.
+
+Investigate whether these examples constitute a valuable source of existing mathematical evidence for consolidation and compositional discovery.
+
+I do not want to introduce a registry of these relationships or require investigators to author additional prose or metadata.
+
+If these relationships can be mechanically derived from Lean, we should investigate deriving them.
+
+Also distinguish examples that genuinely establish reusable general relationships from examples whose purpose is merely to provide a concrete witness, counterexample, or regression test.
+
+9. Link this investigation to developmental periodicity
+
+I am increasingly interested in whether logical replication, latent composition, and periodicity are manifestations of the same structural problem.
+
+When a new proof reuse opportunity would introduce an import cycle, investigate why.
+
+Possibilities include:
+
+* General mathematics has been developed inside a specialized subject.
+* A result belongs to a composite development rather than one of its constituents.
+* Two apparently different developments share an unrecognized foundation.
+* We have expressed a mathematical relationship through unnecessarily entangled definitions.
+* The apparent problem is simply a consequence of present file granularity.
+
+Can repeated proof-internal reuse opportunities reveal the coherent underlying mathematical developments more effectively than area-level dependency analysis alone?
+
+Conversely, can the periodicity machinery identify regions of the corpus that are especially promising places to investigate logical replication?
+
+Investigate the two approaches together.
+
+Do not presume that every apparent cycle must be eliminated or that every declaration must be moved into the earliest possible file.
+
+The objective is mathematical coherence, not an aesthetically pleasing graph.
+
+10. How we should evaluate success
+
+Please develop an assessment that does not rely exclusively on:
+
+* Number of cards removed.
+* Number of declarations removed.
+* Lines of source removed.
+* Number of theorem matches.
+* Number of new dependency edges.
+
+Those measures may be informative, but none adequately captures the objective.
+
+Consider separately:
+
+1. Mathematical reasoning no longer independently reconstructed.
+2. Established theorems and developments made explicitly available at their points of use.
+3. Families of related proofs simplified through a common result.
+4. Independent reuse of new shared mathematical constructions.
+5. Newly exposed relationships between developments.
+6. Improved ability to extend the mathematics without reconstructing its foundations.
+7. Preservation of the original mathematical substance.
+
+A proof shortened through an opaque general-purpose tactic is not necessarily an improvement in this sense.
+
+Neither is extracting a hundred lines into a private helper and replacing the original proof with a one-line call, if we have merely relocated the same reasoning.
+
+Conversely, establishing a 100-line general construction that allows several independently developed mathematical arguments to become short corollaries may be extremely valuable even before we obtain a net reduction in source size.
+
+Recall B075’s independently written VisitedRecords construction of 619 lines, subsequently replaced by a 66-line corollary of the shared realization mathematics.
+
+That is a central example of what we should be seeking, not merely an incidental consequence of the investigation.
+
+11. Independent investigations and experiments
+
+Please dispatch several independent investigators, with complementary and overlapping remits.
+
+A. Corpus discovery
+
+Find additional concrete examples of logical replication and latent mathematical composition across the actual corpus. Include both replicated local reasoning and larger independently reconstructed mathematical developments.
+
+B. Proof-internal structural analysis
+
+Investigate how to identify mathematically substantial intermediate propositions and constructions using our existing machinery. Determine which parts can be accomplished with existing capabilities and which require additional instrumentation.
+
+C. Search and reuse
+
+Test combinations of structural matching, Loogle, unfolded comparison, equivalence consolidation, theorem search, and existing Lean instruments against known and prospective reuse opportunities.
+
+D. Mathematical architecture
+
+Investigate whether the discovered opportunities reveal shared foundations, important missing abstractions, unrecognized composite developments, or problematic alternating dependencies between developments.
+
+E. Critical assessment
+
+Investigate false positives, incidental proof compression, redundant abstraction, shifted complexity, inappropriate generalization, dependency cycles, computational costs, and misleading measures of success.
+
+Have them challenge one another’s findings.
+
+Use the lowest responsible model, bounded investigative scopes, and reasonable experimental budgets.
+
+The known examples from ChatGPT’s investigations should provide positive controls, but also use blind and prospective investigations. Do not design a mechanism exclusively to recover the examples we already know.
+
+For a blind experiment, give the investigator the existing proof without identifying the earlier theorem or development that might subsume it. Determine whether the available machinery can help recover that relationship.
+
+For a prospective experiment, investigate previously unexamined parts of the corpus selected by mechanically derived structural signals.
+
+Where appropriate, check alternative proofs in disposable Lean experiments and compare their actual mathematical dependencies.
+
+12. Constraints and deliverables
+
+This is investigation only.
+
+* No implementation of new tools.
+* No production changes.
+* No systematic proof replacements or corpus reorganization.
+* No new authored metadata, mathematical registers, or parallel stores.
+* No interference with existing commissions.
+* No GitHub Actions.
+
+Disposable mathematical experiments are appropriate. Preserve their evidence and distinguish newly verified results from source-based reasoning and prospective suggestions.
+
+Return a consolidated assessment containing:
+
+* Confirmed instances of logical replication.
+* Prospective instances and outstanding mathematical obligations.
+* A classification of the kinds of reuse discovered.
+* Existing mathematical compositions newly exposed by the investigation.
+* Findings relevant to developmental periodicity and mathematical organization.
+* The effectiveness and limitations of our current tools.
+* Proposed new combinations of existing tools.
+* Any genuinely necessary additional mathematical instrumentation.
+* Concrete results of the blinded and prospective experiments.
+* A proposed means of evaluating logical replication elimination as an independent objective of Cascade.
+* Recommendations for the smallest worthwhile subsequent experiments.
+
+I want this investigation coordinated intellectually with our ongoing investigation of composition discovery, but I do not want it swallowed by that investigation or reduced to finding bridges between pairs of theorems.
+
+13. The ultimate objective
+
+I want Cascade’s mathematical developments to become increasingly available to one another.
+
+When we establish mathematics in one place, we should be able to employ that mathematics elsewhere, recognize where it has already been independently reconstructed, and discover the larger mathematical developments formed by their relationships.
+
+We should be able to establish a general result once and subsequently develop entire bodies of mathematics that avail themselves of it.
+
+We should be able to discover that we have already developed portions of the mathematics depicted in my original diagram without realizing that we had done so.
+
+And we should increasingly have instruments that expose these opportunities mechanically.
+
+The elimination of logical replication is not merely housekeeping. It may be one of our most important instruments for discovering the compositional architecture of Cascade itself.
+
+Please undertake the investigation with that ambition intact.
+~~~~~~~~
+
+### `w/D1/Check.lean` · L19495–20262
+
+*Verbatim; superseded, partial or generated.* SHA-256 `a92220b4fafd55162aa3daf56a7fefa2f75d1b5b736f5c2ad670bb5d844203dd`.
+
+~~~~~~~~lean
+import CascadeMemory.Inquiry.DisturbingTests.AdaptivePlans
+import CascadeMemory.Sufficiency.PointDetermination.AdditiveOperations
+import Cascade.Assembly
+import Cascade.Observation
+import Mathlib.Tactic
+section
+
+/-!
+# Operations on state descriptions
+
+Three operations on families of local states of one assembly:
+
+* **formation**: `Assembly.join Γ₁ Γ₂ K`, the compatible pairs at one occasion;
+* **qualification**: restriction by the outcome of an observation;
+* **succession**: the image `PointDetermination.ext step Γ` of a family under a transition relation `step : X → Set X`.
+
+How they interact:
+
+1. Qualification by a product of local observations commutes with formation (`qualify_join_local`).  Qualification by an
+   observation of the whole is formation under an added compatibility (`qualify_is_join`); the fibre of the count of
+   active channels is not rectangular (`oneActive_not_rect`).
+2. Succession commutes with formation for product transitions and free joins (`post_prod`).  A compatibility
+   need not survive independent local transitions (`compatibility_not_preserved`).
+3. Restricting to a set `L` as a *law* (at every occasion) and as *evidence* (at one occasion) give the same family at
+   that occasion.  They give the same family at the next occasion for every starting family exactly when `L` is
+   invariant under the transitions (`readings_agree_iff`); for mirroring under independent transitions they differ
+   (`law_vs_evidence`).  The law reading is succession under the transitions restricted to `L`
+   (`law_is_evidence_under_restricted_step`).
+4. `Cascade.Assembly.order_exact_iff` gives the family-level condition for summarizing the parts before forming the
+   whole.  It holds when compatibility factors through the summaries (`order_exact_of_factor`).  When C mirrors A it
+   holds for the count of A and B (`mirror_family_order_exact`), though compatibility does not factor through the count
+   (`mirror_case_not_factor`).
+-/
+
+namespace Cascade.State.Operations
+
+open Cascade.Assembly Cascade.Sufficiency
+
+/-! ## 1. Qualification and formation -/
+
+variable {X Y : Type}
+
+theorem qualify_join_local (Γ₁ : Set X) (Γ₂ : Set Y) (K : X → Y → Prop) (U : Set X) (V : Set Y) :
+    {p | p ∈ join Γ₁ Γ₂ K ∧ p.1 ∈ U ∧ p.2 ∈ V} = join (Γ₁ ∩ U) (Γ₂ ∩ V) K := by
+  ext ⟨x, y⟩
+  simp only [join, Set.mem_ofPred_eq, Set.mem_inter_iff]
+  tauto
+
+theorem qualify_is_join {O : Type} (Γ₁ : Set X) (Γ₂ : Set Y) (K : X → Y → Prop)
+    (h : X → Y → O) (v : O) :
+    {p | p ∈ join Γ₁ Γ₂ K ∧ h p.1 p.2 = v} = join Γ₁ Γ₂ (fun x y => K x y ∧ h x y = v) := by
+  ext ⟨x, y⟩
+  simp only [join, Set.mem_ofPred_eq]
+  tauto
+
+/-- The number of active channels among two. -/
+def countOn (a b : Bool) : Nat := a.toNat + b.toNat
+
+/-- Exactly one channel is active. -/
+def oneActive : Set (Bool × Bool) := {p | countOn p.1 p.2 = 1}
+
+theorem oneActive_not_rect : ¬ Rect oneActive := by
+  intro h
+  have := h (true, false) (by simp [oneActive, countOn]) (false, true) (by simp [oneActive, countOn])
+  exact absurd this (by simp [oneActive, countOn])
+
+/-! ## 2. Succession -/
+
+/-- Product transitions. -/
+def prodStep (s₁ : X → Set X) (s₂ : Y → Set Y) (p : X × Y) : Set (X × Y) := s₁ p.1 ×ˢ s₂ p.2
+
+theorem post_prod (s₁ : X → Set X) (s₂ : Y → Set Y) (Γ₁ : Set X) (Γ₂ : Set Y) :
+    PointDetermination.ext (prodStep s₁ s₂) (Γ₁ ×ˢ Γ₂) =
+      PointDetermination.ext s₁ Γ₁ ×ˢ PointDetermination.ext s₂ Γ₂ := by
+  ext ⟨x, y⟩
+  simp only [PointDetermination.ext, prodStep, Set.mem_ofPred_eq, Set.mem_prod, Prod.exists]
+  constructor
+  · rintro ⟨a, b, ⟨ha, hb⟩, hx, hy⟩; exact ⟨⟨a, ha, hx⟩, ⟨b, hb, hy⟩⟩
+  · rintro ⟨⟨a, ha, hx⟩, ⟨b, hb, hy⟩⟩; exact ⟨a, b, ⟨ha, hb⟩, hx, hy⟩
+
+/-- Each channel may stay or switch. -/
+def free (_ : Bool) : Set Bool := Set.univ
+
+theorem compatibility_not_preserved :
+    (true, true) ∈ PointDetermination.ext (prodStep free free) oneActive ∧ (true, true) ∉ oneActive :=
+  ⟨⟨(true, false), by simp [oneActive, countOn], trivial, trivial⟩, by simp [oneActive, countOn]⟩
+
+/-! ## 3. Laws and evidence -/
+
+/-- The next family when `L` is a law: it restricts every occasion. -/
+def lawNext (step : X → Set X) (L Γ : Set X) : Set X := PointDetermination.ext step Γ ∩ L
+
+/-- The next family when `L` is evidence at the present occasion: it does not restrict the next one. -/
+def evidenceNext (step : X → Set X) (_L Γ : Set X) : Set X := PointDetermination.ext step Γ
+
+theorem readings_agree_iff (step : X → Set X) (L : Set X) :
+    (∀ Γ, lawNext step L (Γ ∩ L) = evidenceNext step L (Γ ∩ L)) ↔ ∀ x ∈ L, step x ⊆ L := by
+  constructor
+  · intro h x hx y hy
+    have := h {x}
+    have hy' : y ∈ evidenceNext step L ({x} ∩ L) := ⟨x, ⟨rfl, hx⟩, hy⟩
+    rw [← this] at hy'
+    exact hy'.2
+  · intro inv Γ
+    ext y
+    constructor
+    · exact fun h => h.1
+    · rintro ⟨x, ⟨_, hx⟩, hy⟩
+      exact ⟨⟨x, ⟨‹_›, hx⟩, hy⟩, inv x hx hy⟩
+
+/-- The pairs of a channel A and a channel C that mirrors it. -/
+def mirrors : Set (Bool × Bool) := {p | p.2 = p.1}
+
+theorem mirror_not_invariant : ¬ ∀ x ∈ mirrors, prodStep free free x ⊆ mirrors := by
+  intro h
+  have := h (true, true) rfl (show (true, false) ∈ prodStep free free (true, true) from ⟨trivial, trivial⟩)
+  exact absurd this (by simp [mirrors])
+
+theorem law_vs_evidence :
+    (∀ p ∈ lawNext (prodStep free free) mirrors (Set.univ ∩ mirrors), p.2 = p.1) ∧
+    (true, true) ∈ evidenceNext (prodStep free free) mirrors (Set.univ ∩ mirrors) ∧
+    (true, false) ∈ evidenceNext (prodStep free free) mirrors (Set.univ ∩ mirrors) := by
+  refine ⟨fun p hp => hp.2, ?_, ?_⟩
+  · exact ⟨(true, true), ⟨trivial, rfl⟩, trivial, trivial⟩
+  · exact ⟨(true, true), ⟨trivial, rfl⟩, trivial, trivial⟩
+
+theorem law_is_evidence_under_restricted_step (step : X → Set X) (L Γ : Set X) :
+    lawNext step L Γ = PointDetermination.ext (fun x => step x ∩ L) Γ := by
+  ext y
+  constructor
+  · rintro ⟨⟨x, hx, hy⟩, hL⟩; exact ⟨x, hx, hy, hL⟩
+  · rintro ⟨x, hx, hy, hL⟩; exact ⟨⟨x, hx, hy⟩, hL⟩
+
+/-! ## 4. Summarizing the parts before forming the whole -/
+
+/-- The parts are the pair (A, B) and C, and C mirrors A. -/
+def mirrorK (x : Bool × Bool) (c : Bool) : Prop := c = x.1
+
+def pairCount (x : Bool × Bool) : Nat := countOn x.1 x.2
+
+/-- Coarse compatibility: the image of the fine one. -/
+def coarseK (n : Nat) (c : Bool) : Prop := ∃ x : Bool × Bool, ∃ c₀, pairCount x = n ∧ c₀ = c ∧ mirrorK x c₀
+
+theorem mirror_family_order_exact :
+    thenAssemble pairCount id Set.univ Set.univ coarseK ⊆
+      assembleThen pairCount id Set.univ Set.univ mirrorK := by
+  rw [order_exact_iff]
+  rintro x - c - ⟨x₀, c₀, hn, rfl, hk⟩
+  exact ⟨x₀, trivial, c₀, trivial, hn, rfl, hk⟩
+
+theorem mirror_case_not_factor :
+    ¬ ∃ k : Nat → Bool → Prop, ∀ x c, mirrorK x c ↔ k (pairCount x) c := by
+  rintro ⟨k, hk⟩
+  have h1 : k 1 true := (hk (true, false) true).1 rfl
+  have h2 := (hk (false, true) true).2 (by simpa [pairCount, countOn] using h1)
+  exact absurd h2 (by simp [mirrorK])
+
+theorem order_exact_of_factor {X' Y' : Type} {f : X → X'} {g : Y → Y'} {Γ₁ : Set X} {Γ₂ : Set Y}
+    {K : X → Y → Prop} {k : X' → Y' → Prop} (hk : ∀ x y, K x y ↔ k (f x) (g y)) :
+    thenAssemble f g Γ₁ Γ₂ k ⊆ assembleThen f g Γ₁ Γ₂ K := by
+  rw [order_exact_iff]
+  intro x hx y hy h
+  exact ⟨x, hx, y, hy, rfl, rfl, (hk x y).2 h⟩
+
+end Cascade.State.Operations
+
+end
+section
+
+/-!
+# A law and its evidence reading, compared through an observation
+
+`readings_agree_iff` compares the next families themselves.  Through an observation `h` the two readings of `L` agree at
+the next occasion, for every starting family inside `L`, exactly when each step from a state of `L` can be matched by a
+step of the same state that stays in `L` and has the same reading (`observed_readings_agree_iff`); with `h = id` this is
+invariance of `L`.  Readings that agree after one step can differ after two (`observed_agreement_not_two_steps`).
+-/
+
+set_option autoImplicit false
+
+namespace Cascade.State.Operations
+
+theorem observed_readings_agree_iff {X O : Type} (step : X → Set X) (L : Set X) (h : X → O) :
+    (∀ Γ ⊆ L, h '' lawNext step L Γ = h '' evidenceNext step L Γ) ↔
+      ∀ x ∈ L, ∀ y ∈ step x, ∃ z ∈ step x ∩ L, h z = h y := by
+  constructor
+  · intro H x hx y hy
+    obtain ⟨z, ⟨⟨_, rfl, hz⟩, hL⟩, e⟩ :=
+      (H {x} (Set.singleton_subset_iff.2 hx)).superset ⟨y, ⟨x, rfl, hy⟩, rfl⟩
+    exact ⟨z, ⟨hz, hL⟩, e⟩
+  · refine fun H Γ hΓ => (Set.image_mono Set.inter_subset_left).antisymm ?_
+    rintro _ ⟨y, ⟨x, hx, hy⟩, rfl⟩
+    obtain ⟨z, ⟨hz, hL⟩, e⟩ := H x (hΓ hx) y hy
+    exact ⟨z, ⟨⟨x, hx, hz⟩, hL⟩, e⟩
+
+theorem observed_agreement_not_two_steps : ∃ (step : Fin 3 → Set (Fin 3)) (L : Set (Fin 3)) (h : Fin 3 → Bool),
+    (∀ Γ ⊆ L, h '' lawNext step L Γ = h '' evidenceNext step L Γ) ∧
+      true ∈ h '' evidenceNext step L (evidenceNext step L L) ∧ ∀ Γ ⊆ L, lawNext step L Γ ⊆ L ∧
+        true ∉ h '' lawNext step L (lawNext step L Γ) := by
+  -- The steps are `0 → 0`, `0 → 1` and `1 → 2`, the law is `{0}`, and only `2` is read as true.
+  refine ⟨fun x => {y | x = 0 ∧ y = 0 ∨ x = 0 ∧ y = 1 ∨ x = 1 ∧ y = 2}, {0}, (· == 2),
+    (observed_readings_agree_iff _ _ _).2 ?_, ⟨2, ⟨1, ⟨0, rfl, by simp⟩, by simp⟩, rfl⟩,
+    fun Γ _ => ⟨fun _ h => h.2, ?_⟩⟩
+  · rintro _ rfl y hy
+    exact ⟨0, by simp, by rcases hy with h | h | h <;> simp_all⟩
+  · rintro ⟨_, ⟨_, rfl⟩, h⟩
+    simp at h
+
+end Cascade.State.Operations
+
+end
+
+set_option autoImplicit false
+
+namespace D1
+
+open Cascade.Inquiry.DisturbingTests AdaptivePlans
+open Cascade.Assembly Cascade.Sufficiency Cascade.State.Operations
+
+/-! ## A. Two tools -/
+
+/-- Goals that survive extension, each attainable after every beginning, are attainable together. -/
+theorem all_goals {ι E : Type*} (G : ι → List E → Prop) (mono : ∀ i w v, G i w → G i (w ++ v))
+    (s : Set ι) (hs : s.Finite) (h : ∀ i ∈ s, ∀ p, ∃ w, G i (p ++ w)) (p : List E) :
+    ∃ w, ∀ i ∈ s, G i (p ++ w) := by
+  induction s, hs using Set.Finite.induction_on generalizing p with
+  | empty => exact ⟨[], by simp⟩
+  | @insert a s _ _ ih =>
+    obtain ⟨w, hw⟩ := ih (fun i hi => h i (Set.mem_insert_of_mem _ hi)) p
+    obtain ⟨w', hw'⟩ := h a (Set.mem_insert _ _) (p ++ w)
+    refine ⟨w ++ w', fun i hi => ?_⟩
+    rw [← List.append_assoc]
+    rcases hi with rfl | hi
+    · exact hw'
+    · exact mono _ _ _ (hw i hi)
+
+/-- In a finite deterministic system a reachable condition is reached in fewer steps than there are states. -/
+theorem short_word {Q E : Type*} [Fintype Q] (δ : Q → E → Q) (good : Q → Prop) (q : Q)
+    (h : ∃ w : List E, good (w.foldl δ q)) :
+    ∃ w : List E, w.length < Fintype.card Q ∧ good (w.foldl δ q) := by
+  classical
+  have hex : ∃ n, ∃ w : List E, w.length = n ∧ good (w.foldl δ q) := by
+    obtain ⟨w, hw⟩ := h; exact ⟨_, w, rfl, hw⟩
+  obtain ⟨w, hlen, hw⟩ := Nat.find_spec hex
+  refine ⟨w, ?_, hw⟩
+  by_contra hc
+  obtain ⟨a, b, hab, he⟩ := Fintype.exists_ne_map_eq_of_card_lt
+    (fun i : Fin (w.length + 1) => (w.take i).foldl δ q) (by simp; omega)
+  have key : ∀ i j : ℕ, i < j → j ≤ w.length → (w.take i).foldl δ q = (w.take j).foldl δ q → False := by
+    intro i j hij hj e
+    have hg : good ((w.take i ++ w.drop j).foldl δ q) := by
+      rw [List.foldl_append, e, ← List.foldl_append, List.take_append_drop]; exact hw
+    refine Nat.find_min hex (m := (w.take i ++ w.drop j).length) ?_ ⟨_, rfl, hg⟩
+    rw [← hlen]; simp; omega
+  rcases lt_or_gt_of_ne (Fin.val_ne_of_ne hab) with hlt | hlt
+  · exact key a b hlt (by omega) he
+  · exact key b a hlt (by omega) he.symm
+
+/-! ## B. The present state can always be settled if every pair can -/
+
+variable {X E Y : Type*} (M : Model X E Y)
+
+theorem run_app (w w' : List E) (x : X) :
+    M.run (preset (w ++ w')) x = M.run (preset w) x ++ M.run (preset w') (M.final w x) := by
+  induction w generalizing x with
+  | nil => rfl
+  | cons e w ih => simp only [List.cons_append, preset, Model.run, Model.final_cons, ih]
+
+theorem len_run (w : List E) (x : X) : (M.run (preset w) x).length = w.length := by
+  induction w generalizing x with
+  | nil => rfl
+  | cons e w ih => simp only [preset, Model.run, List.length_cons, ih]
+
+/-- After the list `w`, equal readings from `x` and `x'` leave them in one state. -/
+def Settled (w : List E) (x x' : X) : Prop :=
+  M.run (preset w) x = M.run (preset w) x' → M.final w x = M.final w x'
+
+theorem settled_append (w v : List E) (x x' : X) (h : Settled M w x x') : Settled M (w ++ v) x x' := by
+  intro he
+  rw [run_app M, run_app M] at he
+  obtain ⟨h1, _⟩ := List.append_inj he (by simp only [len_run])
+  rw [M.final_append, M.final_append, h h1]
+
+theorem settled_after (p w : List E) (x x' : X) (h : Settled M w (M.final p x) (M.final p x')) :
+    Settled M (p ++ w) x x' := by
+  intro he
+  rw [run_app M, run_app M] at he
+  obtain ⟨_, h2⟩ := List.append_inj he (by simp only [len_run])
+  rw [M.final_append, M.final_append, h h2]
+
+/-- **Homing.**  One list settles the present state from every beginning iff each pair of beginnings has such a list. -/
+theorem homing_iff [Finite X] :
+    (∃ w, ∀ x x', Settled M w x x') ↔ ∀ x x', ∃ w, Settled M w x x' := by
+  refine ⟨fun ⟨w, hw⟩ x x' => ⟨w, hw x x'⟩, fun h => ?_⟩
+  obtain ⟨w, hw⟩ := all_goals (fun q : X × X => fun w => Settled M w q.1 q.2)
+    (fun _ w v => settled_append M w v _ _) Set.univ Set.finite_univ
+    (fun q _ p => (h (M.final p q.1) (M.final p q.2)).imp fun w => settled_after M p w _ _) []
+  exact ⟨w, fun x x' => hw (x, x') trivial⟩
+
+/-- The pair of states while no reading has differed. -/
+noncomputable def pairStep (q : Option (X × X)) (e : E) : Option (X × X) :=
+  open Classical in q.bind fun r =>
+    if M.read e r.1 = M.read e r.2 then some (M.effect e r.1, M.effect e r.2) else none
+
+theorem foldl_pairStep_none (w : List E) : w.foldl (pairStep M) none = none := by
+  induction w with
+  | nil => rfl
+  | cons e w ih => simpa [pairStep] using ih
+
+theorem settled_iff_pair (w : List E) (x x' : X) :
+    Settled M w x x' ↔ ∀ r ∈ w.foldl (pairStep M) (some (x, x')), r.1 = r.2 := by
+  induction w generalizing x x' with
+  | nil => simp [Settled, preset, Model.run, Model.final]
+  | cons e w ih =>
+    by_cases hr : M.read e x = M.read e x'
+    · have : Settled M (e :: w) x x' ↔ Settled M w (M.effect e x) (M.effect e x') := by
+        simp only [Settled, preset, Model.run, Model.final_cons, hr, List.cons.injEq, true_and]
+      rw [this, ih]
+      simp [pairStep, hr]
+    · have : Settled M (e :: w) x x' := by
+        intro he
+        simp only [preset, Model.run, List.cons.injEq] at he
+        exact absurd he.1 hr
+      simp [this, pairStep, hr, foldl_pairStep_none]
+
+theorem short_settling [Fintype X] (x x' : X) (h : ∃ w, Settled M w x x') :
+    ∃ w, w.length ≤ Fintype.card X * Fintype.card X ∧ Settled M w x x' := by
+  simp only [settled_iff_pair] at h ⊢
+  obtain ⟨w, hl, hw⟩ := short_word (pairStep M) (fun o => ∀ r ∈ o, r.1 = r.2) (some (x, x')) h
+  simp only [Fintype.card_option, Fintype.card_prod] at hl
+  exact ⟨w, by omega, hw⟩
+
+/-- **Homing with a length bound.** -/
+theorem homing_short [Fintype X] (h : ∀ x x', ∃ w, Settled M w x x') :
+    ∃ w : List E, w.length ≤ (Fintype.card X - 1) * (Fintype.card X * Fintype.card X) ∧
+      ∀ x x', Settled M w x x' := by
+  classical
+  set n := Fintype.card X with hn
+  let S (w : List E) := Finset.univ.image fun x => (M.run (preset w) x, M.final w x)
+  let T (w : List E) := Finset.univ.image fun x => M.run (preset w) x
+  have hTS : ∀ w, T w = (S w).image Prod.fst := fun w => by
+    simp only [T, S, Finset.image_image]; rfl
+  have done : ∀ w, (S w).card ≤ (T w).card → ∀ x x', Settled M w x x' := by
+    intro w hc x x' he
+    have hinj : Set.InjOn Prod.fst (S w : Set (List Y × X)) := by
+      rw [← Finset.card_image_iff, ← hTS]
+      exact le_antisymm (hTS w ▸ Finset.card_image_le) hc
+    have m : ∀ z, (M.run (preset w) z, M.final w z) ∈ (S w : Set (List Y × X)) := fun z =>
+      Finset.mem_coe.2 (Finset.mem_image_of_mem _ (Finset.mem_univ z))
+    exact congrArg Prod.snd (hinj (m x) (m x') he)
+  have key : ∀ k, ∃ w : List E, w.length ≤ k * (n * n) ∧
+      ((∀ x x', Settled M w x x') ∨ (S w).card + (T []).card + k ≤ (T w).card + (S []).card) := by
+    intro k
+    induction k with
+    | zero => exact ⟨[], by simp, Or.inr (by omega)⟩
+    | succ k ih =>
+      obtain ⟨w, hl, hw⟩ := ih
+      rcases hw with hw | hw
+      · exact ⟨w, hl.trans (Nat.mul_le_mul_right _ k.le_succ), Or.inl hw⟩
+      by_cases hall : ∀ x x', Settled M w x x'
+      · exact ⟨w, hl.trans (Nat.mul_le_mul_right _ k.le_succ), Or.inl hall⟩
+      push Not at hall
+      obtain ⟨x, x', hu⟩ := hall
+      obtain ⟨v, hv, hs⟩ := short_settling M (M.final w x) (M.final w x') (h _ _)
+      rw [← hn] at hv
+      refine ⟨w ++ v, by rw [List.length_append, Nat.succ_mul]; exact add_le_add hl hv, Or.inr ?_⟩
+      have hsettled := settled_after M w v x x' hs
+      let f : List Y × X → List Y × X := fun r => (r.1 ++ M.run (preset v) r.2, M.final v r.2)
+      have hS : S (w ++ v) = (S w).image f := by
+        simp only [S, Finset.image_image]
+        refine Finset.image_congr fun z _ => ?_
+        simp [f, run_app M, M.final_append]
+      have hT : T w = (T (w ++ v)).image (List.take w.length) := by
+        simp only [T, Finset.image_image]
+        refine Finset.image_congr fun z _ => ?_
+        simp [run_app M, len_run]
+      have h1 : (S (w ++ v)).card ≤ (S w).card := hS ▸ Finset.card_image_le
+      have h2 : (T w).card ≤ (T (w ++ v)).card := hT ▸ Finset.card_image_le
+      have h3 : (S (w ++ v)).card < (S w).card ∨ (T w).card < (T (w ++ v)).card := by
+        by_contra hc
+        push Not at hc
+        have i1 : Set.InjOn f (S w : Set (List Y × X)) := by
+          rw [← Finset.card_image_iff, ← hS]; omega
+        have i2 : Set.InjOn (List.take w.length) (T (w ++ v) : Set (List Y)) := by
+          rw [← Finset.card_image_iff, ← hT]; omega
+        have hrun : M.run (preset w) x = M.run (preset w) x' := by
+          by_contra hne
+          exact hu fun he => absurd he hne
+        have hfin : M.final w x ≠ M.final w x' := fun e => hu fun _ => e
+        by_cases hr : M.run (preset (w ++ v)) x = M.run (preset (w ++ v)) x'
+        · have hf := hsettled hr
+          have m : ∀ z, (M.run (preset w) z, M.final w z) ∈ (S w : Set (List Y × X)) := fun z =>
+            Finset.mem_coe.2 (Finset.mem_image_of_mem _ (Finset.mem_univ z))
+          have e : f (M.run (preset w) x, M.final w x) = f (M.run (preset w) x', M.final w x') := by
+            simp only [f, ← M.final_append, ← run_app M, hr, hf]
+          exact hfin (congrArg Prod.snd (i1 (m x) (m x') e))
+        · have m : ∀ z, M.run (preset (w ++ v)) z ∈ (T (w ++ v) : Set (List Y)) := fun z =>
+            Finset.mem_coe.2 (Finset.mem_image_of_mem _ (Finset.mem_univ z))
+          refine hr (i2 (m x) (m x') ?_)
+          simp [run_app M, len_run, hrun]
+      omega
+  obtain ⟨w, hl, hw⟩ := key (n - 1)
+  refine ⟨w, hl, ?_⟩
+  rcases hw with hw | hw
+  · exact hw
+  intro x x'
+  have hT0 : (T []).card = 1 := by
+    have : T [] = {[]} := by
+      ext t
+      simp only [T, preset, Model.run, Finset.mem_image, Finset.mem_univ, true_and,
+        Finset.mem_singleton]
+      exact ⟨fun ⟨_, h⟩ => h.symm, fun h => ⟨x, h.symm⟩⟩
+    simp [this]
+  have hS0 : (S []).card = n := by
+    refine Finset.card_image_of_injective _ fun a b e => ?_
+    exact congrArg Prod.snd e
+  have hpos : 0 < n := Fintype.card_pos_iff.2 ⟨x⟩
+  exact done w (by omega) x x'
+
+/-- If every two states can be told apart by some list, one list makes the readings determine the present state. -/
+theorem homing_of_reduced [Finite X] (h : ∀ x x', x ≠ x' → ∃ w, M.run (preset w) x ≠ M.run (preset w) x') :
+    ∃ w, ∀ x x', M.run (preset w) x = M.run (preset w) x' → M.final w x = M.final w x' := by
+  refine (homing_iff M).2 fun x x' => ?_
+  by_cases hx : x = x'
+  · exact ⟨[], fun _ => by rw [hx]⟩
+  · exact (h x x' hx).imp fun w hw he => absurd he hw
+
+/-- **Synchronization**: the case of no readings. -/
+theorem synchronizing_iff {S A : Type*} [Finite S] (eff : A → S → S) :
+    (∃ w : List A, ∀ s t, after eff w s = after eff w t) ↔
+      ∀ s t, ∃ w : List A, after eff w s = after eff w t := by
+  have key : ∀ w s t, Settled (⟨fun _ _ => (), eff⟩ : Model S A Unit) w s t ↔
+      after eff w s = after eff w t := by
+    intro w s t
+    have hr : ∀ w : List A, ∀ s t : S, (⟨fun _ _ => (), eff⟩ : Model S A Unit).run (preset w) s =
+        (⟨fun _ _ => (), eff⟩ : Model S A Unit).run (preset w) t := by
+      intro w
+      induction w with
+      | nil => intros; rfl
+      | cons a w ih => intro s t; simp only [preset, Model.run]; rw [ih]
+    exact ⟨fun h => h (hr w s t), fun h _ => h⟩
+  have := homing_iff (⟨fun _ _ => (), eff⟩ : Model S A Unit)
+  simpa only [key] using this
+
+/-! ## C. A corpus lemma from tool A -/
+
+theorem forall_exists_separates_append_iff' {D : Pairs X} (hD : {q : X × X | D q.1 q.2}.Finite) :
+    (∀ p : List E, ∃ w, separates D (M.run (preset (p ++ w)))) ↔
+      ∀ (p : List E) x x', D x x' → ∃ w, M.run (preset (p ++ w)) x ≠ M.run (preset (p ++ w)) x' := by
+  refine ⟨fun h p x x' hd => (h p).imp fun w hw => hw x x' hd, fun h p => ?_⟩
+  refine (all_goals (fun q : X × X => fun w => M.run (preset w) q.1 ≠ M.run (preset w) q.2)
+    (fun q w v hw he => hw ?_) _ hD (fun q hq p => h p q.1 q.2 hq) p).imp
+    fun w hw x x' hd => hw (x, x') hd
+  rw [run_app M, run_app M] at he
+  exact (List.append_inj he (by simp only [len_run])).1
+
+/-! ## D. A law and its evidence reading at every horizon -/
+
+section Horizon
+variable {X O : Type} (step : X → Set X) (L : Set X) (h : X → O)
+
+/-- Agreement below the number of pairs of families is agreement for ever. -/
+theorem horizon_bound [Fintype X] (Γ : Set X)
+    (H : ∀ n < 2 ^ Fintype.card X * 2 ^ Fintype.card X,
+      h '' (lawNext step L)^[n] Γ = h '' (evidenceNext step L)^[n] Γ) (n : ℕ) :
+    h '' (lawNext step L)^[n] Γ = h '' (evidenceNext step L)^[n] Γ := by
+  classical
+  let δ : Set X × Set X → Unit → Set X × Set X := fun q _ => (lawNext step L q.1, evidenceNext step L q.2)
+  have iter : ∀ w : List Unit, w.foldl δ (Γ, Γ) =
+      ((lawNext step L)^[w.length] Γ, (evidenceNext step L)^[w.length] Γ) := by
+    intro w
+    induction w using List.reverseRecOn with
+    | nil => rfl
+    | append_singleton w a ih =>
+      simp only [List.foldl_append, ih, List.foldl_cons, List.foldl_nil, List.length_append,
+        List.length_singleton, Function.iterate_succ_apply', δ]
+  by_contra hne
+  obtain ⟨w, hl, hw⟩ := short_word δ (fun q => h '' q.1 ≠ h '' q.2) (Γ, Γ)
+    ⟨List.replicate n (), by rw [iter]; simpa using hne⟩
+  rw [iter] at hw
+  exact hw (H _ (by simpa [Fintype.card_prod, Fintype.card_set] using hl))
+
+/-- A sufficient condition for all horizons: every step is matched, for ever after, by a lawful one. -/
+theorem all_horizons_of_simulation (S : X → X → Prop) (hrefl : ∀ x ∈ L, S x x)
+    (hread : ∀ x z, S x z → h x = h z)
+    (hstep : ∀ x z, S x z → ∀ y ∈ step x, ∃ y' ∈ step z ∩ L, S y y')
+    (Γ : Set X) (hΓ : Γ ⊆ L) (n : ℕ) :
+    h '' (lawNext step L)^[n] Γ = h '' (evidenceNext step L)^[n] Γ := by
+  have sub : ∀ n, (lawNext step L)^[n] Γ ⊆ (evidenceNext step L)^[n] Γ := by
+    intro n
+    induction n with
+    | zero => exact subset_rfl
+    | succ n ih =>
+      rw [Function.iterate_succ_apply', Function.iterate_succ_apply']
+      rintro y ⟨⟨x, hx, hy⟩, _⟩
+      exact ⟨x, ih hx, hy⟩
+  have sim : ∀ n, ∀ y ∈ (evidenceNext step L)^[n] Γ, ∃ y' ∈ (lawNext step L)^[n] Γ, S y y' := by
+    intro n
+    induction n with
+    | zero => exact fun y hy => ⟨y, hy, hrefl y (hΓ hy)⟩
+    | succ n ih =>
+      rw [Function.iterate_succ_apply', Function.iterate_succ_apply']
+      rintro y ⟨x, hx, hy⟩
+      obtain ⟨z, hz, hS⟩ := ih x hx
+      obtain ⟨y', ⟨hy', hL⟩, hS'⟩ := hstep x z hS y hy
+      exact ⟨y', ⟨⟨z, hz, hy'⟩, hL⟩, hS'⟩
+  refine (Set.image_mono (sub n)).antisymm ?_
+  rintro _ ⟨y, hy, rfl⟩
+  obtain ⟨y', hy', hS⟩ := sim n y hy
+  exact ⟨y', hy', (hread _ _ hS).symm⟩
+
+/-- Under an injective observation one step of agreement is agreement for ever. -/
+theorem all_horizons_of_injective (inj : Function.Injective h)
+    (one : ∀ Γ ⊆ L, h '' lawNext step L Γ = h '' evidenceNext step L Γ)
+    (Γ : Set X) (hΓ : Γ ⊆ L) (n : ℕ) :
+    h '' (lawNext step L)^[n] Γ = h '' (evidenceNext step L)^[n] Γ := by
+  have H := (observed_readings_agree_iff step L h).1 one
+  refine all_horizons_of_simulation step L h (fun x z => x = z ∧ x ∈ L) (fun x hx => ⟨rfl, hx⟩)
+    (fun _ _ e => by rw [e.1]) ?_ Γ hΓ n
+  rintro x _ ⟨rfl, hx⟩ y hy
+  obtain ⟨z, ⟨hz, hL⟩, e⟩ := H x hx y hy
+  obtain rfl := inj e
+  exact ⟨z, ⟨hz, hL⟩, rfl, hL⟩
+
+end Horizon
+
+/-! ### No horizon short of the periods suffices -/
+
+namespace Periods
+variable {k : ℕ} (p : Fin k → ℕ) [∀ i, NeZero (p i)]
+
+abbrev St := Fin 3 ⊕ (Σ i : Fin k, Fin (p i))
+
+def next : St p → Set (St p) := fun x => match x with
+  | .inl a => if a = 0 then {y | y = .inl 1 ∨ y = .inl 2 ∨ ∃ i, y = .inr ⟨i, 0⟩} else {.inl a}
+  | .inr ⟨i, j⟩ => {.inr ⟨i, j + 1⟩}
+
+def law : Set (St p) := {x | x ≠ .inl 2}
+
+def read : St p → Bool := fun x => match x with
+  | .inl a => decide (a = 2)
+  | .inr ⟨i, j⟩ => decide ((j : ℕ) + 1 < p i)
+
+def cyc (n : ℕ) : Set (St p) := {y | ∃ i, y = .inr ⟨i, Fin.ofNat (p i) n⟩}
+
+theorem law_iter (n : ℕ) :
+    (lawNext (next p) (law p))^[n + 1] {.inl 0} = insert (.inl 1) (cyc p n) := by
+  induction n with
+  | zero =>
+    ext y
+    simp only [zero_add, Function.iterate_one, lawNext, PointDetermination.ext, Set.mem_singleton_iff,
+      exists_eq_left, next, if_true, Set.mem_inter_iff, Set.mem_ofPred_eq, law, cyc, Set.mem_insert_iff,
+      Fin.ofNat_zero]
+    constructor
+    · rintro ⟨h | h | h, hy⟩
+      exacts [Or.inl h, absurd h hy, Or.inr h]
+    · rintro (rfl | ⟨i, rfl⟩)
+      · exact ⟨Or.inl rfl, by simp⟩
+      · exact ⟨Or.inr (Or.inr ⟨i, rfl⟩), by simp⟩
+  | succ n ih =>
+    rw [Function.iterate_succ_apply', ih]
+    have hs : ∀ i, (Fin.ofNat (p i) n) + 1 = Fin.ofNat (p i) (n + 1) := fun i => by
+      apply Fin.ext; simp [Fin.val_add, Fin.val_ofNat, Nat.add_mod]
+    ext y
+    constructor
+    · rintro ⟨⟨x, rfl | ⟨i, rfl⟩, hy⟩, _⟩
+      · simp [next] at hy; exact Or.inl hy
+      · simp only [next, Set.mem_singleton_iff, hs] at hy; exact Or.inr ⟨i, hy⟩
+    · rintro (rfl | ⟨i, rfl⟩)
+      · exact ⟨⟨.inl 1, Or.inl rfl, by simp [next]⟩, by simp [law]⟩
+      · exact ⟨⟨_, Or.inr ⟨i, rfl⟩, by simp only [next, Set.mem_singleton_iff, hs]⟩, by simp [law]⟩
+
+theorem evidence_iter (n : ℕ) :
+    (evidenceNext (next p) (law p))^[n + 1] {.inl 0} = insert (.inl 2) (insert (.inl 1) (cyc p n)) := by
+  induction n with
+  | zero =>
+    ext y
+    simp [evidenceNext, PointDetermination.ext, next, cyc]
+    tauto
+  | succ n ih =>
+    rw [Function.iterate_succ_apply', ih]
+    have hs : ∀ i, (Fin.ofNat (p i) n) + 1 = Fin.ofNat (p i) (n + 1) := fun i => by
+      apply Fin.ext; simp [Fin.val_add, Fin.val_ofNat, Nat.add_mod]
+    ext y
+    constructor
+    · rintro ⟨x, rfl | rfl | ⟨i, rfl⟩, hy⟩
+      · simp [next] at hy; exact Or.inl hy
+      · simp [next] at hy; exact Or.inr (Or.inl hy)
+      · simp only [next, Set.mem_singleton_iff, hs] at hy; exact Or.inr (Or.inr ⟨i, hy⟩)
+    · rintro (rfl | rfl | ⟨i, rfl⟩)
+      · exact ⟨.inl 2, Or.inl rfl, by simp [next]⟩
+      · exact ⟨.inl 1, Or.inr (Or.inl rfl), by simp [next]⟩
+      · exact ⟨_, Or.inr (Or.inr ⟨i, rfl⟩), by simp only [next, Set.mem_singleton_iff, hs]⟩
+
+/-- The two readings differ exactly at the positive common multiples of the periods. -/
+theorem agree_iff (n : ℕ) :
+    read p '' (lawNext (next p) (law p))^[n] {.inl 0} =
+        read p '' (evidenceNext (next p) (law p))^[n] {.inl 0} ↔ n = 0 ∨ ∃ i, ¬ p i ∣ n := by
+  cases n with
+  | zero => simp
+  | succ n =>
+    have key : ∀ i, read p (.inr ⟨i, Fin.ofNat (p i) n⟩) = true ↔ ¬ p i ∣ n + 1 := by
+      intro i
+      have hp : 0 < p i := Nat.pos_of_ne_zero (NeZero.ne _)
+      have hm := Nat.mod_lt n hp
+      have : p i ∣ n + 1 ↔ n % p i + 1 = p i := by
+        rw [Nat.dvd_iff_mod_eq_zero, Nat.add_mod]
+        rcases Nat.lt_or_ge (p i) 2 with h2 | h2
+        · have : p i = 1 := by omega
+          simp [this, Nat.mod_one]
+        · rw [Nat.mod_eq_of_lt (show 1 < p i by omega)]
+          rcases Nat.lt_or_ge (n % p i + 1) (p i) with h | h
+          · rw [Nat.mod_eq_of_lt h]; omega
+          · rw [show n % p i + 1 = p i by omega, Nat.mod_self]; simp
+      simp only [read, Fin.val_ofNat, decide_eq_true_eq, this]
+      omega
+    rw [law_iter, evidence_iter]
+    simp only [Nat.succ_ne_zero, false_or]
+    constructor
+    · intro H
+      have : true ∈ read p '' insert (.inl 1) (cyc p n) := by
+        rw [H]; exact ⟨.inl 2, Set.mem_insert _ _, by simp [read]⟩
+      obtain ⟨y, rfl | ⟨i, rfl⟩, hy⟩ := this
+      · simp [read] at hy
+      · exact ⟨i, (key i).1 hy⟩
+    · rintro ⟨i, hi⟩
+      rw [Set.image_insert_eq (a := Sum.inl 2)]
+      refine (Set.insert_eq_of_mem ?_).symm
+      exact ⟨_, Or.inr ⟨i, rfl⟩, by rw [(key i).2 hi]; simp [read]⟩
+
+theorem card_states : Fintype.card (St p) = 3 + ∑ i, p i := by
+  simp [St]
+
+end Periods
+
+/-- For every `N` there is a system on `N + 3` states whose readings agree before `N` and differ at `N`. -/
+theorem no_uniform_horizon (N : ℕ) (hN : 0 < N) :
+    ∃ (X : Type) (_ : Fintype X) (step : X → Set X) (L : Set X) (h : X → Bool) (x : X),
+      Fintype.card X = N + 3 ∧ x ∈ L ∧
+      (∀ n < N, h '' (lawNext step L)^[n] {x} = h '' (evidenceNext step L)^[n] {x}) ∧
+      h '' (lawNext step L)^[N] {x} ≠ h '' (evidenceNext step L)^[N] {x} := by
+  obtain ⟨p, hp⟩ : ∃ p : Fin 1 → ℕ, p = fun _ => N := ⟨_, rfl⟩
+  have : ∀ i, NeZero (p i) := fun i => ⟨by rw [hp]; exact hN.ne'⟩
+  refine ⟨Periods.St p, inferInstance, Periods.next p, Periods.law p, Periods.read p, .inl 0,
+    ?_, by simp [Periods.law], fun n hn => (Periods.agree_iff p n).2 ?_, fun H => ?_⟩
+  · rw [Periods.card_states]; simp [hp, add_comm]
+  · rcases Nat.eq_zero_or_pos n with h | h
+    · exact Or.inl h
+    · exact Or.inr ⟨0, fun hd => absurd (Nat.le_of_dvd h (by simpa [hp] using hd)) (not_le.2 hn)⟩
+  · rcases (Periods.agree_iff p N).1 H with h | ⟨_, h⟩
+    · omega
+    · exact h (by simp [hp])
+
+/-- The first horizon at which the readings differ is the least common multiple of the periods. -/
+theorem first_difference_at_lcm {k : ℕ} (p : Fin k → ℕ) [∀ i, NeZero (p i)] :
+    (∀ n < Finset.univ.lcm p, Periods.read p '' (lawNext (Periods.next p) (Periods.law p))^[n] {.inl 0} =
+        Periods.read p '' (evidenceNext (Periods.next p) (Periods.law p))^[n] {.inl 0}) ∧
+      Periods.read p '' (lawNext (Periods.next p) (Periods.law p))^[Finset.univ.lcm p] {.inl 0} ≠
+        Periods.read p '' (evidenceNext (Periods.next p) (Periods.law p))^[Finset.univ.lcm p] {.inl 0} := by
+  have pos : Finset.univ.lcm p ≠ 0 := by
+    rw [Ne, Finset.lcm_eq_zero_iff]; rintro ⟨i, _, hi⟩; exact NeZero.ne (p i) hi
+  refine ⟨fun n hn => (Periods.agree_iff p n).2 ?_, fun H => ?_⟩
+  · by_contra hc
+    push Not at hc
+    have : Finset.univ.lcm p ∣ n := Finset.lcm_dvd fun i _ => hc.2 i
+    exact absurd (Nat.le_of_dvd (Nat.pos_of_ne_zero hc.1) this) (not_le.2 hn)
+  · rcases (Periods.agree_iff p _).1 H with h | ⟨i, h⟩
+    · exact pos h
+    · exact h (Finset.dvd_lcm (Finset.mem_univ i))
+
+/-! ## E. When succession commutes with formation -/
+
+section Formation
+variable {X Y : Type} (s₁ : X → Set X) (s₂ : Y → Set Y)
+
+theorem formation_succession_iff (K K' : X → Y → Prop) :
+    (∀ Γ₁ Γ₂, PointDetermination.ext (prodStep s₁ s₂) (join Γ₁ Γ₂ K) =
+        join (PointDetermination.ext s₁ Γ₁) (PointDetermination.ext s₂ Γ₂) K') ↔
+      ∀ x y, ∀ x' ∈ s₁ x, ∀ y' ∈ s₂ y, (K x y ↔ K' x' y') := by
+  constructor
+  · intro H x y x' hx y' hy
+    have e := Set.ext_iff.1 (H {x} {y}) (x', y')
+    constructor
+    · intro hK
+      exact (e.1 ⟨(x, y), ⟨rfl, rfl, hK⟩, hx, hy⟩).2.2
+    · intro hK
+      obtain ⟨⟨a, b⟩, ⟨rfl, rfl, hk⟩, _⟩ := e.2 ⟨⟨x, rfl, hx⟩, ⟨y, rfl, hy⟩, hK⟩
+      exact hk
+  · intro H Γ₁ Γ₂
+    ext ⟨x', y'⟩
+    constructor
+    · rintro ⟨⟨x, y⟩, ⟨h1, h2, hK⟩, hx, hy⟩
+      exact ⟨⟨x, h1, hx⟩, ⟨y, h2, hy⟩, (H x y x' hx y' hy).1 hK⟩
+    · rintro ⟨⟨x, h1, hx⟩, ⟨y, h2, hy⟩, hK⟩
+      exact ⟨(x, y), ⟨h1, h2, (H x y x' hx y' hy).2 hK⟩, hx, hy⟩
+
+/-- With one compatibility throughout: it must be constant on the classes of joint succession. -/
+theorem formation_succession_iff_classes (K : X → Y → Prop) :
+    (∀ Γ₁ Γ₂, PointDetermination.ext (prodStep s₁ s₂) (join Γ₁ Γ₂ K) =
+        join (PointDetermination.ext s₁ Γ₁) (PointDetermination.ext s₂ Γ₂) K) ↔
+      ∀ a b, Relation.EqvGen (fun a b => b ∈ prodStep s₁ s₂ a) a b → (K a.1 a.2 ↔ K b.1 b.2) := by
+  rw [formation_succession_iff]
+  constructor
+  · intro H a b hab
+    induction hab with
+    | rel a b h => exact H _ _ _ h.1 _ h.2
+    | refl => exact Iff.rfl
+    | symm _ _ _ ih => exact ih.symm
+    | trans _ _ _ _ _ i j => exact i.trans j
+  · intro H x y x' hx y' hy
+    exact H (x, y) (x', y') (.rel _ _ ⟨hx, hy⟩)
+
+theorem formation_succession_free (K : Bool → Bool → Prop) :
+    (∀ Γ₁ Γ₂, PointDetermination.ext (prodStep free free) (join Γ₁ Γ₂ K) =
+        join (PointDetermination.ext free Γ₁) (PointDetermination.ext free Γ₂) K) ↔
+      ∀ a b c d, (K a b ↔ K c d) := by
+  rw [formation_succession_iff]
+  exact ⟨fun H a b c d => H a b c trivial d trivial, fun H x y x' _ y' _ => H x y x' y'⟩
+
+end Formation
+
+/-! ## F. A witness: the present is settled although the original never is -/
+
+def threeTests : Model (Fin 3) (Fin 3) Bool where
+  read e x := decide (x = e)
+  effect e x := if x = e then x else e + 1
+
+theorem present_not_original :
+    (∀ x x', x ≠ x' → ∃ w, threeTests.run (preset w) x ≠ threeTests.run (preset w) x') ∧
+    (¬ ∃ w : List (Fin 3), ∀ x x', threeTests.run (preset w) x = threeTests.run (preset w) x' → x = x') ∧
+    ∃ w : List (Fin 3), ∀ x x', threeTests.run (preset w) x = threeTests.run (preset w) x' →
+      threeTests.final w x = threeTests.final w x' := by
+  have sep : ∀ x x', x ≠ x' → ∃ w, threeTests.run (preset w) x ≠ threeTests.run (preset w) x' := by
+    intro x x' hx
+    refine ⟨[x], ?_⟩
+    simp only [preset, Model.run, threeTests, ne_eq, List.cons.injEq, and_true]
+    simp [Ne.symm hx]
+  refine ⟨sep, ?_, homing_of_reduced threeTests sep⟩
+  rintro ⟨w, hw⟩
+  cases w with
+  | nil => exact absurd (hw 0 1 rfl) (by decide)
+  | cons e w =>
+    have key : ∀ a b : Fin 3, a ≠ e → b ≠ e → a = b := by
+      intro a b ha hb
+      apply hw
+      simp only [preset, Model.run, threeTests, ha, hb, if_false, decide_false]
+    have h12 : ∀ e : Fin 3, ∃ a b : Fin 3, a ≠ e ∧ b ≠ e ∧ a ≠ b := by decide
+    obtain ⟨a, b, ha, hb, hab⟩ := h12 e
+    exact hab (key a b ha hb)
+
+#print axioms homing_iff
+#print axioms homing_short
+#print axioms homing_of_reduced
+#print axioms synchronizing_iff
+#print axioms forall_exists_separates_append_iff'
+#print axioms short_word
+#print axioms all_goals
+#print axioms horizon_bound
+#print axioms all_horizons_of_simulation
+#print axioms all_horizons_of_injective
+#print axioms Periods.agree_iff
+#print axioms no_uniform_horizon
+#print axioms first_difference_at_lcm
+#print axioms formation_succession_iff
+#print axioms formation_succession_iff_classes
+#print axioms formation_succession_free
+#print axioms present_not_original
+end D1
+~~~~~~~~
+
+### `w/D1/Part1.lean` · L20270–20521
+
+*Verbatim; superseded, partial or generated.* SHA-256 `a7c9da07a47b79b6e9041335af85cc8fa152a509d3a74d798490e1e6996323f8`.
+
+~~~~~~~~lean
+import CascadeMemory.Inquiry.DisturbingTests.AdaptivePlans
+import Mathlib.Tactic
+
+set_option autoImplicit false
+
+namespace D1
+
+open Cascade.Inquiry.DisturbingTests AdaptivePlans
+
+/-! ## A. Two tools -/
+
+/-- Goals that survive extension, each attainable after every beginning, are attainable together. -/
+theorem all_goals {ι E : Type*} (G : ι → List E → Prop) (mono : ∀ i w v, G i w → G i (w ++ v))
+    (s : Set ι) (hs : s.Finite) (h : ∀ i ∈ s, ∀ p, ∃ w, G i (p ++ w)) (p : List E) :
+    ∃ w, ∀ i ∈ s, G i (p ++ w) := by
+  induction s, hs using Set.Finite.induction_on generalizing p with
+  | empty => exact ⟨[], by simp⟩
+  | @insert a s _ _ ih =>
+    obtain ⟨w, hw⟩ := ih (fun i hi => h i (Set.mem_insert_of_mem _ hi)) p
+    obtain ⟨w', hw'⟩ := h a (Set.mem_insert _ _) (p ++ w)
+    refine ⟨w ++ w', fun i hi => ?_⟩
+    rw [← List.append_assoc]
+    rcases hi with rfl | hi
+    · exact hw'
+    · exact mono _ _ _ (hw i hi)
+
+/-- In a finite deterministic system a reachable condition is reached in fewer steps than there are states. -/
+theorem short_word {Q E : Type*} [Fintype Q] (δ : Q → E → Q) (good : Q → Prop) (q : Q)
+    (h : ∃ w : List E, good (w.foldl δ q)) :
+    ∃ w : List E, w.length < Fintype.card Q ∧ good (w.foldl δ q) := by
+  classical
+  have hex : ∃ n, ∃ w : List E, w.length = n ∧ good (w.foldl δ q) := by
+    obtain ⟨w, hw⟩ := h; exact ⟨_, w, rfl, hw⟩
+  obtain ⟨w, hlen, hw⟩ := Nat.find_spec hex
+  refine ⟨w, ?_, hw⟩
+  by_contra hc
+  obtain ⟨a, b, hab, he⟩ := Fintype.exists_ne_map_eq_of_card_lt
+    (fun i : Fin (w.length + 1) => (w.take i).foldl δ q) (by simp; omega)
+  have key : ∀ i j : ℕ, i < j → j ≤ w.length → (w.take i).foldl δ q = (w.take j).foldl δ q → False := by
+    intro i j hij hj e
+    have hg : good ((w.take i ++ w.drop j).foldl δ q) := by
+      rw [List.foldl_append, e, ← List.foldl_append, List.take_append_drop]; exact hw
+    refine Nat.find_min hex (m := (w.take i ++ w.drop j).length) ?_ ⟨_, rfl, hg⟩
+    rw [← hlen]; simp; omega
+  rcases lt_or_gt_of_ne (Fin.val_ne_of_ne hab) with hlt | hlt
+  · exact key a b hlt (by omega) he
+  · exact key b a hlt (by omega) he.symm
+
+/-! ## B. The present state can always be settled if every pair can -/
+
+variable {X E Y : Type*} (M : Model X E Y)
+
+theorem run_app (w w' : List E) (x : X) :
+    M.run (preset (w ++ w')) x = M.run (preset w) x ++ M.run (preset w') (M.final w x) := by
+  induction w generalizing x with
+  | nil => rfl
+  | cons e w ih => simp only [List.cons_append, preset, Model.run, Model.final_cons, ih]
+
+theorem len_run (w : List E) (x : X) : (M.run (preset w) x).length = w.length := by
+  induction w generalizing x with
+  | nil => rfl
+  | cons e w ih => simp only [preset, Model.run, List.length_cons, ih]
+
+/-- After the list `w`, equal readings from `x` and `x'` leave them in one state. -/
+def Settled (w : List E) (x x' : X) : Prop :=
+  M.run (preset w) x = M.run (preset w) x' → M.final w x = M.final w x'
+
+theorem settled_append (w v : List E) (x x' : X) (h : Settled M w x x') : Settled M (w ++ v) x x' := by
+  intro he
+  rw [run_app M, run_app M] at he
+  obtain ⟨h1, _⟩ := List.append_inj he (by simp only [len_run])
+  rw [M.final_append, M.final_append, h h1]
+
+theorem settled_after (p w : List E) (x x' : X) (h : Settled M w (M.final p x) (M.final p x')) :
+    Settled M (p ++ w) x x' := by
+  intro he
+  rw [run_app M, run_app M] at he
+  obtain ⟨_, h2⟩ := List.append_inj he (by simp only [len_run])
+  rw [M.final_append, M.final_append, h h2]
+
+/-- **Homing.**  One list settles the present state from every beginning iff each pair of beginnings has such a list. -/
+theorem homing_iff [Finite X] :
+    (∃ w, ∀ x x', Settled M w x x') ↔ ∀ x x', ∃ w, Settled M w x x' := by
+  refine ⟨fun ⟨w, hw⟩ x x' => ⟨w, hw x x'⟩, fun h => ?_⟩
+  obtain ⟨w, hw⟩ := all_goals (fun q : X × X => fun w => Settled M w q.1 q.2)
+    (fun _ w v => settled_append M w v _ _) Set.univ Set.finite_univ
+    (fun q _ p => (h (M.final p q.1) (M.final p q.2)).imp fun w => settled_after M p w _ _) []
+  exact ⟨w, fun x x' => hw (x, x') trivial⟩
+
+/-- The pair of states while no reading has differed. -/
+noncomputable def pairStep (q : Option (X × X)) (e : E) : Option (X × X) :=
+  open Classical in q.bind fun r =>
+    if M.read e r.1 = M.read e r.2 then some (M.effect e r.1, M.effect e r.2) else none
+
+theorem foldl_pairStep_none (w : List E) : w.foldl (pairStep M) none = none := by
+  induction w with
+  | nil => rfl
+  | cons e w ih => simpa [pairStep] using ih
+
+theorem settled_iff_pair (w : List E) (x x' : X) :
+    Settled M w x x' ↔ ∀ r ∈ w.foldl (pairStep M) (some (x, x')), r.1 = r.2 := by
+  induction w generalizing x x' with
+  | nil => simp [Settled, preset, Model.run, Model.final]
+  | cons e w ih =>
+    by_cases hr : M.read e x = M.read e x'
+    · have : Settled M (e :: w) x x' ↔ Settled M w (M.effect e x) (M.effect e x') := by
+        simp only [Settled, preset, Model.run, Model.final_cons, hr, List.cons.injEq, true_and]
+      rw [this, ih]
+      simp [pairStep, hr]
+    · have : Settled M (e :: w) x x' := by
+        intro he
+        simp only [preset, Model.run, List.cons.injEq] at he
+        exact absurd he.1 hr
+      simp [this, pairStep, hr, foldl_pairStep_none]
+
+theorem short_settling [Fintype X] (x x' : X) (h : ∃ w, Settled M w x x') :
+    ∃ w, w.length ≤ Fintype.card X * Fintype.card X ∧ Settled M w x x' := by
+  simp only [settled_iff_pair] at h ⊢
+  obtain ⟨w, hl, hw⟩ := short_word (pairStep M) (fun o => ∀ r ∈ o, r.1 = r.2) (some (x, x')) h
+  simp only [Fintype.card_option, Fintype.card_prod] at hl
+  exact ⟨w, by omega, hw⟩
+
+/-- **Homing with a length bound.** -/
+theorem homing_short [Fintype X] (h : ∀ x x', ∃ w, Settled M w x x') :
+    ∃ w : List E, w.length ≤ (Fintype.card X - 1) * (Fintype.card X * Fintype.card X) ∧
+      ∀ x x', Settled M w x x' := by
+  classical
+  set n := Fintype.card X with hn
+  let S (w : List E) := Finset.univ.image fun x => (M.run (preset w) x, M.final w x)
+  let T (w : List E) := Finset.univ.image fun x => M.run (preset w) x
+  have hTS : ∀ w, T w = (S w).image Prod.fst := fun w => by
+    simp only [T, S, Finset.image_image]; rfl
+  have done : ∀ w, (S w).card ≤ (T w).card → ∀ x x', Settled M w x x' := by
+    intro w hc x x' he
+    have hinj : Set.InjOn Prod.fst (S w : Set (List Y × X)) := by
+      rw [← Finset.card_image_iff, ← hTS]
+      exact le_antisymm (hTS w ▸ Finset.card_image_le) hc
+    have m : ∀ z, (M.run (preset w) z, M.final w z) ∈ (S w : Set (List Y × X)) := fun z =>
+      Finset.mem_coe.2 (Finset.mem_image_of_mem _ (Finset.mem_univ z))
+    exact congrArg Prod.snd (hinj (m x) (m x') he)
+  have key : ∀ k, ∃ w : List E, w.length ≤ k * (n * n) ∧
+      ((∀ x x', Settled M w x x') ∨ (S w).card + (T []).card + k ≤ (T w).card + (S []).card) := by
+    intro k
+    induction k with
+    | zero => exact ⟨[], by simp, Or.inr (by omega)⟩
+    | succ k ih =>
+      obtain ⟨w, hl, hw⟩ := ih
+      rcases hw with hw | hw
+      · exact ⟨w, hl.trans (Nat.mul_le_mul_right _ k.le_succ), Or.inl hw⟩
+      by_cases hall : ∀ x x', Settled M w x x'
+      · exact ⟨w, hl.trans (Nat.mul_le_mul_right _ k.le_succ), Or.inl hall⟩
+      push Not at hall
+      obtain ⟨x, x', hu⟩ := hall
+      obtain ⟨v, hv, hs⟩ := short_settling M (M.final w x) (M.final w x') (h _ _)
+      rw [← hn] at hv
+      refine ⟨w ++ v, by rw [List.length_append, Nat.succ_mul]; exact add_le_add hl hv, Or.inr ?_⟩
+      have hsettled := settled_after M w v x x' hs
+      let f : List Y × X → List Y × X := fun r => (r.1 ++ M.run (preset v) r.2, M.final v r.2)
+      have hS : S (w ++ v) = (S w).image f := by
+        simp only [S, Finset.image_image]
+        refine Finset.image_congr fun z _ => ?_
+        simp [f, run_app M, M.final_append]
+      have hT : T w = (T (w ++ v)).image (List.take w.length) := by
+        simp only [T, Finset.image_image]
+        refine Finset.image_congr fun z _ => ?_
+        simp [run_app M, len_run]
+      have h1 : (S (w ++ v)).card ≤ (S w).card := hS ▸ Finset.card_image_le
+      have h2 : (T w).card ≤ (T (w ++ v)).card := hT ▸ Finset.card_image_le
+      have h3 : (S (w ++ v)).card < (S w).card ∨ (T w).card < (T (w ++ v)).card := by
+        by_contra hc
+        push Not at hc
+        have i1 : Set.InjOn f (S w : Set (List Y × X)) := by
+          rw [← Finset.card_image_iff, ← hS]; omega
+        have i2 : Set.InjOn (List.take w.length) (T (w ++ v) : Set (List Y)) := by
+          rw [← Finset.card_image_iff, ← hT]; omega
+        have hrun : M.run (preset w) x = M.run (preset w) x' := by
+          by_contra hne
+          exact hu fun he => absurd he hne
+        have hfin : M.final w x ≠ M.final w x' := fun e => hu fun _ => e
+        by_cases hr : M.run (preset (w ++ v)) x = M.run (preset (w ++ v)) x'
+        · have hf := hsettled hr
+          have m : ∀ z, (M.run (preset w) z, M.final w z) ∈ (S w : Set (List Y × X)) := fun z =>
+            Finset.mem_coe.2 (Finset.mem_image_of_mem _ (Finset.mem_univ z))
+          have e : f (M.run (preset w) x, M.final w x) = f (M.run (preset w) x', M.final w x') := by
+            simp only [f, ← M.final_append, ← run_app M, hr, hf]
+          exact hfin (congrArg Prod.snd (i1 (m x) (m x') e))
+        · have m : ∀ z, M.run (preset (w ++ v)) z ∈ (T (w ++ v) : Set (List Y)) := fun z =>
+            Finset.mem_coe.2 (Finset.mem_image_of_mem _ (Finset.mem_univ z))
+          refine hr (i2 (m x) (m x') ?_)
+          simp [run_app M, len_run, hrun]
+      omega
+  obtain ⟨w, hl, hw⟩ := key (n - 1)
+  refine ⟨w, hl, ?_⟩
+  rcases hw with hw | hw
+  · exact hw
+  intro x x'
+  have hT0 : (T []).card = 1 := by
+    have : T [] = {[]} := by
+      ext t
+      simp only [T, preset, Model.run, Finset.mem_image, Finset.mem_univ, true_and,
+        Finset.mem_singleton]
+      exact ⟨fun ⟨_, h⟩ => h.symm, fun h => ⟨x, h.symm⟩⟩
+    simp [this]
+  have hS0 : (S []).card = n := by
+    refine Finset.card_image_of_injective _ fun a b e => ?_
+    exact congrArg Prod.snd e
+  have hpos : 0 < n := Fintype.card_pos_iff.2 ⟨x⟩
+  exact done w (by omega) x x'
+
+/-- If every two states can be told apart by some list, one list makes the readings determine the present state. -/
+theorem homing_of_reduced [Finite X] (h : ∀ x x', x ≠ x' → ∃ w, M.run (preset w) x ≠ M.run (preset w) x') :
+    ∃ w, ∀ x x', M.run (preset w) x = M.run (preset w) x' → M.final w x = M.final w x' := by
+  refine (homing_iff M).2 fun x x' => ?_
+  by_cases hx : x = x'
+  · exact ⟨[], fun _ => by rw [hx]⟩
+  · exact (h x x' hx).imp fun w hw he => absurd he hw
+
+/-- **Synchronization**: the case of no readings. -/
+theorem synchronizing_iff {S A : Type*} [Finite S] (eff : A → S → S) :
+    (∃ w : List A, ∀ s t, after eff w s = after eff w t) ↔
+      ∀ s t, ∃ w : List A, after eff w s = after eff w t := by
+  have key : ∀ w s t, Settled (⟨fun _ _ => (), eff⟩ : Model S A Unit) w s t ↔
+      after eff w s = after eff w t := by
+    intro w s t
+    have hr : ∀ w : List A, ∀ s t : S, (⟨fun _ _ => (), eff⟩ : Model S A Unit).run (preset w) s =
+        (⟨fun _ _ => (), eff⟩ : Model S A Unit).run (preset w) t := by
+      intro w
+      induction w with
+      | nil => intros; rfl
+      | cons a w ih => intro s t; simp only [preset, Model.run]; rw [ih]
+    exact ⟨fun h => h (hr w s t), fun h _ => h⟩
+  have := homing_iff (⟨fun _ _ => (), eff⟩ : Model S A Unit)
+  simpa only [key] using this
+
+/-! ## C. A corpus lemma from tool A -/
+
+theorem forall_exists_separates_append_iff' {D : Pairs X} (hD : {q : X × X | D q.1 q.2}.Finite) :
+    (∀ p : List E, ∃ w, separates D (M.run (preset (p ++ w)))) ↔
+      ∀ (p : List E) x x', D x x' → ∃ w, M.run (preset (p ++ w)) x ≠ M.run (preset (p ++ w)) x' := by
+  refine ⟨fun h p x x' hd => (h p).imp fun w hw => hw x x' hd, fun h p => ?_⟩
+  refine (all_goals (fun q : X × X => fun w => M.run (preset w) q.1 ≠ M.run (preset w) q.2)
+    (fun q w v hw he => hw ?_) _ hD (fun q hq p => h p q.1 q.2 hq) p).imp
+    fun w hw x x' hd => hw (x, x') hd
+  rw [run_app M, run_app M] at he
+  exact (List.append_inj he (by simp only [len_run])).1
+
+#print axioms homing_iff
+#print axioms homing_short
+#print axioms homing_of_reduced
+#print axioms synchronizing_iff
+#print axioms forall_exists_separates_append_iff'
+end D1
+~~~~~~~~
+
+### `w/D1/Part2.lean` · L20529–20805
+
+*Verbatim; superseded, partial or generated.* SHA-256 `d21387de199cf605e7f253b29fd00fbdffc6c9d66f3ea80a2faabb8e9373f79b`.
+
+~~~~~~~~lean
+/-! ## D. A law and its evidence reading at every horizon -/
+
+section Horizon
+variable {X O : Type} (step : X → Set X) (L : Set X) (h : X → O)
+
+/-- Agreement below the number of pairs of families is agreement for ever. -/
+theorem horizon_bound [Fintype X] (Γ : Set X)
+    (H : ∀ n < 2 ^ Fintype.card X * 2 ^ Fintype.card X,
+      h '' (lawNext step L)^[n] Γ = h '' (evidenceNext step L)^[n] Γ) (n : ℕ) :
+    h '' (lawNext step L)^[n] Γ = h '' (evidenceNext step L)^[n] Γ := by
+  classical
+  let δ : Set X × Set X → Unit → Set X × Set X := fun q _ => (lawNext step L q.1, evidenceNext step L q.2)
+  have iter : ∀ w : List Unit, w.foldl δ (Γ, Γ) =
+      ((lawNext step L)^[w.length] Γ, (evidenceNext step L)^[w.length] Γ) := by
+    intro w
+    induction w using List.reverseRecOn with
+    | nil => rfl
+    | append_singleton w a ih =>
+      simp only [List.foldl_append, ih, List.foldl_cons, List.foldl_nil, List.length_append,
+        List.length_singleton, Function.iterate_succ_apply', δ]
+  by_contra hne
+  obtain ⟨w, hl, hw⟩ := short_word δ (fun q => h '' q.1 ≠ h '' q.2) (Γ, Γ)
+    ⟨List.replicate n (), by rw [iter]; simpa using hne⟩
+  rw [iter] at hw
+  exact hw (H _ (by simpa [Fintype.card_prod, Fintype.card_set] using hl))
+
+/-- A sufficient condition for all horizons: every step is matched, for ever after, by a lawful one. -/
+theorem all_horizons_of_simulation (S : X → X → Prop) (hrefl : ∀ x ∈ L, S x x)
+    (hread : ∀ x z, S x z → h x = h z)
+    (hstep : ∀ x z, S x z → ∀ y ∈ step x, ∃ y' ∈ step z ∩ L, S y y')
+    (Γ : Set X) (hΓ : Γ ⊆ L) (n : ℕ) :
+    h '' (lawNext step L)^[n] Γ = h '' (evidenceNext step L)^[n] Γ := by
+  have sub : ∀ n, (lawNext step L)^[n] Γ ⊆ (evidenceNext step L)^[n] Γ := by
+    intro n
+    induction n with
+    | zero => exact subset_rfl
+    | succ n ih =>
+      rw [Function.iterate_succ_apply', Function.iterate_succ_apply']
+      rintro y ⟨⟨x, hx, hy⟩, _⟩
+      exact ⟨x, ih hx, hy⟩
+  have sim : ∀ n, ∀ y ∈ (evidenceNext step L)^[n] Γ, ∃ y' ∈ (lawNext step L)^[n] Γ, S y y' := by
+    intro n
+    induction n with
+    | zero => exact fun y hy => ⟨y, hy, hrefl y (hΓ hy)⟩
+    | succ n ih =>
+      rw [Function.iterate_succ_apply', Function.iterate_succ_apply']
+      rintro y ⟨x, hx, hy⟩
+      obtain ⟨z, hz, hS⟩ := ih x hx
+      obtain ⟨y', ⟨hy', hL⟩, hS'⟩ := hstep x z hS y hy
+      exact ⟨y', ⟨⟨z, hz, hy'⟩, hL⟩, hS'⟩
+  refine (Set.image_mono (sub n)).antisymm ?_
+  rintro _ ⟨y, hy, rfl⟩
+  obtain ⟨y', hy', hS⟩ := sim n y hy
+  exact ⟨y', hy', (hread _ _ hS).symm⟩
+
+/-- Under an injective observation one step of agreement is agreement for ever. -/
+theorem all_horizons_of_injective (inj : Function.Injective h)
+    (one : ∀ Γ ⊆ L, h '' lawNext step L Γ = h '' evidenceNext step L Γ)
+    (Γ : Set X) (hΓ : Γ ⊆ L) (n : ℕ) :
+    h '' (lawNext step L)^[n] Γ = h '' (evidenceNext step L)^[n] Γ := by
+  have H := (observed_readings_agree_iff step L h).1 one
+  refine all_horizons_of_simulation step L h (fun x z => x = z ∧ x ∈ L) (fun x hx => ⟨rfl, hx⟩)
+    (fun _ _ e => by rw [e.1]) ?_ Γ hΓ n
+  rintro x _ ⟨rfl, hx⟩ y hy
+  obtain ⟨z, ⟨hz, hL⟩, e⟩ := H x hx y hy
+  obtain rfl := inj e
+  exact ⟨z, ⟨hz, hL⟩, rfl, hL⟩
+
+end Horizon
+
+/-! ### No horizon short of the periods suffices -/
+
+namespace Periods
+variable {k : ℕ} (p : Fin k → ℕ) [∀ i, NeZero (p i)]
+
+abbrev St := Fin 3 ⊕ (Σ i : Fin k, Fin (p i))
+
+def next : St p → Set (St p) := fun x => match x with
+  | .inl a => if a = 0 then {y | y = .inl 1 ∨ y = .inl 2 ∨ ∃ i, y = .inr ⟨i, 0⟩} else {.inl a}
+  | .inr ⟨i, j⟩ => {.inr ⟨i, j + 1⟩}
+
+def law : Set (St p) := {x | x ≠ .inl 2}
+
+def read : St p → Bool := fun x => match x with
+  | .inl a => decide (a = 2)
+  | .inr ⟨i, j⟩ => decide ((j : ℕ) + 1 < p i)
+
+def cyc (n : ℕ) : Set (St p) := {y | ∃ i, y = .inr ⟨i, Fin.ofNat (p i) n⟩}
+
+theorem law_iter (n : ℕ) :
+    (lawNext (next p) (law p))^[n + 1] {.inl 0} = insert (.inl 1) (cyc p n) := by
+  induction n with
+  | zero =>
+    ext y
+    simp only [zero_add, Function.iterate_one, lawNext, PointDetermination.ext, Set.mem_singleton_iff,
+      exists_eq_left, next, if_true, Set.mem_inter_iff, Set.mem_ofPred_eq, law, cyc, Set.mem_insert_iff,
+      Fin.ofNat_zero]
+    constructor
+    · rintro ⟨h | h | h, hy⟩
+      exacts [Or.inl h, absurd h hy, Or.inr h]
+    · rintro (rfl | ⟨i, rfl⟩)
+      · exact ⟨Or.inl rfl, by simp⟩
+      · exact ⟨Or.inr (Or.inr ⟨i, rfl⟩), by simp⟩
+  | succ n ih =>
+    rw [Function.iterate_succ_apply', ih]
+    have hs : ∀ i, (Fin.ofNat (p i) n) + 1 = Fin.ofNat (p i) (n + 1) := fun i => by
+      apply Fin.ext; simp [Fin.val_add, Fin.val_ofNat, Nat.add_mod]
+    ext y
+    constructor
+    · rintro ⟨⟨x, rfl | ⟨i, rfl⟩, hy⟩, _⟩
+      · simp [next] at hy; exact Or.inl hy
+      · simp only [next, Set.mem_singleton_iff, hs] at hy; exact Or.inr ⟨i, hy⟩
+    · rintro (rfl | ⟨i, rfl⟩)
+      · exact ⟨⟨.inl 1, Or.inl rfl, by simp [next]⟩, by simp [law]⟩
+      · exact ⟨⟨_, Or.inr ⟨i, rfl⟩, by simp only [next, Set.mem_singleton_iff, hs]⟩, by simp [law]⟩
+
+theorem evidence_iter (n : ℕ) :
+    (evidenceNext (next p) (law p))^[n + 1] {.inl 0} = insert (.inl 2) (insert (.inl 1) (cyc p n)) := by
+  induction n with
+  | zero =>
+    ext y
+    simp [evidenceNext, PointDetermination.ext, next, cyc]
+    tauto
+  | succ n ih =>
+    rw [Function.iterate_succ_apply', ih]
+    have hs : ∀ i, (Fin.ofNat (p i) n) + 1 = Fin.ofNat (p i) (n + 1) := fun i => by
+      apply Fin.ext; simp [Fin.val_add, Fin.val_ofNat, Nat.add_mod]
+    ext y
+    constructor
+    · rintro ⟨x, rfl | rfl | ⟨i, rfl⟩, hy⟩
+      · simp [next] at hy; exact Or.inl hy
+      · simp [next] at hy; exact Or.inr (Or.inl hy)
+      · simp only [next, Set.mem_singleton_iff, hs] at hy; exact Or.inr (Or.inr ⟨i, hy⟩)
+    · rintro (rfl | rfl | ⟨i, rfl⟩)
+      · exact ⟨.inl 2, Or.inl rfl, by simp [next]⟩
+      · exact ⟨.inl 1, Or.inr (Or.inl rfl), by simp [next]⟩
+      · exact ⟨_, Or.inr (Or.inr ⟨i, rfl⟩), by simp only [next, Set.mem_singleton_iff, hs]⟩
+
+/-- The two readings differ exactly at the positive common multiples of the periods. -/
+theorem agree_iff (n : ℕ) :
+    read p '' (lawNext (next p) (law p))^[n] {.inl 0} =
+        read p '' (evidenceNext (next p) (law p))^[n] {.inl 0} ↔ n = 0 ∨ ∃ i, ¬ p i ∣ n := by
+  cases n with
+  | zero => simp
+  | succ n =>
+    have key : ∀ i, read p (.inr ⟨i, Fin.ofNat (p i) n⟩) = true ↔ ¬ p i ∣ n + 1 := by
+      intro i
+      have hp : 0 < p i := Nat.pos_of_ne_zero (NeZero.ne _)
+      have hm := Nat.mod_lt n hp
+      have : p i ∣ n + 1 ↔ n % p i + 1 = p i := by
+        rw [Nat.dvd_iff_mod_eq_zero, Nat.add_mod]
+        rcases Nat.lt_or_ge (p i) 2 with h2 | h2
+        · have : p i = 1 := by omega
+          simp [this, Nat.mod_one]
+        · rw [Nat.mod_eq_of_lt (show 1 < p i by omega)]
+          rcases Nat.lt_or_ge (n % p i + 1) (p i) with h | h
+          · rw [Nat.mod_eq_of_lt h]; omega
+          · rw [show n % p i + 1 = p i by omega, Nat.mod_self]; simp
+      simp only [read, Fin.val_ofNat, decide_eq_true_eq, this]
+      omega
+    rw [law_iter, evidence_iter]
+    simp only [Nat.succ_ne_zero, false_or]
+    constructor
+    · intro H
+      have : true ∈ read p '' insert (.inl 1) (cyc p n) := by
+        rw [H]; exact ⟨.inl 2, Set.mem_insert _ _, by simp [read]⟩
+      obtain ⟨y, rfl | ⟨i, rfl⟩, hy⟩ := this
+      · simp [read] at hy
+      · exact ⟨i, (key i).1 hy⟩
+    · rintro ⟨i, hi⟩
+      rw [Set.image_insert_eq (a := Sum.inl 2)]
+      refine (Set.insert_eq_of_mem ?_).symm
+      exact ⟨_, Or.inr ⟨i, rfl⟩, by rw [(key i).2 hi]; simp [read]⟩
+
+theorem card_states : Fintype.card (St p) = 3 + ∑ i, p i := by
+  simp [St]
+
+end Periods
+
+/-- For every `N` there is a system on `N + 3` states whose readings agree before `N` and differ at `N`. -/
+theorem no_uniform_horizon (N : ℕ) (hN : 0 < N) :
+    ∃ (X : Type) (_ : Fintype X) (step : X → Set X) (L : Set X) (h : X → Bool) (x : X),
+      Fintype.card X = N + 3 ∧ x ∈ L ∧
+      (∀ n < N, h '' (lawNext step L)^[n] {x} = h '' (evidenceNext step L)^[n] {x}) ∧
+      h '' (lawNext step L)^[N] {x} ≠ h '' (evidenceNext step L)^[N] {x} := by
+  haveI : ∀ _ : Fin 1, NeZero N := fun _ => ⟨hN.ne'⟩
+  let p : Fin 1 → ℕ := fun _ => N
+  haveI : ∀ i, NeZero (p i) := fun _ => ⟨hN.ne'⟩
+  refine ⟨Periods.St p, inferInstance, Periods.next p, Periods.law p, Periods.read p, .inl 0,
+    ?_, by simp [Periods.law], fun n hn => (Periods.agree_iff p n).2 ?_, fun H => ?_⟩
+  · rw [Periods.card_states]; simp [p, add_comm]
+  · rcases Nat.eq_zero_or_pos n with h | h
+    · exact Or.inl h
+    · exact Or.inr ⟨0, fun hd => absurd (Nat.le_of_dvd h hd) (not_le.2 hn)⟩
+  · rcases (Periods.agree_iff p N).1 H with h | ⟨_, h⟩
+    · omega
+    · exact h dvd_rfl
+
+/-! ## E. When succession commutes with formation -/
+
+section Formation
+variable {X Y : Type} (s₁ : X → Set X) (s₂ : Y → Set Y)
+
+theorem formation_succession_iff (K K' : X → Y → Prop) :
+    (∀ Γ₁ Γ₂, PointDetermination.ext (prodStep s₁ s₂) (join Γ₁ Γ₂ K) =
+        join (PointDetermination.ext s₁ Γ₁) (PointDetermination.ext s₂ Γ₂) K') ↔
+      ∀ x y, ∀ x' ∈ s₁ x, ∀ y' ∈ s₂ y, (K x y ↔ K' x' y') := by
+  constructor
+  · intro H x y x' hx y' hy
+    have e := Set.ext_iff.1 (H {x} {y}) (x', y')
+    constructor
+    · intro hK
+      exact (e.1 ⟨(x, y), ⟨rfl, rfl, hK⟩, hx, hy⟩).2.2
+    · intro hK
+      obtain ⟨⟨a, b⟩, ⟨rfl, rfl, hk⟩, _⟩ := e.2 ⟨⟨x, rfl, hx⟩, ⟨y, rfl, hy⟩, hK⟩
+      exact hk
+  · intro H Γ₁ Γ₂
+    ext ⟨x', y'⟩
+    constructor
+    · rintro ⟨⟨x, y⟩, ⟨h1, h2, hK⟩, hx, hy⟩
+      exact ⟨⟨x, h1, hx⟩, ⟨y, h2, hy⟩, (H x y x' hx y' hy).1 hK⟩
+    · rintro ⟨⟨x, h1, hx⟩, ⟨y, h2, hy⟩, hK⟩
+      exact ⟨(x, y), ⟨h1, h2, (H x y x' hx y' hy).2 hK⟩, hx, hy⟩
+
+/-- With one compatibility throughout: it must be constant on the classes of joint succession. -/
+theorem formation_succession_iff_classes (K : X → Y → Prop) :
+    (∀ Γ₁ Γ₂, PointDetermination.ext (prodStep s₁ s₂) (join Γ₁ Γ₂ K) =
+        join (PointDetermination.ext s₁ Γ₁) (PointDetermination.ext s₂ Γ₂) K) ↔
+      ∀ a b, Relation.EqvGen (fun a b => b ∈ prodStep s₁ s₂ a) a b → (K a.1 a.2 ↔ K b.1 b.2) := by
+  rw [formation_succession_iff]
+  constructor
+  · intro H a b hab
+    induction hab with
+    | rel a b h => exact H _ _ _ h.1 _ h.2
+    | refl => exact Iff.rfl
+    | symm _ _ _ ih => exact ih.symm
+    | trans _ _ _ _ _ i j => exact i.trans j
+  · intro H x y x' hx y' hy
+    exact H (x, y) (x', y') (.rel _ _ ⟨hx, hy⟩)
+
+theorem formation_succession_free (K : Bool → Bool → Prop) :
+    (∀ Γ₁ Γ₂, PointDetermination.ext (prodStep free free) (join Γ₁ Γ₂ K) =
+        join (PointDetermination.ext free Γ₁) (PointDetermination.ext free Γ₂) K) ↔
+      ∀ a b c d, (K a b ↔ K c d) := by
+  rw [formation_succession_iff]
+  exact ⟨fun H a b c d => H a b c trivial d trivial, fun H x y x' _ y' _ => H x y x' y'⟩
+
+end Formation
+
+/-! ## F. A witness: the present is settled although the original never is -/
+
+def threeTests : Model (Fin 3) (Fin 3) Bool where
+  read e x := decide (x = e)
+  effect e x := if x = e then x else e + 1
+
+theorem present_not_original :
+    (∀ x x', x ≠ x' → ∃ w, threeTests.run (preset w) x ≠ threeTests.run (preset w) x') ∧
+    (¬ ∃ w : List (Fin 3), ∀ x x', threeTests.run (preset w) x = threeTests.run (preset w) x' → x = x') ∧
+    ∃ w : List (Fin 3), ∀ x x', threeTests.run (preset w) x = threeTests.run (preset w) x' →
+      threeTests.final w x = threeTests.final w x' := by
+  have sep : ∀ x x', x ≠ x' → ∃ w, threeTests.run (preset w) x ≠ threeTests.run (preset w) x' := by
+    intro x x' hx
+    refine ⟨[x], ?_⟩
+    simp only [preset, Model.run, threeTests, ne_eq, List.cons.injEq, and_true]
+    simp [Ne.symm hx]
+  refine ⟨sep, ?_, homing_of_reduced threeTests sep⟩
+  rintro ⟨w, hw⟩
+  cases w with
+  | nil => exact absurd (hw 0 1 rfl) (by decide)
+  | cons e w =>
+    have key : ∀ a b : Fin 3, a ≠ e → b ≠ e → a = b := by
+      intro a b ha hb
+      apply hw
+      simp only [preset, Model.run, threeTests, ha, hb, if_false, decide_false]
+    have h12 : ∀ e : Fin 3, ∃ a b : Fin 3, a ≠ e ∧ b ≠ e ∧ a ≠ b := by decide
+    obtain ⟨a, b, ha, hb, hab⟩ := h12 e
+    exact hab (key a b ha hb)
+~~~~~~~~
+
+### `w/A/E.lean` · L20813–20829
+
+*Verbatim; superseded, partial or generated.* SHA-256 `349821cd7cb569bba9078d270772f12b160f6685231fc0d14083195f5dd2ae0f`.
+
+~~~~~~~~lean
+import Mathlib.Tactic
+import CascadeMemory.Withdrawal.Core
+import CascadeMemory.Family.UpperSets.Boundary
+import CascadeMemory.Inquiry.RestrictionFutures.MeetFutures
+import CascadeMemory.Inquiry.Issues.MentionSome
+import CascadeMemory.Dynamics.Bisimulation.CoarsestStableRefinement
+
+open Cascade Cascade.Withdrawal Cascade.Family.UpperSets.Boundary Set
+
+section
+variable {α : Type} (U : Set (Set α)) (C Y : Set α) (hC : C.Finite)
+include hC in
+#time example : C \ Y ∈ blocker U ↔ ∃ S ∈ Grounds (blocker U) C, Disjoint S Y := by exact?
+#time example [Finite α] (T : Set α) : T ∈ blocker U ↔ ∀ M ∈ maximalsCompl (blocker U), (T ∩ Mᶜ).Nonempty := by exact?
+include hC in
+#time example (h1 : IsUpperSet (blocker U)) (h2 : MinComplete (blocker U) C) : C \ Y ∈ blocker U ↔ ∃ S ∈ Grounds (blocker U) C, Disjoint S Y := by exact?
+end
+~~~~~~~~
+
+### `w/C/lean/Ex1.body.lean` · L24973–25175
+
+*Verbatim; superseded, partial or generated.* SHA-256 `b678962ac16a6a85e0557f5e21f81ac76aa18a59fe0c2f5e413f41494d8a60d5`.
+
+~~~~~~~~lean
+set_option autoImplicit false
+open Cascade.Answer Cascade.Assembly
+
+/-! ## A. Both sides cited and each indispensable to this proof; the statement needs neither. -/
+namespace Composite.A
+/-- copied from Observation/PointDetermination/Correspondences.lean (not yet compiled) -/
+theorem amalg_iff_image_eq_join {M X Y I : Type} {Γ : Set M} (S : PreSurgery Γ X Y I) :
+    Amalg S ↔ (fun m => (S.ins m, S.out m)) '' Γ =
+      join (S.ins '' Γ) (S.out '' Γ) (fun x y => S.ι x = S.κ y) := by
+  constructor
+  · intro hA
+    ext ⟨x, y⟩; constructor
+    · rintro ⟨m, hm, he⟩
+      simp only [Prod.mk.injEq] at he
+      obtain ⟨rfl, rfl⟩ := he
+      exact ⟨⟨m, hm, rfl⟩, ⟨m, hm, rfl⟩, S.compat m hm⟩
+    · rintro ⟨⟨m, hm, rfl⟩, ⟨m', hm', rfl⟩, e⟩
+      obtain ⟨m'', hm'', e1, e2⟩ := hA m hm m' hm' e
+      refine ⟨m'', hm'', ?_⟩
+      show (S.ins m'', S.out m'') = (S.ins m, S.out m')
+      rw [e1, e2]
+  · intro h m hm m' hm' e
+    have : (S.ins m, S.out m') ∈ join (S.ins '' Γ) (S.out '' Γ) (fun x y => S.ι x = S.κ y) :=
+      ⟨⟨m, hm, rfl⟩, ⟨m', hm', rfl⟩, e⟩
+    rw [← h] at this
+    obtain ⟨m'', hm'', he⟩ := this
+    simp only [Prod.mk.injEq] at he
+    exact ⟨m'', hm'', he.1, he.2⟩
+
+open Cascade.Assembly.Reconstruction Cascade.Agreement.Rejoining.Reconstruction in
+/-- composite of an Agreement/Assembly theorem with an Observation theorem -/
+theorem viaBoth {M X Y I : Type} {Γ : Set M} (S : PreSurgery Γ X Y I) :
+    img S = R (carrier S.ι S.κ) proj (E proj (img S)) ↔
+      (fun m => (S.ins m, S.out m)) '' Γ = join (S.ins '' Γ) (S.out '' Γ) (fun x y => S.ι x = S.κ y) :=
+  (amalg_iff_closed S).symm.trans (amalg_iff_image_eq_join S)
+
+open Cascade.Assembly.Reconstruction Cascade.Agreement.Rejoining.Reconstruction in
+/-- the same statement by unfolding: no amalgamation -/
+theorem direct {M X Y I : Type} {Γ : Set M} (S : PreSurgery Γ X Y I) :
+    img S = R (carrier S.ι S.κ) proj (E proj (img S)) ↔
+      (fun m => (S.ins m, S.out m)) '' Γ = join (S.ins '' Γ) (S.out '' Γ) (fun x y => S.ι x = S.κ y) := by
+  rw [E_img, R_sides]; rfl
+end Composite.A
+
+/-! ## B. Parametric padding: crosses three developments; the Settling side is inert. -/
+namespace Composite.B
+open Cascade.Settling Cascade.Form.Glue.Windows.JoinDependency Cascade.Form.Splits.LocalHull
+open Cascade.Agreement.Rejoining.Factorization
+variable {P ι κ O Y : Type} {V : P → Type}
+
+theorem hull_settleable_iff {S : Set (∀ p, V p)} {U : ι → Set P} (hcov : ∀ p, ∃ i, p ∈ U i) (hJ : JD S U)
+    (R : (∀ p, V p) → Y → Prop) (t : κ → (∀ p, V p) → O) (A : Set κ) (n : ℕ) :
+    Settleable R t A n (H U S) ↔ Settleable R t A n S :=
+  ((subset_hull U S).antisymm ((jd_iff_hull_subset hcov).1 hJ)) ▸ Iff.rfl
+
+/-- both hypotheses are needed for the statement about an arbitrary predicate, so "drop a hypothesis" passes it -/
+theorem parametric {S : Set (∀ p, V p)} {U : ι → Set P} (hcov : ∀ p, ∃ i, p ∈ U i) (hJ : JD S U)
+    (Φ : Set (∀ p, V p) → Prop) : Φ (H U S) ↔ Φ S :=
+  ((subset_hull U S).antisymm ((jd_iff_hull_subset hcov).1 hJ)) ▸ Iff.rfl
+end Composite.B
+
+/-! ## C. Hypotheses each indispensable (countermodels), jointly contradictory. -/
+namespace Composite.C
+open Cascade.Settling
+variable {X Y ι O : Type}
+theorem two_readings (R : X → Y → Prop) (t : ι → X → O) (A : Set ι) (n : ℕ) (Γ : Set X)
+    (hs : Settleable R t A n Γ) (hsep : Inseparable t A Γ)
+    (hno : ∃ a ∈ Γ, ∃ b ∈ Γ, ∀ y, ¬ (R a y ∧ R b y)) : 2 ≤ n := by
+  obtain ⟨a, ha, b, hb, h⟩ := hno
+  obtain ⟨σ, hw, hσ⟩ := hs
+  exact (not_settles_of_inseparable_within R t (fun i hi => hsep i hi a ha b hb) h σ n Γ hw ha hb hσ).elim
+
+theorem hyps_contradictory (R : X → Y → Prop) (t : ι → X → O) (A : Set ι) (n : ℕ) (Γ : Set X)
+    (hs : Settleable R t A n Γ) (hsep : Inseparable t A Γ)
+    (hno : ∃ a ∈ Γ, ∃ b ∈ Γ, ∀ y, ¬ (R a y ∧ R b y)) : False := by
+  have := two_readings R t A n Γ hs hsep hno
+  obtain ⟨a, ha, b, hb, h⟩ := hno
+  obtain ⟨σ, hw, hσ⟩ := hs
+  exact not_settles_of_inseparable_within R t (fun i hi => hsep i hi a ha b hb) h σ n Γ hw ha hb hσ
+
+abbrev Rb (x y : Bool) : Prop := x = y
+theorem rb_no : ∃ a ∈ (Set.univ : Set Bool), ∃ b ∈ (Set.univ : Set Bool), ∀ y, ¬ (Rb a y ∧ Rb b y) :=
+  ⟨true, trivial, false, trivial, by simp [Rb]⟩
+theorem needs_settleable : ¬ ∀ n : ℕ, Inseparable (fun (_ : Unit) (_ : Bool) => ()) Set.univ Set.univ →
+    (∃ a ∈ (Set.univ : Set Bool), ∃ b ∈ (Set.univ : Set Bool), ∀ y, ¬ (Rb a y ∧ Rb b y)) → 2 ≤ n :=
+  fun h => absurd (h 0 (fun _ _ _ _ _ _ => rfl) rb_no) (by omega)
+theorem needs_inseparable : ¬ ∀ n : ℕ, Settleable Rb (fun (_ : Unit) x => x) Set.univ n Set.univ →
+    (∃ a ∈ (Set.univ : Set Bool), ∃ b ∈ (Set.univ : Set Bool), ∀ y, ¬ (Rb a y ∧ Rb b y)) → 2 ≤ n :=
+  fun h => absurd (h 1 ⟨.ask () .done, ⟨trivial, fun _ => trivial⟩, fun _ _ hx => hx.2⟩ rb_no) (by omega)
+theorem needs_conflict : ¬ ∀ n : ℕ, Settleable (fun (_ : Bool) (_ : Bool) => True) (fun (_ : Unit) (_ : Bool) => ())
+    Set.univ n Set.univ → Inseparable (fun (_ : Unit) (_ : Bool) => ()) Set.univ (Set.univ : Set Bool) → 2 ≤ n :=
+  fun h => absurd (h 0 ⟨.done true, trivial, fun _ _ => trivial⟩ (fun _ _ _ _ _ _ => rfl)) (by omega)
+end Composite.C
+
+/-! ## D. A corpus theorem re-derived by a composition whose parts add an explanation, and which needs neither. -/
+namespace Composite.D
+open Cascade.Settling Cascade.Settling.Examples.Uncalibrated
+/-- `calibrated_settles` from: the behaviour is settled by one reading; for each behaviour one more reading settles. -/
+theorem calibrated_by_parts : Settleable R t Set.univ (1 + 1) (Set.univ : Set (Bool × Bool)) :=
+  settleable_add (Q := fun s e => s.2 = e)
+    ⟨.ask 1 .done, ⟨trivial, fun _ => trivial⟩, fun _ _ h => h.2⟩
+    fun e => settleable_mono R t (Set.subset_univ _) le_rfl (by exact fun _ h => h.2) (each_behaviour_settles e)
+end Composite.D
+
+/-! ## E. Specialization to a trivial type: the converse of `settleable_pointSettleable`. -/
+namespace Composite.E
+open Cascade.Settling
+variable {X Y ι O : Type}
+theorem point_iff_uniform [Subsingleton X] (R : X → Y → Prop) (t : ι → X → O) (A : Set ι) (n : ℕ) {Γ : Set X}
+    (hne : Γ.Nonempty) : PointSettleable R t A n Γ ↔ Settleable R t A n Γ := by
+  refine ⟨fun h => ?_, settleable_pointSettleable R t A n Γ⟩
+  obtain ⟨x, hx⟩ := hne
+  obtain ⟨σ, hw, hs⟩ := h x hx
+  exact ⟨σ, hw, (settles_iff_forall_settlesAt R t σ Γ).2 fun x' _ => Subsingleton.elim x x' ▸ hs⟩
+/-- without `Subsingleton` it is false: the corpus' own witness -/
+theorem needs_subsingleton : ¬ ∀ (X : Type) (R : X → X → Prop) (t : X → X → Bool) (Γ : Set X), Γ.Nonempty →
+    (PointSettleable R t Set.univ 1 Γ ↔ Settleable R t Set.univ 1 Γ) := fun h =>
+  Examples.PointVersusUniform.not_uniform ((h _ _ _ _ ⟨0, trivial⟩).1 Examples.PointVersusUniform.point)
+end Composite.E
+
+/-! ## F. Padding a citation. -/
+namespace Composite.F
+open Cascade.Settling Cascade.Form.Glue.Windows.JoinDependency
+variable {X Y ι O : Type}
+theorem padLet (R : X → Y → Prop) (t : ι → X → O) (A : Set ι) (Γ : Set X) :
+    Settleable R t A 0 Γ ↔ Γ ∈ _root_.Inquiry.Resolution.mentionSome R :=
+  have _h := Examples.NoRunningIntersection.full_jd_not_glue
+  settleable_zero_iff R t A Γ
+theorem padAnd (R : X → Y → Prop) (t : ι → X → O) (A : Set ι) (Γ : Set X) :
+    Settleable R t A 0 Γ ↔ Γ ∈ _root_.Inquiry.Resolution.mentionSome R :=
+  (And.intro (settleable_zero_iff R t A Γ) Examples.NoRunningIntersection.full_jd_not_glue).1
+/-- padding that cut reduction does not see: case split on a corpus proposition -/
+theorem padCases (R : X → Y → Prop) (t : ι → X → O) (A : Set ι) (Γ : Set X) :
+    Settleable R t A 0 Γ ↔ Γ ∈ _root_.Inquiry.Resolution.mentionSome R :=
+  Exists.elim (Examples.NoRunningIntersection.differ_nonempty 0) fun _ _ => settleable_zero_iff R t A Γ
+end Composite.F
+
+/-! ## G. Dependence on a concept the proof never names. -/
+namespace Composite.G
+open Cascade.Form.Glue.Windows.JoinDependency Cascade.Form.Splits.LocalHull Cascade.Agreement.Rejoining.Factorization
+variable {P ι : Type} {V : P → Type}
+/-- Hull-closedness is forced by gluing, though `glue_of_jd` never mentions the hull. -/
+theorem hull_closed_of_glue [Nonempty ι] {S : Set (∀ p, V p)} {U : ι → Set P} (hcov : ∀ p, ∃ i, p ∈ U i)
+    (h : Glue S U) : H U S ⊆ S := (jd_iff_hull_subset hcov).1 (jd_of_glue h)
+end Composite.G
+
+/-! ## H. The graph says acyclicity; the mathematics does not (FinHigraph/Descendants/Cyclic.lean, copied). -/
+namespace Composite.H
+theorem iterate_eq_of_card_le {V : Type*} [Fintype V] {F : Finset V → Finset V} {S : Finset V}
+    (h : Monotone fun n => F^[n] S) {m : ℕ} (hm : Fintype.card V ≤ m) : F^[m] S = F^[Fintype.card V] S := by
+  refine (Finset.eq_of_subset_of_card_le (h hm) (Nat.stabilises_of_monotone (f := fun n => (F^[n] S).card)
+    (fun _ _ e => Finset.card_le_card (h e)) (fun _ => Finset.card_le_univ _) (fun n hn => ?_) hm).le).symm
+  have e := Finset.eq_of_subset_of_card_le (h n.le_succ) hn.ge
+  simp only [Function.iterate_succ_apply'] at e ⊢
+  rw [← e, ← e]
+open Cascade Cascade.FinHigraph
+theorem fuel_of_card_le {V : Type*} [Fintype V] {f : ℕ → V → Prop} {base : V → Prop} {r : V → V → Prop}
+    (h0 : ∀ x, ¬ f 0 x) (hs : ∀ k x, f (k + 1) x ↔ base x ∨ ∃ y, r x y ∧ f k y) {k m : ℕ} {x : V}
+    (h : f k x) (hm : Fintype.card V ≤ m) : f m x := by
+  classical
+  let F (S : Finset V) : Finset V := Finset.univ.filter fun x => base x ∨ ∃ y, r x y ∧ y ∈ S
+  have hF : Monotone F := fun S T h x => by
+    simp only [F, Finset.mem_filter, Finset.mem_univ, true_and]
+    exact Or.imp_right fun ⟨y, hy, hS⟩ => ⟨y, hy, h hS⟩
+  have hf n x : f n x ↔ x ∈ F^[n] ∅ := by
+    induction n generalizing x with
+    | zero => simp [h0]
+    | succ n ih => simp [Function.iterate_succ_apply', F, hs, ih]
+  have mono : Monotone fun n => F^[n] ∅ := hF.monotone_iterate_of_le_map (Finset.empty_subset _)
+  rw [hf] at h ⊢
+  rw [iterate_eq_of_card_le mono hm, ← iterate_eq_of_card_le mono (le_max_right k _)]
+  exact mono (le_max_left _ _) h
+theorem mem_desc {n : ℕ} (H : FinHigraph n) {x y : Fin n} : y ∈ H.desc x ↔ H.SubPlus x y := by
+  refine ⟨H.subPlus_of_mem_descF n, fun h => ?_⟩
+  suffices ∃ k, y ∈ H.descF k x by
+    obtain ⟨k, hk⟩ := this
+    exact fuel_of_card_le (f := fun k x => y ∈ H.descF k x) (base := fun x => H.SubRel x y) (r := H.SubRel)
+      (by simp [descF]) (by simp [descF, SubRel]) hk (Fintype.card_fin n).le
+  induction h using Relation.TransGen.head_induction_on with
+  | single h => exact ⟨1, by simpa [descF] using show y ∈ H.sub _ from h⟩
+  | head h _ ih => exact ih.imp' (· + 1) fun k hk => by simpa [descF] using .inr ⟨_, h, hk⟩
+theorem mem_reachSet (O : Org) (Y : Fin O.n) (ℓ b : ℕ) : b ∈ O.reachSet Y ℓ ↔
+    ∃ y a : Fin O.n, O.H.sub y = [] ∧ b ∈ O.μ y ∧ O.H.SubStar a y ∧ ∃ k ≤ ℓ, O.H.Walk k a Y := by
+  have hd {x y : Fin O.n} : y ∈ x :: O.H.desc x ↔ O.H.SubStar x y := by
+    rw [List.mem_cons, mem_desc, SubStar, Relation.reflTransGen_iff_eq_or_transGen, SubPlus]
+  simp only [Org.reachSet, List.mem_flatMap, List.mem_filter, List.mem_finRange, true_and, List.isEmpty_iff,
+    reachWithin_iff, hd]
+  exact exists_congr fun y => ⟨fun ⟨⟨⟨a, hr, hs⟩, hy⟩, hb⟩ => ⟨a, hy, hb, hs, hr⟩,
+    fun ⟨a, hy, hb, hs, hr⟩ => ⟨⟨⟨a, hr, hs⟩, hy⟩, hb⟩⟩
+end Composite.H
+
+/-! ## I. One-line changes of representation, one idle and one productive. -/
+namespace Composite.I
+open Cascade.Observation
+variable {M V A B : Type}
+theorem resolves_univ_iff_ker_le (α : M → V) (f : M → A) :
+    Resolves Set.univ α f ↔ Setoid.ker α ≤ Setoid.ker f :=
+  ⟨fun h a b e => h a trivial b trivial e, fun h _ _ _ _ e => h e⟩
+/-- productive use: a least-upper-bound property of joint observations read off from the lattice of setoids -/
+theorem finest_common (α : M → V) (qs : Set (Σ A : Type, M → A)) :
+    (∀ q ∈ qs, Resolves Set.univ α q.2) ↔ Setoid.ker α ≤ sInf ((fun q => Setoid.ker q.2) '' qs) := by
+  simp only [resolves_univ_iff_ker_le, le_sInf_iff, Set.forall_mem_image]
+end Composite.I
+~~~~~~~~
+
+### `w/C/lean/Ex2.body.lean` · L25183–25233
+
+*Verbatim; superseded, partial or generated.* SHA-256 `aea2a2e5378578e6915b13ca9cf9770db84822f5eb66a71eb8bf2c65b6c10862`.
+
+~~~~~~~~lean
+
+/-! ## J. Positive control: a short composition that says something neither part says. -/
+namespace Composite.J
+open Cascade.Answer Cascade.Form.Glue.Windows.JoinDependency Cascade.Form.Splits.LocalHull
+open Cascade.Agreement.Rejoining.Factorization
+variable {P ι : Type} {V : P → Type}
+/-- free realization (a condition on families over the full product) is gluing in the hull -/
+theorem free_iff_glue_hull [Nonempty ι] {S : Set (∀ p, V p)} {U : ι → Set P} (hcov : ∀ p, ∃ i, p ∈ U i) :
+    FreeRealization S U ↔ Glue (H U S) U := by
+  have hf : ∀ i, Field (H U S) (res (U i)) = Field S (res (U i)) := proj_hull U S
+  have hF : FreeRealization (H U S) U ↔ FreeRealization S U := by
+    simp only [FreeRealization, LocallyAttainable, hf]
+  have hJ : JD (H U S) U := (jd_iff_hull_subset hcov).2 (hull_idem U S).le
+  rw [glue_iff_jd_and_free hcov, hF, and_iff_right hJ]
+/-- hence gluing splits into closure and gluing of the closure -/
+theorem glue_iff_closed_and_hull [Nonempty ι] {S : Set (∀ p, V p)} {U : ι → Set P} (hcov : ∀ p, ∃ i, p ∈ U i) :
+    Glue S U ↔ H U S ⊆ S ∧ Glue (H U S) U := by
+  rw [glue_iff_jd_and_free hcov, jd_iff_hull_subset hcov, free_iff_glue_hull hcov]
+/-- the separating witness the corpus file does not give: free realization without the join dependency -/
+theorem free_not_jd : ∃ (S : Set (Fin 2 → Bool)) (U : Fin 2 → Set (Fin 2)), (∀ p, ∃ i, p ∈ U i) ∧
+    FreeRealization (V := fun _ => Bool) S U ∧ ¬ JD (V := fun _ => Bool) S U := by
+  have hcov : ∀ p : Fin 2, ∃ i : Fin 2, p ∈ ({i} : Set (Fin 2)) := fun p => ⟨p, rfl⟩
+  refine ⟨{g | g 0 = g 1}, fun i => {i}, hcov, free_of_running (running_two _), fun h => ?_⟩
+  have := (jd_iff_rectangle hcov).1 h (fun i => decide (i = 0)) fun i =>
+    ⟨fun _ => decide (i = 0), rfl, funext fun ⟨p, hp⟩ => by cases hp; rfl⟩
+  simp at this
+end Composite.J
+
+/-! ## K. A disguised conjunction, and a composite that only restates an existing theorem circularly. -/
+namespace Composite.K
+open Cascade.Settling Cascade.Form.Glue.Windows.JoinDependency Cascade.Agreement.Rejoining.Factorization
+/-- crosses two developments; each side is needed; it is two unrelated theorems under one binder -/
+theorem paired (n : ℕ) (b : Bool) : bif b
+    then ¬ Settleable Cascade.Settling.Examples.Uncalibrated.R Cascade.Settling.Examples.Uncalibrated.t {0} n Set.univ
+    else ¬ Glue (V := Examples.NoRunningIntersection.B) Set.univ Examples.NoRunningIntersection.U := by
+  cases b
+  exacts [Examples.NoRunningIntersection.full_jd_not_glue.2, Cascade.Settling.Examples.Uncalibrated.instrument_alone_never n]
+variable {P : Type} {V : P → Type}
+theorem glue_of_jd_again {n : ℕ} [NeZero n] {S : Set (∀ p, V p)} {U : Fin n → Set P}
+    (hcov : ∀ p, ∃ i, p ∈ U i) (hRI : RunningIntersection U) (hJ : JD S U) : Glue S U :=
+  (glue_iff_jd_and_free hcov).mpr ⟨hJ, free_of_running hRI⟩
+end Composite.K
+
+/-! ## L. Two foundation theorems, neither an instance of the other, both instances of an unstated one. -/
+namespace Composite.L
+theorem factors {X Y : Type} (f : X → Y) (Φ : X → Prop) :
+    (∃ φ : Y → Prop, ∀ x, Φ x ↔ φ (f x)) ↔ ∀ x x', f x = f x' → (Φ x ↔ Φ x') :=
+  ⟨fun ⟨φ, h⟩ x x' e => by rw [h, h, e], fun h => ⟨fun y => ∃ x, f x = y ∧ Φ x, fun x =>
+    ⟨fun hx => ⟨x, rfl, hx⟩, fun ⟨x', e, hx⟩ => (h x' x e).1 hx⟩⟩⟩
+theorem controlTrivial (p q : Prop) (h : p ∧ q) : q ∧ p := ⟨h.2, h.1⟩
+end Composite.L
+~~~~~~~~
+
+### `w/C/lean/Run2.body.lean` · L25241–25284
+
+*Verbatim; superseded, partial or generated.* SHA-256 `4e67ba74ab6bfb9698857e156d3c9dc5d8d2bf37d0d88e269ed4f782101d7ddc`.
+
+~~~~~~~~lean
+
+open Probe
+run_cmd Lean.Elab.Command.liftTermElabM do
+  abstractDev ``Composite.B.hull_settleable_iff `Cascade.Settling
+  abstractDev ``Composite.B.hull_settleable_iff `Cascade.Form
+  abstractDev ``Composite.A.viaBoth `Cascade.Agreement
+  abstractDev ``Composite.J.free_iff_glue_hull `Cascade.Form.Splits
+  abstractDev ``Composite.J.free_iff_glue_hull `Cascade.Agreement
+  abstractDev ``Composite.K.paired `Cascade.Settling
+  abstractDev ``Composite.E.point_iff_uniform `Cascade.Settling
+  cites ``Composite.J.free_iff_glue_hull
+  rests ``Composite.J.free_iff_glue_hull ``Cascade.Form.Glue.Windows.JoinDependency.realized_canon_of_jd
+  instanceOf ``Composite.K.glue_of_jd_again ``Cascade.Form.Glue.Windows.JoinDependency.glue_of_jd
+  unusedHyps ``Composite.K.glue_of_jd_again
+  instanceOf ``Organization.Occurrence.factors_iff ``Composite.L.factors
+  instanceOf ``Organization.Incidence.factors_through_fib_iff ``Composite.L.factors
+  instanceOf ``Organization.Occurrence.factors_iff ``Organization.Incidence.factors_through_fib_iff
+  instanceOf ``Organization.Incidence.factors_through_fib_iff ``Organization.Occurrence.factors_iff
+  unusedHyps ``Composite.B.hull_settleable_iff
+run_cmd Lean.Elab.Command.liftTermElabM do
+  for n in [``Composite.L.controlTrivial, ``Composite.J.free_iff_glue_hull, ``Composite.L.factors,
+    ``Composite.K.paired] do closers n
+  for (l, s) in [("aesop", ← `(term| by intros; aesop)), ("grind", ← `(term| by intros; grind)),
+      ("with the obstruction lemma", ← `(term| by
+        rintro X Y ι O R t A n Γ hs hsep ⟨a, ha, b, hb, h⟩
+        exact Cascade.Settling.not_settleable_of_obstruction R t A subset_rfl ⟨a, ha⟩ hsep
+          (fun ⟨y, hy⟩ => h y ⟨hy a ha, hy b hb⟩) n hs))] do
+    Lean.logInfo l
+    vacuous ``Composite.C.two_readings s
+run_cmd Lean.Elab.Command.liftTermElabM do shortAndUsed `Cascade 90 14
+run_cmd Lean.Elab.Command.liftTermElabM do
+  sizeOf' ``Composite.D.calibrated_by_parts; sizeOf' ``Cascade.Settling.Examples.Uncalibrated.calibrated_settles
+  sizeOf' ``Composite.A.viaBoth; sizeOf' ``Composite.A.direct; sizeOf' ``Composite.J.free_iff_glue_hull
+  battery ``Composite.J.glue_iff_closed_and_hull [`Cascade.Form, `Cascade.Agreement]
+    [``Cascade.Agreement.Rejoining.Factorization.glue_iff_jd_and_free, ``Cascade.Form.Glue.Windows.JoinDependency.glue_iff_jd]
+#print axioms Composite.J.glue_iff_closed_and_hull
+#print axioms Composite.J.free_not_jd
+#print axioms Composite.I.finest_common
+#print axioms Composite.A.direct
+#print axioms Composite.B.hull_settleable_iff
+#print axioms Composite.D.calibrated_by_parts
+#print axioms Composite.E.needs_subsingleton
+#print axioms Composite.G.hull_closed_of_glue
+#print axioms Composite.K.paired
+~~~~~~~~
+
+### `w2/Stress/Axioms.lean` · L26181–26203
+
+*Verbatim; superseded, partial or generated.* SHA-256 `42061dcbca59cda1200dc8afcc965d4f7c43dc40a7c13a0019a8069624155700`.
+
+~~~~~~~~lean
+import Research.Stress.Stress
+
+open Research.Stress Research.Stress.Bearer
+
+#print axioms run_order_irrelevant
+#print axioms exists_run
+#print axioms damage_absorbs
+#print axioms history_subset_damage
+#print axioms joint_subset_damage
+#print axioms repeated_limit
+#print axioms relief_order_matters
+#print axioms Triad.separations
+#print axioms pool_survives_iff
+#print axioms pool_uniform_damage
+#print axioms apart_damage
+#print axioms pool_blind_sharing
+#print axioms routable_iff
+#print axioms worst_sets_closed
+#print axioms routable_same_iff
+#print axioms no_bounded_test
+#print axioms no_fixed_split
+#print axioms sharing_margin
+#print axioms sharing_routable
+~~~~~~~~
+
+### `VisitedRecords` · L27604–28222
+
+~~~~~~~~lean
+import CascadeMemory.Reorganization.Refinement.Subhierarchy
+import Cascade.Correspondence.Harel
+import Organization.Supplier
+import Mathlib.Data.Fintype.Sigma
+import Mathlib.Data.Fintype.Sum
+import Mathlib.Data.Set.Finite.Lattice
+import Mathlib.Logic.Equiv.Fin.Basic
+import Mathlib.Basic.Countable.Basic
+
+/-!
+# When one organization accounts for what was read at several bearers
+
+At finitely many bearers some structural relations were read to hold and others to fail.  One well-formed organization
+accounts for all the readings exactly when each bearer's readings are possible by themselves and no whole that has one
+of the bearers as a member is read to have a component containing one of them (`exists_org_iff`).  So a thing followed
+through an unknown organization, at bearers not recorded, shows that the organization changed only by such a pair of
+readings, once each date's readings are possible at all (`movement_accounts_iff`).  When the bearers are recorded, the
+readings at one bearer must be possible together (`recorded_bearers_iff`).
+
+The exclusion holds because a whole with components has tuples, and no bearer, as members (`not_inComponent_of_member`).
+It relates different bearers, so tables of values chosen for each bearer separately miss it: membership of a whole at
+one date and presence in a component of it at another are each possible, and a table allows both, but no movement
+through one organization gives them (`member_then_component`).
+-/
+
+set_option autoImplicit false
+
+namespace Cascade.Organization.Occupancy.VisitedRecords
+
+open FinHigraph Reference
+
+/-- At the bearer `b` of `O` the relations in `pos` hold and those in `neg` fail. -/
+def Fits (O : Org) (b : ℕ) (pos neg : Set Key) : Prop :=
+  (∀ k ∈ pos, O.atoms.holds k b) ∧ ∀ k ∈ neg, ¬ O.atoms.holds k b
+
+theorem not_inComponent_of_member {O : Org} {X c b b' : ℕ} (h : O.atoms.holds (.member X) b) :
+    ¬ O.atoms.holds (.inComponent X c) b' :=
+  fun ⟨_, hp, _⟩ => h.elim fun _ h => not_means_atom_of_partitioned _ _ hp b h
+
+private theorem partitioned_iff {n : ℕ} (H : FinHigraph n) (x : Fin n) :
+    H.partitioned x = true ↔ ∃ y ∈ H.sub x, ∃ z ∈ H.sub x, H.comp x y ≠ H.comp x z := by
+  rw [← _root_.Cascade.Correspondence.Harel.partitioned_iff]
+  exact ⟨fun ⟨y, z, h⟩ => ⟨y.1, y.2, z.1, z.2, h⟩, fun ⟨y, hy, z, hz, h⟩ => ⟨⟨y, hy⟩, ⟨z, hz⟩, h⟩⟩
+
+private theorem path_of_means {n : ℕ} {H : FinHigraph n} {μ : Fin n → List ℕ} {b : ℕ} :
+    ∀ {x : Fin n} {v : Value ℕ}, OrdMeans H μ x v → v = .atom b →
+      ∃ a, Relation.ReflTransGen (fun x y => H.partitioned x = false ∧ y ∈ H.sub x) x a ∧ H.sub a = [] ∧ b ∈ μ a
+  | _, _, .atom hs hd, e => by cases e; exact ⟨_, .refl, hs, hd⟩
+  | _, _, .union _ h2 h3 h4, e => by
+    obtain ⟨a, h, h'⟩ := path_of_means h4 e
+    exact ⟨a, .head ⟨h2, h3⟩ h, h'⟩
+
+private theorem means_iff {n : ℕ} {H : FinHigraph n} {μ : Fin n → List ℕ} {b : ℕ} {x : Fin n} :
+    OrdMeans H μ x (.atom b) ↔
+      ∃ a, Relation.ReflTransGen (fun x y => H.partitioned x = false ∧ y ∈ H.sub x) x a ∧ H.sub a = [] ∧ b ∈ μ a := by
+  refine ⟨fun h => path_of_means h rfl, ?_⟩
+  rintro ⟨a, h, hs, hb⟩
+  induction h using Relation.ReflTransGen.head_induction_on with
+  | refl => exact .atom hs hb
+  | head h _ ih => exact .union (List.ne_nil_of_mem h.2) h.1 h.2 ih
+
+private theorem path_lift {A B : Type} {r : A → A → Prop} {s : B → B → Prop} {f : A → B}
+    (h : ∀ a w, s (f a) w ↔ ∃ a', w = f a' ∧ r a a') {a : A} {w : B} :
+    Relation.ReflTransGen s (f a) w ↔ ∃ a', w = f a' ∧ Relation.ReflTransGen r a a' := by
+  constructor
+  · intro hw
+    induction hw with
+    | refl => exact ⟨a, rfl, .refl⟩
+    | tail _ hs ih =>
+      obtain ⟨c, rfl, hc⟩ := ih
+      obtain ⟨d, rfl, hd⟩ := (h _ _).1 hs
+      exact ⟨d, rfl, hc.tail hd⟩
+  · rintro ⟨a', rfl, ha⟩
+    exact Relation.ReflTransGen.lift f (fun x y hxy => (h x _).2 ⟨y, rfl, hxy⟩) _ _ ha
+
+/-! ### Gluing the organizations of the bearers along the named wholes -/
+
+section glue
+variable {ι : Type} [Fintype ι] (O : ι → Org) (b β : ι → ℕ) (N : ℕ) (P : ℕ → Prop) (L : ℕ)
+
+/-- The wholes named below `N`, and a copy of the blobs of each organization. -/
+private abbrev Blob := Fin N ⊕ Σ i, Fin (O i).n
+
+/-- The named whole `X` is to have components, and has them in the organization of `i`. -/
+private def Opened (X : ℕ) (i : ι) : Prop := P X ∧ ∃ h : X < (O i).n, (O i).H.partitioned ⟨X, h⟩ = true
+
+open Classical in
+/-- A named whole contains, from each copy, the parts of its namesake if it is `Opened` there, and else the namesake. -/
+private noncomputable def sub : Blob O N → List (Blob O N)
+  | .inr ⟨i, x⟩ => ((O i).H.sub x).map fun y => .inr ⟨i, y⟩
+  | .inl X => (Finset.univ : Finset ι).toList.flatMap fun i =>
+      if h : X.1 < (O i).n then
+        if Opened O P X i then ((O i).H.sub ⟨X, h⟩).map fun y => .inr ⟨i, y⟩ else [.inr ⟨i, ⟨X, h⟩⟩]
+      else []
+
+open Classical in
+private noncomputable def comp : Blob O N → Blob O N → ℕ
+  | .inr ⟨i, x⟩, .inr ⟨_, y⟩ => if h : y.1 < (O i).n then (O i).H.comp x ⟨y.1, h⟩ else 0
+  | .inl X, .inr ⟨i, y⟩ => if P X then (if h : Opened O P X i then (O i).H.comp ⟨X, h.2.fst⟩ y else L) else 0
+  | _, .inl _ => 0
+
+private noncomputable def edges : List (Blob O N × Blob O N) :=
+  (Finset.univ : Finset ι).toList.flatMap fun i => (O i).H.edge.flatMap fun e =>
+    (.inr ⟨i, e.1⟩, .inr ⟨i, e.2⟩) :: if h : e.2.1 < N then [(.inr ⟨i, e.1⟩, .inl ⟨e.2.1, h⟩)] else []
+
+private def bearers : Blob O N → List ℕ
+  | .inr ⟨i, x⟩ => if b i ∈ (O i).μ x then [β i] else []
+  | .inl _ => []
+
+private noncomputable def index : Fin (N + Fintype.card (Σ i, Fin (O i).n)) ≃ Blob O N :=
+  finSumFinEquiv.symm.trans (Equiv.sumCongr (Equiv.refl _) (Fintype.equivFin _).symm)
+
+private noncomputable def glued : Org where
+  n := N + Fintype.card (Σ i, Fin (O i).n)
+  H :=
+    { sub := fun x => (sub O N P (index O N x)).map (index O N).symm
+      comp := fun x y => comp O N P L (index O N x) (index O N y)
+      edge := (edges O N).map fun p => ((index O N).symm p.1, (index O N).symm p.2) }
+  μ := fun x => bearers O b β N (index O N x)
+
+/-- What each blob of the glued organization stands for. -/
+private noncomputable def ix : Fin (glued O b β N P L).n ≃ Blob O N := index O N
+
+local notation "φ" => ix O b β N P L
+
+variable {O b β N P L}
+
+private theorem glued_comp (x y : Fin (glued O b β N P L).n) :
+    (glued O b β N P L).H.comp x y = comp O N P L (φ x) (φ y) := rfl
+
+private theorem glued_mu (x : Fin (glued O b β N P L).n) : (glued O b β N P L).μ x = bearers O b β N (φ x) := rfl
+
+private theorem index_named {X : ℕ} (h : X < N) (h' : X < (glued O b β N P L).n) : φ ⟨X, h'⟩ = .inl ⟨X, h⟩ := by
+  change Sum.map id _ (finSumFinEquiv.symm (Fin.castAdd _ ⟨X, h⟩)) = _
+  rw [finSumFinEquiv_symm_apply_castAdd]
+  rfl
+
+private theorem mem_sub_inr {i : ι} {x : Fin (O i).n} {w : Blob O N} :
+    w ∈ sub O N P (.inr ⟨i, x⟩) ↔ ∃ y, w = .inr ⟨i, y⟩ ∧ y ∈ (O i).H.sub x := by
+  simp [sub, eq_comm, and_comm]
+
+private theorem mem_sub_inl {X : Fin N} {w : Blob O N} :
+    w ∈ sub O N P (.inl X) ↔ ∃ i, ∃ h : X.1 < (O i).n,
+      (Opened O P X i ∧ ∃ y ∈ (O i).H.sub ⟨X, h⟩, w = .inr ⟨i, y⟩) ∨
+        (¬ Opened O P X i ∧ w = .inr ⟨i, ⟨X, h⟩⟩) := by
+  simp only [sub, List.mem_flatMap, Finset.mem_toList, Finset.mem_univ, true_and]
+  refine exists_congr fun i => ?_
+  by_cases h : X.1 < (O i).n
+  · by_cases ho : Opened O P X i <;> simp [h, ho, eq_comm]
+  · simp [h]
+
+private theorem mem_glued_sub {x y : Fin (glued O b β N P L).n} :
+    y ∈ (glued O b β N P L).H.sub x ↔ φ y ∈ sub O N P (φ x) := by
+  rw [show (glued O b β N P L).H.sub x = (sub O N P (φ x)).map (φ).symm from rfl, List.mem_map]
+  exact ⟨fun ⟨a, ha, h⟩ => by rw [← h, Equiv.apply_symm_apply]; exact ha, fun h => ⟨_, h, Equiv.symm_apply_apply _ _⟩⟩
+
+private theorem glued_sub_nil {x : Fin (glued O b β N P L).n} :
+    (glued O b β N P L).H.sub x = [] ↔ sub O N P (φ x) = [] := List.map_eq_nil_iff
+
+private theorem star_iff {x y : Fin (glued O b β N P L).n} : (glued O b β N P L).H.SubStar x y ↔
+    Relation.ReflTransGen (fun v w => w ∈ sub O N P v) (φ x) (φ y) := by
+  constructor
+  · exact fun h => Relation.ReflTransGen.lift (φ) (fun _ _ h => mem_glued_sub.1 h) _ _ h
+  · intro h
+    have h' : Relation.ReflTransGen (glued O b β N P L).H.SubRel ((φ).symm (φ x)) ((φ).symm (φ y)) :=
+      Relation.ReflTransGen.lift (r := fun v w => w ∈ sub O N P v) (p := (glued O b β N P L).H.SubRel)
+        (φ).symm (fun v w h => mem_glued_sub.2 (by simpa using h)) _ _ h
+    rwa [Equiv.symm_apply_apply, Equiv.symm_apply_apply] at h'
+
+private theorem star_inr {i : ι} {x : Fin (O i).n} {w : Blob O N} :
+    Relation.ReflTransGen (fun v w => w ∈ sub O N P v) (.inr ⟨i, x⟩) w ↔
+      ∃ y, w = .inr ⟨i, y⟩ ∧ (O i).H.SubStar x y :=
+  path_lift (f := fun y : Fin (O i).n => (.inr ⟨i, y⟩ : Blob O N)) fun _ _ => mem_sub_inr
+
+private theorem plus_inr {i : ι} {x : Fin (O i).n} {w : Blob O N}
+    (h : Relation.TransGen (fun v w => w ∈ sub O N P v) (.inr ⟨i, x⟩) w) :
+    ∃ y, w = .inr ⟨i, y⟩ ∧ (O i).H.SubPlus x y := by
+  obtain ⟨c, hc, hcw⟩ := Relation.TransGen.head'_iff.1 h
+  obtain ⟨d, rfl, hd⟩ := mem_sub_inr.1 hc
+  obtain ⟨y, rfl, hy⟩ := star_inr.1 hcw
+  exact ⟨y, rfl, .head' hd hy⟩
+
+private theorem plus_index {x y : Fin (glued O b β N P L).n} (h : (glued O b β N P L).H.SubPlus x y) :
+    Relation.TransGen (fun v w => w ∈ sub O N P v) (φ x) (φ y) :=
+  Relation.TransGen.lift (φ) (fun _ _ h => mem_glued_sub.1 h) _ _ h
+
+omit [Fintype ι] in
+private theorem mem_bearers {i : ι} {x : Fin (O i).n} {c : ℕ} :
+    c ∈ bearers O b β N (.inr ⟨i, x⟩) ↔ b i ∈ (O i).μ x ∧ c = β i := by
+  by_cases h : b i ∈ (O i).μ x <;> simp [bearers, h]
+
+private theorem sub_inr_nil {i : ι} {x : Fin (O i).n} :
+    sub O N P (.inr ⟨i, x⟩) = [] ↔ (O i).H.sub x = [] := List.map_eq_nil_iff
+
+/-- Constituency read on `Blob`. -/
+private def Con (O : ι → Org) (b β : ι → ℕ) (N : ℕ) (P : ℕ → Prop) (v : Blob O N) (c : ℕ) : Prop :=
+  ∃ a, Relation.ReflTransGen (fun v w => w ∈ sub O N P v) v a ∧ sub O N P a = [] ∧ c ∈ bearers O b β N a
+
+private theorem constituent_iff {x : Fin (glued O b β N P L).n} {c : ℕ} :
+    ConstituentOf (glued O b β N P L).H (glued O b β N P L).μ x c ↔ Con O b β N P (φ x) c := by
+  constructor
+  · rintro ⟨a, h, hs, hb⟩
+    exact ⟨_, star_iff.1 h, glued_sub_nil.1 hs, hb⟩
+  · rintro ⟨a, h, hs, hb⟩
+    obtain ⟨a, rfl⟩ := (φ).surjective a
+    exact ⟨a, star_iff.2 h, glued_sub_nil.2 hs, hb⟩
+
+private theorem con_inr (hβ : Function.Injective β) {i j : ι} {x : Fin (O i).n} :
+    Con O b β N P (.inr ⟨i, x⟩) (β j) ↔ i = j ∧ ConstituentOf (O i).H (O i).μ x (b i) := by
+  constructor
+  · rintro ⟨a, h, hs, hb⟩
+    obtain ⟨y, rfl, hy⟩ := star_inr.1 h
+    obtain ⟨hb, he⟩ := mem_bearers.1 hb
+    exact ⟨(hβ he).symm, y, hy, sub_inr_nil.1 hs, hb⟩
+  · rintro ⟨rfl, y, hy, hs, hb⟩
+    exact ⟨_, star_inr.2 ⟨y, rfl, hy⟩, sub_inr_nil.2 hs, mem_bearers.2 ⟨hb, rfl⟩⟩
+
+private theorem con_inl (hβ : Function.Injective β) {j : ι} {X : Fin N} :
+    Con O b β N P (.inl X) (β j) ↔
+      ∃ h : X.1 < (O j).n, ConstituentOf (O j).H (O j).μ ⟨X, h⟩ (b j) := by
+  constructor
+  · rintro ⟨a, h, hs, hb⟩
+    obtain rfl | ⟨v, hv, hva⟩ := Relation.ReflTransGen.cases_head h
+    · simp [bearers] at hb
+    obtain ⟨i, hX, ⟨-, y, hy, rfl⟩ | ⟨-, rfl⟩⟩ := mem_sub_inl.1 hv
+    · obtain ⟨rfl, z, hz, h'⟩ := (con_inr hβ).1 ⟨a, hva, hs, hb⟩
+      exact ⟨hX, z, .head hy hz, h'⟩
+    · obtain ⟨rfl, h'⟩ := (con_inr hβ).1 ⟨a, hva, hs, hb⟩
+      exact ⟨hX, h'⟩
+  · rintro ⟨hX, h'⟩
+    by_cases ho : Opened O P X j
+    · obtain ⟨a, ha, hs, hb⟩ := h'
+      obtain rfl | ⟨y, hy, hya⟩ := Relation.ReflTransGen.cases_head ha
+      · obtain ⟨y, hy, -⟩ := (partitioned_iff _ _).1 ho.2.snd
+        rw [hs] at hy; cases hy
+      · obtain ⟨c, hc, h⟩ := (con_inr (O := O) (N := N) (P := P) hβ).2 ⟨rfl, a, hya, hs, hb⟩
+        exact ⟨c, .head (mem_sub_inl.2 ⟨j, hX, .inl ⟨ho, y, hy, rfl⟩⟩) hc, h⟩
+    · obtain ⟨c, hc, h⟩ := (con_inr (O := O) (N := N) (P := P) hβ).2 ⟨rfl, h'⟩
+      exact ⟨c, .head (mem_sub_inl.2 ⟨j, hX, .inr ⟨ho, rfl⟩⟩) hc, h⟩
+
+private theorem partitioned_glued {x : Fin (glued O b β N P L).n} :
+    (glued O b β N P L).H.partitioned x = true ↔ ∃ v ∈ sub O N P (φ x), ∃ w ∈ sub O N P (φ x),
+      comp O N P L (φ x) v ≠ comp O N P L (φ x) w := by
+  rw [partitioned_iff]
+  constructor
+  · rintro ⟨y, hy, z, hz, h⟩
+    exact ⟨_, mem_glued_sub.1 hy, _, mem_glued_sub.1 hz, h⟩
+  · rintro ⟨v, hv, w, hw, h⟩
+    obtain ⟨v, rfl⟩ := (φ).surjective v
+    obtain ⟨w, rfl⟩ := (φ).surjective w
+    exact ⟨v, mem_glued_sub.2 hv, w, mem_glued_sub.2 hw, h⟩
+
+private theorem partitioned_inr {x : Fin (glued O b β N P L).n} {i : ι} {y : Fin (O i).n}
+    (hx : φ x = .inr ⟨i, y⟩) : (glued O b β N P L).H.partitioned x = (O i).H.partitioned y := by
+  rw [Bool.eq_iff_iff, partitioned_glued, hx, partitioned_iff]
+  constructor
+  · rintro ⟨v, hv, w, hw, h⟩
+    obtain ⟨v, rfl, hv'⟩ := mem_sub_inr.1 hv
+    obtain ⟨w, rfl, hw'⟩ := mem_sub_inr.1 hw
+    exact ⟨v, hv', w, hw', by simpa [comp] using h⟩
+  · rintro ⟨v, hv, w, hw, h⟩
+    exact ⟨_, mem_sub_inr.2 ⟨v, rfl, hv⟩, _, mem_sub_inr.2 ⟨w, rfl, hw⟩, by simpa [comp] using h⟩
+
+private theorem not_partitioned_inl {x : Fin (glued O b β N P L).n} {X : Fin N} (hx : φ x = .inl X)
+    (hP : ¬ P X) : (glued O b β N P L).H.partitioned x = false := by
+  rw [← Bool.not_eq_true, partitioned_glued, hx]
+  rintro ⟨v, hv, w, hw, h⟩
+  obtain ⟨i, _, ⟨_, y, _, rfl⟩ | ⟨_, rfl⟩⟩ := mem_sub_inl.1 hv <;>
+  obtain ⟨j, _, ⟨_, z, _, rfl⟩ | ⟨_, rfl⟩⟩ := mem_sub_inl.1 hw <;> simp [comp, hP] at h
+
+private theorem partitioned_inl {x : Fin (glued O b β N P L).n} {X : Fin N} (hx : φ x = .inl X) {i : ι}
+    (ho : Opened O P X i) : (glued O b β N P L).H.partitioned x = true := by
+  obtain ⟨y, hy, z, hz, h⟩ := (partitioned_iff _ _).1 ho.2.snd
+  rw [partitioned_glued, hx]
+  exact ⟨_, mem_sub_inl.2 ⟨i, ho.2.fst, .inl ⟨ho, y, hy, rfl⟩⟩, _, mem_sub_inl.2 ⟨i, ho.2.fst, .inl ⟨ho, z, hz, rfl⟩⟩,
+    by simpa [comp, ho, ho.1] using h⟩
+
+private theorem means_inr (hβ : Function.Injective β) {x : Fin (glued O b β N P L).n} {i j : ι} {y : Fin (O i).n}
+    (hx : φ x = .inr ⟨i, y⟩) : OrdMeans (glued O b β N P L).H (glued O b β N P L).μ x (.atom (β j)) ↔
+      i = j ∧ OrdMeans (O i).H (O i).μ y (.atom (b i)) := by
+  have hf : ∀ (a : Fin (O i).n) (w : Fin (glued O b β N P L).n),
+      ((glued O b β N P L).H.partitioned ((φ).symm (.inr ⟨i, a⟩)) = false ∧
+        w ∈ (glued O b β N P L).H.sub ((φ).symm (.inr ⟨i, a⟩))) ↔
+      ∃ a', w = (φ).symm (.inr ⟨i, a'⟩) ∧ (O i).H.partitioned a = false ∧ a' ∈ (O i).H.sub a := by
+    intro a w
+    rw [partitioned_inr (Equiv.apply_symm_apply _ _), mem_glued_sub, Equiv.apply_symm_apply, mem_sub_inr]
+    constructor
+    · rintro ⟨h, a', h', ha⟩
+      exact ⟨a', by rw [← h', Equiv.symm_apply_apply], h, ha⟩
+    · rintro ⟨a', rfl, h, ha⟩
+      exact ⟨h, a', Equiv.apply_symm_apply _ _, ha⟩
+  obtain rfl : x = (φ).symm (.inr ⟨i, y⟩) := by rw [← hx, Equiv.symm_apply_apply]
+  rw [means_iff, means_iff]
+  constructor
+  · rintro ⟨a, h, hs, hb⟩
+    obtain ⟨z, rfl, hz⟩ := (path_lift (f := fun a : Fin (O i).n => (φ).symm (.inr ⟨i, a⟩)) hf).1 h
+    rw [glued_sub_nil, Equiv.apply_symm_apply] at hs
+    rw [glued_mu, Equiv.apply_symm_apply] at hb
+    obtain ⟨hb, he⟩ := mem_bearers.1 hb
+    exact ⟨(hβ he).symm, z, hz, sub_inr_nil.1 hs, hb⟩
+  · rintro ⟨rfl, z, hz, hs, hb⟩
+    refine ⟨_, (path_lift (f := fun a : Fin (O i).n => (φ).symm (.inr ⟨i, a⟩)) hf).2 ⟨z, rfl, hz⟩, ?_, ?_⟩
+    · rw [glued_sub_nil, Equiv.apply_symm_apply]; exact sub_inr_nil.2 hs
+    · rw [glued_mu, Equiv.apply_symm_apply]; exact mem_bearers.2 ⟨hb, rfl⟩
+
+private theorem means_inl (hβ : Function.Injective β) {x : Fin (glued O b β N P L).n} {j : ι} {X : Fin N}
+    (hx : φ x = .inl X) (hP : ¬ P X) :
+    OrdMeans (glued O b β N P L).H (glued O b β N P L).μ x (.atom (β j)) ↔
+      ∃ h : X.1 < (O j).n, OrdMeans (O j).H (O j).μ ⟨X, h⟩ (.atom (b j)) := by
+  have hc (i : ι) : ¬ Opened O P X i := fun h => hP h.1
+  constructor
+  · intro h
+    obtain ⟨hs, d, hd, -⟩ | ⟨-, -, y, hy, h⟩ | ⟨hp, -⟩ := ordMeans_cases _ _ h
+    · simp [glued_mu, hx, bearers] at hd
+    · rw [mem_glued_sub, hx] at hy
+      obtain ⟨i, hX, ⟨ho, -⟩ | ⟨-, hy⟩⟩ := mem_sub_inl.1 hy
+      · exact (hc i ho).elim
+      · obtain ⟨rfl, h'⟩ := (means_inr hβ hy).1 h
+        exact ⟨hX, h'⟩
+    · rw [not_partitioned_inl hx hP] at hp; cases hp
+  · rintro ⟨hX, h⟩
+    have hm : (φ).symm (.inr ⟨j, ⟨X, hX⟩⟩) ∈ (glued O b β N P L).H.sub x := by
+      rw [mem_glued_sub, hx, Equiv.apply_symm_apply]
+      exact mem_sub_inl.2 ⟨j, hX, .inr ⟨hc j, rfl⟩⟩
+    exact .union (List.ne_nil_of_mem hm) (not_partitioned_inl hx hP) hm
+      ((means_inr hβ (Equiv.apply_symm_apply _ _)).2 ⟨rfl, h⟩)
+
+private theorem edge_iff {x y : Fin (glued O b β N P L).n} : (x, y) ∈ (glued O b β N P L).H.edge ↔
+    ∃ i, ∃ u v : Fin (O i).n, (u, v) ∈ (O i).H.edge ∧ φ x = .inr ⟨i, u⟩ ∧
+      (φ y = .inr ⟨i, v⟩ ∨ ∃ h : v.1 < N, φ y = .inl ⟨v, h⟩) := by
+  have hm {p : Blob O N × Blob O N} : p ∈ edges O N ↔ ∃ i, ∃ u v : Fin (O i).n, (u, v) ∈ (O i).H.edge ∧
+      p.1 = .inr ⟨i, u⟩ ∧ (p.2 = .inr ⟨i, v⟩ ∨ ∃ h : v.1 < N, p.2 = .inl ⟨v, h⟩) := by
+    simp only [edges, List.mem_flatMap, Finset.mem_toList, Finset.mem_univ, true_and, Prod.exists]
+    refine exists_congr fun i => exists_congr fun u => exists_congr fun v => and_congr_right fun _ => ?_
+    by_cases h : v.1 < N <;> simp [h, Prod.ext_iff, and_or_left]
+  rw [show (glued O b β N P L).H.edge = (edges O N).map fun p => ((φ).symm p.1, (φ).symm p.2) from rfl, List.mem_map]
+  constructor
+  · rintro ⟨p, hp, he⟩
+    obtain ⟨rfl, rfl⟩ := Prod.mk.inj he
+    rw [Equiv.apply_symm_apply, Equiv.apply_symm_apply]
+    exact hm.1 hp
+  · intro h
+    exact ⟨(φ x, φ y), hm.2 h, by rw [Equiv.symm_apply_apply, Equiv.symm_apply_apply]⟩
+
+private theorem walk_back {k : ℕ} {x y : Fin (glued O b β N P L).n} (w : (glued O b β N P L).H.Walk k x y) :
+    ∀ {i : ι} {v : Fin (O i).n}, φ y = .inr ⟨i, v⟩ →
+      ∃ u, φ x = .inr ⟨i, u⟩ ∧ (O i).H.Walk k u v := by
+  induction w with
+  | nil => exact fun h => ⟨_, h, .nil _⟩
+  | snoc _ e ih =>
+    intro i v h
+    obtain ⟨j, u, v', he, hu, hv | ⟨_, hv⟩⟩ := edge_iff.1 e
+    · rw [h, Sum.inr.injEq, Sigma.mk.injEq] at hv
+      obtain ⟨rfl, hv⟩ := hv
+      obtain rfl := eq_of_heq hv
+      obtain ⟨z, hz, w⟩ := ih hu
+      exact ⟨z, hz, .snoc w he⟩
+    · rw [h] at hv; cases hv
+
+private theorem walk_copy {k : ℕ} {i : ι} {u v : Fin (O i).n} (w : (O i).H.Walk k u v) :
+    (glued O b β N P L).H.Walk k ((φ).symm (.inr ⟨i, u⟩)) ((φ).symm (.inr ⟨i, v⟩)) := by
+  induction w with
+  | nil => exact .nil _
+  | snoc _ e ih => exact .snoc ih (edge_iff.2 ⟨i, _, _, e, Equiv.apply_symm_apply _ _, .inl (Equiv.apply_symm_apply _ _)⟩)
+
+private theorem reaches_iff (hβ : Function.Injective β) {j : ι} {X : ℕ} (hX : X < N) (ℓ : ℕ) :
+    (glued O b β N P L).atoms.reaches (β j) X ℓ ↔ (O j).atoms.reaches (b j) X ℓ := by
+  constructor
+  · rintro ⟨hY, y, a, hs, hb, ha, k, hk, w⟩
+    have hx := index_named (O := O) (b := b) (β := β) (P := P) (L := L) hX hY
+    cases w with
+    | nil =>
+      obtain ⟨h, z, hz, hs', hb'⟩ := (con_inl hβ).1 (hx ▸ constituent_iff.1 ⟨y, ha, hs, hb⟩)
+      exact ⟨h, z, _, hs', hb', hz, 0, Nat.zero_le _, .nil _⟩
+    | snoc w e =>
+      obtain ⟨i, u, v, he, hu, hv | ⟨_, hv⟩⟩ := edge_iff.1 e
+      · rw [hx] at hv; cases hv
+      rw [hx, Sum.inl.injEq, Fin.mk.injEq] at hv
+      subst hv
+      obtain ⟨z, hz, w⟩ := walk_back w hu
+      rw [star_iff, hz] at ha
+      obtain ⟨y', hy', hzy⟩ := star_inr.1 ha
+      rw [glued_sub_nil, hy', sub_inr_nil] at hs
+      rw [glued_mu, hy'] at hb
+      obtain ⟨hb, hij⟩ := mem_bearers.1 hb
+      obtain rfl := hβ hij
+      exact ⟨v.2, y', z, hs, hb, hzy, _, hk, .snoc w he⟩
+  · rintro ⟨hY, y, a, hs, hb, ha, k, hk, w⟩
+    have hY' : X < (glued O b β N P L).n := Nat.lt_add_right _ hX
+    have hx := index_named (O := O) (b := b) (β := β) (P := P) (L := L) hX hY'
+    cases w with
+    | nil =>
+      have hc : ConstituentOf (glued O b β N P L).H (glued O b β N P L).μ ⟨X, hY'⟩ (β j) := by
+        rw [constituent_iff, hx]
+        exact (con_inl hβ).2 ⟨hY, y, ha, hs, hb⟩
+      obtain ⟨z, hz, hs', hb'⟩ := hc
+      exact ⟨hY', z, _, hs', hb', hz, 0, Nat.zero_le _, .nil _⟩
+    | snoc w e =>
+      refine ⟨hY', (φ).symm (.inr ⟨j, y⟩), (φ).symm (.inr ⟨j, a⟩), ?_, ?_, ?_, _, hk,
+        .snoc (walk_copy w) (edge_iff.2 ⟨j, _, _, e, Equiv.apply_symm_apply _ _, .inr ⟨hX, hx⟩⟩)⟩
+      · rw [glued_sub_nil, Equiv.apply_symm_apply]; exact sub_inr_nil.2 hs
+      · rw [glued_mu, Equiv.apply_symm_apply]; exact mem_bearers.2 ⟨hb, rfl⟩
+      · rw [star_iff, Equiv.apply_symm_apply, Equiv.apply_symm_apply]
+        exact star_inr.2 ⟨y, rfl, ha⟩
+
+private theorem glued_wellFormed (hβ : Function.Injective β) (hw : ∀ i, (O i).wellFormed = true) :
+    (glued O b β N P L).wellFormed = true := by
+  have hw i := (Reorganization.Refinement.wellFormed_iff (O i)).1 (hw i)
+  refine (Reorganization.Refinement.wellFormed_iff _).2 ⟨fun x h => ?_, fun x y hy z hz hne a hya hza => ?_,
+    fun x y c hx hy hc hc' => ?_⟩
+  · have h := plus_index h
+    rcases hx : φ x with X | ⟨i, u⟩
+    · rw [hx] at h
+      obtain ⟨v, hv, h⟩ := Relation.TransGen.head'_iff.1 h
+      obtain ⟨i, u, rfl⟩ : ∃ i u, v = .inr ⟨i, u⟩ := by
+        obtain ⟨i, _, ⟨_, y, _, h⟩ | ⟨_, h⟩⟩ := mem_sub_inl.1 hv <;> exact ⟨_, _, h⟩
+      obtain ⟨_, h, _⟩ := star_inr.1 h
+      cases h
+    · rw [hx] at h
+      obtain ⟨y, hy, h⟩ := plus_inr h
+      cases hy
+      exact (hw i).1 _ h
+  · have hya := plus_index hya
+    have hza := plus_index hza
+    rw [mem_glued_sub] at hy hz
+    rw [glued_comp, glued_comp] at hne
+    rcases hx : φ x with X | ⟨i, u⟩ <;> rw [hx] at hy hz hne
+    · obtain ⟨i, hX, hy⟩ := mem_sub_inl.1 hy
+      obtain ⟨j, hX', hz⟩ := mem_sub_inl.1 hz
+      obtain ⟨y', hy'⟩ : ∃ u, φ y = .inr ⟨i, u⟩ := by
+        obtain ⟨_, u, _, h⟩ | ⟨_, h⟩ := hy <;> exact ⟨_, h⟩
+      obtain ⟨z', hz'⟩ : ∃ u, φ z = .inr ⟨j, u⟩ := by
+        obtain ⟨_, u, _, h⟩ | ⟨_, h⟩ := hz <;> exact ⟨_, h⟩
+      rw [hy'] at hya hy hne
+      rw [hz'] at hza hz hne
+      obtain ⟨a₁, ha₁, hya⟩ := plus_inr hya
+      obtain ⟨a₂, ha₂, hza⟩ := plus_inr hza
+      rw [ha₁, Sum.inr.injEq, Sigma.mk.injEq] at ha₂
+      obtain ⟨rfl, ha₂⟩ := ha₂
+      obtain rfl := eq_of_heq ha₂
+      by_cases ho : Opened O P X i
+      · obtain ⟨_, u, hu, h⟩ | ⟨h, _⟩ := hy
+        swap; · exact h ho
+        obtain ⟨_, v, hv, h'⟩ | ⟨h', _⟩ := hz
+        swap; · exact h' ho
+        cases h; cases h'
+        exact (hw i).2.1 _ _ hu _ hv (by simpa [comp, ho, ho.1] using hne) _ hya hza
+      · simp [comp, ho] at hne
+    · obtain ⟨y', hy', hy⟩ := mem_sub_inr.1 hy
+      obtain ⟨z', hz', hz⟩ := mem_sub_inr.1 hz
+      rw [hy'] at hya hne
+      rw [hz'] at hza hne
+      obtain ⟨a₁, ha₁, hya⟩ := plus_inr hya
+      obtain ⟨a₂, ha₂, hza⟩ := plus_inr hza
+      rw [ha₁] at ha₂
+      cases ha₂
+      exact (hw i).2.1 _ _ hy _ hz (by simpa [comp] using hne) _ hya hza
+  · apply (φ).injective
+    rw [glued_sub_nil] at hx hy
+    rw [glued_mu] at hc hc'
+    rcases hx' : φ x with X | ⟨i, u⟩ <;> rw [hx'] at hx hc
+    · simp [bearers] at hc
+    rcases hy' : φ y with Y | ⟨j, v⟩ <;> rw [hy'] at hy hc'
+    · simp [bearers] at hc'
+    obtain ⟨hu, rfl⟩ := mem_bearers.1 hc
+    obtain ⟨hv, he⟩ := mem_bearers.1 hc'
+    obtain rfl := hβ he
+    rw [(hw i).2.2 u v _ (sub_inr_nil.1 hx) (sub_inr_nil.1 hy) hu hv]
+
+private theorem glued_holds (hβ : Function.Injective β) (hP : ∀ X, P X → ∃ i, Opened O P X i) {i : ι} {k : Key}
+    (hk : k.whole < N) (hL : ∀ X c, k = .inComponent X c → c ≠ L)
+    (hm : ∀ X, k = .member X → P X → ¬ (O i).atoms.holds k (b i))
+    (hc : ∀ X c, k = .inComponent X c → ¬ P X → ¬ (O i).atoms.holds k (b i)) :
+    (glued O b β N P L).atoms.holds k (β i) ↔ (O i).atoms.holds k (b i) := by
+  have hn {X : ℕ} (hX : X < N) : X < (glued O b β N P L).n := Nat.lt_add_right _ hX
+  have hx {X : ℕ} (hX : X < N) := index_named (O := O) (b := b) (β := β) (P := P) (L := L) hX (hn hX)
+  cases k with
+  | constituent X =>
+    have hk : X < N := hk
+    have hx := hx hk
+    have hn := hn hk
+    refine Iff.trans ⟨fun ⟨_, h⟩ => h, fun h => ⟨hn, h⟩⟩ (constituent_iff.trans ?_)
+    rw [hx]
+    exact con_inl hβ
+  | member X =>
+    have hk : X < N := hk
+    have hx := hx hk
+    have hn := hn hk
+    by_cases h : P X
+    · obtain ⟨j, ho⟩ := hP X h
+      exact iff_of_false (fun ⟨_, h'⟩ => not_means_atom_of_partitioned _ _ (partitioned_inl hx ho) _ h') (hm X rfl h)
+    · exact Iff.trans ⟨fun ⟨_, h⟩ => h, fun h => ⟨hn, h⟩⟩ (means_inl hβ hx h)
+  | reaches Y ℓ => exact reaches_iff hβ hk ℓ
+  | inComponent X c =>
+    have hk : X < N := hk
+    have hx := hx hk
+    have hn := hn hk
+    by_cases h : P X
+    swap
+    · refine iff_of_false (fun ⟨_, hp, _⟩ => ?_) (hc X c rfl h)
+      rw [not_partitioned_inl hx h] at hp
+      cases hp
+    constructor
+    · rintro ⟨_, -, y, hy, h'⟩
+      obtain ⟨hy, hyc⟩ := (mem_component_iff _ _ _ _).1 hy
+      rw [mem_glued_sub, hx] at hy
+      rw [glued_comp, hx] at hyc
+      rw [constituent_iff] at h'
+      obtain ⟨j, hj, ⟨ho, z, hz, hyz⟩ | ⟨ho, hyz⟩⟩ := mem_sub_inl.1 hy <;> rw [hyz] at hyc h'
+      · obtain ⟨rfl, h''⟩ := (con_inr hβ).1 h'
+        exact ⟨hj, ho.2.snd, z, (mem_component_iff _ _ _ _).2 ⟨hz, by simpa [comp, h, ho] using hyc⟩, h''⟩
+      · exact (hL X c rfl (by simpa [comp, h, ho] using hyc.symm)).elim
+    · rintro ⟨hj, hp, z, hz, h'⟩
+      have ho : Opened O P X i := ⟨h, hj, hp⟩
+      obtain ⟨hz, hzc⟩ := (mem_component_iff _ _ _ _).1 hz
+      refine ⟨hn, partitioned_inl hx ho, (φ).symm (.inr ⟨i, z⟩), (mem_component_iff _ _ _ _).2 ⟨?_, ?_⟩, ?_⟩
+      · rw [mem_glued_sub, hx, Equiv.apply_symm_apply]
+        exact mem_sub_inl.2 ⟨i, hj, .inl ⟨ho, z, hz, rfl⟩⟩
+      · rw [glued_comp, hx, Equiv.apply_symm_apply]
+        simpa [comp, h, ho] using hzc
+      · rw [constituent_iff, Equiv.apply_symm_apply]
+        exact (con_inr hβ).2 ⟨rfl, h'⟩
+
+end glue
+
+variable {ι : Type} {pos neg : ι → Set Key}
+
+theorem exists_org_iff [Finite ι] {β : ι → ℕ} (hβ : Function.Injective β) (hf : ∀ i, (pos i ∪ neg i).Finite) :
+    (∃ O : Org, O.wellFormed = true ∧ ∀ i, Fits O (β i) (pos i) (neg i)) ↔
+      (∀ i, ∃ O : Org, O.wellFormed = true ∧ ∃ b, Fits O b (pos i) (neg i)) ∧
+        ∀ i j X c, .member X ∈ pos i → .inComponent X c ∉ pos j := by
+  constructor
+  · rintro ⟨O, hw, h⟩
+    exact ⟨fun i => ⟨O, hw, _, h i⟩, fun i j X c hi hj =>
+      not_inComponent_of_member ((h i).1 _ hi) ((h j).1 _ hj)⟩
+  · rintro ⟨h, hc⟩
+    cases nonempty_fintype ι
+    choose O hw b hfit using h
+    have hfin := Set.finite_iUnion hf
+    obtain ⟨M, hM⟩ := (hfin.image Key.whole).bddAbove
+    obtain ⟨K, hK⟩ := (hfin.image fun k => match k with | .inComponent _ c => c | _ => 0).bddAbove
+    let P (X : ℕ) : Prop := ∃ i c, .inComponent X c ∈ pos i
+    have hN {i : ι} {k : Key} (hk : k ∈ pos i ∪ neg i) : k.whole < M + 1 :=
+      Nat.lt_succ_of_le (hM ⟨k, Set.mem_iUnion.2 ⟨i, hk⟩, rfl⟩)
+    have hL {i : ι} {k : Key} (hk : k ∈ pos i ∪ neg i) (X c : ℕ) (h : k = .inComponent X c) : c ≠ K + 1 := by
+      subst h
+      have : c ≤ K := hK ⟨_, Set.mem_iUnion.2 ⟨i, hk⟩, rfl⟩
+      omega
+    have hopen (X : ℕ) (hP : P X) : ∃ i, Opened O P X i := by
+      obtain ⟨i, c, hi⟩ := hP
+      obtain ⟨h, hp, -⟩ := (hfit i).1 _ hi
+      exact ⟨i, ⟨i, c, hi⟩, h, hp⟩
+    refine ⟨glued O b β (M + 1) P (K + 1), glued_wellFormed hβ hw, fun i => ⟨fun k hk => ?_, fun k hk => ?_⟩⟩
+    · refine (glued_holds hβ hopen (hN (.inl hk)) (hL (.inl hk)) ?_ ?_).2 ((hfit i).1 k hk)
+      · rintro X rfl ⟨j, c, hj⟩
+        exact (hc i j X c hk hj).elim
+      · rintro X c rfl hP
+        exact (hP ⟨i, c, hk⟩).elim
+    · exact fun h => (hfit i).2 k hk ((glued_holds hβ hopen (hN (.inr hk)) (hL (.inr hk))
+        (fun _ _ _ => (hfit i).2 k hk) fun _ _ _ _ => (hfit i).2 k hk).1 h)
+
+theorem movement_accounts_iff [Finite ι] (hf : ∀ i, (pos i ∪ neg i).Finite) :
+    (∃ O : Org, O.wellFormed = true ∧ ∃ b : ι → ℕ, ∀ i, Fits O (b i) (pos i) (neg i)) ↔
+      (∀ i, ∃ O : Org, O.wellFormed = true ∧ ∃ b, Fits O b (pos i) (neg i)) ∧
+        ∀ i j X c, .member X ∈ pos i → .inComponent X c ∉ pos j := by
+  constructor
+  · rintro ⟨O, hw, b, h⟩
+    exact ⟨fun i => ⟨O, hw, _, h i⟩, fun i j X c hi hj =>
+      not_inComponent_of_member ((h i).1 _ hi) ((h j).1 _ hj)⟩
+  · intro h
+    obtain ⟨β, hβ⟩ := Countable.exists_injective_nat ι
+    obtain ⟨O, hw, h⟩ := (exists_org_iff hβ hf).2 h
+    exact ⟨O, hw, β, h⟩
+
+theorem recorded_bearers_iff [Finite ι] (b : ι → ℕ) (hf : ∀ i, (pos i ∪ neg i).Finite) :
+    (∃ O : Org, O.wellFormed = true ∧ ∀ i, Fits O (b i) (pos i) (neg i)) ↔
+      (∀ i, ∃ O : Org, O.wellFormed = true ∧ ∃ b', ∀ j, b j = b i → Fits O b' (pos j) (neg j)) ∧
+        ∀ i j X c, .member X ∈ pos i → .inComponent X c ∉ pos j := by
+  constructor
+  · rintro ⟨O, hw, h⟩
+    exact ⟨fun i => ⟨O, hw, b i, fun j hj => hj ▸ h j⟩, fun i j X c hi hj =>
+      not_inComponent_of_member ((h i).1 _ hi) ((h j).1 _ hj)⟩
+  · rintro ⟨h, hc⟩
+    have key := (exists_org_iff (ι := Set.range b) (β := Subtype.val) Subtype.val_injective
+      (pos := fun n => ⋃ j : {j // b j = n.1}, pos j) (neg := fun n => ⋃ j : {j // b j = n.1}, neg j) fun n =>
+        (Set.finite_iUnion fun j : {j // b j = n.1} => hf j.1).subset (by
+          rw [← Set.iUnion_union_distrib])).2 ⟨?_, ?_⟩
+    · obtain ⟨O, hw, h⟩ := key
+      exact ⟨O, hw, fun i => ⟨fun k hk => (h ⟨b i, i, rfl⟩).1 k (Set.mem_iUnion.2 ⟨⟨i, rfl⟩, hk⟩),
+        fun k hk => (h ⟨b i, i, rfl⟩).2 k (Set.mem_iUnion.2 ⟨⟨i, rfl⟩, hk⟩)⟩⟩
+    · rintro ⟨_, i, rfl⟩
+      obtain ⟨O, hw, b', h⟩ := h i
+      refine ⟨O, hw, b', fun k hk => ?_, fun k hk => ?_⟩ <;> obtain ⟨⟨j, hj⟩, hk⟩ := Set.mem_iUnion.1 hk
+      exacts [(h j hj).1 k hk, (h j hj).2 k hk]
+    · intro m n X c hm hn
+      obtain ⟨i, hi⟩ := Set.mem_iUnion.1 hm
+      obtain ⟨j, hj⟩ := Set.mem_iUnion.1 hn
+      exact hc i j X c hi hj
+
+/-- One whole holding the bearer `0`. -/
+def plain : Org := ⟨1, ⟨fun _ => [], fun _ _ => 0, []⟩, fun _ => [0]⟩
+
+/-- A whole with two components, the first holding the bearer `0`. -/
+def divided : Org :=
+  ⟨3, ⟨fun x => if x = 0 then [1, 2] else [], fun _ y => y.1 - 1, []⟩, fun x => if x = 1 then [0] else []⟩
+
+theorem member_then_component :
+    (plain.wellFormed = true ∧ plain.atoms.holds (.member 0) 0) ∧
+      (divided.wellFormed = true ∧ divided.atoms.holds (.inComponent 0 0) 0) ∧
+        (∀ (O : Org) (b b' : ℕ), ¬ (O.atoms.holds (.member 0) b ∧ O.atoms.holds (.inComponent 0 0) b')) ∧
+          ∃ A : Atoms, A.holds (.member 0) 0 ∧ A.holds (.inComponent 0 0) 1 := by
+  refine ⟨⟨by decide +kernel, ⟨Nat.one_pos, .atom rfl (by simp [plain])⟩⟩, ⟨by decide +kernel, ?_⟩,
+    fun O b b' h => not_inComponent_of_member h.1 h.2,
+    ⟨fun _ _ => True, fun _ _ => True, fun _ _ _ => True, fun _ _ _ => True⟩, trivial, trivial⟩
+  exact ⟨by decide, by decide +kernel, (1 : Fin 3),
+    (mem_component_iff _ _ _ _).2 ⟨show (1 : Fin 3) ∈ [1, 2] by decide, rfl⟩, (1 : Fin 3), .refl, rfl,
+    show 0 ∈ [0] by decide⟩
+
+end Cascade.Organization.Occupancy.VisitedRecords
+~~~~~~~~
+
+### Provenance of the removed proof above · L27599–27602
+
+#### LRL9 · The removed development `VisitedRecords`
+
+E’s compiling copy of `CascadeMemory/Organization/Occupancy/VisitedRecords.lean`, removed from the corpus at 01:32 UTC on 25 December 2026 (B075). It is no longer reachable from GitHub’s branches. Compare the 66-line `CascadeMemory/State/Present/UnrecordedBearers.lean` on `main`.
+
+### Forty attempts to use a composite again · L24893
+
+Historical candidate statements. Compare remaining premises before counting a new consequence. Look for a conjunction already containing the conclusion, an impossible domain or an inhabited specialization that supports a further question.
+
+~~~~~~~~jsonl
+{"conclusion": "Cascade.Admissible (Cascade.Ifur (Cascade.Organization.Occupancy.Attribution.furnaceAt d t) desc)\n  (Cascade.Organization.Occupancy.Attribution.furnaceWorld d t c)", "leftover_premises": ["Cascade.Language.sat\n  (Cascade.Language.Referential.refInterp (Cascade.Reference.BearerRenaming.Atoms.ren σ A)\n    (Cascade.Reference.BearerRenaming.World.ren σ (Cascade.Organization.Occupancy.Attribution.furnaceWorld d t c)) n)\n  Cascade.Language.Assign.empty\n  (Cascade.Language.Referential.translate (List.map (Cascade.Reference.BearerRenaming.Law.ren σ) L)\n    (Cascade.Reference.BearerRenaming.Fml.ren σ\n      (Cascade.Reference.Policies.reportFml { source := 0, desc := desc, attr := 0, claim := true }\n        Cascade.Policy.strict)))"], "round": 3, "sources": ["Cascade.Language.Referential.fsemA_iff_sat", "Cascade.Reference.BearerRenaming.fsemA_ren", "Cascade.Reference.Policies.fsemA_reportFml", "Cascade.Organization.Occupancy.Attribution.furnaceWorld_admissible", "c26105"], "statement": "∀ (T : Type _abstMVar.0) (inst : LinearOrder T) (d t : T) (desc : ℕ) (c : ℕ → Bool) (A : Cascade.Reference.Atoms)\n  (n : ℕ) (L : List Cascade.Law) (σ : Equiv.Perm ℕ),\n  Cascade.Language.sat\n      (Cascade.Language.Referential.refInterp (Cascade.Reference.BearerRenaming.Atoms.ren σ A)\n        (Cascade.Reference.BearerRenaming.World.ren σ (Cascade.Organization.Occupancy.Attribution.furnaceWorld d t c))\n        n)\n      Cascade.Language.Assign.empty\n      (Cascade.Language.Referential.translate (List.map (Cascade.Reference.BearerRenaming.Law.ren σ) L)\n        (Cascade.Reference.BearerRenaming.Fml.ren σ\n          (Cascade.Reference.Policies.reportFml { source := 0, desc := desc, attr := 0, claim := true }\n            Cascade.Policy.strict))) →\n    Cascade.Admissible (Cascade.Ifur (Cascade.Organization.Occupancy.Attribution.furnaceAt d t) desc)\n      (Cascade.Organization.Occupancy.Attribution.furnaceWorld d t c)"}
+{"conclusion": "Cascade.Inquiry.CommonExperiment.Affine.commands (Classical.choose ⋯) k ∈\n  Cascade.Withdrawal.Ledgers.EntryLedger.inForce\n    (Cascade.Withdrawal.Ledgers.EntryLedger.runOps Cascade.Withdrawal.Ledgers.EntryLedger.actPool S w)", "leftover_premises": ["Cascade.Withdrawal.Ledgers.EntryLedger.Fut Cascade.Withdrawal.Ledgers.EntryLedger.act\n  (fun T =>\n    Cascade.Inquiry.CommonExperiment.Affine.commands (Classical.choose ⋯) k ∈\n      Cascade.Withdrawal.Ledgers.EntryLedger.inForce T)\n  Set.univ S S"], "round": 3, "sources": ["Cascade.Withdrawal.Ledgers.EntryLedger.fut_question_iff", "Cascade.Inquiry.CommonExperiment.Affine.exists_follows", "Cascade.Inquiry.CommonExperiment.Affine.Follows.commands_mem", "Cascade.Withdrawal.Ledgers.EntryLedger.pooled_no_split", "c26113"], "statement": "∀ (D : Type _abstMVar.0) (inst : DecidableEq D) (S : Cascade.Withdrawal.Ledgers.EntryLedger.State ℝ D)\n  (w : List (Cascade.Withdrawal.Ledgers.EntryLedger.PoolOp D)) (Y : Type) (n : ℕ)\n  (p :\n    Cascade.Inquiry.CommonExperiment.Affine.Plan Y\n      (Cascade.Withdrawal.Ledgers.EntryLedger.inForce\n        (Cascade.Withdrawal.Ledgers.EntryLedger.runOps Cascade.Withdrawal.Ledgers.EntryLedger.actPool S w))\n      n)\n  (c : Fin (n + 1) → Y) (k : Fin n),\n  Cascade.Withdrawal.Ledgers.EntryLedger.Fut Cascade.Withdrawal.Ledgers.EntryLedger.act\n      (fun T =>\n        Cascade.Inquiry.CommonExperiment.Affine.commands (Classical.choose ⋯) k ∈\n          Cascade.Withdrawal.Ledgers.EntryLedger.inForce T)\n      Set.univ S S →\n    Cascade.Inquiry.CommonExperiment.Affine.commands (Classical.choose ⋯) k ∈\n      Cascade.Withdrawal.Ledgers.EntryLedger.inForce\n        (Cascade.Withdrawal.Ledgers.EntryLedger.runOps Cascade.Withdrawal.Ledgers.EntryLedger.actPool S w)"}
+{"conclusion": "0 < S.N", "leftover_premises": [], "round": 3, "sources": ["Cascade.FinHigraph.walkLen_zero", "Cascade.Organization.ProductMeaning.NestedClassification.NSpec.rankOK", "Cascade.FinHigraph.acyclic_of_rank", "Cascade.FinHigraph.walkLen_lt", "c26599"], "statement": "∀ (S : Cascade.Organization.ProductMeaning.NestedClassification.NSpec) (x : Fin S.N), 0 < S.N"}
+{"conclusion": "S.H.rankF k x < S.N", "leftover_premises": [], "round": 3, "sources": ["Cascade.FinHigraph.walkLen_of_rankF", "Cascade.Organization.ProductMeaning.NestedClassification.NSpec.rankOK", "Cascade.FinHigraph.acyclic_of_rank", "Cascade.FinHigraph.walkLen_lt", "c26599"], "statement": "∀ (S : Cascade.Organization.ProductMeaning.NestedClassification.NSpec) (k : ℕ) (x : Fin S.N), S.H.rankF k x < S.N"}
+{"conclusion": "Cascade.Admissible (Cascade.Ifur (Cascade.Organization.Occupancy.Attribution.furnaceAt d t) desc)\n  (Cascade.Organization.Occupancy.Attribution.furnaceWorld d t c)", "leftover_premises": ["Cascade.Reference.fsemA (Cascade.Reference.BearerRenaming.Atoms.ren σ A) n\n  (Cascade.Reference.BearerRenaming.World.ren σ\n    (Cascade.Reference.BearerRenaming.World.ren σ✝ (Cascade.Organization.Occupancy.Attribution.furnaceWorld d t c)))\n  (List.map (Cascade.Reference.BearerRenaming.Law.ren σ) L) []\n  (Cascade.Reference.BearerRenaming.Fml.ren σ\n    (Cascade.Reference.Policies.reportFml { source := 0, desc := desc, attr := 0, claim := true }\n      Cascade.Policy.strict))"], "round": 3, "sources": ["Cascade.Reference.BearerRenaming.fsemA_ren", "Cascade.Reference.Policies.fsemA_reportFml", "Cascade.Reference.BearerRenaming.reportHolds_ren", "Cascade.Organization.Occupancy.Attribution.furnaceWorld_admissible", "c26106"], "statement": "∀ (T : Type _abstMVar.0) (inst : LinearOrder T) (d t : T) (desc : ℕ) (c : ℕ → Bool) (σ : Equiv.Perm ℕ)\n  (A : Cascade.Reference.Atoms) (n : ℕ) (L : List Cascade.Law) (σ_1 : Equiv.Perm ℕ),\n  Cascade.Reference.fsemA (Cascade.Reference.BearerRenaming.Atoms.ren σ_1 A) n\n      (Cascade.Reference.BearerRenaming.World.ren σ_1\n        (Cascade.Reference.BearerRenaming.World.ren σ (Cascade.Organization.Occupancy.Attribution.furnaceWorld d t c)))\n      (List.map (Cascade.Reference.BearerRenaming.Law.ren σ_1) L) []\n      (Cascade.Reference.BearerRenaming.Fml.ren σ_1\n        (Cascade.Reference.Policies.reportFml { source := 0, desc := desc, attr := 0, claim := true }\n          Cascade.Policy.strict)) →\n    Cascade.Admissible (Cascade.Ifur (Cascade.Organization.Occupancy.Attribution.furnaceAt d t) desc)\n      (Cascade.Organization.Occupancy.Attribution.furnaceWorld d t c)"}
+{"conclusion": "Organization.Lift.CovR S V ∅", "leftover_premises": [], "round": 2, "sources": ["Organization.Lift.cov_empty_left", "Organization.Lift.covR_iff_cov_conv", "Cascade.Matching.covR_of_compVia", "c26047"], "statement": "∀ (B C : Type) (S : B → C → Prop) (V : Set B) (A : Type) (R : A → B → Prop) (U : Set A), Organization.Lift.CovR S V ∅"}
+{"conclusion": "Organization.Lift.CovR S✝ V ∅", "leftover_premises": [], "round": 3, "sources": ["Organization.Lift.cov_empty_left", "Cascade.Matching.cov_of_compVia", "Organization.Lift.covR_iff_cov_conv", "Cascade.Matching.covR_of_compVia", "c26166"], "statement": "∀ (B C : Type) (S : B → C → Prop) (V : Set B) (A : Type) (R : A → B → Prop) (U : Set A) (C_1 : Type)\n  (S_1 : A → C_1 → Prop) (W : Set C_1), Organization.Lift.CovR S V ∅"}
+{"conclusion": "Organization.Lift.CovR S V\n  (Cascade.Withdrawal.Windows.reduced Γ π\n    (Organization.Incidence.exImg (Organization.Lift.conv (Organization.Lift.conv (Organization.Lift.compVia R S V))))\n    U)", "leftover_premises": [], "round": 3, "sources": ["Cascade.Withdrawal.Windows.reduced_sub", "Organization.Lift.cov_iff_subset", "Organization.Lift.covR_iff_cov_conv", "Cascade.Matching.covR_of_compVia", "c26168"], "statement": "∀ (B W : Type) (S : B → W → Prop) (V : Set B) (X A : Type) (Γ : Set X) (π : Set A → X → W) (R : A → B → Prop)\n  (U : Set A),\n  Organization.Lift.CovR S V\n    (Cascade.Withdrawal.Windows.reduced Γ π\n      (Organization.Incidence.exImg (Organization.Lift.conv (Organization.Lift.conv (Organization.Lift.compVia R S V))))\n      U)"}
+{"conclusion": "Organization.Lift.CovR S V\n  (Cascade.Agreement.Rejoining.Reconstruction.R\n    (Organization.Incidence.exImg (Organization.Lift.conv (Organization.Lift.conv (Organization.Lift.compVia R S V))) U)\n    r e)", "leftover_premises": [], "round": 3, "sources": ["Cascade.Agreement.Rejoining.Reconstruction.R_subset", "Organization.Lift.cov_iff_subset", "Organization.Lift.covR_iff_cov_conv", "Cascade.Matching.covR_of_compVia", "c26168"], "statement": "∀ (B X : Type) (S : B → X → Prop) (V : Set B) (ι : Type) (L : ι → Type) (A : Type) (R : A → B → Prop) (U : Set A)\n  (r : (i : ι) → X → L i) (e : (i : ι) → Set (L i)),\n  Organization.Lift.CovR S V\n    (Cascade.Agreement.Rejoining.Reconstruction.R\n      (Organization.Incidence.exImg (Organization.Lift.conv (Organization.Lift.conv (Organization.Lift.compVia R S V)))\n        U)\n      r e)"}
+{"conclusion": "Organization.Lift.CovR S V\n  (Cascade.Choice.Transversal.jointCell t J\n    (Organization.Incidence.exImg (Organization.Lift.conv (Organization.Lift.conv (Organization.Lift.compVia R S V))) U)\n    x)", "leftover_premises": [], "round": 3, "sources": ["Cascade.Choice.Transversal.jointCell_subset", "Organization.Lift.cov_iff_subset", "Organization.Lift.covR_iff_cov_conv", "Cascade.Matching.covR_of_compVia", "c26168"], "statement": "∀ (B X : Type) (S : B → X → Prop) (V : Set B) (ι O : Type) (t : ι → X → O) (J : Set ι) (A : Type) (R : A → B → Prop)\n  (U : Set A) (x : X),\n  Organization.Lift.CovR S V\n    (Cascade.Choice.Transversal.jointCell t J\n      (Organization.Incidence.exImg (Organization.Lift.conv (Organization.Lift.conv (Organization.Lift.compVia R S V)))\n        U)\n      x)"}
+{"conclusion": "Cascade.Admissible (Cascade.Ifur (Cascade.Organization.Occupancy.Attribution.furnaceAt d t) desc)\n  (Cascade.Organization.Occupancy.Attribution.furnaceWorld d t c)", "leftover_premises": ["Cascade.Reference.fsemA (Cascade.Reference.BearerRenaming.Atoms.ren σ A) n\n  (Cascade.Reference.BearerRenaming.World.ren σ (Cascade.Organization.Occupancy.Attribution.furnaceWorld d t c))\n  (List.map (Cascade.Reference.BearerRenaming.Law.ren σ) L) []\n  (Cascade.Reference.BearerRenaming.Fml.ren σ\n    (Cascade.Reference.Policies.reportFml { source := 0, desc := desc, attr := 0, claim := true }\n      Cascade.Policy.strict))"], "round": 2, "sources": ["Cascade.Reference.BearerRenaming.fsemA_ren", "Cascade.Reference.Policies.fsemA_reportFml", "Cascade.Organization.Occupancy.Attribution.furnaceWorld_admissible", "c25930"], "statement": "∀ (T : Type _abstMVar.0) (inst : LinearOrder T) (d t : T) (desc : ℕ) (c : ℕ → Bool) (A : Cascade.Reference.Atoms)\n  (n : ℕ) (L : List Cascade.Law) (σ : Equiv.Perm ℕ),\n  Cascade.Reference.fsemA (Cascade.Reference.BearerRenaming.Atoms.ren σ A) n\n      (Cascade.Reference.BearerRenaming.World.ren σ (Cascade.Organization.Occupancy.Attribution.furnaceWorld d t c))\n      (List.map (Cascade.Reference.BearerRenaming.Law.ren σ) L) []\n      (Cascade.Reference.BearerRenaming.Fml.ren σ\n        (Cascade.Reference.Policies.reportFml { source := 0, desc := desc, attr := 0, claim := true }\n          Cascade.Policy.strict)) →\n    Cascade.Admissible (Cascade.Ifur (Cascade.Organization.Occupancy.Attribution.furnaceAt d t) desc)\n      (Cascade.Organization.Occupancy.Attribution.furnaceWorld d t c)"}
+{"conclusion": "Cascade.Admissible (Cascade.Ifur (Cascade.Organization.Occupancy.Attribution.furnaceAt d t) 0)\n  (Cascade.Organization.Occupancy.Attribution.furnaceWorld d t c)", "leftover_premises": ["Cascade.Reference.AdmissibleA (Cascade.Examples.Inference.Itest Cascade.Policy.strict).org.atoms\n  (Cascade.Examples.Inference.Itest Cascade.Policy.strict).toA\n  (Cascade.Reference.BearerRenaming.World.ren σ (Cascade.Organization.Occupancy.Attribution.furnaceWorld d t c))"], "round": 3, "sources": ["Organization.Atoms.admissible_iff", "Cascade.Examples.Inference.itest_rep", "Cascade.Reference.BearerRenaming.reportHolds_ren", "Cascade.Organization.Occupancy.Attribution.furnaceWorld_admissible", "c26504"], "statement": "∀ (T : Type _abstMVar.0) (inst : LinearOrder T) (d t : T) (c : ℕ → Bool) (σ : Equiv.Perm ℕ),\n  Cascade.Reference.AdmissibleA (Cascade.Examples.Inference.Itest Cascade.Policy.strict).org.atoms\n      (Cascade.Examples.Inference.Itest Cascade.Policy.strict).toA\n      (Cascade.Reference.BearerRenaming.World.ren σ (Cascade.Organization.Occupancy.Attribution.furnaceWorld d t c)) →\n    Cascade.Admissible (Cascade.Ifur (Cascade.Organization.Occupancy.Attribution.furnaceAt d t) 0)\n      (Cascade.Organization.Occupancy.Attribution.furnaceWorld d t c)"}
+{"conclusion": "Cascade.Admissible (Cascade.Ifur (Cascade.Organization.Occupancy.Attribution.furnaceAt d t) 0)\n  (Cascade.Organization.Occupancy.Attribution.furnaceWorld d t c)", "leftover_premises": ["Cascade.Admissible (Inquiry.condAll (Cascade.Examples.Inference.Itest Cascade.Policy.strict) φs)\n  (Cascade.Reference.BearerRenaming.World.ren σ (Cascade.Organization.Occupancy.Attribution.furnaceWorld d t c))"], "round": 3, "sources": ["Inquiry.condAll_subset", "Cascade.Examples.Inference.itest_rep", "Cascade.Reference.BearerRenaming.reportHolds_ren", "Cascade.Organization.Occupancy.Attribution.furnaceWorld_admissible", "c26504"], "statement": "∀ (T : Type _abstMVar.0) (inst : LinearOrder T) (d t : T) (c : ℕ → Bool) (σ : Equiv.Perm ℕ) (φs : List Cascade.Fml),\n  Cascade.Admissible (Inquiry.condAll (Cascade.Examples.Inference.Itest Cascade.Policy.strict) φs)\n      (Cascade.Reference.BearerRenaming.World.ren σ (Cascade.Organization.Occupancy.Attribution.furnaceWorld d t c)) →\n    Cascade.Admissible (Cascade.Ifur (Cascade.Organization.Occupancy.Attribution.furnaceAt d t) 0)\n      (Cascade.Organization.Occupancy.Attribution.furnaceWorld d t c)"}
+{"conclusion": "Cascade.Admissible (Cascade.Ifur (Cascade.Organization.Occupancy.Attribution.furnaceAt d t) 0)\n  (Cascade.Organization.Occupancy.Attribution.furnaceWorld d t c)", "leftover_premises": ["Cascade.Admissible (Inquiry.accept (Cascade.Examples.Inference.Itest Cascade.Policy.strict) m o)\n  (Cascade.Reference.BearerRenaming.World.ren σ (Cascade.Organization.Occupancy.Attribution.furnaceWorld d t c))"], "round": 3, "sources": ["Inquiry.accept_subset", "Cascade.Examples.Inference.itest_rep", "Cascade.Reference.BearerRenaming.reportHolds_ren", "Cascade.Organization.Occupancy.Attribution.furnaceWorld_admissible", "c26504"], "statement": "∀ (T : Type _abstMVar.0) (inst : LinearOrder T) (d t : T) (c : ℕ → Bool) (σ : Equiv.Perm ℕ) (m : Inquiry.Obs) (o : ℕ),\n  Cascade.Admissible (Inquiry.accept (Cascade.Examples.Inference.Itest Cascade.Policy.strict) m o)\n      (Cascade.Reference.BearerRenaming.World.ren σ (Cascade.Organization.Occupancy.Attribution.furnaceWorld d t c)) →\n    Cascade.Admissible (Cascade.Ifur (Cascade.Organization.Occupancy.Attribution.furnaceAt d t) 0)\n      (Cascade.Organization.Occupancy.Attribution.furnaceWorld d t c)"}
+{"conclusion": "Cascade.Admissible (Cascade.Ifur (Cascade.Organization.Occupancy.Attribution.furnaceAt d t) 0)\n  (Cascade.Organization.Occupancy.Attribution.furnaceWorld d t c)", "leftover_premises": ["Cascade.Reference.AdmissibleA (Inquiry.accept (Cascade.Examples.Inference.Itest Cascade.Policy.strict) m o).org.atoms\n  (Inquiry.accept (Cascade.Examples.Inference.Itest Cascade.Policy.strict) m o).toA\n  (Cascade.Reference.BearerRenaming.World.ren σ (Cascade.Organization.Occupancy.Attribution.furnaceWorld d t c))"], "round": 3, "sources": ["Organization.Atoms.admissible_iff", "Inquiry.accept_subset", "c26060", "Cascade.Examples.Inference.itest_rep", "Cascade.Reference.BearerRenaming.reportHolds_ren", "Cascade.Organization.Occupancy.Attribution.furnaceWorld_admissible", "c26504"], "statement": "∀ (T : Type _abstMVar.0) (inst : LinearOrder T) (d t : T) (c : ℕ → Bool) (σ : Equiv.Perm ℕ) (m : Inquiry.Obs) (o : ℕ),\n  Cascade.Reference.AdmissibleA (Inquiry.accept (Cascade.Examples.Inference.Itest Cascade.Policy.strict) m o).org.atoms\n      (Inquiry.accept (Cascade.Examples.Inference.Itest Cascade.Policy.strict) m o).toA\n      (Cascade.Reference.BearerRenaming.World.ren σ (Cascade.Organization.Occupancy.Attribution.furnaceWorld d t c)) →\n    Cascade.Admissible (Cascade.Ifur (Cascade.Organization.Occupancy.Attribution.furnaceAt d t) 0)\n      (Cascade.Organization.Occupancy.Attribution.furnaceWorld d t c)"}
+{"conclusion": "S.prodH.rankF k x < S.n", "leftover_premises": [], "round": 3, "sources": ["Cascade.FinHigraph.walkLen_of_rankF", "Organization.CellGen.Spec.prod_rankOK", "Cascade.FinHigraph.acyclic_of_rank", "Cascade.FinHigraph.walkLen_lt", "c26600"], "statement": "∀ (S : Organization.CellGen.Spec) (k : ℕ) (x : Fin S.n), S.prodH.rankF k x < S.n"}
+{"conclusion": "S.H.rankF k x < S.n", "leftover_premises": [], "round": 3, "sources": ["Cascade.FinHigraph.walkLen_of_rankF", "Organization.CellGen.Spec.rankOK", "Cascade.FinHigraph.acyclic_of_rank", "Cascade.FinHigraph.walkLen_lt", "c26601"], "statement": "∀ (S : Organization.CellGen.Spec) (k : ℕ) (x : Fin S.n), S.H.rankF k x < S.n"}
+{"conclusion": "Cascade.Admissible\n  (Inquiry.addCandidate (Cascade.Ifur (Cascade.Organization.Occupancy.Attribution.furnaceAt d✝ t) desc) d o)\n  (Cascade.Organization.Occupancy.Attribution.furnaceWorld d✝ t c)", "leftover_premises": ["Cascade.Reference.Policies.accepted Cascade.Policy.strict\n  (Cascade.Reference.answerOfA A I\n    { presup := Cascade.Fml.denotes (Cascade.Tm.d { source := 0, desc := desc, attr := 0, claim := true }.desc),\n      body :=\n        Cascade.Fml.attrIs { source := 0, desc := desc, attr := 0, claim := true }.attr\n          (Cascade.Tm.d { source := 0, desc := desc, attr := 0, claim := true }.desc)\n          { source := 0, desc := desc, attr := 0, claim := true }.claim }\n    (Cascade.Reference.BearerRenaming.World.ren σ (Cascade.Organization.Occupancy.Attribution.furnaceWorld d✝ t c)))"], "round": 3, "sources": ["Cascade.Reference.Policies.reportHolds_iff_accepted", "Cascade.Reference.BearerRenaming.reportHolds_ren", "Cascade.Organization.Occupancy.Attribution.furnaceWorld_admissible", "Inquiry.addCandidate_superset", "c26659"], "statement": "∀ (T : Type _abstMVar.0) (inst : LinearOrder T) (d t : T) (desc d_1 : ℕ) (o : Option ℕ) (c : ℕ → Bool)\n  (σ : Equiv.Perm ℕ) (A : Cascade.Reference.Atoms) (I : Cascade.Reference.InputA),\n  Cascade.Reference.Policies.accepted Cascade.Policy.strict\n      (Cascade.Reference.answerOfA A I\n        { presup := Cascade.Fml.denotes (Cascade.Tm.d { source := 0, desc := desc, attr := 0, claim := true }.desc),\n          body :=\n            Cascade.Fml.attrIs { source := 0, desc := desc, attr := 0, claim := true }.attr\n              (Cascade.Tm.d { source := 0, desc := desc, attr := 0, claim := true }.desc)\n              { source := 0, desc := desc, attr := 0, claim := true }.claim }\n        (Cascade.Reference.BearerRenaming.World.ren σ\n          (Cascade.Organization.Occupancy.Attribution.furnaceWorld d t c))) →\n    Cascade.Admissible\n      (Inquiry.addCandidate (Cascade.Ifur (Cascade.Organization.Occupancy.Attribution.furnaceAt d t) desc) d_1 o)\n      (Cascade.Organization.Occupancy.Attribution.furnaceWorld d t c)"}
+{"conclusion": "Cascade.Admissible\n  (Inquiry.retractSource (Cascade.Ifur (Cascade.Organization.Occupancy.Attribution.furnaceAt d t) desc) src)\n  (Cascade.Organization.Occupancy.Attribution.furnaceWorld d t c)", "leftover_premises": ["Cascade.Reference.fsemA A n\n  (Cascade.Reference.BearerRenaming.World.ren σ (Cascade.Organization.Occupancy.Attribution.furnaceWorld d t c)) L []\n  (Cascade.Reference.Policies.reportFml { source := 0, desc := desc, attr := 0, claim := true } Cascade.Policy.strict)"], "round": 3, "sources": ["Cascade.Reference.Policies.fsemA_reportFml", "Cascade.Reference.BearerRenaming.reportHolds_ren", "Cascade.Organization.Occupancy.Attribution.furnaceWorld_admissible", "Inquiry.retractSource_superset", "c26660"], "statement": "∀ (T : Type _abstMVar.0) (inst : LinearOrder T) (d t : T) (desc src : ℕ) (c : ℕ → Bool) (σ : Equiv.Perm ℕ)\n  (A : Cascade.Reference.Atoms) (n : ℕ) (L : List Cascade.Law),\n  Cascade.Reference.fsemA A n\n      (Cascade.Reference.BearerRenaming.World.ren σ (Cascade.Organization.Occupancy.Attribution.furnaceWorld d t c)) L\n      []\n      (Cascade.Reference.Policies.reportFml { source := 0, desc := desc, attr := 0, claim := true }\n        Cascade.Policy.strict) →\n    Cascade.Admissible\n      (Inquiry.retractSource (Cascade.Ifur (Cascade.Organization.Occupancy.Attribution.furnaceAt d t) desc) src)\n      (Cascade.Organization.Occupancy.Attribution.furnaceWorld d t c)"}
+{"conclusion": "Cascade.Admissible (Cascade.Ifur (Cascade.Organization.Occupancy.Attribution.furnaceAt d t) desc)\n  (Cascade.Organization.Occupancy.Attribution.furnaceWorld d t c)", "leftover_premises": ["Cascade.Reference.fsemA A n\n  (Cascade.Reference.BearerRenaming.World.ren σ (Cascade.Organization.Occupancy.Attribution.furnaceWorld d t c)) L []\n  (Cascade.Reference.Policies.reportFml { source := 0, desc := desc, attr := 0, claim := true } Cascade.Policy.strict)"], "round": 2, "sources": ["Cascade.Reference.Policies.fsemA_reportFml", "Cascade.Reference.BearerRenaming.reportHolds_ren", "Cascade.Organization.Occupancy.Attribution.furnaceWorld_admissible", "c25931"], "statement": "∀ (T : Type _abstMVar.0) (inst : LinearOrder T) (d t : T) (desc : ℕ) (c : ℕ → Bool) (σ : Equiv.Perm ℕ)\n  (A : Cascade.Reference.Atoms) (n : ℕ) (L : List Cascade.Law),\n  Cascade.Reference.fsemA A n\n      (Cascade.Reference.BearerRenaming.World.ren σ (Cascade.Organization.Occupancy.Attribution.furnaceWorld d t c)) L\n      []\n      (Cascade.Reference.Policies.reportFml { source := 0, desc := desc, attr := 0, claim := true }\n        Cascade.Policy.strict) →\n    Cascade.Admissible (Cascade.Ifur (Cascade.Organization.Occupancy.Attribution.furnaceAt d t) desc)\n      (Cascade.Organization.Occupancy.Attribution.furnaceWorld d t c)"}
+{"conclusion": "Cascade.Admissible (Cascade.Ifur (Cascade.Organization.Occupancy.Attribution.furnaceAt d t) desc)\n  (Cascade.Organization.Occupancy.Attribution.furnaceWorld d t c)", "leftover_premises": ["Cascade.Reference.Policies.accepted Cascade.Policy.strict\n  (Cascade.Reference.answerOfA A I\n    { presup := Cascade.Fml.denotes (Cascade.Tm.d { source := 0, desc := desc, attr := 0, claim := true }.desc),\n      body :=\n        Cascade.Fml.attrIs { source := 0, desc := desc, attr := 0, claim := true }.attr\n          (Cascade.Tm.d { source := 0, desc := desc, attr := 0, claim := true }.desc)\n          { source := 0, desc := desc, attr := 0, claim := true }.claim }\n    (Cascade.Reference.BearerRenaming.World.ren σ (Cascade.Organization.Occupancy.Attribution.furnaceWorld d t c)))"], "round": 2, "sources": ["Cascade.Reference.Policies.reportHolds_iff_accepted", "Cascade.Reference.BearerRenaming.reportHolds_ren", "Cascade.Organization.Occupancy.Attribution.furnaceWorld_admissible", "c25931"], "statement": "∀ (T : Type _abstMVar.0) (inst : LinearOrder T) (d t : T) (desc : ℕ) (c : ℕ → Bool) (σ : Equiv.Perm ℕ)\n  (A : Cascade.Reference.Atoms) (I : Cascade.Reference.InputA),\n  Cascade.Reference.Policies.accepted Cascade.Policy.strict\n      (Cascade.Reference.answerOfA A I\n        { presup := Cascade.Fml.denotes (Cascade.Tm.d { source := 0, desc := desc, attr := 0, claim := true }.desc),\n          body :=\n            Cascade.Fml.attrIs { source := 0, desc := desc, attr := 0, claim := true }.attr\n              (Cascade.Tm.d { source := 0, desc := desc, attr := 0, claim := true }.desc)\n              { source := 0, desc := desc, attr := 0, claim := true }.claim }\n        (Cascade.Reference.BearerRenaming.World.ren σ\n          (Cascade.Organization.Occupancy.Attribution.furnaceWorld d t c))) →\n    Cascade.Admissible (Cascade.Ifur (Cascade.Organization.Occupancy.Attribution.furnaceAt d t) desc)\n      (Cascade.Organization.Occupancy.Attribution.furnaceWorld d t c)"}
+{"conclusion": "(Cascade.Organization.Occupancy.Attribution.furnaceWorld d t c).ref 0 =\n  some (Cascade.Organization.Occupancy.Attribution.repl 0 4 d t)", "leftover_premises": ["Cascade.Reference.fsemA A n\n  (Cascade.Reference.BearerRenaming.World.ren σ (Cascade.Organization.Occupancy.Attribution.furnaceWorld d t c)) L []\n  (Cascade.Reference.Policies.reportFml { source := 0, desc := desc, attr := 0, claim := true } Cascade.Policy.strict)"], "round": 3, "sources": ["Cascade.Reference.Policies.fsemA_reportFml", "Cascade.Reference.BearerRenaming.reportHolds_ren", "Cascade.Organization.Occupancy.Attribution.furnaceWorld_admissible", "Cascade.Organization.Occupancy.Attribution.ref_occupant", "c26149"], "statement": "∀ (T : Type _abstMVar.0) (inst : LinearOrder T) (d t : T) (c : ℕ → Bool) (desc : ℕ) (σ : Equiv.Perm ℕ)\n  (A : Cascade.Reference.Atoms) (n : ℕ) (L : List Cascade.Law),\n  Cascade.Reference.fsemA A n\n      (Cascade.Reference.BearerRenaming.World.ren σ (Cascade.Organization.Occupancy.Attribution.furnaceWorld d t c)) L\n      []\n      (Cascade.Reference.Policies.reportFml { source := 0, desc := desc, attr := 0, claim := true }\n        Cascade.Policy.strict) →\n    (Cascade.Organization.Occupancy.Attribution.furnaceWorld d t c).ref 0 =\n      some (Cascade.Organization.Occupancy.Attribution.repl 0 4 d t)"}
+{"conclusion": "Cascade.Admissible\n  (Inquiry.addCandidate (Cascade.Ifur (Cascade.Organization.Occupancy.Attribution.furnaceAt d✝ t) desc) d o)\n  (Cascade.Organization.Occupancy.Attribution.furnaceWorld d✝ t c)", "leftover_premises": ["Cascade.Reference.fsemA A n\n  (Cascade.Reference.BearerRenaming.World.ren σ (Cascade.Organization.Occupancy.Attribution.furnaceWorld d✝ t c)) L []\n  (Cascade.Reference.Policies.reportFml { source := 0, desc := desc, attr := 0, claim := true } Cascade.Policy.strict)"], "round": 3, "sources": ["Cascade.Reference.Policies.fsemA_reportFml", "Cascade.Reference.BearerRenaming.reportHolds_ren", "Cascade.Organization.Occupancy.Attribution.furnaceWorld_admissible", "Inquiry.addCandidate_superset", "c26659"], "statement": "∀ (T : Type _abstMVar.0) (inst : LinearOrder T) (d t : T) (desc d_1 : ℕ) (o : Option ℕ) (c : ℕ → Bool)\n  (σ : Equiv.Perm ℕ) (A : Cascade.Reference.Atoms) (n : ℕ) (L : List Cascade.Law),\n  Cascade.Reference.fsemA A n\n      (Cascade.Reference.BearerRenaming.World.ren σ (Cascade.Organization.Occupancy.Attribution.furnaceWorld d t c)) L\n      []\n      (Cascade.Reference.Policies.reportFml { source := 0, desc := desc, attr := 0, claim := true }\n        Cascade.Policy.strict) →\n    Cascade.Admissible\n      (Inquiry.addCandidate (Cascade.Ifur (Cascade.Organization.Occupancy.Attribution.furnaceAt d t) desc) d_1 o)\n      (Cascade.Organization.Occupancy.Attribution.furnaceWorld d t c)"}
+{"conclusion": "(Cascade.Organization.Occupancy.Attribution.furnaceWorld d t c).ref 0 =\n  some (Cascade.Organization.Occupancy.Attribution.repl 0 4 d t)", "leftover_premises": ["Cascade.Reference.Policies.accepted Cascade.Policy.strict\n  (Cascade.Reference.answerOfA A I\n    { presup := Cascade.Fml.denotes (Cascade.Tm.d { source := 0, desc := desc, attr := 0, claim := true }.desc),\n      body :=\n        Cascade.Fml.attrIs { source := 0, desc := desc, attr := 0, claim := true }.attr\n          (Cascade.Tm.d { source := 0, desc := desc, attr := 0, claim := true }.desc)\n          { source := 0, desc := desc, attr := 0, claim := true }.claim }\n    (Cascade.Reference.BearerRenaming.World.ren σ (Cascade.Organization.Occupancy.Attribution.furnaceWorld d t c)))"], "round": 3, "sources": ["Cascade.Reference.Policies.reportHolds_iff_accepted", "Cascade.Reference.BearerRenaming.reportHolds_ren", "Cascade.Organization.Occupancy.Attribution.furnaceWorld_admissible", "Cascade.Organization.Occupancy.Attribution.ref_occupant", "c26149"], "statement": "∀ (T : Type _abstMVar.0) (inst : LinearOrder T) (d t : T) (c : ℕ → Bool) (desc : ℕ) (σ : Equiv.Perm ℕ)\n  (A : Cascade.Reference.Atoms) (I : Cascade.Reference.InputA),\n  Cascade.Reference.Policies.accepted Cascade.Policy.strict\n      (Cascade.Reference.answerOfA A I\n        { presup := Cascade.Fml.denotes (Cascade.Tm.d { source := 0, desc := desc, attr := 0, claim := true }.desc),\n          body :=\n            Cascade.Fml.attrIs { source := 0, desc := desc, attr := 0, claim := true }.attr\n              (Cascade.Tm.d { source := 0, desc := desc, attr := 0, claim := true }.desc)\n              { source := 0, desc := desc, attr := 0, claim := true }.claim }\n        (Cascade.Reference.BearerRenaming.World.ren σ\n          (Cascade.Organization.Occupancy.Attribution.furnaceWorld d t c))) →\n    (Cascade.Organization.Occupancy.Attribution.furnaceWorld d t c).ref 0 =\n      some (Cascade.Organization.Occupancy.Attribution.repl 0 4 d t)"}
+{"conclusion": "Cascade.Admissible\n  (Inquiry.retractSource (Cascade.Ifur (Cascade.Organization.Occupancy.Attribution.furnaceAt d t) desc) src)\n  (Cascade.Organization.Occupancy.Attribution.furnaceWorld d t c)", "leftover_premises": ["Cascade.Reference.Policies.accepted Cascade.Policy.strict\n  (Cascade.Reference.answerOfA A I\n    { presup := Cascade.Fml.denotes (Cascade.Tm.d { source := 0, desc := desc, attr := 0, claim := true }.desc),\n      body :=\n        Cascade.Fml.attrIs { source := 0, desc := desc, attr := 0, claim := true }.attr\n          (Cascade.Tm.d { source := 0, desc := desc, attr := 0, claim := true }.desc)\n          { source := 0, desc := desc, attr := 0, claim := true }.claim }\n    (Cascade.Reference.BearerRenaming.World.ren σ (Cascade.Organization.Occupancy.Attribution.furnaceWorld d t c)))"], "round": 3, "sources": ["Cascade.Reference.Policies.reportHolds_iff_accepted", "Cascade.Reference.BearerRenaming.reportHolds_ren", "Cascade.Organization.Occupancy.Attribution.furnaceWorld_admissible", "Inquiry.retractSource_superset", "c26660"], "statement": "∀ (T : Type _abstMVar.0) (inst : LinearOrder T) (d t : T) (desc src : ℕ) (c : ℕ → Bool) (σ : Equiv.Perm ℕ)\n  (A : Cascade.Reference.Atoms) (I : Cascade.Reference.InputA),\n  Cascade.Reference.Policies.accepted Cascade.Policy.strict\n      (Cascade.Reference.answerOfA A I\n        { presup := Cascade.Fml.denotes (Cascade.Tm.d { source := 0, desc := desc, attr := 0, claim := true }.desc),\n          body :=\n            Cascade.Fml.attrIs { source := 0, desc := desc, attr := 0, claim := true }.attr\n              (Cascade.Tm.d { source := 0, desc := desc, attr := 0, claim := true }.desc)\n              { source := 0, desc := desc, attr := 0, claim := true }.claim }\n        (Cascade.Reference.BearerRenaming.World.ren σ\n          (Cascade.Organization.Occupancy.Attribution.furnaceWorld d t c))) →\n    Cascade.Admissible\n      (Inquiry.retractSource (Cascade.Ifur (Cascade.Organization.Occupancy.Attribution.furnaceAt d t) desc) src)\n      (Cascade.Organization.Occupancy.Attribution.furnaceWorld d t c)"}
+{"conclusion": "Inquiry.partOf cs u = true", "leftover_premises": ["Cascade.Form.Graph.DirectedReach.allConnected\n  (Cascade.Form.Graph.DirectedReach.overlay\n    (Cascade.Form.Graph.DirectedReach.add (Cascade.Inquiry.Closure.Shares cs) y Cascade.GV.ans)\n    (Cascade.Form.Graph.DirectedReach.probe Cascade.GV.ans u))"], "round": 2, "sources": ["Cascade.Form.Graph.DirectedReach.oneBit", "Cascade.Form.Graph.DirectedReach.noNewFromTarget", "Cascade.Inquiry.Closure.partOf_of_linked", "c25959"], "statement": "∀ (cs : List Cascade.G) (u y : Cascade.GV),\n  Cascade.Form.Graph.DirectedReach.allConnected\n      (Cascade.Form.Graph.DirectedReach.overlay\n        (Cascade.Form.Graph.DirectedReach.add (Cascade.Inquiry.Closure.Shares cs) y Cascade.GV.ans)\n        (Cascade.Form.Graph.DirectedReach.probe Cascade.GV.ans u)) →\n    Inquiry.partOf cs u = true"}
+{"conclusion": "Inquiry.partOf cs u = true", "leftover_premises": ["∀ (K : Cascade.Form.Graph.DirectedReach.Graph Cascade.GV),\n  Cascade.Form.Graph.DirectedReach.allConnected\n      (Cascade.Form.Graph.DirectedReach.overlay\n        (Cascade.Form.Graph.DirectedReach.add (Cascade.Inquiry.Closure.Shares cs) Cascade.GV.ans u) K) ↔\n    Cascade.Form.Graph.DirectedReach.allConnected\n      (Cascade.Form.Graph.DirectedReach.overlay (Cascade.Inquiry.Closure.Shares cs) K)"], "round": 2, "sources": ["Cascade.Form.Graph.DirectedReach.oneBitFutures", "Cascade.Form.Graph.DirectedReach.reach_add_eq_iff", "Cascade.Inquiry.Closure.partOf_of_linked", "c25958"], "statement": "∀ (cs : List Cascade.G) (u : Cascade.GV),\n  (∀ (K : Cascade.Form.Graph.DirectedReach.Graph Cascade.GV),\n      Cascade.Form.Graph.DirectedReach.allConnected\n          (Cascade.Form.Graph.DirectedReach.overlay\n            (Cascade.Form.Graph.DirectedReach.add (Cascade.Inquiry.Closure.Shares cs) Cascade.GV.ans u) K) ↔\n        Cascade.Form.Graph.DirectedReach.allConnected\n          (Cascade.Form.Graph.DirectedReach.overlay (Cascade.Inquiry.Closure.Shares cs) K)) →\n    Inquiry.partOf cs u = true"}
+{"conclusion": "Inquiry.partOf cs u = true", "leftover_premises": ["∀ (w : List (Cascade.GV × Cascade.GV)),\n  Cascade.Form.Graph.DirectedReach.together\n      (Cascade.Form.Graph.DirectedReach.run\n        (Cascade.Form.Graph.DirectedReach.add (Cascade.Inquiry.Closure.Shares cs) Cascade.GV.ans u) w) =\n    Cascade.Form.Graph.DirectedReach.together\n      (Cascade.Form.Graph.DirectedReach.run (Cascade.Inquiry.Closure.Shares cs) w)"], "round": 2, "sources": ["Cascade.Form.Graph.DirectedReach.togetherFutures", "Cascade.Form.Graph.DirectedReach.reach_add_eq_iff", "Cascade.Inquiry.Closure.partOf_of_linked", "c25958"], "statement": "∀ (cs : List Cascade.G) (u : Cascade.GV),\n  (∀ (w : List (Cascade.GV × Cascade.GV)),\n      Cascade.Form.Graph.DirectedReach.together\n          (Cascade.Form.Graph.DirectedReach.run\n            (Cascade.Form.Graph.DirectedReach.add (Cascade.Inquiry.Closure.Shares cs) Cascade.GV.ans u) w) =\n        Cascade.Form.Graph.DirectedReach.together\n          (Cascade.Form.Graph.DirectedReach.run (Cascade.Inquiry.Closure.Shares cs) w)) →\n    Inquiry.partOf cs u = true"}
+{"conclusion": "Inquiry.partOf cs u = true", "leftover_premises": ["Cascade.Form.Graph.DirectedReach.reach\n    (Cascade.Form.Graph.DirectedReach.add\n      (Cascade.Form.Graph.DirectedReach.add (Cascade.Inquiry.Closure.Shares cs) y Cascade.GV.ans) Cascade.GV.ans u) =\n  Cascade.Form.Graph.DirectedReach.reach\n    (Cascade.Form.Graph.DirectedReach.add (Cascade.Inquiry.Closure.Shares cs) y Cascade.GV.ans)"], "round": 2, "sources": ["Cascade.Form.Graph.DirectedReach.reach_add_eq_iff", "Cascade.Form.Graph.DirectedReach.noNewFromTarget", "Cascade.Inquiry.Closure.partOf_of_linked", "c25959"], "statement": "∀ (cs : List Cascade.G) (u y : Cascade.GV),\n  Cascade.Form.Graph.DirectedReach.reach\n        (Cascade.Form.Graph.DirectedReach.add\n          (Cascade.Form.Graph.DirectedReach.add (Cascade.Inquiry.Closure.Shares cs) y Cascade.GV.ans) Cascade.GV.ans\n          u) =\n      Cascade.Form.Graph.DirectedReach.reach\n        (Cascade.Form.Graph.DirectedReach.add (Cascade.Inquiry.Closure.Shares cs) y Cascade.GV.ans) →\n    Inquiry.partOf cs u = true"}
+{"conclusion": "Inquiry.partOf cs u = true", "leftover_premises": ["∀ (K : Cascade.Form.Graph.DirectedReach.Graph Cascade.GV),\n  Cascade.Form.Graph.DirectedReach.allConnected\n      (Cascade.Form.Graph.DirectedReach.overlay\n        (Cascade.Form.Graph.DirectedReach.add\n          (Cascade.Form.Graph.DirectedReach.add (Cascade.Inquiry.Closure.Shares cs) y Cascade.GV.ans) Cascade.GV.ans u)\n        K) ↔\n    Cascade.Form.Graph.DirectedReach.allConnected\n      (Cascade.Form.Graph.DirectedReach.overlay\n        (Cascade.Form.Graph.DirectedReach.add (Cascade.Inquiry.Closure.Shares cs) y Cascade.GV.ans) K)"], "round": 2, "sources": ["Cascade.Form.Graph.DirectedReach.redundant_iff_reach", "Cascade.Form.Graph.DirectedReach.noNewFromTarget", "Cascade.Inquiry.Closure.partOf_of_linked", "c25959"], "statement": "∀ (cs : List Cascade.G) (u y : Cascade.GV),\n  (∀ (K : Cascade.Form.Graph.DirectedReach.Graph Cascade.GV),\n      Cascade.Form.Graph.DirectedReach.allConnected\n          (Cascade.Form.Graph.DirectedReach.overlay\n            (Cascade.Form.Graph.DirectedReach.add\n              (Cascade.Form.Graph.DirectedReach.add (Cascade.Inquiry.Closure.Shares cs) y Cascade.GV.ans) Cascade.GV.ans\n              u)\n            K) ↔\n        Cascade.Form.Graph.DirectedReach.allConnected\n          (Cascade.Form.Graph.DirectedReach.overlay\n            (Cascade.Form.Graph.DirectedReach.add (Cascade.Inquiry.Closure.Shares cs) y Cascade.GV.ans) K)) →\n    Inquiry.partOf cs u = true"}
+{"conclusion": "Inquiry.partOf cs u = true", "leftover_premises": ["∀ (K : Cascade.Form.Graph.DirectedReach.Graph Cascade.GV),\n  Cascade.Form.Graph.DirectedReach.allConnected\n      (Cascade.Form.Graph.DirectedReach.overlay\n        (Cascade.Form.Graph.DirectedReach.add\n          (Cascade.Form.Graph.DirectedReach.add (Cascade.Inquiry.Closure.Shares cs) y Cascade.GV.ans) Cascade.GV.ans u)\n        K) ↔\n    Cascade.Form.Graph.DirectedReach.allConnected\n      (Cascade.Form.Graph.DirectedReach.overlay\n        (Cascade.Form.Graph.DirectedReach.add (Cascade.Inquiry.Closure.Shares cs) y Cascade.GV.ans) K)"], "round": 3, "sources": ["Cascade.Form.Graph.DirectedReach.oneBitFutures", "Cascade.Form.Graph.DirectedReach.reach_add_eq_iff", "Cascade.Form.Graph.DirectedReach.noNewFromTarget", "Cascade.Inquiry.Closure.partOf_of_linked", "c26110"], "statement": "∀ (cs : List Cascade.G) (u y : Cascade.GV),\n  (∀ (K : Cascade.Form.Graph.DirectedReach.Graph Cascade.GV),\n      Cascade.Form.Graph.DirectedReach.allConnected\n          (Cascade.Form.Graph.DirectedReach.overlay\n            (Cascade.Form.Graph.DirectedReach.add\n              (Cascade.Form.Graph.DirectedReach.add (Cascade.Inquiry.Closure.Shares cs) y Cascade.GV.ans) Cascade.GV.ans\n              u)\n            K) ↔\n        Cascade.Form.Graph.DirectedReach.allConnected\n          (Cascade.Form.Graph.DirectedReach.overlay\n            (Cascade.Form.Graph.DirectedReach.add (Cascade.Inquiry.Closure.Shares cs) y Cascade.GV.ans) K)) →\n    Inquiry.partOf cs u = true"}
+{"conclusion": "Cascade.Assembly.Amalg S", "leftover_premises": ["∃ Φ,\n  ∀ Γ_1 ⊆ Cascade.State.Observation.graph Γ S.out,\n    Φ ((fun m => (s m, Cascade.Assembly.val S m)) ∘ Prod.fst '' Γ_1) =\n      Cascade.Sufficiency.PointDetermination.ext Prod.snd Γ_1"], "round": 3, "sources": ["Cascade.Sufficiency.PointDetermination.ext_factor_iff", "Cascade.State.Observation.resolves_channel_iff", "Cascade.Inquiry.Schema.Bridge.Residual.resolves_pair_iff_cells", "Cascade.Observation.FibreConstancy.amalg_of_fd", "c26134"], "statement": "∀ (X X_1 M I B : Type) (Γ : Set M) (s : M → B) (b : B)\n  (S : Cascade.Assembly.PreSurgery (Cascade.Inquiry.Schema.OutcomeCells.cell Γ s b) X (Set X_1) I),\n  (∃ Φ,\n      ∀ Γ_1 ⊆ Cascade.State.Observation.graph Γ S.out,\n        Φ ((fun m => (s m, Cascade.Assembly.val S m)) ∘ Prod.fst '' Γ_1) =\n          Cascade.Sufficiency.PointDetermination.ext Prod.snd Γ_1) →\n    Cascade.Assembly.Amalg S"}
+{"conclusion": "Cascade.Assembly.Amalg S", "leftover_premises": ["∀ Δ ⊆ Cascade.State.Observation.graph Γ S.out,\n  ∀ (x : B × I),\n    Cascade.Answer.Field.Determined Δ ((fun m => (s m, Cascade.Assembly.val S m)) ∘ Prod.fst) x →\n      ∃ y, Cascade.Answer.Field.Determined Δ Prod.snd y"], "round": 3, "sources": ["Cascade.Organization.Correspondence.Wholes.resolves_iff_restrict", "Cascade.State.Observation.resolves_channel_iff", "Cascade.Inquiry.Schema.Bridge.Residual.resolves_pair_iff_cells", "Cascade.Observation.FibreConstancy.amalg_of_fd", "c26134"], "statement": "∀ (X Y M I B : Type) (Γ : Set M) (s : M → B) (b : B)\n  (S : Cascade.Assembly.PreSurgery (Cascade.Inquiry.Schema.OutcomeCells.cell Γ s b) X Y I),\n  (∀ Δ ⊆ Cascade.State.Observation.graph Γ S.out,\n      ∀ (x : B × I),\n        Cascade.Answer.Field.Determined Δ ((fun m => (s m, Cascade.Assembly.val S m)) ∘ Prod.fst) x →\n          ∃ y, Cascade.Answer.Field.Determined Δ Prod.snd y) →\n    Cascade.Assembly.Amalg S"}
+{"conclusion": "Cascade.Assembly.Amalg S", "leftover_premises": ["Cascade.Observation.Resolves (Cascade.State.Observation.graph Γ S.out)\n  ((fun m => (s m, Cascade.Assembly.val S m)) ∘ Prod.fst) fun m => {m.2}"], "round": 3, "sources": ["Cascade.Sufficiency.PointDetermination.resolves_singleton_iff", "Cascade.State.Observation.resolves_channel_iff", "Cascade.Inquiry.Schema.Bridge.Residual.resolves_pair_iff_cells", "Cascade.Observation.FibreConstancy.amalg_of_fd", "c26134"], "statement": "∀ (X Y M I B : Type) (Γ : Set M) (s : M → B) (b : B)\n  (S : Cascade.Assembly.PreSurgery (Cascade.Inquiry.Schema.OutcomeCells.cell Γ s b) X Y I),\n  (Cascade.Observation.Resolves (Cascade.State.Observation.graph Γ S.out)\n      ((fun m => (s m, Cascade.Assembly.val S m)) ∘ Prod.fst) fun m => {m.2}) →\n    Cascade.Assembly.Amalg S"}
+{"conclusion": "Cascade.Assembly.Amalg S", "leftover_premises": ["∀ Γ₁ ⊆ Cascade.State.Observation.graph Γ S.out,\n  ∀ Γ₂ ⊆ Cascade.State.Observation.graph Γ S.out,\n    (fun m => (s m, Cascade.Assembly.val S m)) ∘ Prod.fst '' Γ₁ ⊆\n        (fun m => (s m, Cascade.Assembly.val S m)) ∘ Prod.fst '' Γ₂ →\n      Cascade.Sufficiency.PointDetermination.ext Prod.snd Γ₁ ⊆ Cascade.Sufficiency.PointDetermination.ext Prod.snd Γ₂"], "round": 3, "sources": ["Cascade.Sufficiency.PointDetermination.ext_mono_iff", "Cascade.State.Observation.resolves_channel_iff", "Cascade.Inquiry.Schema.Bridge.Residual.resolves_pair_iff_cells", "Cascade.Observation.FibreConstancy.amalg_of_fd", "c26134"], "statement": "∀ (X X_1 M I B : Type) (Γ : Set M) (s : M → B) (b : B)\n  (S : Cascade.Assembly.PreSurgery (Cascade.Inquiry.Schema.OutcomeCells.cell Γ s b) X (Set X_1) I),\n  (∀ Γ₁ ⊆ Cascade.State.Observation.graph Γ S.out,\n      ∀ Γ₂ ⊆ Cascade.State.Observation.graph Γ S.out,\n        (fun m => (s m, Cascade.Assembly.val S m)) ∘ Prod.fst '' Γ₁ ⊆\n            (fun m => (s m, Cascade.Assembly.val S m)) ∘ Prod.fst '' Γ₂ →\n          Cascade.Sufficiency.PointDetermination.ext Prod.snd Γ₁ ⊆\n            Cascade.Sufficiency.PointDetermination.ext Prod.snd Γ₂) →\n    Cascade.Assembly.Amalg S"}
+{"conclusion": "Cascade.Assembly.Amalg S", "leftover_premises": ["∀ (B_1 : Type) (q : M × Y → B_1),\n  Cascade.Observation.Resolves (Cascade.State.Observation.graph Γ S.out) Prod.snd q →\n    Cascade.Observation.Resolves (Cascade.State.Observation.graph Γ S.out)\n      ((fun m => (s m, Cascade.Assembly.val S m)) ∘ Prod.fst) q"], "round": 3, "sources": ["Cascade.Inquiry.DisturbingTests.more_informative_iff", "Cascade.State.Observation.resolves_channel_iff", "Cascade.Inquiry.Schema.Bridge.Residual.resolves_pair_iff_cells", "Cascade.Observation.FibreConstancy.amalg_of_fd", "c26134"], "statement": "∀ (X Y M I B : Type) (Γ : Set M) (s : M → B) (b : B)\n  (S : Cascade.Assembly.PreSurgery (Cascade.Inquiry.Schema.OutcomeCells.cell Γ s b) X Y I),\n  (∀ (B_1 : Type) (q : M × Y → B_1),\n      Cascade.Observation.Resolves (Cascade.State.Observation.graph Γ S.out) Prod.snd q →\n        Cascade.Observation.Resolves (Cascade.State.Observation.graph Γ S.out)\n          ((fun m => (s m, Cascade.Assembly.val S m)) ∘ Prod.fst) q) →\n    Cascade.Assembly.Amalg S"}
+{"conclusion": "Cascade.Assembly.Amalg S", "leftover_premises": ["∀ Γ₁ ⊆ Cascade.State.Observation.graph Γ S.out,\n  ∀ Γ₂ ⊆ Cascade.State.Observation.graph Γ S.out,\n    (fun m => (s m, Cascade.Assembly.val S m)) ∘ Prod.fst '' Γ₁ =\n        (fun m => (s m, Cascade.Assembly.val S m)) ∘ Prod.fst '' Γ₂ →\n      Cascade.Answer.Field Γ₁ Prod.snd = Cascade.Answer.Field Γ₂ Prod.snd"], "round": 3, "sources": ["Cascade.Sufficiency.PointDetermination.field_factors_iff", "Cascade.State.Observation.resolves_channel_iff", "Cascade.Inquiry.Schema.Bridge.Residual.resolves_pair_iff_cells", "Cascade.Observation.FibreConstancy.amalg_of_fd", "c26134"], "statement": "∀ (X Y M I B : Type) (Γ : Set M) (s : M → B) (b : B)\n  (S : Cascade.Assembly.PreSurgery (Cascade.Inquiry.Schema.OutcomeCells.cell Γ s b) X Y I),\n  (∀ Γ₁ ⊆ Cascade.State.Observation.graph Γ S.out,\n      ∀ Γ₂ ⊆ Cascade.State.Observation.graph Γ S.out,\n        (fun m => (s m, Cascade.Assembly.val S m)) ∘ Prod.fst '' Γ₁ =\n            (fun m => (s m, Cascade.Assembly.val S m)) ∘ Prod.fst '' Γ₂ →\n          Cascade.Answer.Field Γ₁ Prod.snd = Cascade.Answer.Field Γ₂ Prod.snd) →\n    Cascade.Assembly.Amalg S"}
+{"conclusion": "Cascade.Assembly.Amalg S", "leftover_premises": ["∀ (p : Y → Prop),\n  Cascade.Sufficiency.Recognizes (Cascade.State.Observation.graph Γ S.out)\n    ((fun m => (s m, Cascade.Assembly.val S m)) ∘ Prod.fst) (p ∘ Prod.snd)"], "round": 3, "sources": ["Cascade.Observation.FibreConstancy.resolves_iff_all_recognized", "Cascade.State.Observation.resolves_channel_iff", "Cascade.Inquiry.Schema.Bridge.Residual.resolves_pair_iff_cells", "Cascade.Observation.FibreConstancy.amalg_of_fd", "c26134"], "statement": "∀ (X Y M I B : Type) (Γ : Set M) (s : M → B) (b : B)\n  (S : Cascade.Assembly.PreSurgery (Cascade.Inquiry.Schema.OutcomeCells.cell Γ s b) X Y I),\n  (∀ (p : Y → Prop),\n      Cascade.Sufficiency.Recognizes (Cascade.State.Observation.graph Γ S.out)\n        ((fun m => (s m, Cascade.Assembly.val S m)) ∘ Prod.fst) (p ∘ Prod.snd)) →\n    Cascade.Assembly.Amalg S"}
+{"conclusion": "Cascade.Assembly.Amalg S", "leftover_premises": ["∃! D,\n  ∀ (m : M × Y) (hm : m ∈ Cascade.State.Observation.graph Γ S.out),\n    m.2 = D ⟨((fun m => (s m, Cascade.Assembly.val S m)) ∘ Prod.fst) m, ⋯⟩"], "round": 3, "sources": ["Cascade.Observation.resolves_iff_existsUnique_decoder", "Cascade.State.Observation.resolves_channel_iff", "Cascade.Inquiry.Schema.Bridge.Residual.resolves_pair_iff_cells", "Cascade.Observation.FibreConstancy.amalg_of_fd", "c26134"], "statement": "∀ (X Y M I B : Type) (Γ : Set M) (s : M → B) (b : B)\n  (S : Cascade.Assembly.PreSurgery (Cascade.Inquiry.Schema.OutcomeCells.cell Γ s b) X Y I),\n  (∃! D,\n      ∀ (m : M × Y) (hm : m ∈ Cascade.State.Observation.graph Γ S.out),\n        m.2 = D ⟨((fun m => (s m, Cascade.Assembly.val S m)) ∘ Prod.fst) m, ⋯⟩) →\n    Cascade.Assembly.Amalg S"}
+{"conclusion": "Cascade.Assembly.Amalg S", "leftover_premises": ["∀ (o : B × I),\n  (Cascade.Answer.Field\n      (Cascade.Family.restrict (Cascade.State.Observation.graph Γ S.out) fun m =>\n        ((fun m => (s m, Cascade.Assembly.val S m)) ∘ Prod.fst) m = o)\n      Prod.snd).Subsingleton"], "round": 3, "sources": ["Cascade.Observation.resolves_iff_outcomes", "Cascade.State.Observation.resolves_channel_iff", "Cascade.Inquiry.Schema.Bridge.Residual.resolves_pair_iff_cells", "Cascade.Observation.FibreConstancy.amalg_of_fd", "c26134"], "statement": "∀ (X Y M I B : Type) (Γ : Set M) (s : M → B) (b : B)\n  (S : Cascade.Assembly.PreSurgery (Cascade.Inquiry.Schema.OutcomeCells.cell Γ s b) X Y I),\n  (∀ (o : B × I),\n      (Cascade.Answer.Field\n          (Cascade.Family.restrict (Cascade.State.Observation.graph Γ S.out) fun m =>\n            ((fun m => (s m, Cascade.Assembly.val S m)) ∘ Prod.fst) m = o)\n          Prod.snd).Subsingleton) →\n    Cascade.Assembly.Amalg S"}
+~~~~~~~~
