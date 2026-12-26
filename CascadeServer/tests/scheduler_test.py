@@ -43,7 +43,7 @@ test "$(tar tzf "$1" | grep -v added.cjs | sort | paste -sd,)" = client/app.js,d
 echo "$3" > "{home}/upgraded"
 printf '{{"revision":"%s"}}' "$3" > "{home}/release/release.json"
 ''')
-        env['INSTALLER'] = hashlib.sha256(self.installer.read_bytes()).hexdigest()
+        env['INSTALLERS'] = (hashlib.sha256(self.installer.read_bytes()).hexdigest(),)
         self.previous = self.commit()
         (home/'owner').write_text(self.previous)
         (home/'release/release.json').write_text(json.dumps({'revision':self.previous}))
@@ -137,6 +137,21 @@ printf '{{"revision":"%s"}}' "$3" > "{home}/release/release.json"
         found = worker['before_this']()
         self.assertEqual((found['target'], found['possible']), (older, False))
         self.assertIn('installer', found['why'])
+
+    def test_rollback_with_the_earlier_reviewed_installer(self):
+        deploy(self.tip)
+        earlier = self.installer.read_text()
+        self.installer.write_text(earlier + '# the next one\n')
+        env['INSTALLERS'] = worker['INSTALLERS'] = (hashlib.sha256(self.installer.read_bytes()).hexdigest(), *env['INSTALLERS'])
+        new = self.commit()
+        deploy(new)
+        self.accepted(self.tip, new)
+        self.assertTrue(worker['before_this']()['possible'])
+        deploy(self.tip, back=True)
+        self.assertEqual(worker['state']()['revision'], self.tip)
+        self.installer.write_text(earlier)
+        with self.assertRaisesRegex(ValueError, 'installer changed'):       # an upgrade takes the newest alone
+            deploy(self.commit())
 
     def test_misleading_names(self):
         """Refs that end in, or are called like, the branch stand elsewhere."""

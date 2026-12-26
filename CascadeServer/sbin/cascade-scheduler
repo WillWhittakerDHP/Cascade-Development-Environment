@@ -30,7 +30,9 @@ BRANCH = 'refs/heads/main'
 MIGRATIONS = 'server/src/db/migrations'
 LOCK = Path('/run/cascade-deploy.lock')
 # The installer runs as root. Changing it requires a separate Cascade review.
-INSTALLER = 'b6b7699d0d4a2268d27b664a151dea2eb892e85d8ea9545ae9734190aa0097a0'
+# An upgrade needs the first of these. Going back runs the earlier release's own, which must be one of them.
+INSTALLERS = ('7e81580c5bc903fe9c9f1bc1d7101ee2ccbd228ab1ada45b8a7e989f84df10c6',
+              'b6b7699d0d4a2268d27b664a151dea2eb892e85d8ea9545ae9734190aa0097a0')
 SHA = re.compile('[0-9a-f]{40}')
 PATHS = ['client', 'server', 'shared', 'package.json', 'package-lock.json',
          'deploy/office-admin.mjs', 'deploy/office-build.py', 'deploy/office-host',
@@ -92,8 +94,8 @@ def going_back(root, revision, live):
     """Raise unless the code of `revision` can run on the database `live` has been writing."""
     if not ancestor(root, revision, live) or not ancestor(root, live, 'FETCH_HEAD'):
         raise ValueError('The release before this one is not an earlier commit of main. Upgrade to a corrected main instead')
-    if hashlib.sha256(git(root, 'cat-file', 'blob', f'{revision}:deploy/office-host')).hexdigest() != INSTALLER:
-        raise ValueError(f'The installer in {revision[:12]} is not the reviewed one this server runs, so that release cannot be '
+    if hashlib.sha256(git(root, 'cat-file', 'blob', f'{revision}:deploy/office-host')).hexdigest() not in INSTALLERS:
+        raise ValueError(f'The installer in {revision[:12]} is not one reviewed for this server, so that release cannot be '
                          'installed again as it is. Land the correction on main and upgrade to it')
     then, now = ({row for row in git(root, 'ls-tree', '-r', r, '--', MIGRATIONS).splitlines() if not row.endswith(b'.md')}
                  for r in (revision, live))
@@ -152,7 +154,7 @@ def package(root, revision, live, back=False):
             item.mode = 0o755 if mode == b'100755' else 0o644
             tar.addfile(item, io.BytesIO(contents))
             if name == 'deploy/office-host':
-                if hashlib.sha256(contents).hexdigest() != INSTALLER:
+                if hashlib.sha256(contents).hexdigest() not in (INSTALLERS if back else INSTALLERS[:1]):
                     raise ValueError('Office installer changed. Review its digest before deploying.')
                 (root / 'installer').write_bytes(contents)
     if not (root / 'installer').is_file():
