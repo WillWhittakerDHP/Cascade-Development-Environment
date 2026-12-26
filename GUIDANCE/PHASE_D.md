@@ -2,11 +2,11 @@
 
 [Repository front door](../README.md) · [Phase A](PHASE_A.md) · [Explaining results](README.md#explaining-results)
 
-Phase D works an actual inquiry: a situation, a person who needs an answer, and a decision the answer serves. It uses the corpus, the generated views, the case bank and the Laboratory to identify what the evidence warrants, choose a useful next inquiry and say how the answer would change if its grounds changed. Someone else should be able to check the reasoning and find its limits.
+Phase D works an actual inquiry: a situation, a person who needs an answer, and a decision the answer serves. It uses Cascade mathematics, the case bank and Chalkboard’s research instruments to identify what the evidence warrants, choose a useful next inquiry and say how the answer would change if its grounds changed. Someone else should be able to check the reasoning and find its limits.
 
 ## A D commission
 
-Opening D is a separate decision for Will. The following describes its intended use once the registry and session support are available.
+Will decides when to open Phase D. It requires registry and session support. Keep the case’s evidence and application in the bank. The Laboratory’s Bench compares executable alternatives against a demand and an independent reference. Trace the alternative used to its version, mathematical prerequisites and observed behavior. A successful trial alone cannot establish that the premises hold in this case. An application such as Cascade Scheduler may supply a question without being a verified realization of the mathematics.
 
 The brief gives the situation, the question someone needs answered, the decision it serves and what an error would cost, with any cases or declarations that bear on it. The lead works like any lead: on the research server, in the commission's own workspaces and corpus revision, reading the corpus and foundation through search and the generated views. The start and stop arrangements of the [Phase A skill](../.claude/skills/phase-a-investigator/SKILL.md) (commission identity, `commission_status`, compaction) apply until D has its own. A D commission may produce an answer at its actual scope, explained to Will; applications recorded in the case bank, citing the declarations whose hypotheses state the modelling premises; new mathematics only where the work contributes distinct mathematical content; new cases; and "not yet recordable", with what blocks it. Any of these can be the whole result.
 
