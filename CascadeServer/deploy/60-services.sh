@@ -10,7 +10,7 @@ log "python environment for the gateway (pinned)"
 "$CASCADE_OPT/venv/bin/pip" install -q --disable-pip-version-check -r "$SERVER_DIR/gateway/requirements.txt"
 
 bank_sum() { { cat "$CASCADE_OPT/bank/cascade_bank_service.py" "$CASCADE_OPT/bank/cascade_resolver.py" /etc/systemd/system/cascade-bank.service 2>/dev/null
-              tar -C "$CASCADE_OPT/bank-lab" -cf - . 2>/dev/null; } | sha256sum; }
+              tar -C "$CASCADE_OPT/bank-lab" -cf - . 2>/dev/null || true; } | sha256sum; }       # a new host has none of it
 bank_before=$(bank_sum)
 log "code: gateway, bank service, bank's own Lab copy, sandbox tools, cascade-job"
 rsync -a --delete "$SERVER_DIR/gateway/" "$CASCADE_OPT/gateway/"
@@ -30,12 +30,12 @@ install -m 755 "$SERVER_DIR/sbin/cascade-job" /usr/local/sbin/cascade-job
 log "workspace uid/gid allocation: $(/usr/local/sbin/cascade-job id-census 2>&1 || true)"
 install -m 755 "$SERVER_DIR/sbin/cascade-admin" /usr/local/sbin/cascade-admin
 install -m 755 "$SERVER_DIR/sbin/cascade-scheduler" /usr/local/sbin/cascade-scheduler
+install -m 755 "$SERVER_DIR/sbin/cascade-tidy" /usr/local/sbin/cascade-tidy      # first: cascade-ops shows a log only through it
 install -m 755 "$SERVER_DIR/sbin/cascade-ops" /usr/local/sbin/cascade-ops
 install -m 755 "$SERVER_DIR/sbin/cascade-github" /usr/local/sbin/cascade-github
 install -m 755 "$SERVER_DIR/sbin/cascade-land" /usr/local/sbin/cascade-land
 ensure_user cascade-check /nonexistent                         # runs the checks of a change that asks to land; owns nothing else
 install -d -m 711 /var/lib/cascade-land
-install -m 755 "$SERVER_DIR/sbin/cascade-tidy" /usr/local/sbin/cascade-tidy
 install -m 755 "$SERVER_DIR/sbin/cascade-native-check" /usr/local/sbin/cascade-native-check
 install -m 755 "$SERVER_DIR/sbin/cascade-capacity" /usr/local/sbin/cascade-capacity
 # Alert check every 30 minutes (Owner, 19 Dec 2026): failed units and stale backups go to GET /status/alerts, which

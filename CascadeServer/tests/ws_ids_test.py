@@ -1,7 +1,7 @@
 """cascade-job's workspace uid/gid range: allocation stays in WS_ID_MIN..WS_ID_MAX, and anything else found
 inside that range (an account that is not a workspace user, or a subordinate-id range) refuses allocation.
 Pure: loads cascade-job as a module and replaces its account databases; changes nothing on the machine."""
-import importlib.machinery, importlib.util, sys, tempfile, types
+import importlib.machinery, importlib.util, os, subprocess, sys, tempfile, types
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -64,4 +64,12 @@ check(ua is not None and "--system" in ua and f"SYS_UID_MIN={J.WS_ID_MIN}" in ua
 check("--groups" in ua and "cascade-run" in ua and "/usr/sbin/nologin" in ua, "the account's other properties are unchanged")
 step60 = (HERE.parent / "deploy" / "60-services.sh").read_text()
 check("cascade-job id-census" in step60, "deploy step 60 logs the census after installing cascade-job")
+# A new service user or group takes its ids outside the system range too, which is full on the server.
+with tempfile.TemporaryDirectory() as d:
+    for tool in ("useradd", "groupadd"):
+        p = Path(d, tool); p.write_text('#!/bin/sh\necho "$(basename "$0") $*"\n'); p.chmod(0o755)
+    out = subprocess.run(["bash", "-c", f'. "{HERE.parent}/deploy/lib.sh"; ensure_user no-such-user /nonexistent; ensure_group no-such-group'],
+                         capture_output=True, text=True, env={**os.environ, "PATH": f"{d}:{os.environ['PATH']}"}).stdout.splitlines()
+check(len(out) == 2 and all(f"SYS_GID_M{x}" in ln for ln in out for x in ("IN=19000", "AX=19999")) and "SYS_UID_MIN=19000 -K SYS_UID_MAX=19999" in out[0],
+      "a new service user and group take ids below the workspace range, not from the full system range")
 print("== %d failed" % fails); sys.exit(1 if fails else 0)

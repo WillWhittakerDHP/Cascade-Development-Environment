@@ -212,7 +212,8 @@ def limits(minutes, network, machine=False):
     if machine:                                       # it runs an init, which manages the unit's own control group
         p["Delegate"] = "yes"
     if network:        # the internet, and nothing that trusts this host for being this host: only its resolver
-        p["IPAddressDeny"] = "localhost link-local multicast 10.0.0.0/8 172.16.0.0/12 192.168.0.0/16 100.64.0.0/10 fc00::/7"
+        # in numbers: systemd-run takes the names `localhost`, `link-local` and `multicast` only alone
+        p["IPAddressDeny"] = "127.0.0.0/8 ::1/128 169.254.0.0/16 fe80::/10 224.0.0.0/4 ff00::/8 10.0.0.0/8 172.16.0.0/12 192.168.0.0/16 100.64.0.0/10 fc00::/7"
         p["IPAddressAllow"] = "127.0.0.53/32 127.0.0.54/32"
     return p
 
