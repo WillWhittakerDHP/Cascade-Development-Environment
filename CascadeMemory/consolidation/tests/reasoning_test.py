@@ -72,6 +72,13 @@ theorem parent {R : α → α → Prop} {x y : α} (h : Meets R x y) (q : Prop) 
 theorem child {R : α → α → Prop} {x y : α} (h : Meets R x y) : Meets R y x ∧ Meets R x y := (parent h True trivial).1
 theorem empty_case {n : Nat} (h : n < 0) : n = 7 := absurd h (Nat.not_lt_zero n)
 theorem handed {p q : Prop} (h : p ∧ q) : q := h.2
+/-- `meets_symm` from another theorem, and the same with that theorem used only for show. -/
+theorem symm_again {R : α → α → Prop} {x y : α} (h : Meets R x y) : Meets R y x := by
+  obtain ⟨z, a, b⟩ := h
+  exact meets_of_common b a
+theorem symm_unproved {R : α → α → Prop} {x y : α} (h : Meets R x y) : Meets R y x :=
+  (fun _ => sorry) (@meets_of_common α R x y)
+theorem symm_circular {R : α → α → Prop} {x y : α} (h : Meets R x y) : Meets R y x := meets_symm h
 def Lonely (_ : Nat) : Prop := False
 structure Never : Prop where
   no : ∀ n : Nat, Lonely n
@@ -85,6 +92,8 @@ open Cascade
 def bounded : Wanted := ⟨∀ R : Nat → Nat → Prop, (∀ a, R a a) → ∀ x y, Meets R x y⟩
 theorem needs (h : bounded.statement) (R : Nat → Nat → Prop) (hR : ∀ a, R a a) (x : Nat) : Meets R x (x + 1) := h R hR _ _
 theorem denies (h : ¬ bounded.statement) : ∃ x y : Nat, x ≠ y ∨ x = y := ⟨0, 0, Or.inr rfl⟩
+def Always : Prop := ∀ R : Nat → Nat → Prop, ∀ x y, Meets R x y
+theorem not_always : ¬ Always := fun h => let ⟨_, a, _⟩ := h (fun _ _ => False) 0 0; a
 theorem beyond (h : bounded.statement) : Meets (· = ·) 0 1 := needs h _ (fun _ => rfl) 0
 end T
 """,
@@ -125,8 +134,8 @@ class Reasoning(unittest.TestCase):
     def of(self, kind, *names):
         return [x for x in self.leads if x["kind"] == kind and set(names) <= set(x["names"])]
 
-    def ask(self, kind, name):
-        return RE.attempt(self.env, self.exe, [{"kind": kind, "in": name}], self.mods, self.root / "ask")[0]
+    def ask(self, kind, name, **more):
+        return RE.attempt(self.env, self.exe, [{"kind": kind, "in": name, **more}], self.mods, self.root / "ask")[0]
 
     def test_a_theorem_proved_again_inside_another_is_found_and_put_back(self):
         (x,) = self.of("proved_inside", "T.rebuilt", "T.meets_symm")
@@ -186,6 +195,20 @@ class Reasoning(unittest.TestCase):
         self.assertEqual(rows["T.needs"]["used_by"], ["T.beyond"])
         self.assertTrue(rows["T.denies"]["assumes"].startswith("¬"))
         self.assertTrue(rows["T.needs"]["converse_to_prove"].endswith("→ T.bounded.statement"), rows["T.needs"])
+
+    def test_a_refuted_proposal_is_settled(self):
+        self.assertEqual(self.ask("route", "T.Always")["settled_by"], [{"theorem": "T.not_always", "with": [], "shows": "it fails", "axioms": []}])
+        self.assertIn("neither", self.ask("route", "T.Meets")["why"])
+
+    def test_a_recovery_must_state_the_original_and_not_rest_on_it(self):
+        back = lambda new, by, old="T.meets_symm": self.ask("recovers", new, original=old, by=[by])  # noqa: E731
+        r = back("T.symm_again", "T.meets_of_common")
+        self.assertEqual((r["ok"], r["statement"], r["rests_on_the_original"]), (True, "the same", False))
+        r = back("T.symm_unproved", "T.meets_of_common")
+        self.assertEqual((r["ok"], r["axioms"]), (False, ["sorryAx"]))
+        r = back("T.symm_circular", "T.meets_of_common")
+        self.assertEqual((r["ok"], r["does_not_rest_on"], r["rests_on_the_original"]), (False, ["T.meets_of_common"], True))
+        self.assertIn("does not give the statement", back("T.meets_of_common", "T.Meets")["why"])
 
     def test_what_was_read_and_what_was_not_is_said(self):
         self.assertEqual(self.meta["read"]["modules"], 3)

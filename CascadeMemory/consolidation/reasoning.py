@@ -9,7 +9,12 @@ from different premises, laws a proof never uses, and what stands between an ope
     reasoning.py check NAME …                who supplies the structures a theorem assumes; do its premises contradict
     reasoning.py uses FIELD                  the theorems whose statement or proof uses a structure's field, however
                                              the proof reaches it (projection, pattern matching, a longer chain)
-    reasoning.py route WANTED                what assumes an open statement, with both directions stated in Lean
+    reasoning.py route WANTED                what assumes an open statement, with both directions stated in Lean, and what
+                                             settles it; also for a definition that is a closed proposition
+    reasoning.py recovers NEW ORIGINAL --by GENERAL …    does NEW prove what ORIGINAL states, resting on GENERAL and not on ORIGINAL
+
+`--file F.lean` (premises, check, route, recovers) compiles a file of your own first and reads it with what it imports,
+and nothing else.
 
 `leads` and `uses` read what `build` made; the others import the compiled modules.  `tree.py build --only FILE` compiles
 a file and what it imports.  Every answer names the build it read, what was left out and why, and what is stale.
@@ -36,13 +41,17 @@ What is not found: a part that names nothing of Cascade's, except where a theore
 another definition, or on data of another type; parts under 24 nodes; a conclusion that differs by more than the names of
 its variables.  A lead of a kind with more than `KEPT` is counted in `found` and not listed."""
 import argparse
+import atexit
 import collections
 import hashlib
 import json
 import os
 import pathlib
+import re
+import shutil
 import subprocess
 import sys
+import tempfile
 import time
 
 HERE = pathlib.Path(__file__).resolve().parent
@@ -56,6 +65,7 @@ DATA = tree.DATA / "reasoning"
 KINDS = ("proved_inside", "common_part", "same_goal", "fewer_premises", "fields_unused")
 KEPT = {"proved_inside": 2000, "common_part": 1500, "same_goal": 500, "fewer_premises": 500, "fields_unused": 2000}
 LIMIT = 2400            # seconds for one run of the program
+STRIDE = 1000            # trials in one run of the program; each run's results are kept
 GOAL_SIZE = 150         # a part smaller than this is not listed as `same_goal`
 WIDE = 12               # a claim that more proofs than this establish is common stock, not a pair's shared reasoning
 # the steps `simp`, `ring` and rewriting leave: a claim such a step proves is not one somebody would state
@@ -65,6 +75,15 @@ STEPS = ("Mathlib.Tactic.", "congr", "id", "Eq.mp", "Eq.trans", "Eq.symm", "Eq.r
 
 # -- Lean
 
+def scratch(data=None):
+    """A directory of this run's own: two runs at once must not read each other's files."""
+    data = data or DATA
+    data.mkdir(parents=True, exist_ok=True)
+    d = pathlib.Path(tempfile.mkdtemp(prefix="work-", dir=data))
+    atexit.register(shutil.rmtree, d, ignore_errors=True)
+    return d
+
+
 def tool(env, foundation):
     """Reasoning.lean as a native program, kept by its text and the foundation's identity."""
     src = HERE / "Reasoning.lean"
@@ -73,12 +92,13 @@ def tool(env, foundation):
     if exe.is_file():
         return exe, out.name
     out.mkdir(parents=True, exist_ok=True)
-    for cmd in (["lean", f"--root={HERE}", "-o", str(out / "Reasoning.olean"), "-c", str(out / "Reasoning.c"), str(src)],
-                ["leanc", "-O2", "-rdynamic", "-o", str(exe) + ".pending", str(out / "Reasoning.c")]):
-        p = subprocess.run(cmd, env=env, capture_output=True, text=True, cwd=out)
+    work = scratch()
+    for cmd in (["lean", f"--root={HERE}", "-o", str(work / "Reasoning.olean"), "-c", str(work / "Reasoning.c"), str(src)],
+                ["leanc", "-O2", "-rdynamic", "-o", str(work / "reasoning"), str(work / "Reasoning.c")]):
+        p = subprocess.run(cmd, env=env, capture_output=True, text=True, cwd=work)
         if p.returncode:
             raise SystemExit(f"Reasoning.lean: {cmd[0]} failed:\n" + (p.stdout + p.stderr)[-3000:])
-    pathlib.Path(str(exe) + ".pending").replace(exe)
+    (work / "reasoning").replace(exe)
     return exe, out.name
 
 
@@ -138,8 +158,8 @@ def attempt(env, exe, jobs, mods, work):
     (work / "mods").write_text("\n".join(sorted(mods)) + "\n", encoding="utf-8")
     native(env, exe, "try", work / "jobs", work / "mods", work / "tried")
     out = [json.loads(x) for x in (work / "tried").read_text(encoding="utf-8").splitlines()]
-    for r in out:
-        r.pop("job")
+    if [r.pop("job") for r in out] != jobs:
+        raise SystemExit("the answers are not those of these trials; nothing was kept")
     return out
 
 
@@ -257,6 +277,23 @@ def job(x):
     return [{"kind": "premises", "in": x["names"][0]}]
 
 
+def beside(files, env, current, work):
+    """Compile files outside the tree against its current modules; (environment, their module names)."""
+    env = dict(env, LEAN_PATH=os.pathsep.join([str(work), env["LEAN_PATH"]]))
+    names = []
+    for f in files:
+        f = f.resolve()
+        mine = [m for m in re.findall(r"^(?:public )?import (?:all )?(\S+)", f.read_text(encoding="utf-8"), re.M)
+                if m.split(".")[0] == tree.ROOT.name and m not in current]
+        if mine:
+            raise SystemExit(f"{f.name} imports what is not compiled from the present sources: " + ", ".join(mine))
+        p = subprocess.run(["lean", f"--root={f.parent}", "-o", str(work / f"{f.stem}.olean"), str(f)], env=env, capture_output=True, text=True)
+        if p.returncode:
+            raise SystemExit(f"{f.name} does not elaborate:\n" + tree.plain((p.stdout + p.stderr)[:2000], (f.parent, "<file>")))
+        names.append(f.stem)
+    return env, names
+
+
 # -- the commands
 
 def build(out, log=print, setup=None, data=DATA):
@@ -268,7 +305,7 @@ def build(out, log=print, setup=None, data=DATA):
     scans.mkdir(parents=True, exist_ok=True)
     place = {u["module"]: scans / tree.digest_obj([key, u["module"], u["key"]]) for u in units}
     todo = [m for m, p in place.items() if not p.is_file()]
-    work = data / "work"
+    work = scratch(data)
     log(f"{len(units)} modules compiled and current, {len(left)} left out; {len(todo)} to read")
     split = groups(work, list(place), env, log)
     for mods in split:
@@ -293,11 +330,23 @@ def build(out, log=print, setup=None, data=DATA):
     found, counts = leads_of(rows)
     home = {r["name"]: r["module"] for r in rows}
     tried = [x for x in found if x["kind"] in ("proved_inside", "common_part")]
+    unit = {u["module"]: u["key"] for u in units}
+    memo, kept = tree.read_json(data / "trials.json"), {}       # a result holds until a module it reads changes
+    of = {x["id"]: x.get("parts_of") or [x["part_of"], x["theorem"]] for x in tried}
+    ident = {x["id"]: tree.digest_obj([key, job(x)[0], [unit[home[n]] for n in of[x["id"]]]]) for x in tried}
+    for x in tried:
+        if ident[x["id"]] in memo:
+            x["trial"] = kept[ident[x["id"]]] = memo[ident[x["id"]]]
     for mods in split:                                          # a trial needs its declarations in one import
         here = set(mods)
-        now = [x for x in tried if "trial" not in x and all(home.get(n) in here for n in (x.get("parts_of") or [x["part_of"], x["theorem"]]))]
-        for x, r in zip(now, attempt(env, exe, [job(x)[0] for x in now], mods, work)):
-            x["trial"] = {"result": verdict(r), **{k: v for k, v in r.items() if k != "ok"}}
+        now = [x for x in tried if "trial" not in x and all(home[n] in here for n in of[x["id"]])]
+        for i in range(0, len(now), STRIDE):
+            part = now[i:i + STRIDE]
+            for x, r in zip(part, attempt(env, exe, [job(x)[0] for x in part], mods, work)):
+                x["trial"] = kept[ident[x["id"]]] = {"result": verdict(r), **{k: v for k, v in r.items() if k != "ok"}}
+            tree.write_json(data / "trials.json", {**memo, **kept})
+            log(f"{i + len(part)} of {len(now)} reuses tried, {time.time() - t0:.0f}s")
+    tree.write_json(data / "trials.json", kept)
     for x in tried:
         x.setdefault("trial", {"result": "not tried", "why": "its modules declare one name twice and cannot be imported together"})
     fields = collections.defaultdict(set)
@@ -345,7 +394,11 @@ def main(argv=None):
     le = sub.add_parser("leads"); le.add_argument("--in", dest="where", nargs="*", default=[])
     le.add_argument("--kind", choices=KINDS); le.add_argument("--limit", type=int, default=20)
     for name in ("try", "premises", "check", "uses", "route"):
-        sub.add_parser(name).add_argument("what", nargs="+")
+        p = sub.add_parser(name); p.add_argument("what", nargs="+")
+        if name not in ("try", "uses"):
+            p.add_argument("--file", type=pathlib.Path, action="append", default=[])
+    p = sub.add_parser("recovers"); p.add_argument("what", metavar="NEW"); p.add_argument("original")
+    p.add_argument("--by", nargs="+", default=[]); p.add_argument("--file", type=pathlib.Path, action="append", default=[])
     a = ap.parse_args(argv)
     show = lambda d: print(json.dumps(d, indent=1, ensure_ascii=False))  # noqa: E731
     if a.cmd == "build":
@@ -376,14 +429,22 @@ def main(argv=None):
         gone = sorted(mods - set(everything))
         if gone:
             raise SystemExit("not compiled from the present sources: " + ", ".join(gone) + " (tree.py build --only …)")
-        got = attempt(env, exe, [j for _, j in jobs], mods, DATA / "work")
+        got = attempt(env, exe, [j for _, j in jobs], mods, scratch())
         show([{"id": i, "kind": by_id[i]["kind"], "names": by_id[i]["names"], "result": verdict(r) if j["kind"] != "show" else "shown",
                **r} for (i, j), r in zip(jobs, got)])
         return 0
-    jobs = [{"kind": a.cmd, "in": n} for n in a.what]
-    mods = groups(DATA / "work", everything, env, lambda *x: print(*x, file=sys.stderr))[0]
+    if a.cmd == "recovers":
+        jobs = [{"kind": "recovers", "in": a.what, "original": a.original, "by": a.by}]
+    else:
+        jobs = [{"kind": a.cmd, "in": n} for n in a.what]
+    if a.file:
+        env, mods = beside(a.file, env, set(everything), scratch())
+        show({"from": {"foundation": foundation["build_id"], "files": [f.name for f in a.file], "only": "these files and what they import"},
+              "results": [{"name": j["in"], **r} for j, r in zip(jobs, attempt(env, exe, jobs, mods, scratch()))]})
+        return 0
+    mods = groups(scratch(), everything, env, lambda *x: print(*x, file=sys.stderr))[0]
     show({"from": {"foundation": foundation["build_id"], "modules": len(mods), "left_out": len(left) + len(everything) - len(mods)},
-          "results": [{"name": j["in"], **r} for j, r in zip(jobs, attempt(env, exe, jobs, mods, DATA / "work"))]})
+          "results": [{"name": j["in"], **r} for j, r in zip(jobs, attempt(env, exe, jobs, mods, scratch()))]})
     return 0
 
 

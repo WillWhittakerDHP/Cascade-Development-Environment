@@ -208,8 +208,12 @@ only the modules concerned compiled (`tree.py build --only FILE`), it also answe
 |---|---|
 | `premises NAME` | the theorem with each assumed structure replaced by the fields this proof uses, checked |
 | `check NAME` | who supplies the structures it assumes, whether `simp_all` finds the premises contradictory, and whether a premise already says the conclusion |
-| `route WANTED` | every result that assumes an open statement or its negation, the premises it needs beside it, what uses it, and the converse to prove |
+| `route WANTED` | what settles an open statement, every result that assumes it or its negation, the premises it needs beside it, what uses it, and the converse to prove |
 | `uses FIELD` | the theorems that use a field of a structure (after `build`) |
+| `recovers NEW ORIGINAL --by GENERAL` | whether NEW proves what ORIGINAL states, resting on GENERAL and not on ORIGINAL, with its axioms and both proof sizes |
+
+`--file F.lean` checks a file of your own with what it imports, so a proposal is tested before anything enters the corpus.
+`route` on a definition that is a closed proposition says which theorem proves or refutes it.
 
 Whether an open statement asks for more than its consumers need is a question about both directions. `route` states the
 converse and proves nothing. Finding a weaker statement that serves the same consumers, or one theorem from which two
