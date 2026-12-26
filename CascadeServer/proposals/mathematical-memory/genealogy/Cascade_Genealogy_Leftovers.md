@@ -29059,3 +29059,216 @@ Fingerprints are the first twelve characters of the file’s SHA-256. Generated 
 | `LR/period/twins2.json` | 294921 | 113400ff0f3d | top 70 in T |
 | `LR/C/probe.jsonl` | 81058 | e856b75aa0b9 | not copied |
 | `LR/lead/p1.jsonl` | 59337 | e1844241c1d1 | printed in T |
+
+
+---
+
+# Supplement · Replies, review and the last omission pass (logical replication, periodicity and blockers)
+
+**Added 26 December 2026.** This supplements the appendix *What was left on the floor* above (sections LRL1–LRL13).
+
+## LRL14 · What the lead told Will, as it was said
+
+Kept because later reports smoothed over the order in which conclusions changed. **Two statements below are false.** “4 in 13 did” lead somewhere: that was never measured. And “theorems nobody was using” in the reply on strings, which the next reply corrects.
+
+### Interim report
+
+Interim results. I checked these by compiling them locally against revision f0d00339, and I haven't changed anything in the repo or on the server.
+
+**ChatGPT's four findings hold up:**
+
+- **A, reconstruction:** `image_eq_join_iff` and all four of its helpers follow from `recon_eq_iff`. `amalg_iff_image_eq_join` and `amalg_iff_closed` each follow from the other by rewriting.
+- **B, walk transport:** the two-line proof of `exists_pattern_labelling` compiles. The problem is wider than reported, though. `Walk.transport_pattern` also gives the hidden inductions `walk` in `holonomy_iff_fundamental` and `carry` in `exactlyRealized_iff_holonomy`, so the same induction is rebuilt three times.
+- **C, sufficiency and observation:** both specialized theorems follow from the complete-lattice ones. The import cycle is real as the files stand now.
+- **D, readability:** `readable_iff_cofiber_constant` does follow from `resolves_iff_factor`, so this is now a compiled result.
+
+**Finding these mechanically also looks feasible.** I wrote a throwaway probe that pulls the propositions a compiled proof establishes along the way and tests each one against existing theorems. On three files it extracted 88 local propositions and gave two hits, both the known `transport_pattern` case, with no false alarms. It didn't find the other two walk inductions, because those need a reinterpretation rather than a direct match.
+
+Four investigators are now working: corpus discovery, proof interiors at scale, a blind trial, and mathematical architecture. The prospective trial and the critic come next.
+
+### After the investigation
+
+Will, the investigation is done: the assessment is written, with an archive of the compiled files behind it. I changed nothing in the repository or on the server.
+
+**Logical replication is real, and it is a separate objective from removing duplicate declarations.** Usually no declaration should disappear, only a second proof hidden inside another theorem.
+
+**ChatGPT's findings**
+- **Correctness:** all four are mathematically correct, and I compiled each one.
+- **Walk transport:** this is the only one to adopt as proposed. The same induction is written out three extra times, not once.
+- **Reconstruction and Assembly:** I'd argue against the proposed route. The foundation's `irect_iff` is more basic and carries the whole amalgamation cluster. Written proof there falls by about a third, with no new axioms.
+- **Sufficiency and Observation:** the import cycle comes from where the files are cut, not from the mathematics. Two lattice theorems belong beneath both developments.
+
+**Finding replication mechanically**
+- **Direct reuse:** a small throwaway probe found 33 real cases among 9,320 propositions inside proofs. It covered only the half of the corpus I could compile here.
+- **Blind trial:** all five known cases were recovered, though one was not cleanly blind. One theorem I had added as a supposed blank turned out to be a real replication.
+- **Prospective trial:** choosing large intermediate results did no better than choosing at random (2 of 20 each).
+- **B075:** the probe would have missed it. What was replicated there was a construction, not a step in a proof.
+
+**Anonymous examples:** 24 of the 70 we could recover are second derivations of named theorems. Lean already checks them, so the dependency view could read them without any registry.
+
+**Periodicity:** I don't think it is the same problem as replication. A cycle is made of dependencies that exist, while a replication is one that is missing. The assessment gives a computable test for the place where they meet.
+
+**Next step:** I recommend carrying out the amalgamation consolidation as ordinary mathematics and rebuilding everything downstream. I tested every replacement on copies only, so that would be the first real test of the objective.
+
+### To “Was periodicity a helpful thing…?”
+
+Mostly no, at least not as a way of finding work. None of the replications we confirmed was found by following a cycle. They came from reading, from searching, and from looking inside proofs.
+
+At the area level, periodicity is too blunt to point anywhere: 47 of the 56 areas sit in one big cycle. It is also looking for a different thing. A cycle shows dependencies that exist, while a replication is a dependency that's missing, often between files that have no connection at all.
+
+It did help as a **diagnosis**. Once we knew the Sufficiency theorems followed from the Observation ones, asking why the import would be circular showed that two general lattice theorems were filed too high up. The replication found the spot, and the cycle told us what was wrong there.
+
+I didn't give periodicity a full trial as a search tool, though. I never took regions it flagged and compared how much replication they held against other regions. So "it didn't help here" is what we saw, and "it can't help" would be claiming too much.
+
+The version I think is worth trying is narrower: look for results whose own dependencies all sit low down, but which are declared above a place that could use them. That can be computed for each theorem without mentioning areas. The two lattice theorems fit it exactly, but they are also the case that suggested it, so it still needs a test on the rest of the corpus. The hard part is "could use them", because that still takes something like the probe to detect.
+
+I'd do the amalgamation consolidation first and keep this as a small experiment afterwards. I wouldn't reorganize anything just to remove cycles.
+
+### To “Cook up a periodicity tool…”
+
+I built one and played with it, Will. It turned out poor at finding replication but good at something I hadn't expected: showing how little actually holds the tangle together.
+
+It works on individual theorems and definitions rather than areas. It covers the half of the corpus I have compiled, at the same revision as before, and ignores ties that run through the adopted foundation.
+
+**The tangle is wide but shallow**
+- 92% of declarations rest on no research area but their own.
+- The longest back-and-forth between any two areas is four steps, between Form and Agreement. It runs through extraction and reconstruction, the same cluster the replication work kept finding.
+- 25 areas sit in one big cycle, but 18 of the 26 two-way ties rest on six uses or fewer in the thinner direction.
+- Moving 308 of 16,008 declarations (about 2%) into a shared layer underneath removes every cycle. I tried to check that against randomly labelled areas, but the run didn't finish, so I can't say how unusual 2% is.
+
+**That shared layer is the interesting part.** It includes grounds and minimal sets, ledger futures, extraction and reconstruction, and local hulls. It reads like a list of the ideas your other subjects are built from. That's my interpretation, and I wouldn't move files because of it.
+
+**As a way to find replication**
+- Results filed higher than they need to be were no more likely to be the ones getting re-proved (31% against 35% overall, though only 13 cases).
+- Looking for near-twin theorems in different areas worked better. I read about two dozen pairs and found four new relationships, and all four compile. It also turned up the amalgamation cluster without being pointed at it.
+- Near-twins are 3.6 times as common between areas that depend on each other both ways. The four finds didn't follow that pattern: two came from such areas and two from areas with no connection.
+
+The best new find is a missing lemma. `exists_gluesThrough_iff` and `coupled_gluesThrough` both work out the same last step: if two sides match exactly when their interface values agree, that interface glues them. Stated once, it carries both.
+
+I'd keep the shared-layer list and the near-twin search, and drop "filed too high" as a signal. Next I'd read those 308 as mathematics and ask which are real foundations and which are just accidents of filing.
+
+### To “30% of anything is a significant signal…”
+
+Fair, and I'll take the correction. I was grading "filed too high" as a predictor, when what matters is whether it leads somewhere, and 4 in 13 did. So it goes back in. I'll pull on the single strings, keep reading the near-twins (including pairs inside one area, which I skipped), and look properly at what's filed too high.
+
+### After pulling the strings
+
+You were right about the single string, Will. Pulling on them gave the best result of the day: new theorems, not just tidier old ones.
+
+**What I looked for:** theorems that say an idea in one subject *is* an idea in another, and that nothing else uses. In the compiled half there are 49 of these between subjects. In 11 of them, both sides are named ideas in their own right. I tried three of those.
+
+1. **Choice systems to Withdrawal: new mathematics.** One unused theorem says a finiteness condition on choices is exactly Withdrawal's compactness. Choice systems never used the theory of minimal grounds that comes with it. Under that condition:
+   - A step can be kept safe exactly when the target meets every minimal trap, meaning every smallest set of states that no choice can be sure of avoiding.
+   - A state matters to the next step exactly when it lies in some minimal trap. That is your question-relevance idea, turning up in a subject that didn't have it.
+   - Two states have the same next-step behaviour exactly when they have the same minimal traps.
+2. **Support to Choice: also new.** If some set of comparisons settles a decision among *n* rivals, fewer than *n* of those comparisons are enough.
+3. **Withdrawal to Future tests: nothing.** Those two were already joined by another theorem.
+
+**Then I tied the first two together.** For any *n* admitted states, fewer than *n* targets are enough to tell apart their next-step behaviour. That runs through four subjects and rests on two theorems nobody was using.
+
+All of it compiles, and I found none of it in the current corpus. The proofs are short, because the work had already been done on the far side of each bridge. Whether these theorems matter is a mathematical judgment I'd want you or an investigator to make.
+
+**On the 30%:** as a place to look, yes, and I was wrong to drop it. What the number can't do is tell you to look there *rather than* elsewhere, because everything else scored 35%.
+
+This is the forward composition in your original diagram, and a short script finds the candidates. Next I'd pull the other eight strings, then run the list on the half of the corpus I haven't compiled.
+
+### To “Did you update your periodicity zip…?”
+
+Will, the zip had the theorems and the experiments but no written account. It has one now, and I've also sent the account separately.
+
+**A correction first.** I told you nobody was using the choice-systems bridge. That was wrong: work merged at 8:53 this morning uses it, and my search index was one merge behind. So two investigations reached the same bridge separately, which I think makes the finding stronger.
+
+**Are the new theorems in Loogle?** No. They exist only in my scratch files, and Loogle only covers what's merged. I rechecked them against this morning's main: they compile, and searches of the current index don't find them.
+
+**Are they used elsewhere?** No, nothing can use them until they're merged. This morning's new file, `FiniteObstacles.lean`, is their closest neighbour.
+
+**What family are they in?** Nearly all belong to one: *minimal sets, and the sets that meet every one of them*. Your corpus calls the second kind "blockers". Four subjects turn out to be cases of it:
+
+| Subject | The sets | What meets them all |
+|---|---|---|
+| Withdrawal | grounds | withdrawals that destroy the conclusion |
+| Choice | tests that break each obstruction | sufficient sets of tests |
+| Choice systems | responses each choice allows | traps |
+| Support | points where two rivals differ | menus that settle the decision |
+
+The first two were already recorded; the last two are new. The "fewer than *n*" results belong to a second family, about telling things apart. They are a form of a known result, Bondy's theorem from 1972.
+
+**Is it a genealogy finding?** It's real evidence, but not yet an established ancestry:
+
+- **For:** the family predicted a theorem I hadn't looked for, and it compiled. When every response contains a minimal one, a state lies in a minimal trap exactly when it lies in a minimal response.
+- **For:** the general theory is filed *above* one of its own descendants. It imports Support's comparison menus, apparently just for one worked example.
+- **Against:** being a case of something isn't the same as descending from it. A more basic root may sit underneath.
+
+The test that could sink it fits your CE-45 plan: hide blockers from a fresh investigator, give them only the four subjects, and see whether they reinvent the idea. I'd include a plausible false ancestor as a control. Shall I write that up as a brief you can hand to an agent?
+
+### To “Did you say those last things in that, too?”
+
+Yes, section 6 of the account, "Is it genealogy?", covers all of it, and the same account is in the zip as `ACCOUNT.md`:
+
+- **For:** the four subjects are cases of the family by proof, and the family predicted a new theorem that compiled.
+- **Filing:** the general theory imports one of its own descendants, apparently only for a worked example.
+- **Against:** being a case isn't descent, and a more basic root is possible.
+- **The test that could sink it:** hide blockers from a fresh investigator, see whether they rebuild the idea, and include a plausible false ancestor as a control.
+
+The correction about the bridge, the table of four subjects and the Bondy connection are in there too.
+
+Two things I said only here:
+
+- I think two investigations reaching the same bridge makes the finding stronger. The account records that it happened, but doesn't draw that conclusion.
+- The blind test is only described in a couple of sentences. It isn't yet a brief you could hand to an agent.
+
+The earlier file, `Logical replication assessment.md`, has none of this, because it was finished before the periodicity work.
+
+Do you want me to write the brief next?
+
+## LRL15 · The omission review, in full
+
+Written by a separate reader who compared the drafts with the sources before publication. All eighteen points were acted on, so the quotations no longer match the published text.
+
+#### Review of H.md, T.md, L.md
+
+##### A. Errors and overclaims (most important first)
+
+1. **"4 of 13" is read backwards.** H LR9: "a signal that led somewhere in 4 cases of 13"; H LR13: "4 of 13 led somewhere. It is no *better* than elsewhere (35%)"; T LRT8: "*Does this lead anywhere?* Yes"; L LRL2 "Is 4 in 13 a signal?". Source: items/0191: "carriers of real replications in corpus 13 >=1 0.308", against 0.352 of all theorems. So 4 of the 13 results *already known* to carry a replication were filed high; nobody followed misplaced results to see where they lead. The lead's reply at step 0205 made this slip and the drafts repeat it. Correct: "4 of 13 known carriers had slack, against 35% of all theorems". T's table row is right; Will's point that one instance matters still stands.
+2. **Near-twin ratio is missing its middle term.** T LRT8: two-way pairs "hold 3.6 times as many near-twins ... as unconnected areas (55.5 against 15.3)". Items/0184 also gives **one-way pairs 45.2**. Two-way barely differs from one-way, so the figure shows that connected areas resemble each other, not that periodicity matters.
+3. **H LR2 #1 "D and E, separately"** contradicts L LRL2 ("E had read D's returns by then. Treat it as one discovery and one careful check"). Use L's wording.
+4. **T LRT1: "Every success in *discovery* came from an instrument that puts two subjects side by side... Every instrument that looked at one proof at a time found reuse, never composition."** Too strong. `isBisim_eqvGen`, `reachableSetoid_sup` and `rtc_keep_iff` are within one file, `Dur.affine` within one subject, and the family's predicted theorem (H item 17) came from applying a general theorem. The probe also surfaced a shared construction (Cofinite/Antichain).
+5. **T LRT5 limits omit the sample.** P drew from a snapshot of **2,676** of the 9,320 local propositions (returns/P.md; RULE.md), with listed areas excluded (RULE.md). This limits the "no better than random" result.
+6. **H LR12: "At the time only five corpus files..."** E says "**today** that pattern is in only 5 corpus files". Nobody measured it as of B075.
+7. **H LR6 "*Partial evidence.*"** (`refineStep` is `partialStep` at `some ∘ act`; shared `gfp_inf_eq_iff`): A marks the block READ/PROSPECTIVE. Say "read from source, not compiled".
+8. **H LR8 "alternate four times"**: the source says a chain of four steps (a/b/a/b, three switches).
+
+Checked and fine: the probe, cluster, E and periodicity counts I spot-checked. The retrospective `Meets`, `Traps` and `TrapsMore` files recompile here (period/lr3) with no errors; Meets' axioms match the table.
+
+##### B. Omissions from the prose (ranked for "how bodies of mathematics descend and compose")
+
+1. **ChatGPT's qualification on Assembly→Inspection** (Will's commission, §4): the route lists are not the native mathematics of `Org`, so this is not the Organization composition originally sought. H LR8 says "is real" without it.
+2. **Will's composition diagram** (Inquiry + Organization → ... → State → Stress; commission §2) is absent. LR1 and LR10's "Inquiry underneath" are unreadable as progress or non-progress without it. H could say that nothing here built any node of it.
+3. **A verbatim replication blocked by a cycle** (B): `CoParticipation.graph_case` `hk` is `ClosureLaw.shareW_graph`, but importing it is a cycle, so the theorem belongs upstream. This is a second concrete case, besides Sufficiency/Observation, of order of development being wrong. Not compiled.
+4. **Assembly's Beck–Chevalley and Sufficiency's ladder are one fact proved twice** (D C4/C5, compiled): `beckChevalley_iff_amalg` = `bc_iff_amalg` + `Ladder.bc_rhs_eq_ext`; the forward half of `bc_iff_amalg` follows from `fieldEq_iff_amalg` + Ladder lemmas. FixedImageLadder.lean:284 notes the identification but proves both sides. Missing from LR3 and LR8.
+5. **Neither of two twins need be the ancestor** (E): `col` and `amalg_iff_section_const` are "mirror twins; neither is prior"; `recon_eq_iff`, `resolves_iff_factor` and `isChain_keep` are siblings or other forms, not more fundamental. This is a third outcome besides ancestor and interpretation.
+6. **The conclusion on periodicity against replication**: no evidence that either predicts the other (assessment §6; D). Also the computable misplacement criterion: a statement whose support lies below both sites while it is declared above one. The drafts have neither as stated.
+7. **B's further level-3 finds**: `DescriptionWitnesses.ans0` and `CellScope.Listing` locals are instances of `Reference.Tokens.ref_of_adm`; `TopTransfer.EdgeHomomorphism` (two owners) repeats `Open.Cut.toTop_of_owner`. These are Reference and Organization descent candidates.
+8. **The three nameless reusable relations in examples** (DutyAssignment/Rules/Views.lean:32, :39; Organization/Supplier/Modes.lean:399) are only counted. Second routes are also "usually announced in the docstring" (B), which is a cheap discovery signal.
+9. **P's recorded non-replication**: `wsteps_iff_through` against `HiddenTables`/`Passage` (different decompositions; untested). Add to LR13.
+10. **A's minor relation-closure cases**: `Respects.transGen` and `lt_of_reach_downhill` are `TransGen.lift`; the same shape, read only, in `sign_eq_of_monotone` and `Step.lt`. Low priority.
+
+## LRL16 · The last omission pass
+
+After publishing, the lead went through the session log once more against the published text. It found:
+
+- a theorem dropped on the morning of 25 December and never mentioned. It now compiles (LR17 in the Hypothesis notebook);
+- convergence with another thread on bridges and blockers (LR18);
+- the replies above.
+
+**How the lead’s own errors were found**, since the pattern may repeat:
+
+| Error | Caught by |
+|---|---|
+| A better route existed than the one recommended | A critic told to attack |
+| “New” and “unused” were wrong | Checking against a newer `main`, after Will asked a plain question about use |
+| “4 in 13 led somewhere” | A reader comparing prose with raw output, about fifteen hours later |
+| “Four subjects” | Searching the corpus for the word while writing this up |
+| A good theorem dropped as a technical failure | Rereading the first attempt |
+
+Three of the five were found only because Will asked for this retrospective.

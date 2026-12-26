@@ -38045,3 +38045,61 @@ set_option pp.universes true
 #check @Cascade.Language.Identifications.CoherentAssignment.Walk.transport_pattern
 #check @Cascade.Observation.PointDetermination.Hitting.col_eq_predicted_iff_resolves
 ~~~~~
+
+
+---
+
+# Supplement · Three things the omission pass recovered (logical replication, single strings and blockers)
+
+**Added 26 December 2026.** This supplements the appendix *What the proofs already contain* above (sections LR1–LR16). It comes from the same conversation and uses the same labels.
+
+## LR17 · A theorem abandoned for the wrong reason
+
+On the morning of 25 December the lead tried to carry *three* results across `settles_iff_sufficient`. Two compiled. The third was dropped when Lean complained about the topology on `Prop`, and no report mentioned it. Mathlib gives `Prop` the Sierpiński topology, while the theorem needs yes and no to be told apart, which is the discrete one. Nothing was wrong with the mathematics.
+
+**Lean, *retrospective*.** Suppose the records of the rivals form a compact set. Then some *finite* part of a menu settles the decision exactly when every situation has its own finite certificate:
+
+~~~~~lean
+import CascadeMemory.Choice.Transversal.ExactConverses
+import CascadeMemory.Choice.Transversal.FiniteSubchoices
+namespace Cascade.Support.Comparisons
+open Cascade.Choice.Transversal Cascade.Choice.Transversal.ExactConverses.ComparisonMenus
+variable {X D : Type} {R : Set (Set X)} {M : Set X} {d : Set X → D}
+/-- The theorem dropped on 25 December. When the records of the rivals form a compact set, answers being told apart
+one by one (the discrete topology on `Prop`, not Mathlib's global one), some finite part of a menu settles the decision
+exactly when every situation has its own finite certificate. -/
+theorem exists_finite_settles_iff
+    (hI : IsLowerSet (_root_.Inquiry.Resolution.partIssue d : Set (Set (Set X))))
+    (hc : @IsCompact (M → Prop) (@Pi.topologicalSpace M (fun _ => Prop) fun _ => ⊥)
+      ((fun U (i : M) => cmp X i U) '' R)) :
+    (∃ K : Finset X, ↑K ⊆ M ∧ Settles R K d) ↔
+      Compactness.LocallyCertified (_root_.Inquiry.Resolution.partIssue d) (cmp X) M R := by
+  simp only [settles_iff_sufficient]
+  exact @Compactness.exists_finite_sufficient_iff_locallyCertified _ _ _ _ _ _ _ ⊥ (@DiscreteTopology.mk _ ⊥ rfl) hI hc
+end Cascade.Support.Comparisons
+#print axioms Cascade.Support.Comparisons.exists_finite_settles_iff
+~~~~~
+
+So the second string carries a compactness theorem as well as the bound of "fewer than *n*". The two are different. The bound needs finitely many rivals. This one allows infinitely many, if their records are compact.
+
+It also puts compactness on both strings. `fw_iff_compact` carried Withdrawal's compactness into choice systems. This carries Choice's compactness into comparison menus. **Open:** are these the same compactness? Choice's is topological compactness of a set of records. Withdrawal's says every member of a family has a finite part that is a member. A theorem joining them would tie the blocker family to the separation family, which this work kept apart.
+
+## LR18 · Independent convergence with another thread
+
+The composition study recorded elsewhere in this notebook (*Discovering, establishing and composing bodies of mathematics*) reached two of the same ideas without contact with this thread, as far as the records show.
+
+- *Proved correspondences with unused families.* It counts 286 theorems of the form "P of x iff Q of f(x)" and notes that Q's theorems have often never been applied through f. That is the unused bridge of LR9, defined more generally. It counts every such theorem. This thread counted only those with no users, 164 between files in the compiled half.
+- *`reportFamilies_eq_blocker`*, produced from one such correspondence, says that sets of sufficient reports are a blocker. That is another row for the table in LR10, from Settling. It rests on the corpus's own `setOf_sufficient_eq_blocker`, so here blockers were applied, not rediscovered.
+
+With `FiniteCores` and #585, blockers have now been reached at least four times in about two days, while people were asking about choices, exclusions, reports and comparisons. The caution in LR9 still applies: everyone was reading the same corpus.
+
+**What follows.** The two bridge lists should be merged before anyone builds an instrument, and blockers should be taken as the first test of ancestry.
+
+## LR19 · Corrections to earlier files in this notebook
+
+Nothing earlier has been altered. Read these beside it.
+
+1. `P/ACCOUNT.md`, section 1, says results filed higher than needed "were as likely to be re-proved as any others (4 of 13, against 35%)". The figure means something else. Of 13 general results already known to be re-proved, 4 were filed high.
+2. `P/ACCOUNT.md`, section 5, gives four subjects. LR10 gives eight, and LR18 adds a ninth.
+3. `P/ACCOUNT.md`, section 6, calls "these two sets meet" a possible root. It is already in the corpus as `FutureTests.Calculus.Hit`, and LR10 proves the connection.
+4. The Tools notebook's early table lists `image_eq_join_iff` ← `recon_eq_iff` as a reuse opportunity, and the `transport_pattern` replacement as not re-elaborated. The first is a true interpretation that should not replace the proof. The second compiles.
