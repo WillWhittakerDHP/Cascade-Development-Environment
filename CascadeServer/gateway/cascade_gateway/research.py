@@ -46,7 +46,7 @@ class Unrouted(C.GatewayError):
 
 
 PHASE_C_RE = re.compile(r"^(?:C\d{3}|CT-\d{2,3})$")
-REGISTRY = C.STATE / "editions" / "registry.json"     # Phase C commission -> its corpus revision; entries are never dropped
+REGISTRY = C.STATE / "editions" / "registry.json"     # Phase C commission -> its corpus revision, until it is deleted
 
 
 def is_phase_c(v) -> bool:

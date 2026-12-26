@@ -58,10 +58,6 @@ jobs:
     needs: plan
     if: contains(fromJSON(needs.plan.outputs.run), 'gateway-retrieval')
     uses: ./.github/workflows/gateway-retrieval.yml
-  lean-smoke:
-    needs: plan
-    if: contains(fromJSON(needs.plan.outputs.run), 'lean-smoke')
-    uses: ./.github/workflows/lean-smoke.yml
   lessons:
     needs: plan
     if: contains(fromJSON(needs.plan.outputs.run), 'lessons')
@@ -75,7 +71,7 @@ jobs:
     if: contains(fromJSON(needs.plan.outputs.run), 'oauth')
     uses: ./.github/workflows/oauth.yml
   checks:
-    needs: [plan, repository, backup-script, caddy, cascade-integration, commission-service, gateway-retrieval, lean-smoke, lessons, memory, oauth]
+    needs: [plan, repository, backup-script, caddy, cascade-integration, commission-service, gateway-retrieval, lessons, memory, oauth]
     if: always()
     runs-on: ubuntu-24.04
     timeout-minutes: 5

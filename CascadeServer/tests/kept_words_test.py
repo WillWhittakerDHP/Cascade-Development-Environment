@@ -22,7 +22,7 @@ import sys
 import time
 from pathlib import Path
 
-from synthetic_lab import A, C, F, N, REPO, ROWS, SCOPES, call, ok, origin, root, run, services
+from synthetic_lab import A, AX, C, F, N, REPO, ROWS, call, offered, ok, operator, origin, root, run, services
 from cascade_gateway import atlas as AT, edition as ED, leads as LE, lessons as LS, ops as OP, release as RL
 
 SURFACE = json.loads((REPO / "CascadeServer/config/surface.json").read_text())
@@ -30,7 +30,7 @@ CORPUS = "reads an index of compiled Lean, which nothing makes here"
 UNANSWERED = {**dict.fromkeys(("compare_unfolded", "development", "fetch", "inspect_definition", "landscape", "trace_dependencies"), CORPUS),
               "inspect_experimental": "elaborates Lean", "library_read": "the Library here holds records and no text",
               "ops_scheduler_status": "runs the Scheduler's own command, which only the server has"}
-WIDE = C.Principal("t2", "engineering", [*SCOPES, "ops", "release", "lessons"], True)
+WIDE = operator(scopes=("ops", "release", "lessons"), owner=True, may=set(AX.KEYS) - {"land:cascade"})
 SENTENCE = re.compile(r"zqsaid(\d{5})")
 RECORD = root / "srv/state/usage"                    # the record of the call: searched, but written by every tool
 HOST = r'''
@@ -116,6 +116,8 @@ def places():
                       CASCADE_OPS_NATIVE_OUT=str(root / "native"), CASCADE_LESSONS_STATE=str(root / "lessons"), CASCADE_LESSONS_SOCKET=str(root / "lessons.sock"))
     OP.OPS_CMD = [sys.executable, "-I", str(REPO / "CascadeServer/sbin/cascade-ops")]
     (root / "ops-src/CascadeServer/deploy").mkdir(parents=True)
+    (root / "tidy").write_text("#!/bin/sh\necho '{\"ok\": true}'\n"); (root / "tidy").chmod(0o755)
+    os.environ["CASCADE_OPS_TIDY"] = str(root / "tidy")
     for x in (root / "admin", root / "ops-src/CascadeServer/deploy/apply.sh"):
         x.write_text("#!/bin/sh\necho fine\n"); x.chmod(0o755)
     os.environ["CASCADE_OPS_ADMIN"] = str(root / "admin")
@@ -229,11 +231,20 @@ async def accepted(head):
     async def ending():
         return {"commission": (await commission())["commission"], "request_id": rid()}
 
+    async def mistaken():
+        cid = (await commission())["commission"]
+        await do("commission_stop", commission=cid)
+        return {"commission": cid, "digest": (await do("ops_commission_delete", commission=cid))["digest"]}
+
     async def reopening():
         cid = (await commission())["commission"]
         await do("commission_stop", commission=cid)
         (root / "commissions/repo/commissions" / cid / "COMMISSION.md").unlink()           # as one stopped before briefs were held
         return {"commission": cid, "participant_id": "owner", "reopen": True, "text": "# Q", "request_id": rid()}
+
+    async def asking():
+        AX.forget(WIDE.connection); operator(WIDE.name, may=set(AX.KEYS) - {"land:cascade"})       # nothing of its own waits
+        return {"capabilities": ["land"], "resources": ["cascade"], "hours": 1, "reason": "to land it"}
 
     async def reading():
         who = await issued(me, "critic")
@@ -303,8 +314,13 @@ async def accepted(head):
         "library_register": records, 
         "workspace_create": [plain(ws, True)], "workspace_publish": [plain(ws, True)], "workspace_sync": [plain(ws, True)], "workspace_retire": [page],
         "release_workspace_create": [probe], "release_check": [plain(fixed=True, workspace=checked["workspace"])], "release_publish": [release],
-        "ops_backup_drill": [bare()], "ops_connect_code": [bare(note="Ken")], "ops_deploy": [bare(commit=commit, steps=["60"])], "ops_e2e": [bare(steps=["auth"])], "ops_native_check": [bare(build="1.0.1+lean4.36.0")],
+        "ops_commission_delete": [mistaken],
+        "ops_land": [bare(repository="scheduler", source="a" * 40, expected_main="b" * 40, message="Ken")], "ops_setup": [bare()], "ops_github": [bare(repository="cascade", setting="actions-off")],
+        "ops_backup_drill": [bare()], "ops_access": [bare(give_up=["github"])], "ops_access_request": [asking],
+        "ops_deploy": [bare(commit=commit, steps=["60"])], "ops_e2e": [bare(steps=["auth"])], "ops_native_check": [bare(build="1.0.1+lean4.36.0")],
         "ops_scheduler_deploy": [bare(commit="a" * 40)],
+        "ops_branches": [bare(repository="cascade", branches=["b"])], "ops_disk": [bare()], "ops_recover": [bare(repository="cascade")],
+        "ops_branches_delete": [bare(plan="branches-cascade-20260101T000000Z-0011aabb")], "ops_disk_cleanup": [bare(plan="disk-20260101T000000Z-0011aabb")], "ops_restart": [bare(unit="cascade-bank")],
     }, {"workspace": ws["workspace"], "path": own, "query": "gauge", "source": "SRC-0001", "request_id": drawn["request_id_to_retry_with"], "batch_or_request_id": drawn["request_id_to_retry_with"],
         "name": "T.main", "a": "T.main", "b": "T.other", "id": "decl:T.main", "module_or_path": "T", "code": "#check own", "expression": "1", "line": 1, "column": 1, **me}
 
@@ -361,7 +377,7 @@ def changed():
 
 async def main():
     head = places()
-    names = {t.name: t.input_schema for t in await A.mcp.list_tools()}
+    names = {t.name: t.input_schema for t in await offered()}
     writes = {n for n in names if SURFACE["tools"][n]["writes"] != "nothing"}
     calls, value = await accepted(head)
     ok(set(calls) == writes, "each tool that writes has an accepted call here, and no other", set(calls) ^ writes)

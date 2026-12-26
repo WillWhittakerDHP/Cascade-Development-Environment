@@ -2,30 +2,35 @@
 backup restore drill, so no
 one needs the Owner's Mac to run the server. SSH stays for break-glass and recovery.
 
-Permission `ops`: never grantable through OAuth's consent page. It comes only from cascade-admin, either a static
-token (`cascade-admin token create NAME ops`) or a one-time connect code that adds it to an OAuth connection
-(`cascade-admin connect-code --ops`). Admin tokens include it.
+These tools are on the Cascade Ops connector (/ops/mcp) and on REST. The `ops` scope reaches them; what a connection may
+do with them is granted to it capability by capability, by the Owner (access.py), and every tool asks for its own:
+NEEDS says which. ops_access and ops_access_request need only the scope: they show, ask and give up, and grant nothing.
 
-ops_connect_code is the exception: the gateway owns its OAuth state, so it issues the code itself (never an owner
-code). Every other operation goes through /usr/local/sbin/cascade-ops (root, through sudo), which validates its arguments and
+Every operation goes through /usr/local/sbin/cascade-ops (root, through sudo), which validates its arguments and
 adds no power beyond cascade-admin and apply.sh: deploys keep apply.sh's rules (merged commits only, one deployer,
-never dropping the live commit, every attempt logged), and --unmerged/--rollback are not reachable from here.
+never dropping the live commit, every attempt logged). --unmerged is not reachable from here, and going back is, only to the
+last release that passed its checks.
 """
 from __future__ import annotations
 
-import asyncio, json, os
+import asyncio, json, os, re
 
-from . import core as C
+from . import access as AX, core as C
 
-SCOPE = "ops"
+NEEDS = {   # tool: the capability it asks for, for ops_capabilities (None: only an ops connection)
+    "ops_access": None, "ops_access_request": None, "ops_backup_drill": "check", "ops_capabilities": "read", "ops_deploy": "deploy", "ops_commission_delete": "commissions",
+    "ops_branches": "read", "ops_branches_delete": "branches", "ops_diagnose": "read", "ops_restart": "services", "ops_disk": "read",
+    "ops_disk_cleanup": "services", "ops_recover": "recover", "ops_land": "land", "ops_setup": "read", "ops_github": "github",
+    "ops_deploy_log": "read", "ops_e2e": "check", "ops_health": "read", "ops_native_check": "check", "ops_scheduler_deploy": "deploy",
+    "ops_scheduler_status": "read", "ops_status": "read"}
 OPS_CMD = os.environ.get("CASCADE_OPS_CMD", "sudo -n /usr/local/sbin/cascade-ops").split()
 
 
-async def _ops(*args, timeout=1300) -> dict:
-    proc = await asyncio.create_subprocess_exec(*OPS_CMD, *args, stdout=asyncio.subprocess.PIPE,
+async def _ops(*args, timeout=1300, input=None) -> dict:
+    proc = await asyncio.create_subprocess_exec(*OPS_CMD, *args, stdout=asyncio.subprocess.PIPE, stdin=asyncio.subprocess.PIPE,
                                                 stderr=asyncio.subprocess.PIPE)
     try:
-        out, err = await asyncio.wait_for(proc.communicate(), timeout)
+        out, err = await asyncio.wait_for(proc.communicate((input or "").encode()), timeout)
     except asyncio.TimeoutError:
         proc.kill()
         raise C.GatewayError(f"ops {args[0]}: no answer within {timeout} s")
@@ -40,7 +45,7 @@ async def _ops(*args, timeout=1300) -> dict:
 
 
 def _by(p: C.Principal) -> str:
-    return p.name[:64]
+    return AX.actor(p)
 
 
 def _step_args(steps: list[str] | None) -> list[str]:
@@ -55,61 +60,36 @@ def _step_args(steps: list[str] | None) -> list[str]:
 
 
 def register(mcp, me, RO):
-    """Add the ops tools to the gateway's MCP server; returns the REST operations."""
+    """Add the ops tools to the Cascade Ops server; returns the REST operations."""
 
     async def op_health():
-        C.require(me(), SCOPE); return await _ops("health", timeout=150)
+        AX.require(me(), "read"); return await _ops("health", timeout=150)
 
     async def op_deploy_log(lines: int = 20):
-        C.require(me(), SCOPE); return await _ops("deploy-log", str(int(lines)), timeout=90)
+        AX.require(me(), "read"); return await _ops("deploy-log", str(int(lines)), timeout=90)
 
     async def op_deploy(commit: str, steps: list[str] | None = None, then_e2e: bool = True, when_idle: bool = False):
-        p = me(); C.require(p, SCOPE)
+        p = me(); AX.require(p, "deploy", "cascade")
         return await _ops("deploy", _by(p), commit, *([] if then_e2e else ["--no-e2e"]),
                           *(["--when-idle"] if when_idle else []), *_step_args(steps), timeout=90)
 
     async def op_e2e(steps: list[str] | None = None):
-        p = me(); C.require(p, SCOPE)
+        p = me(); AX.require(p, "check")
         return await _ops("e2e", _by(p), *_step_args(steps), timeout=90)
 
     async def op_status(op: str | None = None):
-        C.require(me(), SCOPE); return await _ops("status", *([op] if op else []), timeout=60)
+        AX.require(me(), "read"); return await _ops("status", *([op] if op else []), timeout=60)
 
     async def op_backup_drill():
-        p = me(); C.require(p, SCOPE); return await _ops("backup-drill", _by(p), timeout=90)
-
-    async def op_connect_code(minutes: int = 15, ops: bool = False, note: str = "", release: bool = False):
-        p = me(); C.require(p, SCOPE)
-        from . import oauth as O
-        if not isinstance(minutes, int) or not 1 <= minutes <= 30:
-            raise C.GatewayError("minutes: 1 to 30")
-        note = f"issued over ops_connect_code by {_by(p)}" + (f": {note.strip()[:120]}" if note and note.strip() else "")
-        code = O.new_connect_code(minutes, note=note, ops=bool(ops), release=bool(release))  # never an owner code
-        return {"code": code, "expires_in_minutes": minutes, "ops": bool(ops), "release": bool(release),
-                "single_use": True, "note": note,
-                "use": "paste it into the approval page when connecting Claude or ChatGPT to https://api.cascadelab.dev/mcp;"
-                       " a claude.ai reconnect replaces that account's grant, so ask for ops=true (release=true) if the"
-                       " connection had ops (release)."
-                       " The Cascade Ops connector (https://api.cascadelab.dev/ops/mcp) takes only an ops=true code"}
-
-    @mcp.tool()
-    async def ops_connect_code(minutes: int = 15, ops: bool = False, note: str = "", release: bool = False) -> dict:
-        """A one-time code to approve a Claude or ChatGPT connection (ops), so connecting needs no SSH. Valid 1–30
-        minutes (default 15), single use. ops=true makes the approved connection carry `ops` too (a claude.ai reconnect
-        replaces the account's grant, so reconnect a connection that had ops with an ops code). release=true adds
-        `release`, publishing candidate/* and port/* branches to Cascade: only for connections that publish (the
-        Owner's and the migration assistant's). Never an owner code:
-        those stay `cascade-admin connect-code --owner` on the server. The code is a credential until used or expired:
-        hand it only to the person approving the connection."""
-        return await op_connect_code(minutes, ops, note, release)
+        p = me(); AX.require(p, "check"); return await _ops("backup-drill", _by(p), timeout=90)
 
     async def op_native_check(build: str, include_nanoda: bool = False):
-        p = me(); C.require(p, SCOPE)
+        p = me(); AX.require(p, "check")
         return await _ops("native-check", _by(p), build, *(["--include-nanoda"] if include_nanoda else []), timeout=90)
 
     @mcp.tool()
     async def ops_native_check(build: str, include_nanoda: bool = False) -> dict:
-        """The per-kernel native check of a registered, verified foundation build (ops), e.g. "1.0.1+lean4.36.0":
+        """The per-kernel native check of a registered, verified foundation build (check), e.g. "1.0.1+lean4.36.0":
         export the build once (as `lake check` does), then run each kernel Lean bundles alone on that export, in its own
         capped unit: `lake check --from-export` (Lean's kernel and the axiom audit), con-leche and con-ron (the formally
         verified kernels), Lean paranoid, lean4lean. nanoda needs more than 33 GiB and is skipped unless asked for (on
@@ -120,35 +100,35 @@ def register(mcp, me, RO):
 
     @mcp.tool(annotations=RO)
     async def ops_scheduler_status() -> dict:
-        """Read the Scheduler release SHA, pending upgrade and delivery key readiness (ops)."""
-        C.require(me(), SCOPE)
+        """Read the Scheduler release SHA, pending upgrade and delivery key readiness (read)."""
+        AX.require(me(), "read")
         return await _ops("scheduler-status", timeout=30)
 
     @mcp.tool()
     async def ops_scheduler_deploy(commit: str) -> dict:
-        """Upgrade scheduler.cascadelab.dev to the full Scheduler integration tip SHA (ops).
+        """Upgrade scheduler.cascadelab.dev to the tip of the Scheduler's main, given as its full SHA (deploy: scheduler).
         Follow ops_status(op), confirm ops_scheduler_status(), then verify Admin and Wizard."""
         p = me()
-        C.require(p, SCOPE)
+        AX.require(p, "deploy", "scheduler")
         return await _ops("scheduler-deploy", _by(p), commit, timeout=90)
 
     @mcp.tool(annotations=RO)
     async def ops_health() -> dict:
-        """Server health (ops): services, disk, memory, load, foundation builds, bank head and commission registry, as
+        """Server health (read): services, disk, memory, load, foundation builds, bank head and commission registry, as
         `cascade-admin health` reports them; any cascade unit in the failed state; and the backup and restore-drill
         units' last result, end time and journal tail (to diagnose a failed scheduled run without SSH)."""
         return await op_health()
 
     @mcp.tool(annotations=RO)
     async def ops_deploy_log(lines: int = 20) -> dict:
-        """The deploy log (ops): every apply.sh attempt, refusals included: time, who, commit, previous commit,
+        """The deploy log (read): every apply.sh attempt, refusals included: time, who, commit, previous commit,
         steps and result. Read it before deploying or running e2e: other agents deploy too."""
         return await op_deploy_log(lines)
 
     @mcp.tool()
     async def ops_deploy(commit: str, steps: list[str] | None = None, then_e2e: bool = True,
                          when_idle: bool = False) -> dict:
-        """Deploy a commit merged to main (ops), through apply.sh and its rules: merged commits only, one deployer
+        """Deploy a commit merged to main (deploy: cascade), through apply.sh and its rules: merged commits only, one deployer
         at a time, never dropping the live commit, each apply.sh attempt logged under your connection's name.
         `steps`: deploy step numbers (e.g. ["60", "65"]); omit or pass null only to run every step from 20 on. An
         empty list is refused. The deploy guard refuses while another deploy or e2e runs, and refuses steps that
@@ -160,7 +140,7 @@ def register(mcp, me, RO):
 
     @mcp.tool()
     async def ops_e2e(steps: list[str] | None = None) -> dict:
-        """Run the server's end-to-end test (ops), about 12 minutes, in its own unit; returns an operation id at once.
+        """Run the server's end-to-end test (check), about 12 minutes, in its own unit; returns an operation id at once.
         It holds the deploy lock, so it never runs beside a deploy; it never draws genuine bank families. Omit steps
         or pass null for the default suite. An empty list is refused. Selectable steps: auth commission ws check
         snippet probe beam lab decl deps bank research concurrency queue cleanup."""
@@ -168,13 +148,13 @@ def register(mcp, me, RO):
 
     @mcp.tool(annotations=RO)
     async def ops_status(op: str | None = None) -> dict:
-        """One deploy or e2e operation (ops): state, exit codes, e2e pass/fail counts and the log's tail; without
+        """One deploy or e2e operation (read): state, exit codes, e2e pass/fail counts and the log's tail; without
         `op`, the last 20 operations."""
         return await op_status(op)
 
     @mcp.tool()
     async def ops_backup_drill() -> dict:
-        """The backup restore drill (ops): decrypt the newest archive of every kind and check it the way a restore
+        """The backup restore drill (check): decrypt the newest archive of every kind and check it the way a restore
         would use it (bank snapshot restored into a scratch copy, research bundle cloned, library unpacked, lessons
         store integrity-checked, lab archives read), compare the off-server copy with the local one, check each
         archive's age, and that archives are also sealed to the Owner's recovery key. Touches no service. Runs in its
@@ -182,9 +162,138 @@ def register(mcp, me, RO):
         ops_health shows the last result."""
         return await op_backup_drill()
 
-    return {"ops_scheduler_status": (ops_scheduler_status, True),
+    @mcp.tool()
+    async def ops_commission_delete(commission: str, digest: str | None = None) -> dict:
+        """Delete a commission opened by mistake, so that it exists nowhere but in the registry's Git history and the
+        sealed backups. Without `digest`, a preview that changes nothing: the exact record (number, title, state, when and
+        by whom opened, participants), its digest, everything that depends on it, and what would go with it. With that
+        digest, the deletion of exactly that record; a record that changed since is refused. Refused while the commission
+        is open or its specialists may still be writing, and while anything depends on it (a commission that continues it,
+        reviews, first readings, workspaces, publications, questions, jobs, bank and library records): those are listed,
+        and never deleted with it. A finished commission is stopped, not deleted. The preview needs `read`; the deletion
+        needs `commissions`."""
+        from . import deletion
+        p = me()
+        AX.require(p, "read" if digest is None else "commissions")
+        return await deletion.delete(p, commission, digest)
+
+    # ---- access: what this connection may do, asking for more, and whether the client's tool list is current
+    @mcp.tool(annotations=RO)
+    async def ops_capabilities(my_tools: list[str] | None = None) -> dict:
+        """Is your tool list current, and what may you do (read)? Pass my_tools, the Cascade Ops tools your client lists (a tool
+        as name(param, ...) compares its parameters too): the answer names what this server offers that you do not see,
+        what has gone, and how to refresh Claude or ChatGPT. `needs` gives the capability each tool asks for; `access`
+        what this connection holds. A new permission needs no refresh and no reconnection."""
+        from .app import tool_list
+        p = me()
+        AX.require(p, "read")
+        out = tool_list(mcp, "Cascade Ops", my_tools)
+        return {**out, "needs": {n: NEEDS.get(n) or "an ops connection" for n in out.pop("offered")}, "access": AX.describe(p)}
+
+    @mcp.tool()
+    async def ops_access(give_up: list[str] | None = None) -> dict:
+        """What this connection may do and until when, what it may not, and what became of its requests. give_up drops
+        permissions you hold (e.g. ["deploy:cascade"]); only the Owner can give them back. Nothing here adds one."""
+        return AX.own(me(), give_up)
+
+    @mcp.tool()
+    async def ops_access_request(capabilities: list[str], reason: str, resources: list[str] | None = None,
+                                 hours: float | None = None) -> dict:
+        """Ask the Owner for permissions this connection lacks. Returns a link; give it to the Owner, who signs in with
+        GitHub on any phone and approves, narrows or denies. Asking grants nothing. capabilities: read, check, land, deploy, recover,
+        branches, services, commissions, github. resources, for land, deploy, recover and branches: cascade, scheduler
+        (branches also cascade-publication); omit for all of them. hours: how long you need it; omit for no end. reason:
+        one sentence the Owner reads. Ask for what the task needs, once; ops_access() shows the answer, and then the
+        call that was refused works as it is."""
+        return AX.ask(me(), capabilities, resources, hours, reason)
+
+    # ---- housekeeping and going back. A preview only reads and gives a plan; the act takes the plan and its own permission.
+    def may(capability, resource=None):
+        p = me()
+        AX.require(p, capability, resource)
+        return _by(p)
+
+    def words(value, what):
+        if value is None:
+            return []
+        if not isinstance(value, list) or any(not isinstance(v, str) or not v or v.startswith("-") for v in value):
+            raise C.GatewayError(f"{what}: a list of names")
+        return value
+
+    def word(value, what):
+        if not isinstance(value, str) or not value or value.startswith("-"):
+            raise C.GatewayError(f"{what} is missing or is not a name")
+        return value
+
+    async def ops_branches(repository: str, branches: list[str] | None = None) -> dict:
+        """Every branch of a repository (cascade, cascade-publication or scheduler) with its tip, age and a verdict with the
+        reason (read): `integrated` (main holds everything in it, squashed landings included), `unique work`, `in use` (an
+        open pull request, a server workspace, or a push within the last day), `protected` or `release`. Only integrated
+        ones can be deleted. When there are any (among `branches`, if given), the answer carries a `plan` for
+        ops_branches_delete, good once, for 30 minutes and for this connection. Deletes nothing."""
+        by = may("read")
+        return await _ops("branches", by, word(repository, "repository"), *words(branches, "branches"), timeout=100)
+
+    async def ops_branches_delete(plan: str) -> dict:
+        """Delete the branches an ops_branches plan lists (branches, for that repository). Each is looked at again first: one
+        that moved, came into use or holds anything main lacks is left alone and reported, and GitHub deletes a branch only
+        at the exact tip shown. The answer names every branch deleted, with its tip, and every one refused, with why."""
+        m = re.fullmatch(r"branches-(cascade|cascade-publication|scheduler)-\d{8}T\d{6}Z-[0-9a-f]{8}", word(plan, "plan"))
+        if not m:
+            raise C.GatewayError("plan: the id an ops_branches preview gave")
+        return await _ops("branches-delete", may("branches", m[1]), plan, timeout=100)
+
+    async def ops_diagnose(unit: str | None = None, lines: int = 60) -> dict:
+        """The state and latest log lines of one server unit (read), or without `unit` the state of all of them. Credentials
+        are taken out. The services that handle cases, Library texts, readers' answers and briefs show only requests, starts
+        and the kind and place of an error; `withheld_lines` counts the rest. The Scheduler and Caddy show their state only."""
+        may("read")
+        return await _ops("diagnose", *([word(unit, "unit"), str(int(lines))] if unit is not None else []), timeout=120)
+
+    async def ops_restart(unit: str) -> dict:
+        """Restart one service (services): cascade-gateway, cascade-bank, cascade-research, cascade-library, cascade-lessons
+        or dhp-office (the Scheduler). Refused while a deploy, e2e or landing runs, and while a running service's restart
+        would interrupt research jobs. Runs in its own unit, so the gateway can restart itself: follow ops_status(op), which
+        says whether the service answers again."""
+        return await _ops("restart", may("services"), word(unit, "unit"), timeout=120)
+
+    async def ops_disk() -> dict:
+        """What takes space on the server and can be deleted safely (read): only files that are made again when needed or
+        that belong to nothing, each with why and how it comes back. Workspaces with unpublished work, evidence, backups, the
+        bank and the registries are never among them. The answer carries a `plan` for ops_disk_cleanup, good once and for 30
+        minutes. Sizing can take minutes: then follow ops_status(op). Deletes nothing."""
+        return await _ops("disk", may("read"), timeout=100)
+
+    async def ops_disk_cleanup(plan: str) -> dict:
+        """Delete what an ops_disk plan lists (services), each checked again: anything changed since, or no longer safe to
+        delete, is left and reported. Refused while a deploy or e2e runs."""
+        return await _ops("disk-cleanup", may("services"), word(plan, "plan"), timeout=100)
+
+    async def ops_recover(repository: str, commit: str | None = None, when_idle: bool = False) -> dict:
+        """Go back to the last release that passed its checks, or after a failed deploy to the one before it (repository:
+        cascade or scheduler). Without `commit` it only says which that is, whether going back is sound and why (read). With
+        exactly that commit it goes back (recover).
+        Cascade: through apply.sh, whose refusals stay (a release that cannot read this host's records), running the steps
+        deployed since, then e2e; research jobs block it unless when_idle. Scheduler: its code only, on the present database,
+        and only when no migration lies between; otherwise the answer says how to go forward instead. Follow ops_status(op)."""
+        word(repository, "repository")
+        if commit is None:
+            return await _ops("recover", may("read"), repository, timeout=330)
+        return await _ops("recover", may("recover", repository), repository, word(commit, "commit"),
+                          *(["--when-idle"] if when_idle else []), timeout=330)
+
+    for look in (ops_branches, ops_diagnose, ops_disk):
+        mcp.tool(annotations=RO)(look)
+    for act in (ops_branches_delete, ops_restart, ops_disk_cleanup, ops_recover):
+        mcp.tool()(act)
+
+    from . import landing
+    return {**landing.register(mcp, me, RO, _ops, _by), **{f.__name__: (f, True) for f in (ops_branches, ops_branches_delete, ops_diagnose, ops_restart, ops_disk,
+                                               ops_disk_cleanup, ops_recover)},
+            "ops_commission_delete": (ops_commission_delete, True),
+            "ops_capabilities": (ops_capabilities, True), "ops_access": (ops_access, True), "ops_access_request": (ops_access_request, True),
+            "ops_scheduler_status": (ops_scheduler_status, True),
             "ops_scheduler_deploy": (ops_scheduler_deploy, True),
-            "ops_connect_code": (lambda **k: op_connect_code(**k), True),
             "ops_native_check": (lambda **k: op_native_check(**k), True),
             "ops_backup_drill": (lambda: op_backup_drill(), True), "ops_health": (lambda: op_health(), True), "ops_deploy_log": (lambda **k: op_deploy_log(**k), True),
             "ops_deploy": (lambda **k: op_deploy(**k), True), "ops_e2e": (lambda **k: op_e2e(**k), True),

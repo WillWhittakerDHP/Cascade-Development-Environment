@@ -53,7 +53,6 @@ Repository startup runs the commission and compaction hooks. `scripts/cloud-setu
 | --- | --- | --- |
 | [Routine integration](../.github/workflows/cascade-integration.yml) | Registry consistency for every foundation; the adopted foundation's verified cached runtime, Lab self-test, directory checks and source integrity | Checks tool integration; does not freshly check the foundation's proofs |
 | [Foundation verification](../.github/workflows/cascade-release-verify.yml) | The foundation compiled fresh, every module replayed with `leanchecker`, native checks and negative controls, Lab and integrity checks | Fresh verification of the selected foundation; pinned Mathlib remains trusted from its official cache |
-| [Toolchain smoke](../.github/workflows/lean-smoke.yml) | A separate small Lean/Mathlib project | Checks the toolchain and action, not Cascade mathematics |
 
 Routine integration has path filters for its source and tooling. Foundation verification runs by manual dispatch or a push to `verify/canonical/**`. Both accept a `foundation` input for reproduction (empty means adopted). Session equivalents are `scripts/cascade-verify.sh routine` and `scripts/cascade-verify.sh release`, each with an optional `--foundation ID`.
 

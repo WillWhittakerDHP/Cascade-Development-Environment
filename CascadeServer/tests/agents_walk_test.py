@@ -14,14 +14,14 @@ import re
 import sys
 from pathlib import Path
 
-from synthetic_lab import A, C, N, REPO, ROWS, SCOPES, call, ok, origin, root, run
+from synthetic_lab import A, C, N, REPO, ROWS, call, offered, ok, operator, origin, root, run
 
 sys.path.insert(0, str(REPO / "scripts"))
 import check_guidance as G  # noqa: E402
 
 TOOLS = G.allowed_tools(REPO)
 REV = "c" * 40
-ENGINEERING = C.Principal("t2", "engineering", [*SCOPES, "ops", "release"])
+ENGINEERING = operator()
 PASSED = []                                         # the tools the gate let through, in order
 REALLY = """bank_draw bank_find bank_open bank_exposure bank_status bank_catalogue bank_add bank_note bank_flag bank_casebook bank_survey
  bank_apply bank_applications bank_seal bank_answers bank_unseal bank_amend bank_close retrieve_draw inspect_sampling_provenance
@@ -104,7 +104,7 @@ def named(page):
 
 
 async def main():
-    tools = {t.name: t for t in await A.mcp.list_tools()}
+    tools = {t.name: t for t in await offered()}
     origin()
     C.git("mirror", "update-ref", "refs/heads/main", "refs/heads/main", bare_dir=C.MIRROR)
     takes = {n: set(t.input_schema["properties"]) for n, t in tools.items()}

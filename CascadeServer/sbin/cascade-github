@@ -1,0 +1,246 @@
+#!/usr/bin/python3 -I
+"""cascade-github — the server's own GitHub identity: one GitHub App, owned by the Owner and installed on named repositories.
+
+The App certifies and publishes what cascade-land has checked, and signs the Owner in on the access page. It is made from the
+Owner's browser with GitHub's manifest flow (gateway: /ops/setup), so no key is typed, pasted or shown to anyone. Root alone
+holds the private key. The gateway gets the App's sign-in secret, which reads and writes nothing in a repository.
+
+  cascade-github exchange          turn the one-time code GitHub gave the Owner's browser (on stdin) into the App's
+                                   credentials; refused unless the App belongs to the Owner's account
+  cascade-github status            the App, what it may do, and which repositories it is installed on (no secret)
+  cascade-github setting BY REPOSITORY checks-source|actions-off [DIGEST]
+                                   without DIGEST what the setting is and would become; with it, make exactly that change
+
+cascade-land and cascade-tidy import `token`: an installation token for ONE repository with ONLY the permissions named,
+which GitHub expires after an hour.
+"""
+import base64, hashlib, json, os, pwd, re, subprocess, sys, tempfile, time, urllib.error, urllib.request
+from pathlib import Path
+
+TEST = os.environ.get("CASCADE_GITHUB_TEST") == "1"            # unit tests: their own directories and a local GitHub
+
+
+def setting(name, value):
+    """A path or address the tests replace. The installed program takes none of them from its environment."""
+    return os.environ.get(name, value) if TEST else value
+
+
+API = setting("CASCADE_GITHUB_API", "https://api.github.com")
+HOME = Path(setting("CASCADE_GITHUB_HOME", "/etc/cascade/github-app"))
+LOGIN = Path(setting("CASCADE_GITHUB_LOGIN", "/srv/cascade/state/gateway/secrets/github-app-login.json"))
+POLICY = Path(setting("CASCADE_LANDING_POLICY", "/opt/cascade/src/CascadeServer/config/landing.json"))
+
+
+class Refused(Exception):
+    """Why nothing was done."""
+
+    def __init__(self, message, code=None):
+        super().__init__(message)
+        self.code = code
+
+
+def call(method, path, token=None, body=None, scheme="Bearer", timeout=30):
+    """One request to GitHub's REST API: the decoded answer. A refusal carries its status, never the credential."""
+    head = {"Accept": "application/vnd.github+json", "X-GitHub-Api-Version": "2022-11-28", "User-Agent": "cascade-ops"}
+    if token:
+        head["Authorization"] = f"{scheme} {token}"
+    data = None if body is None else json.dumps(body).encode()
+    req = urllib.request.Request(API + path, data=data, method=method, headers=head)
+    try:
+        with urllib.request.urlopen(req, timeout=timeout) as r:
+            raw = r.read()
+            return json.loads(raw) if raw else {}
+    except urllib.error.HTTPError as e:
+        try:
+            why = json.loads(e.read()).get("message", "")
+        except ValueError:
+            why = ""
+        raise Refused(f"GitHub answered {e.code} to {method} {path.split('?')[0]}: {str(why)[:300]}", e.code)
+    except (urllib.error.URLError, TimeoutError, ConnectionError) as e:
+        raise Refused(f"GitHub could not be reached for {method} {path.split('?')[0]}: {getattr(e, 'reason', e)}")
+
+
+def policy():
+    return json.loads(POLICY.read_text())
+
+
+def private(path, text, mode=0o600, owner=None):
+    path.parent.mkdir(parents=True, exist_ok=True, mode=0o700)
+    fd, tmp = tempfile.mkstemp(dir=path.parent, prefix=".new-")
+    with os.fdopen(fd, "w") as f:
+        f.write(text); f.flush(); os.fsync(f.fileno())
+    os.chmod(tmp, mode)
+    if owner and not TEST:
+        pw = pwd.getpwnam(owner)
+        os.chown(tmp, pw.pw_uid, pw.pw_gid)
+    os.replace(tmp, path)
+
+
+def app():
+    try:
+        return json.loads((HOME / "app.json").read_text())
+    except OSError:
+        raise Refused("the server has no GitHub App yet: ops_setup gives the Owner the page that makes it")
+
+
+def app_jwt():
+    """A token that says "I am the App", signed with its key and good for nine minutes."""
+    def b64(b):
+        return base64.urlsafe_b64encode(b).rstrip(b"=")
+    now = int(time.time())
+    head = b64(json.dumps({"alg": "RS256", "typ": "JWT"}).encode())
+    body = b64(json.dumps({"iat": now - 60, "exp": now + 540, "iss": str(app()["id"])}).encode())
+    signed = subprocess.run(["openssl", "dgst", "-sha256", "-sign", str(HOME / "key.pem")], input=head + b"." + body,
+                            capture_output=True)
+    if signed.returncode:
+        raise Refused("the App's key cannot sign")
+    return (head + b"." + body + b"." + b64(signed.stdout)).decode()
+
+
+def token(slug, repo_id, permissions):
+    """An installation token for one repository, checked by its number, with only `permissions`."""
+    jwt = app_jwt()
+    try:
+        inst = call("GET", f"/repos/{slug}/installation", jwt)
+    except Refused as e:
+        if e.code == 404:
+            raise Refused(f"the GitHub App is not installed on {slug}: the Owner adds it at {install_url()}", 404)
+        raise
+    got = call("POST", f"/app/installations/{inst['id']}/access_tokens", jwt,
+               {"repository_ids": [repo_id], "permissions": permissions})
+    have = got.get("permissions") or {}
+    short = [k for k, v in permissions.items() if have.get(k) != v]
+    if short:
+        raise Refused(f"the GitHub App was not granted {', '.join(short)} on {slug}")
+    return got["token"]
+
+
+def install_url():
+    return f"https://github.com/apps/{app()['slug']}/installations/new"
+
+
+def exchange(code):
+    """The code works once and for an hour. The account that owns the new App is what proves the Owner made it."""
+    if not re.fullmatch(r"[A-Za-z0-9_-]{10,200}", code):
+        raise Refused("that is not a code from GitHub")
+    if (HOME / "key.pem").exists():
+        raise Refused("the server already has its GitHub App; replacing it is a break-glass step (OPERATIONS.md)")
+    want = policy()["owner"]
+    a = call("POST", f"/app-manifests/{code}/conversions", body={})
+    if (a.get("owner") or {}).get("id") != want["id"]:
+        raise Refused(f"the App belongs to {(a.get('owner') or {}).get('login', 'nobody')}, not {want['login']}: nothing was kept. "
+                      "Delete it on GitHub")
+    said = policy()["app"]
+    if a.get("permissions") != said["permissions"] or a.get("events") != said["events"]:
+        raise Refused(f"the App has other permissions than this server asked for ({json.dumps(a.get('permissions'))}, events {a.get('events')}): nothing was kept. "
+                      "Delete it on GitHub")
+    private(HOME / "key.pem", a["pem"])
+    private(HOME / "app.json", json.dumps({"id": a["id"], "slug": a["slug"], "made_at": time.strftime("%FT%TZ", time.gmtime())}))
+    private(LOGIN, json.dumps({"client_id": a["client_id"], "client_secret": a["client_secret"], "slug": a["slug"],
+                               "owner_id": want["id"], "owner_login": want["login"]}), owner="cascade-gw")
+    return {"app": a["slug"], "install": install_url()}
+
+
+def status():
+    a = app()
+    jwt = app_jwt()
+    me = call("GET", "/app", jwt)
+    out = {"app": a["slug"], "id": a["id"], "permissions": me.get("permissions"), "install": install_url(), "repositories": {}}
+    for name, r in policy()["repositories"].items():
+        try:
+            inst = call("GET", f"/repos/{r['slug']}/installation", jwt)
+            short = sorted(k for k, v in (me.get("permissions") or {}).items() if (inst.get("permissions") or {}).get(k) != v)
+            out["repositories"][name] = {"installed": True, **({"waiting_for_approval": short} if short else {})}
+        except Refused as e:
+            out["repositories"][name] = {"installed": False, "why": str(e)}
+    return out
+
+
+# ------------------------------------------------------------------------------------------------- repository settings
+CHECK = "checks"
+
+
+def main_ruleset(slug, tok, branch):
+    """The one active ruleset of this repository that asks for our check on main, with everything it says."""
+    found = []
+    for x in call("GET", f"/repos/{slug}/rulesets?includes_parents=false&per_page=100", tok):
+        r = call("GET", f"/repos/{slug}/rulesets/{x['id']}", tok)
+        refs = ((r.get("conditions") or {}).get("ref_name") or {}).get("include") or []
+        asks = [c for rule in r["rules"] if rule["type"] == "required_status_checks" for c in rule["parameters"]["required_status_checks"]]
+        if r["target"] == "branch" and r["enforcement"] == "active" and {"~DEFAULT_BRANCH", f"refs/heads/{branch}"} & set(refs) \
+                and any(c["context"] == CHECK for c in asks):
+            found.append(r)
+    if len(found) != 1:
+        raise Refused(f"{slug} has {len(found)} active rulesets that ask for `{CHECK}` on {branch}; this changes exactly one")
+    return found[0]
+
+
+def checks_source(slug, repo_id, branch):
+    """Whose word `checks` is taken from. The body sent back is the ruleset as read, with that one number changed."""
+    tok = token(slug, repo_id, {"administration": "write"})
+    r = main_ruleset(slug, tok, branch)
+    keep = {k: r[k] for k in ("name", "target", "enforcement", "conditions", "rules", "bypass_actors")}
+    new = json.loads(json.dumps(keep))
+    for rule in new["rules"]:
+        if rule["type"] == "required_status_checks":
+            for c in rule["parameters"]["required_status_checks"]:
+                if c["context"] == CHECK:
+                    c["integration_id"] = app()["id"]
+    def apply():
+        call("PUT", f"/repos/{slug}/rulesets/{r['id']}", tok, new)
+        back = main_ruleset(slug, tok, branch)
+        return {k: back[k] for k in keep}
+    return keep, new, apply
+
+
+def actions_off(slug, repo_id, branch):
+    tok = token(slug, repo_id, {"administration": "write"})
+    def read():
+        return {"enabled": call("GET", f"/repos/{slug}/actions/permissions", tok)["enabled"]}
+    def apply():
+        call("PUT", f"/repos/{slug}/actions/permissions", tok, {"enabled": False})
+        return read()
+    return read(), {"enabled": False}, apply
+
+
+SETTINGS = {"checks-source": checks_source, "actions-off": actions_off}
+
+
+def set_repository(by, name, setting, digest=None):
+    r = policy()["repositories"].get(name)
+    if not r or setting not in SETTINGS:
+        raise Refused(f"a repository of the policy, and one of {', '.join(SETTINGS)}")
+    now, then, apply = SETTINGS[setting](r["slug"], r["id"], r["main"])
+    mark = hashlib.sha256(json.dumps([name, setting, now, then], sort_keys=True).encode()).hexdigest()
+    seen = {"repository": r["slug"], "setting": setting, "now": now, "would_be": then}
+    if now == then:
+        return {**seen, "changed": False, "note": "it is so already"}
+    if digest is None:
+        return {**seen, "digest": mark}
+    if digest != mark:
+        raise Refused("the setting is not what the preview showed; look again")
+    after = apply()
+    print(json.dumps({"by": by, "at": time.strftime("%FT%TZ", time.gmtime()), "was": now, "is": after}), file=sys.stderr)
+    if after != then:
+        raise Refused(f"GitHub kept something else: {json.dumps(after)[:600]}")
+    return {**seen, "changed": True, "is": after}
+
+
+def main(a):
+    if os.getuid() != 0 and not TEST:
+        raise Refused("must run as root (via sudo)")
+    if a == ["exchange"]:
+        return exchange(sys.stdin.read(400).strip())
+    if a == ["status"]:
+        return status()
+    if a[:1] == ["setting"] and len(a) in (4, 5):
+        return set_repository(*a[1:])
+    raise Refused("usage: see the module docstring")
+
+
+if __name__ == "__main__":
+    try:
+        print(json.dumps({"ok": True, **main(sys.argv[1:])}))
+    except Refused as why:
+        print(json.dumps({"ok": False, "error": str(why)}))
+        sys.exit(2)

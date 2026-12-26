@@ -37,6 +37,8 @@ jobs:
         run: '"$RUNNER_TEMP/gw/bin/python" CascadeServer/tests/admission_test.py'
       - name: Every write names an open commission and an issued participant
         run: '"$RUNNER_TEMP/gw/bin/python" CascadeServer/tests/commission_binding_test.py'
+      - name: A commission is deleted only when nothing depends on it, and nothing of it is left
+        run: '"$RUNNER_TEMP/gw/bin/python" CascadeServer/tests/commission_delete_test.py'
       - name: lab_status, inspect_definition and search_theorems point into the committed consolidation index
         run: '"$RUNNER_TEMP/gw/bin/python" CascadeServer/tests/consolidation_test.py'
       - name: Workspace discovery, checkout, synchronization and publication retry

@@ -15,7 +15,7 @@ import re
 import subprocess
 from pathlib import Path
 
-from synthetic_lab import A, C, MARK, N, REPO, ROWS, SCOPES, call, ok, origin, root, run
+from synthetic_lab import A, C, MARK, N, REPO, ROWS, SCOPES, call, offered, ok, origin, root, run
 
 # ---- which tools there are. A new one has to be put in one of these
 OTHERS_STORE = """commission_open commission_amend commission_close commission_stop commission_status participant_issue session_brief
@@ -32,12 +32,12 @@ READS = """lab_status status lab_usage workspace_list ws_list workspace_status f
  atlas_info lesson_feedback lesson_invite""".split()
 OPS = ("ops_", "release_")
 # HTTP addresses that are not tools, by prefix: what each serves
-ROUTES = {"/healthz": "alive or not", "/status/": "alerts; the declarations records cite, by name", "/api/v1/": "the tools again", "/ops": "the ops tools",
+ROUTES = {"/healthz": "alive or not", "/status/": "alerts; the declarations records cite, by name", "/api/v1/": "the tools again", "/ops": "the ops tools; the Owner's page of what each connection may do",
           "/mcp": "the tools", "/atlas": "the public map: the served edition, a draft page of it, 410 for the rest (atlas_test)",
           "/_lesson/": "a visitor's own lesson", "/.well-known/": "OAuth", "/oauth/": "OAuth", "": "the tools' transport"}
 # Every place under the gateway's state directory, and what it holds
 STORES = {"workspaces": "records without purpose", "git": "private Git stores", "published": "receipts of a commission's publications", "locks": "", "tokens.json": "",
-          "oauth.json": "", "secrets": "", "release-receipts": "engineering", "alerts.json": "", "jobs-active.json": "", "admission-hold.json": "",
+          "oauth.json": "", "access.json": "what each connection may do, and what it asked for", "secrets": "", "release-receipts": "engineering", "alerts.json": "", "jobs-active.json": "", "admission-hold.json": "",
           "atlas": "page files", "editions": "made from the corpus", "opening-leads": "scope and independence",
           "point-of-use": "digests", "populations": "made from Lean", "questions": "generated, keys and states", "sweep": "made from Lean", "sync": "digests",
           "handed-on": "slots", "held-commits": "bundles for recovery; no tool reads them", "expindex": "made from Lean"}
@@ -190,7 +190,7 @@ async def work_in_a_workspace(names, tools, draw):
 
 
 async def main():
-    tools = {t.name: t for t in await A.mcp.list_tools()}
+    tools = {t.name: t for t in await offered()}
     names = {*tools, *A.REST}
     known = {*OTHERS_STORE, *KEEPS, *IN_A_WORKSPACE, *READS}
     ok(not (new := sorted(n for n in names if n not in known and not n.startswith(OPS))), "every tool is accounted for in this test", new)

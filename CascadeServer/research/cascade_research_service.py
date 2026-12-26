@@ -11,6 +11,7 @@ while the commission is open, and not afterwards. Beside them are the reviews of
 Every write names an open commission and a participant issued in it (bind()).
 
 Writes are idempotent by request id (journal in requests/, which keeps a fingerprint of what was sent, never the text).
+A deleted commission (commission_delete) is in no file here; its request ids are void, so repeating one brings nothing back.
 Requests are serialized: one writer.
 
     cascade_research_service.py            serve
@@ -18,7 +19,7 @@ Requests are serialized: one writer.
 """
 from __future__ import annotations
 
-import hashlib, json, os, re, socketserver, subprocess, sys, threading, time, traceback
+import hashlib, json, os, re, shutil, socketserver, subprocess, sys, threading, time, traceback
 from datetime import datetime, timedelta, timezone
 from http.server import BaseHTTPRequestHandler
 from pathlib import Path
@@ -46,6 +47,10 @@ class Conflict(Bad):
 
 class Missing(Bad):
     code = 404
+
+
+class Unfinished(Bad):
+    code = 503
 
 
 def now():
@@ -245,6 +250,9 @@ def idempotent(op, b, fn, passing=()):
     REQ.mkdir(exist_ok=True)
     rf = REQ / f"{rid}.json"
     rec = json.loads(rf.read_text()) if rf.exists() else None
+    if rec and rec.get("stage") == "void":
+        raise Conflict("this request_id is void: what it was for was deleted or never written, and repeating it does nothing. "
+                       "A new request takes a new id")
     if rec and rec.get("stage") == "refused":
         rec = None                      # a refused write committed nothing: the id may be retried, corrected
     if rec and rec["fingerprint"] != fp:
@@ -252,7 +260,7 @@ def idempotent(op, b, fn, passing=()):
     if rec and rec.get("stage") == "complete":
         return dict(rec["result"], replayed=True)
     if not rec:
-        rec = {"request_id": rid, "op": op, "principal": b.get("principal"), "fingerprint": fp,
+        rec = {"request_id": rid, "op": op, "commission": _cid(b)[0], "principal": b.get("principal"), "fingerprint": fp,
                "accepted_at": now(), "stage": "accepted"}
         atomic(rf, json.dumps(rec, indent=1, default=str))
     try:
@@ -604,6 +612,9 @@ def _paused():
     if PAUSE.exists():
         raise Bad("commission writes are paused for a moment for maintenance "
                   f"({PAUSE.read_text().strip()[:200] or 'no reason given'}); retry the same request id shortly")
+    if DELETING.exists():
+        raise Bad("a deletion has begun and cannot finish (the service's log says why); nothing else is written before it "
+                  "does. Each call tries it again")
 
 
 def _cload(cid):
@@ -922,6 +933,125 @@ def commission_state(b):
     return res
 
 
+# ----------------------------------------------------------------------------------------------- deletion
+# A deletion removes a commission's directory, its held claims and the use of its request ids. What was committed stays in
+# this repository's Git history, and in the sealed backups. Nothing that depends on a commission goes with it: a deletion is
+# refused while anything does. It is written down in DELETING before anything is removed, and every step can be repeated:
+# whatever interrupts it, the next call or start of the service carries it to its end, once any maintenance is over.
+#
+# The number is as free as one never used: nothing refers to it any more, and a list of numbers that may not be used
+# would be a record of what was deleted. `commission_list` offers the number after the highest in use, so it proposes a
+# deleted one again only when that was the highest.
+DELETING = CROOT / "deleting.json"
+
+
+def _record_digest(cid):
+    """What a preview showed, so that what is deleted is that: the digest of the commission's own files."""
+    return hashlib.sha256(canon({f.name: hashlib.sha256(f.read_bytes()).hexdigest() for f in sorted(_cdir(cid).glob("*"))
+                                 if f.suffix != ".tmp"}).encode()).hexdigest()
+
+
+def _dependents(cid):
+    """What in this registry stands on the commission: each {kind, id}."""
+    cont = [f.parent.name for f in sorted((CREPO / COMS).glob("*/commission.yaml")) if _cload(f.parent.name).get("continues") == cid]
+    own = lambda r: r["commission"] == cid or cid in (r.get("line") or ())  # noqa: E731
+    return [*({"kind": "commission that continues it", "id": x} for x in cont),
+            *({"kind": "review", "id": r["id"]} for r in _store(DECL_REVIEWS) if own(r)),
+            *({"kind": "first reading", "id": r["id"]} for r in _store(READINGS) if own(r))]
+
+
+def _requests(cid):
+    """The journal's entries that a deletion voids: those of the commission, and those that never finished and do not say
+    whose they were. Such an entry holds no more of its request than a digest, so whose it was cannot be told, and repeated
+    once the number is used again it would write into the new commission. Voiding another commission's costs it nothing
+    but a new request id: what an unfinished write had already done is in the registry, not here."""
+    own, unnamed = [], []
+    for f in sorted(REQ.glob("*.json")):
+        try:
+            rec = json.loads(f.read_text())
+        except ValueError:                  # nothing is answered or repeated from one that cannot be read
+            continue
+        com = rec.get("commission") or (rec.get("result") or {}).get("commission")
+        if com == cid:
+            own.append(f)
+        elif com is None and rec.get("stage") not in ("complete", "void") and str(rec.get("op")).startswith(("commission_", "participant_issue")):
+            unnamed.append(f)
+    return own, unnamed
+
+
+def _void(cid):
+    for fs in _requests(cid):
+        for f in fs:
+            atomic(f, json.dumps({"request_id": f.stem, "stage": "void", "voided_at": now()}, indent=1))
+
+
+def _finish_deletion():
+    """Carry the deletion written in DELETING to its end; the commit it made, if this call made it."""
+    d = json.loads(DELETING.read_text())
+    cid = d["commission"]
+    if _cdir(cid).exists():
+        shutil.rmtree(_cdir(cid))
+    _void(cid)
+    for f in HELD.glob(f"{cid}-*"):
+        f.unlink()
+    res = _ccommit(cid, "delete", "removed from the registry", d["principal"])
+    DELETING.unlink()
+    return res
+
+
+def resume_deletion():
+    """Finish an interrupted deletion, if there is one. One that still cannot finish holds writes (_paused), not reads.
+    Maintenance holds this too: the registry's head does not move while it is paused."""
+    if DELETING.exists() and not PAUSE.exists():
+        try:
+            for f in ("index.lock", "HEAD.lock", "refs/heads/main.lock"):      # of a commit that died: nothing else commits here
+                (CREPO / ".git" / f).unlink(missing_ok=True)
+            _finish_deletion()
+        except Exception:  # noqa: BLE001
+            traceback.print_exc()
+
+
+def commission_delete(b):
+    """Without `digest`, what would be deleted: the commission's record, its digest, and everything that depends on it.
+    With it, delete exactly that. `unnamed_requests_voided` counts the unfinished requests of no stated commission that go
+    void with it (_requests). `owner` is asserted by the gateway once it has checked that the connection may delete
+    commissions; `elsewhere` is what it found that depends on this one outside the registry (gateway deletion.py), and a
+    call that does not say has not looked."""
+    who = principal(b)
+    cid, _ = _cid(b)
+    digest, elsewhere = b.get("digest"), b.get("elsewhere")
+    if b.get("owner") is not True:
+        raise Bad("a commission is deleted on the Owner's authority, which the gateway checks and asserts")
+    if not isinstance(elsewhere, list) or not all(isinstance(x, dict) and {"kind", "id"} <= set(x) for x in elsewhere):
+        raise Bad("elsewhere: what the bank, the Library and the gateway hold of it, as a list of {kind, id}")
+    c = _cload(cid)
+    needs = [*_dependents(cid), *elsewhere]
+    working = c["state"] == "open" or c["state"] == "stopped" and _since(c.get("stopped_at")) <= FINISH and len(c["participants"]) > 1
+    why = [*(["it is open: stop it first"] if c["state"] == "open" else
+             ["it stopped less than a day ago, and its specialists may still be writing under it: wait out the day, or close it "
+              "(commission_close)"] if working else []),
+           *([f"{len(needs)} record(s) depend on it"] if needs else [])]
+    seen = {"commission": {**{k: c.get(k) for k in ("id", "title", "state", "opened_at", "opened_by", "continues", "stopped_at", "closed_at") if c.get(k)},
+                           "participants": [p["id"] for p in c["participants"]]},
+            "digest": _record_digest(cid), "dependents": needs, "unnamed_requests_voided": len(_requests(cid)[1])}
+    if digest is None:
+        return {**seen, "deletable": not why, **({"refused_because": why} if why else {})}
+    _paused()
+    if why:
+        raise Conflict(f"commission {cid} is not deleted: {'; '.join(why)}"
+                       + (": " + ", ".join(f"{x['kind']} {x['id']}" for x in needs[:20]) + (" …" if len(needs) > 20 else "") if needs else "")
+                       + ". Nothing was changed")
+    if digest != seen["digest"]:
+        raise Conflict(f"digest: the record of {cid} is not the one that digest was given for. Preview it again. Nothing was changed")
+    atomic(DELETING, json.dumps({"commission": cid, "principal": who, "at": now()}))
+    try:
+        return {"commission": cid, "deleted": True, "was": seen["commission"], **_finish_deletion()}
+    except Exception:  # noqa: BLE001
+        traceback.print_exc()
+        raise Unfinished(f"the deletion of {cid} has begun and stopped part way; the next call to this service carries it on. "
+                         "Repeat this one until it answers that there is no such commission")
+
+
 class Handler(BaseHTTPRequestHandler):
     server_version = "cascade-research/1"
 
@@ -936,6 +1066,7 @@ class Handler(BaseHTTPRequestHandler):
     def handle_one(self, fn):
         try:
             with LOCK:
+                resume_deletion()
                 self.reply(200, {"ok": True, **fn()})
         except Bad as e:
             self.reply(e.code, {"ok": False, "error": str(e)})
@@ -967,7 +1098,8 @@ class Handler(BaseHTTPRequestHandler):
 ROUTES = {
     "/commission/open": commission_open, "/commission/amend": commission_amend, "/commission/status": commission_status,
     "/commission/list": commission_list, "/commission/participant": participant_issue, "/commission/state": commission_state,
-    "/commission/check": commission_check, "/commission/pause": commission_pause, "/keys/former": key_former,
+    "/commission/check": commission_check, "/commission/pause": commission_pause, "/commission/delete": commission_delete,
+    "/keys/former": key_former,
     "/decl/review": decl_review, "/decl/reviews": decl_reviews, "/decl/cites": lambda b: decl_cites(),
     "/decl/application-reviews": application_reviews, "/decl/reading/open": reading_open,
     "/decl/reading/record": reading_record, "/decl/reading/state": reading_state}
@@ -980,6 +1112,8 @@ class Server(socketserver.ThreadingMixIn, socketserver.UnixStreamServer):
 
 def main():
     init_commissions()
+    if sys.argv[1:] != ["init"]:           # `init` runs beside the service that may be deleting
+        resume_deletion()
     st = status()                          # read before binding: a bound socket that isn't accepting yet fills its queue
     if sys.argv[1:] == ["init"]:
         print(json.dumps(st, indent=1, default=str)); return
