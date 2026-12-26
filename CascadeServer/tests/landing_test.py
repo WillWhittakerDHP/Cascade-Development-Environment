@@ -4,7 +4,7 @@ keeps GitHub's own rule: a branch moves without force only to a descendant, and 
 
     landing_test.py [--sandbox]     --sandbox also runs steps in bubblewrap (needs root and the cascade-check user)
 """
-import ipaddress, http.server, importlib.machinery, importlib.util, json, os, pathlib, re, subprocess, sys, tempfile, threading, time, unittest
+import ipaddress, http.server, importlib.machinery, importlib.util, json, os, pathlib, re, subprocess, sys, tempfile, threading, time, unittest, unittest.mock
 
 HERE = pathlib.Path(__file__).resolve().parent
 SERVER = HERE.parent
@@ -207,6 +207,25 @@ class Landing(World):
         self.L.examine = lambda *a: 1 / 0
         c, main = self.change(); r = self.land(c, main)
         self.assertEqual((r["state"], self.at("main")), ("refused", main)); self.assertIn("could not run", r["failures"]["base"]["tail"][0])
+
+    def test_checks_side_by_side_record_their_progress(self):
+        run, replace, failed = self.L.Run("land-x"), os.replace, []
+
+        def slow(a, b):
+            time.sleep(0.002); replace(a, b)
+
+        def one(i):
+            try:
+                for _ in range(20):
+                    run.note(**{f"check{i}": "running"})
+            except OSError as e:
+                failed.append(e)
+        with unittest.mock.patch.object(self.L.os, "replace", slow):
+            threads = [threading.Thread(target=one, args=(i,)) for i in range(4)]
+            for t in threads: t.start()
+            for t in threads: t.join()
+        self.assertEqual(failed, [])
+        self.assertEqual({k for k in json.loads(run.path.read_text()) if k != "op"}, {f"check{i}" for i in range(4)})
 
     def test_a_stale_main_is_refused(self):
         c, main = self.change(); self.advance()
