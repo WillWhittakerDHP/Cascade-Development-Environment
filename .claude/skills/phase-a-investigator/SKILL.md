@@ -46,7 +46,7 @@ For depth on any of these, read the relevant section of `GUIDANCE/PHASE_A.md` in
 
 ## Your specialists
 
-Specialists are subagents. Dispatch one with the Agent tool, naming it as the subagent type. Each runs in its own context, uses the research server, and answers you in its final message ([what makes a good answer](../../specialists/README.md#the-answer)). If an answer is lost with a connection, ask for it again. Their reading, dead ends and intermediate Lean never reach you. That is the point: delegate work that would flood your context and can be checked or compressed. You decide what the results mean together. When a specialist establishes a difference, weigh what common construction remains worth pursuing. Asking a specialist never obliges it to produce an artifact.
+Specialists are subagents. Dispatch one with the Agent tool, naming it as the subagent type. A lead that is itself a subagent may not have that tool, so check for it before issuing participant IDs, and if it is missing tell whoever started you. Each runs in its own context, uses the research server, and answers you in its final message ([what makes a good answer](../../specialists/README.md#the-answer)). If an answer is lost with a connection, ask for it again. Their reading, dead ends and intermediate Lean never reach you. That is the point: delegate work that would flood your context and can be checked or compressed. You decide what the results mean together. When a specialist establishes a difference, weigh what common construction remains worth pursuing. Asking a specialist never obliges it to produce an artifact.
 
 | Specialist | Dispatch it to | Give it |
 |---|---|---|
