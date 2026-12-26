@@ -70,6 +70,22 @@ theorem parent {R : α → α → Prop} {x y : α} (h : Meets R x y) (q : Prop) 
   have key : Meets R y x ∧ Meets R x y := ⟨let ⟨z, a, b⟩ := h; ⟨z, b, a⟩, h⟩
   exact ⟨key, hq⟩
 theorem child {R : α → α → Prop} {x y : α} (h : Meets R x y) : Meets R y x ∧ Meets R x y := (parent h True trivial).1
+theorem from_nothing (i : Fin 0) : False := i.elim0
+theorem refuses {n : Nat} (p : Prop) (h : n < 0 ∧ p) : ¬ (p ∧ n = 3 ∧ p) := by
+  have key : False := by
+    obtain ⟨a, _⟩ := h
+    exact Nat.not_lt_zero n (Nat.lt_of_lt_of_le a (Nat.le_refl 0))
+  exact fun _ => key
+theorem meets_of_eq {x y : Nat} (h : x = y) : Meets Eq x y := ⟨y, h, rfl⟩
+/-- `y` is `x` here, so nothing is shown of two numbers. -/
+theorem by_let (x : Nat) (p : Prop) (hp : p) :
+    let y := x; p ∧ Meets Eq x y ∧ p := by
+  intro y
+  have key : Meets Eq x y := by
+    refine meets_symm ⟨x + 0, ?_, ?_⟩
+    · exact (Nat.add_zero x).symm.trans (Nat.add_zero (x + 0)) |>.trans rfl
+    · exact (Nat.add_zero x).trans (Nat.zero_add x).symm |>.trans (Nat.zero_add x)
+  exact ⟨hp, key, hp⟩
 theorem empty_case {n : Nat} (h : n < 0) : n = 7 := absurd h (Nat.not_lt_zero n)
 theorem handed {p q : Prop} (h : p ∧ q) : q := h.2
 /-- `meets_symm` from another theorem, and the same with that theorem used only for show. -/
@@ -94,6 +110,8 @@ theorem needs (h : bounded.statement) (R : Nat → Nat → Prop) (hR : ∀ a, R 
 theorem denies (h : ¬ bounded.statement) : ∃ x y : Nat, x ≠ y ∨ x = y := ⟨0, 0, Or.inr rfl⟩
 def Always : Prop := ∀ R : Nat → Nat → Prop, ∀ x y, Meets R x y
 theorem not_always : ¬ Always := fun h => let ⟨_, a, _⟩ := h (fun _ _ => False) 0 0; a
+theorem same_as : bounded.statement ↔ ∀ x y : Nat, ∀ R : Nat → Nat → Prop, (∀ a, R a a) → Meets R x y :=
+  ⟨fun h x y R hR => h R hR x y, fun h R hR x y => h x y R hR⟩
 theorem beyond (h : bounded.statement) : Meets (· = ·) 0 1 := needs h _ (fun _ => rfl) 0
 end T
 """,
@@ -149,6 +167,12 @@ class Reasoning(unittest.TestCase):
         self.assertEqual(x["trial"]["result"], "refused")
         self.assertIn("no hypotheses here meet the premises together", x["trial"]["why"])
 
+    def test_a_theorem_that_needs_an_element_is_not_offered_where_none_is(self):
+        self.assertEqual(self.of("proved_inside", "T.from_nothing"), [])
+
+    def test_a_local_definition_is_read_as_its_value(self):
+        self.assertEqual(self.of("fewer_premises", "T.by_let"), [])
+
     def test_a_consequence_is_not_offered_to_its_own_source(self):
         (x,) = self.of("proved_inside", "T.parent", "T.child")
         self.assertEqual(x["trial"]["result"], "circular")
@@ -191,6 +215,8 @@ class Reasoning(unittest.TestCase):
         rows = {x["theorem"]: x for x in r["assumed_by"]}
         self.assertEqual(set(rows), {"T.needs", "T.denies", "T.beyond"})
         self.assertEqual(r["settled_by"], [])
+        self.assertTrue(r["statement"].startswith("∀ (R : Nat → Nat → Prop)"), r["statement"])
+        self.assertEqual([x["theorem"] for x in r["equivalent"]], ["T.same_as"])
         self.assertEqual(rows["T.needs"]["with"], ["∀ (a : Nat), R a a"])
         self.assertEqual(rows["T.needs"]["used_by"], ["T.beyond"])
         self.assertTrue(rows["T.denies"]["assumes"].startswith("¬"))

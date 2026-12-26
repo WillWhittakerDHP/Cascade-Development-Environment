@@ -16,7 +16,7 @@ from different premises, laws a proof never uses, and what stands between an ope
 `--file F.lean` (premises, check, route, recovers) compiles a file of your own first and reads it with what it imports,
 and nothing else.
 
-`leads` and `uses` read what `build` made; the others import the compiled modules.  `tree.py build --only FILE` compiles
+`leads` and `uses` read what `build` made; the others import the compiled modules.  `tree.py build --only MODULE` compiles
 a file and what it imports.  Every answer names the build it read, what was left out and why, and what is stale.
 
 Kinds of lead:
@@ -32,14 +32,15 @@ Kinds of lead:
     fields_unused      a theorem assumes a structure and its proof uses only some of the fields
 
 What is mechanical: finding equal keys, building the replacement, checking it.  A trial is `kernel` (the changed theorem
-passed), `circular` (the theorem rests on the one that would use it) or `refused` (with the reason).  Equal keys say
+passed), `circular` (the theorem rests on the one that would use it), `refused` (with the reason) or `not tried` (it ran
+out of time, or this program cannot build the replacement).  Equal keys say
 that the conclusions agree and that the premises agree one by one, not how two premises share a variable, so a lead can be false;
 a refusal shows that this replacement does not work, not that no relation exists.  A field a proof does not use is not
 needed by that proof; a field it uses may still not be needed for the statement.  No lead is a claim about ancestry.
 
 What is not found: a part that names nothing of Cascade's, except where a theorem states it; the same reasoning under
 another definition, or on data of another type; parts under 24 nodes; a conclusion that differs by more than the names of
-its variables.  A lead of a kind with more than `KEPT` is counted in `found` and not listed."""
+its variables, which includes one proved by a bare constructor of a definition's value and stated by its name.  A lead of a kind with more than `KEPT` is counted in `found` and not listed."""
 import argparse
 import atexit
 import collections
@@ -166,7 +167,8 @@ def attempt(env, exe, jobs, mods, work):
 def verdict(r):
     if r.get("ok"):
         return "kernel"
-    return "circular" if str(r.get("why", "")).startswith("circular") else "refused"
+    why = str(r.get("why", ""))
+    return "circular" if why.startswith("circular") else "not tried" if why.startswith(("stopped after", "the part uses a local")) else "refused"
 
 
 # -- leads

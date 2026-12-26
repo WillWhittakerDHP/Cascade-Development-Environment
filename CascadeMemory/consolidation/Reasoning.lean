@@ -41,6 +41,8 @@ def minSize : Nat := 24
 /-- Kiloheartbeats for one theorem of a scan, and for one trial. -/
 def scanBudget : Nat := 400000
 def tryBudget : Nat := 2000000
+/-- Wall-clock seconds for one theorem or one trial. -/
+def secondsEach : Nat := 30
 /-- How many run at once. -/
 def threads : Nat := 6
 
@@ -79,6 +81,11 @@ def hex (h : UInt64) : String :=
   let s := String.ofList (Nat.toDigits 16 h.toNat)
   "".pushn '0' (16 - s.length) ++ s
 
+/-- `e` with each local definition replaced by its value: a statement about `y := x` is one about `x`. -/
+def plain (e : Expr) : MetaM Expr := do
+  let e ← instantiateMVars e
+  if e.hasFVar && (← getLCtx).any (·.isLet) then zetaReduce e else return e
+
 /-- The free variables of `e` by first occurrence, each followed later by those of its type. -/
 def ordered (start : Array FVarId) (e : Expr) : MetaM (Array FVarId) := do
   let mut out := start
@@ -87,7 +94,7 @@ def ordered (start : Array FVarId) (e : Expr) : MetaM (Array FVarId) := do
   out := add out e
   let mut i := start.size
   while i < out.size do
-    out := add out (← instantiateMVars (← out[i]!.getType))
+    out := add out (← plain (← out[i]!.getType))
     i := i + 1
   return out
 
@@ -98,7 +105,7 @@ def numbered (vars : Array FVarId) (start : Nat) (e : Expr) : MetaM UInt64 := do
     if i < start then mkConst (.num `x i) else mkConst (.num `y (i - start))
   let mut h := key (e.replaceFVars fs ks)
   for i in [start:vars.size] do
-    h := mixHash h (key ((← vars[i]!.getType).replaceFVars fs ks))
+    h := mixHash h (key ((← plain (← vars[i]!.getType)).replaceFVars fs ks))
   return h
 
 structure Claim where
@@ -108,6 +115,7 @@ structure Claim where
 
 /-- The key of `s` proved by `v` (or of `s` under the hypotheses `hs`), and whether it names an owned constant. -/
 def claimOf (s : Expr) (v : Expr) (hs : Array FVarId := #[]) : MetaM Claim := do
+  let s ← plain s
   let data ← ordered #[] s
   let mut used := hs
   let mut todo := (collectFVars {} v).fvarIds
@@ -123,7 +131,7 @@ def claimOf (s : Expr) (v : Expr) (hs : Array FVarId := #[]) : MetaM Claim := do
   let mut prem := #[]
   for h in used do
     if data.contains h then continue
-    let t ← h.getType
+    let t ← plain (← h.getType)
     prem := prem.push (← numbered (← ordered data t) data.size t)
   return { concl := ← numbered data 0 s, prem := (prem.qsort (· < ·)).toList.eraseReps.toArray }
 
@@ -326,6 +334,15 @@ def scanOne (env : Environment) (ci : ConstantInfo) (m : Name) : MetaM Json := d
   match ← limited scanBudget (opened ci fun xs c v => do
       let hs ← (xs.filterM fun x => do isProp (← inferType x))
       let st ← claimOf (← Core.betaReduce c) c (hs.map (·.fvarId!))
+      -- something the theorem is given that neither its conclusion nor a premise mentions is a premise too: from an
+      -- element of an empty type anything follows, and a proof that has no such element cannot use that
+      let mut met ← ordered #[] c
+      for h in hs do met ← ordered met (← inferType h)
+      let mut more := #[]
+      for x in xs do
+        if !met.contains x.fvarId! && !hs.contains x && !(← x.fvarId!.getBinderInfo).isInstImplicit then
+          more := more.push (mixHash 59 (← numbered (← ordered #[] (← inferType x)) 0 (← inferType x)))
+      let st := { st with prem := ((st.prem ++ more).qsort (· < ·)).toList.eraseReps.toArray }
       let seen ← IO.mkRef ({} : Std.HashMap Claim Nat)
       let texts ← IO.mkRef ({} : Std.HashMap Claim (Bool × Name))
       let sizes ← IO.mkRef ({} : Std.HashMap Expr Nat)
@@ -456,13 +473,14 @@ def tryExtract (cis : Array ConstantInfo) (k : Named) : MetaM (List (String × J
   let some first := cis[0]? | throwError "no declaration"
   let lem ← IO.mkRef (none : Option (Expr × Expr))
   let _ ← replaced first k (enough := do return (← lem.get).isSome) fun t e => do
-    let fs := (collectFVars (collectFVars {} t) e).fvarIds
+    let (t, e') := (← plain t, ← plain e)
+    let fs := (collectFVars (collectFVars {} t) e').fvarIds
     let mut all := #[]
     for f in fs do all ← ordered all (.fvar f)
     for f in all do if (← f.getDecl).isLet then throwError "the part uses a local definition"
     let ds := (← all.mapM (·.getDecl)).qsort (·.index < ·.index)
     let ys := ds.map (·.toExpr)
-    if (← lem.get).isNone then lem.set (some (← mkForallFVars ys t, ← mkLambdaFVars ys e))
+    if (← lem.get).isNone then lem.set (some (← mkForallFVars ys t, ← mkLambdaFVars ys e'))
     return e
   let some (ty, val) := ← lem.get | throwError "no part of the proof has that claim"
   let name := `Reasoning.common
@@ -631,6 +649,7 @@ def tryRoute (w : Name) : MetaM (List (String × Json)) := do
   let mut rows := #[]
   let mut direct := #[]
   let mut mentions := #[]
+  let mut alike := #[]
   for (n, d) in env.constants.map₁ do
     if n.isInternalDetail || !(d.type.find? (· == W)).isSome then continue
     let .thmInfo t := d | continue
@@ -640,18 +659,23 @@ def tryRoute (w : Name) : MetaM (List (String × Json)) := do
       if isW c && at_.isNone then return some (Sum.inl (J [("theorem", nm n), ("with", Json.arr (← (← xs.filterM fun x => do isProp (← inferType x)).mapM fun x => do pretty (← inferType x))),
         ("shows", Json.str (if c == W then "it holds" else "it fails")),
         ("axioms", Json.arr (((← collectAxioms n).qsort (·.toString < ·.toString)).map nm))]))
+      if let (none, some (a, b)) := (at_, c.iff?) then
+        if let some (mine, other) := if isW a then some (a, b) else if isW b then some (b, a) else none then
+          return some (Sum.inr (Sum.inl (J [("theorem", nm n), ("says_of", ← pretty mine), ("equivalent_to", ← pretty other),
+            ("with", Json.arr (← (← xs.filterM fun x => do isProp (← inferType x)).mapM fun x => do pretty (← inferType x)))])))
       let some h := at_ | return none
       let others := xs.filter (· != h)
       let H ← mkForallFVars others c
       let mut prem := #[]
       for x in others do if ← isProp (← inferType x) then prem := prem.push (← pretty (← inferType x))
       let sign := if (← inferType h) == W then W else mkNot W
-      return some (Sum.inr (J [("theorem", nm n), ("assumes", ← pretty sign), ("with", Json.arr prem),
+      return some (Sum.inr (Sum.inr (J [("theorem", nm n), ("assumes", ← pretty sign), ("with", Json.arr prem),
         ("gives", ← pretty H), ("key", Json.str (hex (← claimOf c c).concl)),
-        ("converse_to_prove", ← pretty (← mkArrow H sign))]))
+        ("converse_to_prove", ← pretty (← mkArrow H sign))])))
     match r with
     | some (.inl j) => direct := direct.push j
-    | some (.inr j) => rows := rows.push (n, j)
+    | some (.inr (.inl j)) => alike := alike.push j
+    | some (.inr (.inr j)) => rows := rows.push (n, j)
     | none => mentions := mentions.push n
   let mut users := #[]
   for (n, _) in rows do
@@ -660,16 +684,18 @@ def tryRoute (w : Name) : MetaM (List (String × Json)) := do
       if m != n && !m.isInternalDetail && (d.type.getUsedConstants.contains n || ((d.value? (allowOpaque := true)).any (·.getUsedConstants.contains n))) then us := us.push m
     users := users.push us
   let st ← match env.find? w with
-    | some (.defnInfo d) => if W.isConst then pretty d.value else pretty (← whnfR (← unfoldDefinition? W).get!) <|> pretty d.value
+    | some (.defnInfo d) => pretty (if d.value.isAppOfArity `Cascade.Wanted.mk 1 then d.value.appArg!.headBeta else d.value)
     | _ => throwError "{w} is not an open statement in these modules"
   return [("ok", Json.bool true), ("statement", st), ("settled_by", Json.arr direct),
+    ("equivalent", Json.arr alike),                          -- a characterization: the statement stays as open as the other side
     ("assumed_by", Json.arr ((rows.zip users).map fun ((_, j), us) => j.setObjVal! "used_by" (Json.arr (us.map nm)))),
     ("other_mentions", Json.arr (mentions.map nm))]
 
 /-! ## the program -/
 
-def runMeta (env : Environment) (x : MetaM α) : IO α := do
-  let ctx : Core.Context := { fileName := "<reasoning>", fileMap := default, maxHeartbeats := 0, maxRecDepth := 100000 }
+def runMeta (env : Environment) (x : MetaM α) (stop : Option IO.CancelToken := none) : IO α := do
+  let ctx : Core.Context :=
+    { fileName := "<reasoning>", fileMap := default, maxHeartbeats := 0, maxRecDepth := 100000, cancelTk? := stop }
   let (a, _) ← (x.run' {} {}).toIO ctx { env }
   return a
 
@@ -688,17 +714,26 @@ def simpAux (n : Name) : Bool :=
     | _ => false
 
 /-- One line of `out` for each of `all`, in order, `threads` at a time. -/
-def together (all : Array α) (out : String) (f : α → IO Json) : IO Unit := do
+def together (all : Array α) (out : String) (f : IO.CancelToken → α → IO Json) : IO Unit := do
   let next ← IO.mkRef 0
+  let watched ← IO.mkRef (Array.replicate threads (none : Option (Nat × IO.CancelToken)))
   let done ← IO.mkRef (Array.replicate all.size "")
-  let work : IO Unit := do
+  let work (me : Nat) : IO Unit := do
     repeat
       let i ← next.modifyGet fun n => (n, n + 1)
       if h : i < all.size then
-        let line := (← f all[i]).compress
+        let stop ← IO.CancelToken.new
+        let t := some ((← IO.monoMsNow), stop)
+        watched.modify (·.set! me t)
+        let line := (← f stop all[i]).compress
+        watched.modify (·.set! me none)
         done.modify (·.set! i line)
       else break
-  let ts ← (List.range threads).mapM fun _ => IO.asTask work .dedicated
+  let ts ← (List.range threads).mapM fun me => IO.asTask (work me) .dedicated
+  while !(← ts.allM fun t => IO.hasFinished t) do                       -- the budget counts allocations; a loop may make none
+    for w in ← watched.get do
+      if let some (t, stop) := w then if (← IO.monoMsNow) - t > secondsEach * 1000 then stop.set
+    IO.sleep 100
   for t in ts do IO.ofExcept t.get
   let h ← IO.FS.Handle.mk out .write
   for line in ← done.get do h.putStrLn line
@@ -716,14 +751,14 @@ unsafe def scan (wanted list out : String) : IO Unit := do
       if simpAux ((privateToUserName? c).getD c) then continue
       if env.isProjectionFn c then continue
       if let some (.thmInfo t) := env.find? c then todo := todo.push (ConstantInfo.thmInfo t, m)
-  together todo out fun (ci, m) => do
-    try runMeta env (scanOne env ci m)
+  together todo out fun stop (ci, m) => do
+    try runMeta env (scanOne env ci m) stop
     catch e => pure (J [("name", nm ci.name), ("owner", nm (proofOwner ci.name)), ("module", nm m), ("left_out", Json.str (toString e))])
   IO.println s!"{todo.size} theorems of {mods.size} modules"
 
 unsafe def attempt (jobs list out : String) : IO Unit := do
   let env ← load (← names list)
-  together ((← IO.FS.lines jobs).filter (!·.isEmpty)) out fun line => do
+  together ((← IO.FS.lines jobs).filter (!·.isEmpty)) out fun stop line => do
     let j ← IO.ofExcept (Json.parse line)
     let str (k : String) : Except String String := j.getObjValAs? String k
     let find (n : String) : MetaM ConstantInfo := do
@@ -731,7 +766,7 @@ unsafe def attempt (jobs list out : String) : IO Unit := do
       return ci
     let key : IO Named := do
       return { concl := ← IO.ofExcept (str "concl"), prem := ← IO.ofExcept (j.getObjValAs? (Array String) "prem") }
-    let r ← try runMeta env do
+    let r ← try runMeta env (do
         let r ← limited tryBudget do
           match ← IO.ofExcept (str "kind") with
           | "reuse" => tryReuse (← find (← IO.ofExcept (str "in"))) (← key) (← IO.ofExcept (str "by")).toName
@@ -750,8 +785,8 @@ unsafe def attempt (jobs list out : String) : IO Unit := do
           | k => throwError "unknown kind {k}"
         return match r with
           | .ok l => l
-          | .error e => [("ok", Json.bool false), ("why", Json.str (e.take 600).toString)]
-      catch e => pure [("ok", Json.bool false), ("why", Json.str (toString e))]
+          | .error e => [("ok", Json.bool false), ("why", Json.str (e.take 600).toString)]) stop
+      catch e => pure [("ok", Json.bool false), ("why", Json.str (if ← stop.isSet then s!"stopped after {secondsEach} s" else toString e))]
     return J (("job", j) :: r)
 
 end Reasoning

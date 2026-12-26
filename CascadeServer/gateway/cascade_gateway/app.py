@@ -913,7 +913,8 @@ async def lean_verify(workspace: str, files: list[str], paranoid: bool = False, 
 
 @mcp.tool()
 async def lean_snippet(workspace: str, code: str, commission: str | None = None, participant_id: str | None = None) -> dict:
-    """Elaborate a scratch Lean module (may `import Cascade.…`, Mathlib, …); nothing is saved."""
+    """Elaborate a scratch Lean module; nothing is saved. It may import the adopted foundation (`Cascade.…`) and Mathlib,
+    not the research corpus: a file that imports `CascadeMemory.…` goes in a workspace, checked with lean_check."""
     return await op_lean_snippet(workspace, code)
 
 
