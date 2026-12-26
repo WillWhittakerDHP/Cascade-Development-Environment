@@ -21,7 +21,7 @@ NEEDS = {   # tool: the capability it asks for, for ops_capabilities (None: only
     "ops_access": None, "ops_access_request": None, "ops_backup_drill": "check", "ops_capabilities": "read", "ops_deploy": "deploy", "ops_commission_delete": "commissions",
     "ops_branches": "read", "ops_branches_delete": "branches", "ops_diagnose": "read", "ops_restart": "services", "ops_disk": "read",
     "ops_disk_cleanup": "services", "ops_recover": "recover", "ops_land": "land", "ops_setup": "read", "ops_github": "github",
-    "ops_deploy_log": "read", "ops_deploy_plan": "read", "ops_e2e": "check", "ops_health": "read", "ops_native_check": "check", "ops_scheduler_deploy": "deploy",
+    "ops_deploy_log": "read", "ops_deploy_plan": "read", "ops_e2e": "check", "ops_health": "read", "ops_native_check": "check", "ops_release": "check", "ops_scheduler_deploy": "deploy",
     "ops_scheduler_status": "read", "ops_status": "read"}
 OPS_CMD = os.environ.get("CASCADE_OPS_CMD", "sudo -n /usr/local/sbin/cascade-ops").split()
 
@@ -109,6 +109,28 @@ def register(mcp, me, RO):
         Adoption evidence, never an adoption; a kernel is accepted only with its verdict line. When a recorded check of
         the same build id by the same tools passed, it is named (`reused`) and nothing starts; again=true runs it anew."""
         return await op_native_check(build, include_nanoda, again)
+
+    @mcp.tool()
+    async def ops_release(what: str, of: str, commit: str | None = None) -> dict:
+        """Check or pack a Cascade release on this server, from its sources (check; publish needs land:server). what:
+        "kernels": of is a branch, tag or commit of the Cascade repository, e.g. "v1.0.1". It is compiled and exported once,
+        and every kernel Lean bundles then runs alone on that export (nanoda, which needs over 33 GiB, is skipped).
+        "foundation": of is a registered foundation, e.g. "1.0.1". The release tier: compiled anew from official sources,
+        kernel replay, negative controls, the Laboratory's self-tests and their receipt.
+        "bundle": of is a new foundation's id and commit the full commit of this repository that brings sources/ID and
+        CascadeRuntime/locks/ID.json. Its runtime bundle is built, checked and pinned; nothing is published.
+        "publish": of is the operation id of a finished bundle, which becomes the immutable release cascade-ID-foundation-1.
+        Hours, one at a time; returns an operation id at once, and ops_status gives the result (`release`). Evidence for the
+        Owner's adoption decision, never an adoption."""
+        p = me()
+        if what == "publish":
+            AX.require(p, "land", "server")
+        else:
+            AX.require(p, "check")
+        if (commit is not None) != (what == "bundle"):
+            raise C.GatewayError("commit goes with what=\"bundle\", and only with it")
+        given = [word(of, "of"), *([word(commit, "commit")] if commit is not None else [])]
+        return await _ops("release", _by(p), word(what, "what"), *given, timeout=90)
 
     @mcp.tool(annotations=RO)
     async def ops_scheduler_status() -> dict:
@@ -320,7 +342,7 @@ def register(mcp, me, RO):
             "ops_capabilities": (ops_capabilities, True), "ops_access": (ops_access, True), "ops_access_request": (ops_access_request, True),
             "ops_scheduler_status": (ops_scheduler_status, True),
             "ops_scheduler_deploy": (ops_scheduler_deploy, True),
-            "ops_native_check": (lambda **k: op_native_check(**k), True),
+            "ops_native_check": (lambda **k: op_native_check(**k), True), "ops_release": (ops_release, True),
             "ops_backup_drill": (lambda: op_backup_drill(), True), "ops_health": (lambda: op_health(), True), "ops_deploy_log": (lambda **k: op_deploy_log(**k), True),
             "ops_deploy_plan": (lambda **k: op_deploy_plan(**k), True),
             "ops_deploy": (lambda **k: op_deploy(**k), True), "ops_e2e": (lambda **k: op_e2e(**k), True),

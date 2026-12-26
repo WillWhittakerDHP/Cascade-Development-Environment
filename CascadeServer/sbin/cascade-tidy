@@ -423,7 +423,8 @@ UNITS = {
     "cascade-library": dict(log="forms", restart="/run/cascade-library/library.sock"),
     "cascade-lessons": dict(log="forms", restart="/run/cascade-lessons/lessons.sock"),
     "cascade-backup": dict(log="marked"), "cascade-backup-drill": dict(log="marked"),
-    "cascade-corpus-refresh": dict(log="own"), "cascade-corpus-pinned": dict(log="own"), "cascade-alerts": dict(log=None),
+    "cascade-corpus-refresh": dict(log="own"), "cascade-corpus-pinned": dict(log="own"), "cascade-alerts": dict(log="own"),
+    "cascade-toolchain-watch": dict(log="own"),
     "cascade-gateway-watch": dict(log="own"), "caddy": dict(log=None),
     "dhp-office": dict(log=None, restart="/run/scheduler/app.sock"), "dhp-office-db": dict(log=None)}
 VALUE = r"""(?:"[^"]*"?|'[^']*'?|[^\s"'&,;]+)"""
@@ -683,6 +684,9 @@ def candidates():
         if live.OP_RE.match(op.name) and old(op, 1) and not live.unit_active(op.name) and str(op / "merged") not in mounted:
             for part in ("upper", "work", "merged", "home"):         # `nc` holds the result and the kernels' logs, and stays
                 yield op / part, "working files of a native check that has ended; its result stays", "the next native check"
+    for op in sorted((ROOT / "scratch/release").glob("release-*")):
+        if live.OP_RE.match(op.name) and old(op, 14) and not live.unit_active(op.name) and (op / "assets").is_dir():
+            yield op / "assets", "a foundation bundle built over two weeks ago; its record stays", "ops_release(what=\"bundle\") again, or the published release"
     for d in sorted((ROOT / "scratch/lake-check").glob("*")):
         yield d, "working files of a `lake check` that a deploy left behind", "deploy step 50"
     for pattern in ("shared/foundations/.stage-*", "shared/mathlib/.tmp-*", "shared/loogle/*.tmp", "shared/loogle/src-*",

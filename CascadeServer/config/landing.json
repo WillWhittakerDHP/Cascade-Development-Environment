@@ -1,7 +1,7 @@
 {
  "about": "What cascade-land may land, and the checks it runs first. Read from the deployed commit, never from the change being checked. `selection` names the repository's table of which paths need which check (ci/checks.json). A step's mode: `fetch` has the network but not this host's own services; `plain` has no network; `machine` is root of a throwaway system with its own services and no network. `lean` adds the adopted build and the toolchains, read-only; `reading` a copy of the server's reading of the corpus; `postgres` an empty database.",
  "owner": {"login": "WillWhittakerDHP", "id": 141931024},
- "app": {"permissions": {"administration": "write", "checks": "write", "contents": "write", "metadata": "read", "pull_requests": "read", "workflows": "write"}, "events": []},
+ "app": {"permissions": {"administration": "write", "checks": "write", "contents": "write", "issues": "write", "metadata": "read", "pull_requests": "read", "workflows": "write"}, "events": []},
  "repositories": {
   "cascade": {"slug": "WillWhittakerDHP/Cascade-Development-Environment", "id": 1511627819, "main": "main", "selection": "ci/checks.json", "always": ["repository", "operations"], "ordinary": ["CascadeMemory/[A-Z]*.lean", "CascadeMemory/README.md", "GUIDANCE/*.md", "Lessons/*/content/*", "README.md", "ledger/README.md"], "history": true, "leave_out": [], "protected": ["main", "atlas"], "release_refs": [], "in_use": "workspaces"},
   "scheduler": {"slug": "WillWhittakerDHP/DHP_Differential_Scheduler", "id": 1131224140, "main": "main", "selection": null, "always": ["client", "server", "server-tests"], "history": false, "leave_out": ["*.dump", "/server/src/db/query.sql"], "protected": ["main", "develop", "dhp-scheduler", "scheduler-request", "scheduler-package"], "release_refs": ["integrate/p01-p02-review"], "in_use": null},
@@ -11,7 +11,7 @@
   "cascade": {
    "operations": {"minutes": 10, "steps": [
     {"mode": "fetch", "run": "python3 -m venv --system-site-packages /deps/gw && /deps/gw/bin/pip install -q --disable-pip-version-check --only-binary=:all: -r CascadeServer/gateway/requirements.txt"},
-    {"mode": "plain", "run": "for test in ops deploy_plan test_archives access tidy commission_delete scheduler ws_ids landing; do /deps/gw/bin/python -B \"CascadeServer/tests/${test}_test.py\"; done"}
+    {"mode": "plain", "run": "for test in ops deploy_plan test_archives access tidy commission_delete scheduler ws_ids landing release; do /deps/gw/bin/python -B \"CascadeServer/tests/${test}_test.py\"; done"}
    ]},
    "repository": {"minutes": 5, "steps": [
     {"mode": "plain", "run": "python3 -I -B scripts/tests/check_tree_test.py && python3 -I -B scripts/check_tree.py"},

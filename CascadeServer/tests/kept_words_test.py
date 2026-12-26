@@ -318,7 +318,7 @@ async def accepted(head):
         "ops_commission_delete": [mistaken],
         "ops_land": [bare(repository="scheduler", source="a" * 40, expected_main="b" * 40, message="Ken")], "ops_setup": [bare()], "ops_github": [bare(repository="cascade", setting="actions-off")],
         "ops_backup_drill": [bare()], "ops_access": [bare(give_up=["github"])], "ops_access_request": [asking],
-        "ops_deploy": [bare(commit=commit, steps=["60"])], "ops_e2e": [bare(steps=["auth"])], "ops_native_check": [bare(build="1.0.1+lean4.36.0")],
+        "ops_deploy": [bare(commit=commit, steps=["60"])], "ops_e2e": [bare(steps=["auth"])], "ops_native_check": [bare(build="1.0.1+lean4.36.0")], "ops_release": [bare(what="kernels", of="v1.0.1")],
         "ops_scheduler_deploy": [bare(commit="a" * 40)],
         "ops_branches": [bare(repository="cascade", branches=["b"])], "ops_disk": [bare()], "ops_recover": [bare(repository="cascade")],
         "ops_branches_delete": [bare(plan="branches-cascade-20260101T000000Z-0011aabb")], "ops_disk_cleanup": [bare(plan="disk-20260101T000000Z-0011aabb")], "ops_restart": [bare(unit="cascade-bank")],

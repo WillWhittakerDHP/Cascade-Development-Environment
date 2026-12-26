@@ -3,16 +3,19 @@
 #   scripts/cascade-verify.sh routine [--foundation ID]
 #       cached integration: verified runtime artifacts → provision (no compile) → Lab selftest --lean →
 #       directory build/check → post-run source integrity
-#   scripts/cascade-verify.sh release [--foundation ID]
+#   scripts/cascade-verify.sh release [--compile|--check] [--foundation ID]
 #       independent check: the foundation recompiled from source (`provision --fresh`, Mathlib from its official
 #       cache) → kernel replay of every module (leanchecker) → the native README checks incl. negative controls →
 #       Lab selftest → directory → post-run source integrity
+#       --compile stops once the foundation is compiled, the only part that needs the network; --check does the rest
+#       on what it left. Without either, all of it
 # Foundation: the source of VERSIONS.json `cascade.active_release` unless --foundation names another registered one.  Every step runs against that one foundation and the report names it.
 # Runtime source: $CASCADE_BUNDLE (a verified local bundle dir), else this repo's releases
 # (scripts/fetch-runtime.sh); release tier uses official upstream sources ONLY through CascadeRuntime's pinned,
 # identity-checked `--network` path.  Writes $CASCADELAB_WORK/VERIFY_REPORT.json; exit 0 only if every step passed.
 set -uo pipefail
 tier="${1:-routine}"; shift || true
+part=all; case "${1:-}" in --compile|--check) part="${1#--}"; shift;; esac
 fnd=""; [ "${1:-}" = --foundation ] && { fnd="$2"; shift 2; }
 here="$(cd "$(dirname "$0")/.." && pwd)"; . "$here/scripts/env.sh"
 # CASCADELAB_WORK / CASCADE_RUNTIME_HOME come from scripts/env.sh ($CASCADE_HOME, default ~/.cascade)
@@ -22,7 +25,7 @@ fid="$(python3 -I -B "$here/scripts/foundation.py" get id ${fnd:+--foundation "$
 export CASCADE_FOUNDATION="$fid"     # every child (Lab, runtime) resolves the SAME foundation; reports name it
 PROJ="$(python3 -I -B "$here/scripts/foundation.py" get project)"
 LAB="$here/CascadeLab"; RT="$here/CascadeRuntime/bin/cascade-runtime"; CL="python3 -I -B $LAB/bin/cascadelab"
-REPORT="$CASCADELAB_WORK/VERIFY_REPORT.jsonl"; : > "$REPORT"; fail=0
+REPORT="$CASCADELAB_WORK/VERIFY_REPORT.jsonl"; [ "$part" = check ] || : > "$REPORT"; fail=0
 FAILED="$CASCADELAB_WORK/FAILED.txt"; : > "$FAILED"      # what failed, by name: printed last, where a kept tail shows it
 finish() {  # always leave VERIFY_REPORT.json, also after an early refusal
   local rc=$? okrc=False
@@ -55,8 +58,11 @@ src_ok() { python3 -I -B "$here/scripts/foundation.py" check && python3 -I -B "$
 step source_identity src_ok || { echo "source identity failed: stopping"; exit 1; }
 step lab_manifest $CL verify-lab
 if [ "$tier" = release ]; then
-  step extract_and_verify_source $CL setup
-  step provision_fresh "$RT" --network provision --fresh --project "$PROJ"
+  if [ "$part" != check ]; then
+    step extract_and_verify_source $CL setup
+    step provision_fresh "$RT" --network provision --fresh --project "$PROJ"
+  fi
+  [ "$part" != compile ] || exit $fail
   mods="$(python3 -I -B -c "
 import tomllib,os,sys; L=sys.argv[1]; d=tomllib.load(open(L+'/META/modules.toml','rb'))
 print(','.join(m for m in d if os.path.exists(L+'/.lake/build/lib/lean/'+m.replace('.','/')+'.olean')))" "$PROJ")"

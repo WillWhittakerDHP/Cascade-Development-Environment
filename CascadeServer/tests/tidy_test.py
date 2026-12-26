@@ -248,7 +248,7 @@ for unit in ("cascade-gateway", "cascade-bank", "cascade-research", "cascade-lib
     check("bridge" not in shown and "abc123" not in shown and "127.0.0.1:1234" not in shown, f"{unit}: no case text, query or address is shown", shown)
 check("ValueError (its message is withheld)" in shown and "line 12, in open_case" in shown and "POST /open" in shown and "Started cascade-bank" in shown and r["withheld_lines"] == 4,
       "what was asked, where an error arose and its kind are shown, and what is left out is counted", r)
-for unit in ("dhp-office", "dhp-office-db", "caddy", "cascade-alerts"):
+for unit in ("dhp-office", "dhp-office-db", "caddy"):
     journal("sign in at https://scheduler.example/magic/abcdef"); r = tidy("diagnose", unit)
     check(r["ok"] and r["log"] is None and "magic" not in json.dumps(r) and r["state"], f"{unit}: its state only", r)
 journal("[cascade-backup] pushed", f"unpublished-file-name {case}", "fatal: could not read"); r = tidy("diagnose", "cascade-backup")
@@ -532,7 +532,7 @@ printf %s "{unit}" > {UNITS_DIR}/cascade-gateway.service
 gateway_start
 echo later steps"""
     r = subprocess.run(["bash", "-c", script], capture_output=True, text=True, env={**SECRET_ENV, "PATH": f"{BIN}:{os.environ['PATH']}", "CASCADE_OPT": str(OPT), "CASCADE_ROOT": str(ROOT),
-                       "CASCADE_SYSTEMD_DIR": str(UNITS_DIR), "CASCADE_GATEWAY_SECS": "1", "CASCADE_GATEWAY_PAUSE": "0.1"})
+                       "CASCADE_SYSTEMD_DIR": str(UNITS_DIR), "CASCADE_GATEWAY_SECS": "4", "CASCADE_GATEWAY_PAUSE": "0.1"})
     return r, installed(), (T / "systemctl.log").read_text().count("restart cascade-gateway")
 
 
