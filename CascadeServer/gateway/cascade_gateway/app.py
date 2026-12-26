@@ -1996,7 +1996,7 @@ ATLAS_REST = AT.register(mcp, me, RO)
 ops_mcp = RecordedMCP("cascade-ops", instructions=(
     "Cascade server operations. ops_status and ops_deploy_log before anything else (other agents deploy too), "
     "ops_land to check a change and put it on main, ops_deploy_plan for what a commit needs, ops_deploy for a commit on main (e2e follows), ops_e2e, ops_health, "
-    "ops_backup_drill, ops_native_check. ops_diagnose reads a service's log and ops_restart restarts it; ops_branches and ops_disk "
+    "ops_backup_drill, ops_native_check, and ops_release for a release checked from its sources. ops_diagnose reads a service's log and ops_restart restarts it; ops_branches and ops_disk "
     "show what can be cleared and give a plan for the deletion; ops_recover goes back to the last release that passed its "
     "checks; ops_commission_delete removes a commission opened by mistake. Each tool needs "
     "a capability that the Owner grants to this connection: ops_access shows yours, and when a call is refused "
@@ -2158,8 +2158,8 @@ ALERTS_FILE = C.STATE / "alerts.json"
 
 async def status_alerts(request: Request):
     """Public: what has failed or gone stale on the server (failed cascade units, backups, the restore drill), as
-    `cascade-ops alerts --write` last recorded it every 30 minutes. Read by the repository's alert workflow, which
-    opens, deduplicates and closes GitHub issues labelled `alert`. Holds no secrets."""
+    `cascade-ops alerts --write` last recorded it every 30 minutes. 200 while there is nothing, 503 while there is something,
+    so that any monitor outside this server can watch it. Holds no secrets."""
     try:
         d = json.loads(ALERTS_FILE.read_text())
     except (OSError, ValueError) as e:
@@ -2168,7 +2168,7 @@ async def status_alerts(request: Request):
     if age > 2 * 3600:
         d.setdefault("alerts", []).append({"key": "alerts-stale", "title": "the server's alert check has not run "
                                            "for over 2 hours", "detail": f"snapshot {int(age)} s old"})
-    return JSONResponse({"ok": True, **d})
+    return JSONResponse({"ok": not d.get("alerts"), **d}, 503 if d.get("alerts") else 200)
 
 
 async def _left(receive):

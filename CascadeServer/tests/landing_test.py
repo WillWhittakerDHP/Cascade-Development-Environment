@@ -71,6 +71,18 @@ class GitHub(http.server.BaseHTTPRequestHandler):
             if self.command == "PUT":
                 r.update(body)
             return self.answer(200, r)
+        if m := re.fullmatch(rf"/repos/{w.slug}/issues(?:/(\d+)(/comments)?)?", path):
+            if scope != {"issues": "write"}:
+                return self.answer(403, {"message": "Resource not accessible by integration"})
+            if self.command == "GET":
+                q = dict(x.split("=") for x in self.path.partition("?")[2].split("&"))
+                return self.answer(200, [i for i in w.issues if q["state"] in ("all", i["state"]) and q["labels"] in i["labels"]] if q.get("page", "1") == "1" else [])
+            if m[2]:
+                w.comments.append((int(m[1]), body["body"])); return self.answer(201)
+            if m[1]:
+                w.issues[int(m[1]) - 1].update(body); return self.answer(200)
+            w.issues.append({**body, "number": len(w.issues) + 1, "state": "open"})
+            return self.answer(201, w.issues[-1])
         if path == f"/repos/{w.slug}/check-runs":
             if scope.get("checks") != "write":
                 return self.answer(403, {"message": "Resource not accessible by integration"})
@@ -95,7 +107,7 @@ class GitHub(http.server.BaseHTTPRequestHandler):
 
 
 class World(unittest.TestCase):
-    sandbox = "none"
+    sandbox, handler = "none", GitHub
 
     def setUp(self):
         d = tempfile.TemporaryDirectory(prefix="landing-", dir="/var/tmp"); self.addCleanup(d.cleanup)
@@ -109,7 +121,7 @@ class World(unittest.TestCase):
         self.calls, self.tokens, self.checked, self.hooks = [], {}, {}, {}
         self.installed, self.expired = True, False
         self.app_permissions = {"contents": "write", "checks": "write", "metadata": "read"}
-        srv = http.server.ThreadingHTTPServer(("127.0.0.1", 0), type("G", (GitHub,), {"w": self}))
+        srv = http.server.ThreadingHTTPServer(("127.0.0.1", 0), type("G", (self.handler,), {"w": self}))
         threading.Thread(target=srv.serve_forever, daemon=True).start()
         self.addCleanup(srv.server_close); self.addCleanup(srv.shutdown)
         src = self.top / "src"
@@ -467,6 +479,53 @@ class ServerCode(World):
             self.assertIn(why, self.land(c, main)["outcome"]); self.assertEqual(self.at("main"), main)
         c, main = self.change("x/é.sh", branch="q2")
         self.assertIn("extra", self.land(c, main, "check")["checks"])          # and it calls for the checks of its directory
+
+
+class Watch(World):
+    """What the server notices becomes issues, once each, through the App."""
+
+    def setUp(self):
+        super().setUp()
+        self.app_permissions["issues"] = "write"; self.issues, self.comments = [], []
+        self.policy["repositories"]["cascade"] = self.policy["repositories"]["r"]; self.write_policy()
+        self.snap = self.top / "alerts.json"
+        os.environ.update(CASCADE_WATCH_ALERTS=str(self.snap), CASCADE_WATCH_SRC=str(REPO))
+        self.W = load("cascade_watch", SERVER / "sbin/cascade-watch")
+
+    def notice(self, *keys):
+        self.snap.write_text(json.dumps({"at": "T", "alerts": [{"key": k, "title": f"about {k}", "detail": "d"} for k in keys]}))
+        return self.W.main(["alerts"])
+
+    def test_an_alert_is_one_issue_until_it_clears(self):
+        self.issues.append({"title": "[alert] mine — but not labelled", "labels": [], "number": 1, "state": "open"})
+        u = "unit-failed:cascade-backup.service"
+        self.assertEqual(self.notice("backup-stale", u), {"opened": ["backup-stale", u], "closed": []})
+        self.assertEqual(self.notice("backup-stale", u), {"opened": [], "closed": []})
+        self.assertEqual(self.notice(u), {"opened": [], "closed": ["backup-stale"]})
+        self.assertEqual([i["state"] for i in self.issues], ["open", "closed", "open"])
+        self.assertEqual([n for n, _ in self.comments], [2]); self.assertIn("Recovered", self.comments[0][1])
+        self.assertEqual(self.notice("backup-stale", u)["opened"], ["backup-stale"])          # a new failure is a new issue
+
+    def test_without_the_permission_it_fails_and_says_so(self):
+        del self.app_permissions["issues"]
+        with self.assertRaisesRegex(self.W.hub.Refused, "not granted"):
+            self.notice("backup-stale")
+
+    def test_no_snapshot_is_a_failure(self):
+        with self.assertRaises(OSError):
+            self.W.main(["alerts"])
+
+    def test_a_new_toolchain_is_one_issue(self):
+        found, real = {"state": "event", "registered": "v4.36.0", "pair": {"release": "v4.99.0", "lean_commit": "a", "mathlib_commit": "b", "passed_over": []}}, self.W.module
+        def module(name, path):
+            m = real(name, path); m.look = lambda registry: dict(found); return m
+        self.W.module = module
+        self.assertEqual(self.W.main(["toolchain"])["issue"], {"opened": 1})
+        self.issues[0]["state"] = "closed"
+        self.assertEqual(self.W.main(["toolchain"])["issue"], {"already": 1, "is": "closed"})
+        found.clear(); found.update(state="unknown", could_not_read={"lean": "no answer"})
+        with self.assertRaisesRegex(self.W.hub.Refused, "no answer"):
+            self.W.main(["toolchain"])
 
 
 class Settings(World):

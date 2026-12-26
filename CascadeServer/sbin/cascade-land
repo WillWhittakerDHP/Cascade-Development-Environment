@@ -517,7 +517,8 @@ def attempt(run, name, r, runners, remote, repo, source, base, given, mode):
                 bad = examine(repo, r, w, specs[w], commit, base, run.rec["op"], logs)
             except Exception as e:                   # a check that could not run has not passed
                 bad = {"step": 0, "exit": None, "tail": [f"could not run: {type(e).__name__}: {e}"[:600]]}
-            run.rec["checks"][w] = "failed" if bad else "passed"; run.note()
+            run.rec["checks"][w] = "failed" if bad else "passed"
+            run.note(**({"failures": {**run.rec.get("failures", {}), w: bad}} if bad else {}))
             say(f"{w}: {'FAILED' if bad else 'passed'}")
             return w, bad
         with ThreadPoolExecutor(1 if TEST else PARALLEL) as pool:

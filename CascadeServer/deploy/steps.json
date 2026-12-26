@@ -31,12 +31,16 @@
     "CascadeServer/sbin/cascade-scheduler": "/usr/local/sbin/cascade-scheduler",
     "CascadeServer/sbin/cascade-ops": "/usr/local/sbin/cascade-ops",
     "CascadeServer/sbin/cascade-github": "/usr/local/sbin/cascade-github",
+    "CascadeServer/sbin/cascade-watch": "/usr/local/sbin/cascade-watch",
     "CascadeServer/sbin/cascade-land": "/usr/local/sbin/cascade-land",
+    "CascadeServer/sbin/cascade-release": "/usr/local/sbin/cascade-release",
     "CascadeServer/sbin/cascade-tidy": "/usr/local/sbin/cascade-tidy",
     "CascadeServer/sbin/cascade-native-check": "/usr/local/sbin/cascade-native-check",
     "CascadeServer/sbin/cascade-capacity": "/usr/local/sbin/cascade-capacity",
     "CascadeServer/deploy/files/cascade-alerts.service": "/etc/systemd/system/cascade-alerts.service",
     "CascadeServer/deploy/files/cascade-alerts.timer": "/etc/systemd/system/cascade-alerts.timer",
+    "CascadeServer/deploy/files/cascade-toolchain-watch.service": "/etc/systemd/system/cascade-toolchain-watch.service",
+    "CascadeServer/deploy/files/cascade-toolchain-watch.timer": "/etc/systemd/system/cascade-toolchain-watch.timer",
     "CascadeServer/deploy/files/cascade-gateway-watch.service": "/etc/systemd/system/cascade-gateway-watch.service",
     "CascadeServer/deploy/files/cascade-gateway-watch.timer": "/etc/systemd/system/cascade-gateway-watch.timer",
     "CascadeServer/deploy/files/sudoers-cascade-gw": "/etc/sudoers.d/60-cascade-gw",
@@ -68,7 +72,7 @@
     "CascadeServer/deploy/files/cascade-corpus-refresh.timer": "/etc/systemd/system/cascade-corpus-refresh.timer"}}
  },
  "shared": ["CascadeServer/deploy/lib.sh"],
- "checkout": ["VERSIONS.json", "CascadeServer/config/loogle.json", "CascadeServer/config/corpus.json", "CascadeServer/config/landing.json", "CascadeServer/config/github.json", "CascadeServer/deploy/files/with-postgres", "CascadeMemory/consolidation/", "CascadeLab/", "sources/", "ci/checks.json", "scripts/cascade_versions.py", "scripts/foundation.py", "scripts/native_check.py", "scripts/research-lean.py", "CascadeServer/deploy/steps.json", "CascadeServer/deploy/plan.py", "CascadeServer/deploy/apply.sh", "CascadeServer/deploy/admission_hold.py", "CascadeServer/deploy/loogle_preflight.sh", "CascadeServer/deploy/present_stores.py", "CascadeServer/tests/e2e.sh", "CascadeServer/tests/deps_check.py", "CascadeServer/tests/sandbox_probe.py", "CascadeServer/tests/sandbox_libs.py"],
+ "checkout": ["VERSIONS.json", "CascadeServer/config/loogle.json", "CascadeServer/config/corpus.json", "CascadeServer/config/landing.json", "CascadeServer/config/github.json", "CascadeServer/deploy/files/with-postgres", "CascadeMemory/consolidation/", "CascadeLab/", "sources/", "ci/checks.json", "scripts/toolchain_watch.py", "scripts/cascade_versions.py", "scripts/foundation.py", "scripts/native_check.py", "scripts/publish-foundation.py", "scripts/cascade-verify.sh", "scripts/env.sh", "scripts/research-lean.py", "CascadeServer/deploy/steps.json", "CascadeServer/deploy/plan.py", "CascadeServer/deploy/apply.sh", "CascadeServer/deploy/admission_hold.py", "CascadeServer/deploy/loogle_preflight.sh", "CascadeServer/deploy/present_stores.py", "CascadeServer/tests/e2e.sh", "CascadeServer/tests/deps_check.py", "CascadeServer/tests/sandbox_probe.py", "CascadeServer/tests/sandbox_libs.py"],
  "corpus": ["CascadeMemory/"],
  "none": [".claude/", ".github/", ".gitignore", ".mcp.json", "AGENTS.md", "CLAUDE.md", "ENGINEERING.md", "README.md", "GUIDANCE/", "ledger/", "ci/", "scripts/", "CascadeRuntime/", "CascadeServer/README.md", "CascadeServer/OPERATIONS.md", "CascadeServer/RECOVERY.md", "CascadeServer/RECLAIM.md", "CascadeServer/client/", "CascadeServer/proposals/", "CascadeServer/tests/", "CascadeServer/config/surface.json", "CascadeServer/config/server.env.example", "CascadeServer/sbin/cascade-reclaim-ids", "CascadeServer/research/commissions_test.py", "CascadeServer/research/declaration_reviews_test.py", "CascadeServer/research/deploy_guard_test.py", "CascadeServer/research/commission_labels.py"]
 }

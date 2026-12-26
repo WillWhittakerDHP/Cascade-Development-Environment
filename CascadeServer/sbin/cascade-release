@@ -1,0 +1,349 @@
+#!/usr/bin/python3 -I
+"""cascade-release — a release checked and packed on this server, from its sources, by scripts it did not bring.
+
+  cascade-release kernels OP REF           every kernel Lean bundles, each alone, on one export of Cascade at REF (a branch, tag or
+                                           commit of the publication repository): evidence for an adoption, never one
+  cascade-release foundation OP ID         `cascade-verify.sh release` of a registered foundation: compiled anew from its source,
+                                           Lean and Mathlib's cache from upstream, every module replayed, controls, self-tests
+  cascade-release bundle OP ID COMMIT      the runtime bundle of a foundation that COMMIT of this repository brings (sources/ID and
+                                           CascadeRuntime/locks/ID.json), built, checked, packed and pinned. Publishes nothing
+  cascade-release publish OP BUNDLE_OP     that bundle as the release cascade-ID-foundation-1, exactly as it was built. Once
+  cascade-release result OP                what came of it
+
+What is checked runs in the boxes of cascade-land: bubblewrap in a systemd unit of its own, as a user that owns nothing, without
+a credential. A `fetch` step reaches the internet and nothing of this host, a `plain` one no network. The scripts are those of the
+deployed commit. The kernels run in another box than the one that compiled the release, with a toolchain fetched for it: they get
+the export and nothing else. Only `publish` holds a token, and it runs nothing that was checked.
+"""
+import contextlib, hashlib, importlib.machinery, importlib.util, json, os, pwd, re, shutil, stat, subprocess, sys, time, urllib.error, urllib.request
+from pathlib import Path
+
+
+def module(name, path):
+    loader = importlib.machinery.SourceFileLoader(name, str(path))
+    m = importlib.util.module_from_spec(importlib.util.spec_from_loader(name, loader))
+    loader.exec_module(m)
+    return m
+
+
+sys.dont_write_bytecode = True
+land = module("cascade_land", Path(__file__).resolve().parent / "cascade-land")
+hub, Stop, SRC = land.hub, land.Stop, land.SRC
+RUNS = Path(land.setting("CASCADE_RELEASE_RUNS", "/srv/cascade/scratch/release"))
+UPLOADS = land.setting("CASCADE_RELEASE_UPLOADS", "https://uploads.github.com")
+ELAN = land.LEAN / "elan/bin/elan"
+ID = re.compile(r"[A-Za-z0-9][A-Za-z0-9.+-]{0,63}")
+REF = re.compile(r"[A-Za-z0-9][A-Za-z0-9._/+-]{0,199}")
+KERNELS = ("lean", "con-leche", "con-ron", "lean-paranoid", "lean4lean")
+MEMORY = {"kernel": "20G", "build": "16G"}            # beside a research slice of 16G on a host of 47G
+SWAP = "2G"
+ASSET_BYTES = 2 << 30                                 # GitHub's limit for one asset
+# What a run may leave behind: plain files of these names, never a link or a directory
+KEEP = re.compile(r"[A-Za-z0-9][A-Za-z0-9._+-]{0,150}")
+
+
+def say(line):
+    print(f"[release] {line}", flush=True)
+
+
+def record(op, **kw):
+    p = RUNS / op / "result.json"
+    d = json.loads(p.read_text()) if p.exists() else {}
+    land.write(p, {**d, **kw})
+    return {**d, **kw}
+
+
+def deployed():
+    return land.git(SRC, "rev-parse", "HEAD")
+
+
+class Box:
+    """One box, and the steps run in it one after the other. /work holds the deployed commit's files."""
+
+    def __init__(self, op, name):
+        self.op, self.name, self.n = op, name, 0
+        self.path, self.pw = land.box_for(SRC, {"history": False, "leave_out": []}, name, [], deployed(), deployed(), op)
+        self.log = RUNS / op / f"{name}.log"
+
+    def give(self, src, to):
+        """A file of ours, or of another box, laid down in this one."""
+        dst = self.path / to
+        dst.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(src, dst, follow_symlinks=False); os.chmod(dst, 0o755 if to.endswith("/elan") else 0o644)
+        if os.getuid() == 0:
+            for p in (dst, *dst.parents):
+                if p == self.path:
+                    break
+                os.chown(p, self.pw.pw_uid, self.pw.pw_gid)
+
+    def step(self, script, minutes, network=False, memory="16G", env=None):
+        """Its exit code and last lines."""
+        self.n += 1
+        lead = "".join(f"export {k}='{v}'\n" for k, v in (env or {}).items())
+        argv = land.boxed({"mode": "fetch" if network else "plain", "run": lead + script}, self.path, "", self.pw.pw_uid)
+        name = f"cascade-check-{self.op}-{self.name}-{self.n}"
+        argv = land.unit(name, argv, minutes, network, land.USER)
+        argv = [f"--property=MemoryMax={memory}" if a.startswith("--property=MemoryMax=") else
+                f"--property=MemorySwapMax={SWAP}" if a.startswith("--property=MemorySwapMax=") else a for a in argv]
+        with open(self.log, "ab") as f:
+            f.write(f"\n== {self.name}, step {self.n}\n".encode()); f.flush()
+            drop = {} if land.SANDBOX == "systemd" or os.getuid() else {"user": self.pw.pw_uid, "group": self.pw.pw_gid, "extra_groups": []}
+            return land.watched(argv, name, f, minutes * 60 + 60, **drop)
+
+    def must(self, what, script, minutes, **kw):
+        say(what)
+        rc, tail = self.step(script, minutes, **kw)
+        if rc:
+            record(self.op, failed={"step": what, "exit": rc, "tail": tail})
+            raise Stop(f"{what} failed (exit {rc})")
+
+    def take(self, rel, to):
+        """Copy a directory's plain files out. They were written by what was checked: a link would name a file of ours."""
+        to.mkdir(parents=True, exist_ok=True)
+        got = []
+        fd = os.open(self.path / rel, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW)
+        try:
+            for name in sorted(os.listdir(fd)):
+                if not KEEP.fullmatch(name):
+                    continue
+                with contextlib.suppress(OSError):
+                    f = os.open(name, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK, dir_fd=fd)
+                    with os.fdopen(f, "rb") as src:
+                        if stat.S_ISREG(os.fstat(src.fileno()).st_mode):
+                            with open(to / name, "wb") as dst:
+                                shutil.copyfileobj(src, dst, 1 << 20)
+                            got.append(name)
+        finally:
+            os.close(fd)
+        return got
+
+
+def sha256(path):
+    with open(path, "rb") as f:
+        return hashlib.file_digest(f, "sha256").hexdigest()
+
+
+TOOLCHAIN = """export ELAN_HOME=/deps/elan PATH=/deps/elan/bin:$PATH; mkdir -p /deps/elan/bin
+cp /deps/given/elan /deps/elan/bin/elan; for p in lean lake; do ln -sf elan /deps/elan/bin/$p; done
+elan toolchain install "$TOOLCHAIN"; elan default "$TOOLCHAIN"; lean --version"""
+
+
+def kernels(op, ref):
+    r = land.hub.policy()["repositories"]["cascade-publication"]
+    commit = find(r["slug"], ref)
+    record(op, what="kernels", ref=ref, commit=commit, scripts=deployed(), state="running")
+    a = Box(op, "build")
+    a.give(ELAN, "deps/given/elan")
+    a.must("sources, toolchain and Mathlib's cache", f"""git init -q /deps/cascade; cd /deps/cascade
+git fetch -q --depth 1 https://github.com/{r['slug']} {commit}; git checkout -q FETCH_HEAD; test "$(git rev-parse HEAD)" = {commit}
+(cd NATIVE && sha256sum -c --quiet ../NATIVE_MANIFEST.sha256)
+cd NATIVE/LEAN; TOOLCHAIN=$(cat lean-toolchain)
+{TOOLCHAIN}
+lake exe cache get""", 90, network=True)
+    a.must("compile and export", """export ELAN_HOME=/deps/elan PATH=/deps/elan/bin:$PATH; cd /deps/cascade/NATIVE/LEAN
+lake build 2>&1 | tail -5; python3 -I -B /work/scripts/native_check.py export "$PWD" /deps/out; cp lean-toolchain /deps/out/toolchain""", 240, memory=MEMORY["build"])
+    nc = RUNS / op / "nc"
+    a.take("deps/out", nc)
+    toolchain = (nc / "toolchain").read_text().strip()
+    if not re.fullmatch(r"leanprover/lean4:v[0-9][0-9A-Za-z.-]{0,40}", toolchain):
+        raise Stop(f"the release names another toolchain than a Lean release: {toolchain[:80]!r}")
+    export = nc / "export.ndjson"
+    mark = sha256(export)
+    if json.loads((nc / "export.json").read_text()).get("sha256") != mark:
+        raise Stop("the export is not the one its record names")
+    record(op, toolchain=toolchain, export_sha256=mark)
+    # Lean's own check reads the project beside the export: it stays in the first box, as `lake check` does
+    verdict(a, op, "lean", mark, nc, "/deps/out/export.ndjson", 'export ELAN_HOME=/deps/elan PATH=/deps/elan/bin:$PATH; B=$(dirname "$(elan which lean)")', "--project /deps/cascade/NATIVE/LEAN")
+    b = Box(op, "kernels")
+    b.give(ELAN, "deps/given/elan"); b.give(export, "deps/given/export.ndjson")
+    b.must("the kernels' own toolchain", TOOLCHAIN, 30, network=True, env={"TOOLCHAIN": toolchain})
+    for k in KERNELS[1:]:
+        verdict(b, op, k, mark, nc, "/deps/given/export.ndjson", 'export ELAN_HOME=/deps/elan PATH=/deps/elan/bin:$PATH; B=$(dirname "$(elan which lean)")', "--jobs 1" if k.startswith("con-") else "")
+    N = module("native_check", SRC / "scripts/native_check.py")
+    N.skip("nanoda", nc, "not run on this host: " + N.NANODA_NEEDS)
+    export.unlink()
+    res = N.report(nc, {"cascade_ref": ref, "cascade_commit": commit, "toolchain": toolchain, "scripts": deployed()})
+    record(op, state="done", conclusion=res["conclusion"], title=res["title"], result=str(nc / "RESULT.json"))
+    say(res["title"])
+
+
+def verdict(box, op, kernel, mark, nc, export, lead, more):
+    """One kernel, alone in its unit. What it left is believed only for the export we gave it; if it was killed, that is recorded."""
+    say(kernel)
+    out = f"/deps/v-{kernel}"
+    rc, tail = box.step(f"""{lead}
+python3 -I -B /work/scripts/native_check.py run {kernel} "$B" {export} {out} --no-systemd --export-sha256 {mark} {more}""", 360, memory=MEMORY["kernel"])
+    d = nc / f"v-{kernel}"
+    with contextlib.suppress(OSError):
+        box.take(f"deps/v-{kernel}", d)
+    rec = d / f"{kernel}.json"
+    if rc == 0 and rec.is_file():
+        os.replace(rec, nc / f"{kernel}.json")
+    else:
+        land.write(nc / f"{kernel}.json", {"kernel": kernel, "status": "timeout" if rc == 124 else "error", "exit": None, "export_sha256": mark,
+                                           "verdict_line": f"{kernel} did not finish (exit {rc}; memory cap {MEMORY['kernel']}): no verdict", "output_tail": tail[-20:]})
+    shutil.rmtree(d, ignore_errors=True)
+
+
+def foundation(op, fid):
+    if not ID.fullmatch(fid) or fid not in json.loads((SRC / "VERSIONS.json").read_text())["foundations"]:
+        raise Stop(f"{fid} is not a registered foundation")
+    record(op, what="foundation", foundation=fid, scripts=deployed(), state="running")
+    b = Box(op, "foundation")
+    env = {"CASCADE_HOME": "/deps/cascade"}
+    b.must("compiled anew from its source", f". scripts/env.sh; scripts/cascade-verify.sh release --compile --foundation {fid}", 240, network=True, memory=MEMORY["build"], env=env)
+    say("replay, controls and self-tests")
+    rc, tail = b.step(f". scripts/env.sh; scripts/cascade-verify.sh release --check --foundation {fid}", 240, memory=MEMORY["kernel"], env=env)
+    keep = RUNS / op / "report"
+    for d in ("lab-work", "lab-work/receipts"):
+        with contextlib.suppress(OSError):
+            b.take(f"deps/cascade/{d}", keep)
+    ok = rc == 0 and (keep / "VERIFY_REPORT.json").is_file() and json.loads((keep / "VERIFY_REPORT.json").read_text()).get("ok") is True
+    record(op, state="done", conclusion="success" if ok else "failure", report=str(keep), **({} if ok else {"failed": {"step": "replay, controls and self-tests", "exit": rc, "tail": tail}}))
+    say("passed" if ok else "FAILED")
+    if not ok:
+        raise Stop("the verification failed")
+
+
+def bundle(op, fid, commit):
+    if not ID.fullmatch(fid) or not land.SHA.fullmatch(commit):
+        raise Stop("a foundation id and a full commit")
+    r = land.hub.policy()["repositories"]["cascade"]
+    repo = land.STATE / "repos/release.git"
+    land.Remote(r).fetch(repo)
+    if land.git(repo, "cat-file", "-t", commit, ok=(0, 128)) != "commit":
+        raise Stop(f"{commit} is on no branch of {r['slug']}")
+    tag = f"cascade-{fid}-foundation-1"
+    if land.git(repo, "ls-remote", "--tags", f"{land.REMOTE}{r['slug']}" + ("" if land.TEST else ".git"), f"refs/tags/{tag}"):
+        raise Stop(f"the release {tag} exists, and a published bundle is never replaced")
+    record(op, what="bundle", foundation=fid, commit=commit, tag=tag, scripts=deployed(), state="running")
+    b = Box(op, "bundle")
+    brought = land.git(repo, "ls-tree", "-r", commit, "--", f"sources/{fid}", f"CascadeRuntime/locks/{fid}.json").splitlines()
+    paths = [x.split("\t", 1)[1] for x in brought if x.split()[0] in ("100644", "100755")]
+    if len(paths) != len(brought) or f"CascadeRuntime/locks/{fid}.json" not in paths or sum(p.endswith(".zip") for p in paths) != 1:
+        raise Stop(f"{commit[:12]} must hold sources/{fid}/ with one archive, and CascadeRuntime/locks/{fid}.json, all plain files")
+    for p in paths:
+        tmp = RUNS / op / "brought"
+        with open(tmp, "wb") as f:
+            subprocess.run([*land.GIT, "-C", str(repo), "cat-file", "blob", f"{commit}:{p}"], stdout=f, env=land.git_env(), check=True)
+        b.give(tmp, f"work/{p}"); tmp.unlink()
+    b.must("built, checked, packed and pinned", f"""(cd sources/{fid} && sha256sum -c SHA256SUMS)
+export CASCADE_HOME=/deps/cascade GITHUB_SHA={commit} GITHUB_REPOSITORY={r['slug']}
+python3 -I -B scripts/publish-foundation.py {fid} "$(ls sources/{fid}/*.zip)" CascadeRuntime/locks/{fid}.json /deps/out {tag}""", 330, network=True, memory=MEMORY["build"])
+    assets = RUNS / op / "assets"
+    names = b.take("deps/out", assets)
+    files = {n: {"sha256": sha256(assets / n), "bytes": (assets / n).stat().st_size} for n in names}
+    big = [n for n, f in files.items() if f["bytes"] >= ASSET_BYTES]
+    if big or not {"BUNDLE.json", "FOUNDATION_RECEIPT.json", f"{fid}.json"} <= set(names):
+        raise Stop(f"not a bundle GitHub could hold: {', '.join(big) or 'a file of it is missing'}")
+    receipt = json.loads((assets / "FOUNDATION_RECEIPT.json").read_text())
+    check = receipt["steps"].get("lake check", {})
+    record(op, state="done", conclusion="success" if check.get("exit") == 0 else "neutral", assets=files, lake_check=check.get("exit", check.get("skipped")),
+           digests={k: receipt[k] for k in ("lock_sha256", "bundle_json_sha256", "build_key")}, built_at=time.strftime("%FT%TZ", time.gmtime()))
+    say(f"built {tag}: {len(files)} files; nothing is published")
+
+
+def publish(op, of):
+    """The files of one finished bundle become one release: a draft until GitHub holds each of them, byte for byte."""
+    try:
+        made = json.loads((RUNS / of / "result.json").read_text())
+    except (OSError, ValueError):
+        raise Stop(f"{of} left no result")
+    if made.get("what") != "bundle" or made.get("state") != "done" or made.get("conclusion") != "success":
+        raise Stop(f"{of} is not a bundle that was built and passed Lean's check")
+    fid, tag, assets = made["foundation"], made["tag"], RUNS / of / "assets"
+    wrong = [n for n, f in made["assets"].items() if not (assets / n).is_file() or sha256(assets / n) != f["sha256"]]
+    if wrong:
+        raise Stop(f"these files are not as they were built: {', '.join(wrong)}")
+    record(op, what="publish", of=of, foundation=fid, tag=tag, state="running")
+    r = land.hub.policy()["repositories"]["cascade"]
+    api, tok = f"/repos/{r['slug']}", land.Remote(r).token(contents="write")
+    for x in hub.call("GET", f"{api}/releases?per_page=100", tok):
+        if x["tag_name"] == tag and not x["draft"]:
+            raise Stop(f"the release {tag} exists, and a published bundle is never replaced")
+        if x["tag_name"] == tag:                      # a draft an interrupted publication left
+            hub.call("DELETE", f"{api}/releases/{x['id']}", tok)
+    rel = hub.call("POST", f"{api}/releases", tok, {"tag_name": tag, "target_commitish": made["commit"], "draft": True, "prerelease": True,
+        "name": f"Cascade {fid} foundation runtime bundle",
+        "body": f"Runtime resources for foundation {fid} (Lean, packages, Mathlib cache, dependency closure, compiled build), built from the exact "
+                f"source in sources/{fid} by scripts/publish-foundation.py on the Cascade server. FOUNDATION_RECEIPT.json records every step."})
+    for n, f in made["assets"].items():
+        say(f"{n} ({f['bytes'] >> 20} MB)")
+        tok = land.Remote(r).token(contents="write")
+        upload(f"{UPLOADS}{api}/releases/{rel['id']}/assets?name={urllib.request.quote(n)}", tok, assets / n)
+    held = {a["name"]: a for a in hub.call("GET", f"{api}/releases/{rel['id']}/assets?per_page=100", tok)}
+    bad = [n for n, f in made["assets"].items() if n not in held or held[n]["state"] != "uploaded" or held[n]["size"] != f["bytes"]
+           or held[n].get("digest") != f"sha256:{f['sha256']}"]
+    if bad or len(held) != len(made["assets"]):
+        raise Stop(f"GitHub does not hold these as they were built, so the release stays an unpublished draft: {', '.join(bad) or 'others'}")
+    done = hub.call("PATCH", f"{api}/releases/{rel['id']}", tok, {"draft": False})
+    record(op, state="done", conclusion="success", url=done["html_url"])
+    say(f"published {done['html_url']}")
+
+
+def upload(url, tok, path):
+    size = path.stat().st_size
+    for wait in (5, 30, 0):
+        with open(path, "rb") as f:
+            req = urllib.request.Request(url, data=f, method="POST", headers={"Authorization": f"Bearer {tok}", "Content-Type": "application/octet-stream",
+                                         "Content-Length": str(size), "User-Agent": "cascade-ops", "Accept": "application/vnd.github+json"})
+            try:
+                with urllib.request.urlopen(req, timeout=3600):
+                    return
+            except urllib.error.HTTPError as e:
+                if e.code == 422:                     # it is there already: what GitHub holds is compared afterwards
+                    return
+                why = f"GitHub answered {e.code}"
+            except (urllib.error.URLError, OSError) as e:
+                why = str(getattr(e, "reason", e))
+        time.sleep(0 if land.TEST else wait)
+    raise Stop(f"{path.name} could not be uploaded: {why}")
+
+
+def find(slug, ref):
+    """The commit a branch, tag or commit id of a public repository names now."""
+    if not REF.fullmatch(ref) or ".." in ref:
+        raise Stop("a branch, tag or full commit of Cascade")
+    if land.SHA.fullmatch(ref):
+        return ref
+    rows = [x.split("\t") for x in land.git("/", "ls-remote", f"{land.REMOTE}{slug}" + ("" if land.TEST else ".git"), f"refs/tags/{ref}^{{}}", f"refs/tags/{ref}", f"refs/heads/{ref}").splitlines()]
+    named = {name: sha for sha, name in rows}
+    for name in (f"refs/tags/{ref}^{{}}", f"refs/tags/{ref}", f"refs/heads/{ref}"):
+        if name in named:
+            return named[name]
+    raise Stop(f"{slug} has no branch or tag {ref}")
+
+
+JOBS = {"kernels": (kernels, 1), "foundation": (foundation, 1), "bundle": (bundle, 2), "publish": (publish, 1)}
+
+
+def main(a):
+    if os.getuid() != 0 and not land.TEST:
+        raise Stop("must run as root (via sudo)")
+    if len(a) == 2 and a[0] == "result" and re.fullmatch(r"release-[0-9TZa-f-]+", a[1]):
+        try:
+            print((RUNS / a[1] / "result.json").read_text())
+        except OSError:
+            print(json.dumps({"state": "not started"}))
+        return
+    if len(a) < 2 or a[0] not in JOBS or len(a) != 2 + JOBS[a[0]][1] or not re.fullmatch(r"release-[0-9TZa-f-]+", a[1]):
+        raise Stop("usage: see the module docstring")
+    op = a[1]
+    (RUNS / op).mkdir(parents=True, exist_ok=True)
+    land.write(land.STATE / "results" / f"{op}.json", {"op": op, "repository": "release"})      # a landing clears boxes of its own repository only
+    try:
+        JOBS[a[0]][0](op, *a[2:])
+    except (Stop, hub.Refused, OSError, ValueError, KeyError, subprocess.SubprocessError) as e:
+        why = str(e) if isinstance(e, (Stop, hub.Refused)) else f"{type(e).__name__}: {e}"
+        record(op, state="done", conclusion="failure", outcome=why)
+        raise Stop(why)
+    finally:
+        shutil.rmtree(land.STATE / "work" / op, ignore_errors=True)
+
+
+if __name__ == "__main__":
+    try:
+        main(sys.argv[1:])
+    except Stop as why:
+        say(str(why))
+        sys.exit(1)
