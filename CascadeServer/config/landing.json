@@ -53,7 +53,8 @@
    ]},
    "cascade-integration": {"minutes": 60, "steps": [
     {"mode": "plain", "run": "python3 -I -B scripts/tests/research_lean_test.py; python3 -I -B scripts/foundation.py check --all; python3 -I -B scripts/cascade_versions.py --check; python3 -I -B scripts/tests/cascade_versions_test.py; python3 -I -B CascadeLab/bin/cascadelab capabilities | diff -u CascadeLab/CAPABILITIES.md -; python3 -I -B -c \"import sys; sys.path.insert(0, 'CascadeLab'); from cascadelab import VERSION; v = open('CascadeLab/VERSION').read().strip(); sys.exit(0 if v == f'CascadeLab {VERSION}' else f'CascadeLab/VERSION says {v!r}; the code is {VERSION}')\""},
-    {"mode": "fetch", "run": "export CASCADE_HOME=/deps/cascade; . scripts/env.sh; scripts/cascade-verify.sh routine"}
+    {"mode": "fetch", "run": "scripts/fetch-runtime.sh --minimal /deps/bundle"},
+    {"mode": "plain", "run": "export CASCADE_HOME=/deps/cascade CASCADE_BUNDLE=/deps/bundle; . scripts/env.sh; scripts/cascade-verify.sh routine"}
    ]}
   },
   "scheduler": {
